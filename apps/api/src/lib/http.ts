@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
-import type { ApiError } from '@ecomedicc/shared';
+import type { ApiError } from '@ecovita/shared';
 
 export class HttpError extends Error {
   constructor(

@@ -11,7 +11,7 @@ const esquema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET debe tener al menos 32 caracteres'),
   JWT_ACCESS_TTL: z.coerce.number().int().default(900),
   JWT_REFRESH_TTL: z.coerce.number().int().default(604800),
-  JWT_ISSUER: z.string().default('ecomedicc-api'),
+  JWT_ISSUER: z.string().default('ecovita-api'),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   COOKIE_SECURE: z
     .string()

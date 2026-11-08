@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import type { Permiso } from '@ecomedicc/shared';
+import type { Permiso } from '@ecovita/shared';
 import { useAuth } from './AuthContext';
 
 export function RequireAuth({ permiso }: { permiso?: Permiso }) {

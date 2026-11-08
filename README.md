@@ -1,4 +1,4 @@
-# ECOMEDICC · Plataforma JS
+# Ecovita-crm
 
 Migración del CRM ECOMEDICC (PHP + MySQL) a JavaScript/TypeScript.
 

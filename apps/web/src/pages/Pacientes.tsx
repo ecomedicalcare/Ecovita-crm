@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Paginado, PacienteResumen } from '@ecomedicc/shared';
+import type { Paginado, PacienteResumen } from '@ecovita/shared';
 import { api, ErrorApi } from '@/lib/api';
 
 const POR_PAGINA = 25;

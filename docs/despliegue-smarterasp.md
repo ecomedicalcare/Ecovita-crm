@@ -23,7 +23,7 @@ Se publican **dos sitios** (o un sitio y un subdominio):
 4. **API:** sube a la raíz del sitio de la API:
    - `apps/api/.next/` (sin `.next/cache`), `apps/api/server.js`, `apps/api/web.config`, `apps/api/package.json`, `apps/api/next.config.ts`
    - `node_modules` de producción. Lo más simple: en una carpeta aparte copia `apps/api/package.json`, reemplaza
-     `"@ecomedicc/shared": "0.1.0"` por la carpeta compilada de `packages/shared` (o súbela a `node_modules/@ecomedicc/shared`
+     `"@ecovita/shared": "0.1.0"` por la carpeta compilada de `packages/shared` (o súbela a `node_modules/@ecovita/shared`
      con su `package.json` y `dist/`) y corre `npm install --omit=dev`. Sube ese `node_modules`.
 5. **Variables de entorno** de la API (las de `apps/api/.env.example`) en el panel de SmarterASP o dentro de
    `<iisnode>`/`<environmentVariables>` del `web.config` **del servidor** (nunca en el repo). En producción:

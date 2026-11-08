@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { loginSchema } from '@ecomedicc/shared';
+import { loginSchema } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { ErrorApi } from '@/lib/api';
 
@@ -41,7 +41,7 @@ export function Login() {
         className="w-full max-w-sm rounded-2xl border border-borde bg-superficie p-6 shadow-xl shadow-black/5"
         noValidate
       >
-        <h1 className="mb-1 text-2xl font-bold text-marca">ECOMEDICC</h1>
+        <h1 className="mb-1 text-2xl font-bold text-marca">Ecovita CRM</h1>
         <p className="mb-6 text-sm text-texto-suave">Inicia sesión para continuar</p>
 
         <label className="mb-1 block text-sm font-medium" htmlFor="usuario">

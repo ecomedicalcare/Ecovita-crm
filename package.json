@@ -1,16 +1,16 @@
 {
-  "name": "ecomedicc-plataforma",
+  "name": "ecovita-crm",
   "private": true,
   "version": "0.1.0",
-  "description": "ECOMEDICC CRM migrado a JavaScript: web (React + TypeScript + Tailwind) y API (Next.js + Sequelize + JWT).",
+  "description": "Ecovita-crm: CRM ECOMEDICC migrado a JavaScript: web (React + TypeScript + Tailwind) y API (Next.js + Sequelize + JWT).",
   "workspaces": ["packages/*", "apps/*"],
   "engines": { "node": ">=20.9.0" },
   "scripts": {
-    "dev": "npm run build -w @ecomedicc/shared && concurrently -n api,web -c blue,magenta \"npm run dev -w @ecomedicc/api\" \"npm run dev -w @ecomedicc/web\"",
-    "dev:api": "npm run dev -w @ecomedicc/api",
-    "dev:web": "npm run dev -w @ecomedicc/web",
-    "build": "npm run build -w @ecomedicc/shared && npm run build -w @ecomedicc/api && npm run build -w @ecomedicc/web",
-    "typecheck": "npm run build -w @ecomedicc/shared && npm run typecheck --workspaces --if-present",
+    "dev": "npm run build -w @ecovita/shared && concurrently -n api,web -c blue,magenta \"npm run dev -w @ecovita/api\" \"npm run dev -w @ecovita/web\"",
+    "dev:api": "npm run dev -w @ecovita/api",
+    "dev:web": "npm run dev -w @ecovita/web",
+    "build": "npm run build -w @ecovita/shared && npm run build -w @ecovita/api && npm run build -w @ecovita/web",
+    "typecheck": "npm run build -w @ecovita/shared && npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "escanear-secretos": "bash tools/escanear-secretos.sh"
   },

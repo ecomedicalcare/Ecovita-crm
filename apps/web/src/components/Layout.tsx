@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import type { Permiso } from '@ecomedicc/shared';
+import type { Permiso } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 
 interface Item {
@@ -33,7 +33,7 @@ export function Layout() {
           abierto ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="px-5 py-5 text-lg font-bold text-marca">ECOMEDICC</div>
+        <div className="px-5 py-5 text-lg font-bold text-marca">Ecovita CRM</div>
         <nav className="scroll-sutil flex-1 overflow-y-auto px-3">
           {MENU.filter((i) => !i.permiso || puede(i.permiso)).map((i) => (
             <NavLink
@@ -65,7 +65,7 @@ export function Layout() {
           <button className="ck-btn border border-borde px-3" aria-label="Abrir menú" onClick={() => setAbierto(true)}>
             ☰
           </button>
-          <span className="font-bold text-marca">ECOMEDICC</span>
+          <span className="font-bold text-marca">Ecovita CRM</span>
         </header>
         <main className="min-w-0 flex-1 p-4 md:p-8">
           <Outlet />

@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════
--- ECOMEDICC · Plataforma JS · 001 · Sesiones JWT (refresh tokens)
+-- Ecovita-crm · 001 · Sesiones JWT (refresh tokens)
 -- Tabla NUEVA; no toca ninguna tabla del CRM PHP. Se puede ejecutar varias veces.
 -- Ejecutar en phpMyAdmin sobre la misma base del CRM antes de usar la API.
 -- ═══════════════════════════════════════════════════════════════

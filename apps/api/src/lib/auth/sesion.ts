@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { Op, QueryTypes } from 'sequelize';
 import { sequelize } from '../db';
-import { PERMISOS, ROLES_TOTALES, type Permiso, type UsuarioSesion, type LoginResponse } from '@ecomedicc/shared';
+import { PERMISOS, ROLES_TOTALES, type Permiso, type UsuarioSesion, type LoginResponse } from '@ecovita/shared';
 import { modelos } from '@/models';
 import type { AdminUser } from '@/models/AdminUser';
 import { env } from '../env';

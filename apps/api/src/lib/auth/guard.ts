@@ -1,4 +1,4 @@
-import type { Permiso, AccessClaims } from '@ecomedicc/shared';
+import type { Permiso, AccessClaims } from '@ecovita/shared';
 import { HttpError, responderError } from '../http';
 import { verificarAccess } from './jwt';
 

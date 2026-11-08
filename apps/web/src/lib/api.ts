@@ -1,4 +1,4 @@
-import type { ApiError, LoginResponse } from '@ecomedicc/shared';
+import type { ApiError, LoginResponse } from '@ecovita/shared';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 

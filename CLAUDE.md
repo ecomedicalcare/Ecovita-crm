@@ -1,6 +1,6 @@
 # Reglas para trabajar en este repo
 
-- Responde en español. Este repo es la migración a JS del CRM ECOMEDICC; la referencia del comportamiento actual es el repo
+- Responde en español. Este repo (Ecovita-crm) es la migración a JS del CRM ECOMEDICC; la referencia del comportamiento actual es el repo
   `ecomedicalcare/carcopilator` (PHP). Antes de migrar un módulo, lee su sección en `MAPA-CRM.md` de ese repo
   (archivos, tablas, permisos) y su código PHP.
 - La API usa **la misma base MySQL** que el PHP mientras convivan: no se renombran ni se borran tablas o columnas del CRM.

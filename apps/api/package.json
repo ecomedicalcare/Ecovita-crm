@@ -1,5 +1,5 @@
 {
-  "name": "@ecomedicc/api",
+  "name": "@ecovita/api",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,7 +10,7 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@ecomedicc/shared": "0.1.0",
+    "@ecovita/shared": "0.1.0",
     "bcryptjs": "^2.4.3",
     "jose": "^5.9.6",
     "mysql2": "^3.12.0",

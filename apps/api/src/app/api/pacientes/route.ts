@@ -1,5 +1,5 @@
 import { Op, type WhereOptions } from 'sequelize';
-import { listaPacientesQuery, type Paginado, type PacienteResumen } from '@ecomedicc/shared';
+import { listaPacientesQuery, type Paginado, type PacienteResumen } from '@ecovita/shared';
 import { modelos } from '@/models';
 import type { Paciente } from '@/models/Paciente';
 import { conAuth } from '@/lib/auth/guard';

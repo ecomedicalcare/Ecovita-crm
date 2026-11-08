@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
 import { createHash, randomUUID } from 'node:crypto';
-import type { AccessClaims } from '@ecomedicc/shared';
+import type { AccessClaims } from '@ecovita/shared';
 import { env } from '../env';
 
 const clave = (s: string) => new TextEncoder().encode(s);
@@ -11,7 +11,7 @@ export async function firmarAccess(claims: AccessClaims): Promise<string> {
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
     .setSubject(claims.sub)
     .setIssuer(e.JWT_ISSUER)
-    .setAudience('ecomedicc-web')
+    .setAudience('ecovita-web')
     .setIssuedAt()
     .setExpirationTime(`${e.JWT_ACCESS_TTL}s`)
     .sign(clave(e.JWT_ACCESS_SECRET));
@@ -21,7 +21,7 @@ export async function verificarAccess(token: string): Promise<AccessClaims & JWT
   const e = env();
   const { payload } = await jwtVerify(token, clave(e.JWT_ACCESS_SECRET), {
     issuer: e.JWT_ISSUER,
-    audience: 'ecomedicc-web',
+    audience: 'ecovita-web',
     algorithms: ['HS256'],
   });
   return payload as AccessClaims & JWTPayload;
@@ -41,7 +41,7 @@ export async function firmarRefresh(sub: string, familia: string): Promise<{ tok
     .setSubject(sub)
     .setJti(jti)
     .setIssuer(e.JWT_ISSUER)
-    .setAudience('ecomedicc-refresh')
+    .setAudience('ecovita-refresh')
     .setIssuedAt()
     .setExpirationTime(`${e.JWT_REFRESH_TTL}s`)
     .sign(clave(e.JWT_REFRESH_SECRET));
@@ -52,7 +52,7 @@ export async function verificarRefresh(token: string): Promise<RefreshClaims> {
   const e = env();
   const { payload } = await jwtVerify(token, clave(e.JWT_REFRESH_SECRET), {
     issuer: e.JWT_ISSUER,
-    audience: 'ecomedicc-refresh',
+    audience: 'ecovita-refresh',
     algorithms: ['HS256'],
   });
   if (!payload.sub || !payload.jti || typeof payload.fam !== 'string') throw new Error('refresh incompleto');

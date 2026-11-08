@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { loginSchema, type Login2faPendiente } from '@ecomedicc/shared';
+import { loginSchema, type Login2faPendiente } from '@ecovita/shared';
 import { modelos } from '@/models';
 import { HttpError, ipDe, json, responderError } from '@/lib/http';
 import { hashRelleno, verificarPassword } from '@/lib/auth/password';

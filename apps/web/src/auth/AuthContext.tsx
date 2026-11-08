@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Login2faPendiente, LoginRequest, LoginResponse, Permiso, UsuarioSesion } from '@ecomedicc/shared';
+import type { Login2faPendiente, LoginRequest, LoginResponse, Permiso, UsuarioSesion } from '@ecovita/shared';
 import { api, refrescar, tokens } from '@/lib/api';
 
 type Estado = 'cargando' | 'autenticado' | 'anonimo';
