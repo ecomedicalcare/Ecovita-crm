@@ -17,3 +17,4 @@ uploads/
 *.pem
 *.key
 sql/*datos*.sql
+deploy/

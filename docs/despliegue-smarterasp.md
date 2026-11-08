@@ -1,39 +1,62 @@
 # Despliegue en SmarterASP (IIS + iisnode)
 
-Se publican **dos sitios** (o un sitio y un subdominio):
-
-| Sitio | Contenido | Ejemplo |
-|---|---|---|
-| Web | `apps/web/dist/` (archivos estáticos + `web.config` con la regla de SPA) | `crm.ecomedicc.do` |
-| API | `apps/api/` compilada, servida por iisnode con `server.js` | `api.ecomedicc.do` |
+Todo va en **un solo subdominio** (por ejemplo `ecovita.ecomedicc.do`): un sitio iisnode corre la API de Next.js y
+también sirve la web (React), así que no hace falta CORS y la cookie de sesión funciona sin configuración extra.
 
 ## Antes de empezar: comprobar el hosting
 
 1. **Versión de Node en iisnode.** Next.js 15 necesita Node **18.18 o superior** (recomendado 20 LTS). En el panel de
    SmarterASP revisa la versión disponible o pregunta a soporte. Si solo ofrecen una versión vieja, la API **no
-   arrancará**: la alternativa es llevar solo la API a un VPS/Docker y dejar la web estática en SmarterASP.
-2. **Módulos de IIS:** iisnode y URL Rewrite instalados (SmarterASP suele tenerlos).
-3. **MySQL:** la API se conecta a la misma base del CRM; desde el mismo hosting basta con `localhost` o el host que da el panel.
+   arrancará**: la alternativa es llevarla a un VPS.
+2. **Módulos de IIS:** iisnode y URL Rewrite (SmarterASP suele tenerlos).
+3. **HTTPS** activo en el subdominio (la cookie de sesión va con `Secure`).
+4. **MySQL:** la API se conecta a la misma base del CRM.
 
-## Pasos
+## 1 · Armar el zip
 
-1. En la base, ejecuta `sql/001-jwt-sesiones.sql` (una vez; se puede repetir sin daño).
-2. En tu PC: `npm ci` y `npm run build` (con `VITE_API_URL=https://api.ecomedicc.do` si la API está en otro dominio).
-3. **Web:** sube el contenido de `apps/web/dist/` a la raíz del sitio web (incluye `web.config`).
-4. **API:** sube a la raíz del sitio de la API:
-   - `apps/api/.next/` (sin `.next/cache`), `apps/api/server.js`, `apps/api/web.config`, `apps/api/package.json`, `apps/api/next.config.ts`
-   - `node_modules` de producción. Lo más simple: en una carpeta aparte copia `apps/api/package.json`, reemplaza
-     `"@ecovita/shared": "0.1.0"` por la carpeta compilada de `packages/shared` (o súbela a `node_modules/@ecovita/shared`
-     con su `package.json` y `dist/`) y corre `npm install --omit=dev`. Sube ese `node_modules`.
-5. **Variables de entorno** de la API (las de `apps/api/.env.example`) en el panel de SmarterASP o dentro de
-   `<iisnode>`/`<environmentVariables>` del `web.config` **del servidor** (nunca en el repo). En producción:
-   `COOKIE_SECURE=true` y `CORS_ORIGINS=https://crm.ecomedicc.do`.
-6. Abre `https://api.ecomedicc.do/api/health`: debe responder `{"ok":true,"db":"ok"}`.
+```bash
+npm ci
+```
+
+```bash
+tools/empaquetar-smarterasp.sh
+```
+
+Genera `deploy/ecovita-crm-smarterasp.zip` (≈ 26 MB) con: `server.js` (arranque para iisnode), `web.config`, `.next/`
+(API compilada), `node_modules/` (solo lo necesario), `public/` (la web compilada) y `packages/`. No incluye `.env`.
+
+## 2 · Base de datos (una vez)
+
+Ejecuta `sql/001-jwt-sesiones.sql` en la base del CRM (phpMyAdmin). Crea la tabla nueva `jwt_sesiones`; no toca las
+tablas existentes y se puede repetir sin daño.
+
+## 3 · Variables de entorno del sitio
+
+En el panel de SmarterASP (o dentro del `web.config` **del servidor** con `<environmentVariables>`; nunca en el repo):
+
+| Variable | Valor |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | los de la MySQL del CRM |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | dos secretos distintos de 48+ caracteres (`openssl rand -base64 48`) |
+| `COOKIE_SECURE` | `true` |
+| `CORS_ORIGINS` | `https://<tu subdominio>` |
+
+## 4 · Subir por FTP
+
+1. Descomprime el zip en tu PC.
+2. Sube **todo su contenido** (incluidas las carpetas ocultas `.next`) a la raíz del subdominio.
+3. En el panel, si existe la opción, recicla el pool de aplicaciones del sitio.
+
+## 5 · Comprobar
+
+- `https://<tu subdominio>/api/health` → `{"ok":true,"db":"ok"}`
+- `https://<tu subdominio>/` → pantalla de login de Ecovita CRM. Entra con un usuario del CRM.
+
+Si algo falla, los errores de Node quedan en la carpeta `iisnode/` del sitio (bloqueada al público por el `web.config`).
 
 ## Notas
 
-- `server.js` existe porque iisnode pasa un *named pipe* en `PORT`; `next start` no lo acepta.
-- Si web y API están en dominios distintos, la cookie del refresh usa `SameSite=None; Secure` (requiere HTTPS en ambos).
-  Alternativa sin CORS: una regla de URL Rewrite (ARR) en el sitio web que envíe `/api/*` al sitio de la API.
-- Los logs de iisnode quedan en `iisnode/` dentro del sitio (bloqueado al público por el `web.config`).
-- Pendiente: script `tools/empaquetar-api.mjs` que arme el zip de la API listo para FTP.
+- `server.js` (copia de `tools/iisnode-server.js`) existe porque iisnode entrega un *named pipe* en `PORT`, que el
+  arranque estándar de Next no acepta. El paquete se probó escuchando en un socket igual que en iisnode.
+- El zip se arma en Linux: incluye binarios opcionales de `sharp` para Linux que no se usan (no hay optimización de
+  imágenes). No afectan el arranque en Windows.
