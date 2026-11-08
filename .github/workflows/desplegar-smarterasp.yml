@@ -1,0 +1,67 @@
+# Despliega Ecovita-crm por FTP al subdominio de SmarterASP (web + API en un solo sitio iisnode).
+# Secretos del repo (Settings → Secrets and variables → Actions): FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
+# Opcionales: FTP_SERVER_DIR (carpeta del subdominio en el FTP, por defecto "/") y FTP_PROTOCOL (ftps por defecto).
+name: Desplegar en SmarterASP
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/initialize]
+
+concurrency:
+  group: desplegar-smarterasp
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Comprobar secretos FTP
+        id: secretos
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "::warning::Faltan secretos FTP_SERVER, FTP_USERNAME o FTP_PASSWORD; no se despliega."
+            echo "listo=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secretos.outputs.listo == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.secretos.outputs.listo == 'true'
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar, revisar y empaquetar
+        if: steps.secretos.outputs.listo == 'true'
+        run: |
+          npm ci
+          npm run typecheck
+          bash tools/escanear-secretos.sh
+          bash tools/empaquetar-smarterasp.sh
+
+      - name: Subir por FTP
+        if: steps.secretos.outputs.listo == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}  # ftps (cifrado); si SmarterASP lo rechaza, crea el secreto FTP_PROTOCOL=ftp
+          local-dir: deploy/sitio/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || '/' }}
+          # Por defecto la acción omite node_modules; aquí hace falta subirlo.
+          exclude: |
+            **/.git*
+            **/.git*/**
