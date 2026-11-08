@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+iisnode/
+# Nunca: datos, respaldos, claves, archivos de pacientes
+*.sql.gz
+*.bak
+backup*/
+uploads/
+*.pem
+*.key
+sql/*datos*.sql

@@ -1,0 +1,62 @@
+import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
+import { createHash, randomUUID } from 'node:crypto';
+import type { AccessClaims } from '@ecomedicc/shared';
+import { env } from '../env';
+
+const clave = (s: string) => new TextEncoder().encode(s);
+
+export async function firmarAccess(claims: AccessClaims): Promise<string> {
+  const e = env();
+  return new SignJWT({ rol: claims.rol, permisos: claims.permisos, ...(claims.cpw ? { cpw: true } : {}) })
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+    .setSubject(claims.sub)
+    .setIssuer(e.JWT_ISSUER)
+    .setAudience('ecomedicc-web')
+    .setIssuedAt()
+    .setExpirationTime(`${e.JWT_ACCESS_TTL}s`)
+    .sign(clave(e.JWT_ACCESS_SECRET));
+}
+
+export async function verificarAccess(token: string): Promise<AccessClaims & JWTPayload> {
+  const e = env();
+  const { payload } = await jwtVerify(token, clave(e.JWT_ACCESS_SECRET), {
+    issuer: e.JWT_ISSUER,
+    audience: 'ecomedicc-web',
+    algorithms: ['HS256'],
+  });
+  return payload as AccessClaims & JWTPayload;
+}
+
+export interface RefreshClaims {
+  sub: string;
+  jti: string;
+  fam: string;
+}
+
+export async function firmarRefresh(sub: string, familia: string): Promise<{ token: string; jti: string }> {
+  const e = env();
+  const jti = randomUUID();
+  const token = await new SignJWT({ fam: familia })
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+    .setSubject(sub)
+    .setJti(jti)
+    .setIssuer(e.JWT_ISSUER)
+    .setAudience('ecomedicc-refresh')
+    .setIssuedAt()
+    .setExpirationTime(`${e.JWT_REFRESH_TTL}s`)
+    .sign(clave(e.JWT_REFRESH_SECRET));
+  return { token, jti };
+}
+
+export async function verificarRefresh(token: string): Promise<RefreshClaims> {
+  const e = env();
+  const { payload } = await jwtVerify(token, clave(e.JWT_REFRESH_SECRET), {
+    issuer: e.JWT_ISSUER,
+    audience: 'ecomedicc-refresh',
+    algorithms: ['HS256'],
+  });
+  if (!payload.sub || !payload.jti || typeof payload.fam !== 'string') throw new Error('refresh incompleto');
+  return { sub: payload.sub, jti: payload.jti, fam: payload.fam };
+}
+
+export const hashJti = (jti: string) => createHash('sha256').update(jti).digest('hex');
