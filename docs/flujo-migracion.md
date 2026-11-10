@@ -1,0 +1,108 @@
+# Flujo de migración del CRM (PHP → React + Next.js)
+
+Objetivo: **el mismo sistema, igual por fuera y en lo que hace, reescrito con la tecnología nueva**, ordenado para que
+cualquier desarrollador pueda darle soporte. Este documento es la regla para todas las rondas de migración.
+
+## 1 · Qué significa "migrar tal cual"
+
+| Se conserva igual | Se rehace (mejor) |
+|---|---|
+| Lo que el usuario ve: diseño, colores, pestañas liquid, botones, iconos, textos, orden de campos, modo claro/oscuro, responsive | Cómo está hecho por dentro: en PHP una pantalla mezcla HTML, SQL y JS en un archivo de miles de líneas; aquí se separa en capas pequeñas |
+| Lo que hace: cada acción, validación, cálculo, PDF, aviso, permiso y regla de negocio | El JS de `assets/js/*.js` se reescribe como componentes y *hooks* de React, no se copia |
+| Los datos: misma base MySQL, mismas tablas y columnas | Las consultas pasan a Sequelize con tipos; nada de SQL armado con texto |
+
+**No se copia código línea por línea.** Se migra el **comportamiento**: cada acción del PHP queda en una lista
+(sección 5) y se marca cuando la versión nueva hace exactamente lo mismo.
+
+## 2 · Reglas para que sea mantenible
+
+1. **Máximo 300 líneas por archivo** (TypeScript, TSX y CSS). Lo revisa `npm run limite-lineas` y el PR queda en rojo si
+   se pasa. Un archivo grande se divide por responsabilidad, no por tamaño:
+   - una pantalla grande → una carpeta con sus partes (`Tabla`, `Filtros`, `FormularioPaciente`, `PanelDetalle`…);
+   - lógica de estado → un *hook* (`usePacientes.ts`);
+   - un módulo con secciones (Configuración, PACS, Agenda) → **una subcarpeta por sección**, cada una con su pantalla,
+     su API y su servicio. Ejemplo: `configuracion/correo/`, `configuracion/whatsapp/`, `configuracion/permisos/`.
+2. **Un módulo = una carpeta**, con el mismo nombre (clave) que en `MAPA-CRM.md` del CRM PHP.
+3. **Nombres en español**, iguales a los del CRM (pacientes, citas, médicos…), para que se encuentren fácil.
+4. **Nada de estilos sueltos:** toda pantalla usa el kit visual (`apps/web/src/kit/`). Si falta una pieza, se agrega al
+   kit primero y luego se usa.
+5. **Permisos iguales al PHP:** cada endpoint lleva `conAuth('puede_…')` con el mismo permiso que revisa el PHP, y cada
+   ruta de la web su `permiso` en el registro.
+6. **Tipos compartidos:** lo que viaja entre web y API (datos y validaciones Zod) vive en `packages/shared`, una vez.
+7. **Comentarios que expliquen el porqué**, y en cada archivo de entrada qué archivo PHP reemplaza.
+
+## 3 · Estructura de un módulo
+
+```
+packages/shared/src/<modulo>.ts            tipos y esquemas Zod (lo que viaja entre web y API)
+
+apps/api/src/modulos/<modulo>/servicio.ts  lógica y consultas (equivale a <modulo>-actions.php)
+apps/api/src/models/<Tabla>.ts             un modelo Sequelize por tabla existente
+apps/api/src/app/api/<modulo>/route.ts     endpoints delgados: validan, revisan permiso y llaman al servicio
+
+apps/web/src/modulos/<modulo>/
+  Pagina<Modulo>.tsx                       la pantalla (equivale a <modulo>.php)
+  api.ts                                   llamadas a la API del módulo
+  use<Algo>.ts                             estado y lógica de la pantalla (equivale a assets/js/<modulo>.js)
+  componentes/…                            partes de la pantalla
+apps/web/src/modulos/registro.ts           UNA entrada por módulo: ruta, menú, grupo y permiso
+
+docs/modulos/<modulo>.md                   ficha del módulo: qué se migró y su lista de paridad
+```
+
+El piloto `pacientes` ya sigue esta estructura.
+
+## 4 · Orden de las fases
+
+| Fase | Qué | Por qué en este orden |
+|---|---|---|
+| **0 · Kit visual** | Pasar a React el diseño del CRM: `CK.Goo` (pestañas liquid), `ck-btn`, `ck-switch`, toasts, confirmar, modal/panel, menú ⋯, scroll sutil, iconos, estados vacíos, el *shell* (barra lateral, encabezado) y los tokens de color claro/oscuro | Todas las pantallas lo usan: hacerlo una vez evita 31 diseños distintos |
+| **1 · Acceso** | Login completo (2FA, Google, recuperar y cambiar contraseña), Mi perfil, Usuarios y permisos | Sin esto, el personal no puede usar el sistema nuevo |
+| **2 · Clínico base** | Pacientes (completo), Médicos, Historia clínica | El resto de módulos clínicos depende de pacientes y médicos |
+| **3 · Agenda** | Agenda, Tareas, recordatorios | El más grande y el más usado; con las bases ya listas |
+| **4 · Clínico** | Evaluación médica, Notas de evolución, Certificados, Indicaciones, Vademécum, Docs. médico-legales, Reporte de salud, Empresas | Comparten PDF, firmas y estudios |
+| **5 · PACS** | Imágenes médicas, visor, informes con IA | Módulo especializado |
+| **6 · Finanzas** | Facturación, Ítems, Inventario, Panel financiero, Contabilidad, Gasto Express, Reportes | Dependen de citas e ítems |
+| **7 · Administración** | Configuración (una subcarpeta por sección), Papelera, Ver logs, Dashboard, Ayuda, Privacidad | Tocan todos los módulos: van cuando ya existen |
+| **8 · Eco (IA + Guía)** | Asistente, guía y chequeos | Lee datos de casi todos los módulos (ver sección 7) |
+| **9 · Cierre** | Crons, apagar el PHP módulo por módulo | Solo cuando cada módulo pasó su paridad |
+
+El avance de cada módulo está en [`docs/modulos/README.md`](modulos/README.md).
+
+## 5 · Ciclo de una ronda (un módulo o una sección)
+
+1. **Inventario.** Leer su sección en `MAPA-CRM.md` y su código PHP y JS. Crear `docs/modulos/<modulo>.md` desde la
+   [plantilla](modulos/_plantilla.md), con **la lista de paridad**: cada pantalla, pestaña, botón, acción del
+   `*-actions.php`, validación, PDF, correo/WhatsApp y permiso.
+2. **Rama** `modulo/<modulo>` (o `modulo/<modulo>-<seccion>`) desde `main`.
+3. **Tipos** en `packages/shared` → **API** (modelos, servicio, rutas con permiso) → **pantalla** con el kit.
+4. **Pruebas:** la lista de paridad, punto por punto, contra el CRM PHP con los mismos datos (los dos usan la misma base).
+   Capturas de celular, tablet y escritorio, en claro y oscuro.
+5. **Verificar en local:** `npm run verificar` (300 líneas, tipos, secretos y compilación).
+6. **PR hacia `main`** con la plantilla de PR llena. La revisión automática debe quedar en verde.
+7. **Fusionar** → GitHub despliega solo a `medicrm.ecomedicc.do`.
+8. **Validación de Carlos** en el sitio, comparando con el CRM PHP. Si algo difiere, se corrige en otra ronda.
+9. **Marcar** el módulo como migrado en `docs/modulos/README.md`.
+
+## 6 · Ramas y despliegue
+
+- `main` = lo publicado en `medicrm.ecomedicc.do`. Nunca se trabaja directo en `main`.
+- Cada ronda en su rama y su PR. La revisión "Calidad" corre en cada PR; el despliegue corre al fusionar a `main`.
+- El CRM PHP sigue con su propio flujo (zip por FTP y rondas en `carcopilator`) hasta que cada módulo se apague.
+
+## 7 · Eco IA
+
+Eco (45 archivos en `includes/eco/` y relacionados) se migra en la fase 8, cuando ya existen los módulos de los que lee
+datos. Mismo comportamiento: el asistente, la guía y los chequeos del sistema. Los proveedores de IA (Claude y Gemini,
+como hoy) se llaman **solo desde la API**, con las claves en `.env.production`, nunca en la web. Cada fuente de datos de
+Eco (`datos-agenda.php`, `datos-pacs.php`…) pasa a ser una función del servicio del módulo correspondiente, en lugar
+de consultas propias.
+
+## 8 · Qué hace que un módulo esté "migrado"
+
+- [ ] Toda la lista de paridad marcada y probada contra el PHP.
+- [ ] Mismos permisos.
+- [ ] Mismo diseño con el kit, en celular, tablet y escritorio, claro y oscuro.
+- [ ] Ningún archivo pasa de 300 líneas; revisión "Calidad" en verde.
+- [ ] Ficha `docs/modulos/<modulo>.md` completa.
+- [ ] Validado por Carlos en `medicrm.ecomedicc.do`.

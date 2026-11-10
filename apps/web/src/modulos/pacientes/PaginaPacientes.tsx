@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { Paginado, PacienteResumen } from '@ecovita/shared';
-import { api, ErrorApi } from '@/lib/api';
+import { ErrorApi } from '@/lib/api';
+import { listarPacientes } from './api';
 
 const POR_PAGINA = 25;
 
 /** Módulo piloto: muestra el patrón web → API → Sequelize → tabla existente `pacientes`. */
-export function Pacientes() {
+export function PaginaPacientes() {
   const [q, setQ] = useState('');
   const [busqueda, setBusqueda] = useState('');
   const [pagina, setPagina] = useState(1);
@@ -23,9 +24,7 @@ export function Pacientes() {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    const params = new URLSearchParams({ pagina: String(pagina), porPagina: String(POR_PAGINA) });
-    if (busqueda) params.set('q', busqueda);
-    api<Paginado<PacienteResumen>>(`/api/pacientes?${params}`, { signal: ctrl.signal })
+    listarPacientes({ q: busqueda || undefined, pagina, porPagina: POR_PAGINA }, ctrl.signal)
       .then((r) => {
         setDatos(r);
         setError(null);

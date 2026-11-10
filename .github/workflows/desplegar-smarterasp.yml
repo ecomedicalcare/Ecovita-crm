@@ -1,4 +1,4 @@
-# Despliega Ecovita-crm por FTP al subdominio de SmarterASP (web + API en un solo sitio iisnode).
+# Despliega Ecovita-crm (rama main) por FTP al subdominio de SmarterASP (web + API en un solo sitio iisnode).
 # Secretos del repo (Settings → Secrets and variables → Actions): FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
 # Opcionales: FTP_SERVER_DIR (carpeta del subdominio en el FTP, por defecto "/") y FTP_PROTOCOL (ftps por defecto).
 name: Desplegar en SmarterASP
@@ -6,7 +6,7 @@ name: Desplegar en SmarterASP
 on:
   workflow_dispatch:
   push:
-    branches: [feature/initialize]
+    branches: [main]   # main = lo que está publicado en medicrm.ecomedicc.do
 
 concurrency:
   group: desplegar-smarterasp

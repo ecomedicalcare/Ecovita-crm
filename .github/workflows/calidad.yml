@@ -1,0 +1,38 @@
+# Revisión automática de cada PR hacia main: si algo falla, el PR queda en rojo y no se debe fusionar.
+name: Calidad
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar
+        run: npm ci
+
+      - name: Límite de 300 líneas por archivo
+        run: npm run limite-lineas
+
+      - name: Tipos (TypeScript)
+        run: npm run typecheck
+
+      - name: Secretos y datos sensibles
+        run: bash tools/escanear-secretos.sh
+
+      - name: Compilar web y API
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: npm run build

@@ -9,7 +9,7 @@ Migración del CRM ECOMEDICC (PHP + MySQL) a JavaScript/TypeScript.
 | Tipos y validaciones compartidas | TypeScript · Zod | `packages/shared` |
 
 La API usa **la misma base MySQL del CRM PHP**: los dos sistemas conviven y los módulos se migran uno por uno
-(ver [`docs/plan-migracion.md`](docs/plan-migracion.md)).
+siguiendo el [flujo de migración](docs/flujo-migracion.md). Avance por módulo: [`docs/modulos/README.md`](docs/modulos/README.md).
 
 ## Arranque en desarrollo
 
@@ -33,7 +33,7 @@ npm run dev
 - Web: http://localhost:5173 (Vite redirige `/api` a la API, así no hace falta CORS en desarrollo)
 - API: http://localhost:4000/api/health
 
-Otros comandos: `npm run typecheck`, `npm run build`, `npm run escanear-secretos`.
+Antes de cada PR: `npm run verificar` (300 líneas por archivo, tipos, secretos y compilación). Lo mismo corre en GitHub en cada PR.
 
 ## Autenticación (JWT)
 
@@ -51,17 +51,21 @@ Cada endpoint protegido se envuelve con `conAuth('puede_ver_x', handler)` (`apps
 ## Estructura
 
 ```
-apps/api/src/app/api/…      endpoints (un route.ts por ruta)
+apps/api/src/app/api/…      endpoints delgados (un route.ts por ruta)
+apps/api/src/modulos/…      lógica de cada módulo (servicio.ts)
 apps/api/src/models/        modelos Sequelize sobre las tablas existentes
 apps/api/src/lib/           db, env, http, auth (jwt, password, sesión, guard)
 apps/api/server.js          arranque para iisnode (SmarterASP)
-apps/web/src/pages/         pantallas
+apps/web/src/modulos/…      un módulo por carpeta + registro.ts (rutas y menú)
+apps/web/src/kit/           kit visual (equivalente a crm-kit del CRM PHP)
 apps/web/src/lib/api.ts     fetch con access token y renovación automática
 packages/shared/src/        tipos y esquemas Zod usados por web y API
 sql/                        scripts nuevos (solo estructura, nunca datos)
 docs/                       plan de migración y despliegue
 ```
 
-## Despliegue
+## Ramas y despliegue
 
-SmarterASP con iisnode: ver [`docs/despliegue-smarterasp.md`](docs/despliegue-smarterasp.md).
+- `main` = lo publicado en `medicrm.ecomedicc.do`. Cada fusión a `main` se despliega sola por FTP (GitHub Actions).
+- Cada módulo en su rama `modulo/<clave>` con PR hacia `main`.
+- Detalles de SmarterASP e iisnode: [`docs/despliegue-smarterasp.md`](docs/despliegue-smarterasp.md).

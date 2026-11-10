@@ -1,0 +1,41 @@
+# Avance de la migración por módulo
+
+Fuente: `MAPA-CRM.md` del CRM PHP (repo `carcopilator`). Flujo y reglas: [`../flujo-migracion.md`](../flujo-migracion.md).
+Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y validado por Carlos).
+
+| Fase | Módulo (clave) | Archivos PHP/JS | Acciones | Estado | Ficha |
+|---|---|---|---|---|---|
+| 0 | Kit visual y *shell* | — | — | 🟨 `Boton` y tokens de color | — |
+| 1 | Login, 2FA y seguridad (`login`) | 12 | — | 🟨 usuario y contraseña con JWT | — |
+| 1 | Mi perfil (`perfil`) | 2 | — | ⬜ | — |
+| 1 | Usuarios (`usuarios`) | 8 | 24 | ⬜ | — |
+| 2 | Pacientes (`pacientes`) | 18 | 16 | 🟨 solo la lista | [pacientes.md](pacientes.md) |
+| 2 | Médicos (`medicos`) | 5 | 26 | ⬜ | — |
+| 2 | Historia clínica (`historia_clinica`) | 6 | 22 | ⬜ | — |
+| 3 | Agenda (`agenda`) | 28 | 62 | ⬜ | — |
+| 3 | Tareas (`tareas`) | 7 | 19 | ⬜ | — |
+| 4 | Evaluación médica (`evaluacion_medica`) | 12 | 8 | ⬜ | — |
+| 4 | Notas de evolución (`notas_evolucion`) | 13 | 9 | ⬜ | — |
+| 4 | Certificados médicos (`certificados`) | 10 | 19 | ⬜ | — |
+| 4 | Indicaciones médicas (`indicaciones`) | 8 | 18 | ⬜ | — |
+| 4 | Vademécum (`vademecum`) | 6 | 10 | ⬜ | — |
+| 4 | Docs. médico-legales (`documentos_legales`) | 17 | — | ⬜ | — |
+| 4 | Reporte de salud (`reporte_salud`) | 5 | 1 | ⬜ | — |
+| 4 | Empresas (`empresas`) | 8 | 10 | ⬜ | — |
+| 5 | PACS Imágenes Médicas (`pacs`) | 18 | 44 | ⬜ | — |
+| 6 | Facturación (`facturacion`) | 4 | 8 | ⬜ | — |
+| 6 | Ítems (`item`) | 10 | 35 | ⬜ | — |
+| 6 | Inventario (`inventario`) | 9 | 20 | ⬜ | — |
+| 6 | Panel financiero (`finanzas`) | 4 | — | ⬜ | — |
+| 6 | Contabilidad (`contabilidad`) | 7 | 62 | ⬜ | — |
+| 6 | Gasto Express (`gasto_express`) | 5 | — | ⬜ | — |
+| 6 | Reportes (`reportes`) | 6 | — | ⬜ | — |
+| 7 | Configuración (`configuracion`) | 18 | 43 | ⬜ (una subcarpeta por sección) | — |
+| 7 | Papelera (`papelera`) | 23 | 32 | ⬜ | — |
+| 7 | Ver logs (`ver_logs`) | 5 | 22 | ⬜ | — |
+| 7 | Dashboard (`dashboard`) | 4 | 5 | ⬜ (hoy solo un saludo) | — |
+| 7 | Centro de ayuda (`ayuda`) | 1 | — | ⬜ | — |
+| 7 | Privacidad y términos (`privacidad`) | 1 | — | ⬜ | — |
+| 7 | Compatibilidad PHP (`compatibilidad_php`) | 5 | 5 | ❌ no se migra (es propio del PHP) | — |
+| 8 | Eco IA + Guía (`eco`) | 45 | 16 | ⬜ | — |
+| 9 | Crons (`cron-*.php`) | 7 | — | ⬜ | — |

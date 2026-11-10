@@ -1,6 +1,6 @@
 import { useAuth } from '@/auth/AuthContext';
 
-export function Inicio() {
+export function PaginaInicio() {
   const { usuario } = useAuth();
   return (
     <section>
