@@ -32,5 +32,9 @@ cp tools/iisnode-server.js "$SALIDA/server.js"
 cp tools/iisnode-web.config "$SALIDA/web.config"
 rm -f "$SALIDA"/.env*  # por si acaso: los secretos van en el panel, nunca en el zip
 
+# Marca de versión: el flujo de GitHub la sube al FINAL para que iisnode reinicie la app con todo ya copiado.
+echo "$(cat "$SALIDA/.next/BUILD_ID") $(date -u +%Y-%m-%dT%H:%M:%SZ)" > deploy/reinicio.txt
+cp deploy/reinicio.txt "$SALIDA/reinicio.txt"  # va en el zip para la subida manual
+
 (cd "$SALIDA" && zip -qr ../ecovita-crm-smarterasp.zip .)
 echo "✓ deploy/ecovita-crm-smarterasp.zip ($(du -h deploy/ecovita-crm-smarterasp.zip | cut -f1))"
