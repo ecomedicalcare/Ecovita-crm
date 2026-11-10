@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { sequelize } from '@/lib/db';
 import { env } from '@/lib/env';
 import { json } from '@/lib/http';
@@ -18,7 +19,24 @@ export async function GET() {
       .split('; ')
       .map((p) => p.split(':')[0])
       .filter(Boolean);
-    return json({ ok: false, db: 'sin conexión', motivo: 'variables_de_entorno', revisar: faltan }, { status: 503 });
+    // Solo nombres de archivo (nunca contenido) para ver si el .env está mal nombrado o en otra carpeta.
+    let parecidos: string[] = [];
+    try {
+      parecidos = readdirSync(process.cwd()).filter((n) => /env/i.test(n)).slice(0, 10);
+    } catch {
+      // carpeta ilegible: se deja vacío
+    }
+    return json(
+      {
+        ok: false,
+        db: 'sin conexión',
+        motivo: 'variables_de_entorno',
+        revisar: faltan,
+        archivo_env_cargado: process.env.ECOVITA_ENV_ARCHIVO ?? null,
+        archivos_parecidos_en_la_carpeta: parecidos,
+      },
+      { status: 503 },
+    );
   }
 
   try {
