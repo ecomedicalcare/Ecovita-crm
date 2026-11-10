@@ -36,6 +36,9 @@ Una línea por cada cosa que el usuario puede ver o hacer. Se marca solo cuando 
 ### Diseño
 - [ ] Celular · [ ] Tablet · [ ] Escritorio · [ ] Claro · [ ] Oscuro
 
+## Diseño normalizado al kit
+Piezas que en el CRM PHP tenían una variante propia y aquí usan la pieza común del kit (con el color del módulo), o «ninguna».
+
 ## Diferencias aceptadas
 Cambios intencionales respecto al PHP (con motivo), o "ninguna".
 

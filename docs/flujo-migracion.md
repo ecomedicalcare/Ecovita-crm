@@ -14,6 +14,18 @@ cualquier desarrollador pueda darle soporte. Este documento es la regla para tod
 **No se copia código línea por línea.** Se migra el **comportamiento**: cada acción del PHP queda en una lista
 (sección 5) y se marca cuando la versión nueva hace exactamente lo mismo.
 
+## 1b · Diseño unificado: un solo kit para todo el CRM (regla de Carlos)
+
+- **Cada pieza visual se ve y se comporta igual en todos los módulos:** pestañas, botones, tarjetas, contenedores
+  (misma profundidad: borde, sombra, vidrio), tablas, filtros, modales, paneles, avisos. **Lo único que cambia por módulo
+  es el color de acento** (`--ck-acc` del módulo y `--tc` de cada pestaña), igual que hace el CRM.
+- **«Tal cual» aplica al comportamiento, no a las variantes visuales.** Si un módulo del CRM PHP tiene una versión
+  distinta de una pieza común, **no se copia**: se usa la pieza del kit con el color del módulo. Ejemplo: las pestañas de
+  vista de la Agenda (Día/Semana/Mes…, pastilla clara con rayita y contenedor transparente) pasan al estilo común de las
+  pestañas de Configuraciones (pestañas líquidas `PestanasGoo`: contenedor con profundidad y pastilla sólida del color).
+- **Una sola pieza por tipo** en `apps/web/src/kit/`. No se crean variantes por módulo; si falta algo, se agrega al kit.
+- En cada ronda, la ficha del módulo anota **qué se normalizó** («Diseño normalizado al kit») para que quede registro.
+
 ## 2 · Reglas para que sea mantenible
 
 1. **Máximo 300 líneas por archivo** (TypeScript, TSX y CSS). Lo revisa `npm run limite-lineas` y el PR queda en rojo si

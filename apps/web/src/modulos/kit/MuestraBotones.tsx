@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Boton, BotonIcono, Contador, Icono, Interruptor, Pestanas, Segmentado } from '@/kit';
+import { Boton, BotonIcono, Contador, Icono, Interruptor, PestanasGoo, Segmentado } from '@/kit';
 
 /** Muestra: botones, íconos, interruptor, selector segmentado, pestañas elásticas, contador y etiquetas. */
 export function MuestraBotones() {
@@ -85,14 +85,14 @@ export function MuestraBotones() {
               { valor: 'mes', titulo: 'Mes', detalle: 'Vista mensual', icono: 'calendar', color: '#d97706' },
             ]}
           />
-          <Pestanas
+          <PestanasGoo
             etiqueta="Estados"
             activa={pest}
             onCambiar={setPest}
             pestanas={[
               { valor: 'todos', etiqueta: 'Todos', icono: 'layers', color: '#0284c7', contador: 42 },
               { valor: 'activos', etiqueta: 'Activos', icono: 'circle-check', color: '#059669', contador: 30 },
-              { valor: 'vencer', etiqueta: 'Por vencer', icono: 'clock', color: '#d97706', contador: 9, aviso: true },
+              { valor: 'vencer', etiqueta: 'Por vencer', icono: 'clock', color: '#d97706', contador: 9, aviso: 'warn' },
               { valor: 'vencidos', etiqueta: 'Vencidos', icono: 'timer-off', color: '#dc2626', contador: 0 },
             ]}
           />

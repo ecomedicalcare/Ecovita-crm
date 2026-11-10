@@ -9,7 +9,6 @@ export { Boton, BotonEnlace, BotonIcono, clasesBoton, type VarianteBoton } from 
 export { Modal } from './Modal';
 export { Panel } from './Panel';
 export { Avisos, toast, confirmar, type TipoAviso } from './avisos';
-export { Pestanas, type Pestana } from './Pestanas';
 export { PestanasGoo, type PestanaGoo } from './goo/PestanasGoo';
 export { Paginacion } from './Paginacion';
 export { Autocompletar } from './Autocompletar';
