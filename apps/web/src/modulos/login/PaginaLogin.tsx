@@ -34,7 +34,7 @@ export function PaginaLogin() {
   useEffect(() => {
     void pedirConfig().then(setCfg).catch(() => setCfg({
       clinica: { nombre: 'ECOMEDICC', logo: 'images/logoadmin.png', logoBlanco: 'images/logoadmin.png' },
-      registroAbierto: false, captcha: { tipo: '', sitekey: '' }, req: {}, confianzaDias: 0, form: '',
+      registroAbierto: false, captcha: { tipo: '', sitekey: '' }, req: {}, confianzaDias: 0, form: '', recaptchaRecuperar: '', resetMinutos: 30,
     }));
   }, []);
   useEffect(() => {
@@ -107,7 +107,7 @@ export function PaginaLogin() {
 
   return (
     <>
-      <FondoAcceso cruces />
+      <FondoAcceso />
       <main className="au-shell" id="auShell" data-vista={vista} ref={shell}>
         <PanelMarca nombre={nombre} logoBlanco={cfg?.clinica.logoBlanco ?? 'images/logoadmin.png'} ecg={ecg.ref} />
         <section className="au-panel">
