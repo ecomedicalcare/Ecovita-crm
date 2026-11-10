@@ -59,7 +59,8 @@ apps/web/src/modulos/<modulo>/
   api.ts                                   llamadas a la API del módulo
   use<Algo>.ts                             estado y lógica de la pantalla (equivale a assets/js/<modulo>.js)
   componentes/…                            partes de la pantalla
-apps/web/src/modulos/registro.ts           UNA entrada por módulo: ruta, menú, grupo y permiso
+apps/web/src/modulos/registro.ts           UNA entrada por módulo migrado: clave y ruta del CRM, permiso y pantalla
+                                           (el menú sale del catálogo del CRM: apps/web/src/marco/catalogo.ts)
 
 docs/modulos/<modulo>.md                   ficha del módulo: qué se migró y su lista de paridad
 ```

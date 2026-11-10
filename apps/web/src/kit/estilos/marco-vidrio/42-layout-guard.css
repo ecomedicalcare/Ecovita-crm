@@ -1,0 +1,27 @@
+/* Copia literal de assets/css/core/layout-guard.css (CRM PHP, repo carcopilator). No editar reglas aquí sin cambiar también el origen. */
+
+/* ============================================================
+   LAYOUT-GUARD.CSS — core/layout-guard.css
+   Ecomedicc CRM — añadido 2026-08-14
+
+   Único propósito: restaurar el overflow correcto de las clases
+   globales de layout.css si algún módulo (como pasó con
+   recetas.css) las vuelve a redefinir por accidente. Se importa
+   al final de main.css para ganar la cascada siempre, y usa
+   !important porque la alternativa —pelear con especificidad
+   contra un selector que todavía no existe— no es sostenible.
+
+   Si necesitas que .crm-main-content SÍ tenga scroll propio en
+   algún caso real, no lo edites aquí: hazlo en layout.css (la
+   fuente de verdad del layout) y borra la línea correspondiente
+   de este archivo.
+   ============================================================ */
+
+html body div.crm-main-content {
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+}
+
+html body div.crm-layout {
+    overflow: visible !important;
+}

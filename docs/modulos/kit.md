@@ -89,19 +89,34 @@ Se divide en tres partes. Origen actualizado a la **Ronda 62** del CRM.
 - [x] Catálogo de módulos y menú lateral (35 módulos, 6 secciones, submenús, fases, palabras de búsqueda) → `tools/extraer-menu.mjs` (ejecuta `includes/crm-shell.php`)
 - [x] Imágenes del CRM desde su dirección pública: `urlCrm()` (comprobado: `https://ecomedicc.do/images/logo.png` responde 200)
 
-### kit-3b · barra lateral
-- [ ] `includes/sidebar.php` + `sidebar.css` + `sidebar-responsive.css` + `shell-glass.css`: marca (logos claro/oscuro, abierto/colapsado, nombre comercial y RNC), grupos y submenús, «Sin acceso», módulos F2/F3 con vista previa, favoritos, mini-perfil con foto, «Nueva cita», roadmap, fijado/colapsado, anclas `data-tour`
-- [ ] Contadores del menú con color por urgencia (`obtenerContadoresSidebar`, 23 consultas; caché 5 min) → endpoint de la API
-- [ ] Datos de la clínica (`obtenerDatosClinicaSidebar` / `crmClinica`, tabla `configuracion_clinica`, caché 10 min) → endpoint
-- [ ] Script de antes de pintar: tema, estado del menú y preferencias (`data-shell="v2"`, `data-pal`, `data-side`, `data-density`, `data-container`, `data-current`, `data-motion`, `data-glass`) y la capa `.crm-bg-flow`
+### kit-3b · barra lateral ✅
+Código: `apps/web/src/marco/` (una pieza por archivo) y `apps/api/src/modulos/marco/` → `GET /api/marco`.
+- [x] CSS tal cual, en el orden de `main.css`: `core/layout.css`, `sidebar.css`, `sidebar-responsive.css` (`kit/estilos/marco-base/`, después de `reset.css`) y `shell-glass.css`, `shell-v2.css`, `core/layout-guard.css` (`kit/estilos/marco-vidrio/`, al final de main.css, antes de crm-kit.css). Copiados con `tools/copiar-css.mjs` (idénticos byte a byte).
+- [x] `includes/sidebar.php` → `barra/BarraLateral.tsx` + `Marca`, `Navegacion`, `Seccion`, `ItemMenu`, `Roadmap`, `MiniPerfil`: mismas clases, IDs y anclas `data-tour`. Marca con logos claro/oscuro, abierto/colapsado, inicial + nombre comercial + RNC (logos desde el CRM público con `urlCrm`). Grupos y submenús desde el catálogo extraído (`SECCIONES_MENU`), «Sin acceso» con candado, F2/F3, secciones Gestión/Configuración ocultas sin permiso, etiqueta `ls` dentro del submenú («Calendario»).
+- [x] `obtenerDatosClinicaSidebar()` → `modulos/marco/clinica.ts` (mismos valores por defecto, cadena de respaldo de logos, caché 10 min).
+- [x] `obtenerContadoresSidebar()` → `modulos/marco/contadores.ts` (las mismas consultas, 0 si falta una tabla o columna, consulta de respaldo de «sin cobrar», papelera unificada, tareas «tuyas» por usuario, caché 5 min) y `$sbBadge` → `marco/insignias.ts` (tonos danger/warn/info/muted, textos de ayuda, 99+).
+- [x] `obtenerFotoPerfilUsuarioActual()` → `admin_users.foto_perfil`; si no carga, las iniciales (con tildes bien).
+- [x] `sidebar.js` completo: fijado/colapsado (`sidebarPinned` / `sidebarCollapsed`), panel en celular con capa, Esc y deslizar a la izquierda, grupos colapsables (`navGroup_<grupo>`, nunca esconde el de la página actual), favoritos (`crmFavoritos`, máximo 6, aviso), indicador deslizante del ítem activo, tooltip con contador en el menú colapsado, flyout de submenús con teclado, teclado ↑ ↓ Inicio Fin, vista previa de «Sin acceso» y fases (`notifIntereses`), barra del roadmap animada.
+- [x] Parte del menú de `crm-nav.js`: píldora que sigue al mouse, scroll sin barra (`kit/useScrollSutil.ts`, reutilizable), botón y panel de atajos, G + letra, `[` y `?`, `html.crm-sin-anim` hasta terminar de cargar.
+- [x] Script de antes de pintar → `marco/prepintado.ts` (`data-shell="v2"`, `data-pal`, `data-side`, `data-density`, `data-container`, `data-current`, `data-motion`, `data-glass` desde `crmPrefs`, y la capa `.crm-bg-flow`). El tema lo sigue aplicando `iniciarTema()`.
+- [x] «Nueva cita»: abre el modal de la Agenda cuando esté migrada (`marco/nuevaCita.ts`); mientras, lleva a la Agenda.
+- [x] Kit: `IconoLucide` (la forma `<svg class="lucide lucide-x …">` que deja crm-modern.js con `<i data-lucide>`, para que el CSS copiado aplique igual).
+
+Diferencias aceptadas (kit-3b):
+- Un módulo del menú que todavía no se migró abre `/<slug>` y muestra «todavía está en el CRM actual» con el botón para abrirlo allá (respeta su permiso). Al migrarlo, toma esa misma ruta.
+- Los contadores se vuelven a pedir cada 5 minutos (en el CRM se recalculan al cargar cada página, con la misma caché de 5 min).
+- `debugSidebar()`, `resetSidebar()` y `setSidebarState()` (funciones de consola del CRM) no se migran: no las usa ninguna pantalla.
+- Los avatares por rol (`images/avatar-<rol>.png`) no existen en el servidor del CRM (404) y allá la función termina en '': aquí se devuelve '' directamente.
+- El botón `#sidebarPin` vive en el header; hasta kit-3c hay un encabezado provisional con solo ese botón.
+- El aviso de tareas de la Agenda (`tareas-aviso.js`) y Eco (`eco.php`) los incluía sidebar.php, pero van con sus módulos (Agenda/Tareas y Eco).
 
 ### kit-3c · encabezado, pie, navegación y «Personalizar»
 - [ ] `includes/header-crm.php` + `header.css`: título y sección, buscador de módulos (⌘K, palabras clave), clima, reloj, notificaciones, interruptor de tema, perfil; fijo con vidrio al bajar (`html.crm-hdr-stuck`, Ronda 61b)
 - [ ] **Ronda 61 · «Minimal azul»:** `shell-v2.css` (paletas Cielo/Marca/Salvia/Sereno/Clásico marino, corriente de fondo, header y footer integrados, **vidrio en los contenedores del kit**, sidebar azul marino, densidad, contenedor fluido/encajado, efectos)
 - [ ] **Ronda 61 · panel «Personalizar»:** `crm-prefs.js` (tema, paleta, sidebar, densidad, contenedor, efectos; localStorage `crmPrefs`) + `includes/crm-prefs.php` y `preferencias-actions.php` (tabla `usuario_preferencias`, una fila JSON por usuario, lista blanca) → endpoint de la API que lee y guarda **la misma tabla** (la preferencia se comparte con el CRM)
 - [ ] `includes/footer.php` + `footer.css`
-- [ ] `crm-nav.js`: píldora del menú, `scrollSutil`, barra de progreso, atajos de teclado (G + letra, panel de atajos); la precarga de enlaces no aplica en la SPA
-- [ ] `core/layout.css`, `core/layout-guard.css`
+- [ ] Resto de `crm-nav.js`: barra de progreso al navegar, corriente de luz en header y footer (`.crm-flow`). La precarga de enlaces (Speculation Rules) no aplica en la SPA: su equivalente es precargar el código de la pantalla al pasar el mouse.
+- [ ] `shell-v2.css` y `shell-glass.css` ya están copiados (kit-3b); en kit-3c se comprueba su parte del header, el footer y el panel Personalizar.
 - [ ] Esfera de Eco en el header → con el módulo Eco (fase 8)
 
 ### Fuera del marco (van con su módulo)

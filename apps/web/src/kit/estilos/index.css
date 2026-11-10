@@ -1,8 +1,33 @@
 /* Kit visual del CRM, en el mismo orden de carga que el CRM PHP:
-   main.css (variables + hojas globales) → crm-kit.css → crm-fx.css. El indicador de scroll lo inyecta crm-modern.js. */
+   main.css (variables → reset → marco [layout + sidebar] → hojas globales → marco de vidrio [shell-glass, shell-v2,
+   layout-guard]) → crm-kit.css → crm-fx.css. El indicador de scroll lo inyecta crm-modern.js.
+   Las hojas de módulos (dashboard.css, pacientes.css…) van con su módulo, no aquí. */
 @import './01-variables.css';
 @import './02-variables-tema.css';
-@import './global/index.css';
+@import './global/10-reset.css';
+@import './marco-base/index.css';
+@import './global/11-animations.css';
+@import './global/12-content-parte1.css';
+@import './global/12-content-parte2.css';
+@import './global/12-content-parte3.css';
+@import './global/12-content-parte4.css';
+@import './global/13-buttons.css';
+@import './global/14-forms-parte1.css';
+@import './global/14-forms-parte2.css';
+@import './global/15-modals-parte1.css';
+@import './global/15-modals-parte2.css';
+@import './global/16-badges.css';
+@import './global/17-dropdowns.css';
+@import './global/18-sweetalert-parte1.css';
+@import './global/18-sweetalert-parte2.css';
+@import './global/19-responsive-parte1.css';
+@import './global/19-responsive-parte2.css';
+@import './global/19-responsive-parte3.css';
+@import './global/20-responsive-fixes-parte1.css';
+@import './global/20-responsive-fixes-parte2.css';
+@import './global/21-helpers.css';
+@import './global/22-modern.css';
+@import './marco-vidrio/index.css';
 @import './03-ck-base.css';
 @import './04-ck-pestanas-tabla.css';
 @import './05-ck-paneles-formularios.css';

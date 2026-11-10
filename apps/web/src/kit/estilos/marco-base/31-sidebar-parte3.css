@@ -1,0 +1,282 @@
+/* Copia literal de assets/css/components/sidebar.css (CRM PHP, repo carcopilator), parte 3 de 4. No editar reglas aquí sin cambiar también el origen. */
+
+.crm-nav-separator:focus-visible { color: rgba(var(--sidebar-fg-rgb),0.8); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sb-acc) 45%, transparent); }
+.crm-nav-separator .text { flex: 1; }
+.crm-nav-separator.group-collapsed .text { opacity: 0.65; }
+.crm-nav-separator.group-collapsed:hover .text { opacity: 1; }
+
+.crm-nav-separator .sep-chevron { display: inline-flex; opacity: 0.45; flex-shrink: 0; transition: transform 0.3s ease, opacity 0.2s; }
+.crm-nav-separator .sep-chevron svg { width: 13px; height: 13px; }
+.crm-nav-separator:hover .sep-chevron { opacity: 0.85; }
+.crm-nav-separator.group-collapsed .sep-chevron { transform: rotate(-90deg); }
+
+.crm-nav-group.group-hidden { display: none; }
+
+/* Colapsado: una rayita centrada en lugar del título */
+.crm-sidebar.collapsed .crm-nav-separator {
+    justify-content: center;
+    padding: 9px 0 5px;
+    cursor: default;
+    pointer-events: none;
+}
+.crm-sidebar.collapsed .crm-nav-separator .text,
+.crm-sidebar.collapsed .crm-nav-separator .sep-chevron { display: none; }
+.crm-sidebar.collapsed .crm-nav-separator::before { width: 18px; background: rgba(var(--sidebar-fg-rgb),0.14); }
+/* En colapsado los grupos ocultos se muestran (el riel no tiene títulos para abrirlos) */
+.crm-sidebar.collapsed .crm-nav-group.group-hidden { display: block; }
+
+/* ========================================
+   ÍTEMS DESHABILITADOS — fases futuras y «Sin acceso» (abren la vista previa)
+   ======================================== */
+
+.crm-nav-item-disabled { opacity: 0.55; cursor: pointer; }
+.crm-nav-item-disabled:hover { background: rgba(var(--sidebar-fg-rgb),0.04); opacity: 0.8; }
+.crm-nav-item-disabled:hover > .icon { color: inherit; }
+.crm-nav-item-disabled.is-locked > .icon { opacity: .8; }
+
+/* Badges de fase del roadmap */
+.badge-phase,
+.badge-soon {
+    justify-self: end;
+    font-size: 8px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    border: 1px solid;
+    white-space: nowrap;
+    line-height: 1.3;
+}
+.badge-f1 { background: rgba(59,139,255,0.13); color: var(--phase-f1, #3b8bff); border-color: rgba(59,139,255,0.32); }
+.badge-f2 { background: rgba(168,85,247,0.13); color: var(--phase-f2, #a855f7); border-color: rgba(168,85,247,0.32); }
+.badge-f3 { background: rgba(245,158,11,0.13); color: var(--phase-f3, #f59e0b); border-color: rgba(245,158,11,0.32); }
+.badge-f4 { background: rgba(239,68,68,0.13);  color: var(--phase-f4, #ef4444); border-color: rgba(239,68,68,0.32); }
+.badge-f1.active-phase { animation: badgePulse 2.5s ease-in-out infinite; }
+@keyframes badgePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(59,139,255,0.4); }
+    50%      { box-shadow: 0 0 0 4px rgba(59,139,255,0); }
+}
+/* «Sin acceso»: candado */
+.badge-soon {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 3px 5px;
+    border-color: rgba(var(--sidebar-fg-rgb),0.14);
+    background: rgba(var(--sidebar-fg-rgb),0.05);
+    color: rgba(var(--sidebar-fg-rgb),0.55);
+}
+.badge-soon svg { width: 11px; height: 11px; }
+
+.crm-sidebar.collapsed .badge-phase,
+.crm-sidebar.collapsed .badge-soon { display: none; }
+
+/* ========================================
+   SUBMENÚ DESPLEGABLE (árbol con línea guía)
+   ======================================== */
+
+.crm-submenu {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    margin: 0 var(--sb-item-mx) 0 calc(var(--sb-item-mx) + var(--sidebar-icon-box) / 2 + var(--sb-item-px));
+    padding-left: 8px;
+    border-left: 1px solid rgba(var(--sidebar-fg-rgb),0.1);
+    transition: max-height 0.38s cubic-bezier(0.33,1,0.68,1), opacity 0.28s ease, margin 0.3s ease;
+}
+.crm-submenu.open { max-height: 400px; opacity: 1; margin-top: 2px; margin-bottom: 4px; }
+
+/* Forzar cierre al colapsar */
+.crm-sidebar.collapsed .crm-submenu { max-height: 0 !important; opacity: 0 !important; overflow: hidden !important; margin-top: 0; margin-bottom: 0; }
+.crm-sidebar.collapsed .crm-nav-toggle { display: none; }
+
+.crm-submenu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    margin: 1px 0;
+    border-radius: 10px;
+    color: rgba(var(--sidebar-fg-rgb),0.6);
+    text-decoration: none;
+    font-size: 0.84rem;
+    white-space: nowrap;
+    outline: none;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+.crm-submenu-item .icon,
+.crm-submenu-item > svg { width: 15px; height: 15px; flex-shrink: 0; stroke-width: 2; }
+.crm-submenu-item .text { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.crm-submenu-item:hover { background: rgba(var(--sidebar-fg-rgb),0.05); color: rgb(var(--sidebar-fg-rgb)); }
+.crm-submenu-item:hover > .icon { color: var(--sb-acc, var(--primary)); }
+.crm-submenu-item:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary, #0073e6) 55%, transparent); }
+.crm-submenu-item.active { color: var(--primary); background: color-mix(in srgb, var(--primary, #0073e6) 10%, transparent); font-weight: 650; }
+.crm-submenu .crm-submenu-item.active::before {   /* puntito sobre la línea guía */
+    content: ''; position: absolute; left: -12px; top: 50%; width: 7px; height: 7px; border-radius: 50%;
+    transform: translateY(-50%);
+    background: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+.crm-sidebar.collapsed .crm-submenu-item .text { display: none; }
+[data-theme="dark"] .crm-submenu-item.active { color: #93c5fd; background: rgba(96,165,250,.14); }
+
+.crm-nav-toggle {
+    display: inline-flex;
+    justify-self: end;
+    color: rgba(var(--sidebar-fg-rgb),0.35);
+    transition: transform 0.3s ease, color 0.2s;
+}
+.crm-nav-toggle svg { width: 15px; height: 15px; }
+.crm-nav-toggle.open { transform: rotate(180deg); color: rgba(var(--sidebar-fg-rgb),0.65); }
+/* Padre con contador + chevron: el chevron va en una 4.ª columna */
+.crm-nav-item[aria-haspopup="true"] { grid-template-columns: var(--sidebar-icon-box) minmax(0, 1fr) auto auto; }
+.crm-nav-item[aria-haspopup="true"] .badge-count { margin-right: -2px; }
+
+/* ========================================
+   PROGRESO DEL ROADMAP
+   ======================================== */
+
+.crm-sidebar-progress {
+    flex-shrink: 0;
+    margin: 0 var(--sb-item-mx);
+    padding: 10px 4px 8px;
+    border-top: 1px solid var(--sb-line);
+    overflow: hidden;
+}
+.crm-sidebar.collapsed .crm-sidebar-progress { display: none; }
+
+.crm-progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.crm-progress-label span {
+    font-size: 0.64rem; color: rgba(var(--sidebar-fg-rgb),0.42);
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+}
+.crm-progress-label strong { font-size: 0.68rem; color: var(--phase-live, #00d4a8); font-weight: 750; }
+
+.crm-progress-track {
+    height: var(--progress-height, 5px);
+    background: var(--progress-bg, rgba(var(--sidebar-fg-rgb),0.08));
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+    cursor: help;
+}
+.crm-progress-seg { height: 100%; border-radius: 999px; transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1); }
+.crm-progress-seg.seg-live { background: var(--phase-live, #00d4a8); box-shadow: 0 0 8px color-mix(in srgb, var(--phase-live, #00d4a8) 60%, transparent); }
+.crm-progress-seg.seg-f1   { background: var(--phase-f1, #3b8bff); opacity: 0.55; }
+.crm-progress-seg.seg-f2   { background: var(--phase-f2, #a855f7); opacity: 0.4; }
+.crm-progress-seg.seg-f3   { background: var(--phase-f3, #f59e0b); opacity: 0.35; }
+.crm-progress-seg.seg-f4   { background: var(--phase-f4, #ef4444); opacity: 0.25; }
+
+/* ========================================
+   MINI-PERFIL (tarjeta) — perfil · ayuda · cerrar sesión
+   ======================================== */
+
+.crm-user-footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 4px var(--sb-item-mx) 12px;
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(var(--sidebar-fg-rgb),0.035);
+    border: 1px solid var(--sb-line);
+    overflow: hidden;
+    white-space: nowrap;
+}
+.crm-user-footer__main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    padding: 2px 4px 2px 2px;
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+    transition: background 0.2s ease;
+}
+.crm-user-footer__main:hover { background: rgba(var(--sidebar-fg-rgb),0.05); }
+.crm-user-footer__main:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--sb-acc) 55%, transparent); }
+
+/* Avatar: foto si existe; si no, iniciales sobre el degradé de marca */
+.crm-avatar {
+    width: var(--user-avatar-size, 36px);
+    height: var(--user-avatar-size, 36px);
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sb-acc), var(--sb-acc2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.76rem; font-weight: 750; color: #fff;
+    flex-shrink: 0; position: relative;
+    box-shadow: 0 0 0 2px var(--sidebar-bg-start), 0 0 0 3.5px color-mix(in srgb, var(--sb-acc) 35%, transparent);
+    text-transform: uppercase;
+}
+.crm-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.crm-avatar.has-photo { background: rgba(var(--sidebar-fg-rgb),0.08); }
+.crm-avatar.has-photo .crm-avatar__ini { display: none; }
+/* Indicador «En línea» */
+.crm-avatar::after {
+    content: '';
+    position: absolute; bottom: -1px; right: -1px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--user-status-online, #10b981);
+    border: 2px solid var(--sidebar-bg-start);
+}
+
+/* Con prefijo .crm-sidebar .crm-user-footer: header.css usa las mismas clases (.crm-user-info/-name/-role) para su menú
+   y, al cargar después, las ocultaba en pantallas chicas y les cambiaba el color en oscuro. */
+.crm-sidebar .crm-user-footer .crm-user-info { display: flex; flex-direction: column; align-items: stretch; min-width: 0; flex: 1; }
+.crm-sidebar .crm-user-footer .crm-user-name { max-width: none; font-size: 0.84rem; font-weight: 650; color: rgba(var(--sidebar-fg-rgb),0.9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crm-sidebar .crm-user-footer .crm-user-role { white-space: nowrap; font-size: 0.66rem; color: rgba(var(--sidebar-fg-rgb),0.45); text-transform: uppercase; letter-spacing: 0.05em; overflow: hidden; text-overflow: ellipsis; }
+.crm-user-estado { color: var(--user-status-online, #10b981); font-weight: 700; text-transform: none; letter-spacing: 0; }
+
+/* Botones Ayuda / Cerrar sesión */
+.crm-user-logout {
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    border-radius: 9px;
+    color: rgba(var(--sidebar-fg-rgb),0.4);
+    background: none; border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    text-decoration: none;
+    outline: none;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.crm-user-logout svg { width: 16px; height: 16px; }
+.crm-user-logout:hover,
+.crm-user-logout:focus-visible { background: rgba(239,68,68,0.12); color: #ef4444; }
+.crm-user-help:hover,
+.crm-user-help:focus-visible { background: color-mix(in srgb, var(--sb-acc) 12%, transparent); color: var(--sb-acc); }
+
+/* Colapsado: solo el avatar */
+.crm-sidebar.collapsed .crm-user-footer { margin: 4px 8px 12px; padding: 5px; justify-content: center; }
+.crm-sidebar.collapsed .crm-user-footer__main { flex: 0 0 auto; padding: 2px; justify-content: center; }
+.crm-sidebar.collapsed .crm-user-footer .crm-user-info,
+.crm-sidebar.collapsed .crm-user-footer .crm-user-logout { display: none; }
+
+/* ========================================
+   AVISO BREVE (p. ej. «Máximo 6 favoritos»)
+   ======================================== */
+.crm-sidebar-aviso {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    z-index: 10000;
+    max-width: calc(100vw - 32px);
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: #0f172a;
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: 0 14px 30px -12px rgba(15,23,42,.6);
+    opacity: 0;
+    transform: translate(-50%, 10px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    pointer-events: none;
+}
+.crm-sidebar-aviso.is-on { opacity: 1; transform: translate(-50%, 0); }
+[data-theme="dark"] .crm-sidebar-aviso { background: #1e293b; box-shadow: 0 14px 30px -12px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); }

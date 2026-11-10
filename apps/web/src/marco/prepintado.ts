@@ -1,0 +1,57 @@
+/**
+ * Lo que el script corto del inicio de sidebar.php hace ANTES de pintar (Rondas 57 y 61), salvo el tema, que ya aplica
+ * iniciarTema() del kit con la misma regla:
+ *   · html.crm-sin-anim: sin transiciones del menú hasta que la página terminó de cargar (lo quita crm-nav.js).
+ *   · Preferencias de «Personalizar» guardadas en localStorage «crmPrefs» → data-shell="v2", data-pal, data-side,
+ *     data-density, data-container, data-current, data-motion y data-glass (el estilo nuevo vive bajo esos atributos).
+ *   · La capa de la corriente de fondo (.crm-bg-flow) como primer hijo del <body>.
+ * El estado fijado/colapsado del menú lo lee useEstadoBarra() al crear la barra, así que tampoco se desliza al cargar.
+ */
+export interface PreferenciasCrm {
+  tema?: string;
+  paleta?: string;
+  sidebar?: string;
+  densidad?: string;
+  contenedor?: string;
+  corriente?: boolean;
+  movimiento?: boolean;
+  vidrio?: boolean;
+}
+
+export function leerPreferencias(): PreferenciasCrm {
+  try {
+    return (JSON.parse(localStorage.getItem('crmPrefs') || '{}') as PreferenciasCrm) || {};
+  } catch {
+    return {};
+  }
+}
+
+export function aplicarPreferencias(p: PreferenciasCrm = leerPreferencias()) {
+  const d = document.documentElement;
+  d.setAttribute('data-shell', 'v2');
+  d.setAttribute('data-pal', p.paleta || 'cielo');
+  d.setAttribute('data-side', p.paleta === 'marino' ? 'marino' : p.sidebar || 'vidrio');
+  d.setAttribute('data-density', p.densidad || 'comoda');
+  d.setAttribute('data-container', p.contenedor || 'fluido');
+  d.setAttribute('data-current', p.corriente === false ? 'off' : 'on');
+  d.setAttribute('data-motion', p.movimiento === false ? 'off' : 'on');
+  d.setAttribute('data-glass', p.vidrio === false ? 'off' : 'on');
+}
+
+export function prepintarMarco() {
+  const d = document.documentElement;
+  d.classList.add('crm-sin-anim');
+  aplicarPreferencias();
+  if (document.body && !document.querySelector('.crm-bg-flow')) {
+    const f = document.createElement('div');
+    f.className = 'crm-bg-flow';
+    f.setAttribute('aria-hidden', 'true');
+    f.innerHTML = '<i></i><i></i><i></i><b></b><b></b>';
+    document.body.insertBefore(f, document.body.firstChild);
+  }
+  // = crm-nav.js «soltarAnimaciones»: dos cuadros después de cargar, o a los 4 s si «load» tarda
+  const soltar = () => requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove('crm-sin-anim')));
+  if (document.readyState === 'complete') soltar();
+  else window.addEventListener('load', soltar, { once: true });
+  setTimeout(() => d.classList.remove('crm-sin-anim'), 4000);
+}
