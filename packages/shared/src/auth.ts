@@ -15,6 +15,14 @@ export interface UsuarioSesion {
   rol: string;
   requiereCambioPassword: boolean;
   permisos: Permiso[];
+  /** Pasos obligatorios antes de usar el sistema (auth_aplicar_flujos del CRM). */
+  pasos: PasosObligatorios;
+}
+
+/** 1. contraseña temporal o vencida → cambiarla · 2. rol que exige 2FA y aún no la tiene → activarla. */
+export interface PasosObligatorios {
+  cambiarPassword: 'temporal' | 'vencida' | null;
+  configurar2fa: boolean;
 }
 
 export interface LoginResponse {
@@ -34,5 +42,8 @@ export interface AccessClaims {
   sub: string;
   rol: string;
   permisos: Permiso[];
+  /** Debe cambiar la contraseña (temporal o vencida). */
   cpw?: boolean;
+  /** Debe activar la verificación en dos pasos. */
+  f2fa?: boolean;
 }

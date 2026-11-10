@@ -3,6 +3,7 @@ import { modelos } from '@/models';
 import { HttpError, ipDe, json, responderError } from '@/lib/http';
 import { hashJti, verificarRefresh } from '@/lib/auth/jwt';
 import { COOKIE_REFRESH, borrarCookieRefresh, emitirSesion, revocarFamilia } from '@/lib/auth/sesion';
+import { politica } from '@/modulos/acceso/politica';
 
 export const runtime = 'nodejs';
 
@@ -30,6 +31,19 @@ export async function POST(req: Request) {
       await revocarFamilia(claims.fam);
       await borrarCookieRefresh();
       throw new HttpError(401, 'Sesión revocada', 'refresh_reutilizado');
+    }
+
+    // Inactividad y tope absoluto de Configuraciones › Seguridad (requiereAutenticacion del CRM): la última renovación
+    // marca la última actividad y la primera de la familia, la hora en que entró.
+    const pol = await politica();
+    const inicio = await JwtSesion.min('creadoEn', { where: { familia: claims.fam } });
+    const vencida =
+      Date.now() - new Date(sesion.creadoEn).getTime() > pol.inactividadSeg * 1000 ||
+      (pol.sesionMaxHoras > 0 && inicio instanceof Date && Date.now() - inicio.getTime() > pol.sesionMaxHoras * 3600_000);
+    if (vencida) {
+      await revocarFamilia(claims.fam);
+      await borrarCookieRefresh();
+      throw new HttpError(401, 'Tu sesión se cerró por inactividad.', 'sesion_expirada');
     }
 
     await sesion.update({ revocadoEn: new Date() });

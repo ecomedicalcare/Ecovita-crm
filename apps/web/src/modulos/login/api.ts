@@ -1,0 +1,83 @@
+import type { LoginResponse } from '@ecovita/shared';
+
+/**
+ * Llamadas de las pantallas de acceso. Responden siempre JSON con la forma del CRM (login.php / verificar-2fa.php),
+ * así que aquí no se usa api() (que lanza error con los códigos HTTP): se lee la respuesta tal cual.
+ */
+const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+
+export type Requisitos = Record<string, [string, number | boolean]>;
+export interface ConfigAcceso {
+  clinica: { nombre: string; logo: string; logoBlanco: string };
+  registroAbierto: boolean;
+  captcha: { tipo: 'turnstile' | 'recaptcha' | ''; sitekey: string };
+  req: Requisitos;
+  confianzaDias: number;
+  form: string;
+}
+
+export type RespuestaLogin =
+  | ({ success: true; ir: string } & LoginResponse)
+  | { success: false; requiere_2fa: true; pendiente: string; expira: number; ir: string }
+  | { success: false; error: string; codigo?: string; captcha?: string; mensaje?: undefined };
+export type RespuestaRegistro = { success: true; mensaje: string } | { success: false; error: string; codigo?: string; captcha?: string };
+export type Respuesta2fa = ({ ok: true; ir: string } & LoginResponse) | { ok: false; ir: string } | { ok: false; error: string; quedan: number; ir?: undefined };
+
+async function enviar<T>(ruta: string, cuerpo?: unknown): Promise<T> {
+  const r = await fetch(`${BASE}${ruta}`, {
+    method: cuerpo === undefined ? 'GET' : 'POST',
+    credentials: 'include',
+    headers: cuerpo === undefined ? { Accept: 'application/json' } : { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+  });
+  return (await r.json()) as T;
+}
+
+export const pedirConfig = () => enviar<ConfigAcceso>('/api/auth/acceso');
+export const pedirLogin = (d: { usuario: string; password: string; captcha: string }) => enviar<RespuestaLogin>('/api/auth/login', d);
+export const pedirRegistro = (d: Record<string, string>) => enviar<RespuestaRegistro>('/api/auth/registro', d);
+export const pedir2fa = (d: { pendiente: string; codigo: string; confiar: boolean }) => enviar<Respuesta2fa>('/api/auth/2fa', d);
+
+/** El acceso pendiente del segundo paso vive en la pestaña (como la sesión PHP), 5 minutos como máximo. */
+const CLAVE_2FA = 'au_2fa';
+export function guardarPendiente(token: string, expira: number) {
+  try {
+    sessionStorage.setItem(CLAVE_2FA, JSON.stringify({ token, expira }));
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+export function leerPendiente(): { token: string; expira: number } | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(CLAVE_2FA) ?? 'null') as { token: string; expira: number } | null;
+    return v && v.expira * 1000 > Date.now() ? v : null;
+  } catch {
+    return null;
+  }
+}
+export function olvidarPendiente() {
+  try {
+    sessionStorage.removeItem(CLAVE_2FA);
+  } catch {
+    /* nada */
+  }
+}
+
+/** Avisos que llegan por la URL (?ok= / ?error=): lista blanca, nunca se muestra texto de la URL ($MENSAJES). */
+export const MENSAJES: Record<string, ['ok' | 'warn' | 'err', string]> = {
+  logout: ['ok', 'Sesión cerrada correctamente.'],
+  clave_actualizada: ['ok', 'Tu contraseña se actualizó. Ya puedes iniciar sesión.'],
+  correo_verificado: ['ok', 'Correo confirmado. Te avisaremos cuando un administrador apruebe tu acceso.'],
+  sesion_revocada: ['warn', 'Tu sesión fue cerrada desde otro dispositivo o por un administrador.'],
+  sesion_expirada: ['warn', 'Tu sesión se cerró por inactividad. Vuelve a iniciar sesión.'],
+  cuenta_inactiva: ['err', 'Tu cuenta fue desactivada. Contacta al administrador del sistema.'],
+  google_unauthorized: ['err', 'Esta cuenta de Google no está autorizada para entrar al sistema.'],
+  google_no_verificado: ['err', 'Tu correo de Google no está verificado.'],
+  google_pendiente: ['warn', 'Tu solicitud de acceso todavía está pendiente de aprobación.'],
+  google_verificar_correo: ['warn', 'Confirma primero tu correo con el enlace que te enviamos.'],
+  google_inactiva: ['err', 'Tu cuenta está desactivada. Contacta al administrador del sistema.'],
+  bloqueada: ['err', 'Por seguridad, el acceso está bloqueado temporalmente. Intenta más tarde.'],
+  red_frenada: ['err', 'Demasiados intentos desde esta red. Espera unos minutos.'],
+  demasiados_intentos_2fa: ['err', 'Demasiados códigos incorrectos. Vuelve a iniciar sesión.'],
+  '2fa_expirado': ['warn', 'El tiempo para escribir el código terminó. Vuelve a iniciar sesión.'],
+};

@@ -1,0 +1,178 @@
+/* Copia literal de assets/css/components/login.css (CRM PHP, repo carcopilator), parte 2 de 2. No editar reglas aquí sin cambiar también el origen. */
+
+.au-ts__por .crm-ico { width: 18px; height: 18px; color: var(--au-acc); }
+.au-captcha.is-verificando { border-color: color-mix(in srgb, var(--au-acc) 40%, var(--au-line)); }
+.au-captcha.is-verificando .au-captcha__estado { color: var(--au-ink-2); }
+[data-theme="dark"] .au-ts { box-shadow: none; }
+@media (max-width: 420px) { .au-ts__por > span { display: none; } }
+
+/* ── 7 · Botones (RONDA 21 · CAMBIO: azul marino → verde y efectos al entrar) ── */
+.au-btn {
+    position: relative; isolation: isolate; height: 56px; border: 0; border-radius: 16px; cursor: pointer; color: #fff; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-family: inherit; font-weight: 800; font-size: 1rem; line-height: 1;
+    background: linear-gradient(120deg, var(--au-navy-7) 0%, var(--au-navy-6) 45%, var(--au-verde-7) 100%);
+    box-shadow: 0 14px 28px -14px rgba(10, 35, 66, .7), inset 0 1px 0 rgba(255, 255, 255, .18);
+    transition: transform .2s var(--au-ease);
+}
+[data-theme="dark"] .au-btn { background: linear-gradient(120deg, #17406f, #0b6b5a); box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .8); }
+.au-btn:hover { transform: translateY(-1px); }
+.au-btn:active { transform: translateY(1px) scale(.99); }
+.au-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--au-acc) 55%, transparent); outline-offset: 3px; }
+.au-btn__txt { display: inline-block; }
+.au-btn__txt.is-sube { animation: auSube .35s var(--au-ease) both; }
+.au-btn__ico { display: inline-grid; transition: transform .3s var(--au-ease); }
+.au-btn:hover .au-btn__ico { transform: translateX(3px); }
+/* Barrido verde (clip-path) y aro suave al entrar */
+.au-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(120deg, var(--au-verde-7), var(--au-verde-5)); clip-path: inset(0 100% 0 0 round 16px); }
+.au-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 21px; border: 2px solid var(--au-menta); opacity: 0; pointer-events: none; }
+.au-btn.is-ok { animation: auRebote .5s var(--au-spring); }
+.au-btn.is-ok::before { animation: auLlena .5s var(--au-ease) forwards; }
+.au-btn.is-ok::after { animation: auAro .8s ease-out .25s; }
+.au-btn.is-ok .au-btn__ico svg { animation: auTilde .45s .2s var(--au-ease) both; }
+.au-btn.is-ok:hover .au-btn__ico { transform: none; }
+/* Barra fina de progreso mientras entra */
+.au-btn__beat { position: absolute; left: 16px; right: 16px; bottom: 8px; height: 2px; border-radius: 2px; transform: scaleX(0); transform-origin: left; background: rgba(255, 255, 255, .7); opacity: 0; }
+.au-btn.is-loading { pointer-events: none; }
+.au-btn.is-loading .au-btn__ico { animation: auPulso .9s ease-in-out infinite; }
+.au-btn.is-loading .au-btn__beat { opacity: 1; animation: auCarga 1.2s var(--au-ease) infinite; }
+/* Datos incorrectos: rojo y vibración breve */
+.au-btn.is-err, [data-theme="dark"] .au-btn.is-err { background: linear-gradient(120deg, #7f1d1d, #b91c1c); animation: auSacude .45s cubic-bezier(.36, .07, .19, .97); }
+.au-btn.is-err .au-btn__ico { display: none; }
+@keyframes auPulso { 50% { transform: scale(1.25); } }
+@keyframes auCarga { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes auSube { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes auLlena { to { clip-path: inset(0 0 0 0 round 16px); } }
+@keyframes auRebote { 0% { transform: scale(.97); } 100% { transform: scale(1); } }
+@keyframes auAro { 0% { opacity: .75; transform: scale(.97); } 100% { opacity: 0; transform: scale(1.07); } }
+@keyframes auTilde { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes auSacude { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+.au-btn--ghost { background: var(--au-field); color: var(--au-ink); border: 1.5px solid var(--au-line); box-shadow: none; }
+.au-btn--ghost::before, .au-btn--ghost::after { display: none; }
+[data-theme="dark"] .au-btn--ghost { background: var(--au-field); }
+.au-btn--ghost:hover { border-color: color-mix(in srgb, var(--au-acc) 40%, var(--au-line)); }
+.au-or { display: flex; align-items: center; gap: 12px; font-size: .78rem; color: var(--au-muted); }
+.au-or::before, .au-or::after { content: ''; flex: 1; height: 1px; background: var(--au-line); }
+.au-google { height: 48px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: .92rem; color: var(--au-ink); background: var(--au-card-solid); border: 1.5px solid var(--au-line); transition: border-color .2s, transform .2s; }
+.au-google:hover { border-color: color-mix(in srgb, var(--au-acc) 40%, var(--au-line)); transform: translateY(-1px); }
+.au-google:focus-visible { outline: 3px solid color-mix(in srgb, var(--au-acc) 40%, transparent); }
+
+/* ── 8 · Avisos ── */
+.au-alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px; font-size: .86rem; font-weight: 600; line-height: 1.45; border: 1px solid; animation: auAparece .35s var(--au-ease); }
+.au-alert .crm-ico { margin-top: 1px; }
+.au-alert--ok { background: color-mix(in srgb, var(--au-ok) 9%, var(--au-card-solid)); border-color: color-mix(in srgb, var(--au-ok) 30%, transparent); color: color-mix(in srgb, var(--au-ok) 80%, var(--au-ink)); }
+.au-alert--warn { background: color-mix(in srgb, var(--au-warn) 10%, var(--au-card-solid)); border-color: color-mix(in srgb, var(--au-warn) 32%, transparent); color: color-mix(in srgb, var(--au-warn) 75%, var(--au-ink)); }
+.au-alert--err { background: color-mix(in srgb, var(--au-err) 9%, var(--au-card-solid)); border-color: color-mix(in srgb, var(--au-err) 35%, transparent); color: color-mix(in srgb, var(--au-err) 78%, var(--au-ink)); }
+[data-theme="dark"] .au-alert--err .crm-ico { color: #fca5a5; }
+.au-alert.is-sacude { animation: auTiembla .45s; }
+@keyframes auAparece { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ── 9 · Medidor de contraseña ── */
+.au-meter { display: grid; gap: 8px; margin-top: -4px; }
+.au-meter__bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.au-meter__bar i { height: 5px; border-radius: 99px; background: var(--au-line); transition: background .3s; }
+.au-meter[data-n="1"] .au-meter__bar i:nth-child(-n+1) { background: var(--au-err); }
+.au-meter[data-n="2"] .au-meter__bar i:nth-child(-n+2) { background: var(--au-warn); }
+.au-meter[data-n="3"] .au-meter__bar i:nth-child(-n+3) { background: #65a30d; }
+.au-meter[data-n="4"] .au-meter__bar i { background: var(--au-ok); }
+.au-meter__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .74rem; color: var(--au-muted); }
+.au-meter__lista li { display: inline-flex; align-items: center; gap: 5px; transition: color .2s; }
+.au-meter__lista li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; transition: background .2s; }
+.au-meter__lista li.is-ok { color: var(--au-ok); }
+.au-meter__lista li.is-ok::before { background: currentColor; }
+
+/* ── 10 · Páginas simples (recuperar, restablecer, cambiar, verificar correo) ── */
+.au-card {
+    position: relative; z-index: 1; width: min(480px, 100%); padding: 30px 30px 24px; border-radius: calc(var(--au-r) + 3px);
+    background: var(--au-card); border: 1px solid color-mix(in srgb, var(--au-line) 80%, transparent); box-shadow: var(--au-sh);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); animation: auEntra .6s var(--au-ease) both;
+    display: flex; flex-direction: column; gap: 16px;
+}
+.au-card__head { display: flex; align-items: center; gap: 14px; }
+.au-card__ico { flex: 0 0 auto; width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; color: #fff; font-size: 1.35rem;
+    background: linear-gradient(135deg, var(--au-navy-6), var(--au-verde-7)); box-shadow: 0 12px 22px -12px rgba(10, 35, 66, .7); }
+.au-card__ico--ok { background: linear-gradient(135deg, #0f9f77, #0b6b5a); }
+.au-card__ico--err { background: linear-gradient(135deg, #f87171, var(--au-err)); }
+.au-card__ico--warn { background: linear-gradient(135deg, #fbbf24, var(--au-warn)); }
+.au-card__head h1 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; }
+.au-card__head p { margin: 3px 0 0; font-size: .88rem; color: var(--au-muted); line-height: 1.45; }
+.au-card__brand { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--au-muted); }
+.au-card__brand img { width: 22px; height: 22px; object-fit: contain; }
+.au-card__ecg { height: 34px; margin: -6px -30px 0; }
+.au-card__ecg .au-ecg__base { stroke: color-mix(in srgb, var(--au-acc) 18%, transparent); }
+.au-card__ecg .au-ecg__pulse { stroke: var(--au-acc-2); }
+.au-texto { margin: 0; font-size: .92rem; line-height: 1.6; color: var(--au-ink-2); }
+.au-volver { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-size: .85rem; font-weight: 700; color: var(--au-muted); text-decoration: none; }
+.au-volver:hover { color: var(--au-acc); }
+
+/* ── 11 · Verificación en dos pasos ── */
+.au-digits { display: flex; justify-content: center; gap: 8px; }
+.au-digit { width: 50px; height: 60px; text-align: center; font-family: inherit; font-weight: 800; font-size: 1.5rem; line-height: 1; color: var(--au-ink); border-radius: 15px; border: 1.5px solid var(--au-line); background: var(--au-field); outline: none; caret-color: var(--au-acc); transition: border-color .2s, transform .15s, background .2s, box-shadow .2s; }
+.au-digit:focus { border-color: var(--au-acc); background: var(--au-field-on); transform: translateY(-2px); box-shadow: 0 0 0 4px color-mix(in srgb, var(--au-acc) 14%, transparent); }
+.au-digit.v2f-filled { border-color: color-mix(in srgb, var(--au-acc) 55%, var(--au-line)); background: color-mix(in srgb, var(--au-acc) 6%, var(--au-field-on)); }
+.au-digits.is-err .au-digit { border-color: var(--au-err); animation: auTiembla .4s; }
+.au-digit:nth-child(3) { margin-right: 10px; }
+/* RONDA 31 · NUEVO — 2FA sin recargar: las casillas laten mientras se comprueba y se ponen verdes si el código es correcto */
+.au-digits.is-verificando .au-digit { animation: auLateDig 1s ease-in-out infinite; }
+.au-digits.is-verificando .au-digit:nth-child(2) { animation-delay: .08s; } .au-digits.is-verificando .au-digit:nth-child(3) { animation-delay: .16s; }
+.au-digits.is-verificando .au-digit:nth-child(4) { animation-delay: .24s; } .au-digits.is-verificando .au-digit:nth-child(5) { animation-delay: .32s; }
+.au-digits.is-verificando .au-digit:nth-child(6) { animation-delay: .4s; }
+@keyframes auLateDig { 50% { transform: translateY(-3px); border-color: var(--au-acc); } }
+.au-digits.is-ok .au-digit { border-color: var(--au-ok); background: color-mix(in srgb, var(--au-ok) 14%, var(--au-field-on)); color: var(--au-ok); transform: scale(1.04); transition: transform .25s var(--au-spring), background .2s, border-color .2s; }
+.au-backup { width: 100%; height: 56px; text-align: center; font: 700 1.15rem/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; border-radius: 15px; border: 1.5px solid var(--au-line); background: var(--au-field); color: var(--au-ink); outline: none; }
+.au-backup:focus { border-color: var(--au-acc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--au-acc) 14%, transparent); }
+.au-timer { text-align: center; font-size: .8rem; color: var(--au-muted); }
+.au-timer strong { color: var(--au-ink); font-variant-numeric: tabular-nums; }
+.au-timer.v2f-timer--warn strong { color: var(--au-err); }
+.au-plain-btn { border: 0; background: none; padding: 4px; min-height: 36px; font-family: inherit; font-weight: 700; font-size: .84rem; line-height: 1.3; color: var(--au-acc); cursor: pointer; border-radius: 8px; }
+.au-plain-btn:hover { text-decoration: underline; }
+
+/* ── 12 · Responsive ── */
+@media (max-width: 900px) {
+    .au-body { place-items: start center; }
+    .au-shell, .au-shell[data-vista="registro"] { grid-template-columns: minmax(0, 1fr); max-width: 520px; border-radius: 28px; }   /* RONDA 31 · + registro */
+    .au-brand { min-height: 0; padding: 22px 20px; gap: 16px; border-radius: 22px; }
+    .au-brand__mid { margin-top: 0; gap: 10px; }
+    .au-brand__title { font-size: 1.45rem; gap: 4px; }
+    .au-brand__sub { font-size: .86rem; line-height: 1.5; }
+    .au-mods { display: none; }
+    /* RONDA 31 · CAMBIO — en el teléfono vuelven el latido y las insignias (antes: display:none).
+       El trazo va más bajo y las insignias en una sola fila, para no alargar la tarjeta. */
+    .au-brand .au-ecg { display: block; height: 36px; margin: 0 -20px; }
+    .au-trust { gap: 6px 14px; font-size: .72rem; }
+    .au-trust li { font-size: .72rem; }
+    .au-panel { padding: 18px 16px 12px; gap: 16px; border-radius: 22px; }
+    .au-view__head h2 { font-size: 1.25rem; }
+    /* En una columna la vista oculta no debe reservar alto (el registro es más largo que el login) */
+    .au-shell[data-vista="registro"] .au-view[data-vista="login"],
+    .au-shell[data-vista="login"] .au-view[data-vista="registro"] { display: none; }
+}
+@media (max-width: 480px) {
+    .au-body { padding: 12px; }
+    .au-shell { padding: 6px; border-radius: 26px; }
+    .au-brand { border-radius: 20px; }
+    .au-brand__title { font-size: 1.3rem; }
+    .au-brand__logo { width: 42px; height: 42px; border-radius: 13px; }
+    .au-grid2 { grid-template-columns: 1fr; }
+    .au-field input { height: 54px; }
+    .au-panel__foot { font-size: .72rem; }
+    .au-card { padding: 24px 18px 18px; }
+    .au-digit { width: 42px; height: 54px; font-size: 1.3rem; }
+    .au-digits { gap: 6px; }
+    .au-digit:nth-child(3) { margin-right: 6px; }
+}
+
+/* ── 13 · Movimiento reducido ── */
+@media (prefers-reduced-motion: reduce) {
+    .au-blob, .au-ecg__pulse, .au-ecg__on, .au-shell, .au-card, .au-alert, .au-cz, .au-cz i, .au-captcha, .au-captcha::after, .au-captcha__estado,
+    .au-btn, .au-btn::after, .au-btn__txt, .au-btn__beat, .au-btn__ico, .au-btn__ico svg, .au-captcha__caja { animation: none !important; }
+    .au-ts, .au-ts__caja, .au-ts__caja::after { transition: none; }
+    .au-ts-auto__giro { animation-duration: 2.4s; }   /* RONDA 31 · gira lento en vez de quedarse quieto: indica que trabaja */
+    .au-digits.is-verificando .au-digit { animation: none; }   /* RONDA 31 */
+    .au-cz { transform: translate3d(0, -45%, 0); opacity: .7; }
+    .au-cz:nth-child(3n) { transform: translate3d(0, -78%, 0); }
+    .au-cz:nth-child(4n) { transform: translate3d(0, -15%, 0); }
+    .au-ecg__pulse { opacity: .7; }
+    .au-btn.is-ok::before { animation: none; clip-path: inset(0 0 0 0 round 16px); }
+    .au-btn.is-loading .au-btn__beat { transform: scaleX(1); }
+    .au-view, .au-seg__pill, .au-btn { transition: none; }
+}

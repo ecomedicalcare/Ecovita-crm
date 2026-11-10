@@ -1,88 +1,150 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { loginSchema } from '@ecovita/shared';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import type { LoginResponse } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
-import { ErrorApi } from '@/lib/api';
+import { Icono } from '@/kit';
+import { MENSAJES, pedirConfig, type ConfigAcceso } from './api';
+import { FormLogin } from './FormLogin';
+import { FormSolicitud } from './FormSolicitud';
+import { FondoAcceso, PanelMarca } from './Marca';
+import { AvisoAcceso, calma, useAviso, useEcg } from './piezas';
+import { aplicarTemaAcceso, useHojaAcceso } from './useHojaAcceso';
+
+/**
+ * Pantalla de acceso = login.php (Ronda 21 «panel dividido», Ronda 31 paneles que cambian de lado) + login.js.
+ * Mismo HTML y la misma hoja login.css; el tema de esta pantalla es el suyo (localStorage «theme»).
+ */
+type Vista = 'login' | 'registro';
 
 export function PaginaLogin() {
-  const { entrar, estado } = useAuth();
+  const { estado, iniciarSesion } = useAuth();
   const navegar = useNavigate();
-  const desde = (useLocation().state as { desde?: string } | null)?.desde ?? '/';
-  const [error, setError] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const formulario = useRef<HTMLFormElement>(null);
+  const [params] = useSearchParams();
+  const [cfg, setCfg] = useState<ConfigAcceso | null>(null);
+  const [vista, setVista] = useState<Vista>(params.get('vista') === 'registro' ? 'registro' : 'login');
+  const [oscuro, setOscuro] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark');
+  const shell = useRef<HTMLElement>(null);
+  const tLados = useRef(0);
+  const ecg = useEcg();
+  const codigo = params.get('ok') ?? params.get('error') ?? '';
+  const inicial = MENSAJES[codigo];
+  const { aviso, avisar, limpiar } = useAviso(inicial ? { tipo: inicial[0], msg: inicial[1], n: 0 } : null);
+  useHojaAcceso('au-body au-body--login', `Acceso — ${cfg?.clinica.nombre ?? 'ECOMEDICC'}`);
 
-  if (estado === 'autenticado') return <Navigate to={desde} replace />;
+  useEffect(() => {
+    void pedirConfig().then(setCfg).catch(() => setCfg({
+      clinica: { nombre: 'ECOMEDICC', logo: 'images/logoadmin.png', logoBlanco: 'images/logoadmin.png' },
+      registroAbierto: false, captcha: { tipo: '', sitekey: '' }, req: {}, confianzaDias: 0, form: '',
+    }));
+  }, []);
+  useEffect(() => {
+    if (cfg && !cfg.registroAbierto && vista === 'registro') setVista('login');
+  }, [cfg, vista]);
 
-  async function enviar(e: FormEvent<HTMLFormElement>) {
+  /** cambiarLados() de login.js: los dos paneles cambian de lado con un desplazamiento (FLIP). */
+  const cambiarLados = useCallback((aplicar: () => void) => {
+    const el = shell.current;
+    const piezas = el ? [el.querySelector<HTMLElement>('.au-brand'), el.querySelector<HTMLElement>('.au-panel')].filter((x): x is HTMLElement => !!x) : [];
+    if (!el || piezas.length < 2 || calma() || typeof piezas[0]!.animate !== 'function') return aplicar();
+    const antes = piezas.map((p) => p.getBoundingClientRect());
+    piezas.forEach((p) => p.getAnimations().forEach((a) => a.cancel()));
+    aplicar();
+    {
+      const despues = piezas.map((p) => p.getBoundingClientRect());
+      el.classList.add('is-cambiando');
+      piezas.forEach((p, i) => {
+        const dx = antes[i]!.left - despues[i]!.left;
+        const dy = antes[i]!.top - despues[i]!.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+        p.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], { duration: 640, easing: 'cubic-bezier(.34, 1.18, .64, 1)' });
+      });
+      window.clearTimeout(tLados.current);
+      tLados.current = window.setTimeout(() => el.classList.remove('is-cambiando'), 680);
+      if (despues[1]!.top < antes[1]!.top && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const irVista = (v: Vista, enfocar: boolean) => {
+    if (v !== vista) {
+      // El CSS reordena los paneles con data-vista: se cambia en el acto para medir, y React lo confirma después
+      cambiarLados(() => {
+        if (shell.current) shell.current.dataset.vista = v;
+        setVista(v);
+      });
+    }
+    limpiar();
+    const u = new URL(location.href);
+    if (v === 'registro') u.searchParams.set('vista', 'registro');
+    else u.searchParams.delete('vista');
+    ['ok', 'error'].forEach((k) => u.searchParams.delete(k));
+    history.replaceState(null, '', u);
+    if (enfocar) window.setTimeout(() => shell.current?.querySelector<HTMLInputElement>(`.au-view[data-vista="${v}"] input:not([type=hidden]):not([tabindex="-1"])`)?.focus({ preventScroll: true }), 250);
+  };
+  const teclaPestana = (e: KeyboardEvent<HTMLButtonElement>, v: Vista) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
-    setError(null);
-    const form = new FormData(e.currentTarget);
-    const datos = loginSchema.safeParse({ usuario: form.get('usuario'), password: form.get('password') });
-    if (!datos.success) {
-      setError(datos.error.issues[0]?.message ?? 'Revisa los datos');
-      return;
-    }
-    setEnviando(true);
+    const otra: Vista = v === 'login' ? 'registro' : 'login';
+    shell.current?.querySelector<HTMLButtonElement>(`.au-seg [data-vista="${otra}"]`)?.focus();
+    irVista(otra, false);
+  };
+  const cambiarTema = () => {
+    const d = oscuro ? 'light' : 'dark';
+    aplicarTemaAcceso(d);
     try {
-      const r = await entrar(datos.data);
-      if (r === '2fa') setError('Tu cuenta tiene verificación en dos pasos. Esta pantalla aún no está migrada.');
-      else navegar(desde, { replace: true });
-    } catch (err) {
-      setError(err instanceof ErrorApi ? err.message : 'No se pudo conectar con el servidor');
-    } finally {
-      setEnviando(false);
+      localStorage.setItem('theme', d);
+    } catch {
+      /* modo privado */
     }
-  }
+    setOscuro(d === 'dark');
+  };
+  const entrar = (r: LoginResponse, ir: string) => {
+    iniciarSesion(r);
+    navegar(ir, { replace: true });
+  };
+
+  if (estado === 'autenticado') return <Navigate to="/" replace />;
+  const nombre = cfg?.clinica.nombre ?? 'ECOMEDICC';
 
   return (
-    <div className="grid min-h-dvh place-items-center px-4">
-      <form
-        ref={formulario}
-        onSubmit={enviar}
-        // Convención del CRM: los ck-btn no son type="submit" (main.css pinta de azul todo submit); Enter envía igual
-        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), formulario.current?.requestSubmit())}
-        className="w-full max-w-sm rounded-2xl border border-borde bg-superficie p-6 shadow-xl shadow-black/5"
-        noValidate
-      >
-        <h1 className="mb-1 text-2xl font-bold text-marca">Ecovita CRM</h1>
-        <p className="mb-6 text-sm text-texto-suave">Inicia sesión para continuar</p>
-
-        <label className="mb-1 block text-sm font-medium" htmlFor="usuario">
-          Usuario o correo
-        </label>
-        <input
-          id="usuario"
-          name="usuario"
-          autoComplete="username"
-          maxLength={190}
-          required
-          className="mb-4 w-full rounded-xl border border-borde bg-transparent px-3 py-2 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
-        />
-
-        <label className="mb-1 block text-sm font-medium" htmlFor="password">
-          Contraseña
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          maxLength={200}
-          required
-          className="mb-4 w-full rounded-xl border border-borde bg-transparent px-3 py-2 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30"
-        />
-
-        {error && (
-          <p role="alert" className="mb-4 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400">
-            {error}
-          </p>
-        )}
-
-        <button type="button" onClick={() => formulario.current?.requestSubmit()} disabled={enviando} className={`ck-btn ck-btn--primary ck-btn--lg w-full ${enviando ? 'is-busy' : ''}`}>
-          {enviando ? 'Entrando…' : 'Entrar'}
-        </button>
-      </form>
-    </div>
+    <>
+      <FondoAcceso cruces />
+      <main className="au-shell" id="auShell" data-vista={vista} ref={shell}>
+        <PanelMarca nombre={nombre} logoBlanco={cfg?.clinica.logoBlanco ?? 'images/logoadmin.png'} ecg={ecg.ref} />
+        <section className="au-panel">
+          {cfg?.registroAbierto && (
+            <div className="au-seg" role="tablist" aria-label="Elegir acción">
+              {(['login', 'registro'] as Vista[]).map((v) => (
+                <button key={v} type="button" role="tab" data-vista={v} aria-selected={vista === v} onClick={() => irVista(v, true)} onKeyDown={(e) => teclaPestana(e, v)}>
+                  {v === 'login' ? 'Iniciar sesión' : 'Solicitar acceso'}
+                </button>
+              ))}
+              <i className="au-seg__pill" aria-hidden="true" />
+            </div>
+          )}
+          <AvisoAcceso aviso={aviso} />
+          {cfg && (
+            <div className="au-views">
+              <FormLogin cfg={cfg} activo={vista === 'login'} oscuro={oscuro} avisar={avisar} limpiar={limpiar} latir={ecg.latir} entrar={entrar} ir={(r) => navegar(r)} />
+              {cfg.registroAbierto && (
+                <FormSolicitud
+                  cfg={cfg} activo={vista === 'registro'} oscuro={oscuro} avisar={avisar} limpiar={limpiar} latir={ecg.latir}
+                  alTerminar={(m) => {
+                    irVista('login', false);
+                    window.setTimeout(() => avisar('ok', m), 0);
+                  }}
+                />
+              )}
+            </div>
+          )}
+          <footer className="au-panel__foot">
+            <span>© {new Date().getFullYear()} {nombre} · Todos los derechos reservados</span>
+            <button type="button" className="au-theme" id="auTheme" aria-label="Cambiar entre tema claro y oscuro" onClick={cambiarTema}>
+              <Icono n="moon" className="au-theme__luna" />
+              <Icono n="sun" className="au-theme__sol" />
+            </button>
+          </footer>
+        </section>
+      </main>
+    </>
   );
 }

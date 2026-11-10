@@ -82,3 +82,6 @@ export function useTema() {
   }, []);
   return { tema, alternar: alternarTema };
 }
+
+/** Vuelve a aplicar el tema de la app con la regla de siempre (al salir de las pantallas de acceso, que usan la suya). */
+export const restaurarTema = () => aplicarTema(temaInicial(), false, true);
