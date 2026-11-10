@@ -1,0 +1,141 @@
+import { useState } from 'react';
+import { Boton, confirmar, Icono, Modal, Panel, toast } from '@/kit';
+
+/** Muestra: modal con formulario, panel lateral, avisos de los cinco tipos y diálogo de confirmación. */
+export function MuestraCapas() {
+  const [modal, setModal] = useState(false);
+  const [panel, setPanel] = useState(false);
+
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '1rem', marginTop: '1rem' }}>
+      <section className="ck-card" style={{ padding: '1.1rem' }}>
+        <div className="ck-sec__head">
+          <span className="ck-sec__ico">
+            <Icono n="layers" />
+          </span>
+          <h2>Capas y avisos</h2>
+        </div>
+        <div className="ck-actions">
+          <Boton variante="primary" icono="plus" onClick={() => setModal(true)}>
+            Abrir modal
+          </Boton>
+          <Boton variante="ghost" icono="panel-right" onClick={() => setPanel(true)}>
+            Abrir panel
+          </Boton>
+          <Boton variante="soft" onClick={() => toast('ok', 'Cambios guardados')}>
+            Aviso OK
+          </Boton>
+          <Boton variante="soft" onClick={() => toast('error', 'No se pudo guardar')}>
+            Aviso error
+          </Boton>
+          <Boton variante="soft" onClick={() => toast('info', 'Hay 3 citas nuevas', { accion: { txt: 'Ver', fn: () => undefined } })}>
+            Aviso con acción
+          </Boton>
+          <Boton variante="soft" onClick={() => toast('warn', 'El certificado vence mañana')}>
+            Aviso advertencia
+          </Boton>
+          <Boton variante="soft" onClick={() => toast('live', 'Actualizado en vivo')}>
+            Aviso en vivo
+          </Boton>
+          <Boton
+            variante="danger-ghost"
+            icono="trash-2"
+            onClick={async () => {
+              const r = await confirmar({ title: '¿Enviar a la papelera?', text: 'Podrás restaurarlo desde la Papelera.', confirmButtonText: 'Sí, enviar' });
+              if (r.isConfirmed) toast('ok', 'Enviado a la papelera');
+            }}
+          >
+            Confirmar
+          </Boton>
+        </div>
+      </section>
+
+      <Modal
+        abierto={modal}
+        onCerrar={() => setModal(false)}
+        icono="package"
+        titulo="Nuevo artículo"
+        subtitulo="Así se ve un modal con formulario del CRM."
+        pie={
+          <div className="ck-modal__foot-r">
+            <Boton variante="ghost" onClick={() => setModal(false)}>
+              Cancelar
+            </Boton>
+            <Boton variante="primary" icono="save" onClick={() => (setModal(false), toast('ok', 'Guardado'))}>
+              Guardar
+            </Boton>
+          </div>
+        }
+      >
+        <fieldset className="ck-fieldset">
+          <legend>Identificación</legend>
+          <div className="ck-grid">
+            <div className="ck-field">
+              <label className="ck-label">
+                Nombre <span className="req">*</span>
+              </label>
+              <input className="ck-input" placeholder="Ej.: Guantes de nitrilo" data-autofocus />
+              <span className="ck-hint">Como aparecerá en la lista.</span>
+            </div>
+            <div className="ck-field">
+              <label className="ck-label">Categoría</label>
+              <select className="ck-select">
+                <option>Insumos</option>
+                <option>Medicamentos</option>
+              </select>
+            </div>
+            <div className="ck-field ck-span-all">
+              <label className="ck-label">Notas</label>
+              <textarea className="ck-textarea" />
+            </div>
+          </div>
+        </fieldset>
+      </Modal>
+
+      <Panel
+        abierto={panel}
+        onCerrar={() => setPanel(false)}
+        antetitulo="Kardex del artículo"
+        iconoAntetitulo="clipboard-list"
+        nombre="Guantes de nitrilo talla M"
+        meta={
+          <>
+            <span>
+              <Icono n="hash" /> INS-0042
+            </span>
+            <span>
+              <Icono n="boxes" /> 120 unidades
+            </span>
+          </>
+        }
+        acento="#7c3aed"
+        ancho
+        pie={
+          <Boton variante="primary" icono="package-plus" onClick={() => setPanel(false)}>
+            Registrar entrada
+          </Boton>
+        }
+      >
+        <section>
+          <h4>
+            <Icono n="info" /> Datos
+          </h4>
+          <div className="ck-kvgrid">
+            <div className="ck-kv">
+              <span>Proveedor</span>
+              <b>Proveedor de prueba</b>
+            </div>
+            <div className="ck-kv">
+              <span>Último movimiento</span>
+              <b>hace 3 días</b>
+            </div>
+            <div className="ck-kv ck-kv--wide">
+              <span>Ubicación</span>
+              <b>Almacén principal, estante B</b>
+            </div>
+          </div>
+        </section>
+      </Panel>
+    </div>
+  );
+}

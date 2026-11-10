@@ -89,14 +89,14 @@ export function PaginaPacientes() {
       <div className="mt-4 flex items-center justify-between text-sm text-texto-suave">
         <span>{datos ? `${datos.total} pacientes` : 'Cargando…'}</span>
         <div className="flex items-center gap-2">
-          <button className="ck-btn border border-borde" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)}>
+          <button className="ck-btn ck-btn--ghost ck-btn--sm" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)}>
             Anterior
           </button>
           <span>
             {pagina} / {totalPaginas}
           </span>
           <button
-            className="ck-btn border border-borde"
+            className="ck-btn ck-btn--ghost ck-btn--sm"
             disabled={pagina >= totalPaginas}
             onClick={() => setPagina((p) => p + 1)}
           >

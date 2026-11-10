@@ -75,7 +75,7 @@ export function PaginaLogin() {
           </p>
         )}
 
-        <button type="submit" disabled={enviando} className="ck-btn w-full bg-marca text-white">
+        <button type="submit" disabled={enviando} className={`ck-btn ck-btn--primary ck-btn--lg w-full ${enviando ? 'is-busy' : ''}`}>
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
       </form>

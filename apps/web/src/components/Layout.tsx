@@ -4,7 +4,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { MODULOS } from '@/modulos/registro';
 
 /** Menú lateral: sale de src/modulos/registro.ts y muestra solo lo que el usuario puede ver. */
-const MENU = MODULOS.map((m) => ({ to: m.ruta, etiqueta: m.etiqueta, permiso: m.permiso }));
+const MENU = MODULOS.map((m) => ({ to: m.ruta, etiqueta: m.etiqueta, permiso: m.permiso, soloSuperadmin: m.soloSuperadmin }));
 
 export function Layout() {
   const { usuario, salir, puede } = useAuth();
@@ -26,7 +26,7 @@ export function Layout() {
       >
         <div className="px-5 py-5 text-lg font-bold text-marca">Ecovita CRM</div>
         <nav className="scroll-sutil flex-1 overflow-y-auto px-3">
-          {MENU.filter((i) => !i.permiso || puede(i.permiso)).map((i) => (
+          {MENU.filter((i) => (!i.permiso || puede(i.permiso)) && (!i.soloSuperadmin || usuario?.rol === 'superadmin')).map((i) => (
             <NavLink
               key={i.to}
               to={i.to}
@@ -45,7 +45,7 @@ export function Layout() {
         <div className="border-t border-borde p-4 text-sm">
           <div className="truncate font-semibold">{usuario?.nombreCompleto}</div>
           <div className="truncate text-texto-suave">{usuario?.rol}</div>
-          <button className="ck-btn mt-3 w-full border border-borde" onClick={() => void salir()}>
+          <button className="ck-btn ck-btn--ghost mt-3 w-full" onClick={() => void salir()}>
             Cerrar sesión
           </button>
         </div>
@@ -53,7 +53,7 @@ export function Layout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-3 border-b border-borde bg-superficie px-4 py-3 md:hidden">
-          <button className="ck-btn border border-borde px-3" aria-label="Abrir menú" onClick={() => setAbierto(true)}>
+          <button className="ck-iconbtn" aria-label="Abrir menú" onClick={() => setAbierto(true)}>
             ☰
           </button>
           <span className="font-bold text-marca">Ecovita CRM</span>

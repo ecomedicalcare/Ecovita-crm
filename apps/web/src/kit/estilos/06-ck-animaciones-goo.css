@@ -1,0 +1,92 @@
+/* Copia literal de assets/css/components/crm-kit.css (CRM PHP, repo carcopilator), §12–§14, impresión y reducir movimiento (líneas 447-537). No editar reglas aquí sin cambiar también el origen. */
+
+
+/* ── 12 · ANIMACIONES ────────────────────────────────────────── */
+@keyframes ckRise  { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes ckRowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ckGone  { to { opacity: 0; transform: translateX(26px) scale(.97); } }
+@keyframes ckPop   { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes ckFlash { 0% { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--ck-acc) 18%, transparent); } 100% { box-shadow: inset 0 0 0 999px transparent; } }
+@keyframes ckShimmer { to { background-position: -200% 0; } }
+@keyframes ckPing  { 0% { transform: scale(.6); opacity: .8; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes ckBeat  { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes ckTabIco { 0% { transform: scale(.6) rotate(-14deg); } 60% { transform: scale(1.25) rotate(6deg); } 100% { transform: none; } }
+@keyframes ckMorph { 0% { border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; transform: rotate(0deg) scale(1); }
+                     50% { border-radius: 42% 58% 46% 54% / 56% 44% 56% 44%; transform: rotate(6deg) scale(1.04); }
+                     100% { border-radius: 52% 48% 40% 60% / 44% 58% 42% 56%; transform: rotate(-4deg) scale(.98); } }
+
+/* ── 13 · RESPONSIVE ─────────────────────────────────────────── */
+@media (max-width: 1100px) {
+    .ck-page { padding: 1.25rem 1rem 2rem; }
+    .ck-pulse { grid-template-columns: 1fr 1fr; }
+    .ck-pulse__cell:nth-child(n+3):last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px dashed var(--ck-line); }
+    .ck-grid--4, .ck-grid--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+    .ck-page { padding: 1rem .75rem 1.5rem; }
+    .ck-title { font-size: 1.5rem; } .ck-title__ico { width: 2.4rem; height: 2.4rem; }
+    .ck-pulse { grid-template-columns: 1fr; }
+    .ck-pulse__cell + .ck-pulse__cell { border-left: 0; border-top: 1px dashed var(--ck-line); }
+    .ck-actions { width: 100%; } .ck-actions > .ck-btn { flex: 1 1 auto; }
+    .ck-filters { padding: .75rem; } .ck-select, .ck-date { flex: 1 1 140px; width: 100%; }
+    .ck-chips { overflow-x: auto; flex-wrap: nowrap; width: 100%; padding-bottom: .2rem; scrollbar-width: none; } .ck-chips::-webkit-scrollbar { display: none; } .ck-chip { flex-shrink: 0; }
+    .ck-pager { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .ck-drawer { border-radius: 26px 0 0 26px; } .ck-kvgrid { grid-template-columns: 1fr; }
+    .ck-toasts { left: .75rem; right: .75rem; align-items: stretch; } .ck-toast { max-width: none; }
+    .ck-modal-ov { padding: 0; align-items: flex-end; }
+    .ck-modal, .ck-modal--sm, .ck-modal--lg, .ck-modal--xl { width: 100%; max-height: 94vh; border-radius: 26px 26px 0 0; }
+    .ck-modal__head { border-radius: 26px 26px 0 0; } .ck-modal__foot { border-radius: 0; }
+    .ck-modal__body { padding: 1rem; }
+    .ck-grid, .ck-grid--3, .ck-grid--4 { grid-template-columns: 1fr; } .ck-grid--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ck-span-2 { grid-column: auto; }
+    .ck-seg { grid-auto-flow: row; grid-auto-columns: auto; }
+    .ck-modal__foot .ck-btn { flex: 1 1 auto; }
+}
+
+/* ── 14 · RONDA 11 · PESTAÑAS «ELÁSTICAS» (gooey) ─────────────────
+   El mismo efecto de Pacientes › ver, empaquetado para cualquier módulo (CK.Goo en crm-kit.js).
+   La capa líquida (pastilla + gotas) lleva el filtro SVG; el texto vive FUERA de ella → nunca se ve borroso. */
+.ck-goo {
+    --goo-g: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 55%, #5eead4), var(--ck-acc) 55%, color-mix(in srgb, var(--ck-acc) 60%, #6366f1));
+    --goo-drop: var(--ck-acc);
+    position: relative; padding: 6px; border-radius: 26px;
+    background: color-mix(in srgb, var(--ck-card) 82%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    border: 1px solid var(--ck-line); box-shadow: var(--ck-sh, 0 14px 32px -18px rgba(15,23,42,.22)), var(--ck-hi, inset 0 1px 0 rgba(255,255,255,.75));
+    --crm-sh-bg: var(--ck-card); --crm-sh-t: 6px; --crm-sh-b: 6px; --crm-sh-x: 6px; --crm-sh-r: 20px; --crm-sh-w: 64px; --crm-sh-fg: var(--ck-muted); --crm-sh-line: var(--ck-line);
+    --crm-sh-btn: color-mix(in srgb, var(--ck-card) 86%, #fff 14%);
+}
+.ck-goo--sticky { position: sticky; top: 8px; z-index: 30; }
+.ck-goo__svg { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ck-goo__tabs { position: relative; display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 2px; border-radius: 22px; }
+.ck-goo__tabs::-webkit-scrollbar { display: none; }
+.ck-goo__layer { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.ck-goo.is-ready .ck-goo__layer { opacity: 1; }
+.ck-goo__pill { position: absolute; left: 0; top: 0; display: block; width: 0; height: 0; border-radius: 999px; background: var(--goo-g); will-change: transform, width, height; }
+.ck-goo__drop { position: absolute; left: 0; top: 0; display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--goo-drop); opacity: 0; transform: scale(0); will-change: transform, opacity; }
+.ck-goo__tab {
+    position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; gap: .5rem; padding: .72rem 1.05rem; border: 0; border-radius: 999px; background: transparent;
+    color: var(--ck-muted); font-weight: 700; font-size: .85rem; line-height: 1; font-family: inherit; white-space: nowrap; cursor: pointer; transition: color .3s var(--ck-ease), transform .2s var(--ck-ease);
+}
+.ck-goo__tab:hover { color: var(--ck-text); }
+.ck-goo__tab:active { transform: scale(.96); }
+.ck-goo__tab:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.ck-goo__tab.is-active { color: var(--ck-acc); }
+.ck-goo.is-ready .ck-goo__tab.is-active { color: #fff; }
+.ck-goo__tab.is-active .crm-ico { animation: ckTabIco .6s var(--ck-ease); }
+.ck-goo__n { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: 99px; background: rgba(100,116,139,.16); font-size: .68rem; font-weight: 800; font-variant-numeric: tabular-nums; transition: background .3s, color .3s; }
+.ck-goo__n.has { background: color-mix(in srgb, var(--ck-acc) 16%, transparent); color: var(--ck-acc); }
+.ck-goo.is-ready .ck-goo__tab.is-active .ck-goo__n { background: rgba(255,255,255,.25); color: #fff; }
+.ck-goo__n:empty { display: none; }
+.ck-goo__dot { position: absolute; top: .38rem; right: .5rem; width: 8px; height: 8px; border-radius: 50%; background: #d97706; box-shadow: 0 0 0 2px var(--ck-card); }
+.ck-goo__dot[data-k="danger"] { background: #dc2626; }
+.ck-goo.is-plain .ck-goo__layer { filter: none !important; } .ck-goo.is-plain .ck-goo__drop { display: none; }
+.ck-goo.is-plain .ck-goo__pill { transition: transform .35s var(--ck-ease), width .35s var(--ck-ease), height .35s var(--ck-ease); }
+[data-theme="dark"] .ck-goo.is-ready .ck-goo__tab.is-active { color: #fff; }
+@media (max-width: 700px) { .ck-goo__tab { padding: .66rem .85rem; font-size: .8rem; } }
+
+@media print { .ck-actions, .ck-filters, .ck-tabs-wrap, .ck-pager, .ck-tools, .ck-drawer, .ck-drawer-ov, .ck-modal-ov, .ck-toasts { display: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+    .ck-page *, .ck-page *::before, .ck-page *::after, .ck-drawer, .ck-drawer *, .ck-modal-ov, .ck-modal, .ck-toast { animation: none !important; transition-duration: .01ms !important; }
+    .ck-goo__drop { display: none; }   /* RONDA 11 */
+    .ck-row, .ck-pulse { opacity: 1 !important; transform: none !important; }
+}

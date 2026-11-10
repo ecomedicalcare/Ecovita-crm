@@ -1,0 +1,199 @@
+import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { REDUCIDO } from '../formato';
+import { Icono } from '../Icono';
+import { useScrollHint } from '../useScrollHint';
+import { crearMovimiento } from './movimiento';
+
+/**
+ * Pestañas líquidas = CK.Goo(bar, {panes, onChange, url}) del CRM (Pacientes › ver, Agenda, Certificados…).
+ * Mismo HTML (.ck-goo > svg filtro + nav.ck-goo__tabs > .ck-goo__layer[pill + 3 gotas] + .ck-goo__tab) y mismo efecto.
+ * Si se pasan `paneles`, el panel nuevo aparece con el revelado circular desde la pestaña.
+ */
+export interface PestanaGoo {
+  valor: string;
+  etiqueta: string;
+  icono?: string;
+  color?: string;
+  contador?: number | string;
+  /** Punto de aviso: 'warn' (ámbar) o 'danger' (rojo). */
+  aviso?: 'warn' | 'danger';
+}
+
+interface Props {
+  pestanas: PestanaGoo[];
+  activa: string;
+  onCambiar: (valor: string) => void;
+  paneles?: Record<string, ReactNode>;
+  /** Guarda la pestaña en ?<url>=valor (sin recargar), como la opción `url` del CRM. */
+  url?: string;
+  pegajosa?: boolean;
+  etiqueta?: string;
+  className?: string;
+}
+
+/** Filtro SVG «metaball» = CK.gooFiltro(id). */
+const Filtro = ({ id }: { id: string }) => (
+  <svg className="ck-goo__svg" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id={id} x="-20%" y="-60%" width="140%" height="220%" colorInterpolationFilters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
+);
+
+export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajosa, etiqueta, className = '' }: Props) {
+  const filtroId = `goo${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const bar = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const layer = useRef<HTMLSpanElement>(null);
+  const pill = useRef<HTMLElement>(null);
+  const panes = useRef<Record<string, HTMLDivElement | null>>({});
+  const mov = useRef<ReturnType<typeof crearMovimiento> | null>(null);
+  const previa = useRef<string | null>(null);
+  const pista = useScrollHint(nav, bar);
+
+  const tabDe = (v: string | null) => nav.current?.querySelector<HTMLElement>(`.ck-goo__tab[data-v="${CSS.escape(v ?? '')}"]`);
+
+  // Montaje: piezas, modo simple si no hay soporte del filtro, medidas
+  useLayoutEffect(() => {
+    const b = bar.current!;
+    const drops = [...b.querySelectorAll<HTMLElement>('.ck-goo__drop')];
+    mov.current = crearMovimiento({ bar: b, nav: nav.current!, layer: layer.current!, pill: pill.current!, drops });
+    if (REDUCIDO || !CSS.supports('filter', `url(#${filtroId})`)) b.classList.add('is-plain');
+    layer.current!.style.filter = `url(#${filtroId})`;
+    const medir = () => mov.current?.posicionar(tabDe(previa.current));
+    const ro = new ResizeObserver(medir);
+    ro.observe(nav.current!);
+    void document.fonts?.ready.then(medir);
+    window.addEventListener('load', medir);
+    const raf = requestAnimationFrame(() => {
+      medir();
+      b.classList.add('is-ready');
+      pista.current?.revelar(tabDe(previa.current));
+    });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('load', medir);
+      cancelAnimationFrame(raf);
+    };
+  }, [filtroId, pista]);
+
+  // Cambio de pestaña: la primera vez se fija sin animar; después se estira y se revela el panel
+  useLayoutEffect(() => {
+    const m = mov.current!;
+    const hacia = tabDe(activa);
+    if (!hacia) return;
+    if (previa.current === null) {
+      Object.entries(panes.current).forEach(([k, p]) => {
+        if (!p) return;
+        p.hidden = k !== activa;
+        p.classList.toggle('is-active', k === activa);
+      });
+      previa.current = activa;
+      m.posicionar(hacia);
+      return;
+    }
+    if (previa.current === activa) return;
+    const desde = tabDe(previa.current);
+    const cD = m.caja(desde ?? hacia);
+    const cH = m.caja(hacia);
+    const pv = panes.current[previa.current] ?? null;
+    previa.current = activa;
+    m.centrar(hacia);
+    m.soltar(hacia);
+    m.estirar(cD, cH, () => m.posicionar(tabDe(activa)));
+    if (paneles) m.revelar(pv, panes.current[activa] ?? null, cH);
+    if (url) {
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set(url, activa);
+        history.replaceState(history.state, '', u);
+      } catch {
+        // sin historial
+      }
+    }
+  }, [activa, paneles, url]);
+
+  const elegir = (v: string) => {
+    if (v === activa || mov.current?.animando()) return;
+    onCambiar(v);
+  };
+
+  const teclado = (e: KeyboardEvent<HTMLElement>) => {
+    const ts = [...(nav.current?.querySelectorAll<HTMLElement>('.ck-goo__tab') ?? [])];
+    const i = ts.indexOf(document.activeElement as HTMLElement);
+    if (i < 0) return;
+    let j: number | null = null;
+    if (e.key === 'ArrowRight') j = (i + 1) % ts.length;
+    else if (e.key === 'ArrowLeft') j = (i - 1 + ts.length) % ts.length;
+    else if (e.key === 'Home') j = 0;
+    else if (e.key === 'End') j = ts.length - 1;
+    if (j == null) return;
+    e.preventDefault();
+    ts[j]!.focus();
+    elegir(pestanas[j]!.valor);
+  };
+
+  const sobre = (el: EventTarget) => {
+    const t = (el as HTMLElement).closest<HTMLElement>('.ck-goo__tab');
+    if (t) mov.current?.buscar(t, tabDe(activa));
+  };
+  const soltar = () => mov.current?.soltar(tabDe(activa));
+
+  return (
+    <>
+      <div ref={bar} className={`ck-goo ${pegajosa ? 'ck-goo--sticky' : ''} ${className}`}>
+        <Filtro id={filtroId} />
+        <nav
+          ref={nav}
+          className="ck-goo__tabs"
+          role="tablist"
+          aria-label={etiqueta}
+          onKeyDown={teclado}
+          onMouseOver={(e) => sobre(e.target)}
+          onMouseLeave={soltar}
+          onFocus={(e) => sobre(e.target)}
+          onBlur={soltar}
+        >
+          <span ref={layer} className="ck-goo__layer" aria-hidden="true">
+            <i ref={pill} className="ck-goo__pill" />
+            <i className="ck-goo__drop" />
+            <i className="ck-goo__drop" />
+            <i className="ck-goo__drop" />
+          </span>
+          {pestanas.map((p) => {
+            const on = p.valor === activa;
+            const n = p.contador;
+            return (
+              <button
+                key={p.valor}
+                type="button"
+                role="tab"
+                className={`ck-goo__tab ${on ? 'is-active' : ''}`}
+                data-v={p.valor}
+                aria-selected={on}
+                tabIndex={on ? 0 : -1}
+                style={p.color ? ({ '--tc': p.color } as CSSProperties) : undefined}
+                onClick={() => elegir(p.valor)}
+              >
+                {p.icono && <Icono n={p.icono} style={p.color ? { color: p.color } : undefined} />}
+                <span>{p.etiqueta}</span>
+                <span className={`ck-goo__n ${Number(n) > 0 ? 'has' : ''}`}>{n != null && n !== 0 ? n : ''}</span>
+                {p.aviso && <i className="ck-goo__dot" data-k={p.aviso} />}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+      {paneles &&
+        Object.entries(paneles).map(([v, contenido]) => (
+          <div key={v} ref={(el) => void (panes.current[v] = el)} role="tabpanel" data-pane={v}>
+            {contenido}
+          </div>
+        ))}
+    </>
+  );
+}
