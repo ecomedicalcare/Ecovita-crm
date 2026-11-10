@@ -43,12 +43,17 @@ export function useHojaAcceso(claseBody: string, titulo: string) {
     hojas.forEach((h) => link(h));
     const clases = claseBody.split(' ').filter(Boolean);
     document.body.classList.add(...clases);
+    // En el CRM la tarjeta es hija directa de <body class="au-body"> (grid centrado): #root no debe formar caja
+    const raiz = document.getElementById('root');
+    const displayAntes = raiz?.style.display ?? '';
+    if (raiz) raiz.style.display = 'contents';
     aplicarTemaAcceso(temaAcceso());
     const tituloAntes = document.title;
     document.title = titulo;
     return () => {
       nodos.forEach((n) => n.remove());
       document.body.classList.remove(...clases);
+      if (raiz) raiz.style.display = displayAntes;
       document.title = tituloAntes;
       restaurarTema();
     };

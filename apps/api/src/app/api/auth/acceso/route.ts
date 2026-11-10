@@ -1,3 +1,4 @@
+import { env } from '@/lib/env';
 import { json, responderError } from '@/lib/http';
 import { claveSitio, tipoCaptcha } from '@/modulos/acceso/captcha';
 import { marcaAcceso, politica, requisitosPassword } from '@/modulos/acceso/politica';
@@ -18,6 +19,9 @@ export async function GET() {
         clinica: await marcaAcceso(),
         registroAbierto: pol.registroPublico,
         captcha: { tipo: tipoCaptcha(), sitekey: claveSitio() },
+        // recuperar-contrasena.php solo usa reCAPTCHA (si tiene sus claves), aunque el login use Turnstile
+        recaptchaRecuperar: env().RECAPTCHA_SITE_KEY && env().RECAPTCHA_SECRET_KEY ? env().RECAPTCHA_SITE_KEY : '',
+        resetMinutos: pol.resetMinutos,
         req: requisitosPassword(pol),
         confianzaDias: pol.confianzaDias,
         form: await firmarFormulario(),

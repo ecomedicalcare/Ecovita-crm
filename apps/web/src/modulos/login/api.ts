@@ -14,6 +14,8 @@ export interface ConfigAcceso {
   req: Requisitos;
   confianzaDias: number;
   form: string;
+  recaptchaRecuperar: string;
+  resetMinutos: number;
 }
 
 export type RespuestaLogin =
@@ -23,7 +25,7 @@ export type RespuestaLogin =
 export type RespuestaRegistro = { success: true; mensaje: string } | { success: false; error: string; codigo?: string; captcha?: string };
 export type Respuesta2fa = ({ ok: true; ir: string } & LoginResponse) | { ok: false; ir: string } | { ok: false; error: string; quedan: number; ir?: undefined };
 
-async function enviar<T>(ruta: string, cuerpo?: unknown): Promise<T> {
+export async function enviar<T>(ruta: string, cuerpo?: unknown): Promise<T> {
   const r = await fetch(`${BASE}${ruta}`, {
     method: cuerpo === undefined ? 'GET' : 'POST',
     credentials: 'include',
@@ -36,6 +38,15 @@ async function enviar<T>(ruta: string, cuerpo?: unknown): Promise<T> {
 export const pedirConfig = () => enviar<ConfigAcceso>('/api/auth/acceso');
 export const pedirLogin = (d: { usuario: string; password: string; captcha: string }) => enviar<RespuestaLogin>('/api/auth/login', d);
 export const pedirRegistro = (d: Record<string, string>) => enviar<RespuestaRegistro>('/api/auth/registro', d);
+/** Respuesta de las páginas simples (data-au-ajax de login.js). */
+export interface RespuestaSimple {
+  success: boolean;
+  error?: string;
+  mensaje?: string;
+  ir?: string;
+  boton?: string;
+  ocultar?: boolean;
+}
 export const pedir2fa = (d: { pendiente: string; codigo: string; confiar: boolean }) => enviar<Respuesta2fa>('/api/auth/2fa', d);
 
 /** El acceso pendiente del segundo paso vive en la pestaña (como la sesión PHP), 5 minutos como máximo. */

@@ -19,8 +19,9 @@
 
 ## Rondas
 - **login-1 ✅** (esta): `login.php` completo, `verificar-2fa.php`, `logout.php`, reglas de `auth.php` y `auth_seguridad.php`.
-- **login-2:** recuperar y restablecer contraseña, cambiar contraseña (obligatoria), confirmar correo. Mientras, esas pantallas
-  abren la del CRM (`PaginaEnCrm`, mismas cuentas).
+- **login-2 ✅:** recuperar y restablecer contraseña (también activar cuenta invitada), cambiar contraseña obligatoria y confirmar
+  correo: `PaginaRecuperar`, `PaginaRestablecer`, `PaginaCambiarContrasena`, `PaginaVerificarCorreo`; API `/api/auth/recuperar`,
+  `/api/auth/restablecer`, `/api/auth/cambiar-contrasena`, `/api/auth/verificar-correo`.
 - **login-3:** «Continuar con Google» (`/api/auth/google`). Mientras, el botón no funciona.
 
 ## Lista de paridad (login-1)
@@ -49,12 +50,26 @@
 - [x] Registro en `activity_logs`: login, logout, cuenta_bloqueada, bloqueo_omitido, 2fa_respaldo, registro, registro_duplicado.
 - [x] Solicitar acceso: 3 por red por hora, tiempo mínimo, usuario ocupado, correo existente sin revelarlo, cuenta inactiva + correo de confirmación.
 
+### Lista de paridad (login-2)
+- [x] Pedir enlace: respuesta siempre igual, 3 por cuenta y 10 por red por hora, freno por red, reCAPTCHA solo si está configurado,
+  tiempo parecido aunque no se envíe, se registra el pedido sin usuario para el freno, `pedir_reset` / `pedir_reset_rechazado`.
+- [x] Enlace de un solo uso (aun con dos clics a la vez), vence en `seg_reset_minutos`; «Enlace no válido» con «Pedir un enlace nuevo».
+- [x] Restablecer: reglas de contraseña con la actual prohibida, cierra TODAS las sesiones (CRM y Ecovita), olvida dispositivos de
+  confianza, aviso por correo, `restablecer_password`, login con «Tu contraseña se actualizó».
+- [x] Invitación (`?invitacion=1`): «Activa tu cuenta», marca el correo como verificado, `activar_cuenta`.
+- [x] Cambio obligatorio: contraseña actual (cada fallo cuenta y al bloquear cierra la sesión), mantiene la de este dispositivo,
+  cierra las demás, `cambiar_password`, aviso por correo, sigue a configurar la 2FA si también es obligatoria; «Cerrar sesión».
+- [x] Confirmar correo: muestra correo y nombre, un solo uso, aviso a los superadministradores (`seg_avisar_registro`),
+  `verificar_correo`, login con «Correo confirmado».
+
 ### Diseño
 - [x] Celular · [x] Tablet · [x] Escritorio · [x] Claro · [x] Oscuro
 
 ## Diseño normalizado al kit
-Ninguno: las pantallas de acceso tienen su propia línea gráfica en el CRM (`login.css`, fuera del marco) y se conserva tal cual,
-incluido su selector «Iniciar sesión / Solicitar acceso».
+Las pantallas de acceso tienen su propia línea gráfica en el CRM (`login.css`, fuera del marco) y se conserva tal cual, incluido su
+selector «Iniciar sesión / Solicitar acceso», con una excepción pedida por Carlos:
+- **Fondo:** no se replican las manchas, los puntos ni las cruces que caen. Va la misma corriente sutil de fondo del resto del CRM
+  (`.crm-bg-flow` de shell-v2). Hoja propia `estilos/90-fondo-corriente.css` (la copia de `login.css` no se toca).
 
 ## Diferencias aceptadas
 - Sesión con JWT (access 15 min en memoria + refresh en cookie httpOnly) en vez de la sesión PHP; el CSRF no hace falta.
