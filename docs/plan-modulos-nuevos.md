@@ -8,9 +8,10 @@ cambia el acento), archivos ≤ 300 líneas, una subcarpeta por sección, permis
 Carlos manda capturas de un sistema de facturación electrónica de referencia. **Se usan solo como referencia de qué hace
 cada pantalla** (campos, flujos, reportes); el diseño es siempre el del kit de Ecovita, nunca una copia de su aspecto.
 
-## 0 · Identidad: Ecovita
-El sistema se llama **Ecovita** y lleva su propia marca (logo, nombre y colores de acento del kit). Cada empresa que lo
-usa puede poner su logo y sus datos en Configuraciones → Logo y empresa (§6); si no lo hace, se ve Ecovita. Las
+## 0 · Identidad propia del CRM
+El sistema lleva su propia marca (nombre por decidir: «Ecovita» ya lo usan otras empresas; logo con ícono de **una
+letra**, colores de acento del kit). Cada empresa que lo
+usa puede poner su logo y sus datos en Configuraciones → Logo y empresa (§6); si no lo hace, se ve la marca del CRM. Las
 propuestas de nombre y logo están en `docs/identidad/` hasta que Carlos elija una.
 
 ## 1 · Menú: secciones nuevas
@@ -106,8 +107,8 @@ con esa pestaña activa. Dentro de la pantalla siguen las `PestanasGoo` para mov
 
 ### Logo y datos de empresa (pestaña de Configuraciones)
 - **Identidad Ecovita por defecto:** si la empresa no subió su logo, todo el sistema (sidebar, login, pie, PDF de
-  facturas y notas, correos) muestra el logo de Ecovita. Al subir el suyo (PNG, JPG o SVG, máx. 2 MB, versión clara y
-  oscura opcional) lo reemplaza en todas partes; «Volver al logo de Ecovita» lo restablece. Hasta migrar Configuraciones,
+  facturas y notas, correos) muestra el logo del CRM. Al subir el suyo (PNG, JPG o SVG, máx. 2 MB, versión clara y
+  oscura opcional) lo reemplaza en todas partes; «Volver al logo del CRM» lo restablece. Hasta migrar Configuraciones,
   el logo sigue saliendo de `configuracion_clinica` del CRM.
 - **Información de la empresa:** razón social y RNC (de solo lectura, vienen del emisor fiscal), nombre comercial,
   dirección, teléfono, correo y sitio web (se usa en el pie de los PDF y en los estados de cuenta).

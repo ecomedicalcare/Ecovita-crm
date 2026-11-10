@@ -1,15 +1,18 @@
-# Identidad del CRM: propuestas
+# Identidad del CRM: propuestas (ronda 2)
 
-Cinco propuestas de nombre y logo (solo el ícono, en SVG). La palabra se escribe con la fuente indicada.
-Cuando Carlos elija una, aquí quedarán el logo final (claro y oscuro), el favicon y la paleta, y el sistema la usará como
-logo por defecto (ver `../plan-modulos-nuevos.md` §0 y «Logo y datos de empresa»).
+Nombres que unen a Ecomedicc (unidad médica diagnóstica) con finanzas e IA. El ícono, el favicon y el ícono de app son
+**una letra** (pedido de Carlos), no un dibujo. Los SVG usan texto con la fuente indicada; al elegir uno, la letra se
+convierte a trazos para que no dependa de la fuente.
 
-| Propuesta | Ícono | Fuente de la palabra | Colores |
-|---|---|---|---|
-| **Ecovita** (recomendada) | `ecovita-icono.svg`: hoja con pulso cardíaco | Outfit 600 | turquesa #14B8A6 · petróleo #0E7490 · marino #0B1B2B |
-| Vitanexo | `vitanexo-icono.svg`: V de tres nodos conectados | Sora 600 | índigo #4F46E5 · cian #06B6D4 |
-| Medara | `medara-icono.svg`: barras que suben con una cruz médica | DM Serif Display | marino #1E2A4A · coral #FB7185 |
-| Sanaro | `sanaro-icono.svg`: sello con la cruz en negativo y un arco dorado | Manrope 800 | bosque #047857 · esmeralda #10B981 · oro #F59E0B |
-| Kuria | `kuria-icono.svg`: K con el brazo en forma de pulso | Space Grotesk 600 | violeta #7C3AED · menta #34D399 |
+Ronda 1 descartada: Ecovita (productos de limpieza), Vitanexo (centro médico en Quito) y Kuria (cooperativa en Perú) ya existen.
 
-Antes de decidir: buscar el nombre en ONAPI y ver si el dominio está libre.
+| Propuesta | Letra | Origen | Fuente | Colores |
+|---|---|---|---|---|
+| **Ecognia** (recomendada) | E con punto de luz | eco (Ecomedicc, ecografía) + cognición (IA) | Sora 700 | turquesa #0EA5A4 → índigo #4F46E5 |
+| Medinzia | M con raya dorada | medicina + finanzas + IA | Outfit 700 | marino #0F2A4A · oro #F5B83D |
+| Diagnofin | D | diagnóstico + finanzas | Space Grotesk 700 | cian #0891B2 → esmeralda #10B981 |
+| Ecodiagna | e minúscula | eco + diagnóstico | Manrope 800 | turquesa #14B8A6 → esmeralda #047857 |
+| Ecomedicc One | E con serifa y «1» | extensión de la marca actual | DM Serif Display | petróleo #0E7490 → marino #0B2545 |
+
+Búsqueda web (10 nov 2026): ninguno aparece como empresa o producto. Diagnofin se parece a Diagnofirm y Medinzia a
+Medicinia. Falta confirmar en ONAPI y el dominio.
