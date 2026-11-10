@@ -1,5 +1,11 @@
+/*
+ * Capas: el CSS del CRM va en su propia capa «crm», entre el reset de Tailwind (base) y sus utilidades.
+ * Así las reglas del CRM se aplican entre sí igual que en el CRM (mismo orden y especificidad), le ganan al
+ * reset de Tailwind, y una utilidad de Tailwind escrita a propósito en un componente sigue funcionando.
+ */
+@layer theme, base, crm, components, utilities;
 @import 'tailwindcss';
-@import './kit/estilos/index.css';
+@import './kit/estilos/index.css' layer(crm);
 
 /* Modo oscuro igual que el CRM PHP: <html data-theme="dark"> (lo maneja kit/tema.ts). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

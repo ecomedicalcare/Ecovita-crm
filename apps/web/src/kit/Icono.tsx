@@ -6,7 +6,7 @@ import diccionario from './iconos/diccionario.json';
  * (copiado con tools/extraer-iconos.mjs desde crm-modern.js › ICONOS y ALIAS) y genera el mismo
  * <svg class="crm-ico" …>. Nombres en kebab-case: <Icono n="circle-check" />.
  */
-const { iconos, alias } = diccionario as { iconos: Record<string, string>; alias: Record<string, string> };
+const { iconos, alias, emojis } = diccionario as { iconos: Record<string, string>; alias: Record<string, string>; emojis: Record<string, string> };
 const avisados = new Set<string>();
 
 export const existeIcono = (n: string) => n in iconos || n in alias;
@@ -37,4 +37,16 @@ export function Icono({ n, className = '', style }: { n: string; className?: str
       dangerouslySetInnerHTML={{ __html: interior }}
     />
   );
+}
+
+/** Nombre del ícono equivalente a un emoji (CrmModern.emoji), o null si no está en la tabla del CRM. */
+export const emojiANombre = (e: string) => emojis[e.replace(/\uFE0F/g, '').trim()] ?? null;
+
+/**
+ * Emoji → ícono para datos que llegan de la base o de configuración (CrmModern.emoji):
+ * si el emoji está en la tabla del CRM se dibuja su ícono; si no, se deja el emoji tal cual.
+ */
+export function IconoEmoji({ e, className }: { e: string; className?: string }) {
+  const n = emojiANombre(e);
+  return n && existeIcono(n) ? <Icono n={n} className={className} /> : <>{e}</>;
 }

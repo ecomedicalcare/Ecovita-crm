@@ -1,0 +1,282 @@
+/* Copia literal de assets/css/components/modals.css (CRM PHP, repo carcopilator), parte 1 de 2. No editar reglas aquí sin cambiar también el origen. */
+
+/* ========================================
+   MODALES - COMPONENTE
+   Archivo: css/components/modals.css
+   Versión: 4.0
+   
+   Overlay, modal-content, header, body,
+   close. Variantes de tamaño y contenido
+   específicos del CRM. Z-index para
+   apilamiento modal-sobre-modal. Dark theme.
+   ======================================== */
+
+/* ========================================
+   OVERLAY (fondo oscuro)
+   ======================================== */
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: var(--z-modal-backdrop);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    animation: fadeIn 0.25s ease;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+/* ========================================
+   MODAL CONTENT (caja blanca)
+   ======================================== */
+
+.modal-content {
+    background: var(--white);
+    border-radius: var(--border-radius-xl);
+    width: 100%;
+    max-width: 560px;           /* ancho por defecto */
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: slideUp 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    transition: background var(--transition-base);
+}
+
+/* ========================================
+   MODAL HEADER
+   ======================================== */
+
+.modal-header {
+    padding: 22px 25px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    /* sticky: permanece visible al hacer scroll del body */
+    position: sticky;
+    top: 0;
+    background: inherit;
+    z-index: 1;
+    border-radius: var(--border-radius-xl) var(--border-radius-xl) 0 0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--gray-800);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* ========================================
+   BOTÓN CIERRE (×)
+   ======================================== */
+
+.modal-close {
+    background: var(--danger);
+    color: white;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease,
+                transform 0.15s ease;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.modal-close:hover {
+    background: var(--danger-dark);
+    transform: scale(1.08);
+}
+
+.modal-close:active {
+    transform: scale(0.95);
+}
+
+/* ========================================
+   MODAL BODY
+   ======================================== */
+
+.modal-body {
+    padding: 25px;
+}
+
+/* Botones dentro del body: resetear márgenes
+   para que no acumularlos con los estilos base */
+.modal-body .btn-primary,
+.modal-body .btn-secondary,
+.modal-body .btn-danger,
+.modal-body .btn-success,
+.modal-body .btn-action,
+.modal-body button {
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+/* ========================================
+   VARIANTES DE ANCHO
+   ======================================== */
+
+/* Pequeño */
+.modal-sm .modal-content {
+    max-width: 420px;
+}
+
+/* Mediano (por defecto: 560px definido arriba) */
+
+/* Grande */
+.modal-lg .modal-content,
+.modal-imagen .modal-content {
+    max-width: 800px;
+}
+
+/* Extra grande */
+.modal-xl .modal-content,
+.modal-estadisticas {
+    max-width: 900px;
+}
+
+/* Ancho completo (reportes) */
+.modal-day-details-wide {
+    max-width: 95%;
+    width: 1400px;
+    max-height: 90vh;
+}
+
+/* Detalles del día */
+.modal-day-details {
+    max-width: 900px;
+    max-height: 90vh;
+}
+
+/* Estadísticas */
+.modal-estadisticas {
+    min-height: 400px;
+}
+
+/* Reporte personalizado */
+#modalReportePersonalizado .modal-content {
+    max-width: 800px;
+}
+
+/* ========================================
+   MODAL DE IMAGEN
+   ======================================== */
+
+.modal-imagen {
+    max-width: 800px;
+}
+
+.imagen-container {
+    text-align: center;
+}
+
+.imagen-container img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--border-radius-md);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease;
+}
+
+.imagen-container img:hover {
+    transform: scale(1.02);
+}
+
+.imagen-info {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: var(--gray-50);
+    border-radius: var(--border-radius-md);
+    text-align: left;
+}
+
+.imagen-info p {
+    margin: 5px 0;
+    color: var(--gray-500);
+    font-size: 0.9rem;
+}
+
+.imagen-info p:first-child {
+    margin-top: 0;
+}
+
+/* ========================================
+   MODAL DE MENSAJE
+   ======================================== */
+
+.modal-mensaje {
+    max-width: 600px;
+}
+
+.mensaje-texto {
+    background: var(--gray-50);
+    padding: 20px;
+    border-radius: var(--border-radius-md);
+    border-left: 4px solid var(--primary);
+    line-height: 1.6;
+    color: var(--gray-600);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 0.95rem;
+}
+
+/* ========================================
+   Z-INDEX: APILAMIENTO MODAL SOBRE MODAL
+   El sistema tiene hasta 3 niveles:
+     1. Modal base          → z-modal-backdrop (1040)
+     2. Modal detalle día   → 1050
+     3. Modal imagen/mensaje → 1060
+   ======================================== */
+
+#day-details-modal {
+    z-index: 1050 !important;
+}
+
+#modal-imagen,
+#modal-mensaje {
+    z-index: 1060 !important;
+}
+
+/* ========================================
+   TEMA OSCURO — MODALES
+   ======================================== */
+
+[data-theme="dark"] .modal-overlay {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="dark"] .modal-content {
+    background: var(--dark-card);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .modal-header {
+    background: var(--dark-card);
+    border-bottom-color: var(--dark-border);
+}
+
+[data-theme="dark"] .modal-header h3 {
+    color: var(--dark-text);
+}
+
+[data-theme="dark"] .imagen-info {
+    background: var(--dark-surface);
+}
+

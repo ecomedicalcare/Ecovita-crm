@@ -1,0 +1,230 @@
+/* Copia literal de assets/css/components/animations.css (CRM PHP, repo carcopilator). No editar reglas aquí sin cambiar también el origen. */
+
+/* ========================================
+   ANIMACIONES - KEYFRAMES CENTRALIZADOS
+   Archivo: css/components/animations.css
+   Versión: 3.0
+   
+   Todas las animaciones del sistema en
+   un solo archivo para fácil mantenimiento
+   ======================================== */
+
+/* ========================================
+   PULSE (badge papelera, status dot)
+   ======================================== */
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.15); }
+}
+
+/* ========================================
+   SHINE ROTATE (efecto reloj)
+   ======================================== */
+
+@keyframes shine-rotate {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+/* ========================================
+   PULSE SCALE (icono reloj)
+   ======================================== */
+
+@keyframes pulse-scale {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+}
+
+/* ========================================
+   SLIDE IN (notificaciones toast)
+   ======================================== */
+
+@keyframes slideIn {
+    from {
+        transform: translateX(110%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   SLIDE OUT (salida de notificaciones)
+   ======================================== */
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(110%);
+        opacity: 0;
+    }
+}
+
+/* ========================================
+   FADE IN (overlays, modales)
+   ======================================== */
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* ========================================
+   FADE OUT
+   ======================================== */
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+/* ========================================
+   SLIDE UP (modales, contenido)
+   ======================================== */
+
+@keyframes slideUp {
+    from {
+        transform: translateY(40px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   SLIDE DOWN
+   ======================================== */
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-40px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   BOUNCE (iconos festivos calendario)
+   ======================================== */
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+}
+
+/* ========================================
+   SPIN (loaders)
+   ======================================== */
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   SPINNER (loading overlay)
+   ======================================== */
+
+@keyframes spinner {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ========================================
+   MODAL SLIDE IN
+   ======================================== */
+
+@keyframes modalSlideIn {
+    from {
+        transform: translateY(30px) scale(0.96);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   SHAKE (validaciones de formulario)
+   ======================================== */
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-8px); }
+    40%      { transform: translateX(8px); }
+    60%      { transform: translateX(-5px); }
+    80%      { transform: translateX(5px); }
+}
+
+/* ========================================
+   SCALE IN (popups, tooltips)
+   ======================================== */
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   CLASES UTILITARIAS DE ANIMACIÓN
+   ======================================== */
+
+.animate-pulse       { animation: pulse 2s infinite; }
+.animate-spin        { animation: spin 1s linear infinite; }
+.animate-bounce      { animation: bounce 2s infinite; }
+.animate-fadeIn      { animation: fadeIn 0.3s ease forwards; }
+.animate-slideIn     { animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.animate-slideUp     { animation: slideUp 0.3s ease forwards; }
+.animate-shake       { animation: shake 0.4s ease forwards; }
+.animate-scaleIn     { animation: scaleIn 0.2s ease forwards; }
+
+/* ========================================
+   RESPETO A prefers-reduced-motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .animate-pulse,
+    .animate-spin,
+    .animate-bounce {
+        animation: none !important;
+    }
+
+    .notification {
+        animation: none !important;
+    }
+}
+
+/* ========================================
+   FIN DE ANIMATIONS.CSS
+   ======================================== */

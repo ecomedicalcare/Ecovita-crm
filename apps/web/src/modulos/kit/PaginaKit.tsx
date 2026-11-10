@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Boton, Icono, PestanasGoo, useTema } from '@/kit';
 import { MuestraBotones } from './MuestraBotones';
 import { MuestraCapas } from './MuestraCapas';
+import { MuestraModernos } from './MuestraModernos';
 import { MuestraTabla } from './MuestraTabla';
 
 /**
@@ -40,11 +41,13 @@ export function PaginaKit() {
             { valor: 'botones', etiqueta: 'Botones y controles', icono: 'sliders-horizontal', color: '#0d9488' },
             { valor: 'tabla', etiqueta: 'Tabla y filtros', icono: 'table', color: '#2563eb', contador: 3 },
             { valor: 'capas', etiqueta: 'Modal, panel y avisos', icono: 'layers', color: '#7c3aed', aviso: 'warn' },
+            { valor: 'modernos', etiqueta: 'Modernos y validación', icono: 'sparkles', color: '#d97706' },
           ]}
           paneles={{
             botones: <MuestraBotones />,
             tabla: <MuestraTabla />,
             capas: <MuestraCapas />,
+            modernos: <MuestraModernos />,
           }}
         />
       </div>

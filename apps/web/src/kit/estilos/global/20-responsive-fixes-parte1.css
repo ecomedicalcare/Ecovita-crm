@@ -1,0 +1,269 @@
+/* Copia literal de assets/css/components/utilities/responsive-fixes.css (CRM PHP, repo carcopilator), parte 1 de 2. No editar reglas aquí sin cambiar también el origen. */
+
+/* ========================================
+   FIXES RESPONSIVE - CSS ADICIONAL
+   Versión: 1.0
+   
+   Asegura funcionamiento correcto en todos
+   los dispositivos para:
+   - Header hamburguesa
+   - Modal crear cita
+   - Sidebar toggle
+   ======================================== */
+
+/* ========================================
+   HEADER - BOTÓN HAMBURGUESA
+   ======================================== */
+
+.mobile-menu-toggle {
+    display: none;
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 8px;
+    color: var(--text-primary, #1f2937);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    line-height: 1;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+}
+
+.mobile-menu-toggle:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.mobile-menu-toggle:active {
+    transform: scale(0.95);
+}
+
+/* Mostrar hamburguesa en tablets y móviles */
+@media (max-width: 1024px) {
+    .mobile-menu-toggle {
+        display: flex;
+    }
+}
+
+/* ========================================
+   SIDEBAR OVERLAY PARA MÓVIL
+   ======================================== */
+
+.crm-sidebar-overlay,
+#sidebarOverlay,
+#mobileOverlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+    z-index: 998;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.crm-sidebar-overlay.active,
+#sidebarOverlay.active,
+#mobileOverlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* ========================================
+   MODAL CREAR CITA - RESPONSIVE FIXES
+   ======================================== */
+
+/* Asegurar que el modal sea visible */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 10000; /* Más alto que sidebar */
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.modal-overlay.active {
+    display: flex !important;
+}
+
+/* Modal content responsive */
+.modal-content {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: modalSlideIn 0.3s ease-out;
+    position: relative;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ========================================
+   MODAL - TABLETS (768px - 1024px)
+   ======================================== */
+
+@media (max-width: 1024px) and (min-width: 769px) {
+    .modal-content {
+        max-width: 90%;
+    }
+    
+    .modal-body {
+        padding: 20px;
+    }
+}
+
+/* ========================================
+   MODAL - MÓVILES GRANDES (481px - 768px)
+   ======================================== */
+
+@media (max-width: 768px) {
+    .modal-overlay {
+        padding: 10px;
+    }
+    
+    .modal-content {
+        max-width: 95%;
+        margin: 10px;
+    }
+    
+    .modal-header {
+        padding: 16px 20px;
+    }
+    
+    .modal-header h3 {
+        font-size: 1.1rem;
+    }
+    
+    .modal-body {
+        padding: 20px;
+    }
+    
+    .modal-footer {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+    
+    .modal-footer .btn {
+        width: 100%;
+    }
+    
+    /* Form responsive */
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+/* ========================================
+   MODAL - MÓVILES PEQUEÑOS (< 480px)
+   ======================================== */
+
+@media (max-width: 480px) {
+    .modal-overlay {
+        padding: 0;
+        align-items: flex-start;
+    }
+    
+    .modal-content {
+        max-width: 100%;
+        max-height: 100vh;
+        border-radius: 0;
+        margin: 0;
+        min-height: 100vh;
+    }
+    
+    .modal-body {
+        padding: 16px;
+    }
+    
+    .form-section {
+        margin-bottom: 20px;
+    }
+    
+    .form-section h4 {
+        font-size: 0.95rem;
+    }
+    
+    .form-group label {
+        font-size: 0.85rem;
+    }
+    
+    .form-control {
+        padding: 8px 10px;
+        font-size: 0.9rem;
+    }
+    
+    /* Botones más grandes en móvil */
+    .btn {
+        padding: 12px 20px;
+        font-size: 1rem;
+    }
+}
+
+/* ========================================
+   PREVENIR SCROLL DEL BODY CUANDO MODAL ABIERTO
+   ======================================== */
+
+body.modal-open {
+    overflow: hidden !important;
+    position: fixed;
+    width: 100%;
+}
+
+/* ========================================
+   HEADER - RESPONSIVE ADICIONAL
+   ======================================== */
+
+.crm-content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 16px;
+}
+
+.header-title-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.crm-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Responsive header */

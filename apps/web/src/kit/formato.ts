@@ -78,3 +78,15 @@ export const iniciales = (s: string | null | undefined) =>
 /** Colores de texto de Chart.js según el tema (CK.chartTxt). */
 export const chartTxt = () =>
   document.documentElement.getAttribute('data-theme') === 'dark' ? '#94a3b8' : '#64748b';
+
+/** Días que faltan hasta una fecha 'AAAA-MM-DD' o con hora (admin.js › diasHasta). Negativo si ya pasó. */
+export function diasHasta(fecha: string) {
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  const f = new Date(`${fecha.slice(0, 10)}T00:00:00`);
+  return Math.ceil((f.getTime() - hoy.getTime()) / 86400000);
+}
+
+/** Fecha larga con hora en es-ES, como admin.js › formatearFecha («10 de noviembre de 2026, 09:30»). */
+export const formatearFecha = (fecha: string | Date) =>
+  new Date(fecha).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });

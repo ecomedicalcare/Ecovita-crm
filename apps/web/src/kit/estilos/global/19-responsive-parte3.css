@@ -1,0 +1,176 @@
+/* Copia literal de assets/css/components/utilities/responsive.css (CRM PHP, repo carcopilator), parte 3 de 3. No editar reglas aquí sin cambiar también el origen. */
+
+@media (max-width: 480px) {
+
+    .stats-grid { grid-template-columns: 1fr; }
+
+    /* Papelera: ancho completo */
+    .trash-button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .chart-container canvas {
+        max-height: 200px !important;
+        height: 200px !important;
+    }
+
+    /* Modal: pantalla completa */
+    .modal-content {
+        max-width: 100%;
+        max-height: 100vh;
+        border-radius: 0;
+    }
+
+    .modal-header { padding: 12px 15px; }
+    .modal-body   { padding: 15px; }
+
+    /* Editor */
+    .editor-recordatorio textarea {
+        min-height: 120px;
+        font-size: 0.9rem;
+    }
+
+    /* Calendario */
+    .calendar-day {
+        min-height: 45px;
+        padding: 2px;
+    }
+
+    .patient-avatar {
+        width: 18px;
+        height: 18px;
+        font-size: 0.55rem;
+    }
+
+    /* Filtros */
+    .filtros {
+        padding: 12px;
+        border-radius: var(--border-radius-md);
+    }
+
+    .filtros h3 { font-size: 1.1rem; }
+
+    .filtros .action-buttons-container .btn-action-modern {
+        padding: 10px 15px;
+        font-size: 0.9rem;
+    }
+
+    .filtros .export-option { padding: 12px 15px; }
+
+    /* Tabla */
+    .table-container { padding: 12px; }
+
+    .table-container table {
+        min-width: 500px;
+        font-size: 0.8rem;
+    }
+
+    .table-container th,
+    .table-container td {
+        font-size: 0.75rem;
+        padding: 8px 6px;
+    }
+}
+
+/* ========================================
+   MÓVIL MUY PEQUEÑO  (≤ 400px)
+   ======================================== */
+
+@media (max-width: 400px) {
+
+    .chart-container canvas {
+        max-height: 180px !important;
+        height: 180px !important;
+    }
+
+    .crm-content-header h1 { font-size: 1.4rem; }
+    .stat-value            { font-size: 1.6rem; }
+}
+
+/* ========================================
+   IMPRESIÓN
+   ======================================== */
+
+@media print {
+
+    /* Ocultar cromo, mostrar solo contenido */
+    .crm-sidebar,
+    .crm-sidebar-overlay,
+    .theme-toggle,
+    .trash-button,
+    .real-time-clock,
+    .actions-container,
+    .filtros .action-buttons-container,
+    .modal-overlay {
+        display: none !important;
+    }
+
+    .crm-main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    .crm-content-header {
+        box-shadow: none;
+        border-bottom: 1px solid var(--gray-300);
+        margin-bottom: 16px;
+    }
+
+    /* Tabla en blanco y negro */
+    table {
+        box-shadow: none;
+        border: 1px solid var(--gray-300);
+    }
+
+    thead {
+        background: var(--gray-200) !important;
+        color: var(--gray-800) !important;
+        /* Revertir el modo card */
+        position: static;
+        width: auto;
+        height: auto;
+        clip: auto;
+        overflow: visible;
+    }
+
+    table, thead, tbody, th, td, tr {
+        display: table-row !important;
+    }
+
+    thead { display: table-row-group !important; }
+    tbody { display: table-row-group !important; }
+    tr    { display: table-row !important; }
+    th, td { display: table-cell !important; }
+
+    td::before { display: none !important; }
+
+    tbody tr {
+        margin: 0;
+        border-bottom: 1px solid var(--gray-200) !important;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    td {
+        text-align: left !important;
+        padding: 10px 12px !important;
+        border-bottom: 1px solid var(--gray-100) !important;
+    }
+
+    /* Footer impresión */
+    .page-footer,
+    footer {
+        margin-top: 40px;
+        padding-top: 16px;
+        border-top: 1px solid var(--gray-300);
+        background: none !important;
+        color: var(--gray-600) !important;
+        box-shadow: none;
+    }
+}
+
+/* ========================================
+   FIN DE RESPONSIVE.CSS
+   ======================================== */

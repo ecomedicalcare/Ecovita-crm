@@ -1,8 +1,11 @@
-/* Kit visual del CRM: tokens + crm-kit + indicador de scroll. Orden igual al de carga en el CRM PHP. */
+/* Kit visual del CRM, en el mismo orden de carga que el CRM PHP:
+   main.css (variables + hojas globales) → crm-kit.css → crm-fx.css. El indicador de scroll lo inyecta crm-modern.js. */
 @import './01-variables.css';
 @import './02-variables-tema.css';
+@import './global/index.css';
 @import './03-ck-base.css';
 @import './04-ck-pestanas-tabla.css';
 @import './05-ck-paneles-formularios.css';
 @import './06-ck-animaciones-goo.css';
 @import './07-scroll-hint.css';
+@import './global/23-crm-fx.css';

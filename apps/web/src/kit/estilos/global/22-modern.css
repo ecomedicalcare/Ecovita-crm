@@ -1,0 +1,49 @@
+/* Copia literal de assets/css/components/modern.css (CRM PHP, repo carcopilator). No editar reglas aquí sin cambiar también el origen. */
+
+/* ========================================
+   MODERN.CSS — ECOMEDICC CRM (global)
+   Archivo: css/components/modern.css
+   Versión: 1.1 — NUEVO (2026-10-05)
+
+   Clases reutilizables de la capa moderna: ilustraciones 3D de estado
+   vacío y íconos Lucide en línea (los genera assets/js/crm-modern.js).
+   Solo clases con prefijo .crm-: nunca selectores de etiqueta ni de
+   clases de módulo (ver reglas del proyecto en main.css).
+   Se importa desde main.css, antes del bloque "MÓDULOS DE PÁGINAS".
+   ======================================== */
+
+.crm-illus {
+    display: block;
+    width: 8.25rem; max-width: 100%; height: auto;
+    margin: 0 auto;
+    overflow: visible;
+}
+
+/* ── Íconos Lucide en línea (CrmModern.icon) y en HTML estático (<i data-lucide class="crm-ico">) ──
+   reset.css declara "svg { display: block }": sin esto cada ícono rompería la línea de texto. */
+.crm-ico {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.1em; height: 1.1em;
+    vertical-align: -0.2em;
+    stroke-width: 2.1;
+    overflow: visible;
+}
+
+/* Íconos sueltos (sin texto al lado): botones de solo ícono */
+button > .crm-ico:only-child,
+a > .crm-ico:only-child { vertical-align: middle; }
+
+/* Solo la ilustración flota; la sombra del suelo se queda quieta (da sensación de altura) */
+.crm-illus__float { animation: crmFloat 6s ease-in-out infinite; }
+@keyframes crmFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .crm-illus__float { animation: none; }
+}
+@media print {
+    .crm-illus { display: none; }
+}

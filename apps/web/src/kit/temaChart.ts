@@ -1,0 +1,93 @@
+import { REDUCIDO } from './formato';
+
+/**
+ * Tema de Chart.js del CRM = CrmModern.chartTheme() (crm-modern.js §3): barras y arcos redondeados, línea
+ * suave, tooltip tipo vidrio, leyenda con puntos y animación de entrada (apagada con «reducir movimiento»).
+ * Un dataset con `crmGradient: true` recibe degradado. Recibe la clase Chart como parámetro: el kit no
+ * depende de Chart.js; el módulo que tenga gráficas lo instala y llama aplicarTemaChart(Chart) una vez.
+ * Se vuelve a aplicar solo si cambia el tema (data-theme).
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type ChartLike = { defaults: any; register: (...p: any[]) => void };
+
+export function colores() {
+  const oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+  return oscuro
+    ? { texto: '#cbd5e1', grid: 'rgba(255,255,255,.07)', ttBg: 'rgba(30,41,59,.95)', ttTitulo: '#f1f5f9', ttCuerpo: '#cbd5e1', ttBorde: 'rgba(255,255,255,.12)' }
+    : { texto: '#475569', grid: 'rgba(100,116,139,.12)', ttBg: 'rgba(255,255,255,.96)', ttTitulo: '#0f172a', ttCuerpo: '#334155', ttBorde: 'rgba(148,163,184,.40)' };
+}
+
+/** '#10b981' → 'rgba(16,185,129,a)'. Cualquier otro formato se devuelve igual. */
+export function conAlfa(color: unknown, a: number) {
+  if (typeof color !== 'string') return color;
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
+  if (!m) return color;
+  let h = m[1]!;
+  if (h.length === 3) h = h[0]! + h[0] + h[1] + h[1] + h[2] + h[2];
+  return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
+}
+
+/** Plugin: convierte en degradado los datasets marcados con crmGradient: true. */
+const PLUGIN_SUAVE = {
+  id: 'crmSuave',
+  beforeUpdate(chart: any) {
+    chart.data.datasets.forEach((ds: any) => {
+      if (!ds.crmGradient || ds._crmListo) return;
+      ds._crmListo = true;
+      const tipo = ds.type || chart.config.type;
+      const base = tipo === 'line' ? ds.borderColor || ds.backgroundColor : ds.backgroundColor;
+      if (typeof base !== 'string') return;
+      const horizontal = chart.options && chart.options.indexAxis === 'y';
+      if (tipo === 'line') ds.fill = true;
+      ds.backgroundColor = (contexto: any) => {
+        const area = contexto.chart.chartArea;
+        if (!area) return conAlfa(base, 0.5);
+        const g = contexto.chart.ctx.createLinearGradient(horizontal ? area.left : 0, area.top, horizontal ? area.right : 0, area.bottom);
+        if (tipo === 'line') (g.addColorStop(0, conAlfa(base, 0.3)), g.addColorStop(1, conAlfa(base, 0)));
+        else if (horizontal) (g.addColorStop(0, conAlfa(base, 0.55)), g.addColorStop(1, conAlfa(base, 1)));
+        else (g.addColorStop(0, conAlfa(base, 1)), g.addColorStop(1, conAlfa(base, 0.5)));
+        return g;
+      };
+    });
+  },
+};
+
+let registrado: ChartLike | null = null;
+
+export function aplicarTemaChart(Chart: ChartLike): boolean {
+  if (!Chart?.defaults) return false;
+  try {
+    const d = Chart.defaults;
+    const c = colores();
+    const familia = getComputedStyle(document.body).fontFamily;
+    if (familia) d.font.family = familia;
+    d.color = c.texto;
+    d.borderColor = c.grid;
+    // No reemplazar d.animation por un objeto nuevo (Chart.js fallaría con «this._fn is not a function»)
+    if (REDUCIDO) d.animation = false;
+    else if (d.animation && typeof d.animation === 'object') (d.animation.duration = 700), (d.animation.easing = 'easeOutQuart');
+    d.elements.bar.borderRadius = 8;
+    d.elements.bar.borderSkipped = false;
+    d.elements.arc.borderRadius = 6;
+    d.elements.arc.borderWidth = 0;
+    d.elements.line.tension = 0.35;
+    d.elements.line.borderWidth = 2.5;
+    d.elements.point.radius = 0;
+    d.elements.point.hoverRadius = 5;
+    d.elements.point.hitRadius = 12;
+    if (d.datasets?.doughnut) d.datasets.doughnut.spacing = 2;
+    const t = d.plugins.tooltip;
+    Object.assign(t, { backgroundColor: c.ttBg, titleColor: c.ttTitulo, bodyColor: c.ttCuerpo, borderColor: c.ttBorde, borderWidth: 1, cornerRadius: 12, padding: 10, boxPadding: 4, usePointStyle: true });
+    d.plugins.legend.labels.usePointStyle = true;
+    d.plugins.legend.labels.pointStyle = 'circle';
+  } catch {
+    return false;
+  }
+  if (registrado !== Chart) {
+    Chart.register(PLUGIN_SUAVE);
+    // Si el usuario cambia de tema, los valores por defecto se actualizan para las gráficas siguientes
+    new MutationObserver(() => aplicarTemaChart(Chart)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    registrado = Chart;
+  }
+  return true;
+}

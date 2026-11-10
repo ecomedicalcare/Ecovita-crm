@@ -1,0 +1,129 @@
+/* Copia literal de assets/css/components/badges.css (CRM PHP, repo carcopilator). No editar reglas aquí sin cambiar también el origen. */
+
+/* ========================================
+   BADGES - COMPONENTE
+   Archivo: css/components/badges.css
+   Versión: 4.0
+   
+   Dos sistemas de badges:
+     1. .status          → estados de citas
+     2. .badge + variante → roles de usuario
+   Dark theme y responsive incluidos.
+   ======================================== */
+
+/* ========================================
+   STATUS — ESTADOS DE CITA
+   ======================================== */
+
+.status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status.pendiente {
+    background: var(--warning);
+    color: #212529;          /* oscuro sobre amarillo */
+}
+
+.status.confirmada {
+    background: var(--success);
+    color: white;
+}
+
+.status.cancelada {
+    background: var(--danger);
+    color: white;
+}
+
+.status.completada {
+    background: var(--primary);
+    color: white;
+}
+
+/* ========================================
+   BADGE — ROLES DE USUARIO
+   ======================================== */
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.badge-superadmin {
+    background: linear-gradient(135deg, #ff0844 0%, #ff6b6b 100%);
+    color: white;
+}
+
+.badge-admin {
+    background: linear-gradient(135deg, #ff6348 0%, #ff9f43 100%);
+    color: white;
+}
+
+.badge-editor {
+    background: linear-gradient(135deg, #ffd93d 0%, #ffeb3b 100%);
+    color: #333;              /* oscuro sobre amarillo */
+}
+
+.badge-visor {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    color: white;
+}
+
+.badge-default {
+    background: #95a5a6;
+    color: white;
+}
+
+/* ========================================
+   TEMA OSCURO — BADGES
+   Solo se ajustan los badges que tienen
+   texto oscuro sobre fondo claro.
+   ======================================== */
+
+[data-theme="dark"] .badge-editor {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+}
+
+[data-theme="dark"] .badge-default {
+    background: #7f8c8d;
+    color: white;
+}
+
+/* ========================================
+   RESPONSIVE — BADGES
+   ======================================== */
+
+@media (max-width: 768px) {
+    .badge {
+        font-size: 0.8rem;
+        padding: 3px 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .badge {
+        font-size: 0.75rem;
+        padding: 3px 7px;
+    }
+}
+
+@media (max-width: 320px) {
+    .badge {
+        font-size: 0.7rem;
+        padding: 2px 6px;
+    }
+}
+
+/* ========================================
+   FIN DE BADGES.CSS
+   ======================================== */
