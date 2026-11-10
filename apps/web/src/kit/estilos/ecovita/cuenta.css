@@ -1,0 +1,78 @@
+/* ═══════════════════════════════════════════════════════════════
+   Cuenta del usuario — PROPIO DE ECOVITA, hecho desde cero (pedido de Carlos).
+   Header: solo una burbuja con la inicial / foto y el punto «en línea»; al tocarla se despliega el menú.
+   Sidebar: una fila compacta (burbuja + nombre + rol); colapsado, solo la burbuja.
+   Un mismo menú (.eco-cuenta-menu) para los dos. Colores del kit (--ck-*), claro y oscuro.
+   ═══════════════════════════════════════════════════════════════ */
+.eco-burbuja {
+    --b: 36px;
+    position: relative; flex: 0 0 auto; width: var(--b); height: var(--b); border-radius: 50%;
+    display: grid; place-items: center; overflow: hidden;
+    font: 700 calc(var(--b) * .38)/1 inherit; letter-spacing: .02em; color: #fff;
+    background: linear-gradient(135deg, var(--ck-acc, #0d9488), color-mix(in srgb, var(--ck-acc, #0d9488) 55%, #1e3a8a));
+    box-shadow: 0 0 0 2px var(--ck-card, #fff), 0 4px 12px -6px rgba(15, 23, 42, .45);
+}
+.eco-burbuja img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.eco-burbuja__punto {
+    position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%;
+    background: var(--ck-ok, #059669); box-shadow: 0 0 0 2px var(--ck-card, #fff);
+}
+.eco-burbuja-wrap { position: relative; display: inline-grid; }
+
+/* Botón del header: solo la burbuja */
+.eco-cuenta-btn {
+    position: relative; border: 0; padding: 3px; margin: 0; background: none; cursor: pointer; border-radius: 50%;
+    transition: transform .2s var(--ck-spring), box-shadow .2s;
+}
+.eco-cuenta-btn:hover { transform: scale(1.05); }
+.eco-cuenta-btn:active { transform: scale(.96); }
+.eco-cuenta-btn:focus-visible { outline: 2px solid var(--ck-acc, #0d9488); outline-offset: 2px; }
+.eco-cuenta-btn[aria-expanded="true"] .eco-burbuja { box-shadow: 0 0 0 2px var(--ck-card, #fff), 0 0 0 4px color-mix(in srgb, var(--ck-acc, #0d9488) 45%, transparent); }
+
+/* Fila del sidebar */
+.eco-cuenta-fila {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; margin-top: 6px;
+    padding: 7px 8px; border: 0; border-radius: 14px; background: transparent; color: inherit; cursor: pointer; text-align: left;
+    font: inherit; transition: background .2s;
+}
+.eco-cuenta-fila:hover, .eco-cuenta-fila[aria-expanded="true"] { background: rgba(var(--sidebar-fg-rgb, 30, 41, 59), .07); }
+.eco-cuenta-fila:focus-visible { outline: 2px solid var(--ck-acc, #0d9488); outline-offset: 1px; }
+.eco-cuenta-fila .eco-burbuja { --b: 32px; }
+.eco-cuenta-fila__txt { display: grid; min-width: 0; flex: 1; line-height: 1.2; }
+.eco-cuenta-fila__txt b { font-size: .82rem; font-weight: 650; color: rgba(var(--sidebar-fg-rgb, 30, 41, 59), .92); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eco-cuenta-fila__txt small { font-size: .68rem; color: rgba(var(--sidebar-fg-rgb, 30, 41, 59), .5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eco-cuenta-fila__mas { flex: 0 0 auto; color: rgba(var(--sidebar-fg-rgb, 30, 41, 59), .45); }
+.crm-sidebar.collapsed:not(.open) .eco-cuenta-fila { justify-content: center; padding: 6px 0; }
+.crm-sidebar.collapsed:not(.open) .eco-cuenta-fila__txt, .crm-sidebar.collapsed:not(.open) .eco-cuenta-fila__mas { display: none; }
+
+/* El menú */
+.eco-cuenta-menu {
+    position: fixed; z-index: 1200; width: 272px; max-width: calc(100vw - 24px); padding: 8px;
+    border-radius: 18px; border: 1px solid var(--ck-line, #e2e8f0); background: var(--ck-card, #fff); color: var(--ck-text, #0f172a);
+    box-shadow: 0 24px 60px -24px rgba(15, 23, 42, .45), 0 2px 6px rgba(15, 23, 42, .06);
+    transform-origin: var(--origen, top right); animation: ecoMenuEntra .22s var(--ck-ease) both;
+}
+@keyframes ecoMenuEntra { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+.eco-cuenta-menu__head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px; }
+.eco-cuenta-menu__head .eco-burbuja { --b: 42px; }
+.eco-cuenta-menu__quien { display: grid; min-width: 0; gap: 3px; }
+.eco-cuenta-menu__quien b { font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eco-cuenta-menu__quien small { font-size: .74rem; color: var(--ck-muted, #64748b); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eco-cuenta-menu__rol {
+    justify-self: start; padding: 2px 8px; border-radius: 999px; font-size: .66rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--ck-acc, #0d9488); background: color-mix(in srgb, var(--ck-acc, #0d9488) 12%, transparent);
+}
+.eco-cuenta-menu hr { border: 0; height: 1px; margin: 4px 6px; background: var(--ck-line, #e2e8f0); }
+.eco-cuenta-menu__item {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 11px;
+    background: none; color: inherit; font: 500 .86rem/1.2 inherit; text-align: left; text-decoration: none; cursor: pointer;
+    transition: background .15s, color .15s;
+}
+.eco-cuenta-menu__item .crm-ico { width: 17px; height: 17px; color: var(--ck-muted, #64748b); transition: color .15s; }
+.eco-cuenta-menu__item:hover, .eco-cuenta-menu__item:focus-visible { outline: none; background: color-mix(in srgb, var(--ck-acc, #0d9488) 9%, transparent); }
+.eco-cuenta-menu__item:hover .crm-ico, .eco-cuenta-menu__item:focus-visible .crm-ico { color: var(--ck-acc, #0d9488); }
+.eco-cuenta-menu__item--salir { color: var(--ck-danger, #dc2626); }
+.eco-cuenta-menu__item--salir .crm-ico { color: currentColor; }
+.eco-cuenta-menu__item--salir:hover, .eco-cuenta-menu__item--salir:focus-visible { background: color-mix(in srgb, var(--ck-danger, #dc2626) 9%, transparent); }
+@media (prefers-reduced-motion: reduce) { .eco-cuenta-menu { animation: none; } .eco-cuenta-btn { transition: none; } }
+html[data-motion="off"] .eco-cuenta-menu { animation: none; }

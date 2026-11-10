@@ -92,7 +92,7 @@ Se divide en tres partes. Origen actualizado a la **Ronda 62** del CRM.
 ### kit-3b · barra lateral ✅
 Código: `apps/web/src/marco/` (una pieza por archivo) y `apps/api/src/modulos/marco/` → `GET /api/marco`.
 - [x] CSS tal cual, en el orden de `main.css`: `core/layout.css`, `sidebar.css`, `sidebar-responsive.css` (`kit/estilos/marco-base/`, después de `reset.css`) y `shell-glass.css`, `shell-v2.css`, `core/layout-guard.css` (`kit/estilos/marco-vidrio/`, al final de main.css, antes de crm-kit.css). Copiados con `tools/copiar-css.mjs` (idénticos byte a byte).
-- [x] `includes/sidebar.php` → `barra/BarraLateral.tsx` + `Marca`, `Navegacion`, `Seccion`, `ItemMenu`, `Roadmap`, `MiniPerfil`: mismas clases, IDs y anclas `data-tour`. Marca con logos claro/oscuro, abierto/colapsado, inicial + nombre comercial + RNC (logos desde el CRM público con `urlCrm`). Grupos y submenús desde el catálogo extraído (`SECCIONES_MENU`), «Sin acceso» con candado, F2/F3, secciones Gestión/Configuración ocultas sin permiso, etiqueta `ls` dentro del submenú («Calendario»).
+- [x] `includes/sidebar.php` → `barra/BarraLateral.tsx` + `Marca`, `Navegacion`, `Seccion`, `ItemMenu`, `Roadmap` y la fila de cuenta (ver «Experiencia»): mismas clases, IDs y anclas `data-tour`. Marca con logos claro/oscuro, abierto/colapsado, inicial + nombre comercial + RNC (logos desde el CRM público con `urlCrm`). Grupos y submenús desde el catálogo extraído (`SECCIONES_MENU`), «Sin acceso» con candado, F2/F3, secciones Gestión/Configuración ocultas sin permiso, etiqueta `ls` dentro del submenú («Calendario»).
 - [x] `obtenerDatosClinicaSidebar()` → `modulos/marco/clinica.ts` (mismos valores por defecto, cadena de respaldo de logos, caché 10 min).
 - [x] `obtenerContadoresSidebar()` → `modulos/marco/contadores.ts` (las mismas consultas, 0 si falta una tabla o columna, consulta de respaldo de «sin cobrar», papelera unificada, tareas «tuyas» por usuario, caché 5 min) y `$sbBadge` → `marco/insignias.ts` (tonos danger/warn/info/muted, textos de ayuda, 99+).
 - [x] `obtenerFotoPerfilUsuarioActual()` → `admin_users.foto_perfil`; si no carga, las iniciales (con tildes bien).
@@ -118,7 +118,7 @@ Código: `apps/web/src/marco/encabezado/`, `marco/Pie.tsx`, `marco/progreso.ts`;
 - [x] Clima (Open-Meteo según la ubicación, cada 15 min) y reloj analógico (`Ambiente.tsx`).
 - [x] Notificaciones (`Notificaciones.tsx`): los mismos avisos armados con los contadores, Todas/Citas/Clínico/Sistema, leídas en `sessionStorage` «notif_leidas», badge, «Ver toda la actividad» con `puede_ver_logs`.
 - [x] Interruptor de tema con aviso «Modo oscuro/claro activado» (onThemeChange).
-- [x] Menú de usuario (`MenuUsuario.tsx`): foto o iniciales, badge del rol (`obtenerBadgeRol`), Mi perfil, Configuración (`puede_configurar_sistema`), Mis actividades (`puede_ver_logs`), Centro de ayuda, Cerrar sesión.
+- [x] Menú de usuario: rehecho desde cero en «Experiencia» (burbuja compacta), con las mismas opciones y permisos.
 - [x] «Personalizar» (`Personalizar.tsx` + `usePreferencias.ts`) = `crm-prefs.js`: tema, paletas, Clásico marino, sidebar, densidad, contenedor, efectos, restablecer; foco atrapado, Esc. Se guarda en **la misma tabla `usuario_preferencias`** (`/api/preferencias`, lista blanca de `crm-prefs.php`, `sql/002`), con copia en `crmPrefs` para aplicarla antes de pintar. Lo que cada usuario elige vale en el CRM y en Ecovita.
 - [x] `includes/footer.php` → `Pie.tsx`: marca real (`crmClinica`: logo, nombre, eslogan, RNC, teléfono, correo), versión `v3.0`, En línea, Sistema (según permisos) / Soporte / Legal, Ctrl/⌘ K, cerrar sesión y «volver arriba».
 - [x] Resto de `crm-nav.js`: barra de progreso al navegar (en el header; el ítem del menú se llena) y corriente en header y pie.
@@ -128,8 +128,22 @@ Diseño normalizado al kit (kit-3c):
 
 Diferencias aceptadas (kit-3c):
 - Los avisos de sesión del pie del CRM (`mensaje_exito`, `mensaje_error`, enlaces de WhatsApp) vienen de formularios PHP que recargan la página; en Ecovita cada módulo usa `toast()` del kit al terminar la acción.
-- La precarga de enlaces (Speculation Rules) no aplica: las pantallas se descargan por partes y la barra de progreso termina cuando la pantalla nueva ya está dibujada.
+- La precarga de enlaces (Speculation Rules) no aplica: todas las pantallas se bajan una sola vez al entrar (ver «Experiencia»).
 - Lucide desde unpkg y `lucide.createIcons()` no hacen falta: todos los íconos salen del diccionario del CRM.
+
+### Experiencia · carga única, aparición sutil y cuenta compacta ✅ (pedido de Carlos, propio de Ecovita)
+- [x] **Carga única:** al entrar al sistema, `precargarModulos()` (`modulos/registro.ts`, llamado desde `Marco`) baja en
+  segundo plano (requestIdleCallback) todas las pantallas migradas, una sola vez. Una pantalla ya bajada se dibuja directo,
+  sin esqueleto ni parpadeo; solo si alguien abre una antes de que termine se ve `EsqueletoPagina` (quieto, respira).
+- [x] **Aparición sutil:** `marco/Aparicion.tsx` + `kit/estilos/ecovita/aparicion.css`. Al abrir un módulo, cada contenedor
+  (`.ck-card`, `.ck-tabs`, `.ck-goo`, `.ck-table-wrap`, `.ck-empty`, `.dash-card`, `section`, `table` y los bloques sueltos
+  de primer nivel) emerge en orden: opacidad, 10 px hacia arriba y un leve desenfoque, 0,46 s y 55 ms entre uno y otro
+  (máximo 14). Respeta «Efectos: apagados» (`data-motion="off"`) y «reducir movimiento». Los módulos no tienen que hacer nada.
+- [x] **Cuenta compacta** (`marco/cuenta/`, `kit/estilos/ecovita/cuenta.css`), rehecha desde cero y en lugar de
+  `MiniPerfil` y `MenuUsuario`: en el header solo la burbuja (foto o iniciales, punto «en línea»); en el sidebar una fila
+  corta (nombre, «rol · En línea»; colapsado, solo la burbuja). Las dos abren el mismo menú: quién eres (nombre, clínica,
+  rol), Mi perfil, Configuración (`puede_configurar_sistema`), Mis actividades (`puede_ver_logs`), Centro de ayuda y
+  Cerrar sesión. Se cierra con Esc, tocando fuera o al elegir; ↑ ↓ recorren las opciones; no se sale de la pantalla.
 
 ### Fuera del marco (van con su módulo)
 - Ronda 62: dashboard según el rol (`includes/dash-perfil.php`), accesos rápidos con íconos líquidos y «Ver como» del administrador → módulo Dashboard.

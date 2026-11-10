@@ -8,7 +8,7 @@ import { abrirModalNuevaCita, hayModalNuevaCita } from '../nuevaCita';
 import { useMarco } from '../useDatosMarco';
 import { Atajos } from './Atajos';
 import { Marca } from './Marca';
-import { MiniPerfil } from './MiniPerfil';
+import { FilaCuenta } from '../cuenta/Cuenta';
 import { Navegacion } from './Navegacion';
 import { Roadmap } from './Roadmap';
 import { TooltipMenu } from './Tooltip';
@@ -19,7 +19,7 @@ import { TooltipMenu } from './Tooltip';
  * se ve igual. Celular: panel encima con capa oscura; se cierra con la capa, con Esc o deslizando a la izquierda.
  */
 export function BarraLateral() {
-  const { usuario, puede, salir } = useAuth();
+  const { usuario, puede } = useAuth();
   const barra = useBarra();
   const datos = useMarco();
   const aside = useRef<HTMLElement>(null);
@@ -97,7 +97,7 @@ export function BarraLateral() {
           <Navegacion acceso={acceso} contadores={datos?.contadores ?? null} />
           <Roadmap />
           <Atajos atajos={atajos} />
-          <MiniPerfil nombre={usuario?.nombreCompleto || 'Usuario'} rol={usuario?.rol || 'usuario'} foto={datos?.foto ?? ''} salir={() => void salir()} />
+          <FilaCuenta />
         </div>
       </aside>
       <TooltipMenu aside={aside} activo={collapsed && !movil} version={barra.version} />

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
+import { EsqueletoPagina } from '@/marco/Aparicion';
 import { FinDeNavegacion, Marco } from '@/marco/Marco';
 import { PaginaPendiente } from '@/marco/PaginaPendiente';
 import { prepintarMarco } from '@/marco/prepintado';
@@ -19,7 +20,6 @@ import './index.css';
 iniciarTema(); // igual que theme-toggle.js del CRM, antes de pintar
 prepintarMarco(); // preferencias de «Personalizar», corriente de fondo y menú sin animación al cargar (sidebar.php)
 
-const Cargando = () => <p className="p-6 text-texto-suave">Cargando…</p>;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -40,7 +40,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route
                     path={ruta}
                     element={
-                      <Suspense fallback={<Cargando />}>
+                      <Suspense fallback={<EsqueletoPagina />}>
                         <Pagina />
                         <FinDeNavegacion />
                       </Suspense>

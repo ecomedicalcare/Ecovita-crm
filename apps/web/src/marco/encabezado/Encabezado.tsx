@@ -9,7 +9,7 @@ import { useMarco } from '../useDatosMarco';
 import { Ambiente } from './Ambiente';
 import { avisoHeader } from './avisoHeader';
 import { Buscador, registrarReciente, type Accion } from './Buscador';
-import { MenuUsuario } from './MenuUsuario';
+import { BotonCuenta } from '../cuenta/Cuenta';
 import { Notificaciones } from './Notificaciones';
 import { Personalizar } from './Personalizar';
 
@@ -124,15 +124,7 @@ export function Encabezado() {
             <IconoLucide n="moon" className="crm-ico hdr-ico-moon" />
           </span>
         </button>
-        <MenuUsuario
-          nombre={usuario?.nombreCompleto || 'Usuario'}
-          rol={usuario?.rol || 'usuario'}
-          foto={datos?.foto ?? ''}
-          marca={datos?.pie.marca ?? 'Ecomedicc'}
-          configurar={puede('puede_configurar_sistema')}
-          verLogs={puede('puede_ver_logs')}
-          salir={() => void salir()}
-        />
+        <BotonCuenta />
       </div>
     </header>
   );
