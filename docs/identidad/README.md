@@ -16,3 +16,9 @@ Ronda 1 descartada: Ecovita (productos de limpieza), Vitanexo (centro médico en
 
 Búsqueda web (10 nov 2026): ninguno aparece como empresa o producto. Diagnofin se parece a Diagnofirm y Medinzia a
 Medicinia. Falta confirmar en ONAPI y el dominio.
+
+## Elegido: Ecognia — conceptos de la E (`ecognia/`)
+E en cursiva ligera (inclinada 10°), con el brazo al estilo Kuria y el punto de luz, que se repite en la «i» del nombre
+(Plus Jakarta Sans cursiva 600). Cuatro conceptos, cada uno en `-app.svg`, `-letra-clara.svg` y `-letra-oscura.svg`:
+**latido** (recomendado: un latido cruza la E y termina en el punto), **datos** (tres barras como gráfica),
+**red** (nodos conectados, el del medio encendido) y **destello** (brazo que sube con el punto brillando).
