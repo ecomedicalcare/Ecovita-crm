@@ -1,0 +1,87 @@
+import { randomUUID } from 'node:crypto';
+import { cookies } from 'next/headers';
+import { Op, QueryTypes } from 'sequelize';
+import { sequelize } from '../db';
+import { PERMISOS, ROLES_TOTALES, type Permiso, type UsuarioSesion, type LoginResponse } from '@ecovita/shared';
+import { modelos } from '@/models';
+import type { AdminUser } from '@/models/AdminUser';
+import { env } from '../env';
+import { firmarAccess, firmarRefresh, hashJti } from './jwt';
+
+export const COOKIE_REFRESH = 'eco_rt';
+
+/** Lee los permisos `puede_*` del usuario (superadmin = todos), como `cargarPermisos()` en PHP. */
+export async function permisosDe(user: AdminUser): Promise<Permiso[]> {
+  if ((ROLES_TOTALES as readonly string[]).includes(user.rol)) return [...PERMISOS];
+  // SELECT * a propósito: el PHP crea columnas `puede_*` nuevas sobre la marcha (perm_asegurar_columnas),
+  // así que una columna que aún no exista se toma como «sin permiso» en vez de romper la consulta.
+  const filas = await sequelize().query<Record<string, unknown>>(
+    'SELECT * FROM permisos WHERE admin_user_id = ? LIMIT 1',
+    { replacements: [user.id], type: QueryTypes.SELECT },
+  );
+  const datos = filas[0];
+  if (!datos) return [];
+  return PERMISOS.filter((p) => Number(datos[p]) === 1);
+}
+
+export function usuarioSesion(user: AdminUser, permisos: Permiso[]): UsuarioSesion {
+  return {
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    nombreCompleto: user.nombreCompleto,
+    rol: user.rol,
+    requiereCambioPassword: Number(user.requiereCambioPassword) === 1,
+    permisos,
+  };
+}
+
+/** Emite access + refresh, guarda el refresh (hash) en `jwt_sesiones` y lo pone en cookie httpOnly. */
+export async function emitirSesion(
+  user: AdminUser,
+  meta: { ip: string | null; userAgent: string | null; familia?: string },
+): Promise<LoginResponse> {
+  const e = env();
+  const { JwtSesion } = modelos();
+  const permisos = await permisosDe(user);
+  const familia = meta.familia ?? randomUUID();
+
+  const accessToken = await firmarAccess({
+    sub: String(user.id),
+    rol: user.rol,
+    permisos,
+    cpw: Number(user.requiereCambioPassword) === 1,
+  });
+  const { token: refresh, jti } = await firmarRefresh(String(user.id), familia);
+
+  await JwtSesion.create({
+    adminUserId: user.id,
+    jtiHash: hashJti(jti),
+    familia,
+    expiraEn: new Date(Date.now() + e.JWT_REFRESH_TTL * 1000),
+    revocadoEn: null,
+    ip: meta.ip,
+    userAgent: meta.userAgent?.slice(0, 255) ?? null,
+  });
+
+  (await cookies()).set(COOKIE_REFRESH, refresh, {
+    httpOnly: true,
+    secure: e.COOKIE_SECURE,
+    // 'none' solo con HTTPS: necesario si la web y la API están en subdominios distintos.
+    sameSite: e.COOKIE_SECURE ? 'none' : 'lax',
+    path: '/api/auth',
+    maxAge: e.JWT_REFRESH_TTL,
+  });
+
+  return { accessToken, expiraEn: e.JWT_ACCESS_TTL, usuario: usuarioSesion(user, permisos) };
+}
+
+/** Revoca todas las sesiones vivas de una familia (reutilización detectada o logout). */
+export async function revocarFamilia(familia: string) {
+  const { JwtSesion } = modelos();
+  await JwtSesion.update({ revocadoEn: new Date() }, { where: { familia, revocadoEn: { [Op.is]: null } } });
+}
+
+export async function borrarCookieRefresh() {
+  (await cookies()).delete({ name: COOKIE_REFRESH, path: '/api/auth' });
+}
