@@ -106,7 +106,7 @@ Al migrar `configuracion`, la sección «Configuración» del sidebar pasa a ser
 con esa pestaña activa. Dentro de la pantalla siguen las `PestanasGoo` para moverse entre ellas.
 
 ### Logo y datos de empresa (pestaña de Configuraciones)
-- **Identidad Ecovita por defecto:** si la empresa no subió su logo, todo el sistema (sidebar, login, pie, PDF de
+- **Identidad del CRM por defecto:** si la empresa no subió su logo, todo el sistema (sidebar, login, pie, PDF de
   facturas y notas, correos) muestra el logo del CRM. Al subir el suyo (PNG, JPG o SVG, máx. 2 MB, versión clara y
   oscura opcional) lo reemplaza en todas partes; «Volver al logo del CRM» lo restablece. Hasta migrar Configuraciones,
   el logo sigue saliendo de `configuracion_clinica` del CRM.
