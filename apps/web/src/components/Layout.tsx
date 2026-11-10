@@ -1,19 +1,10 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import type { Permiso } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
+import { MODULOS } from '@/modulos/registro';
 
-interface Item {
-  to: string;
-  etiqueta: string;
-  permiso?: Permiso;
-}
-
-/** Menú lateral. Se agregan entradas a medida que se migra cada módulo (ver docs/plan-migracion.md). */
-const MENU: Item[] = [
-  { to: '/', etiqueta: 'Inicio' },
-  { to: '/pacientes', etiqueta: 'Pacientes', permiso: 'puede_ver_pacientes' },
-];
+/** Menú lateral: sale de src/modulos/registro.ts y muestra solo lo que el usuario puede ver. */
+const MENU = MODULOS.map((m) => ({ to: m.ruta, etiqueta: m.etiqueta, permiso: m.permiso }));
 
 export function Layout() {
   const { usuario, salir, puede } = useAuth();

@@ -1,0 +1,43 @@
+# <Nombre del módulo> (`<clave>`)
+
+Copiar este archivo como `docs/modulos/<clave>.md` al empezar el módulo.
+
+## Origen en el CRM PHP
+- **Sección en MAPA-CRM.md:** <clave>
+- **Archivos PHP/JS/CSS:** …
+- **Tablas:** …
+- **Permisos:** …
+
+## Destino en Ecovita
+| Parte | Archivo(s) |
+|---|---|
+| Tipos y Zod | `packages/shared/src/<clave>.ts` |
+| Modelos | `apps/api/src/models/…` |
+| Servicio | `apps/api/src/modulos/<clave>/servicio.ts` |
+| Endpoints | `apps/api/src/app/api/<clave>/…` |
+| Pantalla | `apps/web/src/modulos/<clave>/…` |
+| Registro | entrada `<clave>` en `apps/web/src/modulos/registro.ts` |
+
+## Lista de paridad
+Una línea por cada cosa que el usuario puede ver o hacer. Se marca solo cuando se probó contra el PHP con los mismos datos.
+
+### Pantallas y pestañas
+- [ ] …
+
+### Acciones (`<clave>-actions.php`)
+- [ ] `accion` — qué hace — permiso
+
+### Validaciones y reglas
+- [ ] …
+
+### PDF, correo, WhatsApp, exportaciones
+- [ ] …
+
+### Diseño
+- [ ] Celular · [ ] Tablet · [ ] Escritorio · [ ] Claro · [ ] Oscuro
+
+## Diferencias aceptadas
+Cambios intencionales respecto al PHP (con motivo), o "ninguna".
+
+## Notas para soporte
+Lo que un desarrollador necesita saber para mantener este módulo.

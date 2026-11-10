@@ -1,26 +1,36 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { Layout } from '@/components/Layout';
-import { Login } from '@/pages/Login';
-import { Inicio } from '@/pages/Inicio';
-import { Pacientes } from '@/pages/Pacientes';
+import { PaginaLogin } from '@/modulos/login/PaginaLogin';
+import { MODULOS } from '@/modulos/registro';
 import './index.css';
+
+const Cargando = () => <p className="p-6 text-texto-suave">Cargando…</p>;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<PaginaLogin />} />
           <Route element={<RequireAuth />}>
             <Route element={<Layout />}>
-              <Route index element={<Inicio />} />
-              <Route element={<RequireAuth permiso="puede_ver_pacientes" />}>
-                <Route path="pacientes" element={<Pacientes />} />
-              </Route>
+              {/* Rutas generadas desde src/modulos/registro.ts, cada una con su permiso */}
+              {MODULOS.map(({ clave, ruta, permiso, Pagina }) => (
+                <Route key={clave} element={<RequireAuth permiso={permiso} />}>
+                  <Route
+                    path={ruta}
+                    element={
+                      <Suspense fallback={<Cargando />}>
+                        <Pagina />
+                      </Suspense>
+                    }
+                  />
+                </Route>
+              ))}
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

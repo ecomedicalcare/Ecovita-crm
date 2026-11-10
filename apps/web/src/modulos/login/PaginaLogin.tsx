@@ -4,7 +4,7 @@ import { loginSchema } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { ErrorApi } from '@/lib/api';
 
-export function Login() {
+export function PaginaLogin() {
   const { entrar, estado } = useAuth();
   const navegar = useNavigate();
   const desde = (useLocation().state as { desde?: string } | null)?.desde ?? '/';
