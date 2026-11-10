@@ -1,0 +1,96 @@
+/* Copia literal de assets/css/components/utilities/responsive.css (CRM PHP, repo carcopilator), parte 1 de 3. No editar reglas aquí sin cambiar también el origen. */
+
+/* ========================================
+   RESPONSIVE — CONTENIDO PRINCIPAL
+   Archivo: css/utilities/responsive.css
+   Versión: 5.0
+
+   Media queries para header, filtros, tablas,
+   gráficos, modales, formularios, calendario
+   y stats. El sidebar tiene su propio archivo
+   en components/sidebar-responsive.css.
+
+   Breakpoints:
+     1024px  — tablet landscape
+      768px  — tablet portrait / móvil grande
+      600px  — móvil mediano
+      480px  — móvil pequeño
+      400px  — móvil muy pequeño
+   ======================================== */
+
+/* ========================================
+   TABLET LANDSCAPE  (≤ 1024px)
+   ======================================== */
+
+@media (max-width: 1024px) {
+
+    /* Contenedor: ancho completo */
+    .crm-content-wrapper {
+        max-width: 100% !important;
+        padding: 0 15px;
+    }
+
+    /* Header: papelera y reloj apilan */
+    .header-actions-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .real-time-clock {
+        justify-self: start;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    /* Gráfico: canvas más bajo */
+    .chart-container canvas {
+        max-height: 280px !important;
+        height: 280px !important;
+    }
+
+    /* Editor + calendario: una columna, editor arriba */
+    .editor-calendar-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .editor-recordatorio { order: 1; }
+    .calendar-container  { order: 2; }
+
+    /* Filtros y tabla: scroll horizontal */
+    .filtros,
+    .table-container {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .table-container table {
+        min-width: 700px;
+    }
+
+    .filtros .action-buttons-container {
+        justify-content: center;
+    }
+
+    .filtros .action-buttons-container .btn-action-modern {
+        font-size: 0.9rem;
+        padding: 8px 16px;
+    }
+
+    .filtros .export-dropdown {
+        left: auto;
+        right: 0;
+    }
+
+    /* Modal: no exceder pantalla */
+    .modal-content {
+        max-width: 90%;
+        max-height: 90vh;
+    }
+}
+
+/* ========================================
+   TABLET PORTRAIT / MÓVIL GRANDE  (≤ 768px)
+   ======================================== */
+

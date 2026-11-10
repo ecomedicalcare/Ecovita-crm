@@ -5,7 +5,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 
 | Fase | Módulo (clave) | Archivos PHP/JS | Acciones | Estado | Ficha |
 |---|---|---|---|---|---|
-| 0 | Kit visual y *shell* | — | — | 🟨 kit-1 ✅ (tokens + crm-kit); faltan kit-2 y kit-3 | [kit.md](kit.md) |
+| 0 | Kit visual y *shell* | — | — | 🟨 kit-1 ✅ · kit-2 ✅; falta kit-3 (marco) | [kit.md](kit.md) |
 | 1 | Login, 2FA y seguridad (`login`) | 12 | — | 🟨 usuario y contraseña con JWT | — |
 | 1 | Mi perfil (`perfil`) | 2 | — | ⬜ | — |
 | 1 | Usuarios (`usuarios`) | 8 | 24 | ⬜ | — |

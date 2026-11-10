@@ -1,0 +1,267 @@
+/* Copia literal de assets/css/components/utilities/responsive.css (CRM PHP, repo carcopilator), parte 2 de 3. No editar reglas aquí sin cambiar también el origen. */
+
+@media (max-width: 768px) {
+
+    /* Base */
+    .container { padding: 15px; }
+
+    /* Header */
+    .header-actions-row { grid-template-columns: 1fr; }
+
+    .real-time-clock {
+        width: 100%;
+        max-width: none;
+    }
+
+    /* Stats: 2 columnas */
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Gráfico */
+    .chart-container { padding: 20px 15px; }
+
+    .chart-container canvas {
+        max-height: 250px !important;
+        height: 250px !important;
+    }
+
+/* ══════════════════════════════════════
+   TABLA: modo "card" vertical  
+   (≤ 768px)
+   ══════════════════════════════════════ */
+
+   @media (max-width: 768px) {
+    /* Solo aplicar a tablas generales, no al calendario */
+    .citas-table-container table,
+    .citas-table-container thead,
+    .citas-table-container tbody,
+    .citas-table-container th,
+    .citas-table-container td,
+    .citas-table-container tr {
+        display: block;
+    }
+
+    /* Ocultar cabecera visualmente (accesible para screen readers) */
+    .citas-table-container thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+    }
+
+    /* Cada fila = card */
+    .citas-table-container tbody tr {
+        margin-bottom: 15px;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--border-radius-lg);
+        padding: 15px;
+        background: var(--white);
+        box-shadow: var(--shadow-sm);
+        display: block;
+    }
+
+    /* Cada celda: VERTICAL con etiqueta arriba */
+    .citas-table-container td {
+        text-align: left !important;
+        padding: 10px 0;
+        position: relative;
+        border-bottom: 1px solid var(--gray-100);
+        font-size: 0.92rem;
+        display: block;
+        width: 100% !important;
+    }
+
+    .citas-table-container td:last-child {
+        border-bottom: none;
+    }
+
+    /* Etiqueta del campo ARRIBA del valor */
+    .citas-table-container td::before {
+        content: attr(data-label);
+        display: block;
+        font-weight: 700;
+        color: var(--gray-600);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+        position: static !important;
+        width: auto !important;
+    }
+
+    /* Acciones: apilan verticalmente */
+    .citas-table-container .actions-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .citas-table-container .btn-action {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+    }
+    
+    /* IMPORTANTE: No afectar al grid del calendario */
+    .calendar-grid,
+    .calendar-days {
+        display: grid !important;
+    }
+}
+
+    /* Acciones: apilan verticalmente, ancho completo */
+    .actions-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-action {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+    }
+
+    /* Filtros */
+    .filtros {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .filtros form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filtros > div { min-width: unset; }
+
+    .filtros-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .filtros .action-buttons-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filtros .action-buttons-container .btn-action-modern {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .filtros .export-dropdown {
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    /* Modal */
+    .modal-content {
+        max-width: 95%;
+        max-height: 95vh;
+    }
+
+    .modal-header { padding: 15px 20px; }
+    .modal-body   { padding: 20px; }
+
+    .modal-estadisticas { max-width: 95%; }
+
+    /* Editor y calendario compactos */
+    .editor-recordatorio,
+    .calendar-container {
+        padding: 15px;
+    }
+
+    /* Calendario: celdas más pequeñas */
+    .calendar-day {
+        min-height: 50px;
+        padding: 3px;
+    }
+
+    .day-number       { font-size: 0.8rem; }
+    .appointment-dot  { height: 3px; }
+
+    .calendar-day-header {
+        font-size: 0.75rem;
+        padding: 8px 3px;
+    }
+
+    .calendar-legend { gap: 10px; }
+    .legend-item     { font-size: 0.75rem; }
+
+    /* Avatares de pacientes más pequeños */
+    .patient-avatar {
+        width: 20px;
+        height: 20px;
+        font-size: 0.6rem;
+    }
+
+    /* Tabla dentro del contenedor */
+    .table-container {
+        padding: 15px;
+        overflow-x: auto;
+    }
+
+    .table-container table {
+        min-width: 600px;
+        font-size: 0.85rem;
+    }
+
+    .table-container th,
+    .table-container td {
+        padding: 10px 8px;
+        font-size: 0.85rem;
+    }
+}
+
+/* ========================================
+   MÓVIL MEDIANO  (≤ 600px)
+   ======================================== */
+
+@media (max-width: 600px) {
+
+    .form-row          { grid-template-columns: 1fr; }
+    .stats-grid        { grid-template-columns: 1fr; }
+
+    .chart-container canvas {
+        max-height: 220px !important;
+        height: 220px !important;
+    }
+
+    /* Filtros compactos */
+    .filtros {
+        padding: 12px;
+        border-radius: var(--border-radius-md);
+    }
+
+    .filtros h3 { font-size: 1.1rem; }
+
+    .filtros .action-buttons-container .btn-action-modern {
+        padding: 10px 15px;
+        font-size: 0.9rem;
+    }
+
+    .filtros .export-option { padding: 12px 15px; }
+
+    /* Tabla */
+    .citas-table-container table {
+        min-width: 550px;
+        font-size: 0.85rem;
+    }
+    .citas-table-container th,
+    .citas-table-container td {
+        font-size: 0.8rem;
+        padding: 8px 6px;
+    }
+}
+
+/* ========================================
+   MÓVIL PEQUEÑO  (≤ 480px)
+   ======================================== */
+

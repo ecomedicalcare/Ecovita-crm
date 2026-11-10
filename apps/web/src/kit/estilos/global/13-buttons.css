@@ -1,0 +1,255 @@
+/* Copia literal de assets/css/components/buttons.css (CRM PHP, repo carcopilator). No editar reglas aquí sin cambiar también el origen. */
+
+/* ========================================
+   BOTONES - COMPONENTE
+   Archivo: css/components/buttons.css
+   Versión: 4.0
+   
+   Todos los botones del sistema en un solo
+   lugar. Base compartida → variantes semánticas
+   → botones de acción en tabla → estados.
+   ======================================== */
+
+/* ========================================
+   BASE COMPARTIDA
+   Se hereda por todas las variantes.
+   ======================================== */
+
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-success,
+.btn-descargar,
+.btn-action,
+.btn-ver-imagen,
+.btn-ver-mensaje,
+.btn-confirmar,
+.btn-cancelar,
+.btn-recordatorio,
+.btn-completar,
+.btn-eliminar,
+.btn-editar,
+.logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    border-radius: var(--border-radius-md);
+    line-height: 1.2;
+}
+
+/* Hover genérico: elevar y reforzar sombra */
+.btn-primary:hover,
+.btn-secondary:hover,
+.btn-danger:hover,
+.btn-success:hover,
+.btn-descargar:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+}
+
+/* Active genérico: bajar */
+.btn-primary:active,
+.btn-secondary:active,
+.btn-danger:active,
+.btn-success:active,
+.btn-descargar:active {
+    transform: translateY(0);
+    filter: brightness(0.95);
+}
+
+/* Focus accesible */
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-danger:focus-visible,
+.btn-success:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* ========================================
+   BOTONES PRINCIPALES (grandes)
+   Usados en formularios y llamadas a acción
+   ======================================== */
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    padding: var(--btn-padding);
+    font-size: var(--btn-font-size);
+    font-weight: var(--btn-font-weight);
+    box-shadow: 0 2px 8px rgba(0, 115, 230, 0.3);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+    padding: var(--btn-padding);
+    font-size: var(--btn-font-size);
+    font-weight: var(--btn-font-weight);
+    box-shadow: 0 2px 8px rgba(108, 117, 125, 0.25);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+    padding: var(--btn-padding);
+    font-size: var(--btn-font-size);
+    font-weight: var(--btn-font-weight);
+    box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+    padding: var(--btn-padding);
+    font-size: var(--btn-font-size);
+    font-weight: var(--btn-font-weight);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+/* Botón descarga (verde, con margen superior) */
+.btn-descargar {
+    background: var(--success);
+    color: white;
+    padding: var(--btn-padding);
+    font-size: var(--btn-font-size);
+    font-weight: var(--btn-font-weight);
+    margin-top: 15px;
+    box-shadow: 0 2px 8px rgb(42, 169, 181);
+}
+
+.btn-descargar:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+/* ========================================
+   BOTONES DE ACCIÓN EN TABLA
+   Más pequeños, compactos, sin sombra.
+   ======================================== */
+
+.btn-action,
+.btn-confirmar,
+.btn-cancelar,
+.btn-recordatorio,
+.btn-completar,
+.btn-eliminar,
+.btn-editar,
+.btn-ver-imagen,
+.btn-ver-mensaje {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    border-radius: var(--border-radius-sm);
+}
+
+/* Hover en botones de tabla: ligeramente más oscuro */
+.btn-action:hover,
+.btn-confirmar:hover,
+.btn-cancelar:hover,
+.btn-recordatorio:hover,
+.btn-completar:hover,
+.btn-eliminar:hover,
+.btn-editar:hover,
+.btn-ver-imagen:hover,
+.btn-ver-mensaje:hover {
+    transform: none;
+    filter: brightness(1.12);
+}
+
+/* Colores semánticos de cada acción */
+.btn-confirmar    { background: var(--success);  color: white; }
+.btn-cancelar     { background: var(--danger);   color: white; }
+.btn-recordatorio { background: var(--info);     color: white; }
+.btn-completar    { background: var(--primary);  color: white; }
+.btn-eliminar     { background: #6c757d;         color: white; }
+.btn-editar       { background: var(--info);     color: white; }
+.btn-ver-imagen   { background: var(--purple);   color: white; }
+.btn-ver-mensaje  { background: var(--info);     color: white; }
+
+
+/* ========================================
+   LOGOUT
+   ======================================== */
+
+.logout-btn {
+    background: var(--danger);
+    color: white;
+    padding: 8px 15px;
+    font-size: 0.9rem;
+    border-radius: var(--border-radius-sm);
+}
+
+.logout-btn:hover {
+    filter: brightness(1.1);
+    transform: none;
+}
+
+/* ========================================
+   TEMA OSCURO — BOTONES
+   Los botones de color permanecen iguales;
+   solo se ajusta el secondary.
+   ======================================== */
+
+[data-theme="dark"] .btn-secondary {
+    background: var(--dark-surface);
+    color: var(--dark-text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .btn-secondary:hover {
+    background: var(--dark-hover);
+}
+
+[data-theme="dark"] .btn-secondary:active {
+    background: var(--dark-active);
+}
+
+[data-theme="dark"] .btn-secondary:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
+[data-theme="dark"] .btn-secondary:disabled {
+    background: var(--dark-disabled);
+    color: var(--dark-disabled-text);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+[data-theme="dark"] .btn-secondary:disabled:hover {
+    background: var(--dark-disabled);
+    color: var(--dark-disabled-text);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+[data-theme="dark"] .btn-secondary:disabled:active {
+    background: var(--dark-disabled);
+    color: var(--dark-disabled-text);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+[data-theme="dark"] .btn-secondary:disabled:focus-visible {
+    background: var(--dark-disabled);
+    color: var(--dark-disabled-text);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+[data-theme="dark"] .btn-exportar {
+    background: var(--dark-surface);
+    color: var(--dark-text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+/* ========================================
+   FIN DE BUTTONS.CSS
+   ======================================== */

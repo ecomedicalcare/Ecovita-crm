@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { loginSchema } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
@@ -10,6 +10,7 @@ export function PaginaLogin() {
   const desde = (useLocation().state as { desde?: string } | null)?.desde ?? '/';
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const formulario = useRef<HTMLFormElement>(null);
 
   if (estado === 'autenticado') return <Navigate to={desde} replace />;
 
@@ -37,7 +38,10 @@ export function PaginaLogin() {
   return (
     <div className="grid min-h-dvh place-items-center px-4">
       <form
+        ref={formulario}
         onSubmit={enviar}
+        // Convención del CRM: los ck-btn no son type="submit" (main.css pinta de azul todo submit); Enter envía igual
+        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), formulario.current?.requestSubmit())}
         className="w-full max-w-sm rounded-2xl border border-borde bg-superficie p-6 shadow-xl shadow-black/5"
         noValidate
       >
@@ -75,7 +79,7 @@ export function PaginaLogin() {
           </p>
         )}
 
-        <button type="submit" disabled={enviando} className={`ck-btn ck-btn--primary ck-btn--lg w-full ${enviando ? 'is-busy' : ''}`}>
+        <button type="button" onClick={() => formulario.current?.requestSubmit()} disabled={enviando} className={`ck-btn ck-btn--primary ck-btn--lg w-full ${enviando ? 'is-busy' : ''}`}>
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
       </form>

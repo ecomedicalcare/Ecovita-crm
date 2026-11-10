@@ -17,3 +17,8 @@ export { MenuContextual, abrirMenu, type ItemMenu } from './Menu';
 export { Contador, Interruptor, Segmentado, FilasCargando, FilaVacia, FilaError, Vacio, type OpcionSeg } from './piezas';
 export { useScrollHint } from './useScrollHint';
 export { useCapa } from './capas';
+// Ronda kit-2: crm-modern, validaciones y utilidades de admin.js
+export { IconoEmoji, emojiANombre, existeIcono } from './Icono';
+export { Ilustracion, GrupoGlow, hidratarIconos, useHidratarIconos } from './modernos';
+export { aplicarTemaChart, colores as coloresChart, conAlfa } from './temaChart';
+export { Entrada, AreaTexto } from './campos';

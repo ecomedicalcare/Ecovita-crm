@@ -54,13 +54,31 @@ propios: usa estas piezas. Origen: repo `carcopilator`.
 ### Indicador de scroll — `crm-modern.js › scrollHint`
 - [x] Bordes que se desvanecen con flechas, rueda → horizontal, `revelar(tab)`, empujón único por sesión (`crmShNudge`), CSS `.crm-sh*`
 
-## Ronda kit-2 · `crm-modern` y estilos globales
-- [ ] Íconos: diccionario `ICONOS` + `ALIAS`, `<i data-lucide>` → componente, `emojiAIcono`
-- [ ] `iniciarGlow` / `data-crm-glow-group` (solo mouse fino)
-- [ ] Ilustraciones de estados vacíos (`CrmModern.illustration`)
-- [ ] Tema de Chart.js (`colores`, `conAlfa`, `aplicarTemaChart`)
-- [ ] `crm-fx.css`, `animations.css`, `modern.css`, `badges.css`, `buttons.css`, `forms.css`, `modals.css`, `dropdowns.css`, `content.css`, `core/reset.css`, `core/layout.css`, `core/layout-guard.css`
-- [ ] `assets/js/admin.js` y `assets/js/validaciones.js` (lo que sea común)
+## Ronda kit-2 · `crm-modern`, validaciones y estilos globales ✅
+- [x] Íconos: tabla `EMOJIS` (146) copiada; `<IconoEmoji e="📅">` = `CrmModern.emoji` (si no está, deja el emoji)
+- [x] `<i data-lucide>` en HTML que llega como texto → `hidratarIconos(raiz)` / `useHidratarIconos` (mismas clases y atributos)
+- [x] Brillo que sigue al cursor (`data-crm-glow-group`) → `<GrupoGlow>`: --mx/--my por hijo, 1 vez por cuadro, solo mouse fino y sin «reducir movimiento»
+- [x] Ilustraciones de estado vacío → `<Ilustracion nombre="empty-calendar|empty-chart">`, copiadas con `tools/extraer-iconos.mjs` (mismo SVG, comprobado)
+- [x] Tema de Chart.js (`colores`, `conAlfa`, degradado `crmGradient`, re-aplicado al cambiar de tema) → `aplicarTemaChart(Chart)`
+- [x] Hojas globales de `main.css` copiadas tal cual con `tools/copiar-css.mjs` (comprobadas idénticas): `reset`, `animations`, `content`, `buttons`, `forms`, `modals`, `badges`, `dropdowns`, `sweetalert`, `utilities/responsive`, `utilities/responsive-fixes`, `utilities/helpers`, `modern`, y `crm-fx` (después de crm-kit, como en las páginas)
+- [x] `validaciones.js`: validadores puros en `packages/shared` (`validarEmail`, `validarTelefono`, `validarNoVacio`, `validarLongitudMinima/Maxima`, `validarSoloLetras`, `validarFechaFutura`, `validarFortalezaContrasena`); comportamiento automático de todos los campos → `<Entrada>` (correo/teléfono en vivo, mismo aspecto `.error-input` + `.error-mensaje`) y `<AreaTexto maxLength>` («N caracteres restantes», rojo bajo 50)
+- [x] `admin.js`: `diasHasta` y `formatearFecha` en `kit/formato.ts`
+
+### Reparto de lo que no es global
+- Validadores de formularios concretos (`validarFormularioCita`, `validarFormularioLogin`, `validarCambioContrasena`, `validarMensajeRecordatorio`) → se migran con Agenda, Login y Perfil, usando los validadores compartidos.
+- Hojas de `main.css` propias de un módulo (`citas`, `calendar`, `dashboard`, `modal-crear-cita`, `modal-calendar-day`, `gestionar-usuarios`, `papelera-*`, `ver-logs`, `ver-papelera-logs`, `perfil`, `pacientes`, `historia-clinica`, `certificados`, `medicos`) → con su módulo.
+- Hojas del marco (`layout`, `sidebar`, `sidebar-responsive`, `header`, `footer`, `shell-glass`, `layout-guard`) → kit-3.
+
+### `admin.js`: sin uso en el CRM actual (verificado con búsqueda en todo el repo)
+- `#exportBtn/#exportDropdown`: ninguna página los tiene. `tr[data-fecha]`: ninguna tabla (Configuración usa `div[data-fecha]`, no le afecta).
+  `.notification`: ninguna página. `copiarAlPortapapeles`: `usuarios.js` tiene la suya. `filtrarTabla`/`#buscarRapido`,
+  `confirmarAccion`, `mostrarMensaje`: solo `estadisticas.js`, que ninguna página carga. → No se migran.
+- `history.replaceState` al cargar (evita reenviar formularios POST al recargar): no aplica en la SPA (no hay POST de página).
+
+### Cómo se verificó la kit-2
+- CSS: cada hoja unida es idéntica al original (`tools/copiar-css.mjs` falla si no). Ilustraciones: mismo SVG que el original.
+- Playwright (celular/escritorio, claro/oscuro): sin ancho de más ni errores; correo y teléfono inválidos muestran su
+  mensaje al salir del campo; contador «40 caracteres restantes» con 80/120; Enter envía el login.
 
 ## Ronda kit-3 · *shell*
 - [ ] `includes/crm-shell.php` (menú: grupos, permisos, palabras clave de búsqueda)
@@ -76,6 +94,13 @@ propios: usa estas piezas. Origen: repo `carcopilator`.
 - Página `/kit` (solo superadmin) con todas las piezas, probada con Playwright en celular, tablet y escritorio, claro y
   oscuro: sin ancho de más ni errores; autocompletar con teclado, menú ⋯ (Esc lo cierra), paginación, modal (Esc,
   bloqueo de scroll), panel, los cinco tipos de aviso y confirmación con foco en «Cancelar».
+
+## Convenciones que salen del kit
+- **Capa `crm`:** todo el CSS del CRM va en `@layer crm` (entre el reset de Tailwind y sus utilidades). Sin la capa, el
+  CSS del CRM (sin capa) anulaba cualquier utilidad de Tailwind y rompía los espaciados.
+- **Ningún `ck-btn` con `type="submit"`:** `content.css` pinta de azul todo `button[type=submit]` (por eso el CRM no lo usa).
+  El envío se hace con `formulario.requestSubmit()` y Enter (ver `PaginaLogin.tsx`).
+- **Campos:** correo, teléfono y textos con límite usan `<Entrada>` / `<AreaTexto>` para tener la validación del CRM.
 
 ## Diferencias aceptadas
 - `CK.api` no se migra: la API nueva usa JWT (`lib/api.ts`), con el mismo estilo de mensajes de error.

@@ -1,0 +1,282 @@
+/* Copia literal de assets/css/components/forms.css (CRM PHP, repo carcopilator), parte 1 de 2. No editar reglas aquí sin cambiar también el origen. */
+
+/* ========================================
+   FORMULARIOS - COMPONENTE
+   Archivo: css/components/forms.css
+   Versión: 4.0
+   
+   Groups, sections, rows, inputs, textarea,
+   select, date/time pickers, editor de
+   recordatorio. Focus accesible, dark theme.
+   ======================================== */
+
+/* ========================================
+   FORM GROUP (campo individual)
+   ======================================== */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: var(--gray-700);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* ========================================
+   INPUTS BASE
+   ======================================== */
+
+.form-control,
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--border-radius-md);
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--gray-800);
+    background: var(--white);
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+    box-sizing: border-box;
+}
+
+/* Placeholder */
+.form-control::placeholder,
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--gray-400);
+}
+
+/* ========================================
+   FOCUS (accesible, consistente)
+   ======================================== */
+
+.form-control:focus,
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 115, 230, 0.15);
+}
+
+/* ========================================
+   TIPOS ESPECÍFICOS DE INPUT
+   ======================================== */
+
+/* Date y Time: alineación del texto */
+.form-group input[type="date"],
+.form-group input[type="time"] {
+    cursor: pointer;
+}
+
+/* Select: icono caret personalizado sutil */
+.form-group select {
+    appearance: auto;
+    cursor: pointer;
+    padding-right: 30px;
+}
+
+/* Textarea: resize solo vertical */
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.5;
+}
+
+/* ========================================
+   FORM SECTION (agrupa campos relacionados)
+   ======================================== */
+
+.form-section {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.form-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.form-section h4 {
+    margin: 0 0 16px 0;
+    font-size: 1.05rem;
+    color: var(--gray-800);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ========================================
+   FORM ROW (grid de campos horizontales)
+   ======================================== */
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+/* ========================================
+   EDITOR DE RECORDATORIO
+   ======================================== */
+
+.editor-recordatorio {
+    background: var(--white);
+    padding: 22px;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: background var(--transition-base);
+}
+
+.editor-recordatorio h3 {
+    margin: 0 0 16px 0;
+    color: var(--gray-700);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.editor-recordatorio .form-group {
+    margin-bottom: 14px;
+}
+
+.editor-recordatorio label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.editor-recordatorio textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--border-radius-md);
+    font-size: 0.95rem;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 150px;
+    color: var(--gray-800);
+    background: var(--white);
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+    box-sizing: border-box;
+}
+
+.editor-recordatorio textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 115, 230, 0.15);
+}
+
+.editor-recordatorio .btn-primary {
+    margin-top: 12px;
+}
+
+/* ========================================
+   ESTADOS DE VALIDACIÓN
+   ======================================== */
+
+/* Input inválido */
+.form-group input.is-invalid,
+.form-group select.is-invalid,
+.form-group textarea.is-invalid {
+    border-color: var(--danger);
+}
+
+.form-group input.is-invalid:focus,
+.form-group select.is-invalid:focus,
+.form-group textarea.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15);
+}
+
+/* Mensaje de error debajo del input */
+.form-group .invalid-feedback {
+    color: var(--danger);
+    font-size: 0.8rem;
+    margin-top: 2px;
+}
+
+/* Input válido */
+.form-group input.is-valid,
+.form-group select.is-valid,
+.form-group textarea.is-valid {
+    border-color: var(--success);
+}
+
+/* ========================================
+   TEMA OSCURO — FORMULARIOS
+   ======================================== */
+
+[data-theme="dark"] .form-group label {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group select,
+[data-theme="dark"] .form-group textarea {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+[data-theme="dark"] .form-control::placeholder,
+[data-theme="dark"] .form-group input::placeholder,
+[data-theme="dark"] .form-group textarea::placeholder {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-group input:focus,
+[data-theme="dark"] .form-group select:focus,
+[data-theme="dark"] .form-group textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 115, 230, 0.2);
+}
+
+[data-theme="dark"] .form-section {
+    border-bottom-color: var(--dark-border);
+}
+
+[data-theme="dark"] .form-section h4 {
+    color: var(--dark-text);
+}
+
+[data-theme="dark"] .editor-recordatorio {
+    background: var(--dark-card);
+}
+
+[data-theme="dark"] .editor-recordatorio h3 {
+    color: var(--dark-text);
+}
+
+[data-theme="dark"] .editor-recordatorio label {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .editor-recordatorio textarea {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+[data-theme="dark"] .editor-recordatorio textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 115, 230, 0.2);
+}
+

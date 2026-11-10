@@ -1,0 +1,86 @@
+/* Copia literal de assets/css/components/dropdowns.css (CRM PHP, repo carcopilator). No editar reglas aquí sin cambiar también el origen. */
+
+/* ═══════════════════════════════════════════════════════════
+   DROPDOWN DE EXPORTACIÓN
+   ═══════════════════════════════════════════════════════════ */
+
+/* Agregar a un archivo de componentes (components/dropdowns.css): */
+
+.export-dropdown-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.export-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-lg);
+    min-width: 220px;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.export-dropdown.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.export-option {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md) var(--spacing-lg);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: background 0.2s ease;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+}
+
+.export-option:last-child {
+    border-bottom: none;
+}
+
+.export-option:hover {
+    background: var(--gray-50);
+}
+
+.export-option::before {
+    content: '📄';
+    font-size: 1.2em;
+}
+
+.export-option[href*="excel"]::before {
+    content: '📊';
+}
+
+/* Dark theme para dropdown */
+[data-theme="dark"] .export-dropdown {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .export-option {
+    color: var(--dark-text);
+    border-bottom-color: var(--dark-border);
+}
+
+[data-theme="dark"] .export-option:hover {
+    background: var(--dark-hover);
+}
+/* Explicación:
+   - El contenedor `.export-dropdown-wrapper` posiciona el dropdown relativo al botón.
+   - El dropdown se oculta por defecto y se muestra al hacer clic en el botón.
+   - Cada opción del dropdown tiene un ícono representativo y cambia de fondo al pasar el mouse.
+   - El JavaScript maneja la apertura y cierre del dropdown, cerrándolo al hacer clic fuera de él.
+   - Se incluyen estilos para el tema oscuro, asegurando que el dropdown se integre bien con el diseño general. */
