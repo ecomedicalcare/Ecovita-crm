@@ -1,0 +1,281 @@
+/* Copia literal de assets/css/components/header.css (CRM PHP, repo carcopilator), parte 2 de 5. No editar reglas aquí sin cambiar también el origen. */
+
+.trash-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(145deg, #f5f5f5, #e0e0e0);
+    border: 1px solid var(--gray-300);
+    color: var(--gray-700);
+    padding: 12px 20px;
+    border-radius: var(--border-radius-lg);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.5);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.trash-button:hover {
+    background: linear-gradient(145deg, #eeeeee, #d5d5d5);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(-1px);
+}
+
+.trash-button:active {
+    transform: translateY(0);
+}
+
+/* Badge de cantidad en papelera */
+.trash-count {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: var(--danger);
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(220, 53, 69, 0.4);
+    animation: pulse 2s infinite;
+}
+
+/* Ocultar badge cuando es 0 */
+.trash-count[data-count="0"] {
+    display: none;
+}
+
+/* ========================================
+   RELOJ EN TIEMPO REAL
+   ANTES: caja con gradiente morado/azul, brillo rotatorio y
+   .clock-icon/.clock-info — ese diseño nunca se renderizaba,
+   el marcado real usa .header-clock con un GIF. Se retiró el
+   diseño muerto y se migró el real desde header-crm.php.
+   ======================================== */
+
+.header-clock,
+.real-time-clock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 6px 4px;
+}
+.real-time-clock::before { display: none !important; } /* por si algún módulo viejo aún trae el ::before */
+
+/* NUEVO: widget de clima — misma altura/estilo que el reloj, a su izquierda */
+.header-weather {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 4px;
+}
+.weather-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+.weather-temp {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+[data-theme="dark"] .weather-temp { color: var(--dark-text, #e2e8f0); }
+
+.clock-svg {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+/* Todo el reloj usa las mismas variables que ya mueve el resto del CRM —
+   por eso no hace falta ningún [data-theme="dark"] aparte para esto */
+.clock-face {
+    fill: var(--gray-50, #f9fafb);
+    stroke: var(--border-color);
+    stroke-width: 1.5;
+}
+
+[data-theme="dark"] .clock-face { fill: var(--dark-surface, #334155); } /* --gray-50 no tiene variante oscura propia */
+
+.clock-tick {
+    stroke: var(--text-muted);
+    stroke-width: 1;
+    stroke-linecap: round;
+}
+
+.clock-hand { stroke-linecap: round; }
+.clock-hand--hour   { stroke: var(--text-primary); stroke-width: 2; }
+.clock-hand--minute { stroke: var(--text-primary); stroke-width: 1.5; }
+.clock-hand--second { stroke: var(--primary, #0073e6); stroke-width: 1; }
+
+.clock-pivot { fill: var(--primary, #0073e6); }
+.clock-texts { display: flex; flex-direction: column; gap: 0; }
+.clock-time, .current-time {
+    font-size: 1rem;
+    font-weight: 800;
+    font-family: 'Roboto Mono', 'Courier New', monospace;
+    color: var(--gray-800, #1e293b);
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+    white-space: nowrap; /* NUEVO: "hh:mm:ss AM/PM" es más largo que "HH:MM:SS" */
+}
+.clock-date, .current-date {
+    font-size: 0.67rem;
+    color: var(--gray-500, #64748b);
+    font-weight: 500;
+    white-space: nowrap;
+}
+[data-theme="dark"] .clock-time,
+[data-theme="dark"] .current-time { color: var(--dark-text, #e2e8f0); }
+[data-theme="dark"] .clock-date,
+[data-theme="dark"] .current-date { color: var(--dark-text-secondary, #94a3b8); }
+
+/* ========================================
+   ESTADÍSTICAS (CARDS RESUMEN)
+   ======================================== */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: var(--white);
+    padding: 20px;
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-base);
+}
+
+.stat-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.stat-card h3 {
+    margin: 0;
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 10px 0 0 0;
+    color: var(--gray-800);
+    line-height: 1;
+}
+
+/* Indicadores de tendencia */
+.trend-up {
+    color: var(--success);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.trend-down {
+    color: var(--danger);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* ════════════════════════════════════════════════════════════
+   SECCIONES NUEVAS — migradas desde el <style> inline de
+   header-crm.php (2026-08-19). No existían en este archivo.
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Título con ícono ───────────────────────────────── */
+.header-title-section { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.header-page-id { display: flex; align-items: center; gap: 10px; }
+
+.header-menu-toggle {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 10px;
+    background: var(--gray-100, #f1f5f9);
+    color: var(--text-secondary);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s, color 0.2s;
+}
+.header-menu-toggle:hover { background: var(--gray-200, #e2e8f0); color: var(--text-primary); }
+.header-menu-toggle.is-pinned { background: var(--primary); color: #fff; } /* fijado = resaltado, como cualquier toggle activo */
+[data-theme="dark"] .header-menu-toggle { background: var(--dark-surface, #334155); color: var(--dark-text-secondary, #94a3b8); }
+[data-theme="dark"] .header-menu-toggle:hover { background: var(--dark-hover, #475569); color: var(--dark-text, #e2e8f0); }
+[data-theme="dark"] .header-menu-toggle.is-pinned { background: var(--primary); color: #fff; }
+.header-page-texts { display: flex; flex-direction: column; gap: 1px; }
+.header-page-title {
+    margin: 0; font-size: 1.35rem; font-weight: 700;
+    color: var(--gray-800, #1e293b); line-height: 1.2;
+}
+.header-page-breadcrumb {
+    font-size: 0.72rem; color: var(--gray-400, #94a3b8); font-weight: 500;
+    letter-spacing: 0.04em; text-transform: uppercase;
+}
+[data-theme="dark"] .header-page-title      { color: var(--dark-text, #e2e8f0); }
+[data-theme="dark"] .header-page-breadcrumb { color: var(--dark-text-secondary, #94a3b8); }
+
+/* ── Barra de búsqueda ─────────────────────────────── */
+.header-search-wrapper { position: relative; flex: 1; max-width: 420px; min-width: 200px; }
+.header-search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--gray-50, #f8fafc); border: 1.5px solid var(--gray-200, #e2e8f0);
+    border-radius: 10px; padding: 8px 12px; transition: all 0.2s ease;
+}
+.header-search-box:focus-within {
+    border-color: var(--primary, #0073e6); background: var(--white, #fff);
+    box-shadow: 0 0 0 3px rgba(0,115,230,0.1);
+}
+.header-search-icon { font-size: 0.95rem; color: var(--gray-400, #94a3b8); flex-shrink: 0; }
+.header-search-input {
+    flex: 1; border: none; background: transparent; outline: none;
+    font-size: 0.88rem; color: var(--gray-700, #334155); font-family: inherit;
+}
+.header-search-input::placeholder { color: var(--gray-400, #94a3b8); }
+.header-search-kbd {
+    font-size: 0.7rem; background: var(--gray-200, #e2e8f0); color: var(--gray-500, #64748b);
+    padding: 2px 6px; border-radius: 4px; font-family: monospace; flex-shrink: 0;
+}
+[data-theme="dark"] .header-search-box {
+    background: var(--dark-surface, #1e293b); border-color: var(--dark-border, #334155);
+}
+[data-theme="dark"] .header-search-box:focus-within {
+    background: var(--dark-card, #1e293b); border-color: var(--primary, #0073e6);
+}
+[data-theme="dark"] .header-search-input { color: var(--dark-text, #e2e8f0); }
+[data-theme="dark"] .header-search-kbd {
+    background: var(--dark-hover, #334155); color: var(--dark-text-secondary, #94a3b8);
+}
+
+/* ── Panel de resultados de búsqueda ───────────────── */
+.header-search-results {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+    background: var(--white, #fff); border: 1px solid var(--gray-200, #e2e8f0);
+    border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    z-index: 1000; overflow: hidden; max-height: 360px; overflow-y: auto;
+}
+[data-theme="dark"] .header-search-results {
+    background: var(--dark-card, #1e293b); border-color: var(--dark-border, #334155);
+}
+.hsr-list { padding: 6px; }

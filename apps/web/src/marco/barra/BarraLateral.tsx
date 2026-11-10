@@ -5,7 +5,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { atajosDe, moduloPorClave, rutaDe } from '../catalogo';
 import { useBarra } from '../estado';
 import { abrirModalNuevaCita, hayModalNuevaCita } from '../nuevaCita';
-import { useDatosMarco } from '../useDatosMarco';
+import { useMarco } from '../useDatosMarco';
 import { Atajos } from './Atajos';
 import { Marca } from './Marca';
 import { MiniPerfil } from './MiniPerfil';
@@ -21,7 +21,7 @@ import { TooltipMenu } from './Tooltip';
 export function BarraLateral() {
   const { usuario, puede, salir } = useAuth();
   const barra = useBarra();
-  const datos = useDatosMarco();
+  const datos = useMarco();
   const aside = useRef<HTMLElement>(null);
   const navegar = useNavigate();
   const { pathname } = useLocation();

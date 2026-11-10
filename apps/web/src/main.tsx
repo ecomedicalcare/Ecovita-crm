@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
-import { Marco } from '@/marco/Marco';
+import { FinDeNavegacion, Marco } from '@/marco/Marco';
 import { PaginaPendiente } from '@/marco/PaginaPendiente';
 import { prepintarMarco } from '@/marco/prepintado';
 import { PaginaLogin } from '@/modulos/login/PaginaLogin';
@@ -32,13 +32,14 @@ createRoot(document.getElementById('root')!).render(
                     element={
                       <Suspense fallback={<Cargando />}>
                         <Pagina />
+                        <FinDeNavegacion />
                       </Suspense>
                     }
                   />
                 </Route>
               ))}
               {/* Módulos del menú que aún no se migraron: aviso con el enlace al CRM actual */}
-              <Route path="*" element={<PaginaPendiente />} />
+              <Route path="*" element={<><PaginaPendiente /><FinDeNavegacion /></>} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

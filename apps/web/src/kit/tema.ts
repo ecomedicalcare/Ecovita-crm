@@ -42,13 +42,14 @@ function temaInicial(): Tema {
 
 let actual: Tema = 'light';
 
-export function aplicarTema(tema: Tema, manual = false) {
+/** `silencioso`: sin el aviso «Modo oscuro activado» (lo usa «Personalizar», que en el CRM tampoco lo muestra). */
+export function aplicarTema(tema: Tema, manual = false, silencioso = false) {
   if (tema === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
   else document.documentElement.removeAttribute('data-theme');
   actual = tema;
   guardar(CLAVE_TEMA, tema);
   if (manual) guardar(CLAVE_MANUAL, 'true');
-  window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: tema, isManual: manual } }));
+  window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: tema, isManual: manual, silencioso } }));
 }
 
 /** Arranca el tema antes de pintar la app (llamar una vez en main.tsx). */

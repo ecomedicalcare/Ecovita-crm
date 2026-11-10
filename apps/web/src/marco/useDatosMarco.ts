@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { DatosMarco } from '@ecovita/shared';
 import { api } from '@/lib/api';
 
@@ -27,3 +27,7 @@ export function useDatosMarco(): DatosMarco | null {
   }, []);
   return datos;
 }
+
+/** Los datos del marco se piden una sola vez (en <Marco>) y los comparten la barra, el header y el pie. */
+export const DatosMarcoCtx = createContext<DatosMarco | null>(null);
+export const useMarco = () => useContext(DatosMarcoCtx);

@@ -1,0 +1,282 @@
+/* Copia literal de assets/css/components/header.css (CRM PHP, repo carcopilator), parte 3 de 5. No editar reglas aquí sin cambiar también el origen. */
+
+.hsr-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: 8px; cursor: pointer; text-decoration: none;
+    color: var(--gray-700, #334155); transition: background 0.15s;
+}
+.hsr-item:hover, .hsr-item.active { background: var(--gray-50, #f8fafc); }
+[data-theme="dark"] .hsr-item { color: var(--dark-text, #e2e8f0); }
+[data-theme="dark"] .hsr-item:hover { background: var(--dark-hover, #334155); }
+.hsr-icon {
+    font-size: 1.3rem; width: 32px; height: 32px; display: flex; align-items: center;
+    justify-content: center; background: var(--gray-100, #f1f5f9); border-radius: 8px; flex-shrink: 0;
+}
+[data-theme="dark"] .hsr-icon { background: var(--dark-surface, #0f172a); }
+.hsr-text { flex: 1; }
+.hsr-label { font-size: 0.88rem; font-weight: 600; }
+.hsr-sub   { font-size: 0.75rem; color: var(--gray-400, #94a3b8); margin-top: 1px; }
+.hsr-badge-soon {
+    font-size: 0.65rem; background: #fef3c7; color: #78350f; padding: 2px 7px;
+    border-radius: 10px; font-weight: 600; flex-shrink: 0; border: 1px solid #fde68a;
+}
+[data-theme="dark"] .hsr-badge-soon {
+    background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.3);
+}
+.hsr-empty { padding: 24px 16px; text-align: center; color: var(--gray-400, #94a3b8); font-size: 0.85rem; }
+.hsr-section-label {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--gray-400, #94a3b8); padding: 8px 12px 4px;
+}
+
+/* ── Avatar fallback (sin foto) ─────────────────────── */
+.crm-user-avatar-fallback {
+    width: 35px; height: 35px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary,#0073e6), var(--purple,#7c3aed));
+    color: white; font-size: 0.8rem; font-weight: 700;
+    align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+/* ── Toast de notificación puntual (cambio de tema, etc.) ── */
+.theme-toast {
+    position: fixed; bottom: 20px; right: 20px; padding: 10px 18px;
+    border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 10000; font-size: 13px; font-weight: 600; transition: opacity 0.3s ease;
+}
+
+/* ── Botón de notificaciones en el header ──────────── */
+.crm-header-notif-btn {
+    position: relative; background: var(--gray-50, #f8fafc);
+    border: 1.5px solid var(--gray-200, #e2e8f0); border-radius: 8px;
+    width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; cursor: pointer; transition: all 0.2s ease; flex-shrink: 0;
+}
+.crm-header-notif-btn:hover {
+    background: var(--gray-100, #f1f5f9); border-color: var(--gray-300, #cbd5e1);
+}
+[data-theme="dark"] .crm-header-notif-btn {
+    background: var(--dark-surface, #1e293b); border-color: var(--dark-border, #334155);
+}
+
+/* ════════════════════════════════════════════════════════════
+   PANEL DE NOTIFICACIONES
+   ════════════════════════════════════════════════════════════ */
+.crm-notif-panel {
+    position: fixed; top: 64px; right: 16px; width: 380px; max-width: calc(100vw - 32px);
+    background: var(--white, #fff); border: 1px solid var(--gray-200, #e2e8f0);
+    border-radius: 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.06);
+    z-index: 2000; display: flex; flex-direction: column; overflow: hidden;
+    animation: notifPanelIn .18s ease;
+}
+@keyframes notifPanelIn {
+    from { opacity:0; transform:translateY(-8px) scale(.97); }
+    to   { opacity:1; transform:translateY(0)    scale(1);   }
+}
+[data-theme="dark"] .crm-notif-panel {
+    background: var(--dark-card, #1e293b); border-color: var(--dark-border, #334155);
+}
+.crm-notif-panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px 10px; border-bottom: 1px solid var(--gray-100, #f1f5f9); gap: 8px;
+}
+[data-theme="dark"] .crm-notif-panel-head { border-color: var(--dark-border, #334155); }
+.crm-notif-panel-title { display: flex; align-items: center; gap: 7px; }
+.crm-notif-panel-icon { font-size: 1.1rem; }
+.crm-notif-panel-head h4 { margin: 0; font-size: .95rem; font-weight: 700; color: var(--gray-800, #1e293b); }
+[data-theme="dark"] .crm-notif-panel-head h4 { color: var(--dark-text, #e2e8f0); }
+.crm-notif-count-label {
+    background: var(--primary, #0073e6); color: #fff; font-size: .68rem; font-weight: 700;
+    padding: 2px 7px; border-radius: 999px; min-width: 20px; text-align: center; display: none;
+}
+.crm-notif-mark-all {
+    background: none; border: none; font-size: .74rem; color: var(--primary, #0073e6);
+    cursor: pointer; padding: 4px 8px; border-radius: 6px; font-weight: 600;
+    white-space: nowrap; transition: background .15s; flex-shrink: 0;
+}
+.crm-notif-mark-all:hover { background: var(--gray-50, #f8fafc); }
+[data-theme="dark"] .crm-notif-mark-all:hover { background: var(--dark-hover, #334155); }
+.crm-notif-tabs { display: flex; gap: 4px; padding: 8px 12px 4px; border-bottom: 1px solid var(--gray-100, #f1f5f9); }
+[data-theme="dark"] .crm-notif-tabs { border-color: var(--dark-border, #334155); }
+.crm-notif-tab {
+    background: none; border: none; font-size: .78rem; font-weight: 600;
+    color: var(--gray-500, #64748b); cursor: pointer; padding: 5px 12px; border-radius: 6px; transition: all .15s;
+}
+.crm-notif-tab:hover { background: var(--gray-50, #f8fafc); color: var(--gray-700, #334155); }
+.crm-notif-tab.active { background: var(--gray-100, #f1f5f9); color: var(--primary, #0073e6); }
+[data-theme="dark"] .crm-notif-tab { color: var(--dark-text-secondary, #94a3b8); }
+[data-theme="dark"] .crm-notif-tab.active { background: var(--dark-hover, #334155); color: var(--primary, #60a5fa); }
+.crm-notif-list { overflow-y: auto; max-height: 360px; padding: 4px 0; }
+.crm-notif-item {
+    display: flex; gap: 10px; padding: 11px 16px; cursor: pointer;
+    border-bottom: 1px solid var(--gray-50, #f8fafc); transition: background .12s; position: relative;
+}
+.crm-notif-item:last-child { border-bottom: none; }
+.crm-notif-item:hover { background: var(--gray-50, #f8fafc); }
+.crm-notif-item.unread { background: rgba(0,115,230,0.04); }
+.crm-notif-item.unread::before {
+    content: ''; position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+    width: 6px; height: 6px; border-radius: 50%; background: var(--primary, #0073e6);
+}
+[data-theme="dark"] .crm-notif-item:hover  { background: var(--dark-hover, #334155); }
+[data-theme="dark"] .crm-notif-item.unread { background: rgba(59,139,255,0.06); }
+[data-theme="dark"] .crm-notif-item { border-color: rgba(255,255,255,.04); }
+.crm-notif-item-icon {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--gray-100, #f1f5f9);
+    display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+}
+[data-theme="dark"] .crm-notif-item-icon { background: var(--dark-surface, #0f172a); }
+.crm-notif-item-body { flex: 1; min-width: 0; }
+.crm-notif-item-text {
+    font-size: .83rem; color: var(--gray-700, #334155); line-height: 1.4;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+[data-theme="dark"] .crm-notif-item-text { color: var(--dark-text, #e2e8f0); }
+.crm-notif-item-sub { font-size: .72rem; color: var(--gray-400, #94a3b8); margin-top: 2px; }
+.crm-notif-loading {
+    padding: 32px 16px; text-align: center; color: var(--gray-400, #94a3b8); font-size: .85rem;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.crm-notif-spinner {
+    display: inline-block; width: 16px; height: 16px; border: 2px solid var(--gray-200, #e2e8f0);
+    border-top-color: var(--primary, #0073e6); border-radius: 50%; animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.crm-notif-empty { padding: 40px 16px; text-align: center; color: var(--gray-400, #94a3b8); font-size: .85rem; }
+.crm-notif-empty-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+.crm-notif-panel-footer { padding: 10px 16px; border-top: 1px solid var(--gray-100, #f1f5f9); text-align: center; }
+[data-theme="dark"] .crm-notif-panel-footer { border-color: var(--dark-border, #334155); }
+.crm-notif-footer-link { font-size: .78rem; color: var(--primary, #0073e6); text-decoration: none; font-weight: 600; }
+.crm-notif-footer-link:hover { text-decoration: underline; }
+.crm-notif-badge {
+    position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px;
+    background: #ef4444; color: #fff; font-size: .62rem; font-weight: 700; border-radius: 999px;
+    display: none; align-items: center; justify-content: center; padding: 0 3px; line-height: 1;
+    border: 2px solid var(--white, #fff);
+}
+[data-theme="dark"] .crm-notif-badge { border-color: var(--dark-surface, #1e293b); }
+
+/* ════════════════════════════════════════════════════════════
+   RESPONSIVE — ampliado (2026-08-19) al mismo nivel que
+   sidebar-responsive.css. Antes este archivo no tenía NINGÚN
+   @media propio; luego se agregaron solo 2 (768px, 480px),
+   migrados del inline. Esta es la cobertura completa.
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Desktop grande (≥1400px) — aire extra, nada que reducir ── */
+@media (min-width: 1400px) {
+    .crm-content-header { padding: 22px 32px; }
+    .header-search-wrapper { max-width: 460px; }
+}
+
+/* ── 1200–1399px ── */
+@media (min-width: 1200px) and (max-width: 1399px) {
+    .header-search-wrapper { max-width: 380px; }
+}
+
+/* ── 992–1199px — la búsqueda empieza a apretar ── */
+@media (min-width: 992px) and (max-width: 1199px) {
+    .crm-content-header { gap: 14px; }
+    .header-search-wrapper { max-width: 300px; min-width: 160px; }
+    .crm-header-actions { gap: 10px; }
+}
+
+/* ── 768–991px — tablet: búsqueda al mínimo viable, acciones más juntas ── */
+@media (min-width: 768px) and (max-width: 991px) {
+    .crm-content-header { padding: 16px 20px; gap: 12px; }
+    .header-search-wrapper { max-width: 220px; min-width: 140px; }
+    .header-search-kbd { display: none; } /* el atajo de teclado no aporta en touch */
+    .crm-header-actions { gap: 8px; }
+    .clock-texts { display: none; } /* el reloj queda solo con el ícono; hora completa no cabe cómoda */
+    .weather-temp { display: none; } /* el clima también se queda solo con el ícono */
+}
+
+/* ── ≤768px (existente, ampliado) ── */
+@media (max-width: 768px) {
+    .header-search-wrapper     { display: none; }
+    .header-page-breadcrumb    { display: none; }
+    .clock-date, .current-date { display: none; }
+    .crm-content-header        { padding: 14px 16px; }
+    .crm-notif-panel           { top: 60px; right: 8px; left: 8px; width: auto; max-width: none; }
+}
+
+/* ── 576–767px — móvil grande: apretar gaps ── */
+@media (min-width: 576px) and (max-width: 767px) {
+    .crm-header-actions { gap: 6px; }
+    .header-menu-toggle { width: 34px; height: 34px; font-size: 1.05rem; }
+}
+
+/* ── ≤480px (existente, ampliado) ── */
+@media (max-width: 480px) {
+    .crm-user-info      { display: none; }
+    .header-page-title  { font-size: 1.1rem; }
+    .header-menu-toggle { width: 32px; height: 32px; font-size: 1rem; border-radius: 8px; }
+    .crm-content-header { padding: 12px; gap: 8px; }
+    .crm-header-actions { gap: 6px; }
+    .crm-notif-panel     { top: 56px; }
+}
+
+/* ── 375–479px — el reloj deja de caber cómodo junto a todo lo demás ── */
+@media (min-width: 375px) and (max-width: 479px) {
+    .header-clock, .real-time-clock, .header-weather { display: none; }
+}
+
+/* ── ≤374px — pantallas muy angostas: solo lo esencial ── */
+@media (max-width: 374px) {
+    .header-clock, .real-time-clock, .header-weather { display: none; }
+    .header-page-breadcrumb         { display: none; }
+    .crm-user-avatar,
+    .crm-user-avatar-fallback       { width: 30px; height: 30px; }
+    .crm-header-notif-btn           { width: 34px; height: 34px; font-size: 1rem; }
+}
+
+/* ── Landscape de móvil (poca altura) — el panel de notificaciones
+      no debe empujarse fuera de la pantalla ── */
+@media (max-height: 500px) and (orientation: landscape) {
+    .crm-content-header { padding: 8px 16px; }
+    .crm-notif-panel    { top: 52px; max-height: calc(100vh - 70px); }
+    .crm-notif-list     { max-height: calc(100vh - 220px); }
+}
+
+/* ── Touch (sin hover) — objetivos táctiles más generosos, WCAG ~44px ── */
+@media (hover: none) and (pointer: coarse) {
+    .crm-header-notif-btn { width: 42px; height: 42px; }
+    .crm-user-button      { min-height: 42px; }
+    .hsr-item             { padding: 12px; } /* resultados de búsqueda más fáciles de tocar */
+    .crm-notif-item       { padding: 13px 16px; }
+}
+
+/* ── Impresión — nada de esto pertenece a una página impresa ── */
+@media print {
+    .header-search-wrapper,
+    .crm-header-notif-btn,
+    .crm-notif-panel,
+    .theme-toggle,
+    .header-clock,
+    .real-time-clock,
+    .header-weather,
+    .crm-user-menu {
+        display: none !important;
+    }
+}
+
+/* ========================================
+   TEMA OSCURO - HEADER
+   ======================================== */
+
+[data-theme="dark"] .crm-content-header {
+    background: var(--dark-card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .crm-content-header h1 {
+    color: var(--dark-text);
+}
+
+[data-theme="dark"] .crm-user-button {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+}
+
+[data-theme="dark"] .crm-user-button:hover {
+    background: var(--dark-hover);
+}

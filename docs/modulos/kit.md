@@ -110,14 +110,26 @@ Diferencias aceptadas (kit-3b):
 - El botón `#sidebarPin` vive en el header; hasta kit-3c hay un encabezado provisional con solo ese botón.
 - El aviso de tareas de la Agenda (`tareas-aviso.js`) y Eco (`eco.php`) los incluía sidebar.php, pero van con sus módulos (Agenda/Tareas y Eco).
 
-### kit-3c · encabezado, pie, navegación y «Personalizar»
-- [ ] `includes/header-crm.php` + `header.css`: título y sección, buscador de módulos (⌘K, palabras clave), clima, reloj, notificaciones, interruptor de tema, perfil; fijo con vidrio al bajar (`html.crm-hdr-stuck`, Ronda 61b)
-- [ ] **Ronda 61 · «Minimal azul»:** `shell-v2.css` (paletas Cielo/Marca/Salvia/Sereno/Clásico marino, corriente de fondo, header y footer integrados, **vidrio en los contenedores del kit**, sidebar azul marino, densidad, contenedor fluido/encajado, efectos)
-- [ ] **Ronda 61 · panel «Personalizar»:** `crm-prefs.js` (tema, paleta, sidebar, densidad, contenedor, efectos; localStorage `crmPrefs`) + `includes/crm-prefs.php` y `preferencias-actions.php` (tabla `usuario_preferencias`, una fila JSON por usuario, lista blanca) → endpoint de la API que lee y guarda **la misma tabla** (la preferencia se comparte con el CRM)
-- [ ] `includes/footer.php` + `footer.css`
-- [ ] Resto de `crm-nav.js`: barra de progreso al navegar, corriente de luz en header y footer (`.crm-flow`). La precarga de enlaces (Speculation Rules) no aplica en la SPA: su equivalente es precargar el código de la pantalla al pasar el mouse.
-- [ ] `shell-v2.css` y `shell-glass.css` ya están copiados (kit-3b); en kit-3c se comprueba su parte del header, el footer y el panel Personalizar.
-- [ ] Esfera de Eco en el header → con el módulo Eco (fase 8)
+### kit-3c · encabezado, pie, navegación y «Personalizar» ✅
+Código: `apps/web/src/marco/encabezado/`, `marco/Pie.tsx`, `marco/progreso.ts`; API `GET/PUT /api/preferencias`.
+- [x] CSS tal cual en el orden de `main.css`: `header.css` (después de `animations.css`) y `footer.css` (después de `content.css`).
+- [x] `includes/header-crm.php` → `Encabezado.tsx`: #sidebarPin, breadcrumb (grupo) y título del módulo; header fijo con vidrio al bajar (`html.crm-hdr-stuck`); corriente de luz (`.crm-flow`).
+- [x] Buscador / paleta (`Buscador.tsx`): sin acentos ni mayúsculas, resaltado, Recientes (`crm_modulos_recientes`), acciones rápidas (nueva cita, tema, fijar menú, atajos, cerrar sesión), módulos «Próximamente» con aviso, ↑ ↓ Enter Esc, Ctrl/⌘ K y «/» (si la página no tiene su buscador), lupa en celular.
+- [x] Clima (Open-Meteo según la ubicación, cada 15 min) y reloj analógico (`Ambiente.tsx`).
+- [x] Notificaciones (`Notificaciones.tsx`): los mismos avisos armados con los contadores, Todas/Citas/Clínico/Sistema, leídas en `sessionStorage` «notif_leidas», badge, «Ver toda la actividad» con `puede_ver_logs`.
+- [x] Interruptor de tema con aviso «Modo oscuro/claro activado» (onThemeChange).
+- [x] Menú de usuario (`MenuUsuario.tsx`): foto o iniciales, badge del rol (`obtenerBadgeRol`), Mi perfil, Configuración (`puede_configurar_sistema`), Mis actividades (`puede_ver_logs`), Centro de ayuda, Cerrar sesión.
+- [x] «Personalizar» (`Personalizar.tsx` + `usePreferencias.ts`) = `crm-prefs.js`: tema, paletas, Clásico marino, sidebar, densidad, contenedor, efectos, restablecer; foco atrapado, Esc. Se guarda en **la misma tabla `usuario_preferencias`** (`/api/preferencias`, lista blanca de `crm-prefs.php`, `sql/002`), con copia en `crmPrefs` para aplicarla antes de pintar. Lo que cada usuario elige vale en el CRM y en Ecovita.
+- [x] `includes/footer.php` → `Pie.tsx`: marca real (`crmClinica`: logo, nombre, eslogan, RNC, teléfono, correo), versión `v3.0`, En línea, Sistema (según permisos) / Soporte / Legal, Ctrl/⌘ K, cerrar sesión y «volver arriba».
+- [x] Resto de `crm-nav.js`: barra de progreso al navegar (en el header; el ítem del menú se llena) y corriente en header y pie.
+
+Diseño normalizado al kit (kit-3c):
+- Las pestañas del panel de notificaciones (pastillas propias del CRM) son `PestanasGoo`.
+
+Diferencias aceptadas (kit-3c):
+- Los avisos de sesión del pie del CRM (`mensaje_exito`, `mensaje_error`, enlaces de WhatsApp) vienen de formularios PHP que recargan la página; en Ecovita cada módulo usa `toast()` del kit al terminar la acción.
+- La precarga de enlaces (Speculation Rules) no aplica: las pantallas se descargan por partes y la barra de progreso termina cuando la pantalla nueva ya está dibujada.
+- Lucide desde unpkg y `lucide.createIcons()` no hacen falta: todos los íconos salen del diccionario del CRM.
 
 ### Fuera del marco (van con su módulo)
 - Ronda 62: dashboard según el rol (`includes/dash-perfil.php`), accesos rápidos con íconos líquidos y «Ver como» del administrador → módulo Dashboard.
