@@ -13,6 +13,21 @@ const esquema = z.object({
   JWT_REFRESH_TTL: z.coerce.number().int().default(604800),
   JWT_ISSUER: z.string().default('ecovita-api'),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
+  /** Dirección pública de Ecovita (enlaces de los correos; nunca se usa el encabezado Host). = BASE_URL del CRM. */
+  APP_URL: z.string().default(''),
+  /** Verificación humana del login (config.php del CRM): Turnstile si tiene sus dos claves; si no, reCAPTCHA; si no, ninguna. */
+  TURNSTILE_SITE_KEY: z.string().default(''),
+  TURNSTILE_SECRET_KEY: z.string().default(''),
+  RECAPTCHA_SITE_KEY: z.string().default(''),
+  RECAPTCHA_SECRET_KEY: z.string().default(''),
+  /** Respaldo del SMTP si Configuraciones › Correo no lo tiene (MAIL_* de config.php). */
+  MAIL_HOST: z.string().default(''),
+  MAIL_PORT: z.coerce.number().int().default(587),
+  MAIL_ENCRYPTION: z.string().default('tls'),
+  MAIL_USERNAME: z.string().default(''),
+  MAIL_PASSWORD: z.string().default(''),
+  MAIL_FROM_EMAIL: z.string().default(''),
+  MAIL_FROM_NAME: z.string().default(''),
   COOKIE_SECURE: z
     .string()
     .default('false')

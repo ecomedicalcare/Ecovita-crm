@@ -13,7 +13,7 @@ type Handler<P> = (req: Request, ctx: Contexto, params: P) => Promise<Response>;
  * Protege un route handler: exige `Authorization: Bearer <access token>` válido y,
  * opcionalmente, un permiso `puede_*`. Equivale a `requiereLogin()` + `tienePermiso()` del PHP.
  */
-export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null, handler: Handler<P>) {
+export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null, handler: Handler<P>, opciones: { conPasosPendientes?: boolean } = {}) {
   return async (req: Request, segmento: { params: Promise<P> }) => {
     try {
       const auth = req.headers.get('authorization') ?? '';
@@ -26,7 +26,9 @@ export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null
       } catch {
         throw new HttpError(401, 'Sesión vencida o inválida', 'token_invalido');
       }
-      if (claims.cpw) throw new HttpError(403, 'Debes cambiar tu contraseña', 'cambio_password');
+      // Pasos obligatorios (auth_aplicar_flujos del CRM): hasta cumplirlos solo responden las rutas que los permiten
+      if (!opciones.conPasosPendientes && claims.cpw) throw new HttpError(403, 'Debes cambiar tu contraseña para continuar.', 'paso_pendiente');
+      if (!opciones.conPasosPendientes && claims.f2fa) throw new HttpError(403, 'Activa la verificación en dos pasos para continuar.', 'paso_pendiente');
       if (permiso && !tienePermiso(claims.permisos, claims.rol, permiso)) {
         throw new HttpError(403, 'No tienes permiso para esta acción', 'sin_permiso');
       }

@@ -1,13 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { tienePermiso, type Login2faPendiente, type LoginRequest, type LoginResponse, type PermisoPedido, type UsuarioSesion } from '@ecovita/shared';
+import { tienePermiso, type LoginResponse, type PermisoPedido, type UsuarioSesion } from '@ecovita/shared';
 import { api, refrescar, tokens } from '@/lib/api';
 
 type Estado = 'cargando' | 'autenticado' | 'anonimo';
+/** Por qué terminó la sesión: el login lo muestra con su aviso (?ok=logout / ?error=sesion_expirada). */
+export type Salida = 'logout' | 'sesion_expirada' | null;
 
 interface AuthValor {
   estado: Estado;
   usuario: UsuarioSesion | null;
-  entrar: (datos: LoginRequest) => Promise<'ok' | '2fa'>;
+  salida: Salida;
+  /** Aplica la sesión que devolvió el login o el segundo paso (el refresh token ya quedó en la cookie). */
+  iniciarSesion: (r: LoginResponse) => void;
   salir: () => Promise<void>;
   puede: (p: PermisoPedido) => boolean;
 }
@@ -17,47 +21,42 @@ const AuthCtx = createContext<AuthValor | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<Estado>('cargando');
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
+  const [salida, setSalida] = useState<Salida>(null);
 
-  const aplicar = useCallback((r: LoginResponse | null) => {
+  const aplicar = useCallback((r: LoginResponse | null, motivo: Salida = null) => {
     tokens.set(r?.accessToken ?? null);
     setUsuario(r?.usuario ?? null);
     setEstado(r ? 'autenticado' : 'anonimo');
+    setSalida(r ? null : motivo);
   }, []);
 
   // Al abrir la app: intenta recuperar la sesión con la cookie del refresh token.
   useEffect(() => {
-    tokens.alExpirar(() => aplicar(null));
-    void refrescar().then(aplicar);
+    tokens.alExpirar(() => aplicar(null, 'sesion_expirada'));
+    void refrescar().then((r) => aplicar(r));
   }, [aplicar]);
 
-  // Renueva el access token un minuto antes de que venza.
+  // Renueva el access token un minuto antes de que venza. Si ya no se puede (inactividad, tope de horas, cuenta
+  // desactivada o sesión cerrada desde otro lado), la sesión termina y el login lo avisa.
   useEffect(() => {
     if (estado !== 'autenticado') return;
-    const id = window.setInterval(() => void refrescar().then((r) => r && setUsuario(r.usuario)), 14 * 60 * 1000);
+    const id = window.setInterval(
+      () => void refrescar().then((r) => (r ? setUsuario(r.usuario) : aplicar(null, 'sesion_expirada'))),
+      14 * 60 * 1000,
+    );
     return () => window.clearInterval(id);
-  }, [estado]);
+  }, [estado, aplicar]);
 
-  const entrar = useCallback(
-    async (datos: LoginRequest) => {
-      const r = await api<LoginResponse | Login2faPendiente>('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify(datos),
-      });
-      if ('requiere2fa' in r) return '2fa' as const;
-      aplicar(r);
-      return 'ok' as const;
-    },
-    [aplicar],
-  );
+  const iniciarSesion = useCallback((r: LoginResponse) => aplicar(r), [aplicar]);
 
   const salir = useCallback(async () => {
     await api('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
-    aplicar(null);
+    aplicar(null, 'logout');
   }, [aplicar]);
 
   const valor = useMemo<AuthValor>(
-    () => ({ estado, usuario, entrar, salir, puede: (p) => !!usuario && tienePermiso(usuario.permisos, usuario.rol, p) }),
-    [estado, usuario, entrar, salir],
+    () => ({ estado, usuario, salida, iniciarSesion, salir, puede: (p) => !!usuario && tienePermiso(usuario.permisos, usuario.rol, p) }),
+    [estado, usuario, salida, iniciarSesion, salir],
   );
 
   return <AuthCtx.Provider value={valor}>{children}</AuthCtx.Provider>;

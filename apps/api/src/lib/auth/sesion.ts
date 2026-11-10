@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { Op, QueryTypes } from 'sequelize';
 import { sequelize } from '../db';
-import { PERMISOS, esSuperAdmin, resolverPermisos, type Permiso, type UsuarioSesion, type LoginResponse } from '@ecovita/shared';
+import { PERMISOS, esSuperAdmin, resolverPermisos, type LoginResponse, type PasosObligatorios, type Permiso, type UsuarioSesion } from '@ecovita/shared';
+import { pasosDe } from '@/modulos/acceso/pasos';
 import { modelos } from '@/models';
 import type { AdminUser } from '@/models/AdminUser';
 import { env } from '../env';
@@ -23,7 +24,7 @@ export async function permisosDe(user: AdminUser): Promise<Permiso[]> {
   return resolverPermisos(filas[0], user.rol);
 }
 
-export function usuarioSesion(user: AdminUser, permisos: Permiso[]): UsuarioSesion {
+export function usuarioSesion(user: AdminUser, permisos: Permiso[], pasos: PasosObligatorios): UsuarioSesion {
   return {
     id: user.id,
     username: user.username,
@@ -32,6 +33,7 @@ export function usuarioSesion(user: AdminUser, permisos: Permiso[]): UsuarioSesi
     rol: user.rol,
     requiereCambioPassword: Number(user.requiereCambioPassword) === 1,
     permisos,
+    pasos,
   };
 }
 
@@ -43,13 +45,15 @@ export async function emitirSesion(
   const e = env();
   const { JwtSesion } = modelos();
   const permisos = await permisosDe(user);
+  const pasos = await pasosDe(user.id);
   const familia = meta.familia ?? randomUUID();
 
   const accessToken = await firmarAccess({
     sub: String(user.id),
     rol: user.rol,
     permisos,
-    cpw: Number(user.requiereCambioPassword) === 1,
+    cpw: pasos.cambiarPassword !== null,
+    f2fa: pasos.configurar2fa,
   });
   const { token: refresh, jti } = await firmarRefresh(String(user.id), familia);
 
@@ -72,7 +76,7 @@ export async function emitirSesion(
     maxAge: e.JWT_REFRESH_TTL,
   });
 
-  return { accessToken, expiraEn: e.JWT_ACCESS_TTL, usuario: usuarioSesion(user, permisos) };
+  return { accessToken, expiraEn: e.JWT_ACCESS_TTL, usuario: usuarioSesion(user, permisos, pasos) };
 }
 
 /** Revoca todas las sesiones vivas de una familia (reutilización detectada o logout). */

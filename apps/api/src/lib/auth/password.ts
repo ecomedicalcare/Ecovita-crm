@@ -9,10 +9,16 @@ export function verificarPassword(plano: string, hash: string): Promise<boolean>
   return bcrypt.compare(plano, normal);
 }
 
-/** Hash compatible con PHP (`password_verify` acepta `$2b$`). */
-export function hashPassword(plano: string): Promise<string> {
-  return bcrypt.hash(plano, 12);
+/**
+ * Hash con el formato de PHP (seg_hash: bcrypt costo 12, prefijo `$2y$`), así el CRM lo reconoce como suyo
+ * y su password_needs_rehash() no lo vuelve a generar.
+ */
+export async function hashPassword(plano: string): Promise<string> {
+  return (await bcrypt.hash(plano, 12)).replace(/^\$2[ab]\$/, '$2y$');
 }
+
+/** ¿Hay que regenerarlo al costo actual? (password_needs_rehash con costo 12) */
+export const necesitaRehash = (hash: string) => !/^\$2[aby]\$/.test(hash) || bcrypt.getRounds(hash.replace(/^\$2y\$/, '$2b$')) !== 12;
 
 let relleno: string | undefined;
 

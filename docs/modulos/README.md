@@ -6,7 +6,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | Fase | Módulo (clave) | Archivos PHP/JS | Acciones | Estado | Ficha |
 |---|---|---|---|---|---|
 | 0 | Kit visual y *shell* | — | — | ✅ kit-1 · kit-2 · kit-3a (permisos y menú) · kit-3b (barra lateral) · kit-3c (header, pie, Personalizar) | [kit.md](kit.md) |
-| 1 | Login, 2FA y seguridad (`login`) | 12 | — | 🟨 usuario y contraseña con JWT | — |
+| 1 | Login, 2FA y seguridad (`login`) | 12 | — | 🟨 login-1 ✅ (login, solicitar acceso, 2FA, salir); faltan login-2 (contraseñas y correo) y login-3 (Google) | [login.md](login.md) |
 | 1 | Mi perfil (`perfil`) | 2 | — | ⬜ | — |
 | 1 | Usuarios (`usuarios`) | 8 | 24 | ⬜ | — |
 | 2 | Pacientes (`pacientes`) | 18 | 16 | 🟨 solo la lista | [pacientes.md](pacientes.md) |
