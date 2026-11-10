@@ -3,6 +3,7 @@ import type { DatosMarco } from '@ecovita/shared';
 import { sequelize } from '@/lib/db';
 import { datosClinica } from './clinica';
 import { contadoresMenu } from './contadores';
+import { datosPie } from './pie';
 
 /**
  * Foto del usuario = obtenerFotoPerfilUsuarioActual() del CRM: admin_users.foto_perfil. El CRM, si no hay foto, prueba
@@ -23,6 +24,6 @@ async function fotoDe(usuarioId: number): Promise<string> {
 
 /** Todo lo que necesita el marco (barra lateral) en una sola llamada. */
 export async function datosMarco(usuarioId: number): Promise<DatosMarco> {
-  const [clinica, contadores, foto] = await Promise.all([datosClinica(), contadoresMenu(usuarioId), fotoDe(usuarioId)]);
-  return { clinica, contadores, foto };
+  const [clinica, pie, contadores, foto] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId), fotoDe(usuarioId)]);
+  return { clinica, pie, contadores, foto };
 }

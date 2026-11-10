@@ -17,7 +17,7 @@ export { Contador, Interruptor, Segmentado, FilasCargando, FilaVacia, FilaError,
 export { useScrollHint } from './useScrollHint';
 export { useCapa } from './capas';
 // Ronda kit-2: crm-modern, validaciones y utilidades de admin.js
-export { IconoEmoji, IconoLucide, emojiANombre, existeIcono } from './Icono';
+export { IconoEmoji, IconoLucide, emojiANombre, existeIcono, htmlIcono } from './Icono';
 export { Ilustracion, GrupoGlow, hidratarIconos, useHidratarIconos } from './modernos';
 export { aplicarTemaChart, colores as coloresChart, conAlfa } from './temaChart';
 export { Entrada, AreaTexto } from './campos';

@@ -44,7 +44,7 @@ export function MiniPerfil({ nombre, rol, foto, salir }: Props) {
       <Link to="/ayuda" className="crm-user-logout crm-user-help" title="Centro de ayuda" aria-label="Centro de ayuda" data-tour="menu.ayuda">
         <IconoLucide n="life-buoy" />
       </Link>
-      <a href="/login" className="crm-user-logout" title="Cerrar sesión" aria-label="Cerrar sesión" onClick={alSalir}>
+      <a href="/login" data-no-progreso className="crm-user-logout" title="Cerrar sesión" aria-label="Cerrar sesión" onClick={alSalir}>
         <IconoLucide n="log-out" />
       </a>
     </div>

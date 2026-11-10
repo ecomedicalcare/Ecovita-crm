@@ -77,3 +77,10 @@ export function IconoLucide({ n, className, style }: { n: string; className?: st
     />
   );
 }
+
+/** HTML del ícono = CrmModern.icon(n) (cadena), para avisos que se crean fuera de React. '' si no existe. */
+export function htmlIcono(n: string): string {
+  const interior = iconos[n] ?? iconos[alias[n] ?? ''];
+  if (!interior) return '';
+  return `<svg class="crm-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${interior}</svg>`;
+}

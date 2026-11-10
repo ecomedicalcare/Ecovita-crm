@@ -29,7 +29,20 @@ export type ContadoresMenu = Record<ClaveContador, number>;
 
 export interface DatosMarco {
   clinica: DatosClinica;
+  pie: DatosPie;
   contadores: ContadoresMenu;
   /** Foto del usuario conectado (admin_users.foto_perfil) o el avatar de su rol; '' = solo iniciales. */
   foto: string;
+}
+
+/** Marca de la clínica para el pie y el menú de usuario = crmClinica() de includes/crm-shell.php. */
+export interface DatosPie {
+  /** Nombre comercial o, si no hay, el nombre de la clínica (crmClinica('marca')). */
+  marca: string;
+  slogan: string;
+  rnc: string;
+  telefono: string;
+  email: string;
+  /** Logo colapsado o, si no hay, el logo (ruta del CRM, se muestra con urlCrm). */
+  logo: string;
 }

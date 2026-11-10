@@ -30,11 +30,14 @@ export const SECCIONES = SECCIONES_MENU as readonly SeccionCrm[];
 export const moduloPorClave: ReadonlyMap<string, ModuloCrm> = new Map(MODULOS_MENU.map((m) => [m.k as string, m]));
 
 /** Ruta de Ecovita para un módulo del CRM (crmUrl). */
-export function rutaDe(m: Pick<ModuloCrm, 'k' | 'u'>): string {
+export function rutaDe(m: { k: string; u?: string | null }): string {
   const migrado = MODULOS.find((x) => x.clave === m.k);
   if (migrado) return migrado.ruta;
   return m.k === 'dashboard' ? '/' : `/${m.u ?? ''}`;
 }
+
+/** Ruta de un módulo por su clave del catálogo. */
+export const rutaDeClave = (k: string) => rutaDe(moduloPorClave.get(k) ?? { k, u: k });
 
 /** Primer tramo de la ruta actual = $pagina_actual del CRM ('' en el inicio). */
 export const paginaDe = (pathname: string) => pathname.replace(/^\/+/, '').split(/[/?#]/)[0] ?? '';

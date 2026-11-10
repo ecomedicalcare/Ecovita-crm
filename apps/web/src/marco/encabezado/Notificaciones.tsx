@@ -1,0 +1,201 @@
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import type { ContadoresMenu } from '@ecovita/shared';
+import { Icono, PestanasGoo } from '@/kit';
+import { rutaDeClave } from '../catalogo';
+
+/**
+ * Campanita del header = header-crm.php › NOTIFICACIONES: avisos armados con los contadores del menú (citas de hoy,
+ * PACS urgentes / sin informe, inventario agotado / crítico, pacientes nuevos, indicaciones, certificados, papelera),
+ * pestañas Todas / Citas / Clínico / Sistema, «marcar todas como leídas» (sessionStorage «notif_leidas») y badge.
+ * El panel va en <body> (como en el CRM, fuera del header, cuyo vidrio cambiaría su posición fija).
+ * Diseño normalizado al kit: las pestañas del panel son PestanasGoo (en el CRM eran pastillas propias).
+ */
+interface Notif {
+  id: string;
+  tipo: 'citas' | 'clinico' | 'sistema';
+  icono: string;
+  tono: 'info' | 'danger' | 'warn' | 'ok' | 'muted';
+  texto: ReactNode;
+  sub: string;
+  ruta: string | null;
+  ts: number;
+  /** Informativa: nace leída. */
+  base?: boolean;
+}
+
+const ruta = rutaDeClave;
+const s = (x: number, uno: string, varios: string) => (x === 1 ? uno : varios);
+
+function generar(C: ContadoresMenu | null): Notif[] {
+  const n: Notif[] = [];
+  const ahora = Date.now();
+  const c = C ?? ({} as Partial<ContadoresMenu>);
+  const v = (k: keyof ContadoresMenu) => Number(c[k] ?? 0);
+  const b = (x: number, uno: string, varios: string) => <strong>{`${x} ${s(x, uno, varios)}`}</strong>;
+  if (v('citas_pendientes_hoy') > 0) n.push({ id: 'citas_pend', tipo: 'citas', icono: 'calendar-clock', tono: 'info', texto: <>{b(v('citas_pendientes_hoy'), 'cita pendiente', 'citas pendientes')} para hoy</>, sub: 'Hoy · Agenda', ruta: ruta('agenda'), ts: ahora - 300000 });
+  if (v('pacs_urgentes') > 0) n.push({ id: 'pacs_urg', tipo: 'clinico', icono: 'siren', tono: 'danger', texto: <>{b(v('pacs_urgentes'), 'estudio urgente', 'estudios urgentes')} en PACS</>, sub: 'PACS Imágenes Médicas', ruta: ruta('pacs'), ts: ahora - 600000 });
+  if (v('pacs_sin_informe') > 0) n.push({ id: 'pacs_sin', tipo: 'clinico', icono: 'file-clock', tono: 'warn', texto: <>{b(v('pacs_sin_informe'), 'estudio', 'estudios')} sin informe final</>, sub: 'PACS · Por informar', ruta: ruta('pacs'), ts: ahora - 900000 });
+  if (v('inv_agotados') > 0) n.push({ id: 'inv_ago', tipo: 'sistema', icono: 'package-x', tono: 'danger', texto: <>{b(v('inv_agotados'), 'artículo agotado', 'artículos agotados')} en inventario</>, sub: 'Inventario', ruta: ruta('inventario'), ts: ahora - 1800000 });
+  else if (v('inv_criticos') > 0) n.push({ id: 'inv_cri', tipo: 'sistema', icono: 'package', tono: 'warn', texto: <>{b(v('inv_criticos'), 'artículo', 'artículos')} con stock crítico</>, sub: 'Inventario', ruta: ruta('inventario'), ts: ahora - 1800000 });
+  if (v('pacientes_nuevos') > 0) n.push({ id: 'pac_nuevos', tipo: 'sistema', icono: 'user-plus', tono: 'ok', texto: <>{b(v('pacientes_nuevos'), 'paciente nuevo', 'pacientes nuevos')} esta semana</>, sub: 'Esta semana · Pacientes', ruta: ruta('pacientes'), ts: ahora - 3600000 });
+  if (v('ind_hoy') > 0) n.push({ id: 'ind_hoy', tipo: 'clinico', icono: 'clipboard-list', tono: 'info', base: true, texto: <>{b(v('ind_hoy'), 'indicación emitida', 'indicaciones emitidas')} hoy</>, sub: 'Hoy · Indicaciones', ruta: ruta('indicaciones'), ts: ahora - 7200000 });
+  if (v('cert_semana') > 0) n.push({ id: 'cert_sem', tipo: 'clinico', icono: 'scroll-text', tono: 'info', base: true, texto: <>{b(v('cert_semana'), 'certificado emitido', 'certificados emitidos')} esta semana</>, sub: 'Esta semana · Certificados', ruta: ruta('certificados'), ts: ahora - 86400000 });
+  if (v('papelera_total') > 0) n.push({ id: 'papelera', tipo: 'sistema', icono: 'trash-2', tono: 'muted', base: true, texto: <>{b(v('papelera_total'), 'registro', 'registros')} en la papelera</>, sub: 'Papelera', ruta: ruta('papelera'), ts: ahora - 172800000 });
+  if (!n.length) n.push({ id: 'sinActividad', tipo: 'sistema', icono: 'circle-check', tono: 'ok', base: true, texto: 'Todo al día — no hay pendientes', sub: 'Sin actividad pendiente', ruta: null, ts: ahora });
+  return n;
+}
+
+const leerLeidas = (): string[] => {
+  try {
+    return JSON.parse(sessionStorage.getItem('notif_leidas') ?? '[]') as string[];
+  } catch {
+    return [];
+  }
+};
+const guardarLeidas = (ids: string[]) => {
+  try {
+    sessionStorage.setItem('notif_leidas', JSON.stringify(ids));
+  } catch {
+    /* sin almacenamiento */
+  }
+};
+function hace(ts: number) {
+  const diff = Date.now() - ts;
+  const min = Math.floor(diff / 60000);
+  const hrs = Math.floor(diff / 3600000);
+  const dias = Math.floor(diff / 86400000);
+  if (min < 1) return 'Ahora mismo';
+  if (min < 60) return `Hace ${min} min`;
+  if (hrs < 24) return `Hace ${hrs} h`;
+  if (dias === 1) return 'Ayer';
+  return `Hace ${dias} días`;
+}
+
+const PESTANAS = [
+  { valor: 'todas', etiqueta: 'Todas' },
+  { valor: 'citas', etiqueta: 'Citas' },
+  { valor: 'clinico', etiqueta: 'Clínico' },
+  { valor: 'sistema', etiqueta: 'Sistema' },
+];
+
+export function Notificaciones({ contadores, verLogs }: { contadores: ContadoresMenu | null; verLogs: boolean }) {
+  const [abierto, setAbierto] = useState(false);
+  const [tab, setTab] = useState('todas');
+  const [leidas, setLeidas] = useState(leerLeidas);
+  const [pos, setPos] = useState<{ top?: number; right?: number }>({});
+  const btn = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const navegar = useNavigate();
+  const todas = generar(contadores).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
+  const noLeidas = todas.filter((x) => !x.leida).length;
+  const filtradas = tab === 'todas' ? todas : todas.filter((x) => x.tipo === tab);
+
+  useLayoutEffect(() => {
+    if (!abierto || !btn.current) return;
+    const r = btn.current.getBoundingClientRect();
+    setPos(window.innerWidth > 768 ? { top: r.bottom + 10, right: Math.max(12, window.innerWidth - r.right) } : {});
+  }, [abierto]);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!panel.current?.contains(t) && !btn.current?.contains(t)) setAbierto(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setAbierto(false);
+    document.addEventListener('click', fuera);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('click', fuera);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [abierto]);
+
+  const marcar = (ids: string[]) => {
+    const l = [...new Set([...leerLeidas(), ...ids])];
+    guardarLeidas(l);
+    setLeidas(l);
+  };
+  const ir = (x: Notif) => {
+    marcar([x.id]);
+    setAbierto(false);
+    if (x.ruta) navegar(x.ruta);
+  };
+  const badge = noLeidas > 99 ? '99+' : noLeidas;
+
+  return (
+    <>
+      <button
+        ref={btn}
+        className={`crm-header-notif-btn${noLeidas > 0 ? ' has-unread' : ''}`}
+        id="crmNotifBtn"
+        title="Notificaciones"
+        aria-label="Ver notificaciones"
+        aria-haspopup="true"
+        aria-expanded={abierto}
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setAbierto((a) => !a);
+        }}
+      >
+        <Icono n="bell" />
+        <span className="crm-notif-badge" id="crmNotifBadge" aria-live="polite" style={{ display: noLeidas > 0 ? 'flex' : 'none' }}>
+          {badge}
+        </span>
+      </button>
+      {createPortal(
+      <div ref={panel} className="crm-notif-panel" id="crmNotifPanel" role="dialog" aria-label="Notificaciones" aria-modal="false" style={{ display: abierto ? 'flex' : 'none', ...pos, left: pos.right !== undefined ? 'auto' : undefined }}>
+        <div className="crm-notif-panel-head">
+          <div className="crm-notif-panel-title">
+            <span className="crm-notif-panel-icon">
+              <Icono n="bell" />
+            </span>
+            <h4>Notificaciones</h4>
+            <span className="crm-notif-count-label" id="crmNotifCountLabel" style={{ display: noLeidas > 0 ? 'inline-flex' : 'none' }}>
+              {noLeidas}
+            </span>
+          </div>
+          <button className="crm-notif-mark-all" id="crmNotifMarkAll" type="button" onClick={() => marcar(todas.map((x) => x.id))}>
+            Marcar todas como leídas
+          </button>
+        </div>
+        <div className="crm-notif-tabs">
+          <PestanasGoo pestanas={PESTANAS} activa={tab} onCambiar={setTab} etiqueta="Tipo de notificación" />
+        </div>
+        <div className="crm-notif-list" id="crmNotifList">
+          {!filtradas.length ? (
+            <div className="crm-notif-empty">
+              <span className="crm-notif-empty-icon">
+                <Icono n="bell-off" />
+              </span>
+              Sin notificaciones en esta categoría
+            </div>
+          ) : (
+            filtradas.map((x) => (
+              <div key={x.id} className={`crm-notif-item${x.leida ? '' : ' unread'}`} data-id={x.id} data-tono={x.tono} role="button" tabIndex={0} onClick={() => ir(x)} onKeyDown={(e) => e.key === 'Enter' && ir(x)}>
+                <div className="crm-notif-item-icon">
+                  <Icono n={x.icono} />
+                </div>
+                <div className="crm-notif-item-body">
+                  <div className="crm-notif-item-text">{x.texto}</div>
+                  <div className="crm-notif-item-sub">{`${x.sub} · ${hace(x.ts)}`}</div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+        {verLogs && (
+          <div className="crm-notif-panel-footer">
+            <a href={ruta('ver_logs')} className="crm-notif-footer-link" onClick={(e) => { e.preventDefault(); setAbierto(false); navegar(ruta('ver_logs')); }}>
+              Ver toda la actividad <Icono n="arrow-right" />
+            </a>
+          </div>
+        )}
+      </div>,
+      document.body,
+      )}
+    </>
+  );
+}

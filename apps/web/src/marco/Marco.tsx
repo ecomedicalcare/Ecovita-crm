@@ -1,25 +1,44 @@
-import { Outlet } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { BarraLateral } from './barra/BarraLateral';
-import { EncabezadoProvisional } from './EncabezadoProvisional';
+import { Encabezado } from './encabezado/Encabezado';
 import { ProveedorBarra } from './estado';
+import { Pie } from './Pie';
+import { escucharNavegacion, terminarProgreso } from './progreso';
+import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
 
 /**
  * Marco de todas las páginas = la estructura de cada página del CRM:
  *   <div class="crm-layout"> sidebar.php · <div class="crm-main-content"> header-crm.php · página · footer.php </div></div>
- * El header completo y el footer llegan en la ronda kit-3c.
+ * Los datos del marco (clínica, contadores, foto) se piden una vez aquí y los comparten la barra, el header y el pie.
  */
 export function Marco() {
+  const datos = useDatosMarco();
+  useEffect(() => escucharNavegacion(), []);
   return (
-    <ProveedorBarra>
-      <div className="crm-layout">
-        <BarraLateral />
-        <div className="crm-main-content">
-          <EncabezadoProvisional />
-          <main className="min-w-0 p-4 md:p-6">
-            <Outlet />
-          </main>
+    <DatosMarcoCtx.Provider value={datos}>
+      <ProveedorBarra>
+        <div className="crm-layout">
+          <BarraLateral />
+          <div className="crm-main-content">
+            <Encabezado />
+            <main className="min-w-0 p-4 md:p-6">
+              <Outlet />
+            </main>
+            <Pie />
+          </div>
         </div>
-      </div>
-    </ProveedorBarra>
+      </ProveedorBarra>
+    </DatosMarcoCtx.Provider>
   );
+}
+
+/**
+ * Va dentro del <Suspense> de cada pantalla: se dibuja cuando la pantalla nueva ya se descargó y se pintó,
+ * y ahí termina la barra de progreso (en el CRM termina al cargar la página nueva).
+ */
+export function FinDeNavegacion() {
+  const { pathname } = useLocation();
+  useEffect(() => terminarProgreso(), [pathname]);
+  return null;
 }

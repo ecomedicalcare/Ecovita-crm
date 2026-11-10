@@ -1,0 +1,267 @@
+/* Copia literal de assets/css/components/header.css (CRM PHP, repo carcopilator), parte 1 de 5. No editar reglas aquí sin cambiar también el origen. */
+
+/* ========================================
+   HEADER CRM - COMPONENTE PRINCIPAL
+   Archivo: css/components/header.css
+   Versión: 5.1 — RONDA 12 (2026-10-11) · 5.1: el header se adapta a su propio ancho (menú lateral fijado)
+   RONDA 12 · se AÑADE al final la capa «header flotante»: barra de vidrio, paleta de comandos,
+   reloj/clima en una sola cápsula, campanita con aviso, interruptor de tema con íconos y menú de
+   usuario renovado. Las reglas anteriores se conservan (otras páginas usan .stat-card, .trash-button…).
+   v4.0 — CONSOLIDADO (2026-08-19)
+
+   Antes header-crm.php tenía ~550 líneas de <style> inline
+   además de este archivo, con dos casos reales de duplicación:
+   - .theme-toggle estaba redefinido en los dos lados con valores
+     distintos (forma de píldora aquí vs. rect. redondeado inline);
+     como el inline cargaba después en el DOM, ganaba siempre —
+     la versión de aquí abajo estaba muerta. Se reemplazó por la
+     que sí se usa.
+   - .real-time-clock definía un diseño completo (caja con
+     gradiente, brillo rotatorio, .clock-icon/.clock-info) que
+     el header real NUNCA usa — el marcado usa clases distintas
+     (.header-clock, .clock-gif, .clock-texts). Se retiró ese
+     diseño muerto y se migró el que sí está en producción.
+
+   El resto de las secciones nuevas (búsqueda con resultados,
+   panel de notificaciones, avatar-fallback, toast) no existían
+   aquí — solo vivían inline. Se migraron tal cual funcionaban.
+
+   header-crm.php ya no trae <style> propio — todo su CSS vive
+   aquí ahora. Si necesitas agregar algo nuevo, edítalo aquí,
+   no vuelvas a abrir un <style> inline en el .php.
+
+   Incluye: header de contenido, título+búsqueda, reloj, user
+   dropdown, botón tema, papelera, panel de notificaciones,
+   row de acciones, stats.
+   ======================================== */
+
+/* ========================================
+   HEADER DE CONTENIDO (título de página)
+   ======================================== */
+
+.crm-content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--white);
+    padding: 20px 30px;
+    border-radius: var(--border-radius-xl);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 25px;
+    gap: 20px;
+    flex-wrap: wrap;
+    transition: background var(--transition-base);
+}
+
+.crm-content-header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    color: var(--gray-800);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* ========================================
+   ACCIONES DEL HEADER (lado derecho)
+   ======================================== */
+
+.crm-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* ========================================
+   USER DROPDOWN
+   ======================================== */
+
+.crm-user-dropdown {
+    position: relative;
+}
+
+.crm-user-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.crm-user-button:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-300);
+}
+
+.crm-user-avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.crm-user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.crm-user-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+}
+
+.crm-user-role {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    white-space: nowrap;
+}
+
+/* Menú desplegable del usuario */
+.crm-user-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+    min-width: 200px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: var(--z-dropdown);
+    overflow: hidden;
+}
+
+.crm-user-dropdown.open .crm-user-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.crm-user-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    color: var(--gray-800);
+    text-decoration: none;
+    transition: background 0.15s ease;
+    white-space: nowrap;
+}
+
+.crm-user-menu-item:hover {
+    background: var(--gray-50);
+}
+
+.crm-user-menu-item .icon {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* Separador dentro del menú de usuario */
+.crm-user-menu-separator {
+    height: 1px;
+    background: var(--gray-200);
+    margin: 4px 0;
+}
+
+/* Item de logout (rojo) */
+.crm-user-menu-item.logout {
+    color: var(--danger);
+}
+
+.crm-user-menu-item.logout:hover {
+    background: rgba(220, 53, 69, 0.07);
+}
+
+/* ========================================
+   BOTÓN TEMA (oscuro / claro)
+   ANTES: forma de píldora (padding 8px 15px, radius 20px) — ese
+   diseño nunca se veía, header-crm.php lo pisaba con el suyo al
+   cargar después en el DOM. Esta es la versión real.
+   ======================================== */
+
+.theme-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 50px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--gray-200, #e5e7eb);
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(234,179,8,0.12), 0 0 7px 1px rgba(234,179,8,0.22); /* NUEVO: neón sutil, tono cálido en modo claro */
+    transition: background 0.35s, box-shadow 0.35s;
+}
+.theme-toggle:hover { background: var(--gray-300, #cbd5e1); }
+
+.theme-toggle .theme-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffffff, #dde3ea); /* NUEVO: degradé sutil en vez de blanco plano — da el relieve */
+    box-shadow:
+        0 2px 4px rgba(0,0,0,0.28),
+        inset 0 1px 1px rgba(255,255,255,0.9),
+        inset 0 -1px 1px rgba(0,0,0,0.08); /* NUEVO: sombra de elevación + brillo/sombra internos = efecto 3D */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: left 0.35s cubic-bezier(0.4,0,0.2,1), background 0.35s, box-shadow 0.35s;
+}
+
+.theme-toggle .icon,
+.theme-toggle .theme-icon { font-size: 12px; line-height: 1; }
+
+[data-theme="dark"] .theme-toggle {
+    background: var(--primary);
+    box-shadow: 0 0 0 1px rgba(0,115,230,0.25), 0 0 8px 1.5px rgba(0,115,230,0.45); /* NUEVO: neón sutil en azul de marca */
+}
+[data-theme="dark"] .theme-toggle:hover { background: var(--primary-dark); }
+[data-theme="dark"] .theme-toggle .theme-knob {
+    left: 26px;
+    background: linear-gradient(145deg, #334155, #0f172a); /* NUEVO: degradé oscuro, mismo relieve que en claro */
+    box-shadow:
+        0 2px 4px rgba(0,0,0,0.5),
+        inset 0 1px 1px rgba(255,255,255,0.12),
+        inset 0 -1px 1px rgba(0,0,0,0.4);
+}
+
+/* ========================================
+   ROW: PAPELERA + RELOJ
+   ======================================== */
+
+.header-actions-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+    align-items: start;
+}
+
+/* ========================================
+   BOTÓN PAPELERA
+   ======================================== */
+
