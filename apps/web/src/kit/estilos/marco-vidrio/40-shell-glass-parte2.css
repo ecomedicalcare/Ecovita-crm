@@ -1,0 +1,279 @@
+/* Copia literal de assets/css/components/shell-glass.css (CRM PHP, repo carcopilator), parte 2 de 3. No editar reglas aquí sin cambiar también el origen. */
+
+.crm-flow::after {
+    content: ''; position: absolute; inset: -200% -50%;
+    background: linear-gradient(100deg, transparent 42%, var(--sg-flow-a) 50%, transparent 58%);
+    animation: sgFlowX 18s linear infinite; opacity: .75;
+}
+.crm-flow::after { animation-duration: 27s; animation-delay: -9s; opacity: .45; }
+
+/* Botón de colapsar el menú (#sidebarPin): suave y crece un poco al pasar el mouse */
+.crm-content-header .header-menu-toggle {
+    border: 1px solid var(--sg-bd);
+    background: var(--sg-field);
+    box-shadow: inset 0 1px 0 var(--sg-hi);
+    transition: transform .35s var(--sg-spring), background .25s ease, color .25s ease, box-shadow .3s ease, border-color .25s ease;
+}
+.crm-content-header .header-menu-toggle:hover {
+    transform: scale(1.1);
+    background: var(--sg-hov);
+    color: var(--sg-act-tx);
+    box-shadow: inset 0 1px 0 var(--sg-hi), 0 6px 16px rgba(30, 100, 220, .18);
+}
+[data-theme="dark"] .crm-content-header .header-menu-toggle:hover { color: #fff; }
+.crm-content-header .header-menu-toggle:active { transform: scale(.96); transition-duration: .12s; }
+.crm-content-header .header-menu-toggle svg { transition: transform .4s var(--sg-spring); }
+.crm-content-header .header-menu-toggle.is-pinned svg { transform: scaleX(-1); }
+.crm-content-header .header-menu-toggle.is-pinned {
+    background: linear-gradient(180deg, var(--sg-act-1), var(--sg-act-2));
+    border-color: var(--sg-act-bd);
+    color: var(--sg-act-tx);
+}
+[data-theme="dark"] .crm-content-header .header-menu-toggle.is-pinned { color: #fff; }
+
+/* Barra de progreso de navegación (borde inferior del header) */
+.crm-navbar {
+    position: absolute; left: 14px; right: 14px; bottom: -1px; height: 3px;
+    border-radius: 3px; overflow: hidden; pointer-events: none; z-index: 5;
+    opacity: 0; transition: opacity .3s ease;
+}
+.crm-navbar.is-on { opacity: 1; }
+.crm-navbar > i {
+    display: block; height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--sg-live), var(--sg-f1));
+    box-shadow: 0 0 10px rgba(59, 139, 255, .7);
+    border-radius: 3px;
+    transition: width .25s ease;
+}
+/* páginas sin header: la barra va arriba del todo */
+.crm-navbar.is-top { position: fixed; left: 0; right: 0; top: 0; bottom: auto; border-radius: 0; z-index: 3000; }
+
+/* ════════════════════════════════════════
+   FOOTER — mismo contenido; vidrio y corriente
+   ════════════════════════════════════════ */
+.eco-footer {
+    background: linear-gradient(180deg, var(--sg-glass), var(--sg-glass-2));
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--sg-bd);
+    box-shadow: var(--sg-shadow), inset 0 1px 0 var(--sg-hi), inset 0 0 0 1px var(--sg-edge);
+}
+[data-theme="dark"] .eco-footer {
+    background: linear-gradient(180deg, var(--sg-glass), var(--sg-glass-2));
+    border-color: var(--sg-bd);
+}
+.eco-footer::before { opacity: .07; }
+[data-theme="dark"] .eco-footer::before { opacity: .1; }
+
+/* ════════════════════════════════════════
+   PANEL DE ATAJOS (crm-nav.js lo crea al abrirlo)
+   ════════════════════════════════════════ */
+.crm-atajos-ov {
+    position: fixed; inset: 0; z-index: 4000;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 12vh 16px 16px;
+    background: rgba(8, 18, 38, .28);
+    opacity: 0; transition: opacity .18s ease;
+}
+.crm-atajos-ov.is-on { opacity: 1; }
+.crm-atajos {
+    position: relative; width: min(520px, 100%); max-height: 76vh; overflow: auto;
+    border-radius: 22px; padding: 18px 20px 20px;
+    color: var(--text-primary, #1e293b);
+    background: linear-gradient(180deg, var(--sg-glass), var(--sg-glass-2));
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid var(--sg-bd);
+    box-shadow: 0 24px 60px rgba(10, 30, 70, .3), inset 0 1px 0 var(--sg-hi);
+    transform: translateY(-10px) scale(.97);
+    transition: transform .22s cubic-bezier(.3, .8, .3, 1);
+}
+[data-theme="dark"] .crm-atajos { color: var(--dark-text, #f1f5f9); background: linear-gradient(180deg, rgba(30, 48, 86, .9), rgba(18, 30, 58, .88)); }
+.crm-atajos-ov.is-on .crm-atajos { transform: none; }
+.crm-atajos h2 { margin: 0 0 2px; font-size: 1.05rem; }
+.crm-atajos p { margin: 0 0 12px; font-size: .82rem; opacity: .72; }
+.crm-atajos h3 { margin: 14px 0 6px; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
+.crm-atajos dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; align-items: center; font-size: .88rem; }
+.crm-atajos dt { display: flex; gap: 3px; }
+.crm-atajos dd { margin: 0; }
+.crm-atajos__x {
+    position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--sg-bd); background: var(--sg-field); color: inherit; cursor: pointer;
+    display: grid; place-items: center; transition: transform .25s var(--sg-spring);
+}
+.crm-atajos__x:hover { transform: scale(1.1); }
+.crm-atajos__x svg { width: 15px; height: 15px; }
+
+/* ════════════════════════════════════════
+   TRANSICIÓN ENTRE PÁGINAS (View Transitions entre documentos · Chrome/Edge 126+)
+   El sidebar y el header se quedan quietos; el resto se funde con un leve desenfoque.
+   ════════════════════════════════════════ */
+@view-transition { navigation: auto; }
+.crm-sidebar        { view-transition-name: crm-sidebar; }
+.crm-content-header { view-transition-name: crm-header; }
+::view-transition-group(crm-sidebar),
+::view-transition-group(crm-header) { animation-duration: 0s; }
+::view-transition-old(root) { animation: sgVtOut .16s ease-in both; }
+::view-transition-new(root) { animation: sgVtIn .26s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes sgVtOut { to { opacity: 0; filter: blur(3px); } }
+@keyframes sgVtIn  { from { opacity: 0; transform: translateY(8px); } }
+
+/* Mientras carga la página, sin transiciones de ancho (el sidebar ya viene en su estado guardado) */
+html.crm-sin-anim .crm-sidebar,
+html.crm-sin-anim .crm-sidebar *,
+html.crm-sin-anim .crm-main-content { transition: none !important; }
+
+/* ════════════════════════════════════════
+   RONDA 57b · Ajustes pedidos sobre lo que quedó en el servidor
+   ════════════════════════════════════════ */
+
+/* ── Marca (RONDA 57c) ──
+   Menú abierto: el logo de la clínica arriba (como siempre) y debajo la fila «inicial + nombre + RNC».
+   Menú colapsado: el logo colapsado en su lugar (reglas de siempre en sidebar.css). */
+.crm-sidebar .crm-sidebar-header { border-bottom: 0; padding: 16px 14px 10px; gap: 12px; }
+.crm-sidebar .crm-sidebar-brand {
+    width: 100%; gap: 11px; padding: 0; border: 0; background: none; border-radius: 0;
+}
+.crm-sidebar .crm-brand-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .55);
+    background: radial-gradient(circle at 30% 25%, #6fe7d2, #00d4a8 35%, #3b8bff 100%);
+    box-shadow: 0 6px 16px rgba(0, 150, 200, .3), inset 0 1px 0 rgba(255, 255, 255, .5);
+    transition: transform .3s var(--sg-spring);
+}
+[data-theme="dark"] .crm-sidebar .crm-brand-avatar { background: radial-gradient(circle at 30% 25%, #6fe7d2, #00d4a8 35%, #3b8bff 100%); }
+.crm-sidebar .crm-brand-avatar::before { display: none; }
+.crm-sidebar .crm-brand-avatar:hover { transform: scale(1.06); }
+.crm-sidebar .crm-brand-avatar-letter { color: #fff; font-weight: 800; text-shadow: 0 1px 2px rgba(0, 60, 90, .35); }
+.crm-sidebar .crm-sidebar-brand-text { min-width: 0; flex: 1; }
+.crm-sidebar .crm-sidebar-empresa-nombre {
+    max-width: none; white-space: normal; font-size: .9rem; line-height: 1.2;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.crm-sidebar .crm-sidebar-empresa-rnc { font-size: .68rem; margin-top: 2px; }
+
+/* ── Scroll del menú sin barra: no ocupa espacio, los íconos quedan centrados ──
+   Los bordes se desvanecen cuando hay más arriba o abajo y una rayita de 3 px flota al hacer scroll (crm-nav.js). */
+.crm-sidebar .crm-nav {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    --sg-ft: 0px; --sg-fb: 0px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sg-ft), #000 calc(100% - var(--sg-fb)), transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sg-ft), #000 calc(100% - var(--sg-fb)), transparent 100%);
+}
+.crm-sidebar .crm-nav::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.crm-nav-thumb {
+    position: absolute; right: 4px; top: 0; width: 3px; height: 0; z-index: 5;
+    border-radius: 3px; background: rgba(var(--sidebar-fg-rgb), .45);
+    opacity: 0; pointer-events: none; transition: opacity .35s ease;
+}
+.crm-nav-thumb.is-on { opacity: 1; }
+
+/* ── Nueva cita: píldora verde de vidrio, ícono y texto blancos en los dos temas ── */
+.crm-sidebar .crm-btn-create {
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    background: linear-gradient(180deg, #22c58b, #059669);
+    box-shadow: 0 8px 20px rgba(5, 150, 105, .3), inset 0 1px 0 rgba(255, 255, 255, .35);
+    transition: transform .25s var(--sg-spring), box-shadow .2s ease, filter .2s ease;
+}
+.crm-sidebar .crm-btn-create,
+.crm-sidebar .crm-btn-create .text,
+.crm-sidebar .crm-btn-create svg,
+.crm-sidebar .crm-btn-create .icon { color: #fff !important; stroke: #fff; }
+.crm-sidebar .crm-btn-create:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(5, 150, 105, .38), inset 0 1px 0 rgba(255, 255, 255, .4); }
+
+/* ── Mini-perfil: píldora de vidrio (mismos botones de Ayuda y Salir) ── */
+.crm-sidebar .crm-user-footer {
+    border-radius: 999px;
+    padding: 5px 6px 5px 5px;
+    background: var(--sg-field);
+    border: 1px solid var(--sg-bd);
+    box-shadow: inset 0 1px 0 var(--sg-hi);
+    transition: background .2s ease;
+}
+.crm-sidebar .crm-user-footer:hover { background: var(--sg-hov); }
+.crm-sidebar .crm-user-footer__main { border-radius: 999px; }
+.crm-sidebar .crm-user-footer__main:hover { background: transparent; }
+.crm-sidebar .crm-avatar { box-shadow: 0 0 0 2px var(--sg-bd); transition: transform .3s var(--sg-spring); }
+.crm-sidebar .crm-user-footer:hover .crm-avatar { transform: scale(1.06); }
+.crm-sidebar .crm-avatar::after { border-color: #fff; }
+.crm-sidebar .crm-user-logout { border-radius: 50%; transition: background .2s ease, color .2s ease, transform .25s var(--sg-spring); }
+.crm-sidebar .crm-user-logout:hover { transform: scale(1.12); }
+@media (min-width: 768px) {
+    .crm-sidebar.collapsed .crm-user-footer { width: 50px; height: 50px; margin: 4px auto 12px; padding: 0; border-radius: 50%; }
+}
+
+/* ════════════════════════════════════════
+   RONDA 60 · Responsive del marco
+   ════════════════════════════════════════ */
+
+/* El menú siempre llega de arriba abajo de la pantalla visible: con top/bottom en vez de 100vh/100dvh no queda
+   corto en celular (DevTools, barra del navegador que aparece y se esconde, página alejada). */
+.crm-sidebar { top: 0; bottom: 0; height: auto; }
+
+/* Celular: el contenido nunca se corre. layout.css tiene «.crm-sidebar:not(.pinned):hover ~ .crm-main-content»
+   (margen de 84 px al pasar el mouse); en pantalla táctil el toque deja el «hover» puesto, el encabezado se salía
+   por la derecha, la página se ensanchaba (de 320 a 460 px en un iPhone SE) y el navegador la alejaba: por eso el menú
+   quedaba corto y la esfera de Eco se movía. */
+@media (max-width: 767px) {
+    /* RONDA 60b · también .open y .pinned: sidebar.css les da 260 px (más específico) y, con el cajón abierto, el fondo
+       alternaba 0 ↔ 260 px al entrar y salir el mouse del menú */
+    html body .crm-sidebar ~ .crm-main-content,
+    html body .crm-sidebar.open ~ .crm-main-content,
+    html body .crm-sidebar.pinned ~ .crm-main-content,
+    html body .crm-sidebar.collapsed ~ .crm-main-content,
+    html body .crm-sidebar:not(.pinned):hover ~ .crm-main-content,
+    html body .crm-sidebar.open:not(.pinned):hover ~ .crm-main-content { margin-left: 0; width: 100%; }
+}
+
+/* Tablet (768–1024 px): responsive-fixes.css escondía el riel fuera de la pantalla (translateX(-100%)) pero el contenido
+   seguía dejando su hueco. Desde 768 px el riel de 84 px se ve siempre, como en escritorio. */
+@media (min-width: 768px) {
+    html body .crm-sidebar { transform: none; }
+    html body .crm-sidebar.collapsed { width: 84px; }
+    html body .crm-sidebar:not(.pinned) ~ .crm-main-content,
+    html body .crm-sidebar.open:not(.pinned) ~ .crm-main-content,
+    html body .crm-sidebar:not(.pinned):hover ~ .crm-main-content,
+    html body .crm-sidebar.open:not(.pinned):hover ~ .crm-main-content { margin-left: 84px; width: auto; }
+}
+
+/* Panel de atajos: el scroll va por dentro, sin barra (bordes que se desvanecen + rayita fina, crm-nav.js) */
+.crm-atajos { overflow: hidden; display: flex; flex-direction: column; padding: 0; }
+.crm-atajos__cuerpo {
+    overflow: hidden auto; padding: 18px 20px 20px; min-height: 0;
+    scrollbar-width: none; overscroll-behavior: contain;
+    --sg-ft: 0px; --sg-fb: 0px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sg-ft), #000 calc(100% - var(--sg-fb)), transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sg-ft), #000 calc(100% - var(--sg-fb)), transparent 100%);
+}
+.crm-atajos__cuerpo::-webkit-scrollbar { display: none; width: 0; }
+.crm-atajos .crm-nav-thumb { right: 5px; background: currentColor; }
+.crm-atajos .crm-nav-thumb.is-on { opacity: .35; }
+.crm-atajos__x { z-index: 6; }
+
+/* RONDA 60b · utilidad: scroll vertical sutil en cualquier caja (CrmNav.scrollSutil la activa): sin barra nativa,
+   solo la rayita fina que aparece al moverse */
+.crm-scroll-sutil { scrollbar-width: none; }
+.crm-scroll-sutil::-webkit-scrollbar { display: none; width: 0; }
+.crm-scroll-host > .crm-nav-thumb { background: currentColor; }
+.crm-scroll-host > .crm-nav-thumb.is-on { opacity: .3; }
+
+/* ════════════════════════════════════════
+   ACCESIBILIDAD Y RESPALDOS
+   ════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+    .crm-sidebar-wrapper::before, .crm-sidebar-wrapper::after,
+    .crm-flow::before, .crm-flow::after { animation: none; opacity: 0; }
+    .crm-sidebar a[data-pf]::after { animation: none; }
+    .crm-sidebar .crm-nav-item:hover > .icon,
+    .crm-sidebar .crm-nav-item:hover > svg.icon,
+    .crm-content-header .header-menu-toggle:hover { transform: none; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+/* Sin vidrio (navegador viejo o «reducir transparencia»): fondo sólido semitransparente */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .crm-sidebar-wrapper, .crm-content-header, .eco-footer, .crm-atajos { background: var(--white, #fff); }
+    [data-theme="dark"] .crm-sidebar-wrapper, [data-theme="dark"] .crm-content-header,
+    [data-theme="dark"] .eco-footer, [data-theme="dark"] .crm-atajos { background: var(--dark-card, #1e293b); }
+}

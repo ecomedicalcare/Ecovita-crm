@@ -2,20 +2,19 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { PermisoPedido } from '@ecovita/shared';
 
 /**
- * Registro central de módulos: de aquí salen las rutas (main.tsx) y el menú lateral (Layout.tsx).
- * Migrar un módulo = crear su carpeta en src/modulos/<modulo>/ y agregar UNA entrada aquí.
- * Los grupos y el orden siguen el menú del CRM PHP (includes/crm-shell.php).
+ * Registro de módulos MIGRADOS: de aquí salen las rutas (main.tsx). Migrar un módulo = crear su carpeta en
+ * src/modulos/<modulo>/ y agregar UNA entrada aquí. El menú lateral NO se arma aquí: sale del catálogo del CRM
+ * (includes/crm-shell.php → MODULOS_CRM / SECCIONES_MENU), con sus nombres, íconos, grupos y permisos; un módulo
+ * registrado aquí deja de mostrar «todavía está en el CRM actual» y abre su pantalla.
+ * Regla: `clave` = la clave del CRM y `ruta` = '/' + su slug del CRM (Dashboard = '/').
  */
-export type GrupoMenu = 'General' | 'Operaciones' | 'Módulos clínicos' | 'Finanzas' | 'Administración';
 
 export interface Modulo {
   /** Clave igual a la del CRM PHP (MAPA-CRM.md), p. ej. 'pacientes'. */
   clave: string;
   ruta: string;
-  etiqueta: string;
-  grupo: GrupoMenu;
   permiso?: PermisoPedido;
-  /** Solo para superadmin (herramientas internas como la muestra del kit). */
+  /** Solo para superadmin (herramientas internas como la muestra del kit, que no está en el menú: se abre en /kit). */
   soloSuperadmin?: boolean;
   Pagina: LazyExoticComponent<ComponentType>;
 }
@@ -28,23 +27,17 @@ export const MODULOS: Modulo[] = [
   {
     clave: 'dashboard',
     ruta: '/',
-    etiqueta: 'Inicio',
-    grupo: 'General',
     Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio'),
   },
   {
     clave: 'pacientes',
     ruta: '/pacientes',
-    etiqueta: 'Pacientes',
-    grupo: 'Módulos clínicos',
     permiso: 'puede_ver_pacientes',
     Pagina: cargar(() => import('./pacientes/PaginaPacientes'), 'PaginaPacientes'),
   },
   {
     clave: 'kit',
     ruta: '/kit',
-    etiqueta: 'Kit visual',
-    grupo: 'Administración',
     soloSuperadmin: true,
     Pagina: cargar(() => import('./kit/PaginaKit'), 'PaginaKit'),
   },

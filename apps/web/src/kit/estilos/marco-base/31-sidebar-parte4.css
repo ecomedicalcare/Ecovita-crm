@@ -1,0 +1,225 @@
+/* Copia literal de assets/css/components/sidebar.css (CRM PHP, repo carcopilator), parte 4 de 4. No editar reglas aquí sin cambiar también el origen. */
+
+
+/* ========================================
+   VISTA PREVIA DE MÓDULOS (fases futuras / sin acceso) — claro y oscuro
+   ======================================== */
+
+.crm-module-preview {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--sidebar-z-index, 1000) + 200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15,23,42,0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.18s ease, visibility 0.18s;
+}
+.crm-module-preview[hidden] { display: none !important; }
+.crm-module-preview.open { opacity: 1; visibility: visible; }
+
+.crm-module-preview-box {
+    position: relative;
+    width: 440px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--white, #fff);
+    color: var(--gray-800, #1f2937);
+    border: 1px solid color-mix(in srgb, var(--border-color, #e5e7eb) 80%, transparent);
+    border-radius: 22px;
+    box-shadow: 0 32px 80px -24px rgba(15,23,42,.45);
+    transform: translateY(10px) scale(.98);
+    transition: transform 0.22s cubic-bezier(.22,1,.36,1);
+    isolation: isolate;
+}
+.crm-module-preview.open .crm-module-preview-box { transform: none; }
+.crm-module-preview-box::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(340px 160px at 0% 0%, color-mix(in srgb, var(--primary, #0073e6) 10%, transparent), transparent 70%);
+}
+
+.crm-preview-head { position: relative; padding: 24px 26px 16px; border-bottom: 1px solid var(--gray-100, #f3f4f6); }
+.crm-preview-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    border: none; border-radius: 10px;
+    background: var(--gray-100, #f3f4f6);
+    color: var(--gray-500, #6b7280);
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s;
+}
+.crm-preview-close svg { width: 16px; height: 16px; }
+.crm-preview-close:hover { background: var(--gray-200, #e5e7eb); color: var(--gray-800, #1f2937); }
+
+.crm-preview-icon {
+    width: 52px; height: 52px;
+    display: grid; place-items: center;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    color: var(--primary, #0073e6);
+    background: color-mix(in srgb, var(--primary, #0073e6) 11%, transparent);
+}
+.crm-preview-icon svg { width: 26px; height: 26px; }
+.crm-preview-icon:empty { display: none; }
+
+.crm-preview-phase-tag {
+    --k: var(--primary, #0073e6);
+    display: inline-block;
+    font-size: 0.66rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 3px 9px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--k) 35%, transparent);
+    background: color-mix(in srgb, var(--k) 12%, transparent);
+    color: var(--k);
+    margin-bottom: 8px;
+}
+.crm-preview-name { font-size: 1.2rem; font-weight: 750; letter-spacing: -0.01em; color: var(--gray-900, #111827); margin-bottom: 2px; }
+.crm-preview-module { font-size: 0.74rem; color: var(--gray-500, #6b7280); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+
+.crm-preview-body { padding: 16px 26px 24px; }
+.crm-preview-desc { font-size: 0.88rem; color: var(--gray-600, #4b5563); line-height: 1.6; margin: 0 0 12px; }
+.crm-preview-features { list-style: none; margin: 0 0 16px; padding: 0; }
+.crm-preview-features:empty { display: none; }
+.crm-preview-features li {
+    position: relative;
+    font-size: 0.84rem; color: var(--gray-700, #374151);
+    padding: 6px 0 6px 18px;
+    border-bottom: 1px dashed var(--gray-100, #f3f4f6);
+}
+.crm-preview-features li::before {
+    content: ''; position: absolute; left: 2px; top: 50%; width: 7px; height: 7px; border-radius: 50%;
+    transform: translateY(-50%); background: color-mix(in srgb, var(--primary, #0073e6) 55%, transparent);
+}
+.crm-preview-features li:last-child { border-bottom: none; }
+
+.crm-preview-eta { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--gray-500, #6b7280); margin-bottom: 16px; }
+.crm-preview-eta:empty { display: none; }
+.crm-preview-eta svg { width: 16px; height: 16px; color: var(--primary, #0073e6); }
+.crm-preview-eta strong { color: var(--gray-800, #1f2937); }
+
+.crm-preview-notify-btn {
+    width: 100%;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: linear-gradient(135deg, var(--primary, #0073e6), color-mix(in srgb, var(--primary, #0073e6) 70%, #7c3aed));
+    color: #fff;
+    font-size: 0.88rem; font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--primary, #0073e6) 90%, transparent);
+    transition: filter 0.2s, box-shadow 0.2s;
+}
+.crm-preview-notify-btn svg { width: 16px; height: 16px; }
+.crm-preview-notify-btn:hover { filter: brightness(1.06); }
+.crm-preview-notify-btn:active { transform: scale(0.98); }
+.crm-preview-notify-btn.notified,
+.crm-preview-notify-btn:disabled { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.35); color: #059669; box-shadow: none; cursor: default; filter: none; }
+.crm-preview-notify-btn[hidden] { display: none; }
+
+[data-theme="dark"] .crm-module-preview { background: rgba(2,6,23,0.6); }
+[data-theme="dark"] .crm-module-preview-box { background: var(--dark-card, #1e293b); color: #e2e8f0; border-color: var(--dark-border, #334155); box-shadow: 0 32px 80px -24px rgba(0,0,0,.9); }
+[data-theme="dark"] .crm-preview-head { border-bottom-color: var(--dark-border, #334155); }
+[data-theme="dark"] .crm-preview-close { background: rgba(255,255,255,.06); color: #94a3b8; }
+[data-theme="dark"] .crm-preview-close:hover { background: rgba(255,255,255,.12); color: #fff; }
+[data-theme="dark"] .crm-preview-icon { color: #60a5fa; background: rgba(96,165,250,.14); }
+[data-theme="dark"] .crm-preview-name { color: #f1f5f9; }
+[data-theme="dark"] .crm-preview-module,
+[data-theme="dark"] .crm-preview-eta { color: #94a3b8; }
+[data-theme="dark"] .crm-preview-desc { color: #cbd5e1; }
+[data-theme="dark"] .crm-preview-features li { color: #e2e8f0; border-bottom-color: rgba(255,255,255,.06); }
+[data-theme="dark"] .crm-preview-eta strong { color: #f1f5f9; }
+[data-theme="dark"] .crm-preview-notify-btn.notified,
+[data-theme="dark"] .crm-preview-notify-btn:disabled { color: #34d399; }
+
+/* ========================================
+   CONTENIDO SEGÚN EL ESTADO DEL SIDEBAR
+   (la regla base de .crm-main-content vive en core/layout.css)
+   ======================================== */
+.crm-sidebar.pinned ~ .crm-main-content { margin-left: var(--sidebar-width, 260px); }
+.crm-sidebar.open ~ .crm-main-content   { margin-left: var(--sidebar-width, 260px); }
+
+/* ========================================
+   OVERLAY MÓVIL
+   ======================================== */
+
+.crm-sidebar-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(15,23,42,0.45);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    z-index: calc(var(--sidebar-z-index, 1000) - 1);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.crm-sidebar-overlay.active { display: block; opacity: 1; }
+body.crm-sidebar-abierto { overflow: hidden; }   /* el fondo no se desplaza con el menú abierto en celular */
+
+/* ========================================
+   MÓVIL — drawer
+   ======================================== */
+
+@media (max-width: 767px) {
+    .crm-sidebar {
+        top: 0; left: 0;
+        height: 100%;
+        transform: translateX(-100%);
+        z-index: calc(var(--sidebar-z-index, 1000) + 100);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: transform;
+    }
+    .crm-sidebar.open { transform: translateX(0); }
+    .crm-sidebar-overlay { transition: opacity 0.25s ease; }
+}
+
+/* ========================================
+   GPU / REDUCED MOTION
+   (sin translateZ en .crm-sidebar: pisaba el translateX del drawer en celular)
+   ======================================== */
+
+.crm-nav-item,
+.crm-btn-create { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+    .crm-sidebar, .crm-nav-item, .crm-nav-item::before, .crm-btn-create, .crm-nav-indicator,
+    .crm-sidebar-overlay, .crm-submenu, .crm-sidebar-tooltip, .crm-sidebar-flyout,
+    .crm-module-preview, .crm-module-preview-box, .crm-sidebar-aviso,
+    .badge-count, .badge-f1 {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* ========================================
+   TEMA OSCURO
+   (el fondo lo resuelven --sidebar-bg-start/end y --sidebar-fg-rgb de variables.css)
+   ======================================== */
+
+[data-theme="dark"] .crm-sidebar {
+    border-color: rgba(255,255,255,0.06);
+    box-shadow: 1px 0 2px rgba(0,0,0,.4), 20px 0 40px -24px rgba(0,0,0,.8), inset -1px 0 0 rgba(255,255,255,.04);
+}
+[data-theme="dark"] .crm-sidebar::before {
+    background:
+        radial-gradient(260px 200px at 0% 0%, rgba(59,130,246,.16), transparent 70%),
+        radial-gradient(240px 220px at 100% 100%, rgba(124,58,237,.12), transparent 70%);
+}
+[data-theme="dark"] .crm-nav-item.active { color: #93c5fd; }
+[data-theme="dark"] .crm-nav-item:hover > .icon,
+[data-theme="dark"] .crm-nav-item.is-parent-active > .icon { color: #93c5fd; }
+[data-theme="dark"] .crm-nav-item.active > .icon { color: #fff; }
+[data-theme="dark"] .crm-nav-separator::before { background: rgba(96,165,250,.45); }
+[data-theme="dark"] .crm-sidebar.collapsed .crm-nav-separator::before { background: rgba(255,255,255,.12); }
+
+/* ========================================
+   FIN DE SIDEBAR.CSS v4.0
+   ======================================== */

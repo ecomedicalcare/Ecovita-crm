@@ -50,3 +50,30 @@ export function IconoEmoji({ e, className }: { e: string; className?: string }) 
   const n = emojiANombre(e);
   return n && existeIcono(n) ? <Icono n={n} className={className} /> : <>{e}</>;
 }
+
+/**
+ * Ícono escrito en el CRM como <i data-lucide="n" class="…"> ya convertido por crm-modern.js (svgDesde):
+ * <svg class="lucide lucide-n …" width="24" height="24">, SIN crm-ico. Usarlo donde el CSS copiado del CRM
+ * apunta a esa forma (sidebar, header…), para que las reglas apliquen igual.
+ */
+export function IconoLucide({ n, className, style }: { n: string; className?: string; style?: CSSProperties }) {
+  const interior = iconos[n] ?? iconos[alias[n] ?? ''];
+  if (!interior) return null;
+  return (
+    <svg
+      className={['lucide', `lucide-${n}`, className].filter(Boolean).join(' ')}
+      xmlns="http://www.w3.org/2000/svg"
+      width={24}
+      height={24}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={style}
+      dangerouslySetInnerHTML={{ __html: interior }}
+    />
+  );
+}
