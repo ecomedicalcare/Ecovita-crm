@@ -22,3 +22,10 @@ E en cursiva ligera (inclinada 10°), con el brazo al estilo Kuria y el punto de
 (Plus Jakarta Sans cursiva 600). Cuatro conceptos, cada uno en `-app.svg`, `-letra-clara.svg` y `-letra-oscura.svg`:
 **latido** (recomendado: un latido cruza la E y termina en el punto), **datos** (tres barras como gráfica),
 **red** (nodos conectados, el del medio encendido) y **destello** (brazo que sube con el punto brillando).
+
+## Ecognia — la marca original en otros estilos de letra (`ecognia-letra/`)
+Carlos descartó los conceptos de dibujo (`ecognia/`) y prefiere la marca original: la E sobre el degradado turquesa →
+índigo con el punto de luz. Variantes de letra, ya convertidas a trazos (no dependen de la fuente):
+**ornamental** (gótica, UnifrakturMaguntia, como la nº 3 de su referencia), **cursiva** (Playfair Display cursiva 700,
+como la nº 34), **romana** (Cormorant Garamond 700, como la nº 35) y **fina** (trazo fino, en la línea de la K de Kontab).
+Fuentes con licencia OFL (libres para uso comercial).
