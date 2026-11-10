@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { Boton, Icono, PestanasGoo, useTema } from '@/kit';
+import { MuestraBotones } from './MuestraBotones';
+import { MuestraCapas } from './MuestraCapas';
+import { MuestraTabla } from './MuestraTabla';
+
+/**
+ * Muestra del kit visual (solo superadmin): todas las piezas de crm-kit en una página, para comparar
+ * lado a lado con el CRM PHP en celular, tablet y escritorio, claro y oscuro. No es un módulo del CRM.
+ */
+export function PaginaKit() {
+  const { tema, alternar } = useTema();
+  const [seccion, setSeccion] = useState('botones');
+
+  return (
+    <div className="ck-page" style={{ padding: 0, minHeight: 0 }}>
+      <div className="ck-container">
+        <header className="ck-header">
+          <div>
+            <h1 className="ck-title">
+              <span className="ck-title__ico">
+                <Icono n="sparkles" />
+              </span>
+              Kit visual
+            </h1>
+            <p className="ck-sub">Piezas de crm-kit pasadas a React con el mismo HTML y CSS que el CRM. Solo para revisión.</p>
+          </div>
+          <div className="ck-actions">
+            <Boton variante="ghost" icono={tema === 'dark' ? 'sun' : 'moon'} onClick={alternar}>
+              {tema === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+            </Boton>
+          </div>
+        </header>
+
+        <PestanasGoo
+          etiqueta="Secciones del kit"
+          activa={seccion}
+          onCambiar={setSeccion}
+          pestanas={[
+            { valor: 'botones', etiqueta: 'Botones y controles', icono: 'sliders-horizontal', color: '#0d9488' },
+            { valor: 'tabla', etiqueta: 'Tabla y filtros', icono: 'table', color: '#2563eb', contador: 3 },
+            { valor: 'capas', etiqueta: 'Modal, panel y avisos', icono: 'layers', color: '#7c3aed', aviso: 'warn' },
+          ]}
+          paneles={{
+            botones: <MuestraBotones />,
+            tabla: <MuestraTabla />,
+            capas: <MuestraCapas />,
+          }}
+        />
+      </div>
+    </div>
+  );
+}

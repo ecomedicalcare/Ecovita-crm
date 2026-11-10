@@ -1,91 +1,37 @@
 @import 'tailwindcss';
+@import './kit/estilos/index.css';
+
+/* Modo oscuro igual que el CRM PHP: <html data-theme="dark"> (lo maneja kit/tema.ts). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Tokens de la línea gráfica (equivalen a las variables del CRM PHP: crm-kit.css / shell-glass.css).
- * Al portar cada pieza (CK.Goo, ck-btn, scroll sutil…) se agregan aquí y como componentes React.
+ * Colores de Tailwind enlazados a las variables del kit (--ck-*), para que las utilidades
+ * (bg-superficie, text-texto-suave…) cambien solas con el tema. Fuente de verdad: kit/estilos/.
  */
-@theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --color-marca: #0e7c86;
-  --color-marca-suave: #e0f2f3;
-  --color-fondo: #f4f7f9;
-  --color-superficie: #ffffff;
-  --color-borde: #e2e8f0;
-  --color-texto: #0f172a;
-  --color-texto-suave: #64748b;
-  --ease-rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --color-marca: #2bb3bf;
-    --color-marca-suave: #123b3f;
-    --color-fondo: #0b1220;
-    --color-superficie: #111a2b;
-    --color-borde: #1f2a3d;
-    --color-texto: #e2e8f0;
-    --color-texto-suave: #94a3b8;
-  }
-}
-:root[data-theme='dark'] {
-  --color-marca: #2bb3bf;
-  --color-marca-suave: #123b3f;
-  --color-fondo: #0b1220;
-  --color-superficie: #111a2b;
-  --color-borde: #1f2a3d;
-  --color-texto: #e2e8f0;
-  --color-texto-suave: #94a3b8;
+@theme inline {
+  --font-sans: var(--font-family-base);
+  --color-marca: #0d9488;
+  --color-marca-suave: color-mix(in srgb, #0d9488 12%, transparent);
+  --color-fondo: var(--ck-bg);
+  --color-superficie: var(--ck-card);
+  --color-suave: var(--ck-soft);
+  --color-borde: var(--ck-line);
+  --color-texto: var(--ck-text);
+  --color-texto-suave: var(--ck-muted);
+  --ease-rebote: var(--ck-spring);
 }
 
 html,
 body {
-  background: var(--color-fondo);
-  color: var(--color-texto);
+  background: var(--ck-bg);
+  color: var(--ck-text);
+  font-family: var(--font-family-base);
 }
 
-/* Scroll sutil: sin barra nativa en cajas internas (regla de la guía de diseño) */
+/* Scroll sutil: sin barra nativa en cajas internas (guía de diseño del CRM) */
 .scroll-sutil {
   scrollbar-width: none;
 }
 .scroll-sutil::-webkit-scrollbar {
   display: none;
-}
-
-/* Botón base, equivalente a ck-btn */
-@utility ck-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 0.75rem;
-  padding: 0.55rem 1rem;
-  font-weight: 600;
-  font-size: 0.875rem;
-  transition:
-    transform 0.25s var(--ease-rebote),
-    box-shadow 0.2s,
-    background-color 0.2s;
-  &:focus-visible {
-    outline: 2px solid var(--color-marca);
-    outline-offset: 2px;
-  }
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.35);
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
 }

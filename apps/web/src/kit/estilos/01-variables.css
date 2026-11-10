@@ -1,0 +1,214 @@
+/* Copia literal de assets/css/core/variables.css (CRM PHP, repo carcopilator), líneas 1-212. No editar reglas aquí sin cambiar también el origen. */
+
+/* ========================================
+   VARIABLES CSS - ECOMEDICC CRM
+   Archivo: css/core/variables.css
+   Versión: 2.0
+   ======================================== */
+
+:root {
+    /* === SIDEBAR === */
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 70px;
+    --sidebar-bg-start: #ffffff; /* ← CAMBIADO: ahora blanco, igual que .crm-content-header en modo claro (antes tenía el azul, que se movió a modo oscuro) */
+    --sidebar-bg-end: #ffffff;   /* ← CAMBIADO: mismo blanco — sin degradado en modo claro, plano como el header */
+    --sidebar-text: rgba(var(--sidebar-fg-rgb), 0.7); /* ← CAMBIADO: antes rgba(255,255,255,.7) fijo */
+    --sidebar-text-hover: rgb(var(--sidebar-fg-rgb)); /* ← CAMBIADO: antes #ffffff fijo */
+    --sidebar-active-bg: rgba(102, 126, 234, 0.2);
+    --sidebar-active-border: #667eea;
+    --sidebar-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --sidebar-z-index: 1000;
+
+    /* === SIDEBAR ROADMAP PHASES (alineadas con roadmap-ecomedicc) === */
+    --phase-live:  #00d4a8;   /* Implementado / En producción */
+    --phase-f1:    #3b8bff;   /* Fase 1 — Historia Clínica, Receta, Facturación */
+    --phase-f2:    #a855f7;   /* Fase 2 — ARS, Laboratorio, Inventario */
+    --phase-f3:    #f59e0b;   /* Fase 3 — PACS, Hospitalización */
+    --phase-f4:    #ef4444;   /* Fase 4 — IA, Telemedicina */
+
+    /* === SIDEBAR NOTIFICACIONES === */
+    --notif-urgente:    #ef4444;
+    --notif-lab:        #3b8bff;
+    --notif-ars:        #f59e0b;
+    --notif-info:       #00d4a8;
+
+    /* === SIDEBAR — color de texto/bordes translúcidos, según tema === */
+    --sidebar-fg-rgb: 30, 41, 59; /* modo claro: slate oscuro (texto legible sobre el sidebar blanco) */
+
+    /* === SIDEBAR PROGRESS BAR === */
+    --progress-height: 3px;
+    --progress-bg:     rgba(0, 0, 0, 0.06); /* ← CAMBIADO: antes rgba(255,255,255,.08) fijo, invisible sobre sidebar blanco */
+    --progress-fill:   linear-gradient(90deg, var(--phase-live) 0%, var(--phase-f1) 100%);
+
+    /* === SIDEBAR USER FOOTER === */
+    --user-avatar-size: 36px;
+    --user-footer-bg:   rgba(0, 0, 0, 0.25);
+    --user-status-online: #00d4a8;
+    
+    /* === COLORES PRINCIPALES === */
+    --primary: #0073e6;
+    --primary-dark: #005bb5;
+    --primary-light: #3396ff;
+    
+    --success: #28a745;
+    --success-dark: #218838;
+    --success-light: #48c774;
+    
+    --danger: #dc3545;
+    --danger-dark: #c82333;
+    --danger-light: #f86c6b;
+    
+    --warning: #ffc107;
+    --warning-dark: #e0a800;
+    --warning-light: #ffd454;
+    
+    --info: #17a2b8;
+    --info-dark: #138496;
+    --info-light: #3ec9d6;
+    
+    --purple: #6f42c1;
+    --purple-dark: #5a2d9f;
+    --purple-light: #8c68cd;
+    
+    /* === COLORES NEUTROS === */
+    --light: #f8f9fa;
+    --light-dark: #e9ecef;
+    --dark: #343a40;
+    --dark-light: #495057;
+    
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    
+    /* === FONDO Y TEXTO === */
+    --body-bg: #f5f7fa;
+    --text-primary: #333333;
+    --text-secondary: #6c757d;
+    --text-muted: #999999;
+    
+    /* === CONTENEDOR === */
+    --container-max-width: 1400px;
+    --container-padding: 30px;
+    --container-bg: transparent;
+    
+    /* === ESPACIADO === */
+    --spacing-xs: 5px;
+    --spacing-sm: 10px;
+    --spacing-md: 15px;
+    --spacing-lg: 20px;
+    --spacing-xl: 30px;
+    --spacing-2xl: 40px;
+    
+    /* === BORDES === */
+    --border-radius-sm: 4px;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --border-radius-xl: 16px;
+    --border-radius-full: 9999px;
+    
+    --border-width: 1px;
+    --border-color: #e5e7eb;
+    
+    /* === SOMBRAS === */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 2px 5px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-xl: 0 8px 25px rgba(0, 0, 0, 0.2);
+    --shadow-2xl: 0 20px 50px rgba(0, 0, 0, 0.3);
+    
+    /* === TRANSICIONES === */
+    --transition-fast: 0.15s ease;
+    --transition-base: 0.3s ease;
+    --transition-slow: 0.5s ease;
+    --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* === TIPOGRAFÍA === */
+    --font-family-base: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --font-family-mono: 'Courier New', Courier, monospace;
+    
+    --font-size-xs: 0.75rem;    /* 12px */
+    --font-size-sm: 0.875rem;   /* 14px */
+    --font-size-base: 1rem;     /* 16px */
+    --font-size-lg: 1.125rem;   /* 18px */
+    --font-size-xl: 1.25rem;    /* 20px */
+    --font-size-2xl: 1.5rem;    /* 24px */
+    --font-size-3xl: 1.875rem;  /* 30px */
+    --font-size-4xl: 2.25rem;   /* 36px */
+    
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-extrabold: 800;
+    
+    --line-height-tight: 1.25;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.75;
+    
+    /* === HEADER === */
+    --header-height: 70px;
+    --header-bg: #ffffff;
+    --header-border: var(--border-color);
+    --header-shadow: var(--shadow-sm);
+    
+    /* === FOOTER === */
+    --footer-bg: #343a40;
+    --footer-text: #ffffff;
+    --footer-height: auto;
+    
+    /* === Z-INDEX === */
+    --z-dropdown: 1000;
+    --z-sticky: 1020;
+    --z-fixed: 1030;
+    --z-modal-backdrop: 1040;
+    --z-modal: 1050;
+    --z-popover: 1060;
+    --z-tooltip: 1070;
+    --z-notification: 9999;
+    
+    /* === COLORES BASE === */
+    --white: #ffffff;
+    
+    /* === BADGES === */
+    --badge-radius: 12px;
+    --badge-padding: 2px 8px;
+    --badge-font-size: var(--font-size-xs);
+    
+    /* === TABLAS === */
+    --table-border: var(--border-color);
+    --table-header-bg: var(--gray-50);
+    --table-hover-bg: var(--gray-50);
+    --table-stripe-bg: var(--gray-50);
+    
+    /* === FORMULARIOS === */
+    --input-bg: #ffffff;
+    --input-border: var(--border-color);
+    --input-border-focus: var(--primary);
+    --input-text: var(--text-primary);
+    --input-placeholder: var(--text-muted);
+    --input-height: 40px;
+    --input-padding: 10px 15px;
+    --input-radius: var(--border-radius-md);
+    
+    /* === BOTONES === */
+    --btn-height: 40px;
+    --btn-padding: 10px 20px;
+    --btn-radius: var(--border-radius-md);
+    --btn-font-size: var(--font-size-base);
+    --btn-font-weight: var(--font-weight-semibold);
+    
+    /* === RESPONSIVE BREAKPOINTS === */
+    --breakpoint-xs: 320px;
+    --breakpoint-sm: 576px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 992px;
+    --breakpoint-xl: 1200px;
+    --breakpoint-2xl: 1400px;
+}

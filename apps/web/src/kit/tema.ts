@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react';
+
+/**
+ * Tema claro/oscuro: misma lógica que assets/js/theme-toggle.js del CRM PHP (ThemeManager), con las
+ * mismas claves de localStorage, así que la preferencia se comparte con el CRM si están en el mismo dominio.
+ *  1. Si el usuario cambió a mano → se respeta.
+ *  2. Si no, desde las 18:00 → oscuro.
+ *  3. Si no, el guardado o el del sistema.
+ * Cada minuto: ≥18:00 → oscuro; antes de las 6:00 → claro (solo si no es manual).
+ */
+export type Tema = 'light' | 'dark';
+
+const CLAVE_TEMA = 'user-theme-preference';
+const CLAVE_MANUAL = 'user-theme-manual';
+const HORA_OSCURO = 18;
+
+const leer = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const guardar = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    // almacenamiento bloqueado: el tema igual se aplica
+  }
+};
+
+const temaSistema = (): Tema =>
+  window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+const esManual = () => leer(CLAVE_MANUAL) === 'true';
+
+function temaInicial(): Tema {
+  const guardado = leer(CLAVE_TEMA) as Tema | null;
+  if (esManual() && guardado) return guardado;
+  if (new Date().getHours() >= HORA_OSCURO) return 'dark';
+  return guardado ?? temaSistema();
+}
+
+let actual: Tema = 'light';
+
+export function aplicarTema(tema: Tema, manual = false) {
+  if (tema === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
+  actual = tema;
+  guardar(CLAVE_TEMA, tema);
+  if (manual) guardar(CLAVE_MANUAL, 'true');
+  window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: tema, isManual: manual } }));
+}
+
+/** Arranca el tema antes de pintar la app (llamar una vez en main.tsx). */
+export function iniciarTema() {
+  aplicarTema(temaInicial());
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!esManual()) aplicarTema(e.matches ? 'dark' : 'light');
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key === CLAVE_TEMA && (e.newValue === 'dark' || e.newValue === 'light')) aplicarTema(e.newValue);
+  });
+  window.setInterval(() => {
+    if (esManual()) return;
+    const hora = new Date().getHours();
+    if (hora >= HORA_OSCURO && actual === 'light') aplicarTema('dark');
+    if (hora < 6 && actual === 'dark') aplicarTema('light');
+  }, 60_000);
+}
+
+export const alternarTema = () => aplicarTema(actual === 'dark' ? 'light' : 'dark', true);
+export const temaActual = () => actual;
+
+/** Hook: devuelve el tema actual y se actualiza con el evento `themechange`. */
+export function useTema() {
+  const [tema, setTema] = useState<Tema>(actual);
+  useEffect(() => {
+    const al = (e: Event) => setTema((e as CustomEvent<{ theme: Tema }>).detail.theme);
+    window.addEventListener('themechange', al);
+    return () => window.removeEventListener('themechange', al);
+  }, []);
+  return { tema, alternar: alternarTema };
+}

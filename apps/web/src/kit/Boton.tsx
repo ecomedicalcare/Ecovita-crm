@@ -1,34 +1,69 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { Icono } from './Icono';
 
 /**
- * Botón del kit visual: equivale a `ck-btn` del CRM PHP (assets/css/components/crm-kit.css).
- * Variantes iguales a las del CRM: primary, soft, ghost; tamaño sm.
- * Regla: ningún módulo escribe botones con estilos sueltos; usa este componente.
+ * Botones del kit: generan las mismas clases que el CRM PHP (crm-kit.css §2).
+ *   <Boton variante="primary" icono="plus">Nuevo</Boton>   → .ck-btn.ck-btn--primary
+ *   <BotonIcono icono="pencil" tono="danger" etiqueta="Borrar" />   → .ck-iconbtn.ck-iconbtn--danger
+ * Regla: ningún módulo dibuja botones con estilos propios.
  */
-type Variante = 'primary' | 'soft' | 'ghost' | 'base';
+export type VarianteBoton = 'primary' | 'ghost' | 'soft' | 'ok' | 'warn' | 'danger' | 'danger-ghost';
 
-const VARIANTES: Record<Variante, string> = {
-  primary: 'bg-marca text-white',
-  soft: 'bg-marca-suave text-marca',
-  ghost: 'bg-transparent text-texto-suave hover:bg-marca-suave/60',
-  base: 'border border-borde bg-superficie',
-};
-
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variante?: Variante;
-  pequeno?: boolean;
-  cargando?: boolean;
+interface PropsBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variante?: VarianteBoton;
+  tamano?: 'sm' | 'lg';
+  icono?: string;
+  /** Equivale a `.is-busy` (semitransparente y sin clics mientras guarda). */
+  ocupado?: boolean;
+  children?: ReactNode;
 }
 
-export function Boton({ variante = 'base', pequeno, cargando, disabled, className = '', children, ...resto }: Props) {
+export const clasesBoton = (variante: VarianteBoton = 'ghost', tamano?: 'sm' | 'lg', ocupado?: boolean) =>
+  ['ck-btn', `ck-btn--${variante}`, tamano && `ck-btn--${tamano}`, ocupado && 'is-busy'].filter(Boolean).join(' ');
+
+export function Boton({ variante, tamano, icono, ocupado, className = '', children, type = 'button', ...resto }: PropsBoton) {
+  return (
+    <button type={type} className={`${clasesBoton(variante, tamano, ocupado)} ${className}`} aria-busy={ocupado || undefined} {...resto}>
+      {icono && <Icono n={icono} />}
+      {children}
+    </button>
+  );
+}
+
+/** Enlace con aspecto de botón (`<a class="ck-btn">`). */
+export function BotonEnlace({
+  variante,
+  tamano,
+  icono,
+  className = '',
+  children,
+  ...resto
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { variante?: VarianteBoton; tamano?: 'sm' | 'lg'; icono?: string }) {
+  return (
+    <a className={`${clasesBoton(variante, tamano)} ${className}`} {...resto}>
+      {icono && <Icono n={icono} />}
+      {children}
+    </a>
+  );
+}
+
+interface PropsBotonIcono extends ButtonHTMLAttributes<HTMLButtonElement> {
+  icono: string;
+  /** Texto para lectores de pantalla y tooltip (obligatorio: el botón solo tiene ícono). */
+  etiqueta: string;
+  tono?: 'ok' | 'warn' | 'danger';
+}
+
+export function BotonIcono({ icono, etiqueta, tono, className = '', type = 'button', ...resto }: PropsBotonIcono) {
   return (
     <button
-      type="button"
-      disabled={disabled || cargando}
-      className={`ck-btn ${VARIANTES[variante]} ${pequeno ? 'px-3 py-1 text-xs' : ''} ${className}`}
+      type={type}
+      className={`ck-iconbtn ${tono ? `ck-iconbtn--${tono}` : ''} ${className}`}
+      aria-label={etiqueta}
+      title={etiqueta}
       {...resto}
     >
-      {children}
+      <Icono n={icono} />
     </button>
   );
 }

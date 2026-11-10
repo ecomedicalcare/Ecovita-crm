@@ -1,0 +1,122 @@
+/* Copia literal de assets/css/core/variables.css (CRM PHP, repo carcopilator), líneas 213-333 (tema oscuro y tokens modernos). No editar reglas aquí sin cambiar también el origen. */
+
+
+/* ========================================
+   TEMA OSCURO
+   ======================================== */
+[data-theme="dark"] {
+    /* Colores invertidos */
+    --body-bg: #0f172a;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    
+    --container-bg: transparent;
+    
+    /* Componentes */
+    --header-bg: #1e293b;
+    --header-border: rgba(255, 255, 255, 0.1);
+    --header-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    
+    --footer-bg: #1e293b;
+    
+    /* Inputs */
+    --input-bg: #1e293b;
+    --input-border: rgba(255, 255, 255, 0.1);
+    --input-text: var(--text-primary);
+    --input-placeholder: var(--text-muted);
+    
+    /* Tablas */
+    --table-border: rgba(255, 255, 255, 0.1);
+    --table-header-bg: rgba(255, 255, 255, 0.03);
+    --table-hover-bg: rgba(255, 255, 255, 0.05);
+    --table-stripe-bg: rgba(255, 255, 255, 0.02);
+    
+    /* Bordes */
+    --border-color: rgba(255, 255, 255, 0.1);
+    
+    /* Sidebar oscuro más intenso */
+    --sidebar-bg-start: #1a2f4d; /* ← CAMBIADO: ahora el azul (antes era el de modo claro) — ver nota de swap más abajo */
+    --sidebar-bg-end: #0f1f33;
+    --sidebar-fg-rgb: 255, 255, 255; /* ← NUEVO: en oscuro el texto/bordes translúcidos vuelven a ser blancos, como el diseño original */
+    --progress-bg: rgba(255, 255, 255, 0.08); /* ← NUEVO: valor original, para el sidebar navy */
+    
+    /* Superficies del tema oscuro */
+    --dark-card: #1e293b;
+    --dark-surface: #334155;
+    --dark-hover: #475569;
+    --dark-border: rgba(255, 255, 255, 0.1);
+    --dark-text: #f1f5f9;
+    --dark-text-secondary: #94a3b8;
+}
+
+/* ========================================
+   UTILIDADES DE VARIABLES
+   ======================================== */
+
+/* Variables CSS personalizables por JavaScript */
+.custom-sidebar-width {
+    --sidebar-width: var(--custom-width, 260px);
+}
+
+.custom-sidebar-collapsed-width {
+    --sidebar-collapsed-width: var(--custom-collapsed-width, 70px);
+}
+
+/* ========================================
+   TOKENS MODERNOS — NUEVO (2026-10-05)
+   Glass · neumorfismo ligero · interfaz flotante.
+   Fuente de verdad para todos los módulos. Agenda los consume
+   mediante alias --ag-* (ver agenda-modal.css, sección 10).
+   ======================================== */
+:root {
+    --border-radius-2xl: 24px;
+    --border-radius-3xl: 28px;
+
+    /* Glass */
+    --glass-bg:        rgba(255, 255, 255, 0.72);
+    --glass-bg-strong: rgba(255, 255, 255, 0.90);
+    --glass-border:    rgba(255, 255, 255, 0.70);
+    --glass-highlight: rgba(255, 255, 255, 0.60);   /* luz superior interior */
+    --glass-blur:      14px;
+
+    /* Neumorfismo ligero (sombras de baja opacidad: es un toque, no un estilo completo) */
+    --neu-base:                #f1f4f9;
+    --shadow-neu-raised:       3px 3px 8px rgba(148, 163, 184, 0.30), -3px -3px 8px rgba(255, 255, 255, 0.90);
+    --shadow-neu-raised-hover: 4px 4px 10px rgba(148, 163, 184, 0.36), -4px -4px 10px rgba(255, 255, 255, 0.95);
+    --shadow-neu-inset:        inset 2px 2px 5px rgba(148, 163, 184, 0.28), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+
+    /* Elevación flotante (sombra teñida con el azul de marca, no negro puro) */
+    --shadow-float:       0 10px 28px -12px rgba(0, 115, 230, 0.22), 0 2px 6px rgba(16, 24, 40, 0.05);
+    --shadow-float-hover: 0 18px 38px -14px rgba(0, 115, 230, 0.32), 0 4px 10px rgba(16, 24, 40, 0.07);
+    --shadow-float-modal: 0 28px 70px -18px rgba(15, 23, 42, 0.38), 0 4px 12px rgba(15, 23, 42, 0.08);
+
+    /* Fondo aurora (manchas muy suaves ancladas arriba; no se repite) */
+    --aurora:
+        radial-gradient(900px 460px at 6% -4%,  rgba(51, 150, 255, 0.12), transparent 62%),
+        radial-gradient(760px 420px at 96% 0%,  rgba(168, 85, 247, 0.08), transparent 60%);
+}
+
+[data-theme="dark"] {
+    --glass-bg:        rgba(30, 41, 59, 0.72);
+    --glass-bg-strong: rgba(30, 41, 59, 0.92);
+    --glass-border:    rgba(255, 255, 255, 0.08);
+    --glass-highlight: rgba(255, 255, 255, 0.06);
+
+    --neu-base:                #26334a;
+    --shadow-neu-raised:       3px 3px 8px rgba(0, 0, 0, 0.45), -2px -2px 6px rgba(255, 255, 255, 0.035);
+    --shadow-neu-raised-hover: 4px 4px 10px rgba(0, 0, 0, 0.50), -3px -3px 8px rgba(255, 255, 255, 0.045);
+    --shadow-neu-inset:        inset 2px 2px 5px rgba(0, 0, 0, 0.50), inset -2px -2px 5px rgba(255, 255, 255, 0.04);
+
+    --shadow-float:       0 12px 30px -12px rgba(0, 0, 0, 0.60), 0 2px 6px rgba(0, 0, 0, 0.30);
+    --shadow-float-hover: 0 20px 40px -14px rgba(0, 0, 0, 0.70), 0 4px 10px rgba(0, 0, 0, 0.35);
+    --shadow-float-modal: 0 30px 80px -20px rgba(0, 0, 0, 0.70), 0 4px 12px rgba(0, 0, 0, 0.40);
+
+    --aurora:
+        radial-gradient(900px 460px at 6% -4%,  rgba(51, 150, 255, 0.10), transparent 62%),
+        radial-gradient(760px 420px at 96% 0%,  rgba(168, 85, 247, 0.07), transparent 60%);
+}
+
+/* ========================================
+   FIN DE VARIABLES
+   ======================================== */

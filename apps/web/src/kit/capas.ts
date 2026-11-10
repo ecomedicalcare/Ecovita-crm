@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState } from 'react';
+
+/**
+ * Pila de capas abiertas (paneles y modales), igual que crm-kit.js:
+ * - Esc cierra solo la de arriba (salvo que haya un SweetAlert abierto: ese maneja su propio Esc).
+ * - Mientras haya alguna abierta, la página no se desplaza (overflow hidden en <html>).
+ * - Al cerrar, el foco vuelve a donde estaba antes de abrir.
+ */
+type Capa = { cerrar: () => void };
+const pila: Capa[] = [];
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !pila.length) return;
+    if (document.querySelector('.swal2-container')) return;
+    e.preventDefault();
+    pila[pila.length - 1]!.cerrar();
+  });
+}
+
+/** Registra una capa mientras `abierta` sea true. `cerrar` se llama al pulsar Esc si está arriba. */
+export function useCapa(abierta: boolean, cerrar: () => void) {
+  const cerrarRef = useRef(cerrar);
+  cerrarRef.current = cerrar;
+
+  useEffect(() => {
+    if (!abierta) return;
+    const capa: Capa = { cerrar: () => cerrarRef.current() };
+    const previo = document.activeElement as HTMLElement | null;
+    pila.push(capa);
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      const i = pila.indexOf(capa);
+      if (i >= 0) pila.splice(i, 1);
+      if (!pila.length) document.documentElement.style.overflow = '';
+      try {
+        previo?.focus?.({ preventScroll: true });
+      } catch {
+        // el elemento ya no existe
+      }
+    };
+  }, [abierta]);
+}
+
+/**
+ * Mantiene montado el contenido 260 ms después de cerrar para que se vea la animación de salida
+ * (el CRM pone `hidden` con setTimeout de 260 ms). Devuelve [montado, visible(.is-open)].
+ */
+export function useTransicionCapa(abierta: boolean): [boolean, boolean] {
+  const [montado, setMontado] = useState(abierta);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (abierta) {
+      setMontado(true);
+      const raf = requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true)));
+      return () => cancelAnimationFrame(raf);
+    }
+    setVisible(false);
+    const t = window.setTimeout(() => setMontado(false), 260);
+    return () => window.clearTimeout(t);
+  }, [abierta]);
+
+  return [montado, visible];
+}

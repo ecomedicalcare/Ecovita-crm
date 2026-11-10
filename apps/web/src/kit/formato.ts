@@ -1,0 +1,80 @@
+/**
+ * Formato de números, dinero y fechas: igual que crm-kit.js (CK.nf, money, fecha, fechaHora, corta, hace…).
+ * Locale es-DO, como el CRM PHP.
+ */
+export const REDUCIDO =
+  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+export const nf = (n: number | string | null | undefined, dec?: number) =>
+  Number(n || 0).toLocaleString(
+    'es-DO',
+    dec == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: dec, maximumFractionDigits: dec },
+  );
+
+export const money = (n: number | string | null | undefined) =>
+  n == null || n === ''
+    ? '—'
+    : 'RD$ ' + Number(n).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** 'AAAA-MM-DD' o 'AAAA-MM-DD HH:MM:SS' → Date (hora local), o null. */
+export function parseDT(s: string | null | undefined): Date | null {
+  if (!s) return null;
+  const t = String(s);
+  const d = new Date(t.length === 10 ? `${t}T00:00:00` : t.replace(' ', 'T'));
+  return isNaN(d.getTime()) ? null : d;
+}
+
+export const fecha = (s: string | null | undefined) => {
+  const d = parseDT(s);
+  return d ? d.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+};
+
+export const fechaHora = (s: string | null | undefined) => {
+  const d = parseDT(s);
+  return d
+    ? d.toLocaleString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : '—';
+};
+
+export const corta = (s: string | null | undefined) => {
+  const d = parseDT(s);
+  return d ? d.toLocaleDateString('es-DO', { day: 'numeric', month: 'short' }).replace('.', '') : '—';
+};
+
+/** «ahora mismo», «hace 5 min», «hoy», «ayer», «mañana», «en 3 días», «hace 2 meses»… */
+export function hace(s: string | null | undefined): string {
+  const d = parseDT(s);
+  if (!d) return '';
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  const dia = new Date(d);
+  dia.setHours(0, 0, 0, 0);
+  const dd = Math.round((hoy.getTime() - dia.getTime()) / 864e5);
+  if (dd === 0) {
+    const seg = (Date.now() - d.getTime()) / 1000;
+    if (String(s).length > 10 && seg >= 0 && seg < 3600) return seg < 90 ? 'ahora mismo' : `hace ${Math.floor(seg / 60)} min`;
+    return 'hoy';
+  }
+  if (dd === 1) return 'ayer';
+  if (dd === -1) return 'mañana';
+  if (dd < 0) return `en ${-dd} días`;
+  if (dd < 30) return `hace ${dd} días`;
+  if (dd < 365) {
+    const m = Math.round(dd / 30);
+    return `hace ${m}${m === 1 ? ' mes' : ' meses'}`;
+  }
+  const a = Math.round(dd / 365);
+  return `hace ${a}${a === 1 ? ' año' : ' años'}`;
+}
+
+export const iniciales = (s: string | null | undefined) =>
+  String(s || '')
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((x) => x.charAt(0).toUpperCase())
+    .join('') || '·';
+
+/** Colores de texto de Chart.js según el tema (CK.chartTxt). */
+export const chartTxt = () =>
+  document.documentElement.getAttribute('data-theme') === 'dark' ? '#94a3b8' : '#64748b';

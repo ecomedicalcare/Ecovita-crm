@@ -1,0 +1,19 @@
+/**
+ * Kit visual del CRM (equivale a window.CK de crm-kit.js + los estilos de crm-kit.css y variables.css).
+ * Importar siempre desde '@/kit'. Ficha y lista de paridad: docs/modulos/kit.md.
+ */
+export * from './formato';
+export * from './tema';
+export { Icono } from './Icono';
+export { Boton, BotonEnlace, BotonIcono, clasesBoton, type VarianteBoton } from './Boton';
+export { Modal } from './Modal';
+export { Panel } from './Panel';
+export { Avisos, toast, confirmar, type TipoAviso } from './avisos';
+export { Pestanas, type Pestana } from './Pestanas';
+export { PestanasGoo, type PestanaGoo } from './goo/PestanasGoo';
+export { Paginacion } from './Paginacion';
+export { Autocompletar } from './Autocompletar';
+export { MenuContextual, abrirMenu, type ItemMenu } from './Menu';
+export { Contador, Interruptor, Segmentado, FilasCargando, FilaVacia, FilaError, Vacio, type OpcionSeg } from './piezas';
+export { useScrollHint } from './useScrollHint';
+export { useCapa } from './capas';

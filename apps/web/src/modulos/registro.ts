@@ -15,6 +15,8 @@ export interface Modulo {
   etiqueta: string;
   grupo: GrupoMenu;
   permiso?: Permiso;
+  /** Solo para superadmin (herramientas internas como la muestra del kit). */
+  soloSuperadmin?: boolean;
   Pagina: LazyExoticComponent<ComponentType>;
 }
 
@@ -37,5 +39,13 @@ export const MODULOS: Modulo[] = [
     grupo: 'Módulos clínicos',
     permiso: 'puede_ver_pacientes',
     Pagina: cargar(() => import('./pacientes/PaginaPacientes'), 'PaginaPacientes'),
+  },
+  {
+    clave: 'kit',
+    ruta: '/kit',
+    etiqueta: 'Kit visual',
+    grupo: 'Administración',
+    soloSuperadmin: true,
+    Pagina: cargar(() => import('./kit/PaginaKit'), 'PaginaKit'),
   },
 ];
