@@ -67,7 +67,7 @@ propios: usa estas piezas. Origen: repo `carcopilator`.
 ### Reparto de lo que no es global
 - Validadores de formularios concretos (`validarFormularioCita`, `validarFormularioLogin`, `validarCambioContrasena`, `validarMensajeRecordatorio`) → se migran con Agenda, Login y Perfil, usando los validadores compartidos.
 - Hojas de `main.css` propias de un módulo (`citas`, `calendar`, `dashboard`, `modal-crear-cita`, `modal-calendar-day`, `gestionar-usuarios`, `papelera-*`, `ver-logs`, `ver-papelera-logs`, `perfil`, `pacientes`, `historia-clinica`, `certificados`, `medicos`) → con su módulo.
-- Hojas del marco (`layout`, `sidebar`, `sidebar-responsive`, `header`, `footer`, `shell-glass`, `layout-guard`) → kit-3.
+- Hojas del marco (`layout`, `sidebar`, `sidebar-responsive`, `header`, `footer`, `shell-glass`, `shell-v2`, `layout-guard`) → kit-3.
 
 ### `admin.js`: sin uso en el CRM actual (verificado con búsqueda en todo el repo)
 - `#exportBtn/#exportDropdown`: ninguna página los tiene. `tr[data-fecha]`: ninguna tabla (Configuración usa `div[data-fecha]`, no le afecta).
@@ -80,20 +80,32 @@ propios: usa estas piezas. Origen: repo `carcopilator`.
 - Playwright (celular/escritorio, claro/oscuro): sin ancho de más ni errores; correo y teléfono inválidos muestran su
   mensaje al salir del campo; contador «40 caracteres restantes» con 80/120; Enter envía el login.
 
-## Ronda kit-3 · *shell*
-- [ ] `includes/crm-shell.php` (menú: grupos, permisos, palabras clave de búsqueda)
-- [ ] `includes/sidebar.php` + `shell-glass.css` (barra lateral, colapsada, roadmap, usuario)
-- [ ] `includes/header-crm.php` + `header.css` (encabezado, buscador, tema, notificaciones, perfil)
-- [ ] `includes/footer.php` + `footer.css`
-- [ ] `crm-nav.js`: píldora del menú, `scrollSutil`, precarga de enlaces, barra de progreso, atajos de teclado
+## Ronda kit-3 · marco (sidebar, header, footer, navegación) — en curso
+Se divide en tres partes. Origen actualizado a la **Ronda 62** del CRM.
 
-## Cómo se verificó la kit-1
-- `variables.css` y `crm-kit.css`: las partes de `apps/web/src/kit/estilos/` unidas son **idénticas byte a byte** al
-  original (`diff`).
-- Íconos: el mismo diccionario del CRM (`ICONOS` + `ALIAS`, 431 íconos), copiado con `tools/extraer-iconos.mjs`.
-- Página `/kit` (solo superadmin) con todas las piezas, probada con Playwright en celular, tablet y escritorio, claro y
-  oscuro: sin ancho de más ni errores; autocompletar con teclado, menú ⋯ (Esc lo cierra), paginación, modal (Esc,
-  bloqueo de scroll), panel, los cinco tipos de aviso y confirmación con foco en «Cancelar».
+### kit-3a · permisos y menú ✅
+- [x] Catálogo de permisos (126), alias, herencia y áreas → `tools/extraer-permisos.mjs` (ejecuta `includes/permisos_catalogo.php`)
+- [x] Reglas de `tienePermiso()` (superadmin, alias, herencia, Gestión de usuarios solo superadmin) en `packages/shared`, usadas por API y web
+- [x] Catálogo de módulos y menú lateral (35 módulos, 6 secciones, submenús, fases, palabras de búsqueda) → `tools/extraer-menu.mjs` (ejecuta `includes/crm-shell.php`)
+- [x] Imágenes del CRM desde su dirección pública: `urlCrm()` (comprobado: `https://ecomedicc.do/images/logo.png` responde 200)
+
+### kit-3b · barra lateral
+- [ ] `includes/sidebar.php` + `sidebar.css` + `sidebar-responsive.css` + `shell-glass.css`: marca (logos claro/oscuro, abierto/colapsado, nombre comercial y RNC), grupos y submenús, «Sin acceso», módulos F2/F3 con vista previa, favoritos, mini-perfil con foto, «Nueva cita», roadmap, fijado/colapsado, anclas `data-tour`
+- [ ] Contadores del menú con color por urgencia (`obtenerContadoresSidebar`, 23 consultas; caché 5 min) → endpoint de la API
+- [ ] Datos de la clínica (`obtenerDatosClinicaSidebar` / `crmClinica`, tabla `configuracion_clinica`, caché 10 min) → endpoint
+- [ ] Script de antes de pintar: tema, estado del menú y preferencias (`data-shell="v2"`, `data-pal`, `data-side`, `data-density`, `data-container`, `data-current`, `data-motion`, `data-glass`) y la capa `.crm-bg-flow`
+
+### kit-3c · encabezado, pie, navegación y «Personalizar»
+- [ ] `includes/header-crm.php` + `header.css`: título y sección, buscador de módulos (⌘K, palabras clave), clima, reloj, notificaciones, interruptor de tema, perfil; fijo con vidrio al bajar (`html.crm-hdr-stuck`, Ronda 61b)
+- [ ] **Ronda 61 · «Minimal azul»:** `shell-v2.css` (paletas Cielo/Marca/Salvia/Sereno/Clásico marino, corriente de fondo, header y footer integrados, **vidrio en los contenedores del kit**, sidebar azul marino, densidad, contenedor fluido/encajado, efectos)
+- [ ] **Ronda 61 · panel «Personalizar»:** `crm-prefs.js` (tema, paleta, sidebar, densidad, contenedor, efectos; localStorage `crmPrefs`) + `includes/crm-prefs.php` y `preferencias-actions.php` (tabla `usuario_preferencias`, una fila JSON por usuario, lista blanca) → endpoint de la API que lee y guarda **la misma tabla** (la preferencia se comparte con el CRM)
+- [ ] `includes/footer.php` + `footer.css`
+- [ ] `crm-nav.js`: píldora del menú, `scrollSutil`, barra de progreso, atajos de teclado (G + letra, panel de atajos); la precarga de enlaces no aplica en la SPA
+- [ ] `core/layout.css`, `core/layout-guard.css`
+- [ ] Esfera de Eco en el header → con el módulo Eco (fase 8)
+
+### Fuera del marco (van con su módulo)
+- Ronda 62: dashboard según el rol (`includes/dash-perfil.php`), accesos rápidos con íconos líquidos y «Ver como» del administrador → módulo Dashboard.
 
 ## Convenciones que salen del kit
 - **Capa `crm`:** todo el CSS del CRM va en `@layer crm` (entre el reset de Tailwind y sus utilidades). Sin la capa, el

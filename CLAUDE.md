@@ -11,9 +11,17 @@
   Tablas nuevas, solo con un script en `sql/NNN-*.sql` idempotente (`CREATE TABLE IF NOT EXISTS`).
 - Mismos permisos que el PHP (`puede_*` de la tabla `permisos`; `superadmin` = todos): `conAuth('puede_…')` en cada
   endpoint y `permiso` en `apps/web/src/modulos/registro.ts`.
+- **Diseño unificado (regla de Carlos):** todo el CRM usa el mismo kit; cada pieza (pestañas, botones, contenedores,
+  tablas, modales…) se ve igual en todos los módulos y **solo cambia el color de acento del módulo**. Si un módulo del PHP
+  tiene una variante distinta (p. ej. las pestañas de la Agenda), no se copia: se usa la pieza del kit. Ver
+  `docs/flujo-migracion.md` §1b. Las pestañas son siempre `PestanasGoo` (estilo de Configuraciones).
+- Imágenes del CRM (logos, fotos): mientras convivan se muestran desde `https://ecomedicc.do` con `urlCrm()` de
+  `apps/web/src/lib/crm.ts`; no se copian.
 - Diseño: la línea gráfica del CRM y `docs/guia-diseno-modulos.md` del repo PHP, siempre con el kit `apps/web/src/kit/`
   (nada de estilos sueltos): pestañas liquid, `ck-btn`, scroll sin barra nativa, nada que dependa del mouse en táctil,
   celular/tablet/escritorio, claro y oscuro.
 - Ramas: nunca trabajar en `main` (= lo publicado). Cada ronda en `modulo/<clave>` con PR hacia `main`; al fusionar se
   despliega solo. Antes de cada commit: `npm run verificar`. Al terminar un módulo, actualiza `docs/modulos/README.md`.
+- Antes de cada ronda, trae lo último del CRM (`git pull` en carcopilator) y vuelve a correr `tools/extraer-*.mjs`:
+  el CRM sigue cambiando mientras se migra.
 - Nunca subas `.env`, claves, SQL con datos ni nada de pacientes. Para desarrollo, una base con datos ficticios.

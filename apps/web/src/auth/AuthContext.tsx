@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Login2faPendiente, LoginRequest, LoginResponse, Permiso, UsuarioSesion } from '@ecovita/shared';
+import { tienePermiso, type Login2faPendiente, type LoginRequest, type LoginResponse, type PermisoPedido, type UsuarioSesion } from '@ecovita/shared';
 import { api, refrescar, tokens } from '@/lib/api';
 
 type Estado = 'cargando' | 'autenticado' | 'anonimo';
@@ -9,7 +9,7 @@ interface AuthValor {
   usuario: UsuarioSesion | null;
   entrar: (datos: LoginRequest) => Promise<'ok' | '2fa'>;
   salir: () => Promise<void>;
-  puede: (p: Permiso) => boolean;
+  puede: (p: PermisoPedido) => boolean;
 }
 
 const AuthCtx = createContext<AuthValor | null>(null);
@@ -56,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [aplicar]);
 
   const valor = useMemo<AuthValor>(
-    () => ({ estado, usuario, entrar, salir, puede: (p) => !!usuario?.permisos.includes(p) }),
+    () => ({ estado, usuario, entrar, salir, puede: (p) => !!usuario && tienePermiso(usuario.permisos, usuario.rol, p) }),
     [estado, usuario, entrar, salir],
   );
 

@@ -1,8 +1,8 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import type { Permiso } from '@ecovita/shared';
+import type { PermisoPedido } from '@ecovita/shared';
 import { useAuth } from './AuthContext';
 
-export function RequireAuth({ permiso, soloSuperadmin }: { permiso?: Permiso; soloSuperadmin?: boolean }) {
+export function RequireAuth({ permiso, soloSuperadmin }: { permiso?: PermisoPedido; soloSuperadmin?: boolean }) {
   const { estado, puede, usuario } = useAuth();
   const loc = useLocation();
 

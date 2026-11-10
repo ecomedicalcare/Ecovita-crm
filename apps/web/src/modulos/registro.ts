@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import type { Permiso } from '@ecovita/shared';
+import type { PermisoPedido } from '@ecovita/shared';
 
 /**
  * Registro central de módulos: de aquí salen las rutas (main.tsx) y el menú lateral (Layout.tsx).
@@ -14,7 +14,7 @@ export interface Modulo {
   ruta: string;
   etiqueta: string;
   grupo: GrupoMenu;
-  permiso?: Permiso;
+  permiso?: PermisoPedido;
   /** Solo para superadmin (herramientas internas como la muestra del kit). */
   soloSuperadmin?: boolean;
   Pagina: LazyExoticComponent<ComponentType>;
