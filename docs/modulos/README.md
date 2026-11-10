@@ -23,7 +23,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | 4 | Reporte de salud (`reporte_salud`) | 5 | 1 | ⬜ | — |
 | 4 | Empresas (`empresas`) | 8 | 10 | ⬜ | — |
 | 5 | PACS Imágenes Médicas (`pacs`) | 18 | 44 | ⬜ | — |
-| 6 | Facturación (`facturacion`) | 4 | 8 | ⬜ | — |
+| 6 | Facturación (`facturacion`) | 4 | 8 | 🔁 no se migra: se rehace como Ventas con e-CF ([plan](../plan-modulos-nuevos.md)) | — |
 | 6 | Ítems (`item`) | 10 | 35 | ⬜ | — |
 | 6 | Inventario (`inventario`) | 9 | 20 | ⬜ | — |
 | 6 | Panel financiero (`finanzas`) | 4 | — | ⬜ | — |
@@ -36,6 +36,9 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | 7 | Dashboard (`dashboard`) | 4 | 5 | ⬜ (hoy solo un saludo) | — |
 | 7 | Centro de ayuda (`ayuda`) | 1 | — | ⬜ | — |
 | 7 | Privacidad y términos (`privacidad`) | 1 | — | ⬜ | — |
-| 7 | Compatibilidad PHP (`compatibilidad_php`) | 5 | 5 | ❌ no se migra (es propio del PHP) | — |
+| 7 | Compatibilidad PHP (`compatibilidad_php`) | 5 | 5 | 🔁 al final, rehecho como «Diagnóstico del sistema» de Ecovita ([plan](../plan-modulos-nuevos.md)) | — |
 | 8 | Eco IA + Guía (`eco`) | 45 | 16 | ⬜ | — |
 | 9 | Crons (`cron-*.php`) | 7 | — | ⬜ | — |
+
+## Módulos nuevos (no existen en el CRM PHP)
+Ventas, Compras, Tesorería, Caja chica, Contabilidad ampliada, Fiscal (perfil tributario, NCF, e-CF, calendario, reportes DGII), Nómina, Maestros, Reportes reestructurados y API e integraciones: ver [`../plan-modulos-nuevos.md`](../plan-modulos-nuevos.md).
