@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { precargarModulos } from '@/modulos/registro';
+import { Aparicion } from './Aparicion';
 import { BarraLateral } from './barra/BarraLateral';
 import { Encabezado } from './encabezado/Encabezado';
 import { ProveedorBarra } from './estado';
@@ -15,6 +17,8 @@ import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
 export function Marco() {
   const datos = useDatosMarco();
   useEffect(() => escucharNavegacion(), []);
+  // Carga única: al entrar al sistema se descargan todas las pantallas, así cada módulo abre al instante
+  useEffect(() => precargarModulos(), []);
   return (
     <DatosMarcoCtx.Provider value={datos}>
       <ProveedorBarra>
@@ -23,7 +27,9 @@ export function Marco() {
           <div className="crm-main-content">
             <Encabezado />
             <main className="min-w-0 p-4 md:p-6">
-              <Outlet />
+              <Aparicion>
+                <Outlet />
+              </Aparicion>
             </main>
             <Pie />
           </div>

@@ -1,0 +1,29 @@
+/* ═══════════════════════════════════════════════════════════════
+   Aparición sutil de cada pantalla — PROPIO DE ECOVITA (pedido de Carlos).
+   Al abrir un módulo, sus contenedores emergen uno tras otro: suben 10 px, ganan nitidez y opacidad en 0,46 s,
+   con 55 ms entre uno y otro (marco/Aparicion.tsx pone la clase y el orden en --eco-i).
+   Respeta «Movimiento» apagado en Personalizar y «reducir movimiento» del sistema.
+   ═══════════════════════════════════════════════════════════════ */
+.eco-aparece {
+    animation: ecoAparece .46s cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(var(--eco-i, 0) * 55ms);
+}
+@keyframes ecoAparece {
+    from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+    to   { opacity: 1; transform: none; filter: none; }
+}
+html[data-motion="off"] .eco-aparece { animation: none; }
+@media (prefers-reduced-motion: reduce) { .eco-aparece { animation: none; } }
+
+/* Mientras una pantalla se descarga por primera vez (antes de la precarga): un esqueleto quieto que respira */
+.eco-esqueleto { display: grid; gap: 14px; padding: 4px 0; }
+.eco-esqueleto i {
+    display: block; height: 18px; border-radius: 10px;
+    background: color-mix(in srgb, var(--ck-ink, #0f172a) 7%, transparent);
+    animation: ecoRespira 1.4s ease-in-out infinite;
+}
+.eco-esqueleto i:nth-child(1) { width: 34%; height: 26px; }
+.eco-esqueleto i:nth-child(2) { width: 100%; height: 120px; border-radius: 16px; }
+.eco-esqueleto i:nth-child(3) { width: 100%; height: 220px; border-radius: 16px; }
+@keyframes ecoRespira { 50% { opacity: .55; } }
+html[data-motion="off"] .eco-esqueleto i { animation: none; }

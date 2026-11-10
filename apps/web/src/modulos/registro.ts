@@ -1,4 +1,4 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { createElement, lazy, type ComponentType } from 'react';
 import type { PermisoPedido } from '@ecovita/shared';
 
 /**
@@ -16,12 +16,36 @@ export interface Modulo {
   permiso?: PermisoPedido;
   /** Solo para superadmin (herramientas internas como la muestra del kit, que no está en el menú: se abre en /kit). */
   soloSuperadmin?: boolean;
-  Pagina: LazyExoticComponent<ComponentType>;
+  Pagina: ComponentType;
 }
 
-// Cada pantalla se descarga solo cuando se abre (carga diferida): la web inicial sigue siendo liviana.
-const cargar = <T extends Record<string, ComponentType>>(importar: () => Promise<T>, nombre: keyof T) =>
-  lazy(() => importar().then((m) => ({ default: m[nombre] as ComponentType })));
+/**
+ * Cada pantalla va en su propio archivo (la web inicial sigue siendo liviana), pero NO se descarga al abrirla:
+ * precargarModulos() las baja todas una sola vez, en segundo plano, apenas se entra al sistema. Así cada módulo
+ * abre al instante, sin «Cargando…».
+ */
+const importadores: (() => Promise<unknown>)[] = [];
+const cargar = <T extends Record<string, ComponentType>>(importar: () => Promise<T>, nombre: keyof T): ComponentType => {
+  let lista: ComponentType | null = null;
+  const traer = () => importar().then((m) => (lista = m[nombre] as ComponentType));
+  importadores.push(traer);
+  const Perezosa = lazy(() => traer().then((c) => ({ default: c })));
+  // Ya descargada (precarga): se dibuja directo, sin pasar por el esqueleto ni un cuadro en blanco
+  return function Pagina() {
+    return createElement(lista ?? Perezosa);
+  };
+};
+
+let precargado = false;
+/** Descarga todas las pantallas registradas (una vez por sesión del navegador). */
+export function precargarModulos() {
+  if (precargado) return;
+  precargado = true;
+  const bajar = () => importadores.forEach((imp) => void imp().catch(() => undefined));
+  const ric = (window as Window & { requestIdleCallback?: (fn: () => void) => number }).requestIdleCallback;
+  if (ric) ric(bajar);
+  else window.setTimeout(bajar, 200);
+}
 
 export const MODULOS: Modulo[] = [
   {
