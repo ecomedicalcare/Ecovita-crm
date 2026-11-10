@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { Op, QueryTypes } from 'sequelize';
 import { sequelize } from '../db';
-import { PERMISOS, ROLES_TOTALES, type Permiso, type UsuarioSesion, type LoginResponse } from '@ecovita/shared';
+import { PERMISOS, esSuperAdmin, resolverPermisos, type Permiso, type UsuarioSesion, type LoginResponse } from '@ecovita/shared';
 import { modelos } from '@/models';
 import type { AdminUser } from '@/models/AdminUser';
 import { env } from '../env';
@@ -12,16 +12,15 @@ export const COOKIE_REFRESH = 'eco_rt';
 
 /** Lee los permisos `puede_*` del usuario (superadmin = todos), como `cargarPermisos()` en PHP. */
 export async function permisosDe(user: AdminUser): Promise<Permiso[]> {
-  if ((ROLES_TOTALES as readonly string[]).includes(user.rol)) return [...PERMISOS];
+  if (esSuperAdmin(user.rol)) return [...PERMISOS];
   // SELECT * a propósito: el PHP crea columnas `puede_*` nuevas sobre la marcha (perm_asegurar_columnas),
   // así que una columna que aún no exista se toma como «sin permiso» en vez de romper la consulta.
   const filas = await sequelize().query<Record<string, unknown>>(
     'SELECT * FROM permisos WHERE admin_user_id = ? LIMIT 1',
     { replacements: [user.id], type: QueryTypes.SELECT },
   );
-  const datos = filas[0];
-  if (!datos) return [];
-  return PERMISOS.filter((p) => Number(datos[p]) === 1);
+  // Misma regla que el CRM: columnas que falten heredan del permiso viejo (perm_herencia)
+  return resolverPermisos(filas[0], user.rol);
 }
 
 export function usuarioSesion(user: AdminUser, permisos: Permiso[]): UsuarioSesion {

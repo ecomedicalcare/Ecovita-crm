@@ -1,31 +1,45 @@
 /**
- * Columnas `puede_*` de la tabla `permisos` del CRM PHP (una fila por `admin_user_id`).
- * El catálogo completo vive en `includes/permisos_catalogo.php`; se agregan aquí a medida que se migra cada módulo.
+ * Permisos: mismo catálogo y mismas reglas que el CRM PHP (includes/permisos_catalogo.php + permisos.php › tienePermiso).
+ * El catálogo se genera con tools/extraer-permisos.mjs ejecutando el código del CRM (126 permisos).
  */
-export const PERMISOS = [
-  'puede_ver_dashboard',
-  'puede_ver_citas',
-  'puede_crear_citas',
-  'puede_editar_citas',
-  'puede_eliminar_citas',
-  'puede_ver_pacientes',
-  'puede_crear_pacientes',
-  'puede_editar_pacientes',
-  'puede_eliminar_pacientes',
-  'puede_ver_medicos',
-  'puede_ver_historia_clinica',
-  'puede_ver_certificados',
-  'puede_ver_indicaciones',
-  'puede_ver_evaluaciones',
-  'puede_ver_documentos_legales',
-  'puede_ver_empresas',
-  'puede_ver_pacs',
-  'puede_ver_items',
-  'puede_ver_reportes',
-  'puede_ver_contabilidad',
-] as const;
+import { ALIAS_PERMISOS, HERENCIA_PERMISOS, PERMISOS } from './permisos.generado.js';
+
+export { ALIAS_PERMISOS, CATALOGO_PERMISOS, GRUPOS_PERMISOS, HERENCIA_PERMISOS, PERMISOS } from './permisos.generado.js';
 
 export type Permiso = (typeof PERMISOS)[number];
 
-/** Roles con acceso total, igual que en el CRM PHP. */
+/** Nombres que se pueden pedir: los del catálogo, los alias viejos y «Gestión de usuarios» (solo superadmin). */
+export type PermisoPedido = Permiso | 'puede_ver_configuracion' | 'puede_crear_reportes' | 'puede_editar_reportes' | 'puede_gestionar_usuarios';
+
+/** Roles con acceso total, igual que esSuperAdmin() en el CRM. */
 export const ROLES_TOTALES = ['superadmin'] as const;
+export const esSuperAdmin = (rol: string | null | undefined) => rol === 'superadmin';
+
+/**
+ * Permisos efectivos de un usuario a partir de su fila de la tabla `permisos` (como cargarPermisos + tienePermiso):
+ * superadmin → todos; si la columna de un permiso nuevo aún no existe, vale lo que vale el permiso del que hereda.
+ */
+export function resolverPermisos(fila: Record<string, unknown> | null | undefined, rol: string): Permiso[] {
+  if (esSuperAdmin(rol)) return [...PERMISOS];
+  if (!fila) return [];
+  return PERMISOS.filter((p) => {
+    if (p in fila) return Number(fila[p]) === 1;
+    const padre = HERENCIA_PERMISOS[p];
+    return padre !== undefined && padre in fila && Number(fila[padre]) === 1;
+  });
+}
+
+/**
+ * ¿Tiene el permiso? = tienePermiso() del CRM: superadmin siempre; «Gestión de usuarios» solo superadmin
+ * (aunque la columna esté en 1); los nombres viejos se traducen con los alias.
+ */
+export function tienePermiso(permisos: readonly string[], rol: string | null | undefined, pedido: PermisoPedido): boolean {
+  if (esSuperAdmin(rol)) return true;
+  if (pedido === 'puede_gestionar_usuarios') return false;
+  const real = ALIAS_PERMISOS[pedido] ?? pedido;
+  return permisos.includes(real);
+}
+
+/** ¿Tiene alguno? = tieneAlgunPermiso() del CRM. */
+export const tieneAlgunPermiso = (permisos: readonly string[], rol: string | null | undefined, pedidos: readonly PermisoPedido[]) =>
+  pedidos.some((p) => tienePermiso(permisos, rol, p));
