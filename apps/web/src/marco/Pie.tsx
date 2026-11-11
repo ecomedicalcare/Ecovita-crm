@@ -85,7 +85,7 @@ export function Pie() {
                 !logoRoto && <img src={logoO(pie.logo, MARCA.icono)} alt="" className="eco-footer__logo" loading="lazy" onError={() => setLogoRoto(true)} />
               ) : (
                 <>
-                  <img src={MARCA.icono} alt="" className="eco-footer__logo eco-solo-claro" />
+                  <img src={MARCA.letra} alt="" className="eco-footer__logo eco-solo-claro" />
                   <img src={MARCA.letraOscuro} alt="" className="eco-footer__logo eco-solo-oscuro" />
                 </>
               )}

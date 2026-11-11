@@ -52,3 +52,29 @@ html[data-theme="dark"] .eco-footer__logo.eco-solo-oscuro { border-radius: 0; bo
   margin-left: auto; font: 600 .68rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 6px; border-radius: 6px;
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent); opacity: .7;
 }
+
+/* ════════════════════════════════════════
+   Menú lateral compacto (pedido de Carlos): ítems, íconos y títulos más pequeños para que quepan más módulos.
+   Solo con mouse (pantallas de escritorio); en táctil se quedan los tamaños cómodos para el dedo.
+   ════════════════════════════════════════ */
+@media (hover: hover) and (pointer: fine) {
+  .crm-sidebar.crm-sidebar {
+    --sidebar-item-height: 32px; --sidebar-icon-box: 26px; --sidebar-icon-size: 15px; --sb-fs: .79rem;
+  }
+  .crm-sidebar .crm-nav-item { min-height: 0; margin-top: 0; margin-bottom: 0; column-gap: 8px; }
+  html[data-shell="v2"][data-density] .crm-sidebar .crm-nav-item { min-height: 0; padding-top: 0; padding-bottom: 0; }
+  .crm-sidebar .crm-nav-separator { font-size: 9px; padding-top: 8px; padding-bottom: 3px; }
+  .crm-sidebar .badge-count { font-size: .62rem; min-width: 18px; height: 16px; padding: 0 5px; }
+
+  /* Barra de desplazamiento visible y fina, que se puede arrastrar con el mouse */
+  .crm-sidebar .crm-nav {
+    scrollbar-width: thin; scrollbar-color: rgba(var(--sidebar-fg-rgb), .28) transparent;
+  }
+  .crm-sidebar .crm-nav::-webkit-scrollbar { display: block; width: 8px; }
+  .crm-sidebar .crm-nav::-webkit-scrollbar-track { background: transparent; }
+  .crm-sidebar .crm-nav::-webkit-scrollbar-thumb {
+    background: rgba(var(--sidebar-fg-rgb), .26); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box;
+  }
+  .crm-sidebar .crm-nav::-webkit-scrollbar-thumb:hover { background-color: rgba(var(--sidebar-fg-rgb), .45); }
+  .crm-sidebar .crm-nav-thumb { display: none; }
+}

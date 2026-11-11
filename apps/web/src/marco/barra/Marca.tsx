@@ -39,7 +39,7 @@ export function Marca({ clinica }: { clinica: DatosClinica | null }) {
       </div>
       <div className="crm-sidebar-collapsed">
         <span className="crm-logo-box crm-logo-box--collapsed" style={cajaCol}>
-          <img src={logoO(c.logoColapsado, MARCA.icono)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--light" />
+          <img src={logoO(c.logoColapsado, MARCA.letra)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--light" />
           <img src={logoO(c.logoColapsadoBlanco, MARCA.letraOscuro)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--dark" />
         </span>
       </div>
