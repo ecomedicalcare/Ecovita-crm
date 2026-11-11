@@ -1,25 +1,31 @@
 # Flujo de migración del CRM (PHP → React + Next.js)
 
-Objetivo: **el mismo sistema, igual por fuera y en lo que hace, reescrito con la tecnología nueva**, ordenado para que
-cualquier desarrollador pueda darle soporte. Este documento es la regla para todas las rondas de migración.
+Objetivo: **el mismo sistema en lo que hace, reestructurado con la tecnología nueva** (React + Next.js, el kit de
+Ecognia), ordenado para que cualquier desarrollador pueda darle soporte. Este documento es la regla para todas las rondas.
 
-## 1 · Qué significa "migrar tal cual"
+## 1 · Qué significa migrar (regla de Carlos, desde la marca Ecognia)
 
-| Se conserva igual | Se rehace (mejor) |
+**Se preservan todas las funciones; el estilo y el orden de cada acción se pueden rehacer.** Cada módulo se
+reestructura: no se copia la pantalla del PHP, se diseña de nuevo con el kit, pero no puede faltar nada de lo que hace.
+
+| Se preserva siempre (no puede faltar nada) | Se puede rehacer (mejor) |
 |---|---|
-| Lo que el usuario ve: diseño, colores, pestañas liquid, botones, iconos, textos, orden de campos, modo claro/oscuro, responsive | Cómo está hecho por dentro: en PHP una pantalla mezcla HTML, SQL y JS en un archivo de miles de líneas; aquí se separa en capas pequeñas |
-| Lo que hace: cada acción, validación, cálculo, PDF, aviso, permiso y regla de negocio | El JS de `assets/js/*.js` se reescribe como componentes y *hooks* de React, no se copia |
-| Los datos: misma base MySQL, mismas tablas y columnas | Las consultas pasan a Sequelize con tipos; nada de SQL armado con texto |
+| **Cada función:** cada acción, botón, filtro, validación, cálculo, PDF, correo, aviso, permiso, atajo y regla de negocio | **El estilo:** la pantalla se diseña con el kit de Ecognia (no se copian el CSS ni las variantes visuales del PHP) |
+| **Los datos:** misma base MySQL, mismas tablas y columnas, mismos resultados | **El orden y el flujo de cada acción:** dónde está cada botón, en qué pestaña, en qué paso de un asistente, cómo se agrupan los campos, si algo va en un modal o en un panel |
+| **Los permisos** `puede_*` del PHP en cada pantalla y en cada endpoint | **Los textos de la interfaz**, si quedan más claros (sin cambiar lo que significan) |
+| **Los formatos de salida** que otros usan: PDF, correos, archivos para la DGII o el banco, enlaces públicos | Cómo está hecho por dentro: capas pequeñas, componentes y *hooks* de React, Sequelize con tipos |
 
-**No se copia código línea por línea.** Se migra el **comportamiento**: cada acción del PHP queda en una lista
-(sección 5) y se marca cuando la versión nueva hace exactamente lo mismo.
+**No se copia código ni pantalla línea por línea.** Se migra el **comportamiento**: cada función del PHP queda en la
+lista de paridad de la ficha (sección 5) y se marca cuando la versión nueva la hace, aunque sea en otro lugar o con otro
+orden. Si una función se mueve (otra pestaña, otro menú), la ficha dice dónde quedó. Si algo se decide quitar, solo con
+el OK de Carlos y anotado en «Diferencias aceptadas».
 
 ## 1b · Diseño unificado: un solo kit para todo el CRM (regla de Carlos)
 
 - **Cada pieza visual se ve y se comporta igual en todos los módulos:** pestañas, botones, tarjetas, contenedores
   (misma profundidad: borde, sombra, vidrio), tablas, filtros, modales, paneles, avisos. **Lo único que cambia por módulo
   es el color de acento** (`--ck-acc` del módulo y `--tc` de cada pestaña), igual que hace el CRM.
-- **«Tal cual» aplica al comportamiento, no a las variantes visuales.** Si un módulo del CRM PHP tiene una versión
+- **Lo que se preserva es el comportamiento, no las variantes visuales.** Si un módulo del CRM PHP tiene una versión
   distinta de una pieza común, **no se copia**: se usa la pieza del kit con el color del módulo. Ejemplo: las pestañas de
   vista de la Agenda (Día/Semana/Mes…, pastilla clara con rayita y contenedor transparente) pasan al estilo común de las
   pestañas de Configuraciones (pestañas líquidas `PestanasGoo`: contenedor con profundidad y pastilla sólida del color).
