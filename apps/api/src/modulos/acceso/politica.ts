@@ -1,4 +1,5 @@
 import { cfg, cfgBool, cfgNum, cfgTexto } from './config';
+import { marcaPropia } from '../marco/marcaPropia';
 
 /**
  * Políticas de acceso = seg_politica() de includes/auth_seguridad.php (Configuraciones › Seguridad), con los mismos
@@ -73,12 +74,14 @@ export function requisitosPassword(p: Politica): Record<string, [string, number 
   return r;
 }
 
-/** Nombre y logos de la clínica para las pantallas de acceso (login.php / auth_layout.php). */
+/**
+ * Nombre de la clínica y logos para las pantallas de acceso (login.php / auth_layout.php). Los logos son los de la
+ * marca propia de la empresa (Configuración › Logo y empresa); vacíos = la web muestra la marca Ecognia.
+ */
 export async function marcaAcceso() {
   const nombre = (await cfgTexto('clinic_name', 'ECOMEDICC')) || 'ECOMEDICC';
-  const logo = (await cfgTexto('clinic_logo_path', '')) || 'images/logoadmin.png';
-  const blanco = (await cfgTexto('clinic_logo_white_path', '')) || logo;
-  return { nombre, logo, logoBlanco: blanco };
+  const m = await marcaPropia();
+  return { nombre, logo: m?.icono ?? '', logoBlanco: m?.iconoBlanco ?? '' };
 }
 
 export { cfg };

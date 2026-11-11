@@ -1,0 +1,14 @@
+{
+  "name": "Ecognia",
+  "short_name": "Ecognia",
+  "description": "CRM clínico con finanzas e inteligencia artificial",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1530",
+  "theme_color": "#0EA5A4",
+  "icons": [
+    { "src": "/marca/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/marca/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/marca/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

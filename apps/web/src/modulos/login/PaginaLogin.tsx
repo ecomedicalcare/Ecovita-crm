@@ -9,6 +9,7 @@ import { FormSolicitud } from './FormSolicitud';
 import { FondoAcceso, PanelMarca } from './Marca';
 import { AvisoAcceso, calma, useAviso, useEcg } from './piezas';
 import { aplicarTemaAcceso, useHojaAcceso } from './useHojaAcceso';
+import { tituloPestana } from '@/marco/marca';
 
 /**
  * Pantalla de acceso = login.php (Ronda 21 «panel dividido», Ronda 31 paneles que cambian de lado) + login.js.
@@ -29,11 +30,11 @@ export function PaginaLogin() {
   const codigo = params.get('ok') ?? params.get('error') ?? '';
   const inicial = MENSAJES[codigo];
   const { aviso, avisar, limpiar } = useAviso(inicial ? { tipo: inicial[0], msg: inicial[1], n: 0 } : null);
-  useHojaAcceso('au-body au-body--login', `Acceso — ${cfg?.clinica.nombre ?? 'ECOMEDICC'}`);
+  useHojaAcceso('au-body au-body--login', tituloPestana('Acceso'));
 
   useEffect(() => {
     void pedirConfig().then(setCfg).catch(() => setCfg({
-      clinica: { nombre: 'ECOMEDICC', logo: 'images/logoadmin.png', logoBlanco: 'images/logoadmin.png' },
+      clinica: { nombre: 'ECOMEDICC', logo: '', logoBlanco: '' },
       registroAbierto: false, captcha: { tipo: '', sitekey: '' }, req: {}, confianzaDias: 0, form: '', recaptchaRecuperar: '', resetMinutos: 30,
     }));
   }, []);
@@ -109,7 +110,7 @@ export function PaginaLogin() {
     <>
       <FondoAcceso />
       <main className="au-shell" id="auShell" data-vista={vista} ref={shell}>
-        <PanelMarca nombre={nombre} logoBlanco={cfg?.clinica.logoBlanco ?? 'images/logoadmin.png'} ecg={ecg.ref} />
+        <PanelMarca nombre={nombre} logoBlanco={cfg?.clinica.logoBlanco ?? ''} ecg={ecg.ref} />
         <section className="au-panel">
           {cfg?.registroAbierto && (
             <div className="au-seg" role="tablist" aria-label="Elegir acción">

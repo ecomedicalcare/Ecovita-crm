@@ -1,9 +1,11 @@
 import { QueryTypes } from 'sequelize';
 import type { DatosClinica } from '@ecovita/shared';
 import { sequelize } from '@/lib/db';
+import { marcaPropia } from './marcaPropia';
 
 /**
  * Marca de la clínica para la barra lateral = obtenerDatosClinicaSidebar() de includes/sidebar.php.
+ * Los logos ya no salen de los del CRM: son los de la marca propia (marcaPropia.ts) o, vacíos, la marca Ecognia.
  * Mismos valores por defecto, misma cadena de respaldo de logos y caché de 10 minutos
  * (en el CRM la caché vive en la sesión; aquí en memoria del proceso, porque es igual para todos).
  */
@@ -70,6 +72,13 @@ export async function datosClinica(): Promise<DatosClinica> {
   if (d.logoSidebar === '') d.logoSidebar = d.logo;
   if (d.logoSidebarBlanco === '') d.logoSidebarBlanco = d.logoBlanco !== '' ? d.logoBlanco : d.logoSidebar;
   if (d.logoColapsadoBlanco === '') d.logoColapsadoBlanco = d.logoColapsado;
+
+  // Logos: los de la empresa si los subió en Ecognia (marca_*); si no, vacíos y la web muestra la marca Ecognia.
+  const m = await marcaPropia();
+  d.logoSidebar = m?.logo ?? '';
+  d.logoSidebarBlanco = m?.logoBlanco ?? '';
+  d.logoColapsado = m?.icono ?? '';
+  d.logoColapsadoBlanco = m?.iconoBlanco ?? '';
 
   const { logo: _logo, logoBlanco: _blanco, ...datos } = d;
   cache = { datos, hasta: Date.now() + TTL_MS };
