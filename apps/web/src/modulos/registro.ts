@@ -65,6 +65,12 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./perfil/PaginaPerfil'), 'PaginaPerfil'),
   },
   {
+    clave: 'perfil-usuario',
+    ruta: '/perfil/:id',
+    soloSuperadmin: true,
+    Pagina: cargar(() => import('./perfil/admin/PaginaUsuario'), 'PaginaUsuario'),
+  },
+  {
     clave: 'kit',
     ruta: '/kit',
     soloSuperadmin: true,

@@ -3,6 +3,7 @@ import type { HistorialPerfil } from '@ecovita/shared';
 import { Boton, Icono, Vacio, toast } from '@/kit';
 import { ErrorApi } from '@/lib/api';
 import { exportarHistorial, leerHistorial, type Filtros } from '../api';
+import { useBasePerfil } from '../base';
 import { fechaHora } from '../formato';
 
 /** Historial de actividad (últimos 200) con filtros por módulo y fechas; exportar a CSV y Excel con esos filtros. */
@@ -13,20 +14,21 @@ const ICONOS: [string, string][] = [
 const iconoAccion = (a: string) => ICONOS.find(([k]) => a.toLowerCase().includes(k))?.[1] ?? 'clipboard-list';
 
 export function Historial({ version }: { version: number }) {
+  const base = useBasePerfil();
   const [f, setF] = useState<Filtros>({ modulo: '', desde: '', hasta: '' });
   const [h, setH] = useState<HistorialPerfil | null>(null);
   const [exportando, setExportando] = useState<'' | 'csv' | 'xls'>('');
 
   useEffect(() => {
     const ctrl = new AbortController();
-    leerHistorial(f, ctrl.signal).then(setH).catch(() => undefined);
+    leerHistorial(base, f, ctrl.signal).then(setH).catch(() => undefined);
     return () => ctrl.abort();
-  }, [f, version]);
+  }, [base, f, version]);
 
   const exportar = async (formato: 'csv' | 'xls') => {
     setExportando(formato);
     try {
-      await exportarHistorial(f, formato);
+      await exportarHistorial(base, f, formato);
     } catch (e) {
       toast('error', e instanceof ErrorApi ? e.message : 'No se pudo exportar.');
     }

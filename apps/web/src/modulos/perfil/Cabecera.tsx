@@ -9,10 +9,10 @@ import { fechaHora } from './formato';
  * Cabecera de Mi perfil (perfil.php › pf-hero): foto o iniciales, nombre, usuario, rol, estado, último acceso y la píldora
  * «Eco IA / Sin Eco IA» según puede_usar_eco.
  */
-export function Cabecera({ d }: { d: DatosPerfil }) {
+export function Cabecera({ d, children }: { d: DatosPerfil; children?: React.ReactNode }) {
   const { puede } = useAuth();
   const u = d.usuario;
-  const eco = puede('puede_usar_eco');
+  const eco = d.admin ? d.admin.eco : puede('puede_usar_eco'); // perfil ajeno: sus permisos, no los tuyos
   return (
     <header className="ck-card eco-pf-hero">
       <div className="eco-pf-hero__foto">
@@ -38,6 +38,7 @@ export function Cabecera({ d }: { d: DatosPerfil }) {
           </span>
         </div>
       </div>
+      {children}
     </header>
   );
 }

@@ -1,0 +1,21 @@
+/* Perfil de otra persona (superadministrador): volver, Administrar cuenta y resumen de permisos. */
+.eco-pf-hero__volver { align-self: flex-start; margin-left: auto; }
+.eco-pf-admin li > .ck-btn { flex-shrink: 0; }
+@media (max-width: 30rem) {
+  .eco-pf-admin li { flex-wrap: wrap; }
+  .eco-pf-admin .eco-pf-lista__txt { flex: 1 1 calc(100% - 3.5rem); }
+  .eco-pf-admin li > .ck-btn { margin-left: auto; }
+}
+
+.eco-pf-permisos { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.eco-pf-perm {
+  --k: var(--ck-acc); padding: .9rem 1rem; display: grid; gap: .35rem; align-content: start; min-width: 0;
+  border-top: 3px solid var(--k); transition: transform .18s ease, box-shadow .18s ease;
+}
+@media (hover: hover) and (pointer: fine) { .eco-pf-perm:hover { transform: translateY(-2px); } }
+.eco-pf-perm header { display: flex; align-items: center; gap: .5rem; justify-content: space-between; }
+.eco-pf-perm header b { font-size: .88rem; color: var(--ck-text); overflow-wrap: anywhere; }
+.eco-pf-perm ul { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: .25rem; }
+.eco-pf-perm li { display: flex; gap: .4rem; align-items: baseline; font-size: .78rem; color: var(--ck-text); overflow-wrap: anywhere; }
+.eco-pf-perm li .ico, .eco-pf-perm li svg { color: var(--k); flex-shrink: 0; }
+.eco-pf-perm.is-vacia { opacity: .62; }

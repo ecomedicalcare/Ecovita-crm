@@ -42,6 +42,8 @@ export interface DatosPerfil {
   seguridad: SeguridadPerfil;
   /** Requisitos de contraseña de Configuraciones › Seguridad (para el medidor). */
   requisitos: Record<string, [string, number | boolean]>;
+  /** Solo en el perfil de otra persona (superadministrador): límite propio de dispositivos y el de la organización. */
+  admin?: { limiteCuenta: number | null; limiteDefecto: number; conLimite: boolean; eco: boolean };
 }
 
 export const datosPerfilSchema = z.object({
@@ -51,6 +53,36 @@ export const datosPerfilSchema = z.object({
   passwordActual: z.string().max(200).optional(),
 });
 export type DatosPerfilEntrada = z.infer<typeof datosPerfilSchema>;
+
+/** Roles del CRM (admin_users.rol). */
+export const ROLES_USUARIO = { superadmin: 'Superadministrador', admin: 'Administrador', editor: 'Editor', visor: 'Visor' } as const;
+
+/** Datos de otra persona que edita el superadministrador (incluye el rol; no pide contraseña). */
+export const datosUsuarioSchema = datosPerfilSchema.omit({ passwordActual: true }).extend({
+  rol: z.enum(['superadmin', 'admin', 'editor', 'visor']).optional(),
+});
+
+/** Acciones del superadministrador sobre otra cuenta (perfil.php?id=X). */
+export const accionUsuarioSchema = z.discriminatedUnion('accion', [
+  z.object({ accion: z.literal('quitar_2fa') }),
+  z.object({ accion: z.literal('password_temporal'), password: z.string().max(200), confirmar: z.string().max(200) }),
+  z.object({ accion: z.literal('enviar_enlace') }),
+  z.object({ accion: z.literal('forzar_cambio') }),
+  z.object({ accion: z.literal('desbloquear') }),
+  z.object({ accion: z.literal('estado'), activo: z.boolean() }),
+  z.object({ accion: z.literal('limite'), limite: z.string().max(3) }),
+  z.object({ accion: z.literal('cerrar_sesiones') }),
+  z.object({ accion: z.literal('olvidar_dispositivos') }),
+]);
+export type AccionUsuario = z.infer<typeof accionUsuarioSchema>;
+
+/** Resumen de permisos de otra persona: por grupo y sección, cuántos tiene de cuántos. */
+export interface PermisosResumen {
+  rol: string;
+  total: number;
+  activos: number;
+  secciones: { clave: string; nombre: string; color: string; grupo: string; activos: string[]; total: number }[];
+}
 
 /** Resultado de una acción del perfil. `ir` = la cuenta se bloqueó por fallos: hay que salir al login. */
 export type RespuestaPerfil =

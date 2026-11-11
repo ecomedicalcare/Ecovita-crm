@@ -134,11 +134,11 @@ export function exportar(registros: RegistroActividad[], formato: 'csv' | 'xls')
   );
 }
 
-export async function logExportar(uid: number, formato: 'csv' | 'xls', p: Peticion) {
+export async function logExportar(actor: number, uid: number, formato: 'csv' | 'xls', p: Peticion) {
   try {
     await sequelize().query(
       "INSERT INTO activity_logs (admin_user_id, accion, modulo, descripcion, ip_address, user_agent) VALUES (:uid, 'exportar', 'sistema', :d, :ip, :ua)",
-      { replacements: { uid, d: `Exportó historial de actividad a ${formato === 'csv' ? 'CSV' : 'Excel'} (usuario #${uid})`, ip: p.ip, ua: p.ua.slice(0, 500) } },
+      { replacements: { uid: actor, d: `Exportó historial de actividad a ${formato === 'csv' ? 'CSV' : 'Excel'} (usuario #${uid})`, ip: p.ip, ua: p.ua.slice(0, 500) } },
     );
   } catch {
     /* sin registro */
