@@ -18,8 +18,13 @@ Copiar este archivo como `docs/modulos/<clave>.md` al empezar el módulo.
 | Pantalla | `apps/web/src/modulos/<clave>/…` |
 | Registro | entrada `<clave>` en `apps/web/src/modulos/registro.ts` |
 
+## Reestructuración (qué cambió de lugar o de orden)
+- …
+
 ## Lista de paridad
-Una línea por cada cosa que el usuario puede ver o hacer. Se marca solo cuando se probó contra el PHP con los mismos datos.
+Una línea por cada función que el usuario puede ver o hacer en el PHP. Nada puede faltar; el estilo y el orden pueden
+cambiar (regla de Carlos). Si una función queda en otro lugar, se anota dónde («→ pestaña X», «→ menú de la fila»).
+Se marca solo cuando se probó contra el PHP con los mismos datos.
 
 ### Pantallas y pestañas
 - [ ] …
