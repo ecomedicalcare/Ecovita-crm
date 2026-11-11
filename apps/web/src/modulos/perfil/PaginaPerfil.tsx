@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import type { DatosPerfil } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
@@ -14,7 +14,7 @@ import { useAccion } from './useAccion';
 
 /**
  * Mi perfil = perfil.php (tu propio perfil), reestructurado en pestañas del kit: Resumen · Mis datos · Seguridad ·
- * Actividad. Los permisos y el perfil de otra persona (superadmin) llegan en perfil-3 (allá solo se ven en esa vista). Ficha: docs/modulos/perfil.md.
+ * Actividad. El perfil de otra persona (superadmin, con Permisos) es admin/PaginaUsuario (/perfil/:id). Ficha: docs/modulos/perfil.md.
  * Si el rol exige la verificación en dos pasos y falta, el login trae aquí (?configurar_2fa=1#security).
  */
 const ACENTO = '#4f46e5';
@@ -49,6 +49,9 @@ export function PaginaPerfil() {
     return () => ctrl.abort();
   }, [version]);
 
+  // Enlaces del CRM (perfil.php?id=X) → /perfil/X (solo superadministrador; la ruta lo exige)
+  const ajeno = params.get('id');
+  if (ajeno && Number(ajeno) !== usuario?.id && usuario?.rol === 'superadmin') return <Navigate to={`/perfil/${ajeno}`} replace />;
   if (error && !d) return <Vacio icono="user-x" titulo="No se pudo cargar tu perfil" detalle={error} error />;
   if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
 

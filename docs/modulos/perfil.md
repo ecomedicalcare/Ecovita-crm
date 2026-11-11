@@ -33,7 +33,7 @@
   obligatorio «configurar 2FA» del login).
 - **perfil-2:** Sesiones y dispositivos, intentos fallidos, puntaje de seguridad, Permisos, Actividad (gráfica, filtros,
   exportar CSV y Excel).
-- **perfil-3:** vista de otra persona con todas las acciones del superadministrador (junto con el módulo Usuarios).
+- **perfil-3:** vista de otra persona con todas las acciones del superadministrador. ✅
 
 ## perfil-1 ✅
 - API: `GET/PUT /api/perfil`, `POST /api/perfil/password`, `POST /api/perfil/2fa` (`iniciar` · `confirmar` · `desactivar` ·
@@ -59,13 +59,29 @@
 - Diferencias aceptadas: la ubicación por IP muestra la que el CRM ya guardó (`ubicacion_cache`); Ecognia no consulta
   servicios externos con la IP. La pestaña Permisos del CRM solo existe al ver a otra persona: va en perfil-3.
 
+## perfil-3 ✅
+- Perfil de otra persona en `/perfil/:id` (solo superadministrador; `perfil?id=X` del CRM redirige ahí; tu propia
+  cuenta vuelve a Mi perfil). En el menú cuenta como «Usuarios». Pestañas: Resumen · Datos (con el rol) · Seguridad ·
+  Permisos (solo aquí) · Actividad.
+- Seguridad reordenada: su estado (2FA, contraseña, fallos) → «Administrar cuenta» (contraseña temporal, enlace,
+  forzar cambio, desbloquear, quitar 2FA, cerrar sus sesiones, olvidar sus dispositivos, activar/desactivar) y
+  «Dispositivos a la vez» → sus sesiones (solo verlas) e intentos → reglas.
+- Permisos: resumen por sección del catálogo (cuántos tiene de cuántos); se editan en el módulo Usuarios.
+- Cambiar el rol aplica la plantilla de permisos del rol (`modulos/usuarios/permisos.ts` = `permisos_catalogo.php`,
+  listo para Usuarios); debe quedar al menos un superadministrador activo.
+- Todo queda en `activity_logs` (módulo `usuarios`, con datos antes/después y referencia cuando la tabla los tiene).
+- API: `GET/PUT /api/usuarios/:id`, `POST /api/usuarios/:id/acciones`, `GET /api/usuarios/:id/{seguridad,actividad,historial,permisos}`;
+  403 para cualquier otro rol y 409 sobre la propia cuenta.
+- Pendiente: los avisos por WhatsApp (contraseña temporal, desactivar) llegan cuando se migre Notificaciones; el
+  aviso por correo sí se envía.
+
 ## Lista de paridad
 
 ### Pantalla
 - [x] Cabecera: foto o iniciales, nombre, usuario, rol (insignia), estado, último acceso, píldora «Eco IA / Sin Eco IA» (`puede_usar_eco`)
 - [x] Resumen: tarjetas de totales (acciones registradas, acciones hoy, sesiones activas) y datos de la cuenta
 - [x] Puntaje de seguridad con su lista (2FA, contraseña al día según `pwd_vence_dias` (180 por defecto), sin bloqueos, intentos fallidos en 7 días…)
-- [ ] Permisos: los módulos agrupados por áreas (`GRUPOS_PERMISOS`), con lo que puede y no puede
+- [x] Permisos: los módulos agrupados por áreas (`GRUPOS_PERMISOS`), con lo que puede y no puede
 - [x] Rendimiento: actividad diaria de 30 días, días activos, racha, acciones vs. 30 días anteriores, hoy, última acción, contadores por módulo (citas, certificados, notas) según existan las columnas
 - [x] Historial: últimas acciones con filtro por módulo y rango de fechas (módulos disponibles del propio usuario), íconos por tipo de acción
 - [ ] Guía del CRM (solo superadmin, en su perfil): avance de los recorridos de Eco por rol, persona y recorrido → con Eco
@@ -86,16 +102,16 @@
 - [x] Exportar historial a CSV y a Excel (respeta los filtros); log «exportar»
 
 ### Acciones del superadministrador sobre otra persona (perfil-3)
-- [ ] `actualizar_perfil` de otro, incluido el rol (nunca sobre sí mismo)
-- [ ] `admin_desactivar_2fa` — quita 2FA, dispositivos y sesiones; avisa si su rol la exige
-- [ ] `resetear_password_admin` — contraseña temporal (deberá cambiarla), cierra sesiones, aviso por WhatsApp
-- [ ] `enviar_enlace_admin` — enlace para que elija su contraseña (vence en 2 h, un solo uso)
-- [ ] `forzar_cambio_password` — `requiere_cambio_password = 1`
-- [ ] `desbloquear_usuario` — `intentos_fallidos = 0`, `bloqueado_hasta = NULL`
-- [ ] `cambiar_estado` — activar/desactivar (desactivar cierra todo y avisa por WhatsApp)
-- [ ] `guardar_limite_sesiones` — 0–10 o por defecto (no al superadmin); cierra las sesiones que sobren
-- [ ] `cerrar_sesiones_usuario` — todas sus sesiones y dispositivos de confianza
-- [ ] `olvidar_dispositivos` de otra persona
+- [x] `actualizar_perfil` de otro, incluido el rol (nunca sobre sí mismo)
+- [x] `admin_desactivar_2fa` — quita 2FA, dispositivos y sesiones; avisa si su rol la exige
+- [x] `resetear_password_admin` — contraseña temporal (deberá cambiarla), cierra sesiones, aviso por correo (WhatsApp: con Notificaciones)
+- [x] `enviar_enlace_admin` — enlace para que elija su contraseña (vence en 2 h, un solo uso)
+- [x] `forzar_cambio_password` — `requiere_cambio_password = 1`
+- [x] `desbloquear_usuario` — `intentos_fallidos = 0`, `bloqueado_hasta = NULL`
+- [x] `cambiar_estado` — activar/desactivar (desactivar cierra todo; WhatsApp: con Notificaciones)
+- [x] `guardar_limite_sesiones` — 0–10 o por defecto (no al superadmin); cierra las sesiones que sobren
+- [x] `cerrar_sesiones_usuario` — todas sus sesiones y dispositivos de confianza
+- [x] `olvidar_dispositivos` de otra persona
 
 ### Seguridad de la página
 - [ ] Sin caché (`no-store`), no se puede incrustar en otra página; todas las acciones con la sesión y su permiso (en Ecognia, el token JWT reemplaza al CSRF)

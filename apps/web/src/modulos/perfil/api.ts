@@ -17,12 +17,12 @@ export const regenerarCodigos = (password: string) => enviar('/api/perfil/2fa', 
 
 // perfil-2
 
-export const leerSeguridad = (signal?: AbortSignal) => api<SeguridadExtra>('/api/perfil/seguridad', { signal });
+export const leerSeguridad = (signal?: AbortSignal, base = '/api/perfil') => api<SeguridadExtra>(`${base}/seguridad`, { signal });
 export const cerrarOtrasSesiones = () => enviar('/api/perfil/sesiones', 'POST', { accion: 'cerrar_otras' });
 export const cerrarSesion = (id: string) => enviar('/api/perfil/sesiones', 'POST', { accion: 'cerrar', id });
 export const renombrarSesion = (id: string, nombre: string) => enviar('/api/perfil/sesiones', 'POST', { accion: 'renombrar', id, nombre });
 export const olvidarDispositivo = (id?: number) => enviar('/api/perfil/dispositivos', 'POST', { id: id ?? null });
-export const leerActividad = (signal?: AbortSignal) => api<ActividadPerfil>('/api/perfil/actividad', { signal });
+export const leerActividad = (base: string, signal?: AbortSignal) => api<ActividadPerfil>(`${base}/actividad`, { signal });
 
 export interface Filtros {
   modulo: string;
@@ -31,6 +31,6 @@ export interface Filtros {
 }
 const consulta = (f: Filtros, extra: Record<string, string> = {}) =>
   new URLSearchParams(Object.fromEntries(Object.entries({ ...f, ...extra }).filter(([, v]) => v))).toString();
-export const leerHistorial = (f: Filtros, signal?: AbortSignal) => api<HistorialPerfil>(`/api/perfil/historial?${consulta(f)}`, { signal });
-export const exportarHistorial = (f: Filtros, formato: 'csv' | 'xls') =>
-  descargarArchivo(`/api/perfil/historial?${consulta(f, { exportar: formato })}`, `actividad.${formato}`);
+export const leerHistorial = (base: string, f: Filtros, signal?: AbortSignal) => api<HistorialPerfil>(`${base}/historial?${consulta(f)}`, { signal });
+export const exportarHistorial = (base: string, f: Filtros, formato: 'csv' | 'xls') =>
+  descargarArchivo(`${base}/historial?${consulta(f, { exportar: formato })}`, `actividad.${formato}`);

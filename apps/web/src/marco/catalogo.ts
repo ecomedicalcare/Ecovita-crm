@@ -46,6 +46,7 @@ export const paginaDe = (pathname: string) => pathname.replace(/^\/+/, '').split
 export function esActivo(m: ModuloCrm, pathname: string): boolean {
   const pagina = paginaDe(pathname);
   if (pagina === '') return m.k === 'dashboard';
+  if (/^\/perfil\/\d+/.test(pathname)) return m.k === 'usuarios'; // perfil de otra persona = Usuarios
   return pagina === m.k || pagina === m.u || (m.act ?? []).includes(pagina) || rutaDe(m) === `/${pagina}`;
 }
 

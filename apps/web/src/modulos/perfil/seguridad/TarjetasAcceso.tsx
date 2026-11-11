@@ -27,7 +27,8 @@ const Cabeza = ({ ico, color, titulo, sub, n, aviso }: { ico: string; color: str
   </div>
 );
 
-export function TarjetaSesiones({ x, accion }: { x: SeguridadExtra; accion: Accion }) {
+/** `ajena`: perfil de otra persona (superadministrador): solo se ven; se cierran todas desde «Administrar cuenta». */
+export function TarjetaSesiones({ x, accion, ajena }: { x: SeguridadExtra; accion: Accion; ajena?: boolean }) {
   const [gestionar, setGestionar] = useState(false);
   const lim = x.limite;
   const otras = async () => {
@@ -36,7 +37,7 @@ export function TarjetaSesiones({ x, accion }: { x: SeguridadExtra; accion: Acci
   };
   return (
     <section className="ck-card eco-pf-caja">
-      <Cabeza ico="monitor-smartphone" color="#0891b2" titulo="Sesiones abiertas" sub={`Tu cuenta permite ${lim > 0 ? `${lim} dispositivo${lim > 1 ? 's' : ''} a la vez` : 'dispositivos sin límite'}`} n={x.sesiones.length} />
+      <Cabeza ico="monitor-smartphone" color="#0891b2" titulo="Sesiones abiertas" sub={`${ajena ? 'Su' : 'Tu'} cuenta permite ${lim > 0 ? `${lim} dispositivo${lim > 1 ? 's' : ''} a la vez` : 'dispositivos sin límite'}`} n={x.sesiones.length} />
       {x.sesiones.length === 0 ? (
         <p className="ck-hint">No hay sesiones abiertas.</p>
       ) : (
@@ -55,11 +56,11 @@ export function TarjetaSesiones({ x, accion }: { x: SeguridadExtra; accion: Acci
           ))}
         </ul>
       )}
-      <div className="eco-pf-pie">
+      {!ajena && <div className="eco-pf-pie">
         {x.sesiones.length > 0 && <Boton icono="settings" onClick={() => setGestionar(true)}>Gestionar</Boton>}
         {x.sesiones.length > 1 && <Boton variante="danger-ghost" icono="log-out" onClick={() => void otras()}>Cerrar las demás</Boton>}
-      </div>
-      <GestionarSesiones sesiones={x.sesiones} abierto={gestionar} onCerrar={() => setGestionar(false)} accion={accion} />
+      </div>}
+      {!ajena && <GestionarSesiones sesiones={x.sesiones} abierto={gestionar} onCerrar={() => setGestionar(false)} accion={accion} />}
     </section>
   );
 }
@@ -103,7 +104,7 @@ export function TarjetaDispositivos({ x, dosPasos, accion }: { x: SeguridadExtra
   );
 }
 
-export function TarjetaIntentos({ x, fallos7d }: { x: SeguridadExtra; fallos7d: number }) {
+export function TarjetaIntentos({ x, fallos7d, ajena }: { x: SeguridadExtra; fallos7d: number; ajena?: boolean }) {
   return (
     <section className="ck-card eco-pf-caja">
       <Cabeza ico="siren" color="#d97706" titulo="Intentos fallidos" sub={x.bloqueadaHasta ? `Bloqueada hasta ${diaHora(x.bloqueadaHasta)}` : 'Últimos 10 intentos'} n={x.intentos.length} aviso={fallos7d > 0} />
@@ -122,7 +123,7 @@ export function TarjetaIntentos({ x, fallos7d }: { x: SeguridadExtra; fallos7d: 
               </li>
             ))}
           </ul>
-          <p className="ck-hint">¿No reconoces alguno? Cambia tu contraseña y activa la verificación en dos pasos.</p>
+          <p className="ck-hint">{ajena ? 'Si no los reconoce, asígnale una contraseña nueva o envíale un enlace desde «Administrar cuenta».' : '¿No reconoces alguno? Cambia tu contraseña y activa la verificación en dos pasos.'}</p>
         </>
       )}
     </section>
