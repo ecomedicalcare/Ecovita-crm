@@ -5,8 +5,15 @@ import { useEffect, type RefObject } from 'react';
  * (--sg-ft / --sg-fb) y una rayita fina (.crm-nav-thumb) que solo aparece mientras se mueve.
  * `caja` es el contenedor posicionado donde vive la rayita; si se pasa, recibe .crm-scroll-host y el área
  * .crm-scroll-sutil (uso general: modales, paneles). Sin `caja`, se usa el padre (caso del menú lateral).
+ * `fija` (menú lateral, pedido de Carlos): la rayita queda siempre visible mientras haya más contenido y se puede
+ * arrastrar con el mouse; sigue flotando encima, así no ocupa espacio ni mueve los íconos.
  */
-export function useScrollSutil(scroll: RefObject<HTMLElement | null>, caja?: RefObject<HTMLElement | null>, deps: unknown[] = []) {
+export function useScrollSutil(
+  scroll: RefObject<HTMLElement | null>,
+  caja?: RefObject<HTMLElement | null>,
+  deps: unknown[] = [],
+  { fija = false }: { fija?: boolean } = {},
+) {
   useEffect(() => {
     const nav = scroll.current;
     const host = caja?.current ?? nav?.parentElement ?? null;
@@ -19,6 +26,7 @@ export function useScrollSutil(scroll: RefObject<HTMLElement | null>, caja?: Ref
     const raya = document.createElement('span');
     raya.className = 'crm-nav-thumb';
     raya.setAttribute('aria-hidden', 'true');
+    if (fija) raya.classList.add('is-fija');
     host.appendChild(raya);
 
     let t = 0;
@@ -27,6 +35,7 @@ export function useScrollSutil(scroll: RefObject<HTMLElement | null>, caja?: Ref
       const max = nav.scrollHeight - nav.clientHeight;
       nav.style.setProperty('--sg-ft', top > 2 ? '24px' : '0px');
       nav.style.setProperty('--sg-fb', top < max - 2 ? '24px' : '0px');
+      raya.classList.toggle('is-sin', max <= 0);
       if (max <= 0) {
         raya.classList.remove('is-on');
         return;
@@ -42,6 +51,33 @@ export function useScrollSutil(scroll: RefObject<HTMLElement | null>, caja?: Ref
       t = window.setTimeout(() => raya.classList.remove('is-on'), 900);
     };
     const tarde = () => window.setTimeout(medir, 450);
+
+    // Arrastrar la rayita con el mouse (o el dedo): mueve el menú en proporción
+    let y0 = 0;
+    let top0 = 0;
+    const arrastrar = (e: PointerEvent) => {
+      const max = nav.scrollHeight - nav.clientHeight;
+      const recorrido = nav.clientHeight - raya.offsetHeight;
+      if (recorrido > 0) nav.scrollTop = top0 + ((e.clientY - y0) * max) / recorrido;
+    };
+    const soltar = (e: PointerEvent) => {
+      raya.classList.remove('is-arrastrando');
+      raya.releasePointerCapture?.(e.pointerId);
+      raya.removeEventListener('pointermove', arrastrar);
+      raya.removeEventListener('pointerup', soltar);
+      raya.removeEventListener('pointercancel', soltar);
+    };
+    const agarrar = (e: PointerEvent) => {
+      e.preventDefault();
+      y0 = e.clientY;
+      top0 = nav.scrollTop;
+      raya.classList.add('is-arrastrando');
+      raya.setPointerCapture?.(e.pointerId);
+      raya.addEventListener('pointermove', arrastrar);
+      raya.addEventListener('pointerup', soltar);
+      raya.addEventListener('pointercancel', soltar);
+    };
+    if (fija) raya.addEventListener('pointerdown', agarrar);
     nav.addEventListener('scroll', alMover, { passive: true });
     nav.addEventListener('transitionend', medir);
     nav.addEventListener('click', tarde);
@@ -59,6 +95,7 @@ export function useScrollSutil(scroll: RefObject<HTMLElement | null>, caja?: Ref
       sb?.removeEventListener('transitionend', medir);
       window.clearTimeout(t);
       window.clearTimeout(t2);
+      raya.removeEventListener('pointerdown', agarrar);
       raya.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
