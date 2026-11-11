@@ -1,26 +1,31 @@
 import type { DatosClinica } from '@ecovita/shared';
-import { urlCrm } from '@/lib/crm';
+import { logoO, MARCA } from '../marca';
 
 /**
  * Marca del menú (sidebar.php): logo grande de la clínica con su versión blanca para el modo oscuro, fila
  * «inicial + nombre comercial + RNC» (Ronda 57c) y, con el menú colapsado, el logo colapsado. Los logos vienen de
- * Configuraciones › Clínica y se muestran desde el CRM público mientras convivan (urlCrm).
+ * Configuración › Logo y empresa (desde el CRM público mientras convivan); si la empresa no subió el suyo, se ve la
+ * marca Ecognia (logo horizontal abierto, ícono con el menú colapsado).
  */
 const POR_DEFECTO: DatosClinica = {
-  nombreCom: 'ECOMEDICC', rnc: '', logoSidebar: 'images/logo.png', logoSidebarBlanco: 'images/logo.png',
-  logoColapsado: 'images/logoadmin.png', logoColapsadoBlanco: 'images/logoadmin.png',
+  nombreCom: 'ECOMEDICC', rnc: '', logoSidebar: '', logoSidebarBlanco: '',
+  logoColapsado: '', logoColapsadoBlanco: '',
   logoSidebarAncho: 170, logoSidebarAlto: 64, logoColapsadoAncho: 54, logoColapsadoAlto: 54,
 };
 
 export function Marca({ clinica }: { clinica: DatosClinica | null }) {
   const c = clinica ?? POR_DEFECTO;
   const inicial = c.nombreCom ? c.nombreCom.charAt(0).toUpperCase() : '';
+  const propio = c.logoSidebar !== '';
+  // La marca Ecognia es apaisada: cabe mejor más baja que el logo de una clínica
+  const caja = propio ? { width: c.logoSidebarAncho, height: c.logoSidebarAlto } : { width: 168, height: 46 };
+  const cajaCol = propio ? { width: c.logoColapsadoAncho, height: c.logoColapsadoAlto } : { width: 44, height: 44 };
   return (
     <>
       <div className="crm-sidebar-header">
-        <span className="crm-logo-box crm-logo-box--expanded" style={{ width: c.logoSidebarAncho, height: c.logoSidebarAlto }}>
-          <img src={urlCrm(c.logoSidebar) ?? undefined} alt={c.nombreCom} className="crm-sidebar-logo crm-sidebar-logo--light" />
-          <img src={urlCrm(c.logoSidebarBlanco) ?? undefined} alt={c.nombreCom} className="crm-sidebar-logo crm-sidebar-logo--dark" />
+        <span className="crm-logo-box crm-logo-box--expanded" style={caja}>
+          <img src={logoO(c.logoSidebar, MARCA.logo)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--light" />
+          <img src={logoO(c.logoSidebarBlanco, MARCA.logoBlanco)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--dark" />
         </span>
         <div className="crm-sidebar-brand" title={c.nombreCom}>
           <span className="crm-brand-avatar" aria-hidden="true">
@@ -33,9 +38,9 @@ export function Marca({ clinica }: { clinica: DatosClinica | null }) {
         </div>
       </div>
       <div className="crm-sidebar-collapsed">
-        <span className="crm-logo-box crm-logo-box--collapsed" style={{ width: c.logoColapsadoAncho, height: c.logoColapsadoAlto }}>
-          <img src={urlCrm(c.logoColapsado) ?? undefined} alt={c.nombreCom} className="crm-sidebar-logo crm-sidebar-logo--light" />
-          <img src={urlCrm(c.logoColapsadoBlanco) ?? undefined} alt={c.nombreCom} className="crm-sidebar-logo crm-sidebar-logo--dark" />
+        <span className="crm-logo-box crm-logo-box--collapsed" style={cajaCol}>
+          <img src={logoO(c.logoColapsado, MARCA.icono)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--light" />
+          <img src={logoO(c.logoColapsadoBlanco, MARCA.icono)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--dark" />
         </span>
       </div>
     </>

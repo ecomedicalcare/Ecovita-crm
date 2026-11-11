@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { Icono } from '@/kit';
-import { urlCrm } from '@/lib/crm';
 import { pedirConfig } from './api';
 import { FondoAcceso } from './Marca';
 import { AvisoAcceso, type Aviso } from './piezas';
+import { logoO, MARCA, tituloPestana } from '@/marco/marca';
 import { useHojaAcceso } from './useHojaAcceso';
 
 /**
@@ -26,17 +26,17 @@ interface Props {
 }
 
 export function TarjetaAcceso({ titulo, icono, tono, sub, aviso, ecg, volver = true, children }: Props) {
-  const [marca, setMarca] = useState<{ nombre: string; logo: string }>({ nombre: 'ECOMEDICC', logo: 'images/logoadmin.png' });
+  const [marca, setMarca] = useState<{ nombre: string; logo: string }>({ nombre: 'ECOMEDICC', logo: '' });
   useEffect(() => {
     void pedirConfig().then((c) => setMarca({ nombre: c.clinica.nombre, logo: c.clinica.logo })).catch(() => undefined);
   }, []);
-  useHojaAcceso('au-body', `${titulo} — ${marca.nombre}`);
+  useHojaAcceso('au-body', tituloPestana(titulo));
   return (
     <>
       <FondoAcceso />
       <main className="au-card" id="auShell">
         <div className="au-card__brand">
-          <img src={urlCrm(marca.logo) ?? undefined} alt="" onError={(e) => e.currentTarget.remove()} /> {marca.nombre} · CRM
+          <img src={logoO(marca.logo, MARCA.icono)} alt="" onError={(e) => e.currentTarget.remove()} /> {marca.nombre} · {MARCA.nombre}
         </div>
         <div className="au-card__ecg au-ecg" id="auEcg" aria-hidden="true" ref={ecg}>
           <svg viewBox="0 0 640 60" preserveAspectRatio="none">

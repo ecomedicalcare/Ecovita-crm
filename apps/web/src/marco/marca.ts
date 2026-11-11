@@ -1,0 +1,20 @@
+import { urlCrm } from '@/lib/crm';
+
+/**
+ * Marca del sistema: Ecognia (E cursiva con el punto de luz, degradado turquesa → índigo). Es la que se ve por defecto
+ * en todo el CRM; si la empresa sube su logo en Configuración › Logo y empresa, la API devuelve esa ruta y se usa en su
+ * lugar. Los archivos están en `apps/web/public/marca/` (fuente y variantes en `docs/identidad/`).
+ */
+export const MARCA = {
+  nombre: 'Ecognia',
+  logo: '/marca/logo-ecognia.svg',
+  logoBlanco: '/marca/logo-ecognia-blanco.svg',
+  icono: '/marca/icono-ecognia.svg',
+} as const;
+
+/** Ruta del logo de la empresa (del CRM) o, si no subió uno, el archivo de la marca Ecognia. */
+export const logoO = (rutaEmpresa: string | null | undefined, porDefecto: string) =>
+  (rutaEmpresa ? urlCrm(rutaEmpresa) : null) ?? porDefecto;
+
+/** Título de la pestaña: «Pacientes · Ecognia» (como «Kontab — Sistema contable»). */
+export const tituloPestana = (pagina?: string | null) => (pagina ? `${pagina} · ${MARCA.nombre}` : MARCA.nombre);

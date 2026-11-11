@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
+import { logoO, MARCA } from '@/marco/marca';
 import { Icono } from '@/kit';
-import { urlCrm } from '@/lib/crm';
 
 /**
  * Panel de marca de login.php (Rondas 21 y 31): logo blanco + nombre de la clínica, lema, resumen de lo que abarca el CRM, electrocardiograma y garantías.
@@ -38,7 +38,7 @@ export function PanelMarca({ nombre, logoBlanco, ecg }: { nombre: string; logoBl
       <div className="au-brand__top">
         <span className="au-brand__logo">
           <img
-            src={urlCrm(logoBlanco) ?? undefined}
+            src={logoO(logoBlanco, MARCA.icono)}
             alt=""
             onError={(e) => {
               e.currentTarget.parentElement?.classList.add('is-sin');
@@ -48,7 +48,7 @@ export function PanelMarca({ nombre, logoBlanco, ecg }: { nombre: string; logoBl
         </span>
         <span className="au-brand__name">
           <b>{nombre}</b>
-          <small>CRM clínico</small>
+          <small>{MARCA.nombre} · CRM clínico</small>
         </span>
       </div>
       <div className="au-brand__mid">

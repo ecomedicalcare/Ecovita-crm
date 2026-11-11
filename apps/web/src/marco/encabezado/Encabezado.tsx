@@ -11,6 +11,7 @@ import { avisoHeader } from './avisoHeader';
 import { Buscador, registrarReciente, type Accion } from './Buscador';
 import { BotonCuenta } from '../cuenta/Cuenta';
 import { Notificaciones } from './Notificaciones';
+import { tituloPestana } from '../marca';
 import { Personalizar } from './Personalizar';
 
 /**
@@ -35,6 +36,11 @@ export function Encabezado() {
   useEffect(() => {
     if (actual && !actual.soon && modulos.some((m) => m.k === actual.k)) registrarReciente(actual.k);
   }, [actual, modulos]);
+
+  // Título de la pestaña: «Pacientes · Ecognia»
+  useEffect(() => {
+    document.title = tituloPestana(actual?.l ?? 'Dashboard');
+  }, [actual]);
 
   // Aviso al cambiar de tema (onThemeChange del CRM)
   useEffect(() => {

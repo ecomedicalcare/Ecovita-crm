@@ -1,6 +1,7 @@
 import { QueryTypes } from 'sequelize';
 import type { DatosPie } from '@ecovita/shared';
 import { sequelize } from '@/lib/db';
+import { marcaPropia } from './marcaPropia';
 
 /**
  * Marca de la clínica para el pie y el menú de usuario = crmClinica() de includes/crm-shell.php (valores sin espacios
@@ -32,7 +33,7 @@ export async function datosPie(): Promise<DatosPie> {
     rnc: d.clinic_rnc ?? '',
     telefono: d.clinic_phone ?? '',
     email: d.clinic_email ?? '',
-    logo: limpiar(d.clinic_logoadmin_path || 'images/logoadmin.png'),
+    logo: limpiar((await marcaPropia())?.icono ?? ''), // vacío = marca Ecognia
   };
   cache = { datos, hasta: Date.now() + TTL_MS };
   return datos;
