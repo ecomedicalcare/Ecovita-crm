@@ -54,6 +54,7 @@ export async function emitirSesion(
     permisos,
     cpw: pasos.cambiarPassword !== null,
     f2fa: pasos.configurar2fa,
+    fam: familia,
   });
   const { token: refresh, jti } = await firmarRefresh(String(user.id), familia);
 

@@ -13,7 +13,11 @@ type Handler<P> = (req: Request, ctx: Contexto, params: P) => Promise<Response>;
  * Protege un route handler: exige `Authorization: Bearer <access token>` válido y,
  * opcionalmente, un permiso `puede_*`. Equivale a `requiereLogin()` + `tienePermiso()` del PHP.
  */
-export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null, handler: Handler<P>, opciones: { conPasosPendientes?: boolean } = {}) {
+/**
+ * `conPasosPendientes`: true = responde aunque falte cambiar la contraseña o activar la verificación (las pantallas de esos
+ * pasos); '2fa' = responde mientras falte activar la verificación (Mi perfil y el marco que lo rodea), no con la contraseña.
+ */
+export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null, handler: Handler<P>, opciones: { conPasosPendientes?: boolean | '2fa' } = {}) {
   return async (req: Request, segmento: { params: Promise<P> }) => {
     try {
       const auth = req.headers.get('authorization') ?? '';
@@ -27,7 +31,7 @@ export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null
         throw new HttpError(401, 'Sesión vencida o inválida', 'token_invalido');
       }
       // Pasos obligatorios (auth_aplicar_flujos del CRM): hasta cumplirlos solo responden las rutas que los permiten
-      if (!opciones.conPasosPendientes && claims.cpw) throw new HttpError(403, 'Debes cambiar tu contraseña para continuar.', 'paso_pendiente');
+      if (opciones.conPasosPendientes !== true && claims.cpw) throw new HttpError(403, 'Debes cambiar tu contraseña para continuar.', 'paso_pendiente');
       if (!opciones.conPasosPendientes && claims.f2fa) throw new HttpError(403, 'Activa la verificación en dos pasos para continuar.', 'paso_pendiente');
       if (permiso && !tienePermiso(claims.permisos, claims.rol, permiso)) {
         throw new HttpError(403, 'No tienes permiso para esta acción', 'sin_permiso');

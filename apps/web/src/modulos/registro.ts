@@ -60,6 +60,11 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./pacientes/PaginaPacientes'), 'PaginaPacientes'),
   },
   {
+    clave: 'perfil',
+    ruta: '/perfil',
+    Pagina: cargar(() => import('./perfil/PaginaPerfil'), 'PaginaPerfil'),
+  },
+  {
     clave: 'kit',
     ruta: '/kit',
     soloSuperadmin: true,

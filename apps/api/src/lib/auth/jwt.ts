@@ -7,7 +7,13 @@ const clave = (s: string) => new TextEncoder().encode(s);
 
 export async function firmarAccess(claims: AccessClaims): Promise<string> {
   const e = env();
-  return new SignJWT({ rol: claims.rol, permisos: claims.permisos, ...(claims.cpw ? { cpw: true } : {}) })
+  return new SignJWT({
+    rol: claims.rol,
+    permisos: claims.permisos,
+    ...(claims.cpw ? { cpw: true } : {}),
+    ...(claims.f2fa ? { f2fa: true } : {}),
+    ...(claims.fam ? { fam: claims.fam } : {}),
+  })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
     .setSubject(claims.sub)
     .setIssuer(e.JWT_ISSUER)

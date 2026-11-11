@@ -35,30 +35,40 @@
   exportar CSV y Excel).
 - **perfil-3:** vista de otra persona con todas las acciones del superadministrador (junto con el módulo Usuarios).
 
+## perfil-1 ✅
+- API: `GET/PUT /api/perfil`, `POST /api/perfil/password`, `POST /api/perfil/2fa` (`iniciar` · `confirmar` · `desactivar` ·
+  `codigos`), `POST /api/perfil/google`. Todas responden mientras falte activar la verificación obligatoria
+  (`conPasosPendientes: '2fa'`), no con la contraseña temporal pendiente.
+- El secreto pendiente de la verificación va en un token firmado de 10 minutos (máx. 8 intentos), no en una sesión.
+- Arreglos de paso: el access token ahora lleva la marca `f2fa` (antes la API no exigía el paso, solo la pantalla) y la
+  familia de la sesión (`fam`), para que cambiar la contraseña cierre las otras sesiones y no la tuya (la cookie del
+  refresh solo viaja a `/api/auth`). El marco y las preferencias responden durante ese paso.
+- Diferencia aceptada: el emisor del QR es «Ecognia» (en el CRM, «Ecomedicc CRM»); las cuentas ya activadas siguen igual.
+
 ## Lista de paridad
 
 ### Pantalla
-- [ ] Cabecera: foto o iniciales, nombre, usuario, rol (insignia), estado, último acceso, píldora «Eco IA / Sin Eco IA» (`puede_usar_eco`)
-- [ ] Resumen: tarjetas de totales (acciones registradas, acciones hoy, sesiones activas) y datos de la cuenta
-- [ ] Puntaje de seguridad con su lista (2FA, contraseña al día según `pwd_vence_dias` (180 por defecto), sin bloqueos, intentos fallidos en 7 días…)
+- [x] Cabecera: foto o iniciales, nombre, usuario, rol (insignia), estado, último acceso, píldora «Eco IA / Sin Eco IA» (`puede_usar_eco`)
+- [x] Resumen: tarjetas de totales (acciones registradas, acciones hoy, sesiones activas) y datos de la cuenta
+- [x] Puntaje de seguridad con su lista (2FA, contraseña al día según `pwd_vence_dias` (180 por defecto), sin bloqueos, intentos fallidos en 7 días…)
 - [ ] Permisos: los módulos agrupados por áreas (`GRUPOS_PERMISOS`), con lo que puede y no puede
 - [ ] Rendimiento: actividad diaria de 30 días, días activos, racha, acciones vs. 30 días anteriores, hoy, última acción, contadores por módulo (citas, certificados, notas) según existan las columnas
 - [ ] Historial: últimas acciones con filtro por módulo y rango de fechas (módulos disponibles del propio usuario), íconos por tipo de acción
 - [ ] Guía del CRM (solo superadmin, en su perfil): avance de los recorridos de Eco por rol, persona y recorrido → con Eco
 
 ### Acciones sobre la propia cuenta
-- [ ] `actualizar_perfil` — nombre (obligatorio, máx. 120), correo válido, teléfono; cambiar el propio correo pide la contraseña actual; actualiza la sesión
-- [ ] `cambiar_password` — actual + nueva + confirmar; valida la política (`seg_validar_password`), guarda, cierra las otras sesiones, log y aviso por correo
-- [ ] `desvincular_google` — pide contraseña; `google_id = NULL`; log y aviso
-- [ ] `iniciar_2fa` — no si ya está activa; secreto nuevo; QR dibujado en el navegador (nunca a un servicio externo) y clave para escribir a mano
-- [ ] `confirmar_2fa` — máximo 8 intentos; activa, guarda códigos de respaldo hasheados, marca `two_factor_ultimo_paso`, libera el 2FA obligatorio; muestra los códigos una sola vez; log y aviso
-- [ ] `desactivar_2fa` — no si la política lo exige para el rol; pide contraseña; borra secreto, códigos y dispositivos de confianza; log y aviso
-- [ ] `regenerar_codigos_respaldo` — pide contraseña; los anteriores dejan de servir; muestra los nuevos una vez; log
+- [x] `actualizar_perfil` — nombre (obligatorio, máx. 120), correo válido, teléfono; cambiar el propio correo pide la contraseña actual; actualiza la sesión
+- [x] `cambiar_password` — actual + nueva + confirmar; valida la política (`seg_validar_password`), guarda, cierra las otras sesiones, log y aviso por correo
+- [x] `desvincular_google` — pide contraseña; `google_id = NULL`; log y aviso
+- [x] `iniciar_2fa` — no si ya está activa; secreto nuevo; QR dibujado en el navegador (nunca a un servicio externo) y clave para escribir a mano
+- [x] `confirmar_2fa` — máximo 8 intentos; activa, guarda códigos de respaldo hasheados, marca `two_factor_ultimo_paso`, libera el 2FA obligatorio; muestra los códigos una sola vez; log y aviso
+- [x] `desactivar_2fa` — no si la política lo exige para el rol; pide contraseña; borra secreto, códigos y dispositivos de confianza; log y aviso
+- [x] `regenerar_codigos_respaldo` — pide contraseña; los anteriores dejan de servir; muestra los nuevos una vez; log
 - [ ] `cerrar_otras_sesiones` — todas menos la actual; log
 - [ ] `cerrar_sesion_individual` — una (nunca la actual ni de otro); log
 - [ ] `renombrar_sesion` — nombre personalizado (máx. 80, vacío = quitar)
 - [ ] `olvidar_dispositivo` / `olvidar_dispositivos` — quita dispositivos de confianza (volverán a pedir el código); log
-- [ ] Contraseña actual incorrecta cuenta como intento fallido: al llegar al máximo bloquea la cuenta y cierra la sesión (`pf_verificar_actual`)
+- [x] Contraseña actual incorrecta cuenta como intento fallido: al llegar al máximo bloquea la cuenta y cierra la sesión (`pf_verificar_actual`)
 - [ ] Exportar historial a CSV y a Excel (respeta los filtros); log «exportar»
 
 ### Acciones del superadministrador sobre otra persona (perfil-3)

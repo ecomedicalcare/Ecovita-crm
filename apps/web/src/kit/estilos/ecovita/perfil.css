@@ -1,0 +1,108 @@
+/* ════════════════════════════════════════
+   Mi perfil (Ecognia, perfil-1) — solo con los tokens del kit (--ck-*): cabecera, resumen, formularios, chequeo de
+   seguridad (anillo), medidor de contraseña, asistente de la verificación en dos pasos y códigos de respaldo.
+   ════════════════════════════════════════ */
+.eco-pf { display: grid; gap: 1rem; }
+.eco-pf-pila { display: grid; gap: 1rem; min-width: 0; }
+.eco-pf-dos { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+@media (max-width: 960px) { .eco-pf-dos { grid-template-columns: minmax(0, 1fr); } }
+
+/* Cabecera */
+.eco-pf-hero { display: flex; align-items: center; gap: 1.1rem; padding: 1.2rem 1.4rem; flex-wrap: wrap; }
+.eco-pf-hero__foto .eco-burbuja { --b: 64px; font-size: 1.35rem; }
+.eco-pf-hero__txt { min-width: 0; flex: 1; }
+.eco-pf-hero__txt h1 { margin: 0; font-size: 1.45rem; font-weight: 800; letter-spacing: -.01em; color: var(--ck-text); overflow-wrap: anywhere; }
+.eco-pf-hero__txt p { margin: .15rem 0 .55rem; font-size: .84rem; color: var(--ck-muted); overflow-wrap: anywhere; }
+
+/* Tarjetas */
+.eco-pf-caja { padding: 1.15rem 1.25rem; display: grid; gap: .85rem; min-width: 0; }
+.eco-pf-caja__head { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.eco-pf-caja__head h3 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--ck-text); display: flex; align-items: center; gap: .45rem; }
+.eco-pf-caja__head .ck-hint { margin: .1rem 0 0; }
+.eco-pf-caja__head > .ck-btn, .eco-pf-caja__head > .ck-fact { margin-left: auto; }
+.eco-pf-caja__ico {
+  --k: var(--ck-acc); display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; flex-shrink: 0; border-radius: 14px;
+  color: var(--k); background: color-mix(in srgb, var(--k) 13%, transparent); font-size: 1.1rem;
+}
+.eco-pf-estado { margin-left: auto; }
+.eco-pf-pie { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: flex-end; }
+.eco-pf-ancho { width: 100%; }
+.eco-pf-form { display: grid; gap: .8rem; }
+
+/* Resumen */
+.eco-pf-kpi { padding: 1rem 1.15rem; display: grid; gap: .3rem; }
+.eco-pf-kpi .ck-lbl { display: flex; align-items: center; gap: .4rem; }
+.eco-pf-kpi__n { font-size: 2rem; font-weight: 800; letter-spacing: -.03em; color: var(--ck-text); font-variant-numeric: tabular-nums; line-height: 1.1; }
+@media (max-width: 760px) { .eco-pf-kpis { grid-template-columns: minmax(0, 1fr); } }
+.eco-pf-dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem 1.5rem; }
+.eco-pf-dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px dashed var(--ck-line); min-width: 0; }
+.eco-pf-dl dt { font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ck-muted); }
+.eco-pf-dl dd { margin: 0; font-size: .86rem; font-weight: 600; color: var(--ck-text); text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .eco-pf-dl { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .eco-pf .ck-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Avisos dentro del perfil */
+.eco-pf-aviso { display: flex; gap: .6rem; align-items: flex-start; margin: 0; padding: .75rem .9rem; border-radius: 14px; font-size: .84rem; line-height: 1.45; }
+.eco-pf-aviso.is-ok { color: #047857; background: rgba(16, 185, 129, .1); border: 1px solid rgba(16, 185, 129, .25); }
+.eco-pf-aviso.is-warn { color: #b45309; background: rgba(217, 119, 6, .1); border: 1px solid rgba(217, 119, 6, .28); }
+[data-theme="dark"] .eco-pf-aviso.is-ok { color: #6ee7b7; }
+[data-theme="dark"] .eco-pf-aviso.is-warn { color: #fcd34d; }
+
+/* Chequeo de seguridad: anillo con el puntaje */
+.eco-pf-chequeo { --k: #10b981; display: flex; gap: 1.4rem; align-items: center; padding: 1.2rem 1.4rem; flex-wrap: wrap; }
+.eco-pf-chequeo.is-warn { --k: #d97706; }
+.eco-pf-chequeo.is-err { --k: #dc2626; }
+.eco-pf-anillo { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+.eco-pf-anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.eco-pf-anillo circle { fill: none; stroke-width: 10; }
+.eco-pf-anillo__bg { stroke: color-mix(in srgb, var(--ck-muted) 18%, transparent); }
+.eco-pf-anillo__fg { stroke: var(--k); stroke-linecap: round; stroke-dasharray: calc(var(--p) * 1) 100; transition: stroke-dasharray 1s cubic-bezier(.22, 1, .36, 1); }
+.eco-pf-anillo__n { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.eco-pf-anillo__n b { font-size: 2rem; font-weight: 800; color: var(--ck-text); line-height: 1; }
+.eco-pf-anillo__n small { font-size: .7rem; font-weight: 700; color: var(--k); margin-top: .2rem; }
+.eco-pf-chequeo__cuerpo { flex: 1; min-width: 240px; }
+.eco-pf-chequeo__cuerpo h3 { margin: 0; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: .45rem; color: var(--ck-text); }
+.eco-pf-checks { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.eco-pf-checks li { display: flex; gap: .55rem; align-items: flex-start; font-size: .82rem; }
+.eco-pf-checks b { display: block; color: var(--ck-text); }
+.eco-pf-checks small { color: var(--ck-muted); }
+.eco-pf-checks__ico { color: #d97706; flex-shrink: 0; margin-top: .1rem; }
+.eco-pf-checks li.is-ok .eco-pf-checks__ico { color: #10b981; }
+
+/* Contraseña: ojo y medidor */
+.eco-pf-pwd { position: relative; }
+.eco-pf-pwd .ck-input { width: 100%; padding-right: 2.6rem; }
+.eco-pf-pwd__ojo {
+  position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); width: 2rem; height: 2rem; border: 0; border-radius: 10px;
+  background: transparent; color: var(--ck-muted); cursor: pointer; display: grid; place-items: center;
+}
+.eco-pf-pwd__ojo:hover, .eco-pf-pwd__ojo:focus-visible { color: var(--ck-text); background: color-mix(in srgb, var(--ck-muted) 12%, transparent); }
+.eco-pf-medidor__barra { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: .15rem; }
+.eco-pf-medidor__barra i { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ck-muted) 20%, transparent); transition: background .25s; }
+.eco-pf-medidor[data-n="1"] i:nth-child(-n+1) { background: #dc2626; }
+.eco-pf-medidor[data-n="2"] i:nth-child(-n+2) { background: #d97706; }
+.eco-pf-medidor[data-n="3"] i:nth-child(-n+3) { background: #0ea5e9; }
+.eco-pf-medidor[data-n="4"] i { background: #10b981; }
+.eco-pf-medidor ul { list-style: none; margin: .45rem 0 0; padding: 0; display: grid; gap: .2rem; font-size: .76rem; color: var(--ck-muted); }
+.eco-pf-medidor li { display: flex; align-items: center; gap: .35rem; }
+.eco-pf-medidor li.is-ok { color: #059669; }
+
+/* Asistente de la verificación en dos pasos */
+.eco-pf-pasos { list-style: none; margin: 0; padding: 0; display: flex; gap: .4rem; flex-wrap: wrap; }
+.eco-pf-pasos li { display: inline-flex; align-items: center; gap: .4rem; font-size: .76rem; font-weight: 700; color: var(--ck-muted); padding: .3rem .65rem .3rem .3rem; border-radius: 99px; border: 1px solid var(--ck-line); }
+.eco-pf-pasos li span { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; font-size: .7rem; background: color-mix(in srgb, var(--ck-muted) 16%, transparent); }
+.eco-pf-pasos li.is-actual { color: var(--ck-text); border-color: color-mix(in srgb, var(--ck-acc) 45%, transparent); }
+.eco-pf-pasos li.is-actual span { color: #fff; background: var(--ck-acc); }
+.eco-pf-pasos li.is-hecho span { color: #fff; background: #10b981; }
+.eco-pf-paso { display: grid; gap: .8rem; margin-top: .4rem; }
+.eco-pf-qr { width: 200px; max-width: 100%; aspect-ratio: 1; margin: 0 auto; padding: 8px; border-radius: 16px; background: #fff; border: 1px solid var(--ck-line); }
+.eco-pf-qr svg { width: 100%; height: 100%; display: block; }
+.eco-pf-qr[aria-busy="true"] { animation: ecoRespira 1.4s ease-in-out infinite; }
+.eco-pf-mas summary { cursor: pointer; font-size: .82rem; font-weight: 700; color: var(--ck-acc); display: inline-flex; align-items: center; gap: .35rem; }
+.eco-pf-secreto { display: block; padding: .6rem .8rem; border-radius: 12px; background: color-mix(in srgb, var(--ck-muted) 10%, transparent); font: 600 .9rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; overflow-wrap: anywhere; color: var(--ck-text); }
+.eco-pf-otp { width: 100%; max-width: 220px; margin: 0 auto; text-align: center; font: 700 1.6rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .4em; padding-left: .4em; }
+
+/* Códigos de respaldo */
+.eco-pf-codigos { display: grid; gap: .8rem; }
+.eco-pf-codigos__lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.eco-pf-codigos__lista code { text-align: center; padding: .5rem; border-radius: 10px; border: 1px dashed var(--ck-line); font: 700 .92rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; color: var(--ck-text); }
