@@ -8,6 +8,12 @@ cambia el acento), archivos ≤ 300 líneas, una subcarpeta por sección, permis
 Carlos manda capturas de un sistema de facturación electrónica de referencia. **Se usan solo como referencia de qué hace
 cada pantalla** (campos, flujos, reportes); el diseño es siempre el del kit de Ecovita, nunca una copia de su aspecto.
 
+## 0 · Identidad propia del CRM
+El sistema lleva su propia marca (nombre por decidir: «Ecovita» ya lo usan otras empresas; logo con ícono de **una
+letra**, colores de acento del kit). Cada empresa que lo
+usa puede poner su logo y sus datos en Configuraciones → Logo y empresa (§6); si no lo hace, se ve la marca del CRM. Las
+propuestas de nombre y logo están en `docs/identidad/` hasta que Carlos elija una.
+
 ## 1 · Menú: secciones nuevas
 
 | Sección | Módulos |
@@ -96,8 +102,28 @@ correo) y registro de pagos (archivo para el banco). Alimenta IR-3, IR-13 y TSS 
 
 ## 6 · Configuraciones en el menú
 Al migrar `configuracion`, la sección «Configuración» del sidebar pasa a ser un **título**, y cada pestaña
-(General, Correo, WhatsApp, Permisos, Facturación, Fiscal, API e integraciones…) es un ítem que abre `/configuracion/<pestaña>`
+(Logo y empresa, General, Correo, WhatsApp, Permisos, Facturación, Fiscal, API e integraciones…) es un ítem que abre `/configuracion/<pestaña>`
 con esa pestaña activa. Dentro de la pantalla siguen las `PestanasGoo` para moverse entre ellas.
+
+### Logo y datos de empresa (pestaña de Configuraciones)
+- **Identidad del CRM por defecto:** si la empresa no subió su logo, todo el sistema (sidebar, login, pie, PDF de
+  facturas y notas, correos) muestra el logo del CRM. Al subir el suyo (PNG, JPG o SVG, máx. 2 MB, versión clara y
+  oscura opcional) lo reemplaza en todas partes; «Volver al logo del CRM» lo restablece. Hasta migrar Configuraciones,
+  el logo sigue saliendo de `configuracion_clinica` del CRM.
+- **Información de la empresa:** razón social y RNC (de solo lectura, vienen del emisor fiscal), nombre comercial,
+  dirección, teléfono, correo y sitio web (se usa en el pie de los PDF y en los estados de cuenta).
+- **Documentos:** número que se ve en grande en listados y pantallas (NCF/e-NCF o el número interno; el otro va al lado
+  en chico); nombre del campo «Referencia» (conduce, orden de compra, contrato…); mostrar la foto del producto en
+  cotizaciones, órdenes y facturas.
+- **Cobro:** recordar automáticamente al cliente las facturas vencidas a los 7, 30 y 90 días (respuestas al correo de la
+  empresa); desactivado, solo se avisa al usuario y él decide desde la factura.
+- **Proyectos por equipo:** opción para que cada usuario vea solo los proyectos donde participa (los administradores ven
+  todos; la contabilidad no se esconde).
+- **Correo saliente propio (SMTP):** activar «enviar desde mi correo», servidor, cifrado (TLS/STARTTLS 587, SSL 465),
+  puerto, usuario, contraseña (se guarda cifrada y no se vuelve a mostrar), dirección y nombre del remitente, «Probar
+  conexión». Si el servidor falla, el correo sale por el del sistema y se avisa. Reutiliza las claves `smtp_*` del CRM.
+- **Correo para importar facturas:** una dirección propia de la empresa a la que se reenvían las facturas de proveedores
+  (XML e-CF o PDF) y entran como borradores en Compras / Facturas recibidas.
 
 ## 7 · API e integraciones
 Credenciales de API por cliente: alcances (`invoices.sales:read/write`, `contacts`, `products`, `inventory:read`…),
@@ -115,7 +141,7 @@ espacio y permisos de carpetas, crons y estado de la cola de e-CF.
 
 ## 10 · Orden propuesto
 1. Termina el núcleo clínico migrado (perfil, usuarios, pacientes, médicos, agenda…) según `docs/modulos/README.md`.
-2. Configuraciones (con el menú nuevo) → Perfil tributario y Facturación electrónica (emisor, certificado).
+2. Configuraciones (con el menú nuevo y «Logo y empresa») → Perfil tributario y Facturación electrónica (emisor, certificado).
 3. Maestros (contactos, productos, categorías, inventario) → Tipos de impuestos → Secuencias NCF.
 4. Ventas con e-CF en entorno de pruebas → Certificación e-CF → Facturas recibidas → Anular NCF.
 5. Compras → Tesorería (con Caja chica) → Contabilidad → Calendario fiscal y Reportes DGII.
