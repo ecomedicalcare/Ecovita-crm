@@ -18,11 +18,11 @@ export function Marca({ clinica }: { clinica: DatosClinica | null }) {
   const inicial = c.nombreCom ? c.nombreCom.charAt(0).toUpperCase() : '';
   const propio = c.logoSidebar !== '';
   // La marca Ecognia es apaisada: cabe mejor más baja que el logo de una clínica
-  const caja = propio ? { width: c.logoSidebarAncho, height: c.logoSidebarAlto } : { width: 168, height: 46 };
-  const cajaCol = propio ? { width: c.logoColapsadoAncho, height: c.logoColapsadoAlto } : { width: 44, height: 44 };
+  const caja = propio ? { width: c.logoSidebarAncho, height: c.logoSidebarAlto } : { width: 124, height: 34 };
+  const cajaCol = propio ? { width: c.logoColapsadoAncho, height: c.logoColapsadoAlto } : { width: 36, height: 36 };
   return (
     <>
-      <div className="crm-sidebar-header">
+      <div className={`crm-sidebar-header eco-marca${propio ? '' : ' eco-marca--ecognia'}`}>
         <span className="crm-logo-box crm-logo-box--expanded" style={caja}>
           <img src={logoO(c.logoSidebar, MARCA.logo)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--light" />
           <img src={logoO(c.logoSidebarBlanco, MARCA.logoBlanco)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--dark" />
@@ -40,7 +40,7 @@ export function Marca({ clinica }: { clinica: DatosClinica | null }) {
       <div className="crm-sidebar-collapsed">
         <span className="crm-logo-box crm-logo-box--collapsed" style={cajaCol}>
           <img src={logoO(c.logoColapsado, MARCA.icono)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--light" />
-          <img src={logoO(c.logoColapsadoBlanco, MARCA.icono)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--dark" />
+          <img src={logoO(c.logoColapsadoBlanco, MARCA.letraOscuro)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--dark" />
         </span>
       </div>
     </>

@@ -36,7 +36,7 @@ export function TarjetaAcceso({ titulo, icono, tono, sub, aviso, ecg, volver = t
       <FondoAcceso />
       <main className="au-card" id="auShell">
         <div className="au-card__brand">
-          <img src={logoO(marca.logo, MARCA.icono)} alt="" onError={(e) => e.currentTarget.remove()} /> {marca.nombre} · {MARCA.nombre}
+          {marca.logo ? <img src={logoO(marca.logo, MARCA.icono)} alt="" onError={(e) => e.currentTarget.remove()} /> : <><img src={MARCA.letra} alt="" className="eco-solo-claro" /><img src={MARCA.letraOscuro} alt="" className="eco-solo-oscuro" /></>} {marca.nombre} · {MARCA.nombre}
         </div>
         <div className="au-card__ecg au-ecg" id="auEcg" aria-hidden="true" ref={ecg}>
           <svg viewBox="0 0 640 60" preserveAspectRatio="none">

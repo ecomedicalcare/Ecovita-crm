@@ -10,7 +10,6 @@ import { Atajos } from './Atajos';
 import { Marca } from './Marca';
 import { FilaCuenta } from '../cuenta/Cuenta';
 import { Navegacion } from './Navegacion';
-import { Roadmap } from './Roadmap';
 import { TooltipMenu } from './Tooltip';
 
 /**
@@ -95,7 +94,6 @@ export function BarraLateral() {
             </button>
           )}
           <Navegacion acceso={acceso} contadores={datos?.contadores ?? null} />
-          <Roadmap />
           <Atajos atajos={atajos} />
           <FilaCuenta />
         </div>

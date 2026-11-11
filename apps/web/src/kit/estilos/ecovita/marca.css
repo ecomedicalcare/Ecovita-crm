@@ -1,0 +1,54 @@
+/* ════════════════════════════════════════
+   Marca en el menú lateral, login y pie (Ecognia, pedido de Carlos — propio de Ecognia)
+   Compacta como los ERP actuales: logo pequeño a la izquierda, una línea, y debajo la empresa en pequeño.
+   ════════════════════════════════════════ */
+
+/* Cabecera del menú: todo a la izquierda y con menos aire */
+.crm-sidebar .crm-sidebar-header.eco-marca { align-items: stretch; gap: 0; padding: 14px 16px 0; }
+.crm-sidebar .eco-marca .crm-logo-box--expanded { justify-content: flex-start; margin: 0 0 12px; }
+.crm-sidebar .eco-marca .crm-sidebar-logo { object-position: left center; }
+
+/* Línea divisoria entre el logo y la empresa; la fila de la empresa, más pequeña */
+.crm-sidebar .eco-marca .crm-sidebar-brand {
+  gap: 9px; padding: 10px 0 12px; border-top: 1px solid var(--sb-line); border-bottom: 1px solid var(--sb-line);
+}
+.crm-sidebar .eco-marca .crm-brand-avatar { width: 28px; height: 28px; box-shadow: 0 3px 8px rgba(0, 150, 200, .25); }
+.crm-sidebar .eco-marca .crm-brand-avatar-letter { font-size: .78rem; }
+.crm-sidebar .eco-marca .crm-sidebar-empresa-nombre { font-size: .76rem; font-weight: 700; line-height: 1.2; -webkit-line-clamp: 1; }
+.crm-sidebar .eco-marca .crm-sidebar-empresa-rnc { font-size: .6rem; margin-top: 1px; }
+
+/* Menú colapsado: la E sin cuadro en oscuro, centrada */
+.crm-sidebar .crm-sidebar-collapsed .crm-logo-box--collapsed { margin: 0 auto; }
+
+/* Mostrar una u otra imagen según el tema (login, pie) */
+.eco-solo-oscuro { display: none !important; }
+html[data-theme="dark"] .eco-solo-claro { display: none !important; }
+html[data-theme="dark"] .eco-solo-oscuro { display: inline-block !important; }
+
+/* Login: la E sola, sin el cuadro de vidrio */
+.au-brand__logo.eco-sin-caja { background: none !important; border: 0 !important; border-radius: 0; width: 40px; height: 40px; }
+.au-brand__logo.eco-sin-caja img { width: 100%; height: 100%; }
+
+/* Pie: la E sola en oscuro, sin sombra de cuadro */
+html[data-theme="dark"] .eco-footer__logo.eco-solo-oscuro { border-radius: 0; box-shadow: none; }
+
+/* Roadmap en el pie: pastilla con la barra de cuatro tramos en pequeño */
+.eco-roadmap {
+  display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 999px;
+  font-size: .68rem; font-weight: 600; color: var(--ck-muted, #64748b);
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+.eco-roadmap b { color: var(--ck-text, inherit); font-weight: 700; }
+.eco-roadmap__barra { display: inline-flex; width: 56px; height: 5px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, currentColor 15%, transparent); }
+.eco-roadmap__barra i { display: block; height: 100%; transition: width .9s cubic-bezier(.22, 1, .36, 1); }
+.eco-roadmap__barra .seg-live { background: var(--phase-live, #00d4a8); }
+.eco-roadmap__barra .seg-f1 { background: var(--phase-f1, #3b8bff); opacity: .55; }
+.eco-roadmap__barra .seg-f2 { background: var(--phase-f2, #a855f7); opacity: .4; }
+.eco-roadmap__barra .seg-f3 { background: var(--phase-f3, #f59e0b); opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .eco-roadmap__barra i { transition: none; } }
+
+/* Tecla «?» en el menú de la cuenta */
+.eco-cuenta-menu__tecla {
+  margin-left: auto; font: 600 .68rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 6px; border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent); opacity: .7;
+}

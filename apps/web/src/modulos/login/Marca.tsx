@@ -36,9 +36,9 @@ export function PanelMarca({ nombre, logoBlanco, ecg }: { nombre: string; logoBl
   return (
     <section className="au-brand" aria-label={nombre}>
       <div className="au-brand__top">
-        <span className="au-brand__logo">
+        <span className={`au-brand__logo${logoBlanco ? '' : ' eco-sin-caja'}`}>
           <img
-            src={logoO(logoBlanco, MARCA.icono)}
+            src={logoO(logoBlanco, MARCA.letraOscuro)}
             alt=""
             onError={(e) => {
               e.currentTarget.parentElement?.classList.add('is-sin');

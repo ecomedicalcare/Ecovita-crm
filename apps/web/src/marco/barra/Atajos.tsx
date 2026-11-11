@@ -1,7 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { IconoLucide } from '@/kit';
 import { useScrollSutil } from '@/kit/useScrollSutil';
 import type { Atajo } from '../catalogo';
 import { useBarra } from '../estado';
@@ -69,7 +68,10 @@ function Panel({ atajos, abierto, cerrar }: { atajos: Atajo[]; abierto: boolean;
   );
 }
 
-/** Botón del menú + panel + teclas globales. */
+/** Abre la lista de atajos desde cualquier parte (menú de la cuenta, buscador). */
+export const abrirAtajos = () => window.dispatchEvent(new Event('eco:atajos'));
+
+/** Panel + teclas globales (el botón salió del menú lateral: ahora se abre desde el menú de la cuenta, el buscador o «?»). */
 export function Atajos({ atajos }: { atajos: Atajo[] }) {
   const [abierto, setAbierto] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -87,6 +89,11 @@ export function Atajos({ atajos }: { atajos: Atajo[] }) {
     window.setTimeout(() => setVisible(false), REDUCIDO ? 0 : 200);
     (foco.current as HTMLElement | null)?.focus?.();
   }, []);
+
+  useEffect(() => {
+    window.addEventListener('eco:atajos', abrir);
+    return () => window.removeEventListener('eco:atajos', abrir);
+  }, [abrir]);
 
   useEffect(() => {
     let gHasta = 0;
@@ -133,11 +140,6 @@ export function Atajos({ atajos }: { atajos: Atajo[] }) {
 
   return (
     <>
-      <button type="button" className="crm-atajos-btn" id="crmAtajosBtn" title="Atajos de teclado ( ? )" aria-haspopup="dialog" onClick={abrir}>
-        <IconoLucide n="keyboard" />
-        <span className="text">Atajos de teclado</span>
-        <kbd>?</kbd>
-      </button>
       {visible && <Panel atajos={atajos} abierto={abierto} cerrar={cerrar} />}
     </>
   );

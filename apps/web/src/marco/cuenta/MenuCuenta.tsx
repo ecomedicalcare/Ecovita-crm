@@ -6,6 +6,7 @@ import { Icono } from '@/kit';
 import { etiquetaRol, rutaDeClave } from '../catalogo';
 import { useMarco } from '../useDatosMarco';
 import { Burbuja } from './Burbuja';
+import { abrirAtajos } from '../barra/Atajos';
 
 /**
  * Menú de la cuenta (nuevo, pedido de Carlos): quién eres (foto o iniciales, nombre, rol y clínica) y los accesos
@@ -97,6 +98,11 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
       {puede('puede_configurar_sistema') && item(rutaDeClave('configuracion'), 'settings', 'Configuración')}
       {puede('puede_ver_logs') && item(rutaDeClave('ver_logs'), 'clipboard-list', 'Mis actividades')}
       {item('/ayuda', 'life-buoy', 'Centro de ayuda')}
+      <button type="button" className="eco-cuenta-menu__item" role="menuitem" onClick={() => { cerrar(false); abrirAtajos(); }}>
+        <Icono n="keyboard" />
+        <span>Atajos de teclado</span>
+        <kbd className="eco-cuenta-menu__tecla">?</kbd>
+      </button>
       <hr />
       <button
         type="button"

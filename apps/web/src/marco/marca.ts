@@ -10,6 +10,9 @@ export const MARCA = {
   logo: '/marca/logo-ecognia.svg',
   logoBlanco: '/marca/logo-ecognia-blanco.svg',
   icono: '/marca/icono-ecognia.svg',
+  /** La E sola, sin cuadro (modo oscuro, login, pie) */
+  letra: '/marca/letra-ecognia.svg',
+  letraOscuro: '/marca/letra-ecognia-oscuro.svg',
 } as const;
 
 /** Ruta del logo de la empresa (del CRM) o, si no subió uno, el archivo de la marca Ecognia. */

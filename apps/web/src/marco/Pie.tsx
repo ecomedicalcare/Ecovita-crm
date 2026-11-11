@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { Icono } from '@/kit';
 import { logoO, MARCA } from './marca';
+import { Roadmap } from './barra/Roadmap';
 import { MODULOS_MENU, puedeVer, rutaDe } from './catalogo';
 import { useMarco } from './useDatosMarco';
 
@@ -80,8 +81,13 @@ export function Pie() {
         <div className="eco-footer__inner">
           <div className="eco-footer__brand">
             <div className="eco-footer__logo-wrap">
-              {!logoRoto && (
-                <img src={logoO(pie?.logo, MARCA.icono)} alt="" className="eco-footer__logo" loading="lazy" onError={() => setLogoRoto(true)} />
+              {pie?.logo ? (
+                !logoRoto && <img src={logoO(pie.logo, MARCA.icono)} alt="" className="eco-footer__logo" loading="lazy" onError={() => setLogoRoto(true)} />
+              ) : (
+                <>
+                  <img src={MARCA.icono} alt="" className="eco-footer__logo eco-solo-claro" />
+                  <img src={MARCA.letraOscuro} alt="" className="eco-footer__logo eco-solo-oscuro" />
+                </>
               )}
               <div>
                 <span className="eco-footer__brand-name">{marca}</span>
@@ -91,6 +97,7 @@ export function Pie() {
             <p className="eco-footer__tagline">{pie?.slogan || 'Agenda, expediente clínico, estudios y certificados en un solo lugar.'}</p>
             <div className="eco-footer__chips">
               <span className="eco-footer__version" title="Versión del CRM">{CRM_VERSION}</span>
+              <Roadmap />
               <span className="eco-footer__status" title="Sesión activa y servidor respondiendo">
                 <i /> En línea
               </span>

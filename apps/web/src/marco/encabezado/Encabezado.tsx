@@ -12,6 +12,7 @@ import { Buscador, registrarReciente, type Accion } from './Buscador';
 import { BotonCuenta } from '../cuenta/Cuenta';
 import { Notificaciones } from './Notificaciones';
 import { tituloPestana } from '../marca';
+import { abrirAtajos } from '../barra/Atajos';
 import { Personalizar } from './Personalizar';
 
 /**
@@ -83,7 +84,7 @@ export function Encabezado() {
         : []),
       { key: 'a-tema', label: 'Cambiar tema claro / oscuro', icon: 'sun-moon', kw: 'oscuro claro dark modo', run: alternarTema },
       { key: 'a-menu', label: 'Fijar o soltar el menú lateral', icon: 'panel-left', kw: 'sidebar menu fijar', run: alternarFijado },
-      { key: 'a-atajo', label: 'Atajos de teclado', icon: 'keyboard', kw: 'teclas atajos shortcuts', run: () => navegar('/ayuda#atajos') },
+      { key: 'a-atajo', label: 'Atajos de teclado', icon: 'keyboard', kw: 'teclas atajos shortcuts', run: abrirAtajos },
       { key: 'a-out', label: 'Cerrar sesión', icon: 'log-out', kw: 'salir logout', danger: true, run: () => void salir() },
     ],
     [puede, navegar, alternarFijado, salir],

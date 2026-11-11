@@ -152,8 +152,10 @@ Diferencias aceptadas (kit-3c):
 - [x] **Pestaña del navegador:** favicon a color (`favicon.svg`, la E con degradado; más clara si la pestaña es oscura) y
   respaldo `favicon-32.png`; título «Módulo · Ecognia» (`marco/marca.ts › tituloPestana`). Ícono de app
   (`apple-touch-icon.png`, `icono-192/512.png`) y `manifest.webmanifest`.
-- [x] **Marca por defecto en todo el sistema:** barra lateral (logo horizontal abierto, ícono colapsado), login y
-  pantallas de acceso, y pie. Si la empresa sube su logo (Configuración › Logo y empresa, claves nuevas `marca_*` en
+- [x] **Marca por defecto en todo el sistema:** barra lateral (logo pequeño a la izquierda; en oscuro sin cuadro, con la
+  E de color como primera letra; línea divisoria y fila de la empresa compacta), login (la E sola, sin cuadro) y pie.
+- [x] **Menú lateral más limpio:** el roadmap pasó al pie (pastilla junto a la versión) y «Atajos de teclado» al menú de
+  la cuenta y al buscador (la tecla «?» y G + letra siguen igual). Si la empresa sube su logo (Configuración › Logo y empresa, claves nuevas `marca_*` en
   `configuracion_clinica`, `modulos/marco/marcaPropia.ts`), se usa ese en todas partes. Los logos del CRM PHP
   (`clinic_logo_*`) ya no se usan para esto, para que la marca solo cambie cuando la empresa lo elija en Ecognia.
 
