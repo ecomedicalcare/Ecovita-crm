@@ -65,3 +65,70 @@ export interface Inicio2fa {
   /** Token firmado que guarda el secreto pendiente (10 minutos), en lugar de la sesión PHP. */
   token: string;
 }
+
+/* ── perfil-2: sesiones, dispositivos, intentos fallidos y actividad ── */
+
+/** Una sesión abierta: del CRM PHP (`crm:<id>`) o de Ecognia (`eco:<familia>`). */
+export interface SesionPerfil {
+  id: string;
+  nombre: string | null;
+  userAgent: string;
+  ip: string;
+  ubicacion: string | null;
+  inicio: string | null;
+  actividad: string | null;
+  actual: boolean;
+}
+export interface DispositivoPerfil {
+  id: number;
+  nombre: string;
+  ip: string;
+  hasta: string;
+}
+export interface IntentoFallido {
+  motivo: string;
+  ip: string;
+  fecha: string;
+}
+export interface SeguridadExtra {
+  sesiones: SesionPerfil[];
+  dispositivos: DispositivoPerfil[];
+  intentos: IntentoFallido[];
+  /** Dispositivos a la vez (0 = sin límite). */
+  limite: number;
+  confianzaDias: number;
+  bloqueadaHasta: string | null;
+  /** Reglas de la organización (Configuraciones › Seguridad), en texto. */
+  reglas: string[];
+}
+
+export interface ActividadPerfil {
+  serie: { d: string; n: number }[];
+  acciones: number;
+  prev: number;
+  diasActivos: number;
+  racha: number;
+  hoy: number;
+  prom: number;
+  ultima: string | null;
+  modulos: { m: string; n: number }[];
+  horas: number[];
+  horaPico: number | null;
+  certs: number | null;
+  certs30: number | null;
+  notas: number | null;
+  notas30: number | null;
+  citas30: number | null;
+}
+export interface RegistroActividad {
+  id: number;
+  fecha: string;
+  modulo: string;
+  accion: string;
+  descripcion: string;
+  ip: string;
+}
+export interface HistorialPerfil {
+  registros: RegistroActividad[];
+  modulos: string[];
+}

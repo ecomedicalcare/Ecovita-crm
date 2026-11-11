@@ -8,12 +8,13 @@ import { leerPerfil } from './api';
 import { Cabecera } from './Cabecera';
 import { MisDatos } from './MisDatos';
 import { Resumen } from './Resumen';
+import { Actividad } from './actividad/Actividad';
 import { Seguridad } from './seguridad/Seguridad';
 import { useAccion } from './useAccion';
 
 /**
- * Mi perfil = perfil.php (tu propio perfil), reestructurado en pestañas del kit: Resumen · Mis datos · Seguridad.
- * Permisos y Actividad llegan en perfil-2; el perfil de otra persona (superadmin), en perfil-3. Ficha: docs/modulos/perfil.md.
+ * Mi perfil = perfil.php (tu propio perfil), reestructurado en pestañas del kit: Resumen · Mis datos · Seguridad ·
+ * Actividad. Los permisos y el perfil de otra persona (superadmin) llegan en perfil-3 (allá solo se ven en esa vista). Ficha: docs/modulos/perfil.md.
  * Si el rol exige la verificación en dos pasos y falta, el login trae aquí (?configurar_2fa=1#security).
  */
 const ACENTO = '#4f46e5';
@@ -21,6 +22,7 @@ const PESTANAS: PestanaGoo[] = [
   { valor: 'resumen', etiqueta: 'Resumen', icono: 'layout-dashboard', color: ACENTO },
   { valor: 'datos', etiqueta: 'Mis datos', icono: 'user-round-pen', color: '#0891b2' },
   { valor: 'seguridad', etiqueta: 'Seguridad', icono: 'shield-check', color: '#7c3aed' },
+  { valor: 'actividad', etiqueta: 'Actividad', icono: 'activity', color: '#d97706' },
 ];
 
 export function PaginaPerfil() {
@@ -62,7 +64,8 @@ export function PaginaPerfil() {
         paneles={{
           resumen: <Resumen d={d} irA={setTab} />,
           datos: <MisDatos d={d} accion={accion} />,
-          seguridad: <Seguridad d={d} accion={accion} recargar={recargar} forzar2fa={forzar2fa} />,
+          seguridad: <Seguridad d={d} accion={accion} recargar={recargar} forzar2fa={forzar2fa} version={version} />,
+          actividad: <Actividad version={version} />,
         }}
       />
     </div>

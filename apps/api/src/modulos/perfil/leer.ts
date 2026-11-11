@@ -1,6 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import type { DatosPerfil } from '@ecovita/shared';
-import { sequelize } from '@/lib/db';
+import { fechaBd, sequelize } from '@/lib/db';
 import { opcionales } from '../acceso/columnas';
 import { dosFaRequerido, politica, requisitosPassword } from '../acceso/politica';
 
@@ -60,9 +60,9 @@ export async function leerPerfil(uid: number): Promise<DatosPerfil | null> {
     contar('SELECT COUNT(*) AS n FROM sesiones_activas WHERE admin_user_id = :uid', uid),
     // Sesiones de Ecognia vivas: no revocadas, sin vencer y usadas dentro del tiempo de inactividad (como el refresh)
     contar(
-      'SELECT COUNT(DISTINCT familia) AS n FROM jwt_sesiones WHERE admin_user_id = :uid AND revocado_en IS NULL AND expira_en > NOW() AND creado_en >= NOW() - INTERVAL :seg SECOND',
+      'SELECT COUNT(DISTINCT familia) AS n FROM jwt_sesiones WHERE admin_user_id = :uid AND revocado_en IS NULL AND expira_en > :ahora AND creado_en >= :desde',
       uid,
-      { seg: pol.inactividadSeg },
+      { ahora: fechaBd(new Date()), desde: fechaBd(new Date(Date.now() - pol.inactividadSeg * 1000)) }, // misma zona que al guardar (-04:00)
     ),
   ]);
   const sesiones = sesCrm + sesEco;

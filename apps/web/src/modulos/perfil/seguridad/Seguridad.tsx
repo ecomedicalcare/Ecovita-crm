@@ -1,15 +1,33 @@
-import type { DatosPerfil } from '@ecovita/shared';
+import { useEffect, useState } from 'react';
+import type { DatosPerfil, SeguridadExtra } from '@ecovita/shared';
 import { Icono } from '@/kit';
+import { leerSeguridad } from '../api';
 import type { useAccion } from '../useAccion';
 import { Chequeo } from './Chequeo';
+import { TarjetaDispositivos, TarjetaIntentos, TarjetaReglas, TarjetaSesiones } from './TarjetasAcceso';
 import { TarjetaDosPasos } from './TarjetaDosPasos';
 import { TarjetaPassword } from './TarjetaPassword';
 
 /**
  * Pestaña Seguridad (tab-security), ordenada: aviso si el rol exige la verificación y falta → chequeo → contraseña y
- * verificación en dos pasos. Sesiones, dispositivos e intentos fallidos llegan en perfil-2.
+ * verificación en dos pasos → sesiones y dispositivos de confianza → intentos fallidos y reglas de la organización.
  */
-export function Seguridad({ d, accion, recargar, forzar2fa }: { d: DatosPerfil; accion: ReturnType<typeof useAccion>; recargar: () => void; forzar2fa: boolean }) {
+interface Props {
+  d: DatosPerfil;
+  accion: ReturnType<typeof useAccion>;
+  recargar: () => void;
+  forzar2fa: boolean;
+  version: number;
+}
+
+export function Seguridad({ d, accion, recargar, forzar2fa, version }: Props) {
+  const [x, setX] = useState<SeguridadExtra | null>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    leerSeguridad(ctrl.signal).then(setX).catch(() => undefined);
+    return () => ctrl.abort();
+  }, [version]);
+
   return (
     <div className="eco-pf-pila">
       {forzar2fa && !d.seguridad.dosPasos && (
@@ -25,6 +43,18 @@ export function Seguridad({ d, accion, recargar, forzar2fa }: { d: DatosPerfil; 
         <TarjetaPassword d={d} accion={accion} />
         <TarjetaDosPasos d={d} accion={accion} recargar={recargar} />
       </div>
+      {x && (
+        <>
+          <div className="eco-pf-dos">
+            <TarjetaSesiones x={x} accion={accion} />
+            <TarjetaDispositivos x={x} dosPasos={d.seguridad.dosPasos} accion={accion} />
+          </div>
+          <div className="eco-pf-dos">
+            <TarjetaIntentos x={x} fallos7d={d.seguridad.fallos7d} />
+            <TarjetaReglas x={x} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

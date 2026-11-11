@@ -45,6 +45,20 @@
   refresh solo viaja a `/api/auth`). El marco y las preferencias responden durante ese paso.
 - Diferencia aceptada: el emisor del QR es «Ecognia» (en el CRM, «Ecomedicc CRM»); las cuentas ya activadas siguen igual.
 
+## perfil-2 ✅
+- Seguridad: Sesiones abiertas (las del CRM y las de Ecognia; «Esta sesión»; límite de dispositivos), «Gestionar»
+  (todas, ponerles nombre, cerrar una), «Cerrar las demás»; Dispositivos de confianza (quitar uno o todos); Intentos
+  fallidos (últimos 10, bloqueo); Reglas de la organización (enlace a Configuraciones › Seguridad para el superadmin).
+- Actividad (une «Rendimiento» e historial): 30 días (totales, comparación, días activos, racha, hoy, última acción),
+  barras por día, módulos más usados, horas con la hora pico, producción clínica si existen las columnas; historial
+  (200) con filtros por módulo y fechas; exportar CSV y Excel con el mismo formato del CRM.
+- API: `GET /api/perfil/seguridad`, `POST /api/perfil/sesiones`, `POST /api/perfil/dispositivos`,
+  `GET /api/perfil/actividad`, `GET /api/perfil/historial` (`?exportar=csv|xls`).
+- Tabla nueva `jwt_sesiones_nombres` (sql/003, la API la crea sola): nombre propio de las sesiones de Ecognia.
+- Arreglo: las fechas de `jwt_sesiones` se comparan en hora de Santo Domingo (`fechaBd`), no con `NOW()` del servidor.
+- Diferencias aceptadas: la ubicación por IP muestra la que el CRM ya guardó (`ubicacion_cache`); Ecognia no consulta
+  servicios externos con la IP. La pestaña Permisos del CRM solo existe al ver a otra persona: va en perfil-3.
+
 ## Lista de paridad
 
 ### Pantalla
@@ -52,8 +66,8 @@
 - [x] Resumen: tarjetas de totales (acciones registradas, acciones hoy, sesiones activas) y datos de la cuenta
 - [x] Puntaje de seguridad con su lista (2FA, contraseña al día según `pwd_vence_dias` (180 por defecto), sin bloqueos, intentos fallidos en 7 días…)
 - [ ] Permisos: los módulos agrupados por áreas (`GRUPOS_PERMISOS`), con lo que puede y no puede
-- [ ] Rendimiento: actividad diaria de 30 días, días activos, racha, acciones vs. 30 días anteriores, hoy, última acción, contadores por módulo (citas, certificados, notas) según existan las columnas
-- [ ] Historial: últimas acciones con filtro por módulo y rango de fechas (módulos disponibles del propio usuario), íconos por tipo de acción
+- [x] Rendimiento: actividad diaria de 30 días, días activos, racha, acciones vs. 30 días anteriores, hoy, última acción, contadores por módulo (citas, certificados, notas) según existan las columnas
+- [x] Historial: últimas acciones con filtro por módulo y rango de fechas (módulos disponibles del propio usuario), íconos por tipo de acción
 - [ ] Guía del CRM (solo superadmin, en su perfil): avance de los recorridos de Eco por rol, persona y recorrido → con Eco
 
 ### Acciones sobre la propia cuenta
@@ -64,12 +78,12 @@
 - [x] `confirmar_2fa` — máximo 8 intentos; activa, guarda códigos de respaldo hasheados, marca `two_factor_ultimo_paso`, libera el 2FA obligatorio; muestra los códigos una sola vez; log y aviso
 - [x] `desactivar_2fa` — no si la política lo exige para el rol; pide contraseña; borra secreto, códigos y dispositivos de confianza; log y aviso
 - [x] `regenerar_codigos_respaldo` — pide contraseña; los anteriores dejan de servir; muestra los nuevos una vez; log
-- [ ] `cerrar_otras_sesiones` — todas menos la actual; log
-- [ ] `cerrar_sesion_individual` — una (nunca la actual ni de otro); log
-- [ ] `renombrar_sesion` — nombre personalizado (máx. 80, vacío = quitar)
-- [ ] `olvidar_dispositivo` / `olvidar_dispositivos` — quita dispositivos de confianza (volverán a pedir el código); log
+- [x] `cerrar_otras_sesiones` — todas menos la actual; log
+- [x] `cerrar_sesion_individual` — una (nunca la actual ni de otro); log
+- [x] `renombrar_sesion` — nombre personalizado (máx. 80, vacío = quitar)
+- [x] `olvidar_dispositivo` / `olvidar_dispositivos` — quita dispositivos de confianza (volverán a pedir el código); log
 - [x] Contraseña actual incorrecta cuenta como intento fallido: al llegar al máximo bloquea la cuenta y cierra la sesión (`pf_verificar_actual`)
-- [ ] Exportar historial a CSV y a Excel (respeta los filtros); log «exportar»
+- [x] Exportar historial a CSV y a Excel (respeta los filtros); log «exportar»
 
 ### Acciones del superadministrador sobre otra persona (perfil-3)
 - [ ] `actualizar_perfil` de otro, incluido el rol (nunca sobre sí mismo)

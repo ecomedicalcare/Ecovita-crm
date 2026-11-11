@@ -23,3 +23,9 @@ export function sequelize(): Sequelize {
   }
   return globalThis.__sequelize;
 }
+
+/**
+ * Fecha como la guarda Sequelize (zona de la conexión, -04:00) para comparar en SQL con columnas que escribió Ecognia
+ * (jwt_sesiones…). Las fechas pasadas como `replacements` se formatearían en UTC y no coincidirían.
+ */
+export const fechaBd = (d: Date) => new Date(d.getTime() - 4 * 3600_000).toISOString().slice(0, 19).replace('T', ' ');

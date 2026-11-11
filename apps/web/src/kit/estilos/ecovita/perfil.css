@@ -2,7 +2,8 @@
    Mi perfil (Ecognia, perfil-1) — solo con los tokens del kit (--ck-*): cabecera, resumen, formularios, chequeo de
    seguridad (anillo), medidor de contraseña, asistente de la verificación en dos pasos y códigos de respaldo.
    ════════════════════════════════════════ */
-.eco-pf { display: grid; gap: 1rem; }
+.eco-pf { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.eco-pf > * { min-width: 0; }
 .eco-pf-pila { display: grid; gap: 1rem; min-width: 0; }
 .eco-pf-dos { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 @media (max-width: 960px) { .eco-pf-dos { grid-template-columns: minmax(0, 1fr); } }
@@ -10,7 +11,8 @@
 /* Cabecera */
 .eco-pf-hero { display: flex; align-items: center; gap: 1.1rem; padding: 1.2rem 1.4rem; flex-wrap: wrap; }
 .eco-pf-hero__foto .eco-burbuja { --b: 64px; font-size: 1.35rem; }
-.eco-pf-hero__txt { min-width: 0; flex: 1; }
+.eco-pf-hero__txt { min-width: 0; flex: 1 1 14rem; }
+.eco-pf-hero .ck-fact { white-space: normal; }
 .eco-pf-hero__txt h1 { margin: 0; font-size: 1.45rem; font-weight: 800; letter-spacing: -.01em; color: var(--ck-text); overflow-wrap: anywhere; }
 .eco-pf-hero__txt p { margin: .15rem 0 .55rem; font-size: .84rem; color: var(--ck-muted); overflow-wrap: anywhere; }
 

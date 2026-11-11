@@ -1,5 +1,5 @@
-import type { DatosPerfil, DatosPerfilEntrada, Inicio2fa, RespuestaPerfil } from '@ecovita/shared';
-import { api } from '@/lib/api';
+import type { ActividadPerfil, DatosPerfil, DatosPerfilEntrada, HistorialPerfil, Inicio2fa, RespuestaPerfil, SeguridadExtra } from '@ecovita/shared';
+import { api, descargarArchivo } from '@/lib/api';
 
 /** Llamadas de Mi perfil (/api/perfil…). */
 export const leerPerfil = (signal?: AbortSignal) => api<DatosPerfil>('/api/perfil', { signal });
@@ -14,3 +14,23 @@ export const iniciar2fa = () => api<Inicio2fa | { success: false; error: string 
 export const confirmar2fa = (token: string, codigo: string) => enviar('/api/perfil/2fa', 'POST', { accion: 'confirmar', token, codigo });
 export const desactivar2fa = (password: string) => enviar('/api/perfil/2fa', 'POST', { accion: 'desactivar', password });
 export const regenerarCodigos = (password: string) => enviar('/api/perfil/2fa', 'POST', { accion: 'codigos', password });
+
+// perfil-2
+
+export const leerSeguridad = (signal?: AbortSignal) => api<SeguridadExtra>('/api/perfil/seguridad', { signal });
+export const cerrarOtrasSesiones = () => enviar('/api/perfil/sesiones', 'POST', { accion: 'cerrar_otras' });
+export const cerrarSesion = (id: string) => enviar('/api/perfil/sesiones', 'POST', { accion: 'cerrar', id });
+export const renombrarSesion = (id: string, nombre: string) => enviar('/api/perfil/sesiones', 'POST', { accion: 'renombrar', id, nombre });
+export const olvidarDispositivo = (id?: number) => enviar('/api/perfil/dispositivos', 'POST', { id: id ?? null });
+export const leerActividad = (signal?: AbortSignal) => api<ActividadPerfil>('/api/perfil/actividad', { signal });
+
+export interface Filtros {
+  modulo: string;
+  desde: string;
+  hasta: string;
+}
+const consulta = (f: Filtros, extra: Record<string, string> = {}) =>
+  new URLSearchParams(Object.fromEntries(Object.entries({ ...f, ...extra }).filter(([, v]) => v))).toString();
+export const leerHistorial = (f: Filtros, signal?: AbortSignal) => api<HistorialPerfil>(`/api/perfil/historial?${consulta(f)}`, { signal });
+export const exportarHistorial = (f: Filtros, formato: 'csv' | 'xls') =>
+  descargarArchivo(`/api/perfil/historial?${consulta(f, { exportar: formato })}`, `actividad.${formato}`);

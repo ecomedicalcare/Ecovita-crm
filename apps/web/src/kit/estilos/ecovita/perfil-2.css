@@ -1,0 +1,68 @@
+/* ════════════════════════════════════════
+   Mi perfil (Ecognia, perfil-2) — listas de sesiones, dispositivos e intentos, reglas, rendimiento (barras, ranking)
+   e historial de actividad con filtros. Solo tokens del kit (--ck-*).
+   ════════════════════════════════════════ */
+@media (max-width: 960px) { .eco-pf .ck-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .eco-pf .ck-grid--4 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Listas (sesiones, dispositivos, intentos) */
+.eco-pf-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.eco-pf-lista li { display: flex; align-items: center; gap: .7rem; padding: .55rem .2rem; border-bottom: 1px dashed var(--ck-line); min-width: 0; }
+.eco-pf-lista li:last-child { border-bottom: 0; }
+.eco-pf-lista__ico {
+  display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; flex-shrink: 0; border-radius: 12px;
+  color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 11%, transparent);
+}
+.eco-pf-lista__txt { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.eco-pf-lista__txt b { font-size: .86rem; color: var(--ck-text); overflow-wrap: anywhere; }
+.eco-pf-lista__txt small { font-size: .74rem; color: var(--ck-muted); overflow-wrap: anywhere; }
+.eco-pf-lista__acc { display: flex; gap: .3rem; flex-shrink: 0; }
+.eco-pf-lista__punto { width: 8px; height: 8px; border-radius: 50%; background: #d97706; flex-shrink: 0; margin: 0 .35rem; }
+.eco-pf-lista--compacta li { padding: .4rem .2rem; }
+.eco-pf-lista--grande li { padding: .75rem .2rem; }
+.eco-pf-ahora { margin-left: .45rem; font-style: normal; font-size: .68rem; font-weight: 700; color: #059669; white-space: nowrap; }
+.eco-pf-ahora::before { content: '● '; }
+.eco-pf-tenue { font-weight: 400; color: var(--ck-muted); }
+.eco-pf-renombrar { display: flex; gap: .35rem; align-items: center; }
+.eco-pf-renombrar .ck-input { flex: 1; min-width: 0; }
+
+/* Reglas de la organización */
+.eco-pf-reglas { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .82rem; color: var(--ck-text); }
+.eco-pf-reglas li { display: flex; gap: .45rem; align-items: flex-start; }
+.eco-pf-reglas .crm-ico { color: #16a34a; flex-shrink: 0; margin-top: .15rem; }
+
+/* Rendimiento: barras por día y por hora */
+.eco-pf-barras { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; height: 140px; align-items: end; }
+.eco-pf-barras--horas { grid-template-columns: repeat(24, minmax(0, 1fr)); height: 110px; }
+.eco-pf-barras__col { height: 100%; display: flex; align-items: flex-end; }
+.eco-pf-barras__col i {
+  display: block; width: 100%; min-height: 3px; border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ck-acc) 55%, #fff), var(--ck-acc)); transition: height .8s cubic-bezier(.22, 1, .36, 1);
+}
+.eco-pf-barras__col i.is-cero { background: color-mix(in srgb, var(--ck-muted) 22%, transparent); }
+.eco-pf-barras__col i.is-pico { background: linear-gradient(180deg, #fbbf24, #d97706); }
+.eco-pf-barras__col:hover i { filter: brightness(1.15); }
+.eco-pf-barras__eje { display: flex; justify-content: space-between; font-size: .7rem; color: var(--ck-muted); }
+
+/* Ranking de módulos */
+.eco-pf-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.eco-pf-ranking li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; font-size: .8rem; }
+.eco-pf-ranking span { color: var(--ck-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eco-pf-ranking i { display: block; height: 8px; border-radius: 99px; background: var(--ck-acc); min-width: 4px; }
+.eco-pf-ranking b { font-variant-numeric: tabular-nums; color: var(--ck-text); }
+.eco-pf-prod { display: grid; gap: .2rem; }
+.eco-pf-prod b { font-size: 1.6rem; font-weight: 800; color: var(--ck-text); }
+
+/* Historial con filtros */
+.eco-pf-filtros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: .7rem; align-items: end; }
+.eco-pf-filtros__acc { display: flex; gap: .45rem; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 860px) { .eco-pf-filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); } .eco-pf-filtros__acc { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .eco-pf-filtros { grid-template-columns: minmax(0, 1fr); } }
+.eco-pf-historial { list-style: none; margin: 0; padding: 0 .3rem 0 0; display: grid; max-height: 34rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.eco-pf-historial li { display: flex; gap: .7rem; padding: .6rem .1rem; border-bottom: 1px dashed var(--ck-line); min-width: 0; }
+.eco-pf-historial li:last-child { border-bottom: 0; }
+.eco-pf-historial__ico { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; flex-shrink: 0; border-radius: 10px; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 10%, transparent); }
+.eco-pf-historial__txt { min-width: 0; display: grid; gap: .1rem; }
+.eco-pf-historial__txt b { font-size: .84rem; font-weight: 600; color: var(--ck-text); overflow-wrap: anywhere; }
+.eco-pf-historial__txt small { font-size: .73rem; color: var(--ck-muted); overflow-wrap: anywhere; }
+.eco-pf-chip { display: inline-block; padding: .05rem .45rem; border-radius: 99px; font-weight: 700; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
