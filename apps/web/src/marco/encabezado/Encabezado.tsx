@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { alternarTema, Icono, IconoLucide, useTema } from '@/kit';
@@ -77,17 +77,23 @@ export function Encabezado() {
     return () => window.removeEventListener('scroll', alScroll);
   }, []);
 
+  // «Nueva cita» salió del menú lateral (más espacio para los módulos): ahora es un botón del header
+  const nuevaCita = useCallback(
+    () => (hayModalNuevaCita() ? abrirModalNuevaCita() : navegar(rutaDe(moduloPorClave.get('agenda') ?? { k: 'agenda', u: 'agenda' }))),
+    [navegar],
+  );
+
   const acciones = useMemo<Accion[]>(
     () => [
       ...(puede('puede_crear_citas')
-        ? [{ key: 'a-cita', label: 'Nueva cita', icon: 'calendar-plus', kw: 'agendar crear cita', run: () => (hayModalNuevaCita() ? abrirModalNuevaCita() : navegar(rutaDe(moduloPorClave.get('agenda') ?? { k: 'agenda', u: 'agenda' }))) }]
+        ? [{ key: 'a-cita', label: 'Nueva cita', icon: 'calendar-plus', kw: 'agendar crear cita', run: nuevaCita }]
         : []),
       { key: 'a-tema', label: 'Cambiar tema claro / oscuro', icon: 'sun-moon', kw: 'oscuro claro dark modo', run: alternarTema },
       { key: 'a-menu', label: 'Fijar o soltar el menú lateral', icon: 'panel-left', kw: 'sidebar menu fijar', run: alternarFijado },
       { key: 'a-atajo', label: 'Atajos de teclado', icon: 'keyboard', kw: 'teclas atajos shortcuts', run: abrirAtajos },
       { key: 'a-out', label: 'Cerrar sesión', icon: 'log-out', kw: 'salir logout', danger: true, run: () => void salir() },
     ],
-    [puede, navegar, alternarFijado, salir],
+    [puede, nuevaCita, alternarFijado, salir],
   );
 
   return (
@@ -122,6 +128,11 @@ export function Encabezado() {
         >
           <Icono n="search" />
         </button>
+        {puede('puede_crear_citas') && (
+          <button className="crm-header-notif-btn" type="button" title="Nueva cita" aria-label="Crear nueva cita" onClick={nuevaCita}>
+            <IconoLucide n="calendar-plus" className="crm-ico" />
+          </button>
+        )}
         <Notificaciones contadores={datos?.contadores ?? null} verLogs={puede('puede_ver_logs')} />
         <Personalizar />
         <button onClick={alternarTema} className="theme-toggle" role="switch" aria-checked={tema === 'dark'} title="Cambiar tema" aria-label="Cambiar tema" type="button">

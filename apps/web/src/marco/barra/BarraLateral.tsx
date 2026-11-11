@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { IconoLucide } from '@/kit';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
-import { atajosDe, moduloPorClave, rutaDe } from '../catalogo';
+import { atajosDe } from '../catalogo';
 import { useBarra } from '../estado';
-import { abrirModalNuevaCita, hayModalNuevaCita } from '../nuevaCita';
 import { useMarco } from '../useDatosMarco';
 import { Atajos } from './Atajos';
 import { Marca } from './Marca';
@@ -18,11 +16,10 @@ import { TooltipMenu } from './Tooltip';
  * se ve igual. Celular: panel encima con capa oscura; se cierra con la capa, con Esc o deslizando a la izquierda.
  */
 export function BarraLateral() {
-  const { usuario, puede } = useAuth();
+  const { usuario } = useAuth();
   const barra = useBarra();
   const datos = useMarco();
   const aside = useRef<HTMLElement>(null);
-  const navegar = useNavigate();
   const { pathname } = useLocation();
   const acceso = useMemo(() => ({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
   const atajos = useMemo(() => atajosDe(acceso), [acceso]);
@@ -69,10 +66,6 @@ export function BarraLateral() {
     };
   }, [movil, abierto, cerrar]);
 
-  const nuevaCita = () => {
-    if (hayModalNuevaCita()) abrirModalNuevaCita();
-    else navegar(rutaDe(moduloPorClave.get('agenda') ?? { k: 'agenda', u: 'agenda' }));
-  };
   const { pinned, collapsed, open } = barra.clases;
 
   return (
@@ -87,12 +80,6 @@ export function BarraLateral() {
       >
         <div className="crm-sidebar-wrapper">
           <Marca clinica={datos?.clinica ?? null} />
-          {puede('puede_crear_citas') && (
-            <button type="button" className="crm-btn-create" onClick={nuevaCita} aria-label="Crear nueva cita">
-              <IconoLucide n="calendar-plus" className="icon" />
-              <span className="text">Nueva Cita</span>
-            </button>
-          )}
           <Navegacion acceso={acceso} contadores={datos?.contadores ?? null} />
           <Atajos atajos={atajos} />
           <FilaCuenta />
