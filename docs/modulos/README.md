@@ -7,7 +7,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 |---|---|---|---|---|---|
 | 0 | Kit visual y *shell* | — | — | ✅ kit-1 · kit-2 · kit-3a (permisos y menú) · kit-3b (barra lateral) · kit-3c (header, pie, Personalizar) · experiencia (carga única, aparición, cuenta) | [kit.md](kit.md) |
 | 1 | Login, 2FA y seguridad (`login`) | 12 | — | 🟨 login-1 ✅ (login, solicitar acceso, 2FA, salir) · login-2 ✅ (contraseñas y correo); falta login-3 (Google) | [login.md](login.md) |
-| 1 | Mi perfil (`perfil`) | 2 | — | ⬜ | — |
+| 1 | Mi perfil (`perfil`) | 2 | 22 | 🟨 ficha lista; sigue perfil-1 | [perfil.md](perfil.md) |
 | 1 | Usuarios (`usuarios`) | 8 | 24 | ⬜ | — |
 | 2 | Pacientes (`pacientes`) | 18 | 16 | 🟨 solo la lista | [pacientes.md](pacientes.md) |
 | 2 | Médicos (`medicos`) | 5 | 26 | ⬜ | — |
