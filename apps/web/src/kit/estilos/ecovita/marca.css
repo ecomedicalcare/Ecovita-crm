@@ -66,15 +66,15 @@ html[data-theme="dark"] .eco-footer__logo.eco-solo-oscuro { border-radius: 0; bo
   .crm-sidebar .crm-nav-separator { font-size: 9px; padding-top: 8px; padding-bottom: 3px; }
   .crm-sidebar .badge-count { font-size: .62rem; min-width: 18px; height: 16px; padding: 0 5px; }
 
-  /* Barra de desplazamiento visible y fina, que se puede arrastrar con el mouse */
-  .crm-sidebar .crm-nav {
-    scrollbar-width: thin; scrollbar-color: rgba(var(--sidebar-fg-rgb), .28) transparent;
-  }
-  .crm-sidebar .crm-nav::-webkit-scrollbar { display: block; width: 8px; }
-  .crm-sidebar .crm-nav::-webkit-scrollbar-track { background: transparent; }
-  .crm-sidebar .crm-nav::-webkit-scrollbar-thumb {
-    background: rgba(var(--sidebar-fg-rgb), .26); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box;
-  }
-  .crm-sidebar .crm-nav::-webkit-scrollbar-thumb:hover { background-color: rgba(var(--sidebar-fg-rgb), .45); }
-  .crm-sidebar .crm-nav-thumb { display: none; }
 }
+
+/* Rayita flotante del menú lateral: no ocupa espacio (los íconos no se mueven), siempre visible si hay más módulos y se
+   puede arrastrar. El área que se puede agarrar es más ancha que la rayita. */
+.crm-sidebar .crm-nav-thumb.is-fija {
+  opacity: .5; pointer-events: auto; cursor: grab; width: 4px; right: 3px; touch-action: none;
+  transition: opacity .2s ease, width .15s ease, background-color .2s ease;
+}
+.crm-sidebar .crm-nav-thumb.is-fija::before { content: ''; position: absolute; inset: 0 -6px; }
+.crm-sidebar .crm-nav-thumb.is-fija:hover, .crm-sidebar .crm-nav-thumb.is-fija.is-on { opacity: .85; width: 6px; }
+.crm-sidebar .crm-nav-thumb.is-fija.is-arrastrando { opacity: 1; width: 6px; cursor: grabbing; background: var(--sb-acc, rgba(var(--sidebar-fg-rgb), .7)); }
+.crm-sidebar .crm-nav-thumb.is-sin { display: none; }

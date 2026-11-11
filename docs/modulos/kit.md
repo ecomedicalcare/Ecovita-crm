@@ -157,8 +157,9 @@ Diferencias aceptadas (kit-3c):
 - [x] **Logo sin cuadro en los dos temas:** «Ecognia» con la E de color como primera letra (claro y oscuro); la E sola
   con el menú colapsado, en el login y en el pie. El cuadro con la E queda solo para el ícono de app.
 - [x] **Menú lateral compacto (con mouse):** ítems de 32 px, íconos y letra más pequeños (caben unos 17 módulos a la vez
-  en 768 px de alto) y barra de desplazamiento fina y visible que se arrastra con el mouse. En táctil se quedan los
-  tamaños cómodos para el dedo. «Nueva cita» pasó del menú a un botón del header.
+  en 768 px de alto). En táctil se quedan los
+  tamaños cómodos para el dedo. «Nueva cita» pasó del menú a un botón del header. Desplazamiento: la rayita flotante
+  de siempre (no ocupa espacio ni mueve los íconos), ahora visible mientras haya más módulos y arrastrable con el mouse.
 - [x] **Menú lateral más limpio:** el roadmap pasó al pie (pastilla junto a la versión) y «Atajos de teclado» al menú de
   la cuenta y al buscador (la tecla «?» y G + letra siguen igual). Si la empresa sube su logo (Configuración › Logo y empresa, claves nuevas `marca_*` en
   `configuracion_clinica`, `modulos/marco/marcaPropia.ts`), se usa ese en todas partes. Los logos del CRM PHP

@@ -45,7 +45,7 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
   const colapsadoEscritorio = barra.clases.collapsed && !barra.movil;
 
   const { indicador, pildora } = usePildoraIndicador(navRef, [pathname, subAbiertos, grupos, favs, barra.version, barra.clases.collapsed]);
-  useScrollSutil(navRef);
+  useScrollSutil(navRef, undefined, [], { fija: true });
 
   // Al cambiar de página: se abre el submenú de la página nueva, se cierran el flyout y el panel del celular
   useEffect(() => {
