@@ -46,4 +46,6 @@ export interface AccessClaims {
   cpw?: boolean;
   /** Debe activar la verificación en dos pasos. */
   f2fa?: boolean;
+  /** Familia de la sesión (este dispositivo): para cerrar «las otras» sin cerrar esta. */
+  fam?: string;
 }
