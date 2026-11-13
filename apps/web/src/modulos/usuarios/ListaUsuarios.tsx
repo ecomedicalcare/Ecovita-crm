@@ -19,13 +19,14 @@ interface Props {
   hacer: (u: Fila, a: AccionUsuario) => void;
   editar: (u: Fila) => void;
   temporal: (u: Fila) => void;
+  permisos: (u: Fila) => void;
 }
 const ESTADOS: [string, string, string, string][] = [
   ['', 'Todos', '', '#4338ca'], ['1', 'Activos', 'circle-check', '#059669'], ['0', 'Inactivos', 'circle-pause', '#64748b'], ['bloqueado', 'Bloqueados', 'lock-keyhole', '#dc2626'],
 ];
 const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-menu:not([hidden]), .swal2-container');
 
-export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temporal }: Props) {
+export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temporal, permisos }: Props) {
   const [q, setQ] = useState(f.q);
   const ultima = useRef(Date.now());
   const buscador = useRef<HTMLInputElement>(null);
@@ -96,7 +97,7 @@ export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temp
               {error && !d ? <FilaError columnas={6} mensaje={error} onReintentar={() => void recargar()} />
                 : !d ? <FilasCargando columnas={6} />
                   : lista.length === 0 ? <FilaVacia columnas={6} icono="users-round" titulo="Ningún usuario coincide" detalle="Prueba con otro nombre o quita los filtros." />
-                    : lista.map((u, i) => <FilaUsuario key={u.id} u={u} i={i} yo={d.yo} hacer={hacer} editar={editar} temporal={temporal} />)}
+                    : lista.map((u, i) => <FilaUsuario key={u.id} u={u} i={i} yo={d.yo} hacer={hacer} editar={editar} temporal={temporal} permisos={permisos} />)}
             </tbody>
           </table>
         </div>

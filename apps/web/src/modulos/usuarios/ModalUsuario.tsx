@@ -16,7 +16,7 @@ interface Props {
   requisitos: Record<string, [string, number | boolean]>;
   onCerrar: () => void;
   /** Guardado: mensaje del servidor y, si se creó, el id nuevo. */
-  onListo: (mensaje: string, nuevo?: { id: number; rol: string }) => void;
+  onListo: (mensaje: string, nuevo?: { id: number; rol: string; nombre: string }) => void;
 }
 type Disp = '' | 'ok' | 'err';
 const VACIO = { nombre: '', username: '', email: '', telefono: '', rol: 'editor', modo: 'invitacion' as 'invitacion' | 'temporal', password: '' };
@@ -76,7 +76,7 @@ export function ModalUsuario({ abierto, editando, requisitos, onCerrar, onListo 
       } else {
         const r = await api.crear({ ...f, rol: f.rol as NuevoUsuario['rol'] });
         if (!r.success) return toast('error', r.error);
-        onListo(r.mensaje, { id: r.id, rol: f.rol });
+        onListo(r.mensaje, { id: r.id, rol: f.rol, nombre: f.nombre });
       }
     } catch {
       toast('error', 'No se pudo conectar con el servidor.');

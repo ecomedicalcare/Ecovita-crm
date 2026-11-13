@@ -76,3 +76,15 @@ export const nuevoUsuarioSchema = z
 export type NuevoUsuario = z.input<typeof nuevoUsuarioSchema>;
 
 export type RespuestaAlta = { success: true; mensaje: string; id: number; correo: boolean } | { success: false; error: string };
+
+/** Permisos por defecto de cada rol (Gestión de usuarios › Permisos por defecto). */
+export interface PlantillasRoles {
+  plantillas: Record<string, Record<string, number>>;
+  fabrica: Record<string, Record<string, number>>;
+}
+export const guardarPermisosSchema = z.object({ valores: z.record(z.string(), z.union([z.number(), z.boolean()])) });
+export const plantillaSchema = z.discriminatedUnion('accion', [
+  z.object({ accion: z.literal('guardar'), rol: z.enum(['admin', 'editor', 'visor']), valores: z.record(z.string(), z.union([z.number(), z.boolean()])), aplicarATodos: z.boolean().default(false) }),
+  z.object({ accion: z.literal('restaurar'), rol: z.enum(['admin', 'editor', 'visor']) }),
+]);
+export type RespuestaPlantilla = { success: true; mensaje: string; plantilla: Record<string, number>; aplicados: number } | { success: false; error: string };

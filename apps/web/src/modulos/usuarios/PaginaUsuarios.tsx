@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import type { AccionUsuario, FilaUsuario, ListaUsuarios as Datos } from '@ecovita/shared';
 import { Boton, BotonEnlace, Icono, PestanasGoo, Vacio, confirmar, toast, type PestanaGoo } from '@/kit';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
@@ -9,17 +9,18 @@ import { ACENTO } from './formato';
 import { Kpis } from './Kpis';
 import { ListaUsuarios } from './ListaUsuarios';
 import { ModalTemporal } from './ModalTemporal';
+import { ModalPermisos } from './ModalPermisos';
 import { ModalUsuario } from './ModalUsuario';
+import { Plantillas } from './Plantillas';
 
 /**
  * Gestión de usuarios = gestionar-usuarios.php (solo superadministrador): pulso, pestañas y la lista con sus acciones.
- * usuarios-1: pestaña Usuarios completa (lista en vivo, nuevo/editar, menú de acciones). «Solicitudes» y «Permisos por
- * defecto» llegan en usuarios-2 y usuarios-3; mientras tanto abren el CRM actual. Ficha: docs/modulos/usuarios.md.
+ * Usuarios (lista en vivo, nuevo/editar, menú de acciones, permisos de cada persona) · Solicitudes · Permisos por defecto.
+ * ?tab=usuarios|solicitudes|plantillas · ?permisos=ID abre el editor de permisos de esa persona. Ficha: docs/modulos/usuarios.md.
  */
 const TABS = ['usuarios', 'solicitudes', 'plantillas'];
 
 export function PaginaUsuarios() {
-  const navegar = useNavigate();
   const [params] = useSearchParams();
   const [tab, setTab] = useState(TABS.includes(params.get('tab') ?? '') ? params.get('tab')! : 'usuarios');
   // Los filtros se conservan al salir y volver; la lista sale de la caché y se actualiza por detrás
@@ -27,6 +28,9 @@ export function PaginaUsuarios() {
   const { datos: d, error, recargar } = useConsulta<Datos>(api.claveLista(f), () => api.listar(f), { mantener: true });
   const [modal, setModal] = useState<{ abierto: boolean; editando: FilaUsuario | null }>({ abierto: false, editando: null });
   const [temporal, setTemporal] = useState<FilaUsuario | null>(null);
+  const abrirId = Number(params.get('permisos')) || 0;
+  const [permisos, setPermisos] = useState<{ id: number; nombre: string } | null>(abrirId ? { id: abrirId, nombre: '' } : null);
+  const cerrarPermisos = useCallback(() => setPermisos(null), []);
   const refrescar = useCallback(() => invalidar('/api/usuarios'), []);
 
   const hacer = useCallback(
@@ -42,14 +46,14 @@ export function PaginaUsuarios() {
     },
     [refrescar],
   );
-  const alGuardar = async (mensaje: string, nuevo?: { id: number; rol: string }) => {
+  const alGuardar = async (mensaje: string, nuevo?: { id: number; rol: string; nombre: string }) => {
     const editando = modal.editando;
     setModal({ abierto: false, editando: null });
     refrescar();
     await confirmar({ icon: 'success', title: editando ? 'Guardado' : 'Usuario creado', text: mensaje, showCancelButton: false, confirmButtonText: 'Entendido' });
     if (nuevo && nuevo.rol !== 'superadmin') {
-      const q = await confirmar({ title: '¿Ver sus permisos ahora?', text: 'Tiene los permisos por defecto de su rol.', icon: 'question', confirmButtonText: 'Sí, ver permisos', cancelButtonText: 'Así está bien' });
-      if (q.isConfirmed) navegar(`/perfil/${nuevo.id}?tab=permisos`);
+      const q = await confirmar({ title: '¿Ajustar sus permisos ahora?', text: 'Tiene los permisos por defecto de su rol.', icon: 'question', confirmButtonText: 'Sí, ver permisos', cancelButtonText: 'Así está bien' });
+      if (q.isConfirmed) setPermisos({ id: nuevo.id, nombre: nuevo.nombre });
     }
   };
 
@@ -88,14 +92,15 @@ export function PaginaUsuarios() {
         paneles={{
           usuarios: (
             <ListaUsuarios d={d} error={error} f={f} setF={setF} recargar={recargar} hacer={(u, a) => void hacer(u, a)}
-              editar={(u) => setModal({ abierto: true, editando: u })} temporal={setTemporal} />
+              editar={(u) => setModal({ abierto: true, editando: u })} temporal={setTemporal} permisos={(u) => setPermisos({ id: u.id, nombre: u.nombre || u.username })} />
           ),
           solicitudes: enCrm('solicitudes', 'Solicitudes de acceso', 'Aprobar o rechazar a quien pidió acceso desde el login llega aquí en la ronda usuarios-3. Mientras tanto se gestiona en el CRM actual.'),
-          plantillas: enCrm('plantillas', 'Permisos por defecto de cada rol', 'El editor de plantillas y de permisos por persona llega aquí en la ronda usuarios-2. Mientras tanto se gestiona en el CRM actual.'),
+          plantillas: <Plantillas porRol={s?.porRol ?? {}} />,
         }}
       />
 
       <ModalUsuario abierto={modal.abierto} editando={modal.editando} requisitos={d?.requisitos ?? {}} onCerrar={() => setModal({ abierto: false, editando: null })} onListo={(m, n) => void alGuardar(m, n)} />
+      <ModalPermisos u={permisos} onCerrar={cerrarPermisos} />
       <ModalTemporal u={temporal} requisitos={d?.requisitos ?? {}} onCerrar={() => setTemporal(null)}
         onListo={(m) => { setTemporal(null); toast('ok', m); refrescar(); }} />
     </div>

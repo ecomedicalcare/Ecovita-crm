@@ -1,4 +1,4 @@
-import type { AccionUsuario, ListaUsuarios, NuevoUsuario, RespuestaAlta, RespuestaPerfil } from '@ecovita/shared';
+import type { AccionUsuario, ListaUsuarios, NuevoUsuario, PermisosResumen, PlantillasRoles, RespuestaAlta, RespuestaPerfil, RespuestaPlantilla } from '@ecovita/shared';
 import { api } from '@/lib/api';
 
 /** Llamadas de Gestión de usuarios (/api/usuarios…, solo superadministrador). */
@@ -20,3 +20,14 @@ export const accion = (id: number, a: AccionUsuario) => api<RespuestaPerfil>(`/a
 export const disponible = (campo: 'username' | 'email', valor: string, id = 0) =>
   api<{ disponible: boolean }>(`/api/usuarios/disponible?${qs({ campo, valor, id: String(id) })}`);
 export const generarPassword = () => api<{ password: string }>('/api/usuarios/generar-password').then((r) => r.password);
+
+// usuarios-2: permisos de una persona y plantillas de cada rol
+export const clavePermisos = (id: number) => `/api/usuarios/${id}/permisos`;
+export const leerPermisos = (id: number) => api<PermisosResumen>(clavePermisos(id));
+export const guardarPermisos = (id: number, valores: Record<string, number>) =>
+  api<RespuestaPerfil>(clavePermisos(id), { method: 'PUT', body: JSON.stringify({ valores }) });
+export const CLAVE_PLANTILLAS = '/api/usuarios/plantillas';
+export const leerPlantillas = () => api<PlantillasRoles>(CLAVE_PLANTILLAS);
+export const guardarPlantilla = (rol: string, valores: Record<string, number>, aplicarATodos: boolean) =>
+  api<RespuestaPlantilla>(CLAVE_PLANTILLAS, { method: 'POST', body: JSON.stringify({ accion: 'guardar', rol, valores, aplicarATodos }) });
+export const restaurarPlantilla = (rol: string) => api<RespuestaPlantilla>(CLAVE_PLANTILLAS, { method: 'POST', body: JSON.stringify({ accion: 'restaurar', rol }) });
