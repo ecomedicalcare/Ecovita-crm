@@ -9,7 +9,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | 1 | Login, 2FA y seguridad (`login`) | 12 | — | 🟨 login-1 ✅ (login, solicitar acceso, 2FA, salir) · login-2 ✅ (contraseñas y correo); falta login-3 (Google) | [login.md](login.md) |
 | 1 | Mi perfil (`perfil`) | 2 | 22 | ✅ perfil-1 · perfil-2 · perfil-3 (perfil de otra persona con las acciones del superadmin) | [perfil.md](perfil.md) |
 | 1 | Usuarios (`usuarios`) | 8 | 24 | ✅ usuarios-1 · usuarios-2 · usuarios-3 (lista, permisos, plantillas, solicitudes y papelera); falta solo la foto de perfil | [usuarios.md](usuarios.md) |
-| 2 | Pacientes (`pacientes`) | 18 | 16 | 🟨 solo la lista | [pacientes.md](pacientes.md) |
+| 2 | Pacientes (`pacientes`) | 18 | 16 | 🟨 pacientes-1 (lista completa: pulso, análisis, filtros, vista rápida, papelera, CSV); faltan alta/edición, ficha, carnet | [pacientes.md](pacientes.md) |
 | 2 | Médicos (`medicos`) | 5 | 26 | ⬜ | — |
 | 2 | Historia clínica (`historia_clinica`) | 6 | 22 | ⬜ | — |
 | 3 | Agenda (`agenda`) | 28 | 62 | ⬜ | — |

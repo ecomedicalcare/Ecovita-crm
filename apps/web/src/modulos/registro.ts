@@ -2,7 +2,7 @@ import { createElement, lazy, type ComponentType } from 'react';
 import { Navigate } from 'react-router-dom';
 import type { PermisoPedido } from '@ecovita/shared';
 import { estadoVista, precargar } from '@/lib/consulta';
-import { listarPacientes } from './pacientes/api';
+import * as pac from './pacientes/api';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -65,8 +65,10 @@ export const MODULOS: Modulo[] = [
     ruta: '/pacientes',
     permiso: 'puede_ver_pacientes',
     datos: () => {
-      const v = estadoVista('pacientes', { busqueda: '', pagina: 1 });
-      precargar(`/api/pacientes?q=${v.busqueda}&p=${v.pagina}`, () => listarPacientes({ q: v.busqueda || undefined, pagina: v.pagina, porPagina: 25 }));
+      const f = estadoVista('pacientes', pac.FILTROS_INICIO);
+      const per = estadoVista('pacientes:periodo', '12s');
+      precargar(pac.claveLista(f), () => pac.listar(f));
+      precargar(pac.claveStats(per), () => pac.stats(per));
     },
     Pagina: cargar(() => import('./pacientes/PaginaPacientes'), 'PaginaPacientes'),
   },
