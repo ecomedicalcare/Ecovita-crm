@@ -6,6 +6,8 @@
 .ck-pager__info { font-size: .78rem; color: var(--ck-muted); } .ck-pager__info b { color: var(--ck-text); }
 .ck-pager__nav { display: inline-flex; align-items: center; gap: .3rem; justify-content: center; padding: .25rem; margin: 0; border-radius: 16px; background: var(--ck-soft); border: 1px solid var(--ck-line); box-shadow: inset 0 1px 3px rgba(15,23,42,.06); }
 .ck-pager__nav:empty { display: none; }
+.ck-pager__jump { display: inline-flex; align-items: center; gap: .4rem; justify-self: end; font-size: .74rem; font-weight: 700; color: var(--ck-muted); }
+.ck-pager__jump .ck-input { width: 76px; height: 34px; padding: 0 .5rem; border-radius: 10px; text-align: center; font-size: .78rem; }
 .ck-pg {
     display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 .55rem; border: 0; border-radius: 12px; background: transparent;
     color: var(--ck-text); font-family: inherit; font-weight: 700; font-size: .8rem; line-height: 1; cursor: pointer; font-variant-numeric: tabular-nums;

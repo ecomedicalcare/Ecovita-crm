@@ -4,7 +4,8 @@ import { Icono, confirmar, nf, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
-import { Analisis } from './Analisis';
+import { Analisis, Periodo } from './Analisis';
+import { EnVivo, Seccion } from './Seccion';
 import { Filtros } from './Filtros';
 import { ListaPacientes } from './ListaPacientes';
 import { Pulso } from './Pulso';
@@ -26,15 +27,15 @@ export function PaginaPacientes() {
     hc: tiene('puede_ver_historia_clinica'), crearHc: tiene('puede_crear_historia_clinica'), citas: tiene('puede_crear_citas'),
     papelera: tiene('puede_ver_papelera_pacientes'),
   };
-  // Filtros, periodo y si el análisis está abierto se conservan al salir y volver (lib/consulta.ts)
+  // Filtros y periodo se conservan al salir y volver (lib/consulta.ts)
   const [f, setF] = useVista('pacientes', api.FILTROS_INICIO);
   const [periodo, setPeriodo] = useVista('pacientes:periodo', '12s');
-  const [verAnalisis, setVerAnalisis] = useVista('pacientes:analisis', true);
+  const [sync, setSync] = useState(Date.now());
   const lista = useConsulta(api.claveLista(f), () => api.listar(f), { mantener: true });
   const { datos: s } = useConsulta(api.claveStats(periodo), () => api.stats(periodo), { mantener: true });
   const { datos: op } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
   const [rapida, setRapida] = useState<FilaPaciente | null>(null);
-  const ancla = useRef<HTMLDivElement>(null);
+  const ancla = useRef<HTMLElement>(null);
 
   const poner = useCallback((c: Partial<FiltrosPacientes>) => setF((a) => ({ ...a, ...c, page: 'page' in c ? c.page! : 1 })), [setF]);
   const irChip = useCallback((chip: string) => {
@@ -55,6 +56,7 @@ export function PaginaPacientes() {
           refrescar();
         }
         maxId.current = Math.max(maxId.current, x.maxId);
+        setSync(Date.now());
       } catch { /* sin red: se intenta en la próxima vuelta */ }
     };
     void revisar();
@@ -88,7 +90,7 @@ export function PaginaPacientes() {
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users-round" /></span> Pacientes</h1>
-          <p className="ck-sub">Quiénes son, cómo van sus expedientes y qué necesita atención. Toca un nombre para la vista rápida.</p>
+          <p className="ck-sub">El corazón del CRM: cada expediente, su historia y lo que necesita atención hoy.</p>
         </div>
         <div className="ck-actions">
           {puede.papelera && (
@@ -100,25 +102,26 @@ export function PaginaPacientes() {
         </div>
       </header>
 
-      <Pulso s={s} irChip={irChip} />
+      <Seccion ico="heart-pulse" titulo="Pulso" extra={<EnVivo desde={sync} />}>
+        <Pulso s={s} irChip={irChip} />
+      </Seccion>
 
-      <section className="eco-pac-sec">
-        <button type="button" className="eco-pac-sec__head" aria-expanded={verAnalisis} onClick={() => setVerAnalisis((v) => !v)}>
-          <Icono n="chart-no-axes-combined" /> <b>Análisis</b> <span>Altas, edad y sexo, seguros</span> <Icono n="chevron-down" />
-        </button>
-        {verAnalisis && <Analisis s={s} periodo={periodo} setPeriodo={setPeriodo} />}
-      </section>
+      <Seccion ico="chart-no-axes-combined" titulo="Análisis" extra={<Periodo valor={periodo} poner={setPeriodo} />}>
+        <Analisis s={s} />
+      </Seccion>
 
-      <div ref={ancla} className="eco-pac-ancla">
+      <Seccion ico="sliders-horizontal" titulo="Filtros" extra={<span className="ck-hint">Se aplican a la tabla, al CSV y a las acciones masivas</span>} ancla={ancla}>
         <Filtros f={f} poner={poner} conteo={lista.datos?.conteo} op={op} />
-      </div>
+      </Seccion>
 
-      <ListaPacientes
-        d={lista.datos} error={lista.error} actualizando={lista.actualizando} recargar={lista.recargar} f={f} puede={puede}
-        irPagina={(page) => { poner({ page }); ancla.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-        rapida={setRapida} desactivar={(p) => void desactivar(p)} papelera={(p) => void aPapelera([p.id], p.nombreCompleto)}
-        papeleraVarios={(ids) => aPapelera(ids)}
-      />
+      <Seccion ico="table-2" titulo="Expedientes" extra={<span className="ck-hint">{lista.datos ? `${nf(lista.datos.total)} resultado${lista.datos.total === 1 ? '' : 's'}` : ''}</span>}>
+        <ListaPacientes
+          d={lista.datos} error={lista.error} recargar={lista.recargar} f={f} puede={puede} limpiar={() => poner({ ...api.FILTROS_INICIO, orden: f.orden })}
+          irPagina={(page) => { poner({ page }); ancla.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+          rapida={setRapida} desactivar={(p) => void desactivar(p)} papelera={(p) => void aPapelera([p.id], p.nombreCompleto)}
+          papeleraVarios={(ids) => aPapelera(ids)}
+        />
+      </Seccion>
 
       <VistaRapida p={rapida} onCerrar={() => setRapida(null)} puede={puede} />
     </div>

@@ -30,7 +30,7 @@
     .ck-actions { width: 100%; } .ck-actions > .ck-btn { flex: 1 1 auto; }
     .ck-filters { padding: .75rem; } .ck-select, .ck-date { flex: 1 1 140px; width: 100%; }
     .ck-chips { overflow-x: auto; flex-wrap: nowrap; width: 100%; padding-bottom: .2rem; scrollbar-width: none; } .ck-chips::-webkit-scrollbar { display: none; } .ck-chip { flex-shrink: 0; }
-    .ck-pager { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .ck-pager { grid-template-columns: 1fr; justify-items: center; text-align: center; } .ck-pager__jump { justify-self: center; }
     .ck-drawer { border-radius: 26px 0 0 26px; } .ck-kvgrid { grid-template-columns: 1fr; }
     .ck-toasts { left: .75rem; right: .75rem; align-items: stretch; } .ck-toast { max-width: none; }
     .ck-modal-ov { padding: 0; align-items: flex-end; }

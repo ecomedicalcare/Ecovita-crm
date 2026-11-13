@@ -12,9 +12,11 @@ interface Props {
   desde: number;
   hasta: number;
   onIr: (pagina: number) => void;
+  /** «Ir a» (pm-pager__jump del CRM): aparece cuando hay más de 7 páginas. */
+  saltar?: boolean;
 }
 
-export function Paginacion({ pagina, paginas, total, desde, hasta, onIr }: Props) {
+export function Paginacion({ pagina, paginas, total, desde, hasta, onIr, saltar }: Props) {
   const p = pagina || 1;
   const n = paginas || 1;
   const numeros = [...new Set([1, n, p - 1, p, p + 1])].filter((x) => x >= 1 && x <= n).sort((a, b) => a - b);
@@ -70,7 +72,19 @@ export function Paginacion({ pagina, paginas, total, desde, hasta, onIr }: Props
           </>
         )}
       </nav>
-      <div />
+      {saltar && n > 7 ? (
+        <label className="ck-pager__jump">
+          <span>Ir a</span>
+          <input
+            type="number" min={1} max={n} placeholder={`1–${n}`} className="ck-input" aria-label="Ir a la página"
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              const x = Math.round(Number(e.currentTarget.value));
+              if (x >= 1 && x <= n) onIr(x);
+            }}
+          />
+        </label>
+      ) : <div />}
     </div>
   );
 }

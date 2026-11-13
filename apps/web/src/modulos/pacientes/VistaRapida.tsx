@@ -1,7 +1,7 @@
 import type { FilaPaciente, RapidoPaciente } from '@ecovita/shared';
 import { Icono, Panel, Vacio, fecha, fechaHora, money, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { Burbuja } from '@/marco/cuenta/Burbuja';
+import { Avatar } from './piezas';
 import { enCrm, rapido } from './api';
 
 /**
@@ -82,7 +82,7 @@ export function VistaRapida({ p, onCerrar, puede }: Props) {
       onCerrar={onCerrar}
       antetitulo={p?.codigo ?? 'Paciente'}
       iconoAntetitulo="user-round"
-      nombre={p && <span className="eco-pac-rap__nombre"><Burbuja nombre={p.nombreCompleto} foto={p.foto ?? ''} punto={false} /> {p.nombreCompleto}</span>}
+      nombre={p && <span className="eco-pac-rap__nombre"><Avatar p={p} /> {p.nombreCompleto}</span>}
       meta={p && [p.sexo, p.edad !== null ? `${p.edad} años` : null, p.expediente ? `HC ${p.expediente}` : 'Sin historia clínica'].filter(Boolean).join(' · ')}
       acento="#0d9488"
       pie={pie}
