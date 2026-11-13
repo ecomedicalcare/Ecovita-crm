@@ -24,13 +24,13 @@
 .eco-pac-etq em { font-style: normal; }
 .eco-pac-etq.is-mini { padding: 0; width: 20px; height: 20px; justify-content: center; font-size: .68rem; }
 
-.eco-pac-av { --p: 0; --avc: #14b8a6; position: relative; display: inline-grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%;
+.eco-pac-av { --p: 0; --avc: var(--pac-acc2); position: relative; display: inline-grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%;
   background: conic-gradient(var(--avc) calc(var(--p) * 1%), rgba(100,116,139,.2) 0); }
 .eco-pac-av::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--ck-card); }
 .eco-pac-av > span, .eco-pac-av > img { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; font-weight: 800; font-size: .8rem; color: #fff; }
 .eco-pac-av.is-f { --avc: #ec4899; } .eco-pac-av.is-f > span { background: linear-gradient(135deg, #f472b6, #a855f7); }
 .eco-pac-av.is-m { --avc: #3b82f6; } .eco-pac-av.is-m > span { background: linear-gradient(135deg, #38bdf8, #6366f1); }
-.eco-pac-av.is-o > span { background: linear-gradient(135deg, #2dd4bf, #0891b2); }
+.eco-pac-av.is-o > span { background: linear-gradient(135deg, var(--pac-acc2), #0891b2); }
 
 /* Identificación, contacto, seguimiento, expediente */
 .eco-pac-code { display: inline-block; padding: .1rem .5rem; border-radius: 7px; background: rgba(100,116,139,.12); color: var(--ck-muted); font-size: .7rem; font-weight: 700; letter-spacing: .02em; }
@@ -50,11 +50,11 @@ a.eco-pac-contacto:focus-visible { outline: 2px solid var(--ck-acc); outline-off
 .eco-pac-exp small { font-size: .68rem; font-weight: 600; color: var(--ck-muted); }
 .eco-pac-hc { display: inline-flex; align-items: center; gap: .35rem; align-self: flex-start; padding: .25rem .6rem; border: 1px solid transparent; border-radius: 99px; font-size: .72rem; font-weight: 800; text-decoration: none; transition: background .15s; }
 .eco-pac-hc.is-ok { color: #047857; background: rgba(5,150,105,.11); border-color: rgba(5,150,105,.22); }
-.eco-pac-hc.is-new { color: #0f766e; background: rgba(13,148,136,.09); border: 1px dashed rgba(13,148,136,.4); }
+.eco-pac-hc.is-new { color: color-mix(in srgb, var(--ck-acc) 78%, #000); background: color-mix(in srgb, var(--ck-acc) 9%, transparent); border: 1px dashed color-mix(in srgb, var(--ck-acc) 40%, transparent); }
 .eco-pac-hc.is-none { color: var(--ck-muted); background: rgba(100,116,139,.12); }
-[data-theme="dark"] .eco-pac-hc.is-ok { color: #6ee7b7; } [data-theme="dark"] .eco-pac-hc.is-new { color: #5eead4; }
+[data-theme="dark"] .eco-pac-hc.is-ok { color: #6ee7b7; } [data-theme="dark"] .eco-pac-hc.is-new { color: color-mix(in srgb, var(--ck-acc) 55%, #fff); }
 .eco-pac-hc:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .eco-pac-hc.is-ok:hover { background: rgba(5,150,105,.2); } .eco-pac-hc.is-new:hover { background: rgba(13,148,136,.18); } }
+@media (hover: hover) and (pointer: fine) { .eco-pac-hc.is-ok:hover { background: rgba(5,150,105,.2); } .eco-pac-hc.is-new:hover { background: color-mix(in srgb, var(--ck-acc) 18%, transparent); } }
 .eco-pac-prog { height: 6px; border-radius: 99px; background: rgba(100,116,139,.16); overflow: hidden; }
 .eco-pac-prog i { display: block; height: 100%; border-radius: 99px; transform-origin: left; animation: ecoPacGrow .9s var(--ck-ease) both; }
 .eco-pac-prog.is-ok i { background: linear-gradient(90deg, #34d399, #059669); } .eco-pac-prog.is-mid i { background: linear-gradient(90deg, #fbbf24, #d97706); }
@@ -64,7 +64,7 @@ a.eco-pac-contacto:focus-visible { outline: 2px solid var(--ck-acc); outline-off
 /* ── Tarjetas (pm-pcard) ── */
 .eco-pac-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; padding: 14px; }
 .eco-pac-card {
-  --c1: #14b8a6; --c2: #0d9488; position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; padding: 18px 14px 12px; border-radius: 22px; text-align: center;
+  --c1: var(--pac-acc2); --c2: var(--ck-acc); position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; padding: 18px 14px 12px; border-radius: 22px; text-align: center;
   background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--c1) 14%, transparent), transparent 70%), var(--ck-card);
   border: 1px solid var(--ck-line); box-shadow: var(--ck-sh); animation: ecoPacCardIn .45s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 35ms);
   transition: transform .22s, box-shadow .22s, border-color .22s;

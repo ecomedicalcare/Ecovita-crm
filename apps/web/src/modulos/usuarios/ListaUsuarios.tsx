@@ -23,7 +23,7 @@ interface Props {
   papelera: (u: Fila) => Promise<void>;
 }
 const ESTADOS: [string, string, string, string][] = [
-  ['', 'Todos', '', '#4338ca'], ['1', 'Activos', 'circle-check', '#059669'], ['0', 'Inactivos', 'circle-pause', '#64748b'], ['bloqueado', 'Bloqueados', 'lock-keyhole', '#dc2626'],
+  ['', 'Todos', '', 'var(--ck-acc)'], ['1', 'Activos', 'circle-check', '#059669'], ['0', 'Inactivos', 'circle-pause', '#64748b'], ['bloqueado', 'Bloqueados', 'lock-keyhole', '#dc2626'],
 ];
 const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-menu:not([hidden]), .swal2-container');
 

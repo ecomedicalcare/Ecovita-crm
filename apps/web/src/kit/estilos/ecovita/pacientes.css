@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════
-   Pacientes (modulos/pacientes) — acento #0d9488. Réplica de pacientes_modern.css del CRM (pm-*) con las variables
+   Pacientes (modulos/pacientes) — acento var(--ck-acc). Réplica de pacientes_modern.css del CRM (pm-*) con las variables
    del kit: secciones, pulso (blobs orgánicos que respiran), análisis (5 + 4 + 3 columnas, sin huecos) y filtros.
    La tabla, las tarjetas y la vista rápida están en pacientes-lista.css.
    ═══════════════════════════════════════════════════════════════ */
-.eco-pac { gap: 0; --pac-acc2: #14b8a6; --pac-indigo: #6366f1; }
-[data-theme="dark"] .eco-pac { --pac-acc2: #5eead4; --pac-indigo: #818cf8; }
+.eco-pac { gap: 0; --pac-acc2: color-mix(in srgb, var(--ck-acc) 72%, #fff); --pac-indigo: var(--eco-acc2, #6366f1); }
+
 .eco-pac .ck-header { margin-bottom: 1.5rem; }
 .eco-pac-sec { margin-bottom: 1.7rem; }
 .eco-pac-muted { color: var(--ck-muted); font-size: .78rem; opacity: .85; font-style: italic; }
@@ -17,11 +17,11 @@
 /* ── Pulso ── */
 .eco-pac-pulso { display: grid; grid-template-columns: 1.35fr 1fr 1.05fr; gap: 1rem; }
 .eco-pac-blob {
-  --b1: #14b8a6; --b2: #6366f1; position: relative; isolation: isolate; overflow: hidden; min-height: 232px; min-width: 0; padding: 1.15rem 1.3rem 1.2rem;
+  --b1: var(--pac-acc2); --b2: var(--pac-indigo); position: relative; isolation: isolate; overflow: hidden; min-height: 232px; min-width: 0; padding: 1.15rem 1.3rem 1.2rem;
   display: flex; flex-direction: column; gap: .35rem; background: var(--ck-card); border: 1px solid var(--ck-line); box-shadow: var(--ck-sh), var(--ck-hi);
   border-radius: 34px 26px 38px 24px / 26px 36px 26px 38px; transition: transform .35s var(--ck-ease), box-shadow .35s var(--ck-ease); animation: ecoPacRise .6s var(--ck-ease) both;
 }
-.eco-pac-blob:nth-child(2) { animation-delay: .07s; border-radius: 26px 38px 24px 36px / 38px 26px 36px 26px; --b1: #6366f1; --b2: #14b8a6; }
+.eco-pac-blob:nth-child(2) { animation-delay: .07s; border-radius: 26px 38px 24px 36px / 38px 26px 36px 26px; --b1: #6366f1; --b2: var(--pac-acc2); }
 .eco-pac-blob:nth-child(3) { animation-delay: .14s; border-radius: 38px 24px 34px 28px / 28px 34px 26px 38px; --b1: #f59e0b; --b2: #ec4899; }
 .eco-pac-blob.is-cargando { background: linear-gradient(90deg, var(--ck-card) 25%, var(--ck-soft) 50%, var(--ck-card) 75%); background-size: 200% 100%; animation: ecoPacShimmer 1.2s linear infinite; }
 .eco-pac-blob__shape {
@@ -54,7 +54,7 @@
 
 .eco-pac-ringwrap { display: flex; align-items: center; gap: 1.1rem; margin-top: .5rem; flex: 1; }
 .eco-pac-ring { --p: 0; position: relative; flex-shrink: 0; display: grid; place-content: center; text-align: center; width: 126px; height: 126px; border-radius: 50%;
-  background: conic-gradient(from 0deg, #2dd4bf, var(--pac-indigo) calc(var(--p) * 1%), rgba(100,116,139,.16) 0); filter: drop-shadow(0 8px 14px rgba(99,102,241,.22)); }
+  background: conic-gradient(from 0deg, var(--pac-acc2), var(--pac-indigo) calc(var(--p) * 1%), rgba(100,116,139,.16) 0); filter: drop-shadow(0 8px 14px rgba(99,102,241,.22)); }
 .eco-pac-ring::before { content: ''; position: absolute; inset: 11px; border-radius: 50%; background: var(--ck-card); box-shadow: inset 0 2px 6px rgba(15,23,42,.08); }
 .eco-pac-ring b { position: relative; font-size: 1.7rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--ck-text); }
 .eco-pac-ring small { position: relative; margin-top: .15rem; font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted); }
@@ -63,7 +63,7 @@
 .eco-pac-mini__k { display: block; font-size: .72rem; font-weight: 600; color: var(--ck-muted); }
 .eco-pac-mini__v { display: block; font-size: .95rem; font-weight: 800; color: var(--ck-text); font-variant-numeric: tabular-nums; }
 .eco-pac-hcbar { display: block; height: 7px; margin-top: .35rem; border-radius: 99px; background: rgba(100,116,139,.16); overflow: hidden; }
-.eco-pac-hcbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2dd4bf, var(--pac-indigo)); transition: width 1.1s var(--ck-ease); }
+.eco-pac-hcbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--pac-acc2), var(--pac-indigo)); transition: width 1.1s var(--ck-ease); }
 .eco-pac-mini__btn { position: relative; display: block; width: 100%; padding: .55rem 2rem .55rem .7rem; text-align: left; border: 1px dashed var(--ck-line); border-radius: 14px; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: all .2s var(--ck-ease); }
 .eco-pac-mini__btn > svg, .eco-pac-mini__btn > .crm-ico { position: absolute; right: .7rem; top: 50%; transform: translateY(-50%); color: var(--ck-muted); }
 .eco-pac-mini__btn:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }

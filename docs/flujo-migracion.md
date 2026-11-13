@@ -60,6 +60,24 @@ resto del plan (`docs/plan-modulos-nuevos.md`): sus enlaces al CRM viejo pasan a
 conectan (saldo del paciente con Facturación, citas con cobro, permisos nuevos en el editor de Usuarios…) y su diseño se
 pone al día con lo último del kit. Cada módulo nuevo anota en su ficha qué módulos ya migrados tocó.
 
+## 1f · Todo se adapta a «Personalizar» (regla de Carlos)
+
+Las opciones de Personalizar (paleta de color, vidrio, densidad, contenedor fluido/encajado, tema claro/oscuro, movimiento)
+valen para **todo el CRM**, no solo para el marco. Cada módulo que se migre:
+
+- **Color:** el acento del módulo sale de la paleta elegida: `var(--ck-acc)` / `var(--ck-acc2)` en CSS y `usePaleta()` del
+  kit en JS (gráficas Chart.js, lienzos). Nada de un color fijo de módulo (`#0d9488`, `#4338ca`…) ni `acento` fijo en
+  `Modal`/página. Solo quedan fijos los colores **semánticos**: estado (ok, aviso, error), sexo (azul/rosado), roles, áreas
+  y el color propio de cada pestaña de sección.
+- **Vidrio:** los contenedores usan `ck-card` (ya tiene vidrio) o la utilidad `.ck-vidrio`. Si un módulo necesita un
+  contenedor propio, se añade a la lista de `kit/estilos/ecovita/personalizar.css` para que respete «Vidrio» encendido/apagado.
+- **Densidad:** espacios de secciones, tablas y paneles con `var(--ck-dens)` (compacta .78 · cómoda 1 · amplia 1.2).
+- **Contenedor:** el contenido vive dentro de `.ck-page`, así «Encajado» lo limita a 1320 px sin tocar el módulo.
+- **Claro/oscuro:** en oscuro las paletas usan acentos claros; texto blanco solo sobre fondos oscurecidos (el kit ya lo hace
+  en `ck-btn--primary`).
+- **Paleta del CRM antiguo:** el verde azulado con el que se migraron los módulos es la paleta **«Clínica»** en Personalizar.
+- Se prueba al menos con dos paletas, vidrio encendido/apagado, densidad compacta/amplia y encajado.
+
 ## 2 · Reglas para que sea mantenible
 
 1. **Máximo 300 líneas por archivo** (TypeScript, TSX y CSS). Lo revisa `npm run limite-lineas` y el PR queda en rojo si

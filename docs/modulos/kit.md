@@ -201,3 +201,14 @@ Diferencias aceptadas (kit-3c):
 `kit/Alternar.tsx` (`.ck-alt`): 2–3 opciones en una pastilla compacta con indicador deslizante y flechas del teclado.
 Se usa dentro de tarjetas y modales (Buscar / Crear del modal de paciente, periodo de Análisis). `PestanasGoo` queda para
 navegar entre secciones (3 o más); nunca una barra de pestañas a lo ancho para solo dos cosas.
+
+### Personalizar en todo el CRM ✅ (pedido de Carlos)
+- `kit/estilos/ecovita/personalizar.css`: el acento de `.ck-page`, `.ck-modal` y `.ck-drawer` sale de la paleta
+  (`--eco-acc`/`--eco-acc2`); vidrio en los contenedores de los módulos y utilidad `.ck-vidrio`; densidad `--ck-dens` en
+  secciones, tablas y paneles; botón principal legible en oscuro.
+- Paleta nueva **«Clínica»** (`#0d9488` + índigo), la del CRM antiguo, en Personalizar y en la lista blanca de preferencias.
+  El CRM PHP no la conoce: si alguien la elige, el PHP muestra su paleta por defecto.
+- `usePaleta()` (`kit/usePaleta.ts`): colores de la paleta para gráficas; se actualiza al cambiar Personalizar o el tema
+  (evento `crm:preferencias`).
+- Usuarios y Pacientes ya no llevan acento fijo (salvo colores semánticos). Regla §1f de `docs/flujo-migracion.md`.
+

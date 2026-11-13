@@ -62,7 +62,6 @@ export function ModalPermisos({ u, onCerrar }: Props) {
       subtitulo={d ? `Rol: ${rolInfo(d.rol)[0]}. Si está conectado, los cambios se aplican en minutos.` : undefined}
       icono="key-round"
       tamano="lg"
-      acento="#0d9488"
       pie={
         <>
           <span className="ck-mini-note">{cambios ? `${cambios} cambio(s) sin guardar` : ''}</span>

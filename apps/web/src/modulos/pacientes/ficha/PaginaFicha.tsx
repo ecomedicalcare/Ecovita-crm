@@ -55,11 +55,11 @@ export function PaginaFicha() {
   if (!d || d.paciente.id !== id) return <div className="pv-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const { n, aviso } = conteos(d);
   const visibles = TABS.filter(([k]) => !(k === 'notas_evolucion' && d.notas === null) && !(k === 'indicaciones' && d.inds === null) && !(k === 'documentos_legales' && d.docs === null));
-  const pestanas: PestanaGoo[] = visibles.map(([k, ico, t]) => ({ valor: k, etiqueta: t, icono: ico, color: '#0d9488', contador: k === 'resumen' ? undefined : n[k], aviso: aviso[k] }));
+  const pestanas: PestanaGoo[] = visibles.map(([k, ico, t]) => ({ valor: k, etiqueta: t, icono: ico, color: 'var(--ck-acc)', contador: k === 'resumen' ? undefined : n[k], aviso: aviso[k] }));
   const activa = visibles.some(([k]) => k === tab) ? tab : 'resumen';
   const panel = (k: string, el: React.ReactNode) => <section className="pv-pane" role="tabpanel" aria-label={TABS.find((t) => t[0] === k)?.[2]}>{el}</section>;
   return (
-    <div className="pv-page ck-page" style={{ padding: 0, minHeight: 0, ['--ck-acc' as string]: '#0d9488' }}>
+    <div className="pv-page ck-page" style={{ padding: 0, minHeight: 0 }}>
       <Hero d={d} puede={puede} />
       {puede.editar && <Revision p={d.paciente} />}
       <PestanasGoo pestanas={pestanas} activa={activa} onCambiar={setTab} url="tab" pegajosa etiqueta="Secciones del expediente"

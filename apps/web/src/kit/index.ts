@@ -22,3 +22,4 @@ export { Ilustracion, GrupoGlow, hidratarIconos, useHidratarIconos } from './mod
 export { aplicarTemaChart, colores as coloresChart, conAlfa } from './temaChart';
 export { Entrada, AreaTexto } from './campos';
 export { Alternar, type OpcionAlt } from './Alternar';
+export { usePaleta, type Paleta } from './usePaleta';

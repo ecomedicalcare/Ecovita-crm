@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import { CategoryScale, Chart, Filler, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js';
 import type { DatosFicha } from '@ecovita/shared';
-import { Icono, aplicarTemaChart } from '@/kit';
+import { Icono, aplicarTemaChart, usePaleta } from '@/kit';
 import { enCrm } from '../api';
 import { Btn, cuando, diasA, fechaPv } from './piezas';
 
@@ -26,6 +26,7 @@ const degradado = (c: { chart: Chart }) => {
 
 const Vitales = memo(function Vitales({ v }: { v: DatosFicha['vitales'] }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const P = usePaleta();
   useEffect(() => {
     if (!ref.current) return;
     const g = new Chart(ref.current, {
@@ -33,7 +34,7 @@ const Vitales = memo(function Vitales({ v }: { v: DatosFicha['vitales'] }) {
       data: { labels: v.map((x) => x.f), datasets: [
         { label: 'Sistólica (mmHg)', data: v.map((x) => x.sis), borderColor: '#dc2626', backgroundColor: degradado, pointBackgroundColor: '#dc2626', fill: 'start', tension: 0.4, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2.5 } as never,
         { label: 'Diastólica (mmHg)', data: v.map((x) => x.dia), borderColor: '#2563eb', backgroundColor: '#2563eb', tension: 0.4, pointRadius: 3, pointHoverRadius: 5, borderWidth: 2.5, fill: false },
-        { label: 'Peso (kg)', data: v.map((x) => x.peso), yAxisID: 'y1', borderColor: '#0d9488', backgroundColor: '#0d9488', borderDash: [6, 4], tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false, spanGaps: true },
+        { label: 'Peso (kg)', data: v.map((x) => x.peso), yAxisID: 'y1', borderColor: P.acc, backgroundColor: P.acc, borderDash: [6, 4], tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false, spanGaps: true },
         { label: 'FC (lpm)', data: v.map((x) => x.fc), borderColor: '#d97706', backgroundColor: '#d97706', tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false, hidden: true, spanGaps: true },
       ] },
       options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
@@ -41,7 +42,7 @@ const Vitales = memo(function Vitales({ v }: { v: DatosFicha['vitales'] }) {
         plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } },
     });
     return () => g.destroy();
-  }, [v]);
+  }, [v, P]);
   return <div className="pv-chartbox"><canvas ref={ref} aria-label="Presión arterial y peso por evaluación" role="img" /></div>;
 });
 

@@ -73,7 +73,7 @@ export function ModalNuevoPaciente({ abierto, onCerrar, onCreado, onElegir }: Pr
     </>
   );
   return (
-    <Modal abierto={abierto} onCerrar={cerrar} titulo="Nuevo paciente" subtitulo="Busca si ya existe o regístralo con sus datos básicos." icono="user-plus" acento="#0d9488" tamano="lg" pie={pie || undefined}>
+    <Modal abierto={abierto} onCerrar={cerrar} titulo="Nuevo paciente" subtitulo="Busca si ya existe o regístralo con sus datos básicos." icono="user-plus" tamano="lg" pie={pie || undefined}>
       <div className="eco-pac-modal-sel">
         <Alternar etiqueta="Buscar o crear paciente" valor={tab} onCambiar={setTab}
           opciones={[{ valor: 'buscar', etiqueta: 'Buscar existente', icono: 'search' }, { valor: 'crear', etiqueta: 'Crear nuevo', icono: 'user-plus' }]} />

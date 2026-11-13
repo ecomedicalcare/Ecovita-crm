@@ -17,7 +17,7 @@ import { useAccion } from './useAccion';
  * Actividad. El perfil de otra persona (superadmin, con Permisos) es admin/PaginaUsuario (/perfil/:id). Ficha: docs/modulos/perfil.md.
  * Si el rol exige la verificación en dos pasos y falta, el login trae aquí (?configurar_2fa=1#security).
  */
-const ACENTO = '#4f46e5';
+const ACENTO = 'var(--ck-acc)';
 const PESTANAS: PestanaGoo[] = [
   { valor: 'resumen', etiqueta: 'Resumen', icono: 'layout-dashboard', color: ACENTO },
   { valor: 'datos', etiqueta: 'Mis datos', icono: 'user-round-pen', color: '#0891b2' },
@@ -44,7 +44,7 @@ export function PaginaPerfil() {
   if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
 
   return (
-    <div className="ck-page eco-pf" style={{ padding: 0, minHeight: 0, ['--ck-acc' as string]: ACENTO }}>
+    <div className="ck-page eco-pf" style={{ padding: 0, minHeight: 0 }}>
       <Cabecera d={d} />
       <PestanasGoo
         pestanas={PESTANAS}
