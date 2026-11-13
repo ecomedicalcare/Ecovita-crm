@@ -8,3 +8,5 @@ export * from './marco.js';
 export * from './preferencias.js';
 export * from './perfil.js';
 export * from './usuarios.js';
+export * from './pacientes-form.js';
+export * from './pacientes-ficha.js';

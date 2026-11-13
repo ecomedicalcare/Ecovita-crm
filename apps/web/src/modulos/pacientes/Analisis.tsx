@@ -30,13 +30,27 @@ function Grafica({ cfg, vacia, etiqueta }: { cfg: ChartConfiguration; vacia: boo
 
 interface Props {
   s: StatsPacientes | undefined;
-  periodo: string;
-  setPeriodo: (p: string) => void;
+}
+const PERIODOS: [string, string][] = [['12s', '12 semanas'], ['6m', '6 meses'], ['12m', '12 meses']];
+
+/** Periodo de la gráfica de altas (pm-seg): va en la cabecera de la sección «Análisis», a la derecha. */
+export function Periodo({ valor, poner }: { valor: string; poner: (p: string) => void }) {
+  return (
+    <div className="eco-pac-seg ck-sec__end" role="radiogroup" aria-label="Periodo de la gráfica de altas">
+      {PERIODOS.map(([v, t]) => (
+        <button key={v} type="button" role="radio" aria-checked={valor === v} className={valor === v ? 'is-active' : ''} onClick={() => poner(v)}>{t}</button>
+      ))}
+    </div>
+  );
 }
 
-/** memo: las gráficas solo se rehacen cuando cambian los datos o el periodo (no al escribir en el buscador). */
-export const Analisis = memo(function Analisis({ s, periodo, setPeriodo }: Props) {
-  if (!s) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+function Cabeza({ ico, t, hint }: { ico: string; t: string; hint: string }) {
+  return <header className="eco-pac-chart__head"><h3><span className="eco-pac-chart__ico"><Icono n={ico} /></span> {t}</h3><span>{hint}</span></header>;
+}
+
+/** memo: las gráficas solo se rehacen cuando cambian los datos (no al escribir en el buscador). */
+export const Analisis = memo(function Analisis({ s }: Props) {
+  if (!s) return <div className="eco-pac-charts" aria-busy="true">{[0, 1, 2].map((i) => <article key={i} className="ck-card eco-pac-chart is-cargando" />)}</div>;
   const sr = s.serie;
   const es = s.edadSexo;
   const sg = s.seguros;
@@ -51,7 +65,7 @@ export const Analisis = memo(function Analisis({ s, periodo, setPeriodo }: Props
     ] },
     options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
       scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, y1: { position: 'right', grid: { display: false }, ticks: { precision: 0 } }, x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } } },
-      plugins: { legend: { position: 'bottom' } } },
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } },
   };
   const edad: ChartConfiguration = {
     type: 'bar',
@@ -62,40 +76,31 @@ export const Analisis = memo(function Analisis({ s, periodo, setPeriodo }: Props
     ] },
     options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
       scales: { x: { stacked: true, ticks: { callback: (v) => Math.abs(Number(v)) } }, y: { stacked: true, grid: { display: false } } },
-      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${Math.abs(Number(c.parsed.x))}` } } } },
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${Math.abs(Number(c.parsed.x))}` } } } },
   };
   const seguro = {
     type: 'doughnut',
     data: { labels: sg.map((x) => x.nombre), datasets: [{ data: sg.map((x) => x.c), backgroundColor: sg.map((x, i) => (x.nombre === 'Sin seguro registrado' ? '#cbd5e1' : pal[i % pal.length]!)), borderWidth: 0, hoverOffset: 8 }] },
     options: { responsive: true, maintainAspectRatio: false, cutout: '68%',
-      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${c.parsed} (${totS ? Math.round((Number(c.parsed) / totS) * 100) : 0}%)` } } } },
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${c.parsed} (${totS ? Math.round((Number(c.parsed) / totS) * 100) : 0}%)` } } } },
  } as ChartConfiguration<'doughnut'>;
   return (
-    <>
-      <div className="eco-pac-sec__tools">
-        <div className="ck-chips" role="radiogroup" aria-label="Periodo">
-          {([['12s', '12 semanas'], ['6m', '6 meses'], ['12m', '12 meses']] as const).map(([v, t]) => (
-            <button key={v} type="button" role="radio" aria-checked={periodo === v} className={`ck-chip${periodo === v ? ' is-active' : ''}`} onClick={() => setPeriodo(v)}>{t}</button>
-          ))}
+    <div className="eco-pac-charts">
+      <article className="ck-card eco-pac-chart eco-pac-chart--ancha">
+        <Cabeza ico="chart-column" t="Altas de pacientes" hint="Nuevos por periodo y total acumulado" />
+        <div className="eco-pac-chart__box"><Grafica cfg={altas} vacia={suma(sr.altas) === 0 && s.activos === 0} etiqueta="Altas de pacientes por periodo" /></div>
+      </article>
+      <article className="ck-card eco-pac-chart">
+        <Cabeza ico="users-round" t="Edad y sexo" hint="Quiénes son nuestros pacientes" />
+        <div className="eco-pac-chart__box"><Grafica cfg={edad} vacia={suma([...es.M, ...es.F, ...es.Otro]) === 0} etiqueta="Pirámide de edad y sexo" /></div>
+      </article>
+      <article className="ck-card eco-pac-chart eco-pac-chart--dona">
+        <Cabeza ico="shield-check" t="Cobertura de seguro" hint="Top de aseguradoras" />
+        <div className="eco-pac-chart__box">
+          <Grafica cfg={seguro as unknown as ChartConfiguration} vacia={totS === 0} etiqueta="Pacientes por seguro médico" />
+          {totS > 0 && <div className="eco-pac-dona"><b>{Math.round((conSeg / totS) * 100)}%</b><span>con seguro</span></div>}
         </div>
-      </div>
-      <div className="eco-pac-charts">
-        <article className="ck-card eco-pac-chart eco-pac-chart--ancha">
-          <header><h3><Icono n="chart-column" /> Altas de pacientes</h3><span>Nuevos por periodo y total acumulado</span></header>
-          <div className="eco-pac-chart__box"><Grafica cfg={altas} vacia={suma(sr.altas) === 0 && s.activos === 0} etiqueta="Altas de pacientes por periodo" /></div>
-        </article>
-        <article className="ck-card eco-pac-chart">
-          <header><h3><Icono n="users-round" /> Edad y sexo</h3><span>Quiénes son nuestros pacientes</span></header>
-          <div className="eco-pac-chart__box"><Grafica cfg={edad} vacia={suma([...es.M, ...es.F, ...es.Otro]) === 0} etiqueta="Pirámide de edad y sexo" /></div>
-        </article>
-        <article className="ck-card eco-pac-chart">
-          <header><h3><Icono n="shield-check" /> Cobertura de seguro</h3><span>Top de aseguradoras</span></header>
-          <div className="eco-pac-chart__box eco-pac-chart__box--dona">
-            <Grafica cfg={seguro as unknown as ChartConfiguration} vacia={totS === 0} etiqueta="Pacientes por seguro médico" />
-            {totS > 0 && <div className="eco-pac-dona"><b>{Math.round((conSeg / totS) * 100)}%</b><span>con seguro</span></div>}
-          </div>
-        </article>
-      </div>
-    </>
+      </article>
+    </div>
   );
 });

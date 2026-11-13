@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom';
 import type { FilaPaciente, RapidoPaciente } from '@ecovita/shared';
 import { Icono, Panel, Vacio, fecha, fechaHora, money, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { Burbuja } from '@/marco/cuenta/Burbuja';
+import { Avatar } from './piezas';
 import { enCrm, rapido } from './api';
 
 /**
@@ -67,12 +68,12 @@ export function VistaRapida({ p, onCerrar, puede }: Props) {
   const ver = r && r.id === id ? r : undefined;
   const pie = p && (
     <div className="eco-pac-rap__pie">
-      <a className="ck-btn ck-btn--primary" href={enCrm.expediente(p.id)} target="_blank" rel="noopener" data-autofocus><Icono n="folder-open" /> Abrir expediente</a>
+      <Link className="ck-btn ck-btn--primary" to={`/pacientes/${p.id}`} onClick={onCerrar} data-autofocus><Icono n="folder-open" /> Abrir expediente</Link>
       {p.hcId ? puede.hc && <a className="ck-btn ck-btn--ghost" href={enCrm.hc(p.id)} target="_blank" rel="noopener"><Icono n="clipboard-list" /> Historia clínica</a>
         : puede.crearHc && <a className="ck-btn ck-btn--ghost" href={enCrm.hc(p.id, true)} target="_blank" rel="noopener"><Icono n="clipboard-plus" /> Crear HC</a>}
       <a className="ck-btn ck-btn--ghost" href={enCrm.evaluacion(p.id)} target="_blank" rel="noopener"><Icono n="stethoscope" /> Evaluación</a>
       {puede.citas && <a className="ck-btn ck-btn--ghost" href={enCrm.agendar(p.id)} target="_blank" rel="noopener"><Icono n="calendar-plus" /> Agendar</a>}
-      {puede.editar && <a className="ck-btn ck-btn--ghost" href={enCrm.editar(p.id)} target="_blank" rel="noopener"><Icono n="pencil" /> Editar</a>}
+      {puede.editar && <Link className="ck-btn ck-btn--ghost" to={`/pacientes/${p.id}/editar`} onClick={onCerrar}><Icono n="pencil" /> Editar</Link>}
       <a className="ck-btn ck-btn--ghost" href={enCrm.carnet(p.id)} target="_blank" rel="noopener"><Icono n="id-card" /> Carnet</a>
     </div>
   );
@@ -82,7 +83,7 @@ export function VistaRapida({ p, onCerrar, puede }: Props) {
       onCerrar={onCerrar}
       antetitulo={p?.codigo ?? 'Paciente'}
       iconoAntetitulo="user-round"
-      nombre={p && <span className="eco-pac-rap__nombre"><Burbuja nombre={p.nombreCompleto} foto={p.foto ?? ''} punto={false} /> {p.nombreCompleto}</span>}
+      nombre={p && <span className="eco-pac-rap__nombre"><Avatar p={p} /> {p.nombreCompleto}</span>}
       meta={p && [p.sexo, p.edad !== null ? `${p.edad} años` : null, p.expediente ? `HC ${p.expediente}` : 'Sin historia clínica'].filter(Boolean).join(' · ')}
       acento="#0d9488"
       pie={pie}
