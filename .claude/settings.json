@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "ecovita-skills": {
+      "source": {
+        "source": "github",
+        "repo": "ecomedicalcare/ecovita-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "ecovita@ecovita-skills": true
+  }
+}
