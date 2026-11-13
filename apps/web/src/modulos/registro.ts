@@ -3,6 +3,7 @@ import type { PermisoPedido } from '@ecovita/shared';
 import { estadoVista, precargar } from '@/lib/consulta';
 import { listarPacientes } from './pacientes/api';
 import { leerPerfil } from './perfil/api';
+import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
 /**
  * Registro de módulos MIGRADOS: de aquí salen las rutas (main.tsx). Migrar un módulo = crear su carpeta en
@@ -79,6 +80,16 @@ export const MODULOS: Modulo[] = [
     ruta: '/perfil/:id',
     soloSuperadmin: true,
     Pagina: cargar(() => import('./perfil/admin/PaginaUsuario'), 'PaginaUsuario'),
+  },
+  {
+    clave: 'usuarios',
+    ruta: '/gestionar-usuarios',
+    soloSuperadmin: true,
+    datos: () => {
+      const f = estadoVista('usuarios', FILTROS_INICIO);
+      precargar(claveLista(f), () => listarUsuarios(f));
+    },
+    Pagina: cargar(() => import('./usuarios/PaginaUsuarios'), 'PaginaUsuarios'),
   },
   {
     clave: 'kit',

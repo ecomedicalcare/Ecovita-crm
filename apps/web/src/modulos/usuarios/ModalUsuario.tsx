@@ -99,6 +99,7 @@ export function ModalUsuario({ abierto, editando, requisitos, onCerrar, onListo 
       subtitulo={e ? 'Si cambias el rol, se aplica la plantilla de permisos de ese rol. La contraseña se gestiona desde el menú de acciones.' : 'Nadie, ni siquiera tú, conocerá su contraseña si eliges la invitación por correo.'}
       icono={e ? 'user-pen' : 'user-plus'}
       tamano="lg"
+      acento="#4338ca"
       onSubmit={guardar}
       pie={
         <>

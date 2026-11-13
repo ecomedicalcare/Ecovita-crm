@@ -48,6 +48,7 @@ export function ModalTemporal({ u, requisitos, onCerrar, onListo }: Props) {
       titulo="Contraseña temporal"
       icono="key-square"
       tamano="sm"
+      acento="#4338ca"
       onSubmit={asignar}
       pie={
         <>

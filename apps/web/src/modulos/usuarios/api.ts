@@ -9,7 +9,10 @@ export interface FiltrosLista {
 }
 const qs = (o: Record<string, string>) => new URLSearchParams(Object.fromEntries(Object.entries(o).filter(([, v]) => v))).toString();
 
-export const listar = (f: FiltrosLista, signal?: AbortSignal) => api<ListaUsuarios>(`/api/usuarios?${qs({ ...f })}`, { signal });
+/** Clave de la lista en la caché (lib/consulta.ts) = su URL. */
+export const claveLista = (f: FiltrosLista) => `/api/usuarios?${qs({ ...f })}`;
+export const FILTROS_INICIO: FiltrosLista = { q: '', rol: '', estado: '' };
+export const listar = (f: FiltrosLista, signal?: AbortSignal) => api<ListaUsuarios>(claveLista(f), { signal });
 export const crear = (d: NuevoUsuario) => api<RespuestaAlta>('/api/usuarios', { method: 'POST', body: JSON.stringify(d) });
 export const guardar = (id: number, d: { nombre: string; email: string; telefono: string; rol: string }) =>
   api<RespuestaPerfil>(`/api/usuarios/${id}`, { method: 'PUT', body: JSON.stringify(d) });

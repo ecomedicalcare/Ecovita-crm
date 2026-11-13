@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AccionUsuario, FilaUsuario as Fila, ListaUsuarios as Datos } from '@ecovita/shared';
 import { ROLES_INFO } from '@ecovita/shared';
 import { FilaError, FilasCargando, FilaVacia, Icono } from '@/kit';
-import { ErrorApi } from '@/lib/api';
-import * as api from './api';
+import type { FiltrosLista } from './api';
 import { FilaUsuario } from './FilaUsuario';
 
 /**
@@ -11,8 +10,12 @@ import { FilaUsuario } from './FilaUsuario';
  * tabla y el pie «En vivo»: se actualiza sola cada 30 s si la pestaña está a la vista y no hay ventanas abiertas.
  */
 interface Props {
-  version: number;
-  onDatos: (d: Datos) => void;
+  /** La lista (de la caché: lib/consulta.ts), los filtros (se conservan al salir y volver) y cómo recargar. */
+  d: Datos | undefined;
+  error: string | null;
+  f: FiltrosLista;
+  setF: (f: FiltrosLista) => void;
+  recargar: () => Promise<void>;
   hacer: (u: Fila, a: AccionUsuario) => void;
   editar: (u: Fila) => void;
   temporal: (u: Fila) => void;
@@ -22,40 +25,29 @@ const ESTADOS: [string, string, string, string][] = [
 ];
 const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-menu:not([hidden]), .swal2-container');
 
-export function ListaUsuarios({ version, onDatos, hacer, editar, temporal }: Props) {
-  const [q, setQ] = useState('');
-  const [f, setF] = useState({ q: '', rol: '', estado: '' });
-  const [d, setD] = useState<Datos | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [tic, setTic] = useState(0);
-  const ultima = useRef(0);
+export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temporal }: Props) {
+  const [q, setQ] = useState(f.q);
+  const ultima = useRef(Date.now());
   const buscador = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const t = window.setTimeout(() => setF((x) => ({ ...x, q: q.trim() })), 260);
+    if (q.trim() === f.q) return;
+    const t = window.setTimeout(() => setF({ ...f, q: q.trim() }), 260);
     return () => window.clearTimeout(t);
-  }, [q]);
-  useEffect(() => {
-    const ctrl = new AbortController();
-    api.listar(f, ctrl.signal)
-      .then((r) => {
-        setD(r);
-        setError(null);
-        onDatos(r);
-        ultima.current = Date.now();
-      })
-      .catch((e: unknown) => !ctrl.signal.aborted && setError(e instanceof ErrorApi ? e.message : 'No se pudo cargar la lista.'));
-    return () => ctrl.abort();
-  }, [f, version, tic, onDatos]);
+  }, [q, f, setF]);
+  useEffect(() => void (ultima.current = Date.now()), [d]);
   // En vivo: revisa cada 5 s; recarga si pasaron 30 s, la página está visible y no hay nada abierto encima
   const [, setReloj] = useState(0);
   useEffect(() => {
     const id = window.setInterval(() => {
       setReloj((x) => x + 1);
-      if (!document.hidden && !hayCapas() && Date.now() - ultima.current > 29_000) setTic((x) => x + 1);
+      if (!document.hidden && !hayCapas() && Date.now() - ultima.current > 29_000) {
+        ultima.current = Date.now();
+        void recargar();
+      }
     }, 5000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [recargar]);
   useEffect(() => {
     const al = (e: KeyboardEvent) => {
       if (e.key === '/' && !/input|textarea|select/i.test((document.activeElement as HTMLElement | null)?.tagName ?? '')) {
@@ -101,7 +93,7 @@ export function ListaUsuarios({ version, onDatos, hacer, editar, temporal }: Pro
               <tr><th>Usuario</th><th>Rol</th><th>Seguridad</th><th>Actividad</th><th>Estado</th><th className="c-act"><span className="sr-only">Acciones</span></th></tr>
             </thead>
             <tbody>
-              {error && !d ? <FilaError columnas={6} mensaje={error} onReintentar={() => setTic((x) => x + 1)} />
+              {error && !d ? <FilaError columnas={6} mensaje={error} onReintentar={() => void recargar()} />
                 : !d ? <FilasCargando columnas={6} />
                   : lista.length === 0 ? <FilaVacia columnas={6} icono="users-round" titulo="Ningún usuario coincide" detalle="Prueba con otro nombre o quita los filtros." />
                     : lista.map((u, i) => <FilaUsuario key={u.id} u={u} i={i} yo={d.yo} hacer={hacer} editar={editar} temporal={temporal} />)}

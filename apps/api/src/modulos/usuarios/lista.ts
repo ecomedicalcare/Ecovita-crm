@@ -75,7 +75,12 @@ export async function listarUsuarios(f: FiltrosUsuarios): Promise<FilaUsuario[]>
     r,
   );
   const medicos = new Set(
-    filas.length ? (await sel<{ id: number }>(`SELECT admin_user_id AS id FROM medicos WHERE admin_user_id IN (${filas.map((x) => Number(x.id)).join(',')})`)).map((m) => Number(m.id)) : [],
+    filas.length
+      ? (await sequelize()
+          .query<{ id: number }>(`SELECT admin_user_id AS id FROM medicos WHERE admin_user_id IN (${filas.map((x) => Number(x.id)).join(',')})`, { type: QueryTypes.SELECT })
+          .catch(() => [])) // sin tabla de médicos
+          .map((m) => Number(m.id))
+      : [],
   );
   const pol = await politica();
   const defecto = await cfgNum('seg_sesiones_default', 0, 0, 10);
