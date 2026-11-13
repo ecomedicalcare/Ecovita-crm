@@ -12,6 +12,8 @@
   "dependencies": {
     "@ecovita/shared": "0.1.0",
     "chart.js": "^4.4.7",
+    "fflate": "^0.8.2",
+    "pdfmake": "^0.2.15",
     "qrcode-generator": "^1.4.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -20,6 +22,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
+    "@types/pdfmake": "^0.2.11",
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",

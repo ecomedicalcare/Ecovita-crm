@@ -1,0 +1,97 @@
+import { useEffect, useRef, useState } from 'react';
+import type { PedidoHcMasivo, RespuestaHcMasivo } from '@ecovita/shared';
+import { Boton, Icono, Modal } from '@/kit';
+import { api } from '@/lib/api';
+import { armarZip, type Avance } from './zip';
+
+/**
+ * «Exportar HC» de la lista (pacientes-pdf-masivo.php): pide las historias (hasta 100), arma un PDF por paciente y el
+ * ZIP aquí mismo, con barra de avance y opción de cancelar. Antes el CRM dejaba la pestaña en blanco hasta terminar.
+ */
+type Estado =
+  | { paso: 'leyendo' }
+  | { paso: 'armando'; a: Avance }
+  | { paso: 'listo'; ok: number; sinHc: number; errores: string[]; url: string; nombre: string }
+  | { paso: 'error'; msg: string };
+
+export function ModalHcZip({ pedido, onCerrar }: { pedido: PedidoHcMasivo | null; onCerrar: () => void }) {
+  const [e, setE] = useState<Estado>({ paso: 'leyendo' });
+  const cancelado = useRef(false);
+
+  useEffect(() => {
+    if (!pedido) return;
+    cancelado.current = false;
+    setE({ paso: 'leyendo' });
+    let url = '';
+    void (async () => {
+      try {
+        const d = await api<RespuestaHcMasivo>('/api/pacientes/hc-masivo', { method: 'POST', body: JSON.stringify(pedido) });
+        if (cancelado.current) return;
+        if (!d.expedientes.length) {
+          setE({ paso: 'error', msg: d.sinHc.length ? 'Ninguno de los pacientes tiene historia clínica registrada.' : 'No hay pacientes con historia clínica en esta selección.' });
+          return;
+        }
+        const r = await armarZip(d, (a) => setE({ paso: 'armando', a }), () => cancelado.current);
+        if (!r || cancelado.current) return;
+        if (!r.ok) return setE({ paso: 'error', msg: `No se pudo generar ningún PDF. ${r.errores[0] ?? ''}` });
+        url = URL.createObjectURL(r.blob);
+        setE({ paso: 'listo', ok: r.ok, sinHc: d.sinHc.length, errores: r.errores, url, nombre: r.nombre });
+        descargar(url, r.nombre);
+      } catch (err) {
+        if (!cancelado.current) setE({ paso: 'error', msg: (err as Error).message || 'No se pudo preparar el ZIP.' });
+      }
+    })();
+    return () => {
+      cancelado.current = true;
+      if (url) window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    };
+  }, [pedido]);
+
+  const pct = e.paso === 'armando' ? Math.round((e.a.hechos / Math.max(1, e.a.total)) * 100) : e.paso === 'listo' ? 100 : 0;
+  const trabajando = e.paso === 'leyendo' || e.paso === 'armando';
+  return (
+    <Modal
+      abierto={!!pedido}
+      onCerrar={onCerrar}
+      titulo="Historias clínicas en ZIP"
+      subtitulo="Un PDF por paciente, con el mismo contenido que la historia clínica impresa"
+      icono="package"
+      tamano="sm"
+      pie={
+        <>
+          <Boton onClick={onCerrar}>{trabajando ? 'Cancelar' : 'Cerrar'}</Boton>
+          {e.paso === 'listo' && <Boton variante="primary" icono="download" onClick={() => descargar(e.url, e.nombre)}>Descargar de nuevo</Boton>}
+        </>
+      }
+    >
+      <div className="eco-pac-zip" aria-live="polite">
+        {e.paso === 'error' ? (
+          <p className="eco-pac-zip__msg is-error"><Icono n="circle-alert" /> {e.msg}</p>
+        ) : (
+          <>
+            <div className="eco-pac-zip__fila">
+              <b>{e.paso === 'leyendo' ? 'Leyendo las historias clínicas…' : e.paso === 'armando' ? `Generando PDF ${Math.min(e.a.hechos + 1, e.a.total)} de ${e.a.total}` : 'ZIP listo'}</b>
+              <span>{pct}%</span>
+            </div>
+            <div className="ck-bar eco-pac-zip__bar"><i style={{ width: `${e.paso === 'leyendo' ? 4 : pct}%` }} /></div>
+            {e.paso === 'armando' && e.a.actual && <p className="eco-pac-zip__msg">{e.a.actual}</p>}
+            {e.paso === 'listo' && (
+              <ul className="eco-pac-zip__res">
+                <li><Icono n="file-check-2" /> {e.ok} historia{e.ok === 1 ? '' : 's'} clínica{e.ok === 1 ? '' : 's'} en PDF</li>
+                {e.sinHc > 0 && <li className="is-warn"><Icono n="clipboard-x" /> {e.sinHc} sin historia clínica (anotados en el manifiesto)</li>}
+                {e.errores.length > 0 && <li className="is-error"><Icono n="triangle-alert" /> {e.errores.length} con error (ver _errores.txt)</li>}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+function descargar(url: string, nombre: string) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  a.click();
+}

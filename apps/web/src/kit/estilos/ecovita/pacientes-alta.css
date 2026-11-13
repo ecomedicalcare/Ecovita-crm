@@ -54,3 +54,16 @@
 }
 .eco-pac-modal-sel { display: flex; }
 .eco-pac-rap-form, .eco-pac-buscar-ex { margin-top: 1.1rem; }
+
+/* ── ZIP de historias clínicas (pacientes-4) ── */
+.eco-pac-zip { display: grid; gap: .6rem; }
+.eco-pac-zip__fila { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.eco-pac-zip__fila span { font-variant-numeric: tabular-nums; color: var(--ck-muted); }
+.eco-pac-zip__bar { height: 10px; }
+.eco-pac-zip__msg { margin: 0; font-size: .85rem; color: var(--ck-muted); overflow-wrap: anywhere; }
+.eco-pac-zip__msg.is-error { display: flex; gap: .5rem; align-items: flex-start; color: #b91c1c; }
+[data-theme="dark"] .eco-pac-zip__msg.is-error { color: #fca5a5; }
+.eco-pac-zip__res { display: grid; gap: .4rem; margin: .2rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
+.eco-pac-zip__res li { display: flex; align-items: center; gap: .5rem; }
+.eco-pac-zip__res .ck-ico, .eco-pac-zip__res svg { color: var(--ck-acc); }
+.eco-pac-zip__res .is-warn svg { color: #d97706; } .eco-pac-zip__res .is-error svg { color: #dc2626; }

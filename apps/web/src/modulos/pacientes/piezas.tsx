@@ -3,7 +3,7 @@ import type { FilaPaciente } from '@ecovita/shared';
 import { ETIQUETAS_PACIENTE } from '@ecovita/shared';
 import { Icono, abrirMenu, money } from '@/kit';
 import { urlCrm } from '@/lib/crm';
-import { enCrm } from './api';
+import { enCrm, rutaCarnet } from './api';
 
 /** Piezas compartidas por la fila y la tarjeta (pacientes_lista.js: avatar, alertas, HC, progreso, menú). */
 export const sexoClase = (s: string | null) => (s === 'F' ? 'f' : s === 'M' ? 'm' : 'o');
@@ -76,7 +76,7 @@ export function menuPaciente(btn: HTMLElement, p: FilaPaciente, puede: Permisos,
     puede.citas && { txt: 'Agendar cita', ico: 'calendar-plus', href: enCrm.agendar(p.id), target: '_blank' },
     p.hcId ? puede.hc && { txt: 'Historia clínica', ico: 'clipboard-list', href: enCrm.hc(p.id), target: '_blank' }
       : puede.crearHc && { txt: 'Crear historia clínica', ico: 'clipboard-plus', href: enCrm.hc(p.id, true), target: '_blank' },
-    { txt: 'Carnet con QR', ico: 'id-card', href: enCrm.carnet(p.id), target: '_blank' },
+    { txt: 'Carnet con QR', ico: 'id-card', href: rutaCarnet(p.id), target: '_blank' },
     puede.eliminar && '-',
     puede.eliminar && { txt: 'Desactivar', ico: 'user-x', fn: () => acc.desactivar(p) },
     puede.eliminar && { txt: 'Mover a la papelera', ico: 'trash-2', danger: true, fn: () => acc.papelera(p) },
