@@ -15,7 +15,8 @@
 | Servicio | `apps/api/src/modulos/pacientes/` — `filtros.ts` (WHERE, chips, completitud), `lista.ts`, `stats.ts` (pulso, análisis, opciones), `acciones.ts` (desactivar, papelera en transacción), `rapido.ts` (vista rápida y CSV) |
 | Endpoints | `apps/api/src/app/api/pacientes/` — `GET /` · `stats` · `pulso` · `opciones` · `exportar` · `[id]/rapido` · `POST [id]/desactivar` · `POST papelera` |
 | Pantalla | `apps/web/src/modulos/pacientes/` — `PaginaPacientes`, `Pulso`, `Analisis` (Chart.js), `Filtros`, `ListaPacientes`, `FilaPaciente`, `VistaRapida` |
-| Estilos | `apps/web/src/kit/estilos/ecovita/pacientes.css` (acento `#0d9488`) |
+| Carnet y ZIP (pacientes-4) | Tipos `packages/shared/src/pacientes-impresion.ts` · servicio `apps/api/src/modulos/pacientes/impresion/` (`centro`, `carnet`, `hc-datos`, `hc`, `hc-catalogos`) · `GET /api/pacientes/carnet?ids=` · `POST /api/pacientes/hc-masivo` · web `modulos/pacientes/carnet/` (página fuera del marco) y `modulos/pacientes/hc-zip/` (PDF, ZIP y ventana de avance) |
+| Estilos | `apps/web/src/kit/estilos/ecovita/pacientes*.css` (acento de la paleta de Personalizar) · `pacientes-carnet.css` |
 
 ## Lista de paridad
 
@@ -27,7 +28,7 @@
 - [x] `desactivar_paciente` — `puede_eliminar_pacientes` *(pacientes-1)*
 - [x] `mover_papelera` / `mover_papelera_multiple` — con motivo, copia completa de paciente + HC en `papelera_pacientes`, en una transacción — `puede_eliminar_pacientes` *(pacientes-1)*
 - [x] `exportar_csv` — filtro actual, «;», BOM, sin fórmulas *(pacientes-1)*
-- [x] Selección por fila / página, exportar HC (ZIP) de los seleccionados o del filtro *(pacientes-1; el ZIP lo arma el CRM hasta pacientes-4)*
+- [x] Selección por fila / página, exportar HC (ZIP) de los seleccionados o del filtro *(pacientes-1; el ZIP, desde pacientes-4)*
 - [x] Etiquetas en la fila (VIP, embarazada, diabético…) *(pacientes-1; editarlas en pacientes-3)*
 - [x] `buscar_ajax` / `buscar_paciente_ajax` — `GET /api/pacientes/buscar` y pestaña «Buscar existente» del modal *(pacientes-2)*
 - [x] `verificar_duplicado` — aviso en vivo (documento bloquea; nombre + fecha / teléfono / nombre avisan) con «Usar este paciente» y «No es la misma persona» *(pacientes-2)*
@@ -45,8 +46,8 @@
   (`puede_ver_documentos_legales`), con conteos y avisos. Todos los «Abrir expediente» llevan aquí.
 
 ### PDF y documentos
-- [ ] Carnet (`pacientes-carnet.php`) *(pacientes-4; mientras tanto abre el CRM)*
-- [ ] PDF masivo (`pacientes-pdf-masivo.php`) *(pacientes-4; mientras tanto abre el CRM)*
+- [x] Carnet (`pacientes-carnet.php`) → `/pacientes/carnet?ids=…` *(pacientes-4)*: tarjeta CR80 (85,6 × 54 mm) frente y dorso, color por sexo, foto o iniciales, código, documento, nacimiento y edad, seguro, sangre, menor de edad, 2 etiquetas, QR al expediente, dorso con centro, tutor o contacto, firma y fecha; `&print=1` imprime solo. Se abre en otra pestaña, fuera del marco. **Nuevo:** varios carnets a la vez desde la selección de la lista (botón «Carnets»).
+- [x] PDF masivo (`pacientes-pdf-masivo.php`) → «Exportar HC» (seleccionados) y «HC (ZIP)» (filtro actual), hasta 100, con `puede_ver_historia_clinica` *(pacientes-4)*: un PDF por paciente con HC, `_manifiesto.txt` (exportados, sin HC, errores) y `_errores.txt`, y registro `exportar_zip` en la bitácora. `POST /api/pacientes/hc-masivo` lee los datos en lote; el PDF (pdfmake) y el ZIP (fflate) se arman en el navegador con barra de avance y se pueden cancelar.
 
 ### Diseño
 - [x] Lista con el kit: tabla → tarjetas (`ck-tablecard`), `ck-tools`/`ck-bulk`, chips, panel lateral, vista en tarjetas que se recuerda
@@ -57,5 +58,11 @@
 - Ficha: eliminar una evaluación o un documento legal se hace en su módulo mientras esos módulos sigan en el CRM (sus acciones son de ellos). Los documentos de cada pestaña (PDF, editar, nueva nota…) abren su módulo en el CRM.
 - La foto del paciente se sube desde el expediente del CRM mientras convivan (falta decidir dónde se guardan los archivos; igual que la foto de perfil de Usuarios).
 - En el alta, los datos clínicos generales (sangre, seguro, ocupación) se piden al crear la historia clínica: en el CRM el formulario los mostraba pero no los guardaba si aún no había HC.
-- Lo que aún no está migrado (nuevo, editar, expediente, HC, evaluación, agendar, carnet, ZIP de HC y la papelera general) abre la pantalla del CRM en otra pestaña hasta su ronda.
+- Lo que aún no está migrado (HC, evaluación, agendar, certificados, facturación y la papelera general) abre la pantalla del CRM en otra pestaña hasta su ronda.
 - La sección «Análisis» se puede plegar (se recuerda).
+
+### Correcciones de pacientes-4 (no se replican los errores del CRM)
+- **ZIP de HC:** el CRM leía columnas que no existen (`nombre_alergia`, `hipertension`… en otra tabla): las alergias y antecedentes salían vacíos. Incluía borradores y consultas borradas, y la búsqueda del filtro solo miraba nombre y cédula. Ahora cada PDF tiene **el mismo contenido que el PDF de la historia clínica** (`hc-exportar-pdf.php`): identificación, alertas, antecedentes, medicación activa, lista de problemas, vacunas y solo las consultas **cerradas** con signos, diagnóstico, medicamentos y adendas; nunca notas privadas. El filtro del ZIP es **el mismo de la lista** (búsqueda, chip, sexo, edad, seguro, empresa, fechas y orden).
+- **Rendimiento:** el CRM hacía 7 consultas por paciente y dejaba la pestaña en blanco hasta terminar. Ahora es una consulta por tabla para todo el lote, con avance visible.
+- **Carnet:** si fallaba la librería del CDN, el CRM enviaba la dirección del expediente a un servicio externo de QR (fuga de datos). Ahora el QR se genera en el propio navegador. El QR abre la ficha del CRM nuevo.
+

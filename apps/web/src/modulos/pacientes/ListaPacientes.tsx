@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { FiltrosPacientes, ListaPacientes as Datos } from '@ecovita/shared';
+import type { FiltrosPacientes, ListaPacientes as Datos, PedidoHcMasivo } from '@ecovita/shared';
 import { Boton, FilaError, FilasCargando, FilaVacia, Icono, Paginacion, Vacio, nf, toast } from '@/kit';
 import { useVista } from '@/lib/consulta';
-import { enCrm, exportarCsv } from './api';
+import { exportarCsv, rutaCarnet } from './api';
+import { ModalHcZip } from './hc-zip/ModalHcZip';
 import { FilaPaciente, TarjetaPaciente } from './FilaPaciente';
 import type { AccionesFila, Permisos } from './piezas';
 
@@ -26,6 +27,7 @@ export function ListaPacientes({ d, error, recargar, f, irPagina, limpiar, papel
   const [modo, setModo] = useVista<'tabla' | 'tarjetas'>('pacientes:modo', 'tabla');
   const [sel, setSel] = useState<Set<number>>(new Set());
   const [bajando, setBajando] = useState(false);
+  const [zip, setZip] = useState<PedidoHcMasivo | null>(null);
   // Al cambiar de filtro se limpia la selección (la selección es de lo que se ve)
   const firma = JSON.stringify({ ...f, page: 0 });
   useEffect(() => setSel(new Set()), [firma]);
@@ -61,7 +63,8 @@ export function ListaPacientes({ d, error, recargar, f, irPagina, limpiar, papel
           {sel.size > 0 && (
             <div className="ck-bulk" role="region" aria-label="Acciones con los seleccionados">
               <span className="ck-bulk__count"><b>{nf(sel.size)}</b> seleccionado(s)</span>
-              {puede.hc && <a className="ck-btn ck-btn--soft ck-btn--sm" href={enCrm.hcMasivo([...sel])} target="_blank" rel="noopener"><Icono n="download" /> Exportar HC</a>}
+              {puede.hc && <Boton tamano="sm" variante="soft" icono="download" onClick={() => setZip({ ids: [...sel] })}>Exportar HC</Boton>}
+              <a className="ck-btn ck-btn--ghost ck-btn--sm" href={rutaCarnet([...sel])} target="_blank" rel="noopener" title="Imprimir el carnet con QR de los seleccionados"><Icono n="id-card" /> Carnets</a>
               {puede.eliminar && <Boton tamano="sm" variante="danger" icono="trash-2" onClick={() => void papeleraVarios([...sel]).then((ok) => ok && setSel(new Set()))}>A la papelera</Boton>}
               <button type="button" className="eco-pac-link" onClick={() => setSel(new Set())}><Icono n="x" /> Quitar selección</button>
             </div>
@@ -75,9 +78,7 @@ export function ListaPacientes({ d, error, recargar, f, irPagina, limpiar, papel
           <span className="ck-mini-note" title="La lista muestra siempre 10 pacientes por página"><Icono n="list-checks" /> 10 por página</span>
           <Boton tamano="sm" icono="file-down" ocupado={bajando} disabled={!d?.total} onClick={() => void csv()} title="Exportar el filtro actual a CSV (Excel)">CSV</Boton>
           {puede.hc && (
-            <a className="ck-btn ck-btn--ghost ck-btn--sm" href={enCrm.hcMasivo({ q: f.q, chip: f.chip })} target="_blank" rel="noopener" title="ZIP con las historias clínicas del filtro actual">
-              <Icono n="package" /> HC (ZIP)
-            </a>
+            <Boton tamano="sm" icono="package" disabled={!d?.total} onClick={() => setZip({ filtros: f })} title="ZIP con las historias clínicas del filtro actual (hasta 100)">HC (ZIP)</Boton>
           )}
         </div>
       </div>
@@ -102,6 +103,7 @@ export function ListaPacientes({ d, error, recargar, f, irPagina, limpiar, papel
             : <Vacio icono="users-round" {...vacio} />}
 
       {d && !!d.total && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde} hasta={d.hasta} onIr={irPagina} saltar />}
+      <ModalHcZip pedido={zip} onCerrar={() => setZip(null)} />
     </div>
   );
 }

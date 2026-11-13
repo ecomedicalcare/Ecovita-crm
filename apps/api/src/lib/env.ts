@@ -15,6 +15,8 @@ const esquema = z.object({
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   /** Dirección pública de Ecovita (enlaces de los correos; nunca se usa el encabezado Host). = BASE_URL del CRM. */
   APP_URL: z.string().default(''),
+  /** Dirección pública del CRM PHP: de ahí se leen el logo y las fotos para los documentos (PDF) mientras convivan. */
+  CRM_PUBLICO_URL: z.string().default('https://ecomedicc.do'),
   /** Verificación humana del login (config.php del CRM): Turnstile si tiene sus dos claves; si no, reCAPTCHA; si no, ninguna. */
   TURNSTILE_SITE_KEY: z.string().default(''),
   TURNSTILE_SECRET_KEY: z.string().default(''),

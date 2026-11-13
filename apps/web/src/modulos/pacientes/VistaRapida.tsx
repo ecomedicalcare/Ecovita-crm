@@ -3,7 +3,7 @@ import type { FilaPaciente, RapidoPaciente } from '@ecovita/shared';
 import { Icono, Panel, Vacio, fecha, fechaHora, money, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Avatar } from './piezas';
-import { enCrm, rapido } from './api';
+import { enCrm, rapido, rutaCarnet } from './api';
 
 /**
  * Vista rápida (pmDetalle): panel lateral con la persona, su completitud (y lo que falta), alergias, saldo, próxima cita,
@@ -74,7 +74,7 @@ export function VistaRapida({ p, onCerrar, puede }: Props) {
       <a className="ck-btn ck-btn--ghost" href={enCrm.evaluacion(p.id)} target="_blank" rel="noopener"><Icono n="stethoscope" /> Evaluación</a>
       {puede.citas && <a className="ck-btn ck-btn--ghost" href={enCrm.agendar(p.id)} target="_blank" rel="noopener"><Icono n="calendar-plus" /> Agendar</a>}
       {puede.editar && <Link className="ck-btn ck-btn--ghost" to={`/pacientes/${p.id}/editar`} onClick={onCerrar}><Icono n="pencil" /> Editar</Link>}
-      <a className="ck-btn ck-btn--ghost" href={enCrm.carnet(p.id)} target="_blank" rel="noopener"><Icono n="id-card" /> Carnet</a>
+      <a className="ck-btn ck-btn--ghost" href={rutaCarnet(p.id)} target="_blank" rel="noopener"><Icono n="id-card" /> Carnet</a>
     </div>
   );
   return (

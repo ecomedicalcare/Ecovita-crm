@@ -14,6 +14,7 @@ import { PaginaRecuperar } from '@/modulos/login/PaginaRecuperar';
 import { PaginaRestablecer } from '@/modulos/login/PaginaRestablecer';
 import { PaginaVerificarCorreo } from '@/modulos/login/PaginaVerificarCorreo';
 import { MODULOS } from '@/modulos/registro';
+import { PaginaCarnet } from '@/modulos/pacientes/carnet/PaginaCarnet';
 import { Avisos, MenuContextual, iniciarTema } from '@/kit';
 import './index.css';
 
@@ -34,6 +35,10 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/verificar-correo" element={<PaginaVerificarCorreo />} />
           <Route element={<RequireAuth />}>
             <Route path="/cambiar-contrasena" element={<PaginaCambiarContrasena />} />
+            {/* Documentos para imprimir: fuera del marco del CRM */}
+            <Route element={<RequireAuth permiso="puede_ver_pacientes" />}>
+              <Route path="/pacientes/carnet" element={<PaginaCarnet />} />
+            </Route>
             <Route element={<Marco />}>
               {/* Rutas generadas desde src/modulos/registro.ts, cada una con su permiso */}
               {MODULOS.map(({ ruta, permiso, soloSuperadmin, Pagina }) => (

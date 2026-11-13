@@ -37,21 +37,18 @@ export const completar = (id: number, d: Record<string, string>) => api<Respuest
 export const etiquetas = (id: number, lista: string[]) => api<RespuestaPacientes>(`/api/pacientes/${id}/etiquetas`, { method: 'POST', body: JSON.stringify({ etiquetas: lista }) });
 export const vincularCita = (citaId: number, pacienteId: number) => api<RespuestaPacientes>('/api/pacientes/vincular-cita', { method: 'POST', body: JSON.stringify({ citaId, pacienteId }) });
 
-const HCAMPO: Record<string, string> = { saldo: 'con_saldo', estudio: 'con_estudio', cert: 'con_cert', receta: 'con_receta', nuevos: 'nuevos', sin_hc: 'sin_hc', con_hc: 'con_hc' };
-
 /**
- * Pantallas que todavía están en el CRM actual (se abren allá hasta su ronda): expediente (pacientes-3),
- * carnet y PDF masivo (pacientes-4), historia clínica, evaluación, agenda y la papelera general.
+ * Pantallas que todavía están en el CRM actual (se abren allá hasta su ronda): historia clínica, evaluación, agenda,
+ * certificados, facturación y la papelera general.
  */
 export const enCrm = {
   certificado: (id: number) => urlCrm(`certificados.php?modo=nuevo&paciente_id=${id}`)!,
   factura: (id: number) => urlCrm(`facturacion.php?modo=nueva&paciente_id=${id}`)!,
-  carnet: (id: number) => urlCrm(`pacientes-carnet.php?id=${id}`)!,
   hc: (id: number, nueva = false) => urlCrm(`historia-clinica.php?${nueva ? 'modo=nueva&' : ''}paciente_id=${id}`)!,
   evaluacion: (id: number) => urlCrm(`evaluacion-medica.php?paciente_id=${id}`)!,
   agendar: (id: number) => urlCrm(`agenda.php?paciente_id=${id}`)!,
   papelera: () => urlCrm('papelera.php?modulo=pacientes')!,
-  /** ZIP con las historias clínicas: de los seleccionados o del filtro actual (búsqueda y chip, como el CRM). */
-  hcMasivo: (sel: number[] | { q: string; chip: string }) =>
-    urlCrm(`pacientes-pdf-masivo.php?${Array.isArray(sel) ? `ids=${sel.join(',')}` : new URLSearchParams({ todos: '1', ...(sel.q ? { q: sel.q } : {}), ...(HCAMPO[sel.chip] ? { filtro: HCAMPO[sel.chip]! } : {}) })}`)!,
 };
+
+/** Carnet con QR para imprimir (pacientes-4): uno o varios pacientes, en una pestaña aparte fuera del marco. */
+export const rutaCarnet = (ids: number | number[]) => `/pacientes/carnet?ids=${[ids].flat().join(',')}`;

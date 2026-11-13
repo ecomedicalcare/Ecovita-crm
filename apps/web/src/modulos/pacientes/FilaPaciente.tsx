@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { FilaPaciente as Fila } from '@ecovita/shared';
 import { BotonIcono, Icono, hace } from '@/kit';
-import { enCrm } from './api';
+import { rutaCarnet } from './api';
 import { Avatar, Cara, Etiquetas, Hc, Progreso, Seguimiento, documento, edadSexo, menuPaciente, sexoClase, type AccionesFila, type Permisos } from './piezas';
 
 /**
@@ -95,7 +95,7 @@ export function TarjetaPaciente({ p, i, sel, alternar, puede, ...acc }: Props) {
         <Progreso p={p} />
         <div className="ck-acts">
           <BotonIcono icono="panel-right" etiqueta="Vista rápida" onClick={() => acc.rapida(p)} />
-          <a className="ck-iconbtn" href={enCrm.carnet(p.id)} target="_blank" rel="noopener" aria-label="Carnet con QR" title="Carnet con QR"><Icono n="id-card" /></a>
+          <a className="ck-iconbtn" href={rutaCarnet(p.id)} target="_blank" rel="noopener" aria-label="Carnet con QR" title="Carnet con QR"><Icono n="id-card" /></a>
           <BotonIcono icono="ellipsis" etiqueta="Más acciones" aria-haspopup="menu" onClick={(e) => menuPaciente(e.currentTarget, p, puede, acc)} />
         </div>
       </div>

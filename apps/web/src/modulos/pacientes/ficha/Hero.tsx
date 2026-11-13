@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { urlCrm } from '@/lib/crm';
-import { enCrm } from '../api';
+import { enCrm, rutaCarnet } from '../api';
 import { edad } from '../form/util';
 import { Etiquetas } from './Etiquetas';
 import { cuando, diasA, fechaPv, rd } from './piezas';
@@ -70,7 +70,7 @@ export function Hero({ d, puede }: Props) {
         <div className="pv-hero__actions">
           <Link to="/pacientes" className="pv-hbtn pv-hbtn--ghost"><Icono n="arrow-left" /> Volver</Link>
           {puede.editar && <Link to={`/pacientes/${p.id}/editar`} className="pv-hbtn pv-hbtn--ghost"><Icono n="pencil" /> Editar</Link>}
-          <a href={enCrm.carnet(p.id)} target="_blank" rel="noopener" className="pv-hbtn pv-hbtn--ghost" title="Carnet del paciente con QR para imprimir"><Icono n="id-card" /> Carnet</a>
+          <a href={rutaCarnet(p.id)} target="_blank" rel="noopener" className="pv-hbtn pv-hbtn--ghost" title="Carnet del paciente con QR para imprimir"><Icono n="id-card" /> Carnet</a>
           {puede.eval && <a href={enCrm.evaluacion(p.id)} target="_blank" rel="noopener" className="pv-hbtn pv-hbtn--ghost"><Icono n="stethoscope" /> Evaluación</a>}
           {puede.cert && <a href={enCrm.certificado(p.id)} target="_blank" rel="noopener" className="pv-hbtn pv-hbtn--solid"><Icono n="scroll-text" /> Certificado</a>}
         </div>

@@ -1,0 +1,54 @@
+/* ══ Carnet del paciente con QR (pacientes-carnet.php) · /pacientes/carnet ══════════════════════════════════════════
+   Documento para imprimir: tamaño CR80 en mm. El color va por sexo (rosado/azul) y, sin sexo, la paleta elegida. */
+@page { size: 85.6mm 54mm; margin: 0; }
+.cnt-page { min-height: 100vh; padding: 0 0 2rem; background: var(--body-bg, #e2e8f0); color: var(--ck-text, #0f172a); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.cnt-barra { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem;
+  padding: .8rem max(16px, 4vw); border-bottom: 1px solid var(--ck-line, #e2e8f0);
+  background: color-mix(in srgb, var(--ck-card, #fff) 82%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cnt-barra > div:first-child { display: grid; gap: .15rem; min-width: 0; }
+.cnt-barra b { font-size: 1rem; } .cnt-barra span { font-size: .8rem; color: var(--ck-muted, #64748b); }
+.cnt-barra__acc { display: flex; gap: .5rem; }
+.cnt-nota { padding: 3rem 1rem; text-align: center; color: var(--ck-muted, #64748b); }
+.cnt-hoja { display: grid; gap: 2rem; justify-items: center; padding: 2rem 16px; }
+.cnt-par { display: flex; flex-wrap: wrap; justify-content: center; gap: 8mm; }
+
+.cnt-car { --c1: var(--eco-acc, #0d9488); --c2: color-mix(in srgb, var(--eco-acc, #0d9488) 70%, #0f172a);
+  position: relative; width: 85.6mm; height: 54mm; flex: 0 0 auto; border-radius: 3.2mm; overflow: hidden; color: #0f172a; background: #fff;
+  font-family: 'Segoe UI', Arial, sans-serif; box-shadow: 0 10px 30px -10px rgba(15,23,42,.45); }
+.cnt-car.s-f { --c1: #db2777; --c2: #9d174d; } .cnt-car.s-m { --c1: #2563eb; --c2: #1e3a8a; }
+.cnt-band { position: absolute; inset: 0 0 auto 0; height: 13mm; display: flex; align-items: center; gap: 2.4mm; padding: 0 3.5mm; color: #fff; background: linear-gradient(120deg, var(--c1), var(--c2)); }
+.cnt-band::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 92% -40%, rgba(255,255,255,.35), transparent 55%); }
+.cnt-band img { position: relative; z-index: 1; height: 8mm; max-width: 22mm; object-fit: contain; }
+.cnt-band b { position: relative; z-index: 1; font-size: 3.1mm; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; }
+.cnt-band small { display: block; font-size: 2mm; font-weight: 600; letter-spacing: .08em; opacity: .85; }
+.cnt-body { position: absolute; top: 15mm; left: 3.5mm; right: 3.5mm; bottom: 3mm; display: grid; grid-template-columns: 17mm 1fr 21mm; gap: 2.6mm; align-items: start; }
+.cnt-ava { width: 17mm; height: 21mm; display: grid; place-items: center; overflow: hidden; border-radius: 2.2mm; color: #fff; font-size: 7mm; font-weight: 800; background: linear-gradient(135deg, var(--c1), var(--c2)); }
+.cnt-ava img { width: 100%; height: 100%; object-fit: cover; }
+.cnt-id { min-width: 0; }
+.cnt-nom { max-height: 8mm; overflow: hidden; font-size: 3.4mm; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.cnt-cod { margin-top: .6mm; font: 700 2.4mm Consolas, 'Courier New', monospace; letter-spacing: .04em; color: var(--c2); }
+.cnt-dl { display: grid; grid-template-columns: auto 1fr; gap: .3mm 1.6mm; margin: 1.3mm 0 0; font-size: 2.2mm; }
+.cnt-dl dt { font-weight: 600; color: #64748b; } .cnt-dl dd { margin: 0; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.cnt-tags { display: flex; flex-wrap: wrap; gap: .8mm; margin-top: 1mm; }
+.cnt-tag { padding: .3mm 1.3mm; border-radius: 9mm; font-size: 1.8mm; font-weight: 800; color: #fff; background: var(--c1); }
+.cnt-tag--menor { background: #ea580c; } .cnt-tag--sangre { background: #e11d48; }
+.cnt-qr { width: 21mm; height: 21mm; padding: .8mm; border-radius: 1.6mm; background: #fff; box-shadow: 0 0 0 .3mm #e2e8f0; }
+.cnt-qr svg { display: block; width: 100%; height: 100%; }
+.cnt-qr-t { margin-top: .8mm; font-size: 1.7mm; font-weight: 700; line-height: 1.2; text-align: center; color: #475569; }
+.cnt-car--d { background: linear-gradient(160deg, #f8fafc, #fff 40%); }
+.cnt-stripe { position: absolute; inset: 5mm 0 auto 0; height: 7mm; background: linear-gradient(120deg, var(--c1), var(--c2)); }
+.cnt-cont { position: absolute; top: 15mm; left: 4mm; right: 4mm; bottom: 3.5mm; display: grid; align-content: space-between; font-size: 2.2mm; }
+.cnt-cont h4 { margin: 0 0 .6mm; font-size: 2.1mm; letter-spacing: .08em; text-transform: uppercase; color: var(--c2); }
+.cnt-cont p { margin: 0; line-height: 1.35; }
+.cnt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.cnt-firma { padding-top: .6mm; border-top: .3mm solid #94a3b8; font-size: 1.8mm; text-align: center; color: #64748b; }
+.cnt-pie { font-size: 1.8mm; text-align: center; color: #64748b; }
+
+/* En pantallas angostas el carnet se escala para que quepa sin ancho de más */
+@media screen and (max-width: 420px) { .cnt-par { zoom: .9; gap: 5mm; } }
+@media print {
+  .cnt-page { min-height: 0; padding: 0; background: #fff; }
+  .cnt-barra { display: none !important; }
+  .cnt-hoja, .cnt-par { display: block; padding: 0; }
+  .cnt-car { border-radius: 0; box-shadow: none; break-after: page; page-break-after: always; }
+}
