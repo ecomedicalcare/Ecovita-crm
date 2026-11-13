@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import type { DatosPerfil } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
-import { ErrorApi } from '@/lib/api';
+import { invalidar, useConsulta } from '@/lib/consulta';
 import { leerPerfil } from './api';
 import { Cabecera } from './Cabecera';
 import { MisDatos } from './MisDatos';
@@ -32,22 +32,10 @@ export function PaginaPerfil() {
   const forzar2fa = params.get('configurar_2fa') === '1' || !!usuario?.pasos.configurar2fa;
   const inicial = params.get('tab') ?? (forzar2fa || hash === '#security' ? 'seguridad' : 'resumen');
   const [tab, setTab] = useState(PESTANAS.some((p) => p.valor === inicial) ? inicial : 'resumen');
-  const [d, setD] = useState<DatosPerfil | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [version, setVersion] = useState(0);
-  const recargar = useCallback(() => setVersion((v) => v + 1), []);
+  // Lo ya visto aparece al instante; después de una acción se vuelve a pedir todo lo del perfil
+  const { datos: d, error } = useConsulta<DatosPerfil>('/api/perfil', () => leerPerfil());
+  const recargar = useCallback(() => invalidar('/api/perfil'), []);
   const accion = useAccion(recargar);
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    leerPerfil(ctrl.signal)
-      .then((r) => {
-        setD(r);
-        setError(null);
-      })
-      .catch((e: unknown) => !ctrl.signal.aborted && setError(e instanceof ErrorApi ? e.message : 'No se pudo cargar tu perfil.'));
-    return () => ctrl.abort();
-  }, [version]);
 
   // Enlaces del CRM (perfil.php?id=X) → /perfil/X (solo superadministrador; la ruta lo exige)
   const ajeno = params.get('id');
@@ -67,8 +55,8 @@ export function PaginaPerfil() {
         paneles={{
           resumen: <Resumen d={d} irA={setTab} />,
           datos: <MisDatos d={d} accion={accion} />,
-          seguridad: <Seguridad d={d} accion={accion} recargar={recargar} forzar2fa={forzar2fa} version={version} />,
-          actividad: <Actividad version={version} />,
+          seguridad: <Seguridad d={d} accion={accion} recargar={recargar} forzar2fa={forzar2fa} />,
+          actividad: <Actividad />,
         }}
       />
     </div>

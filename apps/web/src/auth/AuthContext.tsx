@@ -1,3 +1,5 @@
+import { limpiarConsultas, limpiarVistas } from '@/lib/consulta';
+import { telonCerrar } from '@/lib/telon';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { tienePermiso, type LoginResponse, type PermisoPedido, type UsuarioSesion } from '@ecovita/shared';
 import { api, refrescar, tokens } from '@/lib/api';
@@ -24,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [salida, setSalida] = useState<Salida>(null);
 
   const aplicar = useCallback((r: LoginResponse | null, motivo: Salida = null) => {
+    if (!r) (limpiarConsultas(), limpiarVistas()); // los datos de una sesión nunca quedan para la siguiente
     tokens.set(r?.accessToken ?? null);
     setUsuario(r?.usuario ?? null);
     setEstado(r ? 'autenticado' : 'anonimo');
@@ -50,7 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const iniciarSesion = useCallback((r: LoginResponse) => aplicar(r), [aplicar]);
 
   const salir = useCallback(async () => {
-    await api('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+    // El telón se cierra sobre el logo del menú mientras el servidor cierra la sesión
+    await Promise.all([telonCerrar('.crm-sidebar-logo', true), api('/api/auth/logout', { method: 'POST' }).catch(() => undefined)]);
     aplicar(null, 'logout');
   }, [aplicar]);
 
@@ -60,6 +64,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthCtx.Provider value={valor}>{children}</AuthCtx.Provider>;
+}
+
+/** Hasta saber si hay sesión no se dibuja ninguna pantalla: ese instante lo cubre el telón de marca (index.html). */
+export function EsperaSesion({ children }: { children: ReactNode }) {
+  const v = useContext(AuthCtx);
+  return v?.estado === 'cargando' ? null : <>{children}</>;
 }
 
 export function useAuth() {

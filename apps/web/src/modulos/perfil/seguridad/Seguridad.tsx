@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
 import type { DatosPerfil, SeguridadExtra } from '@ecovita/shared';
 import { Icono } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
 import { leerSeguridad } from '../api';
 import type { useAccion } from '../useAccion';
 import { Chequeo } from './Chequeo';
@@ -17,16 +17,10 @@ interface Props {
   accion: ReturnType<typeof useAccion>;
   recargar: () => void;
   forzar2fa: boolean;
-  version: number;
 }
 
-export function Seguridad({ d, accion, recargar, forzar2fa, version }: Props) {
-  const [x, setX] = useState<SeguridadExtra | null>(null);
-  useEffect(() => {
-    const ctrl = new AbortController();
-    leerSeguridad(ctrl.signal).then(setX).catch(() => undefined);
-    return () => ctrl.abort();
-  }, [version]);
+export function Seguridad({ d, accion, recargar, forzar2fa }: Props) {
+  const x = useConsulta<SeguridadExtra>('/api/perfil/seguridad', () => leerSeguridad()).datos;
 
   return (
     <div className="eco-pf-pila">

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { HistorialPerfil } from '@ecovita/shared';
 import { Boton, Icono, Vacio, toast } from '@/kit';
 import { ErrorApi } from '@/lib/api';
+import { useConsulta, useVista } from '@/lib/consulta';
 import { exportarHistorial, leerHistorial, type Filtros } from '../api';
 import { useBasePerfil } from '../base';
 import { fechaHora } from '../formato';
@@ -13,17 +14,11 @@ const ICONOS: [string, string][] = [
 ];
 const iconoAccion = (a: string) => ICONOS.find(([k]) => a.toLowerCase().includes(k))?.[1] ?? 'clipboard-list';
 
-export function Historial({ version }: { version: number }) {
+export function Historial() {
   const base = useBasePerfil();
-  const [f, setF] = useState<Filtros>({ modulo: '', desde: '', hasta: '' });
-  const [h, setH] = useState<HistorialPerfil | null>(null);
+  const [f, setF] = useVista<Filtros>(`${base}/historial`, { modulo: '', desde: '', hasta: '' });
+  const h = useConsulta<HistorialPerfil>(`${base}/historial?${f.modulo}|${f.desde}|${f.hasta}`, () => leerHistorial(base, f), { mantener: true }).datos ?? null;
   const [exportando, setExportando] = useState<'' | 'csv' | 'xls'>('');
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    leerHistorial(base, f, ctrl.signal).then(setH).catch(() => undefined);
-    return () => ctrl.abort();
-  }, [base, f, version]);
 
   const exportar = async (formato: 'csv' | 'xls') => {
     setExportando(formato);

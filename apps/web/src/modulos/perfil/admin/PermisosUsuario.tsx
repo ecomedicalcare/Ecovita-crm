@@ -1,20 +1,14 @@
-import { useEffect, useState } from 'react';
 import type { PermisosResumen } from '@ecovita/shared';
 import { Icono, Vacio } from '@/kit';
-import { leerPermisos } from './api';
+import { useConsulta } from '@/lib/consulta';
+import { baseUsuario, leerPermisos } from './api';
 
 /**
  * Pestaña Permisos (solo en el perfil de otra persona): qué puede hacer, por sección del catálogo. Se editan en el
  * módulo Usuarios (usuarios.php › Permisos); aquí solo se consultan.
  */
-export function PermisosUsuario({ id, version }: { id: number; version: number }) {
-  const [p, setP] = useState<PermisosResumen | null>(null);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    const ctrl = new AbortController();
-    leerPermisos(id, ctrl.signal).then(setP).catch(() => !ctrl.signal.aborted && setError(true));
-    return () => ctrl.abort();
-  }, [id, version]);
+export function PermisosUsuario({ id }: { id: number }) {
+  const { datos: p, error } = useConsulta<PermisosResumen>(`${baseUsuario(id)}/permisos`, () => leerPermisos(id));
   if (error) return <Vacio icono="shield-alert" titulo="No se pudieron cargar sus permisos" error />;
   if (!p) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   const pct = p.total ? Math.round((p.activos / p.total) * 100) : 0;

@@ -1,0 +1,182 @@
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+
+/**
+ * Caché de datos en memoria (solo en memoria: al cerrar la pestaña o la sesión desaparece; nunca en localStorage, por
+ * los datos de pacientes). Estrategia «mostrar lo guardado y actualizar por detrás»:
+ *   const { datos, cargando, error, recargar } = useConsulta('perfil', (señal) => leerPerfil(señal));
+ * - Si ya hay un dato para esa clave se muestra al instante y, si tiene más de `frescoMs`, se vuelve a pedir sin
+ *   esqueleto. `cargando` solo es true la primera vez (cuando todavía no hay nada que mostrar).
+ * - Dos pantallas que piden la misma clave a la vez comparten una sola petición.
+ * - invalidar('perfil') marca como viejas todas las claves que empiezan así (se vuelven a pedir si están en pantalla).
+ * - precargar(clave, pedir) la trae por adelantado (al pasar el cursor por el menú).
+ * - limpiarConsultas() la vacía al cerrar sesión. Guarda como máximo MAX entradas (se descartan las menos usadas).
+ */
+interface Entrada {
+  datos: unknown;
+  error: string | null;
+  /** Cuándo llegó el dato (0 = viejo: hay que volver a pedirlo). */
+  en: number;
+  uso: number;
+  vuelo: Promise<void> | null;
+  oyentes: Set<() => void>;
+}
+type Pedir<T> = (senal?: AbortSignal) => Promise<T>;
+
+const MAX = 60;
+const FRESCO_MS = 15_000;
+const cache = new Map<string, Entrada>();
+let reloj = 0;
+
+function entrada(clave: string): Entrada {
+  let e = cache.get(clave);
+  if (!e) {
+    e = { datos: undefined, error: null, en: 0, uso: ++reloj, vuelo: null, oyentes: new Set() };
+    cache.set(clave, e);
+    if (cache.size > MAX) {
+      // Se va la menos usada que nadie está mirando
+      const sobra = [...cache.entries()].filter(([, x]) => x.oyentes.size === 0 && !x.vuelo).sort((a, b) => a[1].uso - b[1].uso)[0];
+      if (sobra) cache.delete(sobra[0]);
+    }
+  }
+  e.uso = ++reloj;
+  return e;
+}
+const avisar = (e: Entrada) => e.oyentes.forEach((f) => f());
+
+function traer<T>(clave: string, pedir: Pedir<T>): Promise<void> {
+  const e = entrada(clave);
+  if (e.vuelo) return e.vuelo;
+  e.vuelo = pedir()
+    .then((d) => {
+      e.datos = d;
+      e.error = null;
+      e.en = Date.now();
+    })
+    .catch((x: unknown) => {
+      e.error = x instanceof Error ? x.message : 'No se pudo cargar.';
+    })
+    .finally(() => {
+      e.vuelo = null;
+      avisar(e);
+    });
+  return e.vuelo;
+}
+
+/** Trae una clave por adelantado si no está o está vieja (no hace nada si ya viene en camino). */
+export function precargar<T>(clave: string, pedir: Pedir<T>, frescoMs = FRESCO_MS) {
+  const e = entrada(clave);
+  if (e.datos === undefined || Date.now() - e.en > frescoMs) void traer(clave, pedir);
+}
+
+const revalidadores = new Map<string, Set<() => void>>();
+/** Marca como viejas las claves que empiezan por el prefijo; las que están en pantalla se vuelven a pedir. */
+export function invalidar(prefijo: string) {
+  for (const [k, e] of cache) {
+    if (!k.startsWith(prefijo)) continue;
+    e.en = 0;
+    revalidadores.get(k)?.forEach((f) => f());
+  }
+}
+
+/** Escribe un dato directamente (p. ej. la respuesta de guardar ya trae el registro actualizado). */
+export function ponerConsulta<T>(clave: string, datos: T) {
+  const e = entrada(clave);
+  e.datos = datos;
+  e.error = null;
+  e.en = Date.now();
+  avisar(e);
+}
+
+export function limpiarConsultas() {
+  for (const e of cache.values()) {
+    e.datos = undefined;
+    e.error = null;
+    e.en = 0;
+    avisar(e);
+  }
+  for (const [k, e] of cache) if (e.oyentes.size === 0) cache.delete(k);
+}
+
+interface Opciones {
+  /** Tiempo durante el cual el dato se considera al día y no se vuelve a pedir al entrar (15 s por defecto). */
+  frescoMs?: number;
+  /** Vuelve a pedirlo cada tantos ms mientras la pantalla está abierta y visible. */
+  cadaMs?: number;
+  /** false = todavía no pedir (falta un dato del que depende). */
+  activa?: boolean;
+  /** Listas con filtros: mientras llega la clave nueva se sigue viendo lo anterior (sin parpadeo al buscar o paginar). */
+  mantener?: boolean;
+}
+
+export function useConsulta<T>(clave: string, pedir: Pedir<T>, o: Opciones = {}) {
+  const { frescoMs = FRESCO_MS, cadaMs, activa = true, mantener = false } = o;
+  const previo = useRef<unknown>(undefined);
+  const fn = useRef(pedir);
+  fn.current = pedir;
+  const suscribir = useCallback(
+    (alCambiar: () => void) => {
+      const e = entrada(clave);
+      e.oyentes.add(alCambiar);
+      return () => void e.oyentes.delete(alCambiar);
+    },
+    [clave],
+  );
+  const e = useSyncExternalStore(suscribir, () => {
+    const x = entrada(clave);
+    return `${x.en}|${x.error ?? ''}|${x.vuelo ? 1 : 0}|${x.datos === undefined ? 0 : 1}`;
+  });
+  void e;
+  const actual = entrada(clave);
+
+  const recargar = useCallback(() => traer(clave, (s) => fn.current(s)), [clave]);
+  useEffect(() => {
+    if (!activa) return;
+    const x = entrada(clave);
+    if (x.datos === undefined || Date.now() - x.en > frescoMs) void recargar();
+    const set = revalidadores.get(clave) ?? new Set();
+    revalidadores.set(clave, set);
+    const re = () => void recargar();
+    set.add(re);
+    const id = cadaMs ? window.setInterval(() => !document.hidden && void recargar(), cadaMs) : 0;
+    return () => {
+      set.delete(re);
+      if (!set.size) revalidadores.delete(clave);
+      if (id) window.clearInterval(id);
+    };
+  }, [clave, activa, frescoMs, cadaMs, recargar]);
+
+  if (actual.datos !== undefined) previo.current = actual.datos;
+  const datos = (actual.datos ?? (mantener ? previo.current : undefined)) as T | undefined;
+  return {
+    datos,
+    /** Solo la primera vez: aún no hay nada guardado que mostrar. */
+    cargando: datos === undefined && !actual.error,
+    /** Hay una petición en curso (también cuando se actualiza por detrás). */
+    actualizando: !!actual.vuelo,
+    error: datos === undefined ? actual.error : null,
+    recargar,
+  };
+}
+
+/** Estado de una vista (filtros, búsqueda, página) que se conserva al salir del módulo y volver, durante la sesión. */
+const vistas = new Map<string, unknown>();
+export function estadoVista<T>(clave: string, inicial: T): T {
+  return vistas.has(clave) ? (vistas.get(clave) as T) : inicial;
+}
+export const guardarVista = <T,>(clave: string, valor: T) => void vistas.set(clave, valor);
+export const limpiarVistas = () => vistas.clear();
+
+/** useState que recuerda su valor por clave: const [f, setF] = useVista('pacientes', { q: '', pagina: 1 }). */
+export function useVista<T>(clave: string, inicial: T): [T, (v: T | ((a: T) => T)) => void] {
+  const [v, setV] = useState<T>(() => estadoVista(clave, inicial));
+  const poner = useCallback(
+    (n: T | ((a: T) => T)) =>
+      setV((a) => {
+        const x = typeof n === 'function' ? (n as (a: T) => T)(a) : n;
+        guardarVista(clave, x);
+        return x;
+      }),
+    [clave],
+  );
+  return [v, poner];
+}
