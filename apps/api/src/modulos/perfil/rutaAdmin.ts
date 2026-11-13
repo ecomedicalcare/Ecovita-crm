@@ -17,3 +17,11 @@ export const rutaAdmin = (h: HandlerAdmin) =>
     if (id === ctx.usuarioId) throw new HttpError(409, 'Es tu propia cuenta: usa Mi perfil.', 'propia');
     return h(req, { ...ctx, p: peticionDe(req), id });
   });
+
+/** Rutas de Gestión de usuarios sin una persona concreta (lista, alta…): solo el superadministrador. */
+type HandlerSuper = (req: Request, ctx: Contexto & { p: Peticion }) => Promise<Response>;
+export const soloSuperadmin = (h: HandlerSuper) =>
+  conAuth(null, async (req, ctx) => {
+    if (ctx.claims.rol !== 'superadmin') throw new HttpError(403, 'Solo el superadministrador puede gestionar usuarios.', 'sin_permiso');
+    return h(req, { ...ctx, p: peticionDe(req) });
+  });

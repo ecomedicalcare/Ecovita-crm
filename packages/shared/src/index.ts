@@ -7,3 +7,4 @@ export * from './menu.generado.js';
 export * from './marco.js';
 export * from './preferencias.js';
 export * from './perfil.js';
+export * from './usuarios.js';
