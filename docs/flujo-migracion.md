@@ -51,6 +51,14 @@ el OK de Carlos y anotado en «Diferencias aceptadas».
 6. **Tipos compartidos:** lo que viaja entre web y API (datos y validaciones Zod) vive en `packages/shared`, una vez.
 7. **Comentarios que expliquen el porqué**, y en cada archivo de entrada qué archivo PHP reemplaza.
 
+## 2b · Fluidez: ningún módulo vuelve a cargar desde cero (regla de Carlos)
+- Los datos se piden con `useConsulta(clave, pedir)` de `apps/web/src/lib/consulta.ts`, no con `useEffect` + `api()`
+  sueltos: lo ya visto aparece al instante y se actualiza por detrás. La clave es la URL de la API.
+- Después de crear, editar o borrar: `invalidar('/api/<módulo>')`.
+- Filtros, búsqueda, página y orden de las listas: `useVista('<clave>', inicial)`, para encontrarlos igual al volver.
+- Cada módulo declara en `modulos/registro.ts` qué precargar (`datos`) cuando el cursor pasa por su enlace.
+- El esqueleto solo aparece si todavía no hay nada guardado que mostrar.
+
 ## 3 · Estructura de un módulo
 
 ```

@@ -1,7 +1,7 @@
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from '@/auth/AuthContext';
+import { AuthProvider, EsperaSesion } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { EsqueletoPagina } from '@/marco/Aparicion';
 import { FinDeNavegacion, Marco } from '@/marco/Marco';
@@ -24,6 +24,7 @@ prepintarMarco(); // preferencias de «Personalizar», corriente de fondo y men�
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
+      <EsperaSesion>
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<PaginaLogin />} />
@@ -55,6 +56,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      </EsperaSesion>
       <Avisos />
       <MenuContextual />
     </AuthProvider>

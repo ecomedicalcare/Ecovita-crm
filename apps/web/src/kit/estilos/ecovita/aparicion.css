@@ -12,8 +12,11 @@
     from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
     to   { opacity: 1; transform: none; filter: none; }
 }
-html[data-motion="off"] .eco-aparece { animation: none; }
-@media (prefers-reduced-motion: reduce) { .eco-aparece { animation: none; } }
+/* Pantalla ya vista en esta sesión: entra completa con un fundido corto (cambio de módulo rápido y armonioso) */
+.eco-vuelve { animation: ecoVuelve .2s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes ecoVuelve { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+html[data-motion="off"] .eco-aparece, html[data-motion="off"] .eco-vuelve { animation: none; }
+@media (prefers-reduced-motion: reduce) { .eco-aparece, .eco-vuelve { animation: none; } }
 
 /* Mientras una pantalla se descarga por primera vez (antes de la precarga): un esqueleto quieto que respira */
 .eco-esqueleto { display: grid; gap: 14px; padding: 4px 0; }

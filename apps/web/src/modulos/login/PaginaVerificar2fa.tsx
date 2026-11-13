@@ -1,3 +1,5 @@
+import { telonCerrar } from '@/lib/telon';
+import { LOGO_ACCESO } from './useHojaAcceso';
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
@@ -82,8 +84,10 @@ export function PaginaVerificar2fa() {
       ecg.latir('is-ok');
       olvidarPendiente();
       window.setTimeout(() => {
-        iniciarSesion(d);
-        navegar(d.ir, { replace: true });
+        void telonCerrar(LOGO_ACCESO).then(() => {
+          iniciarSesion(d);
+          navegar(d.ir, { replace: true });
+        });
       }, 450);
       return;
     }

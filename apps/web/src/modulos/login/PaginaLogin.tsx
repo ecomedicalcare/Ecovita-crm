@@ -1,3 +1,4 @@
+import { telonCerrar } from '@/lib/telon';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import type { LoginResponse } from '@ecovita/shared';
@@ -8,7 +9,7 @@ import { FormLogin } from './FormLogin';
 import { FormSolicitud } from './FormSolicitud';
 import { FondoAcceso, PanelMarca } from './Marca';
 import { AvisoAcceso, calma, useAviso, useEcg } from './piezas';
-import { aplicarTemaAcceso, useHojaAcceso } from './useHojaAcceso';
+import { aplicarTemaAcceso, useHojaAcceso, LOGO_ACCESO } from './useHojaAcceso';
 import { tituloPestana } from '@/marco/marca';
 
 /**
@@ -99,8 +100,11 @@ export function PaginaLogin() {
     setOscuro(d === 'dark');
   };
   const entrar = (r: LoginResponse, ir: string) => {
-    iniciarSesion(r);
-    navegar(ir, { replace: true });
+    // La E sale del logo del login y queda al centro; el sistema la recibe en su menú (lib/telon.ts)
+    void telonCerrar(LOGO_ACCESO).then(() => {
+      iniciarSesion(r);
+      navegar(ir, { replace: true });
+    });
   };
 
   if (estado === 'autenticado') return <Navigate to="/" replace />;

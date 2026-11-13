@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import type { DatosPerfil } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Icono, PestanasGoo, Vacio, clasesBoton, type PestanaGoo } from '@/kit';
-import { ErrorApi } from '@/lib/api';
+import { invalidar, useConsulta } from '@/lib/consulta';
 import { Cabecera } from '../Cabecera';
 import { Resumen } from '../Resumen';
 import { Actividad } from '../actividad/Actividad';
@@ -33,24 +33,12 @@ export function PaginaUsuario() {
   const [params] = useSearchParams();
   const inicial = params.get('tab') ?? 'resumen';
   const [tab, setTab] = useState(PESTANAS.some((p) => p.valor === inicial) ? inicial : 'resumen');
-  const [d, setD] = useState<DatosPerfil | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [version, setVersion] = useState(0);
-  const recargar = useCallback(() => setVersion((v) => v + 1), []);
-  const accion = useAccion(recargar);
   const propia = id === usuario?.id;
-
-  useEffect(() => {
-    if (propia || !Number.isInteger(id) || id <= 0) return;
-    const ctrl = new AbortController();
-    leerUsuario(id, ctrl.signal)
-      .then((r) => {
-        setD(r);
-        setError(null);
-      })
-      .catch((e: unknown) => !ctrl.signal.aborted && setError(e instanceof ErrorApi ? e.message : 'No se pudo cargar el perfil.'));
-    return () => ctrl.abort();
-  }, [id, propia, version]);
+  const valido = !propia && Number.isInteger(id) && id > 0;
+  const { datos: d, error } = useConsulta<DatosPerfil>(baseUsuario(id), () => leerUsuario(id), { activa: valido });
+  // Después de una acción se vuelve a pedir todo lo de esta persona y la lista de usuarios
+  const recargar = useCallback(() => invalidar('/api/usuarios'), []);
+  const accion = useAccion(recargar);
 
   if (propia) return <Navigate to="/perfil" replace />;
   if (!Number.isInteger(id) || id <= 0) return <Vacio icono="user-x" titulo="Usuario no encontrado" error />;
@@ -74,9 +62,9 @@ export function PaginaUsuario() {
           paneles={{
             resumen: <Resumen d={d} irA={setTab} />,
             datos: <DatosUsuario d={d} accion={accion} />,
-            seguridad: <SeguridadUsuario d={d} accion={accion} version={version} />,
-            permisos: <PermisosUsuario id={id} version={version} />,
-            actividad: <Actividad version={version} />,
+            seguridad: <SeguridadUsuario d={d} accion={accion} />,
+            permisos: <PermisosUsuario id={id} />,
+            actividad: <Actividad />,
           }}
         />
       </div>

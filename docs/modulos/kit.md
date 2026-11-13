@@ -145,6 +145,22 @@ Diferencias aceptadas (kit-3c):
   rol), Mi perfil, Configuración (`puede_configurar_sistema`), Mis actividades (`puede_ver_logs`), Centro de ayuda y
   Cerrar sesión. Se cierra con Esc, tocando fuera o al elegir; ↑ ↓ recorren las opciones; no se sale de la pantalla.
 
+### Fluidez · datos en memoria, precarga y telón de marca ✅ (pedido de Carlos, propio de Ecognia)
+- [x] **Datos en memoria** (`lib/consulta.ts`): `useConsulta(clave, pedir)` muestra al instante lo ya visto y lo
+  actualiza por detrás; el esqueleto solo sale la primera vez. Peticiones iguales se comparten; máximo 60 entradas;
+  se vacía al cerrar sesión; nunca toca `localStorage`. Después de guardar algo: `invalidar(prefijo)`.
+  `useVista(clave, inicial)` conserva filtros, búsqueda y página al salir del módulo y volver. `mantener: true` en
+  listas con filtros evita el parpadeo al buscar o paginar.
+- [x] **Precarga de datos** (`marco/precarga.ts`): al pasar el cursor, enfocar o tocar cualquier enlace interno se
+  piden los datos de esa pantalla (lo que el módulo declare en `datos` de `modulos/registro.ts`).
+- [x] **Entrada de pantalla:** la aparición escalonada completa solo en la primera visita de cada pantalla; al volver,
+  un fundido de 0,2 s (`.eco-vuelve`).
+- [x] **Telón de marca** (`lib/telon.ts` + `#eco-telon` en `index.html`): al abrir la app la E está pintada desde el
+  primer instante; al entrar sale del logo del login, queda al centro, vuela al logo del menú y un círculo descubre
+  el sistema; al salir, el camino inverso hasta el logo del login. Las pantallas de acceso no se muestran hasta tener
+  su hoja de estilos (antes se veía un instante la E gigante). Si el logo no está a la vista (celular) o con «reducir
+  movimiento», un fundido corto. Nunca se queda puesto: a los 7 s se retira solo.
+
 ### Marca Ecognia ✅ (pedido de Carlos, propio de Ecognia)
 - [x] **Nombre y logo:** Ecognia, la E cursiva (Playfair Display cursiva 700, pasada a trazos) sobre el degradado
   turquesa → índigo con el punto de luz, que se repite en la «i» del nombre. Archivos en `apps/web/public/marca/`;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { DatosPerfil, SeguridadExtra } from '@ecovita/shared';
 import { Boton, Icono } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
 import { leerSeguridad } from '../api';
 import { TarjetaIntentos, TarjetaReglas, TarjetaSesiones } from '../seguridad/TarjetasAcceso';
 import type { useAccion } from '../useAccion';
@@ -47,13 +48,9 @@ function Limite({ d, accion }: { d: DatosPerfil; accion: Accion }) {
   );
 }
 
-export function SeguridadUsuario({ d, accion, version }: { d: DatosPerfil; accion: Accion; version: number }) {
-  const [x, setX] = useState<SeguridadExtra | null>(null);
-  useEffect(() => {
-    const ctrl = new AbortController();
-    leerSeguridad(ctrl.signal, baseUsuario(d.usuario.id)).then(setX).catch(() => undefined);
-    return () => ctrl.abort();
-  }, [d.usuario.id, version]);
+export function SeguridadUsuario({ d, accion }: { d: DatosPerfil; accion: Accion }) {
+  const base = baseUsuario(d.usuario.id);
+  const x = useConsulta<SeguridadExtra>(`${base}/seguridad`, () => leerSeguridad(undefined, base)).datos;
   const s = d.seguridad;
   const estado: [string, string, string][] = [
     [s.dosPasos ? 'ck-fact--ok' : s.exigido ? 'ck-fact--danger' : 'ck-fact--warn', 'smartphone', s.dosPasos ? `2FA activa · ${s.respaldo} códigos` : s.exigido ? '2FA exigida y sin activar' : '2FA inactiva'],

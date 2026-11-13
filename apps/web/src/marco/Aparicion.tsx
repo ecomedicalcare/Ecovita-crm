@@ -5,7 +5,10 @@ import { useLocation } from 'react-router-dom';
  * Aparición sutil de cada pantalla (pedido de Carlos): al cambiar de módulo, sus contenedores emergen uno tras otro
  * (ver kit/estilos/ecovita/aparicion.css). Se marcan los bloques visibles en orden de lectura; los que llegan poco
  * después (cuando terminan de cargar los datos) también emergen, durante el primer segundo y medio.
+ * Eso ocurre la PRIMERA vez que se abre cada pantalla en la sesión. Al volver a una ya vista (sus datos están en
+ * memoria: lib/consulta.ts) entra completa con un fundido corto, sin volver a construirse a la vista del usuario.
  */
+const vistas = new Set<string>();
 const CONTENEDORES = '.ck-card, .ck-tabs, .ck-goo, .ck-table-wrap, .ck-empty, .dash-card, section, table';
 const MAX = 14;
 
@@ -16,6 +19,13 @@ export function Aparicion({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const raiz = caja.current;
     if (!raiz) return;
+    if (vistas.has(pathname)) {
+      raiz.classList.add('eco-vuelve');
+      const fin = () => raiz.classList.remove('eco-vuelve');
+      raiz.addEventListener('animationend', fin, { once: true });
+      return () => raiz.removeEventListener('animationend', fin);
+    }
+    vistas.add(pathname);
     let n = 0;
     const vistos = new WeakSet<Element>();
     /** Emergen los contenedores (tarjetas, tablas, pestañas…) que no están dentro de otro contenedor, y los bloques
