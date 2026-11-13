@@ -1,96 +1,126 @@
-import { useEffect, useState } from 'react';
-import { useConsulta, useVista } from '@/lib/consulta';
-import { listarPacientes } from './api';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FilaPaciente, FiltrosPacientes } from '@ecovita/shared';
+import { Icono, confirmar, nf, toast } from '@/kit';
+import { useAuth } from '@/auth/AuthContext';
+import { invalidar, useConsulta, useVista } from '@/lib/consulta';
+import * as api from './api';
+import { Analisis } from './Analisis';
+import { Filtros } from './Filtros';
+import { ListaPacientes } from './ListaPacientes';
+import { Pulso } from './Pulso';
+import { VistaRapida } from './VistaRapida';
 
-const POR_PAGINA = 25;
+/**
+ * Pacientes = pacientes.php (lista): pulso, análisis, filtros y la lista con sus acciones (vista rápida, desactivar,
+ * papelera, exportar). En vivo: cada 20 s revisa si entró un paciente nuevo y avisa. El formulario, el expediente, el
+ * carnet y el PDF masivo siguen en el CRM hasta pacientes-2/3/4. Ficha de paridad: docs/modulos/pacientes.md.
+ */
+const ACENTO = '#0d9488';
+const esc = (s: string) => s.replace(/[<>&"]/g, '');
+const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .ck-menu:not([hidden]), .swal2-container');
 
-/** Módulo piloto: muestra el patrón web → API → Sequelize → tabla existente `pacientes`. */
 export function PaginaPacientes() {
-  // La búsqueda y la página se conservan al salir del módulo y volver
-  const [vista, setVista] = useVista('pacientes', { busqueda: '', pagina: 1 });
-  const { busqueda, pagina } = vista;
-  const setPagina = (fn: (p: number) => number) => setVista((v) => ({ ...v, pagina: fn(v.pagina) }));
-  const [q, setQ] = useState(busqueda);
+  const { puede: tiene } = useAuth();
+  const puede = {
+    editar: tiene('puede_editar_pacientes'), eliminar: tiene('puede_eliminar_pacientes'), crear: tiene('puede_crear_pacientes'),
+    hc: tiene('puede_ver_historia_clinica'), crearHc: tiene('puede_crear_historia_clinica'), citas: tiene('puede_crear_citas'),
+    papelera: tiene('puede_ver_papelera_pacientes'),
+  };
+  // Filtros, periodo y si el análisis está abierto se conservan al salir y volver (lib/consulta.ts)
+  const [f, setF] = useVista('pacientes', api.FILTROS_INICIO);
+  const [periodo, setPeriodo] = useVista('pacientes:periodo', '12s');
+  const [verAnalisis, setVerAnalisis] = useVista('pacientes:analisis', true);
+  const lista = useConsulta(api.claveLista(f), () => api.listar(f), { mantener: true });
+  const { datos: s } = useConsulta(api.claveStats(periodo), () => api.stats(periodo), { mantener: true });
+  const { datos: op } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
+  const [rapida, setRapida] = useState<FilaPaciente | null>(null);
+  const ancla = useRef<HTMLDivElement>(null);
 
-  // Espera a que el usuario deje de escribir antes de buscar.
+  const poner = useCallback((c: Partial<FiltrosPacientes>) => setF((a) => ({ ...a, ...c, page: 'page' in c ? c.page! : 1 })), [setF]);
+  const irChip = useCallback((chip: string) => {
+    poner({ chip: chip as FiltrosPacientes['chip'] });
+    ancla.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [poner]);
+  const refrescar = useCallback(() => invalidar('/api/pacientes'), []);
+
+  // En vivo (pmPulso): si entró alguien nuevo, aviso y se refresca todo
+  const maxId = useRef(0);
   useEffect(() => {
-    if (q === busqueda) return;
-    const id = window.setTimeout(() => setVista({ busqueda: q, pagina: 1 }), 300);
-    return () => window.clearTimeout(id);
-  }, [q, busqueda, setVista]);
+    const revisar = async () => {
+      if (document.hidden || hayCapas()) return;
+      try {
+        const x = await api.pulso();
+        if (maxId.current && x.maxId > maxId.current) {
+          toast('info', x.ultimo ? `Nuevo paciente: ${x.ultimo.nombre}` : 'Entró un paciente nuevo.');
+          refrescar();
+        }
+        maxId.current = Math.max(maxId.current, x.maxId);
+      } catch { /* sin red: se intenta en la próxima vuelta */ }
+    };
+    void revisar();
+    const t = window.setInterval(() => void revisar(), 20_000);
+    return () => window.clearInterval(t);
+  }, [refrescar]);
 
-  // Lo ya visto aparece al instante y se actualiza por detrás (lib/consulta.ts)
-  const { datos, error } = useConsulta(`/api/pacientes?q=${busqueda}&p=${pagina}`, () => listarPacientes({ q: busqueda || undefined, pagina, porPagina: POR_PAGINA }), { mantener: true });
-
-  const totalPaginas = datos ? Math.max(1, Math.ceil(datos.total / POR_PAGINA)) : 1;
+  const responder = (r: Awaited<ReturnType<typeof api.papelera>>) => {
+    if (r.success) toast('ok', r.mensaje);
+    else toast('error', r.error);
+    refrescar();
+    return r.success;
+  };
+  const desactivar = useCallback(async (p: FilaPaciente) => {
+    const c = await confirmar({ title: '¿Desactivar este paciente?', html: `<b>${esc(p.nombreCompleto)}</b> dejará de aparecer en la lista y en las búsquedas.<br><small>Sus datos y su historia clínica se conservan.</small>`, icon: 'warning', confirmButtonText: 'Sí, desactivar' });
+    if (!c.isConfirmed) return;
+    try { responder(await api.desactivar(p.id)); } catch { toast('error', 'No se pudo conectar con el servidor.'); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const aPapelera = useCallback(async (ids: number[], nombre?: string) => {
+    const c = await confirmar({
+      title: ids.length === 1 ? '¿Mover a la papelera?' : `¿Mover ${nf(ids.length)} pacientes a la papelera?`, icon: 'warning',
+      html: `${nombre ? `<b>${esc(nombre)}</b> y su historia clínica` : 'Los pacientes seleccionados y sus historias clínicas'} saldrán de la lista.<br><small>Se pueden restaurar desde la papelera.</small>`,
+      input: 'text', inputPlaceholder: 'Motivo (opcional)', inputAttributes: { maxlength: '255' }, confirmButtonText: 'Mover a la papelera', confirmButtonColor: '#dc2626',
+    });
+    if (!c.isConfirmed) return false;
+    try { return responder(await api.papelera(ids, String(c.value ?? ''))); } catch { toast('error', 'No se pudo conectar con el servidor.'); return false; }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <section className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Pacientes</h1>
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar por nombre, cédula, código o teléfono"
-          className="w-full rounded-xl border border-borde bg-superficie px-3 py-2 outline-none focus:border-marca focus:ring-2 focus:ring-marca/30 sm:w-80"
-        />
-      </div>
-
-      {error && <p className="mb-4 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600">{error}</p>}
-
-      <div className="scroll-sutil overflow-x-auto rounded-2xl border border-borde bg-superficie">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="border-b border-borde text-texto-suave">
-            <tr>
-              <th className="px-4 py-3 font-medium">Código</th>
-              <th className="px-4 py-3 font-medium">Nombre</th>
-              <th className="px-4 py-3 font-medium">Cédula</th>
-              <th className="px-4 py-3 font-medium">Teléfono</th>
-              <th className="px-4 py-3 font-medium">Correo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {datos?.datos.map((p) => (
-              <tr key={p.id} className="border-b border-borde last:border-0 hover:bg-marca-suave/40">
-                <td className="px-4 py-3 font-mono text-xs">{p.codigo ?? '—'}</td>
-                <td className="px-4 py-3 font-medium">
-                  {p.nombre} {p.apellido}
-                </td>
-                <td className="px-4 py-3">{p.cedula ?? '—'}</td>
-                <td className="px-4 py-3">{p.telefono ?? '—'}</td>
-                <td className="px-4 py-3">{p.email ?? '—'}</td>
-              </tr>
-            ))}
-            {datos && datos.datos.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-texto-suave">
-                  No hay pacientes que coincidan.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="mt-4 flex items-center justify-between text-sm text-texto-suave">
-        <span>{datos ? `${datos.total} pacientes` : 'Cargando…'}</span>
-        <div className="flex items-center gap-2">
-          <button className="ck-btn ck-btn--ghost ck-btn--sm" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)}>
-            Anterior
-          </button>
-          <span>
-            {pagina} / {totalPaginas}
-          </span>
-          <button
-            className="ck-btn ck-btn--ghost ck-btn--sm"
-            disabled={pagina >= totalPaginas}
-            onClick={() => setPagina((p) => p + 1)}
-          >
-            Siguiente
-          </button>
+    <div className="ck-page eco-pac" style={{ padding: 0, minHeight: 0, ['--ck-acc' as string]: ACENTO }}>
+      <header className="ck-header">
+        <div>
+          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users-round" /></span> Pacientes</h1>
+          <p className="ck-sub">Quiénes son, cómo van sus expedientes y qué necesita atención. Toca un nombre para la vista rápida.</p>
         </div>
+        <div className="ck-actions">
+          {puede.papelera && (
+            <a className="ck-btn ck-btn--ghost" href={api.enCrm.papelera()} target="_blank" rel="noopener">
+              <Icono n="trash-2" /> Papelera{op?.papelera ? <span className="eco-pac-badge">{nf(op.papelera)}</span> : null}
+            </a>
+          )}
+          {puede.crear && <a className="ck-btn ck-btn--primary" href={api.enCrm.nuevo()} target="_blank" rel="noopener"><Icono n="user-plus" /> Nuevo paciente</a>}
+        </div>
+      </header>
+
+      <Pulso s={s} irChip={irChip} />
+
+      <section className="eco-pac-sec">
+        <button type="button" className="eco-pac-sec__head" aria-expanded={verAnalisis} onClick={() => setVerAnalisis((v) => !v)}>
+          <Icono n="chart-no-axes-combined" /> <b>Análisis</b> <span>Altas, edad y sexo, seguros</span> <Icono n="chevron-down" />
+        </button>
+        {verAnalisis && <Analisis s={s} periodo={periodo} setPeriodo={setPeriodo} />}
+      </section>
+
+      <div ref={ancla} className="eco-pac-ancla">
+        <Filtros f={f} poner={poner} conteo={lista.datos?.conteo} op={op} />
       </div>
-    </section>
+
+      <ListaPacientes
+        d={lista.datos} error={lista.error} actualizando={lista.actualizando} recargar={lista.recargar} f={f} puede={puede}
+        irPagina={(page) => { poner({ page }); ancla.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+        rapida={setRapida} desactivar={(p) => void desactivar(p)} papelera={(p) => void aPapelera([p.id], p.nombreCompleto)}
+        papeleraVarios={(ids) => aPapelera(ids)}
+      />
+
+      <VistaRapida p={rapida} onCerrar={() => setRapida(null)} puede={puede} />
+    </div>
   );
 }

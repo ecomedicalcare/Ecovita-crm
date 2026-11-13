@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@ecovita/shared": "0.1.0",
+    "chart.js": "^4.4.7",
     "qrcode-generator": "^1.4.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
