@@ -196,3 +196,8 @@ Diferencias aceptadas (kit-3c):
 - `CK.esc` no hace falta: React escapa el texto.
 - `<Icono>` usa el diccionario del CRM en lugar de cargar Lucide completo (mismos SVG, mucho menos peso).
 - SweetAlert se descarga la primera vez que se pide una confirmación (no pesa en la carga inicial).
+
+### Alternar ✅ (pedido de Carlos)
+`kit/Alternar.tsx` (`.ck-alt`): 2–3 opciones en una pastilla compacta con indicador deslizante y flechas del teclado.
+Se usa dentro de tarjetas y modales (Buscar / Crear del modal de paciente, periodo de Análisis). `PestanasGoo` queda para
+navegar entre secciones (3 o más); nunca una barra de pestañas a lo ancho para solo dos cosas.

@@ -85,11 +85,6 @@
 .eco-pac-care__t b { font-size: .84rem; font-weight: 700; } .eco-pac-care__t small { font-size: .72rem; color: var(--ck-muted); }
 
 /* ── Análisis ── */
-.eco-pac-seg { display: inline-flex; padding: 3px; border-radius: 13px; background: var(--ck-soft); border: 1px solid var(--ck-line); }
-.eco-pac-seg button { padding: .48rem .85rem; border: 0; border-radius: 10px; background: transparent; color: var(--ck-muted); font: inherit; font-weight: 700; font-size: .76rem; line-height: 1; cursor: pointer; transition: all .2s var(--ck-ease); }
-.eco-pac-seg button.is-active { background: var(--ck-card); color: var(--ck-acc); box-shadow: 0 1px 3px rgba(15,23,42,.14); }
-.eco-pac-seg button:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .eco-pac-seg button:not(.is-active):hover { color: var(--ck-text); } }
 .eco-pac-charts { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
 .eco-pac-chart { grid-column: span 4; display: flex; flex-direction: column; min-width: 0; padding: 1.05rem 1.15rem 1.15rem; border-radius: 22px; animation: ecoPacRise .6s .1s var(--ck-ease) both; }
 .eco-pac-chart--ancha { grid-column: span 5; } .eco-pac-chart--dona { grid-column: span 3; }

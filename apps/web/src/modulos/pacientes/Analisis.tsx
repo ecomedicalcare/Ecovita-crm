@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip, type ChartConfiguration } from 'chart.js';
 import type { StatsPacientes } from '@ecovita/shared';
-import { Icono, Vacio, aplicarTemaChart } from '@/kit';
+import { Alternar, Icono, Vacio, aplicarTemaChart } from '@/kit';
 
 /**
  * Análisis (pacientes.php › 2): altas por periodo con el total acumulado (12 semanas, 6 o 12 meses), pirámide de edad y
@@ -35,13 +35,7 @@ const PERIODOS: [string, string][] = [['12s', '12 semanas'], ['6m', '6 meses'], 
 
 /** Periodo de la gráfica de altas (pm-seg): va en la cabecera de la sección «Análisis», a la derecha. */
 export function Periodo({ valor, poner }: { valor: string; poner: (p: string) => void }) {
-  return (
-    <div className="eco-pac-seg ck-sec__end" role="radiogroup" aria-label="Periodo de la gráfica de altas">
-      {PERIODOS.map(([v, t]) => (
-        <button key={v} type="button" role="radio" aria-checked={valor === v} className={valor === v ? 'is-active' : ''} onClick={() => poner(v)}>{t}</button>
-      ))}
-    </div>
-  );
+  return <Alternar className="ck-sec__end" etiqueta="Periodo de la gráfica de altas" valor={valor} onCambiar={poner} opciones={PERIODOS.map(([v, t]) => ({ valor: v, etiqueta: t }))} />;
 }
 
 function Cabeza({ ico, t, hint }: { ico: string; t: string; hint: string }) {

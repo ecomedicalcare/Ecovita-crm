@@ -11,16 +11,15 @@ import { ListaUsuarios } from './ListaUsuarios';
 import { ModalTemporal } from './ModalTemporal';
 import { ModalPermisos } from './ModalPermisos';
 import { ModalUsuario } from './ModalUsuario';
-import { Papelera } from './Papelera';
 import { Plantillas } from './Plantillas';
 import { Solicitudes } from './Solicitudes';
 
 /**
  * Gestión de usuarios = gestionar-usuarios.php (solo superadministrador): pulso, pestañas y la lista con sus acciones.
  * Usuarios (lista en vivo, nuevo/editar, menú de acciones, permisos de cada persona) · Solicitudes · Permisos por defecto ·
- * Papelera (papelera-usuarios.php). ?tab=usuarios|solicitudes|plantillas|papelera · ?permisos=ID abre el editor de permisos de esa persona. Ficha: docs/modulos/usuarios.md.
+ * (lo borrado va a la Papelera general del CRM, módulo «usuarios»). ?tab=usuarios|solicitudes|plantillas · ?permisos=ID abre el editor de permisos de esa persona. Ficha: docs/modulos/usuarios.md.
  */
-const TABS = ['usuarios', 'solicitudes', 'plantillas', 'papelera'];
+const TABS = ['usuarios', 'solicitudes', 'plantillas'];
 
 export function PaginaUsuarios() {
   const [params] = useSearchParams();
@@ -52,7 +51,7 @@ export function PaginaUsuarios() {
   const moverPapelera = useCallback(async (u: FilaUsuario) => {
     const r = await confirmar({
       title: '¿Mover a la papelera?', icon: 'warning',
-      html: `<b>${(u.nombre || u.username).replace(/[<>&]/g, '')}</b> (@${u.username}) perderá el acceso al sistema.<br><small>Puede restaurarse durante 90 días desde la pestaña Papelera.</small>`,
+      html: `<b>${(u.nombre || u.username).replace(/[<>&]/g, '')}</b> (@${u.username}) perderá el acceso al sistema.<br><small>Puede restaurarse durante 90 días desde la Papelera.</small>`,
       input: 'text', inputPlaceholder: 'Motivo (opcional)', inputAttributes: { maxlength: '255' },
       confirmButtonText: 'Mover a la papelera', confirmButtonColor: '#dc2626',
     });
@@ -82,7 +81,6 @@ export function PaginaUsuarios() {
     { valor: 'usuarios', etiqueta: 'Usuarios', icono: 'users-round', color: ACENTO, contador: s?.total },
     { valor: 'solicitudes', etiqueta: 'Solicitudes', icono: 'inbox', color: '#d97706', contador: s?.pendientes, aviso: s?.pendientes ? 'warn' : undefined },
     { valor: 'plantillas', etiqueta: 'Permisos por defecto', icono: 'sliders-horizontal', color: '#0d9488' },
-    { valor: 'papelera', etiqueta: 'Papelera', icono: 'trash-2', color: '#64748b' },
   ];
 
   return (
@@ -113,7 +111,6 @@ export function PaginaUsuarios() {
           ),
           solicitudes: <Solicitudes registroPublico={d?.registroPublico ?? true} />,
           plantillas: <Plantillas porRol={s?.porRol ?? {}} />,
-          papelera: <Papelera />,
         }}
       />
 

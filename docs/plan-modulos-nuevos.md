@@ -148,3 +148,8 @@ espacio y permisos de carpetas, crons y estado de la cola de e-CF.
 6. Nómina → Reportes reestructurados → API e integraciones → Diagnóstico del sistema.
 
 Cada uno tendrá su ficha `docs/modulos/<clave>.md` con la lista de lo que hace, y su fila en el README.
+
+**Al construir cada módulo de este plan se adaptan los ya migrados** (regla 1e de `docs/flujo-migracion.md`): Usuarios
+(permisos nuevos en el editor y las plantillas), Pacientes (saldo, facturas y cobros en la lista y en la ficha; los
+enlaces «Factura» y «Certificado» dejan de abrir el CRM) y Agenda (cobro de la cita con la facturación nueva).
+7. **Asistente IA autónomo (Eco)** — al final, con todos los módulos migrados: `docs/plan-asistente-ia.md`.

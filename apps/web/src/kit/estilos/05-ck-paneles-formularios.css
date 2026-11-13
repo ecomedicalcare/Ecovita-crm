@@ -135,3 +135,14 @@
 .ck-swal .swal2-title { font-weight: 800; font-size: 1.25rem; }
 .ck-swal__ok, .ck-swal__no { border-radius: 13px !important; font-weight: 700 !important; }
 .swal2-container { z-index: 10100 !important; }   /* por encima del panel lateral (9650) y del modal (9700) */
+
+/* Alternar (.ck-alt): 2–3 opciones en una pastilla compacta con indicador deslizante (ver kit/Alternar.tsx) */
+.ck-alt { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ck-muted) 10%, transparent); isolation: isolate; max-width: 100%; }
+.ck-alt__ind { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; border-radius: 999px; background: var(--ck-card); box-shadow: 0 2px 8px -3px rgba(15, 23, 42, .3), 0 0 0 1px color-mix(in srgb, var(--ck-acc) 18%, transparent); transition: transform .35s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)), width .35s var(--ck-ease); }
+.ck-alt button { display: inline-flex; align-items: center; gap: .4rem; padding: .48rem .95rem; border: 0; border-radius: 999px; background: none; color: var(--ck-muted); font: inherit; font-weight: 700; font-size: .8rem; line-height: 1; white-space: nowrap; cursor: pointer; transition: color .2s; }
+.ck-alt button.is-active { color: var(--ck-acc); }
+.ck-alt button:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 1px; }
+.ck-alt button:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .ck-alt button:not(.is-active):hover { color: var(--ck-text); } }
+html[data-motion="off"] .ck-alt__ind { transition: none; }
+@media (prefers-reduced-motion: reduce) { .ck-alt__ind { transition: none; } }

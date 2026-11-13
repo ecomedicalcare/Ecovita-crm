@@ -62,8 +62,7 @@ export function Plantillas({ porRol }: { porRol: Record<string, number> }) {
         <Icono n="sparkles" />
         <span>Cada cuenta nueva recibe la plantilla de su rol. Después puedes ajustar a cada persona con <b>Permisos</b> en su fila. El superadministrador siempre tiene todo y es el único que gestiona usuarios.</span>
       </p>
-      <section className="ck-card eco-gu-tpl">
-        <div className="eco-gu-roles" role="tablist" aria-label="Rol">
+      <div className="eco-gu-roles" role="tablist" aria-label="Rol">
           {ROLES.map((k) => {
             const [n, i, c, desc] = ROLES_INFO[k]!;
             const pl = d?.plantillas[k];
@@ -76,8 +75,8 @@ export function Plantillas({ porRol }: { porRol: Record<string, number> }) {
             );
           })}
         </div>
-        {d && guardada ? <EditorPermisos v={v} ini={guardada} onCambiar={setV} /> : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}
-        <div className="eco-gu-tpl__foot">
+      {d && guardada ? <EditorPermisos v={v} ini={guardada} onCambiar={setV} /> : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}
+      <div className="ck-card eco-gu-tpl__foot">
           <Interruptor checked={aTodos} onChange={(e) => setATodos(e.target.checked)}
             etiqueta={<>Aplicar también a las <b>{porRol[rol] ?? 0}</b> cuenta(s) que ya tienen este rol</>} />
           <div className="eco-gu-tpl__btns">
@@ -86,8 +85,7 @@ export function Plantillas({ porRol }: { porRol: Record<string, number> }) {
               Guardar plantilla
             </Boton>
           </div>
-        </div>
-      </section>
+      </div>
     </div>
   );
 }

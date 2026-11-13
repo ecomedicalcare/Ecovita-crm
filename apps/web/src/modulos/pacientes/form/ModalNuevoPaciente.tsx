@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useCallback, useState } from 'react';
 import type { CoincidenciaDup, PacienteBusqueda } from '@ecovita/shared';
-import { Boton, Modal, PestanasGoo, toast } from '@/kit';
+import { Alternar, Boton, Modal, toast } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { BuscarExistente } from './BuscarExistente';
@@ -74,11 +74,11 @@ export function ModalNuevoPaciente({ abierto, onCerrar, onCreado, onElegir }: Pr
   );
   return (
     <Modal abierto={abierto} onCerrar={cerrar} titulo="Nuevo paciente" subtitulo="Busca si ya existe o regístralo con sus datos básicos." icono="user-plus" acento="#0d9488" tamano="lg" pie={pie || undefined}>
-      <PestanasGoo activa={tab} onCambiar={setTab} etiqueta="Buscar o crear paciente"
-        pestanas={[{ valor: 'buscar', etiqueta: 'Buscar existente', icono: 'search', color: '#2563eb' }, { valor: 'crear', etiqueta: 'Crear nuevo', icono: 'user-plus', color: '#0d9488' }]}
-        paneles={{
-          buscar: <BuscarExistente elegir={(p: PacienteBusqueda) => elegir(p.id)} />,
-          crear: (
+      <div className="eco-pac-modal-sel">
+        <Alternar etiqueta="Buscar o crear paciente" valor={tab} onCambiar={setTab}
+          opciones={[{ valor: 'buscar', etiqueta: 'Buscar existente', icono: 'search' }, { valor: 'crear', etiqueta: 'Crear nuevo', icono: 'user-plus' }]} />
+      </div>
+      {tab === 'buscar' ? <BuscarExistente elegir={(p: PacienteBusqueda) => elegir(p.id)} /> : (
             <form className="eco-pac-rap-form" onSubmit={(e) => { e.preventDefault(); void guardar(); }} noValidate>
               <div className="eco-pac-rap-grid">
                 {campo('nombre', 'Nombre', { max: 80, ph: 'Nombre', req: true })}
@@ -102,9 +102,7 @@ export function ModalNuevoPaciente({ abierto, onCerrar, onCreado, onElegir }: Pr
               </div>
               <AvisoDup lista={dup.coincidencias} usar={(c: CoincidenciaDup) => elegir(c.id)} descartar={dup.descartar} />
             </form>
-          ),
-        }}
-      />
+      )}
     </Modal>
   );
 }
