@@ -81,6 +81,11 @@ export type AccionUsuario = z.infer<typeof accionUsuarioSchema>;
 /** Resumen de permisos de otra persona: por grupo y sección, cuántos tiene de cuántos. */
 export interface PermisosResumen {
   rol: string;
+  superadmin: boolean;
+  /** Valores 0/1 de cada permiso (para el editor), la plantilla de su rol y cuántos difieren de ella. */
+  valores: Record<string, number>;
+  plantilla: Record<string, number>;
+  difiere: number;
   total: number;
   activos: number;
   secciones: { clave: string; nombre: string; color: string; grupo: string; activos: string[]; total: number }[];

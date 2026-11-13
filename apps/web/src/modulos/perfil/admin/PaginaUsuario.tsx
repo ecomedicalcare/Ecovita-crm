@@ -63,7 +63,7 @@ export function PaginaUsuario() {
             resumen: <Resumen d={d} irA={setTab} />,
             datos: <DatosUsuario d={d} accion={accion} />,
             seguridad: <SeguridadUsuario d={d} accion={accion} />,
-            permisos: <PermisosUsuario id={id} />,
+            permisos: <PermisosUsuario id={id} nombre={d.usuario.nombre || d.usuario.username} />,
             actividad: <Actividad />,
           }}
         />

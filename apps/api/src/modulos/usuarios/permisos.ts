@@ -29,7 +29,7 @@ const PERSONAL = ['puede_ver_citas', 'puede_crear_citas', 'puede_editar_citas', 
   'puede_ver_facturas', 'puede_crear_facturas', 'puede_ver_dashboard', 'puede_ver_estadisticas', 'puede_ver_graficos', 'puede_exportar_pdf', ...ECO];
 
 /** perm_plantilla_base: admin/superadmin todo menos lo irreversible; visor solo ver; el resto, el personal de siempre. */
-function plantillaBase(rol: string): Valores {
+export function plantillaBase(rol: string): Valores {
   if (rol === 'admin' || rol === 'superadmin') {
     const v = todos(1);
     for (const k of NO_ADMIN) if (k in v) v[k] = 0;
@@ -121,3 +121,35 @@ export async function aplicar(uid: number, valores: Valores): Promise<boolean> {
 
 /** asignarPermisosPorRol: aplica la plantilla del rol. */
 export const asignarPorRol = async (uid: number, rol: string) => aplicar(uid, await plantilla(rol));
+
+/** Módulo del catálogo de cada permiso (perm_indice: columna `modulo` de roles_permisos). */
+const MODULO: Record<string, string> = Object.fromEntries(
+  Object.entries(CATALOGO_PERMISOS).flatMap(([m, [, , , ps]]) => Object.keys(ps).map((k) => [k, m])),
+);
+export const ROLES_PLANTILLA = ['admin', 'editor', 'visor'] as const;
+
+/** perm_guardar_plantilla: guarda la plantilla de un rol (normalizada) en roles_permisos, como el CRM. */
+export async function guardarPlantilla(rol: string, valores: Valores): Promise<boolean> {
+  if (!(ROLES_PLANTILLA as readonly string[]).includes(rol)) return false;
+  try {
+    // La misma tabla que crea el CRM (perm_guardar_plantilla) si todavía no existe
+    await sequelize().query(`CREATE TABLE IF NOT EXISTS roles_permisos (
+      id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, rol VARCHAR(60) NOT NULL, permiso VARCHAR(100) NOT NULL,
+      valor TINYINT(1) NOT NULL DEFAULT 0, modulo VARCHAR(60) NOT NULL DEFAULT 'general',
+      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      UNIQUE KEY uq_rol_permiso (rol, permiso)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+    const v = normalizar({ ...todos(0), ...Object.fromEntries(Object.entries(valores).filter(([k]) => k in MODULO).map(([k, x]) => [k, x ? 1 : 0])) });
+    const filas = Object.entries(v);
+    const r: Record<string, unknown> = { rol };
+    filas.forEach(([k, x], i) => Object.assign(r, { [`k${i}`]: k, [`v${i}`]: x, [`m${i}`]: MODULO[k] ?? 'general' }));
+    await sequelize().query(
+      `INSERT INTO roles_permisos (rol, permiso, valor, modulo) VALUES ${filas.map((_, i) => `(:rol, :k${i}, :v${i}, :m${i})`).join(', ')}
+       ON DUPLICATE KEY UPDATE valor = VALUES(valor), modulo = VALUES(modulo)`,
+      { replacements: r },
+    );
+    return true;
+  } catch (e) {
+    console.error('[permisos] plantilla', (e as Error).message);
+    return false;
+  }
+}

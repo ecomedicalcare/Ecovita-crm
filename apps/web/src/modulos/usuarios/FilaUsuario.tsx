@@ -16,13 +16,14 @@ interface Props {
   hacer: (u: Fila, a: AccionUsuario) => void;
   editar: (u: Fila) => void;
   temporal: (u: Fila) => void;
+  permisos: (u: Fila) => void;
 }
 
 const Sg = ({ c, ico, t }: { c: string; ico: string; t: string }) => (
   <span className={`eco-gu-sg is-${c}`} title={t} aria-label={t}><Icono n={ico} /></span>
 );
 
-export function FilaUsuario({ u, i, yo, hacer, editar, temporal }: Props) {
+export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos }: Props) {
   const navegar = useNavigate();
   const r = rolInfo(u.rol);
   const esYo = u.id === yo;
@@ -101,7 +102,7 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal }: Props) {
                 icono="key-round"
                 etiqueta={u.rol === 'superadmin' ? 'El superadministrador tiene todos los permisos' : 'Permisos'}
                 disabled={u.rol === 'superadmin'}
-                onClick={() => navegar(`/perfil/${u.id}?tab=permisos`)}
+                onClick={() => permisos(u)}
               />
               <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(e) => menu(e.currentTarget)} />
             </>

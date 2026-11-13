@@ -26,7 +26,7 @@
 
 ## Rondas
 - **usuarios-1 ✅** pestaña Usuarios: pulso, lista en vivo, nuevo/editar y menú de acciones.
-- **usuarios-2:** editor de permisos por persona y «Permisos por defecto» de cada rol.
+- **usuarios-2 ✅** editor de permisos por persona y «Permisos por defecto» de cada rol.
 - **usuarios-3:** Solicitudes de acceso y papelera de usuarios.
 
 ## Lista de paridad
@@ -40,7 +40,7 @@
 - [x] Fila: foto o iniciales, «Tú», «Médico», @usuario · correo, rol, señales (2FA activa / exigida / sin ella, Google, bloqueada, cambio pendiente, invitación sin aceptar), «Conectado ahora» o último acceso, dispositivos «N de M», estado
 - [x] Pie «N usuario(s) · N activo(s)» y «En vivo»: se actualiza sola cada 30 s si no hay nada abierto encima
 - [x] En tu propia fila solo «Ver perfil»
-- [ ] `?permisos=ID` abre el editor de permisos de esa persona → usuarios-2
+- [x] `?permisos=ID` abre el editor de permisos de esa persona
 
 ### Acciones (`api-usuarios.php`)
 - [x] `listar`, `estadisticas` — `GET /api/usuarios`
@@ -51,10 +51,20 @@
 - [x] `actualizar` — nombre, correo, teléfono, rol (plantilla si cambia; último superadmin protegido; aviso al correo anterior)
 - [x] `cambiar_estado`, `enviar_reset`, `temporal` / `resetear_password`, `forzar_cambio`, `desbloquear`, `cerrar_sesiones`, `quitar_2fa` (perfil-3)
 - [x] `reenviar_invitacion`, `aplicar_plantilla` («Restablecer permisos a su plantilla»)
-- [ ] `plantillas`, `guardar_plantilla`, `restaurar_plantilla` y `usuarios-permisos.php` (ver / guardar permisos) → usuarios-2
+- [x] `plantillas`, `guardar_plantilla` (con «aplicar también a las cuentas con ese rol»), `restaurar_plantilla` — `GET/POST /api/usuarios/plantillas`
+- [x] `usuarios-permisos.php` (ver / guardar permisos de una persona, con log de antes/después) — `GET/PUT /api/usuarios/:id/permisos`
 - [ ] `aprobar`, `rechazar` → usuarios-3
 - [ ] `subir_foto` (también la usa Mi perfil) → usuarios-3
 - [ ] Papelera: `mover_papelera`, `restaurar`, `eliminar_permanente`, masivos, `vaciar_papelera` → usuarios-3
+
+### Editor de permisos (usuarios-2)
+- [x] Catálogo real agrupado por áreas (`GRUPOS_PERMISOS`) con barra de áreas y anillos de avance; ir a un área, plegar
+- [x] Interruptor por permiso, por módulo y por área (con «a medias»); dependencias: encender exige lo que necesita, apagar arrastra lo que depende
+- [x] Buscador (esconde áreas y módulos sin coincidencias); Todo / Nada; «Aplicar plantilla» de cualquier rol
+- [x] «N de M activos · cambios sin guardar · distinto de su plantilla»; punto ámbar en lo que cambió; cerrar con cambios pide confirmación
+- [x] El superadministrador no se edita (siempre tiene todo)
+- [x] Desde la fila, desde el perfil de la persona (pestaña Permisos › «Editar permisos») y al crear un usuario («¿Ajustar sus permisos ahora?»)
+- [x] Permisos por defecto: los tres roles con su «N/M», guardar (opcional: aplicar a las cuentas con ese rol), restaurar de fábrica
 
 ### Validaciones y reglas
 - [x] Usuario 3–40 (letras, números, punto, guion bajo), único; correo válido y único; nombre obligatorio (máx. 120)
@@ -73,8 +83,8 @@ Pestañas `PestanasGoo`, tabla `ck-table` (pasa a tarjetas), filtros `ck-filters
 Propio del módulo (acento `#4338ca`): tarjetas del pulso, etiqueta del rol, señales de seguridad y los selectores de rol / modo.
 
 ## Diferencias aceptadas
-- «Permisos» de la fila abre el resumen de permisos en el perfil de la persona hasta que llegue el editor (usuarios-2).
-- «Solicitudes» y «Permisos por defecto» muestran un aviso con el enlace al CRM actual hasta sus rondas.
+- «Solicitudes» muestra un aviso con el enlace al CRM actual hasta usuarios-3.
+- Los permisos nuevos se aplican en menos de 15 minutos a quien ya está dentro de Ecognia (al renovar su sesión); en el CRM, en menos de 2.
 - «Mover a la papelera» no aparece en el menú hasta usuarios-3 (se sigue haciendo en el CRM actual).
 
 ## Notas para soporte
