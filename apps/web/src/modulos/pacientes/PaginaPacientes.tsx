@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FilaPaciente, FiltrosPacientes } from '@ecovita/shared';
-import { Icono, confirmar, nf, toast } from '@/kit';
+import { Link, useNavigate } from 'react-router-dom';
+import { Boton, Icono, confirmar, nf, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
@@ -10,6 +11,8 @@ import { Filtros } from './Filtros';
 import { ListaPacientes } from './ListaPacientes';
 import { Pulso } from './Pulso';
 import { VistaRapida } from './VistaRapida';
+import { AccionesRapidas, type Registrado } from './form/AccionesRapidas';
+import { ModalNuevoPaciente } from './form/ModalNuevoPaciente';
 
 /**
  * Pacientes = pacientes.php (lista): pulso, análisis, filtros y la lista con sus acciones (vista rápida, desactivar,
@@ -35,6 +38,9 @@ export function PaginaPacientes() {
   const { datos: s } = useConsulta(api.claveStats(periodo), () => api.stats(periodo), { mantener: true });
   const { datos: op } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
   const [rapida, setRapida] = useState<FilaPaciente | null>(null);
+  const [nuevo, setNuevo] = useState(false);
+  const [registrado, setRegistrado] = useState<Registrado | null>(null);
+  const navegar = useNavigate();
   const ancla = useRef<HTMLElement>(null);
 
   const poner = useCallback((c: Partial<FiltrosPacientes>) => setF((a) => ({ ...a, ...c, page: 'page' in c ? c.page! : 1 })), [setF]);
@@ -98,7 +104,8 @@ export function PaginaPacientes() {
               <Icono n="trash-2" /> Papelera{op?.papelera ? <span className="eco-pac-badge">{nf(op.papelera)}</span> : null}
             </a>
           )}
-          {puede.crear && <a className="ck-btn ck-btn--primary" href={api.enCrm.nuevo()} target="_blank" rel="noopener"><Icono n="user-plus" /> Nuevo paciente</a>}
+          {puede.crear && <Link to="/pacientes/nuevo" className="ck-btn ck-btn--ghost"><Icono n="file-plus-2" /> Formulario completo</Link>}
+          {puede.crear && <Boton variante="primary" icono="zap" onClick={() => setNuevo(true)}>Nuevo paciente</Boton>}
         </div>
       </header>
 
@@ -118,12 +125,14 @@ export function PaginaPacientes() {
         <ListaPacientes
           d={lista.datos} error={lista.error} recargar={lista.recargar} f={f} puede={puede} limpiar={() => poner({ ...api.FILTROS_INICIO, orden: f.orden })}
           irPagina={(page) => { poner({ page }); ancla.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-          rapida={setRapida} desactivar={(p) => void desactivar(p)} papelera={(p) => void aPapelera([p.id], p.nombreCompleto)}
+          rapida={setRapida} editar={(p) => navegar(`/pacientes/${p.id}/editar`)} desactivar={(p) => void desactivar(p)} papelera={(p) => void aPapelera([p.id], p.nombreCompleto)}
           papeleraVarios={(ids) => aPapelera(ids)}
         />
       </Seccion>
 
       <VistaRapida p={rapida} onCerrar={() => setRapida(null)} puede={puede} />
+      <ModalNuevoPaciente abierto={nuevo} onCerrar={() => setNuevo(false)} onCreado={(p) => { setNuevo(false); setRegistrado(p); }} />
+      <AccionesRapidas p={registrado} onCerrar={() => setRegistrado(null)} />
     </div>
   );
 }

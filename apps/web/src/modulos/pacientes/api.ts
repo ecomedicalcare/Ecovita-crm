@@ -1,4 +1,7 @@
-import type { FiltrosPacientes, ListaPacientes, OpcionesPacientes, PulsoPacientes, RapidoPaciente, RespuestaPacientes, StatsPacientes } from '@ecovita/shared';
+import type {
+  EntradaPaciente, FiltrosPacientes, ListaPacientes, OpcionesPacientes, PacienteBusqueda, PacienteEditar, PulsoPacientes, RapidoPaciente, RespuestaGuardarPaciente,
+  RespuestaPacientes, ResultadoDup, StatsPacientes,
+} from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { urlCrm } from '@/lib/crm';
 
@@ -19,16 +22,27 @@ export const desactivar = (id: number) => api<RespuestaPacientes>(`/api/paciente
 export const papelera = (ids: number[], motivo: string) => api<RespuestaPacientes>('/api/pacientes/papelera', { method: 'POST', body: JSON.stringify({ ids, motivo }) });
 export const exportarCsv = (f: FiltrosPacientes) => descargarArchivo(`/api/pacientes/exportar?${qs({ ...f, page: 1 })}`, 'pacientes.csv');
 
+/** Alta y edición (pacientes-2). */
+export const crear = (d: EntradaPaciente) => api<RespuestaGuardarPaciente>('/api/pacientes', { method: 'POST', body: JSON.stringify(d) });
+export const editar = (id: number, d: EntradaPaciente) => api<RespuestaGuardarPaciente>(`/api/pacientes/${id}`, { method: 'PUT', body: JSON.stringify(d) });
+export const datos = (id: number) => api<PacienteEditar>(`/api/pacientes/${id}`);
+export const duplicados = (d: Record<string, string | number>) =>
+  api<ResultadoDup>(`/api/pacientes/duplicados?${new URLSearchParams(Object.entries(d).filter(([, v]) => v !== '' && v !== 0).map(([k, v]) => [k, String(v)]))}`);
+export const buscar = (q: string) => api<PacienteBusqueda[]>(`/api/pacientes/buscar?q=${encodeURIComponent(q)}`);
+export const completar = (id: number, d: Record<string, string>) => api<RespuestaPacientes>(`/api/pacientes/${id}/completar`, { method: 'POST', body: JSON.stringify(d) });
+export const etiquetas = (id: number, lista: string[]) => api<RespuestaPacientes>(`/api/pacientes/${id}/etiquetas`, { method: 'POST', body: JSON.stringify({ etiquetas: lista }) });
+export const vincularCita = (citaId: number, pacienteId: number) => api<RespuestaPacientes>('/api/pacientes/vincular-cita', { method: 'POST', body: JSON.stringify({ citaId, pacienteId }) });
+
 const HCAMPO: Record<string, string> = { saldo: 'con_saldo', estudio: 'con_estudio', cert: 'con_cert', receta: 'con_receta', nuevos: 'nuevos', sin_hc: 'sin_hc', con_hc: 'con_hc' };
 
 /**
- * Pantallas que todavía están en el CRM actual (se abren allá hasta su ronda): expediente y formulario (pacientes-2 y 3),
+ * Pantallas que todavía están en el CRM actual (se abren allá hasta su ronda): expediente (pacientes-3),
  * carnet y PDF masivo (pacientes-4), historia clínica, evaluación, agenda y la papelera general.
  */
 export const enCrm = {
+  certificado: (id: number) => urlCrm(`certificados.php?modo=nuevo&paciente_id=${id}`)!,
+  factura: (id: number) => urlCrm(`facturacion.php?modo=nueva&paciente_id=${id}`)!,
   expediente: (id: number, tab?: string) => urlCrm(`pacientes.php?modo=ver&id=${id}${tab ? `&tab=${tab}` : ''}`)!,
-  editar: (id: number) => urlCrm(`pacientes.php?modo=editar&id=${id}`)!,
-  nuevo: () => urlCrm('pacientes.php?modo=nuevo')!,
   carnet: (id: number) => urlCrm(`pacientes-carnet.php?id=${id}`)!,
   hc: (id: number, nueva = false) => urlCrm(`historia-clinica.php?${nueva ? 'modo=nueva&' : ''}paciente_id=${id}`)!,
   evaluacion: (id: number) => urlCrm(`evaluacion-medica.php?paciente_id=${id}`)!,

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { FilaPaciente, RapidoPaciente } from '@ecovita/shared';
 import { Icono, Panel, Vacio, fecha, fechaHora, money, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -72,7 +73,7 @@ export function VistaRapida({ p, onCerrar, puede }: Props) {
         : puede.crearHc && <a className="ck-btn ck-btn--ghost" href={enCrm.hc(p.id, true)} target="_blank" rel="noopener"><Icono n="clipboard-plus" /> Crear HC</a>}
       <a className="ck-btn ck-btn--ghost" href={enCrm.evaluacion(p.id)} target="_blank" rel="noopener"><Icono n="stethoscope" /> Evaluación</a>
       {puede.citas && <a className="ck-btn ck-btn--ghost" href={enCrm.agendar(p.id)} target="_blank" rel="noopener"><Icono n="calendar-plus" /> Agendar</a>}
-      {puede.editar && <a className="ck-btn ck-btn--ghost" href={enCrm.editar(p.id)} target="_blank" rel="noopener"><Icono n="pencil" /> Editar</a>}
+      {puede.editar && <Link className="ck-btn ck-btn--ghost" to={`/pacientes/${p.id}/editar`} onClick={onCerrar}><Icono n="pencil" /> Editar</Link>}
       <a className="ck-btn ck-btn--ghost" href={enCrm.carnet(p.id)} target="_blank" rel="noopener"><Icono n="id-card" /> Carnet</a>
     </div>
   );

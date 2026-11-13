@@ -73,6 +73,20 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./pacientes/PaginaPacientes'), 'PaginaPacientes'),
   },
   {
+    // Formulario completo (pacientes.php?modo=nuevo|editar): misma clave del CRM, otra ruta
+    clave: 'pacientes',
+    ruta: '/pacientes/nuevo',
+    permiso: 'puede_crear_pacientes',
+    datos: () => precargar(pac.CLAVE_OPCIONES, () => pac.opciones()),
+    Pagina: cargar(() => import('./pacientes/form/PaginaFormPaciente'), 'PaginaFormPaciente'),
+  },
+  {
+    clave: 'pacientes',
+    ruta: '/pacientes/:id/editar',
+    permiso: 'puede_editar_pacientes',
+    Pagina: cargar(() => import('./pacientes/form/PaginaFormPaciente'), 'PaginaFormPaciente'),
+  },
+  {
     clave: 'perfil',
     ruta: '/perfil',
     datos: () => precargar('/api/perfil', () => leerPerfil()),

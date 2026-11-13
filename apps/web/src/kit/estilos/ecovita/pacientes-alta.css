@@ -1,0 +1,55 @@
+/* ═══════════════════════════════════════════════════════════════
+   Pacientes · alta rápida, duplicados y acciones rápidas — réplica de .pm-dup, .pm-quick-dlg y del modal
+   «Nuevo paciente» del CRM, con las variables del kit.
+   ═══════════════════════════════════════════════════════════════ */
+.eco-pac-back { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: 1rem; font-size: .84rem; font-weight: 700; color: var(--ck-muted); text-decoration: none; }
+.eco-pac-back:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; border-radius: 6px; }
+@media (hover: hover) and (pointer: fine) { .eco-pac-back:hover { color: var(--ck-acc); } }
+.eco-pac-req { color: #dc2626; font-style: normal; }
+
+/* Aviso de paciente ya registrado */
+.eco-pac-dup { display: grid; gap: .55rem; margin-top: 1rem; padding: .85rem 1rem; border-radius: 14px; border: 1px solid rgba(217,119,6,.35); background: rgba(245,158,11,.08); animation: ecoPacPop .25s var(--ck-ease); }
+.eco-pac-dup.is-fuerte { border-color: rgba(234,88,12,.45); background: rgba(249,115,22,.09); }
+.eco-pac-dup.is-bloquea { border-color: rgba(220,38,38,.45); background: rgba(239,68,68,.08); }
+.eco-pac-dup__t { display: flex; align-items: center; gap: .45rem; font-weight: 800; font-size: .88rem; color: #b45309; }
+.eco-pac-dup.is-bloquea .eco-pac-dup__t { color: #b91c1c; }
+[data-theme="dark"] .eco-pac-dup__t { color: #fbbf24; } [data-theme="dark"] .eco-pac-dup.is-bloquea .eco-pac-dup__t { color: #fca5a5; }
+.eco-pac-dup__it { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding: .55rem .7rem; border-radius: 11px; background: var(--ck-card); border: 1px solid var(--ck-line); }
+.eco-pac-dup__who { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.eco-pac-dup__who strong { font-size: .9rem; color: var(--ck-text); overflow-wrap: anywhere; }
+.eco-pac-dup__who small { font-size: .76rem; color: var(--ck-muted); overflow-wrap: anywhere; }
+.eco-pac-dup__acc { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+/* Modal «Nuevo paciente» */
+.eco-pac-rap-grid { display: grid; gap: .8rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.eco-pac-rap-grid .ck-field { margin: 0; min-width: 0; }
+.eco-pac-rap-grid .ck-input, .eco-pac-rap-grid .ck-select { width: 100%; min-width: 0; }
+.eco-pac-buscar-ex { display: grid; gap: .8rem; }
+.eco-pac-buscar-ex .ck-search { flex: 0 0 auto; width: 100%; }
+.eco-pac-res { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; max-height: min(420px, 52vh); overflow-y: auto; }
+.eco-pac-res button { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .55rem .7rem; border: 1px solid var(--ck-line); border-radius: 14px; background: var(--ck-card); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.eco-pac-res button:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.eco-pac-res button:active { transform: scale(.99); }
+@media (hover: hover) and (pointer: fine) { .eco-pac-res button:hover { border-color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-card)); } }
+.eco-pac-res .eco-pac-av { width: 40px; height: 40px; } .eco-pac-res .eco-pac-av > span { width: 32px; height: 32px; font-size: .72rem; }
+.eco-pac-res__t { display: grid; flex: 1; min-width: 0; }
+.eco-pac-res__t b { font-size: .88rem; color: var(--ck-text); overflow-wrap: anywhere; }
+.eco-pac-res__t small { font-size: .74rem; color: var(--ck-muted); overflow-wrap: anywhere; }
+
+/* «¿Qué deseas hacer ahora?» */
+.eco-pac-quick { display: grid; gap: .3rem; text-align: center; }
+.eco-pac-quick__n { font-size: 1.15rem; font-weight: 800; color: var(--ck-text); }
+.eco-pac-quick__c { font: 800 .8rem ui-monospace, monospace; color: var(--ck-acc); }
+.eco-pac-quick__q { margin: .7rem 0 .4rem; font-size: .84rem; color: var(--ck-muted); }
+.eco-pac-quick__grid { display: grid; gap: .55rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.eco-pac-quick__btn { display: flex; align-items: center; justify-content: center; gap: .45rem; padding: .8rem .7rem; border-radius: 14px; border: 1px solid var(--ck-line); background: var(--ck-soft); color: var(--ck-text); font-weight: 700; font-size: .84rem; text-decoration: none; transition: border-color .15s, transform .15s, background .15s; }
+.eco-pac-quick__btn.is-primary { color: #fff; border-color: transparent; background: linear-gradient(135deg, #14b8a6, #0d9488 60%, #0f766e); box-shadow: 0 10px 20px -10px rgba(13,148,136,.8); }
+.eco-pac-quick__btn:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.eco-pac-quick__btn:active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) { .eco-pac-quick__btn:not(.is-primary):hover { border-color: var(--ck-acc); color: var(--ck-acc); } }
+
+@media (max-width: 560px) {
+  .eco-pac-rap-grid, .eco-pac-quick__grid { grid-template-columns: 1fr; }
+  .eco-pac-dup__acc { width: 100%; } .eco-pac-dup__acc .ck-btn { flex: 1; justify-content: center; }
+}
+.eco-pac-rap-form, .eco-pac-buscar-ex { margin-top: 1rem; }

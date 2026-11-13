@@ -36,8 +36,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/cambiar-contrasena" element={<PaginaCambiarContrasena />} />
             <Route element={<Marco />}>
               {/* Rutas generadas desde src/modulos/registro.ts, cada una con su permiso */}
-              {MODULOS.map(({ clave, ruta, permiso, soloSuperadmin, Pagina }) => (
-                <Route key={clave} element={<RequireAuth permiso={permiso} soloSuperadmin={soloSuperadmin} />}>
+              {MODULOS.map(({ ruta, permiso, soloSuperadmin, Pagina }) => (
+                <Route key={ruta} element={<RequireAuth permiso={permiso} soloSuperadmin={soloSuperadmin} />}>
                   <Route
                     path={ruta}
                     element={
