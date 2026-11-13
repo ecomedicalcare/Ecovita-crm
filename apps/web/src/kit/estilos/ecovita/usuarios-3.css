@@ -1,0 +1,22 @@
+/* Gestión de usuarios · solicitudes de acceso y papelera (usuarios-3) */
+.eco-gu-sols { display: grid; gap: .8rem; }
+.eco-gu-sol { display: flex; align-items: flex-start; gap: .9rem; padding: 1rem 1.1rem; flex-wrap: wrap; min-width: 0; }
+.eco-gu-sol .eco-burbuja { --b: 46px; font-size: .95rem; }
+.eco-gu-sol__t { flex: 1 1 16rem; min-width: 0; display: grid; gap: .2rem; }
+.eco-gu-sol__t b { font-size: .95rem; color: var(--ck-text); overflow-wrap: anywhere; }
+.eco-gu-sol__t small { font-size: .76rem; color: var(--ck-muted); overflow-wrap: anywhere; }
+.eco-gu-sol__meta { display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 700; color: #059669; }
+.eco-gu-sol__nota { margin: .35rem 0 0; padding: .55rem .7rem; border-radius: 12px; font-size: .8rem; color: var(--ck-text); background: color-mix(in srgb, #d97706 8%, transparent); display: flex; gap: .45rem; align-items: flex-start; }
+.eco-gu-sol__acts { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.eco-gu-sol__acts .ck-label { margin: 0; }
+.eco-gu-sol__acts .ck-select { width: auto; min-width: 9rem; }
+
+.eco-gu-pap-kpis { gap: .8rem; }
+.eco-gu-kpi.is-alerta { border-color: color-mix(in srgb, var(--k) 45%, transparent); }
+.eco-gu-kpi.is-alerta b { color: var(--k); }
+
+.eco-gu-det { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.eco-gu-det h4 { margin: 0 0 .5rem; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted); }
+.eco-gu-det__perm { grid-column: 1 / -1; }
+.eco-gu-det__perm ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.eco-gu-det__perm li { font-size: .72rem; font-weight: 600; padding: .25rem .55rem; border-radius: 8px; color: var(--ck-text); background: color-mix(in srgb, var(--ck-muted) 12%, transparent); }

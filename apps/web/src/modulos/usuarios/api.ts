@@ -1,4 +1,4 @@
-import type { AccionUsuario, ListaUsuarios, NuevoUsuario, PermisosResumen, PlantillasRoles, RespuestaAlta, RespuestaPerfil, RespuestaPlantilla } from '@ecovita/shared';
+import type { DetallePapelera, ListaPapelera, AccionUsuario, ListaUsuarios, NuevoUsuario, PermisosResumen, PlantillasRoles, RespuestaAlta, RespuestaPerfil, RespuestaPlantilla } from '@ecovita/shared';
 import { api } from '@/lib/api';
 
 /** Llamadas de Gestión de usuarios (/api/usuarios…, solo superadministrador). */
@@ -31,3 +31,14 @@ export const leerPlantillas = () => api<PlantillasRoles>(CLAVE_PLANTILLAS);
 export const guardarPlantilla = (rol: string, valores: Record<string, number>, aplicarATodos: boolean) =>
   api<RespuestaPlantilla>(CLAVE_PLANTILLAS, { method: 'POST', body: JSON.stringify({ accion: 'guardar', rol, valores, aplicarATodos }) });
 export const restaurarPlantilla = (rol: string) => api<RespuestaPlantilla>(CLAVE_PLANTILLAS, { method: 'POST', body: JSON.stringify({ accion: 'restaurar', rol }) });
+
+// usuarios-3: solicitudes de acceso y papelera de usuarios
+export const FILTROS_SOLICITUDES: FiltrosLista & { vista: string } = { q: '', rol: '', estado: '', vista: 'solicitudes' };
+export const solicitud = (id: number, d: { accion: 'aprobar'; rol: string } | { accion: 'rechazar'; avisar: boolean }) =>
+  api<RespuestaPerfil>(`/api/usuarios/${id}/solicitud`, { method: 'POST', body: JSON.stringify(d) });
+export const moverPapelera = (id: number, motivo: string) => api<RespuestaPerfil>(`/api/usuarios/${id}/papelera`, { method: 'POST', body: JSON.stringify({ motivo }) });
+export const clavePapelera = (q: string, p: number) => `/api/usuarios/papelera?${qs({ q, p: String(p) })}`;
+export const listarPapelera = (q: string, p: number) => api<ListaPapelera>(clavePapelera(q, p));
+export const detallePapelera = (id: number) => api<DetallePapelera>(`/api/usuarios/papelera/${id}`);
+export const accionPapelera = (d: { accion: 'restaurar' | 'eliminar'; ids: number[] } | { accion: 'vaciar' }) =>
+  api<RespuestaPerfil>('/api/usuarios/papelera', { method: 'POST', body: JSON.stringify(d) });

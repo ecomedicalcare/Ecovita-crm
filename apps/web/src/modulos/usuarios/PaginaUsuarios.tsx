@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { AccionUsuario, FilaUsuario, ListaUsuarios as Datos } from '@ecovita/shared';
-import { Boton, BotonEnlace, Icono, PestanasGoo, Vacio, confirmar, toast, type PestanaGoo } from '@/kit';
+import { Boton, BotonEnlace, Icono, PestanasGoo, confirmar, toast, type PestanaGoo } from '@/kit';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import { urlCrm } from '@/lib/crm';
 import * as api from './api';
@@ -11,14 +11,16 @@ import { ListaUsuarios } from './ListaUsuarios';
 import { ModalTemporal } from './ModalTemporal';
 import { ModalPermisos } from './ModalPermisos';
 import { ModalUsuario } from './ModalUsuario';
+import { Papelera } from './Papelera';
 import { Plantillas } from './Plantillas';
+import { Solicitudes } from './Solicitudes';
 
 /**
  * Gestión de usuarios = gestionar-usuarios.php (solo superadministrador): pulso, pestañas y la lista con sus acciones.
- * Usuarios (lista en vivo, nuevo/editar, menú de acciones, permisos de cada persona) · Solicitudes · Permisos por defecto.
- * ?tab=usuarios|solicitudes|plantillas · ?permisos=ID abre el editor de permisos de esa persona. Ficha: docs/modulos/usuarios.md.
+ * Usuarios (lista en vivo, nuevo/editar, menú de acciones, permisos de cada persona) · Solicitudes · Permisos por defecto ·
+ * Papelera (papelera-usuarios.php). ?tab=usuarios|solicitudes|plantillas|papelera · ?permisos=ID abre el editor de permisos de esa persona. Ficha: docs/modulos/usuarios.md.
  */
-const TABS = ['usuarios', 'solicitudes', 'plantillas'];
+const TABS = ['usuarios', 'solicitudes', 'plantillas', 'papelera'];
 
 export function PaginaUsuarios() {
   const [params] = useSearchParams();
@@ -46,6 +48,24 @@ export function PaginaUsuarios() {
     },
     [refrescar],
   );
+  /** Mover a la papelera (GU.papelera): motivo opcional; se puede restaurar durante 90 días. */
+  const moverPapelera = useCallback(async (u: FilaUsuario) => {
+    const r = await confirmar({
+      title: '¿Mover a la papelera?', icon: 'warning',
+      html: `<b>${(u.nombre || u.username).replace(/[<>&]/g, '')}</b> (@${u.username}) perderá el acceso al sistema.<br><small>Puede restaurarse durante 90 días desde la pestaña Papelera.</small>`,
+      input: 'text', inputPlaceholder: 'Motivo (opcional)', inputAttributes: { maxlength: '255' },
+      confirmButtonText: 'Mover a la papelera', confirmButtonColor: '#dc2626',
+    });
+    if (!r.isConfirmed) return;
+    try {
+      const x = await api.moverPapelera(u.id, String(r.value ?? ''));
+      if (x.success) toast('ok', x.mensaje);
+      else toast('error', x.error);
+    } catch {
+      toast('error', 'No se pudo conectar con el servidor.');
+    }
+    refrescar();
+  }, [refrescar]);
   const alGuardar = async (mensaje: string, nuevo?: { id: number; rol: string; nombre: string }) => {
     const editando = modal.editando;
     setModal({ abierto: false, editando: null });
@@ -62,11 +82,8 @@ export function PaginaUsuarios() {
     { valor: 'usuarios', etiqueta: 'Usuarios', icono: 'users-round', color: ACENTO, contador: s?.total },
     { valor: 'solicitudes', etiqueta: 'Solicitudes', icono: 'inbox', color: '#d97706', contador: s?.pendientes, aviso: s?.pendientes ? 'warn' : undefined },
     { valor: 'plantillas', etiqueta: 'Permisos por defecto', icono: 'sliders-horizontal', color: '#0d9488' },
+    { valor: 'papelera', etiqueta: 'Papelera', icono: 'trash-2', color: '#64748b' },
   ];
-  const enCrm = (t: string, titulo: string, detalle: string) => (
-    <Vacio icono="hourglass" titulo={titulo} detalle={detalle}
-      extra={<BotonEnlace variante="primary" icono="external-link" href={urlCrm(`gestionar-usuarios.php?tab=${t}`) ?? undefined} target="_blank" rel="noopener">Abrir en el CRM actual</BotonEnlace>} />
-  );
 
   return (
     <div className="ck-page eco-pf eco-gu" style={{ padding: 0, minHeight: 0, ['--ck-acc' as string]: ACENTO }}>
@@ -92,10 +109,11 @@ export function PaginaUsuarios() {
         paneles={{
           usuarios: (
             <ListaUsuarios d={d} error={error} f={f} setF={setF} recargar={recargar} hacer={(u, a) => void hacer(u, a)}
-              editar={(u) => setModal({ abierto: true, editando: u })} temporal={setTemporal} permisos={(u) => setPermisos({ id: u.id, nombre: u.nombre || u.username })} />
+              editar={(u) => setModal({ abierto: true, editando: u })} temporal={setTemporal} permisos={(u) => setPermisos({ id: u.id, nombre: u.nombre || u.username })} papelera={moverPapelera} />
           ),
-          solicitudes: enCrm('solicitudes', 'Solicitudes de acceso', 'Aprobar o rechazar a quien pidió acceso desde el login llega aquí en la ronda usuarios-3. Mientras tanto se gestiona en el CRM actual.'),
+          solicitudes: <Solicitudes registroPublico={d?.registroPublico ?? true} />,
           plantillas: <Plantillas porRol={s?.porRol ?? {}} />,
+          papelera: <Papelera />,
         }}
       />
 

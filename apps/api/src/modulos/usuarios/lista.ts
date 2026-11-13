@@ -31,7 +31,7 @@ interface Fila {
   id: number; username: string; email: string; nombre_completo: string | null; telefono: string | null; rol: string; is_active: number;
   foto_perfil: string | null; creado: Date | null; ultimo_acceso: Date | null; two_factor_enabled: number; bloqueado_hasta: Date | null;
   intentos_fallidos: number; requiere_cambio_password: number; google: number; origen: string | null; email_verificado_en: Date | null;
-  max_sesiones: number | null; sesiones: number; actividad: Date | null; creado_por_nombre: string | null;
+  max_sesiones: number | null; solicitud_nota: string | null; sesiones: number; actividad: Date | null; creado_por_nombre: string | null;
 }
 
 /** Sesión de Ecognia viva: sin revocar, sin vencer y usada dentro del tiempo de inactividad (fechas en -04:00). */
@@ -52,7 +52,7 @@ async function filtroVista(vista: 'usuarios' | 'solicitudes', a = 'u.') {
 export async function listarUsuarios(f: FiltrosUsuarios): Promise<FilaUsuario[]> {
   const fecha = (await columnaExiste('admin_users', 'fecha_creacion')) ? 'u.fecha_creacion' : (await columnaExiste('admin_users', 'created_at')) ? 'u.created_at' : 'NULL';
   const cols = [
-    await col('telefono'), await col('foto_perfil'), await col('ultimo_acceso'), await col('origen'), await col('email_verificado_en'), await col('max_sesiones'),
+    await col('telefono'), await col('foto_perfil'), await col('ultimo_acceso'), await col('origen'), await col('email_verificado_en'), await col('max_sesiones'), await col('solicitud_nota'),
     (await columnaExiste('admin_users', 'google_id')) ? "(u.google_id IS NOT NULL AND u.google_id <> '') AS google" : '0 AS google',
   ].join(', ');
   const creador = await columnaExiste('admin_users', 'creado_por');
@@ -93,6 +93,8 @@ export async function listarUsuarios(f: FiltrosUsuarios): Promise<FilaUsuario[]>
       dosfaExigida: dosFaRequerido(pol, u.rol), bloqueado: bloq, intentos: Number(u.intentos_fallidos ?? 0),
       cambioPendiente: Number(u.requiere_cambio_password) === 1, google: Number(u.google) === 1, medico: medicos.has(Number(u.id)),
       invitacionPendiente: u.origen === 'invitacion' && !u.email_verificado_en,
+      verificado: !!u.email_verificado_en,
+      nota: u.solicitud_nota ?? '',
       limite: u.rol === 'superadmin' ? 0 : u.max_sesiones !== null && u.max_sesiones !== undefined ? Number(u.max_sesiones) : defecto,
     };
   });

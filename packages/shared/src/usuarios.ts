@@ -29,6 +29,9 @@ export interface FilaUsuario {
   invitacionPendiente: boolean;
   /** Dispositivos a la vez (0 = sin límite). */
   limite: number;
+  /** Solicitudes de acceso: ya confirmó su correo y lo que escribió al pedir acceso. */
+  verificado: boolean;
+  nota: string;
 }
 
 export interface StatsUsuarios {
@@ -88,3 +91,43 @@ export const plantillaSchema = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('restaurar'), rol: z.enum(['admin', 'editor', 'visor']) }),
 ]);
 export type RespuestaPlantilla = { success: true; mensaje: string; plantilla: Record<string, number>; aplicados: number } | { success: false; error: string };
+
+/** Solicitudes del registro público (aprobar con rol o rechazar). */
+export const solicitudSchema = z.discriminatedUnion('accion', [
+  z.object({ accion: z.literal('aprobar'), rol: z.enum(['admin', 'editor', 'visor']) }),
+  z.object({ accion: z.literal('rechazar'), avisar: z.boolean().default(true) }),
+]);
+
+/** Papelera de usuarios (papelera-usuarios.php): 90 días de retención. */
+export interface FilaPapelera {
+  id: number;
+  usuarioId: number;
+  username: string;
+  email: string;
+  nombre: string;
+  rol: string;
+  eliminado: string | null;
+  eliminadoPor: string | null;
+  motivo: string;
+  expira: string | null;
+  dias: number;
+}
+export interface ListaPapelera {
+  filas: FilaPapelera[];
+  total: number;
+  enPapelera: number;
+  expiranPronto: number;
+  pagina: number;
+  paginas: number;
+}
+export interface DetallePapelera {
+  usuario: FilaPapelera & { telefono: string; creado: string | null; ultimoAcceso: string | null };
+  /** Permisos que tenía (solo los encendidos, con su etiqueta). */
+  permisos: string[];
+}
+export const papeleraSchema = z.discriminatedUnion('accion', [
+  z.object({ accion: z.literal('restaurar'), ids: z.array(z.number().int().positive()).min(1).max(200) }),
+  z.object({ accion: z.literal('eliminar'), ids: z.array(z.number().int().positive()).min(1).max(200) }),
+  z.object({ accion: z.literal('vaciar') }),
+]);
+export const moverPapeleraSchema = z.object({ motivo: z.string().trim().max(255).default('') });
