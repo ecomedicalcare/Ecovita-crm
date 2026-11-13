@@ -17,13 +17,14 @@ interface Props {
   editar: (u: Fila) => void;
   temporal: (u: Fila) => void;
   permisos: (u: Fila) => void;
+  papelera: (u: Fila) => Promise<void>;
 }
 
 const Sg = ({ c, ico, t }: { c: string; ico: string; t: string }) => (
   <span className={`eco-gu-sg is-${c}`} title={t} aria-label={t}><Icono n={ico} /></span>
 );
 
-export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos }: Props) {
+export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, papelera }: Props) {
   const navegar = useNavigate();
   const r = rolInfo(u.rol);
   const esYo = u.id === yo;
@@ -45,6 +46,7 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos }: Pro
       u.activo
         ? { txt: 'Desactivar cuenta', ico: 'user-x', danger: true, fn: pide('¿Desactivar esta cuenta?', 'No podrá entrar y se cerrarán sus sesiones de inmediato.', { accion: 'estado', activo: false }, true) }
         : { txt: 'Activar cuenta', ico: 'user-round-check', fn: () => hacer(u, { accion: 'estado', activo: true }) },
+      { txt: 'Mover a la papelera', ico: 'trash-2', danger: true, fn: () => void papelera(u) },
     ]);
 
   const lim = u.limite;

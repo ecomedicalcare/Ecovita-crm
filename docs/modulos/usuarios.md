@@ -27,7 +27,7 @@
 ## Rondas
 - **usuarios-1 ✅** pestaña Usuarios: pulso, lista en vivo, nuevo/editar y menú de acciones.
 - **usuarios-2 ✅** editor de permisos por persona y «Permisos por defecto» de cada rol.
-- **usuarios-3:** Solicitudes de acceso y papelera de usuarios.
+- **usuarios-3 ✅** Solicitudes de acceso y papelera de usuarios (como pestaña).
 
 ## Lista de paridad
 
@@ -53,9 +53,9 @@
 - [x] `reenviar_invitacion`, `aplicar_plantilla` («Restablecer permisos a su plantilla»)
 - [x] `plantillas`, `guardar_plantilla` (con «aplicar también a las cuentas con ese rol»), `restaurar_plantilla` — `GET/POST /api/usuarios/plantillas`
 - [x] `usuarios-permisos.php` (ver / guardar permisos de una persona, con log de antes/después) — `GET/PUT /api/usuarios/:id/permisos`
-- [ ] `aprobar`, `rechazar` → usuarios-3
-- [ ] `subir_foto` (también la usa Mi perfil) → usuarios-3
-- [ ] Papelera: `mover_papelera`, `restaurar`, `eliminar_permanente`, masivos, `vaciar_papelera` → usuarios-3
+- [x] `aprobar` (rol + plantilla + correo; exige correo confirmado), `rechazar` (borra; aviso por correo opcional) — `POST /api/usuarios/:id/solicitud`
+- [ ] `subir_foto` (también la usa Mi perfil) → pendiente: las fotos viven en la carpeta del CRM (`uploads/avatars`); se decide dónde guardarlas cuando se migre el almacenamiento de archivos
+- [x] Papelera: `mover_papelera` (motivo, cierra sesiones, guarda permisos), `restaurar` / `restaurar_masivo`, `eliminar_permanente` / `eliminar_masivo`, `vaciar_papelera`, `detalle` — `POST /api/usuarios/:id/papelera`, `GET/POST /api/usuarios/papelera`, `GET /api/usuarios/papelera/:pid`
 
 ### Editor de permisos (usuarios-2)
 - [x] Catálogo real agrupado por áreas (`GRUPOS_PERMISOS`) con barra de áreas y anillos de avance; ir a un área, plegar
@@ -65,6 +65,12 @@
 - [x] El superadministrador no se edita (siempre tiene todo)
 - [x] Desde la fila, desde el perfil de la persona (pestaña Permisos › «Editar permisos») y al crear un usuario («¿Ajustar sus permisos ahora?»)
 - [x] Permisos por defecto: los tres roles con su «N/M», guardar (opcional: aplicar a las cuentas con ese rol), restaurar de fábrica
+
+### Solicitudes y papelera (usuarios-3)
+- [x] Solicitudes: solo las que confirmaron su correo; «N persona(s) aún no confirman su correo»; nota de la persona; rol a elegir (Solo lectura por defecto)
+- [x] Papelera: en papelera, expiran en 7 días, retención 90; búsqueda; 20 por página; selección múltiple; días restantes en ámbar (≤ 14) y rojo (≤ 7); detalle con los permisos que tenía
+- [x] No se manda a la papelera a uno mismo ni al último superadministrador activo; al mover se cierran sus sesiones y se olvidan sus dispositivos y enlaces
+- [x] Las fechas (creación, último acceso) se conservan exactas al ir y volver de la papelera
 
 ### Validaciones y reglas
 - [x] Usuario 3–40 (letras, números, punto, guion bajo), único; correo válido y único; nombre obligatorio (máx. 120)
@@ -83,9 +89,10 @@ Pestañas `PestanasGoo`, tabla `ck-table` (pasa a tarjetas), filtros `ck-filters
 Propio del módulo (acento `#4338ca`): tarjetas del pulso, etiqueta del rol, señales de seguridad y los selectores de rol / modo.
 
 ## Diferencias aceptadas
-- «Solicitudes» muestra un aviso con el enlace al CRM actual hasta usuarios-3.
+- La papelera de usuarios es la pestaña «Papelera» (en el CRM era otra página); `/papelera-usuarios` lleva ahí.
+- Restaurar no pisa otra cuenta: si el usuario o el correo ya los usa otra persona, no se restaura (el CRM lo intentaba y fallaba).
+- La foto de perfil todavía se cambia en el CRM actual (ver `subir_foto`).
 - Los permisos nuevos se aplican en menos de 15 minutos a quien ya está dentro de Ecognia (al renovar su sesión); en el CRM, en menos de 2.
-- «Mover a la papelera» no aparece en el menú hasta usuarios-3 (se sigue haciendo en el CRM actual).
 
 ## Notas para soporte
 - Las acciones sobre una cuenta viven en `modulos/perfil/admin.ts` y las comparten esta pantalla y el perfil de otra persona.
