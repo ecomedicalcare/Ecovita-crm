@@ -68,7 +68,7 @@ export function VistaRapida({ p, onCerrar, puede }: Props) {
   const ver = r && r.id === id ? r : undefined;
   const pie = p && (
     <div className="eco-pac-rap__pie">
-      <a className="ck-btn ck-btn--primary" href={enCrm.expediente(p.id)} target="_blank" rel="noopener" data-autofocus><Icono n="folder-open" /> Abrir expediente</a>
+      <Link className="ck-btn ck-btn--primary" to={`/pacientes/${p.id}`} onClick={onCerrar} data-autofocus><Icono n="folder-open" /> Abrir expediente</Link>
       {p.hcId ? puede.hc && <a className="ck-btn ck-btn--ghost" href={enCrm.hc(p.id)} target="_blank" rel="noopener"><Icono n="clipboard-list" /> Historia clínica</a>
         : puede.crearHc && <a className="ck-btn ck-btn--ghost" href={enCrm.hc(p.id, true)} target="_blank" rel="noopener"><Icono n="clipboard-plus" /> Crear HC</a>}
       <a className="ck-btn ck-btn--ghost" href={enCrm.evaluacion(p.id)} target="_blank" rel="noopener"><Icono n="stethoscope" /> Evaluación</a>

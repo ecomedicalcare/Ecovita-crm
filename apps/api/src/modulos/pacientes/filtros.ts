@@ -95,13 +95,13 @@ export function orden(o: string): string {
 
 /** Qué datos faltan en el expediente (pmFaltan), en el mismo orden y con su peso. */
 export function faltan(r: { cedula?: string | null; pasaporte?: string | null; fecha_nacimiento?: unknown; telefono?: string | null; email?: string | null; direccion?: string | null; hc_id?: unknown }) {
-  const f: { txt: string; peso: number }[] = [];
-  if (!r.cedula && !r.pasaporte) f.push({ txt: 'Cédula o pasaporte', peso: 20 });
-  if (!r.fecha_nacimiento || String(r.fecha_nacimiento).startsWith('0000')) f.push({ txt: 'Fecha de nacimiento', peso: 15 });
-  if (!r.telefono) f.push({ txt: 'Teléfono', peso: 15 });
-  if (!r.email) f.push({ txt: 'Correo electrónico', peso: 10 });
-  if (!r.direccion) f.push({ txt: 'Dirección', peso: 10 });
-  if (!r.hc_id) f.push({ txt: 'Historia clínica', peso: 30 });
+  const f: { k: string; txt: string; peso: number }[] = [];
+  if (!r.cedula && !r.pasaporte) f.push({ k: 'documento', txt: 'Cédula o pasaporte', peso: 20 });
+  if (!r.fecha_nacimiento || String(r.fecha_nacimiento).startsWith('0000')) f.push({ k: 'nacimiento', txt: 'Fecha de nacimiento', peso: 15 });
+  if (!r.telefono) f.push({ k: 'telefono', txt: 'Teléfono', peso: 15 });
+  if (!r.email) f.push({ k: 'email', txt: 'Correo electrónico', peso: 10 });
+  if (!r.direccion) f.push({ k: 'direccion', txt: 'Dirección', peso: 10 });
+  if (!r.hc_id) f.push({ k: 'hc', txt: 'Historia clínica', peso: 30 });
   return f;
 }
 

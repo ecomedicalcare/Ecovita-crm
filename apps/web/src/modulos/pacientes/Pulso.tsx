@@ -1,6 +1,6 @@
 import type { StatsPacientes } from '@ecovita/shared';
 import { Contador, Icono, hace, money, nf } from '@/kit';
-import { enCrm } from './api';
+import { Link } from 'react-router-dom';
 
 /**
  * Pulso (pacientes.php › 1 · pm-pulse): tres indicadores orgánicos.
@@ -58,7 +58,7 @@ export function Pulso({ s, irChip }: Props) {
         </div>
         <Curva v={s.serie.acumulado} />
         <span className="eco-pac-ult">
-          {s.ultimo ? <><Icono n="user-round-plus" /> Último ingreso: <a href={enCrm.expediente(s.ultimo.id)} target="_blank" rel="noopener">{s.ultimo.nombre}</a> · {hace(s.ultimo.alta)}</> : 'Aún no hay pacientes'}
+          {s.ultimo ? <><Icono n="user-round-plus" /> Último ingreso: <Link to={`/pacientes/${s.ultimo.id}`}>{s.ultimo.nombre}</Link> · {hace(s.ultimo.alta)}</> : 'Aún no hay pacientes'}
         </span>
       </article>
 

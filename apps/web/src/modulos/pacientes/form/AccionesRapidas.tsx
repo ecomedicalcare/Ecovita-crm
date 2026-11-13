@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Icono, Modal } from '@/kit';
 import { enCrm } from '../api';
 
@@ -9,7 +10,7 @@ export function AccionesRapidas({ p, onCerrar }: { p: Registrado | null; onCerra
     ? [
         [enCrm.evaluacion(p.id), 'stethoscope', 'Evaluación médica', true], [enCrm.certificado(p.id), 'scroll-text', 'Certificado'],
         [enCrm.factura(p.id), 'credit-card', 'Factura'], [enCrm.hc(p.id, true), 'clipboard-list', 'Historia clínica'],
-        [enCrm.agendar(p.id), 'calendar-plus', 'Agendar cita'], [enCrm.expediente(p.id), 'eye', 'Ver expediente'],
+        [enCrm.agendar(p.id), 'calendar-plus', 'Agendar cita'], [`/pacientes/${p.id}`, 'eye', 'Ver expediente'],
       ]
     : [];
   return (
@@ -21,7 +22,8 @@ export function AccionesRapidas({ p, onCerrar }: { p: Registrado | null; onCerra
           <div className="eco-pac-quick__q">¿Qué deseas hacer ahora?</div>
           <div className="eco-pac-quick__grid">
             {items.map(([href, ico, t, prim]) => (
-              <a key={t} className={`eco-pac-quick__btn${prim ? ' is-primary' : ''}`} href={href} target="_blank" rel="noopener" onClick={onCerrar}><Icono n={ico} /> {t}</a>
+              href.startsWith('/') ? <Link key={t} className="eco-pac-quick__btn" to={href} onClick={onCerrar}><Icono n={ico} /> {t}</Link>
+                : <a key={t} className={`eco-pac-quick__btn${prim ? ' is-primary' : ''}`} href={href} target="_blank" rel="noopener"><Icono n={ico} /> {t}</a>
             ))}
           </div>
         </div>

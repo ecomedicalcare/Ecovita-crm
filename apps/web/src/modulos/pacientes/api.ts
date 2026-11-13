@@ -1,6 +1,6 @@
 import type {
   EntradaPaciente, FiltrosPacientes, ListaPacientes, OpcionesPacientes, PacienteBusqueda, PacienteEditar, PulsoPacientes, RapidoPaciente, RespuestaGuardarPaciente,
-  RespuestaPacientes, ResultadoDup, StatsPacientes,
+  RespuestaPacientes, ResultadoDup, StatsPacientes, DatosFicha,
 } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { urlCrm } from '@/lib/crm';
@@ -22,6 +22,10 @@ export const desactivar = (id: number) => api<RespuestaPacientes>(`/api/paciente
 export const papelera = (ids: number[], motivo: string) => api<RespuestaPacientes>('/api/pacientes/papelera', { method: 'POST', body: JSON.stringify({ ids, motivo }) });
 export const exportarCsv = (f: FiltrosPacientes) => descargarArchivo(`/api/pacientes/exportar?${qs({ ...f, page: 1 })}`, 'pacientes.csv');
 
+/** Ficha del paciente (pacientes-3). */
+export const claveFicha = (id: number) => `/api/pacientes/${id}/ficha`;
+export const ficha = (id: number) => api<DatosFicha>(claveFicha(id));
+
 /** Alta y edición (pacientes-2). */
 export const crear = (d: EntradaPaciente) => api<RespuestaGuardarPaciente>('/api/pacientes', { method: 'POST', body: JSON.stringify(d) });
 export const editar = (id: number, d: EntradaPaciente) => api<RespuestaGuardarPaciente>(`/api/pacientes/${id}`, { method: 'PUT', body: JSON.stringify(d) });
@@ -42,7 +46,6 @@ const HCAMPO: Record<string, string> = { saldo: 'con_saldo', estudio: 'con_estud
 export const enCrm = {
   certificado: (id: number) => urlCrm(`certificados.php?modo=nuevo&paciente_id=${id}`)!,
   factura: (id: number) => urlCrm(`facturacion.php?modo=nueva&paciente_id=${id}`)!,
-  expediente: (id: number, tab?: string) => urlCrm(`pacientes.php?modo=ver&id=${id}${tab ? `&tab=${tab}` : ''}`)!,
   carnet: (id: number) => urlCrm(`pacientes-carnet.php?id=${id}`)!,
   hc: (id: number, nueva = false) => urlCrm(`historia-clinica.php?${nueva ? 'modo=nueva&' : ''}paciente_id=${id}`)!,
   evaluacion: (id: number) => urlCrm(`evaluacion-medica.php?paciente_id=${id}`)!,

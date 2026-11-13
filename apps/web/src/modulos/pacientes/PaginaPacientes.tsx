@@ -125,7 +125,7 @@ export function PaginaPacientes() {
         <ListaPacientes
           d={lista.datos} error={lista.error} recargar={lista.recargar} f={f} puede={puede} limpiar={() => poner({ ...api.FILTROS_INICIO, orden: f.orden })}
           irPagina={(page) => { poner({ page }); ancla.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-          rapida={setRapida} editar={(p) => navegar(`/pacientes/${p.id}/editar`)} desactivar={(p) => void desactivar(p)} papelera={(p) => void aPapelera([p.id], p.nombreCompleto)}
+          rapida={setRapida} abrir={(p) => navegar(`/pacientes/${p.id}`)} editar={(p) => navegar(`/pacientes/${p.id}/editar`)} desactivar={(p) => void desactivar(p)} papelera={(p) => void aPapelera([p.id], p.nombreCompleto)}
           papeleraVarios={(ids) => aPapelera(ids)}
         />
       </Seccion>

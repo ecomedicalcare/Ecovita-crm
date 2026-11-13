@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { useCallback, useState } from 'react';
 import type { CoincidenciaDup, PacienteBusqueda } from '@ecovita/shared';
 import { Boton, Modal, PestanasGoo, toast } from '@/kit';
@@ -22,6 +23,7 @@ interface Props {
 
 export function ModalNuevoPaciente({ abierto, onCerrar, onCreado, onElegir }: Props) {
   const [tab, setTab] = useState('crear');
+  const navegar = useNavigate();
   const [f, setF] = useState<Form>(VACIO);
   const [ocupado, setOcupado] = useState(false);
   const { datos: op } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000, activa: abierto });
@@ -30,7 +32,7 @@ export function ModalNuevoPaciente({ abierto, onCerrar, onCreado, onElegir }: Pr
   const elegir = (id: number) => {
     onCerrar();
     if (onElegir) onElegir(id);
-    else window.open(api.enCrm.expediente(id), '_blank', 'noopener');
+    else navegar(`/pacientes/${id}`);
   };
   const cerrar = () => {
     setF(VACIO);

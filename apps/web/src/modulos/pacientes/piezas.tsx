@@ -16,6 +16,7 @@ export const documento = (p: FilaPaciente) => (p.cedula ? p.cedula : p.pasaporte
 export interface Permisos { editar: boolean; eliminar: boolean; hc: boolean; crearHc: boolean; citas: boolean }
 export interface AccionesFila {
   rapida: (p: FilaPaciente) => void;
+  abrir: (p: FilaPaciente) => void;
   editar: (p: FilaPaciente) => void;
   desactivar: (p: FilaPaciente) => void;
   papelera: (p: FilaPaciente) => void;
@@ -68,7 +69,7 @@ export const Progreso = ({ p }: { p: FilaPaciente }) => (
 
 export function menuPaciente(btn: HTMLElement, p: FilaPaciente, puede: Permisos, acc: AccionesFila) {
   abrirMenu(btn, [
-    { txt: 'Abrir expediente', ico: 'folder-open', href: enCrm.expediente(p.id), target: '_blank' },
+    { txt: 'Abrir expediente', ico: 'folder-open', fn: () => acc.abrir(p) },
     { txt: 'Vista rápida', ico: 'panel-right', fn: () => acc.rapida(p) },
     puede.editar && { txt: 'Editar datos', ico: 'pencil', fn: () => acc.editar(p) },
     { txt: 'Nueva evaluación', ico: 'stethoscope', href: enCrm.evaluacion(p.id), target: '_blank' },

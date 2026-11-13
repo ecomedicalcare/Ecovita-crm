@@ -81,6 +81,13 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./pacientes/form/PaginaFormPaciente'), 'PaginaFormPaciente'),
   },
   {
+    // Ficha del paciente (pacientes.php?modo=ver)
+    clave: 'pacientes',
+    ruta: '/pacientes/:id',
+    permiso: 'puede_ver_pacientes',
+    Pagina: cargar(() => import('./pacientes/ficha/PaginaFicha'), 'PaginaFicha'),
+  },
+  {
     clave: 'pacientes',
     ruta: '/pacientes/:id/editar',
     permiso: 'puede_editar_pacientes',

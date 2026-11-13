@@ -36,7 +36,13 @@
 - [x] `editar_paciente` — `/pacientes/:id/editar`; los datos clínicos van a su historia clínica — `puede_editar_pacientes` *(pacientes-2)*
 - [x] `completar_datos` y `guardar_etiquetas` — API lista (`POST /api/pacientes/:id/completar` y `/etiquetas`); la pantalla va en la ficha *(pacientes-2 / 3)*
 - [x] `vincular_cita` — `POST /api/pacientes/vincular-cita` (`puede_editar_citas`) *(pacientes-2)*
-- [ ] Ficha completa (`pacientes.php?modo=ver`): revisión de datos y etiquetas en pantalla *(pacientes-3)*
+- [x] `detalle` / ficha (`pacientes.php?modo=ver`) en `/pacientes/:id` (`?tab=`) — `GET /api/pacientes/:id/ficha` *(pacientes-3)*:
+  cabecera (alergias críticas, avatar con completitud, pastillas, etiquetas editables, contacto, tutor, acciones, 4 estadísticas),
+  «Completa el expediente» (completar_datos, se oculta por sesión) y las pestañas Resumen (completitud, próxima cita, última
+  evaluación, tendencia de signos vitales, último certificado, empresa, tratamientos, acciones), Línea de vida (cinta, filtros,
+  lista por mes), Citas, Historia clínica, Evaluaciones, Notas de evolución (`puede_ver_evaluaciones`), Certificados (barra de
+  vigencia, copiar enlace QR), Indicaciones (`puede_ver_indicaciones`), PACS Imágenes, Facturación y Doc. legales
+  (`puede_ver_documentos_legales`), con conteos y avisos. Todos los «Abrir expediente» llevan aquí.
 
 ### PDF y documentos
 - [ ] Carnet (`pacientes-carnet.php`) *(pacientes-4; mientras tanto abre el CRM)*
@@ -47,6 +53,8 @@
 - [x] Celular · [x] Tablet · [x] Escritorio · [x] Claro · [x] Oscuro *(lista, pacientes-1)*
 
 ## Diferencias aceptadas
+- Ficha: las pestañas son `PestanasGoo` del kit (regla de diseño unificado), no las «elásticas» propias del CRM.
+- Ficha: eliminar una evaluación o un documento legal se hace en su módulo mientras esos módulos sigan en el CRM (sus acciones son de ellos). Los documentos de cada pestaña (PDF, editar, nueva nota…) abren su módulo en el CRM.
 - La foto del paciente se sube desde el expediente del CRM mientras convivan (falta decidir dónde se guardan los archivos; igual que la foto de perfil de Usuarios).
 - En el alta, los datos clínicos generales (sangre, seguro, ocupación) se piden al crear la historia clínica: en el CRM el formulario los mostraba pero no los guardaba si aún no había HC.
 - Lo que aún no está migrado (nuevo, editar, expediente, HC, evaluación, agendar, carnet, ZIP de HC y la papelera general) abre la pantalla del CRM en otra pestaña hasta su ronda.

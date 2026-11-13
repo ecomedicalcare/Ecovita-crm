@@ -173,7 +173,7 @@
 
 /* Botones dentro de filtros */
 .filtros button:not(.ck-btn),
-button[type="submit"]:not(.ck-btn):not(.au-btn) {
+button[type="submit"]:not([class]) {
     background: var(--primary);
     color: white;
     border: none;
@@ -185,7 +185,7 @@ button[type="submit"]:not(.ck-btn):not(.au-btn) {
 }
 
 .filtros button:not(.ck-btn):hover,
-button[type="submit"]:not(.ck-btn):not(.au-btn):hover {
+button[type="submit"]:not([class]):hover {
     background: #0062cc;
 }
 

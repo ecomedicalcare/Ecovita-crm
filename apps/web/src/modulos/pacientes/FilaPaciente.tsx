@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { FilaPaciente as Fila } from '@ecovita/shared';
 import { BotonIcono, Icono, hace } from '@/kit';
 import { enCrm } from './api';
@@ -57,7 +58,7 @@ export function FilaPaciente({ p, i, sel, alternar, puede, ...acc }: Props) {
       </td>
       <td className="c-act">
         <div className="ck-acts">
-          <a className="ck-iconbtn" href={enCrm.expediente(p.id)} target="_blank" rel="noopener" aria-label="Abrir expediente" title="Abrir expediente"><Icono n="eye" /></a>
+          <Link className="ck-iconbtn" to={`/pacientes/${p.id}`} aria-label="Abrir expediente" title="Abrir expediente"><Icono n="eye" /></Link>
           <BotonIcono icono="panel-right" etiqueta="Vista rápida" onClick={() => acc.rapida(p)} />
           <BotonIcono icono="ellipsis" etiqueta="Más acciones" aria-haspopup="menu" onClick={(e) => menuPaciente(e.currentTarget, p, puede, acc)} />
         </div>

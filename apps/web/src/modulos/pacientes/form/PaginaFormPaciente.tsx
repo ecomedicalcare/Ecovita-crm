@@ -36,8 +36,8 @@ export function PaginaFormPaciente() {
   const poner = useCallback(<K extends keyof Form>(k: K, v: Form[K]) => setF((a) => ({ ...a, [k]: v })), []);
   const dup = useDuplicados(f, id);
   const { pct, texto, hecho } = useMemo(() => progreso(f, !!guardado?.foto), [f, guardado?.foto]);
-  // El expediente se migra en pacientes-3: mientras tanto se vuelve a la lista
-  const volver = '/pacientes';
+  // Editar vuelve a su ficha (como el CRM); el alta vuelve a la lista
+  const volver = id ? `/pacientes/${id}` : '/pacientes';
 
   const usar = async (c: CoincidenciaDup) => {
     if (cita) {
@@ -45,7 +45,7 @@ export function PaginaFormPaciente() {
       if (r?.success) toast('ok', r.mensaje);
       else toast('error', r && !r.success ? r.error : 'No se pudo vincular la cita.');
     }
-    window.open(api.enCrm.expediente(c.id), '_blank', 'noopener');
+    navegar(`/pacientes/${c.id}`);
   };
   const guardar = async () => {
     if (!f.nombre.trim() || !f.apellido.trim()) return toast('error', 'Nombre y apellido son obligatorios.');
@@ -88,7 +88,7 @@ export function PaginaFormPaciente() {
   return (
     <div className="ck-page eco-pac pf" style={{ padding: 0, minHeight: 0, ['--ck-acc' as string]: '#0d9488' }}
       onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') (e.preventDefault(), void guardar()); }}>
-      <Link to={volver} className="eco-pac-back"><Icono n="arrow-left" /> Volver a Pacientes</Link>
+      <Link to={volver} className="eco-pac-back"><Icono n="arrow-left" /> {id ? 'Volver al expediente' : 'Volver a Pacientes'}</Link>
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n={id ? 'user-round-pen' : 'user-round-plus'} /></span> {id ? 'Editar paciente' : 'Nuevo paciente'}</h1>
@@ -108,7 +108,7 @@ export function PaginaFormPaciente() {
         </div>
         <Carnet f={f} codigo={guardado?.codigo ?? null} foto={guardado?.foto ?? null} pct={pct} texto={texto} hecho={hecho} pasos={pasos} />
       </form>
-      <AccionesRapidas p={registrado} onCerrar={() => { setRegistrado(null); navegar('/pacientes'); }} />
+      <AccionesRapidas p={registrado} onCerrar={() => { const r = registrado; setRegistrado(null); navegar(r ? `/pacientes/${r.id}` : '/pacientes'); }} />
     </div>
   );
 }
