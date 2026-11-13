@@ -1,39 +1,26 @@
 import { useEffect, useState } from 'react';
-import type { Paginado, PacienteResumen } from '@ecovita/shared';
-import { ErrorApi } from '@/lib/api';
+import { useConsulta, useVista } from '@/lib/consulta';
 import { listarPacientes } from './api';
 
 const POR_PAGINA = 25;
 
 /** Módulo piloto: muestra el patrón web → API → Sequelize → tabla existente `pacientes`. */
 export function PaginaPacientes() {
-  const [q, setQ] = useState('');
-  const [busqueda, setBusqueda] = useState('');
-  const [pagina, setPagina] = useState(1);
-  const [datos, setDatos] = useState<Paginado<PacienteResumen> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // La búsqueda y la página se conservan al salir del módulo y volver
+  const [vista, setVista] = useVista('pacientes', { busqueda: '', pagina: 1 });
+  const { busqueda, pagina } = vista;
+  const setPagina = (fn: (p: number) => number) => setVista((v) => ({ ...v, pagina: fn(v.pagina) }));
+  const [q, setQ] = useState(busqueda);
 
   // Espera a que el usuario deje de escribir antes de buscar.
   useEffect(() => {
-    const id = window.setTimeout(() => {
-      setBusqueda(q);
-      setPagina(1);
-    }, 300);
+    if (q === busqueda) return;
+    const id = window.setTimeout(() => setVista({ busqueda: q, pagina: 1 }), 300);
     return () => window.clearTimeout(id);
-  }, [q]);
+  }, [q, busqueda, setVista]);
 
-  useEffect(() => {
-    const ctrl = new AbortController();
-    listarPacientes({ q: busqueda || undefined, pagina, porPagina: POR_PAGINA }, ctrl.signal)
-      .then((r) => {
-        setDatos(r);
-        setError(null);
-      })
-      .catch((e: unknown) => {
-        if (!ctrl.signal.aborted) setError(e instanceof ErrorApi ? e.message : 'No se pudo cargar la lista');
-      });
-    return () => ctrl.abort();
-  }, [busqueda, pagina]);
+  // Lo ya visto aparece al instante y se actualiza por detrás (lib/consulta.ts)
+  const { datos, error } = useConsulta(`/api/pacientes?q=${busqueda}&p=${pagina}`, () => listarPacientes({ q: busqueda || undefined, pagina, porPagina: POR_PAGINA }), { mantener: true });
 
   const totalPaginas = datos ? Math.max(1, Math.ceil(datos.total / POR_PAGINA)) : 1;
 

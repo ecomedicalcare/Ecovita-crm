@@ -1,5 +1,8 @@
 import { createElement, lazy, type ComponentType } from 'react';
 import type { PermisoPedido } from '@ecovita/shared';
+import { estadoVista, precargar } from '@/lib/consulta';
+import { listarPacientes } from './pacientes/api';
+import { leerPerfil } from './perfil/api';
 
 /**
  * Registro de módulos MIGRADOS: de aquí salen las rutas (main.tsx). Migrar un módulo = crear su carpeta en
@@ -16,6 +19,8 @@ export interface Modulo {
   permiso?: PermisoPedido;
   /** Solo para superadmin (herramientas internas como la muestra del kit, que no está en el menú: se abre en /kit). */
   soloSuperadmin?: boolean;
+  /** Trae por adelantado los datos de la pantalla (al pasar el cursor, enfocar o tocar un enlace que lleva a ella). */
+  datos?: () => void;
   Pagina: ComponentType;
 }
 
@@ -57,11 +62,16 @@ export const MODULOS: Modulo[] = [
     clave: 'pacientes',
     ruta: '/pacientes',
     permiso: 'puede_ver_pacientes',
+    datos: () => {
+      const v = estadoVista('pacientes', { busqueda: '', pagina: 1 });
+      precargar(`/api/pacientes?q=${v.busqueda}&p=${v.pagina}`, () => listarPacientes({ q: v.busqueda || undefined, pagina: v.pagina, porPagina: 25 }));
+    },
     Pagina: cargar(() => import('./pacientes/PaginaPacientes'), 'PaginaPacientes'),
   },
   {
     clave: 'perfil',
     ruta: '/perfil',
+    datos: () => precargar('/api/perfil', () => leerPerfil()),
     Pagina: cargar(() => import('./perfil/PaginaPerfil'), 'PaginaPerfil'),
   },
   {
@@ -77,3 +87,9 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./kit/PaginaKit'), 'PaginaKit'),
   },
 ];
+
+/** Precarga de datos del módulo al que lleva una ruta (si lo declara). La pantalla ya está descargada (precargarModulos). */
+export function precargarDatos(pathname: string) {
+  const limpia = pathname.replace(/\/+$/, '') || '/';
+  MODULOS.find((m) => m.ruta === limpia)?.datos?.();
+}

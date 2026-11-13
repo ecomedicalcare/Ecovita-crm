@@ -10,8 +10,26 @@
     <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
     <link rel="manifest" href="/marca/manifest.webmanifest" />
+    <link rel="preload" as="image" href="/marca/letra-ecognia-oscuro.svg" type="image/svg+xml" />
+    <!-- Telón de marca (src/lib/telon.ts): va aquí, sin esperar a ninguna hoja de estilos, para que al abrir la app o
+         al pasar del login al sistema nunca se vea un pantallazo sin estilos. -->
+    <style>
+      #eco-telon { position: fixed; inset: 0; z-index: 2147483000; display: none; overflow: hidden; pointer-events: none;
+        background: radial-gradient(120% 90% at 50% 40%, #12314a 0%, #0a1b30 46%, #050d1a 100%); }
+      #eco-telon.is-on { display: block; pointer-events: auto; }
+      .eco-telon__e { position: absolute; left: 50%; top: 44%; width: 72px; height: 72px; margin: -36px 0 0 -36px; display: block;
+        will-change: transform; filter: drop-shadow(0 10px 30px rgba(45, 212, 191, .28)); }
+      .eco-telon__nombre { position: absolute; left: 0; right: 0; top: calc(44% + 54px); text-align: center; color: #cfe9f2;
+        font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .42em; text-indent: .42em; text-transform: uppercase; opacity: .82; }
+      /* Pantallas de acceso: no se muestran hasta que llega su hoja de estilos */
+      html.au-cargando #root { visibility: hidden; }
+    </style>
   </head>
   <body>
+    <div id="eco-telon" class="is-on" aria-hidden="true">
+      <img class="eco-telon__e" src="/marca/letra-ecognia-oscuro.svg" alt="" width="72" height="72" />
+      <span class="eco-telon__nombre">Ecognia</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
