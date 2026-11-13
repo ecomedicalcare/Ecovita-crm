@@ -1,6 +1,7 @@
 import { accionUsuarioSchema, type RespuestaPerfil } from '@ecovita/shared';
 import { json } from '@/lib/http';
 import * as a from '@/modulos/perfil/admin';
+import { reenviarInvitacion } from '@/modulos/usuarios/alta';
 import { cuerpo } from '@/modulos/perfil/ruta';
 import { rutaAdmin } from '@/modulos/perfil/rutaAdmin';
 
@@ -22,6 +23,8 @@ export const POST = rutaAdmin(async (req, { usuarioId: yo, id, p }) => {
     case 'limite': r = await a.guardarLimite(yo, id, x.limite, p); break;
     case 'cerrar_sesiones': r = await a.cerrarSesionesUsuario(yo, id, p); break;
     case 'olvidar_dispositivos': r = await a.olvidarDispositivosDe(yo, id, p); break;
+    case 'reenviar_invitacion': r = await reenviarInvitacion(yo, id, p); break;
+    case 'aplicar_plantilla': r = await a.aplicarPlantilla(yo, id, p); break;
   }
   return json(r);
 });

@@ -55,7 +55,7 @@ export const datosPerfilSchema = z.object({
 export type DatosPerfilEntrada = z.infer<typeof datosPerfilSchema>;
 
 /** Roles del CRM (admin_users.rol). */
-export const ROLES_USUARIO = { superadmin: 'Superadministrador', admin: 'Administrador', editor: 'Editor', visor: 'Visor' } as const;
+export const ROLES_USUARIO = { superadmin: 'Superadministrador', admin: 'Administrador', editor: 'Personal', visor: 'Solo lectura' } as const;
 
 /** Datos de otra persona que edita el superadministrador (incluye el rol; no pide contraseña). */
 export const datosUsuarioSchema = datosPerfilSchema.omit({ passwordActual: true }).extend({
@@ -73,6 +73,8 @@ export const accionUsuarioSchema = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('limite'), limite: z.string().max(3) }),
   z.object({ accion: z.literal('cerrar_sesiones') }),
   z.object({ accion: z.literal('olvidar_dispositivos') }),
+  z.object({ accion: z.literal('reenviar_invitacion') }),
+  z.object({ accion: z.literal('aplicar_plantilla') }),
 ]);
 export type AccionUsuario = z.infer<typeof accionUsuarioSchema>;
 

@@ -10,6 +10,7 @@ import { dosFaRequerido, politica } from '../acceso/politica';
 import type { Peticion } from '../acceso/registro';
 import { enviarEnlace } from '../acceso/recuperacion';
 import { asignarPorRol } from '../usuarios/permisos';
+import { ROLES_INFO } from '@ecovita/shared';
 import { logUsuario } from './registro';
 
 /**
@@ -151,4 +152,14 @@ export async function olvidarDispositivosDe(yo: number, uid: number, p: Peticion
   const n = typeof meta === 'number' ? meta : (meta?.affectedRows ?? 0);
   await logUsuario(yo, 'olvidar_dispositivos', `Quitó los dispositivos de confianza de ${(await usuario(uid))?.nombre ?? uid}`, uid, p);
   return { success: true, mensaje: `${n} dispositivo(s) de confianza eliminados.` };
+}
+
+/** aplicar_plantilla: vuelve a los permisos por defecto de su rol (se pierden los ajustes hechos a mano). */
+export async function aplicarPlantilla(yo: number, uid: number, p: Peticion): Promise<RespuestaPerfil> {
+  const u = await usuario(uid);
+  if (!u) return { success: false, error: 'Usuario no encontrado.' };
+  if (u.rol === 'superadmin') return { success: false, error: 'El superadministrador siempre tiene todos los permisos.' };
+  if (!(await asignarPorRol(uid, u.rol))) return { success: false, error: 'No se pudieron guardar los permisos.' };
+  await logUsuario(yo, 'editar_permisos', `Aplicó la plantilla «${ROLES_INFO[u.rol]?.[0] ?? u.rol}» a ${u.nombre}`, uid, p);
+  return { success: true, mensaje: 'Plantilla aplicada.' };
 }

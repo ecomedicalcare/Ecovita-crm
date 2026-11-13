@@ -1,0 +1,78 @@
+import { z } from 'zod';
+
+/**
+ * Gestión de usuarios (gestionar-usuarios.php + api-usuarios.php): solo el superadministrador. Fila de la lista (sin
+ * secretos: nunca el hash, el secreto 2FA, los códigos ni google_id), pulso (KPIs) y el alta.
+ */
+export interface FilaUsuario {
+  id: number;
+  username: string;
+  email: string;
+  nombre: string;
+  telefono: string;
+  rol: string;
+  activo: boolean;
+  foto: string;
+  creado: string | null;
+  creadoPor: string | null;
+  ultimoAcceso: string | null;
+  /** Última actividad de una sesión (para «Conectado ahora»: menos de 15 minutos). */
+  actividad: string | null;
+  sesiones: number;
+  dosfa: boolean;
+  dosfaExigida: boolean;
+  bloqueado: boolean;
+  intentos: number;
+  cambioPendiente: boolean;
+  google: boolean;
+  medico: boolean;
+  invitacionPendiente: boolean;
+  /** Dispositivos a la vez (0 = sin límite). */
+  limite: number;
+}
+
+export interface StatsUsuarios {
+  porRol: Record<string, number>;
+  total: number;
+  activos: number;
+  inactivos: number;
+  conectados: number;
+  pendientes: number;
+  con2fa: number;
+  bloqueados: number;
+}
+
+export interface ListaUsuarios {
+  usuarios: FilaUsuario[];
+  stats: StatsUsuarios;
+  yo: number;
+  registroPublico: boolean;
+  /** Requisitos de contraseña de la política (para el medidor de la contraseña temporal). */
+  requisitos: Record<string, [string, number | boolean]>;
+}
+
+/** Roles con su ícono, color y descripción (gu_roles + perm_roles del CRM). */
+export const ROLES_INFO: Record<string, readonly [nombre: string, icono: string, color: string, descripcion: string]> = {
+  superadmin: ['Superadministrador', 'crown', '#dc2626', 'Todo el sistema, incluida la gestión de usuarios y la seguridad'],
+  admin: ['Administrador', 'shield', '#ea580c', 'Acceso amplio a la operación y la configuración'],
+  editor: ['Personal', 'user-round-check', '#0891b2', 'Trabajo diario: agenda, pacientes, documentos clínicos'],
+  visor: ['Solo lectura', 'eye', '#64748b', 'Consulta sin poder crear ni modificar'],
+};
+
+const usuarioRe = /^[a-zA-Z0-9._]{3,40}$/;
+
+/** Alta: invitación por correo (elige su contraseña) o contraseña temporal (debe cambiarla al entrar). */
+export const nuevoUsuarioSchema = z
+  .object({
+    nombre: z.string().trim().min(1, 'El nombre completo es obligatorio (máximo 120 caracteres).').max(120, 'El nombre completo es obligatorio (máximo 120 caracteres).'),
+    username: z.string().trim().regex(usuarioRe, 'El usuario debe tener 3 a 40 caracteres: letras, números, punto o guion bajo.'),
+    email: z.string().trim().toLowerCase().email('El formato del correo no es válido.').max(190, 'El formato del correo no es válido.'),
+    telefono: z.string().trim().max(20).default(''),
+    rol: z.enum(['superadmin', 'admin', 'editor', 'visor'], { message: 'El rol no es válido.' }),
+    modo: z.enum(['invitacion', 'temporal']).default('invitacion'),
+    password: z.string().max(200).default(''),
+  })
+  .refine((d) => d.modo !== 'temporal' || d.password !== '', { message: 'Escribe la contraseña temporal o usa «Generar».', path: ['password'] });
+export type NuevoUsuario = z.input<typeof nuevoUsuarioSchema>;
+
+export type RespuestaAlta = { success: true; mensaje: string; id: number; correo: boolean } | { success: false; error: string };
