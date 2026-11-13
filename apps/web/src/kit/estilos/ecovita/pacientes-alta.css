@@ -43,7 +43,7 @@
 .eco-pac-quick__q { margin: .7rem 0 .4rem; font-size: .84rem; color: var(--ck-muted); }
 .eco-pac-quick__grid { display: grid; gap: .55rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .eco-pac-quick__btn { display: flex; align-items: center; justify-content: center; gap: .45rem; padding: .8rem .7rem; border-radius: 14px; border: 1px solid var(--ck-line); background: var(--ck-soft); color: var(--ck-text); font-weight: 700; font-size: .84rem; text-decoration: none; transition: border-color .15s, transform .15s, background .15s; }
-.eco-pac-quick__btn.is-primary { color: #fff; border-color: transparent; background: linear-gradient(135deg, #14b8a6, #0d9488 60%, #0f766e); box-shadow: 0 10px 20px -10px rgba(13,148,136,.8); }
+.eco-pac-quick__btn.is-primary { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--pac-acc2), var(--ck-acc) 60%, color-mix(in srgb, var(--ck-acc) 78%, #000)); box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--ck-acc) 80%, transparent); }
 .eco-pac-quick__btn:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 .eco-pac-quick__btn:active { transform: scale(.98); }
 @media (hover: hover) and (pointer: fine) { .eco-pac-quick__btn:not(.is-primary):hover { border-color: var(--ck-acc); color: var(--ck-acc); } }

@@ -33,5 +33,8 @@
 - **Estética:** secciones separadas (filtros → pestañas → contenido), sin cajas dentro de cajas; `PestanasGoo` para navegar
   secciones (3 o más), `Alternar` para 2–3 opciones dentro de una tarjeta o modal (sin contenedor a lo ancho); scroll
   sutil en todo. Ver `docs/flujo-migracion.md` §1c–1e.
+- **Todo se adapta a Personalizar** (paleta, vidrio, densidad, contenedor, claro/oscuro): acento con `var(--ck-acc)` o
+  `usePaleta()`, nunca un color fijo de módulo (solo los semánticos); contenedores con `ck-card`/`.ck-vidrio`. Ver
+  `docs/flujo-migracion.md` §1f.
 - **Lo ya migrado se vuelve a adaptar** (Usuarios, Pacientes, Agenda…) cuando se construyan Facturación y el resto del plan.
 - **Asistente IA (Eco):** al final de todo, según `docs/plan-asistente-ia.md`.

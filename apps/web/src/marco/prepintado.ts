@@ -36,6 +36,8 @@ export function aplicarPreferencias(p: PreferenciasCrm = leerPreferencias()) {
   d.setAttribute('data-current', p.corriente === false ? 'off' : 'on');
   d.setAttribute('data-motion', p.movimiento === false ? 'off' : 'on');
   d.setAttribute('data-glass', p.vidrio === false ? 'off' : 'on');
+  // Las piezas que pintan con JS (gráficas) se repintan con la paleta nueva: usePaleta() del kit escucha este aviso
+  window.dispatchEvent(new CustomEvent('crm:preferencias'));
 }
 
 export function prepintarMarco() {

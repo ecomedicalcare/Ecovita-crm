@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   Gestión de usuarios (modulos/usuarios) — acento #4338ca. Piezas propias del módulo sobre el kit:
+   Gestión de usuarios (modulos/usuarios) — acento de la paleta (var(--ck-acc)). Piezas propias del módulo sobre el kit:
    pulso (KPIs), persona de la fila, rol, señales de seguridad y los selectores de rol / modo del alta.
    ═══════════════════════════════════════════════════════════════ */
 .eco-gu { gap: 1rem; }
@@ -30,7 +30,7 @@
 .eco-gu-u__t b { font-size: .88rem; color: var(--ck-text); display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; overflow-wrap: anywhere; }
 .eco-gu-u__t small { font-size: .74rem; color: var(--ck-muted); overflow-wrap: anywhere; }
 .eco-gu-tag { font-style: normal; font-size: .62rem; font-weight: 800; padding: .12rem .4rem; border-radius: 7px; color: var(--ck-muted); background: color-mix(in srgb, var(--ck-muted) 14%, transparent); display: inline-flex; align-items: center; gap: .2rem; }
-.eco-gu-tag.is-yo { color: #4338ca; background: color-mix(in srgb, #4338ca 14%, transparent); }
+.eco-gu-tag.is-yo { color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 14%, transparent); }
 [data-theme="dark"] .eco-gu-tag.is-yo { color: #a5b4fc; }
 .ck-row.is-inactivo .eco-gu-u, .ck-row.is-inactivo .eco-gu-rol { opacity: .58; }
 

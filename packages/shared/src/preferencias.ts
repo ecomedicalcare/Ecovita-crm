@@ -5,7 +5,7 @@
  */
 export interface Preferencias {
   tema: 'light' | 'dark' | 'auto';
-  paleta: 'cielo' | 'marca' | 'salvia' | 'sereno' | 'marino';
+  paleta: 'cielo' | 'marca' | 'clinica' | 'salvia' | 'sereno' | 'marino';
   sidebar: 'vidrio' | 'marino';
   densidad: 'compacta' | 'comoda' | 'amplia';
   contenedor: 'fluido' | 'encajado';
@@ -21,7 +21,7 @@ export const PREFERENCIAS_DEFECTO: Preferencias = {
 
 const PERMITIDOS = {
   tema: ['light', 'dark', 'auto'],
-  paleta: ['cielo', 'marca', 'salvia', 'sereno', 'marino'],
+  paleta: ['cielo', 'marca', 'clinica', 'salvia', 'sereno', 'marino'],
   sidebar: ['vidrio', 'marino'],
   densidad: ['compacta', 'comoda', 'amplia'],
   contenedor: ['fluido', 'encajado'],

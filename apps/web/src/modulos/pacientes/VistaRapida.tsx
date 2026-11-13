@@ -85,7 +85,6 @@ export function VistaRapida({ p, onCerrar, puede }: Props) {
       iconoAntetitulo="user-round"
       nombre={p && <span className="eco-pac-rap__nombre"><Avatar p={p} /> {p.nombreCompleto}</span>}
       meta={p && [p.sexo, p.edad !== null ? `${p.edad} años` : null, p.expediente ? `HC ${p.expediente}` : 'Sin historia clínica'].filter(Boolean).join(' · ')}
-      acento="#0d9488"
       pie={pie}
     >
       {ver ? <Cuerpo r={ver} /> : error ? <Vacio error icono="wifi-off" titulo={error} /> : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}

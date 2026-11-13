@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip, type ChartConfiguration } from 'chart.js';
 import type { StatsPacientes } from '@ecovita/shared';
-import { Alternar, Icono, Vacio, aplicarTemaChart } from '@/kit';
+import { Alternar, Icono, Vacio, aplicarTemaChart, usePaleta } from '@/kit';
 
 /**
  * Análisis (pacientes.php › 2): altas por periodo con el total acumulado (12 semanas, 6 o 12 meses), pirámide de edad y
@@ -10,7 +10,7 @@ import { Alternar, Icono, Vacio, aplicarTemaChart } from '@/kit';
  */
 Chart.register(BarController, BarElement, LineController, LineElement, PointElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
 aplicarTemaChart(Chart as never);
-const C = { teal: '#0d9488', azul: '#3b82f6', rosa: '#ec4899', gris: '#94a3b8', ambar: '#d97706', morado: '#7c3aed', verde: '#059669' };
+const C = { azul: '#3b82f6', rosa: '#ec4899', gris: '#94a3b8', ambar: '#d97706', morado: '#7c3aed', verde: '#059669' };
 const suma = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
 function Grafica({ cfg, vacia, etiqueta }: { cfg: ChartConfiguration; vacia: boolean; etiqueta: string }) {
@@ -44,17 +44,19 @@ function Cabeza({ ico, t, hint }: { ico: string; t: string; hint: string }) {
 
 /** memo: las gráficas solo se rehacen cuando cambian los datos (no al escribir en el buscador). */
 export const Analisis = memo(function Analisis({ s }: Props) {
+  // El color principal sale de la paleta de «Personalizar» (y cambia con ella)
+  const P = usePaleta();
   if (!s) return <div className="eco-pac-charts" aria-busy="true">{[0, 1, 2].map((i) => <article key={i} className="ck-card eco-pac-chart is-cargando" />)}</div>;
   const sr = s.serie;
   const es = s.edadSexo;
   const sg = s.seguros;
   const totS = suma(sg.map((x) => x.c));
   const conSeg = suma(sg.filter((x) => x.nombre !== 'Sin seguro registrado').map((x) => x.c));
-  const pal = [C.teal, C.azul, C.morado, C.ambar, C.rosa, C.verde, C.gris];
+  const pal = [P.acc, C.azul, C.morado, C.ambar, C.rosa, C.verde, C.gris];
   const altas: ChartConfiguration = {
     type: 'bar',
     data: { labels: sr.labels, datasets: [
-      { type: 'bar', label: 'Nuevos pacientes', data: sr.altas, backgroundColor: C.teal, borderRadius: 8, maxBarThickness: 34, order: 2, crmGradient: true } as never,
+      { type: 'bar', label: 'Nuevos pacientes', data: sr.altas, backgroundColor: P.acc, borderRadius: 8, maxBarThickness: 34, order: 2, crmGradient: true } as never,
       { type: 'line', label: 'Total acumulado', data: sr.acumulado, yAxisID: 'y1', borderColor: C.morado, backgroundColor: C.morado, borderWidth: 2.5, tension: 0.4, pointRadius: 0, pointHoverRadius: 5, order: 1 } as never,
     ] },
     options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },

@@ -30,6 +30,7 @@ const muestras = (colores: [string, string?][]) => (
 const PALS: [Preferencias['paleta'], string, string[], string?][] = [
   ['cielo', 'Cielo y aguamarina', ['#1a66d6', '#0a7f89', '#7fb4ff'], 'Predeterminada'],
   ['marca', 'Marca Ecomedicc', ['#093b60', '#009ca6', '#e0705a']],
+  ['clinica', 'Clínica', ['#0d9488', '#14b8a6', '#6366f1']],
   ['salvia', 'Salvia', ['#2f6b52', '#8fcfae', '#e6a23c']],
   ['sereno', 'Sereno', ['#1e5b7a', '#7fb8d8', '#e08a5c']],
 ];

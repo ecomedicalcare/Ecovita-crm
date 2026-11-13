@@ -1,0 +1,51 @@
+/* ══ Personalizar en todo el CRM ════════════════════════════════════════════════════════════════
+   Las opciones de Personalizar (paleta, vidrio, densidad, contenedor) se aplican a TODOS los módulos,
+   no solo al marco. Regla de migración §1f (docs/flujo-migracion.md):
+   · color: var(--ck-acc) / var(--ck-acc2) (salen de la paleta); en JS, usePaleta() del kit.
+   · vidrio: ck-card o la utilidad .ck-vidrio; los contenedores propios de un módulo se añaden aquí.
+   · densidad: var(--ck-dens) multiplica espacios de secciones, tablas y tarjetas.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* 1 · El acento de cada módulo sale de la paleta elegida */
+html[data-shell="v2"] :is(.ck-page, .ck-modal, .ck-drawer) { --ck-acc: var(--eco-acc); --ck-acc2: var(--eco-acc2); }
+
+/* 2 · Paleta «Clínica» (el verde azulado con el que se migró Pacientes) */
+html[data-shell="v2"][data-pal="clinica"] {
+    --eco-g1: #0d9488; --eco-g2: #0f766e; --eco-g1h: #14b8a6; --eco-g2h: #0d9488;
+    --eco-acc: #0d9488; --eco-acc2: #6366f1; --eco-tint: rgba(13, 148, 136, .12); --eco-glow: rgba(13, 148, 136, .45);
+    --eco-cur-1: rgba(20, 184, 166, .24); --eco-cur-2: rgba(99, 102, 241, .12); --eco-cur-3: rgba(94, 234, 212, .2);
+    --eco-cur-s: rgba(13, 148, 136, .08); --eco-act-tx: #0f766e;
+}
+html[data-shell="v2"][data-theme="dark"][data-pal="clinica"] {
+    --eco-acc: #2dd4bf; --eco-acc2: #818cf8; --eco-tint: rgba(45, 212, 191, .16); --eco-glow: rgba(20, 184, 166, .5);
+    --eco-cur-1: rgba(20, 184, 166, .14); --eco-cur-2: rgba(99, 102, 241, .1); --eco-cur-3: rgba(45, 212, 191, .08); --eco-act-tx: #ffffff;
+}
+
+/* 3 · Vidrio en los contenedores de los módulos (además de ck-card, ck-tabs y ck-goo) */
+html[data-shell="v2"][data-glass="on"] :is(.ck-vidrio, .ck-tablecard, .ck-pager,
+    .eco-pac-chart, .eco-pac-filtros, .eco-pac-card, .pv-pane, .pv-card, .pv-stat, .pv-treat,
+    .pf-step, .pf-prog, .pf-rail, .eco-gu-pmod, .eco-gu-kpi, .eco-gu-tpl__foot, .eco-gu-roles__btn) {
+    background: color-mix(in srgb, var(--ck-card, #ffffff) 78%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+}
+html[data-shell="v2"][data-glass="off"] .ck-vidrio { background: var(--ck-card, #fff); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ck-vidrio { background: var(--ck-card); border: 1px solid var(--ck-line); border-radius: 22px; }
+
+/* 4 · Densidad: compacta / normal / amplia también dentro de los módulos */
+html { --ck-dens: 1; }
+html[data-shell="v2"][data-density="compacta"] { --ck-dens: .78; }
+html[data-shell="v2"][data-density="amplia"] { --ck-dens: 1.2; }
+html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) :is(.ck-sec, .eco-pac-sec) { margin-bottom: calc(1.4rem * var(--ck-dens)); }
+html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) :is(.pv-pane, .pf-step, .eco-pac-chart, .eco-pac-filtros, .eco-gu-pmod) {
+    padding: calc(1.25rem * var(--ck-dens)) calc(1.35rem * var(--ck-dens));
+}
+html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck-table :is(th, td) {
+    padding-top: calc(.8rem * var(--ck-dens)); padding-bottom: calc(.8rem * var(--ck-dens));
+}
+html[data-shell="v2"][data-density="compacta"] :is(.ck-modal__body) { padding: .9rem 1.1rem; }
+
+/* 5 · En oscuro las paletas usan acentos claros: el botón principal se oscurece para que el texto blanco se lea */
+html[data-theme="dark"] .ck-btn--primary {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 72%, #0f172a), color-mix(in srgb, var(--ck-acc) 50%, #0f172a));
+}

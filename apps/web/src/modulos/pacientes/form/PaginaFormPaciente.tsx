@@ -86,7 +86,7 @@ export function PaginaFormPaciente() {
   pasos.push(['contacto', 'Contacto', 3], ['clinico', 'Clínico', 4], ['notas', 'Notas', 5]);
 
   return (
-    <div className="ck-page eco-pac pf" style={{ padding: 0, minHeight: 0, ['--ck-acc' as string]: '#0d9488' }}
+    <div className="ck-page eco-pac pf" style={{ padding: 0, minHeight: 0 }}
       onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') (e.preventDefault(), void guardar()); }}>
       <Link to={volver} className="eco-pac-back"><Icono n="arrow-left" /> {id ? 'Volver al expediente' : 'Volver a Pacientes'}</Link>
       <header className="ck-header">

@@ -19,7 +19,6 @@ import { ModalNuevoPaciente } from './form/ModalNuevoPaciente';
  * papelera, exportar). En vivo: cada 20 s revisa si entró un paciente nuevo y avisa. El formulario, el expediente, el
  * carnet y el PDF masivo siguen en el CRM hasta pacientes-2/3/4. Ficha de paridad: docs/modulos/pacientes.md.
  */
-const ACENTO = '#0d9488';
 const esc = (s: string) => s.replace(/[<>&"]/g, '');
 const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .ck-menu:not([hidden]), .swal2-container');
 
@@ -92,7 +91,7 @@ export function PaginaPacientes() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="ck-page eco-pac" style={{ padding: 0, minHeight: 0, ['--ck-acc' as string]: ACENTO }}>
+    <div className="ck-page eco-pac" style={{ padding: 0, minHeight: 0 }}>
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users-round" /></span> Pacientes</h1>

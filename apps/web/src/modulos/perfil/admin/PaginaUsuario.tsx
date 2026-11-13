@@ -18,7 +18,7 @@ import { baseUsuario, leerUsuario } from './api';
  * Perfil de otra persona = perfil.php?id=X (solo superadministrador): Resumen · Datos (con el rol) · Seguridad (con
  * «Administrar cuenta») · Permisos (solo aquí) · Actividad. Tu propia cuenta se abre en Mi perfil. Ficha: docs/modulos/perfil.md.
  */
-const ACENTO = '#4f46e5';
+const ACENTO = 'var(--ck-acc)';
 const PESTANAS: PestanaGoo[] = [
   { valor: 'resumen', etiqueta: 'Resumen', icono: 'layout-dashboard', color: ACENTO },
   { valor: 'datos', etiqueta: 'Datos', icono: 'user-round-pen', color: '#0891b2' },
@@ -47,7 +47,7 @@ export function PaginaUsuario() {
 
   return (
     <BasePerfil.Provider value={baseUsuario(id)}>
-      <div className="ck-page eco-pf" style={{ padding: 0, minHeight: 0, ['--ck-acc' as string]: ACENTO }}>
+      <div className="ck-page eco-pf" style={{ padding: 0, minHeight: 0 }}>
         <Cabecera d={d}>
           <Link to="/perfil" className={`${clasesBoton('soft', 'sm')} eco-pf-hero__volver`}>
             <Icono n="arrow-left" /> Mi perfil

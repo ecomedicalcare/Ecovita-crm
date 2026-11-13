@@ -99,7 +99,6 @@ export function ModalUsuario({ abierto, editando, requisitos, onCerrar, onListo 
       subtitulo={e ? 'Si cambias el rol, se aplica la plantilla de permisos de ese rol. La contraseña se gestiona desde el menú de acciones.' : 'Nadie, ni siquiera tú, conocerá su contraseña si eliges la invitación por correo.'}
       icono={e ? 'user-pen' : 'user-plus'}
       tamano="lg"
-      acento="#4338ca"
       onSubmit={guardar}
       pie={
         <>
@@ -158,7 +157,7 @@ export function ModalUsuario({ abierto, editando, requisitos, onCerrar, onListo 
           <div className="eco-gu-opciones eco-gu-opciones--2">
             {([['invitacion', 'mail-plus', 'Invitación por correo', 'Recomendado. Recibe un enlace (72 h, un solo uso) para elegir su contraseña.'],
               ['temporal', 'key-square', 'Contraseña temporal', 'Se la dices en persona; al entrar el sistema le pide cambiarla.']] as const).map(([v, i, t, d]) => (
-              <label key={v} className="eco-gu-op" style={{ ['--rc' as string]: '#4338ca' }}>
+              <label key={v} className="eco-gu-op" style={{ ['--rc' as string]: 'var(--ck-acc)' }}>
                 <input type="radio" name="modo" value={v} checked={f.modo === v} onChange={() => elegirModo(v)} />
                 <span><Icono n={i} /><b>{t}</b><small>{d}</small></span>
               </label>

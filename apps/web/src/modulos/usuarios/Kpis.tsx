@@ -17,7 +17,7 @@ export function Kpis({ s, registroPublico, irSolicitudes }: Props) {
   const totRol = Object.values(s.porRol).reduce((a, b) => a + b, 0) || 1;
   return (
     <section className="eco-gu-kpis" aria-label="Resumen">
-      <article className="ck-card eco-gu-kpi" style={{ ['--k' as string]: '#4338ca' }}>
+      <article className="ck-card eco-gu-kpi" style={{ ['--k' as string]: 'var(--ck-acc)' }}>
         <span className="eco-gu-kpi__ico"><Icono n="user-round-check" /></span>
         <div className="eco-gu-kpi__txt">
           <span className="eco-gu-kpi__lbl">Cuentas activas</span>
