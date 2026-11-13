@@ -32,6 +32,34 @@ el OK de Carlos y anotado en «Diferencias aceptadas».
 - **Una sola pieza por tipo** en `apps/web/src/kit/`. No se crean variantes por módulo; si falta algo, se agrega al kit.
 - En cada ronda, la ficha del módulo anota **qué se normalizó** («Diseño normalizado al kit») para que quede registro.
 
+## 1c · No se replican los errores: se optimiza (regla de Carlos)
+
+- **Migrar no es copiar defectos.** Si el módulo del PHP tiene un error (un dato que se muestra y no se guarda, un código
+  que se puede repetir, una consulta lenta, un permiso que falta, algo que no se ve en celular), **la versión nueva lo
+  corrige y lo mejora**. La función se preserva; el error no.
+- Cada corrección queda anotada en la ficha del módulo («Diferencias aceptadas» o «Corregido respecto al CRM») para que se
+  sepa por qué la versión nueva hace algo distinto.
+
+## 1d · Estética del kit en cada módulo (regla de Carlos)
+
+- **Secciones separadas, no cajas dentro de cajas.** Cada pantalla se arma por capas: filtros (una barra limpia) →
+  pestañas → contenido. El contenido de una pestaña no va metido en otra tarjeta: una cabecera plana y, debajo, las
+  tarjetas que hagan falta (un solo nivel de contenedores). Ejemplo: el editor de permisos de Usuarios.
+- **Pestañas:** `PestanasGoo` (efecto líquido) para navegar entre secciones de una página o de un editor (3 o más). **Con 2 o
+  3 opciones dentro de una tarjeta o un modal** (Buscar / Crear, 12 semanas / 6 meses / 12 meses) se usa `Alternar`: una
+  pastilla compacta del tamaño de sus opciones, nunca una barra a lo ancho con contenedor.
+- **Scroll sutil y elegante en todo lo que se desplace:** sin barra nativa gruesa (`.scroll-sutil` / pista de scroll del
+  kit, bordes que se desvanecen), alturas contenidas, nada que dependa del mouse en táctil.
+- **Las piezas se adaptan al módulo** (su color de acento), pero son siempre las del kit `apps/web/src/kit/`.
+
+## 1e · Lo ya migrado se vuelve a adaptar (regla de Carlos)
+
+Los módulos migrados antes de que existan los nuevos (**Usuarios, Pacientes, Agenda**, y los que sigan) **se revisan y
+adaptan** cuando se construyan Facturación, Ventas, Fiscal/e-CF, Tesorería, Caja chica, Contabilidad, Nómina, Reportes y el
+resto del plan (`docs/plan-modulos-nuevos.md`): sus enlaces al CRM viejo pasan a las pantallas nuevas, sus datos se
+conectan (saldo del paciente con Facturación, citas con cobro, permisos nuevos en el editor de Usuarios…) y su diseño se
+pone al día con lo último del kit. Cada módulo nuevo anota en su ficha qué módulos ya migrados tocó.
+
 ## 2 · Reglas para que sea mantenible
 
 1. **Máximo 300 líneas por archivo** (TypeScript, TSX y CSS). Lo revisa `npm run limite-lineas` y el PR queda en rojo si
@@ -119,7 +147,10 @@ El avance de cada módulo está en [`docs/modulos/README.md`](modulos/README.md)
 - Cada ronda en su rama y su PR. La revisión "Calidad" corre en cada PR; el despliegue corre al fusionar a `main`.
 - El CRM PHP sigue con su propio flujo (zip por FTP y rondas en `carcopilator`) hasta que cada módulo se apague.
 
-## 7 · Eco IA
+## 7 · Eco IA (asistente autónomo — al final de todo)
+
+Plan completo en **`docs/plan-asistente-ia.md`** (pedido de Carlos: lo más importante, se hace cuando todos los módulos estén
+migrados). Lo de abajo es la base que ya regía:
 
 Eco (45 archivos en `includes/eco/` y relacionados) se migra en la fase 8, cuando ya existen los módulos de los que lee
 datos. Mismo comportamiento: el asistente, la guía y los chequeos del sistema. Los proveedores de IA (Claude y Gemini,

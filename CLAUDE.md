@@ -29,3 +29,9 @@
 - **Módulos nuevos y rehechos** (Facturación e-CF, Fiscal/DGII, perfil tributario, Ventas, Compras, Tesorería, Caja chica,
   Nómina, Reportes, Configuraciones en el menú, Compatibilidad PHP → Diagnóstico): siguen `docs/plan-modulos-nuevos.md`.
   Las capturas de otros sistemas que mande Carlos son referencia de funciones, nunca de diseño.
+- **No se replican los errores del CRM PHP:** cada migración corrige y optimiza lo que esté mal (y lo anota en la ficha).
+- **Estética:** secciones separadas (filtros → pestañas → contenido), sin cajas dentro de cajas; `PestanasGoo` para navegar
+  secciones (3 o más), `Alternar` para 2–3 opciones dentro de una tarjeta o modal (sin contenedor a lo ancho); scroll
+  sutil en todo. Ver `docs/flujo-migracion.md` §1c–1e.
+- **Lo ya migrado se vuelve a adaptar** (Usuarios, Pacientes, Agenda…) cuando se construyan Facturación y el resto del plan.
+- **Asistente IA (Eco):** al final de todo, según `docs/plan-asistente-ia.md`.

@@ -2,10 +2,7 @@ import { memo } from 'react';
 import { Icono } from '@/kit';
 import { ETIQUETA, clavesDe, encendidos, type Area as TArea, type ModuloPerm, type Valores } from './catalogo';
 
-/**
- * Un área del editor (gu-area): número, ícono, nombre, avance, «toda el área» y plegar; dentro, cada módulo con su
- * interruptor «todo el módulo» y la lista de permisos (con «requiere …» y el punto ámbar si cambió sin guardar).
- */
+/** Piezas del editor de permisos: el interruptor, la tarjeta de cada módulo y el contenido de un área. */
 interface Props {
   a: TArea;
   i: number;
@@ -61,7 +58,11 @@ function Modulo({ m, v, ini, q, area, onPoner }: { m: ModuloPerm; v: Valores; in
   );
 }
 
-export const Area = memo(function Area({ a, i, v, ini, q, plegada, onPlegar, onPoner }: Props) {
+/**
+ * El contenido de un área (una pestaña del editor): una cabecera plana (sin caja) con ícono, nombre, avance y «toda el
+ * área», y debajo las tarjetas de sus módulos. Es el único nivel de contenedores: área → tarjetas, nada más.
+ */
+export const Area = memo(function Area({ a, v, ini, q, onPoner, titulo }: Omit<Props, 'i' | 'plegada' | 'onPlegar'> & { titulo?: boolean }) {
   const ks = clavesDe(a.mods);
   const n = encendidos(v, ks);
   const c = ks.filter((k) => !!v[k] !== !!ini[k]).length;
@@ -69,20 +70,18 @@ export const Area = memo(function Area({ a, i, v, ini, q, plegada, onPlegar, onP
   const hay = a.mods.some((m) => m.p.some((p) => coincide(q, p.l, p.d, m.l, a.l)));
   if (!hay) return null;
   return (
-    <section id={`eco-area-${a.g}`} className={`eco-gu-area${n === 0 ? ' is-off' : ''}${n === a.n ? ' is-full' : ''}${plegada && !q ? ' is-plegada' : ''}`} style={{ ['--ac' as string]: a.c }}>
+    <section className={`eco-gu-area${n === 0 ? ' is-off' : ''}${titulo ? ' is-resultado' : ''}`} style={{ ['--ac' as string]: a.c }} aria-label={a.l}>
       <header className="eco-gu-area__head">
-        <span className="eco-gu-area__num">{String(i + 1).padStart(2, '0')}</span>
         <span className="eco-gu-area__ico"><Icono n={a.ico} /></span>
         <div className="eco-gu-area__t">
           <b>{a.l}</b>
           <small>{a.d} · {a.mods.length} módulo{a.mods.length > 1 ? 's' : ''}, {a.n} permiso{a.n > 1 ? 's' : ''}</small>
+        </div>
+        <div className="eco-gu-area__avance">
+          <span className="eco-gu-area__n"><b>{n}</b>/{a.n}{c > 0 && <em>{c} sin guardar</em>}</span>
           <span className="eco-gu-area__bar"><i style={{ width: `${pc}%` }} /></span>
         </div>
-        <span className="eco-gu-area__n"><span><b>{n}</b>/{a.n}</span>{c > 0 && <em>{c} sin guardar</em>}</span>
         <Sw on={n === a.n} medio={n > 0 && n < a.n} etiqueta={`Toda el área ${a.l}`} onCambiar={(si) => onPoner(ks, si)} />
-        <button type="button" className="eco-gu-area__plegar" aria-expanded={!plegada} aria-label={`${plegada ? 'Desplegar' : 'Plegar'} ${a.l}`} onClick={onPlegar}>
-          <Icono n="chevron-down" />
-        </button>
       </header>
       <div className="eco-gu-perm__grid">
         {a.mods.map((m) => <Modulo key={m.m} m={m} v={v} ini={ini} q={q} area={a.l} onPoner={onPoner} />)}

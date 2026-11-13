@@ -1,14 +1,16 @@
 import { useCallback, useState } from 'react';
 import { ROLES_INFO } from '@ecovita/shared';
-import { Boton, Icono, Vacio } from '@/kit';
+import { Boton, Icono, PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
 import { Area } from './Area';
 import { AREAS, TOTAL, clavesDe, diferencias, encendidos, ponerVarios, type Valores } from './catalogo';
 
 /**
- * Editor de permisos (PermEditor de gestionar-usuarios.js), el mismo para una persona y para la plantilla de un rol:
- * buscador, «N de M activos · cambios sin guardar · distinto de su plantilla», aplicar una plantilla, Todo / Nada y la
- * barra de áreas (cada una con su anillo de avance) que lleva a su sección. Respeta las dependencias del catálogo.
- * Controlado: el padre guarda `v` (valores) e `ini` (lo guardado) y recibe los cambios por `onCambiar`.
+ * Editor de permisos (PermEditor de gestionar-usuarios.js), el mismo para una persona y para la plantilla de un rol.
+ * Tres capas separadas, sin cajas dentro de cajas:
+ *   1 · Filtros: buscar, «N de M activos · cambios sin guardar · distinto de su plantilla», aplicar plantilla, Todo / Nada.
+ *   2 · Pestañas líquidas (PestanasGoo): una por área, con su color, su avance y aviso si tiene cambios sin guardar.
+ *   3 · El área elegida: su cabecera y las tarjetas de sus módulos. Al buscar, salen todas las áreas que coinciden.
+ * Respeta las dependencias del catálogo. Controlado: el padre guarda `v` e `ini` y recibe los cambios por `onCambiar`.
  */
 interface Props {
   v: Valores;
@@ -24,34 +26,31 @@ interface Props {
 export function EditorPermisos({ v, ini, onCambiar, referencia, plantillas, rolInicial }: Props) {
   const [q, setQ] = useState('');
   const [rol, setRol] = useState(rolInicial && plantillas?.[rolInicial] ? rolInicial : 'editor');
-  const [plegadas, setPlegadas] = useState<Record<string, boolean>>({});
+  const [area, setArea] = useState(AREAS[0]!.g);
   const poner = useCallback((ks: string[], si: boolean) => onCambiar(ponerVarios(v, ks, si)), [v, onCambiar]);
   const todas = clavesDe(AREAS.flatMap((a) => a.mods));
   const on = encendidos(v, todas);
   const dif = diferencias(v, ini);
   const difRef = referencia ? diferencias(v, referencia) : 0;
   const busca = q.trim().toLowerCase();
-  const ir = (g: string) => {
-    setPlegadas((p) => ({ ...p, [g]: false }));
-    const el = document.getElementById(`eco-area-${g}`);
-    el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    el?.classList.remove('is-foco');
-    void el?.offsetWidth;
-    el?.classList.add('is-foco');
-  };
   const visibles = AREAS.filter((a) => a.mods.some((m) => m.p.some((p) => !busca || `${p.l} ${p.d ?? ''} ${m.l} ${a.l}`.toLowerCase().includes(busca))));
+  const pestanas: PestanaGoo[] = AREAS.map((a) => {
+    const ks = clavesDe(a.mods);
+    const cambios = ks.some((k) => !!v[k] !== !!ini[k]);
+    return { valor: a.g, etiqueta: a.l, icono: a.ico, color: a.c, contador: `${encendidos(v, ks)}/${a.n}`, aviso: cambios ? 'warn' : undefined };
+  });
 
   return (
     <div className="eco-gu-perm">
-      <div className="eco-gu-perm__bar">
+      <div className="eco-gu-perm__tools" role="search">
         <div className="ck-search eco-gu-perm__search">
           <Icono n="search" />
           <input type="search" className="ck-input" placeholder="Buscar un permiso…" aria-label="Buscar permiso" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <span className="eco-gu-perm__count" aria-live="polite">
           <b>{on}</b> de {TOTAL} activos
-          {dif > 0 && <> · <span className="is-cambio">{dif} cambio(s) sin guardar</span></>}
-          {referencia && !dif && <> · {difRef ? `${difRef} distinto(s) de su plantilla` : 'igual a su plantilla'}</>}
+          {dif > 0 && <span className="is-cambio">{dif} sin guardar</span>}
+          {referencia && !dif && <span>{difRef ? `${difRef} distinto(s) de su plantilla` : 'igual a su plantilla'}</span>}
         </span>
         {plantillas && (
           <div className="eco-gu-perm__tpl">
@@ -62,28 +61,21 @@ export function EditorPermisos({ v, ini, onCambiar, referencia, plantillas, rolI
           </div>
         )}
         <div className="eco-gu-perm__all">
-          <Boton tamano="sm" onClick={() => poner(todas, true)}>Todo</Boton>
-          <Boton tamano="sm" onClick={() => poner(todas, false)}>Nada</Boton>
+          <Boton tamano="sm" icono="check-check" onClick={() => poner(todas, true)}>Todo</Boton>
+          <Boton tamano="sm" icono="x" onClick={() => poner(todas, false)}>Nada</Boton>
         </div>
-        <nav className="eco-gu-anav" aria-label="Áreas de permisos">
-          {AREAS.map((a) => {
-            const ks = clavesDe(a.mods);
-            const n = encendidos(v, ks);
-            const c = ks.filter((k) => !!v[k] !== !!ini[k]).length;
-            return (
-              <button key={a.g} type="button" className={`eco-gu-anav__chip${c ? ' is-cambio' : ''}${visibles.includes(a) ? '' : ' is-vacia'}`}
-                style={{ ['--ac' as string]: a.c, ['--p' as string]: a.n ? Math.round((n * 100) / a.n) : 0 }} title={`${a.l} · ${a.d}`} onClick={() => ir(a.g)}>
-                <span className="eco-gu-anav__ring"><span><Icono n={a.ico} /></span></span>
-                <span className="eco-gu-anav__t"><b>{a.l}</b><small>{n === 0 ? 'Sin acceso' : `${n}/${a.n}`}</small></span>
-              </button>
-            );
-          })}
-        </nav>
       </div>
-      {AREAS.map((a, i) => (
-        <Area key={a.g} a={a} i={i} v={v} ini={ini} q={busca} plegada={!!plegadas[a.g]} onPlegar={() => setPlegadas((p) => ({ ...p, [a.g]: !p[a.g] }))} onPoner={poner} />
-      ))}
-      {!visibles.length && <Vacio icono="search-x" titulo="Ningún permiso coincide con la búsqueda." />}
+
+      {busca ? (
+        <div className="eco-gu-perm__res">
+          <p className="ck-hint"><Icono n="search" /> {visibles.length ? `Coincidencias en ${visibles.length} área(s)` : ''}</p>
+          {visibles.map((a) => <Area key={a.g} a={a} v={v} ini={ini} q={busca} onPoner={poner} titulo />)}
+          {!visibles.length && <Vacio icono="search-x" titulo="Ningún permiso coincide con la búsqueda." />}
+        </div>
+      ) : (
+        <PestanasGoo pestanas={pestanas} activa={area} onCambiar={setArea} etiqueta="Áreas de permisos" className="eco-gu-perm__tabs"
+          paneles={Object.fromEntries(AREAS.map((a) => [a.g, <Area key={a.g} a={a} v={v} ini={ini} q="" onPoner={poner} />]))} />
+      )}
     </div>
   );
 }

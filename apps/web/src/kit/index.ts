@@ -21,3 +21,4 @@ export { IconoEmoji, IconoLucide, emojiANombre, existeIcono, htmlIcono } from '.
 export { Ilustracion, GrupoGlow, hidratarIconos, useHidratarIconos } from './modernos';
 export { aplicarTemaChart, colores as coloresChart, conAlfa } from './temaChart';
 export { Entrada, AreaTexto } from './campos';
+export { Alternar, type OpcionAlt } from './Alternar';

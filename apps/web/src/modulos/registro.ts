@@ -1,5 +1,4 @@
 import { createElement, lazy, type ComponentType } from 'react';
-import { Navigate } from 'react-router-dom';
 import type { PermisoPedido } from '@ecovita/shared';
 import { estadoVista, precargar } from '@/lib/consulta';
 import * as pac from './pacientes/api';
@@ -114,13 +113,6 @@ export const MODULOS: Modulo[] = [
       precargar(claveLista(f), () => listarUsuarios(f));
     },
     Pagina: cargar(() => import('./usuarios/PaginaUsuarios'), 'PaginaUsuarios'),
-  },
-  {
-    // Dirección del CRM (papelera-usuarios.php): ahora es una pestaña de Gestión de usuarios
-    clave: 'papelera-usuarios',
-    ruta: '/papelera-usuarios',
-    soloSuperadmin: true,
-    Pagina: () => createElement(Navigate, { to: '/gestionar-usuarios?tab=papelera', replace: true }),
   },
   {
     clave: 'kit',

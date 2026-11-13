@@ -97,3 +97,12 @@ Propio del módulo (acento `#4338ca`): tarjetas del pulso, etiqueta del rol, se�
 ## Notas para soporte
 - Las acciones sobre una cuenta viven en `modulos/perfil/admin.ts` y las comparten esta pantalla y el perfil de otra persona.
 - Después de cualquier cambio se llama `invalidar('/api/usuarios')`: refresca la lista y los perfiles abiertos.
+
+## usuarios-4 · rediseño pedido por Carlos
+- **Editor de permisos en tres capas**: barra de filtros (buscar, conteo, aplicar plantilla, Todo / Nada) → pestañas
+  líquidas por área (con su color, avance «n/total» y aviso de cambios sin guardar) → el área elegida, con cabecera plana y
+  las tarjetas de sus módulos. Sin cajas dentro de cajas. Al buscar, salen todas las áreas que coinciden.
+- **«Permisos por defecto»**: roles, editor y barra de guardar como secciones separadas (la barra queda fija abajo).
+- **Se quitó la pestaña Papelera**: lo que se borra va a la **Papelera general** (módulo `papelera`, que en el CRM ya incluye
+  usuarios). «Mover a la papelera» sigue en el menú de cada fila; la API de la papelera de usuarios queda para cuando se
+  migre el módulo Papelera.
