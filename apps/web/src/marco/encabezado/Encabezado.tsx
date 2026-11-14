@@ -12,6 +12,7 @@ import { Buscador, registrarReciente, type Accion } from './Buscador';
 import { BotonCuenta } from '../cuenta/Cuenta';
 import { Notificaciones } from './Notificaciones';
 import { tituloPestana } from '../marca';
+import { urlCrm } from '@/lib/crm';
 import { abrirAtajos } from '../barra/Atajos';
 import { Personalizar } from './Personalizar';
 
@@ -88,6 +89,17 @@ export function Encabezado() {
       ...(puede('puede_crear_citas')
         ? [{ key: 'a-cita', label: 'Nueva cita', icon: 'calendar-plus', kw: 'agendar crear cita', run: nuevaCita }]
         : []),
+      // Documentos médicos: mientras Recetas, Órdenes y Certificados no se migran, se crean en el CRM actual (otra pestaña)
+      ...(puede('puede_crear_indicaciones')
+        ? [
+            { key: 'a-receta', label: 'Nueva receta', icon: 'pill', kw: 'receta prescribir medicamento crear', run: () => enCrm('indicaciones?nueva=receta') },
+            { key: 'a-orden', label: 'Nueva orden de estudio o laboratorio', icon: 'clipboard-list', kw: 'orden estudio imagen laboratorio analisis crear', run: () => enCrm('indicaciones?nueva=1') },
+            { key: 'a-ref', label: 'Nuevo referimiento', icon: 'send', kw: 'referimiento interconsulta referir referencia crear', run: () => enCrm('indicaciones?nueva=1') },
+          ]
+        : []),
+      ...(puede('puede_crear_certificados')
+        ? [{ key: 'a-cert', label: 'Nuevo certificado', icon: 'scroll-text', kw: 'certificado medico crear emitir', run: () => enCrm('certificados?modo=nuevo') }]
+        : []),
       { key: 'a-tema', label: 'Cambiar tema claro / oscuro', icon: 'sun-moon', kw: 'oscuro claro dark modo', run: alternarTema },
       { key: 'a-menu', label: 'Fijar o soltar el menú lateral', icon: 'panel-left', kw: 'sidebar menu fijar', run: alternarFijado },
       { key: 'a-atajo', label: 'Atajos de teclado', icon: 'keyboard', kw: 'teclas atajos shortcuts', run: abrirAtajos },
@@ -146,4 +158,10 @@ export function Encabezado() {
       </div>
     </header>
   );
+}
+
+/** Abre una pantalla del CRM actual en otra pestaña (acciones de módulos que aún no se migran). */
+function enCrm(ruta: string) {
+  const u = urlCrm(ruta);
+  if (u) window.open(u, '_blank', 'noopener');
 }
