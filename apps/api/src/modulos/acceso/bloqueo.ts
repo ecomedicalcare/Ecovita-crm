@@ -1,31 +1,29 @@
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+import { ej, num } from '@/lib/pg';
 import { avisarUsuario } from './correo';
 import { politica } from './politica';
 import { segLog, type Peticion } from './registro';
 
 /**
  * Suma un fallo a la cuenta y la bloquea al llegar al máximo de la política = auth_sumar_fallo() de auth.php:
- * mismo contador (admin_users.intentos_fallidos / bloqueado_hasta, compartido con el CRM), anota «cuenta_bloqueada» y
+ * mismo contador (seguridad.usuarios.intentos_fallidos / bloqueado_hasta), anota «cuenta_bloqueada» y
  * avisa al usuario por correo como mucho una vez por hora. Devuelve true si la cuenta quedó bloqueada con este fallo.
  */
 export async function sumarFallo(uid: number, intentosActuales: number, p: Peticion): Promise<boolean> {
   const pol = await politica();
   const intentos = intentosActuales + 1;
   const bloquear = intentos >= pol.maxIntentos;
-  await sequelize().query(
-    `UPDATE admin_users SET intentos_fallidos = :intentos, bloqueado_hasta = ${bloquear ? 'DATE_ADD(NOW(), INTERVAL :seg SECOND)' : 'NULL'} WHERE id = :uid`,
-    { replacements: { intentos, seg: pol.bloqueoSeg, uid } },
+  await ej(
+    `UPDATE seguridad.usuarios SET intentos_fallidos = :intentos, bloqueado_hasta = ${bloquear ? 'now() + make_interval(secs => :seg)' : 'NULL'} WHERE id = :uid`,
+    bloquear ? { intentos, seg: pol.bloqueoSeg, uid } : { intentos, uid },
   );
   if (!bloquear) return false;
 
   let yaAvisado = 0;
   try {
-    const [f] = await sequelize().query<{ n: number | string }>(
-      "SELECT COUNT(*) AS n FROM activity_logs WHERE admin_user_id = :uid AND accion = 'cuenta_bloqueada' AND fecha_registro > NOW() - INTERVAL 1 HOUR",
-      { type: QueryTypes.SELECT, replacements: { uid } },
+    yaAvisado = await num(
+      "SELECT count(*) FROM sistema.auditoria WHERE usuario_id = :uid AND accion = 'cuenta_bloqueada' AND creado_en > now() - interval '1 hour'",
+      { uid },
     );
-    yaAvisado = Number(f?.n ?? 0);
   } catch {
     /* sin tabla: se avisa */
   }
@@ -44,4 +42,4 @@ export const minutosRestantes = (hasta: Date | null) => (hasta ? Math.max(1, Mat
 
 /** Limpia el contador de la cuenta (contraseña o código correctos). */
 export const limpiarFallos = (uid: number) =>
-  sequelize().query('UPDATE admin_users SET intentos_fallidos = 0, bloqueado_hasta = NULL WHERE id = :uid', { replacements: { uid } });
+  ej('UPDATE seguridad.usuarios SET intentos_fallidos = 0, bloqueado_hasta = NULL WHERE id = :uid', { uid });

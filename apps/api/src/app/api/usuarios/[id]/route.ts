@@ -1,8 +1,6 @@
 import { datosUsuarioSchema } from '@ecovita/shared';
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
 import { HttpError, json } from '@/lib/http';
-import { columnaExiste } from '@/modulos/acceso/columnas';
+import { uno } from '@/lib/pg';
 import { cfgNum } from '@/modulos/acceso/config';
 import { actualizarDe } from '@/modulos/perfil/admin';
 import { leerPerfil } from '@/modulos/perfil/leer';
@@ -16,11 +14,8 @@ export const runtime = 'nodejs';
 export const GET = rutaAdmin(async (_req, { id }) => {
   const d = await leerPerfil(id);
   if (!d) throw new HttpError(404, 'Usuario no encontrado.', 'no_encontrado');
-  const conLimite = await columnaExiste('admin_users', 'max_sesiones');
-  const [f] = conLimite
-    ? await sequelize().query<{ m: number | null }>('SELECT max_sesiones AS m FROM admin_users WHERE id = :id', { type: QueryTypes.SELECT, replacements: { id } })
-    : [];
-  d.admin = { limiteCuenta: f && f.m !== null ? Number(f.m) : null, limiteDefecto: await cfgNum('seg_sesiones_default', 0, 0, 10), conLimite, eco: d.usuario.rol === 'superadmin' || !!(await permisosDe(id)).puede_usar_eco };
+  const f = await uno<{ m: number | null }>('SELECT max_sesiones AS m FROM seguridad.usuarios WHERE id = :id', { id });
+  d.admin = { limiteCuenta: f && f.m !== null ? Number(f.m) : null, limiteDefecto: await cfgNum('seg_sesiones_default', 0, 0, 10), conLimite: true, eco: d.usuario.rol === 'superadmin' || !!(await permisosDe(id)).puede_usar_eco };
   return json(d, { headers: { 'Cache-Control': 'no-store, private' } });
 });
 

@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+
+import { uno } from '@/lib/pg';
 import { env } from '@/lib/env';
 import { cfgNum, cfgTexto } from './config';
 import { politica } from './politica';
@@ -76,10 +76,7 @@ export async function enviarCorreo(
 export async function avisarUsuario(uid: number, asunto: string, titulo: string, parrafos: string[], p: Peticion) {
   try {
     if (!(await politica()).avisarCambios) return;
-    const [u] = await sequelize().query<{ email: string; nombre: string }>('SELECT email, nombre_completo AS nombre FROM admin_users WHERE id = :uid', {
-      type: QueryTypes.SELECT,
-      replacements: { uid },
-    });
+    const u = await uno<{ email: string; nombre: string }>('SELECT email, nombre FROM seguridad.usuarios WHERE id = :uid', { uid });
     if (!u) return;
     const fecha = new Intl.DateTimeFormat('es-DO', { timeZone: 'America/Santo_Domingo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date());
     await enviarCorreo(u.email, u.nombre ?? '', asunto, titulo, [

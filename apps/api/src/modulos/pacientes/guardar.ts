@@ -1,19 +1,18 @@
-import { QueryTypes } from 'sequelize';
 import type { DatosFormPaciente, PacienteEditar, RespuestaGuardarPaciente } from '@ecovita/shared';
-import { sequelize } from '@/lib/db';
+import { ej, tx, uno as fila, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { buscarDuplicados, mensajeDup } from './duplicados';
-import { hayColumna, hayTabla, uno } from './filtros';
+import { uno } from './filtros';
 
 /**
  * crear_paciente / crear_paciente_ajax / editar_paciente (pacientes-actions.php). Mismas reglas: nombre y apellido
  * obligatorios, «Sin documento» borra cédula y pasaporte, el documento repetido bloquea y el nombre repetido pide
  * confirmar, código PAC-AAAA-NNNNN, menor de edad con tutor (por la fecha, o marcado sin fecha), la cita de origen queda
  * vinculada, y en la edición los datos clínicos van a su historia clínica. Mejora: el código se calcula dentro de una
- * transacción con bloqueo, así dos altas a la vez no reciben el mismo.
+ * transacción con un candado (pg_advisory_xact_lock), así dos altas a la vez no reciben el mismo.
  */
-const q = (sql: string, r: Record<string, unknown>, t?: unknown) => sequelize().query(sql, { replacements: r, transaction: t as never });
+const q = (sql: string, r: Record<string, unknown>, c?: Cliente) => ej(sql, r, c);
 const nulo = (v: string) => (v.trim() === '' ? null : v.trim());
 
 function edadAnios(fn: string): number | null {
@@ -36,13 +35,12 @@ function base(d: DatosFormPaciente) {
 }
 
 /** pmGuardarMenorDoc: documento, menor de edad y tutor (si es adulto, el tutor se borra). */
-async function menorDoc(id: number, d: DatosFormPaciente, t?: unknown) {
-  if (!(await hayColumna('pacientes', 'es_menor'))) return;
+async function menorDoc(id: number, d: DatosFormPaciente, t?: Cliente) {
   const e = edadAnios(d.fechaNacimiento);
   const menor = e !== null ? e < 18 : d.esMenor;
   await q(
-    `UPDATE pacientes SET sin_documento = :sd, es_menor = :m, tutor_nombre = :tn, tutor_parentesco = :tp, tutor_cedula = :tc, tutor_telefono = :tt WHERE id = :id`,
-    { sd: d.docTipo === 'ninguno' ? 1 : 0, m: menor ? 1 : 0, tn: menor ? nulo(d.tutorNombre) : null, tp: menor ? nulo(d.tutorParentesco) : null,
+    `UPDATE clinico.pacientes SET sin_documento = :sd, es_menor = :m, tutor_nombre = :tn, tutor_parentesco = :tp, tutor_cedula = :tc, tutor_telefono = :tt WHERE id = :id`,
+    { sd: d.docTipo === 'ninguno', m: menor, tn: menor ? nulo(d.tutorNombre) : null, tp: menor ? nulo(d.tutorParentesco) : null,
       tc: menor ? nulo(d.tutorCedula) : null, tt: menor ? nulo(d.tutorTelefono) : null, id },
     t,
   );
@@ -55,21 +53,23 @@ export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincu
   let id = 0;
   let codigo = '';
   try {
-    await sequelize().transaction(async (t) => {
-      const [r] = (await sequelize().query(
-        `SELECT CONCAT('PAC-', YEAR(CURDATE()), '-') AS pre,
-                IFNULL(MAX(CAST(SUBSTRING_INDEX(codigo, '-', -1) AS UNSIGNED)), 0) + 1 AS n
-           FROM pacientes WHERE codigo LIKE CONCAT('PAC-', YEAR(CURDATE()), '-%') FOR UPDATE`,
-        { type: QueryTypes.SELECT, transaction: t },
-      )) as { pre: string; n: number }[];
+    await tx(async (t) => {
+      // Candado de la transacción: dos altas a la vez esperan su turno para el correlativo (cuenta también la papelera)
+      await t.query("SELECT pg_advisory_xact_lock(hashtext('clinico.pacientes.codigo'))");
+      const r = await fila<{ pre: string; n: number }>(
+        `SELECT 'PAC-' || extract(year FROM current_date)::int || '-' AS pre,
+                coalesce(max(nullif(regexp_replace(split_part(codigo, '-', 3), '\\D', '', 'g'), '')::int), 0) + 1 AS n
+           FROM clinico.pacientes WHERE codigo LIKE 'PAC-' || extract(year FROM current_date)::int || '-%'`,
+        {}, t,
+      );
       codigo = `${r!.pre}${String(r!.n).padStart(5, '0')}`;
-      const [ins] = (await q(
-        `INSERT INTO pacientes (codigo, nombre, apellido, sexo, cedula, pasaporte, fecha_nacimiento, nacionalidad, telefono, telefono2, email, direccion, notas, creado_por, empresa_id)
-         VALUES (:codigo, :nombre, :apellido, :sexo, :cedula, :pasaporte, :fn, :nac, :tel, :tel2, :email, :dir, :notas, :yo, :emp)`,
+      const ins = await fila<{ id: number }>(
+        `INSERT INTO clinico.pacientes (codigo, nombre, apellido, sexo, cedula, pasaporte, fecha_nacimiento, nacionalidad, telefono, telefono2, email, direccion, notas, creado_por, empresa_id)
+         VALUES (:codigo, :nombre, :apellido, :sexo, :cedula, :pasaporte, :fn, :nac, :tel, :tel2, :email, :dir, :notas, :yo, :emp) RETURNING id`,
         { ...b, codigo, yo },
         t,
-      )) as unknown as [number, unknown];
-      id = Number(ins);
+      );
+      id = Number(ins!.id);
       await menorDoc(id, d, t);
     });
   } catch (e) {
@@ -78,15 +78,15 @@ export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincu
   }
   const nombre = `${d.nombre} ${d.apellido}`;
   await registrarLog(yo, 'crear', 'pacientes', `Paciente ${nombre} (id=${id})${dup.existe ? ` — creado pese a posible duplicado de #${dup.coincidencias[0]!.id}` : ''}`, p, { referencia: id });
-  if (d.fromCita && puedeVincular && (await hayColumna('citas', 'paciente_id'))) {
-    const [, m] = (await q('UPDATE citas SET paciente_id = :id WHERE id = :c AND (paciente_id IS NULL OR paciente_id = 0)', { id, c: d.fromCita })) as [unknown, { affectedRows?: number }];
-    if (m?.affectedRows) await registrarLog(yo, 'vincular_cita', 'pacientes', `Paciente id=${id} vinculado a la cita #${d.fromCita}`, p, { referencia: id });
+  if (d.fromCita && puedeVincular) {
+    const m = await q('UPDATE agenda.citas SET paciente_id = :id WHERE id = :c AND paciente_id IS NULL AND deleted_at IS NULL', { id, c: d.fromCita });
+    if (m) await registrarLog(yo, 'vincular_cita', 'pacientes', `Paciente id=${id} vinculado a la cita #${d.fromCita}`, p, { referencia: id });
   }
   return { success: true, id, codigo, nombreCompleto: nombre, mensaje: `Paciente ${nombre} registrado correctamente.` };
 }
 
 export async function editarPaciente(yo: number, id: number, d: DatosFormPaciente, p: Peticion): Promise<RespuestaGuardarPaciente> {
-  const actual = await uno<{ id: number; codigo: string | null }>('SELECT id, codigo FROM pacientes WHERE id = :id', { id });
+  const actual = await uno<{ id: number; codigo: string | null }>('SELECT id, codigo FROM clinico.pacientes WHERE id = :id AND deleted_at IS NULL', { id });
   if (!actual) return { success: false, error: 'El paciente no existe.' };
   const b = base(d);
   if (b.cedula || b.pasaporte) {
@@ -97,21 +97,21 @@ export async function editarPaciente(yo: number, id: number, d: DatosFormPacient
     }
   }
   try {
-    await sequelize().transaction(async (t) => {
+    await tx(async (t) => {
       await q(
-        `UPDATE pacientes SET nombre = :nombre, apellido = :apellido, sexo = :sexo, cedula = :cedula, pasaporte = :pasaporte, fecha_nacimiento = :fn,
-                telefono = :tel, telefono2 = :tel2, email = :email, nacionalidad = :nac, direccion = :dir, notas = :notas, empresa_id = :emp, updated_by = :yo
+        `UPDATE clinico.pacientes SET nombre = :nombre, apellido = :apellido, sexo = :sexo, cedula = :cedula, pasaporte = :pasaporte, fecha_nacimiento = :fn,
+                telefono = :tel, telefono2 = :tel2, email = :email, nacionalidad = :nac, direccion = :dir, notas = :notas, empresa_id = :emp, actualizado_por = :yo
           WHERE id = :id`,
         { ...b, yo, id },
         t,
       );
       await menorDoc(id, d, t);
-      if (await hayTabla('historia_clinica'))
-        await q(
-          `UPDATE historia_clinica SET tipo_sangre = :ts, estado_civil = :ec, ocupacion = :oc, seguro_medico = :sm, numero_poliza = :np WHERE paciente_id = :id ORDER BY id LIMIT 1`,
-          { ts: d.tipoSangre, ec: nulo(d.estadoCivil), oc: nulo(d.ocupacion), sm: nulo(d.seguroMedico), np: nulo(d.numeroPoliza), id },
-          t,
-        );
+      await q(
+        `UPDATE clinico.historias_clinicas SET tipo_sangre = :ts, estado_civil = :ec, ocupacion = :oc, seguro_medico = :sm, numero_poliza = :np, actualizado_por = :yo
+          WHERE id = (SELECT min(id) FROM clinico.historias_clinicas WHERE paciente_id = :id AND deleted_at IS NULL)`,
+        { ts: d.tipoSangre, ec: nulo(d.estadoCivil), oc: nulo(d.ocupacion), sm: nulo(d.seguroMedico), np: nulo(d.numeroPoliza), id, yo },
+        t,
+      );
     });
   } catch (e) {
     console.error('[pacientes] editar', (e as Error).message);
@@ -123,15 +123,14 @@ export async function editarPaciente(yo: number, id: number, d: DatosFormPacient
 
 /** Datos guardados para el formulario de edición. */
 export async function datosEditar(id: number): Promise<PacienteEditar | null> {
-  const menor = await hayColumna('pacientes', 'es_menor');
-  const hc = await hayTabla('historia_clinica');
   const r = await uno<Record<string, string | number | null>>(
-    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.cedula, p.pasaporte, DATE_FORMAT(p.fecha_nacimiento, '%Y-%m-%d') AS fn, p.nacionalidad, p.telefono,
+    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.cedula, p.pasaporte, p.fecha_nacimiento AS fn, p.nacionalidad, p.telefono,
             p.telefono2, p.email, p.direccion, p.notas, p.empresa_id, p.foto,
-            ${menor ? 'p.sin_documento, p.es_menor, p.tutor_nombre, p.tutor_parentesco, p.tutor_cedula, p.tutor_telefono' : '0 AS sin_documento, 0 AS es_menor, NULL AS tutor_nombre, NULL AS tutor_parentesco, NULL AS tutor_cedula, NULL AS tutor_telefono'},
-            ${hc ? 'hc.id AS hc_id, hc.tipo_sangre, hc.estado_civil, hc.ocupacion, hc.seguro_medico, hc.numero_poliza' : 'NULL AS hc_id, NULL AS tipo_sangre, NULL AS estado_civil, NULL AS ocupacion, NULL AS seguro_medico, NULL AS numero_poliza'}
-       FROM pacientes p ${hc ? 'LEFT JOIN historia_clinica hc ON hc.id = (SELECT MIN(id) FROM historia_clinica WHERE paciente_id = p.id)' : ''}
-      WHERE p.id = :id`,
+            p.sin_documento::int AS sin_documento, p.es_menor::int AS es_menor, p.tutor_nombre, p.tutor_parentesco, p.tutor_cedula, p.tutor_telefono,
+            hc.id AS hc_id, hc.tipo_sangre, hc.estado_civil, hc.ocupacion, hc.seguro_medico, hc.numero_poliza
+       FROM clinico.pacientes p
+       LEFT JOIN clinico.historias_clinicas hc ON hc.id = (SELECT min(id) FROM clinico.historias_clinicas WHERE paciente_id = p.id AND deleted_at IS NULL)
+      WHERE p.id = :id AND p.deleted_at IS NULL`,
     { id },
   );
   if (!r) return null;

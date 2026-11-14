@@ -1,43 +1,42 @@
 import type { FiltrosPacientes, RapidoPaciente } from '@ecovita/shared';
-import { COMPLETITUD, FROM, faltan, hayColumna, hayTabla, orden, sel, uno, where } from './filtros';
+import { COMPLETITUD, FROM, faltan, orden, sel, uno, where } from './filtros';
 
 /**
  * Vista rápida (pmDetalle) y exportación a CSV (pmCsv). Las citas se buscan por paciente_id y, para datos antiguos,
  * también por nombre (como el CRM).
  */
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null);
+const EMP = '(SELECT e.nombre FROM ocupacional.empresas e WHERE e.id = p.empresa_id)';
 
 export async function rapido(id: number): Promise<RapidoPaciente | null> {
-  const emp = (await hayTabla('empresas')) ? '(SELECT e.nombre FROM empresas e WHERE e.id = p.empresa_id)' : 'NULL';
-  const foto = (await hayColumna('pacientes', 'foto')) ? 'p.foto' : 'NULL';
   const r = await uno<Record<string, unknown>>(
-    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.cedula, p.pasaporte, DATE_FORMAT(p.fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento,
-            p.telefono, p.email, p.direccion, p.created_at, ${foto} AS foto, TIMESTAMPDIFF(YEAR, p.fecha_nacimiento, CURDATE()) AS edad,
-            hc.id AS hc_id, hc.numero_expediente, hc.seguro_medico, hc.tipo_sangre, ${COMPLETITUD} AS completitud, ${emp} AS empresa
-       ${FROM} WHERE p.id = :id LIMIT 1`,
+    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.cedula, p.pasaporte, p.fecha_nacimiento,
+            p.telefono, p.email, p.direccion, p.creado_en AS created_at, p.foto, extract(year FROM age(current_date, p.fecha_nacimiento))::int AS edad,
+            hc.id AS hc_id, hc.numero_expediente, hc.seguro_medico, hc.tipo_sangre, ${COMPLETITUD} AS completitud, ${EMP} AS empresa
+       ${FROM} WHERE p.id = :id AND p.deleted_at IS NULL LIMIT 1`,
     { id },
   );
   if (!r) return null;
   const nombre = `${String(r.nombre ?? '')} ${String(r.apellido ?? '')}`.trim();
-  const citasCond = (await hayColumna('citas', 'paciente_id')) ? '(paciente_id = :id OR nombre = :nombre)' : 'nombre = :nombre';
-  const cuenta = async (t: string, cond: string) => ((await hayTabla(t)) ? Number((await uno<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t} WHERE ${cond}`, { id, nombre }))?.n ?? 0) : 0);
+  const citasCond = '(paciente_id = :id OR nombre = :nombre) AND deleted_at IS NULL';
+  const cuenta = async (t: string, cond: string) => Number((await uno<{ n: number }>(`SELECT count(*) AS n FROM ${t} WHERE ${cond}`, { id, nombre }))?.n ?? 0);
   const conteos = {
-    citas: (await hayColumna('citas', 'nombre')) || (await hayColumna('citas', 'paciente_id')) ? await cuenta('citas', citasCond) : 0,
-    evaluaciones: await cuenta('evaluaciones_medicas', "paciente_id = :id AND estado <> 'anulado'"),
-    certificados: await cuenta('certificados_medicos', 'paciente_id = :id'),
-    estudios: await cuenta('pacs_estudios', 'paciente_id = :id AND deleted_at IS NULL'),
-    facturas: await cuenta('facturas', 'paciente_id = :id'),
-    documentos: await cuenta('legal_documents_signed', 'patient_id = :id AND deleted_at IS NULL'),
-    notas: await cuenta('notas_evolucion', 'paciente_id = :id AND deleted_at IS NULL'),
+    citas: await cuenta('agenda.citas', citasCond),
+    evaluaciones: await cuenta('clinico.evaluaciones', "paciente_id = :id AND estado <> 'anulado' AND deleted_at IS NULL"),
+    certificados: await cuenta('documentos.certificados', 'paciente_id = :id AND deleted_at IS NULL'),
+    estudios: await cuenta('pacs.estudios', 'paciente_id = :id AND deleted_at IS NULL'),
+    facturas: await cuenta('finanzas.facturas', 'paciente_id = :id AND deleted_at IS NULL'),
+    documentos: await cuenta('documentos.medico_legales', 'paciente_id = :id AND deleted_at IS NULL'),
+    notas: await cuenta('clinico.notas_evolucion', 'paciente_id = :id AND deleted_at IS NULL'),
   };
   const prox = conteos.citas
-    ? await uno<{ estudio: string | null; fecha: Date }>(`SELECT estudio, fecha FROM citas WHERE ${citasCond} AND fecha > NOW() ORDER BY fecha ASC LIMIT 1`, { id, nombre })
+    ? await uno<{ estudio: string | null; fecha: Date }>(`SELECT estudio, fecha FROM agenda.citas WHERE ${citasCond} AND fecha > now() ORDER BY fecha ASC LIMIT 1`, { id, nombre })
     : undefined;
-  const saldo = (await hayTabla('facturas'))
-    ? Number((await uno<{ s: number }>("SELECT COALESCE(SUM(saldo),0) AS s FROM facturas WHERE paciente_id = :id AND estado IN ('emitida','parcial') AND saldo > 0", { id }))?.s ?? 0)
-    : 0;
-  const alergias = r.hc_id && (await hayTabla('hc_alergias'))
-    ? await sel<{ agente: string; severidad: string }>("SELECT agente, severidad FROM hc_alergias WHERE historia_clinica_id = :h ORDER BY FIELD(severidad,'anafilaxia','severa','moderada','leve') LIMIT 8", { h: r.hc_id })
+  const saldo = Number((await uno<{ s: number }>("SELECT coalesce(sum(saldo),0) AS s FROM finanzas.facturas WHERE paciente_id = :id AND estado IN ('emitida','parcial') AND saldo > 0 AND deleted_at IS NULL", { id }))?.s ?? 0);
+  const alergias = r.hc_id
+    ? await sel<{ agente: string; severidad: string }>(
+        `SELECT agente, severidad FROM clinico.hc_alergias WHERE historia_clinica_id = :h AND deleted_at IS NULL
+          ORDER BY coalesce(array_position(ARRAY['anafilaxia','severa','moderada','leve'], severidad::text), 0) LIMIT 8`, { h: r.hc_id })
     : [];
   const conFecha = !!r.fecha_nacimiento && !String(r.fecha_nacimiento).startsWith('0000');
   return {
@@ -53,11 +52,10 @@ export async function rapido(id: number): Promise<RapidoPaciente | null> {
 /** CSV del filtro actual (separado por «;», con BOM para que Excel lea los acentos y sin fórmulas inyectadas). */
 export async function csv(f: FiltrosPacientes): Promise<string> {
   const w = await where(f);
-  const emp = (await hayTabla('empresas')) ? '(SELECT e.nombre FROM empresas e WHERE e.id = p.empresa_id)' : 'NULL';
   const filas = await sel<Record<string, unknown>>(
-    `SELECT p.codigo, p.nombre, p.apellido, p.sexo, DATE_FORMAT(p.fecha_nacimiento, '%Y-%m-%d') AS fn, TIMESTAMPDIFF(YEAR, p.fecha_nacimiento, CURDATE()) AS edad,
-            p.cedula, p.pasaporte, p.nacionalidad, p.telefono, p.email, p.direccion, hc.numero_expediente, hc.seguro_medico, hc.tipo_sangre, ${emp} AS empresa,
-            ${COMPLETITUD} AS completitud, DATE_FORMAT(p.created_at, '%Y-%m-%d %H:%i:%s') AS alta
+    `SELECT p.codigo, p.nombre, p.apellido, p.sexo, p.fecha_nacimiento AS fn, extract(year FROM age(current_date, p.fecha_nacimiento))::int AS edad,
+            p.cedula, p.pasaporte, p.nacionalidad, p.telefono, p.email, p.direccion, hc.numero_expediente, hc.seguro_medico, hc.tipo_sangre, ${EMP} AS empresa,
+            ${COMPLETITUD} AS completitud, to_char(p.creado_en, 'YYYY-MM-DD HH24:MI:SS') AS alta
        ${FROM} ${w.sql} ORDER BY ${orden(f.orden)}`,
     w.r,
   );

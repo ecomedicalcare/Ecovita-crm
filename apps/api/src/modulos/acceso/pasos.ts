@@ -1,7 +1,5 @@
-import { QueryTypes } from 'sequelize';
 import type { PasosObligatorios } from '@ecovita/shared';
-import { sequelize } from '@/lib/db';
-import { opcionales } from './columnas';
+import { uno } from '@/lib/pg';
 import { dosFaRequerido, politica } from './politica';
 
 /**
@@ -12,10 +10,9 @@ import { dosFaRequerido, politica } from './politica';
  */
 export async function pasosDe(uid: number): Promise<PasosObligatorios> {
   const pol = await politica();
-  const extra = await opcionales(['last_password_change']);
-  const [u] = await sequelize().query<{ rol: string; cpw: number; dosfa: number; last_password_change: Date | null }>(
-    `SELECT rol, requiere_cambio_password AS cpw, two_factor_enabled AS dosfa, ${extra} FROM admin_users WHERE id = :uid`,
-    { type: QueryTypes.SELECT, replacements: { uid } },
+  const u = await uno<{ rol: string; cpw: number; dosfa: number; last_password_change: Date | null }>(
+    'SELECT rol, requiere_cambio_password::int AS cpw, dosfa_activo::int AS dosfa, password_cambiado_en AS last_password_change FROM seguridad.usuarios WHERE id = :uid',
+    { uid },
   );
   if (!u) return { cambiarPassword: null, configurar2fa: false };
   let cambiarPassword: PasosObligatorios['cambiarPassword'] = null;

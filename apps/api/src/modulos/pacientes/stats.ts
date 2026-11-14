@@ -1,9 +1,9 @@
 import type { OpcionesPacientes, PulsoPacientes, StatsPacientes } from '@ecovita/shared';
-import { COMPLETITUD, FROM, hayTabla, sel, uno } from './filtros';
+import { COMPLETITUD, FROM, sel, uno } from './filtros';
 
 /**
  * Pulso y análisis de Pacientes = pmStats + pmSerieAltas + pmPulso. Las fechas de los periodos se calculan con el «hoy»
- * de la base (misma zona que los datos), no con el reloj del servidor.
+ * de la base (zona de Santo Domingo), no con el reloj del servidor.
  */
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const n = (v: unknown) => Number(v ?? 0);
@@ -25,7 +25,7 @@ async function serieAltas(periodo: string, activos: number, hoy: string) {
       altas.push(0);
     }
     const filas = await sel<{ l: string; c: number }>(
-      "SELECT DATE_FORMAT(DATE_SUB(DATE(created_at), INTERVAL WEEKDAY(created_at) DAY), '%Y-%m-%d') AS l, COUNT(*) AS c FROM pacientes WHERE activo = 1 AND created_at >= :desde GROUP BY l",
+      "SELECT to_char(date_trunc('week', creado_en), 'YYYY-MM-DD') AS l, count(*) AS c FROM clinico.pacientes WHERE activo AND deleted_at IS NULL AND creado_en >= :desde::date GROUP BY l",
       { desde: ymd(ini) },
     );
     for (const f of filas) if (idx.has(f.l)) altas[idx.get(f.l)!]! += n(f.c);
@@ -39,7 +39,7 @@ async function serieAltas(periodo: string, activos: number, hoy: string) {
       altas.push(0);
     }
     const desde = `${[...idx.keys()][0]}-01`;
-    for (const f of await sel<{ b: string; c: number }>("SELECT DATE_FORMAT(created_at, '%Y-%m') AS b, COUNT(*) AS c FROM pacientes WHERE activo = 1 AND created_at >= :desde GROUP BY b", { desde })) {
+    for (const f of await sel<{ b: string; c: number }>("SELECT to_char(creado_en, 'YYYY-MM') AS b, count(*) AS c FROM clinico.pacientes WHERE activo AND deleted_at IS NULL AND creado_en >= :desde::date GROUP BY b", { desde })) {
       if (idx.has(f.b)) altas[idx.get(f.b)!] = n(f.c);
     }
   }
@@ -52,36 +52,29 @@ async function serieAltas(periodo: string, activos: number, hoy: string) {
 
 export async function statsPacientes(periodo: string): Promise<StatsPacientes> {
   const p = ['12s', '6m', '12m'].includes(periodo) ? periodo : '12s';
-  const hoy = (await uno<{ h: string }>("SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS h"))?.h ?? ymd(new Date());
-  const b = await uno<Record<string, unknown>>(`SELECT COUNT(*) AS activos, SUM(hc.id IS NOT NULL) AS con_hc,
-      SUM(p.created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')) AS mes,
-      SUM(p.created_at >= DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01') AND p.created_at < DATE_FORMAT(CURDATE(), '%Y-%m-01')) AS mes_ant,
-      SUM(DATE(p.created_at) = CURDATE()) AS hoy, SUM(p.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)) AS n30,
-      AVG(${COMPLETITUD}) AS comp, SUM(${COMPLETITUD} < 70) AS inc ${FROM} WHERE p.activo = 1`);
+  const hoy = (await uno<{ h: string }>("SELECT to_char(current_date, 'YYYY-MM-DD') AS h"))?.h ?? ymd(new Date());
+  const b = await uno<Record<string, unknown>>(`SELECT count(*) AS activos, count(*) FILTER (WHERE hc.id IS NOT NULL) AS con_hc,
+      count(*) FILTER (WHERE p.creado_en >= date_trunc('month', current_date)) AS mes,
+      count(*) FILTER (WHERE p.creado_en >= date_trunc('month', current_date) - interval '1 month' AND p.creado_en < date_trunc('month', current_date)) AS mes_ant,
+      count(*) FILTER (WHERE p.creado_en::date = current_date) AS hoy, count(*) FILTER (WHERE p.creado_en >= now() - interval '30 days') AS n30,
+      avg(${COMPLETITUD}) AS comp, count(*) FILTER (WHERE ${COMPLETITUD} < 70) AS inc ${FROM} WHERE p.activo AND p.deleted_at IS NULL`);
   const activos = n(b?.activos);
   const conHc = n(b?.con_hc);
   const at = { saldoN: 0, saldoMonto: 0, estudiosN: 0, certPorVencer: 0, alergiasCriticas: 0 };
-  if (await hayTabla('facturas')) {
-    const r = await uno<{ n: number; m: number }>("SELECT COUNT(DISTINCT paciente_id) AS n, COALESCE(SUM(saldo),0) AS m FROM facturas WHERE estado IN ('emitida','parcial') AND saldo > 0");
-    (at.saldoN = n(r?.n)), (at.saldoMonto = Math.round(n(r?.m) * 100) / 100);
-  }
-  if (await hayTabla('pacs_estudios')) at.estudiosN = n((await uno<{ n: number }>("SELECT COUNT(DISTINCT paciente_id) AS n FROM pacs_estudios WHERE estado IN ('solicitado','en_proceso') AND deleted_at IS NULL"))?.n);
-  if (await hayTabla('certificados_medicos')) {
-    at.certPorVencer = n((await uno<{ n: number }>("SELECT COUNT(DISTINCT paciente_id) AS n FROM certificados_medicos WHERE estado = 'activo' AND fecha_vencimiento BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 15 DAY)"))?.n);
-  }
-  if (await hayTabla('hc_alergias')) {
-    at.alergiasCriticas = n((await uno<{ n: number }>(`SELECT COUNT(DISTINCT hc.paciente_id) AS n FROM hc_alergias a JOIN historia_clinica hc ON hc.id = a.historia_clinica_id
-      JOIN pacientes p ON p.id = hc.paciente_id AND p.activo = 1 WHERE a.severidad IN ('severa','anafilaxia')`))?.n);
-  }
+  const r = await uno<{ n: number; m: number }>("SELECT count(DISTINCT paciente_id) AS n, coalesce(sum(saldo),0) AS m FROM finanzas.facturas WHERE estado IN ('emitida','parcial') AND saldo > 0 AND deleted_at IS NULL");
+  (at.saldoN = n(r?.n)), (at.saldoMonto = Math.round(n(r?.m) * 100) / 100);
+  at.estudiosN = n((await uno<{ n: number }>("SELECT count(DISTINCT paciente_id) AS n FROM pacs.estudios WHERE estado IN ('solicitado','en_proceso') AND deleted_at IS NULL"))?.n);
+  at.certPorVencer = n((await uno<{ n: number }>("SELECT count(DISTINCT paciente_id) AS n FROM documentos.certificados WHERE estado = 'activo' AND deleted_at IS NULL AND fecha_vencimiento BETWEEN current_date AND current_date + 15"))?.n);
+  at.alergiasCriticas = n((await uno<{ n: number }>(`SELECT count(DISTINCT hc.paciente_id) AS n FROM clinico.hc_alergias a JOIN clinico.historias_clinicas hc ON hc.id = a.historia_clinica_id
+    JOIN clinico.pacientes p ON p.id = hc.paciente_id AND p.activo AND p.deleted_at IS NULL WHERE a.severidad IN ('severa','anafilaxia') AND a.deleted_at IS NULL`))?.n);
   // Pirámide edad × sexo
   const bandas = ['0-12', '13-17', '18-29', '30-44', '45-59', '60+', 'nd'];
   const es: Record<'M' | 'F' | 'Otro', number[]> = { M: Array(7).fill(0), F: Array(7).fill(0), Otro: Array(7).fill(0) };
   for (const r of await sel<{ banda: string; sexo: string; c: number }>(`SELECT CASE
-      WHEN p.fecha_nacimiento IS NULL OR p.fecha_nacimiento = '0000-00-00' THEN 'nd'
-      WHEN TIMESTAMPDIFF(YEAR,p.fecha_nacimiento,CURDATE()) <= 12 THEN '0-12' WHEN TIMESTAMPDIFF(YEAR,p.fecha_nacimiento,CURDATE()) <= 17 THEN '13-17'
-      WHEN TIMESTAMPDIFF(YEAR,p.fecha_nacimiento,CURDATE()) <= 29 THEN '18-29' WHEN TIMESTAMPDIFF(YEAR,p.fecha_nacimiento,CURDATE()) <= 44 THEN '30-44'
-      WHEN TIMESTAMPDIFF(YEAR,p.fecha_nacimiento,CURDATE()) <= 59 THEN '45-59' ELSE '60+' END AS banda,
-      COALESCE(NULLIF(p.sexo,''),'Otro') AS sexo, COUNT(*) AS c FROM pacientes p WHERE p.activo = 1 GROUP BY banda, sexo`)) {
+      WHEN e IS NULL THEN 'nd' WHEN e <= 12 THEN '0-12' WHEN e <= 17 THEN '13-17' WHEN e <= 29 THEN '18-29' WHEN e <= 44 THEN '30-44'
+      WHEN e <= 59 THEN '45-59' ELSE '60+' END AS banda, sexo, count(*) AS c
+      FROM (SELECT extract(year FROM age(current_date, p.fecha_nacimiento)) AS e, coalesce(nullif(p.sexo,''),'Otro') AS sexo
+              FROM clinico.pacientes p WHERE p.activo AND p.deleted_at IS NULL) x GROUP BY banda, sexo`)) {
     const sx = r.sexo === 'M' || r.sexo === 'F' ? r.sexo : 'Otro';
     es[sx][bandas.indexOf(r.banda)]! += n(r.c);
   }
@@ -89,14 +82,14 @@ export async function statsPacientes(periodo: string): Promise<StatsPacientes> {
   const seguros: { nombre: string; c: number }[] = [];
   let otros = 0;
   let sinSeg = 0;
-  for (const r of await sel<{ s: string; c: number }>(`SELECT COALESCE(NULLIF(TRIM(hc.seguro_medico),''), 'Sin seguro registrado') AS s, COUNT(*) AS c ${FROM} WHERE p.activo = 1 GROUP BY s ORDER BY c DESC`)) {
+  for (const r of await sel<{ s: string; c: number }>(`SELECT coalesce(nullif(trim(hc.seguro_medico),''), 'Sin seguro registrado') AS s, count(*) AS c ${FROM} WHERE p.activo AND p.deleted_at IS NULL GROUP BY s ORDER BY c DESC`)) {
     if (r.s === 'Sin seguro registrado') sinSeg = n(r.c);
     else if (seguros.length < 5) seguros.push({ nombre: r.s, c: n(r.c) });
     else otros += n(r.c);
   }
   if (otros) seguros.push({ nombre: 'Otros', c: otros });
   if (sinSeg) seguros.push({ nombre: 'Sin seguro registrado', c: sinSeg });
-  const ult = await uno<{ id: number; nombre: string; created_at: Date | null }>("SELECT id, CONCAT(nombre,' ',apellido) AS nombre, created_at FROM pacientes WHERE activo = 1 ORDER BY id DESC LIMIT 1");
+  const ult = await uno<{ id: number; nombre: string; created_at: Date | null }>("SELECT id, nombre || ' ' || apellido AS nombre, creado_en AS created_at FROM clinico.pacientes WHERE activo AND deleted_at IS NULL ORDER BY id DESC LIMIT 1");
   return {
     activos, nuevosMes: n(b?.mes), nuevosMesAnt: n(b?.mes_ant), nuevosHoy: n(b?.hoy), nuevos30: n(b?.n30), conHc, sinHc: Math.max(0, activos - conHc),
     pctHc: activos ? Math.round((conHc / activos) * 100) : 0, compProm: Math.round(n(b?.comp)), incompletos: n(b?.inc), atencion: at,
@@ -107,15 +100,15 @@ export async function statsPacientes(periodo: string): Promise<StatsPacientes> {
 
 /** Latido liviano para el «en vivo» (una consulta). */
 export async function pulsoPacientes(): Promise<PulsoPacientes> {
-  const r = await uno<{ activos: number; max_id: number }>('SELECT COUNT(*) AS activos, COALESCE(MAX(id),0) AS max_id FROM pacientes WHERE activo = 1');
-  const u = await uno<{ id: number; nombre: string }>("SELECT id, CONCAT(nombre,' ',apellido) AS nombre FROM pacientes WHERE activo = 1 ORDER BY id DESC LIMIT 1");
+  const r = await uno<{ activos: number; max_id: number }>('SELECT count(*) AS activos, coalesce(max(id),0) AS max_id FROM clinico.pacientes WHERE activo AND deleted_at IS NULL');
+  const u = await uno<{ id: number; nombre: string }>("SELECT id, nombre || ' ' || apellido AS nombre FROM clinico.pacientes WHERE activo AND deleted_at IS NULL ORDER BY id DESC LIMIT 1");
   return { activos: n(r?.activos), maxId: n(r?.max_id), ultimo: u ? { id: n(u.id), nombre: u.nombre } : null };
 }
 
 /** Opciones de los filtros (seguros y empresas) y cuántos hay en la papelera. */
 export async function opcionesPacientes(): Promise<OpcionesPacientes> {
-  const seguros = (await sel<{ s: string }>("SELECT DISTINCT TRIM(seguro_medico) AS s FROM historia_clinica WHERE COALESCE(TRIM(seguro_medico),'') <> '' ORDER BY s")).map((x) => x.s);
-  const empresas = (await hayTabla('empresas')) ? (await sel<{ id: number; nombre: string }>('SELECT id, nombre FROM empresas WHERE activo = 1 AND deleted_at IS NULL ORDER BY nombre')).map((e) => ({ id: n(e.id), nombre: e.nombre })) : [];
-  const papelera = (await hayTabla('papelera_pacientes')) ? n((await uno<{ n: number }>('SELECT COUNT(*) AS n FROM papelera_pacientes'))?.n) : 0;
+  const seguros = (await sel<{ s: string }>("SELECT DISTINCT trim(seguro_medico) AS s FROM clinico.historias_clinicas WHERE coalesce(trim(seguro_medico),'') <> '' AND deleted_at IS NULL ORDER BY s")).map((x) => x.s);
+  const empresas = (await sel<{ id: number; nombre: string }>('SELECT id, nombre FROM ocupacional.empresas WHERE activo AND deleted_at IS NULL ORDER BY nombre')).map((e) => ({ id: n(e.id), nombre: e.nombre }));
+  const papelera = n((await uno<{ n: number }>('SELECT count(*) AS n FROM clinico.pacientes WHERE deleted_at IS NOT NULL'))?.n);
   return { seguros, empresas, papelera };
 }

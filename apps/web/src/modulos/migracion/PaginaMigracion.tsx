@@ -42,6 +42,19 @@ export function PaginaMigracion() {
       await recargar();
     }
   };
+  const desdeCero = async () => {
+    if (!d || !(await confirmar({ title: '¿Vaciar y copiar todo de nuevo?', text: 'Se borran los datos de PostgreSQL (el esquema y el MySQL del CRM no se tocan) y se copian otra vez desde cero, con los mismos id del CRM. Lo que se haya creado solo en Ecognia se pierde y, al terminar, hay que volver a iniciar sesión.', icon: 'warning', confirmButtonText: 'Vaciar y copiar' })).isConfirmed) return;
+    setOcupado('vaciar');
+    try {
+      const r = await api<{ tablas: number }>('/api/migracion/vaciar', { method: 'POST' });
+      toast('ok', `Se vaciaron ${nf(r.tablas)} tablas.`);
+    } catch (e) {
+      toast('error', (e as Error).message);
+      setOcupado(null);
+      return;
+    }
+    for (let pasada = 1; pasada <= 2; pasada++) for (const a of d.areas) await copiar(a.clave);
+  };
   const copiarTodo = async () => {
     if (!d || !(await confirmar({ title: '¿Copiar todas las áreas?', text: 'Se lee el MySQL del CRM (sin cambiarlo) y se actualiza PostgreSQL área por área, en dos pasadas: la segunda resuelve las referencias entre áreas (una factura y su cita, una cita y su asiento).', icon: 'question', confirmButtonText: 'Copiar todo' })).isConfirmed) return;
     for (let pasada = 1; pasada <= 2; pasada++) for (const a of d.areas) await copiar(a.clave);
@@ -56,7 +69,7 @@ export function PaginaMigracion() {
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="database" /></span> Migración a PostgreSQL</h1>
           <p className="ck-sub">Copia la base del CRM a la base nueva de Ecognia. El MySQL solo se lee; se puede repetir cuantas veces haga falta.</p>
         </div>
-        {d.conexion.ok && !pendientes && <div className="ck-actions"><Boton variante="primary" icono="copy" ocupado={!!ocupado} onClick={() => void copiarTodo()}>Copiar todo</Boton></div>}
+        {d.conexion.ok && !pendientes && <div className="ck-actions"><Boton variante="ghost" icono="rotate-ccw" disabled={!!ocupado} onClick={() => void desdeCero()}>Vaciar y copiar</Boton><Boton variante="primary" icono="copy" ocupado={!!ocupado} onClick={() => void copiarTodo()}>Copiar todo</Boton></div>}
       </header>
 
       <Seccion ico="plug" titulo="Conexión">

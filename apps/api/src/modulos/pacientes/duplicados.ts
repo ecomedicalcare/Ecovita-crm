@@ -18,7 +18,7 @@ const docClave = (v: string | null | undefined) => {
   const c = String(v ?? '').replace(/[^A-Za-z0-9]+/g, '').toUpperCase();
   return c.length >= 5 ? c : '';
 };
-const sqlDoc = (col: string) => `UPPER(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(${col},''),'-',''),' ',''),'.',''),'/',''))`;
+const sqlDoc = (col: string) => `upper(translate(coalesce(${col},''), '- ./', ''))`;
 const tel7 = (v: string | null | undefined) => {
   const d = String(v ?? '').replace(/\D+/g, '');
   return d.length >= 7 ? d.slice(-7) : '';
@@ -45,7 +45,7 @@ const fila = (r: Fila, motivo: MotivoDuplicado): CoincidenciaDup => ({
   telefono: r.telefono, fechaNacimiento: fechaTxt(r.fecha_nacimiento) || null, activo: !!Number(r.activo), motivo,
   nivel: motivo === 'nombre' ? 'posible' : 'fuerte', razon: RAZON[motivo] + (Number(r.activo) ? '' : ' (está desactivado)'),
 });
-const COLS = 'p.id, p.codigo, p.nombre, p.apellido, p.cedula, p.pasaporte, p.telefono, p.fecha_nacimiento, p.activo';
+const COLS = 'p.id, p.codigo, p.nombre, p.apellido, p.cedula, p.pasaporte, p.telefono, p.fecha_nacimiento, p.activo::int AS activo';
 
 export interface DatosDup { nombre?: string; apellido?: string; cedula?: string; pasaporte?: string; fechaNacimiento?: string; telefono?: string }
 
@@ -59,14 +59,16 @@ export async function buscarDuplicados(d: DatosDup, excluir = 0, limite = 5): Pr
   const vistos = new Set<number>();
   if (claves.length) {
     const rs = await sel<Fila>(
-      `SELECT ${COLS} FROM pacientes p WHERE (${sqlDoc('p.cedula')} IN (:claves) OR ${sqlDoc('p.pasaporte')} IN (:claves)) AND p.id <> :ex ORDER BY p.activo DESC, p.id ASC LIMIT 5`,
+      `SELECT ${COLS} FROM clinico.pacientes p WHERE (${sqlDoc('p.cedula')} IN (:claves) OR ${sqlDoc('p.pasaporte')} IN (:claves)) AND p.id <> :ex AND p.deleted_at IS NULL
+        ORDER BY p.activo DESC, p.id ASC LIMIT 5`,
       { claves, ex: excluir },
     );
     for (const r of rs) (vistos.add(Number(r.id)), out.push(fila(r, 'documento')));
   }
   if (tN.length && tA.length && tN[0]!.length >= 2 && tA[0]!.length >= 2) {
     const rs = await sel<Fila>(
-      `SELECT ${COLS} FROM pacientes p WHERE p.activo = 1 AND p.id <> :ex AND p.nombre LIKE :n AND p.apellido LIKE :a ORDER BY p.id ASC LIMIT 300`,
+      `SELECT ${COLS} FROM clinico.pacientes p WHERE p.activo AND p.deleted_at IS NULL AND p.id <> :ex
+          AND sistema.sin_tildes(p.nombre) LIKE sistema.sin_tildes(:n) AND sistema.sin_tildes(p.apellido) LIKE sistema.sin_tildes(:a) ORDER BY p.id ASC LIMIT 300`,
       { ex: excluir, n: likeTol(tN[0]!), a: likeTol(tA[0]!) },
     );
     for (const r of rs) {

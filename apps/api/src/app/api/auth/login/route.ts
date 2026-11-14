@@ -1,4 +1,4 @@
-import { modelos } from '@/models';
+import { buscarUsuario } from '@/lib/auth/cuenta';
 import { json, responderError } from '@/lib/http';
 import { emitirSesion } from '@/lib/auth/sesion';
 import { mensajeCaptcha, revisarCaptcha } from '@/modulos/acceso/captcha';
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     if ('requiere_2fa' in r) return json({ ...r, ir: '/verificar-2fa' });
     if (!r.success) return json(r);
 
-    const user = await modelos().AdminUser.findByPk(r.uid);
+    const user = await buscarUsuario(r.uid);
     if (!user) return json({ success: false, error: 'Usuario o contraseña incorrectos.', codigo: 'credenciales' });
     const sesion = await emitirSesion(user, { ip: p.ip, userAgent: p.ua });
     await anotarEntrada(r.uid, 'contraseña', p);

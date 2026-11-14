@@ -1,8 +1,7 @@
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+import { sel } from '@/lib/pg';
 
 /**
- * Lectura de configuracion_clinica = cfg_clinica() / cfg_clinica_num() de includes/config_clinica.php: el valor se
+ * Lectura de sistema.configuracion (configuracion_clinica del CRM) = cfg_clinica() / cfg_clinica_num() de includes/config_clinica.php: el valor se
  * convierte según su columna `tipo` (int, bool, json) y, si la clave no está, vale el respaldo. Caché de 60 s por
  * proceso (en el CRM se lee una vez por petición).
  */
@@ -13,13 +12,9 @@ async function cargar(): Promise<Map<string, Fila>> {
   if (cache && cache.hasta > Date.now()) return cache.mapa;
   let filas: Fila[] = [];
   try {
-    filas = await sequelize().query<Fila>('SELECT clave, valor, tipo FROM configuracion_clinica', { type: QueryTypes.SELECT });
+    filas = await sel<Fila>('SELECT clave, valor, tipo FROM sistema.configuracion');
   } catch {
-    try {
-      filas = await sequelize().query<Fila>('SELECT clave, valor FROM configuracion_clinica', { type: QueryTypes.SELECT });
-    } catch {
-      filas = [];
-    }
+    filas = [];
   }
   const mapa = new Map(filas.map((f) => [f.clave, f]));
   cache = { mapa, hasta: Date.now() + 60_000 };

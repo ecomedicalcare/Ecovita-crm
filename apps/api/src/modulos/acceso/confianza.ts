@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+import { ej, uno } from '@/lib/pg';
 import { env } from '@/lib/env';
 import { politica } from './politica';
 import type { Peticion } from './registro';
@@ -37,9 +36,9 @@ export async function esDeConfianza(req: Request, uid: number): Promise<boolean>
   const token = decodificado.slice(i + 1);
   if (cUid !== uid || !/^[a-f0-9]{64}$/.test(token)) return false;
   try {
-    const [f] = await sequelize().query<{ id: number }>(
-      'SELECT id FROM dispositivos_confianza WHERE admin_user_id = :uid AND token_hash = :hash AND expires_at > NOW() LIMIT 1',
-      { type: QueryTypes.SELECT, replacements: { uid, hash: createHash('sha256').update(token).digest('hex') } },
+    const f = await uno<{ id: number }>(
+      'SELECT id FROM seguridad.dispositivos_confianza WHERE usuario_id = :uid AND token_hash = :hash AND vence_en > now() LIMIT 1',
+      { uid, hash: createHash('sha256').update(token).digest('hex') },
     );
     return !!f;
   } catch {
@@ -52,9 +51,9 @@ export async function guardarConfianza(uid: number, p: Peticion): Promise<string
   const dias = (await politica()).confianzaDias;
   if (dias <= 0) return null;
   const token = randomBytes(32).toString('hex');
-  await sequelize().query(
-    'INSERT INTO dispositivos_confianza (admin_user_id, token_hash, device_name, ip_address, expires_at) VALUES (:uid, :hash, :device, :ip, DATE_ADD(NOW(), INTERVAL :dias DAY))',
-    { replacements: { uid, hash: createHash('sha256').update(token).digest('hex'), device: (p.ua || 'Navegador').slice(0, 255), ip: p.ip, dias } },
+  await ej(
+    'INSERT INTO seguridad.dispositivos_confianza (usuario_id, token_hash, nombre, ip, vence_en) VALUES (:uid, :hash, :device, :ip, now() + make_interval(days => :dias))',
+    { uid, hash: createHash('sha256').update(token).digest('hex'), device: (p.ua || 'Navegador').slice(0, 255), ip: p.ip, dias },
   );
   const valor = Buffer.from(`${uid}:${token}`).toString('base64');
   const seguro = env().COOKIE_SECURE ? '; Secure' : '';

@@ -1,0 +1,17 @@
+/**
+ * Al arrancar la API: aplica las migraciones de sql/pg/ que falten (las mismas del botón «Aplicar» de /migracion).
+ * Sin esto, después de un despliegue que agrega tablas (p. ej. las sesiones), nadie podría iniciar sesión para aplicarlas.
+ * Cada migración corre una sola vez y en su transacción; si algo falla, se anota y la API arranca igual.
+ */
+export async function aplicarAlArrancar() {
+  try {
+    const { pgConfigurado } = await import('./lib/pg');
+    if (!pgConfigurado()) return;
+    const { aplicarEsquema } = await import('./modulos/migracion/esquema');
+    const r = await aplicarEsquema();
+    if (r.aplicadas.length) console.log(`[migraciones] aplicadas: ${r.aplicadas.join(', ')}`);
+    r.avisos.forEach((a) => console.warn(`[migraciones] ${a}`));
+  } catch (e) {
+    console.error('[migraciones] no se pudieron aplicar al arrancar:', (e as Error).message);
+  }
+}

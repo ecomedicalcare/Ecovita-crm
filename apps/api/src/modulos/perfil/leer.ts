@@ -1,14 +1,12 @@
-import { QueryTypes } from 'sequelize';
 import type { DatosPerfil } from '@ecovita/shared';
-import { fechaBd, sequelize } from '@/lib/db';
-import { opcionales } from '../acceso/columnas';
+import { num, uno } from '@/lib/pg';
 import { medicoDeUsuario } from '../medicos/vinculo';
 import { dosFaRequerido, politica, requisitosPassword } from '../acceso/politica';
 
 /**
  * Datos de Mi perfil = la parte de lectura de perfil.php: la cuenta, los totales del resumen (acciones registradas, hoy,
  * sesiones abiertas) y lo que alimenta el chequeo de seguridad (2FA, códigos de respaldo, edad de la contraseña,
- * intentos fallidos en 7 días, bloqueo, sesiones). Las columnas que el CRM agregó con el tiempo se piden solo si existen.
+ * intentos fallidos en 7 días, bloqueo, sesiones). En PostgreSQL (seguridad.usuarios, sistema.auditoria, seguridad.sesiones).
  */
 interface Fila {
   id: number;
@@ -33,40 +31,36 @@ interface Fila {
 
 async function contar(sql: string, uid: number, extra: Record<string, unknown> = {}): Promise<number> {
   try {
-    const [f] = await sequelize().query<{ n: number | string }>(sql, { type: QueryTypes.SELECT, replacements: { uid, ...extra } });
-    return Number(f?.n ?? 0);
+    return await num(sql, { uid, ...extra });
   } catch {
-    return 0; // tabla ausente
+    return 0;
   }
 }
 
 const fecha = (d: Date | null) => (d ? new Date(d).toISOString() : null);
 
 export async function leerPerfil(uid: number): Promise<DatosPerfil | null> {
-  const extra = await opcionales([
-    'telefono', 'google_id', 'foto_perfil', 'created_at', 'ultimo_acceso', 'ip_ultimo_acceso', 'last_password_change', 'two_factor_backup_codes',
-  ]);
-  const [u] = await sequelize().query<Fila>(
-    `SELECT id, username, nombre_completo, email, rol, is_active, intentos_fallidos, bloqueado_hasta, two_factor_enabled,
-            requiere_cambio_password, ${extra} FROM admin_users WHERE id = :uid`,
-    { type: QueryTypes.SELECT, replacements: { uid } },
+  const u = await uno<Fila & Record<string, unknown>>(
+    `SELECT id, usuario AS username, nombre AS nombre_completo, email, rol, activo::int AS is_active, intentos_fallidos, bloqueado_hasta,
+            dosfa_activo::int AS two_factor_enabled, requiere_cambio_password::int AS requiere_cambio_password, telefono, google_id, foto AS foto_perfil,
+            creado_en AS created_at, ultimo_acceso, ip_ultimo_acceso, password_cambiado_en AS last_password_change, dosfa_respaldo::text AS two_factor_backup_codes
+       FROM seguridad.usuarios WHERE id = :uid AND deleted_at IS NULL`,
+    { uid },
   );
   if (!u) return null;
 
   const pol = await politica();
-  const [acciones, hoy, fallos7d, sesCrm, sesEco] = await Promise.all([
-    contar('SELECT COUNT(*) AS n FROM activity_logs WHERE admin_user_id = :uid', uid),
-    contar('SELECT COUNT(*) AS n FROM activity_logs WHERE admin_user_id = :uid AND DATE(fecha_registro) = CURDATE()', uid),
-    contar('SELECT COUNT(*) AS n FROM login_intentos_fallidos WHERE admin_user_id = :uid AND fecha_intento >= NOW() - INTERVAL 7 DAY', uid),
-    contar('SELECT COUNT(*) AS n FROM sesiones_activas WHERE admin_user_id = :uid', uid),
+  const [acciones, hoy, fallos7d, sesiones] = await Promise.all([
+    contar('SELECT count(*) FROM sistema.auditoria WHERE usuario_id = :uid AND deleted_at IS NULL', uid),
+    contar('SELECT count(*) FROM sistema.auditoria WHERE usuario_id = :uid AND deleted_at IS NULL AND creado_en::date = current_date', uid),
+    contar("SELECT count(*) FROM seguridad.intentos_acceso WHERE usuario_id = :uid AND tipo = 'login' AND creado_en >= now() - interval '7 days'", uid),
     // Sesiones de Ecognia vivas: no revocadas, sin vencer y usadas dentro del tiempo de inactividad (como el refresh)
     contar(
-      'SELECT COUNT(DISTINCT familia) AS n FROM jwt_sesiones WHERE admin_user_id = :uid AND revocado_en IS NULL AND expira_en > :ahora AND creado_en >= :desde',
+      'SELECT count(DISTINCT familia) FROM seguridad.sesiones WHERE usuario_id = :uid AND revocado_en IS NULL AND expira_en > now() AND creado_en >= :desde',
       uid,
-      { ahora: fechaBd(new Date()), desde: fechaBd(new Date(Date.now() - pol.inactividadSeg * 1000)) }, // misma zona que al guardar (-04:00)
+      { desde: new Date(Date.now() - pol.inactividadSeg * 1000) },
     ),
   ]);
-  const sesiones = sesCrm + sesEco;
 
   let respaldo = 0;
   if (Number(u.two_factor_enabled) === 1) {

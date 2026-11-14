@@ -1,6 +1,6 @@
 import type { CarnetPaciente, RespuestaCarnets } from '@ecovita/shared';
 import { ETIQUETAS_PACIENTE } from '@ecovita/shared';
-import { hayColumna, hayTabla, sel } from '../filtros';
+import { sel } from '../filtros';
 import { centroDoc } from './centro';
 import { edadTxt, fechaOk, nulo, txt } from './util';
 
@@ -11,16 +11,13 @@ import { edadTxt, fechaOk, nulo, txt } from './util';
 export async function carnets(ids: number[]): Promise<RespuestaCarnets> {
   const centro = await centroDoc();
   if (!ids.length) return { centro, pacientes: [] };
-  const menor = await hayColumna('pacientes', 'es_menor');
-  const etq = await hayColumna('pacientes', 'etiquetas');
-  const hc = await hayTabla('historia_clinica');
   const filas = await sel<Record<string, unknown>>(
-    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, DATE_FORMAT(p.fecha_nacimiento, '%Y-%m-%d') AS fn, p.cedula, p.pasaporte, p.telefono, p.foto,
-            ${etq ? 'p.etiquetas' : 'NULL AS etiquetas'},
-            ${menor ? 'p.es_menor, p.tutor_nombre, p.tutor_parentesco, p.tutor_telefono' : '0 AS es_menor, NULL AS tutor_nombre, NULL AS tutor_parentesco, NULL AS tutor_telefono'},
-            ${hc ? 'hc.tipo_sangre, hc.seguro_medico, hc.numero_expediente' : 'NULL AS tipo_sangre, NULL AS seguro_medico, NULL AS numero_expediente'}
-       FROM pacientes p ${hc ? 'LEFT JOIN historia_clinica hc ON hc.id = (SELECT MIN(id) FROM historia_clinica WHERE paciente_id = p.id)' : ''}
-      WHERE p.id IN (:ids) AND p.activo = 1`,
+    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.fecha_nacimiento AS fn, p.cedula, p.pasaporte, p.telefono, p.foto,
+            array_to_string(p.etiquetas, ',') AS etiquetas, p.es_menor::int AS es_menor, p.tutor_nombre, p.tutor_parentesco, p.tutor_telefono,
+            hc.tipo_sangre, hc.seguro_medico, hc.numero_expediente
+       FROM clinico.pacientes p
+       LEFT JOIN clinico.historias_clinicas hc ON hc.id = (SELECT min(id) FROM clinico.historias_clinicas WHERE paciente_id = p.id AND deleted_at IS NULL)
+      WHERE p.id IN (:ids) AND p.activo AND p.deleted_at IS NULL`,
     { ids },
   );
   const orden = new Map(ids.map((id, i) => [id, i]));

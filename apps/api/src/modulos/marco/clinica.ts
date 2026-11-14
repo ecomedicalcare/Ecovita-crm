@@ -1,6 +1,5 @@
-import { QueryTypes } from 'sequelize';
 import type { DatosClinica } from '@ecovita/shared';
-import { sequelize } from '@/lib/db';
+import { sel } from '@/lib/pg';
 import { marcaPropia } from './marcaPropia';
 
 /**
@@ -40,10 +39,7 @@ export async function datosClinica(): Promise<DatosClinica> {
 
   let filas: { clave: string; valor: string | null }[] = [];
   try {
-    filas = await sequelize().query('SELECT clave, valor FROM configuracion_clinica WHERE clave IN (:claves)', {
-      replacements: { claves: CLAVES },
-      type: QueryTypes.SELECT,
-    });
+    filas = await sel<{ clave: string; valor: string | null }>('SELECT clave, valor FROM sistema.configuracion WHERE clave IN (:claves)', { claves: CLAVES });
   } catch {
     /* sin la tabla: se quedan los valores por defecto, como en el CRM */
   }

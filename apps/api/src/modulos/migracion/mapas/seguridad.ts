@@ -1,3 +1,4 @@
+import { resolverPermisos } from '@ecovita/shared';
 import type { Mapa } from '../tipos';
 
 /** Seguridad: usuarios (+ su papelera), permisos normalizados, preferencias, dispositivos, intentos y contraseñas. */
@@ -32,7 +33,7 @@ export const SEGURIDAD: Mapa[] = [
     },
   },
   {
-    clave: 'rol_permisos', titulo: 'Permisos por defecto de cada rol', origen: 'roles_permisos', destino: 'seguridad.rol_permisos',
+    clave: 'rol_permisos', titulo: 'Permisos por defecto de cada rol', origen: 'roles_permisos', destino: 'seguridad.rol_permisos', sinId: true,
     columnas: { rol: 'rol', permiso: 'permiso', valor: { de: 'valor', tipo: 'bool', def: false }, modulo: { de: 'modulo', def: 'general' }, actualizado_en: { de: 'updated_at', tipo: 'fechahora', def: new Date().toISOString() } },
   },
   {
@@ -44,7 +45,27 @@ export const SEGURIDAD: Mapa[] = [
       for (const f of filas) {
         const uid = usuarios.get(String(f.admin_user_id));
         if (!uid) continue;
-        const concedidos = Object.entries(f).filter(([k, v]) => k.startsWith('puede_') && Number(v) === 1).map(([k]) => k);
+        // Igual que el CRM: un permiso cuya columna aún no existía hereda del permiso viejo (perm_herencia)
+        const concedidos = resolverPermisos(f, '');
+        await c.query('DELETE FROM seguridad.usuario_permisos WHERE usuario_id = $1', [uid]);
+        if (concedidos.length) await c.query('INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT $1, unnest($2::text[])', [uid, concedidos]);
+        n++;
+      }
+      return n;
+    },
+  },
+  {
+    // Usuarios en la papelera del CRM: sus permisos estaban guardados en JSON; se restauran con la cuenta
+    clave: 'papelera_permisos', titulo: 'Permisos de usuarios en la papelera', origen: 'papelera_usuarios', destino: 'seguridad.usuario_permisos', columnas: {},
+    especial: async (c, filas, refs) => {
+      const usuarios = await refs(U);
+      let n = 0;
+      for (const f of filas) {
+        const uid = usuarios.get(String(f.usuario_id_original));
+        if (!uid || !f.permisos_json) continue;
+        let perms: Record<string, unknown> = {};
+        try { perms = JSON.parse(String(f.permisos_json)) as Record<string, unknown>; } catch { continue; }
+        const concedidos = resolverPermisos(perms, '');
         await c.query('DELETE FROM seguridad.usuario_permisos WHERE usuario_id = $1', [uid]);
         if (concedidos.length) await c.query('INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT $1, unnest($2::text[])', [uid, concedidos]);
         n++;

@@ -1,11 +1,9 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { QueryTypes } from 'sequelize';
 import { SignJWT, jwtVerify } from 'jose';
 import type { Inicio2fa, RespuestaPerfil } from '@ecovita/shared';
-import { sequelize } from '@/lib/db';
+import { ej, uno } from '@/lib/pg';
 import { env } from '@/lib/env';
 import { hashPassword } from '@/lib/auth/password';
-import { columnaExiste } from '../acceso/columnas';
 import { avisarUsuario } from '../acceso/correo';
 import { dosFaRequerido, politica } from '../acceso/politica';
 import { segLog, type Peticion } from '../acceso/registro';
@@ -41,9 +39,8 @@ const uri = (secreto: string, cuenta: string, emisor: string) =>
   `otpauth://totp/${encodeURIComponent(`${emisor}:${cuenta}`)}?${new URLSearchParams({ secret: secreto, issuer: emisor, algorithm: 'SHA1', digits: '6', period: '30' })}`;
 
 async function cuenta(uid: number) {
-  const [u] = await sequelize().query<{ username: string; rol: string; activo: number }>(
-    'SELECT username, rol, two_factor_enabled AS activo FROM admin_users WHERE id = :uid',
-    { type: QueryTypes.SELECT, replacements: { uid } },
+  const u = await uno<{ username: string; rol: string; activo: number }>(
+    'SELECT usuario AS username, rol, dosfa_activo::int AS activo FROM seguridad.usuarios WHERE id = :uid', { uid },
   );
   return u ?? null;
 }
@@ -88,20 +85,13 @@ export async function confirmar2fa(uid: number, token: string, codigoCrudo: stri
   }
   const codigos = generarCodigos();
   try {
-    await sequelize().query(
-      'UPDATE admin_users SET two_factor_secret = :s, two_factor_enabled = 1, two_factor_backup_codes = :c WHERE id = :uid',
-      { replacements: { s: secreto, c: await hashear(codigos), uid } },
-    );
+    await ej('UPDATE seguridad.usuarios SET dosfa_secreto = :s, dosfa_activo = true, dosfa_respaldo = :c::jsonb WHERE id = :uid', { s: secreto, c: await hashear(codigos), uid });
   } catch {
     return { success: false, error: 'No se pudo activar la verificación en dos pasos.' };
   }
   intentos.set(jti, { n: MAX_INTENTOS + 1, hasta: ahora + 11 * 60_000 }); // el token ya no sirve
   // El código de confirmación (ni el siguiente) sirve luego para entrar, como en el CRM
-  if (await columnaExiste('admin_users', 'two_factor_ultimo_paso')) {
-    await sequelize().query('UPDATE admin_users SET two_factor_ultimo_paso = :paso WHERE id = :uid', {
-      replacements: { paso: Math.floor(ahora / 1000 / 30) + 1, uid },
-    });
-  }
+  await ej('UPDATE seguridad.usuarios SET dosfa_ultimo_paso = :paso WHERE id = :uid', { paso: Math.floor(ahora / 1000 / 30) + 1, uid });
   await segLog('activar_2fa', 'Activó la verificación en dos pasos', uid, p);
   await avisarUsuario(uid, 'Activaste la verificación en dos pasos', 'Verificación en dos pasos activada', ['Desde ahora, además de tu contraseña, se te pedirá un código de tu app autenticadora.'], p);
   return { success: true, mensaje: 'Verificación en dos pasos activada.', codigos };
@@ -113,12 +103,8 @@ export async function desactivar2fa(uid: number, pwd: string, p: Peticion): Prom
   if (dosFaRequerido(await politica(), u.rol)) return { success: false, error: 'La política de seguridad de la organización exige la verificación en dos pasos para tu rol.' };
   const v = await verificarActual(uid, pwd, p);
   if (v !== 'ok') return fallo(v, 'Contraseña incorrecta.');
-  await sequelize().query('UPDATE admin_users SET two_factor_secret = NULL, two_factor_enabled = 0, two_factor_backup_codes = NULL WHERE id = :uid', { replacements: { uid } });
-  try {
-    await sequelize().query('DELETE FROM dispositivos_confianza WHERE admin_user_id = :uid', { replacements: { uid } });
-  } catch {
-    /* tabla ausente */
-  }
+  await ej('UPDATE seguridad.usuarios SET dosfa_secreto = NULL, dosfa_activo = false, dosfa_respaldo = NULL WHERE id = :uid', { uid });
+  await ej('DELETE FROM seguridad.dispositivos_confianza WHERE usuario_id = :uid', { uid });
   await segLog('desactivar_2fa', 'Desactivó la verificación en dos pasos', uid, p);
   await avisarUsuario(uid, 'Se desactivó la verificación en dos pasos', 'Verificación en dos pasos desactivada', ['Tu cuenta vuelve a pedir solo la contraseña. Te recomendamos activarla de nuevo.'], p);
   return { success: true, mensaje: 'Verificación en dos pasos desactivada.' };
@@ -130,7 +116,7 @@ export async function regenerarCodigos(uid: number, pwd: string, p: Peticion): P
   const v = await verificarActual(uid, pwd, p);
   if (v !== 'ok') return fallo(v, 'Contraseña incorrecta.');
   const codigos = generarCodigos();
-  await sequelize().query('UPDATE admin_users SET two_factor_backup_codes = :c WHERE id = :uid', { replacements: { c: await hashear(codigos), uid } });
+  await ej('UPDATE seguridad.usuarios SET dosfa_respaldo = :c::jsonb WHERE id = :uid', { c: await hashear(codigos), uid });
   await segLog('regenerar_codigos_2fa', 'Regeneró sus códigos de respaldo de 2FA', uid, p);
   return { success: true, mensaje: 'Códigos de respaldo regenerados. Los anteriores ya no funcionan.', codigos };
 }

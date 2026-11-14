@@ -50,7 +50,9 @@ const specDe = (c: Col | string): Col => (typeof c === 'string' ? { de: c } : c)
 
 async function insertarLote(c: PoolClient, m: Mapa, filas: Fila[], refs: Refs, huerf: Map<string, string[]>) {
   const cols = Object.keys(m.columnas);
-  const todas = [...cols, ...(m.refsCrudas ? ['legacy_refs'] : []), ...(m.conflicto ? [] : ['legacy_id']), ...(m.legacyTabla ? ['legacy_tabla'] : [])];
+  // Se conserva el id del CRM (mismo registro en los dos sistemas) salvo donde dos orígenes pueden repetirlo
+  const conId = !m.legacyTabla && !m.conflicto && !m.sinId;
+  const todas = [...(conId ? ['id'] : []), ...cols, ...(m.refsCrudas ? ['legacy_refs'] : []), ...(m.conflicto ? [] : ['legacy_id']), ...(m.legacyTabla ? ['legacy_tabla'] : [])];
   const valores: unknown[] = [];
   const tuplas: string[] = [];
   const vistas = new Set<string>(); // una llave repetida en el mismo lote haría fallar el ON CONFLICT: queda la primera
@@ -61,6 +63,7 @@ async function insertarLote(c: PoolClient, m: Mapa, filas: Fila[], refs: Refs, h
     const fila: unknown[] = [];
     let saltar = false;
     const crudas: Record<string, unknown> = {};
+    if (conId) fila.push(Number(f[m.legacy ?? 'id']));
     for (const k of cols) {
       const spec = specDe(m.columnas[k]!);
       let v = spec.fn ? spec.fn(f) : spec.de ? f[spec.de] : undefined;
@@ -87,8 +90,8 @@ async function insertarLote(c: PoolClient, m: Mapa, filas: Fila[], refs: Refs, h
   }
   if (!tuplas.length) return 0;
   await c.query(
-    `INSERT INTO ${m.destino} (${todas.join(', ')}) VALUES ${tuplas.join(', ')}
-     ON CONFLICT (${m.conflicto ?? (m.legacyTabla ? 'legacy_tabla, legacy_id' : 'legacy_id')}) DO UPDATE SET ${todas.filter((k) => !k.startsWith('legacy_') || k === 'legacy_refs').map((k) => `${k} = EXCLUDED.${k}`).join(', ')}`,
+    `INSERT INTO ${m.destino} (${todas.join(', ')}) ${conId ? 'OVERRIDING SYSTEM VALUE ' : ''}VALUES ${tuplas.join(', ')}
+     ON CONFLICT (${m.conflicto ?? (m.legacyTabla ? 'legacy_tabla, legacy_id' : 'legacy_id')}) DO UPDATE SET ${todas.filter((k) => k !== 'id' && (!k.startsWith('legacy_') || k === 'legacy_refs')).map((k) => `${k} = EXCLUDED.${k}`).join(', ')}`,
     valores,
   );
   return tuplas.length;
@@ -134,4 +137,21 @@ export async function copiar(m: Mapa, refs: Refs): Promise<ResultadoMapa> {
   }
   r.ms = Date.now() - t0;
   return r;
+}
+
+/** Después de copiar con los id del CRM, el contador de cada tabla sigue desde el mayor (los registros nuevos no chocan). */
+export async function ajustarContadores(tablas: string[]) {
+  for (const t of new Set(tablas)) {
+    await q(`SELECT setval(s, GREATEST((SELECT coalesce(max(id), 0) FROM ${t}), 1)) FROM pg_get_serial_sequence($1, 'id') AS s WHERE s IS NOT NULL`, [t]).catch(() => undefined);
+  }
+}
+
+/** Vacía todos los datos copiados (no las migraciones ni el registro de corridas) para copiar de nuevo desde cero. */
+export async function vaciarTodo(): Promise<number> {
+  const tablas = await q<{ t: string }>(
+    `SELECT format('%I.%I', schemaname, tablename) AS t FROM pg_tables
+      WHERE schemaname IN ('seguridad','sistema','clinico','ocupacional','agenda','documentos','pacs','finanzas','contabilidad','inventario')
+        AND NOT (schemaname = 'sistema' AND tablename IN ('migraciones','migracion_corridas'))`);
+  if (tablas.length) await q(`TRUNCATE ${tablas.map((x) => x.t).join(', ')} RESTART IDENTITY CASCADE`);
+  return tablas.length;
 }

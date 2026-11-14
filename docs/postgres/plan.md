@@ -32,7 +32,7 @@
 | **pg-1a** ✅ | Migraciones 001–005 (esquemas, auditoría, seguridad, configuración, empresas, especialidades, médicos y horarios, pacientes) + motor de copia + pantalla **/migracion** (superadmin) |
 | **pg-1b** ✅ | Migraciones 006–012 **generadas** (`tools/pg/generar.py` + `tools/pg/reglas.py`): contabilidad, finanzas, inventario, agenda, historia clínica, documentos médicos y PACS (93 tablas, 229 llaves foráneas en total), papeleras fusionadas, «Copiar todo» en dos pasadas |
 | **pg-1** (detalle) | Migraciones `sql/pg/NNN-*.sql` por esquema + **ETL** idempotente (por `legacy_id`) con validación de conteos y huérfanos; se ejecuta **en el servidor** desde una pantalla «Migración» (solo superadmin) que lee el MySQL en solo lectura y escribe en `ecotest`; probado aquí con MariaDB + PostgreSQL locales y datos ficticios |
-| **pg-2** | API de Ecognia sobre PostgreSQL (marco, usuarios, perfil, pacientes, médicos), compatible con PgBouncer; el sitio de prueba apunta a `ecotest` y producción sigue en MySQL |
+| **pg-2** ✅ | La API de Ecognia lee y escribe **solo** en PostgreSQL (acceso y sesiones, marco, preferencias, usuarios, perfil, pacientes con impresión, médicos); Sequelize fuera. Migración 013 (sesiones, nombres de sesión, enlaces de un solo uso). La copia conserva los **id del CRM**. El CRM PHP sigue en MySQL |
 | **pg-3…** | Cada módulo nuevo se migra ya sobre PostgreSQL (Documentos médicos según `docs/plan-documentos-medicos.md`, Agenda, Historia clínica, PACS, Facturación…) |
 | **Corte** | Última copia, CRM PHP en solo lectura, Ecognia pasa a `db_ab9605_ecognia` |
 
@@ -78,9 +78,27 @@
    y reiniciar la aplicación.
 2. Entrar como superadmin a **/migracion**: muestra la conexión, la versión y la zona del servidor.
 3. **Esquema → Aplicar**: crea los esquemas y las tablas (cada migración una sola vez; quedan en `sistema.migraciones`).
-4. **Copiar todo** (o un área): lee el MySQL en solo lectura y llena PostgreSQL. Por tabla muestra lo que hay en MySQL,
+4. **Vaciar y copiar** (la primera vez después de pg-2, para que los id sean los del CRM; al terminar hay que volver a
+   iniciar sesión) o **Copiar todo** (o un área): lee el MySQL en solo lectura y llena PostgreSQL. Por tabla muestra lo que hay en MySQL,
    lo copiado y si **cuadra**; los **huérfanos** (llaves que apuntan a registros que no existen) se listan con ejemplos.
    Se puede repetir: actualiza, no duplica. Cada corrida queda en `sistema.migracion_corridas` y en la bitácora.
+
+## pg-2: Ecognia sobre PostgreSQL
+- `lib/pg.ts`: `sel`, `uno`, `ej`, `num` con parámetros con nombre (`:uid`; un arreglo en `IN (:lista)` pasa a `= ANY`),
+  `tx` para transacciones, `bigint` como número, `date` como texto y la zona de Santo Domingo en cada conexión.
+- **Mismos id que el CRM:** la copia inserta con el id original (`OVERRIDING SYSTEM VALUE`) y después sube el contador
+  de cada tabla; así los enlaces que todavía abren el CRM, las fotos y las URL apuntan al mismo registro. Las tablas que
+  reúnen dos orígenes con id repetidos (estudios de cita, archivos PACS, certificados) generan id nuevos.
+- **Papeleras = borrado lógico:** usuarios, pacientes (con su historia clínica) y médicos quedan en su tabla con
+  `deleted_at`, quién y por qué; restaurar es quitar la marca (los permisos del usuario se conservan).
+- **Al arrancar** la API aplica las migraciones pendientes (`instrumentation.ts`): sin eso nadie podría entrar a
+  /migracion después de un despliegue que agrega tablas de acceso.
+- Las sesiones del CRM PHP ya no se ven en Ecognia (cada sistema con las suyas). «Mi perfil › Seguridad» muestra las
+  de Ecognia.
+- Corregido al pasar: el contador del vademécum contaba una tabla inexistente; las notas de evolución de «Mi perfil» se
+  cuentan por el usuario que las hizo o el médico que las firmó; ninguna lista muestra lo que está en una papelera.
+- **Pendiente para el corte:** cada «Copiar todo» actualiza las filas copiadas con lo que diga el CRM; lo creado solo en
+  Ecognia se conserva, pero lo editado en Ecognia sobre una fila del CRM se pisa en la siguiente copia.
 
 ## Cómo funciona la copia
 - `sql/pg/NNN-*.sql` → `node tools/sql-pg.mjs` las empaqueta en la API (`modulos/migracion/sql.generado.ts`).

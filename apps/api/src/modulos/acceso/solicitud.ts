@@ -1,5 +1,4 @@
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+import { num, uno } from '@/lib/pg';
 import { hashPassword } from '@/lib/auth/password';
 import { enviarCorreo, urlApp } from './correo';
 import { validarPassword } from './password';
@@ -27,8 +26,7 @@ type Res = { success: true; mensaje: string } | { success: false; error: string 
 
 const contar = async (sql: string, r: Record<string, unknown>) => {
   try {
-    const [f] = await sequelize().query<{ n: number | string }>(sql, { type: QueryTypes.SELECT, replacements: r });
-    return Number(f?.n ?? 0);
+    return await num(sql, r);
   } catch {
     return 0;
   }
@@ -41,8 +39,8 @@ export async function solicitarAcceso(d: DatosSolicitud, p: Peticion): Promise<R
   if ((d.sitio_web ?? '').trim() !== '' || (await segundosDesdeFormulario(d.form ?? '')) < 3) {
     return { success: true, mensaje: 'Revisa tu correo para confirmar tu solicitud.' };
   }
-  let n = await contar('SELECT COUNT(*) AS n FROM admin_users WHERE registro_ip = :ip AND created_at >= DATE_SUB(NOW(), INTERVAL 1 HOUR)', { ip: p.ip });
-  n += await contar("SELECT COUNT(*) AS n FROM activity_logs WHERE accion = 'registro_duplicado' AND ip_address = :ip AND fecha_registro >= DATE_SUB(NOW(), INTERVAL 1 HOUR)", { ip: p.ip });
+  let n = await contar("SELECT count(*) FROM seguridad.usuarios WHERE registro_ip = :ip AND creado_en >= now() - interval '1 hour'", { ip: p.ip });
+  n += await contar("SELECT count(*) FROM sistema.auditoria WHERE accion = 'registro_duplicado' AND ip = :ip AND creado_en >= now() - interval '1 hour'", { ip: p.ip });
   if (n >= 3) return { success: false, error: 'Se enviaron demasiadas solicitudes desde esta red. Inténtalo más tarde.' };
 
   const nombre = (d.nombre ?? '').replace(/<[^>]*>/g, '').trim();
@@ -58,17 +56,14 @@ export async function solicitarAcceso(d: DatosSolicitud, p: Peticion): Promise<R
   err.push(...(await validarPassword(pwd, pol, { username: user, email, nombre })));
   if (err.length) return { success: false, error: [...new Set(err)].join(' ') };
 
-  if (await contar('SELECT COUNT(*) AS n FROM admin_users WHERE username = :u', { u: user })) {
+  if (await contar('SELECT count(*) FROM seguridad.usuarios WHERE lower(usuario) = lower(:u)', { u: user })) {
     return { success: false, error: 'Ese nombre de usuario no está disponible; prueba con otro.' };
   }
 
   const ok: Res = { success: true, mensaje: `Te enviamos un correo a ${email} para confirmar tu dirección. Después, un administrador revisará tu solicitud.` };
-  const [existe] = await sequelize().query<{ id: number; nombre: string }>('SELECT id, nombre_completo AS nombre FROM admin_users WHERE email = :e LIMIT 1', {
-    type: QueryTypes.SELECT,
-    replacements: { e: email },
-  });
+  const existe = await uno<{ id: number; nombre: string }>('SELECT id, nombre FROM seguridad.usuarios WHERE lower(email) = :e LIMIT 1', { e: email });
   if (existe) {
-    const avisado = await contar("SELECT COUNT(*) AS n FROM activity_logs WHERE accion = 'registro_duplicado' AND admin_user_id = :uid AND fecha_registro >= DATE_SUB(NOW(), INTERVAL 1 DAY)", { uid: existe.id });
+    const avisado = await contar("SELECT count(*) FROM sistema.auditoria WHERE accion = 'registro_duplicado' AND usuario_id = :uid AND creado_en >= now() - interval '1 day'", { uid: existe.id });
     if (!avisado) {
       await enviarCorreo(email, existe.nombre ?? '', 'Intento de registro con tu correo', 'Ya tienes una cuenta', [
         'Alguien intentó solicitar acceso al CRM usando tu correo, pero ya tienes una cuenta con él.',
@@ -81,12 +76,12 @@ export async function solicitarAcceso(d: DatosSolicitud, p: Peticion): Promise<R
 
   let nuevo = 0;
   try {
-    const [id] = await sequelize().query(
-      `INSERT INTO admin_users (username, email, password, nombre_completo, rol, is_active, origen, registro_ip, solicitud_nota, last_password_change)
-       VALUES (:user, :email, :hash, :nombre, 'visor', 0, 'registro', :ip, :nota, NOW())`,
-      { replacements: { user, email, hash: await hashPassword(pwd), nombre, ip: p.ip, nota } },
+    const f = await uno<{ id: number }>(
+      `INSERT INTO seguridad.usuarios (usuario, email, password_hash, nombre, rol, activo, origen, registro_ip, solicitud_nota, password_cambiado_en)
+       VALUES (:user, :email, :hash, :nombre, 'visor', false, 'registro', :ip, :nota, now()) RETURNING id`,
+      { user, email, hash: await hashPassword(pwd), nombre, ip: p.ip, nota },
     );
-    nuevo = Number(id);
+    nuevo = Number(f?.id ?? 0);
   } catch (e) {
     console.error('[registro]', (e as Error).message);
     return { success: false, error: 'No se pudo registrar la solicitud. Inténtalo de nuevo.' };

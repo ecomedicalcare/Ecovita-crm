@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+import { ej, uno } from '@/lib/pg';
 import { verificarPassword } from '@/lib/auth/password';
 
 /**
@@ -32,34 +31,18 @@ export function codigoTotp(secreto: string, paso: number): string {
 
 const iguales = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
-async function tieneColumnaUltimoPaso(): Promise<boolean> {
-  try {
-    const f = await sequelize().query("SHOW COLUMNS FROM admin_users LIKE 'two_factor_ultimo_paso'", { type: QueryTypes.SELECT });
-    return f.length > 0;
-  } catch {
-    return false;
-  }
-}
-
 /** seg_totp_verificar: valida y «gasta» el código. */
 export async function verificarTotp(uid: number, secreto: string, codigoCrudo: string): Promise<boolean> {
   const codigo = codigoCrudo.replace(/\D/g, '');
   if (!secreto || codigo.length !== 6) return false;
   const actual = Math.floor(Date.now() / 1000 / 30);
-  const conColumna = await tieneColumnaUltimoPaso();
-  let ultimo: number | null = null;
-  if (conColumna) {
-    const [f] = await sequelize().query<{ p: number | null }>('SELECT two_factor_ultimo_paso AS p FROM admin_users WHERE id = :uid', {
-      type: QueryTypes.SELECT,
-      replacements: { uid },
-    });
-    ultimo = f?.p ?? null;
-  }
+  const f = await uno<{ p: number | null }>('SELECT dosfa_ultimo_paso AS p FROM seguridad.usuarios WHERE id = :uid', { uid });
+  const ultimo = f?.p ?? null;
   for (const off of [0, -1, 1]) {
     const paso = actual + off;
     if (!iguales(codigoTotp(secreto, paso), codigo)) continue;
     if (ultimo !== null && paso <= ultimo) return false; // ya usado
-    if (conColumna) await sequelize().query('UPDATE admin_users SET two_factor_ultimo_paso = :paso WHERE id = :uid', { replacements: { paso, uid } });
+    await ej('UPDATE seguridad.usuarios SET dosfa_ultimo_paso = :paso WHERE id = :uid', { paso, uid });
     return true;
   }
   return false;
