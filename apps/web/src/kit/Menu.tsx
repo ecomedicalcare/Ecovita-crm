@@ -13,6 +13,14 @@ export type ItemMenu = '-' | null | false | undefined | { txt: string; ico?: str
 let abrir: ((btn: HTMLElement, items: ItemMenu[]) => void) | null = null;
 export const abrirMenu = (btn: HTMLElement, items: ItemMenu[]) => abrir?.(btn, items);
 
+/** Enlace a una pantalla de la app (empieza con «/» y sin pestaña nueva): navega sin recargar (el menú vive fuera del router). */
+function interno(e: React.MouseEvent, href: string, target?: string) {
+  if (target || !href.startsWith('/') || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  window.history.pushState({}, '', href);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+}
+
 export function MenuContextual() {
   const [estado, setEstado] = useState<{ btn: HTMLElement; items: Exclude<ItemMenu, null | false | undefined>[] } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -82,7 +90,7 @@ export function MenuContextual() {
         it === '-' ? (
           <hr key={i} />
         ) : it.href ? (
-          <a key={i} href={it.href} target={it.target} rel={it.target ? 'noopener' : undefined} className={it.danger ? 'is-danger' : ''} role="menuitem" onClick={(e) => (it.fn ? (e.preventDefault(), it.fn()) : null, setEstado(null))}>
+          <a key={i} href={it.href} target={it.target} rel={it.target ? 'noopener' : undefined} className={it.danger ? 'is-danger' : ''} role="menuitem" onClick={(e) => (it.fn ? (e.preventDefault(), it.fn()) : interno(e, it.href!, it.target), setEstado(null))}>
             {it.ico && <Icono n={it.ico} />} {it.txt}
           </a>
         ) : (

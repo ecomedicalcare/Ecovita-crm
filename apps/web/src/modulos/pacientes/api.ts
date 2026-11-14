@@ -4,6 +4,7 @@ import type {
 } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { urlCrm } from '@/lib/crm';
+import { rutaHcPaciente } from '../historia/rutas';
 
 /** Llamadas del módulo Pacientes (pacientes-actions.php). */
 export const FILTROS_INICIO: FiltrosPacientes = { q: '', chip: '', sexo: '', edad: '', seguro: '', empresa: 0, desde: '', hasta: '', orden: 'recientes', page: 1 };
@@ -44,11 +45,13 @@ export const vincularCita = (citaId: number, pacienteId: number) => api<Respuest
 export const enCrm = {
   certificado: (id: number) => urlCrm(`certificados.php?modo=nuevo&paciente_id=${id}`)!,
   factura: (id: number) => urlCrm(`facturacion.php?modo=nueva&paciente_id=${id}`)!,
-  hc: (id: number, nueva = false) => urlCrm(`historia-clinica.php?${nueva ? 'modo=nueva&' : ''}paciente_id=${id}`)!,
   evaluacion: (id: number) => urlCrm(`evaluacion-medica.php?paciente_id=${id}`)!,
   agendar: (id: number) => urlCrm(`agenda.php?paciente_id=${id}`)!,
   papelera: () => urlCrm('papelera.php?modulo=pacientes')!,
 };
+
+/** Historia clínica del paciente (ya migrada): la abre, o con `nueva` la crea / inicia la consulta. */
+export const rutaHistoria = (id: number, nueva = false) => rutaHcPaciente(id, { nueva });
 
 /** Carnet con QR para imprimir (pacientes-4): uno o varios pacientes, en una pestaña aparte fuera del marco. */
 export const rutaCarnet = (ids: number | number[]) => `/pacientes/carnet?ids=${[ids].flat().join(',')}`;

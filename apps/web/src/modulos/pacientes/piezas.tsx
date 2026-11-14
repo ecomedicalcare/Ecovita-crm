@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { FilaPaciente } from '@ecovita/shared';
 import { ETIQUETAS_PACIENTE } from '@ecovita/shared';
 import { Icono, abrirMenu, money } from '@/kit';
 import { urlCrm } from '@/lib/crm';
-import { enCrm, rutaCarnet } from './api';
+import { enCrm, rutaCarnet, rutaHistoria } from './api';
 
 /** Piezas compartidas por la fila y la tarjeta (pacientes_lista.js: avatar, alertas, HC, progreso, menú). */
 export const sexoClase = (s: string | null) => (s === 'F' ? 'f' : s === 'M' ? 'm' : 'o');
@@ -58,8 +59,8 @@ export function Seguimiento({ p }: { p: FilaPaciente }) {
 }
 
 export function Hc({ p, puede }: { p: FilaPaciente; puede: Permisos }) {
-  if (p.hcId) return <a href={enCrm.hc(p.id)} target="_blank" rel="noopener" className="eco-pac-hc is-ok" title="Abrir historia clínica"><Icono n="clipboard-check" /> {p.expediente ?? 'Con HC'}</a>;
-  if (puede.crearHc) return <a href={enCrm.hc(p.id, true)} target="_blank" rel="noopener" className="eco-pac-hc is-new" title="Crear historia clínica"><Icono n="plus" /> Crear HC</a>;
+  if (p.hcId) return <Link to={rutaHistoria(p.id)} className="eco-pac-hc is-ok" title="Abrir historia clínica"><Icono n="clipboard-check" /> {p.expediente ?? 'Con HC'}</Link>;
+  if (puede.crearHc) return <Link to={rutaHistoria(p.id, true)} className="eco-pac-hc is-new" title="Crear historia clínica"><Icono n="plus" /> Crear HC</Link>;
   return <span className="eco-pac-hc is-none">Sin HC</span>;
 }
 
@@ -74,8 +75,8 @@ export function menuPaciente(btn: HTMLElement, p: FilaPaciente, puede: Permisos,
     puede.editar && { txt: 'Editar datos', ico: 'pencil', fn: () => acc.editar(p) },
     { txt: 'Nueva evaluación', ico: 'stethoscope', href: enCrm.evaluacion(p.id), target: '_blank' },
     puede.citas && { txt: 'Agendar cita', ico: 'calendar-plus', href: enCrm.agendar(p.id), target: '_blank' },
-    p.hcId ? puede.hc && { txt: 'Historia clínica', ico: 'clipboard-list', href: enCrm.hc(p.id), target: '_blank' }
-      : puede.crearHc && { txt: 'Crear historia clínica', ico: 'clipboard-plus', href: enCrm.hc(p.id, true), target: '_blank' },
+    p.hcId ? puede.hc && { txt: 'Historia clínica', ico: 'clipboard-list', href: rutaHistoria(p.id) }
+      : puede.crearHc && { txt: 'Crear historia clínica', ico: 'clipboard-plus', href: rutaHistoria(p.id, true) },
     { txt: 'Carnet con QR', ico: 'id-card', href: rutaCarnet(p.id), target: '_blank' },
     puede.eliminar && '-',
     puede.eliminar && { txt: 'Desactivar', ico: 'user-x', fn: () => acc.desactivar(p) },

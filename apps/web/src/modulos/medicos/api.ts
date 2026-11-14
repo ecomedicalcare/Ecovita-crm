@@ -5,6 +5,7 @@ import type {
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { urlCrm } from '@/lib/crm';
+import { rutaExp, rutaHc, rutaHcPaciente } from '../historia/rutas';
 
 /** Llamadas del módulo Médicos (medicos-actions.php). */
 export const CLAVE_OPCIONES = '/api/medicos/opciones';
@@ -48,12 +49,14 @@ export function refrescar(id?: number) {
   if (id) invalidar(claveMedico(id));
 }
 
-/** Pantallas que siguen en el CRM actual: historia clínica, agenda, evaluaciones, notas, firma/sello/foto y la ficha en PDF. */
+/** Pantallas que siguen en el CRM actual (agenda, evaluaciones, notas, firma/sello/foto y la ficha en PDF) y las de Historia clínica. */
 export const enCrm = {
-  hc: (hcId: number | null, pid?: number | null, extra = '') => urlCrm(hcId ? `historia-clinica.php?id=${hcId}${extra}` : `historia-clinica.php?paciente_id=${pid ?? 0}${extra}`)!,
-  atender: (pid: number, cita: number) => urlCrm(`historia-clinica.php?paciente_id=${pid}&nueva_consulta=1&cita=${cita}`)!,
-  consulta: (hcId: number, consulta: number) => urlCrm(`historia-clinica.php?id=${hcId}&tab=consultas&consulta=${consulta}`)!,
-  misHistorias: () => urlCrm('historia-clinica.php?vista=mios')!,
+  // Historia clínica ya migrada: rutas de la app
+  hc: (hcId: number | null, pid?: number | null) => rutaHc(hcId, pid ?? 0),
+  atender: (pid: number, cita: number) => rutaHcPaciente(pid, { nueva: true, cita }),
+  consulta: (hcId: number, consulta: number) => rutaExp(hcId, { consulta }),
+  continuar: (hcId: number, consulta: number) => rutaExp(hcId, { editar: consulta }),
+  misHistorias: () => '/historia-clinica?vista=mios',
   agenda: (cita?: number) => urlCrm(cita ? `agenda.php?cita=${cita}` : 'agenda.php')!,
   evaluacion: (id: number) => urlCrm(`evaluacion-medica.php?modo=editar&id=${id}`)!,
   nota: (evaluacionId: number) => urlCrm(`nota-evolucion.php?evaluacion_id=${evaluacionId}`)!,

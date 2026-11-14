@@ -11,7 +11,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | 1 | Usuarios (`usuarios`) | 8 | 24 | ✅ usuarios-1 · usuarios-2 · usuarios-3 (lista, permisos, plantillas, solicitudes y papelera); falta solo la foto de perfil | [usuarios.md](usuarios.md) |
 | 2 | Pacientes (`pacientes`) | 18 | 16 | ✅ pacientes-1 a 4 (lista igual al CRM, alta y edición, duplicados, búsqueda, ficha con sus 11 pestañas, carnet con QR y ZIP de historias clínicas) | [pacientes.md](pacientes.md) |
 | 2 | Médicos (`medicos`) | 5 | 26 | ✅ medicos-1 (directorio, consultorio, pacientes y evolución, consultas, agenda, horario, perfil, especialidades, vínculo con Mi perfil y Usuarios); firma/sello/foto y PDF siguen en el CRM | [medicos.md](medicos.md) |
-| 2 | Historia clínica (`historia_clinica`) | 6 | 22 | ⬜ | — |
+| 2 | Historia clínica (`historia_clinica`) | 6 | 22 | 🟨 historia-clinica (las 22 acciones sobre PostgreSQL: pulso, atención de hoy, lista, expediente con 9 pestañas, consulta en 3 pasos con autoguardado, PDF); espera la validación de Carlos | [historia_clinica.md](historia_clinica.md) |
 | 3 | Agenda (`agenda`) | 28 | 62 | ⬜ | — |
 | 3 | Tareas (`tareas`) | 7 | 19 | ⬜ | — |
 | 4 | Evaluación médica (`evaluacion_medica`) | 12 | 8 | ⬜ | — |

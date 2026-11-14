@@ -3,6 +3,7 @@ import type { PermisoPedido } from '@ecovita/shared';
 import { estadoVista, precargar } from '@/lib/consulta';
 import * as pac from './pacientes/api';
 import * as med from './medicos/api';
+import * as hc from './historia/api';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -92,6 +93,25 @@ export const MODULOS: Modulo[] = [
     ruta: '/pacientes/:id/editar',
     permiso: 'puede_editar_pacientes',
     Pagina: cargar(() => import('./pacientes/form/PaginaFormPaciente'), 'PaginaFormPaciente'),
+  },
+  {
+    // Historia clínica (historia-clinica.php): pulso, atención de hoy y expedientes; el expediente en /historia-clinica/:id
+    clave: 'historia_clinica',
+    ruta: '/historia-clinica',
+    permiso: 'puede_ver_historia_clinica',
+    datos: () => {
+      precargar(hc.CLAVE_OPCIONES, hc.opciones);
+      precargar(hc.CLAVE_RESUMEN, hc.resumen);
+      const f = estadoVista('historia', hc.FILTROS_INICIO);
+      precargar(hc.claveLista(f), () => hc.listar(f));
+    },
+    Pagina: cargar(() => import('./historia/PaginaHistoria'), 'PaginaHistoria'),
+  },
+  {
+    clave: 'historia_clinica',
+    ruta: '/historia-clinica/:id',
+    permiso: 'puede_ver_historia_clinica',
+    Pagina: cargar(() => import('./historia/expediente/PaginaExpediente'), 'PaginaExpediente'),
   },
   {
     // Médicos (medicos.php): directorio, o mi consultorio si mi usuario tiene perfil de médico. Sin permiso fijo: el propio

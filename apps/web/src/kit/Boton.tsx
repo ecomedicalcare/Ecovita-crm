@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Icono } from './Icono';
 
 /**
@@ -39,6 +40,16 @@ export function BotonEnlace({
   children,
   ...resto
 }: AnchorHTMLAttributes<HTMLAnchorElement> & { variante?: VarianteBoton; tamano?: 'sm' | 'lg'; icono?: string }) {
+  // Pantalla de la app (empieza con «/» y sin pestaña nueva): navega con el enrutador, sin recargar
+  if (resto.href?.startsWith('/') && !resto.target) {
+    const { href, ...otros } = resto;
+    return (
+      <Link to={href} className={`${clasesBoton(variante, tamano)} ${className}`} {...otros}>
+        {icono && <Icono n={icono} />}
+        {children}
+      </Link>
+    );
+  }
   return (
     <a className={`${clasesBoton(variante, tamano)} ${className}`} {...resto}>
       {icono && <Icono n={icono} />}

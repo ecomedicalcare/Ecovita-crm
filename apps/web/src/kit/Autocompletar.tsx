@@ -12,9 +12,12 @@ interface Props<T> extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onSelect
   vacio?: (q: string) => ReactNode;
   minimo?: number;
   espera?: number;
+  /** Modo controlado: el texto lo lleva el formulario (al elegir, el formulario pone el nombre elegido). */
+  texto?: string;
+  onTexto?: (s: string) => void;
 }
 
-export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, espera = 250, className = 'ck-input', ...input }: Props<T>) {
+export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, espera = 250, className = 'ck-input', texto, onTexto, ...input }: Props<T>) {
   const [q, setQ] = useState('');
   const [items, setItems] = useState<T[]>([]);
   const [hl, setHl] = useState(-1);
@@ -66,12 +69,12 @@ export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, es
       <input
         ref={campo}
         className={className}
-        value={q}
+        value={texto ?? q}
         autoComplete="off"
         role="combobox"
         aria-expanded={abierto}
         {...input}
-        onChange={(e) => setQ(e.target.value)}
+        onChange={(e) => { setQ(e.target.value); onTexto?.(e.target.value); }}
         onFocus={() => items.length && setAbierto(true)}
         onKeyDown={(e) => {
           if (!abierto) return;

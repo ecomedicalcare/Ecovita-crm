@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono, toast } from '@/kit';
 import { urlCrm } from '@/lib/crm';
-import { enCrm } from '../api';
+import { enCrm, rutaHistoria } from '../api';
+import { pdf as pdfHc } from '../../historia/api';
 import { Act, Badge, Btn, Cabecera, Item, VacioPv, diasA, fechaLocal, fechaPv, rd } from './piezas';
 
 /** Pestañas Historia clínica, Certificados y Facturación (pac_render_tab_hc, _certs, _factura). */
@@ -21,14 +23,14 @@ function Barra({ pct }: { pct: number }) {
 export function Hc({ d, id, crear }: P & { crear: boolean }) {
   const p = d.paciente;
   if (!p.hc) {
-    const cta = crear ? <a className="pv-btn pv-btn--primary" href={enCrm.hc(id, true)} target="_blank" rel="noopener"><Icono n="clipboard-list" /> Crear historia clínica</a> : undefined;
+    const cta = crear ? <Link className="pv-btn pv-btn--primary" to={rutaHistoria(id, true)}><Icono n="clipboard-list" /> Crear historia clínica</Link> : undefined;
     return <><Cabecera ico="clipboard-list" titulo="Historia clínica" /><VacioPv ico="clipboard-list" txt="Este paciente no tiene historia clínica creada." cta={cta} /></>;
   }
   const c = d.ultimaConsulta;
   return (
     <>
       <Cabecera ico="clipboard-list" titulo="Historia clínica" sub={`Expediente ${p.hc.expediente ?? ''}`}
-        cta={<><a className="pv-btn pv-btn--primary" href={enCrm.hc(id)} target="_blank" rel="noopener"><Icono n="clipboard-list" /> Ver completa</a><Btn to={`hc-exportar-pdf.php?hc_id=${p.hc.id}`} ico="file-down" txt="Exportar PDF" /></>} />
+        cta={<><Link className="pv-btn pv-btn--primary" to={rutaHistoria(id)}><Icono n="clipboard-list" /> Ver completa</Link><button type="button" className="pv-btn" onClick={() => void pdfHc(id).catch((e: Error) => toast('error', e.message))}><Icono n="file-down" /> Exportar PDF</button></>} />
       <div className="pv-grid pv-grid--2">
         <article className="pv-card">
           <div className="pv-card__h"><Icono n="hash" /> Expediente</div>

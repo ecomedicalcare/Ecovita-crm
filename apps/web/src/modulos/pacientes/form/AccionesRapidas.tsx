@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icono, Modal } from '@/kit';
-import { enCrm } from '../api';
+import { enCrm, rutaHistoria } from '../api';
 
 /** «Paciente registrado · ¿Qué deseas hacer ahora?» (pacMostrarAccionesRapidas del CRM). */
 export interface Registrado { id: number; nombreCompleto: string; codigo: string | null }
@@ -9,7 +9,7 @@ export function AccionesRapidas({ p, onCerrar }: { p: Registrado | null; onCerra
   const items: [string, string, string, boolean?][] = p
     ? [
         [enCrm.evaluacion(p.id), 'stethoscope', 'Evaluación médica', true], [enCrm.certificado(p.id), 'scroll-text', 'Certificado'],
-        [enCrm.factura(p.id), 'credit-card', 'Factura'], [enCrm.hc(p.id, true), 'clipboard-list', 'Historia clínica'],
+        [enCrm.factura(p.id), 'credit-card', 'Factura'], [rutaHistoria(p.id, true), 'clipboard-list', 'Historia clínica'],
         [enCrm.agendar(p.id), 'calendar-plus', 'Agendar cita'], [`/pacientes/${p.id}`, 'eye', 'Ver expediente'],
       ]
     : [];

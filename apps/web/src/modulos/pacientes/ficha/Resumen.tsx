@@ -1,8 +1,9 @@
 import { memo, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { CategoryScale, Chart, Filler, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono, aplicarTemaChart, usePaleta } from '@/kit';
-import { enCrm } from '../api';
+import { enCrm, rutaHistoria } from '../api';
 import { Btn, cuando, diasA, fechaPv } from './piezas';
 
 /**
@@ -143,7 +144,7 @@ export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean;
           {puede.cert && <Btn to={`certificados.php?modo=nuevo&paciente_id=${p.id}`} ico="scroll-text" txt="Nuevo certificado" v="primary" />}
           {puede.eval && <Btn to={`evaluacion-medica.php?paciente_id=${p.id}`} ico="stethoscope" txt="Nueva evaluación" />}
           <Btn to={`agenda.php?paciente_id=${p.id}`} ico="calendar-plus" txt="Agendar cita" />
-          {puede.hc && p.hc && <a className="pv-btn" href={enCrm.hc(p.id)} target="_blank" rel="noopener"><Icono n="clipboard-list" /> Historia clínica</a>}
+          {puede.hc && p.hc && <Link className="pv-btn" to={rutaHistoria(p.id)}><Icono n="clipboard-list" /> Historia clínica</Link>}
           {p.hc && <Btn to={`hc-exportar-pdf.php?hc_id=${p.hc.id}`} ico="file-down" txt="Exportar HC (PDF)" />}
           {puede.editar && <Btn to={`/pacientes/${p.id}/editar`} ico="pencil" txt="Editar datos" />}
         </div>

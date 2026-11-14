@@ -1,0 +1,83 @@
+import type {
+  DetalleConsultaHistoria, ExpedienteHc, ListaHc, OpcionesHc, PacienteHcBusqueda, RespuestaHcMasivo, ResumenHc,
+} from '@ecovita/shared';
+import { api } from '@/lib/api';
+import { urlCrm } from '@/lib/crm';
+import { invalidar } from '@/lib/consulta';
+
+/** Llamadas de Historia clínica (historia-clinica-actions.php → /api/historia/:accion). */
+export interface FiltrosHc { filtro: string; q: string; medico: number; orden: string; p: number }
+export const FILTROS_INICIO: FiltrosHc = { filtro: 'todos', q: '', medico: 0, orden: 'reciente', p: 1 };
+const B = '/api/historia/';
+const qs = (o: Record<string, string | number>) =>
+  new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v !== 0).map(([k, v]) => [k, String(v)])).toString();
+
+export const CLAVE_OPCIONES = `${B}opciones`;
+export const opciones = () => api<OpcionesHc>(CLAVE_OPCIONES);
+export const CLAVE_RESUMEN = `${B}resumen`;
+export const resumen = () => api<ResumenHc>(CLAVE_RESUMEN);
+export const claveLista = (f: FiltrosHc) => `${B}listar?${qs({ ...f })}`;
+export const listar = (f: FiltrosHc) => api<ListaHc>(claveLista(f));
+export const claveExp = (id: number) => `${B}expediente?id=${id}`;
+export const expediente = (id: number) => api<ExpedienteHc>(claveExp(id));
+export const claveConsulta = (id: number) => `${B}consulta?id=${id}`;
+export const consulta = (id: number) => api<DetalleConsultaHistoria>(claveConsulta(id));
+
+export const pacientes = (q: string, id = 0) => api<{ rows: PacienteHcBusqueda[] }>(`${B}pacientes?${qs({ q, id })}`).then((r) => r.rows);
+export interface Cie10 { codigo: string; nombre: string; veces: number; fuente: 'centro' | 'cie10' }
+export const cie10 = (q: string) => api<{ rows: Cie10[] }>(`${B}cie10?${qs({ q })}`).then((r) => r.rows);
+export interface MedCatalogo {
+  id: number; nombre_comercial: string; principio_activo: string | null; concentracion: string | null; forma_farmaceutica: string | null;
+  dosis_usual: string | null; es_controlado: boolean; via_usual: string | null; frecuencia_usual: string | null; duracion_usual: string | null;
+}
+export const meds = (q: string) => api<{ rows: MedCatalogo[] }>(`${B}meds?${qs({ q })}`).then((r) => r.rows);
+export interface CitaPaciente { id: number; fecha: string; estado: string; estudio: string | null; medico: string; medico_id: number | null; consulta_id: number | null }
+export const citasPaciente = (pid: number) => api<{ rows: CitaPaciente[] }>(`${B}citas_paciente?${qs({ paciente_id: pid })}`).then((r) => r.rows);
+
+export interface Resp { ok: true; id?: number; msg?: string; [k: string]: unknown }
+/** Escritura: al terminar se refrescan las vistas de historia (lista, pulso y expediente). */
+export async function enviar<T extends Resp = Resp>(accion: string, datos: Record<string, unknown>): Promise<T> {
+  const r = await api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });
+  invalidar(B);
+  invalidar('/api/pacientes');
+  return r;
+}
+
+/** PDF del expediente (o de una sola consulta) con los datos de impresión de Pacientes › Exportar HC. */
+export async function pdf(pid: number, consultaId?: number) {
+  const [d, { default: pdfMake }, vfsMod, { documentoHc }] = await Promise.all([
+    api<RespuestaHcMasivo>('/api/pacientes/hc-masivo', { method: 'POST', body: JSON.stringify({ ids: [pid] }) }),
+    import('pdfmake/build/pdfmake'), import('pdfmake/build/vfs_fonts'), import('../pacientes/hc-zip/pdf'),
+  ]);
+  const e = d.expedientes[0];
+  if (!e) throw new Error('Este paciente todavía no tiene historia clínica.');
+  if (consultaId) {
+    e.consultas = e.consultas.filter((c) => c.id === consultaId);
+    if (!e.consultas.length) throw new Error('La consulta todavía es un borrador: ciérrala para imprimirla.');
+  }
+  const m = vfsMod as unknown as { default?: unknown; vfs?: Record<string, string>; pdfMake?: { vfs: Record<string, string> } };
+  const vfs = (m.pdfMake?.vfs ?? m.vfs ?? m.default ?? m) as Record<string, string>;
+  const n = new Date();
+  const dos = (x: number) => String(x).padStart(2, '0');
+  const hoy = `${dos(n.getDate())}/${dos(n.getMonth() + 1)}/${n.getFullYear()}`;
+  const ahora = `${hoy} ${dos(n.getHours() % 12 || 12)}:${dos(n.getMinutes())} ${n.getHours() < 12 ? 'a. m.' : 'p. m.'}`;
+  pdfMake.createPdf(documentoHc(e, d.centro, d.usuario, hoy, ahora), undefined, undefined, vfs).open();
+}
+
+/** Lo que todavía vive en el CRM (Agenda, Indicaciones/recetas, Certificados, PACS, Evaluaciones) hasta su ronda. */
+export const enCrm = {
+  agendar: (pid: number, fecha?: string | null) => urlCrm(`agenda.php?paciente_id=${pid}${fecha ? `&fecha=${fecha}` : ''}`)!,
+  cita: (id: number) => urlCrm(`agenda.php?cita=${id}`)!,
+  agenda: () => urlCrm('agenda.php')!,
+  receta: (pid: number, o: { consulta?: number; hc?: number } = {}) =>
+    urlCrm(`indicaciones.php?nueva=receta&pid=${pid}${o.consulta ? `&hc_consulta=${o.consulta}` : ''}${o.hc ? `&hc=${o.hc}` : ''}`)!,
+  orden: (pid: number, consulta?: number) => urlCrm(`indicaciones.php?nueva=1&pid=${pid}${consulta ? `&hc_consulta=${consulta}` : ''}`)!,
+  certificadoNuevo: (pid: number) => urlCrm(`certificados.php?modo=nuevo&paciente_id=${pid}`)!,
+  indicacion: (id: number) => urlCrm(`indicaciones.php?modo=ver&id=${id}`)!,
+  indicacionPdf: (id: number) => urlCrm(`indicaciones-pdf.php?id=${id}`)!,
+  certificado: (id: number) => urlCrm(`certificados.php?modo=ver&id=${id}`)!,
+  certificadoPdf: (id: number) => urlCrm(`certificados-pdf.php?id=${id}`)!,
+  estudio: (id: number) => urlCrm(`pacs.php?modo=ver&id=${id}`)!,
+  evaluacionPdf: (id: number) => urlCrm(`evaluacion-medica-pdf.php?id=${id}`)!,
+  notaPdf: (id: number) => urlCrm(`nota-evolucion-pdf.php?id=${id}`)!,
+};
