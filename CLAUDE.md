@@ -37,4 +37,7 @@
   `usePaleta()`, nunca un color fijo de módulo (solo los semánticos); contenedores con `ck-card`/`.ck-vidrio`. Ver
   `docs/flujo-migracion.md` §1f.
 - **Lo ya migrado se vuelve a adaptar** (Usuarios, Pacientes, Agenda…) cuando se construyan Facturación y el resto del plan.
+- **Documentos médicos** (Recetas, Órdenes y referimientos, Certificados, Médico-legales, Plantillas, Vademécum y las
+  pestañas Documentos y Vacunas de Historia clínica): siguen `docs/plan-documentos-medicos.md` (menú en
+  `packages/shared/src/menu-ecognia.ts`).
 - **Asistente IA (Eco):** al final de todo, según `docs/plan-asistente-ia.md`.

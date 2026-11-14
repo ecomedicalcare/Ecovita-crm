@@ -4,6 +4,7 @@ export * from './pacientes.js';
 export * from './http.js';
 export * from './validaciones.js';
 export * from './menu.generado.js';
+export * from './menu-ecognia.js';
 export * from './marco.js';
 export * from './preferencias.js';
 export * from './perfil.js';

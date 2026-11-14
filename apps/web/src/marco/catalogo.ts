@@ -1,33 +1,26 @@
-import { MODULOS_CRM, SECCIONES_MENU, esSuperAdmin, tieneAlgunPermiso, tienePermiso, type PermisoPedido } from '@ecovita/shared';
+import { MODULOS_MENU_ECOGNIA, SECCIONES_MENU_ECOGNIA, esSuperAdmin, tieneAlgunPermiso, tienePermiso, type ModuloMenu, type PermisoPedido, type SeccionMenu, type SubmenuMenu } from '@ecovita/shared';
 import { MODULOS } from '@/modulos/registro';
 
 /**
- * Catálogo del menú = includes/crm-shell.php del CRM (crmModulos, crmSidebarSecciones, crmPuedeVer, crmEsActivo, crmUrl).
- * Las rutas de Ecovita usan el mismo «slug» que el CRM (/pacientes, /agenda…); el Dashboard es «/».
+ * Catálogo del menú = includes/crm-shell.php del CRM (crmModulos, crmSidebarSecciones, crmPuedeVer, crmEsActivo, crmUrl),
+ * reorganizado por Ecognia (packages/shared/src/menu-ecognia.ts: grupo «Documentos médicos», Recetas, Órdenes…).
+ * Las rutas usan el «slug» del CRM (/pacientes, /agenda…) salvo las nuevas en español; el Dashboard es «/».
  * Un módulo que todavía no se migró abre /<slug> y muestra la página «Pendiente de migrar» con el enlace al CRM.
  */
-export type ModuloCrm = (typeof MODULOS_CRM)[number] & {
-  ls?: string;
-  act?: readonly string[];
-  soon?: boolean;
-  fase?: string;
-};
-export interface SubmenuCrm {
-  sub: string;
-  l: string;
-  i: string;
-  p: string | readonly string[];
-  items: readonly string[];
-}
-export interface SeccionCrm {
-  t: string | null;
-  ocultar?: boolean;
-  items: readonly (string | SubmenuCrm)[];
-}
+export type ModuloCrm = ModuloMenu;
+export type SubmenuCrm = SubmenuMenu;
+export type SeccionCrm = SeccionMenu;
 
-export const MODULOS_MENU = MODULOS_CRM as readonly ModuloCrm[];
-export const SECCIONES = SECCIONES_MENU as readonly SeccionCrm[];
-export const moduloPorClave: ReadonlyMap<string, ModuloCrm> = new Map(MODULOS_MENU.map((m) => [m.k as string, m]));
+/** Módulos que salen en el menú y en el buscador (sin los ocultos, que solo existen para redirigir rutas viejas). */
+export const MODULOS_MENU = MODULOS_MENU_ECOGNIA.filter((m) => !m.oculto);
+export const SECCIONES = SECCIONES_MENU_ECOGNIA;
+export const moduloPorClave: ReadonlyMap<string, ModuloCrm> = new Map(MODULOS_MENU.map((m) => [m.k, m]));
+
+/** Pantalla del CRM PHP que abre la página puente de un módulo todavía no migrado. */
+export function pantallaCrm(m: ModuloCrm, buscar: string): string | null {
+  const v = m.crmSegun ? new URLSearchParams(buscar).get(m.crmSegun.param) : null;
+  return (v && m.crmSegun?.valores[v]) || m.crm || m.u;
+}
 
 /** Ruta de Ecovita para un módulo del CRM (crmUrl). */
 export function rutaDe(m: { k: string; u?: string | null }): string {
@@ -92,7 +85,7 @@ export const etiquetaRol = (rol: string) => ETIQUETA_ROL[rol] ?? rol.charAt(0).t
 /** Atajos G + letra (solo los módulos que el usuario puede abrir). Las letras viven aquí y en Ayuda. */
 export const LETRAS_ATAJOS: Record<string, string> = {
   dashboard: 'D', agenda: 'A', tareas: 'T', pacientes: 'P', medicos: 'M', historia_clinica: 'H', certificados: 'C',
-  indicaciones: 'I', evaluacion_medica: 'E', notas_evolucion: 'N', pacs: 'X', facturacion: 'F', reportes: 'R',
+  recetas: 'I', ordenes: 'O', vademecum: 'V', evaluacion_medica: 'E', notas_evolucion: 'N', pacs: 'X', facturacion: 'F', reportes: 'R',
   configuracion: 'S', usuarios: 'U', ayuda: 'Y',
 };
 export interface Atajo {

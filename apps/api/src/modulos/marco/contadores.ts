@@ -17,6 +17,9 @@ const CONSULTAS: Partial<Record<keyof ContadoresMenu, string>> = {
   medicos_activos: 'SELECT COUNT(*) AS n FROM medicos WHERE activo = 1',
   cert_semana: 'SELECT COUNT(*) AS n FROM certificados_medicos WHERE fecha_emision >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)',
   ind_hoy: 'SELECT COUNT(*) AS n FROM indicaciones_medicas WHERE DATE(fecha_emision) = CURDATE()',
+  // Documentos médicos (menú de Ecognia): recetas = receta, general, reposo, dieta y tipos propios; órdenes = imagen, laboratorio, interconsulta
+  rec_hoy: "SELECT COUNT(*) AS n FROM indicaciones_medicas WHERE DATE(fecha_emision) = CURDATE() AND COALESCE(tipo,'receta') NOT IN ('imagen','laboratorio','interconsulta')",
+  ord_hoy: "SELECT COUNT(*) AS n FROM indicaciones_medicas WHERE DATE(fecha_emision) = CURDATE() AND tipo IN ('imagen','laboratorio','interconsulta')",
   vad_total: 'SELECT COUNT(*) AS n FROM vademecum_medicamentos WHERE activo = 1',
   hc_semana: 'SELECT COUNT(*) AS n FROM historia_clinica WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)',
   facturas_hoy: "SELECT COUNT(*) AS n FROM facturas WHERE DATE(created_at) = CURDATE() AND estado NOT IN ('anulada','borrador')",

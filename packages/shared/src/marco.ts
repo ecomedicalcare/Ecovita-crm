@@ -19,7 +19,7 @@ export interface DatosClinica {
 
 /** Contadores del menú lateral, con las mismas claves que $sb en el CRM. */
 export const CLAVES_CONTADORES = [
-  'citas_pendientes_hoy', 'pacientes_nuevos', 'medicos_activos', 'cert_semana', 'ind_hoy', 'vad_total', 'hc_semana',
+  'citas_pendientes_hoy', 'pacientes_nuevos', 'medicos_activos', 'cert_semana', 'ind_hoy', 'rec_hoy', 'ord_hoy', 'vad_total', 'hc_semana',
   'facturas_hoy', 'pacs_sin_informe', 'pacs_urgentes', 'papelera_total', 'inv_agotados', 'inv_criticos', 'inv_total',
   'eval_hoy', 'docs_legales_hoy', 'notas_evol_hoy', 'citas_sin_cobrar_hoy', 'gastos_pendientes', 'tareas_hoy',
   'tareas_vencidas',

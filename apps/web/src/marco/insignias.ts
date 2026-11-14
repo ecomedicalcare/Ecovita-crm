@@ -29,9 +29,10 @@ export function insigniaDe(clave: string, sb: ContadoresMenu | null): Insignia |
       return si(sb.hc_semana, 'info', p(sb.hc_semana, 'historia esta semana', 'historias esta semana'));
     case 'certificados':
       return si(sb.cert_semana, 'info', p(sb.cert_semana, 'certificado esta semana', 'certificados esta semana'));
-    case 'receta-menu':
-    case 'indicaciones':
-      return si(sb.ind_hoy, 'info', `${p(sb.ind_hoy, 'indicación hoy', 'indicaciones hoy')} (incluye recetas)`);
+    case 'recetas':
+      return si(sb.rec_hoy, 'info', p(sb.rec_hoy, 'receta hoy', 'recetas hoy'));
+    case 'ordenes':
+      return si(sb.ord_hoy, 'info', p(sb.ord_hoy, 'orden o referimiento hoy', 'órdenes y referimientos hoy'));
     case 'vademecum':
       return si(sb.vad_total, 'muted', p(sb.vad_total, 'medicamento', 'medicamentos'));
     case 'evaluacion_medica':

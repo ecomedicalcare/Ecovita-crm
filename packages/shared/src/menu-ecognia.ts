@@ -1,0 +1,90 @@
+import { MODULOS_CRM, SECCIONES_MENU } from './menu.generado.js';
+
+/**
+ * Menú de Ecognia (pedido de Carlos): parte del catálogo que se extrae del CRM PHP (menu.generado.ts, no se edita a mano)
+ * y lo reorganiza con el grupo nuevo «Documentos médicos».
+ *  · Desaparecen el submenú «Receta Médica» y el nombre «Indicaciones médicas»: sus documentos se reparten en Recetas
+ *    (receta, general, reposo, dieta) y Órdenes y referimientos (imagen, laboratorio, interconsulta).
+ *  · Certificados y Docs. médico-legales salen de Módulos clínicos; Vademécum y Plantillas pasan a Documentos médicos.
+ *  · Rutas en español y sin acentos. `crm` es la pantalla del CRM PHP que abre la página puente mientras no se migra.
+ */
+export interface ModuloMenu {
+  k: string;
+  l: string;
+  i: string;
+  /** Ruta de Ecognia (sin «/»). null = próximamente. */
+  u: string | null;
+  g: string;
+  p: string | readonly string[] | null;
+  kw: string;
+  act?: readonly string[];
+  ls?: string;
+  soon?: boolean;
+  fase?: string;
+  /** Pantalla del CRM PHP para la página puente (si difiere de `u`). */
+  crm?: string;
+  /** Pantalla del CRM según un parámetro de la ruta nueva (p. ej. ?pestana=laboratorio). */
+  crmSegun?: { param: string; valores: Readonly<Record<string, string>> };
+  /** No sale en el menú ni en el buscador (solo para redirigir rutas viejas). */
+  oculto?: boolean;
+}
+export interface SubmenuMenu { sub: string; l: string; i: string; p: string | readonly string[]; items: readonly string[] }
+export interface SeccionMenu { t: string | null; ocultar?: boolean; items: readonly (string | SubmenuMenu)[] }
+
+export const GRUPO_DOCUMENTOS = 'Documentos médicos';
+const PERM_IND = 'puede_ver_indicaciones';
+/** Vista de documentos del CRM filtrada por tipo (indicaciones.php?vista=documentos&tipo=…). */
+const imCrm = (tipo: string) => `indicaciones?vista=documentos&tipo=${tipo}`;
+
+/** Tipos de indicaciones_medicas del CRM → ruta nueva (para las redirecciones permanentes desde /indicaciones). */
+export const TIPO_INDICACION_A_RUTA: Readonly<Record<string, string>> = {
+  receta: '/recetas', general: '/recetas', reposo: '/recetas', dieta: '/recetas',
+  imagen: '/ordenes?pestana=estudios', laboratorio: '/ordenes?pestana=laboratorio', interconsulta: '/ordenes?pestana=referimientos',
+};
+
+const NUEVOS: ModuloMenu[] = [
+  {
+    k: 'recetas', l: 'Recetas', i: 'pill', u: 'recetas', g: GRUPO_DOCUMENTOS, p: PERM_IND, crm: imCrm('receta'),
+    kw: 'receta recetas medicamentos prescripcion indicaciones reposo dieta cuidados',
+  },
+  {
+    k: 'ordenes', l: 'Órdenes y referimientos', i: 'clipboard-list', u: 'ordenes', g: GRUPO_DOCUMENTOS, p: PERM_IND, crm: imCrm('imagen'),
+    crmSegun: { param: 'pestana', valores: { estudios: imCrm('imagen'), laboratorio: imCrm('laboratorio'), referimientos: imCrm('interconsulta') } },
+    kw: 'orden ordenes estudios imagen laboratorio analisis referimiento interconsulta referencia',
+  },
+  {
+    k: 'plantillas', l: 'Plantillas', i: 'layout-template', u: 'plantillas', g: GRUPO_DOCUMENTOS,
+    p: ['puede_cfg_indicaciones', 'puede_editar_certificados', 'puede_gestionar_plantillas_doc'], crm: 'configuracion?tab=indicaciones',
+    kw: 'plantillas modelos textos receta orden certificado consentimiento',
+  },
+];
+
+/** Cambios sobre los módulos que ya vienen del CRM. */
+const CAMBIOS: Readonly<Record<string, Partial<ModuloMenu>>> = {
+  certificados: { g: GRUPO_DOCUMENTOS },
+  vademecum: { g: GRUPO_DOCUMENTOS },
+  documentos_legales: { g: GRUPO_DOCUMENTOS, u: 'medico-legales', crm: 'documentos_legales', act: ['documentos_legales', 'documentos-legales'] },
+  indicaciones: { oculto: true },
+};
+
+export const MODULOS_MENU_ECOGNIA: readonly ModuloMenu[] = [
+  ...(MODULOS_CRM as unknown as readonly ModuloMenu[]).map((m) => ({ ...m, ...(CAMBIOS[m.k] ?? {}) })),
+  ...NUEVOS,
+];
+
+/** Orden de Módulos clínicos y Documentos médicos (el resto del menú queda como en el CRM). */
+const CLINICOS = ['pacientes', 'medicos', 'historia_clinica', 'evaluacion_medica', 'notas_evolucion', 'pacs', 'laboratorio', 'hospitalizacion', 'salud-ocupacional-menu'];
+const DOCUMENTOS = ['recetas', 'ordenes', 'certificados', 'documentos_legales', 'plantillas', 'vademecum'];
+
+const clave = (it: string | SubmenuMenu) => (typeof it === 'string' ? it : it.sub);
+
+export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as unknown as readonly SeccionMenu[]).flatMap((s) => {
+  if (s.t !== 'Módulos clínicos') return [s];
+  const porClave = new Map(s.items.map((it) => [clave(it), it]));
+  // Lo que el CRM agregue a Módulos clínicos y no esté en la lista sigue apareciendo al final
+  const otros = s.items.filter((it) => !CLINICOS.includes(clave(it)) && !['certificados', 'documentos_legales', 'receta-menu', 'indicaciones', 'vademecum'].includes(clave(it)));
+  return [
+    { ...s, items: [...CLINICOS.flatMap((k) => (porClave.has(k) ? [porClave.get(k)!] : [])), ...otros] },
+    { t: GRUPO_DOCUMENTOS, items: DOCUMENTOS },
+  ];
+});

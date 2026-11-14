@@ -6,6 +6,7 @@ import { RequireAuth } from '@/auth/RequireAuth';
 import { EsqueletoPagina } from '@/marco/Aparicion';
 import { FinDeNavegacion, Marco } from '@/marco/Marco';
 import { PaginaPendiente } from '@/marco/PaginaPendiente';
+import { RedirIndicaciones, RedirMedicoLegales } from '@/marco/Redirecciones';
 import { prepintarMarco } from '@/marco/prepintado';
 import { PaginaLogin } from '@/modulos/login/PaginaLogin';
 import { PaginaVerificar2fa } from '@/modulos/login/PaginaVerificar2fa';
@@ -54,6 +55,10 @@ createRoot(document.getElementById('root')!).render(
                   />
                 </Route>
               ))}
+              {/* Rutas viejas del menú → las nuevas de Documentos médicos */}
+              <Route path="/indicaciones" element={<RedirIndicaciones />} />
+              <Route path="/documentos_legales" element={<RedirMedicoLegales />} />
+              <Route path="/documentos-legales" element={<RedirMedicoLegales />} />
               {/* Módulos del menú que aún no se migraron: aviso con el enlace al CRM actual */}
               <Route path="*" element={<><PaginaPendiente /><FinDeNavegacion /></>} />
             </Route>
