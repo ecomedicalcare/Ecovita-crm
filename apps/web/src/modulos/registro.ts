@@ -2,6 +2,7 @@ import { createElement, lazy, type ComponentType } from 'react';
 import type { PermisoPedido } from '@ecovita/shared';
 import { estadoVista, precargar } from '@/lib/consulta';
 import * as pac from './pacientes/api';
+import * as med from './medicos/api';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -91,6 +92,23 @@ export const MODULOS: Modulo[] = [
     ruta: '/pacientes/:id/editar',
     permiso: 'puede_editar_pacientes',
     Pagina: cargar(() => import('./pacientes/form/PaginaFormPaciente'), 'PaginaFormPaciente'),
+  },
+  {
+    // Médicos (medicos.php): directorio, o mi consultorio si mi usuario tiene perfil de médico. Sin permiso fijo: el propio
+    // médico entra a lo suyo aunque no tenga puede_ver_medicos (la API decide qué puede ver).
+    clave: 'medicos',
+    ruta: '/medicos',
+    datos: () => {
+      precargar(med.CLAVE_OPCIONES, med.opciones);
+      const f = estadoVista('medicos', med.FILTROS_DIR);
+      precargar(med.claveLista(f), () => med.listar(f));
+    },
+    Pagina: cargar(() => import('./medicos/PaginaMedicos'), 'PaginaMedicos'),
+  },
+  {
+    clave: 'medicos',
+    ruta: '/medicos/:id',
+    Pagina: cargar(() => import('./medicos/ficha/PaginaMedico'), 'PaginaMedico'),
   },
   {
     clave: 'perfil',

@@ -4,6 +4,7 @@ import { fechaBd, sequelize } from '@/lib/db';
 import { columnaExiste } from '../acceso/columnas';
 import { cfgNum } from '../acceso/config';
 import { dosFaRequerido, politica } from '../acceso/politica';
+import { medicosDeUsuarios } from '../medicos/vinculo';
 
 /**
  * Lista y pulso de Gestión de usuarios = obtenerUsuarios() + obtenerEstadisticasUsuarios() de funciones-usuarios.php.
@@ -74,14 +75,7 @@ export async function listarUsuarios(f: FiltrosUsuarios): Promise<FilaUsuario[]>
        ${where} ORDER BY ${fecha === 'NULL' ? 'u.id' : fecha} DESC, u.id DESC`,
     r,
   );
-  const medicos = new Set(
-    filas.length
-      ? (await sequelize()
-          .query<{ id: number }>(`SELECT admin_user_id AS id FROM medicos WHERE admin_user_id IN (${filas.map((x) => Number(x.id)).join(',')})`, { type: QueryTypes.SELECT })
-          .catch(() => [])) // sin tabla de médicos
-          .map((m) => Number(m.id))
-      : [],
-  );
+  const medicos = await medicosDeUsuarios(filas.map((x) => Number(x.id)));
   const pol = await politica();
   const defecto = await cfgNum('seg_sesiones_default', 0, 0, 10);
   const lista = filas.map((u): FilaUsuario => {
@@ -91,7 +85,7 @@ export async function listarUsuarios(f: FiltrosUsuarios): Promise<FilaUsuario[]>
       activo: Number(u.is_active) === 1, foto: u.foto_perfil ?? '', creado: iso(u.creado), creadoPor: u.creado_por_nombre,
       ultimoAcceso: iso(u.ultimo_acceso), actividad: u.actividad && new Date(u.actividad).getFullYear() > 1970 ? iso(u.actividad) : null, sesiones: Number(u.sesiones ?? 0), dosfa: Number(u.two_factor_enabled) === 1,
       dosfaExigida: dosFaRequerido(pol, u.rol), bloqueado: bloq, intentos: Number(u.intentos_fallidos ?? 0),
-      cambioPendiente: Number(u.requiere_cambio_password) === 1, google: Number(u.google) === 1, medico: medicos.has(Number(u.id)),
+      cambioPendiente: Number(u.requiere_cambio_password) === 1, google: Number(u.google) === 1, medico: medicos.get(Number(u.id)) ?? null,
       invitacionPendiente: u.origen === 'invitacion' && !u.email_verificado_en,
       verificado: !!u.email_verificado_en,
       nota: u.solicitud_nota ?? '',

@@ -25,7 +25,8 @@ export interface FilaUsuario {
   intentos: number;
   cambioPendiente: boolean;
   google: boolean;
-  medico: boolean;
+  /** Id del perfil de médico vinculado a esta cuenta (Médicos), si tiene. */
+  medico: number | null;
   invitacionPendiente: boolean;
   /** Dispositivos a la vez (0 = sin límite). */
   limite: number;

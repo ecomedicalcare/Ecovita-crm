@@ -2,6 +2,7 @@ import { QueryTypes } from 'sequelize';
 import type { DatosPerfil } from '@ecovita/shared';
 import { fechaBd, sequelize } from '@/lib/db';
 import { opcionales } from '../acceso/columnas';
+import { medicoDeUsuario } from '../medicos/vinculo';
 import { dosFaRequerido, politica, requisitosPassword } from '../acceso/politica';
 
 /**
@@ -78,7 +79,9 @@ export async function leerPerfil(uid: number): Promise<DatosPerfil | null> {
   const pwdDesde = u.last_password_change ?? u.created_at;
   const pwdDias = pwdDesde ? Math.max(0, Math.floor((Date.now() - new Date(pwdDesde).getTime()) / 86400_000)) : 0;
 
+  const medico = await medicoDeUsuario(uid);
   return {
+    medico,
     usuario: {
       id: u.id,
       username: u.username,

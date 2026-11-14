@@ -60,7 +60,7 @@ export function PaginaUsuario() {
           url="tab"
           etiqueta={`Secciones del perfil de ${d.usuario.nombre || d.usuario.username}`}
           paneles={{
-            resumen: <Resumen d={d} irA={setTab} />,
+            resumen: <Resumen d={d} irA={setTab} deOtro />,
             datos: <DatosUsuario d={d} accion={accion} />,
             seguridad: <SeguridadUsuario d={d} accion={accion} />,
             permisos: <PermisosUsuario id={id} nombre={d.usuario.nombre || d.usuario.username} />,

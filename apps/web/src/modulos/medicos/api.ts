@@ -1,0 +1,63 @@
+import type {
+  CitaMedico, ConsultaMedico, DiaMedico, EntradaMedico, Especialidad, EvolucionPaciente, Horario, ListaMedicos, Medico, OpcionesMedicos, PacienteMedico, PaginaMedicos,
+  RespuestaMedicos, ResumenMedicos, UsuarioVinculable, VistaMedicos,
+} from '@ecovita/shared';
+import { api } from '@/lib/api';
+import { invalidar } from '@/lib/consulta';
+import { urlCrm } from '@/lib/crm';
+
+/** Llamadas del módulo Médicos (medicos-actions.php). */
+export const CLAVE_OPCIONES = '/api/medicos/opciones';
+export const opciones = () => api<OpcionesMedicos>(CLAVE_OPCIONES);
+export interface FiltrosDir { vista: VistaMedicos; q: string; esp: number }
+export const FILTROS_DIR: FiltrosDir = { vista: 'activos', q: '', esp: 0 };
+export const claveLista = (f: FiltrosDir) => `/api/medicos?${new URLSearchParams({ vista: f.vista, ...(f.q ? { q: f.q } : {}), ...(f.esp ? { esp: String(f.esp) } : {}) })}`;
+export const listar = (f: FiltrosDir) => api<ListaMedicos>(claveLista(f));
+export const CLAVE_RESUMEN = '/api/medicos/resumen';
+export const resumen = () => api<ResumenMedicos>(CLAVE_RESUMEN);
+export const claveMedico = (id: number) => `/api/medicos/${id}`;
+export const medico = (id: number) => api<Medico>(claveMedico(id));
+export const claveDia = (id: number) => `/api/medicos/${id}/dia`;
+export const dia = (id: number) => api<DiaMedico>(claveDia(id));
+export const clavePacientes = (id: number, q: string, page: number) => `/api/medicos/${id}/pacientes?${new URLSearchParams({ q, page: String(page) })}`;
+export const pacientes = (id: number, q: string, page: number) => api<PaginaMedicos<PacienteMedico>>(clavePacientes(id, q, page));
+export const evolucion = (id: number, pid: number) => api<EvolucionPaciente>(`/api/medicos/${id}/pacientes/${pid}`);
+export const claveConsultas = (id: number, periodo: string, estado: string, page: number) => `/api/medicos/${id}/consultas?${new URLSearchParams({ periodo, estado, page: String(page) })}`;
+export const consultas = (id: number, periodo: string, estado: string, page: number) => api<PaginaMedicos<ConsultaMedico>>(claveConsultas(id, periodo, estado, page));
+export const claveAgenda = (id: number) => `/api/medicos/${id}/agenda`;
+export const agenda = (id: number) => api<CitaMedico[]>(claveAgenda(id));
+export const usuarios = (actual: number) => api<UsuarioVinculable[]>(`/api/medicos/usuarios?actual=${actual}`);
+export const especialidades = () => api<Especialidad[]>('/api/medicos/especialidades');
+
+const json = (method: string, body?: unknown) => ({ method, body: body === undefined ? undefined : JSON.stringify(body) });
+export const crear = (d: EntradaMedico) => api<RespuestaMedicos>('/api/medicos', json('POST', d));
+export const editar = (id: number, d: EntradaMedico) => api<RespuestaMedicos>(`/api/medicos/${id}`, json('PUT', d));
+export const guardarHorario = (id: number, horarios: Horario[]) => api<RespuestaMedicos>(`/api/medicos/${id}/horario`, json('PUT', { horarios }));
+export const alternarActivo = (id: number) => api<RespuestaMedicos>(`/api/medicos/${id}/activo`, json('POST'));
+export const aPapelera = (id: number, motivo: string) => api<RespuestaMedicos>(`/api/medicos/${id}/papelera`, json('POST', { motivo }));
+export const selloForma = (id: number, forma: string) => api<RespuestaMedicos>(`/api/medicos/${id}/sello`, json('PUT', { forma }));
+export const guardarEspecialidad = (id: number, d: Partial<Especialidad>) =>
+  api<RespuestaMedicos>(id ? `/api/medicos/especialidades/${id}` : '/api/medicos/especialidades', json(id ? 'PUT' : 'POST', d));
+export const eliminarEspecialidad = (id: number) => api<RespuestaMedicos>(`/api/medicos/especialidades/${id}`, json('DELETE'));
+
+/** Tras guardar algo: la lista, el pulso, la ficha, Mi perfil y Usuarios vuelven a leerse (el vínculo se ve en los tres). */
+export function refrescar(id?: number) {
+  invalidar('/api/medicos');
+  invalidar('/api/perfil');
+  invalidar('/api/usuarios');
+  if (id) invalidar(claveMedico(id));
+}
+
+/** Pantallas que siguen en el CRM actual: historia clínica, agenda, evaluaciones, notas, firma/sello/foto y la ficha en PDF. */
+export const enCrm = {
+  hc: (hcId: number | null, pid?: number | null, extra = '') => urlCrm(hcId ? `historia-clinica.php?id=${hcId}${extra}` : `historia-clinica.php?paciente_id=${pid ?? 0}${extra}`)!,
+  atender: (pid: number, cita: number) => urlCrm(`historia-clinica.php?paciente_id=${pid}&nueva_consulta=1&cita=${cita}`)!,
+  consulta: (hcId: number, consulta: number) => urlCrm(`historia-clinica.php?id=${hcId}&tab=consultas&consulta=${consulta}`)!,
+  misHistorias: () => urlCrm('historia-clinica.php?vista=mios')!,
+  agenda: (cita?: number) => urlCrm(cita ? `agenda.php?cita=${cita}` : 'agenda.php')!,
+  evaluacion: (id: number) => urlCrm(`evaluacion-medica.php?modo=editar&id=${id}`)!,
+  nota: (evaluacionId: number) => urlCrm(`nota-evolucion.php?evaluacion_id=${evaluacionId}`)!,
+  evaluaciones: (q = '') => urlCrm(`evaluacion_medica.php${q}`)!,
+  firma: (id: number) => urlCrm(`medicos.php?id=${id}&tab=firma`)!,
+  fichaPdf: (id: number) => urlCrm(`medico-ficha-pdf.php?id=${id}`)!,
+};
