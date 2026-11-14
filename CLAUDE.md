@@ -40,4 +40,7 @@
 - **Documentos médicos** (Recetas, Órdenes y referimientos, Certificados, Médico-legales, Plantillas, Vademécum y las
   pestañas Documentos y Vacunas de Historia clínica): siguen `docs/plan-documentos-medicos.md` (menú en
   `packages/shared/src/menu-ecognia.ts`).
+- **Base PostgreSQL** (decisión de Carlos, camino A): toda la base se migra a PostgreSQL ordenada según
+  `docs/postgres/plan.md` (esquemas por área, `legacy_id`, `deleted_at`, auditoría única, `timestamptz`, PgBouncer).
+  Hasta el corte, producción sigue en MySQL y el CRM PHP en uso.
 - **Asistente IA (Eco):** al final de todo, según `docs/plan-asistente-ia.md`.
