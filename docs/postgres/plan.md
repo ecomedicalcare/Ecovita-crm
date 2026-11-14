@@ -29,7 +29,9 @@
 | Fase | Entrega |
 |---|---|
 | **pg-0** ✅ | Inventario y mapa ([inventario.md](inventario.md)), este plan |
-| **pg-1** | Migraciones `sql/pg/NNN-*.sql` por esquema + **ETL** idempotente (por `legacy_id`) con validación de conteos y huérfanos; se ejecuta **en el servidor** desde una pantalla «Migración» (solo superadmin) que lee el MySQL en solo lectura y escribe en `ecotest`; probado aquí con MariaDB + PostgreSQL locales y datos ficticios |
+| **pg-1a** ✅ | Migraciones 001–005 (esquemas, auditoría, seguridad, configuración, empresas, especialidades, médicos y horarios, pacientes) + motor de copia + pantalla **/migracion** (superadmin) |
+| **pg-1b…** | Resto de áreas: historia clínica, agenda, documentos, PACS, finanzas, contabilidad, inventario |
+| **pg-1** (detalle) | Migraciones `sql/pg/NNN-*.sql` por esquema + **ETL** idempotente (por `legacy_id`) con validación de conteos y huérfanos; se ejecuta **en el servidor** desde una pantalla «Migración» (solo superadmin) que lee el MySQL en solo lectura y escribe en `ecotest`; probado aquí con MariaDB + PostgreSQL locales y datos ficticios |
 | **pg-2** | API de Ecognia sobre PostgreSQL (marco, usuarios, perfil, pacientes, médicos), compatible con PgBouncer; el sitio de prueba apunta a `ecotest` y producción sigue en MySQL |
 | **pg-3…** | Cada módulo nuevo se migra ya sobre PostgreSQL (Documentos médicos según `docs/plan-documentos-medicos.md`, Agenda, Historia clínica, PACS, Facturación…) |
 | **Corte** | Última copia, CRM PHP en solo lectura, Ecognia pasa a `db_ab9605_ecognia` |
@@ -42,3 +44,20 @@
 - Se descartan `usuarios` (anterior a `admin_users`), `doctors` y `reviews` (web antigua; `reviews` está dañada) y
   `estadisticas_logs` (se calcula). Sesiones y tokens no se migran: en el corte todos vuelven a iniciar sesión.
 - `evaluaciones_medicas` (173 columnas): columnas para los datos fijos y `jsonb` para las secciones del formulario.
+
+## Cómo se usa (servidor)
+1. En el `.env.production` del servidor agregar (la contraseña solo ahí, nunca en el repo ni en el chat):
+   `PGHOST=pg1001.site4now.net` · `PGPORT=6432` · `PGDATABASE=db_ab9605_ecotest` · `PGUSER=ab9605_ecotest` · `PGPASSWORD=…`
+   y reiniciar la aplicación.
+2. Entrar como superadmin a **/migracion**: muestra la conexión, la versión y la zona del servidor.
+3. **Esquema → Aplicar**: crea los esquemas y las tablas (cada migración una sola vez; quedan en `sistema.migraciones`).
+4. **Copiar todo** (o un área): lee el MySQL en solo lectura y llena PostgreSQL. Por tabla muestra lo que hay en MySQL,
+   lo copiado y si **cuadra**; los **huérfanos** (llaves que apuntan a registros que no existen) se listan con ejemplos.
+   Se puede repetir: actualiza, no duplica. Cada corrida queda en `sistema.migracion_corridas` y en la bitácora.
+
+## Cómo funciona la copia
+- `sql/pg/NNN-*.sql` → `node tools/sql-pg.mjs` las empaqueta en la API (`modulos/migracion/sql.generado.ts`).
+- `modulos/migracion/mapas/*.ts`: cada tabla del CRM con su destino y columnas (tipo, llave foránea por `legacy_id`,
+  valor calculado). `motor.ts` lee en lotes de 400 por llave y hace `INSERT … ON CONFLICT (legacy_id) DO UPDATE`.
+- Fechas de MySQL (hora de Santo Domingo, sin horario de verano) → `timestamptz` con `-04:00`; `0000-00-00` → vacío.
+- Probado con MariaDB y PostgreSQL 16 locales detrás de PgBouncer en modo transacción (como el servidor).

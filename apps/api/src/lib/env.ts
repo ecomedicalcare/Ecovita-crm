@@ -30,6 +30,13 @@ const esquema = z.object({
   MAIL_PASSWORD: z.string().default(''),
   MAIL_FROM_EMAIL: z.string().default(''),
   MAIL_FROM_NAME: z.string().default(''),
+  /** PostgreSQL de Ecognia (docs/postgres/plan.md). Vacío = todavía no configurado (la pantalla Migración lo avisa). */
+  PGHOST: z.string().default(''),
+  PGPORT: z.coerce.number().int().default(5432),
+  PGDATABASE: z.string().default(''),
+  PGUSER: z.string().default(''),
+  PGPASSWORD: z.string().default(''),
+  PGSSL: z.string().default('false').transform((v) => v === 'true'),
   COOKIE_SECURE: z
     .string()
     .default('false')

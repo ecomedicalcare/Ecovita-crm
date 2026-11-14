@@ -1,0 +1,14 @@
+/* ══ Migración a PostgreSQL (solo superadmin) ══ */
+.mg-con { padding: 1rem 1.2rem; border-radius: 20px; }
+.mg-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: .6rem 1.2rem; margin: 0; }
+.mg-dl dt { font-size: .76rem; color: var(--ck-muted); } .mg-dl dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.mg-aviso { display: flex; gap: .5rem; align-items: flex-start; margin: 0; }
+.mg-aviso.is-warn { color: #b45309; } .mg-aviso.is-error { color: #b91c1c; }
+[data-theme="dark"] .mg-aviso.is-warn { color: #fcd34d; } [data-theme="dark"] .mg-aviso.is-error { color: #fca5a5; }
+.mg-esq { display: grid; gap: .35rem; margin: 0; padding: .8rem 1rem; border-radius: 20px; list-style: none; }
+.mg-esq li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; } .mg-esq li span { color: var(--ck-muted); font-size: .84rem; }
+.mg-esq .is-ok svg { color: #059669; } .mg-esq .is-pend svg { color: var(--ck-muted); }
+.mg-ult { display: flex; align-items: center; gap: .4rem; margin: 0 0 .6rem; font-size: .86rem; color: var(--ck-muted); }
+.mg-ult.is-ok svg { color: #059669; } .mg-ult.is-error svg { color: #dc2626; }
+.mg-tabla code { font-size: .78rem; }
+.mg-tabla td .ck-tag { margin: .1rem .25rem .1rem 0; }
