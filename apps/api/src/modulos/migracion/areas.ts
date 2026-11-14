@@ -1,6 +1,13 @@
 import { pgConfigurado, q } from '@/lib/pg';
 import { estadoEsquema, type EstadoMigracion } from './esquema';
 import { CLINICO, SISTEMA } from './mapas/clinico';
+import { AGENDA } from './mapas/gen/agenda';
+import { CONTABILIDAD } from './mapas/gen/contabilidad';
+import { DOCUMENTOS } from './mapas/gen/documentos';
+import { FINANZAS } from './mapas/gen/finanzas';
+import { HISTORIA } from './mapas/gen/historia';
+import { INVENTARIO } from './mapas/gen/inventario';
+import { PACS } from './mapas/gen/pacs';
 import { SEGURIDAD } from './mapas/seguridad';
 import { crearRefs, copiar } from './motor';
 import { contarMy, hayTablaMy } from './mysql';
@@ -8,13 +15,20 @@ import type { Mapa, ResultadoMapa } from './tipos';
 
 /**
  * Áreas de la copia, en el orden en que deben correr (cada una depende de las anteriores por sus llaves foráneas).
- * pg-1a: seguridad, sistema y núcleo clínico. Las siguientes (historia clínica, agenda, documentos, PACS, finanzas,
- * contabilidad, inventario) se agregan aquí en las próximas rondas.
+ * pg-1a (a mano): seguridad, sistema y núcleo clínico. pg-1b (generadas con tools/pg/generar.py): el resto.
+ * Hay referencias circulares (una factura apunta a su cita y la cita a su asiento): «Copiar todo» hace dos pasadas.
  */
 export const AREAS: { clave: string; titulo: string; mapas: Mapa[] }[] = [
   { clave: 'seguridad', titulo: 'Seguridad: usuarios y permisos', mapas: SEGURIDAD },
   { clave: 'sistema', titulo: 'Sistema: configuración y bitácora', mapas: SISTEMA },
   { clave: 'clinico', titulo: 'Clínico: empresas, médicos y pacientes', mapas: CLINICO },
+  { clave: 'contabilidad', titulo: 'Contabilidad: cuentas, asientos, bancos, caja chica y gastos', mapas: CONTABILIDAD },
+  { clave: 'finanzas', titulo: 'Finanzas: estudios y servicios, NCF, caja y facturas', mapas: FINANZAS },
+  { clave: 'inventario', titulo: 'Inventario: artículos y movimientos', mapas: INVENTARIO },
+  { clave: 'agenda', titulo: 'Agenda: citas, pagos, espera, tareas y calendario', mapas: AGENDA },
+  { clave: 'historia', titulo: 'Historia clínica, evaluaciones y notas de evolución', mapas: HISTORIA },
+  { clave: 'documentos', titulo: 'Documentos médicos: indicaciones, recetas, certificados y médico-legales', mapas: DOCUMENTOS },
+  { clave: 'pacs', titulo: 'PACS: estudios, archivos, informes y plantillas', mapas: PACS },
 ];
 
 export interface EstadoMigracionGeneral {
@@ -58,7 +72,14 @@ export async function copiarArea(clave: string, usuarioId: number): Promise<{ ok
   const [c] = await q<{ id: string }>('INSERT INTO sistema.migracion_corridas (area, usuario_id) VALUES ($1, $2) RETURNING id::text', [clave, usuarioId]);
   const informe: ResultadoMapa[] = [];
   // Las llaves se vuelven a leer en cada tabla: así ven lo que copiaron las anteriores (p. ej. la papelera).
-  for (const m of a.mapas) informe.push(await copiar(m, crearRefs()));
+  for (const m of a.mapas) {
+    let r = await copiar(m, crearRefs());
+    // Tablas que se apuntan a sí mismas (cuenta padre, certificado renovado): una segunda pasada resuelve las que
+    // apuntaban a filas que aún no estaban copiadas.
+    const propia = Object.values(m.columnas).some((c) => typeof c !== 'string' && c.ref === m.destino);
+    if (propia && r.huerfanos.length) r = await copiar(m, crearRefs());
+    informe.push(r);
+  }
   const ok = informe.every((x) => !x.error || x.error.includes('no existe en el MySQL'));
   await q('UPDATE sistema.migracion_corridas SET fin = now(), ok = $2, informe = $3 WHERE id = $1', [c!.id, ok, JSON.stringify(informe)]);
   return { ok, informe };

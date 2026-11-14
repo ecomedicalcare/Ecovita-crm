@@ -18,3 +18,4 @@ uploads/
 *.key
 sql/*datos*.sql
 deploy/
+__pycache__/

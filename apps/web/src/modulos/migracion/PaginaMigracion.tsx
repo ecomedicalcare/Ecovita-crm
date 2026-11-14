@@ -43,8 +43,8 @@ export function PaginaMigracion() {
     }
   };
   const copiarTodo = async () => {
-    if (!d || !(await confirmar({ title: '¿Copiar todas las áreas?', text: 'Se lee el MySQL del CRM (sin cambiarlo) y se actualiza PostgreSQL área por área.', icon: 'question', confirmButtonText: 'Copiar todo' })).isConfirmed) return;
-    for (const a of d.areas) await copiar(a.clave);
+    if (!d || !(await confirmar({ title: '¿Copiar todas las áreas?', text: 'Se lee el MySQL del CRM (sin cambiarlo) y se actualiza PostgreSQL área por área, en dos pasadas: la segunda resuelve las referencias entre áreas (una factura y su cita, una cita y su asiento).', icon: 'question', confirmButtonText: 'Copiar todo' })).isConfirmed) return;
+    for (let pasada = 1; pasada <= 2; pasada++) for (const a of d.areas) await copiar(a.clave);
   };
 
   if (error && !d) return <Vacio error icono="database" titulo={error} />;

@@ -43,6 +43,10 @@ export function esActivo(m: ModuloCrm, pathname: string): boolean {
   return pagina === m.k || pagina === m.u || (m.act ?? []).includes(pagina) || rutaDe(m) === `/${pagina}`;
 }
 
+/** Páginas que no están en el menú: título del encabezado y de la pestaña (si no, se vería «Dashboard»). */
+const FUERA_DEL_MENU: Record<string, string> = { migracion: 'Migración a PostgreSQL', kit: 'Kit de diseño' };
+export const tituloDeRuta = (pathname: string, modulo: ModuloCrm | null) => modulo?.l ?? FUERA_DEL_MENU[paginaDe(pathname)] ?? 'Dashboard';
+
 /** Módulo del catálogo que corresponde a la ruta (crmModuloActual). */
 export const moduloDeRuta = (pathname: string) => MODULOS_MENU.find((m) => esActivo(m, pathname)) ?? null;
 
