@@ -17,13 +17,13 @@ export async function vivo(tabla: string, alias: string) {
 /** Subconsulta de los pacientes de un médico: atendidos en consulta o con cita ya pasada (md_sql_pacientes). */
 export async function sqlPacientes(): Promise<string> {
   const partes: string[] = [];
-  if (await hayTabla('hc_consultas'))
+  if (await hayTabla('clinico.hc_consultas'))
     partes.push(`SELECT c.medico_id AS mid, hc.paciente_id AS pid, c.fecha_consulta AS fecha, 1 AS cons, 0 AS cit
-                   FROM hc_consultas c JOIN historia_clinica hc ON hc.id = c.historia_clinica_id WHERE c.medico_id IS NOT NULL${await vivo('hc_consultas', 'c')}`);
-  if ((await hayTabla('citas')) && (await hayColumna('citas', 'medico_id')))
-    partes.push(`SELECT ci.medico_id AS mid, ci.paciente_id AS pid, ci.fecha AS fecha, 0 AS cons, 1 AS cit FROM citas ci
-                  WHERE ci.medico_id IS NOT NULL AND ci.paciente_id > 0 AND ci.fecha <= NOW() AND ci.estado NOT IN ('cancelada','no_show')`);
-  return partes.length ? partes.join(' UNION ALL ') : 'SELECT 0 AS mid, 0 AS pid, NOW() AS fecha, 0 AS cons, 0 AS cit FROM DUAL WHERE 0 = 1';
+                   FROM clinico.hc_consultas c JOIN clinico.historias_clinicas hc ON hc.id = c.historia_clinica_id WHERE c.medico_id IS NOT NULL${await vivo('clinico.hc_consultas', 'c')}`);
+  if ((await hayTabla('agenda.citas')) && (await hayColumna('agenda.citas', 'medico_id')))
+    partes.push(`SELECT ci.medico_id AS mid, ci.paciente_id AS pid, ci.fecha AS fecha, 0 AS cons, 1 AS cit FROM agenda.citas ci
+                  WHERE ci.deleted_at IS NULL AND ci.medico_id IS NOT NULL AND ci.paciente_id > 0 AND ci.fecha <= now() AND ci.estado NOT IN ('cancelada','no_show')`);
+  return partes.length ? partes.join(' UNION ALL ') : 'SELECT 0 AS mid, 0 AS pid, now() AS fecha, 0 AS cons, 0 AS cit WHERE false';
 }
 
 /** Fila de médico para el navegador (md_fila). */
@@ -48,9 +48,9 @@ export function fila(r: Record<string, unknown>, extra: { mioId: number | null; 
     email: nulo(r.email),
     foto: nulo(r.foto),
     activo: Number(r.activo) === 1,
-    firma: tieneArchivo(r.firma_path),
-    sello: tieneArchivo(r.sello_path),
-    usuarioId: Number(r.admin_user_id) || null,
+    firma: tieneArchivo(r.firma),
+    sello: tieneArchivo(r.sello),
+    usuarioId: Number(r.usuario_id) || null,
     usuario: nulo(r.usuario_nombre),
     esMio,
     puedeEditar: extra.editarTodos || esMio,
@@ -63,9 +63,9 @@ export function fila(r: Record<string, unknown>, extra: { mioId: number | null; 
 
 /** SELECT base del médico con su especialidad y su usuario (columnas que existan). */
 export async function selectBase(): Promise<string> {
-  const esp = await hayTabla('medicos_especialidades');
-  const usr = await hayColumna('medicos', 'admin_user_id');
-  return `SELECT m.*, ${esp ? 'e.nombre' : 'NULL'} AS especialidad_nombre, ${usr ? 'au.nombre_completo' : 'NULL'} AS usuario_nombre,
+  const esp = await hayTabla('clinico.especialidades');
+  const usr = await hayColumna('clinico.medicos', 'usuario_id');
+  return `SELECT m.*, ${esp ? 'e.nombre' : 'NULL'} AS especialidad_nombre, ${usr ? 'au.nombre' : 'NULL'} AS usuario_nombre,
                  ${usr ? 'au.email' : 'NULL'} AS usuario_email, ${usr ? 'au.rol' : 'NULL'} AS usuario_rol
-            FROM medicos m ${esp ? 'LEFT JOIN medicos_especialidades e ON e.id = m.especialidad_id' : ''} ${usr ? 'LEFT JOIN admin_users au ON au.id = m.admin_user_id' : ''}`;
+            FROM clinico.medicos m ${esp ? 'LEFT JOIN clinico.especialidades e ON e.id = m.especialidad_id' : ''} ${usr ? 'LEFT JOIN seguridad.usuarios au ON au.id = m.usuario_id' : ''}`;
 }

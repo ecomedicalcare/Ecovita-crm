@@ -1,6 +1,5 @@
-import { QueryTypes } from 'sequelize';
 import type { DatosPie } from '@ecovita/shared';
-import { sequelize } from '@/lib/db';
+import { sel } from '@/lib/pg';
 import { marcaPropia } from './marcaPropia';
 
 /**
@@ -18,10 +17,7 @@ export async function datosPie(): Promise<DatosPie> {
   const d: Record<string, string> = Object.fromEntries(CLAVES.map((k) => [k, '']));
   d.clinic_name = 'Ecomedicc';
   try {
-    const filas = await sequelize().query<{ clave: string; valor: string | null }>(
-      'SELECT clave, valor FROM configuracion_clinica WHERE clave IN (:claves)',
-      { type: QueryTypes.SELECT, replacements: { claves: CLAVES } },
-    );
+    const filas = await sel<{ clave: string; valor: string | null }>('SELECT clave, valor FROM sistema.configuracion WHERE clave IN (:claves)', { claves: CLAVES });
     for (const { clave, valor } of filas) if ((valor ?? '').trim() !== '') d[clave] = (valor ?? '').trim();
   } catch {
     /* sin la tabla: quedan los valores por defecto */

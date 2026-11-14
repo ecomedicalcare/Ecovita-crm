@@ -2,8 +2,8 @@ import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  // Sequelize y mysql2 se cargan con require() en Node; no deben pasar por el bundler.
-  serverExternalPackages: ['sequelize', 'mysql2'],
+  // mysql2 (solo la copia desde el CRM) y pg se cargan con require() en Node; no deben pasar por el bundler.
+  serverExternalPackages: ['mysql2', 'pg'],
   poweredByHeader: false,
   reactStrictMode: true,
   // Paquete autocontenido (.next/standalone) con solo los node_modules necesarios: es lo que se sube por FTP.

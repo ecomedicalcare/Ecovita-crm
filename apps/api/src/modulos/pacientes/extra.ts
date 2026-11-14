@@ -1,13 +1,13 @@
 import type { PacienteBusqueda, RespuestaPacientes } from '@ecovita/shared';
 import { ETIQUETAS_PACIENTE, filtrosPacientesSchema } from '@ecovita/shared';
-import { sequelize } from '@/lib/db';
+import { ej } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { buscarDuplicados } from './duplicados';
-import { FROM, hayColumna, sel, uno, where } from './filtros';
+import { FROM, sel, uno, where } from './filtros';
 
 /** completar_datos, guardar_etiquetas, vincular_cita y la búsqueda rápida (pmBuscar) de pacientes-actions.php. */
-const upd = (sql: string, r: Record<string, unknown>) => sequelize().query(sql, { replacements: r }) as Promise<[unknown, { affectedRows?: number }]>;
+const upd = (sql: string, r: Record<string, unknown>) => ej(sql, r);
 
 /** «Revisión de datos»: guarda solo lo que se escribió (teléfono, correo, dirección, nacimiento, cédula). */
 export async function completarDatos(yo: number, id: number, d: { telefono: string; email: string; direccion: string; fechaNacimiento: string; cedula: string }, p: Peticion): Promise<RespuestaPacientes> {
@@ -22,31 +22,29 @@ export async function completarDatos(yo: number, id: number, d: { telefono: stri
     if (dup.bloquea) return { success: false, error: `Ese documento ya lo tiene otro paciente: ${dup.coincidencias[0]!.nombreCompleto}.` };
     set.push('cedula = :ced');
     r.ced = d.cedula;
-    if (await hayColumna('pacientes', 'sin_documento')) set.push('sin_documento = 0');
+    set.push('sin_documento = false');
   }
   if (!set.length) return { success: false, error: 'Escribe al menos un dato.' };
-  const [, m] = await upd(`UPDATE pacientes SET ${set.join(', ')}, updated_by = :yo WHERE id = :id`, r);
-  if (!m?.affectedRows) return { success: false, error: 'El paciente no existe.' };
+  const m = await upd(`UPDATE clinico.pacientes SET ${set.join(', ')}, actualizado_por = :yo WHERE id = :id AND deleted_at IS NULL`, r);
+  if (!m) return { success: false, error: 'El paciente no existe.' };
   await registrarLog(yo, 'editar', 'pacientes', `Datos completados del paciente id=${id}`, p, { referencia: id });
   return { success: true, mensaje: 'Datos guardados.' };
 }
 
 export async function guardarEtiquetas(yo: number, id: number, lista: string[], p: Peticion): Promise<RespuestaPacientes & { etiquetas?: string[] }> {
-  if (!(await hayColumna('pacientes', 'etiquetas'))) return { success: false, error: 'Las etiquetas no están disponibles en esta base.' };
   const et = [...new Set(lista.filter((k) => k in ETIQUETAS_PACIENTE))];
-  const [, m] = await upd('UPDATE pacientes SET etiquetas = :e, updated_by = :yo WHERE id = :id', { e: et.length ? et.join(',') : null, yo, id });
-  if (!m?.affectedRows) return { success: false, error: 'El paciente no existe.' };
+  const m = await upd('UPDATE clinico.pacientes SET etiquetas = :e::text[], actualizado_por = :yo WHERE id = :id AND deleted_at IS NULL', { e: et, yo, id });
+  if (!m) return { success: false, error: 'El paciente no existe.' };
   await registrarLog(yo, 'editar', 'pacientes', `Etiquetas del paciente id=${id}: ${et.join(',') || 'ninguna'}`, p, { referencia: id });
   return { success: true, mensaje: et.length ? 'Etiquetas guardadas.' : 'Etiquetas quitadas.', etiquetas: et };
 }
 
 /** «Usar este paciente» desde una cita de la Agenda: la cita queda vinculada en vez de crear un duplicado. */
 export async function vincularCita(yo: number, citaId: number, pacId: number, p: Peticion): Promise<RespuestaPacientes & { id?: number }> {
-  const pac = await uno<{ nombre: string; apellido: string }>('SELECT nombre, apellido FROM pacientes WHERE id = :id AND activo = 1', { id: pacId });
+  const pac = await uno<{ nombre: string; apellido: string }>('SELECT nombre, apellido FROM clinico.pacientes WHERE id = :id AND activo AND deleted_at IS NULL', { id: pacId });
   if (!pac) return { success: false, error: 'Ese paciente no existe o está desactivado.' };
-  if (!(await hayColumna('citas', 'paciente_id'))) return { success: false, error: 'Las citas no tienen dónde guardar el paciente.' };
-  const [, m] = await upd('UPDATE citas SET paciente_id = :p WHERE id = :c AND (paciente_id IS NULL OR paciente_id = 0)', { p: pacId, c: citaId });
-  if (!m?.affectedRows) return { success: false, error: 'La cita ya estaba vinculada a un paciente o no existe.' };
+  const m = await upd('UPDATE agenda.citas SET paciente_id = :p WHERE id = :c AND paciente_id IS NULL AND deleted_at IS NULL', { p: pacId, c: citaId });
+  if (!m) return { success: false, error: 'La cita ya estaba vinculada a un paciente o no existe.' };
   await registrarLog(yo, 'vincular_cita', 'pacientes', `Paciente id=${pacId} vinculado a la cita #${citaId} (en lugar de crear un duplicado)`, p, { referencia: pacId });
   return { success: true, mensaje: `La cita quedó vinculada a ${`${pac.nombre} ${pac.apellido}`.trim()}.`, id: pacId };
 }
@@ -55,10 +53,9 @@ export async function vincularCita(yo: number, citaId: number, pacId: number, p:
 export async function buscar(texto: string, limite = 10): Promise<PacienteBusqueda[]> {
   if (texto.trim().length < 2) return [];
   const w = await where(filtrosPacientesSchema.parse({ q: texto.trim() }));
-  const foto = (await hayColumna('pacientes', 'foto')) ? 'p.foto' : 'NULL';
   const rs = await sel<Record<string, unknown>>(
-    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.cedula, p.pasaporte, p.telefono, ${foto} AS foto,
-            IF(p.fecha_nacimiento IS NULL OR p.fecha_nacimiento = '0000-00-00', NULL, TIMESTAMPDIFF(YEAR, p.fecha_nacimiento, CURDATE())) AS edad,
+    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.cedula, p.pasaporte, p.telefono, p.foto,
+            extract(year FROM age(current_date, p.fecha_nacimiento))::int AS edad,
             hc.id AS hc_id, hc.numero_expediente
        ${FROM} ${w.sql} ORDER BY p.apellido, p.nombre LIMIT ${Math.max(1, Math.min(30, limite))}`,
     w.r,

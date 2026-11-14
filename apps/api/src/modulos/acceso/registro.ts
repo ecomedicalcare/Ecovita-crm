@@ -1,12 +1,11 @@
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+import { ej, num } from '@/lib/pg';
 import { politica } from './politica';
 
 /**
- * Rastro de seguridad del acceso, en las MISMAS tablas del CRM:
- *   · login_intentos_fallidos (registrarIntentoFallido de auth.php) → también alimenta el freno por red.
- *   · activity_logs con módulo «seguridad» (seg_log de auth_seguridad.php).
- * Nunca interrumpen el login: si una tabla falta, se anota en el log del servidor y se sigue.
+ * Rastro de seguridad del acceso (PostgreSQL):
+ *   · seguridad.intentos_acceso (registrarIntentoFallido de auth.php) → también alimenta el freno por red.
+ *   · sistema.auditoria con módulo «seguridad» (seg_log de auth_seguridad.php).
+ * Nunca interrumpen el login: si algo falla, se anota en el log del servidor y se sigue.
  */
 export interface Peticion {
   ip: string;
@@ -17,9 +16,9 @@ export type MotivoFallo = 'usuario_no_existe' | 'cuenta_bloqueada' | 'password_i
 
 export async function registrarIntentoFallido(uid: number | null, usuario: string, motivo: MotivoFallo, p: Peticion) {
   try {
-    await sequelize().query(
-      'INSERT INTO login_intentos_fallidos (admin_user_id, usuario_intentado, ip_address, user_agent, motivo) VALUES (:uid, :usuario, :ip, :ua, :motivo)',
-      { replacements: { uid, usuario: usuario.slice(0, 150), ip: p.ip, ua: p.ua.slice(0, 500), motivo } },
+    await ej(
+      "INSERT INTO seguridad.intentos_acceso (tipo, usuario_id, usuario_intentado, ip, agente, motivo) VALUES ('login', :uid, :usuario, :ip, :ua, :motivo)",
+      { uid, usuario: usuario.slice(0, 150), ip: p.ip, ua: p.ua.slice(0, 500), motivo },
     );
   } catch (e) {
     console.error('[seguridad] No se pudo registrar el intento fallido', (e as Error).message);
@@ -28,9 +27,9 @@ export async function registrarIntentoFallido(uid: number | null, usuario: strin
 
 export async function segLog(accion: string, descripcion: string, uid: number | null, p: Peticion) {
   try {
-    await sequelize().query(
-      "INSERT INTO activity_logs (admin_user_id, accion, modulo, descripcion, ip_address, user_agent) VALUES (:uid, :accion, 'seguridad', :desc, :ip, :ua)",
-      { replacements: { uid: uid ?? 0, accion, desc: descripcion.slice(0, 1000), ip: p.ip, ua: p.ua.slice(0, 500) } },
+    await ej(
+      "INSERT INTO sistema.auditoria (usuario_id, accion, modulo, descripcion, ip, agente) VALUES (:uid, :accion, 'seguridad', :desc, :ip, :ua)",
+      { uid: uid || null, accion, desc: descripcion.slice(0, 1000), ip: p.ip, ua: p.ua.slice(0, 500) },
     );
   } catch {
     console.error(`[seguridad] ${accion}: ${descripcion}`);
@@ -40,11 +39,10 @@ export async function segLog(accion: string, descripcion: string, uid: number | 
 /** Fallos de inicio de sesión desde esta red en los últimos `min` minutos (seg_ip_fallos). */
 export async function fallosDeRed(ip: string, min = 15): Promise<number> {
   try {
-    const [f] = await sequelize().query<{ n: number | string }>(
-      'SELECT COUNT(*) AS n FROM login_intentos_fallidos WHERE ip_address = :ip AND fecha_intento >= DATE_SUB(NOW(), INTERVAL :min MINUTE)',
-      { type: QueryTypes.SELECT, replacements: { ip, min } },
+    return await num(
+      "SELECT count(*) FROM seguridad.intentos_acceso WHERE tipo = 'login' AND ip = :ip AND creado_en >= now() - make_interval(mins => :min)",
+      { ip, min },
     );
-    return Number(f?.n ?? 0);
   } catch {
     return 0;
   }

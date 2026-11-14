@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { modelos } from '@/models';
+import { buscarUsuario } from '@/lib/auth/cuenta';
 import { conAuth } from '@/lib/auth/guard';
 import { verificarRefresh } from '@/lib/auth/jwt';
 import { COOKIE_REFRESH, borrarCookieRefresh, emitirSesion } from '@/lib/auth/sesion';
@@ -25,7 +25,7 @@ export const POST = conAuth(null, async (req, { usuarioId }) => {
     await borrarCookieRefresh();
     return json({ success: true, ir: r.ir, boton: r.boton });
   }
-  const user = await modelos().AdminUser.findByPk(usuarioId);
+  const user = await buscarUsuario(usuarioId);
   if (!user) return json({ success: true, ir: '/login', boton: r.boton });
   const sesion = await emitirSesion(user, { ip: p.ip, userAgent: p.ua, familia });
   return json({ success: true, ir: r.ir ?? destinoDe(sesion.usuario.pasos), boton: r.boton, ...sesion });

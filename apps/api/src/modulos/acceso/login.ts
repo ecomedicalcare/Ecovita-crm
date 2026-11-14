@@ -1,8 +1,6 @@
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+import { ej, uno } from '@/lib/pg';
 import { hashPassword, hashRelleno, necesitaRehash, verificarPassword } from '@/lib/auth/password';
 import { limpiarFallos, minutosRestantes, sumarFallo } from './bloqueo';
-import { opcionales } from './columnas';
 import { esDeConfianza } from './confianza';
 import { crearPendiente } from './pendiente2fa';
 import { politica } from './politica';
@@ -51,11 +49,12 @@ export async function procesarLogin(usuarioCrudo: string, password: string, req:
     return { success: false, codigo: 'red_frenada', error: 'Demasiados intentos fallidos desde esta red. Espera 15 minutos e inténtalo de nuevo.' };
   }
 
-  const extra = await opcionales(['origen', 'email_verificado_en', 'aprobado_en']);
-  const [u] = await sequelize().query<Fila>(
-    `SELECT id, password, is_active, intentos_fallidos, bloqueado_hasta, two_factor_enabled, ${extra}
-       FROM admin_users WHERE (username = :u OR email = :u) LIMIT 1`,
-    { type: QueryTypes.SELECT, replacements: { u: usuario } },
+  // Sin distinguir mayúsculas (como el COLLATE del MySQL); los usuarios en la papelera no existen para el acceso
+  const u = await uno<Fila>(
+    `SELECT id, password_hash AS password, activo::int AS is_active, intentos_fallidos, bloqueado_hasta, dosfa_activo::int AS two_factor_enabled,
+            origen, email_verificado_en, aprobado_en
+       FROM seguridad.usuarios WHERE (lower(usuario) = lower(:u) OR lower(email) = lower(:u)) AND deleted_at IS NULL LIMIT 1`,
+    { u: usuario },
   );
 
   if (!u) {
@@ -97,7 +96,7 @@ export async function procesarLogin(usuarioCrudo: string, password: string, req:
   }
 
   if (necesitaRehash(u.password)) {
-    await sequelize().query('UPDATE admin_users SET password = :h WHERE id = :uid', { replacements: { h: await hashPassword(password), uid } });
+    await ej('UPDATE seguridad.usuarios SET password_hash = :h WHERE id = :uid', { h: await hashPassword(password), uid });
   }
 
   // 2FA: el contador NO se reinicia aquí si falta el código (se reinicia al completar el 2FA)
@@ -113,7 +112,7 @@ export async function procesarLogin(usuarioCrudo: string, password: string, req:
 /** Lo que completarSesionUsuario() anota al entrar: último acceso, IP y el evento «login». */
 export async function anotarEntrada(uid: number, via: string, p: Peticion) {
   try {
-    await sequelize().query('UPDATE admin_users SET ultimo_acceso = NOW(), ip_ultimo_acceso = :ip WHERE id = :uid', { replacements: { ip: p.ip, uid } });
+    await ej('UPDATE seguridad.usuarios SET ultimo_acceso = now(), ip_ultimo_acceso = :ip WHERE id = :uid', { ip: p.ip, uid });
   } catch {
     /* columnas ausentes: no impide entrar */
   }

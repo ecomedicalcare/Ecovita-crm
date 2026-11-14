@@ -1,5 +1,5 @@
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+
+import { ej, uno } from '@/lib/pg';
 import { limpiarFallos, sumarFallo } from './bloqueo';
 import { avisarUsuario } from './correo';
 import { guardarConfianza } from './confianza';
@@ -27,12 +27,13 @@ export async function verificarDosPasos(token: string, codigoCrudo: string, conf
     return { ok: false, ir: '/login?error=demasiados_intentos_2fa' };
   }
 
-  const [u] = await sequelize().query<{
+  const u = await uno<{
     id: number; username: string; is_active: number; intentos_fallidos: number; bloqueado_hasta: Date | null;
     two_factor_secret: string | null; two_factor_backup_codes: string | null;
   }>(
-    'SELECT id, username, is_active, intentos_fallidos, bloqueado_hasta, two_factor_secret, two_factor_backup_codes FROM admin_users WHERE id = :uid',
-    { type: QueryTypes.SELECT, replacements: { uid: pend.uid } },
+    `SELECT id, usuario AS username, activo::int AS is_active, intentos_fallidos, bloqueado_hasta, dosfa_secreto AS two_factor_secret,
+            dosfa_respaldo::text AS two_factor_backup_codes FROM seguridad.usuarios WHERE id = :uid AND deleted_at IS NULL`,
+    { uid: pend.uid },
   );
   if (!u || Number(u.is_active) !== 1) {
     gastar(pend);
@@ -53,7 +54,7 @@ export async function verificarDosPasos(token: string, codigoCrudo: string, conf
     if (restantes !== null) {
       valido = true;
       respaldo = true;
-      await sequelize().query('UPDATE admin_users SET two_factor_backup_codes = :r WHERE id = :uid', { replacements: { r: restantes, uid: pend.uid } });
+      await ej('UPDATE seguridad.usuarios SET dosfa_respaldo = :r::jsonb WHERE id = :uid', { r: restantes, uid: pend.uid });
     }
   }
 

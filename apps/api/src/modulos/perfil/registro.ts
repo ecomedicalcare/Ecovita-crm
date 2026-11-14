@@ -1,11 +1,19 @@
-import { sequelize } from '@/lib/db';
-import { columnaExiste } from '../acceso/columnas';
+import { ej } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 
 /**
- * registrarLog() de includes/logger.php: anota en activity_logs quién hizo qué, con los datos de antes y después y la
- * referencia (p. ej. el usuario afectado) cuando la tabla tiene esas columnas. logUsuario = módulo «usuarios».
+ * registrarLog() de includes/logger.php: anota en sistema.auditoria quién hizo qué, con los datos de antes y después
+ * (jsonb) y la referencia (p. ej. el usuario afectado). logUsuario = módulo «usuarios».
  */
+const comoJson = (v: unknown) => (v === undefined ? null : JSON.stringify(typeof v === 'string' ? safe(v) : v));
+function safe(s: string): unknown {
+  try {
+    return JSON.parse(s);
+  } catch {
+    return { texto: s };
+  }
+}
+
 export async function registrarLog(
   actor: number,
   accion: string,
@@ -14,19 +22,15 @@ export async function registrarLog(
   p: Peticion,
   extra: { antes?: unknown; nuevos?: unknown; referencia?: number } = {},
 ) {
-  const cols = ['admin_user_id', 'accion', 'modulo', 'descripcion', 'ip_address', 'user_agent'];
-  const r: Record<string, unknown> = { admin_user_id: actor, accion, modulo, descripcion: descripcion.slice(0, 1000), ip_address: p.ip, user_agent: p.ua.slice(0, 500) };
-  const opcional = async (col: string, valor: unknown) => {
-    if (valor !== undefined && (await columnaExiste('activity_logs', col))) {
-      cols.push(col);
-      r[col] = typeof valor === 'string' || typeof valor === 'number' ? valor : JSON.stringify(valor);
-    }
-  };
-  await opcional('datos_anteriores', extra.antes);
-  await opcional('datos_nuevos', extra.nuevos);
-  await opcional('referencia_id', extra.referencia);
   try {
-    await sequelize().query(`INSERT INTO activity_logs (${cols.join(', ')}) VALUES (${cols.map((c) => `:${c}`).join(', ')})`, { replacements: r });
+    await ej(
+      `INSERT INTO sistema.auditoria (usuario_id, accion, modulo, descripcion, ip, agente, antes, despues, referencia_id)
+       VALUES (:uid, :accion, :modulo, :desc, :ip, :ua, :antes::jsonb, :despues::jsonb, :ref)`,
+      {
+        uid: actor || null, accion, modulo, desc: descripcion.slice(0, 1000), ip: p.ip, ua: p.ua.slice(0, 500),
+        antes: comoJson(extra.antes), despues: comoJson(extra.nuevos), ref: extra.referencia ?? null,
+      },
+    );
   } catch {
     console.error(`[registro] ${accion}: ${descripcion}`);
   }

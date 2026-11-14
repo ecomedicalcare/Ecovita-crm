@@ -1,26 +1,35 @@
-import { Pool, type PoolClient, type QueryResultRow } from 'pg';
+import { Pool, types, type PoolClient, type QueryResultRow } from 'pg';
 import { env } from './env';
 
 /**
  * Conexión a PostgreSQL (docs/postgres/plan.md). El servidor de SmarterASP está detrás de PgBouncer (puerto 6432):
  * se usan solo consultas con parámetros $1… sin nombre (protocolo extendido sin sentencias preparadas con nombre) y
- * nada de estado de sesión; lo que deba ir junto va en una transacción (`tx`), que PgBouncer mantiene en una conexión.
+ * nada de estado de sesión salvo la zona horaria (PgBouncer la recuerda); lo que deba ir junto va en `tx`.
  */
 declare global {
   // Reutiliza el pool entre recargas de `next dev`.
   var __pgPool: Pool | undefined;
 }
 
+// bigint (id, COUNT) como número; date como texto 'AAAA-MM-DD' (si no, JS lo corre de día por la zona horaria)
+types.setTypeParser(20, (v) => Number.parseInt(v, 10));
+types.setTypeParser(1082, (v) => v);
+
 export const pgConfigurado = () => !!(env().PGHOST && env().PGDATABASE && env().PGUSER);
 
 export function pg(): Pool {
   if (!globalThis.__pgPool) {
     const e = env();
-    globalThis.__pgPool = new Pool({
+    const pool = new Pool({
       host: e.PGHOST, port: e.PGPORT, database: e.PGDATABASE, user: e.PGUSER, password: e.PGPASSWORD,
       ssl: e.PGSSL ? { rejectUnauthorized: false } : undefined,
       max: 4, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 10_000, application_name: 'ecognia',
     });
+    // Hora de Santo Domingo para now()::date, to_char… (sin horario de verano, igual que el CRM)
+    pool.on('connect', (c) => {
+      c.query("SET TIME ZONE 'America/Santo_Domingo'").catch(() => undefined);
+    });
+    globalThis.__pgPool = pool;
   }
   return globalThis.__pgPool;
 }
@@ -44,3 +53,45 @@ export async function tx<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
     c.release();
   }
 }
+
+/**
+ * Parámetros con nombre (`:uid`) → $1…, como las consultas de la API; un nombre repetido usa el mismo $n. Solo se
+ * reemplazan los nombres que vienen en `r`, así `::tipo` (conversión de PostgreSQL) no se toca.
+ */
+export type Params = Record<string, unknown>;
+export function nombrados(sql: string, r: Params = {}): [string, unknown[]] {
+  const orden: string[] = [];
+  // `IN (:lista)` con un arreglo → `= ANY(:lista)` (y NOT IN → `<> ALL`), como expandía Sequelize
+  const conListas = sql.replace(/\b(NOT\s+)?IN\s*\(\s*:([a-zA-Z_]\w*)\s*\)/gi, (m, no: string | undefined, n: string) =>
+    Array.isArray(r[n]) ? (no ? `<> ALL(:${n})` : `= ANY(:${n})`) : m);
+  const texto = conListas.replace(/(?<![:\w]):([a-zA-Z_]\w*)/g, (m, n: string) => {
+    if (!(n in r)) return m;
+    let i = orden.indexOf(n);
+    if (i < 0) i = orden.push(n) - 1;
+    return `$${i + 1}`;
+  });
+  return [texto, orden.map((n) => r[n])];
+}
+export type Cliente = Pick<Pool, 'query'> | PoolClient;
+
+/** Filas de un SELECT. */
+export async function sel<T extends QueryResultRow = Record<string, unknown>>(sql: string, r: Params = {}, c: Cliente = pg()): Promise<T[]> {
+  const [t, v] = nombrados(sql, r);
+  return (await c.query<T>(t, v)).rows;
+}
+/** Primera fila (o undefined). */
+export const uno = async <T extends QueryResultRow = Record<string, unknown>>(sql: string, r: Params = {}, c?: Cliente) =>
+  (await sel<T>(sql, r, c))[0];
+/** INSERT/UPDATE/DELETE: filas afectadas. */
+export async function ej(sql: string, r: Params = {}, c: Cliente = pg()): Promise<number> {
+  const [t, v] = nombrados(sql, r);
+  return (await c.query(t, v)).rowCount ?? 0;
+}
+/** Un número (COUNT, SUM…): primera columna de la primera fila. */
+export async function num(sql: string, r: Params = {}, c?: Cliente): Promise<number> {
+  const f = await uno<Record<string, unknown>>(sql, r, c);
+  return Number(f ? (Object.values(f)[0] ?? 0) : 0);
+}
+
+/** Fecha y hora de Santo Domingo (UTC−4, sin horario de verano) como texto 'AAAA-MM-DD HH:MM:SS'. */
+export const fechaTexto = (d: Date) => new Date(d.getTime() - 4 * 3600_000).toISOString().slice(0, 19).replace('T', ' ');

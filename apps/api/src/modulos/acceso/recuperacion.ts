@@ -1,6 +1,5 @@
-import { QueryTypes } from 'sequelize';
 import { createHash, randomBytes } from 'node:crypto';
-import { sequelize } from '@/lib/db';
+import { ej, uno } from '@/lib/pg';
 import { env } from '@/lib/env';
 import { avisarUsuario, enviarCorreo, urlApp } from './correo';
 import { cuentaDe, guardarPassword } from './contrasena';
@@ -57,10 +56,10 @@ export async function pedirEnlace(dato: string, captcha: string, p: Peticion) {
   if ((await conteoTokens('reset', { ip: p.ip }, 60)) >= 10 || (await redFrenada(p.ip))) {
     return { success: false, error: 'Se hicieron demasiadas solicitudes desde esta red. Inténtalo dentro de una hora.' };
   }
-  const [u] = await sequelize().query<{ id: number; is_active: number }>('SELECT id, is_active FROM admin_users WHERE username = :d OR email = :d LIMIT 1', {
-    type: QueryTypes.SELECT,
-    replacements: { d },
-  });
+  const u = await uno<{ id: number; is_active: number }>(
+    'SELECT id, activo::int AS is_active FROM seguridad.usuarios WHERE (lower(usuario) = lower(:d) OR lower(email) = lower(:d)) AND deleted_at IS NULL LIMIT 1',
+    { d },
+  );
   if (u && Number(u.is_active) === 1 && (await conteoTokens('reset', { uid: u.id }, 60)) < 3) {
     await enviarEnlace(u.id, false, p.ip);
     await segLog('pedir_reset', 'Pidió un enlace para restablecer la contraseña', u.id, p);
@@ -69,9 +68,9 @@ export async function pedirEnlace(dato: string, captcha: string, p: Peticion) {
     if (u) await segLog('pedir_reset_rechazado', 'Pedido de restablecimiento no enviado (cuenta inactiva o límite por hora)', u.id, p);
     else {
       try { // se registra para el freno por red, sin usuario
-        await sequelize().query(
-          "INSERT INTO auth_tokens (admin_user_id, tipo, token_hash, expira_en, usado_en, ip_solicitud) VALUES (0, 'reset', :h, NOW(), NOW(), :ip)",
-          { replacements: { h: createHash('sha256').update(randomBytes(16)).digest('hex'), ip: p.ip } },
+        await ej(
+          "INSERT INTO seguridad.tokens (usuario_id, tipo, token_hash, expira_en, usado_en, ip_solicitud) VALUES (NULL, 'reset', :h, now(), now(), :ip)",
+          { h: createHash('sha256').update(randomBytes(16)).digest('hex'), ip: p.ip },
         );
       } catch {
         /* nada */
@@ -100,7 +99,7 @@ export async function restablecer(t: string, invitacion: boolean, pwd: string, p
   if (!(await guardarPassword(tok.id, pwd, true))) return { success: false, error: 'No se pudo guardar la contraseña. Inténtalo de nuevo.' };
   if (invitacion) { // quien abre la invitación demuestra que el correo es suyo
     try {
-      await sequelize().query('UPDATE admin_users SET email_verificado_en = COALESCE(email_verificado_en, NOW()) WHERE id = :uid', { replacements: { uid: tok.id } });
+      await ej('UPDATE seguridad.usuarios SET email_verificado_en = coalesce(email_verificado_en, now()) WHERE id = :uid', { uid: tok.id });
     } catch {
       /* columna ausente */
     }

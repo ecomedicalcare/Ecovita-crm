@@ -2,7 +2,7 @@ import type { RespuestaPerfil } from '@ecovita/shared';
 import { conAuth, type Contexto } from '@/lib/auth/guard';
 import { borrarCookieRefresh, emitirSesion } from '@/lib/auth/sesion';
 import { json } from '@/lib/http';
-import { modelos } from '@/models';
+import { buscarUsuario } from '@/lib/auth/cuenta';
 import { peticionDe } from '../acceso/peticion';
 import type { Peticion } from '../acceso/registro';
 
@@ -34,7 +34,7 @@ export async function responder(r: RespuestaPerfil, ctx: { usuarioId: number; p:
     return json(r);
   }
   if (!renovar) return json(r);
-  const user = await modelos().AdminUser.findByPk(ctx.usuarioId);
+  const user = await buscarUsuario(ctx.usuarioId);
   if (!user) return json(r);
   const sesion = await emitirSesion(user, { ip: ctx.p.ip, userAgent: ctx.p.ua, familia: ctx.familia });
   return json({ ...r, sesion });

@@ -1,18 +1,17 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+import { ej, num, uno } from '@/lib/pg';
 import { env } from '@/lib/env';
 
 /**
- * Enlaces de un solo uso = seg_token_crear / seg_token_invalidar de auth_seguridad.php, en la misma tabla auth_tokens:
+ * Enlaces de un solo uso = seg_token_crear / seg_token_invalidar de auth_seguridad.php, en seguridad.tokens:
  * el token en claro solo viaja en el correo; en la BD queda su SHA-256. Los anteriores del mismo tipo se anulan.
  */
 export type TipoToken = 'reset' | 'verificar' | 'invitacion';
 
 export async function invalidarTokens(uid: number, tipo: TipoToken) {
   try {
-    await sequelize().query('UPDATE auth_tokens SET usado_en = NOW() WHERE admin_user_id = :uid AND tipo = :tipo AND usado_en IS NULL', { replacements: { uid, tipo } });
+    await ej('UPDATE seguridad.tokens SET usado_en = now() WHERE usuario_id = :uid AND tipo = :tipo AND usado_en IS NULL', { uid, tipo });
   } catch {
     /* la tabla aún no existe: nada que anular */
   }
@@ -22,9 +21,9 @@ export async function crearToken(uid: number, tipo: TipoToken, minutos: number, 
   await invalidarTokens(uid, tipo);
   const crudo = randomBytes(32).toString('hex');
   try {
-    await sequelize().query(
-      'INSERT INTO auth_tokens (admin_user_id, tipo, token_hash, expira_en, ip_solicitud) VALUES (:uid, :tipo, :hash, DATE_ADD(NOW(), INTERVAL :min MINUTE), :ip)',
-      { replacements: { uid, tipo, hash: createHash('sha256').update(crudo).digest('hex'), min: Math.max(5, minutos), ip } },
+    await ej(
+      'INSERT INTO seguridad.tokens (usuario_id, tipo, token_hash, expira_en, ip_solicitud) VALUES (:uid, :tipo, :hash, now() + make_interval(mins => :min), :ip)',
+      { uid, tipo, hash: createHash('sha256').update(crudo).digest('hex'), min: Math.max(5, minutos), ip },
     );
     return crudo;
   } catch {
@@ -61,11 +60,11 @@ export interface TokenUsuario {
 export async function buscarToken(crudo: string, tipo: TipoToken): Promise<TokenUsuario | null> {
   if (!/^[a-f0-9]{64}$/.test(crudo)) return null;
   try {
-    const [f] = await sequelize().query<TokenUsuario>(
-      `SELECT t.id AS token_id, u.id, u.username, u.email, u.nombre_completo, u.password, u.is_active
-         FROM auth_tokens t JOIN admin_users u ON u.id = t.admin_user_id
-        WHERE t.token_hash = :hash AND t.tipo = :tipo AND t.usado_en IS NULL AND t.expira_en > NOW() LIMIT 1`,
-      { type: QueryTypes.SELECT, replacements: { hash: createHash('sha256').update(crudo).digest('hex'), tipo } },
+    const f = await uno<TokenUsuario>(
+      `SELECT t.id AS token_id, u.id, u.usuario AS username, u.email, u.nombre AS nombre_completo, u.password_hash AS password, u.activo::int AS is_active
+         FROM seguridad.tokens t JOIN seguridad.usuarios u ON u.id = t.usuario_id
+        WHERE t.token_hash = :hash AND t.tipo = :tipo AND t.usado_en IS NULL AND t.expira_en > now() AND u.deleted_at IS NULL LIMIT 1`,
+      { hash: createHash('sha256').update(crudo).digest('hex'), tipo },
     );
     return f ?? null;
   } catch {
@@ -75,18 +74,16 @@ export async function buscarToken(crudo: string, tipo: TipoToken): Promise<Token
 
 /** Marca el token como usado. true solo si lo consumió esta llamada (un solo uso, aun con dos clics a la vez). */
 export async function consumirToken(id: number): Promise<boolean> {
-  const [, meta] = await sequelize().query('UPDATE auth_tokens SET usado_en = NOW() WHERE id = :id AND usado_en IS NULL', { replacements: { id } });
-  return Number((meta as { affectedRows?: number })?.affectedRows ?? 0) === 1;
+  return (await ej('UPDATE seguridad.tokens SET usado_en = now() WHERE id = :id AND usado_en IS NULL', { id })) === 1;
 }
 
 /** Cuántos enlaces de un tipo se pidieron en los últimos minutos, por usuario o por red (seg_token_conteo). */
 export async function conteoTokens(tipo: TipoToken, por: { uid: number } | { ip: string }, minutos: number): Promise<number> {
   try {
-    const [f] = await sequelize().query<{ n: number | string }>(
-      `SELECT COUNT(*) AS n FROM auth_tokens WHERE tipo = :tipo AND ${'uid' in por ? 'admin_user_id = :v' : 'ip_solicitud = :v'} AND creado_en >= DATE_SUB(NOW(), INTERVAL :min MINUTE)`,
-      { type: QueryTypes.SELECT, replacements: { tipo, v: 'uid' in por ? por.uid : por.ip, min: minutos } },
+    return await num(
+      `SELECT count(*) FROM seguridad.tokens WHERE tipo = :tipo AND ${'uid' in por ? 'usuario_id = :v' : 'ip_solicitud = :v'} AND creado_en >= now() - make_interval(mins => :min)`,
+      { tipo, v: 'uid' in por ? por.uid : por.ip, min: minutos },
     );
-    return Number(f?.n ?? 0);
   } catch {
     return 0;
   }

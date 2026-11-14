@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { modelos } from '@/models';
+import { buscarUsuario, inicioFamilia, revocarSesion, sesionPorJti } from '@/lib/auth/cuenta';
 import { HttpError, ipDe, json, responderError } from '@/lib/http';
 import { hashJti, verificarRefresh } from '@/lib/auth/jwt';
 import { COOKIE_REFRESH, borrarCookieRefresh, emitirSesion, revocarFamilia } from '@/lib/auth/sesion';
@@ -24,10 +24,9 @@ export async function POST(req: Request) {
       throw new HttpError(401, 'Sesión vencida', 'refresh_invalido');
     }
 
-    const { JwtSesion, AdminUser } = modelos();
-    const sesion = await JwtSesion.findOne({ where: { jtiHash: hashJti(claims.jti) } });
+    const sesion = await sesionPorJti(hashJti(claims.jti));
 
-    if (!sesion || sesion.revocadoEn || sesion.adminUserId !== Number(claims.sub)) {
+    if (!sesion || sesion.revocadoEn || sesion.usuarioId !== Number(claims.sub)) {
       await revocarFamilia(claims.fam);
       await borrarCookieRefresh();
       throw new HttpError(401, 'Sesión revocada', 'refresh_reutilizado');
@@ -36,19 +35,19 @@ export async function POST(req: Request) {
     // Inactividad y tope absoluto de Configuraciones › Seguridad (requiereAutenticacion del CRM): la última renovación
     // marca la última actividad y la primera de la familia, la hora en que entró.
     const pol = await politica();
-    const inicio = await JwtSesion.min('creadoEn', { where: { familia: claims.fam } });
+    const inicio = await inicioFamilia(claims.fam);
     const vencida =
       Date.now() - new Date(sesion.creadoEn).getTime() > pol.inactividadSeg * 1000 ||
-      (pol.sesionMaxHoras > 0 && inicio instanceof Date && Date.now() - inicio.getTime() > pol.sesionMaxHoras * 3600_000);
+      (pol.sesionMaxHoras > 0 && inicio > 0 && Date.now() - inicio > pol.sesionMaxHoras * 3600_000);
     if (vencida) {
       await revocarFamilia(claims.fam);
       await borrarCookieRefresh();
       throw new HttpError(401, 'Tu sesión se cerró por inactividad.', 'sesion_expirada');
     }
 
-    await sesion.update({ revocadoEn: new Date() });
+    await revocarSesion(sesion.id);
 
-    const user = await AdminUser.findByPk(sesion.adminUserId);
+    const user = await buscarUsuario(sesion.usuarioId);
     if (!user || Number(user.isActive) !== 1) {
       await revocarFamilia(claims.fam);
       await borrarCookieRefresh();

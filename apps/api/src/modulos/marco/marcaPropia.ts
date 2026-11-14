@@ -1,5 +1,4 @@
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+import { sel } from '@/lib/pg';
 
 /**
  * Logo propio de la empresa (pedido de Carlos): por defecto todo el sistema muestra la marca Ecognia; si la empresa sube
@@ -22,10 +21,7 @@ export async function marcaPropia(): Promise<MarcaPropia | null> {
   if (cache && cache.hasta > Date.now()) return cache.datos;
   const d: Record<string, string> = {};
   try {
-    const filas = await sequelize().query<{ clave: string; valor: string | null }>(
-      'SELECT clave, valor FROM configuracion_clinica WHERE clave IN (:claves)',
-      { type: QueryTypes.SELECT, replacements: { claves: CLAVES } },
-    );
+    const filas = await sel<{ clave: string; valor: string | null }>('SELECT clave, valor FROM sistema.configuracion WHERE clave IN (:claves)', { claves: CLAVES });
     for (const { clave, valor } of filas) d[clave] = (valor ?? '').trim();
   } catch {
     /* sin la tabla: marca Ecognia */

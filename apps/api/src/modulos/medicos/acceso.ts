@@ -29,9 +29,9 @@ export function permisos(q: Quien): PermisosMedicos {
 
 /** Médico vinculado a mi usuario (aunque esté inactivo) = md_mio(). */
 export async function mio(uid: number): Promise<{ id: number; nombre: string; apellido: string; sexo: string; activo: number } | null> {
-  if (!uid || !(await hayColumna('medicos', 'admin_user_id'))) return null;
+  if (!uid || !(await hayColumna('clinico.medicos', 'usuario_id'))) return null;
   return (await uno<{ id: number; nombre: string; apellido: string; sexo: string; activo: number }>(
-    'SELECT id, nombre, apellido, sexo, activo FROM medicos WHERE admin_user_id = :uid ORDER BY activo DESC, id LIMIT 1', { uid },
+    'SELECT id, nombre, apellido, sexo, activo::int AS activo FROM clinico.medicos WHERE usuario_id = :uid AND deleted_at IS NULL ORDER BY activo DESC, id LIMIT 1', { uid },
   )) ?? null;
 }
 
@@ -57,7 +57,7 @@ export function exigir(ok: boolean, msg = 'No tienes permiso para esta acción.'
 /** ¿Un usuario puede crear su propio perfil? (Configuraciones › Médicos y especialidades › md_autoperfil; por defecto sí). */
 export async function autoperfil(q: Quien): Promise<boolean> {
   if (esSuperAdmin(q.claims.rol)) return true;
-  const r = await uno<{ v: string | null }>("SELECT valor AS v FROM configuracion_clinica WHERE clave = 'md_autoperfil' LIMIT 1");
+  const r = await uno<{ v: string | null }>("SELECT valor AS v FROM sistema.configuracion WHERE clave = 'md_autoperfil' LIMIT 1");
   return !r || !['0', 'false', ''].includes(String(r.v ?? '1').trim());
 }
 

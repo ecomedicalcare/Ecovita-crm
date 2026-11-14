@@ -1,11 +1,9 @@
 import { randomBytes, randomInt } from 'node:crypto';
-import { QueryTypes } from 'sequelize';
 import { z } from 'zod';
 import type { RespuestaAlta, RespuestaPerfil, nuevoUsuarioSchema } from '@ecovita/shared';
 import { ROLES_INFO } from '@ecovita/shared';
 import { hashPassword } from '@/lib/auth/password';
-import { sequelize } from '@/lib/db';
-import { columnaExiste } from '../acceso/columnas';
+import { num, uno as fila } from '@/lib/pg';
 import { enviarCorreo, urlApp } from '../acceso/correo';
 import { validarPassword } from '../acceso/password';
 import { politica } from '../acceso/politica';
@@ -20,14 +18,15 @@ import { asignarPorRol } from './permisos';
  * contraseña temporal (el superadministrador la comunica en persona y deberá cambiarla al entrar).
  */
 type Datos = z.output<typeof nuevoUsuarioSchema>;
-const uno = async (sql: string, r: Record<string, unknown>) =>
-  (await sequelize().query(sql, { type: QueryTypes.SELECT, replacements: r }).catch(() => [])).length > 0;
+/** ¿Ya lo usa una cuenta? (las de la papelera también cuentan: al restaurarlas chocarían) */
+const usado = async (campo: 'usuario' | 'email', v: string, excluir = 0) =>
+  (await num(`SELECT count(*) FROM seguridad.usuarios WHERE lower(${campo}) = lower(:v) AND id <> :id`, { v, id: excluir })) > 0;
 
 /** verificar_username / verificar_email: libre y con formato válido (excluyendo a la persona que se edita). */
 export async function disponible(campo: 'username' | 'email', valor: string, excluir = 0): Promise<boolean> {
   const v = campo === 'email' ? valor.trim().toLowerCase() : valor.trim();
   const valido = campo === 'email' ? z.string().email().max(190).safeParse(v).success : /^[a-zA-Z0-9._]{3,40}$/.test(v);
-  return valido && !(await uno(`SELECT id FROM admin_users WHERE ${campo} = :v AND id <> :id LIMIT 1`, { v, id: excluir }));
+  return valido && !(await usado(campo === 'email' ? 'email' : 'usuario', v, excluir));
 }
 
 /** generar_password: cumple la política (mayúsculas, minúsculas, números y símbolos, sin caracteres ambiguos). */
@@ -57,8 +56,8 @@ export async function enviarInvitacion(uid: number, d: { email: string; nombre: 
 
 export async function crearUsuario(yo: number, d: Datos, p: Peticion): Promise<RespuestaAlta> {
   const errores: string[] = [];
-  if (await uno('SELECT id FROM admin_users WHERE username = :v LIMIT 1', { v: d.username })) errores.push('Ese nombre de usuario ya existe.');
-  if (await uno('SELECT id FROM admin_users WHERE email = :v LIMIT 1', { v: d.email })) errores.push('Ese correo ya está registrado.');
+  if (await usado('usuario', d.username)) errores.push('Ese nombre de usuario ya existe.');
+  if (await usado('email', d.email)) errores.push('Ese correo ya está registrado.');
   if (d.modo === 'temporal') {
     for (const e of await validarPassword(d.password, await politica(), { username: d.username, email: d.email, nombre: d.nombre })) errores.push(`Contraseña: ${e}`);
   }
@@ -67,26 +66,18 @@ export async function crearUsuario(yo: number, d: Datos, p: Peticion): Promise<R
   // En la invitación la contraseña es aleatoria e inutilizable hasta que la persona elija la suya
   const hash = await hashPassword(d.modo === 'temporal' ? d.password : randomBytes(24).toString('hex'));
   const invitacion = d.modo === 'invitacion';
-  const cols: Record<string, unknown> = {
-    username: d.username, email: d.email, password: hash, nombre_completo: d.nombre, rol: d.rol, is_active: 1, requiere_cambio_password: invitacion ? 0 : 1,
-  };
-  const extra: [string, unknown][] = [['telefono', d.telefono.slice(0, 20)], ['creado_por', yo], ['origen', invitacion ? 'invitacion' : 'admin']];
-  for (const [c, v] of extra) if (await columnaExiste('admin_users', c)) cols[c] = v;
-  const sql = Object.keys(cols);
-  const ahora: string[] = [];
-  if (await columnaExiste('admin_users', 'last_password_change')) ahora.push('last_password_change');
-  if (!invitacion && (await columnaExiste('admin_users', 'email_verificado_en'))) ahora.push('email_verificado_en');
   let id = 0;
   try {
-    const [res] = await sequelize().query(
-      `INSERT INTO admin_users (${[...sql, ...ahora].join(', ')}) VALUES (${[...sql.map((c) => `:${c}`), ...ahora.map(() => 'NOW()')].join(', ')})`,
-      { replacements: cols },
+    const f = await fila<{ id: number }>(
+      `INSERT INTO seguridad.usuarios (usuario, email, password_hash, nombre, rol, activo, requiere_cambio_password, telefono, creado_por, origen,
+                                       password_cambiado_en, email_verificado_en)
+       VALUES (:usuario, :email, :hash, :nombre, :rol, true, :cambio, :tel, :yo, :origen, now(), ${invitacion ? 'NULL' : 'now()'}) RETURNING id`,
+      { usuario: d.username, email: d.email, hash, nombre: d.nombre, rol: d.rol, cambio: !invitacion, tel: d.telefono.slice(0, 20), yo, origen: invitacion ? 'invitacion' : 'admin' },
     );
-    id = Number(res);
+    id = Number(f?.id ?? 0);
   } catch (e) {
     const m = (e as Error).message;
-    if (/username/i.test(m)) return { success: false, error: 'Ese nombre de usuario ya existe.' };
-    if (/email/i.test(m)) return { success: false, error: 'Ese correo ya está registrado.' };
+    if (/usuario/i.test(m)) return { success: false, error: 'Ese nombre de usuario ya existe.' };
     console.error('[usuarios] crear', m);
     return { success: false, error: 'No se pudo crear el usuario.' };
   }
@@ -103,8 +94,8 @@ export async function crearUsuario(yo: number, d: Datos, p: Peticion): Promise<R
 
 /** reenviar_invitacion: anula la anterior y manda una nueva. */
 export async function reenviarInvitacion(yo: number, uid: number, p: Peticion): Promise<RespuestaPerfil> {
-  const [u] = await sequelize().query<{ email: string; nombre_completo: string | null; username: string; rol: string }>(
-    'SELECT email, nombre_completo, username, rol FROM admin_users WHERE id = :uid', { type: QueryTypes.SELECT, replacements: { uid } },
+  const u = await fila<{ email: string; nombre_completo: string | null; username: string; rol: string }>(
+    'SELECT email, nombre AS nombre_completo, usuario AS username, rol FROM seguridad.usuarios WHERE id = :uid AND deleted_at IS NULL', { uid },
   );
   if (!u) return { success: false, error: 'Usuario no encontrado.' };
   await invalidarTokens(uid, 'invitacion');

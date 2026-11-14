@@ -28,6 +28,8 @@ export interface Mapa {
   legacy?: string;
   /** Para tablas que reúnen varias de MySQL: nombre de la tabla de origen (columna legacy_tabla). */
   legacyTabla?: string;
+  /** La tabla destino no tiene columna id (llave propia). */
+  sinId?: boolean;
   /** Tabla sin id en el CRM: columnas de su llave natural (ON CONFLICT); no lleva legacy_id. */
   conflicto?: string;
   /** Columna(s) de orden/paginación en MySQL, separadas por coma (por defecto 'id'). */

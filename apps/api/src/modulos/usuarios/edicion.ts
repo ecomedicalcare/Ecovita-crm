@@ -1,7 +1,6 @@
-import { QueryTypes } from 'sequelize';
 import type { RespuestaPerfil, RespuestaPlantilla } from '@ecovita/shared';
 import { ROLES_INFO } from '@ecovita/shared';
-import { sequelize } from '@/lib/db';
+import { sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { aplicar, guardarPlantilla, permisosDe, plantilla, plantillaBase } from './permisos';
@@ -15,9 +14,7 @@ const solo = (v: Record<string, number>, ks: string[]) => Object.fromEntries(ks.
 const aNumeros = (v: Record<string, number | boolean>) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x ? 1 : 0]));
 
 export async function guardarPermisos(yo: number, uid: number, valores: Record<string, number | boolean>, p: Peticion): Promise<RespuestaPerfil> {
-  const [u] = await sequelize().query<{ nombre: string | null; rol: string }>('SELECT nombre_completo AS nombre, rol FROM admin_users WHERE id = :uid', {
-    type: QueryTypes.SELECT, replacements: { uid },
-  });
+  const u = await uno<{ nombre: string | null; rol: string }>('SELECT nombre, rol FROM seguridad.usuarios WHERE id = :uid AND deleted_at IS NULL', { uid });
   if (!u) return { success: false, error: 'Usuario no encontrado.' };
   if (u.rol === 'superadmin') return { success: false, error: 'El superadministrador siempre tiene todos los permisos.' };
   const antes = await permisosDe(uid);
@@ -37,7 +34,7 @@ export async function guardarPlantillaRol(yo: number, rol: string, valores: Reco
   await registrarLog(yo, 'editar_plantilla', 'usuarios', `Actualizó los permisos por defecto del rol «${nombre}»`, p, { antes: solo(antes, c), nuevos: solo(nueva, c) });
   let aplicados = 0;
   if (aTodos) {
-    const ids = await sequelize().query<{ id: number }>('SELECT id FROM admin_users WHERE rol = :rol', { type: QueryTypes.SELECT, replacements: { rol } });
+    const ids = await sel<{ id: number }>('SELECT id FROM seguridad.usuarios WHERE rol = :rol AND deleted_at IS NULL', { rol });
     for (const { id } of ids) if (await aplicar(Number(id), nueva)) aplicados++;
   }
   return {

@@ -1,5 +1,4 @@
-import { QueryTypes } from 'sequelize';
-import { sequelize } from '@/lib/db';
+import { ej, sel } from '@/lib/pg';
 import { enviarCorreo, urlApp } from './correo';
 import { politica } from './politica';
 import { segLog, type Peticion } from './registro';
@@ -17,13 +16,12 @@ export async function datosVerificacion(t: string) {
 export async function confirmarCorreo(t: string, p: Peticion): Promise<boolean> {
   const tok = await buscarToken(t, 'verificar');
   if (!tok || !(await consumirToken(tok.token_id))) return false;
-  await sequelize().query('UPDATE admin_users SET email_verificado_en = NOW() WHERE id = :uid AND email_verificado_en IS NULL', { replacements: { uid: tok.id } });
+  await ej('UPDATE seguridad.usuarios SET email_verificado_en = now() WHERE id = :uid AND email_verificado_en IS NULL', { uid: tok.id });
   await segLog('verificar_correo', 'Confirmó su correo (solicitud de acceso)', tok.id, p);
   if ((await politica()).avisarRegistro) {
     try {
-      const admins = await sequelize().query<{ email: string; nombre: string }>(
-        "SELECT email, nombre_completo AS nombre FROM admin_users WHERE rol = 'superadmin' AND is_active = 1",
-        { type: QueryTypes.SELECT },
+      const admins = await sel<{ email: string; nombre: string }>(
+        "SELECT email, nombre FROM seguridad.usuarios WHERE rol = 'superadmin' AND activo AND deleted_at IS NULL",
       );
       for (const a of admins) {
         await enviarCorreo(a.email, a.nombre ?? '', 'Nueva solicitud de acceso al CRM', 'Nueva solicitud de acceso', [

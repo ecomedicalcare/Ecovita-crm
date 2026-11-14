@@ -8,9 +8,10 @@
   el estilo y el orden de cada acción.** Lista de paridad en `docs/modulos/<clave>.md`: nada puede faltar.
 - **Máximo 300 líneas por archivo.** Si crece, se divide (componentes, hooks, servicios, una sección por subcarpeta).
   `npm run limite-lineas` lo revisa y el PR queda en rojo si se pasa.
-- La API usa **la misma base MySQL** que el PHP mientras convivan: no se renombran ni se borran tablas o columnas del CRM.
-  Tablas nuevas, solo con un script en `sql/NNN-*.sql` idempotente (`CREATE TABLE IF NOT EXISTS`).
-- Mismos permisos que el PHP (`puede_*` de la tabla `permisos`; `superadmin` = todos): `conAuth('puede_…')` en cada
+- La API usa **PostgreSQL** (desde pg-2, `docs/postgres/plan.md`): consultas con `sel`/`uno`/`ej` de `lib/pg.ts`, tablas
+  nuevas o cambios solo con una migración nueva en `sql/pg/NNN-*.sql` (`node tools/sql-pg.mjs`). El MySQL del CRM se lee
+  solo para la copia en /migracion: nunca se escribe en él. Lo borrado va con `deleted_at` (las listas lo excluyen).
+- Mismos permisos que el PHP (`puede_*`, en `seguridad.usuario_permisos`; `superadmin` = todos): `conAuth('puede_…')` en cada
   endpoint y `permiso` en `apps/web/src/modulos/registro.ts`.
 - **Diseño unificado (regla de Carlos):** todo el CRM usa el mismo kit; cada pieza (pestañas, botones, contenedores,
   tablas, modales…) se ve igual en todos los módulos y **solo cambia el color de acento del módulo**. Si un módulo del PHP

@@ -1,6 +1,6 @@
 import type { AlertasPaciente, ConteoChips, FilaPaciente, FiltrosPacientes, ListaPacientes } from '@ecovita/shared';
 import { CHIPS_PACIENTES, ETIQUETAS_PACIENTE, POR_PAGINA_PACIENTES } from '@ecovita/shared';
-import { COMPLETITUD, FROM, condChip, faltan, hayColumna, hayTabla, orden, sel, uno, where } from './filtros';
+import { COMPLETITUD, FROM, condChip, faltan, orden, sel, uno, where } from './filtros';
 
 /**
  * Lista de pacientes = pmLista + pmAlertas + pmConteoChips: 10 por página, con su completitud, qué le falta, alertas
@@ -18,9 +18,9 @@ export const etiquetasValidas = (csv: string | null) => [...new Set(String(csv ?
 
 export async function conteoChips(f: FiltrosPacientes): Promise<ConteoChips> {
   const w = await where(f, true);
-  const n = async (extra: string) => Number((await uno<{ n: number }>(`SELECT COUNT(*) AS n ${FROM} ${w.sql}${extra}`, w.r))?.n ?? 0);
+  const n = async (extra: string) => Number((await uno<{ n: number }>(`SELECT count(*) AS n ${FROM} ${w.sql}${extra}`, w.r))?.n ?? 0);
   const out = { todos: await n('') } as ConteoChips;
-  for (const c of CHIPS_PACIENTES) out[c] = await n(` AND ${await condChip(c)}`);
+  for (const c of CHIPS_PACIENTES) out[c] = await n(` AND ${condChip(c) || 'true'}`);
   return out;
 }
 
@@ -28,45 +28,36 @@ async function alertas(ids: number[]): Promise<Map<number, AlertasPaciente>> {
   const m = new Map(ids.map((i) => [i, { saldo: 0, estudios: 0, cert: false, alergia: 0 } as AlertasPaciente]));
   if (!ids.length) return m;
   const r = { ids };
-  if (await hayTabla('facturas')) {
-    for (const x of await sel<{ id: number; s: number }>("SELECT paciente_id AS id, SUM(saldo) AS s FROM facturas WHERE paciente_id IN (:ids) AND estado IN ('emitida','parcial') AND saldo > 0 GROUP BY paciente_id", r)) {
-      m.get(Number(x.id))!.saldo = Number(x.s);
-    }
+  for (const x of await sel<{ id: number; s: number }>("SELECT paciente_id AS id, sum(saldo) AS s FROM finanzas.facturas WHERE paciente_id IN (:ids) AND estado IN ('emitida','parcial') AND saldo > 0 AND deleted_at IS NULL GROUP BY paciente_id", r)) {
+    m.get(Number(x.id))!.saldo = Number(x.s);
   }
-  if (await hayTabla('pacs_estudios')) {
-    for (const x of await sel<{ id: number; c: number }>("SELECT paciente_id AS id, COUNT(*) AS c FROM pacs_estudios WHERE paciente_id IN (:ids) AND estado IN ('solicitado','en_proceso') AND deleted_at IS NULL GROUP BY paciente_id", r)) {
-      m.get(Number(x.id))!.estudios = Number(x.c);
-    }
+  for (const x of await sel<{ id: number; c: number }>("SELECT paciente_id AS id, count(*) AS c FROM pacs.estudios WHERE paciente_id IN (:ids) AND estado IN ('solicitado','en_proceso') AND deleted_at IS NULL GROUP BY paciente_id", r)) {
+    m.get(Number(x.id))!.estudios = Number(x.c);
   }
-  if (await hayTabla('certificados_medicos')) {
-    for (const x of await sel<{ id: number }>("SELECT DISTINCT paciente_id AS id FROM certificados_medicos WHERE paciente_id IN (:ids) AND estado = 'activo' AND (fecha_vencimiento IS NULL OR fecha_vencimiento >= CURDATE())", r)) {
-      m.get(Number(x.id))!.cert = true;
-    }
+  for (const x of await sel<{ id: number }>("SELECT DISTINCT paciente_id AS id FROM documentos.certificados WHERE paciente_id IN (:ids) AND estado = 'activo' AND deleted_at IS NULL AND (fecha_vencimiento IS NULL OR fecha_vencimiento >= current_date)", r)) {
+    m.get(Number(x.id))!.cert = true;
   }
-  if (await hayTabla('hc_alergias')) {
-    for (const x of await sel<{ id: number; c: number }>(
-      "SELECT hc.paciente_id AS id, COUNT(*) AS c FROM hc_alergias a JOIN historia_clinica hc ON hc.id = a.historia_clinica_id WHERE hc.paciente_id IN (:ids) AND a.severidad IN ('severa','anafilaxia') GROUP BY hc.paciente_id", r,
-    )) m.get(Number(x.id))!.alergia = Number(x.c);
-  }
+  for (const x of await sel<{ id: number; c: number }>(
+    `SELECT hc.paciente_id AS id, count(*) AS c FROM clinico.hc_alergias a JOIN clinico.historias_clinicas hc ON hc.id = a.historia_clinica_id
+      WHERE hc.paciente_id IN (:ids) AND a.severidad IN ('severa','anafilaxia') AND a.deleted_at IS NULL GROUP BY hc.paciente_id`, r,
+  )) m.get(Number(x.id))!.alergia = Number(x.c);
   return m;
 }
 
 export async function listarPacientes(f: FiltrosPacientes): Promise<ListaPacientes> {
   const w = await where(f);
-  const total = Number((await uno<{ n: number }>(`SELECT COUNT(*) AS n ${FROM} ${w.sql}`, w.r))?.n ?? 0);
+  const total = Number((await uno<{ n: number }>(`SELECT count(*) AS n ${FROM} ${w.sql}`, w.r))?.n ?? 0);
   const pages = Math.max(1, Math.ceil(total / POR_PAGINA_PACIENTES));
   const page = Math.min(f.page, pages);
   const off = (page - 1) * POR_PAGINA_PACIENTES;
   const extra = [
-    (await hayTabla('empresas')) ? '(SELECT e.nombre FROM empresas e WHERE e.id = p.empresa_id) AS empresa_nombre' : 'NULL AS empresa_nombre',
-    (await hayColumna('pacientes', 'etiquetas')) ? 'p.etiquetas' : 'NULL AS etiquetas',
-    (await hayColumna('pacientes', 'foto')) ? 'p.foto' : 'NULL AS foto',
-    (await hayTabla('citas')) && (await hayColumna('citas', 'paciente_id'))
-      ? "(SELECT MAX(c.fecha) FROM citas c WHERE c.paciente_id = p.id AND c.fecha <= NOW() AND c.estado <> 'cancelada') AS ultima_visita" : 'NULL AS ultima_visita',
+    '(SELECT e.nombre FROM ocupacional.empresas e WHERE e.id = p.empresa_id) AS empresa_nombre',
+    "array_to_string(p.etiquetas, ',') AS etiquetas", 'p.foto',
+    "(SELECT max(c.fecha) FROM agenda.citas c WHERE c.paciente_id = p.id AND c.fecha <= now() AND c.estado <> 'cancelada' AND c.deleted_at IS NULL) AS ultima_visita",
   ].join(', ');
   const filas = await sel<Fila>(
-    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.cedula, p.pasaporte, DATE_FORMAT(p.fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento,
-            p.telefono, p.email, p.direccion, p.created_at, TIMESTAMPDIFF(YEAR, p.fecha_nacimiento, CURDATE()) AS edad,
+    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.cedula, p.pasaporte, p.fecha_nacimiento,
+            p.telefono, p.email, p.direccion, p.creado_en AS created_at, extract(year FROM age(current_date, p.fecha_nacimiento))::int AS edad,
             hc.id AS hc_id, hc.numero_expediente, hc.seguro_medico, hc.tipo_sangre, ${COMPLETITUD} AS completitud, ${extra}
        ${FROM} ${w.sql} ORDER BY ${orden(f.orden)} LIMIT ${POR_PAGINA_PACIENTES} OFFSET ${off}`,
     w.r,

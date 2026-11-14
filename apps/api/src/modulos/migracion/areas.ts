@@ -9,7 +9,7 @@ import { HISTORIA } from './mapas/gen/historia';
 import { INVENTARIO } from './mapas/gen/inventario';
 import { PACS } from './mapas/gen/pacs';
 import { SEGURIDAD } from './mapas/seguridad';
-import { crearRefs, copiar } from './motor';
+import { ajustarContadores, crearRefs, copiar } from './motor';
 import { contarMy, hayTablaMy } from './mysql';
 import type { Mapa, ResultadoMapa } from './tipos';
 
@@ -80,6 +80,7 @@ export async function copiarArea(clave: string, usuarioId: number): Promise<{ ok
     if (propia && r.huerfanos.length) r = await copiar(m, crearRefs());
     informe.push(r);
   }
+  await ajustarContadores(a.mapas.filter((m) => !m.especial && !m.sinId).map((m) => m.destino));
   const ok = informe.every((x) => !x.error || x.error.includes('no existe en el MySQL'));
   await q('UPDATE sistema.migracion_corridas SET fin = now(), ok = $2, informe = $3 WHERE id = $1', [c!.id, ok, JSON.stringify(informe)]);
   return { ok, informe };

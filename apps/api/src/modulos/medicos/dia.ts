@@ -10,45 +10,45 @@ const n = (v: unknown) => Number(v) || 0;
 
 export async function dia(id: number): Promise<DiaMedico> {
   const r = { id };
-  const cons = await hayTabla('hc_consultas');
-  const v = cons ? await vivo('hc_consultas', 'c') : '';
+  const cons = await hayTabla('clinico.hc_consultas');
+  const v = cons ? await vivo('clinico.hc_consultas', 'c') : '';
   const vco = v.replace(/c\./g, 'co.');
-  const citas = (await hayColumna('citas', 'medico_id'))
+  const citas = (await hayColumna('agenda.citas', 'medico_id'))
     ? await sel<Record<string, unknown>>(
         `SELECT ci.id, ci.paciente_id, ci.nombre, ${F('ci.fecha')} AS fecha, ci.estado, ci.estudio, hc.id AS hc_id
-                ${cons && (await hayColumna('hc_consultas', 'cita_id')) ? `, (SELECT co.id FROM hc_consultas co WHERE co.cita_id = ci.id${vco} ORDER BY co.id DESC LIMIT 1) AS consulta_id,
-                  (SELECT co.estado FROM hc_consultas co WHERE co.cita_id = ci.id${vco} ORDER BY co.id DESC LIMIT 1) AS consulta_estado` : ''}
-           FROM citas ci LEFT JOIN historia_clinica hc ON hc.id = (SELECT MIN(id) FROM historia_clinica WHERE paciente_id = ci.paciente_id)
-          WHERE ci.medico_id = :id AND DATE(ci.fecha) = CURDATE() AND ci.estado NOT IN ('cancelada','no_show') ORDER BY ci.fecha`, r)
+                ${cons && (await hayColumna('clinico.hc_consultas', 'cita_id')) ? `, (SELECT co.id FROM clinico.hc_consultas co WHERE co.cita_id = ci.id${vco} ORDER BY co.id DESC LIMIT 1) AS consulta_id,
+                  (SELECT co.estado FROM clinico.hc_consultas co WHERE co.cita_id = ci.id${vco} ORDER BY co.id DESC LIMIT 1) AS consulta_estado` : ''}
+           FROM agenda.citas ci LEFT JOIN clinico.historias_clinicas hc ON hc.id = (SELECT MIN(id) FROM clinico.historias_clinicas WHERE paciente_id = ci.paciente_id)
+          WHERE ci.deleted_at IS NULL AND ci.medico_id = :id AND ci.fecha::date = current_date AND ci.estado NOT IN ('cancelada','no_show') ORDER BY ci.fecha`, r)
     : [];
-  const conEstado = cons && (await hayColumna('hc_consultas', 'estado'));
+  const conEstado = cons && (await hayColumna('clinico.hc_consultas', 'estado'));
   const borradores = conEstado
     ? await sel<Record<string, unknown>>(
-        `SELECT c.id, ${F('c.fecha_consulta')} AS fecha, c.motivo_consulta, hc.id AS hc_id, p.nombre, p.apellido FROM hc_consultas c
-           JOIN historia_clinica hc ON hc.id = c.historia_clinica_id JOIN pacientes p ON p.id = hc.paciente_id
+        `SELECT c.id, ${F('c.fecha_consulta')} AS fecha, c.motivo_consulta, hc.id AS hc_id, p.nombre, p.apellido FROM clinico.hc_consultas c
+           JOIN clinico.historias_clinicas hc ON hc.id = c.historia_clinica_id JOIN clinico.pacientes p ON p.id = hc.paciente_id
           WHERE c.medico_id = :id AND c.estado = 'borrador'${v} ORDER BY c.fecha_consulta DESC LIMIT 10`, r)
     : [];
-  const controles = cons && (await hayColumna('hc_consultas', 'proximo_control'))
+  const controles = cons && (await hayColumna('clinico.hc_consultas', 'proximo_control'))
     ? await sel<Record<string, unknown>>(
-        `SELECT c.id, DATE_FORMAT(c.proximo_control, '%Y-%m-%d') AS pc, c.diagnostico_nombre, hc.id AS hc_id, p.id AS pid, p.nombre, p.apellido, p.telefono
-           FROM hc_consultas c JOIN historia_clinica hc ON hc.id = c.historia_clinica_id JOIN pacientes p ON p.id = hc.paciente_id
-          WHERE c.medico_id = :id${v} AND c.proximo_control IS NOT NULL AND c.proximo_control <= DATE_ADD(CURDATE(), INTERVAL 14 DAY)
-            AND c.proximo_control >= DATE_SUB(CURDATE(), INTERVAL 60 DAY)
-            AND NOT EXISTS (SELECT 1 FROM hc_consultas c2 WHERE c2.historia_clinica_id = c.historia_clinica_id AND c2.fecha_consulta > c.fecha_consulta${v.replace(/c\./g, 'c2.')})
+        `SELECT c.id, to_char(c.proximo_control, 'YYYY-MM-DD') AS pc, c.diagnostico_nombre, hc.id AS hc_id, p.id AS pid, p.nombre, p.apellido, p.telefono
+           FROM clinico.hc_consultas c JOIN clinico.historias_clinicas hc ON hc.id = c.historia_clinica_id JOIN clinico.pacientes p ON p.id = hc.paciente_id
+          WHERE c.medico_id = :id${v} AND c.proximo_control IS NOT NULL AND c.proximo_control <= current_date + 14
+            AND c.proximo_control >= current_date - 60
+            AND NOT EXISTS (SELECT 1 FROM clinico.hc_consultas c2 WHERE c2.historia_clinica_id = c.historia_clinica_id AND c2.fecha_consulta > c.fecha_consulta${v.replace(/c\./g, 'c2.')})
           ORDER BY c.proximo_control LIMIT 12`, r)
     : [];
   const documentos: DiaMedico['documentos'] = [];
-  const ce = await colMedico('evaluaciones_medicas', ['medico_firma_id', 'medico_id']);
+  const ce = await colMedico('clinico.evaluaciones', ['medico_firma_id', 'medico_id']);
   if (ce)
     (await sel<Record<string, unknown>>(
-      `SELECT e.id, e.codigo, ${F('e.created_at')} AS f, p.nombre, p.apellido FROM evaluaciones_medicas e LEFT JOIN pacientes p ON p.id = e.paciente_id
-        WHERE e.${ce} = :id AND e.estado = 'borrador'${await vivo('evaluaciones_medicas', 'e')} ORDER BY e.created_at DESC LIMIT 8`, r))
+      `SELECT e.id, e.codigo, ${F('e.creado_en')} AS f, p.nombre, p.apellido FROM clinico.evaluaciones e LEFT JOIN clinico.pacientes p ON p.id = e.paciente_id
+        WHERE e.${ce} = :id AND e.estado = 'borrador'${await vivo('clinico.evaluaciones', 'e')} ORDER BY e.creado_en DESC LIMIT 8`, r))
       .forEach((x) => documentos.push({ tipo: 'evaluacion', id: n(x.id), codigo: nulo(x.codigo), fecha: nulo(x.f), paciente: nombreDe(x) }));
-  const cn = await colMedico('notas_evolucion', ['medico_firma_id', 'medico_id']);
+  const cn = await colMedico('clinico.notas_evolucion', ['medico_firma_id', 'medico_id']);
   if (cn)
     (await sel<Record<string, unknown>>(
-      `SELECT x.id, x.codigo, x.evaluacion_id, ${(await hayColumna('notas_evolucion', 'created_at')) ? F('x.created_at') : 'NULL'} AS f, p.nombre, p.apellido
-         FROM notas_evolucion x LEFT JOIN pacientes p ON p.id = x.paciente_id WHERE x.${cn} = :id AND x.estado = 'borrador'${await vivo('notas_evolucion', 'x')} ORDER BY x.id DESC LIMIT 8`, r))
+      `SELECT x.id, x.codigo, x.evaluacion_id, ${(await hayColumna('clinico.notas_evolucion', 'creado_en')) ? F('x.creado_en') : 'NULL'} AS f, p.nombre, p.apellido
+         FROM clinico.notas_evolucion x LEFT JOIN clinico.pacientes p ON p.id = x.paciente_id WHERE x.${cn} = :id AND x.estado = 'borrador'${await vivo('clinico.notas_evolucion', 'x')} ORDER BY x.id DESC LIMIT 8`, r))
       .forEach((x) => documentos.push({ tipo: 'nota', id: n(x.id), codigo: nulo(x.codigo), fecha: nulo(x.f), paciente: nombreDe(x), evaluacionId: n(x.evaluacion_id) || null }));
   // Consultas por mes (12 meses) y diagnósticos más frecuentes
   const meses: string[] = [];
@@ -59,12 +59,12 @@ export async function dia(id: number): Promise<DiaMedico> {
   }
   const porMes = cons
     ? new Map((await sel<{ mes: string; n: number }>(
-        `SELECT DATE_FORMAT(c.fecha_consulta, '%Y-%m') AS mes, COUNT(*) AS n FROM hc_consultas c WHERE c.medico_id = :id${v} AND c.fecha_consulta >= :desde GROUP BY mes`,
+        `SELECT to_char(c.fecha_consulta, 'YYYY-MM') AS mes, COUNT(*) AS n FROM clinico.hc_consultas c WHERE c.medico_id = :id${v} AND c.fecha_consulta >= :desde GROUP BY mes`,
         { id, desde: `${meses[0]}-01` })).map((x) => [x.mes, n(x.n)]))
     : new Map<string, number>();
-  const dx = cons && (await hayColumna('hc_consultas', 'diagnostico_nombre'))
+  const dx = cons && (await hayColumna('clinico.hc_consultas', 'diagnostico_nombre'))
     ? await sel<Record<string, unknown>>(
-        `SELECT c.diagnostico_cie10 AS c, c.diagnostico_nombre AS n, COUNT(*) AS v FROM hc_consultas c WHERE c.medico_id = :id${v} AND COALESCE(c.diagnostico_nombre,'') <> ''
+        `SELECT c.diagnostico_cie10 AS c, c.diagnostico_nombre AS n, COUNT(*) AS v FROM clinico.hc_consultas c WHERE c.medico_id = :id${v} AND COALESCE(c.diagnostico_nombre,'') <> ''
           GROUP BY c.diagnostico_cie10, c.diagnostico_nombre ORDER BY v DESC LIMIT 5`, r)
     : [];
   return {

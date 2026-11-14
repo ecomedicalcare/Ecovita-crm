@@ -1,13 +1,13 @@
 import type { DatosFicha, FichaPaciente } from '@ecovita/shared';
 import { ETIQUETAS_PACIENTE } from '@ecovita/shared';
-import { COMPLETITUD, faltan, hayColumna, hayTabla, sel, uno } from './filtros';
+import { COMPLETITUD, faltan, sel, uno } from './filtros';
 import { listasFicha } from './ficha-listas';
 
 /**
  * Ficha del paciente (pacientes.php › modo ver). Los datos del paciente, su historia clínica, la empresa y la completitud
- * van aquí; las listas de cada pestaña en ficha-listas.ts. Las fechas salen como texto en la zona de la base.
+ * van aquí; las listas de cada pestaña en ficha-listas.ts. Las fechas salen como texto en hora de Santo Domingo.
  */
-export const F = (c: string) => `DATE_FORMAT(${c}, '%Y-%m-%dT%H:%i:%s')`;
+export const F = (c: string) => `to_char(${c}, 'YYYY-MM-DD"T"HH24:MI:SS')`;
 const txt = (v: unknown) => (v === null || v === undefined || v === '' ? null : String(v));
 
 function edad(fn: string | null): number | null {
@@ -20,17 +20,15 @@ function edad(fn: string | null): number | null {
 }
 
 async function paciente(id: number): Promise<FichaPaciente | null> {
-  const menor = await hayColumna('pacientes', 'es_menor');
-  const etq = await hayColumna('pacientes', 'etiquetas');
-  const hcOk = await hayTabla('historia_clinica');
   const r = await uno<Record<string, unknown>>(
-    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, DATE_FORMAT(p.fecha_nacimiento, '%Y-%m-%d') AS fn, p.nacionalidad, p.cedula, p.pasaporte, p.telefono,
-            p.email, p.direccion, p.foto, p.empresa_id, ${etq ? 'p.etiquetas' : 'NULL AS etiquetas'},
-            ${menor ? 'p.sin_documento, p.es_menor, p.tutor_nombre, p.tutor_parentesco, p.tutor_cedula, p.tutor_telefono' : '0 AS sin_documento, 0 AS es_menor, NULL AS tutor_nombre, NULL AS tutor_parentesco, NULL AS tutor_cedula, NULL AS tutor_telefono'},
-            ${hcOk ? `hc.id AS hc_id, hc.numero_expediente, hc.tipo_sangre, hc.seguro_medico, hc.numero_poliza, ${F('hc.updated_at')} AS hc_upd` : 'NULL AS hc_id, NULL AS numero_expediente, NULL AS tipo_sangre, NULL AS seguro_medico, NULL AS numero_poliza, NULL AS hc_upd'},
-            ${hcOk ? COMPLETITUD : '0'} AS completitud
-       FROM pacientes p ${hcOk ? 'LEFT JOIN historia_clinica hc ON hc.id = (SELECT MIN(id) FROM historia_clinica WHERE paciente_id = p.id)' : ''}
-      WHERE p.id = :id AND p.activo = 1`,
+    `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.fecha_nacimiento AS fn, p.nacionalidad, p.cedula, p.pasaporte, p.telefono,
+            p.email, p.direccion, p.foto, p.empresa_id, array_to_string(p.etiquetas, ',') AS etiquetas,
+            p.sin_documento::int AS sin_documento, p.es_menor::int AS es_menor, p.tutor_nombre, p.tutor_parentesco, p.tutor_cedula, p.tutor_telefono,
+            hc.id AS hc_id, hc.numero_expediente, hc.tipo_sangre, hc.seguro_medico, hc.numero_poliza, ${F('hc.actualizado_en')} AS hc_upd,
+            ${COMPLETITUD} AS completitud
+       FROM clinico.pacientes p
+       LEFT JOIN clinico.historias_clinicas hc ON hc.id = (SELECT min(id) FROM clinico.historias_clinicas WHERE paciente_id = p.id AND deleted_at IS NULL)
+      WHERE p.id = :id AND p.activo AND p.deleted_at IS NULL`,
     { id },
   );
   if (!r) return null;
@@ -38,9 +36,8 @@ async function paciente(id: number): Promise<FichaPaciente | null> {
   const e = edad(fn);
   const esMenor = e !== null ? e < 18 : !!Number(r.es_menor);
   let empresa: FichaPaciente['empresa'] = null;
-  if (r.empresa_id && (await hayTabla('empresas'))) {
-    const sector = (await hayColumna('empresas', 'sector')) ? 'sector' : 'NULL AS sector';
-    const em = await uno<{ nombre: string; sector: string | null }>(`SELECT nombre, ${sector} FROM empresas WHERE id = :e`, { e: r.empresa_id });
+  if (r.empresa_id) {
+    const em = await uno<{ nombre: string; sector: string | null }>('SELECT nombre, sector FROM ocupacional.empresas WHERE id = :e', { e: r.empresa_id });
     if (em) empresa = { nombre: em.nombre, sector: em.sector };
   }
   const f = faltan({ ...r, fecha_nacimiento: fn } as never);
@@ -66,16 +63,15 @@ export async function ficha(id: number, puede: PermisosFicha): Promise<DatosFich
   let tratamientos: DatosFicha['tratamientos'] = [];
   if (p.hc) {
     const h = p.hc.id;
-    if (await hayTabla('hc_alergias'))
-      alergias = await sel("SELECT agente, severidad FROM hc_alergias WHERE historia_clinica_id = :h ORDER BY FIELD(severidad,'anafilaxia','severa','moderada','leve') LIMIT 10", { h });
-    if (await hayTabla('hc_consultas')) {
-      const c = await uno<{ motivo: string | null; dx: string | null; fecha: string }>(
-        `SELECT motivo_consulta AS motivo, diagnostico_cie10 AS dx, ${F('created_at')} AS fecha FROM hc_consultas WHERE historia_clinica_id = :h ORDER BY created_at DESC LIMIT 1`, { h },
-      ).catch(() => undefined);
-      ultimaConsulta = c ?? null;
-    }
-    if (await hayTabla('hc_tratamientos'))
-      tratamientos = await sel('SELECT medicamento, dosis, frecuencia FROM hc_tratamientos WHERE historia_clinica_id = :h AND activo = 1 LIMIT 5', { h });
+    alergias = await sel(
+      `SELECT agente, severidad FROM clinico.hc_alergias WHERE historia_clinica_id = :h AND deleted_at IS NULL
+        ORDER BY coalesce(array_position(ARRAY['anafilaxia','severa','moderada','leve'], severidad::text), 0) LIMIT 10`, { h });
+    const c = await uno<{ motivo: string | null; dx: string | null; fecha: string }>(
+      `SELECT motivo_consulta AS motivo, diagnostico_cie10 AS dx, ${F('creado_en')} AS fecha FROM clinico.hc_consultas
+        WHERE historia_clinica_id = :h AND deleted_at IS NULL ORDER BY creado_en DESC LIMIT 1`, { h },
+    );
+    ultimaConsulta = c ?? null;
+    tratamientos = await sel('SELECT medicamento, dosis, frecuencia FROM clinico.hc_tratamientos WHERE historia_clinica_id = :h AND activo AND deleted_at IS NULL LIMIT 5', { h });
   }
   return { paciente: p, ...listas, alergias, ultimaConsulta, tratamientos };
 }

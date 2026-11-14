@@ -1,61 +1,37 @@
-import { QueryTypes } from 'sequelize';
 import type { FiltrosPacientes } from '@ecovita/shared';
-import { sequelize } from '@/lib/db';
+import { sel as pgSel } from '@/lib/pg';
 
 /**
- * Piezas SQL de la lista = pmCompletitudSql, pmCondChip, pmWhere, pmFrom y pmOrder de pacientes_helpers.php. Los valores
- * van siempre como parámetros (:nombre); las tablas opcionales (facturas, PACS…) solo se usan si existen.
+ * Piezas SQL de la lista = pmCompletitudSql, pmCondChip, pmWhere, pmFrom y pmOrder de pacientes_helpers.php, sobre
+ * PostgreSQL (clinico.pacientes, clinico.historias_clinicas…). Los valores van siempre como parámetros (:nombre).
+ * Los pacientes en la papelera (deleted_at) nunca salen en la lista.
  */
-const tablas = new Map<string, boolean>();
-export async function hayTabla(t: string): Promise<boolean> {
-  if (tablas.has(t)) return tablas.get(t)!;
-  const f = await sequelize()
-    .query('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = :t LIMIT 1', { type: QueryTypes.SELECT, replacements: { t } })
-    .catch(() => []);
-  tablas.set(t, f.length > 0);
-  return f.length > 0;
-}
-const columnas = new Map<string, boolean>();
-export async function hayColumna(t: string, c: string): Promise<boolean> {
-  const k = `${t}.${c}`;
-  if (columnas.has(k)) return columnas.get(k)!;
-  const f = await sequelize()
-    .query('SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = :t AND column_name = :c LIMIT 1', {
-      type: QueryTypes.SELECT, replacements: { t, c },
-    })
-    .catch(() => []);
-  columnas.set(k, f.length > 0);
-  return f.length > 0;
-}
-
-export const COMPLETITUD = `(IF(COALESCE(p.cedula,'')<>'' OR COALESCE(p.pasaporte,'')<>'',20,0)
-  +IF(p.fecha_nacimiento IS NOT NULL AND p.fecha_nacimiento<>'0000-00-00',15,0)
-  +IF(COALESCE(p.telefono,'')<>'',15,0)+IF(COALESCE(p.email,'')<>'',10,0)+IF(COALESCE(p.direccion,'')<>'',10,0)+IF(hc.id IS NOT NULL,30,0))`;
+const si = (cond: string, n: number) => `(CASE WHEN ${cond} THEN ${n} ELSE 0 END)`;
+export const COMPLETITUD = `(${si("coalesce(p.cedula,'')<>'' OR coalesce(p.pasaporte,'')<>''", 20)}+${si('p.fecha_nacimiento IS NOT NULL', 15)}
+  +${si("coalesce(p.telefono,'')<>''", 15)}+${si("coalesce(p.email,'')<>''", 10)}+${si("coalesce(p.direccion,'')<>''", 10)}+${si('hc.id IS NOT NULL', 30)})`;
 
 /** La HC se une por una tabla derivada: aunque hubiera duplicados, una fila por paciente. */
-export const FROM = `FROM pacientes p LEFT JOIN (SELECT paciente_id, MIN(id) AS id, MIN(numero_expediente) AS numero_expediente,
-  MIN(seguro_medico) AS seguro_medico, MIN(tipo_sangre) AS tipo_sangre, MIN(numero_poliza) AS numero_poliza
-  FROM historia_clinica GROUP BY paciente_id) hc ON hc.paciente_id = p.id`;
+export const FROM = `FROM clinico.pacientes p LEFT JOIN (SELECT paciente_id, min(id) AS id, min(numero_expediente) AS numero_expediente,
+  min(seguro_medico) AS seguro_medico, min(tipo_sangre) AS tipo_sangre, min(numero_poliza) AS numero_poliza
+  FROM clinico.historias_clinicas WHERE deleted_at IS NULL GROUP BY paciente_id) hc ON hc.paciente_id = p.id`;
 
 /** Condición de cada filtro inteligente (si falta la tabla, nadie cumple). */
-export async function condChip(chip: string): Promise<string> {
+export function condChip(chip: string): string {
   switch (chip) {
-    case 'nuevos': return 'p.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)';
+    case 'nuevos': return "p.creado_en >= now() - interval '30 days'";
     case 'sin_hc': return 'hc.id IS NULL';
     case 'con_hc': return 'hc.id IS NOT NULL';
     case 'incompletos': return `${COMPLETITUD} < 70`;
-    case 'saldo': return (await hayTabla('facturas')) ? "EXISTS(SELECT 1 FROM facturas f WHERE f.paciente_id = p.id AND f.estado IN ('emitida','parcial') AND f.saldo > 0)" : '0=1';
-    case 'estudio': return (await hayTabla('pacs_estudios')) ? "EXISTS(SELECT 1 FROM pacs_estudios x WHERE x.paciente_id = p.id AND x.estado IN ('solicitado','en_proceso') AND x.deleted_at IS NULL)" : '0=1';
-    case 'cert': return (await hayTabla('certificados_medicos'))
-      ? "EXISTS(SELECT 1 FROM certificados_medicos c WHERE c.paciente_id = p.id AND c.estado = 'activo' AND (c.fecha_vencimiento IS NULL OR c.fecha_vencimiento >= CURDATE()))" : '0=1';
-    case 'receta': return (await hayTabla('recetas_medicas'))
-      ? "EXISTS(SELECT 1 FROM recetas_medicas r WHERE r.paciente_id = p.id AND r.estado = 'activa' AND r.fecha_vencimiento >= CURDATE())" : '0=1';
+    case 'saldo': return "EXISTS(SELECT 1 FROM finanzas.facturas f WHERE f.paciente_id = p.id AND f.estado IN ('emitida','parcial') AND f.saldo > 0 AND f.deleted_at IS NULL)";
+    case 'estudio': return "EXISTS(SELECT 1 FROM pacs.estudios x WHERE x.paciente_id = p.id AND x.estado IN ('solicitado','en_proceso') AND x.deleted_at IS NULL)";
+    case 'cert': return "EXISTS(SELECT 1 FROM documentos.certificados c WHERE c.paciente_id = p.id AND c.estado = 'activo' AND c.deleted_at IS NULL AND (c.fecha_vencimiento IS NULL OR c.fecha_vencimiento >= current_date))";
+    case 'receta': return "EXISTS(SELECT 1 FROM documentos.recetas r WHERE r.paciente_id = p.id AND r.estado = 'activa' AND r.deleted_at IS NULL AND r.fecha_vencimiento >= current_date)";
     default: return '';
   }
 }
 
-const EDAD = 'TIMESTAMPDIFF(YEAR, p.fecha_nacimiento, CURDATE())';
-const SIN_FECHA = "(p.fecha_nacimiento IS NULL OR p.fecha_nacimiento = '0000-00-00')";
+const EDAD = 'extract(year FROM age(current_date, p.fecha_nacimiento))';
+const SIN_FECHA = '(p.fecha_nacimiento IS NULL)';
 const RANGOS: Record<string, string> = {
   '0-12': `(NOT ${SIN_FECHA} AND ${EDAD} BETWEEN 0 AND 12)`, '13-17': `(NOT ${SIN_FECHA} AND ${EDAD} BETWEEN 13 AND 17)`,
   '18-29': `(NOT ${SIN_FECHA} AND ${EDAD} BETWEEN 18 AND 29)`, '30-44': `(NOT ${SIN_FECHA} AND ${EDAD} BETWEEN 30 AND 44)`,
@@ -64,32 +40,33 @@ const RANGOS: Record<string, string> = {
 
 /** WHERE completo (siempre activos) y sus parámetros. `sinChip` = para contar cada chip con los demás filtros. */
 export async function where(f: FiltrosPacientes, sinChip = false): Promise<{ sql: string; r: Record<string, unknown> }> {
-  const w = ['p.activo = 1'];
+  const w = ['p.activo', 'p.deleted_at IS NULL'];
   const r: Record<string, unknown> = {};
   f.q.split(/\s+/).filter(Boolean).forEach((tok, i) => {
+    // Sin distinguir mayúsculas ni tildes (como el COLLATE del MySQL)
     r[`q${i}`] = `%${tok.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-    w.push(`(p.nombre LIKE :q${i} OR p.apellido LIKE :q${i} OR CONCAT(p.nombre,' ',p.apellido) LIKE :q${i} OR p.cedula LIKE :q${i} OR p.pasaporte LIKE :q${i}
-      OR p.telefono LIKE :q${i} OR p.telefono2 LIKE :q${i} OR p.email LIKE :q${i} OR p.codigo LIKE :q${i} OR hc.numero_expediente LIKE :q${i})`);
+    w.push(`(sistema.sin_tildes(p.nombre || ' ' || p.apellido) LIKE sistema.sin_tildes(:q${i}) OR p.cedula ILIKE :q${i} OR p.pasaporte ILIKE :q${i}
+      OR p.telefono ILIKE :q${i} OR p.telefono2 ILIKE :q${i} OR p.email ILIKE :q${i} OR p.codigo ILIKE :q${i} OR hc.numero_expediente ILIKE :q${i})`);
   });
-  if (!sinChip && f.chip) w.push(await condChip(f.chip));
+  if (!sinChip && f.chip) w.push(condChip(f.chip) || 'true');
   if (f.sexo) (w.push('p.sexo = :sexo'), (r.sexo = f.sexo));
   if (f.edad && RANGOS[f.edad]) w.push(RANGOS[f.edad]!);
-  if (f.seguro === '__none') w.push("(hc.id IS NULL OR COALESCE(TRIM(hc.seguro_medico),'') = '')");
+  if (f.seguro === '__none') w.push("(hc.id IS NULL OR coalesce(trim(hc.seguro_medico),'') = '')");
   else if (f.seguro) (w.push('hc.seguro_medico = :seguro'), (r.seguro = f.seguro));
   if (f.empresa > 0) (w.push('p.empresa_id = :empresa'), (r.empresa = f.empresa));
-  if (f.desde) (w.push('p.created_at >= :desde'), (r.desde = `${f.desde} 00:00:00`));
-  if (f.hasta) (w.push('p.created_at <= :hasta'), (r.hasta = `${f.hasta} 23:59:59`));
+  if (f.desde) (w.push('p.creado_en >= :desde::date'), (r.desde = f.desde));
+  if (f.hasta) (w.push('p.creado_en < :hasta::date + 1'), (r.hasta = f.hasta));
   return { sql: `WHERE ${w.join(' AND ')}`, r };
 }
 
 export function orden(o: string): string {
   switch (o) {
-    case 'antiguos': return 'p.created_at ASC, p.id ASC';
+    case 'antiguos': return 'p.creado_en ASC, p.id ASC';
     case 'apellido': return 'p.apellido ASC, p.nombre ASC';
-    case 'edad_asc': return '(p.fecha_nacimiento IS NULL) ASC, p.fecha_nacimiento DESC, p.apellido ASC';
-    case 'edad_desc': return '(p.fecha_nacimiento IS NULL) ASC, p.fecha_nacimiento ASC, p.apellido ASC';
+    case 'edad_asc': return 'p.fecha_nacimiento DESC NULLS LAST, p.apellido ASC';
+    case 'edad_desc': return 'p.fecha_nacimiento ASC NULLS LAST, p.apellido ASC';
     case 'completitud_asc': return `${COMPLETITUD} ASC, p.apellido ASC`;
-    default: return 'p.created_at DESC, p.id DESC';
+    default: return 'p.creado_en DESC, p.id DESC';
   }
 }
 
@@ -106,8 +83,12 @@ export function faltan(r: { cedula?: string | null; pasaporte?: string | null; f
 }
 
 export const sel = <T extends object>(sql: string, r: Record<string, unknown> = {}) =>
-  sequelize().query<T>(sql, { type: QueryTypes.SELECT, replacements: r }).catch((e: Error) => {
-    console.error('[pacientes]', e.message);
+  pgSel<T & Record<string, unknown>>(sql, r).catch((e: Error) => {
+    console.error('[pacientes]', e.message, sql.slice(0, 160));
     return [] as T[];
-  });
+  }) as Promise<T[]>;
 export const uno = async <T extends object>(sql: string, r: Record<string, unknown> = {}) => (await sel<T>(sql, r))[0];
+
+/** En PostgreSQL todas las tablas y columnas existen (las conserva el esquema); se mantiene para las llamadas viejas. */
+export const hayTabla = async (_t: string) => true;
+export const hayColumna = async (_t: string, _c: string) => true;

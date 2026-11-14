@@ -1,11 +1,10 @@
-import { QueryTypes } from 'sequelize';
 import { CATALOGO_PERMISOS, HERENCIA_PERMISOS, PERMISOS } from '@ecovita/shared';
-import { sequelize } from '@/lib/db';
+import { ej, sel, tx } from '@/lib/pg';
 
 /**
  * Permisos por usuario = includes/permisos_catalogo.php: plantilla de fábrica por rol (perm_plantilla_base) + la guardada
- * en roles_permisos (perm_plantilla), normalizar (un permiso sin su «padre» se apaga), asegurar columnas de la tabla
- * `permisos` (las que falten se agregan como el CRM, heredando el valor del permiso viejo), leer y aplicar.
+ * en seguridad.rol_permisos (perm_plantilla), normalizar (un permiso sin su «padre» se apaga), leer y aplicar. En
+ * PostgreSQL cada permiso concedido es una fila de seguridad.usuario_permisos (ya no hay que agregar columnas).
  */
 type Valores = Record<string, number>;
 
@@ -56,10 +55,7 @@ export async function plantilla(rol: string): Promise<Valores> {
   if (rol === 'superadmin') return todos(1);
   const v = plantillaBase(rol);
   try {
-    const filas = await sequelize().query<{ permiso: string; valor: number }>('SELECT permiso, valor FROM roles_permisos WHERE rol = :rol', {
-      type: QueryTypes.SELECT,
-      replacements: { rol },
-    });
+    const filas = await sel<{ permiso: string; valor: boolean }>('SELECT permiso, valor FROM seguridad.rol_permisos WHERE rol = :rol', { rol });
     const guardados = new Set<string>();
     for (const f of filas) if (f.permiso in v) (v[f.permiso] = Number(f.valor) ? 1 : 0), guardados.add(f.permiso);
     if (guardados.size) for (const [nuevo, viejo] of Object.entries(HERENCIA_PERMISOS)) if (!guardados.has(nuevo) && guardados.has(viejo) && nuevo in v) v[nuevo] = v[viejo]!;
@@ -69,33 +65,11 @@ export async function plantilla(rol: string): Promise<Valores> {
   return normalizar(v);
 }
 
-let columnasListas = false;
-/** perm_asegurar_columnas: agrega a `permisos` las columnas del catálogo que falten (heredando del permiso viejo). */
-async function asegurarColumnas() {
-  if (columnasListas) return;
-  const existen = new Set(
-    (await sequelize().query<{ Field: string }>('SHOW COLUMNS FROM permisos', { type: QueryTypes.SELECT })).map((c) => c.Field),
-  );
-  const faltan = PERMISOS.filter((k) => !existen.has(k));
-  if (faltan.length) {
-    await sequelize().query(`ALTER TABLE permisos ${faltan.map((k) => `ADD COLUMN \`${k}\` TINYINT(1) NOT NULL DEFAULT 0`).join(', ')}`);
-    for (const [nuevo, viejo] of Object.entries(HERENCIA_PERMISOS)) {
-      if (faltan.includes(nuevo as never) && existen.has(viejo)) await sequelize().query(`UPDATE permisos SET \`${nuevo}\` = \`${viejo}\``);
-    }
-    for (const k of faltan) {
-      const req = PADRE[k];
-      if (req && /^puede_[a-z0-9_]+$/.test(req)) await sequelize().query(`UPDATE permisos SET \`${k}\` = 0 WHERE \`${req}\` = 0`);
-    }
-  }
-  columnasListas = true;
-}
-
 /** perm_de_usuario: todas las claves del catálogo, 0/1. */
 export async function permisosDe(uid: number): Promise<Valores> {
   const v = todos(0);
   try {
-    const [f] = await sequelize().query<Record<string, unknown>>('SELECT * FROM permisos WHERE admin_user_id = :uid LIMIT 1', { type: QueryTypes.SELECT, replacements: { uid } });
-    if (f) for (const k of Object.keys(v)) v[k] = Number(f[k] ?? 0) ? 1 : 0;
+    for (const f of await sel<{ permiso: string }>('SELECT permiso FROM seguridad.usuario_permisos WHERE usuario_id = :uid', { uid })) if (f.permiso in v) v[f.permiso] = 1;
   } catch {
     /* sin fila */
   }
@@ -105,13 +79,12 @@ export async function permisosDe(uid: number): Promise<Valores> {
 /** perm_aplicar: escribe los permisos (solo claves del catálogo, normalizados). */
 export async function aplicar(uid: number, valores: Valores): Promise<boolean> {
   try {
-    await asegurarColumnas();
     const v = normalizar({ ...todos(0), ...Object.fromEntries(Object.entries(valores).filter(([k]) => (PERMISOS as readonly string[]).includes(k)).map(([k, x]) => [k, x ? 1 : 0])) });
-    const cols = Object.keys(v);
-    const [existe] = await sequelize().query('SELECT id FROM permisos WHERE admin_user_id = :uid', { type: QueryTypes.SELECT, replacements: { uid } });
-    const r: Record<string, number> = { uid, ...Object.fromEntries(cols.map((c, i) => [`p${i}`, v[c]!])) };
-    if (existe) await sequelize().query(`UPDATE permisos SET ${cols.map((c, i) => `\`${c}\` = :p${i}`).join(', ')} WHERE admin_user_id = :uid`, { replacements: r });
-    else await sequelize().query(`INSERT INTO permisos (\`admin_user_id\`, ${cols.map((c) => `\`${c}\``).join(', ')}) VALUES (:uid, ${cols.map((_, i) => `:p${i}`).join(', ')})`, { replacements: r });
+    const concedidos = Object.keys(v).filter((k) => v[k]);
+    await tx(async (c) => {
+      await ej('DELETE FROM seguridad.usuario_permisos WHERE usuario_id = :uid', { uid }, c);
+      if (concedidos.length) await ej('INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT :uid, unnest(:ps::text[])', { uid, ps: concedidos }, c);
+    });
     return true;
   } catch (e) {
     console.error('[permisos]', (e as Error).message);
@@ -128,24 +101,17 @@ const MODULO: Record<string, string> = Object.fromEntries(
 );
 export const ROLES_PLANTILLA = ['admin', 'editor', 'visor'] as const;
 
-/** perm_guardar_plantilla: guarda la plantilla de un rol (normalizada) en roles_permisos, como el CRM. */
+/** perm_guardar_plantilla: guarda la plantilla de un rol (normalizada) en seguridad.rol_permisos. */
 export async function guardarPlantilla(rol: string, valores: Valores): Promise<boolean> {
   if (!(ROLES_PLANTILLA as readonly string[]).includes(rol)) return false;
   try {
-    // La misma tabla que crea el CRM (perm_guardar_plantilla) si todavía no existe
-    await sequelize().query(`CREATE TABLE IF NOT EXISTS roles_permisos (
-      id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, rol VARCHAR(60) NOT NULL, permiso VARCHAR(100) NOT NULL,
-      valor TINYINT(1) NOT NULL DEFAULT 0, modulo VARCHAR(60) NOT NULL DEFAULT 'general',
-      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      UNIQUE KEY uq_rol_permiso (rol, permiso)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
     const v = normalizar({ ...todos(0), ...Object.fromEntries(Object.entries(valores).filter(([k]) => k in MODULO).map(([k, x]) => [k, x ? 1 : 0])) });
-    const filas = Object.entries(v);
-    const r: Record<string, unknown> = { rol };
-    filas.forEach(([k, x], i) => Object.assign(r, { [`k${i}`]: k, [`v${i}`]: x, [`m${i}`]: MODULO[k] ?? 'general' }));
-    await sequelize().query(
-      `INSERT INTO roles_permisos (rol, permiso, valor, modulo) VALUES ${filas.map((_, i) => `(:rol, :k${i}, :v${i}, :m${i})`).join(', ')}
-       ON DUPLICATE KEY UPDATE valor = VALUES(valor), modulo = VALUES(modulo)`,
-      { replacements: r },
+    const ks = Object.keys(v);
+    await ej(
+      `INSERT INTO seguridad.rol_permisos (rol, permiso, valor, modulo)
+       SELECT :rol, k, v, m FROM unnest(:ks::text[], :vs::boolean[], :ms::text[]) AS t(k, v, m)
+       ON CONFLICT (rol, permiso) DO UPDATE SET valor = EXCLUDED.valor, modulo = EXCLUDED.modulo, actualizado_en = now()`,
+      { rol, ks, vs: ks.map((k) => !!v[k]), ms: ks.map((k) => MODULO[k] ?? 'general') },
     );
     return true;
   } catch (e) {
