@@ -1,0 +1,124 @@
+import type { PoolClient } from 'pg';
+import { pg, q } from '@/lib/pg';
+import { hayTablaMy, paginaMy } from './mysql';
+import type { Col, Fila, Mapa, Refs, ResultadoMapa } from './tipos';
+
+/**
+ * Motor de la copia MySQL → PostgreSQL. Repetible: cada fila se reconoce por su legacy_id (y legacy_tabla si la tabla
+ * reúne varias), así que volver a correrlo actualiza en vez de duplicar. Las llaves foráneas se traducen al id nuevo;
+ * si el registro al que apunta no existe, el valor queda vacío y se cuenta como huérfano (no se inventa nada).
+ */
+const LOTE = 400;
+
+/** Fechas de MySQL (texto en hora de Santo Domingo, sin horario de verano) → valores para PostgreSQL. */
+const fechaVacia = (s: string) => !s || s.startsWith('0000') || s.startsWith('1000-01-01');
+export function convertir(v: unknown, tipo: Col['tipo']): unknown {
+  if (v === null || v === undefined) return null;
+  switch (tipo) {
+    case 'int': return v === '' ? null : Math.trunc(Number(v));
+    case 'num': return v === '' ? null : String(v);
+    case 'bool': return v === '' ? null : Number(v) === 1 || v === true || v === '1';
+    case 'fecha': { const s = String(v).slice(0, 10); return fechaVacia(s) ? null : s; }
+    case 'fechahora': { const s = String(v); return fechaVacia(s) ? null : `${s.slice(0, 19).replace(' ', 'T')}-04:00`; }
+    case 'hora': return String(v).slice(0, 8);
+    case 'json': {
+      if (typeof v !== 'string') return JSON.stringify(v);
+      const t = v.trim();
+      if (!t) return null;
+      try { return JSON.stringify(JSON.parse(t)); } catch { return JSON.stringify({ texto: t }); }
+    }
+    case 'lista': return `{${String(v).split(',').map((x) => x.trim()).filter(Boolean).map((x) => `"${x.replace(/["\\]/g, '')}"`).join(',')}}`;
+    default: return String(v);
+  }
+}
+
+/** legacy_id → id nuevo de una tabla destino (para traducir llaves foráneas); se recarga en cada corrida. */
+export function crearRefs(): Refs {
+  const cache = new Map<string, Map<string, number>>();
+  return async (tabla: string) => {
+    if (!cache.has(tabla))
+      cache.set(tabla, new Map((await q<{ l: string; id: string }>(`SELECT legacy_id::text AS l, id::text AS id FROM ${tabla} WHERE legacy_id IS NOT NULL`)).map((r) => [r.l, Number(r.id)])));
+    return cache.get(tabla)!;
+  };
+}
+
+const specDe = (c: Col | string): Col => (typeof c === 'string' ? { de: c } : c);
+
+async function insertarLote(c: PoolClient, m: Mapa, filas: Fila[], refs: Refs, huerf: Map<string, string[]>) {
+  const cols = Object.keys(m.columnas);
+  const todas = [...cols, 'legacy_id', ...(m.legacyTabla ? ['legacy_tabla'] : [])];
+  const valores: unknown[] = [];
+  const tuplas: string[] = [];
+  for (const f of filas) {
+    const fila: unknown[] = [];
+    let saltar = false;
+    for (const k of cols) {
+      const spec = specDe(m.columnas[k]!);
+      let v = spec.fn ? spec.fn(f) : spec.de ? f[spec.de] : undefined;
+      if (spec.ref) {
+        if (v === null || v === undefined || v === '' || Number(v) === 0) v = null;
+        else {
+          const nuevo = (await refs(spec.ref)).get(String(Math.trunc(Number(v))));
+          if (nuevo === undefined) {
+            huerf.set(k, [...(huerf.get(k) ?? []), String(f[m.legacy ?? 'id'])].slice(-2000));
+            if (spec.requerido) saltar = true;
+          }
+          v = nuevo ?? null;
+        }
+      } else v = convertir(v, spec.tipo);
+      fila.push(v ?? spec.def ?? null);
+    }
+    if (saltar) continue;
+    fila.push(Number(f[m.legacy ?? 'id']));
+    if (m.legacyTabla) fila.push(m.legacyTabla);
+    tuplas.push(`(${fila.map((_, i) => `$${valores.length + i + 1}`).join(', ')})`);
+    valores.push(...fila);
+  }
+  if (!tuplas.length) return 0;
+  await c.query(
+    `INSERT INTO ${m.destino} (${todas.join(', ')}) VALUES ${tuplas.join(', ')}
+     ON CONFLICT ${m.legacyTabla ? '(legacy_tabla, legacy_id)' : '(legacy_id)'} DO UPDATE SET ${cols.map((k) => `${k} = EXCLUDED.${k}`).join(', ')}`,
+    valores,
+  );
+  return tuplas.length;
+}
+
+export async function copiar(m: Mapa, refs: Refs): Promise<ResultadoMapa> {
+  const t0 = Date.now();
+  const r: ResultadoMapa = { clave: m.clave, titulo: m.titulo, origen: m.origen, destino: m.destino, leidos: 0, escritos: 0, enDestino: 0, huerfanos: [], ms: 0 };
+  try {
+    if (!(await hayTablaMy(m.origen))) return { ...r, error: 'La tabla no existe en el MySQL (se omite).', ms: Date.now() - t0 };
+    const huerf = new Map<string, string[]>();
+    const orden = m.orden ?? 'id';
+    const legados: number[] = [];
+    let desde: unknown = null;
+    for (;;) {
+      const filas = await paginaMy(m.origen, orden, desde, LOTE);
+      if (!filas.length) break;
+      desde = filas[filas.length - 1]![orden];
+      r.leidos += filas.length;
+      if (!m.especial) legados.push(...filas.map((f) => Number(f[m.legacy ?? 'id'])));
+      const c = await pg().connect();
+      try {
+        await c.query('BEGIN');
+        r.escritos += m.especial ? await m.especial(c, filas, refs) : await insertarLote(c, m, filas, refs, huerf);
+        await c.query('COMMIT');
+      } catch (e) {
+        await c.query('ROLLBACK').catch(() => undefined);
+        throw e;
+      } finally {
+        c.release();
+      }
+      if (filas.length < LOTE) break;
+    }
+    r.huerfanos = [...huerf].map(([columna, l]) => ({ columna, n: l.length, ejemplos: l.slice(0, 5) }));
+    // Validación: cuántas de las filas leídas quedaron de verdad en el destino
+    r.enDestino = m.especial ? r.escritos : Number((await q<{ n: string }>(
+      `SELECT count(*)::text AS n FROM ${m.destino} WHERE legacy_id = ANY($1::bigint[])${m.legacyTabla ? ' AND legacy_tabla = $2' : ''}`,
+      m.legacyTabla ? [legados, m.legacyTabla] : [legados]))[0]?.n ?? 0);
+  } catch (e) {
+    r.error = (e as Error).message;
+  }
+  r.ms = Date.now() - t0;
+  return r;
+}

@@ -133,6 +133,13 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./usuarios/PaginaUsuarios'), 'PaginaUsuarios'),
   },
   {
+    // Migración a PostgreSQL (docs/postgres/plan.md): solo el superadmin; no está en el menú (se abre en /migracion).
+    clave: 'migracion',
+    ruta: '/migracion',
+    soloSuperadmin: true,
+    Pagina: cargar(() => import('./migracion/PaginaMigracion'), 'PaginaMigracion'),
+  },
+  {
     clave: 'kit',
     ruta: '/kit',
     soloSuperadmin: true,
