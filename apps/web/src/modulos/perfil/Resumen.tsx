@@ -2,9 +2,10 @@ import type { DatosPerfil } from '@ecovita/shared';
 import { Contador, Icono } from '@/kit';
 import { etiquetaRol } from '@/marco/catalogo';
 import { fecha, fechaHora } from './formato';
+import { TarjetaMedico } from './TarjetaMedico';
 
 /** Pestaña Resumen (tab-summary): totales de actividad y los datos de la cuenta. */
-export function Resumen({ d, irA }: { d: DatosPerfil; irA: (tab: string) => void }) {
+export function Resumen({ d, irA, deOtro }: { d: DatosPerfil; irA: (tab: string) => void; deOtro?: boolean }) {
   const u = d.usuario;
   const s = d.seguridad;
   const tarjetas: [string, string, number, string][] = [
@@ -53,6 +54,7 @@ export function Resumen({ d, irA }: { d: DatosPerfil; irA: (tab: string) => void
           ))}
         </dl>
       </section>
+      {d.medico !== undefined && <TarjetaMedico d={d} deOtro={deOtro} />}
     </div>
   );
 }

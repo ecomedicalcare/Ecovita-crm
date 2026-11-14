@@ -61,7 +61,7 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, papel
             <b>
               {u.nombre || u.username}
               {esYo && <em className="eco-gu-tag is-yo">Tú</em>}
-              {u.medico && <em className="eco-gu-tag" title="Tiene perfil de médico"><Icono n="stethoscope" /> Médico</em>}
+              {u.medico && <Link className="eco-gu-tag is-medico" to={`/medicos/${u.medico}`} title="Abrir su consultorio en Médicos" onClick={(e) => e.stopPropagation()}><Icono n="stethoscope" /> Médico</Link>}
             </b>
             <small>@{u.username} · {u.email}</small>
           </span>

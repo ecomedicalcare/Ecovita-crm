@@ -70,14 +70,18 @@ export async function actividad(uid: number): Promise<ActividadPerfil> {
     horaPico: maxHora > 0 ? horas.indexOf(maxHora) : null,
     certs: null, certs30: null, notas: null, notas30: null, citas30: null,
   };
-  if (tiene('certificados_medicos', 'medico_id') && tiene('certificados_medicos', 'created_at')) {
-    r.certs = await n1('SELECT COUNT(*) AS n FROM certificados_medicos WHERE medico_id = :uid', { uid });
-    r.certs30 = await n1('SELECT COUNT(*) AS n FROM certificados_medicos WHERE medico_id = :uid AND created_at >= :ini', { uid, ini: ini30 });
+  // Producción clínica: certificados y notas firmados por SU perfil de médico (medicos.admin_user_id = usuario).
+  // Corregido: antes se buscaban con el id del usuario como si fuera el del médico.
+  const medico = Number((await q<{ id: number }>('SELECT id FROM medicos WHERE admin_user_id = :uid ORDER BY activo DESC, id LIMIT 1', { uid }))[0]?.id) || 0;
+  const cc = tiene('certificados_medicos', 'medico_ref_id') ? 'medico_ref_id' : tiene('certificados_medicos', 'medico_id') ? 'medico_id' : null;
+  if (medico && cc && tiene('certificados_medicos', 'created_at')) {
+    r.certs = await n1(`SELECT COUNT(*) AS n FROM certificados_medicos WHERE ${cc} = :m`, { m: medico });
+    r.certs30 = await n1(`SELECT COUNT(*) AS n FROM certificados_medicos WHERE ${cc} = :m AND created_at >= :ini`, { m: medico, ini: ini30 });
   }
-  if (tiene('notas_evolucion', 'medico_id') && tiene('notas_evolucion', 'created_at')) {
+  if (medico && tiene('notas_evolucion', 'medico_id') && tiene('notas_evolucion', 'created_at')) {
     const nd = tiene('notas_evolucion', 'deleted_at') ? ' AND deleted_at IS NULL' : '';
-    r.notas = await n1(`SELECT COUNT(*) AS n FROM notas_evolucion WHERE medico_id = :uid${nd}`, { uid });
-    r.notas30 = await n1(`SELECT COUNT(*) AS n FROM notas_evolucion WHERE medico_id = :uid AND created_at >= :ini${nd}`, { uid, ini: ini30 });
+    r.notas = await n1(`SELECT COUNT(*) AS n FROM notas_evolucion WHERE medico_id = :m${nd}`, { m: medico });
+    r.notas30 = await n1(`SELECT COUNT(*) AS n FROM notas_evolucion WHERE medico_id = :m AND created_at >= :ini${nd}`, { m: medico, ini: ini30 });
   }
   for (const cc of ['creado_por', 'created_by', 'usuario_id', 'admin_user_id', 'user_id']) {
     if (tiene('citas', cc) && tiene('citas', 'fecha_registro')) {

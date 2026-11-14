@@ -1,0 +1,55 @@
+/* ══ Médicos (2): horario, firma, evolución, especialidades, formulario y tarjeta en Mi perfil ══ */
+.md-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: .6rem; }
+.md-day { display: grid; gap: .3rem; align-content: start; padding: .8rem; border: 1px solid var(--ck-line); border-radius: 16px; background: var(--ck-card); }
+.md-day b { font-size: .88rem; } .md-day small { color: var(--ck-muted); }
+.md-day span { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.md-day.is-on { border-color: color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-card)); }
+.md-day.is-hoy { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ck-acc) 55%, transparent); }
+.md-hcard { padding: 1rem; border-radius: 20px; }
+.md-hform { display: grid; gap: .45rem; }
+.md-hrow { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: .5rem 1rem; align-items: start; padding: .45rem .6rem; border-radius: 12px; }
+.md-hrow.is-on { background: color-mix(in srgb, var(--ck-acc) 6%, transparent); }
+.md-hrow.is-mal { box-shadow: inset 3px 0 0 #dc2626; }
+.md-hrow__bloques { display: grid; gap: .35rem; }
+.md-hrow__t { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.md-hrow__t .ck-input { width: auto; min-width: 0; flex: 0 1 130px; }
+.md-hrow__mas { justify-self: start; padding: .2rem .5rem; border: 1px dashed var(--ck-line); border-radius: 10px; background: none; color: var(--ck-acc); font: inherit; font-size: .8rem; cursor: pointer; }
+.md-hrow__err { color: #dc2626; font-size: .76rem; }
+.md-hform__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: .8rem; }
+@media (max-width: 560px) { .md-hrow { grid-template-columns: 1fr; } }
+.md-firma-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+.md-firma-box { display: grid; gap: .75rem; padding: 1rem; border-radius: 20px; }
+.md-firma-title { display: flex; align-items: center; gap: .4rem; font-weight: 700; } .md-firma-title svg { color: var(--ck-acc); }
+.md-firma-prev { display: grid; place-items: center; min-height: 150px; padding: .8rem; border: 1px dashed var(--ck-line); border-radius: 16px;
+  background: repeating-conic-gradient(rgba(148,163,184,.12) 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+.md-firma-img { max-width: 100%; max-height: 140px; object-fit: contain; } .md-firma-img.is-circ { border-radius: 50%; }
+.md-firma-ph { color: var(--ck-muted); font-size: .86rem; }
+.md-firma-hint { display: flex; gap: .45rem; align-items: flex-start; margin: 1rem 0 0; color: var(--ck-muted); font-size: .84rem; }
+.md-forma .ck-select { max-width: 220px; }
+.md-notas { margin: 0; white-space: pre-wrap; }
+.md-evo__alg { display: flex; gap: .4rem; align-items: center; margin-bottom: .9rem; padding: .55rem .75rem; border-radius: 12px; color: #b91c1c; background: rgba(239,68,68,.1); font-weight: 600; }
+[data-theme="dark"] .md-evo__alg { color: #fca5a5; }
+.md-tl { position: relative; display: grid; gap: .9rem; }
+.md-tl::before { content: ''; position: absolute; left: 17px; top: 8px; bottom: 8px; width: 2px; background: var(--ck-line); }
+.md-tl__i { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: .7rem; animation: ckRowIn .4s var(--ck-ease, ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.md-tl__dot { z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; color: #fff; background: var(--k); }
+.md-tl__c { display: grid; gap: .35rem; padding: .7rem .85rem; border: 1px solid var(--ck-line); border-radius: 16px; background: var(--ck-card); }
+.md-tl__c header { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.md-tl__c h5 { margin: 0; font-size: .95rem; } .md-tl__c p { margin: 0; font-size: .86rem; }
+.md-tl__sv { display: flex; flex-wrap: wrap; gap: .45rem; }
+.md-tl__sv span { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .5rem; border-radius: 10px; background: color-mix(in srgb, var(--ck-acc) 7%, transparent); font-size: .8rem; }
+.md-tl__sv small { color: var(--ck-muted); }
+.md-d { font-style: normal; font-size: .72rem; color: var(--ck-muted); } .md-d.is-up { color: #dc2626; } .md-d.is-dn { color: #059669; }
+.md-tl__gap { color: var(--ck-muted); font-size: .76rem; }
+.md-esp__nueva { display: flex; gap: .5rem; margin-bottom: 1rem; } .md-esp__nueva .ck-input { flex: 1; min-width: 0; }
+.md-esp__orden { width: 80px; }
+.md-esp tr.is-off td:first-child b { color: var(--ck-muted); text-decoration: line-through; }
+.ck-modal .ck-fieldset { margin: 0 0 1rem; }
+@media (max-width: 900px) { .md-pulse { grid-template-columns: 1fr; } .md-hero__stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } }
+@media (max-width: 640px) { .md-hero { grid-template-columns: 1fr; padding: 1.1rem; } .md-hero__acts { justify-content: flex-start; } .md-hero__main { align-items: flex-start; } .md-av--lg { width: 72px; height: 72px; font-size: 1.4rem; } }
+
+/* Conexión con Mi perfil y Usuarios */
+.eco-pf-medico__body { display: grid; gap: .35rem; }
+.eco-pf-medico__tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .2rem; }
+.eco-pf-medico h3 { display: flex; align-items: center; gap: .4rem; } .eco-pf-medico h3 svg { color: var(--ck-acc); }
+.eco-gu-tag.is-medico { text-decoration: none; cursor: pointer; }

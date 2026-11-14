@@ -36,12 +36,25 @@ export interface SeguridadPerfil {
   requiereCambio: boolean;
 }
 
+export interface MedicoVinculado {
+  id: number;
+  nombre: string;
+  especialidad: string | null;
+  exequatur: string | null;
+  consultorio: string | null;
+  activo: boolean;
+  firma: boolean;
+  sello: boolean;
+}
+
 export interface DatosPerfil {
   usuario: UsuarioPerfil;
   stats: { acciones: number; hoy: number; sesiones: number };
   seguridad: SeguridadPerfil;
   /** Requisitos de contraseña de Configuraciones › Seguridad (para el medidor). */
   requisitos: Record<string, [string, number | boolean]>;
+  /** Perfil de médico vinculado a esta cuenta (medicos.admin_user_id), si tiene: Mi perfil, Usuarios y Médicos lo enlazan. */
+  medico?: MedicoVinculado | null;
   /** Solo en el perfil de otra persona (superadministrador): límite propio de dispositivos y el de la organización. */
   admin?: { limiteCuenta: number | null; limiteDefecto: number; conLimite: boolean; eco: boolean };
 }
