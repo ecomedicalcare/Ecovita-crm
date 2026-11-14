@@ -32,13 +32,17 @@ export function convertir(v: unknown, tipo: Col['tipo']): unknown {
   }
 }
 
-/** legacy_id → id nuevo de una tabla destino (para traducir llaves foráneas); se recarga en cada corrida. */
+/** legacy_id (u otra clave) → id nuevo de una tabla destino (para traducir llaves foráneas); se recarga en cada corrida. */
 export function crearRefs(): Refs {
   const cache = new Map<string, Map<string, number>>();
-  return async (tabla: string) => {
-    if (!cache.has(tabla))
-      cache.set(tabla, new Map((await q<{ l: string; id: string }>(`SELECT legacy_id::text AS l, id::text AS id FROM ${tabla} WHERE legacy_id IS NOT NULL`)).map((r) => [r.l, Number(r.id)])));
-    return cache.get(tabla)!;
+  return async (tabla: string, clave = 'legacy_id::text', legacyTabla?: string) => {
+    const k = `${tabla}|${clave}|${legacyTabla ?? ''}`;
+    if (!cache.has(k)) {
+      const filtro = legacyTabla ? ' AND legacy_tabla = $1' : '';
+      const filas = await q<{ l: string; id: string }>(`SELECT ${clave} AS l, id::text AS id FROM ${tabla} WHERE ${clave} IS NOT NULL${filtro}`, legacyTabla ? [legacyTabla] : []);
+      cache.set(k, new Map(filas.map((r) => [r.l, Number(r.id)])));
+    }
+    return cache.get(k)!;
   };
 }
 
@@ -46,19 +50,25 @@ const specDe = (c: Col | string): Col => (typeof c === 'string' ? { de: c } : c)
 
 async function insertarLote(c: PoolClient, m: Mapa, filas: Fila[], refs: Refs, huerf: Map<string, string[]>) {
   const cols = Object.keys(m.columnas);
-  const todas = [...cols, 'legacy_id', ...(m.legacyTabla ? ['legacy_tabla'] : [])];
+  const todas = [...cols, ...(m.refsCrudas ? ['legacy_refs'] : []), ...(m.conflicto ? [] : ['legacy_id']), ...(m.legacyTabla ? ['legacy_tabla'] : [])];
   const valores: unknown[] = [];
   const tuplas: string[] = [];
+  const vistas = new Set<string>(); // una llave repetida en el mismo lote haría fallar el ON CONFLICT: queda la primera
   for (const f of filas) {
+    const llave = m.conflicto ? m.conflicto.split(',').map((c) => String(f[c.trim()])).join('|') : String(f[m.legacy ?? 'id']);
+    if (vistas.has(llave)) continue;
+    vistas.add(llave);
     const fila: unknown[] = [];
     let saltar = false;
+    const crudas: Record<string, unknown> = {};
     for (const k of cols) {
       const spec = specDe(m.columnas[k]!);
       let v = spec.fn ? spec.fn(f) : spec.de ? f[spec.de] : undefined;
       if (spec.ref) {
         if (v === null || v === undefined || v === '' || Number(v) === 0) v = null;
         else {
-          const nuevo = (await refs(spec.ref)).get(String(Math.trunc(Number(v))));
+          crudas[k] = v;
+          const nuevo = (await refs(spec.ref, spec.refClave, spec.refTabla)).get(String(Math.trunc(Number(v))));
           if (nuevo === undefined) {
             huerf.set(k, [...(huerf.get(k) ?? []), String(f[m.legacy ?? 'id'])].slice(-2000));
             if (spec.requerido) saltar = true;
@@ -69,7 +79,8 @@ async function insertarLote(c: PoolClient, m: Mapa, filas: Fila[], refs: Refs, h
       fila.push(v ?? spec.def ?? null);
     }
     if (saltar) continue;
-    fila.push(Number(f[m.legacy ?? 'id']));
+    if (m.refsCrudas) fila.push(Object.keys(crudas).length ? JSON.stringify(crudas) : null);
+    if (!m.conflicto) fila.push(Number(f[m.legacy ?? 'id']));
     if (m.legacyTabla) fila.push(m.legacyTabla);
     tuplas.push(`(${fila.map((_, i) => `$${valores.length + i + 1}`).join(', ')})`);
     valores.push(...fila);
@@ -77,7 +88,7 @@ async function insertarLote(c: PoolClient, m: Mapa, filas: Fila[], refs: Refs, h
   if (!tuplas.length) return 0;
   await c.query(
     `INSERT INTO ${m.destino} (${todas.join(', ')}) VALUES ${tuplas.join(', ')}
-     ON CONFLICT ${m.legacyTabla ? '(legacy_tabla, legacy_id)' : '(legacy_id)'} DO UPDATE SET ${cols.map((k) => `${k} = EXCLUDED.${k}`).join(', ')}`,
+     ON CONFLICT (${m.conflicto ?? (m.legacyTabla ? 'legacy_tabla, legacy_id' : 'legacy_id')}) DO UPDATE SET ${todas.filter((k) => !k.startsWith('legacy_') || k === 'legacy_refs').map((k) => `${k} = EXCLUDED.${k}`).join(', ')}`,
     valores,
   );
   return tuplas.length;
@@ -91,16 +102,18 @@ export async function copiar(m: Mapa, refs: Refs): Promise<ResultadoMapa> {
     const huerf = new Map<string, string[]>();
     const orden = m.orden ?? 'id';
     const legados: number[] = [];
-    let desde: unknown = null;
+    const llaves = orden.split(',').map((c) => c.trim());
+    let desde: unknown[] | null = null;
     for (;;) {
       const filas = await paginaMy(m.origen, orden, desde, LOTE);
       if (!filas.length) break;
-      desde = filas[filas.length - 1]![orden];
+      desde = llaves.map((k) => filas[filas.length - 1]![k]);
       r.leidos += filas.length;
-      if (!m.especial) legados.push(...filas.map((f) => Number(f[m.legacy ?? 'id'])));
+      if (!m.especial && !m.conflicto) legados.push(...filas.map((f) => Number(f[m.legacy ?? 'id'])));
       const c = await pg().connect();
       try {
         await c.query('BEGIN');
+        await c.query("SET LOCAL sistema.copiando = 'si'"); // el disparador sistema.tocar respeta las fechas del CRM
         r.escritos += m.especial ? await m.especial(c, filas, refs) : await insertarLote(c, m, filas, refs, huerf);
         await c.query('COMMIT');
       } catch (e) {
@@ -113,7 +126,7 @@ export async function copiar(m: Mapa, refs: Refs): Promise<ResultadoMapa> {
     }
     r.huerfanos = [...huerf].map(([columna, l]) => ({ columna, n: l.length, ejemplos: l.slice(0, 5) }));
     // Validación: cuántas de las filas leídas quedaron de verdad en el destino
-    r.enDestino = m.especial ? r.escritos : Number((await q<{ n: string }>(
+    r.enDestino = m.especial || m.conflicto ? r.escritos : Number((await q<{ n: string }>(
       `SELECT count(*)::text AS n FROM ${m.destino} WHERE legacy_id = ANY($1::bigint[])${m.legacyTabla ? ' AND legacy_tabla = $2' : ''}`,
       m.legacyTabla ? [legados, m.legacyTabla] : [legados]))[0]?.n ?? 0);
   } catch (e) {

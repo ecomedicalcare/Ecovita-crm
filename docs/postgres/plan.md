@@ -30,7 +30,7 @@
 |---|---|
 | **pg-0** ✅ | Inventario y mapa ([inventario.md](inventario.md)), este plan |
 | **pg-1a** ✅ | Migraciones 001–005 (esquemas, auditoría, seguridad, configuración, empresas, especialidades, médicos y horarios, pacientes) + motor de copia + pantalla **/migracion** (superadmin) |
-| **pg-1b…** | Resto de áreas: historia clínica, agenda, documentos, PACS, finanzas, contabilidad, inventario |
+| **pg-1b** ✅ | Migraciones 006–012 **generadas** (`tools/pg/generar.py` + `tools/pg/reglas.py`): contabilidad, finanzas, inventario, agenda, historia clínica, documentos médicos y PACS (93 tablas, 229 llaves foráneas en total), papeleras fusionadas, «Copiar todo» en dos pasadas |
 | **pg-1** (detalle) | Migraciones `sql/pg/NNN-*.sql` por esquema + **ETL** idempotente (por `legacy_id`) con validación de conteos y huérfanos; se ejecuta **en el servidor** desde una pantalla «Migración» (solo superadmin) que lee el MySQL en solo lectura y escribe en `ecotest`; probado aquí con MariaDB + PostgreSQL locales y datos ficticios |
 | **pg-2** | API de Ecognia sobre PostgreSQL (marco, usuarios, perfil, pacientes, médicos), compatible con PgBouncer; el sitio de prueba apunta a `ecotest` y producción sigue en MySQL |
 | **pg-3…** | Cada módulo nuevo se migra ya sobre PostgreSQL (Documentos médicos según `docs/plan-documentos-medicos.md`, Agenda, Historia clínica, PACS, Facturación…) |
@@ -43,7 +43,34 @@
 - `indicaciones_medicas` + `recetas_medicas` → `documentos.documentos_medicos` (números y QR históricos intactos).
 - Se descartan `usuarios` (anterior a `admin_users`), `doctors` y `reviews` (web antigua; `reviews` está dañada) y
   `estadisticas_logs` (se calcula). Sesiones y tokens no se migran: en el corte todos vuelven a iniciar sesión.
-- `evaluaciones_medicas` (173 columnas): columnas para los datos fijos y `jsonb` para las secciones del formulario.
+- `evaluaciones_medicas` (173 columnas): por ahora se copia columna por columna; se reorganiza (datos fijos + `jsonb` por
+  sección) al migrar el módulo de Evaluación, cuando se conozca cada sección del formulario.
+- **pg-1b copia tal cual** (con su nombre ordenado y en su esquema) lo que el mapa fusiona: indicaciones y recetas,
+  los dos catálogos de medicamentos, las plantillas y los feriados. La fusión se hace en la ronda de cada módulo
+  (Documentos médicos, Configuración), cuando se reescriben sus pantallas; así nada se pierde antes de tiempo.
+
+## Reglas de pg-1b (tools/pg/reglas.py)
+- **Generado:** `python3 tools/pg/generar.py && node tools/sql-pg.mjs` escribe `sql/pg/006…012` y
+  `apps/api/src/modulos/migracion/mapas/gen/*.ts` (una línea por tabla, ver `dsl.ts`). No se editan a mano.
+- **Llaves comprobadas contra los JOIN del CRM.** `medico_id` apunta a `admin_users` en certificados, indicaciones,
+  recetas, evaluaciones y notas → se llama **`medico_usuario_id`**; en citas, historia clínica y PACS apunta a `medicos`.
+  `patient_id` → `paciente_id`, `doctor_id` → `medico_id`, `created_at/updated_at` → `creado_en/actualizado_en`.
+- **`cuenta_destino_id`** de citas apunta a un banco o a una caja chica según `cuenta_destino_tipo`: se separa en
+  `banco_destino_id` y `caja_destino_id`, cada una con su llave.
+- **Referencias variables** (`referencia_id`, `origen_id`, `entidad_id`, `periodo_id`, `medicamento_id`,
+  `pago_origen_id`, `registro_id`): se copian sin traducir (comentario en la columna) y se resuelven al migrar su módulo.
+- **`legacy_refs` (jsonb):** cada fila guarda los id originales de sus llaves; si una traducción resultara mal, se corrige
+  sin volver al MySQL.
+- **Papeleras** (citas y sus estudios, indicaciones, recetas, certificados, PACS, sus archivos y plantillas) → filas de
+  su tabla con `deleted_at`/`deleted_by`/`motivo_borrado`; lo que la tabla no tiene va a `papelera_datos` (jsonb). La
+  papelera de recetas guarda la receta en JSON: se lee campo por campo.
+- Donde los id de la tabla y su papelera pueden repetirse (estudios de cita, archivos PACS, certificados) la llave es
+  `(legacy_tabla, legacy_id)`. Tablas sin `id` en el CRM: `eco_saludos` (por usuario) y `pacs_tipo_categoria`
+  (modalidad + tipo de estudio).
+- **Circulares:** una factura apunta a su cita y la cita a su asiento: «Copiar todo» corre todas las áreas dos veces; las
+  tablas que se apuntan a sí mismas (cuenta padre, certificado renovado) repiten su copia si quedaron huérfanos.
+- **Fechas:** durante la copia el disparador `sistema.tocar` respeta `actualizado_en` del CRM (`SET LOCAL
+  sistema.copiando`); en el uso normal la marca con la hora actual.
 
 ## Cómo se usa (servidor)
 1. En el `.env.production` del servidor agregar (la contraseña solo ahí, nunca en el repo ni en el chat):

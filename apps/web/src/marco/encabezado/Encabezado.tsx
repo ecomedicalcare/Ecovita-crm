@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { alternarTema, Icono, IconoLucide, useTema } from '@/kit';
-import { moduloDeRuta, moduloPorClave, MODULOS_MENU, puedeVer, rutaDe } from '../catalogo';
+import { moduloDeRuta, tituloDeRuta, moduloPorClave, MODULOS_MENU, puedeVer, rutaDe } from '../catalogo';
 import { useBarra } from '../estado';
 import { abrirModalNuevaCita, hayModalNuevaCita } from '../nuevaCita';
 import { useMarco } from '../useDatosMarco';
@@ -41,8 +41,8 @@ export function Encabezado() {
 
   // Título de la pestaña: «Pacientes · Ecognia»
   useEffect(() => {
-    document.title = tituloPestana(actual?.l ?? 'Dashboard');
-  }, [actual]);
+    document.title = tituloPestana(tituloDeRuta(pathname, actual));
+  }, [actual, pathname]);
 
   // Aviso al cambiar de tema (onThemeChange del CRM)
   useEffect(() => {
@@ -118,7 +118,7 @@ export function Encabezado() {
           </button>
           <div className="header-page-texts">
             <span className="header-page-breadcrumb">{actual ? actual.g : 'CRM'}</span>
-            <h1 className="header-page-title">{actual?.l ?? 'Dashboard'}</h1>
+            <h1 className="header-page-title">{tituloDeRuta(pathname, actual)}</h1>
           </div>
         </div>
       </div>

@@ -8,6 +8,10 @@ export interface Col {
   tipo?: TipoCol;
   /** Llave foránea: tabla destino (esquema.tabla) cuyo legacy_id es el valor de MySQL; se guarda su id nuevo. */
   ref?: string;
+  /** Con `ref` a una tabla que reúne dos orígenes: solo las filas de este (legacy_tabla). */
+  refTabla?: string;
+  /** Con `ref`: expresión con la que se busca la fila apuntada (por defecto legacy_id). */
+  refClave?: string;
   def?: unknown;
   /** Con `ref`: si el registro al que apunta no existe, la fila no se copia (columna obligatoria). */
   requerido?: boolean;
@@ -24,13 +28,17 @@ export interface Mapa {
   legacy?: string;
   /** Para tablas que reúnen varias de MySQL: nombre de la tabla de origen (columna legacy_tabla). */
   legacyTabla?: string;
-  /** Columna de orden/paginación en MySQL (por defecto 'id'). */
+  /** Tabla sin id en el CRM: columnas de su llave natural (ON CONFLICT); no lleva legacy_id. */
+  conflicto?: string;
+  /** Columna(s) de orden/paginación en MySQL, separadas por coma (por defecto 'id'). */
   orden?: string;
   columnas: Record<string, Col | string>;
+  /** Guarda los id originales de las llaves en legacy_refs (jsonb) para poder corregir una traducción después. */
+  refsCrudas?: boolean;
   /** Copia especial (normalizaciones): reemplaza el copiado genérico. */
   especial?: (c: PoolClient, filas: Fila[], refs: Refs) => Promise<number>;
 }
-export type Refs = (tabla: string) => Promise<Map<string, number>>;
+export type Refs = (tabla: string, clave?: string, legacyTabla?: string) => Promise<Map<string, number>>;
 export interface ResultadoMapa {
   clave: string;
   titulo: string;

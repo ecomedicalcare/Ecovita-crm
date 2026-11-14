@@ -25,10 +25,11 @@ export async function contarMy(t: string): Promise<number> {
   const [r] = await conexion().query(`SELECT COUNT(*) AS n FROM \`${t}\``);
   return Number((r as { n: number }[])[0]?.n ?? 0);
 }
-/** Página de filas ordenadas por `orden` a partir de `desde` (paginación por llave, sin OFFSET). */
-export async function paginaMy(t: string, orden: string, desde: unknown, n: number): Promise<Record<string, unknown>[]> {
+/** Página de filas ordenadas por `orden` (una o varias columnas) a partir de `desde` (paginación por llave, sin OFFSET). */
+export async function paginaMy(t: string, orden: string, desde: unknown[] | null, n: number): Promise<Record<string, unknown>[]> {
+  const cols = orden.split(',').map((c) => `\`${c.trim()}\``).join(', ');
   const [r] = desde === null
-    ? await conexion().query(`SELECT * FROM \`${t}\` ORDER BY \`${orden}\` LIMIT ?`, [n])
-    : await conexion().query(`SELECT * FROM \`${t}\` WHERE \`${orden}\` > ? ORDER BY \`${orden}\` LIMIT ?`, [desde, n]);
+    ? await conexion().query(`SELECT * FROM \`${t}\` ORDER BY ${cols} LIMIT ?`, [n])
+    : await conexion().query(`SELECT * FROM \`${t}\` WHERE (${cols}) > (${desde.map(() => '?').join(', ')}) ORDER BY ${cols} LIMIT ?`, [...desde, n]);
   return r as Record<string, unknown>[];
 }
