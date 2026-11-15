@@ -13,3 +13,4 @@ export * from './pacientes-form.js';
 export * from './pacientes-ficha.js';
 export * from './pacientes-impresion.js';
 export * from './medicos.js';
+export * from './historia.js';

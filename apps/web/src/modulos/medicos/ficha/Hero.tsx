@@ -12,7 +12,7 @@ export function Hero({ m, op, editar, cambio, salir }: { m: Medico; op: Opciones
   const mas = (btn: HTMLElement) => abrirMenu(btn, [
     { txt: 'Ficha en PDF', ico: 'file-text', href: enCrm.fichaPdf(m.id), target: '_blank' },
     op.perm.agenda && { txt: 'Abrir la agenda', ico: 'calendar-days', href: enCrm.agenda(), target: '_blank' },
-    op.perm.hc && { txt: 'Historias clínicas', ico: 'folder-heart', href: enCrm.misHistorias(), target: '_blank' },
+    op.perm.hc && { txt: 'Historias clínicas', ico: 'folder-heart', href: enCrm.misHistorias() },
     op.perm.admin && !!m.usuarioId && { txt: 'Ver su usuario', ico: 'user-round', href: `/perfil/${m.usuarioId}` },
     op.perm.editarRol && '-',
     op.perm.editarRol && { txt: m.activo ? 'Desactivar' : 'Activar', ico: m.activo ? 'circle-off' : 'circle-check', fn: () => void alternar(m, cambio) },
@@ -49,7 +49,7 @@ export function Hero({ m, op, editar, cambio, salir }: { m: Medico; op: Opciones
           </div>
         </div>
         <div className="md-hero__acts">
-          {m.esMio && op.perm.hc && <BotonEnlace variante="primary" icono="folder-heart" href={enCrm.misHistorias()} target="_blank" rel="noopener">Mis historias</BotonEnlace>}
+          {m.esMio && op.perm.hc && <BotonEnlace variante="primary" icono="folder-heart" href={enCrm.misHistorias()}>Mis historias</BotonEnlace>}
           {m.puedeEditar && <Boton icono="pencil" onClick={editar}>Editar perfil</Boton>}
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => mas(e.currentTarget)} />
         </div>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { urlCrm } from '@/lib/crm';
-import { enCrm, rutaCarnet } from '../api';
+import { enCrm, rutaCarnet, rutaHistoria } from '../api';
 import { edad } from '../form/util';
 import { Etiquetas } from './Etiquetas';
 import { cuando, diasA, fechaPv, rd } from './piezas';
@@ -87,10 +87,10 @@ export function Hero({ d, puede }: Props) {
           <div><small>Citas registradas</small><b>{d.citas.length}</b><em>{d.ultimaEval ? `Última evaluación ${fechaPv(d.ultimaEval.fecha)}` : 'Sin evaluaciones'}</em></div></div>
         {p.hc ? (
           <div className="pv-stat"><span className="pv-stat__ico"><Icono n="clipboard-check" /></span>
-            <div><small>Historia clínica</small><b>{p.hc.expediente ?? 'Creada'}</b><em><a href={enCrm.hc(p.id)} target="_blank" rel="noopener">Abrir expediente</a></em></div></div>
+            <div><small>Historia clínica</small><b>{p.hc.expediente ?? 'Creada'}</b><em><Link to={rutaHistoria(p.id)}>Abrir expediente</Link></em></div></div>
         ) : (
           <div className="pv-stat pv-stat--warn"><span className="pv-stat__ico"><Icono n="triangle-alert" /></span>
-            <div><small>Historia clínica</small><b>Sin crear</b><em>{puede.crearHc ? <a href={enCrm.hc(p.id, true)} target="_blank" rel="noopener">Crear historia clínica</a> : 'Pendiente'}</em></div></div>
+            <div><small>Historia clínica</small><b>Sin crear</b><em>{puede.crearHc ? <Link to={rutaHistoria(p.id, true)}>Crear historia clínica</Link> : 'Pendiente'}</em></div></div>
         )}
         <div className={`pv-stat ${d.saldo > 0 ? 'pv-stat--danger' : 'pv-stat--ok'}`}><span className="pv-stat__ico"><Icono n={d.saldo > 0 ? 'wallet' : 'circle-check'} /></span>
           <div><small>Estado de cuenta</small><b>{d.saldo > 0 ? rd(d.saldo) : 'Al día'}</b><em>{d.saldo > 0 ? 'Saldo pendiente' : 'Sin saldo pendiente'}</em></div></div>

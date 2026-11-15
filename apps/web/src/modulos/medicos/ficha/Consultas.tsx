@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import type { Medico } from '@ecovita/shared';
 import { Icono, Paginacion, Vacio, nf } from '@/kit';
@@ -29,13 +30,13 @@ export function Consultas({ m, activa, contar }: { m: Medico; activa: boolean; c
                 {d.rows.map((c, i) => {
                   const t = tipoConsulta(c.tipo);
                   return (
-                    <a key={c.id} className={`md-ci${c.estado === 'borrador' ? ' is-draft' : ''}`} style={{ ['--k' as string]: t.c, ['--i' as string]: i }} href={enCrm.consulta(c.hcId, c.id)} target="_blank" rel="noopener">
+                    <Link key={c.id} className={`md-ci${c.estado === 'borrador' ? ' is-draft' : ''}`} style={{ ['--k' as string]: t.c, ['--i' as string]: i }} to={enCrm.consulta(c.hcId, c.id)}>
                       <span className="md-ci__ico"><Icono n={t.ico} /></span>
                       <div className="md-ci__t"><b>{c.paciente}</b><small>{fechaLarga(c.fecha)} · {hora(c.fecha)} · {t.l}{c.edad ? ` · ${c.edad}` : ''}</small></div>
                       <div className="md-ci__dx">{c.dx ? <>{c.dx}{c.cie10 && <> <span className="ck-code">{c.cie10}</span></>}</> : <span className="ck-muted">{c.motivo ?? ''}</span>}</div>
                       <div className="md-ci__sv">{c.pa && <span>PA {c.pa}</span>}{c.imc !== null && <span>IMC {nf(c.imc, 1)}</span>}</div>
                       {c.estado === 'borrador' ? <span className="ck-tag ck-tag--warn"><Icono n="file-pen-line" /> Borrador</span> : <span className="md-ci__go"><Icono n="chevron-right" /></span>}
-                    </a>
+                    </Link>
                   );
                 })}
               </div>

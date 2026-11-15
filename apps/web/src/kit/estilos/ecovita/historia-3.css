@@ -1,0 +1,16 @@
+/* Historia clínica · ajustes para la versión React (la estructura del modal y de los detalles cambia un poco). */
+.ck-modal__body > .hc-cons { height: auto; max-height: none; display: flex; flex-direction: column; gap: .4rem; }
+.ck-modal__body > .hc-cons .hc-cons__steps { position: sticky; top: -1.1rem; z-index: 4; padding: .6rem 0; margin-top: -.6rem; background: var(--ck-card, var(--ck-bg)); }
+.ck-modal__title .hc-cons__who { gap: .6rem; }
+.ck-modal__title .hc-cons__who .hc-av { width: 36px; height: 36px; font-size: .74rem; }
+.ck-modal__sub .hc-cons__alerts { display: inline-flex; margin-left: .5rem; vertical-align: middle; justify-content: flex-start; }
+.hc-pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.hc-exs > div { display: contents; }
+button.hc-alert-chip { font-family: inherit; cursor: pointer; appearance: none; }
+.hc-alert-chip:focus-visible, .hc-ci__h:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.hc-hero__acts .ck-btn, .hc-tl__acts .ck-btn { white-space: nowrap; }
+.hc-hoy .ck-btn { white-space: nowrap; }
+.hc-pane { animation: ckRise .35s var(--ck-ease) both; }
+.hc-solomias .ck-switch { font-size: .76rem; }
+.hc-crumb a.hc-crumb__back { text-decoration: none; }
+@media (hover: none) { .hc-alert-chip:hover { transform: none; } }

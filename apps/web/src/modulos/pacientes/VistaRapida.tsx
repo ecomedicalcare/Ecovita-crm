@@ -3,7 +3,7 @@ import type { FilaPaciente, RapidoPaciente } from '@ecovita/shared';
 import { Icono, Panel, Vacio, fecha, fechaHora, money, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Avatar } from './piezas';
-import { enCrm, rapido, rutaCarnet } from './api';
+import { enCrm, rapido, rutaCarnet, rutaHistoria } from './api';
 
 /**
  * Vista rápida (pmDetalle): panel lateral con la persona, su completitud (y lo que falta), alergias, saldo, próxima cita,
@@ -69,8 +69,8 @@ export function VistaRapida({ p, onCerrar, puede }: Props) {
   const pie = p && (
     <div className="eco-pac-rap__pie">
       <Link className="ck-btn ck-btn--primary" to={`/pacientes/${p.id}`} onClick={onCerrar} data-autofocus><Icono n="folder-open" /> Abrir expediente</Link>
-      {p.hcId ? puede.hc && <a className="ck-btn ck-btn--ghost" href={enCrm.hc(p.id)} target="_blank" rel="noopener"><Icono n="clipboard-list" /> Historia clínica</a>
-        : puede.crearHc && <a className="ck-btn ck-btn--ghost" href={enCrm.hc(p.id, true)} target="_blank" rel="noopener"><Icono n="clipboard-plus" /> Crear HC</a>}
+      {p.hcId ? puede.hc && <Link className="ck-btn ck-btn--ghost" to={rutaHistoria(p.id)}><Icono n="clipboard-list" /> Historia clínica</Link>
+        : puede.crearHc && <Link className="ck-btn ck-btn--ghost" to={rutaHistoria(p.id, true)}><Icono n="clipboard-plus" /> Crear HC</Link>}
       <a className="ck-btn ck-btn--ghost" href={enCrm.evaluacion(p.id)} target="_blank" rel="noopener"><Icono n="stethoscope" /> Evaluación</a>
       {puede.citas && <a className="ck-btn ck-btn--ghost" href={enCrm.agendar(p.id)} target="_blank" rel="noopener"><Icono n="calendar-plus" /> Agendar</a>}
       {puede.editar && <Link className="ck-btn ck-btn--ghost" to={`/pacientes/${p.id}/editar`} onClick={onCerrar}><Icono n="pencil" /> Editar</Link>}

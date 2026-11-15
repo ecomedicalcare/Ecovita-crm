@@ -34,9 +34,9 @@ function Cita({ c, op }: { c: DiaMedico['citas'][number]; op: OpcionesMedicos })
   const hecha = c.consultaEstado === 'cerrada';
   const tarde = !!t && t.getTime() < Date.now() - 30 * 60000 && !hecha;
   let btn = null;
-  if (hecha && op.perm.hc && c.hcId && c.consultaId) btn = <BotonEnlace tamano="sm" icono="file-check-2" href={enCrm.consulta(c.hcId, c.consultaId)} target="_blank">Ver consulta</BotonEnlace>;
-  else if (c.consultaId && c.hcId) btn = <BotonEnlace tamano="sm" variante="soft" icono="file-pen-line" href={enCrm.consulta(c.hcId, c.consultaId)} target="_blank">Continuar</BotonEnlace>;
-  else if (c.pacienteId && op.perm.hc) btn = <BotonEnlace tamano="sm" variante="primary" icono="stethoscope" href={enCrm.atender(c.pacienteId, c.id)} target="_blank">Atender</BotonEnlace>;
+  if (hecha && op.perm.hc && c.hcId && c.consultaId) btn = <BotonEnlace tamano="sm" icono="file-check-2" href={enCrm.consulta(c.hcId, c.consultaId)}>Ver consulta</BotonEnlace>;
+  else if (c.consultaId && c.hcId) btn = <BotonEnlace tamano="sm" variante="soft" icono="file-pen-line" href={enCrm.continuar(c.hcId, c.consultaId)}>Continuar</BotonEnlace>;
+  else if (c.pacienteId && op.perm.hc) btn = <BotonEnlace tamano="sm" variante="primary" icono="stethoscope" href={enCrm.atender(c.pacienteId, c.id)}>Atender</BotonEnlace>;
   else if (!c.pacienteId && op.perm.agenda) btn = <BotonEnlace tamano="sm" icono="link" href={enCrm.agenda(c.id)} target="_blank">Vincular paciente</BotonEnlace>;
   return (
     <li className={`md-cita${hecha ? ' is-done' : ''}${tarde ? ' is-late' : ''}`}>
@@ -63,7 +63,7 @@ export function Hoy({ m, op, activa }: { m: Medico; op: OpcionesMedicos; activa:
         </Caja>
         <Caja ico="file-pen-line" titulo="Borradores por cerrar" n={d.borradores.length}>
           {d.borradores.length ? <ul className="md-mini">{d.borradores.map((b) => (
-            <li key={b.id}><a href={enCrm.consulta(b.hcId, b.id)} target="_blank" rel="noopener"><b>{b.paciente}</b><small>{hace(b.fecha)}{b.motivo ? ` · ${b.motivo}` : ''}</small></a></li>
+            <li key={b.id}><Link to={enCrm.consulta(b.hcId, b.id)}><b>{b.paciente}</b><small>{hace(b.fecha)}{b.motivo ? ` · ${b.motivo}` : ''}</small></Link></li>
           ))}</ul> : <Vacia ico="circle-check" txt="Sin borradores: todo cerrado." />}
         </Caja>
         <Caja ico="calendar-clock" titulo="Controles próximos y vencidos" n={d.controles.length}>

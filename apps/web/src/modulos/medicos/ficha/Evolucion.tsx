@@ -21,7 +21,7 @@ export function Evolucion({ medicoId, p, onCerrar, hc }: { medicoId: number; p: 
       meta={p && <>{p.expediente && <span><Icono n="folder-heart" /> {p.expediente}</span>}{p.edad && <span><Icono n="cake" /> {p.edad}</span>}{p.telefono && <span><Icono n="phone" /> {p.telefono}</span>}</>}
       pie={p && <>
         <Link className="ck-btn ck-btn--primary" to={`/pacientes/${p.id}`}><Icono n="folder-open" /> Abrir expediente</Link>
-        {hc && <BotonEnlace icono="clipboard-list" href={enCrm.hc(p.hcId, p.id)} target="_blank" rel="noopener">Historia clínica</BotonEnlace>}
+        {hc && <BotonEnlace icono="clipboard-list" href={enCrm.hc(p.hcId, p.id)}>Historia clínica</BotonEnlace>}
       </>}>
       {!p?.hcId ? <Vacio icono="folder-plus" titulo="Sin historia clínica" detalle="Este paciente vino por cita pero aún no tiene expediente." />
         : error && !d ? <Vacio error icono="lock" titulo={error} />
