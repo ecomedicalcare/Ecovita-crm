@@ -1,0 +1,63 @@
+/**
+ * Agenda (agenda.php · api-agenda.php del CRM): citas con sus estudios, médico, cobro y flujo de la sala de espera
+ * (llegada → atención, turno T-05). Estados y vistas iguales a los del CRM.
+ */
+export const ESTADOS_CITA: Record<string, [string, string, string]> = {
+  pendiente: ['Pendiente', 'clock', '#f59e0b'], confirmada: ['Confirmada', 'circle-check', '#3b82f6'], completada: ['Completada', 'flag', '#10b981'],
+  cancelada: ['Cancelada', 'circle-x', '#94a3b8'], no_show: ['No se presentó', 'ban', '#ef4444'],
+};
+/** Estado visible (incluye los de la sala): en sala y en atención salen de las horas de llegada / atención. */
+export type EstadoVisible = 'pendiente' | 'confirmada' | 'en-sala' | 'en-atencion' | 'completada' | 'cancelada' | 'no_show';
+export const ESTADOS_VISIBLES: Record<EstadoVisible, [string, string]> = {
+  pendiente: ['Pendiente', '#f59e0b'], confirmada: ['Confirmada', '#3b82f6'], 'en-sala': ['En sala', '#8b5cf6'], 'en-atencion': ['En atención', '#06b6d4'],
+  completada: ['Completada', '#10b981'], cancelada: ['Cancelada', '#94a3b8'], no_show: ['No se presentó', '#ef4444'],
+};
+export const VISTAS_AGENDA = ['day', 'week', 'month', 'year', 'list', 'medicos', 'sala'] as const;
+export type VistaAgenda = (typeof VISTAS_AGENDA)[number];
+
+export interface EstudioCita { item_id: number | null; estudio: string; costo: number; medico_id: number | null; medico_nombre: string | null; duracion_minutos: number }
+export interface CitaAgenda {
+  id: number; nombre: string; estudio: string | null; estudios: EstudioCita[]; email: string | null; telefono: string | null;
+  /** 'AAAA-MM-DD HH:MM:SS' (hora de Santo Domingo) */
+  fecha: string; hora: string | null; estado: string; notas: string | null; origen: string | null; urgente: boolean;
+  item_id: number | null; costo_original: number | null; descuento_tipo: string | null; descuento_valor: number | null; descuento_motivo: string | null;
+  costo_final: number | null; cedula_pasaporte: string | null; medico_id: number | null; medico_nombre: string | null; paciente_id: number | null;
+  metodo_pago_nombre: string | null; cuenta_destino_nombre: string | null; asiento_id: number | null;
+  pagado: boolean; pagado_at: string | null; monto_pagado: number | null; hora_llegada: string | null; hora_inicio_atencion: string | null;
+  turno: string | null; llamados: number; duracion: number; duracion_manual: number | null; imagen_receta: string | null; mensaje_contacto: string | null;
+  fecha_registro: string | null; ultimo_recordatorio: string | null;
+}
+export interface EventosAgenda { citas: CitaAgenda[]; festivos: Record<string, string>; desde: string; hasta: string }
+export interface DetalleCita {
+  cita: CitaAgenda & {
+    direccion: string | null; fecha_nacimiento: string | null; sexo: string | null; nacionalidad: string | null; edad: number | null;
+    pagado_por_nombre: string | null; asiento_numero: string | null; hc_id: number | null; paciente_codigo: string | null;
+  };
+  logs: { tipo: string; canal: string; fecha_envio: string }[];
+  historial: { accion: string; estado_anterior: string | null; estado_nuevo: string | null; comentario: string | null; fecha: string; usuario: string | null }[];
+}
+export interface MedicoAgenda { id: number; nombre: string; apellido: string; sexo: string | null; especialidad: string | null; titulo: string; horario: { dia: number; inicio: string; fin: string }[] }
+export interface HorarioDia { dia_semana: number; activo: boolean; hora_inicio: string | null; hora_fin: string | null; pausa_inicio: string | null; pausa_fin: string | null; max_citas_dia: number | null }
+export interface OpcionesAgenda {
+  hoy: string; duracion: number; slot: number; extraPorEstudio: number;
+  medicos: MedicoAgenda[]; horarios: HorarioDia[]; estudios: { id: number; nombre: string; duracion_minutos: number; precio: number | null }[];
+  perm: { ver: boolean; crear: boolean; editar: boolean; eliminar: boolean; cambiarEstado: boolean; recordatorio: boolean; configurar: boolean; hc: boolean; pacientes: boolean; tareas: boolean };
+  medico: { id: number } | null;
+}
+export interface KpisAgenda {
+  citas_hoy: number; hoy: { pendientes: number; confirmadas: number; completadas: number; en_sala: number; en_atencion: number };
+  no_show_count: number; canceladas_count: number; canceladas_mes_anterior: number; tasa_inasistencia: number | null;
+  ingreso_promedio: number | null; ingreso_citas: number; estudio_top: { nombre: string; n: number } | null;
+  /** La próxima cita de hoy por atender (para la franja). */
+  sigue: CitaAgenda | null;
+}
+export interface AnioAgenda { year: number; dias: Record<string, { total: number; pendientes: number; confirmadas: number; completadas: number; canceladas: number }>; festivos: Record<string, string> }
+
+/** Estado visible de una cita (con la sala de espera). */
+export function estadoVisible(c: Pick<CitaAgenda, 'estado' | 'hora_llegada' | 'hora_inicio_atencion'>): EstadoVisible {
+  if (['pendiente', 'confirmada'].includes(c.estado)) {
+    if (c.hora_inicio_atencion) return 'en-atencion';
+    if (c.hora_llegada) return 'en-sala';
+  }
+  return (c.estado in ESTADOS_VISIBLES ? c.estado : 'pendiente') as EstadoVisible;
+}

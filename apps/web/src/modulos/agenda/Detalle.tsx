@@ -1,0 +1,111 @@
+import { Link } from 'react-router-dom';
+import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
+import { Boton, BotonEnlace, Icono, Panel, abrirMenu, fechaHora, hace } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import { urlCrm } from '@/lib/crm';
+import { rutaHcPaciente } from '../historia/rutas';
+import { claveCita, cita, enCrm } from './api';
+import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
+
+/**
+ * Detalle de la cita (agModalDetalle del CRM): estado y sala, fecha y hora, estudios con su médico y costo, cobro,
+ * contacto (llamar / WhatsApp), datos del paciente, notas, receta, historial de cambios y notificaciones enviadas.
+ * Acciones: llegada / atención / deshacer / volver a llamar, confirmar, completar, no se presentó y cancelar.
+ */
+export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confirmada' | 'completada' | 'no_show' | 'cancelada' | 'pendiente';
+interface Props { base: CitaAgenda | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void }
+const wa = (t: string, n: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${n.split(' ')[0]}, le escribimos de la clínica sobre su cita.`)}`;
+
+export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
+  const { datos } = useConsulta(claveCita(base?.id ?? 0), () => cita(base!.id), { activa: !!base, frescoMs: 3_000 });
+  const d = datos && datos.cita.id === base?.id ? datos : null;
+  const c = d?.cita ?? base;
+  if (!c) return <Panel abierto={false} onCerrar={onCerrar} nombre="">{null}</Panel>;
+  const activa = ['pendiente', 'confirmada'].includes(c.estado);
+  const pe = op.perm.cambiarEstado;
+  const esHoy = c.fecha.slice(0, 10) === hoy;
+  // La acción que toca ahora: llegó → pasar a atención → completar (o confirmar si aún no es el día)
+  const principal: [AccionCita, string, string] | null = !activa ? null
+    : esHoy && !c.hora_llegada ? ['llegada', 'Llegó', 'log-in']
+    : esHoy && !c.hora_inicio_atencion ? ['atencion', 'Pasar a atención', 'megaphone']
+    : esHoy ? ['completada', 'Completar', 'flag']
+    : c.estado === 'pendiente' ? ['confirmada', 'Confirmar', 'circle-check'] : null;
+  const btn = (a: AccionCita, t: string, ico: string, variante: 'primary' | 'soft' | 'ghost' | 'warn' | 'ok' = 'ghost') =>
+    <Boton variante={variante} tamano="sm" icono={ico} onClick={() => accion(c, a)}>{t}</Boton>;
+  return (
+    <Panel abierto={!!base} onCerrar={onCerrar} antetitulo={`Cita #${c.id}${c.origen === 'web' ? ' · desde la web' : ''}`} iconoAntetitulo="calendar-check" nombre={c.nombre}
+      meta={<span className="ag-estado" style={{ ['--k' as string]: colorDe(c) }}>{nombreEstado(c)}{c.turno ? ` · ${c.turno}` : ''}</span>} acento={colorDe(c)}
+      pie={<>
+        {op.perm.editar && <BotonEnlace variante="ghost" icono="pencil" href={enCrm.agenda()} target="_blank" rel="noopener">Editar (en el CRM)</BotonEnlace>}
+        {op.perm.hc && c.paciente_id && <BotonEnlace variante="primary" icono="stethoscope" href={rutaHcPaciente(c.paciente_id, { nueva: activa, cita: activa ? c.id : null })}>{activa ? 'Atender' : 'Historia clínica'}</BotonEnlace>}
+      </>}>
+      <div className="ag-det">
+        {pe && (
+          <div className="ag-det__acts">
+            {principal && btn(principal[0], principal[1], principal[2], 'primary')}
+            {esHoy && c.hora_inicio_atencion && activa && btn('llamar', `Volver a llamar${c.llamados > 1 ? ` (${c.llamados})` : ''}`, 'bell-ring')}
+            <Boton variante="ghost" tamano="sm" icono="chevron-down" onClick={(e) => abrirMenu(e.currentTarget, [
+              !!c.hora_llegada && activa && { ico: 'undo-2', txt: c.hora_inicio_atencion ? 'Deshacer «en atención»' : 'Deshacer «llegó»', fn: () => accion(c, 'deshacer') },
+              c.estado === 'pendiente' && principal?.[0] !== 'confirmada' && { ico: 'circle-check', txt: 'Confirmar', fn: () => accion(c, 'confirmada') },
+              c.estado !== 'completada' && principal?.[0] !== 'completada' && { ico: 'flag', txt: 'Completar', fn: () => accion(c, 'completada') },
+              ['cancelada', 'no_show', 'completada'].includes(c.estado) && { ico: 'rotate-ccw', txt: 'Volver a pendiente', fn: () => accion(c, 'pendiente') },
+              '-',
+              c.estado !== 'no_show' && !c.pagado && { ico: 'ban', txt: 'No se presentó', fn: () => accion(c, 'no_show') },
+              c.estado !== 'cancelada' && !c.pagado && { ico: 'circle-x', txt: 'Cancelar la cita', fn: () => accion(c, 'cancelada'), danger: true },
+            ])}>Cambiar estado</Boton>
+          </div>
+        )}
+        <dl className="ag-det__kv">
+          <dt><Icono n="calendar" /> Fecha</dt><dd>{diaLargo(c.fecha)} · {c.hora ? h12(c.hora) : 'Sin hora'} <small>· {c.duracion} min{c.duracion_manual ? ' (ajustada)' : ''}</small></dd>
+          {c.medico_nombre && <><dt><Icono n="stethoscope" /> Médico</dt><dd>{c.medico_nombre}</dd></>}
+          {c.hora_llegada && <><dt><Icono n="log-in" /> Llegada</dt><dd>{h12(c.hora_llegada.slice(11, 16))}{c.hora_inicio_atencion ? ` · atención ${h12(c.hora_inicio_atencion.slice(11, 16))}` : ` · esperando ${hace(c.hora_llegada).replace('hace ', '')}`}</dd></>}
+        </dl>
+        <section className="ag-det__sec">
+          <h5><Icono n="clipboard-list" /> Estudios</h5>
+          {c.estudios.length ? (
+            <ul className="ag-det__est">{c.estudios.map((e, i) => <li key={i}><b>{e.estudio}</b>{e.medico_nombre && <small>{e.medico_nombre}</small>}<span>{dinero(e.costo)}</span></li>)}</ul>
+          ) : <p>{c.estudio ?? '—'}</p>}
+          {c.costo_final != null && (
+            <p className="ag-det__total">
+              {c.descuento_valor ? <small>Original {dinero(c.costo_original)} · descuento {c.descuento_tipo === 'porcentaje' ? `${c.descuento_valor}%` : dinero(c.descuento_valor)}{c.descuento_motivo ? ` (${c.descuento_motivo})` : ''}</small> : null}
+              <b>Total {dinero(c.costo_final)}</b>
+              {c.pagado ? <span className="ck-tag ck-tag--ok"><Icono n="badge-check" /> Cobrada{c.metodo_pago_nombre ? ` · ${c.metodo_pago_nombre}` : ''}{c.cuenta_destino_nombre ? ` · ${c.cuenta_destino_nombre}` : ''}</span>
+                : <span className="ck-tag ck-tag--warn">Sin cobrar</span>}
+            </p>
+          )}
+          {d?.cita.pagado_por_nombre && <p className="ck-hint">Cobró {d.cita.pagado_por_nombre}{c.pagado_at ? ` · ${fechaHora(c.pagado_at)}` : ''}{d.cita.asiento_numero ? ` · asiento ${d.cita.asiento_numero}` : ''}</p>}
+        </section>
+        <section className="ag-det__sec">
+          <h5><Icono n="user-round" /> Paciente</h5>
+          <div className="ag-det__contacto">
+            {c.telefono && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={`tel:${c.telefono}`}><Icono n="phone" /> {c.telefono}</a>}
+            {c.telefono && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={wa(c.telefono, c.nombre)} target="_blank" rel="noopener"><Icono n="message-circle" /> WhatsApp</a>}
+            {c.email && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={`mailto:${c.email}`}><Icono n="mail" /> Correo</a>}
+          </div>
+          <p className="ag-det__pac">
+            {c.cedula_pasaporte && <span><Icono n="id-card" /> {c.cedula_pasaporte}</span>}
+            {d?.cita.edad != null && <span><Icono n="cake" /> {d.cita.edad} años</span>}
+            {d?.cita.sexo && <span>{d.cita.sexo === 'F' ? 'Femenino' : d.cita.sexo === 'M' ? 'Masculino' : d.cita.sexo}</span>}
+            {d?.cita.nacionalidad && <span><Icono n="flag" /> {d.cita.nacionalidad}</span>}
+          </p>
+          {c.paciente_id
+            ? op.perm.pacientes && <Link className="hc-a" to={`/pacientes/${c.paciente_id}`}><Icono n="user-round" /> Ficha del paciente{d?.cita.paciente_codigo ? ` · ${d.cita.paciente_codigo}` : ''}</Link>
+            : <p className="ck-hint"><Icono n="user-x" /> Sin ficha de paciente vinculada.</p>}
+        </section>
+        {(c.notas || c.mensaje_contacto) && <section className="ag-det__sec"><h5><Icono n="sticky-note" /> Notas</h5>{c.notas && <p className="hc-pre">{c.notas}</p>}{c.mensaje_contacto && <p className="hc-pre ck-muted">{c.mensaje_contacto}</p>}</section>}
+        {c.imagen_receta && <section className="ag-det__sec"><h5><Icono n="image" /> Receta adjunta</h5><a href={urlCrm(c.imagen_receta) ?? '#'} target="_blank" rel="noopener"><img className="ag-det__img" src={urlCrm(c.imagen_receta) ?? ''} alt="Receta adjunta" /></a></section>}
+        {!!d?.historial.length && (
+          <section className="ag-det__sec"><h5><Icono n="history" /> Historial</h5>
+            <ul className="ag-det__hist">{d.historial.map((h, i) => <li key={i}><b>{h.accion.replace(/_/g, ' ')}</b>{h.estado_nuevo ? ` → ${h.estado_nuevo.replace('_', '-')}` : ''}<small>{fechaHora(h.fecha)}{h.usuario ? ` · ${h.usuario}` : ''}</small></li>)}</ul>
+          </section>
+        )}
+        {!!d?.logs.length && (
+          <section className="ag-det__sec"><h5><Icono n="send" /> Notificaciones</h5>
+            <ul className="ag-det__hist">{d.logs.map((l, i) => <li key={i}><b>{l.tipo.replace(/_/g, ' ')}</b> · {l.canal}<small>{fechaHora(l.fecha_envio)}</small></li>)}</ul>
+          </section>
+        )}
+        <p className="ck-hint">Registrada {c.fecha_registro ? fechaHora(c.fecha_registro) : '—'}{c.ultimo_recordatorio ? ` · último recordatorio ${hace(c.ultimo_recordatorio)}` : ''}</p>
+      </div>
+    </Panel>
+  );
+}

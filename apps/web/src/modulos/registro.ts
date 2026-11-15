@@ -4,6 +4,7 @@ import { estadoVista, precargar } from '@/lib/consulta';
 import * as pac from './pacientes/api';
 import * as med from './medicos/api';
 import * as hc from './historia/api';
+import * as ag from './agenda/api';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -93,6 +94,14 @@ export const MODULOS: Modulo[] = [
     ruta: '/pacientes/:id/editar',
     permiso: 'puede_editar_pacientes',
     Pagina: cargar(() => import('./pacientes/form/PaginaFormPaciente'), 'PaginaFormPaciente'),
+  },
+  {
+    // Agenda (agenda.php): rediseñada a todo el ancho; vistas Día, Semana, Mes, Año, Lista, Por médico y Sala de espera
+    clave: 'agenda',
+    ruta: '/agenda',
+    permiso: 'puede_ver_citas',
+    datos: () => { precargar(ag.CLAVE_OPCIONES, ag.opciones); precargar(ag.CLAVE_KPIS, ag.kpis); },
+    Pagina: cargar(() => import('./agenda/PaginaAgenda'), 'PaginaAgenda'),
   },
   {
     // Historia clínica (historia-clinica.php): pulso, atención de hoy y expedientes; el expediente en /historia-clinica/:id

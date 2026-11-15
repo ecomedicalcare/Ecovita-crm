@@ -1,0 +1,70 @@
+# Agenda (`agenda`)
+
+## Origen en el CRM PHP
+- **Pantallas:** `agenda.php` (+ `includes/modal-agenda-cita.php`), `agenda-tv.php`, `agenda-cierre.php`, `agenda-recibo.php`, `agenda-ticket.php`, `tareas.php`
+- **Acciones:** `api-agenda.php` (41 acciones), `agenda-tareas-actions.php` (19), `php/procesar-cita.php` (formulario público), crons de recordatorios
+- **JS/CSS:** `agenda.js` (5.300 líneas), `agenda-r12.js`, `agenda-r20.js`, `agenda-arrastre.js`, `agenda-mes3d.js`, `agenda-cierre.js`, `agenda-tareas.js`, `agenda-tv-compartir.js`; 7 hojas de estilo
+- **Tablas (PostgreSQL):** `agenda.citas`, `agenda.cita_estudios`, `agenda.historial_citas`, `agenda.lista_espera`, `agenda.tareas`, `agenda.sala_turnos` y `agenda.sala_llamados` (nuevas, 015), `sistema.dias_festivos`, `sistema.horarios_atencion`, `clinico.medico_horarios`, `contabilidad.*` (cobros), `sistema.notificaciones_log`
+- **Permisos:** `puede_ver_citas`, `puede_crear_citas`, `puede_editar_citas`, `puede_cambiar_estado`, `puede_eliminar_citas`, `puede_enviar_recordatorios`, `puede_ver_tareas(_equipo)`
+
+## Arquitectura
+El prompt pedía mantener PHP como backend «salvo que exista una arquitectura diferente ya establecida y justificada». La hay:
+Ecognia usa la API Next sobre **PostgreSQL** (decisión de Carlos, camino A, `docs/postgres/plan.md`), y el CRM PHP sigue en
+producción con MySQL hasta el corte. La Agenda sigue esa arquitectura: `GET|POST /api/agenda/:accion`, misma lógica de
+negocio que `api-agenda.php` (validada en el servidor), permisos `puede_*`, bitácora y ahora historial por cita.
+
+## Skills aplicadas (ecomedicalcare/ecovita-skills)
+`frontend-design-direction` (contrato de diseño, estados de contenido, comprobación en pantalla), `make-interfaces-feel-better`
+(tabular-nums, transiciones con propiedades concretas, zonas de toque, sin `transition: all`), `click-path-audit` (cada botón
+traza a una escritura real; el «Volver a llamar» se protege de doble llamado), `healthcare-emr-patterns` (estado con texto
+y color, nunca solo color; acciones con auditoría), `module-regression` (Pacientes / HC / Médicos enlazan a la Agenda),
+`react-performance` (una sola consulta por vista, citas memorizadas, refresco solo en vistas en vivo).
+
+## Contrato de diseño
+- **Propósito:** que recepción vea en un vistazo qué pasa hoy y quién sigue, y mueva a cada paciente (llegó → atención →
+  completada) con un clic. **Público:** secretarias y médicos, uso diario y repetido. **Tono:** denso, tranquilo, fácil de leer.
+- **Detalle memorable:** la «franja de hoy» bajo el título: citas de hoy, *quién sigue* (o quién va con retraso) y las cifras del mes.
+- **Jerarquía:** franja → barra de mando (vistas + buscador + filtros) → calendario a todo el ancho → detalle en panel deslizante.
+
+## Auditoría de botones y piezas
+| Elemento del CRM | Decisión | Por qué / cómo queda |
+|---|---|---|
+| Panel lateral (Hoy / Tareas / Finanzas) + 3 botones para mostrarlo/ocultarlo | **Eliminar** | Ocupaba un tercio del ancho y duplicaba la vista Día y la Sala. «Hoy» → franja + vista Sala; Tareas y Finanzas → «Más» |
+| Pulso (`agPulse`) + popover «Resumen del mes» + leyenda de estados | **Optimizar** | Una sola franja (hoy + mes) y la leyenda en la barra del calendario, que además filtra por estado |
+| 7 vistas (Día, Semana, Mes, Año, Lista, Médicos, Sala) | **Conservar** | Pestañas del kit (`PestanasGoo`), ?vista= en la dirección y atajos 1–7 |
+| Buscador | **Conservar** | Siempre visible (atajo /) |
+| Filtros (estado, densidad, quitar) | **Optimizar** | Estado, médico y origen en un solo botón «Filtros» con el número de activos. **Densidad: eliminado** (el diseño ya es compacto y responde al tamaño) |
+| Exportar (CSV por rango, imprimir vista), Dashboard, Reporte anual, Recordatorios automáticos, Cierre de caja, Pantalla TV, Tareas, «Más» | **Optimizar** | Uso ocasional: todo en el menú «⋯ Más». Mientras llegan sus rondas (agenda-3/4) abren el CRM |
+| Dos botones «Nueva tarea» en la cabecera | **Eliminar (duplicado)** | Tareas desde «Más» |
+| Menú contextual del clic derecho (ver, editar, confirmar, completar, cancelar, recordatorio, papelera) | **Eliminar (duplicado)** | Todo vive en el detalle; el clic derecho no existe en táctil |
+| Zona «suelta aquí para eliminar» al arrastrar | **Eliminar** | Borrar por accidente al arrastrar es peligroso; la papelera queda como acción explícita (agenda-2) |
+| Botones de estado en el detalle (Confirmar, Completar, No-show, Cancelar, Papelera todos a la vez) | **Optimizar** | Una acción principal según el momento (Llegó → Pasar a atención → Completar, o Confirmar si no es hoy) y el resto en «Cambiar estado» |
+| Flujo de sala (llegada, atención, deshacer, volver a llamar) y turnos T-01 | **Conservar** | Turnos en tablas propias (antes un JSON del día) con candado: dos recepcionistas no repiten número |
+| Atajos «?» (botón) | **Optimizar** | Los atajos siguen; se anuncian en los títulos de los botones |
+| Efecto «mes 3D» | **Eliminar** | Decorativo, sin función |
+
+## Estados de contenido
+| Estado | Cómo se ve |
+|---|---|
+| Cargando | Esqueleto en el calendario; al cambiar de período se mantiene lo anterior (sin parpadeo) |
+| Vacío | Lista: «No hay citas en estas fechas» + qué hacer; Sala: «Nadie aquí» por columna; franja: «No quedan citas por atender hoy» |
+| Error | Mensaje del servidor en el calendario (`role=alert`); acciones: aviso con el motivo (p. ej. cita cobrada no se cancela) |
+| Parcial | Citas sin hora en su propia fila de la rejilla; citas sin médico en «Sin médico asignado» |
+| Éxito | Aviso con el resultado (turno asignado, estado nuevo) y la vista se refresca sola |
+| Permiso | Sin `puede_cambiar_estado` no aparecen las acciones; sin `puede_crear_citas`, no aparece «Nueva cita» |
+
+## Lista de paridad (ronda agenda-1)
+- [x] `events` (mes, semana, día, lista con rango, por médico, sala) con filtros estado, origen, médico y búsqueda
+- [x] `cita` (detalle con estudios, cobro, paciente, notificaciones) + historial de cambios (nuevo)
+- [x] `medicos`, `horarios` (festivos de día completo, pausa, días no laborables), `estudios`, `kpis`, `year_summary`, `buscar`
+- [x] `cambiar_estado` (pendiente, confirmada, completada, cancelada, no se presentó; cobrada no se cancela; revertir completada limpia el cobro no hecho)
+- [x] `flujo` (llegada / atención / deshacer, turno del día), `llamar` (6 s entre llamados)
+- [ ] agenda-2: crear / editar / mover / arrastrar / estirar / papelera, modal de cita con paciente, huecos, primer hueco, lista de espera, vincular paciente
+- [ ] agenda-3: cobrar, anular y corregir cobro (asientos), recibo, ticket, cierre de caja
+- [ ] agenda-4: pantalla TV, recordatorios (correo / SMS / WhatsApp) y correos de cancelación / no-show / agradecimiento, estudios PACS automáticos al completar, Tareas
+
+## Cambios respecto del CRM
+- Sin panel lateral; agenda a todo el ancho. Menos botones visibles; ninguno decorativo.
+- Cada cambio de estado o paso de sala queda en `agenda.historial_citas` (el CRM solo lo dejaba en la bitácora general).
+- La «que sigue» considera las atrasadas («Con retraso»).
+- Completar una cita con costo sin cobrar pregunta: completar sin cobrar o ir a cobrar (el cobro con asiento llega en agenda-3).
