@@ -7,11 +7,17 @@ import { colorDe, estudiosTxt, h12, hhmm, minutos, nombreEstado, solapes } from 
  * Rejilla de horas (Semana, Día y Día por médico): una columna por día o por médico, las citas en su hora con su duración
  * (las que se cruzan, lado a lado), la línea de «ahora», las horas fuera del horario y la pausa sombreadas.
  */
-export interface Columna { clave: string; titulo: React.ReactNode; sub?: React.ReactNode; citas: CitaAgenda[]; inactiva?: boolean; esHoy?: boolean; rango?: [string, string]; pausa?: readonly [string, string] | null }
-interface Props { columnas: Columna[]; inicio: string; fin: string; slot: number; abrir: (c: CitaAgenda) => void; clase?: string }
+export interface Columna { clave: string; fecha: string; medico?: number | null; titulo: React.ReactNode; sub?: React.ReactNode; citas: CitaAgenda[]; inactiva?: boolean; esHoy?: boolean; rango?: [string, string]; pausa?: readonly [string, string] | null }
+interface Props {
+  columnas: Columna[]; inicio: string; fin: string; slot: number; abrir: (c: CitaAgenda) => void; clase?: string;
+  /** Clic en un hueco: nueva cita a esa hora (y con ese médico en la vista Médicos). */
+  crear?: (fecha: string, hora: string, medico: number | null) => void;
+  /** Soltar una cita arrastrada en otra hora / día / médico. */
+  mover?: (c: CitaAgenda, fecha: string, hora: string, medico: number | null) => void;
+}
 const PX = 64; // alto de una hora
 
-export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '' }: Props) {
+export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear, mover }: Props) {
   // Rango visible: el horario, ampliado si hay citas antes o después
   const todas = columnas.flatMap((c) => c.citas).filter((c) => c.hora);
   let ini = Math.floor(minutos(inicio) / 60) * 60;
@@ -30,6 +36,11 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '' }: Prop
     el.scrollTop = Math.max(0, destino);
   }, [columnas.length, inicio]); // eslint-disable-line react-hooks/exhaustive-deps
   const sinHora = columnas.some((c) => c.citas.some((x) => !x.hora));
+  const [arrastre, setArrastre] = useState<CitaAgenda | null>(null);
+  const [sombra, setSombra] = useState<{ col: string; min: number } | null>(null);
+  /** Minuto del día bajo el puntero, ajustado al intervalo de la agenda. */
+  const minDe = (e: React.MouseEvent | React.DragEvent, col: HTMLElement) => Math.max(ini, Math.min(finM - slot, ini + Math.floor(((e.clientY - col.getBoundingClientRect().top) / PX) * 60 / slot) * slot));
+  const editable = (c: CitaAgenda) => !!mover && ['pendiente', 'confirmada'].includes(c.estado) && !c.hora_inicio_atencion;
   return (
     <div className={`ag-rej ${clase}`} style={{ ['--cols' as string]: columnas.length, ['--px' as string]: `${PX}px` }}>
       <div className="ag-rej__cab">
@@ -50,7 +61,19 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '' }: Prop
           const lay = solapes(col.citas);
           const r: [number, number] | null = col.rango ? [minutos(col.rango[0]), minutos(col.rango[1])] : null;
           return (
-            <div key={col.clave} className={`ag-rej__col${col.inactiva ? ' is-off' : ''}${col.esHoy ? ' is-hoy' : ''}`} style={{ height: horas.length * PX }}>
+            <div key={col.clave} className={`ag-rej__col${col.inactiva ? ' is-off' : ''}${col.esHoy ? ' is-hoy' : ''}${crear ? ' is-creable' : ''}`} style={{ height: horas.length * PX }}
+              title={crear ? 'Clic en un espacio libre para agendar a esa hora' : undefined}
+              onClick={(e) => { if (crear && !(e.target as HTMLElement).closest('.ag-bloque')) crear(col.fecha, hhmm(minDe(e, e.currentTarget)), col.medico ?? null); }}
+              onDragOver={(e) => { if (!arrastre) return; e.preventDefault(); setSombra({ col: col.clave, min: minDe(e, e.currentTarget) }); }}
+              onDragLeave={() => setSombra(null)}
+              onDrop={(e) => {
+                e.preventDefault();
+                const c = arrastre; setArrastre(null); setSombra(null);
+                if (!c || !mover) return;
+                const h = hhmm(minDe(e, e.currentTarget));
+                if (h !== c.hora || col.fecha !== c.fecha.slice(0, 10) || (col.medico != null && col.medico !== c.medico_id)) mover(c, col.fecha, h, col.medico ?? null);
+              }}>
+              {sombra?.col === col.clave && arrastre && <i className="ag-rej__sombra" style={{ top: y(sombra.min), height: (Math.max(15, arrastre.duracion) / 60) * PX }}><span>{h12(hhmm(sombra.min))}</span></i>}
               {horas.map((h) => <i key={h} className="ag-rej__linea" style={{ top: y(h) }} />)}
               {slot < 60 && horas.map((h) => <i key={`m${h}`} className="ag-rej__linea is-media" style={{ top: y(h + 30) }} />)}
               {r && r[0] > ini && <i className="ag-rej__fuera" style={{ top: 0, height: y(r[0]) }} />}
@@ -61,7 +84,7 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '' }: Prop
                 const l = lay.get(c.id) ?? { col: 0, cols: 1 };
                 const top = y(minutos(c.hora!));
                 const alto = Math.max(22, (Math.max(15, c.duracion) / 60) * PX - 2);
-                return <Bloque key={c.id} c={c} abrir={abrir} corto={alto < 46} estilo={{ top, height: alto, left: `calc(${(l.col / l.cols) * 100}% + 2px)`, width: `calc(${100 / l.cols}% - 4px)` }} />;
+                return <Bloque key={c.id} c={c} abrir={abrir} corto={alto < 46} arrastrable={editable(c)} onArrastre={setArrastre} estilo={{ top, height: alto, left: `calc(${(l.col / l.cols) * 100}% + 2px)`, width: `calc(${100 / l.cols}% - 4px)` }} />;
               })}
             </div>
           );
@@ -71,9 +94,11 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '' }: Prop
   );
 }
 
-function Bloque({ c, abrir, estilo, plano, corto }: { c: CitaAgenda; abrir: (c: CitaAgenda) => void; estilo?: React.CSSProperties; plano?: boolean; corto?: boolean }) {
+function Bloque({ c, abrir, estilo, plano, corto, arrastrable, onArrastre }: { c: CitaAgenda; abrir: (c: CitaAgenda) => void; estilo?: React.CSSProperties; plano?: boolean; corto?: boolean; arrastrable?: boolean; onArrastre?: (c: CitaAgenda | null) => void }) {
   return (
-    <button type="button" className={`ag-bloque${plano ? ' is-plano' : ''}${corto ? ' is-corto' : ''}${c.urgente ? ' is-urgente' : ''}`} style={{ ...estilo, ['--k' as string]: colorDe(c) }} onClick={() => abrir(c)}
+    <button type="button" draggable={arrastrable} onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(c.id)); onArrastre?.(c); }}
+      onDragEnd={() => onArrastre?.(null)}
+      className={`ag-bloque${arrastrable ? ' is-movible' : ''}${plano ? ' is-plano' : ''}${corto ? ' is-corto' : ''}${c.urgente ? ' is-urgente' : ''}`} style={{ ...estilo, ['--k' as string]: colorDe(c) }} onClick={() => abrir(c)}
       title={`${h12(c.hora)} · ${c.nombre} · ${estudiosTxt(c)} · ${nombreEstado(c)}`}>
       <span className="ag-bloque__h">{c.hora ? h12(c.hora) : 'Sin hora'}{c.turno && <em>{c.turno}</em>}</span>
       <b className="ag-bloque__n">{c.urgente && <Icono n="siren" />}{c.nombre}</b>

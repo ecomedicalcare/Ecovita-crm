@@ -4,7 +4,7 @@ import { Boton, BotonEnlace, Icono, Panel, abrirMenu, fechaHora, hace } from '@/
 import { useConsulta } from '@/lib/consulta';
 import { urlCrm } from '@/lib/crm';
 import { rutaHcPaciente } from '../historia/rutas';
-import { claveCita, cita, enCrm } from './api';
+import { claveCita, cita } from './api';
 import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
 
 /**
@@ -12,7 +12,7 @@ import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
  * contacto (llamar / WhatsApp), datos del paciente, notas, receta, historial de cambios y notificaciones enviadas.
  * Acciones: llegada / atención / deshacer / volver a llamar, confirmar, completar, no se presentó y cancelar.
  */
-export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confirmada' | 'completada' | 'no_show' | 'cancelada' | 'pendiente';
+export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confirmada' | 'completada' | 'no_show' | 'cancelada' | 'pendiente' | 'editar' | 'papelera';
 interface Props { base: CitaAgenda | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void }
 const wa = (t: string, n: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${n.split(' ')[0]}, le escribimos de la clínica sobre su cita.`)}`;
 
@@ -36,7 +36,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
     <Panel abierto={!!base} onCerrar={onCerrar} antetitulo={`Cita #${c.id}${c.origen === 'web' ? ' · desde la web' : ''}`} iconoAntetitulo="calendar-check" nombre={c.nombre}
       meta={<span className="ag-estado" style={{ ['--k' as string]: colorDe(c) }}>{nombreEstado(c)}{c.turno ? ` · ${c.turno}` : ''}</span>} acento={colorDe(c)}
       pie={<>
-        {op.perm.editar && <BotonEnlace variante="ghost" icono="pencil" href={enCrm.agenda()} target="_blank" rel="noopener">Editar (en el CRM)</BotonEnlace>}
+        {op.perm.editar && ['pendiente', 'confirmada'].includes(c.estado) && <Boton variante="ghost" icono="calendar-cog" onClick={() => accion(c, 'editar')}>Editar o reagendar</Boton>}
         {op.perm.hc && c.paciente_id && <BotonEnlace variante="primary" icono="stethoscope" href={rutaHcPaciente(c.paciente_id, { nueva: activa, cita: activa ? c.id : null })}>{activa ? 'Atender' : 'Historia clínica'}</BotonEnlace>}
       </>}>
       <div className="ag-det">
@@ -52,6 +52,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
               '-',
               c.estado !== 'no_show' && !c.pagado && { ico: 'ban', txt: 'No se presentó', fn: () => accion(c, 'no_show') },
               c.estado !== 'cancelada' && !c.pagado && { ico: 'circle-x', txt: 'Cancelar la cita', fn: () => accion(c, 'cancelada'), danger: true },
+              op.perm.eliminar && !c.pagado && { ico: 'trash-2', txt: 'Mandar a la papelera', fn: () => accion(c, 'papelera'), danger: true },
             ])}>Cambiar estado</Boton>
           </div>
         )}

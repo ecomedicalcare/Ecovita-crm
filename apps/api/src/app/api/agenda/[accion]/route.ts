@@ -3,10 +3,15 @@ import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { cambiarEstado, flujo, volverALlamar } from '@/modulos/agenda/escribir';
 import { anio, buscar, cita, eventos, kpis, opciones } from '@/modulos/agenda/leer';
+import { disponibilidad, huecos, primerHueco } from '@/modulos/agenda/disponibilidad';
+import { pacientesCita } from '@/modulos/agenda/pacientes';
+import { estadoEspera, guardarEspera, listaEspera } from '@/modulos/agenda/espera';
+import { eliminarCita, guardarCita, moverCita, restaurarCita } from '@/modulos/agenda/guardar';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
+const dur = (v: string | null) => Math.max(5, Math.min(480, Number(v) || 30));
 
 /** GET /api/agenda/:accion — lecturas de la Agenda (api-agenda.php). */
 export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) => {
@@ -20,6 +25,11 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     kpis: () => kpis(),
     anio: () => anio(Number(s.get('year')) || 0),
     buscar: async () => ({ rows: await buscar(s.get('q') ?? '') }),
+    disponibilidad: () => disponibilidad(s.get('fecha') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null),
+    huecos: () => huecos(s.get('fecha') ?? '', Number(s.get('medico')) || null),
+    primer_hueco: () => primerHueco(s.get('desde') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null),
+    lista_espera: async () => ({ rows: await listaEspera() }),
+    pacientes: async () => ({ rows: await pacientesCita(s.get('q') ?? '', Number(s.get('id')) || 0) }),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
@@ -34,6 +44,12 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     estado: () => cambiarEstado(q, i, p),
     flujo: () => flujo(q, i, p),
     llamar: () => volverALlamar(q, i, p),
+    guardar: () => guardarCita(q, i, p),
+    mover: () => moverCita(q, i, p),
+    eliminar: () => eliminarCita(q, i, p),
+    restaurar: () => restaurarCita(q, i, p),
+    espera_guardar: () => guardarEspera(q, i, p),
+    espera_estado: () => estadoEspera(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

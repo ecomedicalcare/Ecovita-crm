@@ -1,0 +1,42 @@
+/* Agenda · formulario de cita (nueva / editar): tres bloques separados con aire y una línea, sin cajas dentro del modal. */
+.ag-form { display: flex; flex-direction: column; gap: 1.1rem; }
+.ag-form__sec { display: flex; flex-direction: column; gap: .6rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--ck-line); }
+.ag-form__sec:last-child { border-bottom: 0; padding-bottom: 0; }
+.ag-form__sec h3 { margin: 0; display: flex; align-items: center; gap: .4rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ck-muted); }
+.ag-form__sec h3 small { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 700; color: var(--ck-acc); font-variant-numeric: tabular-nums; }
+.ag-form__grid { gap: .6rem .8rem; }
+/* En columna, flex-basis del kit (.ck-search 260px, selects) se volvería alto: aquí cada pieza mide lo suyo */
+.ag-form__sec > .ck-search, .ag-form__grid .ck-field > * { flex: none; }
+.ag-form__grid .ck-field { display: flex; flex-direction: column; gap: .25rem; margin: 0; }
+.ag-form__grid input[readonly] { opacity: .8; }
+.ag-form__mas summary { cursor: pointer; font-size: .8rem; font-weight: 700; color: var(--ck-acc); list-style: none; }
+.ag-form__mas summary::-webkit-details-marker { display: none; }
+.ag-form__mas summary::before { content: '+ '; } .ag-form__mas[open] summary::before { content: '− '; }
+.ag-form__mas[open] summary { margin-bottom: .5rem; }
+.ag-slots { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.ag-slots__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .35rem; max-height: 168px; overflow-y: auto; padding: 2px; scrollbar-width: thin; }
+.ag-slot { padding: .4rem .3rem; border-radius: 10px; border: 1px solid var(--ck-line); background: var(--ck-card); font: inherit; font-size: .78rem; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--ck-text);
+  transition-property: background-color, border-color, transform; transition-duration: .15s; }
+.ag-slot:hover:not(:disabled) { border-color: var(--ck-acc); }
+.ag-slot:active:not(:disabled) { transform: scale(.96); }
+.ag-slot.is-on { background: var(--ck-acc); border-color: var(--ck-acc); color: #fff; font-weight: 700; }
+.ag-slot:disabled { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
+.ag-slot:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.ag-linea { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 13rem) auto; gap: .5rem; align-items: center; }
+.ag-linea__costo { text-align: right; font-variant-numeric: tabular-nums; }
+.ag-total { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; padding-top: .3rem; }
+.ag-total__v { width: 6.5rem; text-align: right; }
+.ag-total > .ck-input:not(.ag-total__v) { flex: 1 1 160px; min-width: 0; }
+.ag-total__n { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
+.ag-total__n small { text-decoration: line-through; color: var(--ck-muted); font-size: .76rem; }
+.ag-total__n b { font-size: 1.15rem; }
+.ag-form__ops { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.ag-form__dur { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--ck-muted); }
+.ag-form__dur .ck-input { width: 4.2rem; text-align: right; }
+.ag-form__pie { display: inline-flex; align-items: center; gap: .35rem; font-size: .84rem; color: var(--ck-muted); }
+.ag-form__pie b { color: var(--ck-text); font-size: 1rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .ag-linea { grid-template-columns: minmax(0, 1fr) 6rem auto; }
+  .ag-linea__med { grid-column: 1 / -1; grid-row: 2; }
+  .ag-form__pie { display: none; }
+}
