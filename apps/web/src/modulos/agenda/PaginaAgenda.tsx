@@ -1,0 +1,121 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import type { CitaAgenda, EstadoVisible } from '@ecovita/shared';
+import { Boton, BotonEnlace, BotonIcono, Icono, PestanasGoo, abrirMenu } from '@/kit';
+import { useConsulta, useVista } from '@/lib/consulta';
+import * as api from './api';
+import { ejecutar } from './acciones';
+import { Filtros, Franja, Leyenda } from './Cabecera';
+import { Detalle } from './Detalle';
+import { columnasDe } from './columnas';
+import { diaCorto, etiquetaPeriodo, horarioDe, mover, vis } from './util';
+import { Anio, Mes } from './vistas/Mes';
+import { Lista, Sala } from './vistas/Lista';
+import { Rejilla } from './vistas/Rejilla';
+
+/**
+ * Agenda = agenda.php, rediseñada a todo el ancho (sin panel lateral): franja de hoy, una barra de mando (vistas,
+ * período, buscador y filtros), el calendario y el detalle de la cita en un panel que se desliza. Las herramientas
+ * de uso ocasional viven en «Más». Atajos: 1–7 vistas · ← → período · T hoy · / buscar.
+ * Auditoría y decisiones de diseño: docs/modulos/agenda.md.
+ */
+const VISTAS: [string, string, string][] = [
+  ['day', 'Día', 'calendar-clock'], ['week', 'Semana', 'calendar-range'], ['month', 'Mes', 'calendar'], ['year', 'Año', 'calendar-days'],
+  ['list', 'Lista', 'list'], ['medicos', 'Médicos', 'stethoscope'], ['sala', 'Sala', 'armchair'],
+];
+
+export function PaginaAgenda() {
+  const navegar = useNavigate();
+  const { datos: op } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
+  const hoy = op?.hoy ?? new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
+  const [vista, setVista] = useVista('agenda:vista', 'day');
+  const [fecha, setFecha] = useVista('agenda:fecha', '');
+  const [f, setF] = useVista('agenda:filtros', api.FILTROS_INICIO);
+  const [rango, setRango] = useVista<[string, string]>('agenda:lista', ['', '']);
+  const [foco, setFoco] = useState<EstadoVisible | null>(null);
+  const [sel, setSel] = useState<CitaAgenda | null>(null);
+  const fe = fecha || hoy;
+  const fechaVista = vista === 'sala' ? hoy : fe;
+  const clave = api.claveEventos(vista, fechaVista, f, vista === 'list' ? rango[0] || undefined : undefined, vista === 'list' ? rango[1] || undefined : undefined);
+  const ev = useConsulta(clave, () => api.eventos(clave), { mantener: true, activa: vista !== 'year', cadaMs: ['sala', 'day', 'medicos'].includes(vista) ? 20_000 : 60_000 });
+  const an = useConsulta(api.claveAnio(Number(fe.slice(0, 4))), () => api.anio(Number(fe.slice(0, 4))), { activa: vista === 'year' });
+  const { datos: k } = useConsulta(api.CLAVE_KPIS, api.kpis, { cadaMs: 30_000, mantener: true });
+  const citas = useMemo(() => (ev.datos?.citas ?? []).filter((c) => !foco || vis(c) === foco), [ev.datos, foco]);
+  const fest = ev.datos?.festivos ?? {};
+  const poner = useCallback((c: Partial<api.FiltrosAgenda>) => setF((a) => ({ ...a, ...c })), [setF]);
+  const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, (id) => navegar(`/pacientes/nuevo?cita=${id}`)), [navegar]);
+  const cambiarVista = useCallback((v: string) => { setVista(v); setFoco(null); }, [setVista]);
+  const irDia = (d: string) => { setFecha(d); cambiarVista('day'); };
+
+  // Atajos de teclado (los del CRM): 1–7 vistas, ← → período, T hoy, / buscar
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .swal2-container')) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= 7) cambiarVista(VISTAS[n - 1]![0]);
+      else if (e.key === 'ArrowLeft' && vista !== 'sala') setFecha(mover(vista, fe, -1));
+      else if (e.key === 'ArrowRight' && vista !== 'sala') setFecha(mover(vista, fe, 1));
+      else if (e.key.toLowerCase() === 't') setFecha(hoy);
+      else if (e.key === '/') { e.preventDefault(); document.querySelector<HTMLInputElement>('.ag-busca input')?.focus(); }
+      else return;
+    };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, [vista, fe, hoy, cambiarVista, setFecha]);
+
+  const mas = (b: HTMLElement) => abrirMenu(b, [
+    { ico: 'tv', txt: 'Pantalla de la sala (TV)', href: api.enCrm.tv(), target: '_blank' },
+    op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', href: api.enCrm.tareas(), target: '_blank' },
+    '-',
+    { ico: 'receipt', txt: 'Cierre de caja y recibos', href: api.enCrm.agenda(), target: '_blank' },
+    op?.perm.recordatorio && { ico: 'send', txt: 'Recordatorios automáticos', href: api.enCrm.agenda(), target: '_blank' },
+    { ico: 'chart-column', txt: 'Estadísticas y reporte anual', href: api.enCrm.agenda(), target: '_blank' },
+    { ico: 'download', txt: 'Exportar o imprimir', href: api.enCrm.agenda(), target: '_blank' },
+  ]);
+
+  const cuerpo = () => {
+    if (!op) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+    if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} abrir={setSel} irDia={irDia} />;
+    if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} irDia={irDia} />;
+    if (vista === 'list') return <Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} />;
+    if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} />;
+    const h = horarioDe(fe, op.horarios);
+    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, irDia)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={setSel} clase={`is-${vista}`} />;
+  };
+
+  return (
+    <div className="ck-page ag-page" style={{ padding: 0, minHeight: 0 }}>
+      <header className="ck-header ag-cabeza">
+        <div>
+          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="calendar" /></span> Agenda</h1>
+          <Franja k={k} sigue={k?.sigue ?? null} />
+        </div>
+        <div className="ck-actions">
+          <BotonIcono icono="ellipsis" etiqueta="Más herramientas" onClick={(e) => mas(e.currentTarget)} />
+          {op?.perm.crear && <BotonEnlace variante="primary" icono="calendar-plus" href={api.enCrm.agenda()} target="_blank" rel="noopener">Nueva cita</BotonEnlace>}
+        </div>
+      </header>
+      <div className="ag-mando">
+        <PestanasGoo pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
+          activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
+        <Filtros f={f} poner={poner} op={op} />
+      </div>
+      <section className="ag-cal" aria-busy={ev.actualizando}>
+        <div className="ag-cal__bar">
+          {vista !== 'sala' && (
+            <div className="ag-cal__nav">
+              <BotonIcono icono="chevron-left" etiqueta="Período anterior (←)" onClick={() => setFecha(mover(vista, fe, -1))} />
+              <Boton variante="ghost" tamano="sm" disabled={fe === hoy} onClick={() => setFecha(hoy)}>Hoy</Boton>
+              <BotonIcono icono="chevron-right" etiqueta="Período siguiente (→)" onClick={() => setFecha(mover(vista, fe, 1))} />
+            </div>
+          )}
+          <h2 className="ag-cal__per" aria-live="polite">{vista === 'sala' ? `Sala de espera · ${diaCorto(hoy)}` : etiquetaPeriodo(vista, fe, ev.datos?.desde, ev.datos?.hasta)}</h2>
+          {vista !== 'year' && <Leyenda citas={ev.datos?.citas ?? []} foco={foco} setFoco={setFoco} />}
+        </div>
+        {ev.error && !ev.datos ? <p className="hc-err" role="alert">{ev.error}</p> : cuerpo()}
+      </section>
+      {op && <Detalle base={sel} op={op} hoy={hoy} onCerrar={() => setSel(null)} accion={accion} />}
+    </div>
+  );
+}

@@ -1,0 +1,40 @@
+import { conAuth } from '@/lib/auth/guard';
+import { HttpError, json } from '@/lib/http';
+import { peticionDe } from '@/modulos/acceso/peticion';
+import { cambiarEstado, flujo, volverALlamar } from '@/modulos/agenda/escribir';
+import { anio, buscar, cita, eventos, kpis, opciones } from '@/modulos/agenda/leer';
+
+export const runtime = 'nodejs';
+const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
+type P = { accion: string };
+
+/** GET /api/agenda/:accion — lecturas de la Agenda (api-agenda.php). */
+export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) => {
+  const s = new URL(req.url).searchParams;
+  const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  const r: Record<string, () => Promise<unknown>> = {
+    opciones: () => opciones(q),
+    eventos: () => eventos({ vista: s.get('vista') ?? 'month', fecha: s.get('fecha') ?? '', desde: s.get('desde'), hasta: s.get('hasta'), estado: s.get('estado') ?? '',
+      origen: s.get('origen') ?? '', medico: Number(s.get('medico')) || 0, buscar: (s.get('buscar') ?? '').trim().slice(0, 80) }),
+    cita: () => cita(Number(s.get('id')) || 0),
+    kpis: () => kpis(),
+    anio: () => anio(Number(s.get('year')) || 0),
+    buscar: async () => ({ rows: await buscar(s.get('q') ?? '') }),
+  };
+  if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await r[accion](), SIN_CACHE);
+});
+
+/** POST /api/agenda/:accion — escrituras (cada una revisa su permiso y queda en la bitácora y el historial de la cita). */
+export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) => {
+  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  const p = peticionDe(req);
+  const w: Record<string, () => Promise<unknown>> = {
+    estado: () => cambiarEstado(q, i, p),
+    flujo: () => flujo(q, i, p),
+    llamar: () => volverALlamar(q, i, p),
+  };
+  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await w[accion](), SIN_CACHE);
+});
