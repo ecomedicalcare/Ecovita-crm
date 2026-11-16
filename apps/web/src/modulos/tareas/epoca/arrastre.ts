@@ -9,17 +9,22 @@ import type { Partes } from './motor';
 
 export interface Manos {
   alAbrir: (t: Tarea, rect: DOMRect) => void;
-  alCrear: (fecha: string, hora: string | null, dur?: number) => void;
+  /** Crear: con `punto` (clic o dibujo en un hueco) sale el mini contenedor ahí mismo para escribir el nombre. */
+  alCrear: (fecha: string, hora: string | null, dur?: number, punto?: { x: number; y: number }) => void;
   alMover: (t: Tarea, fecha: string, hora: string | null | undefined, dur?: number) => Promise<unknown>;
+  /** Teclado sobre la tarea elegida: Espacio = hecha / reabrir, Supr = eliminar. */
+  alAccion: (t: Tarea, a: 'hecha' | 'eliminar') => void;
 }
 interface Ctx {
   P: Partes; V: Vista; L: Lienzo; o: Manos; cal: () => Cal; cam: () => Cam; arranca: () => void; enfoca: (x: number, y: number) => void; ponFoco: (f: { m: number; d: number }) => void;
   nivelActual: () => number; irNivel: (n: number) => void; acerca: (k: number) => void; pasoPeriodo: (k: number) => void; quieto: () => boolean; zS: Resorte;
   cuenta: (m: number, d: number) => number; mover: (dd: number) => void; mes: (k: number) => void; hoy: () => void; avisa: (s: string) => void; textoDia: () => string; foco: () => { m: number; d: number };
 }
-type Gesto = { modo: 'mover' | 'estirar' | 'crear'; hit: Hit | null; x0: number; y0: number; offY: number; activo: boolean; timer: number; clon: HTMLElement | null; globo: HTMLElement | null; rot: number; lx: number; borde: number; min0: number; dia: { m: number; d: number } };
+type Gesto = { modo: 'mover' | 'estirar' | 'crear'; hit: Hit | null; x0: number; y0: number; offY: number; activo: boolean; timer: number; clon: HTMLElement | null; globo: HTMLElement | null; rot: number; lx: number; ly: number; borde: number; min0: number; dia: { m: number; d: number } };
 const snap = (h: number) => Math.round(h * 4) / 4;
 const fechaDe = (cal: Cal, m: number, d: number) => `${cal.anio}-${dosd(m + 1)}-${dosd(d)}`;
+const hhmm = (h: number | null) => (h == null ? null : `${dosd(Math.floor(h))}:${dosd(Math.round((h % 1) * 60))}`);
+const masDias = (f: string, n: number) => { const d = new Date(`${f}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 export function conectarArrastre(X: Ctx) {
   const { P, V, L } = X, cv = P.cv;
@@ -79,6 +84,7 @@ export function conectarArrastre(X: Ctx) {
     let txt = '';
     if (g.modo === 'mover' && g.hit) {
       const e = g.hit.ev, dur = e.fin - (e.ini ?? e.fin - 0.5);
+      g.ly = cy;
       if (g.clon) { g.rot = X.quieto() ? 0 : clamp(g.rot * 0.7 + (cx - g.lx) * 0.5, -7, 7); g.lx = cx; Object.assign(g.clon.style, { left: `${cx - 24}px`, top: `${cy - g.offY}px`, rotate: `${g.rot}deg` }); }
       const f = bajo(V, cal, px, py, X.cam());
       if (!f.dentro) L.fant = null;
@@ -98,6 +104,7 @@ export function conectarArrastre(X: Ctx) {
       const min = Math.round((fin - (e.ini ?? H0)) * 60);
       txt = `Hasta las ${h12(fin)} · ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`}`;
     } else if (g.modo === 'crear') {
+      g.lx = cx; g.ly = cy;
       const h = horaEn(g.dia.m, g.dia.d, py) ?? g.min0, a = Math.min(h, g.min0), b = Math.max(h, g.min0) + 0.25;
       L.fant = { m: g.dia.m, d: g.dia.d, ini: a, fin: b, c: 0, bloq: false };
       txt = `Nueva tarea · ${h12(a)} – ${h12(b)}`;
@@ -114,8 +121,8 @@ export function conectarArrastre(X: Ctx) {
     const f = L.fant; L.fant = null; L.arrastrado = null; X.arranca();
     if (s.clon) { s.clon.classList.add(cancelar || !f ? 'is-vuelve' : 'is-suelta'); window.setTimeout(() => s.clon?.remove(), 260); }
     if (cancelar || !f || f.bloq || !s.activo) return;
-    const cal = X.cal(), fecha = fechaDe(cal, f.m, f.d), hh = (h: number | null) => (h == null ? null : `${dosd(Math.floor(h))}:${dosd(Math.round((h % 1) * 60))}`);
-    if (s.modo === 'crear') return X.o.alCrear(fecha, hh(f.ini), Math.round((f.fin - f.ini!) * 60));
+    const cal = X.cal(), fecha = fechaDe(cal, f.m, f.d), hh = hhmm;
+    if (s.modo === 'crear') return X.o.alCrear(fecha, hh(f.ini), Math.round((f.fin - f.ini!) * 60), { x: s.lx, y: s.ly });
     const e = s.hit!.ev;
     if (s.modo === 'estirar') { const dur = Math.round((f.fin - (e.ini ?? H0)) * 60); if (dur !== e.tarea.duracion) void X.o.alMover(e.tarea, e.tarea.fecha, undefined, dur); return; }
     const misma = fecha === e.tarea.fecha && f.ini === e.ini;
@@ -138,7 +145,7 @@ export function conectarArrastre(X: Ctx) {
     inicio = { ...p, t: performance.now() }; pinza = null;
     if (ev.button !== 0) return;
     const h = X.nivelActual() >= 1 ? hitEn(p.x, p.y) : null, tactil = ev.pointerType === 'touch';
-    const base = { x0: p.x, y0: p.y, activo: false, timer: 0, clon: null, globo: null, rot: 0, lx: ev.clientX, borde: 0, min0: 0 };
+    const base = { x0: p.x, y0: p.y, activo: false, timer: 0, clon: null, globo: null, rot: 0, lx: ev.clientX, ly: ev.clientY, borde: 0, min0: 0 };
     if (h && h.ev.tarea.puede_mover) {
       const estira = h.forma === 'bloque' && h.ev.ini != null && p.y > h.y + h.h - 8 && !tactil;
       g = { ...base, modo: estira ? 'estirar' : 'mover', hit: h, offY: p.y - h.y, dia: { m: h.m, d: h.d } };
@@ -175,7 +182,11 @@ export function conectarArrastre(X: Ctx) {
     if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.6 && dt < 700) { X.pasoPeriodo(dx < 0 ? 1 : -1); return; }
     if (Math.hypot(dx, dy) < 8 && dt < 700) {
       const h = hit ?? (X.nivelActual() >= 1 ? hitEn(p.x, p.y) : null);
-      if (h) { const r = cv.getBoundingClientRect(); X.o.alAbrir(h.ev.tarea, new DOMRect(r.left + h.x, r.top + h.y, h.w, h.h)); return; }
+      if (h) { L.sel = h.ev.id; X.arranca(); const r = cv.getBoundingClientRect(); X.o.alAbrir(h.ev.tarea, new DOMRect(r.left + h.x, r.top + h.y, h.w, h.h)); return; }
+      L.sel = null;
+      // en Semana / Día, un clic en un hueco crea la tarea ahí mismo (como el CRM); en el encabezado del día, baja un nivel
+      if (X.zS.x > 1.6) { const f = bajo(V, X.cal(), p.x, p.y, X.cam()), ini = f.dentro ? horaEn(f.m, f.d, p.y) : null;
+        if (ini != null) return X.o.alCrear(fechaDe(X.cal(), f.m, f.d), hhmm(ini), 30, { x: ev.clientX, y: ev.clientY }); }
       clic(p.x, p.y);
     }
   };
@@ -188,12 +199,34 @@ export function conectarArrastre(X: Ctx) {
     if (l === 0) X.irNivel(X.cuenta(f.m, f.d) ? 3 : 1); else if (l < 3) X.irNivel(l + 1);
     L.hover = null; P.lienzo.classList.remove('is-mano'); X.arranca();
   }
-  const doble = (ev: MouseEvent) => { // doble clic en un hueco: tarea nueva ese día (y a esa hora si se ve el bloque)
+  const doble = (ev: MouseEvent) => { // doble clic en un día del mes: tarea nueva ese día (en Semana / Día ya lo hace el clic)
+    if (X.zS.x > 1.6) return;
     const p = pos(ev), f = bajo(V, X.cal(), p.x, p.y, X.cam());
     if (!f.dentro || hitEn(p.x, p.y)) return;
-    const h = X.zS.x > 1.6 ? horaEn(f.m, f.d, p.y) : null;
-    X.o.alCrear(fechaDe(X.cal(), f.m, f.d), h == null ? null : `${dosd(Math.floor(h))}:${dosd(Math.round((h % 1) * 60))}`);
+    X.o.alCrear(fechaDe(X.cal(), f.m, f.d), null, 30, { x: ev.clientX, y: ev.clientY });
   };
+  /* ── arrastrar desde fuera (la bandeja): el fantasma y el globo los pinta el calendario ── */
+  let ext: { fecha: string; hora: string | null } | null = null;
+  const externo = {
+    mueve(cx: number, cy: number, c: number, dur: number) {
+      const r = cv.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+      ext = null; L.fant = null;
+      if (px >= 0 && py >= 0 && px <= r.width && py <= r.height && X.nivelActual() >= 1) {
+        const f = bajo(V, X.cal(), px, py, X.cam());
+        if (f.dentro) {
+          const ini = X.zS.x > 1.6 ? horaEn(f.m, f.d, py) : null;
+          L.fant = { m: f.m, d: f.d, ini, fin: (ini ?? 0) + dur / 60, c, bloq: false };
+          ext = { fecha: fechaDe(X.cal(), f.m, f.d), hora: hhmm(ini) };
+        }
+      }
+      X.arranca();
+      if (!ext) return null;
+      const wd = (X.cal().prim[L.fant!.m]! + L.fant!.d - 1) % 7, ini = L.fant!.ini;
+      return `${DIAS_C[wd]} ${L.fant!.d} ${MESES_C[L.fant!.m]} · ${ini == null ? 'sin hora' : `${h12(ini)} – ${h12(ini + dur / 60)}`}`;
+    },
+    suelta() { const r = ext; ext = null; L.fant = null; X.arranca(); return r; },
+  };
+
   const cancelar = () => { punteros.clear(); pinza = null; inicio = null; if (g) terminar(true); };
   const fuera = () => { if (L.hover) { L.hover = null; P.lienzo.classList.remove('is-mano'); X.arranca(); } };
 
@@ -202,6 +235,22 @@ export function conectarArrastre(X: Ctx) {
     if (ev.key === 'Escape' && g?.activo) { ev.preventDefault(); ev.stopPropagation(); terminar(true); return; }
     if (ev.target !== cv || ev.altKey || ev.ctrlKey || ev.metaKey) return;
     const k = ev.key; let ok = true;
+    const e = L.sel == null ? null : L.dias.flat().flatMap((d) => d.ev).find((x) => x.id === L.sel) ?? null;
+    if (e && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' ', 'Delete', 'Backspace', 'Escape'].includes(k)) {
+      ev.preventDefault(); ev.stopPropagation();
+      const t = e.tarea;
+      if (k === 'Escape') { L.sel = null; X.arranca(); return; }
+      if (k === 'Enter') { X.o.alAbrir(t, cv.getBoundingClientRect()); return; }
+      if (k === ' ') return X.o.alAccion(t, 'hecha');
+      if (k === 'Delete' || k === 'Backspace') return X.o.alAccion(t, 'eliminar');
+      if (!t.puede_mover) return X.avisa('No puedes mover esta tarea.');
+      if (k === 'ArrowLeft' || k === 'ArrowRight') { void X.o.alMover(t, masDias(t.fecha, k === 'ArrowLeft' ? -1 : 1), undefined); return; }
+      const paso = k === 'ArrowUp' ? -0.25 : 0.25;
+      if (ev.shiftKey) { const dur = clamp((t.duracion || 30) + paso * 60, 15, 600); void X.o.alMover(t, t.fecha, undefined, dur); return; }
+      if (e.ini == null) return X.avisa('Esta tarea no tiene hora: arrástrala a una hora o ábrela.');
+      void X.o.alMover(t, t.fecha, hhmm(clamp(e.ini + paso, H0, H1 - 0.25)));
+      return;
+    }
     L.teclado = true;
     if (k === 'ArrowLeft') X.mover(-1); else if (k === 'ArrowRight') X.mover(1); else if (k === 'ArrowUp') X.mover(-7); else if (k === 'ArrowDown') X.mover(7);
     else if (k === 'PageUp') X.mes(-1); else if (k === 'PageDown') X.mes(1); else if (k === 'Home') X.hoy();
@@ -216,9 +265,9 @@ export function conectarArrastre(X: Ctx) {
   cv.addEventListener('pointerdown', abajo); cv.addEventListener('pointermove', mueve); cv.addEventListener('pointerup', suelta);
   cv.addEventListener('pointercancel', cancelar); cv.addEventListener('pointerleave', fuera); cv.addEventListener('dblclick', doble);
   cv.addEventListener('focus', foco); cv.addEventListener('blur', blur); window.addEventListener('keydown', tecla, true);
-  return () => {
+  return { externo, desconectar: () => {
     cv.removeEventListener('wheel', rueda); cv.removeEventListener('pointerdown', abajo); cv.removeEventListener('pointermove', mueve); cv.removeEventListener('pointerup', suelta);
     cv.removeEventListener('pointercancel', cancelar); cv.removeEventListener('pointerleave', fuera); cv.removeEventListener('dblclick', doble);
     cv.removeEventListener('focus', foco); cv.removeEventListener('blur', blur); window.removeEventListener('keydown', tecla, true); cancelar();
-  };
+  } };
 }

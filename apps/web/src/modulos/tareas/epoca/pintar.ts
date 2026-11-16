@@ -2,7 +2,7 @@
    en pantalla y las tres formas se funden sin saltos: PUNTO (celda pequeña), BARRA con título (celda ancha) y BLOQUE en su
    hora (celda alta). Las tareas sin hora van en una franja arriba del bloque. Guarda dónde quedó cada tarea (para tocarla
    y arrastrarla) y pinta el fantasma del arrastre. */
-import { CH, CW, H0, H1, HH, INI, MESES, MH, MW, DIAS_C, DIAS_L, TIT, bloque, cap, celdaDe, clamp, dosd, h12, hora, izq, der, lerp, mezcla, plural, suave, type Cal, type Cam, type Dia, type Ev, type Resorte, type Vista } from './plano';
+import { CH, CW, H0, H1, HH, INI, MESES, MH, MW, DIAS_C, DIAS_L, TIT, bloque, cap, celdaDe, clamp, h12, hEje, izq, der, lerp, mezcla, plural, suave, type Cal, type Cam, type Dia, type Ev, type Resorte, type Vista } from './plano';
 
 export interface Colores { [k: string]: string | Cat[]; cat: Cat[] }
 export interface Cat { f: number[]; t: string; p: number[]; ps: string }
@@ -11,7 +11,7 @@ export interface Fantasma { m: number; d: number; ini: number | null; fin: numbe
 export interface Lienzo {
   ctx: CanvasRenderingContext2D; V: Vista; cal: Cal; dias: Dia[][]; C: Colores; z: number; cam: Cam; foco: { m: number; d: number };
   hover: { m: number; d: number } | null; teclado: boolean; catS: Resorte[]; mesS: Resorte[]; hoy: { m: number; d: number } | null; ahora: number;
-  hits: Hit[]; fant: Fantasma | null; arrastrado: number | null; sans: string; num: string;
+  hits: Hit[]; fant: Fantasma | null; arrastrado: number | null; sel: number | null; sans: string; num: string;
 }
 const col = (L: Lienzo, k: string) => L.C[k] as string;
 
@@ -56,6 +56,7 @@ function pintaEventos(L: Lienzo, dia: Dia, x: number, y: number, w: number, h: n
     ctx.globalAlpha = clamp(aa, 0, 1); ctx.fillStyle = mezcla(cat.p, cat.f, u1);
     rr(ctx, r.x, r.y, r.w, r.h, rad); ctx.fill();
     if (u2 > 0.2 && r.w > 14) { ctx.globalAlpha = clamp(aa * u2, 0, 1); ctx.fillStyle = cat.ps; rr(ctx, r.x, r.y + 3, 3, r.h - 6, 1.5); ctx.fill(); } // el filo de color
+    if (L.sel === e.id && u1 > 0.5) { ctx.globalAlpha = 1; ctx.strokeStyle = col(L, 'acento'); ctx.lineWidth = 2; rr(ctx, r.x - 1.5, r.y - 1.5, r.w + 3, r.h + 3, rad + 1.5); ctx.stroke(); } // la elegida
     const ta = suave(0.5, 0.92, u1) * clamp((r.w - 38) / 26, 0, 1) * clamp((r.h - 9) / 5, 0, 1);
     if (ta > 0.02) {
       ctx.save(); rr(ctx, r.x, r.y, r.w, r.h, rad); ctx.clip();
@@ -74,7 +75,7 @@ function pintaEventos(L: Lienzo, dia: Dia, x: number, y: number, w: number, h: n
       }
       if (ancho) { // en el día, lo secundario va a la derecha
         ctx.globalAlpha = clamp(aa * grande, 0, 1) * 0.8; ctx.textAlign = 'right'; ctx.font = fuente(L, 400, 12.5, L.num);
-        ctx.fillText(`${doble || e.ini == null ? '' : `${hora(e.ini)} – ${hora(e.fin)}   `}${e.lugar}`, r.x + r.w - 14, ty);
+        ctx.fillText(`${doble || e.ini == null ? '' : `${h12(e.ini)} – ${h12(e.fin)}   `}${e.lugar}`, r.x + r.w - 14, ty);
         ctx.textAlign = 'left';
       }
       ctx.restore();
@@ -189,7 +190,7 @@ export function dibuja(L: Lienzo) {
   if (ga > 0.02) { // el eje de las horas
     const { hdr, span } = geom(CW * c.sx, fh), estrecho = izq(V) < 50;
     ctx.globalAlpha = ga; ctx.fillStyle = col(L, 'tenue'); ctx.font = fuente(L, 400, 11, L.num); ctx.textAlign = 'right';
-    for (let k = 0; k <= H1 - H0; k++) { const yy = fy + hdr + (k / (H1 - H0)) * span; if (yy > 6 && yy < V.Vh - 4) ctx.fillText(estrecho ? String(H0 + k) : `${dosd(H0 + k)}:00`, izq(V) - 10, yy + 4); }
+    for (let k = 0; k <= H1 - H0; k++) { const yy = fy + hdr + (k / (H1 - H0)) * span; if (yy > 6 && yy < V.Vh - 4) ctx.fillText(hEje(H0 + k, estrecho), izq(V) - 10, yy + 4); }
     const ys = fy + hdr - 14; if (ys > 6) ctx.fillText(estrecho ? '—' : 'Sin hora', izq(V) - 10, ys);
     ctx.textAlign = 'left'; ctx.globalAlpha = 1;
   }

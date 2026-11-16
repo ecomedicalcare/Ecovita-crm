@@ -8,9 +8,9 @@ import { CLAVE_USUARIOS, enviar, pacientes, usuarios, type PacienteBusca } from 
  * Nueva tarea / editar tarea (modal de agenda-tareas.js): título, fecha, hora (o sin hora) y duración, prioridad,
  * categoría, repetición, asignar a alguien o «para todo el equipo», paciente vinculado y notas. Ctrl+Enter guarda.
  */
-export interface PedidoTarea { tarea?: Tarea; fecha?: string; hora?: string | null; duracion?: number }
+export interface PedidoTarea { tarea?: Tarea; fecha?: string; hora?: string | null; duracion?: number; titulo?: string }
 const vacio = (p: PedidoTarea) => ({
-  titulo: p.tarea?.titulo ?? '', fecha: p.tarea?.fecha ?? p.fecha ?? '', hora: p.tarea?.hora ?? p.hora ?? '', duracion: String(p.tarea?.duracion ?? p.duracion ?? 30),
+  titulo: p.tarea?.titulo ?? p.titulo ?? '', fecha: p.tarea?.fecha ?? p.fecha ?? '', hora: p.tarea?.hora ?? p.hora ?? '', duracion: String(p.tarea?.duracion ?? p.duracion ?? 30),
   prioridad: p.tarea?.prioridad ?? 'normal', categoria: p.tarea?.categoria ?? 'general', repetir: p.tarea?.repetir ?? 'no', compartida: p.tarea?.compartida ?? false,
   asignado_a: p.tarea?.asignado_a ?? 0, paciente_id: p.tarea?.paciente_id ?? 0, paciente: p.tarea?.paciente ?? '', descripcion: p.tarea?.descripcion ?? '',
 });
