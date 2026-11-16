@@ -72,3 +72,10 @@
 - [x] Bandeja fija al lado (Vencidas, Hoy, Sin hora, Hechas): marcar hecha y arrastrar una tarea al calendario.
 - [x] Teclado del CRM sobre la tarea elegida: ← → día · ↑ ↓ 15 min · Mayús+↑ ↓ duración · Intro abrir · Espacio hecha ·
       Supr eliminar · T hoy · N nueva.
+
+## tareas-3 (pedido de Carlos: la piel de Semana de Moxen, como el tareas.php del CRM)
+- [x] Al acercarse a Semana / Día las celdas se juntan en una rejilla continua sobre la tarjeta (sin cajitas separadas):
+      línea entre días, fin de semana rayado, columna de hoy teñida con el acento.
+- [x] Cabecera de cada día como semana.css: «LUN» pequeño y espaciado, el número grande y hoy en su píldora de acento.
+- [x] Tareas con sombra tintada de su categoría; la hora de «ahora» en su píldora sobre el eje de horas (12 h).
+- [x] Año y Mes conservan su aspecto; el zoom continuo (rueda, pellizco, teclado) y todas las funciones siguen igual.
