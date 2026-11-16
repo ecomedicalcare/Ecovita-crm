@@ -37,7 +37,6 @@ export const enCrm = {
   cita: (id: number) => urlCrm(`agenda.php?cita=${id}`)!,
   nueva: (fecha?: string, hora?: string) => urlCrm(`agenda.php?nueva=1${fecha ? `&fecha=${fecha}` : ''}${hora ? `&hora=${hora}` : ''}`)!,
   tv: () => urlCrm('agenda-tv.php')!,
-  tareas: () => urlCrm('tareas.php')!,
 };
 
 /* ── Ronda agenda-2: crear / editar / mover, disponibilidad, huecos, pacientes y lista de espera ── */

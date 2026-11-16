@@ -106,7 +106,8 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [x] **Interruptor «Envíos automáticos de Ecognia» APAGADO hasta el corte** (decisión de Carlos): mientras el CRM PHP siga en
   uso, sus tareas programadas envían. Los avisos ligados a una acción hecha en Ecognia sí salen (el CRM no los repite)
 - [ ] Resumen diario al administrador y cierre de caja automático: agenda-4c
-- [ ] agenda-4b: pantalla TV de la sala y Tareas · agenda-4c: estudios PACS al completar, cierre automático
+- [x] Tareas → módulo propio ([tareas.md](tareas.md)); «⋯ Más › Tareas» y el aviso de tareas ya están en Ecognia
+- [ ] agenda-4b: pantalla TV de la sala · agenda-4c: estudios PACS al completar, cierre automático
 
 ### Día del corte (avisos)
 1. Apagar las tareas programadas del CRM PHP (`cron-recordatorios-agenda.php`, `cron-recordatorios.php`).

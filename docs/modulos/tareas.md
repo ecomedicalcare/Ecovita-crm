@@ -1,0 +1,62 @@
+# Tareas (`tareas`)
+
+## Origen en el CRM PHP
+- **Sección en MAPA-CRM.md:** tareas
+- **Archivos:** `tareas.php`, `agenda-tareas-actions.php` (19 acciones), `assets/js/tareas.js`, `assets/js/agenda-tareas.js`,
+  `assets/js/tareas-aviso.js`, `assets/css/components/tareas.css`, `tareas-aviso.css`
+- **Tablas (PostgreSQL):** `agenda.tareas`, `clinico.pacientes`, `seguridad.usuarios`
+- **Permisos:** `puede_ver_tareas` (entrar), `puede_ver_tareas_equipo` (vista «Todo el equipo»); editar/eliminar: quien la
+  creó o el superadmin; completar: además la persona asignada, el equipo y las compartidas; mover: creador, asignada, equipo
+
+## Destino en Ecognia
+| Parte | Archivo(s) |
+|---|---|
+| Tipos | `packages/shared/src/tareas.ts` |
+| Reglas y SQL común | `apps/api/src/modulos/tareas/comun.ts` |
+| Lecturas | `apps/api/src/modulos/tareas/leer.ts` (listar, obtener, resumen, usuarios, pacientes), `bandeja.ts` (bandeja, aviso) |
+| Escrituras | `apps/api/src/modulos/tareas/escribir.ts` (guardar, completar, mover, renombrar, eliminar, restaurar) |
+| Endpoints | `apps/api/src/app/api/tareas/[accion]/route.ts` (`conAuth('puede_ver_tareas')`) |
+| Pantalla | `apps/web/src/modulos/tareas/` (`PaginaTareas`, `Bandeja`, `ModalTarea`, `AvisoTareas`, `epoca/*`) |
+| Estilos | `kit/estilos/ecovita/tareas.css` (calendario Época), `tareas-2.css` (clon, bandeja, formulario, aviso) |
+
+## Reestructuración
+- **Calendario «Época»** (pedido de Carlos, basado en Época de Moxen, con su licencia de uso): Año → Mes → Semana → Día
+  en una sola superficie con zoom continuo (rueda, pellizco, teclado, selector con pastilla que sigue el zoom, clic en un
+  día para bajar, deslizar o rueda lateral para cambiar de período). Las tareas se condensan de bloques a barras y puntos.
+  Las seis categorías son filtros. Claro y oscuro, y el acento del módulo sale de Personalizar (`--ck-acc`).
+- **Arrastre de la Agenda** dentro de Época: mover (otro día, otra hora o a «sin hora»), estirar la duración desde el
+  borde de abajo, dibujar una tarea nueva arrastrando en un hueco, doble clic para crear; clon inclinado, globo con día y
+  hora, fantasma, Esc cancela, sostener en el borde pasa al período siguiente, «Deshacer» en el aviso. En táctil:
+  mantener presionado y arrastrar.
+- **Bandeja** (antes la columna de `tareas.php`) → panel lateral que se abre desde los números de la cabecera o el botón
+  «Bandeja»; estados en `PestanasGoo`.
+- **Aviso de la Agenda** (`tareas-aviso.js`) → tarjeta abajo a la derecha en la Agenda; «Tareas» del menú «⋯» de la Agenda
+  ya abre este módulo (antes abría el CRM).
+
+## Lista de paridad
+### Pantallas
+- [x] Calendario con vistas Año / Mes / Semana / Día (nuevo, pedido de Carlos)
+- [x] Vistas de quién: a mi cargo, mías y compartidas, asignadas a mí, que delegué, todo el equipo (con permiso)
+- [x] Resumen: para hoy, vencidas, esta semana, hechas hoy (cada uno abre la bandeja)
+- [x] Bandeja por estado: vencidas, hoy, próximas, sin hora, hechas (90 días), todas; búsqueda (título, nota, paciente);
+      persona en «equipo» (con sus pendientes y vencidas); páginas de 40
+- [x] Aviso en la Agenda: tres primeras de hoy y vencidas, marcar hecha, «Más tarde» (pastilla que late, recordada el día),
+      «Abrir Tareas»; se refresca cada 2 minutos
+
+### Acciones (`agenda-tareas-actions.php`)
+- [x] `listar` (rango; el año del calendario) · `obtener` · `resumen` · `usuarios` · `pacientes` (buscar para vincular)
+- [x] `bandeja` · `hoy` · `vencidas` · `proximas` · `sinhora` · `completadas` (estados de la bandeja) · `aviso`
+- [x] `guardar` (crear / editar: título, fecha, hora o sin hora, duración, prioridad, categoría, repetir, asignar o
+      «para todo el equipo», paciente, notas) · `toggle` → `completar` (con la siguiente si se repite, sin duplicarla)
+- [x] `mover` (día, hora, duración) con Deshacer · `renombrar` · `eliminar` (a la papelera, con Deshacer) · `restaurar`
+- [ ] `paciente` (ficha corta del paciente vinculado dentro de la tarea): hoy se ve su nombre; la ficha llega con la
+      reestructuración de Pacientes
+
+### Validaciones y reglas
+- [x] Título y fecha obligatorios; duración 15–720 min en pasos de 5; categorías y prioridades cerradas
+- [x] Permisos de editar / completar / mover revisados en el servidor (no solo en la pantalla); toda escritura en la bitácora
+- [x] Borrado lógico (`deleted_at`); la repetición crea la siguiente una sola vez
+
+## Corregido respecto al PHP
+- La bandeja y el calendario comparten la misma lista; al escribir se refresca todo (antes había que recargar).
+- Completar desde el aviso o la bandeja ofrece «Deshacer».
