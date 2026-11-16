@@ -8,6 +8,7 @@ import { diaCorto, h12, hhmm } from '../util';
  *   dónde cae; al soltar aterriza con resorte y un destello. Fuera del horario o en un día cerrado el fantasma se pone rojo.
  * · Estirar: el borde de abajo cambia la duración. · Dibujar: arrastrar en un espacio vacío marca el rango de una cita nueva.
  * · Celular: mantener presionado y arrastrar. · Esc cancela. · Cerca del borde, la rejilla se desplaza sola.
+ * · Zafacón: mientras se mueve una cita aparece abajo a la derecha; soltarla encima la manda a la papelera.
  */
 export interface ColInfo { clave: string; fecha: string; medico?: number | null; inactiva?: boolean }
 export interface Fant { col: string; min: number; dur: number; bloq: boolean; txt: string }
@@ -15,11 +16,13 @@ interface Opc {
   ini: number; finM: number; slot: number; px: number; columnas: ColInfo[];
   mover?: (c: CitaAgenda, fecha: string, hora: string, medico: number | null, dur?: number) => Promise<boolean> | void;
   crear?: (fecha: string, hora: string, medico: number | null, dur?: number) => void;
+  /** Soltar la cita sobre el zafacón: a la papelera. */
+  papelera?: (c: CitaAgenda) => void;
 }
 type Modo = 'mover' | 'estirar' | 'crear';
 interface Estado {
   modo: Modo; c: CitaAgenda | null; el: HTMLElement | null; x0: number; y0: number; offX: number; offY: number; min0: number; col0: string;
-  activo: boolean; timer: number; lastX: number; rot: number; clon: HTMLElement | null; globo: HTMLElement | null; fant: Fant | null; tactil: boolean;
+  activo: boolean; timer: number; lastX: number; rot: number; clon: HTMLElement | null; globo: HTMLElement | null; fant: Fant | null; tactil: boolean; zafa: boolean;
 }
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const durTxt = (d: number) => (d < 60 ? `${d} min` : d % 60 ? `${Math.floor(d / 60)} h ${d % 60} min` : `${d / 60} h`);
@@ -53,7 +56,8 @@ export function useArrastre(o: Opc) {
     const s = st.current;
     window.clearTimeout(s?.timer);
     s?.globo?.remove();
-    document.documentElement.classList.remove('ag-arr-agarra', 'ag-arr-estira', 'ag-arr-crea');
+    document.documentElement.classList.remove('ag-arr-agarra', 'ag-arr-estira', 'ag-arr-crea', 'ag-arr-zafa');
+    document.querySelector('.ag-zafa')?.classList.remove('is-blanco');
     st.current = null;
     setFant(null);
   }, []);
@@ -90,6 +94,7 @@ export function useArrastre(o: Opc) {
       requestAnimationFrame(() => k.classList.add('is-alzada'));
       s.clon = k;
       setHueco(s.c.id);
+      if (opc.current.papelera) document.documentElement.classList.add('ag-arr-zafa');
     }
   };
 
@@ -112,7 +117,11 @@ export function useArrastre(o: Opc) {
       s.lastX = x;
       Object.assign(s.clon.style, { left: `${x - s.offX}px`, top: `${y - s.offY}px` });
       s.clon.style.rotate = `${s.rot}deg`;
-      const col = colEn(x);
+      const z = opc.current.papelera ? document.querySelector<HTMLElement>('.ag-zafa')?.getBoundingClientRect() : null;
+      s.zafa = !!z && x >= z.left - 12 && x <= z.right + 12 && y >= z.top - 12 && y <= z.bottom + 12;
+      document.querySelector('.ag-zafa')?.classList.toggle('is-blanco', s.zafa);
+      s.clon.classList.toggle('is-zafa', s.zafa);
+      const col = s.zafa ? null : colEn(x);
       if (col) {
         const min = minDe(y - s.offY, col.r.top);
         const dur = Math.max(15, s.c.duracion);
@@ -134,7 +143,11 @@ export function useArrastre(o: Opc) {
     }
     s.fant = f;
     setFant(f);
-    if (s.globo) {
+    if (s.globo && s.zafa) {
+      const z = document.querySelector<HTMLElement>('.ag-zafa')!.getBoundingClientRect();
+      s.globo.hidden = false; s.globo.textContent = 'Suelta para enviarla a la papelera'; s.globo.classList.add('is-bloq');
+      Object.assign(s.globo.style, { left: `${Math.min(z.left + z.width / 2, innerWidth - 130)}px`, top: `${z.top - 10}px` });
+    } else if (s.globo) {
       s.globo.hidden = !f;
       if (f) { s.globo.textContent = f.txt; s.globo.classList.toggle('is-bloq', f.bloq); Object.assign(s.globo.style, { left: `${x}px`, top: `${(s.clon ? s.clon.getBoundingClientRect().top : y) - 4}px` }); }
     }
@@ -150,6 +163,15 @@ export function useArrastre(o: Opc) {
     const destino = fantEl?.getBoundingClientRect();
     limpiar();
     if (!s.activo) return;
+    if (s.zafa && c && clon && !cancelar) { // cae dentro del zafacón
+      const z = document.querySelector<HTMLElement>('.ag-zafa')?.getBoundingClientRect(), r = clon.getBoundingClientRect();
+      const fin = () => { clon.remove(); setHueco(null); opc.current.papelera?.(c); };
+      if (!z || quieto()) return fin();
+      clon.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${z.left + z.width / 2 - (r.left + r.width / 2)}px, ${z.top + z.height / 2 - (r.top + r.height / 2)}px) scale(.12)`, opacity: 0.2 }],
+        { duration: 380, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished.then(fin, fin);
+      document.querySelector('.ag-zafa')?.animate([{ transform: 'scale(1.15)' }, { transform: 'scale(1.32)' }, { transform: 'scale(1)' }], { duration: 520, delay: 300, easing: 'ease-out' });
+      return;
+    }
     const col = f && opc.current.columnas.find((x) => x.clave === f.col);
     const vale = !cancelar && f && col && !f.bloq;
     if (s.modo === 'crear') { if (vale) opc.current.crear?.(col.fecha, hhmm(f.min), col.medico ?? null, f.dur); return; }
@@ -188,7 +210,7 @@ export function useArrastre(o: Opc) {
     const tactil = e.pointerType === 'touch';
     if (modo === 'crear' && tactil) return; // en táctil se agenda con un toque en el hueco
     st.current = { modo, c, el, x0: e.clientX, y0: e.clientY, offX: r ? e.clientX - r.left : 0, offY: r ? e.clientY - r.top : 0, min0, col0: col.clave,
-      activo: false, timer: 0, lastX: e.clientX, rot: 0, clon: null, globo: null, fant: null, tactil };
+      activo: false, timer: 0, lastX: e.clientX, rot: 0, clon: null, globo: null, fant: null, tactil, zafa: false };
     if (modo === 'estirar') { e.stopPropagation(); activar(st.current); }
     else if (tactil) st.current.timer = window.setTimeout(() => { if (st.current && !st.current.activo) { activar(st.current); mover(e.clientX, e.clientY); } }, 380);
   };

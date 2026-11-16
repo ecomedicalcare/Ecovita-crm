@@ -62,3 +62,14 @@ export function estadoVisible(c: Pick<CitaAgenda, 'estado' | 'hora_llegada' | 'h
   }
   return (c.estado in ESTADOS_VISIBLES ? c.estado : 'pendiente') as EstadoVisible;
 }
+
+/** Resumen de un rango (año, mes, semana o día): estados, facturado, cobros por método, pendiente y lo más rentable. */
+export interface ResumenAgenda {
+  desde: string; hasta: string;
+  por_estado: { pendiente: number; confirmada: number; completada: number; cancelada: number; no_show: number };
+  facturado: number; citas_con_costo: number; promedio: number; cobrado: number; cobradas: number; pendiente_cobro: number; por_cobrar: number; perdido: number;
+  por_metodo: { metodo: string; n: number; total: number }[];
+  estudios: { nombre: string; n: number; ingreso: number }[];
+  estudio_frecuente: { nombre: string; n: number } | null;
+  medico_top: { nombre: string; n: number; ingreso: number } | null;
+}

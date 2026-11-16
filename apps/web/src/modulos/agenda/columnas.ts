@@ -10,7 +10,7 @@ export function columnasDe(vista: string, fe: string, hoy: string, citas: CitaAg
     return Array.from({ length: 7 }, (_, i) => sumar(lunes(fe), i)).map((d) => {
       const h = horarioDe(d, op.horarios);
       const titulo = createElement('button', { type: 'button', className: 'ag-rej__dlink', onClick: () => irDia(d) }, `${NOMBRES_DIA[diaIso(d) - 1]} `, createElement('b', null, Number(d.slice(8))));
-      return { clave: d, fecha: d, titulo, sub: fest[d], citas: por.get(d) ?? [], esHoy: d === hoy, inactiva: !h.laborable || !!fest[d], rango: [h.inicio, h.fin], pausa: h.pausa };
+      return { clave: d, fecha: d, titulo, sub: fest[d], citas: por.get(d) ?? [], esHoy: d === hoy, inactiva: !h.laborable || !!fest[d], marca: fest[d] ? 'festivo' as const : !h.laborable ? 'nolab' as const : undefined, rango: [h.inicio, h.fin], pausa: h.pausa };
     });
   }
   if (vista === 'medicos') {
@@ -29,5 +29,5 @@ export function columnasDe(vista: string, fe: string, hoy: string, citas: CitaAg
     return cols;
   }
   const h = horarioDe(fe, op.horarios);
-  return [{ clave: fe, fecha: fe, titulo: diaCorto(fe), sub: fest[fe], citas, esHoy: fe === hoy, inactiva: !h.laborable || !!fest[fe], rango: [h.inicio, h.fin], pausa: h.pausa }];
+  return [{ clave: fe, fecha: fe, titulo: diaCorto(fe), sub: fest[fe], citas, esHoy: fe === hoy, inactiva: !h.laborable || !!fest[fe], marca: fest[fe] ? 'festivo' : !h.laborable ? 'nolab' : undefined, rango: [h.inicio, h.fin], pausa: h.pausa }];
 }

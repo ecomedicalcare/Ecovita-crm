@@ -1,4 +1,4 @@
-import type { AnioAgenda, DetalleCita, EventosAgenda, KpisAgenda, OpcionesAgenda } from '@ecovita/shared';
+import type { AnioAgenda, DetalleCita, EventosAgenda, KpisAgenda, OpcionesAgenda, ResumenAgenda } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { urlCrm } from '@/lib/crm';
@@ -17,6 +17,8 @@ export const claveEventos = (vista: string, fecha: string, f: FiltrosAgenda, des
 export const eventos = (clave: string) => api<EventosAgenda>(clave);
 export const CLAVE_KPIS = `${B}kpis`;
 export const kpis = () => api<KpisAgenda>(CLAVE_KPIS);
+export const claveResumen = (desde: string, hasta: string, medico = 0) => `${B}resumen?${qs({ desde, hasta, medico })}`;
+export const resumen = (clave: string) => api<ResumenAgenda>(clave);
 export const claveAnio = (y: number) => `${B}anio?year=${y}`;
 export const anio = (y: number) => api<AnioAgenda>(claveAnio(y));
 export const claveCita = (id: number) => `${B}cita?id=${id}`;

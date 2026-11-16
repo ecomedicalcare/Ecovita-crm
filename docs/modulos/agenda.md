@@ -147,3 +147,17 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - **Pendiente:** la foto de la receta (`imagen_receta`) se sube cuando esté el almacenamiento de archivos; los avisos al crear
   (correo / WhatsApp) llegan con los recordatorios (agenda-4).
 - Completar una cita con costo sin cobrar pregunta: completar sin cobrar o ir a cobrar (el cobro con asiento llega en agenda-3).
+
+## agenda-5a (pedido de Carlos tras revisar en producción)
+- [x] Vista Año como el CRM: «Calendario anual 2026» con ‹ ›, citas del año, citas del mes en curso y lo generado (en vivo,
+      cada minuto); meses con inclinación 3D y brillo, mes en curso destacado, días que se levantan al pasar, puntos de
+      estado, feriados y no laborables; «Resumen del año» (dona de estados, ingresos con métodos de pago y pendiente por
+      cobrar, estudio más facturado y más frecuente, médico con más ingresos). API `resumen?desde&hasta`.
+- [x] Bloques de cita: burbuja con la inicial del médico (su color); en Día, filas más altas con estudio, costo, médico,
+      cobro (método o «por cobrar»), origen y asiento; al pasar el puntero se levantan con su sombra.
+- [x] Feriados y días no laborables en Mes, Semana, Día y Año.
+- [x] Pie interactivo (`#agLeyenda`): citas de la vista, barra por estado, chips con su número que resaltan (pasar) o
+      fijan (clic) esas citas en el calendario; Festivo y No laborable resaltan esos días.
+- [x] Zafacón: aparece grande al arrastrar una cita y se abre la tapa; al soltarla cae dentro y va a la papelera (con
+      confirmación). Mejora: siempre a mano en pequeño; al tocarlo lista las citas borradas hoy y se sacan con «Sacar».
+      API `papelera_hoy`.
