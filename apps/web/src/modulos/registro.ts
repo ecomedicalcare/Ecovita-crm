@@ -104,6 +104,13 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./agenda/PaginaAgenda'), 'PaginaAgenda'),
   },
   {
+    // Tareas (tareas.php): calendario «Época» Año ↔ Mes ↔ Semana ↔ Día con zoom continuo y arrastre
+    clave: 'tareas',
+    ruta: '/tareas',
+    permiso: 'puede_ver_tareas',
+    Pagina: cargar(() => import('./tareas/PaginaTareas'), 'PaginaTareas'),
+  },
+  {
     // Historia clínica (historia-clinica.php): pulso, atención de hoy y expedientes; el expediente en /historia-clinica/:id
     clave: 'historia_clinica',
     ruta: '/historia-clinica',

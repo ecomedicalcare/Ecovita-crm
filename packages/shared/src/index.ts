@@ -15,3 +15,4 @@ export * from './pacientes-impresion.js';
 export * from './medicos.js';
 export * from './historia.js';
 export * from './agenda.js';
+export * from './tareas.js';

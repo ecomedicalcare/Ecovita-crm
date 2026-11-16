@@ -14,6 +14,7 @@ import { Tarjeta, type Rapida } from './Tarjeta';
 import { ModalCobro, type PedidoCobro } from './cobro/ModalCobro';
 import { PanelCierre } from './cierre/PanelCierre';
 import { PanelAvisos } from './avisos/PanelAvisos';
+import { AvisoTareas } from '../tareas/AvisoTareas';
 import { columnasDe } from './columnas';
 import { diaCorto, etiquetaPeriodo, horarioDe, mover, vis } from './util';
 import { Anio, Mes } from './vistas/Mes';
@@ -84,7 +85,7 @@ export function PaginaAgenda() {
   }, [vista, fe, hoy, cambiarVista, setFecha]);
 
   const mas = (b: HTMLElement) => abrirMenu(b, [
-    op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', href: api.enCrm.tareas(), target: '_blank' },
+    op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', fn: () => navegar('/tareas') },
     '-',
     { ico: 'chart-column', txt: 'Estadísticas y reporte anual', href: api.enCrm.agenda(), target: '_blank' },
     { ico: 'download', txt: 'Exportar o imprimir', href: api.enCrm.agenda(), target: '_blank' },
@@ -150,6 +151,7 @@ export function PaginaAgenda() {
       }} />}
       <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
       {op && <PanelCierre abierto={cierreAb} op={op} onCerrar={() => setCierreAb(false)} />}
+      {op?.perm.tareas && <AvisoTareas />}
       {op && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}
       {op && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}
     </div>
