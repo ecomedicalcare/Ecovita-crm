@@ -161,3 +161,14 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [x] Zafacón: aparece grande al arrastrar una cita y se abre la tapa; al soltarla cae dentro y va a la papelera (con
       confirmación). Mejora: siempre a mano en pequeño; al tocarlo lista las citas borradas hoy y se sacan con «Sacar».
       API `papelera_hoy`.
+
+## agenda-5b
+- [x] Recibo de cierre completo en el panel lateral (agenda-cierre.js): períodos con ‹ Hoy ›, totales que cuentan hacia
+      arriba y contra el período anterior, barra por método que filtra, bancos, gráfica por día o mes que entra al
+      período, filtros y formato (monto por paciente, lista o desglose, nombres, elegir pacientes, ticket o carta),
+      vista previa del recibo en vivo, copiar resumen, abrir e imprimir. Abre en el período de la vista que miras.
+- [x] Cierre automático (hora, con montos, «este equipo es la caja»): guarda en `cierre_auto*` (permiso Configurar) e
+      imprime solo el cierre del día una vez, con la Agenda abierta en la caja.
+- [x] Botón «Resumen» (antes «Resumen del mes»): de la vista actual, emergente con resorte y cuatro tarjetas 3D que giran:
+      facturado + métodos + pendiente por cobrar · completadas / canceladas / no vinieron · estudio más rentable ·
+      médico con más ingresos y ticket promedio.

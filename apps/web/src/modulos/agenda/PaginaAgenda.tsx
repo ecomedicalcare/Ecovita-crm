@@ -15,6 +15,8 @@ import { ListaEspera } from './ListaEspera';
 import { Tarjeta, type Rapida } from './Tarjeta';
 import { ModalCobro, type PedidoCobro } from './cobro/ModalCobro';
 import { PanelCierre } from './cierre/PanelCierre';
+import { useCierreAuto } from './cierre/auto';
+import { ResumenVista } from './ResumenVista';
 import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
 import { columnasDe } from './columnas';
@@ -67,6 +69,9 @@ export function PaginaAgenda() {
   const poner = useCallback((c: Partial<api.FiltrosAgenda>) => setF((a) => ({ ...a, ...c })), [setF]);
   const [cobro, setCobro] = useState<PedidoCobro | null>(null);
   const [cierreAb, setCierreAb] = useState(false);
+  const [cierreDe, setCierreDe] = useState<{ p: api.PeriodoCierre; f: string } | undefined>();
+  const abrirCierre = useCallback((p: api.PeriodoCierre, f: string) => { setCierreDe({ p, f }); setCierreAb(true); }, []);
+  useCierreAuto(useCallback((f: string) => abrirCierre('dia', f), [abrirCierre]));
   const [avisosAb, setAvisosAb] = useState(false);
   const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
     irRegistro: (id) => navegar(`/pacientes/nuevo?cita=${id}`), editar: (id) => { setSel(null); setNueva({ id }); }, cerrar: () => setSel(null), cobrar: setCobro,
@@ -127,11 +132,12 @@ export function PaginaAgenda() {
       <div className="ag-herr ck-vidrio">
         <nav className="ag-herr__atajos" aria-label="Herramientas de la agenda">
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
-          <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => setCierreAb(true)}>Cierre de caja</Boton>
+          <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(({ week: 'semana', month: 'mes', year: 'anio' } as Record<string, api.PeriodoCierre>)[vista] ?? 'dia', vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
           <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>
           <BotonEnlace variante="ghost" tamano="sm" icono="monitor" href={api.enCrm.tv()} target="_blank">Pantalla TV</BotonEnlace>
         </nav>
         <Filtros f={f} poner={poner} op={op} />
+        <ResumenVista vista={vista} fecha={vista === 'sala' ? hoy : fe} desde={ev.datos?.desde} hasta={ev.datos?.hasta} medico={f.medico} />
         <BotonIcono icono="ellipsis" etiqueta="Más herramientas" onClick={(e) => mas(e.currentTarget)} />
       </div>
       <PestanasGoo className="ag-vistas" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
@@ -159,7 +165,7 @@ export function PaginaAgenda() {
           estudios: [{ item_id: op.estudios.find((x) => x.nombre === e.estudio)?.id ?? null, estudio: e.estudio ?? '', costo: '', medico_id: null }] } });
       }} />}
       <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
-      {op && <PanelCierre abierto={cierreAb} op={op} onCerrar={() => setCierreAb(false)} />}
+      {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
       {op?.perm.eliminar && <Zafacon />}
       {op?.perm.tareas && <AvisoTareas />}
       {op && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}

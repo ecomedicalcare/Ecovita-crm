@@ -1,73 +1,104 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
-import { Boton, Icono, Interruptor, Panel, Vacio, abrirMenu } from '@/kit';
+import { Boton, BotonIcono, Icono, Panel, PestanasGoo, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { CLAVE_METODOS, cierre, claveCierre, metodosPago, type FiltroCierre, type PeriodoCierre } from '../api';
-import { imprimirCierre } from '../imprimir';
-import { dinero } from '../util';
-import { Cobros, Metodos, Serie } from './Resumen';
+import { CLAVE_METODOS, cierre, claveCierre, metodosPago, type Cierre, type FiltroCierre, type PeriodoCierre } from '../api';
+import { cuerpoCierre, documento, imprimirCierre } from '../imprimir';
+import { dinero, sumar, sumarMes } from '../util';
+import { Automatico, Filtros, type Formato } from './Opciones';
+import { Elegir, Kpis, Metodos, Serie } from './Resumen';
 
 /**
- * Cierre de caja (agenda-cierre.php): lo cobrado en el día, la semana, el mes, el año o un rango, por método de pago y
- * banco, con los cobros para elegir cuáles entran (la selección no se guarda) y el recibo para la impresora térmica o
- * en carta. Antes era una página aparte del CRM; ahora es un panel de la Agenda. Solo es un reporte.
+ * Recibo de cierre (agenda-cierre.php + agenda-cierre.js) en el panel lateral: período (Día, Semana, Mes, Año, Rango)
+ * con ‹ Hoy ›, totales que cuentan hacia arriba (y contra el período anterior), barra por método de pago que filtra,
+ * bancos, la gráfica por día o por mes que entra al período, filtros y formato (monto por paciente, lista o desglose,
+ * nombres, elegir pacientes, ticket o carta), el cierre automático y la vista previa del recibo en vivo. Abajo: copiar
+ * el resumen para WhatsApp, abrirlo aparte e imprimir. Solo es un reporte.
  */
-const PERIODOS = [{ valor: 'dia', etiqueta: 'Del día' }, { valor: 'semana', etiqueta: 'De la semana' }, { valor: 'mes', etiqueta: 'Del mes' }, { valor: 'anio', etiqueta: 'Del año' }, { valor: 'rango', etiqueta: 'De un rango de fechas' }];
-interface Props { abierto: boolean; op: OpcionesAgenda; onCerrar: () => void }
+const PERIODOS = [{ valor: 'dia', etiqueta: 'Día', icono: 'calendar-clock' }, { valor: 'semana', etiqueta: 'Semana', icono: 'calendar-range' },
+  { valor: 'mes', etiqueta: 'Mes', icono: 'calendar' }, { valor: 'anio', etiqueta: 'Año', icono: 'calendar-days' }, { valor: 'rango', etiqueta: 'Rango', icono: 'filter' }];
+interface Props { abierto: boolean; op: OpcionesAgenda; onCerrar: () => void; inicio?: { p: PeriodoCierre; f: string } }
+const pacTxt = (n: number) => `${n} ${n === 1 ? 'paciente' : 'pacientes'}`;
 
-export function PanelCierre({ abierto, op, onCerrar }: Props) {
+function moverF(p: PeriodoCierre, f: string, dir: number) {
+  if (p === 'dia') return sumar(f, dir);
+  if (p === 'semana') return sumar(f, 7 * dir);
+  if (p === 'mes') return sumarMes(f, dir);
+  if (p === 'anio') return `${Number(f.slice(0, 4)) + dir}${f.slice(4)}`;
+  return f;
+}
+
+function textoResumen(d: Cierre, montos: boolean) {
+  const l = [`*${d.titulo}* · ${d.etiqueta}`];
+  if (d.filtros.length) l.push(`Solo: ${d.filtros.join(' · ')}`);
+  if (d.n !== d.nTodos) l.push(`Selección manual: ${d.n} de ${d.nTodos} cobros`);
+  for (const m of d.metodos) {
+    l.push(d.nombres ? `• ${m.nombre} (${m.n}): ${dinero(m.total)}` : `• ${m.nombre}: ${pacTxt(m.pac)}${montos ? ` · ${dinero(m.total)}` : ''}`);
+    for (const b of m.bancos) l.push(d.nombres ? `   - ${b.nombre} (${b.n}): ${dinero(b.total)}` : `   - ${b.nombre}: ${pacTxt(b.pac)}${montos ? ` · ${dinero(b.total)}` : ''}`);
+  }
+  l.push(d.nombres ? `*Total: ${dinero(d.total)}* · ${d.n} ${d.n === 1 ? 'cita' : 'citas'}` : `*${pacTxt(d.pacientes)}* · ${d.n} ${d.n === 1 ? 'cita' : 'citas'}${montos ? ` · *Total: ${dinero(d.total)}*` : ''}`);
+  return l.join('\n');
+}
+
+export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
   const [f, setF] = useState<FiltroCierre>(() => ({ p: 'dia', f: op.hoy, desde: op.hoy, hasta: op.hoy, metodo: 0, medico: 0, nombres: true, excluir: [] }));
-  const [montos, setMontos] = useState(true);
+  const [fmt, setFmtS] = useState<Formato>({ montos: true, detalle: true, carta: false, elegir: false });
+  const setFmt = (c: Partial<Formato>) => setFmtS((a) => ({ ...a, ...c }));
+  useEffect(() => { if (abierto && inicio) setF((a) => ({ ...a, p: inicio.p, f: inicio.f, desde: inicio.f, hasta: inicio.f, excluir: [] })); }, [abierto, inicio]);
   const poner = (c: Partial<FiltroCierre>) => setF((a) => ({ ...a, excluir: [], ...c }));
-  const clave = claveCierre(f);
+  const clave = claveCierre(fmt.elegir ? f : { ...f, excluir: [] });
   const { datos, error, cargando } = useConsulta(clave, () => cierre(clave), { activa: abierto, mantener: true });
   const mp = useConsulta(CLAVE_METODOS, metodosPago, { activa: abierto, frescoMs: 60_000 });
-  const alternar = (id: number) => setF((a) => ({ ...a, excluir: a.excluir.includes(id) ? a.excluir.filter((x) => x !== id) : [...a.excluir, id] }));
-  const imprimir = (b: HTMLElement) => datos && abrirMenu(b, [
-    { ico: 'receipt', txt: 'Ticket (impresora térmica)', fn: () => imprimirCierre(datos, { carta: false, montos, detalle: f.p !== 'anio' }) },
-    { ico: 'file-text', txt: 'Carta', fn: () => imprimirCierre(datos, { carta: true, montos, detalle: true }) },
-  ]);
+  const opc = { carta: fmt.carta, montos: fmt.montos, detalle: fmt.detalle };
+  const doc = useMemo(() => (datos ? documento(datos.titulo, cuerpoCierre(datos, opc), datos.papel.ancho, fmt.carta) : ''), [datos, fmt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const copiar = async () => {
+    if (!datos) return;
+    try { await navigator.clipboard.writeText(textoResumen(datos, fmt.montos)); toast('ok', 'Resumen copiado: pégalo en WhatsApp.'); } catch { toast('error', 'No se pudo copiar.'); }
+  };
+  const abrirAparte = () => { const w = window.open('', '_blank'); if (w) { w.document.write(doc); w.document.close(); } };
+  const entrar = (k: string) => poner(k.length === 7 ? { p: 'mes', f: `${k}-01` } : { p: 'dia', f: k });
 
   return (
-    <Panel abierto={abierto} onCerrar={onCerrar} antetitulo="Agenda" iconoAntetitulo="receipt" nombre="Cierre de caja" ancho
-      meta={<span>{datos ? `${datos.etiqueta}${datos.filtros.length ? ` · ${datos.filtros.join(' · ')}` : ''}` : 'Lo cobrado en el período'}</span>}
+    <Panel abierto={abierto} onCerrar={onCerrar} antetitulo="Agenda" iconoAntetitulo="receipt-text" nombre="Recibo de cierre" ancho className="ag-cz-panel"
+      meta={<span>Cuánto se facturó: pacientes y métodos de pago</span>}
       pie={<>
-        <Interruptor etiqueta="Montos de cada cobro" checked={montos} onChange={(e) => setMontos(e.target.checked)} />
-        <Boton variante="primary" icono="printer" disabled={!datos} onClick={(e) => imprimir(e.currentTarget)}>Imprimir cierre</Boton>
+        <Boton variante="ghost" icono="copy" disabled={!datos} onClick={() => void copiar()}>Copiar resumen</Boton>
+        <Boton variante="ghost" icono="external-link" disabled={!datos} onClick={abrirAparte}>Abrir</Boton>
+        <Boton variante="primary" icono="printer" disabled={!datos} onClick={() => { if (datos) { imprimirCierre(datos, opc); toast('info', 'Enviando el cierre a la impresora…'); } }}>Imprimir</Boton>
       </>}>
-      <div className="ag-cie">
-        <div className="ag-cie__filtros">
-          <select className="ck-select" aria-label="Período" value={f.p} onChange={(e) => poner({ p: e.target.value as PeriodoCierre })}>
-            {PERIODOS.map((x) => <option key={x.valor} value={x.valor}>{x.etiqueta}</option>)}
-          </select>
-          {f.p === 'rango' ? (<>
-            <input type="date" className="ck-input" aria-label="Desde" value={f.desde} max={op.hoy} onChange={(e) => poner({ desde: e.target.value })} />
-            <input type="date" className="ck-input" aria-label="Hasta" value={f.hasta} max={op.hoy} onChange={(e) => poner({ hasta: e.target.value })} />
-          </>) : <input type="date" className="ck-input" aria-label="Fecha" value={f.f} onChange={(e) => e.target.value && poner({ f: e.target.value })} />}
-          <select className="ck-select" aria-label="Método de pago" value={f.metodo} onChange={(e) => poner({ metodo: Number(e.target.value) })}>
-            <option value={0}>Todos los métodos</option>{mp.datos?.tipos.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}<option value={-1}>Sin método</option>
-          </select>
-          <select className="ck-select" aria-label="Médico" value={f.medico} onChange={(e) => poner({ medico: Number(e.target.value) })}>
-            <option value={0}>Todos los médicos</option>{op.medicos.map((m) => <option key={m.id} value={m.id}>{m.titulo} {m.nombre} {m.apellido}</option>)}
-          </select>
-          <Interruptor etiqueta="Nombres de pacientes" checked={f.nombres} onChange={(e) => poner({ nombres: e.target.checked })} />
-        </div>
-        {error && !datos ? <p className="hc-err" role="alert">{error}</p> : !datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (
-          <div className={cargando ? 'is-cargando' : ''}>
-            <div className="ag-cie__total">
-              <span><small>{datos.titulo.toLowerCase().replace(/^./, (x) => x.toUpperCase())}</small><b>{dinero(datos.total)}</b></span>
-              <span><small>Cobros</small><b>{datos.n}{datos.n !== datos.nTodos ? <em> de {datos.nTodos}</em> : null}</b></span>
-              <span><small>Pacientes</small><b>{datos.pacientes}</b></span>
-              {datos.mejor && datos.serie.length > 1 && <span><small>Mejor {datos.porMes ? 'mes' : 'día'}</small><b>{dinero(datos.mejor.total)}</b></span>}
+      <div className={`ag-cz${cargando ? ' is-cargando' : ''}`}>
+        <div className="ag-cz__ctl">
+          <PestanasGoo className="ag-cz__per" etiqueta="Período" pestanas={PERIODOS} activa={f.p} onCambiar={(v) => poner({ p: v as PeriodoCierre })} />
+          {f.p === 'rango' ? (
+            <div className="ag-cz__rango">
+              <label className="ck-label">Desde<input type="date" className="ck-input" value={f.desde} max={op.hoy} onChange={(e) => poner({ desde: e.target.value })} /></label>
+              <label className="ck-label">Hasta<input type="date" className="ck-input" value={f.hasta} max={op.hoy} onChange={(e) => poner({ hasta: e.target.value })} /></label>
             </div>
+          ) : (
+            <div className="ag-cz__nav">
+              <BotonIcono icono="chevron-left" etiqueta="Período anterior" onClick={() => poner({ f: moverF(f.p, f.f, -1) })} />
+              <div className="ag-cz__lbl"><b key={datos?.etiqueta}>{datos?.etiqueta ?? '…'}</b>
+                <button type="button" className="ag-cz__hoy" disabled={f.f === op.hoy} onClick={() => poner({ f: op.hoy })}>Hoy</button></div>
+              <BotonIcono icono="chevron-right" etiqueta="Período siguiente" onClick={() => poner({ f: moverF(f.p, f.f, 1) })} />
+            </div>
+          )}
+          {error && !datos ? <p className="hc-err" role="alert">{error}</p> : !datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (<>
+            <Kpis d={datos} montos={fmt.montos} />
             {!datos.nTodos ? <Vacio icono="receipt" titulo="Sin cobros en este período" detalle="Aquí sale lo cobrado (o completado) en las fechas elegidas." /> : (<>
-              <Metodos d={datos} />
-              {datos.serie.length > 1 && <Serie d={datos} />}
-              <Cobros d={datos} fuera={f.excluir} alternar={alternar} todos={() => poner({})} />
+              <Metodos d={datos} montos={fmt.montos} metodo={f.metodo} filtrar={(id) => poner({ metodo: id })} />
+              <Serie d={datos} entrar={entrar} />
             </>)}
-            <p className="ck-hint"><Icono n="info" /> Cuenta lo cobrado o completado (no cancelado) con la fecha del cobro. No es un comprobante fiscal.</p>
+            <Filtros f={f} poner={poner} fmt={fmt} setFmt={setFmt} op={op} tipos={mp.datos?.tipos ?? []} />
+            {fmt.elegir && <Elegir d={datos} fuera={f.excluir} poner={(ids) => setF((a) => ({ ...a, excluir: ids }))} />}
+            <Automatico auto={datos.auto} />
+          </>)}
+        </div>
+        <div className="ag-cz__prev">
+          <p className="ag-cz__prev-t"><Icono n="eye" /> Vista previa · {fmt.carta ? 'carta' : `ticket ${datos?.papel.ancho ?? 80} mm`}</p>
+          <div className={`ag-cz__papel${fmt.carta ? ' is-carta' : ''}`} key={clave + String(fmt.carta)}>
+            {doc ? <iframe title="Vista previa del recibo de cierre" srcDoc={doc} /> : <div className="eco-esqueleto"><i /><i /></div>}
           </div>
-        )}
+        </div>
       </div>
     </Panel>
   );
