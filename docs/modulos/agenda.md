@@ -75,7 +75,23 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [x] Lista de espera: agregar, agendar (abre la cita con sus datos y la saca de la lista), contactado, quitar; casilla al crear la cita
 - [x] Cada alta, cambio, movimiento y papelera queda en `agenda.historial_citas` y en la auditoría
 
-- [ ] agenda-3: cobrar, anular y corregir cobro (asientos), recibo, ticket, cierre de caja
+
+## Lista de paridad (ronda agenda-3)
+- [x] `cobrar` (al llegar o «Cobrar y completar»): método de pago y cuenta destino con la regla `restringe_cuenta` (Efectivo → caja,
+  Tarjeta/Transferencia → banco); un solo UPDATE condicionado (dos personas a la vez → solo una cobra); asiento confirmado
+  (débito a la cuenta de la caja/banco, crédito a la cuenta de venta del ítem, diario según caja o banco), saldo y movimiento
+  de la caja/banco; si falta configuración contable el cobro queda y se dice exactamente qué falta
+- [x] Períodos cerrados (mes o año fiscal): nunca se tocan; el asiento va con fecha de hoy y una nota; si hoy también está
+  cerrado, no se contabiliza (cobro) o no se cambia nada (anular / corregir) y se dice por qué
+- [x] `anular_cobro` (motivo obligatorio): cancela el asiento (o lo revierte si su período está cerrado) y saca el dinero
+- [x] `corregir_cobro` (solo administradores): método, cuenta, fecha y hora; si cambia la cuenta, asiento nuevo «Corrige …» y
+  el anterior queda «[CORREGIDO por …]»; con la misma cuenta el asiento no cambia; todo en una transacción
+- [x] Recibo de pago (R-000123) para impresora térmica de 80 o 58 mm, con logo, descuento, método, cuenta y quién cobró
+- [x] Ticket de turno (T-05, personas delante, mensaje y pie de Configuraciones) desde el detalle de la cita
+- [x] Cierre de caja: día, semana, mes, año o rango (hasta 366 días), por método y banco, filtros de método y médico, sin nombres
+  (conteo de pacientes), elegir qué cobros entran, serie por día o mes, impreso en ticket o en carta
+- [ ] Cierre automático a una hora (configuración + envío): llega con las tareas programadas de agenda-4
+
 - [ ] agenda-4: pantalla TV, recordatorios (correo / SMS / WhatsApp) y correos de cancelación / no-show / agradecimiento, estudios PACS automáticos al completar, Tareas
 
 ## Cambios respecto del CRM
@@ -89,6 +105,9 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - **agenda-2:** «estirar» el bloque para cambiar la duración y el arrastre no existen en táctil: la duración se ajusta en el
   formulario («Duración … min») y en táctil se reagenda con «Editar o reagendar». El «panel de huecos» del CRM se integra al
   formulario (horas libres + «Primer hueco libre»).
+- **agenda-3:** el cierre de caja y los recibos ya no abren otra página: son un panel y se imprimen desde la Agenda. La
+  numeración de asientos usa un candado por diario (antes podían repetirse con dos cobros al mismo tiempo). Cada cobro,
+  anulación y corrección queda también en el historial de la cita.
 - **Pendiente:** la foto de la receta (`imagen_receta`) se sube cuando esté el almacenamiento de archivos; los avisos al crear
   (correo / WhatsApp) llegan con los recordatorios (agenda-4).
 - Completar una cita con costo sin cobrar pregunta: completar sin cobrar o ir a cobrar (el cobro con asiento llega en agenda-3).

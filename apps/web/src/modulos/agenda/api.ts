@@ -60,3 +60,34 @@ export interface EnEspera {
 export const CLAVE_ESPERA = `${B}lista_espera`;
 export const listaEspera = () => api<{ rows: EnEspera[] }>(CLAVE_ESPERA).then((r) => r.rows);
 export type RespGuardar = { ok: true; id?: number; msg: string } | { ok: false; conflicto: true; choque: { id: number; nombre: string; fecha: string }; msg: string };
+
+/* ── Ronda agenda-3: cobros, recibo, ticket de turno y cierre de caja ── */
+export interface MetodosPago {
+  tipos: { id: number; nombre: string; referencia: boolean; restringe: 'cualquiera' | 'caja' | 'banco' }[];
+  cuentas: { tipo: 'caja' | 'banco'; id: number; nombre: string; detalle: string }[];
+}
+export const CLAVE_METODOS = `${B}metodos_pago`;
+export const metodosPago = () => api<MetodosPago>(CLAVE_METODOS);
+export interface Posteo { generado: boolean; asiento_id: number | null; periodo_ajustado: boolean; motivo: string | null; numero: string | null }
+export type RespCobro = { ok: true; msg: string; asiento?: Posteo | null };
+export interface Papel { ancho: 58 | 80; conLogo: boolean; logo: string | null; clinica: string; rnc: string; direccion: string; telefono: string; especialidad: string }
+export interface Recibo {
+  papel: Papel; numero: string; pago: string; cita: string; paciente: string; documento: string | null; lineas: { estudio: string; costo: number }[];
+  subtotal: number; total: number; descuento: number; motivoDescuento: string | null; metodo: string; cuenta: string; cobro: string | null;
+}
+export const recibo = (id: number) => api<Recibo>(`${B}recibo?id=${id}`);
+export interface Ticket { papel: Papel; turno: string; delante: number | null; nombre: string | null; estudio: string | null; medico: string | null; cita: string | null; llegada: string; mensaje: string; pie: string }
+export const ticket = (id: number) => api<Ticket>(`${B}ticket?id=${id}`);
+export type PeriodoCierre = 'dia' | 'semana' | 'mes' | 'anio' | 'rango';
+export interface FiltroCierre { p: PeriodoCierre; f: string; desde: string; hasta: string; metodo: number; medico: number; nombres: boolean; excluir: number[] }
+export interface Cierre {
+  p: PeriodoCierre; desde: string; hasta: string; etiqueta: string; titulo: string; filtros: string[]; porMes: boolean; nombres: boolean;
+  total: number; n: number; nTodos: number; pacientes: number; mejor: { k: string; n: number; total: number } | null;
+  metodos: { nombre: string; id: number; n: number; pac: number; total: number; bancos: { nombre: string; n: number; pac: number; total: number }[] }[];
+  serie: { k: string; n: number; total: number }[];
+  cobros: { id: number; nombre: string | null; metodo: string; banco: string; monto: number; f: string; entra: boolean }[];
+  papel: Papel;
+}
+export const claveCierre = (x: FiltroCierre) =>
+  `${B}cierre?${qs({ p: x.p, f: x.f, desde: x.p === 'rango' ? x.desde : '', hasta: x.p === 'rango' ? x.hasta : '', metodo: x.metodo, medico: x.medico, nombres: x.nombres ? '' : '0', excluir: x.excluir.join(',') })}`;
+export const cierre = (clave: string) => api<Cierre>(clave);

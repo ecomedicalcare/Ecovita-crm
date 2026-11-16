@@ -23,6 +23,7 @@ export interface CitaAgenda {
   item_id: number | null; costo_original: number | null; descuento_tipo: string | null; descuento_valor: number | null; descuento_motivo: string | null;
   costo_final: number | null; cedula_pasaporte: string | null; medico_id: number | null; medico_nombre: string | null; paciente_id: number | null;
   metodo_pago_nombre: string | null; cuenta_destino_nombre: string | null; asiento_id: number | null;
+  metodo_pago_id: number | null; cuenta_destino_tipo: 'caja' | 'banco' | null; caja_destino_id: number | null; banco_destino_id: number | null;
   pagado: boolean; pagado_at: string | null; monto_pagado: number | null; hora_llegada: string | null; hora_inicio_atencion: string | null;
   turno: string | null; llamados: number; duracion: number; duracion_manual: number | null; imagen_receta: string | null; mensaje_contacto: string | null;
   fecha_registro: string | null; ultimo_recordatorio: string | null;
@@ -41,7 +42,7 @@ export interface HorarioDia { dia_semana: number; activo: boolean; hora_inicio: 
 export interface OpcionesAgenda {
   hoy: string; duracion: number; slot: number; extraPorEstudio: number;
   medicos: MedicoAgenda[]; horarios: HorarioDia[]; estudios: { id: number; nombre: string; duracion_minutos: number; precio: number | null }[];
-  perm: { ver: boolean; crear: boolean; editar: boolean; eliminar: boolean; cambiarEstado: boolean; recordatorio: boolean; configurar: boolean; hc: boolean; pacientes: boolean; tareas: boolean };
+  perm: { ver: boolean; crear: boolean; editar: boolean; eliminar: boolean; cambiarEstado: boolean; recordatorio: boolean; configurar: boolean; hc: boolean; pacientes: boolean; tareas: boolean; corregirCobro: boolean };
   medico: { id: number } | null;
 }
 export interface KpisAgenda {

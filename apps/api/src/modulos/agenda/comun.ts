@@ -79,6 +79,8 @@ export function citaDe(c: Record<string, unknown>, est: EstudioCita[], d: { dura
     descuento_motivo: (c.descuento_motivo as string) || null, costo_final: n(c.costo_final), cedula_pasaporte: (c.cedula_pasaporte as string) || null,
     medico_id: n(c.medico_id), medico_nombre: nombreMedico({ nombre: c.m_nombre, apellido: c.m_apellido, sexo: c.m_sexo }), paciente_id: n(c.paciente_id),
     metodo_pago_nombre: (c.metodo_pago_nombre as string) || null, cuenta_destino_nombre: (c.cuenta_destino_nombre as string) || null, asiento_id: n(c.asiento_id),
+    metodo_pago_id: n(c.metodo_pago_id), cuenta_destino_tipo: c.cuenta_destino_tipo === 'caja' || c.cuenta_destino_tipo === 'banco' ? c.cuenta_destino_tipo : null,
+    caja_destino_id: n(c.caja_destino_id), banco_destino_id: n(c.banco_destino_id),
     pagado: pagada(c), pagado_at: (c.pagado_txt as string) || null, monto_pagado: n(c.monto_pagado), hora_llegada: (c.llegada_txt as string) || null,
     hora_inicio_atencion: (c.atencion_txt as string) || null, turno: t ? `T-${String(t.turno).padStart(2, '0')}` : null, llamados: t?.veces ?? 0,
     duracion: manual ?? (durs.length ? Math.max(...durs) + d.extra * (durs.length - 1) : d.duracion), duracion_manual: manual,

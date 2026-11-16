@@ -12,7 +12,8 @@ import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
  * contacto (llamar / WhatsApp), datos del paciente, notas, receta, historial de cambios y notificaciones enviadas.
  * Acciones: llegada / atención / deshacer / volver a llamar, confirmar, completar, no se presentó y cancelar.
  */
-export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confirmada' | 'completada' | 'no_show' | 'cancelada' | 'pendiente' | 'editar' | 'papelera';
+export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confirmada' | 'completada' | 'no_show' | 'cancelada' | 'pendiente' | 'editar' | 'papelera'
+  | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket';
 interface Props { base: CitaAgenda | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void }
 const wa = (t: string, n: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${n.split(' ')[0]}, le escribimos de la clínica sobre su cita.`)}`;
 
@@ -52,6 +53,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
               '-',
               c.estado !== 'no_show' && !c.pagado && { ico: 'ban', txt: 'No se presentó', fn: () => accion(c, 'no_show') },
               c.estado !== 'cancelada' && !c.pagado && { ico: 'circle-x', txt: 'Cancelar la cita', fn: () => accion(c, 'cancelada'), danger: true },
+              esHoy && !!c.hora_llegada && { ico: 'ticket', txt: 'Imprimir ticket de turno', fn: () => accion(c, 'ticket') },
               op.perm.eliminar && !c.pagado && { ico: 'trash-2', txt: 'Mandar a la papelera', fn: () => accion(c, 'papelera'), danger: true },
             ])}>Cambiar estado</Boton>
           </div>
@@ -74,6 +76,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
                 : <span className="ck-tag ck-tag--warn">Sin cobrar</span>}
             </p>
           )}
+          {pe && <Cobro c={c} op={op} accion={accion} />}
           {d?.cita.pagado_por_nombre && <p className="ck-hint">Cobró {d.cita.pagado_por_nombre}{c.pagado_at ? ` · ${fechaHora(c.pagado_at)}` : ''}{d.cita.asiento_numero ? ` · asiento ${d.cita.asiento_numero}` : ''}</p>}
         </section>
         <section className="ag-det__sec">
@@ -109,4 +112,19 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
       </div>
     </Panel>
   );
+}
+
+/** Acciones del cobro: cobrar (si tiene costo y no está cobrada) o recibo, corregir (administradores) y anular. */
+function Cobro({ c, op, accion }: { c: CitaAgenda; op: OpcionesAgenda; accion: (c: CitaAgenda, a: AccionCita) => void }) {
+  if (c.pagado) return (
+    <div className="ag-det__cobro">
+      <Boton variante="ghost" tamano="sm" icono="printer" onClick={() => accion(c, 'recibo')}>Recibo</Boton>
+      <Boton variante="ghost" tamano="sm" icono="chevron-down" onClick={(e) => abrirMenu(e.currentTarget, [
+        op.perm.corregirCobro && !!c.metodo_pago_id && { ico: 'pencil', txt: 'Corregir método, cuenta o fecha', fn: () => accion(c, 'corregir_cobro') },
+        { ico: 'undo-2', txt: 'Anular el cobro', fn: () => accion(c, 'anular_cobro'), danger: true },
+      ])}>Cobro</Boton>
+    </div>
+  );
+  if (!(Number(c.costo_final) > 0) || ['cancelada', 'no_show'].includes(c.estado)) return null;
+  return <div className="ag-det__cobro"><Boton variante="soft" tamano="sm" icono="banknote" onClick={() => accion(c, 'cobrar')}>Cobrar {dinero(c.costo_final)}</Boton></div>;
 }
