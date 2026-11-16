@@ -1,0 +1,61 @@
+import type { CitaAgenda, MedicoAgenda } from '@ecovita/shared';
+import { Icono } from '@/kit';
+import { colorDe, dinero, estudiosTxt, h12, nombreEstado, vis } from '../util';
+
+/**
+ * Una cita en la rejilla (ag-week-event / ag-day-event del CRM): hora, paciente y estudio; la burbuja con la inicial del
+ * médico que la hace (con su color); en la vista Día, además, el costo, el método de pago, el médico, el origen y el
+ * asiento. Al pasar el puntero se levanta con su sombra.
+ */
+export interface MarcaMedico { ini: string; color: string; nombre: string }
+const COLORES = ['#ec4899', '#3b82f6', '#8b5cf6', '#f97316', '#14b8a6', '#eab308', '#ef4444', '#06b6d4', '#84cc16', '#a855f7'];
+
+/** Inicial (primer apellido) y color de cada médico, para la burbuja de las citas. */
+export function marcasMedicos(medicos: MedicoAgenda[]): Map<number, MarcaMedico> {
+  return new Map(medicos.map((m, i) => [m.id, { ini: (m.apellido || m.nombre).trim().charAt(0).toUpperCase(), color: COLORES[i % COLORES.length]!, nombre: `${m.titulo} ${m.nombre} ${m.apellido}`.trim() }]));
+}
+export function medicosDe(c: CitaAgenda, marcas?: Map<number, MarcaMedico>) {
+  const ids = [...new Set([c.medico_id, ...c.estudios.map((e) => e.medico_id)].filter((x): x is number => !!x))];
+  return ids.map((id) => marcas?.get(id)).filter((x): x is MarcaMedico => !!x);
+}
+export function Burbujas({ c, marcas }: { c: CitaAgenda; marcas?: Map<number, MarcaMedico> }) {
+  const ms = medicosDe(c, marcas);
+  if (!ms.length) return null;
+  return <span className="ag-med">{ms.slice(0, 3).map((m) => <i key={m.nombre} style={{ ['--m' as string]: m.color }} title={m.nombre}>{m.ini}</i>)}</span>;
+}
+
+interface Props {
+  c: CitaAgenda; abrir: (c: CitaAgenda, el?: HTMLElement) => void; estilo?: React.CSSProperties; plano?: boolean; corto?: boolean; detalle?: boolean;
+  arrastrable?: boolean; estado?: string; agarrar?: (e: React.PointerEvent, modo: 'mover' | 'estirar') => void; marcas?: Map<number, MarcaMedico>;
+}
+export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, estado = '', agarrar, marcas }: Props) {
+  const meds = medicosDe(c, marcas);
+  return (
+    <button type="button" onPointerDown={arrastrable ? (e) => agarrar?.(e, 'mover') : undefined} data-vis={vis(c)}
+      className={`ag-bloque${estado}${c.duracion_manual ? ' is-dur-manual' : ''}${arrastrable ? ' is-movible' : ''}${plano ? ' is-plano' : ''}${corto ? ' is-corto' : ''}${detalle ? ' is-det' : ''}${c.urgente ? ' is-urgente' : ''}`}
+      style={{ ...estilo, ['--k' as string]: colorDe(c) }} onClick={(e) => abrir(c, e.currentTarget)}
+      title={`${h12(c.hora)} · ${c.nombre} · ${estudiosTxt(c)} · ${nombreEstado(c)}${meds.length ? ` · ${meds.map((m) => m.nombre).join(', ')}` : ''}`}>
+      <Burbujas c={c} marcas={marcas} />
+      {detalle ? (
+        <>
+          <span className="ag-bloque__l1"><b className="ag-bloque__h">{c.hora ? h12(c.hora) : 'Sin hora'}</b><span className="ag-bloque__sep"> — </span>
+            <b className="ag-bloque__n">{c.urgente && <Icono n="siren" />}{c.nombre}</b>{c.turno && <em className="ag-bloque__t">{c.turno}</em>}<small>· {c.duracion} min</small></span>
+          <span className="ag-bloque__e">{estudiosTxt(c)}{c.costo_final != null && c.costo_final > 0 ? ` · ${dinero(c.costo_final)}` : ''}</span>
+          <span className="ag-bloque__m">
+            {meds.length > 0 && <span><Icono n="stethoscope" /> {meds.map((m) => m.nombre).join(', ')}</span>}
+            {c.pagado ? <span className="is-pagado"><Icono n="wallet" /> {c.metodo_pago_nombre ?? 'Cobrada'}</span> : c.costo_final ? <span className="is-pend"><Icono n="hourglass" /> Por cobrar</span> : null}
+            <span><Icono n={c.origen === 'web' ? 'globe' : 'wrench'} /> {c.origen === 'web' ? 'Web' : 'Recepción'}</span>
+            {c.estado === 'completada' && c.asiento_id && <span><Icono n="notebook" /> Asiento #{c.asiento_id}</span>}
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="ag-bloque__h">{c.hora ? h12(c.hora) : 'Sin hora'}{c.turno && <em>{c.turno}</em>}</span>
+          <b className="ag-bloque__n">{c.urgente && <Icono n="siren" />}{c.nombre}</b>
+          <span className="ag-bloque__e">{estudiosTxt(c)}</span>
+        </>
+      )}
+      {arrastrable && !plano && <span className="ag-arr-asa" aria-hidden="true" title="Arrastra para cambiar la duración" onPointerDown={(e) => agarrar?.(e, 'estirar')} onClick={(e) => e.stopPropagation()} />}
+    </button>
+  );
+}

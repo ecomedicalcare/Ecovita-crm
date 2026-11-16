@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { CitaAgenda, EstadoVisible } from '@ecovita/shared';
+import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, BotonEnlace, BotonIcono, Icono, PestanasGoo, abrirMenu } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
 import { ejecutar, moverCita } from './acciones';
-import { Filtros, Franja, Leyenda } from './Cabecera';
+import { Filtros, Franja } from './Cabecera';
+import { Pie, type ClaveLg } from './Pie';
+import { Zafacon } from './Zafacon';
 import { Detalle } from './Detalle';
 import { ModalCita, type PedidoCita } from './cita/ModalCita';
 import { separar } from './cita/estado';
@@ -16,8 +18,10 @@ import { PanelCierre } from './cierre/PanelCierre';
 import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
 import { columnasDe } from './columnas';
-import { diaCorto, etiquetaPeriodo, horarioDe, mover, vis } from './util';
-import { Anio, Mes } from './vistas/Mes';
+import { diaCorto, etiquetaPeriodo, horarioDe, mover } from './util';
+import { Mes } from './vistas/Mes';
+import { Anio } from './vistas/Anio';
+import { marcasMedicos } from './vistas/Bloque';
 import { Lista, Sala } from './vistas/Lista';
 import { Rejilla } from './vistas/Rejilla';
 
@@ -40,7 +44,8 @@ export function PaginaAgenda() {
   const [fecha, setFecha] = useVista('agenda:fecha', '');
   const [f, setF] = useVista('agenda:filtros', api.FILTROS_INICIO);
   const [rango, setRango] = useVista<[string, string]>('agenda:lista', ['', '']);
-  const [foco, setFoco] = useState<EstadoVisible | null>(null);
+  const [foco, setFoco] = useState<ClaveLg | null>(null);
+  const [fijo, setFijo] = useState<ClaveLg | null>(null);
   const [sel, setSel] = useState<CitaAgenda | null>(null);
   const [rapida, setRapida] = useState<Rapida | null>(null);
   const verRapida = useCallback((c: CitaAgenda, el?: HTMLElement | null) => setRapida({ c, el: el ?? null }), []);
@@ -51,9 +56,13 @@ export function PaginaAgenda() {
   const fechaVista = vista === 'sala' ? hoy : fe;
   const clave = api.claveEventos(vista, fechaVista, f, vista === 'list' ? rango[0] || undefined : undefined, vista === 'list' ? rango[1] || undefined : undefined);
   const ev = useConsulta(clave, () => api.eventos(clave), { mantener: true, activa: vista !== 'year', cadaMs: ['sala', 'day', 'medicos'].includes(vista) ? 20_000 : 60_000 });
-  const an = useConsulta(api.claveAnio(Number(fe.slice(0, 4))), () => api.anio(Number(fe.slice(0, 4))), { activa: vista === 'year' });
+  const y = fe.slice(0, 4);
+  const an = useConsulta(api.claveAnio(Number(y)), () => api.anio(Number(y)), { activa: vista === 'year', mantener: true, cadaMs: 60_000 });
+  const claveRes = api.claveResumen(`${y}-01-01`, `${y}-12-31`);
+  const resAnio = useConsulta(claveRes, () => api.resumen(claveRes), { activa: vista === 'year', mantener: true, cadaMs: 60_000 });
+  const marcas = useMemo(() => marcasMedicos(op?.medicos ?? []), [op]);
   const { datos: k } = useConsulta(api.CLAVE_KPIS, api.kpis, { cadaMs: 30_000, mantener: true });
-  const citas = useMemo(() => (ev.datos?.citas ?? []).filter((c) => !foco || vis(c) === foco), [ev.datos, foco]);
+  const citas = useMemo(() => ev.datos?.citas ?? [], [ev.datos]);
   const fest = ev.datos?.festivos ?? {};
   const poner = useCallback((c: Partial<api.FiltrosAgenda>) => setF((a) => ({ ...a, ...c })), [setF]);
   const [cobro, setCobro] = useState<PedidoCobro | null>(null);
@@ -62,7 +71,7 @@ export function PaginaAgenda() {
   const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
     irRegistro: (id) => navegar(`/pacientes/nuevo?cita=${id}`), editar: (id) => { setSel(null); setNueva({ id }); }, cerrar: () => setSel(null), cobrar: setCobro,
   }), [navegar]);
-  const cambiarVista = useCallback((v: string) => { setVista(v); setFoco(null); }, [setVista]);
+  const cambiarVista = useCallback((v: string) => { setVista(v); setFoco(null); setFijo(null); }, [setVista]);
   const irDia = (d: string) => { setFecha(d); cambiarVista('day'); };
   /** Arrastrar una cita en la rejilla: nueva hora (y médico en «Médicos»); si choca, pregunta. */
   const arrastrar = useCallback((c: CitaAgenda, d: string, h: string, m: number | null, dur?: number) => moverCita(c, d, h, m, { duracion: dur }), []);
@@ -93,14 +102,14 @@ export function PaginaAgenda() {
 
   const cuerpo = () => {
     if (!op) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
-    if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} abrir={verRapida} irDia={irDia} />;
-    if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} irDia={irDia} />;
+    if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} horarios={op.horarios} marcas={marcas} abrir={verRapida} irDia={irDia} />;
+    if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} r={resAnio.datos} horarios={op.horarios} irDia={irDia} irMes={(m) => { setFecha(m); cambiarVista('month'); }} cambiarAnio={(dir) => setFecha(mover('year', fe, dir))} />;
     if (vista === 'list') return <Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} />;
     if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} />;
     const h = horarioDe(fe, op.horarios);
     return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, irDia)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`}
       crear={op.perm.crear ? (d, h, m, dur) => setNueva({ fecha: d, hora: h, medico: m, prefill: dur ? { duracion_manual: String(dur) } : undefined }) : undefined}
-      mover={op.perm.editar ? arrastrar : undefined} />;
+      mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} marcas={marcas} detalle={vista === 'day'} />;
   };
 
   return (
@@ -127,7 +136,7 @@ export function PaginaAgenda() {
       </div>
       <PestanasGoo className="ag-vistas" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
         activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
-      <section className="ag-cal" aria-busy={ev.actualizando}>
+      <section className={`ag-cal${foco ?? fijo ? ' has-lg' : ''}`} data-lg={foco ?? fijo ?? undefined} aria-busy={ev.actualizando}>
         <div className="ag-cal__bar">
           {vista !== 'sala' && (
             <div className="ag-cal__nav">
@@ -136,10 +145,10 @@ export function PaginaAgenda() {
               <BotonIcono icono="chevron-right" etiqueta="Período siguiente (→)" onClick={() => setFecha(mover(vista, fe, 1))} />
             </div>
           )}
-          <h2 className="ag-cal__per" aria-live="polite">{vista === 'sala' ? `Sala de espera · ${diaCorto(hoy)}` : etiquetaPeriodo(vista, fe, ev.datos?.desde, ev.datos?.hasta)}</h2>
-          {vista !== 'year' && <Leyenda citas={ev.datos?.citas ?? []} foco={foco} setFoco={setFoco} />}
+          <h2 className="ag-cal__per" aria-live="polite" hidden={vista === 'year'}>{vista === 'sala' ? `Sala de espera · ${diaCorto(hoy)}` : etiquetaPeriodo(vista, fe, ev.datos?.desde, ev.datos?.hasta)}</h2>
         </div>
         {ev.error && !ev.datos ? <p className="hc-err" role="alert">{ev.error}</p> : cuerpo()}
+        {vista !== 'year' && <Pie citas={citas} festivos={Object.keys(fest).length} foco={foco} fijo={fijo} setFoco={setFoco} setFijo={setFijo} cargando={ev.actualizando} />}
       </section>
       {op && <Tarjeta r={rapida && { ...rapida, c: ev.datos?.citas.find((x) => x.id === rapida.c.id) ?? rapida.c }} op={op} hoy={hoy} onCerrar={cerrarRapida} accion={accion} detalle={setSel} />}
       {op && <Detalle base={sel} op={op} hoy={hoy} onCerrar={() => setSel(null)} accion={accion} />}
@@ -151,6 +160,7 @@ export function PaginaAgenda() {
       }} />}
       <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
       {op && <PanelCierre abierto={cierreAb} op={op} onCerrar={() => setCierreAb(false)} />}
+      {op?.perm.eliminar && <Zafacon />}
       {op?.perm.tareas && <AvisoTareas />}
       {op && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}
       {op && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}

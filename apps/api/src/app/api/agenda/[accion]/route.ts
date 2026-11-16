@@ -10,6 +10,8 @@ import { eliminarCita, guardarCita, moverCita, restaurarCita } from '@/modulos/a
 import { anularCobro, cobrar, corregirCobro, metodosPago } from '@/modulos/agenda/cobros';
 import { recibo, ticket } from '@/modulos/agenda/impresos';
 import { cierre } from '@/modulos/agenda/cierre';
+import { resumen } from '@/modulos/agenda/resumen';
+import { papeleraHoy } from '@/modulos/agenda/papelera';
 import { estadoAvisos, recordatorioManual, smsManual } from '@/modulos/agenda/avisos/disparos';
 import { esquema, guardarAvisos } from '@/modulos/agenda/avisos/programados';
 import { guardarAjustes, leerAjustes } from '@/modulos/agenda/avisos/ajustes';
@@ -30,6 +32,8 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     cita: () => cita(Number(s.get('id')) || 0),
     kpis: () => kpis(),
     anio: () => anio(Number(s.get('year')) || 0),
+    papelera_hoy: () => papeleraHoy(q),
+    resumen: () => resumen(s.get('desde'), s.get('hasta'), Number(s.get('medico')) || 0),
     buscar: async () => ({ rows: await buscar(s.get('q') ?? '') }),
     disponibilidad: () => disponibilidad(s.get('fecha') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null),
     huecos: () => huecos(s.get('fecha') ?? '', Number(s.get('medico')) || null),

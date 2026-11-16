@@ -1,6 +1,6 @@
 import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, Icono, Vacio, hace } from '@/kit';
-import { colorDe, diaLargo, dinero, estudiosTxt, h12, nombreEstado, porDia } from '../util';
+import { colorDe, diaLargo, dinero, estudiosTxt, h12, nombreEstado, porDia, vis } from '../util';
 
 /** Lista: las citas del rango agrupadas por día, con hora, paciente, estudios, médico, estado y monto. */
 export function Lista({ citas, hoy, abrir, desde, hasta, rango }: {
@@ -20,7 +20,7 @@ export function Lista({ citas, hoy, abrir, desde, hasta, rango }: {
           <ul>
             {ls.map((c, i) => (
               <li key={c.id} style={{ ['--k' as string]: colorDe(c), ['--i' as string]: Math.min(i, 12) }}>
-                <button type="button" className="ag-fila" onClick={() => abrir(c)}>
+                <button type="button" className="ag-fila" data-vis={vis(c)} onClick={() => abrir(c)}>
                   <span className="ag-fila__h">{c.hora ? h12(c.hora) : 'Sin hora'}</span>
                   <span className="ag-fila__t"><b>{c.nombre}</b><small>{estudiosTxt(c)}{c.medico_nombre ? ` · ${c.medico_nombre}` : ''}</small></span>
                   <span className="ag-fila__m">{dinero(c.costo_final)}{c.pagado && <small><Icono n="badge-check" /> Cobrada</small>}</span>

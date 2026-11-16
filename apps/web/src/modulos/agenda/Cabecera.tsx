@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ESTADOS_VISIBLES, type CitaAgenda, type EstadoVisible, type KpisAgenda, type OpcionesAgenda } from '@ecovita/shared';
+import type { CitaAgenda, KpisAgenda, OpcionesAgenda } from '@ecovita/shared';
 import { Boton, Icono, nf } from '@/kit';
 import type { FiltrosAgenda } from './api';
-import { dinero, h12, vis } from './util';
+import { dinero, h12 } from './util';
 
 /**
  * Franja de hoy (una sola línea, sin tarjetas): citas de hoy y la que sigue, y las cifras del mes (inasistencia, ingreso
@@ -69,20 +69,6 @@ export function Filtros({ f, poner, op }: { f: FiltrosAgenda; poner: (c: Partial
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-/** Estados de la vista con su cantidad: clic para ver solo ese estado (otra vez para volver a todos). */
-export function Leyenda({ citas, foco, setFoco }: { citas: CitaAgenda[]; foco: EstadoVisible | null; setFoco: (e: EstadoVisible | null) => void }) {
-  const n = new Map<EstadoVisible, number>();
-  for (const c of citas) n.set(vis(c), (n.get(vis(c)) ?? 0) + 1);
-  return (
-    <div className="ag-ley" role="group" aria-label="Estados de las citas en esta vista">
-      {(Object.keys(ESTADOS_VISIBLES) as EstadoVisible[]).filter((e) => n.get(e)).map((e) => (
-        <button key={e} type="button" className={`ag-ley__e${foco === e ? ' is-on' : ''}${foco && foco !== e ? ' is-off' : ''}`} style={{ ['--k' as string]: ESTADOS_VISIBLES[e][1] }}
-          aria-pressed={foco === e} onClick={() => setFoco(foco === e ? null : e)}>{ESTADOS_VISIBLES[e][0]} <b>{n.get(e)}</b></button>
-      ))}
     </div>
   );
 }

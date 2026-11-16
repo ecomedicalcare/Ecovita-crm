@@ -53,9 +53,9 @@ export function horarioDe(f: string, horarios: HorarioDia[]) {
 }
 
 /** Columnas para citas que se solapan (Semana / Día): cada grupo que se cruza se reparte en columnas. */
-export function solapes(citas: CitaAgenda[]): Map<number, { col: number; cols: number }> {
+export function solapes(citas: CitaAgenda[], minDur = 15): Map<number, { col: number; cols: number }> {
   const out = new Map<number, { col: number; cols: number }>();
-  const ls = citas.filter((c) => c.hora).map((c) => ({ c, i: minutos(c.hora!), f: minutos(c.hora!) + Math.max(15, c.duracion) })).sort((a, b) => a.i - b.i || b.f - a.f);
+  const ls = citas.filter((c) => c.hora).map((c) => ({ c, i: minutos(c.hora!), f: minutos(c.hora!) + Math.max(minDur, c.duracion) })).sort((a, b) => a.i - b.i || b.f - a.f);
   let grupo: typeof ls = [];
   let fin = -1;
   const cerrar = () => {

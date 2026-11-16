@@ -94,7 +94,6 @@
   .ag-mes__dia { min-height: 64px; padding: .2rem; } .ag-chip__h { display: none; } .ag-chip { font-size: .64rem; padding: .1rem .25rem; }
   .ag-sala { grid-template-columns: minmax(0, 1fr); } .ag-sala__col { border-left: 0; border-top: 1px solid var(--ag-line); }
   .ag-fila { grid-template-columns: 4.6rem minmax(0, 1fr) auto; } .ag-fila__m { display: none; }
-  .ag-ley { margin-left: 0; }
   .ag-rej { --gut: 44px; }
 }
 @media (hover: none) { .ag-chip:hover, .ag-fila:hover, .ag-bloque:hover { background: revert-layer; box-shadow: none; } }
