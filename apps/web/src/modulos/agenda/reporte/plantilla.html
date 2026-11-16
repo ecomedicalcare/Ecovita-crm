@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Reporte Anual de Agenda {{ANIO}} — {{CLINICA}}</title>
+<style>
+/* ============================================================
+   TODO el CSS va aquí adentro a propósito — cero archivos externos, cero CDN.
+   RONDA 11: misma piel que la Agenda (cristal + acento azul), modo claro/oscuro.
+   ============================================================ */
+:root{
+    --ra-primary:#0073e6; --ra-teal:#0d9488; --ra-bg:#f2f5fa; --ra-card:rgba(255,255,255,.82); --ra-card-solid:#fff;
+    --ra-border:rgba(148,163,184,.28); --ra-line:#e2e8f0; --ra-text:#0f172a; --ra-muted:#64748b; --ra-faint:#94a3b8;
+    --ra-soft:#f1f5f9; --ra-hover:#f8fafc;
+    --ra-green:#059669; --ra-red:#dc2626; --ra-amber:#d97706;
+    --st-pendiente:#f59e0b; --st-confirmada:#10b981; --st-completada:#14b8a6; --st-cancelada:#ef4444; --st-no_show:#78716c;
+    --ra-sh:0 1px 2px rgba(15,23,42,.05),0 14px 32px -18px rgba(15,23,42,.25); --ra-sh-hover:0 18px 38px -16px rgba(0,115,230,.28);
+    --ra-hi:inset 0 1px 0 rgba(255,255,255,.75); --ra-r:18px;
+    --ra-heat0:#eef2f7; --ra-heat1:#cfe4fb; --ra-heat2:#8fc2f5; --ra-heat3:#3d95ec; --ra-heat4:#0062c4;
+}
+html[data-tema="oscuro"]{
+    --ra-bg:#0b1324; --ra-card:rgba(30,41,59,.78); --ra-card-solid:#1e293b; --ra-border:rgba(148,163,184,.16); --ra-line:#334155;
+    --ra-text:#e2e8f0; --ra-muted:#94a3b8; --ra-faint:#64748b; --ra-soft:#0f172a; --ra-hover:rgba(255,255,255,.03);
+    --ra-sh:0 1px 2px rgba(0,0,0,.4),0 14px 32px -18px rgba(0,0,0,.7); --ra-hi:inset 0 1px 0 rgba(255,255,255,.05);
+    --ra-heat0:#1a2436; --ra-heat1:#173a63; --ra-heat2:#1f5ea3; --ra-heat3:#2f86e0; --ra-heat4:#6fb4ff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,'Segoe UI',Roboto,Inter,Arial,sans-serif;color:var(--ra-text);
+     background:radial-gradient(1200px 500px at 10% -10%,rgba(0,115,230,.10),transparent 60%),radial-gradient(900px 420px at 100% 0,rgba(13,148,136,.08),transparent 60%),var(--ra-bg);
+     background-attachment:fixed;-webkit-font-smoothing:antialiased}
+.ico{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.2em;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ra-page{max-width:1280px;margin:0 auto;padding:2rem 1.5rem 3rem}
+.ra-glass{background:var(--ra-card);border:1px solid var(--ra-border);border-radius:var(--ra-r);box-shadow:var(--ra-sh),var(--ra-hi);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+
+/* Encabezado */
+.ra-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem}
+.ra-title{display:flex;align-items:center;gap:.85rem}
+.ra-title__ico{display:grid;place-items:center;width:3rem;height:3rem;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--ra-primary),var(--ra-teal));box-shadow:0 10px 22px -8px rgba(0,115,230,.55)}
+.ra-title__ico .ico{width:1.5rem;height:1.5rem}
+.ra-header h1{font-size:clamp(1.25rem,1rem + 1vw,1.7rem);margin:0 0 .15rem;letter-spacing:-.02em}
+.ra-year-num{background:linear-gradient(135deg,var(--ra-primary),var(--ra-teal));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--ra-primary)}
+.ra-header p{margin:0;color:var(--ra-muted);font-size:.85rem}
+.ra-tools{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.ra-badge-offline{display:inline-flex;align-items:center;gap:.4rem;background:rgba(13,148,136,.12);color:var(--ra-teal);border-radius:999px;padding:.4rem .85rem;font-size:.75rem;font-weight:700}
+.ra-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .8rem;border:1px solid var(--ra-border);border-radius:12px;background:var(--ra-card-solid);color:var(--ra-text);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.ra-btn:hover{transform:translateY(-1px);box-shadow:var(--ra-sh)}
+.ra-btn:focus-visible{outline:2px solid var(--ra-primary);outline-offset:2px}
+
+/* KPIs (pocos) + barra de estados */
+.ra-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1rem}
+.ra-kpi{position:relative;overflow:hidden;display:flex;align-items:center;gap:.9rem;padding:1.05rem 1.2rem;transition:transform .18s,box-shadow .18s}
+.ra-kpi:hover{transform:translateY(-2px);box-shadow:var(--ra-sh-hover),var(--ra-hi)}
+.ra-kpi__ico{display:grid;place-items:center;flex:0 0 auto;width:2.6rem;height:2.6rem;border-radius:14px;background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k)}
+.ra-kpi__ico .ico{width:1.25rem;height:1.25rem}
+.ra-kpi__num{font-size:1.45rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.ra-kpi__label{font-size:.76rem;color:var(--ra-muted);margin-top:.15rem}
+.ra-kpi__sub{font-size:.7rem;color:var(--ra-faint);font-weight:600;margin-top:.1rem}
+.ra-states{padding:1rem 1.2rem;margin-bottom:1.5rem}
+.ra-states__bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--ra-soft)}
+.ra-states__bar i{display:block;height:100%;transition:flex-grow .5s cubic-bezier(.22,1,.36,1)}
+.ra-states__leg{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin:.7rem 0 0;padding:0;list-style:none;font-size:.8rem;color:var(--ra-muted)}
+.ra-states__leg li{display:flex;align-items:center;gap:.4rem}
+.ra-states__leg i{width:.6rem;height:.6rem;border-radius:50%;background:var(--c)}
+.ra-states__leg b{color:var(--ra-text);font-variant-numeric:tabular-nums}
+.ra-states__leg button{all:unset;display:flex;align-items:center;gap:.4rem;cursor:pointer;border-radius:8px;padding:.1rem .3rem}
+.ra-states__leg button:hover,.ra-states__leg button.is-on{background:var(--ra-soft)}
+.ra-states__leg button:focus-visible{outline:2px solid var(--ra-primary)}
+
+/* Tarjetas */
+.ra-grid2{display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;margin-bottom:1.5rem}
+@media(max-width:900px){.ra-grid2{grid-template-columns:1fr}}
+.ra-card{position:relative;padding:1.25rem 1.3rem;transition:box-shadow .18s}
+.ra-card:hover{box-shadow:var(--ra-sh-hover),var(--ra-hi)}
+.ra-card h3{margin:0 0 1rem;font-size:.95rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.ra-card h3 .ico{color:var(--ra-primary)}
+.ra-card h3 + h3,.ra-card .ra-sep{margin-top:1.3rem}
+.ra-inline-select{margin-left:auto;padding:.35rem .6rem;border:1px solid var(--ra-border);border-radius:10px;font:inherit;font-size:.75rem;font-weight:700;background:var(--ra-card-solid);color:var(--ra-text);cursor:pointer}
+.ra-substate{font-size:.72rem;font-weight:500;color:var(--ra-muted)}
+.ra-toprow{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--ra-line);font-size:.84rem}
+.ra-toprow:last-child{border-bottom:none}
+.ra-toprow span.muted{color:var(--ra-muted)}
+.ra-toprow b{font-variant-numeric:tabular-nums}
+
+/* Gráfica */
+#raChart svg{display:block;width:100%;height:auto}
+#raChart rect.bar{transition:opacity .15s}
+#raChart rect.bar:hover{opacity:.8}
+#raChart .lbl{fill:var(--ra-muted)} #raChart .grid{stroke:var(--ra-line)} #raChart .gl{fill:var(--ra-faint)}
+#raChart .is-mes rect.bar{fill:url(#raGradSel)}
+
+/* Calendario del año (intensidad por día) */
+.ra-cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:1rem}
+@media(max-width:720px){.ra-cal{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.ra-mes{padding:.55rem .5rem .45rem}.ra-dia{font-size:.55rem;border-radius:4px}.ra-mes__t{font-size:.78rem}.ra-heatleg{display:none}}
+.ra-mes{padding:.75rem .8rem .6rem;border-radius:14px;background:var(--ra-card-solid);border:1px solid var(--ra-border);transition:box-shadow .18s,border-color .18s}
+.ra-mes.is-sel{border-color:var(--ra-primary);box-shadow:0 0 0 3px rgba(0,115,230,.15)}
+.ra-mes__t{all:unset;display:flex;align-items:center;justify-content:space-between;width:100%;cursor:pointer;font-weight:800;font-size:.85rem;margin-bottom:.4rem}
+.ra-mes__t:focus-visible{outline:2px solid var(--ra-primary);border-radius:6px}
+.ra-mes__t span{font-size:.68rem;font-weight:800;color:var(--ra-primary);background:rgba(0,115,230,.1);border-radius:99px;padding:.05rem .45rem}
+.ra-mes__dow,.ra-mes__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.ra-mes__dow span{font-size:.58rem;font-weight:700;color:var(--ra-faint)}
+.ra-dia{all:unset;display:grid;place-items:center;aspect-ratio:1;border-radius:6px;font-size:.62rem;color:var(--ra-muted);background:var(--ra-heat0);cursor:default}
+.ra-dia[data-n]{cursor:pointer;color:var(--ra-text);font-weight:700}
+.ra-dia.h1{background:var(--ra-heat1)} .ra-dia.h2{background:var(--ra-heat2)} .ra-dia.h3{background:var(--ra-heat3);color:#fff} .ra-dia.h4{background:var(--ra-heat4);color:#fff}
+.ra-dia:focus-visible{outline:2px solid var(--ra-primary)}
+.ra-dia.is-sel{box-shadow:0 0 0 2px var(--ra-teal)}
+.ra-heatleg{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:.68rem;font-weight:600;color:var(--ra-muted)}
+.ra-heatleg i{width:12px;height:12px;border-radius:3px}
+
+/* Filtros + tabla */
+.ra-filters{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.9rem}
+.ra-filters select,.ra-filters input{padding:.55rem .75rem;border:1px solid var(--ra-border);border-radius:12px;font:inherit;font-size:.82rem;background:var(--ra-card-solid);color:var(--ra-text)}
+.ra-filters select:focus,.ra-filters input:focus{outline:none;border-color:var(--ra-primary);box-shadow:0 0 0 3px rgba(0,115,230,.15)}
+.ra-search{position:relative;flex:1 1 220px;min-width:180px;display:flex}
+.ra-search .ico{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:var(--ra-faint)}
+.ra-search input{width:100%;padding-left:2.1rem}
+.ra-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}
+.ra-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .3rem .25rem .65rem;border-radius:99px;background:rgba(0,115,230,.1);color:var(--ra-primary);font-size:.74rem;font-weight:700}
+.ra-chip button{all:unset;display:grid;place-items:center;width:1.1rem;height:1.1rem;border-radius:50%;cursor:pointer}
+.ra-chip button:hover{background:rgba(0,115,230,.18)}
+.ra-count{font-size:.8rem;color:var(--ra-muted);margin-bottom:.5rem}
+.ra-table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--ra-border)}
+table.ra-table{width:100%;border-collapse:collapse;font-size:.8rem;background:var(--ra-card-solid)}
+table.ra-table th,table.ra-table td{padding:.6rem .75rem;border-bottom:1px solid var(--ra-line);text-align:left;white-space:nowrap}
+table.ra-table th{background:var(--ra-soft);font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ra-muted);position:sticky;top:0}
+table.ra-table tbody tr:hover{background:var(--ra-hover)}
+table.ra-table td.num{font-variant-numeric:tabular-nums;text-align:right}
+.ra-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.18rem .6rem;border-radius:999px;font-size:.68rem;font-weight:700;background:color-mix(in srgb,var(--c) 15%,transparent);color:color-mix(in srgb,var(--c) 75%,var(--ra-text))}
+.ra-badge::before{content:'';width:.4rem;height:.4rem;border-radius:50%;background:var(--c)}
+.ra-empty{text-align:center;padding:2.5rem 1rem;color:var(--ra-muted)}
+#raTbody{transition:opacity .16s ease,transform .16s ease}
+#raTbody.ra-swap-out{opacity:0;transform:translateY(5px)}
+/* Teléfono: la tabla pasa a tarjetas */
+@media(max-width:720px){
+    .ra-page{padding:1.25rem 1rem 2.5rem}
+    .ra-table-wrap{border:0;overflow:visible}
+    table.ra-table,table.ra-table tbody{display:block;background:none}
+    table.ra-table thead{display:none}
+    table.ra-table tr{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .8rem;padding:.8rem .9rem;margin-bottom:.6rem;border:1px solid var(--ra-border);border-radius:14px;background:var(--ra-card-solid);box-shadow:var(--ra-sh)}
+    table.ra-table td{display:flex;flex-direction:column;gap:.1rem;padding:0;border:0;white-space:normal;min-width:0}
+    table.ra-table td::before{content:attr(data-l);font-size:.62rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ra-faint)}
+    table.ra-table td.c-pac{grid-column:1/-1;font-size:.92rem;font-weight:700}
+    table.ra-table td.c-pac::before{display:none}
+    table.ra-table td.num{text-align:left}
+    table.ra-table td.vacio{display:none}
+    table.ra-table tr.ra-row-empty{display:block}
+}
+/* Paginación */
+.ra-pager{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.35rem;margin-top:1rem}
+.ra-pager button{min-width:2.1rem;height:2.1rem;padding:0 .5rem;border:1px solid var(--ra-border);border-radius:10px;background:var(--ra-card-solid);color:var(--ra-text);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s,transform .1s}
+.ra-pager button:hover:not(:disabled){border-color:var(--ra-primary);color:var(--ra-primary)}
+.ra-pager button:active:not(:disabled){transform:scale(.94)}
+.ra-pager button:disabled{opacity:.4;cursor:default}
+.ra-pager button.is-active{background:linear-gradient(135deg,var(--ra-primary),var(--ra-teal));border-color:transparent;color:#fff;opacity:1}
+.ra-pager-dots{color:var(--ra-muted);padding:0 .15rem}
+/* Ranking de médicos / estudios */
+.ra-rank{display:flex;align-items:center;gap:.7rem;padding:.5rem 0;border-bottom:1px solid var(--ra-line)}
+.ra-rank:last-child{border-bottom:none}
+.ra-rank__pos{flex:0 0 auto;display:grid;place-items:center;width:1.65rem;height:1.65rem;border-radius:50%;font-size:.72rem;font-weight:800;color:#fff;background:#94a3b8}
+.ra-rank--1 .ra-rank__pos{background:linear-gradient(135deg,#f5b301,#d97706)}
+.ra-rank--2 .ra-rank__pos{background:linear-gradient(135deg,#cbd5e1,#94a3b8)}
+.ra-rank--3 .ra-rank__pos{background:linear-gradient(135deg,#d9a066,#b45309)}
+.ra-rank__info{flex:1;min-width:0;display:flex;flex-direction:column}
+.ra-rank__info b{font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ra-rank__info span{font-size:.72rem;color:var(--ra-muted)}
+.ra-rank__total{flex:0 0 auto;font-size:.84rem;font-weight:800;font-variant-numeric:tabular-nums}
+.ra-footer{margin:.4rem 0 0;font-size:.75rem;color:var(--ra-muted);text-align:center}
+.ra-footer:first-of-type{margin-top:2rem}
+.ra-footer-link{color:var(--ra-primary);font-weight:700;text-decoration:none}
+.ra-footer-link:hover{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+    body{background:#fff}
+    .ra-tools,.ra-filters,.ra-pager,.ra-chips{display:none!important}
+    .ra-glass,.ra-mes{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff!important;border-color:#cbd5e1!important}
+    .ra-card,.ra-mes{break-inside:avoid}
+}
+</style>
+<script>
+/* Tema: sigue al sistema; el botón lo cambia y lo recuerda en este navegador */
+(function(){ var t=null; try{t=localStorage.getItem('ra_tema');}catch(e){}
+  if(!t) t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'oscuro':'claro';
+  document.documentElement.setAttribute('data-tema',t); })();
+</script>
+</head>
+<body>
+<div class="ra-page">
+
+    <header class="ra-header">
+        <div class="ra-title">
+            <span class="ra-title__ico" aria-hidden="true" data-i="calendar-range"></span>
+            <div>
+                <h1>Reporte anual de Agenda — <span class="ra-year-num">{{ANIO}}</span></h1>
+                <p>{{CLINICA}} · Generado el {{GENERADO}} · {{TOTAL}} citas en total</p>
+            </div>
+        </div>
+        <div class="ra-tools">
+            <span class="ra-badge-offline"><span data-i="wifi-off"></span> Funciona sin internet</span>
+            <button type="button" class="ra-btn" id="raTema" aria-label="Cambiar entre modo claro y oscuro"><span data-i="moon"></span><span>Oscuro</span></button>
+            <button type="button" class="ra-btn" onclick="window.print()"><span data-i="printer"></span> Imprimir</button>
+        </div>
+    </header>
+
+    <section class="ra-kpis" id="raStats" aria-label="Resumen"><!-- JS --></section>
+    <section class="ra-glass ra-states" aria-label="Citas por estado">
+        <div class="ra-states__bar" id="raStatesBar"></div>
+        <ul class="ra-states__leg" id="raStatesLeg"></ul>
+    </section>
+
+    <div class="ra-grid2">
+        <div class="ra-glass ra-card">
+            <h3><span data-i="chart-column"></span> Ingresos por mes
+                <select id="raFIngresoEstado" class="ra-inline-select" title="¿Qué citas cuentan como ingreso?">
+                    <option value="completada" selected>Completadas</option>
+                    <option value="confirmada">Confirmadas</option>
+                </select>
+            </h3>
+            <div id="raChart"></div>
+        </div>
+        <div class="ra-glass ra-card">
+            <h3><span data-i="trophy"></span> Estudios más realizados <span class="ra-substate" id="raTopEstudioEstadoLabel">(Completadas)</span></h3>
+            <div id="raTopEstudio"></div>
+            <h3 class="ra-sep"><span data-i="credit-card"></span> Por método de pago <span class="ra-substate" id="raPorMetodoEstadoLabel">(Completadas)</span></h3>
+            <div id="raPorMetodo"></div>
+            <h3 class="ra-sep"><span data-i="stethoscope"></span> Médicos <span class="ra-substate" id="raTopMedicosEstadoLabel">(Completadas)</span></h3>
+            <div id="raTopMedicos"></div>
+        </div>
+    </div>
+
+    <section class="ra-glass ra-card" style="margin-bottom:1.5rem" aria-label="Calendario del año">
+        <h3><span data-i="calendar-days"></span> Calendario {{ANIO}} <span class="ra-substate">· toca un mes o un día para filtrar</span>
+            <span class="ra-heatleg" aria-hidden="true">Menos <i style="background:var(--ra-heat0)"></i><i style="background:var(--ra-heat1)"></i><i style="background:var(--ra-heat2)"></i><i style="background:var(--ra-heat3)"></i><i style="background:var(--ra-heat4)"></i> Más</span>
+        </h3>
+        <div class="ra-cal" id="raCal"></div>
+    </section>
+
+    <section class="ra-glass ra-card" aria-label="Detalle de citas">
+        <h3><span data-i="list-filter"></span> Detalle de citas</h3>
+        <div class="ra-filters">
+            <select id="raFMes" aria-label="Mes">
+                <option value="">Todos los meses</option>
+                <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
+                <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
+                <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
+                <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
+            </select>
+            <select id="raFEstado" aria-label="Estado">
+                <option value="">Todos los estados</option>
+                <option value="completada">Completada</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="cancelada">Cancelada</option>
+                <option value="no_show">No-show</option>
+            </select>
+            <select id="raFMedico" aria-label="Médico"><option value="">Todos los médicos</option></select>
+            <label class="ra-search"><span data-i="search"></span><input type="text" id="raFBuscar" placeholder="Buscar por paciente, estudio o cédula…" aria-label="Buscar"></label>
+        </div>
+        <div class="ra-chips" id="raChips"></div>
+        <div class="ra-count" id="raCount"></div>
+        <div class="ra-table-wrap">
+            <table class="ra-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th><th>Paciente</th><th>Cédula</th><th>Estudio</th>
+                        <th>Médico</th><th>Estado</th><th style="text-align:right">Costo</th><th>Método de pago</th><th>Cuenta destino</th>
+                    </tr>
+                </thead>
+                <tbody id="raTbody"></tbody>
+            </table>
+        </div>
+        <div class="ra-pager" id="raPager"></div>
+    </section>
+
+    <p class="ra-footer">Reporte generado por Ecognia — este archivo es autocontenido, puedes guardarlo y abrirlo sin conexión en cualquier computadora.</p>
+    <p class="ra-footer">&copy; {{ANIO_HOY}} {{CLINICA}}. Todos los derechos reservados.</p>
+</div>
+
+<script>
+// ============================================================
+// TODOS los datos del año, embebidos aquí — nada se pide por internet.
+// ============================================================
+const CITAS = {{DATOS}};
+const ANIO  = {{ANIO}};
+const ICONOS = {"calendar-range": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/><path d=\"M17 13h-6\"/><path d=\"M13 17H7\"/><path d=\"M7 13h.01\"/><path d=\"M17 17h.01\"/>", "wifi-off": "<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>", "coins": "<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\"/><path d=\"M15 6h1v4\"/><path d=\"m6.134 14.768.866-.5 2 3.464\"/><circle cx=\"16\" cy=\"8\" r=\"6\"/>", "calendar-check": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>", "chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>", "credit-card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/><path d=\"M6 14h2\"/>", "stethoscope": "<path d=\"M11 2v2\"/><path d=\"M5 2v2\"/><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\"/><path d=\"M8 15a6 6 0 0 0 12 0v-3\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/>", "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>", "list-filter": "<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>", "calendar-days": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>", "percent": "<line x1=\"19\" x2=\"5\" y1=\"5\" y2=\"19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>"};
+const ico = n => ICONOS[n] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n]}</svg>` : '';
+document.querySelectorAll('[data-i]').forEach(e => { e.innerHTML = ico(e.dataset.i); });
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+const fmtMoneda = n => 'RD$ ' + (n||0).toLocaleString('es-DO', {minimumFractionDigits:2, maximumFractionDigits:2});
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const ESTADOS = [['pendiente','Pendientes'],['confirmada','Confirmadas'],['completada','Completadas'],['cancelada','Canceladas'],['no_show','No-show']];
+const ESTADOS_LABEL = {completada:'Completada', confirmada:'Confirmada', pendiente:'Pendiente', cancelada:'Cancelada', no_show:'No-show'};
+const fechaDe = c => new Date(String(c.fecha).replace(' ', 'T'));
+const pad = n => String(n).padStart(2, '0');
+const diaDe = c => String(c.fecha).slice(0, 10);
+let FILTRO_DIA = '';
+
+/* Tema claro / oscuro */
+(function(){
+    const b = document.getElementById('raTema');
+    const pintar = () => { const os = document.documentElement.getAttribute('data-tema') === 'oscuro';
+        b.innerHTML = ico(os ? 'sun' : 'moon') + `<span>${os ? 'Claro' : 'Oscuro'}</span>`; };
+    b.addEventListener('click', () => { const t = document.documentElement.getAttribute('data-tema') === 'oscuro' ? 'claro' : 'oscuro';
+        document.documentElement.setAttribute('data-tema', t); try { localStorage.setItem('ra_tema', t); } catch (e) {} pintar(); aplicarFiltrosYPintar(); });
+    pintar();
+})();
+
+function cuentaComoIngreso(c, estadoIngreso) { return c.estado === estadoIngreso; }
+function estadoIngresoActual() { return document.getElementById('raFIngresoEstado').value; }
+function estadoIngresoLabel(v) { return v === 'confirmada' ? 'Confirmadas' : 'Completadas'; }
+
+function calcularResumen(lista, estadoIngreso) {
+    const r = { totalIngreso: 0, nIngreso: 0, completada: 0, confirmada: 0, pendiente: 0, cancelada: 0, no_show: 0,
+                porMes: Array(12).fill(0), porEstudio: {}, porMetodo: {}, porMedico: {} };
+    lista.forEach(c => {
+        const mes = fechaDe(c).getMonth();
+        if (r[c.estado] !== undefined) r[c.estado]++;
+        if (!cuentaComoIngreso(c, estadoIngreso)) return;
+        if (c.costo) { r.totalIngreso += c.costo; r.nIngreso++; if (!isNaN(mes)) r.porMes[mes] += c.costo; }
+        // Varios estudios por cita: cada línea con su propio costo (si no viene el detalle, el total de la cita)
+        if (Array.isArray(c.estudios) && c.estudios.length) {
+            c.estudios.forEach(linea => {
+                const k = linea.estudio || 'Sin especificar';
+                if (!r.porEstudio[k]) r.porEstudio[k] = {citas:0, total:0};
+                r.porEstudio[k].citas++; r.porEstudio[k].total += linea.costo || 0;
+            });
+        } else if (c.costo) {
+            const k = c.estudio || 'Sin especificar';
+            if (!r.porEstudio[k]) r.porEstudio[k] = {citas:0, total:0};
+            r.porEstudio[k].citas++; r.porEstudio[k].total += c.costo;
+        }
+        if (c.metodo_pago) {
+            const k = c.metodo_pago;
+            if (!r.porMetodo[k]) r.porMetodo[k] = {citas:0, total:0};
+            r.porMetodo[k].citas++; r.porMetodo[k].total += (c.costo || 0);
+        }
+        const med = c.medico || 'Sin médico asignado';
+        if (!r.porMedico[med]) r.porMedico[med] = {citas:0, total:0};
+        r.porMedico[med].citas++; r.porMedico[med].total += (c.costo || 0);
+    });
+    return r;
+}
+
+// Pocos KPIs (ingresos, citas, asistencia) + la barra de estados con su leyenda (clic = filtrar por ese estado)
+function pintarStats(r, total, estadoIngreso) {
+    const pasadas = r.completada + r.no_show;
+    const asistencia = pasadas ? Math.round(r.completada * 100 / pasadas) : null;
+    const kpi = (k, i, num, label, sub) => `<div class="ra-glass ra-kpi" style="--k:${k}"><span class="ra-kpi__ico">${ico(i)}</span><div><div class="ra-kpi__num">${num}</div><div class="ra-kpi__label">${label}</div>${sub ? `<div class="ra-kpi__sub">${sub}</div>` : ''}</div></div>`;
+    document.getElementById('raStats').innerHTML =
+        kpi('#059669', 'coins', fmtMoneda(r.totalIngreso), `Ingresos (${estadoIngresoLabel(estadoIngreso)})`, r.nIngreso ? `Promedio ${fmtMoneda(r.totalIngreso / r.nIngreso)} por cita` : 'Sin citas con costo') +
+        kpi('#0073e6', 'calendar-check', total, 'Citas en esta vista', `${r.pendiente + r.confirmada} por atender`) +
+        kpi('#0d9488', 'percent', asistencia === null ? '—' : asistencia + '%', 'Asistencia', `${r.completada} atendidas · ${r.no_show} no-show`);
+    const sel = document.getElementById('raFEstado').value;
+    document.getElementById('raStatesBar').innerHTML = ESTADOS.map(([k]) => `<i style="flex-grow:${r[k]};background:var(--st-${k})" title="${ESTADOS_LABEL[k]}: ${r[k]}"></i>`).join('');
+    document.getElementById('raStatesLeg').innerHTML = ESTADOS.map(([k, t]) =>
+        `<li><button type="button" data-est="${k}" class="${sel === k ? 'is-on' : ''}" aria-pressed="${sel === k}"><i style="--c:var(--st-${k})"></i>${t} <b>${r[k]}</b><span>${total ? Math.round(r[k] * 100 / total) : 0}%</span></button></li>`).join('');
+}
+
+// Gráfica de barras en SVG (sin librerías). El mes filtrado se resalta.
+function pintarChart(porMes) {
+    const w = 560, h = 220, padL = 44, padB = 26, padT = 10;
+    const max = Math.max(1, ...porMes);
+    const barW = (w - padL - 10) / 12;
+    const mesSel = document.getElementById('raFMes').value;
+    let bars = '';
+    porMes.forEach((v, i) => {
+        const bh = Math.max(v ? 2 : 0, (h - padB - padT) * (v / max));
+        const x = padL + i * barW + 4, y = h - padB - bh;
+        bars += `<g class="${mesSel !== '' && Number(mesSel) === i ? 'is-mes' : ''}"><rect class="bar" x="${x}" y="${y}" width="${barW - 8}" height="${bh}" fill="url(#raGrad)" rx="5"><title>${MESES[i]}: ${fmtMoneda(v)}</title></rect>
+                 <text class="lbl" x="${x + (barW-8)/2}" y="${h - 8}" font-size="9" text-anchor="middle">${MESES[i].slice(0,3)}</text></g>`;
+    });
+    const gridLines = [0,.25,.5,.75,1].map(f => {
+        const y = h - padB - (h - padB - padT) * f;
+        return `<line class="grid" x1="${padL}" y1="${y}" x2="${w}" y2="${y}" stroke-width="1" stroke-dasharray="${f ? '3 4' : ''}"/>
+                <text class="gl" x="0" y="${y+3}" font-size="8">${fmtMoneda(max*f).replace('RD$ ','').replace(/\.00$/, '')}</text>`;
+    }).join('');
+    document.getElementById('raChart').innerHTML =
+        `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Ingresos por mes"><defs>
+            <linearGradient id="raGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8ff0"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+            <linearGradient id="raGradSel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+         </defs>${gridLines}${bars}</svg>`;
+}
+
+function pintarTopEstudio(porEstudio, estadoIngreso) {
+    document.getElementById('raTopEstudioEstadoLabel').textContent = `(${estadoIngresoLabel(estadoIngreso)})`;
+    const arr = Object.entries(porEstudio).sort((a,b) => b[1].total - a[1].total || b[1].citas - a[1].citas).slice(0, 3);
+    const el = document.getElementById('raTopEstudio');
+    if (!arr.length) { el.innerHTML = '<p class="ra-empty" style="padding:1rem">Sin datos</p>'; return; }
+    el.innerHTML = arr.map(([nombre, d], i) => `
+        <div class="ra-rank ra-rank--${i+1}"><span class="ra-rank__pos">${i+1}º</span>
+            <span class="ra-rank__info"><b title="${esc(nombre)}">${esc(nombre)}</b><span>${d.citas} ${d.citas===1?'vez':'veces'}</span></span>
+            <span class="ra-rank__total">${fmtMoneda(d.total)}</span></div>`).join('');
+}
+
+function pintarPorMetodo(porMetodo, estadoIngreso) {
+    document.getElementById('raPorMetodoEstadoLabel').textContent = `(${estadoIngresoLabel(estadoIngreso)})`;
+    const arr = Object.entries(porMetodo).sort((a,b) => b[1].total - a[1].total);
+    const el = document.getElementById('raPorMetodo');
+    if (!arr.length) { el.innerHTML = '<p class="ra-empty" style="padding:1rem">Sin datos</p>'; return; }
+    el.innerHTML = arr.map(([nombre, d]) => `<div class="ra-toprow"><span>${esc(nombre)} <span class="muted">(${d.citas})</span></span><b>${fmtMoneda(d.total)}</b></div>`).join('');
+}
+
+function pintarTopMedicos(porMedico, estadoIngreso) {
+    document.getElementById('raTopMedicosEstadoLabel').textContent = `(${estadoIngresoLabel(estadoIngreso)})`;
+    const el = document.getElementById('raTopMedicos');
+    const arr = Object.entries(porMedico).filter(([nombre]) => nombre !== 'Sin médico asignado')
+                       .sort((a,b) => b[1].citas - a[1].citas).slice(0, 3);
+    if (!arr.length) { el.innerHTML = '<p class="ra-empty" style="padding:1rem">Sin médicos asignados en este período</p>'; return; }
+    el.innerHTML = arr.map(([nombre, d], i) => `
+        <div class="ra-rank ra-rank--${i+1}"><span class="ra-rank__pos">${i+1}º</span>
+            <span class="ra-rank__info"><b>${esc(nombre)}</b><span>${d.citas} estudio${d.citas===1?'':'s'}/procedimiento${d.citas===1?'':'s'}</span></span>
+            <span class="ra-rank__total">${fmtMoneda(d.total)}</span></div>`).join('');
+}
+
+/* Calendario del año: intensidad por número de citas del día (con los filtros de estado/médico/búsqueda) */
+function pintarCalendario(lista) {
+    const porDia = {}; lista.forEach(c => { const d = diaDe(c); porDia[d] = (porDia[d] || 0) + 1; });
+    const max = Math.max(1, ...Object.values(porDia));
+    const nivel = n => !n ? 0 : Math.min(4, Math.ceil(n * 4 / max));
+    const mesSel = document.getElementById('raFMes').value;
+    let html = '';
+    for (let m = 0; m < 12; m++) {
+        const primer = new Date(ANIO, m, 1).getDay(), dias = new Date(ANIO, m + 1, 0).getDate();
+        let tot = 0, celdas = '';
+        for (let i = 0; i < primer; i++) celdas += '<span></span>';
+        for (let d = 1; d <= dias; d++) {
+            const ds = `${ANIO}-${pad(m + 1)}-${pad(d)}`, n = porDia[ds] || 0; tot += n;
+            celdas += `<button type="button" class="ra-dia h${nivel(n)}${FILTRO_DIA === ds ? ' is-sel' : ''}" ${n ? `data-n="${n}" data-dia="${ds}"` : 'tabindex="-1" disabled'} title="${d} de ${MESES[m]}: ${n} cita${n === 1 ? '' : 's'}">${d}</button>`;
+        }
+        html += `<div class="ra-mes${mesSel !== '' && Number(mesSel) === m ? ' is-sel' : ''}">
+            <button type="button" class="ra-mes__t" data-mes="${m}" title="Filtrar por ${MESES[m]}">${MESES[m]}${tot ? `<span>${tot}</span>` : ''}</button>
+            <div class="ra-mes__dow">${['D','L','M','M','J','V','S'].map(x => `<span>${x}</span>`).join('')}</div>
+            <div class="ra-mes__grid">${celdas}</div></div>`;
+    }
+    document.getElementById('raCal').innerHTML = html;
+}
+
+function textoEstudios(c) {
+    if (Array.isArray(c.estudios) && c.estudios.length) return c.estudios.map(e => e.estudio).filter(Boolean).join(', ');
+    return c.estudio || '—';
+}
+
+const RA_POR_PAGINA = 20;
+let RA_LISTA_ACTUAL = [], RA_PAGINA = 1;
+
+function filaTabla(c) {
+    const f = fechaDe(c);
+    const fechaStr = isNaN(f) ? c.fecha : f.toLocaleString('es-DO', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const td = (l, v, cls = '') => `<td data-l="${l}" class="${cls}${v ? '' : ' vacio'}">${v || '—'}</td>`;
+    return `<tr>
+        ${td('Fecha', esc(fechaStr))}
+        ${td('Paciente', esc(c.nombre), 'c-pac')}
+        ${td('Cédula', esc(c.cedula))}
+        ${td('Estudio', esc(textoEstudios(c)))}
+        ${td('Médico', esc(c.medico))}
+        ${td('Estado', `<span class="ra-badge" style="--c:var(--st-${esc(c.estado)})">${esc(ESTADOS_LABEL[c.estado] || c.estado)}</span>`)}
+        ${td('Costo', c.costo != null ? fmtMoneda(c.costo) : '', 'num')}
+        ${td('Método de pago', esc(c.metodo_pago))}
+        ${td('Cuenta destino', esc(c.cuenta_destino))}
+    </tr>`;
+}
+
+function pintarTabla(lista) {
+    RA_LISTA_ACTUAL = lista; RA_PAGINA = 1;
+    document.getElementById('raCount').textContent = `${lista.length} cita${lista.length===1?'':'s'} en esta vista`;
+    renderizarPaginaTabla(false);
+}
+function renderizarPaginaTabla(transicion = true) {
+    const tbody = document.getElementById('raTbody');
+    const totalPaginas = Math.max(1, Math.ceil(RA_LISTA_ACTUAL.length / RA_POR_PAGINA));
+    if (RA_PAGINA > totalPaginas) RA_PAGINA = totalPaginas;
+    const desde = (RA_PAGINA - 1) * RA_POR_PAGINA;
+    const pagina = RA_LISTA_ACTUAL.slice(desde, desde + RA_POR_PAGINA);
+    const pintar = () => {
+        tbody.innerHTML = pagina.length ? pagina.map(filaTabla).join('') : `<tr class="ra-row-empty"><td colspan="9" class="ra-empty">Sin citas para este filtro</td></tr>`;
+        pintarPaginador(totalPaginas);
+        tbody.classList.remove('ra-swap-out');
+    };
+    if (!transicion) { pintar(); return; }
+    tbody.classList.add('ra-swap-out');
+    setTimeout(pintar, 140);
+}
+function irAPaginaTabla(n) {
+    const totalPaginas = Math.max(1, Math.ceil(RA_LISTA_ACTUAL.length / RA_POR_PAGINA));
+    n = Math.min(Math.max(1, n), totalPaginas);
+    if (n === RA_PAGINA) return;
+    RA_PAGINA = n; renderizarPaginaTabla();
+}
+function pintarPaginador(totalPaginas) {
+    const cont = document.getElementById('raPager');
+    if (totalPaginas <= 1) { cont.innerHTML = ''; return; }
+    const btn = (n, label, extra = '') => `<button type="button" onclick="irAPaginaTabla(${n})" ${extra}>${label}</button>`;
+    let nums = new Set([1, totalPaginas]);
+    for (let i = RA_PAGINA - 1; i <= RA_PAGINA + 1; i++) if (i >= 1 && i <= totalPaginas) nums.add(i);
+    nums = [...nums].sort((a, b) => a - b);
+    let html = btn(RA_PAGINA - 1, '‹', RA_PAGINA === 1 ? 'disabled aria-label="Página anterior"' : 'aria-label="Página anterior"'), prev = 0;
+    nums.forEach(n => { if (n - prev > 1) html += '<span class="ra-pager-dots">…</span>'; html += btn(n, n, n === RA_PAGINA ? 'class="is-active" disabled aria-current="page"' : ''); prev = n; });
+    html += btn(RA_PAGINA + 1, '›', RA_PAGINA === totalPaginas ? 'disabled aria-label="Página siguiente"' : 'aria-label="Página siguiente"');
+    cont.innerHTML = html;
+}
+
+/* Filtros activos como chips (se quitan con la ×) */
+function pintarChips() {
+    const chips = [];
+    const mes = document.getElementById('raFMes').value, est = document.getElementById('raFEstado').value, med = document.getElementById('raFMedico').value, q = document.getElementById('raFBuscar').value.trim();
+    if (FILTRO_DIA) { const d = new Date(FILTRO_DIA + 'T00:00:00'); chips.push(['dia', `${d.getDate()} de ${MESES[d.getMonth()]}`]); }
+    else if (mes !== '') chips.push(['mes', MESES[mes]]);
+    if (est) chips.push(['est', ESTADOS_LABEL[est]]);
+    if (med) chips.push(['med', med]);
+    if (q) chips.push(['q', '«' + q + '»']);
+    document.getElementById('raChips').innerHTML = chips.map(([k, t]) => `<span class="ra-chip">${esc(t)}<button type="button" data-quitar="${k}" aria-label="Quitar filtro ${esc(t)}">${ico('x')}</button></span>`).join('');
+}
+
+function aplicarFiltrosYPintar() {
+    const mes    = document.getElementById('raFMes').value;
+    const estado = document.getElementById('raFEstado').value;
+    const medico = document.getElementById('raFMedico').value;
+    const buscar = (document.getElementById('raFBuscar').value || '').toLowerCase().trim();
+    const base = CITAS.filter(c => {
+        if (medico && c.medico !== medico) return false;
+        if (buscar) {
+            const hay = (c.nombre||'').toLowerCase().includes(buscar) || textoEstudios(c).toLowerCase().includes(buscar) || (c.cedula||'').toLowerCase().includes(buscar);
+            if (!hay) return false;
+        }
+        return true;
+    });
+    const filtradas = base.filter(c => {
+        if (FILTRO_DIA) { if (diaDe(c) !== FILTRO_DIA) return false; }
+        else if (mes !== '' && fechaDe(c).getMonth() !== parseInt(mes, 10)) return false;
+        if (estado && c.estado !== estado) return false;
+        return true;
+    });
+    const estadoIngreso = estadoIngresoActual();
+    const resumen = calcularResumen(filtradas, estadoIngreso);
+    pintarStats(resumen, filtradas.length, estadoIngreso);
+    pintarChart(calcularResumen(base.filter(c => !estado || c.estado === estado), estadoIngreso).porMes);   // la gráfica siempre muestra los 12 meses
+    pintarTopEstudio(resumen.porEstudio, estadoIngreso);
+    pintarPorMetodo(resumen.porMetodo, estadoIngreso);
+    pintarTopMedicos(resumen.porMedico, estadoIngreso);
+    pintarCalendario(base.filter(c => !estado || c.estado === estado));
+    pintarChips();
+    pintarTabla(filtradas);
+}
+
+function llenarSelectMedicos() {
+    const medicos = [...new Set(CITAS.map(c => c.medico).filter(Boolean))].sort();
+    const sel = document.getElementById('raFMedico');
+    medicos.forEach(m => { const opt = document.createElement('option'); opt.value = m; opt.textContent = m; sel.appendChild(opt); });
+}
+
+// ── Init ──
+llenarSelectMedicos();
+['raFEstado','raFMedico','raFIngresoEstado'].forEach(id => document.getElementById(id).addEventListener('change', aplicarFiltrosYPintar));
+document.getElementById('raFMes').addEventListener('change', () => { FILTRO_DIA = ''; aplicarFiltrosYPintar(); });
+let raT = null;
+document.getElementById('raFBuscar').addEventListener('input', () => { clearTimeout(raT); raT = setTimeout(aplicarFiltrosYPintar, 180); });
+document.getElementById('raCal').addEventListener('click', e => {
+    const m = e.target.closest('[data-mes]'), d = e.target.closest('[data-dia]');
+    const selMes = document.getElementById('raFMes');
+    if (d) { FILTRO_DIA = FILTRO_DIA === d.dataset.dia ? '' : d.dataset.dia; selMes.value = String(Number(d.dataset.dia.slice(5, 7)) - 1); }
+    else if (m) { FILTRO_DIA = ''; selMes.value = selMes.value === m.dataset.mes ? '' : m.dataset.mes; }
+    else return;
+    aplicarFiltrosYPintar();
+    if (d || m) document.getElementById('raCount').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+document.getElementById('raStatesLeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-est]'); if (!b) return;
+    const s = document.getElementById('raFEstado'); s.value = s.value === b.dataset.est ? '' : b.dataset.est;
+    aplicarFiltrosYPintar();
+});
+document.getElementById('raChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-quitar]'); if (!b) return;
+    const k = b.dataset.quitar;
+    if (k === 'dia') FILTRO_DIA = '';
+    if (k === 'mes') document.getElementById('raFMes').value = '';
+    if (k === 'est') document.getElementById('raFEstado').value = '';
+    if (k === 'med') document.getElementById('raFMedico').value = '';
+    if (k === 'q') document.getElementById('raFBuscar').value = '';
+    aplicarFiltrosYPintar();
+});
+aplicarFiltrosYPintar();
+</script>
+</body>
+</html>

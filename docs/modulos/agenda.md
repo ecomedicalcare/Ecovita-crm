@@ -172,3 +172,9 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [x] Botón «Resumen» (antes «Resumen del mes»): de la vista actual, emergente con resorte y cuatro tarjetas 3D que giran:
       facturado + métodos + pendiente por cobrar · completadas / canceladas / no vinieron · estudio más rentable ·
       médico con más ingresos y ticket promedio.
+
+## agenda-5c
+- [x] Reporte anual offline (`exportar-anual.php`): la misma plantilla HTML autocontenida del CRM (CSS, íconos y JS
+      dentro, modo oscuro, KPIs, ingresos por mes, estudios, métodos de pago, médicos, calendario con intensidad que
+      filtra y tabla paginada). Los datos vienen de `reporte_anual?anio` (PostgreSQL); la web arma el archivo y lo abre
+      en una pestaña nueva o lo descarga. En «⋯ Más». Corregido: «8 vezes» → «8 veces».

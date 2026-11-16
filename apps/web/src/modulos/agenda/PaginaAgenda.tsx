@@ -17,6 +17,7 @@ import { ModalCobro, type PedidoCobro } from './cobro/ModalCobro';
 import { PanelCierre } from './cierre/PanelCierre';
 import { useCierreAuto } from './cierre/auto';
 import { ResumenVista } from './ResumenVista';
+import { exportarAnual } from './reporte/exportar';
 import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
 import { columnasDe } from './columnas';
@@ -101,7 +102,7 @@ export function PaginaAgenda() {
   const mas = (b: HTMLElement) => abrirMenu(b, [
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', fn: () => navegar('/tareas') },
     '-',
-    { ico: 'chart-column', txt: 'Estadísticas y reporte anual', href: api.enCrm.agenda(), target: '_blank' },
+    { ico: 'calendar-range', txt: 'Reporte anual offline', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
     { ico: 'download', txt: 'Exportar o imprimir', href: api.enCrm.agenda(), target: '_blank' },
   ]);
 
