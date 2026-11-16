@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
-import { Boton, BotonEnlace, Icono, Panel, abrirMenu, fechaHora, hace } from '@/kit';
+import { Boton, BotonEnlace, Icono, Panel, abrirMenu, fechaHora, hace, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { urlCrm } from '@/lib/crm';
 import { rutaHcPaciente } from '../historia/rutas';
-import { claveCita, cita } from './api';
+import { claveCita, cita, enviar } from './api';
 import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
 
 /**
@@ -16,6 +16,11 @@ export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confi
   | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket';
 interface Props { base: CitaAgenda | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void }
 const wa = (t: string, n: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${n.split(' ')[0]}, le escribimos de la clínica sobre su cita.`)}`;
+
+/** Recordatorio o SMS a mano (api-agenda.php: recordatorio / enviar_sms_manual). */
+async function avisar(accion: 'recordatorio' | 'sms_manual', datos: Record<string, unknown> & { id?: number }) {
+  try { toast('ok', (await enviar(accion, datos)).msg, { ms: 7000 }); } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo enviar.'); }
+}
 
 export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
   const { datos } = useConsulta(claveCita(base?.id ?? 0), () => cita(base!.id), { activa: !!base, frescoMs: 3_000 });
@@ -37,7 +42,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
     <Panel abierto={!!base} onCerrar={onCerrar} antetitulo={`Cita #${c.id}${c.origen === 'web' ? ' · desde la web' : ''}`} iconoAntetitulo="calendar-check" nombre={c.nombre}
       meta={<span className="ag-estado" style={{ ['--k' as string]: colorDe(c) }}>{nombreEstado(c)}{c.turno ? ` · ${c.turno}` : ''}</span>} acento={colorDe(c)}
       pie={<>
-        {op.perm.editar && ['pendiente', 'confirmada'].includes(c.estado) && <Boton variante="ghost" icono="calendar-cog" onClick={() => accion(c, 'editar')}>Editar o reagendar</Boton>}
+        {op.perm.editar && ['pendiente', 'confirmada'].includes(c.estado) && <Boton variante="ghost" icono="calendar-clock" onClick={() => accion(c, 'editar')}>Editar o reagendar</Boton>}
         {op.perm.hc && c.paciente_id && <BotonEnlace variante="primary" icono="stethoscope" href={rutaHcPaciente(c.paciente_id, { nueva: activa, cita: activa ? c.id : null })}>{activa ? 'Atender' : 'Historia clínica'}</BotonEnlace>}
       </>}>
       <div className="ag-det">
@@ -85,6 +90,17 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             {c.telefono && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={`tel:${c.telefono}`}><Icono n="phone" /> {c.telefono}</a>}
             {c.telefono && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={wa(c.telefono, c.nombre)} target="_blank" rel="noopener"><Icono n="message-circle" /> WhatsApp</a>}
             {c.email && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={`mailto:${c.email}`}><Icono n="mail" /> Correo</a>}
+            {op.perm.recordatorio && c.estado !== 'cancelada' && (c.email || c.telefono) && (
+              <Boton variante="soft" tamano="sm" icono="send" onClick={(e) => abrirMenu(e.currentTarget, [
+                !!c.email && { ico: 'mail', txt: 'Recordatorio por correo', fn: () => void avisar('recordatorio', { id: c.id, canal: 'email' }) },
+                !!c.telefono && { ico: 'message-circle', txt: 'Recordatorio por WhatsApp', fn: () => void avisar('recordatorio', { id: c.id, canal: 'whatsapp' }) },
+                !!c.email && !!c.telefono && { ico: 'send', txt: 'Por correo y WhatsApp', fn: () => void avisar('recordatorio', { id: c.id, canal: 'ambos' }) },
+                !!c.telefono && '-',
+                !!c.telefono && { ico: 'smartphone', txt: 'SMS: cita confirmada', fn: () => void avisar('sms_manual', { id: c.id, tipo: 'confirmada' }) },
+                !!c.telefono && { ico: 'smartphone', txt: 'SMS: cita cancelada', fn: () => void avisar('sms_manual', { id: c.id, tipo: 'cancelada' }) },
+                !!c.telefono && { ico: 'smartphone', txt: 'SMS: gracias por su visita', fn: () => void avisar('sms_manual', { id: c.id, tipo: 'completada' }) },
+              ])}>Avisar</Boton>
+            )}
           </div>
           <p className="ag-det__pac">
             {c.cedula_pasaporte && <span><Icono n="id-card" /> {c.cedula_pasaporte}</span>}
@@ -105,7 +121,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
         )}
         {!!d?.logs.length && (
           <section className="ag-det__sec"><h5><Icono n="send" /> Notificaciones</h5>
-            <ul className="ag-det__hist">{d.logs.map((l, i) => <li key={i}><b>{l.tipo.replace(/_/g, ' ')}</b> · {l.canal}<small>{fechaHora(l.fecha_envio)}</small></li>)}</ul>
+            <ul className="ag-det__hist">{d.logs.map((l, i) => <li key={i} className={l.estado === 'fallido' ? 'is-fallo' : ''} title={l.error ?? undefined}><b>{l.tipo.replace(/_/g, ' ')}</b> · {l.canal}{l.estado === 'fallido' ? ' · no llegó' : ''}<small>{fechaHora(l.fecha_envio)}</small></li>)}</ul>
           </section>
         )}
         <p className="ck-hint">Registrada {c.fecha_registro ? fechaHora(c.fecha_registro) : '—'}{c.ultimo_recordatorio ? ` · último recordatorio ${hace(c.ultimo_recordatorio)}` : ''}</p>

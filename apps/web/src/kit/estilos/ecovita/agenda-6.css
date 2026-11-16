@@ -1,0 +1,27 @@
+/* Agenda · avisos y recordatorios (panel) */
+.ag-avi { display: flex; flex-direction: column; gap: 1rem; }
+.ag-avi__corte { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .85rem 1rem; border-radius: 16px;
+  background: color-mix(in srgb, #f59e0b 12%, transparent); }
+.ag-avi__corte.is-on { background: color-mix(in srgb, #ef4444 12%, transparent); }
+.ag-avi__corte > .crm-ico { width: 1.4rem; height: 1.4rem; color: #b45309; }
+.ag-avi__corte.is-on > .crm-ico { color: #dc2626; }
+.ag-avi__corte div { display: flex; flex-direction: column; gap: .15rem; }
+.ag-avi__corte small { font-size: .78rem; color: var(--ck-muted); line-height: 1.4; }
+.ag-avi .ag-avi__sec { background: none; border: 0; box-shadow: none; border-radius: 0; padding: .4rem 0 1rem; border-bottom: 1px solid var(--ck-line); display: flex; flex-direction: column; gap: .55rem; }
+.ag-avi .ag-avi__sec:last-child { border-bottom: 0; }
+.ag-avi__sec h5 { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ck-muted); }
+.ag-avi__fila { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 8.5rem 46px auto; gap: .5rem .7rem; align-items: center; }
+.ag-avi__fila > .ck-select { min-width: 0; width: 100%; }
+.ag-avi__horas { display: flex; align-items: center; gap: .35rem; font-size: .78rem; color: var(--ck-muted); }
+.ag-avi__horas .ck-input { width: 3.6rem; text-align: right; }
+.ag-avi__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.ag-avi__eventos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .55rem 1rem; }
+.ag-avi__plant .ck-field { display: flex; flex-direction: column; gap: .25rem; margin: 0; }
+.ag-avi__canales { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.ag-avi__canales li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .2rem .6rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--ck-line); }
+.ag-avi__canales small { grid-column: 2 / -1; font-size: .76rem; color: var(--ck-muted); }
+.ag-det__hist li.is-fallo b { color: #dc2626; }
+@media (max-width: 640px) {
+  .ag-avi__fila { grid-template-columns: 6.5rem minmax(0, 1fr) auto; }
+  .ag-avi__fila > .ck-select { grid-column: 1 / 3; }
+}

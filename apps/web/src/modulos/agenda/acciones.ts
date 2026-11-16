@@ -46,13 +46,17 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
       const r = await enviar('llamar', { id: c.id });
       return toast('ok', r.msg);
     }
+    let notificarNoShow = true;
     if (a === 'cancelada' || a === 'no_show') {
       const x = await confirmar({
         title: a === 'cancelada' ? '¿Cancelar la cita?' : '¿Marcar que no se presentó?', icon: 'warning',
         html: `<b>${esc(c.nombre)}</b>${a === 'no_show' ? '<br><small>Es distinto de cancelar con anticipación: cuenta para la tasa de inasistencia.</small>' : ''}`,
         confirmButtonText: a === 'cancelada' ? 'Sí, cancelar' : 'Sí, no se presentó',
+        // «No se presentó»: correo cortés que invita a reagendar (se puede no enviar en este caso)
+        ...(a === 'no_show' && c.email ? { input: 'checkbox' as const, inputValue: 1, inputPlaceholder: 'Enviarle un correo cortés para reagendar' } : {}),
       });
       if (!x.isConfirmed) return;
+      if (a === 'no_show') notificarNoShow = !!c.email && Number(x.value) === 1;
     }
     if (a === 'completada' && (c.costo_final ?? 0) > 0 && !c.pagado) {
       const x = await confirmar({
@@ -63,8 +67,9 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
       if (x.isDenied) return h.cobrar({ cita: c, modo: 'cobrar', completar: true });
       if (!x.isConfirmed) return;
     }
-    const r = await enviar<{ ok: true; msg: string; sin_paciente: boolean }>('estado', { id: c.id, estado: a });
-    toast('ok', r.msg, r.sin_paciente ? { accion: { txt: 'Registrar paciente', fn: () => irRegistro(c.id) }, ms: 9000 } : {});
+    const r = await enviar<{ ok: true; msg: string; sin_paciente: boolean; noshow_email?: string | null }>('estado', { id: c.id, estado: a, notificar_noshow: notificarNoShow });
+    const extra = r.noshow_email === 'enviado' ? ' Se le envió un correo para reagendar.' : r.noshow_email === 'error' ? ' No se pudo enviar el correo.' : '';
+    toast('ok', r.msg + extra, r.sin_paciente ? { accion: { txt: 'Registrar paciente', fn: () => irRegistro(c.id) }, ms: 9000 } : {});
   } catch (e) { fallo(e); }
 }
 

@@ -1,5 +1,6 @@
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
+import { avisarCreacion } from './avisos/disparos';
 import { duraciones, err, esFecha, exigir, log, pagada, puede, type Quien } from './comun';
 import { conflicto } from './disponibilidad';
 
@@ -105,7 +106,10 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
   if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: `Ya hay una cita en ese horario (${r.choque.nombre}, ${r.choque.fecha.slice(11)}).` };
   const x = r as { id: number; pid: number | null; auto: boolean };
   await log(q, id ? 'editar_cita' : 'crear_cita', `Cita #${x.id} ${id ? 'editada' : 'creada'} para ${nombre} · ${inicio}`, p, x.id);
-  return { ok: true as const, id: x.id, paciente_id: x.pid, auto_vinculado: x.auto, msg: id ? 'Cita actualizada.' : `Cita creada para ${nombre}${x.auto ? ' · vinculada a su ficha de paciente' : ''}.` };
+  // Confirmación al paciente (solo al crear y si se pidió): correo / WhatsApp marcados en el formulario, SMS según Configuración
+  const av = id ? { hechos: [], fallos: [] } : await avisarCreacion(x.id, { email: i.enviar_email === true, whatsapp: i.enviar_whatsapp === true });
+  return { ok: true as const, id: x.id, paciente_id: x.pid, auto_vinculado: x.auto,
+    msg: id ? 'Cita actualizada.' : `Cita creada para ${nombre}${x.auto ? ' · vinculada a su ficha de paciente' : ''}.${av.hechos.length ? ` Confirmación enviada por ${av.hechos.join(', ')}.` : ''}${av.fallos.length ? ` No se pudo avisar por ${av.fallos.join(', ')}.` : ''}` };
 }
 
 /** Mover (reagendar) una cita, opcionalmente a otro médico (Por médico): sus estudios sin médico propio lo siguen. */

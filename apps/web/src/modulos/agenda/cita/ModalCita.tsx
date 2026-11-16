@@ -78,7 +78,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
 
   const antesDeCerrar = async () => !sucio.current || (await confirmar({ title: '¿Salir sin guardar?', text: 'Hay cambios en la cita que se perderán.', icon: 'question', confirmButtonText: 'Salir sin guardar', cancelButtonText: 'Seguir editando' })).isConfirmed;
   return (
-    <Modal abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} tamano="lg" icono={id ? 'calendar-cog' : 'calendar-plus'}
+    <Modal abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} tamano="lg" icono={id ? 'calendar-clock' : 'calendar-plus'}
       titulo={id ? 'Editar cita' : 'Nueva cita'} subtitulo={f.fecha && f.hora ? `${diaLargo(f.fecha)} · ${h12(f.hora)}` : 'Paciente, cuándo y qué estudios'}
       onSubmit={(e) => { e.preventDefault(); void guardar(); }}
       pie={<>
@@ -100,6 +100,8 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
               {!id && <Interruptor etiqueta="Confirmada" checked={f.confirmar} onChange={(e) => poner('confirmar', e.target.checked)} />}
               <Interruptor etiqueta="Urgente" checked={f.urgente} onChange={(e) => poner('urgente', e.target.checked)} />
               {!id && <Interruptor etiqueta="Avisarle si se libera antes (lista de espera)" checked={f.lista_espera} onChange={(e) => poner('lista_espera', e.target.checked)} />}
+              {!id && <Interruptor etiqueta="Confirmación por correo" checked={f.enviar_email && !!f.email.trim()} disabled={!f.email.trim()} onChange={(e) => poner('enviar_email', e.target.checked)} />}
+              {!id && <Interruptor etiqueta="Confirmación por WhatsApp" checked={f.enviar_whatsapp} onChange={(e) => poner('enviar_whatsapp', e.target.checked)} />}
               <label className="ag-form__dur">Duración <input className="ck-input" inputMode="numeric" placeholder={String(dur)} aria-label="Duración en minutos" value={f.duracion_manual}
                 onChange={(e) => poner('duracion_manual', e.target.value.replace(/\D/g, '').slice(0, 3))} /> min</label>
             </div>

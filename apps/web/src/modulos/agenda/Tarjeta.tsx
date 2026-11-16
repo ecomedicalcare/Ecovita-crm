@@ -70,7 +70,7 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
   return (
     <div ref={caja} className="ag-tar" role="dialog" aria-modal="false" aria-label={`Cita de ${c.nombre}`} style={{ ['--k' as string]: colorDe(c), left: pos?.x, top: pos?.y, visibility: pos ? 'visible' : 'hidden' }}>
       <header className="ag-tar__cab" onPointerDown={agarrar}>
-        <span className="ag-tar__asa" aria-hidden="true"><Icono n="grip-horizontal" /></span>
+        <span className="ag-tar__asa" aria-hidden="true"><Icono n="grip-vertical" style={{ rotate: "90deg" }} /></span>
         <div className="ag-tar__quien">
           <span className="ag-tar__av" aria-hidden="true">{(c.nombre.trim()[0] ?? '?').toUpperCase()}</span>
           <b>{c.nombre || 'Sin nombre'}</b>
@@ -111,7 +111,7 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
       <footer className="ag-tar__pie">
         {op.perm.editar && activa && <Boton variante="ghost" tamano="sm" icono="pencil" onClick={() => hacer('editar')}>Editar</Boton>}
         {op.perm.hc && c.paciente_id && esHoy && activa && <BotonEnlace variante="ghost" tamano="sm" icono="stethoscope" href={rutaHcPaciente(c.paciente_id, { nueva: true, cita: c.id })}>Atender</BotonEnlace>}
-        <Boton variante="soft" tamano="sm" icono="panel-right-open" onClick={() => { onCerrar(); detalle(c); }}>Ver detalle completo</Boton>
+        <Boton variante="soft" tamano="sm" icono="panel-right" onClick={() => { onCerrar(); detalle(c); }}>Ver detalle completo</Boton>
       </footer>
     </div>
   );

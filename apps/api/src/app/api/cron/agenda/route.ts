@@ -1,0 +1,24 @@
+import { timingSafeEqual } from 'node:crypto';
+import { NextResponse } from 'next/server';
+import { env } from '@/lib/env';
+import { correrRecordatorios } from '@/modulos/agenda/avisos/programados';
+
+export const runtime = 'nodejs';
+
+/**
+ * POST /api/cron/agenda — tarea programada de la Agenda (= cron-recordatorios-agenda.php). La llama el programador del
+ * servidor cada 30 min con el encabezado «X-Cron-Key: <CRON_SECRET>». Sin CRON_SECRET en el .env la ruta no existe.
+ * Además, nada se envía mientras el interruptor «envíos automáticos de Ecognia» esté apagado (hasta el corte).
+ */
+const igual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+export async function POST(req: Request) {
+  const clave = env().CRON_SECRET;
+  if (!clave || !igual(req.headers.get('x-cron-key') ?? '', clave)) return NextResponse.json({ error: 'No encontrado.' }, { status: 404 });
+  try {
+    return NextResponse.json(await correrRecordatorios(), { headers: { 'Cache-Control': 'no-store' } });
+  } catch (e) {
+    console.error('[cron agenda]', e);
+    return NextResponse.json({ ok: false, error: 'Falló la tarea programada.' }, { status: 500 });
+  }
+}

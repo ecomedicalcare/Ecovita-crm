@@ -34,7 +34,7 @@ export interface DetalleCita {
     direccion: string | null; fecha_nacimiento: string | null; sexo: string | null; nacionalidad: string | null; edad: number | null;
     pagado_por_nombre: string | null; asiento_numero: string | null; hc_id: number | null; paciente_codigo: string | null;
   };
-  logs: { tipo: string; canal: string; fecha_envio: string }[];
+  logs: { tipo: string; canal: string; fecha_envio: string; estado?: string | null; error?: string | null }[];
   historial: { accion: string; estado_anterior: string | null; estado_nuevo: string | null; comentario: string | null; fecha: string; usuario: string | null }[];
 }
 export interface MedicoAgenda { id: number; nombre: string; apellido: string; sexo: string | null; especialidad: string | null; titulo: string; horario: { dia: number; inicio: string; fin: string }[] }

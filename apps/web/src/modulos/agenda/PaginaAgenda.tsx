@@ -13,6 +13,7 @@ import { ListaEspera } from './ListaEspera';
 import { Tarjeta, type Rapida } from './Tarjeta';
 import { ModalCobro, type PedidoCobro } from './cobro/ModalCobro';
 import { PanelCierre } from './cierre/PanelCierre';
+import { PanelAvisos } from './avisos/PanelAvisos';
 import { columnasDe } from './columnas';
 import { diaCorto, etiquetaPeriodo, horarioDe, mover, vis } from './util';
 import { Anio, Mes } from './vistas/Mes';
@@ -56,6 +57,7 @@ export function PaginaAgenda() {
   const poner = useCallback((c: Partial<api.FiltrosAgenda>) => setF((a) => ({ ...a, ...c })), [setF]);
   const [cobro, setCobro] = useState<PedidoCobro | null>(null);
   const [cierreAb, setCierreAb] = useState(false);
+  const [avisosAb, setAvisosAb] = useState(false);
   const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
     irRegistro: (id) => navegar(`/pacientes/nuevo?cita=${id}`), editar: (id) => { setSel(null); setNueva({ id }); }, cerrar: () => setSel(null), cobrar: setCobro,
   }), [navegar]);
@@ -116,8 +118,8 @@ export function PaginaAgenda() {
         <nav className="ag-herr__atajos" aria-label="Herramientas de la agenda">
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
           <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => setCierreAb(true)}>Cierre de caja</Boton>
-          {op?.perm.recordatorio && <BotonEnlace variante="ghost" tamano="sm" icono="send" href={api.enCrm.agenda()} target="_blank">Recordatorios</BotonEnlace>}
-          <BotonEnlace variante="ghost" tamano="sm" icono="tv" href={api.enCrm.tv()} target="_blank">Pantalla TV</BotonEnlace>
+          <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>
+          <BotonEnlace variante="ghost" tamano="sm" icono="monitor" href={api.enCrm.tv()} target="_blank">Pantalla TV</BotonEnlace>
         </nav>
         <Filtros f={f} poner={poner} op={op} />
         <BotonIcono icono="ellipsis" etiqueta="Más herramientas" onClick={(e) => mas(e.currentTarget)} />
@@ -148,6 +150,7 @@ export function PaginaAgenda() {
       }} />}
       <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
       {op && <PanelCierre abierto={cierreAb} op={op} onCerrar={() => setCierreAb(false)} />}
+      {op && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}
       {op && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}
     </div>
   );
