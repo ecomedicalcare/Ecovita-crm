@@ -1,7 +1,7 @@
 /* Época — el motor (basado en Época de Moxen; ver plano.ts): resortes, cámara, rueda, pellizco, deslizar, teclado, la
    etiqueta animada y el selector que sigue al zoom. El arrastre de tareas está en arrastre.ts. */
 import type { Tarea } from '@ecovita/shared';
-import { MESES, DIAS_L, RESORTES, avanza, bajo, cap, calendario, camara, celdaDe, clamp, creaDias, h12, plural, reposo, resorte, rgb, MESES_C, type Cal, type Dia, type Resorte, type Vista } from './plano';
+import { MESES, DIAS_L, RESORTES, avanza, bajo, cap, calendario, camara, celdaDe, clamp, creaDias, h12, plural, reposo, resorte, rgb, aRgb, MESES_C, type Cal, type Dia, type Resorte, type Vista } from './plano';
 import { dibuja, type Colores, type Lienzo } from './pintar';
 import { conectarArrastre, type Manos } from './arrastre';
 
@@ -20,8 +20,12 @@ export function crearEpoca(P: Partes, o: Opciones) {
   // los colores salen de las variables CSS (claro / oscuro / paleta de Personalizar)
   const C = { cat: [] } as unknown as Colores;
   let sans = 'system-ui, sans-serif', num = 'ui-monospace, monospace';
+  // cada variable se resuelve a rgb() con una sonda (así sirven var(--ck-…) y color-mix() del kit en el canvas)
+  const sonda = document.createElement('i');
+  sonda.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  P.raiz.appendChild(sonda);
   function leeColores() {
-    const e = getComputedStyle(P.raiz), v = (n: string) => e.getPropertyValue(n).trim();
+    const v = (n: string) => { sonda.style.color = `var(${n})`; return aRgb(getComputedStyle(sonda).color); };
     ['ventana', 'celda', 'celda-fin', 'celda-hover', 'celda-fuera', 'tinta', 'suave', 'tenue', 'acento', 'acento-t', 'linea'].forEach((k) => { C[k] = v(`--ep-${k}`); });
     C.cat = Array.from({ length: NCAT }, (_, i) => ({ f: rgb(v(`--ep-c${i}`)), t: v(`--ep-c${i}-t`), p: rgb(v(`--ep-c${i}-p`)), ps: v(`--ep-c${i}-p`) }));
     sans = getComputedStyle(document.body).fontFamily || sans;
@@ -54,7 +58,7 @@ export function crearEpoca(P: Partes, o: Opciones) {
   }
 
   /* ── el dibujo ── */
-  const L: Lienzo = { ctx, V, cal, dias, C, z: 0, cam: cam(), foco, hover: null, teclado: false, catS, mesS, hoy: null, ahora: 0, hits: [], fant: null, arrastrado: null, sans, num };
+  const L: Lienzo = { ctx, V, cal, dias, C, z: 0, cam: cam(), foco, hover: null, teclado: false, catS, mesS, hoy: null, ahora: 0, hits: [], fant: null, arrastrado: null, sel: null, sans, num };
   function pinta() {
     if (sucioTam) mide();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -125,7 +129,7 @@ export function crearEpoca(P: Partes, o: Opciones) {
 
   /* ── ratón, dedo, rueda, teclado y arrastre de tareas ── */
   const enfoca = (px: number, py: number) => { const f = bajo(V, cal, px, py, cam()); ponFoco({ m: f.m, d: f.d }); };
-  const desconectar = conectarArrastre({ P, V, L, o, cal: () => cal, cam, arranca, enfoca, ponFoco, nivelActual, irNivel, acerca, pasoPeriodo, quieto, zS, cuenta, mover: moverDia, mes, hoy, avisa,
+  const { externo, desconectar } = conectarArrastre({ P, V, L, o, cal: () => cal, cam, arranca, enfoca, ponFoco, nivelActual, irNivel, acerca, pasoPeriodo, quieto, zS, cuenta, mover: moverDia, mes, hoy, avisa,
     textoDia: () => { const d = dias[foco.m]![foco.d - 1]!; return `${cap(DIAS_L[d.wd]!)} ${d.d} de ${MESES[foco.m]}. ${plural(d.ev.length, 'tarea', 'tareas')}${d.ev.length ? `: ${d.ev.map((e) => e.t + (e.ini != null ? ` a las ${h12(e.ini)}` : '')).join(', ')}.` : '.'}`; },
     foco: () => foco });
 
@@ -142,8 +146,8 @@ export function crearEpoca(P: Partes, o: Opciones) {
       if (anio !== cal.anio) { cal = calendario(anio); sucioTam = true; foco = f ?? { m: 0, d: 1 }; mesS.forEach((r, m) => { r.x = r.meta = m === foco.m ? 1 : 0; }); offX.x = offY.x = 0; etiClave = ''; }
       dias = creaDias(cal, tareas); arranca();
     },
-    nivel: irNivel, hoy, anterior: () => pasoPeriodo(-1), siguiente: () => pasoPeriodo(1),
+    nivel: irNivel, hoy, externo, soltarSel: () => { L.sel = null; arranca(); }, anterior: () => pasoPeriodo(-1), siguiente: () => pasoPeriodo(1),
     filtro: (cat: number, on: boolean) => { catS[cat]!.meta = on ? 1 : 0; arranca(); },
-    destruir() { desconectar(); ro.disconnect(); mo.disconnect(); window.clearInterval(reloj); if (raf) cancelAnimationFrame(raf); },
+    destruir() { sonda.remove(); desconectar(); ro.disconnect(); mo.disconnect(); window.clearInterval(reloj); if (raf) cancelAnimationFrame(raf); },
   };
 }

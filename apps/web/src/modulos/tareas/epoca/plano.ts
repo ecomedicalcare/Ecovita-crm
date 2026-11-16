@@ -32,7 +32,18 @@ export const dosd = (n: number) => String(n).padStart(2, '0');
 export const hora = (h: number) => `${dosd(Math.floor(h + 1e-6))}:${dosd(Math.round((h % 1) * 60) % 60)}`;
 export const h12 = (h: number) => { const H = Math.floor(h + 1e-6), M = Math.round((h % 1) * 60) % 60; return `${((H + 11) % 12) + 1}:${dosd(M)} ${H < 12 ? 'a. m.' : 'p. m.'}`; };
 export const plural = (n: number, s: string, p: string) => (n === 0 ? 'Sin tareas' : `${n} ${n === 1 ? s : p}`);
-export const rgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+/** «#rrggbb» o «rgb(r, g, b)» → [r, g, b] */
+export const rgb = (h: string): [number, number, number] => {
+  const m = h.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+  if (m) return [Math.round(Number(m[1])), Math.round(Number(m[2])), Math.round(Number(m[3]))];
+  const c = h.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/); // así devuelve el navegador un color-mix()
+  if (c) return [Math.round(Number(c[1]) * 255), Math.round(Number(c[2]) * 255), Math.round(Number(c[3]) * 255)];
+  return [parseInt(h.slice(1, 3), 16) || 0, parseInt(h.slice(3, 5), 16) || 0, parseInt(h.slice(5, 7), 16) || 0];
+};
+/** Cualquier color resuelto → «rgb(r, g, b)» (el canvas no siempre entiende color(srgb …)). */
+export const aRgb = (h: string) => { const a = h.match(/(?:\/|,)\s*([\d.]+)\s*\)$/); const [r, g, b] = rgb(h); return a && Number(a[1]) < 1 ? `rgba(${r},${g},${b},${a[1]})` : `rgb(${r},${g},${b})`; };
+/** Hora corta para el eje: «6 a. m.» (o «6a» si no cabe) */
+export const hEje = (h: number, corto = false) => { const H = Math.floor(h); return corto ? `${H % 12 || 12}${H < 12 ? 'a' : 'p'}` : `${H % 12 || 12} ${H < 12 ? 'a. m.' : 'p. m.'}`; };
 export const mezcla = (a: number[], b: number[], t: number) => `rgb(${Math.round(lerp(a[0]!, b[0]!, t))},${Math.round(lerp(a[1]!, b[1]!, t))},${Math.round(lerp(a[2]!, b[2]!, t))})`;
 
 /** Un evento en el plano: la tarea con su categoría (0–5), horas en decimales (null = sin hora) y su columna si se solapa. */

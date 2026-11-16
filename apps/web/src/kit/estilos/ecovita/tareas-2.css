@@ -43,10 +43,6 @@
 .tar-form__pac { display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-height: 2.5rem; padding: 0 .4rem 0 .8rem; border-radius: 12px;
   background: color-mix(in srgb, var(--ck-acc) 10%, transparent); font-weight: 600; font-size: .86rem; }
 .tar-modal__izq { display: flex; align-items: center; gap: .4rem; margin-right: auto; }
-/* fuera de .ep (formulario) los pasteles de las categorías también existen */
-.tar-form { --ep-c0: #bcd4ff; --ep-c0-t: #1f4294; --ep-c0-p: #6a97f0; --ep-c1: #ffd2b8; --ep-c1-t: #8f3f12; --ep-c1-p: #f2975f; --ep-c2: #c4efd9; --ep-c2-t: #14603f; --ep-c2-p: #47bd83;
-  --ep-c3: #d9ccff; --ep-c3-t: #4b30a5; --ep-c3-p: #9a80ee; --ep-c4: #fde7a6; --ep-c4-t: #7a5300; --ep-c4-p: #e0a400; --ep-c5: #ffc9dd; --ep-c5-t: #8e1e4d; --ep-c5-p: #ec5f95; --ep-curva: cubic-bezier(.22, 1, .36, 1); }
-[data-theme="dark"] .tar-form { --ep-c0: #2f4a86; --ep-c0-t: #d3e1ff; --ep-c1: #6b3c24; --ep-c1-t: #ffdcc7; --ep-c2: #1f5640; --ep-c2-t: #cdf5e0; --ep-c3: #46378a; --ep-c3-t: #e3dbff; --ep-c4: #5c4a12; --ep-c4-t: #ffefc2; --ep-c5: #6a2440; --ep-c5-t: #ffd9e7; }
 /* el aviso de tareas en la Agenda: tarjeta abajo a la derecha o pastilla que late */
 .tar-aviso { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 900; width: min(340px, calc(100vw - 2rem)); padding: .9rem 1rem .7rem; border-radius: 18px;
   box-shadow: 0 24px 48px -18px rgba(15, 23, 42, .35); animation: tarAviso .5s cubic-bezier(.22, 1, .36, 1) both; }

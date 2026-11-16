@@ -1,30 +1,42 @@
-import { useCallback, useMemo, useState } from 'react';
-import type { EstadoBandeja, Tarea, VistaTareas } from '@ecovita/shared';
-import { Boton, Icono, toast } from '@/kit';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { CATEGORIAS_TAREA, NOMBRES_CATEGORIA, type EstadoBandeja, type Tarea, type VistaTareas } from '@ecovita/shared';
+import { Alternar, Boton, Icono, confirmar, toast } from '@/kit';
 import { estadoVista, guardarVista, useConsulta } from '@/lib/consulta';
-import { CLAVE_RESUMEN, claveLista, enviar, listar, resumen } from './api';
-import { Bandeja } from './Bandeja';
-import { Epoca } from './epoca/Epoca';
+import { bandeja, claveBandeja, claveLista, enviar, listar } from './api';
+import { Bandeja, TABS } from './Bandeja';
+import { Epoca, type Motor } from './epoca/Epoca';
+import { MiniCrear, type PedidoMini } from './MiniCrear';
 import { ModalTarea, type PedidoTarea } from './ModalTarea';
 
 /**
- * Tareas (tareas.php del CRM) con el calendario «Época»: Año → Mes → Semana → Día con zoom continuo, filtros por
- * categoría y el arrastre de la Agenda (mover, estirar, dibujar). Arriba: lo pendiente de hoy, lo vencido y la semana;
- * de quién se ven (a mi cargo, mías, asignadas, delegadas, equipo) y «Nueva tarea». Cada número abre la bandeja (lista
- * por estado) en un panel lateral.
+ * Tareas (tareas.php del CRM) con su misma piel: encabezado, cuatro tarjetas de resumen (Vencidas, Para hoy, Sin hora,
+ * Hechas hoy: cada una abre esa pestaña de la bandeja), la barra de quién (Mías, Delegadas, Equipo) y las categorías, y el
+ * calendario con la bandeja al lado. El calendario conserva el zoom continuo Año → Mes → Semana → Día (rueda, pellizco,
+ * teclado); clic en un hueco crea la tarea ahí mismo, se arrastra, se estira o se dibuja, y la bandeja se arrastra al
+ * calendario. Teclado (como el CRM): ← → día · ↑ ↓ 15 min · Mayús+↑ ↓ duración · Intro abrir · Espacio hecha · Supr
+ * eliminar · Re Pág / Av Pág período · T hoy · N nueva.
  */
-const VISTAS: [VistaTareas, string][] = [['cargo', 'A mi cargo'], ['mias', 'Mías y compartidas'], ['asignadas', 'Asignadas a mí'], ['delegadas', 'Que delegué'], ['equipo', 'Todo el equipo']];
 const hoyRd = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
+const KPIS: [EstadoBandeja, string, string, string, 'vencidas' | 'hoy' | 'sinhora' | 'hechas_hoy'][] = [
+  ['vencidas', 'Vencidas', 'triangle-alert', 'var(--tr-danger)', 'vencidas'], ['hoy', 'Para hoy', 'clock', 'var(--ck-acc)', 'hoy'],
+  ['sinhora', 'Sin hora', 'inbox', 'var(--tr-warn)', 'sinhora'], ['completadas', 'Hechas hoy', 'circle-check', 'var(--tr-ok)', 'hechas_hoy']];
 
 export function PaginaTareas() {
+  const navegar = useNavigate();
   const [anio, setAnio] = useState(() => Number(hoyRd().slice(0, 4)));
   const [vista, setVista] = useState<VistaTareas>(() => estadoVista('tareas:vista', 'cargo' as VistaTareas));
+  const [tab, setTab] = useState<EstadoBandeja>(() => estadoVista('tareas:bandeja', 'hoy' as EstadoBandeja));
+  const [cats, setCats] = useState<boolean[]>(() => CATEGORIAS_TAREA.map(() => true));
   const [pedido, setPedido] = useState<PedidoTarea | null>(null);
-  const [band, setBand] = useState<EstadoBandeja | null>(null);
+  const [mini, setMini] = useState<PedidoMini | null>(null);
+  const [motor, setMotor] = useState<Motor | null>(null);
   const clave = claveLista(anio, vista);
-  const { datos, error } = useConsulta(clave, () => listar(clave), { mantener: true, cadaMs: 60_000 });
-  const r = useConsulta(CLAVE_RESUMEN, resumen, { cadaMs: 60_000 });
+  const { datos, error, cargando } = useConsulta(clave, () => listar(clave), { mantener: true, cadaMs: 60_000 });
+  const cb = claveBandeja({ ver: vista, estado: tab, q: '', persona: 0, pagina: 1 });
+  const band = useConsulta(cb, () => bandeja(cb), { mantener: true, cadaMs: 60_000 });
   const tareas = useMemo(() => datos?.tareas ?? [], [datos]);
+  const equipo = datos?.equipo ?? band.datos?.equipo ?? false;
 
   const mover = useCallback(async (t: Tarea, fecha: string, hora: string | null | undefined, dur?: number) => {
     try {
@@ -32,29 +44,76 @@ export function PaginaTareas() {
       toast('ok', x.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void enviar('mover', { id: t.id, fecha: t.fecha, hora: t.hora, duracion: t.duracion }).then(() => toast('ok', 'Listo: la tarea volvió a como estaba.')) } });
     } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo mover.'); }
   }, []);
+  const accion = useCallback(async (t: Tarea, a: 'hecha' | 'eliminar') => {
+    try {
+      if (a === 'hecha') { if (!t.puede_completar) return toast('warn', 'Esta tarea no es tuya.'); const x = await enviar('completar', { id: t.id, completada: !t.completada }); return toast('ok', x.msg); }
+      if (!t.puede_editar) return toast('warn', 'Solo quien la creó puede eliminarla.');
+      if (!(await confirmar({ title: '¿Mandar la tarea a la papelera?', confirmButtonText: 'Mandar a la papelera', confirmButtonColor: '#dc2626', text: t.titulo })).isConfirmed) return;
+      const x = await enviar('eliminar', { id: t.id });
+      toast('ok', x.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { id: t.id }) } });
+    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo.'); }
+  }, []);
   const cambiarVista = (v: VistaTareas) => { setVista(v); guardarVista('tareas:vista', v); };
+  const cambiarTab = (t: EstadoBandeja) => { setTab(t); guardarVista('tareas:bandeja', t); };
+  const nueva = useCallback(() => setPedido({ fecha: hoyRd() }), []);
 
+  // N nueva · T hoy (fuera de los campos de texto)
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .swal2-container, .tar-mini')) return;
+      if (e.key.toLowerCase() === 'n') { e.preventDefault(); nueva(); } else if (e.key.toLowerCase() === 't') { e.preventDefault(); motor?.hoy(); }
+    };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, [motor, nueva]);
+
+  const vn = band.datos?.vistas ?? {};
+  const opcVista = [{ valor: 'cargo', etiqueta: `Mías${vn.cargo != null ? ` ${vn.cargo}` : ''}` }, { valor: 'delegadas', etiqueta: `Delegadas${vn.delegadas != null ? ` ${vn.delegadas}` : ''}` },
+    ...(equipo ? [{ valor: 'equipo', etiqueta: `Equipo${vn.equipo != null ? ` ${vn.equipo}` : ''}` }] : [])];
   return (
-    <div className="ck-page tar-page" style={{ padding: 0 }}>
+    <div className="ck-page tr-page" style={{ padding: 0 }}>
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="list-checks" /></span> Tareas</h1>
-          <p className="tar-resumen">
-            <button type="button" onClick={() => setBand('hoy')}><b>{r.datos?.hoy ?? '—'}</b> para hoy</button>
-            <button type="button" className={r.datos?.vencidas ? 'is-venc' : ''} onClick={() => setBand('vencidas')}><b>{r.datos?.vencidas ?? '—'}</b> vencidas</button>
-            <button type="button" onClick={() => setBand('proximas')}><b>{r.datos?.semana ?? '—'}</b> esta semana</button>
-            <button type="button" className="ck-muted" onClick={() => setBand('completadas')}><b>{r.datos?.hechas_hoy ?? '—'}</b> hechas hoy</button>
-          </p>
+          <p className="ck-sub">Pendientes del equipo, conectadas con las citas de la Agenda. Arrastra, estira o dibuja sobre el calendario.</p>
         </div>
-        <div className="ck-actions"><Boton variante="soft" icono="inbox" onClick={() => setBand('pendientes')}>Bandeja</Boton><Boton variante="primary" icono="plus" onClick={() => setPedido({ fecha: hoyRd() })}>Nueva tarea</Boton></div>
+        <div className="ck-actions">
+          <Boton variante="ghost" icono="calendar-days" onClick={() => navegar('/agenda')}>Ir a la Agenda</Boton>
+          <Boton variante="primary" icono="plus" onClick={nueva}>Nueva tarea</Boton>
+        </div>
       </header>
-      {error && !datos ? <p className="hc-err" role="alert">{error}</p> : (
-        <Epoca anio={anio} tareas={tareas} nivel={1}
-          alAnio={(y) => setAnio(y)} alAbrir={(t) => setPedido({ tarea: t })} alCrear={(f, h, d) => setPedido({ fecha: f, hora: h, duracion: d })} alMover={mover}
-          extra={<select className="ck-select tar-vista" aria-label="De quién" value={vista} onChange={(e) => cambiarVista(e.target.value as VistaTareas)}>
-            {VISTAS.filter(([v]) => v !== 'equipo' || datos?.equipo).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>} />
-      )}
-      <Bandeja abierta={band} ver={vista} hoy={hoyRd()} onCerrar={() => setBand(null)} onAbrir={(t) => setPedido({ tarea: t })} onMover={(t, f) => void mover(t, f, undefined)} />
+      <section className="tr-kpis" aria-label="Resumen">
+        {KPIS.map(([k, l, ico, color, n]) => (
+          <button key={k} type="button" className={`tr-kpi${tab === k ? ' is-on' : ''}`} style={{ ['--k' as string]: color }} onClick={() => cambiarTab(k)}>
+            <span className="tr-kpi__ico"><Icono n={ico} /></span><span><b>{band.datos?.conteos[n] ?? '—'}</b><span>{l}</span></span>
+          </button>
+        ))}
+      </section>
+      <div className="tr-barra">
+        <Alternar etiqueta="Qué tareas ver" opciones={opcVista} valor={vista} onCambiar={(v) => cambiarVista(v as VistaTareas)} />
+        <div className="tr-cats" role="group" aria-label="Categorías (pulsa para ocultar o mostrar)">
+          {CATEGORIAS_TAREA.map((c, i) => (
+            <button key={c} type="button" className={`tr-cat tr-cat-${c}`} aria-pressed={cats[i]} onClick={() => setCats(cats.map((x, j) => (j === i ? !x : x)))}><i />{NOMBRES_CATEGORIA[c]}</button>
+          ))}
+        </div>
+        {(cargando || band.cargando) && <span className="tr-cargando"><span />Actualizando…</span>}
+      </div>
+      <div className="tr-lay">
+        <div className="tr-izq">
+          {error && !datos ? <p className="hc-err" role="alert">{error}</p> : (
+            <Epoca anio={anio} tareas={tareas} nivel={2} cats={cats} alMotor={setMotor} alAnio={(y) => setAnio(y)}
+              alAbrir={(t) => setPedido({ tarea: t })} alMover={mover} alAccion={(t, a) => void accion(t, a)}
+              alCrear={(f, h, d, p) => (p ? setMini({ fecha: f, hora: h, duracion: d || 30, x: p.x, y: p.y }) : setPedido({ fecha: f, hora: h, duracion: d }))} />
+          )}
+          <div className="tr-ayuda">
+            <span><Icono n="hand" /> Clic en un hueco para crear · arrastra una tarea, estira su borde de abajo o dibuja sobre un hueco. En el celular, mantén el dedo pulsado.</span>
+            <span><kbd>←</kbd><kbd>→</kbd> día · <kbd>↑</kbd><kbd>↓</kbd> 15 min · <kbd>Mayús</kbd>+<kbd>↑</kbd><kbd>↓</kbd> duración · <kbd>Intro</kbd> abrir · <kbd>Espacio</kbd> hecha · <kbd>Supr</kbd> eliminar · <kbd>Re Pág</kbd><kbd>Av Pág</kbd> período · <kbd>T</kbd> hoy · <kbd>N</kbd> nueva · rueda o pellizco: año, mes, semana, día</span>
+          </div>
+        </div>
+        <Bandeja d={band.datos} tab={TABS.some(([k]) => k === tab) ? tab : 'hoy'} setTab={cambiarTab} abrir={(t) => setPedido({ tarea: t })} motor={motor} mover={(t, f, h) => void mover(t, f, h)} />
+      </div>
+      <MiniCrear pedido={mini} motor={motor} onCerrar={() => setMini(null)} masOpciones={(p, titulo) => { setMini(null); setPedido({ fecha: p.fecha, hora: p.hora, duracion: p.duracion, titulo }); }} />
       <ModalTarea pedido={pedido} onCerrar={() => setPedido(null)} />
     </div>
   );

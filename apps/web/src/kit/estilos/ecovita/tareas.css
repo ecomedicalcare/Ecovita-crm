@@ -1,29 +1,32 @@
 /* Tareas · calendario «Época» (basado en Época de Moxen, moxen.cl/recursos). Los colores están aquí y el canvas los lee:
    seis pasteles para las categorías (relleno --ep-cN, tinta --ep-cN-t con contraste AA, punto --ep-cN-p). El acento («hoy»,
    la línea de ahora) sigue la paleta de Personalizar. Oscuro: grafito con los pasteles apagados. */
-.ep {
-  --ep-ventana: #ffffff; --ep-celda: #f3f4f7; --ep-celda-fin: #eceef3; --ep-celda-hover: #e5e8f0; --ep-celda-fuera: #f8f9fb;
-  --ep-linea: rgba(22, 24, 40, .08); --ep-tinta: #16181f; --ep-suave: #5f6577; --ep-tenue: #8b90a1;
-  --ep-acento: var(--ck-acc, #3b69f0); --ep-acento-t: #ffffff;
-  --ep-c0: #bcd4ff; --ep-c0-t: #1f4294; --ep-c0-p: #6a97f0;   /* general */
-  --ep-c1: #ffd2b8; --ep-c1-t: #8f3f12; --ep-c1-p: #f2975f;   /* llamada */
-  --ep-c2: #c4efd9; --ep-c2-t: #14603f; --ep-c2-p: #47bd83;   /* seguimiento */
-  --ep-c3: #d9ccff; --ep-c3-t: #4b30a5; --ep-c3-p: #9a80ee;   /* resultados */
-  --ep-c4: #fde7a6; --ep-c4-t: #7a5300; --ep-c4-p: #e0a400;   /* administrativo */
-  --ep-c5: #ffc9dd; --ep-c5-t: #8e1e4d; --ep-c5-p: #ec5f95;   /* compras */
-  --ep-sombra: 58, 62, 128; --ep-curva: cubic-bezier(.22, 1, .36, 1);
-  position: relative; display: flex; flex-direction: column; border-radius: 30px; background: var(--ep-ventana); color: var(--ep-tinta);
-  box-shadow: 0 60px 90px -44px rgba(var(--ep-sombra), .5), 0 24px 44px -26px rgba(var(--ep-sombra), .35), inset 0 0 0 1px var(--ep-linea);
-  transition: background-color .5s;
+/* Paleta del CRM (tareas.css de la R24): el calendario es una tarjeta más del kit (--ck-card, --ck-line) y cada categoría
+   tiene su color sólido (--tr-c-*); el relleno de la tarea es ese color suave sobre la tarjeta. El canvas los lee ya
+   resueltos (motor.ts). */
+:root {
+  --tr-c-general: #475569; --tr-c-llamada: #0284c7; --tr-c-seguimiento: #7c3aed; --tr-c-resultados: #0d9488; --tr-c-administrativo: #c2410c; --tr-c-compras: #db2777;
+  --tr-ok: #059669; --tr-warn: #d97706; --tr-danger: #dc2626;
 }
-[data-theme="dark"] .ep {
-  --ep-ventana: #17181f; --ep-celda: #1e2029; --ep-celda-fin: #1a1c24; --ep-celda-hover: #272a35; --ep-celda-fuera: #1a1b22;
-  --ep-linea: rgba(255, 255, 255, .08); --ep-tinta: #eef0f6; --ep-suave: #a1a6b8; --ep-tenue: #7d8296; --ep-acento-t: #0e1020;
-  --ep-c0: #2f4a86; --ep-c0-t: #d3e1ff; --ep-c0-p: #7aa2ff; --ep-c1: #6b3c24; --ep-c1-t: #ffdcc7; --ep-c1-p: #ff9d68;
-  --ep-c2: #1f5640; --ep-c2-t: #cdf5e0; --ep-c2-p: #4fd08f; --ep-c3: #46378a; --ep-c3-t: #e3dbff; --ep-c3-p: #a58cff;
-  --ep-c4: #5c4a12; --ep-c4-t: #ffefc2; --ep-c4-p: #f2c23a; --ep-c5: #6a2440; --ep-c5-t: #ffd9e7; --ep-c5-p: #ff7fb0;
-  --ep-sombra: 0, 0, 8;
+[data-theme="dark"] {
+  --tr-c-general: #94a3b8; --tr-c-llamada: #38bdf8; --tr-c-seguimiento: #a78bfa; --tr-c-resultados: #2dd4bf; --tr-c-administrativo: #fb923c; --tr-c-compras: #f472b6;
+  --tr-ok: #34d399; --tr-warn: #fbbf24; --tr-danger: #f87171;
 }
+.ep, .tar-form, .tar-clon, .tar-mini {
+  --ep-ventana: var(--ck-card); --ep-celda: color-mix(in srgb, var(--ck-text) 3.5%, var(--ck-card)); --ep-celda-fin: color-mix(in srgb, var(--ck-text) 6%, var(--ck-card));
+  --ep-celda-hover: color-mix(in srgb, var(--ck-acc) 9%, var(--ck-card)); --ep-celda-fuera: color-mix(in srgb, var(--ck-text) 1.5%, var(--ck-card));
+  --ep-linea: var(--ck-line); --ep-tinta: var(--ck-text); --ep-suave: var(--ck-muted); --ep-tenue: color-mix(in srgb, var(--ck-muted) 75%, var(--ck-card));
+  --ep-acento: var(--ck-acc, #0073e6); --ep-acento-t: #ffffff;
+  --ep-c0-p: var(--tr-c-general); --ep-c1-p: var(--tr-c-llamada); --ep-c2-p: var(--tr-c-seguimiento);
+  --ep-c3-p: var(--tr-c-resultados); --ep-c4-p: var(--tr-c-administrativo); --ep-c5-p: var(--tr-c-compras);
+  --ep-c0: color-mix(in srgb, var(--ep-c0-p) 15%, var(--ck-card)); --ep-c1: color-mix(in srgb, var(--ep-c1-p) 15%, var(--ck-card)); --ep-c2: color-mix(in srgb, var(--ep-c2-p) 15%, var(--ck-card));
+  --ep-c3: color-mix(in srgb, var(--ep-c3-p) 15%, var(--ck-card)); --ep-c4: color-mix(in srgb, var(--ep-c4-p) 15%, var(--ck-card)); --ep-c5: color-mix(in srgb, var(--ep-c5-p) 15%, var(--ck-card));
+  --ep-c0-t: color-mix(in srgb, var(--ep-c0-p) 55%, var(--ck-text)); --ep-c1-t: color-mix(in srgb, var(--ep-c1-p) 55%, var(--ck-text)); --ep-c2-t: color-mix(in srgb, var(--ep-c2-p) 55%, var(--ck-text));
+  --ep-c3-t: color-mix(in srgb, var(--ep-c3-p) 55%, var(--ck-text)); --ep-c4-t: color-mix(in srgb, var(--ep-c4-p) 55%, var(--ck-text)); --ep-c5-t: color-mix(in srgb, var(--ep-c5-p) 55%, var(--ck-text));
+  --ep-curva: cubic-bezier(.22, 1, .36, 1);
+}
+.ep { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: var(--ck-r, 18px); background: var(--ck-card); color: var(--ck-text);
+  border: 1px solid var(--ck-line); box-shadow: var(--ck-sh, 0 1px 2px rgba(15, 23, 42, .06)); overflow: hidden; }
 .ep :where(button) { font: inherit; color: inherit; }
 .ep-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ep-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 20px 26px 12px; }

@@ -60,3 +60,15 @@
 ## Corregido respecto al PHP
 - La bandeja y el calendario comparten la misma lista; al escribir se refresca todo (antes había que recargar).
 - Completar desde el aviso o la bandeja ofrece «Deshacer».
+
+## tareas-2 (pedido de Carlos: la piel y las funciones del tareas.php del CRM)
+- [x] Encabezado del CRM (Ir a la Agenda, Nueva tarea) y cuatro tarjetas de resumen: Vencidas, Para hoy, Sin hora y
+      Hechas hoy (cada una abre esa pestaña de la bandeja).
+- [x] Barra: Mías / Delegadas / Equipo con su número y las categorías como en el CRM (tachadas al ocultarlas).
+- [x] El calendario es una tarjeta del kit (mismo color que el resto) con los colores de categoría del CRM, y conserva el
+      zoom continuo Año → Mes → Semana → Día (rueda, pellizco, teclado). Horas en 12 h.
+- [x] Clic en un hueco (Semana / Día) o dibujar un rango: sale el mini contenedor ahí mismo para escribir el nombre; Intro
+      guarda, Esc descarta, «Más opciones» abre el formulario; se arrastra por el asa a otro día u hora.
+- [x] Bandeja fija al lado (Vencidas, Hoy, Sin hora, Hechas): marcar hecha y arrastrar una tarea al calendario.
+- [x] Teclado del CRM sobre la tarea elegida: ← → día · ↑ ↓ 15 min · Mayús+↑ ↓ duración · Intro abrir · Espacio hecha ·
+      Supr eliminar · T hoy · N nueva.
