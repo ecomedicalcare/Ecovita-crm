@@ -108,6 +108,19 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - **agenda-3:** el cierre de caja y los recibos ya no abren otra página: son un panel y se imprimen desde la Agenda. La
   numeración de asientos usa un candado por diario (antes podían repetirse con dos cobros al mismo tiempo). Cada cobro,
   anulación y corrección queda también en el historial de la cita.
+- **Ronda visual (pedido de Carlos):** la barra de herramientas (Lista de espera, Cierre de caja, Recordatorios, Pantalla TV,
+  búsqueda, Filtros y «⋯») y las vistas a todo el ancho son dos franjas separadas, como en el CRM. Clic en una cita abre la
+  **tarjeta flotante** (la del CRM, estilo Google Calendar: encabezado del color del estado, «¿Ya llegó? · Marcar llegada» /
+  Pasar a atención / Completar / Confirmar, estudios y cobro con «Cobrar» o «Recibo», llamar y WhatsApp, Editar, Atender; se
+  mueve por su encabezado; en el celular sale desde abajo). «Ver detalle completo» abre el **panel derecho** con el expediente
+  de la cita (paciente, historial, notificaciones, todos los cambios de estado, papelera). Lista y Sala abren el panel directo.
+- **Arrastre como el CRM (agenda-arrastre.js):** la cita se levanta e inclina hacia donde va, el sitio de donde salió queda
+  punteado, un fantasma rayado y un globo dicen día, hora (y médico); fuera del horario o en día cerrado se ponen rojos y no se
+  suelta; aterriza con resorte y destello y queda resaltada mientras se guarda. Asa abajo para **estirar** la duración;
+  arrastrar en un espacio vacío **dibuja** una cita nueva con su hora y duración. Esc cancela; en el celular se mantiene
+  presionado. Cambio: en vez de pedir confirmación antes de guardar, se guarda y el aviso trae «Deshacer» (si choca con otra
+  cita sí pregunta). La zona «suelta aquí para eliminar» sigue fuera (la papelera es una acción explícita).
+- **Pendiente visual:** arrastre en la vista Mes, mantener la cita sobre ‹ › para cambiar de semana, zoom con Ctrl + rueda.
 - **Pendiente:** la foto de la receta (`imagen_receta`) se sube cuando esté el almacenamiento de archivos; los avisos al crear
   (correo / WhatsApp) llegan con los recordatorios (agenda-4).
 - Completar una cita con costo sin cobrar pregunta: completar sin cobrar o ir a cobrar (el cobro con asiento llega en agenda-3).

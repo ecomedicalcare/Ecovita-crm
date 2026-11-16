@@ -123,20 +123,24 @@ export async function moverCita(q: Quien, i: In, p: Peticion) {
     if (med === Number(x.medico_id)) med = null;
     if (med && !(await uno('SELECT 1 FROM clinico.medicos WHERE id = :m AND activo AND deleted_at IS NULL', { m: med }, c))) throw err('Ese médico no existe o está inactivo.');
     const d = await duraciones();
-    const dur = Number((await uno<{ d: number }>(`SELECT coalesce(nullif(duracion_manual,0), (SELECT max(e.duracion_minutos) + :extra * (count(*) - 1) FROM agenda.cita_estudios e
+    // Estirar el bloque en la rejilla manda la duración nueva (5 a 480 min): queda como duración manual
+    const durNueva = i.duracion != null && i.duracion !== '' ? Math.round(Number(i.duracion)) : null;
+    if (durNueva != null && !(durNueva >= 5 && durNueva <= 480)) throw err('La duración debe estar entre 5 y 480 minutos.');
+    const dur = durNueva ?? Number((await uno<{ d: number }>(`SELECT coalesce(nullif(duracion_manual,0), (SELECT max(e.duracion_minutos) + :extra * (count(*) - 1) FROM agenda.cita_estudios e
         WHERE e.cita_id = c.id AND e.deleted_at IS NULL AND e.duracion_minutos > 0), :glob) AS d FROM agenda.citas c WHERE c.id = :id`, { id, extra: d.extra, glob: d.duracion }, c))!.d);
     const choque = await conflicto(inicio, dur, med ?? (x.medico_id ? Number(x.medico_id) : null), id, c);
     if (choque && !i.forzar) return { choque };
-    await ej(`UPDATE agenda.citas SET fecha = :f, medico_id = coalesce(:m, medico_id), fecha_actualizacion = now() WHERE id = :id`, { f: inicio, m: med, id }, c);
+    await ej(`UPDATE agenda.citas SET fecha = :f, medico_id = coalesce(:m, medico_id), duracion_manual = coalesce(:dm, duracion_manual), fecha_actualizacion = now() WHERE id = :id`,
+      { f: inicio, m: med, dm: durNueva, id }, c);
     if (med) await ej(`UPDATE agenda.cita_estudios SET medico_id = :m WHERE cita_id = :id AND deleted_at IS NULL AND (medico_id IS NULL OR medico_id = :viejo)`,
       { m: med, id, viejo: Number(x.medico_id) || 0 }, c);
     await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, comentario, fecha_cambio) VALUES (:c, :u, 'mover', :t, now())`,
-      { c: id, u: q.uid, t: `→ ${inicio.slice(0, 16)}${med ? ` · médico #${med}` : ''}` }, c);
+      { c: id, u: q.uid, t: `→ ${inicio.slice(0, 16)}${med ? ` · médico #${med}` : ''}${durNueva ? ` · ${durNueva} min` : ''}` }, c);
     return { nombre: String(x.nombre) };
   });
   if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: `Ya hay una cita en ese horario (${r.choque.nombre}).` };
   await log(q, 'mover_cita', `Cita #${id} reagendada a ${inicio}`, p, id);
-  return { ok: true as const, msg: 'Cita reagendada.' };
+  return { ok: true as const, msg: i.duracion != null && i.duracion !== '' && !i.solo_hora ? 'Duración actualizada.' : 'Cita reagendada.' };
 }
 
 /** Papelera: borrado lógico con motivo. Una cita cobrada no se borra (primero se anula el cobro). */

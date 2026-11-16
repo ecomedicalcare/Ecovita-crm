@@ -68,12 +68,20 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
   } catch (e) { fallo(e); }
 }
 
-/** Reagendar al arrastrar (y cambiar de médico en la vista Médicos). Si choca con otra cita, pregunta. */
-export async function moverCita(c: CitaAgenda, fecha: string, hora: string, medico: number | null, forzar = false): Promise<void> {
+/**
+ * Reagendar al arrastrar (y cambiar de médico en la vista Médicos) o cambiar la duración al estirar. Si choca con otra
+ * cita, pregunta. Al terminar, el aviso trae «Deshacer» (vuelve a la hora, médico y duración de antes).
+ */
+export async function moverCita(c: CitaAgenda, fecha: string, hora: string, medico: number | null, o: { duracion?: number; forzar?: boolean; deshacer?: boolean } = {}): Promise<boolean> {
   try {
-    const r = await enviar<{ ok: boolean; msg: string }>('mover', { id: c.id, fecha: `${fecha} ${hora}`, medico_id: medico ?? '', forzar });
-    if (r.ok) return toast('ok', r.msg);
-    const x = await confirmar({ title: 'Ese horario está ocupado', icon: 'warning', html: esc(r.msg), confirmButtonText: 'Mover de todos modos', cancelButtonText: 'Dejarla donde estaba' });
-    if (x.isConfirmed) return moverCita(c, fecha, hora, medico, true);
-  } catch (e) { fallo(e); }
+    const r = await enviar<{ ok: boolean; msg: string }>('mover', { id: c.id, fecha: `${fecha} ${hora}`, medico_id: medico ?? '', duracion: o.duracion ?? '', forzar: !!o.forzar });
+    if (r.ok) {
+      if (!o.deshacer) toast('ok', r.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void moverCita(c, c.fecha.slice(0, 10), c.hora ?? '00:00', c.medico_id,
+        { duracion: o.duracion != null ? c.duracion_manual ?? c.duracion : undefined, forzar: true, deshacer: true }) } });
+      else toast('ok', 'Listo: la cita volvió a como estaba.');
+      return true;
+    }
+    const x = await confirmar({ title: 'Ese horario está ocupado', icon: 'warning', html: esc(r.msg), confirmButtonText: o.duracion ? 'Cambiar de todos modos' : 'Mover de todos modos', cancelButtonText: 'Dejarla como estaba' });
+    return x.isConfirmed ? moverCita(c, fecha, hora, medico, { ...o, forzar: true }) : false;
+  } catch (e) { fallo(e); return false; }
 }
