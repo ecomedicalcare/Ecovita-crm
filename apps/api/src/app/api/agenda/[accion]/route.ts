@@ -7,6 +7,9 @@ import { disponibilidad, huecos, primerHueco } from '@/modulos/agenda/disponibil
 import { pacientesCita } from '@/modulos/agenda/pacientes';
 import { estadoEspera, guardarEspera, listaEspera } from '@/modulos/agenda/espera';
 import { eliminarCita, guardarCita, moverCita, restaurarCita } from '@/modulos/agenda/guardar';
+import { anularCobro, cobrar, corregirCobro, metodosPago } from '@/modulos/agenda/cobros';
+import { recibo, ticket } from '@/modulos/agenda/impresos';
+import { cierre } from '@/modulos/agenda/cierre';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -30,6 +33,10 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     primer_hueco: () => primerHueco(s.get('desde') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null),
     lista_espera: async () => ({ rows: await listaEspera() }),
     pacientes: async () => ({ rows: await pacientesCita(s.get('q') ?? '', Number(s.get('id')) || 0) }),
+    metodos_pago: () => metodosPago(),
+    recibo: () => recibo(q, Number(s.get('id')) || 0, peticionDe(req)),
+    ticket: () => ticket(q, Number(s.get('id')) || 0),
+    cierre: () => cierre(q, s),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
@@ -50,6 +57,9 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     restaurar: () => restaurarCita(q, i, p),
     espera_guardar: () => guardarEspera(q, i, p),
     espera_estado: () => estadoEspera(q, i, p),
+    cobrar: () => cobrar(q, i, p),
+    anular_cobro: () => anularCobro(q, i, p),
+    corregir_cobro: () => corregirCobro(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

@@ -1,0 +1,154 @@
+import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
+import type { Peticion } from '../acceso/registro';
+import { err, exigir, hoyRd, log, pagada, puede, type Quien } from './comun';
+import { cancelarAsientoDeCita, destino, postearAsiento, type Posteo } from './contab';
+
+/**
+ * Cobros de la Agenda (cobrar al llegar, anular y corregir cobro de api-agenda.php, rondas 16 y 23 del CRM).
+ * Cobrar: un solo UPDATE condicionado (dos personas a la vez → solo una cobra) y luego el asiento. Anular y corregir:
+ * una transacción con la cita bloqueada; si algo falla no cambia nada.
+ */
+type In = Record<string, unknown>;
+const rd = (n: number) => `RD$ ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const puedeCorregir = (q: Quien) => q.claims.rol === 'superadmin' || q.claims.rol === 'admin';
+
+/** Métodos de pago, cajas y bancos activos (metodos_pago). */
+export async function metodosPago() {
+  const tipos = await sel<Record<string, unknown>>(`SELECT id, nombre, requiere_referencia, coalesce(restringe_cuenta, 'cualquiera') AS restringe FROM contabilidad.tipos_pago
+      WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado' ORDER BY nombre`);
+  const cajas = await sel<Record<string, unknown>>(`SELECT id, nombre, saldo_actual FROM contabilidad.caja_chica WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado' ORDER BY nombre`);
+  const bancos = await sel<Record<string, unknown>>(`SELECT id, nombre_banco, numero_cuenta FROM contabilidad.bancos WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado' ORDER BY nombre_banco`);
+  return {
+    tipos: tipos.map((t) => ({ id: Number(t.id), nombre: String(t.nombre), referencia: !!t.requiere_referencia, restringe: String(t.restringe) as 'cualquiera' | 'caja' | 'banco' })),
+    cuentas: [
+      ...cajas.map((x) => ({ tipo: 'caja' as const, id: Number(x.id), nombre: String(x.nombre), detalle: 'Caja chica' })),
+      ...bancos.map((x) => ({ tipo: 'banco' as const, id: Number(x.id), nombre: String(x.nombre_banco), detalle: x.numero_cuenta ? `Cuenta ···${String(x.numero_cuenta).slice(-4)}` : 'Banco' })),
+    ],
+  };
+}
+
+/** Valida método + cuenta (Efectivo → caja, Transferencia/Tarjeta → banco, según restringe_cuenta). */
+async function validarPago(i: In, c?: Cliente) {
+  const metodo = Number(i.metodo_pago_id) || 0;
+  const tipo = i.cuenta_destino_tipo === 'caja' || i.cuenta_destino_tipo === 'banco' ? i.cuenta_destino_tipo : null;
+  const cuenta = Number(i.cuenta_destino_id) || 0;
+  if (!metodo || !tipo || !cuenta) throw err('Elige el método de pago y la cuenta donde entra el dinero.');
+  const tp = await uno<{ nombre: string; r: string }>(`SELECT nombre, coalesce(restringe_cuenta, 'cualquiera') AS r FROM contabilidad.tipos_pago WHERE id = :id AND deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado'`, { id: metodo }, c);
+  if (!tp) throw err('Ese método de pago no existe.');
+  if (tp.r !== 'cualquiera' && tp.r !== tipo) throw err(`«${tp.nombre}» solo puede entrar a ${tp.r === 'caja' ? 'una caja' : 'un banco'}.`);
+  const tabla = tipo === 'caja' ? 'contabilidad.caja_chica' : 'contabilidad.bancos';
+  if (!(await uno(`SELECT 1 FROM ${tabla} WHERE id = :id AND deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado'`, { id: cuenta }, c)))
+    throw err(`Esa ${tipo === 'caja' ? 'caja' : 'cuenta de banco'} no existe.`);
+  return { metodo, tipo, cuenta, nombre: tp.nombre, caja: tipo === 'caja' ? cuenta : null, banco: tipo === 'banco' ? cuenta : null };
+}
+
+/** El asiento en su propia transacción: si falla, el cobro queda hecho y se dice por qué (como el CRM). */
+async function asientoAparte(id: number, uid: number): Promise<Posteo> {
+  try { return await tx((c) => postearAsiento(c, id, uid)); }
+  catch (e) { console.error('[agenda] asiento del cobro', e); return { generado: false, asiento_id: null, periodo_ajustado: false, motivo: 'Error al generar el asiento; el cobro quedó registrado sin asiento.', numero: null }; }
+}
+
+export async function cobrar(q: Quien, i: In, p: Peticion) {
+  exigir(puede(q, 'puede_cambiar_estado'), 'No tienes permiso para cobrar citas.');
+  const id = Number(i.id) || 0;
+  if (!id) throw err('Cita no válida.');
+  const v = await validarPago(i);
+  const completar = i.completar === true;
+  const hecho = await tx(async (c) => {
+    const r = await ej(`UPDATE agenda.citas SET metodo_pago_id = :m, cuenta_destino_tipo = :t, caja_destino_id = :cj, banco_destino_id = :bk,
+          pagado_at = now(), pagado_por = :u, monto_pagado = costo_final, fecha_actualizacion = now()${completar ? `, estado = 'completada'` : ''}
+        WHERE id = :id AND deleted_at IS NULL AND pagado_at IS NULL AND asiento_id IS NULL AND estado NOT IN ('cancelada', 'no_show')
+          AND NOT (estado = 'completada' AND metodo_pago_id IS NOT NULL) AND costo_final > 0 RETURNING estado`,
+    { m: v.metodo, t: v.tipo, cj: v.caja, bk: v.banco, u: q.uid, id }, c);
+    if (r) await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, 'cobrar', :e, :t, now())`,
+      { c: id, u: q.uid, e: completar ? 'completada' : null, t: `Cobro · ${v.nombre}` }, c);
+    return r;
+  });
+  if (!hecho) {
+    const c = await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL', { id });
+    if (!c) throw err('Cita no encontrada.', 404, 'no_encontrado');
+    if (pagada(c)) throw err('Esta cita ya estaba cobrada.', 409, 'cobrada');
+    if (['cancelada', 'no_show'].includes(String(c.estado))) throw err(`No se puede cobrar una cita ${c.estado === 'no_show' ? 'marcada «no se presentó»' : 'cancelada'}.`, 409, 'estado');
+    throw err('Esta cita no tiene costo. Edítala y elige los estudios antes de cobrar.', 409, 'sin_costo');
+  }
+  const res = await asientoAparte(id, q.uid);
+  const monto = Number((await uno<{ m: number }>('SELECT costo_final AS m FROM agenda.citas WHERE id = :id', { id }))?.m ?? 0);
+  await log(q, 'cobrar_cita', `Cita #${id} cobrada: ${rd(monto)} · ${v.nombre} · ${v.tipo} #${v.cuenta}${res.generado ? ` · asiento ${res.numero ?? `#${String(res.asiento_id)}`}` : ' · sin asiento'}`, p, id);
+  return { ok: true as const, msg: `Cobro registrado: ${rd(monto)} · ${v.nombre}${completar ? ' · cita completada' : ''}`, monto, asiento: res };
+}
+
+export async function anularCobro(q: Quien, i: In, p: Peticion) {
+  exigir(puede(q, 'puede_cambiar_estado'), 'No tienes permiso para anular cobros.');
+  const id = Number(i.id) || 0;
+  const motivo = String(i.motivo ?? '').trim().slice(0, 150);
+  if (!id) throw err('Cita no válida.');
+  if (motivo.length < 4) throw err('Escribe el motivo (por ejemplo: «se cobró con el método equivocado»).');
+  const c = await tx(async (cl) => {
+    const cita = await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE', { id }, cl);
+    if (!cita) throw err('Cita no encontrada.', 404, 'no_encontrado');
+    if (!pagada(cita)) throw err('Esta cita no tiene un cobro que anular.', 409, 'sin_cobro');
+    await cancelarAsientoDeCita(cl, cita, `cobro anulado: ${motivo}`, q.uid);
+    await ej(`UPDATE agenda.citas SET metodo_pago_id = NULL, cuenta_destino_tipo = NULL, caja_destino_id = NULL, banco_destino_id = NULL, asiento_id = NULL,
+        pagado_at = NULL, pagado_por = NULL, monto_pagado = NULL, fecha_actualizacion = now() WHERE id = :id`, { id }, cl);
+    await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, comentario, fecha_cambio) VALUES (:c, :u, 'anular_cobro', :t, now())`, { c: id, u: q.uid, t: motivo }, cl);
+    return cita;
+  });
+  const monto = Number(c.monto_pagado ?? c.costo_final ?? 0);
+  await log(q, 'anular_cobro_cita', `Cita #${id}: cobro anulado (${rd(monto)}) — ${motivo}`, p, id);
+  const d = destino(c);
+  return { ok: true as const, msg: `Cobro anulado${c.asiento_id ? `: el asiento quedó cancelado y el dinero salió de la ${d?.tipo === 'caja' ? 'caja' : 'cuenta de banco'}` : ''}.` };
+}
+
+/** Corregir método, cuenta y fecha de un cobro (solo administradores). Con la misma cuenta, el asiento no cambia. */
+export async function corregirCobro(q: Quien, i: In, p: Peticion) {
+  exigir(puedeCorregir(q), 'Solo un administrador puede corregir cobros.');
+  const id = Number(i.id) || 0;
+  const motivo = String(i.motivo ?? '').trim().slice(0, 150);
+  const fecha = String(i.fecha ?? '').trim();
+  const hora = String(i.hora ?? '').trim();
+  if (!id) throw err('Cita no válida.');
+  if (motivo.length < 4) throw err('Escribe el motivo de la corrección (mínimo 4 caracteres).');
+  if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) throw err('La fecha del cobro no es válida.');
+  if (fecha && fecha > hoyRd()) throw err('La fecha del cobro no puede ser futura.');
+  if (hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) throw err('La hora del cobro no es válida.');
+  const v = await validarPago(i);
+  const r = await tx(async (cl) => {
+    const c = await uno<Record<string, unknown>>(`SELECT *, to_char(coalesce(pagado_at, fecha), 'YYYY-MM-DD HH24:MI:SS') AS base_fh,
+        to_char(pagado_at, 'YYYY-MM-DD HH24:MI:SS') AS pagado_txt FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, cl);
+    if (!c) throw err('Cita no encontrada.', 404, 'no_encontrado');
+    if (!pagada(c) || !c.metodo_pago_id) throw err('Esta cita no tiene un cobro que corregir.', 409, 'sin_cobro');
+    const antes = String(c.base_fh);
+    const fN = fecha || antes.slice(0, 10);
+    const hN = !hora || hora === antes.slice(11, 16) ? antes.slice(11, 19) : `${hora}:00`;
+    const pagadoN = fN === antes.slice(0, 10) && hN === antes.slice(11, 19) ? (c.pagado_txt as string | null) : `${fN} ${hN}`;
+    const d0 = destino(c);
+    const cambiaCuenta = d0?.tipo !== v.tipo || d0?.id !== v.cuenta;
+    const cambiaMetodo = Number(c.metodo_pago_id) !== v.metodo;
+    const cambiaFecha = pagadoN !== (c.pagado_txt ?? null);
+    if (!cambiaCuenta && !cambiaMetodo && !cambiaFecha) return { sin: true as const };
+    const aAntes = c.asiento_id ? await uno<Record<string, unknown>>(`SELECT id, numero, to_char(fecha, 'YYYY-MM-DD') AS f, total_debe FROM contabilidad.asientos
+        WHERE id = :a AND estado = 'confirmado' AND deleted_at IS NULL FOR UPDATE`, { a: c.asiento_id }, cl) : null;
+    const monto = aAntes ? Number(aAntes.total_debe) : Number(c.monto_pagado ?? c.costo_final ?? 0);
+    const rehacer = cambiaCuenta || !aAntes;
+    if (rehacer && aAntes) await cancelarAsientoDeCita(cl, c, `cobro corregido: ${motivo}`, q.uid, String(aAntes.f));
+    await ej(`UPDATE agenda.citas SET metodo_pago_id = :m, cuenta_destino_tipo = :t, caja_destino_id = :cj, banco_destino_id = :bk, pagado_at = :pa::timestamp,
+        asiento_id = :a, fecha_actualizacion = now() WHERE id = :id`, { m: v.metodo, t: v.tipo, cj: v.caja, bk: v.banco, pa: pagadoN, a: rehacer ? null : c.asiento_id, id }, cl);
+    let res: Posteo | null = null;
+    if (rehacer) {
+      res = await postearAsiento(cl, id, q.uid, { nota: aAntes ? `Corrige ${String(aAntes.numero)} (${motivo})` : `Cobro corregido (${motivo})`, monto: monto > 0 ? monto : undefined });
+      // No se deja un cobro sin asiento cuando antes lo tenía: se deshace todo
+      if (!res.generado && aAntes) throw err(`No se corrigió el cobro: ${res.motivo ?? 'no se pudo crear el asiento nuevo'}.`, 409, 'asiento');
+      if (res.generado && aAntes) await ej(`UPDATE contabilidad.asientos SET descripcion = coalesce(descripcion, '') || :n WHERE id = :a`,
+        { n: ` [CORREGIDO por ${res.numero ?? `#${String(res.asiento_id)}`}]`, a: aAntes.id }, cl);
+    }
+    await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, comentario, fecha_cambio) VALUES (:c, :u, 'corregir_cobro', :t, now())`,
+      { c: id, u: q.uid, t: `${v.nombre} · ${v.tipo} · ${pagadoN ?? 'misma fecha'} — ${motivo}` }, cl);
+    return { sin: false as const, rehacer, res, aAntes, pagadoN };
+  });
+  if (r.sin) return { ok: true as const, msg: 'No cambiaste nada: el cobro sigue igual.' };
+  await log(q, 'corregir_cobro_cita', `Cita #${id}: cobro corregido → ${v.nombre} · ${v.tipo} #${v.cuenta} · ${r.pagadoN ?? ''} — ${motivo}`, p, id);
+  let msg = `Cobro corregido: ${v.nombre}`;
+  if (r.rehacer && r.res?.generado) msg += ` · asiento nuevo ${r.res.numero ?? ''}${r.aAntes ? ` (se canceló ${String(r.aAntes.numero)})` : ''}`;
+  else if (!r.rehacer && r.aAntes) msg += ` · el asiento ${String(r.aAntes.numero)} sigue igual (misma cuenta)`;
+  return { ok: true as const, msg, asiento: r.res };
+}

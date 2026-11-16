@@ -10,6 +10,8 @@ import { Detalle } from './Detalle';
 import { ModalCita, type PedidoCita } from './cita/ModalCita';
 import { separar } from './cita/estado';
 import { ListaEspera } from './ListaEspera';
+import { ModalCobro, type PedidoCobro } from './cobro/ModalCobro';
+import { PanelCierre } from './cierre/PanelCierre';
 import { columnasDe } from './columnas';
 import { diaCorto, etiquetaPeriodo, horarioDe, mover, vis } from './util';
 import { Anio, Mes } from './vistas/Mes';
@@ -48,7 +50,11 @@ export function PaginaAgenda() {
   const citas = useMemo(() => (ev.datos?.citas ?? []).filter((c) => !foco || vis(c) === foco), [ev.datos, foco]);
   const fest = ev.datos?.festivos ?? {};
   const poner = useCallback((c: Partial<api.FiltrosAgenda>) => setF((a) => ({ ...a, ...c })), [setF]);
-  const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, (id) => navegar(`/pacientes/nuevo?cita=${id}`), (id) => { setSel(null); setNueva({ id }); }, () => setSel(null)), [navegar]);
+  const [cobro, setCobro] = useState<PedidoCobro | null>(null);
+  const [cierreAb, setCierreAb] = useState(false);
+  const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
+    irRegistro: (id) => navegar(`/pacientes/nuevo?cita=${id}`), editar: (id) => { setSel(null); setNueva({ id }); }, cerrar: () => setSel(null), cobrar: setCobro,
+  }), [navegar]);
   const cambiarVista = useCallback((v: string) => { setVista(v); setFoco(null); }, [setVista]);
   const irDia = (d: string) => { setFecha(d); cambiarVista('day'); };
   /** Arrastrar una cita en la rejilla: nueva hora (y médico en «Médicos»); si choca, pregunta. */
@@ -76,7 +82,7 @@ export function PaginaAgenda() {
     { ico: 'tv', txt: 'Pantalla de la sala (TV)', href: api.enCrm.tv(), target: '_blank' },
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', href: api.enCrm.tareas(), target: '_blank' },
     '-',
-    { ico: 'receipt', txt: 'Cierre de caja y recibos', href: api.enCrm.agenda(), target: '_blank' },
+    { ico: 'receipt', txt: 'Cierre de caja', fn: () => setCierreAb(true) },
     op?.perm.recordatorio && { ico: 'send', txt: 'Recordatorios automáticos', href: api.enCrm.agenda(), target: '_blank' },
     { ico: 'chart-column', txt: 'Estadísticas y reporte anual', href: api.enCrm.agenda(), target: '_blank' },
     { ico: 'download', txt: 'Exportar o imprimir', href: api.enCrm.agenda(), target: '_blank' },
@@ -132,6 +138,8 @@ export function PaginaAgenda() {
         setNueva({ fecha: hoy, medico: e.medico_id, esperaId: e.id, prefill: { paciente_id: e.paciente_id, nombre: n, apellido: a, telefono: e.telefono ?? '', email: e.email ?? '',
           estudios: [{ item_id: op.estudios.find((x) => x.nombre === e.estudio)?.id ?? null, estudio: e.estudio ?? '', costo: '', medico_id: null }] } });
       }} />}
+      <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
+      {op && <PanelCierre abierto={cierreAb} op={op} onCerrar={() => setCierreAb(false)} />}
       {op && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}
     </div>
   );

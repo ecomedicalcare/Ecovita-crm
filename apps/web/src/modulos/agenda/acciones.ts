@@ -1,19 +1,35 @@
 import type { CitaAgenda } from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
-import { enCrm, enviar } from './api';
+import { enviar, ticket } from './api';
+import type { PedidoCobro } from './cobro/ModalCobro';
+import { verRecibo } from './cobro/ModalCobro';
+import { imprimirTicket } from './imprimir';
 import type { AccionCita } from './Detalle';
 import { dinero } from './util';
 
 /**
  * Acciones sobre una cita con las confirmaciones del CRM: cancelar y «no se presentó» preguntan; completar una cita con
- * costo sin cobrar avisa que el cobro (con su asiento) todavía se hace en la Agenda del CRM.
+ * costo sin cobrar ofrece «Cobrar y completar». Cobrar / corregir abren el modal de cobro; anular pide el motivo.
  */
 const esc = (s: string) => s.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]!);
 const fallo = (e: unknown) => toast('error', e instanceof Error ? e.message : 'No se pudo conectar con el servidor.');
 
-export async function ejecutar(c: CitaAgenda, a: AccionCita, irRegistro: (citaId: number) => void, editar: (id: number) => void, cerrar: () => void) {
+export interface Manos { irRegistro: (citaId: number) => void; editar: (id: number) => void; cerrar: () => void; cobrar: (p: PedidoCobro) => void }
+
+export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
+  const { irRegistro, cerrar } = h;
   try {
-    if (a === 'editar') return editar(c.id);
+    if (a === 'editar') return h.editar(c.id);
+    if (a === 'cobrar' || a === 'corregir_cobro') return h.cobrar({ cita: c, modo: a === 'cobrar' ? 'cobrar' : 'corregir' });
+    if (a === 'recibo') return void verRecibo(c.id);
+    if (a === 'ticket') return imprimirTicket(await ticket(c.id));
+    if (a === 'anular_cobro') {
+      const x = await confirmar({ title: '¿Anular el cobro?', icon: 'warning', input: 'text', inputPlaceholder: 'Motivo (obligatorio)', confirmButtonText: 'Anular cobro',
+        confirmButtonColor: '#dc2626', html: `<b>${esc(c.nombre)}</b> · ${dinero(c.monto_pagado ?? c.costo_final)}<br><small>El asiento se cancela y el dinero sale de la caja o el banco.</small>`,
+        inputValidator: (v: string) => (String(v ?? '').trim().length < 4 ? 'Escribe el motivo (mínimo 4 caracteres).' : undefined) });
+      if (!x.isConfirmed) return;
+      return toast('ok', (await enviar('anular_cobro', { id: c.id, motivo: String(x.value ?? '').trim() })).msg);
+    }
     if (a === 'papelera') {
       const x = await confirmar({ title: '¿Mandar la cita a la papelera?', icon: 'warning', input: 'text', inputPlaceholder: 'Motivo (opcional)', confirmButtonText: 'Mandar a la papelera',
         confirmButtonColor: '#dc2626', html: `<b>${esc(c.nombre)}</b><br><small>Sale de la agenda; se puede deshacer.</small>` });
@@ -41,10 +57,10 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, irRegistro: (citaId
     if (a === 'completada' && (c.costo_final ?? 0) > 0 && !c.pagado) {
       const x = await confirmar({
         title: 'Completar sin cobrar', icon: 'question', showDenyButton: true,
-        html: `La cita tiene un costo de <b>${dinero(c.costo_final)}</b> y no está cobrada.<br><small>El cobro (con su asiento contable) todavía se registra en la Agenda del CRM.</small>`,
-        confirmButtonText: 'Completar sin cobrar', denyButtonText: 'Cobrar en el CRM',
+        html: `La cita tiene un costo de <b>${dinero(c.costo_final)}</b> y no está cobrada.`,
+        confirmButtonText: 'Completar sin cobrar', denyButtonText: 'Cobrar y completar', denyButtonColor: '#16a34a',
       });
-      if (x.isDenied) return void window.open(enCrm.agenda(), '_blank', 'noopener');
+      if (x.isDenied) return h.cobrar({ cita: c, modo: 'cobrar', completar: true });
       if (!x.isConfirmed) return;
     }
     const r = await enviar<{ ok: true; msg: string; sin_paciente: boolean }>('estado', { id: c.id, estado: a });

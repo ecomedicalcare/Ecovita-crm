@@ -16,7 +16,7 @@
 .ag-slots { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .ag-slots__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .35rem; max-height: 168px; overflow-y: auto; padding: 2px; scrollbar-width: thin; }
 .ag-slot { padding: .4rem .3rem; border-radius: 10px; border: 1px solid var(--ck-line); background: var(--ck-card); font: inherit; font-size: .78rem; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--ck-text);
-  transition-property: background-color, border-color, transform; transition-duration: .15s; }
+  transition-property: background-color, border-color, color, transform; transition-duration: .15s; }
 .ag-slot:hover:not(:disabled) { border-color: var(--ck-acc); }
 .ag-slot:active:not(:disabled) { transform: scale(.96); }
 .ag-slot.is-on { background: var(--ck-acc); border-color: var(--ck-acc); color: #fff; font-weight: 700; }
