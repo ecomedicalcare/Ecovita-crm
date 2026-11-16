@@ -18,7 +18,7 @@ const cuando = (t: Tarea) => (t.vencida ? `${DIAS[new Date(`${t.fecha}T00:00:00`
 
 export function AvisoTareas() {
   const navegar = useNavigate();
-  const [chica, setChica] = useState(leer);
+  const [chica, setChica] = useState(() => leer() || (typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches));
   const [hechas, setHechas] = useState<number[]>([]);
   const { datos } = useConsulta(CLAVE_AVISO, aviso, { cadaMs: 120_000 });
   if (!datos?.total) return null;

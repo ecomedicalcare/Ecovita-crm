@@ -1,6 +1,6 @@
 import { tienePermiso, type AccessClaims, type CitaAgenda, type EstudioCita, type PermisoPedido } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
-import { sel, type Cliente } from '@/lib/pg';
+import { sel, uno, type Cliente } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
@@ -50,16 +50,23 @@ export const SQL_CITA = `SELECT c.*, ${fechaSql('c.fecha')} AS fecha_txt, ${fech
 const n = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
 export const pagada = (c: Record<string, unknown>) => !!c.pagado_at || !!c.asiento_id || (c.estado === 'completada' && !!c.metodo_pago_id);
 
+/** ¿Ya se aplicó la migración 016 (descuento por estudio)? Hasta que el superadmin la corra desde /migracion, todo
+ *  funciona como antes (sin descuento por línea). Se pregunta una vez. */
+let desc16: Promise<boolean> | null = null;
+export const hayDescEstudio = () => (desc16 ??= uno<{ n: number }>(`SELECT count(*)::int AS n FROM information_schema.columns
+    WHERE table_schema = 'agenda' AND table_name = 'cita_estudios' AND column_name = 'descuento_tipo'`).then((r) => Number(r?.n ?? 0) > 0).catch(() => false));
+
 /** Estudios de varias citas de una vez (sin N+1). */
 export async function estudiosDe(ids: number[], q?: Cliente) {
   const por = new Map<number, EstudioCita[]>();
   if (!ids.length) return por;
   for (const e of await sel<Record<string, unknown>>(
-    `SELECT ce.cita_id, ce.item_id, ce.estudio, ce.costo, ce.medico_id, ce.duracion_minutos, m.nombre, m.apellido, m.sexo
+    `SELECT ce.cita_id, ce.item_id, ce.estudio, ce.costo, ce.medico_id, ce.duracion_minutos, m.nombre, m.apellido, m.sexo${(await hayDescEstudio()) ? ', ce.costo_bruto, ce.descuento_tipo, ce.descuento_valor' : ''}
        FROM agenda.cita_estudios ce LEFT JOIN clinico.medicos m ON m.id = ce.medico_id
       WHERE ce.cita_id IN (:ids) AND ce.deleted_at IS NULL ORDER BY ce.orden, ce.id`, { ids }, q)) {
     const l = por.get(Number(e.cita_id)) ?? [];
-    l.push({ item_id: n(e.item_id), estudio: String(e.estudio ?? ''), costo: Number(e.costo ?? 0), medico_id: n(e.medico_id), medico_nombre: nombreMedico(e), duracion_minutos: Number(e.duracion_minutos ?? 0) });
+    l.push({ item_id: n(e.item_id), estudio: String(e.estudio ?? ''), costo: Number(e.costo ?? 0), medico_id: n(e.medico_id), medico_nombre: nombreMedico(e), duracion_minutos: Number(e.duracion_minutos ?? 0),
+      costo_bruto: e.costo_bruto == null ? null : Number(e.costo_bruto), descuento_tipo: (e.descuento_tipo as EstudioCita['descuento_tipo']) ?? null, descuento_valor: e.descuento_valor == null ? null : Number(e.descuento_valor) });
     por.set(Number(e.cita_id), l);
   }
   return por;

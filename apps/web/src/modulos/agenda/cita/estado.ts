@@ -1,7 +1,8 @@
 import type { DetalleCita } from '@ecovita/shared';
 
-/** Formulario de la cita (nueva o editada). Una línea por estudio, con su médico y costo. */
-export interface Linea { item_id: number | null; estudio: string; costo: string; medico_id: number | null }
+/** Formulario de la cita (nueva o editada). Una línea por estudio, con su médico, su costo y (si hace falta) su propio
+ *  descuento; el descuento de la cita se aplica después, sobre la suma. */
+export interface Linea { item_id: number | null; estudio: string; costo: string; medico_id: number | null; descuento_tipo: 'ninguno' | 'porcentaje' | 'monto'; descuento_valor: string }
 export interface FormCita {
   paciente_id: number | null; nombre: string; apellido: string; telefono: string; email: string; cedula_pasaporte: string; direccion: string;
   fecha_nacimiento: string; sexo: string; nacionalidad: string;
@@ -11,7 +12,10 @@ export interface FormCita {
   /** Solo al crear: confirmación al paciente por correo / WhatsApp. */
   enviar_email: boolean; enviar_whatsapp: boolean;
 }
-export const lineaVacia = (): Linea => ({ item_id: null, estudio: '', costo: '', medico_id: null });
+export const lineaVacia = (): Linea => ({ item_id: null, estudio: '', costo: '', medico_id: null, descuento_tipo: 'ninguno', descuento_valor: '' });
+const aplica = (s: number, tipo: string, v: number) => Math.round((tipo === 'porcentaje' ? s * (1 - Math.min(100, v) / 100) : tipo === 'monto' ? Math.max(0, s - v) : s) * 100) / 100;
+/** Lo que cuesta un estudio con su descuento propio. */
+export const neto = (e: Linea) => aplica(Number(e.costo) || 0, e.descuento_tipo, Number(e.descuento_valor) || 0);
 export const formVacio = (o: Partial<FormCita> = {}): FormCita => ({
   paciente_id: null, nombre: '', apellido: '', telefono: '', email: '', cedula_pasaporte: '', direccion: '', fecha_nacimiento: '', sexo: '', nacionalidad: '',
   fecha: '', hora: '', medico_id: null, estudios: [lineaVacia()], descuento_tipo: 'ninguno', descuento_valor: '', descuento_motivo: '',
@@ -32,18 +36,16 @@ export function formDe(d: DetalleCita): FormCita {
     paciente_id: c.paciente_id, nombre: n, apellido: a, telefono: c.telefono ?? '', email: c.email ?? '', cedula_pasaporte: c.cedula_pasaporte ?? '',
     direccion: c.direccion ?? '', fecha_nacimiento: c.fecha_nacimiento ?? '', sexo: c.sexo ?? '', nacionalidad: c.nacionalidad ?? '',
     fecha: c.fecha.slice(0, 10), hora: c.hora ?? '', medico_id: c.medico_id,
-    estudios: c.estudios.length ? c.estudios.map((e) => ({ item_id: e.item_id, estudio: e.estudio, costo: String(e.costo ?? ''), medico_id: e.medico_id === c.medico_id ? null : e.medico_id }))
-      : [{ item_id: c.item_id, estudio: c.estudio ?? '', costo: String(c.costo_original ?? ''), medico_id: null }],
+    estudios: c.estudios.length ? c.estudios.map((e) => ({ item_id: e.item_id, estudio: e.estudio, costo: String(e.costo_bruto ?? e.costo ?? ''), medico_id: e.medico_id === c.medico_id ? null : e.medico_id,
+      descuento_tipo: e.descuento_tipo ?? 'ninguno', descuento_valor: e.descuento_valor ? String(e.descuento_valor) : '' }))
+      : [{ ...lineaVacia(), item_id: c.item_id, estudio: c.estudio ?? '', costo: String(c.costo_original ?? '') }],
     descuento_tipo: (['porcentaje', 'monto'].includes(String(c.descuento_tipo)) ? c.descuento_tipo : 'ninguno') as FormCita['descuento_tipo'],
     descuento_valor: c.descuento_valor ? String(c.descuento_valor) : '', descuento_motivo: c.descuento_motivo ?? '', notas: c.notas ?? '', urgente: c.urgente,
     duracion_manual: c.duracion_manual ? String(c.duracion_manual) : '',
   });
 }
-export const subtotal = (f: FormCita) => f.estudios.reduce((a, e) => a + (Number(e.costo) || 0), 0);
-export function total(f: FormCita) {
-  const s = subtotal(f), v = Number(f.descuento_valor) || 0;
-  return Math.round((f.descuento_tipo === 'porcentaje' ? s * (1 - Math.min(100, v) / 100) : f.descuento_tipo === 'monto' ? Math.max(0, s - v) : s) * 100) / 100;
-}
+export const subtotal = (f: FormCita) => f.estudios.reduce((a, e) => a + neto(e), 0);
+export const total = (f: FormCita) => aplica(subtotal(f), f.descuento_tipo, Number(f.descuento_valor) || 0);
 /** Duración estimada: el estudio más largo + los minutos extra por cada estudio adicional (como el servidor). */
 export function duracion(f: FormCita, catalogo: { id: number; duracion_minutos: number }[], global: number, extra: number) {
   const ds = f.estudios.filter((e) => e.estudio.trim()).map((e) => catalogo.find((x) => x.id === e.item_id)?.duracion_minutos || global);

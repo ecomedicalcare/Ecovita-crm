@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icono } from '@/kit';
 
 /**
@@ -109,11 +109,37 @@ function Reloj() {
   );
 }
 
+/** En el celular el clima y el reloj no caben junto a los botones: se recogen en un botón con su tarjeta emergente. */
+const estrecho = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
+
 export function Ambiente() {
-  return (
+  const [movil, setMovil] = useState(estrecho);
+  const [ab, setAb] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 760px)'), al = () => { setMovil(mq.matches); if (!mq.matches) setAb(false); };
+    mq.addEventListener('change', al);
+    return () => mq.removeEventListener('change', al);
+  }, []);
+  useEffect(() => {
+    if (!ab) return;
+    const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) setAb(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAb(false); };
+    document.addEventListener('pointerdown', fuera); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', fuera); document.removeEventListener('keydown', esc); };
+  }, [ab]);
+  if (!movil) return (
     <div className="hdr-ambient">
       <Clima />
       <Reloj />
+    </div>
+  );
+  return (
+    <div className="hdr-ambient-movil" ref={caja}>
+      <button type="button" className="crm-header-notif-btn" aria-expanded={ab} aria-label="Hora y clima" title="Hora y clima" onClick={() => setAb(!ab)}>
+        <Icono n="clock" />
+      </button>
+      {ab && <div className="hdr-ambient-pop" role="dialog" aria-label="Hora y clima"><Clima /><Reloj /></div>}
     </div>
   );
 }

@@ -1,0 +1,87 @@
+/* Agenda · agenda-6a: los emergentes por encima de todo, el papel del cierre que «sale de la impresora», bloques
+   compactos ordenados, el hueco con la hora al pasar el puntero, arrastre en Mes, impresora por médico y Lista en tarjetas */
+
+/* 1 · la barra de herramientas va por encima de las pestañas y del calendario: sus emergentes (Filtros, Resumen) no se tapan */
+.ag-herr { position: relative; z-index: 45; }
+.ag-vistas, .ag-cal { position: relative; z-index: 1; }
+.ag-pop__panel, .ag-rv { z-index: 60; }
+
+/* 2 · el recibo de cierre: papel blanco con el borde de abajo «arrancado», sobre un fondo rayado (agenda-cierre.css del CRM) */
+.ag-cz__papel { position: relative; width: min(330px, 100%); height: min(62vh, 640px); margin: .35rem auto .7rem; background: #fff; border-radius: 4px 4px 0 0;
+  box-shadow: 0 18px 40px -22px rgba(15, 23, 42, .55), 0 0 0 1px rgba(15, 23, 42, .06); --dent: radial-gradient(circle at 6px 0, transparent 5px, #fff 5.5px);
+  animation: agCzPapel .55s cubic-bezier(.22, 1, .36, 1); }
+.ag-cz__papel::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: var(--dent) 0 0 / 12px 6px repeat-x; }
+.ag-cz__papel.is-carta { width: 100%; }
+.ag-cz__papel iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.ag-cz__prev { padding: .8rem .6rem 1rem; border-radius: 18px; overflow: hidden;
+  background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--ck-line) 45%, transparent) 10px 11px), color-mix(in srgb, var(--ck-text) 4%, var(--ck-card)); }
+[data-theme="dark"] .ag-cz__papel { box-shadow: 0 22px 44px -20px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .06); }
+.ag-cz, .ag-cz__ctl, .ag-cz__met, .ag-cz__leg { min-width: 0; max-width: 100%; }
+.ck-drawer.ag-cz-panel .ck-drawer__body { overflow-x: hidden; }
+
+/* 3 · bloques compactos (Semana): hora y burbuja en una línea; con poco ancho solo lo esencial */
+.ag-bloque:not(.is-det) { container-type: inline-size; }
+.ag-bloque__h { display: flex; align-items: center; gap: .3rem; min-width: 0; }
+.ag-bloque__hh { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ag-bloque:not(.is-det) .ag-med { position: static; margin-left: auto; flex: none; }
+.ag-bloque:not(.is-det) .ag-med i { width: 15px; height: 15px; font-size: .52rem; margin-left: -4px; }
+.ag-bloque .ag-med ~ * { padding-right: 0; }
+.ag-bloque.is-det .ag-bloque__l1 { padding-right: 1.4rem; }
+@container (max-width: 150px) { .ag-bloque__h em { display: none; } .ag-bloque__e { display: none; } }
+@container (max-width: 96px) { .ag-bloque__hh { font-size: .58rem; } .ag-bloque .ag-med i:not(:first-child) { display: none; } .ag-bloque__n { font-size: .7rem; } }
+@container (max-width: 64px) { .ag-bloque__hh { display: none; } }
+
+/* 4 · el hueco que se insinúa al pasar el puntero: «+ 10:15 a. m.» (semana.js · .sm-sitio) */
+.ag-sitio { position: absolute; left: 3px; right: 3px; z-index: 1; display: flex; align-items: flex-start; padding: 3px 8px; border-radius: 9px; pointer-events: none;
+  font-style: normal; font-size: .7rem; font-weight: 700; color: var(--ck-acc); font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--ck-acc) 9%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ck-acc) 38%, transparent);
+  animation: agSitio .18s ease both; transition: top .14s cubic-bezier(.22, 1, .36, 1); }
+@keyframes agSitio { from { opacity: 0; } }
+
+/* 5 · arrastre en Mes */
+.ag-chip.is-movible { cursor: grab; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
+.ag-chip.ag-arr-hueco { opacity: .35; outline: 1.5px dashed var(--k); outline-offset: 1px; }
+.ag-mes__dia.is-destino { background: color-mix(in srgb, var(--ck-acc) 12%, transparent) !important; box-shadow: inset 0 0 0 2px var(--ck-acc); border-radius: 10px; transition: background-color .15s, box-shadow .15s; }
+
+/* 6 · la impresora junto al nombre del médico (vista Médicos) */
+.ag-rej__med { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.ag-rej__med > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ag-rej__impr { flex: none; display: grid; place-items: center; width: 1.65rem; height: 1.65rem; padding: 0; border: 1px solid var(--ck-line); border-radius: 8px; background: var(--ck-card);
+  color: var(--ck-muted); cursor: pointer; transition: color .15s, border-color .15s, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.ag-rej__impr svg { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .ag-rej__impr:hover { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); transform: translateY(-1px); } }
+.ag-rej__impr:active { transform: scale(.92); }
+.ag-rej__impr:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+
+/* 7 · Lista: cada paciente en su propia tarjeta */
+.ag-lista ul { gap: .45rem; }
+.ag-lista li { animation: agListaEntra .35s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 25ms); }
+@keyframes agListaEntra { from { opacity: 0; transform: translateY(6px); } }
+.ag-fila { border: 1px solid var(--ck-line) !important; border-left: 4px solid var(--k) !important; border-radius: 14px; background: var(--ck-card);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05); transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s, border-color .2s; }
+@media (hover: hover) { .ag-fila:hover { background: var(--ck-card); transform: translateY(-2px); box-shadow: 0 14px 26px -16px rgba(15, 23, 42, .5); border-color: color-mix(in srgb, var(--k) 40%, var(--ck-line)) !important; } }
+.ag-fila:active { transform: scale(.995); }
+@media (prefers-reduced-motion: reduce) { .ag-sitio, .ag-lista li, .ag-cz__papel { animation: none; } }
+
+/* 8 · editar cita: los horarios del día con scroll sutil (sin barra nativa, bordes que se desvanecen) */
+.ag-slots__caja { position: relative; }
+.ag-slots__lista { scrollbar-width: none; padding: 4px 2px; }
+.ag-slots__lista::-webkit-scrollbar { display: none; }
+.ag-slot { transition: background-color .15s, color .15s, box-shadow .15s, transform .2s cubic-bezier(.34, 1.56, .64, 1); }
+@media (hover: hover) { .ag-slot:not(:disabled):not(.is-on):hover { transform: translateY(-1px); } }
+.ag-slot:active:not(:disabled) { transform: scale(.95); }
+/* 9 · descuento por estudio */
+.ag-linea { grid-template-columns: minmax(0, 1fr) 7.5rem auto minmax(0, 13rem) auto; }
+.ag-linea__desc { grid-column: 1 / -1; }
+@media (max-width: 640px) { .ag-linea { grid-template-columns: minmax(0, 1fr) 6rem auto auto; } .ag-linea__med { grid-column: 1 / -1; grid-row: 2; } }
+.ag-linea__desc-btn.is-on { color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.ag-linea__desc { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .1rem 0 .3rem; padding: .45rem .6rem; border-radius: 12px;
+  background: color-mix(in srgb, var(--ck-acc) 6%, transparent); border: 1px dashed color-mix(in srgb, var(--ck-acc) 35%, transparent); font-size: .8rem; color: var(--ck-muted);
+  animation: agListaEntra .3s cubic-bezier(.22, 1, .36, 1); }
+.ag-linea__desc > svg { color: var(--ck-acc); width: 1rem; height: 1rem; }
+.ag-linea__desc .ck-input { width: 6.5rem; flex: none; height: 2rem; }
+.ag-linea__tipo { display: inline-flex; padding: 2px; border-radius: 99px; background: color-mix(in srgb, var(--ck-text) 7%, transparent); }
+.ag-linea__tipo button { border: 0; background: none; padding: .2rem .6rem; border-radius: 99px; font: inherit; font-size: .76rem; font-weight: 700; color: var(--ck-muted); cursor: pointer; transition: background-color .15s, color .15s; }
+.ag-linea__tipo button[aria-checked="true"] { background: var(--ck-card); color: var(--ck-acc); box-shadow: 0 1px 3px rgba(15, 23, 42, .15); }
+.ag-linea__neto { margin-left: auto; display: inline-flex; align-items: baseline; gap: .4rem; color: var(--ck-text); font-variant-numeric: tabular-nums; }
+.ag-linea__neto small { text-decoration: line-through; color: var(--ck-muted); font-weight: 500; }

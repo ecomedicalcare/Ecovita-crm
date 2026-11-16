@@ -43,6 +43,14 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
   }, [columnas.length, inicio]); // eslint-disable-line react-hooks/exhaustive-deps
   const sinHora = columnas.some((c) => c.citas.some((x) => !x.hora));
   const arr = useArrastre({ ini, finM, slot, px: PX, columnas, mover, crear, papelera });
+  // el hueco que se insinúa al pasar el puntero por un espacio libre: «+ 10:15 a. m.» del tamaño de una cita
+  const [sitio, setSitio] = useState<{ col: string; min: number } | null>(null);
+  const hueco = (e: React.PointerEvent<HTMLDivElement>, col: Columna) => {
+    if (!crear || e.pointerType !== 'mouse' || arr.fant || col.inactiva || (e.target as HTMLElement).closest('.ag-bloque')) return setSitio(null);
+    const r = e.currentTarget.getBoundingClientRect();
+    const min = Math.max(ini, Math.min(finM - slot, ini + Math.floor((((e.clientY - r.top) / PX) * 60) / slot) * slot));
+    if (sitio?.col !== col.clave || sitio.min !== min) setSitio({ col: col.clave, min });
+  };
   const editable = (c: CitaAgenda) => !!mover && ['pendiente', 'confirmada'].includes(c.estado) && !c.hora_inicio_atencion;
   return (
     <div className={`ag-rej ${clase}`} style={{ ['--cols' as string]: columnas.length, ['--px' as string]: `${PX}px` }}>
@@ -66,8 +74,10 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
           return (
             <div key={col.clave} data-col={col.clave} className={`ag-rej__col${col.inactiva ? ' is-off' : ''}${col.marca ? ` is-${col.marca}` : ''}${col.esHoy ? ' is-hoy' : ''}${crear ? ' is-creable' : ''}`} style={{ height: horas.length * PX }}
               title={crear ? 'Clic en un espacio libre para agendar (o arrastra para marcar el rango)' : undefined}
-              onPointerDown={(e) => { if (crear && !(e.target as HTMLElement).closest('.ag-bloque')) arr.empezar(e, 'crear', null, col, arr.minDe(e.clientY, e.currentTarget.getBoundingClientRect().top)); }}
+              onPointerMove={(e) => hueco(e, col)} onPointerLeave={() => setSitio(null)}
+              onPointerDown={(e) => { setSitio(null); if (crear && !(e.target as HTMLElement).closest('.ag-bloque')) arr.empezar(e, 'crear', null, col, arr.minDe(e.clientY, e.currentTarget.getBoundingClientRect().top)); }}
               onClick={(e) => { if (crear && !arr.recienArrastro() && !(e.target as HTMLElement).closest('.ag-bloque')) crear(col.fecha, hhmm(arr.minDe(e.clientY, e.currentTarget.getBoundingClientRect().top)), col.medico ?? null); }}>
+              {sitio?.col === col.clave && !arr.fant && <i className="ag-sitio" aria-hidden="true" style={{ top: y(sitio.min) + 1, height: Math.max(18, (slot / 60) * PX - 2) }}>+ {h12(hhmm(sitio.min))}</i>}
               {arr.fant?.col === col.clave && <i className={`ag-arr-fant${arr.fant.bloq ? ' is-bloq' : ''}`} style={{ top: y(arr.fant.min), height: Math.max(14, (arr.fant.dur / 60) * PX - 2) }}>{arr.fant.txt}</i>}
               {horas.map((h) => <i key={h} className="ag-rej__linea" style={{ top: y(h) }} />)}
               {slot < 60 && horas.map((h) => <i key={`m${h}`} className="ag-rej__linea is-media" style={{ top: y(h + 30) }} />)}

@@ -178,3 +178,14 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
       dentro, modo oscuro, KPIs, ingresos por mes, estudios, métodos de pago, médicos, calendario con intensidad que
       filtra y tabla paginada). Los datos vienen de `reporte_anual?anio` (PostgreSQL); la web arma el archivo y lo abre
       en una pestaña nueva o lo descarga. En «⋯ Más». Corregido: «8 vezes» → «8 veces».
+
+## agenda-6a (revisión de diseño de Carlos)
+- [x] Filtros y Resumen se abren por encima de las pestañas y del calendario (z-index de la barra).
+- [x] Cierre de caja: sin scroll horizontal; el papel «sale de la impresora» con el borde de abajo arrancado (como el CRM).
+- [x] Semana: hora y burbuja del médico en una línea; con poco ancho solo lo esencial (container queries).
+- [x] Arrastre en Mes (a otro día, con globo, destino marcado, zafacón y rebote) y en Médicos (cambia el médico).
+- [x] Médicos: bloque con el detalle (estudio, costo, cobro) y la impresora junto al nombre = cierre de ese médico ese día.
+- [x] Hueco «+ 10:15 a. m.» al pasar el puntero (Día, Semana, Médicos) y rebote al soltar una cita (como Semana de Moxen).
+- [x] Lista: cada paciente en su tarjeta. Header: sin botón de cita; en celular el reloj y el clima van en un emergente.
+- [x] Editar cita: horarios con scroll sutil y descuento por estudio (migración 016; el descuento de la cita va sobre la suma).
+- [ ] Horario hasta las 8 p. m., feriados y domingos: se configuran al migrar Configuraciones.

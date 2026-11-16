@@ -31,3 +31,14 @@ export function useCierreAuto(abrir: (f: string) => void) {
     return () => { window.clearInterval(t); window.clearTimeout(t0); };
   }, [abrir]);
 }
+
+/** La impresora de la vista «Médicos» (data-ag-cierre-imprimir del CRM): imprime el cierre del día de ese médico sin abrir
+ *  el panel, con un aviso «Ver» que lo abre ya filtrado. */
+export async function imprimirCierreDirecto(f: string, medico: number, ver: () => void) {
+  try {
+    const d = await cierre(claveCierre({ p: 'dia', f, desde: f, hasta: f, metodo: 0, medico, nombres: true, excluir: [] }));
+    if (!d.nTodos) return toast('info', `Ese médico no tiene cobros el ${f.split('-').reverse().join('/')}.`, { accion: { txt: 'Ver', fn: ver } });
+    imprimirCierre(d, { carta: false, montos: true, detalle: true });
+    toast('info', `Imprimiendo el cierre de ${d.filtros.join(' · ') || 'este médico'} · ${f.split('-').reverse().join('/')}…`, { ms: 8000, accion: { txt: 'Ver', fn: ver } });
+  } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo imprimir el cierre.'); }
+}

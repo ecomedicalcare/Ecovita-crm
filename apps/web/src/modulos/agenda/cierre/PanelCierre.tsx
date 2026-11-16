@@ -17,7 +17,7 @@ import { Elegir, Kpis, Metodos, Serie } from './Resumen';
  */
 const PERIODOS = [{ valor: 'dia', etiqueta: 'Día', icono: 'calendar-clock' }, { valor: 'semana', etiqueta: 'Semana', icono: 'calendar-range' },
   { valor: 'mes', etiqueta: 'Mes', icono: 'calendar' }, { valor: 'anio', etiqueta: 'Año', icono: 'calendar-days' }, { valor: 'rango', etiqueta: 'Rango', icono: 'filter' }];
-interface Props { abierto: boolean; op: OpcionesAgenda; onCerrar: () => void; inicio?: { p: PeriodoCierre; f: string } }
+interface Props { abierto: boolean; op: OpcionesAgenda; onCerrar: () => void; inicio?: { p: PeriodoCierre; f: string; medico?: number } }
 const pacTxt = (n: number) => `${n} ${n === 1 ? 'paciente' : 'pacientes'}`;
 
 function moverF(p: PeriodoCierre, f: string, dir: number) {
@@ -44,13 +44,13 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
   const [f, setF] = useState<FiltroCierre>(() => ({ p: 'dia', f: op.hoy, desde: op.hoy, hasta: op.hoy, metodo: 0, medico: 0, nombres: true, excluir: [] }));
   const [fmt, setFmtS] = useState<Formato>({ montos: true, detalle: true, carta: false, elegir: false });
   const setFmt = (c: Partial<Formato>) => setFmtS((a) => ({ ...a, ...c }));
-  useEffect(() => { if (abierto && inicio) setF((a) => ({ ...a, p: inicio.p, f: inicio.f, desde: inicio.f, hasta: inicio.f, excluir: [] })); }, [abierto, inicio]);
+  useEffect(() => { if (abierto && inicio) setF((a) => ({ ...a, p: inicio.p, f: inicio.f, desde: inicio.f, hasta: inicio.f, medico: inicio.medico ?? 0, excluir: [] })); }, [abierto, inicio]);
   const poner = (c: Partial<FiltroCierre>) => setF((a) => ({ ...a, excluir: [], ...c }));
   const clave = claveCierre(fmt.elegir ? f : { ...f, excluir: [] });
   const { datos, error, cargando } = useConsulta(clave, () => cierre(clave), { activa: abierto, mantener: true });
   const mp = useConsulta(CLAVE_METODOS, metodosPago, { activa: abierto, frescoMs: 60_000 });
   const opc = { carta: fmt.carta, montos: fmt.montos, detalle: fmt.detalle };
-  const doc = useMemo(() => (datos ? documento(datos.titulo, cuerpoCierre(datos, opc), datos.papel.ancho, fmt.carta) : ''), [datos, fmt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const doc = useMemo(() => (datos ? documento(datos.titulo, cuerpoCierre(datos, opc), datos.papel.ancho, fmt.carta, true) : ''), [datos, fmt]); // eslint-disable-line react-hooks/exhaustive-deps
   const copiar = async () => {
     if (!datos) return;
     try { await navigator.clipboard.writeText(textoResumen(datos, fmt.montos)); toast('ok', 'Resumen copiado: pégalo en WhatsApp.'); } catch { toast('error', 'No se pudo copiar.'); }

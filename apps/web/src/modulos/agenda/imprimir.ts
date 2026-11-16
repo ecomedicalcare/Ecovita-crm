@@ -30,8 +30,10 @@ function encabezado(p: Papel) {
 }
 
 /** El documento completo (también lo usa la vista previa del cierre). */
-export const documento = (titulo: string, cuerpo: string, ancho: number, carta = false) =>
-  `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${e(titulo)}</title><style>${css(ancho, carta)}</style></head><body>${cuerpo}</body></html>`;
+export const documento = (titulo: string, cuerpo: string, ancho: number, carta = false, pantalla = false) =>
+  `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${e(titulo)}</title><style>${css(ancho, carta)}${pantalla ? PANTALLA : ''}</style></head><body>${cuerpo}</body></html>`;
+// en la vista previa el papel se ajusta al marco (sin barra horizontal) y la barra vertical es fina
+const PANTALLA = `@media screen{html,body{overflow-x:hidden}.rc{width:auto;max-width:100%}html{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent}}`;
 
 /** Imprime un documento HTML desde un marco oculto; se borra solo al terminar. */
 export function imprimirHtml(titulo: string, cuerpo: string, ancho: number, carta = false) {

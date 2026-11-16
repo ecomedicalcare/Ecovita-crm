@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Alternar, Autocompletar, Boton, BotonIcono, Icono } from '@/kit';
+import { useScrollSutil } from '@/kit/useScrollSutil';
 import { disponibilidad, pacientes, primerHueco, type PacienteCita, type Slot } from '../api';
 import { diaCorto, dinero, h12 } from '../util';
-import { lineaVacia, subtotal, total, type FormCita, type Poner } from './estado';
+import { lineaVacia, neto, subtotal, total, type FormCita, type Poner } from './estado';
 
 /**
  * Secciones del formulario de cita: paciente (buscar en Pacientes o escribir uno nuevo), cuándo (fecha, médico,
@@ -86,14 +87,7 @@ export function Horario({ f, poner, op, dur, excluir }: { f: FormCita; poner: Po
         <Boton variante="soft" tamano="sm" icono="sparkles" ocupado={buscando} onClick={() => void primero()}>Primer hueco libre</Boton>
         {f.fecha && slots && <span className="ck-hint">{diaCorto(f.fecha)} · {slots.filter((s) => s.disponible).length} horarios libres</span>}
       </div>
-      {slots && slots.length > 0 && (
-        <div className="ag-slots__lista" role="listbox" aria-label="Horarios del día">
-          {slots.map((s) => (
-            <button key={s.hora} type="button" role="option" aria-selected={f.hora === s.hora} disabled={!s.disponible}
-              className={`ag-slot${f.hora === s.hora ? ' is-on' : ''}`} onClick={() => poner('hora', s.hora)}>{h12(s.hora)}</button>
-          ))}
-        </div>
-      )}
+      {slots && slots.length > 0 && <ListaSlots slots={slots} hora={f.hora} poner={(h) => poner('hora', h)} />}
       {(msg || fuera) && <p className="ck-hint"><Icono n="info" /> {fuera ? 'La hora elegida está fuera de los horarios libres del día (se puede agendar igual).' : msg}</p>}
     </section>
   );
@@ -112,15 +106,29 @@ export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: Opci
             set(i, { estudio: x.target.value, item_id: it?.id ?? null, ...(it && it.precio != null && !e.costo ? { costo: String(it.precio) } : {}) });
           }} />
           <input className="ck-input ag-linea__costo" inputMode="decimal" placeholder="0.00" aria-label="Costo" value={e.costo} onChange={(x) => set(i, { costo: x.target.value.replace(/[^\d.]/g, '') })} />
+          <BotonIcono icono="percent" etiqueta={e.descuento_tipo === 'ninguno' ? 'Descuento solo para este estudio' : 'Quitar el descuento de este estudio'}
+            className={`ag-linea__desc-btn${e.descuento_tipo !== 'ninguno' ? ' is-on' : ''}`} aria-pressed={e.descuento_tipo !== 'ninguno'}
+            onClick={() => set(i, e.descuento_tipo === 'ninguno' ? { descuento_tipo: 'porcentaje' } : { descuento_tipo: 'ninguno', descuento_valor: '' })} />
           <select className="ck-select ag-linea__med" aria-label="Médico de este estudio" value={e.medico_id ?? ''} onChange={(x) => set(i, { medico_id: Number(x.target.value) || null })}>
             <option value="">Médico de la cita</option>{op.medicos.map((m) => <option key={m.id} value={m.id}>{m.titulo} {m.nombre} {m.apellido}</option>)}
           </select>
           <BotonIcono icono="x" etiqueta="Quitar este estudio" disabled={f.estudios.length === 1} onClick={() => poner('estudios', f.estudios.filter((_, k) => k !== i))} />
+          {e.descuento_tipo !== 'ninguno' && (
+            <div className="ag-linea__desc">
+              <Icono n="tag" /><span>Descuento de este estudio</span>
+              <span className="ag-linea__tipo" role="radiogroup" aria-label="Tipo de descuento">
+                {(['porcentaje', 'monto'] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={e.descuento_tipo === k} onClick={() => set(i, { descuento_tipo: k })}>{k === 'porcentaje' ? '%' : 'RD$'}</button>)}
+              </span>
+              <input className="ck-input" inputMode="decimal" aria-label="Valor del descuento de este estudio" placeholder={e.descuento_tipo === 'porcentaje' ? '10' : '500'} value={e.descuento_valor}
+                onChange={(x) => set(i, { descuento_valor: x.target.value.replace(/[^\d.]/g, '') })} />
+              <b className="ag-linea__neto">{e.costo ? <><small>{dinero(Number(e.costo) || 0)}</small>{dinero(neto(e))}</> : '—'}</b>
+            </div>
+          )}
         </div>
       ))}
       <Boton variante="ghost" tamano="sm" icono="plus" onClick={() => poner('estudios', [...f.estudios, lineaVacia()])}>Agregar estudio</Boton>
       <div className="ag-total">
-        <Alternar etiqueta="Descuento" valor={f.descuento_tipo} onCambiar={(v) => poner('descuento_tipo', v as FormCita['descuento_tipo'])}
+        <Alternar etiqueta="Descuento de la cita" valor={f.descuento_tipo} onCambiar={(v) => poner('descuento_tipo', v as FormCita['descuento_tipo'])}
           opciones={[{ valor: 'ninguno', etiqueta: 'Sin descuento' }, { valor: 'porcentaje', etiqueta: '%' }, { valor: 'monto', etiqueta: 'RD$' }]} />
         {f.descuento_tipo !== 'ninguno' && <>
           <input className="ck-input ag-total__v" inputMode="decimal" aria-label="Valor del descuento" placeholder={f.descuento_tipo === 'porcentaje' ? '10' : '500'} value={f.descuento_valor} onChange={(x) => poner('descuento_valor', x.target.value.replace(/[^\d.]/g, ''))} />
@@ -129,5 +137,22 @@ export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: Opci
         <span className="ag-total__n">{f.descuento_tipo !== 'ninguno' && <small>{dinero(subtotal(f))}</small>}<b>{dinero(total(f))}</b></span>
       </div>
     </section>
+  );
+}
+
+/** Los horarios del día: sin barra nativa, con los bordes que se desvanecen y la rayita fina del kit; el elegido queda a la vista. */
+function ListaSlots({ slots, hora, poner }: { slots: Slot[]; hora: string; poner: (h: string) => void }) {
+  const caja = useRef<HTMLDivElement>(null), lista = useRef<HTMLDivElement>(null);
+  useScrollSutil(lista, caja, [slots.length]);
+  useEffect(() => { lista.current?.querySelector<HTMLElement>('.ag-slot.is-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [hora, slots.length]);
+  return (
+    <div className="ag-slots__caja" ref={caja}>
+      <div className="ag-slots__lista" ref={lista} role="listbox" aria-label="Horarios del día">
+        {slots.map((s) => (
+          <button key={s.hora} type="button" role="option" aria-selected={hora === s.hora} disabled={!s.disponible}
+            className={`ag-slot${hora === s.hora ? ' is-on' : ''}`} onClick={() => poner(s.hora)}>{h12(s.hora)}</button>
+        ))}
+      </div>
+    </div>
   );
 }

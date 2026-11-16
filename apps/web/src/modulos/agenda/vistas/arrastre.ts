@@ -188,7 +188,12 @@ export function useArrastre(o: Opc) {
     try {
       if (s.modo === 'estirar') await opc.current.mover?.(c, c.fecha.slice(0, 10), c.hora ?? '00:00', null, f.dur);
       else await opc.current.mover?.(c, col.fecha, hhmm(f.min), col.medico ?? null);
-    } finally { setProvisional(null); }
+    } finally {
+      setProvisional(null);
+      // se posa con un rebote (como semana.js de Moxen): pasa de largo y vuelve
+      if (!quieto()) requestAnimationFrame(() => document.querySelector<HTMLElement>(`.ag-bloque[data-cita="${c.id}"]`)?.animate(
+        [{ transform: 'scale(1.045)' }, { transform: 'scale(.985)' }, { transform: 'scale(1.01)' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.34, 1.56, .64, 1)' }));
+    }
   };
 
   // Escuchas globales mientras dura un gesto

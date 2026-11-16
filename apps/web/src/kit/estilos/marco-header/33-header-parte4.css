@@ -275,3 +275,14 @@
     .header-page-title { max-width: 36cqw; }
     .header-search-wrapper { min-width: 0; }
 }
+/* Celular: el clima y el reloj se recogen en un botón con su tarjeta emergente (no chocan con los demás botones) */
+.hdr-ambient-movil { position: relative; }
+.hdr-ambient-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 80; display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; padding: .7rem .8rem;
+  border-radius: 16px; background: var(--ck-card, #fff); border: 1px solid var(--ck-line, #e5e7eb); box-shadow: 0 20px 40px -18px rgba(15, 23, 42, .45);
+  transform-origin: top right; animation: hdrPop .3s cubic-bezier(.34, 1.4, .64, 1) both; }
+.hdr-ambient-pop .header-weather { padding: 0; border: 0; margin: 0; }
+.hdr-ambient-pop .clock-texts { display: flex !important; }
+@keyframes hdrPop { from { opacity: 0; transform: translateY(-6px) scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .hdr-ambient-pop { animation: none; } }
+.hdr-ambient-pop .header-clock, .hdr-ambient-pop .header-weather { display: flex !important; align-items: center; gap: .5rem; }
+.hdr-ambient-pop .header-clock .clock-svg { width: 32px; height: 32px; }
