@@ -1,6 +1,7 @@
 import { sel, uno } from '@/lib/pg';
 import { err, esFecha, exigir, hoyRd, puede, sumarDias, type Quien } from './comun';
 import { papel } from './impresos';
+import { autoCierre, totalAnterior } from './cierreAuto';
 
 /**
  * Recibo de cierre (agenda-cierre.php): lo cobrado en un día, semana, mes, año o rango, por método de pago y banco, con
@@ -99,6 +100,6 @@ export async function cierre(q: Quien, g: URLSearchParams) {
     serie: serieTodo.map((s) => ({ ...s, total: r2(s.total) })),
     cobros: filas.map((r) => ({ id: Number(r.id), nombre: nombres ? String(r.nombre ?? '') : null, metodo: (r.metodo as string) || 'Sin método', banco: banco(r),
       monto: r2(Number(r.monto) || 0), f: String(r.ff), entra: !excluir.has(Number(r.id)) })),
-    papel: await papel(),
+    papel: await papel(), anterior: await totalAnterior(desde, hasta, metodo, medico), auto: await autoCierre(q),
   };
 }

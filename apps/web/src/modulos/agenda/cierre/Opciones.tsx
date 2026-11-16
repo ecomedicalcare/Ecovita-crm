@@ -1,0 +1,65 @@
+import { useEffect, useState } from 'react';
+import type { OpcionesAgenda } from '@ecovita/shared';
+import { Alternar, Boton, Icono, Interruptor, toast } from '@/kit';
+import { enviar, type AutoCierre, type FiltroCierre, type MetodosPago } from '../api';
+import { esCaja, ponerCaja } from './auto';
+
+/** «Filtros y formato» y «Cierre automático» del recibo de cierre (agenda-cierre.js), plegables como en el CRM. */
+export interface Formato { montos: boolean; detalle: boolean; carta: boolean; elegir: boolean }
+interface Props { f: FiltroCierre; poner: (c: Partial<FiltroCierre>) => void; fmt: Formato; setFmt: (c: Partial<Formato>) => void; op: OpcionesAgenda; tipos: MetodosPago['tipos'] }
+
+export function Filtros({ f, poner, fmt, setFmt, op, tipos }: Props) {
+  return (
+    <details className="ag-cz__mas" open>
+      <summary><Icono n="filter" /> Filtros y formato</summary>
+      <div className="ag-cz__grid">
+        <label className="ck-label">Método de pago
+          <select className="ck-select" value={f.metodo} onChange={(e) => poner({ metodo: Number(e.target.value) })}>
+            <option value={0}>Todos</option>{tipos.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}<option value={-1}>Sin método</option>
+          </select></label>
+        <label className="ck-label">Médico
+          <select className="ck-select" value={f.medico} onChange={(e) => poner({ medico: Number(e.target.value) })}>
+            <option value={0}>Todos</option>{op.medicos.map((m) => <option key={m.id} value={m.id}>{m.titulo} {m.nombre} {m.apellido}</option>)}
+          </select></label>
+        <Interruptor etiqueta="Monto de cada paciente" checked={fmt.montos} onChange={(e) => setFmt({ montos: e.target.checked })} />
+        <Interruptor etiqueta={f.nombres ? 'Lista de pacientes' : f.p === 'anio' ? 'Desglose por mes' : 'Desglose por día'} checked={fmt.detalle}
+          disabled={!f.nombres && f.p === 'dia'} onChange={(e) => setFmt({ detalle: e.target.checked })} />
+        <Interruptor etiqueta="Nombres de pacientes" checked={f.nombres} onChange={(e) => poner({ nombres: e.target.checked })} />
+        {!f.nombres && <p className="ck-hint"><Icono n="eye-off" /> Sin nombres: el recibo dice cuántos pacientes pagaron con cada método y banco.</p>}
+        <Interruptor etiqueta="Elegir pacientes" checked={fmt.elegir} onChange={(e) => setFmt({ elegir: e.target.checked })} />
+        <Alternar etiqueta="Formato" valor={fmt.carta ? 'carta' : 'ticket'} onCambiar={(v) => setFmt({ carta: v === 'carta' })}
+          opciones={[{ valor: 'ticket', etiqueta: 'Ticket' }, { valor: 'carta', etiqueta: 'Carta' }]} />
+      </div>
+    </details>
+  );
+}
+
+export function Automatico({ auto }: { auto: AutoCierre }) {
+  const [a, setA] = useState(auto);
+  const [caja, setCaja] = useState(esCaja);
+  const [ocupado, setOcupado] = useState(false);
+  useEffect(() => setA(auto), [auto]);
+  const guardar = async () => {
+    setOcupado(true);
+    try {
+      const r = await enviar<{ ok: true; msg: string; auto: AutoCierre }>('cierre_auto', { activo: a.activo, hora: a.hora, montos: a.montos });
+      if (r.auto.activo && !caja) { ponerCaja(true); setCaja(true); }
+      toast('ok', r.msg);
+    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo guardar.'); } finally { setOcupado(false); }
+  };
+  return (
+    <details className="ag-cz__mas">
+      <summary><Icono n="alarm-clock" /> Cierre automático <span className={`ag-cz__estado${auto.activo && caja ? ' is-on' : ''}`}>
+        {auto.activo ? (caja ? `· ${auto.hora} en este equipo` : `· ${auto.hora} (este equipo no imprime)`) : '· apagado'}</span></summary>
+      <p className="ck-hint">A la hora indicada se imprime solo el cierre del día, una vez, en los equipos marcados como caja (con la Agenda abierta).</p>
+      <div className="ag-cz__grid">
+        <Interruptor etiqueta="Activo" checked={a.activo} disabled={!a.configurar} onChange={(e) => setA({ ...a, activo: e.target.checked })} />
+        <label className="ck-label">Hora<input type="time" step={300} className="ck-input" value={a.hora} disabled={!a.configurar} onChange={(e) => setA({ ...a, hora: e.target.value })} /></label>
+        <Interruptor etiqueta="Con monto por paciente" checked={a.montos} disabled={!a.configurar} onChange={(e) => setA({ ...a, montos: e.target.checked })} />
+        <Interruptor etiqueta="Este equipo es la caja" checked={caja} onChange={(e) => { ponerCaja(e.target.checked); setCaja(e.target.checked); }} />
+      </div>
+      {a.configurar ? <Boton tamano="sm" icono="check" disabled={ocupado} onClick={() => void guardar()}>Guardar</Boton>
+        : <p className="ck-hint">Para cambiar la hora hace falta el permiso «Configurar el sistema».</p>}
+    </details>
+  );
+}

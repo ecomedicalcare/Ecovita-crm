@@ -10,6 +10,7 @@ import { eliminarCita, guardarCita, moverCita, restaurarCita } from '@/modulos/a
 import { anularCobro, cobrar, corregirCobro, metodosPago } from '@/modulos/agenda/cobros';
 import { recibo, ticket } from '@/modulos/agenda/impresos';
 import { cierre } from '@/modulos/agenda/cierre';
+import { autoCierre, guardarCierreAuto } from '@/modulos/agenda/cierreAuto';
 import { resumen } from '@/modulos/agenda/resumen';
 import { papeleraHoy } from '@/modulos/agenda/papelera';
 import { estadoAvisos, recordatorioManual, smsManual } from '@/modulos/agenda/avisos/disparos';
@@ -33,6 +34,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     kpis: () => kpis(),
     anio: () => anio(Number(s.get('year')) || 0),
     papelera_hoy: () => papeleraHoy(q),
+    cierre_auto_estado: () => autoCierre(q),
     resumen: () => resumen(s.get('desde'), s.get('hasta'), Number(s.get('medico')) || 0),
     buscar: async () => ({ rows: await buscar(s.get('q') ?? '') }),
     disponibilidad: () => disponibilidad(s.get('fecha') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null),
@@ -71,6 +73,7 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     recordatorio: () => recordatorioManual(q, i, p),
     sms_manual: () => smsManual(q, i, p),
     avisos_guardar: () => guardarAvisos(q, i, p),
+    cierre_auto: () => guardarCierreAuto(q, i, p),
     avisos_plantillas: () => guardarAjustes(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');

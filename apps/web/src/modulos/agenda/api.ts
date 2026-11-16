@@ -87,8 +87,9 @@ export interface Cierre {
   metodos: { nombre: string; id: number; n: number; pac: number; total: number; bancos: { nombre: string; n: number; pac: number; total: number }[] }[];
   serie: { k: string; n: number; total: number }[];
   cobros: { id: number; nombre: string | null; metodo: string; banco: string; monto: number; f: string; entra: boolean }[];
-  papel: Papel;
+  papel: Papel; anterior: number; auto: AutoCierre;
 }
+export interface AutoCierre { activo: boolean; hora: string; montos: boolean; configurar: boolean }
 export const claveCierre = (x: FiltroCierre) =>
   `${B}cierre?${qs({ p: x.p, f: x.f, desde: x.p === 'rango' ? x.desde : '', hasta: x.p === 'rango' ? x.hasta : '', metodo: x.metodo, medico: x.medico, nombres: x.nombres ? '' : '0', excluir: x.excluir.join(',') })}`;
 export const cierre = (clave: string) => api<Cierre>(clave);
