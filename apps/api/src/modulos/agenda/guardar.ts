@@ -1,0 +1,168 @@
+import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
+import type { Peticion } from '../acceso/registro';
+import { duraciones, err, esFecha, exigir, log, pagada, puede, type Quien } from './comun';
+import { conflicto } from './disponibilidad';
+
+/**
+ * Crear y editar citas (apiCrearCita · apiEditarCita): paciente (vinculado o por documento), varios estudios con su
+ * médico y costo, descuento, datos del paciente, choque de horario (con «agendar de todos modos») y lista de espera.
+ * Correcciones: el correo ya no es obligatorio (una cita de mostrador no siempre lo tiene); el teléfono sí.
+ */
+type In = Record<string, unknown>;
+const t = (v: unknown, max = 255) => { const s = typeof v === 'string' ? v.replace(/\0/g, '').trim() : v == null ? '' : String(v).trim(); return [...s].slice(0, max).join(''); };
+const nul = (s: string) => (s === '' ? null : s);
+const dinero = (v: unknown) => Math.max(0, Math.round(Number(v || 0) * 100) / 100);
+
+/** Cédula dominicana (11 dígitos con verificador) → 000-0000000-0; pasaporte → mayúsculas. */
+function documento(raw: string) {
+  const c = raw.replace(/[\s.-]/g, '');
+  if (/^\d{11}$/.test(c)) return { tipo: 'cedula', valor: `${c.slice(0, 3)}-${c.slice(3, 10)}-${c.slice(10)}`, clave: c };
+  if (/^[A-Za-z0-9]{5,20}$/.test(c)) return { tipo: 'pasaporte', valor: c.toUpperCase(), clave: c.toUpperCase() };
+  return { tipo: '', valor: raw, clave: '' };
+}
+const costoFinal = (orig: number, tipo: string, v: number) =>
+  Math.round((tipo === 'porcentaje' ? orig * (1 - Math.min(100, v) / 100) : tipo === 'monto' ? Math.max(0, orig - v) : orig) * 100) / 100;
+
+async function estudiosDe(i: In, c: Cliente) {
+  const filas = (Array.isArray(i.estudios) ? (i.estudios as In[]) : []).map((f) => ({
+    estudio: t(f.estudio), item_id: Number(f.item_id) || null, costo: dinero(f.costo), medico_id: Number(f.medico_id) || null,
+  })).filter((f) => f.estudio);
+  if (!filas.length) throw err('Agrega al menos un estudio.');
+  const d = await duraciones();
+  const durs = new Map((await sel<{ id: number; d: number }>('SELECT id, duracion_minutos AS d FROM finanzas.items WHERE id IN (:ids)', { ids: filas.map((f) => f.item_id ?? 0) }, c))
+    .map((x) => [Number(x.id), Number(x.d) || d.duracion]));
+  const conDur = filas.map((f) => ({ ...f, duracion_minutos: (f.item_id && durs.get(f.item_id)) || d.duracion }));
+  const total = Math.max(...conDur.map((f) => f.duracion_minutos)) + d.extra * (conDur.length - 1);
+  return { filas: conDur, total, resumen: conDur[0]!.estudio + (conDur.length > 1 ? ` +${conDur.length - 1} más` : ''), subtotal: conDur.reduce((a, f) => a + f.costo, 0) };
+}
+
+export async function guardarCita(q: Quien, i: In, p: Peticion) {
+  const id = Number(i.id) || 0;
+  exigir(puede(q, id ? 'puede_editar_citas' : 'puede_crear_citas'), id ? 'No tienes permiso para editar citas.' : 'No tienes permiso para crear citas.');
+  const nom = t(i.nombre, 100), ape = t(i.apellido, 150);
+  const nombre = `${nom} ${ape}`.trim();
+  const telefono = t(i.telefono, 20), email = t(i.email, 160), fecha = t(i.fecha, 10), hora = t(i.hora, 5) || '00:00';
+  const errores: string[] = [];
+  if ([...nombre].length < 3) errores.push('Escribe el nombre y apellido del paciente.');
+  if (!/^[\d\s+\-()]{7,20}$/.test(telefono)) errores.push('Escribe un teléfono válido.');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errores.push('El correo no es válido.');
+  if (!esFecha(fecha) || !/^\d{2}:\d{2}$/.test(hora)) errores.push('Elige la fecha y la hora.');
+  const dTipo = ['porcentaje', 'monto'].includes(String(i.descuento_tipo)) ? String(i.descuento_tipo) : 'ninguno';
+  const dValor = dTipo === 'ninguno' ? 0 : dinero(i.descuento_valor);
+  if (dTipo === 'porcentaje' && dValor > 100) errores.push('El descuento en porcentaje no puede pasar de 100 %.');
+  const fn = t(i.fecha_nacimiento, 10);
+  if (fn && (!esFecha(fn) || fn > fecha)) errores.push('La fecha de nacimiento no es válida.');
+  if (errores.length) throw err(errores.join(' '), 422, 'validacion');
+  const doc = documento(t(i.cedula_pasaporte, 20));
+  const medico = Number(i.medico_id) || null;
+  const inicio = `${fecha} ${hora}:00`;
+
+  const r = await tx(async (c) => {
+    const prev = id ? await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE', { id }, c) : null;
+    if (id && !prev) throw err('La cita ya no existe.', 404, 'no_encontrado');
+    const est = await estudiosDe(i, c);
+    const final = costoFinal(est.subtotal, dTipo, dValor);
+    if (prev && pagada(prev) && Math.abs(Number(prev.costo_final ?? 0) - final) > 0.009)
+      throw err(`Esta cita ya está cobrada (RD$ ${Number(prev.costo_final).toFixed(2)}). Para cambiar estudios o descuento, primero anula el cobro.`, 409, 'cobrada');
+    const manual = Number(i.duracion_manual) >= 5 && Number(i.duracion_manual) <= 480 && Number(i.duracion_manual) !== est.total ? Number(i.duracion_manual) : null;
+    const choque = await conflicto(inicio, manual ?? est.total, medico, id || null, c);
+    if (choque && !i.forzar) return { choque };
+    // Paciente: el elegido; al crear, el que tenga ese documento
+    let pid = Number(i.paciente_id) || null;
+    let auto = false;
+    if (!pid && !id && doc.clave) {
+      const x = await uno<{ id: number }>(`SELECT id FROM clinico.pacientes WHERE deleted_at IS NULL AND (upper(replace(replace(cedula,'-',''),' ','')) = :k OR upper(replace(pasaporte,' ','')) = :k)
+          ORDER BY activo DESC, id LIMIT 1`, { k: doc.clave }, c);
+      if (x) (pid = Number(x.id), (auto = true));
+    }
+    const v = {
+      nombre, paciente_nombre: nom, paciente_apellido: ape, email: nul(email), telefono, fecha: inicio, notas: nul(t(i.notas, 1000)), estudio: est.resumen,
+      item_id: est.filas[0]!.item_id, costo_original: est.subtotal, descuento_tipo: dTipo, descuento_valor: dValor, descuento_motivo: nul(t(i.descuento_motivo, 150)),
+      costo_final: final, cedula_pasaporte: nul(doc.valor), medico_id: medico, direccion: nul(t(i.direccion, 255)), paciente_id: pid,
+      fecha_nacimiento: nul(fn), sexo: ['M', 'F'].includes(String(i.sexo)) ? String(i.sexo) : null, nacionalidad: nul(t(i.nacionalidad, 60)),
+      duracion_manual: manual, urgente: !!i.urgente,
+    };
+    const cols = Object.keys(v);
+    let cid = id;
+    if (id) await ej(`UPDATE agenda.citas SET ${cols.map((k) => `${k} = :${k}`).join(', ')}, fecha_actualizacion = now() WHERE id = :id`, { ...v, id }, c);
+    else cid = Number((await uno<{ id: number }>(`INSERT INTO agenda.citas (${cols.join(', ')}, estado, origen, ip_address, fecha_registro)
+        VALUES (${cols.map((k) => `:${k}`).join(', ')}, :estado, 'admin', :ip, now()) RETURNING id`, { ...v, estado: i.confirmar ? 'confirmada' : 'pendiente', ip: p.ip }, c))!.id);
+    // Estudios: se reemplazan (las líneas viejas quedan como borradas, no se pierden)
+    await ej(`UPDATE agenda.cita_estudios SET deleted_at = now(), deleted_by = :u, motivo_borrado = 'Cita editada' WHERE cita_id = :c AND deleted_at IS NULL`, { c: cid, u: q.uid }, c);
+    for (const [k, f] of est.filas.entries())
+      await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en) VALUES (:c, :item_id, :estudio, :costo, :m, :duracion_minutos, :o, now())`,
+        { ...f, c: cid, m: f.medico_id ?? medico, o: k }, c);
+    // Datos del paciente que le falten a su ficha (nacimiento, sexo, nacionalidad), como agDemoSincronizarPaciente
+    if (pid) await ej(`UPDATE clinico.pacientes SET fecha_nacimiento = coalesce(fecha_nacimiento, :fn::date), sexo = coalesce(nullif(sexo,''), :sx),
+        nacionalidad = coalesce(nullif(nacionalidad,''), :na) WHERE id = :p`, { fn: v.fecha_nacimiento, sx: v.sexo, na: v.nacionalidad, p: pid }, c);
+    if (!id && i.lista_espera)
+      await ej(`INSERT INTO agenda.lista_espera (cita_id, paciente_id, nombre, telefono, email, estudio, medico_id, preferencia, estado, creado_por, creado_en)
+          VALUES (:c, :p, :n, :t, :e, :es, :m, 'cualquiera', 'esperando', :u, now())`, { c: cid, p: pid, n: nombre, t: telefono, e: v.email, es: est.resumen, m: medico, u: q.uid }, c);
+    await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_anterior, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, :a, :e1, :e2, :t, now())`,
+      { c: cid, u: q.uid, a: id ? 'editar' : 'crear', e1: (prev?.estado as string) ?? null, e2: id ? null : (i.confirmar ? 'confirmada' : 'pendiente'), t: `${inicio.slice(0, 16)} · ${est.resumen}` }, c);
+    return { id: cid, pid, auto };
+  });
+  if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: `Ya hay una cita en ese horario (${r.choque.nombre}, ${r.choque.fecha.slice(11)}).` };
+  const x = r as { id: number; pid: number | null; auto: boolean };
+  await log(q, id ? 'editar_cita' : 'crear_cita', `Cita #${x.id} ${id ? 'editada' : 'creada'} para ${nombre} · ${inicio}`, p, x.id);
+  return { ok: true as const, id: x.id, paciente_id: x.pid, auto_vinculado: x.auto, msg: id ? 'Cita actualizada.' : `Cita creada para ${nombre}${x.auto ? ' · vinculada a su ficha de paciente' : ''}.` };
+}
+
+/** Mover (reagendar) una cita, opcionalmente a otro médico (Por médico): sus estudios sin médico propio lo siguen. */
+export async function moverCita(q: Quien, i: In, p: Peticion) {
+  exigir(puede(q, 'puede_editar_citas') || puede(q, 'puede_modificar_hora'), 'No tienes permiso para mover citas.');
+  const id = Number(i.id) || 0;
+  const fecha = t(i.fecha, 19);
+  if (!id || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(fecha)) throw err('Datos inválidos.');
+  const inicio = fecha.length === 16 ? `${fecha}:00` : fecha;
+  const r = await tx(async (c) => {
+    const x = await uno<Record<string, unknown>>(`SELECT c.id, c.nombre, c.estado, c.medico_id, ${'c.fecha'} AS f FROM agenda.citas c WHERE c.id = :id AND c.deleted_at IS NULL FOR UPDATE`, { id }, c);
+    if (!x) throw err('Cita no encontrada.', 404, 'no_encontrado');
+    if (!['pendiente', 'confirmada'].includes(String(x.estado))) throw err(`La cita ya está ${String(x.estado).replace('_', ' ')}: no se puede mover.`, 409, 'estado');
+    let med = i.medico_id != null && i.medico_id !== '' ? Number(i.medico_id) : null;
+    if (med === Number(x.medico_id)) med = null;
+    if (med && !(await uno('SELECT 1 FROM clinico.medicos WHERE id = :m AND activo AND deleted_at IS NULL', { m: med }, c))) throw err('Ese médico no existe o está inactivo.');
+    const d = await duraciones();
+    const dur = Number((await uno<{ d: number }>(`SELECT coalesce(nullif(duracion_manual,0), (SELECT max(e.duracion_minutos) + :extra * (count(*) - 1) FROM agenda.cita_estudios e
+        WHERE e.cita_id = c.id AND e.deleted_at IS NULL AND e.duracion_minutos > 0), :glob) AS d FROM agenda.citas c WHERE c.id = :id`, { id, extra: d.extra, glob: d.duracion }, c))!.d);
+    const choque = await conflicto(inicio, dur, med ?? (x.medico_id ? Number(x.medico_id) : null), id, c);
+    if (choque && !i.forzar) return { choque };
+    await ej(`UPDATE agenda.citas SET fecha = :f, medico_id = coalesce(:m, medico_id), fecha_actualizacion = now() WHERE id = :id`, { f: inicio, m: med, id }, c);
+    if (med) await ej(`UPDATE agenda.cita_estudios SET medico_id = :m WHERE cita_id = :id AND deleted_at IS NULL AND (medico_id IS NULL OR medico_id = :viejo)`,
+      { m: med, id, viejo: Number(x.medico_id) || 0 }, c);
+    await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, comentario, fecha_cambio) VALUES (:c, :u, 'mover', :t, now())`,
+      { c: id, u: q.uid, t: `→ ${inicio.slice(0, 16)}${med ? ` · médico #${med}` : ''}` }, c);
+    return { nombre: String(x.nombre) };
+  });
+  if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: `Ya hay una cita en ese horario (${r.choque.nombre}).` };
+  await log(q, 'mover_cita', `Cita #${id} reagendada a ${inicio}`, p, id);
+  return { ok: true as const, msg: 'Cita reagendada.' };
+}
+
+/** Papelera: borrado lógico con motivo. Una cita cobrada no se borra (primero se anula el cobro). */
+export async function eliminarCita(q: Quien, i: In, p: Peticion) {
+  exigir(puede(q, 'puede_eliminar_citas'), 'No tienes permiso para mandar citas a la papelera.');
+  const id = Number(i.id) || 0;
+  const motivo = t(i.motivo, 255) || 'Enviada a la papelera desde la Agenda';
+  const r = await tx(async (c) => {
+    const x = await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE', { id }, c);
+    if (!x) throw err('Cita no encontrada.', 404, 'no_encontrado');
+    if (pagada(x)) throw err('Esta cita ya está cobrada: primero anula el cobro.', 409, 'cobrada');
+    await ej('UPDATE agenda.citas SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m WHERE id = :id', { u: q.uid, m: motivo, id }, c);
+    await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_anterior, comentario, fecha_cambio) VALUES (:c, :u, 'papelera', :e, :m, now())`,
+      { c: id, u: q.uid, e: x.estado, m: motivo }, c);
+    return String(x.nombre);
+  });
+  await log(q, 'eliminar_cita', `Cita #${id} (${r}) a la papelera: ${motivo}`, p, id);
+  return { ok: true as const, msg: 'Cita enviada a la papelera.' };
+}
+
+/** Restaurar desde «Deshacer» (la misma fila vuelve tal cual). */
+export async function restaurarCita(q: Quien, i: In, p: Peticion) {
+  exigir(puede(q, 'puede_eliminar_citas'));
+  const id = Number(i.id) || 0;
+  if (!(await ej('UPDATE agenda.citas SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL WHERE id = :id AND deleted_at IS NOT NULL', { id })))
+    throw err('Esa cita no está en la papelera.', 404, 'no_encontrado');
+  await log(q, 'restaurar_cita', `Cita #${id} restaurada`, p, id);
+  return { ok: true as const, msg: 'Cita restaurada.' };
+}

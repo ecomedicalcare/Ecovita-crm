@@ -10,7 +10,7 @@ export function columnasDe(vista: string, fe: string, hoy: string, citas: CitaAg
     return Array.from({ length: 7 }, (_, i) => sumar(lunes(fe), i)).map((d) => {
       const h = horarioDe(d, op.horarios);
       const titulo = createElement('button', { type: 'button', className: 'ag-rej__dlink', onClick: () => irDia(d) }, `${NOMBRES_DIA[diaIso(d) - 1]} `, createElement('b', null, Number(d.slice(8))));
-      return { clave: d, titulo, sub: fest[d], citas: por.get(d) ?? [], esHoy: d === hoy, inactiva: !h.laborable || !!fest[d], rango: [h.inicio, h.fin], pausa: h.pausa };
+      return { clave: d, fecha: d, titulo, sub: fest[d], citas: por.get(d) ?? [], esHoy: d === hoy, inactiva: !h.laborable || !!fest[d], rango: [h.inicio, h.fin], pausa: h.pausa };
     });
   }
   if (vista === 'medicos') {
@@ -20,14 +20,14 @@ export function columnasDe(vista: string, fe: string, hoy: string, citas: CitaAg
     const cols: Columna[] = meds.map((m) => {
       const hm = m.horario.filter((x) => x.dia === dia);
       return {
-        clave: String(m.id), titulo: `${m.titulo} ${m.nombre} ${m.apellido}`, sub: m.especialidad ?? undefined, esHoy: fe === hoy, citas: citas.filter((c) => deMed(c, m.id)),
+        clave: String(m.id), fecha: fe, medico: m.id, titulo: `${m.titulo} ${m.nombre} ${m.apellido}`, sub: m.especialidad ?? undefined, esHoy: fe === hoy, citas: citas.filter((c) => deMed(c, m.id)),
         inactiva: !hm.length, rango: hm.length ? [hm.map((x) => x.inicio).sort()[0]!, hm.map((x) => x.fin).sort().slice(-1)[0]!] : undefined,
       };
     });
     const sin = citas.filter((c) => !c.medico_id && !c.estudios.some((e) => e.medico_id));
-    if (sin.length || !cols.length) cols.push({ clave: 'sin', titulo: 'Sin médico asignado', citas: sin, esHoy: fe === hoy });
+    if (sin.length || !cols.length) cols.push({ clave: 'sin', fecha: fe, titulo: 'Sin médico asignado', citas: sin, esHoy: fe === hoy });
     return cols;
   }
   const h = horarioDe(fe, op.horarios);
-  return [{ clave: fe, titulo: diaCorto(fe), sub: fest[fe], citas, esHoy: fe === hoy, inactiva: !h.laborable || !!fest[fe], rango: [h.inicio, h.fin], pausa: h.pausa }];
+  return [{ clave: fe, fecha: fe, titulo: diaCorto(fe), sub: fest[fe], citas, esHoy: fe === hoy, inactiva: !h.laborable || !!fest[fe], rango: [h.inicio, h.fin], pausa: h.pausa }];
 }

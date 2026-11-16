@@ -59,7 +59,22 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [x] `medicos`, `horarios` (festivos de día completo, pausa, días no laborables), `estudios`, `kpis`, `year_summary`, `buscar`
 - [x] `cambiar_estado` (pendiente, confirmada, completada, cancelada, no se presentó; cobrada no se cancela; revertir completada limpia el cobro no hecho)
 - [x] `flujo` (llegada / atención / deshacer, turno del día), `llamar` (6 s entre llamados)
-- [ ] agenda-2: crear / editar / mover / arrastrar / estirar / papelera, modal de cita con paciente, huecos, primer hueco, lista de espera, vincular paciente
+
+## Lista de paridad (ronda agenda-2)
+- [x] `guardar` (crear y editar): paciente buscado en Pacientes o escrito a mano, validaciones del CRM (nombre y apellido, teléfono,
+  fecha y hora, descuento ≤ 100 %), documento con formato (cédula 000-0000000-0 / pasaporte en mayúsculas), varios estudios con
+  costo y médico por línea, descuento % o RD$ con motivo, total, urgente, confirmada al crear, duración manual
+- [x] Vincular paciente: al elegirlo en el buscador, o solo al crear si el documento coincide con una ficha; completa en la ficha
+  los datos que le falten (nacimiento, sexo, nacionalidad)
+- [x] Choque de horario: avisa con la cita que choca y permite «agendar de todos modos» (sobrecupo), igual al mover
+- [x] `disponibilidad` (horarios del día: horario de la clínica, del médico, festivos, cierre temprano, pausa, máximo por día,
+  horas ya pasadas) → botones de hora en el formulario; `primer_hueco` (busca hasta 45 días); `huecos`
+- [x] Mover: arrastrar en Día / Semana / Médicos (en Médicos también cambia de médico), con la sombra de la hora destino
+- [x] Clic en un espacio libre de la rejilla abre «Nueva cita» con esa fecha, hora y médico
+- [x] Papelera (motivo opcional, «Deshacer» en el aviso) y restaurar
+- [x] Lista de espera: agregar, agendar (abre la cita con sus datos y la saca de la lista), contactado, quitar; casilla al crear la cita
+- [x] Cada alta, cambio, movimiento y papelera queda en `agenda.historial_citas` y en la auditoría
+
 - [ ] agenda-3: cobrar, anular y corregir cobro (asientos), recibo, ticket, cierre de caja
 - [ ] agenda-4: pantalla TV, recordatorios (correo / SMS / WhatsApp) y correos de cancelación / no-show / agradecimiento, estudios PACS automáticos al completar, Tareas
 
@@ -67,4 +82,13 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - Sin panel lateral; agenda a todo el ancho. Menos botones visibles; ninguno decorativo.
 - Cada cambio de estado o paso de sala queda en `agenda.historial_citas` (el CRM solo lo dejaba en la bitácora general).
 - La «que sigue» considera las atrasadas («Con retraso»).
+- **agenda-2:** el correo es opcional (el CRM lo pedía; muchos pacientes no tienen). El choque se mide por médico (dos médicos
+  pueden atender a la misma hora; antes cualquier cita chocaba con todas) y no cuentan las canceladas ni los no-show.
+- **agenda-2:** una cita cobrada no se manda a la papelera ni se le cambia el total (se corrige el cobro en agenda-3). Los estudios
+  de una cita editada se reemplazan con borrado lógico (quedan en el historial).
+- **agenda-2:** «estirar» el bloque para cambiar la duración y el arrastre no existen en táctil: la duración se ajusta en el
+  formulario («Duración … min») y en táctil se reagenda con «Editar o reagendar». El «panel de huecos» del CRM se integra al
+  formulario (horas libres + «Primer hueco libre»).
+- **Pendiente:** la foto de la receta (`imagen_receta`) se sube cuando esté el almacenamiento de archivos; los avisos al crear
+  (correo / WhatsApp) llegan con los recordatorios (agenda-4).
 - Completar una cita con costo sin cobrar pregunta: completar sin cobrar o ir a cobrar (el cobro con asiento llega en agenda-3).
