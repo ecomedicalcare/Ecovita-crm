@@ -15,6 +15,7 @@ import { resumen } from '@/modulos/agenda/resumen';
 import { papeleraHoy } from '@/modulos/agenda/papelera';
 import { reporteAnual } from '@/modulos/agenda/reporteAnual';
 import { crearEnlaceTv, enlaceTv, llamadoPrueba } from '@/modulos/agenda/tv/enlace';
+import { resumenDiarioPrueba } from '@/modulos/agenda/avisos/resumenDiario';
 import { estadoAvisos, recordatorioManual, smsManual } from '@/modulos/agenda/avisos/disparos';
 import { esquema, guardarAvisos } from '@/modulos/agenda/avisos/programados';
 import { guardarAjustes, leerAjustes } from '@/modulos/agenda/avisos/ajustes';
@@ -80,6 +81,7 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     cierre_auto: () => guardarCierreAuto(q, i, p),
     tv_enlace: () => crearEnlaceTv(q, p),
     llamar_prueba: () => llamadoPrueba(q, p),
+    resumen_diario_prueba: () => resumenDiarioPrueba(q, p),
     avisos_plantillas: () => guardarAjustes(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');

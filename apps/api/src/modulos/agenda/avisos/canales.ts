@@ -72,14 +72,15 @@ export async function sms(telefono: string, mensaje: string): Promise<Resultado>
 }
 
 /** WhatsApp por WATI: plantilla aprobada (si hay nombre) o mensaje de sesión. Registra el intento. */
-export async function whatsapp(citaId: number | null, telefono: string, vars: Record<string, string>, tipo = 'texto'): Promise<Resultado> {
+export async function whatsapp(citaId: number | null, telefono: string, vars: Record<string, string>, tipo = 'texto', libre?: string): Promise<Resultado> {
   const token = (await cfgTexto('whatsapp_api_token')).trim().replace(/^Bearer\s+/i, '');
   const tenant = ((await cfgTexto('whatsapp_phone_number_id')).match(/(\d{4,})/) ?? [])[1] ?? (await cfgTexto('whatsapp_phone_number_id')).trim();
   if (!token || !tenant) return { ok: false, error: 'WhatsApp no está configurado (Configuración › Notificaciones)' };
   const tel = e164(telefono);
   if (!tel) return { ok: false, error: 'Número de teléfono no válido' };
-  const plantilla = (await cfgTexto('whatsapp_template_name')).trim();
-  const texto = Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), await cfgTexto('whatsapp_template_message'));
+  // `libre`: mensaje de texto propio (resumen diario al administrador), sin plantilla
+  const plantilla = libre ? '' : (await cfgTexto('whatsapp_template_name')).trim();
+  const texto = libre ?? Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), await cfgTexto('whatsapp_template_message'));
   const base = `https://live-mt-server.wati.io/${encodeURIComponent(tenant)}/api/`;
   const url = plantilla ? `${base}v2/sendTemplateMessage?whatsappNumber=${tel.slice(1)}` : `${base}v1/sendSessionMessage/${tel.slice(1)}?messageText=${encodeURIComponent(texto)}`;
   let res: Resultado;

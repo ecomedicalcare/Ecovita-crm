@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
 import { correrRecordatorios } from '@/modulos/agenda/avisos/programados';
+import { resumenDiario } from '@/modulos/agenda/avisos/resumenDiario';
 
 export const runtime = 'nodejs';
 
@@ -16,7 +17,9 @@ export async function POST(req: Request) {
   const clave = env().CRON_SECRET;
   if (!clave || !igual(req.headers.get('x-cron-key') ?? '', clave)) return NextResponse.json({ error: 'No encontrado.' }, { status: 404 });
   try {
-    return NextResponse.json(await correrRecordatorios(), { headers: { 'Cache-Control': 'no-store' } });
+    const recordatorios = await correrRecordatorios();
+    const resumen = await resumenDiario().catch((e: unknown) => ({ ok: false, msg: `Resumen diario: ${(e as Error).message}` }));
+    return NextResponse.json({ ...recordatorios, resumen }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('[cron agenda]', e);
     return NextResponse.json({ ok: false, error: 'Falló la tarea programada.' }, { status: 500 });
