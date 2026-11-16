@@ -46,7 +46,7 @@ export async function cierre(q: Quien, g: URLSearchParams) {
     LEFT JOIN contabilidad.bancos bk ON c.cuenta_destino_tipo = 'banco' AND bk.id = c.banco_destino_id
     WHERE c.deleted_at IS NULL AND c.estado <> 'cancelada' AND (c.pagado_at IS NOT NULL OR c.estado = 'completada')
       AND coalesce(c.pagado_at, c.fecha) >= :d::date AND coalesce(c.pagado_at, c.fecha) < (:h::date + 1)
-      ${metodo > 0 ? 'AND c.metodo_pago_id = :m' : metodo === -1 ? 'AND c.metodo_pago_id IS NULL' : ''} ${medico > 0 ? 'AND c.medico_id = :med' : ''}
+      ${metodo > 0 ? 'AND c.metodo_pago_id = :m' : metodo === -1 ? 'AND c.metodo_pago_id IS NULL' : ''} ${medico > 0 ? 'AND (c.medico_id = :med OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :med AND x.deleted_at IS NULL))' : ''}
     ORDER BY ff, c.id`, { d: desde, h: hasta, m: metodo, med: medico });
 
   // Banco: si dos cuentas son del mismo banco, se distinguen con los 4 últimos dígitos

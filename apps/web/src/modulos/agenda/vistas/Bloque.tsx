@@ -31,11 +31,11 @@ interface Props {
 export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, estado = '', agarrar, marcas }: Props) {
   const meds = medicosDe(c, marcas);
   return (
-    <button type="button" onPointerDown={arrastrable ? (e) => agarrar?.(e, 'mover') : undefined} data-vis={vis(c)}
+    <button type="button" onPointerDown={arrastrable ? (e) => agarrar?.(e, 'mover') : undefined} data-vis={vis(c)} data-cita={c.id}
       className={`ag-bloque${estado}${c.duracion_manual ? ' is-dur-manual' : ''}${arrastrable ? ' is-movible' : ''}${plano ? ' is-plano' : ''}${corto ? ' is-corto' : ''}${detalle ? ' is-det' : ''}${c.urgente ? ' is-urgente' : ''}`}
       style={{ ...estilo, ['--k' as string]: colorDe(c) }} onClick={(e) => abrir(c, e.currentTarget)}
       title={`${h12(c.hora)} · ${c.nombre} · ${estudiosTxt(c)} · ${nombreEstado(c)}${meds.length ? ` · ${meds.map((m) => m.nombre).join(', ')}` : ''}`}>
-      <Burbujas c={c} marcas={marcas} />
+      {detalle && <Burbujas c={c} marcas={marcas} />}
       {detalle ? (
         <>
           <span className="ag-bloque__l1"><b className="ag-bloque__h">{c.hora ? h12(c.hora) : 'Sin hora'}</b><span className="ag-bloque__sep"> — </span>
@@ -50,7 +50,8 @@ export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, e
         </>
       ) : (
         <>
-          <span className="ag-bloque__h">{c.hora ? h12(c.hora) : 'Sin hora'}{c.turno && <em>{c.turno}</em>}</span>
+          {/* compacto: la hora y la burbuja del médico van en la misma línea (no tapan el nombre); lo demás se oculta si no cabe */}
+          <span className="ag-bloque__h"><span className="ag-bloque__hh">{c.hora ? h12(c.hora) : 'Sin hora'}</span>{c.turno && <em>{c.turno}</em>}<Burbujas c={c} marcas={marcas} /></span>
           <b className="ag-bloque__n">{c.urgente && <Icono n="siren" />}{c.nombre}</b>
           <span className="ag-bloque__e">{estudiosTxt(c)}</span>
         </>

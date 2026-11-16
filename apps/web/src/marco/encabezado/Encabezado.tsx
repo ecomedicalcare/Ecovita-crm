@@ -140,11 +140,6 @@ export function Encabezado() {
         >
           <Icono n="search" />
         </button>
-        {puede('puede_crear_citas') && (
-          <button className="crm-header-notif-btn" type="button" title="Nueva cita" aria-label="Crear nueva cita" onClick={nuevaCita}>
-            <IconoLucide n="calendar-plus" className="crm-ico" />
-          </button>
-        )}
         <Notificaciones contadores={datos?.contadores ?? null} verLogs={puede('puede_ver_logs')} />
         <Personalizar />
         <button onClick={alternarTema} className="theme-toggle" role="switch" aria-checked={tema === 'dark'} title="Cambiar tema" aria-label="Cambiar tema" type="button">

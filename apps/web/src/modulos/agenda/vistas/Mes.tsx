@@ -2,12 +2,16 @@ import type { CitaAgenda, HorarioDia } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { NOMBRES_DIA, colorDe, diaIso, finMes, h12, horarioDe, mesLargo, nombreEstado, porDia, sumar, vis } from '../util';
 import { Burbujas, type MarcaMedico } from './Bloque';
+import { useArrastreMes } from './arrastreMes';
 
 /** Mes: cuadrícula lunes–domingo con las citas de cada día (hora, nombre, color del estado y el médico), festivos, días no laborables y «+N más». */
-interface Props { fecha: string; hoy: string; citas: CitaAgenda[]; festivos: Record<string, string>; horarios: HorarioDia[]; marcas?: Map<number, MarcaMedico>; abrir: (c: CitaAgenda, el?: HTMLElement) => void; irDia: (f: string) => void }
+interface Props { fecha: string; hoy: string; citas: CitaAgenda[]; festivos: Record<string, string>; horarios: HorarioDia[]; marcas?: Map<number, MarcaMedico>; abrir: (c: CitaAgenda, el?: HTMLElement) => void; irDia: (f: string) => void;
+  mover?: (c: CitaAgenda, fecha: string, hora: string, medico: number | null) => Promise<boolean> | void; papelera?: (c: CitaAgenda) => void }
 const MAX = 3;
 
-export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDia }: Props) {
+export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDia, mover, papelera }: Props) {
+  const arr = useArrastreMes({ mover, papelera });
+  const movible = (c: CitaAgenda) => !!mover && ['pendiente', 'confirmada'].includes(c.estado) && !c.hora_inicio_atencion;
   const ini = `${fecha.slice(0, 8)}01`;
   const desde = sumar(ini, -(diaIso(ini) - 1));
   const fin = finMes(fecha);
@@ -23,7 +27,7 @@ export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDi
         const fuera = d.slice(0, 7) !== fecha.slice(0, 7);
         const fest = festivos[d], nolab = !fest && !horarioDe(d, horarios).laborable;
         return (
-          <div key={d} role="gridcell" style={{ ['--i' as string]: i }}
+          <div key={d} role="gridcell" data-dia={d} style={{ ['--i' as string]: i }}
             className={`ag-mes__dia${fuera ? ' is-fuera' : ''}${d === hoy ? ' is-hoy' : ''}${fest ? ' is-festivo' : ''}${nolab ? ' is-nolab' : ''}${diaIso(d) === 7 ? ' is-domingo' : ''}`} title={nolab ? 'Día no laborable' : undefined}>
             <button type="button" className="ag-mes__num" onClick={() => irDia(d)} aria-label={`Ver el día ${d}`}>
               <b>{Number(d.slice(8))}</b>{ls.length > 0 && <span className="ag-mes__n">{ls.length}</span>}
@@ -31,7 +35,8 @@ export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDi
             {fest && <span className="ag-mes__fest" title={fest}><Icono n="party-popper" /> {fest}</span>}
             <div className="ag-mes__citas">
               {ls.slice(0, MAX).map((c) => (
-                <button key={c.id} type="button" className="ag-chip" data-vis={vis(c)} style={{ ['--k' as string]: colorDe(c) }} onClick={(e) => abrir(c, e.currentTarget)} title={`${h12(c.hora)} · ${c.nombre} · ${nombreEstado(c)}`}>
+                <button key={c.id} type="button" className={`ag-chip${movible(c) ? ' is-movible' : ''}`} data-vis={vis(c)} data-cita={c.id} style={{ ['--k' as string]: colorDe(c) }}
+                  onPointerDown={movible(c) ? (e) => arr.empezar(e, c) : undefined} onClick={(e) => { if (!arr.recienArrastro()) abrir(c, e.currentTarget); }} title={`${h12(c.hora)} · ${c.nombre} · ${nombreEstado(c)}`}>
                   <span className="ag-chip__h">{c.hora ? h12(c.hora).replace(' a. m.', 'a').replace(' p. m.', 'p') : '—'}</span><span className="ag-chip__n">{c.nombre}</span><Burbujas c={c} marcas={marcas} />
                 </button>
               ))}

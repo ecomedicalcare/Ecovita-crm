@@ -15,7 +15,11 @@ export const ESTADOS_VISIBLES: Record<EstadoVisible, [string, string]> = {
 export const VISTAS_AGENDA = ['day', 'week', 'month', 'year', 'list', 'medicos', 'sala'] as const;
 export type VistaAgenda = (typeof VISTAS_AGENDA)[number];
 
-export interface EstudioCita { item_id: number | null; estudio: string; costo: number; medico_id: number | null; medico_nombre: string | null; duracion_minutos: number }
+/** `costo` es el neto del estudio; con descuento propio, `costo_bruto` es el precio antes del descuento. */
+export interface EstudioCita {
+  item_id: number | null; estudio: string; costo: number; medico_id: number | null; medico_nombre: string | null; duracion_minutos: number;
+  costo_bruto?: number | null; descuento_tipo?: 'porcentaje' | 'monto' | null; descuento_valor?: number | null;
+}
 export interface CitaAgenda {
   id: number; nombre: string; estudio: string | null; estudios: EstudioCita[]; email: string | null; telefono: string | null;
   /** 'AAAA-MM-DD HH:MM:SS' (hora de Santo Domingo) */

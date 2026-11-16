@@ -90,5 +90,11 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "015-agenda",
     "sha": "b915fe0b9d5cb29d",
     "sql": "-- 015 · Agenda sobre PostgreSQL (ronda agenda-1).\n-- Turnos de la sala de espera: en el CRM eran un JSON del día en configuracion_clinica (clave tv_sala_dia). Aquí, una\n-- fila por cita y día (el número no se repite: único por fecha) y el registro de cada llamado a la pantalla.\nCREATE TABLE IF NOT EXISTS agenda.sala_turnos (\n  fecha    date    NOT NULL,\n  cita_id  bigint  NOT NULL,\n  turno    integer NOT NULL,\n  veces    integer NOT NULL DEFAULT 0,\n  creado_en timestamptz NOT NULL DEFAULT now(),\n  PRIMARY KEY (fecha, cita_id),\n  UNIQUE (fecha, turno)\n);\nCREATE TABLE IF NOT EXISTS agenda.sala_llamados (\n  id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  fecha     date    NOT NULL,\n  cita_id   bigint,\n  turno     integer,\n  por       text,\n  creado_en timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX IF NOT EXISTS sala_llamados_fecha_idx ON agenda.sala_llamados (fecha, id);\n\n-- Búsquedas del calendario\nCREATE INDEX IF NOT EXISTS citas_fecha_vivas_idx ON agenda.citas (fecha) WHERE deleted_at IS NULL;\nCREATE INDEX IF NOT EXISTS cita_estudios_cita_idx ON agenda.cita_estudios (cita_id) WHERE deleted_at IS NULL;\nCREATE INDEX IF NOT EXISTS historial_citas_cita_idx ON agenda.historial_citas (cita_id);\n"
+  },
+  {
+    "version": "016",
+    "nombre": "016-descuento-estudio",
+    "sha": "d992cf63c8864f12",
+    "sql": "-- 016 · Descuento por estudio (ronda agenda-6a). Antes el descuento de la cita aplicaba a todos sus estudios; ahora cada\n-- estudio puede llevar el suyo. `costo` queda como el neto del estudio (lo que suman los reportes) y `costo_bruto` guarda\n-- el precio antes del descuento. El descuento general de la cita sigue en agenda.citas y se aplica sobre la suma.\nALTER TABLE agenda.cita_estudios ADD COLUMN IF NOT EXISTS costo_bruto numeric(10,2);\nALTER TABLE agenda.cita_estudios ADD COLUMN IF NOT EXISTS descuento_tipo text;\nALTER TABLE agenda.cita_estudios ADD COLUMN IF NOT EXISTS descuento_valor numeric(10,2);\nALTER TABLE agenda.cita_estudios DROP CONSTRAINT IF EXISTS cita_estudios_descuento_tipo_chk;\nALTER TABLE agenda.cita_estudios ADD CONSTRAINT cita_estudios_descuento_tipo_chk CHECK (descuento_tipo IS NULL OR descuento_tipo IN ('porcentaje', 'monto'));\n"
   }
 ];

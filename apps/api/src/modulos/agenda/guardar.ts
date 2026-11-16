@@ -1,7 +1,7 @@
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { avisarCreacion } from './avisos/disparos';
-import { duraciones, err, esFecha, exigir, log, pagada, puede, type Quien } from './comun';
+import { duraciones, err, esFecha, exigir, hayDescEstudio, log, pagada, puede, type Quien } from './comun';
 import { conflicto } from './disponibilidad';
 
 /**
@@ -25,9 +25,13 @@ const costoFinal = (orig: number, tipo: string, v: number) =>
   Math.round((tipo === 'porcentaje' ? orig * (1 - Math.min(100, v) / 100) : tipo === 'monto' ? Math.max(0, orig - v) : orig) * 100) / 100;
 
 async function estudiosDe(i: In, c: Cliente) {
-  const filas = (Array.isArray(i.estudios) ? (i.estudios as In[]) : []).map((f) => ({
-    estudio: t(f.estudio), item_id: Number(f.item_id) || null, costo: dinero(f.costo), medico_id: Number(f.medico_id) || null,
-  })).filter((f) => f.estudio);
+  // cada estudio puede llevar su propio descuento: `costo` = neto, `costo_bruto` = precio antes del descuento
+  const filas = (Array.isArray(i.estudios) ? (i.estudios as In[]) : []).map((f) => {
+    const bruto = dinero(f.costo), tipo = ['porcentaje', 'monto'].includes(String(f.descuento_tipo)) ? String(f.descuento_tipo) : null, valor = tipo ? dinero(f.descuento_valor) : 0;
+    if (tipo === 'porcentaje' && valor > 100) throw err(`El descuento de «${t(f.estudio)}» no puede pasar de 100 %.`);
+    return { estudio: t(f.estudio), item_id: Number(f.item_id) || null, costo: tipo && valor ? costoFinal(bruto, tipo, valor) : bruto, medico_id: Number(f.medico_id) || null,
+      costo_bruto: tipo && valor ? bruto : null, descuento_tipo: tipo && valor ? tipo : null, descuento_valor: tipo && valor ? valor : null };
+  }).filter((f) => f.estudio);
   if (!filas.length) throw err('Agrega al menos un estudio.');
   const d = await duraciones();
   const durs = new Map((await sel<{ id: number; d: number }>('SELECT id, duracion_minutos AS d FROM finanzas.items WHERE id IN (:ids)', { ids: filas.map((f) => f.item_id ?? 0) }, c))
@@ -90,8 +94,10 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
         VALUES (${cols.map((k) => `:${k}`).join(', ')}, :estado, 'admin', :ip, now()) RETURNING id`, { ...v, estado: i.confirmar ? 'confirmada' : 'pendiente', ip: p.ip }, c))!.id);
     // Estudios: se reemplazan (las líneas viejas quedan como borradas, no se pierden)
     await ej(`UPDATE agenda.cita_estudios SET deleted_at = now(), deleted_by = :u, motivo_borrado = 'Cita editada' WHERE cita_id = :c AND deleted_at IS NULL`, { c: cid, u: q.uid }, c);
+    const d16 = await hayDescEstudio();
     for (const [k, f] of est.filas.entries())
-      await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en) VALUES (:c, :item_id, :estudio, :costo, :m, :duracion_minutos, :o, now())`,
+      await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en${d16 ? ', costo_bruto, descuento_tipo, descuento_valor' : ''})
+          VALUES (:c, :item_id, :estudio, :costo, :m, :duracion_minutos, :o, now()${d16 ? ', :costo_bruto, :descuento_tipo, :descuento_valor' : ''})`,
         { ...f, c: cid, m: f.medico_id ?? medico, o: k }, c);
     // Datos del paciente que le falten a su ficha (nacimiento, sexo, nacionalidad), como agDemoSincronizarPaciente
     if (pid) await ej(`UPDATE clinico.pacientes SET fecha_nacimiento = coalesce(fecha_nacimiento, :fn::date), sexo = coalesce(nullif(sexo,''), :sx),

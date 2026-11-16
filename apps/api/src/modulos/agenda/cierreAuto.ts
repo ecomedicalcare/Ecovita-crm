@@ -34,6 +34,6 @@ export async function totalAnterior(desde: string, hasta: string, metodo: number
   const r = await uno<{ t: number }>(`SELECT coalesce(sum(coalesce(c.monto_pagado, c.costo_final, 0)), 0)::float8 AS t FROM agenda.citas c
     WHERE c.deleted_at IS NULL AND c.estado <> 'cancelada' AND (c.pagado_at IS NOT NULL OR c.estado = 'completada')
       AND coalesce(c.pagado_at, c.fecha) >= :d::date AND coalesce(c.pagado_at, c.fecha) < (:h::date + 1)
-      ${metodo > 0 ? 'AND c.metodo_pago_id = :m' : metodo === -1 ? 'AND c.metodo_pago_id IS NULL' : ''} ${medico > 0 ? 'AND c.medico_id = :med' : ''}`, { d, h, m: metodo, med: medico });
+      ${metodo > 0 ? 'AND c.metodo_pago_id = :m' : metodo === -1 ? 'AND c.metodo_pago_id IS NULL' : ''} ${medico > 0 ? 'AND (c.medico_id = :med OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :med AND x.deleted_at IS NULL))' : ''}`, { d, h, m: metodo, med: medico });
   return Math.round(Number(r?.t ?? 0) * 100) / 100;
 }

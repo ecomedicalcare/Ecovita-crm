@@ -15,7 +15,7 @@ import { ListaEspera } from './ListaEspera';
 import { Tarjeta, type Rapida } from './Tarjeta';
 import { ModalCobro, type PedidoCobro } from './cobro/ModalCobro';
 import { PanelCierre } from './cierre/PanelCierre';
-import { useCierreAuto } from './cierre/auto';
+import { imprimirCierreDirecto, useCierreAuto } from './cierre/auto';
 import { ResumenVista } from './ResumenVista';
 import { exportarAnual } from './reporte/exportar';
 import { PanelAvisos } from './avisos/PanelAvisos';
@@ -70,8 +70,9 @@ export function PaginaAgenda() {
   const poner = useCallback((c: Partial<api.FiltrosAgenda>) => setF((a) => ({ ...a, ...c })), [setF]);
   const [cobro, setCobro] = useState<PedidoCobro | null>(null);
   const [cierreAb, setCierreAb] = useState(false);
-  const [cierreDe, setCierreDe] = useState<{ p: api.PeriodoCierre; f: string } | undefined>();
-  const abrirCierre = useCallback((p: api.PeriodoCierre, f: string) => { setCierreDe({ p, f }); setCierreAb(true); }, []);
+  const [cierreDe, setCierreDe] = useState<{ p: api.PeriodoCierre; f: string; medico?: number } | undefined>();
+  const abrirCierre = useCallback((p: api.PeriodoCierre, f: string, medico?: number) => { setCierreDe({ p, f, medico }); setCierreAb(true); }, []);
+  const imprimirMedico = useCallback((m: number) => void imprimirCierreDirecto(fe, m, () => abrirCierre('dia', fe, m)), [fe, abrirCierre]);
   useCierreAuto(useCallback((f: string) => abrirCierre('dia', f), [abrirCierre]));
   const [avisosAb, setAvisosAb] = useState(false);
   const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
@@ -108,14 +109,15 @@ export function PaginaAgenda() {
 
   const cuerpo = () => {
     if (!op) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
-    if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} horarios={op.horarios} marcas={marcas} abrir={verRapida} irDia={irDia} />;
+    if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} horarios={op.horarios} marcas={marcas} abrir={verRapida} irDia={irDia}
+      mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} />;
     if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} r={resAnio.datos} horarios={op.horarios} irDia={irDia} irMes={(m) => { setFecha(m); cambiarVista('month'); }} cambiarAnio={(dir) => setFecha(mover('year', fe, dir))} />;
     if (vista === 'list') return <Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} />;
     if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} />;
     const h = horarioDe(fe, op.horarios);
-    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, irDia)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`}
+    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, irDia, imprimirMedico)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`}
       crear={op.perm.crear ? (d, h, m, dur) => setNueva({ fecha: d, hora: h, medico: m, prefill: dur ? { duracion_manual: String(dur) } : undefined }) : undefined}
-      mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} marcas={marcas} detalle={vista === 'day'} />;
+      mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} marcas={marcas} detalle={vista === 'day' || vista === 'medicos'} />;
   };
 
   return (
@@ -163,7 +165,7 @@ export function PaginaAgenda() {
         const [n, a] = separar(e.nombre);
         setEspera(false);
         setNueva({ fecha: hoy, medico: e.medico_id, esperaId: e.id, prefill: { paciente_id: e.paciente_id, nombre: n, apellido: a, telefono: e.telefono ?? '', email: e.email ?? '',
-          estudios: [{ item_id: op.estudios.find((x) => x.nombre === e.estudio)?.id ?? null, estudio: e.estudio ?? '', costo: '', medico_id: null }] } });
+          estudios: [{ item_id: op.estudios.find((x) => x.nombre === e.estudio)?.id ?? null, estudio: e.estudio ?? '', costo: '', medico_id: null, descuento_tipo: 'ninguno', descuento_valor: '' }] } });
       }} />}
       <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
       {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}

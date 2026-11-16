@@ -4,7 +4,8 @@ import type { Columna } from './vistas/Rejilla';
 import { NOMBRES_DIA, diaCorto, diaIso, horarioDe, lunes, porDia, sumar } from './util';
 
 /** Columnas de la rejilla de horas: un día (Día), siete (Semana) o un médico cada una (Por médico, según su horario). */
-export function columnasDe(vista: string, fe: string, hoy: string, citas: CitaAgenda[], fest: Record<string, string>, op: OpcionesAgenda, medico: number, irDia: (d: string) => void): Columna[] {
+/** `imprimir`: en «Médicos», la impresora junto al nombre imprime el cierre de caja de ese médico ese día. */
+export function columnasDe(vista: string, fe: string, hoy: string, citas: CitaAgenda[], fest: Record<string, string>, op: OpcionesAgenda, medico: number, irDia: (d: string) => void, imprimir?: (medicoId: number) => void): Columna[] {
   if (vista === 'week') {
     const por = porDia(citas);
     return Array.from({ length: 7 }, (_, i) => sumar(lunes(fe), i)).map((d) => {
@@ -20,7 +21,12 @@ export function columnasDe(vista: string, fe: string, hoy: string, citas: CitaAg
     const cols: Columna[] = meds.map((m) => {
       const hm = m.horario.filter((x) => x.dia === dia);
       return {
-        clave: String(m.id), fecha: fe, medico: m.id, titulo: `${m.titulo} ${m.nombre} ${m.apellido}`, sub: m.especialidad ?? undefined, esHoy: fe === hoy, citas: citas.filter((c) => deMed(c, m.id)),
+        clave: String(m.id), fecha: fe, medico: m.id,
+        titulo: createElement('span', { className: 'ag-rej__med' }, createElement('span', null, `${m.titulo} ${m.nombre} ${m.apellido}`),
+          imprimir ? createElement('button', { type: 'button', className: 'ag-rej__impr', title: `Imprimir el cierre de caja de ${m.titulo} ${m.nombre} ${m.apellido} (este día)`,
+            'aria-label': `Imprimir el cierre de caja de ${m.titulo} ${m.nombre} ${m.apellido}`, onClick: (e: { stopPropagation: () => void }) => { e.stopPropagation(); imprimir(m.id); } },
+            createElement('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, createElement('path', { d: 'M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2' }),
+              createElement('path', { d: 'M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6' }), createElement('rect', { x: 6, y: 14, width: 12, height: 8, rx: 1 }))) : null), sub: m.especialidad ?? undefined, esHoy: fe === hoy, citas: citas.filter((c) => deMed(c, m.id)),
         inactiva: !hm.length, rango: hm.length ? [hm.map((x) => x.inicio).sort()[0]!, hm.map((x) => x.fin).sort().slice(-1)[0]!] : undefined,
       };
     });

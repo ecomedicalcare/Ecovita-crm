@@ -71,12 +71,6 @@
 /* vista previa: el papel «sale» de la impresora */
 .ag-cz__prev { position: sticky; top: 0; display: flex; flex-direction: column; gap: .5rem; }
 .ag-cz__prev-t { display: flex; align-items: center; gap: .35rem; margin: 0; font-size: .74rem; font-weight: 700; color: var(--ck-muted); }
-.ag-cz__papel { position: relative; padding: .8rem; border-radius: 16px; background: color-mix(in srgb, var(--ck-text) 6%, transparent); overflow: hidden;
-  animation: agCzPapel .55s cubic-bezier(.22, 1, .36, 1); }
-.ag-cz__papel::before { content: ''; position: absolute; left: .8rem; right: .8rem; top: .35rem; height: .45rem; border-radius: 99px; background: color-mix(in srgb, var(--ck-text) 22%, transparent); }
-@keyframes agCzPapel { from { opacity: .35; transform: translateY(-14px); } }
-.ag-cz__papel iframe { display: block; width: 100%; height: min(62vh, 640px); border: 0; border-radius: 4px; background: #fff; box-shadow: 0 12px 28px -14px rgba(15, 23, 42, .5); margin-top: .35rem; }
-.ag-cz__papel:not(.is-carta) iframe { max-width: 330px; margin-inline: auto; }
 @media (max-width: 980px) { .ag-cz { grid-template-columns: 1fr; } .ag-cz__prev { position: static; } .ag-cz__kpis { grid-template-columns: 1fr 1fr; } .ag-cz__total { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .ag-cz__leg > li > button { grid-template-columns: .65rem 1fr auto; } .ag-cz__leg > li > button em { display: none; }  }
 
