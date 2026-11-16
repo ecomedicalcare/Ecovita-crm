@@ -90,6 +90,10 @@ export function PanelAvisos({ abierto, op, onCerrar }: Props) {
                 })}
               </ul>
               <p className="ck-hint"><Icono n="shield" /> Las claves de cada servicio (SMTP, Twilio, WATI) se guardan en Configuraciones y nunca se muestran aquí.</p>
+              {conf && <div className="ag-avi__acts ag-avi__resumen">
+                <span><b>Resumen diario al administrador</b><small>Citas confirmadas de hoy por los canales elegidos en Configuraciones. La prueba no cuenta como el envío del día.</small></span>
+                <Boton variante="ghost" tamano="sm" icono="send" ocupado={ocupado} onClick={() => void guardar('resumen_diario_prueba', {})}>Enviar de prueba ahora</Boton>
+              </div>}
             </section>
           )}
         </div>

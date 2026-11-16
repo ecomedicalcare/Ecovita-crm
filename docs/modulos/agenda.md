@@ -107,7 +107,7 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
   uso, sus tareas programadas envían. Los avisos ligados a una acción hecha en Ecognia sí salen (el CRM no los repite)
 - [ ] Resumen diario al administrador y cierre de caja automático: agenda-4c
 - [x] Tareas → módulo propio ([tareas.md](tareas.md)); «⋯ Más › Tareas» y el aviso de tareas ya están en Ecognia
-- [x] agenda-4b: pantalla TV de la sala · [ ] agenda-4c: estudios PACS al completar, cierre automático
+- [x] agenda-4b: pantalla TV de la sala · [x] agenda-4c: estudios PACS al completar, resumen diario (el cierre automático se hizo en agenda-5b)
 
 ### Día del corte (avisos)
 1. Apagar las tareas programadas del CRM PHP (`cron-recordatorios-agenda.php`, `cron-recordatorios.php`).
@@ -203,3 +203,13 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
       «Probar sonido» (llamar_prueba). Crear/cambiar/ver el enlace: «Configurar el sistema»; los demás la abren con su sesión.
 - Mejora: tipografía y fondo con el acento de Personalizar, entradas animadas y ondas del llamado (respeta «reducir movimiento»).
 - Pendiente para Configuraciones: editar las claves tv_* (título, mensaje, modo de nombre, voz, refresco, logo).
+
+## agenda-4c — Estudios PACS al completar y resumen diario al administrador
+- [x] `pacsAutoCrearEstudiosDesdeCita`: al **completar** una cita con paciente y al **vincular** su paciente (Agenda o Pacientes), cada estudio cuyo
+      ítem tiene subcategoría con modalidad PACS (ECO, RX, TAC, RMN, OTR) crea su estudio en `pacs.estudios` («solicitado», MOD-AÑO-000001).
+      Idempotente por (cita, ítem); el aviso del cambio de estado dice qué números se crearon. Si algo falla, el estado se guarda igual.
+- Mejora: el número se reserva con candado por prefijo (dos personas a la vez no repiten número).
+- [x] Resumen diario al administrador (`apiResumenDiarioAdmin`): citas confirmadas de hoy por correo, WhatsApp y/o SMS con las plantillas
+      `admin_digest_*`; una vez al día desde `admin_digest_hora`, en la tarea programada `/api/cron/agenda` y solo con los envíos de Ecognia encendidos.
+      «Enviar de prueba ahora» en Avisos › Canales (Configurar el sistema; no cuenta como el envío del día).
+- El cierre de caja automático quedó en agenda-5b.

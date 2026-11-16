@@ -25,3 +25,7 @@
   .ag-avi__fila { grid-template-columns: 6.5rem minmax(0, 1fr) auto; }
   .ag-avi__fila > .ck-select { grid-column: 1 / 3; }
 }
+.ag-avi__resumen { justify-content: space-between; align-items: center; margin-top: .9rem; padding: .8rem .95rem; border-radius: .9rem;
+  background: color-mix(in srgb, var(--ck-acc) 7%, transparent); }
+.ag-avi__resumen > span { display: flex; flex-direction: column; gap: .15rem; min-width: 0; flex: 1 1 16rem; }
+.ag-avi__resumen small { color: var(--ck-text-2, var(--ck-mut)); font-size: .76rem; line-height: 1.4; }

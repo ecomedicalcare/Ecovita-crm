@@ -2,6 +2,7 @@ import { ej, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { avisarEstado } from './avisos/disparos';
 import { err, exigir, hoyRd, log, pagada, puede, type Quien } from './comun';
+import { pacsDesdeCita } from './pacs';
 
 /** Escrituras de la ronda agenda-1: cambiar estado, flujo de la sala (llegada → atención → deshacer) y volver a llamar. */
 type In = Record<string, unknown>;
@@ -36,8 +37,10 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
   // Avisos al paciente por el cambio (agradecimiento, cancelación, «no se presentó»), como el CRM
   const av = await avisarEstado(id, estado, String(r.prev.estado), i.notificar_noshow !== false);
   const sinPaciente = estado === 'completada' && !r.prev.paciente_id;
+  // Completada con paciente: sus estudios de imagen pasan a PACS («solicitado»), como el CRM
+  const pacs = estado === 'completada' && r.prev.paciente_id ? await pacsDesdeCita(id, Number(r.prev.paciente_id), q.uid, p) : [];
   return {
-    ok: true as const, nuevo_estado: estado, ya_cobrada: r.yaPagada, msg: `Estado cambiado a ${estado.replace('_', '-')}.`,
+    ok: true as const, nuevo_estado: estado, ya_cobrada: r.yaPagada, msg: `Estado cambiado a ${estado.replace('_', '-')}.${pacs.length ? ` ${pacs.length === 1 ? 'Estudio PACS creado' : 'Estudios PACS creados'}: ${pacs.join(', ')}.` : ''}`, pacs,
     // Completada sin paciente vinculado: el CRM ofrecía registrarlo (se hace en Pacientes › vincular cita)
     sin_paciente: sinPaciente, noshow_email: av.noshow,
   };
