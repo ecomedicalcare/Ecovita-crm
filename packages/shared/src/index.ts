@@ -16,3 +16,4 @@ export * from './medicos.js';
 export * from './historia.js';
 export * from './agenda.js';
 export * from './tareas.js';
+export * from './sala-tv.js';

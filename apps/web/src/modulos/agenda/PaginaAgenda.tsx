@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { CitaAgenda } from '@ecovita/shared';
-import { Boton, BotonEnlace, BotonIcono, Icono, PestanasGoo, abrirMenu } from '@/kit';
+import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu } from '@/kit';
+import { CompartirTv } from './tv/CompartirTv';
 import { useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
 import { ejecutar, moverCita } from './acciones';
@@ -75,6 +76,7 @@ export function PaginaAgenda() {
   const imprimirMedico = useCallback((m: number) => void imprimirCierreDirecto(fe, m, () => abrirCierre('dia', fe, m)), [fe, abrirCierre]);
   useCierreAuto(useCallback((f: string) => abrirCierre('dia', f), [abrirCierre]));
   const [avisosAb, setAvisosAb] = useState(false);
+  const [tvAb, setTvAb] = useState(false);
   const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
     irRegistro: (id) => navegar(`/pacientes/nuevo?cita=${id}`), editar: (id) => { setSel(null); setNueva({ id }); }, cerrar: () => setSel(null), cobrar: setCobro,
   }), [navegar]);
@@ -137,7 +139,7 @@ export function PaginaAgenda() {
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
           <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(({ week: 'semana', month: 'mes', year: 'anio' } as Record<string, api.PeriodoCierre>)[vista] ?? 'dia', vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
           <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>
-          <BotonEnlace variante="ghost" tamano="sm" icono="monitor" href={api.enCrm.tv()} target="_blank">Pantalla TV</BotonEnlace>
+          <Boton variante="ghost" tamano="sm" icono="monitor" onClick={() => setTvAb(true)}>Pantalla TV</Boton>
         </nav>
         <Filtros f={f} poner={poner} op={op} />
         <ResumenVista vista={vista} fecha={vista === 'sala' ? hoy : fe} desde={ev.datos?.desde} hasta={ev.datos?.hasta} medico={f.medico} />
@@ -171,6 +173,7 @@ export function PaginaAgenda() {
       {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
       {op?.perm.eliminar && <Zafacon />}
       {op?.perm.tareas && <AvisoTareas />}
+      <CompartirTv abierto={tvAb} onCerrar={() => setTvAb(false)} puedeLlamar={!!op && (op.perm.cambiarEstado || op.perm.configurar)} />
       {op && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}
       {op && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}
     </div>

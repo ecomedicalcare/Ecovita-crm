@@ -38,7 +38,6 @@ export const enCrm = {
   agenda: (q = '') => urlCrm(`agenda.php${q}`)!,
   cita: (id: number) => urlCrm(`agenda.php?cita=${id}`)!,
   nueva: (fecha?: string, hora?: string) => urlCrm(`agenda.php?nueva=1${fecha ? `&fecha=${fecha}` : ''}${hora ? `&hora=${hora}` : ''}`)!,
-  tv: () => urlCrm('agenda-tv.php')!,
 };
 
 /* ── Ronda agenda-2: crear / editar / mover, disponibilidad, huecos, pacientes y lista de espera ── */
@@ -102,3 +101,9 @@ export interface Avisos {
 }
 export const CLAVE_AVISOS = `${B}avisos`;
 export const avisos = () => api<Avisos>(CLAVE_AVISOS);
+
+/* ── Ronda agenda-4b: pantalla de turnos de la sala ── */
+export const enlaceTv = () => api<import('@ecovita/shared').EnlaceTv>(`${B}tv_enlace`, { cache: 'no-store' });
+export const crearEnlaceTv = () => api<{ ok: true; msg: string; token: string }>(`${B}tv_enlace`, { method: 'POST', body: '{}' });
+export const llamadoPrueba = () => api<{ ok: true; msg: string }>(`${B}llamar_prueba`, { method: 'POST', body: '{}' });
+export const urlTv = (token?: string | null) => `${location.origin}/tv${token ? `?t=${token}` : ''}`;
