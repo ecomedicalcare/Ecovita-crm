@@ -91,3 +91,12 @@ export interface Cierre {
 export const claveCierre = (x: FiltroCierre) =>
   `${B}cierre?${qs({ p: x.p, f: x.f, desde: x.p === 'rango' ? x.desde : '', hasta: x.p === 'rango' ? x.hasta : '', metodo: x.metodo, medico: x.medico, nombres: x.nombres ? '' : '0', excluir: x.excluir.join(',') })}`;
 export const cierre = (clave: string) => api<Cierre>(clave);
+
+/* ── Ronda agenda-4a: avisos al paciente (correo, SMS, WhatsApp) y recordatorios programados ── */
+export interface Disparo { clave: string; horas_antes: number; etiqueta: string; canal: 'email' | 'whatsapp' | 'sms'; activo: boolean }
+export interface Avisos {
+  correo: boolean; sms: boolean; whatsapp: boolean; automaticos: boolean; recordatorios: boolean; esquema: Disparo[];
+  mes: { canal: string; estado: string; n: number }[]; textos: Record<string, string>; eventos: Record<string, boolean>;
+}
+export const CLAVE_AVISOS = `${B}avisos`;
+export const avisos = () => api<Avisos>(CLAVE_AVISOS);

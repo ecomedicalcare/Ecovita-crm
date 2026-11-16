@@ -60,7 +60,7 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
                 {op.perm.crear && <Boton variante="soft" tamano="sm" icono="calendar-plus" onClick={() => agendar(e)}>Agendar</Boton>}
                 <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, [
                   !!e.telefono && { ico: 'phone', txt: `Llamar · ${e.telefono}`, href: `tel:${e.telefono}` },
-                  e.estado !== 'contactado' && { ico: 'phone-call', txt: 'Marcar como contactado', fn: () => void estado(e, 'contactado') },
+                  e.estado !== 'contactado' && { ico: 'phone', txt: 'Marcar como contactado', fn: () => void estado(e, 'contactado') },
                   e.estado === 'contactado' && { ico: 'rotate-ccw', txt: 'Volver a «esperando»', fn: () => void estado(e, 'esperando') },
                   { ico: 'x', txt: 'Quitar de la lista', fn: () => void estado(e, 'descartado'), danger: true },
                 ])} />

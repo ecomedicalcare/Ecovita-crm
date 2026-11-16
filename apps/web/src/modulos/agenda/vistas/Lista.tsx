@@ -14,7 +14,7 @@ export function Lista({ citas, hoy, abrir, desde, hasta, rango }: {
         <label>Hasta <input type="date" className="ck-input" value={hasta} min={desde} onChange={(e) => e.target.value && rango(desde, e.target.value)} /></label>
         <span className="ck-hint">{citas.length} cita{citas.length === 1 ? '' : 's'}</span>
       </div>
-      {!por.length ? <Vacio icono="calendar-search" titulo="No hay citas en estas fechas" detalle="Cambia el rango o los filtros." /> : por.map(([d, ls]) => (
+      {!por.length ? <Vacio icono="search" titulo="No hay citas en estas fechas" detalle="Cambia el rango o los filtros." /> : por.map(([d, ls]) => (
         <section key={d} className={`ag-lista__dia${d === hoy ? ' is-hoy' : ''}`}>
           <h4>{diaLargo(d)} <small>{ls.length} cita{ls.length === 1 ? '' : 's'}{d === hoy ? ' · hoy' : ` · ${hace(d)}`}</small></h4>
           <ul>

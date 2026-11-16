@@ -1,5 +1,6 @@
 import { ej, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
+import { avisarEstado } from './avisos/disparos';
 import { err, exigir, hoyRd, log, pagada, puede, type Quien } from './comun';
 
 /** Escrituras de la ronda agenda-1: cambiar estado, flujo de la sala (llegada → atención → deshacer) y volver a llamar. */
@@ -32,11 +33,13 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
     return { prev, yaPagada };
   });
   await log(q, 'cambiar_estado_cita', `Cita #${id} → ${estado}`, p, id);
+  // Avisos al paciente por el cambio (agradecimiento, cancelación, «no se presentó»), como el CRM
+  const av = await avisarEstado(id, estado, String(r.prev.estado), i.notificar_noshow !== false);
   const sinPaciente = estado === 'completada' && !r.prev.paciente_id;
   return {
     ok: true as const, nuevo_estado: estado, ya_cobrada: r.yaPagada, msg: `Estado cambiado a ${estado.replace('_', '-')}.`,
     // Completada sin paciente vinculado: el CRM ofrecía registrarlo (se hace en Pacientes › vincular cita)
-    sin_paciente: sinPaciente,
+    sin_paciente: sinPaciente, noshow_email: av.noshow,
   };
 }
 

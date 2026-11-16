@@ -92,6 +92,28 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
   (conteo de pacientes), elegir qué cobros entran, serie por día o mes, impreso en ticket o en carta
 - [ ] Cierre automático a una hora (configuración + envío): llega con las tareas programadas de agenda-4
 
+
+## Lista de paridad (ronda agenda-4a · avisos al paciente)
+- [x] Confirmación al crear (correo y/o WhatsApp marcados en el formulario; SMS si «SMS de confirmación» está activo)
+- [x] Avisos por cambio de estado: cancelación (correo + SMS), agradecimiento al completar (también con «Cobrar y completar»),
+  correo cortés de «no se presentó» (se puede no enviar en cada caso)
+- [x] «Avisar» en el detalle: recordatorio por correo, WhatsApp o ambos; SMS confirmada / cancelada / gracias (puede_enviar_recordatorios)
+- [x] Plantillas editables (asunto y mensaje de cada correo, SMS, WhatsApp) y qué eventos avisan (Configuración › Notificaciones)
+- [x] Canales iguales al CRM: SMTP de Configuraciones, Twilio (SMS), WATI (WhatsApp, plantilla aprobada o texto de sesión)
+- [x] Historial de envíos en `sistema.notificaciones_log`, ahora también los que **no llegaron** (con el motivo)
+- [x] Recordatorios programados (esquema de disparos: horas antes, nombre, canal, activo; uno por cita y disparo; copia al
+  administrador) por la ruta `POST /api/cron/agenda` con `X-Cron-Key` = `CRON_SECRET` del .env (sin clave, la ruta no existe)
+- [x] **Interruptor «Envíos automáticos de Ecognia» APAGADO hasta el corte** (decisión de Carlos): mientras el CRM PHP siga en
+  uso, sus tareas programadas envían. Los avisos ligados a una acción hecha en Ecognia sí salen (el CRM no los repite)
+- [ ] Resumen diario al administrador y cierre de caja automático: agenda-4c
+- [ ] agenda-4b: pantalla TV de la sala y Tareas · agenda-4c: estudios PACS al completar, cierre automático
+
+### Día del corte (avisos)
+1. Apagar las tareas programadas del CRM PHP (`cron-recordatorios-agenda.php`, `cron-recordatorios.php`).
+2. Poner `CRON_SECRET` (clave larga al azar) en el .env de Ecognia y programar `POST https://<ecognia>/api/cron/agenda`
+   cada 30 min con el encabezado `X-Cron-Key`.
+3. Agenda › Avisos y recordatorios › encender «Envíos automáticos de Ecognia».
+
 - [ ] agenda-4: pantalla TV, recordatorios (correo / SMS / WhatsApp) y correos de cancelación / no-show / agradecimiento, estudios PACS automáticos al completar, Tareas
 
 ## Cambios respecto del CRM

@@ -66,7 +66,7 @@ export async function cita(id: number): Promise<DetalleCita> {
     uno<Record<string, unknown>>(`SELECT (SELECT nombre FROM seguridad.usuarios WHERE id = :pp) AS pagado_por, (SELECT numero::text FROM contabilidad.asientos WHERE id = :a) AS asiento,
         (SELECT h.id FROM clinico.historias_clinicas h WHERE h.paciente_id = :p AND h.deleted_at IS NULL ORDER BY h.id LIMIT 1) AS hc_id,
         (SELECT codigo FROM clinico.pacientes WHERE id = :p) AS pcod`, { pp: Number(c.pagado_por) || 0, a: Number(c.asiento_id) || 0, p: Number(c.paciente_id) || 0 }),
-    sel<{ tipo: string; canal: string; fecha_envio: string }>(`SELECT tipo, canal, ${fechaSql('fecha_envio')} AS fecha_envio FROM sistema.notificaciones_log WHERE cita_id = :id AND deleted_at IS NULL ORDER BY fecha_envio DESC LIMIT 10`, { id }),
+    sel<{ tipo: string; canal: string; fecha_envio: string; estado: string | null; error: string | null }>(`SELECT tipo, canal, estado, error_detalle AS error, ${fechaSql('fecha_envio')} AS fecha_envio FROM sistema.notificaciones_log WHERE cita_id = :id AND deleted_at IS NULL ORDER BY fecha_envio DESC LIMIT 20`, { id }),
     sel<Record<string, unknown>>(`SELECT h.accion, h.estado_anterior, h.estado_nuevo, h.comentario, ${fechaSql('h.fecha_cambio')} AS fecha, u.nombre AS usuario
         FROM agenda.historial_citas h LEFT JOIN seguridad.usuarios u ON u.id = h.usuario_id WHERE h.cita_id = :id AND h.deleted_at IS NULL ORDER BY h.fecha_cambio DESC, h.id DESC LIMIT 30`, { id }),
   ]);

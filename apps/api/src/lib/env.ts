@@ -30,6 +30,8 @@ const esquema = z.object({
   MAIL_PASSWORD: z.string().default(''),
   MAIL_FROM_EMAIL: z.string().default(''),
   MAIL_FROM_NAME: z.string().default(''),
+  /** Clave de las tareas programadas (recordatorios, resumen y cierre automático): vacía = la ruta /api/cron/* no responde. */
+  CRON_SECRET: z.string().default(''),
   /** PostgreSQL de Ecognia (docs/postgres/plan.md). Vacío = todavía no configurado (la pantalla Migración lo avisa). */
   PGHOST: z.string().default(''),
   PGPORT: z.coerce.number().int().default(5432),

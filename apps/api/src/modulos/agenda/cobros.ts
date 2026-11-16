@@ -1,6 +1,7 @@
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { err, exigir, hoyRd, log, pagada, puede, type Quien } from './comun';
+import { avisarEstado } from './avisos/disparos';
 import { cancelarAsientoDeCita, destino, postearAsiento, type Posteo } from './contab';
 
 /**
@@ -54,6 +55,7 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   if (!id) throw err('Cita no válida.');
   const v = await validarPago(i);
   const completar = i.completar === true;
+  const antes = completar ? String((await uno<{ e: string }>('SELECT estado AS e FROM agenda.citas WHERE id = :id', { id }))?.e ?? '') : '';
   const hecho = await tx(async (c) => {
     const r = await ej(`UPDATE agenda.citas SET metodo_pago_id = :m, cuenta_destino_tipo = :t, caja_destino_id = :cj, banco_destino_id = :bk,
           pagado_at = now(), pagado_por = :u, monto_pagado = costo_final, fecha_actualizacion = now()${completar ? `, estado = 'completada'` : ''}
@@ -72,6 +74,7 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
     throw err('Esta cita no tiene costo. Edítala y elige los estudios antes de cobrar.', 409, 'sin_costo');
   }
   const res = await asientoAparte(id, q.uid);
+  if (completar) await avisarEstado(id, 'completada', antes);
   const monto = Number((await uno<{ m: number }>('SELECT costo_final AS m FROM agenda.citas WHERE id = :id', { id }))?.m ?? 0);
   await log(q, 'cobrar_cita', `Cita #${id} cobrada: ${rd(monto)} · ${v.nombre} · ${v.tipo} #${v.cuenta}${res.generado ? ` · asiento ${res.numero ?? `#${String(res.asiento_id)}`}` : ' · sin asiento'}`, p, id);
   return { ok: true as const, msg: `Cobro registrado: ${rd(monto)} · ${v.nombre}${completar ? ' · cita completada' : ''}`, monto, asiento: res };

@@ -8,12 +8,14 @@ export interface FormCita {
   fecha: string; hora: string; medico_id: number | null; estudios: Linea[];
   descuento_tipo: 'ninguno' | 'porcentaje' | 'monto'; descuento_valor: string; descuento_motivo: string;
   notas: string; urgente: boolean; confirmar: boolean; lista_espera: boolean; duracion_manual: string;
+  /** Solo al crear: confirmación al paciente por correo / WhatsApp. */
+  enviar_email: boolean; enviar_whatsapp: boolean;
 }
 export const lineaVacia = (): Linea => ({ item_id: null, estudio: '', costo: '', medico_id: null });
 export const formVacio = (o: Partial<FormCita> = {}): FormCita => ({
   paciente_id: null, nombre: '', apellido: '', telefono: '', email: '', cedula_pasaporte: '', direccion: '', fecha_nacimiento: '', sexo: '', nacionalidad: '',
   fecha: '', hora: '', medico_id: null, estudios: [lineaVacia()], descuento_tipo: 'ninguno', descuento_valor: '', descuento_motivo: '',
-  notas: '', urgente: false, confirmar: false, lista_espera: false, duracion_manual: '', ...o,
+  notas: '', urgente: false, confirmar: false, lista_espera: false, duracion_manual: '', enviar_email: true, enviar_whatsapp: false, ...o,
 });
 /** Separa «Nombre Apellido1 Apellido2» como el CRM (agSepararNombre): 3 palabras = 1 nombre + 2 apellidos; 4+ = 2 + resto. */
 export function separar(completo: string): [string, string] {
