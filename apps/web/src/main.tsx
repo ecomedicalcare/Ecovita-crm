@@ -1,4 +1,4 @@
-import { StrictMode, Suspense } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, EsperaSesion } from '@/auth/AuthContext';
@@ -19,6 +19,9 @@ import { PaginaCarnet } from '@/modulos/pacientes/carnet/PaginaCarnet';
 import { Avisos, MenuContextual, iniciarTema } from '@/kit';
 import './index.css';
 
+/** Pantalla de turnos de la sala: fuera del marco y sin sesión con el enlace (/tv?t=…). */
+const PaginaTv = lazy(() => import('@/modulos/agenda/tv/PaginaTv'));
+
 iniciarTema(); // igual que theme-toggle.js del CRM, antes de pintar
 prepintarMarco(); // preferencias de «Personalizar», corriente de fondo y menú sin animación al cargar (sidebar.php)
 
@@ -30,6 +33,7 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<PaginaLogin />} />
+          <Route path="/tv" element={<Suspense fallback={null}><PaginaTv /></Suspense>} />
           <Route path="/verificar-2fa" element={<PaginaVerificar2fa />} />
           <Route path="/recuperar-contrasena" element={<PaginaRecuperar />} />
           <Route path="/restablecer-contrasena" element={<PaginaRestablecer />} />

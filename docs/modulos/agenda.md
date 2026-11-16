@@ -107,7 +107,7 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
   uso, sus tareas programadas envían. Los avisos ligados a una acción hecha en Ecognia sí salen (el CRM no los repite)
 - [ ] Resumen diario al administrador y cierre de caja automático: agenda-4c
 - [x] Tareas → módulo propio ([tareas.md](tareas.md)); «⋯ Más › Tareas» y el aviso de tareas ya están en Ecognia
-- [ ] agenda-4b: pantalla TV de la sala · agenda-4c: estudios PACS al completar, cierre automático
+- [x] agenda-4b: pantalla TV de la sala · [ ] agenda-4c: estudios PACS al completar, cierre automático
 
 ### Día del corte (avisos)
 1. Apagar las tareas programadas del CRM PHP (`cron-recordatorios-agenda.php`, `cron-recordatorios.php`).
@@ -189,3 +189,17 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [x] Lista: cada paciente en su tarjeta. Header: sin botón de cita; en celular el reloj y el clima van en un emergente.
 - [x] Editar cita: horarios con scroll sutil y descuento por estudio (migración 016; el descuento de la cita va sobre la suma).
 - [ ] Horario hasta las 8 p. m., feriados y domingos: se configuran al migrar Configuraciones.
+
+## agenda-4b — Pantalla TV de la sala (agenda-tv.php + agenda-tv-compartir.js)
+- [x] `/tv?t=<clave>` sin iniciar sesión (TV / tablet); `/tv` sin clave = vista previa con sesión y «Ver citas». Clave mala → aviso, nunca datos.
+- [x] API `GET /api/tv`: solo lo que se configuró mostrar (iniciales / nombre y apellido / completo, estudio, médico, turno). Nunca teléfono, cédula ni correo.
+- [x] Pasando ahora (el llamado más reciente primero, resaltado) y En espera por orden de LLEGADA con minutos de espera, máximo 8 + «N más», citas que faltan hoy.
+- [x] Llamados de `agenda.sala_llamados` (los de «Pasar a atención» y «Volver a llamar»): aviso grande a pantalla completa + timbre + voz
+      (texto `tv_voz_texto` con {turno} {nombre} {medico} {estudio}, repetir 1–3, velocidad), uno por uno; no se anuncia lo ya llamado al abrir
+      ni lo de más de 150 s. Voz en español (es-DO → latina → España).
+- [x] Activar sonido: toque u «OK» del control; «Seguir sin sonido». Pantalla siempre encendida (wake lock), cursor oculto, doble toque = pantalla completa.
+- [x] Fuera de horario (`tv_fuera_horario`) y sala vacía: «Cerrado · abrimos …» con horarios, pausa y feriados (agEstadoAhora).
+- [x] Ventana «Pantalla para la sala» en la Agenda: enlace, QR local, Copiar, Abrir, Correo, WhatsApp, Compartir, Cambiar enlace (invalida el anterior) y
+      «Probar sonido» (llamar_prueba). Crear/cambiar/ver el enlace: «Configurar el sistema»; los demás la abren con su sesión.
+- Mejora: tipografía y fondo con el acento de Personalizar, entradas animadas y ondas del llamado (respeta «reducir movimiento»).
+- Pendiente para Configuraciones: editar las claves tv_* (título, mensaje, modo de nombre, voz, refresco, logo).

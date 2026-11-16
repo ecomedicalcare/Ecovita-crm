@@ -14,6 +14,7 @@ import { autoCierre, guardarCierreAuto } from '@/modulos/agenda/cierreAuto';
 import { resumen } from '@/modulos/agenda/resumen';
 import { papeleraHoy } from '@/modulos/agenda/papelera';
 import { reporteAnual } from '@/modulos/agenda/reporteAnual';
+import { crearEnlaceTv, enlaceTv, llamadoPrueba } from '@/modulos/agenda/tv/enlace';
 import { estadoAvisos, recordatorioManual, smsManual } from '@/modulos/agenda/avisos/disparos';
 import { esquema, guardarAvisos } from '@/modulos/agenda/avisos/programados';
 import { guardarAjustes, leerAjustes } from '@/modulos/agenda/avisos/ajustes';
@@ -35,6 +36,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     kpis: () => kpis(),
     anio: () => anio(Number(s.get('year')) || 0),
     papelera_hoy: () => papeleraHoy(q),
+    tv_enlace: () => enlaceTv(q),
     reporte_anual: () => reporteAnual(Number(s.get('anio')) || 0),
     cierre_auto_estado: () => autoCierre(q),
     resumen: () => resumen(s.get('desde'), s.get('hasta'), Number(s.get('medico')) || 0),
@@ -76,6 +78,8 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     sms_manual: () => smsManual(q, i, p),
     avisos_guardar: () => guardarAvisos(q, i, p),
     cierre_auto: () => guardarCierreAuto(q, i, p),
+    tv_enlace: () => crearEnlaceTv(q, p),
+    llamar_prueba: () => llamadoPrueba(q, p),
     avisos_plantillas: () => guardarAjustes(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');

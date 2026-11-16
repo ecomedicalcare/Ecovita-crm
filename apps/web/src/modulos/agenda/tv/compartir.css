@@ -1,0 +1,29 @@
+/* Ventana «Pantalla para la sala»: QR + enlace + acciones (agenda-tv-compartir.css del CRM, con el kit). */
+.ag-tvc { display: flex; flex-direction: column; gap: 1rem; }
+.ag-tvc__txt { margin: 0; color: var(--ck-text-2, var(--ck-mut)); line-height: 1.55; }
+.ag-tvc__acc { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ag-tvc__fila { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.ag-tvc__qr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: .9rem; border-radius: 1.1rem;
+  background: #fff; box-shadow: 0 .6rem 1.6rem -.8rem color-mix(in srgb, var(--ck-acc) 60%, transparent), 0 0 0 1px color-mix(in srgb, var(--ck-acc) 25%, transparent);
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; }
+.ag-tvc__qr:hover { transform: translateY(-2px) scale(1.02); }
+.ag-tvc__qr span { display: block; width: 168px; aspect-ratio: 1; }
+.ag-tvc__qr svg { display: block; width: 100%; height: 100%; }
+.ag-tvc__qr figcaption { font-size: .72rem; color: #475569; text-align: center; max-width: 168px; }
+.ag-tvc__col { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.ag-tvc__lbl { font-size: .78rem; font-weight: 650; color: var(--ck-text-2, var(--ck-mut)); }
+.ag-tvc__url { display: flex; gap: .5rem; align-items: center; min-width: 0; }
+.ag-tvc__url .ck-input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; }
+.ag-tvc__pasos { list-style: none; margin: .2rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; font-size: .82rem; color: var(--ck-text-2, var(--ck-mut)); }
+.ag-tvc__pasos li { display: flex; gap: .55rem; align-items: flex-start; line-height: 1.45; }
+.ag-tvc__pasos svg, .ag-tvc__nota > svg { flex: 0 0 auto; width: 1rem; height: 1rem; margin-top: .1rem; color: var(--ck-acc); }
+.ag-tvc__nota { margin: 0; display: flex; gap: .6rem; align-items: center; padding: .75rem .9rem; border-radius: .9rem; font-size: .8rem; line-height: 1.45;
+  background: color-mix(in srgb, var(--ck-acc) 7%, transparent); color: var(--ck-text-2, var(--ck-mut)); }
+.ag-tvc__nota > span { flex: 1; min-width: 0; }
+.ag-tvc__nota .ck-btn { flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .ag-tvc__fila { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .ag-tvc__col { width: 100%; }
+  .ag-tvc__nota { flex-wrap: wrap; }
+  .ag-tvc__nota .ck-btn { margin-left: auto; }
+}
