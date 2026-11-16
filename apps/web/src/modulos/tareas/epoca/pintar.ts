@@ -54,7 +54,8 @@ function pintaEventos(L: Lienzo, dia: Dia, x: number, y: number, w: number, h: n
     if (u1 > 0.55 && aa > 0.3) L.hits.push({ ev: e, m: dia.m, d: dia.d, ...r, forma: u2 > 0.6 ? 'bloque' : 'barra' });
     const rad = lerp(lerp(dd / 2, 4.5, u1), 8, u2);
     ctx.globalAlpha = clamp(aa, 0, 1); ctx.fillStyle = mezcla(cat.p, cat.f, u1);
-    rr(ctx, r.x, r.y, r.w, r.h, rad); ctx.fill();
+    if (u2 > 0.4) { ctx.shadowColor = `rgba(${cat.p.join(',')},${(0.45 * u2).toFixed(2)})`; ctx.shadowBlur = 12 * u2; ctx.shadowOffsetY = 5 * u2; } // la sombra tintada de semana.css
+    rr(ctx, r.x, r.y, r.w, r.h, rad); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
     if (u2 > 0.2 && r.w > 14) { ctx.globalAlpha = clamp(aa * u2, 0, 1); ctx.fillStyle = cat.ps; rr(ctx, r.x, r.y + 3, 3, r.h - 6, 1.5); ctx.fill(); } // el filo de color
     if (L.sel === e.id && u1 > 0.5) { ctx.globalAlpha = 1; ctx.strokeStyle = col(L, 'acento'); ctx.lineWidth = 2; rr(ctx, r.x - 1.5, r.y - 1.5, r.w + 3, r.h + 3, rad + 1.5); ctx.stroke(); } // la elegida
     const ta = suave(0.5, 0.92, u1) * clamp((r.w - 38) / 26, 0, 1) * clamp((r.h - 9) / 5, 0, 1);
@@ -101,21 +102,27 @@ function pintaCelda(L: Lienzo, dia: Dia, c: number, x: number, y: number, w: num
   const { ctx } = L;
   let vis = mesAlfa;
   if (fuera) { vis = suave(70, 130, w) * 0.62 * mesAlfa; if (vis < 0.02) return; }
-  const pad = clamp(Math.min(w, h) * 0.07, 0.8, 5), rx = x + pad / 2, ry = y + pad / 2, rw = w - pad, rh = h - pad;
+  // sm = «piel de Semana» (semana.css de Moxen, como el tareas.php del CRM): al acercarse a Semana / Día las celdas se
+  // juntan en una rejilla continua sobre la tarjeta, con el fin de semana rayado y la columna de hoy teñida
+  const sm = suave(200, 320, h);
+  const pad = lerp(clamp(Math.min(w, h) * 0.07, 0.8, 5), 0, sm), rx = x + pad / 2, ry = y + pad / 2, rw = w - pad, rh = h - pad;
   if (rw < 2.5 || rh < 2.5) return;
-  const r = clamp(Math.min(rw, rh) * 0.14, 1.5, 15);
+  const r = lerp(clamp(Math.min(rw, rh) * 0.14, 1.5, 15), 0, sm);
   const esHoy = !fuera && !!L.hoy && dia.m === L.hoy.m && dia.d === L.hoy.d;
   const esHover = !fuera && !!L.hover && L.hover.m === dia.m && L.hover.d === dia.d;
   const esFoco = !fuera && L.teclado && L.foco.m === dia.m && L.foco.d === dia.d;
-  ctx.globalAlpha = vis;
+  ctx.globalAlpha = vis * (1 - sm);
   ctx.fillStyle = esHover ? col(L, 'celda-hover') : fuera ? col(L, 'celda-fuera') : c >= 5 ? col(L, 'celda-fin') : col(L, 'celda');
   rr(ctx, rx, ry, rw, rh, r); ctx.fill();
+  if (sm > 0.01) pintaFondoSemana(L, c, rx, ry, rw, rh, vis * sm, esHoy, esHover);
+  ctx.globalAlpha = vis * (1 - sm);
   if (esHoy) { ctx.strokeStyle = col(L, 'acento'); ctx.lineWidth = clamp(Math.min(rw, rh) * 0.06, 1, 2.2); rr(ctx, rx + 0.5, ry + 0.5, rw - 1, rh - 1, r); ctx.stroke(); }
+  ctx.globalAlpha = vis;
   const gr = suave(190, 300, rh), { grande, hdr, span } = geom(rw, rh);
   if (gr > 0.02 && dia.m >= 0) { // la cuadrícula de horas, solo cuando la celda es alta
     ctx.strokeStyle = col(L, 'linea'); ctx.lineWidth = 1; ctx.globalAlpha = vis * suave(240, 340, rh);
     ctx.beginPath();
-    for (let k = 0; k <= H1 - H0; k++) { const yy = Math.round(y + hdr + (k / (H1 - H0)) * span) + 0.5; ctx.moveTo(rx + 8, yy); ctx.lineTo(rx + rw - 8, yy); }
+    const m0 = lerp(8, 0, sm); for (let k = 0; k <= H1 - H0; k++) { const yy = Math.round(y + hdr + (k / (H1 - H0)) * span) + 0.5; ctx.moveTo(rx + m0, yy); ctx.lineTo(rx + rw - m0, yy); }
     ctx.stroke(); ctx.globalAlpha = vis;
     if (esHoy && gr > 0.4 && L.ahora >= H0 && L.ahora <= H1) { // la línea de «ahora»
       const yy = y + hdr + ((L.ahora - H0) / (H1 - H0)) * span;
@@ -124,22 +131,25 @@ function pintaCelda(L: Lienzo, dia: Dia, c: number, x: number, y: number, w: num
       ctx.fillStyle = col(L, 'acento'); ctx.beginPath(); ctx.arc(rx + 6, yy, 3.6, 0, 6.2832); ctx.fill(); ctx.globalAlpha = vis;
     }
   }
-  if (rw >= 13 && rh >= 11) { // el número del día
+  if (sm > 0.01 && rw >= 40) pintaCabSemana(L, dia, c, rx, ry, rw, hdr, vis * sm, esHoy, fuera);
+  if (rw >= 13 && rh >= 11 && sm < 0.99) { // el número del día (en Mes y Año)
+    const va = vis * (1 - sm);
     let fs = clamp(Math.min(rh * 0.36, rw * 0.3), 7.5, 19);
     fs = lerp(lerp(fs, 22, gr), 34, grande);
     const nx = rx + clamp(rw * 0.1, 3, 14) + grande * 6, ny = ry + clamp(rh * 0.1, 2, 13) + fs * 0.8 + gr * 4;
     const s = String(dia.d);
     ctx.font = fuente(L, 600, fs); ctx.textBaseline = 'alphabetic';
     const tw = ctx.measureText(s).width;
+    ctx.globalAlpha = va;
     if (esHoy) { ctx.fillStyle = col(L, 'acento'); ctx.beginPath(); ctx.arc(nx + tw / 2, ny - fs * 0.33, Math.max(tw / 2, fs * 0.5) + fs * 0.26, 0, 6.2832); ctx.fill(); }
-    ctx.fillStyle = esHoy ? col(L, 'acento-t') : fuera ? col(L, 'tenue') : col(L, 'tinta'); ctx.globalAlpha = vis * (esHoy ? 1 : lerp(0.78, 1, gr));
+    ctx.fillStyle = esHoy ? col(L, 'acento-t') : fuera ? col(L, 'tenue') : col(L, 'tinta'); ctx.globalAlpha = va * (esHoy ? 1 : lerp(0.78, 1, gr));
     ctx.fillText(s, nx, ny);
     if (gr > 0.08 && rw > 68) {
-      ctx.globalAlpha = vis * gr; ctx.fillStyle = col(L, 'suave'); ctx.font = fuente(L, 500, lerp(13, 17, grande));
+      ctx.globalAlpha = va * gr; ctx.fillStyle = col(L, 'suave'); ctx.font = fuente(L, 500, lerp(13, 17, grande));
       ctx.fillText(rw >= 300 ? cap(DIAS_L[c]!) : DIAS_C[c]!, nx + tw + fs * 0.5 + (esHoy ? fs * 0.3 : 0), ny - fs * 0.1);
       if (grande > 0.05) {
         const pend = dia.ev.filter((e) => !e.hecha).length;
-        ctx.globalAlpha = vis * grande; ctx.font = fuente(L, 500, 14);
+        ctx.globalAlpha = va * grande; ctx.font = fuente(L, 500, 14);
         ctx.fillText(`${plural(dia.ev.length, 'tarea', 'tareas')}${dia.ev.length ? ` · ${pend} pendiente${pend === 1 ? '' : 's'}` : ''}`, nx + 2, ny + 26);
       }
     }
@@ -148,6 +158,33 @@ function pintaCelda(L: Lienzo, dia: Dia, c: number, x: number, y: number, w: num
   pintaEventos(L, dia, rx, ry, rw, rh, vis);
   if (L.fant && !fuera && L.fant.m === dia.m && L.fant.d === dia.d) pintaFantasma(L, rx, ry, rw, rh);
   if (esFoco) { ctx.globalAlpha = 1; ctx.strokeStyle = col(L, 'acento'); ctx.lineWidth = 2; rr(ctx, rx - 1, ry - 1, rw + 2, rh + 2, r + 1); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+
+/** Fondo de una columna en la piel de Semana: la tarjeta, el filo izquierdo, el fin de semana rayado y hoy teñido. */
+function pintaFondoSemana(L: Lienzo, c: number, x: number, y: number, w: number, h: number, a: number, esHoy: boolean, esHover: boolean) {
+  const { ctx } = L;
+  ctx.globalAlpha = a; ctx.fillStyle = col(L, esHover ? 'celda-hover' : 'ventana'); ctx.fillRect(x, y, w, h);
+  if (c >= 5) { // el fin de semana, rayado como .sm-finde
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = col(L, 'celda-fin'); ctx.lineWidth = 5; ctx.globalAlpha = a * 0.9;
+    ctx.beginPath(); for (let k = -h; k < w + h; k += 12) { ctx.moveTo(x + k, y + h); ctx.lineTo(x + k + h, y); } ctx.stroke(); ctx.restore();
+  }
+  if (esHoy) { const g = ctx.createLinearGradient(0, y, 0, y + h * 0.85); const k = col(L, 'acento').match(/\d+(\.\d+)?/g) ?? ['0', '0', '0']; g.addColorStop(0, `rgba(${k[0]},${k[1]},${k[2]},.10)`); g.addColorStop(1, `rgba(${k[0]},${k[1]},${k[2]},0)`); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(x, y, w, h); }
+  ctx.globalAlpha = a; ctx.fillStyle = col(L, 'linea'); ctx.fillRect(Math.round(x), y, 1, h); // la línea entre días
+}
+
+/** Cabecera de un día en la piel de Semana: «LUN» pequeño y espaciado, el número grande; hoy en su píldora de acento. */
+function pintaCabSemana(L: Lienzo, dia: Dia, c: number, x: number, y: number, w: number, hdr: number, a: number, esHoy: boolean, fuera: boolean) {
+  const { ctx } = L, cx = x + w / 2, cab = Math.max(40, hdr - 24);
+  ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = fuente(L, 600, 11); ctx.fillStyle = esHoy ? col(L, 'acento') : col(L, 'tenue');
+  const nom = (w >= 300 ? DIAS_L[c]! : DIAS_C[c]!).toUpperCase();
+  ctx.fillText(nom.split('').join(String.fromCharCode(8202)), cx, y + cab * 0.36);
+  ctx.font = fuente(L, 700, w >= 300 ? 26 : 21); const s = String(dia.d), tw = ctx.measureText(s).width, ny = y + cab * 0.8;
+  if (esHoy) { ctx.fillStyle = col(L, 'acento'); rr(ctx, cx - Math.max(tw / 2 + 8, 16), ny - 22, Math.max(tw + 16, 32), 30, 15); ctx.fill(); }
+  ctx.fillStyle = esHoy ? col(L, 'acento-t') : fuera ? col(L, 'tenue') : c >= 5 ? col(L, 'suave') : col(L, 'tinta');
+  ctx.fillText(s, cx, ny); ctx.textAlign = 'left';
+  ctx.fillStyle = col(L, 'linea'); ctx.fillRect(x, y + cab, w, 1); // la línea bajo los días
   ctx.globalAlpha = 1;
 }
 
@@ -192,6 +229,13 @@ export function dibuja(L: Lienzo) {
     ctx.globalAlpha = ga; ctx.fillStyle = col(L, 'tenue'); ctx.font = fuente(L, 400, 11, L.num); ctx.textAlign = 'right';
     for (let k = 0; k <= H1 - H0; k++) { const yy = fy + hdr + (k / (H1 - H0)) * span; if (yy > 6 && yy < V.Vh - 4) ctx.fillText(hEje(H0 + k, estrecho), izq(V) - 10, yy + 4); }
     const ys = fy + hdr - 14; if (ys > 6) ctx.fillText(estrecho ? '—' : 'Sin hora', izq(V) - 10, ys);
+    // la hora de «ahora» en su píldora, sobre el eje (si la semana o el día que se ven tienen hoy)
+    if (L.hoy && L.hoy.m === L.foco.m && celdaDe(cal, L.hoy).row === fc.row && L.ahora >= H0 && L.ahora <= H1) {
+      const yy = fy + hdr + ((L.ahora - H0) / (H1 - H0)) * span, t = h12(L.ahora).replace(' a. m.', 'a').replace(' p. m.', 'p');
+      ctx.font = fuente(L, 700, 10.5); const tw = ctx.measureText(t).width;
+      ctx.fillStyle = col(L, 'acento'); rr(ctx, izq(V) - tw - 16, yy - 9, tw + 12, 18, 9); ctx.fill();
+      ctx.fillStyle = col(L, 'acento-t'); ctx.textAlign = 'right'; ctx.fillText(t, izq(V) - 10, yy + 4);
+    }
     ctx.textAlign = 'left'; ctx.globalAlpha = 1;
   }
 }
