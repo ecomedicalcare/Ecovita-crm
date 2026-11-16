@@ -10,6 +10,7 @@ import { Detalle } from './Detalle';
 import { ModalCita, type PedidoCita } from './cita/ModalCita';
 import { separar } from './cita/estado';
 import { ListaEspera } from './ListaEspera';
+import { Tarjeta, type Rapida } from './Tarjeta';
 import { ModalCobro, type PedidoCobro } from './cobro/ModalCobro';
 import { PanelCierre } from './cierre/PanelCierre';
 import { columnasDe } from './columnas';
@@ -39,6 +40,9 @@ export function PaginaAgenda() {
   const [rango, setRango] = useVista<[string, string]>('agenda:lista', ['', '']);
   const [foco, setFoco] = useState<EstadoVisible | null>(null);
   const [sel, setSel] = useState<CitaAgenda | null>(null);
+  const [rapida, setRapida] = useState<Rapida | null>(null);
+  const verRapida = useCallback((c: CitaAgenda, el?: HTMLElement | null) => setRapida({ c, el: el ?? null }), []);
+  const cerrarRapida = useCallback(() => setRapida(null), []);
   const [nueva, setNueva] = useState<PedidoCita | null>(null);
   const [espera, setEspera] = useState(false);
   const fe = fecha || hoy;
@@ -58,7 +62,7 @@ export function PaginaAgenda() {
   const cambiarVista = useCallback((v: string) => { setVista(v); setFoco(null); }, [setVista]);
   const irDia = (d: string) => { setFecha(d); cambiarVista('day'); };
   /** Arrastrar una cita en la rejilla: nueva hora (y médico en «Médicos»); si choca, pregunta. */
-  const arrastrar = useCallback((c: CitaAgenda, d: string, h: string, m: number | null) => void moverCita(c, d, h, m), []);
+  const arrastrar = useCallback((c: CitaAgenda, d: string, h: string, m: number | null, dur?: number) => moverCita(c, d, h, m, { duracion: dur }), []);
 
   // Atajos de teclado (los del CRM): 1–7 vistas, ← → período, T hoy, / buscar
   useEffect(() => {
@@ -78,25 +82,21 @@ export function PaginaAgenda() {
   }, [vista, fe, hoy, cambiarVista, setFecha]);
 
   const mas = (b: HTMLElement) => abrirMenu(b, [
-    { ico: 'hourglass', txt: 'Lista de espera', fn: () => setEspera(true) },
-    { ico: 'tv', txt: 'Pantalla de la sala (TV)', href: api.enCrm.tv(), target: '_blank' },
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', href: api.enCrm.tareas(), target: '_blank' },
     '-',
-    { ico: 'receipt', txt: 'Cierre de caja', fn: () => setCierreAb(true) },
-    op?.perm.recordatorio && { ico: 'send', txt: 'Recordatorios automáticos', href: api.enCrm.agenda(), target: '_blank' },
     { ico: 'chart-column', txt: 'Estadísticas y reporte anual', href: api.enCrm.agenda(), target: '_blank' },
     { ico: 'download', txt: 'Exportar o imprimir', href: api.enCrm.agenda(), target: '_blank' },
   ]);
 
   const cuerpo = () => {
     if (!op) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
-    if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} abrir={setSel} irDia={irDia} />;
+    if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} abrir={verRapida} irDia={irDia} />;
     if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} irDia={irDia} />;
     if (vista === 'list') return <Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} />;
     if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} />;
     const h = horarioDe(fe, op.horarios);
-    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, irDia)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={setSel} clase={`is-${vista}`}
-      crear={op.perm.crear ? (d, h, m) => setNueva({ fecha: d, hora: h, medico: m }) : undefined}
+    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, irDia)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`}
+      crear={op.perm.crear ? (d, h, m, dur) => setNueva({ fecha: d, hora: h, medico: m, prefill: dur ? { duracion_manual: String(dur) } : undefined }) : undefined}
       mover={op.perm.editar ? arrastrar : undefined} />;
   };
 
@@ -108,15 +108,22 @@ export function PaginaAgenda() {
           <Franja k={k} sigue={k?.sigue ?? null} />
         </div>
         <div className="ck-actions">
-          <BotonIcono icono="ellipsis" etiqueta="Más herramientas" onClick={(e) => mas(e.currentTarget)} />
           {op?.perm.crear && <Boton variante="primary" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>}
         </div>
       </header>
-      <div className="ag-mando">
-        <PestanasGoo pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
-          activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
+      {/* Dos franjas como el CRM: herramientas y búsqueda arriba; las vistas a todo el ancho debajo */}
+      <div className="ag-herr ck-vidrio">
+        <nav className="ag-herr__atajos" aria-label="Herramientas de la agenda">
+          <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
+          <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => setCierreAb(true)}>Cierre de caja</Boton>
+          {op?.perm.recordatorio && <BotonEnlace variante="ghost" tamano="sm" icono="send" href={api.enCrm.agenda()} target="_blank">Recordatorios</BotonEnlace>}
+          <BotonEnlace variante="ghost" tamano="sm" icono="tv" href={api.enCrm.tv()} target="_blank">Pantalla TV</BotonEnlace>
+        </nav>
         <Filtros f={f} poner={poner} op={op} />
+        <BotonIcono icono="ellipsis" etiqueta="Más herramientas" onClick={(e) => mas(e.currentTarget)} />
       </div>
+      <PestanasGoo className="ag-vistas" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
+        activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
       <section className="ag-cal" aria-busy={ev.actualizando}>
         <div className="ag-cal__bar">
           {vista !== 'sala' && (
@@ -131,6 +138,7 @@ export function PaginaAgenda() {
         </div>
         {ev.error && !ev.datos ? <p className="hc-err" role="alert">{ev.error}</p> : cuerpo()}
       </section>
+      {op && <Tarjeta r={rapida && { ...rapida, c: ev.datos?.citas.find((x) => x.id === rapida.c.id) ?? rapida.c }} op={op} hoy={hoy} onCerrar={cerrarRapida} accion={accion} detalle={setSel} />}
       {op && <Detalle base={sel} op={op} hoy={hoy} onCerrar={() => setSel(null)} accion={accion} />}
       {op && <ListaEspera abierto={espera} op={op} onCerrar={() => setEspera(false)} agendar={(e) => {
         const [n, a] = separar(e.nombre);

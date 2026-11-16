@@ -3,7 +3,7 @@ import { Icono } from '@/kit';
 import { NOMBRES_DIA, colorDe, diaIso, finMes, h12, mesLargo, nombreEstado, porDia, sumar } from '../util';
 
 /** Mes: cuadrícula lunes–domingo con las citas de cada día (hora, nombre y color del estado), festivos y «+N más». */
-interface Props { fecha: string; hoy: string; citas: CitaAgenda[]; festivos: Record<string, string>; abrir: (c: CitaAgenda) => void; irDia: (f: string) => void }
+interface Props { fecha: string; hoy: string; citas: CitaAgenda[]; festivos: Record<string, string>; abrir: (c: CitaAgenda, el?: HTMLElement) => void; irDia: (f: string) => void }
 const MAX = 3;
 
 export function Mes({ fecha, hoy, citas, festivos, abrir, irDia }: Props) {
@@ -30,7 +30,7 @@ export function Mes({ fecha, hoy, citas, festivos, abrir, irDia }: Props) {
             {fest && <span className="ag-mes__fest" title={fest}><Icono n="party-popper" /> {fest}</span>}
             <div className="ag-mes__citas">
               {ls.slice(0, MAX).map((c) => (
-                <button key={c.id} type="button" className="ag-chip" style={{ ['--k' as string]: colorDe(c) }} onClick={() => abrir(c)} title={`${h12(c.hora)} · ${c.nombre} · ${nombreEstado(c)}`}>
+                <button key={c.id} type="button" className="ag-chip" style={{ ['--k' as string]: colorDe(c) }} onClick={(e) => abrir(c, e.currentTarget)} title={`${h12(c.hora)} · ${c.nombre} · ${nombreEstado(c)}`}>
                   <span className="ag-chip__h">{c.hora ? h12(c.hora).replace(' a. m.', 'a').replace(' p. m.', 'p') : '—'}</span><span className="ag-chip__n">{c.nombre}</span>
                 </button>
               ))}
