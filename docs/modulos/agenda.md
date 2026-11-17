@@ -213,3 +213,19 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
       `admin_digest_*`; una vez al día desde `admin_digest_hora`, en la tarea programada `/api/cron/agenda` y solo con los envíos de Ecognia encendidos.
       «Enviar de prueba ahora» en Avisos › Canales (Configurar el sistema; no cuenta como el envío del día).
 - El cierre de caja automático quedó en agenda-5b.
+
+## agenda-6b — Correcciones de Carlos (emergentes, barra, impresoras, origen web, KPIs)
+- [x] Emergentes hacia el CENTRO en todas las resoluciones (`kit/popCentro.ts`): Resumen, Filtros y el menú ⋯ (y todo menú del kit) abren
+      hacia el lado del centro, nunca hacia el menú lateral; en una capa propia encima del menú, sólidos (sin vidrio) y, en celular, como hoja inferior.
+      Las tarjetas del Resumen ya no se inclinan (siguen girando al tocarlas).
+- [x] Barra de herramientas en un solo contenedor con grupos separados por una línea fina (atajos · Resumen y ⋯ · búsqueda y Filtros); lo que no
+      cabe baja alineado a la DERECHA y el grupo que abre fila no lleva línea.
+- [x] Impresora del cierre de caja: en Día, Semana y Mes (junto al título, imprime el cierre de ese período) y en «Atendidas» de la Sala (hoy).
+- [x] Origen como el CRM (origenBadge): insignia Web / Admin en Día, Semana, Médicos, Mes (solo web), Lista, Sala, tarjeta y detalle;
+      filtro «Web (página) / Admin (CRM)»; conteo Web / Admin en el Resumen.
+- [x] Reservas desde la página web (php/procesar-cita.php) → `POST /api/publico/cita`: reCAPTCHA, dominios de `WEB_RESERVA_ORIGENES`,
+      5 envíos por IP cada 10 min, campo trampa, mismas validaciones (nombre, estudio, correo, teléfono, fecha y anticipación, día laborable,
+      tope del día), origen «web», estudio del `item_id`, aviso al paciente y al administrador (correo / WhatsApp). Redirige a `WEB_RESERVA_EXITO?id=`
+      con formulario normal o responde JSON. `GET` = servicios para el selector de la web.
+      Pendiente: la imagen de receta se anota en el mensaje (Ecognia aún no guarda archivos). La web sigue enviando al CRM hasta el corte.
+- [x] KPIs de la franja (citas hoy, sigue, inasistencia, promedio, más pedido) como fichas sutiles con ícono.

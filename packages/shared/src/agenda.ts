@@ -70,6 +70,8 @@ export function estadoVisible(c: Pick<CitaAgenda, 'estado' | 'hora_llegada' | 'h
 /** Resumen de un rango (año, mes, semana o día): estados, facturado, cobros por método, pendiente y lo más rentable. */
 export interface ResumenAgenda {
   desde: string; hasta: string;
+  /** Citas agendadas desde la página web y creadas por el personal (CRM), como el dashboard del CRM. */
+  por_origen: { web: number; admin: number };
   por_estado: { pendiente: number; confirmada: number; completada: number; cancelada: number; no_show: number };
   facturado: number; citas_con_costo: number; promedio: number; cobrado: number; cobradas: number; pendiente_cobro: number; por_cobrar: number; perdido: number;
   por_metodo: { metodo: string; n: number; total: number }[];

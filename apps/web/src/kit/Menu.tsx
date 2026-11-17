@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { haciaCentro } from './popCentro';
 import { createPortal } from 'react-dom';
 import { Icono } from './Icono';
 
@@ -42,13 +43,10 @@ export function MenuContextual() {
     if (r.bottom < 0 || r.top > innerHeight || !estado.btn.isConnected) return setEstado(null);
     const mw = m.offsetWidth;
     const mh = m.offsetHeight;
-    let x = r.right - mw;
-    let y = r.bottom + 6;
-    if (x < 8) x = 8;
-    if (x + mw > innerWidth - 8) x = Math.max(8, innerWidth - mw - 8);
-    if (y + mh > innerHeight - 8) y = Math.max(8, r.top - mh - 6);
+    const { x, y, origen } = haciaCentro(r, mw, mh, 6); // abre hacia el centro de la pantalla, nunca hacia el menú lateral
     m.style.left = `${x}px`;
     m.style.top = `${y}px`;
+    m.style.transformOrigin = origen;
   };
 
   useLayoutEffect(() => {

@@ -23,3 +23,4 @@ export { aplicarTemaChart, colores as coloresChart, conAlfa } from './temaChart'
 export { Entrada, AreaTexto } from './campos';
 export { Alternar, type OpcionAlt } from './Alternar';
 export { usePaleta, type Paleta } from './usePaleta';
+export { haciaCentro, usePopCentro } from './popCentro';

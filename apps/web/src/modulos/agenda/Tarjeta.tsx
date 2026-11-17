@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Origen } from './Origen';
 import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonEnlace, BotonIcono, Icono, useCapa } from '@/kit';
 import { rutaHcPaciente } from '../historia/rutas';
@@ -78,7 +79,7 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
         <div className="ag-tar__chips">
           <span>{nombreEstado(c)}{c.turno ? ` · ${c.turno}` : ''}</span>
           {c.urgente && <span className="is-urg">Urgente</span>}
-          {c.origen === 'web' && <span>Desde la web</span>}
+          <Origen c={c} />
         </div>
         <BotonIcono icono="x" etiqueta="Cerrar" className="ag-tar__x" onClick={onCerrar} />
       </header>

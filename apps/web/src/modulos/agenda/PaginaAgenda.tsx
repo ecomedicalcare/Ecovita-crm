@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu } from '@/kit';
@@ -22,6 +22,7 @@ import { exportarAnual } from './reporte/exportar';
 import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
 import { columnasDe } from './columnas';
+import { periodoDe, useFilasBarra } from './barra';
 import { diaCorto, etiquetaPeriodo, horarioDe, mover } from './util';
 import { Mes } from './vistas/Mes';
 import { Anio } from './vistas/Anio';
@@ -75,6 +76,14 @@ export function PaginaAgenda() {
   const abrirCierre = useCallback((p: api.PeriodoCierre, f: string, medico?: number) => { setCierreDe({ p, f, medico }); setCierreAb(true); }, []);
   const imprimirMedico = useCallback((m: number) => void imprimirCierreDirecto(fe, m, () => abrirCierre('dia', fe, m)), [fe, abrirCierre]);
   useCierreAuto(useCallback((f: string) => abrirCierre('dia', f), [abrirCierre]));
+  /** Impresora de la vista (Día, Semana, Mes y «Atendidas» de la Sala): el cierre de ese período, directo a la impresora. */
+  const imprimirVista = () => {
+    const p = periodoDe(vista), f0 = vista === 'sala' ? hoy : fe;
+    const [d, h] = p === 'dia' ? [f0, f0] : [ev.datos?.desde ?? f0, ev.datos?.hasta ?? f0];
+    void imprimirCierreDirecto(f0, 0, () => abrirCierre(p, f0), { p, desde: d, hasta: h, nombre: vista === 'sala' ? 'hoy' : etiquetaPeriodo(vista, fe, d, h) });
+  };
+  const barra = useRef<HTMLDivElement>(null);
+  useFilasBarra(barra);
   const [avisosAb, setAvisosAb] = useState(false);
   const [tvAb, setTvAb] = useState(false);
   const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
@@ -115,7 +124,7 @@ export function PaginaAgenda() {
       mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} />;
     if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} r={resAnio.datos} horarios={op.horarios} irDia={irDia} irMes={(m) => { setFecha(m); cambiarVista('month'); }} cambiarAnio={(dir) => setFecha(mover('year', fe, dir))} />;
     if (vista === 'list') return <Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} />;
-    if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} />;
+    if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} imprimir={imprimirVista} />;
     const h = horarioDe(fe, op.horarios);
     return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, irDia, imprimirMedico)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`}
       crear={op.perm.crear ? (d, h, m, dur) => setNueva({ fecha: d, hora: h, medico: m, prefill: dur ? { duracion_manual: String(dur) } : undefined }) : undefined}
@@ -134,16 +143,18 @@ export function PaginaAgenda() {
         </div>
       </header>
       {/* Dos franjas como el CRM: herramientas y búsqueda arriba; las vistas a todo el ancho debajo */}
-      <div className="ag-herr ck-vidrio">
-        <nav className="ag-herr__atajos" aria-label="Herramientas de la agenda">
+      <div className="ag-herr" ref={barra}>
+        <nav className="ag-herr__g ag-herr__atajos" aria-label="Herramientas de la agenda">
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
-          <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(({ week: 'semana', month: 'mes', year: 'anio' } as Record<string, api.PeriodoCierre>)[vista] ?? 'dia', vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
+          <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(periodoDe(vista), vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
           <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>
           <Boton variante="ghost" tamano="sm" icono="monitor" onClick={() => setTvAb(true)}>Pantalla TV</Boton>
         </nav>
-        <Filtros f={f} poner={poner} op={op} />
-        <ResumenVista vista={vista} fecha={vista === 'sala' ? hoy : fe} desde={ev.datos?.desde} hasta={ev.datos?.hasta} medico={f.medico} />
-        <BotonIcono icono="ellipsis" etiqueta="Más herramientas" onClick={(e) => mas(e.currentTarget)} />
+        <div className="ag-herr__g ag-herr__vista">
+          <ResumenVista vista={vista} fecha={vista === 'sala' ? hoy : fe} desde={ev.datos?.desde} hasta={ev.datos?.hasta} medico={f.medico} />
+          <BotonIcono icono="ellipsis" etiqueta="Más herramientas" onClick={(e) => mas(e.currentTarget)} />
+        </div>
+        <div className="ag-herr__g ag-herr__busca"><Filtros f={f} poner={poner} op={op} /></div>
       </div>
       <PestanasGoo className="ag-vistas" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
         activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
@@ -157,6 +168,7 @@ export function PaginaAgenda() {
             </div>
           )}
           <h2 className="ag-cal__per" aria-live="polite" hidden={vista === 'year'}>{vista === 'sala' ? `Sala de espera · ${diaCorto(hoy)}` : etiquetaPeriodo(vista, fe, ev.datos?.desde, ev.datos?.hasta)}</h2>
+          {['day', 'week', 'month'].includes(vista) && <BotonIcono className="ag-cal__impr" icono="printer" etiqueta={`Imprimir el cierre de caja de ${vista === 'day' ? 'este día' : vista === 'week' ? 'esta semana' : 'este mes'}`} onClick={imprimirVista} />}
         </div>
         {ev.error && !ev.datos ? <p className="hc-err" role="alert">{ev.error}</p> : cuerpo()}
         {vista !== 'year' && <Pie citas={citas} festivos={Object.keys(fest).length} foco={foco} fijo={fijo} setFoco={setFoco} setFijo={setFijo} cargando={ev.actualizando} />}

@@ -10,6 +10,8 @@ const origenes = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
   .filter(Boolean);
 
 export function middleware(req: NextRequest) {
+  // Rutas públicas (reservas de la página web): su CORS lo decide la propia ruta con WEB_RESERVA_ORIGENES
+  if (req.nextUrl.pathname.startsWith('/api/publico/')) return NextResponse.next();
   const origen = req.headers.get('origin');
   const permitido = origen && origenes.includes(origen) ? origen : null;
 

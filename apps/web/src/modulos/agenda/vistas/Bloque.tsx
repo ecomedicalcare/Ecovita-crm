@@ -1,4 +1,5 @@
 import type { CitaAgenda, MedicoAgenda } from '@ecovita/shared';
+import { Origen } from '../Origen';
 import { Icono } from '@/kit';
 import { colorDe, dinero, estudiosTxt, h12, nombreEstado, vis } from '../util';
 
@@ -44,7 +45,7 @@ export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, e
           <span className="ag-bloque__m">
             {meds.length > 0 && <span><Icono n="stethoscope" /> {meds.map((m) => m.nombre).join(', ')}</span>}
             {c.pagado ? <span className="is-pagado"><Icono n="wallet" /> {c.metodo_pago_nombre ?? 'Cobrada'}</span> : c.costo_final ? <span className="is-pend"><Icono n="hourglass" /> Por cobrar</span> : null}
-            <span><Icono n={c.origen === 'web' ? 'globe' : 'wrench'} /> {c.origen === 'web' ? 'Web' : 'Recepción'}</span>
+            <Origen c={c} />
             {c.estado === 'completada' && c.asiento_id && <span><Icono n="notebook" /> Asiento #{c.asiento_id}</span>}
           </span>
         </>

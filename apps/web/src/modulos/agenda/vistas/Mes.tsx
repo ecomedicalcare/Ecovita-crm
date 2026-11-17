@@ -1,4 +1,5 @@
 import type { CitaAgenda, HorarioDia } from '@ecovita/shared';
+import { Origen } from '../Origen';
 import { Icono } from '@/kit';
 import { NOMBRES_DIA, colorDe, diaIso, finMes, h12, horarioDe, mesLargo, nombreEstado, porDia, sumar, vis } from '../util';
 import { Burbujas, type MarcaMedico } from './Bloque';
@@ -37,7 +38,7 @@ export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDi
               {ls.slice(0, MAX).map((c) => (
                 <button key={c.id} type="button" className={`ag-chip${movible(c) ? ' is-movible' : ''}`} data-vis={vis(c)} data-cita={c.id} style={{ ['--k' as string]: colorDe(c) }}
                   onPointerDown={movible(c) ? (e) => arr.empezar(e, c) : undefined} onClick={(e) => { if (!arr.recienArrastro()) abrir(c, e.currentTarget); }} title={`${h12(c.hora)} · ${c.nombre} · ${nombreEstado(c)}`}>
-                  <span className="ag-chip__h">{c.hora ? h12(c.hora).replace(' a. m.', 'a').replace(' p. m.', 'p') : '—'}</span><span className="ag-chip__n">{c.nombre}</span><Burbujas c={c} marcas={marcas} />
+                  <span className="ag-chip__h">{c.hora ? h12(c.hora).replace(' a. m.', 'a').replace(' p. m.', 'p') : '—'}</span><span className="ag-chip__n">{c.nombre}</span>{c.origen === 'web' && <Origen c={c} corto />}<Burbujas c={c} marcas={marcas} />
                 </button>
               ))}
               {ls.length > MAX && <button type="button" className="ag-mes__mas" onClick={() => irDia(d)}>+{ls.length - MAX} más</button>}

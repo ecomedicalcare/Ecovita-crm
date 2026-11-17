@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { api } from '@/lib/api';
 import { toast } from '@/kit';
-import { cierre, claveCierre, type AutoCierre } from '../api';
+import { cierre, claveCierre, type AutoCierre, type PeriodoCierre } from '../api';
 import { imprimirCierre } from '../imprimir';
 
 /**
@@ -34,11 +34,13 @@ export function useCierreAuto(abrir: (f: string) => void) {
 
 /** La impresora de la vista «Médicos» (data-ag-cierre-imprimir del CRM): imprime el cierre del día de ese médico sin abrir
  *  el panel, con un aviso «Ver» que lo abre ya filtrado. */
-export async function imprimirCierreDirecto(f: string, medico: number, ver: () => void) {
+export async function imprimirCierreDirecto(f: string, medico: number, ver: () => void, per: { p: PeriodoCierre; desde: string; hasta: string; nombre: string } = { p: 'dia', desde: f, hasta: f, nombre: '' }) {
+  const fmt = (x: string) => x.split('-').reverse().join('/');
+  const cuando = per.nombre || (per.desde === per.hasta ? fmt(per.desde) : `${fmt(per.desde)} – ${fmt(per.hasta)}`);
   try {
-    const d = await cierre(claveCierre({ p: 'dia', f, desde: f, hasta: f, metodo: 0, medico, nombres: true, excluir: [] }));
-    if (!d.nTodos) return toast('info', `Ese médico no tiene cobros el ${f.split('-').reverse().join('/')}.`, { accion: { txt: 'Ver', fn: ver } });
+    const d = await cierre(claveCierre({ p: per.p, f, desde: per.desde, hasta: per.hasta, metodo: 0, medico, nombres: true, excluir: [] }));
+    if (!d.nTodos) return toast('info', medico ? `Ese médico no tiene cobros en ${cuando}.` : `No hay cobros en ${cuando}.`, { accion: { txt: 'Ver', fn: ver } });
     imprimirCierre(d, { carta: false, montos: true, detalle: true });
-    toast('info', `Imprimiendo el cierre de ${d.filtros.join(' · ') || 'este médico'} · ${f.split('-').reverse().join('/')}…`, { ms: 8000, accion: { txt: 'Ver', fn: ver } });
+    toast('info', `Imprimiendo el cierre de ${[cuando, ...d.filtros].join(' · ')}…`, { ms: 8000, accion: { txt: 'Ver', fn: ver } });
   } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo imprimir el cierre.'); }
 }

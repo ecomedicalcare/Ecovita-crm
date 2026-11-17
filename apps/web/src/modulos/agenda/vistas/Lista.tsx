@@ -1,5 +1,6 @@
 import type { CitaAgenda } from '@ecovita/shared';
-import { Boton, Icono, Vacio, hace } from '@/kit';
+import { Origen } from '../Origen';
+import { Boton, BotonIcono, Icono, Vacio, hace } from '@/kit';
 import { colorDe, diaLargo, dinero, estudiosTxt, h12, nombreEstado, porDia, vis } from '../util';
 
 /** Lista: las citas del rango agrupadas por día, con hora, paciente, estudios, médico, estado y monto. */
@@ -22,7 +23,7 @@ export function Lista({ citas, hoy, abrir, desde, hasta, rango }: {
               <li key={c.id} style={{ ['--k' as string]: colorDe(c), ['--i' as string]: Math.min(i, 12) }}>
                 <button type="button" className="ag-fila" data-vis={vis(c)} onClick={() => abrir(c)}>
                   <span className="ag-fila__h">{c.hora ? h12(c.hora) : 'Sin hora'}</span>
-                  <span className="ag-fila__t"><b>{c.nombre}</b><small>{estudiosTxt(c)}{c.medico_nombre ? ` · ${c.medico_nombre}` : ''}</small></span>
+                  <span className="ag-fila__t"><b>{c.nombre} <Origen c={c} /></b><small>{estudiosTxt(c)}{c.medico_nombre ? ` · ${c.medico_nombre}` : ''}</small></span>
                   <span className="ag-fila__m">{dinero(c.costo_final)}{c.pagado && <small><Icono n="badge-check" /> Cobrada</small>}</span>
                   <span className="ag-estado" style={{ ['--k' as string]: colorDe(c) }}>{nombreEstado(c)}</span>
                 </button>
@@ -36,8 +37,10 @@ export function Lista({ citas, hoy, abrir, desde, hasta, rango }: {
 }
 
 /** Sala de espera de hoy: por llegar → en sala → en atención → atendidas, con su acción y el tiempo de espera. */
-export function Sala({ citas, abrir, accion, puede }: {
+export function Sala({ citas, abrir, accion, puede, imprimir }: {
   citas: CitaAgenda[]; abrir: (c: CitaAgenda) => void; accion: (c: CitaAgenda, paso: 'llegada' | 'atencion' | 'llamar') => void; puede: boolean;
+  /** Impresora de «Atendidas»: el cierre de caja de hoy. */
+  imprimir?: () => void;
 }) {
   const activas = citas.filter((c) => ['pendiente', 'confirmada'].includes(c.estado));
   const cols: [string, string, string, CitaAgenda[]][] = [
@@ -50,13 +53,14 @@ export function Sala({ citas, abrir, accion, puede }: {
     <div className="ag-sala">
       {cols.map(([k, t, ico, ls]) => (
         <section key={k} className={`ag-sala__col is-${k}`}>
-          <h4><Icono n={ico} /> {t} <span className="ag-sala__n">{ls.length}</span></h4>
+          <h4><Icono n={ico} /> {t} <span className="ag-sala__n">{ls.length}</span>
+            {k === 'fin' && imprimir && <BotonIcono className="ag-sala__impr" icono="printer" etiqueta="Imprimir el cierre de caja de hoy" onClick={imprimir} />}</h4>
           {!ls.length && <p className="ag-sala__vacio">Nadie aquí.</p>}
           {ls.map((c, i) => (
             <article key={c.id} className="ag-sala__c" style={{ ['--k' as string]: colorDe(c), ['--i' as string]: i }}>
               <button type="button" className="ag-sala__t" onClick={() => abrir(c)}>
                 {c.turno && <span className="ag-turno">{c.turno}</span>}
-                <b>{c.nombre}</b>
+                <b>{c.nombre} <Origen c={c} corto /></b>
                 <small>{c.hora ? h12(c.hora) : 'Sin hora'} · {estudiosTxt(c)}</small>
                 {k === 'sala' && c.hora_llegada && <small className="ag-sala__esp"><Icono n="hourglass" /> Esperando {hace(c.hora_llegada).replace('hace ', '')}</small>}
                 {k === 'aten' && c.hora_inicio_atencion && <small className="ag-sala__esp"><Icono n="timer" /> Desde {hace(c.hora_inicio_atencion)}</small>}

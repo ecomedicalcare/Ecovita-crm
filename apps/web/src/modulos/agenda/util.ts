@@ -82,3 +82,8 @@ export const porDia = (citas: CitaAgenda[]) => {
   for (const c of citas) { const k = c.fecha.slice(0, 10); m.set(k, [...(m.get(k) ?? []), c]); }
   return m;
 };
+
+/** Origen de la cita como el CRM (origenBadge): «Web» si se agendó desde la página, «Admin» si la creó el personal. */
+export const esWeb = (c: { origen: string | null }) => c.origen === 'web';
+export const origenTxt = (c: { origen: string | null }) => (esWeb(c) ? 'Web' : 'Admin');
+export const origenIco = (c: { origen: string | null }) => (esWeb(c) ? 'globe' : 'wrench');

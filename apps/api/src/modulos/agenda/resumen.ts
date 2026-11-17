@@ -20,6 +20,7 @@ export async function resumen(desde: unknown, hasta: unknown, medico = 0): Promi
       count(*) FILTER (WHERE c.estado = 'pendiente')::int AS pendiente, count(*) FILTER (WHERE c.estado = 'confirmada')::int AS confirmada,
       count(*) FILTER (WHERE c.estado = 'completada')::int AS completada, count(*) FILTER (WHERE c.estado = 'cancelada')::int AS cancelada,
       count(*) FILTER (WHERE c.estado = 'no_show')::int AS no_show,
+      count(*) FILTER (WHERE c.origen = 'web')::int AS web, count(*) FILTER (WHERE coalesce(c.origen, 'admin') <> 'web')::int AS admin,
       coalesce(sum(c.costo_final) FILTER (WHERE ${VALIDAS}), 0) AS facturado, count(*) FILTER (WHERE ${VALIDAS} AND c.costo_final > 0)::int AS con_costo,
       coalesce(sum(coalesce(c.monto_pagado, c.costo_final)) FILTER (WHERE ${VALIDAS} AND c.pagado_at IS NOT NULL), 0) AS cobrado,
       count(*) FILTER (WHERE ${VALIDAS} AND c.pagado_at IS NOT NULL)::int AS cobradas,
@@ -42,6 +43,7 @@ export async function resumen(desde: unknown, hasta: unknown, medico = 0): Promi
   const facturado = N(t.facturado), con = N(t.con_costo);
   return {
     desde: d, hasta: h,
+    por_origen: { web: N(t.web), admin: N(t.admin) },
     por_estado: { pendiente: N(t.pendiente), confirmada: N(t.confirmada), completada: N(t.completada), cancelada: N(t.cancelada), no_show: N(t.no_show) },
     facturado, citas_con_costo: con, promedio: con ? Math.round((facturado / con) * 100) / 100 : 0,
     cobrado: N(t.cobrado), cobradas: N(t.cobradas), pendiente_cobro: N(t.pendiente_cobro), por_cobrar: N(t.por_cobrar), perdido: N(t.perdido),

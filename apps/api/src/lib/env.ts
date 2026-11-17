@@ -22,6 +22,9 @@ const esquema = z.object({
   TURNSTILE_SECRET_KEY: z.string().default(''),
   RECAPTCHA_SITE_KEY: z.string().default(''),
   RECAPTCHA_SECRET_KEY: z.string().default(''),
+  /** Reservas desde la página web (php/procesar-cita.php): dominios que pueden enviarlas (separados por coma) y página de «gracias» (SUCCESS_URL). */
+  WEB_RESERVA_ORIGENES: z.string().default(''),
+  WEB_RESERVA_EXITO: z.string().default(''),
   /** Respaldo del SMTP si Configuraciones › Correo no lo tiene (MAIL_* de config.php). */
   MAIL_HOST: z.string().default(''),
   MAIL_PORT: z.coerce.number().int().default(587),

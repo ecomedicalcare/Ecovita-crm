@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { Boton, Icono, nf } from '@/kit';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Boton, Icono, nf, usePopCentro } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveResumen, resumen } from './api';
 import { dinero, etiquetaPeriodo } from './util';
-import { inclinar } from './vistas/inclinar';
 
 /**
  * «Resumen» de la vista (el «Resumen del mes» 3D del CRM, agenda-mes3d.js, ahora de lo que estás mirando: el día, la
@@ -16,7 +16,7 @@ interface Props { vista: string; fecha: string; desde?: string; hasta?: string; 
 function Tarjeta({ i, ico, titulo, frente, reverso }: { i: number; ico: string; titulo: string; frente: React.ReactNode; reverso: React.ReactNode }) {
   const [vuelta, setVuelta] = useState(false);
   return (
-    <article className={`ag-rv__c${vuelta ? ' is-flip' : ''}`} style={{ ['--i' as string]: i }} {...inclinar}>
+    <article className={`ag-rv__c${vuelta ? ' is-flip' : ''}`} style={{ ['--i' as string]: i }}>
       <button type="button" className="ag-rv__giro" aria-pressed={vuelta} onClick={() => setVuelta(!vuelta)} aria-label={`${titulo}: ${vuelta ? 'ver el número' : 'qué significa'}`}>
         <div className="ag-rv__cara"><p className="ag-rv__h"><Icono n={ico} /> {titulo}<Icono n="rotate-3d" /></p>{frente}</div>
         <div className="ag-rv__cara is-reverso"><p className="ag-rv__h"><Icono n="info" /> {titulo}</p>{reverso}</div>
@@ -27,13 +27,13 @@ function Tarjeta({ i, ico, titulo, frente, reverso }: { i: number; ico: string; 
 
 export function ResumenVista({ vista, fecha, desde, hasta, medico }: Props) {
   const [ab, setAb] = useState(false);
-  const caja = useRef<HTMLDivElement>(null);
+  const { ancla: caja, panel } = usePopCentro<HTMLDivElement, HTMLDivElement>(ab);
   const [d, h] = vista === 'year' ? [`${fecha.slice(0, 4)}-01-01`, `${fecha.slice(0, 4)}-12-31`] : [desde || fecha, hasta || fecha];
   const clave = claveResumen(d, h, medico);
   const { datos: r, cargando } = useConsulta(clave, () => resumen(clave), { activa: ab, mantener: true, cadaMs: 60_000 });
   useEffect(() => {
     if (!ab) return;
-    const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) setAb(false); };
+    const fuera = (e: PointerEvent) => { const t = e.target as Node; if (!caja.current?.contains(t) && !panel.current?.contains(t)) setAb(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAb(false); };
     document.addEventListener('pointerdown', fuera); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', fuera); document.removeEventListener('keydown', esc); };
@@ -44,8 +44,8 @@ export function ResumenVista({ vista, fecha, desde, hasta, medico }: Props) {
   return (
     <div className="ag-pop ag-rv-caja" ref={caja}>
       <Boton variante={ab ? 'soft' : 'ghost'} icono="sparkles" aria-expanded={ab} aria-haspopup="dialog" onClick={() => setAb(!ab)}>Resumen</Boton>
-      {ab && (
-        <div className="ag-rv ck-card" role="dialog" aria-label="Resumen de la vista">
+      {ab && createPortal(
+        <div className="ag-rv" ref={panel} role="dialog" aria-label="Resumen de la vista">
           <header className="ag-rv__cab">
             <div><small>Resumen de la vista</small><b>{vista === 'sala' ? 'Hoy' : etiquetaPeriodo(vista === 'list' ? 'list' : vista === 'medicos' ? 'day' : vista, fecha, d, h)}</b></div>
             {cargando && <span className="ag-rv__carga" aria-label="Actualizando" />}
@@ -62,7 +62,8 @@ export function ResumenVista({ vista, fecha, desde, hasta, medico }: Props) {
               <Tarjeta i={1} ico="calendar-check" titulo="Citas"
                 frente={<><div className="ag-rv__est">
                   <span className="is-ok"><b>{nf(pe!.completada)}</b>Completadas</span><span className="is-can"><b>{nf(pe!.cancelada)}</b>Canceladas</span><span className="is-ns"><b>{nf(pe!.no_show)}</b>No vinieron</span>
-                </div><small>{nf(pe!.pendiente)} pendientes · {nf(pe!.confirmada)} confirmadas</small></>}
+                </div><small>{nf(pe!.pendiente)} pendientes · {nf(pe!.confirmada)} confirmadas</small>
+                  <small className="ag-rv__orig"><Icono n="globe" /> Web <b>{nf(r.por_origen.web)}</b> · <Icono n="wrench" /> Admin <b>{nf(r.por_origen.admin)}</b></small></>}
                 reverso={<p>{inas == null ? 'Todavía no hay citas cerradas en esta vista.' : <>De {cerradas} citas cerradas, <b>{inas}%</b> se cancelaron o no se presentaron (inasistencia).</>}</p>} />
               <Tarjeta i={2} ico="gem" titulo="Estudio más rentable"
                 frente={top ? <><strong className="ag-rv__n is-txt">{top.nombre}</strong><small>{dinero(top.ingreso)} · {top.n} {top.n === 1 ? "vez" : "veces"}</small>
@@ -74,7 +75,7 @@ export function ResumenVista({ vista, fecha, desde, hasta, medico }: Props) {
                 reverso={<p>El médico con más ingresos en esta vista y lo que deja, en promedio, cada cita con costo.</p>} />
             </div>
           )}
-        </div>
+        </div>, document.body,
       )}
     </div>
   );
