@@ -12,7 +12,7 @@ import { abrirEnvio, resumenEnvio } from './envio/util';
 const anillo = (pct: number, est: string) => (
   <span className={`dm-anillo is-${est}`} style={{ ['--p' as string]: `${pct}%` }} title={{ vigente: 'Vigente', pronto: 'Vence pronto', vencida: 'Vencida', anulada: 'Anulada' }[est]} />
 );
-export const ini = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]!.toUpperCase()).join('');
+export const ini = (n: string | null | undefined) => (n ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]!.toUpperCase()).join('');
 
 export function TablaDocs({ d, op, sel, setSel, editar, verPac }: { d: PaginaDocs<DocFila>; op: OpcionesDocs; sel: number[]; setSel: (s: number[]) => void; editar: (id: number) => void; verPac: (pid: number) => void }) {
   if (!d.items.length) return <Vacio icono="file-search" titulo="Sin documentos" detalle="Cambia los filtros o emite uno nuevo." />;

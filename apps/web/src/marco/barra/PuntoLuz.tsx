@@ -3,10 +3,10 @@ import { useEffect, useRef } from 'react';
 /**
  * El punto de luz de la marca Ecognia en el menú abierto. Con el menú colapsado el punto está sobre la E; al abrirse
  * (y al entrar al sistema) viaja como un destello fugaz hasta la «i»: sale de la E, recorre un arco con su estela,
- * destella al llegar y queda latiendo suave. Posiciones en unidades del logo (viewBox 0 12 159 40).
+ * destella al llegar y queda latiendo suave. Posiciones en unidades del logo (viewBox 0 12 159 46: incluye la cola de la «g»).
  * Con «reducir movimiento» o Movimiento apagado solo aparece en su lugar.
  */
-const VB = { x: 0, y: 12, w: 159, h: 40 };
+const VB = { x: 0, y: 12, w: 159, h: 46 };
 const DESDE = { x: 36.5, y: 18.5 };   // donde queda el punto sobre la E
 const HASTA = { x: 124.6, y: 19.0 };  // el punto de la «i»
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';

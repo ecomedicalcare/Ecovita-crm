@@ -26,7 +26,7 @@ export function Tabla({ d, perm, vista, ver, editar, estado, limpiar, filtrado }
   ]);
   return (
     <div className="vd-tabla" role="table">
-      <div className="vd-fila is-cab" role="row"><span>Medicamento</span><span>Principio activo</span><span>Presentación</span><span>Categoría</span><span>Posología sugerida</span><span className="c-num">Recetado · 90 d</span><span>Tipo</span><span /></div>
+      <div className="vd-fila is-cab" role="row"><span>Medicamento</span><span>Principio activo</span><span>Presentación</span><span>Categoría</span><span>Posología sugerida</span><span className="c-num">Recetado · 90 d</span><span>Tipo</span><span className="c-acc">Acciones</span></div>
       {d.items.map((m, i) => {
         const t = tipoMed(m), s = sig(m), pres = [m.concentracion, m.forma_farmaceutica].filter(Boolean).join(' · '), inc = m.falta.filter((x) => x !== 'contraindicaciones');
         return (

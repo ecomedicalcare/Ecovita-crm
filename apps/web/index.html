@@ -21,9 +21,11 @@
         will-change: transform; filter: drop-shadow(0 10px 30px rgba(45, 212, 191, .28)); }
       .eco-telon__nombre { position: absolute; left: 0; right: 0; top: calc(44% + 54px); text-align: center; color: #cfe9f2;
         font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .42em; text-indent: .42em; text-transform: uppercase; opacity: .82; }
-      /* Durante el telón no se ve la barra de desplazamiento del sistema: se pinta del color del telón (sin mover nada) */
-      html:has(#eco-telon.is-on) { background: #050d1a; scrollbar-color: #050d1a #050d1a; }
-      html:has(#eco-telon.is-on)::-webkit-scrollbar-track, html:has(#eco-telon.is-on)::-webkit-scrollbar-thumb { background: #050d1a !important; }
+      /* Durante el telón no hay barra de desplazamiento: su ancho se reserva con relleno del mismo fondo de la app
+         (--eco-sbw lo calcula telon.ts), así al abrirse no aparece ninguna franja oscura ni la página salta al final */
+      html:has(#eco-telon.is-on) { overflow: hidden; scrollbar-width: none; }
+      html:has(#eco-telon.is-on)::-webkit-scrollbar { display: none; }
+      html:has(#eco-telon.is-on) body { padding-right: var(--eco-sbw, 0px); }
       /* Pantallas de acceso: no se muestran hasta que llega su hoja de estilos */
       html.au-cargando #root { visibility: hidden; }
     </style>

@@ -92,3 +92,7 @@ html[data-theme="dark"] .eco-footer__logo.eco-solo-oscuro { border-radius: 0; bo
 @keyframes eco-luz-late { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35) drop-shadow(0 0 3px rgba(45, 212, 191, .9)); } }
 .crm-sidebar.collapsed:not(:hover) .eco-luz { display: none; }
 @media (prefers-reduced-motion: reduce) { .eco-luz__punto { animation: none; } }
+
+/* Marca Ecognia: caja más alta y sin recorte, para que el título y el punto de luz (que sube sobre la «i») se vean completos */
+.crm-sidebar .eco-marca--ecognia .crm-logo-box--expanded { overflow: visible; margin: 2px 0 8px; }
+.crm-sidebar .eco-marca--ecognia .crm-sidebar-logo { width: 100%; height: 100%; object-fit: contain; }
