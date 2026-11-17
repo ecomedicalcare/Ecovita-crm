@@ -1,0 +1,64 @@
+/**
+ * Documentos médicos: Recetas y Órdenes (indicaciones.php del CRM). Un documento por tipo, con su número, su PDF y su
+ * QR de validación. Ecognia los reparte en dos pantallas: Recetas (receta, general, reposo, dieta y tipos propios) y
+ * Órdenes (estudios de imagen, laboratorio y referimientos).
+ */
+export type AmbitoDoc = 'recetas' | 'ordenes';
+export interface TipoDoc {
+  clave: string; label: string; corto: string; ico: string; color: string; prefijo: string; simbolo: string; titulo: string;
+  ambito: AmbitoDoc; propia: boolean; emoji: string; texto: string;
+}
+export interface VigenciaDoc { dias: number; vence: string; restantes: number; pct: number; estado: 'vigente' | 'pronto' | 'vencida' | 'anulada' }
+export interface MedDoc {
+  vademecum_id?: number | null; nombre_medicamento: string; principio_activo?: string; concentracion?: string; forma_farmaceutica?: string;
+  es_controlado?: boolean; dosis: string; via_administracion?: string; frecuencia: string; duracion: string; cantidad_total?: string; instrucciones_esp?: string;
+}
+export interface SignosDoc { peso?: string; peso_u?: 'lb' | 'kg'; talla?: string; ta?: string; fc?: string; fr?: string; temp?: string; spo2?: string }
+export interface DocFila {
+  id: number; numero: string; tipo: string; fecha: string; estado: string; impresa: number; vig: VigenciaDoc; diagnostico: string | null; grupo: string | null;
+  paciente: { id: number; nombre: string; cedula: string; edad: number | null }; medico: string; n_meds: number; controlado: boolean; resumen: string;
+}
+export interface PacienteDocsFila {
+  id: number; nombre: string; cedula: string; sexo: string | null; edad: number | null; total: number; vigentes: number; conteos: Record<string, number>;
+  ultima: string; ultimo: { id: number; tipo: string; numero: string; medico: string };
+}
+export interface PaginaDocs<T> { items: T[]; total: number; page: number; pages: number; desde_n: number; hasta_n: number }
+export interface ResumenDocs {
+  mes: number; mes_por_tipo: Record<string, number>; total: number; hoy: number; semana: number; pacientes_mes: number; controlados_mes: number;
+  vigencia: { vigentes: number; pronto: number; vencidas: number; anuladas: number };
+  serie: { labels: string[]; series: Record<string, number[]> }; top_meds: { n: string; c: number }[];
+}
+export interface ExpedienteDocs {
+  paciente: { id: number; nombre: string; cedula: string; sexo: string | null; edad: number | null; telefono: string; seguro: string | null; expediente: string | null };
+  conteos: Record<string, number>;
+  docs: (Omit<DocFila, 'paciente' | 'n_meds' | 'controlado' | 'resumen'> & { lineas: string[]; n_lineas: number; meds: { n: string; pos: string; ctrl: boolean }[] })[];
+}
+export interface DocEditar {
+  id: number; numero: string; tipo: string; estado: string; paciente_id: number; paciente: string; cedula: string; edad: number | null;
+  medico_id: number | null; medico: string; fecha_emision: string; cuerpo: string; diagnostico: string | null; signos: SignosDoc | null; medicamentos: MedDoc[]; vig: VigenciaDoc;
+}
+export interface OpcionesDocs {
+  tipos: TipoDoc[]; medicos: { id: number; nombre: string; especialidad: string | null }[]; medicoDef: number | null; hoy: string;
+  perm: { crear: boolean; editar: boolean; eliminar: boolean; imprimir: boolean; restaurar: boolean };
+  opc: { maxMeds: number; pideDx: boolean; alertaCtrl: boolean; instr: string; vigencia: number };
+}
+export interface MedVademecum {
+  id: number; nombre_comercial: string; principio_activo: string | null; concentracion: string | null; forma_farmaceutica: string | null; categoria: string | null;
+  dosis_usual: string | null; es_controlado: boolean; via_usual: string | null; frecuencia_usual: string | null; duracion_usual: string | null;
+}
+/** Todo lo que pinta el PDF (indicaciones-pdf.php): el documento, el paciente, el médico y el centro. */
+export interface PdfDoc {
+  id: number; numero: string; tipo: string; T: TipoDoc; estado: string; fecha_emision: string; cuerpo: string; diagnostico: string | null; signos: SignosDoc | null;
+  vig: VigenciaDoc; qr: string; medicamentos: MedDoc[];
+  paciente: { nombre: string; edad: number | null; sexo: string | null; cedula: string; pasaporte: string; telefono: string; ars: string; poliza: string };
+  medico: { nombre: string; sexo: string; especialidad: string; subespecialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null; sello_forma: string };
+  centro: { nombre: string; especialidad: string; direccion: string; telefono: string; whatsapp: string; email: string; rnc: string; logo: string | null; sello: string | null; sello_mm: number };
+  cfg: { formato: 'carta' | 'media' | 'a5'; marca_agua: boolean; marca_alpha: number; firma: boolean; sello: boolean; logo: boolean;
+    firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
+}
+/** Validación pública del QR (validar-indicacion.php): lo mismo que muestra el CRM. */
+export interface ValidacionDoc {
+  valido: boolean; motivo: string | null; numero: string; titulo: string; color: string; simbolo: string; fecha: string; vence: string; estado: string; vig: VigenciaDoc;
+  paciente: { nombre: string; edad: number | null; cedula: string }; medico: { nombre: string; especialidad: string; exequatur: string };
+  cuerpo: string; meds: { n: string; pos: string }[]; centro: string; pdf: boolean;
+}

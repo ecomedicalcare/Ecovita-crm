@@ -1,0 +1,117 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { DocEditar, OpcionesDocs } from '@ecovita/shared';
+import { Alternar, Boton, Icono, Modal, confirmar, toast } from '@/kit';
+import { abrirPdf, documento, enviar, tipoDe, type Ambito } from '../api';
+import { Base, type Pac } from './Base';
+import { Indicacion } from './Indicacion';
+import { Receta } from './Receta';
+import './emitir.css';
+import { SIGNOS0, nuevoMed, signosLimpios, type Med, type Signos } from './estado';
+
+/**
+ * «Nueva receta / Nueva orden» y «Editar» (Modal de indicaciones.js). En Recetas: modo Receta (medicamentos) o
+ * Indicación (general, reposo, dieta y los propios); en Órdenes: Estudios, Laboratorio y Referimientos. Todo lo que
+ * tenga contenido se emite junto (un PDF por documento). Pregunta antes de cerrar con cambios, si falta el diagnóstico
+ * (cuando Configuraciones lo pide) y si la receta lleva controlados.
+ */
+export interface PedidoEmitir { modo?: 'receta' | 'indicacion'; tipo?: string; pac?: Pac; editar?: number }
+interface Props { ambito: Ambito; op: OpcionesDocs; pedido: PedidoEmitir | null; onCerrar: () => void; alPapelera?: (d: DocEditar) => void }
+
+export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera }: Props) {
+  const tiposInd = useMemo(() => op.tipos.filter((t) => t.ambito === ambito && t.clave !== 'receta'), [op, ambito]);
+  const [modo, setModo] = useState<'receta' | 'indicacion'>('indicacion');
+  const [edit, setEdit] = useState<DocEditar | null>(null);
+  const [pac, setPac] = useState<Pac | null>(null);
+  const [med, setMed] = useState<number | null>(null);
+  const [fecha, setFecha] = useState(op.hoy);
+  const [dx, setDx] = useState(''); const [sv, setSv] = useState<Signos>(SIGNOS0); const [verSv, setVerSv] = useState(false);
+  const [actual, setActual] = useState(tiposInd[0]?.clave ?? 'general');
+  const [textos, setTextos] = useState<Record<string, string>>({});
+  const [meds, setMeds] = useState<Med[]>([]);
+  const [sucio, setSucio] = useState(false); const [ocupado, setOcupado] = useState(false);
+  const [invalidos, setInvalidos] = useState<Record<string, string[]>>({});
+
+  useEffect(() => {
+    if (!pedido) return;
+    setEdit(null); setPac(pedido.pac ?? null); setMed(op.medicoDef); setFecha(op.hoy); setDx(''); setSv(SIGNOS0); setVerSv(false); setTextos({}); setMeds([]); setInvalidos({});
+    setActual(pedido.tipo && tiposInd.some((t) => t.clave === pedido.tipo) ? pedido.tipo : tiposInd[0]?.clave ?? 'general');
+    setModo(ambito === 'ordenes' ? 'indicacion' : pedido.modo ?? 'receta');
+    if (pedido.editar) void documento(pedido.editar).then((d) => {
+      setEdit(d); setPac({ id: d.paciente_id, nombre: d.paciente, cedula: d.cedula, edad: d.edad }); setMed(d.medico_id); setFecha(d.fecha_emision); setDx(d.diagnostico ?? '');
+      if (d.signos && Object.keys(d.signos).length) { setSv({ ...SIGNOS0, ...(d.signos as Partial<Signos>) }); setVerSv(true); }
+      setMeds(d.medicamentos.map((m) => nuevoMed({ ...m, vademecum_id: m.vademecum_id ?? null, es_controlado: !!m.es_controlado } as Partial<Med>)));
+      if (d.tipo === 'receta') setModo('receta'); else { setTextos({ [d.tipo]: d.cuerpo }); setActual(d.tipo); setModo('indicacion'); }
+    }).catch((e: Error) => { toast('error', e.message); onCerrar(); });
+    setSucio(false);
+  }, [pedido]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const conTexto = tiposInd.filter((t) => (textos[t.clave] ?? '').trim()).map((t) => t.clave);
+  const sale = edit ? [edit.tipo] : [...conTexto, ...(meds.length ? ['receta'] : [])];
+  const tocar = <T,>(f: (v: T) => void) => (v: T) => { f(v); setSucio(true); };
+
+  const antesDeCerrar = async () => (!sucio || (!sale.length && !edit) ? true : (await confirmar({ title: '¿Cerrar sin guardar?', text: 'Se perderá lo que escribiste en este formulario.', confirmButtonText: 'Cerrar sin guardar', confirmButtonColor: '#dc2626' })).isConfirmed);
+
+  const validar = () => {
+    if (!pac) return toast('warn', 'Elige el paciente.'), false;
+    if (!med) return toast('warn', 'Elige el médico que firma.'), false;
+    if (!fecha) return toast('warn', 'Indica la fecha de emisión.'), false;
+    const malos: Record<string, string[]> = {};
+    for (const m of meds) { const f = (['dosis', 'frecuencia', 'duracion'] as const).filter((k) => !m[k].trim()); if (f.length) malos[m._k] = f; }
+    setInvalidos(malos);
+    const primero = meds.find((m) => malos[m._k]);
+    if (primero) { setModo('receta'); toast('warn', `«${primero.nombre_medicamento}» necesita ${malos[primero._k]!.join(', ').replace('duracion', 'duración')}.`); return false; }
+    return true;
+  };
+
+  const guardar = async () => {
+    if (!validar()) return;
+    if (op.opc.pideDx && !dx.trim() && !(await confirmar({ title: 'Sin diagnóstico', html: 'No escribiste el <b>diagnóstico</b>. ¿Emitir de todos modos?', confirmButtonText: 'Sí, emitir', cancelButtonText: 'Escribirlo' })).isConfirmed) return;
+    const base = { paciente_id: pac!.id, medico_id: med, fecha_emision: fecha, diagnostico: dx.trim(), signos: signosLimpios(sv) };
+    const medicamentos = meds.map(({ _k: _x, dosis_usual: _d, ...m }) => m);
+    setOcupado(true);
+    try {
+      if (edit) {
+        const cuerpo = (textos[edit.tipo] ?? '').trim();
+        if (edit.tipo === 'receta' && !meds.length) return void toast('warn', 'Una receta necesita al menos un medicamento.');
+        if (!['receta', 'general'].includes(edit.tipo) && cuerpo.length < 3) return void toast('warn', 'La indicación está vacía.');
+        const r = await enviar('editar', { ...base, id: edit.id, cuerpo, medicamentos });
+        setSucio(false); onCerrar();
+        toast('ok', r.msg, { accion: { txt: 'Ver PDF', fn: () => void abrirPdf([edit.id]) } });
+        return;
+      }
+      if (!sale.length) return void toast('warn', 'No hay nada que emitir: escribe una indicación o agrega un medicamento.');
+      if (meds.some((m) => m.es_controlado) && !(await confirmar({ title: 'Incluye medicamentos controlados', html: 'La receta lleva uno o más <b>medicamentos controlados</b>. ¿Emitirla?', confirmButtonText: 'Sí, emitir', confirmButtonColor: '#e11d48' })).isConfirmed) return;
+      const r = await enviar<{ msg: string; docs: { id: number; numero: string; tipo: string }[] }>('emitir', { ...base, docs: conTexto.map((k) => ({ tipo: k, cuerpo: textos[k]!.trim() })), medicamentos });
+      setSucio(false); onCerrar();
+      const lista = r.docs.map((d) => { const t = tipoDe(op.tipos, d.tipo); return `<div class="dm-ok" style="--k:${t.color}"><span class="dm-ok__sym">${t.simbolo}</span><div><b>${t.titulo}</b><small>${d.numero}</small></div></div>`; }).join('');
+      const v = await confirmar({ icon: 'success', title: r.docs.length > 1 ? `${r.docs.length} documentos emitidos` : 'Documento emitido', html: `<div class="dm-ok-lista">${lista}</div>`,
+        confirmButtonText: op.perm.imprimir ? 'Ver los PDF' : 'Listo', cancelButtonText: 'Listo', showCancelButton: op.perm.imprimir, confirmButtonColor: 'var(--ck-acc)' });
+      if (v.isConfirmed && op.perm.imprimir) void abrirPdf(r.docs.map((d) => d.id));
+    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo guardar.'); } finally { setOcupado(false); }
+  };
+
+  const acc = modo === 'receta' ? '#e11d48' : ambito === 'ordenes' ? '#4f46e5' : '#2563eb';
+  const titulo = edit ? `Editar ${tipoDe(op.tipos, edit.tipo).label.toLowerCase()} · ${edit.numero}` : ambito === 'ordenes' ? 'Nueva orden' : modo === 'receta' ? 'Nueva receta' : 'Nueva indicación';
+  return (
+    <Modal abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} titulo={titulo} icono={modo === 'receta' ? 'pill' : ambito === 'ordenes' ? 'flask-conical' : 'clipboard-plus'} acento={acc} tamano="lg"
+      subtitulo={modo === 'receta' ? 'Los medicamentos salen en un PDF de receta (Tx), aparte de las indicaciones.' : 'Cada pestaña con contenido se emite como un documento con su propio PDF.'}
+      pie={<div className="dm-pie">
+        <div className="dm-pie__res">{edit ? <><Icono n="pencil" /> Editando <b>{edit.numero}</b></> : sale.length ? <><span>Se emitirá{sale.length > 1 ? 'n' : ''} <b>{sale.length}</b> PDF:</span>
+          {sale.map((k) => { const t = tipoDe(op.tipos, k); return <span key={k} className="dm-tag" style={{ ['--k' as string]: t.color }}><Icono n={t.ico} /> {t.label}</span>; })}</> : <span className="ck-muted"><Icono n="info" /> Escribe una indicación o agrega un medicamento.</span>}</div>
+        <div className="dm-pie__acts">
+          {edit && op.perm.eliminar && alPapelera && <Boton variante="danger-ghost" icono="trash-2" onClick={() => alPapelera(edit)}>Papelera</Boton>}
+          <Boton variante="ghost" onClick={() => void antesDeCerrar().then((ok) => ok && onCerrar())}>Cancelar</Boton>
+          <Boton variante="primary" icono="send" ocupado={ocupado} onClick={() => void guardar()}>{edit ? 'Guardar cambios' : sale.length > 1 ? `Emitir ${sale.length} documentos` : 'Emitir'}</Boton>
+        </div></div>}>
+      {ambito === 'recetas' && (!edit || edit.tipo === 'general') && (
+        <Alternar etiqueta="Qué vas a emitir" valor={modo} onCambiar={(v) => setModo(v as 'receta' | 'indicacion')}
+          opciones={[{ valor: 'receta', etiqueta: `Receta (Tx)${meds.length ? ` · ${meds.length}` : ''}` }, { valor: 'indicacion', etiqueta: `Indicaciones${conTexto.length ? ` · ${conTexto.length}` : ''}` }]} />
+      )}
+      <Base op={op} pac={pac} setPac={tocar(setPac)} med={med} setMed={tocar(setMed)} fecha={fecha} setFecha={tocar(setFecha)} dx={dx} setDx={tocar(setDx)} sv={sv} setSv={tocar(setSv)} verSv={verSv} setVerSv={setVerSv} />
+      {modo === 'receta' ? <Receta meds={meds} setMeds={tocar(setMeds)} max={op.opc.maxMeds} alertaCtrl={op.opc.alertaCtrl} avisar={(t, m) => toast(t, m)} invalidos={invalidos} />
+        : <Indicacion tipos={edit ? tiposInd.filter((t) => t.clave === edit.tipo) : tiposInd} actual={actual} setActual={setActual} textos={textos} instr={op.opc.instr}
+          setTexto={(k, t) => { setTextos((x) => ({ ...x, [k]: t })); setSucio(true); }} soloUno={!!edit} />}
+      {edit?.tipo === 'general' && modo === 'indicacion' && meds.length > 0 && <p className="ck-hint">Este documento también lleva {meds.length} medicamento{meds.length === 1 ? '' : 's'}: edítalos en «Receta».</p>}
+    </Modal>
+  );
+}

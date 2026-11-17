@@ -5,6 +5,7 @@ import * as pac from './pacientes/api';
 import * as med from './medicos/api';
 import * as hc from './historia/api';
 import * as ag from './agenda/api';
+import * as dm from './docmed/api';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -102,6 +103,22 @@ export const MODULOS: Modulo[] = [
     permiso: 'puede_ver_citas',
     datos: () => { precargar(ag.CLAVE_OPCIONES, ag.opciones); precargar(ag.CLAVE_KPIS, ag.kpis); },
     Pagina: cargar(() => import('./agenda/PaginaAgenda'), 'PaginaAgenda'),
+  },
+  {
+    // Recetas (indicaciones.php · receta, general, reposo, dieta y tipos propios) con el mismo PDF del CRM
+    clave: 'recetas',
+    ruta: '/recetas',
+    permiso: 'puede_ver_indicaciones',
+    datos: () => precargar(dm.CLAVE_OPC, dm.opciones),
+    Pagina: cargar(() => import('./docmed/PaginaDocs'), 'PaginaRecetas'),
+  },
+  {
+    // Órdenes y referimientos (indicaciones.php · estudios de imagen, laboratorio e interconsultas)
+    clave: 'ordenes',
+    ruta: '/ordenes',
+    permiso: 'puede_ver_indicaciones',
+    datos: () => precargar(dm.CLAVE_OPC, dm.opciones),
+    Pagina: cargar(() => import('./docmed/PaginaDocs'), 'PaginaOrdenes'),
   },
   {
     // Tareas (tareas.php): calendario «Época» Año ↔ Mes ↔ Semana ↔ Día con zoom continuo y arrastre

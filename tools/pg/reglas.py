@@ -111,7 +111,7 @@ NOMBRE = {
     'paciente_id': 'pacientes', 'patient_id': 'pacientes', 'empresa_id': 'empresas', 'historia_clinica_id': 'historia_clinica',
     'historia_id': 'historia_clinica', 'consulta_id': 'hc_consultas', 'cita_id': 'citas', 'evaluacion_id': 'evaluaciones_medicas',
     'nota_id': 'notas_evolucion', 'certificado_id': 'certificados_medicos', 'indicacion_id': 'indicaciones_medicas', 'receta_id': 'recetas_medicas',
-    'vademecum_id': 'vademecum', 'template_id': 'legal_document_templates', 'doc_id': 'legal_documents_signed', 'informe_id': 'pacs_informes',
+    'vademecum_id': 'medicamentos', 'template_id': 'legal_document_templates', 'doc_id': 'legal_documents_signed', 'informe_id': 'pacs_informes',
     'item_id': 'items', 'factura_id': 'facturas', 'caja_sesion_id': 'caja_sesiones', 'ncf_tipo_id': 'ncf_tipos', 'ncf_secuencia_id': 'ncf_secuencias',
     'metodo_pago_id': 'contab_tipos_pago', 'tipo_pago_id': 'contab_tipos_pago', 'asiento_id': 'contab_asientos', 'cierre_asiento_id': 'contab_asientos',
     'apertura_asiento_id': 'contab_asientos', 'concepto_id': 'contab_conceptos', 'centro_costo_id': 'contab_centros_costo', 'diario_id': 'contab_diarios',
