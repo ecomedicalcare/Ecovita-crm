@@ -6,6 +6,7 @@ import * as med from './medicos/api';
 import * as hc from './historia/api';
 import * as ag from './agenda/api';
 import * as dm from './docmed/api';
+import * as vd from './vademecum/api';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -119,6 +120,14 @@ export const MODULOS: Modulo[] = [
     permiso: 'puede_ver_indicaciones',
     datos: () => precargar(dm.CLAVE_OPC, dm.opciones),
     Pagina: cargar(() => import('./docmed/PaginaDocs'), 'PaginaOrdenes'),
+  },
+  {
+    // Vademécum (vademecum.php): catálogo de medicamentos con posología sugerida, uso real, importar y Excel
+    clave: 'vademecum',
+    ruta: '/vademecum',
+    permiso: 'puede_ver_vademecum',
+    datos: () => { precargar(vd.CLAVE_RES, vd.resumen); precargar(vd.CLAVE_PERM, vd.permisos); },
+    Pagina: cargar(() => import('./vademecum/PaginaVademecum'), 'PaginaVademecum'),
   },
   {
     // Tareas (tareas.php): calendario «Época» Año ↔ Mes ↔ Semana ↔ Día con zoom continuo y arrastre
