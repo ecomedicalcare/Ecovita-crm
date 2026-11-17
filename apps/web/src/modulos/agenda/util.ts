@@ -87,3 +87,12 @@ export const porDia = (citas: CitaAgenda[]) => {
 export const esWeb = (c: { origen: string | null }) => c.origen === 'web';
 export const origenTxt = (c: { origen: string | null }) => (esWeb(c) ? 'Web' : 'Admin');
 export const origenIco = (c: { origen: string | null }) => (esWeb(c) ? 'globe' : 'wrench');
+
+/** «Lunes, 16 de noviembre de 2026» (la fecha del encabezado de agenda.php). */
+export function fechaLargaHoy(f: string) {
+  const d = new Date(`${f}T12:00:00Z`);
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const dia = DIAS[d.getUTCDay()]!;
+  return `${dia[0]!.toUpperCase()}${dia.slice(1)}, ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
+}

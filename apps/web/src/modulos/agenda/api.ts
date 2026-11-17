@@ -81,11 +81,13 @@ export const ticket = (id: number) => api<Ticket>(`${B}ticket?id=${id}`);
 export type PeriodoCierre = 'dia' | 'semana' | 'mes' | 'anio' | 'rango';
 export interface FiltroCierre { p: PeriodoCierre; f: string; desde: string; hasta: string; metodo: number; medico: number; nombres: boolean; excluir: number[] }
 export interface Cierre {
+  /** Quien imprime el cierre (sale en el recibo, como el CRM). */
+  quien: string;
   p: PeriodoCierre; desde: string; hasta: string; etiqueta: string; titulo: string; filtros: string[]; porMes: boolean; nombres: boolean;
   total: number; n: number; nTodos: number; pacientes: number; mejor: { k: string; n: number; total: number } | null;
   metodos: { nombre: string; id: number; n: number; pac: number; total: number; bancos: { nombre: string; n: number; pac: number; total: number }[] }[];
   serie: { k: string; n: number; total: number }[];
-  cobros: { id: number; nombre: string | null; metodo: string; banco: string; monto: number; f: string; entra: boolean }[];
+  cobros: { id: number; nombre: string | null; metodo: string; banco: string; monto: number; f: string; entra: boolean; pac: number }[];
   papel: Papel; anterior: number; auto: AutoCierre;
 }
 export interface AutoCierre { activo: boolean; hora: string; montos: boolean; configurar: boolean }

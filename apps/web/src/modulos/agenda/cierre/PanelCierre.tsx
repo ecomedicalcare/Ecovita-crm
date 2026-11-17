@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Panel, PestanasGoo, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_METODOS, cierre, claveCierre, metodosPago, type Cierre, type FiltroCierre, type PeriodoCierre } from '../api';
-import { cuerpoCierre, documento, imprimirCierre } from '../imprimir';
+import { imprimirCierre } from '../imprimir';
+import { PAPEL_MM, documentoCierre, guardarOpc, opcGuardadas } from './recibo';
 import { dinero, sumar, sumarMes } from '../util';
 import { Automatico, Filtros, type Formato } from './Opciones';
 import { Elegir, Kpis, Metodos, Serie } from './Resumen';
@@ -42,20 +43,29 @@ function textoResumen(d: Cierre, montos: boolean) {
 
 export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
   const [f, setF] = useState<FiltroCierre>(() => ({ p: 'dia', f: op.hoy, desde: op.hoy, hasta: op.hoy, metodo: 0, medico: 0, nombres: true, excluir: [] }));
-  const [fmt, setFmtS] = useState<Formato>({ montos: true, detalle: true, carta: false, elegir: false });
-  const setFmt = (c: Partial<Formato>) => setFmtS((a) => ({ ...a, ...c }));
+  const [fmt, setFmtS] = useState<Formato>(() => ({ ...opcGuardadas(), elegir: false }));
+  const setFmt = (c: Partial<Formato>) => setFmtS((a) => { const n = { ...a, ...c }; guardarOpc({ formato: n.formato, montos: n.montos, detalle: n.detalle }); return n; });
   useEffect(() => { if (abierto && inicio) setF((a) => ({ ...a, p: inicio.p, f: inicio.f, desde: inicio.f, hasta: inicio.f, medico: inicio.medico ?? 0, excluir: [] })); }, [abierto, inicio]);
   const poner = (c: Partial<FiltroCierre>) => setF((a) => ({ ...a, excluir: [], ...c }));
   const clave = claveCierre(fmt.elegir ? f : { ...f, excluir: [] });
   const { datos, error, cargando } = useConsulta(clave, () => cierre(clave), { activa: abierto, mantener: true });
   const mp = useConsulta(CLAVE_METODOS, metodosPago, { activa: abierto, frescoMs: 60_000 });
-  const opc = { carta: fmt.carta, montos: fmt.montos, detalle: fmt.detalle };
-  const doc = useMemo(() => (datos ? documento(datos.titulo, cuerpoCierre(datos, opc), datos.papel.ancho, fmt.carta, true) : ''), [datos, fmt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opc = { formato: fmt.formato, montos: fmt.montos, detalle: fmt.detalle };
+  const doc = useMemo(() => (datos ? documentoCierre(datos, opc) : ''), [datos, fmt]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Vista previa al tamaño real del papel (ticket 58/80 mm, media carta o carta), escalada para caber en el panel
+  const mmPapel = fmt.formato === 'ticket' ? (datos?.papel.ancho ?? 80) : PAPEL_MM[fmt.formato];
+  const caja = useRef<HTMLDivElement>(null);
+  const [esc, setEsc] = useState(1);
+  useLayoutEffect(() => {
+    const el = caja.current; if (!el) return;
+    const medir = () => setEsc(Math.min(1, (el.clientWidth - 24) / (mmPapel * 3.7795)));
+    medir(); const ro = new ResizeObserver(medir); ro.observe(el); return () => ro.disconnect();
+  }, [mmPapel, abierto]);
   const copiar = async () => {
     if (!datos) return;
     try { await navigator.clipboard.writeText(textoResumen(datos, fmt.montos)); toast('ok', 'Resumen copiado: pégalo en WhatsApp.'); } catch { toast('error', 'No se pudo copiar.'); }
   };
-  const abrirAparte = () => { const w = window.open('', '_blank'); if (w) { w.document.write(doc); w.document.close(); } };
+  const abrirAparte = () => { const w = window.open('', '_blank'); if (w && datos) { w.document.write(documentoCierre(datos, opc, true)); w.document.close(); } };
   const entrar = (k: string) => poner(k.length === 7 ? { p: 'mes', f: `${k}-01` } : { p: 'dia', f: k });
 
   return (
@@ -93,9 +103,10 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
             <Automatico auto={datos.auto} />
           </>)}
         </div>
-        <div className="ag-cz__prev">
-          <p className="ag-cz__prev-t"><Icono n="eye" /> Vista previa · {fmt.carta ? 'carta' : `ticket ${datos?.papel.ancho ?? 80} mm`}</p>
-          <div className={`ag-cz__papel${fmt.carta ? ' is-carta' : ''}`} key={clave + String(fmt.carta)}>
+        <div className="ag-cz__prev" ref={caja}>
+          <p className="ag-cz__prev-t"><Icono n="eye" /> Vista previa · {fmt.formato === 'carta' ? 'carta (8½ × 11)' : fmt.formato === 'media' ? 'media carta (5½ × 8½)' : `ticket ${datos?.papel.ancho ?? 80} mm`}</p>
+          <div className={`ag-cz__papel is-${fmt.formato}`} key={clave + fmt.formato}
+            style={{ ['--papel' as string]: `${mmPapel}mm`, ['--esc' as string]: esc, ['--alto' as string]: fmt.formato === 'ticket' ? 'auto' : `${(fmt.formato === 'carta' ? 279.4 : 215.9)}mm` }}>
             {doc ? <iframe title="Vista previa del recibo de cierre" srcDoc={doc} /> : <div className="eco-esqueleto"><i /><i /></div>}
           </div>
         </div>

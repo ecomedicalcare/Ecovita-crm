@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu } from '@/kit';
 import { CompartirTv } from './tv/CompartirTv';
+import { ModalExportar } from './reporte/ModalExportar';
 import { useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
 import { ejecutar, moverCita } from './acciones';
@@ -23,7 +24,7 @@ import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
 import { columnasDe } from './columnas';
 import { periodoDe, useFilasBarra } from './barra';
-import { diaCorto, etiquetaPeriodo, horarioDe, mover } from './util';
+import { diaCorto, etiquetaPeriodo, fechaLargaHoy, horarioDe, mover } from './util';
 import { Mes } from './vistas/Mes';
 import { Anio } from './vistas/Anio';
 import { marcasMedicos } from './vistas/Bloque';
@@ -86,6 +87,7 @@ export function PaginaAgenda() {
   useFilasBarra(barra);
   const [avisosAb, setAvisosAb] = useState(false);
   const [tvAb, setTvAb] = useState(false);
+  const [expAb, setExpAb] = useState(false);
   const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
     irRegistro: (id) => navegar(`/pacientes/nuevo?cita=${id}`), editar: (id) => { setSel(null); setNueva({ id }); }, cerrar: () => setSel(null), cobrar: setCobro,
   }), [navegar]);
@@ -115,7 +117,7 @@ export function PaginaAgenda() {
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', fn: () => navegar('/tareas') },
     '-',
     { ico: 'calendar-range', txt: 'Reporte anual offline', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
-    { ico: 'download', txt: 'Exportar o imprimir', href: api.enCrm.agenda(), target: '_blank' },
+    { ico: 'download', txt: 'Exportar o imprimir', fn: () => setExpAb(true) },
   ]);
 
   const cuerpo = () => {
@@ -133,14 +135,14 @@ export function PaginaAgenda() {
 
   return (
     <div className="ck-page ag-page" style={{ padding: 0, minHeight: 0 }}>
+      {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea (como agenda.php); los KPIs debajo */}
       <header className="ck-header ag-cabeza">
-        <div>
+        <div className="ag-cabeza__linea">
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="calendar" /></span> Agenda</h1>
-          <Franja k={k} sigue={k?.sigue ?? null} />
+          <span className="ag-cabeza__fecha"><Icono n="calendar-days" /> {fechaLargaHoy(hoy)}</span>
+          {op?.perm.crear && <Boton variante="primary" className="ag-cabeza__nueva" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>}
         </div>
-        <div className="ck-actions">
-          {op?.perm.crear && <Boton variante="primary" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>}
-        </div>
+        <Franja k={k} sigue={k?.sigue ?? null} />
       </header>
       {/* Dos franjas como el CRM: herramientas y búsqueda arriba; las vistas a todo el ancho debajo */}
       <div className="ag-herr" ref={barra}>
@@ -185,6 +187,8 @@ export function PaginaAgenda() {
       {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
       {op?.perm.eliminar && <Zafacon />}
       {op?.perm.tareas && <AvisoTareas />}
+      <ModalExportar abierto={expAb} onCerrar={() => setExpAb(false)} f={f} op={op} vista={VISTAS.find((x) => x[0] === vista)?.[1] ?? ''}
+        desde={vista === 'sala' ? hoy : ev.datos?.desde ?? fe} hasta={vista === 'sala' ? hoy : ev.datos?.hasta ?? fe} />
       <CompartirTv abierto={tvAb} onCerrar={() => setTvAb(false)} puedeLlamar={!!op && (op.perm.cambiarEstado || op.perm.configurar)} />
       {op && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}
       {op && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}

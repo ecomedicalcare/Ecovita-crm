@@ -89,8 +89,12 @@ export async function cierre(q: Quien, g: URLSearchParams) {
   if (metodo) filtros.push(metodo === -1 ? 'Sin método' : (await uno<{ n: string }>('SELECT nombre AS n FROM contabilidad.tipos_pago WHERE id = :id', { id: metodo }))?.n ?? 'Método');
   if (medico) filtros.push((await uno<{ n: string }>(`SELECT trim(coalesce(nombre, '') || ' ' || coalesce(apellido, '')) AS n FROM clinico.medicos WHERE id = :id`, { id: medico }))?.n ?? 'Médico');
   const mejor = serieTodo.filter((s) => s.total > 0).sort((a, b) => b.total - a.total)[0] ?? null;
+  // Paciente de cada cobro como número anónimo (para contar pacientes por grupo sin exponer nombres) y quien imprime el cierre
+  const pacN = new Map<string, number>();
+  const pacDe = (r: Record<string, unknown>) => { const k = pac(r); if (!pacN.has(k)) pacN.set(k, pacN.size + 1); return pacN.get(k)!; };
+  const quien = (await uno<{ n: string }>('SELECT nombre AS n FROM seguridad.usuarios WHERE id = :u', { u: q.uid }))?.n ?? '';
   return {
-    p, desde, hasta, etiqueta, filtros, porMes, nombres, total: r2(total), n: usadas.length, nTodos: filas.length,
+    quien, p, desde, hasta, etiqueta, filtros, porMes, nombres, total: r2(total), n: usadas.length, nTodos: filas.length,
     titulo: { dia: 'CIERRE DEL DÍA', semana: 'CIERRE DE LA SEMANA', mes: 'CIERRE DEL MES', anio: 'CIERRE DEL AÑO', rango: 'CIERRE DEL PERÍODO' }[p],
     pacientes: new Set(usadas.map(pac)).size, mejor: mejor && { ...mejor, total: r2(mejor.total) },
     metodos: [...met.values()].sort((a, b) => b.total - a.total).map((m) => ({
@@ -99,7 +103,7 @@ export async function cierre(q: Quien, g: URLSearchParams) {
     })),
     serie: serieTodo.map((s) => ({ ...s, total: r2(s.total) })),
     cobros: filas.map((r) => ({ id: Number(r.id), nombre: nombres ? String(r.nombre ?? '') : null, metodo: (r.metodo as string) || 'Sin método', banco: banco(r),
-      monto: r2(Number(r.monto) || 0), f: String(r.ff), entra: !excluir.has(Number(r.id)) })),
+      monto: r2(Number(r.monto) || 0), f: String(r.ff), entra: !excluir.has(Number(r.id)), pac: pacDe(r) })),
     papel: await papel(), anterior: await totalAnterior(desde, hasta, metodo, medico), auto: await autoCierre(q),
   };
 }

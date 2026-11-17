@@ -229,3 +229,16 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
       con formulario normal o responde JSON. `GET` = servicios para el selector de la web.
       Pendiente: la imagen de receta se anota en el mensaje (Ecognia aún no guarda archivos). La web sigue enviando al CRM hasta el corte.
 - [x] KPIs de la franja (citas hoy, sigue, inasistencia, promedio, más pedido) como fichas sutiles con ícono.
+
+## agenda-6c — Correcciones de Carlos (cierre igual al CRM, formatos, encabezado, exportar)
+- [x] Recibo de cierre **idéntico a agenda-cierre.php** (`cierre/recibo.ts`): membrete, título, período, «Solo: …», «Sin nombres», selección manual,
+      «C-AAAAMMDD · fecha · usuario que imprime», pacientes en **negrita** agrupados por día (o mes) con su método y «> banco», POR MES con barras,
+      POR MÉTODO DE PAGO, doble línea, «Citas facturadas» y **TOTAL abajo**, el pie y el botón **Imprimir** (se oculta al imprimir).
+- [x] Tres formatos de impresión: **Ticket** (58/80 mm de Configuraciones), **Media carta** (nuevo) y **Carta** (detalle en dos columnas). La vista
+      previa se dibuja al tamaño real del papel (escalada para caber) y «Abrir» / «Imprimir» usan el mismo @page. El formato, el monto y el detalle
+      se recuerdan en el navegador y los usan también la impresión directa (impresoras de las vistas y de Médicos) y el cierre automático.
+- [x] Pestañas Día · Semana · Mes · Año · Rango del cierre con el texto centrado en todas las resoluciones.
+- [x] Encabezado: título, **fecha de hoy** («Lunes, 16 de noviembre de 2026», como agenda.php) y «Nueva cita» siempre en la misma línea; los KPIs debajo.
+- [x] **Exportar o imprimir** (menú ⋯) completo, como el menú Exportar del CRM: rango (por defecto el de la vista) con los filtros activos;
+      **PDF** (exportar-pdf.php: carta horizontal o vertical, columnas a elegir, total de confirmadas + completadas, fecha de generación, pie del centro),
+      **Excel (CSV)** (el CRM apuntaba a un exportar-excel.php que no existe: aquí sí descarga) e **Imprimir vista actual** vertical u horizontal.

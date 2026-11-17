@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import type { FormatoCierre } from './recibo';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Alternar, Boton, Icono, Interruptor, toast } from '@/kit';
 import { enviar, type AutoCierre, type FiltroCierre, type MetodosPago } from '../api';
 import { esCaja, ponerCaja } from './auto';
 
 /** «Filtros y formato» y «Cierre automático» del recibo de cierre (agenda-cierre.js), plegables como en el CRM. */
-export interface Formato { montos: boolean; detalle: boolean; carta: boolean; elegir: boolean }
+export interface Formato { montos: boolean; detalle: boolean; formato: FormatoCierre; elegir: boolean }
 interface Props { f: FiltroCierre; poner: (c: Partial<FiltroCierre>) => void; fmt: Formato; setFmt: (c: Partial<Formato>) => void; op: OpcionesAgenda; tipos: MetodosPago['tipos'] }
 
 export function Filtros({ f, poner, fmt, setFmt, op, tipos }: Props) {
@@ -27,8 +28,8 @@ export function Filtros({ f, poner, fmt, setFmt, op, tipos }: Props) {
         <Interruptor etiqueta="Nombres de pacientes" checked={f.nombres} onChange={(e) => poner({ nombres: e.target.checked })} />
         {!f.nombres && <p className="ck-hint"><Icono n="eye-off" /> Sin nombres: el recibo dice cuántos pacientes pagaron con cada método y banco.</p>}
         <Interruptor etiqueta="Elegir pacientes" checked={fmt.elegir} onChange={(e) => setFmt({ elegir: e.target.checked })} />
-        <Alternar etiqueta="Formato" valor={fmt.carta ? 'carta' : 'ticket'} onCambiar={(v) => setFmt({ carta: v === 'carta' })}
-          opciones={[{ valor: 'ticket', etiqueta: 'Ticket' }, { valor: 'carta', etiqueta: 'Carta' }]} />
+        <Alternar etiqueta="Formato de impresión" valor={fmt.formato} onCambiar={(v) => setFmt({ formato: v as FormatoCierre })}
+          opciones={[{ valor: 'ticket', etiqueta: 'Ticket' }, { valor: 'media', etiqueta: 'Media carta' }, { valor: 'carta', etiqueta: 'Carta' }]} />
       </div>
     </details>
   );

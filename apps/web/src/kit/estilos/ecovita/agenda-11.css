@@ -56,3 +56,45 @@
 .ag-cal__impr { margin-left: .2rem; color: var(--ck-acc); }
 .ag-sala__impr { margin-left: .2rem; width: 1.8rem; height: 1.8rem; color: var(--ck-acc); }
 .ag-sala__col h4 .ag-sala__n { margin-left: auto; }
+
+/* agenda-6c · vista previa del cierre al tamaño real del papel (ticket 58/80 mm, media carta, carta), escalada para caber */
+.ag-cz__papel, .ag-cz__papel.is-carta { width: calc(var(--papel) * var(--esc, 1)); max-width: 100%; height: min(64vh, 660px); overflow: hidden; }
+.ag-cz__papel.is-media, .ag-cz__papel.is-carta { height: min(calc(var(--alto) * var(--esc, 1)), 72vh); }
+.ag-cz__papel iframe { width: var(--papel); height: calc(100% / var(--esc, 1)); transform: scale(var(--esc, 1)); transform-origin: 0 0; }
+.ag-cz__papel.is-media iframe, .ag-cz__papel.is-carta iframe { padding: 0; }
+/* pestañas del período del cierre: el texto siempre centrado */
+.ag-cz__per .ck-goo__tab { justify-content: center; text-align: center; flex: 1 0 auto; }
+.ag-cz__per .ck-goo__tab > * { justify-content: center; }
+.ag-cz__per .ck-goo__tab span { text-align: center; }
+
+/* agenda-6c · encabezado: título, fecha de hoy y «Nueva cita» SIEMPRE en una línea (como agenda.php); los KPIs debajo */
+.ag-cabeza { display: flex; flex-direction: column; align-items: stretch; gap: .2rem; }
+.ag-cabeza__linea { display: flex; align-items: center; gap: .4rem .9rem; flex-wrap: nowrap; min-width: 0; }
+.ag-cabeza__linea .ck-title { flex: 0 0 auto; margin: 0; }
+.ag-cabeza__fecha { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; padding: .3rem .7rem; border-radius: 999px; font-size: .84rem; font-weight: 650;
+  color: var(--ck-text-2, var(--ck-muted)); background: color-mix(in srgb, var(--ck-acc) 7%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-cabeza__fecha svg { width: .95rem; height: .95rem; color: var(--ck-acc); flex: 0 0 auto; }
+.ag-cabeza__nueva { margin-left: auto; flex: 0 0 auto; }
+@media (max-width: 560px) { .ag-cabeza__fecha { font-size: .74rem; padding: .25rem .55rem; } .ag-cabeza__nueva { padding-inline: .7rem; } .ag-cabeza__nueva span { display: none; } }
+@media (max-width: 420px) { .ag-cabeza__fecha { display: none; } }
+
+/* Exportar o imprimir */
+.ag-exp { display: flex; flex-direction: column; gap: 1rem; }
+.ag-exp__sec { display: flex; flex-direction: column; gap: .55rem; } .ag-exp__sec + .ag-exp__sec { padding-top: 1rem; border-top: 1px solid var(--ck-line); }
+.ag-exp__sec h4 { margin: 0; display: flex; align-items: center; gap: .4rem; font-size: .86rem; } .ag-exp__sec h4 svg { width: 1rem; height: 1rem; color: var(--ck-acc); }
+.ag-exp__rango { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; } .ag-exp__rango .ck-label { display: grid; gap: .25rem; }
+.ag-exp__cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .35rem; }
+.ag-exp__col { display: flex; align-items: center; gap: .45rem; padding: .4rem .6rem; border: 1px solid var(--ck-line); border-radius: 10px; font-size: .82rem; cursor: pointer;
+  transition: border-color .2s, background .2s; } .ag-exp__col input { accent-color: var(--ck-acc); }
+.ag-exp__col.is-on { border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 7%, transparent); font-weight: 650; }
+.ag-exp__fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.ag-exp__acts { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: flex-end; }
+
+/* Imprimir la vista actual: solo el calendario (sin barras, menú ni avisos), como agenda.css del CRM */
+@media print {
+  .ag-herr, .ag-vistas, .ag-cal__nav, .ag-cal__impr, .ag-zafa, .tar-aviso, .ag-cabeza__nueva, .ag-tar, .ck-drawer, .ck-modal-ov, .ag-pie__acc { display: none !important; }
+  .ag-page, .ag-cal { overflow: visible !important; box-shadow: none !important; border-color: #cbd5e1 !important; background: #fff !important; }
+  .ag-rej__cuerpo, .ag-lista, .ag-sala { max-height: none !important; overflow: visible !important; }
+  .ag-cabeza .ag-franja { display: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

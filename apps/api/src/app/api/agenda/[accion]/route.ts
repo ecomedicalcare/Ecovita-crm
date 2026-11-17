@@ -14,6 +14,7 @@ import { autoCierre, guardarCierreAuto } from '@/modulos/agenda/cierreAuto';
 import { resumen } from '@/modulos/agenda/resumen';
 import { papeleraHoy } from '@/modulos/agenda/papelera';
 import { reporteAnual } from '@/modulos/agenda/reporteAnual';
+import { exportarCitas } from '@/modulos/agenda/exportar';
 import { crearEnlaceTv, enlaceTv, llamadoPrueba } from '@/modulos/agenda/tv/enlace';
 import { resumenDiarioPrueba } from '@/modulos/agenda/avisos/resumenDiario';
 import { estadoAvisos, recordatorioManual, smsManual } from '@/modulos/agenda/avisos/disparos';
@@ -39,6 +40,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     papelera_hoy: () => papeleraHoy(q),
     tv_enlace: () => enlaceTv(q),
     reporte_anual: () => reporteAnual(Number(s.get('anio')) || 0),
+    exportar: () => exportarCitas(q, s, peticionDe(req)),
     cierre_auto_estado: () => autoCierre(q),
     resumen: () => resumen(s.get('desde'), s.get('hasta'), Number(s.get('medico')) || 0),
     buscar: async () => ({ rows: await buscar(s.get('q') ?? '') }),
