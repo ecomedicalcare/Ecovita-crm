@@ -1,0 +1,48 @@
+import { conAuth } from '@/lib/auth/guard';
+import { HttpError, json } from '@/lib/http';
+import { peticionDe } from '@/modulos/acceso/peticion';
+import { archivoCrm } from '@/modulos/docmed/archivo';
+import type { Quien } from '@/modulos/medicolegal/comun';
+import { anular, crearPendiente, guardarFirma, papelera, registrarEvento, restaurar, revocar } from '@/modulos/medicolegal/escribir';
+import { buscarPacientes, detalle, filasExport, lista, opcionesBandeja } from '@/modulos/medicolegal/leer';
+import { enviarCorreo, pdfDatos } from '@/modulos/medicolegal/pdf';
+import { stats } from '@/modulos/medicolegal/stats';
+
+export const runtime = 'nodejs';
+const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
+type P = { accion: string };
+const FILTROS = ['q', 'estado', 'tipo', 'proc', 'medico', 'desde', 'hasta', 'firmante', 'modo', 'orden', 'per', 'page', 'paciente'];
+
+/** GET /api/medico-legales/:accion — lecturas (documentos_legales_actions.php · puede_ver_documentos_legales). */
+export const GET = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, { accion }) => {
+  const u = new URL(req.url), s = u.searchParams, q: Quien = { uid: ctx.usuarioId, claims: ctx.claims };
+  const f = Object.fromEntries(FILTROS.map((k) => [k, s.get(k)]));
+  if (accion === 'archivo') return archivoCrm(s.get('r') ?? ''); // logo, firmas y sello para dibujar el PDF
+  const ids = (s.get('ids') ?? '').split(',').map(Number).filter((x) => x > 0).slice(0, 200);
+  const r: Record<string, () => Promise<unknown>> = {
+    opciones: () => opcionesBandeja(q),
+    lista: () => lista(f),
+    stats: () => stats(s.get('periodo') ?? '6m'),
+    detalle: () => detalle(Number(s.get('id')) || 0, u.origin),
+    pacientes: () => buscarPacientes(s.get('q') ?? ''),
+    exportar: async () => ({ filas: await filasExport(f) }),
+    pdf: () => pdfDatos(Number(s.get('id')) || 0, u.origin),
+    pdfs: async () => Promise.all(ids.map((id) => pdfDatos(id, u.origin).catch(() => null))),
+    ids: async () => ({ ids: (await filasExport(f)).filter((x) => x.estado !== 'pendiente').map((x) => x.id).slice(0, 500) }),
+  };
+  if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await r[accion](), SIN_CACHE);
+});
+
+/** POST /api/medico-legales/:accion — escrituras; cada una revisa su permiso y queda en la bitácora. */
+export const POST = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, { accion }) => {
+  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const p = peticionDe(req), q: Quien = { uid: ctx.usuarioId, claims: ctx.claims }, origen = new URL(req.url).origin;
+  const w: Record<string, () => Promise<unknown>> = {
+    crear_pendiente: () => crearPendiente(q, i, p), firmar: () => guardarFirma(q, i, p), evento: () => registrarEvento(q, i),
+    revocar: () => revocar(q, i, p), anular: () => anular(q, i, p), papelera: () => papelera(q, i, p), restaurar: () => restaurar(q, i, p),
+    correo: () => enviarCorreo(q, i, p, origen),
+  };
+  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await w[accion](), SIN_CACHE);
+});
