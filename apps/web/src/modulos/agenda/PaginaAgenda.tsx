@@ -24,6 +24,7 @@ import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
 import { columnasDe } from './columnas';
 import { periodoDe, useFilasBarra } from './barra';
+import { useEnlaces } from './enlaces';
 import { diaCorto, etiquetaPeriodo, fechaLargaHoy, horarioDe, mover } from './util';
 import { Mes } from './vistas/Mes';
 import { Anio } from './vistas/Anio';
@@ -83,6 +84,7 @@ export function PaginaAgenda() {
     const [d, h] = p === 'dia' ? [f0, f0] : [ev.datos?.desde ?? f0, ev.datos?.hasta ?? f0];
     void imprimirCierreDirecto(f0, 0, () => abrirCierre(p, f0), { p, desde: d, hasta: h, nombre: vista === 'sala' ? 'hoy' : etiquetaPeriodo(vista, fe, d, h) });
   };
+  useEnlaces(op, setSel, setNueva, setFecha);
   const barra = useRef<HTMLDivElement>(null);
   useFilasBarra(barra);
   const [avisosAb, setAvisosAb] = useState(false);

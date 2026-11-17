@@ -1,7 +1,6 @@
 import type { AnioAgenda, DetalleCita, EventosAgenda, KpisAgenda, OpcionesAgenda, ResumenAgenda } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
 
 /** Llamadas de la Agenda (api-agenda.php → /api/agenda/:accion). */
 const B = '/api/agenda/';
@@ -33,12 +32,6 @@ export async function enviar<T = { ok: true; msg: string }>(accion: string, dato
   return r;
 }
 
-/** Lo que sigue en el CRM hasta sus rondas (crear / editar / cobrar / recordatorios / TV / tareas). */
-export const enCrm = {
-  agenda: (q = '') => urlCrm(`agenda.php${q}`)!,
-  cita: (id: number) => urlCrm(`agenda.php?cita=${id}`)!,
-  nueva: (fecha?: string, hora?: string) => urlCrm(`agenda.php?nueva=1${fecha ? `&fecha=${fecha}` : ''}${hora ? `&hora=${hora}` : ''}`)!,
-};
 
 /* ── Ronda agenda-2: crear / editar / mover, disponibilidad, huecos, pacientes y lista de espera ── */
 export interface PacienteCita {

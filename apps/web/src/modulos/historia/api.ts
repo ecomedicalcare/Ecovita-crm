@@ -66,9 +66,10 @@ export async function pdf(pid: number, consultaId?: number) {
 
 /** Lo que todavía vive en el CRM (Agenda, Indicaciones/recetas, Certificados, PACS, Evaluaciones) hasta su ronda. */
 export const enCrm = {
-  agendar: (pid: number, fecha?: string | null) => urlCrm(`agenda.php?paciente_id=${pid}${fecha ? `&fecha=${fecha}` : ''}`)!,
-  cita: (id: number) => urlCrm(`agenda.php?cita=${id}`)!,
-  agenda: () => urlCrm('agenda.php')!,
+  // La Agenda ya está en Ecognia (agenda-6c): enlaces directos a la cita o a «Nueva cita» con el paciente puesto
+  agendar: (pid: number, fecha?: string | null) => `/agenda?paciente_id=${pid}${fecha ? `&fecha=${fecha}` : ''}`,
+  cita: (id: number) => `/agenda?cita=${id}`,
+  agenda: () => '/agenda',
   receta: (pid: number, o: { consulta?: number; hc?: number } = {}) =>
     urlCrm(`indicaciones.php?nueva=receta&pid=${pid}${o.consulta ? `&hc_consulta=${o.consulta}` : ''}${o.hc ? `&hc=${o.hc}` : ''}`)!,
   orden: (pid: number, consulta?: number) => urlCrm(`indicaciones.php?nueva=1&pid=${pid}${consulta ? `&hc_consulta=${consulta}` : ''}`)!,

@@ -242,3 +242,5 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [x] **Exportar o imprimir** (menú ⋯) completo, como el menú Exportar del CRM: rango (por defecto el de la vista) con los filtros activos;
       **PDF** (exportar-pdf.php: carta horizontal o vertical, columnas a elegir, total de confirmadas + completadas, fecha de generación, pie del centro),
       **Excel (CSV)** (el CRM apuntaba a un exportar-excel.php que no existe: aquí sí descarga) e **Imprimir vista actual** vertical u horizontal.
+- [x] Enlaces directos como agenda.php: `/agenda?cita=ID` (abre el detalle y su día), `?nueva=1&fecha=&hora=` y `?paciente_id=ID` («Nueva cita» con el
+      paciente puesto). Historia clínica ya enlaza a la Agenda de Ecognia (Agendar, Abrir en la Agenda). La Agenda ya no tiene ningún botón que abra el CRM.

@@ -1,0 +1,40 @@
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
+import { toast } from '@/kit';
+import * as api from './api';
+import type { PedidoCita } from './cita/ModalCita';
+
+/**
+ * Enlaces directos a la Agenda (los mismos que aceptaba agenda.php y usan Historia clínica, Pacientes y Ctrl K):
+ *   ?cita=ID                      → abre el detalle de esa cita (y su día)
+ *   ?nueva=1&fecha=&hora=         → «Nueva cita» a esa fecha y hora
+ *   ?paciente_id=ID[&fecha=]      → «Nueva cita» con el paciente ya puesto
+ * Se leen una vez (cuando ya cargaron las opciones) y se quitan de la dirección.
+ */
+export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda) => void, nueva: (p: PedidoCita) => void, irFecha: (f: string) => void) {
+  const [sp, setSp] = useSearchParams();
+  useEffect(() => {
+    if (!op) return;
+    const cita = Number(sp.get('cita')) || 0, pid = Number(sp.get('paciente_id')) || 0, n = sp.get('nueva');
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('fecha') ?? '') ? sp.get('fecha')! : undefined;
+    const hora = /^\d{2}:\d{2}$/.test(sp.get('hora') ?? '') ? sp.get('hora')! : undefined;
+    if (!cita && !pid && !n) return;
+    ['cita', 'paciente_id', 'nueva', 'fecha', 'hora'].forEach((k) => sp.delete(k));
+    setSp(sp, { replace: true });
+    if (cita) {
+      void api.cita(cita).then((d) => { irFecha(d.cita.fecha.slice(0, 10)); abrir(d.cita); }).catch(() => toast('error', 'Esa cita no existe o fue eliminada.'));
+      return;
+    }
+    if (!op.perm.crear) return void toast('warn', 'No tienes permiso para crear citas.');
+    if (pid) {
+      void api.pacientes('', pid).then(([p]) => {
+        if (!p) return toast('warn', 'Ese paciente no existe.');
+        nueva({ fecha: fecha ?? op.hoy, hora, prefill: { paciente_id: p.id, nombre: p.nombre, apellido: p.apellido, telefono: p.telefono ?? '', email: p.email ?? '',
+          cedula_pasaporte: p.documento ?? '', direccion: p.direccion ?? '', fecha_nacimiento: p.fecha_nacimiento ?? '', sexo: p.sexo ?? '', nacionalidad: p.nacionalidad ?? '' } });
+      }).catch(() => toast('error', 'No se pudo cargar el paciente.'));
+      return;
+    }
+    nueva({ fecha: fecha ?? op.hoy, hora });
+  }, [op]); // eslint-disable-line react-hooks/exhaustive-deps
+}
