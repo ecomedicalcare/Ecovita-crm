@@ -78,3 +78,17 @@ html[data-theme="dark"] .eco-footer__logo.eco-solo-oscuro { border-radius: 0; bo
 .crm-sidebar .crm-nav-thumb.is-fija:hover, .crm-sidebar .crm-nav-thumb.is-fija.is-on { opacity: .85; width: 6px; }
 .crm-sidebar .crm-nav-thumb.is-fija.is-arrastrando { opacity: 1; width: 6px; cursor: grabbing; background: var(--sb-acc, rgba(var(--sidebar-fg-rgb), .7)); }
 .crm-sidebar .crm-nav-thumb.is-sin { display: none; }
+
+/* Punto de luz de la marca (PuntoLuz.tsx): viaja de la E a la «i» como un destello al abrirse el menú */
+.crm-sidebar .eco-marca .crm-logo-box--expanded { position: relative; }
+.eco-luz { position: absolute; inset: 0; pointer-events: none; container-type: size; }
+.eco-luz > i { position: absolute; left: 0; top: 0; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
+.eco-luz__punto { background: #0ea5a4; box-shadow: 0 0 0 2px rgba(14, 165, 164, .28), 0 0 8px 2px rgba(45, 212, 191, .75); animation: eco-luz-late 3.2s ease-in-out 2s infinite; }
+.eco-luz__estela { width: 16px !important; height: 3px !important; margin: -1.5px 0 0 -14px !important; border-radius: 3px !important;
+  background: linear-gradient(90deg, transparent, rgba(45, 212, 191, .2), rgba(167, 243, 255, .95)); filter: blur(.6px); }
+.eco-luz__destello { width: 10px !important; height: 10px !important; margin: -5px 0 0 -5px !important;
+  background: radial-gradient(circle, #fff 0 20%, rgba(94, 234, 212, .85) 35%, rgba(79, 70, 229, 0) 70%); }
+[data-theme="dark"] .eco-luz__punto { background: #2dd4bf; box-shadow: 0 0 0 2px rgba(45, 212, 191, .3), 0 0 10px 3px rgba(45, 212, 191, .8); }
+@keyframes eco-luz-late { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35) drop-shadow(0 0 3px rgba(45, 212, 191, .9)); } }
+.crm-sidebar.collapsed:not(:hover) .eco-luz { display: none; }
+@media (prefers-reduced-motion: reduce) { .eco-luz__punto { animation: none; } }

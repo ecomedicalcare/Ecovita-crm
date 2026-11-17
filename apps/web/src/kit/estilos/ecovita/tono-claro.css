@@ -1,0 +1,15 @@
+/* Modo claro más descansado (pedido de Carlos): fondo gris suave en vez de blanco puro, tarjetas y barras de un blanco
+   hueso y textos un punto más oscuros para mantener el contraste (AA). El modo oscuro no cambia. */
+html:not([data-theme="dark"]) {
+  --ck-bg: #e4e8ee; --body-bg: #e4e8ee;
+  --ck-card: #f5f7fa; --ck-soft: #ebeff4; --ck-line: #d3dae3;
+  --ck-text: #0b1322; --ck-muted: #4a5568;
+  --gray-50: #edf0f4; --gray-100: #e3e7ec; --header-bg: #f1f4f7; --input-bg: #f9fafb;
+  --text-primary: #1f2733; --text-secondary: #4f5864; --text-muted: #6b7380;
+  --table-header-bg: #edf0f4; --table-hover-bg: #e9edf2; --table-stripe-bg: #f0f3f6;
+}
+html[data-shell]:not([data-theme="dark"]) { --glass-bg: rgba(245, 247, 250, .8); --glass-bg-strong: rgba(243, 246, 249, .9); }
+html:not([data-theme="dark"]) :is(.crm-sidebar, .crm-content-header, .eco-footer, .crm-atajos, .crm-navbar) {
+  --sg-glass: rgba(246, 248, 251, .8); --sg-glass-2: rgba(234, 239, 246, .66); --sg-bd: rgba(255, 255, 255, .7);
+}
+html:not([data-theme="dark"]) .ck-input, html:not([data-theme="dark"]) .ck-select { background-color: #f9fafb; }

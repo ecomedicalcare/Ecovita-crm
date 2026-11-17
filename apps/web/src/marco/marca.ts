@@ -9,6 +9,9 @@ export const MARCA = {
   nombre: 'Ecognia',
   logo: '/marca/logo-ecognia.svg',
   logoBlanco: '/marca/logo-ecognia-blanco.svg',
+  /** Sin el punto de la «i»: en el menú el punto es una luz aparte que viaja desde la E (PuntoLuz.tsx) */
+  logoSinPunto: '/marca/logo-ecognia-sinpunto.svg',
+  logoBlancoSinPunto: '/marca/logo-ecognia-blanco-sinpunto.svg',
   icono: '/marca/icono-ecognia.svg',
   /** La E sola, sin cuadro (modo oscuro, login, pie) */
   letra: '/marca/letra-ecognia.svg',

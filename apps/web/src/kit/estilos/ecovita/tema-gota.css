@@ -1,0 +1,15 @@
+/* Cambio de tema «gota de agua» (kit/temaGota.ts) */
+html.eco-tema-gota::view-transition-old(root), html.eco-tema-gota::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.eco-tema-gota::view-transition-old(root) { z-index: 1; } html.eco-tema-gota::view-transition-new(root) { z-index: 2; }
+html.eco-tema-gota::view-transition-group(eco-gota) { z-index: 3; animation: none; }
+html.eco-tema-gota::view-transition-new(eco-gota) { animation: none; }
+.eco-gota { position: fixed; inset: 0; z-index: 2147482000; pointer-events: none; overflow: hidden; }
+.eco-gota i { position: absolute; left: var(--x); top: var(--y); width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%;
+  border: 2px solid rgba(14, 165, 233, .55); box-shadow: 0 0 18px rgba(56, 189, 248, .35), inset 0 0 10px rgba(255, 255, 255, .45);
+  opacity: 0; animation: eco-gota-onda .9s cubic-bezier(.2, .7, .25, 1) forwards; }
+.eco-gota i:nth-child(1) { background: radial-gradient(circle, rgba(255, 255, 255, .9), rgba(125, 211, 252, .35) 60%, transparent 70%); border: 0; animation-name: eco-gota-golpe; animation-duration: .45s; }
+.eco-gota i:nth-child(2) { animation-delay: .05s; }
+.eco-gota i:nth-child(3) { animation-delay: .17s; border-width: 1.5px; }
+.eco-gota.is-oscuro i { border-color: rgba(129, 140, 248, .6); box-shadow: 0 0 22px rgba(99, 102, 241, .45), inset 0 0 10px rgba(165, 180, 252, .35); }
+@keyframes eco-gota-onda { 0% { opacity: .95; transform: scale(.3); } 70% { opacity: .35; } 100% { opacity: 0; transform: scale(14); } }
+@keyframes eco-gota-golpe { 0% { opacity: 1; transform: scale(.2); } 100% { opacity: 0; transform: scale(3.2); } }

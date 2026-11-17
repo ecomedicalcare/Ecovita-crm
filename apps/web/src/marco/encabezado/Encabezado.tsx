@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
-import { alternarTema, Icono, IconoLucide, useTema } from '@/kit';
+import { alternarTemaGota, Icono, IconoLucide, useTema } from '@/kit';
 import { moduloDeRuta, tituloDeRuta, moduloPorClave, MODULOS_MENU, puedeVer, rutaDe } from '../catalogo';
 import { useBarra } from '../estado';
 import { abrirModalNuevaCita, hayModalNuevaCita } from '../nuevaCita';
@@ -100,7 +100,7 @@ export function Encabezado() {
       ...(puede('puede_crear_certificados')
         ? [{ key: 'a-cert', label: 'Nuevo certificado', icon: 'scroll-text', kw: 'certificado medico crear emitir', run: () => enCrm('certificados?modo=nuevo') }]
         : []),
-      { key: 'a-tema', label: 'Cambiar tema claro / oscuro', icon: 'sun-moon', kw: 'oscuro claro dark modo', run: alternarTema },
+      { key: 'a-tema', label: 'Cambiar tema claro / oscuro', icon: 'sun-moon', kw: 'oscuro claro dark modo', run: () => alternarTemaGota() },
       { key: 'a-menu', label: 'Fijar o soltar el menú lateral', icon: 'panel-left', kw: 'sidebar menu fijar', run: alternarFijado },
       { key: 'a-atajo', label: 'Atajos de teclado', icon: 'keyboard', kw: 'teclas atajos shortcuts', run: abrirAtajos },
       { key: 'a-out', label: 'Cerrar sesión', icon: 'log-out', kw: 'salir logout', danger: true, run: () => void salir() },
@@ -142,7 +142,7 @@ export function Encabezado() {
         </button>
         <Notificaciones contadores={datos?.contadores ?? null} verLogs={puede('puede_ver_logs')} />
         <Personalizar />
-        <button onClick={alternarTema} className="theme-toggle" role="switch" aria-checked={tema === 'dark'} title="Cambiar tema" aria-label="Cambiar tema" type="button">
+        <button onClick={(e) => alternarTemaGota(e.currentTarget)} className="theme-toggle" role="switch" aria-checked={tema === 'dark'} title="Cambiar tema" aria-label="Cambiar tema" type="button">
           <span className="theme-knob">
             <span className="theme-icon hdr-sr">{tema === 'dark' ? '☀️' : '🌙'}</span>
             <IconoLucide n="sun" className="crm-ico hdr-ico-sun" />
