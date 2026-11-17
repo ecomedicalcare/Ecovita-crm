@@ -1,6 +1,10 @@
 import type { OpcionesDocs } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast } from '@/kit';
-import { abrirPdf, enviar } from './api';
+import { api } from '@/lib/api';
+import type { DatosEnvio } from '@ecovita/shared';
+import { enviar } from './api';
+import { abrirEnvio, verPdf } from './envio/util';
+import { abrirRecibo } from './pdf/recibo';
 
 /** Acciones de un documento (Acc de indicaciones.js): ver PDF, editar, repetir con fecha de hoy, anular y papelera. */
 export interface DocRef { id: number; numero: string; estado: string }
@@ -25,7 +29,13 @@ export async function aPapelera(ids: number[], etiqueta: string) {
 }
 
 export async function repetir(d: DocRef) {
-  try { const r = await enviar<{ msg: string; doc: { id: number } }>('repetir', { id: d.id }); toast('ok', r.msg, { accion: { txt: 'Ver PDF', fn: () => void abrirPdf([r.doc.id]) } }); }
+  try { const r = await enviar<{ msg: string; doc: { id: number } }>('repetir', { id: d.id }); toast('ok', r.msg, { accion: { txt: 'Ver PDF', fn: () => verPdf([r.doc.id]) } }); }
+  catch (e) { err(e); }
+}
+
+/** Copia el enlace de descarga del PDF (válido mientras el documento siga vigente). */
+export async function copiarEnlace(id: number) {
+  try { const j = await api<DatosEnvio>(`/api/docmed/envio_datos?id=${id}`, { cache: 'no-store' }); await navigator.clipboard.writeText(j.enlace); toast('ok', 'Enlace de descarga copiado. Funciona mientras el documento esté vigente.'); }
   catch (e) { err(e); }
 }
 
@@ -33,7 +43,10 @@ export async function repetir(d: DocRef) {
 export function menuDoc(b: HTMLElement, d: DocRef, op: OpcionesDocs, editar: (id: number) => void, verPaciente?: () => void) {
   const viva = d.estado !== 'anulada';
   abrirMenu(b, [
-    op.perm.imprimir && { ico: 'file-text', txt: 'Ver / imprimir PDF', fn: () => void abrirPdf([d.id]) },
+    op.perm.imprimir && { ico: 'file-text', txt: 'Ver / imprimir PDF', fn: () => verPdf([d.id]) },
+    op.perm.imprimir && viva && { ico: 'send', txt: 'Enviar al paciente…', fn: () => abrirEnvio(d.id) },
+    op.perm.imprimir && { ico: 'qr-code', txt: 'Recibo QR (imprimir)', fn: () => void abrirRecibo(d.id) },
+    op.perm.imprimir && { ico: 'link', txt: 'Copiar enlace de descarga', fn: () => void copiarEnlace(d.id) },
     op.perm.editar && viva && { ico: 'pencil', txt: 'Editar', fn: () => editar(d.id) },
     op.perm.crear && { ico: 'copy-plus', txt: 'Repetir con la fecha de hoy', fn: () => void repetir(d) },
     verPaciente && { ico: 'folder-heart', txt: 'Expediente del paciente', fn: verPaciente },

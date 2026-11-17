@@ -1,0 +1,67 @@
+/* «Enviar al paciente» (im-env-* de indicaciones.css) con el kit: se adapta a claro/oscuro y a la paleta. */
+.dm-env { display: grid; gap: .85rem; min-width: 0; }
+.dm-env-doc { display: flex; align-items: center; gap: .75rem; padding: .7rem .85rem; border-radius: var(--ck-radius, 14px); border: 1px solid var(--ck-line);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--k) 10%, var(--ck-card)), var(--ck-card)); }
+.dm-env-doc > div { min-width: 0; flex: 1; display: grid; }
+.dm-env-doc b { font-size: .95rem; } .dm-env-doc small { color: var(--ck-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-env-doc code { font: 700 .78rem ui-monospace, monospace; color: var(--ck-text); }
+.dm-env-doc__sym { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 12px; flex: none; background: var(--k); color: #fff; font: 800 1rem Georgia, serif; font-style: italic; }
+.dm-env-tag { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem; border-radius: 99px; font-size: .72rem; font-weight: 700; color: #e11d48; background: color-mix(in srgb, #e11d48 12%, transparent); flex: none; }
+.dm-env-tag svg { width: 13px; height: 13px; }
+.dm-env-tutor, .dm-env-bloq, .dm-env-nota { display: flex; align-items: flex-start; gap: .45rem; margin: 0; font-size: .82rem; line-height: 1.4; color: var(--ck-muted); }
+.dm-env-tutor { padding: .55rem .7rem; border-radius: 12px; background: color-mix(in srgb, #0ea5e9 10%, transparent); color: var(--ck-text); }
+.dm-env-bloq { padding: .55rem .7rem; border-radius: 12px; background: color-mix(in srgb, #dc2626 10%, transparent); color: #dc2626; font-weight: 600; }
+.dm-env-nota.is-warn { color: #b45309; }
+.dm-env-tutor svg, .dm-env-bloq svg, .dm-env-nota svg { width: 15px; height: 15px; flex: none; margin-top: .1rem; }
+.dm-env-pane { display: grid; gap: .6rem; animation: dm-env-in .28s var(--ck-ease, ease) both; }
+@keyframes dm-env-in { from { opacity: 0; transform: translateY(4px); } }
+.dm-env-dest { display: flex; align-items: center; gap: .5rem; padding-left: .7rem; border-radius: 12px; border: 1px solid var(--ck-line); background: var(--ck-soft); transition: border-color .2s, box-shadow .2s; }
+.dm-env-dest:focus-within { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 20%, transparent); }
+.dm-env-dest > svg { width: 17px; height: 17px; color: var(--c); flex: none; }
+.dm-env-dest .ck-input { border: 0; background: none; box-shadow: none; flex: 1; min-width: 0; }
+.dm-env-mail { border: 1px solid var(--ck-line); border-radius: 14px; overflow: hidden; background: var(--ck-card); }
+.dm-env-mail__as { display: grid; padding: .55rem .8rem; border-bottom: 1px solid var(--ck-line); background: var(--ck-soft); }
+.dm-env-mail__as small { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ck-muted); }
+.dm-env-mail__body { position: relative; padding: .9rem .9rem .9rem 1.05rem; font-size: .84rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; max-height: 15rem; overflow: auto; scrollbar-width: none; }
+.dm-env-mail__body::-webkit-scrollbar { display: none; }
+.dm-env-mail__body::before { content: ''; position: absolute; left: 0; top: .9rem; bottom: .9rem; width: 3px; border-radius: 3px; background: var(--k); }
+.dm-env-mail__adj { display: flex; align-items: center; gap: .4rem; margin: 0 .8rem .8rem; padding: .45rem .65rem; width: fit-content; border-radius: 10px; border: 1px dashed var(--ck-line); font-size: .78rem; font-weight: 600; }
+.dm-env-mail__adj svg { width: 15px; height: 15px; color: #dc2626; }
+.dm-env-chat { padding: 1rem; border-radius: 14px; background: #e5ddd5; }
+.dm-env-chat.is-sms { background: color-mix(in srgb, #7c3aed 8%, var(--ck-soft)); }
+[data-theme='dark'] .dm-env-chat.is-whatsapp { background: #0b141a; }
+.dm-env-bub { position: relative; max-width: 88%; padding: .55rem .7rem 1.2rem; border-radius: 10px 10px 10px 2px; background: #fff; color: #111b21; font-size: .84rem; line-height: 1.45;
+  white-space: pre-line; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+.is-whatsapp .dm-env-bub { margin-left: auto; border-radius: 10px 10px 2px 10px; background: #d9fdd3; }
+[data-theme='dark'] .is-whatsapp .dm-env-bub { background: #005c4b; color: #e9edef; }
+.is-sms .dm-env-bub { background: var(--ck-card); color: var(--ck-text); }
+.dm-env-bub small { position: absolute; right: .55rem; bottom: .25rem; font-size: .66rem; color: #667781; }
+.dm-env-links { display: flex; flex-wrap: wrap; gap: .4rem; }
+.dm-env-links > * { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .7rem; border-radius: 99px; border: 1px solid var(--ck-line); background: var(--ck-card);
+  color: var(--ck-text); font-family: inherit; font-size: .78rem; font-weight: 600; line-height: 1; text-decoration: none; cursor: pointer; transition: border-color .2s, color .2s, transform .15s; }
+.dm-env-links > *:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.dm-env-links > *:active { transform: scale(.97); }
+@media (hover: hover) { .dm-env-links > *:hover { border-color: var(--ck-acc); color: var(--ck-acc); } }
+.dm-env-links svg { width: 14px; height: 14px; }
+.dm-env-hist summary { display: flex; align-items: center; gap: .4rem; cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--ck-muted); list-style: none; }
+.dm-env-hist summary::-webkit-details-marker { display: none; }
+.dm-env-hist summary svg { width: 15px; height: 15px; }
+.dm-env-hist ul { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .3rem; }
+.dm-env-hist li { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .4rem .6rem; border-radius: 10px; background: var(--ck-soft); font-size: .8rem; }
+.dm-env-hist li svg { width: 14px; height: 14px; color: var(--ck-acc); }
+.dm-env-hist li small { color: var(--ck-muted); }
+.dm-env-hist li.is-err { color: #dc2626; } .dm-env-hist li.is-err svg { color: #dc2626; }
+.dm-env-rx { text-align: left; font-size: .9rem; } .dm-env-rx ul { margin: .4rem 0; padding-left: 1.2rem; }
+/* Lista y expediente */
+.dm-acts { display: inline-flex; align-items: center; gap: .15rem; justify-self: end; }
+.dm-btn-enviar.is-enviado { color: #16a34a; position: relative; }
+.dm-btn-enviar.is-enviado::after { content: ''; position: absolute; right: 5px; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 2px var(--ck-card); }
+.dm-envio-tag { display: inline-flex; align-items: center; gap: .35rem; margin: .1rem 0 .3rem; padding: .2rem .55rem; border-radius: 99px; font-size: .74rem; font-weight: 600; color: #16a34a; background: color-mix(in srgb, #16a34a 10%, transparent); }
+.dm-envio-tag svg { width: 13px; height: 13px; }
+.dm-zip { display: grid; gap: .6rem; }
+.dm-zip__fila { display: flex; justify-content: space-between; gap: .5rem; font-size: .88rem; }
+.dm-zip__msg { margin: 0; font-size: .8rem; color: var(--ck-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-zip__msg.is-error { color: #dc2626; white-space: normal; display: flex; gap: .4rem; }
+.dm-zip__res { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .85rem; }
+.dm-zip__res li { display: flex; align-items: center; gap: .4rem; } .dm-zip__res svg { width: 16px; height: 16px; color: #16a34a; } .dm-zip__res .is-error, .dm-zip__res .is-error svg { color: #dc2626; }
+@media (max-width: 600px) { .dm-env-bub { max-width: 100%; } .dm-env-doc { flex-wrap: wrap; } }

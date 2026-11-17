@@ -2,6 +2,7 @@ import type { DocFila, OpcionesDocs, PacienteDocsFila, PaginaDocs } from '@ecovi
 import { BotonIcono, Icono, Vacio, fecha as fmtFecha } from '@/kit';
 import { tipoDe } from './api';
 import { menuDoc } from './acciones';
+import { abrirEnvio, resumenEnvio } from './envio/util';
 
 /**
  * Lista de documentos o de pacientes (las dos vistas de indicaciones.php). Documentos: casilla para seleccionar,
@@ -32,7 +33,9 @@ export function TablaDocs({ d, op, sel, setSel, editar, verPac }: { d: PaginaDoc
               <span><b>{x.paciente.nombre}</b><small>{[x.paciente.cedula, x.paciente.edad != null ? `${x.paciente.edad} años` : '', x.medico].filter(Boolean).join(' · ')}</small></span></button>
             <span className="dm-res is-ocultable">{x.controlado && <Icono n="shield-alert" className="dm-ctrl" />}{x.diagnostico && <em>{x.diagnostico}</em>}{x.resumen || '—'}</span>
             <span className="dm-vig">{anillo(x.vig.pct, x.vig.estado)}<small>{x.estado === 'anulada' ? 'Anulada' : x.vig.restantes < 0 ? 'Vencida' : `${x.vig.restantes} d`}</small></span>
-            <BotonIcono icono="ellipsis" etiqueta={`Acciones de ${x.numero}`} onClick={(e) => menuDoc(e.currentTarget, x, op, editar, () => verPac(x.paciente.id))} />
+            <span className="dm-acts">{op.perm.imprimir && x.estado !== 'anulada' && <BotonIcono icono="send" className={`dm-btn-enviar${x.envio ? ' is-enviado' : ''}`}
+              etiqueta={x.envio ? resumenEnvio(x.envio) : 'Enviar al paciente'} onClick={() => abrirEnvio(x.id)} />}
+              <BotonIcono icono="ellipsis" etiqueta={`Acciones de ${x.numero}`} onClick={(e) => menuDoc(e.currentTarget, x, op, editar, () => verPac(x.paciente.id))} /></span>
           </div>
         );
       })}

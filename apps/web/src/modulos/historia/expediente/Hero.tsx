@@ -28,9 +28,9 @@ export function Hero({ d, hoy, perm, nueva, editar, ir, irPaciente }: Props) {
   const mr = d.medico_ref;
   const ts = hc.tipo_sangre && hc.tipo_sangre !== 'Desconocido' ? hc.tipo_sangre : '';
   const docs = (b: HTMLElement) => abrirMenu(b, [
-    { ico: 'pill', txt: `Receta${ult ? ' (de la última consulta)' : ''}`, href: enCrm.receta(p.id, { consulta: ult?.id }), target: '_blank' },
-    { ico: 'pill-bottle', txt: 'Receta con la medicación activa', href: enCrm.receta(p.id, { hc: hc.id }), target: '_blank' },
-    { ico: 'flask-conical', txt: 'Orden de laboratorio / imágenes', href: enCrm.orden(p.id, ult?.id), target: '_blank' },
+    { ico: 'pill', txt: `Receta${ult ? ' (de la última consulta)' : ''}`, href: enCrm.receta(p.id, { consulta: ult?.id }) },
+    { ico: 'pill-bottle', txt: 'Receta con la medicación activa', href: enCrm.receta(p.id, { hc: hc.id }) },
+    { ico: 'flask-conical', txt: 'Orden de laboratorio / imágenes', href: enCrm.orden(p.id, ult?.id) },
     { ico: 'award', txt: 'Certificado médico', href: enCrm.certificadoNuevo(p.id), target: '_blank' },
   ]);
   const mas = (b: HTMLElement) => abrirMenu(b, [

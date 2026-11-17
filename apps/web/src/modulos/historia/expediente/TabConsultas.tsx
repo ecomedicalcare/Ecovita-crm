@@ -110,8 +110,8 @@ function Cuerpo({ d, c, agenda, editar, comparar }: { d: ExpedienteHc; c: Consul
     if (x.isConfirmed) void accion(() => enviar('consulta_reabrir', { id: c.id, motivo: x.value }), () => editar(c.id));
   };
   const docs = (b: HTMLElement) => abrirMenu(b, [
-    { ico: 'pill', txt: 'Receta con los medicamentos de esta consulta', href: enCrm.receta(pid, { consulta: c.id }), target: '_blank' },
-    { ico: 'flask-conical', txt: 'Orden de laboratorio / imágenes', href: enCrm.orden(pid, c.id), target: '_blank' },
+    { ico: 'pill', txt: 'Receta con los medicamentos de esta consulta', href: enCrm.receta(pid, { consulta: c.id }) },
+    { ico: 'flask-conical', txt: 'Orden de laboratorio / imágenes', href: enCrm.orden(pid, c.id) },
     { ico: 'award', txt: 'Certificado médico', href: enCrm.certificadoNuevo(pid), target: '_blank' },
   ]);
   const cerrada = c.estado === 'cerrada';

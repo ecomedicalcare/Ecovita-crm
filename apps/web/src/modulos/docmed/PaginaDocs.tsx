@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { DocFila, PacienteDocsFila, PaginaDocs as Pag } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu } from '@/kit';
+import { Alternar, Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { aPapelera } from './acciones';
@@ -10,6 +10,9 @@ import { TablaDocs, TablaPacientes } from './Lista';
 import { Papelera } from './Papelera';
 import { Pulso } from './Pulso';
 import { ModalEmitir, type PedidoEmitir } from './emitir/ModalEmitir';
+import { HostDocs } from './envio/Host';
+import { abrirZip } from './envio/util';
+import { useEnlacesDocs } from './enlaces';
 import './docmed.css';
 
 /**
@@ -27,7 +30,7 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
   const [f, setF] = useState<api.FiltrosDocs>(() => ({ ...api.FILTROS0, tipo: PESTANA_A_TIPO[sp.get('pestana') ?? ''] ?? '', q: sp.get('q') ?? '' }));
   const [page, setPage] = useState(1);
   const [sel, setSel] = useState<number[]>([]);
-  const [pid, setPid] = useState<number | null>(Number(sp.get('pid')) || null);
+  const [pid, setPid] = useState<number | null>(sp.get('nueva') ? null : Number(sp.get('pid')) || null);
   const [pedido, setPedido] = useState<PedidoEmitir | null>(null);
   const [papAb, setPapAb] = useState(false);
   const [q, setQ] = useState(f.q);
@@ -43,12 +46,15 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
     const k = (e: KeyboardEvent) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName ?? '')) { e.preventDefault(); document.getElementById('dmBuscar')?.focus(); } };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
-  useEffect(() => { // ?nueva=receta|1&pid=… abre el modal (accesos desde Historia clínica y Ctrl K)
-    const n = sp.get('nueva');
-    if (!n || !op?.perm.crear) return;
-    setPedido({ modo: n === 'receta' ? 'receta' : 'indicacion', tipo: PESTANA_A_TIPO[sp.get('pestana') ?? ''] });
-    sp.delete('nueva'); setSp(sp, { replace: true });
-  }, [op]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEnlacesDocs(ambito, op, setPedido, setPid, PESTANA_A_TIPO[sp.get('pestana') ?? '']);
+  const zipFiltro = async () => {
+    try {
+      const r = await api.idsFiltro(ambito, f);
+      if (!r.ids.length) return toast('info', 'No hay documentos (sin anular) con estos filtros.');
+      if (r.total > 200 && !(await confirmar({ title: `Hay ${r.total} documentos`, text: 'Se descargarán los 200 más recientes (límite por descarga). Afina los filtros para el resto.', confirmButtonText: 'Descargar 200' })).isConfirmed) return;
+      abrirZip(r.ids);
+    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo preparar el ZIP.'); }
+  };
   const cambiarTipo = (t: string) => { poner({ tipo: t }); if (ambito === 'ordenes') { if (t) sp.set('pestana', TIPO_A_PESTANA[t] ?? t); else sp.delete('pestana'); setSp(sp, { replace: true }); } };
 
   if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
@@ -83,11 +89,14 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
           {sel.length > 0 && vista === 'documentos' && (
             <div className="dm-bulk"><b>{sel.length}</b> seleccionado{sel.length === 1 ? '' : 's'}
               {op.perm.imprimir && <Boton variante="soft" tamano="sm" icono="printer" onClick={() => void api.abrirPdf(sel)}>Imprimir juntos</Boton>}
+              {op.perm.imprimir && <Boton variante="ghost" tamano="sm" icono="package" onClick={() => abrirZip(sel)}>Descargar ZIP</Boton>}
               {op.perm.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void aPapelera(sel, '').then((ok) => ok && setSel([]))}>Mover a la papelera</Boton>}
               <Boton variante="ghost" tamano="sm" icono="x" onClick={() => setSel([])}>Quitar selección</Boton></div>
           )}
           <span className="dm-tools__der">{lista.actualizando && <span className="dm-vivo" aria-label="Actualizando" />}
-            <BotonIcono icono="ellipsis" etiqueta="Más" onClick={(e) => abrirMenu(e.currentTarget, [{ ico: 'trash-2', txt: 'Papelera', fn: () => setPapAb(true) }])} /></span>
+            <BotonIcono icono="ellipsis" etiqueta="Más" onClick={(e) => abrirMenu(e.currentTarget, [
+              op.perm.imprimir && { ico: 'package', txt: 'ZIP de los documentos filtrados', fn: () => void zipFiltro() },
+              { ico: 'trash-2', txt: 'Papelera', fn: () => setPapAb(true) }])} /></span>
         </div>
         {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : vista === 'documentos'
           ? <TablaDocs d={d as Pag<DocFila>} op={op} sel={sel} setSel={setSel} editar={(id) => setPedido({ editar: id })} verPac={setPid} />
@@ -97,6 +106,7 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
       <Expediente pid={pid} ambito={ambito} op={op} onCerrar={() => setPid(null)} emitir={setPedido} editar={(id) => setPedido({ editar: id })} />
       <ModalEmitir ambito={ambito} op={op} pedido={pedido} onCerrar={() => setPedido(null)}
         alPapelera={(x) => void aPapelera([x.id], x.numero).then((ok) => ok && setPedido(null))} />
+      <HostDocs puedeEnviar={op.perm.imprimir} />
       <Papelera abierto={papAb} onCerrar={() => setPapAb(false)} ambito={ambito} op={op} />
     </div>
   );

@@ -2,6 +2,7 @@ import type { DocEditar, DocFila, ExpedienteDocs, MedDoc, MedVademecum, Opciones
 import { sel, uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { EDAD, JOIN_MED, SQL_MED, VENCE, err, puede, titulo, vigDefecto, type Quien } from './comun';
+import { ultimos } from './envio';
 import { tiposDe, tiposDoc } from './tipos';
 import { clasificar, fmtCedula, fmtTel, hoyRd, lineas, resumen, signosLeer, vigencia } from './util';
 
@@ -44,6 +45,13 @@ async function filtros(f: F) {
   if (Number(f.pid) > 0) { w.push('i.paciente_id = :pid'); p.pid = Number(f.pid); }
   return { where: w.join(' AND '), p, dias, v };
 }
+/** IDs para el ZIP con los filtros de la lista (indicaciones-pdf-masivo.php ?todos=1): sin anuladas, máximo 200. */
+export async function idsFiltro(f: F): Promise<{ ids: number[]; total: number }> {
+  const { where, p } = await filtros(f);
+  const total = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n ${DESDE} WHERE ${where} AND i.estado <> 'anulada'`, p))?.n ?? 0);
+  const ids = (await sel<{ id: number }>(`SELECT i.id::int ${DESDE} WHERE ${where} AND i.estado <> 'anulada' ORDER BY i.fecha_emision DESC, i.id DESC LIMIT 200`, p)).map((r) => r.id);
+  return { ids, total };
+}
 const paginar = (total: number, pag: unknown) => { const pages = Math.max(1, Math.ceil(total / POR)); const page = Math.min(pages, Math.max(1, Number(pag) || 1)); return { page, pages, off: (page - 1) * POR }; };
 const DESDE = `FROM documentos.indicaciones i JOIN clinico.pacientes p ON p.id = i.paciente_id`;
 
@@ -54,13 +62,13 @@ export async function documentos(f: F): Promise<PaginaDocs<DocFila>> {
   const rows = await sel<Record<string, unknown>>(`SELECT i.id::int, i.numero_indicacion, coalesce(i.tipo, 'general') AS tipo, i.fecha_emision::text, i.fecha_vencimiento::text, i.dias_vigencia, i.estado,
       coalesce(i.veces_impresa, 0)::int AS veces, i.cuerpo, i.diagnostico, i.grupo, p.id::int AS pac_id, p.nombre AS pn, p.apellido AS pa, p.cedula AS pc, ${EDAD('p.fecha_nacimiento')} AS edad, ${SQL_MED}
     ${DESDE} ${JOIN_MED} WHERE ${where} ORDER BY i.fecha_emision DESC, i.id DESC LIMIT ${POR} OFFSET ${off}`, p);
-  const meds = await medsDe(rows.map((r) => Number(r.id)));
+  const meds = await medsDe(rows.map((r) => Number(r.id))), env = await ultimos(rows.map((r) => Number(r.id)));
   const items = rows.map((r): DocFila => {
     const m = meds.get(Number(r.id)) ?? [];
     return { id: Number(r.id), numero: String(r.numero_indicacion ?? ''), tipo: String(r.tipo), fecha: String(r.fecha_emision ?? ''), estado: String(r.estado ?? 'activa'),
       impresa: Number(r.veces), vig: vigencia(r, dias), diagnostico: (r.diagnostico as string) ?? null, grupo: (r.grupo as string) ?? null,
       paciente: { id: Number(r.pac_id), nombre: `${r.pn ?? ''} ${r.pa ?? ''}`.trim(), cedula: fmtCedula(r.pc), edad: r.edad == null ? null : Number(r.edad) },
-      medico: `${titulo(r.msexo)} ${r.medico}`, n_meds: m.length, controlado: m.some((x) => x.es_controlado), resumen: resumen(String(r.cuerpo ?? ''), m.map((x) => x.nombre_medicamento)) };
+      medico: `${titulo(r.msexo)} ${r.medico}`, n_meds: m.length, controlado: m.some((x) => x.es_controlado), resumen: resumen(String(r.cuerpo ?? ''), m.map((x) => x.nombre_medicamento)), envio: env.get(Number(r.id)) ?? null };
   });
   return { items, total, page, pages, desde_n: total ? off + 1 : 0, hasta_n: Math.min(total, off + POR) };
 }
@@ -109,14 +117,14 @@ export async function expediente(pid: number, ambito: string): Promise<Expedient
       coalesce(i.veces_impresa, 0)::int AS veces, i.cuerpo, i.diagnostico, i.grupo, ${SQL_MED}
     FROM documentos.indicaciones i ${JOIN_MED} WHERE i.paciente_id = :pid AND i.deleted_at IS NULL AND coalesce(i.tipo, 'general') IN (:tipos)
     ORDER BY i.fecha_emision DESC, i.id DESC LIMIT 300`, { pid, tipos });
-  const meds = await medsDe(rows.map((r) => Number(r.id)));
+  const meds = await medsDe(rows.map((r) => Number(r.id))), env = await ultimos(rows.map((r) => Number(r.id)));
   const conteos: Record<string, number> = {};
   const docs = rows.map((r) => {
     conteos[String(r.tipo)] = (conteos[String(r.tipo)] ?? 0) + 1;
     const ls = lineas(String(r.cuerpo ?? '')).filter((l) => l.t !== 'h').map((l) => l.v);
     return { id: Number(r.id), numero: String(r.numero_indicacion ?? ''), tipo: String(r.tipo), fecha: String(r.fecha_emision ?? ''), estado: String(r.estado ?? 'activa'), impresa: Number(r.veces),
       vig: vigencia(r, dias), diagnostico: (r.diagnostico as string) ?? null, grupo: (r.grupo as string) ?? null, medico: `${titulo(r.msexo)} ${r.medico}`, lineas: ls.slice(0, 8), n_lineas: ls.length,
-      meds: (meds.get(Number(r.id)) ?? []).map((x) => ({ n: `${x.nombre_medicamento}${x.concentracion ? ` ${x.concentracion}` : ''}`, pos: [x.dosis, x.frecuencia, x.duracion].filter(Boolean).join(' · '), ctrl: !!x.es_controlado })) };
+      meds: (meds.get(Number(r.id)) ?? []).map((x) => ({ n: `${x.nombre_medicamento}${x.concentracion ? ` ${x.concentracion}` : ''}`, pos: [x.dosis, x.frecuencia, x.duracion].filter(Boolean).join(' · '), ctrl: !!x.es_controlado })), envio: env.get(Number(r.id)) ?? null };
   });
   return { paciente: { id: Number(p.id), nombre: `${p.nombre ?? ''} ${p.apellido ?? ''}`.trim(), cedula: fmtCedula(p.cedula), sexo: (p.sexo as string) ?? null, edad: p.edad == null ? null : Number(p.edad),
     telefono: fmtTel(p.telefono), seguro: (p.seguro_medico as string) ?? null, expediente: (p.numero_expediente as string) ?? null }, conteos, docs };

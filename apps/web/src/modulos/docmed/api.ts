@@ -1,4 +1,4 @@
-import type { DocEditar, DocFila, ExpedienteDocs, MedVademecum, OpcionesDocs, PacienteDocsFila, PaginaDocs, PdfDoc, ResumenDocs, TipoDoc } from '@ecovita/shared';
+import type { PrellenarDocs, DocEditar, DocFila, ExpedienteDocs, MedVademecum, OpcionesDocs, PacienteDocsFila, PaginaDocs, PdfDoc, ResumenDocs, TipoDoc } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { toast } from '@/kit';
@@ -24,6 +24,9 @@ export const documento = (id: number) => api<DocEditar>(`${B}documento?id=${id}`
 export const buscarPacientes = (q: string) => api<{ rows: { id: number; nombre: string; apellido: string; cedula: string; sexo: string | null; edad: number | null; n_docs: number }[] }>(`${B}buscar_pacientes?${qs({ q })}`).then((r) => r.rows);
 export const buscarMeds = (q: string) => api<{ rows: MedVademecum[] }>(`${B}buscar_meds?${qs({ q })}`).then((r) => r.rows);
 export const papelera = (a: Ambito) => api<{ rows: { id: number; numero: string; tipo: string; fecha: string; motivo: string | null; borrado: string; por: string | null; paciente: string }[] }>(`${B}papelera?ambito=${a}`, { cache: 'no-store' }).then((r) => r.rows);
+
+export const idsFiltro = (a: Ambito, f: FiltrosDocs) => api<{ ids: number[]; total: number }>(`${B}ids?${qs({ ambito: a, ...f })}`, { cache: 'no-store' });
+export const prellenar = (q: string) => api<PrellenarDocs>(`${B}prellenar?${q}`, { cache: 'no-store' });
 
 export async function enviar<T = { ok: true; msg: string }>(accion: string, datos: Record<string, unknown>): Promise<T> {
   const r = await api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });

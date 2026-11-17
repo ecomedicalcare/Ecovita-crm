@@ -45,7 +45,7 @@
 .dm-vivo { width: .55rem; height: .55rem; border-radius: 50%; background: var(--ck-acc); animation: dmPulso 1.2s ease-in-out infinite; }
 @keyframes dmPulso { 50% { opacity: .3; transform: scale(.7); } }
 .dm-tabla { display: flex; flex-direction: column; gap: .35rem; }
-.dm-fila { display: grid; grid-template-columns: 2rem minmax(10rem, 1.1fr) minmax(12rem, 1.3fr) minmax(0, 1.6fr) 5.5rem 2.2rem; align-items: center; gap: .7rem; padding: .55rem .6rem;
+.dm-fila { display: grid; grid-template-columns: 2rem minmax(10rem, 1.1fr) minmax(12rem, 1.3fr) minmax(0, 1.6fr) 5.5rem minmax(2.2rem, auto); align-items: center; gap: .7rem; padding: .55rem .6rem;
   border-radius: 14px; border: 1px solid transparent; background: var(--ck-card); position: relative;
   transition: background .2s, border-color .2s, transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s; animation: ckRise .3s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
 .dm-fila:not(.is-cab)::before { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--k); }
@@ -67,8 +67,8 @@
 .dm-anillo { --c: #0d9488; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: conic-gradient(var(--c) var(--p), color-mix(in srgb, var(--c) 16%, transparent) 0);
   mask: radial-gradient(circle, transparent 52%, #000 54%); }
 .dm-anillo.is-pronto { --c: #d97706; } .dm-anillo.is-vencida { --c: #94a3b8; --p: 100% !important; } .dm-anillo.is-anulada { --c: #dc2626; --p: 100% !important; }
-@media (max-width: 900px) { .dm-fila { grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr) 4.5rem 2.2rem; } .dm-fila .is-ocultable { display: none; } }
-@media (max-width: 600px) { .dm-fila { grid-template-columns: 1.6rem minmax(0, 1fr) 2.2rem; } .dm-fila .dm-pac, .dm-fila .dm-vig { grid-column: 2; } .dm-fila.is-cab { display: none; } }
+@media (max-width: 900px) { .dm-fila { grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr) 4.5rem minmax(2.2rem, auto); } .dm-fila .is-ocultable { display: none; } }
+@media (max-width: 600px) { .dm-fila { grid-template-columns: 1.6rem minmax(0, 1fr) minmax(2.2rem, auto); } .dm-fila .dm-pac, .dm-fila .dm-vig { grid-column: 2; } .dm-fila.is-cab { display: none; } }
 .dm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .7rem; }
 .dm-pcard { display: grid; grid-template-columns: auto 1fr auto; gap: .35rem .7rem; align-items: center; padding: .85rem; text-align: left; font: inherit; color: inherit; cursor: pointer;
   border: 1px solid var(--ck-line); transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s, border-color .2s; animation: ckRise .3s var(--ck-ease) both; animation-delay: calc(var(--i) * 30ms); }

@@ -1,0 +1,78 @@
+import type { PdfDoc } from '@ecovita/shared';
+import { apiBlob } from '@/lib/api';
+import { CRM_PUBLICO_URL } from '@/lib/crm';
+import { PAPEL } from './cuerpo';
+import { documentoHtml } from './hoja';
+
+/**
+ * El PDF como archivo (para adjuntarlo al correo y para el ZIP), dibujado con el MISMO HTML de la hoja: cada hoja se
+ * pinta en un lienzo a buena resolución y se pone en una página del tamaño del papel configurado (carta, media o A5).
+ * Las imágenes del CRM (logo, firma, sellos) pasan por la API para poder dibujarlas. Las librerías se cargan al usarlo.
+ */
+const cacheImg = new Map<string, Promise<string | null>>();
+
+function comoDataUrl(url: string): Promise<string | null> {
+  if (!cacheImg.has(url)) {
+    const ruta = url.slice(CRM_PUBLICO_URL.length + 1);
+    cacheImg.set(url, apiBlob(`/api/docmed/archivo?r=${encodeURIComponent(ruta)}`)
+      .then((b) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b); }))
+      .catch(() => null));
+  }
+  return cacheImg.get(url)!;
+}
+
+/** Cambia las imágenes del CRM por su contenido (data:) para que el lienzo pueda copiarlas. */
+async function incrustar(html: string) {
+  const urls = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]!).filter((u) => u.startsWith(`${CRM_PUBLICO_URL}/`)))];
+  const datos = await Promise.all(urls.map(comoDataUrl));
+  return urls.reduce((h, u, i) => h.replaceAll(`src="${u}"`, datos[i] ? `src="${datos[i]}"` : 'src="" data-sin="1"'), html);
+}
+
+const esperarImagenes = (doc: Document) => Promise.all([...doc.images].map((im) => (im.complete ? null : new Promise((r) => { im.onload = r; im.onerror = r; }))));
+
+/** Bytes del PDF de uno o varios documentos (una página por hoja, como el impreso). */
+export async function pdfBytes(docs: PdfDoc[]): Promise<Uint8Array> {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
+  const [[ancho, alto]] = PAPEL[docs[0]!.cfg.formato];
+  const html = (await incrustar(documentoHtml(docs))).replace('</style>', `.bar{display:none!important} body{background:#fff}
+.hoja{margin:0!important;box-shadow:none!important;border-radius:0!important;width:${ancho}mm!important;max-width:none!important;min-height:${alto}mm!important}
+img[data-sin]{visibility:hidden}</style>`);
+  const fr = document.createElement('iframe');
+  fr.setAttribute('aria-hidden', 'true');
+  fr.style.cssText = `position:fixed;left:-10000px;top:0;width:${ancho}mm;height:${alto}mm;border:0;visibility:hidden`;
+  document.body.appendChild(fr);
+  try {
+    const d = fr.contentDocument!;
+    d.open(); d.write(html); d.close();
+    await new Promise((r) => (d.readyState === 'complete' ? r(null) : fr.addEventListener('load', r, { once: true })));
+    await esperarImagenes(d);
+    await d.fonts?.ready;
+    const pdf = new jsPDF({ unit: 'mm', format: [ancho, alto], orientation: ancho > alto ? 'landscape' : 'portrait', compress: true });
+    const hojas = [...d.querySelectorAll<HTMLElement>('.hoja')];
+    for (const [i, h] of hojas.entries()) {
+      const c = await html2canvas(h, { scale: 2, backgroundColor: '#ffffff', logging: false, windowWidth: h.scrollWidth });
+      const altoMm = (c.height * ancho) / c.width;
+      const img = c.toDataURL('image/jpeg', 0.92);
+      if (i) pdf.addPage([ancho, alto]);
+      // Si la hoja pasa del papel (texto muy largo), sigue en otra página como al imprimir
+      for (let y = 0, pag = 0; y < altoMm - 0.5; y += alto, pag++) {
+        if (pag) pdf.addPage([ancho, alto]);
+        pdf.addImage(img, 'JPEG', 0, -y, ancho, altoMm, undefined, 'FAST');
+      }
+    }
+    return new Uint8Array(pdf.output('arraybuffer'));
+  } finally { fr.remove(); }
+}
+
+export const aBase64 = (b: Uint8Array) => {
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+
+/** Descarga un archivo hecho en el navegador. */
+export function guardar(blob: Blob, nombre: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+  window.setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}

@@ -29,6 +29,11 @@ export default function PaginaValidar() {
     catch { v.close(); }
   };
   useEffect(() => { document.title = d ? `Validación · ${d.numero}` : 'Validar documento'; }, [d]);
+  // Enlace de descarga del correo / WhatsApp / SMS (&descargar=1): si sigue vigente, abre el documento listo para guardar o imprimir
+  useEffect(() => {
+    if (!d?.pdf || sp.get('descargar') !== '1') return;
+    void api<PdfDoc>(`/api/publico/indicacion?token=${encodeURIComponent(t)}&pdf=1`).then((p) => { document.open(); document.write(documentoHtml([p], true)); document.close(); }).catch(() => undefined);
+  }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <main className="val">
       <div className={`val-card${d ? (d.valido ? ' is-ok' : ' is-mal') : error ? ' is-mal' : ''}`} style={{ ['--k' as string]: d?.color ?? '#2563eb' }}>
