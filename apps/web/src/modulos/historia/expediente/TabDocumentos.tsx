@@ -1,5 +1,7 @@
 import type { ExpedienteHc } from '@ecovita/shared';
 import { BotonIcono, Icono, fecha } from '@/kit';
+import { Link } from 'react-router-dom';
+import { abrirPdf } from '../../docmed/api';
 import { enCrm } from '../api';
 import { CabezaPane, fechaLarga, hora } from '../util';
 
@@ -30,9 +32,9 @@ export function TabDocumentos({ d, perm, verConsulta }: Props) {
       <CabezaPane ico="folder-open" titulo="Documentos del paciente" sub="Lo que se ha generado para este paciente en los demás módulos del CRM." />
       <div className="hc-docs">
         <Grupo ico="clipboard-list" t="Indicaciones y recetas" filas={x.indicaciones ?? []}
-          cta={perm.indicar && <><a className="hc-a" href={enCrm.receta(pid)} target="_blank" rel="noopener"><Icono n="plus" /> Receta</a> <a className="hc-a" href={enCrm.orden(pid)} target="_blank" rel="noopener"><Icono n="plus" /> Orden</a></>}
+          cta={perm.indicar && <><Link className="hc-a" to={enCrm.receta(pid)}><Icono n="plus" /> Receta</Link> <Link className="hc-a" to={enCrm.orden(pid)}><Icono n="plus" /> Orden</Link></>}
           fila={(r) => <>{ico('var(--ck-acc)', s(r.ico) || 'file')}<div><b>{s(r.tipo_l) || 'Indicación'} <span className="ck-code">{s(r.numero)}</span></b><small>{fecha(s(r.fecha))}{r.diagnostico ? ` · Dx: ${s(r.diagnostico)}` : ''}</small></div>{est(r.estado)}
-            <span className="ck-acts">{L(enCrm.indicacionPdf(Number(r.id)), 'file-text', 'PDF')}{L(enCrm.indicacion(Number(r.id)), 'external-link', 'Abrir en Indicaciones')}</span></>} />
+            <span className="ck-acts"><BotonIcono icono="file-text" etiqueta="PDF" onClick={() => void abrirPdf([Number(r.id)])} /><Link className="ck-iconbtn" to={enCrm.indicacion(Number(r.id))} title="Abrir en Recetas y Órdenes" aria-label="Abrir en Recetas y Órdenes"><Icono n="external-link" /></Link></span></>} />
         <Grupo ico="calendar-heart" t="Citas en la agenda" filas={x.citas ?? []}
           cta={perm.agendar && <a className="hc-a" href={enCrm.agendar(pid)} target="_blank" rel="noopener"><Icono n="plus" /> Agendar</a>}
           fila={(r) => <>{ico('#0073e6', 'calendar')}<div><b>{fechaLarga(s(r.fecha))} · {hora(s(r.fecha))}</b><small>{s(r.estudio) || 'Cita'}{r.medico ? ` · ${s(r.medico)}` : ''}{r.consulta_id ? ' · con consulta' : ''}</small></div>{est(r.estado)}

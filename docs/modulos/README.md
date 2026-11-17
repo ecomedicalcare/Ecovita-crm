@@ -17,7 +17,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | 4 | Evaluación médica (`evaluacion_medica`) | 12 | 8 | ⬜ | — |
 | 4 | Notas de evolución (`notas_evolucion`) | 13 | 9 | ⬜ | — |
 | 4 | Certificados médicos (`certificados`) | 10 | 19 | ⬜ | — |
-| 4 | Indicaciones médicas (`indicaciones`) | 8 | 18 | ⬜ | — |
+| 4 | Indicaciones médicas (`indicaciones`) → Recetas y Órdenes | 8 | 18 | 🟨 docmed-1a ✅ (Recetas y Órdenes, emitir, editar, repetir, anular, papelera, PDF igual al CRM, QR) · docmed-1b ✅ (enviar al paciente con PDF, doble confirmación, recibo QR, ZIP, visor, enlaces desde Historia clínica); espera la validación de Carlos | [recetas-ordenes.md](recetas-ordenes.md) |
 | 4 | Vademécum (`vademecum`) | 6 | 10 | ⬜ | — |
 | 4 | Docs. médico-legales (`documentos_legales`) | 17 | — | ⬜ | — |
 | 4 | Reporte de salud (`reporte_salud`) | 5 | 1 | ⬜ | — |

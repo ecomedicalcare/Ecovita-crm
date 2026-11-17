@@ -1,0 +1,20 @@
+/* Visor del PDF (im-visor de indicaciones.css) con el kit. */
+.dm-vis__tit { display: inline-flex; align-items: center; gap: .55rem; }
+.dm-vis__sym { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 10px; background: var(--k); color: #fff; font: italic 800 .85rem Georgia, serif; }
+.dm-vis__docs { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: .6rem; mask-image: linear-gradient(90deg, #000 92%, transparent); }
+.dm-vis__docs::-webkit-scrollbar { display: none; }
+.dm-vis__chip { display: inline-flex; align-items: center; gap: .35rem; flex: none; padding: .38rem .75rem; border-radius: 99px; border: 1px solid var(--ck-line); background: var(--ck-card);
+  color: var(--ck-text); font: inherit; font-size: .8rem; cursor: pointer; transition: border-color .2s, background .2s, transform .15s; }
+.dm-vis__chip svg { width: 14px; height: 14px; color: var(--k); }
+.dm-vis__chip.is-on { border-color: var(--k); background: color-mix(in srgb, var(--k) 12%, var(--ck-card)); }
+.dm-vis__chip:active { transform: scale(.97); }
+.dm-vis__chip:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
+.dm-vis__marco { position: relative; height: min(72vh, 900px); border-radius: 14px; overflow: hidden; background: #e5eaf2; border: 1px solid var(--ck-line); }
+.dm-vis__marco iframe { width: 100%; height: 100%; border: 0; display: block; background: #e5eaf2; }
+.dm-vis__carga { position: absolute; inset: 0; display: grid; place-items: center; }
+.dm-vis__spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--ck-acc) 25%, transparent); border-top-color: var(--ck-acc); animation: dm-vis-giro .8s linear infinite; }
+@keyframes dm-vis-giro { to { transform: rotate(360deg); } }
+.dm-vis__pie { display: flex; align-items: center; gap: .5rem; width: 100%; flex-wrap: wrap; }
+.dm-vis__esp { flex: 1; }
+@media (max-width: 600px) { .dm-vis__marco { height: 62vh; } .dm-vis__pie .ck-btn { flex: 1; } .dm-vis__esp { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dm-vis__spin { animation-duration: 2s; } }

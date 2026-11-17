@@ -13,6 +13,8 @@
     "@ecovita/shared": "0.1.0",
     "chart.js": "^4.4.7",
     "fflate": "^0.8.2",
+    "html2canvas-pro": "^2.6.4",
+    "jspdf": "^4.2.1",
     "pdfmake": "^0.2.15",
     "qrcode-generator": "^1.4.4",
     "react": "^19.0.0",

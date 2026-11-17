@@ -24,7 +24,8 @@ export async function registrar(citaId: number | null, tipo: string, canal: stri
 }
 
 /** Correo HTML por el SMTP de la clínica. */
-export async function correo(para: string, nombre: string, asunto: string, html: string, texto: string): Promise<Resultado> {
+export interface Adjunto { filename: string; content: Buffer; contentType: string }
+export async function correo(para: string, nombre: string, asunto: string, html: string, texto: string, adjuntos: Adjunto[] = []): Promise<Resultado> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) return { ok: false, error: 'Correo no válido' };
   const e = env();
   try {
@@ -38,7 +39,7 @@ export async function correo(para: string, nombre: string, asunto: string, html:
     });
     const from = (await cfgTexto('smtp_from_email', e.MAIL_FROM_EMAIL || user)) || user;
     const fromNombre = (await cfgTexto('smtp_from_name', e.MAIL_FROM_NAME || 'Ecomedicc')) || 'Ecomedicc';
-    await t.sendMail({ from: { name: fromNombre, address: from }, to: { name: nombre, address: para }, subject: asunto, html, text: texto });
+    await t.sendMail({ from: { name: fromNombre, address: from }, to: { name: nombre, address: para }, subject: asunto, html, text: texto, attachments: adjuntos });
     return { ok: true };
   } catch (err) {
     console.error(`[avisos] correo "${asunto}":`, (err as Error).message);

@@ -25,6 +25,30 @@ Fuente: `indicaciones.php`, `indicaciones-actions.php`, `indicaciones-pdf.php`, 
 - Corrección: el Vademécum es `medicamentos` (migración **017** corrige la llave; hasta aplicarla, la receta se guarda sin el enlace al Vademécum).
 - Mejora: el número se reserva con candado (dos médicos a la vez no repiten). El QR se genera aquí (antes salía de un servicio externo).
 
-## docmed-1b (siguiente)
-- [ ] Enviar al paciente (correo con PDF, WhatsApp, SMS; doble confirmación de recetas; historial de envíos).
-- [ ] ZIP masivo de PDF y recibo (`indicaciones-recibo.php`).
+## docmed-1b (esta ronda)
+Fuentes: `includes/indicaciones_envio.php`, `indicaciones-recibo.php`, `indicaciones-pdf-masivo.php`, el bloque de enlaces de
+`indicaciones.php` y `Im.Envio` / `Visor` de `assets/js/indicaciones.js`.
+- [x] **Enviar al paciente** (botón ✈ en cada fila, en el expediente y en el menú ⋯): correo con el **PDF adjunto** (mismo diseño) y
+      el enlace, WhatsApp (API si está configurada; si no, abre WhatsApp con el mensaje listo) y SMS (Twilio; si no, la app de
+      mensajes). Vista previa del mensaje tal como llega (correo con asunto y adjunto, burbuja de WhatsApp en negrita, SMS con
+      caracteres y partes), destino editable, teléfono del **tutor** si es menor, bloqueo si está anulado o vencido.
+- [x] **Doble confirmación de recetas** (aviso con los medicamentos y controlados + casilla «Verifiqué que … es del paciente»); la API
+      también la exige (409) como el CRM.
+- [x] Historial: «Envíos anteriores» (últimos 6, con quién y errores) y en la lista/expediente «Enviado por … · hace …» (punto verde).
+- [x] Copiar enlace de descarga, Verificación (QR) y **Recibo QR** (térmico 80/58 mm, igual a `indicaciones-recibo.php`: centro,
+      «No es comprobante de pago», timbre, paciente, documento, vigencia, emitidos juntos, QR grande, código y estado).
+- [x] **ZIP masivo**: de la selección, de los documentos filtrados (menú ⋯; sin anuladas, máximo 200) y «Todo en ZIP» del expediente;
+      un PDF por documento `Nombre_Apellido_IM_NUMERO_AAAAMMDD.pdf` + `_manifiesto.txt` (+ `_errores.txt`), con progreso y Cancelar.
+      Queda en la bitácora (`exportar_zip`).
+- [x] **Visor del PDF** (modal grande): chips para pasar entre los emitidos juntos, Imprimir, Descargar (PDF real), Enviar y abrir en
+      otra pestaña; en celular la hoja se ve a escala. Tras emitir, «Ver los PDF» abre el visor.
+- [x] **Enlaces de indicaciones.php**: `?modo=ver&id` (expediente; si es una orden, va a Órdenes), `?nueva=receta|1&pid` (paciente
+      puesto), `?med=ID` (Recetar desde el Vademécum), `?hc_consulta=ID` (diagnóstico + medicamentos de la consulta) y `?hc=HC`
+      (medicación activa). Historia clínica (Hero, Consultas, Medicación y Documentos) ya abre Recetas/Órdenes de Ecognia, no el CRM.
+- [x] El enlace de descarga del mensaje (`/validar/indicacion?token=…&descargar=1`) abre el documento listo para guardar o imprimir
+      (solo si sigue vigente y no está anulado).
+- Mejora: el PDF del correo y del ZIP se arma con el mismo HTML de la hoja (antes mPDF aparte); las imágenes del CRM pasan por la API
+  (`/api/docmed/archivo`, solo `images/` y `uploads/`, con sesión). El contador de impresiones sube al imprimir o descargar desde el
+  visor (en el CRM subía con solo mirar).
+- Pendiente de Configuraciones (módulo propio): editar las plantillas `im_envio_*` y `im_recibo_*`; mientras, valen las del CRM o los
+  valores por defecto. Para los enlaces del correo, `APP_URL` debe ser la dirección pública de Ecognia.

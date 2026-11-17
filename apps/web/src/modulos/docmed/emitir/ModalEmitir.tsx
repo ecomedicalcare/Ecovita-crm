@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { DocEditar, OpcionesDocs } from '@ecovita/shared';
 import { Alternar, Boton, Icono, Modal, confirmar, toast } from '@/kit';
-import { abrirPdf, documento, enviar, tipoDe, type Ambito } from '../api';
+import { documento, enviar, tipoDe, type Ambito } from '../api';
+import { verPdf } from '../envio/util';
 import { Base, type Pac } from './Base';
 import { Indicacion } from './Indicacion';
 import { Receta } from './Receta';
@@ -14,7 +15,7 @@ import { SIGNOS0, nuevoMed, signosLimpios, type Med, type Signos } from './estad
  * tenga contenido se emite junto (un PDF por documento). Pregunta antes de cerrar con cambios, si falta el diagnóstico
  * (cuando Configuraciones lo pide) y si la receta lleva controlados.
  */
-export interface PedidoEmitir { modo?: 'receta' | 'indicacion'; tipo?: string; pac?: Pac; editar?: number }
+export interface PedidoEmitir { modo?: 'receta' | 'indicacion'; tipo?: string; pac?: Pac; editar?: number; dx?: string; meds?: Partial<Med>[] }
 interface Props { ambito: Ambito; op: OpcionesDocs; pedido: PedidoEmitir | null; onCerrar: () => void; alPapelera?: (d: DocEditar) => void }
 
 export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera }: Props) {
@@ -33,7 +34,8 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera }: Props)
 
   useEffect(() => {
     if (!pedido) return;
-    setEdit(null); setPac(pedido.pac ?? null); setMed(op.medicoDef); setFecha(op.hoy); setDx(''); setSv(SIGNOS0); setVerSv(false); setTextos({}); setMeds([]); setInvalidos({});
+    setEdit(null); setPac(pedido.pac ?? null); setMed(op.medicoDef); setFecha(op.hoy); setDx(pedido.dx ?? ''); setSv(SIGNOS0); setVerSv(false); setTextos({}); setInvalidos({});
+    setMeds((pedido.meds ?? []).slice(0, op.opc.maxMeds).map((m) => nuevoMed(m)));
     setActual(pedido.tipo && tiposInd.some((t) => t.clave === pedido.tipo) ? pedido.tipo : tiposInd[0]?.clave ?? 'general');
     setModo(ambito === 'ordenes' ? 'indicacion' : pedido.modo ?? 'receta');
     if (pedido.editar) void documento(pedido.editar).then((d) => {
@@ -76,7 +78,7 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera }: Props)
         if (!['receta', 'general'].includes(edit.tipo) && cuerpo.length < 3) return void toast('warn', 'La indicación está vacía.');
         const r = await enviar('editar', { ...base, id: edit.id, cuerpo, medicamentos });
         setSucio(false); onCerrar();
-        toast('ok', r.msg, { accion: { txt: 'Ver PDF', fn: () => void abrirPdf([edit.id]) } });
+        toast('ok', r.msg, { accion: { txt: 'Ver PDF', fn: () => verPdf([edit.id]) } });
         return;
       }
       if (!sale.length) return void toast('warn', 'No hay nada que emitir: escribe una indicación o agrega un medicamento.');
@@ -86,7 +88,7 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera }: Props)
       const lista = r.docs.map((d) => { const t = tipoDe(op.tipos, d.tipo); return `<div class="dm-ok" style="--k:${t.color}"><span class="dm-ok__sym">${t.simbolo}</span><div><b>${t.titulo}</b><small>${d.numero}</small></div></div>`; }).join('');
       const v = await confirmar({ icon: 'success', title: r.docs.length > 1 ? `${r.docs.length} documentos emitidos` : 'Documento emitido', html: `<div class="dm-ok-lista">${lista}</div>`,
         confirmButtonText: op.perm.imprimir ? 'Ver los PDF' : 'Listo', cancelButtonText: 'Listo', showCancelButton: op.perm.imprimir, confirmButtonColor: 'var(--ck-acc)' });
-      if (v.isConfirmed && op.perm.imprimir) void abrirPdf(r.docs.map((d) => d.id));
+      if (v.isConfirmed && op.perm.imprimir) verPdf(r.docs.map((d) => d.id));
     } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo guardar.'); } finally { setOcupado(false); }
   };
 

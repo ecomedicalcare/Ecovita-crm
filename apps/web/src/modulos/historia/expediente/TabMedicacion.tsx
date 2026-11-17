@@ -42,7 +42,7 @@ export function TabMedicacion({ d, hoy, alerta }: { d: ExpedienteHc; hoy: string
     <>
       <CabezaPane ico="pill" titulo="Medicación" sub="Lo indicado en las consultas se agrega solo; aquí también puedes registrar la medicación habitual."
         cta={<>
-          {act.length > 0 && <BotonEnlace variante="ghost" tamano="sm" icono="file-plus-2" href={enCrm.receta(d.paciente.id, { hc: d.hc.id })} target="_blank" rel="noopener">Receta con la activa</BotonEnlace>}
+          {act.length > 0 && <BotonEnlace variante="ghost" tamano="sm" icono="file-plus-2" href={enCrm.receta(d.paciente.id, { hc: d.hc.id })}>Receta con la activa</BotonEnlace>}
           {ed && <Boton variante="primary" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Agregar</Boton>}
         </>} />
       <h4 className="hc-sub"><Icono n="circle-play" /> Activos <span className="hc-count">{act.length}</span></h4>

@@ -70,12 +70,12 @@ export const enCrm = {
   agendar: (pid: number, fecha?: string | null) => `/agenda?paciente_id=${pid}${fecha ? `&fecha=${fecha}` : ''}`,
   cita: (id: number) => `/agenda?cita=${id}`,
   agenda: () => '/agenda',
+  // Recetas y Órdenes ya están en Ecognia (docmed-1b): mismos enlaces que indicaciones.php
   receta: (pid: number, o: { consulta?: number; hc?: number } = {}) =>
-    urlCrm(`indicaciones.php?nueva=receta&pid=${pid}${o.consulta ? `&hc_consulta=${o.consulta}` : ''}${o.hc ? `&hc=${o.hc}` : ''}`)!,
-  orden: (pid: number, consulta?: number) => urlCrm(`indicaciones.php?nueva=1&pid=${pid}${consulta ? `&hc_consulta=${consulta}` : ''}`)!,
+    `/recetas?nueva=receta&pid=${pid}${o.consulta ? `&hc_consulta=${o.consulta}` : ''}${o.hc ? `&hc=${o.hc}` : ''}`,
+  orden: (pid: number, consulta?: number) => `/ordenes?nueva=1&pid=${pid}${consulta ? `&hc_consulta=${consulta}` : ''}`,
   certificadoNuevo: (pid: number) => urlCrm(`certificados.php?modo=nuevo&paciente_id=${pid}`)!,
-  indicacion: (id: number) => urlCrm(`indicaciones.php?modo=ver&id=${id}`)!,
-  indicacionPdf: (id: number) => urlCrm(`indicaciones-pdf.php?id=${id}`)!,
+  indicacion: (id: number) => `/recetas?modo=ver&id=${id}`,
   certificado: (id: number) => urlCrm(`certificados.php?modo=ver&id=${id}`)!,
   certificadoPdf: (id: number) => urlCrm(`certificados-pdf.php?id=${id}`)!,
   estudio: (id: number) => urlCrm(`pacs.php?modo=ver&id=${id}`)!,
