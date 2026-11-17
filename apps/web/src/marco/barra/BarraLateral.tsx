@@ -79,7 +79,7 @@ export function BarraLateral() {
         data-tour="menu"
       >
         <div className="crm-sidebar-wrapper">
-          <Marca clinica={datos?.clinica ?? null} />
+          <Marca clinica={datos?.clinica ?? null} abierto={!collapsed} />
           <Navegacion acceso={acceso} contadores={datos?.contadores ?? null} />
           <Atajos atajos={atajos} />
           <FilaCuenta />

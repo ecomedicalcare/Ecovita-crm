@@ -1,5 +1,6 @@
 import type { DatosClinica } from '@ecovita/shared';
 import { logoO, MARCA } from '../marca';
+import { PuntoLuz } from './PuntoLuz';
 
 /**
  * Marca del menú (sidebar.php): logo grande de la clínica con su versión blanca para el modo oscuro, fila
@@ -13,7 +14,7 @@ const POR_DEFECTO: DatosClinica = {
   logoSidebarAncho: 170, logoSidebarAlto: 64, logoColapsadoAncho: 54, logoColapsadoAlto: 54,
 };
 
-export function Marca({ clinica }: { clinica: DatosClinica | null }) {
+export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | null; abierto?: boolean }) {
   const c = clinica ?? POR_DEFECTO;
   const inicial = c.nombreCom ? c.nombreCom.charAt(0).toUpperCase() : '';
   const propio = c.logoSidebar !== '';
@@ -24,8 +25,9 @@ export function Marca({ clinica }: { clinica: DatosClinica | null }) {
     <>
       <div className={`crm-sidebar-header eco-marca${propio ? '' : ' eco-marca--ecognia'}`}>
         <span className="crm-logo-box crm-logo-box--expanded" style={caja}>
-          <img src={logoO(c.logoSidebar, MARCA.logo)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--light" />
-          <img src={logoO(c.logoSidebarBlanco, MARCA.logoBlanco)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--dark" />
+          <img src={logoO(c.logoSidebar, MARCA.logoSinPunto)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--light" />
+          <img src={logoO(c.logoSidebarBlanco, MARCA.logoBlancoSinPunto)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--dark" />
+          {!propio && <PuntoLuz abierto={abierto} />}
         </span>
         <div className="crm-sidebar-brand" title={c.nombreCom}>
           <span className="crm-brand-avatar" aria-hidden="true">
