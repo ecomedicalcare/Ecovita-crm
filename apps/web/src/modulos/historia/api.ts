@@ -74,10 +74,11 @@ export const enCrm = {
   receta: (pid: number, o: { consulta?: number; hc?: number } = {}) =>
     `/recetas?nueva=receta&pid=${pid}${o.consulta ? `&hc_consulta=${o.consulta}` : ''}${o.hc ? `&hc=${o.hc}` : ''}`,
   orden: (pid: number, consulta?: number) => `/ordenes?nueva=1&pid=${pid}${consulta ? `&hc_consulta=${consulta}` : ''}`,
-  certificadoNuevo: (pid: number) => urlCrm(`certificados.php?modo=nuevo&paciente_id=${pid}`)!,
+  // Certificados ya están en Ecognia (certificados-1)
+  certificadoNuevo: (pid: number) => `/certificados?nuevo=1&pid=${pid}`,
   indicacion: (id: number) => `/recetas?modo=ver&id=${id}`,
-  certificado: (id: number) => urlCrm(`certificados.php?modo=ver&id=${id}`)!,
-  certificadoPdf: (id: number) => urlCrm(`certificados-pdf.php?id=${id}`)!,
+  certificado: (id: number) => `/certificados/${id}`,
+  certificadoPdf: (id: number) => `/certificados/${id}?pdf=1`,
   estudio: (id: number) => urlCrm(`pacs.php?modo=ver&id=${id}`)!,
   evaluacionPdf: (id: number) => urlCrm(`evaluacion-medica-pdf.php?id=${id}`)!,
   notaPdf: (id: number) => urlCrm(`nota-evolucion-pdf.php?id=${id}`)!,

@@ -1,0 +1,63 @@
+/** Certificados médicos (certificados.php): lista, detalle, emisión y PDF. */
+export type TipoCert = 'escolar' | 'academico' | 'laboral' | 'viaje' | 'aptitud_fisica' | 'buena_salud';
+export type EstadoCert = 'activo' | 'por_vencer' | 'vencido' | 'anulado';
+export type IdiomaCert = 'es' | 'en';
+
+export interface CertFila {
+  id: number; numero: string; tipo: TipoCert; estado: string; efectivo: EstadoCert; idioma: IdiomaCert; empresa_id: number | null;
+  fecha_emision: string; apto: boolean; qr_token: string; fecha_vencimiento: string | null; dias_vigencia: number | null; dias_restantes: number | null;
+  paciente: { id: number; nombre: string; apellido: string; sexo: string | null; documento: string; edad: number | null; foto: string | null };
+  medico: string; renovable: boolean;
+}
+export interface PaginaCert { items: CertFila[]; total: number; page: number; pages: number; desde_n: number; hasta_n: number; tabs: Record<string, number> }
+export interface PulsoCert {
+  total: number; mes: number; mes_ant: number; hoy: number; ult30: number;
+  vig: { vigente: number; por_vencer: number; vencido: number; anulado: number };
+  por_tipo: Record<string, number>;
+}
+export interface OpcionesCert {
+  perm: { crear: boolean; editar: boolean; anular: boolean; eliminar: boolean; papelera: boolean };
+  vigDefecto: number; diasPorVencer: number;
+  plantillas: Record<IdiomaCert, Partial<Record<TipoCert, string>>>;
+  empresas: { id: number; nombre: string }[];
+  medicos: { id: number; nombre: string; apellido: string; sexo: string | null }[];
+  /** Médico del usuario que entra (para abrir el modal con él puesto). */
+  medicoPropio: MedicoCert | null;
+}
+export interface MedicoCert {
+  id: number; nombre: string; apellido: string; sexo: string; especialidad: string; subespecialidad: string; exequatur: string; cmd: string; cedula: string;
+}
+export interface PacienteCert {
+  id: number; nombre: string; apellido: string; cedula: string | null; pasaporte: string | null; sexo: string | null; nacionalidad: string | null; edad: number | null;
+}
+/** Todo lo del certificado para el detalle y el modal de edición. */
+export interface CertDetalle {
+  id: number; numero: string; tipo: TipoCert; estado: string; efectivo: EstadoCert; idioma: IdiomaCert; apto: boolean; justificacion_no_apto: string | null;
+  fecha_emision: string; fecha_vencimiento: string | null; dias_vigencia: number | null; dias_restantes: number | null; renovable: boolean;
+  diagnostico: string | null; reposo_dias: number | null; fecha_inicio: string | null; fecha_fin: string | null; observaciones: string | null;
+  texto_personalizado: string | null; motivo_anulacion: string | null; fecha_anulacion: string | null;
+  qr_token: string; codigo_corto: string | null; pdf_hash: string | null; pdf_generado_en: string | null;
+  sv: { ta_s: number | null; ta_d: number | null; fc: number | null; resp: number | null; peso: number | null; peso_unidad: 'kg' | 'lbs'; talla: number | null; incluir: boolean };
+  paciente: PacienteCert & { email: string | null; telefono: string | null; fecha_nacimiento: string | null };
+  medico: MedicoCert | null; cofirmante: { id: number; nombre: string; sexo: string } | null;
+  empresa: { id: number; nombre: string } | null; evaluacion_id: number | null; evaluacion_vinculada: boolean; renovado_de_id: number | null;
+  actividad: CertActividad[];
+}
+export type CertActividad =
+  | { t: 'env'; fecha: string; canal: 'correo' | 'whatsapp'; destino: string; ok: boolean; detalle: string | null; usuario: string }
+  | { t: 'hist'; fecha: string; campo: string; antes: string; despues: string; usuario: string };
+
+/** Datos del PDF (certificados-pdf.php, motor mPDF). El diseño lo pinta la web con el MISMO HTML/CSS. */
+export interface PdfCert {
+  id: number; numero: string; tipo: TipoCert; estado: string; idioma: IdiomaCert; fecha_emision: string; fecha_vencimiento: string | null;
+  fecha_anulacion: string | null; motivo_anulacion: string | null; texto_personalizado: string; observaciones: string | null; diagnostico: string | null;
+  reposo_dias: number | null; fecha_inicio: string | null; fecha_fin: string | null; qr_token: string; codigo_corto: string | null;
+  sv: PdfCertSv;
+  paciente: { nombre: string; apellido: string; cedula: string | null; pasaporte: string | null; sexo: string | null; nacionalidad: string | null; edad: number | null; fecha_nacimiento: string | null };
+  medico: MedicoCert & { firma: string | null; sello: string | null; sello_forma: string };
+  cofirmante: (Omit<MedicoCert, 'subespecialidad' | 'cedula'> & { firma: string | null; sello: string | null }) | null;
+  empresa: { nombre: string; nombre_comercial: string | null; logo: string | null } | null;
+  centro: { nombre: string; rnc: string; telefono: string; whatsapp: string; direccion: string; logo: string | null; logo_mostrar: boolean; logo_mm: number; sello: string | null; sello_mm: number };
+  cfg: { firma: boolean; sello_medico: boolean; qr: boolean; legal: string; pie: string; firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
+}
+export interface PdfCertSv { incluir: boolean; ta_s: number | null; ta_d: number | null; fc: number | null; resp: number | null; peso: number | null; peso_unidad: 'kg' | 'lbs'; talla: number | null }

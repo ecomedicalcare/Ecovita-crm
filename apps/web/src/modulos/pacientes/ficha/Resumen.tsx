@@ -141,7 +141,7 @@ export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean;
       <article className="pv-card pv-card--wide" style={st()}>
         <div className="pv-card__h"><Icono n="zap" /> Acciones rápidas</div>
         <div className="pv-quick">
-          {puede.cert && <Btn to={`certificados.php?modo=nuevo&paciente_id=${p.id}`} ico="scroll-text" txt="Nuevo certificado" v="primary" />}
+          {puede.cert && <Btn to={`/certificados?nuevo=1&pid=${p.id}`} ico="scroll-text" txt="Nuevo certificado" v="primary" />}
           {puede.eval && <Btn to={`evaluacion-medica.php?paciente_id=${p.id}`} ico="stethoscope" txt="Nueva evaluación" />}
           <Btn to={`agenda.php?paciente_id=${p.id}`} ico="calendar-plus" txt="Agendar cita" />
           {puede.hc && p.hc && <Link className="pv-btn" to={rutaHistoria(p.id)}><Icono n="clipboard-list" /> Historia clínica</Link>}

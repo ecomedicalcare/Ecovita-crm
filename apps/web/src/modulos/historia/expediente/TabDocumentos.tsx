@@ -40,7 +40,7 @@ export function TabDocumentos({ d, perm, verConsulta }: Props) {
           fila={(r) => <>{ico('#0073e6', 'calendar')}<div><b>{fechaLarga(s(r.fecha))} · {hora(s(r.fecha))}</b><small>{s(r.estudio) || 'Cita'}{r.medico ? ` · ${s(r.medico)}` : ''}{r.consulta_id ? ' · con consulta' : ''}</small></div>{est(r.estado)}
             <span className="ck-acts">{r.consulta_id ? <BotonIcono icono="stethoscope" etiqueta="Ver consulta" onClick={() => verConsulta(Number(r.consulta_id))} /> : null}{perm.agenda && L(enCrm.cita(Number(r.id)), 'external-link', 'Abrir en la Agenda')}</span></>} />
         <Grupo ico="award" t="Certificados médicos" filas={x.certificados ?? []}
-          cta={<a className="hc-a" href={enCrm.certificadoNuevo(pid)} target="_blank" rel="noopener"><Icono n="plus" /> Nuevo</a>}
+          cta={<Link className="hc-a" to={enCrm.certificadoNuevo(pid)}><Icono n="plus" /> Nuevo</Link>}
           fila={(r) => <>{ico('#0d9488', 'award')}<div><b>{s(r.tipo) || 'Certificado'} <span className="ck-code">{s(r.numero)}</span></b><small>{fecha(s(r.fecha))}</small></div>{est(r.estado)}
             <span className="ck-acts">{L(enCrm.certificadoPdf(Number(r.id)), 'file-text', 'PDF')}{L(enCrm.certificado(Number(r.id)), 'external-link', 'Abrir')}</span></>} />
         {(x.estudios ?? []).length > 0 && <Grupo ico="scan-line" t="Estudios de imágenes (PACS)" filas={x.estudios!}

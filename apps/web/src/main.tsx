@@ -23,6 +23,8 @@ import './index.css';
 const PaginaTv = lazy(() => import('@/modulos/agenda/tv/PaginaTv'));
 /** Validación pública del QR de recetas y órdenes (validar-indicacion.php). */
 const PaginaValidar = lazy(() => import('@/modulos/docmed/validar/PaginaValidar'));
+/** Validación pública del QR o código corto de los certificados (validar-certificado.php). */
+const PaginaValidarCert = lazy(() => import('@/modulos/certificados/validar/PaginaValidarCert'));
 
 iniciarTema(); // igual que theme-toggle.js del CRM, antes de pintar
 prepintarMarco(); // preferencias de «Personalizar», corriente de fondo y menú sin animación al cargar (sidebar.php)
@@ -37,6 +39,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/login" element={<PaginaLogin />} />
           <Route path="/tv" element={<Suspense fallback={null}><PaginaTv /></Suspense>} />
           <Route path="/validar/indicacion" element={<Suspense fallback={null}><PaginaValidar /></Suspense>} />
+          <Route path="/validar/certificado" element={<Suspense fallback={null}><PaginaValidarCert /></Suspense>} />
           <Route path="/verificar-2fa" element={<PaginaVerificar2fa />} />
           <Route path="/recuperar-contrasena" element={<PaginaRecuperar />} />
           <Route path="/restablecer-contrasena" element={<PaginaRestablecer />} />

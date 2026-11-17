@@ -72,7 +72,7 @@ export function Hero({ d, puede }: Props) {
           {puede.editar && <Link to={`/pacientes/${p.id}/editar`} className="pv-hbtn pv-hbtn--ghost"><Icono n="pencil" /> Editar</Link>}
           <a href={rutaCarnet(p.id)} target="_blank" rel="noopener" className="pv-hbtn pv-hbtn--ghost" title="Carnet del paciente con QR para imprimir"><Icono n="id-card" /> Carnet</a>
           {puede.eval && <a href={enCrm.evaluacion(p.id)} target="_blank" rel="noopener" className="pv-hbtn pv-hbtn--ghost"><Icono n="stethoscope" /> Evaluación</a>}
-          {puede.cert && <a href={enCrm.certificado(p.id)} target="_blank" rel="noopener" className="pv-hbtn pv-hbtn--solid"><Icono n="scroll-text" /> Certificado</a>}
+          {puede.cert && <Link to={enCrm.certificado(p.id)} className="pv-hbtn pv-hbtn--solid"><Icono n="scroll-text" /> Certificado</Link>}
         </div>
       </div>
       <div className="pv-hero__stats">

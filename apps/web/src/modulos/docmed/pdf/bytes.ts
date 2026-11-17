@@ -11,10 +11,10 @@ import { documentoHtml } from './hoja';
  */
 const cacheImg = new Map<string, Promise<string | null>>();
 
-function comoDataUrl(url: string): Promise<string | null> {
+function comoDataUrl(url: string, base: string): Promise<string | null> {
   if (!cacheImg.has(url)) {
     const ruta = url.slice(CRM_PUBLICO_URL.length + 1);
-    cacheImg.set(url, apiBlob(`/api/docmed/archivo?r=${encodeURIComponent(ruta)}`)
+    cacheImg.set(url, apiBlob(`${base}?r=${encodeURIComponent(ruta)}`)
       .then((b) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b); }))
       .catch(() => null));
   }
@@ -22,9 +22,9 @@ function comoDataUrl(url: string): Promise<string | null> {
 }
 
 /** Cambia las imágenes del CRM por su contenido (data:) para que el lienzo pueda copiarlas. */
-async function incrustar(html: string) {
+async function incrustar(html: string, base: string) {
   const urls = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]!).filter((u) => u.startsWith(`${CRM_PUBLICO_URL}/`)))];
-  const datos = await Promise.all(urls.map(comoDataUrl));
+  const datos = await Promise.all(urls.map((u) => comoDataUrl(u, base)));
   return urls.reduce((h, u, i) => h.replaceAll(`src="${u}"`, datos[i] ? `src="${datos[i]}"` : 'src="" data-sin="1"'), html);
 }
 
@@ -32,9 +32,14 @@ const esperarImagenes = (doc: Document) => Promise.all([...doc.images].map((im) 
 
 /** Bytes del PDF de uno o varios documentos (una página por hoja, como el impreso). */
 export async function pdfBytes(docs: PdfDoc[]): Promise<Uint8Array> {
-  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
   const [[ancho, alto]] = PAPEL[docs[0]!.cfg.formato];
-  const html = (await incrustar(documentoHtml(docs))).replace('</style>', `.bar{display:none!important} body{background:#fff}
+  return htmlABytes(documentoHtml(docs), ancho, alto);
+}
+
+/** Cualquier documento hecho de `.hoja` (recetas, certificados…) → PDF del tamaño dado en mm. */
+export async function htmlABytes(doc: string, ancho: number, alto: number, archivos = '/api/docmed/archivo'): Promise<Uint8Array> {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
+  const html = (await incrustar(doc, archivos)).replace('</style>', `.bar{display:none!important} html,body{background:#fff!important}
 .hoja{margin:0!important;box-shadow:none!important;border-radius:0!important;width:${ancho}mm!important;max-width:none!important;min-height:${alto}mm!important}
 img[data-sin]{visibility:hidden}</style>`);
   const fr = document.createElement('iframe');

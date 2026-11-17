@@ -1,0 +1,56 @@
+import { conAuth } from '@/lib/auth/guard';
+import { HttpError, json } from '@/lib/http';
+import { peticionDe } from '@/modulos/acceso/peticion';
+import { archivoCrm } from '@/modulos/docmed/archivo';
+import { log, type Quien } from '@/modulos/certificados/comun';
+import { detalle, fila, pdfDatos } from '@/modulos/certificados/detalle';
+import { enviar } from '@/modulos/certificados/envio';
+import { anular, cambiarIdioma, crear, editar, papelera, restaurar } from '@/modulos/certificados/escribir';
+import { estadisticas, exportarCsv, guardarPlantilla, idsZip, plantillas, traducir } from '@/modulos/certificados/extra';
+import { buscarMedicos, lista, opciones, pacientes, pulso } from '@/modulos/certificados/leer';
+
+export const runtime = 'nodejs';
+const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
+type P = { accion: string };
+const FILTROS = ['q', 'tipo', 'estado', 'fecha', 'medico', 'empresa', 'paciente', 'desde', 'hasta', 'page'];
+
+/** GET /api/certificados/:accion — lecturas (certificados.php + certificados-actions.php · puede_ver_certificados). */
+export const GET = conAuth<P>('puede_ver_certificados', async (req, ctx, { accion }) => {
+  const s = new URL(req.url).searchParams, q: Quien = { uid: ctx.usuarioId, claims: ctx.claims };
+  const f = Object.fromEntries(FILTROS.map((k) => [k, s.get(k)]));
+  const id = Number(s.get('id')) || 0;
+  if (accion === 'archivo') return archivoCrm(s.get('r') ?? ''); // logo, firma y sellos para dibujar el PDF
+  if (accion === 'csv') {
+    return new Response(await exportarCsv(f), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store, private',
+      'Content-Disposition': `attachment; filename="certificados_${new Date().toISOString().slice(0, 10)}.csv"` } });
+  }
+  const r: Record<string, () => Promise<unknown>> = {
+    opciones: () => opciones(q),
+    pulso: () => pulso(),
+    lista: () => lista(f),
+    detalle: () => detalle(id),
+    pdf: async () => pdfDatos(await fila(id)),
+    pdfs: async () => Promise.all((s.get('ids') ?? '').split(',').map(Number).filter((x) => x > 0).slice(0, 200).map(async (x) => pdfDatos(await fila(x)))),
+    buscar_medicos: async () => ({ medicos: await buscarMedicos(s.get('q') ?? '') }),
+    pacientes: () => pacientes(s.get('q') ?? '', Number(s.get('pid')) || 0),
+    ids_zip: async () => ({ ids: (await idsZip(s.get('estado') ?? '', s.get('ids') ?? '')).map((x) => x.id) }),
+    estadisticas: () => estadisticas(s.get('desde') ?? '', s.get('hasta') ?? ''),
+    plantillas: async () => ({ rows: await plantillas() }),
+  };
+  if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await r[accion](), SIN_CACHE);
+});
+
+/** POST /api/certificados/:accion — escrituras; cada una revisa su permiso y queda en la bitácora. */
+export const POST = conAuth<P>('puede_ver_certificados', async (req, ctx, { accion }) => {
+  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const p = peticionDe(req), q: Quien = { uid: ctx.usuarioId, claims: ctx.claims };
+  const w: Record<string, () => Promise<unknown>> = {
+    crear: () => crear(q, i, p), editar: () => editar(q, i, p), anular: () => anular(q, i, p), papelera: () => papelera(q, i, p),
+    restaurar: () => restaurar(q, i, p), idioma: () => cambiarIdioma(q, i, p), enviar: () => enviar(q, i, p, new URL(req.url).origin),
+    plantilla: () => guardarPlantilla(q, i, p), traducir: () => traducir(q, i),
+    zip_log: async () => { await log(q, 'descarga_masiva_zip', `ZIP con ${Number(i.n) || 0} certificado(s)`, p); return { ok: true }; },
+  };
+  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await w[accion](), SIN_CACHE);
+});
