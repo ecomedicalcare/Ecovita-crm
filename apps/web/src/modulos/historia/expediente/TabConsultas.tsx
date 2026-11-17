@@ -112,7 +112,7 @@ function Cuerpo({ d, c, agenda, editar, comparar }: { d: ExpedienteHc; c: Consul
   const docs = (b: HTMLElement) => abrirMenu(b, [
     { ico: 'pill', txt: 'Receta con los medicamentos de esta consulta', href: enCrm.receta(pid, { consulta: c.id }) },
     { ico: 'flask-conical', txt: 'Orden de laboratorio / imágenes', href: enCrm.orden(pid, c.id) },
-    { ico: 'award', txt: 'Certificado médico', href: enCrm.certificadoNuevo(pid), target: '_blank' },
+    { ico: 'award', txt: 'Certificado médico', href: enCrm.certificadoNuevo(pid) },
   ]);
   const cerrada = c.estado === 'cerrada';
   return (

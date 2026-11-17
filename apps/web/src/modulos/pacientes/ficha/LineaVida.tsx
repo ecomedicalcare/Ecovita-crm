@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono, hace } from '@/kit';
 import { urlCrm } from '@/lib/crm';
@@ -22,7 +23,7 @@ function eventos(d: DatosFicha): Ev[] {
   d.citas.filter((c) => c.estado === 'completada').forEach((c) => add('cita', c.fecha, 'Cita completada', c.estudio ?? '', 'agenda.php'));
   d.evals.forEach((e) => add('eval', e.fecha, 'Evaluación médica', e.codigo, `evaluacion-medica.php?modo=editar&id=${e.id}`));
   (d.notas ?? []).forEach((n) => add('nota', n.fecha, 'Nota de evolución', n.codigo, `nota-evolucion.php?evaluacion_id=${n.evaluacionId}`));
-  d.certs.forEach((c) => add('cert', c.emision, 'Certificado emitido', c.numero, `certificados.php?modo=ver&id=${c.id}`));
+  d.certs.forEach((c) => add('cert', c.emision, 'Certificado emitido', c.numero, `/certificados/${c.id}`));
   d.recetas.forEach((r) => add('rec', r.emision, 'Receta (módulo anterior)', r.numero));
   (d.inds ?? []).forEach((i) => add(i.tipo === 'receta' ? 'rec' : 'ind', i.emision, i.tipo === 'receta' ? 'Receta médica' : 'Indicación médica', i.numero, `indicaciones-pdf.php?id=${i.id}`));
   d.estudios.forEach((x) => add('pacs', x.solicitud, 'Estudio de imágenes', `${x.numero}${x.tipo ? ` · ${x.tipo}` : ''}`, `pacs.php?modo=ver&id=${x.id}`));
@@ -92,7 +93,7 @@ export function LineaVida({ d }: { d: DatosFicha }) {
             return (
               <div key={n} style={{ display: 'contents' }}>
                 {cabMes}
-                {x.u ? <a id={`pvLf${n}`} className={cls} href={urlCrm(x.u) ?? x.u} target="_blank" rel="noopener">{cuerpo}</a> : <div id={`pvLf${n}`} className={cls}>{cuerpo}</div>}
+                {x.u?.startsWith('/') ? <Link id={`pvLf${n}`} className={cls} to={x.u}>{cuerpo}</Link> : x.u ? <a id={`pvLf${n}`} className={cls} href={urlCrm(x.u) ?? x.u} target="_blank" rel="noopener">{cuerpo}</a> : <div id={`pvLf${n}`} className={cls}>{cuerpo}</div>}
               </div>
             );
           })}

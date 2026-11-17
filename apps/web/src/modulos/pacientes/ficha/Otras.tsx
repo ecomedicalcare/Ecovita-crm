@@ -63,7 +63,7 @@ export function Hc({ d, id, crear }: P & { crear: boolean }) {
 }
 
 export function Certificados({ d, id, crear, editar }: P & { crear: boolean; editar: boolean }) {
-  const cta = crear ? <Btn to={`certificados.php?modo=nuevo&paciente_id=${id}`} ico="plus" txt="Nuevo certificado" v="primary" /> : undefined;
+  const cta = crear ? <Btn to={`/certificados?nuevo=1&pid=${id}`} ico="plus" txt="Nuevo certificado" v="primary" /> : undefined;
   const copiar = async (t: string) => {
     try { await navigator.clipboard.writeText(t); toast('ok', 'Enlace copiado al portapapeles'); } catch { toast('error', 'No se pudo copiar el enlace.'); }
   };
@@ -89,16 +89,16 @@ export function Certificados({ d, id, crear, editar }: P & { crear: boolean; edi
               <div className="pv-cert__m">{fechaPv(c.emision)}{c.medico ? ` · ${c.medico}` : ''}
                 {c.vence && <><br />Vence: {fechaPv(c.vence)}{dias !== null && (dias < 0 ? <> · <strong>vencido</strong></> : ` · ${dias} d`)}</>}</div>
               <div className="pv-acts">
-                <Act to={`certificados-pdf.php?id=${c.id}`} ico="file-text" t="Ver PDF" />
-                <Act to={`certificados.php?modo=ver&id=${c.id}`} ico="eye" t="Detalle" />
-                {activo && editar && <Act to={`certificados.php?modo=editar&id=${c.id}`} ico="pencil" t="Editar" />}
-                {c.qr && <Act ico="link" t="Copiar enlace QR" onClick={() => void copiar(urlCrm(`validar-certificado.php?token=${encodeURIComponent(c.qr!)}`) ?? '')} />}
+                <Act ico="file-text" t="Ver PDF" onClick={() => window.open(`/certificados/${c.id}?pdf=1`, '_blank', 'noopener')} />
+                <Act to={`/certificados/${c.id}`} ico="eye" t="Detalle" />
+                {activo && editar && <Act to={`/certificados?editar=${c.id}`} ico="pencil" t="Editar" />}
+                {c.qr && <Act ico="link" t="Copiar enlace QR" onClick={() => void copiar(`${location.origin}/validar/certificado?token=${encodeURIComponent(c.qr!)}`)} />}
               </div>
             </article>
           );
         })}
       </div>
-      <div className="pv-foot"><Btn to={`certificados.php?paciente_id=${id}`} ico="arrow-right" txt="Ver todos en Certificados" /></div>
+      <div className="pv-foot"><Btn to={`/certificados?paciente=${id}`} ico="arrow-right" txt="Ver todos en Certificados" /></div>
     </>
   );
 }

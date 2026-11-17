@@ -16,7 +16,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | 3 | Tareas (`tareas`) | 7 | 19 | 🟨 tareas-1 (calendario Época Año/Mes/Semana/Día con zoom continuo y arrastre, bandeja por estado, aviso en la Agenda; las 19 acciones); espera la validación de Carlos | [tareas.md](tareas.md) |
 | 4 | Evaluación médica (`evaluacion_medica`) | 12 | 8 | ⬜ | — |
 | 4 | Notas de evolución (`notas_evolucion`) | 13 | 9 | ⬜ | — |
-| 4 | Certificados médicos (`certificados`) | 10 | 19 | ⬜ | — |
+| 4 | Certificados médicos (`certificados`) | 10 | 19 | 🟨 certificados-1 (lista con pulso y pestañas, emisión de 3 zonas ES/EN, editar, renovar, traducir, anular, papelera, PDF igual al de mPDF, correo con PDF, WhatsApp, lote, ZIP, CSV, dashboard, plantillas, validación pública por QR o código, enlaces desde Historia clínica y Pacientes); espera la validación de Carlos | [certificados.md](certificados.md) |
 | 4 | Indicaciones médicas (`indicaciones`) → Recetas y Órdenes | 8 | 18 | 🟨 docmed-1a ✅ (Recetas y Órdenes, emitir, editar, repetir, anular, papelera, PDF igual al CRM, QR) · docmed-1b ✅ (enviar al paciente con PDF, doble confirmación, recibo QR, ZIP, visor, enlaces desde Historia clínica); espera la validación de Carlos | [recetas-ordenes.md](recetas-ordenes.md) |
 | 4 | Vademécum (`vademecum`) | 6 | 10 | 🟨 vademecum-1 (catálogo, pulso, ficha con uso real, nuevo/editar, desactivar, importar con vista previa, Excel, Recetar); espera la validación de Carlos | [vademecum.md](vademecum.md) |
 | 4 | Docs. médico-legales (`documentos_legales`) | 17 | — | ⬜ | — |

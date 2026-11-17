@@ -1,0 +1,128 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import type { IdiomaCert, OpcionesCert, TipoCert } from '@ecovita/shared';
+import { Boton, Icono, Modal, confirmar, toast } from '@/kit';
+import { ErrorApi } from '@/lib/api';
+import { claveDetalle, detalle, enviar, pdfDatos } from '../api';
+import { aBase64 } from '../../docmed/pdf/bytes';
+import { bytesCert } from '../pdf/archivo';
+import type { PedidoCert } from '../eventos';
+import { Editor } from './Editor';
+import { cuerpoPeticion, desdeDetalle, esGenerico, nuevo, plantillaDe, type FormCert } from './estado';
+import { PorTipo, Signos, Vigencia } from './Extras';
+import { Medico, Paciente, cargarPaciente } from './Personas';
+import { textoFinal } from './texto';
+import './modal.css';
+
+/**
+ * Nuevo / Editar / Renovar certificado (_swalCert): mismas secciones y validaciones; si la evaluación dice NO APTO pide la
+ * justificación y reintenta; tras emitir intenta el envío automático (correo con el PDF, WhatsApp) y abre el detalle.
+ */
+export function ModalCert({ pedido, op, onCerrar }: { pedido: PedidoCert | null; op: OpcionesCert; onCerrar: () => void }) {
+  const nav = useNavigate();
+  const [f, setF] = useState<FormCert | null>(null);
+  const [num, setNum] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const modo = pedido?.modo, edicion = modo === 'editar', bd = op.plantillas;
+  const poner = (c: Partial<FormCert>) => setF((x) => (x ? { ...x, ...c } : x));
+
+  useEffect(() => {
+    if (!pedido) { setF(null); return; }
+    let vivo = true;
+    (async () => {
+      if (pedido.modo === 'nuevo') {
+        let base = nuevo(op);
+        if (pedido.pid) { const p = await cargarPaciente(pedido.pid).catch(() => null); if (p) base = { ...base, pac: p }; }
+        if (vivo) setF({ ...base, cuerpo: plantillaDe(base, bd) });
+        return;
+      }
+      const d = await detalle(claveDetalle(pedido.id));
+      if (pedido.modo === 'editar' && d.estado !== 'activo') throw new Error('Solo se pueden editar certificados activos.');
+      if (pedido.modo === 'renovar' && d.estado === 'anulado') throw new Error('No se puede renovar un certificado anulado.');
+      const base = desdeDetalle(op, d, pedido.modo === 'renovar');
+      if (vivo) { setNum(d.numero); setF(base.cuerpo ? base : { ...base, cuerpo: plantillaDe(base, bd) }); }
+    })().catch((e: Error) => { toast('error', e.message || 'No se pudo obtener el certificado.'); onCerrar(); });
+    return () => { vivo = false; };
+  }, [pedido]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** _actualizarZonas: el cuerpo se cambia solo si sigue siendo la plantilla genérica (o si se fuerza). */
+  const regenerar = (c: Partial<FormCert>, forzar: boolean) => setF((x) => {
+    if (!x) return x;
+    const n = { ...x, ...c };
+    return forzar || esGenerico(x, bd) ? { ...n, cuerpo: plantillaDe(n, bd) } : n;
+  });
+  const cambiarTipo = (t: TipoCert) => regenerar({ tipo: t, empresa: t === 'laboral' ? f?.empresa ?? 0 : 0 }, true);
+  const cambiarIdioma = async (i: IdiomaCert) => {
+    if (!f || f.idioma === i) return;
+    if (!esGenerico(f, bd) && !(await confirmar({ icon: 'question', title: `¿Cambiar el certificado a ${i === 'en' ? 'English' : 'Español'}?`,
+      html: 'El texto que ya escribiste en el cuerpo se reemplazará por la plantilla del idioma nuevo.<br><small>Si en vez de reemplazarlo quieres traducir tu propio texto, usa «Traducir» después de guardar el certificado.</small>',
+      confirmButtonText: 'Cambiar idioma' })).isConfirmed) return;
+    regenerar({ idioma: i }, true);
+  };
+
+  const guardar = async () => {
+    if (!f || !pedido) return;
+    if (!edicion && !f.pac) return toast('warn', 'Debes seleccionar un paciente');
+    const body: Record<string, unknown> = { ...cuerpoPeticion(f, textoFinal(f.cuerpo, f.tablaPac)) };
+    if (pedido.modo === 'editar') body.cert_id = pedido.id;
+    else {
+      body.paciente_id = f.pac!.id;
+      if (pedido.modo === 'renovar') body.renovado_de_id = pedido.id;
+      if (f.tipo === 'laboral' && f.empresa) body.empresa_id = f.empresa;
+      if (f.cofirma && f.cofirmante) body.medico_cofirmante_id = f.cofirmante;
+    }
+    setOcupado(true);
+    try {
+      const accion = edicion ? 'editar' : 'crear';
+      let r: { msg: string; cert_id: number };
+      try { r = await enviar(accion, body); }
+      catch (e) {
+        if (!(e instanceof ErrorApi && e.codigo === 'no_apto')) throw e;
+        const j = await confirmar({ icon: 'warning', title: 'Paciente marcado como NO APTO', html: `<p style="font-size:.9rem;text-align:left">${e.message}</p>`, input: 'textarea',
+          inputPlaceholder: 'Justificación para emitir de todas formas...', confirmButtonText: 'Emitir con justificación', confirmButtonColor: '#b45309',
+          inputValidator: (v: string) => (!v ? 'La justificación es obligatoria para continuar' : null) });
+        if (!j.isConfirmed) { toast('info', 'Emisión cancelada.'); return; }
+        r = await enviar(accion, { ...body, justificacion_no_apto: j.value });
+      }
+      const avisos = edicion ? [] : await envioAuto(r.cert_id, f);
+      onCerrar();
+      await confirmar({ icon: 'success', title: pedido.modo === 'renovar' ? 'Certificado Renovado' : edicion ? 'Certificado Actualizado' : 'Certificado Emitido',
+        html: avisos.length ? `<div style="text-align:left;font-size:.85rem;margin-top:.5rem">${avisos.map((a) => `<div>${a}</div>`).join('')}</div>` : undefined,
+        showCancelButton: false, showConfirmButton: !!avisos.length, timer: avisos.length ? undefined : 2200, timerProgressBar: !avisos.length });
+      nav(`/certificados/${r.cert_id}`);
+    } catch (e) { toast('error', e instanceof Error ? e.message : 'Error al guardar'); }
+    finally { setOcupado(false); }
+  };
+
+  const titulo = modo === 'renovar' ? 'Renovar Certificado' : edicion ? 'Editar Certificado' : 'Nuevo Certificado';
+  return (
+    <Modal abierto={!!pedido} onCerrar={onCerrar} titulo={titulo} icono={modo === 'renovar' ? 'refresh-cw' : edicion ? 'pencil' : 'scroll-text'} tamano="xl" acento="#0284c7"
+      subtitulo={edicion && num ? num : undefined}
+      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono={edicion ? 'save' : 'scroll-text'} ocupado={ocupado} disabled={!f} onClick={() => void guardar()}>
+        {modo === 'renovar' ? 'Emitir Renovación' : edicion ? 'Guardar Cambios' : 'Emitir Certificado'}</Boton></>}>
+      {!f ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="swal-cert-form-v3">
+        {modo === 'renovar' && <div className="sw3-renov"><Icono n="refresh-cw" /> Renovando a partir de {num}. Verifica los datos, confirma signos vitales y selecciona el médico.</div>}
+        <Medico med={f.med} poner={(m) => poner({ med: m })} />
+        <Paciente pac={f.pac} editable={!edicion} poner={(p) => regenerar({ pac: p }, false)} />
+        <Editor f={f} poner={poner} op={op} edicion={edicion} cambiarTipo={cambiarTipo} cambiarIdioma={(i) => void cambiarIdioma(i)} restaurar={() => poner({ cuerpo: plantillaDe(f, bd) })} />
+        <PorTipo f={f} poner={poner} incap={(v) => regenerar({ incap: v }, true)} />
+        <Signos f={f} poner={poner} />
+        <Vigencia f={f} poner={poner} />
+      </div>}
+    </Modal>
+  );
+}
+
+/** Envío automático al emitir (enviar_auto_correo / enviar_auto_whatsapp) con sus avisos ✅ / ⚠️. */
+async function envioAuto(id: number, f: FormCert): Promise<string[]> {
+  const av: string[] = [];
+  if (f.autoCorreo) {
+    try { const pdf = aBase64(await bytesCert([await pdfDatos(id)])); const r = await enviar<{ msg: string }>('enviar', { cert_id: id, canal: 'correo', pdf }); av.push(`✅ ${r.msg}`); }
+    catch (e) { av.push(`⚠️ Correo: ${(e as Error).message}`); }
+  }
+  if (f.autoWa) {
+    try { const r = await enviar<{ msg: string; abrir: string | null }>('enviar', { cert_id: id, canal: 'whatsapp' }); if (r.abrir) window.open(r.abrir, '_blank', 'noopener'); av.push(`✅ ${r.msg}`); }
+    catch (e) { av.push(`⚠️ WhatsApp: ${(e as Error).message}`); }
+  }
+  return av;
+}

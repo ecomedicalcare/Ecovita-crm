@@ -1,0 +1,144 @@
+import { randomBytes } from 'node:crypto';
+import { ej, sel, tx, uno } from '@/lib/pg';
+import { cfgBool, cfgNum } from '../acceso/config';
+import type { Peticion } from '../acceso/registro';
+import { TIPOS, err, exigir, fecha, idioma, log, puede, type Quien } from './comun';
+import { codigoCorto, siguienteNumero } from './numero';
+
+/** Escrituras (certificados-actions.php): crear, editar, anular, papelera, restaurar y cambiar idioma. Todo en la bitácora. */
+type I = Record<string, unknown>;
+const txt = (v: unknown, max = 5000) => String(v ?? '').replace(/<[^>]*>/g, '').trim().slice(0, max);
+const ent = (v: unknown, min: number, max: number) => { const n = Number(v); return v === '' || v == null || !Number.isFinite(n) ? null : Math.min(max, Math.max(min, Math.round(n))); };
+const dec = (v: unknown, max: number) => { const n = Number(v); return v === '' || v == null || !Number.isFinite(n) || n <= 0 ? null : Math.min(max, Math.round(n * 100) / 100); };
+
+/** Campos comunes del formulario (signos vitales y fechas validados). */
+async function comunes(i: I) {
+  return {
+    diagnostico: txt(i.diagnostico, 1000), observaciones: txt(i.observaciones, 2000), apto: !(i.apto === 0 || i.apto === '0' || i.apto === false),
+    medico_ref_id: Number(i.medico_ref_id) || null, texto: String(i.texto_personalizado ?? '').trim().slice(0, 20000), idioma: idioma(i.idioma_certificado),
+    reposo: ent(i.reposo_dias, 1, 365), fi: fecha(i.fecha_inicio) || null, ff: fecha(i.fecha_fin) || null,
+    dias: Math.max(1, Number(i.dias_vigencia) || (await cfgNum('cert_vigencia_default_dias', 90, 1, 3650))),
+    ta_s: ent(i.sv_ta_sistolica, 50, 300), ta_d: ent(i.sv_ta_diastolica, 30, 200), fc: ent(i.sv_fc, 20, 250), resp: ent(i.sv_resp, 5, 60),
+    peso: dec(i.sv_peso, 999.9), talla: dec(i.sv_talla, 999.9), unidad: i.sv_peso_unidad === 'kg' ? 'kg' : 'lbs', incluir: !(i.sv_incluir_en_pdf === '0' || i.sv_incluir_en_pdf === false),
+  };
+}
+
+export async function crear(q: Quien, i: I, p: Peticion) {
+  exigir(puede(q, 'puede_crear_certificados'));
+  const pac = Number(i.paciente_id) || 0, tipo = String(i.tipo_certificado ?? '');
+  if (!pac) throw err('Debes seleccionar un paciente.');
+  if (!TIPOS.includes(tipo as (typeof TIPOS)[number])) throw err('Tipo de certificado inválido.');
+  if (!(await uno(`SELECT 1 FROM clinico.pacientes WHERE id = :p AND activo AND deleted_at IS NULL`, { p: pac }))) throw err('Paciente no encontrado o inactivo.');
+  const c = await comunes(i);
+  // Evaluación vinculada: la enviada (si es del paciente) o la última finalizada
+  let ev = Number(i.evaluacion_id) || 0;
+  if (ev && !(await uno(`SELECT 1 FROM clinico.evaluaciones WHERE id = :e AND paciente_id = :p AND deleted_at IS NULL`, { e: ev, p: pac }))) ev = 0;
+  if (!ev) ev = Number((await uno<{ id: number }>(`SELECT id::int FROM clinico.evaluaciones WHERE paciente_id = :p AND estado = 'finalizado' AND deleted_at IS NULL ORDER BY creado_en DESC LIMIT 1`, { p: pac }))?.id) || 0;
+  if ((await cfgBool('cert_requiere_evaluacion', false)) && !ev) throw err('Este paciente requiere una evaluación médica finalizada antes de poder emitir un certificado.');
+  const emp = Number(i.empresa_id) || null;
+  if (emp && !(await uno(`SELECT 1 FROM ocupacional.empresas WHERE id = :e AND activo AND deleted_at IS NULL`, { e: emp }))) throw err('Empresa/convenio no encontrado o inactivo.');
+  const cof = Number(i.medico_cofirmante_id) || null;
+  if (cof) {
+    if (!(await uno(`SELECT 1 FROM clinico.medicos WHERE id = :m AND activo AND deleted_at IS NULL`, { m: cof }))) throw err('Médico co-firmante no encontrado o inactivo.');
+    if (cof === c.medico_ref_id) throw err('El co-firmante no puede ser el mismo médico que ya firma el certificado.');
+  }
+  const just = txt(i.justificacion_no_apto, 1000);
+  if (['viaje', 'buena_salud', 'aptitud_fisica'].includes(tipo) && ev && !just
+    && (await uno<{ a: string }>(`SELECT aptitud AS a FROM clinico.evaluaciones WHERE id = :e`, { e: ev }))?.a === 'no_apto')
+    throw err('La evaluación médica vinculada marca al paciente como NO APTO. Para emitir este certificado de todas formas, debes indicar una justificación explícita.', 409, 'no_apto');
+  let renov = Number(i.renovado_de_id) || null;
+  if (renov && !(await uno(`SELECT 1 FROM documentos.certificados WHERE id = :r AND estado <> 'anulado' AND deleted_at IS NULL`, { r: renov }))) renov = null;
+  const r = await tx(async (cx) => {
+    await cx.query(`SELECT pg_advisory_xact_lock(hashtext('cert_numero'))`);
+    const numero = await siguienteNumero(cx), codigo = await codigoCorto(cx);
+    const fila = await uno<{ id: number }>(`INSERT INTO documentos.certificados (numero_certificado, paciente_id, empresa_id, evaluacion_id, renovado_de_id, medico_usuario_id, medico_ref_id,
+        medico_cofirmante_id, tipo_certificado, idioma_certificado, diagnostico, reposo_dias, fecha_inicio, fecha_fin, observaciones, apto, qr_token, codigo_corto, texto_personalizado,
+        justificacion_no_apto, dias_vigencia, fecha_vencimiento, sv_ta_sistolica, sv_ta_diastolica, sv_fc, sv_resp, sv_peso, sv_peso_unidad, sv_talla, sv_incluir_en_pdf,
+        fecha_emision, estado, creado_en, actualizado_en)
+      VALUES (:numero, :pac, :emp, :ev, :renov, :uid, :med, :cof, :tipo, :idioma, :dx, :reposo, :fi, :ff, :obs, :apto, :tok, :codigo, :texto, :just, :dias,
+        current_date + :dias::int, :ta_s, :ta_d, :fc, :resp, :peso, :unidad, :talla, :incluir, now(), 'activo', now(), now()) RETURNING id::int`, {
+      numero, pac, emp, ev: ev || null, renov, uid: q.uid, med: c.medico_ref_id, cof, tipo, idioma: c.idioma, dx: c.diagnostico, reposo: c.reposo, fi: c.fi, ff: c.ff, obs: c.observaciones,
+      apto: c.apto, tok: randomBytes(16).toString('hex'), codigo, texto: c.texto, just: just || null, dias: c.dias, ta_s: c.ta_s, ta_d: c.ta_d, fc: c.fc, resp: c.resp, peso: c.peso,
+      unidad: c.unidad, talla: c.talla, incluir: c.incluir }, cx);
+    return { id: fila!.id, numero };
+  });
+  await log(q, 'crear_certificado', `Certificado ${r.numero} creado para paciente ID ${pac}${renov ? ` (renueva certificado #${renov})` : ''}`, p, r.id);
+  return { ok: true, msg: `Certificado ${r.numero} emitido exitosamente.`, cert_id: r.id, numero: r.numero };
+}
+
+const HIST = ['diagnostico', 'observaciones', 'apto', 'medico_ref_id', 'reposo_dias', 'fecha_inicio', 'fecha_fin', 'dias_vigencia', 'texto_personalizado', 'idioma_certificado'] as const;
+const str = (v: unknown) => (v == null ? '' : typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
+async function historial(q: Quien, id: number, antes: I, despues: I) {
+  for (const k of Object.keys(despues)) if (str(antes[k]) !== str(despues[k]))
+    await ej(`INSERT INTO documentos.certificado_historial (certificado_id, usuario_id, campo, valor_anterior, valor_nuevo, creado_en) VALUES (:id, :u, :k, :a, :n, now())`,
+      { id, u: q.uid, k, a: str(antes[k]), n: str(despues[k]) });
+}
+
+export async function editar(q: Quien, i: I, p: Peticion) {
+  exigir(puede(q, 'puede_editar_certificados'));
+  const id = Number(i.cert_id) || 0;
+  if (!id) throw err('ID de certificado inválido.');
+  const a = await uno<I>(`SELECT *, fecha_inicio::text AS fecha_inicio, fecha_fin::text AS fecha_fin, fecha_emision::date::text AS fem FROM documentos.certificados WHERE id = :id AND estado = 'activo' AND deleted_at IS NULL`, { id });
+  if (!a) throw err('Certificado no encontrado o ya anulado.');
+  const c = await comunes(i);
+  // Corrección: el CRM recalculaba «vence» desde HOY al editar; aquí se cuenta desde la emisión
+  await ej(`UPDATE documentos.certificados SET diagnostico = :dx, reposo_dias = :reposo, fecha_inicio = :fi, fecha_fin = :ff, observaciones = :obs, apto = :apto,
+      texto_personalizado = :texto, idioma_certificado = :idioma, medico_ref_id = :med, dias_vigencia = :dias, fecha_vencimiento = (:fem)::date + :dias::int,
+      sv_ta_sistolica = :ta_s, sv_ta_diastolica = :ta_d, sv_fc = :fc, sv_resp = :resp, sv_peso = :peso, sv_peso_unidad = :unidad, sv_talla = :talla, sv_incluir_en_pdf = :incluir,
+      pdf_hash = NULL, pdf_ruta = NULL, pdf_generado_en = NULL, actualizado_en = now() WHERE id = :id`, {
+    id, dx: c.diagnostico, reposo: c.reposo, fi: c.fi, ff: c.ff, obs: c.observaciones, apto: c.apto, texto: c.texto, idioma: c.idioma, med: c.medico_ref_id, dias: c.dias, fem: a.fem,
+    ta_s: c.ta_s, ta_d: c.ta_d, fc: c.fc, resp: c.resp, peso: c.peso, unidad: c.unidad, talla: c.talla, incluir: c.incluir });
+  await historial(q, id, a, { diagnostico: c.diagnostico, observaciones: c.observaciones, apto: c.apto, medico_ref_id: c.medico_ref_id, reposo_dias: c.reposo, fecha_inicio: c.fi,
+    fecha_fin: c.ff, dias_vigencia: c.dias, texto_personalizado: c.texto, idioma_certificado: c.idioma } satisfies Record<(typeof HIST)[number], unknown>);
+  await log(q, 'editar_certificado', `Certificado ${a.numero_certificado} editado`, p, id);
+  return { ok: true, msg: 'Certificado actualizado correctamente.', cert_id: id };
+}
+
+export async function anular(q: Quien, i: I, p: Peticion) {
+  exigir(puede(q, 'puede_anular_certificados'));
+  const id = Number(i.cert_id) || 0, motivo = txt(i.motivo, 500);
+  if (!id) throw err('ID inválido.');
+  if (!motivo) throw err('El motivo de anulación es obligatorio.');
+  const a = await uno<{ n: string }>(`SELECT numero_certificado AS n FROM documentos.certificados WHERE id = :id AND estado = 'activo' AND deleted_at IS NULL`, { id });
+  if (!a) throw err('Certificado no encontrado o ya anulado.');
+  await ej(`UPDATE documentos.certificados SET estado = 'anulado', motivo_anulacion = :m, fecha_anulacion = now(), actualizado_en = now() WHERE id = :id`, { id, m: motivo });
+  await log(q, 'anular_certificado', `Certificado ${a.n} anulado. Motivo: ${motivo}`, p, id);
+  return { ok: true, msg: `Certificado ${a.n} anulado correctamente.` };
+}
+
+/** Mover a la papelera (uno o varios, máx. 200): se marcan con deleted_at (60 días para restaurar). */
+export async function papelera(q: Quien, i: I, p: Peticion) {
+  exigir(puede(q, 'puede_eliminar_certificados'));
+  const ids = [...new Set(String(i.ids ?? i.cert_id ?? '').split(',').map(Number).filter((x) => x > 0))].slice(0, 200);
+  if (!ids.length) throw err('No se proporcionaron IDs válidos.');
+  const motivo = txt(i.motivo, 500) || (ids.length > 1 ? 'Eliminación masiva' : '');
+  const rows = await sel<{ id: number; n: string }>(`UPDATE documentos.certificados SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m WHERE id IN (:ids) AND deleted_at IS NULL
+    RETURNING id::int, numero_certificado AS n`, { ids, u: q.uid, m: motivo || null });
+  if (!rows.length) throw err('No se pudo eliminar ningún certificado.');
+  for (const r of rows) await log(q, 'eliminar_certificado', `Certificado ${r.n} movido a papelera. Motivo: ${motivo}`, p, r.id);
+  return { ok: true, eliminados: rows.length, ids: rows.map((r) => r.id), msg: rows.length > 1 ? `${rows.length} certificado(s) movido(s) a la papelera.` : `Certificado ${rows[0]!.n} movido a la papelera.` };
+}
+
+export async function restaurar(q: Quien, i: I, p: Peticion) {
+  exigir(puede(q, 'puede_restaurar_certificados') || puede(q, 'puede_eliminar_certificados'));
+  const ids = (Array.isArray(i.ids) ? i.ids : String(i.ids ?? '').split(',')).map(Number).filter((x) => x > 0).slice(0, 200);
+  const rows = await sel<{ id: number; n: string }>(`UPDATE documentos.certificados SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL WHERE id IN (:ids) AND deleted_at IS NOT NULL
+    AND deleted_at > now() - interval '60 days' AND legacy_tabla IS DISTINCT FROM 'papelera_certificados' RETURNING id::int, numero_certificado AS n`, { ids: ids.length ? ids : [0] });
+  for (const r of rows) await log(q, 'restaurar_certificado', `Certificado ${r.n} restaurado de la papelera`, p, r.id);
+  return { ok: true, msg: rows.length ? `${rows.length} certificado(s) restaurado(s).` : 'No hay nada que restaurar.' };
+}
+
+/** Traducir un certificado ya emitido: solo idioma + cuerpo (cambiar_idioma_certificado). */
+export async function cambiarIdioma(q: Quien, i: I, p: Peticion) {
+  exigir(puede(q, 'puede_editar_certificados'));
+  const id = Number(i.cert_id) || 0, idi = idioma(i.idioma_certificado), texto = String(i.texto_personalizado ?? '').trim().slice(0, 20000);
+  if (!id) throw err('ID de certificado inválido.');
+  if (!texto) throw err('El cuerpo del certificado no puede quedar vacío.');
+  const a = await uno<I>(`SELECT numero_certificado, idioma_certificado, texto_personalizado FROM documentos.certificados WHERE id = :id AND estado = 'activo' AND deleted_at IS NULL`, { id });
+  if (!a) throw err('Certificado no encontrado o ya anulado.');
+  if ((a.idioma_certificado ?? 'es') === idi && String(a.texto_personalizado ?? '').trim() === texto) throw err('No hay cambios que guardar.');
+  await ej(`UPDATE documentos.certificados SET idioma_certificado = :i, texto_personalizado = :t, pdf_hash = NULL, pdf_ruta = NULL, pdf_generado_en = NULL, actualizado_en = now() WHERE id = :id`, { id, i: idi, t: texto });
+  await historial(q, id, { idioma_certificado: a.idioma_certificado ?? 'es', texto_personalizado: a.texto_personalizado ?? '' }, { idioma_certificado: idi, texto_personalizado: texto });
+  await log(q, 'cambiar_idioma_certificado', `Certificado ${a.numero_certificado} traducido a '${idi}'`, p, id);
+  return { ok: true, msg: 'Idioma del certificado actualizado correctamente.', cert_id: id };
+}

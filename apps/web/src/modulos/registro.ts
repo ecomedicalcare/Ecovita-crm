@@ -7,6 +7,7 @@ import * as hc from './historia/api';
 import * as ag from './agenda/api';
 import * as dm from './docmed/api';
 import * as vd from './vademecum/api';
+import * as ct from './certificados/api';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -128,6 +129,28 @@ export const MODULOS: Modulo[] = [
     permiso: 'puede_ver_vademecum',
     datos: () => { precargar(vd.CLAVE_RES, vd.resumen); precargar(vd.CLAVE_PERM, vd.permisos); },
     Pagina: cargar(() => import('./vademecum/PaginaVademecum'), 'PaginaVademecum'),
+  },
+  {
+    // Certificados médicos (certificados.php): lista, emisión de 3 zonas, PDF igual al de mPDF, envíos, ZIP y validación por QR
+    clave: 'certificados',
+    ruta: '/certificados',
+    permiso: 'puede_ver_certificados',
+    datos: () => { precargar(ct.CLAVE_OPC, ct.opciones); precargar(ct.CLAVE_PULSO, ct.pulso); },
+    Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
+  },
+  {
+    // Plantillas de texto por tipo e idioma (certificados-plantillas-admin.php)
+    clave: 'certificados',
+    ruta: '/certificados/plantillas',
+    permiso: 'puede_editar_certificados',
+    Pagina: cargar(() => import('./certificados/plantillas/PaginaPlantillas'), 'default'),
+  },
+  {
+    // Detalle de un certificado (certificados.php · modo ver)
+    clave: 'certificados',
+    ruta: '/certificados/:id',
+    permiso: 'puede_ver_certificados',
+    Pagina: cargar(() => import('./certificados/detalle/PaginaDetalle'), 'default'),
   },
   {
     // Tareas (tareas.php): calendario «Época» Año ↔ Mes ↔ Semana ↔ Día con zoom continuo y arrastre
