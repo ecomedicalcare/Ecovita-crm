@@ -5,6 +5,9 @@ import { archivoCrm } from '@/modulos/docmed/archivo';
 import type { Quien } from '@/modulos/medicolegal/comun';
 import { anular, crearPendiente, guardarFirma, papelera, registrarEvento, restaurar, revocar } from '@/modulos/medicolegal/escribir';
 import { buscarPacientes, detalle, filasExport, lista, opcionesBandeja } from '@/modulos/medicolegal/leer';
+import { clinicaDl } from '@/modulos/medicolegal/opciones';
+import { prepararFirma } from '@/modulos/medicolegal/firma';
+import { activarPlantilla, eliminarPlantilla, guardarPlantilla, listaPlantillas, ordenPlantillas, unaPlantilla } from '@/modulos/medicolegal/plantillas';
 import { enviarCorreo, pdfDatos } from '@/modulos/medicolegal/pdf';
 import { stats } from '@/modulos/medicolegal/stats';
 
@@ -25,7 +28,9 @@ export const GET = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, {
     stats: () => stats(s.get('periodo') ?? '6m'),
     detalle: () => detalle(Number(s.get('id')) || 0, u.origin),
     pacientes: () => buscarPacientes(s.get('q') ?? ''),
-    exportar: async () => ({ filas: await filasExport(f) }),
+    exportar: async () => { const c = await clinicaDl(); return { filas: await filasExport(f), clinica: c.nombre, logo: c.logo, director: { nombre: c.director.nombre, cmd: c.director.cmd } }; },
+    preparar: () => prepararFirma(q, s, u.origin),
+    plantillas: () => listaPlantillas(q), plantilla: () => unaPlantilla(q, Number(s.get('id')) || 0),
     pdf: () => pdfDatos(Number(s.get('id')) || 0, u.origin),
     pdfs: async () => Promise.all(ids.map((id) => pdfDatos(id, u.origin).catch(() => null))),
     ids: async () => ({ ids: (await filasExport(f)).filter((x) => x.estado !== 'pendiente').map((x) => x.id).slice(0, 500) }),
@@ -42,6 +47,8 @@ export const POST = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, 
     crear_pendiente: () => crearPendiente(q, i, p), firmar: () => guardarFirma(q, i, p), evento: () => registrarEvento(q, i),
     revocar: () => revocar(q, i, p), anular: () => anular(q, i, p), papelera: () => papelera(q, i, p), restaurar: () => restaurar(q, i, p),
     correo: () => enviarCorreo(q, i, p, origen),
+    guardar_plantilla: () => guardarPlantilla(q, i, p), plantilla_orden: () => ordenPlantillas(q, i), plantilla_activa: () => activarPlantilla(q, i),
+    eliminar_plantilla: () => eliminarPlantilla(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

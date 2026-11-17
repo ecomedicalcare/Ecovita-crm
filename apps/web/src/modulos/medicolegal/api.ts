@@ -18,7 +18,8 @@ export const lista = (k: string) => api<PaginaDl>(k);
 export const claveDetalle = (id: number) => `${B}detalle?id=${id}`;
 export const detalle = (id: number) => api<DetalleDl>(claveDetalle(id), { cache: 'no-store' });
 export const pacientes = (q: string) => api<{ pacientes: PacienteDl[]; recientes: boolean }>(`${B}pacientes?${qs({ q })}`, { cache: 'no-store' });
-export const exportar = (f: Partial<FiltrosDl>) => api<{ filas: FilaDl[] }>(`${B}exportar?${qs({ ...f, page: '', per: '' })}`, { cache: 'no-store' }).then((r) => r.filas);
+export interface ExportDl { filas: FilaDl[]; clinica: string; logo: string; director: { nombre: string; cmd: string } }
+export const exportar = (f: Partial<FiltrosDl>) => api<ExportDl>(`${B}exportar?${qs({ ...f, page: '', per: '' })}`, { cache: 'no-store' });
 export const idsFiltro = (f: Partial<FiltrosDl>) => api<{ ids: number[] }>(`${B}ids?${qs({ ...f, page: '', per: '' })}`, { cache: 'no-store' }).then((r) => r.ids);
 export const pdfDatos = (id: number) => api<PdfDl>(`${B}pdf?id=${id}`, { cache: 'no-store' });
 
@@ -28,3 +29,4 @@ export async function enviar<T = { ok: boolean; msg: string }>(accion: string, d
   return r;
 }
 export const refrescar = () => { invalidar(`${B}lista`); invalidar(`${B}stats`); invalidar(`${B}detalle`); invalidar(CLAVE_OPC); };
+export const preparar = (q: string) => api<import('@ecovita/shared').PrepFirmaDl>(`${B}preparar?${q}`, { cache: 'no-store' });

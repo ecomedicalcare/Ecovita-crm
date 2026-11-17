@@ -1,0 +1,217 @@
+/* consentimiento_informado.css (2 de 3) */
+.consent-firma-col-der {
+    display: table-cell;
+    width: 42%;
+    vertical-align: bottom;
+    text-align: center;
+    padding: 0 0 0 10px;
+}
+.consent-firma-img {
+    min-height: 52px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin-bottom: .2rem;
+}
+.consent-firma-img img { max-height: 52px; max-width: 180px; }
+.consent-firma-linea {
+    border-top: 1.5px solid var(--consent-text);
+    margin: .2rem auto;
+    width: 88%;
+}
+.consent-firma-label {
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: var(--consent-text);
+}
+.consent-firma-sub {
+    font-size: 7.5pt;
+    color: var(--consent-muted);
+    margin-top: .1rem;
+    line-height: 1.4;
+}
+.consent-firma-sello-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 80px;
+}
+[data-theme="dark"] .consent-firma-sello-wrap img { filter: brightness(.92) contrast(1.05); }
+
+/* ── Footer del documento ─────────────────────────────────── */
+.consent-footer {
+    font-size: 8pt;
+    color: var(--consent-muted);
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+/* ── Fix: plantillas heredadas (.cd-hi) traen un <br> extra
+   justo después de <strong> — ese <strong> ya es display:block
+   (definido en el <style> propio de cada plantilla), así que el
+   <br> duplica el salto de línea. Lo neutralizamos aquí. ── */
+.doc-paper .cd-hi strong + br { display: none !important; }
+
+/* ============================================================
+   6. BANNER "DOCUMENTO FIRMADO" (modo solo-lectura)
+   ============================================================ */
+.consent-signed-banner {
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--consent-success-soft);
+    border: 1.5px solid var(--consent-success-border);
+    border-radius: 10px;
+    text-align: center;
+}
+.consent-signed-banner__title {
+    color: var(--consent-success);
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 0 0 .35rem;
+}
+.consent-signed-banner__meta {
+    color: var(--consent-muted);
+    font-size: .85rem;
+    margin: 0 0 .85rem;
+}
+.consent-signed-banner__actions {
+    margin-top: .75rem;
+    display: flex;
+    justify-content: center;
+    gap: .6rem;
+    flex-wrap: wrap;
+}
+
+/* ============================================================
+   7. SECCIÓN "FIRMA DIGITAL DEL PACIENTE"
+   ============================================================ */
+.doc-firma-section {
+    background: var(--consent-accent-soft);
+    border: 1.5px solid var(--consent-border);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+}
+.doc-firma-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--consent-text);
+    margin: 0 0 .5rem;
+}
+.doc-firma-hint {
+    font-size: .85rem;
+    color: var(--consent-muted);
+    margin-bottom: .75rem;
+}
+
+/* ── Trigger + preview de firma ──────────────────────────── */
+.firma-trigger-wrap { display: flex; align-items: center; gap: 1rem; margin-top: .75rem; flex-wrap: wrap; }
+.firma-trigger-btn {
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .55rem 1.25rem; background: var(--consent-accent); color: #fff;
+    border: none; border-radius: 10px; font-size: .875rem; font-weight: 600;
+    cursor: pointer; transition: opacity .15s, transform .1s;
+}
+.firma-trigger-btn:hover  { opacity: .88; transform: translateY(-1px); }
+.firma-trigger-btn:active { transform: translateY(0); }
+.firma-hint { font-size: .78rem; color: var(--consent-muted); }
+
+.firma-preview-wrap { margin-top: .85rem; }
+.firma-preview-label {
+    font-size: .78rem; font-weight: 600; color: var(--consent-muted);
+    margin-bottom: .4rem; text-transform: uppercase; letter-spacing: .04em;
+}
+.firma-preview-box {
+    display: inline-flex; align-items: center; gap: 1rem;
+    padding: .5rem 1rem .5rem .6rem; border: 2px dashed var(--consent-border);
+    border-radius: 10px; background: var(--firma-canvas-bg); flex-wrap: wrap;
+}
+.firma-preview-img { max-height: 60px; max-width: 280px; object-fit: contain; display: block; }
+.firma-clear-btn {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .3rem .75rem; background: transparent;
+    border: 1.5px solid var(--consent-danger); color: var(--consent-danger);
+    border-radius: 6px; font-size: .78rem; font-weight: 600; cursor: pointer;
+    white-space: nowrap; transition: background .15s, color .15s;
+}
+.firma-clear-btn:hover { background: var(--consent-danger); color: #fff; }
+
+.firma-medico-preview-wrap { margin-top: .85rem; }
+.firma-preview-box--medico {
+    border-style: solid; border-color: var(--consent-success-border);
+    background: var(--consent-success-soft);
+}
+.firma-nofirma-badge {
+    display: inline-block; margin-top: .6rem; padding: .4rem .85rem;
+    background: var(--consent-warning-soft); border: 1.5px solid var(--consent-warning-border);
+    border-radius: 8px; font-size: .8rem; color: var(--consent-warning-text); font-weight: 500;
+}
+
+/* ============================================================
+   8. MODAL DE FIRMA (canvas signature pad)
+   ============================================================ */
+.firma-modal-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--firma-overlay);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem; animation: firmaFadeIn .18s ease;
+}
+@keyframes firmaFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.firma-modal {
+    background: var(--consent-card-bg);
+    border-radius: 16px;
+    box-shadow: var(--consent-shadow-lg);
+    width: 100%; max-width: 700px;
+    display: flex; flex-direction: column;
+    animation: firmaSlideUp .22s cubic-bezier(.34,1.56,.64,1);
+    overflow: hidden;
+}
+@keyframes firmaSlideUp { from { transform: translateY(28px) scale(.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+.firma-modal__header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.25rem; border-bottom: 1.5px solid var(--consent-border);
+    font-weight: 700; font-size: 1rem; color: var(--consent-accent);
+}
+.firma-modal__close {
+    width: 32px; height: 32px; border: none; background: transparent;
+    font-size: 1.1rem; cursor: pointer; border-radius: 50%; color: var(--consent-muted);
+    transition: background .12s; display: flex; align-items: center; justify-content: center;
+}
+.firma-modal__close:hover { background: rgba(127,127,127,.15); color: var(--consent-text); }
+
+.firma-modal__body {
+    padding: 1.25rem; display: flex; flex-direction: column;
+    align-items: center; gap: .75rem;
+}
+.firma-modal__instruction { font-size: .85rem; color: var(--consent-muted); margin: 0; text-align: center; }
+
+.firma-canvas-wrap {
+    position: relative; width: 100%;
+    border: 2px solid var(--consent-border); border-radius: 10px;
+    overflow: hidden; background: var(--firma-canvas-bg); touch-action: none;
+}
+.firma-canvas { display: block; width: 100%; height: 220px; cursor: crosshair; touch-action: none; }
+.firma-canvas-label {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    font-size: .7rem; color: var(--consent-muted); text-transform: uppercase;
+    letter-spacing: .08em; pointer-events: none; transition: opacity .2s; opacity: .6;
+}
+.firma-canvas-wrap.is-signed .firma-canvas-label { opacity: 0; }
+
+.firma-modal__footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .85rem 1.25rem; border-top: 1.5px solid var(--consent-border);
+    gap: .5rem; flex-wrap: wrap;
+}
+.firma-btn {
+    padding: .5rem 1.1rem; border-radius: 8px; font-size: .875rem; font-weight: 600;
+    cursor: pointer; border: none; transition: opacity .15s, transform .1s;
+}
+.firma-btn:hover  { opacity: .85; transform: translateY(-1px); }
+.firma-btn:active { transform: translateY(0); }
+.firma-btn--ghost   { background: rgba(220,38,38,.08); color: var(--consent-danger); border: 1.5px solid var(--consent-danger); }
+.firma-btn--cancel  { background: rgba(127,127,127,.12); color: var(--consent-text); }
+.firma-btn--confirm { background: var(--consent-success); color: #fff; }
+

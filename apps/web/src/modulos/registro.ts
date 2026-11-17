@@ -8,6 +8,7 @@ import * as ag from './agenda/api';
 import * as dm from './docmed/api';
 import * as vd from './vademecum/api';
 import * as ct from './certificados/api';
+import * as ml from './medicolegal/api';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -151,6 +152,34 @@ export const MODULOS: Modulo[] = [
     ruta: '/certificados/:id',
     permiso: 'puede_ver_certificados',
     Pagina: cargar(() => import('./certificados/detalle/PaginaDetalle'), 'default'),
+  },
+  {
+    // Documentos médico-legales (documentos_legales.php): bandeja, detalle, asistente, PDF con huella y QR, exportaciones y ZIP
+    clave: 'documentos_legales',
+    ruta: '/medico-legales',
+    permiso: 'puede_ver_documentos_legales',
+    datos: () => { precargar(ml.CLAVE_OPC, ml.opciones); precargar(ml.claveStats('6m'), () => ml.stats(ml.claveStats('6m'))); },
+    Pagina: cargar(() => import('./medicolegal/PaginaMedicoLegales'), 'default'),
+  },
+  {
+    // Plantillas de documentos legales (documentos_legales_plantillas.php)
+    clave: 'documentos_legales',
+    ruta: '/medico-legales/plantillas',
+    permiso: 'puede_gestionar_plantillas_doc',
+    Pagina: cargar(() => import('./medicolegal/plantillas/PaginaPlantillasDl'), 'default'),
+  },
+  {
+    // Ver y firmar (consentimiento_informado.php): nuevo con ?paciente=&plantilla= o uno existente /medico-legales/:id
+    clave: 'documentos_legales',
+    ruta: '/medico-legales/firmar',
+    permiso: 'puede_crear_documentos_legales',
+    Pagina: cargar(() => import('./medicolegal/firma/PaginaFirma'), 'default'),
+  },
+  {
+    clave: 'documentos_legales',
+    ruta: '/medico-legales/:id',
+    permiso: 'puede_ver_documentos_legales',
+    Pagina: cargar(() => import('./medicolegal/firma/PaginaFirma'), 'default'),
   },
   {
     // Tareas (tareas.php): calendario «Época» Año ↔ Mes ↔ Semana ↔ Día con zoom continuo y arrastre

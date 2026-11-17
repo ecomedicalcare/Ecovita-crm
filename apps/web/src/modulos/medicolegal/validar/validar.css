@@ -1,0 +1,17 @@
+/* Verificación pública de documentos médico-legales (documentos_legales_verificar.php) */
+.vl-body { --vl-bg: #f1f5f9; --vl-card: #fff; --vl-text: #0f172a; --vl-muted: #64748b; --vl-line: #e2e8f0;
+  min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--vl-bg); color: var(--vl-text); font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+@media (prefers-color-scheme: dark) { .vl-body { --vl-bg: #0b1220; --vl-card: #111a2e; --vl-text: #e2e8f0; --vl-muted: #94a3b8; --vl-line: #243049; } }
+.vl-card { width: 100%; max-width: 460px; background: var(--vl-card); border: 1px solid var(--vl-line); border-radius: 18px; box-shadow: 0 12px 40px rgba(2, 8, 23, .12); overflow: hidden; animation: vlIn .45s cubic-bezier(.22, 1, .36, 1); }
+@keyframes vlIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.vl-top { padding: 26px 24px 20px; text-align: center; }
+.vl-top svg { width: 54px; height: 54px; margin-bottom: 8px; }
+.vl-top h1 { margin: 0 0 4px; font-size: 1.25rem; } .vl-top p { margin: 0; font-size: .85rem; opacity: .9; }
+.vl-cargando { color: var(--vl-muted); } .vl-cargando span { display: inline-block; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--vl-line); border-top-color: #4f46e5; animation: vlGira 1s linear infinite; }
+@keyframes vlGira { to { transform: rotate(360deg); } }
+.vl-rows { padding: 8px 24px 20px; }
+.vl-row { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--vl-line); font-size: .9rem; }
+.vl-row:last-child { border-bottom: 0; } .vl-row span { color: var(--vl-muted); } .vl-row b { text-align: right; }
+.vl-sha { font: 600 .7rem ui-monospace, Menlo, monospace; word-break: break-all; }
+.vl-foot { padding: 12px 24px 18px; text-align: center; color: var(--vl-muted); font-size: .75rem; }
+@media (prefers-reduced-motion: reduce) { .vl-card, .vl-cargando span { animation: none; } }

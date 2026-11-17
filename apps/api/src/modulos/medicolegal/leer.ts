@@ -83,13 +83,15 @@ export async function buscarPacientes(q0: string): Promise<{ pacientes: Paciente
   const q = q0.trim(), docs = `(SELECT count(*)::int FROM documentos.medico_legales x WHERE x.paciente_id = p.id AND x.deleted_at IS NULL)`;
   const base = `SELECT p.id::int, p.nombre, coalesce(p.apellido,'') AS apellido, coalesce(p.cedula,'') AS cedula,
       CASE WHEN p.fecha_nacimiento IS NULL THEN NULL ELSE date_part('year', age(p.fecha_nacimiento))::int END AS edad, coalesce(p.sexo,'') AS sexo, ${docs} AS docs`;
-  const rows = q.length < 2
+  const porId = /^id:\d+$/.test(q) ? Number(q.slice(3)) : 0; // ?nuevo=1&patient_id=N abre el asistente con ese paciente
+  const rows = porId ? await sel<R>(`${base} FROM clinico.pacientes p WHERE p.id = :id AND p.activo AND p.deleted_at IS NULL`, { id: porId })
+    : q.length < 2
     ? await sel<R>(`${base}, (SELECT max(x.id) FROM documentos.medico_legales x WHERE x.paciente_id = p.id AND x.deleted_at IS NULL) AS ult FROM clinico.pacientes p
         WHERE p.activo AND p.deleted_at IS NULL ORDER BY ult IS NULL, ult DESC, p.id DESC LIMIT 6`)
     : await sel<R>(`${base} FROM clinico.pacientes p WHERE p.activo AND p.deleted_at IS NULL AND (p.nombre || ' ' || coalesce(p.apellido,'') ILIKE :q
         OR coalesce(p.apellido,'') || ' ' || p.nombre ILIKE :q OR p.cedula ILIKE :q OR replace(p.cedula,'-','') ILIKE :qc) ORDER BY p.apellido, p.nombre LIMIT 8`,
       { q: `%${q.slice(0, 60)}%`, qc: q.replace(/\D/g, '').length >= 3 ? `%${q.replace(/\D/g, '')}%` : `%${q.slice(0, 60)}%` });
-  return { recientes: q.length < 2, pacientes: rows.map((r) => { const c = s(r.cedula).replace(/\D/g, '');
+  return { recientes: !porId && q.length < 2, pacientes: rows.map((r) => { const c = s(r.cedula).replace(/\D/g, '');
     return { id: Number(r.id), nombre_completo: `${s(r.nombre)} ${s(r.apellido)}`.trim(), cedula: c ? `•••-${c.slice(-4)}` : '', edad: n(r.edad), sexo: s(r.sexo), docs: Number(r.docs) }; }) };
 }
 

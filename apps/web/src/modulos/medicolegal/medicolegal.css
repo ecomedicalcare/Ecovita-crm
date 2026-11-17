@@ -1,0 +1,182 @@
+/* Documentos médico-legales · bandeja (documentos_legales_bandeja.css del CRM, prefijo .dlg-). Las pestañas son PestanasGoo del kit. */
+/* ── 1 · Tokens ─────────────────────────────────────────────── */
+.dlg-page, .dlg-drawer, .dlg-nv, .dlg-bulk, .ck-swal {
+    --dlg-ok: #059669;  --dlg-ok-bg: #ecfdf5;
+    --dlg-pend: #b45309; --dlg-pend-bg: #fffbeb;
+    --dlg-rev: #6d28d9; --dlg-rev-bg: #f5f3ff;
+    --dlg-anu: #b91c1c; --dlg-anu-bg: #fef2f2;
+    --dlg-neu: #475569; --dlg-neu-bg: #f1f5f9;
+    --dlg-out: cubic-bezier(.22, 1, .36, 1);
+    --dlg-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+[data-theme="dark"] .dlg-page, [data-theme="dark"] .dlg-drawer, [data-theme="dark"] .dlg-nv, [data-theme="dark"] .dlg-bulk {
+    --dlg-ok: #34d399;  --dlg-ok-bg: rgba(16,185,129,.14);
+    --dlg-pend: #fbbf24; --dlg-pend-bg: rgba(245,158,11,.14);
+    --dlg-rev: #c4b5fd; --dlg-rev-bg: rgba(139,92,246,.16);
+    --dlg-anu: #fca5a5; --dlg-anu-bg: rgba(239,68,68,.14);
+    --dlg-neu: #cbd5e1; --dlg-neu-bg: rgba(148,163,184,.14);
+}
+.dlg-page .is-muted, .dlg-drawer .is-muted, .dlg-nv .is-muted { color: var(--ck-muted); font-weight: 500; }
+/* Pista de scroll de CrmModern (flechas en los bordes) con los colores del tema */
+.dlg-page, .dlg-drawer, .dlg-nv { --crm-sh-bg: var(--ck-bg, #f4f7fb); --crm-sh-btn: var(--ck-card, #fff); --crm-sh-fg: var(--ck-text, #475569); }
+.dlg-code { font: 600 .74rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; color: var(--ck-acc); }
+
+/* ── 2 · Encabezado y pulso ─────────────────────────────────── */
+.dlg-header .ck-actions { align-items: center; }
+.dlg-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin-bottom: 1.1rem; }
+.dlg-kpi {
+    position: relative; display: flex; flex-direction: column; gap: .2rem; padding: 1rem 1.1rem .95rem; min-width: 0; overflow: hidden;
+    background: var(--ck-card); border: 1px solid var(--ck-line); border-radius: var(--ck-r); box-shadow: var(--ck-sh), var(--ck-hi);
+    color: var(--ck-text); text-align: left; font: inherit;
+    transition: transform .35s var(--dlg-out), box-shadow .35s var(--dlg-out), border-color .25s;
+}
+.dlg-kpi::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--k); opacity: .75; border-radius: 0 3px 3px 0; }
+.dlg-kpi--btn { cursor: pointer; }
+.dlg-kpi--btn:hover, .dlg-kpi--btn:focus-visible { transform: translateY(-2px); box-shadow: var(--ck-sh-hover), var(--ck-hi); border-color: color-mix(in srgb, var(--k) 40%, var(--ck-line)); outline: none; }
+.dlg-kpi__ico { position: absolute; top: .85rem; right: .9rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px;
+    color: var(--k); background: color-mix(in srgb, var(--k) 12%, transparent); }
+.dlg-kpi > .ck-lbl { display: block; padding-right: 2.4rem; }
+.dlg-kpi__n { font-size: 2rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dlg-kpi__n small { font-size: 1rem; font-weight: 700; margin-left: .1rem; color: var(--ck-muted); }
+.dlg-kpi__c { font-size: .78rem; color: var(--ck-muted); min-height: 1.1em; }
+.dlg-kpi__c b.is-up { color: var(--dlg-ok); } .dlg-kpi__c b.is-down { color: var(--dlg-pend); }
+.dlg-kpi__bar { display: block; height: 5px; margin-top: .35rem; border-radius: 99px; background: color-mix(in srgb, var(--k) 12%, transparent); overflow: hidden; }
+.dlg-kpi__bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--k) 55%, #fff), var(--k)); transition: width 1s var(--dlg-out); }
+.dlg-spark { position: absolute; right: .8rem; bottom: .7rem; width: 42%; height: 30px; color: var(--k); opacity: .9; pointer-events: none; }
+.dlg-spark__l { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dlgDibujar 1.1s .15s var(--dlg-out) forwards; }
+@keyframes dlgDibujar { to { stroke-dashoffset: 0; } }
+
+/* ── 3 · Scroll horizontal delicado (regla de Carlos 30/10) ─────
+   Barra de 6 px invisible en reposo; al pasar o desplazar aparece con el acento y se aclara al tocarla.
+   Los bordes se desvanecen SOLO del lado donde queda contenido (data-l / data-r los pone DocSx). */
+.dlg-sx {
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-behavior: smooth;
+    scroll-snap-type: x proximity; scroll-padding-inline: 12px;
+    scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .3s;
+    --fl: 0px; --fr: 0px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+}
+.dlg-sx[data-l="1"] { --fl: 26px; } .dlg-sx[data-r="1"] { --fr: 26px; }
+.dlg-sx > * { scroll-snap-align: start; flex: none; }
+.dlg-sx:hover, .dlg-sx:focus-within, .dlg-sx.is-moving { scrollbar-color: color-mix(in srgb, var(--ck-acc) 38%, transparent) transparent; }
+.dlg-sx::-webkit-scrollbar { height: 6px; }
+.dlg-sx::-webkit-scrollbar-track { background: transparent; }
+.dlg-sx::-webkit-scrollbar-thumb { background: transparent; border-radius: 99px; transition: background .3s; }
+.dlg-sx:hover::-webkit-scrollbar-thumb, .dlg-sx.is-moving::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ck-acc) 38%, transparent); }
+.dlg-sx::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ck-acc) 62%, transparent); }
+
+/* ── 5 · Filtros y chips ────────────────────────────────────── */
+.dlg-filtros { padding: .8rem .9rem; margin-bottom: 1rem; }
+.dlg-filtros__fila { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.dlg-search { flex: 1 1 280px; max-width: 460px; }
+.dlg-chips-host { position: relative; flex: 1 1 200px; min-width: 0; }
+.dlg-chips { display: flex; gap: .4rem; padding: .15rem 0 .3rem; }
+.dlg-chips:empty { display: none; }
+.dlg-chip {
+    display: inline-flex; align-items: center; gap: .35rem; padding: .32rem .35rem .32rem .65rem; border-radius: 999px; white-space: nowrap;
+    font-size: .8rem; font-weight: 600; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ck-acc) 22%, transparent); animation: dlgChipIn .3s var(--dlg-spring) both;
+}
+/* RONDA 40b · atajos cuando no hay filtros (Este mes, Con procedimiento, Modo paciente, Representante) */
+.dlg-chip--sug { padding: .32rem .7rem; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 600; color: var(--ck-muted); background: transparent;
+    border: 1px dashed var(--ck-line); transition: color .2s, border-color .2s, background .2s, transform .2s var(--dlg-out); }
+.dlg-chip--sug:hover { color: var(--ck-acc); border-style: solid; border-color: color-mix(in srgb, var(--ck-acc) 40%, transparent); background: color-mix(in srgb, var(--ck-acc) 7%, transparent); transform: translateY(-1px); }
+.dlg-chip--sug:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.dlg-chip--sug svg, .dlg-chip--sug svg { width: 14px; height: 14px; }
+.dlg-chip button { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+    background: transparent; color: inherit; transition: background-color .2s; }
+.dlg-chip button:hover, .dlg-chip button:focus-visible { background: color-mix(in srgb, var(--ck-acc) 18%, transparent); outline: none; }
+@keyframes dlgChipIn { from { opacity: 0; transform: scale(.8); } }
+.dlg-btn-filtros { margin-left: auto; position: relative; }
+.dlg-badge { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; border-radius: 99px; font-size: .7rem; font-weight: 800;
+    color: #fff; background: var(--ck-acc); }
+.dlg-filtros__panel { margin-top: .85rem; padding-top: .85rem; border-top: 1px dashed var(--ck-line); }
+.dlg-fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .7rem; }
+.dlg-filtros__pie { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-top: .8rem; }
+.dlg-rangos-host { position: relative; flex: 1 1 260px; min-width: 0; }
+.dlg-rangos { display: flex; gap: .35rem; padding-bottom: .3rem; }
+.dlg-rangos button { padding: .35rem .7rem; border-radius: 999px; border: 1px solid var(--ck-line); background: var(--ck-soft); color: var(--ck-muted);
+    font: 600 .78rem/1 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; transition: color .2s, border-color .2s, background-color .2s; }
+.dlg-rangos button:hover, .dlg-rangos button:focus-visible { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); outline: none; }
+.dlg-inline { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--ck-muted); }
+.dlg-inline .ck-select { width: auto; min-width: 0; padding-block: .35rem; }
+
+/* ── 6 · Lista → tarjetas ───────────────────────────────────── */
+.dlg-lista { padding: 0; overflow: hidden; container-type: inline-size; container-name: dlglista; }
+.dlg-head, .dlg-row {
+    display: grid; align-items: center; gap: .8rem;
+    grid-template-columns: 2.2rem minmax(170px, 1.25fr) minmax(150px, 1.15fr) minmax(150px, 1.1fr) 7.2rem 9.5rem 5.6rem;
+    padding: .7rem 1rem;
+}
+.dlg-head { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted);
+    background: var(--ck-soft); border-bottom: 1px solid var(--ck-line); }
+.dlg-rows { min-height: 120px; transition: opacity .2s; }
+.dlg-rows.is-loading { opacity: .55; pointer-events: none; }
+.dlg-row { position: relative; border-bottom: 1px solid var(--ck-line); cursor: pointer; transition: background-color .2s, box-shadow .25s; outline: none; }
+.dlg-row:last-child { border-bottom: 0; }
+.dlg-row::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px; border-radius: 0 3px 3px 0; background: transparent; transition: background-color .25s, top .3s var(--dlg-out), bottom .3s var(--dlg-out); }
+.dlg-row:hover, .dlg-row:focus-visible { background: color-mix(in srgb, var(--ck-acc) 4%, var(--ck-card)); }
+.dlg-row:hover::before, .dlg-row:focus-visible::before { background: var(--ck-acc); top: 10%; bottom: 10%; }
+.dlg-row.is-sel { background: color-mix(in srgb, var(--ck-acc) 8%, var(--ck-card)); }
+.dlg-row.is-pend::before { background: color-mix(in srgb, var(--dlg-pend) 60%, transparent); }
+.dlg-chk { display: grid; place-items: center; cursor: pointer; }
+.dlg-chk input { width: 1.05rem; height: 1.05rem; accent-color: var(--ck-acc); cursor: pointer; }
+.dlg-c { min-width: 0; display: flex; flex-direction: column; gap: .12rem; }
+.dlg-c b { font-size: .88rem; font-weight: 650; color: var(--ck-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlg-c small { font-size: .76rem; color: var(--ck-muted); display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; overflow: hidden; }
+.dlg-c--doc { flex-direction: row; align-items: center; gap: .65rem; }
+.dlg-c--doc > div { min-width: 0; display: flex; flex-direction: column; gap: .12rem; }
+.dlg-dico { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; flex: none; border-radius: 11px;
+    color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 10%, transparent); }
+.dlg-c--est { flex-direction: row; align-items: center; flex-wrap: wrap; gap: .3rem; }
+.dlg-c--acc { flex-direction: row; justify-content: flex-end; align-items: center; gap: .25rem; }
+.dlg-firmar span { margin-left: .2rem; }
+.dlg-pill { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .6rem; border-radius: 999px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.dlg-pill--ok   { color: var(--dlg-ok);   background: var(--dlg-ok-bg); }
+.dlg-pill--pend { color: var(--dlg-pend); background: var(--dlg-pend-bg); }
+.dlg-pill--rev  { color: var(--dlg-rev);  background: var(--dlg-rev-bg); }
+.dlg-pill--anu  { color: var(--dlg-anu);  background: var(--dlg-anu-bg); }
+.dlg-pill--neu  { color: var(--dlg-neu);  background: var(--dlg-neu-bg); }
+.dlg-pill--pend svg { animation: dlgArena 2.4s ease-in-out infinite; }
+@keyframes dlgArena { 0%, 70% { transform: rotate(0); } 85%, 100% { transform: rotate(180deg); } }
+.dlg-tag { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .45rem; border-radius: 6px; font-size: .7rem; font-weight: 600; font-style: normal;
+    color: var(--ck-muted); background: var(--ck-soft); border: 1px solid var(--ck-line); white-space: nowrap; }
+.dlg-tag--rep { color: var(--dlg-rev); border-color: color-mix(in srgb, var(--dlg-rev) 25%, transparent); background: var(--dlg-rev-bg); }
+.dlg-tag--sug { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 30%, transparent); background: color-mix(in srgb, var(--ck-acc) 8%, transparent); }
+.dlg-tag--espera { color: var(--dlg-pend); border-color: color-mix(in srgb, var(--dlg-pend) 30%, transparent); background: var(--dlg-pend-bg); animation: dlgLatido 2.4s ease-in-out infinite; }   /* RONDA 40b */
+@keyframes dlgLatido { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { .dlg-tag--espera { animation: none; } }
+.dlg-row--skel { cursor: default; }
+.dlg-row--skel i { display: block; height: .8rem; border-radius: 6px; background: linear-gradient(90deg, var(--ck-soft), var(--ck-line), var(--ck-soft)); background-size: 200% 100%; animation: dlgBrillo 1.2s linear infinite; }
+.dlg-row--skel i:first-child { width: 1rem; height: 1rem; }
+@keyframes dlgBrillo { to { background-position: -200% 0; } }
+.dlg-rows.is-enter .dlg-row { animation: dlgFilaIn .45s var(--dlg-out) both; animation-delay: calc(var(--i, 0) * 28ms); }
+@keyframes dlgFilaIn { from { opacity: 0; transform: translateY(8px); } }
+.dlg-pager { padding: .7rem 1rem; border-top: 1px solid var(--ck-line); }
+.dlg-rows .ck-empty { padding: 2.6rem 1rem; }
+
+/* Tarjetas cuando la lista es angosta (celular, tableta vertical, sidebar abierto) */
+@container dlglista (max-width: 860px) {
+    .dlg-head { grid-template-columns: 2.2rem 1fr; }
+    .dlg-head .dlg-chk { grid-area: auto; }
+    .dlg-head > span:not(:first-of-type) { display: none; }
+    .dlg-head > span:first-of-type::after { content: ' · seleccionar todo'; text-transform: none; letter-spacing: 0; font-weight: 600; }
+    .dlg-row {
+        grid-template-columns: 2.2rem 1fr auto; grid-template-areas: "chk doc acc" "chk pac est" "chk proc fecha";
+        row-gap: .45rem; margin: .55rem .7rem; padding: .85rem .8rem; border: 1px solid var(--ck-line); border-radius: 16px; background: var(--ck-card);
+        box-shadow: 0 1px 2px rgba(15,23,42,.04);
+    }
+    .dlg-row:last-child { border-bottom: 1px solid var(--ck-line); }
+    .dlg-chk { grid-area: chk; align-self: start; padding-top: .5rem; }
+    .dlg-c--doc { grid-area: doc; } .dlg-c--pac { grid-area: pac; } .dlg-c--proc { grid-area: proc; }
+    .dlg-c--fecha { grid-area: fecha; text-align: right; align-items: flex-end; }
+    .dlg-c--est { grid-area: est; justify-content: flex-end; } .dlg-c--acc { grid-area: acc; }
+    .dlg-row--skel { grid-template-areas: none; grid-template-columns: 1fr; }
+}
+@container dlglista (max-width: 420px) {
+    .dlg-row { grid-template-columns: 1.8rem 1fr; grid-template-areas: "chk doc" "chk pac" "chk proc" "chk est" "chk acc"; }
+    .dlg-c--est, .dlg-c--acc { justify-content: flex-start; }
+    .dlg-c--fecha { display: none; }
+}
+

@@ -1,0 +1,240 @@
+/* documentos_legales_firma.css (2 de 3) — papel y pasos */
+/* ── 6 · Papel (RONDA 40b · REDISEÑO) ───────────────────────────
+   Imita el PDF: membrete con folio, ficha en dos cajas, cuerpo numerado y
+   firmas en orden notarial. En oscuro el papel se vuelve pizarra y cada
+   trazo de firma va sobre una «tira» clara para que la tinta se lea. */
+.dlf-paper {
+    --dlp: #0891b2;
+    --p-bg: #ffffff; --p-text: #1e293b; --p-strong: #0f172a; --p-muted: #64748b; --p-line: #e2e8f0; --p-soft: #f8fafc; --p-head: #0f172a;
+    --p-slip: transparent;
+    position: relative; overflow: hidden; isolation: isolate;
+    background: var(--p-bg); color: var(--p-text);
+    border-radius: 18px; border: 1px solid var(--p-line);
+    box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 18px 40px -24px rgba(15,23,42,.28);
+    padding: clamp(1.1rem, 3.2vw, 2.6rem) clamp(1rem, 3.6vw, 3rem) clamp(1.1rem, 3vw, 2.2rem);
+    font: 400 .94rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.dlf-paper::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg, var(--dlp), color-mix(in srgb, var(--dlp) 45%, #6366f1)); }
+[data-theme="dark"] .dlf-paper {
+    --p-bg: #0f172a; --p-text: #cbd5e1; --p-strong: #f1f5f9; --p-muted: #94a3b8; --p-line: #1e293b; --p-soft: #111c33; --p-head: #1e293b;
+    --p-slip: #f8fafc;
+    box-shadow: 0 0 0 1px rgba(148,163,184,.08), 0 24px 50px -28px #000;
+}
+.dlp-marca-agua { position: absolute; inset: 0; z-index: -1; display: grid; place-items: center; pointer-events: none;
+    font: 800 clamp(3rem, 12vw, 8rem)/1 system-ui, sans-serif; letter-spacing: .12em; color: currentColor; opacity: .06; transform: rotate(-28deg); }
+.dlf-paper.is-rev .dlp-marca-agua { color: var(--dlf-rev); } .dlf-paper.is-anu .dlp-marca-agua { color: var(--dlf-anu); }
+
+.dlp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: .85rem; margin-bottom: 1rem; border-bottom: 2px solid var(--dlp); }
+.dlp-clinica { display: flex; align-items: center; gap: .85rem; min-width: 0; }
+.dlp-logo { width: 64px; max-height: 58px; object-fit: contain; flex: none; }
+[data-theme="dark"] .dlp-logo { padding: .25rem; border-radius: 10px; background: #f8fafc; }
+.dlp-clinica b { display: block; font-size: 1.05rem; font-weight: 800; color: var(--p-strong); letter-spacing: -.01em; }
+.dlp-clinica b span { font-weight: 600; color: var(--p-muted); }
+.dlp-clinica i { display: block; font-size: .78rem; color: var(--p-muted); }
+.dlp-clinica small { display: block; font-size: .72rem; line-height: 1.45; color: var(--p-muted); }
+.dlp-folio { flex: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: .1rem; }
+.dlp-folio small { font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--p-muted); }
+.dlp-folio b { font: 700 1rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; color: var(--p-strong); }
+.dlp-folio span { font-size: .72rem; color: var(--p-muted); }
+.dlp-estado { margin-top: .2rem; padding: .16rem .55rem; border-radius: 999px; font: 800 .64rem/1.2 system-ui, sans-serif; letter-spacing: .1em; font-style: normal;
+    color: var(--dlf-ok); background: var(--dlf-ok-bg); }
+.dlp-estado.is-pend { color: var(--dlf-pend); background: var(--dlf-pend-bg); }
+.dlp-estado.is-rev  { color: var(--dlf-rev);  background: var(--dlf-rev-bg); }
+.dlp-estado.is-anu  { color: var(--dlf-anu);  background: var(--dlf-anu-bg); }
+
+.dlp-titulo { text-align: center; margin: .3rem 0 1rem; }
+.dlp-titulo h2 { margin: 0; font-size: clamp(1.05rem, 2.2vw, 1.32rem); font-weight: 800; letter-spacing: .06em; color: var(--p-strong); }
+.dlp-titulo .dlp-titulo__sub { margin: .1rem 0 0; font-size: .86rem; font-weight: 700; font-style: normal; color: var(--dlp); }
+.dlp-titulo p { margin: .15rem 0 0; font-size: .78rem; font-style: italic; color: var(--p-muted); }
+
+.dlp-banda { display: flex; gap: .6rem; align-items: flex-start; margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 12px; font-size: .84rem; line-height: 1.5; }
+.dlp-banda .crm-ico { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.dlp-banda.is-rev  { color: var(--dlf-rev);  background: var(--dlf-rev-bg);  border: 1px solid color-mix(in srgb, var(--dlf-rev) 30%, transparent); }
+.dlp-banda.is-anu  { color: var(--dlf-anu);  background: var(--dlf-anu-bg);  border: 1px solid color-mix(in srgb, var(--dlf-anu) 30%, transparent); }
+.dlp-banda.is-pend { color: var(--dlf-pend); background: var(--dlf-pend-bg); border: 1px solid color-mix(in srgb, var(--dlf-pend) 30%, transparent); }
+
+.dlp-ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin-bottom: 1.2rem; }
+.dlp-caja { border: 1px solid var(--p-line); border-radius: 12px; overflow: hidden; background: var(--p-bg); }
+.dlp-caja h3 { margin: 0; padding: .4rem .8rem; font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: var(--dlp); }
+.dlp-caja.is-doc h3 { background: var(--p-head); }
+.dlp-caja dl { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
+.dlp-caja dl > div { padding: .45rem .8rem; border-top: 1px solid var(--p-line); min-width: 0; }
+.dlp-caja dl > div:first-child { border-top: 0; }
+.dlp-caja dl > div.is-ancho { grid-column: 1 / -1; }
+.dlp-caja dl > div:not(.is-ancho) + div:not(.is-ancho) { border-left: 1px solid var(--p-line); }
+.dlp-caja dt { font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--p-muted); }
+.dlp-caja dd { margin: .05rem 0 0; font-size: .86rem; font-weight: 700; color: var(--p-strong); overflow-wrap: anywhere; }
+.dlp-caja dd.is-grande { font-size: 1rem; }
+.dlp-caja dd small { font-weight: 500; color: var(--p-muted); }
+.dlp-caja .is-nd { font-weight: 500; color: var(--p-muted); }
+
+/* Cuerpo: los títulos numerados se ven como en el PDF */
+.dlp-cuerpo { text-align: justify; hyphens: auto; color: var(--p-text); }
+.dlp-cuerpo p { margin: 0 0 .65rem; }
+.dlp-cuerpo ul, .dlp-cuerpo ol { margin: 0 0 .7rem 1.2rem; padding: 0; }
+.dlp-cuerpo li { margin-bottom: .25rem; }
+.dlp-cuerpo strong, .dlp-cuerpo b { color: var(--p-strong); }
+.dlp-cuerpo h1, .dlp-cuerpo h2, .dlp-cuerpo h3, .dlp-cuerpo h4 { margin: 1.15rem 0 .5rem; color: var(--p-strong); font-weight: 800; line-height: 1.35; }
+.dlf-paper .dlp-cuerpo h1.doc-num, .dlf-paper .dlp-cuerpo h2.doc-num, .dlf-paper .dlp-cuerpo h3.doc-num, .dlf-paper .dlp-cuerpo h4.doc-num,
+.dlp-sec__t {
+    margin: 1.3rem 0 .6rem; padding: .38rem .75rem; border: 0; border-left: 4px solid var(--dlp); border-radius: 0 8px 8px 0;
+    background: color-mix(in srgb, var(--dlp) 7%, var(--p-soft)); color: var(--p-strong);
+    font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.dlp-cuerpo > :first-child { margin-top: 0; }
+.dlp-cuerpo table { width: 100%; border-collapse: collapse; margin: .4rem 0 .8rem; font-size: .86rem; }
+.dlp-cuerpo td, .dlp-cuerpo th { border: 1px solid var(--p-line); padding: .4rem .6rem; text-align: left; }
+.dlp-cuerpo th { background: var(--p-soft); color: var(--p-strong); }
+.dlp-cuerpo blockquote { margin: .4rem 0; padding: .1rem 0 .1rem .8rem; border-left: 3px solid var(--p-line); color: var(--p-muted); }
+.dlp-cuerpo .ql-align-center { text-align: center; } .dlp-cuerpo .ql-align-right { text-align: right; } .dlp-cuerpo .ql-align-justify { text-align: justify; }
+.dlp-cuerpo .ql-indent-1 { padding-left: 1.5rem; } .dlp-cuerpo .ql-indent-2 { padding-left: 3rem; } .dlp-cuerpo .ql-indent-3 { padding-left: 4.5rem; }
+
+.dlp-sec { margin-top: 1.4rem; }
+.dlp-nota { margin: 0 0 .7rem; font-size: .84rem; color: var(--p-muted); text-align: justify; }
+.dlp-nota b { color: var(--p-strong); }
+.dlp-puntos { list-style: none; margin: 0; padding: 0; border: 1px solid color-mix(in srgb, var(--dlf-ok) 35%, transparent); border-radius: 12px; overflow: hidden; background: var(--dlf-ok-bg); }
+.dlp-puntos li { display: flex; gap: .55rem; align-items: flex-start; padding: .5rem .8rem; font-size: .86rem; color: var(--p-strong); }
+.dlp-puntos li + li { border-top: 1px solid color-mix(in srgb, var(--dlf-ok) 18%, transparent); }
+.dlp-puntos .crm-ico { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--dlf-ok); }
+
+/* Firmas: dos grupos, dos columnas, mismas alturas */
+.dlp-grupo + .dlp-grupo { margin-top: 1rem; }
+.dlp-grupo h4 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .5rem; font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--p-muted); }
+.dlp-grupo h4 .crm-ico { width: 14px; height: 14px; color: var(--dlp); }
+.dlp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.dlp-grid.is-solo { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.dlp-grid.is-solo > .dlp-firma { width: min(100%, 24rem); }
+.dlp-firma { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0;
+    padding: .7rem .8rem .8rem; border: 1px solid var(--p-line); border-radius: 14px; background: var(--p-bg); transition: border-color .25s, box-shadow .25s; }
+.dlp-firma[hidden] { display: none; }
+.dlp-firma__rol { align-self: stretch; font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dlp); }
+.dlp-firma__rol em { font-style: normal; font-weight: 700; margin-left: .25rem; padding: .05rem .35rem; border-radius: 5px; color: var(--dlf-pend); background: var(--dlf-pend-bg); letter-spacing: .04em; }
+.dlp-firma.is-tes .dlp-firma__rol { color: var(--p-muted); }
+.dlp-firma__trazo { display: grid; place-items: end center; width: 100%; height: 76px; margin-top: .3rem; border-radius: 10px; background: var(--p-slip); }
+.dlp-firma__trazo img { max-height: 70px; max-width: 92%; object-fit: contain; }
+/* Sin imagen de firma registrada: hueco discreto en vez de un papel en blanco */
+.dlp-firma__trazo:empty { place-items: center; background: transparent; border: 1px dashed var(--p-line); }
+.dlp-firma__trazo:empty::after { content: 'Firma no registrada'; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--p-muted); opacity: .7; }
+.dlp-firma__linea { width: 86%; height: 0; border-top: 1.5px solid var(--p-strong); margin: .15rem 0 .35rem; opacity: .8; }
+.dlp-firma__nom { font-size: .9rem; font-weight: 800; color: var(--p-strong); overflow-wrap: anywhere; }
+.dlp-firma__sub, .dlp-firma__fecha { font-size: .74rem; line-height: 1.4; color: var(--p-muted); overflow-wrap: anywhere; }
+.dlp-firma__fecha { margin-top: .1rem; font-variant-numeric: tabular-nums; }
+.dlp-firma.is-tes.is-vacio .dlp-firma__nom { color: var(--p-muted); font-weight: 600; font-style: italic; }
+.dlp-firma.is-preview { animation: dlfAbre .35s var(--dlf-out) both; }
+/* Sello: encima de la firma del director, ligeramente girado, como en el papel */
+.dlp-firma.is-dir { padding-right: calc(.8rem + min(26%, 6.5rem)); }
+.dlp-sello { position: absolute; right: .6rem; top: 50%; translate: 0 -50%; width: min(26%, 6.5rem); aspect-ratio: 1; display: grid; place-items: center; rotate: -9deg; pointer-events: none; }
+.dlp-sello img, .dlp-sello .dl-sello-img { width: 100% !important; height: auto !important; max-height: 100%; object-fit: contain; opacity: .9; mix-blend-mode: multiply; }
+.dlp-sello .dl-sello-vacio { width: 100% !important; height: 100% !important; display: grid; place-items: center; border-radius: 50%; border: 1.5px dashed var(--p-line); color: var(--p-muted); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; }
+[data-theme="dark"] .dlp-sello img { mix-blend-mode: normal; background: #f8fafc; border-radius: 50%; padding: 3px; }
+.dlp-firmas.is-sin-sello .dlp-firma.is-dir { padding-right: .8rem; }
+
+/* Hueco «Firma aquí» */
+.dlf-firma-hueco { position: relative; width: 92%; height: 64px; margin: 0 auto; border-radius: 10px; border: 1.5px dashed color-mix(in srgb, var(--dlf-acc) 45%, transparent);
+    background: color-mix(in srgb, var(--dlf-acc) 5%, transparent); }
+.dlf-firma-hueco::after { content: "Firma aquí"; position: absolute; inset: 0; display: grid; place-items: center; font: 600 .7rem/1 system-ui, sans-serif;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--dlf-acc); opacity: .7; animation: dlfLate 2.6s ease-in-out infinite; }
+.dlf-firma-hueco.is-tes::after { content: "Firma del testigo"; }
+.dlf-firma-hueco.is-firmado { border-color: transparent; background: none; height: auto; display: grid; place-items: end center; }
+.dlf-firma-hueco.is-firmado::after { content: none; }
+.dlf-firma-hueco img { max-height: 70px; max-width: 100%; animation: dlfTinta .6s var(--dlf-out) both; }
+.dlp-firma:has(.dlf-firma-hueco:not(.is-firmado)) { border-style: dashed; border-color: color-mix(in srgb, var(--dlf-acc) 35%, var(--p-line)); }
+@keyframes dlfLate { 0%, 100% { opacity: .45; } 50% { opacity: .85; } }
+@keyframes dlfTinta { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+
+/* Pie de verificación */
+.dlp-verif { display: flex; align-items: center; gap: .9rem; margin-top: 1.4rem; padding: .85rem 1rem; border-radius: 14px; border: 1px solid var(--p-line); background: var(--p-soft); }
+.dlp-verif__ico { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; border-radius: 12px; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--dlp) 70%, #fff), var(--dlp)); }
+.dlp-verif__ico .crm-ico { width: 20px; height: 20px; }
+.dlp-verif > div:not(.dlp-verif__cod) { flex: 1; min-width: 0; }
+.dlp-verif b { display: block; font-size: .86rem; color: var(--p-strong); }
+.dlp-verif > div span { display: block; font-size: .76rem; line-height: 1.45; color: var(--p-muted); }
+.dlp-verif > div small { display: block; margin-top: .3rem; font-size: .68rem; line-height: 1.45; color: var(--p-muted); opacity: .85; }
+.dlp-verif__cod { flex: none; text-align: center; padding-left: .9rem; border-left: 1px solid var(--p-line); }
+.dlp-verif .dlp-verif__cod small { margin: 0; font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; }
+.dlp-verif__cod b { font: 800 1.05rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; color: var(--dlp); }
+.dlp-verif .dlp-verif__cod span { font-size: .7rem; }
+
+/* ── 6b · Panel: pasos que se marcan solos (RONDA 40b) ───────── */
+.dlf-prog { margin-bottom: .6rem; }
+.dlf-prog .dlf-card__t { margin-bottom: .55rem; }
+.dlf-prog__barra { height: 6px; border-radius: 99px; overflow: hidden; background: var(--ck-soft, #f1f5f9); }
+.dlf-prog__barra i { display: block; height: 100%; border-radius: inherit; transform-origin: left; transform: scaleX(0);
+    background: linear-gradient(90deg, var(--dlf-acc2), var(--dlf-acc)); transition: transform .45s var(--dlf-out); }
+.doc-firma-section.is-listo .dlf-prog__barra i { background: linear-gradient(90deg, #34d399, var(--dlf-ok)); }
+.dlf-prog small { display: block; margin-top: .35rem; font-size: .74rem; font-weight: 600; color: var(--ck-muted, #64748b); }
+.doc-firma-section.is-listo .dlf-prog small { color: var(--dlf-ok); }
+.dlf-pasos { list-style: none; margin: .4rem 0 .9rem; padding: 0; position: relative; }
+.dlf-paso { position: relative; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: .65rem; padding-bottom: .3rem; }
+.dlf-paso:not(:last-child)::before { content: ""; position: absolute; left: calc(.875rem - 1px); top: 1.9rem; bottom: .1rem; width: 2px; border-radius: 2px; background: var(--ck-line, #e2e8f0); transition: background .3s; }
+.dlf-paso.is-ok:not(:last-child)::before { background: color-mix(in srgb, var(--dlf-ok) 55%, transparent); }
+.dlf-paso__n { position: relative; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; margin-top: .05rem;
+    font-size: .76rem; font-weight: 800; color: var(--dlf-acc); background: color-mix(in srgb, var(--dlf-acc) 10%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--dlf-acc) 35%, transparent); transition: background .3s, border-color .3s, color .3s; }
+.dlf-paso__n b, .dlf-paso__n .crm-ico { grid-area: 1 / 1; transition: transform .35s var(--dlf-spring), opacity .2s; }
+.dlf-paso__n .crm-ico { width: 14px; height: 14px; transform: scale(0); opacity: 0; }
+.dlf-paso.is-ok .dlf-paso__n { color: #fff; background: var(--dlf-ok); border-color: var(--dlf-ok); }
+.dlf-paso.is-ok .dlf-paso__n b { transform: scale(0); opacity: 0; }
+.dlf-paso.is-ok .dlf-paso__n .crm-ico { transform: scale(1); opacity: 1; }
+.dlf-paso.is-opcional .dlf-paso__n { color: var(--ck-muted, #64748b); background: transparent; border-style: dashed; border-color: var(--ck-line, #cbd5e1); }
+.dlf-paso.is-pulso .dlf-paso__n { animation: dlfPulso 1s var(--dlf-out) 2; }
+@keyframes dlfPulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dlf-acc) 45%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+.dlf-paso__c { min-width: 0; }
+.dlf-paso__c > :last-child, .dlf-paso__c .dl-medico-field, .dlf-paso__c .dlf-puntos, .dlf-paso__c .dlf-testigo { margin-bottom: .55rem; }
+.dlf-paso.is-req .dlf-testigo { border-color: color-mix(in srgb, var(--dlf-pend) 40%, transparent); }
+
+.dlf-resumen { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: .35rem; margin: 0 0 .85rem; padding: 0; }
+.dlf-resumen li { display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+.dlf-resumen li .crm-ico { width: 13px; height: 13px; }
+.dlf-resumen li.is-ok { color: var(--dlf-ok); background: var(--dlf-ok-bg); }
+.dlf-resumen li.is-nd { color: var(--ck-muted, #64748b); background: var(--ck-soft, #f1f5f9); text-decoration: line-through; }
+
+/* Barra «Ir a firmar» (celular y tableta) */
+.dlf-ir { position: fixed; z-index: 40; left: 50%; bottom: calc(.8rem + env(safe-area-inset-bottom)); translate: -50% 0; display: flex; gap: .5rem; padding: .4rem;
+    border-radius: 18px; background: color-mix(in srgb, var(--ck-card, #fff) 82%, transparent); border: 1px solid var(--ck-line, #e2e8f0);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 14px 34px -14px rgba(15,23,42,.45);
+    animation: dlfSube .35s var(--dlf-out) both; max-width: calc(100vw - 2rem); }
+.dlf-ir[hidden] { display: none; }
+.dlf-ir .ck-btn { white-space: nowrap; }
+.dlf-ir #dlfIrN { margin-left: .2rem; padding: .05rem .4rem; border-radius: 99px; font-size: .72rem; background: rgba(255,255,255,.22); font-variant-numeric: tabular-nums; }
+
+/* ── 7 · Responsive de la página ────────────────────────────── */
+@media (max-width: 1100px) {
+    .dlf-layout { grid-template-columns: minmax(0, 1fr); }
+    .dlf-side { display: contents; }                 /* sus tarjetas pasan a ser filas de la página */
+    .dlf-kcta, .dlf-estado { order: -1; }           /* «Entregar al paciente» o el estado, arriba */
+    .dlf-docwrap { order: 0; }
+    .doc-firma-section { order: 1; scroll-margin-top: 1rem; }
+    .dlf-page { padding-bottom: 5rem; }
+}
+@media (max-width: 720px) {
+    .dlp-head { flex-direction: column; align-items: stretch; }
+    .dlp-folio { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; text-align: left; gap: .2rem .6rem;
+        padding: .5rem .7rem; border-radius: 10px; background: var(--p-soft); }
+    .dlp-folio small { flex-basis: 100%; }
+    .dlp-ficha, .dlp-grid { grid-template-columns: minmax(0, 1fr); }
+    .dlp-firma.is-dir { padding-right: calc(.8rem + 5.2rem); }
+    .dlp-sello { width: 5rem; }
+    .dlp-verif { flex-wrap: wrap; }
+    .dlp-verif__cod { flex-basis: 100%; padding: .6rem 0 0; border-left: 0; border-top: 1px solid var(--p-line); }
+}
+@media (max-width: 520px) {
+    .dlf-2 { grid-template-columns: 1fr; }
+    .dlf-top__t h1 { font-size: 1.1rem; }
+    .dlf-top .ck-btn { padding-inline: .6rem; }
+    .dlp-caja dl { grid-template-columns: minmax(0, 1fr); }
+    .dlp-caja dl > div:not(.is-ancho) + div:not(.is-ancho) { border-left: 0; }
+    .dlp-clinica { align-items: flex-start; }
+    .dlp-logo { width: 48px; }
+    .dlf-ir { left: 1rem; right: 1rem; translate: none; }
+    .dlf-ir .ck-btn { flex: 1; justify-content: center; padding-inline: .6rem; }
+}
+@media print {
+    .dlf-side, .dlf-top, .dlf-k, .dlf-ir, .crm-sidebar, .crm-header, header.crm-header, footer { display: none !important; }
+    .dlf-layout { display: block; }
+    .dlf-paper { box-shadow: none; border: 0; border-radius: 0; padding: 0; --p-bg: #fff; --p-text: #1e293b; --p-strong: #0f172a; --p-muted: #64748b; --p-line: #e2e8f0; --p-soft: #f8fafc; --p-head: #0f172a; --p-slip: transparent; }
+    .dlf-paper::before { display: none; }
+    .dlp-firma, .dlp-ficha, .dlp-verif { break-inside: avoid; }
+    .dlf-firma-hueco { border: 0; background: none; }
+    .dlf-firma-hueco::after { content: none; }
+}
+

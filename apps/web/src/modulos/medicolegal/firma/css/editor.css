@@ -1,0 +1,231 @@
+/* ═══════════════════════════════════════════════════════════════
+   DOCUMENTOS LEGALES — Editor completo + títulos numerados + firmas
+   assets/css/components/documentos_legales_editor.css · Ronda 7
+   ───────────────────────────────────────────────────────────────
+   Se carga DESPUÉS de documentos_legales.css y
+   consentimiento_informado.css (y del CSS de Quill) en:
+     · documentos_legales_plantillas.php   (editor + vista previa)
+     · consentimiento_informado.php        (documento en pantalla)
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+    --doc-num-bar: #38bdf8;          /* azul claro de la barra "|" */
+    --doc-num-bar-w: 4px;
+}
+
+/* ───────────────────────────────────────────────────────────────
+   1) TÍTULOS NUMERADOS → barra azul clara "|" delante
+      (solo los que empiezan con "1." "2)" …; la clase doc-num la
+      pone el editor, el visor y el PDF)
+   ─────────────────────────────────────────────────────────────── */
+.doc-body h1.doc-num, .doc-body h2.doc-num, .doc-body h3.doc-num, .doc-body h4.doc-num,
+.tpl-quill-wrap .ql-editor h1.doc-num, .tpl-quill-wrap .ql-editor h2.doc-num,
+.tpl-quill-wrap .ql-editor h3.doc-num, .tpl-quill-wrap .ql-editor h4.doc-num,
+.tpl-preview-modal-body h3.doc-num, .tpl-preview-wrap h3.doc-num {
+    border-left: var(--doc-num-bar-w) solid var(--doc-num-bar);
+    padding-left: .6rem;
+    line-height: 1.25;
+}
+/* Títulos SIN número: sin barra (el documento queda limpio) */
+.doc-body h1:not(.doc-num), .doc-body h2:not(.doc-num),
+.doc-body h3:not(.doc-num), .doc-body h4:not(.doc-num) {
+    border-left: 0;
+    padding-left: 0;
+}
+.doc-body h1:not(.doc-num)::before, .doc-body h2:not(.doc-num)::before,
+.doc-body h3:not(.doc-num)::before, .doc-body h4:not(.doc-num)::before { content: none; }
+
+/* ───────────────────────────────────────────────────────────────
+   2) Formatos de Quill en el DOCUMENTO terminado (no solo en el
+      editor): alineación, sangría, fuentes, cita, tablas
+   ─────────────────────────────────────────────────────────────── */
+.doc-body .ql-align-center, .tpl-preview-wrap .ql-align-center, .tpl-preview-modal-body .ql-align-center { text-align: center; }
+.doc-body .ql-align-right,  .tpl-preview-wrap .ql-align-right,  .tpl-preview-modal-body .ql-align-right  { text-align: right; }
+.doc-body .ql-align-justify,.tpl-preview-wrap .ql-align-justify,.tpl-preview-modal-body .ql-align-justify{ text-align: justify; }
+
+.doc-body .ql-indent-1, .tpl-preview-wrap .ql-indent-1, .tpl-preview-modal-body .ql-indent-1 { padding-left: 3em; }
+.doc-body .ql-indent-2, .tpl-preview-wrap .ql-indent-2, .tpl-preview-modal-body .ql-indent-2 { padding-left: 6em; }
+.doc-body .ql-indent-3, .tpl-preview-wrap .ql-indent-3, .tpl-preview-modal-body .ql-indent-3 { padding-left: 9em; }
+.doc-body .ql-indent-4, .tpl-preview-wrap .ql-indent-4, .tpl-preview-modal-body .ql-indent-4 { padding-left: 12em; }
+
+.ql-editor .ql-font-arial, .doc-body .ql-font-arial, .tpl-preview-wrap .ql-font-arial, .tpl-preview-modal-body .ql-font-arial
+    { font-family: Arial, Helvetica, sans-serif; }
+.ql-editor .ql-font-calibri, .doc-body .ql-font-calibri, .tpl-preview-wrap .ql-font-calibri, .tpl-preview-modal-body .ql-font-calibri
+    { font-family: Calibri, Carlito, 'Segoe UI', sans-serif; }
+.ql-editor .ql-font-times-new-roman, .doc-body .ql-font-times-new-roman, .tpl-preview-wrap .ql-font-times-new-roman, .tpl-preview-modal-body .ql-font-times-new-roman
+    { font-family: 'Times New Roman', Times, serif; }
+.doc-body .ql-font-serif, .tpl-preview-wrap .ql-font-serif, .tpl-preview-modal-body .ql-font-serif { font-family: Georgia, 'Times New Roman', serif; }
+.doc-body .ql-font-monospace, .tpl-preview-wrap .ql-font-monospace, .tpl-preview-modal-body .ql-font-monospace { font-family: Monaco, Consolas, 'Courier New', monospace; }
+.doc-body .ql-font-sans-serif, .tpl-preview-wrap .ql-font-sans-serif, .tpl-preview-modal-body .ql-font-sans-serif { font-family: Helvetica, Arial, sans-serif; }
+
+.doc-body blockquote, .tpl-preview-wrap blockquote, .tpl-preview-modal-body blockquote {
+    border-left: 3px solid #cbd5e1; margin: .5rem 0; padding: .1rem 0 .1rem .9rem; opacity: .92;
+}
+.doc-body sub, .doc-body sup { font-size: .75em; line-height: 0; }
+.doc-body table:not(.consent-table):not(.consent-header),
+.tpl-preview-wrap table:not(.consent-table):not(.consent-header),
+.tpl-preview-modal-body table { width: 100%; border-collapse: collapse; margin: .5rem 0; }
+.doc-body table:not(.consent-table):not(.consent-header) td,
+.doc-body table:not(.consent-table):not(.consent-header) th,
+.tpl-preview-wrap table:not(.consent-table):not(.consent-header) td,
+.tpl-preview-modal-body table td, .tpl-preview-modal-body table th {
+    border: 1px solid #94a3b8; padding: 5px 8px; min-width: 40px;
+}
+.doc-body ul, .tpl-preview-wrap ul, .tpl-preview-modal-body ul { list-style: disc; padding-left: 1.6rem; margin: .3rem 0 .5rem; }
+.doc-body ol, .tpl-preview-wrap ol, .tpl-preview-modal-body ol { list-style: decimal; padding-left: 1.6rem; margin: .3rem 0 .5rem; }
+.doc-body li, .tpl-preview-wrap li, .tpl-preview-modal-body li { margin-bottom: .15rem; }
+
+/* ───────────────────────────────────────────────────────────────
+   3) EDITOR (Quill completo, igual al de PACS)
+   ─────────────────────────────────────────────────────────────── */
+.tpl-quill-wrap { border: 1.5px solid var(--docleg-border, #e2e8f0); border-radius: 12px; overflow: hidden; background: var(--docleg-card, #fff); }
+.tpl-quill-wrap .ql-toolbar.ql-snow {
+    border: 0; border-bottom: 1px solid var(--docleg-border, #e2e8f0);
+    background: var(--docleg-bg, #f8fafc); padding: 8px 10px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px;
+    position: sticky; top: 0; z-index: 5;
+}
+.tpl-quill-wrap .ql-toolbar.ql-snow .ql-formats { margin-right: 8px; display: inline-flex; align-items: center; }
+.tpl-quill-wrap .ql-container.ql-snow { border: 0; background: #fff; color: #1e293b; }   /* hoja blanca: lo que ves es lo que se imprime */
+.tpl-quill-wrap .ql-editor {
+    min-height: 380px; max-height: 70vh; overflow-y: auto;
+    padding: 22px 28px; font: 14px/1.6 Georgia, 'Times New Roman', serif; color: #1e293b;
+}
+.tpl-quill-wrap .ql-editor.ql-blank::before { color: #94a3b8; font-style: italic; left: 28px; }
+.tpl-quill-wrap .ql-editor h3 { font-size: 1.05rem; font-weight: 700; margin: 1rem 0 .4rem; color: #0f172a; }
+.tpl-quill-wrap .ql-editor p  { margin: 0 0 .45rem; }
+.tpl-quill-wrap .ql-editor ul, .tpl-quill-wrap .ql-editor ol { padding-left: 0; }
+.tpl-quill-wrap .ql-editor table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+.tpl-quill-wrap .ql-editor td { border: 1px solid #94a3b8; padding: 5px 8px; min-width: 40px; }
+
+/* Selectores: etiquetas en español y con las fuentes/tamaños de PACS */
+.tpl-quill-wrap .ql-snow .ql-picker.ql-header { width: 92px; }
+.tpl-quill-wrap .ql-snow .ql-picker.ql-font   { width: 150px; }
+.tpl-quill-wrap .ql-snow .ql-picker.ql-size   { width: 66px; }
+
+.ql-snow .ql-picker.ql-header .ql-picker-label::before,
+.ql-snow .ql-picker.ql-header .ql-picker-item::before { content: 'Normal'; }
+.ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+.ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before { content: 'Título'; font-weight: 700; }
+
+.ql-snow .ql-picker.ql-font .ql-picker-label::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item::before { content: 'Sans Serif'; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="serif"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="serif"]::before { content: 'Serif'; font-family: Georgia, serif; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="monospace"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="monospace"]::before { content: 'Monospace'; font-family: Monaco, Consolas, monospace; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="arial"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="arial"]::before { content: 'Arial'; font-family: Arial, sans-serif; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="calibri"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="calibri"]::before { content: 'Calibri'; font-family: Calibri, Carlito, sans-serif; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="times-new-roman"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="times-new-roman"]::before { content: 'Times New Roman'; font-family: 'Times New Roman', serif; }
+
+.ql-snow .ql-picker.ql-size .ql-picker-label::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item::before { content: '14'; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="10px"]::before, .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="10px"]::before { content: '10'; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="12px"]::before, .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="12px"]::before { content: '12'; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="14px"]::before, .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="14px"]::before { content: '14'; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="16px"]::before, .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="16px"]::before { content: '16'; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="18px"]::before, .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="18px"]::before { content: '18'; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="20px"]::before, .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="20px"]::before { content: '20'; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="24px"]::before, .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="24px"]::before { content: '24'; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="28px"]::before, .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="28px"]::before { content: '28'; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="32px"]::before, .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="32px"]::before { content: '32'; }
+
+/* Botones propios de PACS (Quill no trae íconos para ellos) */
+.tpl-quill-wrap .ql-toolbar button.ql-uppercase,
+.tpl-quill-wrap .ql-toolbar button.ql-lowercase {
+    width: auto; padding: 3px 6px; font: 700 12px/1 system-ui, sans-serif; color: #444;
+}
+.tpl-quill-wrap .ql-toolbar button.ql-uppercase::before { content: 'AA'; }
+.tpl-quill-wrap .ql-toolbar button.ql-lowercase::before { content: 'aa'; }
+.tpl-quill-wrap .ql-toolbar button.ql-table {
+    background: no-repeat center / 18px 18px url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23444' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M3 15h18M9 4v16M15 4v16'/></svg>");
+}
+.tpl-quill-wrap .ql-toolbar button.ql-table:hover { background-color: rgba(56,189,248,.14); }
+
+/* Tema oscuro: barra de herramientas legible (la hoja sigue blanca) */
+[data-theme="dark"] .tpl-quill-wrap .ql-toolbar.ql-snow { background: #0f1a2c; border-color: #1e3a5f; }
+[data-theme="dark"] .tpl-quill-wrap .ql-snow .ql-stroke { stroke: #cbd5e1; }
+[data-theme="dark"] .tpl-quill-wrap .ql-snow .ql-fill   { fill: #cbd5e1; }
+[data-theme="dark"] .tpl-quill-wrap .ql-snow .ql-picker { color: #cbd5e1; }
+[data-theme="dark"] .tpl-quill-wrap .ql-snow .ql-picker-options { background: #14223a; border-color: #1e3a5f; }
+[data-theme="dark"] .tpl-quill-wrap .ql-toolbar button.ql-uppercase,
+[data-theme="dark"] .tpl-quill-wrap .ql-toolbar button.ql-lowercase { color: #cbd5e1; }
+[data-theme="dark"] .tpl-quill-wrap .ql-toolbar button.ql-table {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M3 15h18M9 4v16M15 4v16'/></svg>");
+}
+[data-theme="dark"] .tpl-quill-wrap .ql-snow.ql-toolbar button:hover .ql-stroke,
+[data-theme="dark"] .tpl-quill-wrap .ql-snow.ql-toolbar .ql-picker-label:hover { color: #38bdf8; stroke: #38bdf8; }
+
+/* Tags clicables + ayuda del editor */
+.tpl-quill-help { font-size: .76rem; color: var(--docleg-muted, #64748b); margin-top: .5rem; display: flex; gap: .4rem; align-items: flex-start; }
+.tpl-quill-help .crm-ico { margin-top: 2px; flex-shrink: 0; }
+.tpl-bar-demo { display: inline-block; border-left: var(--doc-num-bar-w) solid var(--doc-num-bar); padding-left: .4rem; font-weight: 700; }
+
+/* ───────────────────────────────────────────────────────────────
+   4) VISTA PREVIA (modal y panel) — texto SIEMPRE oscuro sobre la
+      hoja blanca, también con el tema oscuro del CRM
+   ─────────────────────────────────────────────────────────────── */
+.tpl-preview-modal-body, .tpl-preview-wrap { background: #fff; color: #1e293b; }
+.tpl-preview-modal-body.tpl-preview-modal-body :is(h1,h2,h3,h4,p,li,td,th,span,strong,b,em,i,u,s,sub,sup,blockquote,div),
+.tpl-preview-wrap.tpl-preview-wrap :is(h1,h2,h3,h4,p,li,td,th,span,strong,b,em,i,u,s,sub,sup,blockquote,div) { color: #1e293b; }
+.tpl-preview-modal-body.tpl-preview-modal-body :is(h1,h2,h3,h4) ,
+.tpl-preview-wrap.tpl-preview-wrap :is(h1,h2,h3,h4) { color: #0f172a; }
+.tpl-preview-wrap .consent-clinica-slogan, .tpl-preview-wrap .consent-clinica-linea, .tpl-preview-wrap .consent-clinica-dir,
+.tpl-preview-wrap .dl-firma-sub, .tpl-preview-wrap .consent-footer, .tpl-preview-wrap .consent-subtitle { color: #64748b; }
+/* color/fondo elegidos en el editor (inline) siguen ganando */
+
+/* ───────────────────────────────────────────────────────────────
+   5) FIRMAS: director + médico que realiza el procedimiento (debajo)
+      | sello (tamaño real en mm) | paciente
+   ─────────────────────────────────────────────────────────────── */
+.dl-firmas {
+    --dl-seal-mm: 44;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--dl-seal-mm) * 1mm + 10mm) minmax(0, 1fr);
+    grid-template-areas: "dir sello pac" "med sello .";
+    column-gap: .5rem; row-gap: 1.4rem;
+    margin-top: 1.8rem; margin-bottom: 1.2rem; padding-top: .9rem;
+    border-top: 1px solid rgba(148,163,184,.35);
+    align-items: end;
+}
+.dl-firmas--sin-sello { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "dir pac" "med ."; }
+.dl-firma-dir   { grid-area: dir; }
+.dl-firma-med   { grid-area: med; }
+.dl-firma-pac   { grid-area: pac; }
+.dl-firma-sello { grid-area: sello; align-self: center; display: flex; align-items: center; justify-content: center; }
+.dl-firma-bloque { text-align: center; padding: 0 .4rem; }
+.dl-firma-img {
+    min-height: 58px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 3px;
+}
+.dl-firma-img img { max-height: 62px; max-width: 210px; object-fit: contain; }
+.dl-firma-linea { border-top: 1.5px solid currentColor; width: 88%; margin: 0 auto 3px; }
+.dl-firma-label { font-weight: 700; font-size: .82rem; line-height: 1.25; min-height: 1em; }
+.dl-firma-sub   { font-size: .72rem; opacity: .75; line-height: 1.3; }
+.dl-sello-img   { object-fit: contain; border-radius: 50%; display: block; }
+.dl-sello-vacio {
+    border: 2px dashed #cbd5e1; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #94a3b8;
+}
+@media print { .dl-firmas { break-inside: avoid; page-break-inside: avoid; } }
+@media (max-width: 640px) {
+    .dl-firmas, .dl-firmas--sin-sello { grid-template-columns: 1fr; grid-template-areas: "dir" "med" "sello" "pac"; }
+}
+
+/* Selector del médico (pantalla de firma) */
+.dl-medico-field { max-width: 420px; margin: .75rem 0; }
+.dl-medico-field label { display: block; font-weight: 600; font-size: .82rem; margin-bottom: .3rem; }
+.dl-medico-field select {
+    width: 100%; padding: .55rem .7rem; border-radius: 10px; font: inherit; font-size: .9rem;
+    border: 1.5px solid var(--consent-border, #cbd5e1); background: var(--consent-card, #fff); color: inherit;
+}
+.dl-medico-field select:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
+.dl-medico-field small { display: block; margin-top: .3rem; font-size: .74rem; opacity: .7; }
+
+/* Icono Lucide dentro de botones/títulos de estas páginas */
+.docleg-btn .crm-ico, .docleg-header__title .crm-ico, .tpl-icon-btn .crm-ico,
+.tpl-editor-header .crm-ico, .tpl-preview-modal-head .crm-ico, .docleg-alert .crm-ico, .tpl-tag .crm-ico {
+    width: 1.05em; height: 1.05em; vertical-align: -.15em;
+}

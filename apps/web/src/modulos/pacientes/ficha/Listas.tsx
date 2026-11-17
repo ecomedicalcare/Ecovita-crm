@@ -1,6 +1,7 @@
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { edad } from '../form/util';
+import { verPdf } from '../../medicolegal/pdf/archivo';
 import { Act, Badge, Btn, Cabecera, Item, VacioPv, fechaPv, fechaLocal } from './piezas';
 
 /**
@@ -105,15 +106,15 @@ export function Indicaciones({ d, id, crear }: P & { crear: boolean }) {
 
 export function Documentos({ d, id, crear }: P & { crear: boolean }) {
   const docs = d.docs ?? [];
-  const cta = crear ? <Btn to={`consentimiento_informado.php?patient_id=${id}`} ico="plus" txt="Nuevo documento" v="primary" /> : undefined;
+  const cta = crear ? <Btn to={`/medico-legales?nuevo=1&patient_id=${id}`} ico="plus" txt="Nuevo documento" v="primary" /> : undefined;
   return (
     <>
-      <Cabecera ico="file-signature" titulo="Documentos médico-legales" cta={<>{cta}<Btn to="documentos_legales.php" ico="files" txt="Ver todos" /></>} />
+      <Cabecera ico="file-signature" titulo="Documentos médico-legales" cta={<>{cta}<Btn to="/medico-legales" ico="files" txt="Ver todos" /></>} />
       {!docs.length ? <VacioPv ico="file-signature" txt="Sin documentos legales registrados." cta={cta} /> : (
         <div className="pv-list">
           {docs.map((x, i) => (
             <Item key={x.id} i={i} ico="file-signature" t={x.tipo ?? 'Documento'} s={`${fechaPv(x.fecha, true)}${x.medico ? ` · ${x.medico}` : ''}`} badge={<Badge estado={x.estado} />}
-              acts={<><Act to={`consentimiento_informado.php?doc_id=${x.id}`} ico="eye" t="Ver" />{x.pdf && <Act to={x.pdf} ico="file-text" t="PDF" />}</>} />
+              acts={<><Act to={`/medico-legales/${x.id}`} ico="eye" t="Ver" />{x.estado !== 'pendiente' && <Act ico="file-text" t="PDF" onClick={() => void verPdf(x.id).catch(() => undefined)} />}</>} />
           ))}
         </div>
       )}

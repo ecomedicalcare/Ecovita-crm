@@ -51,3 +51,14 @@ export interface VerificacionDl {
   doc: { tipo: string; codigo: string; paciente: string; procedimiento: string; medico: string; representante: boolean; fecha: string | null;
     revocado: string | null; estado: string; sha: string } | null;
 }
+/** Pantalla de ver y firmar (consentimiento_informado.php). */
+export interface MedicoFirmaDl { id: number; nombre: string; cmd: string; especialidad: string; sexo: string; firma: string | null }
+export interface PrepFirmaDl {
+  modo: 'nuevo' | 'pendiente' | 'ver'; doc: DetalleDl | null; contenido: string; procedimiento: string; ahora: string;
+  paciente: { id: number; nombre: string; pila: string; cedula: string; edad: number | null; sexo: string; fnac: string | null };
+  plantilla: { id: number; nombre: string; descripcion: string; puntos: string[]; lectura: boolean };
+  medico: MedicoFirmaDl | null; medicos: MedicoFirmaDl[]; evaluacion_id: number | null;
+  clinica: PdfDl['clinica']; es_menor: boolean; rep_def: boolean;
+  opc: { mayoria: number; rep_cedula_req: boolean; testigo: 'opcional' | 'obligatorio' | 'oculto'; medico_req: boolean; color: string; pie: string;
+    k_bienvenida: string; k_despedida: string; k_voz: boolean; k_letra: number; k_lectura_min: number; k_salida_seg: number };
+}
