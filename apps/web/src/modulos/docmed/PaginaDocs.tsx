@@ -36,8 +36,11 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
   const [q, setQ] = useState(f.q);
   const kr = api.claveResumen(ambito);
   const { datos: r } = useConsulta(kr, () => api.resumen(kr), { mantener: true, cadaMs: 30_000 });
-  const kl = api.claveLista(vista, ambito, f, page);
-  const lista = useConsulta(kl, () => (vista === 'documentos' ? api.listaDocs(kl) : api.listaPacientes(kl)) as Promise<Pag<DocFila> | Pag<PacienteDocsFila>>, { mantener: true, cadaMs: 30_000 });
+  // Una consulta por vista: al cambiar a «Pacientes» no se pintan las filas de documentos como pacientes (dejaba la app en blanco)
+  const kd = api.claveLista('documentos', ambito, f, page), kp = api.claveLista('pacientes', ambito, f, page);
+  const cDocs = useConsulta(kd, () => api.listaDocs(kd), { mantener: true, cadaMs: 30_000, activa: vista === 'documentos' });
+  const cPacs = useConsulta(kp, () => api.listaPacientes(kp), { mantener: true, cadaMs: 30_000, activa: vista === 'pacientes' });
+  const lista = vista === 'documentos' ? cDocs : cPacs;
   const tipos = (op?.tipos ?? []).filter((t) => t.ambito === ambito);
   const poner = (c: Partial<api.FiltrosDocs>) => { setF((x) => ({ ...x, ...c })); setPage(1); setSel([]); };
 

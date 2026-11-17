@@ -5,6 +5,7 @@ import { precargarModulos } from '@/modulos/registro';
 import { Aparicion } from './Aparicion';
 import { BarraLateral } from './barra/BarraLateral';
 import { Encabezado } from './encabezado/Encabezado';
+import { RedPantalla } from './Fallo';
 import { ProveedorBarra } from './estado';
 import { Pie } from './Pie';
 import { escucharPrecarga } from './precarga';
@@ -33,7 +34,7 @@ export function Marco() {
             <Encabezado />
             <main className="min-w-0 p-4 md:p-6">
               <Aparicion>
-                <Outlet />
+                <RedPantalla><Outlet /></RedPantalla>
               </Aparicion>
             </main>
             <Pie />

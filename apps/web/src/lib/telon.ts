@@ -55,6 +55,22 @@ async function esperar(selector: string, ms: number): Promise<Destino | null> {
     await new Promise((r) => requestAnimationFrame(r));
   }
 }
+/** Ancho de la barra de desplazamiento clásica (0 si el sistema usa barras superpuestas, como en el celular). */
+let barra = -1;
+function anchoBarra() {
+  if (barra >= 0) return barra;
+  const d = document.createElement('div');
+  d.style.cssText = 'position:absolute;top:-999px;width:100px;height:100px;overflow:scroll';
+  document.body.appendChild(d);
+  barra = d.offsetWidth - d.clientWidth;
+  d.remove();
+  return barra;
+}
+/** Con el telón puesto no hay barra: si la página la va a necesitar, se reserva su ancho para que nada salte al quitarlo. */
+function reservarBarra() {
+  const h = document.documentElement;
+  h.style.setProperty('--eco-sbw', `${h.scrollHeight > innerHeight + 1 ? anchoBarra() : 0}px`);
+}
 const pausa = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 const mover = (el: HTMLElement | null, cuadros: Keyframe[], ms: number, easing = 'cubic-bezier(.65, 0, .2, 1)') =>
   el ? el.animate(cuadros, { duration: ms, easing, fill: 'forwards' }).finished.catch(() => undefined) : Promise.resolve(undefined);
@@ -97,6 +113,7 @@ function apagar() {
 }
 function encender() {
   limpiar();
+  reservarBarra();
   telon()?.classList.add('is-on');
   desde = performance.now();
   // Nunca se queda puesto: si algo falla, se retira solo
@@ -119,6 +136,7 @@ export async function telonAbrir(selector: string) {
   const falta = MIN_VISIBLE - (performance.now() - desde);
   if (falta > 0) await pausa(falta);
   const d = quieto() ? null : await esperar(selector, 350);
+  reservarBarra();
   if (!d) return fundir();
   void mover(nombre(), [{ opacity: 1 }, { opacity: 0 }], 180, 'ease');
   await mover(letra(), [{ transform: 'none' }, { transform: tr(d) }], 460);

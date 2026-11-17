@@ -19,7 +19,7 @@ export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | nul
   const inicial = c.nombreCom ? c.nombreCom.charAt(0).toUpperCase() : '';
   const propio = c.logoSidebar !== '';
   // La marca Ecognia es apaisada: cabe mejor más baja que el logo de una clínica
-  const caja = propio ? { width: c.logoSidebarAncho, height: c.logoSidebarAlto } : { width: 124, height: 34 };
+  const caja = propio ? { width: c.logoSidebarAncho, height: c.logoSidebarAlto } : { width: 132, height: 48 };
   const cajaCol = propio ? { width: c.logoColapsadoAncho, height: c.logoColapsadoAlto } : { width: 36, height: 36 };
   return (
     <>
