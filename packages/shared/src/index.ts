@@ -18,3 +18,4 @@ export * from './agenda.js';
 export * from './tareas.js';
 export * from './sala-tv.js';
 export * from './docmed.js';
+export * from './vademecum.js';
