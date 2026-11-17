@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Boton, Icono, Modal, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -22,7 +22,8 @@ export default function PaginaPlantillasDl() {
   const caja = useRef<HTMLDivElement>(null), arr = useRef<{ id: number; y0: number; top0: number; tx: number; cambio: boolean } | null>(null), gT = useRef(0), cuerpo = useRef<HTMLElement>(null);
   useEffect(() => { if (datos) setLista(datos.plantillas); }, [datos]);
   useEffect(() => { const id = Number(sp.get('editar')); if (id) void unaPl(id).then((p) => setForm({ p })).catch((e: Error) => toast('error', e.message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (prev && datos) { const el = cuerpo.current; if (el) { el.innerHTML = hojaHtml(datos.cfg, { ...prev, grande: true }); window.setTimeout(() => void probar(el, datos.cfg), 450); } } }, [prev]); // eslint-disable-line react-hooks/exhaustive-deps
+  const htmlPrev = useMemo(() => (prev && datos ? hojaHtml(datos.cfg, { ...prev, grande: true }) : ''), [prev]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!prev || !datos) return; const t = window.setTimeout(() => void probar(cuerpo.current, datos.cfg), 500); return () => window.clearTimeout(t); }, [prev]); // eslint-disable-line react-hooks/exhaustive-deps
   const recargar = () => void listaPl().then((r) => setLista(r.plantillas));
   const guardarOrden = (l: PlDl[]) => { window.clearTimeout(gT.current); gT.current = window.setTimeout(() => void enviar('plantilla_orden', { ids: l.map((x) => x.id) })
     .then(() => { setLista(l.map((x, i) => ({ ...x, orden: i + 1 }))); toast('ok', 'Orden guardado', { ms: 1400 }); }).catch((e: Error) => toast('error', e.message)), 350); };
@@ -86,7 +87,7 @@ export default function PaginaPlantillasDl() {
       </section>
       <Modal abierto={!!prev} onCerrar={() => setPrev(null)} titulo={prev?.nombre || 'Previsualizar'} icono="eye" tamano="xl" acento="#4f46e5"
         pie={<><Boton variante="soft" icono="stamp" onClick={() => datos && void probar(cuerpo.current, datos.cfg)}>Probar el sellado</Boton><Boton variante="ghost" onClick={() => setPrev(null)}>Cerrar</Boton></>}>
-        <article className="tplg-papel tplg-papel--grande dls-host" ref={cuerpo} />
+        <article className="tplg-papel tplg-papel--grande dls-host" ref={cuerpo} dangerouslySetInnerHTML={{ __html: htmlPrev }} />
       </Modal>
     </div>
   );

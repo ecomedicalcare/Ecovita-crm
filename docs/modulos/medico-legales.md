@@ -67,6 +67,17 @@ representante, testigo, sello estampado) · **3** plantillas (editor, puntos, le
   se guardan archivos en el servidor. «Regenerar» vuelve a armarlo con el texto firmado.
 
 ## Avance
-- [ ] Ronda 1 · API, bandeja, detalle, acciones, PDF, verificación pública
-- [ ] Ronda 2 · ver y firmar (pad, modo paciente, representante, testigo, sello)
-- [ ] Ronda 3 · plantillas
+- [x] Ronda 1 · API, bandeja, detalle, acciones, PDF, verificación pública
+- [x] Ronda 2 · ver y firmar (pad, modo paciente, representante, testigo, sello)
+- [x] Ronda 3 · plantillas
+- Probado en local con datos ficticios: asistente → por firmar → firma con el pad (menor de edad pide representante) → tarjeta
+  «Firmado y sellado» → detalle «Íntegro» → verificación pública «Documento auténtico»; modo paciente completo (leer, confirmar,
+  representante, firmar, «¡Listo!» con sello y huella); PDF de 2 páginas con pie y QR; plantillas (editar, guardar, previsualizar y
+  probar el sellado); celular 390 px sin ancho de más.
+
+## Correcciones respecto al CRM
+- El PDF ya no se guarda en el servidor: se arma con el texto congelado cada vez (no hay PDFs perdidos ni rutas expuestas).
+- Ver la pantalla de firma desde Pacientes y Historia ya no abre el CRM (`/medico-legales/:id`, `?nuevo=1&patient_id=N`).
+- Eliminar una plantilla la marca como borrada (`deleted_at`) en vez de borrarla, y sigue bloqueado si tiene documentos.
+- El editor de plantillas usa Quill 2 con la barra completa (título, fuente, tamaño, formato, color, alineación, listas, sangría,
+  cita y tablas); el resto de herramientas «tipo Word» del editor de PACS queda para cuando se migre PACS.

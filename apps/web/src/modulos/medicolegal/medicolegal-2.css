@@ -210,3 +210,6 @@
 .dlg-prev iframe { height: 62vh; } .dlg-mas { margin-left: auto; }
 .dlg-nv .ck-drawer__name .dlg-steps { font-size: initial; }
 @media (min-width: 1101px) { .dlf-ir--movil { display: none !important; } }
+.dlg-drawer .ck-drawer__foot > .dlg-drfoot { width: 100%; flex: 1 1 100%; flex-wrap: nowrap; }
+.dlg-drawer .dlg-acts { flex: 1 1 auto; grid-auto-flow: column; grid-auto-columns: minmax(54px, 1fr); grid-template-columns: none; }
+.dlg-drawer .dlg-drfoot > .ck-iconbtn { align-self: stretch; height: auto; flex: none; }

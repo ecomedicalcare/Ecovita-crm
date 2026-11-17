@@ -17,7 +17,7 @@ export function usePad(activo: boolean, o: { min: number; max: number; color: st
     cv.getContext('2d')!.scale(ratio, ratio);
     pad.current?.off();
     const p = new SignaturePad(cv, { minWidth: o.min, maxWidth: o.max, throttle: 8, penColor: o.color, backgroundColor: 'rgba(0,0,0,0)' });
-    p.addEventListener('beginStroke', () => cv.parentElement?.classList.add('is-signed'));
+    p.addEventListener('beginStroke', () => { cv.parentElement?.classList.add('is-signed'); setVacio(false); });
     p.addEventListener('endStroke', () => setVacio(p.isEmpty()));
     if (datos) { p.fromData(datos); cv.parentElement.classList.add('is-signed'); }
     pad.current = p; setVacio(p.isEmpty());

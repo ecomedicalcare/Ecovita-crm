@@ -18,7 +18,7 @@ export async function stats(periodo0: string): Promise<StatsDl> {
       count(*) FILTER (WHERE date_trunc('month', ${LOCAL}) = date_trunc('month', ${HOY}))::int AS mes,
       count(*) FILTER (WHERE date_trunc('month', ${LOCAL}) = date_trunc('month', ${HOY}) - interval '1 month')::int AS mes_ant,
       count(*) FILTER (WHERE coalesce(procedimiento,'') <> '')::int AS con_proc,
-      count(*) FILTER (WHERE ${LOCAL} >= date_trunc('month', ${HOY}) - interval '1 month' AND ${LOCAL} < ${HOY} - interval '1 month' + 1)::int AS mes_ant_fecha
+      count(*) FILTER (WHERE ${LOCAL} >= date_trunc('month', ${HOY}) - interval '1 month' AND ${LOCAL} < ${HOY} - interval '1 month' + interval '1 day')::int AS mes_ant_fecha
     FROM documentos.medico_legales WHERE ${VIVO} AND estado = 'firmado'`);
   const extra = await uno<Record<string, unknown>>(`SELECT
       (SELECT to_char(min(coalesce(creado_en, fecha_firma)) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI:SS') FROM documentos.medico_legales WHERE ${VIVO} AND estado = 'pendiente') AS pend_viejo,

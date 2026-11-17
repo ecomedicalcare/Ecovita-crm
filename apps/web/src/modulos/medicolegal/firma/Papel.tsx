@@ -9,7 +9,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const dmy = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 const h12 = (f: string) => { const x = Number(f.slice(11, 13)); return `${String(x % 12 || 12).padStart(2, '0')}:${f.slice(14, 16)} ${x < 12 ? 'am' : 'pm'}`; };
 export const EST_LBL = { firmado: ['Firmado', 'circle-check', 'ok'], revocado: ['Revocado', 'undo-2', 'rev'], anulado: ['Anulado', 'ban', 'anu'], pendiente: ['Por firmar', 'hourglass', 'pend'], nuevo: ['Nuevo', 'file-signature', 'pend'] } as const;
-const Img = ({ r, alt = '' }: { r: string | null | undefined; alt?: string }) => { const u = r ? (r.startsWith('data:') ? r : urlCrm(r)) : null; return u ? <img src={u} alt={alt} /> : null; };
+const Img = ({ r, alt = '', cls }: { r: string | null | undefined; alt?: string; cls?: string }) => { const u = r ? (r.startsWith('data:') ? r : urlCrm(r)) : null; return u ? <img src={u} alt={alt} className={cls} /> : null; };
 
 export const Papel = forwardRef<HTMLElement, { d: PrepFirmaDl; e: EstadoFirma | null }>(function Papel({ d, e }, ref) {
   const doc = d.doc, ver = d.modo === 'ver', cl = d.clinica, pac = d.paciente, f = d.ahora;
@@ -25,7 +25,7 @@ export const Papel = forwardRef<HTMLElement, { d: PrepFirmaDl; e: EstadoFirma | 
     <article ref={ref} className={`dlf-paper dls-host is-${L[2]}`} id="docPaper" style={{ ['--dlp' as string]: d.opc.color }} aria-label={d.plantilla.nombre}>
       {(est === 'revocado' || est === 'anulado') && <div className="dlp-marca-agua" aria-hidden="true">{est === 'revocado' ? 'REVOCADO' : 'ANULADO'}</div>}
       <header className="dlp-head">
-        <div className="dlp-clinica"><Img r={cl.logo || 'images/logoinstitucional.png'} /><div>
+        <div className="dlp-clinica"><Img r={cl.logo || 'images/logoinstitucional.png'} cls="dlp-logo" /><div>
           <b>{cl.nombre}{cl.comercial && <span> · {cl.comercial}</span>}</b>{cl.eslogan && <i>{cl.eslogan}</i>}<small>{contacto}</small>{cl.direccion && <small>{cl.direccion}</small>}</div></div>
         <div className="dlp-folio"><small>Documento No.</small><b>{doc?.codigo || 'Se asigna al firmar'}</b>
           <span>{ver ? `Firmado: ${dmy(f)} · ${h12(f)}` : `Fecha: ${dmy(f)}`}</span><em className={`dlp-estado is-${L[2]}`}>{L[0].toUpperCase()}</em></div>
