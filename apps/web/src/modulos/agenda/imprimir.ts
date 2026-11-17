@@ -1,5 +1,7 @@
 import { urlCrm } from '@/lib/crm';
 import type { Cierre, Papel, Recibo, Ticket } from './api';
+import { documentoCierre, type OpcCierre } from './cierre/recibo';
+export type { OpcCierre } from './cierre/recibo';
 
 /**
  * Impresos térmicos de la Agenda (recibo de pago, ticket de turno y recibo de cierre), igual que agenda-recibo.php,
@@ -36,11 +38,14 @@ export const documento = (titulo: string, cuerpo: string, ancho: number, carta =
 const PANTALLA = `@media screen{html,body{overflow-x:hidden}.rc{width:auto;max-width:100%}html{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent}}`;
 
 /** Imprime un documento HTML desde un marco oculto; se borra solo al terminar. */
-export function imprimirHtml(titulo: string, cuerpo: string, ancho: number, carta = false) {
+export function imprimirHtml(titulo: string, cuerpo: string, ancho: number, carta = false) { imprimirDoc(documento(titulo, cuerpo, ancho, carta)); }
+
+/** Imprime un documento HTML completo (con su @page) desde un marco oculto; se borra solo al terminar. */
+export function imprimirDoc(html: string) {
   const f = document.createElement('iframe');
   f.setAttribute('aria-hidden', 'true');
   f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
-  f.srcdoc = documento(titulo, cuerpo, ancho, carta);
+  f.srcdoc = html;
   const antes = document.activeElement as HTMLElement | null;
   f.onload = () => {
     const w = f.contentWindow;
@@ -82,21 +87,5 @@ export function imprimirTicket(t: Ticket) {
     <hr class="hr"><div class="c s">${e(t.mensaje)}</div><div class="pie">${e(t.pie)}</div></div>`, t.papel.ancho);
 }
 
-/** Recibo de cierre: en ticket (papel térmico) o en carta. montos=false quita los RD$ de cada línea; sin nombres, cada método
- *  dice cuántos pacientes pagaron y el «detalle» es el desglose por día (o por mes). */
-export interface OpcCierre { carta: boolean; montos: boolean; detalle: boolean }
-export function cuerpoCierre(c: Cierre, o: OpcCierre) {
-  const conRd = c.nombres || o.montos;
-  const cnt = (n: number, pac: number) => (c.nombres ? `${n} cobro${n === 1 ? '' : 's'}` : `${pac} paciente${pac === 1 ? '' : 's'}`);
-  const met = c.metodos.map((m) => `<div class="row"><span><b>${e(m.nombre)}</b> · ${cnt(m.n, m.pac)}</span><span>${conRd ? rd(m.total) : ''}</span></div>`
-    + m.bancos.map((b) => `<div class="row sub"><span>${e(b.nombre)} · ${cnt(b.n, b.pac)}</span><span>${conRd ? rd(b.total) : ''}</span></div>`).join('')).join('');
-  const lista = o.detalle && c.nombres ? c.cobros.filter((x) => x.entra).map((x) => `<div class="row"><span>${e(x.nombre)}<br><small>${e(x.metodo)}${x.banco ? ` · ${e(x.banco)}` : ''}</small></span><span>${o.montos ? rd(x.monto) : ''}</span></div>`).join('') : '';
-  const desglose = (c.porMes || (o.detalle && !c.nombres && c.p !== 'dia')) ? c.serie.filter((s) => s.n).map((s) => `<div class="row"><span>${e(s.k.length === 7 ? s.k : fh(s.k))}</span><span>${conRd ? rd(s.total) : `${s.n}`}</span></div>`).join('') : '';
-  const sel = c.n !== c.nTodos ? `<div class="c s">Selección manual: ${c.n} de ${c.nTodos} cobros</div>` : '';
-  return `<div class="rc">${encabezado(c.papel)}<hr class="hr"><div class="c t">${e(c.titulo)}</div><div class="c s">${e(c.etiqueta)}</div>
-    ${c.filtros.length ? `<div class="c s">${e(c.filtros.join(' · '))}</div>` : ''}${sel}<hr class="hr">
-    <div class="row tot"><span>TOTAL</span><span>${conRd ? rd(c.total) : ''}</span></div><div class="row s"><span>${c.n} cobros · ${c.pacientes} pacientes</span><span></span></div>
-    <hr class="hr">${met || '<div class="c s">Sin cobros en este período.</div>'}${desglose ? `<hr class="hr">${desglose}` : ''}${lista ? `<hr class="hr">${lista}` : ''}
-    <div class="pie">Impreso ${e(fh(new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 16).replace('T', ' ')))}<br>Este reporte no es un comprobante fiscal.</div></div>`;
-}
-export const imprimirCierre = (c: Cierre, o: OpcCierre) => imprimirHtml(c.titulo, cuerpoCierre(c, o), c.papel.ancho, o.carta);
+/** Recibo de cierre (agenda-cierre.php): el documento sale de cierre/recibo.ts con su tamaño de papel (ticket, media carta o carta). */
+export const imprimirCierre = (c: Cierre, o: OpcCierre) => imprimirDoc(documentoCierre(c, o));

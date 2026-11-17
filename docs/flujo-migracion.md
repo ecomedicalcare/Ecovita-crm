@@ -176,9 +176,22 @@ como hoy) se llaman **solo desde la API**, con las claves en `.env.production`, 
 Eco (`datos-agenda.php`, `datos-pacs.php`…) pasa a ser una función del servicio del módulo correspondiente, en lugar
 de consultas propias.
 
+## 0 · CONDICIÓN OBLIGATORIA: no se avanza al próximo módulo hasta terminar el actual (regla de Carlos)
+
+El objetivo es **usar Ecognia y dejar de usar el CRM PHP**: nada puede quedarse atrás. Antes de empezar otro módulo, el
+actual debe estar migrado **en todos sus aspectos**, sin cabos sueltos:
+- Cada pantalla, pestaña, botón, menú, atajo de teclado, emergente, impresión, PDF, recibo, exportación (PDF, CSV, ZIP),
+  correo / WhatsApp / SMS, tarea programada y validación del PHP/JS tiene su equivalente funcionando en Ecognia.
+- Los impresos (recibos, cierres, tickets, PDF) se ven **igual** que en el CRM: misma distribución, negritas, viñetas,
+  orden de los datos, tamaños de papel configurados (ticket 58/80 mm, carta…) y vista previa que respeta ese tamaño.
+- Ningún botón queda como «abre el CRM actual» ni «pendiente»: si existía en el PHP, se migra en este módulo.
+- Se revisa el PHP de punta a punta (PHP, JS, CSS, includes) con su sección de `MAPA-CRM.md` antes de cerrar.
+Solo cuando esa revisión no deja nada pendiente se pasa al siguiente módulo. Si Carlos encuentra algo faltante en un
+módulo ya cerrado, se completa antes de seguir.
+
 ## 8 · Qué hace que un módulo esté "migrado"
 
-- [ ] Toda la lista de paridad marcada y probada contra el PHP.
+- [ ] Toda la lista de paridad marcada y probada contra el PHP (§0: nada pendiente, ni impresos, ni exportaciones, ni botones).
 - [ ] Mismos permisos.
 - [ ] Mismo diseño con el kit, en celular, tablet y escritorio, claro y oscuro.
 - [ ] Ningún archivo pasa de 300 líneas; revisión "Calidad" en verde.

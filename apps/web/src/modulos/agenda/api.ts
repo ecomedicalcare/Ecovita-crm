@@ -1,7 +1,6 @@
 import type { AnioAgenda, DetalleCita, EventosAgenda, KpisAgenda, OpcionesAgenda, ResumenAgenda } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
 
 /** Llamadas de la Agenda (api-agenda.php → /api/agenda/:accion). */
 const B = '/api/agenda/';
@@ -33,12 +32,6 @@ export async function enviar<T = { ok: true; msg: string }>(accion: string, dato
   return r;
 }
 
-/** Lo que sigue en el CRM hasta sus rondas (crear / editar / cobrar / recordatorios / TV / tareas). */
-export const enCrm = {
-  agenda: (q = '') => urlCrm(`agenda.php${q}`)!,
-  cita: (id: number) => urlCrm(`agenda.php?cita=${id}`)!,
-  nueva: (fecha?: string, hora?: string) => urlCrm(`agenda.php?nueva=1${fecha ? `&fecha=${fecha}` : ''}${hora ? `&hora=${hora}` : ''}`)!,
-};
 
 /* ── Ronda agenda-2: crear / editar / mover, disponibilidad, huecos, pacientes y lista de espera ── */
 export interface PacienteCita {
@@ -81,11 +74,13 @@ export const ticket = (id: number) => api<Ticket>(`${B}ticket?id=${id}`);
 export type PeriodoCierre = 'dia' | 'semana' | 'mes' | 'anio' | 'rango';
 export interface FiltroCierre { p: PeriodoCierre; f: string; desde: string; hasta: string; metodo: number; medico: number; nombres: boolean; excluir: number[] }
 export interface Cierre {
+  /** Quien imprime el cierre (sale en el recibo, como el CRM). */
+  quien: string;
   p: PeriodoCierre; desde: string; hasta: string; etiqueta: string; titulo: string; filtros: string[]; porMes: boolean; nombres: boolean;
   total: number; n: number; nTodos: number; pacientes: number; mejor: { k: string; n: number; total: number } | null;
   metodos: { nombre: string; id: number; n: number; pac: number; total: number; bancos: { nombre: string; n: number; pac: number; total: number }[] }[];
   serie: { k: string; n: number; total: number }[];
-  cobros: { id: number; nombre: string | null; metodo: string; banco: string; monto: number; f: string; entra: boolean }[];
+  cobros: { id: number; nombre: string | null; metodo: string; banco: string; monto: number; f: string; entra: boolean; pac: number }[];
   papel: Papel; anterior: number; auto: AutoCierre;
 }
 export interface AutoCierre { activo: boolean; hora: string; montos: boolean; configurar: boolean }
