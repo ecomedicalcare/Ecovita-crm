@@ -67,12 +67,14 @@
   .em-row td { padding: .4rem 0; }
 }
 
-/* Nueva evaluación */
+/* Nueva evaluación: la lista de resultados va dentro del cuerpo del modal, sin un segundo scroll */
+.em-nueva { min-height: 9rem; }
+.em-nueva .ck-search > .ck-ac { max-height: none; overflow: visible; box-shadow: none; border: 1px solid var(--ck-line); }
 .em-elegido { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; margin-top: .8rem; padding: .75rem .85rem; border-radius: 16px;
-  background: color-mix(in srgb, var(--ck-acc) 7%, var(--ck-soft)); border: 1px solid color-mix(in srgb, var(--ck-acc) 25%, var(--ck-line)); }
+  background: color-mix(in srgb, var(--ck-acc) 7%, var(--ck-soft)); border: 1px solid color-mix(in srgb, var(--ck-acc) 25%, var(--ck-line)); margin-top: 0; }
 .em-elegido > div { display: flex; flex-direction: column; min-width: 0; flex: 1 1 12rem; }
 .em-elegido small { color: var(--ck-muted); font-size: .74rem; }
-.em-elegido .ck-hint { flex-basis: 100%; }
+.em-elegido .ck-btn { margin-left: auto; }
 
 /* Oscuro */
 [data-theme="dark"] .em-trend.is-up { color: #6ee7b7; }
