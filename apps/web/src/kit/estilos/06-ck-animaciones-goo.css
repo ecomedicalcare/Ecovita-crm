@@ -83,6 +83,9 @@
 .ck-goo.is-plain .ck-goo__pill { transition: transform .35s var(--ck-ease), width .35s var(--ck-ease), height .35s var(--ck-ease); }
 [data-theme="dark"] .ck-goo.is-ready .ck-goo__tab.is-active { color: #fff; }
 @media (max-width: 700px) { .ck-goo__tab { padding: .66rem .85rem; font-size: .8rem; } }
+/* Centradas mientras quepan (modales, barras cortas): con más pestañas se alinean al inicio y aparecen las flechas */
+.ck-goo--centro .ck-goo__tabs > .ck-goo__tab:first-of-type { margin-left: auto; }
+.ck-goo--centro .ck-goo__tabs > .ck-goo__tab:last-of-type { margin-right: auto; }
 
 @media print { .ck-actions, .ck-filters, .ck-tabs-wrap, .ck-pager, .ck-tools, .ck-drawer, .ck-drawer-ov, .ck-modal-ov, .ck-toasts { display: none !important; } }
 @media (prefers-reduced-motion: reduce) {

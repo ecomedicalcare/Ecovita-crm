@@ -51,3 +51,11 @@ Fuentes: `includes/indicaciones_envio.php`, `indicaciones-recibo.php`, `indicaci
   (`/api/docmed/archivo`, solo `images/` y `uploads/`, con sesión). El contador de impresiones sube al imprimir o descargar desde el
   visor (en el CRM subía con solo mirar).
 - Las plantillas `im_envio_*` y `im_recibo_*` se editan en **Plantillas** (`/plantillas`, plantillas-1). Para los enlaces del correo, `APP_URL` debe ser la dirección pública de Ecognia.
+
+## Ajustes (pedido de Carlos, nov. 2026)
+- Las plantillas propias tienen **«Va en»** (Recetas u Órdenes y referimientos) en Plantillas; la migración `020-plantillas-ambito.sql`
+  pasa a Órdenes las que ya existían de **Esquema de vacunación** y **Pruebas toxicológicas**.
+- Pestañas del modal de emitir **centradas** (`ck-goo--centro` del kit); si no caben, se desplazan con las flechas izquierda/derecha.
+- Columna **Acciones** con su título en la tabla.
+- La tabla se adapta al **ancho de su contenedor** (container queries), no al de la ventana: con el menú lateral abierto o cerrado,
+  pasa a **lista de tarjetas** cuando no cabe (con «Seleccionar página» arriba).

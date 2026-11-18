@@ -24,3 +24,8 @@ Permisos: `puede_ver_vademecum` (ver), `puede_gestionar_vademecum` (crear, edita
 - [x] Descargar Excel igual al del CRM (título, nota, encabezados verdes, cebra, filtro, paneles fijos): activos, todo (con desactivados) y plantilla.
 - [x] Bitácora: crear, editar, desactivar (`eliminar`), reactivar, importar.
 - Mejora: el Excel se arma y se lee en el navegador (sin subir el archivo al servidor); el servidor solo recibe las filas y valida todo.
+
+## Ajustes (pedido de Carlos, nov. 2026)
+- Tabla **full responsive** según el ancho de su contenedor (container queries): completa en pantallas anchas, sin Presentación y
+  Categoría si se estrecha, y **tarjetas** (en rejilla) cuando no cabe, con el menú lateral abierto o cerrado. Sin desborde horizontal
+  probado en 1920/1440/1280/1024/820/390 px.

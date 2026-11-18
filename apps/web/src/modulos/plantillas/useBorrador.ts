@@ -17,7 +17,7 @@ const aLista = (ps: PlantillaIm[]): PlantillaB[] =>
 const serial = (ps: PlantillaB[]): PlantillaImGuardar[] => {
   let o = 0;
   return ps.map((p) => ({ id: p.id, clave: p.clave, nombre: p.nombre, icono: p.icono, texto: p.texto, color: p.color, simbolo: p.simbolo, titulo: p.titulo,
-    activo: p.activo, orden: p.tipo === 'sistema' ? 99 : ++o, borrar: p.borrar || undefined }));
+    activo: p.activo, orden: p.tipo === 'sistema' ? 99 : ++o, ambito: p.ambito, borrar: p.borrar || undefined }));
 };
 
 export function useBorrador(d: DatosPlantillasIm | undefined) {

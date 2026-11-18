@@ -25,7 +25,7 @@ export function Tabla({ d, perm, vista, ver, editar, estado, limpiar, filtrado }
     perm.gestionar && (m.activo ? { ico: 'eye-off', txt: 'Desactivar', danger: true, fn: () => estado(m, false) } : { ico: 'rotate-ccw', txt: 'Reactivar', fn: () => estado(m, true) }),
   ]);
   return (
-    <div className="vd-tabla" role="table">
+    <div className="vd-tabla-cont"><div className="vd-tabla" role="table">
       <div className="vd-fila is-cab" role="row"><span>Medicamento</span><span>Principio activo</span><span>Presentación</span><span>Categoría</span><span>Posología sugerida</span><span className="c-num">Recetado · 90 d</span><span>Tipo</span><span className="c-acc">Acciones</span></div>
       {d.items.map((m, i) => {
         const t = tipoMed(m), s = sig(m), pres = [m.concentracion, m.forma_farmaceutica].filter(Boolean).join(' · '), inc = m.falta.filter((x) => x !== 'contraindicaciones');
@@ -50,6 +50,6 @@ export function Tabla({ d, perm, vista, ver, editar, estado, limpiar, filtrado }
           </div>
         );
       })}
-    </div>
+    </div></div>
   );
 }

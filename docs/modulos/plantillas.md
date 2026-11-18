@@ -68,3 +68,7 @@ Código: `apps/api/src/modulos/plantillas/` (`ajustes.ts`, `lista.ts`, `servicio
 - Probado en local con datos ficticios (PostgreSQL 16): crear «Cardiología QA», color, texto con atajos, subir en la lista, cambiar papel y vigencia,
   guardar (toast, barra limpia, base con orden 1–6 y 99), borrar propia (`deleted_at`), Recetas toma el nuevo color/símbolo/orden; usuario sin
   permiso → 403 en la API y pestañas ocultas; celular 390 px y tablet 820 px sin ancho de más; oscuro.
+
+## Ajuste: dónde va cada plantilla propia
+- Selector **«Va en»** (Recetas / Órdenes y referimientos) en el editor de las propias; se guarda en `documentos.indicacion_plantillas.ambito`
+  (migración 020). Las de fábrica mantienen el suyo.
