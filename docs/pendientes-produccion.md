@@ -27,3 +27,14 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
 - [ ] Iniciar sesión con el captcha real (Turnstile o reCAPTCHA) y revisar la **consola del navegador**: sin errores de
       CSP (Content-Security-Policy) ni del captcha.
 - [ ] Enviar un documento por correo y comprobar que el enlace de descarga funciona.
+
+## 3 · Revisión final: ninguna conexión con el CRM PHP (al terminar TODAS las migraciones)
+Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por módulo, para que nada siga apuntando al CRM viejo.
+- [ ] **Botones y enlaces**: ningún `urlCrm(…)` que abra páginas `.php` (`grep -rn "\.php" apps/web/src`), ni enlaces del menú con `crm:`.
+- [ ] **Correos**: enlaces de los mensajes (descarga, validación, recordatorios) con `APP_URL` de Ecognia, no con el dominio del CRM.
+- [ ] **Archivos e imágenes**: logos, fotos, firmas, sellos, estudios y adjuntos copiados a la carpeta de Ecognia; `CRM_PUBLICO_URL`,
+      `VITE_CRM_PUBLICO_URL` y `urlCrm()` (`apps/web/src/lib/crm.ts`) sin uso; `archivoCrm` de la API leyendo de la carpeta nueva.
+- [ ] **PDF** (los que reemplazan a mPDF): logo, firma, sello y QR leídos de Ecognia; el QR valida en el dominio de Ecognia.
+- [ ] **API**: ninguna llamada a `*-actions.php` ni a otro endpoint del CRM; el MySQL del CRM solo en /migracion (y fuera después del corte).
+- [ ] **CDN y recursos externos**: ningún `<script>`/CSS/fuente cargado desde el dominio del CRM; la CSP (`next.config.ts`) sin ese dominio.
+- [ ] Búsqueda global en el repo de `ecomedicc.do`, `.php`, `crm-kit`, `uploads/` y del nombre de la carpeta del CRM; anotar y corregir cada hallazgo.

@@ -1,0 +1,79 @@
+import type { GuardarEval, RespGuardarEval } from '@ecovita/shared';
+import { tx, uno, type Cliente } from '@/lib/pg';
+import type { Peticion } from '../acceso/registro';
+import { cfgBool } from '../acceso/config';
+import { err, exigir, log, puede, s, type Quien } from './comun';
+import { valoresGuardar } from './valores';
+
+/**
+ * crear_evaluacion / editar_evaluacion (evaluacion-medica-actions.php). Vigencia como Certificados: los días se guardan
+ * siempre y la fecha de vencimiento solo al finalizar (hoy + días); si ya estaba finalizada y los días no cambiaron se
+ * conserva la fecha (corregir un dato no extiende la vigencia). Corrige del CRM: el código se toma con un candado
+ * (dos médicos guardando a la vez ya no chocan) y cada guardado queda en la bitácora.
+ */
+type Fila = Record<string, unknown>;
+const ident = (c: string) => { if (!/^[a-z0-9_]+$/.test(c)) throw err('Campo no válido.'); return c; };
+
+async function codigoNuevo(c: Cliente): Promise<string> {
+  const anio = new Date().getFullYear();
+  await (c as { query: (t: string, v: unknown[]) => Promise<unknown> }).query('SELECT pg_advisory_xact_lock(hashtext($1))', [`eval-codigo-${anio}`]);
+  const r = await uno<{ n: number }>(`SELECT coalesce(max(nullif(regexp_replace(split_part(codigo, '-', 3), '\\D', '', 'g'), '')::int), 0)::int AS n
+    FROM clinico.evaluaciones WHERE codigo LIKE :pre`, { pre: `EVAL-${anio}-%` }, c);
+  return `EVAL-${anio}-${String((r?.n ?? 0) + 1).padStart(5, '0')}`;
+}
+
+/** «Guardar el contacto en la ficha de la empresa»: completa SOLO lo vacío (nunca reemplaza). */
+async function completarEmpresa(c: Cliente, empresaId: number, v: Fila): Promise<number> {
+  const mapa: [string, string][] = [['contacto_nombre', 'lab_contacto'], ['contacto_cargo', 'lab_contacto_cargo'], ['contacto_email', 'lab_correo'], ['telefono', 'lab_telefono']];
+  let n = 0;
+  for (const [col, campo] of mapa) {
+    const val = s(v[campo]).trim();
+    if (!val) continue;
+    const extra = col === 'contacto_email' ? ` AND coalesce(email, '') <> :val` : ''; // el correo general no se copia como correo de RR. HH.
+    const r = await uno<{ id: number }>(`UPDATE ocupacional.empresas SET ${col} = :val WHERE id = :id AND coalesce(${col}, '') = ''${extra} RETURNING id::int`, { val, id: empresaId }, c);
+    if (r) n++;
+  }
+  return n;
+}
+
+export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<RespGuardarEval> {
+  exigir(puede(q, 'puede_crear_evaluaciones'), 'No tienes permiso para crear o editar evaluaciones.');
+  const id = Number(g.id) || 0, estado = g.estado === 'finalizado' ? 'finalizado' : 'borrador';
+  const dias = Math.min(3650, Math.max(0, Math.trunc(Number(g.vigencia_dias) || 0)));
+  const v = valoresGuardar(g, await cfgBool('eval_aptitud_siempre', false));
+  const med = Number(g.medico_firma_id) || null, emp = Number(g.empresa_id) || null;
+
+  const r = await tx(async (c) => {
+    let previa: Fila | undefined, pid = Number(g.paciente_id) || 0;
+    if (id) {
+      previa = await uno<Fila>(`SELECT id, paciente_id, estado, dias_vigencia, fecha_vencimiento::text AS fv, codigo, firma_paciente_img FROM clinico.evaluaciones
+        WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c);
+      if (!previa) throw err('Evaluación no encontrada.', 404, 'no_encontrado');
+      if (previa.estado === 'anulado') throw err('No se puede editar una evaluación anulada.', 409, 'anulada');
+      pid = Number(previa.paciente_id);
+      // Una firma guardada antes (ruta del CRM) se conserva si no se tocó
+      if (!v.firma_paciente_img && s(g.valores?.firma_paciente_img) && s(g.valores?.firma_paciente_img) === s(previa.firma_paciente_img)) v.firma_paciente_img = previa.firma_paciente_img;
+    } else if (!(await uno(`SELECT 1 FROM clinico.pacientes WHERE id = :id AND coalesce(activo, true) AND deleted_at IS NULL`, { id: pid }, c))) {
+      throw err('Paciente no especificado.', 400);
+    }
+    const mantiene = previa && previa.estado === 'finalizado' && Number(previa.dias_vigencia) === dias && previa.fv;
+    const fv = !dias || estado !== 'finalizado' ? null : mantiene ? s(previa!.fv) : s((await uno<{ f: string }>(`SELECT (current_date + :d::int)::text AS f`, { d: dias }, c))?.f);
+    const datos: Fila = { ...v, estado, medico_firma_id: med, empresa_id: emp, dias_vigencia: dias || null, fecha_vencimiento: fv };
+    const cols = Object.keys(datos).map(ident);
+    let nuevoId = id, codigo = s(previa?.codigo);
+    if (id) {
+      await uno(`UPDATE clinico.evaluaciones SET ${cols.map((k) => `${k} = :${k}`).join(', ')}, actualizado_por = :u, actualizado_en = now() WHERE id = :id`, { ...datos, u: q.uid, id }, c);
+    } else {
+      codigo = await codigoNuevo(c);
+      const todos = { ...datos, codigo, paciente_id: pid, medico_usuario_id: q.uid, creado_por: q.uid };
+      const ks = Object.keys(todos).map(ident);
+      nuevoId = Number((await uno<{ id: number }>(`INSERT INTO clinico.evaluaciones (${ks.join(', ')}, creado_en) VALUES (${ks.map((k) => `:${k}`).join(', ')}, now()) RETURNING id::int`, todos, c))!.id);
+    }
+    const completadas = emp && g.guardar_empresa && puede(q, 'puede_ver_empresas') ? await completarEmpresa(c, emp, v) : 0;
+    return { id: nuevoId, codigo, completadas };
+  });
+  await log(q, id ? 'editar_evaluacion' : 'crear_evaluacion', `Evaluación ${r.codigo} ${id ? 'actualizada' : 'creada'} (${estado})`, p, r.id);
+  if (r.completadas) await log(q, 'empresa_datos_desde_eval', `Empresa #${emp}: ${r.completadas} dato(s) de contacto completados desde la evaluación ${r.codigo}`, p, emp ?? undefined);
+  const msg = estado === 'finalizado' ? 'Evaluación finalizada.' : id ? 'Borrador actualizado correctamente.' : 'Borrador guardado correctamente.';
+  return { ok: true, id: r.id, codigo: r.codigo, estado, msg: r.completadas ? `${msg} Se completaron ${r.completadas} dato(s) en la ficha de la empresa.` : msg, empresa_completada: r.completadas };
+}

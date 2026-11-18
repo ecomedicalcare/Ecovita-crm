@@ -112,7 +112,7 @@
     border: none; border-radius: 10px; font-size: .875rem; font-weight: 600;
     cursor: pointer; transition: opacity .15s, transform .1s;
 }
-.firma-trigger-btn:hover  { opacity: .88; transform: translateY(-1px); }
+@media (hover: hover) { .firma-trigger-btn:hover { opacity: .88; transform: translateY(-1px); } }
 .firma-trigger-btn:active { transform: translateY(0); }
 .firma-hint { font-size: .78rem; color: var(--consent-muted); }
 
@@ -134,7 +134,7 @@
     border-radius: 6px; font-size: .78rem; font-weight: 600; cursor: pointer;
     white-space: nowrap; transition: background .15s, color .15s;
 }
-.firma-clear-btn:hover { background: var(--consent-danger); color: #fff; }
+@media (hover: hover) { .firma-clear-btn:hover { background: var(--consent-danger); color: #fff; } }
 
 .firma-medico-preview-wrap { margin-top: .85rem; }
 .firma-preview-box--medico {
@@ -179,7 +179,7 @@
     font-size: 1.1rem; cursor: pointer; border-radius: 50%; color: var(--consent-muted);
     transition: background .12s; display: flex; align-items: center; justify-content: center;
 }
-.firma-modal__close:hover { background: rgba(127,127,127,.15); color: var(--consent-text); }
+@media (hover: hover) { .firma-modal__close:hover { background: rgba(127,127,127,.15); color: var(--consent-text); } }
 
 .firma-modal__body {
     padding: 1.25rem; display: flex; flex-direction: column;
@@ -209,9 +209,12 @@
     padding: .5rem 1.1rem; border-radius: 8px; font-size: .875rem; font-weight: 600;
     cursor: pointer; border: none; transition: opacity .15s, transform .1s;
 }
-.firma-btn:hover  { opacity: .85; transform: translateY(-1px); }
+@media (hover: hover) { .firma-btn:hover { opacity: .85; transform: translateY(-1px); } }
 .firma-btn:active { transform: translateY(0); }
 .firma-btn--ghost   { background: rgba(220,38,38,.08); color: var(--consent-danger); border: 1.5px solid var(--consent-danger); }
 .firma-btn--cancel  { background: rgba(127,127,127,.12); color: var(--consent-text); }
 .firma-btn--confirm { background: var(--consent-success); color: #fff; }
 
+
+/* Revisión impecable · con «reducir movimiento» aparece sin desplazarse ni rebotar (el estado se sigue viendo) */
+@media (prefers-reduced-motion: reduce) { .firma-modal { animation: firmaFadeIn .18s ease; } }

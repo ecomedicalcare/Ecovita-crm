@@ -37,8 +37,13 @@
 .tv-activar__caja > span { color: var(--tv-mut); font-size: clamp(1rem, 1.6vw, 1.7rem); max-width: 46rem; }
 .tv-activar__si { font: inherit; font-size: clamp(1.1rem, 2vw, 2rem); font-weight: 800; padding: .7em 1.6em; border-radius: 999px; border: 0; cursor: pointer; color: #fff;
   background: linear-gradient(135deg, var(--tv-vio), var(--tv-acc)); box-shadow: 0 .8em 2em -.8em var(--tv-vio); transition: transform .2s, box-shadow .2s; }
-.tv-activar__si:hover, .tv-activar__si:focus-visible { transform: translateY(-2px) scale(1.02); box-shadow: 0 1em 2.4em -.8em var(--tv-vio); }
+.tv-activar__si:focus-visible { transform: translateY(-2px) scale(1.02); box-shadow: 0 1em 2.4em -.8em var(--tv-vio); }
+@media (hover: hover) { .tv-activar__si:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 1em 2.4em -.8em var(--tv-vio); } }
 .tv-activar__si:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
 .tv-activar__no { font: inherit; font-size: clamp(.9rem, 1.3vw, 1.3rem); font-weight: 600; padding: .3em .8em; border: 0; border-radius: 999px; background: transparent; color: var(--tv-mut); cursor: pointer; }
-.tv-activar__no:hover, .tv-activar__no:focus-visible { color: var(--tv-tx); background: rgb(255 255 255 / .06); outline: none; }
+.tv-activar__no:focus-visible { color: var(--tv-tx); background: rgb(255 255 255 / .06); outline: none; }
+@media (hover: hover) { .tv-activar__no:hover { color: var(--tv-tx); background: rgb(255 255 255 / .06); outline: none; } }
 .tv-aviso__tn.is-prueba { font-size: clamp(3rem, 9vw, 10rem); text-shadow: none; filter: drop-shadow(0 .1em .4em color-mix(in srgb, var(--tv-vio) 70%, transparent)); }
+
+/* Revisión impecable · con «reducir movimiento» aparece sin desplazarse ni rebotar (el estado se sigue viendo) */
+@media (prefers-reduced-motion: reduce) { .tv-aviso.is-ver .tv-aviso__ondas i, .tv-aviso.is-ver .tv-aviso__caja > *, .tv-aviso.is-ver .tv-aviso__tn, .tv-activar__ico { animation: none; } }

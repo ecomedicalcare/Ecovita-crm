@@ -6,7 +6,7 @@
 .crm-sh-host.has-l>.crm-sh--l,.crm-sh-host.has-r>.crm-sh--r{opacity:1}
 .crm-sh-host.has-l>.crm-sh--l .crm-sh__b,.crm-sh-host.has-r>.crm-sh--r .crm-sh__b{pointer-events:auto}
 .crm-sh__b{width:26px;height:26px;margin:0 5px;padding:0;border:1px solid var(--crm-sh-line,rgba(100,116,139,.22));border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--crm-sh-fg,#475569);background:var(--crm-sh-btn,rgba(255,255,255,.92));box-shadow:0 3px 10px rgba(15,23,42,.14);transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;-webkit-tap-highlight-color:transparent}
-.crm-sh__b:hover{transform:scale(1.14);box-shadow:0 5px 14px rgba(15,23,42,.2)}
+@media (hover: hover) { .crm-sh__b:hover {transform:scale(1.14);box-shadow:0 5px 14px rgba(15,23,42,.2)} }
 .crm-sh__b:active{transform:scale(.94)}
 .crm-sh__b svg{width:14px;height:14px;display:block}
 .crm-sh--r .crm-sh__b{animation:crmShPulse 2.6s ease-in-out 1.2s 3}

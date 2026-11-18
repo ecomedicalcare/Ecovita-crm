@@ -157,15 +157,15 @@
 /* ── 6b · Panel: pasos que se marcan solos (RONDA 40b) ───────── */
 .dlf-prog { margin-bottom: .6rem; }
 .dlf-prog .dlf-card__t { margin-bottom: .55rem; }
-.dlf-prog__barra { height: 6px; border-radius: 99px; overflow: hidden; background: var(--ck-soft, #f1f5f9); }
+.dlf-prog__barra { height: 6px; border-radius: 99px; overflow: hidden; background: var(--ck-soft); }
 .dlf-prog__barra i { display: block; height: 100%; border-radius: inherit; transform-origin: left; transform: scaleX(0);
     background: linear-gradient(90deg, var(--dlf-acc2), var(--dlf-acc)); transition: transform .45s var(--dlf-out); }
 .doc-firma-section.is-listo .dlf-prog__barra i { background: linear-gradient(90deg, #34d399, var(--dlf-ok)); }
-.dlf-prog small { display: block; margin-top: .35rem; font-size: .74rem; font-weight: 600; color: var(--ck-muted, #64748b); }
+.dlf-prog small { display: block; margin-top: .35rem; font-size: .74rem; font-weight: 600; color: var(--ck-muted); }
 .doc-firma-section.is-listo .dlf-prog small { color: var(--dlf-ok); }
 .dlf-pasos { list-style: none; margin: .4rem 0 .9rem; padding: 0; position: relative; }
 .dlf-paso { position: relative; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: .65rem; padding-bottom: .3rem; }
-.dlf-paso:not(:last-child)::before { content: ""; position: absolute; left: calc(.875rem - 1px); top: 1.9rem; bottom: .1rem; width: 2px; border-radius: 2px; background: var(--ck-line, #e2e8f0); transition: background .3s; }
+.dlf-paso:not(:last-child)::before { content: ""; position: absolute; left: calc(.875rem - 1px); top: 1.9rem; bottom: .1rem; width: 2px; border-radius: 2px; background: var(--ck-line); transition: background .3s; }
 .dlf-paso.is-ok:not(:last-child)::before { background: color-mix(in srgb, var(--dlf-ok) 55%, transparent); }
 .dlf-paso__n { position: relative; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; margin-top: .05rem;
     font-size: .76rem; font-weight: 800; color: var(--dlf-acc); background: color-mix(in srgb, var(--dlf-acc) 10%, transparent);
@@ -175,7 +175,7 @@
 .dlf-paso.is-ok .dlf-paso__n { color: #fff; background: var(--dlf-ok); border-color: var(--dlf-ok); }
 .dlf-paso.is-ok .dlf-paso__n b { transform: scale(0); opacity: 0; }
 .dlf-paso.is-ok .dlf-paso__n .crm-ico { transform: scale(1); opacity: 1; }
-.dlf-paso.is-opcional .dlf-paso__n { color: var(--ck-muted, #64748b); background: transparent; border-style: dashed; border-color: var(--ck-line, #cbd5e1); }
+.dlf-paso.is-opcional .dlf-paso__n { color: var(--ck-muted); background: transparent; border-style: dashed; border-color: var(--ck-line); }
 .dlf-paso.is-pulso .dlf-paso__n { animation: dlfPulso 1s var(--dlf-out) 2; }
 @keyframes dlfPulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dlf-acc) 45%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
 .dlf-paso__c { min-width: 0; }
@@ -186,11 +186,11 @@
 .dlf-resumen li { display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 700; }
 .dlf-resumen li .crm-ico { width: 13px; height: 13px; }
 .dlf-resumen li.is-ok { color: var(--dlf-ok); background: var(--dlf-ok-bg); }
-.dlf-resumen li.is-nd { color: var(--ck-muted, #64748b); background: var(--ck-soft, #f1f5f9); text-decoration: line-through; }
+.dlf-resumen li.is-nd { color: var(--ck-muted); background: var(--ck-soft); text-decoration: line-through; }
 
 /* Barra «Ir a firmar» (celular y tableta) */
 .dlf-ir { position: fixed; z-index: 40; left: 50%; bottom: calc(.8rem + env(safe-area-inset-bottom)); translate: -50% 0; display: flex; gap: .5rem; padding: .4rem;
-    border-radius: 18px; background: color-mix(in srgb, var(--ck-card, #fff) 82%, transparent); border: 1px solid var(--ck-line, #e2e8f0);
+    border-radius: 18px; background: color-mix(in srgb, var(--ck-card, #fff) 82%, transparent); border: 1px solid var(--ck-line);
     -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 14px 34px -14px rgba(15,23,42,.45);
     animation: dlfSube .35s var(--dlf-out) both; max-width: calc(100vw - 2rem); }
 .dlf-ir[hidden] { display: none; }

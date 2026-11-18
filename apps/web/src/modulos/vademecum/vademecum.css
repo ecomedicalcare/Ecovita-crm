@@ -57,7 +57,7 @@
 .vd-ico { display: grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 11px; color: var(--k); background: color-mix(in srgb, var(--k) 12%, transparent); }
 .vd-ico svg { width: 1.05rem; height: 1.05rem; }
 .vd-pa { font-weight: 650; }
-.vd-cat { --k: #64748b; max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; color: var(--k); background: color-mix(in srgb, var(--k) 11%, transparent); }
+.vd-cat { --k: #64748b; max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; color: color-mix(in srgb, var(--k) 68%, var(--ck-text)); background: color-mix(in srgb, var(--k) 11%, transparent); }
 .vd-cat i { display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: var(--k); margin-right: .1rem; }
 .vd-sigline { display: inline-flex; align-items: flex-start; gap: .3rem; font-size: .8rem; color: var(--ck-text); }
 .vd-sigline svg { width: .85rem; height: .85rem; color: #059669; flex: none; margin-top: .15rem; } .vd-sigline.is-soft { color: var(--ck-muted); }
@@ -81,3 +81,6 @@
 }
 @media (max-width: 900px) { .vd-pulso { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .vd-barra .ck-select { flex: 1 1 calc(50% - .5rem); } .vd-barra .ck-search { flex-basis: 100%; } }
+
+/* Revisión impecable · con «reducir movimiento» aparece sin desplazarse ni rebotar (el estado se sigue viendo) */
+@media (prefers-reduced-motion: reduce) { .vd-top li, .vd-cal li, .vd-vivo { animation: none; } }

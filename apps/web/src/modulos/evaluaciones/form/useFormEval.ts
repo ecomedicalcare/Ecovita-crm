@@ -1,0 +1,95 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { NEGABLES_EVAL, type FormEval, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
+import { avance } from './avance';
+
+/**
+ * Estado del formulario (lo que en el CRM eran los campos del <form> y evaluacion-medica-form.js): valores por columna,
+ * motivo, unidad de peso, médico, empresa, vigencia, aptitud y actividad física. Cuenta los cambios sin guardar.
+ */
+export type CampoNeg = keyof typeof NEGABLES_EVAL;
+export const listaNeg = (c: string): CampoNeg => (Object.entries(NEGABLES_EVAL).find(([, l]) => (l as readonly string[]).includes(c))?.[0] ?? 'epi_negados') as CampoNeg;
+const lista = (x: unknown) => String(x ?? '').split(',').filter(Boolean);
+const LBS = 2.20462;
+
+export function useFormEval(d: FormEval | undefined) {
+  const [v, setV] = useState<ValoresEval>({});
+  const [motivo, setMotivo] = useState<MotivoEval>({ cat: [], op: [], txt: {} });
+  const [unidad, setUnidad] = useState<'kg' | 'lbs'>('kg');
+  const [medico, setMedico] = useState<number | null>(null);
+  const [empresa, setEmpresa] = useState<number | null>(null);
+  const [dias, setDias] = useState(0);
+  const [guardarEmp, setGuardarEmp] = useState(false);
+  const [sucio, setSucio] = useState(false);
+  const base = useRef('');
+
+  useEffect(() => {
+    if (!d) return;
+    const val = { ...d.valores };
+    if (d.peso_unidad === 'lbs' && val.sv_peso != null) val.sv_peso = Math.round(Number(val.sv_peso) * LBS * 10) / 10; // se muestra en lbs, se guarda en kg
+    setV(val); setMotivo(d.motivo); setUnidad(d.peso_unidad); setMedico(d.medico_firma_id); setEmpresa(d.empresa_id); setDias(d.dias_vigencia); setGuardarEmp(false); setSucio(false);
+    base.current = '';
+  }, [d]);
+
+  const tocar = useCallback(() => { if (!d?.soloLectura) setSucio(true); }, [d]);
+  const poner = useCallback((cambio: ValoresEval) => { setV((a) => ({ ...a, ...cambio })); tocar(); }, [tocar]);
+  const txt = (k: string) => String(v[k] ?? '');
+  const si = (k: string) => v[k] === true || v[k] === 1;
+
+  /** Antecedente «Sí / Niega»: excluyentes; al quitar «Sí» se borra la descripción. */
+  const ant = (c: string) => ({ si: si(c), no: lista(v[listaNeg(c)]).includes(c) });
+  const ponerAnt = (c: string, que: 'si' | 'no', on: boolean) => {
+    const l = listaNeg(c), neg = new Set(lista(v[l]));
+    const cambio: ValoresEval = {};
+    if (que === 'si') { cambio[c] = on; if (on) neg.delete(c); else cambio[`${c}_desc`] = ''; }
+    else { if (on) { neg.add(c); cambio[c] = false; cambio[`${c}_desc`] = ''; } else neg.delete(c); }
+    cambio[l] = [...neg].join(',');
+    poner(cambio);
+  };
+  /** «Negar los no marcados» de un grupo; devuelve cuántos negó. */
+  const negarResto = (campos: readonly string[]) => {
+    const pend = campos.filter((c) => !ant(c).si && !ant(c).no);
+    if (!pend.length) return 0;
+    const cambio: ValoresEval = {};
+    for (const c of pend) { const l = listaNeg(c); cambio[l] = [...new Set([...lista(cambio[l] ?? v[l]), c])].join(','); }
+    poner(cambio);
+    return pend.length;
+  };
+  /** Vacuna en tres estados; un segundo toque la deja «sin dato». */
+  const vac = (c: string) => (si(c) ? 'aplicada' : lista(v.vac_negados).includes(c) ? 'negado' : lista(v.vac_pendientes).includes(c) ? 'pendiente' : '');
+  const ponerVac = (c: string, e: string) => {
+    const nuevo = vac(c) === e ? '' : e;
+    const neg = lista(v.vac_negados).filter((x) => x !== c), pen = lista(v.vac_pendientes).filter((x) => x !== c);
+    if (nuevo === 'negado') neg.push(c);
+    if (nuevo === 'pendiente') pen.push(c);
+    poner({ [c]: nuevo === 'aplicada', vac_negados: neg.join(','), vac_pendientes: pen.join(',') });
+  };
+  const cambiarUnidad = (u: 'kg' | 'lbs') => {
+    if (u === unidad) return;
+    const p = Number(v.sv_peso) || 0;
+    if (p > 0) poner({ sv_peso: Math.round((u === 'lbs' ? p * LBS : p / LBS) * 10) / 10 }); else tocar();
+    setUnidad(u);
+  };
+  const conTocar = <T,>(f: (x: T) => void) => (x: T) => { f(x); tocar(); };
+  const laboral = motivo.cat.includes('laboral');
+  const pesoKg = (Number(v.sv_peso) || 0) / (unidad === 'lbs' ? LBS : 1);
+  const imc = pesoKg > 0 && Number(v.sv_talla) > 0 ? pesoKg / (Number(v.sv_talla) / 100) ** 2 : null;
+  const prog = useMemo(() => avance(v, motivo, laboral, medico, dias), [v, motivo, laboral, medico, dias]);
+
+  useEffect(() => { // Al salir con cambios, el navegador pregunta
+    if (!sucio) return;
+    const aviso = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', aviso);
+    return () => window.removeEventListener('beforeunload', aviso);
+  }, [sucio]);
+
+  const pedido = (estado: 'borrador' | 'finalizado'): GuardarEval => ({
+    id: d?.id || undefined, paciente_id: d?.paciente.id ?? 0, estado, valores: v, motivo, peso_unidad: unidad, medico_firma_id: medico, empresa_id: empresa,
+    vigencia_dias: dias, actividad_fisica: txt('epi_actividad_fisica'), aptitud: txt('aptitud'), guardar_empresa: guardarEmp,
+  });
+  return {
+    v, txt, si, poner, motivo, setMotivo: conTocar(setMotivo), unidad, cambiarUnidad, medico, setMedico: conTocar(setMedico), empresa, setEmpresa: conTocar(setEmpresa),
+    dias, setDias: conTocar(setDias), guardarEmp, setGuardarEmp, sucio, setSucio, ant, ponerAnt, negarResto, vac, ponerVac, laboral, imc, prog, pedido,
+    ro: !!d?.soloLectura,
+  };
+}
+export type Fe = ReturnType<typeof useFormEval>;

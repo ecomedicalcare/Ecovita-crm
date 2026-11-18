@@ -153,6 +153,8 @@ El avance de cada módulo está en [`docs/modulos/README.md`](modulos/README.md)
 3. **Tipos** en `packages/shared` → **API** (modelos, servicio, rutas con permiso) → **pantalla** con el kit.
 4. **Pruebas:** la lista de paridad, punto por punto, contra el CRM PHP con los mismos datos (los dos usan la misma base).
    Capturas de celular, tablet y escritorio, en claro y oscuro.
+   **Revisión impecable:** `critique` + `audit` + `polish` de la skill Impeccable sobre las pantallas del módulo
+   ([docs/revision-impecable.md](revision-impecable.md)); lo hallado se corrige con el kit y se anota en la ficha.
 5. **Verificar en local:** `npm run verificar` (300 líneas, tipos, secretos y compilación).
 6. **PR hacia `main`** con la plantilla de PR llena. La revisión automática debe quedar en verde.
 7. **Fusionar** → GitHub despliega solo a `medicrm.ecomedicc.do`.
@@ -201,6 +203,7 @@ si una ruta nueva no tiene `conAuth`.
 - [ ] Mismos permisos.
 - [ ] Lista de seguridad de `docs/seguridad.md` cumplida.
 - [ ] Mismo diseño con el kit, en celular, tablet y escritorio, claro y oscuro.
+- [ ] Revisión impecable hecha (skill Impeccable) y anotada en la ficha.
 - [ ] Ningún archivo pasa de 300 líneas; revisión "Calidad" en verde.
 - [ ] Ficha `docs/modulos/<modulo>.md` completa.
 - [ ] Validado por Carlos en `medicrm.ecomedicc.do`.

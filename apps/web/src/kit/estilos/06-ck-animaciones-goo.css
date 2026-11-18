@@ -67,7 +67,7 @@
     position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; gap: .5rem; padding: .72rem 1.05rem; border: 0; border-radius: 999px; background: transparent;
     color: var(--ck-muted); font-weight: 700; font-size: .85rem; line-height: 1; font-family: inherit; white-space: nowrap; cursor: pointer; transition: color .3s var(--ck-ease), transform .2s var(--ck-ease);
 }
-.ck-goo__tab:hover { color: var(--ck-text); }
+@media (hover: hover) { .ck-goo__tab:hover { color: var(--ck-text); } }
 .ck-goo__tab:active { transform: scale(.96); }
 .ck-goo__tab:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 .ck-goo__tab.is-active { color: var(--ck-acc); }

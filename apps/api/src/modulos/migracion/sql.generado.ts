@@ -120,5 +120,11 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "020-plantillas-ambito",
     "sha": "db0d5648a0819bc2",
     "sql": "-- 020 · Plantillas rápidas: dónde va cada tipo propio (Recetas u Órdenes y referimientos). Pedido de Carlos: los tipos\n-- propios de órdenes (esquema de vacunación, pruebas toxicológicas…) iban siempre a Recetas. Los de fábrica no cambian.\nALTER TABLE documentos.indicacion_plantillas ADD COLUMN IF NOT EXISTS ambito text;\n-- Los dos que ya existen como órdenes en el centro pasan a Órdenes (el resto sigue en Recetas; se cambia en Plantillas)\nUPDATE documentos.indicacion_plantillas SET ambito = 'ordenes'\n WHERE ambito IS NULL AND deleted_at IS NULL\n   AND clave NOT IN ('laboratorio', 'imagen', 'interconsulta', 'reposo', 'dieta', 'general', 'receta')\n   AND (nombre ILIKE '%vacunaci%' OR nombre ILIKE '%toxicol%');\n"
+  },
+  {
+    "version": "021",
+    "nombre": "021-evaluaciones-campos",
+    "sha": "febb00bdabef1489",
+    "sql": "-- 021 · Evaluación médica (evaluacion-2): columnas que el CRM crea solo con evAsegurarColumnas() y que la copia\n-- inicial no traía: resultado de cada droga del panel toxicológico y la observación general de estudios.\n-- Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_tox_thc_resultado text;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_tox_coc_resultado text;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_tox_amp_resultado text;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_tox_opi_resultado text;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_tox_pcp_resultado text;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_obs text;\n"
   }
 ];

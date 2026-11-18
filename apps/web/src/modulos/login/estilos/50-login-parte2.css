@@ -15,13 +15,13 @@
     transition: transform .2s var(--au-ease);
 }
 [data-theme="dark"] .au-btn { background: linear-gradient(120deg, #17406f, #0b6b5a); box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .8); }
-.au-btn:hover { transform: translateY(-1px); }
+@media (hover: hover) { .au-btn:hover { transform: translateY(-1px); } }
 .au-btn:active { transform: translateY(1px) scale(.99); }
 .au-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--au-acc) 55%, transparent); outline-offset: 3px; }
 .au-btn__txt { display: inline-block; }
 .au-btn__txt.is-sube { animation: auSube .35s var(--au-ease) both; }
 .au-btn__ico { display: inline-grid; transition: transform .3s var(--au-ease); }
-.au-btn:hover .au-btn__ico { transform: translateX(3px); }
+@media (hover: hover) { .au-btn:hover .au-btn__ico { transform: translateX(3px); } }
 /* Barrido verde (clip-path) y aro suave al entrar */
 .au-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(120deg, var(--au-verde-7), var(--au-verde-5)); clip-path: inset(0 100% 0 0 round 16px); }
 .au-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 21px; border: 2px solid var(--au-menta); opacity: 0; pointer-events: none; }
@@ -29,7 +29,7 @@
 .au-btn.is-ok::before { animation: auLlena .5s var(--au-ease) forwards; }
 .au-btn.is-ok::after { animation: auAro .8s ease-out .25s; }
 .au-btn.is-ok .au-btn__ico svg { animation: auTilde .45s .2s var(--au-ease) both; }
-.au-btn.is-ok:hover .au-btn__ico { transform: none; }
+@media (hover: hover) { .au-btn.is-ok:hover .au-btn__ico { transform: none; } }
 /* Barra fina de progreso mientras entra */
 .au-btn__beat { position: absolute; left: 16px; right: 16px; bottom: 8px; height: 2px; border-radius: 2px; transform: scaleX(0); transform-origin: left; background: rgba(255, 255, 255, .7); opacity: 0; }
 .au-btn.is-loading { pointer-events: none; }
@@ -49,11 +49,11 @@
 .au-btn--ghost { background: var(--au-field); color: var(--au-ink); border: 1.5px solid var(--au-line); box-shadow: none; }
 .au-btn--ghost::before, .au-btn--ghost::after { display: none; }
 [data-theme="dark"] .au-btn--ghost { background: var(--au-field); }
-.au-btn--ghost:hover { border-color: color-mix(in srgb, var(--au-acc) 40%, var(--au-line)); }
+@media (hover: hover) { .au-btn--ghost:hover { border-color: color-mix(in srgb, var(--au-acc) 40%, var(--au-line)); } }
 .au-or { display: flex; align-items: center; gap: 12px; font-size: .78rem; color: var(--au-muted); }
 .au-or::before, .au-or::after { content: ''; flex: 1; height: 1px; background: var(--au-line); }
 .au-google { height: 48px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: .92rem; color: var(--au-ink); background: var(--au-card-solid); border: 1.5px solid var(--au-line); transition: border-color .2s, transform .2s; }
-.au-google:hover { border-color: color-mix(in srgb, var(--au-acc) 40%, var(--au-line)); transform: translateY(-1px); }
+@media (hover: hover) { .au-google:hover { border-color: color-mix(in srgb, var(--au-acc) 40%, var(--au-line)); transform: translateY(-1px); } }
 .au-google:focus-visible { outline: 3px solid color-mix(in srgb, var(--au-acc) 40%, transparent); }
 
 /* ── 8 · Avisos ── */
@@ -102,7 +102,7 @@
 .au-card__ecg .au-ecg__pulse { stroke: var(--au-acc-2); }
 .au-texto { margin: 0; font-size: .92rem; line-height: 1.6; color: var(--au-ink-2); }
 .au-volver { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-size: .85rem; font-weight: 700; color: var(--au-muted); text-decoration: none; }
-.au-volver:hover { color: var(--au-acc); }
+@media (hover: hover) { .au-volver:hover { color: var(--au-acc); } }
 
 /* ── 11 · Verificación en dos pasos ── */
 .au-digits { display: flex; justify-content: center; gap: 8px; }
@@ -124,7 +124,7 @@
 .au-timer strong { color: var(--au-ink); font-variant-numeric: tabular-nums; }
 .au-timer.v2f-timer--warn strong { color: var(--au-err); }
 .au-plain-btn { border: 0; background: none; padding: 4px; min-height: 36px; font-family: inherit; font-weight: 700; font-size: .84rem; line-height: 1.3; color: var(--au-acc); cursor: pointer; border-radius: 8px; }
-.au-plain-btn:hover { text-decoration: underline; }
+@media (hover: hover) { .au-plain-btn:hover { text-decoration: underline; } }
 
 /* ── 12 · Responsive ── */
 @media (max-width: 900px) {

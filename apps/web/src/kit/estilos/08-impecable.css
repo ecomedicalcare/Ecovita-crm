@@ -1,0 +1,21 @@
+/* Revisión impecable ronda 1 (docs/revision-impecable.md, aprobada por Carlos el 18-nov-2026). Ajustes de todo el kit. */
+
+/* 1 · Etiquetas de color: en claro el texto se oscurece mezclando su color con el del texto (≥ 4.5:1); fondo y punto no cambian.
+   Ojo: el kit va en @layer crm y las hojas de módulo le ganan; las etiquetas con color propio (.vd-cat, .cx-tipo) lo hacen en su regla. */
+:root:not([data-theme="dark"]) .ck-tag,
+:root:not([data-theme="dark"]) .cx-tipo { color: color-mix(in srgb, var(--k) 68%, var(--ck-text)); }
+
+/* 2 · Toque en pantallas táctiles: los controles pequeños llegan a 40 px (en escritorio no cambia nada) */
+@media (pointer: coarse) {
+  .ck-chip, .ck-alt button, .ck-seg__btn { min-height: 40px; }
+  .ck-iconbtn { min-width: 40px; min-height: 40px; }
+  .crm-sh__b { width: 36px; height: 36px; position: relative; }
+  .crm-sh__b::after { content: ''; position: absolute; inset: -4px; } /* área de toque de 44 px sin agrandar el dibujo */
+}
+
+/* 6 · Superficies del navegador con el acento del módulo (siguen a Personalizar) */
+::selection { background: color-mix(in srgb, var(--ck-acc, #2563eb) 24%, transparent); color: inherit; }
+input, textarea, [contenteditable] { caret-color: var(--ck-acc, #2563eb); }
+
+/* 7 · Cifras de ancho fijo en tablas y fechas: las columnas no «bailan» */
+.ck-table td, .ck-when, .ck-count b, .ck-pager__info b { font-variant-numeric: tabular-nums; }
