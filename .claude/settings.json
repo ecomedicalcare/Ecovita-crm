@@ -8,6 +8,7 @@
     }
   },
   "enabledPlugins": {
-    "ecovita@ecovita-skills": true
+    "ecovita@ecovita-skills": true,
+    "ecovita-diseno@ecovita-skills": true
   }
 }

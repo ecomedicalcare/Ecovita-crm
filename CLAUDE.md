@@ -6,6 +6,10 @@
 - **Skills del proyecto (regla de Carlos):** al empezar cada sesión, conéctate a `ecomedicalcare/ecovita-skills` (con
   `add_repo` si no está en la sesión) y lee todas sus skills; úsalas para migrar con criterio, mantener el diseño y resolver
   errores. Si una skill aplica a lo que estás haciendo, síguela (estas reglas mandan si chocan).
+- **Diseño impecable (regla de Carlos):** la skill **Impeccable** (`ecovita-diseno@ecovita-skills`) se consulta SIEMPRE al
+  migrar un módulo (`critique` + `audit` + `polish` antes de cerrarlo) y se usa para revisar los ya migrados. En lo ya
+  migrado **primero se le muestra a Carlos** cada cambio propuesto (qué se ve hoy, qué cambiaría y por qué) y solo se aplica
+  lo que apruebe. Mandan el kit y estas reglas. Proceso y avance: `docs/revision-impecable.md`.
 - **CONDICIÓN OBLIGATORIA (Carlos): no se avanza al próximo módulo hasta que el actual esté migrado COMPLETO** —
   estilo, botones, JS, impresos (iguales al CRM y al tamaño de papel configurado), exportaciones, correos, todo, sin cabos
   sueltos; ningún botón queda abriendo el CRM. Ver `docs/flujo-migracion.md` §0.
