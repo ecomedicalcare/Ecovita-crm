@@ -1,0 +1,70 @@
+# Plantillas (Documentos médicos › Plantillas · `/plantillas`)
+
+Fuente: `configuracion.php` (pestaña `indicaciones`, RONDA 47/52/53), `assets/js/configuracion-indicaciones.js`,
+`assets/css/components/configuracion-indicaciones.css`, `configuracion-actions.php` (`guardar_indicaciones`, alias `guardar_recetas`,
+`listar_indicacion_plantillas`, `guardar_indicacion_plantilla`, `eliminar_indicacion_plantilla`), `includes/indicaciones_helpers.php`
+(`im_tipos_base`, `im_plantilla_extra`, `im_plantillas_semilla`, `im_plantillas_esquema`), `includes/indicaciones_envio.php` (`IM_ENV_DEF`,
+`IM_ENV_VARS`) y `validar-indicacion.php` (firma y sello al validar).
+Tablas PG: `sistema.configuracion` (claves `indicacion_*`, `im_envio_*`, `im_recibo_*`, categoría `indicaciones`) y `documentos.indicacion_plantillas`.
+Permisos: Indicación médica = `puede_configurar_sistema` + `puede_cfg_indicaciones` (= `perm_cfg_puede('indicaciones')`); Certificados =
+`puede_editar_certificados`; Médico-legales = `puede_gestionar_plantillas_doc`. Cada pestaña aparece solo con su permiso (como el menú).
+
+Código: `apps/api/src/modulos/plantillas/` (`ajustes.ts`, `lista.ts`, `servicio.ts`), `apps/api/src/app/api/plantillas/[accion]/route.ts`,
+`apps/web/src/modulos/plantillas/`, tipos en `packages/shared/src/plantillas.ts`.
+
+## Lista de paridad (plantillas-1)
+### Pulso de arriba
+- [x] Este mes (documentos no anulados), recetas y vigentes · Vigencia en días · Papel · (nuevo) tipos y apagados.
+### Recetas y órdenes · «Plantillas rápidas»
+- [x] Lista de documentos editables + «Del sistema» (Receta y General), con el uso del mes, «apagada» y «propia».
+- [x] Ordenar arrastrando (mouse) y con ↑ ↓ (táctil y teclado). El orden se respeta en las pestañas al emitir (dentro de Órdenes y de Recetas).
+- [x] Nueva (color de la paleta que rota, «Ix», «Indicación Médica»), Duplicar (queda propia), Eliminar (solo propias, con confirmación), «El de siempre»
+      (color, símbolo y título; y texto y emoji en las de fábrica).
+- [x] Editor: nombre y emoji (propias, 18 emojis), Activa, color con paleta de 16 + selector libre + código hex, aviso de contraste < 3, símbolo (3),
+      título del PDF (80), texto (4000) con «Título:», «• Línea», «___ Espacio» y el conteo de fichas. Receta/General: solo color, símbolo y título.
+- [x] Vista previa en vivo del PDF y de «Al emitir» (la pestaña con su color y las primeras 10 fichas, aviso si está apagada).
+### Reglas y papel
+- [x] Vigencia (1–365, − / + de 5, «vence el…»), medicamentos por receta (1–30), pedir diagnóstico, avisar controlados, firma y sello del médico en
+      el PDF, firma y sello al validar, instrucciones por defecto (1000).
+- [x] Papel carta / media carta / A5 con su proporción; logo de agua con intensidad 3–20 % (apagado = «apagado»).
+- [x] Hoja «Así se ve» con datos de ejemplo.
+### Enviar al paciente
+- [x] Canales correo / WhatsApp / SMS (encendido y si está listo: SMTP, API de WhatsApp, Twilio).
+- [x] Asunto (200), mensaje (3000), adjuntar PDF; WhatsApp (1000, *negrita*); SMS (480, caracteres y partes de 160).
+- [x] Variables que se insertan donde está el cursor, «El de siempre» del canal, doble confirmación de recetas, teléfono del tutor.
+- [x] Teléfono de vista previa con los datos de ejemplo y «Canal apagado».
+### Recibo QR
+- [x] Papel 80/58 mm, el QR abre la verificación o la descarga, título (60), cédula, edad, médico, documentos de la consulta, timbre, mensaje (160), pie (100).
+- [x] Vista previa con el MISMO recibo que se imprime desde cada documento.
+### Guardar
+- [x] Todo se guarda junto con un botón (como «Guardar configuración»), con «N cambios sin guardar», Descartar, Ctrl/⌘ S y aviso al salir.
+- [x] Mismos límites y valores por defecto del CRM; papel también deja `indicacion_formato_papel` (compatibilidad); bitácora «Configuración de
+      Indicación Médica (con receta) actualizada» con el resumen de plantillas guardadas / eliminadas.
+- [x] Recetas y Órdenes toman lo guardado al instante (se olvida la caché de tipos y de configuración).
+### Certificados y Médico-legales
+- [x] Pestañas con su resumen (plantillas guardadas / activas) y el botón a sus editores ya migrados (`/certificados/plantillas`,
+      `/medico-legales/plantillas`), cada una con su permiso. Antes el menú «Plantillas» abría Configuraciones del CRM.
+
+## Diseño normalizado al kit
+- `PestanasGoo` para las 6 secciones (antes una página larga con anclas); `Alternar` para Correo/WhatsApp/SMS, papel del recibo y destino del QR;
+  `Interruptor` del kit en vez de los interruptores propios de Configuraciones; tarjetas `ck-card` de un solo nivel; acento `var(--ck-acc)`.
+- Contenedores propios agregados a «Vidrio» en `personalizar.css`; densidad con `--ck-dens`; probado en claro y oscuro, 390 / 820 / 1440 px sin ancho de más.
+
+## Corregido / mejorado respecto al CRM
+- **La vista previa es el PDF real** (el mismo HTML de Recetas y Órdenes y el mismo recibo), al tamaño del papel elegido; en el CRM era un dibujo aparte.
+- **«Firma y sello al validar» ahora se aplica en Ecognia:** la página pública del QR muestra la firma y el sello del médico si está encendido y el
+  documento no está anulado (antes Ecognia ignoraba el ajuste). Las imágenes salen de la dirección pública del CRM (`urlCrm`), no en base64.
+- **El orden de las plantillas se respeta** en las pestañas de emisión (Ecognia las ponía en un orden fijo).
+- Eliminar una plantilla propia la manda con `deleted_at` (el CRM la borraba de la tabla); los documentos emitidos no cambian.
+- Un médico sin acceso a Configuraciones pero con permiso de plantillas de certificados o médico-legales ya no termina en Configuraciones del CRM.
+- Ninguna plantilla propia se guarda sin nombre (se avisa y se selecciona).
+
+## Diferencias aceptadas
+- Plantillas de informes de PACS (`pacs-plantillas-admin.php`) se migran con el módulo PACS (aún no migrado); no hay botón al CRM.
+- `indicacion_controlados_doble_firma` e `indicacion_pdf_columnas` siguen como en el CRM: se conservan, sin control en pantalla.
+
+## Avance
+- [x] plantillas-1 · API, pantalla con 6 pestañas, vistas previas, guardar, permisos, validación con firma y sello.
+- Probado en local con datos ficticios (PostgreSQL 16): crear «Cardiología QA», color, texto con atajos, subir en la lista, cambiar papel y vigencia,
+  guardar (toast, barra limpia, base con orden 1–6 y 99), borrar propia (`deleted_at`), Recetas toma el nuevo color/símbolo/orden; usuario sin
+  permiso → 403 en la API y pestañas ocultas; celular 390 px y tablet 820 px sin ancho de más; oscuro.

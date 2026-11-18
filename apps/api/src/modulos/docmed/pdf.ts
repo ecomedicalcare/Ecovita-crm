@@ -19,19 +19,11 @@ const SQL = `SELECT i.*, i.fecha_emision::text AS fe, i.fecha_vencimiento::text 
   FROM documentos.indicaciones i LEFT JOIN clinico.pacientes p ON p.id = i.paciente_id ${JOIN_MED}
   LEFT JOIN clinico.especialidades e ON e.id = med.especialidad_id LEFT JOIN clinico.historias_clinicas hc ON hc.paciente_id = p.id AND hc.deleted_at IS NULL`;
 
-async function armar(r: Record<string, unknown>): Promise<PdfDoc> {
-  const id = Number(r.id), meds = (await medsDe([id])).get(id) ?? [];
-  const tipo = String(r.tipo ?? clasificar(String(r.cuerpo ?? ''), meds.length));
+/** Datos del centro y ajustes del PDF (Configuraciones): los usa cada documento y la muestra de Plantillas. */
+export async function centroYCfg(): Promise<Pick<PdfDoc, 'centro' | 'cfg'>> {
   const formato = String(await cfgTexto('indicacion_pdf_formato', 'carta')).toLowerCase();
   const n = (k: string, d: number, min: number) => cfgNum(k, d, min, 400);
   return {
-    id, numero: String(r.numero_indicacion ?? ''), tipo, T: await tipoDoc(tipo), estado: String(r.estado ?? 'activa'), fecha_emision: String(r.fe ?? '').slice(0, 10) || hoyRd(),
-    cuerpo: String(r.cuerpo ?? ''), diagnostico: (r.diagnostico as string) || null, signos: signosLeer(r.signos), qr: String(r.qr_token ?? ''), medicamentos: meds,
-    vig: vigencia({ dias_vigencia: r.dias_vigencia, fecha_emision: r.fe, fecha_vencimiento: r.fv, estado: r.estado }, await vigDefecto()),
-    paciente: { nombre: `${r.pn ?? ''} ${r.pa ?? ''}`.trim() || 'Paciente no disponible', edad: r.edad == null ? null : Number(r.edad), sexo: (r.ps as string) ?? null,
-      cedula: fmtCedula(r.pc), pasaporte: String(r.pp ?? ''), telefono: fmtTel(r.pt), ars: String(r.ars ?? ''), poliza: String(r.poliza ?? '') },
-    medico: { nombre: String(r.mn ?? ''), sexo: String(r.ms ?? 'M'), especialidad: String(r.mesp ?? ''), subespecialidad: String(r.msub ?? ''), exequatur: String(r.mexe ?? ''),
-      cmd: String(r.mcmd ?? ''), firma: (r.mfirma as string) || null, sello: (r.msello as string) || null, sello_forma: String(r.mforma ?? 'circular') },
     centro: { nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), especialidad: await cfgTexto('clinic_specialty', 'Unidad Médica Diagnóstica'),
       direccion: await cfgTexto('clinic_address', 'Santo Domingo, RD'), telefono: await cfgTexto('clinic_phone', ''), whatsapp: await cfgTexto('clinic_whatsapp', ''),
       email: await cfgTexto('clinic_email', ''), rnc: await cfgTexto('clinic_rnc', ''), logo: (await cfgTexto('clinic_logo_path', '')) || 'images/logoadmin.png',
@@ -40,6 +32,21 @@ async function armar(r: Record<string, unknown>): Promise<PdfDoc> {
       marca_alpha: Number(await cfg('indicacion_pdf_marca_agua_alpha', 0.07)) || 0.07, firma: await cfgBool('indicacion_pdf_firma', true), sello: await cfgBool('indicacion_pdf_sello_medico', true),
       logo: await cfgBool('clinic_logo_mostrar', true), firma_w: await n('firma_medico_width_mm', 45, 20), firma_h: await n('firma_medico_height_mm', 12, 6),
       sello_mm: await n('sello_medico_size_mm', 22, 10), sello_w: await n('sello_medico_ancho_mm', 30, 10), sello_h: await n('sello_medico_alto_mm', 18, 10) },
+  };
+}
+
+async function armar(r: Record<string, unknown>): Promise<PdfDoc> {
+  const id = Number(r.id), meds = (await medsDe([id])).get(id) ?? [];
+  const tipo = String(r.tipo ?? clasificar(String(r.cuerpo ?? ''), meds.length));
+  return {
+    id, numero: String(r.numero_indicacion ?? ''), tipo, T: await tipoDoc(tipo), estado: String(r.estado ?? 'activa'), fecha_emision: String(r.fe ?? '').slice(0, 10) || hoyRd(),
+    cuerpo: String(r.cuerpo ?? ''), diagnostico: (r.diagnostico as string) || null, signos: signosLeer(r.signos), qr: String(r.qr_token ?? ''), medicamentos: meds,
+    vig: vigencia({ dias_vigencia: r.dias_vigencia, fecha_emision: r.fe, fecha_vencimiento: r.fv, estado: r.estado }, await vigDefecto()),
+    paciente: { nombre: `${r.pn ?? ''} ${r.pa ?? ''}`.trim() || 'Paciente no disponible', edad: r.edad == null ? null : Number(r.edad), sexo: (r.ps as string) ?? null,
+      cedula: fmtCedula(r.pc), pasaporte: String(r.pp ?? ''), telefono: fmtTel(r.pt), ars: String(r.ars ?? ''), poliza: String(r.poliza ?? '') },
+    medico: { nombre: String(r.mn ?? ''), sexo: String(r.ms ?? 'M'), especialidad: String(r.mesp ?? ''), subespecialidad: String(r.msub ?? ''), exequatur: String(r.mexe ?? ''),
+      cmd: String(r.mcmd ?? ''), firma: (r.mfirma as string) || null, sello: (r.msello as string) || null, sello_forma: String(r.mforma ?? 'circular') },
+    ...(await centroYCfg()),
   };
 }
 
@@ -64,7 +71,9 @@ export async function validar(token: string, conPdf: boolean): Promise<Validacio
     valido, motivo: d.estado === 'anulada' ? 'Este documento fue ANULADO y no tiene validez médica.' : d.vig.restantes < 0 ? 'Este documento está VENCIDO.' : null,
     numero: d.numero, titulo: d.T.titulo, color: d.T.color, simbolo: d.T.simbolo, fecha: d.fecha_emision, vence: d.vig.vence, estado: d.estado, vig: d.vig,
     paciente: { nombre: d.paciente.nombre, edad: d.paciente.edad, cedula: d.paciente.cedula },
-    medico: { nombre: `${d.medico.sexo === 'F' ? 'Dra.' : 'Dr.'} ${d.medico.nombre}`.trim(), especialidad: d.medico.especialidad, exequatur: d.medico.exequatur },
+    medico: { nombre: `${d.medico.sexo === 'F' ? 'Dra.' : 'Dr.'} ${d.medico.nombre}`.trim(), especialidad: d.medico.especialidad, exequatur: d.medico.exequatur,
+      // RONDA 28 del CRM: firma y sello en la página de validación, si Plantillas › Reglas lo enciende (apagado por defecto)
+      ...(d.estado !== 'anulada' && (await cfgBool('indicacion_validar_firma_sello', false)) && { firma: d.medico.firma, sello: d.medico.sello, sello_forma: d.medico.sello_forma }) },
     cuerpo: d.cuerpo, meds: d.medicamentos.map((m) => ({ n: `${m.nombre_medicamento}${m.concentracion ? ` ${m.concentracion}` : ''}`, pos: [m.dosis, m.frecuencia, m.duracion].filter(Boolean).join(' · ') })),
     centro: d.centro.nombre, pdf: valido,
   };

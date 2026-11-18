@@ -50,5 +50,4 @@ Fuentes: `includes/indicaciones_envio.php`, `indicaciones-recibo.php`, `indicaci
 - Mejora: el PDF del correo y del ZIP se arma con el mismo HTML de la hoja (antes mPDF aparte); las imágenes del CRM pasan por la API
   (`/api/docmed/archivo`, solo `images/` y `uploads/`, con sesión). El contador de impresiones sube al imprimir o descargar desde el
   visor (en el CRM subía con solo mirar).
-- Pendiente de Configuraciones (módulo propio): editar las plantillas `im_envio_*` y `im_recibo_*`; mientras, valen las del CRM o los
-  valores por defecto. Para los enlaces del correo, `APP_URL` debe ser la dirección pública de Ecognia.
+- Las plantillas `im_envio_*` y `im_recibo_*` se editan en **Plantillas** (`/plantillas`, plantillas-1). Para los enlaces del correo, `APP_URL` debe ser la dirección pública de Ecognia.

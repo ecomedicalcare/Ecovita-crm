@@ -61,7 +61,9 @@ export interface PdfDoc {
 /** Validación pública del QR (validar-indicacion.php): lo mismo que muestra el CRM. */
 export interface ValidacionDoc {
   valido: boolean; motivo: string | null; numero: string; titulo: string; color: string; simbolo: string; fecha: string; vence: string; estado: string; vig: VigenciaDoc;
-  paciente: { nombre: string; edad: number | null; cedula: string }; medico: { nombre: string; especialidad: string; exequatur: string };
+  paciente: { nombre: string; edad: number | null; cedula: string };
+  /** firma / sello: solo con «Firma y sello al validar» (indicacion_validar_firma_sello) y si no está anulado. */
+  medico: { nombre: string; especialidad: string; exequatur: string; firma?: string | null; sello?: string | null; sello_forma?: string };
   cuerpo: string; meds: { n: string; pos: string }[]; centro: string; pdf: boolean;
 }
 

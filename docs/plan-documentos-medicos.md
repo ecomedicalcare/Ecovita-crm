@@ -59,8 +59,8 @@
    pasan al motor nuevo; los QR de las dos deben seguir validando.
 6. **Prefijos por tipo:** ya existen (`REC`, `LAB`, `IMG`, `INT`…). Propongo mantenerlos para los documentos nuevos
    (`REC`, `OES` orden de estudio, `OLB` laboratorio, `REF` referimiento) en lugar de inventar otros. ¿Te parece?
-7. **Plantillas en el menú:** hoy se editan en Configuración (con `puede_cfg_*`). Un médico sin acceso a Configuración
-   verá el módulo pero la página puente lo llevará a Configuración. Se resuelve al migrar Plantillas.
+7. **Plantillas en el menú:** hoy se editan en Configuración (con `puede_cfg_*`). Resuelto en plantillas-1: cada pestaña
+   aparece con su permiso y ya no se abre Configuración del CRM.
 8. **Conteos reales y valores en producción:** no tengo acceso a la base de producción (solo la de pruebas con datos
    ficticios). Para confirmar tipos y estados reales necesito que corras, o me autorices a dejar listas, estas consultas
    de solo lectura:
@@ -70,7 +70,7 @@
 
 ## Pasos siguientes (después de tu validación)
 
-2. Esquema (según la decisión 1) · 3. Recetas, Vademécum y Plantillas · 4. Órdenes y referimientos (destino
+2. Esquema (según la decisión 1) · 3. Recetas, Vademécum y Plantillas (✅ plantillas-1: `docs/modulos/plantillas.md`) · 4. Órdenes y referimientos (destino
 externo/interno del laboratorio, resultado en PDF, vínculo orden → cita → estudio PACS → informe) · 5. Certificados
 (servicios compartidos: PDF, QR, firma y exequátur, numeración, auditoría) · 6. Historia clínica: pestaña Documentos con
 secciones y acciones rápidas, «Receta con la activa», pestaña Vacunas con catálogo editable del MSP (sin inventar
