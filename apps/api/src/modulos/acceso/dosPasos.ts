@@ -22,8 +22,8 @@ export async function verificarDosPasos(token: string, codigoCrudo: string, conf
   const pend = await leerPendiente(token);
   if (!pend) return { ok: false, ir: '/login?error=2fa_expirado' };
 
-  if (sumarIntento(pend) > MAX_INTENTOS_2FA) {
-    gastar(pend);
+  if ((await sumarIntento(pend)) > MAX_INTENTOS_2FA) {
+    await gastar(pend);
     return { ok: false, ir: '/login?error=demasiados_intentos_2fa' };
   }
 
@@ -36,11 +36,11 @@ export async function verificarDosPasos(token: string, codigoCrudo: string, conf
     { uid: pend.uid },
   );
   if (!u || Number(u.is_active) !== 1) {
-    gastar(pend);
+    await gastar(pend);
     return { ok: false, ir: '/login?error=cuenta_inactiva' };
   }
   if (u.bloqueado_hasta && new Date(u.bloqueado_hasta).getTime() > Date.now()) {
-    gastar(pend);
+    await gastar(pend);
     return { ok: false, ir: '/login?error=bloqueada' };
   }
 
@@ -59,7 +59,7 @@ export async function verificarDosPasos(token: string, codigoCrudo: string, conf
   }
 
   if (valido) {
-    gastar(pend);
+    await gastar(pend);
     await limpiarFallos(pend.uid);
     const cookieConfianza = confiar && (await politica()).confianzaDias > 0 ? await guardarConfianza(pend.uid, p) : null;
     if (respaldo) {
@@ -74,11 +74,11 @@ export async function verificarDosPasos(token: string, codigoCrudo: string, conf
 
   await registrarIntentoFallido(pend.uid, u.username, '2fa_incorrecto', p);
   if (await sumarFallo(pend.uid, Number(u.intentos_fallidos ?? 0), p)) {
-    gastar(pend);
+    await gastar(pend);
     return { ok: false, ir: '/login?error=bloqueada' };
   }
   await retardoFallo(p.ip);
-  const quedan = MAX_INTENTOS_2FA - intentosDe(pend);
+  const quedan = MAX_INTENTOS_2FA - (await intentosDe(pend));
   return {
     ok: false,
     error: `Código incorrecto. Revisa que la hora de tu teléfono sea automática.${quedan > 0 ? ` Te quedan ${quedan} intento(s).` : ''}`,

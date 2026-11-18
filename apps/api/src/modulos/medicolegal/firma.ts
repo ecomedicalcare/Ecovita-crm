@@ -3,6 +3,7 @@ import { sel, uno } from '@/lib/pg';
 import { err, exigir, puede, s, type Quien, type R } from './comun';
 import { detalle, puntosPlantilla } from './leer';
 import { clinicaDl, opcionesDl } from './opciones';
+import { sanear } from './plantillas';
 import { construirSnapshot, marcarTitulosNumerados, medicoInfo } from './snapshot';
 
 /**
@@ -50,7 +51,8 @@ export async function prepararFirma(q: Quien, p: URLSearchParams, origen: string
   const contenido = marcarTitulosNumerados(snap.trim() ? snap : await construirSnapshot({ ...pac, contenido_html: tpl.contenido_html, fecha, procedimiento: proc, medico_id: medId || null }));
   const esMenor = edad !== null && edad < o.dl_mayoria_edad;
   return {
-    modo, doc, contenido, procedimiento: proc, ahora: fecha, evaluacion_id: evalId,
+    // Se sanea también al mostrar (auditoría R-03: plantillas copiadas del CRM); lo guardado y su huella no cambian
+    modo, doc, contenido: sanear(contenido), procedimiento: proc, ahora: fecha, evaluacion_id: evalId,
     paciente: { id: Number(pac.id), nombre: `${s(pac.nombre)} ${s(pac.apellido)}`.trim(), pila: s(pac.nombre).trim().split(/\s+/)[0] ?? '', cedula: s(pac.ced).trim(), edad, sexo: s(pac.sexo), fnac: (pac.fnac as string) ?? null },
     plantilla: { id: Number(tpl.id), nombre: s(tpl.nombre), descripcion: s(tpl.descripcion), puntos: puntosPlantilla(tpl.puntos_confirmar), lectura: !!tpl.rl },
     medico: med, medicos: modo === 'ver' ? [] : await medicos(), clinica: cl, es_menor: esMenor, rep_def: modo !== 'ver' && esMenor && !!o.dl_rep_menor,

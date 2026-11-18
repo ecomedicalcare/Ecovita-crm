@@ -10,6 +10,7 @@ import {
 import { expediente } from '@/modulos/historia/expediente';
 import { buscarPacientes, listar } from '@/modulos/historia/lista';
 import { resumen } from '@/modulos/historia/resumen';
+import { catalogoGuardar, catalogoQuitar, catalogoVacunas, puedeCatalogo } from '@/modulos/historia/vacunasCatalogo';
 import { hoyRd } from '@/modulos/historia/util';
 
 export const runtime = 'nodejs';
@@ -31,6 +32,8 @@ export const GET = conAuth<P>('puede_ver_historia_clinica', async (req, ctx, { a
     cie10: async () => ({ rows: await cie10(s.get('q') ?? '') }),
     meds: async () => ({ rows: await meds(s.get('q') ?? '') }),
     citas_paciente: async () => ({ rows: await citasPaciente(n('paciente_id')) }),
+    // Catálogo de vacunas (las inactivas solo para quien lo edita)
+    vacunas_catalogo: async () => ({ rows: await catalogoVacunas(s.get('todas') === '1' && puedeCatalogo(q)), editar: puedeCatalogo(q) }),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
@@ -51,6 +54,8 @@ export const POST = conAuth<P>('puede_ver_historia_clinica', async (req, ctx, { 
     vacuna_guardar: () => vacunaGuardar(q, i, p),
     vacuna_eliminar: () => quitar(q, 'vacuna', i, p),
     vacuna_restaurar: () => quitar(q, 'vacuna', i, p, true),
+    vacuna_catalogo_guardar: () => catalogoGuardar(q, i, p),
+    vacuna_catalogo_quitar: () => catalogoQuitar(q, i, p),
     tratamiento_guardar: () => tratamientoGuardar(q, i, p),
     tratamiento_estado: () => tratamientoEstado(q, i, p),
     no_aplica: () => marcarNoAplica(q, i),

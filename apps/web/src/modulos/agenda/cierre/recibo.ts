@@ -106,7 +106,7 @@ ${c.n !== c.nTodos ? `<div class="rc-c rc-small rc-sel">Selección manual: ${c.n
       + (c.nombres || montos ? `<div class="rc-row rc-total"><span>TOTAL</span><span>${rd(c.total)}</span></div>` : '');
   }
   return `${h}<div class="rc-pie">Cuenta las citas cobradas o completadas (no canceladas).<br>Cierre informativo: no es un comprobante fiscal.</div>
-<div class="rc-acc"><button type="button" onclick="window.print()">Imprimir</button></div></div>`;
+<div class="rc-acc"><button type="button" data-accion="imprimir">Imprimir</button></div></div>`;
 }
 
 /** El documento completo: vista previa (al tamaño del papel), «Abrir» y la impresión usan exactamente el mismo. */

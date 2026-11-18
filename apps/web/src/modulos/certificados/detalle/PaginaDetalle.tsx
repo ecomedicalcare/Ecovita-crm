@@ -12,6 +12,7 @@ import { useAccCert } from '../useAcc';
 import { DIAS_POR_VENCER, ESTADOS, IDIOMAS, TIPOS, cedulaRD, dmy, dmyHm, dr, pctVig } from '../util';
 import { Actividad } from './Actividad';
 import '../certificados.css';
+import { escribirDoc } from '@/lib/ventanaDoc';
 
 /** Detalle de un certificado (certificados.php · modo ver): ruta, hero con acciones, datos, signos, actividad, vigencia y verificación. */
 export default function PaginaDetalle() {
@@ -20,7 +21,7 @@ export default function PaginaDetalle() {
   const a = useAccCert();
   const [sp] = useSearchParams();
   useEffect(() => { // ?pdf=1 (Historia clínica, ficha del paciente): esta pestaña muestra el certificado listo para imprimir
-    if (sp.get('pdf') === '1' && id) void pdfDatos(id).then((d) => { document.open(); document.write(documentoCert([d])); document.close(); }).catch(() => undefined);
+    if (sp.get('pdf') === '1' && id) void pdfDatos(id).then((d) => { escribirDoc(window, documentoCert([d])); }).catch(() => undefined);
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const { datos: c, error } = useConsulta(claveDetalle(id), () => detalle(claveDetalle(id)), { mantener: true });
   if (error) return <div className="ck-page cx-page"><div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="search-x" /></div>

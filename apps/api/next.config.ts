@@ -9,6 +9,40 @@ const config: NextConfig = {
   // Paquete autocontenido (.next/standalone) con solo los node_modules necesarios: es lo que se sube por FTP.
   output: 'standalone',
   outputFileTracingRoot: path.join(__dirname, '../..'),
+  // Cabeceras de seguridad en toda la app (auditoría H-04). Scripts solo propios + reCAPTCHA/Turnstile del login: sin
+  // JavaScript en línea (los documentos que se abren aparte conectan sus botones con lib/ventanaDoc.ts). Estilos en línea
+  // sí (React y los PDF los usan). Imágenes: las del CRM PHP (logos, fotos, firmas) mientras convivan.
+  async headers() {
+    const crm = (process.env.CRM_PUBLICO_URL || 'https://ecomedicc.do').replace(/\/$/, '');
+    const csp = [
+      "default-src 'self'",
+      "script-src 'self' https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https:",
+      `connect-src 'self' ${crm} https://api.open-meteo.com`,
+      "frame-src 'self' blob: https://www.google.com https://recaptcha.google.com https://challenges.cloudflare.com",
+      "worker-src 'self' blob:",
+      "media-src 'self' blob: data:",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'self'",
+    ].join('; ');
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: csp },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)' },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return {
       // Un solo sitio en SmarterASP: la SPA (apps/web) va en public/. Toda ruta que no sea /api ni un archivo

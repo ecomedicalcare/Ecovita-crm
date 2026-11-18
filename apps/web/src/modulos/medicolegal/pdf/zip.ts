@@ -1,5 +1,5 @@
 import { guardar } from '../../docmed/pdf/bytes';
-import { pdfDatos } from '../api';
+import { enviar, pdfDatos } from '../api';
 import { bytesDl } from './archivo';
 
 /** ZIP de PDFs (generar_zip): Paciente_Tipo_AAAAMMDD.pdf por documento firmado (_1, _2 si se repite), `_errores.txt` si algo falló. */
@@ -25,6 +25,7 @@ export async function zipDl(ids: number[], avance: (a: AvanceZip) => void, cance
   avance({ hechos: lista.length, total: lista.length, actual: '' });
   if (!ok) return { ok, errores };
   if (errores.length) archivos['_errores.txt'] = strToU8(errores.join('\n'));
+  await enviar('zip_log', { n: ok }).catch(() => undefined);
   const d = new Date();
   guardar(new Blob([zipSync(archivos, { level: 6 }) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }),
     `documentos_legales_${d.getFullYear()}${dos(d.getMonth() + 1)}${dos(d.getDate())}_${dos(d.getHours())}${dos(d.getMinutes())}${dos(d.getSeconds())}.zip`);

@@ -3,6 +3,7 @@ import { esperarImagenes, guardar, incrustar } from '../../docmed/pdf/bytes';
 import { pdfDatos } from '../api';
 import { documentoDl, marcaDeAgua, piePagina } from './hoja';
 import { MARGEN, PAPEL } from './estilo';
+import { escribirDoc } from '@/lib/ventanaDoc';
 
 /**
  * El documento como archivo PDF, paginado como mPDF: el contenido se dibuja una vez al ancho útil y se corta en páginas
@@ -78,7 +79,7 @@ export async function verPdf(id: number) {
   try {
     const d = await pdfDatos(id);
     if (!w) throw new Error('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.');
-    w.document.open(); w.document.write(documentoDl(d)); w.document.close();
+    escribirDoc(w, documentoDl(d));
   } catch (e) { w?.close(); throw e; }
 }
 export async function descargarPdf(id: number) {

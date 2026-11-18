@@ -2,7 +2,7 @@ import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { archivoCrm } from '@/modulos/docmed/archivo';
-import type { Quien } from '@/modulos/medicolegal/comun';
+import { log, type Quien } from '@/modulos/medicolegal/comun';
 import { anular, crearPendiente, guardarFirma, papelera, registrarEvento, restaurar, revocar } from '@/modulos/medicolegal/escribir';
 import { buscarPacientes, detalle, filasExport, lista, opcionesBandeja } from '@/modulos/medicolegal/leer';
 import { clinicaDl } from '@/modulos/medicolegal/opciones';
@@ -28,7 +28,7 @@ export const GET = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, {
     stats: () => stats(s.get('periodo') ?? '6m'),
     detalle: () => detalle(Number(s.get('id')) || 0, u.origin),
     pacientes: () => buscarPacientes(s.get('q') ?? ''),
-    exportar: async () => { const c = await clinicaDl(); return { filas: await filasExport(f), clinica: c.nombre, logo: c.logo, director: { nombre: c.director.nombre, cmd: c.director.cmd } }; },
+    exportar: async () => { const c = await clinicaDl(), filas = await filasExport(f); await log(q, 'exportar', `Exportación de ${filas.length} documento(s) médico-legal(es) (CSV/Excel)`, peticionDe(req)); return { filas, clinica: c.nombre, logo: c.logo, director: { nombre: c.director.nombre, cmd: c.director.cmd } }; },
     preparar: () => prepararFirma(q, s, u.origin),
     plantillas: () => listaPlantillas(q), plantilla: () => unaPlantilla(q, Number(s.get('id')) || 0),
     pdf: () => pdfDatos(Number(s.get('id')) || 0, u.origin),
@@ -47,6 +47,8 @@ export const POST = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, 
     crear_pendiente: () => crearPendiente(q, i, p), firmar: () => guardarFirma(q, i, p), evento: () => registrarEvento(q, i),
     revocar: () => revocar(q, i, p), anular: () => anular(q, i, p), papelera: () => papelera(q, i, p), restaurar: () => restaurar(q, i, p),
     correo: () => enviarCorreo(q, i, p, origen),
+    // ZIP de PDF (generar_zip): lo arma el navegador; aquí queda en la bitácora (auditoría H-05)
+    zip_log: async () => { await log(q, 'generar_zip', `ZIP con ${Number(i.n) || 0} documento(s) médico-legal(es)`, p); return { ok: true }; },
     guardar_plantilla: () => guardarPlantilla(q, i, p), plantilla_orden: () => ordenPlantillas(q, i), plantilla_activa: () => activarPlantilla(q, i),
     eliminar_plantilla: () => eliminarPlantilla(q, i, p),
   };

@@ -1,0 +1,46 @@
+# Seguridad de Ecognia
+
+Resultado de la auditoría de ciberseguridad (noviembre 2026) y de su fase 2 de corrección, **solo Ecognia** (el CRM PHP se
+apaga al terminar la migración). El informe completo de la auditoría no está en el repositorio: describe cómo explotar
+cada fallo y lo guarda Carlos.
+
+## Corregido en `seguridad-1`
+
+| ID | Qué pasaba | Qué se hizo | Dónde |
+|---|---|---|---|
+| H-03 | El access token (15 min) seguía valiendo tras cerrar sesión, quitar permisos o desactivar la cuenta | `conAuth` lee de la base, con caché de 10 s, si la cuenta está activa, si su sesión (familia de refresh) sigue viva y sus permisos y rol actuales | `lib/auth/estado.ts`, `lib/auth/guard.ts` |
+| R-05 | Leer y revocar el refresh eran dos pasos: dos rotaciones a la vez podían ganar las dos | Rotación atómica en una transacción (`reclamarSesion` + nueva sesión) | `app/api/auth/refresh/route.ts`, `lib/auth/cuenta.ts` |
+| H-04 | Sin cabeceras de seguridad (clickjacking, sin CSP ni HSTS) | CSP sin JavaScript en línea, HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`. Los documentos que se abren aparte (PDF, recibos, cierres) conectan sus botones con `lib/ventanaDoc.ts` (`data-accion="imprimir|cerrar"`) | `apps/api/next.config.ts`, `apps/web/src/lib/ventanaDoc.ts` |
+| R-01 | La validación pública del QR mostraba la ruta de la firma y del sello del médico | Firma y sellos viajan incrustados (data URI), como hacía el PHP | `modulos/docmed/archivo.ts` (`comoDataUri`), `docmed/pdf.ts`, `certificados/validar.ts` |
+| H-05 | El CSV de pacientes, el CSV de certificados, la exportación y el ZIP de médico-legales no quedaban en la bitácora | `registrarLog` con el número de filas y los filtros | rutas de exportación |
+| H-08 | `/api/health` decía qué variables faltaban y los archivos `.env` de la carpeta | Ese detalle solo desde el propio servidor o con `X-Cron-Key` | `app/api/health/route.ts` |
+| H-09 | Cookie del refresh con `SameSite=None` en producción | `COOKIE_SAMESITE` (por defecto `strict`); `none` solo si la web y la API llegan a estar en dominios distintos | `lib/env.ts`, `lib/auth/sesion.ts` |
+| H-10 | Intentos de 2FA, validaciones públicas y reservas web contados en la memoria del proceso | `seguridad.limites` y `seguridad.tokens_gastados` (migración **018**); sin la tabla, sigue en memoria | `lib/limites.ts` |
+| R-03 | El HTML de médico-legales copiado del CRM se mostraba sin pasar por el saneador de Ecognia | Se sanea también al mostrar; lo guardado y su huella no cambian | `medicolegal/firma.ts`, `pdf.ts`, `plantillas.ts` |
+| R-04 | Los errores de PostgreSQL se escribían enteros en el registro del servidor (con valores de columnas) | `resumenError`: código, tabla, columna, restricción y pila, sin valores | `lib/http.ts` |
+| H-11 | Sin tope de tamaño de las peticiones | 15 MB en el middleware (413) | `src/middleware.ts` |
+| H-06 | `sanitize-html` 2.13 y `nodemailer` 6 con avisos | `sanitize-html` 2.18.2 y `nodemailer` 10.6 (probado: el correo con PDF adjunto se arma igual) | `apps/api/package.json` |
+
+## Avisos de dependencias que quedan (y por qué)
+- `zod` 3: el aviso es por agotamiento de memoria con colecciones enormes. Pasar a zod 4 es un cambio mayor (rama aparte). Mientras tanto queda mitigado por el tope de 15 MB.
+- `quill` 2.0.3: es la última versión. El aviso es de su exportación HTML. El HTML del editor se sanea en el servidor antes de guardarlo y al mostrarlo.
+- `next`/`postcss`: `postcss` solo se usa al compilar.
+- `fflate`: el aviso es al **descomprimir**; Ecognia solo comprime (ZIP).
+- `sweetalert2`: el aviso no aplica (solo afecta a ciertos dominios).
+
+## Prevención (en cada PR)
+- `npm run revisar-rutas` (`tools/revisar-rutas.mjs`): toda ruta de `app/api` usa `conAuth`/`rutaPerfil`/`rutaAdmin`/`soloSuperadmin` o está en la lista de públicas. Si no, el PR queda en rojo.
+- `npm audit --omit=dev --audit-level=high` en el CI, de forma informativa.
+- Acciones de GitHub fijadas por SHA.
+
+## Al desplegar
+1. La migración **018** se aplica sola al arrancar la API (como las anteriores). Si fallara, los límites siguen funcionando en memoria.
+2. `.env.production`: `COOKIE_SECURE=true` (con HTTPS). `COOKIE_SAMESITE` no hace falta: por defecto `strict`.
+3. Revisar que la consola del navegador no muestre «Content Security Policy» en el login con reCAPTCHA/Turnstile real. En local no se pudo probar porque no hay claves.
+
+## Lista de seguridad de cada módulo nuevo
+- Cada ruta con `conAuth('puede_…')` y cada acción con su permiso en el servicio (no solo en la pantalla).
+- Exportaciones (CSV, Excel, ZIP, PDF masivo) con `registrarLog` (cuántos y con qué filtros).
+- Nada de JavaScript en línea en el HTML que se genera (`data-accion` + `activarDoc`).
+- Archivos clínicos y firmas nunca por una URL pública: por una ruta con sesión, o incrustados en las páginas públicas.
+- HTML de usuarios: saneado en el servidor al guardar y al mostrar.

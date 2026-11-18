@@ -9,7 +9,12 @@ const origenes = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
   .map((o) => o.trim())
   .filter(Boolean);
 
+/** Tope del cuerpo de una petición (auditoría H-11): la más grande legítima es una importación del Vademécum o una firma. */
+const MAX_CUERPO = 15 * 1024 * 1024;
+
 export function middleware(req: NextRequest) {
+  const largo = Number(req.headers.get('content-length') ?? 0);
+  if (largo > MAX_CUERPO) return NextResponse.json({ error: 'La solicitud es demasiado grande.', codigo: 'muy_grande' }, { status: 413 });
   // Rutas públicas (reservas de la página web): su CORS lo decide la propia ruta con WEB_RESERVA_ORIGENES
   if (req.nextUrl.pathname.startsWith('/api/publico/')) return NextResponse.next();
   const origen = req.headers.get('origin');

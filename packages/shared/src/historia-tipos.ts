@@ -68,3 +68,8 @@ export interface OpcionesHc {
   hoy: string;
 }
 export type RespuestaHc = { ok: true; id?: number; msg?: string; [k: string]: unknown } | { ok: false; error: string; falta?: string[] };
+
+/** Catálogo de vacunas editable (clinico.vacunas_catalogo, migración 019). refuerzo_meses: lo define el centro (puede faltar). */
+export interface VacunaCatalogo {
+  id: number; nombre: string; previene: string | null; dosis: string | null; refuerzo_meses: number | null; notas: string | null; orden: number; activo: boolean;
+}

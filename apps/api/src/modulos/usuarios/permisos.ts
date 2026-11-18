@@ -1,5 +1,6 @@
 import { CATALOGO_PERMISOS, HERENCIA_PERMISOS, PERMISOS } from '@ecovita/shared';
 import { ej, sel, tx } from '@/lib/pg';
+import { olvidarEstado } from '@/lib/auth/estado';
 
 /**
  * Permisos por usuario = includes/permisos_catalogo.php: plantilla de fábrica por rol (perm_plantilla_base) + la guardada
@@ -85,6 +86,7 @@ export async function aplicar(uid: number, valores: Valores): Promise<boolean> {
       await ej('DELETE FROM seguridad.usuario_permisos WHERE usuario_id = :uid', { uid }, c);
       if (concedidos.length) await ej('INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT :uid, unnest(:ps::text[])', { uid, ps: concedidos }, c);
     });
+    olvidarEstado(uid);
     return true;
   } catch (e) {
     console.error('[permisos]', (e as Error).message);

@@ -189,10 +189,17 @@ actual debe estar migrado **en todos sus aspectos**, sin cabos sueltos:
 Solo cuando esa revisión no deja nada pendiente se pasa al siguiente módulo. Si Carlos encuentra algo faltante en un
 módulo ya cerrado, se completa antes de seguir.
 
+## 7b · Seguridad de cada módulo (auditoría, noviembre 2026)
+Antes de cerrar un módulo se cumple la **lista de seguridad** de [`seguridad.md`](seguridad.md): permiso por ruta y por
+acción en la API, exportaciones en la bitácora, sin JavaScript en línea en el HTML generado (la CSP lo bloquea), archivos
+clínicos y firmas nunca por URL pública, HTML de usuarios saneado. `npm run revisar-rutas` (dentro de `verificar`) falla
+si una ruta nueva no tiene `conAuth`.
+
 ## 8 · Qué hace que un módulo esté "migrado"
 
 - [ ] Toda la lista de paridad marcada y probada contra el PHP (§0: nada pendiente, ni impresos, ni exportaciones, ni botones).
 - [ ] Mismos permisos.
+- [ ] Lista de seguridad de `docs/seguridad.md` cumplida.
 - [ ] Mismo diseño con el kit, en celular, tablet y escritorio, claro y oscuro.
 - [ ] Ningún archivo pasa de 300 líneas; revisión "Calidad" en verde.
 - [ ] Ficha `docs/modulos/<modulo>.md` completa.

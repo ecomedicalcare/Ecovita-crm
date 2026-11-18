@@ -14,3 +14,17 @@ button.hc-alert-chip { font-family: inherit; cursor: pointer; appearance: none; 
 .hc-solomias .ck-switch { font-size: .76rem; }
 .hc-crumb a.hc-crumb__back { text-decoration: none; }
 @media (hover: none) { .hc-alert-chip:hover { transform: none; } }
+
+/* Documentos: acciones rápidas (paso 6 del plan de Documentos médicos) y símbolo del tipo (Tx, Lx, Rx…) */
+.hc-docacc { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .9rem; }
+.hc-docacc .ck-btn svg { width: .95rem; height: .95rem; }
+.hc-docl__sim { font: italic 800 .85rem/1 Georgia, serif; }
+.hc-docl .scroll-sutil, .hc-docl { scrollbar-width: thin; }
+
+/* Vacunas: catálogo editable y refuerzo sugerido */
+.hc-vcat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; max-height: min(60vh, 520px); overflow-y: auto; }
+.hc-vcat li { display: flex; align-items: center; gap: .65rem; padding: .5rem .6rem; border-radius: 13px; border: 1px solid var(--ck-line); background: var(--ck-card); }
+.hc-vcat li > div { flex: 1; min-width: 0; } .hc-vcat b { display: block; font-size: .86rem; } .hc-vcat small { display: block; font-size: .74rem; color: var(--ck-muted); }
+.hc-vcat li.is-off { opacity: .6; }
+.hc-vcat__acc { display: flex; justify-content: flex-end; gap: .5rem; }
+.hc-vac__sug { display: inline-block; margin-top: .3rem; font-size: .76rem; background: none; border: 0; padding: 0; cursor: pointer; }

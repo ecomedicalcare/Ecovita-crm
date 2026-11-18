@@ -72,6 +72,6 @@
 
 2. Esquema (según la decisión 1) · 3. Recetas, Vademécum y Plantillas (✅ plantillas-1: `docs/modulos/plantillas.md`) · 4. Órdenes y referimientos (destino
 externo/interno del laboratorio, resultado en PDF, vínculo orden → cita → estudio PACS → informe) · 5. Certificados
-(servicios compartidos: PDF, QR, firma y exequátur, numeración, auditoría) · 6. Historia clínica: pestaña Documentos con
+(servicios compartidos: PDF, QR, firma y exequátur, numeración, auditoría) · 6. Historia clínica (✅ historia-docs: `docs/modulos/historia_clinica.md`): pestaña Documentos con
 secciones y acciones rápidas, «Receta con la activa», pestaña Vacunas con catálogo editable del MSP (sin inventar
 calendarios) · 7. ETL y QA. Cada paso: migración, servicio, API, pantallas, pruebas, redirecciones y lista de paridad.

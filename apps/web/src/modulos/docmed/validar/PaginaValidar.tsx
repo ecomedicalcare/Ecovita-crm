@@ -5,6 +5,7 @@ import { api, ErrorApi } from '@/lib/api';
 import { telonAbrir } from '@/lib/telon';
 import { urlCrm } from '@/lib/crm';
 import { documentoHtml } from '../pdf/hoja';
+import { escribirDoc } from '@/lib/ventanaDoc';
 import './validar.css';
 
 /**
@@ -26,14 +27,14 @@ export default function PaginaValidar() {
   const verPdf = async () => {
     const v = window.open('', '_blank');
     if (!v) return;
-    try { const p = await api<PdfDoc>(`/api/publico/indicacion?token=${encodeURIComponent(t)}&pdf=1`); v.document.open(); v.document.write(documentoHtml([p], true)); v.document.close(); }
+    try { const p = await api<PdfDoc>(`/api/publico/indicacion?token=${encodeURIComponent(t)}&pdf=1`); escribirDoc(v, documentoHtml([p], true)); }
     catch { v.close(); }
   };
   useEffect(() => { document.title = d ? `Validación · ${d.numero}` : 'Validar documento'; }, [d]);
   // Enlace de descarga del correo / WhatsApp / SMS (&descargar=1): si sigue vigente, abre el documento listo para guardar o imprimir
   useEffect(() => {
     if (!d?.pdf || sp.get('descargar') !== '1') return;
-    void api<PdfDoc>(`/api/publico/indicacion?token=${encodeURIComponent(t)}&pdf=1`).then((p) => { document.open(); document.write(documentoHtml([p], true)); document.close(); }).catch(() => undefined);
+    void api<PdfDoc>(`/api/publico/indicacion?token=${encodeURIComponent(t)}&pdf=1`).then((p) => { escribirDoc(window, documentoHtml([p], true)); }).catch(() => undefined);
   }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <main className="val">

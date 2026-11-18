@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
+import { permitir } from '@/lib/limites';
 import { HttpError, responderError } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { reservarDesdeWeb, serviciosWeb } from '@/modulos/agenda/web/reserva';
@@ -23,11 +24,9 @@ function formAObjeto(f: FormData) {
   f.forEach((v, k) => { o[k] = v; });
   return o;
 }
-const intentos = new Map<string, number[]>();
-function frenar(ip: string) {
-  const ahora = Date.now(), l = (intentos.get(ip) ?? []).filter((t) => ahora - t < 600_000);
-  if (l.length >= 5) throw new HttpError(429, 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.', 'limite');
-  intentos.set(ip, [...l, ahora]);
+/** 5 reservas cada 10 minutos por IP, compartido por todos los procesos (seguridad.limites, auditoría H-10). */
+async function frenar(ip: string) {
+  if (!(await permitir(`cita:${ip}`, 5, 600))) throw new HttpError(429, 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.', 'limite');
 }
 async function humano(token: string, ip: string) {
   const secreto = env().RECAPTCHA_SECRET_KEY;
@@ -55,7 +54,7 @@ export async function POST(req: Request) {
     const o = req.headers.get('origin');
     if (o && !origenes().includes(o)) throw new HttpError(403, 'Origen no permitido.', 'origen');
     const { ip, ua } = peticionDe(req);
-    frenar(ip);
+    await frenar(ip);
     const i: Record<string, unknown> = formulario ? formAObjeto(await req.formData()) : ((await req.json().catch(() => ({}))) as Record<string, unknown>);
     if (String(i.sitio_web ?? '')) throw new HttpError(400, 'Solicitud no válida.', 'trampa'); // campo trampa para robots
     const img = i.imagen;

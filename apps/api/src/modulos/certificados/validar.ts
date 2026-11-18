@@ -1,5 +1,7 @@
 import { ej, uno } from '@/lib/pg';
+import { permitir } from '@/lib/limites';
 import { cfgBool, cfgTexto } from '../acceso/config';
+import { comoDataUri } from '../docmed/archivo';
 import { err } from './comun';
 import { pdfDatos, sqlFila } from './detalle';
 
@@ -7,12 +9,9 @@ import { pdfDatos, sqlFila } from './detalle';
  * Validación pública del QR o del código corto (validar-certificado.php), sin sesión: 20 intentos cada 10 minutos por IP,
  * marca «vencido» si ya pasó la fecha, datos parciales del paciente (privacidad) y, si sigue vigente, el PDF.
  */
-const intentos = new Map<string, number[]>();
-function limite(ip: string) {
-  const ahora = Date.now(), l = (intentos.get(ip) ?? []).filter((t) => ahora - t < 600_000);
-  if (l.length >= 20) throw err('Demasiados intentos de validación desde tu conexión. Espera unos minutos e inténtalo de nuevo.', 429, 'limite');
-  l.push(ahora); intentos.set(ip, l);
-  if (intentos.size > 5000) intentos.clear();
+async function limite(ip: string) {
+  // 20 intentos cada 10 minutos por IP, compartido por todos los procesos (seguridad.limites, auditoría H-10)
+  if (!(await permitir(`cert:${ip}`, 20, 600))) throw err('Demasiados intentos de validación desde tu conexión. Espera unos minutos e inténtalo de nuevo.', 429, 'limite');
 }
 const ocultar = (n: string) => n.trim().split(/\s+/).map((x) => ([...x].length <= 2 ? x : [...x].slice(0, 2).join('') + '•'.repeat([...x].length - 2))).join(' ');
 const parcial = (d: string) => { const s = d.trim(); return !s ? '' : s.length <= 6 ? '•'.repeat(s.length) : `${s.slice(0, 3)}${'•'.repeat(s.length - 6)}${s.slice(-3)}`; };
@@ -26,7 +25,7 @@ export async function centroVal() {
 }
 
 export async function validarCert(token: string, codigo: string, conPdf: boolean, ip: string) {
-  limite(ip);
+  await limite(ip);
   let r: Record<string, unknown> | undefined;
   if (token) {
     if (!/^[a-f0-9]{32}$/.test(token)) throw err('Token de validación inválido o malformado.', 400, 'token');
@@ -46,7 +45,11 @@ export async function validarCert(token: string, codigo: string, conPdf: boolean
   }
   if (conPdf) {
     if (estado !== 'activo') throw err(estado === 'vencido' ? 'Este certificado superó su vigencia; la descarga pública está deshabilitada.' : 'Certificado no disponible para descarga.', 410, 'no_disponible');
-    return pdfDatos(r);
+    const d = await pdfDatos(r);
+    // Página pública: firmas y sellos incrustados, nunca la ruta del archivo (R-01)
+    return { ...d, medico: { ...d.medico, firma: await comoDataUri(d.medico.firma), sello: await comoDataUri(d.medico.sello) },
+      cofirmante: d.cofirmante && { ...d.cofirmante, firma: await comoDataUri(d.cofirmante.firma), sello: await comoDataUri(d.cofirmante.sello) },
+      centro: { ...d.centro, sello: await comoDataUri(d.centro.sello) } };
   }
   const activo = estado === 'activo', total = Number(r.dias_vigencia) || 0, doc = String(r.pc || r.pp || '');
   const fs = activo && r.mid && (await cfgBool('cert_validar_firma_sello', false));
@@ -56,7 +59,7 @@ export async function validarCert(token: string, codigo: string, conPdf: boolean
     dias_restantes: activo ? dr : null, dias_vigencia: total || null, pct: activo && total && dr !== null ? Math.max(0, Math.min(100, Math.round((dr / total) * 100))) : 100,
     paciente: { nombre: ocultar(`${r.pn ?? ''} ${r.pa ?? ''}`), doc_label: r.pc ? 'Cédula (parcial)' : r.pp ? 'Pasaporte (parcial)' : 'Documento', doc: parcial(doc) },
     medico: { nombre: `${r.ms === 'F' ? 'Dra.' : 'Dr.'} ${`${r.mn ?? ''} ${r.ma ?? ''}`.trim()}`, especialidad: activo ? String(r.mesp || '—') : null,
-      exequatur: activo ? String(r.mexe || '—') : null, cmd: activo && r.mcmd ? String(r.mcmd) : null, firma: fs ? (r.mfirma as string) ?? null : null, sello: fs ? (r.msello as string) ?? null : null,
+      exequatur: activo ? String(r.mexe || '—') : null, cmd: activo && r.mcmd ? String(r.mcmd) : null, firma: fs ? await comoDataUri(r.mfirma as string) : null, sello: fs ? await comoDataUri(r.msello as string) : null,
       sello_redondo: r.mforma !== 'rectangular' },
     fecha_emision: String(r.fe ?? ''), fecha_vencimiento: (r.fv as string) ?? null, fecha_inicio: activo ? (r.fi as string) ?? null : null, fecha_fin: activo ? (r.ff as string) ?? null : null,
     sv: activo ? { ta_s: r.sv_ta_sistolica ?? null, ta_d: r.sv_ta_diastolica ?? null, fc: r.sv_fc ?? null, resp: r.sv_resp ?? null, peso: r.sv_peso ?? null,

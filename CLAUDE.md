@@ -36,6 +36,8 @@
 - **Módulos nuevos y rehechos** (Facturación e-CF, Fiscal/DGII, perfil tributario, Ventas, Compras, Tesorería, Caja chica,
   Nómina, Reportes, Configuraciones en el menú, Compatibilidad PHP → Diagnóstico): siguen `docs/plan-modulos-nuevos.md`.
   Las capturas de otros sistemas que mande Carlos son referencia de funciones, nunca de diseño.
+- **Seguridad (auditoría):** cada módulo cumple la lista de `docs/seguridad.md` (permiso por ruta y acción, exportaciones en la
+  bitácora, sin JS en línea por la CSP, archivos clínicos y firmas nunca públicos). `npm run revisar-rutas` lo revisa en el CI.
 - **No se replican los errores del CRM PHP:** cada migración corrige y optimiza lo que esté mal (y lo anota en la ficha).
 - **Estética:** secciones separadas (filtros → pestañas → contenido), sin cajas dentro de cajas; `PestanasGoo` para navegar
   secciones (3 o más), `Alternar` para 2–3 opciones dentro de una tarjeta o modal (sin contenedor a lo ancho); scroll

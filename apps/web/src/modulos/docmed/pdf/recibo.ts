@@ -3,6 +3,7 @@ import type { ReciboDoc } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { urlCrm } from '@/lib/crm';
 import { toast } from '@/kit';
+import { escribirDoc } from '@/lib/ventanaDoc';
 
 /**
  * Recibo QR de la indicación (indicaciones-recibo.php), igual al del CRM: comprobante para impresora térmica de 80 o
@@ -65,10 +66,10 @@ ${d.cfg.docs && d.grupo.length > 1 ? `<div class="grp"><b>Emitidos en la misma c
 <hr>${d.cfg.mensaje ? `<div class="msg">${h(d.cfg.mensaje)}</div>` : ''}<div class="qr">${qr}</div><div class="cod">${h(d.codigo)}</div><div class="est">● ${h(d.estado)} ●</div>
 <hr>${d.cfg.pie ? `<div class="pie">${h(d.cfg.pie)}</div>` : ''}<div class="imp">Impreso el ${h(ahora())}${d.usuario ? ` · ${h(d.usuario)}` : ''}</div>
 ${demo ? `<div class="demo">Recibo de muestra · papel de ${ancho} mm</div>` : ''}</div>
-${auto ? '' : `<div class="acc"><button type="button" onclick="window.print()">Imprimir</button>${demo ? '' : '<button type="button" class="sec" onclick="window.close()">Cerrar</button>'}</div>`}`;
+${auto ? '' : `<div class="acc"><button type="button" data-accion="imprimir">Imprimir</button>${demo ? '' : '<button type="button" class="sec" data-accion="cerrar">Cerrar</button>'}</div>`}`;
   return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
 <title>Recibo QR · ${h(d.numero)}</title><style>${css}</style></head><body>${cuerpo}
-${auto ? '<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},350)})</script>' : ''}</body></html>`;
+</body></html>`;
 }
 
 /** Abre el recibo en una pestaña (con `imprimir`, abre el diálogo de impresión solo). */
@@ -78,7 +79,7 @@ export async function abrirRecibo(id: number, imprimir = false, demo = false) {
   v.document.write('<p style="font:14px system-ui;padding:2rem;color:#475569">Preparando el recibo…</p>');
   try {
     const d = await api<ReciboDoc>(`/api/docmed/recibo?${demo ? 'demo=1' : `id=${id}`}`, { cache: 'no-store' });
-    v.document.open(); v.document.write(reciboHtml(d, imprimir, demo)); v.document.close();
+    escribirDoc(v, reciboHtml(d, imprimir, demo), { imprimir });
   } catch (e) {
     v.document.open();
     v.document.write(`<div style="max-width:90mm;margin:10mm auto;padding:5mm;background:#fff;border-radius:3mm;font:14px Arial;text-align:center"><b>No se puede imprimir el recibo</b><br><br>${h(e instanceof Error ? e.message : 'Error')}</div>`);

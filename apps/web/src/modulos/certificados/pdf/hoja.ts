@@ -111,6 +111,6 @@ html{background:#e5eaf2} body{background:transparent}
 .hoja .cuerpo{position:relative;flex:1} .hoja .pie{position:relative}
 @media print{@page{size:215.9mm 279.4mm;margin:0} html{background:#fff} .bar{display:none} .hoja{margin:0;box-shadow:none;border-radius:0;page-break-after:always} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-${conBarra ? '<div class="bar"><button type="button" class="pri" onclick="window.print()">Imprimir</button><button type="button" onclick="window.print()">Guardar como PDF</button><button type="button" onclick="window.close()">Cerrar</button></div>' : ''}
+${conBarra ? '<div class="bar"><button type="button" class="pri" data-accion="imprimir">Imprimir</button><button type="button" data-accion="imprimir">Guardar como PDF</button><button type="button" data-accion="cerrar">Cerrar</button></div>' : ''}
 ${hojas}</body></html>`;
 }

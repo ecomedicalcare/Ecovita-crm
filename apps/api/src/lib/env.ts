@@ -42,6 +42,11 @@ const esquema = z.object({
   PGUSER: z.string().default(''),
   PGPASSWORD: z.string().default(''),
   PGSSL: z.string().default('false').transform((v) => v === 'true'),
+  /**
+   * SameSite de la cookie del refresh (auditoría H-09). Web y API en el mismo sitio (como hoy): «strict», así otra web no
+   * puede hacer que el navegador la envíe. Solo si algún día viven en dominios distintos: «none» (exige COOKIE_SECURE).
+   */
+  COOKIE_SAMESITE: z.enum(['strict', 'lax', 'none']).default('strict'),
   COOKIE_SECURE: z
     .string()
     .default('false')

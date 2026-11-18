@@ -8,6 +8,7 @@ import { PAPEL_MM, documentoCierre, guardarOpc, opcGuardadas } from './recibo';
 import { dinero, sumar, sumarMes } from '../util';
 import { Automatico, Filtros, type Formato } from './Opciones';
 import { Elegir, Kpis, Metodos, Serie } from './Resumen';
+import { escribirDoc } from '@/lib/ventanaDoc';
 
 /**
  * Recibo de cierre (agenda-cierre.php + agenda-cierre.js) en el panel lateral: período (Día, Semana, Mes, Año, Rango)
@@ -65,7 +66,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
     if (!datos) return;
     try { await navigator.clipboard.writeText(textoResumen(datos, fmt.montos)); toast('ok', 'Resumen copiado: pégalo en WhatsApp.'); } catch { toast('error', 'No se pudo copiar.'); }
   };
-  const abrirAparte = () => { const w = window.open('', '_blank'); if (w && datos) { w.document.write(documentoCierre(datos, opc, true)); w.document.close(); } };
+  const abrirAparte = () => { const w = window.open('', '_blank'); if (w && datos) { escribirDoc(w, documentoCierre(datos, opc, true)); } };
   const entrar = (k: string) => poner(k.length === 7 ? { p: 'mes', f: `${k}-01` } : { p: 'dia', f: k });
 
   return (

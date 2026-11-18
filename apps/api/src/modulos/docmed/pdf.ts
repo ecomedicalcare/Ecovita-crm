@@ -2,6 +2,7 @@ import type { PdfDoc, ValidacionDoc } from '@ecovita/shared';
 import { ej, uno } from '@/lib/pg';
 import { cfg, cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { EDAD, JOIN_MED, err, vigDefecto } from './comun';
+import { comoDataUri } from './archivo';
 import { medsDe } from './leer';
 import { tipoDoc } from './tipos';
 import { clasificar, fmtCedula, fmtTel, hoyRd, signosLeer, vigencia } from './util';
@@ -66,14 +67,19 @@ export async function validar(token: string, conPdf: boolean): Promise<Validacio
   if (!r) throw err('No se encontró ningún documento con este código de verificación.', 404, 'no_encontrado');
   const d = await armar(r);
   const valido = d.estado !== 'anulada' && d.vig.restantes >= 0;
-  if (conPdf) { if (!valido) throw err('El documento ya no está vigente: no se puede descargar.', 410, 'vencido'); return d; }
+  if (conPdf) {
+    if (!valido) throw err('El documento ya no está vigente: no se puede descargar.', 410, 'vencido');
+    // Página pública: firma y sellos incrustados, nunca la ruta del archivo (R-01)
+    return { ...d, medico: { ...d.medico, firma: await comoDataUri(d.medico.firma), sello: await comoDataUri(d.medico.sello) },
+      centro: { ...d.centro, sello: await comoDataUri(d.centro.sello) } };
+  }
   return {
     valido, motivo: d.estado === 'anulada' ? 'Este documento fue ANULADO y no tiene validez médica.' : d.vig.restantes < 0 ? 'Este documento está VENCIDO.' : null,
     numero: d.numero, titulo: d.T.titulo, color: d.T.color, simbolo: d.T.simbolo, fecha: d.fecha_emision, vence: d.vig.vence, estado: d.estado, vig: d.vig,
     paciente: { nombre: d.paciente.nombre, edad: d.paciente.edad, cedula: d.paciente.cedula },
     medico: { nombre: `${d.medico.sexo === 'F' ? 'Dra.' : 'Dr.'} ${d.medico.nombre}`.trim(), especialidad: d.medico.especialidad, exequatur: d.medico.exequatur,
       // RONDA 28 del CRM: firma y sello en la página de validación, si Plantillas › Reglas lo enciende (apagado por defecto)
-      ...(d.estado !== 'anulada' && (await cfgBool('indicacion_validar_firma_sello', false)) && { firma: d.medico.firma, sello: d.medico.sello, sello_forma: d.medico.sello_forma }) },
+      ...(d.estado !== 'anulada' && (await cfgBool('indicacion_validar_firma_sello', false)) && { firma: await comoDataUri(d.medico.firma), sello: await comoDataUri(d.medico.sello), sello_forma: d.medico.sello_forma }) },
     cuerpo: d.cuerpo, meds: d.medicamentos.map((m) => ({ n: `${m.nombre_medicamento}${m.concentracion ? ` ${m.concentracion}` : ''}`, pos: [m.dosis, m.frecuencia, m.duracion].filter(Boolean).join(' · ') })),
     centro: d.centro.nombre, pdf: valido,
   };

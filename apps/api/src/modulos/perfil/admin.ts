@@ -10,6 +10,7 @@ import { enviarEnlace } from '../acceso/recuperacion';
 import { asignarPorRol } from '../usuarios/permisos';
 import { ROLES_INFO } from '@ecovita/shared';
 import { logUsuario } from './registro';
+import { olvidarEstado } from '@/lib/auth/estado';
 
 /**
  * Acciones del superadministrador sobre la cuenta de otra persona (perfil.php?id=X): editar sus datos y su rol,
@@ -108,6 +109,7 @@ export async function cambiarEstado(yo: number, uid: number, activo: boolean, p:
   if (!u) return { success: false, error: 'Usuario no encontrado.' };
   if (!activo && u.rol === 'superadmin' && (await superadminsActivos(uid)) === 0) return { success: false, error: 'Debe quedar al menos un superadministrador activo.' };
   await q('UPDATE seguridad.usuarios SET activo = :a, actualizado_por = :yo WHERE id = :uid', { a: activo, yo, uid });
+  olvidarEstado(uid);
   if (!activo) await cerrarSesionesDe(uid);
   await logUsuario(yo, 'cambiar_estado', `${activo ? 'Activó' : 'Desactivó'} la cuenta de ${u.nombre}`, uid, p, { is_active: Number(u.is_active) }, { is_active: activo ? 1 : 0 });
   return { success: true, mensaje: activo ? 'Usuario activado correctamente.' : 'Usuario desactivado y desconectado de todos sus dispositivos.' };
@@ -128,6 +130,7 @@ export async function guardarLimite(yo: number, uid: number, crudo: string, p: P
       `SELECT familia::text AS f FROM seguridad.sesiones WHERE usuario_id = :uid AND revocado_en IS NULL AND expira_en > now()
         GROUP BY familia ORDER BY max(creado_en) DESC`, { uid })).map((x) => x.f);
     for (const f of fams.slice(efectivo)) cerradas += (await q('UPDATE seguridad.sesiones SET revocado_en = now() WHERE familia = :f::uuid AND revocado_en IS NULL', { f })) ? 1 : 0;
+    olvidarEstado(uid);
   }
   await logUsuario(yo, 'limite_sesiones', `Fijó el límite de dispositivos de ${u.nombre}: ${lim === null ? 'valor por defecto' : lim === 0 ? 'ilimitado' : lim}`, uid, p);
   return { success: true, mensaje: `Límite guardado.${cerradas ? ` Se cerraron ${cerradas} sesión(es) que sobraban.` : ''}` };
