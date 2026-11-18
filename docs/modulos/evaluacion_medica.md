@@ -12,6 +12,9 @@
 - **Permisos:** `puede_ver_evaluaciones`, `puede_crear_evaluaciones` (crear, editar y subir), `puede_eliminar_evaluaciones`, `puede_ver_empresas` (ficha de la empresa). El PHP usa además los alias `puede_subir` y `puede_eliminar`.
 
 ## Destino en Ecognia (por rondas, una a la vez y cada una completa)
+
+> **Ampliado el 18-nov-2026** con lo que pidió Carlos (aptitud, pruebas, CIE-10, enlaces con Agenda e Historia clínica):
+> ver [evaluacion_medica-ampliacion.md](evaluacion_medica-ampliacion.md), que reordena las rondas 2 a 4.
 | Ronda | Qué entra | Fuente |
 |---|---|---|
 | **evaluacion-1** | Lista: pulso en vivo, pestañas por estado con conteo, filtros y prefiltros por URL, tabla/tarjetas con anillo de vigencia, selección que se mantiene entre páginas, panel lateral con la línea de tiempo del paciente, eliminar (uno, varios, todo el filtro) a la papelera | `evaluacion_medica.php` + `_actions` (`get_lista`, `pulso`, `linea_tiempo`, `eliminar_*`) |

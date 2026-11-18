@@ -40,6 +40,20 @@ con el kit) y la lista de criterios de sus capturas. Complementa `evaluacion_med
     expediente completo + certificado, incluir historia clínica, incluir resultados de pruebas, mostrar restricciones;
     membrete del centro, de la empresa o sin membrete; Descargar, Imprimir, Enviar.
 
+## Motor de hallazgos automáticos (captura «Lectura de estudios y hallazgos»)
+Cada sección convierte sus datos en **hallazgos con severidad** (los que alimentan CIE-10, post-evaluación y aptitud).
+Las reglas y umbrales viven en una tabla editable desde Configuraciones › Evaluación médica (criterio «reglas editables»).
+| Sección | Datos que lee | Hallazgos que detecta |
+|---|---|---|
+| Signos vitales | PA sistólica/diastólica, IMC (peso + altura), FC, temperatura, SpO2 | HTA estadio 1–2 (y crisis), obesidad clase I–III, taquicardia/bradicardia, fiebre, hipoxemia |
+| Audiometría | Umbrales 250–8000 Hz por oído; comparación con la audiometría anterior (*baseline*) | Hipoacusia leve/moderada/severa, asimetría entre oídos, trauma acústico (caída en 4000 Hz), cambio vs. anterior |
+| Visiometría | Agudeza visual con y sin corrección, visión cromática, estereopsis | Miopía, hipermetropía, astigmatismo, daltonismo, defectos binoculares, defecto refractivo no corregido |
+| Espirometría | FVC, FEV1, FEV1/FVC vs. valores predichos | Patrón obstructivo, restrictivo o mixto |
+| Laboratorios | Glicemia, HbA1c, perfil lipídico, hemograma, función renal y hepática… | Prediabetes/diabetes, dislipidemia, anemia, leucocitosis, alteración renal/hepática… |
+| Examen físico y rayos X | Hallazgos que marca el médico o vienen del reporte | Hallazgo anormal por sistema (con su severidad) |
+La «sección» guarda cada hallazgo como dato (sección, código, texto, severidad, origen: automático o del médico,
+confirmado o descartado), así el médico puede descartar uno sugerido y queda la traza.
+
 ## Lo que muestra la grabación del registro del paciente
 1. **Nuevo paciente en 3 pasos:** Empresa (opcional) → Documento → Datos.
 2. **Documento:** pestañas Cédula / Pasaporte; subir foto o PDF (o cámara en celular); «Ingresar datos manualmente».
