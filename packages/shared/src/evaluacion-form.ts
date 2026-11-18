@@ -1,3 +1,4 @@
+import type { ExtraEval } from './evaluacion-extra.js';
 import { ANT_EPI, ANT_FAMILIARES, ANT_HABITOS, ANT_PERSONALES, EXAMEN_EVAL, TOXICOLOGICAS, VACUNAS_EVAL, estudiosGrupos, type MotivoEval } from './evaluacion-campos.js';
 
 /**
@@ -41,7 +42,7 @@ export interface PacienteFormEval { id: number; nombre: string; apellido: string
 
 export interface FormEval {
   id: number; codigo: string; estado: 'nuevo' | 'borrador' | 'finalizado' | 'anulado'; soloLectura: boolean;
-  paciente: PacienteFormEval; valores: ValoresEval; motivo: MotivoEval; peso_unidad: 'kg' | 'lbs';
+  paciente: PacienteFormEval; valores: ValoresEval; extra: ExtraEval; motivo: MotivoEval; peso_unidad: 'kg' | 'lbs';
   medico_firma_id: number | null; empresa_id: number | null; dias_vigencia: number; fecha_vencimiento: string | null; dias_restantes: number | null;
   medicos: MedicoEval[]; empresas: EmpresaEval[];
   cfg: { aptSiempre: boolean; toxNormal: string; clinica: string; textos: { declaracion: string; autorizacion: string; confidencial: string }; vigDefecto: number };
@@ -49,7 +50,7 @@ export interface FormEval {
   doc_id: number | null; plantillaConsentimiento: number | null; notas: number;
 }
 export interface GuardarEval {
-  id?: number; paciente_id: number; estado: 'borrador' | 'finalizado'; valores: ValoresEval; motivo: MotivoEval; peso_unidad: 'kg' | 'lbs';
+  id?: number; paciente_id: number; estado: 'borrador' | 'finalizado'; valores: ValoresEval; extra: ExtraEval; motivo: MotivoEval; peso_unidad: 'kg' | 'lbs';
   medico_firma_id: number | null; empresa_id: number | null; vigencia_dias: number; actividad_fisica: string; aptitud: string; guardar_empresa?: boolean;
 }
 export interface RespGuardarEval { ok: true; id: number; codigo: string; estado: string; msg: string; empresa_completada: number }

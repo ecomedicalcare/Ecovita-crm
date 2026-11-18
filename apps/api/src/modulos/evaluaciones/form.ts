@@ -1,4 +1,4 @@
-import { EXAMEN_EVAL, TEXTOS_EVAL, type EmpresaEval, type FirmaMedicoEval, type FormEval, type MedicoEval } from '@ecovita/shared';
+import { EXAMEN_EVAL, TEXTOS_EVAL, extraVacio, limpiarExtraEval, type EmpresaEval, type FirmaMedicoEval, type FormEval, type MedicoEval } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { comoDataUri } from '../docmed/archivo';
@@ -63,7 +63,7 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
     paciente: { id: Number(id ? e.paciente_id : e.id), nombre: s(e.nombre), apellido: s(e.apellido), cedula: s(e.cedula), pasaporte: s(e.pasaporte),
       fecha_nacimiento: (e.fnac as string) ?? null, edad: nOrNull(e.edad), sexo: s(e.sexo), telefono: s(e.telefono), email: s(e.email), direccion: s(e.direccion),
       foto: (e.foto as string) || null, empresa_id: nOrNull(e.pemp) },
-    valores, motivo: motivoLeer(e), peso_unidad: e.sv_peso_unidad === 'lbs' ? 'lbs' : 'kg',
+    valores, extra: id ? limpiarExtraEval({ ...e, talla_unidad: e.sv_talla_unidad }) : extraVacio(), motivo: motivoLeer(e), peso_unidad: e.sv_peso_unidad === 'lbs' ? 'lbs' : 'kg',
     medico_firma_id: nOrNull(e.medico_firma_id), empresa_id: id ? nOrNull(e.empresa_id) : nOrNull(e.pemp),
     dias_vigencia: id ? Number(e.dias_vigencia) || 0 : vigDefecto, fecha_vencimiento: (e.fv as string) ?? null,
     dias_restantes: estado === 'finalizado' ? nOrNull(e.dr) : null, medicos, empresas,

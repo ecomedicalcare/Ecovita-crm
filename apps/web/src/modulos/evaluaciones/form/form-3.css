@@ -1,0 +1,96 @@
+/* Evaluación médica · piezas de evaluacion-2a bis: listas (cirugías, alergias, puestos), agudeza visual, talla en ft·in,
+   y hallazgos/referidos por sección. Las filas se acomodan al ancho de la sección (container query), no de la pantalla. */
+.ev-sec { container: evsec / inline-size; }
+
+/* Subtítulo de un bloque dentro de la sección, con su atajo («Sin cirugías», «Primer empleo») a la derecha */
+.ev-sub { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+.ev-sub--sep { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed var(--ck-line); }
+.ev-sub__t { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: .86rem; font-weight: 800; color: var(--ck-text); }
+.ev-sub__t .crm-ico { color: var(--ck-acc); }
+
+/* Filas editables (una por cirugía o alergia) */
+.ev-filas { display: grid; gap: .5rem; margin-bottom: .65rem; }
+.ev-fila { display: grid; gap: .45rem; align-items: center; padding: .5rem; border: 1px solid var(--ck-line); border-radius: 14px; background: var(--ck-soft); }
+.ev-fila--cir { grid-template-columns: minmax(0, 1fr) 6.5rem auto; }
+.ev-fila--cir > :nth-child(3) { grid-column: 1 / 3; }
+.ev-fila--ale { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+.ev-fila--ale.is-severa, .ev-fila--ale.is-anafilaxia { border-color: color-mix(in srgb, #dc2626 40%, var(--ck-line)); background: color-mix(in srgb, #dc2626 5%, var(--ck-soft)); }
+.ev-fila--ale.is-moderada { border-color: color-mix(in srgb, #d97706 40%, var(--ck-line)); }
+.ev-fila .ck-iconbtn { justify-self: end; }
+@container evsec (min-width: 640px) {
+  .ev-fila--cir { grid-template-columns: minmax(0, 2fr) 6.5rem minmax(0, 2fr) auto; }
+  .ev-fila--cir > :nth-child(3) { grid-column: auto; }
+  .ev-fila--ale { grid-template-columns: 9.5rem minmax(0, 1.4fr) minmax(0, 1.6fr) 9rem auto; }
+}
+
+/* Puestos anteriores con sus exposiciones a riesgo */
+.ev-puestos { display: grid; gap: .6rem; margin-bottom: .65rem; }
+.ev-puesto { padding: .6rem; border: 1px solid var(--ck-line); border-radius: 16px; background: var(--ck-soft); }
+.ev-puesto__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; align-items: center; }
+.ev-puesto__row > :nth-child(2) { grid-column: 1; } .ev-puesto__row > :nth-child(3) { grid-column: 1; max-width: 8rem; }
+.ev-puesto__row > .ck-iconbtn { grid-column: 2; grid-row: 1; }
+@container evsec (min-width: 640px) {
+  .ev-puesto__row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) 6rem auto; }
+  .ev-puesto__row > :nth-child(2), .ev-puesto__row > :nth-child(3) { grid-column: auto; max-width: none; }
+  .ev-puesto__row > .ck-iconbtn { grid-column: auto; grid-row: auto; }
+}
+.ev-riesgos { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .55rem; }
+.ev-riesgos__t { font-size: .72rem; font-weight: 700; color: var(--ck-muted); margin-right: .15rem; }
+.ev-riesgo { display: inline-flex; align-items: center; gap: .3rem; padding: .28rem .6rem; border: 1px solid var(--ck-line); border-radius: 99px; background: var(--ck-card);
+  font: inherit; font-size: .72rem; font-weight: 600; color: var(--ck-muted); cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+.ev-riesgo.is-on { color: var(--ck-text); border-color: #d97706; background: color-mix(in srgb, #d97706 12%, var(--ck-card)); }
+.ev-riesgo.is-on .crm-ico { color: #d97706; }
+.ev-riesgo:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 1px; }
+.ev-riesgo:disabled { cursor: default; }
+
+/* Agudeza visual: tabla OD/OI y, al lado, lentes, colores e interpretación */
+.ev-vis { display: grid; gap: 1rem; }
+@container evsec (min-width: 720px) { .ev-vis { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; } }
+.ev-vis__tabla { display: grid; gap: .45rem; }
+.ev-vis__tabla > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1fr); gap: .45rem; align-items: center; }
+.ev-vis__tabla > div.is-off { opacity: .55; }
+.ev-vis__tabla .ck-select { width: 100%; min-width: 0; padding-right: 1.6rem; text-overflow: ellipsis; }
+@container evsec (max-width: 420px) { .ev-vis__tabla > div { grid-template-columns: 5.2rem minmax(0, 1fr) minmax(0, 1fr); } .ev-vis__h span { font-size: .62rem; } }
+.ev-vis__h span { font-size: .7rem; font-weight: 800; color: var(--ck-muted); text-transform: uppercase; letter-spacing: .03em; }
+.ev-vis__tabla [role="rowheader"] { font-size: .8rem; font-weight: 700; color: var(--ck-text); }
+.ev-vis__lado { display: grid; gap: .75rem; }
+.ev-vis__lado .ck-field + .ck-field { margin-top: 0; }
+.ev-vis__lado .ev-tri { align-self: flex-start; width: max-content; }
+.ev-vis__res { display: flex; align-items: center; gap: .45rem; margin: 0; padding: .55rem .75rem; border-radius: 12px; font-size: .82rem; font-weight: 700; }
+.ev-vis__res.is-ok { color: #047857; background: rgba(16, 185, 129, .12); }
+.ev-vis__res.is-warn { color: #b45309; background: rgba(245, 158, 11, .14); }
+.ev-vis__res.is-danger { color: #b91c1c; background: rgba(220, 38, 38, .12); }
+:root[data-theme="dark"] .ev-vis__res.is-ok { color: #6ee7b7; } :root[data-theme="dark"] .ev-vis__res.is-warn { color: #fcd34d; } :root[data-theme="dark"] .ev-vis__res.is-danger { color: #fca5a5; }
+
+/* Talla en pies y pulgadas */
+.ev-ftin { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: .35rem; align-items: center; }
+.ev-ftin > span { font-size: .78rem; font-weight: 700; color: var(--ck-muted); }
+.ev-ftin__cm { grid-column: 1 / -1; font-size: .72rem; color: var(--ck-muted); }
+
+/* Hallazgos y referidos al pie de cada sección clínica */
+.ev-hz { margin-top: 1rem; padding-top: .85rem; border-top: 1px dashed var(--ck-line); }
+.ev-hz__l { display: grid; gap: .4rem; margin: 0 0 .6rem; padding: 0; list-style: none; }
+.ev-hz__i { display: flex; align-items: center; gap: .55rem; padding: .4rem .45rem .4rem .6rem; border: 1px solid var(--ck-line); border-radius: 12px; background: var(--ck-soft); }
+.ev-hz__i.is-severa { border-color: color-mix(in srgb, #dc2626 35%, var(--ck-line)); }
+.ev-hz__i.is-moderada { border-color: color-mix(in srgb, #d97706 35%, var(--ck-line)); }
+.ev-hz__t { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.35; color: var(--ck-text); overflow-wrap: anywhere; }
+.ev-hz__sug { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-bottom: .6rem; font-size: .74rem; font-weight: 700; color: var(--ck-muted); }
+.ev-hz__sug > span { display: inline-flex; align-items: center; gap: .3rem; }
+.ev-hz__chip { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .65rem; border: 1px dashed currentColor; border-radius: 99px; background: none;
+  font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; transition: background .2s; }
+.ev-hz__chip.is-leve { color: #0369a1; } .ev-hz__chip.is-moderada { color: #b45309; } .ev-hz__chip.is-severa { color: #b91c1c; }
+:root[data-theme="dark"] .ev-hz__chip.is-leve { color: #7dd3fc; } :root[data-theme="dark"] .ev-hz__chip.is-moderada { color: #fcd34d; } :root[data-theme="dark"] .ev-hz__chip.is-severa { color: #fca5a5; }
+.ev-hz__chip:focus-visible, .ev-hz__sec:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 1px; }
+.ev-hz__acts { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ev-hzres { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px dashed var(--ck-line); }
+.ev-hzres .ev-sub__t { margin-bottom: .6rem; }
+.ev-hz__sec { flex-shrink: 0; padding: .2rem .55rem; border: 0; border-radius: 99px; background: var(--ck-card); font: inherit; font-size: .68rem; font-weight: 700; color: var(--ck-acc); cursor: pointer; }
+@container evsec (max-width: 520px) { .ev-hz__i { flex-wrap: wrap; } .ev-hz__sec { margin-left: auto; } }
+
+@media (hover: hover) {
+  .ev-riesgo:not(:disabled):hover { border-color: color-mix(in srgb, #d97706 55%, var(--ck-line)); }
+  .ev-hz__chip:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .ev-hz__sec:hover { background: color-mix(in srgb, var(--ck-acc) 12%, var(--ck-card)); }
+}
+@media (pointer: coarse) { .ev-riesgo, .ev-hz__chip { min-height: 38px; } .ev-hz__sec { min-height: 32px; } }
+@media (prefers-reduced-motion: reduce) { .ev-riesgo, .ev-hz__chip { transition: none; } }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NEGABLES_EVAL, type FormEval, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
+import { NEGABLES_EVAL, extraVacio, type ExtraEval, type FormEval, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
 import { avance } from './avance';
 
 /**
@@ -13,6 +13,7 @@ const LBS = 2.20462;
 
 export function useFormEval(d: FormEval | undefined) {
   const [v, setV] = useState<ValoresEval>({});
+  const [ex, setEx] = useState<ExtraEval>(extraVacio);
   const [motivo, setMotivo] = useState<MotivoEval>({ cat: [], op: [], txt: {} });
   const [unidad, setUnidad] = useState<'kg' | 'lbs'>('kg');
   const [medico, setMedico] = useState<number | null>(null);
@@ -26,12 +27,14 @@ export function useFormEval(d: FormEval | undefined) {
     if (!d) return;
     const val = { ...d.valores };
     if (d.peso_unidad === 'lbs' && val.sv_peso != null) val.sv_peso = Math.round(Number(val.sv_peso) * LBS * 10) / 10; // se muestra en lbs, se guarda en kg
-    setV(val); setMotivo(d.motivo); setUnidad(d.peso_unidad); setMedico(d.medico_firma_id); setEmpresa(d.empresa_id); setDias(d.dias_vigencia); setGuardarEmp(false); setSucio(false);
+    setV(val); setEx(d.extra); setMotivo(d.motivo); setUnidad(d.peso_unidad); setMedico(d.medico_firma_id); setEmpresa(d.empresa_id); setDias(d.dias_vigencia); setGuardarEmp(false); setSucio(false);
     base.current = '';
   }, [d]);
 
   const tocar = useCallback(() => { if (!d?.soloLectura) setSucio(true); }, [d]);
   const poner = useCallback((cambio: ValoresEval) => { setV((a) => ({ ...a, ...cambio })); tocar(); }, [tocar]);
+  /** Datos ampliados (listas): se reemplaza una parte entera. */
+  const ponerEx = useCallback(<K extends keyof ExtraEval>(k: K, x: ExtraEval[K]) => { setEx((a) => ({ ...a, [k]: x })); tocar(); }, [tocar]);
   const txt = (k: string) => String(v[k] ?? '');
   const si = (k: string) => v[k] === true || v[k] === 1;
 
@@ -73,7 +76,7 @@ export function useFormEval(d: FormEval | undefined) {
   const laboral = motivo.cat.includes('laboral');
   const pesoKg = (Number(v.sv_peso) || 0) / (unidad === 'lbs' ? LBS : 1);
   const imc = pesoKg > 0 && Number(v.sv_talla) > 0 ? pesoKg / (Number(v.sv_talla) / 100) ** 2 : null;
-  const prog = useMemo(() => avance(v, motivo, laboral, medico, dias), [v, motivo, laboral, medico, dias]);
+  const prog = useMemo(() => avance(v, ex, motivo, laboral, medico, dias), [v, ex, motivo, laboral, medico, dias]);
 
   useEffect(() => { // Al salir con cambios, el navegador pregunta
     if (!sucio) return;
@@ -83,11 +86,11 @@ export function useFormEval(d: FormEval | undefined) {
   }, [sucio]);
 
   const pedido = (estado: 'borrador' | 'finalizado'): GuardarEval => ({
-    id: d?.id || undefined, paciente_id: d?.paciente.id ?? 0, estado, valores: v, motivo, peso_unidad: unidad, medico_firma_id: medico, empresa_id: empresa,
+    id: d?.id || undefined, paciente_id: d?.paciente.id ?? 0, estado, valores: v, extra: ex, motivo, peso_unidad: unidad, medico_firma_id: medico, empresa_id: empresa,
     vigencia_dias: dias, actividad_fisica: txt('epi_actividad_fisica'), aptitud: txt('aptitud'), guardar_empresa: guardarEmp,
   });
   return {
-    v, txt, si, poner, motivo, setMotivo: conTocar(setMotivo), unidad, cambiarUnidad, medico, setMedico: conTocar(setMedico), empresa, setEmpresa: conTocar(setEmpresa),
+    v, txt, si, poner, ex, ponerEx, motivo, setMotivo: conTocar(setMotivo), unidad, cambiarUnidad, medico, setMedico: conTocar(setMedico), empresa, setEmpresa: conTocar(setEmpresa),
     dias, setDias: conTocar(setDias), guardarEmp, setGuardarEmp, sucio, setSucio, ant, ponerAnt, negarResto, vac, ponerVac, laboral, imc, prog, pedido,
     ro: !!d?.soloLectura,
   };
