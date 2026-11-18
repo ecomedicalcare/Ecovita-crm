@@ -1,0 +1,44 @@
+import { ANT_EPI, ANT_FAMILIARES, ANT_HABITOS, ANT_PERSONALES, EXAMEN_EVAL, VACUNAS_EVAL, estudiosGrupos, type MotivoEval, type ValoresEval } from '@ecovita/shared';
+
+/**
+ * Avance por sección (REGLAS de evaluacion-medica-form.js): [hechos, total] o null (no aplica: datos del paciente y
+ * estudios sin solicitar). El total del formulario suma todas.
+ */
+export type Avance = Record<string, [number, number] | null>;
+const ESTUDIOS = estudiosGrupos().flatMap(([, , l]) => l.map(([c]) => c));
+
+export function avance(v: ValoresEval, m: MotivoEval, laboral: boolean, medico: number | null, dias: number): { sec: Avance; pct: number } {
+  const t = (k: string) => String(v[k] ?? '').trim();
+  const si = (k: string) => v[k] === true || v[k] === 1;
+  const neg = (k: string) => Object.values({ a: v.ant_negados, b: v.antfam_negados, c: v.epi_negados }).some((l) => String(l ?? '').split(',').includes(k));
+  const ants = (l: readonly (readonly [string, string, string])[]): [number, number] => [l.filter(([c]) => si(c) || neg(c)).length, l.length];
+  const hab = ants(ANT_HABITOS);
+  const solicitados = ESTUDIOS.filter(si);
+  const sec: Avance = {
+    datos: null,
+    motivo: m.cat.length ? [m.cat.filter((c) => m.op.some((o) => o.startsWith(c.slice(0, 3))) || (m.txt[c] ?? '').trim()).length, m.cat.length] : [0, 1],
+    personales: ants(ANT_PERSONALES),
+    gineco: [!si('gineco_aplica') || t('gineco_fum') || t('gineco_menarquia_edad') ? 1 : 0, 1],
+    familiares: ants(ANT_FAMILIARES),
+    medicamentos: [t('medicamentos_actuales') ? 1 : 0, 1],
+    habitos: [hab[0] + (t('epi_actividad_fisica') ? 1 : 0), hab[1] + 1],
+    epi: ants(ANT_EPI),
+    vacunas: [VACUNAS_EVAL.filter(([c]) => si(c) || String(v.vac_negados ?? '').split(',').includes(c) || String(v.vac_pendientes ?? '').split(',').includes(c)).length, VACUNAS_EVAL.length],
+    signos: [['sv_presion_sistolica', 'sv_presion_diastolica', 'sv_fc', 'sv_fr', 'sv_temperatura', 'sv_spo2'].filter(t).length, 6],
+    antropo: [['sv_peso', 'sv_talla'].filter(t).length, 2],
+    examen: [EXAMEN_EVAL.filter(([c]) => t(c)).length, EXAMEN_EVAL.length],
+    estudios: solicitados.length ? [solicitados.filter((c) => t(`${c}_resultado`)).length, solicitados.length] : null,
+    obs: [(t('observaciones_medicas') ? 1 : 0) + (t('firma_paciente_img') || t('firma_paciente') ? 1 : 0) + (laboral && (si('aut_estudios') || si('aut_aptitud') || si('aut_no_autoriza')) ? 1 : 0), laboral ? 3 : 2],
+    cierre: [(dias > 0 ? 1 : 0) + (medico ? 1 : 0), 2],
+  };
+  let h = 0, tot = 0;
+  for (const r of Object.values(sec)) if (r) { h += Math.min(r[0], r[1]); tot += r[1]; }
+  return { sec, pct: tot ? Math.round((h / tot) * 100) : 0 };
+}
+/** Estado de una sección para el índice y su encabezado. */
+export function estadoSec(r: [number, number] | null | undefined, id: string): [string, string] {
+  if (!r) return ['is-na', id === 'datos' ? 'De la ficha del paciente' : 'Sin estudios solicitados'];
+  if (r[0] >= r[1]) return ['is-ok', 'Completa'];
+  if (r[0] > 0) return ['is-half', `${r[0]} de ${r[1]}`];
+  return ['is-empty', 'Pendiente'];
+}

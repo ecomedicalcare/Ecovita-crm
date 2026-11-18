@@ -23,3 +23,5 @@ export * from './certificados.js';
 export * from './medicolegal.js';
 export * from './plantillas.js';
 export * from './evaluaciones.js';
+export * from './evaluacion-campos.js';
+export * from './evaluacion-form.js';
