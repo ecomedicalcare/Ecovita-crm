@@ -3,6 +3,9 @@
 - Responde en español. Este repo (Ecovita-crm) es la migración a React + Next.js del CRM ECOMEDICC (PHP). La referencia
   del comportamiento actual es el repo `ecomedicalcare/carcopilator`: antes de migrar un módulo, lee su sección en
   `MAPA-CRM.md` y su código PHP/JS/CSS.
+- **Skills del proyecto (regla de Carlos):** al empezar cada sesión, conéctate a `ecomedicalcare/ecovita-skills` (con
+  `add_repo` si no está en la sesión) y lee todas sus skills; úsalas para migrar con criterio, mantener el diseño y resolver
+  errores. Si una skill aplica a lo que estás haciendo, síguela (estas reglas mandan si chocan).
 - **CONDICIÓN OBLIGATORIA (Carlos): no se avanza al próximo módulo hasta que el actual esté migrado COMPLETO** —
   estilo, botones, JS, impresos (iguales al CRM y al tamaño de papel configurado), exportaciones, correos, todo, sin cabos
   sueltos; ningún botón queda abriendo el CRM. Ver `docs/flujo-migracion.md` §0.
