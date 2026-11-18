@@ -78,7 +78,7 @@ confirmado o descartado), así el médico puede descartar uno sugerido y queda l
 ## Criterios de las capturas: Evaluación médica y Certificados hoy
 | Criterio | Hoy | Dónde entra |
 |---|---|---|
-| Lectura de cédula y pasaporte | ❌ | pacientes-5 |
+| Lectura de cédula y pasaporte | ❌ | pacientes-5 (local: MRZ, código de barras y OCR por zonas) |
 | Sello médico digital (firma + sello en el PDF) | ✅ Certificados · ⏳ Evaluación | evaluacion-3 |
 | Audit log | 🟨 bitácora (`sistema.auditoria`), no inmutable | propuesta: tabla de solo inserción con huella encadenada |
 | Exportación a Excel | 🟨 Certificados: CSV · Médico-legales: Excel | evaluacion-3 y certificados (Excel) |
@@ -97,7 +97,20 @@ confirmado o descartado), así el médico puede descartar uno sugerido y queda l
 | Tour guiado | ❌ | con Eco (asistente IA, al final) |
 | Multi-idioma | ✅ Certificados ES/EN · ❌ Evaluación | evaluacion-3 (certificado de aptitud ES/EN) |
 
-## Decisión pendiente de Carlos
-- **Lectura de cédula y reportes con IA:** usaría la IA ya configurada en el CRM (Configuraciones › IA y APIs, la misma
-  de Gasto Express). La foto de la cédula y los reportes médicos se enviarían a ese proveedor. Alternativa sin enviar
-  nada fuera: lectura dentro del navegador (menos precisa en cédulas dominicanas).
+## Decisión de Carlos: lectura de cédula y pasaporte LOCAL (sin proveedor de IA) — 18-nov-2026
+Todo corre en el navegador: la foto no se sube ni sale del centro. Orden de lectura:
+1. **Pasaporte → zona MRZ** (las 2 líneas con `<<<`, estándar internacional): OCR solo de esa franja y validación con sus
+   dígitos de control (si no cuadran, se avisa). Da nombre, apellidos, número, nacionalidad, nacimiento, sexo y vencimiento.
+2. **Cédula → código de barras del reverso** (si lo trae): lectura exacta con ZXing (WASM, Apache-2.0). *Por confirmar con
+   cédulas reales (versión anterior y la nueva con chip).*
+3. **Cédula → OCR por zonas del frente** (respaldo): como el recorte tiene el aspecto fijo de la cédula, cada dato cae en
+   la misma zona. Preproceso (gris, contraste, umbral, enderezar) → Tesseract (tesseract.js WASM, Apache-2.0) por zona con
+   caracteres permitidos (solo dígitos en el número, letras en nombres) → validación: dígito verificador de la cédula
+   (algoritmo de la JCE), fecha real y edad lógica, corrección con lista de nombres y apellidos frecuentes.
+4. **Verificar datos:** formulario prellenado con los campos dudosos resaltados; siempre lo confirma una persona.
+- Cámara del celular con marco guía y disparo automático cuando la imagen está nítida.
+- El motor (~5–10 MB) se descarga una vez y solo al usarlo, **servido desde Ecognia** (sin CDN, por la CSP).
+- Calibración: Carlos enviará fotos de cédulas de ejemplo (frente y reverso, ambas versiones) y un pasaporte; se usan
+  solo en local y **nunca se guardan en el repositorio**.
+- Los reportes de estudios (audiometría, espirometría…) también se intentan leer en local (texto del PDF); la IA externa
+  queda como opción apagada que Carlos podría encender después en Configuraciones.
