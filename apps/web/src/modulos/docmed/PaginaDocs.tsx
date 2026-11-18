@@ -27,7 +27,7 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
   const [sp, setSp] = useSearchParams();
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const [vista, setVista] = useState<'documentos' | 'pacientes'>('documentos');
-  const [f, setF] = useState<api.FiltrosDocs>(() => ({ ...api.FILTROS0, tipo: PESTANA_A_TIPO[sp.get('pestana') ?? ''] ?? '', q: sp.get('q') ?? '' }));
+  const [f, setF] = useState<api.FiltrosDocs>(() => ({ ...api.FILTROS0, tipo: PESTANA_A_TIPO[sp.get('pestana') ?? ''] ?? (sp.get('pestana') ?? ''), q: sp.get('q') ?? '' }));
   const [page, setPage] = useState(1);
   const [sel, setSel] = useState<number[]>([]);
   const [pid, setPid] = useState<number | null>(sp.get('nueva') ? null : Number(sp.get('pid')) || null);
@@ -49,7 +49,7 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
     const k = (e: KeyboardEvent) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName ?? '')) { e.preventDefault(); document.getElementById('dmBuscar')?.focus(); } };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
-  useEnlacesDocs(ambito, op, setPedido, setPid, PESTANA_A_TIPO[sp.get('pestana') ?? '']);
+  useEnlacesDocs(ambito, op, setPedido, setPid, PESTANA_A_TIPO[sp.get('pestana') ?? ''] ?? (sp.get('pestana') || undefined));
   const zipFiltro = async () => {
     try {
       const r = await api.idsFiltro(ambito, f);

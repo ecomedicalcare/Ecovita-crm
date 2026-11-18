@@ -5,7 +5,7 @@ import { sel } from '@/lib/pg';
  * Tipos de documento (im_tipos de includes/indicaciones_helpers.php). Prefijos de Ecognia (decisión de Carlos): REC receta,
  * OES orden de estudio de imagen, OLB laboratorio, REF referimiento (interconsulta); los demás siguen como el CRM. Los
  * documentos viejos (LAB, IMG, INT…) conservan su número. Las plantillas de Configuración › Indicación médica aportan su
- * texto, color, símbolo y título; las que no son de fábrica se vuelven tipos propios y van a Recetas.
+ * texto, color, símbolo y título; las que no son de fábrica se vuelven tipos propios y van a Recetas o a Órdenes según su «ambito» (migración 020).
  */
 type Base = Omit<TipoDoc, 'clave' | 'propia' | 'emoji' | 'texto'>;
 export const BASE: Record<string, Base> = {
@@ -27,7 +27,7 @@ export async function tiposDoc(): Promise<TipoDoc[]> {
   const t = new Map<string, TipoDoc>(Object.entries(BASE).map(([clave, b]) => [clave, { ...b, clave, propia: false, emoji: '', texto: '' }]));
   const orden = new Map<string, number>();
   try {
-    for (const p of await sel<Record<string, string | null>>(`SELECT clave, nombre, icono, texto, color, simbolo, titulo FROM documentos.indicacion_plantillas
+    for (const p of await sel<Record<string, string | null>>(`SELECT * FROM documentos.indicacion_plantillas
         WHERE coalesce(activo, true) AND deleted_at IS NULL ORDER BY orden, id`)) {
       const k = String(p.clave ?? '').toLowerCase().replace(/[^a-z0-9_]/g, '');
       if (!k || orden.has(k)) continue;
@@ -42,7 +42,7 @@ export async function tiposDoc(): Promise<TipoDoc[]> {
       }
       const nombre = String(p.nombre ?? k);
       t.set(k, { clave: k, label: nombre, corto: nombre.slice(0, 12), ico: 'clipboard-list', color: color ?? '#0d9488', prefijo: 'IM', simbolo: simbolo ?? 'Ix',
-        titulo: titulo ?? `Indicación Médica — ${nombre}`, ambito: 'recetas', propia: true, emoji: p.icono ?? '', texto: p.texto ?? '' });
+        titulo: titulo ?? `Indicación Médica — ${nombre}`, ambito: p.ambito === 'ordenes' ? 'ordenes' : 'recetas', propia: true, emoji: p.icono ?? '', texto: p.texto ?? '' });
     }
   } catch { /* sin plantillas: solo los tipos de fábrica */ }
   // Órdenes primero (estudios, laboratorio, referimientos), luego los de fábrica y los propios, general y receta al final (como el

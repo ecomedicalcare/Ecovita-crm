@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Boton, Icono, Interruptor, confirmar } from '@/kit';
+import { Alternar, Boton, Icono, Interruptor, confirmar } from '@/kit';
 import { PALETA, type Borrador } from '../useBorrador';
 
 /**
@@ -40,7 +40,7 @@ export function EditorTipo({ b }: { b: Borrador }) {
       <header className="pl-ed__cab">
         <span className="pl-ed__sym">{p.simbolo}</span>
         <div><b>{p.nombre || 'Nueva plantilla'}</b>
-          <small>{sis ? 'Del sistema: solo su color, símbolo y título' : propia ? 'Plantilla propia · va en Recetas' : `Tipo del sistema · su texto y color se pueden cambiar · ${p.ambito === 'ordenes' ? 'Órdenes' : 'Recetas'}`}</small></div>
+          <small>{sis ? 'Del sistema: solo su color, símbolo y título' : propia ? `Plantilla propia · va en ${p.ambito === 'ordenes' ? 'Órdenes y referimientos' : 'Recetas'}` : `Tipo del sistema · su texto y color se pueden cambiar · ${p.ambito === 'ordenes' ? 'Órdenes' : 'Recetas'}`}</small></div>
         {!sis && <Interruptor etiqueta="Activa" checked={p.activo} onChange={(e) => b.editar({ activo: e.target.checked })} title="Apagada, sus fichas no aparecen al emitir" />}
       </header>
       {propia && <>
@@ -50,6 +50,9 @@ export function EditorTipo({ b }: { b: Borrador }) {
           <label className="ck-field pl-emo"><span className="ck-lbl">Emoji</span>
             <input className="ck-input" maxLength={4} value={p.icono} onChange={(e) => b.editar({ icono: e.target.value })} /></label>
         </div>
+        <div className="ck-field"><span className="ck-lbl">Va en <em className="pl-nota">la pantalla donde se emite y se lista</em></span>
+          <Alternar etiqueta="Va en" valor={p.ambito} onCambiar={(v) => b.editar({ ambito: v as 'recetas' | 'ordenes' })}
+            opciones={[{ valor: 'recetas', etiqueta: 'Recetas', icono: 'pill' }, { valor: 'ordenes', etiqueta: 'Órdenes y referimientos', icono: 'clipboard-list' }]} /></div>
         <div className="pl-emos" role="group" aria-label="Emojis">{EMOJIS.map((e) => <button key={e} type="button" className={p.icono === e ? 'is-on' : ''} aria-pressed={p.icono === e} onClick={() => b.editar({ icono: e })}>{e}</button>)}</div>
       </>}
       <div className="ck-field"><span className="ck-lbl">Color del documento <em className="pl-nota">pinta el PDF: título, símbolo, viñetas y la franja</em></span>

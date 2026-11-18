@@ -65,17 +65,19 @@
 .vd-tags { display: flex; flex-wrap: wrap; gap: .25rem; } .vd-tags .ck-tag svg { width: .8rem; height: .8rem; }
 .vd-acts { display: inline-flex; gap: .15rem; justify-self: end; }
 .c-num { text-align: right; }
-@media (max-width: 1280px) { .vd-tabla { --vd-cols: minmax(11rem, 1.5fr) minmax(7.5rem, 1fr) minmax(9rem, 1.3fr) 5rem minmax(6.5rem, max-content) max-content; }
+/* La tabla se adapta a SU ancho (no al de la ventana): funciona igual con el menú lateral abierto o cerrado */
+.vd-tabla-cont { container: vdtabla / inline-size; }
+@container vdtabla (max-width: 80rem) { .vd-tabla { --vd-cols: minmax(11rem, 1.5fr) minmax(7.5rem, 1fr) minmax(9rem, 1.3fr) 5rem minmax(6.5rem, max-content) max-content; }
   .vd-fila > :nth-child(3), .vd-fila > :nth-child(4) { display: none; } }
-@media (max-width: 900px) {
-  .vd-pulso { grid-template-columns: 1fr; }
+@container vdtabla (max-width: 64rem) {
+  .vd-ancho { display: none; }
   .vd-fila.is-cab { display: none; }
-  .vd-tabla { display: flex; flex-direction: column; gap: .45rem; }
-  .vd-fila { grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .6rem; }
+  .vd-tabla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .6rem; }
+  .vd-fila { grid-column: auto; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .6rem; align-content: start; border-color: var(--ck-line); }
   .vd-fila > :nth-child(n+2):not(.vd-acts) { grid-column: 1 / -1; display: flex; gap: .4rem; align-items: center; }
-  .vd-fila > :nth-child(3), .vd-fila > :nth-child(4) { display: flex; }
-  .vd-fila > [data-l]::before { content: attr(data-l); flex: 0 0 7.5rem; font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ck-muted); font-weight: 700; }
-  .vd-fila .vd-acts { grid-column: 2; grid-row: 1; } .vd-ancho { display: none; }
-  .vd-uso { justify-items: start; grid-template-columns: auto 1fr; align-items: center; width: 100%; }
+  .vd-fila > [data-l]::before { content: attr(data-l); flex: 0 0 6.8rem; font-size: .66rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ck-muted); font-weight: 700; }
+  .vd-fila .vd-acts { grid-column: 2; grid-row: 1; }
+  .vd-uso { justify-items: start; grid-template-columns: auto 1fr; align-items: center; width: 100%; } .c-num { text-align: left; }
 }
+@media (max-width: 900px) { .vd-pulso { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .vd-barra .ck-select { flex: 1 1 calc(50% - .5rem); } .vd-barra .ck-search { flex-basis: 100%; } }

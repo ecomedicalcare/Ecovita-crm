@@ -18,10 +18,11 @@ export function TablaDocs({ d, op, sel, setSel, editar, verPac }: { d: PaginaDoc
   if (!d.items.length) return <Vacio icono="file-search" titulo="Sin documentos" detalle="Cambia los filtros o emite uno nuevo." />;
   const todos = d.items.every((x) => sel.includes(x.id));
   return (
-    <div className="dm-tabla" role="table">
+    <div className="dm-tabla-cont"><div className="dm-tabla" role="table">
       <div className="dm-fila is-cab" role="row">
         <label className="dm-chk"><input type="checkbox" checked={todos} onChange={() => setSel(todos ? sel.filter((x) => !d.items.some((y) => y.id === x)) : [...new Set([...sel, ...d.items.map((x) => x.id)])])} aria-label="Seleccionar página" /></label>
-        <span>Documento</span><span>Paciente</span><span className="is-ocultable">Contenido</span><span>Vigencia</span><span />
+        <span className="dm-cab-tarj">Seleccionar página</span>
+        <span>Documento</span><span>Paciente</span><span className="is-ocultable">Contenido</span><span>Vigencia</span><span className="dm-acts-cab">Acciones</span>
       </div>
       {d.items.map((x, i) => {
         const t = tipoDe(op.tipos, x.tipo), on = sel.includes(x.id);
@@ -39,7 +40,7 @@ export function TablaDocs({ d, op, sel, setSel, editar, verPac }: { d: PaginaDoc
           </div>
         );
       })}
-    </div>
+    </div></div>
   );
 }
 

@@ -67,8 +67,19 @@
 .dm-anillo { --c: #0d9488; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: conic-gradient(var(--c) var(--p), color-mix(in srgb, var(--c) 16%, transparent) 0);
   mask: radial-gradient(circle, transparent 52%, #000 54%); }
 .dm-anillo.is-pronto { --c: #d97706; } .dm-anillo.is-vencida { --c: #94a3b8; --p: 100% !important; } .dm-anillo.is-anulada { --c: #dc2626; --p: 100% !important; }
-@media (max-width: 900px) { .dm-fila { grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr) 4.5rem minmax(2.2rem, auto); } .dm-fila .is-ocultable { display: none; } }
-@media (max-width: 600px) { .dm-fila { grid-template-columns: 1.6rem minmax(0, 1fr) minmax(2.2rem, auto); } .dm-fila .dm-pac, .dm-fila .dm-vig { grid-column: 2; } .dm-fila.is-cab { display: none; } }
+/* La tabla se adapta a SU ancho (no al de la ventana): con el menú lateral abierto o cerrado, pasa a tarjetas cuando no cabe */
+.dm-tabla-cont { container: dmtabla / inline-size; }
+.dm-cab-tarj { display: none; } .dm-fila.is-cab .dm-acts-cab { text-align: right; padding-right: .2rem; }
+@container dmtabla (max-width: 60rem) { .dm-fila { grid-template-columns: 2rem minmax(9rem, 1fr) minmax(10rem, 1.1fr) minmax(0, 1.2fr) 4.5rem minmax(2.2rem, auto); gap: .55rem; } }
+@container dmtabla (max-width: 50rem) {
+  .dm-fila.is-cab { display: flex; gap: .55rem; padding-inline: .7rem; } .dm-fila.is-cab > span:not(.dm-cab-tarj) { display: none; }
+  .dm-tabla > .dm-fila.is-cab { grid-column: 1 / -1; } .dm-fila.is-cab .dm-cab-tarj { display: inline; text-transform: none; letter-spacing: 0; font-size: .78rem; }
+  .dm-tabla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .6rem; }
+  .dm-fila { grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .45rem .55rem; align-items: start; padding: .7rem .7rem .7rem .85rem; border-color: var(--ck-line); }
+  .dm-fila .dm-pac, .dm-fila .dm-res, .dm-fila .dm-vig { grid-column: 2 / -1; }
+  .dm-fila .dm-acts { grid-column: 3; grid-row: 1; }
+  .dm-fila .dm-res:empty { display: none; }
+}
 .dm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .7rem; }
 .dm-pcard { display: grid; grid-template-columns: auto 1fr auto; gap: .35rem .7rem; align-items: center; padding: .85rem; text-align: left; font: inherit; color: inherit; cursor: pointer;
   border: 1px solid var(--ck-line); transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s, border-color .2s; animation: ckRise .3s var(--ck-ease) both; animation-delay: calc(var(--i) * 30ms); }

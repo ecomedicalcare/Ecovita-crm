@@ -42,7 +42,7 @@ export interface PlantillaIm {
 }
 /** Lo que se guarda de cada plantilla (borrar = solo las propias). */
 export interface PlantillaImGuardar {
-  id: number; clave: string; nombre: string; icono: string; texto: string; color: string; simbolo: string; titulo: string; activo: boolean; orden: number; borrar?: boolean;
+  id: number; clave: string; nombre: string; icono: string; texto: string; color: string; simbolo: string; titulo: string; activo: boolean; orden: number; ambito?: 'recetas' | 'ordenes'; borrar?: boolean;
 }
 
 export interface CanalListo { email: boolean; whatsapp: boolean; sms: boolean }

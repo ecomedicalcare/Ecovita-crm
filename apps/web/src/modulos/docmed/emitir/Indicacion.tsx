@@ -16,7 +16,7 @@ export function Indicacion({ tipos, actual, setActual, textos, setTexto, instr, 
   return (
     <section className="dm-ind" style={{ ['--k' as string]: t.color }}>
       {!soloUno && tipos.length > 1 && (
-        <PestanasGoo className="dm-ttabs" etiqueta="Tipo de documento" activa={t.clave} onCambiar={setActual}
+        <PestanasGoo className="dm-ttabs ck-goo--centro" etiqueta="Tipo de documento" activa={t.clave} onCambiar={setActual}
           pestanas={tipos.map((x) => ({ valor: x.clave, etiqueta: x.label, icono: x.ico, color: x.color, contador: lineasTexto(textos[x.clave] ?? '').length || undefined }))} />
       )}
       <div className="dm-ind__cab">

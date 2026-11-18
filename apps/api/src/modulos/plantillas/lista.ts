@@ -30,14 +30,14 @@ function armar(r: Fila, k: string): PlantillaIm {
     icono: String(r.icono ?? def?.icono ?? '📋') || '📋', ico: b?.ico ?? 'clipboard-list', texto: sis ? '' : r.texto == null ? def?.texto ?? '' : String(r.texto),
     orden: Number(r.orden) || 0, activo: sis ? true : r.activo == null ? true : r.activo === true || Number(r.activo) === 1,
     color: HEX.test(color) ? color.toLowerCase() : b?.color ?? '#0d9488', simbolo: simbolo.slice(0, 3) || (b?.simbolo ?? 'Ix'),
-    titulo: titulo.slice(0, 80) || (b?.titulo ?? `Indicación Médica — ${r.nombre ?? ''}`), prefijo: b?.prefijo ?? 'IM', ambito: b?.ambito ?? 'recetas', def,
+    titulo: titulo.slice(0, 80) || (b?.titulo ?? `Indicación Médica — ${r.nombre ?? ''}`), prefijo: b?.prefijo ?? 'IM', ambito: b?.ambito ?? (r.ambito === 'ordenes' ? 'ordenes' : 'recetas'), def,
   };
 }
 
 /** Las guardadas + las de fábrica que nunca se guardaron (sin id), como $imPl del CRM. */
 export async function leerPlantillas(): Promise<PlantillaIm[]> {
   const vistas = new Set<string>(), out: PlantillaIm[] = [];
-  const filas = await sel<Fila>(`SELECT id::int, clave, nombre, icono, texto, orden, activo, color, simbolo, titulo FROM documentos.indicacion_plantillas
+  const filas = await sel<Fila>(`SELECT * FROM documentos.indicacion_plantillas
     WHERE deleted_at IS NULL ORDER BY orden NULLS LAST, id`).catch(() => [] as Fila[]);
   for (const r of filas) {
     const k = clave(r.clave);
@@ -71,16 +71,18 @@ export async function guardarPlantillas(uid: number, lista: PlantillaImGuardar[]
       continue;
     }
     if (!nombre) continue;
-    const v = { nombre, icono, texto, orden, activo, color, simbolo, titulo, u: uid };
+    // Dónde va (solo los tipos propios; los de fábrica tienen el suyo fijo)
+    const ambito = esBase ? null : p.ambito === 'ordenes' ? 'ordenes' : 'recetas';
+    const v = { nombre, icono, texto, orden, activo, color, simbolo, titulo, ambito, u: uid };
     const existe = id > 0 ? id : esBase ? Number((await uno<{ id: number }>(`SELECT id::int FROM documentos.indicacion_plantillas WHERE lower(clave) = :k AND deleted_at IS NULL ORDER BY id LIMIT 1`, { k }))?.id) || 0 : 0;
     if (existe) {
       await ej(`UPDATE documentos.indicacion_plantillas SET nombre = :nombre, icono = :icono, texto = :texto, orden = :orden, activo = :activo, color = :color,
-        simbolo = :simbolo, titulo = :titulo WHERE id = :id AND deleted_at IS NULL`, { ...v, id: existe });
+        simbolo = :simbolo, titulo = :titulo, ambito = :ambito WHERE id = :id AND deleted_at IS NULL`, { ...v, id: existe });
     } else {
       // Clave nueva para las propias: nombre + 6 letras al azar (como el CRM, no choca con otra)
       const nueva = esBase ? k : `${nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50)}_${Math.random().toString(16).slice(2, 8)}`;
-      await ej(`INSERT INTO documentos.indicacion_plantillas (clave, nombre, icono, texto, orden, activo, color, simbolo, titulo, creado_por, creado_en)
-        VALUES (:k, :nombre, :icono, :texto, :orden, :activo, :color, :simbolo, :titulo, :u, now())`, { ...v, k: nueva });
+      await ej(`INSERT INTO documentos.indicacion_plantillas (clave, nombre, icono, texto, orden, activo, color, simbolo, titulo, ambito, creado_por, creado_en)
+        VALUES (:k, :nombre, :icono, :texto, :orden, :activo, :color, :simbolo, :titulo, :ambito, :u, now())`, { ...v, k: nueva });
     }
     guardadas++;
   }
