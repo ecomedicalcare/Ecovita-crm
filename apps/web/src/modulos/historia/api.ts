@@ -1,3 +1,4 @@
+import type { VacunaCatalogo } from '@ecovita/shared';
 import type {
   DetalleConsultaHistoria, ExpedienteHc, ListaHc, OpcionesHc, PacienteHcBusqueda, RespuestaHcMasivo, ResumenHc,
 } from '@ecovita/shared';
@@ -83,3 +84,7 @@ export const enCrm = {
   evaluacionPdf: (id: number) => urlCrm(`evaluacion-medica-pdf.php?id=${id}`)!,
   notaPdf: (id: number) => urlCrm(`nota-evolucion-pdf.php?id=${id}`)!,
 };
+
+/** Catálogo de vacunas (pestaña Vacunas): las activas para sugerir; con ?todas=1, también las inactivas (para editarlo). */
+export const claveVacunas = (todas = false) => `${B}vacunas_catalogo${todas ? '?todas=1' : ''}`;
+export const vacunasCatalogo = (k: string) => api<{ rows: VacunaCatalogo[]; editar: boolean }>(k);

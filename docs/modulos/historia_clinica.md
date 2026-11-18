@@ -36,3 +36,21 @@
 - La hora de la consulta nueva es la de Santo Domingo, no la del equipo.
 - Validaciones nuevas: vacuna con fecha futura o refuerzo antes de la aplicación; medicación con fin antes del inicio; consulta cerrada no se vuelve a «reabrir».
 - Pacientes y Médicos abren esta Historia clínica (antes iban al CRM). Agenda, recetas/órdenes, certificados, PACS y evaluaciones siguen en el CRM hasta su ronda.
+
+## historia-docs (paso 6 del plan de Documentos médicos)
+- [x] **Pestaña Documentos**:
+  - acciones rápidas arriba, cada una con su permiso: Receta, Receta con la medicación activa (solo si la hay), Orden de estudio, Laboratorio, Referimiento, Certificado, Consentimiento y Cita;
+  - secciones separadas: Recetas e indicaciones, **Órdenes y referimientos** (antes iban mezcladas), Certificados, **Documentos médico-legales** (antes no aparecían), Citas, PACS, Evaluaciones y Notas;
+  - cada documento muestra el tipo, color y símbolo de Plantillas (Tx, Lx, Rx…);
+  - PDF de certificados y médico-legales en Ecognia (antes el certificado abría su página).
+- [x] **Pestaña Vacunas**:
+  - catálogo editable (`clinico.vacunas_catalogo`, migración **019**) sembrado con las 16 vacunas que ya sugería el formulario; de cada una se guarda qué previene, las dosis de referencia y el refuerzo cada N meses;
+  - el intervalo de refuerzo lo define el centro según el esquema del MSP (no se inventan calendarios), y con él se sugiere la fecha del próximo refuerzo;
+  - el catálogo lo edita quien tiene «Configuraciones por sección › Historia clínica»; quitar una vacuna del catálogo es borrado lógico y las ya registradas no cambian.
+- Probado en local con datos ficticios:
+  - las 8 acciones con sus enlaces;
+  - las 5 secciones con datos;
+  - el PDF del médico-legal: una plantilla con `<script>` y `onerror` no ejecutó nada;
+  - editar el catálogo y la sugerencia de refuerzo a 12 meses;
+  - registrar la vacuna;
+  - celular a 390 px sin ancho de más y sin errores de CSP.

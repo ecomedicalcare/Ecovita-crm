@@ -3,6 +3,7 @@ import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
 import { esAdmin, medicoPorId, puede, puedeConsultar, type Quien } from './comun';
 import { SQL_CONS, consultaDe } from './consultas';
+import { documentosPaciente } from './documentos';
 import { cronicas } from './lista';
 import { edadN, edadTxt, fechaSql, json, noAplica } from './util';
 
@@ -28,46 +29,6 @@ export const pacientePorId = (pid: number) =>
   uno<Record<string, unknown>>(`SELECT id, codigo, nombre, apellido, sexo, cedula, pasaporte, fecha_nacimiento, nacionalidad, telefono, telefono2, email,
                                        direccion, foto, notas, activo, empresa_id FROM clinico.pacientes WHERE id = :pid AND ${V}`, { pid });
 
-/** Tipos de indicación (los del sistema + los propios de Configuraciones › Indicación médica). */
-const TIPOS_IM: Record<string, [string, string]> = {
-  laboratorio: ['Laboratorio', 'flask-conical'], imagen: ['Imágenes', 'scan-line'], interconsulta: ['Interconsulta', 'stethoscope'],
-  reposo: ['Reposo', 'bed'], dieta: ['Dieta', 'salad'], receta: ['Receta', 'pill'], general: ['General', 'clipboard-list'],
-};
-
-async function documentos(pid: number) {
-  const docs: Record<string, Record<string, unknown>[]> = {};
-  const p = { pid };
-  const prueba = async (k: string, sql: string) => {
-    try { docs[k] = await sel(sql, p); } catch { docs[k] = []; }
-  };
-  await Promise.all([
-    prueba('indicaciones', `SELECT id, numero_indicacion AS numero, tipo, ${fechaSql('fecha_emision')} AS fecha, estado, diagnostico FROM documentos.indicaciones
-                             WHERE paciente_id = :pid AND ${V} ORDER BY fecha_emision DESC, id DESC LIMIT 60`),
-    prueba('certificados', `SELECT id, numero_certificado AS numero, tipo_certificado AS tipo, ${fechaSql('fecha_emision')} AS fecha, estado FROM documentos.certificados
-                             WHERE paciente_id = :pid AND ${V} ORDER BY fecha_emision DESC, id DESC LIMIT 40`),
-    prueba('evaluaciones', `SELECT id, codigo AS numero, ${fechaSql('creado_en')} AS fecha, estado FROM clinico.evaluaciones
-                             WHERE paciente_id = :pid AND ${V} ORDER BY creado_en DESC LIMIT 30`),
-    prueba('notas', `SELECT id, codigo AS numero, ${fechaSql('fecha_nota')} AS fecha, estado, evaluacion_id FROM clinico.notas_evolucion
-                      WHERE paciente_id = :pid AND ${V} ORDER BY fecha_nota DESC LIMIT 30`),
-    prueba('estudios', `SELECT id, numero_estudio AS numero, tipo_estudio AS tipo, modalidad, estado, ${fechaSql('fecha_solicitud')} AS fecha FROM pacs.estudios
-                         WHERE paciente_id = :pid AND ${V} ORDER BY fecha_solicitud DESC LIMIT 40`),
-    prueba('citas', `SELECT ci.id, ${fechaSql('ci.fecha')} AS fecha, ci.estado, ci.estudio, ci.medico_id, concat_ws(' ', m.nombre, m.apellido) AS medico,
-                            (SELECT co.id FROM clinico.hc_consultas co WHERE co.cita_id = ci.id AND co.${V} ORDER BY co.id LIMIT 1) AS consulta_id
-                       FROM agenda.citas ci LEFT JOIN clinico.medicos m ON m.id = ci.medico_id
-                      WHERE ci.paciente_id = :pid AND ci.${V} ORDER BY ci.fecha DESC LIMIT 60`),
-  ]);
-  if (docs.indicaciones?.length) {
-    const propias = new Map((await sel<{ clave: string; nombre: string }>(`SELECT clave, nombre FROM documentos.indicacion_plantillas WHERE activo AND ${V}`))
-      .map((x) => [x.clave, x.nombre]));
-    for (const d of docs.indicaciones) {
-      const t = String(d.tipo ?? '') || 'general';
-      d.tipo_l = TIPOS_IM[t]?.[0] ?? propias.get(t) ?? t.charAt(0).toUpperCase() + t.slice(1);
-      d.ico = TIPOS_IM[t]?.[1] ?? 'clipboard-list';
-    }
-  }
-  return docs;
-}
-
 export async function expediente(q: Quien, id: number, pid: number): Promise<ExpedienteHc> {
   const hc = await hcPorId(id, pid);
   if (!hc) {
@@ -88,7 +49,7 @@ export async function expediente(q: Quien, id: number, pid: number): Promise<Exp
                                     FROM clinico.hc_tratamientos t LEFT JOIN clinico.hc_consultas c ON c.id = t.consulta_id
                                    WHERE t.historia_clinica_id = :hid AND t.${V} ORDER BY t.activo DESC, t.fecha_inicio DESC NULLS LAST, t.id DESC`, { hid }),
     sel<Record<string, unknown>>(`${SQL_CONS} WHERE c.historia_clinica_id = :hid AND c.${V} ORDER BY c.fecha_consulta DESC, c.id DESC`, { hid }),
-    documentos(Number(hc.paciente_id)),
+    documentosPaciente(Number(hc.paciente_id)),
     medicoPorId(Number(hc.medico_ref_id ?? 0)),
   ]);
   const consultas = cons.map((c) => consultaDe(c, q));
