@@ -26,22 +26,22 @@ Se consulta **siempre** al migrar un módulo y se usa para revisar los ya migrad
 ## Avance
 | Módulo | Revisión | Propuesta enviada | Aprobado | Aplicado |
 |---|---|---|---|---|
-| Kit y shell (menú, encabezado, Personalizar) | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Mi perfil | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Usuarios | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Pacientes | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Médicos | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Historia clínica | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Agenda | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Tareas | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Certificados | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Recetas y Órdenes | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Vademécum | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Médico-legales | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Plantillas | ✅ 18-nov | ✅ 18-nov | ⏳ | |
-| Evaluación médica (lista) | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Kit y shell (menú, encabezado, Personalizar) | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Mi perfil | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Usuarios | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Pacientes | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Médicos | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Historia clínica | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Agenda | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Tareas | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Certificados | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Recetas y Órdenes | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Vademécum | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Médico-legales | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Plantillas | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
+| Evaluación médica (lista) | ✅ 18-nov | ✅ 18-nov | ✅ 1–8 | ✅ 1–8 |
 
-## Ronda 1 · revisión general de lo migrado (18-nov-2026) — esperando la aprobación de Carlos
+## Ronda 1 · revisión general de lo migrado (18-nov-2026) — aprobada (1–8) y aplicada
 Método: 16 pantallas × celular 390 y escritorio 1280, claro y oscuro (desbordes, nombre accesible de cada control, tamaño
 táctil, contraste medido con los colores reales) + revisión del CSS. Sin cambios aplicados.
 
@@ -62,3 +62,20 @@ contraste; los componentes del kit muestran el foco con el teclado.
 **No propuesto (y por qué):** la skill pide quitar la línea pequeña sobre los títulos («MÓDULOS CLÍNICOS» sobre el nombre)
 y los bordes de color a la izquierda de las tarjetas de cifras; son parte de la línea gráfica del CRM y la skill misma dice
 que «el brief manda». Se quedan salvo que Carlos diga lo contrario.
+
+### Cómo se aplicó (18-nov-2026)
+- 1, 2, 6, 7: `kit/estilos/08-impecable.css`. El kit va en `@layer crm` y las hojas de módulo le ganan, así que las
+  etiquetas con color propio (`.vd-cat`, `.cx-tipo`) mezclan su color con el del texto en su propia regla.
+  Verificado: «Antibióticos» de ≈3.5:1 a ≈5.5:1; en celular táctil los controles miden 40 px.
+- 3: 82 reglas `:hover` de módulos y 24 del kit dentro de `@media (hover: hover)` (las que mezclaban `:hover` con
+  `:focus-visible` se separaron para no perder el foco del teclado).
+- 4: bloques `prefers-reduced-motion` en las 11 hojas (los giros de carga siguen, más lentos).
+- 5: grises y bordes fijos → tokens del kit en Médico-legales y Certificados; **no** se tocó el «papel» (hoja, trazo,
+  sello, PDF, variables `--p-*`) ni las páginas públicas de validación.
+- 8: el panel de Evaluación médica muestra vigencia, médico y empresa como filas con divisor, sin recuadros.
+
+**Rechazado por Carlos (no volver a proponer):** quitar la línea pequeña sobre el título y los bordes de color de las
+tarjetas de cifras: son parte de la línea gráfica.
+
+**Nuevo hallazgo para la próxima ronda (sin aplicar):** en celular, la línea pequeña del encabezado («DOCUMENTOS
+MÉDICOS») pasa por debajo de los botones de la barra; propuesta: recortarla con «…» en su espacio (no se quita).

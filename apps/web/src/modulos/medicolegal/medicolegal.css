@@ -5,7 +5,7 @@
     --dlg-pend: #b45309; --dlg-pend-bg: #fffbeb;
     --dlg-rev: #6d28d9; --dlg-rev-bg: #f5f3ff;
     --dlg-anu: #b91c1c; --dlg-anu-bg: #fef2f2;
-    --dlg-neu: #475569; --dlg-neu-bg: #f1f5f9;
+    --dlg-neu: var(--ck-muted); --dlg-neu-bg: var(--ck-soft);
     --dlg-out: cubic-bezier(.22, 1, .36, 1);
     --dlg-spring: cubic-bezier(.34, 1.56, .64, 1);
 }
@@ -18,7 +18,7 @@
 }
 .dlg-page .is-muted, .dlg-drawer .is-muted, .dlg-nv .is-muted { color: var(--ck-muted); font-weight: 500; }
 /* Pista de scroll de CrmModern (flechas en los bordes) con los colores del tema */
-.dlg-page, .dlg-drawer, .dlg-nv { --crm-sh-bg: var(--ck-bg, #f4f7fb); --crm-sh-btn: var(--ck-card, #fff); --crm-sh-fg: var(--ck-text, #475569); }
+.dlg-page, .dlg-drawer, .dlg-nv { --crm-sh-bg: var(--ck-bg, #f4f7fb); --crm-sh-btn: var(--ck-card, #fff); --crm-sh-fg: var(--ck-text, var(--ck-muted)); }
 .dlg-code { font: 600 .74rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; color: var(--ck-acc); }
 
 /* ── 2 · Encabezado y pulso ─────────────────────────────────── */
@@ -32,7 +32,8 @@
 }
 .dlg-kpi::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--k); opacity: .75; border-radius: 0 3px 3px 0; }
 .dlg-kpi--btn { cursor: pointer; }
-.dlg-kpi--btn:hover, .dlg-kpi--btn:focus-visible { transform: translateY(-2px); box-shadow: var(--ck-sh-hover), var(--ck-hi); border-color: color-mix(in srgb, var(--k) 40%, var(--ck-line)); outline: none; }
+.dlg-kpi--btn:focus-visible { transform: translateY(-2px); box-shadow: var(--ck-sh-hover), var(--ck-hi); border-color: color-mix(in srgb, var(--k) 40%, var(--ck-line)); outline: none; }
+@media (hover: hover) { .dlg-kpi--btn:hover { transform: translateY(-2px); box-shadow: var(--ck-sh-hover), var(--ck-hi); border-color: color-mix(in srgb, var(--k) 40%, var(--ck-line)); outline: none; } }
 .dlg-kpi__ico { position: absolute; top: .85rem; right: .9rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px;
     color: var(--k); background: color-mix(in srgb, var(--k) 12%, transparent); }
 .dlg-kpi > .ck-lbl { display: block; padding-right: 2.4rem; }
@@ -59,12 +60,14 @@
 }
 .dlg-sx[data-l="1"] { --fl: 26px; } .dlg-sx[data-r="1"] { --fr: 26px; }
 .dlg-sx > * { scroll-snap-align: start; flex: none; }
-.dlg-sx:hover, .dlg-sx:focus-within, .dlg-sx.is-moving { scrollbar-color: color-mix(in srgb, var(--ck-acc) 38%, transparent) transparent; }
+.dlg-sx:focus-within, .dlg-sx.is-moving { scrollbar-color: color-mix(in srgb, var(--ck-acc) 38%, transparent) transparent; }
+@media (hover: hover) { .dlg-sx:hover { scrollbar-color: color-mix(in srgb, var(--ck-acc) 38%, transparent) transparent; } }
 .dlg-sx::-webkit-scrollbar { height: 6px; }
 .dlg-sx::-webkit-scrollbar-track { background: transparent; }
 .dlg-sx::-webkit-scrollbar-thumb { background: transparent; border-radius: 99px; transition: background .3s; }
-.dlg-sx:hover::-webkit-scrollbar-thumb, .dlg-sx.is-moving::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ck-acc) 38%, transparent); }
-.dlg-sx::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ck-acc) 62%, transparent); }
+.dlg-sx.is-moving::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ck-acc) 38%, transparent); }
+@media (hover: hover) { .dlg-sx:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ck-acc) 38%, transparent); } }
+@media (hover: hover) { .dlg-sx::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ck-acc) 62%, transparent); } }
 
 /* ── 5 · Filtros y chips ────────────────────────────────────── */
 .dlg-filtros { padding: .8rem .9rem; margin-bottom: 1rem; }
@@ -81,12 +84,13 @@
 /* RONDA 40b · atajos cuando no hay filtros (Este mes, Con procedimiento, Modo paciente, Representante) */
 .dlg-chip--sug { padding: .32rem .7rem; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 600; color: var(--ck-muted); background: transparent;
     border: 1px dashed var(--ck-line); transition: color .2s, border-color .2s, background .2s, transform .2s var(--dlg-out); }
-.dlg-chip--sug:hover { color: var(--ck-acc); border-style: solid; border-color: color-mix(in srgb, var(--ck-acc) 40%, transparent); background: color-mix(in srgb, var(--ck-acc) 7%, transparent); transform: translateY(-1px); }
+@media (hover: hover) { .dlg-chip--sug:hover { color: var(--ck-acc); border-style: solid; border-color: color-mix(in srgb, var(--ck-acc) 40%, transparent); background: color-mix(in srgb, var(--ck-acc) 7%, transparent); transform: translateY(-1px); } }
 .dlg-chip--sug:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 .dlg-chip--sug svg, .dlg-chip--sug svg { width: 14px; height: 14px; }
 .dlg-chip button { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
     background: transparent; color: inherit; transition: background-color .2s; }
-.dlg-chip button:hover, .dlg-chip button:focus-visible { background: color-mix(in srgb, var(--ck-acc) 18%, transparent); outline: none; }
+.dlg-chip button:focus-visible { background: color-mix(in srgb, var(--ck-acc) 18%, transparent); outline: none; }
+@media (hover: hover) { .dlg-chip button:hover { background: color-mix(in srgb, var(--ck-acc) 18%, transparent); outline: none; } }
 @keyframes dlgChipIn { from { opacity: 0; transform: scale(.8); } }
 .dlg-btn-filtros { margin-left: auto; position: relative; }
 .dlg-badge { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; border-radius: 99px; font-size: .7rem; font-weight: 800;
@@ -98,7 +102,8 @@
 .dlg-rangos { display: flex; gap: .35rem; padding-bottom: .3rem; }
 .dlg-rangos button { padding: .35rem .7rem; border-radius: 999px; border: 1px solid var(--ck-line); background: var(--ck-soft); color: var(--ck-muted);
     font: 600 .78rem/1 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; transition: color .2s, border-color .2s, background-color .2s; }
-.dlg-rangos button:hover, .dlg-rangos button:focus-visible { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); outline: none; }
+.dlg-rangos button:focus-visible { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); outline: none; }
+@media (hover: hover) { .dlg-rangos button:hover { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); outline: none; } }
 .dlg-inline { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--ck-muted); }
 .dlg-inline .ck-select { width: auto; min-width: 0; padding-block: .35rem; }
 
@@ -116,8 +121,10 @@
 .dlg-row { position: relative; border-bottom: 1px solid var(--ck-line); cursor: pointer; transition: background-color .2s, box-shadow .25s; outline: none; }
 .dlg-row:last-child { border-bottom: 0; }
 .dlg-row::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px; border-radius: 0 3px 3px 0; background: transparent; transition: background-color .25s, top .3s var(--dlg-out), bottom .3s var(--dlg-out); }
-.dlg-row:hover, .dlg-row:focus-visible { background: color-mix(in srgb, var(--ck-acc) 4%, var(--ck-card)); }
-.dlg-row:hover::before, .dlg-row:focus-visible::before { background: var(--ck-acc); top: 10%; bottom: 10%; }
+.dlg-row:focus-visible { background: color-mix(in srgb, var(--ck-acc) 4%, var(--ck-card)); }
+@media (hover: hover) { .dlg-row:hover { background: color-mix(in srgb, var(--ck-acc) 4%, var(--ck-card)); } }
+.dlg-row:focus-visible::before { background: var(--ck-acc); top: 10%; bottom: 10%; }
+@media (hover: hover) { .dlg-row:hover::before { background: var(--ck-acc); top: 10%; bottom: 10%; } }
 .dlg-row.is-sel { background: color-mix(in srgb, var(--ck-acc) 8%, var(--ck-card)); }
 .dlg-row.is-pend::before { background: color-mix(in srgb, var(--dlg-pend) 60%, transparent); }
 .dlg-chk { display: grid; place-items: center; cursor: pointer; }

@@ -52,3 +52,6 @@
 .dm-ok-lista { display: flex; flex-direction: column; gap: .4rem; text-align: left; }
 .dm-ok { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: 12px; background: color-mix(in srgb, var(--k) 9%, transparent); }
 .dm-ok__sym { font: italic 800 1.2rem Georgia, serif; color: var(--k); min-width: 2rem; text-align: center; } .dm-ok small { display: block; font-family: ui-monospace, monospace; color: #64748b; }
+
+/* Revisión impecable · con «reducir movimiento» aparece sin desplazarse ni rebotar (el estado se sigue viendo) */
+@media (prefers-reduced-motion: reduce) { .dm-sv { animation: none; } }

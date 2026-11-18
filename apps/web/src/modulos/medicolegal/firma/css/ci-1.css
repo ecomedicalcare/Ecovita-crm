@@ -16,12 +16,12 @@
 
 /* ── Variables del módulo ─────────────────────────────────── */
 :root {
-    --consent-bg:            #f1f5f9;
-    --consent-page-bg:       #f1f5f9;
+    --consent-bg:            var(--ck-soft);
+    --consent-page-bg:       var(--ck-soft);
     --consent-card-bg:       #ffffff;
-    --consent-text:          #1e293b;
-    --consent-muted:         #64748b;
-    --consent-border:        #e2e8f0;
+    --consent-text:          var(--ck-text);
+    --consent-muted:         var(--ck-muted);
+    --consent-border:        var(--ck-line);
     --consent-accent:        #0891b2;
     --consent-accent-soft:   #f0f9ff;
     --consent-shadow:        0 2px 12px rgba(0,0,0,.06);
@@ -38,8 +38,8 @@
     --consent-warning-text:  #78350f;
 
     --firma-overlay:         rgba(15, 23, 42, .55);
-    --firma-canvas-bg:       #f8fafc;
-    --firma-canvas-pen:      #1e293b;
+    --firma-canvas-bg:       var(--ck-soft);
+    --firma-canvas-pen:      var(--ck-text);
 }
 
 [data-theme="dark"] {
@@ -133,7 +133,7 @@
     transition: opacity .15s, transform .1s, background-color .15s;
     white-space: nowrap;
 }
-.consent-btn:hover  { opacity: .88; transform: translateY(-1px); }
+@media (hover: hover) { .consent-btn:hover { opacity: .88; transform: translateY(-1px); } }
 .consent-btn:active { transform: translateY(0); }
 
 .consent-btn--primary {
@@ -146,7 +146,7 @@
     border-color: var(--consent-border);
     color: var(--consent-text);
 }
-[data-theme="dark"] .consent-btn--outline:hover { background: rgba(255,255,255,.06); }
+@media (hover: hover) { [data-theme="dark"] .consent-btn--outline:hover { background: rgba(255,255,255,.06); } }
 
 /* ============================================================
    4. CAMPOS DE FORMULARIO (input de confirmación de nombre)

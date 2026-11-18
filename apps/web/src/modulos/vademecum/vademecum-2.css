@@ -70,3 +70,6 @@
   .vd-grid, .vd-grid.is-3, .vd-grid.is-4, .vd-switches, .vd-imp-opts { grid-template-columns: 1fr; } .vd-campo.is-2, .vd-campo.is-prev { grid-column: auto; }
   .vd-imp-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .vd-kv { grid-template-columns: 1fr; }
 }
+
+/* Revisión impecable · con «reducir movimiento» aparece sin desplazarse ni rebotar (el estado se sigue viendo) */
+@media (prefers-reduced-motion: reduce) { .vd-dup { animation: none; } }

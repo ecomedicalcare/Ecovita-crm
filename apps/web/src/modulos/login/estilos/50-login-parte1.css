@@ -212,7 +212,7 @@ html, body { margin: 0; min-height: 100%; }
     width: 100%; height: 56px; padding: 22px 50px 8px 46px; border-radius: 15px; border: 1.5px solid var(--au-line); background: var(--au-field);
     font-family: inherit; font-weight: 600; font-size: .95rem; line-height: 1.2; color: var(--au-ink); outline: none; transition: border-color .2s, background .2s, box-shadow .2s;
 }
-.au-field input:hover { border-color: color-mix(in srgb, var(--au-acc) 35%, var(--au-line)); }
+@media (hover: hover) { .au-field input:hover { border-color: color-mix(in srgb, var(--au-acc) 35%, var(--au-line)); } }
 .au-field input:focus { border-color: var(--au-acc); background: var(--au-field-on); box-shadow: 0 0 0 4px color-mix(in srgb, var(--au-acc) 16%, transparent); }
 .au-field label { position: absolute; left: 46px; top: 18px; font-size: .92rem; color: var(--au-muted); pointer-events: none; transform-origin: left top; transition: transform .2s var(--au-ease), color .2s; }
 .au-field input:focus + label, .au-field input:not(:placeholder-shown) + label { transform: translateY(-10px) scale(.78); font-weight: 700; color: var(--au-acc); }
@@ -221,7 +221,7 @@ html, body { margin: 0; min-height: 100%; }
 .au-field.is-err input { border-color: var(--au-err); box-shadow: 0 0 0 4px color-mix(in srgb, var(--au-err) 12%, transparent); }
 .au-field.is-ok input { border-color: color-mix(in srgb, var(--au-ok) 60%, var(--au-line)); }
 .au-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 12px; border: 0; background: none; color: var(--au-muted); cursor: pointer; display: grid; place-items: center; }
-.au-eye:hover { color: var(--au-ink); background: color-mix(in srgb, var(--au-acc) 8%, transparent); }
+@media (hover: hover) { .au-eye:hover { color: var(--au-ink); background: color-mix(in srgb, var(--au-acc) 8%, transparent); } }
 .au-eye:focus-visible { outline: 2px solid var(--au-acc); }
 .au-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .au-caps { margin: -6px 0 0; display: flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; color: var(--au-warn); }
@@ -233,7 +233,7 @@ html, body { margin: 0; min-height: 100%; }
 .au-check input:checked + span::after { content: ''; width: 9px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
 .au-check input:focus-visible + span { outline: 2px solid var(--au-acc); outline-offset: 2px; }
 .au-link { color: var(--au-acc); font-weight: 700; text-decoration: none; border-radius: 6px; }
-.au-link:hover { text-decoration: underline; }
+@media (hover: hover) { .au-link:hover { text-decoration: underline; } }
 .au-trampa { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .au-fine { margin: 0; text-align: center; font-size: .78rem; color: var(--au-muted); }
 
@@ -270,13 +270,18 @@ html, body { margin: 0; min-height: 100%; }
 @keyframes auGira { to { transform: rotate(360deg); } }
 .au-captcha--ts .au-captcha__caja > div { width: 100%; display: flex; justify-content: center; }
 .au-ts { display: flex; align-items: center; gap: 12px; width: 100%; height: 65px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--au-line); background: var(--au-field-on); color: var(--au-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(8, 20, 40, .06); transition: border-color .2s, transform .15s var(--au-ease); -webkit-tap-highlight-color: transparent; }
-.au-ts:hover { border-color: color-mix(in srgb, var(--au-acc) 55%, var(--au-line)); }
+@media (hover: hover) { .au-ts:hover { border-color: color-mix(in srgb, var(--au-acc) 55%, var(--au-line)); } }
 .au-ts:focus-visible { outline: 2px solid var(--au-acc); outline-offset: 2px; }
 .au-ts:active { transform: scale(.985); }
 .au-ts__caja { position: relative; flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; border: 2px solid #8a99ad; background: var(--au-card-solid); color: var(--au-acc); transition: border-color .2s, transform .25s var(--au-spring); }
 .au-ts__caja .crm-ico { width: 14px; height: 14px; }   /* RONDA 31 · flecha de «Volver a verificar» */
 .au-ts__caja::after { content: ''; position: absolute; inset: -7px; border-radius: 12px; border: 2px solid var(--au-acc); opacity: 0; transform: scale(.8); transition: opacity .2s, transform .25s var(--au-ease); }
-.au-ts:hover .au-ts__caja, .au-ts:focus-visible .au-ts__caja { border-color: var(--au-acc); transform: scale(1.06); }
-.au-ts:hover .au-ts__caja::after, .au-ts:focus-visible .au-ts__caja::after { opacity: .35; transform: none; }
+.au-ts:focus-visible .au-ts__caja { border-color: var(--au-acc); transform: scale(1.06); }
+@media (hover: hover) { .au-ts:hover .au-ts__caja { border-color: var(--au-acc); transform: scale(1.06); } }
+.au-ts:focus-visible .au-ts__caja::after { opacity: .35; transform: none; }
+@media (hover: hover) { .au-ts:hover .au-ts__caja::after { opacity: .35; transform: none; } }
 .au-ts__txt { flex: 1; min-width: 0; font-size: .92rem; font-weight: 700; }
 .au-ts__por { flex: none; display: flex; align-items: center; gap: 6px; font-size: .64rem; font-weight: 600; line-height: 1.25; color: var(--au-muted); }
+
+/* Revisión impecable · con «reducir movimiento» aparece sin desplazarse ni rebotar (el estado se sigue viendo) */
+@media (prefers-reduced-motion: reduce) { .au-blob, .au-cz, .au-cz i, .au-ecg__on, .au-ecg.is-error, .au-ecg__pulse, .au-captcha__estado, .au-captcha.is-falta, .au-captcha--ts.is-ts-activo .au-captcha__caja { animation: none; } .au-captcha.is-falta::after, .au-captcha.is-repetir::after, .au-captcha.is-vencida::after { animation: none; } .au-ts-auto__giro { animation-duration: 1.6s; } }

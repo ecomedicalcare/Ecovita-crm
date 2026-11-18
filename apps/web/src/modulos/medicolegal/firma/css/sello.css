@@ -148,7 +148,7 @@
 /* Botones de la tarjeta: los del crm-kit, con su versión oscura asegurada */
 .dls-btn { min-height: 42px; }
 [data-theme="dark"] .dls-listo .ck-btn--ghost { color: #e2e8f0; border-color: rgba(148,163,184,.3); background: rgba(148,163,184,.08); }
-[data-theme="dark"] .dls-listo .ck-btn--ghost:hover { background: rgba(148,163,184,.16); }
+@media (hover: hover) { [data-theme="dark"] .dls-listo .ck-btn--ghost:hover { background: rgba(148,163,184,.16); } }
 
 @media (max-width: 480px) {
     .dls-listo { align-items: end; padding: .6rem; }

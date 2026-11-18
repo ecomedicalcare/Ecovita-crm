@@ -29,7 +29,8 @@
 .em-hi__meta span { display: inline-flex; align-items: center; gap: .25rem; }
 .em-hi__ok { color: #047857; font-weight: 700; }
 .em-hi__grid { display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .8rem; align-items: stretch; }
-.em-hi__vig, .em-hi__doc { min-width: 0; padding: .55rem .7rem; border-radius: 14px; background: var(--ck-soft); border: 1px solid var(--ck-line); display: flex; flex-direction: column; justify-content: center; }
+.em-hi__vig, .em-hi__doc { min-width: 0; padding: .2rem 0; display: flex; flex-direction: column; justify-content: center; } /* sin cajas dentro de la tarjeta */
+.em-hi__doc { padding-left: .8rem; border-left: 1px solid var(--ck-line); }
 .em-hi__doc b { display: flex; align-items: center; gap: .3rem; font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .em-hi__apt { display: flex; align-items: center; gap: .35rem; margin: .7rem 0 0; font-size: .8rem; text-transform: none; }
 .em-hi__apt b { text-transform: capitalize; }
@@ -87,7 +88,7 @@
 }
 @media (max-width: 640px) {
   .em-hi__pulse { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .em-hi__grid { grid-template-columns: minmax(0, 1fr); }
+  .em-hi__grid { grid-template-columns: minmax(0, 1fr); } .em-hi__doc { padding: .5rem 0 0; border-left: 0; border-top: 1px solid var(--ck-line); }
   .em-nota { grid-template-columns: auto minmax(0, 1fr); } .em-nota__tags { grid-column: 2; justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .em-mapa__d, .em-tl__card, .em-nota { transition: none; } }
