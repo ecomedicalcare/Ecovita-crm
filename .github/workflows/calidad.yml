@@ -30,7 +30,8 @@ jobs:
         run: npm run revisar-rutas
 
       - name: Dependencias (avisos altos o críticos en producción; informativo)
-        run: npm audit --omit=dev --audit-level=high || echo "::warning::npm audit encontró avisos: revisar docs/seguridad.md"
+        run: |
+          npm audit --omit=dev --audit-level=high || echo "::warning::npm audit encontró avisos (ver docs/seguridad.md)"
 
       - name: Tipos (TypeScript)
         run: npm run typecheck
