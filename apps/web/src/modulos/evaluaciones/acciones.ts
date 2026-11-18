@@ -9,11 +9,11 @@ const ROJO = '#dc2626';
 const papeleraToast = (msg: string, papelera: boolean) =>
   toast('ok', msg, papelera ? { accion: { txt: 'Ver papelera', fn: () => abrir(crm.papelera) } } : {});
 
-export async function eliminarUno(e: { id: number; codigo: string }, op: OpcionesEval) {
+export async function eliminarUno(e: { id: number; codigo: string }, papelera: boolean) {
   const r = await confirmar({ title: '¿Eliminar evaluación?', html: `La evaluación <b>${esc(e.codigo || `#${e.id}`)}</b> se enviará a la papelera. Podrás restaurarla desde allí.`,
     icon: 'warning', confirmButtonText: 'Sí, eliminar', confirmButtonColor: ROJO });
   if (!r.isConfirmed) return false;
-  try { await enviar('eliminar', { id: e.id }); papeleraToast('Evaluación enviada a la papelera', op.perm.papelera); return true; }
+  try { await enviar('eliminar', { id: e.id }); papeleraToast('Evaluación enviada a la papelera', papelera); return true; }
   catch (x) { toast('error', (x as Error).message); return false; }
 }
 
@@ -41,16 +41,16 @@ export function menuFila(btn: HTMLElement, e: EvalFila, op: OpcionesEval, histor
   const fin = e.estado === 'finalizado', cons = urlConsentimiento(e, e.paciente.id, op);
   abrirMenu(btn, [
     { ico: 'history', txt: 'Historia del paciente', fn: historia },
-    { ico: 'eye', txt: 'Ver evaluación', href: crm.ver(e.id), target: '_blank' },
-    op.perm.crear && e.estado !== 'anulado' && { ico: 'pencil', txt: 'Editar', href: crm.editar(e.id), target: '_blank' },
+    { ico: 'eye', txt: 'Ver evaluación', href: crm.ver(e.id) },
+    op.perm.crear && e.estado !== 'anulado' && { ico: 'pencil', txt: 'Editar', href: crm.editar(e.id) },
     fin && '-',
     fin && { ico: 'file-text', txt: 'Ver PDF', href: crm.pdf(e.id), target: '_blank' },
     fin && { ico: 'file-down', txt: 'Descargar PDF', href: crm.pdf(e.id, true), target: '_blank' },
-    fin && { ico: 'mail', txt: 'Enviar por correo', href: crm.ver(e.id), target: '_blank' },
+    fin && { ico: 'mail', txt: 'Enviar por correo', href: crm.ver(e.id) },
     fin && '-',
     fin && !!cons && { ico: 'clipboard-list', txt: e.doc_id ? 'Ver consentimiento' : 'Consentimiento informado', href: cons },
     fin && { ico: 'notebook-pen', txt: e.tiene_evolucion ? 'Notas de evolución' : 'Nueva nota de evolución', href: crm.notas(e.id), target: '_blank' },
     op.perm.eliminar && '-',
-    op.perm.eliminar && { ico: 'trash-2', txt: 'Eliminar', danger: true, fn: () => void eliminarUno(e, op).then((ok) => ok && borrado()) },
+    op.perm.eliminar && { ico: 'trash-2', txt: 'Eliminar', danger: true, fn: () => void eliminarUno(e, op.perm.papelera).then((ok) => ok && borrado()) },
   ]);
 }

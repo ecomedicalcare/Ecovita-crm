@@ -33,9 +33,9 @@ export const refrescar = () => { invalidar(`${B}lista`); invalidar(`${B}pulso`);
  * empresas (evaluacion-3) y las notas de evolución (su propio módulo). Se abren en otra pestaña.
  */
 export const crm = {
-  ver: (id: number) => urlCrm(`evaluacion-medica.php?modo=ver&id=${id}`)!,
-  editar: (id: number) => urlCrm(`evaluacion-medica.php?modo=editar&id=${id}`)!,
-  nueva: (pid: number) => urlCrm(`evaluacion-medica.php?paciente_id=${pid}`)!,
+  ver: (id: number) => `/evaluacion_medica/${id}`,
+  editar: (id: number) => `/evaluacion_medica/${id}/editar`,
+  nueva: (pid: number) => `/evaluacion_medica/nueva?paciente_id=${pid}`,
   pdf: (id: number, bajar = false) => urlCrm(`evaluacion-medica-pdf.php?id=${id}${bajar ? '&download=1' : ''}`)!,
   estudios: (id: number) => urlCrm(`evaluacion-medica.php?modo=ver&id=${id}#sec-estudios`)!,
   notas: (id: number, nota?: number) => urlCrm(`nota-evolucion.php?evaluacion_id=${id}${nota ? `&id=${nota}` : ''}`)!,

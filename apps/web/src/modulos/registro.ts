@@ -141,6 +141,10 @@ export const MODULOS: Modulo[] = [
     datos: () => { precargar(ct.CLAVE_OPC, ct.opciones); precargar(ct.CLAVE_PULSO, ct.pulso); },
     Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
   },
+  // Formulario de la evaluación (evaluacion-medica.php): nueva (?paciente_id), ver y editar
+  { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
+  { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id', permiso: 'puede_ver_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
+  { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id/editar', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
   {
     // Evaluación médica (evaluacion_medica.php): pulso, pestañas, filtros, tabla/tarjetas, papelera y la historia del paciente
     clave: 'evaluacion_medica',

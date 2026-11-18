@@ -65,8 +65,8 @@ export function Actual({ e, reciente, volver }: { e: EvalLinea; reciente: EvalLi
 export function Pie({ e, cons, crear }: { e: EvalLinea; cons: string | null; crear: boolean }) {
   const fin = e.estado === 'finalizado';
   return <>
-    <a className="ck-btn ck-btn--primary" href={crm.ver(e.id)} target="_blank" rel="noopener"><Icono n="eye" /> Abrir</a>
-    {crear && e.estado !== 'anulado' && <a className="ck-btn ck-btn--ghost" href={crm.editar(e.id)} target="_blank" rel="noopener"><Icono n="pencil" /> Editar</a>}
+    <Link className="ck-btn ck-btn--primary" to={crm.ver(e.id)}><Icono n="eye" /> Abrir</Link>
+    {crear && e.estado !== 'anulado' && <Link className="ck-btn ck-btn--ghost" to={crm.editar(e.id)}><Icono n="pencil" /> Editar</Link>}
     {fin && <a className="ck-btn ck-btn--ghost" href={crm.pdf(e.id)} target="_blank" rel="noopener"><Icono n="file-text" /> PDF</a>}
     {fin && <a className="ck-btn ck-btn--ghost" href={crm.notas(e.id)} target="_blank" rel="noopener"><Icono n="notebook-pen" /> {e.notas.length ? 'Notas' : 'Nota de evolución'}</a>}
     {fin && cons && <Link className="ck-btn ck-btn--ghost" to={cons}><Icono n="clipboard-list" /> Consentimiento</Link>}

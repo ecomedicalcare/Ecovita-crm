@@ -37,12 +37,12 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - [x] Botón «Nueva evaluación»
 
 ### Formulario (`evaluacion-medica.php`) → evaluacion-2
-- [ ] Modos: nueva (`?paciente_id`), ver y editar; solo lectura real si está finalizada o anulada
-- [ ] Encabezado del paciente con estado y vigencia
-- [ ] Índice de avance por sección (barra de chips en móvil)
-- [ ] Las 15 secciones con todos los campos de `evaluacion-medica-campos.php`, incluido `epi_actividad_fisica`
-- [ ] Guardar borrador, finalizar, vista previa PDF sin guardar, Ctrl+S y aviso de cambios
-- [ ] Ficha de la empresa elegida, médico con firma y sello, vigencia «finaliza → vence»
+- [x] Modos: nueva (`?paciente_id`), ver y editar; solo lectura real si está finalizada o anulada
+- [x] Encabezado del paciente con estado y vigencia
+- [x] Índice de avance por sección (barra de chips en móvil)
+- [x] Las 15 secciones con todos los campos de `evaluacion-medica-campos.php`, incluido `epi_actividad_fisica`
+- [x] Guardar borrador, finalizar, Ctrl+S y aviso de cambios (la vista previa del PDF entra con evaluacion-3)
+- [x] Ficha de la empresa elegida, médico con firma y sello, vigencia «finaliza → vence»
 
 ### PDF, archivos y envíos → evaluacion-3
 - [ ] PDF con los ajustes `eval_pdf_*` (confidencial, firma, sello y su posición) y el texto `eval_tox_normal_texto`
@@ -71,6 +71,18 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - De los estudios solo viaja nombre, tipo y fecha (el CRM mandaba la URL del archivo); el archivo se abrirá por ruta con sesión (evaluacion-3).
 - Las clasificaciones clínicas se calculan en el servidor y los datos clínicos no salen al navegador (igual que el CRM).
 
+## evaluacion-2a · formulario base (hecho)
+- Rutas `/evaluacion_medica/nueva?paciente_id=`, `/evaluacion_medica/:id` (ver) y `/:id/editar`; la lista, el panel y
+  «Nueva evaluación» ya abren el formulario de Ecognia.
+- API `form`, `guardar` (crear/editar con código `EVAL-AAAA-NNNNN` tomado con candado, vigencia como Certificados,
+  completar la ficha de la empresa solo en lo vacío, bitácora) y `firma_medico` (firma y sello incrustados, nunca por ruta).
+- Las 15 secciones con los mismos campos y reglas del CRM (`evValoresDesdePost`): «Sí / Niega» + «Negar los no
+  marcados», vacunas en 3 estados, semáforo de signos, IMC con barra OMS y kg ↔ lbs, examen con hallazgos normales,
+  estudios A–D con «Normal», aptitud, declaración + autorización con una sola firma (pad), médico, empresa y vigencia.
+- Corregido del CRM: el IMC se recalcula en el servidor; la firma del paciente solo acepta una imagen del pad (≤ 400 KB);
+  migración 021 con las columnas que el CRM creaba solo (resultados del panel toxicológico y observación de estudios).
+- Siguen en el CRM hasta evaluacion-3: PDF, vista previa, visor de estudios y nota de evolución.
+
 ## Seguridad (lista de `docs/seguridad.md`)
 - Permiso por ruta y por acción en la API
 - ZIP, correo y PDF masivo en la bitácora
@@ -78,4 +90,4 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Ningún JavaScript en línea en el PDF
 
 ## Avance
-- [x] evaluacion-1 · [ ] evaluacion-2 · [ ] evaluacion-3
+- [x] evaluacion-1 · [~] evaluacion-2 (2a hecho; 2b y 2c en el plan de ampliación) · [ ] evaluacion-3

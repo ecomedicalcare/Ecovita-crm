@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { PacienteBuscaEval } from '@ecovita/shared';
 import { Autocompletar, Boton, Icono, Modal, iniciales, nf } from '@/kit';
-import { abrir, buscarPacientes, crm } from './api';
+import { buscarPacientes, crm } from './api';
 import { colorSexo, documento, nombre } from './util';
 
 /**
  * «Nueva evaluación» (crearPacienteParaEval del CRM): se busca al paciente (o se registra uno nuevo) y se confirma.
- * El formulario se abre en el CRM hasta la ronda evaluacion-2.
+ * Luego se abre el formulario de la evaluación.
  */
 export function ModalNueva({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
   const [pac, setPac] = useState<PacienteBuscaEval | null>(null);
+  const nav = useNavigate();
   useEffect(() => { if (abierto) setPac(null); }, [abierto]);
-  const crear = () => { if (!pac) return; abrir(crm.nueva(pac.id)); onCerrar(); };
+  const crear = () => { if (!pac) return; onCerrar(); nav(crm.nueva(pac.id)); };
   const datos = (p: PacienteBuscaEval) => [p.codigo, documento(p), p.edad != null ? `${p.edad} años` : ''].filter(Boolean).join(' · ');
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Nueva evaluación" icono="stethoscope" subtitulo="Busca al paciente; si no está registrado, regístralo primero."
