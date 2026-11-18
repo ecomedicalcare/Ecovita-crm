@@ -46,6 +46,8 @@ COOKIE_SECURE=false  (true cuando el subdominio tenga HTTPS)
 CORS_ORIGINS=http://<subdominio>
 ```
 
+La lista completa de variables y lo que hay que comprobar al final está en `docs/pendientes-produccion.md`.
+
 Si `/api/health` responde `"motivo":"variables_de_entorno"`, mira `archivos_parecidos_en_la_carpeta`: suele ser el
 archivo sin el punto inicial o con `.txt` al final.
 

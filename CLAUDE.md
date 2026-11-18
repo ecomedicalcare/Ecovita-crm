@@ -55,3 +55,5 @@
 - **Asistente IA (Eco):** al final de todo, según `docs/plan-asistente-ia.md`.
 - **Communication Hub (último módulo):** después de terminar la migración y la IA central, según
   `docs/plan-communication-hub.md` (Eco = ECOMEDICC AI CORE; no se hace una segunda IA ni otra base).
+- **Pendientes de producción:** el `.env` del servidor se configura al final; lo que falta poner y comprobar (APP_URL del QR,
+  logo/firmas/sello en los PDF, CSP con el captcha real…) está en `docs/pendientes-produccion.md`. Agrega ahí lo nuevo.
