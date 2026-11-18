@@ -3,6 +3,8 @@
 > Pedido de Carlos: **es el módulo más importante y se construye al final**, cuando todos los módulos estén migrados (sus
 > herramientas salen de los servicios de cada módulo). Este documento es el esquema de desarrollo: qué hará, cómo se arma,
 > con qué controles y en qué orden. No hay código todavía.
+> Eco es el **ECOMEDICC AI CORE**: después de Eco va el último módulo, Communication Hub (`docs/plan-communication-hub.md`),
+> que le agrega sus herramientas de comunicación, campañas y automatización (Ollama, Redis, BullMQ y un scheduler).
 
 ## 1 · Qué es Eco
 
