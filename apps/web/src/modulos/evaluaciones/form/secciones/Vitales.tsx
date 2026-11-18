@@ -1,4 +1,5 @@
 import { Alternar, Icono } from '@/kit';
+import type { Sugerencia } from '../Hallazgos';
 import { Seccion } from '../Seccion';
 import type { Fe } from '../useFormEval';
 
@@ -36,10 +37,19 @@ function Vital({ f, nivel, ico, label, unidad, campos }: { f: Fe; nivel: Nivel; 
   );
 }
 
+const SEV_NIVEL = { danger: 'severa', warn: 'moderada', info: 'leve', ok: 'leve' } as const;
+/** Lo que el semáforo marca fuera de lo normal, listo para registrarse como hallazgo. */
+function sugerenciasSignos(f: Fe, s: Record<string, Nivel>): Sugerencia[] {
+  const val: Record<string, string> = { pa: `${f.txt('sv_presion_sistolica')}/${f.txt('sv_presion_diastolica')} mmHg`, fc: `${f.txt('sv_fc')} lpm`,
+    fr: `${f.txt('sv_fr')} rpm`, temp: `${f.txt('sv_temperatura')} °C`, spo2: `SpO₂ ${f.txt('sv_spo2')} %` };
+  const nom: Record<string, string> = { pa: 'Presión arterial', fc: 'Frecuencia cardíaca', fr: 'Frecuencia respiratoria', temp: 'Temperatura', spo2: 'Saturación' };
+  return Object.entries(s).filter(([, x]) => x && x[1] !== 'ok').map(([k, x]) => [`${nom[k]}: ${x![0].toLowerCase()} (${val[k]})`, SEV_NIVEL[x![1]]]);
+}
+
 export function Signos({ f }: { f: Fe }) {
   const s = semaforo(f);
   return (
-    <Seccion id="signos" f={f}>
+    <Seccion id="signos" f={f} sugerencias={sugerenciasSignos(f, s)}>
       <div className="ev-vitals">
         <Vital f={f} nivel={s.pa ?? null} ico="heart-pulse" label="Presión arterial" unidad="mmHg" campos={[['sv_presion_sistolica', '120', 50, 300], ['sv_presion_diastolica', '80', 30, 200]]} />
         <Vital f={f} nivel={s.fc ?? null} ico="activity" label="Frec. cardíaca" unidad="lpm" campos={[['sv_fc', '72', 20, 300]]} />
@@ -60,8 +70,9 @@ const clasIMC = (imc: number, edad: number | null): [string, string] => {
 export function Antropo({ f, edad }: { f: Fe; edad: number | null }) {
   const talla = n(f, 'sv_talla'), k = f.unidad === 'lbs' ? 2.20462 : 1, imc = f.imc;
   const [cls, tono] = imc ? clasIMC(imc, edad) : ['—', ''];
+  const sug: Sugerencia[] = imc && tono !== 'ok' ? [[`IMC ${imc.toFixed(1)}: ${cls.toLowerCase()}`, tono === 'danger' ? 'moderada' : 'leve']] : [];
   return (
-    <Seccion id="antropo" f={f}>
+    <Seccion id="antropo" f={f} sugerencias={sug}>
       <div className="ev-antro">
         <div className="ck-field">
           <div className="ev-lblrow"><label className="ck-label" htmlFor="ev_peso">Peso ({f.unidad})</label>
@@ -69,8 +80,7 @@ export function Antropo({ f, edad }: { f: Fe; edad: number | null }) {
           <input id="ev_peso" className="ck-input" type="number" inputMode="decimal" min={1} max={700} step={0.1} placeholder={f.unidad === 'kg' ? '70.0' : '154.3'}
             value={f.txt('sv_peso')} readOnly={f.ro} onChange={(e) => f.poner({ sv_peso: e.target.value })} />
         </div>
-        <div className="ck-field"><label className="ck-label" htmlFor="ev_talla">Talla (cm)</label>
-          <input id="ev_talla" className="ck-input" type="number" inputMode="decimal" min={40} max={250} placeholder="170" value={f.txt('sv_talla')} readOnly={f.ro} onChange={(e) => f.poner({ sv_talla: e.target.value })} /></div>
+        <Talla f={f} />
         <div className="ck-field"><span className="ck-label">IMC (kg/m²)</span><b className="ev-imc__val">{imc ? imc.toFixed(1) : 'Auto'}</b></div>
         <div className="ev-imc">
           <div className="ev-imc__top"><span className="ck-label">Clasificación OMS</span><b className={`ev-imc__cls${tono ? ` is-${tono}` : ''}`}>{cls}</b></div>
@@ -84,5 +94,25 @@ export function Antropo({ f, edad }: { f: Fe; edad: number | null }) {
         <div className="ev-details__b"><b>Fórmulas IMC</b><br />IMC = Peso(kg) / Talla(m)² · P máx = Talla(m)² × 25 · P mín = Talla(m)² × 18.5<br /><br />
           <b>Clasificación OMS (adultos)</b><br />&lt;18.5 Bajo peso · 18.5–24.9 Normal · 25–29.9 Sobrepeso · 30–34.9 Obesidad I · 35–39.9 Obesidad II · ≥40 Obesidad III</div></details>
     </Seccion>
+  );
+}
+
+/** Talla en cm o en pies y pulgadas (se guarda siempre en cm; la unidad elegida queda en la evaluación). */
+function Talla({ f }: { f: Fe }) {
+  const cm = n(f, 'sv_talla'), ft = f.ex.talla_unidad === 'ft';
+  const tot = cm ? cm / 2.54 : 0, pies = cm ? Math.floor(tot / 12) : '', pulg = cm ? Math.round((tot - Math.floor(tot / 12) * 12) * 10) / 10 : '';
+  const deFt = (p: number, i: number) => f.poner({ sv_talla: p || i ? String(Math.round((p * 12 + i) * 2.54 * 10) / 10) : '' });
+  return (
+    <div className="ck-field">
+      <div className="ev-lblrow"><label className="ck-label" htmlFor="ev_talla">Talla ({ft ? 'pies y pulgadas' : 'cm'})</label>
+        <Alternar etiqueta="Unidad de talla" valor={f.ex.talla_unidad} onCambiar={(u) => !f.ro && f.ponerEx('talla_unidad', u as 'cm' | 'ft')} opciones={[{ valor: 'cm', etiqueta: 'cm' }, { valor: 'ft', etiqueta: 'ft·in' }]} /></div>
+      {ft ? <div className="ev-ftin">
+        <input id="ev_talla" className="ck-input" type="number" inputMode="numeric" min={1} max={8} placeholder="5" aria-label="Pies" value={pies} readOnly={f.ro}
+          onChange={(e) => deFt(Number(e.target.value) || 0, Number(pulg) || 0)} /><span>ft</span>
+        <input className="ck-input" type="number" inputMode="decimal" min={0} max={11.9} step={0.5} placeholder="7" aria-label="Pulgadas" value={pulg} readOnly={f.ro}
+          onChange={(e) => deFt(Number(pies) || 0, Number(e.target.value) || 0)} /><span>in</span>
+        {cm && <small className="ev-ftin__cm">= {cm} cm</small>}</div>
+        : <input id="ev_talla" className="ck-input" type="number" inputMode="decimal" min={40} max={250} placeholder="170" value={f.txt('sv_talla')} readOnly={f.ro} onChange={(e) => f.poner({ sv_talla: e.target.value })} />}
+    </div>
   );
 }

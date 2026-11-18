@@ -98,12 +98,13 @@ export function estudiosGrupos(negativo = 'Negativo'): [string, string, [string,
   ];
 }
 
-/** Las 15 secciones: [id, título, ícono] (orden del índice). */
+/** Las 18 secciones: [id, título, ícono] (orden del índice). Quirúrgicos y alergias, laborales y agudeza visual: evaluacion-2a bis. */
 export const SECCIONES_EVAL: readonly [string, string, string][] = [
   ['datos', 'Datos del paciente', 'id-card'], ['motivo', 'Motivo de la solicitud', 'target'], ['personales', 'Antecedentes personales', 'heart-pulse'],
-  ['gineco', 'Gineco-obstétricos', 'baby'], ['familiares', 'Antecedentes familiares', 'users'], ['medicamentos', 'Medicamentos actuales', 'pill'],
-  ['habitos', 'Hábitos y actividad física', 'cigarette'], ['epi', 'Epidemiológicos', 'bug'], ['vacunas', 'Vacunación', 'syringe'],
-  ['signos', 'Signos vitales', 'activity'], ['antropo', 'Antropometría e IMC', 'scale'], ['examen', 'Examen físico', 'stethoscope'],
+  ['quirurgicos', 'Quirúrgicos y alergias', 'scissors'], ['gineco', 'Gineco-obstétricos', 'baby'], ['familiares', 'Antecedentes familiares', 'users'],
+  ['medicamentos', 'Medicamentos actuales', 'pill'], ['habitos', 'Hábitos y actividad física', 'cigarette'], ['epi', 'Epidemiológicos', 'bug'],
+  ['laborales', 'Antecedentes laborales', 'hard-hat'], ['vacunas', 'Vacunación', 'syringe'], ['signos', 'Signos vitales', 'activity'],
+  ['antropo', 'Antropometría e IMC', 'scale'], ['examen', 'Examen físico', 'stethoscope'], ['vision', 'Agudeza visual', 'eye'],
   ['estudios', 'Estudios complementarios', 'flask-conical'], ['obs', 'Conclusión y declaración', 'pen-line'], ['cierre', 'Médico, empresa y vigencia', 'badge-check'],
 ];
 

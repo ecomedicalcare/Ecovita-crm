@@ -1,13 +1,15 @@
-import { ANT_EPI, ANT_FAMILIARES, ANT_HABITOS, ANT_PERSONALES, EXAMEN_EVAL, VACUNAS_EVAL, estudiosGrupos, type MotivoEval, type ValoresEval } from '@ecovita/shared';
+import { ANT_EN_LISTA, ANT_EPI, ANT_FAMILIARES, ANT_HABITOS, ANT_PERSONALES, EXAMEN_EVAL, VACUNAS_EVAL, estudiosGrupos, type ExtraEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
 
 /**
  * Avance por sección (REGLAS de evaluacion-medica-form.js): [hechos, total] o null (no aplica: datos del paciente y
  * estudios sin solicitar). El total del formulario suma todas.
  */
 export type Avance = Record<string, [number, number] | null>;
+/** Personales que se marcan en la pantalla (cirugías y alergias van como lista en «Quirúrgicos y alergias»). */
+export const ANT_PERSONALES_VISTA = ANT_PERSONALES.filter(([c]) => !(ANT_EN_LISTA as readonly string[]).includes(c));
 const ESTUDIOS = estudiosGrupos().flatMap(([, , l]) => l.map(([c]) => c));
 
-export function avance(v: ValoresEval, m: MotivoEval, laboral: boolean, medico: number | null, dias: number): { sec: Avance; pct: number } {
+export function avance(v: ValoresEval, x: ExtraEval, m: MotivoEval, laboral: boolean, medico: number | null, dias: number): { sec: Avance; pct: number } {
   const t = (k: string) => String(v[k] ?? '').trim();
   const si = (k: string) => v[k] === true || v[k] === 1;
   const neg = (k: string) => Object.values({ a: v.ant_negados, b: v.antfam_negados, c: v.epi_negados }).some((l) => String(l ?? '').split(',').includes(k));
@@ -17,7 +19,11 @@ export function avance(v: ValoresEval, m: MotivoEval, laboral: boolean, medico: 
   const sec: Avance = {
     datos: null,
     motivo: m.cat.length ? [m.cat.filter((c) => m.op.some((o) => o.startsWith(c.slice(0, 3))) || (m.txt[c] ?? '').trim()).length, m.cat.length] : [0, 1],
-    personales: ants(ANT_PERSONALES),
+    personales: ants(ANT_PERSONALES_VISTA),
+    quirurgicos: [(x.quirurgicos.ninguno || x.quirurgicos.lista.length ? 1 : 0) + (x.alergias.ninguna || x.alergias.lista.length ? 1 : 0), 2],
+    laborales: [(x.laborales.primer_empleo || x.laborales.puestos.length ? 1 : 0) + (x.laborales.accidentes ? 1 : 0), 2],
+    vision: [(x.vision.od_sc && x.vision.oi_sc ? 1 : 0) + (x.vision.colores ? 1 : 0) + (x.vision.lentes === 'si' ? (x.vision.od_cc && x.vision.oi_cc ? 1 : 0) : 0),
+      x.vision.lentes === 'si' ? 3 : 2],
     gineco: [!si('gineco_aplica') || t('gineco_fum') || t('gineco_menarquia_edad') ? 1 : 0, 1],
     familiares: ants(ANT_FAMILIARES),
     medicamentos: [t('medicamentos_actuales') ? 1 : 0, 1],

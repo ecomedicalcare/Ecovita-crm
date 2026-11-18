@@ -1,5 +1,6 @@
-import { ACTIVIDAD_FISICA, ANT_EPI, ANT_FAMILIARES, ANT_HABITOS, ANT_PERSONALES } from '@ecovita/shared';
-import { Boton, Icono, toast } from '@/kit';
+import { ACTIVIDAD_FISICA, ANT_EPI, ANT_FAMILIARES, ANT_HABITOS } from '@ecovita/shared';
+import { Boton, Icono, confirmar, toast } from '@/kit';
+import { ANT_PERSONALES_VISTA } from '../avance';
 import { Seccion, Texto } from '../Seccion';
 import type { Fe } from '../useFormEval';
 
@@ -34,11 +35,22 @@ const negar = (f: Fe, l: Ant) => () => {
 };
 const BotonNegar = ({ f, l }: { f: Fe; l: Ant }) => (f.ro ? null : <Boton variante="ghost" tamano="sm" icono="check-check" onClick={negar(f, l)}>Negar los no marcados</Boton>);
 
+/** «Ninguno»: niega todos los antecedentes personales (si había alguno en «Sí», pregunta antes). */
+async function ninguno(f: Fe) {
+  const campos = ANT_PERSONALES_VISTA.map(([c]) => c), conSi = campos.filter((c) => f.ant(c).si);
+  if (conSi.length && !(await confirmar({ title: '¿Marcar «Ninguno»?', text: `Se quitarán ${conSi.length} antecedente(s) marcados con «Sí» y su detalle.`, icon: 'warning', confirmButtonText: 'Sí, ninguno' })).isConfirmed) return;
+  const neg = new Set(String(f.v.ant_negados ?? '').split(',').filter(Boolean));
+  const cambio: Record<string, string | boolean> = { ant_otros: '' };
+  for (const c of campos) { neg.add(c); cambio[c] = false; cambio[`${c}_desc`] = ''; }
+  f.poner({ ...cambio, ant_negados: [...neg].join(',') });
+  toast('ok', 'Sin antecedentes personales patológicos');
+}
+
 export function Personales({ f }: { f: Fe }) {
   return (
-    <Seccion id="personales" f={f} extra={<BotonNegar f={f} l={ANT_PERSONALES} />}>
-      <p className="ev-help">Marca <b>Sí</b> (y describe) o <b>Niega</b>. Lo que quede sin marcar se imprime como «sin dato».</p>
-      <Grupo f={f} l={ANT_PERSONALES} />
+    <Seccion id="personales" f={f} extra={!f.ro && <><Boton variante="ghost" tamano="sm" icono="circle-slash" onClick={() => void ninguno(f)}>Ninguno</Boton><BotonNegar f={f} l={ANT_PERSONALES_VISTA} /></>}>
+      <p className="ev-help">Marca <b>Sí</b> (y describe) o <b>Niega</b>. Lo que quede sin marcar se imprime como «sin dato». Cirugías y alergias van en su propia sección.</p>
+      <Grupo f={f} l={ANT_PERSONALES_VISTA} />
       <Texto f={f} c="ant_otros" label="Otros antecedentes relevantes" ph="Describa otros antecedentes no listados..." max={500} area />
     </Seccion>
   );

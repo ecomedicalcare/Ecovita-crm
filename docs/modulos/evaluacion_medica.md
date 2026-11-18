@@ -83,6 +83,26 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
   migración 021 con las columnas que el CRM creaba solo (resultados del panel toxicológico y observación de estudios).
 - Siguen en el CRM hasta evaluacion-3: PDF, vista previa, visor de estudios y nota de evolución.
 
+## evaluacion-2a bis · secciones nuevas del flujo de Carlos (hecho)
+- Ahora son **18 secciones**: se agregan *Quirúrgicos y alergias* (4), *Antecedentes laborales* (10) y *Agudeza visual* (15).
+- **Quirúrgicos y alergias:** una fila por cirugía (procedimiento, año, notas) y por alergia (tipo, agente, reacción,
+  severidad con los mismos catálogos de Historia clínica, para prellenarla en evaluacion-4); «Sin cirugías» / «Niega
+  alergias». El guardado sigue llenando `ant_cirugias` y `ant_alergias_med` (texto y «Niega») para el PDF y los reportes;
+  lo anotado antes como texto se ve como referencia mientras la lista esté vacía.
+- **Antecedentes laborales:** puestos anteriores (puesto, empresa, años y 12 exposiciones a riesgo), «Primer empleo» y
+  «¿Accidentes en trabajos anteriores?» con detalle.
+- **Agudeza visual:** Snellen OD/OI sin y con corrección, lentes, visión de colores (Ishihara), observaciones,
+  interpretación en vivo y atajo «20/20 ambos ojos».
+- **Hallazgos y referidos por sección** (10 secciones clínicas): «Agregar hallazgo» (texto + severidad) y «Referir a
+  especialista» (especialidad sugerida o libre + motivo); **sugerencias de un toque** desde el semáforo de signos, el IMC
+  y la visión; resumen de todo en *Conclusión* con salto a su sección. Quedan con `origen: medico`; el motor automático es evaluacion-2c.
+- Antecedentes personales: botón **«Ninguno»** (niega todos; si había «Sí», pregunta). **Talla en cm o pies y pulgadas**
+  (se guarda en cm; la unidad elegida queda en la evaluación).
+- Base: migración **022** (`quirurgicos`, `alergias`, `laborales`, `vision`, `hallazgos`, `referidos` en jsonb y
+  `sv_talla_unidad`); `limpiarExtraEval` (shared) es la única entrada: solo claves conocidas, largos y cantidades máximas,
+  sin etiquetas HTML.
+- Pendiente para evaluacion-3: que el PDF de Ecognia imprima estos datos (el PDF del CRM no los conoce).
+
 ## Seguridad (lista de `docs/seguridad.md`)
 - Permiso por ruta y por acción en la API
 - ZIP, correo y PDF masivo en la bitácora
@@ -90,4 +110,4 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Ningún JavaScript en línea en el PDF
 
 ## Avance
-- [x] evaluacion-1 · [~] evaluacion-2 (2a hecho; 2b y 2c en el plan de ampliación) · [ ] evaluacion-3
+- [x] evaluacion-1 · [~] evaluacion-2 (2a y 2a bis hechos; 2b y 2c en el plan de ampliación) · [ ] evaluacion-3

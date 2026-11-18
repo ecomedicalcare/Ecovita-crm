@@ -1,4 +1,4 @@
-import type { GuardarEval, RespGuardarEval } from '@ecovita/shared';
+import { COLS_EXTRA_EVAL, limpiarExtraEval, textoAlergias, textoCirugias, type GuardarEval, type RespGuardarEval } from '@ecovita/shared';
 import { tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
@@ -41,6 +41,17 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
   const id = Number(g.id) || 0, estado = g.estado === 'finalizado' ? 'finalizado' : 'borrador';
   const dias = Math.min(3650, Math.max(0, Math.trunc(Number(g.vigencia_dias) || 0)));
   const v = valoresGuardar(g, await cfgBool('eval_aptitud_siempre', false));
+  const ex = limpiarExtraEval(g.extra); // datos ampliados (jsonb): quirúrgicos, alergias, laborales, visión, hallazgos y referidos
+  for (const c of COLS_EXTRA_EVAL) v[c] = JSON.stringify(ex[c]);
+  v.sv_talla_unidad = ex.talla_unidad;
+  // Las casillas de siempre (PDF, reportes) se llenan desde las listas; sin lista ni «Ninguno» se deja lo de antes
+  const neg = new Set(s(v.ant_negados).split(',').filter(Boolean));
+  for (const [col, lista, nada, texto] of [['ant_cirugias', ex.quirurgicos.lista, ex.quirurgicos.ninguno, textoCirugias(ex.quirurgicos.lista)],
+    ['ant_alergias_med', ex.alergias.lista.filter((a) => a.tipo === 'medicamento'), ex.alergias.ninguna, textoAlergias(ex.alergias.lista.filter((a) => a.tipo === 'medicamento'))]] as const) {
+    if (lista.length) { v[col] = true; v[`${col}_desc`] = texto; neg.delete(col); }
+    else if (nada || (col === 'ant_alergias_med' && ex.alergias.lista.length)) { v[col] = false; v[`${col}_desc`] = ''; neg.add(col); }
+  }
+  v.ant_negados = [...neg].join(',');
   const med = Number(g.medico_firma_id) || null, emp = Number(g.empresa_id) || null;
 
   const r = await tx(async (c) => {

@@ -126,5 +126,11 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "021-evaluaciones-campos",
     "sha": "febb00bdabef1489",
     "sql": "-- 021 · Evaluación médica (evaluacion-2): columnas que el CRM crea solo con evAsegurarColumnas() y que la copia\n-- inicial no traía: resultado de cada droga del panel toxicológico y la observación general de estudios.\n-- Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_tox_thc_resultado text;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_tox_coc_resultado text;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_tox_amp_resultado text;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_tox_opi_resultado text;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_tox_pcp_resultado text;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS est_obs text;\n"
+  },
+  {
+    "version": "022",
+    "nombre": "022-evaluaciones-ampliacion",
+    "sha": "2af6267f6bde6644",
+    "sql": "-- 022 · Evaluación médica (evaluacion-2a bis): datos ampliados que pidió Carlos (18-nov-2026). No existen en el CRM PHP:\n-- antecedentes quirúrgicos y alergias como listas, antecedentes laborales (puestos anteriores y accidentes), agudeza\n-- visual, hallazgos y referidos a especialistas por sección, y la unidad en que se tomó la talla (cm o pies/pulgadas;\n-- sv_talla se guarda siempre en cm). La API los valida con limpiarExtraEval (packages/shared/src/evaluacion-extra.ts).\n-- Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS quirurgicos jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS alergias jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS laborales jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS vision jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS hallazgos jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS referidos jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS sv_talla_unidad text;\n"
   }
 ];

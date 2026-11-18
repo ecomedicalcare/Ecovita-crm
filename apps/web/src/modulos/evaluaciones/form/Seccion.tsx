@@ -1,13 +1,19 @@
 import type { ReactNode } from 'react';
-import { SECCIONES_EVAL } from '@ecovita/shared';
+import { SECCIONES_EVAL, SECCIONES_HALLAZGO } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { estadoSec } from './avance';
+import { Hallazgos, type Sugerencia } from './Hallazgos';
 import type { Fe } from './useFormEval';
 
-/** Una sección del formulario (titSec del CRM): número, ícono, título, estado de avance y herramientas a la derecha. */
+/**
+ * Una sección del formulario (titSec del CRM): número, ícono, título, estado de avance y herramientas a la derecha.
+ * Las secciones clínicas terminan con sus hallazgos y referidos (con las sugerencias que pase cada una).
+ */
 const NUM = Object.fromEntries(SECCIONES_EVAL.map(([id], i) => [id, i]));
 
-export function Seccion({ id, f, extra, children }: { id: string; f: Fe; extra?: ReactNode; children: ReactNode }) {
+const CON_HZ: readonly string[] = SECCIONES_HALLAZGO;
+
+export function Seccion({ id, f, extra, sugerencias, children }: { id: string; f: Fe; extra?: ReactNode; sugerencias?: Sugerencia[]; children: ReactNode }) {
   const i = NUM[id] ?? 0, [, titulo, ico] = SECCIONES_EVAL[i]!;
   const [cls, txt] = estadoSec(f.prog.sec[id], id);
   return (
@@ -20,6 +26,7 @@ export function Seccion({ id, f, extra, children }: { id: string; f: Fe; extra?:
         {extra && <div className="ev-sec__tools">{extra}</div>}
       </header>
       {children}
+      {CON_HZ.includes(id) && <Hallazgos f={f} sec={id} sugerencias={sugerencias} />}
     </section>
   );
 }

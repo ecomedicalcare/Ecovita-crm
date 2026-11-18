@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { APTITUD_EVAL, type FormEval } from '@ecovita/shared';
 import { Boton, Icono, Modal, confirmar, toast } from '@/kit';
 import { usePad } from '../../../medicolegal/firma/usePad';
+import { ResumenHallazgos } from '../Hallazgos';
 import { Seccion, Texto } from '../Seccion';
 import type { Fe } from '../useFormEval';
 
@@ -38,6 +39,7 @@ export function Conclusion({ f, d }: { f: Fe; d: FormEval }) {
   const aut = (c: string, on: boolean) => f.poner(c === 'aut_no_autoriza' ? { aut_no_autoriza: on, ...(on && { aut_estudios: false, aut_aptitud: false }) } : { [c]: on, ...(on && { aut_no_autoriza: false }) });
   return (
     <Seccion id="obs" f={f}>
+      <ResumenHallazgos f={f} />
       <Texto f={f} c="observaciones_medicas" label="Observaciones médicas" ph="Conclusiones, diagnóstico, recomendaciones..." max={2000} area rows={4} />
       <Texto f={f} c="impresion_clinica" label="Impresión clínica" ph="Ej: Paciente clínicamente sano al momento de la evaluación." max={500} />
       {verApt && <div className="ev-apt">
