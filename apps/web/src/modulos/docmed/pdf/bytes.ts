@@ -22,13 +22,13 @@ function comoDataUrl(url: string, base: string): Promise<string | null> {
 }
 
 /** Cambia las imágenes del CRM por su contenido (data:) para que el lienzo pueda copiarlas. */
-async function incrustar(html: string, base: string) {
+export async function incrustar(html: string, base: string) {
   const urls = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]!).filter((u) => u.startsWith(`${CRM_PUBLICO_URL}/`)))];
   const datos = await Promise.all(urls.map((u) => comoDataUrl(u, base)));
   return urls.reduce((h, u, i) => h.replaceAll(`src="${u}"`, datos[i] ? `src="${datos[i]}"` : 'src="" data-sin="1"'), html);
 }
 
-const esperarImagenes = (doc: Document) => Promise.all([...doc.images].map((im) => (im.complete ? null : new Promise((r) => { im.onload = r; im.onerror = r; }))));
+export const esperarImagenes = (doc: Document) => Promise.all([...doc.images].map((im) => (im.complete ? null : new Promise((r) => { im.onload = r; im.onerror = r; }))));
 
 /** Bytes del PDF de uno o varios documentos (una página por hoja, como el impreso). */
 export async function pdfBytes(docs: PdfDoc[]): Promise<Uint8Array> {

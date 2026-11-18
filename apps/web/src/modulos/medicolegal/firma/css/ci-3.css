@@ -1,0 +1,112 @@
+/* consentimiento_informado.css (3 de 3) — responsive, impresión y modo oscuro */
+/* ============================================================
+   9. RESPONSIVE — presets de Chrome DevTools
+   ============================================================ */
+
+/* ── Móviles pequeños (320–479px): Galaxy Fold, Moto G, iPhone SE ── */
+@media (max-width: 479px) {
+    .consent-page { padding: 1rem .6rem 2rem; }
+    .doc-paper { padding: 1.1rem .9rem; font-size: 9.5pt; }
+    .consent-header { flex-direction: column; text-align: center; gap: .5rem; }
+    .consent-toolbar__title { font-size: 1.1rem; }
+    .consent-toolbar__actions { width: 100%; }
+    .consent-btn { flex: 1; justify-content: center; }
+    .consent-table th { width: 44%; }
+    .firma-modal { border-radius: 14px 14px 0 0; }
+    .firma-modal-overlay { align-items: flex-end; padding: 0; }
+    .firma-canvas { height: 165px; }
+    .doc-firma-section { padding: 1.1rem 1.1rem; }
+}
+
+/* ── Móviles grandes (480–599px): iPhone 12/13/14, Pixel 7 ── */
+@media (min-width: 480px) and (max-width: 599px) {
+    .consent-page { padding: 1.25rem .85rem 2.5rem; }
+    .doc-paper { padding: 1.5rem 1.25rem; }
+    .consent-header { flex-direction: column; text-align: center; gap: .6rem; }
+    .firma-canvas { height: 180px; }
+}
+
+/* ── Tablets portrait (600–767px) ── */
+@media (min-width: 600px) and (max-width: 767px) {
+    .consent-page { padding: 1.5rem 1.25rem 2.5rem; }
+    .doc-paper { padding: 1.75rem 1.5rem; }
+    .firma-canvas { height: 195px; }
+}
+
+/* ── Tablets estándar (768–911px): iPad Mini, iPad ── */
+@media (min-width: 768px) and (max-width: 911px) {
+    .consent-container { max-width: 92%; }
+    .doc-paper { padding: 2rem 2rem; }
+    .doc-firma-section { padding: 1.4rem 1.75rem; }
+    .firma-modal { max-width: 620px; }
+}
+
+/* ── Tablets grandes (912–1023px): Surface Pro/Duo, iPad Air ── */
+@media (min-width: 912px) and (max-width: 1023px) {
+    .consent-container { max-width: 820px; }
+    .doc-paper { padding: 2.25rem 2.5rem; }
+    .firma-modal { max-width: 660px; }
+}
+
+/* ── Tablets landscape / laptops pequeños (1024–1279px): iPad Pro ── */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .consent-container { max-width: 900px; }
+}
+
+/* ── Escritorio grande (1440px+) ── */
+@media (min-width: 1440px) {
+    .doc-paper { padding: 3rem 3.5rem; }
+}
+
+/* ── Orientación landscape en móviles (altura reducida) ── */
+@media (max-height: 500px) and (orientation: landscape) {
+    .consent-page { padding: .75rem .75rem 1.5rem; }
+    .firma-modal__body { padding: .75rem; gap: .5rem; }
+    .firma-canvas { height: 130px; }
+    .firma-modal-overlay { align-items: center; }
+}
+
+/* ============================================================
+   10. IMPRESIÓN (siempre claro, sin importar el tema activo)
+   ============================================================ */
+@media print {
+    .consent-page { padding: 0; background: #fff !important; }
+    .doc-paper {
+        background: #ffffff !important;
+        color: #1e293b !important;
+        box-shadow: none !important;
+        border-color: #e2e8f0 !important;
+    }
+    .consent-table th { background: #f8fafc !important; }
+    .doc-firma-section,
+    .consent-toolbar,
+    .crm-layout > *:not(.crm-main-content),
+    #modalFirmaPaciente { display: none !important; }
+}
+
+/* ============================================================
+   11. LEGIBILIDAD FORZADA EN MODO OSCURO
+   Las plantillas guardadas en BD traen estilos inline fijos
+   (ej: color:#0f172a) pensados para fondo claro. Este bloque
+   los sobrescribe cuando el tema activo es oscuro.
+   ============================================================ */
+[data-theme="dark"] .doc-paper,
+[data-theme="dark"] .doc-paper * {
+    color: var(--consent-text) !important;
+}
+[data-theme="dark"] .doc-paper .consent-subtitle,
+[data-theme="dark"] .doc-paper .consent-clinica-slogan,
+[data-theme="dark"] .doc-paper .consent-clinica-linea,
+[data-theme="dark"] .doc-paper .consent-clinica-dir,
+[data-theme="dark"] .doc-paper .consent-firma-sub,
+[data-theme="dark"] .doc-paper .consent-footer {
+    color: var(--consent-muted) !important;
+}
+[data-theme="dark"] .doc-paper .consent-table th {
+    background: var(--consent-accent-soft) !important;
+}
+[data-theme="dark"] .doc-paper .consent-table,
+[data-theme="dark"] .doc-paper .consent-table th,
+[data-theme="dark"] .doc-paper .consent-table td {
+    border-color: var(--consent-border) !important;
+}

@@ -1,0 +1,173 @@
+/* =====================================================================
+   documentos_legales_sello.css — RONDA 40c · NUEVO
+   Sello de la clínica estampado, marcas «Firmado ✓», timbre de goma
+   (VÁLIDO / ALTERADO / REVOCADO / ANULADO), huella que rueda y la
+   tarjeta final «Firmado y sellado». Claro y oscuro.
+   Lo cargan consentimiento_informado.php y documentos_legales_plantillas.php.
+   ===================================================================== */
+:root {
+    --dls-ok: #059669;   --dls-ok-bg: #ecfdf5;
+    --dls-alt: #dc2626;  --dls-alt-bg: #fef2f2;
+    --dls-rev: #6d28d9;  --dls-rev-bg: #f5f3ff;
+    --dls-pend: #b45309; --dls-pend-bg: #fffbeb;
+    --dls-tinta: #1d4ed8;
+    --dls-acc: var(--ck-acc, #4f46e5);
+    --dls-card: #ffffff; --dls-line: #e2e8f0; --dls-txt: #0f172a; --dls-muted: #64748b; --dls-soft: #f8fafc;
+    --dls-spring: cubic-bezier(.3, 1.45, .5, 1);
+    --dls-out: cubic-bezier(.22, 1, .36, 1);
+    /* grano de tinta, como un timbre de goma */
+    --dls-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] {
+    --dls-ok: #34d399;   --dls-ok-bg: rgba(16,185,129,.14);
+    --dls-alt: #f87171;  --dls-alt-bg: rgba(239,68,68,.14);
+    --dls-rev: #c4b5fd;  --dls-rev-bg: rgba(139,92,246,.16);
+    --dls-pend: #fbbf24; --dls-pend-bg: rgba(245,158,11,.14);
+    --dls-tinta: #93c5fd;
+    --dls-card: #111827; --dls-line: rgba(148,163,184,.2); --dls-txt: #f1f5f9; --dls-muted: #94a3b8; --dls-soft: rgba(148,163,184,.08);
+}
+
+/* ── 1 · El sello ───────────────────────────────────────────────────── */
+/* :where() → sin especificidad: el sello del papel (.dlp-sello) sigue con su posición absoluta */
+:where(.dls-sello) { position: relative; }
+.dls-sello img, .dls-sello .dls-sello__svg { transform-origin: 50% 50%; -webkit-mask: var(--dls-grano); mask: var(--dls-grano); -webkit-mask-size: 160px; mask-size: 160px; }
+.dls-sello__svg { width: 100%; aspect-ratio: 1; color: var(--dls-tinta); }
+.dls-sello__svg svg { display: block; width: 100%; height: 100%; }
+.dls-sello__hint { display: none; }
+
+/* En espera: un círculo punteado que late, con la indicación */
+.dls-sello.is-espera img, .dls-sello.is-espera .dls-sello__svg { opacity: 0; transform: scale(1.4) rotate(-14deg); }
+.dls-sello.is-espera::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--dls-acc) 45%, transparent);
+    background: color-mix(in srgb, var(--dls-acc) 4%, transparent); animation: dlsLate 2.6s ease-in-out infinite; }
+.dls-sello.is-espera .dls-sello__hint { display: grid; place-items: center; position: absolute; inset: 16%; text-align: center; font: 700 .56rem/1.25 system-ui, sans-serif;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--dls-acc); opacity: .75; rotate: 9deg; }
+
+/* Puesto: cae grande y girado, se asienta con rebote */
+.dls-sello.is-puesto img, .dls-sello.is-puesto .dls-sello__svg { animation: dlsSella .62s var(--dls-spring) both; }
+.dls-sello.is-tinta::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--dls-tinta) 45%, transparent); animation: dlsOnda .8s var(--dls-out) forwards; }
+.dls-sello.is-quita img, .dls-sello.is-quita .dls-sello__svg { animation: dlsQuita .32s var(--dls-out) forwards; }
+@keyframes dlsSella {
+    0%   { opacity: 0; transform: translateY(-26px) scale(1.75) rotate(-20deg); filter: blur(2px); }
+    45%  { opacity: 1; filter: blur(0); }
+    62%  { transform: translateY(0) scale(.94) rotate(-4deg); }
+    80%  { transform: scale(1.03) rotate(-1deg); }
+    100% { opacity: 1; transform: none; }
+}
+@keyframes dlsQuita { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px) scale(1.12) rotate(-10deg); } }
+@keyframes dlsOnda { to { box-shadow: 0 0 0 18px transparent; } }
+@keyframes dlsLate { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* ── 2 · Firma lista: esquinas y «Firmado ✓» ────────────────────────── */
+.dls-esq { position: absolute; left: 0; top: 0; width: 14px; height: 14px; z-index: 3; pointer-events: none; border: 0 solid var(--dls-ok); opacity: .9;
+    transition: transform .5s var(--dls-spring), opacity .45s ease; }
+.dls-e0 { border-top-width: 2.5px; border-left-width: 2.5px; border-top-left-radius: 4px; }
+.dls-e1 { border-top-width: 2.5px; border-right-width: 2.5px; border-top-right-radius: 4px; }
+.dls-e2 { border-bottom-width: 2.5px; border-left-width: 2.5px; border-bottom-left-radius: 4px; }
+.dls-e3 { border-bottom-width: 2.5px; border-right-width: 2.5px; border-bottom-right-radius: 4px; }
+.dls-esq.is-va { opacity: 0; }
+.dls-firmado { position: absolute; top: .45rem; right: .5rem; z-index: 2; display: inline-flex; align-items: center; gap: .25rem; padding: .16rem .5rem .16rem .36rem;
+    border-radius: 7px; border: 1.5px solid var(--dls-ok); color: var(--dls-ok); background: color-mix(in srgb, var(--dls-ok-bg) 85%, transparent);
+    font: 800 .6rem/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; pointer-events: none;
+    -webkit-mask: var(--dls-grano); mask: var(--dls-grano); -webkit-mask-size: 120px; mask-size: 120px;
+    opacity: 0; transform: rotate(-6deg) scale(1.5); }
+.dls-firmado svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
+.dls-firmado.is-on { animation: dlsTag .5s var(--dls-spring) forwards; }
+.dls-firmado.is-on svg { animation: dlsTraza .35s .25s var(--dls-out) forwards; }
+.dls-firmado.is-quieto { animation: none; opacity: 1; transform: rotate(-6deg); }
+/* dentro del recuadro de la firma (que es claro también en modo oscuro): colores del tema claro */
+.dlp-firma__trazo { position: relative; }
+.dls-verif .dls-timbre { margin-top: .5rem; }
+.dlp-firma__trazo .dls-firmado { top: .3rem; right: .35rem; --dls-ok: #059669; --dls-ok-bg: #ecfdf5; }
+.dls-firmado.is-quieto svg { animation: none; stroke-dashoffset: 0; }
+@keyframes dlsTag { 0% { opacity: 0; transform: rotate(-12deg) scale(1.55); } 50% { opacity: 1; } 100% { opacity: 1; transform: rotate(-6deg) scale(1); } }
+@keyframes dlsTraza { to { stroke-dashoffset: 0; } }
+
+/* ── 3 · Timbre de goma ─────────────────────────────────────────────── */
+.dls-timbre { --c: var(--dls-ok); display: inline-grid; justify-items: center; gap: 2px; padding: .4rem .8rem .35rem; border-radius: 10px; color: var(--c);
+    border: 2.5px solid var(--c); box-shadow: inset 0 0 0 2px var(--dls-card), inset 0 0 0 3.5px var(--c);
+    -webkit-mask: var(--dls-grano); mask: var(--dls-grano); -webkit-mask-size: 140px; mask-size: 140px;
+    opacity: 0; transform: rotate(-8deg) scale(1.5); pointer-events: none; }
+.dls-timbre--alt  { --c: var(--dls-alt); }
+.dls-timbre--rev  { --c: var(--dls-rev); }
+.dls-timbre--anu  { --c: var(--dls-alt); }
+.dls-timbre--pend { --c: var(--dls-pend); }
+.dls-timbre--listo { --c: var(--dls-acc); }
+.dls-timbre__sup { display: inline-flex; align-items: center; gap: .3rem; font: 900 .95rem/1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.dls-timbre__sup svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
+.dls-timbre__cod { font: 700 .66rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .16em; }
+.dls-timbre.is-puesto { animation: dlsTimbre .55s var(--dls-spring) forwards; }
+.dls-timbre.is-puesto .dls-timbre__sup svg { animation: dlsTraza .4s .3s var(--dls-out) forwards; }
+@keyframes dlsTimbre { 0% { opacity: 0; transform: rotate(-15deg) scale(1.6); } 45% { opacity: 1; } 100% { opacity: 1; transform: rotate(-8deg) scale(1); } }
+
+/* ── 4 · Huella en grupos ───────────────────────────────────────────── */
+.dls-huella { display: grid; gap: .45rem; justify-items: center; }
+.dls-huella small { display: inline-flex; align-items: center; gap: .35rem; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dls-muted); }
+.dls-huella__ico { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: #fff; background: var(--dls-ok); }
+.dls-huella__ico svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.dls-huella__g { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+.dls-huella__g b { min-width: 3.6em; padding: .32rem .45rem; border-radius: 8px; text-align: center; border: 1px solid var(--dls-line); background: var(--dls-soft);
+    font: 700 .86rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .1em; color: var(--dls-txt); font-variant-numeric: tabular-nums; }
+
+/* ── 5 · Tarjeta final «Firmado y sellado» ──────────────────────────── */
+.dls-listo { position: fixed; inset: 0; z-index: 1070; display: grid; place-items: center; padding: 1rem; background: rgba(15,23,42,.55);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .25s ease; }
+.dls-listo.is-on { opacity: 1; }
+.dls-listo__card { width: min(460px, 100%); max-height: calc(100dvh - 2rem); overflow: auto; padding: 1.4rem 1.4rem 1.2rem; border-radius: 22px; text-align: center;
+    color: var(--dls-txt); background: var(--dls-card); border: 1px solid var(--dls-line); box-shadow: 0 30px 70px -30px rgba(2,6,23,.55);
+    transform: translateY(14px) scale(.98); transition: transform .4s var(--dls-out); }
+.dls-listo.is-on .dls-listo__card { transform: none; }
+.dls-listo__card h2 { margin: .9rem 0 .25rem; font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; }
+.dls-listo__card > p { margin: 0 0 1rem; font-size: .86rem; line-height: 1.5; color: var(--dls-muted); }
+.dls-listo__aviso { margin: .9rem 0 0 !important; padding: .55rem .75rem; border-radius: 10px; font-size: .78rem !important; color: var(--dls-pend) !important; background: var(--dls-pend-bg); }
+/* la mini hoja: siempre clara, como el papel */
+.dls-listo__hoja { position: relative; width: min(300px, 86%); aspect-ratio: 1 / .78; margin: 0 auto; padding: 1rem 1.1rem; border-radius: 12px; text-align: left;
+    background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 16px 30px -18px rgba(15,23,42,.35); }
+.dls-listo__l { display: block; height: 6px; margin-bottom: 7px; border-radius: 4px; background: #e2e8f0; }
+.dls-listo__l.is-t { width: 55%; height: 9px; margin-bottom: 11px; background: #cbd5e1; }
+.dls-listo__l.is-c { width: 70%; }
+.dls-listo__firmas { position: absolute; left: 1rem; right: 1rem; bottom: .9rem; display: flex; justify-content: space-around; gap: .5rem; }
+.dls-listo__firmas > span { flex: 0 1 30%; }
+.dls-listo__firmas span { display: grid; gap: 3px; justify-items: center; }
+.dls-listo__firmas i { display: block; width: 100%; height: 18px; border-bottom: 1.5px solid #334155;
+    background: no-repeat center bottom 2px / 80% 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 14'%3E%3Cpath d='M2 10c6-9 9-9 11-2s4 6 8-2 6-6 8 1 5 5 9-3 6-5 9 1 6 4 10-2 6-3 9 2' fill='none' stroke='%231e293b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    clip-path: inset(0 100% 0 0); }
+.dls-listo__firmas small { font-size: .52rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+.dls-listo__hoja.is-firmas .dls-listo__firmas i { animation: dlsDibuja .5s var(--dls-out) forwards; }
+.dls-listo__hoja.is-firmas .dls-listo__firmas span:nth-child(2) i { animation-delay: .15s; }
+.dls-listo__hoja.is-firmas .dls-listo__firmas span:nth-child(3) i { animation-delay: .3s; }
+@keyframes dlsDibuja { to { clip-path: inset(0 0 0 0); } }
+.dls-sello--hoja { position: absolute; right: 8%; top: 18%; width: 38%; aspect-ratio: 1; display: grid; place-items: center; }
+.dls-sello--hoja img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; rotate: -9deg; }
+.dls-sello--hoja .dls-sello__svg { --dls-tinta: #1d4ed8; rotate: -9deg; }
+.dls-sello--hoja .dls-sello__hint { display: none !important; }
+.dls-listo__timbre { position: absolute; left: 7%; top: 36%; --dls-card: #fff; }
+.dls-listo__timbre .dls-timbre { --dls-ok: #059669; }
+.dls-listo__acts { display: flex; gap: .55rem; justify-content: center; flex-wrap: wrap; margin-top: 1.1rem; }
+
+/* Botones de la tarjeta: los del crm-kit, con su versión oscura asegurada */
+.dls-btn { min-height: 42px; }
+[data-theme="dark"] .dls-listo .ck-btn--ghost { color: #e2e8f0; border-color: rgba(148,163,184,.3); background: rgba(148,163,184,.08); }
+[data-theme="dark"] .dls-listo .ck-btn--ghost:hover { background: rgba(148,163,184,.16); }
+
+@media (max-width: 480px) {
+    .dls-listo { align-items: end; padding: .6rem; }
+    .dls-listo__card { border-radius: 20px 20px 16px 16px; padding: 1.1rem 1rem 1rem; }
+    .dls-listo__acts .ck-btn { flex: 1; justify-content: center; }
+}
+
+/* ── 6 · Movimiento reducido ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .dls-sello.is-puesto img, .dls-sello.is-puesto .dls-sello__svg, .dls-sello.is-quita img, .dls-sello.is-quita .dls-sello__svg,
+    .dls-sello.is-tinta::after, .dls-sello.is-espera::before, .dls-firmado.is-on, .dls-timbre.is-puesto { animation: none !important; opacity: 1; }
+    .dls-sello.is-puesto img, .dls-sello.is-puesto .dls-sello__svg { transform: none; }
+    .dls-firmado.is-on { transform: rotate(-6deg); }
+    .dls-timbre.is-puesto { transform: rotate(-8deg); }
+    .dls-firmado svg, .dls-timbre__sup svg { stroke-dashoffset: 0; animation: none !important; }
+    .dls-listo__firmas i { clip-path: none; animation: none !important; }
+    .dls-listo, .dls-listo__card { transition: none; }
+}
+@media print {
+    .dls-sello.is-espera::before, .dls-sello__hint, .dls-esq { display: none !important; }
+    .dls-sello img, .dls-sello .dls-sello__svg, .dls-firmado, .dls-timbre { animation: none !important; opacity: 1 !important; }
+}

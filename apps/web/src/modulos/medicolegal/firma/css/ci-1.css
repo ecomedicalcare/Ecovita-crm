@@ -1,0 +1,299 @@
+/* consentimiento_informado.css (1 de 3) — papel, ficha y firmas del documento legal */
+/* ============================================================
+   CONSENTIMIENTO INFORMADO — assets/css/components/consentimiento_informado.css
+   Ecomedicc CRM  ·  Prefijo: .consent- / .doc- / .firma-
+   ────────────────────────────────────────────────────────────
+   100% independiente — NO depende de pacs.css ni de ningún
+   otro componente. Incluye: layout de página, toolbar, botones,
+   campos de formulario, papel del documento, sección de firma
+   digital (trigger + preview) y modal de firma (canvas).
+   Full dark mode vía [data-theme="dark"].
+   Responsive optimizado para los presets de Chrome DevTools:
+   móviles (320–480px), tablets (600–1024px: iPad Mini/Air/Pro,
+   Surface Pro/Duo) y escritorio (1025px+).
+   Incluir en: consentimiento_informado.php
+   ============================================================ */
+
+/* ── Variables del módulo ─────────────────────────────────── */
+:root {
+    --consent-bg:            #f1f5f9;
+    --consent-page-bg:       #f1f5f9;
+    --consent-card-bg:       #ffffff;
+    --consent-text:          #1e293b;
+    --consent-muted:         #64748b;
+    --consent-border:        #e2e8f0;
+    --consent-accent:        #0891b2;
+    --consent-accent-soft:   #f0f9ff;
+    --consent-shadow:        0 2px 12px rgba(0,0,0,.06);
+    --consent-shadow-lg:     0 20px 60px rgba(0,0,0,.18), 0 4px 16px rgba(0,0,0,.1);
+    --consent-radius:        12px;
+
+    --consent-success:       #059669;
+    --consent-success-soft:  #f0fdf4;
+    --consent-success-border:#a7f3d0;
+    --consent-danger:        #dc2626;
+    --consent-danger-soft:   #fef2f2;
+    --consent-warning-soft:  #fef9c3;
+    --consent-warning-border:#fde047;
+    --consent-warning-text:  #78350f;
+
+    --firma-overlay:         rgba(15, 23, 42, .55);
+    --firma-canvas-bg:       #f8fafc;
+    --firma-canvas-pen:      #1e293b;
+}
+
+[data-theme="dark"] {
+    --consent-bg:            #0b1220;
+    --consent-page-bg:       #0b1220;
+    --consent-card-bg:       #1e293b;
+    --consent-text:          #e2e8f0;
+    --consent-muted:         #94a3b8;
+    --consent-border:        #334155;
+    --consent-accent:        #22d3ee;
+    --consent-accent-soft:   #0f172a;
+    --consent-shadow:        0 2px 16px rgba(0,0,0,.45);
+    --consent-shadow-lg:     0 20px 60px rgba(0,0,0,.6), 0 4px 16px rgba(0,0,0,.35);
+
+    --consent-success:       #34d399;
+    --consent-success-soft:  #052e21;
+    --consent-success-border:#0d6b4f;
+    --consent-danger:        #f87171;
+    --consent-danger-soft:   #2d0a0a;
+    --consent-warning-soft:  #2d2408;
+    --consent-warning-border:#78350f;
+    --consent-warning-text:  #fde68a;
+
+    --firma-overlay:         rgba(0, 0, 0, .7);
+    --firma-canvas-bg:       #0f172a;
+    --firma-canvas-pen:      #e2e8f0;
+}
+
+/* ============================================================
+   1. LAYOUT DE PÁGINA
+   ============================================================ */
+.consent-page {
+    background: var(--consent-page-bg);
+    min-height: calc(100vh - 60px);
+    padding: 1.5rem 1rem 3rem;
+    transition: background-color .2s;
+}
+
+.consent-container {
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* ============================================================
+   2. TOOLBAR (título + acciones)
+   ============================================================ */
+.consent-toolbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.consent-toolbar__title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--consent-text);
+    margin: 0 0 .3rem;
+    line-height: 1.25;
+}
+
+.consent-toolbar__sub {
+    font-size: .88rem;
+    color: var(--consent-muted);
+    margin: 0;
+}
+
+.consent-toolbar__actions {
+    display: flex;
+    gap: .6rem;
+    flex-wrap: wrap;
+}
+
+/* ============================================================
+   3. BOTONES
+   ============================================================ */
+.consent-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .6rem 1.15rem;
+    border-radius: 9px;
+    font-size: .85rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s, background-color .15s;
+    white-space: nowrap;
+}
+.consent-btn:hover  { opacity: .88; transform: translateY(-1px); }
+.consent-btn:active { transform: translateY(0); }
+
+.consent-btn--primary {
+    background: var(--consent-accent);
+    color: #ffffff;
+}
+
+.consent-btn--outline {
+    background: transparent;
+    border-color: var(--consent-border);
+    color: var(--consent-text);
+}
+[data-theme="dark"] .consent-btn--outline:hover { background: rgba(255,255,255,.06); }
+
+/* ============================================================
+   4. CAMPOS DE FORMULARIO (input de confirmación de nombre)
+   ============================================================ */
+.consent-field {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+.consent-field label {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--consent-muted);
+}
+.consent-field input {
+    padding: .65rem .85rem;
+    border: 1.5px solid var(--consent-border);
+    border-radius: 8px;
+    font-size: .92rem;
+    background: var(--consent-card-bg);
+    color: var(--consent-text);
+    transition: border-color .15s, box-shadow .15s;
+}
+.consent-field input:focus {
+    outline: none;
+    border-color: var(--consent-accent);
+    box-shadow: 0 0 0 3px rgba(8,145,178,.15);
+}
+[data-theme="dark"] .consent-field input:focus { box-shadow: 0 0 0 3px rgba(34,211,238,.18); }
+
+/* ============================================================
+   5. PAPEL DEL DOCUMENTO
+   ============================================================ */
+.doc-paper {
+    background: var(--consent-card-bg);
+    border: 1px solid var(--consent-border);
+    border-radius: var(--consent-radius);
+    padding: 2.5rem 3rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--consent-shadow);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 10.5pt;
+    line-height: 1.7;
+    color: var(--consent-text);
+    transition: background-color .2s, color .2s, border-color .2s;
+}
+
+/* ── Encabezado (logo + datos de la clínica) — plantillas nuevas ── */
+.consent-header {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    border-bottom: 2px solid var(--consent-accent);
+    padding-bottom: .75rem;
+    margin-bottom: 1.25rem;
+}
+.consent-logo { max-height: 75px; max-width: 220px; }
+
+/* Líneas de datos institucionales (nombre / slogan / contacto / dirección) */
+.consent-clinica-nombre { font-size: 13pt; }
+.consent-clinica-com    { font-weight: 400; font-size: 10pt; opacity: .75; }
+.consent-clinica-slogan { font-size: 8.5pt; font-style: italic; display: block; margin-top: 1px; }
+.consent-clinica-linea  { font-size: 8pt; display: block; margin-top: 2px; margin-bottom: 1px; line-height: 1.5; }
+.consent-clinica-dir    { font-size: 9pt; display: block; }
+
+.consent-title {
+    text-align: center;
+    font-size: 14pt;
+    font-weight: 700;
+    color: var(--consent-text);
+    margin: .75rem 0 .25rem;
+}
+.consent-subtitle {
+    text-align: center;
+    font-size: 10pt;
+    color: var(--consent-muted);
+    margin-bottom: 1rem;
+}
+
+/* ── Secciones numeradas del documento ───────────────────── */
+.consent-section { margin-bottom: 1.1rem; }
+.consent-section h3 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--consent-text);
+    border-left: 3px solid var(--consent-accent);
+    padding-left: .5rem;
+    margin-bottom: .4rem;
+}
+.consent-section p { color: var(--consent-text); }
+
+/* ── Contenido generado por el editor WYSIWYG (Quill) ────────
+   El editor guarda h3/p/ul/li "sueltos" (sin el div envolvente
+   .consent-section), así que estilamos directamente esas
+   etiquetas dentro de .doc-body para que se vean igual. ── */
+.doc-paper .doc-body h3 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--consent-text);
+    border-left: 3px solid var(--consent-accent);
+    padding-left: .5rem;
+    margin: 1rem 0 .4rem;
+}
+.doc-paper .doc-body h3:first-child { margin-top: 0; }
+.doc-paper .doc-body p  { color: var(--consent-text); margin: 0 0 .6rem; }
+.doc-paper .doc-body ul,
+.doc-paper .doc-body ol { margin: 0 0 .6rem 1.3rem; padding: 0; color: var(--consent-text); }
+.doc-paper .doc-body li { margin-bottom: .2rem; }
+.doc-paper .doc-body strong { color: inherit; }
+
+/* ── Tabla de identificación del paciente ────────────────── */
+.consent-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+    margin: .5rem 0;
+}
+.consent-table th,
+.consent-table td {
+    border: 1px solid var(--consent-border);
+    padding: 5px 10px;
+    color: var(--consent-text);
+}
+.consent-table th {
+    background: var(--consent-accent-soft);
+    font-weight: 600;
+    width: 24%;
+}
+
+/* ── Bloque de firmas (médico / sello / paciente) ────────── */
+.consent-firmas {
+    display: table;
+    width: 100%;
+    margin-top: 1.5rem;
+    border-collapse: separate;
+}
+.consent-firma-col-izq {
+    display: table-cell;
+    width: 42%;
+    vertical-align: bottom;
+    text-align: center;
+    padding: 0 10px 0 0;
+}
+.consent-firma-col-centro {
+    display: table-cell;
+    width: 16%;
+    vertical-align: bottom;
+    text-align: center;
+    padding: 0 6px;
+}
