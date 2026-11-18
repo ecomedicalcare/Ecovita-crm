@@ -9,6 +9,7 @@ import * as dm from './docmed/api';
 import * as vd from './vademecum/api';
 import * as ct from './certificados/api';
 import * as ml from './medicolegal/api';
+import * as pl from './plantillas/api';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -152,6 +153,14 @@ export const MODULOS: Modulo[] = [
     ruta: '/certificados/:id',
     permiso: 'puede_ver_certificados',
     Pagina: cargar(() => import('./certificados/detalle/PaginaDetalle'), 'default'),
+  },
+  {
+    // Plantillas (Documentos médicos): Configuraciones › Indicación médica del CRM (configuracion.php?tab=indicaciones) y el
+    // acceso a las plantillas de Certificados y Médico-legales. Sin `permiso` fijo: cada pestaña revisa el suyo (como el menú).
+    clave: 'plantillas',
+    ruta: '/plantillas',
+    datos: () => precargar(pl.CLAVE_RES, pl.resumen),
+    Pagina: cargar(() => import('./plantillas/PaginaPlantillas'), 'default'),
   },
   {
     // Documentos médico-legales (documentos_legales.php): bandeja, detalle, asistente, PDF con huella y QR, exportaciones y ZIP

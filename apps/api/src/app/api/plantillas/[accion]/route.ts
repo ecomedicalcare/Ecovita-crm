@@ -1,0 +1,27 @@
+import type { PedidoGuardarIm } from '@ecovita/shared';
+import { conAuth } from '@/lib/auth/guard';
+import { HttpError, json } from '@/lib/http';
+import { peticionDe } from '@/modulos/acceso/peticion';
+import { datos, guardar, resumen } from '@/modulos/plantillas/servicio';
+
+export const runtime = 'nodejs';
+const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
+type P = { accion: string };
+
+/**
+ * GET /api/plantillas/:accion — Documentos médicos › Plantillas (configuracion.php?tab=indicaciones del CRM).
+ * Cada acción revisa su propio permiso: Indicación médica (Configuraciones por sección), Certificados o Médico-legales.
+ */
+export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
+  const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  if (accion === 'resumen') return json(await resumen(q), SIN_CACHE);
+  if (accion === 'indicaciones') return json(await datos(q, new URL(req.url).origin), SIN_CACHE);
+  throw new HttpError(404, 'Acción no reconocida.', 'accion');
+});
+
+/** POST /api/plantillas/guardar — ajustes y plantillas rápidas juntos, como «Guardar configuración» del CRM. */
+export const POST = conAuth<P>('puede_cfg_indicaciones', async (req, ctx, { accion }) => {
+  if (accion !== 'guardar') throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  const i = ((await req.json().catch(() => ({}))) ?? {}) as PedidoGuardarIm;
+  return json(await guardar({ uid: ctx.usuarioId, claims: ctx.claims }, i, peticionDe(req)), SIN_CACHE);
+});

@@ -1,0 +1,86 @@
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Boton, Icono, PestanasGoo, Vacio, confirmar, nf, type PestanaGoo } from '@/kit';
+import { useAuth } from '@/auth/AuthContext';
+import { useConsulta } from '@/lib/consulta';
+import * as api from './api';
+import { SeccionFamilia } from './Familias';
+import { SeccionEnvio } from './envio/Envio';
+import { SeccionRecibo } from './envio/Recibo';
+import { NOMBRE_PAPEL, SeccionReglas } from './reglas/Reglas';
+import { SeccionTipos } from './tipos/Tipos';
+import { useBorrador } from './useBorrador';
+import './plantillas.css';
+import './plantillas-2.css';
+
+/**
+ * Documentos médicos › Plantillas. Reemplaza Configuraciones › Indicación médica del CRM (configuracion.php?tab=
+ * indicaciones, configuracion-indicaciones.js y guardar_indicaciones) y reúne las plantillas de Certificados y
+ * Médico-legales. Pestañas según el permiso de cada quien; los cambios de Indicación médica se guardan juntos.
+ */
+export default function PaginaPlantillas() {
+  const { puede } = useAuth();
+  const im = puede('puede_configurar_sistema') && puede('puede_cfg_indicaciones');
+  const cert = puede('puede_editar_certificados'), leg = puede('puede_gestionar_plantillas_doc');
+  const { datos: d, error } = useConsulta(api.CLAVE_IM, api.datos, { mantener: true, activa: im });
+  const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true });
+  const b = useBorrador(d);
+  const [sp, setSp] = useSearchParams();
+
+  const pest: PestanaGoo[] = [
+    ...(im ? [{ valor: 'tipos', etiqueta: 'Recetas y órdenes', icono: 'layers', contador: b.pls.filter((p) => !p.borrar).length || undefined }, { valor: 'reglas', etiqueta: 'Reglas y papel', icono: 'list-checks' },
+      { valor: 'envio', etiqueta: 'Enviar al paciente', icono: 'send' }, { valor: 'recibo', etiqueta: 'Recibo QR', icono: 'qr-code' }] : []),
+    ...(cert ? [{ valor: 'certificados', etiqueta: 'Certificados', icono: 'scroll-text' }] : []),
+    ...(leg ? [{ valor: 'legales', etiqueta: 'Médico-legales', icono: 'file-signature', contador: r?.legales?.activas }] : []),
+  ];
+  const activa = pest.some((p) => p.valor === sp.get('pestana')) ? sp.get('pestana')! : pest[0]?.valor ?? '';
+  const cambiar = async (v: string) => {
+    if (b.cambios && ['certificados', 'legales'].includes(v) && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Se guardan con el botón «Guardar». ¿Cambiar de pestaña igual? Los cambios siguen aquí mientras no salgas.',
+      confirmButtonText: 'Cambiar' })).isConfirmed) return;
+    setSp((s) => { s.set('pestana', v); return s; }, { replace: true });
+  };
+  useEffect(() => { document.title = 'Plantillas · Ecognia'; }, []);
+  // Ctrl/⌘ S guarda (como enviar el formulario del CRM)
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && b.cambios) { e.preventDefault(); void b.guardar(api.datos); } };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [b]);
+
+  if (!pest.length) return <div className="ck-page"><Vacio icono="lock" titulo="Sin acceso a plantillas" detalle="Pide al superadministrador el permiso de Indicación médica, Certificados o Médico-legales." /></div>;
+  const enIm = ['tipos', 'reglas', 'envio', 'recibo'].includes(activa);
+  return (
+    <div className="ck-page pl-page">
+      <header className="ck-header">
+        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas</h1>
+          <p className="ck-sub">Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el recibo QR. También las plantillas de certificados y médico-legales.</p></div>
+      </header>
+      {im && d && b.aj && (
+        <section className="pl-hero" aria-label="Este mes">
+          <div className="pl-hero__rx"><span aria-hidden="true">℞</span><div><small>Este mes</small><b>{nf(d.pulso.mes)}</b><em>{nf(d.pulso.recetas)} receta{d.pulso.recetas === 1 ? '' : 's'} · {nf(d.pulso.vigentes)} vigentes</em></div></div>
+          <div><small>Vigencia</small><b>{b.aj.indicacion_vigencia_dias} días</b><em>desde la fecha de emisión</em></div>
+          <div><small>Papel</small><b>{NOMBRE_PAPEL[b.aj.indicacion_pdf_formato]}</b><em>para imprimir y descargar</em></div>
+          <div><small>Tipos</small><b>{b.pls.filter((p) => !p.borrar).length}</b><em>{b.pls.filter((p) => !p.borrar && !p.activo).length} apagado(s)</em></div>
+        </section>)}
+      <PestanasGoo className="pl-tabs" etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
+      <div role="tabpanel" className="pl-panel">
+        {enIm && error && !d && <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} />}
+        {enIm && !error && (!d || !b.aj) && <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}
+        {enIm && d && b.aj && <>
+          {activa === 'tipos' && <SeccionTipos d={d} b={b} />}
+          {activa === 'reglas' && <SeccionReglas d={d} b={b} />}
+          {activa === 'envio' && <SeccionEnvio d={d} b={b} />}
+          {activa === 'recibo' && <SeccionRecibo d={d} b={b} />}
+        </>}
+        {activa === 'certificados' && <SeccionFamilia fam="certificados" r={r} />}
+        {activa === 'legales' && <SeccionFamilia fam="legales" r={r} />}
+      </div>
+      {im && b.cambios > 0 && (
+        <div className="pl-guardar" role="region" aria-label="Cambios sin guardar">
+          <span><i className="pl-guardar__punto" /> {b.cambios === 1 ? '1 cambio sin guardar' : `${b.cambios} cambios sin guardar`}</span>
+          <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={b.descartar} disabled={b.guardando}>Descartar</Boton>
+          <Boton variante="primary" tamano="sm" icono="save" ocupado={b.guardando} onClick={() => void b.guardar(api.datos)}>Guardar</Boton>
+        </div>)}
+    </div>
+  );
+}

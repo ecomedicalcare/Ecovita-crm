@@ -8,7 +8,7 @@ import { sel } from '@/lib/pg';
  * texto, color, símbolo y título; las que no son de fábrica se vuelven tipos propios y van a Recetas.
  */
 type Base = Omit<TipoDoc, 'clave' | 'propia' | 'emoji' | 'texto'>;
-const BASE: Record<string, Base> = {
+export const BASE: Record<string, Base> = {
   imagen: { label: 'Estudios', corto: 'Estudio', ico: 'scan-line', color: '#4f46e5', prefijo: 'OES', simbolo: 'Rx', titulo: 'Orden de Estudios de Imagen', ambito: 'ordenes' },
   laboratorio: { label: 'Laboratorio', corto: 'Lab', ico: 'flask-conical', color: '#0284c7', prefijo: 'OLB', simbolo: 'Lx', titulo: 'Orden de Laboratorio', ambito: 'ordenes' },
   interconsulta: { label: 'Referimientos', corto: 'Referim.', ico: 'stethoscope', color: '#7c3aed', prefijo: 'REF', simbolo: 'Ic', titulo: 'Solicitud de Interconsulta', ambito: 'ordenes' },
@@ -25,11 +25,13 @@ export const olvidarTipos = () => { cache = null; };
 export async function tiposDoc(): Promise<TipoDoc[]> {
   if (cache && cache.hasta > Date.now()) return cache.t;
   const t = new Map<string, TipoDoc>(Object.entries(BASE).map(([clave, b]) => [clave, { ...b, clave, propia: false, emoji: '', texto: '' }]));
+  const orden = new Map<string, number>();
   try {
     for (const p of await sel<Record<string, string | null>>(`SELECT clave, nombre, icono, texto, color, simbolo, titulo FROM documentos.indicacion_plantillas
         WHERE coalesce(activo, true) AND deleted_at IS NULL ORDER BY orden, id`)) {
       const k = String(p.clave ?? '').toLowerCase().replace(/[^a-z0-9_]/g, '');
-      if (!k) continue;
+      if (!k || orden.has(k)) continue;
+      orden.set(k, Number(p.orden) || 0);
       const color = /^#[0-9a-f]{6}$/i.test(p.color ?? '') ? p.color!.toLowerCase() : null;
       const simbolo = (p.simbolo ?? '').trim().slice(0, 3) || null, titulo = (p.titulo ?? '').trim().slice(0, 80) || null;
       const x = t.get(k);
@@ -43,12 +45,13 @@ export async function tiposDoc(): Promise<TipoDoc[]> {
         titulo: titulo ?? `Indicación Médica — ${nombre}`, ambito: 'recetas', propia: true, emoji: p.icono ?? '', texto: p.texto ?? '' });
     }
   } catch { /* sin plantillas: solo los tipos de fábrica */ }
-  // Órdenes primero (estudios, laboratorio, referimientos), luego los propios, general y receta al final (como el CRM)
-  const orden = [...t.values()].sort((a, b) => peso(a) - peso(b));
-  cache = { t: orden, hasta: Date.now() + 60_000 };
-  return orden;
+  // Órdenes primero (estudios, laboratorio, referimientos), luego los de fábrica y los propios, general y receta al final (como el
+  // CRM); dentro de cada grupo, el orden que se eligió arrastrando en Plantillas.
+  const lista = [...t.values()].sort((a, b) => peso(a) - peso(b) || (orden.get(a.clave) ?? 50) - (orden.get(b.clave) ?? 50));
+  cache = { t: lista, hasta: Date.now() + 60_000 };
+  return lista;
 }
-const peso = (x: TipoDoc) => (x.ambito === 'ordenes' ? 0 : x.clave === 'receta' ? 9 : x.clave === 'general' ? 8 : x.propia ? 5 : 3);
+const peso = (x: TipoDoc) => (x.ambito === 'ordenes' ? 0 : x.clave === 'receta' ? 9 : x.clave === 'general' ? 8 : 4);
 
 export async function tipoDoc(clave: string | null | undefined): Promise<TipoDoc> {
   const t = await tiposDoc();

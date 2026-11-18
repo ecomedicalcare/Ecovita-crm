@@ -21,3 +21,6 @@
 .val-btn { width: 100%; padding: .8rem 1rem; border: 0; border-radius: 14px; background: var(--k); color: #fff; font: 700 .95rem system-ui, sans-serif; cursor: pointer; transition: transform .2s, box-shadow .2s; }
 .val-btn:hover, .val-btn:focus-visible { transform: translateY(-1px); box-shadow: 0 10px 24px -12px var(--k); }
 .val-pie { margin-top: 1rem; font-size: .74rem; color: var(--ck-muted, #64748b); text-align: center; }
+.val-firma { display: flex; gap: 1rem; align-items: flex-end; margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 12px; background: var(--ck-soft, #f8fafc); }
+.val-firma figure { margin: 0; text-align: center; } .val-firma img { display: block; max-width: 11rem; max-height: 4.5rem; object-fit: contain; }
+.val-firma img.is-circ { border-radius: 50%; } .val-firma figcaption { font-size: .7rem; color: var(--ck-muted, #64748b); text-transform: uppercase; letter-spacing: .05em; }

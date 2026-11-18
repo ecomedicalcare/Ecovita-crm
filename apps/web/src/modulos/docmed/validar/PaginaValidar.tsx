@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import type { PdfDoc, ValidacionDoc } from '@ecovita/shared';
 import { api, ErrorApi } from '@/lib/api';
 import { telonAbrir } from '@/lib/telon';
+import { urlCrm } from '@/lib/crm';
 import { documentoHtml } from '../pdf/hoja';
 import './validar.css';
 
@@ -52,6 +53,10 @@ export default function PaginaValidar() {
             {d.paciente.cedula && <div><dt>Cédula</dt><dd>{d.paciente.cedula}</dd></div>}
             <div><dt>Médico</dt><dd>{d.medico.nombre}{d.medico.especialidad ? ` · ${d.medico.especialidad}` : ''}{d.medico.exequatur ? ` · Exequátur ${d.medico.exequatur}` : ''}</dd></div>
           </dl>
+          {(d.medico.firma || d.medico.sello) && <div className="val-firma">
+            {d.medico.firma && <figure><img src={urlCrm(d.medico.firma) ?? ''} alt="Firma del médico" /><figcaption>Firma</figcaption></figure>}
+            {d.medico.sello && <figure><img className={d.medico.sello_forma === 'rectangular' ? '' : 'is-circ'} src={urlCrm(d.medico.sello) ?? ''} alt="Sello del médico" /><figcaption>Sello</figcaption></figure>}
+          </div>}
           {d.cuerpo.trim() && <pre className="val-cuerpo">{d.cuerpo}</pre>}
           {d.meds.length > 0 && <ol className="val-meds">{d.meds.map((m, i) => <li key={i}><b>{m.n}</b>{m.pos && <small>{m.pos}</small>}</li>)}</ol>}
           {d.pdf && <button type="button" className="val-btn" onClick={() => void verPdf()}>Ver e imprimir el documento</button>}
