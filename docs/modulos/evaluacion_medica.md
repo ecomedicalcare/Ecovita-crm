@@ -23,15 +23,15 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 ## Lista de paridad
 
 ### Lista (`evaluacion_medica.php`) → evaluacion-1
-- [ ] Pulso cada minuto: evaluaciones de hoy, últimos 30 días (finalizadas vs. borradores), salud de las vigencias, empresas con más evaluaciones
-- [ ] Pestañas Todas · Borradores · Finalizadas · Por vencer · Vencidas · Anuladas, con su conteo según los filtros
-- [ ] Filtros y prefiltros por URL: `?estado=`, `?empresa=`, `?medico=`, `?tab=`
-- [ ] Tabla que pasa a tarjetas en pantallas pequeñas; anillo de vigencia con los días que quedan
-- [ ] Selección que se mantiene al cambiar de página y se reinicia al cambiar filtros o pestaña
-- [ ] Panel lateral: vigencia, empresa, médico, conclusión, estudios y la línea de tiempo del paciente (evaluaciones, notas, estudios)
-- [ ] Acciones de la fila: PDF, editar, consentimiento, nota de evolución, correo, enviar a empresa, eliminar
-- [ ] Masivas: ZIP de la selección o del filtro, eliminar la selección, eliminar todo el filtro
-- [ ] Botón «Nueva evaluación»
+- [x] Pulso cada minuto: evaluaciones de hoy, últimos 30 días (finalizadas vs. borradores), salud de las vigencias, empresas con más evaluaciones
+- [x] Pestañas Todas · Borradores · Finalizadas · Por vencer · Vencidas · Anuladas, con su conteo según los filtros
+- [x] Filtros y prefiltros por URL: `?estado=`, `?empresa=`, `?medico=`, `?tab=`
+- [x] Tabla que pasa a tarjetas en pantallas pequeñas; anillo de vigencia con los días que quedan
+- [x] Selección que se mantiene al cambiar de página y se reinicia al cambiar filtros o pestaña
+- [x] Panel lateral: vigencia, empresa, médico, conclusión, estudios y la línea de tiempo del paciente (evaluaciones, notas, estudios)
+- [x] Acciones de la fila: PDF, editar, consentimiento, nota de evolución, correo, enviar a empresa, eliminar
+- [x] Masivas: ZIP de la selección o del filtro, eliminar la selección, eliminar todo el filtro
+- [x] Botón «Nueva evaluación»
 
 ### Formulario (`evaluacion-medica.php`) → evaluacion-2
 - [ ] Modos: nueva (`?paciente_id`), ver y editar; solo lectura real si está finalizada o anulada
@@ -47,6 +47,27 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - [ ] Correo con el PDF adjunto; envío a empresas (`empresa-correo-helpers.php`)
 - [ ] ZIP: generar y descargar
 
+## evaluacion-1 (hecha)
+- **API** `/api/evaluaciones/:accion` (`apps/api/src/modulos/evaluaciones/`): `opciones`, `lista` (10 por página), `pulso` (con el conteo de
+  cada pestaña según los filtros), `linea_tiempo`, `pacientes` (buscar para «Nueva evaluación»); POST `eliminar`, `eliminar_masivo` (≤ 100)
+  y `eliminar_todo` (pestaña + filtros). Lectura con `puede_ver_evaluaciones`; cada envío a la papelera exige `puede_eliminar_evaluaciones`.
+- **Web** `/evaluacion_medica` (`apps/web/src/modulos/evaluaciones/`): pulso con gráfica de 30 días, vigencias y empresas (atajos a
+  pestaña/empresa), `PestanasGoo` con conteo y aviso en «Vencidas», filtros en la URL (`?tab=`, `?estado=` del CRM, `?empresa=`, `?medico=`,
+  fechas, nota de evolución, consentimiento), tabla del kit que pasa a tarjetas según su ancho (menú lateral abierto o cerrado), selección
+  que se mantiene al paginar, panel lateral con cifras, franja de tiempo, evaluación elegida, estudios, notas y línea de tiempo por año
+  (↑/↓ y Enter), modal «Nueva evaluación» con buscador de pacientes.
+- **Mientras llegan evaluacion-2/-3** abren el CRM en otra pestaña: ver/editar, PDF, correo, ZIP, envío a empresas y visor de estudios.
+  Las notas de evolución van al CRM hasta que se migre su módulo. El consentimiento ya abre Médico-legales de Ecognia (firmado → su
+  detalle; nuevo → firmar con la plantilla `consentimiento_informado`, o el asistente si no existe).
+
+### Corregido respecto al CRM
+- Búsqueda con parámetros (el CRM armaba el SQL con el texto) y sin tildes como antes (`sistema.sin_tildes`).
+- La papelera guarda quién y por qué (`deleted_by`, `motivo_borrado`) y cada borrado (uno, varios o todo el filtro) queda en la bitácora
+  con los códigos; el CRM no lo anotaba.
+- «Eliminar todo el filtro» dice cuántas evaluaciones son antes de confirmar.
+- De los estudios solo viaja nombre, tipo y fecha (el CRM mandaba la URL del archivo); el archivo se abrirá por ruta con sesión (evaluacion-3).
+- Las clasificaciones clínicas se calculan en el servidor y los datos clínicos no salen al navegador (igual que el CRM).
+
 ## Seguridad (lista de `docs/seguridad.md`)
 - Permiso por ruta y por acción en la API
 - ZIP, correo y PDF masivo en la bitácora
@@ -54,4 +75,4 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Ningún JavaScript en línea en el PDF
 
 ## Avance
-- [ ] evaluacion-1 · [ ] evaluacion-2 · [ ] evaluacion-3
+- [x] evaluacion-1 · [ ] evaluacion-2 · [ ] evaluacion-3

@@ -1,0 +1,86 @@
+/* Evaluación médica · lista (evaluacion_medica.css del CRM, RONDA 12). Prefijo .em-. Todo lo demás viene del kit. */
+
+/* Pulso */
+.em-pulse { grid-template-columns: .85fr 1.35fr 1fr; }
+.em-chartbox { min-height: 150px; }
+.em-fact { border: 0; cursor: pointer; font-family: inherit; transition: transform .2s var(--ck-ease), filter .2s; }
+.em-fact:focus-visible, .em-legbtn:focus-visible, .em-top__btn:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.em-trend { display: inline-flex; align-items: center; gap: .25rem; margin-left: .35rem; padding: .12rem .5rem; border-radius: 99px; font-size: .72rem; font-weight: 800; }
+.em-trend.is-up { color: #047857; background: rgba(5, 150, 105, .12); }
+.em-trend.is-down { color: #b45309; background: rgba(217, 119, 6, .12); }
+.em-nw { white-space: nowrap; }
+.em-vigleg { gap: .35rem .8rem; }
+.em-legbtn { display: inline-flex; align-items: center; gap: .35rem; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: .74rem; color: var(--ck-muted); text-decoration: underline dotted; text-underline-offset: 3px; }
+.em-legbtn::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--k); }
+.em-legbtn b { color: var(--ck-text); font-variant-numeric: tabular-nums; }
+.em-lbl-top { margin-top: .55rem; }
+.em-top { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .2rem; }
+.em-top__btn { width: 100%; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(50px, 1fr) auto; align-items: center; gap: .55rem;
+  padding: .3rem .4rem; border: 0; border-radius: 10px; background: transparent; color: var(--ck-text); cursor: pointer; font: inherit; text-align: left; transition: background .15s; }
+.em-top__btn:active { background: color-mix(in srgb, var(--ck-acc) 10%, transparent); }
+.em-top__n { font-size: .78rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.em-top__btn b { font-size: .76rem; font-variant-numeric: tabular-nums; color: var(--ck-muted); }
+.em-top__btn .ck-bar { min-width: 0; }
+.em-top__vacio { font-size: .76rem; padding: .2rem .4rem; }
+@media (hover: hover) {
+  .em-fact:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .em-legbtn:hover { color: var(--k); }
+  .em-top__btn:hover { background: color-mix(in srgb, var(--ck-acc) 8%, transparent); }
+  .em-link:hover { color: var(--ck-acc); text-decoration: underline; text-underline-offset: 3px; }
+  .em-row.ck-row--click:hover td { background: color-mix(in srgb, var(--ck-acc) 4%, transparent); }
+}
+
+/* Pestañas por estado: la pastilla toma el color de la pestaña activa */
+.em-tabs { margin: 1.25rem 0 .9rem; }
+
+/* Filtros */
+.em-filters .ck-select { min-width: 150px; }
+.em-date { display: inline-flex; align-items: center; gap: .4rem; font-size: .72rem; font-weight: 700; color: var(--ck-muted); }
+.em-hint { color: var(--ck-muted); }
+.em-vivo { width: .55rem; height: .55rem; border-radius: 50%; background: var(--ck-acc); animation: emPulso 1.2s ease-in-out infinite; }
+@keyframes emPulso { 50% { opacity: .3; transform: scale(.7); } }
+
+/* Tabla y tarjetas */
+.em-table td:first-child + td { min-width: 220px; }
+.em-row { box-shadow: inset 3px 0 0 transparent; }
+.em-row--borrador { box-shadow: inset 3px 0 0 #f59e0b; }
+.em-row--anulado { box-shadow: inset 3px 0 0 #94a3b8; }
+.em-row--anulado .ck-rec__name { text-decoration: line-through; text-decoration-color: rgba(100, 116, 139, .5); }
+.em-link { text-decoration: none; }
+.em-emp { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; }
+.em-emp .crm-ico { color: var(--ck-muted); }
+.em-tags { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.em-mini { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; color: #6d28d9; background: rgba(124, 58, 237, .10); font-size: .8rem; }
+.em-mini + .em-mini { color: #0e7490; background: rgba(8, 145, 178, .10); }
+.em-table th.c-act { text-align: right; }
+@container cktable (max-width: 1000px) {
+  .em-row { border-left: 4px solid transparent; box-shadow: var(--ck-sh); }
+  .em-row--finalizado { border-left-color: #10b981; }
+  .em-row--borrador { border-left-color: #f59e0b; }
+  .em-row--anulado { border-left-color: #94a3b8; }
+  .em-table td:first-child + td { min-width: 0; }
+}
+/* En teléfonos la tarjeta conserva 2 columnas (fecha | empresa · médico | vigencia): mucho menos alta */
+@container cktable (max-width: 560px) {
+  .em-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .85rem .9rem .7rem; }
+  .em-row td { padding: .4rem 0; }
+}
+
+/* Nueva evaluación */
+.em-elegido { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; margin-top: .8rem; padding: .75rem .85rem; border-radius: 16px;
+  background: color-mix(in srgb, var(--ck-acc) 7%, var(--ck-soft)); border: 1px solid color-mix(in srgb, var(--ck-acc) 25%, var(--ck-line)); }
+.em-elegido > div { display: flex; flex-direction: column; min-width: 0; flex: 1 1 12rem; }
+.em-elegido small { color: var(--ck-muted); font-size: .74rem; }
+.em-elegido .ck-hint { flex-basis: 100%; }
+
+/* Oscuro */
+[data-theme="dark"] .em-trend.is-up { color: #6ee7b7; }
+[data-theme="dark"] .em-trend.is-down { color: #fcd34d; }
+[data-theme="dark"] .em-mini { color: #c4b5fd; background: rgba(167, 139, 250, .15); }
+[data-theme="dark"] .em-mini + .em-mini { color: #67e8f9; background: rgba(34, 211, 238, .13); }
+
+@media (max-width: 1100px) { .em-pulse { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) { .em-pulse { grid-template-columns: 1fr; } .em-filters .ck-select { min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .em-vivo { animation: none; } }
+@media print { .em-tabs, .ck-live { display: none !important; } }

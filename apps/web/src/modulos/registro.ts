@@ -8,6 +8,7 @@ import * as ag from './agenda/api';
 import * as dm from './docmed/api';
 import * as vd from './vademecum/api';
 import * as ct from './certificados/api';
+import * as ev from './evaluaciones/api';
 import * as ml from './medicolegal/api';
 import * as pl from './plantillas/api';
 import { leerPerfil } from './perfil/api';
@@ -139,6 +140,14 @@ export const MODULOS: Modulo[] = [
     permiso: 'puede_ver_certificados',
     datos: () => { precargar(ct.CLAVE_OPC, ct.opciones); precargar(ct.CLAVE_PULSO, ct.pulso); },
     Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
+  },
+  {
+    // Evaluación médica (evaluacion_medica.php): pulso, pestañas, filtros, tabla/tarjetas, papelera y la historia del paciente
+    clave: 'evaluacion_medica',
+    ruta: '/evaluacion_medica',
+    permiso: 'puede_ver_evaluaciones',
+    datos: () => precargar(ev.CLAVE_OPC, ev.opciones),
+    Pagina: cargar(() => import('./evaluaciones/PaginaEvaluaciones'), 'default'),
   },
   {
     // Plantillas de texto por tipo e idioma (certificados-plantillas-admin.php)
