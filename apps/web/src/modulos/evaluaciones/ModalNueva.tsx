@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { PacienteBuscaEval } from '@ecovita/shared';
 import { Autocompletar, Boton, Icono, Modal, iniciales, nf } from '@/kit';
-import { abrir, buscarPacientes, crm } from './api';
+import { buscarPacientes, crm } from './api';
 import { colorSexo, documento, nombre } from './util';
 
 /**
  * «Nueva evaluación» (crearPacienteParaEval del CRM): se busca al paciente (o se registra uno nuevo) y se confirma.
- * El formulario se abre en el CRM hasta la ronda evaluacion-2.
+ * Luego se abre el formulario de la evaluación.
  */
 export function ModalNueva({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
   const [pac, setPac] = useState<PacienteBuscaEval | null>(null);
+  const nav = useNavigate();
   useEffect(() => { if (abierto) setPac(null); }, [abierto]);
-  const crear = () => { if (!pac) return; abrir(crm.nueva(pac.id)); onCerrar(); };
+  const crear = () => { if (!pac) return; onCerrar(); nav(crm.nueva(pac.id)); };
   const datos = (p: PacienteBuscaEval) => [p.codigo, documento(p), p.edad != null ? `${p.edad} años` : ''].filter(Boolean).join(' · ');
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Nueva evaluación" icono="stethoscope" subtitulo="Busca al paciente; si no está registrado, regístralo primero."
@@ -23,22 +24,28 @@ export function ModalNueva({ abierto, onCerrar }: { abierto: boolean; onCerrar: 
           <Boton variante="primary" icono="plus" disabled={!pac} onClick={crear}>Sí, crear evaluación</Boton>
         </div>
       </>}>
-      <div className="ck-field">
-        <label className="ck-label" htmlFor="emNuevaBuscar">Paciente</label>
-        <Autocompletar<PacienteBuscaEval> id="emNuevaBuscar" type="search" placeholder="Nombre, cédula, pasaporte o código…" autoFocus autoComplete="off"
-          buscar={buscarPacientes} elegir={setPac} vacio={(q) => `Ningún paciente coincide con «${q}».`}
-          pintar={(p) => (<>
-            <span className="ck-rec__ico ck-rec__ico--av" style={{ ['--k' as string]: colorSexo(p.sexo) }}>{iniciales(nombre(p))}</span>
-            <div className="ck-ac__t"><b>{nombre(p)}</b><small>{datos(p)}</small></div>
-            {p.evaluaciones > 0 && <span className="ck-tag"><Icono n="stethoscope" /> {nf(p.evaluaciones)}</span>}
-          </>)} />
+      <div className="em-nueva">
+        {!pac ? <div className="ck-field">
+          <label className="ck-label" htmlFor="emNuevaBuscar">Paciente</label>
+          {/* Una sola zona con scroll (el cuerpo del modal): la lista de resultados crece dentro de él, sin scroll propio */}
+          <div className="ck-search"><Icono n="search" />
+            <Autocompletar<PacienteBuscaEval> id="emNuevaBuscar" type="search" placeholder="Nombre, cédula, pasaporte o código…" autoFocus autoComplete="off"
+              buscar={buscarPacientes} elegir={setPac} vacio={(q) => `Ningún paciente coincide con «${q}».`}
+              pintar={(p) => (<>
+                <span className="ck-rec__ico ck-rec__ico--av" style={{ ['--k' as string]: colorSexo(p.sexo) }}>{iniciales(nombre(p))}</span>
+                <div className="ck-ac__t"><b>{nombre(p)}</b><small>{datos(p)}</small></div>
+                {p.evaluaciones > 0 && <span className="ck-tag"><Icono n="stethoscope" /> {nf(p.evaluaciones)}</span>}
+              </>)} />
+          </div>
+          <span className="ck-hint">Escribe al menos 2 letras. ↑ ↓ para moverte y Enter para elegir.</span>
+        </div>
+        : <div className="em-elegido">
+          <span className="ck-rec__ico ck-rec__ico--av" style={{ ['--k' as string]: colorSexo(pac.sexo) }}>{iniciales(nombre(pac))}</span>
+          <div><b>{nombre(pac)}</b><small>{datos(pac) || 'Sin documento'}</small>
+            <small>{pac.evaluaciones ? `${nf(pac.evaluaciones)} evaluación(es) anteriores` : 'Primera evaluación'}</small></div>
+          <Boton variante="ghost" tamano="sm" icono="repeat" onClick={() => setPac(null)}>Cambiar</Boton>
+        </div>}
       </div>
-      {pac && <div className="em-elegido">
-        <span className="ck-rec__ico ck-rec__ico--av" style={{ ['--k' as string]: colorSexo(pac.sexo) }}>{iniciales(nombre(pac))}</span>
-        <div><b>{nombre(pac)}</b><small>{datos(pac) || 'Sin documento'}</small>
-          <small>{pac.evaluaciones ? `${nf(pac.evaluaciones)} evaluación(es) anteriores` : 'Primera evaluación'}</small></div>
-        <span className="ck-hint"><Icono n="external-link" /> El formulario se abre en otra pestaña.</span>
-      </div>}
     </Modal>
   );
 }

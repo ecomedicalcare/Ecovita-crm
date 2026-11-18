@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { EvalFila, OpcionesEval, PaginaEval } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, fecha, hace, iniciales, nf } from '@/kit';
 import { crm } from './api';
@@ -72,7 +73,7 @@ function Fila({ e, i, op, marcada, alternar, historia, borrado }: { e: EvalFila;
       <td className="c-main" data-label="Paciente"><div className="ck-rec">
         <span className="ck-rec__ico ck-rec__ico--av" style={{ ['--k' as string]: colorSexo(e.paciente.sexo) }}>{iniciales(pac)}</span>
         <div className="ck-rec__t">
-          <a className="ck-rec__name em-link" href={crm.ver(e.id)} target="_blank" rel="noopener">{pac}</a>
+          <Link className="ck-rec__name em-link" to={crm.ver(e.id)}>{pac}</Link>
           <span className="ck-rec__sub">{doc ? `${doc} · ` : ''}<span className="ck-code">{e.codigo || `#${e.id}`}</span></span>
         </div>
       </div></td>
@@ -87,9 +88,9 @@ function Fila({ e, i, op, marcada, alternar, historia, borrado }: { e: EvalFila;
         {e.doc_id && <span className="em-mini" title="Tiene consentimiento firmado"><Icono n="file-signature" /></span>}
       </div></td>
       <td className="c-act"><div className="ck-acts">
-        <a className="ck-iconbtn" href={crm.ver(e.id)} target="_blank" rel="noopener" title="Ver evaluación" aria-label="Ver evaluación"><Icono n="eye" /></a>
+        <Link className="ck-iconbtn" to={crm.ver(e.id)} title="Ver evaluación" aria-label="Ver evaluación"><Icono n="eye" /></Link>
         {fin && <a className="ck-iconbtn" href={crm.pdf(e.id)} target="_blank" rel="noopener" title="Ver PDF" aria-label="Ver PDF"><Icono n="file-text" /></a>}
-        {op.perm.crear && e.estado !== 'anulado' && <a className="ck-iconbtn" href={crm.editar(e.id)} target="_blank" rel="noopener" title="Editar" aria-label="Editar"><Icono n="pencil" /></a>}
+        {op.perm.crear && e.estado !== 'anulado' && <Link className="ck-iconbtn" to={crm.editar(e.id)} title="Editar" aria-label="Editar"><Icono n="pencil" /></Link>}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => menuFila(ev.currentTarget, e, op, historia, borrado)} />
       </div></td>
     </tr>

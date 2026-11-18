@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import type { EvalLinea, OpcionesEval } from '@ecovita/shared';
 import { Boton, Icono, Panel, fecha, hace, nf } from '@/kit';
@@ -106,7 +107,7 @@ function Linea({ L, sel, elegir }: { L: EvalLinea[]; sel: number; elegir: (id: n
                   </ul>}
                   <div className="em-tl__acts">
                     {!on && <button type="button" className="ck-btn ck-btn--soft ck-btn--xs" onClick={() => elegir(e.id)}><Icono n="eye" /> Ver aquí</button>}
-                    <a className="ck-btn ck-btn--ghost ck-btn--xs" href={api.crm.ver(e.id)} target="_blank" rel="noopener"><Icono n="external-link" /> Abrir</a>
+                    <Link className="ck-btn ck-btn--ghost ck-btn--xs" to={api.crm.ver(e.id)}><Icono n="arrow-right" /> Abrir</Link>
                     {e.estado === 'finalizado' && <a className="ck-btn ck-btn--ghost ck-btn--xs" href={api.crm.pdf(e.id)} target="_blank" rel="noopener"><Icono n="file-text" /> PDF</a>}
                   </div>
                 </div>
