@@ -1,0 +1,57 @@
+# Evaluación médica (`evaluacion_medica`)
+
+## Origen en el CRM PHP
+- **Sección en MAPA-CRM.md:** `evaluacion_medica` (rondas 12, 20, 28, 43, 54, 58).
+- **Archivos (~6 300 líneas):**
+  - `evaluacion_medica.php` (lista, 328) y `evaluacion_medica_actions.php` (633);
+  - `evaluacion-medica.php` (formulario, 1 082) y `evaluacion-medica-actions.php` (463);
+  - `evaluacion-medica-pdf.php` (805) e `includes/evaluacion-medica-campos.php` (608);
+  - `assets/js/evaluacion_medica.js` (722), `assets/js/evaluacion-medica-form.js` (860) y `assets/js/estudios-visor.js`;
+  - `assets/css/components/evaluacion_medica.css`, `evaluacion-medica.css` y `estudios-visor.css`.
+- **Tablas (PostgreSQL):** `clinico.evaluaciones` (173 columnas) y `clinico.evaluacion_archivos`. Lee `clinico.pacientes`, `clinico.medicos`, `clinico.empresas`, `clinico.notas_evolucion`, `documentos.medico_legales` y `sistema.configuracion` (`eval_*`, `clinic_*`, firma y sello).
+- **Permisos:** `puede_ver_evaluaciones`, `puede_crear_evaluaciones` (crear, editar y subir), `puede_eliminar_evaluaciones`, `puede_ver_empresas` (ficha de la empresa). El PHP usa además los alias `puede_subir` y `puede_eliminar`.
+
+## Destino en Ecognia (por rondas, una a la vez y cada una completa)
+| Ronda | Qué entra | Fuente |
+|---|---|---|
+| **evaluacion-1** | Lista: pulso en vivo, pestañas por estado con conteo, filtros y prefiltros por URL, tabla/tarjetas con anillo de vigencia, selección que se mantiene entre páginas, panel lateral con la línea de tiempo del paciente, eliminar (uno, varios, todo el filtro) a la papelera | `evaluacion_medica.php` + `_actions` (`get_lista`, `pulso`, `linea_tiempo`, `eliminar_*`) |
+| **evaluacion-2** | Formulario de 15 secciones: motivo por categorías, laboral/pre-empleo con empresa, antecedentes «Sí / Niega» y «Negar los no marcados», signos con semáforo, antropometría con IMC, examen físico con «Hallazgos normales», estudios A–D y toxicológicos, conclusión, aptitud y vigencia, firma del paciente; índice de avance, borrador/finalizar, Ctrl+S, cambios sin guardar, solo lectura si está finalizada o anulada | `evaluacion-medica.php` + `-actions.php` (`crear_evaluacion`, `editar_evaluacion`) + `evaluacion-medica-campos.php` + `evaluacion-medica-form.js` |
+| **evaluacion-3** | PDF igual al de mPDF (vista previa y final, confidencial, firma y sello del médico, posición del sello, papel), estudios adjuntos (subir, ver en el visor, eliminar, feed cada 15 s con lo que llega de Notas de evolución), enviar por correo con el PDF, enviar a empresas, ZIP de la selección o del filtro, enlaces a consentimiento y nota de evolución | `evaluacion-medica-pdf.php`, `estudios-visor.js`, `_actions` (`enviar_email`, `generar_zip`, `descargar_zip`, `*_estudio_archivo`, `estudios_feed`) |
+
+Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las evaluaciones en Ecognia (hoy van al CRM).
+
+## Lista de paridad
+
+### Lista (`evaluacion_medica.php`) → evaluacion-1
+- [ ] Pulso cada minuto: evaluaciones de hoy, últimos 30 días (finalizadas vs. borradores), salud de las vigencias, empresas con más evaluaciones
+- [ ] Pestañas Todas · Borradores · Finalizadas · Por vencer · Vencidas · Anuladas, con su conteo según los filtros
+- [ ] Filtros y prefiltros por URL: `?estado=`, `?empresa=`, `?medico=`, `?tab=`
+- [ ] Tabla que pasa a tarjetas en pantallas pequeñas; anillo de vigencia con los días que quedan
+- [ ] Selección que se mantiene al cambiar de página y se reinicia al cambiar filtros o pestaña
+- [ ] Panel lateral: vigencia, empresa, médico, conclusión, estudios y la línea de tiempo del paciente (evaluaciones, notas, estudios)
+- [ ] Acciones de la fila: PDF, editar, consentimiento, nota de evolución, correo, enviar a empresa, eliminar
+- [ ] Masivas: ZIP de la selección o del filtro, eliminar la selección, eliminar todo el filtro
+- [ ] Botón «Nueva evaluación»
+
+### Formulario (`evaluacion-medica.php`) → evaluacion-2
+- [ ] Modos: nueva (`?paciente_id`), ver y editar; solo lectura real si está finalizada o anulada
+- [ ] Encabezado del paciente con estado y vigencia
+- [ ] Índice de avance por sección (barra de chips en móvil)
+- [ ] Las 15 secciones con todos los campos de `evaluacion-medica-campos.php`, incluido `epi_actividad_fisica`
+- [ ] Guardar borrador, finalizar, vista previa PDF sin guardar, Ctrl+S y aviso de cambios
+- [ ] Ficha de la empresa elegida, médico con firma y sello, vigencia «finaliza → vence»
+
+### PDF, archivos y envíos → evaluacion-3
+- [ ] PDF con los ajustes `eval_pdf_*` (confidencial, firma, sello y su posición) y el texto `eval_tox_normal_texto`
+- [ ] Estudios adjuntos: subir (también en modo ver, con permiso), listar, ver en el visor, eliminar, feed
+- [ ] Correo con el PDF adjunto; envío a empresas (`empresa-correo-helpers.php`)
+- [ ] ZIP: generar y descargar
+
+## Seguridad (lista de `docs/seguridad.md`)
+- Permiso por ruta y por acción en la API
+- ZIP, correo y PDF masivo en la bitácora
+- Archivos de estudios solo por ruta con sesión
+- Ningún JavaScript en línea en el PDF
+
+## Avance
+- [ ] evaluacion-1 · [ ] evaluacion-2 · [ ] evaluacion-3
