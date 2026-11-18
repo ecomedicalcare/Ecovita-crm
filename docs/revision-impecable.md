@@ -26,17 +26,39 @@ Se consulta **siempre** al migrar un módulo y se usa para revisar los ya migrad
 ## Avance
 | Módulo | Revisión | Propuesta enviada | Aprobado | Aplicado |
 |---|---|---|---|---|
-| Kit y shell (menú, encabezado, Personalizar) | ⬜ | | | |
-| Mi perfil | ⬜ | | | |
-| Usuarios | ⬜ | | | |
-| Pacientes | ⬜ | | | |
-| Médicos | ⬜ | | | |
-| Historia clínica | ⬜ | | | |
-| Agenda | ⬜ | | | |
-| Tareas | ⬜ | | | |
-| Certificados | ⬜ | | | |
-| Recetas y Órdenes | ⬜ | | | |
-| Vademécum | ⬜ | | | |
-| Médico-legales | ⬜ | | | |
-| Plantillas | ⬜ | | | |
-| Evaluación médica (lista) | ⬜ | | | |
+| Kit y shell (menú, encabezado, Personalizar) | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Mi perfil | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Usuarios | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Pacientes | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Médicos | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Historia clínica | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Agenda | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Tareas | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Certificados | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Recetas y Órdenes | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Vademécum | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Médico-legales | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Plantillas | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+| Evaluación médica (lista) | ✅ 18-nov | ✅ 18-nov | ⏳ | |
+
+## Ronda 1 · revisión general de lo migrado (18-nov-2026) — esperando la aprobación de Carlos
+Método: 16 pantallas × celular 390 y escritorio 1280, claro y oscuro (desbordes, nombre accesible de cada control, tamaño
+táctil, contraste medido con los colores reales) + revisión del CSS. Sin cambios aplicados.
+
+**Bien:** ninguna pantalla se desborda; todos los controles tienen nombre accesible; el modo oscuro no tiene fallas de
+contraste; los componentes del kit muestran el foco con el teclado.
+
+| # | Prioridad | Qué se ve hoy | Qué cambiaría | Por qué | Dónde · alcance |
+|---|---|---|---|---|---|
+| 1 | P1 | Etiquetas de color propio (categorías del Vademécum, tipos de Certificados…) con el texto en el tono medio sobre su fondo tintado: ≈3.5:1 | En modo claro el texto de la etiqueta se oscurece un poco (su color mezclado con el color de texto); el fondo y el punto no cambian | Texto de 11 px necesita 4.5:1 (WCAG AA); hoy cuesta leerlas | `kit/estilos/04-ck-pestanas-tabla.css` · kit → todos |
+| 2 | P1 | En celular: flechas de pestañas 26 px, chips de filtros 31 px, Alternar/segmentos 23–28 px, flechas de orden en Plantillas | Solo en pantallas táctiles (`pointer: coarse`): mínimo 40 px de alto; en escritorio no cambia nada | Con el dedo se falla el toque (Apple/Google piden 44–48 px) | kit (chips, Alternar, segmentado, flechas) · todos |
+| 3 | P2 | 91 reglas `:hover` de módulos fuera de `@media (hover: hover)` (Certificados, Médico-legales, Login, Plantillas…): en celular la tarjeta queda «levantada» después de tocarla | Envolverlas en `@media (hover: hover)`; en escritorio se ve igual | Tu regla: nada que dependa del mouse en táctil | CSS de cada módulo |
+| 4 | P2 | 11 hojas con animaciones sin alternativa para «reducir movimiento» (pantalla TV, login, firma de Médico-legales, emitir/enviar recetas, Vademécum, Plantillas) | Con «reducir movimiento» activado: aparecen sin desplazarse ni rebotar | Accesibilidad (mareo, epilepsia); el kit ya lo respeta | esas 11 hojas |
+| 5 | P2 | Médico-legales y Certificados usan grises y bordes fijos (`#e2e8f0`, `#64748b`, `#cbd5e1`…) | Cambiarlos por los tokens del kit (`--ck-line`, `--ck-muted`…); los colores de tipo se quedan | Así siguen a Personalizar (paleta, vidrio, densidad) igual que los demás módulos | CSS de esos dos módulos |
+| 6 | P3 | La selección de texto y el cursor de escritura usan el azul del navegador | Selección con el acento del módulo suave y cursor del color de acento | Detalle que hace que todo se vea del mismo sistema; sigue a Personalizar | kit · todos |
+| 7 | P3 | Las cifras de fechas y conteos en tablas usan números proporcionales (las columnas «bailan») | Números tabulares en celdas de tabla y fechas | Lectura más rápida de columnas | kit · todos |
+| 8 | P3 | Panel lateral de Evaluación médica: la evaluación elegida es una tarjeta con recuadros dentro | Vigencia, médico y empresa como filas sin borde dentro de la tarjeta | Tu regla: sin cajas dentro de cajas | `evaluaciones/historia/historia.css` |
+
+**No propuesto (y por qué):** la skill pide quitar la línea pequeña sobre los títulos («MÓDULOS CLÍNICOS» sobre el nombre)
+y los bordes de color a la izquierda de las tarjetas de cifras; son parte de la línea gráfica del CRM y la skill misma dice
+que «el brief manda». Se quedan salvo que Carlos diga lo contrario.
