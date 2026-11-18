@@ -1,3 +1,4 @@
+import { resumenError } from '@/lib/http';
 import { PREFERENCIAS_DEFECTO, sanearPreferencias, type Preferencias } from '@ecovita/shared';
 import { ej, uno } from '@/lib/pg';
 
@@ -12,7 +13,7 @@ export async function leerPreferencias(usuarioId: number): Promise<Preferencias>
     const fila = await uno<{ prefs: unknown }>('SELECT prefs FROM seguridad.usuario_preferencias WHERE usuario_id = :u', { u: usuarioId });
     return fila ? sanearPreferencias(fila.prefs) : { ...PREFERENCIAS_DEFECTO };
   } catch (e) {
-    console.error('[preferencias] lectura', e);
+    console.error('[preferencias] lectura', resumenError(e));
     return { ...PREFERENCIAS_DEFECTO };
   }
 }

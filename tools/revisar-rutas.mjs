@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+// Toda ruta de la API (apps/api/src/app/api/**/route.ts) debe exigir sesión con conAuth / rutaPerfil / rutaAdmin /
+// soloSuperadmin, salvo las públicas de esta lista (login, validación por QR, reservas web, cron con clave…).
+// Auditoría de seguridad (prevención): una ruta nueva sin protección deja el PR en rojo.
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const RAIZ = new URL('../apps/api/src/app/api/', import.meta.url).pathname;
+const PUBLICAS = new Set([
+  'auth/login', 'auth/2fa', 'auth/acceso', 'auth/registro', 'auth/recuperar', 'auth/restablecer', 'auth/verificar-correo',
+  'auth/refresh', 'auth/logout', 'publico/certificado', 'publico/cita', 'publico/indicacion', 'publico/medico-legal',
+  'cron/agenda', 'health', 'tv',
+]);
+const GUARDAS = /\b(conAuth|rutaPerfil|rutaAdmin|soloSuperadmin)\s*[(<]/;
+
+const rutas = [];
+const recorrer = (d) => {
+  for (const n of readdirSync(d)) {
+    const p = join(d, n);
+    if (statSync(p).isDirectory()) recorrer(p);
+    else if (n === 'route.ts') rutas.push(p);
+  }
+};
+recorrer(RAIZ);
+
+const malas = [];
+for (const p of rutas) {
+  const clave = relative(RAIZ, p).replace(/\/route\.ts$/, '').replace(/\\/g, '/');
+  const txt = readFileSync(p, 'utf8');
+  const metodos = [...txt.matchAll(/export\s+(?:const|async function|function)\s+(GET|POST|PUT|PATCH|DELETE)\b([^\n]*)/g)];
+  if (PUBLICAS.has(clave)) continue;
+  for (const [, m, resto] of metodos) if (!GUARDAS.test(resto)) malas.push(`${clave} (${m})`);
+}
+if (malas.length) {
+  console.error('✗ Rutas de la API sin conAuth (o agrégalas a la lista de públicas en tools/revisar-rutas.mjs si deben serlo):');
+  for (const m of malas) console.error(`  · ${m}`);
+  process.exit(1);
+}
+console.log(`✓ ${rutas.length} rutas de la API: todas protegidas o públicas a propósito`);

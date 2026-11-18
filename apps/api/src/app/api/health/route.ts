@@ -1,7 +1,19 @@
 import { readdirSync } from 'node:fs';
 import { q } from '@/lib/pg';
 import { env } from '@/lib/env';
-import { json } from '@/lib/http';
+import { timingSafeEqual } from 'node:crypto';
+import { ipDe, json } from '@/lib/http';
+
+/**
+ * Detalle del diagnóstico (nombres de variables que faltan y de archivos .env de la carpeta) solo desde el propio servidor
+ * o con la clave de las tareas programadas (X-Cron-Key). Para el resto, solo «ok / sin conexión» (auditoría H-08).
+ */
+function conDetalle(req: Request) {
+  const ip = ipDe(req);
+  if (!ip || ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip)) return true;
+  const clave = process.env.CRON_SECRET ?? '', dada = req.headers.get('x-cron-key') ?? '';
+  return !!clave && clave.length === dada.length && timingSafeEqual(Buffer.from(clave), Buffer.from(dada));
+}
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -10,7 +22,8 @@ export const dynamic = 'force-dynamic';
  * Estado de la API y de la conexión a PostgreSQL. Si falla, dice el motivo con un código genérico
  * (nunca valores de variables, hosts ni contraseñas) para poder diagnosticar el despliegue.
  */
-export async function GET() {
+export async function GET(req: Request) {
+  const detalle = conDetalle(req);
   try {
     env();
   } catch (e) {
@@ -31,9 +44,7 @@ export async function GET() {
         ok: false,
         db: 'sin conexión',
         motivo: 'variables_de_entorno',
-        revisar: faltan,
-        archivo_env_cargado: process.env.ECOVITA_ENV_ARCHIVO ?? null,
-        archivos_parecidos_en_la_carpeta: parecidos,
+        ...(detalle && { revisar: faltan, archivo_env_cargado: process.env.ECOVITA_ENV_ARCHIVO ?? null, archivos_parecidos_en_la_carpeta: parecidos }),
       },
       { status: 503 },
     );
@@ -54,6 +65,6 @@ export async function GET() {
       ETIMEDOUT: 'tiempo_agotado',
       EHOSTUNREACH: 'host_inalcanzable',
     };
-    return json({ ok: false, db: 'sin conexión', motivo: motivos[err.code ?? ''] ?? err.code ?? err.name ?? 'Error' }, { status: 503 });
+    return json({ ok: false, db: 'sin conexión', ...(detalle && { motivo: motivos[err.code ?? ''] ?? err.code ?? err.name ?? 'Error' }) }, { status: 503 });
   }
 }

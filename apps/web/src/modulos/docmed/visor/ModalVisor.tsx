@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { activarDoc } from '@/lib/ventanaDoc';
 import type { PdfDoc } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, toast } from '@/kit';
 import { api } from '@/lib/api';
@@ -15,8 +16,7 @@ import './visor.css';
  */
 const B = '/api/docmed/';
 /** La hoja sin la barra y, en pantallas angostas, a escala (se ve como el papel, sin apretar el texto). */
-const ESCALA = '<script>(function(){function f(){var h=document.querySelector(".hoja");if(!h)return;document.body.style.zoom="";var w=h.offsetWidth+36;document.body.style.zoom=String(Math.min(1,innerWidth/w));}addEventListener("resize",f);addEventListener("beforeprint",function(){document.body.style.zoom=""});addEventListener("afterprint",f);f();})()</script>';
-const vista = (d: PdfDoc) => documentoHtml([d]).replace('<div class="bar">', '<div class="bar" style="display:none">').replace('.hoja{', '.hoja{max-width:none!important;').replace('</body>', `${ESCALA}</body>`);
+const vista = (d: PdfDoc) => documentoHtml([d]).replace('<div class="bar">', '<div class="bar" style="display:none">').replace('.hoja{', '.hoja{max-width:none!important;');
 
 export function ModalVisor({ ids, inicio, onCerrar, puedeEnviar }: { ids: number[] | null; inicio: number; onCerrar: () => void; puedeEnviar: boolean }) {
   const [docs, setDocs] = useState<PdfDoc[]>([]);
@@ -57,7 +57,7 @@ export function ModalVisor({ ids, inicio, onCerrar, puedeEnviar }: { ids: number
         <button key={x.id} type="button" role="tab" aria-selected={j === i} className={`dm-vis__chip${j === i ? ' is-on' : ''}`} style={{ ['--k' as string]: x.T.color }} onClick={() => setI(j)}>
           <Icono n={x.T.ico} /> {x.T.label} <b>{x.numero}</b></button>))}</div>}
       <div className="dm-vis__marco">
-        {d ? <iframe ref={fr} key={d.id} title={`Vista de ${d.numero}`} srcDoc={vista(d)} />
+        {d ? <iframe ref={fr} key={d.id} title={`Vista de ${d.numero}`} srcDoc={vista(d)} onLoad={(e) => { const doc = e.currentTarget.contentDocument; if (doc) activarDoc(doc, { escalar: true }); }} />
           : <div className="dm-vis__carga"><span className="dm-vis__spin" /></div>}
       </div>
     </Modal>

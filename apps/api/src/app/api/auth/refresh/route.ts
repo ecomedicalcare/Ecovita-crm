@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
-import { buscarUsuario, inicioFamilia, revocarSesion, sesionPorJti } from '@/lib/auth/cuenta';
+import { buscarUsuario, inicioFamilia, reclamarSesion, sesionPorJti } from '@/lib/auth/cuenta';
+import { tx } from '@/lib/pg';
 import { HttpError, ipDe, json, responderError } from '@/lib/http';
 import { hashJti, verificarRefresh } from '@/lib/auth/jwt';
 import { COOKIE_REFRESH, borrarCookieRefresh, emitirSesion, revocarFamilia } from '@/lib/auth/sesion';
@@ -45,8 +46,6 @@ export async function POST(req: Request) {
       throw new HttpError(401, 'Tu sesión se cerró por inactividad.', 'sesion_expirada');
     }
 
-    await revocarSesion(sesion.id);
-
     const user = await buscarUsuario(sesion.usuarioId);
     if (!user || Number(user.isActive) !== 1) {
       await revocarFamilia(claims.fam);
@@ -54,11 +53,17 @@ export async function POST(req: Request) {
       throw new HttpError(401, 'La cuenta ya no está activa', 'inactiva');
     }
 
-    const nueva = await emitirSesion(user, {
-      ip: ipDe(req),
-      userAgent: req.headers.get('user-agent'),
-      familia: claims.fam,
+    // Rotación atómica: la sesión vieja se reclama y la nueva se crea en la misma transacción. Nadie ve la familia sin una
+    // sesión viva a mitad de la rotación (conAuth la consulta en cada petición) y dos refresh simultáneos no ganan los dos.
+    const nueva = await tx(async (c) => {
+      if (!(await reclamarSesion(sesion.id, c))) return null;
+      return emitirSesion(user, { ip: ipDe(req), userAgent: req.headers.get('user-agent'), familia: claims.fam, cliente: c });
     });
+    if (!nueva) {
+      await revocarFamilia(claims.fam);
+      await borrarCookieRefresh();
+      throw new HttpError(401, 'Sesión revocada', 'refresh_reutilizado');
+    }
     return json(nueva);
   } catch (e) {
     return responderError(e);

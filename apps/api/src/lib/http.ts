@@ -27,7 +27,7 @@ export function responderError(e: unknown) {
       { status: 422 },
     );
   }
-  console.error('[api] error no controlado', e);
+  console.error('[api] error no controlado', resumenError(e));
   return NextResponse.json<ApiError>({ error: 'Error interno del servidor' }, { status: 500 });
 }
 
@@ -40,4 +40,18 @@ export function ipDe(req: Request): string | null {
   const xf = req.headers.get('x-forwarded-for');
   const ultimo = xf?.split(',').map((x) => x.trim()).filter(Boolean).pop();
   return (ultimo || req.headers.get('x-real-ip') || null)?.slice(0, 45) ?? null;
+}
+
+/**
+ * Lo que se escribe en el registro del servidor de un error inesperado: tipo, código, tabla, columna y restricción de
+ * PostgreSQL y la pila. Nunca `detail`, `where` ni los parámetros de la consulta, que pueden traer valores de columnas
+ * (nombres, cédulas, diagnósticos). Auditoría R-04.
+ */
+export function resumenError(e: unknown) {
+  if (!(e instanceof Error)) return { tipo: typeof e };
+  const pg = e as Error & { code?: string; table?: string; column?: string; constraint?: string; schema?: string; routine?: string };
+  return {
+    tipo: e.name, mensaje: pg.code ? `PostgreSQL ${pg.code}` : e.message.slice(0, 300), codigo: pg.code, esquema: pg.schema, tabla: pg.table,
+    columna: pg.column, restriccion: pg.constraint, rutina: pg.routine, pila: e.stack?.split('\n').slice(1, 6).join('\n'),
+  };
 }

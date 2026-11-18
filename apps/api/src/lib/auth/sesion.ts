@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
-import { sel } from '../pg';
+import { sel, type Cliente } from '../pg';
 import { PERMISOS, esSuperAdmin, resolverPermisos, type LoginResponse, type PasosObligatorios, type Permiso, type UsuarioSesion } from '@ecovita/shared';
 import { pasosDe } from '@/modulos/acceso/pasos';
 import { crearSesion, revocarFamiliaPg, type Usuario } from './cuenta';
@@ -35,7 +35,7 @@ export function usuarioSesion(user: Usuario, permisos: Permiso[], pasos: PasosOb
 /** Emite access + refresh, guarda el refresh (hash) en `seguridad.sesiones` y lo pone en cookie httpOnly. */
 export async function emitirSesion(
   user: Usuario,
-  meta: { ip: string | null; userAgent: string | null; familia?: string },
+  meta: { ip: string | null; userAgent: string | null; familia?: string; cliente?: Cliente },
 ): Promise<LoginResponse> {
   const e = env();
   const permisos = await permisosDe(user);
@@ -59,13 +59,13 @@ export async function emitirSesion(
     expiraEn: new Date(Date.now() + e.JWT_REFRESH_TTL * 1000),
     ip: meta.ip,
     agente: meta.userAgent?.slice(0, 255) ?? null,
-  });
+  }, meta.cliente);
 
   (await cookies()).set(COOKIE_REFRESH, refresh, {
     httpOnly: true,
     secure: e.COOKIE_SECURE,
-    // 'none' solo con HTTPS: necesario si la web y la API están en subdominios distintos.
-    sameSite: e.COOKIE_SECURE ? 'none' : 'lax',
+    // 'none' solo con HTTPS y si la web y la API están en dominios distintos (COOKIE_SAMESITE); por defecto 'strict'.
+    sameSite: e.COOKIE_SAMESITE === 'none' && !e.COOKIE_SECURE ? 'lax' : e.COOKIE_SAMESITE,
     path: '/api/auth',
     maxAge: e.JWT_REFRESH_TTL,
   });

@@ -4,6 +4,7 @@ import { guardar, htmlABytes } from '../../docmed/pdf/bytes';
 import { pdfDatos, pdfsDatos } from '../api';
 import { nombreArchivo } from '../util';
 import { documentoCert } from './hoja';
+import { escribirDoc } from '@/lib/ventanaDoc';
 
 /**
  * El certificado fuera de la pantalla: vista imprimible (motor=html), descarga del PDF (download=1&filename=Nombre_Apellido),
@@ -20,7 +21,7 @@ export async function verCert(ids: number[]) {
   try {
     const docs = ids.length === 1 ? [await pdfDatos(ids[0]!)] : await pdfsDatos(ids);
     if (!w) throw new Error('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.');
-    w.document.open(); w.document.write(documentoCert(docs)); w.document.close();
+    escribirDoc(w, documentoCert(docs));
   } catch (e) { w?.close(); throw e; }
 }
 

@@ -1,6 +1,7 @@
 import { ej, uno } from '@/lib/pg';
 import { hashPassword } from '@/lib/auth/password';
 import { invalidarTokens } from './tokens';
+import { olvidarEstado } from '@/lib/auth/estado';
 
 /**
  * Guarda una contraseña nueva y deja la cuenta limpia = seg_guardar_password() + seg_cerrar_sesiones():
@@ -35,6 +36,7 @@ export async function cerrarSesionesDe(uid: number, mantenerFamilia?: string, ol
     `UPDATE seguridad.sesiones SET revocado_en = now() WHERE usuario_id = :uid AND revocado_en IS NULL${mantenerFamilia ? ' AND familia <> :fam::uuid' : ''}`,
     mantenerFamilia ? { uid, fam: mantenerFamilia } : { uid },
   );
+  olvidarEstado(uid);
   if (olvidarDispositivos) await q('DELETE FROM seguridad.dispositivos_confianza WHERE usuario_id = :uid', { uid });
 }
 

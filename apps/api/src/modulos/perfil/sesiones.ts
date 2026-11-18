@@ -3,6 +3,7 @@ import { ej, num, sel } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
 import { politica, requisitosPassword } from '../acceso/politica';
 import { segLog, type Peticion } from '../acceso/registro';
+import { olvidarEstado } from '@/lib/auth/estado';
 
 /**
  * Sesiones, dispositivos de confianza, intentos fallidos y reglas de la organización (tarjetas de la pestaña Seguridad
@@ -90,6 +91,7 @@ export async function cerrarOtras(uid: number, familia: string | undefined, p: P
   const r = { uid, fam: familia };
   const n = await num(`SELECT count(DISTINCT familia) FROM seguridad.sesiones WHERE usuario_id = :uid AND revocado_en IS NULL${otraFamilia(familia)}`, r).catch(() => 0);
   await ejecutar(`UPDATE seguridad.sesiones SET revocado_en = now() WHERE usuario_id = :uid AND revocado_en IS NULL${otraFamilia(familia)}`, r);
+  olvidarEstado(uid);
   await segLog('cerrar_sesiones', `Cerró ${n} sesión(es) propia(s) en otros dispositivos`, uid, p);
   return { success: true, mensaje: `${n} sesión(es) cerrada(s) en otros dispositivos.` };
 }
@@ -100,6 +102,7 @@ export async function cerrarUna(uid: number, id: string, familia: string | undef
   if (tipo === 'eco:' && UUID.test(clave) && clave !== familia) {
     n = await ejecutar('UPDATE seguridad.sesiones SET revocado_en = now() WHERE familia = :fam::uuid AND usuario_id = :uid AND revocado_en IS NULL', { fam: clave, uid });
   }
+  olvidarEstado(uid);
   if (n > 0) await segLog('cerrar_sesion', 'Cerró una de sus sesiones en otro dispositivo', uid, p);
   return n > 0 ? { success: true, mensaje: 'Sesión cerrada.' } : { success: false, error: 'No se pudo cerrar esa sesión.' };
 }

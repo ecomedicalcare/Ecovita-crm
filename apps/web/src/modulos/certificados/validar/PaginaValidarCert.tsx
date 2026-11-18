@@ -11,6 +11,7 @@ import { dmy } from '../util';
 import { Tarjeta } from './Tarjeta';
 import type { CentroVal, ValCert } from './tipos';
 import './validar.css';
+import { escribirDoc } from '@/lib/ventanaDoc';
 
 /**
  * Validación pública del certificado (validar-certificado.php) por QR (?token=) o código corto (?codigo=), sin sesión:
@@ -37,10 +38,10 @@ export default function PaginaValidarCert() {
   const pdf = () => api<PdfCert>(`${B}?token=${encodeURIComponent(c!.token)}&pdf=1`, { cache: 'no-store' });
   const ver = async (imprimir: boolean) => {
     const w = window.open('', '_blank'); if (!w) return;
-    try { const d = await pdf(); w.document.open(); w.document.write(documentoCert([d]).replace('</body>', imprimir ? '<script>addEventListener("load",()=>setTimeout(()=>print(),400))</script></body>' : '</body>')); w.document.close(); }
+    try { const d = await pdf(); escribirDoc(w, documentoCert([d]), { imprimir }); }
     catch { w.close(); }
   };
-  useEffect(() => { if (c?.estado === 'activo' && sp.get('descargar') === '1') void pdf().then((d) => { document.open(); document.write(documentoCert([d])); document.close(); }).catch(() => undefined); }, [c]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (c?.estado === 'activo' && sp.get('descargar') === '1') void pdf().then((d) => { escribirDoc(window, documentoCert([d])); }).catch(() => undefined); }, [c]); // eslint-disable-line react-hooks/exhaustive-deps
   const url = c ? urlValidarCert(c.token) : '';
   const qr = useMemo(() => { if (!url) return ''; const q = qrcode(0, 'H'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace(/fill="#000000"/g, 'fill="#1e293b"'); }, [url]);
   const ce = c?.centro ?? centro, logo = ce?.logo ? urlCrm(ce.logo) : null;

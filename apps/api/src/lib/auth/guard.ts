@@ -1,5 +1,6 @@
 import { tienePermiso, type AccessClaims, type PermisoPedido } from '@ecovita/shared';
 import { HttpError, responderError } from '../http';
+import { estadoSesion } from './estado';
 import { verificarAccess } from './jwt';
 
 export interface Contexto {
@@ -30,6 +31,11 @@ export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null
       } catch {
         throw new HttpError(401, 'Sesión vencida o inválida', 'token_invalido');
       }
+      // H-03: la sesión y los permisos se comprueban en la base (no los congelados en el token)
+      const vivo = await estadoSesion(Number(claims.sub), claims.fam);
+      if (!vivo.activo) throw new HttpError(401, 'La cuenta ya no está activa', 'inactiva');
+      if (!vivo.famViva) throw new HttpError(401, 'Tu sesión se cerró', 'sesion_revocada');
+      claims = { ...claims, rol: vivo.rol, permisos: vivo.permisos };
       // Pasos obligatorios (auth_aplicar_flujos del CRM): hasta cumplirlos solo responden las rutas que los permiten
       if (opciones.conPasosPendientes !== true && claims.cpw) throw new HttpError(403, 'Debes cambiar tu contraseña para continuar.', 'paso_pendiente');
       if (!opciones.conPasosPendientes && claims.f2fa) throw new HttpError(403, 'Activa la verificación en dos pasos para continuar.', 'paso_pendiente');

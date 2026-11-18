@@ -119,6 +119,6 @@ export function documentoDl(d: PdfDl, archivo = false) {
 @page{size:${ancho}mm ${alto}mm;margin:${MARGEN.arriba}mm ${MARGEN.lado}mm ${MARGEN.abajo}mm;
 @bottom-left{content:${css(izq)};${pie};text-align:left}@bottom-center{content:${css(centro)};${pie};text-align:center}
 @bottom-right{content:"Página " counter(page) " de " counter(pages);${pie};text-align:right}}</style></head><body>
-${archivo ? '' : '<div class="bar"><button onclick="print()">Imprimir / Guardar PDF</button><button onclick="close()">Cerrar</button></div>'}
+${archivo ? '' : '<div class="bar"><button type="button" data-accion="imprimir">Imprimir / Guardar PDF</button><button type="button" data-accion="cerrar">Cerrar</button></div>'}
 ${hojaDl(d)}</body></html>`;
 }

@@ -18,3 +18,20 @@ export async function archivoCrm(ruta: string): Promise<Response> {
   if (buf.length > 5_000_000) throw new HttpError(413, 'La imagen es muy grande.', 'archivo');
   return new Response(buf, { headers: { 'Content-Type': TIPOS[r.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream', 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" } });
 }
+
+/**
+ * Imagen del CRM como data URI, para las páginas públicas (validación por QR): la firma y el sello del médico y el sello
+ * del centro viajan incrustados, sin publicar la ruta del archivo (así lo hacía validar-indicacion.php con base64).
+ * Auditoría R-01: con la ruta, cualquiera podía bajar la firma y el sello para falsificar documentos.
+ */
+export async function comoDataUri(ruta: string | null | undefined): Promise<string | null> {
+  const r = String(ruta ?? '').replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!r || r.startsWith('data:')) return r || null;
+  try {
+    const res = await archivoCrm(r);
+    const tipo = res.headers.get('Content-Type') ?? 'image/png';
+    return `data:${tipo};base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`;
+  } catch {
+    return null;
+  }
+}

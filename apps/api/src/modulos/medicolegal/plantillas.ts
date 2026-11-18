@@ -43,7 +43,7 @@ export async function unaPlantilla(q: Quien, id: number) {
   const r = await uno<R>(`SELECT id::int, nombre, slug, coalesce(descripcion,'') AS descripcion, coalesce(palabras_clave,'') AS claves, coalesce(requiere_lectura,false) AS lectura,
       coalesce(orden,0)::int AS orden, coalesce(contenido_html,'') AS html, puntos_confirmar FROM documentos.medico_legal_plantillas WHERE id = :id AND deleted_at IS NULL`, { id });
   if (!r) throw err('Plantilla no encontrada.', 404, 'no_encontrado');
-  return { id: Number(r.id), nombre: s(r.nombre), slug: s(r.slug), descripcion: s(r.descripcion), claves: s(r.claves), lectura: !!r.lectura, orden: Number(r.orden), html: s(r.html), puntos: puntosPlantilla(r.puntos_confirmar) };
+  return { id: Number(r.id), nombre: s(r.nombre), slug: s(r.slug), descripcion: s(r.descripcion), claves: s(r.claves), lectura: !!r.lectura, orden: Number(r.orden), html: sanear(s(r.html)), puntos: puntosPlantilla(r.puntos_confirmar) };
 }
 
 export async function guardarPlantilla(q: Quien, i: Record<string, unknown>, p: Peticion) {

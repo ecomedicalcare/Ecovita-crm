@@ -5,7 +5,8 @@ import { correo } from '../agenda/avisos/canales';
 import { EDAD_FIRMA, ESTADO, JOINS, codigoDoc, err, exigir, log, n, numDoc, puede, s, type Quien, type R } from './comun';
 import { COLS_HUELLA, huellaCorta } from './huella';
 import { clinicaDl, opcionesDl } from './opciones';
-import { asegurarSnapshot, marcarTitulosNumerados, medicoInfo } from './snapshot';
+import { sanear } from './plantillas';
+import { asegurarSnapshot, medicoInfo } from './snapshot';
 import { urlVerificar } from './verificar';
 import { evento } from './escribir';
 
@@ -22,7 +23,7 @@ export async function pdfDatos(id: number, origen: string): Promise<PdfDl> {
   let pok: unknown = null; try { pok = JSON.parse(s(d.puntos_confirmados) || 'null'); } catch { pok = null; }
   return {
     id, codigo, huella, hash: s(d.hash_integridad).toLowerCase(), verificar_url: urlVerificar(origen, codigo, huella), estado: s(d.estado_ef) as PdfDl['estado'],
-    tipo_doc: s(d.tipo_doc), descripcion: s(d.tdesc), fecha: s(d.ftxt), snapshot: marcarTitulosNumerados(snap), procedimiento: s(d.procedimiento).trim(),
+    tipo_doc: s(d.tipo_doc), descripcion: s(d.tdesc), fecha: s(d.ftxt), snapshot: sanear(snap) /* saneado al mostrar (R-03); la huella usa lo guardado */, procedimiento: s(d.procedimiento).trim(),
     ip: s(d.ip_firmante), modo_firma: s(d.modo_firma), lectura_seg: Number(d.lectura_seg) || 0,
     paciente: { nombre: `${s(d.pn)} ${s(d.pa)}`.trim(), cedula: s(d.pced).trim(), edad: n(d.edad), sexo: s(d.ps), fnac: (d.pfn as string) ?? null },
     firmado_como: s(d.nombre_paciente_firmado), firma_pac: /^data:image\/png;base64,/.test(s(d.firma_paciente)) ? s(d.firma_paciente) : '',

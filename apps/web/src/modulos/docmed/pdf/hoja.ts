@@ -62,6 +62,6 @@ ${d.estado === 'anulada' ? '<div class="anulada">ANULADA</div>' : ''}<div class=
 .hoja .cuerpo{position:relative;flex:1} .hoja .pie{position:relative;margin-top:6mm}
 @media print{@page{size:${ancho}mm ${alto}mm;margin:0} body{background:#fff} .bar{display:none} .hoja{margin:0;box-shadow:none;border-radius:0;width:auto;min-height:${alto}mm;page-break-after:always} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<div class="bar"><button type="button" class="pri" onclick="window.print()">Imprimir</button><button type="button" onclick="window.print()">Guardar como PDF</button>${publico ? '' : '<button type="button" onclick="window.close()">Cerrar</button>'}</div>
+<div class="bar"><button type="button" class="pri" data-accion="imprimir">Imprimir</button><button type="button" data-accion="imprimir">Guardar como PDF</button>${publico ? '' : '<button type="button" data-accion="cerrar">Cerrar</button>'}</div>
 ${hojas}</body></html>`;
 }

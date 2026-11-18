@@ -1,4 +1,5 @@
-import { ej, num, uno } from '../pg';
+import { ej, num, uno, type Cliente } from '../pg';
+import { olvidarEstado } from './estado';
 
 /**
  * Cuenta y sesiones en PostgreSQL (reemplazan los modelos Sequelize AdminUser y JwtSesion del MySQL).
@@ -36,18 +37,28 @@ export const sesionPorJti = (jtiHash: string) =>
     { h: jtiHash },
   ) as Promise<Sesion | undefined>;
 
-export async function crearSesion(s: { usuarioId: number; jtiHash: string; familia: string; expiraEn: Date; ip: string | null; agente: string | null }) {
+export async function crearSesion(s: { usuarioId: number; jtiHash: string; familia: string; expiraEn: Date; ip: string | null; agente: string | null }, c?: Cliente) {
   await ej(
     'INSERT INTO seguridad.sesiones (usuario_id, jti_hash, familia, expira_en, ip, agente) VALUES (:u, :h, :f::uuid, :e, :ip, :a)',
     { u: s.usuarioId, h: s.jtiHash, f: s.familia, e: s.expiraEn, ip: s.ip, a: s.agente },
+    c,
   );
 }
+
+/**
+ * Reclama la sesión del refresh que se está rotando: la revoca solo si seguía viva (de forma atómica). Si otra petición
+ * ya la usó, devuelve false (reutilización: R-05 de la auditoría, antes leer y revocar eran dos pasos separados).
+ */
+export const reclamarSesion = async (id: number, c: Cliente) =>
+  (await ej('UPDATE seguridad.sesiones SET revocado_en = now() WHERE id = :id AND revocado_en IS NULL', { id }, c)) === 1;
 
 export const revocarSesion = (id: number) => ej('UPDATE seguridad.sesiones SET revocado_en = now() WHERE id = :id', { id });
 
 /** Revoca todas las sesiones vivas de una familia (reutilización detectada o logout). */
-export const revocarFamiliaPg = (familia: string) =>
-  ej('UPDATE seguridad.sesiones SET revocado_en = now() WHERE familia = :f::uuid AND revocado_en IS NULL', { f: familia });
+export async function revocarFamiliaPg(familia: string) {
+  await ej('UPDATE seguridad.sesiones SET revocado_en = now() WHERE familia = :f::uuid AND revocado_en IS NULL', { f: familia });
+  olvidarEstado();
+}
 
 /** Hora en que empezó la familia (primer token emitido), en milisegundos; 0 si no hay. */
 export const inicioFamilia = (familia: string) =>

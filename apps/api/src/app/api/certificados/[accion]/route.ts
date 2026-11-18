@@ -21,7 +21,9 @@ export const GET = conAuth<P>('puede_ver_certificados', async (req, ctx, { accio
   const id = Number(s.get('id')) || 0;
   if (accion === 'archivo') return archivoCrm(s.get('r') ?? ''); // logo, firma y sellos para dibujar el PDF
   if (accion === 'csv') {
-    return new Response(await exportarCsv(f), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store, private',
+    const texto = await exportarCsv(f);
+    await log(q, 'exportar_csv', `Exportación CSV de ${Math.max(0, texto.split('\n').filter(Boolean).length - 1)} certificado(s)`, peticionDe(req));
+    return new Response(texto, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store, private',
       'Content-Disposition': `attachment; filename="certificados_${new Date().toISOString().slice(0, 10)}.csv"` } });
   }
   const r: Record<string, () => Promise<unknown>> = {

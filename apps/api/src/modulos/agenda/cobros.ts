@@ -1,3 +1,4 @@
+import { resumenError } from '@/lib/http';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { err, exigir, hoyRd, log, pagada, puede, type Quien } from './comun';
@@ -46,7 +47,7 @@ async function validarPago(i: In, c?: Cliente) {
 /** El asiento en su propia transacción: si falla, el cobro queda hecho y se dice por qué (como el CRM). */
 async function asientoAparte(id: number, uid: number): Promise<Posteo> {
   try { return await tx((c) => postearAsiento(c, id, uid)); }
-  catch (e) { console.error('[agenda] asiento del cobro', e); return { generado: false, asiento_id: null, periodo_ajustado: false, motivo: 'Error al generar el asiento; el cobro quedó registrado sin asiento.', numero: null }; }
+  catch (e) { console.error('[agenda] asiento del cobro', resumenError(e)); return { generado: false, asiento_id: null, periodo_ajustado: false, motivo: 'Error al generar el asiento; el cobro quedó registrado sin asiento.', numero: null }; }
 }
 
 export async function cobrar(q: Quien, i: In, p: Peticion) {

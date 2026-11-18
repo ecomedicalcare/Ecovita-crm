@@ -2,6 +2,7 @@ import type { PrellenarDocs, DocEditar, DocFila, ExpedienteDocs, MedVademecum, O
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { toast } from '@/kit';
+import { escribirDoc } from '@/lib/ventanaDoc';
 
 /** Recetas y Órdenes (indicaciones-actions.php → /api/docmed/:accion). */
 const B = '/api/docmed/';
@@ -41,7 +42,7 @@ export async function abrirPdf(ids: number[], contar = true) {
   v.document.write('<p style="font:14px system-ui;padding:2rem;color:#475569">Preparando el documento…</p>');
   try {
     const [{ documentoHtml }, ...docs] = await Promise.all([import('./pdf/hoja'), ...ids.map((id) => api<PdfDoc>(`${B}pdf?id=${id}${contar ? '' : '&contar=0'}`, { cache: 'no-store' }))]);
-    v.document.open(); v.document.write(documentoHtml(docs as PdfDoc[])); v.document.close();
+    escribirDoc(v, documentoHtml(docs as PdfDoc[]));
     invalidar(B);
   } catch (e) { v.close(); toast('error', e instanceof Error ? e.message : 'No se pudo abrir el documento.'); }
 }
