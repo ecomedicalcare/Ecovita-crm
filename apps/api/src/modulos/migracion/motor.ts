@@ -53,8 +53,7 @@ async function insertarLote(c: PoolClient, m: Mapa, filas: Fila[], refs: Refs, h
   // Se conserva el id del CRM (mismo registro en los dos sistemas) salvo donde dos orígenes pueden repetirlo
   const conId = !m.legacyTabla && !m.conflicto && !m.sinId;
   const todas = [...(conId ? ['id'] : []), ...cols, ...(m.refsCrudas ? ['legacy_refs'] : []), ...(m.conflicto ? [] : ['legacy_id']), ...(m.legacyTabla ? ['legacy_tabla'] : [])];
-  const valores: unknown[] = [];
-  const tuplas: string[] = [];
+  const filasOk: unknown[][] = [];
   const vistas = new Set<string>(); // una llave repetida en el mismo lote haría fallar el ON CONFLICT: queda la primera
   for (const f of filas) {
     const llave = m.conflicto ? m.conflicto.split(',').map((c) => String(f[c.trim()])).join('|') : String(f[m.legacy ?? 'id']);
@@ -85,16 +84,31 @@ async function insertarLote(c: PoolClient, m: Mapa, filas: Fila[], refs: Refs, h
     if (m.refsCrudas) fila.push(Object.keys(crudas).length ? JSON.stringify(crudas) : null);
     if (!m.conflicto) fila.push(Number(f[m.legacy ?? 'id']));
     if (m.legacyTabla) fila.push(m.legacyTabla);
-    tuplas.push(`(${fila.map((_, i) => `$${valores.length + i + 1}`).join(', ')})`);
-    valores.push(...fila);
+    filasOk.push(fila);
   }
-  if (!tuplas.length) return 0;
-  await c.query(
-    `INSERT INTO ${m.destino} (${todas.join(', ')}) ${conId ? 'OVERRIDING SYSTEM VALUE ' : ''}VALUES ${tuplas.join(', ')}
-     ON CONFLICT (${m.conflicto ?? (m.legacyTabla ? 'legacy_tabla, legacy_id' : 'legacy_id')}) DO UPDATE SET ${todas.filter((k) => k !== 'id' && (!k.startsWith('legacy_') || k === 'legacy_refs')).map((k) => `${k} = EXCLUDED.${k}`).join(', ')}`,
-    valores,
-  );
-  return tuplas.length;
+  if (!filasOk.length) return 0;
+  const conflicto = m.conflicto ?? (m.legacyTabla ? 'legacy_tabla, legacy_id' : 'legacy_id');
+  const insertar = async (lote: unknown[][], columnas: string[], fijarId: boolean) => {
+    if (!lote.length) return;
+    let n = 0;
+    const tuplas = lote.map((fl) => `(${fl.map(() => `$${++n}`).join(', ')})`);
+    await c.query(
+      `INSERT INTO ${m.destino} (${columnas.join(', ')}) ${fijarId ? 'OVERRIDING SYSTEM VALUE ' : ''}VALUES ${tuplas.join(', ')}
+       ON CONFLICT (${conflicto}) DO UPDATE SET ${columnas.filter((k) => k !== 'id' && (!k.startsWith('legacy_') || k === 'legacy_refs')).map((k) => `${k} = EXCLUDED.${k}`).join(', ')}`,
+      lote.flat(),
+    );
+  };
+  if (!conId) { await insertar(filasOk, todas, false); return filasOk.length; }
+  // Mientras conviven los dos sistemas, Ecognia también crea registros (cobros de la Agenda: asientos, caja chica,
+  // notificaciones). Si el id del CRM ya lo ocupa uno de esos, la fila del CRM entra con un id nuevo y se enlaza por legacy_id.
+  const ids = filasOk.map((fl) => Number(fl[0]));
+  const ocupados = new Set((await c.query<{ id: string }>(`SELECT id::text AS id FROM ${m.destino} WHERE id = ANY($1::bigint[]) AND legacy_id IS DISTINCT FROM id`, [ids])).rows.map((r) => Number(r.id)));
+  await insertar(filasOk.filter((fl) => !ocupados.has(Number(fl[0]))), todas, true);
+  if (ocupados.size) { // el contador va detrás de los id copiados: se adelanta antes de pedir uno nuevo
+    await c.query(`SELECT setval(s, GREATEST((SELECT coalesce(max(id), 0) FROM ${m.destino}), 1)) FROM pg_get_serial_sequence($1, 'id') AS s WHERE s IS NOT NULL`, [m.destino]);
+    await insertar(filasOk.filter((fl) => ocupados.has(Number(fl[0]))).map((fl) => fl.slice(1)), todas.slice(1), false);
+  }
+  return filasOk.length;
 }
 
 export async function copiar(m: Mapa, refs: Refs): Promise<ResultadoMapa> {

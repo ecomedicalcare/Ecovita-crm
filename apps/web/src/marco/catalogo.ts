@@ -22,9 +22,9 @@ export function pantallaCrm(m: ModuloCrm, buscar: string): string | null {
   return (v && m.crmSegun?.valores[v]) || m.crm || m.u;
 }
 
-/** Ruta de Ecovita para un módulo del CRM (crmUrl). */
+/** Ruta de Ecovita para un módulo del CRM (crmUrl): la principal (la más corta) si el módulo tiene varias (lista, /nueva, /:id). */
 export function rutaDe(m: { k: string; u?: string | null }): string {
-  const migrado = MODULOS.find((x) => x.clave === m.k);
+  const migrado = MODULOS.filter((x) => x.clave === m.k).sort((a, b) => a.ruta.split('/').length - b.ruta.split('/').length)[0];
   if (migrado) return migrado.ruta;
   return m.k === 'dashboard' ? '/' : `/${m.u ?? ''}`;
 }

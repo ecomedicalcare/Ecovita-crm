@@ -46,6 +46,9 @@
 - **Estética:** secciones separadas (filtros → pestañas → contenido), sin cajas dentro de cajas; `PestanasGoo` para navegar
   secciones (3 o más), `Alternar` para 2–3 opciones dentro de una tarjeta o modal (sin contenedor a lo ancho); scroll
   sutil en todo. Ver `docs/flujo-migracion.md` §1c–1e.
+- **Listas y pestañas iguales en todo el CRM (Carlos, 18-nov-2026):** pestañas con el texto centrado como la Agenda; nada
+  pegado (`ck-apilado`); toda tabla es la de Órdenes (`.ck-lista` + `.ck-filas`, con título «Acciones»); paginación siempre
+  la del kit dentro de la lista; textos y campos alineados en cada fila. Ver `docs/flujo-migracion.md` §1d.
 - **Todo se adapta a Personalizar** (paleta, vidrio, densidad, contenedor, claro/oscuro): acento con `var(--ck-acc)` o
   `usePaleta()`, nunca un color fijo de módulo (solo los semánticos); contenedores con `ck-card`/`.ck-vidrio`. Ver
   `docs/flujo-migracion.md` §1f.

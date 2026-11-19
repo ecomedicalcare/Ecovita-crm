@@ -173,7 +173,7 @@
 .dlg-nv__hint { flex: 1; font-size: .8rem; color: var(--ck-muted); text-align: right; }
 
 /* ── 10 · Análisis ─────────────────────────────────────────── */
-.dlg-analisis { margin-top: 1rem; padding: 0; }
+.dlg-analisis { padding: 0; }
 .dlg-analisis summary { display: flex; align-items: center; gap: .65rem; padding: .95rem 1.1rem; cursor: pointer; list-style: none; font-weight: 700; font-size: 1rem; color: var(--ck-text); }
 .dlg-analisis summary::-webkit-details-marker { display: none; }
 .dlg-analisis summary small { font-weight: 500; font-size: .8rem; color: var(--ck-muted); }

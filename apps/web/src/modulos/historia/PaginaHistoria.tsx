@@ -58,7 +58,7 @@ export function PaginaHistoria() {
       : setCrear({ paciente: { id: c.paciente_id!, nombre: c.nombre ?? 'Paciente' }, cita: c.id, consultar: true, porId: true }),
   };
   return (
-    <div className="ck-page hc-page" style={{ padding: 0, minHeight: 0 }}>
+    <div className="ck-page ck-apilado hc-page" style={{ padding: 0, minHeight: 0 }}>
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="folder-heart" /></span> Historia clínica</h1>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { MedFila, MedFicha } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, confirmar, toast } from '@/kit';
+import { Categorias } from './Categorias';
 import { useConsulta } from '@/lib/consulta';
 import { useMarco } from '@/marco/useDatosMarco';
 import * as api from './api';
@@ -65,7 +66,7 @@ export function PaginaVademecum() {
   const filtrado = !!(f.q || f.categoria || f.forma);
   const d = lista.datos;
   return (
-    <div className="ck-page vd-page" style={{ ['--ck-acc' as string]: '#059669' }}>
+    <div className="ck-page ck-apilado vd-page" style={{ ['--ck-acc' as string]: '#059669' }}>
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="book-marked" /></span> Vademécum</h1>
           <p className="ck-sub">El catálogo de medicamentos que alimenta las recetas. Una ficha completa (con su posología sugerida) hace que recetar sea un clic.</p></div>
@@ -80,16 +81,15 @@ export function PaginaVademecum() {
       <Pulso r={r} />
       <PestanasGoo className="vd-vistas" etiqueta="Vista del catálogo" activa={f.vista} onCambiar={(v) => poner({ vista: v })}
         pestanas={VISTAS.map((v) => ({ ...v, contador: cuenta[v.valor] || undefined, aviso: v.valor === 'incompletos' && cuenta.incompletos ? 'warn' as const : undefined }))} />
-      <section className="vd-barra">
-        <div className="ck-search"><Icono n="search" /><input id="vdBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre comercial, principio activo, categoría o laboratorio…" aria-label="Buscar" autoComplete="off" /><span className="ck-kbd">/</span></div>
-        <select className="ck-select" value={f.categoria} onChange={(e) => poner({ categoria: e.target.value })} aria-label="Categoría"><option value="">Todas las categorías</option>{r?.categorias.map((x) => <option key={x.c} value={x.c}>{x.c} ({x.n})</option>)}</select>
-        <select className="ck-select" value={f.forma} onChange={(e) => poner({ forma: e.target.value })} aria-label="Forma farmacéutica"><option value="">Todas las formas</option>{r?.formas.map((x) => <option key={x} value={x}>{x}</option>)}</select>
-        <select className="ck-select" value={f.orden} onChange={(e) => poner({ orden: e.target.value })} aria-label="Ordenar"><option value="az">Nombre A → Z</option><option value="za">Nombre Z → A</option><option value="uso">Más recetados</option><option value="recientes">Agregados recientemente</option></select>
-        <BotonIcono icono="filter-x" etiqueta="Quitar filtros" disabled={!filtrado && f.orden === 'az'} onClick={() => { setQ(''); poner({ q: '', categoria: '', forma: '', orden: 'az' }); }} />
+      <section className="ck-card vd-fil" role="search">
+        <div className="vd-barra">
+          <div className="ck-search"><Icono n="search" /><input id="vdBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre comercial, principio activo, categoría o laboratorio…" aria-label="Buscar" autoComplete="off" /><span className="ck-kbd">/</span></div>
+          <select className="ck-select" value={f.forma} onChange={(e) => poner({ forma: e.target.value })} aria-label="Forma farmacéutica"><option value="">Todas las formas</option>{r?.formas.map((x) => <option key={x} value={x}>{x}</option>)}</select>
+          <select className="ck-select" value={f.orden} onChange={(e) => poner({ orden: e.target.value })} aria-label="Ordenar"><option value="az">Nombre A → Z</option><option value="za">Nombre Z → A</option><option value="uso">Más recetados</option><option value="recientes">Agregados recientemente</option></select>
+          <BotonIcono icono="filter-x" etiqueta="Quitar filtros" disabled={!filtrado && f.orden === 'az'} onClick={() => { setQ(''); poner({ q: '', categoria: '', forma: '', orden: 'az' }); }} />
+        </div>
+        {!!r?.categorias.length && <Categorias cats={r.categorias} activa={f.categoria} elegir={(c) => poner({ categoria: c })} />}
       </section>
-      {!!r?.categorias.length && <div className="vd-cats" role="group" aria-label="Categorías">{r.categorias.slice(0, 14).map((x) => (
-        <button key={x.c} type="button" className={`vd-chip${f.categoria === x.c ? ' is-on' : ''}`} style={{ ['--k' as string]: colorCat(x.c) }} aria-pressed={f.categoria === x.c}
-          onClick={() => poner({ categoria: f.categoria === x.c ? '' : x.c })}><i />{x.c} <b>{x.n}</b></button>))}</div>}
       <section className="ck-card vd-lista">
         <div className="vd-tools"><span className="vd-nota"><Icono n="info" /> Toca un medicamento para ver su ficha técnica</span>{lista.actualizando && <span className="vd-vivo" aria-label="Actualizando" />}<span className="vd-nota"><Icono n="list-checks" /> 12 por página</span></div>
         {!d || !perm ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>

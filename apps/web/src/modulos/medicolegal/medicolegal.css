@@ -23,7 +23,7 @@
 
 /* ── 2 · Encabezado y pulso ─────────────────────────────────── */
 .dlg-header .ck-actions { align-items: center; }
-.dlg-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin-bottom: 1.1rem; }
+.dlg-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; }
 .dlg-kpi {
     position: relative; display: flex; flex-direction: column; gap: .2rem; padding: 1rem 1.1rem .95rem; min-width: 0; overflow: hidden;
     background: var(--ck-card); border: 1px solid var(--ck-line); border-radius: var(--ck-r); box-shadow: var(--ck-sh), var(--ck-hi);
@@ -70,7 +70,7 @@
 @media (hover: hover) { .dlg-sx::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ck-acc) 62%, transparent); } }
 
 /* ── 5 · Filtros y chips ────────────────────────────────────── */
-.dlg-filtros { padding: .8rem .9rem; margin-bottom: 1rem; }
+.dlg-filtros { padding: .8rem .9rem; }
 .dlg-filtros__fila { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
 .dlg-search { flex: 1 1 280px; max-width: 460px; }
 .dlg-chips-host { position: relative; flex: 1 1 200px; min-width: 0; }
@@ -107,28 +107,9 @@
 .dlg-inline { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--ck-muted); }
 .dlg-inline .ck-select { width: auto; min-width: 0; padding-block: .35rem; }
 
-/* ── 6 · Lista → tarjetas ───────────────────────────────────── */
-.dlg-lista { padding: 0; overflow: hidden; container-type: inline-size; container-name: dlglista; }
-.dlg-head, .dlg-row {
-    display: grid; align-items: center; gap: .8rem;
-    grid-template-columns: 2.2rem minmax(170px, 1.25fr) minmax(150px, 1.15fr) minmax(150px, 1.1fr) 7.2rem 9.5rem 5.6rem;
-    padding: .7rem 1rem;
-}
-.dlg-head { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted);
-    background: var(--ck-soft); border-bottom: 1px solid var(--ck-line); }
-.dlg-rows { min-height: 120px; transition: opacity .2s; }
-.dlg-rows.is-loading { opacity: .55; pointer-events: none; }
-.dlg-row { position: relative; border-bottom: 1px solid var(--ck-line); cursor: pointer; transition: background-color .2s, box-shadow .25s; outline: none; }
-.dlg-row:last-child { border-bottom: 0; }
-.dlg-row::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px; border-radius: 0 3px 3px 0; background: transparent; transition: background-color .25s, top .3s var(--dlg-out), bottom .3s var(--dlg-out); }
-.dlg-row:focus-visible { background: color-mix(in srgb, var(--ck-acc) 4%, var(--ck-card)); }
-@media (hover: hover) { .dlg-row:hover { background: color-mix(in srgb, var(--ck-acc) 4%, var(--ck-card)); } }
-.dlg-row:focus-visible::before { background: var(--ck-acc); top: 10%; bottom: 10%; }
-@media (hover: hover) { .dlg-row:hover::before { background: var(--ck-acc); top: 10%; bottom: 10%; } }
-.dlg-row.is-sel { background: color-mix(in srgb, var(--ck-acc) 8%, var(--ck-card)); }
-.dlg-row.is-pend::before { background: color-mix(in srgb, var(--dlg-pend) 60%, transparent); }
-.dlg-chk { display: grid; place-items: center; cursor: pointer; }
-.dlg-chk input { width: 1.05rem; height: 1.05rem; accent-color: var(--ck-acc); cursor: pointer; }
+/* ── 6 · Lista (pieza .ck-filas del kit, la de Órdenes) ─────── */
+.dlg-lista .ck-fila { --cols: 2rem minmax(11rem, 1.25fr) minmax(10rem, 1.15fr) minmax(10rem, 1.1fr) 7rem minmax(8.5rem, 1fr) 7.6rem; }
+.dlg-row:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 .dlg-c { min-width: 0; display: flex; flex-direction: column; gap: .12rem; }
 .dlg-c b { font-size: .88rem; font-weight: 650; color: var(--ck-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dlg-c small { font-size: .76rem; color: var(--ck-muted); display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; overflow: hidden; }
@@ -154,36 +135,7 @@
 .dlg-tag--espera { color: var(--dlg-pend); border-color: color-mix(in srgb, var(--dlg-pend) 30%, transparent); background: var(--dlg-pend-bg); animation: dlgLatido 2.4s ease-in-out infinite; }   /* RONDA 40b */
 @keyframes dlgLatido { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
 @media (prefers-reduced-motion: reduce) { .dlg-tag--espera { animation: none; } }
-.dlg-row--skel { cursor: default; }
-.dlg-row--skel i { display: block; height: .8rem; border-radius: 6px; background: linear-gradient(90deg, var(--ck-soft), var(--ck-line), var(--ck-soft)); background-size: 200% 100%; animation: dlgBrillo 1.2s linear infinite; }
-.dlg-row--skel i:first-child { width: 1rem; height: 1rem; }
 @keyframes dlgBrillo { to { background-position: -200% 0; } }
-.dlg-rows.is-enter .dlg-row { animation: dlgFilaIn .45s var(--dlg-out) both; animation-delay: calc(var(--i, 0) * 28ms); }
 @keyframes dlgFilaIn { from { opacity: 0; transform: translateY(8px); } }
-.dlg-pager { padding: .7rem 1rem; border-top: 1px solid var(--ck-line); }
-.dlg-rows .ck-empty { padding: 2.6rem 1rem; }
 
-/* Tarjetas cuando la lista es angosta (celular, tableta vertical, sidebar abierto) */
-@container dlglista (max-width: 860px) {
-    .dlg-head { grid-template-columns: 2.2rem 1fr; }
-    .dlg-head .dlg-chk { grid-area: auto; }
-    .dlg-head > span:not(:first-of-type) { display: none; }
-    .dlg-head > span:first-of-type::after { content: ' · seleccionar todo'; text-transform: none; letter-spacing: 0; font-weight: 600; }
-    .dlg-row {
-        grid-template-columns: 2.2rem 1fr auto; grid-template-areas: "chk doc acc" "chk pac est" "chk proc fecha";
-        row-gap: .45rem; margin: .55rem .7rem; padding: .85rem .8rem; border: 1px solid var(--ck-line); border-radius: 16px; background: var(--ck-card);
-        box-shadow: 0 1px 2px rgba(15,23,42,.04);
-    }
-    .dlg-row:last-child { border-bottom: 1px solid var(--ck-line); }
-    .dlg-chk { grid-area: chk; align-self: start; padding-top: .5rem; }
-    .dlg-c--doc { grid-area: doc; } .dlg-c--pac { grid-area: pac; } .dlg-c--proc { grid-area: proc; }
-    .dlg-c--fecha { grid-area: fecha; text-align: right; align-items: flex-end; }
-    .dlg-c--est { grid-area: est; justify-content: flex-end; } .dlg-c--acc { grid-area: acc; }
-    .dlg-row--skel { grid-template-areas: none; grid-template-columns: 1fr; }
-}
-@container dlglista (max-width: 420px) {
-    .dlg-row { grid-template-columns: 1.8rem 1fr; grid-template-areas: "chk doc" "chk pac" "chk proc" "chk est" "chk acc"; }
-    .dlg-c--est, .dlg-c--acc { justify-content: flex-start; }
-    .dlg-c--fecha { display: none; }
-}
 

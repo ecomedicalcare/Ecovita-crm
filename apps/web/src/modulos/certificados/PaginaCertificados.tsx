@@ -56,7 +56,7 @@ export default function PaginaCertificados() {
   const csv = () => void descargarArchivo(api.urlCsv(f), `certificados_${new Date().toISOString().slice(0, 10)}.csv`).catch((e: Error) => toast('error', e.message));
   const borrarPagina = () => { const ids = d?.items.map((c) => c.id) ?? []; if (!ids.length) return toast('info', 'No hay certificados para eliminar.'); void papeleraCert(ids, '', true); };
   return (
-    <div className="ck-page cx-page" style={{ ['--ck-acc' as string]: '#0284c7', ['--ck-acc2' as string]: '#38bdf8' }}>
+    <div className="ck-page ck-apilado cx-page" style={{ ['--ck-acc' as string]: '#0284c7', ['--ck-acc2' as string]: '#38bdf8' }}>
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="scroll-text" /></span> Certificados médicos</h1>
           <p className="ck-sub">Emisión, envío y validación por QR de certificados escolares, laborales, de viaje, aptitud física y buena salud.</p></div>
@@ -78,7 +78,7 @@ export default function PaginaCertificados() {
       </section>
       <PestanasGoo className="cx-tabs" etiqueta="Estado" activa={f.estado || 'todos'} onCambiar={(v) => poner({ estado: v === 'todos' ? '' : v })}
         pestanas={PESTANAS.map((t) => ({ ...t, contador: d?.tabs[t.valor] || undefined }))} />
-      <section className="ck-sec">
+      <section className="ck-apilado">
         <div className="ck-card ck-filters cx-filters" role="search">
           <div className="ck-search"><Icono n="search" /><input id="cxBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)}
             placeholder="Paciente, cédula o N.º de certificado…" autoComplete="off" aria-label="Buscar" /><span className="ck-kbd">/</span></div>
@@ -95,9 +95,9 @@ export default function PaginaCertificados() {
             {hayFiltro && <BotonIcono icono="filter-x" etiqueta="Quitar filtros" onClick={quitar} />}
           </div>
         </div>
-        <div className="ck-card ck-tablecard cx-tablecard">
-          <div className="ck-tools">
-            <div className="ck-tools__left">
+        <div className="ck-card ck-lista cx-lista">
+          <div className="ck-lista__tools">
+            <div>
               {sel.length > 0 ? <div className="ck-bulk">
                 <span className="ck-bulk__count">{sel.length} seleccionado(s)</span>
                 <Boton variante="soft" tamano="sm" icono="download" onClick={() => abrirZip(sel)}>PDF (ZIP)</Boton>
@@ -107,7 +107,7 @@ export default function PaginaCertificados() {
                 <BotonIcono icono="x" etiqueta="Quitar selección" onClick={() => setSel([])} />
               </div> : <span className="ck-count cx-hint">Marca certificados para enviarlos o descargarlos juntos</span>}
             </div>
-            <div className="ck-tools__right">
+            <div className="ck-lista__der">
               {lista.actualizando && <span className="cx-vivo" aria-label="Actualizando" />}
               <span className="ck-count"><b>{nf(d?.total ?? 0)}</b> certificado(s)</span>
               <Boton variante="ghost" tamano="sm" icono="package" onClick={() => abrirZip(null)}>ZIP</Boton>

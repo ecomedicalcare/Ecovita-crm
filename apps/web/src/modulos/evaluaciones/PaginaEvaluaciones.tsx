@@ -6,6 +6,7 @@ import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { eliminarSeleccion, eliminarTodo } from './acciones';
 import { PanelHistoria, type PedidoHistoria } from './historia/PanelHistoria';
+import { FiltrosEval } from './Filtros';
 import { ModalNueva } from './ModalNueva';
 import { Pulso } from './Pulso';
 import { TablaEval } from './Tabla';
@@ -67,7 +68,7 @@ export default function PaginaEvaluaciones() {
     p.eliminar && { ico: 'trash-2', txt: 'Eliminar todo el filtro…', danger: true, fn: () => void eliminarTodo(f, d?.total ?? 0).then((ok) => ok && poner({}, true)) },
   ];
   return (
-    <div className="ck-page em-page" style={{ ['--ck-acc' as string]: '#2563eb', ['--ck-acc2' as string]: '#60a5fa' }}>
+    <div className="ck-page ck-apilado em-page" style={{ ['--ck-acc' as string]: '#2563eb', ['--ck-acc2' as string]: '#60a5fa' }}>
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="stethoscope" /></span> Evaluación médica</h1>
           <p className="ck-sub">Evaluaciones generales y de salud ocupacional: borradores, finalizadas con su vigencia, envío por correo y a empresas, y descarga en PDF o ZIP.</p></div>
@@ -83,27 +84,11 @@ export default function PaginaEvaluaciones() {
       </section>
       <PestanasGoo className="em-tabs" etiqueta="Estado de la evaluación" activa={f.tab || 'todas'} onCambiar={(v) => poner({ tab: v })}
         pestanas={PESTANAS.map((t) => ({ ...t, contador: pul?.tabs[t.valor] ? nf(pul.tabs[t.valor]) : undefined, aviso: t.valor === 'vencida' && pul?.tabs.vencida ? 'danger' as const : undefined }))} />
-      <section className="ck-sec" id="emLista">
-        <div className="ck-card ck-filters em-filters" role="search">
-          <div className="ck-search"><Icono n="search" /><input id="emBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Paciente, cédula o código de evaluación…" autoComplete="off" aria-label="Buscar" /><span className="ck-kbd">/</span></div>
-          <div className="ck-filters__more">
-            <label className="em-date"><span>Desde</span><input type="date" className="ck-input ck-date" value={f.desde} onChange={(e) => poner({ desde: e.target.value })} /></label>
-            <label className="em-date"><span>Hasta</span><input type="date" className="ck-input ck-date" value={f.hasta} onChange={(e) => poner({ hasta: e.target.value })} /></label>
-            <select className="ck-select" value={f.medico || ''} onChange={(e) => poner({ medico: Number(e.target.value) || 0 })} aria-label="Médico que firma">
-              <option value="">Todos los médicos</option>{op.medicos.map((m) => <option key={m.id} value={m.id}>{`${m.nombre} ${m.apellido}`.trim()}</option>)}</select>
-            {op.empresas.length > 0 && <select className="ck-select" value={f.empresa || ''} onChange={(e) => poner({ empresa: Number(e.target.value) || 0 })} aria-label="Empresa">
-              <option value="">Todas las empresas</option>{op.empresas.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select>}
-            <select className="ck-select" value={f.evolucion} onChange={(e) => poner({ evolucion: e.target.value })} aria-label="Nota de evolución">
-              <option value="">Nota de evolución: todas</option><option value="si">Con nota de evolución</option><option value="no">Sin nota de evolución</option></select>
-            <select className="ck-select" value={f.consentimiento} onChange={(e) => poner({ consentimiento: e.target.value })} aria-label="Consentimiento informado">
-              <option value="">Consentimiento: todos</option><option value="si">Con consentimiento</option><option value="no">Sin consentimiento</option></select>
-            {hayFiltro && <BotonIcono icono="filter-x" etiqueta="Quitar filtros" onClick={quitar} />}
-          </div>
-        </div>
-        <div className="ck-card ck-tablecard em-tablecard">
-          <div className="ck-tools">
-            <div className="ck-tools__left">
+      <section className="ck-apilado" id="emLista">
+        <FiltrosEval f={f} op={op} q={q} setQ={setQ} poner={poner} quitar={quitar} />
+        <div className="ck-card ck-lista em-lista">
+          <div className="ck-lista__tools">
+            <div>
               {sel.length > 0 ? <div className="ck-bulk">
                 <span className="ck-bulk__count">{nf(sel.length)} seleccionada(s)</span>
                 <Boton variante="soft" tamano="sm" icono="download" onClick={() => api.abrir(sel.length === 1 ? api.crm.pdf(sel[0]!, true) : api.crm.lista(f))}>{sel.length > 1 ? `${nf(sel.length)} PDF (ZIP)` : 'PDF'}</Boton>
@@ -112,7 +97,7 @@ export default function PaginaEvaluaciones() {
                 <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
               </div> : <span className="ck-count em-hint">Marca evaluaciones para descargarlas o eliminarlas juntas</span>}
             </div>
-            <div className="ck-tools__right">
+            <div className="ck-lista__der">
               {lista.actualizando && <span className="em-vivo" aria-label="Actualizando" />}
               <span className="ck-count"><b>{nf(d?.total ?? 0)}</b> evaluación(es)</span>
               <Boton variante="ghost" tamano="sm" icono="package" onClick={() => api.abrir(api.crm.lista(f))}>Descargar todo</Boton>

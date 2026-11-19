@@ -6,8 +6,8 @@ import { menuFila } from './acciones';
 import { CLASIF, ESTADO, POR_VENCER, colorSexo, documento, nombre } from './util';
 
 /**
- * Tabla de evaluaciones (Lista.fila de evaluacion_medica.js). La tarjeta de la tabla (.ck-tablecard) se mide a sí misma:
- * con el menú lateral abierto o cerrado, cuando no cabe pasa a tarjetas. Clic en la fila = historia del paciente.
+ * Tabla de evaluaciones (Lista.fila de evaluacion_medica.js) con la lista del kit (.ck-filas, la de Órdenes): filas-tarjeta
+ * con la franja del estado; cuando no cabe en su ancho pasa a tarjetas. Clic en la fila = historia del paciente.
  */
 interface Props {
   d: PaginaEval; op: OpcionesEval; sel: number[]; setSel: (v: number[]) => void; filtrado: boolean;
@@ -36,30 +36,30 @@ export function Vigencia({ e }: { e: Pick<EvalFila, 'estado' | 'fecha_vencimient
   return <span className="ck-muted">—</span>;
 }
 
+const COLOR: Record<string, string> = { finalizado: '#10b981', borrador: '#f59e0b', anulado: '#94a3b8' };
+
 export function TablaEval({ d, op, sel, setSel, filtrado, limpiar, nueva, historia, borrado }: Props) {
   const ids = d.items.map((e) => e.id), todos = ids.length > 0 && ids.every((x) => sel.includes(x));
   const alternar = (id: number) => setSel(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]);
+  if (!d.items.length) return (
+    <div className="ck-empty"><div className="ck-empty__ico"><Icono n="stethoscope" /></div>
+      <div className="ck-empty__t">{filtrado ? 'Sin resultados' : 'Aún no hay evaluaciones'}</div>
+      <div className="ck-empty__s">{filtrado ? 'Prueba con otra pestaña o quita algún filtro.' : 'Crea la primera con «Nueva evaluación».'}</div>
+      {filtrado ? <Boton variante="ghost" tamano="sm" icono="filter-x" onClick={limpiar}>Quitar filtros</Boton>
+        : op.perm.crear && <Boton variante="primary" icono="plus" onClick={nueva}>Nueva evaluación</Boton>}
+    </div>);
   return (
-    <div className="ck-tablewrap">
-      <table className="ck-table em-table">
-        <thead><tr>
-          <th className="c-chk"><input type="checkbox" className="ck-chk" aria-label="Seleccionar página" checked={todos}
-            ref={(el) => { if (el) el.indeterminate = !todos && ids.some((x) => sel.includes(x)); }}
-            onChange={() => setSel(todos ? sel.filter((x) => !ids.includes(x)) : [...new Set([...sel, ...ids])])} /></th>
-          <th>Paciente</th><th>Fecha</th><th>Empresa</th><th>Médico que firma</th><th>Vigencia</th><th>Estado</th><th className="c-act">Acciones</th>
-        </tr></thead>
-        <tbody>
-          {!d.items.length && <tr className="ck-row--msg"><td colSpan={8}><div className="ck-empty">
-            <div className="ck-empty__ico"><Icono n="stethoscope" /></div>
-            <div className="ck-empty__t">{filtrado ? 'Sin resultados' : 'Aún no hay evaluaciones'}</div>
-            <div className="ck-empty__s">{filtrado ? 'Prueba con otra pestaña o quita algún filtro.' : 'Crea la primera con «Nueva evaluación».'}</div>
-            {filtrado ? <Boton variante="ghost" tamano="sm" icono="filter-x" onClick={limpiar}>Quitar filtros</Boton>
-              : op.perm.crear && <Boton variante="primary" icono="plus" onClick={nueva}>Nueva evaluación</Boton>}
-          </div></td></tr>}
-          {d.items.map((e, i) => <Fila key={e.id} e={e} i={i} op={op} marcada={sel.includes(e.id)} alternar={() => alternar(e.id)} historia={() => historia(e)} borrado={() => borrado(e.id)} />)}
-        </tbody>
-      </table>
-    </div>
+    <div className="ck-filas-cont"><div className="ck-filas em-filas" role="table" aria-label="Evaluaciones">
+      <div className="ck-fila is-cab" role="row">
+        <label className="ck-fila__chk"><input type="checkbox" aria-label="Seleccionar página" checked={todos}
+          ref={(el) => { if (el) el.indeterminate = !todos && ids.some((x) => sel.includes(x)); }}
+          onChange={() => setSel(todos ? sel.filter((x) => !ids.includes(x)) : [...new Set([...sel, ...ids])])} /></label>
+        <span className="ck-fila__cab-tarj">Seleccionar página</span>
+        <span role="columnheader">Paciente</span><span role="columnheader">Fecha</span><span role="columnheader">Empresa</span><span role="columnheader">Médico que firma</span>
+        <span role="columnheader">Vigencia</span><span role="columnheader">Estado</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
+      </div>
+      {d.items.map((e, i) => <Fila key={e.id} e={e} i={i} op={op} marcada={sel.includes(e.id)} alternar={() => alternar(e.id)} historia={() => historia(e)} borrado={() => borrado(e.id)} />)}
+    </div></div>
   );
 }
 
@@ -67,32 +67,32 @@ function Fila({ e, i, op, marcada, alternar, historia, borrado }: { e: EvalFila;
   const pac = nombre(e.paciente), doc = documento(e.paciente), est = ESTADO[e.estado] ?? [e.estado, 'warn', 'circle'], cl = e.clasificacion ? CLASIF[e.clasificacion] : null;
   const fin = e.estado === 'finalizado';
   return (
-    <tr className={`ck-row ck-row--click em-row em-row--${e.estado}${marcada ? ' is-sel' : ''}`} style={{ ['--i' as string]: i }} title="Clic para ver la historia del paciente"
-      onClick={(ev) => { if (!(ev.target as HTMLElement).closest('a, button, input, label, .c-chk')) historia(); }}>
-      <td className="c-chk"><input type="checkbox" className="ck-chk" checked={marcada} onChange={alternar} aria-label={`Seleccionar ${e.codigo || `#${e.id}`}`} /></td>
-      <td className="c-main" data-label="Paciente"><div className="ck-rec">
+    <div role="row" className={`ck-fila is-click em-fila em-fila--${e.estado}${marcada ? ' is-sel' : ''}`} style={{ ['--i' as string]: i, ['--k' as string]: COLOR[e.estado] ?? '#60a5fa' }}
+      title="Clic para ver la historia del paciente" onClick={(ev) => { if (!(ev.target as HTMLElement).closest('a, button, input, label')) historia(); }}>
+      <label className="ck-fila__chk"><input type="checkbox" checked={marcada} onChange={alternar} aria-label={`Seleccionar ${e.codigo || `#${e.id}`}`} /></label>
+      <div className="ck-fila__main ck-rec">
         <span className="ck-rec__ico ck-rec__ico--av" style={{ ['--k' as string]: colorSexo(e.paciente.sexo) }}>{iniciales(pac)}</span>
         <div className="ck-rec__t">
           <Link className="ck-rec__name em-link" to={crm.ver(e.id)}>{pac}</Link>
           <span className="ck-rec__sub">{doc ? `${doc} · ` : ''}<span className="ck-code">{e.codigo || `#${e.id}`}</span></span>
         </div>
-      </div></td>
-      <td data-label="Fecha"><div className="ck-when">{fecha(e.creado)}<small>{hace(e.creado)}</small></div></td>
-      <td data-label="Empresa">{e.empresa ? <span className="em-emp"><Icono n="building-2" /> {e.empresa}</span> : <span className="ck-muted">Particular</span>}</td>
-      <td data-label="Médico que firma">{e.medico ?? <span className="ck-muted">Médico del sistema</span>}</td>
-      <td data-label="Vigencia"><Vigencia e={e} /></td>
-      <td className="c-wide" data-label="Estado"><div className="em-tags">
+      </div>
+      <div className="ck-fila__t"><span className="ck-fila__lbl">Fecha</span><b>{fecha(e.creado)}</b><small>{hace(e.creado)}</small></div>
+      <div className="ck-fila__t"><span className="ck-fila__lbl">Empresa</span>{e.empresa ? <span className="em-emp"><Icono n="building-2" /> {e.empresa}</span> : <span className="ck-muted">Particular</span>}</div>
+      <div className="ck-fila__t"><span className="ck-fila__lbl">Médico</span>{e.medico ?? <span className="ck-muted">Médico del sistema</span>}</div>
+      <div><Vigencia e={e} /></div>
+      <div className="em-tags">
         <span className={`ck-tag ck-tag--${est[1]}`}><Icono n={est[2]} /> {est[0]}</span>
         {cl && <span className={`ck-tag ck-tag--${cl[1]}`} title="Clasificación clínica"><Icono n={cl[2]} /> {cl[0]}</span>}
         {e.tiene_evolucion && <span className="em-mini" title="Tiene nota de evolución"><Icono n="notebook-pen" /></span>}
         {e.doc_id && <span className="em-mini" title="Tiene consentimiento firmado"><Icono n="file-signature" /></span>}
-      </div></td>
-      <td className="c-act"><div className="ck-acts">
+      </div>
+      <div className="ck-fila__acts">
         <Link className="ck-iconbtn" to={crm.ver(e.id)} title="Ver evaluación" aria-label="Ver evaluación"><Icono n="eye" /></Link>
         {fin && <a className="ck-iconbtn" href={crm.pdf(e.id)} target="_blank" rel="noopener" title="Ver PDF" aria-label="Ver PDF"><Icono n="file-text" /></a>}
         {op.perm.crear && e.estado !== 'anulado' && <Link className="ck-iconbtn" to={crm.editar(e.id)} title="Editar" aria-label="Editar"><Icono n="pencil" /></Link>}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => menuFila(ev.currentTarget, e, op, historia, borrado)} />
-      </div></td>
-    </tr>
+      </div>
+    </div>
   );
 }

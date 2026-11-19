@@ -1,0 +1,63 @@
+/* ── Listas unificadas (pedido de Carlos, 18-nov-2026) ─────────────────────────────────────────────
+   1) .ck-apilado: las secciones de una página (pulso → pestañas → filtros → lista) van separadas por el mismo aire,
+      nunca pegadas. Se pone en la raíz .ck-page y en cualquier contenedor que agrupe filtros + lista.
+   2) .ck-lista + .ck-filas: la tabla de Órdenes y referimientos como pieza del kit. Cada fila es una tarjeta con su
+      franja de color (--k), las columnas salen de --cols (las pone cada módulo), el encabezado usa las mismas
+      columnas (títulos alineados con su contenido, «Acciones» a la derecha) y, cuando la lista no cabe en SU ancho,
+      pasa a tarjetas. La paginación va dentro de la tarjeta, igual en todos los módulos. */
+.ck-apilado { display: flex; flex-direction: column; gap: 1rem; }
+.ck-apilado > * { margin-block: 0; }
+.ck-apilado > .ck-header { margin-bottom: .4rem; }
+
+.ck-lista { padding: .8rem; display: flex; flex-direction: column; gap: .7rem; }
+.ck-lista__tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; min-height: 2.2rem; padding-inline: .2rem; }
+.ck-lista__der { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ck-lista .ck-pager { border: 0; border-radius: 16px; background: var(--ck-soft); }
+
+.ck-filas-cont { container: ckfilas / inline-size; }
+.ck-filas { display: flex; flex-direction: column; gap: .35rem; }
+.ck-fila {
+  --cols: 2rem minmax(0, 1fr) auto;
+  display: grid; grid-template-columns: var(--cols); align-items: center; gap: .7rem; padding: .55rem .6rem; position: relative;
+  border-radius: 14px; border: 1px solid transparent; background: var(--ck-card);
+  transition: background .2s, border-color .2s, transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s;
+  animation: ckRise .3s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 22ms);
+}
+.ck-fila:not(.is-cab)::before { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--k, transparent); }
+.ck-fila.is-cab { background: none; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--ck-muted); padding-block: .2rem; animation: none; }
+.ck-fila.is-sel { border-color: color-mix(in srgb, var(--ck-acc) 40%, transparent); background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-card)); }
+.ck-fila.is-click { cursor: pointer; }
+.ck-fila > * { min-width: 0; }
+.ck-fila__chk { display: grid; place-items: center; }
+.ck-fila__chk input { width: 1rem; height: 1rem; accent-color: var(--ck-acc); cursor: pointer; }
+.ck-fila__acts { display: flex; justify-content: flex-end; align-items: center; gap: .3rem; }
+.ck-fila.is-cab .ck-fila__acts { padding-right: .2rem; }
+.ck-fila__cab-tarj { display: none; }
+.ck-fila__t { display: flex; flex-direction: column; min-width: 0; font-size: .82rem; color: var(--ck-text); }
+.ck-fila__t b { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck-fila__t small { font-size: .74rem; color: var(--ck-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck-fila__lbl { display: none; }
+@media (hover: hover) { .ck-fila:not(.is-cab):hover { transform: translateY(-1px); border-color: var(--ck-line); box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .45); } }
+
+/* Tarjetas cuando la lista no cabe en su ancho (con el menú lateral abierto o cerrado, celular o tablet) */
+@container ckfilas (max-width: 50rem) {
+  .ck-filas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .6rem; }
+  .ck-fila.is-cab { display: flex; gap: .55rem; padding-inline: .7rem; grid-column: 1 / -1; }
+  .ck-fila.is-cab > :not(.ck-fila__chk):not(.ck-fila__cab-tarj) { display: none; }
+  .ck-fila.is-cab .ck-fila__cab-tarj { display: inline; text-transform: none; letter-spacing: 0; font-size: .78rem; }
+  .ck-fila:not(.is-cab) { grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .45rem .55rem; align-items: start; padding: .7rem .7rem .7rem .85rem; border-color: var(--ck-line); }
+  .ck-fila:not(.is-cab) > :not(.ck-fila__chk):not(.ck-fila__acts):not(.ck-fila__main) { grid-column: 2 / -1; }
+  .ck-fila:not(.is-cab) > .ck-fila__main { grid-column: 2 / -1; grid-row: 1; }
+  .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 2 / -1; padding-top: .55rem; margin-top: .15rem; border-top: 1px dashed var(--ck-line); }
+  .ck-fila:not(.is-cab) > .ck-fila__chk { grid-row: 1; }
+  .ck-fila__lbl { display: inline; margin-right: .35rem; font-size: .66rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ck-muted); }
+  .ck-fila .is-ocultable:empty { display: none; }
+}
+@media (pointer: coarse) { .ck-fila__chk input { width: 1.2rem; height: 1.2rem; } }
+@media (prefers-reduced-motion: reduce) { .ck-fila { animation: none; transition: none; } }
+
+/* Pestañas: el texto centrado en cada pestaña y las pestañas repartidas a lo ancho, como la Agenda (Día · Semana · Mes…).
+   Si no caben, cada una conserva su ancho y aparecen las flechas (useScrollHint). */
+.ck-goo__tab { flex: 1 1 0; justify-content: center; }
+/* El punto de aviso va pegado al texto de la pestaña (no a su borde), ahora que la pestaña reparte el ancho */
+.ck-goo__tab .ck-goo__dot { position: relative; top: -.5rem; right: auto; margin-left: -.35rem; flex-shrink: 0; }

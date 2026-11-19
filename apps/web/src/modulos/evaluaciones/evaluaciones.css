@@ -28,44 +28,43 @@
   .em-legbtn:hover { color: var(--k); }
   .em-top__btn:hover { background: color-mix(in srgb, var(--ck-acc) 8%, transparent); }
   .em-link:hover { color: var(--ck-acc); text-decoration: underline; text-underline-offset: 3px; }
-  .em-row.ck-row--click:hover td { background: color-mix(in srgb, var(--ck-acc) 4%, transparent); }
 }
 
-/* Pestañas por estado: la pastilla toma el color de la pestaña activa */
-.em-tabs { margin: 1.25rem 0 .9rem; }
 
-/* Filtros */
-.em-filters .ck-select { min-width: 150px; }
-.em-date { display: inline-flex; align-items: center; gap: .4rem; font-size: .72rem; font-weight: 700; color: var(--ck-muted); }
+/* Filtros: barra (búsqueda + período + «Más filtros»), panel desplegable y fichas de lo aplicado */
+.em-fil { padding: .8rem; display: flex; flex-direction: column; gap: .7rem; }
+.em-fil__fila { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.em-fil__q { flex: 1 1 18rem; min-width: 0; }
+.em-fil__per { display: inline-flex; flex-wrap: wrap; gap: .35rem; }
+.em-fil__chip { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.35rem; padding: 0 .8rem; border: 1px solid var(--ck-line); border-radius: 99px;
+  background: var(--ck-soft); font: inherit; font-size: .78rem; font-weight: 700; color: var(--ck-muted); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.em-fil__chip.is-on { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 10%, var(--ck-soft)); }
+.em-fil__n { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; margin-left: .2rem; padding: 0 .3rem; border-radius: 99px; background: var(--ck-acc); color: #fff; font-size: .66rem; font-weight: 800; }
+.em-fil__mas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .7rem; padding-top: .75rem; border-top: 1px dashed var(--ck-line); }
+.em-fil__mas.is-open { animation: ckRise .25s var(--ck-ease) both; }
+.em-fil__mas .ck-field + .ck-field { margin-top: 0; }
+.em-fil__activos { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.em-fil__ficha { display: inline-flex; align-items: center; gap: .3rem; padding: .28rem .4rem .28rem .65rem; border: 0; border-radius: 99px; font: inherit; font-size: .74rem; font-weight: 700;
+  color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); cursor: pointer; }
+.em-fil__ficha > .crm-ico:last-child { opacity: .7; }
+.em-fil__limpiar { border: 0; background: none; padding: .28rem .4rem; font: inherit; font-size: .74rem; font-weight: 700; color: var(--ck-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.em-fil__chip:focus-visible, .em-fil__ficha:focus-visible, .em-fil__limpiar:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+@media (hover: hover) { .em-fil__chip:hover { color: var(--ck-text); border-color: color-mix(in srgb, var(--ck-acc) 35%, var(--ck-line)); } .em-fil__ficha:hover { background: color-mix(in srgb, var(--ck-acc) 20%, transparent); } }
+@media (max-width: 640px) { .em-fil__per { width: 100%; } .em-fil__chip { flex: 1 1 0; justify-content: center; } .em-fil__fila > .ck-btn { flex: 1 1 100%; justify-content: center; } }
 .em-hint { color: var(--ck-muted); }
 .em-vivo { width: .55rem; height: .55rem; border-radius: 50%; background: var(--ck-acc); animation: emPulso 1.2s ease-in-out infinite; }
 @keyframes emPulso { 50% { opacity: .3; transform: scale(.7); } }
 
-/* Tabla y tarjetas */
-.em-table td:first-child + td { min-width: 220px; }
-.em-row { box-shadow: inset 3px 0 0 transparent; }
-.em-row--borrador { box-shadow: inset 3px 0 0 #f59e0b; }
-.em-row--anulado { box-shadow: inset 3px 0 0 #94a3b8; }
-.em-row--anulado .ck-rec__name { text-decoration: line-through; text-decoration-color: rgba(100, 116, 139, .5); }
+/* Lista (pieza .ck-filas del kit): columnas y detalles propios */
+.em-filas .ck-fila { --cols: 2rem minmax(13rem, 1.6fr) 6.5rem minmax(0, 1fr) minmax(0, 1fr) minmax(8.5rem, .9fr) minmax(7.5rem, 1fr) 9.6rem; }
+.em-fila--anulado .ck-rec__name { text-decoration: line-through; text-decoration-color: rgba(100, 116, 139, .5); }
 .em-link { text-decoration: none; }
-.em-emp { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; }
-.em-emp .crm-ico { color: var(--ck-muted); }
+.em-emp { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; min-width: 0; }
+.em-emp .crm-ico { color: var(--ck-muted); flex-shrink: 0; }
 .em-tags { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
 .em-mini { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; color: #6d28d9; background: rgba(124, 58, 237, .10); font-size: .8rem; }
 .em-mini + .em-mini { color: #0e7490; background: rgba(8, 145, 178, .10); }
-.em-table th.c-act { text-align: right; }
-@container cktable (max-width: 1000px) {
-  .em-row { border-left: 4px solid transparent; box-shadow: var(--ck-sh); }
-  .em-row--finalizado { border-left-color: #10b981; }
-  .em-row--borrador { border-left-color: #f59e0b; }
-  .em-row--anulado { border-left-color: #94a3b8; }
-  .em-table td:first-child + td { min-width: 0; }
-}
-/* En teléfonos la tarjeta conserva 2 columnas (fecha | empresa · médico | vigencia): mucho menos alta */
-@container cktable (max-width: 560px) {
-  .em-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .85rem .9rem .7rem; }
-  .em-row td { padding: .4rem 0; }
-}
+@container ckfilas (max-width: 72rem) { .em-filas .ck-fila { --cols: 2rem minmax(12rem, 1.5fr) 6rem minmax(0, 1fr) minmax(0, 1fr) minmax(8rem, .9fr) minmax(7rem, 1fr) 9.6rem; gap: .55rem; } }
 
 /* Nueva evaluación: la lista de resultados va dentro del cuerpo del modal, sin un segundo scroll */
 .em-nueva { min-height: 9rem; }
@@ -83,6 +82,6 @@
 [data-theme="dark"] .em-mini + .em-mini { color: #67e8f9; background: rgba(34, 211, 238, .13); }
 
 @media (max-width: 1100px) { .em-pulse { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 700px) { .em-pulse { grid-template-columns: 1fr; } .em-filters .ck-select { min-width: 0; } }
+@media (max-width: 700px) { .em-pulse { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .em-vivo { animation: none; } }
 @media print { .em-tabs, .ck-live { display: none !important; } }

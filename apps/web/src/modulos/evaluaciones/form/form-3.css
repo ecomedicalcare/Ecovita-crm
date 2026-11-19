@@ -62,11 +62,6 @@
 .ev-vis__res.is-danger { color: #b91c1c; background: rgba(220, 38, 38, .12); }
 :root[data-theme="dark"] .ev-vis__res.is-ok { color: #6ee7b7; } :root[data-theme="dark"] .ev-vis__res.is-warn { color: #fcd34d; } :root[data-theme="dark"] .ev-vis__res.is-danger { color: #fca5a5; }
 
-/* Talla en pies y pulgadas */
-.ev-ftin { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: .35rem; align-items: center; }
-.ev-ftin > span { font-size: .78rem; font-weight: 700; color: var(--ck-muted); }
-.ev-ftin__cm { grid-column: 1 / -1; font-size: .72rem; color: var(--ck-muted); }
-
 /* Hallazgos y referidos al pie de cada sección clínica */
 .ev-hz { margin-top: 1rem; padding-top: .85rem; border-top: 1px dashed var(--ck-line); }
 .ev-hz__l { display: grid; gap: .4rem; margin: 0 0 .6rem; padding: 0; list-style: none; }
@@ -94,3 +89,25 @@
 }
 @media (pointer: coarse) { .ev-riesgo, .ev-hz__chip { min-height: 38px; } .ev-hz__sec { min-height: 32px; } }
 @media (prefers-reduced-motion: reduce) { .ev-riesgo, .ev-hz__chip { transition: none; } }
+
+/* Antropometría (rehecha): 4 columnas que comparten 3 filas (etiqueta · valor · ayuda) con subgrid. */
+.ev-am { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.5fr); grid-auto-rows: auto; column-gap: .9rem; row-gap: .4rem; }
+.ev-am__c { display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; }
+.ev-am__h { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.25rem; }
+.ev-am__h .ck-label { margin: 0; }
+.ev-am__m { font-size: .7rem; font-weight: 700; color: var(--ck-muted); }
+.ev-am__v { display: flex; align-items: center; gap: .4rem; min-height: 2.75rem; min-width: 0; }
+.ev-am__u { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
+.ev-am__u > .ck-input { width: 100%; padding-right: 2.6rem; font-variant-numeric: tabular-nums; }
+.ev-am__u > span { position: absolute; right: .8rem; font-size: .76rem; font-weight: 700; color: var(--ck-muted); pointer-events: none; }
+.ev-am__ft { gap: .45rem; }
+.ev-am__imc { justify-content: center; border-radius: 14px; border: 1px dashed var(--ck-line); background: var(--ck-soft); }
+.ev-am__imc b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.ev-am__imc.is-ok b { color: #047857; } .ev-am__imc.is-warn b { color: #b45309; } .ev-am__imc.is-danger b { color: #b91c1c; } .ev-am__imc.is-info b { color: #1d4ed8; }
+:root[data-theme="dark"] .ev-am__imc.is-ok b { color: #6ee7b7; } :root[data-theme="dark"] .ev-am__imc.is-warn b { color: #fcd34d; } :root[data-theme="dark"] .ev-am__imc.is-danger b { color: #fca5a5; } :root[data-theme="dark"] .ev-am__imc.is-info b { color: #93c5fd; }
+.ev-am__barra { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 0; padding-top: 1.3rem; }
+.ev-am__barra .ev-imc__bar { margin: 0 0 .25rem; }
+.ev-am__a { display: flex; align-items: center; gap: .3rem; font-size: .72rem; color: var(--ck-muted); line-height: 1.35; }
+.ev-am__a b { color: var(--ck-text); }
+@container evsec (max-width: 760px) { .ev-am { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: .4rem; } .ev-am__c { margin-bottom: .5rem; } }
+@container evsec (max-width: 420px) { .ev-am { grid-template-columns: minmax(0, 1fr); } }

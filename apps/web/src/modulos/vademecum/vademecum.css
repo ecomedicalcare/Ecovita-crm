@@ -23,8 +23,13 @@
 /* Pestañas, barra y categorías */
 .vd-barra { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; align-items: center; }
 .vd-barra .ck-search { flex: 1 1 18rem; min-width: 0; } .vd-barra .ck-select { flex: 0 1 12rem; min-width: 0; }
-.vd-cats { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding: .1rem .1rem .3rem; mask-image: linear-gradient(90deg, #000 92%, transparent); }
-.vd-cats::-webkit-scrollbar { display: none; }
+.vd-fil { padding: .8rem; display: flex; flex-direction: column; gap: .7rem; }
+.vd-cats { position: relative; padding-top: .7rem; border-top: 1px dashed var(--ck-line);
+  --crm-sh-bg: var(--ck-card); --crm-sh-t: .7rem; --crm-sh-b: 0px; --crm-sh-x: 0px; --crm-sh-r: 0px; --crm-sh-w: 56px; --crm-sh-fg: var(--ck-muted); --crm-sh-line: var(--ck-line);
+  --crm-sh-btn: color-mix(in srgb, var(--ck-card) 86%, #fff 14%); }
+.vd-cats__fila { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; padding: .1rem; }
+.vd-cats__fila::-webkit-scrollbar { display: none; }
+.vd-chip--todas { --k: var(--ck-acc); font-weight: 800; }
 .vd-chip { display: inline-flex; align-items: center; gap: .35rem; flex: none; padding: .32rem .7rem; border-radius: 99px; border: 1px solid var(--ck-line); background: var(--ck-card);
   color: var(--ck-text); font: inherit; font-size: .78rem; cursor: pointer; transition: border-color .2s, background .2s, transform .15s; }
 .vd-chip i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--k); }
