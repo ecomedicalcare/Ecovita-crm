@@ -132,5 +132,11 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "022-evaluaciones-ampliacion",
     "sha": "2af6267f6bde6644",
     "sql": "-- 022 · Evaluación médica (evaluacion-2a bis): datos ampliados que pidió Carlos (18-nov-2026). No existen en el CRM PHP:\n-- antecedentes quirúrgicos y alergias como listas, antecedentes laborales (puestos anteriores y accidentes), agudeza\n-- visual, hallazgos y referidos a especialistas por sección, y la unidad en que se tomó la talla (cm o pies/pulgadas;\n-- sv_talla se guarda siempre en cm). La API los valida con limpiarExtraEval (packages/shared/src/evaluacion-extra.ts).\n-- Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS quirurgicos jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS alergias jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS laborales jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS vision jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS hallazgos jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS referidos jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS sv_talla_unidad text;\n"
+  },
+  {
+    "version": "023",
+    "nombre": "023-evaluaciones-pruebas",
+    "sha": "4cb70df6dc610407",
+    "sql": "-- 023 · Evaluación médica (evaluacion-2b): pruebas ocupacionales en una columna jsonb. Audiometría (umbrales por\n-- frecuencia y oído), espirometría (FVC, FEV1, FEV1/FVC), valores de laboratorio y reporte de rayos X. La API la valida\n-- con limpiarPruebasEval (packages/shared/src/evaluacion-pruebas.ts). No existe en el CRM PHP. Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS pruebas jsonb;\n"
   }
 ];
