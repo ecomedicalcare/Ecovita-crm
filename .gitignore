@@ -19,3 +19,6 @@ uploads/
 sql/*datos*.sql
 deploy/
 __pycache__/
+
+# Archivos clínicos subidos en desarrollo (nunca al repo)
+archivos-privados/

@@ -7,6 +7,8 @@ import { lista, opciones, pacientes, pulso } from '@/modulos/evaluaciones/leer';
 import { lineaTiempo } from '@/modulos/evaluaciones/linea';
 import { firmaMedico, leerForm } from '@/modulos/evaluaciones/form';
 import { guardar } from '@/modulos/evaluaciones/guardar';
+import { eliminar as quitarArchivo, listar as archivos, subir, ver as verArchivo } from '@/modulos/evaluaciones/archivos';
+import { estadoIa, extraerIa, extraerLocal, ponerIa } from '@/modulos/evaluaciones/extraer';
 import type { GuardarEval } from '@ecovita/shared';
 
 export const runtime = 'nodejs';
@@ -27,19 +29,32 @@ export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accio
     firma_medico: () => firmaMedico(Number(s.get('id')) || 0),
     linea_tiempo: () => lineaTiempo(Number(s.get('paciente_id')) || 0, Number(s.get('eval_id')) || 0),
   };
+  // El archivo sale tal cual (no JSON), con sesión, permiso y bitácora; nunca por URL pública
+  if (accion === 'archivo') return verArchivo(q, Number(s.get('id')) || 0, s.get('descargar') === '1', peticionDe(req));
+  if (accion === 'archivos') return json(await archivos(Number(s.get('id')) || 0), SIN_CACHE);
+  if (accion === 'ia_estado') return json(await estadoIa(q), SIN_CACHE);
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
 
-/** POST /api/evaluaciones/:accion — envíos a la papelera (cada uno revisa puede_eliminar_evaluaciones y queda en la bitácora). */
+/** POST /api/evaluaciones/:accion — guardar, papelera, estudios adjuntos y su lectura (cada acción revisa su permiso y queda en la bitácora). */
 export const POST = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const p = peticionDe(req), q: Quien = { uid: ctx.usuarioId, claims: ctx.claims };
+  if (accion === 'subir_archivo') { // multipart: id, categoria y el archivo
+    const fd = await req.formData().catch(() => null), a = fd?.get('archivo');
+    if (!fd || !(a instanceof File)) throw new HttpError(400, 'Falta el archivo.', 'archivo');
+    return json(await subir(q, Number(fd.get('id')) || 0, String(fd.get('categoria') ?? ''), a, p), SIN_CACHE);
+  }
+  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const w: Record<string, () => Promise<unknown>> = {
     guardar: () => guardar(q, i as unknown as GuardarEval, p),
     eliminar: () => eliminar(q, i, p),
     eliminar_masivo: () => eliminarMasivo(q, i, p),
     eliminar_todo: () => eliminarTodo(q, i, p),
+    quitar_archivo: () => quitarArchivo(q, Number(i.id) || 0, p),
+    extraer: () => extraerLocal(q, Number(i.id) || 0, p),
+    extraer_ia: () => extraerIa(q, Number(i.id) || 0, p),
+    ia_config: () => ponerIa(q, i.activa === true, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

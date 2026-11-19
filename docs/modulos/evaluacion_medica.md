@@ -113,8 +113,21 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
   creatinina alta) y reporte de rayos X (tipo, fecha, radiólogo, normal/anormal, hallazgos).
 - Lo anormal se ofrece como **hallazgo sugerido** de un toque; «Se realizó» deja la sección fuera del avance si no aplica.
 - Base: migración **023** (`pruebas` jsonb); lecturas en `packages/shared/src/evaluacion-pruebas.ts` (las usarán el PDF y 2c).
-- **Falta (2b parte 2):** adjuntar el reporte (PDF/imagen) en cada prueba y «Extraer datos del documento» con lectura
-  local (sin IA externa), junto con el visor de estudios propio (hoy abre el del CRM).
+
+## evaluacion-2b · parte 2: reportes adjuntos, visor y «Extraer datos» (hecho)
+- En cada prueba (audiometría, espirometría, laboratorio, rayos X) y en «Otros estudios»: **adjuntar PDF o foto**
+  (≤ 15 MB; el tipo se comprueba por el contenido), **verlo en el visor propio** (Blob con sesión, sin URL pública),
+  descargarlo y quitarlo (papelera). Todo queda en la bitácora.
+- **Carpeta privada** `ARCHIVOS_DIR` (fuera de la web pública; `apps/api/src/lib/archivos.ts`). Los estudios que ya subió
+  el CRM siguen en su carpeta y se abren con «Ver en el CRM» hasta la copia final (pendientes-produccion §3).
+- **Extraer datos (lectura propia):** el texto del PDF (unpdf, en el servidor) se lee con reglas por prueba
+  (`packages/shared/src/evaluacion-lectura.ts`); se muestran los valores encontrados y el médico confirma antes de
+  pasarlos al formulario (solo llena lo encontrado). Fotos y PDF escaneados: aviso para usar la IA o escribir los valores.
+- **Extraer con IA (opcional, decisión de Carlos 19-nov-2026):** apagada de fábrica (`eval_ia_activa`); quien configura
+  el sistema la enciende con el engranaje del bloque de reportes (hasta que se migre Configuraciones). Usa el proveedor,
+  la clave y el modelo de Configuraciones › IA y APIs del CRM (Anthropic con el SDK oficial, o Gemini); pide
+  confirmación diciendo qué se envía (solo el documento), tope diario `eval_ia_tope_dia` (50) y bitácora con proveedor y modelo.
+- El panel de historia ya no abre el visor del CRM: «Ver estudios» lleva a la evaluación.
 
 ## Ajustes de Carlos (19-nov-2026)
 - Corregido: abrir el módulo desde el menú mostraba «Paciente no encontrado» (el menú tomaba la ruta `/nueva`; ahora usa
@@ -130,4 +143,4 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Ningún JavaScript en línea en el PDF
 
 ## Avance
-- [x] evaluacion-1 · [~] evaluacion-2 (2a, 2a bis y 2b parte 1 hechos; 2b parte 2 y 2c en el plan de ampliación) · [ ] evaluacion-3
+- [x] evaluacion-1 · [~] evaluacion-2 (2a, 2a bis y 2b hechos; 2c en el plan de ampliación) · [ ] evaluacion-3

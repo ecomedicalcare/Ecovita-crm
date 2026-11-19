@@ -52,7 +52,8 @@ export function refrescar(): Promise<LoginResponse | null> {
 
 export async function api<T>(ruta: string, init: RequestInit = {}, reintento = true): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  // Un archivo (FormData) lleva su propio Content-Type con el separador: no se fuerza JSON
+  if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
 
   const res = await fetch(`${BASE}${ruta}`, { ...init, headers, credentials: 'include' });

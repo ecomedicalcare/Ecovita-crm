@@ -6,7 +6,7 @@ con el kit) y la lista de criterios de sus capturas. Complementa `evaluacion_med
 | Ronda | Qué entra |
 |---|---|
 | **evaluacion-2a** ✅ | Formulario: las 15 secciones del CRM + (2a bis ✅) quirúrgicos y alergias, laborales, agudeza visual, hallazgos y referidos por sección, «Ninguno», talla en ft·in: 18 secciones |
-| **evaluacion-2b** 🟨 parte 1 ✅ (datos, audiograma, lecturas) · parte 2: adjuntos y extracción | Pruebas: audiometría con audiograma, espirometría, laboratorios y rayos X; adjuntar el reporte y «Extraer datos del documento» con la IA |
+| **evaluacion-2b** ✅ (datos, audiograma, lecturas, adjuntos, visor, extracción local + IA opcional) | Pruebas: audiometría con audiograma, espirometría, laboratorios y rayos X; adjuntar el reporte y «Extraer datos del documento» con la IA |
 | **evaluacion-2c** | Diagnósticos CIE-10 sugeridos, post-evaluación (recomendaciones y alertas), aptitud sugerida + decisión del médico en 2 pasos, «Completar y firmar» |
 | **evaluacion-3** | PDF: certificado de aptitud y expediente completo con opciones; QR; correo, WhatsApp y empresa; ZIP; visor de estudios |
 | **evaluacion-4** | Enlaces: Agenda → evaluación «solicitada»; evaluación finalizada → prellena la historia clínica |
@@ -114,3 +114,16 @@ Todo corre en el navegador: la foto no se sube ni sale del centro. Orden de lect
   solo en local y **nunca se guardan en el repositorio**.
 - Los reportes de estudios (audiometría, espirometría…) también se intentan leer en local (texto del PDF); la IA externa
   queda como opción apagada que Carlos podría encender después en Configuraciones.
+
+## Decisión de Carlos: IA externa OPCIONAL en «Extraer datos» — 19-nov-2026
+La lectura local sigue siendo la de siempre; además se puede usar una IA externa, siempre a elección:
+- **Configuraciones › Evaluación médica › Lectura de documentos:** interruptor «Permitir IA externa» (apagado de
+  fábrica) y proveedor (el que ya tiene configurado el CRM: Anthropic o Gemini, con su clave guardada en el servidor,
+  nunca en el navegador). Solo el administrador lo cambia.
+- **En la pantalla:** «Extraer datos» lee en local; si la IA está permitida aparece además **«Extraer con IA»**, que avisa
+  qué se envía antes de hacerlo. Aplica a los reportes de pruebas (audiometría, espirometría, laboratorio, rayos X) y a
+  la cédula/pasaporte del registro de pacientes.
+- **Privacidad:** se envía solo el documento (o su texto), sin nombre ni datos del paciente que no estén en él; la clave
+  y la llamada salen desde la API de Ecognia (permiso `puede_crear_evaluaciones`); cada uso queda en la bitácora
+  (quién, qué documento, proveedor); el resultado siempre lo revisa y confirma el médico antes de guardarse.
+- Si la IA falla o no responde, se ofrece la lectura local; nunca se rellena nada sin confirmación.
