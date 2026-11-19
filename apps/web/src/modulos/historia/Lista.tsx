@@ -54,7 +54,7 @@ export function Lista({ f, poner, d, cargando, error, recargar, medicos, perm, a
         pestanas={FILTROS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: n[v] ?? 0 }))}
         activa={f.filtro} onCambiar={(v) => poner({ filtro: v })} etiqueta="Expedientes"
       />
-      <section className="ck-sec">
+      <section className="ck-apilado">
         <div className="ck-card ck-filters">
           <div className="ck-search">
             <Icono n="search" />
@@ -76,7 +76,7 @@ export function Lista({ f, poner, d, cargando, error, recargar, medicos, perm, a
         <div className={`ck-card ck-tablecard${cargando ? ' is-loading' : ''}`}>
           <div className="ck-tablewrap">
             <table className="ck-table hc-table">
-              <thead><tr><th>Paciente</th><th>Alertas</th><th>Última consulta</th><th>Próximo control</th><th className="c-num">Consultas</th><th className="c-act" /></tr></thead>
+              <thead><tr><th>Paciente</th><th>Alertas</th><th>Última consulta</th><th>Próximo control</th><th className="c-num">Consultas</th><th className="c-act">Acciones</th></tr></thead>
               <tbody>
                 {error && !d ? <FilaError columnas={6} mensaje={error} onReintentar={recargar} />
                   : !d ? <FilasCargando columnas={6} />

@@ -51,6 +51,19 @@ el OK de Carlos y anotado en «Diferencias aceptadas».
 - **Scroll sutil y elegante en todo lo que se desplace:** sin barra nativa gruesa (`.scroll-sutil` / pista de scroll del
   kit, bordes que se desvanecen), alturas contenidas, nada que dependa del mouse en táctil.
 - **Las piezas se adaptan al módulo** (su color de acento), pero son siempre las del kit `apps/web/src/kit/`.
+- **Pestañas centradas como la Agenda (regla de Carlos, 18-nov-2026):** en `PestanasGoo` cada pestaña reparte el ancho
+  y su texto va centrado, en todas las resoluciones. Lo hace el kit (`09-listas.css`): ningún módulo lo cambia.
+- **Nada pegado (regla de Carlos):** pulso → pestañas → filtros → lista siempre con el mismo aire. La raíz `.ck-page` y
+  cualquier grupo «filtros + lista» llevan `ck-apilado` (y el CSS del módulo no les pone márgenes propios).
+- **Una sola tabla: la de Órdenes y referimientos (regla de Carlos):** toda lista usa `.ck-lista` + `.ck-filas`
+  (filas-tarjeta con franja de color, títulos alineados con su columna, columna **«Acciones»** con su título a la derecha
+  y tarjetas cuando no cabe en su ancho). Cada módulo solo define sus columnas (`--cols`).
+- **Paginación fija:** siempre el componente `Paginacion` del kit, dentro de la tarjeta de la lista (`.ck-lista`).
+- **Filtros:** búsqueda + atajos de un toque + «Más filtros» desplegable, y lo aplicado a la vista como fichas que se
+  quitan con un toque (ejemplo: Evaluación médica). Las listas largas de opciones (categorías) van en carrusel con flechas
+  dentro de la misma tarjeta de filtros (ejemplo: Vademécum), nunca en una fila suelta sin forma de llegar a las demás.
+- **Textos alineados (regla de Carlos):** en cada fila de campos, las etiquetas van en la misma línea y los valores a la
+  misma altura, aunque un campo lleve un selector (kg/lbs, cm/ft) o un valor calculado (IMC). Se revisa en la ronda.
 
 ## 1e · Lo ya migrado se vuelve a adaptar (regla de Carlos)
 

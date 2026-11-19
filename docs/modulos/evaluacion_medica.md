@@ -103,6 +103,13 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
   sin etiquetas HTML.
 - Pendiente para evaluacion-3: que el PDF de Ecognia imprima estos datos (el PDF del CRM no los conoce).
 
+## Ajustes de Carlos (19-nov-2026)
+- Corregido: abrir el módulo desde el menú mostraba «Paciente no encontrado» (el menú tomaba la ruta `/nueva`; ahora usa
+  la principal del módulo, `marco/catalogo.ts`).
+- Lista con la pieza del kit de Órdenes (`.ck-lista` + `.ck-filas`), separada de los filtros (`ck-apilado`).
+- Filtros nuevos: búsqueda + Hoy / 7 días / Este mes + «Más filtros» desplegable y fichas de lo aplicado.
+- Antropometría: etiquetas y valores alineados en la misma línea.
+
 ## Seguridad (lista de `docs/seguridad.md`)
 - Permiso por ruta y por acción en la API
 - ZIP, correo y PDF masivo en la bitácora

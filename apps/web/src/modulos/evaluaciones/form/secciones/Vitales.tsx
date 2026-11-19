@@ -104,7 +104,7 @@ function Talla({ f }: { f: Fe }) {
   const deFt = (p: number, i: number) => f.poner({ sv_talla: p || i ? String(Math.round((p * 12 + i) * 2.54 * 10) / 10) : '' });
   return (
     <div className="ck-field">
-      <div className="ev-lblrow"><label className="ck-label" htmlFor="ev_talla">Talla ({ft ? 'pies y pulgadas' : 'cm'})</label>
+      <div className="ev-lblrow"><label className="ck-label" htmlFor="ev_talla">Talla ({ft ? 'ft·in' : 'cm'})</label>
         <Alternar etiqueta="Unidad de talla" valor={f.ex.talla_unidad} onCambiar={(u) => !f.ro && f.ponerEx('talla_unidad', u as 'cm' | 'ft')} opciones={[{ valor: 'cm', etiqueta: 'cm' }, { valor: 'ft', etiqueta: 'ft·in' }]} /></div>
       {ft ? <div className="ev-ftin">
         <input id="ev_talla" className="ck-input" type="number" inputMode="numeric" min={1} max={8} placeholder="5" aria-label="Pies" value={pies} readOnly={f.ro}

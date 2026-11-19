@@ -29,19 +29,14 @@
 .cx-tipos b { text-align: right; font-variant-numeric: tabular-nums; font-size: .74rem; }
 
 /* ── Pestañas y filtros ── */
-.cx-tabs { margin: 1.25rem 0 .9rem; }
-.cx-filters { margin-bottom: 1rem; }
 .cx-date { display: inline-flex; align-items: center; gap: .4rem; font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ck-muted); }
 .cx-date .ck-input { width: auto; min-width: 9.2rem; }
 
-/* ── Tabla ── */
-.cx-tablecard .ck-tools { min-height: 56px; }
+/* ── Lista (pieza .ck-filas del kit, la de Órdenes) ── */
+.cx-filas .ck-fila { --cols: 2rem minmax(13rem, 1.6fr) minmax(7rem, .8fr) minmax(0, 1.1fr) 6.5rem minmax(8.5rem, .9fr) minmax(6.5rem, .8fr) 7.4rem; }
 .ck-count { font-size: .8rem; color: var(--ck-muted); } .ck-count b { color: var(--ck-text); font-variant-numeric: tabular-nums; }
-.cx-row { cursor: pointer; }
-.cx-row td:first-child { box-shadow: inset 3px 0 0 var(--cx-edge, transparent); }
-.cx-row--por_vencer { --cx-edge: #f59e0b; } .cx-row--vencido { --cx-edge: #ef4444; } .cx-row--anulado { --cx-edge: var(--ck-muted); }
-.cx-row--anulado .ck-rec__name { text-decoration: line-through; text-decoration-color: rgba(100,116,139,.6); }
-.cx-row--anulado td:not(.c-act):not(.c-chk) { opacity: .72; }
+.cx-fila--anulado .ck-rec__name { text-decoration: line-through; text-decoration-color: rgba(100,116,139,.6); }
+.cx-fila--anulado > :not(.ck-fila__acts):not(.ck-fila__chk) { opacity: .72; }
 .cx-foto { object-fit: cover; padding: 0; }
 .cx-link { color: var(--ck-text); text-decoration: none; }
 @media (hover: hover) { .cx-link:hover { color: var(--cx-acc); text-decoration: underline; text-underline-offset: 3px; } }
@@ -53,10 +48,6 @@
 .cx-med { font-size: .82rem; }
 .cx-renov { color: #b45309; }
 @media (hover: hover) { .cx-renov:hover { background: rgba(217,119,6,.12); color: #b45309; } }
-@container cktable (max-width: 1000px) {
-    .cx-row td:first-child { box-shadow: none; }
-    .cx-row { border-left: 4px solid var(--cx-edge, var(--ck-line)); }
-}
 
 /* ── Detalle ── */
 .cx-crumb { display: flex; align-items: center; gap: .4rem; margin: 0 0 .9rem; font-size: .8rem; color: var(--ck-muted); }
@@ -178,7 +169,6 @@
 .cx-hint { font-size: .78rem; }
 .cx-vivo { width: 8px; height: 8px; border-radius: 50%; background: var(--ck-acc); animation: cxVivo 1s ease-in-out infinite alternate; }
 @keyframes cxVivo { from { opacity: .25; } to { opacity: 1; } }
-.cx-row.is-sel td { background: color-mix(in srgb, var(--ck-acc) 7%, transparent); }
 button.cx-link-card { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .cx-link-card > .crm-ico:first-child { display: grid; place-items: center; width: 38px; height: 38px; padding: 9px; border-radius: 12px; color: #0f766e; background: rgba(15,118,110,.12); box-sizing: border-box; flex-shrink: 0; }
 

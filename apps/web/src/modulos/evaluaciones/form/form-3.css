@@ -94,3 +94,11 @@
 }
 @media (pointer: coarse) { .ev-riesgo, .ev-hz__chip { min-height: 38px; } .ev-hz__sec { min-height: 32px; } }
 @media (prefers-reduced-motion: reduce) { .ev-riesgo, .ev-hz__chip { transition: none; } }
+
+/* Antropometría: todas las etiquetas en la misma línea (la de peso y talla lleva el selector de unidad) y los valores
+   a la misma altura que los campos; el recuadro del IMC alineado arriba con ellos. */
+.ev-antro > .ck-field > .ck-label, .ev-antro > .ck-field > .ev-lblrow { display: flex; align-items: center; min-height: 2.25rem; margin: 0 0 .35rem; }
+.ev-antro > .ck-field > .ev-lblrow .ck-label { margin: 0; }
+.ev-antro .ev-imc__val { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .9rem; border-radius: 14px; border: 1px dashed var(--ck-line); background: var(--ck-soft); }
+.ev-antro .ev-imc .ev-imc__top { min-height: 2.25rem; }
+.ev-sec .ev-antro > .ck-field + .ck-field, .ev-sec .ev-antro > .ev-imc { margin-top: 0; }

@@ -6,7 +6,7 @@
 .ag-vistas { margin: 0 0 .9rem; }
 .ag-vistas .ck-goo__tabs { width: 100%; }
 .ag-vistas .ck-goo__tab { flex: 1 1 0; justify-content: center; }
-@media (max-width: 900px) { .ag-herr .ag-busca { flex: 1 1 100%; max-width: none; } .ag-vistas .ck-goo__tab { flex: 0 0 auto; } }
+@media (max-width: 900px) { .ag-herr .ag-busca { flex: 1 1 100%; max-width: none; } }
 
 /* Tarjeta flotante de la cita */
 .ag-tar { position: fixed; z-index: 1200; width: 360px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; overflow: hidden; border-radius: 20px;
