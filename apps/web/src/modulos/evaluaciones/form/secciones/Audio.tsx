@@ -1,5 +1,6 @@
-import { FRECUENCIAS, ZONAS_AUDIO, leerAudio, leerOido, pta, type AudioEval, type Umbrales } from '@ecovita/shared';
+import { FRECUENCIAS, ZONAS_AUDIO, leerAudio, leerOido, pta, type AudioEval, type Extraido, type FormEval, type Umbrales } from '@ecovita/shared';
 import { Boton, Icono, Interruptor } from '@/kit';
+import { Adjuntos } from '../Adjuntos';
 import type { Sugerencia } from '../Hallazgos';
 import { Seccion } from '../Seccion';
 import type { Fe } from '../useFormEval';
@@ -32,10 +33,11 @@ function Audiograma({ od, oi }: { od: Umbrales; oi: Umbrales }) {
   );
 }
 
-export function Audio({ f }: { f: Fe }) {
+export function Audio({ f, d }: { f: Fe; d: FormEval }) {
   const p = f.ex.pruebas, a = p.audio;
   const set = (c: Partial<AudioEval>) => f.ponerEx('pruebas', { ...p, audio: { ...a, ...c } });
   const umb = (o: 'od' | 'oi', fr: number, v: string) => set({ [o]: { ...a[o], [String(fr)]: v === '' ? null : Math.max(-10, Math.min(120, Number(v))) } });
+  const aplicar = (r: Extraido) => r.audio && set({ hecha: true, od: { ...a.od, ...r.audio.od }, oi: { ...a.oi, ...r.audio.oi } });
   const lect = leerAudio(a), sug: Sugerencia[] = lect.filter(([, , s]) => s).map(([t, , s]) => [t, s!]);
   return (
     <Seccion id="audio" f={f} sugerencias={sug}
@@ -66,6 +68,7 @@ export function Audio({ f }: { f: Fe }) {
         <label className="ck-field ev-mt"><span className="ck-label">Observaciones</span><textarea className="ck-textarea ev-ta" rows={2} maxLength={500} value={a.obs} readOnly={f.ro}
           placeholder="Otoscopia, uso de protección auditiva, exposición reciente a ruido…" onChange={(e) => set({ obs: e.target.value })} /></label>
       </>}
+      <Adjuntos d={d} categoria="audiometria" ro={f.ro} aplicar={aplicar} />
     </Seccion>
   );
 }

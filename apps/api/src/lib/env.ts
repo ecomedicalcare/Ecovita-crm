@@ -17,6 +17,10 @@ const esquema = z.object({
   APP_URL: z.string().default(''),
   /** Dirección pública del CRM PHP: de ahí se leen el logo y las fotos para los documentos (PDF) mientras convivan. */
   CRM_PUBLICO_URL: z.string().default('https://ecomedicc.do'),
+  // Carpeta privada de los archivos clínicos que sube Ecognia (fuera de la web pública). Vacía = ./archivos-privados
+  ARCHIVOS_DIR: z.string().default(''),
+  // Clave de la IA externa opcional; si está, manda sobre la guardada en Configuraciones (como ANTHROPIC_API_KEY del CRM)
+  ANTHROPIC_API_KEY: z.string().default(''),
   /** Verificación humana del login (config.php del CRM): Turnstile si tiene sus dos claves; si no, reCAPTCHA; si no, ninguna. */
   TURNSTILE_SITE_KEY: z.string().default(''),
   TURNSTILE_SECRET_KEY: z.string().default(''),

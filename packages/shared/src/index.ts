@@ -27,3 +27,4 @@ export * from './evaluacion-campos.js';
 export * from './evaluacion-form.js';
 export * from './evaluacion-extra.js';
 export * from './evaluacion-pruebas.js';
+export * from './evaluacion-lectura.js';

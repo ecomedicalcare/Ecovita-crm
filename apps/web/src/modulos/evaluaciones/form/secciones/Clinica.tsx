@@ -2,6 +2,7 @@ import { EXAMEN_EVAL, estudiosGrupos, type FormEval } from '@ecovita/shared';
 import { Boton, Icono, toast } from '@/kit';
 import { crm } from '../../api';
 import { Seccion, Texto } from '../Seccion';
+import { Adjuntos } from '../Adjuntos';
 import { LabRx, sugerenciasLabRx } from './LabRx';
 import type { Fe } from '../useFormEval';
 
@@ -36,7 +37,7 @@ export function Estudios({ f, d }: { f: Fe; d: FormEval }) {
   return (
     <Seccion id="estudios" f={f} sugerencias={sugerenciasLabRx(f, d.paciente.sexo)} extra={<>
       {!f.ro && <Boton variante="ghost" tamano="sm" icono="check-check" onClick={normales}>Normales los solicitados sin resultado</Boton>}
-      {d.id > 0 && <a className="ck-btn ck-btn--soft ck-btn--sm" href={crm.estudios(d.id)} target="_blank" rel="noopener"><Icono n="monitor" /> Abrir visor</a>}</>}>
+      </>}>
       <div className="ev-est-head" aria-hidden="true"><span>Estudio <em>(marca para solicitar)</em></span><span>Normal</span><span>Resultado / descripción</span></div>
       {grupos.map(([g, tit, l, otro]) => (
         <div key={g} className={`ev-estg ev-estg--${g.toLowerCase()}`}>
@@ -56,8 +57,8 @@ export function Estudios({ f, d }: { f: Fe; d: FormEval }) {
           {otro && <Texto f={f} c={otro} label={g === 'C' ? 'Otro panel o prueba' : 'Otros'} ph={OTROS_PH[otro]} />}
         </div>))}
       <Texto f={f} c="est_obs" label="Observaciones sobre los estudios solicitados" ph="Ej: Ayuno de 8 horas, traer orina de la mañana…" max={1000} area />
-      <LabRx f={f} sexo={d.paciente.sexo} />
-      <p className="ev-help ev-help--sm"><Icono n="paperclip" /> {d.id ? 'Los archivos de laboratorio e imágenes se suben y ven en el visor.' : 'Guarda el borrador para adjuntar archivos.'}</p>
+      <LabRx f={f} d={d} />
+      <Adjuntos d={d} categoria="otro" ro={f.ro} aplicar={() => undefined} />
     </Seccion>
   );
 }

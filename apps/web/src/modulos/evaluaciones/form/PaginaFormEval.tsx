@@ -97,7 +97,7 @@ export default function PaginaFormEval() {
         <Indice f={f} />
         <div className="ev-form">
           <Datos f={f} d={d} /><Motivo f={f} d={d} /><Personales f={f} /><Quirurgicos f={f} /><Gineco f={f} /><Familiares f={f} /><Medicamentos f={f} /><Habitos f={f} />
-          <Epidemiologicos f={f} /><Laborales f={f} /><Vacunas f={f} /><Signos f={f} /><Antropo f={f} edad={p.edad} /><Examen f={f} /><Vision f={f} /><Audio f={f} /><Espiro f={f} /><Estudios f={f} d={d} />
+          <Epidemiologicos f={f} /><Laborales f={f} /><Vacunas f={f} /><Signos f={f} /><Antropo f={f} edad={p.edad} /><Examen f={f} /><Vision f={f} /><Audio f={f} d={d} /><Espiro f={f} d={d} /><Estudios f={f} d={d} />
           <Conclusion f={f} d={d} /><Cierre f={f} d={d} />
         </div>
       </div>

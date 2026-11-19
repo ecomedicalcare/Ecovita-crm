@@ -49,3 +49,21 @@
 /* Campos numéricos con unidad: sin flechas del navegador (tapaban la unidad) */
 .ev-am__u > .ck-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .ev-am__u > .ck-input[type="number"]::-webkit-inner-spin-button, .ev-am__u > .ck-input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Reportes adjuntos de cada prueba (subir, ver, extraer) */
+.ev-adj { margin-top: .9rem; padding-top: .8rem; border-top: 1px dashed var(--ck-line); display: grid; gap: .55rem; }
+.ev-adj__h { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.ev-adj__h > span { display: inline-flex; align-items: center; gap: .4rem; margin-right: auto; font-size: .8rem; font-weight: 800; color: var(--ck-text); }
+.ev-adj__nota { display: flex; align-items: center; gap: .4rem; margin: .8rem 0 0; font-size: .76rem; color: var(--ck-muted); }
+.ev-adj__l { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.ev-adj__i { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; padding: .45rem .55rem; border-radius: 14px; border: 1px solid var(--ck-line); background: var(--ck-soft); }
+.ev-adj__ico { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 11px; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); flex-shrink: 0; }
+.ev-adj__t { display: flex; flex-direction: column; flex: 1 1 10rem; min-width: 0; }
+.ev-adj__t b { font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-adj__t small { font-size: .7rem; color: var(--ck-muted); }
+.ev-visor { display: grid; place-items: center; min-height: 60vh; }
+.ev-visor iframe { width: 100%; height: 72vh; border: 0; border-radius: 12px; background: #fff; }
+.ev-visor img { max-width: 100%; max-height: 72vh; border-radius: 12px; object-fit: contain; }
+.ev-extr { display: grid; gap: .35rem; margin: 0; }
+.ev-extr > div { display: grid; grid-template-columns: minmax(8rem, .45fr) minmax(0, 1fr); gap: .6rem; padding: .45rem .6rem; border-radius: 10px; background: var(--ck-soft); }
+.ev-extr dt { font-size: .76rem; font-weight: 800; color: var(--ck-muted); } .ev-extr dd { margin: 0; font-size: .82rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

@@ -7,7 +7,7 @@ import { CLASIF, ESTADO, EVOL, NOTA_EST, drTxt } from '../util';
 
 /**
  * La evaluación elegida, arriba y grande (Historia.pintarActual): estado y clasificación, vigencia, médico, empresa,
- * conclusión, estudios cargados y sus notas de evolución. Los estudios se abren en el visor del CRM hasta evaluacion-3.
+ * conclusión, estudios cargados y sus notas de evolución. Los estudios se ven y se adjuntan en la evaluación.
  */
 const COLOR_EVOL = { ok: '#059669', info: '#0284c7', danger: '#dc2626' } as const;
 
@@ -46,7 +46,7 @@ export function Actual({ e, reciente, volver }: { e: EvalLinea; reciente: EvalLi
       {e.conclusion && <p className="em-hi__concl">{e.conclusion}</p>}
       <div className="em-hi__est">
         <div className="em-hi__esth"><span><Icono n="folder-heart" /> Estudios <b>{nf(e.archivos.length)}</b></span>
-          <a className="ck-btn ck-btn--soft ck-btn--sm" href={crm.estudios(e.id)} target="_blank" rel="noopener"><Icono n="monitor" /> {e.archivos.length ? 'Abrir visor' : 'Visor y subir'}</a></div>
+          <Link className="ck-btn ck-btn--soft ck-btn--sm" to={`${crm.ver(e.id)}#sec-estudios`}><Icono n="monitor" /> {e.archivos.length ? 'Ver estudios' : 'Adjuntar estudios'}</Link></div>
         {e.archivos.length ? <ul className="em-hi__arch">{e.archivos.slice(0, 6).map((a) => (
           <li key={a.id}><Icono n={ICO_EXT[a.ext] ?? 'file'} /><span>{a.nombre}</span><small>{a.ext.toUpperCase()}{a.fecha ? ` · ${fecha(a.fecha)}` : ''}</small></li>))}
           {e.archivos.length > 6 && <li className="ck-muted">+{nf(e.archivos.length - 6)} más</li>}</ul>

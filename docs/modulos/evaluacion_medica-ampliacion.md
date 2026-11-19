@@ -6,7 +6,7 @@ con el kit) y la lista de criterios de sus capturas. Complementa `evaluacion_med
 | Ronda | Qué entra |
 |---|---|
 | **evaluacion-2a** ✅ | Formulario: las 15 secciones del CRM + (2a bis ✅) quirúrgicos y alergias, laborales, agudeza visual, hallazgos y referidos por sección, «Ninguno», talla en ft·in: 18 secciones |
-| **evaluacion-2b** 🟨 parte 1 ✅ (datos, audiograma, lecturas) · parte 2: adjuntos y extracción | Pruebas: audiometría con audiograma, espirometría, laboratorios y rayos X; adjuntar el reporte y «Extraer datos del documento» con la IA |
+| **evaluacion-2b** ✅ (datos, audiograma, lecturas, adjuntos, visor, extracción local + IA opcional) | Pruebas: audiometría con audiograma, espirometría, laboratorios y rayos X; adjuntar el reporte y «Extraer datos del documento» con la IA |
 | **evaluacion-2c** | Diagnósticos CIE-10 sugeridos, post-evaluación (recomendaciones y alertas), aptitud sugerida + decisión del médico en 2 pasos, «Completar y firmar» |
 | **evaluacion-3** | PDF: certificado de aptitud y expediente completo con opciones; QR; correo, WhatsApp y empresa; ZIP; visor de estudios |
 | **evaluacion-4** | Enlaces: Agenda → evaluación «solicitada»; evaluación finalizada → prellena la historia clínica |

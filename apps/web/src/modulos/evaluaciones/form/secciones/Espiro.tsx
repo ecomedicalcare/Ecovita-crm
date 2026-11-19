@@ -1,5 +1,6 @@
-import { leerEspiro, type EspiroEval } from '@ecovita/shared';
+import { leerEspiro, type EspiroEval, type Extraido, type FormEval } from '@ecovita/shared';
 import { Boton, Icono, Interruptor } from '@/kit';
+import { Adjuntos } from '../Adjuntos';
 import type { Sugerencia } from '../Hallazgos';
 import { Seccion } from '../Seccion';
 import type { Fe } from '../useFormEval';
@@ -11,13 +12,14 @@ import type { Fe } from '../useFormEval';
 type Num = 'fvc' | 'fvc_pct' | 'fev1' | 'fev1_pct' | 'ratio';
 const CAMPOS: [Num, string, string, number][] = [['fvc', 'FVC', 'L', 0.01], ['fvc_pct', 'FVC', '% pred.', 1], ['fev1', 'FEV1', 'L', 0.01], ['fev1_pct', 'FEV1', '% pred.', 1], ['ratio', 'FEV1/FVC', '%', 1]];
 
-export function Espiro({ f }: { f: Fe }) {
+export function Espiro({ f, d }: { f: Fe; d: FormEval }) {
   const p = f.ex.pruebas, s = p.espiro;
   const set = (c: Partial<EspiroEval>) => {
     const n = { ...s, ...c };
     if (('fvc' in c || 'fev1' in c) && n.fvc && n.fev1) n.ratio = Math.round((n.fev1 / n.fvc) * 1000) / 10; // FEV1/FVC automático
     f.ponerEx('pruebas', { ...p, espiro: n });
   };
+  const aplicar = (r: Extraido) => r.espiro && f.ponerEx('pruebas', { ...p, espiro: { ...s, hecha: true, ...Object.fromEntries(Object.entries(r.espiro).filter(([, v]) => v != null)) } });
   const l = leerEspiro(s), sug: Sugerencia[] = l && l[2] ? [[l[0], l[2]]] : [];
   return (
     <Seccion id="espiro" f={f} sugerencias={sug}
@@ -38,6 +40,7 @@ export function Espiro({ f }: { f: Fe }) {
         <label className="ck-field ev-mt"><span className="ck-label">Observaciones</span><textarea className="ck-textarea ev-ta" rows={2} maxLength={500} value={s.obs} readOnly={f.ro}
           placeholder="Broncodilatador, colaboración del paciente, tabaquismo…" onChange={(e) => set({ obs: e.target.value })} /></label>
       </>}
+      <Adjuntos d={d} categoria="espirometria" ro={f.ro} aplicar={aplicar} />
     </Seccion>
   );
 }

@@ -1,5 +1,5 @@
-import type { FirmaMedicoEval, FormEval, GuardarEval, RespGuardarEval } from '@ecovita/shared';
-import { api } from '@/lib/api';
+import type { ArchivoEval, EstadoIaEval, Extraido, FirmaMedicoEval, FormEval, GuardarEval, RespGuardarEval } from '@ecovita/shared';
+import { api, apiBlob } from '@/lib/api';
 import { refrescar } from '../api';
 
 /** Formulario de la evaluación (evaluacion-medica.php → /api/evaluaciones/form, guardar y firma_medico). */
@@ -13,3 +13,18 @@ export async function guardar(g: GuardarEval): Promise<RespGuardarEval> {
   refrescar();
   return r;
 }
+
+/** Estudios adjuntos (evaluacion-2b parte 2): lista, subir, ver, quitar y «Extraer datos» local o con IA. */
+export const claveArchivos = (id: number) => `${B}archivos?id=${id}`;
+export const archivos = (k: string) => api<ArchivoEval[]>(k, { cache: 'no-store' });
+export function subirArchivo(id: number, categoria: string, archivo: File) {
+  const fd = new FormData();
+  fd.set('id', String(id)); fd.set('categoria', categoria); fd.set('archivo', archivo);
+  return api<ArchivoEval>(`${B}subir_archivo`, { method: 'POST', body: fd });
+}
+export const verArchivo = (id: number) => apiBlob(`${B}archivo?id=${id}`);
+export const quitarArchivo = (id: number) => api<{ ok: true }>(`${B}quitar_archivo`, { method: 'POST', body: JSON.stringify({ id }) });
+export const extraer = (id: number, ia: boolean) => api<Extraido>(`${B}${ia ? 'extraer_ia' : 'extraer'}`, { method: 'POST', body: JSON.stringify({ id }) });
+export const CLAVE_IA = `${B}ia_estado`;
+export const estadoIa = () => api<EstadoIaEval>(CLAVE_IA, { cache: 'no-store' });
+export const ponerIa = (activa: boolean) => api<EstadoIaEval>(`${B}ia_config`, { method: 'POST', body: JSON.stringify({ activa }) });
