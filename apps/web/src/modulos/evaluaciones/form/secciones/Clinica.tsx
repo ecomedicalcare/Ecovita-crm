@@ -2,6 +2,7 @@ import { EXAMEN_EVAL, estudiosGrupos, type FormEval } from '@ecovita/shared';
 import { Boton, Icono, toast } from '@/kit';
 import { crm } from '../../api';
 import { Seccion, Texto } from '../Seccion';
+import { LabRx, sugerenciasLabRx } from './LabRx';
 import type { Fe } from '../useFormEval';
 
 /** Secciones 12 (examen físico con hallazgos normales) y 13 (estudios A–D: solicitar, «Normal» y resultado). */
@@ -33,7 +34,7 @@ export function Estudios({ f, d }: { f: Fe; d: FormEval }) {
     toast(pend.length ? 'ok' : 'info', pend.length ? `${pend.length} estudio(s) marcados como normales` : 'No hay estudios solicitados sin resultado');
   };
   return (
-    <Seccion id="estudios" f={f} extra={<>
+    <Seccion id="estudios" f={f} sugerencias={sugerenciasLabRx(f, d.paciente.sexo)} extra={<>
       {!f.ro && <Boton variante="ghost" tamano="sm" icono="check-check" onClick={normales}>Normales los solicitados sin resultado</Boton>}
       {d.id > 0 && <a className="ck-btn ck-btn--soft ck-btn--sm" href={crm.estudios(d.id)} target="_blank" rel="noopener"><Icono n="monitor" /> Abrir visor</a>}</>}>
       <div className="ev-est-head" aria-hidden="true"><span>Estudio <em>(marca para solicitar)</em></span><span>Normal</span><span>Resultado / descripción</span></div>
@@ -55,6 +56,7 @@ export function Estudios({ f, d }: { f: Fe; d: FormEval }) {
           {otro && <Texto f={f} c={otro} label={g === 'C' ? 'Otro panel o prueba' : 'Otros'} ph={OTROS_PH[otro]} />}
         </div>))}
       <Texto f={f} c="est_obs" label="Observaciones sobre los estudios solicitados" ph="Ej: Ayuno de 8 horas, traer orina de la mañana…" max={1000} area />
+      <LabRx f={f} sexo={d.paciente.sexo} />
       <p className="ev-help ev-help--sm"><Icono n="paperclip" /> {d.id ? 'Los archivos de laboratorio e imágenes se suben y ven en el visor.' : 'Guarda el borrador para adjuntar archivos.'}</p>
     </Seccion>
   );

@@ -1,0 +1,51 @@
+/* Evaluación médica · pruebas (evaluacion-2b): audiometría con audiograma, espirometría, laboratorio y rayos X. */
+.ev-noap { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: 0; padding: .75rem .9rem; border-radius: 14px; border: 1px dashed var(--ck-line);
+  font-size: .82rem; color: var(--ck-muted); }
+.ev-noap .ck-btn { margin-left: auto; }
+
+/* Umbrales: tabla compacta con desplazamiento sutil en angosto */
+.ev-aud__tabla { overflow-x: auto; margin-bottom: .9rem; }
+.ev-aud__tabla table { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: .3rem; }
+.ev-aud__tabla th { font-size: .7rem; font-weight: 800; color: var(--ck-muted); text-align: center; letter-spacing: .03em; }
+.ev-aud__tabla tbody th { text-align: left; font-size: .8rem; }
+.ev-aud__tabla tr.is-od th { color: #dc2626; } .ev-aud__tabla tr.is-oi th { color: #2563eb; }
+.ev-aud__tabla .ck-input { width: 100%; min-width: 3.2rem; padding: .45rem .3rem; text-align: center; font-variant-numeric: tabular-nums; }
+.ev-aud__pta { display: inline-grid; place-items: center; min-width: 2.6rem; padding: .35rem .4rem; border-radius: 10px; background: var(--ck-soft); font-variant-numeric: tabular-nums; }
+.ev-aud__pta.is-ok { color: #047857; } .ev-aud__pta.is-warn { color: #b45309; } .ev-aud__pta.is-danger { color: #b91c1c; }
+
+/* Audiograma + lectura al lado */
+.ev-aud { display: grid; gap: 1rem; }
+@container evsec (min-width: 760px) { .ev-aud { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; } }
+.ev-aud__svg { width: 100%; height: auto; border-radius: 16px; background: var(--ck-soft); border: 1px solid var(--ck-line); }
+.ev-aud__grid { stroke: var(--ck-line); stroke-width: 1; }
+.ev-aud__lbl { font-size: 10px; fill: var(--ck-muted); font-family: inherit; }
+.ev-aud__zona { font-size: 10px; font-weight: 800; opacity: .85; }
+.ev-aud__od { stroke: #dc2626; stroke-width: 2.2; }
+.ev-aud__oi { stroke: #2563eb; stroke-width: 2.2; fill: none; }
+.ev-aud__pt { fill: var(--ck-card); }
+.ev-aud__lado { display: grid; gap: .5rem; }
+.ev-aud__ley { display: flex; gap: .8rem; font-size: .76rem; font-weight: 800; }
+.ev-aud__ley .is-od { color: #dc2626; } .ev-aud__ley .is-oi { color: #2563eb; }
+.ev-aud__res { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .45rem; margin: 0; padding: .5rem .7rem; border-radius: 12px; font-size: .8rem; }
+.ev-aud__res b { flex-basis: 100%; font-size: .74rem; }
+.ev-aud__res.is-ok { color: #047857; background: rgba(16, 185, 129, .1); } .ev-aud__res.is-warn { color: #b45309; background: rgba(245, 158, 11, .12); }
+.ev-aud__res.is-danger { color: #b91c1c; background: rgba(220, 38, 38, .1); } .ev-aud__res.is-info { color: var(--ck-muted); background: var(--ck-soft); }
+.ev-aud__campos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
+.ev-aud__campos .ck-field + .ck-field { margin-top: 0; }
+:root[data-theme="dark"] .ev-aud__od { stroke: #f87171; } :root[data-theme="dark"] .ev-aud__oi { stroke: #60a5fa; }
+:root[data-theme="dark"] .ev-aud__tabla tr.is-od th, :root[data-theme="dark"] .ev-aud__ley .is-od { color: #f87171; }
+:root[data-theme="dark"] .ev-aud__tabla tr.is-oi th, :root[data-theme="dark"] .ev-aud__ley .is-oi { color: #60a5fa; }
+:root[data-theme="dark"] .ev-aud__res.is-ok, :root[data-theme="dark"] .ev-aud__pta.is-ok { color: #6ee7b7; }
+:root[data-theme="dark"] .ev-aud__res.is-warn, :root[data-theme="dark"] .ev-aud__pta.is-warn { color: #fcd34d; }
+:root[data-theme="dark"] .ev-aud__res.is-danger, :root[data-theme="dark"] .ev-aud__pta.is-danger { color: #fca5a5; }
+
+/* Espirometría, laboratorio y rayos X: cuadrícula de campos con las etiquetas en una línea */
+.ev-esp, .ev-labv { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: .7rem; margin-bottom: .7rem; }
+.ev-esp .ck-field + .ck-field, .ev-labv .ck-field + .ck-field { margin-top: 0; }
+.ev-esp .ck-label, .ev-labv .ck-label { min-height: 1.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-esp .ck-label small { color: var(--ck-muted); font-weight: 600; }
+.ev-labv .ev-am__u > .ck-input { padding-right: 3.6rem; }
+.ev-labres { display: flex; flex-wrap: wrap; gap: .35rem; }
+/* Campos numéricos con unidad: sin flechas del navegador (tapaban la unidad) */
+.ev-am__u > .ck-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.ev-am__u > .ck-input[type="number"]::-webkit-inner-spin-button, .ev-am__u > .ck-input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

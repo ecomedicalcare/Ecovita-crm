@@ -103,6 +103,19 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
   sin etiquetas HTML.
 - Pendiente para evaluacion-3: que el PDF de Ecognia imprima estos datos (el PDF del CRM no los conoce).
 
+## evaluacion-2b · pruebas (hecho, parte 1)
+- **Audiometría** (sección 16): umbrales 250–8000 Hz por oído, audiograma con zonas (normal, leve, moderada, severa,
+  profunda), PTA (500–4000 Hz) y lectura por oído, caída en 4000 Hz (trauma acústico) y asimetría ≥ 15 dB.
+- **Espirometría** (sección 17): FVC, FEV1 (L y % del predicho), FEV1/FVC automático, patrón normal / obstructivo /
+  restrictivo / mixto con gravedad por FEV1 % y calidad A–F.
+- **Laboratorio y rayos X** (dentro de Estudios complementarios): 9 valores (glicemia, HbA1c, lípidos, hemoglobina,
+  leucocitos, creatinina) con lectura en vivo (prediabetes/diabetes, dislipidemia, anemia por sexo, leucocitosis,
+  creatinina alta) y reporte de rayos X (tipo, fecha, radiólogo, normal/anormal, hallazgos).
+- Lo anormal se ofrece como **hallazgo sugerido** de un toque; «Se realizó» deja la sección fuera del avance si no aplica.
+- Base: migración **023** (`pruebas` jsonb); lecturas en `packages/shared/src/evaluacion-pruebas.ts` (las usarán el PDF y 2c).
+- **Falta (2b parte 2):** adjuntar el reporte (PDF/imagen) en cada prueba y «Extraer datos del documento» con lectura
+  local (sin IA externa), junto con el visor de estudios propio (hoy abre el del CRM).
+
 ## Ajustes de Carlos (19-nov-2026)
 - Corregido: abrir el módulo desde el menú mostraba «Paciente no encontrado» (el menú tomaba la ruta `/nueva`; ahora usa
   la principal del módulo, `marco/catalogo.ts`).
@@ -117,4 +130,4 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Ningún JavaScript en línea en el PDF
 
 ## Avance
-- [x] evaluacion-1 · [~] evaluacion-2 (2a y 2a bis hechos; 2b y 2c en el plan de ampliación) · [ ] evaluacion-3
+- [x] evaluacion-1 · [~] evaluacion-2 (2a, 2a bis y 2b parte 1 hechos; 2b parte 2 y 2c en el plan de ampliación) · [ ] evaluacion-3

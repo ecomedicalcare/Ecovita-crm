@@ -18,11 +18,14 @@ import { Motivo } from './secciones/Motivo';
 import { Quirurgicos } from './secciones/Quirurgicos';
 import { Vision } from './secciones/Vision';
 import { Antropo } from './secciones/Antropo';
+import { Audio } from './secciones/Audio';
+import { Espiro } from './secciones/Espiro';
 import { Signos } from './secciones/Vitales';
 import { useFormEval } from './useFormEval';
 import './form.css';
 import './form-2.css';
 import './form-3.css';
+import './form-4.css';
 
 /**
  * Formulario de la evaluación (evaluacion-medica.php): /evaluacion_medica/nueva?paciente_id=N, /evaluacion_medica/:id (ver)
@@ -94,7 +97,7 @@ export default function PaginaFormEval() {
         <Indice f={f} />
         <div className="ev-form">
           <Datos f={f} d={d} /><Motivo f={f} d={d} /><Personales f={f} /><Quirurgicos f={f} /><Gineco f={f} /><Familiares f={f} /><Medicamentos f={f} /><Habitos f={f} />
-          <Epidemiologicos f={f} /><Laborales f={f} /><Vacunas f={f} /><Signos f={f} /><Antropo f={f} edad={p.edad} /><Examen f={f} /><Vision f={f} /><Estudios f={f} d={d} />
+          <Epidemiologicos f={f} /><Laborales f={f} /><Vacunas f={f} /><Signos f={f} /><Antropo f={f} edad={p.edad} /><Examen f={f} /><Vision f={f} /><Audio f={f} /><Espiro f={f} /><Estudios f={f} d={d} />
           <Conclusion f={f} d={d} /><Cierre f={f} d={d} />
         </div>
       </div>

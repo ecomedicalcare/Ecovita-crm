@@ -1,4 +1,4 @@
-import { ANT_EN_LISTA, ANT_EPI, ANT_FAMILIARES, ANT_HABITOS, ANT_PERSONALES, EXAMEN_EVAL, VACUNAS_EVAL, estudiosGrupos, type ExtraEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
+import { pta, ANT_EN_LISTA, ANT_EPI, ANT_FAMILIARES, ANT_HABITOS, ANT_PERSONALES, EXAMEN_EVAL, VACUNAS_EVAL, estudiosGrupos, type ExtraEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
 
 /**
  * Avance por sección (REGLAS de evaluacion-medica-form.js): [hechos, total] o null (no aplica: datos del paciente y
@@ -33,7 +33,10 @@ export function avance(v: ValoresEval, x: ExtraEval, m: MotivoEval, laboral: boo
     signos: [['sv_presion_sistolica', 'sv_presion_diastolica', 'sv_fc', 'sv_fr', 'sv_temperatura', 'sv_spo2'].filter(t).length, 6],
     antropo: [['sv_peso', 'sv_talla'].filter(t).length, 2],
     examen: [EXAMEN_EVAL.filter(([c]) => t(c)).length, EXAMEN_EVAL.length],
-    estudios: solicitados.length ? [solicitados.filter((c) => t(`${c}_resultado`)).length, solicitados.length] : null,
+    audio: x.pruebas.audio.hecha ? [(pta(x.pruebas.audio.od) != null ? 1 : 0) + (pta(x.pruebas.audio.oi) != null ? 1 : 0), 2] : null,
+    espiro: x.pruebas.espiro.hecha ? [(['fvc', 'fev1', 'ratio'] as const).filter((k) => x.pruebas.espiro[k] != null).length, 3] : null,
+    estudios: solicitados.length ? [solicitados.filter((c) => t(`${c}_resultado`)).length, solicitados.length]
+      : Object.values(x.pruebas.lab.valores).some((n) => n != null) || x.pruebas.rx.hecha ? [x.pruebas.rx.hecha && !x.pruebas.rx.resultado ? 0 : 1, 1] : null,
     obs: [(t('observaciones_medicas') ? 1 : 0) + (t('firma_paciente_img') || t('firma_paciente') ? 1 : 0) + (laboral && (si('aut_estudios') || si('aut_aptitud') || si('aut_no_autoriza')) ? 1 : 0), laboral ? 3 : 2],
     cierre: [(dias > 0 ? 1 : 0) + (medico ? 1 : 0), 2],
   };
@@ -43,7 +46,7 @@ export function avance(v: ValoresEval, x: ExtraEval, m: MotivoEval, laboral: boo
 }
 /** Estado de una sección para el índice y su encabezado. */
 export function estadoSec(r: [number, number] | null | undefined, id: string): [string, string] {
-  if (!r) return ['is-na', id === 'datos' ? 'De la ficha del paciente' : 'Sin estudios solicitados'];
+  if (!r) return ['is-na', id === 'datos' ? 'De la ficha del paciente' : id === 'audio' || id === 'espiro' ? 'No se realizó' : 'Sin estudios solicitados'];
   if (r[0] >= r[1]) return ['is-ok', 'Completa'];
   if (r[0] > 0) return ['is-half', `${r[0]} de ${r[1]}`];
   return ['is-empty', 'Pendiente'];
