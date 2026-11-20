@@ -5,7 +5,9 @@
  */
 export interface Preferencias {
   tema: 'light' | 'dark' | 'auto';
-  paleta: 'cielo' | 'marca' | 'clinica' | 'salvia' | 'sereno' | 'marino';
+  paleta: 'cielo' | 'marca' | 'clinica' | 'salvia' | 'sereno' | 'crepusculo' | 'marino';
+  /** La paleta que el usuario marcó como suya: «Restablecer» vuelve a ella (Ecognia; el CRM PHP la ignora). */
+  paleta_defecto: Exclude<Preferencias['paleta'], 'marino'>;
   sidebar: 'vidrio' | 'marino';
   densidad: 'compacta' | 'comoda' | 'amplia';
   contenedor: 'fluido' | 'encajado';
@@ -15,13 +17,14 @@ export interface Preferencias {
 }
 
 export const PREFERENCIAS_DEFECTO: Preferencias = {
-  tema: 'auto', paleta: 'cielo', sidebar: 'vidrio', densidad: 'comoda', contenedor: 'fluido',
+  tema: 'auto', paleta: 'cielo', paleta_defecto: 'cielo', sidebar: 'vidrio', densidad: 'comoda', contenedor: 'fluido',
   corriente: true, movimiento: true, vidrio: true,
 };
 
 const PERMITIDOS = {
   tema: ['light', 'dark', 'auto'],
-  paleta: ['cielo', 'marca', 'clinica', 'salvia', 'sereno', 'marino'],
+  paleta: ['cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo', 'marino'],
+  paleta_defecto: ['cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo'],
   sidebar: ['vidrio', 'marino'],
   densidad: ['compacta', 'comoda', 'amplia'],
   contenedor: ['fluido', 'encajado'],

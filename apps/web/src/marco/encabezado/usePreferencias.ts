@@ -111,14 +111,15 @@ export function usePreferencias() {
     [guardar],
   );
 
+  // Restablecer vuelve a todo lo de fábrica, pero con la paleta que el usuario marcó como suya
   const restablecer = useCallback(() => {
-    const n = { ...PREFERENCIAS_DEFECTO };
+    const n = { ...PREFERENCIAS_DEFECTO, paleta: prefs.paleta_defecto, paleta_defecto: prefs.paleta_defecto };
     aplicarTemaPref('auto');
     aplicarPreferencias(n);
     setPrefs(n);
     guardar(n);
     toast('ok', 'Preferencias restablecidas');
-  }, [guardar]);
+  }, [guardar, prefs.paleta_defecto]);
 
   return { prefs, cambiar, restablecer };
 }
