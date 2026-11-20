@@ -7,7 +7,8 @@ import { rutaDeClave } from '../catalogo';
 
 /**
  * Campanita del header = header-crm.php › NOTIFICACIONES: avisos armados con los contadores del menú (citas de hoy,
- * PACS urgentes / sin informe, inventario agotado / crítico, pacientes nuevos, indicaciones, certificados, papelera),
+ * tareas vencidas y de hoy del usuario, PACS urgentes / sin informe, inventario agotado / crítico, pacientes nuevos,
+ * indicaciones, certificados, papelera),
  * pestañas Todas / Citas / Clínico / Sistema, «marcar todas como leídas» (sessionStorage «notif_leidas») y badge.
  * El panel va en <body> (como en el CRM, fuera del header, cuyo vidrio cambiaría su posición fija).
  * Diseño normalizado al kit: las pestañas del panel son PestanasGoo (en el CRM eran pastillas propias).
@@ -35,6 +36,9 @@ function generar(C: ContadoresMenu | null): Notif[] {
   const v = (k: keyof ContadoresMenu) => Number(c[k] ?? 0);
   const b = (x: number, uno: string, varios: string) => <strong>{`${x} ${s(x, uno, varios)}`}</strong>;
   if (v('citas_pendientes_hoy') > 0) n.push({ id: 'citas_pend', tipo: 'citas', icono: 'calendar-clock', tono: 'info', texto: <>{b(v('citas_pendientes_hoy'), 'cita pendiente', 'citas pendientes')} para hoy</>, sub: 'Hoy · Agenda', ruta: ruta('agenda'), ts: ahora - 300000 });
+  // Tareas pendientes del usuario (pedido de Carlos, 19-nov-2026): las vencidas primero, en rojo
+  if (v('tareas_vencidas') > 0) n.push({ id: 'tar_venc', tipo: 'sistema', icono: 'list-todo', tono: 'danger', texto: <>{b(v('tareas_vencidas'), 'tarea vencida', 'tareas vencidas')} sin completar</>, sub: 'Tareas · Vencidas', ruta: ruta('tareas'), ts: ahora - 240000 });
+  if (v('tareas_hoy') > 0) n.push({ id: 'tar_hoy', tipo: 'sistema', icono: 'list-checks', tono: 'warn', texto: <>{b(v('tareas_hoy'), 'tarea pendiente', 'tareas pendientes')} para hoy</>, sub: 'Hoy · Tareas', ruta: ruta('tareas'), ts: ahora - 270000 });
   if (v('pacs_urgentes') > 0) n.push({ id: 'pacs_urg', tipo: 'clinico', icono: 'siren', tono: 'danger', texto: <>{b(v('pacs_urgentes'), 'estudio urgente', 'estudios urgentes')} en PACS</>, sub: 'PACS Imágenes Médicas', ruta: ruta('pacs'), ts: ahora - 600000 });
   if (v('pacs_sin_informe') > 0) n.push({ id: 'pacs_sin', tipo: 'clinico', icono: 'file-clock', tono: 'warn', texto: <>{b(v('pacs_sin_informe'), 'estudio', 'estudios')} sin informe final</>, sub: 'PACS · Por informar', ruta: ruta('pacs'), ts: ahora - 900000 });
   if (v('inv_agotados') > 0) n.push({ id: 'inv_ago', tipo: 'sistema', icono: 'package-x', tono: 'danger', texto: <>{b(v('inv_agotados'), 'artículo agotado', 'artículos agotados')} en inventario</>, sub: 'Inventario', ruta: ruta('inventario'), ts: ahora - 1800000 });

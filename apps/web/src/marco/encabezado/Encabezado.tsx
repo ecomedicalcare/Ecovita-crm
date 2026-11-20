@@ -12,7 +12,6 @@ import { Buscador, registrarReciente, type Accion } from './Buscador';
 import { BotonCuenta } from '../cuenta/Cuenta';
 import { Notificaciones } from './Notificaciones';
 import { tituloPestana } from '../marca';
-import { urlCrm } from '@/lib/crm';
 import { abrirAtajos } from '../barra/Atajos';
 import { Personalizar } from './Personalizar';
 
@@ -89,23 +88,23 @@ export function Encabezado() {
       ...(puede('puede_crear_citas')
         ? [{ key: 'a-cita', label: 'Nueva cita', icon: 'calendar-plus', kw: 'agendar crear cita', run: nuevaCita }]
         : []),
-      // Documentos médicos: mientras Recetas, Órdenes y Certificados no se migran, se crean en el CRM actual (otra pestaña)
+      // Documentos médicos (ya migrados): se crean aquí mismo, en su módulo
       ...(puede('puede_crear_indicaciones')
         ? [
-            { key: 'a-receta', label: 'Nueva receta', icon: 'pill', kw: 'receta prescribir medicamento crear', run: () => enCrm('indicaciones?nueva=receta') },
-            { key: 'a-orden', label: 'Nueva orden de estudio o laboratorio', icon: 'clipboard-list', kw: 'orden estudio imagen laboratorio analisis crear', run: () => enCrm('indicaciones?nueva=1') },
-            { key: 'a-ref', label: 'Nuevo referimiento', icon: 'send', kw: 'referimiento interconsulta referir referencia crear', run: () => enCrm('indicaciones?nueva=1') },
+            { key: 'a-receta', label: 'Nueva receta', icon: 'pill', kw: 'receta prescribir medicamento crear', run: () => navegar('/recetas?nueva=receta') },
+            { key: 'a-orden', label: 'Nueva orden de estudio o laboratorio', icon: 'clipboard-list', kw: 'orden estudio imagen laboratorio analisis crear', run: () => navegar('/ordenes?nueva=1') },
+            { key: 'a-ref', label: 'Nuevo referimiento', icon: 'send', kw: 'referimiento interconsulta referir referencia crear', run: () => navegar('/ordenes?nueva=1') },
           ]
         : []),
       ...(puede('puede_crear_certificados')
-        ? [{ key: 'a-cert', label: 'Nuevo certificado', icon: 'scroll-text', kw: 'certificado medico crear emitir', run: () => enCrm('certificados?modo=nuevo') }]
+        ? [{ key: 'a-cert', label: 'Nuevo certificado', icon: 'scroll-text', kw: 'certificado medico crear emitir', run: () => navegar('/certificados?nuevo=1') }]
         : []),
       { key: 'a-tema', label: 'Cambiar tema claro / oscuro', icon: 'sun-moon', kw: 'oscuro claro dark modo', run: () => alternarTemaGota() },
       { key: 'a-menu', label: 'Fijar o soltar el menú lateral', icon: 'panel-left', kw: 'sidebar menu fijar', run: alternarFijado },
       { key: 'a-atajo', label: 'Atajos de teclado', icon: 'keyboard', kw: 'teclas atajos shortcuts', run: abrirAtajos },
       { key: 'a-out', label: 'Cerrar sesión', icon: 'log-out', kw: 'salir logout', danger: true, run: () => void salir() },
     ],
-    [puede, nuevaCita, alternarFijado, salir],
+    [puede, nuevaCita, alternarFijado, salir, navegar],
   );
 
   return (
@@ -116,9 +115,9 @@ export function Encabezado() {
           <button className={`header-menu-toggle${fijo ? ' is-pinned' : ''}`} id="sidebarPin" title="Fijar menú" aria-label="Fijar/desfijar menú lateral" aria-pressed={fijo} type="button" onClick={alternarFijado}>
             <IconoLucide n="panel-left" className="crm-ico" />
           </button>
+          {/* Solo el área (Inicio, Operaciones, Módulos clínicos…): el título del módulo ya está en su página (Carlos, 19-nov) */}
           <div className="header-page-texts">
-            <span className="header-page-breadcrumb">{actual ? actual.g : 'CRM'}</span>
-            <h1 className="header-page-title">{tituloDeRuta(pathname, actual)}</h1>
+            <p className="header-page-title">{actual ? actual.g : 'Ecognia'}</p>
           </div>
         </div>
       </div>
@@ -153,10 +152,4 @@ export function Encabezado() {
       </div>
     </header>
   );
-}
-
-/** Abre una pantalla del CRM actual en otra pestaña (acciones de módulos que aún no se migran). */
-function enCrm(ruta: string) {
-  const u = urlCrm(ruta);
-  if (u) window.open(u, '_blank', 'noopener');
 }
