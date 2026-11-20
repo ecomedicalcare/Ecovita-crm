@@ -3,6 +3,7 @@ import { abrirMenu, confirmar, nf, toast } from '@/kit';
 import { abrir, crm, enviar, type FiltrosEval } from './api';
 import { urlConsentimiento } from './util';
 import { itemsPdf } from './pdf/acciones';
+import { pedirEnvio } from './envios/estado';
 
 /** Acciones de la lista (Sel y Lista.menuFila de evaluacion_medica.js): papelera (uno, selección, todo el filtro) y menú ⋯. */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -46,7 +47,7 @@ export function menuFila(btn: HTMLElement, e: EvalFila, op: OpcionesEval, histor
     op.perm.crear && e.estado !== 'anulado' && { ico: 'pencil', txt: 'Editar', href: crm.editar(e.id) },
     fin && '-',
     ...(fin ? itemsPdf(e.id) : []),
-    fin && { ico: 'mail', txt: 'Enviar por correo', href: crm.ver(e.id) },
+    fin && { ico: 'send', txt: 'Enviar (correo o WhatsApp)', fn: () => pedirEnvio({ tipo: 'paciente', id: e.id }) },
     fin && '-',
     fin && !!cons && { ico: 'clipboard-list', txt: e.doc_id ? 'Ver consentimiento' : 'Consentimiento informado', href: cons },
     fin && { ico: 'notebook-pen', txt: e.tiene_evolucion ? 'Notas de evolución' : 'Nueva nota de evolución', href: crm.notas(e.id), target: '_blank' },

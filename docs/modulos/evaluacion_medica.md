@@ -47,8 +47,8 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 ### PDF, archivos y envíos → evaluacion-3
 - [x] PDF con los ajustes `eval_pdf_*` (confidencial, firma, sello y su posición) y el texto `eval_tox_normal_texto` (evaluacion-3 parte 1)
 - [ ] Estudios adjuntos: subir (también en modo ver, con permiso), listar, ver en el visor, eliminar, feed
-- [ ] Correo con el PDF adjunto; envío a empresas (`empresa-correo-helpers.php`)
-- [ ] ZIP: generar y descargar
+- [x] Correo con el PDF adjunto; envío a empresas (`empresa-correo-helpers.php`) — evaluacion-3 parte 2
+- [x] ZIP: generar y descargar (selección ≤ 50 o filtro ≤ 100) — evaluacion-3 parte 2
 
 ## evaluacion-1 (hecha)
 - **API** `/api/evaluaciones/:accion` (`apps/api/src/modulos/evaluaciones/`): `opciones`, `lista` (10 por página), `pulso` (con el conteo de
@@ -185,7 +185,31 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
   parcial, empresa, puesto y aptitud. Nunca muestra datos clínicos ni el PDF.
 - La lista, el panel lateral y la evaluación ya abren el PDF de Ecognia; la descarga queda en la bitácora (`pdf_evaluacion`).
 - Corregido del CRM: la firma del paciente se valida completa (solo PNG en base64) antes de ponerla en el documento.
-- Parte 2 (pendiente): correo con el PDF, WhatsApp, envío a empresas y ZIP de la selección o del filtro.
+
+## evaluacion-3 · parte 2: correo, WhatsApp, empresas y ZIP (hecho)
+- **Al paciente** (botón «Enviar» en la evaluación y en el menú de la fila):
+  - Correo con el expediente y/o el certificado de aptitud adjuntos, asunto y mensaje editables.
+  - WhatsApp con el enlace de verificación del QR, sin datos clínicos. Si no hay API, se abre WhatsApp con el mensaje
+    listo.
+  - Solo evaluaciones firmadas; cada envío queda en la bitácora.
+- **ZIP** de la selección (≤ 50) o de todo el filtro (≤ 100):
+  - Solo las firmadas, cada una como `Apellido_Nombre_CODIGO.pdf`, con su avance y «Cancelar».
+  - Si algo falla, el ZIP trae `_errores.txt`. La descarga queda en la bitácora.
+- **Enviar a empresas** (selección o filtro):
+  - Las evaluaciones firmadas se agrupan por empresa, cada una con sus correos (más el de Recursos Humanos para
+    agregar) y la plantilla de `ocupacional.plantillas_correo` con sus variables.
+  - Se envía una empresa a la vez, con su avance y su resultado. Cada envío queda en `ocupacional.correos_enviados` y
+    en la bitácora.
+  - Opciones: copia a la clínica y guardar el correo en la empresa.
+- **Corregido / mejorado del CRM:**
+  - A la empresa solo va lo que el paciente autorizó en su evaluación: el expediente si autorizó los estudios, el
+    certificado de aptitud (sin datos clínicos) si solo autorizó la aptitud, nada si no autorizó. El resto entra solo
+    con la confirmación explícita.
+  - El servidor vuelve a comprobar que cada evaluación es de esa empresa, está firmada y está autorizada, y que el
+    adjunto es de verdad un PDF o un ZIP de menos de 18 MB.
+- El PDF que viaja se dibuja a una resolución algo menor: legible y liviano (unos 0,4 MB por expediente).
+- **Pendiente:** el «Reporte de Salud» adjunto llega con la migración de Salud Ocupacional (no abre el CRM: hoy no se
+  ofrece).
 
 ## Ajustes de Carlos (19-nov-2026)
 - Corregido: abrir el módulo desde el menú mostraba «Paciente no encontrado» (el menú tomaba la ruta `/nueva`; ahora usa
@@ -201,4 +225,4 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Ningún JavaScript en línea en el PDF
 
 ## Avance
-- [x] evaluacion-1 · [x] evaluacion-2 (2a, 2a bis, 2b y 2c hechos) · [~] evaluacion-3 (parte 1 hecha)
+- [x] evaluacion-1 · [x] evaluacion-2 (2a, 2a bis, 2b y 2c hechos) · [x] evaluacion-3 (PDF, aptitud, QR, envíos y ZIP)

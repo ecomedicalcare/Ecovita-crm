@@ -30,6 +30,8 @@ import './form-5.css';
 import './form-6.css';
 import { docPantalla, verPdf } from '../pdf/archivo';
 import { menuPdf } from '../pdf/acciones';
+import { pedirEnvio } from '../envios/estado';
+import { EnviosEval } from '../envios/Envios';
 
 /**
  * Formulario de la evaluación (evaluacion-medica.php): /evaluacion_medica/nueva?paciente_id=N, /evaluacion_medica/:id (ver)
@@ -100,6 +102,7 @@ export default function PaginaFormEval() {
         <div className="ev-hero__acts">
           {id > 0 && f.ro && <Boton variante="soft" tamano="sm" icono="file-text" onClick={(ev) => menuPdf(ev.currentTarget, id)}>PDF</Boton>}
           {!f.ro && <Boton variante="ghost" tamano="sm" icono="eye" title="El PDF con lo que hay en pantalla, sin guardar" onClick={(ev) => menuPrevia(ev.currentTarget)}>Vista previa PDF</Boton>}
+          {fin && <Boton variante="soft" tamano="sm" icono="send" onClick={() => pedirEnvio({ tipo: 'paciente', id })}>Enviar</Boton>}
           {fin && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={crm.notas(id)} target="_blank" rel="noopener"><Icono n="notebook-pen" /> Nota de evolución</a>}
           {id > 0 && f.ro && d.perm.crear && d.estado === 'borrador' && <Link className="ck-btn ck-btn--primary ck-btn--sm" to={`/evaluacion_medica/${id}/editar`}><Icono n="pencil" /> Editar evaluación</Link>}
           {id > 0 && fin && d.perm.crear && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrirla()}>Reabrir para corregir</Boton>}
@@ -117,6 +120,7 @@ export default function PaginaFormEval() {
       </div>
       {!f.ro && <Barra f={f} nuevo={!id} ocupado={ocupado} guardar={(e) => void guardar(e)} cancelar={() => void cancelar()} />}
       <ModalFirmar abierto={firmar} f={f} d={d} ocupado={ocupado} cerrar={() => setFirmar(false)} firmar={() => void guardar('finalizado', true)} />
+      <EnviosEval />
     </div>
   );
 }

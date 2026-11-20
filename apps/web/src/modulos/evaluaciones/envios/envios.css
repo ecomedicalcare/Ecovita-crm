@@ -1,0 +1,32 @@
+/* Envíos de la evaluación (evaluacion-3 parte 2): al paciente, a empresas y ZIP. Piezas del kit; acento de Personalizar. */
+.ev-env__aviso { display: flex; gap: .5rem; align-items: center; margin: 0; padding: .7rem .85rem; border-radius: 12px; background: var(--ck-soft); font-size: .86rem; }
+.ev-env__docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .45rem; }
+.ev-env__docs svg { width: 1em; height: 1em; vertical-align: -.12em; }
+.ev-emp__prev { padding: .7rem .85rem; border-radius: 12px; background: var(--ck-soft); border: 1px dashed var(--ck-line); font-size: .82rem; min-width: 0; }
+.ev-emp__prev p { margin: .35rem 0; white-space: pre-line; color: var(--ck-text); max-height: 9rem; overflow: auto; scrollbar-width: thin; }
+.ev-emp__l, .ev-emp__ev { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.ev-emp__g { display: grid; gap: .45rem; padding: .7rem .8rem; border-radius: 14px; border: 1px solid var(--ck-line); background: var(--ck-card); min-width: 0; }
+.ev-emp__g.is-ok { border-color: color-mix(in srgb, #059669 45%, var(--ck-line)); } .ev-emp__g.is-error { border-color: color-mix(in srgb, #dc2626 45%, var(--ck-line)); }
+.ev-emp__cab { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; min-width: 0; }
+.ev-emp__chk { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; flex: 1 1 12rem; }
+.ev-emp__chk input { width: 1.05rem; height: 1.05rem; accent-color: var(--ck-acc); }
+.ev-emp__chk b { overflow-wrap: anywhere; }
+.ev-emp__rrhh { justify-self: start; display: inline-flex; align-items: center; gap: .3rem; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-size: .76rem; font-weight: 700; color: var(--ck-acc); }
+.ev-emp__rrhh svg { width: .9em; height: .9em; }
+.ev-emp__ev { gap: .25rem; max-height: 11rem; overflow: auto; scrollbar-width: thin; }
+.ev-emp__ev li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .6rem; padding: .3rem .45rem; border-radius: 8px; background: var(--ck-soft); font-size: .8rem; }
+.ev-emp__ev li small { color: var(--ck-muted); font-variant-numeric: tabular-nums; }
+.ev-emp__ev li.is-fuera { opacity: .6; }
+.ev-emp__doc { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; color: var(--ck-acc); font-size: .74rem; }
+.ev-emp__doc.is-no { color: var(--ck-muted); font-weight: 600; }
+.ev-emp__doc svg { width: .95em; height: .95em; }
+.ev-emp__opc { display: grid; gap: .5rem; }
+.ev-emp__av { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .82rem; font-weight: 700; color: var(--ck-acc); }
+.ev-emp__av svg { animation: evGira 1s linear infinite; }
+@keyframes evGira { to { transform: rotate(360deg); } }
+.ev-zip { display: grid; gap: .6rem; }
+.ev-zip__barra { height: .55rem; border-radius: 99px; background: var(--ck-soft); overflow: hidden; }
+.ev-zip__barra i { display: block; height: 100%; border-radius: inherit; background: var(--ck-acc); transition: width .3s; }
+.ev-zip p { display: flex; flex-wrap: wrap; gap: .3rem .6rem; margin: 0; font-size: .84rem; } .ev-zip p span { color: var(--ck-muted); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .ev-emp__av svg { animation: none; } .ev-zip__barra i { transition: none; } }
+.ev-emp__g.is-nada { opacity: .7; border-style: dashed; }

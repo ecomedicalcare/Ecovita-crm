@@ -13,6 +13,8 @@ import { TablaEval } from './Tabla';
 import { PESTANAS, nombre } from './util';
 import './evaluaciones.css';
 import { bajarPdf } from './pdf/acciones';
+import { pedirEnvio } from './envios/estado';
+import { EnviosEval } from './envios/Envios';
 
 /**
  * Evaluación médica · lista (evaluacion_medica.php): pulso en vivo, pestañas por estado con conteo, filtros en la URL
@@ -61,9 +63,10 @@ export default function PaginaEvaluaciones() {
   const d = lista.datos, p = op.perm;
   const hayFiltro = CLAVES.some((k) => k !== 'tab' && !!f[k]);
   const historia = (e: EvalFila) => setHist({ pid: e.paciente.id, evalId: e.id, nombre: nombre(e.paciente) });
+  const todoFiltro = { todo: true as const, f: f as unknown as Record<string, string | null> };
   const masivas: ItemMenu[] = [
-    { ico: 'package', txt: 'Descargar todo el filtro (ZIP)', href: api.crm.lista(f), target: '_blank' },
-    p.empresas && { ico: 'mail', txt: 'Enviar a empresas (todo el filtro)', href: api.crm.lista(f), target: '_blank' },
+    { ico: 'package', txt: 'Descargar todo el filtro (ZIP)', fn: () => pedirEnvio({ tipo: 'zip', origen: todoFiltro }) },
+    p.empresas && { ico: 'mail', txt: 'Enviar a empresas (todo el filtro)', fn: () => pedirEnvio({ tipo: 'empresas', origen: todoFiltro }) },
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => { void lista.recargar(); api.refrescar(); } },
     p.eliminar && '-',
     p.eliminar && { ico: 'trash-2', txt: 'Eliminar todo el filtro…', danger: true, fn: () => void eliminarTodo(f, d?.total ?? 0).then((ok) => ok && poner({}, true)) },
@@ -92,8 +95,8 @@ export default function PaginaEvaluaciones() {
             <div>
               {sel.length > 0 ? <div className="ck-bulk">
                 <span className="ck-bulk__count">{nf(sel.length)} seleccionada(s)</span>
-                <Boton variante="soft" tamano="sm" icono="download" onClick={() => (sel.length === 1 ? void bajarPdf(sel[0]!) : api.abrir(api.crm.lista(f)))}>{sel.length > 1 ? `${nf(sel.length)} PDF (ZIP)` : 'PDF'}</Boton>
-                {p.empresas && <Boton variante="ghost" tamano="sm" icono="building-2" onClick={() => api.abrir(api.crm.lista(f))}>Enviar a empresas</Boton>}
+                <Boton variante="soft" tamano="sm" icono="download" onClick={() => (sel.length === 1 ? void bajarPdf(sel[0]!) : pedirEnvio({ tipo: 'zip', origen: { ids: sel } }))}>{sel.length > 1 ? `${nf(sel.length)} PDF (ZIP)` : 'PDF'}</Boton>
+                {p.empresas && <Boton variante="ghost" tamano="sm" icono="building-2" onClick={() => pedirEnvio({ tipo: 'empresas', origen: { ids: sel } })}>Enviar a empresas</Boton>}
                 {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarSeleccion(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
                 <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
               </div> : <span className="ck-count em-hint">Marca evaluaciones para descargarlas o eliminarlas juntas</span>}
@@ -101,7 +104,7 @@ export default function PaginaEvaluaciones() {
             <div className="ck-lista__der">
               {lista.actualizando && <span className="em-vivo" aria-label="Actualizando" />}
               <span className="ck-count"><b>{nf(d?.total ?? 0)}</b> evaluación(es)</span>
-              <Boton variante="ghost" tamano="sm" icono="package" onClick={() => api.abrir(api.crm.lista(f))}>Descargar todo</Boton>
+              <Boton variante="ghost" tamano="sm" icono="package" onClick={() => pedirEnvio({ tipo: 'zip', origen: todoFiltro })}>Descargar todo</Boton>
             </div>
           </div>
           {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
@@ -112,6 +115,7 @@ export default function PaginaEvaluaciones() {
       </section>
       <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} />
       <ModalNueva abierto={nueva} onCerrar={() => setNueva(false)} />
+      <EnviosEval />
     </div>
   );
 }
