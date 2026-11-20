@@ -2,7 +2,7 @@
   "name": "ecovita-crm",
   "private": true,
   "version": "0.1.0",
-  "description": "Ecovita-crm: CRM ECOMEDICC migrado a JavaScript: web (React + TypeScript + Tailwind) y API (Next.js + Sequelize + JWT).",
+  "description": "Ecognia (Ecovita-crm): CRM ECOMEDICC migrado a TypeScript: web (React 19 + Vite + kit CSS propio) y API (Next.js 15 + PostgreSQL + JWT). Ver docs/traspaso.md.",
   "workspaces": [
     "packages/*",
     "apps/*"
