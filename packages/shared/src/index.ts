@@ -38,3 +38,4 @@ export * from './evaluacion-lectura.js';
 export * from './lector-documento.js';
 export * from './lector-mrz.js';
 export * from './lector-cedula.js';
+export * from './empresas.js';

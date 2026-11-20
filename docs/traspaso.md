@@ -17,7 +17,7 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 | Lenguaje | **TypeScript** en todo (Node ≥ 20.9) | monorepo npm workspaces |
 | Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. CSS propio del **kit** (sin Tailwind ni librerías de componentes) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
 | API (backend) | **Next.js 15** solo como API (route handlers `app/api/<modulo>/[accion]/route.ts`), JWT con `jose` (access en memoria + refresh en cookie httpOnly), `zod`, `nodemailer`, `bcryptjs` (hash compatible con PHP) | `apps/api/` · lógica en `apps/api/src/modulos/<clave>/` |
-| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **029**) · plan en `docs/postgres/plan.md` |
+| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **030**) · plan en `docs/postgres/plan.md` |
 | Compartido | Tipos, catálogos y reglas que usan la web y la API | `packages/shared/src/` (compilar con `npm run build -w packages/shared`) |
 | PDF / impresos | HTML en el navegador → hojas paginadas (iguales a los mPDF del CRM, tamaño de papel configurable) | en cada módulo (`pdf/`) |
 | Publicación | Un solo sitio **iisnode** en SmarterASP (IIS) sirve API y web; al fusionar a `main` se despliega solo | `docs/despliegue-smarterasp.md` · `tools/empaquetar-smarterasp.sh` |
@@ -76,12 +76,17 @@ secretos + build. Debe pasar antes de cada commit.
   «Leer documento» en el formulario completo, cargo y área (migración **029**) que la evaluación toma como puesto y
   departamento. Motor OCR en `apps/web/public/ocr/` (lo copia `tools/copiar-ocr.mjs`, no va al repo). Falta **calibrar con
   documentos reales** de Carlos (ficha `docs/modulos/pacientes.md`).
-- **Siguiente:** Salud Ocupacional / Empresas y Reporte de salud.
+- **Ajustes de Carlos (20-nov):** escaneo animado del documento, «Registro rápido» en Nueva evaluación, filtros de
+  Evaluación, sello «VALIDADO» dentro del recibo de cierre (también impreso), barra de la Lista de la Agenda, método de pago
+  y tachado en la lista impresa, copiar al portapapeles sin HTTPS.
+- **empresas-1 (misma rama):** directorio, ficha, alta/edición, activar y papelera (migración **030**). Ficha:
+  `docs/modulos/empresas.md`.
+- **Siguiente:** empresas-2 (plantillas de correo de empresa) y Reporte de salud; calibrar la lectura con las cédulas de Carlos.
 - **Después:** Reporte de salud (incluido el adjunto «Reporte de Salud»), Notas de
   evolución, PACS, Finanzas rehecha (`docs/plan-modulos-nuevos.md`), Configuraciones, y al final Eco IA y Communication Hub.
 - **Pendientes abiertos:** auditoría de seguridad (resto: dependencias, health, SameSite, contadores en BD, saneo, logs,
   refresh atómico, límites de cuerpo) en `docs/seguridad.md`; producción (`.env`, APP_URL del QR, firmas/sello en PDF, CSP
-  con captcha, migraciones hasta la 029) en `docs/pendientes-produccion.md`.
+  con captcha, migraciones hasta la 030) en `docs/pendientes-produccion.md`.
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.

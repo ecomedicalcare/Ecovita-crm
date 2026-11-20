@@ -37,6 +37,7 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
   paciente con los dos PDF, un envío a una empresa (ZIP) y que el peso del correo no pase de 18 MB con el SMTP real
   (Microsoft 365 rechaza más de ~25 MB). El enlace de WhatsApp y del QR usan `APP_URL`.
 
+- [ ] **Empresas (empresas-1):** aplicar la migración `030`.
 - [ ] **Pacientes (pacientes-5):** aplicar la migración `029` (cargo y área). Comprobar en el servidor que `/ocr/worker.min.js`,
   `/ocr/spa.traineddata.gz` y el `.wasm` de ZXing responden 200 (no 404 por tipo MIME) y que la consola no muestra avisos
   de CSP al leer un documento. **Calibrar con documentos reales** (Carlos enviará fotos de cédulas, versión anterior y nueva

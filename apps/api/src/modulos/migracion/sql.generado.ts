@@ -174,5 +174,11 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "029-pacientes-cargo-area",
     "sha": "c18390ee6f28b61d",
     "sql": "-- 029 · Pacientes (pacientes-5): cargo y área del trabajador en su empresa (salud ocupacional). Se piden en el alta en\n-- 3 pasos (Empresa → Documento → Datos) y en el formulario completo, y la evaluación médica nueva los toma para\n-- «Puesto» y «Departamento». No existen en el CRM PHP. Idempotente; no toca datos.\nALTER TABLE clinico.pacientes ADD COLUMN IF NOT EXISTS cargo text;\nALTER TABLE clinico.pacientes ADD COLUMN IF NOT EXISTS area text;\n"
+  },
+  {
+    "version": "030",
+    "nombre": "030-empresas-papelera",
+    "sha": "540250c36d48ef08",
+    "sql": "-- 030 · Empresas (empresas-1): el motivo con que se mueve una empresa a la papelera (el CRM lo dejaba solo en la bitácora).\n-- Idempotente; no toca datos.\nALTER TABLE ocupacional.empresas ADD COLUMN IF NOT EXISTS motivo_borrado text;\n"
   }
 ];
