@@ -1,0 +1,161 @@
+/* ═══════════════════════════════════════════════════════════════
+   Pacientes · alta en 3 pasos y lectura de cédula / pasaporte (pacientes-5). Variables del kit, acento de Personalizar,
+   táctil primero (nada depende del hover), claro y oscuro, 240–1440 px.
+   ═══════════════════════════════════════════════════════════════ */
+.alta { display: grid; gap: 1rem; min-width: 0; align-content: start; }
+.alta-pasos { justify-content: center; }
+.alta-pasos li span .ck-ico, .alta-pasos li span svg { width: .8rem; height: .8rem; }
+.alta-nota { display: flex; align-items: flex-start; gap: .5rem; margin: 0; font-size: .82rem; color: var(--ck-muted); line-height: 1.45; }
+.alta-nota > svg, .alta-nota > .ck-ico { flex: 0 0 auto; width: 1rem; height: 1rem; margin-top: .1rem; color: var(--ck-acc); }
+.alta-nota b { color: var(--ck-text); }
+.alta-empresa { display: grid; gap: .8rem; align-content: start; }
+.alta-empresa .ck-select { width: 100%; }
+
+/* Datos: lo leído y lo dudoso */
+.alta-datos { display: grid; gap: .9rem; min-width: 0; align-content: start; }
+.alta-datos__ancho { grid-column: 1 / -1; }
+.alta-leido { display: flex; gap: .65rem; align-items: flex-start; padding: .75rem .9rem; border-radius: 14px; font-size: .84rem; line-height: 1.45;
+  border: 1px solid color-mix(in srgb, #10b981 38%, transparent); background: color-mix(in srgb, #10b981 8%, transparent); color: var(--ck-text); }
+.alta-leido > svg, .alta-leido > .ck-ico { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; color: #059669; margin-top: .1rem; }
+.alta-leido.is-revisar { border-color: rgba(217,119,6,.4); background: rgba(245,158,11,.08); }
+.alta-leido.is-revisar > svg, .alta-leido.is-revisar > .ck-ico { color: #d97706; }
+.alta-leido ul { margin: .35rem 0 0; padding-left: 1.1rem; color: var(--ck-muted); }
+.ck-field.is-dudoso .ck-input, .ck-field.is-dudoso .ck-select { border-color: #d97706; box-shadow: 0 0 0 3px rgba(245,158,11,.18); }
+.alta-dudoso { display: inline-flex; align-items: center; gap: .2rem; margin-left: .45rem; padding: .05rem .4rem; border-radius: 99px; font-size: .68rem; font-weight: 800;
+  color: #b45309; background: rgba(245,158,11,.14); vertical-align: middle; }
+.alta-dudoso svg, .alta-dudoso .ck-ico { width: .7rem; height: .7rem; }
+[data-theme="dark"] .alta-dudoso { color: #fbbf24; }
+.alta-hint { display: block; margin-top: .3rem; font-size: .74rem; color: var(--ck-muted); }
+.alta-hint.is-ok { color: #059669; } .alta-hint.is-warn { color: #d97706; }
+[data-theme="dark"] .alta-hint.is-ok { color: #34d399; } [data-theme="dark"] .alta-hint.is-warn { color: #fbbf24; }
+
+/* Documento: subir, cámara, a mano */
+.lec-doc { display: grid; gap: .9rem; justify-items: center; min-width: 0; }
+.lec-doc > * { max-width: 100%; }
+.lec-subir { position: relative; display: grid; justify-items: center; gap: .35rem; width: 100%; padding: 1.6rem 1rem; border-radius: 18px; text-align: center; cursor: pointer;
+  border: 2px dashed color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 4%, transparent);
+  transition: border-color .18s var(--ck-ease), background .18s var(--ck-ease), transform .18s var(--ck-ease); }
+.lec-subir b { font-size: .95rem; color: var(--ck-text); overflow-wrap: anywhere; }
+.lec-subir small { font-size: .78rem; color: var(--ck-muted); max-width: 46ch; overflow-wrap: anywhere; }
+.lec-subir__ico { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 16px; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.lec-subir__ico svg, .lec-subir__ico .ck-ico { width: 1.5rem; height: 1.5rem; }
+.lec-subir__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.lec-subir:focus-within { outline: 2px solid var(--ck-acc); outline-offset: 3px; }
+.lec-subir:active, .lec-subir.is-sobre { border-color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 9%, transparent); transform: scale(.995); }
+.lec-subir.is-busy { pointer-events: none; opacity: .7; }
+@media (hover: hover) and (pointer: fine) { .lec-subir:hover { border-color: var(--ck-acc); } }
+.lec-doc__acc { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.lec-privado { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .76rem; color: var(--ck-muted); text-align: center; }
+.lec-privado svg, .lec-privado .ck-ico { flex: 0 0 auto; width: .95rem; height: .95rem; color: #059669; }
+
+/* Recorte */
+.lec-rec, .lec-cam { display: grid; gap: .8rem; min-width: 0; }
+.lec-rec__ayuda { margin: 0; font-size: .82rem; color: var(--ck-muted); text-align: center; }
+.lec-rec__lienzo { position: relative; width: 100%; max-height: min(58vh, 520px); margin: 0 auto; overflow: hidden; border-radius: 14px; background: #0b1220;
+  touch-action: none; user-select: none; -webkit-user-select: none; max-width: calc(min(58vh, 520px) * var(--lec-asp, 10)); }
+.lec-rec__lienzo img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.lec-rec__carga { position: absolute; inset: 0; display: grid; place-items: center; color: #cbd5e1; font-size: .85rem; }
+.lec-rec__marco { position: absolute; border: 2px solid #fff; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(2,6,23,.55), inset 0 0 0 1px rgba(0,0,0,.25);
+  cursor: move; touch-action: none; }
+.lec-rec__marco:focus-visible { outline: 3px solid var(--ck-acc); outline-offset: 2px; }
+.lec-rec__esq { position: absolute; width: 28px; height: 28px; border: 4px solid var(--ck-acc); background: transparent; touch-action: none; }
+.lec-rec__esq::after { content: ''; position: absolute; inset: -12px; } /* área táctil de 44 px */
+.lec-rec__esq--nw { left: -6px; top: -6px; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; cursor: nwse-resize; }
+.lec-rec__esq--ne { right: -6px; top: -6px; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; cursor: nesw-resize; }
+.lec-rec__esq--sw { left: -6px; bottom: -6px; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; cursor: nesw-resize; }
+.lec-rec__esq--se { right: -6px; bottom: -6px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; cursor: nwse-resize; }
+.lec-rec__acc { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.lec-rec__esp { flex: 1 1 auto; }
+
+/* Cámara */
+.lec-cam__vista { position: relative; overflow: hidden; border-radius: 14px; background: #0b1220; aspect-ratio: 4 / 3; max-height: min(58vh, 520px); width: 100%; }
+.lec-cam__vista video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lec-cam__guia { position: absolute; left: 50%; top: 46%; width: 82%; transform: translate(-50%, -50%); border: 3px solid rgba(255,255,255,.9); border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(2,6,23,.45); transition: border-color .2s var(--ck-ease); max-height: 78%; }
+.lec-cam__guia.is-nitido { border-color: #34d399; }
+.lec-cam__estado { position: absolute; left: .6rem; right: .6rem; bottom: .6rem; margin: 0; padding: .4rem .6rem; border-radius: 10px; font-size: .78rem; font-weight: 700;
+  color: #fff; background: rgba(2,6,23,.6); text-align: center; }
+.lec-cam--error { justify-items: center; text-align: center; padding: 1.5rem 1rem; color: var(--ck-muted); }
+.lec-cam--error > svg, .lec-cam--error > .ck-ico { width: 2rem; height: 2rem; color: #dc2626; }
+
+/* Leyendo */
+.lec-leyendo { display: grid; justify-items: center; gap: .8rem; padding: 2rem 1rem; text-align: center; }
+.lec-leyendo__ico { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 18px; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent);
+  animation: lecPulso 1.4s var(--ck-ease) infinite; }
+.lec-leyendo__ico svg, .lec-leyendo__ico .ck-ico { width: 1.6rem; height: 1.6rem; }
+.lec-leyendo__t { margin: 0; font-weight: 700; color: var(--ck-text); max-width: 40ch; }
+.lec-leyendo__barra { width: min(280px, 100%); height: 8px; accent-color: var(--ck-acc); }
+@keyframes lecPulso { 50% { transform: scale(1.06); opacity: .75; } }
+@media (prefers-reduced-motion: reduce) { .lec-leyendo__ico { animation: none; } .lec-subir, .lec-cam__guia { transition: none; } }
+
+@media (max-width: 560px) {
+  .alta-datos .eco-pac-rap-grid { grid-template-columns: minmax(0, 1fr); }
+  .lec-rec__acc .ck-btn, .lec-doc__acc .ck-btn { flex: 1 1 auto; justify-content: center; }
+  .lec-rec__esp { display: none; }
+}
+@media (max-width: 300px) {
+  .lec-subir { padding: 1.1rem .6rem; }
+  .alta-pasos li { font-size: .7rem; }
+}
+
+/* «Buscar existente / Crear nuevo» y Cédula / Pasaporte: en pantallas chicas ocupan el ancho y no se salen del modal */
+@media (max-width: 420px) {
+  .eco-pac-modal-sel .ck-alt, .lec-doc > .ck-alt { display: flex; width: 100%; }
+  .eco-pac-modal-sel .ck-alt button, .lec-doc > .ck-alt button { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: .5rem; }
+  .alta-pasos { gap: .3rem; }
+  .alta-pasos li { padding-right: .5rem; font-size: .72rem; }
+}
+@media (max-width: 300px) {
+  .eco-pac-modal-sel .ck-alt button .ck-ico, .eco-pac-modal-sel .ck-alt button svg { display: none; }
+  .eco-pac-modal-sel .ck-alt button, .lec-doc > .ck-alt button { font-size: .72rem; padding-inline: .3rem; }
+}
+
+/* Escaneo a la vista (inspirado en Albarán · Moxen): visor con esquinas del acento, línea que barre, parpadeo y «Listo» */
+.lec-scan { display: grid; justify-items: center; gap: .8rem; padding: .4rem 0 .6rem; text-align: center; }
+.lec-scan__visor { position: relative; width: min(100%, 30rem); max-height: 50vh; border-radius: 16px; overflow: hidden; background: #0b1220;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.3), 0 18px 30px -18px rgba(2,6,23,.6); }
+.lec-scan__visor img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.85) brightness(.92); transition: filter .4s var(--ck-ease); }
+.lec-scan__esq { position: absolute; width: 26px; height: 26px; border: 0 solid var(--ck-acc); transition: transform .4s var(--ck-ease), border-color .25s; z-index: 2; }
+.lec-scan__esq.a { left: 10px; top: 10px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 8px; }
+.lec-scan__esq.b { right: 10px; top: 10px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 8px; }
+.lec-scan__esq.c { left: 10px; bottom: 10px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 8px; }
+.lec-scan__esq.d { right: 10px; bottom: 10px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 8px; }
+.lec-scan__linea { position: absolute; left: 14px; right: 14px; top: 12px; height: 3px; border-radius: 3px; z-index: 2; background: var(--ck-acc);
+  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--ck-acc) 70%, transparent); animation: lecBarre 1.3s ease-in-out infinite alternate; }
+.lec-scan__flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 3; }
+.lec-scan__cinta { position: absolute; inset: 0; border: 6px solid transparent; border-radius: 16px; opacity: 0; z-index: 3; transition: opacity .2s;
+  border-image: repeating-linear-gradient(-45deg, #f59e0b 0 9px, #111827 9px 18px) 6; }
+.lec-scan__sello { position: absolute; left: 50%; top: 50%; z-index: 4; display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem .5rem .7rem;
+  border-radius: 99px; color: #fff; font-weight: 800; font-size: .95rem; background: #10b981; box-shadow: 0 10px 24px -8px rgba(16,185,129,.7);
+  transform: translate(-50%, -50%); animation: lecSello .55s var(--ck-ease) both; }
+.lec-scan__sello svg, .lec-scan__sello .ck-ico { width: 1.1rem; height: 1.1rem; }
+.lec-scan__msg { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 0; font-weight: 700; color: var(--ck-text); max-width: 42ch; }
+.lec-scan__i { display: grid; place-items: center; flex: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--ck-acc) 40%, transparent) inset; }
+.lec-scan__i:empty::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ck-acc); animation: lecPunto 1s ease-in-out infinite; }
+.lec-scan__i svg, .lec-scan__i .ck-ico { width: .85rem; height: .85rem; }
+.lec-scan.is-listo .lec-scan__esq { transform: scale(1.18); border-color: #34d399; }
+.lec-scan.is-listo .lec-scan__linea, .lec-scan.is-mal .lec-scan__linea { animation-play-state: paused; opacity: 0; }
+.lec-scan.is-listo .lec-scan__flash { animation: lecFlash .5s ease-out; }
+.lec-scan.is-listo .lec-scan__visor img { filter: none; }
+.lec-scan.is-listo .lec-scan__i { background: #10b981; color: #fff; box-shadow: none; }
+.lec-scan.is-mal .lec-scan__cinta { opacity: 1; }
+.lec-scan.is-mal .lec-scan__visor { animation: lecTiembla .45s; }
+.lec-scan.is-mal .lec-scan__i { background: #f59e0b; color: #111827; box-shadow: none; }
+@keyframes lecBarre { from { top: 12px; } to { top: calc(100% - 15px); } }
+@keyframes lecFlash { from { opacity: .85; } to { opacity: 0; } }
+@keyframes lecSello { from { opacity: 0; transform: translate(-50%, -50%) scale(.5); } 60% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } to { transform: translate(-50%, -50%) scale(1); } }
+@keyframes lecTiembla { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes lecPunto { 50% { opacity: .3; } }
+
+/* Datos: al llegar de la lectura, los campos entran uno a uno y lo dudoso late una vez */
+.alta-datos.is-llega .eco-pac-rap-grid > .ck-field { animation: lecCampo .45s var(--ck-ease) both; }
+.alta-datos.is-llega .eco-pac-rap-grid > .ck-field:nth-child(2) { animation-delay: .05s; } .alta-datos.is-llega .eco-pac-rap-grid > .ck-field:nth-child(3) { animation-delay: .1s; }
+.alta-datos.is-llega .eco-pac-rap-grid > .ck-field:nth-child(4) { animation-delay: .15s; } .alta-datos.is-llega .eco-pac-rap-grid > .ck-field:nth-child(5) { animation-delay: .2s; }
+.alta-datos.is-llega .eco-pac-rap-grid > .ck-field:nth-child(6) { animation-delay: .25s; } .alta-datos.is-llega .eco-pac-rap-grid > .ck-field:nth-child(n+7) { animation-delay: .3s; }
+.alta-datos.is-llega .ck-field.is-dudoso .ck-input { animation: lecDuda 1.2s .5s ease-out both; }
+@keyframes lecCampo { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes lecDuda { 0%, 100% { box-shadow: 0 0 0 3px rgba(245,158,11,.18); } 40% { box-shadow: 0 0 0 7px rgba(245,158,11,.32); } }
+@media (prefers-reduced-motion: reduce) {
+  .lec-scan *, .lec-scan__visor, .alta-datos.is-llega * { animation: none !important; }
+  .lec-scan__linea { top: 50%; }
+}

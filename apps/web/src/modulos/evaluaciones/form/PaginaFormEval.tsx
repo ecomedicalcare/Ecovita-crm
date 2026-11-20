@@ -41,6 +41,7 @@ import { EnviosEval } from '../envios/Envios';
 export default function PaginaFormEval() {
   const { id: idTxt } = useParams(), [sp] = useSearchParams(), nav = useNavigate();
   const id = Number(idTxt) || 0, editar = location.pathname.endsWith('/editar'), pid = Number(sp.get('paciente_id')) || 0;
+  const recien = !id && sp.get('nuevo') === '1'; // viene del «Registro rápido»: la cabecera se ilumina con sus datos
   const k = claveForm(id, pid, editar);
   const { datos: d, error, recargar } = useConsulta(k, () => leerForm(k));
   const f = useFormEval(d);
@@ -86,10 +87,11 @@ export default function PaginaFormEval() {
     <div className={`ck-page ev-page${f.ro ? ' is-ro' : ''}`} style={{ ['--ck-acc' as string]: '#2563eb', ['--ck-acc2' as string]: '#60a5fa' }}>
       <nav className="ev-crumb" aria-label="Ubicación"><Link to="/evaluacion_medica"><Icono n="arrow-left" /> Evaluaciones</Link><span>/</span>
         <Link to={`/pacientes/${p.id}`}>{nombre}</Link><span>/</span><span>{d.codigo || 'Nueva evaluación'}</span></nav>
-      <section className={`ev-hero ev-hero--${p.sexo === 'F' ? 'f' : p.sexo === 'M' ? 'm' : 'o'}`}>
+      <section className={`ev-hero ev-hero--${p.sexo === 'F' ? 'f' : p.sexo === 'M' ? 'm' : 'o'}${recien ? ' is-recien' : ''}`}>
         <div className="ev-hero__main">
           <div className="ev-hero__avatar">{iniciales(nombre)}</div>
-          <div className="ev-hero__t"><div className="ev-hero__kicker"><Icono n="stethoscope" /> Evaluación médica general {d.codigo && <span className="ck-code">{d.codigo}</span>}</div>
+          <div className="ev-hero__t"><div className="ev-hero__kicker"><Icono n="stethoscope" /> Evaluación médica general {d.codigo && <span className="ck-code">{d.codigo}</span>}
+              {recien && <span className="ck-tag ck-tag--ok ev-recien"><Icono n="user-check" /> Recién registrado · datos cargados</span>}</div>
             <h1 className="ev-hero__name">{nombre}</h1>
             <div className="ev-hero__chips">
               <span><Icono n="cake" /> {p.fecha_nacimiento ? fecha(p.fecha_nacimiento) : '—'} · {p.edad ?? '—'} años</span>

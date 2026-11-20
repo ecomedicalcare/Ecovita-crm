@@ -11,6 +11,8 @@ import * as ct from './certificados/api';
 import * as ev from './evaluaciones/api';
 import * as ml from './medicolegal/api';
 import * as pl from './plantillas/api';
+import * as emp from './empresas/api';
+import { FILTROS_EMP0 } from '@ecovita/shared';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -68,6 +70,9 @@ export const MODULOS: Modulo[] = [
     ruta: '/',
     Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio'),
   },
+  { clave: 'empresas', ruta: '/empresas', permiso: 'puede_ver_empresas', datos: () => precargar(emp.claveLista(FILTROS_EMP0), () => emp.listar(FILTROS_EMP0)),
+    Pagina: cargar(() => import('./empresas/PaginaEmpresas'), 'PaginaEmpresas') },
+  { clave: 'empresas', ruta: '/empresas/:id', permiso: 'puede_ver_empresas', Pagina: cargar(() => import('./empresas/ficha/PaginaFichaEmp'), 'PaginaFichaEmp') },
   {
     clave: 'pacientes',
     ruta: '/pacientes',

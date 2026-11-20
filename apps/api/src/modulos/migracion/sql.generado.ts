@@ -168,5 +168,17 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "028-evaluaciones-enlaces",
     "sha": "fc90723d5acfe360",
     "sql": "-- 028 · Evaluación médica (evaluacion-4): enlaces con la Agenda y con la Historia clínica. No existen en el CRM PHP.\n-- 1) La subcategoría del ítem dice si su cita «genera evaluación médica» (como pacs_modalidad para PACS): al completar la\n--    cita se crea la evaluación en estado «solicitada» con el médico y la empresa del paciente. Mientras nadie lo elija\n--    (NULL), vale el de fábrica: certificados y evaluaciones (lo calcula la API al leer, así sirve también para las\n--    subcategorías que lleguen después con la copia del CRM). Se cambia en Evaluación médica › Desde la Agenda.\n-- 2) La evaluación guarda su cita (una sola evaluación por cita: completarla dos veces no la duplica).\n-- 3) Al firmar, la evaluación prellena la historia clínica: la consulta «Chequeo preventivo» que la resume lleva su\n--    evaluacion_id (una sola por evaluación) y la evaluación guarda cuándo se pasó (hc_prellenada_en).\n-- Idempotente; no toca datos clínicos.\nALTER TABLE finanzas.item_subcategorias ADD COLUMN IF NOT EXISTS genera_evaluacion boolean;\n\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS cita_id bigint;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS hc_prellenada_en timestamptz;\nCREATE UNIQUE INDEX IF NOT EXISTS evaluaciones_cita_unica ON clinico.evaluaciones (cita_id) WHERE cita_id IS NOT NULL AND deleted_at IS NULL;\nDO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'evaluaciones_cita_id_fk') THEN\n  ALTER TABLE clinico.evaluaciones ADD CONSTRAINT evaluaciones_cita_id_fk FOREIGN KEY (cita_id) REFERENCES agenda.citas(id) ON DELETE SET NULL;\nEND IF; END $$;\n\nALTER TABLE clinico.hc_consultas ADD COLUMN IF NOT EXISTS evaluacion_id bigint;\nCREATE UNIQUE INDEX IF NOT EXISTS hc_consultas_evaluacion_unica ON clinico.hc_consultas (evaluacion_id) WHERE evaluacion_id IS NOT NULL AND deleted_at IS NULL;\nDO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'hc_consultas_evaluacion_id_fk') THEN\n  ALTER TABLE clinico.hc_consultas ADD CONSTRAINT hc_consultas_evaluacion_id_fk FOREIGN KEY (evaluacion_id) REFERENCES clinico.evaluaciones(id) ON DELETE SET NULL;\nEND IF; END $$;\n"
+  },
+  {
+    "version": "029",
+    "nombre": "029-pacientes-cargo-area",
+    "sha": "c18390ee6f28b61d",
+    "sql": "-- 029 · Pacientes (pacientes-5): cargo y área del trabajador en su empresa (salud ocupacional). Se piden en el alta en\n-- 3 pasos (Empresa → Documento → Datos) y en el formulario completo, y la evaluación médica nueva los toma para\n-- «Puesto» y «Departamento». No existen en el CRM PHP. Idempotente; no toca datos.\nALTER TABLE clinico.pacientes ADD COLUMN IF NOT EXISTS cargo text;\nALTER TABLE clinico.pacientes ADD COLUMN IF NOT EXISTS area text;\n"
+  },
+  {
+    "version": "030",
+    "nombre": "030-empresas-papelera",
+    "sha": "540250c36d48ef08",
+    "sql": "-- 030 · Empresas (empresas-1): el motivo con que se mueve una empresa a la papelera (el CRM lo dejaba solo en la bitácora).\n-- Idempotente; no toca datos.\nALTER TABLE ocupacional.empresas ADD COLUMN IF NOT EXISTS motivo_borrado text;\n"
   }
 ];

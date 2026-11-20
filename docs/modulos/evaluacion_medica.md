@@ -246,3 +246,10 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
   queda en la bitácora. El aviso de «Completar y firmar» lo explica.
 - Base: migración **028** (`genera_evaluacion` en subcategorías, `cita_id` y `hc_prellenada_en` en evaluaciones,
   `evaluacion_id` en consultas, con índices únicos).
+
+## Ajustes de Carlos (20-nov-2026)
+- **Registro rápido** en «Nueva evaluación»: abre el alta en 3 pasos de Pacientes (con lectura de cédula o pasaporte); al
+  registrar, un puente animado (✓, nombre y código, barra) abre el formulario de la evaluación con sus datos, y la cabecera
+  llega iluminada con «Recién registrado · datos cargados» (`?nuevo=1`). «Formulario completo» sigue disponible.
+- **Filtros «Nota de evolución» y «Consentimiento»:** el selector ocupa su celda como los demás campos, con las opciones
+  repartidas por igual y el texto centrado (antes un óvalo largo con las opciones apiñadas a la izquierda).

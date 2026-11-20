@@ -29,6 +29,9 @@ export const pacienteSchema = z.object({
   direccion: txt(500),
   notas: txt(5000),
   empresaId: z.coerce.number().int().positive().nullable().catch(null),
+  /** Cargo y área del trabajador en su empresa (pacientes-5; solo con empresa). */
+  cargo: txt(100),
+  area: txt(100),
   esMenor: z.boolean().default(false),
   tutorNombre: txt(120),
   tutorParentesco: txt(40),

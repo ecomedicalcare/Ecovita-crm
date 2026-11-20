@@ -7,6 +7,7 @@ import { urlCrm } from '@/lib/crm';
 import { enCrm, rutaHistoria } from '../api';
 import { pdf as pdfHc } from '../../historia/api';
 import { Act, Badge, Btn, Cabecera, Item, VacioPv, diasA, fechaLocal, fechaPv, rd } from './piezas';
+import { copiarTexto } from '@/lib/portapapeles';
 
 /** Pestañas Historia clínica, Certificados y Facturación (pac_render_tab_hc, _certs, _factura). */
 type P = { d: DatosFicha; id: number };
@@ -66,7 +67,7 @@ export function Hc({ d, id, crear }: P & { crear: boolean }) {
 export function Certificados({ d, id, crear, editar }: P & { crear: boolean; editar: boolean }) {
   const cta = crear ? <Btn to={`/certificados?nuevo=1&pid=${id}`} ico="plus" txt="Nuevo certificado" v="primary" /> : undefined;
   const copiar = async (t: string) => {
-    try { await navigator.clipboard.writeText(t); toast('ok', 'Enlace copiado al portapapeles'); } catch { toast('error', 'No se pudo copiar el enlace.'); }
+    try { await copiarTexto(t); toast('ok', 'Enlace copiado al portapapeles'); } catch { toast('error', 'No se pudo copiar el enlace.'); }
   };
   if (!d.certs.length) return <><Cabecera ico="scroll-text" titulo="Certificados médicos" cta={cta} /><VacioPv ico="scroll-text" txt="Sin certificados médicos emitidos." cta={cta} /></>;
   return (

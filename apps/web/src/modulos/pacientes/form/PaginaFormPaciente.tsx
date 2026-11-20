@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import type { CoincidenciaDup } from '@ecovita/shared';
+import type { CoincidenciaDup, LecturaDoc, TipoDocLector } from '@ecovita/shared';
 import { Boton, Icono, Vacio, confirmar, toast } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import * as api from '../api';
+import { ModalLector } from '../lector/ModalLector';
 import { AccionesRapidas, type Registrado } from './AccionesRapidas';
+import { aplicarLectura } from './alta/useAsistenteAlta';
 import { Carnet } from './Carnet';
 import { AvisoDup, useDuplicados } from './Duplicados';
 import { PasosIdentidad, PasosResto } from './Pasos';
@@ -27,6 +29,7 @@ export function PaginaFormPaciente() {
   const [listo, setListo] = useState(!id);
   const [ocupado, setOcupado] = useState(false);
   const [registrado, setRegistrado] = useState<Registrado | null>(null);
+  const [lector, setLector] = useState(false);
   useEffect(() => {
     if (!guardado || listo) return;
     const { id: _i, codigo: _c, foto: _f, hcId: _h, ...resto } = guardado;
@@ -77,9 +80,15 @@ export function PaginaFormPaciente() {
     }
   };
 
+  const leido = (l: LecturaDoc, tipo: TipoDocLector) => {
+    setF((a) => aplicarLectura(a, l, tipo));
+    const n = l.dudosos.length;
+    toast(n ? 'warn' : 'ok', n ? `Datos leídos. Revisa ${n === 1 ? '1 campo dudoso' : `${n} campos dudosos`} contra el documento.` : 'Datos leídos: compáralos con el documento.');
+  };
+
   if (id && error) return <Vacio error icono="user-x" titulo={error} extra={<Link className="ck-btn ck-btn--ghost" to="/pacientes">Volver a Pacientes</Link>} />;
   if (!listo) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
-  const props = { f, poner, hecho, empresas: op?.empresas ?? [], seguros: op?.seguros ?? [], conHc: !!guardado?.hcId, nuevo: !id,
+  const props = { f, poner, hecho, onLeer: () => setLector(true), empresas: op?.empresas ?? [], seguros: op?.seguros ?? [], conHc: !!guardado?.hcId, nuevo: !id,
     aviso: <AvisoDup lista={dup.coincidencias} usar={(c) => void usar(c)} descartar={dup.descartar} /> };
   const pasos: [string, string, number | string][] = [['identidad', 'Identidad', 1], ['documento', 'Documento', 2]];
   if (esMenor(f)) pasos.push(['menor', 'Tutor', 'baby']);
@@ -108,6 +117,7 @@ export function PaginaFormPaciente() {
         </div>
         <Carnet f={f} codigo={guardado?.codigo ?? null} foto={guardado?.foto ?? null} pct={pct} texto={texto} hecho={hecho} pasos={pasos} />
       </form>
+      <ModalLector abierto={lector} tipoInicial={f.docTipo === 'pasaporte' ? 'pasaporte' : 'cedula'} onCerrar={() => setLector(false)} onLeido={leido} />
       <AccionesRapidas p={registrado} onCerrar={() => { const r = registrado; setRegistrado(null); navegar(r ? `/pacientes/${r.id}` : '/pacientes'); }} />
     </div>
   );

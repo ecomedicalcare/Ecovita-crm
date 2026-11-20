@@ -13,7 +13,8 @@ import { motivoLeer, valoresLeer } from './valores';
 type Fila = Record<string, unknown>;
 const PAC = `p.id::int, p.nombre, coalesce(p.apellido, '') AS apellido, coalesce(p.cedula, '') AS cedula, coalesce(p.pasaporte, '') AS pasaporte,
   p.fecha_nacimiento::text AS fnac, CASE WHEN p.fecha_nacimiento IS NULL THEN NULL ELSE date_part('year', age(p.fecha_nacimiento))::int END AS edad,
-  upper(coalesce(p.sexo, '')) AS sexo, coalesce(p.telefono, '') AS telefono, coalesce(p.email, '') AS email, coalesce(p.direccion, '') AS direccion, p.foto, p.empresa_id::int AS pemp`;
+  upper(coalesce(p.sexo, '')) AS sexo, coalesce(p.telefono, '') AS telefono, coalesce(p.email, '') AS email, coalesce(p.direccion, '') AS direccion, p.foto, p.empresa_id::int AS pemp,
+  coalesce(p.cargo, '') AS pcargo, coalesce(p.area, '') AS parea`;
 
 export const textoCfg = (t: string, vars: Record<string, string>) => t.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 
@@ -51,6 +52,9 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
     if (exNormal) for (const [c, , , normal] of EXAMEN_EVAL) valores[c] = normal;
     valores.observaciones_medicas = obsDef;
     valores.firma_paciente = nombre;
+    // Cargo y área del trabajador (alta en 3 pasos, pacientes-5) → «Puesto» y «Departamento»
+    if (s(e.pcargo)) valores.lab_puesto = s(e.pcargo);
+    if (s(e.parea)) valores.lab_departamento = s(e.parea);
   } else if (!s(valores.firma_paciente)) valores.firma_paciente = nombre;
 
   const medicos = (await sel<Fila>(`SELECT m.id::int, trim(coalesce(m.nombre, '') || ' ' || coalesce(m.apellido, '')) AS nombre, coalesce(m.sexo, 'M') AS sexo,

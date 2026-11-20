@@ -33,6 +33,7 @@ function base(d: DatosFormPaciente) {
     nombre: d.nombre, apellido: d.apellido, sexo: d.sexo, cedula: sinDoc ? null : nulo(d.cedula), pasaporte: sinDoc ? null : nulo(d.pasaporte),
     fn: nulo(d.fechaNacimiento), nac: nulo(d.nacionalidad), tel: nulo(d.telefono), tel2: nulo(d.telefono2), email: nulo(d.email),
     dir: nulo(d.direccion), notas: nulo(d.notas), emp: d.empresaId,
+    cargo: d.empresaId ? nulo(d.cargo) : null, area: d.empresaId ? nulo(d.area) : null,
   };
 }
 
@@ -66,8 +67,8 @@ export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincu
       );
       codigo = `${r!.pre}${String(r!.n).padStart(5, '0')}`;
       const ins = await fila<{ id: number }>(
-        `INSERT INTO clinico.pacientes (codigo, nombre, apellido, sexo, cedula, pasaporte, fecha_nacimiento, nacionalidad, telefono, telefono2, email, direccion, notas, creado_por, empresa_id)
-         VALUES (:codigo, :nombre, :apellido, :sexo, :cedula, :pasaporte, :fn, :nac, :tel, :tel2, :email, :dir, :notas, :yo, :emp) RETURNING id`,
+        `INSERT INTO clinico.pacientes (codigo, nombre, apellido, sexo, cedula, pasaporte, fecha_nacimiento, nacionalidad, telefono, telefono2, email, direccion, notas, creado_por, empresa_id, cargo, area)
+         VALUES (:codigo, :nombre, :apellido, :sexo, :cedula, :pasaporte, :fn, :nac, :tel, :tel2, :email, :dir, :notas, :yo, :emp, :cargo, :area) RETURNING id`,
         { ...b, codigo, yo },
         t,
       );
@@ -106,7 +107,8 @@ export async function editarPaciente(yo: number, id: number, d: DatosFormPacient
     await tx(async (t) => {
       await q(
         `UPDATE clinico.pacientes SET nombre = :nombre, apellido = :apellido, sexo = :sexo, cedula = :cedula, pasaporte = :pasaporte, fecha_nacimiento = :fn,
-                telefono = :tel, telefono2 = :tel2, email = :email, nacionalidad = :nac, direccion = :dir, notas = :notas, empresa_id = :emp, actualizado_por = :yo
+                telefono = :tel, telefono2 = :tel2, email = :email, nacionalidad = :nac, direccion = :dir, notas = :notas, empresa_id = :emp, cargo = :cargo, area = :area,
+                actualizado_por = :yo
           WHERE id = :id`,
         { ...b, yo, id },
         t,
@@ -131,7 +133,7 @@ export async function editarPaciente(yo: number, id: number, d: DatosFormPacient
 export async function datosEditar(id: number): Promise<PacienteEditar | null> {
   const r = await uno<Record<string, string | number | null>>(
     `SELECT p.id, p.codigo, p.nombre, p.apellido, p.sexo, p.cedula, p.pasaporte, p.fecha_nacimiento AS fn, p.nacionalidad, p.telefono,
-            p.telefono2, p.email, p.direccion, p.notas, p.empresa_id, p.foto,
+            p.telefono2, p.email, p.direccion, p.notas, p.empresa_id, p.cargo, p.area, p.foto,
             p.sin_documento::int AS sin_documento, p.es_menor::int AS es_menor, p.tutor_nombre, p.tutor_parentesco, p.tutor_cedula, p.tutor_telefono,
             hc.id AS hc_id, hc.tipo_sangre, hc.estado_civil, hc.ocupacion, hc.seguro_medico, hc.numero_poliza
        FROM clinico.pacientes p
@@ -147,7 +149,7 @@ export async function datosEditar(id: number): Promise<PacienteEditar | null> {
     nombre: s('nombre'), apellido: s('apellido'), sexo: (['M', 'F'].includes(s('sexo')) ? s('sexo') : 'Otro') as 'M' | 'F' | 'Otro',
     docTipo: Number(r.sin_documento) ? 'ninguno' : !s('cedula') && s('pasaporte') ? 'pasaporte' : 'cedula',
     cedula: s('cedula'), pasaporte: s('pasaporte'), fechaNacimiento: fn, nacionalidad: s('nacionalidad'), telefono: s('telefono'), telefono2: s('telefono2'),
-    email: s('email'), direccion: s('direccion'), notas: s('notas'), empresaId: r.empresa_id ? Number(r.empresa_id) : null, esMenor: !!Number(r.es_menor),
+    email: s('email'), direccion: s('direccion'), notas: s('notas'), empresaId: r.empresa_id ? Number(r.empresa_id) : null, cargo: s('cargo'), area: s('area'), esMenor: !!Number(r.es_menor),
     tutorNombre: s('tutor_nombre'), tutorParentesco: s('tutor_parentesco'), tutorCedula: s('tutor_cedula'), tutorTelefono: s('tutor_telefono'),
     tipoSangre: (s('tipo_sangre') || 'Desconocido') as PacienteEditar['tipoSangre'], estadoCivil: s('estado_civil') || 'soltero', ocupacion: s('ocupacion'),
     seguroMedico: s('seguro_medico'), numeroPoliza: s('numero_poliza'),

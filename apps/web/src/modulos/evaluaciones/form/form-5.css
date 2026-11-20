@@ -40,3 +40,16 @@
 .ev-post__add .ck-input { flex: 1; min-width: 0; }
 .ev-dx__sug .ev-hz__t, .ev-dx__ok .ev-hz__t { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .4rem; }
 .ev-vis__h > span { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+
+/* Llegada desde «Registro rápido» (pacientes-5): la cabecera entra con un brillo del acento y los datos aparecen uno a uno */
+.ev-hero.is-recien { animation: evRecien 1.8s var(--ck-ease) both; }
+.ev-hero.is-recien .ev-hero__name, .ev-hero.is-recien .ev-hero__chips > span, .ev-hero.is-recien .ev-recien { animation: evRecienDato .5s var(--ck-ease) both; }
+.ev-hero.is-recien .ev-hero__chips > span:nth-child(1) { animation-delay: .15s; }
+.ev-hero.is-recien .ev-hero__chips > span:nth-child(2) { animation-delay: .3s; }
+.ev-hero.is-recien .ev-hero__chips > span:nth-child(3) { animation-delay: .45s; }
+.ev-hero.is-recien .ev-recien { animation-delay: .6s; }
+.ev-recien { margin-left: .35rem; vertical-align: middle; }
+@keyframes evRecien { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ck-acc) 45%, transparent), var(--ck-sh); }
+  40% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--ck-acc) 0%, transparent), var(--ck-sh); border-color: var(--ck-acc); } 100% { box-shadow: var(--ck-sh); } }
+@keyframes evRecienDato { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ev-hero.is-recien, .ev-hero.is-recien * { animation: none !important; } }

@@ -5,6 +5,7 @@ import type { DatosEnvio } from '@ecovita/shared';
 import { enviar } from './api';
 import { abrirEnvio, verPdf } from './envio/util';
 import { abrirRecibo } from './pdf/recibo';
+import { copiarTexto } from '@/lib/portapapeles';
 
 /** Acciones de un documento (Acc de indicaciones.js): ver PDF, editar, repetir con fecha de hoy, anular y papelera. */
 export interface DocRef { id: number; numero: string; estado: string }
@@ -35,7 +36,7 @@ export async function repetir(d: DocRef) {
 
 /** Copia el enlace de descarga del PDF (válido mientras el documento siga vigente). */
 export async function copiarEnlace(id: number) {
-  try { const j = await api<DatosEnvio>(`/api/docmed/envio_datos?id=${id}`, { cache: 'no-store' }); await navigator.clipboard.writeText(j.enlace); toast('ok', 'Enlace de descarga copiado. Funciona mientras el documento esté vigente.'); }
+  try { const j = await api<DatosEnvio>(`/api/docmed/envio_datos?id=${id}`, { cache: 'no-store' }); await copiarTexto(j.enlace); toast('ok', 'Enlace de descarga copiado. Funciona mientras el documento esté vigente.'); }
   catch (e) { err(e); }
 }
 

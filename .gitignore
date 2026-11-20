@@ -22,3 +22,6 @@ __pycache__/
 
 # Archivos clínicos subidos en desarrollo (nunca al repo)
 archivos-privados/
+
+# Motor OCR (pacientes-5): lo copia tools/copiar-ocr.mjs desde node_modules
+apps/web/public/ocr/

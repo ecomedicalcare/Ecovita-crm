@@ -21,6 +21,13 @@ cada fallo y lo guarda Carlos.
 | H-11 | Sin tope de tamaño de las peticiones | 15 MB en el middleware (413) | `src/middleware.ts` |
 | H-06 | `sanitize-html` 2.13 y `nodemailer` 6 con avisos | `sanitize-html` 2.18.2 y `nodemailer` 10.6 (probado: el correo con PDF adjunto se arma igual) | `apps/api/package.json` |
 
+## Cambios de la CSP y de los permisos del navegador
+- **pacientes-5 (lectura local de cédula y pasaporte):** `script-src` lleva `'wasm-unsafe-eval'`, que solo permite compilar
+  WebAssembly (no habilita `eval` de JavaScript): lo necesitan Tesseract (OCR) y ZXing (código de barras). Los motores se
+  sirven desde el propio sitio (`/ocr/` y el bundle), sin CDN. `Permissions-Policy` pasa de `camera=()` a `camera=(self)`
+  para tomar la foto del documento con el celular; el micrófono sigue bloqueado. La imagen del documento **no sale del
+  navegador** (no se sube ni se guarda) y nada se registra hasta que la persona pulsa «Registrar paciente».
+
 ## Avisos de dependencias que quedan (y por qué)
 - `zod` 3: el aviso es por agotamiento de memoria con colecciones enormes. Pasar a zod 4 es un cambio mayor (rama aparte). Mientras tanto queda mitigado por el tope de 15 MB.
 - `quill` 2.0.3: es la última versión. El aviso es de su exportación HTML. El HTML del editor se sanea en el servidor antes de guardarlo y al mostrarlo.

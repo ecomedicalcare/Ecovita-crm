@@ -5,7 +5,7 @@ export type Form = Omit<DatosFormPaciente, 'confirmarDuplicado' | 'fromCita'>;
 
 export const VACIO: Form = {
   nombre: '', apellido: '', sexo: 'Otro', docTipo: 'cedula', cedula: '', pasaporte: '', fechaNacimiento: '', nacionalidad: '', telefono: '', telefono2: '',
-  email: '', direccion: '', notas: '', empresaId: null, esMenor: false, tutorNombre: '', tutorParentesco: '', tutorCedula: '', tutorTelefono: '',
+  email: '', direccion: '', notas: '', empresaId: null, cargo: '', area: '', esMenor: false, tutorNombre: '', tutorParentesco: '', tutorCedula: '', tutorTelefono: '',
   tipoSangre: 'Desconocido', estadoCivil: 'soltero', ocupacion: '', seguroMedico: '', numeroPoliza: '',
 };
 
