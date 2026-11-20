@@ -1,0 +1,40 @@
+/* agenda-12 (pedido de Carlos, 19-nov-2026): auto responsive de la barra, calendario más alto (visible hasta las 8 p. m.)
+   y totales discretos en el encabezado de la vista Día. */
+
+/* 1 · Barra de herramientas: se mide a sí misma. En angosto cada grupo ocupa su fila, la línea divisoria pasa a
+   horizontal (entre el buscador y los botones, y entre los grupos) y los atajos quedan en una cuadrícula pareja. */
+.ag-herr { container: agherr / inline-size; }
+@container agherr (max-width: 40rem) {
+  .ag-herr__g { flex: 1 1 100%; justify-content: flex-start; padding: .55rem .15rem 0; }
+  .ag-herr__g:first-child { padding-top: 0; }
+  .ag-herr__g + .ag-herr__g::before { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ck-line) 14%, var(--ck-line) 86%, transparent); }
+  .ag-herr__g:first-child::before { display: none; }
+  .ag-herr__atajos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+  .ag-herr__atajos .ck-btn { justify-content: center; min-width: 0; }
+  .ag-herr__atajos .ck-btn > span, .ag-herr__atajos .ck-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ag-herr__vista { justify-content: space-between; }
+  .ag-herr__busca { max-width: none; }
+}
+@container agherr (max-width: 16rem) { .ag-herr__atajos { grid-template-columns: minmax(0, 1fr); } }
+
+/* 2 · Calendario más alto: se ven más citas a la vez (antes 70 % de la pantalla y 760 px como máximo) */
+.ag-rej__cuerpo { max-height: min(calc(100vh - 12rem), 1080px); min-height: 26rem; }
+@media (max-width: 640px) { .ag-rej__cuerpo { max-height: calc(100vh - 9rem); min-height: 22rem; } }
+
+/* 3 · Totales del día, a la derecha del encabezado de la vista Día: el monto destacado y los conteos en una línea sutil */
+.ag-tot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem .9rem; margin-left: auto; min-width: 0; }
+.ag-tot__monto { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.ag-tot__monto small { font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--ck-muted); }
+.ag-tot__monto b { font-size: .98rem; font-variant-numeric: tabular-nums; color: var(--ck-text); }
+.ag-tot__l { display: flex; flex-wrap: wrap; gap: .15rem .7rem; margin: 0; padding: 0; list-style: none; font-size: .72rem; color: var(--ck-muted); }
+.ag-tot__l li { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.ag-tot__l i { width: 7px; height: 7px; border-radius: 50%; background: var(--k); }
+.ag-tot__l b { color: var(--ck-text); font-variant-numeric: tabular-nums; }
+.ag-tot__l li.is-cero { opacity: .55; }
+.ag-tot + .ag-cal__impr { margin-left: .2rem; }
+@media (max-width: 640px) {
+  .ag-tot { flex-basis: 100%; justify-content: space-between; margin-left: 0; padding-top: .45rem; border-top: 1px dashed var(--ck-line); }
+  .ag-tot__monto { align-items: flex-start; }
+}
+@media print { .ag-tot { display: none; } }

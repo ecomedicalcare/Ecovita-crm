@@ -19,6 +19,7 @@ import { ModalCobro, type PedidoCobro } from './cobro/ModalCobro';
 import { PanelCierre } from './cierre/PanelCierre';
 import { imprimirCierreDirecto, useCierreAuto } from './cierre/auto';
 import { ResumenVista } from './ResumenVista';
+import { TotalesDia } from './TotalesDia';
 import { exportarAnual } from './reporte/exportar';
 import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
@@ -172,6 +173,7 @@ export function PaginaAgenda() {
             </div>
           )}
           <h2 className="ag-cal__per" aria-live="polite" hidden={vista === 'year'}>{vista === 'sala' ? `Sala de espera · ${diaCorto(hoy)}` : etiquetaPeriodo(vista, fe, ev.datos?.desde, ev.datos?.hasta)}</h2>
+          {vista === 'day' && <TotalesDia citas={ev.datos?.citas ?? []} fecha={fe} />}
           {['day', 'week', 'month'].includes(vista) && <BotonIcono className="ag-cal__impr" icono="printer" etiqueta={`Imprimir el cierre de caja de ${vista === 'day' ? 'este día' : vista === 'week' ? 'esta semana' : 'este mes'}`} onClick={imprimirVista} />}
         </div>
         {ev.error && !ev.datos ? <p className="hc-err" role="alert">{ev.error}</p> : cuerpo()}

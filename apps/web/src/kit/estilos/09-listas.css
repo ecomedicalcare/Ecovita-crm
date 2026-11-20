@@ -40,7 +40,7 @@
 @media (hover: hover) { .ck-fila:not(.is-cab):hover { transform: translateY(-1px); border-color: var(--ck-line); box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .45); } }
 
 /* Tarjetas cuando la lista no cabe en su ancho (con el menú lateral abierto o cerrado, celular o tablet) */
-@container ckfilas (max-width: 50rem) {
+@container ckfilas (max-width: 56rem) {
   .ck-filas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .6rem; }
   .ck-fila.is-cab { display: flex; gap: .55rem; padding-inline: .7rem; grid-column: 1 / -1; }
   .ck-fila.is-cab > :not(.ck-fila__chk):not(.ck-fila__cab-tarj) { display: none; }
