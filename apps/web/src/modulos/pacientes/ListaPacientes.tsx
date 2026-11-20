@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FiltrosPacientes, ListaPacientes as Datos, PedidoHcMasivo } from '@ecovita/shared';
-import { Boton, FilaError, FilasCargando, FilaVacia, Icono, Paginacion, Vacio, nf, toast } from '@/kit';
+import { Boton, Icono, Paginacion, Vacio, nf, toast } from '@/kit';
 import { useVista } from '@/lib/consulta';
 import { exportarCsv, rutaCarnet } from './api';
 import { ModalHcZip } from './hc-zip/ModalHcZip';
@@ -21,7 +21,6 @@ interface Props extends AccionesFila {
   papeleraVarios: (ids: number[]) => Promise<boolean>;
   puede: Permisos;
 }
-const COLS = 7;
 
 export function ListaPacientes({ d, error, recargar, f, irPagina, limpiar, papeleraVarios, puede, ...acc }: Props) {
   const [modo, setModo] = useVista<'tabla' | 'tarjetas'>('pacientes:modo', 'tabla');
@@ -54,12 +53,13 @@ export function ListaPacientes({ d, error, recargar, f, irPagina, limpiar, papel
   const props = (i: number) => ({ i, alternar, puede, ...acc });
 
   return (
-    <div className="ck-card ck-tablecard eco-pac-lista" aria-busy={!d}>
+    <div className="ck-card ck-lista eco-pac-lista" aria-busy={!d}>
       <div className="ck-tools">
         <div className="ck-tools__left">
-          <label className="ck-check-all">
+          {/* en la lista, la casilla va en su cabecera; en tarjetas, aquí */}
+          {modo === 'tarjetas' && <label className="ck-check-all">
             <input type="checkbox" checked={todosPag} onChange={alternarPag} disabled={!idsPag.length} /> <span>Seleccionar página</span>
-          </label>
+          </label>}
           {sel.size > 0 && (
             <div className="ck-bulk" role="region" aria-label="Acciones con los seleccionados">
               <span className="ck-bulk__count"><b>{nf(sel.size)}</b> seleccionado(s)</span>
@@ -84,19 +84,20 @@ export function ListaPacientes({ d, error, recargar, f, irPagina, limpiar, papel
       </div>
 
       {modo === 'tabla' ? (
-        <div className="ck-tablewrap">
-          <table className="ck-table eco-pac-tabla">
-            <thead>
-              <tr><th className="c-chk"><span className="sr-only">Seleccionar</span></th><th>Paciente</th><th>Identificación</th><th>Contacto</th><th>Seguimiento</th><th>Expediente</th><th className="c-act">Acciones</th></tr>
-            </thead>
-            <tbody>
-              {error && !d ? <FilaError columnas={COLS} mensaje={error} onReintentar={() => void recargar()} />
-                : !d ? <FilasCargando columnas={COLS} />
-                  : lista.length ? lista.map((p, i) => <FilaPaciente key={p.id} p={p} sel={sel.has(p.id)} {...props(i)} />)
-                    : <FilaVacia columnas={COLS} icono="users-round" {...vacio} />}
-            </tbody>
-          </table>
-        </div>
+        error && !d ? <Vacio error icono="wifi-off" titulo={error} extra={<Boton tamano="sm" variante="soft" icono="refresh-cw" onClick={() => void recargar()}>Reintentar</Boton>} />
+          : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+            : !lista.length ? <Vacio icono="users-round" {...vacio} />
+              : (
+                <div className="ck-filas-cont"><div className="ck-filas eco-pac-filas" role="table" aria-label="Pacientes">
+                  <div className="ck-fila is-cab" role="row">
+                    <label className="ck-fila__chk"><input type="checkbox" className="ck-chk" checked={todosPag} onChange={alternarPag} aria-label="Seleccionar página" /></label>
+                    <span className="ck-fila__cab-tarj">Seleccionar página</span>
+                    <span role="columnheader">Paciente</span><span role="columnheader">Identificación</span><span role="columnheader">Contacto</span>
+                    <span role="columnheader">Seguimiento</span><span role="columnheader">Expediente</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
+                  </div>
+                  {lista.map((p, i) => <FilaPaciente key={p.id} p={p} sel={sel.has(p.id)} {...props(i)} />)}
+                </div></div>
+              )
       ) : error && !d ? <Vacio error icono="wifi-off" titulo={error} />
         : !d ? <div className="eco-pac-cards" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="eco-pac-card is-cargando" />)}</div>
           : lista.length ? <div className="eco-pac-cards">{lista.map((p, i) => <TarjetaPaciente key={p.id} p={p} sel={sel.has(p.id)} {...props(i)} />)}</div>

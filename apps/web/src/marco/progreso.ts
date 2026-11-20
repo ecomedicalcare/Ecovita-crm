@@ -73,7 +73,7 @@ export function terminarProgreso() {
 }
 
 /** ¿Este clic navega a otra pantalla de la app? (enlaceQueNavega de crm-nav.js) */
-function enlaceQueNavega(a: HTMLAnchorElement | null, e: MouseEvent) {
+export function enlaceQueNavega(a: HTMLAnchorElement | null, e: MouseEvent) {
   // A diferencia del CRM no se mira e.defaultPrevented: los <Link> de React Router siempre lo marcan al navegar.
   if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
   if (a.target && a.target !== '_self') return false;

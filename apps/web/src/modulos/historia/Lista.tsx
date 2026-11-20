@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FilaHc, ListaHc, MedicoHc } from '@ecovita/shared';
-import { BotonIcono, FilaError, FilaVacia, FilasCargando, Icono, Paginacion, PestanasGoo, abrirMenu, fecha, hace, nf, toast } from '@/kit';
+import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, Vacio, abrirMenu, fecha, hace, nf, toast } from '@/kit';
 import type { FiltrosHc } from './api';
 import { pdf } from './api';
 import { Avatar, errorDe, nombreDe, sevI, sexoTxt } from './util';
@@ -73,21 +73,22 @@ export function Lista({ f, poner, d, cargando, error, recargar, medicos, perm, a
             <BotonIcono icono="filter-x" etiqueta="Quitar filtros" onClick={() => { setQ(''); poner({ q: '', medico: 0, orden: 'reciente' }); }} />
           </div>
         </div>
-        <div className={`ck-card ck-tablecard${cargando ? ' is-loading' : ''}`}>
-          <div className="ck-tablewrap">
-            <table className="ck-table hc-table">
-              <thead><tr><th>Paciente</th><th>Alertas</th><th>Última consulta</th><th>Próximo control</th><th className="c-num">Consultas</th><th className="c-act">Acciones</th></tr></thead>
-              <tbody>
-                {error && !d ? <FilaError columnas={6} mensaje={error} onReintentar={recargar} />
-                  : !d ? <FilasCargando columnas={6} />
-                  : !d.rows.length ? (
-                    <FilaVacia columnas={6} icono="folder-search" titulo={f.q ? 'Sin resultados' : 'No hay expedientes en esta vista'}
-                      detalle={f.q ? 'Prueba con otro nombre, cédula o diagnóstico.' : f.filtro === 'mios' ? 'Aquí aparecen los pacientes que has atendido o que tienen citas contigo.' : 'Cambia de pestaña o crea una historia nueva.'} />
-                  ) : d.rows.map((r, i) => <Fila key={r.hc_id} r={r} i={i} consultar={perm.consultar} abrir={abrir} mas={mas} />)}
-              </tbody>
-            </table>
-          </div>
-          {d && <div className="ck-pager"><Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(p) => poner({ p })} /></div>}
+        <div className={`ck-card ck-lista${cargando ? ' is-loading' : ''}`} aria-busy={!d}>
+          {error && !d ? <Vacio icono="triangle-alert" error titulo="No se pudieron cargar los expedientes" detalle={error} extra={<Boton variante="soft" tamano="sm" icono="refresh-cw" onClick={recargar}>Reintentar</Boton>} />
+            : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+            : !d.rows.length ? (
+              <Vacio icono="folder-search" titulo={f.q ? 'Sin resultados' : 'No hay expedientes en esta vista'}
+                detalle={f.q ? 'Prueba con otro nombre, cédula o diagnóstico.' : f.filtro === 'mios' ? 'Aquí aparecen los pacientes que has atendido o que tienen citas contigo.' : 'Cambia de pestaña o crea una historia nueva.'} />
+            ) : (
+              <div className="ck-filas-cont"><div className="ck-filas is-sinchk hc-filas" role="table" aria-label="Expedientes">
+                <div className="ck-fila is-cab" role="row">
+                  <span role="columnheader">Paciente</span><span role="columnheader">Alertas</span><span role="columnheader">Última consulta</span>
+                  <span role="columnheader">Próximo control</span><span role="columnheader" className="c-num">Consultas</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
+                </div>
+                {d.rows.map((r, i) => <Fila key={r.hc_id} r={r} i={i} consultar={perm.consultar} abrir={abrir} mas={mas} />)}
+              </div></div>
+            )}
+          {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(p) => poner({ p })} />}
         </div>
       </section>
     </>
@@ -105,17 +106,16 @@ function Fila({ r, i, consultar, abrir, mas }: { r: FilaHc; i: number; consultar
   ].filter(Boolean);
   const sub = [r.edad, sexoTxt(r.sexo), r.documento].filter(Boolean).join(' · ');
   return (
-    <tr className="ck-row ck-row--click" style={{ ['--i' as string]: i }} onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) abrir(r); }}>
-      <td className="c-main">
-        <div className="ck-rec"><Avatar p={r} />
-          <div className="ck-rec__t">
-            <span className="ck-rec__name">{nombreDe(r)}</span>
-            <span className="ck-rec__sub"><span className="ck-code">{r.expediente}</span> {sub}{r.tipo_sangre && <> · <span className="hc-blood"><Icono n="droplet" />{r.tipo_sangre}</span></>}</span>
-          </div>
+    <div role="row" className="ck-fila is-click" style={{ ['--i' as string]: i, ['--k' as string]: sev ? sev.c : r.control_vencido ? '#ef4444' : 'var(--ck-acc)' }}
+      onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) abrir(r); }}>
+      <div className="ck-fila__main ck-rec"><Avatar p={r} />
+        <div className="ck-rec__t">
+          <span className="ck-rec__name">{nombreDe(r)}</span>
+          <span className="ck-rec__sub"><span className="ck-code">{r.expediente}</span> {sub}{r.tipo_sangre && <> · <span className="hc-blood"><Icono n="droplet" />{r.tipo_sangre}</span></>}</span>
         </div>
-      </td>
-      <td data-label="Alertas"><div className="hc-tagwrap">{alertas.length ? alertas : <span className="ck-muted">—</span>}</div></td>
-      <td data-label="Última consulta">
+      </div>
+      <div><span className="ck-fila__lbl">Alertas</span><div className="hc-tagwrap">{alertas.length ? alertas : <span className="ck-muted">—</span>}</div></div>
+      <div><span className="ck-fila__lbl">Última consulta</span>
         {u ? (
           <div className="ck-when">
             <b className="hc-dxline">{u.dx || (u.estado === 'borrador' ? 'Consulta en curso' : 'Sin diagnóstico')}{u.cie10 && <> <span className="ck-code">{u.cie10}</span></>}</b>
@@ -123,20 +123,18 @@ function Fila({ r, i, consultar, abrir, mas }: { r: FilaHc; i: number; consultar
             {r.n_borradores > 0 && <small><span className="ck-tag ck-tag--warn"><Icono n="file-pen-line" /> Borrador</span></small>}
           </div>
         ) : <span className="ck-muted">Sin consultas</span>}
-      </td>
-      <td data-label="Próximo control">
+      </div>
+      <div><span className="ck-fila__lbl">Próximo control</span>
         {r.proximo_control ? (
           <div className="ck-when"><b>{fecha(r.proximo_control)}</b><small><span className={`ck-tag ck-tag--${r.control_vencido ? 'danger' : 'info'}`}>{r.control_vencido ? 'Vencido' : hace(r.proximo_control)}</span></small></div>
         ) : <span className="ck-muted">—</span>}
-      </td>
-      <td className="c-num" data-label="Consultas"><b className="hc-ncons">{nf(r.n_consultas)}</b></td>
-      <td className="c-act">
-        <div className="ck-acts">
+      </div>
+      <div className="c-num"><span className="ck-fila__lbl">Consultas</span><b className="hc-ncons">{nf(r.n_consultas)}</b></div>
+      <div className="ck-fila__acts">
           {consultar && <BotonIcono icono="stethoscope" tono="ok" etiqueta="Nueva consulta" onClick={() => abrir(r, { nueva: true })} />}
           <BotonIcono icono="folder-open" etiqueta="Abrir expediente" onClick={() => abrir(r)} />
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => mas(e.currentTarget, r)} />
-        </div>
-      </td>
-    </tr>
+      </div>
+    </div>
   );
 }

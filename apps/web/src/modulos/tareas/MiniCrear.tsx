@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BotonIcono, Icono, toast } from '@/kit';
 import { enviar } from './api';
-import type { Motor } from './epoca/Epoca';
+import type { Motor } from './semana/Calendario';
 
 /**
  * El mini contenedor del CRM («crear: dibujar sobre un hueco (o un clic) crea la tarea y deja escribir el nombre ahí

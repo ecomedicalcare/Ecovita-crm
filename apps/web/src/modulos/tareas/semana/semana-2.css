@@ -1,0 +1,94 @@
+/* Semana · Moxen (2): el asa para estirar, los estados de la tarea (alzada, estirándose, entra, sale, oculta), el hueco al
+   pasar el cursor, el fantasma, el globo con la hora, el destello y la línea de «ahora». */
+.sm-asa { position: absolute; left: 6px; right: 6px; bottom: -5px; height: 14px; display: grid; place-items: center; cursor: ns-resize; z-index: 3; touch-action: none; }
+.sm-asa i { width: 26px; height: 4px; border-radius: 4px; background: var(--barra); opacity: 0; transform: scaleX(.4); transition: opacity .2s, transform .35s var(--sm-muelle);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--fondo) 80%, #fff); }
+@media (hover: hover) { .sm-ev:hover .sm-asa i { opacity: .85; transform: none; } }
+.sm-ev:focus-visible .sm-asa i, .sm-ev.is-alza .sm-asa i, .sm-ev.is-estira .sm-asa i { opacity: .9; transform: none; }
+@media (hover: none) { .sm-asa i { opacity: .5; transform: none; } }
+@media (hover: hover) { .sm-ev:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 0 0 1px color-mix(in srgb, var(--barra) 32%, transparent), 0 12px 18px -10px color-mix(in srgb, var(--barra) 90%, transparent); } }
+.sm-ev:focus-visible { outline: 2.5px solid var(--sm-acc); outline-offset: 2px; z-index: 6; }
+.sm-ev:focus { box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 0 0 2px var(--barra), 0 10px 16px -10px var(--barra); }
+.sm-ev.is-alza { z-index: 20; cursor: grabbing; filter: saturate(1.1);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 0 0 1px color-mix(in srgb, var(--barra) 40%, transparent), 0 30px 30px -14px color-mix(in srgb, var(--barra) 70%, rgba(15, 23, 42, .5)), 0 12px 18px -8px rgba(15, 23, 42, .3); }
+.sm-ev.is-estira { z-index: 20; cursor: ns-resize; }
+.sm-ev.is-entra { animation: sm-entra .28s var(--sm-curva) both; animation-delay: var(--retardo, 0s); }
+@keyframes sm-entra { from { opacity: 0; } to { opacity: 1; } }
+.sm-ev.is-sale { opacity: 0; pointer-events: none; transition: opacity .22s; }
+.sm-ev.is-oculto { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+
+.sm-sitio {
+  position: absolute; left: 0; top: 0; z-index: 1; display: flex; align-items: flex-start; padding: 4px 9px; border-radius: 10px; pointer-events: none; opacity: 0;
+  font-size: .72rem; font-weight: 700; color: var(--sm-acc); font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--sm-acc) 9%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sm-acc) 38%, transparent);
+  transition: opacity .18s, transform .14s var(--sm-curva);
+}
+.sm-sitio.is-visible { opacity: 1; }
+.sm-fantasma {
+  position: absolute; left: 0; top: 0; z-index: 1; border-radius: 11px; pointer-events: none; opacity: 0;
+  background: color-mix(in srgb, var(--barra, var(--sm-acc)) 14%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--barra, var(--sm-acc)) 60%, transparent);
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--barra, var(--sm-acc)) 14%, transparent) 0 5px, transparent 5px 10px);
+  transition: opacity .18s, transform .16s var(--sm-curva), width .16s var(--sm-curva), height .16s var(--sm-curva);
+}
+.sm-fantasma.is-visible { opacity: 1; }
+.sm-globo {
+  position: absolute; left: 0; top: 0; z-index: 30; display: flex; align-items: center; gap: 7px; padding: 6px 11px 6px 10px; border-radius: 99px; pointer-events: none; opacity: 0; white-space: nowrap;
+  font-size: .76rem; font-weight: 700; color: var(--sm-globo-tinta); font-variant-numeric: tabular-nums; background: var(--sm-globo);
+  box-shadow: 0 14px 22px -10px rgba(15, 23, 42, .6), 0 2px 5px rgba(15, 23, 42, .25); transition: opacity .2s;
+}
+.sm-globo.is-visible { opacity: 1; }
+.sm-globo i { width: 8px; height: 8px; border-radius: 50%; background: var(--barra, var(--sm-acc)); }
+.sm-globo small { font-size: .7rem; font-weight: 500; opacity: .72; }
+.sm-globo::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 9px; height: 9px; background: inherit; border-radius: 2px; transform: translateX(-50%) rotate(45deg); z-index: -1; }
+.sm-globo.is-abajo::after { bottom: auto; top: -3px; }
+.sm-ping { position: absolute; left: 0; top: 0; z-index: 19; border-radius: 12px; pointer-events: none; background: color-mix(in srgb, var(--barra) 16%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--barra) 70%, transparent), 0 0 30px 6px color-mix(in srgb, var(--barra) 45%, transparent); }
+.sm-chispa { position: absolute; left: 0; top: 0; z-index: 19; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--barra); border-radius: 2px; pointer-events: none; transform: rotate(45deg); }
+
+/* la línea de «ahora» */
+.sm-ahora { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 1; pointer-events: none; will-change: transform; }
+.sm-ahora-sobre { z-index: 10; }
+.sm-ahora-sobre .sm-ahora-hoy { opacity: .32; box-shadow: none; }
+.sm-ahora-tenue { position: absolute; left: 0; right: 0; top: -.5px; height: 1px; background: color-mix(in srgb, var(--sm-acc) 38%, transparent); }
+.sm-ahora-hoy { position: absolute; top: -1px; height: 2px; border-radius: 2px; background: var(--sm-acc); box-shadow: 0 0 10px color-mix(in srgb, var(--sm-acc) 60%, transparent); }
+.sm-ahora-punto { position: absolute; top: 0; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--sm-acc); box-shadow: 0 0 0 3px var(--sm-lienzo), 0 2px 6px color-mix(in srgb, var(--sm-acc) 60%, transparent); }
+.sm-ahora-punto::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--sm-acc); opacity: 0; animation: sm-late 2.4s ease-out infinite; }
+@keyframes sm-late { 0% { transform: scale(.55); opacity: .7; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
+
+/* ── la cabecera de Moxen: el mes grande con el año, el rango, las vistas, ‹ Hoy › y Nueva ── */
+.sm-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-bottom: 14px; }
+.sm-titulo { min-width: 0; flex: 1 1 14rem; }
+.sm-mes { display: flex; align-items: baseline; gap: 10px; font-weight: 800; font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3rem); line-height: .98; letter-spacing: -.045em; color: var(--ck-text); }
+.sm-mes-txt { display: block; animation: sm-mes .52s var(--sm-curva); }
+@keyframes sm-mes { from { opacity: 0; transform: translateY(40%); } }
+.sm-anio { font-weight: 600; font-size: .5em; letter-spacing: -.02em; color: var(--ck-acc); font-variant-numeric: tabular-nums; }
+.sm-rango { margin-top: 6px; font-size: .88rem; font-weight: 500; color: var(--ck-muted); font-variant-numeric: tabular-nums; animation: sm-rango .48s var(--sm-curva); }
+@keyframes sm-rango { from { opacity: 0; transform: translateX(10px); } }
+.sm-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sm-nav { display: inline-flex; align-items: center; gap: 2px; height: 42px; padding: 3px; border-radius: 99px; background: var(--ck-soft); box-shadow: inset 0 0 0 1px var(--ck-line); }
+.sm-flecha, .sm-hoy { display: grid; place-items: center; height: 36px; border: 0; border-radius: 99px; background: transparent; color: var(--ck-text); font: inherit; cursor: pointer;
+  transition: background .2s, transform .25s var(--sm-muelle), opacity .25s; }
+.sm-flecha { width: 36px; }
+.sm-hoy { padding: 0 15px; font-weight: 700; font-size: .84rem; }
+.sm-hoy[aria-current="true"] { color: var(--ck-muted); }
+@media (hover: hover) { .sm-flecha:hover, .sm-hoy:hover { background: color-mix(in srgb, var(--ck-acc) 10%, transparent); } }
+.sm-flecha:active, .sm-hoy:active { transform: scale(.92); }
+.sm-flecha:focus-visible, .sm-hoy:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.sm-vistas { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+.sm-wrap { min-width: 0; max-width: 100%; }
+
+/* pantallas estrechas: las columnas de la semana se desplazan de lado */
+@media (max-width: 640px) {
+  .sm-raiz { --sm-horas-w: 46px; --sm-hora: 46px; }
+  .sm-hora-txt { right: 5px; font-size: .62rem; }
+  .sm-acciones { width: 100%; }
+  .sm-nav { flex: 1; justify-content: space-between; }
+  .sm-hoy { flex: 1; }
+  .sm-viewport { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .sm-viewport::-webkit-scrollbar { display: none; }
+  .sm-viewport.is-trans { overflow: hidden; }
+  .sm-raiz[data-n="7"] .sm-pagina { min-width: 760px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-ahora-punto::after, .sm-ev.is-entra, .sm-mes-txt, .sm-rango { animation: none; }
+}

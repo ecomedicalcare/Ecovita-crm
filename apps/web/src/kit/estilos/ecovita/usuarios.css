@@ -74,3 +74,5 @@ a.eco-gu-lim:hover, a.eco-gu-lim:focus-visible { color: var(--ck-acc); text-deco
 .eco-gu .ck-filters__more { min-width: 0; flex-wrap: wrap; }
 .eco-gu .ck-chips { flex-wrap: wrap; min-width: 0; }
 .eco-gu .ck-pager .ck-live { justify-self: end; width: max-content; max-width: 100%; }
+/* Lista de usuarios con la pieza del kit (.ck-filas, la de Órdenes) */
+.eco-gu-filas .ck-fila { --cols: minmax(15rem, 1.8fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(0, 1fr) 6rem 9.6rem; }

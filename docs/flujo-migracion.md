@@ -84,6 +84,22 @@ La base está en el kit (`kit/estilos/10-responsive.css`, `09-listas.css`); el m
 8. **Se comprueba** antes de cerrar la ronda: `node tools/qa-responsive.cjs <url> <usuario> <clave> <rutas…>` debe
    decir «Todo se ajusta», y se miran capturas en celular, tablet y escritorio.
 
+## 1h · Cada módulo cumple con las piezas del kit (regla de Carlos, 19-nov-2026)
+
+El módulo demostración (`/kit`) es la referencia: pestañas, botones, listas, paginación, modales, scroll, estados
+vacío/carga, íconos, acento y claro/oscuro. `npm run auditar-kit` revisa cada módulo contra esas piezas y escribe
+`docs/auditoria-kit.md` (✓ cumple · ⚠ revisar · ✗ no cumple). **Antes de cerrar un módulo, nuevo o rehecho, su fila no
+puede tener ✗**; los ⚠ se miran a ojo y se corrigen o se anota por qué no aplican. Criterios, en corto:
+
+1. **Pestañas:** `PestanasGoo` (3+ secciones) o `Alternar` (2–3 opciones); nunca pestañas propias.
+2. **Botones:** `Boton` / `BotonIcono` / `ck-btn`; los `<button>` sueltos solo para piezas propias (chips, celdas).
+3. **Listas:** `.ck-lista` + `.ck-filas` con «Acciones»; nada de la tabla vieja `.ck-table` (los impresos no cuentan).
+4. **Paginación:** la del kit (`Paginacion`), dentro de la lista.
+5. **Diálogos:** `Modal`, `confirmar` y `toast`; nunca `alert`, `confirm` ni `prompt` del navegador.
+6. **Página:** `ck-apilado` (secciones separadas); **scroll** sutil (sin barra nativa).
+7. **Estados:** vacío y carga del kit (`Vacio`, `eco-esqueleto`, `FilaVacia`…); **íconos** con `Icono`.
+8. **Color y tema:** acento con `var(--ck-acc)` / `usePaleta`, colores fijos solo semánticos; claro y oscuro.
+
 ## 1e · Lo ya migrado se vuelve a adaptar (regla de Carlos)
 
 Los módulos migrados antes de que existan los nuevos (**Usuarios, Pacientes, Agenda**, y los que sigan) **se revisan y
@@ -136,6 +152,12 @@ valen para **todo el CRM**, no solo para el marco. Cada módulo que se migre:
 - Filtros, búsqueda, página y orden de las listas: `useVista('<clave>', inicial)`, para encontrarlos igual al volver.
 - Cada módulo declara en `modulos/registro.ts` qué precargar (`datos`) cuando el cursor pasa por su enlace.
 - El esqueleto solo aparece si todavía no hay nada guardado que mostrar.
+- **Navegación SPA (Carlos, 19-nov-2026):** los enlaces internos se navegan con React Router dentro de una View
+  Transition (`marco/transicion.ts`): la página se funde en 180 ms, el menú y el header quedan quietos y, sin soporte o
+  con movimiento reducido, se navega igual sin efecto. Cada pantalla vuelve a la altura de scroll donde se dejó. Todas
+  las pantallas se descargan en segundo plano al entrar (`precargarModulos`) y los datos se precargan al pasar el cursor,
+  enfocar o tocar un enlace (`marco/precarga.ts`). No se arma otro sistema de rutas: permisos y `RequireAuth` siguen igual.
+  Un enlace que no deba pasar por la transición lleva `data-sin-transicion`. Memoización solo donde se mida que aporta.
 
 ## 3 · Estructura de un módulo
 

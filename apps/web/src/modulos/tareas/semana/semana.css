@@ -1,0 +1,112 @@
+/* Semana · Moxen (semana.css del CRM) adaptado al kit: el acento es el de Personalizar (--ck-acc), el papel es la tarjeta
+   del kit (claro y oscuro) y cada categoría de Tareas tiene su pastel (--sm-c-…) y su barra (--sm-b-…). --sm-hora es la
+   altura de una hora: la rejilla y las tareas salen de ahí. */
+.sm-raiz {
+  --sm-lienzo: var(--ck-card);
+  --sm-tinta: var(--ck-text);
+  --sm-suave: color-mix(in srgb, var(--ck-text) 80%, transparent);
+  --sm-tenue: var(--ck-muted);
+  --sm-linea: color-mix(in srgb, var(--ck-line) 95%, transparent);
+  --sm-linea-fina: color-mix(in srgb, var(--ck-line) 55%, transparent);
+  --sm-acc: var(--ck-acc);
+  --sm-hoy-fondo: color-mix(in srgb, var(--ck-acc) 7%, transparent);
+  --sm-finde: color-mix(in srgb, var(--ck-text) 3.5%, transparent);
+  --sm-sombra-suave: rgba(15, 23, 42, .18);
+  --sm-globo: #0f172a; --sm-globo-tinta: #f8fafc;
+  --sm-b-general: var(--tr-c-general); --sm-b-llamada: var(--tr-c-llamada); --sm-b-seguimiento: var(--tr-c-seguimiento);
+  --sm-b-resultados: var(--tr-c-resultados); --sm-b-administrativo: var(--tr-c-administrativo); --sm-b-compras: var(--tr-c-compras);
+  --sm-hora: 44px; --sm-dias-h: 56px; --sm-horas-w: 64px;
+  --sm-curva: cubic-bezier(.22, 1, .36, 1);
+  --sm-muelle: cubic-bezier(.34, 1.56, .64, 1);
+}
+[data-theme="dark"] .sm-raiz { --sm-globo: #f8fafc; --sm-globo-tinta: #0f172a; --sm-sombra-suave: rgba(0, 0, 0, .5); }
+
+/* ── el calendario ── */
+.sm-cal {
+  position: relative; display: grid; grid-template-columns: var(--sm-horas-w) minmax(0, 1fr); border-radius: 18px; overflow: hidden; isolation: isolate;
+  background: var(--sm-lienzo); box-shadow: 0 0 0 1px var(--sm-linea), 0 20px 30px -24px var(--sm-sombra-suave);
+}
+.sm-horas { position: relative; padding-top: calc(var(--sm-dias-h) + var(--sm-sinhora-h, 0px)); box-shadow: 1px 0 0 var(--sm-linea); z-index: 2; background: var(--sm-lienzo); }
+.sm-horas-lista { position: relative; height: calc(var(--sm-hora) * var(--sm-n-horas, 14)); margin-bottom: 14px; }
+.sm-hora-txt { transition: opacity .2s; position: absolute; right: 10px; transform: translateY(-50%); font-size: .7rem; font-weight: 600; color: var(--sm-tenue); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sm-hora-txt:first-child { transform: translateY(-12%); }
+.sm-ahora-hora {
+  position: absolute; right: 4px; top: 0; z-index: 3; display: none; padding: 2px 6px 3px; border-radius: 99px; font-size: .64rem; font-weight: 700; color: #fff;
+  font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--sm-acc); box-shadow: 0 6px 10px -4px color-mix(in srgb, var(--sm-acc) 70%, transparent); will-change: transform;
+}
+.sm-ahora-hora.is-visible { display: block; }
+
+.sm-viewport { position: relative; display: grid; min-width: 0; overflow: hidden; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }
+.sm-pagina { grid-area: 1 / 1; min-width: 0; width: 100%; will-change: transform; }
+.sm-pagina.is-saliendo { pointer-events: none; }
+
+/* los días */
+.sm-dias { display: grid; grid-template-columns: repeat(var(--sm-n-dias, 7), 1fr); height: var(--sm-dias-h); box-shadow: 0 1px 0 var(--sm-linea); }
+.sm-dia { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.sm-dia-nom { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--sm-tenue); }
+.sm-dia-num { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 4px; border-radius: 99px; font-weight: 800; font-size: 1.2rem; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--sm-tinta); }
+.sm-dia.is-hoy .sm-dia-nom { color: var(--sm-acc); }
+.sm-dia.is-hoy .sm-dia-num { color: #fff; background: var(--sm-acc); box-shadow: 0 8px 14px -6px color-mix(in srgb, var(--sm-acc) 85%, transparent), 0 1px 0 rgba(255, 255, 255, .4) inset; }
+.sm-dia.is-finde .sm-dia-num { color: var(--sm-suave); }
+.sm-dia.is-finde.is-hoy .sm-dia-num { color: #fff; }
+
+/* tareas sin hora: una franja fina bajo los días (desaparece si no hay) */
+.sm-sinhora { display: grid; grid-template-columns: repeat(var(--sm-n-dias, 7), 1fr); min-height: 30px; box-shadow: 0 1px 0 var(--sm-linea); }
+.sm-sinhora.is-vacia { min-height: 10px; }
+.sm-sinhora-col { display: flex; flex-direction: column; gap: 3px; padding: 4px; min-width: 0; }
+.sm-chip {
+  --fondo: color-mix(in srgb, var(--barra) 16%, var(--sm-lienzo)); --barra: var(--sm-b-general);
+  display: block; width: 100%; min-width: 0; padding: 3px 8px 3px 10px; border: 0; border-radius: 8px; text-align: left; cursor: pointer;
+  font: inherit; font-size: .74rem; font-weight: 600; color: var(--sm-tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: linear-gradient(90deg, var(--barra) 0 3px, var(--fondo) 3px);
+}
+.sm-chip.is-hecha { opacity: .55; text-decoration: line-through; }
+.sm-chip.is-oculto { display: none; }
+.sm-chip:focus-visible { outline: 2px solid var(--sm-acc); outline-offset: 1px; }
+
+/* el cuerpo: la rejilla dibujada con degradados (solo las horas, sin la línea de la media hora: Carlos) */
+.sm-cuerpo { position: relative; height: calc(var(--sm-hora) * var(--sm-n-horas, 14)); margin-bottom: 14px; }
+.sm-rejilla {
+  position: absolute; inset: 0; border-bottom: 1px solid var(--sm-linea);
+  background:
+    linear-gradient(90deg, var(--sm-linea-fina) 1px, transparent 1px) 0 0 / calc(100% / var(--sm-n-dias, 7)) 100%,
+    repeating-linear-gradient(180deg, var(--sm-linea) 0, var(--sm-linea) 1px, transparent 1px, transparent var(--sm-hora));
+}
+.sm-finde { position: absolute; top: 0; bottom: 0; left: calc(100% * 5 / 7); width: calc(100% * 2 / 7); background: repeating-linear-gradient(135deg, var(--sm-finde) 0, var(--sm-finde) 6px, transparent 6px, transparent 12px); }
+.sm-hoy-col { position: absolute; top: 0; bottom: 0; width: calc(100% / var(--sm-n-dias, 7)); background: linear-gradient(180deg, var(--sm-hoy-fondo), transparent 85%);
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--sm-acc) 20%, transparent), inset -1px 0 0 color-mix(in srgb, var(--sm-acc) 20%, transparent); }
+
+/* ── las tareas ── */
+.sm-eventos { position: absolute; inset: 0; }
+.sm-ev {
+  --barra: var(--sm-b-general); --fondo: color-mix(in srgb, var(--barra) 17%, var(--sm-lienzo));
+  position: absolute; left: 0; top: 0; z-index: 2; border-radius: 11px; overflow: visible; container-type: inline-size; cursor: grab;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fondo) 82%, #fff), var(--fondo));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 0 0 1px color-mix(in srgb, var(--barra) 18%, transparent), 0 8px 14px -10px color-mix(in srgb, var(--barra) 75%, transparent);
+  transition: box-shadow .3s, filter .3s, opacity .3s;
+  touch-action: auto; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+[data-theme="dark"] .sm-ev { background: linear-gradient(180deg, color-mix(in srgb, var(--fondo) 92%, #fff), var(--fondo)); box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 0 0 1px color-mix(in srgb, var(--barra) 30%, transparent), 0 8px 14px -10px rgba(0, 0, 0, .8); }
+.sm-raiz [data-color="general"] { --barra: var(--sm-b-general); } .sm-raiz [data-color="llamada"] { --barra: var(--sm-b-llamada); }
+.sm-raiz [data-color="seguimiento"] { --barra: var(--sm-b-seguimiento); } .sm-raiz [data-color="resultados"] { --barra: var(--sm-b-resultados); }
+.sm-raiz [data-color="administrativo"] { --barra: var(--sm-b-administrativo); } .sm-raiz [data-color="compras"] { --barra: var(--sm-b-compras); }
+.sm-ev-barra { position: absolute; left: 4px; top: 4px; bottom: 4px; width: 4px; border-radius: 4px; background: var(--barra); }
+.sm-ev-cuerpo { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 1px; padding: 5px 8px 3px 15px; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.sm-ev-t { display: block; font-weight: 700; font-size: .84rem; line-height: 1.2; letter-spacing: -.008em; color: var(--sm-tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-ev-h { font-size: .72rem; font-weight: 500; line-height: 1.2; color: var(--sm-suave); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-ev.is-largo .sm-ev-t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sm-ev.is-corto .sm-ev-cuerpo { flex-direction: row; align-items: center; gap: 7px; padding-top: 0; padding-bottom: 0; }
+.sm-ev.is-corto .sm-ev-t { flex: 0 1 auto; min-width: 0; font-size: .8rem; }
+.sm-ev.is-corto .sm-ev-h { flex: 0 0 auto; }
+.sm-ev.is-diminuto .sm-ev-h, .sm-ev.is-corto .sm-fin { display: none; }
+@container (max-width: 168px) { .sm-ev.is-corto .sm-ev-h { display: none; } }
+@container (max-width: 112px) { .sm-ev-h .sm-fin { display: none; } }
+.sm-ev.is-estrecho .sm-ev-cuerpo { padding-left: 12px; padding-right: 4px; }
+.sm-ev.is-estrecho .sm-ev-t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: .74rem; line-height: 1.14; }
+.sm-ev.is-estrecho.is-corto .sm-ev-t { -webkit-line-clamp: 1; }
+.sm-ev.is-estrecho:not(.is-largo) .sm-ev-h { display: none; }
+.sm-ev.is-hecha { filter: saturate(.35); opacity: .62; }
+.sm-ev.is-hecha .sm-ev-t { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.sm-ev.is-fija { cursor: pointer; }
+.sm-sinhora-col { max-height: 82px; overflow-y: auto; scrollbar-width: none; } .sm-sinhora-col::-webkit-scrollbar { display: none; }
+.sm-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
