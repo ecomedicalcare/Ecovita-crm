@@ -37,6 +37,8 @@ export function avance(v: ValoresEval, x: ExtraEval, m: MotivoEval, laboral: boo
     espiro: x.pruebas.espiro.hecha ? [(['fvc', 'fev1', 'ratio'] as const).filter((k) => x.pruebas.espiro[k] != null).length, 3] : null,
     estudios: solicitados.length ? [solicitados.filter((c) => t(`${c}_resultado`)).length, solicitados.length]
       : Object.values(x.pruebas.lab.valores).some((n) => n != null) || x.pruebas.rx.hecha ? [x.pruebas.rx.hecha && !x.pruebas.rx.resultado ? 0 : 1, 1] : null,
+    // diagnóstico: al menos un CIE-10 (o ninguno sugerido y confirmado) y la post-evaluación revisada
+    diagnostico: [(x.diagnosticos.length ? 1 : 0) + (x.post.recomendaciones.length || x.post.alertas.length || x.post.estudios.length ? 1 : 0), 2],
     obs: [(t('observaciones_medicas') ? 1 : 0) + (t('firma_paciente_img') || t('firma_paciente') ? 1 : 0) + (laboral && (si('aut_estudios') || si('aut_aptitud') || si('aut_no_autoriza')) ? 1 : 0), laboral ? 3 : 2],
     cierre: [(dias > 0 ? 1 : 0) + (medico ? 1 : 0), 2],
   };

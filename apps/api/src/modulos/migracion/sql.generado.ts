@@ -144,5 +144,11 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "024-certificados-apostilla",
     "sha": "0d11648f82447be2",
     "sql": "-- 024 · Certificados (pedido de Carlos, 19-nov-2026): país de destino y apostilla. El certificado puede marcarse «para\n-- apostillar» (se apostilla en el MIREX); cuando vuelve apostillado se sube el documento (carpeta PRIVADA, ver\n-- lib/archivos.ts) y se puede enviar por correo al paciente. No existe en el CRM PHP. Idempotente; no toca datos.\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS destino_pais text;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostillar boolean NOT NULL DEFAULT false;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_ruta text;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_ext text;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_nombre text;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_subida_en timestamptz;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_subida_por bigint;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_enviada_en timestamptz;\nCREATE INDEX IF NOT EXISTS certificados_apostillar_idx ON documentos.certificados (apostillar, fecha_emision) WHERE deleted_at IS NULL AND apostillar;\n"
+  },
+  {
+    "version": "025",
+    "nombre": "025-evaluaciones-diagnosticos",
+    "sha": "fa4b5c224ed92448",
+    "sql": "-- 025 · Evaluación médica (evaluacion-2c): diagnósticos CIE-10 (sugeridos por el motor de hallazgos o buscados por el\n-- médico), la post-evaluación (recomendaciones, alertas críticas y estudios complementarios) y las decisiones del médico\n-- sobre lo sugerido (confirmado / descartado, como traza). La API los valida con limpiarDiagEval\n-- (packages/shared/src/evaluacion-diag.ts). No existen en el CRM PHP. Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS diagnosticos jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS post jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS decisiones jsonb;\n"
   }
 ];

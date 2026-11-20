@@ -1,0 +1,42 @@
+/* Evaluación médica · evaluacion-2c: hallazgos automáticos (confirmar / descartar), diagnósticos CIE-10 y post-evaluación.
+   Todo con piezas del kit y el acento de Personalizar; en angosto las filas se apilan y las acciones pasan abajo. */
+.ev-auto__l { margin-bottom: .5rem; }
+.ev-auto { flex-wrap: wrap; }
+.ev-auto .ev-hz__t { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .4rem; flex: 1 1 14rem; min-width: 0; }
+.ev-auto .ev-hz__t > svg { color: #dc2626; align-self: center; }
+.ev-auto__cie { font-size: .7rem; }
+.ev-auto__ori { flex-basis: 100%; font-size: .72rem; color: var(--ck-muted); }
+.ev-auto__acts { display: inline-flex; flex-wrap: wrap; gap: .3rem; margin-left: auto; }
+.ev-auto.is-confirmado { border-style: solid; background: color-mix(in srgb, #10b981 7%, var(--ck-soft)); }
+.ev-auto.is-descartado { opacity: .6; }
+.ev-auto.is-descartado .ev-hz__t { text-decoration: line-through; text-decoration-color: var(--ck-muted); }
+.ev-auto:not(.is-confirmado):not(.is-descartado) { border-style: dashed; }
+
+.ev-dx { display: flex; flex-direction: column; gap: .65rem; }
+.ev-dx .ev-sub__t { margin-top: .4rem; }
+.ev-dx__sug { border-style: dashed; flex-wrap: wrap; }
+.ev-dx__sug .ev-hz__t, .ev-dx__ok .ev-hz__t { flex: 1 1 14rem; min-width: 0; }
+.ev-dx__ok { background: color-mix(in srgb, var(--ck-acc) 5%, var(--ck-soft)); }
+.ev-dx__rest { margin-left: .3rem; padding: .05rem .4rem; border: 1px dashed var(--ck-line); border-radius: 6px; background: none; font: inherit; font-size: .72rem; color: var(--ck-muted); cursor: pointer; }
+@media (hover: hover) { .ev-dx__rest:hover { color: var(--ck-acc); border-color: var(--ck-acc); } }
+.ev-dx__buscar { max-width: 40rem; }
+.ev-dx__buscar .ck-search { width: 100%; }
+.ev-dx__op { display: inline-flex; gap: .4rem; align-items: baseline; }
+.ev-dx__libre { display: flex; align-items: center; gap: .35rem; width: 100%; padding: .5rem .7rem; border: 0; background: none; font: inherit; color: var(--ck-acc); cursor: pointer; text-align: left; }
+
+.ev-post { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed var(--ck-line); }
+.ev-post__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .7rem; }
+.ev-post__cab .ev-sub__t { margin: 0; }
+.ev-post__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+.ev-post__l { display: flex; flex-direction: column; gap: .45rem; padding: .75rem; border-radius: 14px; background: var(--ck-soft); min-width: 0; }
+.ev-post__l--alertas { background: color-mix(in srgb, #dc2626 6%, var(--ck-soft)); }
+.ev-post__t { display: flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 800; color: var(--ck-text); }
+.ev-post__t b { margin-left: auto; padding: 0 .45rem; border-radius: 999px; background: color-mix(in srgb, var(--ck-acc) 14%, transparent); color: var(--ck-acc); font-size: .7rem; }
+.ev-post__l--alertas .ev-post__t > svg { color: #dc2626; }
+.ev-post__l ul { display: flex; flex-direction: column; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.ev-post__l li { display: flex; align-items: flex-start; gap: .4rem; padding: .4rem .5rem; border-radius: 10px; background: var(--ck-card); font-size: .82rem; line-height: 1.35; }
+.ev-post__l li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ev-post__add { display: flex; gap: .35rem; }
+.ev-post__add .ck-input { flex: 1; min-width: 0; }
+.ev-dx__sug .ev-hz__t, .ev-dx__ok .ev-hz__t { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .4rem; }
+.ev-vis__h > span { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
