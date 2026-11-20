@@ -1,0 +1,85 @@
+# Reporte de salud · Salud ocupacional (`reporte_salud`) — plan de migración y mejoras
+
+> Estado: **plan para aprobar por Carlos** (20-nov-2026). Nada de esto está construido todavía. Cada punto lleva
+> su número para aprobarlo o descartarlo («sí a O1–O6 y M1, M3; M5 después»).
+
+## 1. Qué hace hoy el CRM PHP
+- **Archivos:** `reporte-salud.php` (542 l.), `reporte-salud-pdf.php` (557), `reporte-salud-actions.php` (93),
+  `includes/reporte-salud-logica.php` (469), `assets/js/reporte-salud.js` (327), `reporte-salud.css` (166).
+- **Permisos:** `puede_ver_reporte_salud` (ver) · `puede_descargar_reporte_salud` (PDF).
+- **Filtros:** empresa, desde/hasta, sexo, edad desde/hasta, estado (borrador/finalizado/anulado), períodos rápidos.
+- **Clasificación por evaluación** (regla fija): PA ≥ 160/100 o IMC ≥ 35 → *referido*; sin antecedentes → *sano*;
+  antecedentes + medicamentos → *tratado*; antecedentes sin medicamentos → *enfermo sin tratamiento*.
+- **Pantalla:** índice de salud empresarial (0–100, pesos 100/75/45/15) con su escala; distribución; cobertura;
+  urgentes / en seguimiento / con estudios pendientes; 8 gráficas (distribución, enfermedades, sexo, edad, IMC, presión,
+  actividad física, hábitos); pacientes prioritarios con motivos y acción recomendada; recomendaciones automáticas;
+  enfermedades; medicamentos más usados (texto libre); listado con búsqueda y filtro por clasificación.
+- **PDF (mPDF, carta):** encabezado y pie por página, KPI, índice, gráficas (imágenes que el navegador manda a la sesión),
+  prioritarios, recomendaciones, tablas y listado; firma del médico solo si la URL trae `?medico_id=` (la pantalla nunca
+  lo manda: en la práctica sale sin médico).
+
+## 2. Problemas encontrados (se corrigen en la migración, regla «no se replican los errores del CRM»)
+| # | Problema | Efecto |
+|---|---|---|
+| P1 | Sin filtro de estado cuenta **borradores y anuladas** | Un reporte a la empresa incluye evaluaciones anuladas o sin terminar |
+| P2 | Cuenta **evaluaciones, no personas**: un empleado evaluado 3 veces vale 3 | Distorsiona la distribución y la **cobertura puede pasar de 100 %** |
+| P3 | El filtro de edad se aplica después de la consulta y **deja pasar a quien no tiene fecha de nacimiento** | Resultados que no cumplen el filtro |
+| P4 | Fecha = `created_at` (cuándo se abrió), no cuándo se firmó | Una evaluación abierta en enero y firmada en marzo cae en enero |
+| P5 | Trae **todas las columnas de todas las evaluaciones** y calcula en PHP; el listado no se pagina | Lento con cientos de evaluaciones; la página pesa mucho |
+| P6 | Umbrales fijos en el código (160/100, IMC 35, 15 %, 10 %…) | No coinciden con los umbrales configurables de Evaluación (evaluacion-2c) |
+| P7 | Aptitud tomada de `certificados_medicos`, no de la evaluación | En Ecognia la aptitud vive en la evaluación firmada (2 pasos); el certificado es opcional |
+| P8 | Enfermedades solo de 7 casillas `ant_*`; ignora los **diagnósticos CIE-10** y los hallazgos automáticos | Se pierde lo que el médico diagnosticó en la evaluación |
+| P9 | Estudios pendientes con catálogo fijo de 14; no ve audiometría, espirometría, visión ni toxicológico | Pendientes incompletos |
+| P10 | **No respeta la autorización del paciente** (`aut_estudios`, `aut_aptitud`, `aut_no_autoriza`) | El reporte a la empresa puede mostrar nombre + diagnóstico de quien **no autorizó**: riesgo legal (Ley 172-13) |
+| P11 | Las gráficas del PDF viajan al servidor y se guardan en la sesión (`preparar_pdf`) | Un paso de más, la sesión engorda y el PDF falla si expira |
+| P12 | La descarga del PDF no queda en la bitácora con sus filtros | Sin trazabilidad de qué datos salieron |
+
+## 3. Optimizaciones (técnicas, sin cambiar lo que se ve) — propuestas para la ronda 1
+- **O1 · Cálculo en PostgreSQL:** una sola consulta con solo las columnas necesarias y los totales (`count … filter`) en
+  la base; el navegador recibe resumen + gráficas ya armadas, no cientos de filas crudas. Meta: < 300 ms con 2.000
+  evaluaciones (hoy el PHP las carga todas).
+- **O2 · Listado paginado y con búsqueda en el servidor** (25 por página, como las demás listas del kit).
+- **O3 · Una sola fuente de reglas:** clasificación, índice, prioritarios y recomendaciones en
+  `packages/shared/src/reporte-salud.ts` (la misma que usan la pantalla, el PDF y, después, el correo y Eco).
+- **O4 · PDF en el navegador** con el mismo motor de Evaluación (gráficas como imagen local, carta, encabezado y pie
+  con número de página): sin `preparar_pdf` ni sesión (P11).
+- **O5 · Caché corta** (60 s) por combinación de filtros; se invalida al firmar o anular una evaluación.
+- **O6 · Correcciones P1–P4, P7, P12:** por defecto solo **finalizadas**; anuladas siempre fuera; **una persona = su
+  última evaluación** en el período (con «ver todas las evaluaciones» para auditoría); edad calculada en SQL; fecha =
+  firma; aptitud de la evaluación; bitácora en cada PDF/exportación con sus filtros.
+
+## 4. Mejoras propuestas (cambian o agregan funciones) — elegir
+| # | Mejora | Por qué | Ronda |
+|---|---|---|---|
+| M1 | **Dos modos: «Interno» y «Para la empresa».** El de la empresa muestra solo lo agregado; nombres y diagnósticos únicamente de quien autorizó (`aut_*`), el resto como «Empleado 1, 2…»; si un grupo tiene menos de 5 personas, se muestra «< 5» (evita reidentificar) | P10: protege al centro y al paciente | 2 |
+| M2 | **Umbrales y pesos configurables** (PA, IMC, % para recomendaciones, pesos del índice) en Configuraciones › Evaluación médica, compartidos con Evaluación | P6 | 2 |
+| M3 | **Enfermedades por CIE-10** de la evaluación (además de las casillas), agrupadas por capítulo; top 10 | P8 | 1 |
+| M4 | **Estudios pendientes completos:** laboratorio, imagen, audiometría, espirometría, visión y toxicológico | P9 | 1 |
+| M5 | **Recomendaciones editables** antes de exportar/enviar (el médico ajusta, quita o agrega; queda guardado con el reporte) | Hoy dice «revisar con criterio clínico», pero no se puede | 2 |
+| M6 | **Médico responsable y firma:** elegir quién firma al descargar (firma y sello del módulo Médicos) + **QR de verificación** del reporte | Hoy sale sin médico | 2 |
+| M7 | **Tendencia en el tiempo:** índice por trimestre de la misma empresa y «vs. período anterior» en cada KPI | Para ver si el programa de salud funciona | 3 |
+| M8 | **Comparar empresas** (índice, % referidos, hábitos) — solo en modo interno | Para el centro, no se comparte | 3 |
+| M9 | **Exportar el listado a Excel** (con bitácora) | El CRM no lo tiene | 2 |
+| M10 | **Enviar a la empresa** con el PDF adjunto, plantilla y registro en «Correos enviados» (une con empresas-2) | Hoy está en `empresa-correo.js` | 2 |
+| M11 | **Pacientes prioritarios accionables:** «Crear tarea de seguimiento», «Agendar cita con el especialista» y «Marcar atendido» | Que la lista no quede solo informativa | 3 |
+| M12 | **Accesibilidad de las gráficas:** cada una con su tabla de datos (botón «Ver datos») y colores que se distinguen en daltonismo | Kit y auditoría | 1 |
+| M13 | **Hábitos y actividad con su detalle** (cigarrillos/día, frecuencia de alcohol) cuando la evaluación lo trae | Más útil para el programa de bienestar | 3 |
+| M14 | **Eco IA (al final del plan):** resumen narrativo del reporte para la empresa, siempre revisado por el médico | Plan de Eco | Eco |
+
+## 5. Rondas propuestas (cada una completa antes de la siguiente)
+1. **reporte-salud-1 — paridad + optimización:** todo lo del §1 con el kit (filtros, índice, distribución, cobertura,
+   8 gráficas, prioritarios con filtro, recomendaciones, enfermedades, medicamentos, listado), O1–O6, M3, M4, M12, PDF
+   en el navegador igual al de mPDF (carta) y el enlace desde Empresas (sin abrir el CRM).
+2. **reporte-salud-2 — empresa y firma:** M1, M2, M5, M6, M9, M10 (junto con empresas-2).
+3. **reporte-salud-3 — análisis:** M7, M8, M11, M13.
+
+## 6. Decisiones que necesito de Carlos
+- **D1.** ¿Por defecto solo finalizadas y una persona = su última evaluación? *(recomendado: sí)*
+- **D2.** Para el reporte a la empresa, ¿anonimizar a quien no autorizó (M1)? *(recomendado: sí, es lo que pide la ley)*
+- **D3.** ¿Umbral mínimo de 5 personas para mostrar un porcentaje en el modo empresa? *(recomendado: 5)*
+- **D4.** ¿Qué mejoras entran y en qué orden? (marca M1–M14)
+- **D5.** ¿El índice de salud sigue con los pesos 100/75/45/15 o se ajusta?
+
+## Seguridad (lista de `docs/seguridad.md`)
+- `conAuth('puede_ver_reporte_salud')` en la vista; `puede_descargar_reporte_salud` en PDF y Excel; bitácora con filtros.
+- Modo «Para la empresa» nunca muestra datos de quien no autorizó; el modo interno no se puede enviar por correo.

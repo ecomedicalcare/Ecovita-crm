@@ -81,7 +81,8 @@ secretos + build. Debe pasar antes de cada commit.
   y tachado en la lista impresa, copiar al portapapeles sin HTTPS.
 - **empresas-1 (misma rama):** directorio, ficha, alta/edición, activar y papelera (migración **030**). Ficha:
   `docs/modulos/empresas.md`.
-- **Siguiente:** empresas-2 (plantillas de correo de empresa) y Reporte de salud; calibrar la lectura con las cédulas de Carlos.
+- **Reporte de salud:** plan de migración y mejoras en `docs/modulos/reporte_salud.md`, **esperando la aprobación de Carlos** (D1–D5).
+- **Siguiente:** reporte-salud-1 (cuando Carlos apruebe el plan), empresas-2 y calibrar la lectura con sus cédulas.
 - **Después:** Reporte de salud (incluido el adjunto «Reporte de Salud»), Notas de
   evolución, PACS, Finanzas rehecha (`docs/plan-modulos-nuevos.md`), Configuraciones, y al final Eco IA y Communication Hub.
 - **Pendientes abiertos:** auditoría de seguridad (resto: dependencias, health, SameSite, contadores en BD, saneo, logs,
