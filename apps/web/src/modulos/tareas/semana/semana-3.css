@@ -49,3 +49,11 @@
   .sm-mas { font-size: .62rem; }
 }
 @media (prefers-reduced-motion: reduce) { .sm-mesv__dia, .sm-anio-v__mes { animation: none; } }
+
+/* Crear en el sitio (como el CRM, .tr-ren): la tarjeta nueva en la hora con el nombre para escribir; mientras se guarda, tenue */
+.sm-ren { display: block; width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; font: inherit; font-weight: 700; font-size: .84rem; color: var(--sm-tinta); cursor: text; }
+.sm-ren::placeholder { color: color-mix(in srgb, var(--sm-tinta) 55%, transparent); font-weight: 600; }
+.sm-ev.is-nueva { cursor: text; box-shadow: 0 0 0 2px color-mix(in srgb, var(--ck-acc) 55%, transparent), 0 10px 24px -12px rgba(15, 23, 42, .45); }
+.sm-ev.is-nueva .sm-ev-h { opacity: .8; }
+.sm-ev.is-vuelo { opacity: .7; }
+input.sm-pill.is-nueva { cursor: text; font-size: .72rem; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ck-acc) 55%, transparent); }

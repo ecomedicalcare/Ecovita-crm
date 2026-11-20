@@ -40,9 +40,10 @@
   background: var(--ck-soft); font: inherit; font-size: .78rem; font-weight: 700; color: var(--ck-muted); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .em-fil__chip.is-on { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 10%, var(--ck-soft)); }
 .em-fil__n { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; margin-left: .2rem; padding: 0 .3rem; border-radius: 99px; background: var(--ck-acc); color: #fff; font-size: .66rem; font-weight: 800; }
-.em-fil__mas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .7rem; padding-top: .75rem; border-top: 1px dashed var(--ck-line); }
+.em-fil__mas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .7rem; padding-top: .75rem; border-top: 1px dashed var(--ck-line); }
 .em-fil__mas.is-open { animation: ckRise .25s var(--ck-ease) both; }
 .em-fil__mas .ck-field + .ck-field { margin-top: 0; }
+@media (max-width: 480px) { .em-fil__mas .ck-alt { display: flex; width: 100%; } .em-fil__mas .ck-alt > button { flex: 1 1 auto; justify-content: center; padding-inline: .5rem; } }
 .em-fil__activos { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .em-fil__ficha { display: inline-flex; align-items: center; gap: .3rem; padding: .28rem .4rem .28rem .65rem; border: 0; border-radius: 99px; font: inherit; font-size: .74rem; font-weight: 700;
   color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); cursor: pointer; }

@@ -6,7 +6,6 @@ import { estadoVista, guardarVista, useConsulta } from '@/lib/consulta';
 import { bandeja, claveBandeja, claveLista, enviar, listar } from './api';
 import { Bandeja, TABS } from './Bandeja';
 import { Calendario, type Motor } from './semana/Calendario';
-import { MiniCrear, type PedidoMini } from './MiniCrear';
 import { ModalTarea, type PedidoTarea } from './ModalTarea';
 
 /**
@@ -28,7 +27,6 @@ export function PaginaTareas() {
   const [tab, setTab] = useState<EstadoBandeja>(() => estadoVista('tareas:bandeja', 'hoy' as EstadoBandeja));
   const [cats, setCats] = useState<boolean[]>(() => CATEGORIAS_TAREA.map(() => true));
   const [pedido, setPedido] = useState<PedidoTarea | null>(null);
-  const [mini, setMini] = useState<PedidoMini | null>(null);
   const [motor, setMotor] = useState<Motor | null>(null);
   const clave = claveLista(anio, vista);
   const { datos, error, cargando } = useConsulta(clave, () => listar(clave), { mantener: true, cadaMs: 60_000 });
@@ -42,6 +40,14 @@ export function PaginaTareas() {
       const x = await enviar('mover', { id: t.id, fecha, ...(hora !== undefined ? { hora } : {}), ...(dur ? { duracion: dur } : {}) });
       toast('ok', x.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void enviar('mover', { id: t.id, fecha: t.fecha, hora: t.hora, duracion: t.duracion }).then(() => toast('ok', 'Listo: la tarea volvió a como estaba.')) } });
     } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo mover.'); }
+  }, []);
+  /** Crear en el sitio (clic en un hueco): como el CRM, «Tarea creada» con Deshacer. */
+  const crearRapido = useCallback(async (fecha: string, hora: string | null, duracion: number, titulo: string, categoria: string) => {
+    try {
+      const x = await enviar('guardar', { titulo, fecha, hora, duracion, categoria, prioridad: 'normal', repetir: 'no' });
+      const id = x.tarea?.id ?? x.id;
+      toast('ok', 'Tarea creada', { ms: 8000, ...(id ? { accion: { txt: 'Deshacer', fn: () => void enviar('eliminar', { id }) } } : {}) });
+    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo crear.'); throw e; }
   }, []);
   const accion = useCallback(async (t: Tarea, a: 'hecha' | 'eliminar') => {
     try {
@@ -60,7 +66,7 @@ export function PaginaTareas() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .swal2-container, .tar-mini')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .swal2-container')) return;
       if (e.key.toLowerCase() === 'n') { e.preventDefault(); nueva(); } else if (e.key.toLowerCase() === 't') { e.preventDefault(); motor?.hoy(); }
     };
     document.addEventListener('keydown', k);
@@ -101,9 +107,9 @@ export function PaginaTareas() {
       <div className="tr-lay">
         <div className="tr-izq">
           {error && !datos ? <p className="hc-err" role="alert">{error}</p> : (
-            <Calendario tareas={tareas} cats={cats} alMotor={setMotor} alAnio={(y) => setAnio(y)} nueva={nueva}
+            <Calendario tareas={tareas} cats={cats} alMotor={setMotor} alAnio={(y) => setAnio(y)}
               alAbrir={(t) => setPedido({ tarea: t })} alMover={mover} alAccion={(t, a) => void accion(t, a)}
-              alCrear={(f, h, d, p) => (p ? setMini({ fecha: f, hora: h, duracion: d || 30, x: p.x, y: p.y }) : setPedido({ fecha: f, hora: h, duracion: d }))} />
+              alCrear={(f, h, d) => setPedido({ fecha: f, hora: h, duracion: d })} alCrearRapido={crearRapido} />
           )}
           <div className="tr-ayuda">
             <span><Icono n="hand" /> Clic en un hueco para crear · arrastra una tarea, estira su borde de abajo o dibuja sobre un hueco. En el celular, mantén el dedo pulsado.</span>
@@ -112,7 +118,6 @@ export function PaginaTareas() {
         </div>
         <Bandeja d={band.datos} tab={TABS.some(([k]) => k === tab) ? tab : 'hoy'} setTab={cambiarTab} abrir={(t) => setPedido({ tarea: t })} motor={motor} mover={(t, f, h) => void mover(t, f, h)} />
       </div>
-      <MiniCrear pedido={mini} motor={motor} onCerrar={() => setMini(null)} masOpciones={(p, titulo) => { setMini(null); setPedido({ fecha: p.fecha, hora: p.hora, duracion: p.duracion, titulo }); }} />
       <ModalTarea pedido={pedido} onCerrar={() => setPedido(null)} />
     </div>
   );

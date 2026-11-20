@@ -95,7 +95,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ⚠ **Apilado**: sin ck-apilado: evaluaciones/form/PaginaFormEval.tsx
 - ✓ **Scroll**: 2 hoja(s) con scroll cuidado
 - ✓ **Colores**: 79 usos del acento · 38 colores fijos en TSX
-- ✓ **Responsive**: 10 @container · 21 @media
+- ✓ **Responsive**: 10 @container · 22 @media
 - ✓ **Estados**: 28
 - ✓ **Íconos**: 153 Icono · 1 <svg> propios
 - ✓ **Oscuro**: 336 variables del kit · 33 reglas de oscuro
@@ -208,17 +208,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### tareas — 80%
 
 - ⚠ **Pestañas**: también hay pestañas propias: tareas/Bandeja.tsx
-- ✓ **Botones**: 12 del kit · 18 <button> propios
+- ✓ **Botones**: 13 del kit · 14 <button> propios
 - — **Listas**
 - — **Paginación**
-- ✓ **Modales**: 27 usos
+- ✓ **Modales**: 26 usos
 - ⚠ **Apilado**: sin ck-apilado: tareas/PaginaTareas.tsx
 - ✓ **Scroll**: 4 hoja(s) con scroll cuidado
-- ✓ **Colores**: 28 usos del acento · 2 colores fijos en TSX
-- ✓ **Responsive**: 2 @container · 29 @media
+- ✓ **Colores**: 29 usos del acento · 2 colores fijos en TSX
+- ✓ **Responsive**: 2 @container · 30 @media
 - ✓ **Estados**: 2
-- ✓ **Íconos**: 13 Icono · 2 <svg> propios
-- ✓ **Oscuro**: 121 variables del kit · 4 reglas de oscuro
+- ✓ **Íconos**: 8 Icono · 3 <svg> propios
+- ✓ **Oscuro**: 143 variables del kit · 5 reglas de oscuro
 
 ### usuarios — 80%
 

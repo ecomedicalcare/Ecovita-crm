@@ -4,8 +4,10 @@ import type { Resorte } from './base';
 /** Lo que el calendario le pide a la página (los mismos «manos» que tenía Época: crear, abrir, mover y acciones). */
 export interface Manos {
   alAbrir: (t: Tarea, rect: DOMRect) => void;
-  /** Crear: con `punto` (clic o dibujo en un hueco) sale el mini contenedor ahí mismo para escribir el nombre. */
-  alCrear: (fecha: string, hora: string | null, dur?: number, punto?: { x: number; y: number }) => void;
+  /** Crear con el formulario completo (botón Nueva, tecla N). */
+  alCrear: (fecha: string, hora: string | null, dur?: number) => void;
+  /** Crear en el sitio (como el CRM): la tarjeta ya está en el calendario con su nombre; solo falta guardarla. */
+  alCrearRapido: (fecha: string, hora: string | null, dur: number, titulo: string, categoria: string) => Promise<unknown>;
   alMover: (t: Tarea, fecha: string, hora: string | null | undefined, dur?: number) => Promise<unknown>;
   /** Teclado sobre la tarea elegida: Espacio = hecha / reabrir, Supr = eliminar. */
   alAccion: (t: Tarea, a: 'hecha' | 'eliminar') => void;

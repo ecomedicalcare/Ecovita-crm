@@ -55,40 +55,27 @@
 .sm-ahora-punto::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--sm-acc); opacity: 0; animation: sm-late 2.4s ease-out infinite; }
 @keyframes sm-late { 0% { transform: scale(.55); opacity: .7; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
 
-/* ── la cabecera de Moxen: el mes grande con el año, el rango, las vistas, ‹ Hoy › y Nueva ── */
-.sm-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-bottom: 14px; }
-.sm-titulo { min-width: 0; flex: 1 1 14rem; }
-.sm-mes { display: flex; align-items: baseline; gap: 10px; font-weight: 800; font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3rem); line-height: .98; letter-spacing: -.045em; color: var(--ck-text); }
-.sm-mes-txt { display: block; animation: sm-mes .52s var(--sm-curva); }
-@keyframes sm-mes { from { opacity: 0; transform: translateY(40%); } }
-.sm-anio { font-weight: 600; font-size: .5em; letter-spacing: -.02em; color: var(--ck-acc); font-variant-numeric: tabular-nums; }
-.sm-rango { margin-top: 6px; font-size: .88rem; font-weight: 500; color: var(--ck-muted); font-variant-numeric: tabular-nums; animation: sm-rango .48s var(--sm-curva); }
-@keyframes sm-rango { from { opacity: 0; transform: translateX(10px); } }
-.sm-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.sm-nav { display: inline-flex; align-items: center; gap: 2px; height: 42px; padding: 3px; border-radius: 99px; background: var(--ck-soft); box-shadow: inset 0 0 0 1px var(--ck-line); }
-.sm-flecha, .sm-hoy { display: grid; place-items: center; height: 36px; border: 0; border-radius: 99px; background: transparent; color: var(--ck-text); font: inherit; cursor: pointer;
-  transition: background .2s, transform .25s var(--sm-muelle), opacity .25s; }
-.sm-flecha { width: 36px; }
-.sm-hoy { padding: 0 15px; font-weight: 700; font-size: .84rem; }
-.sm-hoy[aria-current="true"] { color: var(--ck-muted); }
-@media (hover: hover) { .sm-flecha:hover, .sm-hoy:hover { background: color-mix(in srgb, var(--ck-acc) 10%, transparent); } }
-.sm-flecha:active, .sm-hoy:active { transform: scale(.92); }
-.sm-flecha:focus-visible, .sm-hoy:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
-.sm-vistas { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+/* ── la barra de navegación (tr-barra del CRM): ‹ Hoy ›, el mes con la semana y, a la derecha, las vistas ── */
+.sm-cab { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-bottom: .75rem; }
+.sm-nav { display: inline-flex; align-items: center; gap: .3rem; }
+.sm-nav .ck-btn[aria-current="true"] { color: var(--ck-acc); }
+.sm-rango-t { min-width: 0; font-weight: 700; font-size: .95rem; color: var(--ck-text); }
+.sm-rango-t b { display: block; font-weight: 700; animation: sm-rango .4s var(--sm-curva); }
+.sm-rango-t small { display: block; color: var(--ck-muted); font-weight: 500; font-size: .78rem; font-variant-numeric: tabular-nums; }
+@keyframes sm-rango { from { opacity: 0; transform: translateX(8px); } }
+.sm-vistas { margin-left: auto; flex: 0 1 26rem; min-width: 0; max-width: 100%; }
 .sm-wrap { min-width: 0; max-width: 100%; }
 
 /* pantallas estrechas: las columnas de la semana se desplazan de lado */
 @media (max-width: 640px) {
   .sm-raiz { --sm-horas-w: 46px; --sm-hora: 46px; }
   .sm-hora-txt { right: 5px; font-size: .62rem; }
-  .sm-acciones { width: 100%; }
-  .sm-nav { flex: 1; justify-content: space-between; }
-  .sm-hoy { flex: 1; }
+  .sm-vistas { flex: 1 1 100%; margin-left: 0; }
   .sm-viewport { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
   .sm-viewport::-webkit-scrollbar { display: none; }
   .sm-viewport.is-trans { overflow: hidden; }
   .sm-raiz[data-n="7"] .sm-pagina { min-width: 760px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sm-ahora-punto::after, .sm-ev.is-entra, .sm-mes-txt, .sm-rango { animation: none; }
+  .sm-ahora-punto::after, .sm-ev.is-entra, .sm-rango-t b { animation: none; }
 }
