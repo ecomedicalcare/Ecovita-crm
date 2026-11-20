@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { APTITUD_EVAL, type FormEval } from '@ecovita/shared';
+import type { FormEval } from '@ecovita/shared';
 import { Boton, Icono, Modal, confirmar, toast } from '@/kit';
 import { usePad } from '../../../medicolegal/firma/usePad';
 import { ResumenHallazgos } from '../Hallazgos';
+import { Aptitud } from './Aptitud';
 import { Seccion, Texto } from '../Seccion';
 import type { Fe } from '../useFormEval';
 
@@ -30,7 +31,7 @@ function PadFirma({ abierto, cerrar, guardar }: { abierto: boolean; cerrar: () =
 
 export function Conclusion({ f, d }: { f: Fe; d: FormEval }) {
   const [pad, setPad] = useState(false);
-  const apt = f.txt('aptitud'), verApt = f.laboral || d.cfg.aptSiempre;
+  const verApt = f.laboral || d.cfg.aptSiempre;
   const firma = f.txt('firma_paciente_img'), firmaSrc = firma.startsWith('data:') ? firma : '';
   const borrarFirma = async () => {
     const r = await confirmar({ title: '¿Borrar la firma del paciente?', text: 'Tendrá que firmar de nuevo.', icon: 'warning', confirmButtonText: 'Sí, borrar', confirmButtonColor: '#dc2626' });
@@ -42,16 +43,7 @@ export function Conclusion({ f, d }: { f: Fe; d: FormEval }) {
       <ResumenHallazgos f={f} />
       <Texto f={f} c="observaciones_medicas" label="Observaciones médicas" ph="Conclusiones, diagnóstico, recomendaciones..." max={2000} area rows={4} />
       <Texto f={f} c="impresion_clinica" label="Impresión clínica" ph="Ej: Paciente clínicamente sano al momento de la evaluación." max={500} />
-      {verApt && <div className="ev-apt">
-        <div className="ev-apt__h"><Icono n="scale" /><div><b>Evaluación de aptitud laboral</b><small>Completar solo cuando la evaluación permita emitir una conclusión de aptitud para el puesto indicado.</small></div></div>
-        <div className="ev-apt__ops" role="radiogroup" aria-label="Aptitud laboral">
-          {[...APTITUD_EVAL, ['', 'Sin conclusión de aptitud', 'mute'] as const].map(([k, l, tono]) => (
-            <button key={k || 'nada'} type="button" role="radio" aria-checked={apt === k} className={`ev-apt__op ev-apt__op--${tono}${apt === k ? ' is-on' : ''}`}
-              disabled={f.ro} onClick={() => f.poner({ aptitud: k })}>{l}</button>))}
-        </div>
-        {(['apto_restricciones', 'pendiente', 'no_apto'].includes(apt) || f.txt('aptitud_restricciones')) &&
-          <Texto f={f} c="aptitud_restricciones" label="Restricciones, recomendaciones o estudios pendientes" max={1000} area />}
-      </div>}
+      {verApt && <Aptitud f={f} />}
       <div className="ev-decl">
         <div className="ev-decl__h"><Icono n="signature" /><div><b>Declaración del paciente</b>{f.laboral && <small>Incluye la autorización para entregar los resultados: una sola firma cubre las dos.</small>}</div></div>
         {f.laboral && <div className="ev-aut">

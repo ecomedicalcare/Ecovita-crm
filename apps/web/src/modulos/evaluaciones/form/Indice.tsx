@@ -52,7 +52,7 @@ export function Barra({ f, nuevo, ocupado, guardar, cancelar }: { f: Fe; nuevo: 
       <div className="ev-bar__acts">
         <Boton variante="ghost" onClick={cancelar}>Cancelar</Boton>
         <Boton variante="warn" icono="save" disabled={ocupado} onClick={() => guardar('borrador')}>Guardar borrador</Boton>
-        <Boton variante="ok" icono="circle-check" disabled={ocupado} onClick={() => guardar('finalizado')}>Finalizar</Boton>
+        <Boton variante="ok" icono="signature" disabled={ocupado} onClick={() => guardar('finalizado')}>Completar y firmar</Boton>
       </div>
     </div>
   );

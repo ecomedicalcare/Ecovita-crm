@@ -1,4 +1,5 @@
 import { conAuth } from '@/lib/auth/guard';
+import { guardarUmbrales, historial, reabrir } from '@/modulos/evaluaciones/firma';
 import { cie10Eval } from '@/modulos/evaluaciones/cie10';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
@@ -29,6 +30,7 @@ export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accio
     form: () => leerForm(q, Number(s.get('id')) || 0, Number(s.get('paciente_id')) || 0, s.get('modo') === 'editar'),
     firma_medico: () => firmaMedico(Number(s.get('id')) || 0),
     cie10: () => cie10Eval(s.get('q') ?? ''),
+    historial: () => historial(Number(s.get('id')) || 0, (s.get('sec') ?? '').replace(/[^a-z]/g, '').slice(0, 20)),
     linea_tiempo: () => lineaTiempo(Number(s.get('paciente_id')) || 0, Number(s.get('eval_id')) || 0),
   };
   // El archivo sale tal cual (no JSON), con sesión, permiso y bitácora; nunca por URL pública
@@ -56,6 +58,8 @@ export const POST = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { acci
     quitar_archivo: () => quitarArchivo(q, Number(i.id) || 0, p),
     extraer: () => extraerLocal(q, Number(i.id) || 0, p),
     extraer_ia: () => extraerIa(q, Number(i.id) || 0, p),
+    reabrir: () => reabrir(q, i, p),
+    umbrales: () => guardarUmbrales(q, i, p),
     ia_config: () => ponerIa(q, i.activa === true, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');

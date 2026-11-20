@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NEGABLES_EVAL, extraVacio, hallazgosAuto, type ExtraEval, type FormEval, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
+import { NEGABLES_EVAL, UMBRALES_EVAL, autoVigentes, extraVacio, hallazgosAuto, type ExtraEval, type FormEval, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
 import { avance } from './avance';
 
 /**
@@ -79,7 +79,10 @@ export function useFormEval(d: FormEval | undefined) {
   const prog = useMemo(() => avance(v, ex, motivo, laboral, medico, dias), [v, ex, motivo, laboral, medico, dias]);
   // Hallazgos automáticos (evaluacion-2c): se recalculan en vivo; el médico los confirma o descarta
   const sexo = d?.paciente.sexo ?? '';
-  const auto = useMemo(() => hallazgosAuto(v, ex, sexo, imc), [v, ex, sexo, imc]);
+  const umb = d?.cfg.umbrales ?? UMBRALES_EVAL;
+  // Firmada (solo lectura): se muestra la copia guardada al firmar, no se recalcula
+  const ro = !!d?.soloLectura;
+  const auto = useMemo(() => (ro ? [] : hallazgosAuto(v, ex, sexo, imc, umb)), [ro, v, ex, sexo, imc, umb]);
 
   useEffect(() => { // Al salir con cambios, el navegador pregunta
     if (!sucio) return;
@@ -88,14 +91,18 @@ export function useFormEval(d: FormEval | undefined) {
     return () => window.removeEventListener('beforeunload', aviso);
   }, [sucio]);
 
+  /** Al firmar, los hallazgos automáticos vigentes quedan guardados con la evaluación (copia fija para el PDF). */
+  const conCopia = (estado: 'borrador' | 'finalizado'): ExtraEval => estado === 'finalizado'
+    ? { ...ex, hallazgos: [...ex.hallazgos.filter((h) => h.origen !== 'auto'), ...autoVigentes(auto, ex.decisiones).filter((h) => !ex.hallazgos.some((m) => m.origen !== 'auto' && m.texto === h.texto)).map((h) => ({ seccion: h.seccion, texto: h.texto, severidad: h.severidad, origen: 'auto' as const }))].slice(0, 60) }
+    : { ...ex, hallazgos: ex.hallazgos.filter((h) => h.origen !== 'auto') };
   const pedido = (estado: 'borrador' | 'finalizado'): GuardarEval => ({
-    id: d?.id || undefined, paciente_id: d?.paciente.id ?? 0, estado, valores: v, extra: ex, motivo, peso_unidad: unidad, medico_firma_id: medico, empresa_id: empresa,
+    id: d?.id || undefined, paciente_id: d?.paciente.id ?? 0, estado, valores: v, extra: conCopia(estado), motivo, peso_unidad: unidad, medico_firma_id: medico, empresa_id: empresa,
     vigencia_dias: dias, actividad_fisica: txt('epi_actividad_fisica'), aptitud: txt('aptitud'), guardar_empresa: guardarEmp,
   });
   return {
     v, txt, si, poner, ex, ponerEx, motivo, setMotivo: conTocar(setMotivo), unidad, cambiarUnidad, medico, setMedico: conTocar(setMedico), empresa, setEmpresa: conTocar(setEmpresa),
     dias, setDias: conTocar(setDias), auto, guardarEmp, setGuardarEmp, sucio, setSucio, ant, ponerAnt, negarResto, vac, ponerVac, laboral, imc, prog, pedido,
-    ro: !!d?.soloLectura,
+    ro: !!d?.soloLectura, evalId: d?.id ?? 0, puedeConfig: !!d?.perm.config, umb,
   };
 }
 export type Fe = ReturnType<typeof useFormEval>;

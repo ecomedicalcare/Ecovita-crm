@@ -15,16 +15,42 @@ export interface HallazgoAuto {
 }
 type Valores = Record<string, string | number | boolean | null | undefined>;
 
-export const UMBRALES_EVAL = {
+export interface UmbralesEval {
+  pa_crisis: [number, number]; pa_e2: [number, number]; pa_e1: [number, number]; pa_elevada: [number, number]; pa_baja: [number, number];
+  imc_bajo: number; imc_sobrepeso: number; imc_obesidad: number; imc_obesidad2: number; imc_obesidad3: number;
+  fc_alta: number; fc_baja: number; temp_fiebre: number; spo2_baja: number; spo2_critica: number; vision_limite: string;
+}
+export const UMBRALES_EVAL: UmbralesEval = {
   pa_crisis: [180, 120], pa_e2: [160, 100], pa_e1: [140, 90], pa_elevada: [130, 80], pa_baja: [90, 60],
   imc_bajo: 18.5, imc_sobrepeso: 25, imc_obesidad: 30, imc_obesidad2: 35, imc_obesidad3: 40,
   fc_alta: 100, fc_baja: 60, temp_fiebre: 38, spo2_baja: 95, spo2_critica: 90, vision_limite: '20/40',
-} as const;
+};
+/** Los umbrales editables (Configuraciones › Evaluación médica): [clave, texto, unidad, mín, máx]. Las de presión son sistólica/diastólica. */
+export const CAMPOS_UMBRAL: readonly [keyof UmbralesEval, string, string, number, number][] = [
+  ['pa_elevada', 'Hipertensión grado 1 desde', 'mmHg', 60, 250], ['pa_e1', 'Hipertensión grado 2 desde', 'mmHg', 60, 250], ['pa_e2', 'Grado 2 severo desde', 'mmHg', 60, 260],
+  ['pa_crisis', 'Crisis hipertensiva desde', 'mmHg', 60, 300], ['pa_baja', 'Hipotensión por debajo de', 'mmHg', 40, 140],
+  ['imc_bajo', 'Bajo peso: IMC menor de', 'kg/m²', 10, 25], ['imc_sobrepeso', 'Sobrepeso desde', 'kg/m²', 20, 35], ['imc_obesidad', 'Obesidad I desde', 'kg/m²', 25, 40],
+  ['imc_obesidad2', 'Obesidad II desde', 'kg/m²', 30, 45], ['imc_obesidad3', 'Obesidad III desde', 'kg/m²', 35, 60],
+  ['fc_alta', 'Taquicardia: FC mayor de', 'lpm', 80, 160], ['fc_baja', 'Bradicardia: FC menor de', 'lpm', 30, 70], ['temp_fiebre', 'Fiebre desde', '°C', 37, 40],
+  ['spo2_baja', 'SatO₂ baja por debajo de', '%', 85, 99], ['spo2_critica', 'SatO₂ crítica por debajo de', '%', 70, 95], ['vision_limite', 'Agudeza visual alterada desde', 'Snellen', 0, 0],
+];
+/** Mezcla lo guardado con los valores de fábrica, dentro de su rango. */
+export function limpiarUmbrales(x: unknown): UmbralesEval {
+  const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>, out = { ...UMBRALES_EVAL } as Record<string, unknown>;
+  for (const [k, , , mn, mx] of CAMPOS_UMBRAL) {
+    const v = o[k], def = UMBRALES_EVAL[k];
+    if (k === 'vision_limite') { if (typeof v === 'string' && SNELLEN.indexOf(v) >= 2 && SNELLEN.indexOf(v) <= 8) out[k] = v; continue; }
+    const num = (y: unknown) => { const n = Number(y); return Number.isFinite(n) && n >= mn && n <= mx ? Math.round(n * 10) / 10 : null; };
+    if (Array.isArray(def)) { const a = Array.isArray(v) ? [num(v[0]), num(v[1])] : [null, null]; if (a[0] != null && a[1] != null) out[k] = a; }
+    else { const n = num(v); if (n != null) out[k] = n; }
+  }
+  return out as unknown as UmbralesEval;
+}
 
 const n = (x: unknown) => { const v = Number(x); return x != null && x !== '' && Number.isFinite(v) && v > 0 ? v : null; };
 const sev = (s: 'leve' | 'moderada' | 'severa' | null): SeveridadEval => s ?? 'leve';
 
-function signos(v: Valores, imc: number | null, U: typeof UMBRALES_EVAL): HallazgoAuto[] {
+function signos(v: Valores, imc: number | null, U: UmbralesEval): HallazgoAuto[] {
   const out: HallazgoAuto[] = [], s = n(v.sv_presion_sistolica), d = n(v.sv_presion_diastolica);
   const hta = v.ant_hipertension === true || v.ant_hipertension === 1;
   if (s && d) {
@@ -62,7 +88,7 @@ function signos(v: Valores, imc: number | null, U: typeof UMBRALES_EVAL): Hallaz
   return out;
 }
 
-function vision(ex: ExtraEval, U: typeof UMBRALES_EVAL): HallazgoAuto[] {
+function vision(ex: ExtraEval, U: UmbralesEval): HallazgoAuto[] {
   const v = ex.vision, out: HallazgoAuto[] = [], lim = SNELLEN.indexOf(U.vision_limite);
   const peor = (a: string, b: string) => Math.max(SNELLEN.indexOf(a), SNELLEN.indexOf(b));
   const sc = peor(v.od_sc, v.oi_sc), cc = peor(v.od_cc, v.oi_cc);

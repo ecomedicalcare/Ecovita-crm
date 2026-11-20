@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { SECCIONES_EVAL } from '@ecovita/shared';
 import { Boton, Icono, confirmar, fecha, iniciales, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { crm } from '../api';
 import { eliminarUno } from '../acciones';
-import { claveForm, guardar as guardarApi, leerForm } from './api';
-import { estadoSec } from './avance';
+import { claveForm, guardar as guardarApi, leerForm, reabrir as reabrirApi } from './api';
+import { ModalFirmar } from './ModalFirmar';
 import { Barra, Indice } from './Indice';
 import { Personales, Familiares, Medicamentos, Habitos, Epidemiologicos } from './secciones/Antecedentes';
 import { Cierre } from './secciones/Cierre';
@@ -28,6 +27,7 @@ import './form-2.css';
 import './form-3.css';
 import './form-4.css';
 import './form-5.css';
+import './form-6.css';
 
 /**
  * Formulario de la evaluación (evaluacion-medica.php): /evaluacion_medica/nueva?paciente_id=N, /evaluacion_medica/:id (ver)
@@ -42,18 +42,15 @@ export default function PaginaFormEval() {
   const f = useFormEval(d);
   const [ocupado, setOcupado] = useState(false);
 
-  const guardar = async (estado: 'borrador' | 'finalizado') => {
+  const [firmar, setFirmar] = useState(false);
+  const guardar = async (estado: 'borrador' | 'finalizado', firmando = false) => {
     if (!d || f.ro || ocupado) return;
-    if (estado === 'finalizado') {
-      const pend = SECCIONES_EVAL.filter(([s]) => ['is-empty', 'is-half'].includes(estadoSec(f.prog.sec[s], s)[0])).map(([, t]) => t).slice(0, 6);
-      const r = await confirmar({ title: '¿Finalizar evaluación?', icon: 'question', confirmButtonText: 'Sí, finalizar', confirmButtonColor: '#059669', cancelButtonText: 'Revisar antes',
-        html: `Quedará registrada como <b>Finalizada</b>, empezará a contar su vigencia y podrás descargar el PDF.${pend.length ? `<div class="ev-swal-pend"><b>Avance ${f.prog.pct}%.</b> Secciones incompletas:<br>${pend.join(' · ')}</div>` : ''}` });
-      if (!r.isConfirmed) return;
-    }
+    // «Completar y firmar» abre su modal (resumen + confirmación); desde ahí se llama con firmado = true
+    if (estado === 'finalizado' && !firmando) { setFirmar(true); return; }
     setOcupado(true);
     try {
       const r = await guardarApi(f.pedido(estado));
-      f.setSucio(false); toast('ok', r.msg);
+      f.setSucio(false); setFirmar(false); toast('ok', r.msg);
       if (!id || estado === 'finalizado') nav(`/evaluacion_medica/${r.id}${estado === 'borrador' ? '/editar' : ''}`, { replace: true }); else void recargar();
     } catch (e) { toast('error', (e as Error).message || 'No se pudo guardar.'); }
     finally { setOcupado(false); }
@@ -68,6 +65,14 @@ export default function PaginaFormEval() {
   if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const p = d.paciente, nombre = `${p.nombre} ${p.apellido}`.trim(), fin = d.estado === 'finalizado';
   const est = d.estado === 'finalizado' ? ['ok', 'circle-check', 'Finalizada'] : d.estado === 'borrador' ? ['warn', 'hourglass', 'Borrador'] : d.estado === 'anulado' ? ['danger', 'ban', 'Anulada'] : ['info', 'file-plus-2', 'Nueva'];
+  const reabrirla = async () => {
+    const r = await confirmar({ title: '¿Reabrir la evaluación firmada?', icon: 'warning', input: 'textarea', inputPlaceholder: 'Motivo de la corrección (queda en el historial)',
+      html: 'Vuelve a borrador para corregirla; la firma se anula y habrá que firmarla otra vez.', confirmButtonText: 'Reabrir',
+      inputValidator: (v: string) => (v.trim().length < 5 ? 'Escribe el motivo (al menos 5 caracteres).' : null) });
+    if (!r.isConfirmed) return;
+    try { toast('ok', (await reabrirApi(id, String(r.value))).msg); nav(`/evaluacion_medica/${id}/editar`, { replace: true }); void recargar(); }
+    catch (e) { toast('error', (e as Error).message); }
+  };
   const cancelar = async () => { if (f.sucio && !(await confirmar({ title: '¿Salir sin guardar?', text: 'Los cambios se perderán.', icon: 'warning', confirmButtonText: 'Salir' })).isConfirmed) return; f.setSucio(false); nav('/evaluacion_medica'); };
   return (
     <div className={`ck-page ev-page${f.ro ? ' is-ro' : ''}`} style={{ ['--ck-acc' as string]: '#2563eb', ['--ck-acc2' as string]: '#60a5fa' }}>
@@ -90,11 +95,12 @@ export default function PaginaFormEval() {
           {fin && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={crm.pdf(id)} target="_blank" rel="noopener"><Icono n="file-text" /> Ver PDF</a>}
           {fin && <a className="ck-btn ck-btn--soft ck-btn--sm" href={crm.pdf(id, true)} target="_blank" rel="noopener"><Icono n="file-down" /> Descargar PDF</a>}
           {fin && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={crm.notas(id)} target="_blank" rel="noopener"><Icono n="notebook-pen" /> Nota de evolución</a>}
-          {id > 0 && f.ro && d.perm.crear && d.estado !== 'anulado' && <Link className="ck-btn ck-btn--primary ck-btn--sm" to={`/evaluacion_medica/${id}/editar`}><Icono n="pencil" /> Editar evaluación</Link>}
+          {id > 0 && f.ro && d.perm.crear && d.estado === 'borrador' && <Link className="ck-btn ck-btn--primary ck-btn--sm" to={`/evaluacion_medica/${id}/editar`}><Icono n="pencil" /> Editar evaluación</Link>}
+          {id > 0 && fin && d.perm.crear && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrirla()}>Reabrir para corregir</Boton>}
           {id > 0 && d.perm.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarUno({ id, codigo: d.codigo }, false).then((ok) => ok && nav('/evaluacion_medica'))}>Eliminar</Boton>}
         </div>
       </section>
-      {f.ro && id > 0 && <div className="ev-banner"><Icono n="lock" /> {d.estado === 'anulado' ? 'Evaluación anulada: solo lectura.' : d.perm.crear ? 'Evaluación finalizada: se muestra en solo lectura. Usa «Editar evaluación» para corregirla.' : 'Solo lectura: no tienes permiso para editar evaluaciones.'}</div>}
+      {f.ro && id > 0 && <div className="ev-banner"><Icono n="lock" /> {d.estado === 'anulado' ? 'Evaluación anulada: solo lectura.' : fin ? `Evaluación firmada${d.firmado ? ` el ${d.firmado.en} por ${d.firmado.por}` : ''}: no se edita. Para corregirla, «Reabrir para corregir» (con su motivo).` : d.perm.crear ? 'Solo lectura. Usa «Editar evaluación» para corregirla.' : 'Solo lectura: no tienes permiso para editar evaluaciones.'}</div>}
       <div className="ev-layout">
         <Indice f={f} />
         <div className="ev-form">
@@ -104,6 +110,7 @@ export default function PaginaFormEval() {
         </div>
       </div>
       {!f.ro && <Barra f={f} nuevo={!id} ocupado={ocupado} guardar={(e) => void guardar(e)} cancelar={() => void cancelar()} />}
+      <ModalFirmar abierto={firmar} f={f} d={d} ocupado={ocupado} cerrar={() => setFirmar(false)} firmar={() => void guardar('finalizado', true)} />
     </div>
   );
 }
