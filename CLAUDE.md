@@ -1,7 +1,8 @@
 # Reglas para trabajar en este repo
 
 - **Sesión nueva u otra cuenta: lee primero `docs/traspaso.md`** (qué es, con qué está hecho, dónde quedamos y cómo
-  configurar Claude Code). Al cerrar cada ronda, actualiza su sección «Dónde quedamos».
+  configurar Claude Code). Al cerrar cada ronda, actualiza su sección «Dónde quedamos»; mientras trabajas, haz commit y
+  push seguido y mantén su sección «En curso» (el límite de uso puede cortar la sesión: solo sobrevive lo que está en GitHub).
 - Responde en español. Este repo (Ecovita-crm) es la migración a React + Next.js del CRM ECOMEDICC (PHP). La referencia
   del comportamiento actual es el repo `ecomedicalcare/carcopilator`: antes de migrar un módulo, lee su sección en
   `MAPA-CRM.md` y su código PHP/JS/CSS.
