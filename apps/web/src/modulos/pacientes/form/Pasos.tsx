@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ESTADOS_CIVILES, NACIONALIDADES, PARENTESCOS, TIPOS_SANGRE, cedulaValida } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { Boton, Icono } from '@/kit';
 import { Campo, Fichas, Paso, Segmento, Selector } from './Campos';
 import { edad, esMenor, mascaraCedula, mascaraTel, type Form } from './util';
 
@@ -18,10 +18,12 @@ export interface PropsPasos {
   conHc: boolean;
   nuevo: boolean;
   aviso: ReactNode;
+  /** Abre «Leer cédula o pasaporte» (lectura local, pacientes-5). */
+  onLeer: () => void;
 }
 const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-export function PasosIdentidad({ f, poner, hecho, aviso }: PropsPasos) {
+export function PasosIdentidad({ f, poner, hecho, aviso, onLeer }: PropsPasos) {
   const e = edad(f.fechaNacimiento);
   const menor = esMenor(f);
   const ok = cedulaValida(f.cedula);
@@ -43,7 +45,8 @@ export function PasosIdentidad({ f, poner, hecho, aviso }: PropsPasos) {
         </div>
       </Paso>
 
-      <Paso id="documento" n={2} titulo="Documento" sub="Cédula, pasaporte o «Sin documento»." hecho={hecho.documento}>
+      <Paso id="documento" n={2} titulo="Documento" sub="Cédula, pasaporte o «Sin documento»." hecho={hecho.documento}
+        extra={f.docTipo === 'ninguno' ? undefined : <Boton tamano="sm" icono="scan-text" onClick={onLeer}>Leer documento</Boton>}>
         <Segmento nombre="Tipo de documento" clase="pf-seg--doc" valor={f.docTipo} poner={(v) => poner('docTipo', v as Form['docTipo'])}
           opciones={[['cedula', 'id-card', 'Cédula'], ['pasaporte', 'book-open', 'Pasaporte'], ['ninguno', 'file-x', 'Sin documento']]} />
         {f.docTipo === 'cedula' && (
@@ -97,8 +100,12 @@ export function PasosResto({ f, poner, hecho, empresas, seguros, conHc, nuevo }:
 
       {empresas.length > 0 && (
         <Paso id="empresa" ico="building-2" titulo="Empresa" sub="Solo si viene por salud ocupacional." clase="pf-step--slim">
-          <Selector id="f_emp" label="Empleador actual" valor={String(f.empresaId ?? '')} poner={(v) => poner('empresaId', v ? Number(v) : null)}
-            opciones={[['', '— Sin empresa —'], ...empresas.map((e) => [String(e.id), e.nombre] as [string, string])]} />
+          <div className="pf-grid">
+            <Selector id="f_emp" label="Empleador actual" valor={String(f.empresaId ?? '')} poner={(v) => poner('empresaId', v ? Number(v) : null)} completo
+              opciones={[['', '— Sin empresa —'], ...empresas.map((e) => [String(e.id), e.nombre] as [string, string])]} />
+            {f.empresaId && <Campo id="f_cargo" label="Cargo" valor={f.cargo} poner={(v) => poner('cargo', v)} max={100} />}
+            {f.empresaId && <Campo id="f_area" label="Área" valor={f.area} poner={(v) => poner('area', v)} max={100} />}
+          </div>
         </Paso>
       )}
 

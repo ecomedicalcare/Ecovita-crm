@@ -16,6 +16,7 @@
 | Endpoints | `apps/api/src/app/api/pacientes/` — `GET /` · `stats` · `pulso` · `opciones` · `exportar` · `[id]/rapido` · `POST [id]/desactivar` · `POST papelera` |
 | Pantalla | `apps/web/src/modulos/pacientes/` — `PaginaPacientes`, `Pulso`, `Analisis` (Chart.js), `Filtros`, `ListaPacientes`, `FilaPaciente`, `VistaRapida` |
 | Carnet y ZIP (pacientes-4) | Tipos `packages/shared/src/pacientes-impresion.ts` · servicio `apps/api/src/modulos/pacientes/impresion/` (`centro`, `carnet`, `hc-datos`, `hc`, `hc-catalogos`) · `GET /api/pacientes/carnet?ids=` · `POST /api/pacientes/hc-masivo` · web `modulos/pacientes/carnet/` (página fuera del marco) y `modulos/pacientes/hc-zip/` (PDF, ZIP y ventana de avance) |
+| Alta en 3 pasos y lectura (pacientes-5) | Reglas `packages/shared/src/lector-documento.ts`, `lector-mrz.ts`, `lector-cedula.ts` · web `modulos/pacientes/form/alta/` (`useAsistenteAlta`, `PasoDatos`) y `modulos/pacientes/lector/` (`LectorDocumento`, `Recorte`, `Camara`, `ModalLector`, `imagen`, `leer`, `motor`) · motor OCR copiado a `apps/web/public/ocr/` por `tools/copiar-ocr.mjs` · migración `sql/pg/029-pacientes-cargo-area.sql` · estilos `pacientes-lector.css` |
 | Estilos | `apps/web/src/kit/estilos/ecovita/pacientes*.css` (acento de la paleta de Personalizar) · `pacientes-carnet.css` |
 
 ## Lista de paridad
@@ -45,6 +46,29 @@
   vigencia, copiar enlace QR), Indicaciones (`puede_ver_indicaciones`), PACS Imágenes, Facturación y Doc. legales
   (`puede_ver_documentos_legales`), con conteos y avisos. Todos los «Abrir expediente» llevan aquí.
 
+### Alta en 3 pasos y lectura de cédula / pasaporte (pacientes-5, decisión de Carlos del 18-nov-2026)
+No existe en el CRM PHP (viene de la grabación del registro de otro sistema; ver `evaluacion_medica-ampliacion.md`).
+- [x] «Nuevo paciente › Crear nuevo» en 3 pasos: **Empresa** (opcional; sin empresas registradas empieza en Documento) →
+  **Documento** → **Datos**, con indicador de pasos y Atrás. «Buscar existente» sigue igual.
+- [x] Documento: Cédula / Pasaporte (`Alternar`); subir foto o PDF (arrastrar o elegir; del PDF se toma la primera página),
+  **cámara** del celular con marco guía y **disparo automático** cuando la imagen está nítida y quieta (también a mano), e
+  «Ingresar datos manualmente».
+- [x] «Ajusta el recorte del documento»: marco con el **aspecto fijo** del documento (cédula ID-1 85,6 × 54 mm; hoja de
+  datos del pasaporte 125 × 88 mm), se arrastra y se ajusta por las esquinas con el dedo o el mouse, flechas y + / − con el
+  teclado, «Girar»; Cancelar / Continuar; «Cargando imagen…» y la fase de lectura.
+- [x] Lectura **local** (la imagen no sale del navegador ni se guarda): pasaporte → **MRZ** con sus dígitos de control
+  (7-3-1) y corrección de letras/números confundidos; cédula → **código de barras** del reverso con ZXing (*formato por
+  confirmar con cédulas reales*) y de respaldo **OCR** del frente (gris, contraste, umbral de Otsu; Tesseract en español) con
+  el número validado con el **dígito verificador de la JCE**, fechas reales y edad lógica, y nombres corregidos con una lista
+  de nombres y apellidos frecuentes. El motor (~6 MB) se descarga una vez y solo al usarlo, servido desde Ecognia.
+- [x] Datos: cédula o pasaporte, sexo, nombre, apellido, nacimiento, nacionalidad, teléfono, correo, **cargo** y **área**
+  (solo con empresa; columnas nuevas, migración 029), dirección → «Registrar paciente». Lo dudoso sale marcado «Verifica»
+  hasta que se toca; avisos (documento vencido, dígito que no cuadra); aviso de duplicados en vivo.
+- [x] Formulario completo: botón **«Leer documento»** en el paso Documento (mismo lector en un modal) y cargo / área en el
+  paso Empresa (también al editar).
+- [x] La evaluación médica nueva toma el cargo y el área del paciente como «Puesto» y «Departamento».
+- [ ] Calibrar zonas y código de barras con las fotos reales que enviará Carlos (`docs/pendientes-produccion.md`).
+
 ### PDF y documentos
 - [x] Carnet (`pacientes-carnet.php`) → `/pacientes/carnet?ids=…` *(pacientes-4)*: tarjeta CR80 (85,6 × 54 mm) frente y dorso, color por sexo, foto o iniciales, código, documento, nacimiento y edad, seguro, sangre, menor de edad, 2 etiquetas, QR al expediente, dorso con centro, tutor o contacto, firma y fecha; `&print=1` imprime solo. Se abre en otra pestaña, fuera del marco. **Nuevo:** varios carnets a la vez desde la selección de la lista (botón «Carnets»).
 - [x] PDF masivo (`pacientes-pdf-masivo.php`) → «Exportar HC» (seleccionados) y «HC (ZIP)» (filtro actual), hasta 100, con `puede_ver_historia_clinica` *(pacientes-4)*: un PDF por paciente con HC, `_manifiesto.txt` (exportados, sin HC, errores) y `_errores.txt`, y registro `exportar_zip` en la bitácora. `POST /api/pacientes/hc-masivo` lee los datos en lote; el PDF (pdfmake) y el ZIP (fflate) se arman en el navegador con barra de avance y se pueden cancelar.
@@ -60,6 +84,12 @@
 - En el alta, los datos clínicos generales (sangre, seguro, ocupación) se piden al crear la historia clínica: en el CRM el formulario los mostraba pero no los guardaba si aún no había HC.
 - Lo que aún no está migrado (HC, evaluación, agendar, certificados, facturación y la papelera general) abre la pantalla del CRM en otra pestaña hasta su ronda.
 - La sección «Análisis» se puede plegar (se recuerda).
+
+### Correcciones de pacientes-5
+- **Kit:** en pantallas chicas, un `ck-select` dentro de un `ck-field` medía 140 px de alto (la base `flex: 1 1 140px`
+  pensada para las barras de filtros se aplicaba en la columna del campo). Se corrigió en el kit solo para los campos
+  apilados (`06-ck-animaciones-goo.css`); las barras de filtros quedan igual. Mejora todos los formularios en celular.
+- El selector «Buscar existente / Crear nuevo» se salía del modal a 240–320 px: ahora ocupa el ancho.
 
 ### Correcciones de pacientes-4 (no se replican los errores del CRM)
 - **ZIP de HC:** el CRM leía columnas que no existen (`nombre_alergia`, `hipertension`… en otra tabla): las alergias y antecedentes salían vacíos. Incluía borradores y consultas borradas, y la búsqueda del filtro solo miraba nombre y cédula. Ahora cada PDF tiene **el mismo contenido que el PDF de la historia clínica** (`hc-exportar-pdf.php`): identificación, alertas, antecedentes, medicación activa, lista de problemas, vacunas y solo las consultas **cerradas** con signos, diagnóstico, medicamentos y adendas; nunca notas privadas. El filtro del ZIP es **el mismo de la lista** (búsqueda, chip, sexo, edad, seguro, empresa, fechas y orden).

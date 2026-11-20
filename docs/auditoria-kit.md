@@ -49,11 +49,11 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 70 usos
 - ⚠ **Apilado**: sin ck-apilado: agenda/PaginaAgenda.tsx
 - ✓ **Scroll**: 7 hoja(s) con scroll cuidado
-- ✓ **Colores**: 120 usos del acento · 27 colores fijos en TSX
-- ✓ **Responsive**: 5 @container · 60 @media
+- ✓ **Colores**: 121 usos del acento · 27 colores fijos en TSX
+- ✓ **Responsive**: 5 @container · 61 @media
 - ✓ **Estados**: 12
-- ✓ **Íconos**: 95 Icono · 2 <svg> propios
-- ✓ **Oscuro**: 350 variables del kit · 2 reglas de oscuro
+- ✓ **Íconos**: 95 Icono · 4 <svg> propios
+- ✓ **Oscuro**: 351 variables del kit · 3 reglas de oscuro
 
 ### certificados — 92%
 
@@ -88,17 +88,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### evaluaciones — 83%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 115 del kit · 38 <button> propios
+- ✓ **Botones**: 123 del kit · 39 <button> propios
 - ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 61 usos
+- ✓ **Modales**: 74 usos
 - ⚠ **Apilado**: sin ck-apilado: evaluaciones/form/PaginaFormEval.tsx
-- ✓ **Scroll**: 2 hoja(s) con scroll cuidado
-- ✓ **Colores**: 79 usos del acento · 97 colores fijos en TSX
-- ✓ **Responsive**: 10 @container · 22 @media
-- ✓ **Estados**: 28
-- ✓ **Íconos**: 151 Icono · 1 <svg> propios
-- ✓ **Oscuro**: 336 variables del kit · 33 reglas de oscuro
+- ✓ **Scroll**: 3 hoja(s) con scroll cuidado
+- ✓ **Colores**: 86 usos del acento · 100 colores fijos en TSX
+- ✓ **Responsive**: 10 @container · 23 @media
+- ✓ **Estados**: 35
+- ✓ **Íconos**: 165 Icono · 1 <svg> propios
+- ✓ **Oscuro**: 362 variables del kit · 33 reglas de oscuro
 
 ### historia — 83%
 
@@ -163,17 +163,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### pacientes — 83%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 55 del kit · 24 <button> propios
+- ✓ **Botones**: 67 del kit · 24 <button> propios
 - ✓ **Listas**: 3 listas del kit
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 33 usos
+- ✓ **Modales**: 39 usos
 - ⚠ **Apilado**: sin ck-apilado: pacientes/PaginaPacientes.tsx, pacientes/form/PaginaFormPaciente.tsx
 - ⚠ **Scroll**: barra nativa posible en pacientes-alta.css
-- ✓ **Colores**: 133 usos del acento · 59 colores fijos en TSX
-- ✓ **Responsive**: 1 @container · 47 @media
+- ✓ **Colores**: 147 usos del acento · 59 colores fijos en TSX
+- ✓ **Responsive**: 1 @container · 53 @media
 - ✓ **Estados**: 13
-- ✓ **Íconos**: 136 Icono · 2 <svg> propios
-- ✓ **Oscuro**: 420 variables del kit · 39 reglas de oscuro
+- ✓ **Íconos**: 147 Icono · 2 <svg> propios
+- ✓ **Oscuro**: 451 variables del kit · 42 reglas de oscuro
 
 ### perfil — 90%
 

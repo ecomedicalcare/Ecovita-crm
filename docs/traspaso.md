@@ -17,7 +17,7 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 | Lenguaje | **TypeScript** en todo (Node ≥ 20.9) | monorepo npm workspaces |
 | Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. CSS propio del **kit** (sin Tailwind ni librerías de componentes) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
 | API (backend) | **Next.js 15** solo como API (route handlers `app/api/<modulo>/[accion]/route.ts`), JWT con `jose` (access en memoria + refresh en cookie httpOnly), `zod`, `nodemailer`, `bcryptjs` (hash compatible con PHP) | `apps/api/` · lógica en `apps/api/src/modulos/<clave>/` |
-| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **028**) · plan en `docs/postgres/plan.md` |
+| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **029**) · plan en `docs/postgres/plan.md` |
 | Compartido | Tipos, catálogos y reglas que usan la web y la API | `packages/shared/src/` (compilar con `npm run build -w packages/shared`) |
 | PDF / impresos | HTML en el navegador → hojas paginadas (iguales a los mPDF del CRM, tamaño de papel configurable) | en cada módulo (`pdf/`) |
 | Publicación | Un solo sitio **iisnode** en SmarterASP (IIS) sirve API y web; al fusionar a `main` se despliega solo | `docs/despliegue-smarterasp.md` · `tools/empaquetar-smarterasp.sh` |
@@ -66,18 +66,22 @@ secretos + build. Debe pasar antes de cada commit.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
 ## 6. Dónde quedamos (20-nov-2026)
-- **Hecho y fusionado hasta el PR #86:** kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos,
+- **Hecho y fusionado hasta el PR #87:** kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos,
   Historia clínica, Agenda 1–4a + Lista + Cierre de caja en modal con sello «VALIDADO», Tareas, Certificados,
   Recetas y Órdenes, Vademécum, Médico-legales, Plantillas y **Evaluación médica completa** (evaluacion-1 a 4: lista,
   formulario, pruebas, hallazgos, CIE-10, aptitud, firma, PDF/QR, correo, WhatsApp, empresas, ZIP, Agenda → «Solicitada» y
   firmada → prellena la historia clínica). Estado por módulo: `docs/modulos/README.md`.
-- **Siguiente:** **pacientes-5** — nuevo paciente en 3 pasos (Empresa → Documento → Datos) con lectura de cédula/pasaporte
-  (recortar → OCR → verificar). Detalle en `docs/modulos/evaluacion_medica-ampliacion.md` («registro del paciente»).
-- **Después:** Salud Ocupacional / Empresas y Reporte de salud (incluido el adjunto «Reporte de Salud»), Notas de
+- **pacientes-5 (rama `claude/festive-hopper-80haki`, PR pendiente):** nuevo paciente en 3 pasos (Empresa → Documento → Datos) con lectura **local**
+  de cédula y pasaporte (subir foto/PDF o cámara → recorte con aspecto fijo → MRZ / código de barras / OCR → verificar),
+  «Leer documento» en el formulario completo, cargo y área (migración **029**) que la evaluación toma como puesto y
+  departamento. Motor OCR en `apps/web/public/ocr/` (lo copia `tools/copiar-ocr.mjs`, no va al repo). Falta **calibrar con
+  documentos reales** de Carlos (ficha `docs/modulos/pacientes.md`).
+- **Siguiente:** Salud Ocupacional / Empresas y Reporte de salud.
+- **Después:** Reporte de salud (incluido el adjunto «Reporte de Salud»), Notas de
   evolución, PACS, Finanzas rehecha (`docs/plan-modulos-nuevos.md`), Configuraciones, y al final Eco IA y Communication Hub.
 - **Pendientes abiertos:** auditoría de seguridad (resto: dependencias, health, SameSite, contadores en BD, saneo, logs,
   refresh atómico, límites de cuerpo) en `docs/seguridad.md`; producción (`.env`, APP_URL del QR, firmas/sello en PDF, CSP
-  con captcha, migraciones hasta la 028) en `docs/pendientes-produccion.md`.
+  con captcha, migraciones hasta la 029) en `docs/pendientes-produccion.md`.
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.

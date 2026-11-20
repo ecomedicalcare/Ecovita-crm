@@ -12,11 +12,13 @@ const config: NextConfig = {
   // Cabeceras de seguridad en toda la app (auditoría H-04). Scripts solo propios + reCAPTCHA/Turnstile del login: sin
   // JavaScript en línea (los documentos que se abren aparte conectan sus botones con lib/ventanaDoc.ts). Estilos en línea
   // sí (React y los PDF los usan). Imágenes: las del CRM PHP (logos, fotos, firmas) mientras convivan.
+  // 'wasm-unsafe-eval' solo permite compilar WebAssembly (no eval de JS): lo necesita la lectura local de cédula y
+  // pasaporte (Tesseract y ZXing, servidos desde /ocr y el propio bundle). La cámara, solo para este sitio (pacientes-5).
   async headers() {
     const crm = (process.env.CRM_PUBLICO_URL || 'https://ecomedicc.do').replace(/\/$/, '');
     const csp = [
       "default-src 'self'",
-      "script-src 'self' https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com",
+      "script-src 'self' 'wasm-unsafe-eval' https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
@@ -38,7 +40,7 @@ const config: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), payment=(), usb=(), geolocation=(self)' },
         ],
       },
     ];
