@@ -105,7 +105,7 @@ export const SECCIONES_EVAL: readonly [string, string, string][] = [
   ['medicamentos', 'Medicamentos actuales', 'pill'], ['habitos', 'Hábitos y actividad física', 'cigarette'], ['epi', 'Epidemiológicos', 'bug'],
   ['laborales', 'Antecedentes laborales', 'hard-hat'], ['vacunas', 'Vacunación', 'syringe'], ['signos', 'Signos vitales', 'activity'],
   ['antropo', 'Antropometría e IMC', 'scale'], ['examen', 'Examen físico', 'stethoscope'], ['vision', 'Agudeza visual', 'eye'], ['audio', 'Audiometría', 'ear'], ['espiro', 'Espirometría', 'wind'],
-  ['estudios', 'Estudios complementarios', 'flask-conical'], ['obs', 'Conclusión y declaración', 'pen-line'], ['cierre', 'Médico, empresa y vigencia', 'badge-check'],
+  ['estudios', 'Estudios complementarios', 'flask-conical'], ['diagnostico', 'Diagnósticos y post-evaluación', 'clipboard-check'], ['obs', 'Conclusión y declaración', 'pen-line'], ['cierre', 'Médico, empresa y vigencia', 'badge-check'],
 ];
 
 /** Textos de siempre (Configuraciones › Evaluación médica los cambia), con {clinica}, {paciente} y {empresa}. */

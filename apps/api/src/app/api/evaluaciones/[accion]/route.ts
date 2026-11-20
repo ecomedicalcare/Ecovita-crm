@@ -1,4 +1,5 @@
 import { conAuth } from '@/lib/auth/guard';
+import { cie10Eval } from '@/modulos/evaluaciones/cie10';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import type { Quien } from '@/modulos/evaluaciones/comun';
@@ -27,6 +28,7 @@ export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accio
     pacientes: () => pacientes(s.get('q') ?? ''),
     form: () => leerForm(q, Number(s.get('id')) || 0, Number(s.get('paciente_id')) || 0, s.get('modo') === 'editar'),
     firma_medico: () => firmaMedico(Number(s.get('id')) || 0),
+    cie10: () => cie10Eval(s.get('q') ?? ''),
     linea_tiempo: () => lineaTiempo(Number(s.get('paciente_id')) || 0, Number(s.get('eval_id')) || 0),
   };
   // El archivo sale tal cual (no JSON), con sesión, permiso y bitácora; nunca por URL pública

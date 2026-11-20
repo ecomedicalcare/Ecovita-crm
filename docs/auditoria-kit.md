@@ -88,17 +88,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### evaluaciones — 83%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 100 del kit · 31 <button> propios
+- ✓ **Botones**: 109 del kit · 34 <button> propios
 - ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 45 usos
+- ✓ **Modales**: 49 usos
 - ⚠ **Apilado**: sin ck-apilado: evaluaciones/form/PaginaFormEval.tsx
 - ✓ **Scroll**: 2 hoja(s) con scroll cuidado
-- ✓ **Colores**: 68 usos del acento · 39 colores fijos en TSX
-- ✓ **Responsive**: 10 @container · 19 @media
+- ✓ **Colores**: 74 usos del acento · 39 colores fijos en TSX
+- ✓ **Responsive**: 10 @container · 20 @media
 - ✓ **Estados**: 25
-- ✓ **Íconos**: 137 Icono · 1 <svg> propios
-- ✓ **Oscuro**: 296 variables del kit · 33 reglas de oscuro
+- ✓ **Íconos**: 147 Icono · 1 <svg> propios
+- ✓ **Oscuro**: 313 variables del kit · 33 reglas de oscuro
 
 ### historia — 83%
 

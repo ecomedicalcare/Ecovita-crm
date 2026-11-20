@@ -28,3 +28,6 @@ export const extraer = (id: number, ia: boolean) => api<Extraido>(`${B}${ia ? 'e
 export const CLAVE_IA = `${B}ia_estado`;
 export const estadoIa = () => api<EstadoIaEval>(CLAVE_IA, { cache: 'no-store' });
 export const ponerIa = (activa: boolean) => api<EstadoIaEval>(`${B}ia_config`, { method: 'POST', body: JSON.stringify({ activa }) });
+
+/** Buscador CIE-10 (evaluacion-2c): los del motor de hallazgos y el catálogo de Historia clínica. */
+export const buscarCie10 = (q: string) => api<{ rows: { codigo: string; nombre: string }[] }>(`${B}cie10?q=${encodeURIComponent(q)}`).then((r) => r.rows);

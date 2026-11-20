@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ESPECIALIDADES_REF, SECCIONES_EVAL, SEVERIDADES_EVAL, type SeveridadEval } from '@ecovita/shared';
 import { Alternar, Boton, BotonIcono, Icono, Modal, toast } from '@/kit';
+import { FilaAuto } from './Auto';
 import type { Fe } from './useFormEval';
 
 /**
@@ -16,11 +17,14 @@ export function Hallazgos({ f, sec, sugerencias = [] }: { f: Fe; sec: string; su
   const [modal, setModal] = useState<'hallazgo' | 'referido' | null>(null);
   const hs = f.ex.hallazgos.map((h, i) => [h, i] as const).filter(([h]) => h.seccion === sec);
   const rs = f.ex.referidos.map((r, i) => [r, i] as const).filter(([r]) => r.seccion === sec);
-  const sug = f.ro ? [] : sugerencias.filter(([t]) => !f.ex.hallazgos.some((h) => h.texto === t));
-  if (f.ro && !hs.length && !rs.length) return null;
+  const auto = f.auto.filter((h) => h.seccion === sec);
+  // Si el motor ya detectó algo en la sección, sus sugerencias de un toque sobran (el motor las trae con su CIE-10)
+  const sug = f.ro || auto.length ? [] : sugerencias.filter(([t]) => !f.ex.hallazgos.some((h) => h.texto === t));
+  if (f.ro && !hs.length && !rs.length && !auto.length) return null;
   const agregar = (texto: string, severidad: SeveridadEval) => f.ponerEx('hallazgos', [...f.ex.hallazgos, { seccion: sec, texto, severidad, origen: 'medico' }]);
   return (
     <div className="ev-hz">
+      {auto.length > 0 && <ul className="ev-hz__l ev-auto__l">{auto.map((h) => <FilaAuto key={h.clave} f={f} h={h} />)}</ul>}
       {(hs.length > 0 || rs.length > 0) && <ul className="ev-hz__l">
         {hs.map(([h, i]) => <li key={`h${i}`} className={`ev-hz__i is-${h.severidad}`}><span className={`ck-tag ck-tag--${SEV[h.severidad][1]}`}>{SEV[h.severidad][0]}</span>
           <span className="ev-hz__t">{h.texto}</span>

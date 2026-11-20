@@ -129,6 +129,25 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
   confirmación diciendo qué se envía (solo el documento), tope diario `eval_ia_tope_dia` (50) y bitácora con proveedor y modelo.
 - El panel de historia ya no abre el visor del CRM: «Ver estudios» lleva a la evaluación.
 
+## evaluacion-2c · parte 1: hallazgos automáticos, diagnósticos CIE-10 y post-evaluación (hecho)
+- **Motor de hallazgos** (`packages/shared/src/evaluacion-motor.ts`): lee en vivo los signos vitales (misma clasificación
+  que el semáforo de la sección: grado 1 ≥130/80, grado 2 ≥140/90, crisis ≥180/120), el IMC, la visión (con y sin
+  corrección, colores), la audiometría, la espirometría, los laboratorios, los rayos X y los antecedentes de HTA y diabetes.
+  Cada hallazgo trae severidad, CIE-10, recomendación, estudio y especialista sugeridos. Umbrales en `UMBRALES_EVAL`
+  (se harán editables en la parte 2).
+- En **cada sección** aparecen sus hallazgos automáticos («Detectado automáticamente · sin verificar») con **Confirmar /
+  Descartar**; la decisión queda como traza (`decisiones`). Si el motor ya detectó algo, sobran las sugerencias de un toque.
+- **Sección nueva 19 «Diagnósticos y post-evaluación»:** todos los hallazgos automáticos; diagnósticos **CIE-10 sugeridos**
+  («Sin verificar», con el hallazgo que los origina) para confirmar o descartar (los descartados se pueden volver a
+  sugerir); buscador CIE-10 por código o nombre (los del motor más el catálogo y lo usado en Historia clínica) o texto
+  libre. **Post-evaluación:** recomendaciones, alertas críticas y estudios complementarios, con «Generar automáticamente»
+  (suma, nunca borra lo escrito) y edición punto por punto.
+- Base: migración **025** (`diagnosticos`, `post`, `decisiones` en jsonb); `limpiarDiagEval` es su única entrada.
+  API `cie10` (permiso de ver evaluaciones).
+- Corregido al pasar: la cabecera de Agudeza visual ya no se corta a 320 px.
+- Parte 2 (pendiente): aptitud sugerida por severidad + decisión del médico en 2 pasos, «Completar y firmar» (con
+  instantánea de los hallazgos automáticos al firmar), reglas y umbrales editables en Configuraciones e historial por sección.
+
 ## Ajustes de Carlos (19-nov-2026)
 - Corregido: abrir el módulo desde el menú mostraba «Paciente no encontrado» (el menú tomaba la ruta `/nueva`; ahora usa
   la principal del módulo, `marco/catalogo.ts`).
@@ -143,4 +162,4 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Ningún JavaScript en línea en el PDF
 
 ## Avance
-- [x] evaluacion-1 · [~] evaluacion-2 (2a, 2a bis y 2b hechos; 2c en el plan de ampliación) · [ ] evaluacion-3
+- [x] evaluacion-1 · [~] evaluacion-2 (2a, 2a bis, 2b y 2c parte 1 hechos; 2c parte 2 pendiente) · [ ] evaluacion-3

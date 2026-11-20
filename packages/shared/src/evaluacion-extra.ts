@@ -15,6 +15,8 @@ export interface ExtraEval {
   quirurgicos: { ninguno: boolean; lista: CirugiaEval[] }; alergias: { ninguna: boolean; lista: AlergiaEval[] };
   laborales: LaboralesEval; vision: VisionEval; hallazgos: HallazgoEval[]; referidos: ReferidoEval[]; talla_unidad: 'cm' | 'ft';
   pruebas: PruebasEval;
+  /** evaluacion-2c: diagnósticos CIE-10, post-evaluación y decisiones del médico sobre lo sugerido (evaluacion-diag.ts). */
+  diagnosticos: DiagnosticoEval[]; post: PostEval; decisiones: DecisionesEval;
 }
 
 export const SEVERIDADES_EVAL: readonly [SeveridadEval, string, 'info' | 'warn' | 'danger'][] = [
@@ -44,10 +46,12 @@ export const extraVacio = (): ExtraEval => ({
   quirurgicos: { ninguno: false, lista: [] }, alergias: { ninguna: false, lista: [] },
   laborales: { puestos: [], primer_empleo: false, accidentes: '', accidentes_desc: '' },
   vision: { od_sc: '', oi_sc: '', od_cc: '', oi_cc: '', lentes: '', colores: '', obs: '' }, hallazgos: [], referidos: [], talla_unidad: 'cm', pruebas: pruebasVacias(),
+  diagnosticos: [], post: postVacio(), decisiones: {},
 });
 
 import { SEVERIDADES, TIPOS_ALERGIA } from './historia.js';
 import { limpiarPruebasEval, pruebasVacias, type PruebasEval } from './evaluacion-pruebas.js';
+import { limpiarDiagEval, postVacio, type DecisionesEval, type DiagnosticoEval, type PostEval } from './evaluacion-diag.js';
 
 type O = Record<string, unknown>;
 const obj = (x: unknown): O => (x && typeof x === 'object' && !Array.isArray(x) ? (x as O) : {});
@@ -77,7 +81,7 @@ export function limpiarExtraEval(x: unknown): ExtraEval {
       origen: de<'medico' | 'auto'>(h.origen, ['medico', 'auto'], 'medico') })).filter((h) => h.texto).slice(0, 60),
     referidos: arr(e.referidos).map((r) => ({ seccion: de(r.seccion, SECS, 'examen'), especialidad: t(r.especialidad, 80), motivo: t(r.motivo, 300) }))
       .filter((r) => r.especialidad).slice(0, 30),
-    talla_unidad: e.talla_unidad === 'ft' ? 'ft' : 'cm', pruebas: limpiarPruebasEval(e.pruebas),
+    talla_unidad: e.talla_unidad === 'ft' ? 'ft' : 'cm', pruebas: limpiarPruebasEval(e.pruebas), ...limpiarDiagEval(e),
   };
 }
 /** Antecedentes personales que ahora se llevan como lista (sección Quirúrgicos y alergias); el guardado los sigue llenando. */
@@ -85,4 +89,4 @@ export const ANT_EN_LISTA = ['ant_cirugias', 'ant_alergias_med'] as const;
 export const textoCirugias = (l: CirugiaEval[]) => l.map((c) => `${c.procedimiento}${c.anio ? ` (${c.anio})` : ''}`).join('; ').slice(0, 255);
 export const textoAlergias = (l: AlergiaEval[]) => l.map((c) => `${c.agente}${c.reaccion ? `: ${c.reaccion}` : ''}`).join('; ').slice(0, 255);
 /** Columnas jsonb de clinico.evaluaciones ↔ partes de ExtraEval. */
-export const COLS_EXTRA_EVAL = ['quirurgicos', 'alergias', 'laborales', 'vision', 'hallazgos', 'referidos', 'pruebas'] as const;
+export const COLS_EXTRA_EVAL = ['quirurgicos', 'alergias', 'laborales', 'vision', 'hallazgos', 'referidos', 'pruebas', 'diagnosticos', 'post', 'decisiones'] as const;

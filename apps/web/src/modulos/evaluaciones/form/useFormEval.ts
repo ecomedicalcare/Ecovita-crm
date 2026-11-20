@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NEGABLES_EVAL, extraVacio, type ExtraEval, type FormEval, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
+import { NEGABLES_EVAL, extraVacio, hallazgosAuto, type ExtraEval, type FormEval, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
 import { avance } from './avance';
 
 /**
@@ -77,6 +77,9 @@ export function useFormEval(d: FormEval | undefined) {
   const pesoKg = (Number(v.sv_peso) || 0) / (unidad === 'lbs' ? LBS : 1);
   const imc = pesoKg > 0 && Number(v.sv_talla) > 0 ? pesoKg / (Number(v.sv_talla) / 100) ** 2 : null;
   const prog = useMemo(() => avance(v, ex, motivo, laboral, medico, dias), [v, ex, motivo, laboral, medico, dias]);
+  // Hallazgos automáticos (evaluacion-2c): se recalculan en vivo; el médico los confirma o descarta
+  const sexo = d?.paciente.sexo ?? '';
+  const auto = useMemo(() => hallazgosAuto(v, ex, sexo, imc), [v, ex, sexo, imc]);
 
   useEffect(() => { // Al salir con cambios, el navegador pregunta
     if (!sucio) return;
@@ -91,7 +94,7 @@ export function useFormEval(d: FormEval | undefined) {
   });
   return {
     v, txt, si, poner, ex, ponerEx, motivo, setMotivo: conTocar(setMotivo), unidad, cambiarUnidad, medico, setMedico: conTocar(setMedico), empresa, setEmpresa: conTocar(setEmpresa),
-    dias, setDias: conTocar(setDias), guardarEmp, setGuardarEmp, sucio, setSucio, ant, ponerAnt, negarResto, vac, ponerVac, laboral, imc, prog, pedido,
+    dias, setDias: conTocar(setDias), auto, guardarEmp, setGuardarEmp, sucio, setSucio, ant, ponerAnt, negarResto, vac, ponerVac, laboral, imc, prog, pedido,
     ro: !!d?.soloLectura,
   };
 }

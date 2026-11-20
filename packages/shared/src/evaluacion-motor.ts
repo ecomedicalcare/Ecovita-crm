@@ -1,0 +1,125 @@
+/**
+ * Evaluación médica · motor de hallazgos automáticos (evaluacion-2c, captura «Lectura de estudios y hallazgos»): cada
+ * sección convierte sus datos en hallazgos con severidad, y cada hallazgo trae su CIE-10 sugerido, la recomendación, el
+ * estudio complementario y el especialista al que conviene referir. Lo usan la pantalla (sugerencias que el médico
+ * confirma o descarta), la post-evaluación y la aptitud sugerida. Orientativo: siempre decide el médico.
+ * Los umbrales están en UMBRALES_EVAL (evaluacion-2c parte 2 los hace editables en Configuraciones).
+ */
+import { SNELLEN, type ExtraEval, type SeveridadEval } from './evaluacion-extra.js';
+import { CIE10_EVAL } from './evaluacion-diag.js';
+import { leerAudio, leerEspiro, leerLab } from './evaluacion-pruebas.js';
+
+export interface HallazgoAuto {
+  clave: string; seccion: string; texto: string; severidad: SeveridadEval;
+  cie10?: string; recomendacion?: string; estudio?: string; referir?: string; alerta?: boolean;
+}
+type Valores = Record<string, string | number | boolean | null | undefined>;
+
+export const UMBRALES_EVAL = {
+  pa_crisis: [180, 120], pa_e2: [160, 100], pa_e1: [140, 90], pa_elevada: [130, 80], pa_baja: [90, 60],
+  imc_bajo: 18.5, imc_sobrepeso: 25, imc_obesidad: 30, imc_obesidad2: 35, imc_obesidad3: 40,
+  fc_alta: 100, fc_baja: 60, temp_fiebre: 38, spo2_baja: 95, spo2_critica: 90, vision_limite: '20/40',
+} as const;
+
+const n = (x: unknown) => { const v = Number(x); return x != null && x !== '' && Number.isFinite(v) && v > 0 ? v : null; };
+const sev = (s: 'leve' | 'moderada' | 'severa' | null): SeveridadEval => s ?? 'leve';
+
+function signos(v: Valores, imc: number | null, U: typeof UMBRALES_EVAL): HallazgoAuto[] {
+  const out: HallazgoAuto[] = [], s = n(v.sv_presion_sistolica), d = n(v.sv_presion_diastolica);
+  const hta = v.ant_hipertension === true || v.ant_hipertension === 1;
+  if (s && d) {
+    const en = (u: readonly [number, number]) => s >= u[0] || d >= u[1];
+    const pa = `${s}/${d} mmHg`;
+    // Misma clasificación que el semáforo de la sección (la del CRM, ACC/AHA): grado 1 ≥130/80, grado 2 ≥140/90
+    if (en(U.pa_crisis)) out.push({ clave: 'pa', seccion: 'signos', texto: `Crisis hipertensiva (${pa})`, severidad: 'severa', alerta: true, cie10: 'I10',
+      recomendacion: 'Valoración médica inmediata de las cifras tensionales.', referir: 'Cardiología', estudio: 'Electrocardiograma' });
+    else if (en(U.pa_e2)) out.push({ clave: 'pa', seccion: 'signos', texto: `Hipertensión grado 2 (${pa})`, severidad: 'severa', cie10: 'I10',
+      recomendacion: 'Control de presión arterial y tratamiento antihipertensivo.', referir: 'Cardiología', estudio: 'Electrocardiograma' });
+    else if (en(U.pa_e1)) out.push({ clave: 'pa', seccion: 'signos', texto: `Hipertensión grado 2: niveles tensionales elevados (${pa})`, severidad: 'moderada', cie10: hta ? 'I10' : 'R03.0',
+      recomendacion: 'Monitoreo de la presión arterial en 2 semanas; dieta baja en sodio y actividad física.', referir: 'Medicina interna' });
+    else if (en(U.pa_elevada)) out.push({ clave: 'pa', seccion: 'signos', texto: `Hipertensión grado 1 (${pa})`, severidad: 'leve', cie10: hta ? 'I10' : 'R03.0',
+      recomendacion: 'Hábitos saludables y nuevo control de la presión arterial en 3 meses.' });
+    else if (s >= 120 && d < 80) out.push({ clave: 'pa', seccion: 'signos', texto: `Presión arterial elevada (${pa})`, severidad: 'leve', recomendacion: 'Hábitos saludables y control anual de la presión arterial.' });
+    else if (s < U.pa_baja[0] || d < U.pa_baja[1]) out.push({ clave: 'pa', seccion: 'signos', texto: `Hipotensión arterial (${pa})`, severidad: 'leve', cie10: 'I95.9',
+      recomendacion: 'Hidratación adecuada; evitar cambios bruscos de posición.' });
+  }
+  const fc = n(v.sv_fc);
+  if (fc && fc > U.fc_alta) out.push({ clave: 'fc', seccion: 'signos', texto: `Taquicardia (${fc} lpm)`, severidad: fc > 120 ? 'severa' : 'moderada', cie10: 'R00.0', estudio: 'Electrocardiograma' });
+  else if (fc && fc < U.fc_baja) out.push({ clave: 'fc', seccion: 'signos', texto: `Bradicardia (${fc} lpm)`, severidad: 'leve', cie10: 'R00.1', estudio: 'Electrocardiograma' });
+  const tp = n(v.sv_temperatura);
+  if (tp && tp >= U.temp_fiebre) out.push({ clave: 'temp', seccion: 'signos', texto: `Fiebre (${tp} °C)`, severidad: 'moderada', cie10: 'R50.9', recomendacion: 'Reevaluar cuando ceda el cuadro febril.' });
+  const sp = n(v.sv_spo2);
+  if (sp && sp < U.spo2_baja) out.push({ clave: 'spo2', seccion: 'signos', texto: `Saturación de oxígeno baja (${sp} %)`, severidad: sp < U.spo2_critica ? 'severa' : 'moderada',
+    alerta: sp < U.spo2_critica, cie10: 'R09.8', referir: 'Neumología', estudio: 'Espirometría' });
+  if (imc) {
+    const i = Math.round(imc * 10) / 10;
+    if (imc >= U.imc_obesidad3) out.push({ clave: 'imc', seccion: 'antropo', texto: `Obesidad clase III (IMC ${i})`, severidad: 'severa', cie10: 'E66.9', referir: 'Nutrición', estudio: 'Perfil lipídico y glicemia', recomendacion: 'Plan nutricional y de actividad física supervisado.' });
+    else if (imc >= U.imc_obesidad2) out.push({ clave: 'imc', seccion: 'antropo', texto: `Obesidad clase II (IMC ${i})`, severidad: 'moderada', cie10: 'E66.9', referir: 'Nutrición', estudio: 'Perfil lipídico y glicemia', recomendacion: 'Plan nutricional y de actividad física.' });
+    else if (imc >= U.imc_obesidad) out.push({ clave: 'imc', seccion: 'antropo', texto: `Obesidad clase I (IMC ${i})`, severidad: 'moderada', cie10: 'E66.9', estudio: 'Perfil lipídico y glicemia', recomendacion: 'Reducción de peso con dieta y actividad física.' });
+    else if (imc >= U.imc_sobrepeso) out.push({ clave: 'imc', seccion: 'antropo', texto: `Sobrepeso (IMC ${i})`, severidad: 'leve', recomendacion: 'Alimentación balanceada y actividad física regular.' });
+    else if (imc < U.imc_bajo) out.push({ clave: 'imc', seccion: 'antropo', texto: `Bajo peso (IMC ${i})`, severidad: 'leve', cie10: 'R63.4', referir: 'Nutrición' });
+  }
+  return out;
+}
+
+function vision(ex: ExtraEval, U: typeof UMBRALES_EVAL): HallazgoAuto[] {
+  const v = ex.vision, out: HallazgoAuto[] = [], lim = SNELLEN.indexOf(U.vision_limite);
+  const peor = (a: string, b: string) => Math.max(SNELLEN.indexOf(a), SNELLEN.indexOf(b));
+  const sc = peor(v.od_sc, v.oi_sc), cc = peor(v.od_cc, v.oi_cc);
+  if (cc >= 0 && cc >= lim) out.push({ clave: 'vision', seccion: 'vision', texto: `Disminución de la agudeza visual aun con corrección (${SNELLEN[cc]})`, severidad: cc >= SNELLEN.indexOf('20/100') ? 'severa' : 'moderada',
+    cie10: 'H54.7', referir: 'Oftalmología' });
+  else if (sc >= lim && cc < 0) out.push({ clave: 'vision', seccion: 'vision', texto: `Defecto refractivo ${v.lentes === 'si' ? '' : 'no corregido '}(${SNELLEN[sc]} sin corrección)`.replace('  ', ' '),
+    severidad: v.lentes === 'si' ? 'leve' : 'moderada', cie10: 'H52.7', referir: 'Oftalmología', recomendacion: 'Uso de corrección óptica durante la jornada.' });
+  if (v.colores === 'alterada') out.push({ clave: 'colores', seccion: 'vision', texto: 'Alteración de la visión cromática (Ishihara)', severidad: 'moderada', cie10: 'H53.5',
+    recomendacion: 'Valorar tareas que dependan de distinguir colores (señales, cableado, conducción).', referir: 'Oftalmología' });
+  return out;
+}
+
+/** Hallazgos automáticos de toda la evaluación. `imc` ya calculado (kg/m²); `sexo` M/F para la hemoglobina. */
+export function hallazgosAuto(v: Valores, ex: ExtraEval, sexo: string, imc: number | null, U = UMBRALES_EVAL): HallazgoAuto[] {
+  const out = [...signos(v, imc, U), ...vision(ex, U)];
+  leerAudio(ex.pruebas.audio).forEach(([texto, , s], i) => out.push({ clave: `audio${i}`, seccion: 'audio', texto, severidad: sev(s),
+    cie10: /trauma/i.test(texto) ? 'H83.3' : 'H91.9', referir: 'Otorrinolaringología', recomendacion: 'Uso de protección auditiva y audiometría de control anual.' }));
+  const es = leerEspiro(ex.pruebas.espiro);
+  if (es && es[1] !== 'ok') out.push({ clave: 'espiro', seccion: 'espiro', texto: es[0], severidad: sev(es[2]), cie10: 'R94.2', referir: es[2] === 'leve' ? undefined : 'Neumología',
+    estudio: 'Radiografía de tórax', recomendacion: 'Evitar la exposición a polvos y humos; protección respiratoria.' });
+  leerLab(ex.pruebas.lab, sexo).forEach(([texto, , s], i) => {
+    const c = /prediabetes/i.test(texto) ? 'R73.0' : /diabetes/i.test(texto) ? 'E11.9' : /dislipidemia/i.test(texto) ? 'E78.5' : /anemia/i.test(texto) ? 'D64.9' : /leucocitosis/i.test(texto) ? 'D72.8' : 'R79.8';
+    out.push({ clave: `lab${i}`, seccion: 'estudios', texto, severidad: sev(s), cie10: c, referir: c === 'E11.9' ? 'Endocrinología' : undefined,
+      recomendacion: c === 'E11.9' || c === 'R73.0' ? 'Dieta baja en azúcares y control de glicemia.' : c === 'E78.5' ? 'Dieta baja en grasas y control del perfil lipídico.' : undefined });
+  });
+  const rx = ex.pruebas.rx;
+  if (rx.hecha && rx.resultado === 'anormal') out.push({ clave: 'rx', seccion: 'estudios', texto: `Rayos X (${rx.tipo}) con hallazgos anormales${rx.hallazgos ? `: ${rx.hallazgos.slice(0, 120)}` : ''}`,
+    severidad: 'moderada', cie10: 'R91', referir: 'Neumología' });
+  if (v.ant_diabetes === true || v.ant_diabetes === 1) out.push({ clave: 'ant-dm', seccion: 'personales', texto: 'Antecedente de diabetes mellitus', severidad: 'moderada', cie10: 'E11.9', estudio: 'Glicemia y HbA1c' });
+  if ((v.ant_hipertension === true || v.ant_hipertension === 1) && !out.some((h) => h.clave === 'pa' && h.cie10 === 'I10'))
+    out.push({ clave: 'ant-hta', seccion: 'personales', texto: 'Antecedente de hipertensión arterial', severidad: 'leve', cie10: 'I10' });
+  return out;
+}
+
+/** Nombre CIE-10 de un código del motor. */
+export const nombreCie = (c: string) => CIE10_EVAL[c] ?? c;
+export const ORDEN_SEV: Record<SeveridadEval, number> = { leve: 1, moderada: 2, severa: 3 };
+
+/** Los automáticos que el médico no descartó (los confirmados y los aún sugeridos). */
+export const autoVigentes = (auto: HallazgoAuto[], dec: Record<string, string>) => auto.filter((h) => dec[`h:${h.clave}`] !== 'descartado');
+
+/**
+ * «Generar automáticamente» la post-evaluación: recomendaciones y estudios de los hallazgos vigentes, alertas críticas
+ * (los severos o marcados como alerta, también los del médico). Suma a lo que ya había: nunca borra lo escrito a mano.
+ */
+export function generarPost(auto: HallazgoAuto[], medico: { texto: string; severidad: SeveridadEval }[], previo: { recomendaciones: string[]; alertas: string[]; estudios: string[] }) {
+  const sumar = (a: string[], b: (string | undefined)[]) => [...new Set([...a, ...b.filter((x): x is string => !!x)])];
+  return {
+    recomendaciones: sumar(previo.recomendaciones, [...auto.map((h) => h.recomendacion), ...auto.filter((h) => h.referir).map((h) => `Referir a ${h.referir}: ${h.texto.charAt(0).toLowerCase()}${h.texto.slice(1)}.`)]).slice(0, 30),
+    alertas: sumar(previo.alertas, [...auto.filter((h) => h.alerta || h.severidad === 'severa').map((h) => h.texto), ...medico.filter((h) => h.severidad === 'severa').map((h) => h.texto)]).slice(0, 20),
+    estudios: sumar(previo.estudios, auto.map((h) => h.estudio)).slice(0, 20),
+  };
+}
+
+/** Diagnósticos CIE-10 que sugieren los hallazgos vigentes (uno por código). */
+export function dxSugeridos(auto: HallazgoAuto[]) {
+  const m = new Map<string, { codigo: string; nombre: string; por: string[] }>();
+  for (const h of auto) if (h.cie10) { const x = m.get(h.cie10) ?? { codigo: h.cie10, nombre: nombreCie(h.cie10), por: [] }; x.por.push(h.texto); m.set(h.cie10, x); }
+  return [...m.values()];
+}
