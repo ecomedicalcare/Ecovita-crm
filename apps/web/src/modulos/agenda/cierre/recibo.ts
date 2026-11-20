@@ -110,9 +110,11 @@ ${c.n !== c.nTodos ? `<div class="rc-c rc-small rc-sel">Selección manual: ${c.n
 }
 
 /** El documento completo: vista previa (al tamaño del papel), «Abrir» y la impresión usan exactamente el mismo. */
-export const documentoCierre = (c: Cierre, o: OpcCierre, alAbrir = false) =>
+// En la vista previa: el papel se ajusta al marco (sin barra horizontal en el ticket de 80 mm) y la barra vertical es fina
+const PANTALLA = '@media screen{html,body{overflow-x:hidden}.rc-acc{display:none}html{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent}::-webkit-scrollbar{width:6px;height:0}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:6px}}';
+export const documentoCierre = (c: Cierre, o: OpcCierre, alAbrir = false, pantalla = false) =>
   `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>C-${c.desde.replace(/-/g, '')} · ${e(c.titulo)} — ${e(c.papel.clinica)}</title>
-<style>${cssCierre(o, c.papel.ancho)}${alAbrir ? '@media screen{body{background:#e5e7eb;padding:16px 0}.rc{background:#fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}}' : ''}</style></head><body>${cuerpoCierre(c, o)}</body></html>`;
+<style>${cssCierre(o, c.papel.ancho)}${alAbrir ? '@media screen{body{background:#e5e7eb;padding:16px 0}.rc{background:#fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}}' : ''}${pantalla ? PANTALLA : ''}</style></head><body>${cuerpoCierre(c, o)}</body></html>`;
 
 /** Opciones del recibo de ESTE navegador (como el CRM): el panel las guarda y las usan la impresión directa y la automática. */
 const LLAVE = 'ag-cierre-fmt';

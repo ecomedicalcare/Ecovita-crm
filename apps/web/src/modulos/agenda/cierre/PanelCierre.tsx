@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, PestanasGoo, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_METODOS, cierre, claveCierre, metodosPago, type Cierre, type FiltroCierre, type PeriodoCierre } from '../api';
 import { imprimirCierre } from '../imprimir';
-import { PAPEL_MM, documentoCierre, guardarOpc, opcGuardadas } from './recibo';
+import { documentoCierre, guardarOpc, opcGuardadas } from './recibo';
+import { Previa } from './Previa';
 import { dinero, sumar, sumarMes } from '../util';
 import { Automatico, Filtros, type Formato } from './Opciones';
 import { Elegir, Kpis, Metodos, Serie } from './Resumen';
@@ -53,16 +54,17 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
   const { datos, error, cargando } = useConsulta(clave, () => cierre(clave), { activa: abierto, mantener: true });
   const mp = useConsulta(CLAVE_METODOS, metodosPago, { activa: abierto, frescoMs: 60_000 });
   const opc = { formato: fmt.formato, montos: fmt.montos, detalle: fmt.detalle };
-  const doc = useMemo(() => (datos ? documentoCierre(datos, opc) : ''), [datos, fmt]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Vista previa al tamaño real del papel (ticket 58/80 mm, media carta o carta), escalada para caber en el panel
-  const mmPapel = fmt.formato === 'ticket' ? (datos?.papel.ancho ?? 80) : PAPEL_MM[fmt.formato];
-  const caja = useRef<HTMLDivElement>(null);
-  const [esc, setEsc] = useState(1);
-  useLayoutEffect(() => {
-    const el = caja.current; if (!el) return;
-    const medir = () => setEsc(Math.min(1, (el.clientWidth - 24) / (mmPapel * 3.7795)));
-    medir(); const ro = new ResizeObserver(medir); ro.observe(el); return () => ro.disconnect();
-  }, [mmPapel, abierto]);
+  const doc = useMemo(() => (datos ? documentoCierre(datos, opc, false, true) : ''), [datos, fmt]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Imprimir: precarga en el botón y el sello «VALIDADO» cae sobre el recibo (Auténtico · Moxen); luego sale a la impresora
+  const [sellado, setSellado] = useState(false);
+  const [imprimiendo, setImprimiendo] = useState(false);
+  useEffect(() => { setSellado(false); }, [clave, fmt.formato, fmt.montos, fmt.detalle]);
+  const imprimir = () => {
+    if (!datos || imprimiendo) return;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setSellado(true); setImprimiendo(true);
+    window.setTimeout(() => { imprimirCierre(datos, opc); setImprimiendo(false); toast('info', 'Enviando el cierre a la impresora…'); }, quieto ? 150 : 1100);
+  };
   const copiar = async () => {
     if (!datos) return;
     try { await navigator.clipboard.writeText(textoResumen(datos, fmt.montos)); toast('ok', 'Resumen copiado: pégalo en WhatsApp.'); } catch { toast('error', 'No se pudo copiar.'); }
@@ -76,7 +78,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
       pie={<>
         <Boton variante="ghost" icono="copy" disabled={!datos} onClick={() => void copiar()}>Copiar resumen</Boton>
         <div className="ck-modal__foot-r"><Boton variante="ghost" icono="external-link" disabled={!datos} onClick={abrirAparte}>Abrir</Boton>
-        <Boton variante="primary" icono="printer" disabled={!datos} onClick={() => { if (datos) { imprimirCierre(datos, opc); toast('info', 'Enviando el cierre a la impresora…'); } }}>Imprimir</Boton></div>
+        <Boton variante="primary" icono={imprimiendo ? 'stamp' : 'printer'} className={`ag-cz-impr${imprimiendo ? ' is-cargando' : ''}`} disabled={!datos} onClick={imprimir}>{imprimiendo ? 'Validando…' : 'Imprimir'}</Boton></div>
       </>}>
       <div className={`ag-cz${cargando ? ' is-cargando' : ''}`}>
         <div className="ag-cz__ctl">
@@ -105,13 +107,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
             <Automatico auto={datos.auto} />
           </>)}
         </div>
-        <div className="ag-cz__prev" ref={caja}>
-          <p className="ag-cz__prev-t"><Icono n="eye" /> Vista previa · {fmt.formato === 'carta' ? 'carta (8½ × 11)' : fmt.formato === 'media' ? 'media carta (5½ × 8½)' : `ticket ${datos?.papel.ancho ?? 80} mm`}</p>
-          <div className={`ag-cz__papel is-${fmt.formato}`} key={clave + fmt.formato}
-            style={{ ['--papel' as string]: `${mmPapel}mm`, ['--esc' as string]: esc, ['--alto' as string]: fmt.formato === 'ticket' ? 'auto' : `${(fmt.formato === 'carta' ? 279.4 : 215.9)}mm` }}>
-            {doc ? <iframe title="Vista previa del recibo de cierre" srcDoc={doc} /> : <div className="eco-esqueleto"><i /><i /></div>}
-          </div>
-        </div>
+        <Previa doc={doc} formato={fmt.formato} anchoTicket={datos?.papel.ancho ?? 80} clave={clave} sellado={sellado} />
       </div>
     </Modal>
   );
