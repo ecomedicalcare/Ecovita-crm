@@ -37,7 +37,7 @@ export async function pdfBytes(docs: PdfDoc[]): Promise<Uint8Array> {
 }
 
 /** Cualquier documento hecho de `.hoja` (recetas, certificados…) → PDF del tamaño dado en mm. */
-export async function htmlABytes(doc: string, ancho: number, alto: number, archivos = '/api/docmed/archivo'): Promise<Uint8Array> {
+export async function htmlABytes(doc: string, ancho: number, alto: number, archivos = '/api/docmed/archivo', preparar?: (d: Document) => void): Promise<Uint8Array> {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
   const html = (await incrustar(doc, archivos)).replace('</style>', `.bar{display:none!important} html,body{background:#fff!important}
 .hoja{margin:0!important;box-shadow:none!important;border-radius:0!important;width:${ancho}mm!important;max-width:none!important;min-height:${alto}mm!important}
@@ -52,6 +52,7 @@ img[data-sin]{visibility:hidden}</style>`);
     await new Promise((r) => (d.readyState === 'complete' ? r(null) : fr.addEventListener('load', r, { once: true })));
     await esperarImagenes(d);
     await d.fonts?.ready;
+    preparar?.(d); // p. ej. repartir el documento en hojas (Evaluación médica)
     const pdf = new jsPDF({ unit: 'mm', format: [ancho, alto], orientation: ancho > alto ? 'landscape' : 'portrait', compress: true });
     const hojas = [...d.querySelectorAll<HTMLElement>('.hoja')];
     for (const [i, h] of hojas.entries()) {

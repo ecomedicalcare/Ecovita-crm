@@ -45,7 +45,7 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - [x] Ficha de la empresa elegida, médico con firma y sello, vigencia «finaliza → vence»
 
 ### PDF, archivos y envíos → evaluacion-3
-- [ ] PDF con los ajustes `eval_pdf_*` (confidencial, firma, sello y su posición) y el texto `eval_tox_normal_texto`
+- [x] PDF con los ajustes `eval_pdf_*` (confidencial, firma, sello y su posición) y el texto `eval_tox_normal_texto` (evaluacion-3 parte 1)
 - [ ] Estudios adjuntos: subir (también en modo ver, con permiso), listar, ver en el visor, eliminar, feed
 - [ ] Correo con el PDF adjunto; envío a empresas (`empresa-correo-helpers.php`)
 - [ ] ZIP: generar y descargar
@@ -167,6 +167,26 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Corregido del motor: prediabetes se evaluaba después de diabetes (caía como E11.9); «Referir a» ya no pasa todo a
   minúsculas.
 
+## evaluacion-3 · parte 1: PDF, certificado de aptitud y QR (hecho)
+- **Expediente (evaluacion-medica-pdf.php)** armado en el navegador con el formulario y el contexto `pdf_ctx` de la API
+  (centro, `eval_pdf_*`, médico con firma y sello incrustados — R-01 —, archivos, fecha y token del QR):
+  - membrete, recuadro «Datos del paciente» y todas las secciones del CRM;
+  - lo nuevo de Ecognia en su orden: quirúrgicos y alergias, antecedentes laborales, agudeza visual, audiometría,
+    espirometría, valores de laboratorio y rayos X, hallazgos y referidos, CIE-10 y post-evaluación, y la aptitud con el
+    detalle de la decisión del médico.
+- **Paginado como mPDF** (`pdf/paginar.ts`): hojas carta con los márgenes del CRM, tablas partidas por filas con su
+  encabezado, el título va con su bloque, pie «Página X de Y» y marca de agua BORRADOR / ANULADA / VISTA PREVIA.
+  La misma hoja sirve para imprimir, descargar y (parte 2) correo y ZIP.
+- **Vista previa** con lo que hay en pantalla, sin guardar (botón «Vista previa PDF» al editar).
+- **Certificado de aptitud** (nuevo, ES/EN): una hoja para la empresa sin datos clínicos, con resultado, tipo y revisión,
+  restricciones y recomendaciones, vigencia, firma y sello y el QR.
+- **QR de verificación** (migración **027**, `qr_token` creado al firmar; no cambia al reabrir): página pública
+  `/validar/evaluacion` (sin sesión, 20 intentos cada 10 min por IP) que solo confirma estado, vigencia, paciente en
+  parcial, empresa, puesto y aptitud. Nunca muestra datos clínicos ni el PDF.
+- La lista, el panel lateral y la evaluación ya abren el PDF de Ecognia; la descarga queda en la bitácora (`pdf_evaluacion`).
+- Corregido del CRM: la firma del paciente se valida completa (solo PNG en base64) antes de ponerla en el documento.
+- Parte 2 (pendiente): correo con el PDF, WhatsApp, envío a empresas y ZIP de la selección o del filtro.
+
 ## Ajustes de Carlos (19-nov-2026)
 - Corregido: abrir el módulo desde el menú mostraba «Paciente no encontrado» (el menú tomaba la ruta `/nueva`; ahora usa
   la principal del módulo, `marco/catalogo.ts`).
@@ -181,4 +201,4 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Ningún JavaScript en línea en el PDF
 
 ## Avance
-- [x] evaluacion-1 · [x] evaluacion-2 (2a, 2a bis, 2b y 2c hechos) · [ ] evaluacion-3
+- [x] evaluacion-1 · [x] evaluacion-2 (2a, 2a bis, 2b y 2c hechos) · [~] evaluacion-3 (parte 1 hecha)

@@ -9,6 +9,7 @@ import { lista, opciones, pacientes, pulso } from '@/modulos/evaluaciones/leer';
 import { lineaTiempo } from '@/modulos/evaluaciones/linea';
 import { firmaMedico, leerForm } from '@/modulos/evaluaciones/form';
 import { guardar } from '@/modulos/evaluaciones/guardar';
+import { pdfCtx, pdfLog } from '@/modulos/evaluaciones/pdf';
 import { eliminar as quitarArchivo, listar as archivos, subir, ver as verArchivo } from '@/modulos/evaluaciones/archivos';
 import { estadoIa, extraerIa, extraerLocal, ponerIa } from '@/modulos/evaluaciones/extraer';
 import type { GuardarEval } from '@ecovita/shared';
@@ -29,6 +30,7 @@ export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accio
     pacientes: () => pacientes(s.get('q') ?? ''),
     form: () => leerForm(q, Number(s.get('id')) || 0, Number(s.get('paciente_id')) || 0, s.get('modo') === 'editar'),
     firma_medico: () => firmaMedico(Number(s.get('id')) || 0),
+    pdf_ctx: () => pdfCtx(q, Number(s.get('id')) || 0, Number(s.get('medico')) || 0),
     cie10: () => cie10Eval(s.get('q') ?? ''),
     historial: () => historial(Number(s.get('id')) || 0, (s.get('sec') ?? '').replace(/[^a-z]/g, '').slice(0, 20)),
     linea_tiempo: () => lineaTiempo(Number(s.get('paciente_id')) || 0, Number(s.get('eval_id')) || 0),
@@ -57,6 +59,7 @@ export const POST = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { acci
     eliminar_todo: () => eliminarTodo(q, i, p),
     quitar_archivo: () => quitarArchivo(q, Number(i.id) || 0, p),
     extraer: () => extraerLocal(q, Number(i.id) || 0, p),
+    pdf_log: () => pdfLog(q, i, p),
     extraer_ia: () => extraerIa(q, Number(i.id) || 0, p),
     reabrir: () => reabrir(q, i, p),
     umbrales: () => guardarUmbrales(q, i, p),

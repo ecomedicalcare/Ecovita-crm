@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { COLS_EXTRA_EVAL, limpiarExtraEval, textoAlergias, textoCirugias, type GuardarEval, type RespGuardarEval } from '@ecovita/shared';
 import { cambiosPorSeccion, registrarHistorial } from './firma';
 import { tx, uno, type Cliente } from '@/lib/pg';
@@ -75,6 +76,8 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
     if (estado === 'finalizado') {
       if (!med) throw err('Elige el médico que firma la evaluación (sección «Médico, empresa y vigencia»).');
       Object.assign(datos, { firmado_en: new Date().toISOString(), firmado_por: q.uid });
+      // el token del QR de verificación (evaluacion-3) se crea una sola vez: si se reabre y se vuelve a firmar, el QR impreso sigue valiendo
+      if (!s(previa?.qr_token)) datos.qr_token = randomBytes(16).toString('hex');
     }
     const cols = Object.keys(datos).map(ident);
     let nuevoId = id, codigo = s(previa?.codigo);

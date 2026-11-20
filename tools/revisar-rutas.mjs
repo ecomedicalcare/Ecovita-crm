@@ -8,7 +8,7 @@ import { join, relative } from 'node:path';
 const RAIZ = new URL('../apps/api/src/app/api/', import.meta.url).pathname;
 const PUBLICAS = new Set([
   'auth/login', 'auth/2fa', 'auth/acceso', 'auth/registro', 'auth/recuperar', 'auth/restablecer', 'auth/verificar-correo',
-  'auth/refresh', 'auth/logout', 'publico/certificado', 'publico/cita', 'publico/indicacion', 'publico/medico-legal',
+  'auth/refresh', 'auth/logout', 'publico/certificado', 'publico/evaluacion', 'publico/cita', 'publico/indicacion', 'publico/medico-legal',
   'cron/agenda', 'health', 'tv',
 ]);
 const GUARDAS = /\b(conAuth|rutaPerfil|rutaAdmin|soloSuperadmin)\s*[(<]/;
