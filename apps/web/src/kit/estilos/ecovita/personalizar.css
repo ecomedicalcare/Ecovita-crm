@@ -50,3 +50,37 @@ html[data-shell="v2"][data-density="compacta"] :is(.ck-modal__body) { padding: .
 html[data-theme="dark"] .ck-btn--primary {
     background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 72%, #0f172a), color-mix(in srgb, var(--ck-acc) 50%, #0f172a));
 }
+
+/* 5 · Paleta «Crepúsculo» (pedido de Carlos, 19-nov-2026): #0B132B · #1C2541 · #3A506B · #5BC0DE · #F4D6B0 · #D97706.
+   Reparto 60-30-10: los azules profundos son la estructura (botones principales, y en oscuro el fondo y las tarjetas);
+   el pizarra (claro) y el celeste (oscuro) son el acento de trabajo: enlaces, pestaña activa, foco; arena y ámbar son la
+   nota cálida en poca dosis: las luces de fondo (como el atardecer de la referencia) y, en oscuro, el texto del menú
+   activo. El ámbar NO se usa en botones ni etiquetas para no confundirse con los avisos (por vencer, borrador).
+   Contraste: blanco sobre #1C2541 ≈ 15:1, sobre #3A506B ≈ 8:1; #3A506B sobre blanco ≈ 8:1; #5BC0DE sobre #1C2541 ≈ 7:1.
+   El celeste no se usa como texto en claro (≈ 2:1): ahí el acento secundario es su tono profundo #2A7895 (≈ 5:1). */
+html[data-shell="v2"][data-pal="crepusculo"] {
+    --eco-g1: #3a506b; --eco-g2: #1c2541; --eco-g1h: #46607f; --eco-g2h: #24304f;
+    --eco-acc: #3a506b; --eco-acc2: #2a7895; --eco-tint: rgba(58, 80, 107, .12); --eco-glow: rgba(11, 19, 43, .42);
+    --eco-cur-1: rgba(91, 192, 222, .26); --eco-cur-2: rgba(217, 119, 6, .12); --eco-cur-3: rgba(244, 214, 176, .32);
+    --eco-cur-s: rgba(58, 80, 107, .08); --eco-act-tx: #1c2541;
+}
+html[data-shell="v2"][data-theme="dark"][data-pal="crepusculo"] {
+    --eco-g1: #46607f; --eco-g2: #3a506b; --eco-g1h: #52708f; --eco-g2h: #46607f;
+    --eco-acc: #5bc0de; --eco-acc2: #3a506b; --eco-tint: rgba(91, 192, 222, .16); --eco-glow: rgba(91, 192, 222, .32);
+    --eco-cur-1: rgba(91, 192, 222, .12); --eco-cur-2: rgba(217, 119, 6, .10); --eco-cur-3: rgba(58, 80, 107, .18); --eco-act-tx: #f4d6b0;
+    /* Toda la superficie en la familia de la paleta: fondo #0B132B, tarjetas #1C2541 */
+    --body-bg: #0b132b;
+    --aurora: radial-gradient(900px 460px at 4% -6%, rgba(217, 119, 6, .10), transparent 62%), radial-gradient(760px 420px at 98% 0%, rgba(91, 192, 222, .12), transparent 60%);
+    --dark-card: #1c2541; --dark-surface: #222d4d; --dark-hover: #2a3658; --dark-border: #2c3a5e;
+    --header-bg: #1c2541; --input-bg: #141d36; --footer-bg: #1c2541; --border-color: rgba(91, 192, 222, .14);
+    --ck-bg: #0b132b; --ck-card: #1c2541; --ck-soft: #141d36; --ck-line: #2c3a5e; --ck-muted: #aab6cc;
+    --glass-bg: rgba(28, 37, 65, .72); --glass-bg-strong: rgba(28, 37, 65, .84); --glass-border: rgba(91, 192, 222, .12);
+}
+
+/* 6 · «Usar como predeterminada»: la paleta favorita del usuario (Restablecer vuelve a ella) */
+.crm-prefs__fav { display: flex; align-items: center; justify-content: center; gap: .4rem; width: 100%; margin-top: .5rem; min-height: 38px; padding: .45rem .7rem;
+    border: 1px dashed color-mix(in srgb, var(--eco-acc, #1a66d6) 45%, transparent); border-radius: 12px; background: var(--eco-tint, rgba(26, 102, 214, .12));
+    font: inherit; font-size: .76rem; font-weight: 700; color: var(--eco-act-tx, #1a5fc8); cursor: pointer; transition: background .2s, border-color .2s; }
+.crm-prefs__fav svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.crm-prefs__fav:focus-visible { outline: 2px solid var(--eco-acc, #1a66d6); outline-offset: 2px; }
+@media (hover: hover) { .crm-prefs__fav:hover { border-style: solid; } }

@@ -20,6 +20,7 @@ const I: Record<string, ReactNode> = {
   fluid: <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />,
   boxed: <path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3" />,
   x: <path d="M18 6 6 18M6 6l12 12" />,
+  star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z" />,
 };
 const svg = (k: string) => <svg viewBox="0 0 24 24" aria-hidden="true">{I[k]}</svg>;
 const muestras = (colores: [string, string?][]) => (
@@ -28,11 +29,12 @@ const muestras = (colores: [string, string?][]) => (
   </span>
 );
 const PALS: [Preferencias['paleta'], string, string[], string?][] = [
-  ['cielo', 'Cielo y aguamarina', ['#1a66d6', '#0a7f89', '#7fb4ff'], 'Predeterminada'],
+  ['cielo', 'Cielo y aguamarina', ['#1a66d6', '#0a7f89', '#7fb4ff']],
   ['marca', 'Marca Ecomedicc', ['#093b60', '#009ca6', '#e0705a']],
   ['clinica', 'Clínica', ['#0d9488', '#14b8a6', '#6366f1']],
   ['salvia', 'Salvia', ['#2f6b52', '#8fcfae', '#e6a23c']],
   ['sereno', 'Sereno', ['#1e5b7a', '#7fb8d8', '#e08a5c']],
+  ['crepusculo', 'Crepúsculo', ['#1c2541', '#5bc0de', '#d97706']],
 ];
 const EFECTOS: [keyof Preferencias, string, string][] = [
   ['corriente', 'Corriente de fondo', 'Luz suave que fluye detrás del vidrio'],
@@ -143,7 +145,11 @@ export function Personalizar() {
                   {opt('tema', 'auto', 'Automático', svg('auto'))}
                 </div>
                 <h6>Paleta de colores</h6>
-                <div className="crm-prefs__g c2">{PALS.map(([v, l, c, b]) => <Fragment key={v}>{opt('paleta', v, l, muestras(c.map((x) => [x])), b)}</Fragment>)}</div>
+                <div className="crm-prefs__g c2">{PALS.map(([v, l, c]) => <Fragment key={v}>{opt('paleta', v, l, muestras(c.map((x) => [x])), v === prefs.paleta_defecto ? 'Predeterminada' : undefined)}</Fragment>)}</div>
+                {!marino && prefs.paleta !== prefs.paleta_defecto && (
+                  <button type="button" className="crm-prefs__fav" onClick={() => { cambiar('paleta_defecto', prefs.paleta as Preferencias['paleta_defecto']); toast('ok', `«${PALS.find(([v]) => v === prefs.paleta)?.[1]}» es ahora tu paleta predeterminada`); }}>
+                    {svg('star')} Usar «{PALS.find(([v]) => v === prefs.paleta)?.[1]}» como predeterminada
+                  </button>)}
                 <h6>Personalización especial</h6>
                 <button
                   type="button"
