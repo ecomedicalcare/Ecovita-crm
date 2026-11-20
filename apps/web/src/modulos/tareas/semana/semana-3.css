@@ -1,0 +1,51 @@
+/* Calendario de Tareas › Mes y Año, con la piel de Moxen: papel de la tarjeta, acento de Personalizar, pastillas con la
+   barra de su categoría y el día de hoy en una bolita del acento. */
+.sm-mesv { border-radius: 18px; overflow: hidden; background: var(--sm-lienzo); box-shadow: 0 0 0 1px var(--sm-linea), 0 20px 30px -24px var(--sm-sombra-suave); }
+.sm-mesv__dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); box-shadow: 0 1px 0 var(--sm-linea); }
+.sm-mesv__dow span { padding: .7rem .5rem; text-align: center; font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--sm-tenue); }
+.sm-mesv__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(108px, 1fr); }
+.sm-mesv__dia { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px; cursor: copy;
+  box-shadow: inset -1px -1px 0 var(--sm-linea-fina); animation: sm-entra .3s var(--sm-curva) both; animation-delay: calc(var(--i) * 6ms); }
+.sm-mesv__dia.is-finde { background: repeating-linear-gradient(135deg, var(--sm-finde) 0 6px, transparent 6px 12px); }
+.sm-mesv__dia.is-fuera { opacity: .45; }
+.sm-mesv__dia.is-hoy { background: linear-gradient(180deg, var(--sm-hoy-fondo), transparent 80%); }
+@media (hover: hover) { .sm-mesv__dia:hover { background-color: color-mix(in srgb, var(--sm-acc) 5%, transparent); } }
+.sm-mesv__num { align-self: flex-start; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 5px; border: 0; border-radius: 99px; background: none;
+  font: inherit; font-weight: 800; font-size: .95rem; color: var(--sm-tinta); cursor: pointer; font-variant-numeric: tabular-nums; transition: background .2s, transform .25s var(--sm-muelle); }
+@media (hover: hover) { .sm-mesv__num:hover { background: color-mix(in srgb, var(--sm-acc) 12%, transparent); } }
+.sm-mesv__dia.is-hoy .sm-mesv__num { color: #fff; background: var(--sm-acc); box-shadow: 0 8px 14px -6px color-mix(in srgb, var(--sm-acc) 85%, transparent); }
+.sm-mesv__lista { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sm-pill { --barra: var(--sm-b-general); display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; padding: 3px 7px 3px 9px; border: 0; border-radius: 7px; text-align: left; cursor: pointer;
+  font: inherit; font-size: .72rem; font-weight: 600; color: var(--sm-tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: linear-gradient(90deg, var(--barra) 0 3px, color-mix(in srgb, var(--barra) 16%, var(--sm-lienzo)) 3px); }
+.sm-pill small { flex-shrink: 0; font-size: .64rem; font-weight: 700; color: var(--sm-tenue); font-variant-numeric: tabular-nums; }
+.sm-pill.is-hecha { opacity: .55; text-decoration: line-through; }
+.sm-pill:focus-visible, .sm-mas:focus-visible, .sm-mesv__num:focus-visible { outline: 2px solid var(--sm-acc); outline-offset: 1px; }
+.sm-mas { align-self: flex-start; border: 0; background: none; padding: 1px 4px; font: inherit; font-size: .7rem; font-weight: 700; color: var(--sm-acc); cursor: pointer; }
+
+.sm-anio-v { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: 14px; }
+.sm-anio-v__mes { padding: 12px 12px 14px; border-radius: 18px; background: var(--sm-lienzo); box-shadow: 0 0 0 1px var(--sm-linea), 0 16px 24px -22px var(--sm-sombra-suave);
+  animation: sm-entra .35s var(--sm-curva) both; animation-delay: calc(var(--i) * 25ms); }
+.sm-anio-v__t { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; width: 100%; margin-bottom: 8px; padding: 2px 4px; border: 0; background: none; font: inherit; cursor: pointer; color: var(--sm-tinta); }
+.sm-anio-v__t b { font-weight: 800; font-size: 1rem; letter-spacing: -.02em; }
+.sm-anio-v__t small { font-size: .7rem; font-weight: 600; color: var(--sm-acc); }
+@media (hover: hover) { .sm-anio-v__t:hover b { color: var(--sm-acc); } }
+.sm-anio-v__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.sm-anio-v__dow { text-align: center; font-size: .6rem; font-weight: 700; color: var(--sm-tenue); padding-bottom: 2px; }
+.sm-anio-v__d { aspect-ratio: 1; display: grid; place-items: center; border: 0; border-radius: 8px; font: inherit; font-size: .7rem; font-weight: 600; color: var(--sm-suave); cursor: pointer;
+  background: color-mix(in srgb, var(--sm-acc) calc(var(--k, 0) * 38%), transparent); font-variant-numeric: tabular-nums; transition: transform .25s var(--sm-muelle), background .2s; }
+.sm-anio-v__d.is-con { color: var(--sm-tinta); font-weight: 800; }
+.sm-anio-v__d.is-hoy { color: #fff; background: var(--sm-acc); }
+@media (hover: hover) { .sm-anio-v__d:hover { transform: scale(1.12); } }
+.sm-anio-v__d:focus-visible, .sm-anio-v__t:focus-visible { outline: 2px solid var(--sm-acc); outline-offset: 1px; }
+
+@media (max-width: 640px) {
+  .sm-mesv__grid { grid-auto-rows: minmax(72px, 1fr); }
+  .sm-mesv__dia { padding: 4px 3px; }
+  .sm-pill { font-size: 0; padding: 0; height: 6px; border-radius: 3px; background: var(--barra); }
+  .sm-pill small { display: none; }
+  .sm-mesv__lista { flex-direction: row; flex-wrap: wrap; gap: 2px; }
+  .sm-pill { width: calc(50% - 1px); }
+  .sm-mas { font-size: .62rem; }
+}
+@media (prefers-reduced-motion: reduce) { .sm-mesv__dia, .sm-anio-v__mes { animation: none; } }

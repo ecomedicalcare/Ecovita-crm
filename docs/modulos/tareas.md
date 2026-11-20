@@ -79,3 +79,23 @@
 - [x] Cabecera de cada día como semana.css: «LUN» pequeño y espaciado, el número grande y hoy en su píldora de acento.
 - [x] Tareas con sombra tintada de su categoría; la hora de «ahora» en su píldora sobre el eje de horas (12 h).
 - [x] Año y Mes conservan su aspecto; el zoom continuo (rueda, pellizco, teclado) y todas las funciones siguen igual.
+
+## Calendario «Semana · Moxen» (pedido de Carlos, 19-nov-2026)
+
+- Se anuló el calendario «Época» (canvas) y se migró **tal cual el del CRM** (`semana.js` / `semana.css`, Semana · Moxen)
+  en `apps/web/src/modulos/tareas/semana/`. El motor queda en piezas: `base.ts`, `pagina.ts`, `efectos.ts`, `gestos.ts`
+  y `motor.ts`. Conserva lo del original: resortes, línea de «ahora» con su bolita, globo con la hora, sombra punteada,
+  destello al soltar, reparto en columnas de las que se solapan, deslizamiento entre semanas y teclado.
+- **Vistas:** Día (el mismo motor con 1 columna), **Semana** (por defecto), Mes y Año. Las cambia `PestanasGoo`, con los
+  mismos iconos que la Agenda.
+- **Conectado a las tareas reales:**
+  - Mover, estirar o tocar con el teclado guarda en la API; si falla, la tarea vuelve a su sitio.
+  - Un clic o un trazo en un hueco abre el mini contenedor para nombrar la tarea.
+  - Un toque abre la tarea; Espacio la marca hecha y Supr la elimina.
+  - Las tareas sin hora van en una franja bajo los días.
+  - La bandeja se sigue arrastrando al calendario, también en Mes y Año (día sin hora).
+- **Diferencias con el CRM:**
+  - Colores: el acento de Personalizar y las categorías de Tareas, en claro y oscuro.
+  - Horas en formato de 12 h.
+  - Sin la línea de la media hora.
+  - La línea de «ahora» usa la hora real de Santo Domingo.

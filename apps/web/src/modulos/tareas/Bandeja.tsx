@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { BandejaTareas, EstadoBandeja, Tarea } from '@ecovita/shared';
 import { Icono, Vacio, toast } from '@/kit';
 import { enviar } from './api';
-import type { Motor } from './epoca/Epoca';
+import type { Motor } from './semana/Calendario';
 
 /**
  * La bandeja del CRM (aside #trBand de tareas.php): Vencidas, Hoy, Sin hora y Hechas con su número; cada tarea se marca

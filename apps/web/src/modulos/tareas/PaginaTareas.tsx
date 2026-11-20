@@ -5,16 +5,15 @@ import { Alternar, Boton, Icono, confirmar, toast } from '@/kit';
 import { estadoVista, guardarVista, useConsulta } from '@/lib/consulta';
 import { bandeja, claveBandeja, claveLista, enviar, listar } from './api';
 import { Bandeja, TABS } from './Bandeja';
-import { Epoca, type Motor } from './epoca/Epoca';
+import { Calendario, type Motor } from './semana/Calendario';
 import { MiniCrear, type PedidoMini } from './MiniCrear';
 import { ModalTarea, type PedidoTarea } from './ModalTarea';
 
 /**
  * Tareas (tareas.php del CRM) con su misma piel: encabezado, cuatro tarjetas de resumen (Vencidas, Para hoy, Sin hora,
  * Hechas hoy: cada una abre esa pestaña de la bandeja), la barra de quién (Mías, Delegadas, Equipo) y las categorías, y el
- * calendario con la bandeja al lado. El calendario conserva el zoom continuo Año → Mes → Semana → Día (rueda, pellizco,
- * teclado); clic en un hueco crea la tarea ahí mismo, se arrastra, se estira o se dibuja, y la bandeja se arrastra al
- * calendario. Teclado (como el CRM): ← → día · ↑ ↓ 15 min · Mayús+↑ ↓ duración · Intro abrir · Espacio hecha · Supr
+ * calendario «Semana · Moxen» del CRM (con Día, Mes y Año) con la bandeja al lado: clic en un hueco crea la tarea ahí
+ * mismo, se arrastra, se estira o se dibuja, y la bandeja se arrastra al calendario. Teclado (como el CRM): ← → día · ↑ ↓ 15 min · Mayús+↑ ↓ duración · Intro abrir · Espacio hecha · Supr
  * eliminar · Re Pág / Av Pág período · T hoy · N nueva.
  */
 const hoyRd = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
@@ -102,13 +101,13 @@ export function PaginaTareas() {
       <div className="tr-lay">
         <div className="tr-izq">
           {error && !datos ? <p className="hc-err" role="alert">{error}</p> : (
-            <Epoca anio={anio} tareas={tareas} nivel={2} cats={cats} alMotor={setMotor} alAnio={(y) => setAnio(y)}
+            <Calendario tareas={tareas} cats={cats} alMotor={setMotor} alAnio={(y) => setAnio(y)} nueva={nueva}
               alAbrir={(t) => setPedido({ tarea: t })} alMover={mover} alAccion={(t, a) => void accion(t, a)}
               alCrear={(f, h, d, p) => (p ? setMini({ fecha: f, hora: h, duracion: d || 30, x: p.x, y: p.y }) : setPedido({ fecha: f, hora: h, duracion: d }))} />
           )}
           <div className="tr-ayuda">
             <span><Icono n="hand" /> Clic en un hueco para crear · arrastra una tarea, estira su borde de abajo o dibuja sobre un hueco. En el celular, mantén el dedo pulsado.</span>
-            <span><kbd>←</kbd><kbd>→</kbd> día · <kbd>↑</kbd><kbd>↓</kbd> 15 min · <kbd>Mayús</kbd>+<kbd>↑</kbd><kbd>↓</kbd> duración · <kbd>Intro</kbd> abrir · <kbd>Espacio</kbd> hecha · <kbd>Supr</kbd> eliminar · <kbd>Re Pág</kbd><kbd>Av Pág</kbd> período · <kbd>T</kbd> hoy · <kbd>N</kbd> nueva · rueda o pellizco: año, mes, semana, día</span>
+            <span><kbd>←</kbd><kbd>→</kbd> día · <kbd>↑</kbd><kbd>↓</kbd> 15 min · <kbd>Mayús</kbd>+<kbd>↑</kbd><kbd>↓</kbd> duración · <kbd>Intro</kbd> abrir · <kbd>Espacio</kbd> hecha · <kbd>Supr</kbd> eliminar · <kbd>Re Pág</kbd><kbd>Av Pág</kbd> período · <kbd>T</kbd> hoy · <kbd>N</kbd> nueva</span>
           </div>
         </div>
         <Bandeja d={band.datos} tab={TABS.some(([k]) => k === tab) ? tab : 'hoy'} setTab={cambiarTab} abrir={(t) => setPedido({ tarea: t })} motor={motor} mover={(t, f, h) => void mover(t, f, h)} />
