@@ -5,7 +5,7 @@ import { DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, err, idioma } from './comun
 
 /** Detalle de un certificado (certificados.php · modo ver), datos del PDF (certificados-pdf.php) y validación pública. */
 const SQL = `SELECT c.*, c.id::int AS id, c.fecha_emision::text AS fe, c.fecha_vencimiento::text AS fv, c.fecha_inicio::text AS fi, c.fecha_fin::text AS ff,
-    c.fecha_anulacion::text AS fa, c.pdf_generado_en::text AS pg, ${EFECTIVO} AS efectivo, ${DIAS_REST} AS dr,
+    c.fecha_anulacion::text AS fa, c.pdf_generado_en::text AS pg, c.apostilla_subida_en::text AS aps, c.apostilla_enviada_en::text AS ape, ${EFECTIVO} AS efectivo, ${DIAS_REST} AS dr,
     p.nombre AS pn, coalesce(p.apellido, '') AS pa, p.cedula AS pc, p.pasaporte AS pp, p.sexo AS ps, p.nacionalidad AS pnac, p.email AS pe, p.telefono AS pt,
     p.fecha_nacimiento::text AS pfn, ${EDAD('p.fecha_nacimiento')} AS edad,
     med.id::int AS mid, coalesce(med.nombre, au.nombre, '') AS mn, coalesce(med.apellido, '') AS ma, coalesce(med.sexo, 'M') AS ms, coalesce(e.nombre, '') AS mesp,
@@ -36,8 +36,8 @@ const sv = (r: R) => ({ ta_s: num(r.sv_ta_sistolica), ta_d: num(r.sv_ta_diastoli
 /** Etiquetas de la actividad y valores legibles (antes se veían IDs crudos). */
 const CAMPOS: Record<string, string> = { texto_personalizado: 'Texto del certificado', medico_ref_id: 'Médico emisor', idioma_certificado: 'Idioma', observaciones: 'Observaciones',
   diagnostico: 'Diagnóstico', tipo_certificado: 'Tipo', apto: 'Aptitud', dias_vigencia: 'Vigencia (días)', empresa_id: 'Empresa', medico_cofirmante_id: 'Co-firmante',
-  reposo_dias: 'Días de reposo', fecha_inicio: 'Fecha de inicio', fecha_fin: 'Fecha de fin' };
-const TIPO: Record<string, string> = { escolar: 'Escolar', academico: 'Académico', laboral: 'Laboral', viaje: 'Viaje', aptitud_fisica: 'Aptitud Física', buena_salud: 'Buena Salud' };
+  reposo_dias: 'Días de reposo', fecha_inicio: 'Fecha de inicio', fecha_fin: 'Fecha de fin', destino_pais: 'País de destino', apostillar: 'Apostilla' };
+export const TIPO: Record<string, string> = { escolar: 'Escolar', academico: 'Académico', laboral: 'Laboral', viaje: 'Viaje', aptitud_fisica: 'Aptitud Física', buena_salud: 'Buena Salud' };
 
 export async function detalle(id: number): Promise<CertDetalle> {
   const r = await fila(id);
@@ -52,6 +52,7 @@ export async function detalle(id: number): Promise<CertDetalle> {
   const legible = (campo: string, v: string) => {
     if (!v) return '';
     if (campo === 'medico_ref_id' || campo === 'medico_cofirmante_id') return meds.get(Number(v)) ?? `#${v}`;
+    if (campo === 'apostillar') return ['1', 'true', 't'].includes(v) ? 'Para apostillar' : 'Sin apostilla';
     if (campo === 'apto') return ['1', 'true', 't'].includes(v) ? 'Apto' : 'No apto';
     if (campo === 'idioma_certificado') return v === 'en' ? 'English' : 'Español';
     if (campo === 'tipo_certificado') return TIPO[v] ?? v;
@@ -73,7 +74,10 @@ export async function detalle(id: number): Promise<CertDetalle> {
     paciente: { id: Number(r.paciente_id), nombre: String(r.pn ?? ''), apellido: String(r.pa ?? ''), cedula: s(r.pc), pasaporte: s(r.pp), sexo: s(r.ps), nacionalidad: s(r.pnac),
       edad: num(r.edad), email: s(r.pe), telefono: s(r.pt), fecha_nacimiento: s(r.pfn) },
     medico: r.mn ? medico(r) : null, cofirmante: r.cid ? { id: Number(r.cid), nombre: `${r.cn} ${r.ca}`.trim(), sexo: String(r.cs) } : null,
-    empresa: r.eid ? { id: Number(r.eid), nombre: String(r.enc || r.en) } : null, evaluacion_id: evaluacion, evaluacion_vinculada: !!num(r.evaluacion_id), renovado_de_id: num(r.renovado_de_id), actividad,
+    empresa: r.eid ? { id: Number(r.eid), nombre: String(r.enc || r.en) } : null, evaluacion_id: evaluacion, evaluacion_vinculada: !!num(r.evaluacion_id), renovado_de_id: num(r.renovado_de_id),
+    destino: s(r.destino_pais) || null, apostilla: { pedir: !!r.apostillar, enviada_en: s(r.ape),
+      archivo: r.apostilla_ruta ? { nombre: String(r.apostilla_nombre || `Apostilla_${r.numero_certificado}.${r.apostilla_ext}`), ext: String(r.apostilla_ext ?? ''), fecha: String(r.aps ?? '') } : null },
+    actividad,
   };
 }
 

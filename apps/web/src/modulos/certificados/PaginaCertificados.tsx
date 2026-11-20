@@ -10,6 +10,7 @@ import { HostCert } from './Host';
 import { useAccCert } from './useAcc';
 import { Pulso } from './Pulso';
 import { TablaCert } from './Tabla';
+import { FILTROS_APOSTILLA } from '@ecovita/shared';
 import { LISTA_TIPOS, PESTANAS, TIPOS, dr } from './util';
 import './certificados.css';
 
@@ -17,7 +18,7 @@ import './certificados.css';
  * Certificados médicos (certificados.php · modo lista): pulso, pestañas por estado con conteo, filtros que se aplican solos
  * (búsqueda con «/» a los 650 ms), selección con acciones masivas, tabla con anillo de vigencia y menús ⋮ como el CRM.
  */
-const CLAVES = ['q', 'tipo', 'estado', 'medico', 'empresa', 'paciente', 'desde', 'hasta', 'fecha'] as const;
+const CLAVES = ['q', 'tipo', 'estado', 'medico', 'empresa', 'paciente', 'desde', 'hasta', 'fecha', 'apostilla'] as const;
 export default function PaginaCertificados() {
   const [sp, setSp] = useSearchParams();
   const a = useAccCert();
@@ -89,6 +90,8 @@ export default function PaginaCertificados() {
               {op.medicos.map((m) => <option key={m.id} value={m.id}>{`${dr(m.sexo)} ${m.nombre} ${m.apellido}`}</option>)}</select>
             {op.empresas.length > 0 && <select className="ck-select" value={f.empresa || ''} onChange={(e) => poner({ empresa: Number(e.target.value) || 0 })} aria-label="Empresa">
               <option value="">Todas las empresas</option>{op.empresas.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select>}
+            <select className="ck-select" value={f.apostilla} onChange={(e) => poner({ apostilla: e.target.value })} aria-label="Apostilla">
+              {FILTROS_APOSTILLA.map(([v, l]) => <option key={v} value={v}>{v ? l : 'Con o sin apostilla'}</option>)}</select>
             <label className="cx-date"><span>Desde</span><input type="date" className="ck-input ck-date" value={f.desde} onChange={(e) => poner({ desde: e.target.value })} /></label>
             <label className="cx-date"><span>Hasta</span><input type="date" className="ck-input ck-date" value={f.hasta} onChange={(e) => poner({ hasta: e.target.value })} /></label>
             <label className="cx-date"><span>Día exacto</span><input type="date" className="ck-input ck-date" value={f.fecha} onChange={(e) => poner({ fecha: e.target.value })} /></label>

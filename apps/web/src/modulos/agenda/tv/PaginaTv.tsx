@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { MARCA } from '@/marco/marca';
 import { useSearchParams } from 'react-router-dom';
 import { urlCrm } from '@/lib/crm';
 import { telonAbrir } from '@/lib/telon';
@@ -54,7 +55,8 @@ export default function PaginaTv() {
 
   if (error && !d) return <div className="tv tv--error"><div className="tv-error"><b>Pantalla sin acceso</b><span>{error}</span></div></div>;
   const cerrado = !!d?.cerrado && !d.atencion.length && !d.espera.length;
-  const logo = d?.logo ? urlCrm(d.logo) : null;
+  // Sin logo propio de la clínica: la marca Ecognia en blanco (fondo oscuro de la TV)
+  const logo = d?.logo ? urlCrm(d.logo) : d?.marca ? MARCA.logoBlanco : null;
 
   return (
     <div className={`tv${sinCursor ? ' is-sin-cursor' : ''}${cerrado ? ' is-cerrado' : ''}`}>
@@ -62,7 +64,7 @@ export default function PaginaTv() {
       <header className="tv-cab">
         <div className="tv-cab__izq">
           <div className="tv-marca">
-            {logo && <img src={logo} alt="" />}
+            {logo && <img src={logo} alt={d?.logo ? '' : MARCA.nombre} className={d?.logo ? undefined : 'tv-marca__eco'} />}
             {d?.verNombre && <b>{d.clinica}</b>}
           </div>
           <h1>{o?.titulo ?? 'Turnos'}</h1>

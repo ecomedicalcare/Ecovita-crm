@@ -2,6 +2,7 @@ import type { CertFila, PaginaCert } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono } from '@/kit';
 import { urlCrm } from '@/lib/crm';
 import { descargar, menuFila, ver, type AccCert } from './menus';
+import { SelloApostilla } from './SelloApostilla';
 import { ESTADOS, IDIOMAS, TIPOS, cedulaRD, dmy, hora12, iniciales, pctVig, textoVig, DIAS_POR_VENCER } from './util';
 
 /**
@@ -55,7 +56,13 @@ function Fila({ c, i, marcado, alternar, a }: { c: CertFila; i: number; marcado:
       </div>
       <div><span className="cx-tipo" style={{ ['--k' as string]: t.color }}><Icono n={t.ico} /> {t.corto}</span>
         {c.idioma !== 'es' && <span className="cx-idi" title={IDIOMAS[c.idioma]?.lbl}>{c.idioma.toUpperCase()}</span>}
-        {!c.apto && <span className="ck-tag ck-tag--warn cx-mini">No apto</span>}</div>
+        {!c.apto && <span className="ck-tag ck-tag--warn cx-mini">No apto</span>}
+        {(c.destino || c.apostillar) && (
+          <span className={`ap-chip${c.apostillar && !c.apostillado ? ' ap-chip--pend' : ''}`}
+            title={c.apostillar ? (c.apostillado ? 'Apostillado por el MIREX' : 'Para apostillar: esperando el MIREX') : `Destino: ${c.destino}`}>
+            {c.destino ? <><Icono n="plane" /> {c.destino}</> : 'Apostilla'}
+            {c.apostillar && <SelloApostilla estado={c.apostillado ? 'listo' : 'pendiente'} tam={24} animar={false} />}
+          </span>)}</div>
       <div className="ck-fila__t"><span className="ck-fila__lbl">Médico</span><span className="cx-med">{c.medico}</span></div>
       <div className="ck-fila__t"><span className="ck-fila__lbl">Emitido</span><b>{dmy(c.fecha_emision)}</b><small>{hora12(c.fecha_emision)}</small></div>
       <div>{c.estado === 'anulado' ? <span className="ck-muted">—</span> : dRest === null ? <span className="ck-muted">Sin vencimiento</span> : (

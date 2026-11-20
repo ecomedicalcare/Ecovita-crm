@@ -1,4 +1,5 @@
 /** Certificados médicos (certificados.php): lista, detalle, emisión y PDF. */
+import type { ApostillaCert } from './certificados-apostilla.js';
 export type TipoCert = 'escolar' | 'academico' | 'laboral' | 'viaje' | 'aptitud_fisica' | 'buena_salud';
 export type EstadoCert = 'activo' | 'por_vencer' | 'vencido' | 'anulado';
 export type IdiomaCert = 'es' | 'en';
@@ -8,12 +9,17 @@ export interface CertFila {
   fecha_emision: string; apto: boolean; qr_token: string; fecha_vencimiento: string | null; dias_vigencia: number | null; dias_restantes: number | null;
   paciente: { id: number; nombre: string; apellido: string; sexo: string | null; documento: string; edad: number | null; foto: string | null };
   medico: string; renovable: boolean;
+  /** País de destino y apostilla (024): pedida al emitir y si ya se subió el documento apostillado. */
+  destino: string | null; apostillar: boolean; apostillado: boolean;
 }
 export interface PaginaCert { items: CertFila[]; total: number; page: number; pages: number; desde_n: number; hasta_n: number; tabs: Record<string, number> }
 export interface PulsoCert {
   total: number; mes: number; mes_ant: number; hoy: number; ult30: number;
   vig: { vigente: number; por_vencer: number; vencido: number; anulado: number };
   por_tipo: Record<string, number>;
+  /** Apostillas: pedidas, esperando el MIREX, ya apostilladas y las del mes; destinos más frecuentes del mes. */
+  apostilla: { pedidas: number; pendientes: number; apostillados: number; mes: number };
+  destinos: { pais: string; n: number }[];
 }
 export interface OpcionesCert {
   perm: { crear: boolean; editar: boolean; anular: boolean; eliminar: boolean; papelera: boolean };
@@ -41,6 +47,7 @@ export interface CertDetalle {
   paciente: PacienteCert & { email: string | null; telefono: string | null; fecha_nacimiento: string | null };
   medico: MedicoCert | null; cofirmante: { id: number; nombre: string; sexo: string } | null;
   empresa: { id: number; nombre: string } | null; evaluacion_id: number | null; evaluacion_vinculada: boolean; renovado_de_id: number | null;
+  destino: string | null; apostilla: ApostillaCert;
   actividad: CertActividad[];
 }
 export type CertActividad =

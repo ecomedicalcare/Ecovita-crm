@@ -81,3 +81,4 @@
 .tv-error span { color: var(--tv-mut); font-size: clamp(1rem, 1.6vw, 1.4rem); }
 @media (max-width: 800px) { .tv { overflow-y: auto; position: absolute; min-height: 100%; } .tv-main { grid-template-columns: 1fr; } .tv-cab { flex-direction: column-reverse; } .tv-reloj { text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .tv *, .tv *::before { animation: none !important; } }
+.tv-marca img.tv-marca__eco { height: clamp(2.2rem, 4.4vw, 5rem); }

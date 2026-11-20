@@ -1,11 +1,11 @@
-import type { CertDetalle, MedicoCert, OpcionesCert, PacienteCert, PaginaCert, PdfCert, PulsoCert } from '@ecovita/shared';
+import type { PlantillaCorreoCert, CertDetalle, MedicoCert, OpcionesCert, PacienteCert, PaginaCert, PdfCert, PulsoCert } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
 /** Certificados (certificados-actions.php → /api/certificados/:accion). */
 const B = '/api/certificados/';
-export interface FiltrosCert { q: string; tipo: string; estado: string; medico: number; empresa: number; paciente: number; desde: string; hasta: string; fecha: string }
-export const FILTROS0: FiltrosCert = { q: '', tipo: '', estado: '', medico: 0, empresa: 0, paciente: 0, desde: '', hasta: '', fecha: '' };
+export interface FiltrosCert { q: string; tipo: string; estado: string; medico: number; empresa: number; paciente: number; desde: string; hasta: string; fecha: string; apostilla: string }
+export const FILTROS0: FiltrosCert = { q: '', tipo: '', estado: '', medico: 0, empresa: 0, paciente: 0, desde: '', hasta: '', fecha: '', apostilla: '' };
 export const qs = (o: Record<string, string | number | null | undefined>) =>
   new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v !== 0 && v != null).map(([k, v]) => [k, String(v)])).toString();
 
@@ -32,3 +32,19 @@ export async function enviar<T = { ok: boolean; msg: string }>(accion: string, d
   return r;
 }
 export const refrescar = () => { invalidar(`${B}lista`); invalidar(CLAVE_PULSO); invalidar(`${B}detalle`); };
+
+/* Apostilla (024): subir el documento apostillado (multipart), verlo, quitarlo y enviarlo; plantillas de correo. */
+export const urlApostilla = (id: number, bajar = false) => `${B}apostilla?id=${id}${bajar ? '&descargar=1' : ''}`;
+export async function subirApostilla(id: number, archivo: File) {
+  const fd = new FormData(); fd.append('id', String(id)); fd.append('archivo', archivo);
+  const r = await api<{ ok: boolean; msg: string }>(`${B}subir_apostilla`, { method: 'POST', body: fd });
+  refrescar();
+  return r;
+}
+export const CLAVE_CORREO = `${B}correo_plantilla`;
+export const correoPlantilla = () => api<{ plantilla: PlantillaCorreoCert }>(CLAVE_CORREO, { cache: 'no-store' }).then((r) => r.plantilla);
+export async function guardarCorreo(p: PlantillaCorreoCert) {
+  const r = await api<{ ok: boolean; msg: string; plantilla: PlantillaCorreoCert }>(CLAVE_CORREO, { method: 'POST', body: JSON.stringify(p) });
+  invalidar(CLAVE_CORREO);
+  return r;
+}

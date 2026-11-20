@@ -1,0 +1,16 @@
+/* Plantillas › Certificados › Correo al paciente (pedido de Carlos, 19-nov-2026): editor a la izquierda y la vista previa
+   del correo a la derecha; en angosto, uno debajo del otro. */
+.pl-correo__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1rem; align-items: start; container: plcorreo / inline-size; }
+.pl-correo__ed { display: flex; flex-direction: column; gap: .8rem; padding: 1rem; }
+.pl-correo__ed .ck-alt { align-self: flex-start; }
+.pl-correo__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; padding-top: .3rem; border-top: 1px dashed var(--ck-line); }
+.pl-correo__prev { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.pl-correo__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; font-size: .82rem; color: var(--ck-muted); }
+.pl-correo__cab > span { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; }
+.pl-correo__cab b { color: var(--ck-text); overflow-wrap: anywhere; }
+.pl-correo__sello { display: flex; align-items: center; gap: 1rem; padding: .9rem 1rem; border-radius: 16px; background: var(--ck-soft); }
+.pl-correo__sello p { margin: 0; font-size: .8rem; line-height: 1.5; color: var(--ck-muted); }
+.pl-correo__sello p b { color: var(--ck-text); }
+.pl-correo__marco { width: 100%; height: 620px; border: 1px solid var(--ck-line); border-radius: 16px; background: #f1f5f9; }
+@media (max-width: 900px) { .pl-correo__grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .pl-correo__sello { flex-direction: column; text-align: center; } .pl-correo__marco { height: 560px; } }

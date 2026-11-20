@@ -11,6 +11,7 @@ import { documentoCert, urlValidarCert } from '../pdf/hoja';
 import { useAccCert } from '../useAcc';
 import { DIAS_POR_VENCER, ESTADOS, IDIOMAS, TIPOS, cedulaRD, dmy, dmyHm, dr, pctVig } from '../util';
 import { Actividad } from './Actividad';
+import { TarjetaApostilla } from './Apostilla';
 import '../certificados.css';
 import { escribirDoc } from '@/lib/ventanaDoc';
 
@@ -48,6 +49,8 @@ export default function PaginaDetalle() {
             <span className={`ck-tag ck-tag--${c.apto ? 'ok' : 'warn'}`}><Icono n={c.apto ? 'badge-check' : 'circle-x'} /> {c.apto ? 'Apto' : 'No apto'}</span>
             <span className="ck-tag"><Icono n="languages" /> {idi.lbl}</span>
             {c.empresa && <span className="ck-tag ck-tag--info"><Icono n="building-2" /> {c.empresa.nombre}</span>}
+            {c.destino && <span className="ck-tag"><Icono n="plane" /> {c.destino}</span>}
+            {c.apostilla.pedir && <span className="ck-tag ck-tag--info"><Icono n="stamp" /> {c.apostilla.archivo ? 'Apostillado' : 'Para apostillar'}</span>}
           </div>
         </div>
         <div className="cx-hero__acts">
@@ -91,6 +94,7 @@ export default function PaginaDetalle() {
           <Actividad items={c.actividad} />
         </div>
         <aside className="cx-ver__side">
+          <TarjetaApostilla c={c} editar={perm.editar} />
           {c.fecha_vencimiento && c.estado !== 'anulado' && drest !== null && <section className="ck-card cx-box cx-vig">
             <h2 className="cx-box__t"><Icono n="timer" /> Vigencia del QR</h2>
             <div className={`ck-ringwrap cx-vig__ring${drest < 0 ? ' is-danger' : drest <= DIAS_POR_VENCER ? ' is-warn' : ''}`}>

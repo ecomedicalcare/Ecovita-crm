@@ -1,12 +1,13 @@
 import type { PulsoCert } from '@ecovita/shared';
 import { Contador, Icono, nf } from '@/kit';
+import { SelloApostilla } from './SelloApostilla';
 import { DIAS_POR_VENCER, LISTA_TIPOS, TIPOS } from './util';
 
 /** Pulso de certificados (certificados.php): emitidos del mes, salud de las vigencias y tipos más emitidos en 90 días. */
 const SEGS = [['vigente', 'Vigentes', '#059669', 'activo'], ['por_vencer', 'Por vencer', '#d97706', 'por_vencer'],
   ['vencido', 'Vencidos', '#dc2626', 'vencido'], ['anulado', 'Anulados', '#94a3b8', 'anulado']] as const;
 
-export function Pulso({ d, filtrar }: { d: PulsoCert | undefined; filtrar: (c: { estado?: string; tipo?: string }) => void }) {
+export function Pulso({ d, filtrar }: { d: PulsoCert | undefined; filtrar: (c: { estado?: string; tipo?: string; apostilla?: string }) => void }) {
   if (!d) return <div className="ck-card ck-pulse cx-pulse" aria-busy="true"><div className="eco-esqueleto"><i /><i /><i /></div></div>;
   const tend = d.mes_ant ? Math.round(((d.mes - d.mes_ant) / d.mes_ant) * 100) : null;
   const vt = SEGS.reduce((s, [k]) => s + d.vig[k], 0);
@@ -19,9 +20,22 @@ export function Pulso({ d, filtrar }: { d: PulsoCert | undefined; filtrar: (c: {
         <div className="ck-facts">
           {tend !== null && <span className={`ck-fact ck-fact--${tend >= 0 ? 'ok' : 'warn'}`}><Icono n={tend >= 0 ? 'trending-up' : 'trending-down'} /> <b>{tend >= 0 ? '+' : ''}{tend}%</b> vs. mes pasado</span>}
           <span className="ck-fact"><Icono n="calendar-days" /> <b>{nf(d.hoy)}</b> hoy</span>
-          <span className="ck-fact"><Icono n="sparkles" /> <b>{nf(d.ult30)}</b> en 30 días</span>
+          <span className="ck-fact"><Icono n="files" /> <b>{nf(d.total)}</b> en total</span>
         </div>
-        <div className="ck-note"><Icono n="files" /> <b>{nf(d.total)}</b> emitidos en total</div>
+        {/* Apostillas (pedido de Carlos): cada cifra filtra la lista; los destinos del mes debajo */}
+        <div className="cx-apo" role="group" aria-label="Apostillas">
+          <SelloApostilla estado={d.apostilla.pendientes ? 'pendiente' : 'listo'} tam={44} animar={false} className="cx-apo__sello" />
+          <div className="cx-apo__t">
+            <span className="ck-lbl">Apostillas · MIREX</span>
+            <div className="cx-apo__btns">
+              <button type="button" onClick={() => filtrar({ apostilla: 'pendiente' })}><b>{nf(d.apostilla.pendientes)}</b> esperando</button>
+              <button type="button" onClick={() => filtrar({ apostilla: 'apostillado' })}><b>{nf(d.apostilla.apostillados)}</b> apostillados</button>
+              <button type="button" onClick={() => filtrar({ apostilla: 'pedida' })}><b>{nf(d.apostilla.mes)}</b> pedidas este mes</button>
+            </div>
+          </div>
+        </div>
+        {d.destinos.length > 0 && <div className="cx-dest" aria-label="Destinos del mes">
+          <Icono n="plane" />{d.destinos.map((x) => <span key={x.pais}>{x.pais} <b>{x.n}</b></span>)}</div>}
       </div>
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Salud de las vigencias</span>

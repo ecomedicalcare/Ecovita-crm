@@ -218,3 +218,15 @@ button.cx-link-card { width: 100%; border: 0; font: inherit; text-align: left; c
   font-family: Georgia, serif; font-size: .91rem; line-height: 1.8; resize: vertical; outline: none; scrollbar-width: thin; }
 .cx-trad__ta:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
 .cx-trad__nota { display: flex; gap: .35rem; font-size: .74rem; color: var(--ck-muted); }
+
+/* Pulso › Emitidos este mes: bloque de apostillas y destinos (pedido de Carlos, 19-nov-2026) */
+.cx-apo { display: flex; align-items: center; gap: .7rem; margin-top: .8rem; padding-top: .75rem; border-top: 1px dashed var(--ck-line); min-width: 0; }
+.cx-apo__t { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.cx-apo__btns { display: flex; flex-wrap: wrap; gap: .3rem; }
+.cx-apo__btns button { border: 1px solid var(--ck-line); background: var(--ck-soft); color: var(--ck-muted); font-size: .74rem; padding: .22rem .6rem; border-radius: 999px; cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s; }
+.cx-apo__btns button b { color: var(--ap-tinta); font-variant-numeric: tabular-nums; }
+.cx-apo__btns button:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+@media (hover: hover) { .cx-apo__btns button:hover { border-color: color-mix(in srgb, var(--ap-tinta) 45%, transparent); color: var(--ck-text); } }
+.cx-dest { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; margin-top: .55rem; font-size: .74rem; color: var(--ck-muted); }
+.cx-dest span b { color: var(--ck-text); font-variant-numeric: tabular-nums; }

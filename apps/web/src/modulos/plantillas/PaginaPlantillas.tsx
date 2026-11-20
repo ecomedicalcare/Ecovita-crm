@@ -4,6 +4,7 @@ import { Boton, Icono, PestanasGoo, Vacio, confirmar, nf, type PestanaGoo } from
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
+import { CorreoCert } from './CorreoCert';
 import { SeccionFamilia } from './Familias';
 import { SeccionEnvio } from './envio/Envio';
 import { SeccionRecibo } from './envio/Recibo';
@@ -72,7 +73,7 @@ export default function PaginaPlantillas() {
           {activa === 'envio' && <SeccionEnvio d={d} b={b} />}
           {activa === 'recibo' && <SeccionRecibo d={d} b={b} />}
         </>}
-        {activa === 'certificados' && <SeccionFamilia fam="certificados" r={r} />}
+        {activa === 'certificados' && <><SeccionFamilia fam="certificados" r={r} /><CorreoCert /></>}
         {activa === 'legales' && <SeccionFamilia fam="legales" r={r} />}
       </div>
       {im && b.cambios > 0 && (

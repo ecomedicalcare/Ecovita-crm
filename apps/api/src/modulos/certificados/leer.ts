@@ -13,7 +13,7 @@ export async function lista(f: Record<string, string | null>): Promise<PaginaCer
   const pages = Math.max(1, Math.ceil(total / POR)), page = Math.min(pages, Math.max(1, Number(f.page) || 1)), off = (page - 1) * POR;
   const rows = await sel<Record<string, unknown>>(`SELECT c.id::int, c.paciente_id::int, c.numero_certificado, c.tipo_certificado, c.estado, ${EFECTIVO} AS efectivo,
       c.idioma_certificado, c.empresa_id::int, c.fecha_emision::text, coalesce(c.apto, true) AS apto, c.qr_token, c.fecha_vencimiento::text, c.dias_vigencia, ${DIAS_REST} AS dr,
-      p.nombre AS pn, p.apellido AS pa, p.sexo AS ps, p.cedula AS pc, p.pasaporte AS pp, p.foto AS pf, ${EDAD('p.fecha_nacimiento')} AS edad, ${SQL_MED}
+      p.nombre AS pn, p.apellido AS pa, p.sexo AS ps, p.cedula AS pc, p.pasaporte AS pp, p.foto AS pf, c.destino_pais, coalesce(c.apostillar, false) AS apostillar, c.apostilla_ruta IS NOT NULL AS apostillado, ${EDAD('p.fecha_nacimiento')} AS edad, ${SQL_MED}
     ${DESDE} ${JOIN_MED} WHERE ${where} ORDER BY c.fecha_emision DESC NULLS LAST, c.id DESC LIMIT ${POR} OFFSET ${off}`, p);
   const items = rows.map((r): CertFila => {
     const dr = r.dr == null ? null : Number(r.dr);
@@ -23,7 +23,8 @@ export async function lista(f: Record<string, string | null>): Promise<PaginaCer
       dias_vigencia: r.dias_vigencia == null ? null : Number(r.dias_vigencia), dias_restantes: dr,
       paciente: { id: Number(r.paciente_id), nombre: String(r.pn ?? ''), apellido: String(r.pa ?? ''), sexo: (r.ps as string) ?? null,
         documento: r.pc ? fmtCedula(r.pc) : String(r.pp ?? ''), edad: r.edad == null ? null : Number(r.edad), foto: (r.pf as string) || null },
-      medico: `${titulo(r.msexo)} ${r.medico}`, renovable: r.estado === 'activo' && dr !== null && dr <= DIAS_POR_VENCER };
+      medico: `${titulo(r.msexo)} ${r.medico}`, renovable: r.estado === 'activo' && dr !== null && dr <= DIAS_POR_VENCER,
+      destino: (r.destino_pais as string) || null, apostillar: !!r.apostillar, apostillado: !!r.apostillado };
   });
   const w2 = filtros(f, false);
   const t = await uno<Record<string, number>>(`SELECT count(*)::int AS total,
@@ -43,7 +44,14 @@ export async function pulso(): Promise<PulsoCert> {
       count(*) FILTER (WHERE c.estado = 'anulado')::int AS anulado ${B}`);
   const por_tipo: Record<string, number> = {};
   for (const r of await sel<{ t: string; n: number }>(`SELECT c.tipo_certificado AS t, count(*)::int AS n ${B} AND c.fecha_emision >= current_date - 90 GROUP BY 1 ORDER BY n DESC`)) por_tipo[r.t] = r.n;
+  const ap = await uno<Record<string, number>>(`SELECT count(*) FILTER (WHERE c.apostillar)::int AS pedidas,
+      count(*) FILTER (WHERE c.apostillar AND c.apostilla_ruta IS NULL AND c.estado <> 'anulado')::int AS pendientes,
+      count(*) FILTER (WHERE c.apostilla_ruta IS NOT NULL)::int AS apostillados,
+      count(*) FILTER (WHERE c.apostillar AND c.fecha_emision >= date_trunc('month', current_date))::int AS mes ${B}`);
+  const destinos = await sel<{ pais: string; n: number }>(`SELECT c.destino_pais AS pais, count(*)::int AS n ${B} AND coalesce(c.destino_pais, '') <> ''
+      AND c.fecha_emision >= date_trunc('month', current_date) GROUP BY 1 ORDER BY n DESC, 1 LIMIT 5`);
   return {
+    apostilla: { pedidas: ap?.pedidas ?? 0, pendientes: ap?.pendientes ?? 0, apostillados: ap?.apostillados ?? 0, mes: ap?.mes ?? 0 }, destinos,
     total: await n(`SELECT count(*)::int AS n ${B}`), mes: await n(`SELECT count(*)::int AS n ${B} AND c.fecha_emision >= date_trunc('month', current_date)`),
     mes_ant: await n(`SELECT count(*)::int AS n ${B} AND c.fecha_emision >= date_trunc('month', current_date) - interval '1 month' AND c.fecha_emision < date_trunc('month', current_date)`),
     hoy: await n(`SELECT count(*)::int AS n ${B} AND c.fecha_emision::date = current_date`), ult30: await n(`SELECT count(*)::int AS n ${B} AND c.creado_en >= now() - interval '30 days'`),

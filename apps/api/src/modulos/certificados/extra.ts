@@ -12,10 +12,11 @@ export async function exportarCsv(f: Record<string, string | null>) {
   const rows = await sel<Record<string, unknown>>(`SELECT c.numero_certificado, c.tipo_certificado, c.estado, to_char(c.fecha_emision, 'YYYY-MM-DD HH24:MI:SS') AS fe, c.fecha_vencimiento::text AS fv,
       c.dias_vigencia, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS paciente, p.cedula,
       coalesce(nullif(trim(coalesce(med.nombre,'') || ' ' || coalesce(med.apellido,'')), ''), au.nombre, '') AS medico,
-      coalesce(emp.nombre_comercial, emp.nombre, '') AS empresa, c.motivo_anulacion
+      coalesce(emp.nombre_comercial, emp.nombre, '') AS empresa, c.motivo_anulacion, coalesce(c.destino_pais, '') AS destino,
+      CASE WHEN c.apostilla_ruta IS NOT NULL THEN 'Apostillado' WHEN c.apostillar THEN 'Esperando el MIREX' ELSE '' END AS apostilla
     ${DESDE} ${JOIN_MED} LEFT JOIN ocupacional.empresas emp ON emp.id = c.empresa_id WHERE ${where} ORDER BY c.fecha_emision DESC LIMIT 5000`, p);
-  const cab = ['Número', 'Tipo', 'Estado', 'Fecha emisión', 'Fecha vencimiento', 'Días vigencia', 'Paciente', 'Cédula', 'Médico', 'Empresa/Convenio', 'Motivo anulación'];
-  return `﻿${[cab, ...rows.map((r) => [r.numero_certificado, r.tipo_certificado, r.estado, r.fe, r.fv, r.dias_vigencia, r.paciente, r.cedula, r.medico, r.empresa, r.motivo_anulacion])]
+  const cab = ['Número', 'Tipo', 'Estado', 'Fecha emisión', 'Fecha vencimiento', 'Días vigencia', 'Paciente', 'Cédula', 'Médico', 'Empresa/Convenio', 'Motivo anulación', 'País de destino', 'Apostilla'];
+  return `﻿${[cab, ...rows.map((r) => [r.numero_certificado, r.tipo_certificado, r.estado, r.fe, r.fv, r.dias_vigencia, r.paciente, r.cedula, r.medico, r.empresa, r.motivo_anulacion, r.destino, r.apostilla])]
     .map((l) => l.map(csv).join(',')).join('\r\n')}`;
 }
 

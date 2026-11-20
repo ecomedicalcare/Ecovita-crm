@@ -32,7 +32,9 @@ export interface CitaFicha { id: number; estudio: string | null; fecha: string; 
 export interface EvalFicha { id: number; codigo: string; estado: string; fecha: string; medico: string | null }
 export interface UltimaEval { fecha: string; dx: string | null; sis: number | null; dia: number | null; fc: number | null; peso: number | null; talla: number | null }
 export interface VitalFicha { f: string; sis: number; dia: number; fc: number | null; peso: number | null }
-export interface CertFicha { id: number; numero: string; tipo: string; estado: string; emision: string | null; vence: string | null; qr: string | null; medico: string | null }
+export interface CertFicha { id: number; numero: string; tipo: string; estado: string; emision: string | null; vence: string | null; qr: string | null; medico: string | null;
+  /** País de destino y apostilla (024): 'pendiente' = esperando el MIREX, 'listo' = ya apostillado. */
+  destino?: string | null; apostilla?: 'pendiente' | 'listo' | null }
 export interface RecetaFicha { id: number; numero: string; estado: string; emision: string | null }
 export interface IndFicha { id: number; numero: string; estado: string; emision: string | null; impresa: number; medico: string | null; tipo: string | null }
 export interface EstudioFicha { id: number; numero: string; tipo: string | null; modalidad: string | null; estado: string; urgente: boolean; solicitud: string | null; informeFinal: boolean; interpreta: string | null }

@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { cfgBool, cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
+import { limpiarDestino } from '@ecovita/shared';
 import { TIPOS, err, exigir, fecha, idioma, log, puede, type Quien } from './comun';
 import { codigoCorto, siguienteNumero } from './numero';
 
@@ -20,6 +21,7 @@ async function comunes(i: I) {
     dias: Math.max(1, Number(i.dias_vigencia) || (await cfgNum('cert_vigencia_default_dias', 90, 1, 3650))),
     ta_s: ent(i.sv_ta_sistolica, 50, 300), ta_d: ent(i.sv_ta_diastolica, 30, 200), fc: ent(i.sv_fc, 20, 250), resp: ent(i.sv_resp, 5, 60),
     peso: dec(i.sv_peso, 999.9), talla: dec(i.sv_talla, 999.9), unidad: i.sv_peso_unidad === 'kg' ? 'kg' : 'lbs', incluir: !(i.sv_incluir_en_pdf === '0' || i.sv_incluir_en_pdf === false),
+    destino: limpiarDestino(i.destino_pais) || null, apostillar: i.apostillar === true || i.apostillar === '1',
   };
 }
 
@@ -54,19 +56,19 @@ export async function crear(q: Quien, i: I, p: Peticion) {
     const fila = await uno<{ id: number }>(`INSERT INTO documentos.certificados (numero_certificado, paciente_id, empresa_id, evaluacion_id, renovado_de_id, medico_usuario_id, medico_ref_id,
         medico_cofirmante_id, tipo_certificado, idioma_certificado, diagnostico, reposo_dias, fecha_inicio, fecha_fin, observaciones, apto, qr_token, codigo_corto, texto_personalizado,
         justificacion_no_apto, dias_vigencia, fecha_vencimiento, sv_ta_sistolica, sv_ta_diastolica, sv_fc, sv_resp, sv_peso, sv_peso_unidad, sv_talla, sv_incluir_en_pdf,
-        fecha_emision, estado, creado_en, actualizado_en)
+        destino_pais, apostillar, fecha_emision, estado, creado_en, actualizado_en)
       VALUES (:numero, :pac, :emp, :ev, :renov, :uid, :med, :cof, :tipo, :idioma, :dx, :reposo, :fi, :ff, :obs, :apto, :tok, :codigo, :texto, :just, :dias,
-        current_date + :dias::int, :ta_s, :ta_d, :fc, :resp, :peso, :unidad, :talla, :incluir, now(), 'activo', now(), now()) RETURNING id::int`, {
+        current_date + :dias::int, :ta_s, :ta_d, :fc, :resp, :peso, :unidad, :talla, :incluir, :destino, :apostillar, now(), 'activo', now(), now()) RETURNING id::int`, {
       numero, pac, emp, ev: ev || null, renov, uid: q.uid, med: c.medico_ref_id, cof, tipo, idioma: c.idioma, dx: c.diagnostico, reposo: c.reposo, fi: c.fi, ff: c.ff, obs: c.observaciones,
       apto: c.apto, tok: randomBytes(16).toString('hex'), codigo, texto: c.texto, just: just || null, dias: c.dias, ta_s: c.ta_s, ta_d: c.ta_d, fc: c.fc, resp: c.resp, peso: c.peso,
-      unidad: c.unidad, talla: c.talla, incluir: c.incluir }, cx);
+      unidad: c.unidad, talla: c.talla, incluir: c.incluir, destino: c.destino, apostillar: c.apostillar }, cx);
     return { id: fila!.id, numero };
   });
   await log(q, 'crear_certificado', `Certificado ${r.numero} creado para paciente ID ${pac}${renov ? ` (renueva certificado #${renov})` : ''}`, p, r.id);
   return { ok: true, msg: `Certificado ${r.numero} emitido exitosamente.`, cert_id: r.id, numero: r.numero };
 }
 
-const HIST = ['diagnostico', 'observaciones', 'apto', 'medico_ref_id', 'reposo_dias', 'fecha_inicio', 'fecha_fin', 'dias_vigencia', 'texto_personalizado', 'idioma_certificado'] as const;
+const HIST = ['diagnostico', 'observaciones', 'apto', 'medico_ref_id', 'reposo_dias', 'fecha_inicio', 'fecha_fin', 'dias_vigencia', 'texto_personalizado', 'idioma_certificado', 'destino_pais', 'apostillar'] as const;
 const str = (v: unknown) => (v == null ? '' : typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
 async function historial(q: Quien, id: number, antes: I, despues: I) {
   for (const k of Object.keys(despues)) if (str(antes[k]) !== str(despues[k]))
@@ -85,11 +87,11 @@ export async function editar(q: Quien, i: I, p: Peticion) {
   await ej(`UPDATE documentos.certificados SET diagnostico = :dx, reposo_dias = :reposo, fecha_inicio = :fi, fecha_fin = :ff, observaciones = :obs, apto = :apto,
       texto_personalizado = :texto, idioma_certificado = :idioma, medico_ref_id = :med, dias_vigencia = :dias, fecha_vencimiento = (:fem)::date + :dias::int,
       sv_ta_sistolica = :ta_s, sv_ta_diastolica = :ta_d, sv_fc = :fc, sv_resp = :resp, sv_peso = :peso, sv_peso_unidad = :unidad, sv_talla = :talla, sv_incluir_en_pdf = :incluir,
-      pdf_hash = NULL, pdf_ruta = NULL, pdf_generado_en = NULL, actualizado_en = now() WHERE id = :id`, {
+      destino_pais = :destino, apostillar = :apostillar OR apostilla_ruta IS NOT NULL, pdf_hash = NULL, pdf_ruta = NULL, pdf_generado_en = NULL, actualizado_en = now() WHERE id = :id`, {
     id, dx: c.diagnostico, reposo: c.reposo, fi: c.fi, ff: c.ff, obs: c.observaciones, apto: c.apto, texto: c.texto, idioma: c.idioma, med: c.medico_ref_id, dias: c.dias, fem: a.fem,
-    ta_s: c.ta_s, ta_d: c.ta_d, fc: c.fc, resp: c.resp, peso: c.peso, unidad: c.unidad, talla: c.talla, incluir: c.incluir });
+    ta_s: c.ta_s, ta_d: c.ta_d, fc: c.fc, resp: c.resp, peso: c.peso, unidad: c.unidad, talla: c.talla, incluir: c.incluir, destino: c.destino, apostillar: c.apostillar });
   await historial(q, id, a, { diagnostico: c.diagnostico, observaciones: c.observaciones, apto: c.apto, medico_ref_id: c.medico_ref_id, reposo_dias: c.reposo, fecha_inicio: c.fi,
-    fecha_fin: c.ff, dias_vigencia: c.dias, texto_personalizado: c.texto, idioma_certificado: c.idioma } satisfies Record<(typeof HIST)[number], unknown>);
+    fecha_fin: c.ff, dias_vigencia: c.dias, texto_personalizado: c.texto, idioma_certificado: c.idioma, destino_pais: c.destino, apostillar: c.apostillar || a.apostilla_ruta != null } satisfies Record<(typeof HIST)[number], unknown>);
   await log(q, 'editar_certificado', `Certificado ${a.numero_certificado} editado`, p, id);
   return { ok: true, msg: 'Certificado actualizado correctamente.', cert_id: id };
 }
