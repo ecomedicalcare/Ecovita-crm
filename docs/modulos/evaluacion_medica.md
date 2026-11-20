@@ -145,8 +145,27 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Base: migración **025** (`diagnosticos`, `post`, `decisiones` en jsonb); `limpiarDiagEval` es su única entrada.
   API `cie10` (permiso de ver evaluaciones).
 - Corregido al pasar: la cabecera de Agudeza visual ya no se corta a 320 px.
-- Parte 2 (pendiente): aptitud sugerida por severidad + decisión del médico en 2 pasos, «Completar y firmar» (con
-  instantánea de los hallazgos automáticos al firmar), reglas y umbrales editables en Configuraciones e historial por sección.
+
+## evaluacion-2c · parte 2: aptitud en 2 pasos, «Completar y firmar», umbrales e historial (hecho)
+- **Aptitud sugerida** (`packages/shared/src/evaluacion-aptitud.ts`): alerta → No apto, severo → Pendiente, moderado →
+  Apto con restricciones, si no Apto; también sugiere restricciones de catálogo por el tipo de hallazgo. La tarjeta
+  «Sugerido» trae **Usar sugerencia**; la decisión es del médico.
+- **Paso 1:** Apto / Apto con restricciones / Pendiente / No apto / Sin conclusión. **Paso 2** (si no es Apto): temporal
+  (con fecha de revisión) o permanente, 12 restricciones de catálogo (marca las sugeridas) y las recomendaciones de la
+  post-evaluación; más el texto libre de siempre. Se guarda en `aptitud_det` (jsonb).
+- **«Completar y firmar»** (antes «Finalizar»): modal con el resumen (médico, aptitud, CIE-10, hallazgos vigentes y sin
+  verificar, vigencia, avance) y la casilla «Revisé la evaluación y la firmo». Exige médico; guarda `firmado_en/por` y una
+  copia de los hallazgos automáticos vigentes (`origen: auto`, sin repetir los que el médico ya escribió) para el PDF.
+- **Firmada = cerrada**: la API rechaza editarla (409). **Reabrir para corregir** pide el motivo (≥ 5 caracteres), la deja
+  en borrador, anula la firma, quita la copia automática y queda en el historial y la bitácora. Hay que volver a firmarla.
+- **Historial por sección** (botón en la cabecera de cada sección): cada guardado con campo, antes → después, quién y
+  cuándo, más las firmas y reaperturas con su motivo. La copia automática al firmar no cuenta como cambio del médico.
+- **Umbrales del motor editables** (botón «Umbrales» en Diagnósticos, solo con `puede_configurar_sistema`): presión,
+  IMC, FC, temperatura, SatO₂ y agudeza visual, con «Valores de fábrica». Se guardan en `sistema.configuracion`
+  (`eval_umbrales`) y se aplican al abrir cada evaluación. Pasarán a Configuraciones cuando se migre ese módulo.
+- Base: migración **026** (`aptitud_det`, `firmado_en`, `firmado_por` y `clinico.evaluacion_historial`).
+- Corregido del motor: prediabetes se evaluaba después de diabetes (caía como E11.9); «Referir a» ya no pasa todo a
+  minúsculas.
 
 ## Ajustes de Carlos (19-nov-2026)
 - Corregido: abrir el módulo desde el menú mostraba «Paciente no encontrado» (el menú tomaba la ruta `/nueva`; ahora usa
@@ -162,4 +181,4 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Ningún JavaScript en línea en el PDF
 
 ## Avance
-- [x] evaluacion-1 · [~] evaluacion-2 (2a, 2a bis, 2b y 2c parte 1 hechos; 2c parte 2 pendiente) · [ ] evaluacion-3
+- [x] evaluacion-1 · [x] evaluacion-2 (2a, 2a bis, 2b y 2c hechos) · [ ] evaluacion-3

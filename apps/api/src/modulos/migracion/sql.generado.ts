@@ -150,5 +150,11 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "025-evaluaciones-diagnosticos",
     "sha": "fa4b5c224ed92448",
     "sql": "-- 025 · Evaluación médica (evaluacion-2c): diagnósticos CIE-10 (sugeridos por el motor de hallazgos o buscados por el\n-- médico), la post-evaluación (recomendaciones, alertas críticas y estudios complementarios) y las decisiones del médico\n-- sobre lo sugerido (confirmado / descartado, como traza). La API los valida con limpiarDiagEval\n-- (packages/shared/src/evaluacion-diag.ts). No existen en el CRM PHP. Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS diagnosticos jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS post jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS decisiones jsonb;\n"
+  },
+  {
+    "version": "026",
+    "nombre": "026-evaluaciones-aptitud-historial",
+    "sha": "62b249a842438ace",
+    "sql": "-- 026 · Evaluación médica (evaluacion-2c parte 2): detalle de la aptitud (decisión del médico en 2 pasos: tipo temporal\n-- o permanente, fecha de revisión, restricciones y recomendaciones), la firma («Completar y firmar»: quién y cuándo) y el\n-- historial por sección (qué cambió en cada guardado, firmas y reaperturas con su motivo). No existen en el CRM PHP.\n-- Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS aptitud_det jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS firmado_en timestamptz;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS firmado_por bigint;\nCREATE TABLE IF NOT EXISTS clinico.evaluacion_historial (\n  id bigserial PRIMARY KEY,\n  evaluacion_id bigint NOT NULL REFERENCES clinico.evaluaciones(id),\n  seccion text NOT NULL,\n  tipo text NOT NULL DEFAULT 'cambio' CHECK (tipo IN ('cambio', 'firma', 'reapertura')),\n  nota text,\n  cambios jsonb NOT NULL DEFAULT '[]'::jsonb,\n  usuario_id bigint,\n  creado_en timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX IF NOT EXISTS evaluacion_historial_eval_idx ON clinico.evaluacion_historial (evaluacion_id, seccion, creado_en DESC);\n"
   }
 ];

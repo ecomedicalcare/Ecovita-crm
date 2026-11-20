@@ -1,0 +1,46 @@
+/* Evaluación médica · evaluacion-2c parte 2: aptitud en 2 pasos, «Completar y firmar», historial por sección y umbrales. */
+.ev-apt__sug { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin: .7rem 0 .2rem; padding: .65rem .8rem; border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 5%, var(--ck-soft)); }
+.ev-apt__sug.is-pendiente { border-color: color-mix(in srgb, #2563eb 45%, var(--ck-line)); }
+.ev-apt__sug.is-apto_restricciones { border-color: color-mix(in srgb, #d97706 45%, var(--ck-line)); }
+.ev-apt__sug.is-no_apto { border-color: color-mix(in srgb, #dc2626 45%, var(--ck-line)); }
+.ev-apt__sug-t { display: inline-flex; align-items: center; gap: .35rem; font-size: .86rem; }
+.ev-apt__sug small { flex: 1 1 16rem; font-size: .76rem; color: var(--ck-muted); }
+.ev-apt__paso { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-right: .35rem; border-radius: 50%; font-size: .7rem;
+  background: var(--ck-acc); color: #fff; }
+.ev-apt__p2 { display: flex; flex-direction: column; gap: .6rem; margin-top: .8rem; padding: .8rem; border-radius: 14px; background: var(--ck-soft); }
+.ev-apt__tipo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem 1rem; }
+.ev-apt__rev { margin: 0; min-width: 11rem; }
+.ev-apt__chk { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .35rem; }
+.ev-apt__sugk { margin-left: .35rem; padding: 0 .35rem; border-radius: 6px; font-style: normal; font-size: .66rem; font-weight: 800;
+  color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+
+.ev-firmar { display: flex; flex-direction: column; gap: .8rem; }
+.ev-firmar__aviso { display: flex; gap: .5rem; margin: 0; padding: .7rem .8rem; border-radius: 12px; font-size: .84rem; line-height: 1.45;
+  background: color-mix(in srgb, #d97706 9%, var(--ck-soft)); color: var(--ck-text); }
+.ev-firmar__aviso > svg { flex-shrink: 0; margin-top: .15rem; color: #d97706; }
+.ev-firmar__res { display: grid; gap: .45rem; margin: 0; }
+.ev-firmar__res > div { display: grid; grid-template-columns: minmax(8rem, .45fr) minmax(0, 1fr); gap: .6rem; align-items: baseline; padding-bottom: .4rem; border-bottom: 1px dashed var(--ck-line); }
+.ev-firmar__res dt { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--ck-muted); }
+.ev-firmar__res dd { margin: 0; font-size: .86rem; overflow-wrap: anywhere; }
+.ev-firmar__falta { color: #b45309; font-size: .8rem; }
+@media (max-width: 480px) { .ev-firmar__res > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; } }
+
+.ev-hist { display: flex; flex-direction: column; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.ev-hist__i { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; }
+.ev-hist__dot { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; }
+.ev-hist__c { display: flex; flex-direction: column; gap: .3rem; min-width: 0; padding-bottom: .6rem; border-bottom: 1px dashed var(--ck-line); }
+.ev-hist__cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; font-size: .86rem; }
+.ev-hist__cab small { margin-left: auto; font-size: .74rem; color: var(--ck-muted); font-variant-numeric: tabular-nums; }
+.ev-hist__nota { margin: 0; font-size: .82rem; font-style: italic; color: var(--ck-text); }
+.ev-hist__c ul { display: flex; flex-direction: column; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.ev-hist__c li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .4rem; font-size: .78rem; }
+.ev-hist__k { font-weight: 800; color: var(--ck-muted); text-transform: capitalize; }
+.ev-hist__a { color: var(--ck-muted); text-decoration: line-through; overflow-wrap: anywhere; }
+.ev-hist__d { color: var(--ck-text); overflow-wrap: anywhere; }
+
+.ev-umb { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .7rem 1rem; }
+.ev-umb__f { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.ev-umb__f .ck-label small { color: var(--ck-muted); font-weight: 600; }
+.ev-umb__par { display: flex; align-items: center; gap: .35rem; }
+.ev-umb__par .ck-input { min-width: 0; }

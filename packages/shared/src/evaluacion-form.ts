@@ -1,4 +1,5 @@
 import type { ExtraEval } from './evaluacion-extra.js';
+import type { UmbralesEval } from './evaluacion-motor.js';
 import { ANT_EPI, ANT_FAMILIARES, ANT_HABITOS, ANT_PERSONALES, EXAMEN_EVAL, TOXICOLOGICAS, VACUNAS_EVAL, estudiosGrupos, type MotivoEval } from './evaluacion-campos.js';
 
 /**
@@ -45,8 +46,10 @@ export interface FormEval {
   paciente: PacienteFormEval; valores: ValoresEval; extra: ExtraEval; motivo: MotivoEval; peso_unidad: 'kg' | 'lbs';
   medico_firma_id: number | null; empresa_id: number | null; dias_vigencia: number; fecha_vencimiento: string | null; dias_restantes: number | null;
   medicos: MedicoEval[]; empresas: EmpresaEval[];
-  cfg: { aptSiempre: boolean; toxNormal: string; clinica: string; textos: { declaracion: string; autorizacion: string; confidencial: string }; vigDefecto: number };
-  perm: { crear: boolean; eliminar: boolean; empresas: boolean; legales: boolean; crearLegal: boolean };
+  cfg: { aptSiempre: boolean; toxNormal: string; clinica: string; textos: { declaracion: string; autorizacion: string; confidencial: string }; vigDefecto: number; umbrales: UmbralesEval };
+  perm: { crear: boolean; eliminar: boolean; empresas: boolean; legales: boolean; crearLegal: boolean; config: boolean };
+  /** «Completar y firmar» (evaluacion-2c): quién y cuándo la firmó. */
+  firmado: { en: string; por: string } | null;
   doc_id: number | null; plantillaConsentimiento: number | null; notas: number;
 }
 export interface GuardarEval {

@@ -1,7 +1,9 @@
 import { autoVigentes, dxSugeridos, type DiagnosticoEval } from '@ecovita/shared';
+import { useState } from 'react';
 import { Autocompletar, Boton, BotonIcono, Icono, toast } from '@/kit';
+import { ModalUmbrales } from '../ModalUmbrales';
 import { buscarCie10 } from '../api';
-import { FilaAuto, decidir } from '../Auto';
+import { FilaAuto, ResumenAuto, decidir } from '../Auto';
 import { Seccion } from '../Seccion';
 import type { Fe } from '../useFormEval';
 import { Post } from './Post';
@@ -21,12 +23,14 @@ export function Diagnostico({ f }: { f: Fe }) {
     if (dx.length >= 20) { toast('warn', 'Máximo 20 diagnósticos.'); return; }
     poner([...dx, d]);
   };
+  const [umb, setUmb] = useState(false);
   const confirmar = (codigo: string, nombre: string) => { agregar({ codigo, nombre, origen: 'auto' }); decidir(f, `dx:${codigo}`, 'confirmado'); };
   return (
-    <Seccion id="diagnostico" f={f}>
+    <Seccion id="diagnostico" f={f} extra={f.puedeConfig ? <Boton variante="ghost" tamano="sm" icono="sliders-horizontal" onClick={() => setUmb(true)}>Umbrales</Boton> : undefined}>
+      <ModalUmbrales abierto={umb} actual={f.umb} cerrar={() => setUmb(false)} />
       <div className="ev-dx">
         <h3 className="ev-sub__t"><Icono n="sparkles" /> Hallazgos detectados en la evaluación</h3>
-        {f.auto.length ? <ul className="ev-hz__l ev-auto__l">{f.auto.map((h) => <FilaAuto key={h.clave} f={f} h={h} irSeccion />)}</ul>
+        {f.ro ? <ResumenAuto f={f} /> : f.auto.length ? <ul className="ev-hz__l ev-auto__l">{f.auto.map((h) => <FilaAuto key={h.clave} f={f} h={h} irSeccion />)}</ul>
           : <p className="ev-help"><Icono n="circle-check" /> Con los datos registrados no se detectan hallazgos fuera de rango. Los que agregue el médico en cada sección aparecen en «Conclusión».</p>}
 
         <h3 className="ev-sub__t"><Icono n="stethoscope" /> Diagnósticos (CIE-10)</h3>

@@ -32,3 +32,11 @@ export function FilaAuto({ f, h, irSeccion }: { f: Fe; h: HallazgoAuto; irSeccio
     </li>
   );
 }
+
+/** Evaluación firmada: los hallazgos automáticos tal como quedaron guardados al firmar. */
+export function ResumenAuto({ f }: { f: Fe }) {
+  const l = f.ex.hallazgos.filter((h) => h.origen === 'auto');
+  if (!l.length) return <p className="ev-help"><Icono n="circle-check" /> Al firmar no había hallazgos automáticos vigentes.</p>;
+  return <ul className="ev-hz__l">{l.map((h, i) => <li key={i} className={`ev-hz__i is-${h.severidad}`}><span className={`ck-tag ck-tag--${SEV[h.severidad][1]}`}>{SEV[h.severidad][0]}</span>
+    <span className="ev-hz__t">{h.texto}<small className="ev-auto__ori"> · automático, confirmado al firmar</small></span><span className="ev-hz__sec">{TITULO_SEC[h.seccion]}</span></li>)}</ul>;
+}

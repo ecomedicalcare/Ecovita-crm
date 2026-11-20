@@ -1,4 +1,5 @@
 import { COLS_EXTRA_EVAL, limpiarExtraEval, textoAlergias, textoCirugias, type GuardarEval, type RespGuardarEval } from '@ecovita/shared';
+import { cambiosPorSeccion, registrarHistorial } from './firma';
 import { tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
@@ -57,10 +58,10 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
   const r = await tx(async (c) => {
     let previa: Fila | undefined, pid = Number(g.paciente_id) || 0;
     if (id) {
-      previa = await uno<Fila>(`SELECT id, paciente_id, estado, dias_vigencia, fecha_vencimiento::text AS fv, codigo, firma_paciente_img FROM clinico.evaluaciones
-        WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c);
+      previa = await uno<Fila>(`SELECT *, fecha_vencimiento::text AS fv FROM clinico.evaluaciones WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c);
       if (!previa) throw err('Evaluación no encontrada.', 404, 'no_encontrado');
       if (previa.estado === 'anulado') throw err('No se puede editar una evaluación anulada.', 409, 'anulada');
+      if (previa.estado === 'finalizado') throw err('La evaluación está firmada: reábrela con su motivo para corregirla.', 409, 'firmada');
       pid = Number(previa.paciente_id);
       // Una firma guardada antes (ruta del CRM) se conserva si no se tocó
       if (!v.firma_paciente_img && s(g.valores?.firma_paciente_img) && s(g.valores?.firma_paciente_img) === s(previa.firma_paciente_img)) v.firma_paciente_img = previa.firma_paciente_img;
@@ -70,6 +71,11 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
     const mantiene = previa && previa.estado === 'finalizado' && Number(previa.dias_vigencia) === dias && previa.fv;
     const fv = !dias || estado !== 'finalizado' ? null : mantiene ? s(previa!.fv) : s((await uno<{ f: string }>(`SELECT (current_date + :d::int)::text AS f`, { d: dias }, c))?.f);
     const datos: Fila = { ...v, estado, medico_firma_id: med, empresa_id: emp, dias_vigencia: dias || null, fecha_vencimiento: fv };
+    // «Completar y firmar»: queda quién y cuándo (ya no se edita; para corregir se reabre con motivo)
+    if (estado === 'finalizado') {
+      if (!med) throw err('Elige el médico que firma la evaluación (sección «Médico, empresa y vigencia»).');
+      Object.assign(datos, { firmado_en: new Date().toISOString(), firmado_por: q.uid });
+    }
     const cols = Object.keys(datos).map(ident);
     let nuevoId = id, codigo = s(previa?.codigo);
     if (id) {
@@ -80,11 +86,13 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
       const ks = Object.keys(todos).map(ident);
       nuevoId = Number((await uno<{ id: number }>(`INSERT INTO clinico.evaluaciones (${ks.join(', ')}, creado_en) VALUES (${ks.map((k) => `:${k}`).join(', ')}, now()) RETURNING id::int`, todos, c))!.id);
     }
+    // Historial por sección: qué cambió en este guardado (y la firma, si se firmó)
+    await registrarHistorial(c, nuevoId, q.uid, previa ? cambiosPorSeccion(previa, datos) : new Map(), estado === 'finalizado' ? { seccion: 'cierre', tipo: 'firma', nota: null } : undefined);
     const completadas = emp && g.guardar_empresa && puede(q, 'puede_ver_empresas') ? await completarEmpresa(c, emp, v) : 0;
     return { id: nuevoId, codigo, completadas };
   });
   await log(q, id ? 'editar_evaluacion' : 'crear_evaluacion', `Evaluación ${r.codigo} ${id ? 'actualizada' : 'creada'} (${estado})`, p, r.id);
   if (r.completadas) await log(q, 'empresa_datos_desde_eval', `Empresa #${emp}: ${r.completadas} dato(s) de contacto completados desde la evaluación ${r.codigo}`, p, emp ?? undefined);
-  const msg = estado === 'finalizado' ? 'Evaluación finalizada.' : id ? 'Borrador actualizado correctamente.' : 'Borrador guardado correctamente.';
+  const msg = estado === 'finalizado' ? 'Evaluación completada y firmada.' : id ? 'Borrador actualizado correctamente.' : 'Borrador guardado correctamente.';
   return { ok: true, id: r.id, codigo: r.codigo, estado, msg: r.completadas ? `${msg} Se completaron ${r.completadas} dato(s) en la ficha de la empresa.` : msg, empresa_completada: r.completadas };
 }

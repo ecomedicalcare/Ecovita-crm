@@ -29,5 +29,7 @@ export * from './evaluacion-form.js';
 export * from './evaluacion-extra.js';
 export * from './evaluacion-diag.js';
 export * from './evaluacion-motor.js';
+export * from './evaluacion-aptitud.js';
+export * from './evaluacion-historial.js';
 export * from './evaluacion-pruebas.js';
 export * from './evaluacion-lectura.js';

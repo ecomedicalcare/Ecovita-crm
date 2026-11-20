@@ -1,4 +1,4 @@
-import type { ArchivoEval, EstadoIaEval, Extraido, FirmaMedicoEval, FormEval, GuardarEval, RespGuardarEval } from '@ecovita/shared';
+import type { UmbralesEval, VersionEval, ArchivoEval, EstadoIaEval, Extraido, FirmaMedicoEval, FormEval, GuardarEval, RespGuardarEval } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { refrescar } from '../api';
 
@@ -31,3 +31,13 @@ export const ponerIa = (activa: boolean) => api<EstadoIaEval>(`${B}ia_config`, {
 
 /** Buscador CIE-10 (evaluacion-2c): los del motor de hallazgos y el catálogo de Historia clínica. */
 export const buscarCie10 = (q: string) => api<{ rows: { codigo: string; nombre: string }[] }>(`${B}cie10?q=${encodeURIComponent(q)}`).then((r) => r.rows);
+
+/** evaluacion-2c parte 2: historial por sección, reapertura con motivo y umbrales del motor. */
+export const claveHistorial = (id: number, sec: string) => `${B}historial?id=${id}&sec=${sec}`;
+export const historial = (k: string) => api<VersionEval[]>(k, { cache: 'no-store' });
+export async function reabrir(id: number, motivo: string) {
+  const r = await api<{ ok: true; msg: string }>(`${B}reabrir`, { method: 'POST', body: JSON.stringify({ id, motivo }) });
+  refrescar();
+  return r;
+}
+export const guardarUmbrales = (umbrales: UmbralesEval) => api<{ ok: true; msg: string; umbrales: UmbralesEval }>(`${B}umbrales`, { method: 'POST', body: JSON.stringify({ umbrales }) });
