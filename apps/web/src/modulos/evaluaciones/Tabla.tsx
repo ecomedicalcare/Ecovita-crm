@@ -4,6 +4,7 @@ import { Boton, BotonIcono, Icono, fecha, hace, iniciales, nf } from '@/kit';
 import { crm } from './api';
 import { menuFila } from './acciones';
 import { CLASIF, ESTADO, POR_VENCER, colorSexo, documento, nombre } from './util';
+import { menuPdf } from './pdf/acciones';
 
 /**
  * Tabla de evaluaciones (Lista.fila de evaluacion_medica.js) con la lista del kit (.ck-filas, la de Órdenes): filas-tarjeta
@@ -89,7 +90,7 @@ function Fila({ e, i, op, marcada, alternar, historia, borrado }: { e: EvalFila;
       </div>
       <div className="ck-fila__acts">
         <Link className="ck-iconbtn" to={crm.ver(e.id)} title="Ver evaluación" aria-label="Ver evaluación"><Icono n="eye" /></Link>
-        {fin && <a className="ck-iconbtn" href={crm.pdf(e.id)} target="_blank" rel="noopener" title="Ver PDF" aria-label="Ver PDF"><Icono n="file-text" /></a>}
+        {fin && <BotonIcono icono="file-text" etiqueta="PDF" title="PDF de la evaluación" onClick={(ev) => menuPdf(ev.currentTarget, e.id)} />}
         {op.perm.crear && e.estado !== 'anulado' && <Link className="ck-iconbtn" to={crm.editar(e.id)} title="Editar" aria-label="Editar"><Icono n="pencil" /></Link>}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => menuFila(ev.currentTarget, e, op, historia, borrado)} />
       </div>

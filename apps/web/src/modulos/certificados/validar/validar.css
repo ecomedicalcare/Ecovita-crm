@@ -73,7 +73,7 @@
 .vc-hint { width: 100%; margin: 0; text-align: center; font-size: .74rem; color: var(--muted); }
 
 .vc-aviso { --k: var(--warn); display: flex; gap: .7rem; align-items: flex-start; padding: .95rem 1.1rem; border-radius: 20px 16px 20px 16px; border: 1px solid color-mix(in srgb, var(--k) 35%, transparent); background: color-mix(in srgb, var(--k) 8%, var(--card)); font-size: .86rem; color: color-mix(in srgb, var(--k) 70%, var(--text)); }
-.vc-aviso--danger { --k: var(--danger); } .vc-aviso--info { --k: var(--acc); }
+.vc-aviso--danger { --k: var(--danger); } .vc-aviso--info { --k: var(--acc); } .vc-aviso--ok { --k: var(--ok); } .vc-aviso--warn { --k: var(--warn); }
 .vc-aviso .vc-i { width: 1.4em; height: 1.4em; margin-top: .05em; }
 .vc-in { margin: 1.1rem 1.3rem 0; }
 

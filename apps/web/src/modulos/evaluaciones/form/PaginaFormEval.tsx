@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Boton, Icono, confirmar, fecha, iniciales, toast } from '@/kit';
+import { Boton, Icono, abrirMenu, confirmar, fecha, iniciales, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { crm } from '../api';
 import { eliminarUno } from '../acciones';
@@ -28,6 +28,8 @@ import './form-3.css';
 import './form-4.css';
 import './form-5.css';
 import './form-6.css';
+import { docPantalla, verPdf } from '../pdf/archivo';
+import { menuPdf } from '../pdf/acciones';
 
 /**
  * Formulario de la evaluación (evaluacion-medica.php): /evaluacion_medica/nueva?paciente_id=N, /evaluacion_medica/:id (ver)
@@ -73,6 +75,10 @@ export default function PaginaFormEval() {
     try { toast('ok', (await reabrirApi(id, String(r.value))).msg); nav(`/evaluacion_medica/${id}/editar`, { replace: true }); void recargar(); }
     catch (e) { toast('error', (e as Error).message); }
   };
+  /** Vista previa (POST vista_previa del CRM): lo que hay en pantalla, sin guardar, con la marca «VISTA PREVIA». */
+  const previa = (tipo: 'expediente' | 'aptitud') => verPdf(() => docPantalla(d, f), tipo).catch((e: Error) => toast('error', e.message));
+  const menuPrevia = (b: HTMLElement) => abrirMenu(b, [{ ico: 'file-text', txt: 'Expediente completo', fn: () => void previa('expediente') },
+    { ico: 'badge-check', txt: 'Certificado de aptitud', fn: () => void previa('aptitud') }]);
   const cancelar = async () => { if (f.sucio && !(await confirmar({ title: '¿Salir sin guardar?', text: 'Los cambios se perderán.', icon: 'warning', confirmButtonText: 'Salir' })).isConfirmed) return; f.setSucio(false); nav('/evaluacion_medica'); };
   return (
     <div className={`ck-page ev-page${f.ro ? ' is-ro' : ''}`} style={{ ['--ck-acc' as string]: '#2563eb', ['--ck-acc2' as string]: '#60a5fa' }}>
@@ -92,8 +98,8 @@ export default function PaginaFormEval() {
             {fin && d.fecha_vencimiento && <span className={`ev-vig ev-vig--${(d.dias_restantes ?? 0) < 0 ? 'vencida' : (d.dias_restantes ?? 0) <= 15 ? 'porvencer' : 'vigente'}`}><Icono n="timer" /> vence {fecha(d.fecha_vencimiento)}</span>}</div>
         </div>
         <div className="ev-hero__acts">
-          {fin && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={crm.pdf(id)} target="_blank" rel="noopener"><Icono n="file-text" /> Ver PDF</a>}
-          {fin && <a className="ck-btn ck-btn--soft ck-btn--sm" href={crm.pdf(id, true)} target="_blank" rel="noopener"><Icono n="file-down" /> Descargar PDF</a>}
+          {id > 0 && f.ro && <Boton variante="soft" tamano="sm" icono="file-text" onClick={(ev) => menuPdf(ev.currentTarget, id)}>PDF</Boton>}
+          {!f.ro && <Boton variante="ghost" tamano="sm" icono="eye" title="El PDF con lo que hay en pantalla, sin guardar" onClick={(ev) => menuPrevia(ev.currentTarget)}>Vista previa PDF</Boton>}
           {fin && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={crm.notas(id)} target="_blank" rel="noopener"><Icono n="notebook-pen" /> Nota de evolución</a>}
           {id > 0 && f.ro && d.perm.crear && d.estado === 'borrador' && <Link className="ck-btn ck-btn--primary ck-btn--sm" to={`/evaluacion_medica/${id}/editar`}><Icono n="pencil" /> Editar evaluación</Link>}
           {id > 0 && fin && d.perm.crear && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrirla()}>Reabrir para corregir</Boton>}

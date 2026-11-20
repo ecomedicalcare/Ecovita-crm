@@ -12,6 +12,7 @@ import { Pulso } from './Pulso';
 import { TablaEval } from './Tabla';
 import { PESTANAS, nombre } from './util';
 import './evaluaciones.css';
+import { bajarPdf } from './pdf/acciones';
 
 /**
  * Evaluación médica · lista (evaluacion_medica.php): pulso en vivo, pestañas por estado con conteo, filtros en la URL
@@ -91,7 +92,7 @@ export default function PaginaEvaluaciones() {
             <div>
               {sel.length > 0 ? <div className="ck-bulk">
                 <span className="ck-bulk__count">{nf(sel.length)} seleccionada(s)</span>
-                <Boton variante="soft" tamano="sm" icono="download" onClick={() => api.abrir(sel.length === 1 ? api.crm.pdf(sel[0]!, true) : api.crm.lista(f))}>{sel.length > 1 ? `${nf(sel.length)} PDF (ZIP)` : 'PDF'}</Boton>
+                <Boton variante="soft" tamano="sm" icono="download" onClick={() => (sel.length === 1 ? void bajarPdf(sel[0]!) : api.abrir(api.crm.lista(f)))}>{sel.length > 1 ? `${nf(sel.length)} PDF (ZIP)` : 'PDF'}</Boton>
                 {p.empresas && <Boton variante="ghost" tamano="sm" icono="building-2" onClick={() => api.abrir(api.crm.lista(f))}>Enviar a empresas</Boton>}
                 {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarSeleccion(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
                 <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>

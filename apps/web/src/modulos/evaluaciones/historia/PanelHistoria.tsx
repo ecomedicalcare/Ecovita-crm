@@ -7,6 +7,7 @@ import * as api from '../api';
 import { EVOL, ESTADO, colorEval, documento, drTxt, lapso, mesAnio, nombre, urlConsentimiento } from '../util';
 import { Actual, Pie } from './Actual';
 import './historia.css';
+import { menuPdf } from '../pdf/acciones';
 
 /**
  * Panel lateral «Historia de evaluaciones» (RONDA 43, como «Historia de imágenes» de PACS): la evaluación elegida arriba,
@@ -108,7 +109,7 @@ function Linea({ L, sel, elegir }: { L: EvalLinea[]; sel: number; elegir: (id: n
                   <div className="em-tl__acts">
                     {!on && <button type="button" className="ck-btn ck-btn--soft ck-btn--xs" onClick={() => elegir(e.id)}><Icono n="eye" /> Ver aquí</button>}
                     <Link className="ck-btn ck-btn--ghost ck-btn--xs" to={api.crm.ver(e.id)}><Icono n="arrow-right" /> Abrir</Link>
-                    {e.estado === 'finalizado' && <a className="ck-btn ck-btn--ghost ck-btn--xs" href={api.crm.pdf(e.id)} target="_blank" rel="noopener"><Icono n="file-text" /> PDF</a>}
+                    {e.estado === 'finalizado' && <button type="button" className="ck-btn ck-btn--ghost ck-btn--xs" onClick={(ev) => menuPdf(ev.currentTarget, e.id)}><Icono n="file-text" /> PDF</button>}
                   </div>
                 </div>
               </li>,

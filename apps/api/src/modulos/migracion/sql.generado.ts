@@ -156,5 +156,11 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "026-evaluaciones-aptitud-historial",
     "sha": "62b249a842438ace",
     "sql": "-- 026 · Evaluación médica (evaluacion-2c parte 2): detalle de la aptitud (decisión del médico en 2 pasos: tipo temporal\n-- o permanente, fecha de revisión, restricciones y recomendaciones), la firma («Completar y firmar»: quién y cuándo) y el\n-- historial por sección (qué cambió en cada guardado, firmas y reaperturas con su motivo). No existen en el CRM PHP.\n-- Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS aptitud_det jsonb;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS firmado_en timestamptz;\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS firmado_por bigint;\nCREATE TABLE IF NOT EXISTS clinico.evaluacion_historial (\n  id bigserial PRIMARY KEY,\n  evaluacion_id bigint NOT NULL REFERENCES clinico.evaluaciones(id),\n  seccion text NOT NULL,\n  tipo text NOT NULL DEFAULT 'cambio' CHECK (tipo IN ('cambio', 'firma', 'reapertura')),\n  nota text,\n  cambios jsonb NOT NULL DEFAULT '[]'::jsonb,\n  usuario_id bigint,\n  creado_en timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX IF NOT EXISTS evaluacion_historial_eval_idx ON clinico.evaluacion_historial (evaluacion_id, seccion, creado_en DESC);\n"
+  },
+  {
+    "version": "027",
+    "nombre": "027-evaluaciones-qr",
+    "sha": "aa024808bb87abaf",
+    "sql": "-- 027 · Evaluación médica (evaluacion-3 parte 1): token del QR de verificación pública (no existe en el CRM PHP). Se crea al\n-- «Completar y firmar» y no cambia al reabrir y volver a firmar (el QR impreso sigue sirviendo). 32 caracteres hex.\n-- Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS qr_token char(32);\nCREATE UNIQUE INDEX IF NOT EXISTS evaluaciones_qr_token_uq ON clinico.evaluaciones (qr_token) WHERE qr_token IS NOT NULL;\n"
   }
 ];
