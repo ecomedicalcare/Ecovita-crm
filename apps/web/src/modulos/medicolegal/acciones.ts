@@ -4,6 +4,7 @@ import { aBase64 } from '../docmed/pdf/bytes';
 import { enviar, pdfDatos, type FiltrosDl } from './api';
 import { emitir, urlDoc } from './eventos';
 import { bytesDl, descargarPdf, verPdf } from './pdf/archivo';
+import { copiarTexto } from '@/lib/portapapeles';
 
 /** DocAcciones de documentos_legales.js: menú ⋮, regenerar, revocar, anular, papelera, copiar enlace y correo con el PDF adjunto. */
 export interface PermDl { crear: boolean; eliminar: boolean; plantillas: boolean }
@@ -74,7 +75,7 @@ export async function papelera(ids: number[], titulo = '', filtro: Partial<Filtr
 }
 
 export async function copiar(url: string) {
-  try { await navigator.clipboard.writeText(url); toast('ok', 'Enlace de verificación copiado.'); }
+  try { await copiarTexto(url); toast('ok', 'Enlace de verificación copiado.'); }
   // sin permiso del portapapeles: el enlace en un aviso del kit, seleccionable (antes, window.prompt nativo)
   catch { void confirmar({ title: 'Copia el enlace de verificación', input: 'text', inputValue: url, inputAttributes: { readonly: 'true', 'aria-label': 'Enlace de verificación' },
     showCancelButton: false, confirmButtonText: 'Listo', didOpen: () => (document.querySelector('.swal2-input') as HTMLInputElement | null)?.select() }); }

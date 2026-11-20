@@ -5,6 +5,7 @@ import { Camara, hayCamara } from './Camara';
 import { cargarArchivo, girar, recortar } from './imagen';
 import { TEXTO_FASE, leerDocumento, type Fase } from './leer';
 import { Recorte } from './Recorte';
+import { Escaneo, type EstadoEscaneo } from './Escaneo';
 
 /**
  * Paso «Documento» del alta (pacientes-5): Cédula / Pasaporte; subir foto o PDF (o cámara en el celular) o «Ingresar
@@ -19,7 +20,7 @@ interface Props {
   /** Avisa cuando entra o sale del recorte, la cámara o la lectura (vistas con sus propios botones). */
   onSubvista?: (activa: boolean) => void;
 }
-type Vista = { v: 'elegir' } | { v: 'camara' } | { v: 'recorte'; img: HTMLCanvasElement } | { v: 'leyendo'; fase: Fase; pct: number };
+type Vista = { v: 'elegir' } | { v: 'camara' } | { v: 'recorte'; img: HTMLCanvasElement } | { v: 'leyendo'; rec: HTMLCanvasElement; fase: Fase; pct: number; estado: EstadoEscaneo };
 const ETIQ: Record<TipoDocLector, string> = { cedula: 'la cédula', pasaporte: 'la hoja de datos del pasaporte' };
 
 export function LectorDocumento({ tipo, onTipo, onLeido, onManual, onSubvista }: Props) {
@@ -53,12 +54,21 @@ export function LectorDocumento({ tipo, onTipo, onLeido, onManual, onSubvista }:
   const leer = async (img: HTMLCanvasElement, r: { x: number; y: number; w: number; h: number }) => {
     const mio = ++turno.current;
     const rec = recortar(img, r);
-    setVista({ v: 'leyendo', fase: 'motor', pct: 0 });
+    const poner = (o: Partial<{ fase: Fase; pct: number; estado: EstadoEscaneo }>) =>
+      mio === turno.current && setVista((v) => ({ v: 'leyendo', rec, fase: 'motor', pct: 0, estado: 'leyendo', ...(v.v === 'leyendo' ? v : {}), ...o }));
+    setVista({ v: 'leyendo', rec, fase: 'motor', pct: 0, estado: 'leyendo' });
+    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const t0 = performance.now();
     try {
-      const l = await leerDocumento(rec, tipo, (fase) => mio === turno.current && setVista({ v: 'leyendo', fase, pct: 100 }),
-        (pct) => mio === turno.current && setVista({ v: 'leyendo', fase: 'motor', pct }));
+      const l = await leerDocumento(rec, tipo, (fase) => poner({ fase, pct: 100 }), (pct) => poner({ fase: 'motor', pct }));
       if (mio !== turno.current) return;
-      if (!l) toast('warn', 'No se pudieron leer los datos. Escríbelos a mano o prueba con una foto más nítida.');
+      // El barrido se ve al menos 1,2 s (una lectura muy rápida no se alcanza a percibir); luego «Listo» o el aviso
+      if (!quieto) await new Promise((ok) => setTimeout(ok, Math.max(0, 1200 - (performance.now() - t0))));
+      if (mio !== turno.current) return;
+      poner({ estado: l ? 'listo' : 'mal' });
+      try { navigator.vibrate?.(l ? 35 : [60, 40, 60]); } catch { /* sin vibración */ }
+      await new Promise((ok) => setTimeout(ok, quieto ? 150 : l ? 900 : 1400));
+      if (mio !== turno.current) return;
       onLeido(l);
     } catch {
       if (mio !== turno.current) return;
@@ -77,14 +87,8 @@ export function LectorDocumento({ tipo, onTipo, onLeido, onManual, onSubvista }:
     );
   }
   if (vista.v === 'leyendo') {
-    return (
-      <div className="lec-leyendo" role="status" aria-live="polite">
-        <span className="lec-leyendo__ico"><Icono n="scan-text" /></span>
-        <p className="lec-leyendo__t">{TEXTO_FASE[vista.fase]}</p>
-        {vista.fase === 'motor' && vista.pct > 0 && vista.pct < 100 && <progress className="lec-leyendo__barra" max={100} value={vista.pct}>{vista.pct} %</progress>}
-        <Boton onClick={() => { turno.current++; onManual(); }}>Escribir los datos a mano</Boton>
-      </div>
-    );
+    return <Escaneo img={vista.rec} estado={vista.estado} texto={TEXTO_FASE[vista.fase]} pct={vista.fase === 'motor' ? vista.pct : undefined}
+      onManual={() => { turno.current++; onManual(); }} />;
   }
   return (
     <div className="lec-doc ck-apilado">

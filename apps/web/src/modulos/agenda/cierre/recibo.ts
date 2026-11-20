@@ -42,13 +42,23 @@ body { font: ${f === 'carta' ? '13px/1.45' : f === 'media' ? '12.5px/1.4' : '12p
 .rc-pb { font-size: 11px; padding-left: 4mm; } .rc-bk { font-size: 11px; padding-left: 3mm; }
 .rc-total { font-weight: 700; font-size: 15px; margin-top: 1mm; } .rc-bar { letter-spacing: -.5px; }
 .rc-pie { margin-top: 3mm; font-size: 10px; text-align: center; } .rc-vacio { text-align: center; padding: 3mm 0; } .rc-sel { font-weight: 700; }
+.rc-sello { display: flex; flex-direction: column; align-items: center; gap: .8mm; margin: 4mm auto 1mm; color: #1e40af; opacity: .78; break-inside: avoid; }
+.rc-sello__s { display: inline-flex; align-items: center; gap: 1.6mm; padding: 1.2mm 3.5mm; border: 2px solid currentColor; border-radius: 2.5mm; box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 2px currentColor;
+  font: 800 ${f === 'ticket' && ancho === 58 ? '12px' : '14px'}/1 system-ui, sans-serif; letter-spacing: .14em; transform: rotate(-4deg); }
+.rc-sello__ok { font-size: 1.15em; letter-spacing: 0; } .rc-sello__f { font-size: 9.5px; letter-spacing: .02em; }
+@media screen { .rc-sello.is-cae .rc-sello__s { animation: rcCae .56s cubic-bezier(.22, 1, .36, 1) both; } .rc-sello.is-cae .rc-sello__f { animation: rcF .4s .4s ease-out both; } }
+@keyframes rcCae { 0% { opacity: 0; transform: rotate(-14deg) scale(2); } 55% { opacity: 1; transform: rotate(-4deg) scale(.94); } 100% { transform: rotate(-4deg) scale(1); } }
+@keyframes rcF { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rc-sello * { animation: none !important; } }
+@media print { .rc-sello { color: #000; opacity: .85; } }
 .rc-acc { text-align: center; margin: 4mm 0; }
 .rc-acc button { font: 600 14px system-ui, sans-serif; padding: .6em 1.4em; border-radius: 999px; border: 0; background: #0f766e; color: #fff; cursor: pointer; }
 ${f === 'carta' ? '.rc-det { columns: 2; column-gap: 10mm; } .rc-det .rc-gb { break-inside: avoid; }' : ''}
 @media print { .rc-acc { display: none; } }`;
 }
 
-export function cuerpoCierre(c: Cierre, o: OpcCierre) {
+/** `sello`: el recibo validado al imprimir lleva el sello «VALIDADO» en su propio espacio, bajo el TOTAL (no tapa cifras). */
+export function cuerpoCierre(c: Cierre, o: OpcCierre, sello: false | 'quieto' | 'cae' = false) {
   const p = c.papel, montos = o.montos, filas = c.cobros.filter((x) => x.entra);
   const logo = p.conLogo && p.logo ? urlCrm(p.logo) : null;
   const numero = `C-${c.desde.replace(/-/g, '')}${c.p !== 'dia' ? `-${c.p[0]!.toUpperCase()}` : ''}`;
@@ -104,6 +114,8 @@ ${c.n !== c.nTodos ? `<div class="rc-c rc-small rc-sel">Selección manual: ${c.n
       + m.bancos.map((b) => `<div class="rc-row rc-bk"><span>&gt; ${e(b.nombre)} (${b.n})</span><span>${rd(b.total)}</span></div>`).join('')).join('') : agrupar(filas).map((m) => bloque(m, 'rc-mt')).join('');
     h += `<hr class="rc-hr rc-hr--2">${!c.nombres ? `<div class="rc-row"><span>Pacientes</span><span>${c.pacientes}</span></div>` : ''}<div class="rc-row"><span>Citas facturadas</span><span>${filas.length}</span></div>`
       + (c.nombres || montos ? `<div class="rc-row rc-total"><span>TOTAL</span><span>${rd(c.total)}</span></div>` : '');
+    if (sello) h += `<div class="rc-sello${sello === 'cae' ? ' is-cae' : ''}"><span class="rc-sello__s"><span class="rc-sello__ok">✓</span>VALIDADO</span>`
+      + `<span class="rc-sello__f">${e(fecha)}${c.quien ? ` · ${e(c.quien)}` : ''}</span></div>`;
   }
   return `${h}<div class="rc-pie">Cuenta las citas cobradas o completadas (no canceladas).<br>Cierre informativo: no es un comprobante fiscal.</div>
 <div class="rc-acc"><button type="button" data-accion="imprimir">Imprimir</button></div></div>`;
@@ -112,9 +124,9 @@ ${c.n !== c.nTodos ? `<div class="rc-c rc-small rc-sel">Selección manual: ${c.n
 /** El documento completo: vista previa (al tamaño del papel), «Abrir» y la impresión usan exactamente el mismo. */
 // En la vista previa: el papel se ajusta al marco (sin barra horizontal en el ticket de 80 mm) y la barra vertical es fina
 const PANTALLA = '@media screen{html,body{overflow-x:hidden}.rc-acc{display:none}html{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent}::-webkit-scrollbar{width:6px;height:0}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:6px}}';
-export const documentoCierre = (c: Cierre, o: OpcCierre, alAbrir = false, pantalla = false) =>
+export const documentoCierre = (c: Cierre, o: OpcCierre, alAbrir = false, pantalla = false, sello: false | 'quieto' | 'cae' = false) =>
   `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>C-${c.desde.replace(/-/g, '')} · ${e(c.titulo)} — ${e(c.papel.clinica)}</title>
-<style>${cssCierre(o, c.papel.ancho)}${alAbrir ? '@media screen{body{background:#e5e7eb;padding:16px 0}.rc{background:#fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}}' : ''}${pantalla ? PANTALLA : ''}</style></head><body>${cuerpoCierre(c, o)}</body></html>`;
+<style>${cssCierre(o, c.papel.ancho)}${alAbrir ? '@media screen{body{background:#e5e7eb;padding:16px 0}.rc{background:#fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}}' : ''}${pantalla ? PANTALLA : ''}</style></head><body>${cuerpoCierre(c, o, sello)}</body></html>`;
 
 /** Opciones del recibo de ESTE navegador (como el CRM): el panel las guarda y las usan la impresión directa y la automática. */
 const LLAVE = 'ag-cierre-fmt';

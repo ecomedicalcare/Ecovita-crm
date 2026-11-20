@@ -21,9 +21,12 @@ interface Props {
   onCreado: (p: Registrado) => void;
   /** Al elegir uno existente (por defecto, abre su expediente). */
   onElegir?: (id: number) => void;
+  /** Título y subtítulo propios (p. ej. «Registro rápido» desde Nueva evaluación). */
+  titulo?: string;
+  subtitulo?: string;
 }
 
-export function ModalNuevoPaciente({ abierto, onCerrar, onCreado, onElegir }: Props) {
+export function ModalNuevoPaciente({ abierto, onCerrar, onCreado, onElegir, titulo, subtitulo }: Props) {
   const [tab, setTab] = useState('crear');
   const navegar = useNavigate();
   const [f, setF] = useState<Form>(VACIO);
@@ -64,7 +67,7 @@ export function ModalNuevoPaciente({ abierto, onCerrar, onCreado, onElegir }: Pr
   const alta = useAsistenteAlta({ f, setF, empresas: op?.empresas ?? [], ocupado, onCancelar: () => cerrar(), onGuardar: () => void guardar(),
     aviso: <AvisoDup lista={dup.coincidencias} usar={(c: CoincidenciaDup) => elegir(c.id)} descartar={dup.descartar} /> });
   return (
-    <Modal abierto={abierto} onCerrar={cerrar} titulo="Nuevo paciente" subtitulo="Busca si ya existe o regístralo leyendo su cédula o pasaporte." icono="user-plus" tamano="lg" pie={tab === 'crear' ? alta.pie ?? undefined : undefined}>
+    <Modal abierto={abierto} onCerrar={cerrar} titulo={titulo ?? 'Nuevo paciente'} subtitulo={subtitulo ?? 'Busca si ya existe o regístralo leyendo su cédula o pasaporte.'} icono="user-plus" tamano="lg" pie={tab === 'crear' ? alta.pie ?? undefined : undefined}>
       <div className="eco-pac-modal-sel">
         <Alternar etiqueta="Buscar o crear paciente" valor={tab} onCambiar={setTab}
           opciones={[{ valor: 'buscar', etiqueta: 'Buscar existente', icono: 'search' }, { valor: 'crear', etiqueta: 'Crear nuevo', icono: 'user-plus' }]} />

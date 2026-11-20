@@ -5,6 +5,7 @@ import { Boton, BotonEnlace, Icono, Modal, confirmar, toast } from '@/kit';
 import { ErrorApi } from '@/lib/api';
 import { crearEnlaceTv, enlaceTv, llamadoPrueba, urlTv } from '../api';
 import './compartir.css';
+import { copiarTexto } from '@/lib/portapapeles';
 
 /**
  * «Pantalla para la sala» (agenda-tv-compartir.js): llevar la pantalla de turnos a cualquier equipo con su enlace
@@ -31,7 +32,7 @@ export function CompartirTv({ abierto, onCerrar, puedeLlamar }: { abierto: boole
     finally { setOcupado(false); }
   };
   const copiar = async () => {
-    try { await navigator.clipboard.writeText(url); setCopiado(true); setTimeout(() => setCopiado(false), 1800); }
+    try { await copiarTexto(url); setCopiado(true); setTimeout(() => setCopiado(false), 1800); }
     catch { (document.getElementById('agTvUrl') as HTMLInputElement | null)?.select(); toast('info', 'Cópialo a mano (Ctrl + C).'); }
   };
   const asunto = `Pantalla de turnos · ${e?.clinica ?? ''}`;

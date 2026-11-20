@@ -4,6 +4,7 @@ import { Boton, BotonEnlace, BotonIcono, Icono, Panel, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { ficha } from './api';
 import { VIAS, colorCat, icoForma, sig, tipoMed, urlRecetar } from './util';
+import { copiarTexto } from '@/lib/portapapeles';
 
 /** Ficha técnica (vademecum.js · Ficha): tipo, uso real en recetas, pautas más usadas, pacientes recientes, posología y datos clínicos. */
 interface Props { id: number | null; perm: PermisosVad; onCerrar: () => void; editar: (id: number, enfocar?: string) => void; estado: (m: MedFicha, activar: boolean) => void }
@@ -14,7 +15,7 @@ export function Ficha({ id, perm, onCerrar, editar, estado }: Props) {
   const { datos, error } = useConsulta(id ? `/api/vademecum/ficha?id=${id}` : '', () => ficha(id!), { activa: !!id });
   const f: FichaVad | null = datos && datos.medicamento.id === id ? datos : null;
   const m = f?.medicamento, u = f?.uso, t = m ? tipoMed(m) : null, s = m ? sig(m) : '';
-  const copiar = (l: string) => void navigator.clipboard.writeText(l).then(() => toast('ok', 'Pauta copiada'), () => toast('error', 'No se pudo copiar'));
+  const copiar = (l: string) => void copiarTexto(l).then(() => toast('ok', 'Pauta copiada'), () => toast('error', 'No se pudo copiar'));
   const txt = (v: string | null) => (v?.trim() ? <p className="vd-txt">{v}</p> : <p className="vd-txt vd-mut">Sin información registrada.</p>);
   const incompleta = m && (!m.principio_activo || !m.dosis_usual || !m.frecuencia_usual);
   return (

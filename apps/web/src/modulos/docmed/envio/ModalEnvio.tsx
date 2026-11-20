@@ -6,6 +6,7 @@ import { invalidar } from '@/lib/consulta';
 import { abrirRecibo } from '../pdf/recibo';
 import { CANAL, hace } from './util';
 import './envio.css';
+import { copiarTexto } from '@/lib/portapapeles';
 
 /**
  * «Enviar al paciente» (Im.Envio de indicaciones.js): correo con el PDF adjunto, WhatsApp o SMS, con la vista previa
@@ -35,7 +36,7 @@ export function ModalEnvio({ id, onCerrar }: { id: number | null; onCerrar: () =
   const canales = j ? (Object.keys(CANAL) as CanalEnvio[]).filter((k) => j.canales[k].on) : [];
   const bloq = !d ? '' : d.estado === 'anulada' ? 'Este documento está anulado.' : d.vig.estado === 'vencida' ? 'Este documento está vencido: el enlace ya no funciona. Usa «Repetir con la fecha de hoy».' : '';
 
-  const copiar = async () => { try { await navigator.clipboard.writeText(j!.enlace); toast('ok', 'Enlace de descarga copiado. Funciona mientras el documento esté vigente.'); } catch { toast('error', 'No se pudo copiar.'); } };
+  const copiar = async () => { try { await copiarTexto(j!.enlace); toast('ok', 'Enlace de descarga copiado. Funciona mientras el documento esté vigente.'); } catch { toast('error', 'No se pudo copiar.'); } };
 
   const mandar = async () => {
     if (!j || !d) return;

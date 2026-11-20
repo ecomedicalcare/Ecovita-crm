@@ -10,6 +10,7 @@ import { dinero, sumar, sumarMes } from '../util';
 import { Automatico, Filtros, type Formato } from './Opciones';
 import { Elegir, Kpis, Metodos, Serie } from './Resumen';
 import { escribirDoc } from '@/lib/ventanaDoc';
+import { copiarTexto } from '@/lib/portapapeles';
 
 /**
  * Recibo de cierre (agenda-cierre.php + agenda-cierre.js) en un modal emergente como el CRM (Carlos, 20-nov-2026: el panel
@@ -54,9 +55,10 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
   const { datos, error, cargando } = useConsulta(clave, () => cierre(clave), { activa: abierto, mantener: true });
   const mp = useConsulta(CLAVE_METODOS, metodosPago, { activa: abierto, frescoMs: 60_000 });
   const opc = { formato: fmt.formato, montos: fmt.montos, detalle: fmt.detalle };
-  const doc = useMemo(() => (datos ? documentoCierre(datos, opc, false, true) : ''), [datos, fmt]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Imprimir: precarga en el botón y el sello «VALIDADO» cae sobre el recibo (Auténtico · Moxen); luego sale a la impresora
+  // Imprimir: precarga en el botón y el sello «VALIDADO» cae en su espacio bajo el TOTAL (Auténtico · Moxen); luego sale a la
+  // impresora con el mismo sello
   const [sellado, setSellado] = useState(false);
+  const doc = useMemo(() => (datos ? documentoCierre(datos, opc, false, true, sellado ? 'cae' : false) : ''), [datos, fmt, sellado]); // eslint-disable-line react-hooks/exhaustive-deps
   const [imprimiendo, setImprimiendo] = useState(false);
   useEffect(() => { setSellado(false); }, [clave, fmt.formato, fmt.montos, fmt.detalle]);
   const imprimir = () => {
@@ -67,7 +69,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
   };
   const copiar = async () => {
     if (!datos) return;
-    try { await navigator.clipboard.writeText(textoResumen(datos, fmt.montos)); toast('ok', 'Resumen copiado: pégalo en WhatsApp.'); } catch { toast('error', 'No se pudo copiar.'); }
+    try { await copiarTexto(textoResumen(datos, fmt.montos)); toast('ok', 'Resumen copiado: pégalo en WhatsApp.'); } catch { toast('error', 'No se pudo copiar.'); }
   };
   const abrirAparte = () => { const w = window.open('', '_blank'); if (w && datos) { escribirDoc(w, documentoCierre(datos, opc, true)); } };
   const entrar = (k: string) => poner(k.length === 7 ? { p: 'mes', f: `${k}-01` } : { p: 'dia', f: k });

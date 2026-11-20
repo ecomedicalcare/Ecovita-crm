@@ -3,6 +3,7 @@ import { enviar, pdfDatos } from './api';
 import { aBase64 } from '../docmed/pdf/bytes';
 import { bytesCert, descargarCert, verCert } from './pdf/archivo';
 import { urlValidarCert } from './pdf/hoja';
+import { copiarTexto } from '@/lib/portapapeles';
 
 /** Acciones de un certificado (certificados-funciones.js): anular, papelera, copiar enlace, correo, WhatsApp y lote. */
 const err = (e: unknown) => toast('error', e instanceof Error ? e.message : 'No se pudo completar la acción.');
@@ -34,7 +35,7 @@ export async function papeleraCert(ids: number[], numero = '', motivoObligatorio
 }
 
 export async function copiarEnlace(token: string) {
-  try { await navigator.clipboard.writeText(urlValidarCert(token)); toast('ok', '¡Link copiado!'); } catch { toast('error', 'No se pudo copiar.'); }
+  try { await copiarTexto(urlValidarCert(token)); toast('ok', '¡Link copiado!'); } catch { toast('error', 'No se pudo copiar.'); }
 }
 
 /** Correo con el PDF adjunto (lo arma el navegador con el diseño del certificado). */

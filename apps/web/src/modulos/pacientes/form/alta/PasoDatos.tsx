@@ -35,7 +35,7 @@ export function PasoDatos({ f, poner, lectura, dudosos, conEmpresa, aviso }: Pro
   };
   const ok = f.docTipo === 'cedula' ? cedulaValida(f.cedula) : null;
   return (
-    <div className="alta-datos ck-apilado">
+    <div className={`alta-datos ck-apilado${lectura ? ' is-llega' : ''}`}>
       {lectura ? (
         <div className={`alta-leido${lectura.dudosos.length || lectura.avisos.length ? ' is-revisar' : ''}`} role="status">
           <Icono n={lectura.dudosos.length ? 'triangle-alert' : 'badge-check'} />

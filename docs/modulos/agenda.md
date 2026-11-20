@@ -264,3 +264,16 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - **Sin brillo circular** al pasar el mouse en el Resumen y en la vista Año.
 - **Pantalla TV:** la marca Ecognia con su punto de luz (el destello se repite cada 25 s). La voz con ElevenLabs o un
   motor de GitHub queda para Configuraciones (`docs/plan-modulos-nuevos.md` §6).
+
+## agenda-6d — Ajustes de Carlos (20-nov-2026)
+- **Sello «VALIDADO» en la impresión del cierre:** ya no flota sobre el recibo (tapaba el TOTAL). Va dentro del recibo, en su
+  propio espacio bajo el TOTAL: centrado, girado −4°, translúcido (azul en pantalla, negro en papel térmico) y con la fecha,
+  hora y quién validó. En la vista previa cae animado al pulsar «Imprimir» y la vista se lleva hasta él; lo impreso (también
+  el cierre automático) sale con el mismo sello (`cierre/recibo.ts` · `.rc-sello`).
+- **Vista Lista, barra de filtros:** dos filas (fechas rápidas + rango en una sola pieza + conteo + «Más filtros» +
+  «Imprimir lista»; y los estados en una tira que se desliza en celular). Pago, método, origen, estudio y médico van en
+  «Más filtros», plegado, con etiqueta visible y su contador (se abre solo si alguno está aplicado).
+- **Método de pago** en cada fila de la Lista (método · caja o banco de destino, como el CRM) y en la lista impresa.
+- **Lista impresa:** las canceladas y las que no se presentaron salen **tachadas** (como en Word), en gris.
+- **«Copiar resumen»** fallaba con «No se pudo copiar» porque el sitio se abre por http (el portapapeles del navegador solo
+  existe con HTTPS). `lib/portapapeles.ts` copia con un respaldo; se usa en todo Ecognia (8 botones de copiar).

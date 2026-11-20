@@ -64,6 +64,9 @@ No existe en el CRM PHP (viene de la grabación del registro de otro sistema; ve
 - [x] Datos: cédula o pasaporte, sexo, nombre, apellido, nacimiento, nacionalidad, teléfono, correo, **cargo** y **área**
   (solo con empresa; columnas nuevas, migración 029), dirección → «Registrar paciente». Lo dudoso sale marcado «Verifica»
   hasta que se toca; avisos (documento vencido, dígito que no cuadra); aviso de duplicados en vivo.
+- [x] **Escaneo a la vista** (inspirado en Albarán · Moxen): el recorte entra en un visor con las esquinas del acento y una
+  línea que lo barre; al terminar parpadea, las esquinas se cierran en verde y sale «Listo» con su ✓ (o una cinta de aviso
+  si no se pudo leer); vibra en el celular; los datos entran uno a uno y lo dudoso late una vez.
 - [x] Formulario completo: botón **«Leer documento»** en el paso Documento (mismo lector en un modal) y cargo / área en el
   paso Empresa (también al editar).
 - [x] La evaluación médica nueva toma el cargo y el área del paciente como «Puesto» y «Departamento».

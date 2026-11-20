@@ -88,4 +88,5 @@ export function imprimirTicket(t: Ticket) {
 }
 
 /** Recibo de cierre (agenda-cierre.php): el documento sale de cierre/recibo.ts con su tamaño de papel (ticket, media carta o carta). */
-export const imprimirCierre = (c: Cierre, o: OpcCierre) => imprimirDoc(documentoCierre(c, o));
+/** Lo impreso es lo validado: sale con el sello «VALIDADO» bajo el TOTAL. */
+export const imprimirCierre = (c: Cierre, o: OpcCierre) => imprimirDoc(documentoCierre(c, o, false, false, 'quieto'));

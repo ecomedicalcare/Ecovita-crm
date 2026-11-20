@@ -32,7 +32,8 @@ export function Lista({ citas: todas, hoy, abrir, desde, hasta, rango, alFiltrar
                 <button type="button" className="ag-fila" data-vis={vis(c)} onClick={() => abrir(c)}>
                   <span className="ag-fila__h">{c.hora ? h12(c.hora) : 'Sin hora'}</span>
                   <span className="ag-fila__t"><b>{c.nombre} <Origen c={c} /></b><small>{estudiosTxt(c)}{c.medico_nombre ? ` · ${c.medico_nombre}` : ''}</small></span>
-                  <span className="ag-fila__m">{dinero(c.costo_final)}{c.pagado && <small><Icono n="badge-check" /> Cobrada</small>}</span>
+                  <span className="ag-fila__m">{dinero(c.costo_final)}{c.pagado && <small><Icono n="badge-check" /> Cobrada</small>}
+                    {c.metodo_pago_nombre && <small className="ag-fila__pago"><Icono n="wallet" /> {[c.metodo_pago_nombre, c.cuenta_destino_nombre].filter(Boolean).join(' · ')}</small>}</span>
                   <span className="ag-estado" style={{ ['--k' as string]: colorDe(c) }}>{nombreEstado(c)}</span>
                 </button>
               </li>

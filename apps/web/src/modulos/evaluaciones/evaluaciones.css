@@ -43,7 +43,10 @@
 .em-fil__mas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .7rem; padding-top: .75rem; border-top: 1px dashed var(--ck-line); }
 .em-fil__mas.is-open { animation: ckRise .25s var(--ck-ease) both; }
 .em-fil__mas .ck-field + .ck-field { margin-top: 0; }
-@media (max-width: 480px) { .em-fil__mas .ck-alt { display: flex; width: 100%; } .em-fil__mas .ck-alt > button { flex: 1 1 auto; justify-content: center; padding-inline: .5rem; } }
+/* «Nota de evolución» y «Consentimiento»: el selector ocupa su celda como los demás campos, con las opciones repartidas por
+   igual y el texto centrado (antes quedaba un óvalo largo con las opciones apiñadas a la izquierda) y la altura de un campo */
+.em-fil__mas .ck-alt { display: flex; width: 100%; min-height: 2.6rem; }
+.em-fil__mas .ck-alt > button { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: .5rem; overflow: hidden; text-overflow: ellipsis; }
 .em-fil__activos { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .em-fil__ficha { display: inline-flex; align-items: center; gap: .3rem; padding: .28rem .4rem .28rem .65rem; border: 0; border-radius: 99px; font: inherit; font-size: .74rem; font-weight: 700;
   color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); cursor: pointer; }
@@ -97,3 +100,21 @@
 .em-agenda__l li > div { display: grid; min-width: 0; }
 .em-agenda__l b { overflow-wrap: anywhere; }
 .em-agenda__l small { color: var(--ck-muted); }
+
+/* Registro rápido → evaluación: el puente animado entre el alta y el formulario (pacientes-5) */
+.em-puente { display: grid; justify-items: center; gap: .55rem; padding: 1.4rem .5rem 1rem; text-align: center; }
+.em-puente b { font-size: 1.05rem; color: var(--ck-text); overflow-wrap: anywhere; }
+.em-puente small { color: var(--ck-muted); font-size: .8rem; }
+.em-puente__ok { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; color: #fff; background: #10b981;
+  box-shadow: 0 0 0 8px color-mix(in srgb, #10b981 18%, transparent); animation: emPuenteOk .5s var(--ck-ease) both; }
+.em-puente__ok svg, .em-puente__ok .ck-ico { width: 1.7rem; height: 1.7rem; }
+.em-puente__flujo { display: flex; align-items: center; gap: .4rem; color: var(--ck-acc); margin-top: .2rem; }
+.em-puente__flujo svg, .em-puente__flujo .ck-ico { width: 1.15rem; height: 1.15rem; }
+.em-puente__flujo i { position: relative; width: 4.5rem; height: 2px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--ck-acc) 22%, transparent); }
+.em-puente__flujo i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 2px; background: var(--ck-acc); animation: emPuenteViaje 1s var(--ck-ease) infinite; }
+.em-puente__barra { width: min(16rem, 100%); height: 6px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--ck-acc) 14%, transparent); }
+.em-puente__barra i { display: block; height: 100%; border-radius: inherit; background: var(--ck-acc); transform-origin: left; animation: emPuenteBarra 1.4s var(--ck-ease) both; }
+@keyframes emPuenteOk { from { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } to { transform: scale(1); } }
+@keyframes emPuenteViaje { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+@keyframes emPuenteBarra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .em-puente__ok, .em-puente__flujo i::after, .em-puente__barra i { animation: none; } }
