@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CATEGORIAS_TAREA, type Tarea } from '@ecovita/shared';
 import { DIA3, aDias, deDias, deHhmm, diaSemana, hm, isoDe } from './base';
 import type { Manos } from './tipos';
@@ -19,6 +20,14 @@ function porDia(tareas: Tarea[], cats: boolean[]) {
 interface PropsMes { foco: number; hoy: number; tareas: Tarea[]; cats: boolean[]; manos: Manos; irDia: (n: number) => void }
 export function VistaMes({ foco, hoy, tareas, cats, manos, irDia }: PropsMes) {
   const f = deDias(foco), uno = aDias(f.y, f.m, 1), ini = uno - diaSemana(uno), mapa = porDia(tareas, cats);
+  // crear en el sitio (como el CRM): la pastilla nueva aparece en el día con el nombre para escribir
+  const [nuevo, setNuevo] = useState<string | null>(null);
+  const vis = CATEGORIAS_TAREA.filter((_, i) => cats[i] !== false), cat = vis.length === 1 ? vis[0]! : 'general';
+  const fin = (iso: string, el: HTMLInputElement, ok: boolean) => {
+    const titulo = el.value.trim();
+    setNuevo(null);
+    if (ok && titulo) void manos.alCrearRapido(iso, null, 30, titulo, cat).catch(() => undefined);
+  };
   return (
     <div className="sm-raiz sm-mesv" role="grid" aria-label="Mes">
       <div className="sm-mesv__dow" role="row">{DIA3.map((d, i) => <span key={d} role="columnheader" className={i >= 5 ? 'is-finde' : ''}>{d}</span>)}</div>
@@ -28,9 +37,12 @@ export function VistaMes({ foco, hoy, tareas, cats, manos, irDia }: PropsMes) {
           return (
             <div key={n} role="gridcell" data-fecha={iso} style={{ ['--i' as string]: i }}
               className={`sm-mesv__dia${fuera ? ' is-fuera' : ''}${n === hoy ? ' is-hoy' : ''}${diaSemana(n) >= 5 ? ' is-finde' : ''}`}
-              onClick={(e) => { if ((e.target as HTMLElement).closest('button')) return; manos.alCrear(iso, null, 30, { x: e.clientX, y: e.clientY }); }}>
+              onClick={(e) => { if ((e.target as HTMLElement).closest('button, input')) return; setNuevo(iso); }}>
               <button type="button" className="sm-mesv__num" onClick={() => irDia(n)} aria-label={`Ver el día ${d.d}`}>{d.d}</button>
               <div className="sm-mesv__lista">
+                {nuevo === iso && <input autoFocus className="sm-ren sm-pill is-nueva" data-color={cat} maxLength={200} placeholder="Escribe la tarea…" aria-label="Nombre de la tarea nueva"
+                  onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); fin(iso, e.currentTarget, true); } else if (e.key === 'Escape') { e.preventDefault(); fin(iso, e.currentTarget, false); } }}
+                  onBlur={(e) => fin(iso, e.currentTarget, true)} />}
                 {lista.slice(0, 3).map((t) => (
                   <button key={t.id} type="button" data-color={t.categoria} className={`sm-pill${t.completada ? ' is-hecha' : ''}`} title={t.titulo}
                     onClick={(e) => manos.alAbrir(t, e.currentTarget.getBoundingClientRect())}>

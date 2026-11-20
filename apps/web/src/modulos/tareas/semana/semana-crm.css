@@ -1,0 +1,84 @@
+/* La piel de tareas.php del CRM (tareas.css §3 calendario y §4 tarjetas) sobre el motor de Moxen: la tarjeta del
+   calendario, la esquina «Sin hora», los días alineados a la izquierda con el de hoy en pastilla y el número de tareas, la
+   rejilla de horas, el fin de semana rayado, la línea de «ahora» roja solo en hoy y las tarjetas con su borde de color y
+   el círculo para marcarlas hechas. El acento sigue siendo el de Personalizar (--ck-acc). */
+.sm-raiz {
+  --sm-hora: 52px; --sm-dias-h: 54px; --sm-horas-w: 58px;
+  --sm-l2: color-mix(in srgb, var(--ck-line) 60%, transparent);
+  --sm-faint: color-mix(in srgb, var(--ck-muted) 75%, transparent);
+  --sm-linea: var(--ck-line); --sm-linea-fina: var(--sm-l2);
+}
+
+/* la tarjeta del calendario (.tr-cal-card) */
+.sm-cal { border-radius: var(--ck-r, 18px); background: var(--ck-card); box-shadow: 0 0 0 1px var(--ck-line), var(--ck-sh, 0 10px 24px -18px rgba(15, 23, 42, .35)); }
+.sm-horas { box-shadow: 1px 0 0 var(--ck-line); }
+/* la esquina «Sin hora» (.tr-esq) */
+.sm-horas::before { content: 'Sin hora'; position: absolute; left: 0; right: 0; top: var(--sm-dias-h); height: var(--sm-sinhora-h, 40px); display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--sm-faint); text-align: right; line-height: 1.1;
+  border-top: 1px solid var(--ck-line); border-bottom: 1px solid var(--ck-line); }
+.sm-hora-txt { right: 8px; font-size: 10.5px; font-weight: 500; color: var(--sm-faint); }
+
+/* los días (.tr-dia) */
+.sm-dias { box-shadow: 0 1px 0 var(--ck-line); }
+.sm-dia { align-items: flex-start; justify-content: center; gap: 0; padding: 6px 8px; box-shadow: inset 1px 0 0 var(--sm-l2); }
+.sm-dia:first-child { box-shadow: none; }
+.sm-dia-nom { font-size: 10.5px; letter-spacing: .07em; color: var(--ck-muted); }
+.sm-dia-num { display: inline-block; min-width: 0; height: auto; padding: 0; border-radius: 9px; font-size: 1.25rem; font-weight: 700; line-height: 1.15; letter-spacing: 0; }
+.sm-dia.is-hoy .sm-dia-num { padding: 0 7px; box-shadow: 0 6px 14px -6px var(--sm-acc); }
+.sm-dia.is-finde .sm-dia-num { color: var(--ck-text); }
+.sm-dia-n { position: absolute; right: 8px; top: 10px; padding: 0 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: var(--ck-muted); background: var(--ck-soft); border: 1px solid var(--ck-line); font-variant-numeric: tabular-nums; }
+.sm-dia-n[hidden] { display: none; }
+
+/* la franja «Sin hora» (.tr-todo): siempre visible, como en el CRM */
+.sm-sinhora, .sm-sinhora.is-vacia { min-height: 40px; box-shadow: 0 1px 0 var(--ck-line); }
+.sm-sinhora-col { box-shadow: inset 1px 0 0 var(--sm-l2); }
+.sm-sinhora-col:first-child { box-shadow: none; }
+.sm-chip { border-radius: 8px; padding: 3px 6px 3px 8px; font-size: 11.5px; color: color-mix(in srgb, var(--barra) 58%, var(--ck-text));
+  background: color-mix(in srgb, var(--barra) 12%, var(--ck-card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--barra) 24%, transparent); }
+
+/* la rejilla (.tr-col): líneas de hora, columnas, hoy teñido y el fin de semana rayado */
+.sm-rejilla { border-bottom: 0; background:
+  linear-gradient(90deg, var(--sm-l2) 1px, transparent 1px) 0 0 / calc(100% / var(--sm-n-dias, 7)) 100%,
+  repeating-linear-gradient(180deg, transparent 0 calc(var(--sm-hora) - 1px), var(--sm-l2) calc(var(--sm-hora) - 1px) var(--sm-hora)); }
+.sm-hoy-col { background: color-mix(in srgb, var(--sm-acc) 4%, transparent); box-shadow: none; }
+.sm-finde { background: color-mix(in srgb, var(--ck-muted) 4%, transparent) repeating-linear-gradient(135deg, color-mix(in srgb, var(--ck-muted) 7%, transparent) 0 6px, transparent 6px 12px); }
+.sm-cuerpo { cursor: crosshair; }
+
+/* la línea de «ahora» (.tr-ahora): roja, solo en la columna de hoy, con su latido y la hora en pastilla roja */
+.sm-ahora-tenue { display: none; }
+.sm-ahora-hoy { height: 2px; border-radius: 0; background: var(--tr-danger, #dc2626); box-shadow: none; }
+.sm-ahora-sobre .sm-ahora-hoy { opacity: 0; }
+.sm-ahora-punto { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--tr-danger, #dc2626); box-shadow: none; animation: sm-latido 2s ease-out infinite; }
+.sm-ahora-punto::after { display: none; }
+@keyframes sm-latido { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tr-danger, #dc2626) 55%, transparent); } 75%, 100% { box-shadow: 0 0 0 9px transparent; } }
+.sm-ahora-hora { right: 4px; padding: 1px 5px; border-radius: 6px; font-size: 10px; background: var(--tr-danger, #dc2626); box-shadow: none; }
+
+/* la tarjeta de la tarea (.tr-ev) */
+.sm-ev { border-radius: 10px; cursor: grab; background: color-mix(in srgb, var(--barra) 13%, var(--ck-card));
+  box-shadow: inset 3px 0 0 var(--barra), inset 0 0 0 1px color-mix(in srgb, var(--barra) 26%, transparent), 0 1px 2px rgba(15, 23, 42, .06); }
+[data-theme="dark"] .sm-ev { background: color-mix(in srgb, var(--barra) 13%, var(--ck-card)); box-shadow: inset 3px 0 0 var(--barra), inset 0 0 0 1px color-mix(in srgb, var(--barra) 26%, transparent); }
+@media (hover: hover) { .sm-ev:hover { box-shadow: inset 3px 0 0 var(--barra), inset 0 0 0 1px color-mix(in srgb, var(--barra) 26%, transparent), 0 8px 18px -10px color-mix(in srgb, var(--barra) 75%, transparent); } }
+.sm-ev:focus { box-shadow: inset 3px 0 0 var(--barra), inset 0 0 0 1px color-mix(in srgb, var(--barra) 40%, transparent); }
+.sm-ev.is-alza { box-shadow: inset 3px 0 0 var(--barra), 0 22px 40px -14px rgba(15, 23, 42, .5), 0 0 0 1px color-mix(in srgb, var(--barra) 35%, transparent); }
+.sm-ev.is-vencida { --barra-izq: var(--tr-danger, #dc2626); box-shadow: inset 3px 0 0 var(--tr-danger, #dc2626), inset 0 0 0 1px color-mix(in srgb, var(--barra) 26%, transparent); }
+.sm-ev-barra { display: none; }
+.sm-ev-cuerpo { padding: 4px 22px 4px 8px; gap: 2px; }
+.sm-ev-t { font-weight: 650; font-size: 12px; line-height: 1.22; color: color-mix(in srgb, var(--barra) 58%, var(--ck-text)); }
+.sm-ev-h { font-size: 10.5px; color: var(--ck-muted); }
+.sm-ev.is-corto .sm-ev-cuerpo { padding-top: 2px; padding-bottom: 2px; }
+.sm-ev.is-corto .sm-ev-t { font-size: 11.5px; }
+.sm-ev.is-estrecho .sm-ev-cuerpo { padding-left: 6px; padding-right: 6px; }
+.sm-ev.is-estrecho .sm-ev-t { font-size: 11px; }
+.sm-ev.is-hecha { filter: none; opacity: .6; }
+/* el círculo de hecha (.tr-chk) */
+.sm-chk { position: absolute; top: 4px; right: 4px; z-index: 3; display: grid; place-items: center; width: 16px; height: 16px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid color-mix(in srgb, var(--barra) 65%, transparent); background: var(--ck-card); color: #fff; transition: transform .3s var(--sm-muelle), background .2s; }
+.sm-chk svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .3s var(--sm-muelle); }
+@media (hover: hover) { .sm-chk:hover { transform: scale(1.18); } }
+.sm-chk:focus-visible { outline: 2px solid var(--sm-acc); outline-offset: 1px; }
+.sm-ev.is-hecha .sm-chk { background: var(--tr-ok, #059669); border-color: var(--tr-ok, #059669); }
+.sm-ev.is-hecha .sm-chk svg { opacity: 1; transform: none; }
+.sm-ev.is-estrecho .sm-chk { display: none; }
+.sm-ev.is-estrecho .sm-ev-cuerpo { padding-right: 6px; }
+/* el sitio al pasar el cursor (.tr-sitio): una franja con la hora */
+.sm-sitio { padding: 0 6px; border-radius: 6px; font-size: 10px; height: 15px !important; align-items: center; box-shadow: none; background: color-mix(in srgb, var(--sm-acc) 12%, transparent); }

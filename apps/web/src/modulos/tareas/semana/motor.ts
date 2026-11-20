@@ -100,7 +100,7 @@ export function crearSemana(X: Partes, o: Opciones, tareas: Tarea[], inicio: num
       }
       a.style.visibility = C.pag!.ahoraSobre!.style.visibility = dentro ? '' : 'hidden';
       const mm = Math.floor(min);
-      if (mm !== minutoAhora) { minutoAhora = mm; horaAhora.textContent = hm(mm); }
+      if (mm !== minutoAhora) { minutoAhora = mm; horaAhora.textContent = `${Math.floor(mm / 60) % 12 || 12}:${String(mm % 60).padStart(2, '0')}`; horaAhora.title = hm(mm); }
     }
     horaAhora.classList.toggle('is-visible', !!a && dentro);
   }

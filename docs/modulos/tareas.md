@@ -99,3 +99,19 @@
   - Horas en formato de 12 h.
   - Sin la línea de la media hora.
   - La línea de «ahora» usa la hora real de Santo Domingo.
+
+## Igual al CRM: crear en el sitio y piel de tareas.php (pedido de Carlos, 20-nov-2026)
+
+- **Crear en el sitio** (como `tareas.js › nueva + renombrar`): un clic o un trazo en un hueco pone la tarjeta de la tarea
+  en esa columna y hora con el campo del nombre dentro (`semana/borrador.ts`). Intro o salir del campo la guarda («Tarea
+  creada» con Deshacer); Esc o dejarla vacía la descarta. Toma la categoría si hay una sola visible. En Mes, la pastilla
+  nueva aparece dentro del día. Se quitó el mini contenedor flotante (`MiniCrear`).
+- **Piel de `tareas.css`** (`semana/semana-crm.css`) sobre el motor de resortes:
+  - Barra ‹ Hoy › con el mes y la semana en pequeño.
+  - Las vistas Día · Semana · Mes · Año a la derecha, en la misma barra.
+  - La esquina «Sin hora» y la franja siempre visible.
+  - Los días alineados a la izquierda, con el de hoy en pastilla y el número de tareas del día.
+  - Fin de semana rayado y hoy teñido.
+  - La línea de «ahora» roja, solo en la columna de hoy, con su latido y la hora en pastilla roja.
+  - Tarjetas con el borde de color a la izquierda (rojo si está vencida) y el círculo para marcarla hecha.
+- Se mantiene lo decidido antes: el acento de Personalizar, las horas en 12 h y sin la línea de la media hora.

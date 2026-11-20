@@ -26,7 +26,8 @@ export function creaPagina(C: Ctx, inicio: number): Pagina {
   for (let i = 0; i < n; i++) {
     const k = inicio + i, f = deDias(k), ds = diaSemana(k), d = el('div', `sm-dia${k === C.hoyN ? ' is-hoy' : ''}${ds >= 5 ? ' is-finde' : ''}`);
     if (k === C.hoyN) { idxHoy = i; d.setAttribute('aria-current', 'date'); }
-    d.innerHTML = `<span class="sm-dia-nom">${DIA3[ds]}</span><span class="sm-dia-num">${f.d}</span>`;
+    d.innerHTML = `<span class="sm-dia-nom">${DIA3[ds]}</span><span class="sm-dia-num">${f.d}</span><span class="sm-dia-n" hidden></span>`;
+    d.dataset.fecha = isoDe(k);
     d.setAttribute('aria-label', `${DIAL[ds]} ${f.d}`);
     dias.appendChild(d);
     const c = el('div', 'sm-sinhora-col'); c.dataset.fecha = isoDe(k); sinHora.appendChild(c);
@@ -57,6 +58,10 @@ export function creaPagina(C: Ctx, inicio: number): Pagina {
 
 /** Las tareas sin hora del período: chips en la franja bajo los días (se abren con un toque). */
 export function pintaSinHora(C: Ctx, p: Pagina) {
+  // el número de tareas del día en su cabecera (como el CRM)
+  const n = new Map<string, number>();
+  for (const t of C.tareas) if (!C.ocultos.has(t.categoria)) n.set(t.fecha, (n.get(t.fecha) ?? 0) + 1);
+  p.el.querySelectorAll<HTMLElement>('.sm-dia').forEach((d) => { const b = d.querySelector<HTMLElement>('.sm-dia-n')!, k = n.get(d.dataset.fecha ?? '') ?? 0; b.hidden = !k; b.textContent = String(k); });
   const cols = Array.from(p.sinHora.children) as HTMLElement[];
   cols.forEach((c) => { c.textContent = ''; });
   let hay = false;
@@ -76,6 +81,7 @@ export function creaVista(C: Ctx, p: Pagina, m: Modelo): Vista {
   const e = el('div', 'sm-ev');
   e.dataset.color = m.color; e.dataset.id = String(m.id); e.tabIndex = 0; e.setAttribute('role', 'button');
   e.innerHTML = '<span class="sm-ev-barra"></span><span class="sm-ev-cuerpo"><span class="sm-ev-t"></span><span class="sm-ev-h"></span></span>'
+    + (m.t.puede_completar === false ? '' : '<button type="button" class="sm-chk" aria-label="Marcar hecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>')
     + (m.fija ? '' : '<span class="sm-asa" aria-hidden="true"><i></i></span>');
   const v: Vista = {
     m, el: e, pag: p, tEl: e.querySelector('.sm-ev-t')!, hEl: e.querySelector('.sm-ev-h')!,
@@ -83,6 +89,7 @@ export function creaVista(C: Ctx, p: Pagina, m: Modelo): Vista {
     r: 0, col: 0, cols: 1, libre: false, sale: false, lx: 0, ly: 0, lw: 0, lh: 0,
   };
   (e as HTMLElement & { __v?: Vista }).__v = v;
+  e.querySelector('.sm-chk')?.addEventListener('click', (ev) => { ev.stopPropagation(); if (v.m.id > 0) C.o.manos.alAccion(v.m.t, 'hecha'); });
   p.eventos.insertBefore(e, p.sitio);
   p.vistas.push(v);
   textos(v);
@@ -98,7 +105,9 @@ export function textos(v: Vista) {
   v.el.classList.toggle('is-diminuto', m.dur <= 30);
   v.el.classList.toggle('is-largo', m.dur >= 90);
   v.el.classList.toggle('is-hecha', m.hecha);
+  v.el.querySelector('.sm-chk')?.setAttribute('aria-label', m.hecha ? 'Marcar pendiente' : 'Marcar hecha');
   v.el.classList.toggle('is-fija', m.fija);
+  v.el.classList.toggle('is-vencida', !!m.t.vencida && !m.hecha);
   const f = deDias(v.pag.inicio + m.dia);
   v.el.setAttribute('aria-label', `${m.titulo}${m.hecha ? ' (hecha)' : ''}, ${DIAL[diaSemana(v.pag.inicio + m.dia)]} ${f.d} de ${MESES[f.m - 1]!.toLowerCase()}, de ${hm(m.ini)} a ${hm(m.ini + m.dur)}`);
   v.el.dataset.color = m.color;
@@ -166,7 +175,7 @@ export function sincroniza(C: Ctx, p: Pagina, enGesto: Vista | null) {
     if (v === enGesto) continue;
     v.m = m; textos(v);
   }
-  for (const v of p.vistas) if (!vivos.has(v.m.id) && !v.sale && v !== enGesto) {
+  for (const v of p.vistas) if (v.m.id > 0 && !vivos.has(v.m.id) && !v.sale && v !== enGesto) {
     v.sale = true; v.el.classList.add('is-sale');
     C.luego(() => { v.el.remove(); const k = p.vistas.indexOf(v); if (k >= 0) p.vistas.splice(k, 1); }, C.reduce ? 0 : 260);
   }

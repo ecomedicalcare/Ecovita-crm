@@ -1,4 +1,5 @@
 import { DIAL, P, acota, diaSemana, durTxt, fija, hhmm, hm, isoDe } from './base';
+import { borrador } from './borrador';
 import { cajaDe, destello, globoSigue, muestraGlobo, ocultaGlobo, ponFantasma, quitaFantasma, sitio } from './efectos';
 import { PAD, reparte, textos } from './pagina';
 import type { Ctx, Gesto, Vista } from './tipos';
@@ -29,7 +30,7 @@ export function conectarGestos(C: Ctx) {
   }
 
   function abajo(e: PointerEvent) {
-    if (e.button > 0 || C.trans || C.g || !C.pag) return;
+    if (e.button > 0 || C.trans || C.g || !C.pag || (e.target as HTMLElement).closest('.sm-ren, .sm-chk, .sm-ev.is-nueva')) return;
     const chip = (e.target as HTMLElement).closest('.sm-chip') as HTMLElement | null;
     if (chip) { const t = C.tareas.find((x) => String(x.id) === chip.dataset.id); if (t) C.o.manos.alAbrir(t, chip.getBoundingClientRect()); return; }
     const asa = (e.target as HTMLElement).closest('.sm-asa'), v = vistaDe(C, e.target), touch = e.pointerType === 'touch', p0 = aPag(e);
@@ -116,7 +117,7 @@ export function conectarGestos(C: Ctx) {
     quitaFantasma(pag); ocultaGlobo(pag, 650);
     if (g.tipo === 'crea') {
       const n = g.nuevo!;
-      C.o.manos.alCrear(isoDe(pag.inicio + g.dia), hhmm(n.ini), n.dur, { x: e.clientX, y: e.clientY });
+      borrador(C, g.dia, n.ini, n.dur);
       return;
     }
     const v = g.v!;
@@ -143,9 +144,9 @@ export function conectarGestos(C: Ctx) {
     Object.assign(v.m, g.orig); textos(v); reparte(C, v.pag);
   }
 
-  function clicSimple(g: Gesto, e: PointerEvent) {
+  function clicSimple(g: Gesto, _e: PointerEvent) {
     if (g.v) { C.o.manos.alAbrir(g.v.m.t, g.v.el.getBoundingClientRect()); return; }
-    if (g.tipo === 'crea' && !g.touch) C.o.manos.alCrear(isoDe(C.pag!.inicio + g.dia), hhmm(g.m0), 30, { x: e.clientX, y: e.clientY });
+    if (g.tipo === 'crea' && !g.touch) borrador(C, g.dia, g.m0, Math.min(30, C.MIN1 - g.m0));
   }
 
   function hover(e: PointerEvent) {

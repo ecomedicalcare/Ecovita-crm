@@ -4,6 +4,8 @@ import { crearSemana, type Semana } from './motor';
 import type { Manos } from './tipos';
 import './semana.css';
 import './semana-2.css';
+import './semana-3.css';
+import './semana-crm.css';
 
 /**
  * Día y Semana del calendario de Tareas: el motor de Moxen (motor.ts) dentro de su caja. Se crea una vez por vista (1 o 7
@@ -25,7 +27,8 @@ export function VistaSemana({ ndias, inicio, tareas, cats, manos, alPeriodo, alM
     const m = crearSemana({ raiz: raiz.current!, viewport: vp.current!, horas: horas.current!, vivo: vivo.current! }, {
       ndias, abre: 7, cierra: 21, paso: 15, minimo: 15,
       manos: {
-        alAbrir: (t, r) => actual.current.manos.alAbrir(t, r), alCrear: (f, h, d, p) => actual.current.manos.alCrear(f, h, d, p),
+        alAbrir: (t, r) => actual.current.manos.alAbrir(t, r), alCrear: (f, h, d) => actual.current.manos.alCrear(f, h, d),
+        alCrearRapido: (f, h, d, t, c) => actual.current.manos.alCrearRapido(f, h, d, t, c),
         alMover: (t, f, h, d) => actual.current.manos.alMover(t, f, h, d), alAccion: (t, a) => actual.current.manos.alAccion(t, a),
       },
       alPeriodo: (i) => actual.current.alPeriodo(i),

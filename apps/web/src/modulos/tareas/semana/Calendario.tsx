@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Tarea } from '@ecovita/shared';
-import { Boton, Icono, PestanasGoo } from '@/kit';
+import { Boton, BotonIcono, PestanasGoo } from '@/kit';
 import { estadoVista, guardarVista } from '@/lib/consulta';
 import { DIAL, MES3, MESES, aDias, ahoraRd, deDias, diaSemana, isoDe, semanaIso } from './base';
 import type { Semana } from './motor';
@@ -9,8 +9,8 @@ import { VistaSemana } from './VistaSemana';
 import { VistaAnio, VistaMes } from './VistaMes';
 
 /**
- * El calendario de Tareas = «Semana · Moxen» del CRM (semana.js / semana.css) con su cabecera (el mes grande con el año,
- * el rango, ‹ Hoy › y Nueva) y, como pidió Carlos, las vistas Día, Mes y Año además de la Semana (por defecto). Reemplaza
+ * El calendario de Tareas con la piel de tareas.php del CRM (la barra ‹ Hoy › con el mes y la semana, la rejilla, las
+ * tarjetas con su círculo de hecha y la bandeja al lado) sobre el motor de resortes, y, como pidió Carlos, las vistas Día, Mes y Año además de la Semana (por defecto). Reemplaza
  * al calendario «Época». Teclas: Re Pág / Av Pág período · T hoy (la página atiende N = nueva).
  */
 export type VistaCal = 'day' | 'week' | 'month' | 'year';
@@ -21,9 +21,9 @@ export interface Motor {
 }
 const VISTAS: [VistaCal, string, string][] = [['day', 'Día', 'calendar-clock'], ['week', 'Semana', 'calendar-range'], ['month', 'Mes', 'calendar'], ['year', 'Año', 'calendar-days']];
 
-interface Props extends Manos { tareas: Tarea[]; cats: boolean[]; alAnio: (anio: number) => void; alMotor: (m: Motor | null) => void; nueva: () => void }
+interface Props extends Manos { tareas: Tarea[]; cats: boolean[]; alAnio: (anio: number) => void; alMotor: (m: Motor | null) => void }
 
-export function Calendario({ tareas, cats, alAnio, alMotor, nueva, ...manos }: Props) {
+export function Calendario({ tareas, cats, alAnio, alMotor, ...manos }: Props) {
   const hoy = ahoraRd().dia;
   const [vista, setVista] = useState<VistaCal>(() => estadoVista('tareas:cal', 'week' as VistaCal));
   const [foco, setFoco] = useState(hoy);
@@ -62,7 +62,7 @@ export function Calendario({ tareas, cats, alAnio, alMotor, nueva, ...manos }: P
   useEffect(() => { // Re Pág / Av Pág período · T hoy (fuera de los campos)
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .swal2-container, .tar-mini')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .swal2-container')) return;
       if (e.key === 'PageUp') { e.preventDefault(); paso(-1); } else if (e.key === 'PageDown') { e.preventDefault(); paso(1); }
     };
     document.addEventListener('keydown', k);
@@ -79,18 +79,12 @@ export function Calendario({ tareas, cats, alAnio, alMotor, nueva, ...manos }: P
   return (
     <section className="sm-raiz sm-wrap" aria-label="Calendario de tareas">
       <div className="sm-cab">
-        <div className="sm-titulo">
-          <h2 className="sm-mes"><span key={`${vista}-${f.y}-${f.m}`} className="sm-mes-txt">{vista === 'year' ? f.y : MESES[f.m - 1]}</span>{vista !== 'year' && <span className="sm-anio">{f.y}</span>}</h2>
-          <p key={rango} className="sm-rango">{rango}</p>
+        <div className="sm-nav" role="group" aria-label="Período">
+          <BotonIcono icono="chevron-left" etiqueta="Anterior (Re Pág)" title="Anterior (Re Pág)" onClick={() => paso(-1)} />
+          <Boton variante="ghost" tamano="sm" onClick={irHoy} aria-current={enHoy ? 'true' : 'false'} title="Ir a hoy (T)">Hoy</Boton>
+          <BotonIcono icono="chevron-right" etiqueta="Siguiente (Av Pág)" title="Siguiente (Av Pág)" onClick={() => paso(1)} />
         </div>
-        <div className="sm-acciones">
-          <div className="sm-nav" role="group" aria-label="Período">
-            <button type="button" className="sm-flecha" onClick={() => paso(-1)} aria-label="Anterior (Re Pág)"><Icono n="chevron-left" /></button>
-            <button type="button" className="sm-hoy" onClick={irHoy} aria-current={enHoy ? 'true' : 'false'}>Hoy</button>
-            <button type="button" className="sm-flecha" onClick={() => paso(1)} aria-label="Siguiente (Av Pág)"><Icono n="chevron-right" /></button>
-          </div>
-          <Boton variante="primary" icono="plus" onClick={nueva}>Nueva</Boton>
-        </div>
+        <div className="sm-rango-t" aria-live="polite"><b key={`${vista}-${f.y}-${f.m}`}>{vista === 'year' ? f.y : `${MESES[f.m - 1]} ${f.y}`}</b><small key={rango}>{rango}</small></div>
         <PestanasGoo className="sm-vistas" etiqueta="Vista del calendario" activa={vista} onCambiar={(v) => cambiarVista(v as VistaCal)}
           pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico }))} />
       </div>
