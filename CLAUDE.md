@@ -52,6 +52,8 @@
 - **Auto responsive en cada componente (Carlos, 19-nov-2026):** botones, textos, contenedores, tablas y barras se ajustan
   solos en 320–1440 px (kit `10-responsive.css`); criterios y verificación (`tools/qa-responsive.cjs`) en
   `docs/flujo-migracion.md` §1g. Skills de diseño: `ecovita-diseno` (Impeccable) y `ecovita-frontend` (Frontend Stack).
+- **Cada módulo cumple con las piezas del kit (Carlos, 19-nov-2026):** el módulo demostración `/kit` es la referencia;
+  `npm run auditar-kit` escribe `docs/auditoria-kit.md` y ningún módulo se cierra con ✗. Ver `docs/flujo-migracion.md` §1h.
 - **Todo se adapta a Personalizar** (paleta, vidrio, densidad, contenedor, claro/oscuro): acento con `var(--ck-acc)` o
   `usePaleta()`, nunca un color fijo de módulo (solo los semánticos); contenedores con `ck-card`/`.ck-vidrio`. Ver
   `docs/flujo-migracion.md` §1f.

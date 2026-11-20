@@ -84,6 +84,22 @@ La base está en el kit (`kit/estilos/10-responsive.css`, `09-listas.css`); el m
 8. **Se comprueba** antes de cerrar la ronda: `node tools/qa-responsive.cjs <url> <usuario> <clave> <rutas…>` debe
    decir «Todo se ajusta», y se miran capturas en celular, tablet y escritorio.
 
+## 1h · Cada módulo cumple con las piezas del kit (regla de Carlos, 19-nov-2026)
+
+El módulo demostración (`/kit`) es la referencia: pestañas, botones, listas, paginación, modales, scroll, estados
+vacío/carga, íconos, acento y claro/oscuro. `npm run auditar-kit` revisa cada módulo contra esas piezas y escribe
+`docs/auditoria-kit.md` (✓ cumple · ⚠ revisar · ✗ no cumple). **Antes de cerrar un módulo, nuevo o rehecho, su fila no
+puede tener ✗**; los ⚠ se miran a ojo y se corrigen o se anota por qué no aplican. Criterios, en corto:
+
+1. **Pestañas:** `PestanasGoo` (3+ secciones) o `Alternar` (2–3 opciones); nunca pestañas propias.
+2. **Botones:** `Boton` / `BotonIcono` / `ck-btn`; los `<button>` sueltos solo para piezas propias (chips, celdas).
+3. **Listas:** `.ck-lista` + `.ck-filas` con «Acciones»; nada de la tabla vieja `.ck-table` (los impresos no cuentan).
+4. **Paginación:** la del kit (`Paginacion`), dentro de la lista.
+5. **Diálogos:** `Modal`, `confirmar` y `toast`; nunca `alert`, `confirm` ni `prompt` del navegador.
+6. **Página:** `ck-apilado` (secciones separadas); **scroll** sutil (sin barra nativa).
+7. **Estados:** vacío y carga del kit (`Vacio`, `eco-esqueleto`, `FilaVacia`…); **íconos** con `Icono`.
+8. **Color y tema:** acento con `var(--ck-acc)` / `usePaleta`, colores fijos solo semánticos; claro y oscuro.
+
 ## 1e · Lo ya migrado se vuelve a adaptar (regla de Carlos)
 
 Los módulos migrados antes de que existan los nuevos (**Usuarios, Pacientes, Agenda**, y los que sigan) **se revisan y
