@@ -2,11 +2,11 @@
  * Evaluación médica (evaluacion_medica.php + evaluacion_medica_actions.php): lista, pulso en vivo y panel lateral
  * con la línea de tiempo del paciente. Los datos clínicos de la clasificación nunca viajan al navegador: solo el resultado.
  */
-export type EstadoEval = 'borrador' | 'finalizado' | 'anulado';
+export type EstadoEval = 'solicitada' | 'borrador' | 'finalizado' | 'anulado';
 /** Clasificación clínica (misma regla del Reporte de Salud: so_clasificarEvaluacion). */
 export type ClasifEval = 'sano' | 'enfermo_sin_tratamiento' | 'tratado' | 'referido';
-export type PestanaEval = 'todas' | 'borrador' | 'finalizado' | 'por_vencer' | 'vencida' | 'anulado';
-export const PESTANAS_EVAL: readonly PestanaEval[] = ['todas', 'borrador', 'finalizado', 'por_vencer', 'vencida', 'anulado'];
+export type PestanaEval = 'todas' | 'solicitada' | 'borrador' | 'finalizado' | 'por_vencer' | 'vencida' | 'anulado';
+export const PESTANAS_EVAL: readonly PestanaEval[] = ['todas', 'solicitada', 'borrador', 'finalizado', 'por_vencer', 'vencida', 'anulado'];
 /** Días que se consideran «por vencer» (el mismo umbral de Certificados). */
 export const DIAS_POR_VENCER_EVAL = 15;
 
@@ -28,7 +28,7 @@ export interface PulsoEval {
   tabs: Record<PestanaEval, number>;
 }
 export interface OpcionesEval {
-  perm: { crear: boolean; eliminar: boolean; empresas: boolean; papelera: boolean; legales: boolean; crearLegal: boolean };
+  perm: { crear: boolean; eliminar: boolean; empresas: boolean; papelera: boolean; legales: boolean; crearLegal: boolean; config: boolean };
   medicos: { id: number; nombre: string; apellido: string; sexo: string | null }[];
   empresas: { id: number; nombre: string }[];
   /** Plantilla «Consentimiento informado» (slug consentimiento_informado) para firmar desde una evaluación. */
@@ -46,4 +46,6 @@ export interface LineaTiempoEval {
   paciente: { id: number; nombre: string; apellido: string; cedula: string; pasaporte: string; sexo: string; edad: number | null; telefono: string; email: string };
   evaluaciones: EvalLinea[];
 }
-export interface PacienteBuscaEval { id: number; nombre: string; apellido: string; cedula: string; pasaporte: string; codigo: string; sexo: string; edad: number | null; evaluaciones: number }
+export interface PacienteBuscaEval { id: number; nombre: string; apellido: string; cedula: string; pasaporte: string; codigo: string; sexo: string; edad: number | null; evaluaciones: number;
+  /** La evaluación «solicitada» desde la Agenda que espera al médico (evaluacion-4): se completa esa en vez de crear otra. */
+  solicitada?: { id: number; codigo: string } | null }

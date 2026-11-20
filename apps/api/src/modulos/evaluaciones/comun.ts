@@ -50,7 +50,7 @@ export function filtros(f: Record<string, string | null>) {
       OR p.cedula ILIKE :qd OR p.pasaporte ILIKE :qd OR e.codigo ILIKE :qd)`);
     p.q = `%${sinTildes(q)}%`; p.qd = `%${q}%`;
   }
-  if (['borrador', 'finalizado', 'anulado'].includes(s(f.estado))) { w.push('e.estado = :estado'); p.estado = f.estado; }
+  if (['solicitada', 'borrador', 'finalizado', 'anulado'].includes(s(f.estado))) { w.push('e.estado = :estado'); p.estado = f.estado; }
   if (fecha(f.desde)) { w.push('e.creado_en::date >= :desde'); p.desde = f.desde; }
   if (fecha(f.hasta)) { w.push('e.creado_en::date <= :hasta'); p.hasta = f.hasta; }
   if (Number(f.medico) > 0) { w.push('e.medico_firma_id = :med'); p.med = Number(f.medico); }
@@ -69,7 +69,7 @@ export function filtros(f: Record<string, string | null>) {
 
 /** Pestaña → filtros que agrega (TAB de evaluacion_medica.js). */
 export const TAB: Record<string, Record<string, string>> = {
-  todas: {}, borrador: { estado: 'borrador' }, finalizado: { estado: 'finalizado' },
+  todas: {}, solicitada: { estado: 'solicitada' }, borrador: { estado: 'borrador' }, finalizado: { estado: 'finalizado' },
   por_vencer: { vigencia: 'por_vencer' }, vencida: { vigencia: 'vencida' }, anulado: { estado: 'anulado' },
 };
 /** Filtros de la URL + los de la pestaña elegida. */

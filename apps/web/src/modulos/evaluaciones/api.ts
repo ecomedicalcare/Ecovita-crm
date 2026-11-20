@@ -10,6 +10,11 @@ export const FILTROS0: FiltrosEval = { q: '', tab: '', desde: '', hasta: '', med
 export const qs = (o: Record<string, string | number | null | undefined>) =>
   new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v !== 0 && v != null).map(([k, v]) => [k, String(v)])).toString();
 
+export interface SubcatEval { id: number; nombre: string; categoria: string; items: number; genera: boolean }
+export const CLAVE_SUBCAT = `${B}subcategorias`;
+export const subcategorias = () => api<{ lista: SubcatEval[]; puede: boolean }>(CLAVE_SUBCAT, { cache: 'no-store' });
+export const ponerSubcat = (id: number, genera: boolean) => api<{ ok: true; msg: string }>(`${B}subcategoria`, { method: 'POST', body: JSON.stringify({ id, genera }) });
+
 export const CLAVE_OPC = `${B}opciones`;
 export const opciones = () => api<OpcionesEval>(CLAVE_OPC);
 /** El pulso cuenta las pestañas con los filtros (sin la pestaña). */

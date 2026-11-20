@@ -23,7 +23,8 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
     e = await uno<Fila>(`SELECT e.*, ${PAC}, e.id::int AS eid, (e.fecha_vencimiento - current_date)::int AS dr, e.fecha_vencimiento::text AS fv,
         (SELECT ld.id::int FROM documentos.medico_legales ld WHERE ld.evaluacion_id = e.id AND ld.deleted_at IS NULL ORDER BY ld.id DESC LIMIT 1) AS doc_id,
         (SELECT count(*)::int FROM clinico.notas_evolucion n WHERE n.evaluacion_id = e.id AND n.deleted_at IS NULL) AS notas,
-        to_char(e.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS firm_en, (SELECT coalesce(u.nombre, u.usuario) FROM seguridad.usuarios u WHERE u.id = e.firmado_por) AS firm_por
+        to_char(e.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS firm_en, (SELECT coalesce(u.nombre, u.usuario) FROM seguridad.usuarios u WHERE u.id = e.firmado_por) AS firm_por,
+        (SELECT json_build_object('id', ci.id::int, 'fecha', to_char(ci.fecha AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH12:MI am'), 'estudio', coalesce(ci.estudio, '')) FROM agenda.citas ci WHERE ci.id = e.cita_id) AS cita
       FROM clinico.evaluaciones e JOIN clinico.pacientes p ON p.id = e.paciente_id WHERE e.id = :id`, { id });
     if (!e) throw err('Evaluación no encontrada.', 404, 'no_encontrado');
     if (e.deleted_at) throw err('Esa evaluación está en la papelera. Restáurala desde Papelera para abrirla.', 410, 'papelera');
@@ -77,6 +78,7 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
         confidencial: await t('eval_texto_confidencial') }, umbrales: await umbrales() },
     perm: { crear, eliminar: puede(q, 'puede_eliminar_evaluaciones'), empresas: puede(q, 'puede_ver_empresas'),
       legales: puede(q, 'puede_ver_documentos_legales'), crearLegal: puede(q, 'puede_crear_documentos_legales'), config: puede(q, 'puede_configurar_sistema') },
+    cita: id && e.cita && typeof e.cita === 'object' ? (e.cita as FormEval['cita']) : null,
     firmado: id && e.firm_en ? { en: s(e.firm_en), por: s(e.firm_por) || '—' } : null,
     doc_id: nOrNull(e.doc_id), plantillaConsentimiento: tpl?.id ?? null, notas: Number(e.notas) || 0,
   };

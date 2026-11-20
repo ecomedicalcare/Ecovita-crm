@@ -67,7 +67,7 @@ export async function opciones(q: Quien): Promise<OpcionesEval> {
     AND coalesce(activo, true) AND deleted_at IS NULL ORDER BY id LIMIT 1`).catch(() => null);
   return {
     perm: { crear: puede(q, 'puede_crear_evaluaciones'), eliminar: puede(q, 'puede_eliminar_evaluaciones'), empresas: puede(q, 'puede_ver_empresas'),
-      papelera: puede(q, 'puede_ver_papelera'), legales: puede(q, 'puede_ver_documentos_legales'), crearLegal: puede(q, 'puede_crear_documentos_legales') },
+      papelera: puede(q, 'puede_ver_papelera'), legales: puede(q, 'puede_ver_documentos_legales'), crearLegal: puede(q, 'puede_crear_documentos_legales'), config: puede(q, 'puede_configurar_sistema') },
     medicos: await sel(`SELECT id::int, nombre, coalesce(apellido, '') AS apellido, sexo FROM clinico.medicos WHERE coalesce(activo, true) AND deleted_at IS NULL ORDER BY apellido, nombre`),
     empresas: await sel(`SELECT id::int, coalesce(nullif(nombre_comercial, ''), nombre) AS nombre FROM ocupacional.empresas WHERE coalesce(activo, true) AND deleted_at IS NULL ORDER BY 2`),
     plantillaConsentimiento: tpl?.id ?? null,
@@ -80,7 +80,8 @@ export async function pacientes(q: string) {
   if (b.length < 2) return { resultados: [] };
   return { resultados: await sel(`SELECT p.id::int, p.nombre, coalesce(p.apellido, '') AS apellido, coalesce(p.cedula, '') AS cedula, coalesce(p.pasaporte, '') AS pasaporte,
       coalesce(p.codigo, '') AS codigo, coalesce(p.sexo, '') AS sexo, CASE WHEN p.fecha_nacimiento IS NULL THEN NULL ELSE date_part('year', age(p.fecha_nacimiento))::int END AS edad,
-      (SELECT count(*)::int FROM clinico.evaluaciones e WHERE e.paciente_id = p.id AND e.deleted_at IS NULL) AS evaluaciones
+      (SELECT count(*)::int FROM clinico.evaluaciones e WHERE e.paciente_id = p.id AND e.deleted_at IS NULL) AS evaluaciones,
+      (SELECT json_build_object('id', e.id::int, 'codigo', e.codigo) FROM clinico.evaluaciones e WHERE e.paciente_id = p.id AND e.estado = 'solicitada' AND e.deleted_at IS NULL ORDER BY e.id DESC LIMIT 1) AS solicitada
     FROM clinico.pacientes p WHERE coalesce(p.activo, true) AND p.deleted_at IS NULL AND (sistema.sin_tildes(p.nombre || ' ' || coalesce(p.apellido, '')) LIKE :q
       OR sistema.sin_tildes(coalesce(p.apellido, '') || ' ' || p.nombre) LIKE :q OR p.cedula ILIKE :qd OR p.pasaporte ILIKE :qd OR p.codigo ILIKE :qd)
     ORDER BY p.apellido, p.nombre LIMIT 12`, { q: `%${sinTildes(b)}%`, qd: `%${b}%` }) };

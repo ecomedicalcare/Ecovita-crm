@@ -42,7 +42,7 @@ export interface PacienteFormEval { id: number; nombre: string; apellido: string
   sexo: string; telefono: string; email: string; direccion: string; foto: string | null; empresa_id: number | null }
 
 export interface FormEval {
-  id: number; codigo: string; estado: 'nuevo' | 'borrador' | 'finalizado' | 'anulado'; soloLectura: boolean;
+  id: number; codigo: string; estado: 'nuevo' | 'solicitada' | 'borrador' | 'finalizado' | 'anulado'; soloLectura: boolean;
   paciente: PacienteFormEval; valores: ValoresEval; extra: ExtraEval; motivo: MotivoEval; peso_unidad: 'kg' | 'lbs';
   medico_firma_id: number | null; empresa_id: number | null; dias_vigencia: number; fecha_vencimiento: string | null; dias_restantes: number | null;
   medicos: MedicoEval[]; empresas: EmpresaEval[];
@@ -50,11 +50,15 @@ export interface FormEval {
   perm: { crear: boolean; eliminar: boolean; empresas: boolean; legales: boolean; crearLegal: boolean; config: boolean };
   /** «Completar y firmar» (evaluacion-2c): quién y cuándo la firmó. */
   firmado: { en: string; por: string } | null;
+  /** La cita de la Agenda que la pidió (evaluacion-4). */
+  cita: { id: number; fecha: string; estudio: string } | null;
   doc_id: number | null; plantillaConsentimiento: number | null; notas: number;
 }
 export interface GuardarEval {
   id?: number; paciente_id: number; estado: 'borrador' | 'finalizado'; valores: ValoresEval; extra: ExtraEval; motivo: MotivoEval; peso_unidad: 'kg' | 'lbs';
   medico_firma_id: number | null; empresa_id: number | null; vigencia_dias: number; actividad_fisica: string; aptitud: string; guardar_empresa?: boolean;
 }
-export interface RespGuardarEval { ok: true; id: number; codigo: string; estado: string; msg: string; empresa_completada: number }
+export interface RespGuardarEval { ok: true; id: number; codigo: string; estado: string; msg: string; empresa_completada: number;
+  /** Al firmar: la historia clínica que se prellenó (evaluacion-4). */
+  historia?: { numero: string; nueva: boolean; datos: number; alergias: number; vacunas: number; medicamentos: number; consulta: boolean } | null }
 export interface FirmaMedicoEval { firma: string | null; sello: string | null; sello_forma: string }

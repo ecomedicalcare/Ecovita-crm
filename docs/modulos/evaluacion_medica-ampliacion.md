@@ -9,7 +9,7 @@ con el kit) y la lista de criterios de sus capturas. Complementa `evaluacion_med
 | **evaluacion-2b** ✅ (datos, audiograma, lecturas, adjuntos, visor, extracción local + IA opcional) | Pruebas: audiometría con audiograma, espirometría, laboratorios y rayos X; adjuntar el reporte y «Extraer datos del documento» con la IA |
 | **evaluacion-2c** (parte 1 ✅: motor de hallazgos, CIE-10 sugeridos, post-evaluación) | Diagnósticos CIE-10 sugeridos, post-evaluación (recomendaciones y alertas), aptitud sugerida + decisión del médico en 2 pasos, «Completar y firmar» |
 | **evaluacion-3** | PDF: certificado de aptitud y expediente completo con opciones; QR; correo, WhatsApp y empresa; ZIP; visor de estudios |
-| **evaluacion-4** | Enlaces: Agenda → evaluación «solicitada»; evaluación finalizada → prellena la historia clínica |
+| **evaluacion-4** ✅ | Enlaces: Agenda → evaluación «solicitada»; evaluación finalizada → prellena la historia clínica |
 | **pacientes-5** | Nuevo paciente en 3 pasos con lectura de cédula/pasaporte (recortar → OCR → datos para verificar) |
 
 ## Lo que muestra la grabación del flujo de la evaluación (17 pasos)

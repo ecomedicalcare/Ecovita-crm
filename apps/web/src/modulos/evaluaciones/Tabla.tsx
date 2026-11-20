@@ -37,7 +37,7 @@ export function Vigencia({ e }: { e: Pick<EvalFila, 'estado' | 'fecha_vencimient
   return <span className="ck-muted">—</span>;
 }
 
-const COLOR: Record<string, string> = { finalizado: '#10b981', borrador: '#f59e0b', anulado: '#94a3b8' };
+const COLOR: Record<string, string> = { solicitada: '#06b6d4', finalizado: '#10b981', borrador: '#f59e0b', anulado: '#94a3b8' };
 
 export function TablaEval({ d, op, sel, setSel, filtrado, limpiar, nueva, historia, borrado }: Props) {
   const ids = d.items.map((e) => e.id), todos = ids.length > 0 && ids.every((x) => sel.includes(x));

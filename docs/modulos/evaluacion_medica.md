@@ -226,3 +226,23 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 
 ## Avance
 - [x] evaluacion-1 · [x] evaluacion-2 (2a, 2a bis, 2b y 2c hechos) · [x] evaluacion-3 (PDF, aptitud, QR, envíos y ZIP)
+
+## evaluacion-4 · enlaces con la Agenda y la Historia clínica (hecho)
+- **Agenda → evaluación «Solicitada»** (el CRM no lo hacía): al completar una cita cuyo estudio es de una subcategoría
+  que «genera evaluación médica» se crea la evaluación en estado **solicitada** con el paciente, el médico de la cita y
+  la empresa del paciente. Una sola por cita (índice único y candado): completarla dos veces, crear el paciente desde la
+  cita o vincularlo después no la duplica. El mensaje de la Agenda dice el código creado.
+- Qué subcategorías la generan: **Evaluación médica › ⋯ › Evaluaciones desde la Agenda** (solo quien configura el
+  sistema lo cambia; queda en la bitácora). De fábrica: certificados, evaluaciones, ocupacional y pre-empleo; se calcula
+  al leer mientras nadie lo elija, así sirve también para lo que llegue con la copia del CRM. Se mudará a Finanzas › Ítems.
+- Lista: pestaña **Solicitadas** con su conteo; «Nueva evaluación» avisa si el paciente ya tiene una solicitada y ofrece
+  completarla; el formulario muestra de qué cita viene.
+- **Firmada → Historia clínica:** al «Completar y firmar», si el paciente no tiene expediente se crea; se copian
+  antecedentes personales y familiares (un sí/no solo si la evaluación lo dice: «Sí» o «Niega»), hábitos, cirugías,
+  gineco-obstétricos, alergias (por agente), vacunas referidas (sin fecha) y la medicación actual (si no hay tratamientos
+  activos) **solo donde la historia no tiene dato**: nunca pisa lo que escribió el médico. Se agrega una consulta
+  **Chequeo preventivo** cerrada con los signos vitales, el examen físico, los diagnósticos CIE-10, las recomendaciones
+  y la aptitud (una por evaluación: reabrir y volver a firmar no la repite). Todo lleva «Desde la evaluación EVAL-…» y
+  queda en la bitácora. El aviso de «Completar y firmar» lo explica.
+- Base: migración **028** (`genera_evaluacion` en subcategorías, `cita_id` y `hc_prellenada_en` en evaluaciones,
+  `evaluacion_id` en consultas, con índices únicos).
