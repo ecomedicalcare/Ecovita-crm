@@ -9,6 +9,7 @@ import { lista, opciones, pacientes, pulso } from '@/modulos/evaluaciones/leer';
 import { lineaTiempo } from '@/modulos/evaluaciones/linea';
 import { firmaMedico, leerForm } from '@/modulos/evaluaciones/form';
 import { guardar } from '@/modulos/evaluaciones/guardar';
+import { ponerSubcategoria, subcategoriasEval } from '@/modulos/evaluaciones/agenda';
 import { pdfCtx, pdfLog } from '@/modulos/evaluaciones/pdf';
 import { correoPaciente, enviarEmpresa, idsZip, previaEmpresas, whatsappPaciente, zipLog } from '@/modulos/evaluaciones/envios';
 import { eliminar as quitarArchivo, listar as archivos, subir, ver as verArchivo } from '@/modulos/evaluaciones/archivos';
@@ -34,6 +35,7 @@ export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accio
     pdf_ctx: () => pdfCtx(q, Number(s.get('id')) || 0, Number(s.get('medico')) || 0),
     cie10: () => cie10Eval(s.get('q') ?? ''),
     historial: () => historial(Number(s.get('id')) || 0, (s.get('sec') ?? '').replace(/[^a-z]/g, '').slice(0, 20)),
+    subcategorias: () => subcategoriasEval(q),
     linea_tiempo: () => lineaTiempo(Number(s.get('paciente_id')) || 0, Number(s.get('eval_id')) || 0),
   };
   // El archivo sale tal cual (no JSON), con sesión, permiso y bitácora; nunca por URL pública
@@ -70,6 +72,7 @@ export const POST = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { acci
     extraer_ia: () => extraerIa(q, Number(i.id) || 0, p),
     reabrir: () => reabrir(q, i, p),
     umbrales: () => guardarUmbrales(q, i, p),
+    subcategoria: () => ponerSubcategoria(q, i, p),
     ia_config: () => ponerIa(q, i.activa === true, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');

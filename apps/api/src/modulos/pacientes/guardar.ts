@@ -1,4 +1,5 @@
 import type { DatosFormPaciente, PacienteEditar, RespuestaGuardarPaciente } from '@ecovita/shared';
+import { evaluacionDesdeCita } from '../agenda/evaluacion';
 import { pacsDesdeCita } from '../agenda/pacs';
 import { ej, tx, uno as fila, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -84,6 +85,7 @@ export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincu
     if (m) {
       await registrarLog(yo, 'vincular_cita', 'pacientes', `Paciente id=${id} vinculado a la cita #${d.fromCita}`, p, { referencia: id });
       await pacsDesdeCita(Number(d.fromCita), id, yo, p); // sus estudios de imagen pasan a PACS, como el CRM
+      await evaluacionDesdeCita(Number(d.fromCita), id, yo, p); // y su evaluación médica «solicitada» si la cita ya se completó
     }
   }
   return { success: true, id, codigo, nombreCompleto: nombre, mensaje: `Paciente ${nombre} registrado correctamente.` };

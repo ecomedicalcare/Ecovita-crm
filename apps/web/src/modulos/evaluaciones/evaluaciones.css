@@ -86,3 +86,14 @@
 @media (max-width: 700px) { .em-pulse { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .em-vivo { animation: none; } }
 @media print { .em-tabs, .ck-live { display: none !important; } }
+
+/* evaluacion-4: la solicitada al crear una nueva y «Evaluaciones desde la Agenda» */
+.em-solic { margin: .2rem 0 0; color: var(--ck-text); }
+.em-solic .ck-icon, .em-solic svg { color: #0891b2; }
+.em-agenda__l { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.em-agenda__l li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding: .6rem .8rem; border-radius: 12px;
+  border: 1px solid var(--ck-line); background: var(--ck-card); transition: border-color .2s, background .2s; }
+.em-agenda__l li.is-on { border-color: color-mix(in srgb, var(--ck-acc) 45%, transparent); background: color-mix(in srgb, var(--ck-acc) 7%, transparent); }
+.em-agenda__l li > div { display: grid; min-width: 0; }
+.em-agenda__l b { overflow-wrap: anywhere; }
+.em-agenda__l small { color: var(--ck-muted); }

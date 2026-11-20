@@ -3,14 +3,15 @@ import type { ClasifEval, EstadoEval, OpcionesEval } from '@ecovita/shared';
 /** Catálogos de evaluacion_medica.js: pestañas, estados, clasificación clínica y la vigencia del anillo. */
 export const PESTANAS = [
   { valor: 'todas', etiqueta: 'Todas', icono: 'layers', color: '#2563eb' },
+  { valor: 'solicitada', etiqueta: 'Solicitadas', icono: 'calendar-plus', color: '#0891b2' },
   { valor: 'borrador', etiqueta: 'Borradores', icono: 'file-pen-line', color: '#d97706' },
   { valor: 'finalizado', etiqueta: 'Finalizadas', icono: 'file-check-2', color: '#059669' },
   { valor: 'por_vencer', etiqueta: 'Por vencer', icono: 'calendar-clock', color: '#ea580c' },
   { valor: 'vencida', etiqueta: 'Vencidas', icono: 'calendar-x-2', color: '#dc2626' },
   { valor: 'anulado', etiqueta: 'Anuladas', icono: 'ban', color: '#64748b' },
 ] as const;
-export const ESTADO: Record<EstadoEval, [string, 'ok' | 'warn' | 'danger', string]> = {
-  finalizado: ['Finalizada', 'ok', 'circle-check'], borrador: ['Borrador', 'warn', 'hourglass'], anulado: ['Anulada', 'danger', 'ban'],
+export const ESTADO: Record<EstadoEval, [string, 'ok' | 'warn' | 'danger' | 'info', string]> = {
+  solicitada: ['Solicitada', 'info', 'calendar-plus'], finalizado: ['Finalizada', 'ok', 'circle-check'], borrador: ['Borrador', 'warn', 'hourglass'], anulado: ['Anulada', 'danger', 'ban'],
 };
 /** Mismas 4 categorías y colores que el Reporte de Salud. */
 export const CLASIF: Record<ClasifEval, [string, 'ok' | 'danger' | 'info' | 'warn', string]> = {
@@ -31,7 +32,7 @@ export const colorSexo = (sx: string) => (sx.toUpperCase() === 'F' ? '#db2777' :
 
 /** Color del punto de la línea de tiempo: finalizada vigente, vencida, borrador o anulada. */
 export const colorEval = (e: { estado: EstadoEval; dias_restantes: number | null }) =>
-  e.estado === 'finalizado' ? (e.dias_restantes !== null && e.dias_restantes < 0 ? '#dc2626' : '#059669') : e.estado === 'borrador' ? '#d97706' : '#64748b';
+  e.estado === 'finalizado' ? (e.dias_restantes !== null && e.dias_restantes < 0 ? '#dc2626' : '#059669') : e.estado === 'borrador' ? '#d97706' : e.estado === 'solicitada' ? '#0891b2' : '#64748b';
 
 /** Tiempo entre dos fechas como lo dice el CRM («3 meses», «el mismo día»). */
 export function lapso(a: string, b: string) {

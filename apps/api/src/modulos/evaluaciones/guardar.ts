@@ -6,6 +6,7 @@ import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
 import { err, exigir, log, puede, s, type Quien } from './comun';
 import { valoresGuardar } from './valores';
+import { prellenarHistoria } from './hc/prellenar';
 
 /**
  * crear_evaluacion / editar_evaluacion (evaluacion-medica-actions.php). Vigencia como Certificados: los días se guardan
@@ -16,7 +17,7 @@ import { valoresGuardar } from './valores';
 type Fila = Record<string, unknown>;
 const ident = (c: string) => { if (!/^[a-z0-9_]+$/.test(c)) throw err('Campo no válido.'); return c; };
 
-async function codigoNuevo(c: Cliente): Promise<string> {
+export async function codigoNuevo(c: Cliente): Promise<string> {
   const anio = new Date().getFullYear();
   await (c as { query: (t: string, v: unknown[]) => Promise<unknown> }).query('SELECT pg_advisory_xact_lock(hashtext($1))', [`eval-codigo-${anio}`]);
   const r = await uno<{ n: number }>(`SELECT coalesce(max(nullif(regexp_replace(split_part(codigo, '-', 3), '\\D', '', 'g'), '')::int), 0)::int AS n
@@ -96,6 +97,9 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
   });
   await log(q, id ? 'editar_evaluacion' : 'crear_evaluacion', `Evaluación ${r.codigo} ${id ? 'actualizada' : 'creada'} (${estado})`, p, r.id);
   if (r.completadas) await log(q, 'empresa_datos_desde_eval', `Empresa #${emp}: ${r.completadas} dato(s) de contacto completados desde la evaluación ${r.codigo}`, p, emp ?? undefined);
+  // Firmada: lo que aporta pasa a la historia clínica del paciente, solo donde no hay dato (evaluacion-4)
+  const hc = estado === 'finalizado' ? await prellenarHistoria(q, r.id, p) : null;
   const msg = estado === 'finalizado' ? 'Evaluación completada y firmada.' : id ? 'Borrador actualizado correctamente.' : 'Borrador guardado correctamente.';
-  return { ok: true, id: r.id, codigo: r.codigo, estado, msg: r.completadas ? `${msg} Se completaron ${r.completadas} dato(s) en la ficha de la empresa.` : msg, empresa_completada: r.completadas };
+  const txtHc = hc ? ` ${hc.nueva ? `Se creó la historia clínica ${hc.numero}` : `Historia clínica ${hc.numero} actualizada`} con lo que aporta la evaluación.` : '';
+  return { ok: true, id: r.id, codigo: r.codigo, estado, msg: `${msg}${r.completadas ? ` Se completaron ${r.completadas} dato(s) en la ficha de la empresa.` : ''}${txtHc}`, empresa_completada: r.completadas, historia: hc };
 }

@@ -68,7 +68,7 @@ export default function PaginaFormEval() {
     <div className="ck-empty__s">{String(error)}</div><Link className="ck-btn ck-btn--ghost" to="/evaluacion_medica">Volver a evaluaciones</Link></div></div>;
   if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const p = d.paciente, nombre = `${p.nombre} ${p.apellido}`.trim(), fin = d.estado === 'finalizado';
-  const est = d.estado === 'finalizado' ? ['ok', 'circle-check', 'Finalizada'] : d.estado === 'borrador' ? ['warn', 'hourglass', 'Borrador'] : d.estado === 'anulado' ? ['danger', 'ban', 'Anulada'] : ['info', 'file-plus-2', 'Nueva'];
+  const est = d.estado === 'finalizado' ? ['ok', 'circle-check', 'Finalizada'] : d.estado === 'borrador' ? ['warn', 'hourglass', 'Borrador'] : d.estado === 'anulado' ? ['danger', 'ban', 'Anulada'] : d.estado === 'solicitada' ? ['info', 'calendar-plus', 'Solicitada'] : ['info', 'file-plus-2', 'Nueva'];
   const reabrirla = async () => {
     const r = await confirmar({ title: '¿Reabrir la evaluación firmada?', icon: 'warning', input: 'textarea', inputPlaceholder: 'Motivo de la corrección (queda en el historial)',
       html: 'Vuelve a borrador para corregirla; la firma se anula y habrá que firmarla otra vez.', confirmButtonText: 'Reabrir',
@@ -104,12 +104,13 @@ export default function PaginaFormEval() {
           {!f.ro && <Boton variante="ghost" tamano="sm" icono="eye" title="El PDF con lo que hay en pantalla, sin guardar" onClick={(ev) => menuPrevia(ev.currentTarget)}>Vista previa PDF</Boton>}
           {fin && <Boton variante="soft" tamano="sm" icono="send" onClick={() => pedirEnvio({ tipo: 'paciente', id })}>Enviar</Boton>}
           {fin && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={crm.notas(id)} target="_blank" rel="noopener"><Icono n="notebook-pen" /> Nota de evolución</a>}
-          {id > 0 && f.ro && d.perm.crear && d.estado === 'borrador' && <Link className="ck-btn ck-btn--primary ck-btn--sm" to={`/evaluacion_medica/${id}/editar`}><Icono n="pencil" /> Editar evaluación</Link>}
+          {id > 0 && f.ro && d.perm.crear && (d.estado === 'borrador' || d.estado === 'solicitada') && <Link className="ck-btn ck-btn--primary ck-btn--sm" to={`/evaluacion_medica/${id}/editar`}><Icono n="pencil" /> Editar evaluación</Link>}
           {id > 0 && fin && d.perm.crear && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrirla()}>Reabrir para corregir</Boton>}
           {id > 0 && d.perm.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarUno({ id, codigo: d.codigo }, false).then((ok) => ok && nav('/evaluacion_medica'))}>Eliminar</Boton>}
         </div>
       </section>
       {f.ro && id > 0 && <div className="ev-banner"><Icono n="lock" /> {d.estado === 'anulado' ? 'Evaluación anulada: solo lectura.' : fin ? `Evaluación firmada${d.firmado ? ` el ${d.firmado.en} por ${d.firmado.por}` : ''}: no se edita. Para corregirla, «Reabrir para corregir» (con su motivo).` : d.perm.crear ? 'Solo lectura. Usa «Editar evaluación» para corregirla.' : 'Solo lectura: no tienes permiso para editar evaluaciones.'}</div>}
+      {d.estado === 'solicitada' && <div className="ev-banner is-info"><Icono n="calendar-plus" /> Solicitada desde la Agenda{d.cita ? ` (cita #${d.cita.id} del ${d.cita.fecha}${d.cita.estudio ? ` · ${d.cita.estudio}` : ''})` : ''}: llénala y, al terminar, «Completar y firmar».</div>}
       <div className="ev-layout">
         <Indice f={f} />
         <div className="ev-form">

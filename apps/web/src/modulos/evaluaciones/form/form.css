@@ -113,3 +113,5 @@
   .ev-sec { scroll-margin-top: 140px; }
 }
 @media (max-width: 640px) { .ev-hero__status { align-items: flex-start; margin-left: 0; } .ev-hero__name { font-size: 1.3rem; } .ev-sec { padding: 1rem .9rem; } }
+.ev-banner.is-info { background: color-mix(in srgb, #0891b2 9%, var(--ck-card)); border-color: color-mix(in srgb, #0891b2 30%, var(--ck-line)); }
+.ev-banner.is-info svg { color: #0891b2; flex: none; }

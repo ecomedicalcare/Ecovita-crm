@@ -8,6 +8,7 @@ import { eliminarSeleccion, eliminarTodo } from './acciones';
 import { PanelHistoria, type PedidoHistoria } from './historia/PanelHistoria';
 import { FiltrosEval } from './Filtros';
 import { ModalNueva } from './ModalNueva';
+import { ModalAgenda } from './ModalAgenda';
 import { Pulso } from './Pulso';
 import { TablaEval } from './Tabla';
 import { PESTANAS, nombre } from './util';
@@ -34,6 +35,7 @@ export default function PaginaEvaluaciones() {
   const [sel, setSel] = useState<number[]>([]);
   const [hist, setHist] = useState<PedidoHistoria | null>(null);
   const [nueva, setNueva] = useState(false);
+  const [agenda, setAgenda] = useState(false);
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones);
   const kp = api.clavePulso(f);
   const { datos: pul } = useConsulta(kp, () => api.pulso(kp), { mantener: true, cadaMs: 60_000 });
@@ -67,6 +69,7 @@ export default function PaginaEvaluaciones() {
   const masivas: ItemMenu[] = [
     { ico: 'package', txt: 'Descargar todo el filtro (ZIP)', fn: () => pedirEnvio({ tipo: 'zip', origen: todoFiltro }) },
     p.empresas && { ico: 'mail', txt: 'Enviar a empresas (todo el filtro)', fn: () => pedirEnvio({ tipo: 'empresas', origen: todoFiltro }) },
+    { ico: 'calendar-plus', txt: 'Evaluaciones desde la Agenda…', fn: () => setAgenda(true) },
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => { void lista.recargar(); api.refrescar(); } },
     p.eliminar && '-',
     p.eliminar && { ico: 'trash-2', txt: 'Eliminar todo el filtro…', danger: true, fn: () => void eliminarTodo(f, d?.total ?? 0).then((ok) => ok && poner({}, true)) },
@@ -115,6 +118,7 @@ export default function PaginaEvaluaciones() {
       </section>
       <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} />
       <ModalNueva abierto={nueva} onCerrar={() => setNueva(false)} />
+      <ModalAgenda abierto={agenda} cerrar={() => setAgenda(false)} />
       <EnviosEval />
     </div>
   );

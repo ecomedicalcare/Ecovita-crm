@@ -14,6 +14,7 @@ export function ModalNueva({ abierto, onCerrar }: { abierto: boolean; onCerrar: 
   const nav = useNavigate();
   useEffect(() => { if (abierto) setPac(null); }, [abierto]);
   const crear = () => { if (!pac) return; onCerrar(); nav(crm.nueva(pac.id)); };
+  const completar = () => { if (!pac?.solicitada) return; onCerrar(); nav(crm.editar(pac.solicitada.id)); };
   const datos = (p: PacienteBuscaEval) => [p.codigo, documento(p), p.edad != null ? `${p.edad} años` : ''].filter(Boolean).join(' · ');
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Nueva evaluación" icono="stethoscope" subtitulo="Busca al paciente; si no está registrado, regístralo primero."
@@ -21,7 +22,9 @@ export function ModalNueva({ abierto, onCerrar }: { abierto: boolean; onCerrar: 
         <Link className="ck-btn ck-btn--ghost" to="/pacientes/nuevo" onClick={onCerrar}><Icono n="user-plus" /> Registrar paciente</Link>
         <div className="ck-modal__foot-r">
           <Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>
-          <Boton variante="primary" icono="plus" disabled={!pac} onClick={crear}>Sí, crear evaluación</Boton>
+          {pac?.solicitada ? <><Boton variante="ghost" icono="plus" onClick={crear}>Crear otra</Boton>
+            <Boton variante="primary" icono="calendar-check" onClick={completar}>Completar la solicitada</Boton></>
+            : <Boton variante="primary" icono="plus" disabled={!pac} onClick={crear}>Sí, crear evaluación</Boton>}
         </div>
       </>}>
       <div className="em-nueva">
@@ -45,6 +48,8 @@ export function ModalNueva({ abierto, onCerrar }: { abierto: boolean; onCerrar: 
             <small>{pac.evaluaciones ? `${nf(pac.evaluaciones)} evaluación(es) anteriores` : 'Primera evaluación'}</small></div>
           <Boton variante="ghost" tamano="sm" icono="repeat" onClick={() => setPac(null)}>Cambiar</Boton>
         </div>}
+        {pac?.solicitada && <p className="ck-hint em-solic"><Icono n="calendar-plus" /> Desde la Agenda ya hay una evaluación solicitada para este paciente
+          (<span className="ck-code">{pac.solicitada.codigo}</span>): complétala en vez de crear otra.</p>}
       </div>
     </Modal>
   );
