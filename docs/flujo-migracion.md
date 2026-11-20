@@ -65,6 +65,25 @@ el OK de Carlos y anotado en «Diferencias aceptadas».
 - **Textos alineados (regla de Carlos):** en cada fila de campos, las etiquetas van en la misma línea y los valores a la
   misma altura, aunque un campo lleve un selector (kg/lbs, cm/ft) o un valor calculado (IMC). Se revisa en la ronda.
 
+## 1g · Auto responsive en cada componente (regla de Carlos, 19-nov-2026)
+
+Todo módulo (migrado o nuevo) se ve y se usa bien en **320, 375, 768, 1024 y 1440 px**, claro y oscuro, sin ancho de más.
+La base está en el kit (`kit/estilos/10-responsive.css`, `09-listas.css`); el módulo solo agrega lo propio. Criterios:
+
+1. **Tipografía fluida:** títulos y cifras grandes con `clamp()`; nada de tamaños fijos que en celular se corten.
+2. **Encabezado:** en angosto el botón principal va solo y a lo ancho; los secundarios (y «⋮») juntos arriba.
+   Nunca un botón suelto en una fila.
+3. **Cuadrículas que se reparten solas:** `repeat(auto-fit, minmax(min(100%, X), 1fr))` (o `.ck-cifras`), no
+   `repeat(4, …)` fijo. Las tarjetas de cifras quedan 4 → 2 → 1 según el espacio.
+4. **Barras de herramientas:** se miden a sí mismas (container query); en angosto cada grupo en su fila, con **línea
+   divisoria horizontal** entre grupos (y entre el buscador y los botones) y los botones en una cuadrícula pareja.
+5. **Listas:** la pieza `.ck-filas` pasa sola a tarjetas cuando su contenedor mide menos de 56 rem; las columnas con
+   mínimos chicos (`minmax(0, …)`), acciones con ancho fijo.
+6. **Textos largos:** se parten (`overflow-wrap`) o se cortan con «…»; nunca empujan su caja. Etiquetas en una línea.
+7. **Toques:** objetivos de 40 px en táctil; nada que dependa del mouse (`:hover` solo en `@media (hover: hover)`).
+8. **Se comprueba** antes de cerrar la ronda: `node tools/qa-responsive.cjs <url> <usuario> <clave> <rutas…>` debe
+   decir «Todo se ajusta», y se miran capturas en celular, tablet y escritorio.
+
 ## 1e · Lo ya migrado se vuelve a adaptar (regla de Carlos)
 
 Los módulos migrados antes de que existan los nuevos (**Usuarios, Pacientes, Agenda**, y los que sigan) **se revisan y

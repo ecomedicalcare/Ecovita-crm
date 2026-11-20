@@ -27,7 +27,7 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
   // Rango visible: el horario, ampliado si hay citas antes o después
   const todas = columnas.flatMap((c) => c.citas).filter((c) => c.hora);
   let ini = Math.floor(minutos(inicio) / 60) * 60;
-  let finM = Math.ceil(minutos(fin) / 60) * 60;
+  let finM = Math.max(20 * 60, Math.ceil(minutos(fin) / 60) * 60); // siempre visible hasta las 8:00 p. m. (pedido de Carlos)
   for (const c of todas) { ini = Math.min(ini, Math.floor(minutos(c.hora!) / 60) * 60); finM = Math.max(finM, Math.ceil((minutos(c.hora!) + c.duracion) / 60) * 60); }
   const horas = Array.from({ length: (finM - ini) / 60 }, (_, i) => ini + i * 60);
   const y = (min: number) => ((min - ini) / 60) * PX;

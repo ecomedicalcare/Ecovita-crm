@@ -1,0 +1,23 @@
+/* ── Auto responsive del kit (regla de Carlos, 19-nov-2026) ─────────────────────────────────────────────
+   Todo se adapta solo a celular, tablet y escritorio, sin que cada módulo lo repita. Criterios (docs/flujo-migracion.md §1g):
+   1. Tipografía fluida: títulos y cifras grandes con clamp() (se achican con la pantalla, nunca se cortan).
+   2. Acciones del encabezado: en angosto el botón principal ocupa su propia fila a lo ancho y los secundarios
+      (incluido «⋮») quedan juntos arriba; nunca un botón suelto en una fila.
+   3. Cuadrículas que se reparten solas (auto-fit + minmax) en lugar de columnas fijas.
+   4. Textos largos se parten o se cortan con «…», nunca empujan el contenedor.
+   5. Imágenes, lienzos y videos nunca más anchos que su caja.
+   6. Lo que depende del ancho de un contenedor (listas, barras) usa container queries, no el ancho de la ventana. */
+.ck-title { font-size: clamp(1.32rem, 1.02rem + 1.5vw, 1.85rem); }
+.ck-title > :not(.ck-title__ico) { min-width: 0; overflow-wrap: anywhere; }
+.ck-page :is(img, video, canvas) { max-width: 100%; }
+.ck-page :is(.ck-lbl, .ck-label, .ck-hint) { overflow-wrap: anywhere; }
+.ck-page :is(.ck-sub, p) { overflow-wrap: break-word; }
+.ck-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 10rem)), 1fr)); gap: .9rem; }
+
+@media (max-width: 640px) {
+  .ck-header > div:first-child { flex: 1 1 100%; min-width: 0; }
+  .ck-header .ck-actions { width: 100%; flex-wrap: wrap; gap: .5rem; }
+  .ck-header .ck-actions > :is(.ck-btn, a.ck-btn) { flex: 1 1 auto; justify-content: center; }
+  .ck-header .ck-actions > :is(.ck-btn--primary) { flex: 1 1 100%; order: 2; }
+  .ck-header .ck-actions > .ck-iconbtn { flex: 0 0 auto; order: 1; }
+}

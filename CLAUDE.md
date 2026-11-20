@@ -49,6 +49,9 @@
 - **Listas y pestañas iguales en todo el CRM (Carlos, 18-nov-2026):** pestañas con el texto centrado como la Agenda; nada
   pegado (`ck-apilado`); toda tabla es la de Órdenes (`.ck-lista` + `.ck-filas`, con título «Acciones»); paginación siempre
   la del kit dentro de la lista; textos y campos alineados en cada fila. Ver `docs/flujo-migracion.md` §1d.
+- **Auto responsive en cada componente (Carlos, 19-nov-2026):** botones, textos, contenedores, tablas y barras se ajustan
+  solos en 320–1440 px (kit `10-responsive.css`); criterios y verificación (`tools/qa-responsive.cjs`) en
+  `docs/flujo-migracion.md` §1g. Skills de diseño: `ecovita-diseno` (Impeccable) y `ecovita-frontend` (Frontend Stack).
 - **Todo se adapta a Personalizar** (paleta, vidrio, densidad, contenedor, claro/oscuro): acento con `var(--ck-acc)` o
   `usePaleta()`, nunca un color fijo de módulo (solo los semánticos); contenedores con `ck-card`/`.ck-vidrio`. Ver
   `docs/flujo-migracion.md` §1f.
