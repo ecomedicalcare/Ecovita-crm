@@ -152,6 +152,12 @@ valen para **todo el CRM**, no solo para el marco. Cada módulo que se migre:
 - Filtros, búsqueda, página y orden de las listas: `useVista('<clave>', inicial)`, para encontrarlos igual al volver.
 - Cada módulo declara en `modulos/registro.ts` qué precargar (`datos`) cuando el cursor pasa por su enlace.
 - El esqueleto solo aparece si todavía no hay nada guardado que mostrar.
+- **Navegación SPA (Carlos, 19-nov-2026):** los enlaces internos se navegan con React Router dentro de una View
+  Transition (`marco/transicion.ts`): la página se funde en 180 ms, el menú y el header quedan quietos y, sin soporte o
+  con movimiento reducido, se navega igual sin efecto. Cada pantalla vuelve a la altura de scroll donde se dejó. Todas
+  las pantallas se descargan en segundo plano al entrar (`precargarModulos`) y los datos se precargan al pasar el cursor,
+  enfocar o tocar un enlace (`marco/precarga.ts`). No se arma otro sistema de rutas: permisos y `RequireAuth` siguen igual.
+  Un enlace que no deba pasar por la transición lleva `data-sin-transicion`. Memoización solo donde se mida que aporta.
 
 ## 3 · Estructura de un módulo
 
