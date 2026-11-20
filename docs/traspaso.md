@@ -71,8 +71,9 @@ secretos + build. Debe pasar antes de cada commit.
 - **`main` (publicado) = hasta el PR #87:** kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos,
   Historia clínica, Agenda 1–4a + Lista + Cierre de caja, Tareas, Certificados, Recetas y Órdenes, Vademécum,
   Médico-legales, Plantillas y Evaluación médica completa (evaluacion-1 a 4). Estado por módulo: `docs/modulos/README.md`.
-- **Rama `claude/festive-hopper-80haki` — 5 commits SIN PR todavía** (Carlos no la ha pedido; ábrela hacia `main` cuando
-  la pida o al cerrar la próxima ronda, y fusiónala con el CI en verde, como él pidió):
+- **Rama `claude/festive-hopper-80haki` → PR #89 hacia `main`** (https://github.com/ecomedicalcare/Ecovita-crm/pull/89).
+  Fusionarlo cuando el CI («revisar») esté en verde, como pidió Carlos; si ya está fusionado, la próxima ronda empieza en
+  una rama nueva desde `main`. Contiene:
   1. `8621411` **pacientes-5:** alta en 3 pasos (Empresa → Documento → Datos) con lectura **local** de cédula y pasaporte
      (foto/PDF o cámara → recorte con aspecto fijo → MRZ / código de barras / OCR → verificar), «Leer documento» en el
      formulario completo, cargo y área del trabajador (migración **029**) que la evaluación toma como puesto y departamento.
