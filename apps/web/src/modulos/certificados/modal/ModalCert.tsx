@@ -11,6 +11,7 @@ import { Editor } from './Editor';
 import { cuerpoPeticion, desdeDetalle, esGenerico, nuevo, plantillaDe, type FormCert } from './estado';
 import { PorTipo, Signos, Vigencia } from './Extras';
 import { Medico, Paciente, cargarPaciente } from './Personas';
+import { Destino } from './Destino';
 import { textoFinal } from './texto';
 import './modal.css';
 
@@ -106,6 +107,7 @@ export function ModalCert({ pedido, op, onCerrar }: { pedido: PedidoCert | null;
         <Paciente pac={f.pac} editable={!edicion} poner={(p) => regenerar({ pac: p }, false)} />
         <Editor f={f} poner={poner} op={op} edicion={edicion} cambiarTipo={cambiarTipo} cambiarIdioma={(i) => void cambiarIdioma(i)} restaurar={() => poner({ cuerpo: plantillaDe(f, bd) })} />
         <PorTipo f={f} poner={poner} incap={(v) => regenerar({ incap: v }, true)} />
+        <Destino f={f} poner={poner} numero={edicion ? num : undefined} />
         <Signos f={f} poner={poner} />
         <Vigencia f={f} poner={poner} />
       </div>}

@@ -22,6 +22,19 @@ interface Props {
   detalle?: boolean;
 }
 
+/**
+ * Carril de una cita (pedido de Carlos, 20-nov-2026): cada cita mide lo que necesita su información (hasta «Admin») y no
+ * todo el ancho; siempre queda una franja libre a la derecha para tocar y agendar otra cita a la misma hora. Cuando se
+ * solapan varias, se reparten el ancho y cada una muestra menos.
+ */
+const LIBRE = '2.75rem';
+const carril = (top: number, alto: number, l: { col: number; cols: number }): React.CSSProperties => {
+  if (l.cols === 1) return { top, height: alto, left: 2, width: 'fit-content', maxWidth: `calc(100% - ${LIBRE} - 4px)`, minWidth: `min(calc(100% - ${LIBRE} - 4px), 7.5rem)` };
+  // Varias a la vez: una al lado de la otra (sin huecos en medio), cada una hasta 20rem y se encogen al llegar más
+  const ancho = `min((100% - ${LIBRE}) / ${l.cols}, 20rem)`;
+  return { top, height: alto, left: `calc(${ancho} * ${l.col} + 2px)`, width: `calc(${ancho} - 4px)` };
+};
+
 export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear, mover, papelera, marcas, detalle }: Props) {
   const PX = detalle ? 96 : 64; // alto de una hora
   // Rango visible: el horario, ampliado si hay citas antes o después
@@ -80,7 +93,6 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
               {sitio?.col === col.clave && !arr.fant && <i className="ag-sitio" aria-hidden="true" style={{ top: y(sitio.min) + 1, height: Math.max(18, (slot / 60) * PX - 2) }}>+ {h12(hhmm(sitio.min))}</i>}
               {arr.fant?.col === col.clave && <i className={`ag-arr-fant${arr.fant.bloq ? ' is-bloq' : ''}`} style={{ top: y(arr.fant.min), height: Math.max(14, (arr.fant.dur / 60) * PX - 2) }}>{arr.fant.txt}</i>}
               {horas.map((h) => <i key={h} className="ag-rej__linea" style={{ top: y(h) }} />)}
-              {slot < 60 && horas.map((h) => <i key={`m${h}`} className="ag-rej__linea is-media" style={{ top: y(h + 30) }} />)}
               {r && r[0] > ini && <i className="ag-rej__fuera" style={{ top: 0, height: y(r[0]) }} />}
               {r && r[1] < finM && <i className="ag-rej__fuera" style={{ top: y(r[1]), height: y(finM) - y(r[1]) }} />}
               {col.pausa && <i className="ag-rej__fuera is-pausa" style={{ top: y(minutos(col.pausa[0])), height: y(minutos(col.pausa[1])) - y(minutos(col.pausa[0])) }} title="Pausa" />}
@@ -91,7 +103,7 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
                 const alto = Math.max(detalle ? 70 : 22, (Math.max(15, c.duracion) / 60) * PX - 2);
                 return <Bloque key={c.id} c={c} abrir={(x, el) => { if (!arr.recienArrastro()) abrir(x, el); }} corto={alto < 46} detalle={detalle && l.cols < 4} marcas={marcas} arrastrable={editable(c)}
                   estado={arr.hueco === c.id ? ' ag-arr-hueco' : arr.provisional === c.id ? ' ag-arr-provisional' : ''}
-                  agarrar={(e, modo) => arr.empezar(e, modo, c, col, minutos(c.hora!))} estilo={{ top, height: alto, left: `calc(${(l.col / l.cols) * 100}% + 2px)`, width: `calc(${100 / l.cols}% - 4px)` }} />;
+                  agarrar={(e, modo) => arr.empezar(e, modo, c, col, minutos(c.hora!))} estilo={carril(top, alto, l)} />;
               })}
             </div>
           );

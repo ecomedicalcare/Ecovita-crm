@@ -45,6 +45,9 @@ export function filtros(f: Record<string, string | null>, conEstado: boolean) {
   if (Number(f.medico) > 0) { w.push('(c.medico_ref_id = :med OR c.medico_usuario_id = :med)'); p.med = Number(f.medico); }
   if (Number(f.paciente) > 0) { w.push('c.paciente_id = :pac'); p.pac = Number(f.paciente); }
   if (Number(f.empresa) > 0) { w.push('c.empresa_id = :emp'); p.emp = Number(f.empresa); }
+  if (f.apostilla === 'pedida') w.push('c.apostillar');
+  else if (f.apostilla === 'pendiente') w.push(`c.apostillar AND c.apostilla_ruta IS NULL AND c.estado <> 'anulado'`);
+  else if (f.apostilla === 'apostillado') w.push('c.apostilla_ruta IS NOT NULL');
   if (fecha(f.desde)) { w.push('c.fecha_emision::date >= :desde'); p.desde = f.desde; }
   if (fecha(f.hasta)) { w.push('c.fecha_emision::date <= :hasta'); p.hasta = f.hasta; }
   return { where: w.join(' AND '), p };

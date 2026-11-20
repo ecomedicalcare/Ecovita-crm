@@ -35,9 +35,11 @@ export async function listasFicha(p: FichaPaciente, puede: PermisosFicha): Promi
     .reverse().map((r) => ({ f: String(r.f), sis: Number(r.sis), dia: Number(r.dia ?? 0), fc: n(r.fc), peso: n(r.peso) }));
 
   const certs = (await sel<Record<string, unknown>>(
-    `SELECT cm.id, cm.numero_certificado, cm.tipo_certificado, cm.estado, ${F('cm.fecha_emision')} AS emision, ${F('cm.fecha_vencimiento')} AS vence, cm.qr_token, ${medico('cm.medico_usuario_id')} AS medico
+    `SELECT cm.id, cm.numero_certificado, cm.tipo_certificado, cm.estado, ${F('cm.fecha_emision')} AS emision, ${F('cm.fecha_vencimiento')} AS vence, cm.qr_token, ${medico('cm.medico_usuario_id')} AS medico, cm.destino_pais,
+       CASE WHEN cm.apostilla_ruta IS NOT NULL THEN 'listo' WHEN cm.apostillar THEN 'pendiente' END AS apostilla
        FROM documentos.certificados cm WHERE cm.paciente_id = :id AND cm.deleted_at IS NULL ORDER BY cm.fecha_emision DESC LIMIT 30`, { id }))
-    .map((r): CertFicha => ({ id: Number(r.id), numero: String(r.numero_certificado ?? ''), tipo: String(r.tipo_certificado ?? ''), estado: String(r.estado ?? ''), emision: s(r.emision), vence: s(r.vence), qr: s(r.qr_token), medico: s(r.medico) }));
+    .map((r): CertFicha => ({ id: Number(r.id), numero: String(r.numero_certificado ?? ''), tipo: String(r.tipo_certificado ?? ''), estado: String(r.estado ?? ''), emision: s(r.emision), vence: s(r.vence), qr: s(r.qr_token), medico: s(r.medico),
+      destino: s(r.destino_pais), apostilla: (r.apostilla as 'pendiente' | 'listo' | null) ?? null }));
 
   const recetas = (await sel<Record<string, unknown>>(
     `SELECT id, numero_receta, estado, ${F('fecha_emision')} AS emision FROM documentos.recetas WHERE paciente_id = :id AND deleted_at IS NULL ORDER BY fecha_emision DESC LIMIT 30`, { id }))

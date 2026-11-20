@@ -9,6 +9,8 @@ export interface LlamadoTv extends Partial<TurnoTv> { s: number; edad: number; p
 export interface EstadoTv {
   opc: OpcionesTv; atencion: TurnoTv[]; espera: TurnoTv[]; proximas: number; seq: number; llamados: LlamadoTv[];
   cerrado: { abre: string | null } | null; clinica: string; logo: string | null; verNombre: boolean;
+  /** La cabecera pide logo pero la clínica no subió uno: se muestra la marca Ecognia (blanca). */
+  marca?: boolean;
 }
 /** Ventana «Pantalla para la sala» de la Agenda: compartir = puede crear / cambiar el enlace (Configurar el sistema). */
 export interface EnlaceTv { compartir: boolean; token: string | null; clinica: string }

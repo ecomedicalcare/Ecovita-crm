@@ -71,5 +71,5 @@ export async function estadoTv(): Promise<EstadoTv> {
     if (it) llamados.push({ s: l.s, edad: l.edad, ...it }); // cita que ya no está (eliminada o sin llegada): no se anuncia
   }
   const cerrado = (await cfgBool('tv_fuera_horario', false)) ? await cerradoAhora().catch(() => null) : null;
-  return { opc: o, atencion, espera, proximas, seq, llamados, cerrado, clinica, logo, verNombre: cab !== 'logo' || !logo };
+  return { opc: o, atencion, espera, proximas, seq, llamados, cerrado, clinica, logo, verNombre: cab !== 'logo' || !logo, marca: ['logo', 'ambos'].includes(cab) && !logo };
 }

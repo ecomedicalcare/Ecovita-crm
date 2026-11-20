@@ -187,3 +187,19 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
 - El hash SHA-256 de la página pública solo existe para los PDF que generó el CRM (mPDF); los de Ecognia se arman en el navegador.
 - Descargar desde la página pública abre el certificado listo para «Guardar como PDF» (sin sesión no se pueden incrustar firma y sellos en un archivo).
 - Evaluación médica sigue en el CRM hasta su ronda: «Ver evaluación» abre esa pantalla.
+
+## Destino y apostilla (pedido de Carlos, 19-nov-2026 · migración 024)
+
+- **Modal:** sección «Destino del viaje y apostilla» (o «Uso en el extranjero» en los otros tipos): país de destino con
+  sugerencias y el interruptor «Se va a apostillar» (MIREX); la miniatura del certificado recibe el sello al marcarlo.
+- **Lista y ficha del paciente:** chip con el destino y el mini sello (punteado = esperando el MIREX, lleno = apostillado).
+  Filtro «Apostilla» (para apostillar · esperando el MIREX · apostillados) y columnas nuevas en el CSV.
+- **Detalle:** tarjeta «Apostilla» para subir el documento apostillado (PDF o imagen, 15 MB, carpeta privada, tipo por
+  firma de bytes), verlo, descargarlo, reemplazarlo, quitarlo y **enviarlo por correo** al paciente con el adjunto.
+  Todo queda en la bitácora y el envío en la actividad del certificado.
+- **Correos:** Plantillas › Certificados › «Correo al paciente» con el correo del certificado y el del apostillado
+  (asunto, mensaje, variables y vista previa). El correo del certificado ya no está fijo en el código. El sello del
+  correo se ve siempre; la caída animada solo en los clientes que la admiten.
+- **Pulso › Emitidos este mes:** bloque «Apostillas · MIREX» (esperando, apostillados, pedidas este mes; cada cifra
+  filtra la lista) y los destinos del mes.
+- No existe en el CRM PHP.

@@ -138,5 +138,11 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "023-evaluaciones-pruebas",
     "sha": "4cb70df6dc610407",
     "sql": "-- 023 · Evaluación médica (evaluacion-2b): pruebas ocupacionales en una columna jsonb. Audiometría (umbrales por\n-- frecuencia y oído), espirometría (FVC, FEV1, FEV1/FVC), valores de laboratorio y reporte de rayos X. La API la valida\n-- con limpiarPruebasEval (packages/shared/src/evaluacion-pruebas.ts). No existe en el CRM PHP. Idempotente; no toca datos.\nALTER TABLE clinico.evaluaciones ADD COLUMN IF NOT EXISTS pruebas jsonb;\n"
+  },
+  {
+    "version": "024",
+    "nombre": "024-certificados-apostilla",
+    "sha": "0d11648f82447be2",
+    "sql": "-- 024 · Certificados (pedido de Carlos, 19-nov-2026): país de destino y apostilla. El certificado puede marcarse «para\n-- apostillar» (se apostilla en el MIREX); cuando vuelve apostillado se sube el documento (carpeta PRIVADA, ver\n-- lib/archivos.ts) y se puede enviar por correo al paciente. No existe en el CRM PHP. Idempotente; no toca datos.\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS destino_pais text;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostillar boolean NOT NULL DEFAULT false;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_ruta text;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_ext text;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_nombre text;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_subida_en timestamptz;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_subida_por bigint;\nALTER TABLE documentos.certificados ADD COLUMN IF NOT EXISTS apostilla_enviada_en timestamptz;\nCREATE INDEX IF NOT EXISTS certificados_apostillar_idx ON documentos.certificados (apostillar, fecha_emision) WHERE deleted_at IS NULL AND apostillar;\n"
   }
 ];

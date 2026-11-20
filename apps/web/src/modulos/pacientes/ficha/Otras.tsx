@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SelloApostilla } from '../../certificados/SelloApostilla';
 import { Link } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono, toast } from '@/kit';
@@ -88,6 +89,10 @@ export function Certificados({ d, id, crear, editar }: P & { crear: boolean; edi
               {c.vence && <Barra pct={pct} />}
               <div className="pv-cert__m">{fechaPv(c.emision)}{c.medico ? ` · ${c.medico}` : ''}
                 {c.vence && <><br />Vence: {fechaPv(c.vence)}{dias !== null && (dias < 0 ? <> · <strong>vencido</strong></> : ` · ${dias} d`)}</>}</div>
+              {(c.destino || c.apostilla) && <div className={`ap-chip${c.apostilla === 'pendiente' ? ' ap-chip--pend' : ''}`}
+                title={c.apostilla === 'listo' ? 'Apostillado por el MIREX' : c.apostilla ? 'Para apostillar: esperando el MIREX' : undefined}>
+                {c.destino ? <><Icono n="plane" /> {c.destino}</> : 'Apostilla'}
+                {c.apostilla && <SelloApostilla estado={c.apostilla} tam={24} animar={false} />}</div>}
               <div className="pv-acts">
                 <Act ico="file-text" t="Ver PDF" onClick={() => window.open(`/certificados/${c.id}?pdf=1`, '_blank', 'noopener')} />
                 <Act to={`/certificados/${c.id}`} ico="eye" t="Detalle" />

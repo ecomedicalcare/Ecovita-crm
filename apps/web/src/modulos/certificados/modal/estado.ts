@@ -9,6 +9,7 @@ export interface FormCert {
   svIncluir: boolean; ta_s: string; ta_d: string; fc: string; resp: string;
   antroIncluir: boolean; peso: string; unidad: 'kg' | 'lbs'; talla: string;
   vig: string; vigCustom: string; obs: string;
+  destino: string; apostillar: boolean;
 }
 const VIGS = [30, 60, 90, 180];
 const s = (v: unknown) => (v == null ? '' : String(v));
@@ -19,6 +20,7 @@ export function nuevo(op: OpcionesCert): FormCert {
     tipo: 'escolar', idioma: 'es', med: op.medicoPropio, pac: null, cuerpo: '', tablaPac: false, empresa: 0, cofirma: false, cofirmante: 0, autoCorreo: false, autoWa: false,
     incap: false, dx: '', fi: '', ff: '', diasRep: '', aptoViaje: true, svIncluir: false, ta_s: '', ta_d: '', fc: '', resp: '',
     antroIncluir: false, peso: '', unidad: 'lbs', talla: '', vig: std ? String(def) : 'custom', vigCustom: std ? '' : String(def), obs: '',
+    destino: '', apostillar: false,
   };
 }
 
@@ -33,7 +35,7 @@ export function desdeDetalle(op: OpcionesCert, d: CertDetalle, renovar: boolean)
     antroIncluir: antro, unidad: sv.peso_unidad, talla: s(sv.talla), peso: sv.peso ? (sv.peso_unidad === 'lbs' ? (sv.peso * 2.20462).toFixed(1) : s(sv.peso)) : '',
     vig: VIGS.includes(+dias) ? String(dias) : 'custom', vigCustom: VIGS.includes(+dias) ? '' : String(dias), obs: d.observaciones ?? '',
     incap: d.tipo === 'laboral' && !!(d.diagnostico || d.fecha_inicio), dx: d.diagnostico ?? '', fi: d.fecha_inicio?.slice(0, 10) ?? '', ff: d.fecha_fin?.slice(0, 10) ?? '',
-    diasRep: s(d.reposo_dias), aptoViaje: d.apto,
+    diasRep: s(d.reposo_dias), aptoViaje: d.apto, destino: d.destino ?? '', apostillar: d.apostilla.pedir,
   };
 }
 
@@ -58,6 +60,7 @@ export function cuerpoPeticion(f: FormCert, texto: string) {
   const p: Record<string, unknown> = {
     tipo_certificado: f.tipo, idioma_certificado: f.idioma, medico_ref_id: f.med?.id ?? '', observaciones: f.obs.trim(), texto_personalizado: texto,
     mostrar_datos_pac: f.tablaPac ? '1' : '0', dias_vigencia: diasVigencia(f), sv_incluir_en_pdf: f.svIncluir ? '1' : '0',
+    destino_pais: f.destino.trim(), apostillar: f.apostillar ? '1' : '0',
     sv_ta_sistolica: f.ta_s, sv_ta_diastolica: f.ta_d, sv_fc: f.fc, sv_resp: f.resp,
   };
   if (f.antroIncluir) {
