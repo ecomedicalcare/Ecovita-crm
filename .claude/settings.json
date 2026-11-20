@@ -10,6 +10,7 @@
   "enabledPlugins": {
     "ecovita@ecovita-skills": true,
     "ecovita-diseno@ecovita-skills": true,
-    "ecovita-frontend@ecovita-skills": true
+    "ecovita-frontend@ecovita-skills": true,
+    "ecovita-uiux@ecovita-skills": true
   }
 }
