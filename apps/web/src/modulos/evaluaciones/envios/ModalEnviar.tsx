@@ -1,0 +1,62 @@
+import { useEffect, useState } from 'react';
+import { Alternar, Boton, Icono, Modal, toast } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import { claveForm, leerForm } from '../form/api';
+import type { TipoPdf } from '../pdf/archivo';
+import { enviarCorreo, enviarWhatsapp } from './api';
+
+/**
+ * Enviar una evaluación firmada al paciente (enviar_email del CRM, más WhatsApp): por correo con el expediente y/o el
+ * certificado de aptitud adjuntos (asunto y mensaje editables) o por WhatsApp con el enlace de verificación del QR, que
+ * no lleva datos clínicos. Si no hay API de WhatsApp, se abre WhatsApp con el mensaje listo.
+ */
+export function ModalEnviar({ id, cerrar }: { id: number; cerrar: () => void }) {
+  const k = claveForm(id, 0, false);
+  const { datos: d } = useConsulta(k, () => leerForm(k));
+  const [canal, setCanal] = useState<'correo' | 'whatsapp'>('correo');
+  const [dest, setDest] = useState('');
+  const [docs, setDocs] = useState<TipoPdf[]>(['expediente']);
+  const [asunto, setAsunto] = useState('');
+  const [cuerpo, setCuerpo] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const p = d?.paciente, nombre = p ? `${p.nombre} ${p.apellido}`.trim() : '';
+  useEffect(() => {
+    if (!d || !p) return;
+    setDest(canal === 'correo' ? p.email : p.telefono);
+    setAsunto(`Su evaluación médica ${d.codigo} — ${d.cfg.clinica}`);
+    setCuerpo(`Estimado/a ${nombre}:\n\nLe enviamos adjunta su evaluación médica ${d.codigo}.\n\nEste documento contiene información médica confidencial.\n\nAtentamente,\n${d.cfg.clinica}`);
+  }, [d, canal]); // eslint-disable-line react-hooks/exhaustive-deps
+  const alternar = (t: TipoPdf) => setDocs((a) => (a.includes(t) ? a.filter((x) => x !== t) : [...a, t]));
+  const enviar = async () => {
+    setOcupado(true);
+    try {
+      if (canal === 'correo') { toast('info', 'Preparando el PDF…'); toast('ok', (await enviarCorreo(id, dest.trim(), docs, asunto, cuerpo)).msg); }
+      else { const r = await enviarWhatsapp(id, dest.trim()); if (r.abrir) window.open(r.abrir, '_blank', 'noopener'); toast('ok', r.msg); }
+      cerrar();
+    } catch (e) { toast('error', (e as Error).message || 'No se pudo enviar.'); } finally { setOcupado(false); }
+  };
+  const listo = !!dest.trim() && (canal === 'whatsapp' || docs.length > 0);
+  return (
+    <Modal abierto onCerrar={cerrar} titulo="Enviar la evaluación" icono="send" subtitulo={d ? `${d.codigo} · ${nombre}` : 'Cargando…'}
+      pie={<div className="ck-modal__foot-r"><Boton variante="ghost" onClick={cerrar}>Cancelar</Boton>
+        <Boton variante="primary" icono={canal === 'correo' ? 'mail' : 'message-circle'} ocupado={ocupado} disabled={!listo || !d} onClick={() => void enviar()}>{canal === 'correo' ? 'Enviar correo' : 'Enviar por WhatsApp'}</Boton></div>}>
+      {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : d.estado !== 'finalizado' ? (
+        <p className="ev-env__aviso"><Icono n="lock" /> Solo se envían evaluaciones firmadas («Completar y firmar»).</p>) : (
+        <div className="ev-env ck-apilado">
+          <Alternar etiqueta="Canal" valor={canal} onCambiar={(v) => setCanal(v as 'correo' | 'whatsapp')}
+            opciones={[{ valor: 'correo', etiqueta: 'Correo', icono: 'mail' }, { valor: 'whatsapp', etiqueta: 'WhatsApp', icono: 'message-circle' }]} />
+          <label className="ck-field"><span className="ck-label">{canal === 'correo' ? 'Correo del paciente' : 'Teléfono del paciente'}</span>
+            <input className="ck-input" type={canal === 'correo' ? 'email' : 'tel'} value={dest} onChange={(e) => setDest(e.target.value)} placeholder={canal === 'correo' ? 'correo@ejemplo.com' : '809 000 0000'} /></label>
+          {canal === 'correo' ? <>
+            <div className="ck-field"><span className="ck-label">Adjuntar</span>
+              <div className="ev-env__docs">
+                {([['expediente', 'Expediente completo', 'file-text'], ['aptitud', 'Certificado de aptitud', 'badge-check']] as const).map(([t, l, ico]) => (
+                  <label key={t} className={`ev-mop${docs.includes(t) ? ' is-on' : ''}`}><input type="checkbox" checked={docs.includes(t)} onChange={() => alternar(t)} /><span><Icono n={ico} /> {l}</span></label>))}
+              </div></div>
+            <label className="ck-field"><span className="ck-label">Asunto</span><input className="ck-input" value={asunto} maxLength={200} onChange={(e) => setAsunto(e.target.value)} /></label>
+            <label className="ck-field"><span className="ck-label">Mensaje</span><textarea className="ck-input" rows={6} value={cuerpo} maxLength={8000} onChange={(e) => setCuerpo(e.target.value)} /></label>
+          </> : <p className="ck-hint"><Icono n="shield-check" /> Va el enlace de verificación del QR: confirma la evaluación y su aptitud, sin datos clínicos.</p>}
+        </div>)}
+    </Modal>
+  );
+}

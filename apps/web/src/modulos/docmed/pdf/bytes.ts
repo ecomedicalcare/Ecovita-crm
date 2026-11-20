@@ -37,7 +37,8 @@ export async function pdfBytes(docs: PdfDoc[]): Promise<Uint8Array> {
 }
 
 /** Cualquier documento hecho de `.hoja` (recetas, certificados…) → PDF del tamaño dado en mm. */
-export async function htmlABytes(doc: string, ancho: number, alto: number, archivos = '/api/docmed/archivo', preparar?: (d: Document) => void): Promise<Uint8Array> {
+export async function htmlABytes(doc: string, ancho: number, alto: number, archivos = '/api/docmed/archivo', preparar?: (d: Document) => void,
+  calidad: { escala: number; jpeg: number } = { escala: 2, jpeg: 0.92 }): Promise<Uint8Array> {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
   const html = (await incrustar(doc, archivos)).replace('</style>', `.bar{display:none!important} html,body{background:#fff!important}
 .hoja{margin:0!important;box-shadow:none!important;border-radius:0!important;width:${ancho}mm!important;max-width:none!important;min-height:${alto}mm!important}
@@ -56,9 +57,9 @@ img[data-sin]{visibility:hidden}</style>`);
     const pdf = new jsPDF({ unit: 'mm', format: [ancho, alto], orientation: ancho > alto ? 'landscape' : 'portrait', compress: true });
     const hojas = [...d.querySelectorAll<HTMLElement>('.hoja')];
     for (const [i, h] of hojas.entries()) {
-      const c = await html2canvas(h, { scale: 2, backgroundColor: '#ffffff', logging: false, windowWidth: h.scrollWidth });
+      const c = await html2canvas(h, { scale: calidad.escala, backgroundColor: '#ffffff', logging: false, windowWidth: h.scrollWidth });
       const altoMm = (c.height * ancho) / c.width;
-      const img = c.toDataURL('image/jpeg', 0.92);
+      const img = c.toDataURL('image/jpeg', calidad.jpeg);
       if (i) pdf.addPage([ancho, alto]);
       // Si la hoja pasa del papel (texto muy largo), sigue en otra página como al imprimir
       for (let y = 0, pag = 0; y < altoMm - 0.5; y += alto, pag++) {

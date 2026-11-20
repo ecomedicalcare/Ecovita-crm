@@ -33,6 +33,10 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
       CSP (Content-Security-Policy) ni del captcha.
 - [ ] Enviar un documento por correo y comprobar que el enlace de descarga funciona.
 
+- [ ] **Evaluación médica (evaluacion-3):** aplicar la migración `027` (QR); comprobar en producción un correo al
+  paciente con los dos PDF, un envío a una empresa (ZIP) y que el peso del correo no pase de 18 MB con el SMTP real
+  (Microsoft 365 rechaza más de ~25 MB). El enlace de WhatsApp y del QR usan `APP_URL`.
+
 ## 3 · Revisión final: ninguna conexión con el CRM PHP (al terminar TODAS las migraciones)
 Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por módulo, para que nada siga apuntando al CRM viejo.
 - [ ] **Botones y enlaces**: ningún `urlCrm(…)` que abra páginas `.php` (`grep -rn "\.php" apps/web/src`), ni enlaces del menú con `crm:`.
