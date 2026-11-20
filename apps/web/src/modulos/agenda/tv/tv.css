@@ -82,3 +82,7 @@
 @media (max-width: 800px) { .tv { overflow-y: auto; position: absolute; min-height: 100%; } .tv-main { grid-template-columns: 1fr; } .tv-cab { flex-direction: column-reverse; } .tv-reloj { text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .tv *, .tv *::before { animation: none !important; } }
 .tv-marca img.tv-marca__eco { height: clamp(2.2rem, 4.4vw, 5rem); }
+/* La marca Ecognia con su punto de luz (Carlos, 20-nov-2026): misma proporción del logo (159 × 46) para que el punto caiga en la «i» */
+.tv-eco { position: relative; display: block; height: clamp(2.4rem, 5vw, 5.6rem); aspect-ratio: 159 / 46; }
+.tv-eco > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tv-eco .eco-luz__punto { box-shadow: 0 0 .6vw .2vw rgba(125, 211, 252, .75); }

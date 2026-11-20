@@ -52,6 +52,7 @@ export function PaginaAgenda() {
   const [fecha, setFecha] = useVista('agenda:fecha', '');
   const [f, setF] = useVista('agenda:filtros', api.FILTROS_INICIO);
   const [rango, setRango] = useVista<[string, string]>('agenda:lista', ['', '']);
+  const [filtradas, setFiltradas] = useState<CitaAgenda[] | null>(null);
   const [foco, setFoco] = useState<ClaveLg | null>(null);
   const [fijo, setFijo] = useState<ClaveLg | null>(null);
   const [sel, setSel] = useState<CitaAgenda | null>(null);
@@ -128,7 +129,7 @@ export function PaginaAgenda() {
     if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} horarios={op.horarios} marcas={marcas} abrir={verRapida} irDia={irDia}
       mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} />;
     if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} r={resAnio.datos} horarios={op.horarios} irDia={irDia} irMes={(m) => { setFecha(m); cambiarVista('month'); }} cambiarAnio={(dir) => setFecha(mover('year', fe, dir))} />;
-    if (vista === 'list') return <Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} />;
+    if (vista === 'list') return <Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} alFiltrar={setFiltradas} centro="Agenda" />;
     if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} imprimir={imprimirVista} />;
     const h = horarioDe(fe, op.horarios);
     return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, irDia, imprimirMedico)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`}
@@ -168,12 +169,16 @@ export function PaginaAgenda() {
           {vista !== 'sala' && (
             <div className="ag-cal__nav">
               <BotonIcono icono="chevron-left" etiqueta="Período anterior (←)" onClick={() => setFecha(mover(vista, fe, -1))} />
-              <Boton variante="ghost" tamano="sm" disabled={fe === hoy} onClick={() => setFecha(hoy)}>Hoy</Boton>
+              <Boton variante="ghost" tamano="sm" disabled={vista === 'list' ? rango[0] === hoy && rango[1] === hoy : fe === hoy} onClick={() => (vista === 'list' ? setRango([hoy, hoy]) : setFecha(hoy))}>Hoy</Boton>
               <BotonIcono icono="chevron-right" etiqueta="Período siguiente (→)" onClick={() => setFecha(mover(vista, fe, 1))} />
             </div>
           )}
           <h2 className="ag-cal__per" aria-live="polite" hidden={vista === 'year'}>{vista === 'sala' ? `Sala de espera · ${diaCorto(hoy)}` : etiquetaPeriodo(vista, fe, ev.datos?.desde, ev.datos?.hasta)}</h2>
-          {vista === 'day' && <TotalesDia citas={ev.datos?.citas ?? []} fecha={fe} />}
+          {vista === 'list' && filtradas && <TotalesDia citas={filtradas} desde="0000-00-00" hasta="9999-12-31" etiqueta="de la lista" general />}
+          {(vista === 'day' || vista === 'week' || vista === 'month') && (() => {
+            const [d, h] = vista === 'day' ? [fe, fe] : vista === 'month' ? [`${fe.slice(0, 7)}-01`, `${fe.slice(0, 7)}-31`] : [ev.datos?.desde ?? fe, ev.datos?.hasta ?? fe];
+            return <TotalesDia citas={ev.datos?.citas ?? []} desde={d} hasta={h} etiqueta={vista === 'day' ? 'del día' : vista === 'week' ? 'de la semana' : 'del mes'} />;
+          })()}
           {['day', 'week', 'month'].includes(vista) && <BotonIcono className="ag-cal__impr" icono="printer" etiqueta={`Imprimir el cierre de caja de ${vista === 'day' ? 'este día' : vista === 'week' ? 'esta semana' : 'este mes'}`} onClick={imprimirVista} />}
         </div>
         {ev.error && !ev.datos ? <p className="hc-err" role="alert">{ev.error}</p> : cuerpo()}

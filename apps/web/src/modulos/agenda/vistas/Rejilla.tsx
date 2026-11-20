@@ -56,13 +56,21 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
   }, [columnas.length, inicio]); // eslint-disable-line react-hooks/exhaustive-deps
   const sinHora = columnas.some((c) => c.citas.some((x) => !x.hora));
   const arr = useArrastre({ ini, finM, slot, px: PX, columnas, mover, crear, papelera });
-  // el hueco que se insinúa al pasar el puntero por un espacio libre: «+ 10:15 a. m.» del tamaño de una cita
-  const [sitio, setSitio] = useState<{ col: string; min: number } | null>(null);
+  // El hueco que se insinúa al pasar el puntero por un espacio libre: «+ 10:15 a. m.» del tamaño de una cita. Empieza a la
+  // derecha de las citas que ya ocupan esa franja (nunca queda debajo de una); si casi no queda espacio, es una pastilla
+  // compacta encima. La hora se marca además en la columna de horas (Carlos, 20-nov-2026).
+  const [sitio, setSitio] = useState<{ col: string; min: number; izq: number; compacto: boolean } | null>(null);
   const hueco = (e: React.PointerEvent<HTMLDivElement>, col: Columna) => {
     if (!crear || e.pointerType !== 'mouse' || arr.fant || col.inactiva || (e.target as HTMLElement).closest('.ag-bloque')) return setSitio(null);
     const r = e.currentTarget.getBoundingClientRect();
     const min = Math.max(ini, Math.min(finM - slot, ini + Math.floor((((e.clientY - r.top) / PX) * 60) / slot) * slot));
-    if (sitio?.col !== col.clave || sitio.min !== min) setSitio({ col: col.clave, min });
+    const arriba = y(min), abajo = arriba + (slot / 60) * PX;
+    let izq = 0;
+    e.currentTarget.querySelectorAll<HTMLElement>(':scope > .ag-bloque').forEach((b) => {
+      if (b.offsetTop < abajo && b.offsetTop + b.offsetHeight > arriba) izq = Math.max(izq, b.offsetLeft + b.offsetWidth);
+    });
+    const compacto = izq > 0 && r.width - izq < 76;
+    if (sitio?.col !== col.clave || sitio.min !== min || sitio.izq !== izq) setSitio({ col: col.clave, min, izq, compacto });
   };
   const editable = (c: CitaAgenda) => !!mover && ['pendiente', 'confirmada'].includes(c.estado) && !c.hora_inicio_atencion;
   return (
@@ -80,6 +88,7 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
       <div className="ag-rej__cuerpo" ref={caja}>
         <div className="ag-rej__horas" style={{ height: horas.length * PX }}>
           {horas.map((h) => <span key={h} style={{ top: y(h) }}>{h12(hhmm(h)).replace(':00', '')}</span>)}
+          {sitio && !arr.fant && <b className="ag-rej__hhint" aria-hidden="true" style={{ top: y(sitio.min) }}>{h12(hhmm(sitio.min))}</b>}
         </div>
         {columnas.map((col) => {
           const lay = solapes(col.citas, detalle ? 45 : 15);
@@ -90,7 +99,8 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
               onPointerMove={(e) => hueco(e, col)} onPointerLeave={() => setSitio(null)}
               onPointerDown={(e) => { setSitio(null); if (crear && !(e.target as HTMLElement).closest('.ag-bloque')) arr.empezar(e, 'crear', null, col, arr.minDe(e.clientY, e.currentTarget.getBoundingClientRect().top)); }}
               onClick={(e) => { if (crear && !arr.recienArrastro() && !(e.target as HTMLElement).closest('.ag-bloque')) crear(col.fecha, hhmm(arr.minDe(e.clientY, e.currentTarget.getBoundingClientRect().top)), col.medico ?? null); }}>
-              {sitio?.col === col.clave && !arr.fant && <i className="ag-sitio" aria-hidden="true" style={{ top: y(sitio.min) + 1, height: Math.max(18, (slot / 60) * PX - 2) }}>+ {h12(hhmm(sitio.min))}</i>}
+              {sitio?.col === col.clave && !arr.fant && <i className={`ag-sitio${sitio.compacto ? ' is-compacto' : ''}`} aria-hidden="true"
+                style={{ top: y(sitio.min) + 1, height: Math.max(18, (slot / 60) * PX - 2), ...(sitio.izq && !sitio.compacto ? { left: sitio.izq + 4 } : {}) }}>+ {h12(hhmm(sitio.min))}</i>}
               {arr.fant?.col === col.clave && <i className={`ag-arr-fant${arr.fant.bloq ? ' is-bloq' : ''}`} style={{ top: y(arr.fant.min), height: Math.max(14, (arr.fant.dur / 60) * PX - 2) }}>{arr.fant.txt}</i>}
               {horas.map((h) => <i key={h} className="ag-rej__linea" style={{ top: y(h) }} />)}
               {r && r[0] > ini && <i className="ag-rej__fuera" style={{ top: 0, height: y(r[0]) }} />}

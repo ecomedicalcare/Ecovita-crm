@@ -1,21 +1,29 @@
+import { useEffect, useMemo } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
+import { useVista } from '@/lib/consulta';
+import { ESTADOS_LISTA, FILTRO_LISTA_VACIO, filtrarLista, type FiltroLista } from './listaFiltro';
+import { ListaFiltros } from './ListaFiltros';
+import { imprimirLista } from './imprimirLista';
 import { Origen } from '../Origen';
 import { Boton, BotonIcono, Icono, Vacio, hace } from '@/kit';
 import { colorDe, diaLargo, dinero, estudiosTxt, h12, nombreEstado, porDia, vis } from '../util';
 
-/** Lista: las citas del rango agrupadas por día, con hora, paciente, estudios, médico, estado y monto. */
-export function Lista({ citas, hoy, abrir, desde, hasta, rango }: {
+/** Lista: las citas del rango agrupadas por día, con su barra de filtros (estados, pago, método, origen, estudio, médico),
+ *  «Limpiar», «Imprimir lista» y los totales de lo filtrado en el encabezado (alFiltrar). */
+export function Lista({ citas: todas, hoy, abrir, desde, hasta, rango, alFiltrar, centro }: {
   citas: CitaAgenda[]; hoy: string; abrir: (c: CitaAgenda) => void; desde: string; hasta: string; rango: (d: string, h: string) => void;
+  alFiltrar: (c: CitaAgenda[]) => void; centro: string;
 }) {
+  const [f, setF] = useVista<FiltroLista>('agenda:lista-filtro', FILTRO_LISTA_VACIO);
+  const citas = useMemo(() => filtrarLista(todas, f), [todas, f]);
+  useEffect(() => { alFiltrar(citas); }, [citas]); // eslint-disable-line react-hooks/exhaustive-deps
   const por = [...porDia(citas)];
+  const fichas = [...f.estados.map((x) => ESTADOS_LISTA.find(([k]) => k === x)?.[1] ?? x), f.pago, f.metodo, f.origen, f.estudio].filter(Boolean) as string[];
   return (
     <div className="ag-lista">
-      <div className="ag-lista__rango">
-        <label>Desde <input type="date" className="ck-input" value={desde} onChange={(e) => e.target.value && rango(e.target.value, hasta < e.target.value ? e.target.value : hasta)} /></label>
-        <label>Hasta <input type="date" className="ck-input" value={hasta} min={desde} onChange={(e) => e.target.value && rango(desde, e.target.value)} /></label>
-        <span className="ck-hint">{citas.length} cita{citas.length === 1 ? '' : 's'}</span>
-      </div>
-      {!por.length ? <Vacio icono="search" titulo="No hay citas en estas fechas" detalle="Cambia el rango o los filtros." /> : por.map(([d, ls]) => (
+      <ListaFiltros citas={todas} f={f} poner={(c) => setF((a) => ({ ...a, ...c }))} hoy={hoy} desde={desde} hasta={hasta} rango={rango} n={citas.length}
+        imprimir={() => imprimirLista(citas, `${diaLargo(desde)} — ${diaLargo(hasta)}`, fichas, centro)} />
+      {!por.length ? <Vacio icono="search" titulo={todas.length ? 'Ninguna cita cumple los filtros' : 'No hay citas en estas fechas'} detalle={todas.length ? 'Quita algún filtro o pulsa «Limpiar».' : 'Cambia el rango o los filtros.'} /> : por.map(([d, ls]) => (
         <section key={d} className={`ag-lista__dia${d === hoy ? ' is-hoy' : ''}`}>
           <h4>{diaLargo(d)} <small>{ls.length} cita{ls.length === 1 ? '' : 's'}{d === hoy ? ' · hoy' : ` · ${hace(d)}`}</small></h4>
           <ul>

@@ -67,7 +67,8 @@ el OK de Carlos y anotado en «Diferencias aceptadas».
 
 ## 1g · Auto responsive en cada componente (regla de Carlos, 19-nov-2026)
 
-Todo módulo (migrado o nuevo) se ve y se usa bien en **320, 375, 768, 1024 y 1440 px**, claro y oscuro, sin ancho de más.
+Todo módulo (migrado o nuevo) se ve y se usa bien en **240, 280, 320, 375, 768, 1024 y 1440 px**, claro y oscuro, sin ancho de más
+(240 y 280: equipos ultra pequeños, pedido de Carlos del 20-nov-2026).
 La base está en el kit (`kit/estilos/10-responsive.css`, `09-listas.css`); el módulo solo agrega lo propio. Criterios:
 
 1. **Tipografía fluida:** títulos y cifras grandes con `clamp()`; nada de tamaños fijos que en celular se corten.
@@ -81,7 +82,11 @@ La base está en el kit (`kit/estilos/10-responsive.css`, `09-listas.css`); el m
    mínimos chicos (`minmax(0, …)`), acciones con ancho fijo.
 6. **Textos largos:** se parten (`overflow-wrap`) o se cortan con «…»; nunca empujan su caja. Etiquetas en una línea.
 7. **Toques:** objetivos de 40 px en táctil; nada que dependa del mouse (`:hover` solo en `@media (hover: hover)`).
-8. **Se comprueba** antes de cerrar la ronda: `node tools/qa-responsive.cjs <url> <usuario> <clave> <rutas…>` debe
+8. **Menos de 300 px:** una sola capa del kit (`10-responsive.css`) baja la base tipográfica (todo lo que está en `rem` se
+   achica en proporción), compacta márgenes, pasa franjas de cifras y cuadrículas a una columna, limita campos a su caja,
+   parte códigos y textos largos y deja la barra superior sin reloj ni clima. Los módulos usan `rem` y las piezas del kit
+   para heredarla sin repetir nada.
+9. **Se comprueba** antes de cerrar la ronda: `node tools/qa-responsive.cjs <url> <usuario> <clave> <rutas…>` debe
    decir «Todo se ajusta», y se miran capturas en celular, tablet y escritorio.
 
 ## 1h · Cada módulo cumple con las piezas del kit (regla de Carlos, 19-nov-2026)

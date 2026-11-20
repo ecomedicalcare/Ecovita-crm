@@ -1,0 +1,21 @@
+/* Agenda · vista Lista (Carlos, 20-nov-2026): barra de filtros con fechas rápidas, estados con conteo, pago, método,
+   origen, estudio y médico, las fichas de lo aplicado, «Limpiar» e «Imprimir lista». Se ajusta sola de 240 a 1440 px. */
+.ag-lf { display: flex; flex-direction: column; gap: .6rem; padding-bottom: .75rem; margin-bottom: .4rem; border-bottom: 1px dashed var(--ck-line); }
+.ag-lf__fila, .ag-lf__est, .ag-lf__fichas { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .6rem; min-width: 0; }
+.ag-lf__rap { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
+.ag-lf__f { display: inline-flex; align-items: center; gap: .4rem; font-size: .76rem; font-weight: 700; color: var(--ck-muted); }
+.ag-lf__f .ck-input { width: auto; min-width: 0; }
+.ag-lf__der { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-left: auto; }
+.ag-lf__chip { display: inline-flex; align-items: center; gap: .35rem; min-height: 34px; padding: .3rem .75rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--ck-line); background: var(--ck-card); color: var(--ck-muted); font: inherit; font-size: .78rem; font-weight: 700; transition: background .2s, color .2s, border-color .2s; }
+.ag-lf__chip b { font-variant-numeric: tabular-nums; color: var(--ck-text); }
+.ag-lf__chip.is-on { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 10%, var(--ck-card)); }
+.ag-lf__chip.is-on b { color: var(--ck-acc); }
+.ag-lf__chip:focus-visible, .ag-lf__ficha:focus-visible, .ag-lf__limpiar:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+@media (hover: hover) { .ag-lf__chip:not(.is-on):hover { color: var(--ck-text); border-color: color-mix(in srgb, var(--ck-acc) 30%, var(--ck-line)); } }
+.ag-lf__sel { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr)); gap: .5rem; }
+.ag-lf__ficha { display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .6rem; border-radius: 999px; cursor: pointer; border: 0; font: inherit; font-size: .74rem; font-weight: 700;
+  color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.ag-lf__ficha svg { width: .9em; height: .9em; }
+.ag-lf__limpiar { display: inline-flex; align-items: center; gap: .3rem; border: 0; background: none; cursor: pointer; font: inherit; font-size: .76rem; font-weight: 800; color: var(--ck-danger, #dc2626); padding: .2rem .3rem; }
+@media (max-width: 520px) { .ag-lf__der { margin-left: 0; width: 100%; justify-content: space-between; } .ag-lf__f { flex: 1 1 100%; } .ag-lf__f .ck-input { flex: 1; } }

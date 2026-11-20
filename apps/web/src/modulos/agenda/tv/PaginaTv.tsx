@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MARCA } from '@/marco/marca';
 import { useSearchParams } from 'react-router-dom';
-import { urlCrm } from '@/lib/crm';
+import { PuntoLuz } from '@/marco/barra/PuntoLuz';
 import { telonAbrir } from '@/lib/telon';
 import { textoAudio } from './audio';
 import { Activar, Aviso, Fila, Reloj } from './Piezas';
@@ -55,8 +55,6 @@ export default function PaginaTv() {
 
   if (error && !d) return <div className="tv tv--error"><div className="tv-error"><b>Pantalla sin acceso</b><span>{error}</span></div></div>;
   const cerrado = !!d?.cerrado && !d.atencion.length && !d.espera.length;
-  // Sin logo propio de la clínica: la marca Ecognia en blanco (fondo oscuro de la TV)
-  const logo = d?.logo ? urlCrm(d.logo) : d?.marca ? MARCA.logoBlanco : null;
 
   return (
     <div className={`tv${sinCursor ? ' is-sin-cursor' : ''}${cerrado ? ' is-cerrado' : ''}`}>
@@ -64,7 +62,7 @@ export default function PaginaTv() {
       <header className="tv-cab">
         <div className="tv-cab__izq">
           <div className="tv-marca">
-            {logo && <img src={logo} alt={d?.logo ? '' : MARCA.nombre} className={d?.logo ? undefined : 'tv-marca__eco'} />}
+            <MarcaTv />
             {d?.verNombre && <b>{d.clinica}</b>}
           </div>
           <h1>{o?.titulo ?? 'Turnos'}</h1>
@@ -102,5 +100,20 @@ export default function PaginaTv() {
       <Aviso it={aviso} o={o} />
       {quiereAudio && !audioOk && !omitido && <Activar alActivar={activarAudio} alOmitir={() => setOmitido(true)} />}
     </div>
+  );
+}
+
+/**
+ * La marca Ecognia en la TV (Carlos, 20-nov-2026): el logo blanco con su punto de luz que viaja de la E a la «i», como
+ * en el menú; el destello se repite cada 25 s para que la pantalla se vea viva (sin movimiento si está «reducir movimiento»).
+ */
+function MarcaTv() {
+  const [vuelta, setVuelta] = useState(0);
+  useEffect(() => { const t = window.setInterval(() => setVuelta((v) => v + 1), 25_000); return () => window.clearInterval(t); }, []);
+  return (
+    <span className="tv-eco" role="img" aria-label={MARCA.nombre}>
+      <img src={MARCA.logoBlancoSinPunto} alt="" />
+      <PuntoLuz key={vuelta} abierto />
+    </span>
   );
 }

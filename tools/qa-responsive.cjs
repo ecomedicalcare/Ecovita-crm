@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Revisión de auto responsive (regla de Carlos, docs/flujo-migracion.md §1g). Abre cada ruta en 320, 375, 768, 1024 y
+ * Revisión de auto responsive (regla de Carlos, docs/flujo-migracion.md §1g). Abre cada ruta en 240, 280 (equipos ultra pequeños), 320, 375, 768, 1024 y
  * 1440 px y avisa de lo que se sale de la pantalla, de los textos que se cortan sin «…» y de las filas que se desbordan.
  * Necesita Playwright y el sitio corriendo (p. ej. el paquete de tools/empaquetar-smarterasp.sh en el puerto 4100).
  *
@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 
 const [base = 'http://localhost:4100', usuario, clave, ...rutas] = process.argv.slice(2);
 if (!usuario || !clave || !rutas.length) { console.error('Uso: node tools/qa-responsive.cjs <url> <usuario> <clave> <ruta> [ruta…]'); process.exit(2); }
-const ANCHOS = [320, 375, 768, 1024, 1440];
+const ANCHOS = (process.env.ANCHOS ? process.env.ANCHOS.split(",").map(Number) : [240, 280, 320, 375, 768, 1024, 1440]);
 
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 900 } });

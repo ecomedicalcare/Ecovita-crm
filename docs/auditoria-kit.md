@@ -23,7 +23,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 
 | Módulo | Pestañas | Botones | Listas | Paginación | Modales | Apilado | Scroll | Colores | Responsive | Estados | Íconos | Oscuro | Cumple |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| agenda | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
+| agenda | ✓ | ✓ | ⚠ | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 82% |
 | certificados | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
 | docmed | ⚠ | ✓ | — | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | 73% |
 | evaluaciones | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
@@ -40,20 +40,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 
 ## Detalle
 
-### agenda — 90%
+### agenda — 82%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 89 del kit · 24 <button> propios
-- — **Listas**
+- ✓ **Botones**: 90 del kit · 29 <button> propios
+- ⚠ **Listas**: 0 listas del kit y 1 <table> propia(s) (vista previa)
 - — **Paginación**
-- ✓ **Modales**: 69 usos
+- ✓ **Modales**: 70 usos
 - ⚠ **Apilado**: sin ck-apilado: agenda/PaginaAgenda.tsx
 - ✓ **Scroll**: 7 hoja(s) con scroll cuidado
-- ✓ **Colores**: 101 usos del acento · 26 colores fijos en TSX
-- ✓ **Responsive**: 5 @container · 53 @media
+- ✓ **Colores**: 120 usos del acento · 27 colores fijos en TSX
+- ✓ **Responsive**: 5 @container · 60 @media
 - ✓ **Estados**: 12
-- ✓ **Íconos**: 91 Icono · 2 <svg> propios
-- ✓ **Oscuro**: 302 variables del kit · 2 reglas de oscuro
+- ✓ **Íconos**: 95 Icono · 2 <svg> propios
+- ✓ **Oscuro**: 350 variables del kit · 2 reglas de oscuro
 
 ### certificados — 92%
 
@@ -88,16 +88,16 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### evaluaciones — 83%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 118 del kit · 34 <button> propios
+- ✓ **Botones**: 115 del kit · 38 <button> propios
 - ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 56 usos
+- ✓ **Modales**: 61 usos
 - ⚠ **Apilado**: sin ck-apilado: evaluaciones/form/PaginaFormEval.tsx
 - ✓ **Scroll**: 2 hoja(s) con scroll cuidado
-- ✓ **Colores**: 79 usos del acento · 38 colores fijos en TSX
+- ✓ **Colores**: 79 usos del acento · 97 colores fijos en TSX
 - ✓ **Responsive**: 10 @container · 22 @media
 - ✓ **Estados**: 28
-- ✓ **Íconos**: 153 Icono · 1 <svg> propios
+- ✓ **Íconos**: 151 Icono · 1 <svg> propios
 - ✓ **Oscuro**: 336 variables del kit · 33 reglas de oscuro
 
 ### historia — 83%
