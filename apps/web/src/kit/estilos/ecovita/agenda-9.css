@@ -94,9 +94,7 @@
 .ag-rv__giro:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 3px; }
 .ag-rv__cara { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .35rem; padding: .85rem .95rem; border-radius: 16px; backface-visibility: hidden; overflow: hidden;
   background: linear-gradient(160deg, color-mix(in srgb, var(--ck-acc) 9%, var(--ck-card)), var(--ck-card) 70%); border: 1px solid var(--ck-line); box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .5); }
-.ag-rv__cara::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, #fff 22%, transparent), transparent 55%); }
-@media (hover: hover) { .ag-rv__c:hover .ag-rv__cara::after { opacity: 1; } .ag-rv__c:hover .ag-rv__cara { box-shadow: 0 22px 40px -22px rgba(15, 23, 42, .55); } }
+@media (hover: hover) { .ag-rv__c:hover .ag-rv__cara { box-shadow: 0 22px 40px -22px rgba(15, 23, 42, .55); } } /* sin brillo circular (Carlos) */
 .ag-rv__cara.is-reverso { transform: rotateY(180deg); background: linear-gradient(160deg, color-mix(in srgb, var(--ck-acc) 18%, var(--ck-card)), var(--ck-card)); }
 .ag-rv__cara p { margin: 0; font-size: .84rem; line-height: 1.5; }
 .ag-rv__h { display: flex; align-items: center; gap: .35rem; font-size: .72rem !important; font-weight: 800; color: var(--ck-muted); text-transform: uppercase; letter-spacing: .03em; }

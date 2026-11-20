@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Panel, PestanasGoo, Vacio, toast } from '@/kit';
+import { Boton, BotonIcono, Icono, Modal, PestanasGoo, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_METODOS, cierre, claveCierre, metodosPago, type Cierre, type FiltroCierre, type PeriodoCierre } from '../api';
 import { imprimirCierre } from '../imprimir';
@@ -11,7 +11,8 @@ import { Elegir, Kpis, Metodos, Serie } from './Resumen';
 import { escribirDoc } from '@/lib/ventanaDoc';
 
 /**
- * Recibo de cierre (agenda-cierre.php + agenda-cierre.js) en el panel lateral: período (Día, Semana, Mes, Año, Rango)
+ * Recibo de cierre (agenda-cierre.php + agenda-cierre.js) en un modal emergente como el CRM (Carlos, 20-nov-2026: el panel
+ * lateral no le daba espacio a la vista previa y hacía scroll horizontal): período (Día, Semana, Mes, Año, Rango)
  * con ‹ Hoy ›, totales que cuentan hacia arriba (y contra el período anterior), barra por método de pago que filtra,
  * bancos, la gráfica por día o por mes que entra al período, filtros y formato (monto por paciente, lista o desglose,
  * nombres, elegir pacientes, ticket o carta), el cierre automático y la vista previa del recibo en vivo. Abajo: copiar
@@ -70,12 +71,12 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
   const entrar = (k: string) => poner(k.length === 7 ? { p: 'mes', f: `${k}-01` } : { p: 'dia', f: k });
 
   return (
-    <Panel abierto={abierto} onCerrar={onCerrar} antetitulo="Agenda" iconoAntetitulo="receipt-text" nombre="Recibo de cierre" ancho className="ag-cz-panel"
-      meta={<span>Cuánto se facturó: pacientes y métodos de pago</span>}
+    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Recibo de cierre" icono="receipt-text" tamano="xl" acento="#0f766e"
+      subtitulo="Cuánto se facturó: pacientes y métodos de pago"
       pie={<>
         <Boton variante="ghost" icono="copy" disabled={!datos} onClick={() => void copiar()}>Copiar resumen</Boton>
-        <Boton variante="ghost" icono="external-link" disabled={!datos} onClick={abrirAparte}>Abrir</Boton>
-        <Boton variante="primary" icono="printer" disabled={!datos} onClick={() => { if (datos) { imprimirCierre(datos, opc); toast('info', 'Enviando el cierre a la impresora…'); } }}>Imprimir</Boton>
+        <div className="ck-modal__foot-r"><Boton variante="ghost" icono="external-link" disabled={!datos} onClick={abrirAparte}>Abrir</Boton>
+        <Boton variante="primary" icono="printer" disabled={!datos} onClick={() => { if (datos) { imprimirCierre(datos, opc); toast('info', 'Enviando el cierre a la impresora…'); } }}>Imprimir</Boton></div>
       </>}>
       <div className={`ag-cz${cargando ? ' is-cargando' : ''}`}>
         <div className="ag-cz__ctl">
@@ -112,6 +113,6 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
           </div>
         </div>
       </div>
-    </Panel>
+    </Modal>
   );
 }

@@ -17,11 +17,9 @@
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .25s, border-color .25s;
   animation: agMesSube .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i) * 30ms); }
 @keyframes agMesSube { from { opacity: 0; transform: translateY(10px) scale(.98); } }
-.ag-anio__mes::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s;
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, #fff 26%, transparent), transparent 55%); }
+/* Sin brillo circular al pasar el mouse (Carlos, 20-nov-2026): queda la inclinación y la sombra */
 @media (hover: hover) {
   .ag-anio__mes:hover { box-shadow: 0 22px 40px -22px rgba(15, 23, 42, .5); border-color: color-mix(in srgb, var(--ck-acc) 35%, var(--ck-line)); transition-duration: .12s, .25s, .25s; }
-  .ag-anio__mes:hover::after { opacity: 1; }
 }
 .ag-anio__mes.is-actual { border-color: color-mix(in srgb, var(--ck-acc) 55%, transparent);
   background: linear-gradient(165deg, color-mix(in srgb, var(--ck-acc) 11%, var(--ck-card)), var(--ck-card) 62%);

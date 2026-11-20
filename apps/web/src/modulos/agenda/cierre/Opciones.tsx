@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormatoCierre } from './recibo';
 import type { OpcionesAgenda } from '@ecovita/shared';
-import { Alternar, Boton, Icono, Interruptor, toast } from '@/kit';
+import { Boton, Icono, Interruptor, toast } from '@/kit';
 import { enviar, type AutoCierre, type FiltroCierre, type MetodosPago } from '../api';
 import { esCaja, ponerCaja } from './auto';
 
@@ -28,8 +28,11 @@ export function Filtros({ f, poner, fmt, setFmt, op, tipos }: Props) {
         <Interruptor etiqueta="Nombres de pacientes" checked={f.nombres} onChange={(e) => poner({ nombres: e.target.checked })} />
         {!f.nombres && <p className="ck-hint"><Icono n="eye-off" /> Sin nombres: el recibo dice cuántos pacientes pagaron con cada método y banco.</p>}
         <Interruptor etiqueta="Elegir pacientes" checked={fmt.elegir} onChange={(e) => setFmt({ elegir: e.target.checked })} />
-        <Alternar etiqueta="Formato de impresión" valor={fmt.formato} onCambiar={(v) => setFmt({ formato: v as FormatoCierre })}
-          opciones={[{ valor: 'ticket', etiqueta: 'Ticket' }, { valor: 'media', etiqueta: 'Media carta' }, { valor: 'carta', etiqueta: 'Carta' }]} />
+        {/* El selector de formato del CRM (.ag-cz__fmt): pastillas dentro de su caja, nunca se sale */}
+        <div className="ag-cz__fmt" role="radiogroup" aria-label="Formato de impresión">
+          {([['ticket', 'Ticket', 'receipt'], ['media', 'Media carta', 'file'], ['carta', 'Carta', 'file-text']] as const).map(([v, l, ico]) => (
+            <button key={v} type="button" role="radio" aria-checked={fmt.formato === v} onClick={() => setFmt({ formato: v as FormatoCierre })}><Icono n={ico} /> {l}</button>))}
+        </div>
       </div>
     </details>
   );

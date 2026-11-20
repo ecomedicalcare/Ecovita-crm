@@ -50,7 +50,7 @@
   pegado (`ck-apilado`); toda tabla es la de Órdenes (`.ck-lista` + `.ck-filas`, con título «Acciones»); paginación siempre
   la del kit dentro de la lista; textos y campos alineados en cada fila. Ver `docs/flujo-migracion.md` §1d.
 - **Auto responsive en cada componente (Carlos, 19-nov-2026):** botones, textos, contenedores, tablas y barras se ajustan
-  solos en 320–1440 px (kit `10-responsive.css`); criterios y verificación (`tools/qa-responsive.cjs`) en
+  solos en 240–1440 px, también en equipos ultra pequeños de menos de 300 px (kit `10-responsive.css`); criterios y verificación (`tools/qa-responsive.cjs`) en
   `docs/flujo-migracion.md` §1g. Skills de diseño: `ecovita-diseno` (Impeccable) y `ecovita-frontend` (Frontend Stack).
 - **Cada módulo cumple con las piezas del kit (Carlos, 19-nov-2026):** el módulo demostración `/kit` es la referencia;
   `npm run auditar-kit` escribe `docs/auditoria-kit.md` y ningún módulo se cierra con ✗. Ver `docs/flujo-migracion.md` §1h.

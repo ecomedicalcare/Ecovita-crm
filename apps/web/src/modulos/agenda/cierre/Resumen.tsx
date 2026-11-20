@@ -96,22 +96,22 @@ export function Elegir({ d, fuera, poner }: { d: Cierre; fuera: number[]; poner:
   return (
     <div className="ag-cz__sel">
       <div className="ag-cz__sel-head">
-        <span><Icono n="list-checks" /> <b>{y ? `${x} de ${y} ${y === 1 ? 'cobro' : 'cobros'}` : 'Sin cobros'}</b></span>
-        <span><button type="button" onClick={() => poner([])}>Todos</button><button type="button" onClick={() => poner(d.cobros.map((c) => c.id))}>Ninguno</button></span>
+        <span className="ag-cz__sel-cta"><Icono n="list-checks" /> <b>{y ? `${x} de ${y}` : '0'}</b> {y === 1 ? 'cobro' : 'cobros'}</span>
+        <span className="ag-cz__sel-acc" role="group" aria-label="Marcar"><button type="button" onClick={() => poner([])}>Todos</button><button type="button" onClick={() => poner(d.cobros.map((c) => c.id))}>Ninguno</button></span>
       </div>
       <ul className="ag-cz__sel-lista" role="group" aria-label="Cobros del período">
         {d.cobros.map((c, i) => {
           const dentro = !fuera.includes(c.id);
           return (
-            <li key={c.id} className={dentro ? '' : 'is-fuera'} style={{ ['--i' as string]: Math.min(i, 12) }}><label>
+            <li key={c.id} className={`ag-cz__sel-it${dentro ? '' : ' is-fuera'}`} style={{ ['--i' as string]: Math.min(i, 12) }}><label>
               <input type="checkbox" checked={dentro} onChange={() => alternar(c.id)} />
-              <span className="ag-cz__sel-t"><span>{c.nombre ?? `Paciente ${i + 1}`}</span><small>{c.metodo}{c.banco ? ` · ${c.banco}` : ''}</small></span>
+              <span className="ag-cz__sel-t"><span className="ag-cz__sel-n">{c.nombre ?? `Paciente ${i + 1}`}</span><small><Icono n="wallet" /> {c.metodo}{c.banco ? ` · ${c.banco}` : ''}</small></span>
               <span className="ag-cz__sel-r"><b>{dinero(c.monto)}</b><time>{d.p !== 'dia' ? `${c.f.slice(8, 10)}/${c.f.slice(5, 7)} · ` : ''}{h12(c.f.slice(11, 16))}</time></span>
             </label></li>
           );
         })}
       </ul>
-      <p className="ck-hint">Lo que desmarques sale del total, del ticket, de la carta y de la impresión. No cambia nada en la cita ni en Contabilidad.</p>
+      <p className="ck-hint ag-cz__sel-nota">Lo que desmarques sale del total, del ticket, de la carta y de la impresión. No cambia nada en la cita ni en Contabilidad.</p>
     </div>
   );
 }

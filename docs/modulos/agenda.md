@@ -244,3 +244,23 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
       **Excel (CSV)** (el CRM apuntaba a un exportar-excel.php que no existe: aquí sí descarga) e **Imprimir vista actual** vertical u horizontal.
 - [x] Enlaces directos como agenda.php: `/agenda?cita=ID` (abre el detalle y su día), `?nueva=1&fecha=&hora=` y `?paciente_id=ID` («Nueva cita» con el
       paciente puesto). Historia clínica ya enlaza a la Agenda de Ecognia (Agendar, Abrir en la Agenda). La Agenda ya no tiene ningún botón que abra el CRM.
+
+## Ajustes de Carlos (20-nov-2026)
+- **«+ hora» al pasar el puntero:** la pista empieza a la derecha de las citas que ocupan esa franja (nunca queda debajo
+  de una); sin espacio, es una pastilla compacta encima. La hora del puntero se marca además en la columna de horas.
+- **Semana y Mes:** el encabezado muestra lo facturado y las cobradas, completadas, confirmadas, canceladas e
+  inasistencias del período (en Mes, solo los días del mes).
+- **Vista Lista:**
+  - Fechas rápidas: Hoy, 7 días, Este mes, o Desde y Hasta. «Hoy» del encabezado también deja solo hoy.
+  - Filtros: estados (varios a la vez, con su conteo), pago, método de pago, origen, estudio y médico.
+  - Las fichas de lo aplicado se quitan con su ✕; «Limpiar» quita todos.
+  - «Imprimir lista» imprime lo filtrado en carta, con sus totales.
+  - Total general y facturado de lo filtrado en el encabezado.
+  - La `<table>` que marca `auditar-kit` es la del impreso, no de la pantalla.
+- **Recibo de cierre en modal emergente** (como el CRM), con el ícono de recibo:
+  - La vista previa tiene su columna, sin scroll horizontal.
+  - El selector Ticket / Media carta / Carta es el del CRM (`ag-cz__fmt`).
+  - En «Elegir pacientes» cada cobro va en su contenedor.
+- **Sin brillo circular** al pasar el mouse en el Resumen y en la vista Año.
+- **Pantalla TV:** la marca Ecognia con su punto de luz (el destello se repite cada 25 s). La voz con ElevenLabs o un
+  motor de GitHub queda para Configuraciones (`docs/plan-modulos-nuevos.md` §6).

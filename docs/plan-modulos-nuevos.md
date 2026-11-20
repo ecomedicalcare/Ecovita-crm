@@ -24,7 +24,8 @@ propuestas de nombre y logo están en `docs/identidad/` hasta que Carlos elija u
 | **Contabilidad** | Plan de cuentas · Asientos de diario · Periodos fiscales |
 | **Fiscal** | Perfil tributario · Secuencias NCF · Anular NCF · Tipos de impuestos · Facturas recibidas (e-CF) · Calendario fiscal · Reportes DGII · Facturación electrónica · Certificación e-CF |
 | **Nómina** | Empleados · Vacaciones · Asistencia diaria · Marcas del reloj · Relojes biométricos · PINes del reloj · Cálculo de nómina · Gestión de envíos · Registro de pagos |
-| **Maestros** | Contactos (clientes y proveedores) · Productos · Categorías · Inventario (los que ya existen en el CRM —Ítems, Inventario, Empresas— se migran y se integran aquí) |
+| **Maestros** | Contactos (clientes y proveedores) · Productos · Categorías (los que ya existen en el CRM —Ítems, Empresas— se migran y se integran aquí) |
+| **Inventario médico** (sección propia, fuera de Finanzas y de Maestros: §11) | Artículos e insumos · Almacenes y consultorios · Lotes y vencimientos · Entradas y salidas · Consumo por estudio · Mínimos y reposición · Conteos |
 | **Reportes** (reestructurado) | Reportes comerciales · Conciliación de inventario · Mayor general · Balance de comprobación · Balance general · Estado de resultados · más los reportes del CRM actual |
 | **Configuración** (como título) | cada pestaña de Configuraciones pasa a ser un ítem del menú que abre directo esa pestaña (ver §6) |
 
@@ -105,6 +106,12 @@ Al migrar `configuracion`, la sección «Configuración» del sidebar pasa a ser
 (Logo y empresa, General, Correo, WhatsApp, Permisos, Facturación, Fiscal, API e integraciones…) es un ítem que abre `/configuracion/<pestaña>`
 con esa pestaña activa. Dentro de la pantalla siguen las `PestanasGoo` para moverse entre ellas.
 
+### Agenda › Pantalla TV: voz (Carlos, 20-nov-2026)
+La voz que llama a los pacientes se elige en Configuraciones: **ElevenLabs** (voz natural; la clave queda solo en el
+servidor y el audio se genera allá) o un **motor de voz de código abierto de GitHub** auto-alojado (p. ej. Piper), sin
+costo por uso. Mientras no se migre Configuraciones, la TV usa la voz del navegador. La pantalla ya muestra la marca
+Ecognia con su punto de luz.
+
 ### Logo y datos de empresa (pestaña de Configuraciones)
 - **Identidad del CRM por defecto:** si la empresa no subió su logo, todo el sistema (sidebar, login, pie, PDF de
   facturas y notas, correos) muestra el logo del CRM. Al subir el suyo (PNG, JPG o SVG, máx. 2 MB, versión clara y
@@ -134,6 +141,29 @@ Una sola pantalla con grupos: **Comerciales** (ventas, compras, por cliente, por
 KPIs, CSV e imprimir), **Inventario** (conciliación), **Contables** (mayor general, balance de comprobación, balance
 general, estado de resultados), **Fiscales** (enlace a Reportes DGII) y los **clínicos** del CRM actual.
 
+## 11 · Reestructuración financiera e Inventario médico aparte (Carlos, 20-nov-2026)
+Con Facturación (Ventas e-CF), Compras y Tesorería —siguiendo las funciones que mostró Kontab, nunca su diseño— la parte
+financiera deja de leerse de las citas sueltas y se reconstruye sobre los documentos nuevos:
+
+- **Panel financiero → «Finanzas»** (tablero): facturado (e-CF), cobrado, cuentas por cobrar y por pagar, flujo de caja
+  por cuenta y caja, margen por estudio y por médico, gastos por categoría y comparación con el período anterior. Lee de
+  facturas, cobros, compras y movimientos de Tesorería. La Agenda queda enlazada: cobrar una cita crea su factura (o
+  recibo) y el cobro; el cierre de caja suma esos cobros.
+- **Contabilidad:** plan de cuentas dominicano; asientos **automáticos** desde Ventas, Compras, Tesorería, Caja chica,
+  Nómina e Inventario médico (consumo y ajustes a costo promedio) y manuales; periodos con cierre. Los asientos del CRM
+  (`contab_*`) se migran como históricos de solo lectura.
+- **Reportes:** los de §8 (comerciales, contables, fiscales, inventario) leen de esos documentos; los financieros del
+  CRM (ingresos por método de pago, por médico, por estudio) se rehacen sobre facturas y cobros para que cuadren con
+  Contabilidad y con la DGII.
+- **Inventario médico — módulo aparte** (no va dentro de Finanzas ni de Maestros): insumos y materiales médicos con
+  almacenes o consultorios, lotes y fechas de vencimiento (alertas), entradas, salidas y transferencias, **consumo por
+  estudio** (cada estudio de la Agenda tiene su lista de insumos y se descuentan al completar la cita), mínimos con
+  sugerencia de reposición que crea la **orden de compra** en Compras, conteos físicos y ajustes con su motivo. Su
+  valor (costo promedio) alimenta la Contabilidad. Los *Productos* de Maestros quedan para lo que se vende y factura;
+  un artículo puede estar en los dos, enlazado.
+- **Orden:** Inventario médico entra después de Compras (necesita la orden de compra) y antes de Contabilidad; el
+  tablero de Finanzas y los Reportes se rehacen al final del bloque, cuando ya hay datos de todos.
+
 ## 9 · Compatibilidad PHP → «Diagnóstico del sistema» (al final)
 Se deja para el final y se rehace para examinar Ecovita: versión de Node, conexión y versión de MySQL, tablas y columnas
 que espera la API (`sql/`), variables del `.env` presentes (sin mostrar valores), SMTP, certificado e-CF y su vencimiento,
@@ -144,8 +174,8 @@ espacio y permisos de carpetas, crons y estado de la cola de e-CF.
 2. Configuraciones (con el menú nuevo y «Logo y empresa») → Perfil tributario y Facturación electrónica (emisor, certificado).
 3. Maestros (contactos, productos, categorías, inventario) → Tipos de impuestos → Secuencias NCF.
 4. Ventas con e-CF en entorno de pruebas → Certificación e-CF → Facturas recibidas → Anular NCF.
-5. Compras → Tesorería (con Caja chica) → Contabilidad → Calendario fiscal y Reportes DGII.
-6. Nómina → Reportes reestructurados → API e integraciones → Diagnóstico del sistema.
+5. Compras → **Inventario médico** (§11) → Tesorería (con Caja chica) → Contabilidad → Calendario fiscal y Reportes DGII.
+6. Nómina → Finanzas (tablero) y Reportes reestructurados (§11) → API e integraciones → Diagnóstico del sistema.
 
 Cada uno tendrá su ficha `docs/modulos/<clave>.md` con la lista de lo que hace, y su fila en el README.
 
