@@ -74,7 +74,8 @@
 @media (hover: hover) { .sm-flecha:hover, .sm-hoy:hover { background: color-mix(in srgb, var(--ck-acc) 10%, transparent); } }
 .sm-flecha:active, .sm-hoy:active { transform: scale(.92); }
 .sm-flecha:focus-visible, .sm-hoy:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
-.sm-vistas { flex: 1 1 100%; }
+.sm-vistas { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+.sm-wrap { min-width: 0; max-width: 100%; }
 
 /* pantallas estrechas: las columnas de la semana se desplazan de lado */
 @media (max-width: 640px) {

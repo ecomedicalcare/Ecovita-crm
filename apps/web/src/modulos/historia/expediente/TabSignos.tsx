@@ -66,30 +66,27 @@ export function TabSignos({ d }: { d: ExpedienteHc }) {
         {cs.length >= 2 ? <GraficaLinea key={m} cfg={cfg} plugins={plugins} etiqueta="Evolución de signos vitales" />
           : <p className="hc-box__vacio hc-pad"><Icono n="chart-line" /> Con dos o más tomas verás la evolución.</p>}
       </div>
-      <div className="ck-card ck-tablecard hc-svtable">
-        <div className="ck-tablewrap">
-          <table className="ck-table">
-            <thead><tr><th>Fecha</th><th>PA</th>{COLS.map(([, l]) => <th key={l}>{l}</th>)}<th>IMC</th><th>Glucosa</th><th>P. abd.</th></tr></thead>
-            <tbody>
+      <div className="ck-card ck-lista hc-svtable">
+        <div className="ck-filas-cont"><div className="ck-filas is-sinchk hc-svfilas" role="table" aria-label="Tomas de signos vitales" style={{ ['--n' as string]: COLS.length }}>
+          <div className="ck-fila is-cab" role="row"><span role="columnheader">Fecha</span><span role="columnheader">PA</span>{COLS.map(([, l]) => <span key={l} role="columnheader">{l}</span>)}
+            <span role="columnheader">IMC</span><span role="columnheader">Glucosa</span><span role="columnheader">P. abd.</span></div>
               {cs.map((c, i) => {
                 const s = c.signos!;
-                const cel = (k: ClaveSigno, l: string) => { const f = banderaSigno(k, s[k]); return <td key={k} data-label={l} className={f && f !== 'ok' ? `hc-f-${f}` : ''}>{s[k] != null ? svFmt(k, s[k]) : '—'}</td>; };
+                const cel = (k: ClaveSigno, l: string) => { const f = banderaSigno(k, s[k]); return <div key={k} className={f && f !== 'ok' ? `hc-f-${f}` : ''}><span className="ck-fila__lbl">{l}</span>{s[k] != null ? svFmt(k, s[k]) : '—'}</div>; };
                 const fs = banderaSigno('presion_sistolica', s.presion_sistolica);
                 const fpa = fs === 'alto' || banderaSigno('presion_diastolica', s.presion_diastolica) === 'alto' ? 'alto' : fs === 'bajo' ? 'bajo' : '';
                 const [imcT, imcC] = categoriaImc(s.imc);
                 return (
-                  <tr key={c.id} className="ck-row" style={{ ['--i' as string]: i }}>
-                    <td className="c-main"><div className="ck-when"><b>{fecha(c.fecha_consulta)}</b><small>{c.medico_nombre}</small></div></td>
-                    <td data-label="PA" className={fpa ? `hc-f-${fpa}` : ''}>{paTxt(s)}</td>
+                  <div key={c.id} role="row" className="ck-fila" style={{ ['--i' as string]: i, ['--k' as string]: fpa ? '#ef4444' : 'var(--ck-acc)' }}>
+                    <div className="ck-fila__main"><div className="ck-when"><b>{fecha(c.fecha_consulta)}</b><small>{c.medico_nombre}</small></div></div>
+                    <div className={fpa ? `hc-f-${fpa}` : ''}><span className="ck-fila__lbl">PA</span>{paTxt(s)}</div>
                     {COLS.map(([k, l]) => cel(k, l))}
-                    <td data-label="IMC" className={s.imc != null && imcC !== 'ok' ? 'hc-f-alto' : ''}>{s.imc != null ? <>{nf(s.imc, 1)} <small>{imcT}</small></> : '—'}</td>
+                    <div className={s.imc != null && imcC !== 'ok' ? 'hc-f-alto' : ''}><span className="ck-fila__lbl">IMC</span>{s.imc != null ? <>{nf(s.imc, 1)} <small>{imcT}</small></> : '—'}</div>
                     {cel('glucosa', 'Glucosa')}{cel('perimetro_abdominal', 'P. abd.')}
-                  </tr>
+                  </div>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
+        </div></div>
       </div>
     </>
   );

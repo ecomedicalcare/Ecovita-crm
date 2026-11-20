@@ -7,7 +7,8 @@ import { Avatar, Cara, Etiquetas, Hc, Progreso, Seguimiento, documento, edadSexo
 /**
  * Fila de la tabla (renderRow de pacientes_lista.js): selección, paciente (avatar del color del sexo con su anillo de
  * completitud, nombre, «Nuevo», etiquetas, edad · sexo, alta), identificación, contacto, seguimiento, expediente y
- * acciones (expediente, vista rápida, más). En poco ancho la tabla pasa a tarjetas (data-label).
+ * acciones (expediente, vista rápida, más). Es una fila de la lista del kit (.ck-filas, la de Órdenes): en poco ancho
+ * pasa sola a tarjeta.
  */
 interface Props extends AccionesFila {
   p: Fila;
@@ -24,9 +25,9 @@ const Check = ({ p, sel, alternar }: Pick<Props, 'p' | 'sel' | 'alternar'>) => (
 export function FilaPaciente({ p, i, sel, alternar, puede, ...acc }: Props) {
   const doc = documento(p);
   return (
-    <tr className={`ck-row${sel ? ' is-sel' : ''}`} style={{ ['--i' as string]: i }}>
-      <td className="c-chk"><Check p={p} sel={sel} alternar={alternar} /></td>
-      <td className="c-main" data-label="Paciente">
+    <div role="row" className={`ck-fila${sel ? ' is-sel' : ''}`} style={{ ['--i' as string]: i, ['--k' as string]: p.sexo === 'F' ? '#db2777' : p.sexo === 'M' ? '#2563eb' : 'var(--ck-acc)' }}>
+      <label className="ck-fila__chk"><Check p={p} sel={sel} alternar={alternar} /></label>
+      <div className="ck-fila__main">
         <div className="eco-pac-u">
           <Avatar p={p} />
           <div className="eco-pac-u__t">
@@ -39,31 +40,29 @@ export function FilaPaciente({ p, i, sel, alternar, puede, ...acc }: Props) {
             {p.alta && <span className="eco-pac-u__sub is-alta">Alta {hace(p.alta)}</span>}
           </div>
         </div>
-      </td>
-      <td data-label="Identificación">
+      </div>
+      <div><span className="ck-fila__lbl">Identificación</span>
         <span className="eco-pac-code">{p.codigo ?? '—'}</span>
         <div className="eco-pac-doc">{doc || <span className="eco-pac-muted">Sin documento</span>}</div>
-      </td>
-      <td data-label="Contacto">
+      </div>
+      <div><span className="ck-fila__lbl">Contacto</span>
         {p.telefono || p.email ? (
           <>
             {p.telefono && <a href={`tel:${p.telefono}`} className="eco-pac-contacto"><Icono n="phone" /> {p.telefono}</a>}
             {p.email && <span className="eco-pac-contacto is-mail" title={p.email}><Icono n="mail" /> <span>{p.email}</span></span>}
           </>
         ) : <span className="eco-pac-muted">Sin contacto</span>}
-      </td>
-      <td className="c-wide" data-label="Seguimiento"><Seguimiento p={p} /></td>
-      <td data-label="Expediente">
+      </div>
+      <div><span className="ck-fila__lbl">Seguimiento</span><Seguimiento p={p} /></div>
+      <div><span className="ck-fila__lbl">Expediente</span>
         <div className="eco-pac-exp"><Hc p={p} puede={puede} /><Progreso p={p} /><small>{p.completitud}% completo</small></div>
-      </td>
-      <td className="c-act">
-        <div className="ck-acts">
+      </div>
+      <div className="ck-fila__acts">
           <Link className="ck-iconbtn" to={`/pacientes/${p.id}`} aria-label="Abrir expediente" title="Abrir expediente"><Icono n="eye" /></Link>
           <BotonIcono icono="panel-right" etiqueta="Vista rápida" onClick={() => acc.rapida(p)} />
           <BotonIcono icono="ellipsis" etiqueta="Más acciones" aria-haspopup="menu" onClick={(e) => menuPaciente(e.currentTarget, p, puede, acc)} />
-        </div>
-      </td>
-    </tr>
+      </div>
+    </div>
   );
 }
 

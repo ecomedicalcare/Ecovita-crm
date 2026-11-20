@@ -43,7 +43,11 @@
 .md-tl__gap { color: var(--ck-muted); font-size: .76rem; }
 .md-esp__nueva { display: flex; gap: .5rem; margin-bottom: 1rem; } .md-esp__nueva .ck-input { flex: 1; min-width: 0; }
 .md-esp__orden { width: 80px; }
-.md-esp tr.is-off td:first-child b { color: var(--ck-muted); text-decoration: line-through; }
+.md-esp .ck-fila.is-off .ck-fila__main b { color: var(--ck-muted); text-decoration: line-through; }
+/* Listas del kit (.ck-filas, la de Órdenes): especialidades y pacientes del médico */
+.md-esp .ck-fila { --cols: minmax(10rem, 1.6fr) 5.5rem minmax(0, 1fr) 9.5rem; }
+.md-esp__guardar { grid-column: 3 / -1; }
+.md-pfilas .ck-fila { --cols: minmax(14rem, 1.6fr) minmax(0, 1.3fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(5rem, .6fr) 6rem; }
 .ck-modal .ck-fieldset { margin: 0 0 1rem; }
 @media (max-width: 900px) { .md-pulse { grid-template-columns: 1fr; } .md-hero__stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } }
 @media (max-width: 640px) { .md-hero { grid-template-columns: 1fr; padding: 1.1rem; } .md-hero__acts { justify-content: flex-start; } .md-hero__main { align-items: flex-start; } .md-av--lg { width: 72px; height: 72px; font-size: 1.4rem; } }

@@ -238,3 +238,11 @@
 .hc-pill.is-new { background: rgba(219,39,119,.12); color: #be185d; } [data-theme="dark"] .hc-pill.is-new { color: #f9a8d4; }
 .hc-cmp__ley { margin-top: .8rem; }
 
+
+/* Lista de expedientes con la pieza del kit (.ck-filas, la de Órdenes): columnas alineadas con su título */
+.hc-filas .ck-fila { --cols: minmax(14rem, 1.6fr) minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(8rem, .8fr) 5.5rem 7.4rem; }
+.hc-filas .c-num { text-align: center; }
+@container ckfilas (max-width: 56rem) { .hc-filas .c-num { text-align: left; } }
+
+/* Signos vitales con la lista del kit: fecha, PA, 6 signos, IMC, glucosa y perímetro abdominal */
+.hc-svfilas .ck-fila { --cols: minmax(9rem, 1.4fr) minmax(4.5rem, .8fr) repeat(calc(var(--n) + 3), minmax(3.5rem, .7fr)); font-variant-numeric: tabular-nums; }

@@ -52,6 +52,11 @@
   .ck-fila:not(.is-cab) > .ck-fila__chk { grid-row: 1; }
   .ck-fila__lbl { display: inline; margin-right: .35rem; font-size: .66rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ck-muted); }
   .ck-fila .is-ocultable:empty { display: none; }
+  /* Listas sin casilla de selección: la tarjeta usa todo el ancho */
+  .ck-filas.is-sinchk .ck-fila:not(.is-cab) { grid-template-columns: minmax(0, 1fr) auto; }
+  .ck-filas.is-sinchk .ck-fila:not(.is-cab) > *, .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 1 / -1; }
+  .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__main { grid-column: 1 / -1; grid-row: 1; }
+  .ck-filas.is-sinchk .ck-fila.is-cab { display: none; }
 }
 @media (pointer: coarse) { .ck-fila__chk input { width: 1.2rem; height: 1.2rem; } }
 @media (prefers-reduced-motion: reduce) { .ck-fila { animation: none; transition: none; } }

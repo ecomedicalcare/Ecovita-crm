@@ -53,8 +53,8 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, papel
   const disp = u.sesiones || lim ? (lim ? `${u.sesiones} de ${lim} dispositivo${lim > 1 ? 's' : ''}` : `${u.sesiones} sesión(es) · sin límite`) : '';
 
   return (
-    <tr className={`ck-row${u.activo ? '' : ' is-inactivo'}`} style={{ ['--i' as string]: i }}>
-      <td className="c-main" data-label="Usuario">
+    <div role="row" className={`ck-fila${u.activo ? '' : ' is-inactivo'}`} style={{ ['--i' as string]: i, ['--k' as string]: u.activo ? r[2] : '#94a3b8' }}>
+      <div className="ck-fila__main">
         <div className="eco-gu-u">
           <span className={`eco-gu-av${on ? ' is-on' : ''}`}><Burbuja nombre={u.nombre || u.username} foto={u.foto} punto={on} /></span>
           <span className="eco-gu-u__t">
@@ -66,11 +66,11 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, papel
             <small>@{u.username} · {u.email}</small>
           </span>
         </div>
-      </td>
-      <td data-label="Rol">
+      </div>
+      <div><span className="ck-fila__lbl">Rol</span>
         <span className="eco-gu-rol" style={{ ['--rc' as string]: r[2] }}><Icono n={r[1]} /> {r[0]}</span>
-      </td>
-      <td data-label="Seguridad">
+      </div>
+      <div><span className="ck-fila__lbl">Seguridad</span>
         <div className="eco-gu-sgs">
           {u.dosfa ? <Sg c="ok" ico="smartphone" t="Verificación en dos pasos activa" />
             : <Sg c={u.dosfaExigida ? 'err' : 'off'} ico="smartphone" t={u.dosfaExigida ? 'Su rol exige verificación en dos pasos: la configurará al entrar' : 'Sin verificación en dos pasos'} />}
@@ -79,8 +79,8 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, papel
           {u.cambioPendiente && <Sg c="warn" ico="key-round" t="Debe cambiar su contraseña al entrar" />}
           {u.invitacionPendiente && <Sg c="warn" ico="mail" t="Aún no aceptó la invitación" />}
         </div>
-      </td>
-      <td data-label="Actividad">
+      </div>
+      <div><span className="ck-fila__lbl">Actividad</span>
         {on ? <span className="eco-gu-on"><i /> Conectado ahora</span>
           : <span className="eco-gu-act">{u.ultimoAcceso ? `Entró ${hace(u.ultimoAcceso)}` : u.invitacionPendiente ? 'Invitación enviada' : 'Nunca ha entrado'}</span>}
         {disp && (u.rol === 'superadmin' || esYo ? (
@@ -90,12 +90,11 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, papel
             <Icono n="monitor-smartphone" /> {disp}
           </Link>
         ))}
-      </td>
-      <td data-label="Estado">
+      </div>
+      <div><span className="ck-fila__lbl">Estado</span>
         <span className={`ck-tag${u.activo ? ' ck-tag--ok' : ''}`}>{u.activo ? 'Activa' : 'Inactiva'}</span>
-      </td>
-      <td className="c-act">
-        <div className="ck-acts">
+      </div>
+      <div className="ck-fila__acts">
           <BotonIcono icono="user-round" etiqueta={`Ver perfil de ${u.nombre || u.username}`} onClick={() => navegar(esYo ? '/perfil' : `/perfil/${u.id}`)} />
           {!esYo && (
             <>
@@ -109,8 +108,7 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, papel
               <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(e) => menu(e.currentTarget)} />
             </>
           )}
-        </div>
-      </td>
-    </tr>
+      </div>
+    </div>
   );
 }

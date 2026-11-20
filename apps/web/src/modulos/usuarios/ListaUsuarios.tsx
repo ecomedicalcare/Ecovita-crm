@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AccionUsuario, FilaUsuario as Fila, ListaUsuarios as Datos } from '@ecovita/shared';
 import { ROLES_INFO } from '@ecovita/shared';
-import { FilaError, FilasCargando, FilaVacia, Icono } from '@/kit';
+import { Boton, Icono, Vacio } from '@/kit';
 import type { FiltrosLista } from './api';
 import { FilaUsuario } from './FilaUsuario';
 
@@ -88,20 +88,19 @@ export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temp
         </div>
       </div>
 
-      <div className="ck-card ck-tablecard">
-        <div className="ck-tablewrap">
-          <table className="ck-table eco-gu-table">
-            <thead>
-              <tr><th>Usuario</th><th>Rol</th><th>Seguridad</th><th>Actividad</th><th>Estado</th><th className="c-act"><span className="sr-only">Acciones</span></th></tr>
-            </thead>
-            <tbody>
-              {error && !d ? <FilaError columnas={6} mensaje={error} onReintentar={() => void recargar()} />
-                : !d ? <FilasCargando columnas={6} />
-                  : lista.length === 0 ? <FilaVacia columnas={6} icono="users-round" titulo="Ningún usuario coincide" detalle="Prueba con otro nombre o quita los filtros." />
-                    : lista.map((u, i) => <FilaUsuario key={u.id} u={u} i={i} yo={d.yo} hacer={hacer} editar={editar} temporal={temporal} permisos={permisos} papelera={papelera} />)}
-            </tbody>
-          </table>
-        </div>
+      <div className="ck-card ck-lista">
+        {error && !d ? <Vacio error icono="wifi-off" titulo="No se pudo cargar la lista" detalle={error} extra={<Boton tamano="sm" variante="soft" icono="refresh-cw" onClick={() => void recargar()}>Reintentar</Boton>} />
+          : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+            : lista.length === 0 ? <Vacio icono="users-round" titulo="Ningún usuario coincide" detalle="Prueba con otro nombre o quita los filtros." />
+              : (
+                <div className="ck-filas-cont"><div className="ck-filas is-sinchk eco-gu-filas" role="table" aria-label="Usuarios">
+                  <div className="ck-fila is-cab" role="row">
+                    <span role="columnheader">Usuario</span><span role="columnheader">Rol</span><span role="columnheader">Seguridad</span>
+                    <span role="columnheader">Actividad</span><span role="columnheader">Estado</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
+                  </div>
+                  {lista.map((u, i) => <FilaUsuario key={u.id} u={u} i={i} yo={d.yo} hacer={hacer} editar={editar} temporal={temporal} permisos={permisos} papelera={papelera} />)}
+                </div></div>
+              )}
         <div className="ck-pager">
           <div className="ck-pager__info"><b>{lista.length}</b> usuario(s) · {lista.filter((u) => u.activo).length} activo(s)</div>
           <span />
