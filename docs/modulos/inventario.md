@@ -3,7 +3,7 @@
 Pedido de Carlos (21-nov-2026): replicar el Inventario del CRM con el estilo de Ecognia, **con criterio**: ordenado, con
 el flujo correcto, sin sus errores de estilo y de JS, conectado con **Finanzas (órdenes de compra)** y con la **Agenda**,
 y con un plan de mejoras **antes de migrar**. Va antes que Configuraciones y Finanzas porque los dos se apoyan en él.
-**Estado: propuesta, falta la aprobación de Carlos (decisiones al final).**
+**Estado: aprobado por Carlos el 21-nov-2026** (I1–I6 como se recomiendan; almacén central + las áreas del CRM).
 
 ## 1. Origen en el CRM PHP (Rondas 10, 12 y 22)
 - **Archivos:** `inventario.php` (479), `inventario-actions.php` (855), `includes/inventario_helpers.php` (652),
@@ -104,7 +104,7 @@ flowchart LR
 3. **inventario-3 — compras:** M2 y M5 (orden de compra, recepción, proveedores), lista para Finanzas › Compras.
 4. **inventario-4 — Agenda:** M3 y M8 (insumos por estudio, consumo automático al completar la cita, avisos).
 
-## 7. Decisiones de Carlos
+## 7. Decisiones de Carlos (aprobadas el 21-nov-2026)
 - **I1.** ¿Existencias **por lote** con FEFO (M1)? *(recomendado: sí)*
 - **I2.** ¿**Almacenes** y transferencias (M4)? ¿Cuáles: Almacén central + uno por área (Sonografía, Rayos X…)?
   *(recomendado: sí, con esos)*
