@@ -1,20 +1,23 @@
 import { useState, type MutableRefObject } from 'react';
 import { SECCIONES_INFORME, type PlantillaInformePacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
-import { Alternar, Boton, BotonEnlace, Icono, Modal, confirmar, toast } from '@/kit';
+import { Boton, BotonEnlace, Icono, confirmar, toast } from '@/kit';
 import * as api from '../api';
 import type { EditorPacsRef } from '../editor/EditorPacs';
 import { GuardarPlantilla } from './GuardarPlantilla';
+import { VistaPrevia } from './VistaPrevia';
+import { SegColor } from '../plantillas/Filtros';
 
 /**
  * Plantillas rápidas (PacsInforme.renderBarra del CRM): las del tipo de estudio (o las de la modalidad si no hay),
- * separadas en Normal / Patológica. Un clic abre la vista previa; «Aplicar» reemplaza las secciones que la
+ * separadas en Normal (verde) / Patológica (ámbar) con su conteo. Un clic abre la vista previa como documento (el mismo
+ * PDF del informe, con los datos de este estudio y el texto de la plantilla); «Aplicar» reemplaza las secciones que la
  * plantilla trae (avisa si pisa lo ya escrito). «Guardar como plantilla» y «Administrar» para quien puede editar.
  */
-interface P { lista: PlantillaInformePacs[]; deModalidad: boolean; modalidad: string; tipo: string; puedeEditar: boolean;
+interface P { estudioId: number; firmante: number | null; lista: PlantillaInformePacs[]; deModalidad: boolean; modalidad: string; tipo: string; puedeEditar: boolean;
   editores: MutableRefObject<Partial<Record<SeccionInforme, EditorPacsRef | null>>>; textos: () => TextosInforme; alAplicar: (id: number) => void; recargar: () => void }
 const vacio = (h: string) => !h || h.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').trim() === '';
 
-export function Plantillas({ lista, deModalidad, modalidad, tipo, puedeEditar, editores, textos, alAplicar, recargar }: P) {
+export function Plantillas({ estudioId, firmante, lista, deModalidad, modalidad, tipo, puedeEditar, editores, textos, alAplicar, recargar }: P) {
   const norm = lista.filter((p) => p.clasificacion !== 'patologica'), pat = lista.filter((p) => p.clasificacion === 'patologica');
   const [clase, setClase] = useState<'normal' | 'patologica'>(norm.length || !pat.length ? 'normal' : 'patologica');
   const [ver, setVer] = useState<PlantillaInformePacs | null>(null), [nueva, setNueva] = useState(false), [marcada, setMarcada] = useState<number | null>(null);
@@ -36,20 +39,16 @@ export function Plantillas({ lista, deModalidad, modalidad, tipo, puedeEditar, e
     <section className="ck-card px-sec px-tpl">
       <h2 className="px-sec__t"><Icono n="layout-template" /> Plantillas rápidas{acciones}</h2>
       {!lista.length ? <p className="px-tplvacio ck-muted">No hay plantillas para {modalidad}{tipo ? ` · ${tipo}` : ''}.{puedeEditar && ' Puedes guardar este informe como plantilla cuando lo termines.'}</p> : <>
-        <Alternar etiqueta="Clasificación" valor={clase} onCambiar={(v) => setClase(v as 'normal' | 'patologica')} className="px-tplclas"
-          opciones={[{ valor: 'normal', etiqueta: `Normal · ${norm.length}`, icono: 'circle-check' }, { valor: 'patologica', etiqueta: `Patológica · ${pat.length}`, icono: 'triangle-alert' }]} />
+        <SegColor etiqueta="Clasificación" valor={clase} onCambiar={(v) => setClase(v as 'normal' | 'patologica')} className="px-tplclas"
+          opciones={[{ v: 'normal', t: 'Normal', ico: 'circle-check', k: '#059669', n: norm.length }, { v: 'patologica', t: 'Patológica', ico: 'triangle-alert', k: '#d97706', n: pat.length }]} />
         <div className="ck-chips px-tplchips">{actual.length ? actual.map((p) =>
           <button key={p.id} type="button" className={`ck-chip px-tplchip${marcada === p.id ? ' is-nueva' : ''}`} title={p.tipo || p.nombre} onClick={() => setVer(p)}><Icono n="file-text" /> {p.nombre}</button>)
           : <span className="ck-muted">No hay plantillas {clase === 'patologica' ? 'patológicas' : 'normales'} para este estudio.</span>}</div>
         {deModalidad && <p className="px-tplnota"><Icono n="info" /> No hay plantillas para «{tipo}»; se muestran las de {modalidad}.</p>}
       </>}
-      <Modal abierto={!!ver} onCerrar={() => setVer(null)} titulo={ver?.nombre ?? ''} icono="file-text" tamano="lg"
-        pie={<><Boton variante="ghost" onClick={() => setVer(null)}>Cerrar</Boton><Boton icono="check" onClick={() => ver && void aplicar(ver)}>Aplicar plantilla</Boton></>}>
-        {ver && <div className="px-tplprev">
-          <span className={`ck-tag ck-tag--${ver.clasificacion === 'patologica' ? 'warn' : 'ok'}`}><Icono n={ver.clasificacion === 'patologica' ? 'triangle-alert' : 'circle-check'} /> {ver.clasificacion === 'patologica' ? 'Patológica' : 'Normal'}</span>
-          {SECCIONES_INFORME.filter((s) => !vacio(ver[s.k])).map((s) => <section key={s.k}><h5>{s.t}</h5><div className="px-html" dangerouslySetInnerHTML={{ __html: ver[s.k] }} /></section>)}
-        </div>}
-      </Modal>
+      {ver && <VistaPrevia titulo={ver.nombre} subtitulo={`${ver.clasificacion === 'patologica' ? 'Patológica' : 'Normal'} · así quedaría el informe con esta plantilla`} nota="Con los datos de este estudio; todavía no se aplica."
+        obtener={() => import('../pdf/archivo').then((m) => m.docVistaPrevia(estudioId, Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, ver[s.k] ?? ''])) as TextosInforme, firmante))}
+        onCerrar={() => setVer(null)} acciones={<Boton variante="primary" icono="check" onClick={() => void aplicar(ver)}>Aplicar plantilla</Boton>} />}
       {nueva && <GuardarPlantilla modalidad={modalidad} tipo={tipo} clase={clase} textos={textos()} existentes={lista} onCerrar={() => setNueva(false)}
         alGuardar={(id, cl) => { setNueva(false); setClase(cl); setMarcada(id); recargar(); }} />}
     </section>

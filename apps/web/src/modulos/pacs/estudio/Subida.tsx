@@ -3,6 +3,7 @@ import type { EstudioPacs } from '@ecovita/shared';
 import { Icono, toast } from '@/kit';
 import { subirConProgreso } from '@/lib/api';
 import { refrescar } from '../api';
+import { ZonaDrop } from './ZonaDrop';
 
 /**
  * Cargar imágenes del estudio (CKFX.Upload · RONDA 20): arrastrar o elegir varios archivos (JPG, PNG, GIF, WEBP o PDF,
@@ -10,12 +11,14 @@ import { refrescar } from '../api';
  * dos a la vez. Al terminar se avisa y la pantalla se actualiza (la primera imagen pasa el estudio a «En proceso»).
  */
 interface Item { k: number; nombre: string; bytes: number; p: number; estado: 'cola' | 'sube' | 'ok' | 'error'; error?: string; ctl: AbortController }
+const COLOR: Record<string, string> = { pdf: '#dc2626', jpg: '#0d9488', jpeg: '#0d9488', png: '#2563eb', webp: '#7c3aed', gif: '#d97706' };
+const peso = (b: number) => (b >= 1048576 ? `${(b / 1048576).toFixed(1).replace('.0', '')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const MAX = 25 * 1024 * 1024, OK = /\.(jpe?g|png|gif|webp|pdf)$/i, A_LA_VEZ = 2;
 let sec = 0;
 
 export function Subida({ e, alTerminar }: { e: EstudioPacs; alTerminar: () => void }) {
-  const [items, setItems] = useState<Item[]>([]), [sobre, setSobre] = useState(false);
-  const input = useRef<HTMLInputElement>(null), cola = useRef<{ it: Item; f: File }[]>([]), activos = useRef(0), oks = useRef(0);
+  const [items, setItems] = useState<Item[]>([]);
+  const cola = useRef<{ it: Item; f: File }[]>([]), activos = useRef(0), oks = useRef(0);
   const poner = (k: number, c: Partial<Item>) => setItems((l) => l.map((x) => (x.k === k ? { ...x, ...c } : x)));
   const siguiente = () => {
     while (activos.current < A_LA_VEZ && cola.current.length) { const t = cola.current.shift()!; activos.current++; void enviar(t.it, t.f, 0); }
@@ -48,24 +51,19 @@ export function Subida({ e, alTerminar }: { e: EstudioPacs; alTerminar: () => vo
     setItems((l) => [...l.filter((x) => x.estado === 'sube' || x.estado === 'cola'), ...nuevos]);
     siguiente();
   };
-  const soltar = (ev: React.DragEvent) => { ev.preventDefault(); setSobre(false); if (ev.dataTransfer.files.length) agregar(ev.dataTransfer.files); };
   return (
     <section className="ck-card px-sec">
       <h2 className="px-sec__t"><Icono n="image-up" /> Cargar imágenes del estudio</h2>
-      <div className={`px-drop${sobre ? ' is-sobre' : ''}`} role="button" tabIndex={0} aria-label="Subir imágenes del estudio"
-        onClick={() => input.current?.click()} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); input.current?.click(); } }}
-        onDragOver={(ev) => { ev.preventDefault(); setSobre(true); }} onDragLeave={() => setSobre(false)} onDrop={soltar}>
-        <Icono n="cloud-upload" /><b>Arrastra aquí las imágenes</b><span>o toca para elegirlas · JPG, PNG, GIF, WEBP o PDF · 25 MB c/u</span>
-        <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" hidden onChange={(ev) => { if (ev.target.files) agregar(ev.target.files); ev.target.value = ''; }} />
-      </div>
-      {items.length > 0 && <ul className="px-files">{items.map((it) => (
-        <li key={it.k} className={`px-file is-${it.estado}`}>
-          <Icono n={it.estado === 'ok' ? 'circle-check' : it.estado === 'error' ? 'circle-x' : /\.pdf$/i.test(it.nombre) ? 'file-text' : 'image'} />
-          <div><b>{it.nombre}</b><small>{it.error ?? (it.estado === 'ok' ? 'Subida' : it.estado === 'cola' ? 'En espera…' : `${Math.round(it.p * 100)} %`)}</small>
-            {(it.estado === 'sube' || it.estado === 'cola') && <span className="ck-bar"><i style={{ width: `${Math.round(it.p * 100)}%` }} /></span>}</div>
-          {(it.estado === 'sube' || it.estado === 'cola') && <button type="button" className="ck-iconbtn" aria-label={`Cancelar ${it.nombre}`} title="Cancelar"
-            onClick={() => { it.ctl.abort(); cola.current = cola.current.filter((x) => x.it.k !== it.k); poner(it.k, { estado: 'error', error: 'Cancelada' }); }}><Icono n="x" /></button>}
-        </li>))}</ul>}
+      <ZonaDrop alSoltar={agregar} titulo="Arrastra aquí las imágenes del estudio" sub="JPG, PNG, GIF, WEBP o PDF hasta 25 MB c/u" />
+      {items.length > 0 && <ul className="ckfx-fl px-mt">{items.map((it) => { const ext = (it.nombre.split('.').pop() ?? '').toLowerCase(); return (
+        <li key={it.k} className={`ckfx-fr${it.estado === 'ok' ? ' is-ok' : it.estado === 'error' ? ' is-err' : ''}`}>
+          <span className="ckfx-ft" style={{ ['--c' as string]: COLOR[ext] ?? '#64748b' }}>{ext.toUpperCase().slice(0, 4) || '—'}</span>
+          <div className="ckfx-fn"><b>{it.nombre}</b><span className="ckfx-fn__i">{it.error ?? (it.estado === 'ok' ? 'Subida' : it.estado === 'cola' ? 'En espera…' : `${Math.round(it.p * 100)} % · ${peso(it.bytes)}`)}</span>
+            {(it.estado === 'sube' || it.estado === 'cola') && <span className="ckfx-bar"><i style={{ transform: `scaleX(${it.p})` }} /></span>}</div>
+          {(it.estado === 'sube' || it.estado === 'cola') ? <button type="button" className="ckfx-x" aria-label={`Cancelar ${it.nombre}`} title="Cancelar"
+            onClick={() => { it.ctl.abort(); cola.current = cola.current.filter((x) => x.it.k !== it.k); poner(it.k, { estado: 'error', error: 'Cancelada' }); }}><Icono n="x" /></button>
+            : <Icono n={it.estado === 'ok' ? 'circle-check' : 'circle-x'} className={`pxz-est is-${it.estado}`} />}
+        </li>); })}</ul>}
       <div className="ck-kvgrid px-mt">
         <div className="ck-kv"><span>Región anatómica</span><b>{e.region || '—'}</b></div>
         <div className="ck-kv"><span>Equipo utilizado</span><b>{e.equipo || '—'}</b></div>

@@ -10,7 +10,7 @@ import type { Collage } from './useCollage';
 const ESTILOS: [Estilo, string, string, string][] = [
   ['cuadricula', 'grid-3x3', 'Cuadrícula', 'Filas y columnas parejas'], ['mosaico', 'layout-dashboard', 'Mosaico', 'Una grande y el resto alrededor, estilo Picasa'],
   ['marco', 'frame', 'Marco de mosaico', 'Una al centro y el resto alrededor'], ['pila', 'gallery-horizontal-end', 'Pila de imágenes', 'Fotos sueltas con leve giro'],
-  ['contacto', 'book-image', 'Hoja de contacto', 'Miniaturas numeradas con su pie'],
+  ['contacto', 'book-image', 'Hoja de contacto', 'Miniaturas numeradas con su pie'], ['libre', 'move', 'Layout libre', 'Mueve, redimensiona y alinea cada imagen a mano'],
 ];
 const FONDOS: [Fondo, string][] = [['blanco', 'Blanco'], ['negro', 'Negro'], ['gris', 'Gris'], ['personalizado', 'Color'], ['transparente', 'Sin fondo']];
 const Rango = ({ l, v, min, max, fn }: { l: string; v: number; min: number; max: number; fn: (n: number) => void }) => (
@@ -21,8 +21,10 @@ export function Controles({ c }: { c: Collage }) {
   return (
     <div className="pcc-ctl ck-apilado">
       <section><h4>Estilo</h4><div className="pcc-estilos" role="radiogroup" aria-label="Estilo del collage">
-        {ESTILOS.map(([k, ic, l, d]) => <button key={k} type="button" role="radio" aria-checked={r.estilo === k} className={`pcc-estilo${r.estilo === k ? ' is-on' : ''}`} title={d} onClick={() => p({ estilo: k })}>
-          <Icono n={ic} /><b>{l}</b></button>)}</div></section>
+        {ESTILOS.map(([k, ic, l, d]) => <button key={k} type="button" role="radio" aria-checked={r.estilo === k} className={`pcc-estilo${r.estilo === k ? ' is-on' : ''}`} title={d} onClick={() => (k === 'libre' ? c.entrarLibre() : p({ estilo: k, libre: null }))}>
+          <Icono n={ic} /><b>{l}</b></button>)}</div>
+        {r.estilo !== 'libre' ? <button type="button" className="ck-btn ck-btn--ghost ck-btn--sm" onClick={c.entrarLibre} title="Convierte esta disposición en un Layout libre para retocarla"><Icono n="move" /> Ajustar manualmente</button>
+          : <small className="ck-hint">Una sola hoja, hasta 16 imágenes. «Restablecer automático» vuelve al estilo de antes.</small>}</section>
       <section><h4>Hoja</h4>
         <label className="ck-field"><span className="ck-label">Formato</span><select className="ck-select" value={r.formato} onChange={(e) => p({ formato: e.target.value as Formato })}>
           {Object.entries(HOJAS).map(([k, h]) => <option key={k} value={k}>{h.l}</option>)}<option value="personalizado">Personalizado (mm)</option></select></label>
@@ -31,7 +33,7 @@ export function Controles({ c }: { c: Collage }) {
           <label className="ck-field"><span className="ck-label">Alto (mm)</span><input type="number" className="ck-input" min={50} max={600} value={r.personalizado.h_mm} onChange={(e) => p({ personalizado: { ...r.personalizado, h_mm: Math.min(600, Math.max(50, Number(e.target.value) || 50)) } })} /></label></div>}
         <Alternar etiqueta="Orientación" valor={r.orientacion} onCambiar={(v) => p({ orientacion: v as 'horizontal' | 'vertical' })}
           opciones={[{ valor: 'horizontal', etiqueta: 'Horizontal', icono: 'rectangle-horizontal' }, { valor: 'vertical', etiqueta: 'Vertical', icono: 'rectangle-vertical' }]} />
-        <small className="ck-hint">Hasta {cap} imágenes por hoja con este estilo; las demás van en otra página.</small></section>
+        {r.estilo !== 'libre' && <small className="ck-hint">Hasta {cap} imágenes por hoja con este estilo; las demás van en otra página.</small>}</section>
       <section><h4>Espacios</h4><Rango l="Entre imágenes" v={r.espaciado} min={0} max={60} fn={(n) => p({ espaciado: n })} /><Rango l="Margen de la hoja" v={r.margen} min={0} max={80} fn={(n) => p({ margen: n })} /></section>
       <section><h4>Marco de cada imagen</h4><Rango l="Borde" v={r.borde} min={0} max={30} fn={(n) => p({ borde: n })} />
         {r.borde > 0 && <label className="pcc-color"><span>Color del borde</span><input type="color" value={r.bordeColor} onChange={(e) => p({ bordeColor: e.target.value })} /></label>}

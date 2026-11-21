@@ -22,6 +22,9 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
 - [ ] IA externa opcional (Evaluación médica › «Extraer con IA», decisión de Carlos 19-nov-2026): la clave del proveedor
   (Anthropic o Gemini) va solo en el servidor; confirmar que el dominio del proveedor está permitido en la salida y que el
   interruptor queda apagado hasta que Carlos lo encienda en Configuraciones.
+- [ ] IA del informe de PACS (pacs-4c): usa la misma clave y modelo de Configuraciones › IA y APIs. Revisar `claude_modelo`
+  (el CRM traía `claude-sonnet-5`; Ecognia por defecto usa `claude-opus-5-5`), `pacs_ia_activa` y `pacs_ia_limite_diario`, y
+  probar «Verificar conexión» en PACS › ⋯ › Retención, recordatorios e IA. El chat usa búsqueda web del proveedor.
 - [ ] `WEB_RESERVA_ORIGENES` y `WEB_RESERVA_EXITO`: si la página web envía reservas.
 
 ## 2 · Comprobaciones después de configurarlo

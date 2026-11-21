@@ -17,6 +17,7 @@ import { Collages } from './Collages';
 import { Actividad, Datos } from './Lado';
 import '../pacs.css';
 import './estudio.css';
+import { EnvioHost } from '../envio/host';
 
 /**
  * Ver estudio (pacs.php?modo=ver&id=N → /pacs/:id): encabezado, flujo, visor con comparación (?cmp=), y debajo
@@ -54,6 +55,7 @@ export default function PaginaEstudio() {
         <aside className="px-ver__side ck-apilado"><Datos e={e} sol={sol} ind={ind} /><Actividad id={e.id} />
           <Boton variante="ghost" icono="arrow-left" onClick={() => history.back()}>Volver</Boton></aside>
       </div>
+      <EnvioHost />
       <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} sel={sel} setSel={setSel} />
     </div>
   );

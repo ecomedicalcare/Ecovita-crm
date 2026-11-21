@@ -12,7 +12,7 @@ import { FilasPl } from './Filas';
  * secciones con texto, subir/bajar (el orden de «Plantillas rápidas») y su menú.
  */
 export interface AccionesPl { ver: (p: PlantillaAdminPacs) => void; activar: (p: PlantillaAdminPacs) => void; papelera: (p: PlantillaAdminPacs) => void;
-  mover: (p: PlantillaAdminPacs, paso: -1 | 1) => void; clasificar: (tipo: string, cat: number) => void }
+  mover: (p: PlantillaAdminPacs, paso: -1 | 1) => void; clasificar: (tipo: string, cat: number) => void; reordenar: (visibles: number[]) => Promise<void> }
 export const CORTAS: Record<string, string> = { tecnica: 'Técnica', hallazgos: 'Hallazgos', conclusion: 'Impresión', recomendaciones: 'Recom.' };
 
 /** Menú ⋯ de una plantilla (el mismo en tarjeta y en tabla). */

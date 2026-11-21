@@ -1,0 +1,25 @@
+/* Layout libre del collage (pcc-libre del CRM). Prefijo pcl-. Acento del módulo. */
+.pcl { outline: none; }
+.pcl.is-cuadricula { background-image: linear-gradient(color-mix(in srgb, var(--ck-acc) 22%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ck-acc) 22%, transparent) 1px, transparent 1px); background-size: 2.5% 2.5%; }
+.pcl-it { position: absolute; border: 1.5px dashed color-mix(in srgb, var(--ck-acc) 45%, transparent); border-radius: 3px; cursor: move; touch-action: none; transition: border-color .15s; }
+.pcl-it.is-sel { border: 2px solid var(--ck-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ck-acc) 25%, transparent); }
+@media (hover: hover) { .pcl-it:hover { border-color: var(--ck-acc); } }
+.pcl-n { position: absolute; top: 4px; left: 4px; min-width: 1.3rem; height: 1.3rem; padding: 0 .3rem; display: grid; place-items: center; border-radius: 99px; background: var(--ck-acc); color: #fff; font-size: .66rem; font-weight: 800; pointer-events: none; opacity: .9; }
+.pcl-asa { position: absolute; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 4px; background: #fff; border: 2px solid var(--ck-acc); box-shadow: 0 2px 6px rgba(15, 23, 42, .35); touch-action: none; z-index: 2; }
+.pcl-asa--nw { left: 0; top: 0; cursor: nwse-resize; } .pcl-asa--n { left: 50%; top: 0; cursor: ns-resize; } .pcl-asa--ne { left: 100%; top: 0; cursor: nesw-resize; }
+.pcl-asa--e { left: 100%; top: 50%; cursor: ew-resize; } .pcl-asa--se { left: 100%; top: 100%; cursor: nwse-resize; } .pcl-asa--s { left: 50%; top: 100%; cursor: ns-resize; }
+.pcl-asa--sw { left: 0; top: 100%; cursor: nesw-resize; } .pcl-asa--w { left: 0; top: 50%; cursor: ew-resize; }
+@media (pointer: coarse) { .pcl-asa { width: 20px; height: 20px; margin: -10px 0 0 -10px; } }
+.pcl-guia { position: absolute; z-index: 3; pointer-events: none; background: #ec4899; }
+.pcl-guia.is-x { top: 0; bottom: 0; width: 1px; } .pcl-guia.is-y { left: 0; right: 0; height: 1px; }
+.pcl-medida { position: absolute; z-index: 4; transform: translate(-50%, 8px); padding: .2rem .5rem; border-radius: 8px; background: rgba(15, 23, 42, .85); color: #fff; font-size: .68rem; font-weight: 700; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.pcl-barra { gap: .25rem; }
+.pcl-barra .pcc-b:disabled { opacity: .38; cursor: default; }
+.pcl-sep { width: 1px; align-self: stretch; margin: .2rem .15rem; background: var(--ck-line); }
+.pcl-auto { margin-left: auto; }
+.pcl-nums { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; flex: 1 1 100%; font-size: .72rem; color: var(--ck-muted); }
+.pcl-num { display: inline-flex; align-items: center; gap: .25rem; } .pcl-num .ck-input { width: 4.6rem; min-height: 2rem; padding: .2rem .4rem; font-size: .78rem; text-align: right; font-variant-numeric: tabular-nums; }
+.pcl-gira-h { transform: scaleX(-1); } .pcl-gira-v { transform: scaleY(-1); } .pcl-gira-r { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .pcl-it { transition: none; } }
+html.pcl-agarra, html.pcl-agarra * { -webkit-user-select: none !important; user-select: none !important; }
+.pcl, .pcl * { -webkit-user-select: none; user-select: none; }

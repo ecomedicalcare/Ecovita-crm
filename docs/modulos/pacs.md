@@ -98,8 +98,8 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Lateral: imágenes (ampliar con flechas, abrir visor en ventana con Alt+V, imprimir collage sin membrete), notas del estudio, versiones firmadas con su motivo y vista de cada una
 - [x] Todos los «Crear / Continuar informe» de la lista, vista rápida, historia y visor abren esta página (ya no el CRM)
 - [x] Vista previa del PDF antes de firmar, Imprimir y Descargar (pacs-3b)
-- [ ] «Al firmar, enviar por correo al paciente» (va con los envíos, pacs-4)
-- [ ] IA: Sugerir con IA y Chat con IA (pacs-4)
+- [x] «Al firmar, enviar» al paciente (pacs-4a)
+- [x] IA: Sugerir con IA y Chat con IA (pacs-4c)
 
 ### pacs-3b · PDF y verificación pública — ✅ hecho (21-nov-2026)
 - [x] PDF igual al mPDF (`pdf/documento.ts`): membrete (logo, clínica, RNC, teléfonos, correo, web, dirección; N.° de estudio, fecha y estado), «INFORME», aviso de borrador/corrección, datos del paciente en 3 líneas (seguro y póliza de la historia clínica, edad a la fecha del estudio, modalidad, estudio, prioridad/URGENTE, solicitante) con la vigencia, indicación clínica, secciones numeradas (Recomendaciones solo si hay), firma (`pacs_pdf_firma`, tamaño `firma_medico_*_mm`), sello médico/institucional/ambos (`pacs_pdf_sello_tipo`, `pacs_pdf_sello_mm`; 32 mm máx. con los dos), QR de verificación generado dentro del documento; pie con centro, número, paciente, «Confidencial» y «Página X de Y»; marca BORRADOR / EN CORRECCIÓN / VISTA PREVIA; carta con los márgenes del CRM; títulos que no quedan solos al pie
@@ -120,11 +120,51 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Editor como **página** (`/pacs/plantillas/:id`, `/nueva?modalidad&tipo`, `?dup=`): nombre, modalidad, tipo del catálogo u «Otro (escribir)», clasificación, activa, las 4 secciones con el mismo editor del informe, Vista previa (documento con paciente de ejemplo), Cancelar con aviso de cambios, Ctrl+S
 - [x] «Administrar» del informe y «Plantillas de informe» de la lista ya abren esta pantalla (no el CRM)
 
-### pacs-4 · Envíos, retención e IA
-- [ ] `enviar_informe`, `enviar_informe_lote` (correo con PDF, plantilla `pacs_informe_email_*`), WhatsApp, `generar_zip_pacs`
-- [ ] Retención: `purga_vista_previa`, `purga_ejecutar`, `purga_auto` (claves `pacs_purga_*`)
-- [ ] IA: sugerir borrador, chat, `listar_modelos_ia`, `verificar_ia`, `guardar_config_ia`, límite diario
-- [ ] Recordatorios (`cron-recordatorios-pacs.php`) y herramientas de Eco (`datos-pacs.php`)
+### Ajustes de plantillas (pedido de Carlos, 21-nov-2026) — ✅
+- [x] Vista Tarjetas **igual al CRM**: cuadrícula de 12 por página (sin contenedores por tipo) en el orden de «Plantillas rápidas», que se cambia **arrastrando** la tarjeta (clon que se inclina, hueco, resorte y destello; mantener presionada en táctil; Alt + flechas; «Mover al inicio / al final» en ⋮). Se quitaron las flechas subir/bajar
+- [x] Barra de categorías con conteo y **Clasificar estudios** como en el CRM: tablero con una columna por categoría; los tipos de estudio se **arrastran** de una a otra (o «Mover a…»); crear, renombrar, cambiar color y eliminar ahí mismo
+- [x] Filtro Todas / Normal / Patológica con conteo, fijo (ya no se encoge al elegir) y con la píldora que se desliza; tipo de estudio agrupado por categoría
+- [x] Tras publicar una versión nueva, una pestaña abierta ya no falla al abrir la vista previa («Failed to fetch dynamically imported module»): se recarga una vez sola
+
+### pacs-2c · Layout libre del collage — ✅ hecho (21-nov-2026)
+- [x] Estilo **Layout libre** y «Ajustar manualmente» desde cualquier estilo: se entra con la disposición que se ve (nada se mueve); «Restablecer automático» vuelve al estilo de antes. Una sola hoja, hasta 16 imágenes
+- [x] Mover arrastrando (varias con Mayús + clic), **8 asas** para el tamaño con la proporción bloqueada; «Proporción libre» recorta y nunca estira
+- [x] **Guías inteligentes** (bordes y centros de la hoja y de las demás imágenes) y **cuadrícula** (G); posición y tamaño en **mm** al arrastrar y editables en la barra
+- [x] Alinear (con una, respecto a la hoja; con varias, entre ellas), distribuir (3 o más), igualar tamaño, traer al frente / enviar atrás
+- [x] Deshacer / rehacer (50 pasos, Ctrl+Z / Ctrl+Mayús+Z), flechas 1 % (Mayús 5 %), Supr quita, Esc suelta
+- [x] Los recuadros se guardan en fracciones de la hoja (receta `libre`): sirve para la vista previa, la lámina a calidad nativa y otro tamaño u orientación de hoja; los collages libres del CRM se abren tal cual
+
+### Ajustes del visor y del informe (pedido de Carlos, 21-nov-2026) — ✅
+- [x] «Cargar imágenes» con el efecto del CRM (abanico de tarjetas que se abre al pasar y al arrastrar, flechas, lista de archivos con su tipo y barra de avance) y, nuevo, los archivos **caen** en la zona al soltarlos
+- [x] Botón «Ver informe» legible al pasar el mouse en modo oscuro (regla global de enlaces que pintaba los botones-enlace; corregido en todo el CRM)
+- [x] Ficha de modalidad (ECO, RX…) con la **gota líquida** del CRM; también en Certificados y Vademécum
+- [x] Plantillas rápidas del informe: Normal en verde y Patológica en ámbar con su conteo; la vista previa es el **documento del informe** (como el PDF) con los datos del estudio y «Aplicar plantilla»
+
+### pacs-4a · Envíos y ZIP — ✅ hecho (21-nov-2026)
+- [x] **Enviar al paciente** desde el visor, el informe (firmado), la lista (menú y vista rápida) y la historia: correo y WhatsApp del paciente **siempre precargados** (pedido de Carlos; el CRM los dejaba vacíos desde la lista)
+- [x] **Todos los estudios firmados del mismo día** del paciente, ya marcados, en **un solo correo** (pedido de Carlos), cada uno con su PDF (el mismo que se descarga)
+- [x] **Collages adjuntos tal cual se guardaron** (calidad nativa, byte a byte); si todo pasa de 20 MB, van por el enlace de verificación del correo
+- [x] Canal Correo / WhatsApp / Ambos; WhatsApp con el enlace de verificación (API WATI o se abre WhatsApp con el mensaje listo), sin datos clínicos
+- [x] Asunto y mensaje de la plantilla `pacs_informe_email_subject/_template` (variables {nombre}, {apellido}, {numero_estudio}, {tipo_estudio}, {modalidad}, {centro}), editables; plural automático con varios estudios
+- [x] Aviso si ya se había enviado; cada envío queda en `pacs.entregas` y el estudio pasa a «entregado» con su fecha
+- [x] **Envío por lote** desde la selección: se agrupa por paciente (un correo por paciente con todos sus informes), se ve quién no tiene correo y los no firmados se omiten; avance y resumen
+- [x] **ZIP** con los PDF de los informes firmados de la selección (máx. 50), con bitácora
+- [x] «Al firmar, enviar» en la barra del informe: al firmar se abre el envío con todo cargado
+
+### pacs-4b · Retención y recordatorios — ✅ hecho (21-nov-2026)
+- [x] Retención (claves `pacs_purga_*`): vista previa **en vivo** (cuántos entrarían, por año y los más viejos), contar desde la firma o el estudio, cancelados / sin informe / proteger el último, lote; estudios a la **papelera** (`deleted_at`, se restauran); nunca urgentes abiertos ni en proceso
+- [x] «Mover un lote ahora» (pide `puede_eliminar_pacs`) y automática una vez al día al abrir PACS (`purga_auto`, día marcado de forma atómica)
+- [x] Recordatorio diario de estudios sin informe (`cron-recordatorios-pacs.php`) al correo del administrador, urgentes primero; en la tarea programada `/api/cron/agenda`; apagado hasta el corte (`ecognia_envios_automaticos`); «Enviar uno ahora (prueba)»
+- [x] Modal «Retención, recordatorios e IA» en el menú ⋯ de la lista (`puede_cfg_pacs`)
+
+### pacs-4c · Asistente de IA del informe — ✅ hecho (21-nov-2026)
+- [x] **Sugerir con IA** (`pacs-ai.php` modo sugerir): borrador de las 4 secciones con el tipo de estudio, modalidad, región, indicación, edad, sexo y lo ya escrito; se revisa en un modal y se usa por sección o «Usar todo» (avisa si reemplaza lo escrito)
+- [x] **Chat con IA** (modo chat): conversación guardada por estudio (`pacs.ia_mensajes`), búsqueda web cuando aporta, ideas rápidas, «Nueva conversación» (a la papelera), cada respuesta se pasa a una sección (agregar o reemplazar; completa o solo lo seleccionado) o se copia
+- [x] Proveedor, clave y modelo de Configuraciones › IA y APIs (`ia_proveedor`, `anthropic_api_key`, `gemini_api_key`, `claude_modelo`, `gemini_modelo`; los mismos de Evaluación médica). Claude con el SDK oficial (salida JSON con esquema), Gemini por REST
+- [x] Interruptor `pacs_ia_activa` y tope diario `pacs_ia_limite_diario` por médico (contado en la bitácora: cerrar sesión no lo reinicia), con «N de 20 consultas hoy»; `verificar_ia` = «Verificar conexión» en la pestaña Asistente IA
+- [x] Errores del proveedor traducidos (saldo, cuota, saturado, clave) como `pacsTraducirErrorIA`
+- [ ] `listar_modelos_ia` y `guardar_config_ia` (clave y modelo): van con **Configuraciones › IA y APIs** (se comparten con Evaluación médica y Eco)
+- [ ] Herramientas de Eco (`datos-pacs.php`): con el Asistente IA (Eco), al final según `docs/plan-asistente-ia.md`
 
 ### Diseño
 - [ ] Celular · [ ] Tablet · [ ] Escritorio · [ ] Claro · [ ] Oscuro
@@ -133,6 +173,9 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, modales y paneles del kit; acento del módulo.
 
 ## Errores del CRM corregidos (pedido de Carlos: analizar y corregir, no replicar)
+- **IA (privacidad)**: la IA nunca recibe el nombre, la cédula ni las imágenes del paciente; solo edad, sexo y datos del estudio.
+- **IA (formato)**: el CRM pedía «solo JSON» por instrucción y fallaba a veces con Claude; ahora la salida va con esquema JSON. El chat limita el historial enviado a los últimos 40 mensajes.
+- **IA (limpiar chat)**: el CRM borraba la conversación sin vuelta atrás; ahora va a la papelera y queda en la bitácora.
 - **Reabrir** volvía a «completado» todo estudio sin informe, aunque nunca tuvo imágenes: ahora vuelve a informado / completado / solicitado según lo que tiene.
 - **Número del estudio**: podía repetirse con dos personas a la vez; ahora se reserva con candado (`estudio/numero.ts`, también para los de la Agenda).
 - **Búsqueda** armada con el texto en el SQL: ahora con parámetros, sin tildes ni mayúsculas, y encuentra por pasaporte.
@@ -161,6 +204,9 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - **Orden de plantillas**: era global por modalidad (arrastrar la tarjeta 3 contra la 40 no tenía efecto en el informe, que filtra por tipo). Ahora se ordena dentro del tipo de estudio.
 - **Arrastrar con el mouse** para ordenar y clasificar no servía en tablet ni celular: ahora Subir/Bajar y un selector de categoría por estudio.
 - **Editor de plantilla** en un modal con 4 editores apretados: ahora página con la hoja del PDF y barra fija; la vista previa ya no depende de mPDF.
+- **Correo del paciente** vacío al enviar desde la lista: ahora siempre precargado (y el teléfono).
+- **Collage adjunto** salía como PDF re-rasterizado: ahora va el archivo original, a su resolución.
+- **Envío por lote** mandaba un correo por estudio: ahora uno por paciente con todos sus informes.
 - **Categorías**: el CRM no impedía repetir un nombre con otras mayúsculas; ahora sí.
 - **Verificación**: la IP del límite ya no sale de cabeceras que escribe el visitante (usa la de la conexión); las imágenes y el PDF se entregan por la API comprobando que el archivo sea de ese estudio.
 

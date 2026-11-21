@@ -96,3 +96,4 @@
 .px-pv__nota { display: inline-flex; align-items: center; gap: .35rem; margin-right: auto; font-size: .8rem; }
 @media (max-width: 760px) { .px-pv__nota { display: none; } .px-pv { height: 66vh; } }
 @media (prefers-reduced-motion: reduce) { .px-pv__spin { animation-duration: 2s; } }
+.pxp-seg.px-tplclas { justify-self: start; align-self: flex-start; width: auto; min-width: min(100%, 19rem); margin-bottom: .7rem; }

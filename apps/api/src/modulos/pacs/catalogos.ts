@@ -20,7 +20,7 @@ export async function opciones(q: Quien): Promise<OpcionesPacs> {
   }
   return {
     perm: { crear: puede(q, 'puede_crear_pacs'), editar: puede(q, 'puede_editar_pacs'), informar: puede(q, 'puede_informar_pacs'),
-      eliminar: puede(q, 'puede_eliminar_pacs'), config: puede(q, 'puede_configurar_sistema'), papelera: puede(q, 'puede_ver_papelera') },
+      eliminar: puede(q, 'puede_eliminar_pacs'), config: puede(q, 'puede_cfg_pacs'), papelera: puede(q, 'puede_ver_papelera') },
     medicos, vistaDefecto: (await cfgTexto('pacs_lista_vista', 'paciente')) === 'estudio' ? 'estudio' : 'paciente', vigenciaMeses: await vigenciaMeses(), tipos,
   };
 }

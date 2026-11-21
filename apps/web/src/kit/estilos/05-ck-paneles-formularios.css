@@ -138,10 +138,11 @@
 .swal2-container { z-index: 10100 !important; }   /* por encima del panel lateral (9650) y del modal (9700) */
 
 /* Alternar (.ck-alt): 2–3 opciones en una pastilla compacta con indicador deslizante (ver kit/Alternar.tsx) */
-.ck-alt { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ck-muted) 10%, transparent); isolation: isolate; max-width: 100%; }
-.ck-alt__ind { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; border-radius: 999px; background: var(--ck-card); box-shadow: 0 2px 8px -3px rgba(15, 23, 42, .3), 0 0 0 1px color-mix(in srgb, var(--ck-acc) 18%, transparent); transition: transform .35s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)), width .35s var(--ck-ease); }
-.ck-alt button { display: inline-flex; align-items: center; gap: .4rem; padding: .48rem .95rem; border: 0; border-radius: 999px; background: none; color: var(--ck-muted); font: inherit; font-weight: 700; font-size: .8rem; line-height: 1; white-space: nowrap; cursor: pointer; transition: color .2s; }
-.ck-alt button.is-active { color: var(--ck-acc); }
+.ck-alt { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 12px; background: var(--ck-soft); border: 1px solid var(--ck-line); box-shadow: var(--ck-hi); isolation: isolate; max-width: 100%; }
+/* Estilo del selector «Por paciente | Por estudio» del CRM (pedido de Carlos 21-nov-2026): la opción elegida se llena con el acento */
+.ck-alt__ind { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; border-radius: 9px; background: var(--ck-acc); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--ck-acc) 70%, transparent); transition: transform .35s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)), width .35s var(--ck-ease); }
+.ck-alt button { display: inline-flex; align-items: center; gap: .35rem; min-height: 32px; padding: 0 .75rem; border: 0; border-radius: 9px; background: none; color: var(--ck-muted); font: inherit; font-weight: 700; font-size: .78rem; line-height: 1; white-space: nowrap; cursor: pointer; transition: color .16s var(--ck-ease); }
+.ck-alt button.is-active { color: #fff; }
 .ck-alt button:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 1px; }
 .ck-alt button:active { transform: scale(.97); }
 @media (hover: hover) and (pointer: fine) { .ck-alt button:not(.is-active):hover { color: var(--ck-text); } }

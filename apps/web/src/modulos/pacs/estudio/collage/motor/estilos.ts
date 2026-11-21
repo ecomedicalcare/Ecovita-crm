@@ -1,6 +1,7 @@
 import type { Disposicion, Item, Receta, Rect } from './tipos';
 import { azar, contener, marco, mejorCuadricula, rectsCuadricula } from './geometria';
 import { rectsMosaico } from './mosaico';
+import { disponerLibre } from './libre';
 
 /**
  * Disposición de cada estilo (Picasa): Cuadrícula, Mosaico, Marco de mosaico (la principal al centro y las demás en
@@ -65,6 +66,7 @@ export function disponer(e: Entrada): Disposicion {
     case 'marco': return { items: normal(ids, ars, rectsMarco(ars, caja, gap), cubrir) };
     case 'pila': return pila(e);
     case 'contacto': return contacto(e, caja);
+    case 'libre': return disponerLibre(r, ids, ars, W, H);
     default: return { items: normal(ids, ars, rectsCuadricula(ars, caja, gap, cubrir), cubrir) };
   }
 }

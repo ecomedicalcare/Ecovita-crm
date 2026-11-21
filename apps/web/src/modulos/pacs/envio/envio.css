@@ -1,0 +1,19 @@
+/* Enviar al paciente y envío por lote */
+.pxe__dest { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .8rem; }
+.pxe__est { display: grid; gap: .4rem; margin: 0; padding: 0; border: 0; }
+.pxe__est legend { margin-bottom: .35rem; }
+.pxe__fila { display: flex; align-items: center; gap: .6rem; padding: .55rem .7rem; border: 1px solid var(--ck-line); border-radius: 12px; cursor: pointer; }
+.pxe__fila.is-on { border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-card)); }
+.pxe__fila input { width: 1.05rem; height: 1.05rem; accent-color: var(--ck-acc); flex-shrink: 0; }
+.pxe__t { display: grid; gap: .1rem; min-width: 0; flex: 1; } .pxe__t small { color: var(--ck-muted); font-size: .76rem; }
+.pxe__msj summary { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; font-weight: 700; font-size: .86rem; color: var(--ck-acc); }
+.pxe__msj[open] summary { margin-bottom: .6rem; } .pxe__msj .ck-field { margin-bottom: .6rem; }
+.pxe-paso { display: inline-flex; align-items: center; gap: .45rem; margin-right: auto; font-size: .82rem; }
+.pxe__resumen { margin: 0; font-size: .88rem; }
+.pxe__pacs, .pxe__res { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; max-height: 46vh; overflow: auto; scrollbar-width: thin; }
+.pxe__pacs li { display: flex; justify-content: space-between; gap: .6rem; padding: .45rem .6rem; border-radius: 10px; background: var(--ck-soft); font-size: .84rem; }
+.pxe__pacs li > span { display: grid; min-width: 0; } .pxe__pacs small { color: var(--ck-muted); overflow-wrap: anywhere; }
+.pxe__pacs li.is-off { opacity: .55; }
+.pxe__res li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1rem .5rem; padding: .45rem .6rem; border-radius: 10px; background: var(--ck-soft); font-size: .84rem; }
+.pxe__res li small { grid-column: 2; color: var(--ck-muted); }
+.pxe__res li.is-ok svg { color: var(--ck-ok, #059669); } .pxe__res li.is-err svg { color: var(--ck-danger, #dc2626); }
