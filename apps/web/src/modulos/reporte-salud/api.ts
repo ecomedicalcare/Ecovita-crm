@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 const B = '/api/reporte-salud/';
 export interface EmpresaRs { id: number; nombre: string; plantilla: number | null }
 export interface OpcionesRs {
-  empresas: { id: number; nombre: string }[]; umbrales: UmbralesRs;
+  empresas: { id: number; nombre: string }[]; medicos: { id: number; nombre: string; sexo: string }[]; umbrales: UmbralesRs;
   perm: { pdf: boolean; empresas: boolean; evaluaciones: boolean; umbrales: boolean; correo: boolean };
 }
 export interface RespDatosRs { datos: DatosRs; empresa: EmpresaRs | null }
@@ -23,11 +23,30 @@ export const datos = (k: string) => api<RespDatosRs>(k);
 export const claveLista = (f: FiltrosRs, page: number, q: string, clas: string) => `${B}lista?${qsRs(f, { page: page > 1 ? page : 0, q, clas })}`;
 export const lista = (k: string) => api<PaginaRs>(k);
 export interface CentroRs { nombre: string; rnc: string; telefono: string; direccion: string; email: string; logo: string | null }
-export type DatosPdfRs = RespDatosRs & { filas: FilaRs[]; centro: CentroRs; filtro: string };
-export const datosPdf = (f: FiltrosRs) => api<DatosPdfRs>(`${B}pdf?${qsRs(f)}`, { cache: 'no-store' });
+export interface MedicoFirmaRs { nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null; sello_forma: string }
+export interface EmisionRs { id: number; codigo: string; token: string; fecha: string; medico: MedicoFirmaRs | null }
+export type DatosPdfRs = RespDatosRs & { filas: FilaRs[]; centro: CentroRs; filtro: string; pesos: UmbralesRs['pesos']; recomendaciones: string[] | null; emision: EmisionRs | null };
+/** Datos del PDF: el de trabajo (filtro actual) o el de un reporte emitido (`emitido`, con sus filtros y recomendaciones guardados). */
+export const datosPdf = (f: FiltrosRs, emitido = 0) => api<DatosPdfRs>(`${B}pdf?${emitido ? `emitido=${emitido}` : qsRs(f)}`, { cache: 'no-store' });
+export interface EmitidoRs { id: number; codigo: string; modo: string; fecha: string; total: number; indice: { valor: number; nivel: string } | null; anulado: boolean; empresa: string | null; medico: string }
+export const claveEmitidos = (empresa: number) => `${B}emitidos${empresa ? `?empresa=${empresa}` : ''}`;
+export const emitidos = (k: string) => api<EmitidoRs[]>(k);
+const post = <T>(accion: string, cuerpo: unknown) => api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) });
+export const emitir = (filtros: FiltrosRs, medico_id: number, recomendaciones: string[]) => post<{ id: number; codigo: string; mensaje: string }>('emitir', { filtros, medico_id, recomendaciones });
+export const anular = (id: number, motivo: string) => post<{ mensaje: string }>('anular', { id, motivo });
+export const urlValidarRs = (t: string) => `${location.origin}/validar/reporte-salud?token=${t}`;
 
 /** Rutas de Ecognia que abre el reporte. */
 export const rutas = { evaluacion: (id: number) => `/evaluacion_medica/${id}`, empresa: (id: number) => `/empresas/${id}`, empresas: '/empresas' };
 
 /** Umbrales y pesos del reporte (M2): solo quien configura Evaluación médica. */
 export const guardarUmbrales = (u: UmbralesRs) => api<{ umbrales: UmbralesRs; mensaje: string }>(`${B}umbrales`, { method: 'POST', body: JSON.stringify({ umbrales: u }) });
+
+/** Enviar a la empresa (M10): el contexto (correos, plantillas, variables) y el envío con el PDF emitido adjunto. */
+export interface PlantillaRs { id: number; nombre: string; asunto: string; cuerpo: string; reporte: boolean; predeterminada: boolean }
+export interface ContextoEnvioRs { codigo: string; empresa: string; email: string; email_rrhh: string; vars: Record<string, string>; plantillas: PlantillaRs[]; admin_email: string }
+export const contextoEnvio = (id: number) => api<ContextoEnvioRs>(`${B}envio?id=${id}`, { cache: 'no-store' });
+export const enviar = (c: { id: number; para: string; plantilla_id: number; asunto: string; cuerpo: string; copia_admin: boolean; guardar_email: boolean; adjunto: { b64: string; nombre: string } }) =>
+  post<{ mensaje: string }>('enviar', c);
+/** Excel del listado (M9): las filas del filtro; la API lo anota en la bitácora. */
+export const datosExcel = (f: FiltrosRs) => api<{ filas: FilaRs[]; empresa: EmpresaRs | null; centro: string; filtro: string }>(`${B}excel?${qsRs(f)}`, { cache: 'no-store' });

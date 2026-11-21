@@ -110,3 +110,12 @@
 .rs-ocultos { display: flex; gap: .4rem; align-items: flex-start; margin: .6rem 0 0; }
 .rs-rec__editar { margin-top: .5rem; }
 @media (max-width: 420px) { .rs-modo .ck-alt { display: flex; width: 100%; } .rs-modo .ck-alt button { flex: 1 1 0; justify-content: center; } }
+/* Reportes emitidos, emitir y enviar */
+.rs-emitidos .ck-fila { --cols: minmax(10rem, 1.2fr) minmax(0, 1.3fr) 5.5rem minmax(7rem, .9fr) minmax(0, 1fr) 7.5rem; }
+.rs-emitidos .ck-fila > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.rs-emitidos .ck-fila.is-anulado { opacity: .6; }
+.rs-emitidos .ck-fila__acts { flex-direction: row !important; justify-content: flex-end; gap: .3rem; }
+.rs-emitir__recs { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.rs-emitir__recs li { display: flex; gap: .4rem; align-items: flex-start; }
+.rs-emitir__recs .ck-textarea { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 720px) { .rs-emitidos .ck-fila { --cols: minmax(0, 1fr) auto; } .rs-emitidos .ck-fila > span:nth-child(n+3):not(.ck-fila__acts) { display: none; } }

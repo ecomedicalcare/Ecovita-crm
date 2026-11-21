@@ -26,10 +26,16 @@ function imagen(cfg: ReturnType<ReturnType<typeof graficasRs>[number]['cfg']>): 
   } finally { cv.remove(); }
 }
 
-export async function descargarPdfRs(f: FiltrosRs): Promise<void> {
-  const r = await datosPdf(f);
+/** Los bytes del PDF y su nombre (para descargarlo o adjuntarlo al correo). `emitido`: el de un reporte emitido. */
+export async function bytesPdfRs(f: FiltrosRs, emitido = 0): Promise<{ bytes: Uint8Array; nombre: string }> {
+  const r = await datosPdf(f, emitido);
   const graficas = graficasRs(r.datos).map((g) => ({ titulo: g.titulo, img: imagen(g.cfg('#475569', 'rgba(100,116,139,.18)', false)) }));
   const bytes = await htmlABytes(documentoRs(r, graficas), CARTA[0], CARTA[1], undefined, paginar);
-  const nombre = (r.empresa?.nombre ?? 'todas-las-empresas').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
-  guardar(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), `reporte-salud-${nombre}-${new Date().toISOString().slice(0, 10)}.pdf`);
+  const base = (r.empresa?.nombre ?? 'todas-las-empresas').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+  return { bytes, nombre: `${r.emision ? `${r.emision.codigo}-` : 'reporte-salud-'}${base}-${new Date().toISOString().slice(0, 10)}.pdf` };
+}
+
+export async function descargarPdfRs(f: FiltrosRs, emitido = 0): Promise<void> {
+  const { bytes, nombre } = await bytesPdfRs(f, emitido);
+  guardar(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), nombre);
 }

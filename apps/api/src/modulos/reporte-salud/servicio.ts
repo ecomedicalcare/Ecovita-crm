@@ -3,7 +3,7 @@ import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
-import { cfgBool, cfgTexto } from '../acceso/config';
+import { cfg, cfgBool, cfgTexto } from '../acceso/config';
 import { comoDataUri } from '../docmed/archivo';
 import { evaluacionesRs } from './consulta';
 import { medicosRs } from './emision';
@@ -21,7 +21,9 @@ const TTL = 60_000, POR = 25;
 
 /** Umbrales y pesos configurables (M2), con los de fábrica si no se guardaron. */
 export async function umbralesRs(): Promise<UmbralesRs> {
-  try { return limpiarUmbralesRs(JSON.parse(await cfgTexto('rs_umbrales', '{}'))); } catch { return limpiarUmbralesRs({}); }
+  // tipo «json» en sistema.configuracion: cfg() ya lo devuelve como objeto (cfgTexto lo volvía «[object Object]»)
+  const v = await cfg('rs_umbrales', {});
+  try { return limpiarUmbralesRs(typeof v === 'string' ? JSON.parse(v) : v); } catch { return limpiarUmbralesRs({}); }
 }
 
 /** Se llama al firmar, reabrir o borrar evaluaciones: el reporte se recalcula en la próxima consulta. */
@@ -97,4 +99,13 @@ export async function pdfRs(q: Quien, f: FiltrosRs, p: Peticion, em?: { recomend
   };
   const u = await umbralesRs();
   return { datos: c.datos, filas: c.filas, empresa: c.empresa, centro, filtro, pesos: u.pesos, recomendaciones: em?.recomendaciones ?? null, emision: em?.emision ?? null };
+}
+
+/** Excel del listado (M9): las filas del filtro (en modo empresa, anonimizadas); la exportación queda en la bitácora. */
+export async function excelRs(q: Quien, f: FiltrosRs, p: Peticion) {
+  if (!tienePermiso(q.claims.permisos, q.claims.rol, 'puede_descargar_reporte_salud')) throw new HttpError(403, 'No tienes permiso para exportar el reporte de salud.', 'sin_permiso');
+  const c = await calcular(f);
+  await registrarLog(q.uid, 'exportar_excel', 'reporte_salud', `Excel del Reporte de salud: ${c.filas.length} fila(s) · ${f.modo} · empresa ${c.empresa?.nombre ?? 'todas'}`, p, { referencia: f.empresa || undefined });
+  const filtro = [c.empresa?.nombre ?? 'Todas las empresas', f.desde || f.hasta ? `${f.desde || '…'} – ${f.hasta || 'hoy'}` : 'todo el período', f.modo === 'empresa' ? 'para la empresa' : 'interno'].join(' · ');
+  return { filas: c.filas, empresa: c.empresa, centro: await cfgTexto('clinic_name', 'ECOMEDICC'), filtro };
 }
