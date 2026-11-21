@@ -25,12 +25,12 @@ function Fila({ c, n, cambio }: { c: Partial<CategoriaPacs>; n: number; cambio: 
     try { const x = await api.enviar('eliminar_categoria', { id: c.id }); toast('ok', x.msg ?? 'Eliminada'); cambio(); } catch (e) { error(e); }
   };
   return (
-    <li className={`pl-catfila${nueva ? ' is-nueva' : ''}`} style={{ ['--cc' as string]: color }}>
-      <div className="pl-catfila__col" role="group" aria-label="Color">{COLORES.map((x) => <button key={x} type="button" className={`pl-colbtn${x === color ? ' is-on' : ''}`}
+    <li className={`pxp-catfila${nueva ? ' is-nueva' : ''}`} style={{ ['--cc' as string]: color }}>
+      <div className="pxp-catfila__col" role="group" aria-label="Color">{COLORES.map((x) => <button key={x} type="button" className={`pxp-colbtn${x === color ? ' is-on' : ''}`}
         style={{ ['--cc' as string]: x }} aria-label={`Color ${x}`} aria-pressed={x === color} onClick={() => setColor(x)} />)}</div>
       <input className="ck-input" maxLength={60} value={nombre} placeholder={nueva ? 'Nueva categoría (ej.: Doppler)' : ''} aria-label="Nombre de la categoría"
         onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && cambiado) void guardar(); }} />
-      {!nueva && <span className="pl-catfila__n" title="Tipos de estudio en esta categoría">{n}</span>}
+      {!nueva && <span className="pxp-catfila__n" title="Tipos de estudio en esta categoría">{n}</span>}
       <Boton variante={nueva ? 'primary' : 'soft'} tamano="sm" icono={nueva ? 'plus' : 'check'} disabled={!cambiado} ocupado={ocupado} onClick={() => void guardar()}>{nueva ? 'Crear' : 'Guardar'}</Boton>
       {!nueva && <button type="button" className="ck-iconbtn ck-iconbtn--danger" aria-label={`Eliminar ${c.nombre}`} onClick={() => void eliminar()}><Icono n="trash-2" /></button>}
     </li>
@@ -42,11 +42,11 @@ export function Categorias({ d, modalidad, onCerrar, cambio }: P) {
   return (
     <Modal abierto onCerrar={onCerrar} titulo={`Categorías de ${modalidad}`} subtitulo="Agrupan los tipos de estudio (ej.: Sonografías de rutina, Doppler). La categoría de cada estudio se elige en su grupo de la lista."
       icono="folder-tree" pie={<Boton onClick={onCerrar}>Listo</Boton>}>
-      <ul className="pl-cats">
+      <ul className="pxp-cats">
         {cats.map((c) => <Fila key={`${c.id}-${c.nombre}-${c.color}`} c={c} n={usos.filter((x) => x === c.id).length} cambio={cambio} />)}
         <Fila key={`nueva-${cats.length}`} c={{ modalidad, color: COLORES[cats.length % COLORES.length] }} n={0} cambio={cambio} />
       </ul>
-      {!cats.length && <p className="ck-muted pl-cats__vacio">Todavía no hay categorías en esta modalidad.</p>}
+      {!cats.length && <p className="ck-muted pxp-cats__vacio">Todavía no hay categorías en esta modalidad.</p>}
     </Modal>
   );
 }

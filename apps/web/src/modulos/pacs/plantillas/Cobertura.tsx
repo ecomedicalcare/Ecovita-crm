@@ -15,25 +15,25 @@ export function Cobertura({ d, modalidad, tipos, cats }: { d: DatosPlantillasPac
   const grupos = [...cats.map((c) => ({ n: c.nombre, col: c.color, l: sin.filter((t) => catDe(d, modalidad, t) === c.id) })),
     { n: cats.length ? 'Sin categoría' : '', col: '#64748b', l: sin.filter((t) => !cats.some((c) => c.id === catDe(d, modalidad, t))) }].filter((g) => g.l.length);
   return (
-    <section className="ck-card pl-cov">
-      <h2 className="pl-side__t"><Icono n="radar" /> Cobertura del catálogo</h2>
-      <div className="pl-cov__head">
-        <span className="ck-ring pl-cov__ring" style={{ ['--ck-p' as string]: pct, ['--c' as string]: tono }}><b>{pct}%</b></span>
+    <section className="ck-card pxp-cov">
+      <h2 className="pxp-side__t"><Icono n="radar" /> Cobertura del catálogo</h2>
+      <div className="pxp-cov__head">
+        <span className="ck-ring pxp-cov__ring" style={{ ['--ck-p' as string]: pct, ['--c' as string]: tono }}><b>{pct}%</b></span>
         <div><b>{con.length} de {tipos.length}</b><small>tipos de estudio con plantilla activa</small></div>
       </div>
-      <p className="pl-cov__sub">{!tipos.length ? 'El catálogo de esta modalidad está vacío (módulo Ítems).' : sin.length ? `Sin plantilla activa (${sin.length}):` : 'Todos los tipos del catálogo tienen al menos una plantilla activa.'}</p>
-      <div className="pl-cov__list">{grupos.map((g) => <div key={g.n || 'todos'} className="pl-covgrp" style={{ ['--cc' as string]: g.col }}>
-        {g.n && <p className="pl-covgrp__t"><i className="pl-cat__dot" /> {g.n} <b>{g.l.length}</b></p>}
-        <div className="pl-covgrp__l">{g.l.slice(0, 8).map((t) => <Link key={t} className="pl-covchip" to={api.rutas.plantilla('nueva', { modalidad, tipo: t })} title={`Crear plantilla para ${t}`}><Icono n="plus" /> {t}</Link>)}
-          {g.l.length > 8 && <span className="ck-muted pl-covmore">y {g.l.length - 8} más…</span>}</div></div>)}</div>
+      <p className="pxp-cov__sub">{!tipos.length ? 'El catálogo de esta modalidad está vacío (módulo Ítems).' : sin.length ? `Sin plantilla activa (${sin.length}):` : 'Todos los tipos del catálogo tienen al menos una plantilla activa.'}</p>
+      <div className="pxp-cov__list">{grupos.map((g) => <div key={g.n || 'todos'} className="pxp-covgrp" style={{ ['--cc' as string]: g.col }}>
+        {g.n && <p className="pxp-covgrp__t"><i className="pxp-cat__dot" /> {g.n} <b>{g.l.length}</b></p>}
+        <div className="pxp-covgrp__l">{g.l.slice(0, 8).map((t) => <Link key={t} className="pxp-covchip" to={api.rutas.plantilla('nueva', { modalidad, tipo: t })} title={`Crear plantilla para ${t}`}><Icono n="plus" /> {t}</Link>)}
+          {g.l.length > 8 && <span className="ck-muted pxp-covmore">y {g.l.length - 8} más…</span>}</div></div>)}</div>
     </section>
   );
 }
 
 export function Consejos() {
   return (
-    <section className="ck-card pl-tip">
-      <h2 className="pl-side__t"><Icono n="lightbulb" /> Consejos</h2>
+    <section className="ck-card pxp-tip">
+      <h2 className="pxp-side__t"><Icono n="lightbulb" /> Consejos</h2>
       <ul>
         <li>Escribe <b>una plantilla Normal</b> por tipo de estudio: es la que más se usa.</li>
         <li>Las <b>Patológicas</b> sirven para hallazgos frecuentes (litiasis, nódulos, BI-RADS…).</li>

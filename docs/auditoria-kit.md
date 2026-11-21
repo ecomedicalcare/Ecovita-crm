@@ -34,7 +34,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | medicos | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 91% |
 | notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | 73% |
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
-| pacs | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
+| pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
 | plantillas | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
 | reporte-salud | — | ✓ | ⚠ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
@@ -209,11 +209,11 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Íconos**: 150 Icono · 2 <svg> propios
 - ✓ **Oscuro**: 461 variables del kit · 42 reglas de oscuro
 
-### pacs — 92%
+### pacs — 100%
 
 - ✓ **Pestañas**: 2 PestanasGoo
 - ✓ **Botones**: 119 del kit · 66 <button> propios
-- ⚠ **Listas**: 5 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Listas**: 5 listas del kit
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 79 usos
 - ✓ **Apilado**: 6 página(s)

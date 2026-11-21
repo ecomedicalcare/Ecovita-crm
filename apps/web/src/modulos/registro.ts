@@ -152,7 +152,6 @@ export const MODULOS: Modulo[] = [
     datos: () => { precargar(ct.CLAVE_OPC, ct.opciones); precargar(ct.CLAVE_PULSO, ct.pulso); },
     Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
   },
-  // PACS: nuevo, plantillas (admin y editor), informe y visor; la lista precarga sus opciones
   ...([['/pacs/nuevo', 'puede_crear_pacs', () => import('./pacs/nuevo/PaginaNuevo')], ['/pacs/plantillas', 'puede_editar_pacs', () => import('./pacs/plantillas/PaginaPlantillas')],
     ['/pacs/plantillas/:pid', 'puede_editar_pacs', () => import('./pacs/plantillas/editor/PaginaEditorPlantilla')], ['/pacs/:id/informe', 'puede_ver_pacs', () => import('./pacs/informe/PaginaInforme')],
     ['/pacs/:id', 'puede_ver_pacs', () => import('./pacs/estudio/PaginaEstudio')]] as const).map(([ruta, permiso, imp]) => ({ clave: 'pacs', ruta, permiso, Pagina: cargar(imp as () => Promise<{ default: ComponentType }>, 'default') })),
