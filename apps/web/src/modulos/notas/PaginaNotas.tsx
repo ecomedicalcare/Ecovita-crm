@@ -73,7 +73,7 @@ export default function PaginaNotas() {
   };
   const masivas: ItemMenu[] = [
     { ico: 'file-down', txt: 'Exportar el filtro a CSV (Excel)', fn: () => void api.bajarCsv(f).catch((e: Error) => toast('error', e.message)) },
-    { ico: 'package', txt: 'Descargar todas las firmadas (ZIP)', fn: () => api.abrir(api.crm.zip()) },
+    { ico: 'package', txt: 'Descargar las firmadas del filtro (ZIP)', fn: () => api.zip({ todo: true, filtros: f }) },
     { ico: 'stethoscope', txt: 'Ir a Evaluación médica', href: '/evaluacion_medica' },
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => { void lista.recargar(); api.refrescar(); } },
     p.eliminar && '-',
@@ -101,7 +101,7 @@ export default function PaginaNotas() {
           <div className="ck-lista__tools">
             <div>{sel.length > 0 ? <div className="ck-bulk">
               <span className="ck-bulk__count">{nf(sel.length)} seleccionada(s)</span>
-              <Boton variante="soft" tamano="sm" icono="download" onClick={() => { const l = (d?.items ?? []).filter((x) => sel.includes(x.id) && api.conPdf(x)).map((x) => x.legacy_id!); if (l.length) api.abrir(api.crm.zip(l)); else toast('info', 'Las notas elegidas todavía no tienen PDF (llega en notas-3).'); }}>ZIP de la selección</Boton>
+              <Boton variante="soft" tamano="sm" icono="download" onClick={() => api.zip({ ids: sel })}>ZIP de la selección</Boton>
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminar(sel).then((ok) => ok && listo())}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
             </div> : <span className="ck-count nt-hint">Marca notas para descargarlas o eliminarlas juntas · 10 por página</span>}</div>

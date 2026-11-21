@@ -99,18 +99,18 @@ no se edita: se corrige con adenda y «Reeditar» queda solo para borradores (F2
       el médico firmante (datos, firma y sello).
 
 ### Acciones (`nota-evolucion-actions.php`)
-- [ ] `buscar_evaluaciones`, `listar`, `stats`, `detalle`, `exportar_csv` — `puede_ver_evaluaciones`.
-- [ ] `guardar` (crear con código `EVAL-…-EVn` o actualizar solo en borrador; HTML saneado; signos con rango) —
+- [x] `buscar_evaluaciones`, `listar`, `stats`, `detalle`, `exportar_csv` — `puede_ver_evaluaciones`.
+- [x] `guardar` (crear con código `EVAL-…-EVn` o actualizar solo en borrador; HTML saneado; signos con rango) —
       `puede_crear_evaluaciones`.
-- [ ] `finalizar` (Análisis y Plan con texto), `reeditar` (solo finalizadas; regla del superadmin) — `puede_crear_evaluaciones`.
-- [ ] `anular` (con motivo), `eliminar`, `eliminar_seleccion`, `eliminar_todo` (del filtro) — `puede_eliminar_evaluaciones`.
-- [ ] `subir_adjunto`, `eliminar_adjunto`: desde la R43 los estudios van a los de la evaluación (`nota_id`); los adjuntos
+- [x] `finalizar` (Análisis y Plan con texto), `reeditar` (solo finalizadas; regla del superadmin) — `puede_crear_evaluaciones`.
+- [x] `anular` (con motivo), `eliminar`, `eliminar_seleccion`, `eliminar_todo` (del filtro) — `puede_eliminar_evaluaciones`.
+- [x] `subir_adjunto`, `eliminar_adjunto`: desde la R43 los estudios van a los de la evaluación (`nota_id`); los adjuntos
       viejos se ven de solo lectura.
 
 ### PDF, ZIP y CSV — notas-3 (CSV en notas-1)
-- [ ] PDF carta (vista y descarga) igual al de mPDF; borrador y anulada con marca de agua.
-- [ ] ZIP de la selección y de todas las finalizadas (máximo 500, avisa si se pasa).
-- [ ] CSV con BOM y «;» (18 columnas) del filtro actual, en la bitácora.
+- [x] PDF carta (vista y descarga) igual al de mPDF; borrador y anulada con marca de agua.
+- [x] ZIP de la selección y de todas las finalizadas (máximo 500, avisa si se pasa).
+- [x] CSV con BOM y «;» (18 columnas) del filtro actual, en la bitácora.
 
 ## No se replican los errores del CRM
 - Todas las consultas con parámetros (el PHP armaba SQL con texto escapado).
@@ -151,3 +151,24 @@ no se edita: se corrige con adenda y «Reeditar» queda solo para borradores (F2
   abrir otra nota). El PDF del CRM solo se ofrece para notas migradas (`legacy_id`); las creadas en Ecognia tendrán el suyo
   en notas-3.
 - Falta (notas-3): PDF carta propio, ZIP, las notas en la línea de tiempo de la Historia clínica, Impeccable y auditoría.
+
+## notas-3 · hecho (21-nov-2026) — módulo cerrado
+- **PDF propio** (carta, igual al mPDF del CRM): membrete, ficha del paciente y del médico tratante, signos con color,
+  SOAP con su formato, evolución y próximo control destacados, **adendas**, estudios, firma con **fecha y hora** (F4),
+  sello del médico y de la clínica (según `notaevol_pdf_firma` y `notaevol_pdf_sello_medico`), marca BORRADOR/ANULADO y
+  «Página X de Y». Ver (ventana imprimible) y Descargar (`Apellido_Nombre_CODIGO.pdf`). `POST /api/notas/pdf`.
+- Pedido de Carlos: la ficha «Datos del paciente» (fondo, líneas subrayadas, origen y raya) y el bloque «Médico tratante»
+  del pie (firma, línea, nombre, especialidad, «Exequátur No. | CMD», fecha y sello debajo o al lado según Configuración, y
+  el sello de la clínica) son iguales a los del PDF de Evaluación médica; los títulos nunca quedan solos al pie de la hoja.
+- **ZIP** de la selección o de las firmadas del filtro (máximo 500 como el CRM; nombres repetidos numerados).
+- PDF y ZIP para **todas** las notas (las migradas y las de Ecognia); ninguna pantalla del módulo abre ya el CRM.
+- **Historia clínica**: cada consulta de la línea de tiempo muestra sus notas de evolución (fecha y evolución) y «Ver
+  episodio». La ficha del paciente vuelve a tener «PDF» (el propio).
+- **Revisión Impeccable** (critique + audit + polish, modo Operate): composición del CRM con piezas del kit; acento por
+  módulo; contraste de los chips de signos (aviso/alto/bajo con texto oscuro sobre fondo suave); foco visible en chips,
+  herramientas, pasos y botones de evolución; toques de 44 px en la barra de acciones del celular (botones a media fila);
+  sin desborde a 360 px; claro y oscuro con tokens; `prefers-reduced-motion` respetado. Corregido en la revisión: los KPI
+  en 6/3/2 columnas, curvas monótonas en las gráficas, el asterisco de obligatorio, los números de las listas en la lectura
+  y el buscador del modal «Nueva nota».
+- Seguridad: permisos por acción en la API, PDF/ZIP/CSV en la bitácora, HTML del editor saneado en la API (lista blanca
+  del CRM), firma y sello incrustados (nunca la ruta), sin JS en línea en el documento (la barra se conecta con `activarDoc`).
