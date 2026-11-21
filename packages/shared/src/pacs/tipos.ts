@@ -8,7 +8,7 @@ export interface FiltrosPacs {
 export const FILTROS_PACS0: FiltrosPacs = { q: '', tab: '', modalidad: '', medico: 0, urgente: false, desde: '', hasta: '', vigencia: '', vista: 'paciente' };
 
 export interface PermisosPacs { crear: boolean; editar: boolean; informar: boolean; eliminar: boolean; config: boolean; papelera: boolean }
-export interface MedicoPacs { id: number; nombre: string; apellido: string; sexo: string | null; especialidad: string }
+export interface MedicoPacs { id: number; nombre: string; apellido: string; sexo: string | null; especialidad: string; subespecialidad: string }
 export interface OpcionesPacs {
   perm: PermisosPacs; medicos: MedicoPacs[]; vistaDefecto: 'paciente' | 'estudio'; vigenciaMeses: number;
   /** Tipos de estudio por modalidad desde el catálogo de Ítems (subcategorías con modalidad PACS). */

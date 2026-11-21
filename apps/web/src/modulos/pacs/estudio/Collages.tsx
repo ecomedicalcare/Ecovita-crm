@@ -6,6 +6,7 @@ import * as api from '../api';
 import { useImagen } from './visor/imagenes';
 import { imprimirLamina } from './collage/imprimir';
 import type { Pedido } from './collage/EditorCollage';
+import * as pdf from '../pdf';
 
 /**
  * Collage de imágenes en el visor: «Crear collage» y los guardados con su miniatura, editar (vuelve a abrir su receta),
@@ -13,7 +14,7 @@ import type { Pedido } from './collage/EditorCollage';
  */
 const Editor = lazy(() => import('./collage/EditorCollage').then((m) => ({ default: m.EditorCollage })));
 
-function Fila({ a, editable, editar, cambio }: { a: ArchivoPacs; editable: boolean; editar: () => void; cambio: () => void }) {
+function Fila({ eid, a, editable, editar, cambio }: { eid: number; a: ArchivoPacs; editable: boolean; editar: () => void; cambio: () => void }) {
   const u = useImagen(a.id);
   const imprimir = async () => { try { const b = await apiBlob(api.urlArchivo(a.id, 'ver')), x = URL.createObjectURL(b); imprimirLamina(x, null, a.ancho ?? 0, a.alto ?? 0); window.setTimeout(() => URL.revokeObjectURL(x), 120_000); } catch (e) { toast('error', (e as Error).message); } };
   const borrar = async () => {
@@ -28,6 +29,7 @@ function Fila({ a, editable, editar, cambio }: { a: ArchivoPacs; editable: boole
       <div className="px-col__acts">
         {editable && <button type="button" className="ck-iconbtn" aria-label="Editar collage" title="Editar" onClick={editar}><Icono n="pencil" /></button>}
         <button type="button" className="ck-iconbtn" aria-label="Imprimir collage" title="Imprimir (solo la imagen)" onClick={() => void imprimir()}><Icono n="printer" /></button>
+        <button type="button" className="ck-iconbtn" aria-label="PDF con membrete" title="PDF con membrete" onClick={() => pdf.hojaImagenes(eid, a)}><Icono n="file-text" /></button>
         {editable && <button type="button" className="ck-iconbtn ck-iconbtn--danger" aria-label="Eliminar collage" title="Eliminar" onClick={() => void borrar()}><Icono n="trash-2" /></button>}
       </div>
     </li>
@@ -45,7 +47,7 @@ export function Collages({ e, editable, cambio }: { e: EstudioPacs; editable: bo
       <h2 className="px-sec__t"><Icono n="layout-grid" /> {editable ? 'Collage de imágenes' : 'Collages guardados'}</h2>
       {editable && <p>Une varias imágenes en una lámina para imprimir o adjuntar al correo, a la resolución real de las imágenes.</p>}
       {editable && <Boton variante="soft" tamano="sm" icono="layout-grid" disabled={!e.archivos.some((a) => a.es_imagen && !a.es_collage)} onClick={() => setPedido({ receta: null, archivoId: null })}>Crear collage</Boton>}
-      {cols.length > 0 && <ul className="px-cols">{cols.map((a) => <Fila key={a.id} a={a} editable={editable} editar={() => void editar(a)} cambio={cambio} />)}</ul>}
+      {cols.length > 0 && <ul className="px-cols">{cols.map((a) => <Fila key={a.id} eid={e.id} a={a} editable={editable} editar={() => void editar(a)} cambio={cambio} />)}</ul>}
       {pedido && <Suspense fallback={null}><Editor e={e} pedido={pedido} onCerrar={(g) => { setPedido(null); if (g) cambio(); }} /></Suspense>}
     </section>
   );

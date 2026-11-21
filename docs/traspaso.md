@@ -67,7 +67,7 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (21-nov-2026)
 
-### 6.1 Estado del código — `main` (publicado) = hasta el **PR #96**
+### 6.1 Estado del código — `main` (publicado) = hasta el **PR #106** (PACS pacs-1 a pacs-3c; Notas de evolución completo)
 - Antes del #89: kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos, Historia clínica,
   Agenda 1–4a + Lista + Cierre de caja, Tareas, Certificados, Recetas y Órdenes, Vademécum, Médico-legales, Plantillas y
   Evaluación médica completa (evaluacion-1 a 4). Estado por módulo: `docs/modulos/README.md`.
@@ -136,7 +136,22 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **Cuenta principal → PACS** (rama `claude/exciting-johnson-vr4bsc`): ficha y rondas en `docs/modulos/pacs.md`
   (pacs-1 lista/nuevo/estados · pacs-2 visor e imágenes · pacs-3 informe, PDF y QR · pacs-4 envíos, retención e IA).
   **Migraciones de PACS: 040–049** (para no chocar con la otra cuenta).
-  - **pacs-1 hecho** (lista, historia, estadísticas, CSV, nuevo estudio, estados; ficha `docs/modulos/pacs.md`). **pacs-2a hecho** (visor `/pacs/:id`). **pacs-2b hecho** (collage). Siguiente: **pacs-3** (informe, plantillas, PDF y QR); pacs-2c (layout libre) y pacs-4 (envíos con los pedidos de Carlos) después.
+  - **pacs-1 hecho** (lista, historia, estadísticas, CSV, nuevo estudio, estados; ficha `docs/modulos/pacs.md`). **pacs-2a hecho** (visor `/pacs/:id`). **pacs-2b hecho** (collage). **pacs-3a hecho** (informe `/pacs/:id/informe`; editor Quill común en `apps/web/src/lib/quill.ts` con quill-table-better, también en Médico-legales). **pacs-3b hecho** (PDF propio con QR, vista previa, verificación pública `/validar/pacs`). **pacs-3c hecho** (plantillas
+    `/pacs/plantillas`, vista Tarjetas o Tabla). **PACS ya no abre el CRM** salvo Enviar/ZIP (pacs-4) y la Papelera.
+    Siguiente: **pacs-2c** (layout libre del collage) y **pacs-4** (envíos con los pedidos de Carlos: correo precargado,
+    todos los estudios del mismo día con sus collages; ZIP, retención/purga, IA, recordatorios).
+  - **Para la otra cuenta (piezas comunes que dejó PACS):**
+    - `apps/web/src/lib/quill.ts`: registro **único** de Quill 2 con **quill-table-better** (cuadros tipo Word). Todo
+      editor nuevo llama a `registrarQuill()` y usa `...modTablas()`, `ponerHtml()` y `leerHtml()`; el cuadro de fábrica
+      de Quill ya no se usa (chocaba). Médico-legales ya lo usa.
+    - Editor tipo hoja reutilizable: `modulos/pacs/editor/EditorPacs.tsx`; vista previa de documentos en un marco:
+      `modulos/pacs/informe/VistaPrevia.tsx` (recibe `obtener()` que devuelve el HTML); PDF en el navegador con
+      `evaluaciones/pdf/hoja.ts` (`envolver`) + `paginar.ts`, y bytes con `docmed/pdf/bytes.ts` (`htmlABytes`).
+    - **Prefijos de CSS**: `pl-` es del módulo Plantillas y es global; PACS usa `px-`, `pxp-` (plantillas) y `vp-`
+      (verificación). Antes de usar un prefijo nuevo, buscarlo en `apps/web/src`.
+    - `registro.ts` está en **300 líneas**: las rutas de PACS se agruparon en un bloque; agrupar igual si hace falta.
+    - Ruta pública nueva `/api/publico/pacs` (en `tools/revisar-rutas.mjs`) y página `/validar/pacs` (en `main.tsx`).
+    - Migraciones de PACS: todavía no se usó ninguna del rango 040–049.
 - **Otra cuenta → Notas de evolución** (rama `claude/festive-hopper-80haki`). **Migraciones 033–039.** Ficha y rondas en
   `docs/modulos/notas_evolucion.md`; flujo clínico según la norma dominicana en `docs/plan-flujo-clinico.md` (F1–F5
   aprobadas por Carlos). **Notas de evolución completo**: notas-1 (PR #101), notas-2 (PR #102) y notas-3 (PDF carta propio, ZIP, notas en la

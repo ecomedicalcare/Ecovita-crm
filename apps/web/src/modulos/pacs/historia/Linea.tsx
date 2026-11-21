@@ -5,6 +5,7 @@ import { MODALIDAD_PACS, lapsoPacs } from '@ecovita/shared';
 import { Icono, fecha, hace, nf } from '@/kit';
 import * as api from '../api';
 import { InformeVig, TagModal, nombreMed } from '../comun/piezas';
+import * as pdf from '../pdf';
 
 /** Línea de tiempo por año (12 a la vista y «ver más»; cancelados aparte), con casilla para la selección de la lista. */
 interface Props { L: EstudioLineaPacs[]; sel: number; elegir: (id: number) => void; meses: number; marcadas: number[]; marcar: (id: number, on: boolean) => void }
@@ -39,7 +40,7 @@ export function Linea({ L, sel, elegir, meses, marcadas, marcar }: Props) {
               onChange={(ev) => marcar(e.id, ev.target.checked)} aria-label={`Seleccionar ${e.numero}`} /></label>
             {!on && <button type="button" className="ck-btn ck-btn--soft ck-btn--xs" onClick={() => elegir(e.id)}><Icono n="eye" /> Ver</button>}
             <Link className="ck-btn ck-btn--ghost ck-btn--xs" to={api.rutas.ver(e.id)}><Icono n="monitor" /> Visor</Link>
-            {e.informe && <a className="ck-btn ck-btn--ghost ck-btn--xs" href={api.rutas.pdf(e.id)} target="_blank" rel="noopener"><Icono n="file-text" /> PDF</a>}
+            {e.informe && <button type="button" className="ck-btn ck-btn--ghost ck-btn--xs" onClick={() => pdf.verPdf(e.id)}><Icono n="file-text" /> PDF</button>}
           </div>
         </div>
       </li>);

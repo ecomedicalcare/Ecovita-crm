@@ -14,6 +14,7 @@ import { VistaRapida } from './VistaRapida';
 import { Estadisticas } from './Estadisticas';
 import { PESTANAS } from './util';
 import '../pacs.css';
+import * as pdf from '../pdf';
 
 /**
  * PACS · lista (pacs.php modo lista): pulso en vivo, pestañas por estado con conteo, filtros en la URL, «Por paciente |
@@ -70,7 +71,7 @@ export default function PaginaPacs() {
   const csv = (ids: number[] = []) => void descargar(api.urlCsv(f, ids), `PACS_listado_${new Date().toISOString().slice(0, 10)}.csv`).then((ok) => ok && toast('ok', ids.length ? `CSV con ${nf(ids.length)} estudio(s) exportado` : 'CSV del listado exportado'));
   const masivas: ItemMenu[] = [
     { ico: 'chart-column', txt: 'Estadísticas', fn: () => setStats(true) },
-    p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas, target: '_blank' },
+    p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas },
     '-',
     { ico: 'sheet', txt: 'Exportar CSV del filtro', fn: () => csv() },
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: cambio },
@@ -99,7 +100,7 @@ export default function PaginaPacs() {
           <div className="ck-lista__tools">
             <div>{sel.length > 0 ? <div className="ck-bulk">
               <span className="ck-bulk__count">{nf(sel.length)} seleccionado(s)</span>
-              {sel.length === 1 && <Boton variante="soft" tamano="sm" icono="download" onClick={() => api.abrir(api.rutas.pdf(sel[0]!, true))}>PDF</Boton>}
+              {sel.length === 1 && <Boton variante="soft" tamano="sm" icono="download" onClick={() => pdf.descargarPdf(sel[0]!)}>PDF</Boton>}
               <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv(sel)}>CSV</Boton>
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarEstudios(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>

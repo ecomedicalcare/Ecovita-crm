@@ -1,0 +1,29 @@
+import type { EstadoInformePacs } from './tipos.js';
+import type { TextosInforme } from './informe.js';
+
+/**
+ * Lo que necesita el PDF del informe (pacs-pdf.php) además de lo escrito: centro, ajustes pacs_pdf_*, estudio, paciente,
+ * informe y firmante con firma y sellos incrustados (nunca rutas). `qr` solo existe con el informe firmado.
+ */
+export type SelloTipoPacs = 'medico' | 'clinico' | 'ambos' | 'ninguno';
+export interface PdfCtxPacs {
+  centro: { nombre: string; comercial: string; slogan: string; direccion: string; telefono: string; whatsapp: string; rnc: string; email: string; web: string;
+    logo: string | null; sello: string | null };
+  cfg: { firma: boolean; sello_tipo: SelloTipoPacs; sello_mm: number; firma_w: number; firma_h: number; vigencia_meses: number };
+  estudio: { id: number; numero: string; modalidad: string; tipo: string; region: string; fecha: string; prioridad: string; urgente: boolean; solicitante: string; indicacion: string };
+  paciente: { nombre: string; apellido: string; doc_lbl: string; doc: string; sexo: string; edad: number | null; seguro: string };
+  informe: (TextosInforme & { estado: EstadoInformePacs; version: number; firmado: string | null }) | null;
+  medico: { titulo: string; nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null } | null;
+  qr: string | null;
+}
+/** Verificación pública del QR (verificar-pacs.php): sin datos clínicos fuera del informe firmado y vigente. */
+export interface ValidarPacs {
+  estado: 'vigente' | 'vencido' | 'sin_firmar';
+  numero: string; modalidad: string; tipo: string; region: string; solicitado: string; informado: string | null;
+  firmado: string | null; vence: string | null; dias_restantes: number | null; pct_vigencia: number; version: number;
+  paciente: { nombre: string; doc_label: string; doc: string; edad: number | null };
+  medico: { nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null };
+  imagenes: { id: number; nombre: string; collage: boolean }[]; imagenes_expiran: string | null; imagenes_vencidas: boolean;
+  /** logo: ruta del logo blanco del centro (se muestra con urlCrm). */
+  centro: { nombre: string; slogan: string; logo: string | null; rnc: string; telefono: string; whatsapp: string; email: string; web: string; direccion: string };
+}

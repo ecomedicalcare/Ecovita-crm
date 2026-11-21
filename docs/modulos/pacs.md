@@ -85,11 +85,40 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Guardar (cada página es un collage; al editar se reemplaza y la versión anterior va a la papelera), reabrir para editar con su receta (v1/v2 del CRM incluidas), imprimir (solo la imagen en su hoja), eliminar
 - Acciones: `collage` (multipart, PNG/JPG hasta 60 MB) y `receta`
 
-### pacs-3 · Informe
-- [ ] `guardar_informe` (borrador / final, versión), `reabrir_informe`, `get_historial_versiones`, `get_plantillas`
-- [ ] PDF (`pacs-pdf.php`): membrete, firma y sello (`pacs_pdf_firma`, `pacs_pdf_sello_mm`, `pacs_pdf_sello_tipo`), QR
-- [ ] Verificación pública (`verificar-pacs.php`) con límite de intentos y documento enmascarado
-- [ ] Plantillas: `guardar_plantilla`, `eliminar_plantilla`, `reactivar_plantilla`, `enviar_plantilla_papelera`, `reordenar_plantillas`, `get_lista_plantillas`, `clasificar_estudio`, categorías (crear, renombrar, eliminar)
+### pacs-3a · Informe — ✅ hecho (21-nov-2026) · `/pacs/:id/informe`
+- [x] Encabezado (modalidad, número, «Informe · tipo», paciente, edad, sexo, fecha; Firmado / En corrección · vN / Borrador / Informe nuevo; estado), Visor y menú ⋯ (visor, abrir visor en ventana, PDF)
+- [x] Avisos: estudio cancelado (solo lectura), informe firmado (solo lectura, con fecha), sin permiso de informar
+- [x] Plantillas rápidas: las del tipo de estudio o, si no hay, las de la modalidad (aviso); Normal / Patológica con conteo; vista previa por secciones; aplicar reemplaza solo las secciones que trae (pregunta si pisa lo escrito); guarda `plantilla_id`
+- [x] «Guardar como plantilla» (nombre, tipo, clasificación, secciones a incluir, aviso de datos del paciente; si existe igual, pregunta y reemplaza) y «Administrar» (CRM hasta pacs-3c)
+- [x] 4 secciones con el editor tipo Word (Quill 2 + quill-table-better 1.2.3, la del CRM): fuente, tamaño en pt, negrita…, sub/superíndice, MAYÚS/minús, colores, alineación, listas, sangría, interlineado y espaciado de párrafo, cita, **cuadros** (insertar con filas/columnas/ancho/posición/bordes/encabezado; menú de la librería: insertar/eliminar filas y columnas, combinar/dividir, propiedades de cuadro y celda), borrar formato (sin romper listas ni cuadros), zoom de la hoja; ortografía en español; vista de hoja del PDF
+- [x] Médico firmante (médicos activos, con especialidad y subespecialidad) + vista previa de la firma incrustada o aviso de que no tiene
+- [x] Autoguardado a los 3 s, Ctrl+S, guardados encadenados, «Cambios sin guardar / Guardando… / Guardado · hh:mm», aviso al salir con cambios
+- [x] Firmar y finalizar: valida hallazgos, impresión y firmante; confirma con el nombre del firmante; corrección → motivo (versión +1); estudio → informado, intérprete = firmante, `fecha_informe`; versión en `informes_versiones`; tokens del QR al crear; vuelve al visor
+- [x] Re-editar informe firmado (→ «corregido», estudio → completado)
+- [x] Lateral: imágenes (ampliar con flechas, abrir visor en ventana con Alt+V, imprimir collage sin membrete), notas del estudio, versiones firmadas con su motivo y vista de cada una
+- [x] Todos los «Crear / Continuar informe» de la lista, vista rápida, historia y visor abren esta página (ya no el CRM)
+- [x] Vista previa del PDF antes de firmar, Imprimir y Descargar (pacs-3b)
+- [ ] «Al firmar, enviar por correo al paciente» (va con los envíos, pacs-4)
+- [ ] IA: Sugerir con IA y Chat con IA (pacs-4)
+
+### pacs-3b · PDF y verificación pública — ✅ hecho (21-nov-2026)
+- [x] PDF igual al mPDF (`pdf/documento.ts`): membrete (logo, clínica, RNC, teléfonos, correo, web, dirección; N.° de estudio, fecha y estado), «INFORME», aviso de borrador/corrección, datos del paciente en 3 líneas (seguro y póliza de la historia clínica, edad a la fecha del estudio, modalidad, estudio, prioridad/URGENTE, solicitante) con la vigencia, indicación clínica, secciones numeradas (Recomendaciones solo si hay), firma (`pacs_pdf_firma`, tamaño `firma_medico_*_mm`), sello médico/institucional/ambos (`pacs_pdf_sello_tipo`, `pacs_pdf_sello_mm`; 32 mm máx. con los dos), QR de verificación generado dentro del documento; pie con centro, número, paciente, «Confidencial» y «Página X de Y»; marca BORRADOR / EN CORRECCIÓN / VISTA PREVIA; carta con los márgenes del CRM; títulos que no quedan solos al pie
+- [x] Listas de Quill a viñetas/numeración reales (tramos mezclados), alineación, fuentes y sangría en línea; cuadros con borde y relleno del editor
+- [x] Ver, Imprimir y Descargar (`Apellido_Nombre_NUM.pdf`) desde el informe, el visor, la lista, la vista rápida y la historia; bitácora `pacs_pdf`
+- [x] Vista previa antes de firmar (lo del editor y el firmante elegido, sin guardar) con «Firmar y finalizar»
+- [x] Hoja de imágenes con membrete para cada collage (horizontal si el collage es apaisado)
+- [x] Verificación pública `/validar/pacs?token=` (`/api/publico/pacs`): sello, anillo de vigencia, estudio, paciente (cédula enmascarada), médico (firma y sello con `pacs_verificar_firma_sello`), PDF para ver/descargar, imágenes con vencimiento, visor con teclado y gestos, descarga individual y ZIP; límite por IP; solo firmado y vigente entrega archivos
+
+### pacs-3c · Plantillas de informe — ✅ hecho (21-nov-2026) · `/pacs/plantillas`
+- [x] Pestañas por modalidad con conteo; filtros en la URL (texto, categoría, Normal/Patológica, activas/inactivas) y «Quitar filtros»
+- [x] Lista **agrupada por tipo de estudio** (como las ve el médico en «Plantillas rápidas»), Normales antes que Patológicas; «Sin tipo de estudio» al final
+- [x] Vista **Tarjetas** o **Tabla** (pedido de Carlos, 21-nov-2026; la tabla es la del kit, la de Órdenes, con las mismas funciones; se recuerda la elegida). En Tabla la lista ocupa el ancho y Cobertura/Consejos van debajo
+- [x] Tarjeta/fila: clasificación, inactiva, extracto de hallazgos e impresión, secciones con texto, actualizada, **Subir/Bajar** (orden de «Plantillas rápidas», solo sin filtros), Editar y menú (vista previa, editar, duplicar, subir/bajar, desactivar/reactivar, papelera)
+- [x] Categoría del estudio en la cabecera de cada grupo (las plantillas la siguen) y «Nueva» con el tipo ya elegido
+- [x] Modal **Categorías**: crear, renombrar, color, eliminar (sus estudios quedan sin categoría), cuántos estudios tiene cada una
+- [x] Cobertura del catálogo (tipos del catálogo de Ítems con plantilla activa, los que faltan por categoría con «crear») y consejos
+- [x] Editor como **página** (`/pacs/plantillas/:id`, `/nueva?modalidad&tipo`, `?dup=`): nombre, modalidad, tipo del catálogo u «Otro (escribir)», clasificación, activa, las 4 secciones con el mismo editor del informe, Vista previa (documento con paciente de ejemplo), Cancelar con aviso de cambios, Ctrl+S
+- [x] «Administrar» del informe y «Plantillas de informe» de la lista ya abren esta pantalla (no el CRM)
 
 ### pacs-4 · Envíos, retención e IA
 - [ ] `enviar_informe`, `enviar_informe_lote` (correo con PDF, plantilla `pacs_informe_email_*`), WhatsApp, `generar_zip_pacs`
@@ -123,8 +152,21 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - **Mosaico desproporcionado** (7 imágenes, todas las esquinas): estiraba los espacios para llenar la tira. Ahora árbol de cortes.
 - **Cuadrícula de 6 en horizontal** salía 2 × 3: ahora columnas ≥ filas en horizontal (y al revés en vertical).
 - **Marco de mosaico** recortaba siempre la principal: ahora respeta «Completas».
+- **Informe guardado dos veces a la vez** (autoguardado + Ctrl+S, o dos pestañas): podía crear dos informes del mismo estudio o saltar versiones. Ahora candado por estudio y aviso si otra pestaña lo guardó después de abrirlo (no lo pisa).
+- **Firmante y plantilla** no se validaban del todo: ahora el firmante debe ser un médico activo y la plantilla existir.
+- **Insertar cuadro** pedía filas y columnas con `prompt()` del navegador: ahora panel con ancho, posición, bordes y encabezado (recuerda lo último).
+- **Tamaño de letra** en el editor: mostraba un valor que no era el real; ahora 11 pt por defecto, como el PDF.
+- **Re-editar** un informe de un estudio cancelado: ahora se pide reabrir el estudio primero.
+- **QR del PDF**: el CRM, si faltaba el paquete del QR, lo pedía a un servicio externo (api.qrserver.com) con el enlace del paciente; ahora siempre se genera dentro del documento.
+- **Orden de plantillas**: era global por modalidad (arrastrar la tarjeta 3 contra la 40 no tenía efecto en el informe, que filtra por tipo). Ahora se ordena dentro del tipo de estudio.
+- **Arrastrar con el mouse** para ordenar y clasificar no servía en tablet ni celular: ahora Subir/Bajar y un selector de categoría por estudio.
+- **Editor de plantilla** en un modal con 4 editores apretados: ahora página con la hoja del PDF y barra fija; la vista previa ya no depende de mPDF.
+- **Categorías**: el CRM no impedía repetir un nombre con otras mayúsculas; ahora sí.
+- **Verificación**: la IP del límite ya no sale de cabeceras que escribe el visitante (usa la de la conexión); las imágenes y el PDF se entregan por la API comprobando que el archivo sea de ese estudio.
 
 ## Diferencias aceptadas
+- Plantillas: enviar a la papelera marca `deleted_at` en `pacs.plantillas_informe` (no copia a `papelera_pacs_plantillas`); la restauración va con el módulo Papelera.
+- El tamaño de letra del editor es una lista en pt (8–36) en vez del campo escribible del CRM; el menú contextual propio de cuadros del CRM (clic derecho) se reemplaza por el menú de la librería al pulsar una celda (mismas opciones).
 - Eliminar marca `deleted_at` (regla del proyecto) en vez de copiar a `papelera_pacs`; se restaura desde Papelera (módulo propio).
 - Las miniaturas salen por la API con sesión; las imágenes que siguen en el CRM se verán aquí tras la copia de archivos (`docs/pendientes-produccion.md`).
 

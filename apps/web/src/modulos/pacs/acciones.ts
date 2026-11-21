@@ -2,6 +2,7 @@ import type { FilaPacs, OpcionesPacs } from '@ecovita/shared';
 import { abrirMenu, confirmar, nf, toast } from '@/kit';
 import { apiBlob } from '@/lib/api';
 import { abrir, enviar, rutas } from './api';
+import * as pdf from './pdf';
 
 /**
  * Acciones de un estudio (PacsSeleccion y menuFila de pacs.js): cancelar (con motivo), reabrir, eliminar a la
@@ -59,10 +60,10 @@ export function menuFila(btn: HTMLElement, e: FilaPacs, op: OpcionesPacs, a: Abr
     { ico: 'history', txt: 'Ver historial del paciente', fn: a.historia },
     { ico: 'monitor', txt: 'Abrir visor', href: rutas.ver(e.id) },
     p.crear && { ico: 'file-plus-2', txt: 'Nuevo estudio para este paciente', href: rutas.nuevo(e.paciente_id) },
-    p.informar && e.estado !== 'cancelado' && { ico: e.informe ? 'file-text' : 'signature', txt: e.informe ? (fin ? 'Ver informe' : 'Continuar informe') : 'Crear informe', href: rutas.informe(e.id), target: '_blank' },
+    p.informar && e.estado !== 'cancelado' && { ico: e.informe ? 'file-text' : 'signature', txt: e.informe ? (fin ? 'Ver informe' : 'Continuar informe') : 'Crear informe', href: rutas.informe(e.id) },
     !!e.informe && '-',
-    !!e.informe && { ico: 'file-text', txt: 'Ver PDF', href: rutas.pdf(e.id), target: '_blank' },
-    fin && { ico: 'file-down', txt: 'Descargar PDF', href: rutas.pdf(e.id, true), target: '_blank' },
+    !!e.informe && { ico: 'file-text', txt: 'Ver PDF', fn: () => pdf.verPdf(e.id) },
+    fin && { ico: 'file-down', txt: 'Descargar PDF', fn: () => pdf.descargarPdf(e.id) },
     (p.eliminar || p.editar) && '-',
     p.eliminar && activo && { ico: 'ban', txt: 'Cancelar estudio', fn: () => void cancelarEstudio(e).then((ok) => ok && a.cambio()) },
     p.editar && e.estado === 'cancelado' && { ico: 'lock-open', txt: 'Reabrir estudio', fn: () => void reabrirEstudio(e.id).then((ok) => ok && a.cambio()) },

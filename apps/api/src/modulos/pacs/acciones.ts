@@ -12,6 +12,13 @@ import { cambiarEstado, cancelar, eliminar, reabrir } from './estudio/estados';
 import { guardarReferencia } from './estudio/referencia';
 import { eliminarImagen } from './imagenes/subir';
 import { recetaCollage } from './imagenes/collage';
+import { datosInforme } from './informe/leer';
+import { guardarInforme, reabrirInforme } from './informe/guardar';
+import { guardarPlantilla } from './plantillas/guardar';
+import { centroPacs, pdfCtxPacs, pdfLogPacs } from './informe/pdf';
+import { activarPlantilla, listaPlantillas, papeleraPlantilla, reordenarPlantillas } from './plantillas/lista';
+import { clasificarEstudio, eliminarCategoria, guardarCategoria } from './plantillas/categorias';
+import { firmaMedico } from '../evaluaciones/form';
 
 /**
  * Registro de acciones de PACS (pacs-actions.php → /api/pacs/:accion). Cada sección agrega aquí las suyas con el
@@ -39,6 +46,13 @@ export const GET: Record<string, AccionGet> = {
   actividad: (sp) => actividad(sp.get('id')),
   pacientes: (sp) => pacientes(s(sp.get('q')), id(sp.get('id'))),
   receta: (sp) => recetaCollage(sp.get('id')),
+  // pacs-3 · informe
+  informe: (sp) => datosInforme(sp.get('id')),
+  firma: (sp) => firmaMedico(id(sp.get('id'))),
+  pdf_ctx: (sp) => pdfCtxPacs(sp.get('id'), sp.get('medico')),
+  // pacs-3c · plantillas
+  plantillas: (_, { q }) => listaPlantillas(q),
+  centro: async () => ({ centro: await centroPacs() }),
 };
 
 export const POST: Record<string, AccionPost> = {
@@ -50,4 +64,15 @@ export const POST: Record<string, AccionPost> = {
   // pacs-2 · visor
   referencia: (i, { q, p }) => guardarReferencia(q, i, p),
   eliminar_imagen: (i, { q, p }) => eliminarImagen(q, i.archivo_id, p),
+  // pacs-3 · informe y plantillas
+  guardar_informe: (i, { q, p }) => guardarInforme(q, i, p),
+  reabrir_informe: (i, { q, p }) => reabrirInforme(q, i, p),
+  guardar_plantilla: (i, { q, p }) => guardarPlantilla(q, i, p),
+  pdf_log: (i, { q, p }) => pdfLogPacs(q, i, p),
+  activar_plantilla: (i, { q, p }) => activarPlantilla(q, i, p),
+  papelera_plantilla: (i, { q, p }) => papeleraPlantilla(q, i, p),
+  reordenar_plantillas: (i, { q, p }) => reordenarPlantillas(q, i, p),
+  guardar_categoria: (i, { q, p }) => guardarCategoria(q, i, p),
+  eliminar_categoria: (i, { q, p }) => eliminarCategoria(q, i, p),
+  clasificar_estudio: (i, { q, p }) => clasificarEstudio(q, i, p),
 };

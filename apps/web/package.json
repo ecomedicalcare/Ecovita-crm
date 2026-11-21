@@ -22,6 +22,7 @@
     "pdfmake": "^0.2.15",
     "qrcode-generator": "^1.4.4",
     "quill": "^2.0.3",
+    "quill-table-better": "^1.2.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.3",

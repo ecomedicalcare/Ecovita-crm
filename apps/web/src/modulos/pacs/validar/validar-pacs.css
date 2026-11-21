@@ -1,0 +1,26 @@
+/* Verificación pública del informe radiológico: anillo de vigencia, cuadrícula de imágenes y visor ampliado. */
+.vp-estado { align-items: center; }
+.vp-anillo { position: relative; width: 78px; height: 78px; margin-left: auto; flex-shrink: 0; }
+.vp-anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.vp-anillo circle { fill: none; stroke-width: 7; }
+.vp-anillo__fondo { stroke: color-mix(in srgb, var(--k) 18%, transparent); }
+.vp-anillo__v { stroke: var(--k); stroke-linecap: round; transition: stroke-dashoffset 1.2s ease; }
+.vp-anillo > span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1; }
+.vp-anillo b { font-size: 1.15rem; } .vp-anillo small { font-size: .62rem; color: var(--muted); }
+.vp-exp { display: flex; align-items: center; gap: .4rem; margin: 0 0 .7rem; font-size: .85rem; color: var(--muted); }
+.vp-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .5rem; }
+.vp-img { position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #0b1220; cursor: pointer; }
+.vp-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vp-img.is-col { border-color: color-mix(in srgb, var(--acc) 55%, var(--line)); }
+.vp-img span { position: absolute; left: 6px; bottom: 6px; padding: .1rem .45rem; border-radius: 99px; background: rgb(15 23 42 / .75); color: #fff; font-size: .66rem; font-weight: 700; }
+.vp-img:focus-visible { outline: 3px solid color-mix(in srgb, var(--acc) 60%, transparent); outline-offset: 2px; }
+.vp-acts { margin-top: .9rem; }
+.vp-lb { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem; padding: 1rem; background: rgb(2 6 23 / .92); }
+.vp-lb figure { margin: 0; display: grid; justify-items: center; gap: .5rem; grid-column: 2; }
+.vp-lb img { max-width: 100%; max-height: 82vh; object-fit: contain; border-radius: 8px; }
+.vp-lb figcaption { color: #cbd5e1; font-size: .85rem; } .vp-lb figcaption a { color: #fff; }
+.vp-lb__x, .vp-lb__nav { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .12); color: #fff; cursor: pointer; }
+.vp-lb__x { position: absolute; top: 12px; right: 12px; }
+.vp-lb__nav.is-prev { grid-column: 1; } .vp-lb__nav.is-next { grid-column: 3; }
+@media (max-width: 520px) { .vp-anillo { width: 64px; height: 64px; } .vp-lb { grid-template-columns: minmax(0, 1fr); } .vp-lb__nav { position: absolute; bottom: 16px; } .vp-lb__nav.is-prev { left: 16px; } .vp-lb__nav.is-next { right: 16px; } .vp-lb figure { grid-column: 1; } }
+@media (prefers-reduced-motion: reduce) { .vp-anillo__v { transition: none; } }
