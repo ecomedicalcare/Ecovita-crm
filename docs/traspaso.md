@@ -157,7 +157,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   aprobadas por Carlos). **Notas de evolución completo**: notas-1 (PR #101), notas-2 (PR #102) y notas-3 (PDF carta propio, ZIP, notas en la
   línea de tiempo de Historia clínica, Impeccable). Siguiente (pedido de Carlos): **Inventario médico**; análisis y plan de mejoras en `docs/modulos/inventario.md`,
   decisiones I1–I6 **aprobadas** (lotes FEFO, almacenes central + áreas, orden de compra en Inventario,
-  insumos por estudio en Inventario, sin stock negativo). **En curso: inventario-1** (paridad con el kit). Luego Configuraciones y Finanzas.
+  insumos por estudio en Inventario, sin stock negativo). **En curso: inventario-1** (paridad con el kit): **servidor hecho** (migración 034 con secuencias con candado y costo a 4 decimales; `apps/api/src/modulos/inventario/*`, ruta `/api/inventario/[accion]`; probado con el catálogo sugerido). Falta la pantalla `/inventario` y los PDF. Luego Configuraciones y Finanzas.
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.
