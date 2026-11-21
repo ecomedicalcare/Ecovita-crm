@@ -137,9 +137,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   (pacs-1 lista/nuevo/estados · pacs-2 visor e imágenes · pacs-3 informe, PDF y QR · pacs-4 envíos, retención e IA).
   **Migraciones de PACS: 040–049** (para no chocar con la otra cuenta).
   - **pacs-1 hecho** (lista, historia, estadísticas, CSV, nuevo estudio, estados; ficha `docs/modulos/pacs.md`). **pacs-2a hecho** (visor `/pacs/:id`). **pacs-2b hecho** (collage). **pacs-3a hecho** (informe `/pacs/:id/informe`; editor Quill común en `apps/web/src/lib/quill.ts` con quill-table-better, también en Médico-legales). **pacs-3b hecho** (PDF propio con QR, vista previa, verificación pública `/validar/pacs`). **pacs-3c hecho** (plantillas
-    `/pacs/plantillas`, vista Tarjetas o Tabla). **PACS ya no abre el CRM** salvo Enviar/ZIP (pacs-4) y la Papelera.
-    Siguiente: **pacs-2c** (layout libre del collage) y **pacs-4** (envíos con los pedidos de Carlos: correo precargado,
-    todos los estudios del mismo día con sus collages; ZIP, retención/purga, IA, recordatorios).
+    `/pacs/plantillas`, vista Tarjetas o Tabla). **PACS ya no abre el CRM** salvo la Papelera.
+    **pacs-4a hecho** (envíos: todos los estudios firmados del mismo día en un correo, collages a calidad nativa, lote por
+    paciente, ZIP, «al firmar, enviar»; `modulos/pacs/envio/`, API `envios/`). Siguiente: **pacs-4b/4c** (retención/purga,
+    recordatorios, IA) y **pacs-2c** (layout libre del collage), en ese orden; Carlos pidió hacer ambos.
   - **Para la otra cuenta (piezas comunes que dejó PACS):**
     - `apps/web/src/lib/quill.ts`: registro **único** de Quill 2 con **quill-table-better** (cuadros tipo Word). Todo
       editor nuevo llama a `registrarQuill()` y usa `...modTablas()`, `ponerHtml()` y `leerHtml()`; el cuadro de fábrica

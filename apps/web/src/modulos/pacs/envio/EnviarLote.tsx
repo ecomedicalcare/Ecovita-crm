@@ -42,9 +42,9 @@ export function EnviarLote({ ids, onCerrar, cambio }: P) {
       {error ? <div className="ck-empty ck-empty--err"><div className="ck-empty__s">{error}</div></div> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
         : hecho ? <ul className="pxe__res">{hecho.map((r) => <li key={r.nombre} className={r.ok ? 'is-ok' : 'is-err'}><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><b>{r.nombre}</b><small>{r.msg}</small></li>)}</ul>
         : <div className="ck-apilado pxe">
-          <Alternar etiqueta="Canal" valor={canal} onCambiar={(v) => setCanal(v as CanalEnvioPacs)} opciones={[{ valor: 'email', etiqueta: 'Correo', icono: 'mail' },
-            ...(d.whatsappApi ? [{ valor: 'whatsapp', etiqueta: 'WhatsApp', icono: 'message-circle' }, { valor: 'ambos', etiqueta: 'Ambos', icono: 'send' }] : [])]} />
-          {!d.whatsappApi && <p className="ck-hint">WhatsApp por lote necesita la API configurada; desde cada estudio se puede enviar uno por uno.</p>}
+          {d.whatsappApi ? <Alternar etiqueta="Canal" valor={canal} onCambiar={(v) => setCanal(v as CanalEnvioPacs)} opciones={[{ valor: 'email', etiqueta: 'Correo', icono: 'mail' },
+            { valor: 'whatsapp', etiqueta: 'WhatsApp', icono: 'message-circle' }, { valor: 'ambos', etiqueta: 'Ambos', icono: 'send' }]} />
+            : <p className="ck-hint"><Icono n="mail" /> Se envía por correo. WhatsApp por lote necesita la API configurada; desde cada estudio se puede enviar uno por uno.</p>}
           <p className="pxe__resumen"><b>{total}</b> informe(s) para <b>{listos.length}</b> paciente(s)
             {d.omitidos > 0 && <span className="ck-muted"> · {d.omitidos} sin informe firmado se omiten</span>}{faltan > 0 && <span className="ck-muted"> · {faltan} sin {canal === 'whatsapp' ? 'teléfono' : 'correo'}</span>}</p>
           <ul className="pxe__pacs">{d.pacientes.map((p) => <li key={p.id} className={puede(p) ? '' : 'is-off'}>
