@@ -1,0 +1,71 @@
+import type { FilaPacs, OpcionesPacs } from '@ecovita/shared';
+import { abrirMenu, confirmar, nf, toast } from '@/kit';
+import { apiBlob } from '@/lib/api';
+import { abrir, enviar, rutas } from './api';
+
+/**
+ * Acciones de un estudio (PacsSeleccion y menuFila de pacs.js): cancelar (con motivo), reabrir, eliminar a la
+ * papelera (uno o la selección) y el menú ⋯ de la fila. Lo de pacs-2/3/4 (visor, informe, PDF, enviar) abre el CRM
+ * hasta que esas rondas se migren.
+ */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const ROJO = '#dc2626';
+
+export async function cancelarEstudio(e: { id: number; numero: string }) {
+  const r = await confirmar({ title: '¿Cancelar este estudio?', html: `<b>${esc(e.numero)}</b> quedará como «Cancelado» en la lista y podrás reabrirlo cuando quieras. No va a la papelera.`,
+    input: 'text', inputPlaceholder: 'Motivo (opcional)', icon: 'warning', confirmButtonText: 'Cancelar estudio', confirmButtonColor: '#d97706', cancelButtonText: 'Volver' });
+  if (!r.isConfirmed) return false;
+  try { await enviar('cancelar', { estudio_id: e.id, motivo: String(r.value ?? '') }); toast('ok', 'Estudio cancelado'); return true; }
+  catch (x) { toast('error', (x as Error).message); return false; }
+}
+
+export async function reabrirEstudio(id: number) {
+  const r = await confirmar({ icon: 'question', title: '¿Reabrir este estudio?', text: 'Volverá a un estado activo para continuar con sus imágenes o su informe.', confirmButtonText: 'Reabrir' });
+  if (!r.isConfirmed) return false;
+  try { const d = await enviar<{ msg: string }>('reabrir', { estudio_id: id }); toast('ok', d.msg || 'Estudio reabierto'); return true; }
+  catch (x) { toast('error', (x as Error).message); return false; }
+}
+
+export async function eliminarEstudios(ids: number[], titulo?: string) {
+  if (!ids.length) return false;
+  if (ids.length > 200) { toast('warn', 'Máximo 200 estudios por operación. Quita algunos de la selección.'); return false; }
+  const uno = ids.length === 1;
+  const r = await confirmar({ title: uno ? '¿Eliminar este estudio?' : `¿Eliminar ${nf(ids.length)} estudios?`,
+    html: `${titulo ? `<b>${esc(titulo)}</b><br>` : ''}Se ${uno ? 'enviará' : 'enviarán'} a la papelera con sus imágenes e informe. Podrás restaurar${uno ? 'lo' : 'los'} desde la Papelera.`,
+    icon: 'warning', confirmButtonText: 'Sí, eliminar', confirmButtonColor: ROJO });
+  if (!r.isConfirmed) return false;
+  try {
+    const d = await enviar<{ msg: string }>('eliminar', { ids });
+    toast('ok', d.msg, { accion: { txt: 'Ver papelera', fn: () => abrir(rutas.papelera) } });
+    return true;
+  } catch (x) { toast('error', (x as Error).message); return false; }
+}
+
+/** Descarga por la API (con sesión) y la entrega como archivo. */
+export async function descargar(url: string, nombre: string) {
+  try {
+    const b = await apiBlob(url), u = URL.createObjectURL(b), a = Object.assign(document.createElement('a'), { href: u, download: nombre });
+    document.body.append(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(u), 4000);
+    return true;
+  } catch (x) { toast('error', (x as Error).message); return false; }
+}
+
+interface Abrir { rapida: () => void; historia: () => void; cambio: () => void }
+/** Menú ⋯ de la fila. */
+export function menuFila(btn: HTMLElement, e: FilaPacs, op: OpcionesPacs, a: Abrir) {
+  const fin = e.informe?.estado === 'final', activo = !['cancelado', 'entregado'].includes(e.estado), p = op.perm;
+  abrirMenu(btn, [
+    { ico: 'scan-eye', txt: 'Vista rápida', fn: a.rapida },
+    { ico: 'history', txt: 'Ver historial del paciente', fn: a.historia },
+    { ico: 'monitor', txt: 'Abrir visor', href: rutas.ver(e.id), target: '_blank' },
+    p.crear && { ico: 'file-plus-2', txt: 'Nuevo estudio para este paciente', href: rutas.nuevo(e.paciente_id) },
+    p.informar && e.estado !== 'cancelado' && { ico: e.informe ? 'file-text' : 'signature', txt: e.informe ? (fin ? 'Ver informe' : 'Continuar informe') : 'Crear informe', href: rutas.informe(e.id), target: '_blank' },
+    !!e.informe && '-',
+    !!e.informe && { ico: 'file-text', txt: 'Ver PDF', href: rutas.pdf(e.id), target: '_blank' },
+    fin && { ico: 'file-down', txt: 'Descargar PDF', href: rutas.pdf(e.id, true), target: '_blank' },
+    (p.eliminar || p.editar) && '-',
+    p.eliminar && activo && { ico: 'ban', txt: 'Cancelar estudio', fn: () => void cancelarEstudio(e).then((ok) => ok && a.cambio()) },
+    p.editar && e.estado === 'cancelado' && { ico: 'lock-open', txt: 'Reabrir estudio', fn: () => void reabrirEstudio(e.id).then((ok) => ok && a.cambio()) },
+    p.eliminar && { ico: 'trash-2', txt: 'Eliminar (papelera)', danger: true, fn: () => void eliminarEstudios([e.id], `${e.numero} · ${e.paciente.nombre} ${e.paciente.apellido}`).then((ok) => ok && a.cambio()) },
+  ]);
+}

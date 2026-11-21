@@ -1,0 +1,46 @@
+import type { PermisoPedido } from '@ecovita/shared';
+import type { Peticion } from '../acceso/registro';
+import { id, s, type Entrada, type Quien } from './comun';
+import { opciones, pacientes } from './catalogos';
+import { lista } from './lista/lista';
+import { pulso } from './lista/pulso';
+import { estadisticas } from './lista/estadisticas';
+import { historia } from './lista/historia';
+import { actividad, estudio, previos } from './estudio/leer';
+import { crearEstudio } from './estudio/crear';
+import { cambiarEstado, cancelar, eliminar, reabrir } from './estudio/estados';
+
+/**
+ * Registro de acciones de PACS (pacs-actions.php → /api/pacs/:accion). Cada sección agrega aquí las suyas con el
+ * permiso que pide; la ruta solo despacha. Permiso de entrada: puede_ver_pacs; cada acción que cambia algo vuelve a
+ * revisar el suyo dentro de su función (crear, editar, informar, eliminar).
+ */
+export type Consulta = URLSearchParams;
+export interface Ctx { q: Quien; p: Peticion }
+export type AccionGet = (s: Consulta, c: Ctx) => Promise<unknown>;
+export type AccionPost = (i: Entrada, c: Ctx) => Promise<unknown>;
+export const PERMISO_ENTRADA: PermisoPedido = 'puede_ver_pacs';
+
+/** Filtros de la lista que viajan por la URL. */
+export const FILTROS = ['q', 'tab', 'estado', 'modalidad', 'medico', 'urgente', 'desde', 'hasta', 'vigencia', 'vista', 'page', 'ids'] as const;
+export const filtrosDe = (sp: Consulta) => Object.fromEntries(FILTROS.map((k) => [k, sp.get(k)]));
+
+export const GET: Record<string, AccionGet> = {
+  opciones: (_, { q }) => opciones(q),
+  lista: (sp) => lista(filtrosDe(sp)),
+  pulso: (sp) => pulso(filtrosDe(sp)),
+  estadisticas: () => estadisticas(),
+  historia: (sp) => historia(sp.get('paciente_id'), sp.get('estudio_id')),
+  estudio: (sp) => estudio(sp.get('id')),
+  previos: (sp) => previos(sp.get('id')),
+  actividad: (sp) => actividad(sp.get('id')),
+  pacientes: (sp) => pacientes(s(sp.get('q')), id(sp.get('id'))),
+};
+
+export const POST: Record<string, AccionPost> = {
+  crear: (i, { q, p }) => crearEstudio(q, i, p),
+  estado: (i, { q, p }) => cambiarEstado(q, i, p),
+  cancelar: (i, { q, p }) => cancelar(q, i, p),
+  reabrir: (i, { q, p }) => reabrir(q, i, p),
+  eliminar: (i, { q, p }) => eliminar(q, i, p),
+};
