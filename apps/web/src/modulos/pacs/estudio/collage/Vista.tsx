@@ -5,6 +5,10 @@ import { dims, pintar } from './motor/lamina';
 import type { Disposicion } from './motor/tipos';
 import { CELDA0 } from './motor/tipos';
 import type { Collage } from './useCollage';
+import { useLibre } from './libre/useLibre';
+import { CapaLibre } from './libre/CapaLibre';
+import { BarraLibre } from './libre/BarraLibre';
+import './libre/libre.css';
 
 /**
  * Vista previa = la lámina final reducida (misma geometría), dibujada a la densidad de la pantalla para que se vea
@@ -13,7 +17,9 @@ import type { Collage } from './useCollage';
  */
 export function Vista({ c }: { c: Collage }) {
   const caja = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null);
-  const [d, setD] = useState<Disposicion | null>(null), [sel, setSel] = useState<number | null>(null), [ancho, setAncho] = useState(600);
+  const [d, setD] = useState<Disposicion | null>(null), [selA, setSelA] = useState<number | null>(null), [ancho, setAncho] = useState(600);
+  const L = useLibre(c), libre = c.r.estilo === 'libre' && !!c.r.libre;
+  const sel = libre ? (L.sel.length === 1 ? L.sel[0]! : null) : selA, setSel = (id: number | null) => (libre ? L.setSel(id ? [id] : []) : setSelA(id));
   const [arr, setArr] = useState<{ id: number; x: number; y: number; sobre: number | null } | null>(null);
   const fuente = useMemo(() => crearFuente(64), []);
   const ids = c.pags[c.pag] ?? [], desde = c.pags.slice(0, c.pag).reduce((t, x) => t + x.length, 0), { W, H } = dims(c.r);
@@ -30,9 +36,11 @@ export function Vista({ c }: { c: Collage }) {
   const soltar = () => { if (arr?.sobre && arr.sobre !== arr.id) c.intercambiar(arr.id, arr.sobre); else if (arr && c.r.estilo === 'pila') c.poner({ pilaOrden: [...c.r.pilaOrden.filter((x) => x !== arr.id), arr.id] }); setArr(null); };
   return (
     <div className="pcc-vista">
+      {libre && <BarraLibre c={c} L={L} />}
       <div ref={caja} className={`pcc-hoja${c.r.fondo === 'transparente' ? ' is-transp' : ''}`} style={{ aspectRatio: `${W} / ${H}`, width: `min(100%, calc(min(64vh, 42rem) * ${(W / H).toFixed(4)}))` }}>
         {!ids.length ? <div className="pcc-msg"><Icono n="images" /> Elige 1 o más imágenes</div> : <canvas ref={cv} className="pcc-canvas" aria-label="Vista previa del collage" />}
-        {d && <div className="pcc-capa" onPointerUp={soltar} onPointerLeave={() => setArr(null)}>
+        {d && libre && <CapaLibre c={c} L={L} />}
+        {d && !libre && <div className="pcc-capa" onPointerUp={soltar} onPointerLeave={() => setArr(null)}>
           {d.items.map((it) => <button key={it.id} type="button" aria-label={`Imagen ${it.n + 1 + desde}`} aria-pressed={sel === it.id}
             className={`pcc-it${sel === it.id ? ' is-sel' : ''}${arr?.sobre === it.id && arr.id !== it.id ? ' is-destino' : ''}${arr?.id === it.id ? ' is-arrastre' : ''}`}
             style={{ left: pct(it.f.x, cw), top: pct(it.f.y, ch), width: pct(it.f.w, cw), height: pct(it.f.h, ch), transform: it.ang ? `rotate(${it.ang}rad)` : undefined }}

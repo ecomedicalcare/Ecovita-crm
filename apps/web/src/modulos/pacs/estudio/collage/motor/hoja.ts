@@ -25,6 +25,7 @@ export function hojaIn(r: Pick<Receta, 'formato' | 'orientacion' | 'personalizad
 /** Cuántas imágenes caben por hoja antes de pasar a otra página (más allá se pagina en vez de achicar). */
 export function capacidad(estilo: Estilo, r: Pick<Receta, 'formato' | 'orientacion' | 'personalizado'>): number {
   const [w, h] = hojaIn(r), f = Math.max(0.5, (w * h) / (8.5 * 11)); // relación con una Carta
-  const base: Record<Estilo, number> = { cuadricula: 12, mosaico: 12, marco: 9, pila: 9, contacto: 20 };
+  const base: Record<Estilo, number> = { cuadricula: 12, mosaico: 12, marco: 9, pila: 9, contacto: 20, libre: 16 };
+  if (estilo === 'libre') return 16; // el Layout libre usa una sola hoja
   return Math.max(estilo === 'contacto' ? 6 : 2, Math.round(base[estilo] * Math.min(1.7, Math.max(0.6, f))));
 }

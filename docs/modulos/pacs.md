@@ -126,6 +126,14 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Filtro Todas / Normal / Patológica con conteo, fijo (ya no se encoge al elegir) y con la píldora que se desliza; tipo de estudio agrupado por categoría
 - [x] Tras publicar una versión nueva, una pestaña abierta ya no falla al abrir la vista previa («Failed to fetch dynamically imported module»): se recarga una vez sola
 
+### pacs-2c · Layout libre del collage — ✅ hecho (21-nov-2026)
+- [x] Estilo **Layout libre** y «Ajustar manualmente» desde cualquier estilo: se entra con la disposición que se ve (nada se mueve); «Restablecer automático» vuelve al estilo de antes. Una sola hoja, hasta 16 imágenes
+- [x] Mover arrastrando (varias con Mayús + clic), **8 asas** para el tamaño con la proporción bloqueada; «Proporción libre» recorta y nunca estira
+- [x] **Guías inteligentes** (bordes y centros de la hoja y de las demás imágenes) y **cuadrícula** (G); posición y tamaño en **mm** al arrastrar y editables en la barra
+- [x] Alinear (con una, respecto a la hoja; con varias, entre ellas), distribuir (3 o más), igualar tamaño, traer al frente / enviar atrás
+- [x] Deshacer / rehacer (50 pasos, Ctrl+Z / Ctrl+Mayús+Z), flechas 1 % (Mayús 5 %), Supr quita, Esc suelta
+- [x] Los recuadros se guardan en fracciones de la hoja (receta `libre`): sirve para la vista previa, la lámina a calidad nativa y otro tamaño u orientación de hoja; los collages libres del CRM se abren tal cual
+
 ### Ajustes del visor y del informe (pedido de Carlos, 21-nov-2026) — ✅
 - [x] «Cargar imágenes» con el efecto del CRM (abanico de tarjetas que se abre al pasar y al arrastrar, flechas, lista de archivos con su tipo y barra de avance) y, nuevo, los archivos **caen** en la zona al soltarlos
 - [x] Botón «Ver informe» legible al pasar el mouse en modo oscuro (regla global de enlaces que pintaba los botones-enlace; corregido en todo el CRM)

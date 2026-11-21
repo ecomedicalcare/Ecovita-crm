@@ -141,7 +141,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     **pacs-4a hecho** (envíos: todos los estudios firmados del mismo día en un correo, collages a calidad nativa, lote por
     paciente, ZIP, «al firmar, enviar»; `modulos/pacs/envio/`, API `envios/`). **pacs-4b hecho** (retención a la papelera
     con vista previa, recordatorio diario; API `retencion/`). **pacs-4c hecho** (IA del informe: Sugerir con IA y Chat con
-    IA guardado por estudio, tope diario; API `ia/`, web `modulos/pacs/ia/`). Siguiente: **pacs-2c** (layout libre del collage).
+    IA guardado por estudio, tope diario; API `ia/`, web `modulos/pacs/ia/`). **pacs-2c hecho** (Layout libre del collage: `estudio/collage/libre/`,
+    receta `libre` en fracciones de la hoja). **PACS terminado** salvo la Papelera, que va con Configuraciones.
     - **Estética de tablas (PR #109, en todo el CRM):** encabezado de `.ck-fila` con franja, hover con el acento, `Alternar`
       con el estilo del selector del CRM y `nombreLegible()` del kit (nombres en MAYÚSCULAS → nombre propio al mostrarlos).
   - **Para la otra cuenta (piezas comunes que dejó PACS):**
