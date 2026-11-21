@@ -151,8 +151,14 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-_Nada en curso: el PR #89 (pacientes-5, ajustes, empresas-1 y plan del Reporte de salud) está fusionado en `main`.
-Siguiente: lo de §6.2 (esperando a Carlos) y §6.3 en orden._
+**reporte-salud-1** (rama `claude/exciting-johnson-vr4bsc`; empezó el 21-nov). Carlos aprobó el plan
+`docs/modulos/reporte_salud.md` con lo recomendado (D1 sí, D2 sí, D3 = 5, D5 = 100/75/45/15, rondas 1→2→3). Pasaporte:
+pendiente (Carlos lo deja para después). Alcance de esta ronda: paridad con el CRM + O1–O6 + M3 (CIE-10), M4 (estudios
+pendientes completos) y M12 (gráficas con «Ver datos»), PDF carta en el navegador y enlaces de Empresas a la ruta nueva.
+- Hecho: (se actualiza en cada push)
+- Falta: reglas en `packages/shared/src/reporte-salud.ts`; API `apps/api/src/modulos/reporte-salud/` (datos, lista
+  paginada, caché 60 s, bitácora del PDF); pantalla `apps/web/src/modulos/reporte-salud/`; PDF; enlaces de Empresas;
+  ficha `docs/modulos/reporte_salud.md` y `docs/modulos/README.md`.
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.

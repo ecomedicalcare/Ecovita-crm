@@ -1,7 +1,7 @@
 # Reporte de salud · Salud ocupacional (`reporte_salud`) — plan de migración y mejoras
 
-> Estado: **plan para aprobar por Carlos** (20-nov-2026). Nada de esto está construido todavía. Cada punto lleva
-> su número para aprobarlo o descartarlo («sí a O1–O6 y M1, M3; M5 después»).
+> Estado: **aprobado por Carlos el 21-nov-2026** («procede con las mejoras que me recomiendas»): D1 sí, D2 sí, D3 = 5,
+> D4 = las tres rondas del §5 en ese orden, D5 = mantener 100/75/45/15. En curso: **reporte-salud-1**.
 
 ## 1. Qué hace hoy el CRM PHP
 - **Archivos:** `reporte-salud.php` (542 l.), `reporte-salud-pdf.php` (557), `reporte-salud-actions.php` (93),
