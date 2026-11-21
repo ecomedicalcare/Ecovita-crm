@@ -1,0 +1,29 @@
+.nt-fil { padding: .8rem; display: flex; flex-direction: column; gap: .7rem; }
+.nt-fil__fila { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.nt-fil__q { flex: 1 1 18rem; min-width: 0; }
+.nt-fil__per { display: inline-flex; flex-wrap: wrap; gap: .35rem; }
+.nt-fil__chip { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.35rem; padding: 0 .8rem; border: 1px solid var(--ck-line); border-radius: 99px;
+  background: var(--ck-soft); font: inherit; font-size: .78rem; font-weight: 700; color: var(--ck-muted); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.nt-fil__chip.is-on { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 10%, var(--ck-soft)); }
+.nt-fil__n { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; margin-left: .2rem; padding: 0 .3rem; border-radius: 99px; background: var(--ck-acc); color: #fff; font-size: .66rem; font-weight: 800; }
+.nt-fil__mas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .7rem; padding-top: .75rem; border-top: 1px dashed var(--ck-line); }
+.nt-fil__mas.is-open { animation: ckRise .25s var(--ck-ease) both; }
+.nt-fil__mas .ck-field + .ck-field { margin-top: 0; }
+/* «Nota de evolución» y «Consentimiento»: el selector ocupa su celda como los demás campos, con las opciones repartidas por
+   igual y el texto centrado (antes quedaba un óvalo largo con las opciones apiñadas a la izquierda) y la altura de un campo */
+.nt-fil__mas .ck-alt { display: flex; width: 100%; min-height: 2.6rem; }
+.nt-fil__mas .ck-alt > button { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: .5rem; overflow: hidden; text-overflow: ellipsis; }
+.nt-fil__activos { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.nt-fil__ficha { display: inline-flex; align-items: center; gap: .3rem; padding: .28rem .4rem .28rem .65rem; border: 0; border-radius: 99px; font: inherit; font-size: .74rem; font-weight: 700;
+  color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); cursor: pointer; }
+.nt-fil__ficha > .crm-ico:last-child { opacity: .7; }
+.nt-fil__limpiar { border: 0; background: none; padding: .28rem .4rem; font: inherit; font-size: .74rem; font-weight: 700; color: var(--ck-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nt-fil__chip:focus-visible, .nt-fil__ficha:focus-visible, .nt-fil__limpiar:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+@media (hover: hover) { .nt-fil__chip:hover { color: var(--ck-text); border-color: color-mix(in srgb, var(--ck-acc) 35%, var(--ck-line)); } .nt-fil__ficha:hover { background: color-mix(in srgb, var(--ck-acc) 20%, transparent); } }
+@media (max-width: 640px) { .nt-fil__per { width: 100%; } .nt-fil__chip { flex: 1 1 0; justify-content: center; } .nt-fil__fila > .ck-btn { flex: 1 1 100%; justify-content: center; } }
+.nt-fil__lbl { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted); min-width: 4.6rem; }
+.nt-fil__chip[style] .crm-ico { color: var(--k); }
+.nt-fil__chip.is-on[style] { color: var(--k); border-color: color-mix(in srgb, var(--k) 45%, var(--ck-line)); background: color-mix(in srgb, var(--k) 10%, var(--ck-soft)); }
+.nt-fil__cnt { margin-left: .15rem; font-variant-numeric: tabular-nums; opacity: .8; }
+.nt-fil__check { align-self: end; min-height: 2.6rem; }
+@media (max-width: 640px) { .nt-fil__lbl { width: 100%; } }

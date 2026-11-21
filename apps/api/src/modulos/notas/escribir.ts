@@ -1,0 +1,47 @@
+import { sel, uno } from '@/lib/pg';
+import type { Peticion } from '../acceso/registro';
+import { DESDE, err, exigir, filtrosDe, log, puede, s, where, type Quien } from './comun';
+
+/**
+ * Escrituras de la lista (nota-evolucion-actions.php › anular, eliminar, eliminar_seleccion, eliminar_todo). Corrige del
+ * CRM: anular solo notas firmadas (el PHP anulaba hasta borradores), la selección tiene tope y todo va con parámetros.
+ */
+type In = Record<string, unknown>;
+const ELIM = 'puede_eliminar_evaluaciones';
+
+export async function anularNota(q: Quien, i: In, p: Peticion) {
+  exigir(puede(q, ELIM), 'No tienes permiso para anular notas.');
+  const id = Number(i.id) || 0, motivo = s(i.motivo).trim().slice(0, 500);
+  if (!motivo) throw err('Indica el motivo de la anulación.');
+  const n = await uno<{ codigo: string; estado: string }>('SELECT codigo, estado FROM clinico.notas_evolucion WHERE id = :id AND deleted_at IS NULL', { id });
+  if (!n) throw err('Nota no encontrada.', 404, 'no_encontrado');
+  if (n.estado !== 'finalizado') throw err(n.estado === 'anulado' ? 'La nota ya está anulada.' : 'Solo se anulan notas firmadas; un borrador se envía a la papelera.', 409, 'estado');
+  await uno(`UPDATE clinico.notas_evolucion SET estado = 'anulado', motivo_anulacion = :m, anulado_en = now(), anulado_por = :u WHERE id = :id RETURNING id`, { id, m: motivo, u: q.uid });
+  await log(q, 'anular_nota', `Nota ${n.codigo} anulada: ${motivo}`, p, id);
+  return { ok: true, msg: `Nota ${n.codigo} anulada.` };
+}
+
+async function papelera(q: Quien, ids: number[], motivo: string) {
+  if (!ids.length) return [];
+  return sel<{ codigo: string }>(`UPDATE clinico.notas_evolucion SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m
+    WHERE id = ANY(:ids::bigint[]) AND deleted_at IS NULL RETURNING codigo`, { ids, u: q.uid, m: motivo || null });
+}
+
+export async function eliminarNotas(q: Quien, i: In, p: Peticion) {
+  exigir(puede(q, ELIM), 'No tienes permiso para enviar notas a la papelera.');
+  const motivo = s(i.motivo).trim().slice(0, 300);
+  if (i.todo) {
+    const f = filtrosDe((i.filtros ?? {}) as Record<string, unknown>), { where: w, p: pr } = where(f);
+    const ids = (await sel<{ id: number }>(`SELECT n.id::int ${DESDE} WHERE ${w}`, pr)).map((x) => x.id);
+    const r = await papelera(q, ids, motivo);
+    await log(q, 'eliminar_todo_notas', `${r.length} nota(s) enviada(s) a la papelera (filtro actual)`, p);
+    return { ok: true, n: r.length, msg: `${r.length} nota(s) enviada(s) a la papelera.` };
+  }
+  const ids = (Array.isArray(i.ids) ? i.ids : [i.id]).map(Number).filter((x) => Number.isInteger(x) && x > 0);
+  if (!ids.length) throw err('No se eligió ninguna nota.');
+  if (ids.length > 200) throw err('Máximo 200 notas a la vez; usa «Vaciar filtro» para más.');
+  const r = await papelera(q, ids, motivo);
+  if (!r.length) throw err('Nota no encontrada.', 404, 'no_encontrado');
+  await log(q, 'eliminar_nota', `${r.length === 1 ? `Nota ${r[0]!.codigo}` : `${r.length} notas`} enviada(s) a la papelera`, p, ids.length === 1 ? ids[0] : undefined);
+  return { ok: true, n: r.length, msg: r.length === 1 ? `Nota ${r[0]!.codigo} enviada a la papelera.` : `${r.length} notas enviadas a la papelera.` };
+}

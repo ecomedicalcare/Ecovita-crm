@@ -137,7 +137,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   (pacs-1 lista/nuevo/estados · pacs-2 visor e imágenes · pacs-3 informe, PDF y QR · pacs-4 envíos, retención e IA).
   **Migraciones de PACS: 040–049** (para no chocar con la otra cuenta).
   - **pacs-1 hecho** (lista, historia, estadísticas, CSV, nuevo estudio, estados; ficha `docs/modulos/pacs.md`). **pacs-2a hecho** (visor `/pacs/:id`). **pacs-2b hecho** (collage). Siguiente: **pacs-3** (informe, plantillas, PDF y QR); pacs-2c (layout libre) y pacs-4 (envíos con los pedidos de Carlos) después.
-- **Otra cuenta → Notas de evolución** (rama `claude/festive-hopper-80haki`). Migraciones 033–039.
+- **Otra cuenta → Notas de evolución** (rama `claude/festive-hopper-80haki`). **Migraciones 033–039.** Ficha y rondas en
+  `docs/modulos/notas_evolucion.md`; flujo clínico según la norma dominicana en `docs/plan-flujo-clinico.md` (F1–F5
+  aprobadas por Carlos). **notas-1 hecho** (lista, migración 033, API `/api/notas`, PR #101). Siguiente: **notas-2**
+  (episodio, formulario SOAP con firma y sello, adendas, lectura; notas en la línea de tiempo de Historia clínica).
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.
