@@ -5,6 +5,7 @@ import { Boton, BotonEnlace, Icono, fecha, hace } from '@/kit';
 import * as api from '../api';
 import { ImagenPrivada, InformeVig, TagEstado, TagModal, nombreMed } from '../comun/piezas';
 import * as pdf from '../pdf';
+import { abrirEnvio } from '../envio/host';
 
 /** El estudio elegido de la historia (grande, arriba) y su pie de acciones (visor, informe, PDF, comparar). */
 export function Actual({ e, reciente, volver, meses }: { e: EstudioLineaPacs; reciente: EstudioLineaPacs | null; volver: () => void; meses: number }) {
@@ -35,6 +36,7 @@ export function PieActual({ e, reciente, L, op }: { e: EstudioLineaPacs; recient
     <Link className="ck-btn ck-btn--primary" to={api.rutas.ver(e.id)}><Icono n="monitor" /> Abrir visor</Link>
     {op.perm.informar && e.estado !== 'cancelado' && <BotonEnlace variante="ghost" icono={e.informe ? 'file-text' : 'signature'} href={api.rutas.informe(e.id)}>{e.informe ? 'Informe' : 'Crear informe'}</BotonEnlace>}
     {e.informe && <Boton variante="ghost" icono="file-text" onClick={() => pdf.verPdf(e.id)}>PDF</Boton>}
+    {e.informe?.estado === 'final' && op.perm.informar && <Boton variante="ghost" icono="send" onClick={() => abrirEnvio(e.id)}>Enviar</Boton>}
     {cmp && <Link className="ck-btn ck-btn--ghost" to={cmp} title={esRec ? 'Comparar con el anterior de la misma modalidad' : 'Comparar con el más reciente'}><Icono n="columns-2" /> Comparar</Link>}
   </>;
 }

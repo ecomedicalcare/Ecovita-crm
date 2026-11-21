@@ -24,7 +24,7 @@ export const GET = conAuth<P>(PERMISO_ENTRADA, async (req, ctx, { accion }) => {
   }
   const f = LEER[accion];
   if (!f) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await f(sp, { q, p }), SIN_CACHE);
+  return json(await f(sp, { q, p, origen: new URL(req.url).origin }), SIN_CACHE);
 });
 
 /** POST /api/pacs/:accion — acciones que cambian algo (cada una revisa su permiso y queda en la bitácora). */
@@ -43,5 +43,5 @@ export const POST = conAuth<P>(PERMISO_ENTRADA, async (req, ctx, { accion }) => 
   const f = ESCRIBIR[accion];
   if (!f) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-  return json(await f(i, { q, p }), SIN_CACHE);
+  return json(await f(i, { q, p, origen: new URL(req.url).origin }), SIN_CACHE);
 });

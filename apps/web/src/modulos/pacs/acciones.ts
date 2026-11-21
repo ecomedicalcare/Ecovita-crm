@@ -3,10 +3,11 @@ import { abrirMenu, confirmar, nf, toast } from '@/kit';
 import { apiBlob } from '@/lib/api';
 import { abrir, enviar, rutas } from './api';
 import * as pdf from './pdf';
+import { abrirEnvio } from './envio/host';
 
 /**
  * Acciones de un estudio (PacsSeleccion y menuFila de pacs.js): cancelar (con motivo), reabrir, eliminar a la
- * papelera (uno o la selección) y el menú ⋯ de la fila. Lo de pacs-2/3/4 (visor, informe, PDF, enviar) abre el CRM
+ * papelera (uno o la selección) y el menú ⋯ de la fila. Visor, informe, PDF y envío son de Ecognia; antes abrían el CRM
  * hasta que esas rondas se migren.
  */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -64,6 +65,7 @@ export function menuFila(btn: HTMLElement, e: FilaPacs, op: OpcionesPacs, a: Abr
     !!e.informe && '-',
     !!e.informe && { ico: 'file-text', txt: 'Ver PDF', fn: () => pdf.verPdf(e.id) },
     fin && { ico: 'file-down', txt: 'Descargar PDF', fn: () => pdf.descargarPdf(e.id) },
+    fin && p.informar && { ico: 'send', txt: 'Enviar al paciente', fn: () => abrirEnvio(e.id, a.cambio) },
     (p.eliminar || p.editar) && '-',
     p.eliminar && activo && { ico: 'ban', txt: 'Cancelar estudio', fn: () => void cancelarEstudio(e).then((ok) => ok && a.cambio()) },
     p.editar && e.estado === 'cancelado' && { ico: 'lock-open', txt: 'Reabrir estudio', fn: () => void reabrirEstudio(e.id).then((ok) => ok && a.cambio()) },

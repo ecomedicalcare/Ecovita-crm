@@ -15,6 +15,8 @@ import { Estadisticas } from './Estadisticas';
 import { PESTANAS } from './util';
 import '../pacs.css';
 import * as pdf from '../pdf';
+import { EnvioHost } from '../envio/host';
+import { EnviarLote } from '../envio/EnviarLote';
 
 /**
  * PACS · lista (pacs.php modo lista): pulso en vivo, pestañas por estado con conteo, filtros en la URL, «Por paciente |
@@ -34,7 +36,7 @@ export default function PaginaPacs() {
     vigencia: sp.get('vigencia') || (sp.get('vencido') === '1' ? 'vencido' : ''), vista: vista0 === 'estudio' ? 'estudio' : 'paciente' };
   const page = Number(sp.get('p')) || 1;
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
-  const [rapida, setRapida] = useState<FilaPacs | null>(null), [hist, setHist] = useState<PedidoHistoria | null>(null), [stats, setStats] = useState(false);
+  const [rapida, setRapida] = useState<FilaPacs | null>(null), [hist, setHist] = useState<PedidoHistoria | null>(null), [stats, setStats] = useState(false), [lote, setLote] = useState<number[] | null>(null);
   const kp = api.clavePulso(f);
   const { datos: pul } = useConsulta(kp, () => api.pulso(kp), { mantener: true, cadaMs: 60_000, activa: !!op });
   const kl = api.claveLista(f, page);
@@ -69,6 +71,14 @@ export default function PaginaPacs() {
   const cambio = () => { void lista.recargar(); api.refrescar(); };
   const verHistoria = (e: FilaPacs) => { setRapida(null); setHist({ pid: e.paciente_id, estudioId: e.id, nombre: nombrePac(e.paciente) }); };
   const csv = (ids: number[] = []) => void descargar(api.urlCsv(f, ids), `PACS_listado_${new Date().toISOString().slice(0, 10)}.csv`).then((ok) => ok && toast('ok', ids.length ? `CSV con ${nf(ids.length)} estudio(s) exportado` : 'CSV del listado exportado'));
+  /** ZIP con los PDF de los informes firmados de la selección (los demás se omiten). */
+  const zip = (ids: number[]) => {
+    const fin = (d?.items ?? []).filter((e) => ids.includes(e.id) && e.informe?.estado === 'final').map((e) => e.id);
+    if (!fin.length) { toast('warn', 'Ninguno de los elegidos tiene el informe firmado.'); return; }
+    if (fin.length > 50) { toast('warn', 'Máximo 50 informes por ZIP.'); return; }
+    toast('info', `Preparando el ZIP con ${fin.length} informe(s)${fin.length < ids.length ? ` (${ids.length - fin.length} sin firmar se omiten)` : ''}…`);
+    void import('../pdf/archivo').then((m) => m.zipInformes(fin)).then(() => toast('ok', 'ZIP descargado')).catch((x) => toast('error', (x as Error).message));
+  };
   const masivas: ItemMenu[] = [
     { ico: 'chart-column', txt: 'Estadísticas', fn: () => setStats(true) },
     p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas },
@@ -101,6 +111,8 @@ export default function PaginaPacs() {
             <div>{sel.length > 0 ? <div className="ck-bulk">
               <span className="ck-bulk__count">{nf(sel.length)} seleccionado(s)</span>
               {sel.length === 1 && <Boton variante="soft" tamano="sm" icono="download" onClick={() => pdf.descargarPdf(sel[0]!)}>PDF</Boton>}
+              {sel.length > 1 && <Boton variante="soft" tamano="sm" icono="archive" onClick={() => zip(sel)}>ZIP</Boton>}
+              {p.informar && <Boton variante="soft" tamano="sm" icono="send" onClick={() => setLote(sel)}>Enviar</Boton>}
               <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv(sel)}>CSV</Boton>
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarEstudios(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
@@ -120,6 +132,7 @@ export default function PaginaPacs() {
       <VistaRapida fila={rapida} op={op} onCerrar={() => setRapida(null)} historia={verHistoria} />
       <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} sel={sel} setSel={setSel} />
       <Estadisticas abierto={stats} onCerrar={() => setStats(false)} />
+      <EnvioHost />{lote && <EnviarLote ids={lote} onCerrar={() => setLote(null)} cambio={cambio} />}
     </div>
   );
 }
