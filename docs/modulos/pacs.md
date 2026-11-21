@@ -19,7 +19,8 @@
 |---|---|
 | **pacs-1** | Lista (pulso, pestañas por estado, filtros, por paciente / por estudio, selección, menú de fila, historia de imágenes), estadísticas, CSV, nuevo estudio (alta rápida de paciente), flujo de estados, cancelar, reabrir, eliminar a la papelera |
 | **pacs-2a** | Ver estudio: subir y eliminar imágenes (archivos privados), visor (zoom, 1:1, brillo/contraste, invertir, medir, comparar, pantalla completa), referencia con autoguardado, control del estudio, actividad, visor en otra ventana |
-| **pacs-2b** | Editor de collage rehecho (estilos, formatos, layout libre, encuadre por imagen, vista previa e impresión) con las correcciones pedidas por Carlos (abajo) |
+| **pacs-2b** | Editor de collage rehecho (estilos, formatos, encuadre por imagen, intercambio, vista previa = lámina, calidad nativa, impresión) con las correcciones pedidas por Carlos (abajo) |
+| **pacs-2c** | Layout libre del CRM (mover y redimensionar a mano, guías, alinear, distribuir, deshacer) |
 | **pacs-3** | Informe: editor con cuadros, plantillas rápidas y «guardar como plantilla», borrador con autoguardado, firmar, re-editar, versiones firmadas, vista previa, PDF igual al mPDF, QR y verificación pública; administrador de plantillas y categorías |
 | **pacs-4** | Enviar informe (correo y WhatsApp), envío en lote, entregas, ZIP, retención/purga, IA (sugerir, chat, configuración, límite diario), recordatorios programados, herramientas de Eco |
 
@@ -43,10 +44,10 @@
 - Visor, informe y PDF abren el CRM en otra pestaña hasta pacs-2/3 (se reemplazan allí).
 
 ### Pedidos de Carlos (21-nov-2026) — obligatorios
-- [ ] **Collage · calidad nativa** (pacs-2b): la lámina se arma a la resolución real de las imágenes (sin remuestrear a 200/300 ppp, que las pixelaba); la opción por defecto es «Nativa», con tope de memoria del navegador.
-- [ ] **Collage · mosaico** (pacs-2b): con 7 imágenes (3 arriba + 3 a la derecha, y en todas las esquinas) las tiras deben ser proporcionales; se rehace el cálculo.
-- [ ] **Collage · cuadrícula de 6** (pacs-2b): la hoja horizontal se respeta (hoy siempre sale vertical).
-- [ ] **Collage · cuadrícula de 12** (pacs-2b) para hojas grandes (8.5 × 13 en adelante).
+- [x] **Collage · calidad nativa** (pacs-2b): la lámina se arma a la resolución real de las imágenes (sin remuestrear a 200/300 ppp, que las pixelaba); la opción por defecto es «Nativa», con tope de memoria del navegador.
+- [x] **Collage · mosaico** (pacs-2b): con 7 imágenes (3 arriba + 3 a la derecha, y en todas las esquinas) las tiras deben ser proporcionales; se rehace el cálculo.
+- [x] **Collage · cuadrícula de 6** (pacs-2b): la hoja horizontal se respeta (hoy siempre sale vertical).
+- [x] **Collage · cuadrícula de 12** (pacs-2b) para hojas grandes (8.5 × 13 en adelante).
 - [ ] **Enviar · correo del paciente** (pacs-4): el correo del paciente viene precargado (el CRM no lo traía).
 - [ ] **Enviar · estudios del mismo día** (pacs-4): acción para mandar juntos todos los estudios recientes del paciente hechos el mismo día, con sus collages.
 
@@ -74,6 +75,15 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Control del estudio (6 puntos, anillo, peso, collages, vencimiento) y Datos del estudio en vivo; Actividad (firmas y entregas)
 - [x] Acciones: `subir` (multipart), `eliminar_imagen`, `referencia`, `archivo` (visor sin bitácora; abrir/descargar con bitácora)
 - Collage: «Crear collage» abre el CRM hasta pacs-2b; los collages guardados se ven en el visor.
+
+### pacs-2b · Collage — ✅ hecho (21-nov-2026)
+- [x] Editor en el visor: elegir imágenes (todas o una a una), ordenar (arrastrar o ← →), estilos Cuadrícula, Mosaico, Marco de mosaico, Pila y Hoja de contacto
+- [x] Hoja: Carta, A4, A5, Legal, Oficio, **Tabloide (nuevo)**, 10×15, 13×18, 20×25, Cuadrado y Personalizado (mm); horizontal o vertical (respetada siempre); capacidad por hoja según su tamaño (12 en Carta, 14 en Oficio, 16 en Legal, 20 en Tabloide en cuadrícula); páginas
+- [x] Espacios, margen, borde con color, esquinas, sombra, fondo (blanco, negro, gris, color, sin fondo), completas o rellenar, numerar, mezclar, esquina de la grande, opciones de la hoja de contacto
+- [x] Por imagen (sin tocar el archivo): girar 90°, encuadre (acercar/alejar y mover), brillo, contraste, invertir, hacerla principal, reemplazar, quitar; arrastrar una sobre otra las intercambia; en la Pila, la trae al frente
+- [x] Calidad: Nativa (por defecto), 300 o 200 ppp; vista previa nítida (densidad de la pantalla) y con la misma geometría que la lámina
+- [x] Guardar (cada página es un collage; al editar se reemplaza y la versión anterior va a la papelera), reabrir para editar con su receta (v1/v2 del CRM incluidas), imprimir (solo la imagen en su hoja), eliminar
+- Acciones: `collage` (multipart, PNG/JPG hasta 60 MB) y `receta`
 
 ### pacs-3 · Informe
 - [ ] `guardar_informe` (borrador / final, versión), `reabrir_informe`, `get_historial_versiones`, `get_plantillas`
@@ -107,6 +117,12 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - **Subidas a la vez**: el conteo de imágenes y el orden podían pisarse; ahora con candado por estudio.
 - **Imágenes de un estudio cancelado**: el visor ofrecía eliminar; ahora no se cambian hasta reabrirlo.
 - **Medidas de la imagen** (ancho × alto) se leen de la cabecera al subir, también para GIF y WEBP.
+- **Collage pixelado**: el CRM armaba la lámina a 200/300 ppp y, si el PNG pasaba de ~7 MB (límite viejo del PHP), bajaba
+  la resolución hasta la de la vista previa. Ahora: calidad nativa, reducción por pasos, envío como archivo (hasta 60 MB; si
+  el PNG pasa de 55 MB, JPG al 95 %, nunca menos resolución). Probado: rejilla de 2 px de una imagen de 3000 px, nítida.
+- **Mosaico desproporcionado** (7 imágenes, todas las esquinas): estiraba los espacios para llenar la tira. Ahora árbol de cortes.
+- **Cuadrícula de 6 en horizontal** salía 2 × 3: ahora columnas ≥ filas en horizontal (y al revés en vertical).
+- **Marco de mosaico** recortaba siempre la principal: ahora respeta «Completas».
 
 ## Diferencias aceptadas
 - Eliminar marca `deleted_at` (regla del proyecto) en vez de copiar a `papelera_pacs`; se restaura desde Papelera (módulo propio).

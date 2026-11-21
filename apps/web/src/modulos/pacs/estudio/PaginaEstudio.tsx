@@ -12,7 +12,8 @@ import { soltarImagenes } from './visor/imagenes';
 import { Referencia } from './Referencia';
 import { Control } from './Control';
 import { Subida } from './Subida';
-import { Collages, InformeResumen } from './Informe';
+import { InformeResumen } from './Informe';
+import { Collages } from './Collages';
 import { Actividad, Datos } from './Lado';
 import '../pacs.css';
 import './estudio.css';
@@ -46,8 +47,8 @@ export default function PaginaEstudio() {
           {editable ? <div className="px-two">
             <div className="ck-apilado"><Referencia e={e} bloqueada={e.informe?.estado === 'final'} onCambio={(s, i) => setRef({ sol: s, ind: i })} />
               <Control e={e} archivos={e.archivos} sol={sol} ind={ind} /></div>
-            <div className="ck-apilado"><Subida e={e} alTerminar={() => void recargar()} /><Collages e={e} editable /></div>
-          </div> : <div className="px-two"><Control e={e} archivos={e.archivos} sol={sol} ind={ind} />{e.archivos.some((a) => a.es_collage) && <Collages e={e} editable={false} />}</div>}
+            <div className="ck-apilado"><Subida e={e} alTerminar={() => void recargar()} /><Collages e={e} editable cambio={cambio} /></div>
+          </div> : <div className="px-two"><Control e={e} archivos={e.archivos} sol={sol} ind={ind} />{e.archivos.some((a) => a.es_collage) && <Collages e={e} editable={false} cambio={cambio} />}</div>}
           <InformeResumen e={e} op={op} />
         </div>
         <aside className="px-ver__side ck-apilado"><Datos e={e} sol={sol} ind={ind} /><Actividad id={e.id} />

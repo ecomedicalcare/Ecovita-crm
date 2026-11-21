@@ -6,6 +6,7 @@ import type { Quien } from '@/modulos/pacs/comun';
 import { verArchivo } from '@/modulos/pacs/imagenes/ver';
 import { csv } from '@/modulos/pacs/lista/csv';
 import { subir } from '@/modulos/pacs/imagenes/subir';
+import { guardarCollage } from '@/modulos/pacs/imagenes/collage';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -33,6 +34,11 @@ export const POST = conAuth<P>(PERMISO_ENTRADA, async (req, ctx, { accion }) => 
     const fd = await req.formData().catch(() => null), a = fd?.get('imagen');
     if (!fd || !(a instanceof File)) throw new HttpError(400, 'No se recibió ningún archivo.', 'archivo');
     return json(await subir(q, fd.get('estudio_id'), a, fd.get('anotacion'), fd.get('es_clave') === '1', p), SIN_CACHE);
+  }
+  if (accion === 'collage') { // multipart: estudio_id, imagen (PNG/JPG), receta (JSON), archivo_id (editar), nombre
+    const fd = await req.formData().catch(() => null);
+    if (!fd) throw new HttpError(400, 'No se recibió el collage.', 'archivo');
+    return json(await guardarCollage(q, fd, p), SIN_CACHE);
   }
   const f = ESCRIBIR[accion];
   if (!f) throw new HttpError(404, 'Acción no reconocida.', 'accion');

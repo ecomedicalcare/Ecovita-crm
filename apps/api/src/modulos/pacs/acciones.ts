@@ -11,6 +11,7 @@ import { crearEstudio } from './estudio/crear';
 import { cambiarEstado, cancelar, eliminar, reabrir } from './estudio/estados';
 import { guardarReferencia } from './estudio/referencia';
 import { eliminarImagen } from './imagenes/subir';
+import { recetaCollage } from './imagenes/collage';
 
 /**
  * Registro de acciones de PACS (pacs-actions.php → /api/pacs/:accion). Cada sección agrega aquí las suyas con el
@@ -37,6 +38,7 @@ export const GET: Record<string, AccionGet> = {
   previos: (sp) => previos(sp.get('id')),
   actividad: (sp) => actividad(sp.get('id')),
   pacientes: (sp) => pacientes(s(sp.get('q')), id(sp.get('id'))),
+  receta: (sp) => recetaCollage(sp.get('id')),
 };
 
 export const POST: Record<string, AccionPost> = {

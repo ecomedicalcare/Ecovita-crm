@@ -1,0 +1,50 @@
+/* PACS · editor de collage (pacs.css + pacs-ai/plantilla del CRM, rehecho). Prefijo .pcc-. */
+.pcc { display: grid; grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); gap: 1rem; min-height: min(70vh, 46rem); }
+.pcc__panel { max-height: min(72vh, 48rem); overflow: auto; padding-right: .35rem; scrollbar-width: thin; display: flex; flex-direction: column; gap: 1rem; }
+.pcc__vista { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.pcc h4 { display: flex; align-items: baseline; gap: .4rem; margin: 0 0 .5rem; font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ck-muted); }
+.pcc-sel__h { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.pcc-minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: .35rem; }
+.pcc-mini { position: relative; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid transparent; background: #0b1220; color: #94a3b8; cursor: pointer; }
+.pcc-mini img { width: 100%; height: 100%; object-fit: cover; opacity: .55; transition: opacity .15s; }
+.pcc-mini.is-on { border-color: var(--ck-acc); } .pcc-mini.is-on img { opacity: 1; }
+.pcc-mini__n { position: absolute; top: .2rem; left: .2rem; min-width: 1.2rem; height: 1.2rem; padding: 0 .25rem; border-radius: 99px; background: var(--ck-acc); color: #fff; font-size: .66rem; display: grid; place-items: center; }
+.pcc-orden { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
+.pcc-orden li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .35rem; padding: .25rem .35rem; border-radius: 10px; background: var(--ck-soft); border: 1px solid var(--ck-line); cursor: grab; font-size: .76rem; }
+.pcc-orden li.is-arr { opacity: .5; } .pcc-orden li .ck-iconbtn { width: 1.8rem; height: 1.8rem; }
+.pcc-orden__n { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--ck-acc); color: #fff; font-size: .66rem; font-weight: 800; }
+.pcc-orden__t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcc-ctl section { display: flex; flex-direction: column; gap: .5rem; padding-top: .8rem; border-top: 1px dashed var(--ck-line); }
+.pcc-estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .35rem; }
+.pcc-estilo { display: grid; justify-items: center; gap: .2rem; padding: .55rem .3rem; border-radius: 12px; border: 1px solid var(--ck-line); background: var(--ck-soft); color: var(--ck-muted); font: inherit; font-size: .7rem; cursor: pointer; text-align: center; }
+.pcc-estilo b { color: var(--ck-text); } .pcc-estilo.is-on { border-color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 10%, var(--ck-card)); color: var(--ck-acc); }
+.pcc-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.pcc-rango { display: flex; flex-direction: column; gap: .2rem; font-size: .76rem; color: var(--ck-muted); } .pcc-rango b { color: var(--ck-text); font-variant-numeric: tabular-nums; }
+.pcc-color { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .76rem; color: var(--ck-muted); }
+.pcc-color input { width: 2.6rem; height: 1.8rem; border: 1px solid var(--ck-line); border-radius: 8px; background: none; padding: 0; }
+.pcc-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.pcc-ctl .ck-alt { display: flex; width: 100%; } .pcc-ctl .ck-alt > button { flex: 1 1 0; justify-content: center; }
+
+/* Vista previa: la hoja nunca se deforma; la capa marca cada imagen */
+.pcc-vista { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.pcc-hoja { position: relative; margin: 0 auto; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 18px 40px -24px rgba(15, 23, 42, .55), 0 0 0 1px var(--ck-line); }
+.pcc-hoja.is-transp { background: repeating-conic-gradient(#e2e8f0 0 25%, #fff 0 50%) 0 0 / 18px 18px; }
+.pcc-canvas { display: block; width: 100%; height: 100%; }
+.pcc-msg { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .4rem; color: var(--ck-muted); font-size: .85rem; }
+.pcc-capa { position: absolute; inset: 0; touch-action: none; }
+.pcc-it { position: absolute; padding: 0; border: 2px solid transparent; border-radius: 4px; background: transparent; cursor: grab; transform-origin: center; transition: border-color .15s, box-shadow .15s; }
+.pcc-it.is-sel { border-color: var(--ck-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ck-acc) 30%, transparent); }
+.pcc-it.is-destino { border-color: #f59e0b; box-shadow: inset 0 0 0 999px rgba(245, 158, 11, .15); }
+.pcc-it.is-arrastre { cursor: grabbing; opacity: .7; }
+.pcc-it:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.pcc-barra { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; padding: .45rem; border-radius: 14px; background: var(--ck-soft); border: 1px solid var(--ck-line); }
+.pcc-b { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 10px; border: 1px solid var(--ck-line); background: var(--ck-card); color: var(--ck-text); cursor: pointer; }
+.pcc-b.is-on { background: var(--ck-acc); color: #fff; border-color: var(--ck-acc); }
+.pcc-b:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.pcc-reemplazo { width: auto; min-width: 9rem; min-height: 2.2rem; }
+.pcc-ayuda { flex: 1 1 100%; font-size: .7rem; color: var(--ck-muted); }
+.pcc-pags { display: flex; align-items: center; justify-content: center; gap: .6rem; font-size: .8rem; font-weight: 700; }
+.pcc-estado { margin-right: auto; font-size: .76rem; color: var(--ck-muted); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .pcc-estilo:hover, .pcc-mini:hover { border-color: color-mix(in srgb, var(--ck-acc) 50%, var(--ck-line)); } .pcc-b:hover { border-color: var(--ck-acc); } }
+@media (max-width: 860px) { .pcc { grid-template-columns: minmax(0, 1fr); } .pcc__panel { max-height: none; order: 2; } }
+@media (prefers-reduced-motion: reduce) { .pcc-it, .pcc-mini img { transition: none; } }

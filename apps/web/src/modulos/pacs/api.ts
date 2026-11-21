@@ -23,6 +23,7 @@ export const estudio = (k: string) => api<EstudioPacs>(k, { cache: 'no-store' })
 export const claveActividad = (id: number) => `${B}actividad?id=${id}`;
 export const actividad = (k: string) => api<{ items: ActividadPacs[] }>(k, { cache: 'no-store' });
 export const previos = (id: number) => api<{ estudios: { id: number; numero: string; modalidad: string; tipo: string; fecha: string; archivos: number }[] }>(`${B}previos?id=${id}`, { cache: 'no-store' });
+export const recetaCollage = (id: number) => api<{ receta: Record<string, unknown> | null }>(`${B}receta?id=${id}`, { cache: 'no-store' });
 export const CLAVE_STATS = `${B}estadisticas`;
 export const estadisticas = () => api<EstadisticasPacs>(CLAVE_STATS, { cache: 'no-store' });
 export const buscarPacientes = (q: string) => api<{ resultados: PacienteBuscaPacs[] }>(`${B}pacientes?${qs({ q })}`).then((r) => r.resultados);
@@ -40,12 +41,12 @@ export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 
 
 /**
  * Rutas de Ecognia y lo que todavía vive en el CRM mientras se migran las rondas siguientes:
- * collage (pacs-2b), informe y PDF (pacs-3), envío y ZIP (pacs-4). Se abren en otra pestaña.
+ * informe y PDF (pacs-3), envío y ZIP (pacs-4). Se abren en otra pestaña.
  */
 export const rutas = {
   lista: '/pacs', nuevo: (pid?: number) => `/pacs/nuevo${pid ? `?paciente_id=${pid}` : ''}`,
   ver: (id: number, cmp?: number) => `/pacs/${id}${cmp ? `?cmp=${cmp}` : ''}`, informe: (id: number) => urlCrm(`pacs.php?modo=informe&id=${id}`)!,
   pdf: (id: number, bajar = false) => urlCrm(`pacs-pdf.php?estudio_id=${id}${bajar ? '&download=1' : ''}`)!,
-  plantillas: urlCrm('pacs-plantillas-admin.php')!, papelera: urlCrm('papelera.php')!, collageCrm: (id: number) => urlCrm(`pacs.php?modo=ver&id=${id}`)!,
+  plantillas: urlCrm('pacs-plantillas-admin.php')!, papelera: urlCrm('papelera.php')!,
 };
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');
