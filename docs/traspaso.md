@@ -140,7 +140,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **Otra cuenta → Notas de evolución** (rama `claude/festive-hopper-80haki`). **Migraciones 033–039.** Ficha y rondas en
   `docs/modulos/notas_evolucion.md`; flujo clínico según la norma dominicana en `docs/plan-flujo-clinico.md` (F1–F5
   aprobadas por Carlos). **Notas de evolución completo**: notas-1 (PR #101), notas-2 (PR #102) y notas-3 (PDF carta propio, ZIP, notas en la
-  línea de tiempo de Historia clínica, Impeccable). Siguiente según §6.3 (Configuraciones, Finanzas…; PACS lo lleva la otra cuenta).
+  línea de tiempo de Historia clínica, Impeccable). Siguiente (pedido de Carlos): **Inventario médico**; análisis y plan de mejoras en `docs/modulos/inventario.md`,
+  **esperando las decisiones I1–I6** antes de migrar. Luego Configuraciones y Finanzas.
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.
