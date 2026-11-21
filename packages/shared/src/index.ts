@@ -39,4 +39,6 @@ export * from './lector-documento.js';
 export * from './lector-mrz.js';
 export * from './lector-cedula.js';
 export * from './lector-cedula-datos.js';
+export * from './reporte-salud.js';
+export * from './reporte-salud-calc.js';
 export * from './empresas.js';

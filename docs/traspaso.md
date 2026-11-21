@@ -155,9 +155,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 `docs/modulos/reporte_salud.md` con lo recomendado (D1 sí, D2 sí, D3 = 5, D5 = 100/75/45/15, rondas 1→2→3). Pasaporte:
 pendiente (Carlos lo deja para después). Alcance de esta ronda: paridad con el CRM + O1–O6 + M3 (CIE-10), M4 (estudios
 pendientes completos) y M12 (gráficas con «Ver datos»), PDF carta en el navegador y enlaces de Empresas a la ruta nueva.
-- Hecho: (se actualiza en cada push)
-- Falta: reglas en `packages/shared/src/reporte-salud.ts`; API `apps/api/src/modulos/reporte-salud/` (datos, lista
-  paginada, caché 60 s, bitácora del PDF); pantalla `apps/web/src/modulos/reporte-salud/`; PDF; enlaces de Empresas;
+- Hecho: reglas en `packages/shared/src/reporte-salud.ts` y `reporte-salud-calc.ts`; API `apps/api/src/modulos/reporte-salud/`
+  (`consulta.ts` SQL una por persona, `servicio.ts` caché 60 s, lista paginada, PDF con bitácora) y
+  `/api/reporte-salud/:accion` (opciones, datos, lista, pdf); la caché se vacía al guardar/reabrir/borrar evaluaciones.
+- Falta: pantalla `apps/web/src/modulos/reporte-salud/`; PDF; enlaces de Empresas;
   ficha `docs/modulos/reporte_salud.md` y `docs/modulos/README.md`.
 
 ## 7. ¿Graphify?
