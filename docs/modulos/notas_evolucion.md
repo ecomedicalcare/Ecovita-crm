@@ -157,6 +157,9 @@ no se edita: se corrige con adenda y «Reeditar» queda solo para borradores (F2
   SOAP con su formato, evolución y próximo control destacados, **adendas**, estudios, firma con **fecha y hora** (F4),
   sello del médico y de la clínica (según `notaevol_pdf_firma` y `notaevol_pdf_sello_medico`), marca BORRADOR/ANULADO y
   «Página X de Y». Ver (ventana imprimible) y Descargar (`Apellido_Nombre_CODIGO.pdf`). `POST /api/notas/pdf`.
+- Pedido de Carlos: la ficha «Datos del paciente» (fondo, líneas subrayadas, origen y raya) y el bloque «Médico tratante»
+  del pie (firma, línea, nombre, especialidad, «Exequátur No. | CMD», fecha y sello debajo o al lado según Configuración, y
+  el sello de la clínica) son iguales a los del PDF de Evaluación médica; los títulos nunca quedan solos al pie de la hoja.
 - **ZIP** de la selección o de las firmadas del filtro (máximo 500 como el CRM; nombres repetidos numerados).
 - PDF y ZIP para **todas** las notas (las migradas y las de Ecognia); ninguna pantalla del módulo abre ya el CRM.
 - **Historia clínica**: cada consulta de la línea de tiempo muestra sus notas de evolución (fecha y evolución) y «Ver

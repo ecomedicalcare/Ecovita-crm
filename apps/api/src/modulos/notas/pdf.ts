@@ -24,7 +24,7 @@ export async function pdfNotas(q: Quien, i: { ids?: unknown; todo?: unknown; fil
       n.subjetivo, n.objetivo, n.analisis, n.plan, ${V}, n.medico_firma_id::int AS mf, n.origen, n.evaluacion_id::int AS eid, n.legacy_id::int AS lid,
       to_char(n.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS firmado, coalesce(n.motivo_anulacion, '') AS motivo,
       coalesce(e.codigo, 'CONS-' || n.consulta_id, '') AS ocod, p.nombre AS pn, coalesce(p.apellido, '') AS pa, coalesce(p.sexo, '') AS ps,
-      p.fecha_nacimiento::text AS pfn, coalesce(nullif(p.cedula, ''), p.pasaporte, '') AS pdoc,
+      p.fecha_nacimiento::text AS pfn, coalesce(nullif(p.cedula, ''), p.pasaporte, '') AS pdoc, coalesce(p.telefono, '') AS ptel, coalesce(p.direccion, '') AS pdir,
       coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = n.medico_usuario_id), '') AS redacto
     FROM clinico.notas_evolucion n JOIN clinico.pacientes p ON p.id = n.paciente_id LEFT JOIN clinico.evaluaciones e ON e.id = n.evaluacion_id
     WHERE n.id = ANY(:ids::bigint[]) AND n.deleted_at IS NULL ${i.zip ? "AND n.estado = 'finalizado'" : ''} ORDER BY n.fecha_nota DESC, n.id DESC`, { ids });
@@ -55,12 +55,12 @@ export async function pdfNotas(q: Quien, i: { ids?: unknown; todo?: unknown; fil
         firmado_en: (r.firmado as string) ?? null, motivo_anulacion: s(r.motivo), redacto: s(r.redacto), legacy_id: nn(r.lid),
         adendas: ad.filter((a) => Number(a.nid) === id).map((a) => ({ id: Number(a.id), texto: s(a.texto), motivo: s(a.motivo), fecha: s(a.f), autor: s(a.autor) })),
         origen: s(r.origen) === 'consulta' ? 'consulta' : 'evaluacion', origen_codigo: s(r.ocod) },
-      paciente: { nombre: s(r.pn), apellido: s(r.pa), edad: edadTexto((r.pfn as string) ?? null, s(r.f)), sexo: s(r.ps), documento: s(r.pdoc), nacimiento: (r.pfn as string) ?? null },
+      paciente: { nombre: s(r.pn), apellido: s(r.pa), edad: edadTexto((r.pfn as string) ?? null, s(r.f)), sexo: s(r.ps), documento: s(r.pdoc), nacimiento: (r.pfn as string) ?? null, telefono: s(r.ptel), direccion: s(r.pdir) },
       estudios: es.filter((x) => Number(x.nid) === id).map((x) => ({ categoria: s(x.categoria), nombre: s(x.nombre) })),
       medico: meds.get(Number(r.mf) || 0) ?? null,
     };
   });
   await log(q, i.zip ? 'descargar_zip' : 'descargar_pdf', i.zip ? `ZIP de ${docs.length} nota(s) de evolución` : `PDF de la nota ${docs[0]!.nota.codigo}`, p, i.zip ? undefined : docs[0]!.nota.id);
-  return { docs, centro: base.centro, cfg: { firma: await cfgBool('notaevol_pdf_firma', true), sello: await cfgBool('notaevol_pdf_sello_medico', true),
+  return { docs, centro: base.centro, cfg: { firma: await cfgBool('notaevol_pdf_firma', true), sello: await cfgBool('notaevol_pdf_sello_medico', true), sello_pos: base.cfg.sello_pos,
     firma_w: base.cfg.firma_w, firma_h: base.cfg.firma_h, sello_mm: base.cfg.sello_mm, sello_w: base.cfg.sello_w, sello_h: base.cfg.sello_h } };
 }
