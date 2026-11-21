@@ -105,7 +105,7 @@ export default function PaginaFormEval() {
           {id > 0 && f.ro && <Boton variante="soft" tamano="sm" icono="file-text" onClick={(ev) => menuPdf(ev.currentTarget, id)}>PDF</Boton>}
           {!f.ro && <Boton variante="ghost" tamano="sm" icono="eye" title="El PDF con lo que hay en pantalla, sin guardar" onClick={(ev) => menuPrevia(ev.currentTarget)}>Vista previa PDF</Boton>}
           {fin && <Boton variante="soft" tamano="sm" icono="send" onClick={() => pedirEnvio({ tipo: 'paciente', id })}>Enviar</Boton>}
-          {fin && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={crm.notas(id)} target="_blank" rel="noopener"><Icono n="notebook-pen" /> Nota de evolución</a>}
+          {fin && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={crm.notas(id)}><Icono n="notebook-pen" /> Nota de evolución</a>}
           {id > 0 && f.ro && d.perm.crear && (d.estado === 'borrador' || d.estado === 'solicitada') && <Link className="ck-btn ck-btn--primary ck-btn--sm" to={`/evaluacion_medica/${id}/editar`}><Icono n="pencil" /> Editar evaluación</Link>}
           {id > 0 && fin && d.perm.crear && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrirla()}>Reabrir para corregir</Boton>}
           {id > 0 && d.perm.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarUno({ id, codigo: d.codigo }, false).then((ok) => ok && nav('/evaluacion_medica'))}>Eliminar</Boton>}

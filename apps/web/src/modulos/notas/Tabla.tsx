@@ -1,6 +1,7 @@
 import { ESTADOS_NOTA, EVOLUCIONES, evaluarVital, peorTa, type NotaFila, type OpcionesNotas, type PaginaNotas } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, fecha, iniciales, nf } from '@/kit';
-import { abrir, crm } from './api';
+import { useNavigate } from 'react-router-dom';
+import { abrir, conPdf, crm, rutasNotas } from './api';
 import { menuFila } from './acciones';
 
 /**
@@ -47,7 +48,7 @@ export function TablaNotas({ d, op, sel, setSel, filtrado, limpiar, nueva, rapid
 }
 
 function Fila({ n, i, op, marcada, alternar, rapida, listo }: { n: NotaFila; i: number; op: OpcionesNotas; marcada: boolean; alternar: () => void; rapida: () => void; listo: () => void }) {
-  const est = ESTADOS_NOTA[n.estado], ev = n.evolucion ? EVOLUCIONES[n.evolucion] : null, m = n.medico;
+  const est = ESTADOS_NOTA[n.estado], ev = n.evolucion ? EVOLUCIONES[n.evolucion] : null, m = n.medico, nav = useNavigate();
   return (
     <div role="row" className={`ck-fila is-click nt-fila nt-fila--${n.estado}${marcada ? ' is-sel' : ''}`} style={{ ['--i' as string]: Math.min(i, 12), ['--k' as string]: est.color }}
       title="Clic para la vista rápida" onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button, input, label')) rapida(); }}>
@@ -78,8 +79,8 @@ function Fila({ n, i, op, marcada, alternar, rapida, listo }: { n: NotaFila; i: 
         {n.adendas > 0 && <span className="ck-tag ck-tag--info" title="Correcciones agregadas después de firmar"><Icono n="file-plus-2" /> {nf(n.adendas)} adenda(s)</span>}
       </div>
       <div className="ck-fila__acts">
-        <BotonIcono icono={n.estado === 'borrador' && op.perm.crear ? 'pencil' : 'eye'} etiqueta={n.estado === 'borrador' && op.perm.crear ? 'Continuar la nota' : 'Ver la nota'} onClick={() => abrir(crm.nota(n))} />
-        {n.estado !== 'borrador' && <BotonIcono icono="file-text" etiqueta="Abrir el PDF" onClick={() => abrir(crm.pdf(n.id))} />}
+        <BotonIcono icono={n.estado === 'borrador' && op.perm.crear ? 'pencil' : 'eye'} etiqueta={n.estado === 'borrador' && op.perm.crear ? 'Continuar la nota' : 'Ver la nota'} onClick={() => nav(rutasNotas.nota(n.id))} />
+        {conPdf(n) && <BotonIcono icono="file-text" etiqueta="Abrir el PDF" onClick={() => abrir(crm.pdf(n.legacy_id!))} />}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(e) => menuFila(e.currentTarget, n, op, rapida, listo)} />
       </div>
     </div>

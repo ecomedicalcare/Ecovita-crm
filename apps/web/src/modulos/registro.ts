@@ -75,6 +75,9 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./empresas/PaginaEmpresas'), 'PaginaEmpresas') },
   { clave: 'empresas', ruta: '/empresas/:id', permiso: 'puede_ver_empresas', Pagina: cargar(() => import('./empresas/ficha/PaginaFichaEmp'), 'PaginaFichaEmp') },
   { clave: 'notas_evolucion', ruta: '/notas-evolucion', permiso: 'puede_ver_evaluaciones', Pagina: cargar(() => import('./notas/PaginaNotas'), 'default') },
+  { clave: 'notas_evolucion', ruta: '/notas-evolucion/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./notas/nota/PaginaNota'), 'default') },
+  { clave: 'notas_evolucion', ruta: '/notas-evolucion/:id', permiso: 'puede_ver_evaluaciones', Pagina: cargar(() => import('./notas/nota/PaginaNota'), 'default') },
+  { clave: 'notas_evolucion', ruta: '/notas-evolucion/:origen/:id', permiso: 'puede_ver_evaluaciones', Pagina: cargar(() => import('./notas/episodio/PaginaEpisodio'), 'default') },
   { clave: 'reporte_salud', ruta: '/reporte-salud', permiso: 'puede_ver_reporte_salud', Pagina: cargar(() => import('./reporte-salud/PaginaReporteSalud'), 'default') },
   {
     clave: 'pacientes',

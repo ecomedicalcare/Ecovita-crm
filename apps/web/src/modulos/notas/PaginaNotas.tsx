@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FILTROS_NOTAS0, type FiltrosNotas, type NotaFila, type OrigenBusca, type PeriodoNotas } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Paginacion, abrirMenu, nf, toast, type ItemMenu } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -31,10 +31,11 @@ function deUrl(sp: URLSearchParams): FiltrosNotas {
 }
 
 export default function PaginaNotas() {
-  const [sp, setSp] = useSearchParams();
+  const [sp, setSp] = useSearchParams(), nav = useNavigate();
   const f = deUrl(sp), page = Number(sp.get('p')) || 1;
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]), [periodo, setPeriodo] = useState<PeriodoNotas>('6m');
-  const [rapida, setRapida] = useState<NotaFila | null>(null), [nueva, setNueva] = useState(false);
+  const [rapida, setRapida] = useState<NotaFila | null>(null), [nueva, setNueva] = useState(sp.has('nueva_paciente'));
+  const pacNueva = Number(sp.get('nueva_paciente')) || 0;
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones);
   const ks = api.claveStats(periodo);
   const { datos: st } = useConsulta(ks, () => api.stats(ks), { mantener: true, cadaMs: 60_000 });
@@ -68,8 +69,7 @@ export default function PaginaNotas() {
     irLista();
   };
   const elegir = (o: OrigenBusca) => {
-    if (o.origen === 'consulta') { toast('info', 'Las notas desde una consulta de Historia clínica llegan con el formulario nuevo (notas-2).'); return; }
-    setNueva(false); api.abrir(api.crm.nueva(o.id));
+    setNueva(false); nav(api.rutasNotas.nueva(o.origen, o.id));
   };
   const masivas: ItemMenu[] = [
     { ico: 'file-down', txt: 'Exportar el filtro a CSV (Excel)', fn: () => void api.bajarCsv(f).catch((e: Error) => toast('error', e.message)) },
@@ -101,7 +101,7 @@ export default function PaginaNotas() {
           <div className="ck-lista__tools">
             <div>{sel.length > 0 ? <div className="ck-bulk">
               <span className="ck-bulk__count">{nf(sel.length)} seleccionada(s)</span>
-              <Boton variante="soft" tamano="sm" icono="download" onClick={() => api.abrir(api.crm.zip(sel))}>ZIP de la selección</Boton>
+              <Boton variante="soft" tamano="sm" icono="download" onClick={() => { const l = (d?.items ?? []).filter((x) => sel.includes(x.id) && api.conPdf(x)).map((x) => x.legacy_id!); if (l.length) api.abrir(api.crm.zip(l)); else toast('info', 'Las notas elegidas todavía no tienen PDF (llega en notas-3).'); }}>ZIP de la selección</Boton>
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminar(sel).then((ok) => ok && listo())}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
             </div> : <span className="ck-count nt-hint">Marca notas para descargarlas o eliminarlas juntas · 10 por página</span>}</div>
@@ -120,7 +120,7 @@ export default function PaginaNotas() {
         </div>
       </section>
       <VistaRapida nota={rapida} op={op} cerrar={() => setRapida(null)} listo={listo} />
-      <ModalNueva abierto={nueva} onCerrar={() => setNueva(false)} elegir={elegir} />
+      <ModalNueva abierto={nueva} paciente={pacNueva} onCerrar={() => { setNueva(false); if (pacNueva) { const x = new URLSearchParams(sp); x.delete('nueva_paciente'); setSp(x, { replace: true }); } }} elegir={elegir} />
     </div>
   );
 }

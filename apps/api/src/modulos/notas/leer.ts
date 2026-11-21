@@ -44,7 +44,7 @@ export async function buscarOrigenes(qs: string, paciente: number): Promise<Orig
       to_char(coalesce(c.fecha_consulta, c.creado_en) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS f, coalesce(c.motivo_consulta, '') AS motivo, coalesce(c.diagnostico_nombre, '') AS dx
     FROM clinico.hc_consultas c JOIN clinico.historias_clinicas h ON h.id = c.historia_clinica_id AND h.deleted_at IS NULL
     JOIN clinico.pacientes p ON p.id = h.paciente_id AND p.deleted_at IS NULL
-    WHERE coalesce(c.estado, '') <> 'anulada' ${filtro('p')}${q ? ')' : ''} ORDER BY coalesce(c.fecha_consulta, c.creado_en) DESC LIMIT 15`, p);
+    WHERE c.estado = 'cerrada' ${filtro('p')}${q ? ')' : ''} ORDER BY coalesce(c.fecha_consulta, c.creado_en) DESC LIMIT 15`, p);
   return [
     ...ev.map((r): OrigenBusca => ({ origen: 'evaluacion', id: Number(r.id), codigo: s(r.codigo), paciente: s(r.pac), documento: s(r.doc), fecha: s(r.f),
       detalle: Number(r.nn) ? `${r.nn} nota(s) de evolución` : 'Sin notas todavía' })),

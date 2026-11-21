@@ -67,34 +67,34 @@ no se edita: se corrige con adenda y «Reeditar» queda solo para borradores (F2
       Desde la ficha del paciente: solo sus evaluaciones finalizadas.
 
 ### Evaluación (`nota-evolucion.php?evaluacion_id=`) — notas-2
-- [ ] Migas, encabezado con fichas (paciente, edad · sexo, documento, evaluación, nota y estado), «Volver», «Evaluación
+- [x] Migas, encabezado con fichas (paciente, edad · sexo, documento, evaluación, nota y estado), «Volver», «Evaluación
       médica» y «Nueva nota».
-- [ ] Resumen: notas registradas, finalizadas, borradores, última nota (hace N días).
-- [ ] Estudios de la evaluación en vivo (los mismos de Evaluación médica; se revisan cada 15 s) y subir (si puede crear y la
+- [x] Resumen: notas registradas, finalizadas, borradores, última nota (hace N días).
+- [x] Estudios de la evaluación en vivo (los mismos de Evaluación médica; se revisan cada 15 s) y subir (si puede crear y la
       evaluación no está anulada).
-- [ ] Tendencia de signos vitales (con 2+ notas no anuladas): TA, FC, SpO₂, temperatura, peso.
-- [ ] Historial (10 por página): código, fecha, evolución, estado, extracto, signos con color, adjuntos, médico o «Redactó»;
+- [x] Tendencia de signos vitales (con 2+ notas no anuladas): TA, FC, SpO₂, temperatura, peso.
+- [x] Historial (10 por página): código, fecha, evolución, estado, extracto, signos con color, adjuntos, médico o «Redactó»;
       continuar/ver, PDF, reeditar, anular, papelera. Vacío con «Crear la primera nota».
 
 ### Formulario SOAP — notas-2
-- [ ] Fecha de la nota, evolución (mejora/estable/empeora; nueva = estable), próximo control con atajos (7 y 15 días,
+- [x] Fecha de la nota, evolución (mejora/estable/empeora; nueva = estable), próximo control con atajos (7 y 15 días,
       1 y 3 meses) que actualiza la frase «Control médico…» del Plan.
-- [ ] Nota nueva con todo redactado (subjetivo, objetivo, análisis y plan según la evolución, con edad, sexo y evaluación);
+- [x] Nota nueva con todo redactado (subjetivo, objetivo, análisis y plan según la evolución, con edad, sexo y evaluación);
       cambiar la evolución reescribe Análisis y Plan mientras no se hayan editado (avisa qué cambió y qué no).
-- [ ] Editor por sección (como PACS: título, formato, listas, tablas…), contador de palabras y pendientes «___»;
+- [x] Editor por sección (como PACS: título, formato, listas, tablas…), contador de palabras y pendientes «___»;
       herramientas: «Texto normal», «De la nota anterior», «Dictar» (voz, es-DO), «Vaciar»; frases rápidas configurables
       que se insertan en el cursor y seleccionan el primer «___».
-- [ ] Barra «Hay una nota anterior… Copiar toda la nota anterior» (sin signos vitales).
-- [ ] Signos vitales (TA, FC, FR, temperatura, SpO₂, peso, glucemia, dolor EVA) con interpretación al escribir, referencia,
+- [x] Barra «Hay una nota anterior… Copiar toda la nota anterior» (sin signos vitales).
+- [x] Signos vitales (TA, FC, FR, temperatura, SpO₂, peso, glucemia, dolor EVA) con interpretación al escribir, referencia,
       flecha y diferencia contra la nota anterior, resumen «N de M · K fuera de lo normal», «Valores normales» (solo vacíos,
       con confirmación) y «Pasar a Objetivo».
-- [ ] Médico que firma: selector (activos) con tarjeta (datos, firma, sello y aviso si faltan); vacío = el del usuario.
-- [ ] Riel de progreso (anillo y pasos que llevan a cada sección; estudios cuentan los de la evaluación).
-- [ ] Barra: estado de guardado, Cancelar, Limpiar campos, Guardar borrador (Ctrl+S), «Finalizar y ver PDF» (Análisis y Plan
+- [x] Médico que firma: selector (activos) con tarjeta (datos, firma, sello y aviso si faltan); vacío = el del usuario.
+- [x] Riel de progreso (anillo y pasos que llevan a cada sección; estudios cuentan los de la evaluación).
+- [x] Barra: estado de guardado, Cancelar, Limpiar campos, Guardar borrador (Ctrl+S), «Finalizar y ver PDF» (Análisis y Plan
       obligatorios; avisa si quedan «___»); autoguardado a los 45 s en borradores ya creados; aviso al salir sin guardar.
 
 ### Lectura — notas-2
-- [ ] Código, estado, evolución, fecha y próximo control; motivo si está anulada; SOAP y signos con interpretación;
+- [x] Código, estado, evolución, fecha y próximo control; motivo si está anulada; SOAP y signos con interpretación;
       estudios de la evaluación; Ver PDF, Descargar, Reeditar, Anular, «Todas las notas de la evaluación», Volver; riel con
       el médico firmante (datos, firma y sello).
 
@@ -132,3 +132,22 @@ no se edita: se corrige con adenda y «Reeditar» queda solo para borradores (F2
   adendas (F2, F4). API `/api/notas/:accion` (opciones, lista, stats, detalle, origenes, csv; anular, eliminar).
 - **Temporal hasta notas-2/notas-3:** abrir/continuar la nota, sus notas de la evaluación, el PDF y el ZIP se abren en el CRM
   en otra pestaña; una consulta elegida en «Nueva nota» avisa que llega con el formulario nuevo.
+
+## notas-2 · hecho (21-nov-2026)
+- **Episodio** `/notas-evolucion/evaluacion/:id` y `/notas-evolucion/consulta/:id` (F1): resumen, estudios de la evaluación en
+  vivo (cada 15 s, visor y subir), tendencia de signos vitales (TA, FC, SpO₂, temperatura, peso) e historial de 10 por página.
+- **Formulario** `/notas-evolucion/nueva?evaluacion=|consulta=` y `/notas-evolucion/:id`: fecha **y hora** (F4), evolución que
+  reescribe Análisis y Plan mientras no se editen, próximo control con atajos que actualiza la frase del Plan, 4 editores
+  (Quill) con «Texto normal», «De la nota anterior», «Dictar» (es-DO) y «Vaciar», frases rápidas de Configuraciones,
+  contador de palabras y «___»; signos vitales con interpretación, flecha contra la nota anterior, «Valores normales» y
+  «Pasar a Objetivo»; médico firmante con tarjeta (aviso si falta firma o sello, F3); progreso; guardar (Ctrl+S),
+  autoguardado a los 45 s, aviso al salir, limpiar, copiar la nota anterior y **Firmar** (Análisis, Plan y médico).
+- **Lectura**: SOAP, signos, próximo control, firma con fecha y hora, **adendas** con «Agregar adenda» (F2; no hay
+  «Reeditar»), anular, papelera y el médico firmante con firma y sello.
+- **Conectado**: Historia clínica › Consultas (botón «Notas de evolución» en cada consulta cerrada), ficha del paciente
+  («Nueva nota» solo con sus evaluaciones y consultas, «Ver» la nota), Evaluación médica (lista, formulario e historia) y
+  Médicos abren las pantallas de Ecognia.
+- **Corregido**: Historia clínica › Documentos y la ficha del paciente abrían el PDF del CRM con el número de Ecognia (podía
+  abrir otra nota). El PDF del CRM solo se ofrece para notas migradas (`legacy_id`); las creadas en Ecognia tendrán el suyo
+  en notas-3.
+- Falta (notas-3): PDF carta propio, ZIP, las notas en la línea de tiempo de la Historia clínica, Impeccable y auditoría.

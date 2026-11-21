@@ -42,7 +42,7 @@ export const crm = {
   editar: (id: number) => `/evaluacion_medica/${id}/editar`,
   nueva: (pid: number) => `/evaluacion_medica/nueva?paciente_id=${pid}`,
   pdf: (id: number, bajar = false) => urlCrm(`evaluacion-medica-pdf.php?id=${id}${bajar ? '&download=1' : ''}`)!,
-  notas: (id: number, nota?: number) => urlCrm(`nota-evolucion.php?evaluacion_id=${id}${nota ? `&id=${nota}` : ''}`)!,
+  notas: (id: number, nota?: number) => (nota ? `/notas-evolucion/${nota}` : `/notas-evolucion/evaluacion/${id}`),
   papelera: urlCrm('papelera.php')!,
   lista: (f: FiltrosEval) => urlCrm(`evaluacion_medica.php?${qs({ tab: f.tab, empresa: f.empresa, medico: f.medico })}`)!,
 };

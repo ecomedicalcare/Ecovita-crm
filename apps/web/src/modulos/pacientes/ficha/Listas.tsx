@@ -48,16 +48,16 @@ export function Evaluaciones({ d, id, crear }: P & { crear: boolean }) {
 
 export function Notas({ d, crear }: P & { crear: boolean }) {
   const notas = d.notas ?? [];
-  const cta = crear ? <Btn to="notas-evolucion-lista.php" ico="plus" txt="Nueva nota" v="primary" /> : undefined;
+  const cta = crear ? <Btn to={`/notas-evolucion?nueva_paciente=${d.paciente.id}`} ico="plus" txt="Nueva nota" v="primary" /> : undefined;
   return (
     <>
-      <Cabecera ico="file-pen-line" titulo="Notas de evolución" cta={<>{cta}<Btn to="notas-evolucion-lista.php" ico="files" txt="Ver todas" /></>} />
+      <Cabecera ico="file-pen-line" titulo="Notas de evolución" cta={<>{cta}<Btn to={`/notas-evolucion?q=${encodeURIComponent(`${d.paciente.nombre} ${d.paciente.apellido ?? ''}`.trim())}`} ico="files" txt="Ver todas" /></>} />
       {!notas.length ? <VacioPv ico="file-pen-line" txt="Sin notas de evolución registradas." cta={cta} /> : (
         <div className="pv-list">
           {notas.map((n, i) => (
             <Item key={n.id} i={i} ico="file-pen-line" t={n.codigo} s={`Evaluación ${n.evalCodigo ?? ''} · ${fechaPv(n.fecha)}`}
               badge={<Badge estado={n.estado} texto={n.estado === 'finalizado' ? 'Finalizada' : undefined} />}
-              acts={<><Act to={`nota-evolucion.php?evaluacion_id=${n.evaluacionId}&id=${n.id}`} ico="eye" t="Ver" />{n.estado !== 'borrador' && <Act to={`nota-evolucion-pdf.php?id=${n.id}`} ico="file-text" t="PDF" />}</>} />
+              acts={<><Act to={`/notas-evolucion/${n.id}`} ico="eye" t="Ver" /></>} />
           ))}
         </div>
       )}

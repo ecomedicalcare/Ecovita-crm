@@ -1,6 +1,6 @@
 import type { FiltrosNotas, NotaFila, OpcionesNotas } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast, type ItemMenu } from '@/kit';
-import { abrir, crm, enviar } from './api';
+import { abrir, conPdf, crm, enviar, rutasNotas } from './api';
 
 /** Acciones de la lista (NotaEvol del CRM): anular con motivo, papelera (una, selección o el filtro con doble aviso). */
 const fallo = (e: unknown) => { toast('error', (e as Error).message); return false; };
@@ -36,8 +36,8 @@ export async function eliminarTodo(f: FiltrosNotas, total: number, hayFiltro: bo
 export function menuFila(btn: HTMLElement, n: NotaFila, op: OpcionesNotas, rapida: () => void, listo: () => void) {
   const items: ItemMenu[] = [
     { ico: 'panel-right', txt: 'Vista rápida', fn: rapida },
-    n.evaluacion_id ? { ico: 'files', txt: 'Todas las notas de esta evaluación', fn: () => abrir(crm.evaluacion(n.evaluacion_id!)) } : false,
-    n.estado !== 'borrador' && { ico: 'download', txt: 'Descargar PDF', fn: () => abrir(crm.pdf(n.id, true)) },
+    { ico: 'files', txt: `Todas las notas de ${n.origen === 'consulta' ? 'esta consulta' : 'esta evaluación'}`, href: rutasNotas.episodio(n) },
+    conPdf(n) && { ico: 'download', txt: 'Descargar PDF', fn: () => abrir(crm.pdf(n.legacy_id!, true)) },
     op.perm.eliminar && n.estado === 'finalizado' && '-',
     op.perm.eliminar && n.estado === 'finalizado' && { ico: 'ban', txt: 'Anular nota…', fn: () => void anular(n).then((ok) => ok && listo()) },
     op.perm.eliminar && { ico: 'trash-2', txt: 'Enviar a la papelera…', danger: true, fn: () => void eliminar([n.id], n.codigo).then((ok) => ok && listo()) },
