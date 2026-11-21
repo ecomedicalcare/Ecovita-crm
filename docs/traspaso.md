@@ -68,12 +68,10 @@ secretos + build. Debe pasar antes de cada commit.
 ## 6. Dónde quedamos (20-nov-2026, noche)
 
 ### 6.1 Estado del código
-- **`main` (publicado) = hasta el PR #87:** kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos,
+- **`main` (publicado) incluye hasta el PR #89** (lo de abajo ya está fusionado). Antes del #89: kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos,
   Historia clínica, Agenda 1–4a + Lista + Cierre de caja, Tareas, Certificados, Recetas y Órdenes, Vademécum,
   Médico-legales, Plantillas y Evaluación médica completa (evaluacion-1 a 4). Estado por módulo: `docs/modulos/README.md`.
-- **Rama `claude/festive-hopper-80haki` → PR #89 hacia `main`** (https://github.com/ecomedicalcare/Ecovita-crm/pull/89).
-  Fusionarlo cuando el CI («revisar») esté en verde, como pidió Carlos; si ya está fusionado, la próxima ronda empieza en
-  una rama nueva desde `main`. Contiene:
+- **PR #89 (fusionado el 20-nov)** (https://github.com/ecomedicalcare/Ecovita-crm/pull/89). Contiene:
   1. `8621411` **pacientes-5:** alta en 3 pasos (Empresa → Documento → Datos) con lectura **local** de cédula y pasaporte
      (foto/PDF o cámara → recorte con aspecto fijo → MRZ / código de barras / OCR → verificar), «Leer documento» en el
      formulario completo, cargo y área del trabajador (migración **029**) que la evaluación toma como puesto y departamento.
@@ -140,7 +138,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-_Nada en curso: lo último está fusionado en `main` (PR #87). Siguiente: pacientes-5._
+_Nada en curso: el PR #89 (pacientes-5, ajustes, empresas-1 y plan del Reporte de salud) está fusionado en `main`.
+Siguiente: lo de §6.2 (esperando a Carlos) y §6.3 en orden._
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.
