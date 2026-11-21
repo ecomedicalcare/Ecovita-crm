@@ -52,7 +52,7 @@ export async function guardarArticulo(q: Quien, i: Record<string, unknown>, p: P
     }
     if (id) {
       // El costo no se cambia a mano si hay existencias: lo fija el promedio de las entradas (E6/E12).
-      const n0 = await ej(`UPDATE inventario.articulos SET ${SETS.map((k) => `${k} = :${k}`).join(', ')}, costo_unitario = CASE WHEN stock_actual > 0 THEN costo_unitario ELSE :costo_unitario END,
+      const n0 = await ej(`UPDATE inventario.articulos SET ${SETS.map((k) => (k === 'lote' || k === 'fecha_vencimiento' ? `${k} = CASE WHEN stock_actual > 0 THEN ${k} ELSE :${k} END` : `${k} = :${k}`)).join(', ')}, costo_unitario = CASE WHEN stock_actual > 0 THEN costo_unitario ELSE :costo_unitario END,
         valor_total = round(stock_actual * CASE WHEN stock_actual > 0 THEN costo_unitario ELSE :costo_unitario END, 2) WHERE id = :id AND deleted_at IS NULL`, { ...f, id }, c);
       if (!n0) throw err('Artículo no encontrado.', 404, 'no_encontrado');
       return { id, codigo: f.codigo, nombre: f.nombre, doc: null as null | { numero: string } };

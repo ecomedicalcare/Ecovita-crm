@@ -4,6 +4,7 @@ import type { Peticion } from '../acceso/registro';
 import { pdfCtx } from '../evaluaciones/pdf';
 import { COLS, CONSUMO, HOY, REG, SUBQ, ajustesInv, exigir, fecha, filaArt, log, n, s, whereLista, type Quien } from './comun';
 import { COLS_MOV, filaMov, whereMovs } from './movs';
+import { existenciaEn } from './almacenes';
 
 /**
  * Reportes del inventario (inventario-pdf.php): los datos van al navegador, que arma el PDF carta con el membrete de Evaluación.
@@ -11,7 +12,7 @@ import { COLS_MOV, filaMov, whereMovs } from './movs';
  * Todos quedan en la bitácora.
  */
 const TIPOS: TipoRepInv[] = ['existencias', 'reposicion', 'movimientos', 'consumo', 'vencimientos', 'conteo'];
-export interface FiltrosRep { categoria: string; area: string; ubicacion: string; q: string; desde: string; hasta: string; ciego: boolean }
+export interface FiltrosRep { categoria: string; area: string; ubicacion: string; q: string; desde: string; hasta: string; ciego: boolean; almacen: number }
 
 function rango(f: FiltrosRep) {
   const hoy = new Date(Date.now() - 4 * 3_600_000).toISOString().slice(0, 10);
@@ -19,28 +20,44 @@ function rango(f: FiltrosRep) {
   if (d > h) [d, h] = [h, d];
   return { d, h };
 }
-async function articulos(f: FiltrosRep, extra = '', orden = 'a.categoria, a.nombre') {
+async function articulos(f: FiltrosRep, extra = '', orden = 'a.categoria, a.nombre', todos = false) {
   const aj = await ajustesInv(), w = ['a.deleted_at IS NULL', "coalesce(a.estatus, 'activo') = 'activo'"], p: Record<string, unknown> = { fr: aj.factor, dv: aj.dias_vencer };
   if (f.categoria) { w.push('lower(a.categoria) = lower(:cat)'); p.cat = f.categoria; }
   if (f.area) { w.push('a.area = :area'); p.area = f.area; }
   if (f.ubicacion) { w.push('a.ubicacion = :ubi'); p.ubi = f.ubicacion; }
   if (f.q) { w.push('(a.nombre ILIKE :q OR a.codigo ILIKE :q)'); p.q = `%${f.q}%`; }
   if (extra) w.push(extra);
-  return (await sel(`SELECT ${COLS} FROM inventario.articulos a ${SUBQ} WHERE ${w.join(' AND ')} ORDER BY ${orden} LIMIT 3000`, p)).map((r) => filaArt(r, aj));
+  const xs = (await sel(`SELECT ${COLS} FROM inventario.articulos a ${SUBQ} WHERE ${w.join(' AND ')} ORDER BY ${orden} LIMIT 3000`, p)).map((r) => filaArt(r, aj));
+  if (!f.almacen) return xs;
+  // Con almacén: la existencia y el valor son los de ese almacén (existencias: solo lo que hay ahí; conteo: todos).
+  const ex = await existenciaEn(f.almacen, xs.map((x) => x.id));
+  return xs.map((x) => ({ ...x, stock_actual: ex.get(x.id) ?? 0, valor: Math.round((ex.get(x.id) ?? 0) * x.costo_unitario * 100) / 100 })).filter((x) => todos || x.stock_actual > 0);
 }
 
 export async function reporteInv(q: Quien, tipo: string, f: FiltrosRep, p: Peticion) {
   const t = (TIPOS.includes(tipo as TipoRepInv) ? tipo : 'existencias') as TipoRepInv;
   if (t !== 'conteo' && t !== 'reposicion') exigir(q, 'puede_exportar_inventario', 'No tienes permiso para exportar reportes del inventario.');
   const aj = await ajustesInv(), { d, h } = rango(f);
-  const base = { tipo: t, centro: (await pdfCtx(q, 0, 0)).centro, filtros: f, desde: d, hasta: h, generado: new Date().toISOString(), estados: ESTADOS_INV };
+  const almacen = f.almacen ? s((await sel('SELECT nombre FROM inventario.almacenes WHERE id = :id', { id: f.almacen }))[0]?.nombre) : '';
+  const base = { tipo: t, centro: (await pdfCtx(q, 0, 0)).centro, filtros: f, almacen, desde: d, hasta: h, generado: new Date().toISOString(), estados: ESTADOS_INV };
   let datos: Record<string, unknown>;
   if (t === 'existencias') datos = { articulos: await articulos(f) };
   else if (t === 'reposicion') datos = { articulos: await articulos(f, `${REG} AND a.stock_minimo > 0 AND a.stock_actual <= a.stock_minimo * :fr`, '(a.stock_actual <= 0) DESC, a.proveedor NULLS LAST, a.nombre') };
-  else if (t === 'vencimientos') datos = { articulos: await articulos(f, `a.stock_actual > 0 AND a.fecha_vencimiento <= ${HOY} + :dv::int`, 'a.fecha_vencimiento, a.nombre'), dias: aj.dias_vencer };
-  else if (t === 'conteo') datos = { articulos: await articulos(f, '', 'a.categoria, a.ubicacion, a.nombre'), ciego: f.ciego };
+  else if (t === 'vencimientos') { // por lote (E1): cada lote con su vencimiento y su almacén
+    const w = ['l.cantidad > 0', `l.vencimiento <= ${HOY} + :dv::int`, 'a.deleted_at IS NULL'], pr: Record<string, unknown> = { dv: aj.dias_vencer };
+    if (f.almacen) { w.push('l.almacen_id = :alm'); pr.alm = f.almacen; }
+    if (f.categoria) { w.push('lower(a.categoria) = lower(:cat)'); pr.cat = f.categoria; }
+    if (f.area) { w.push('a.area = :area'); pr.area = f.area; }
+    if (f.q) { w.push('(a.nombre ILIKE :q OR a.codigo ILIKE :q)'); pr.q = `%${f.q}%`; }
+    datos = { dias: aj.dias_vencer, lotes: (await sel(`SELECT l.id::int, l.articulo_id::int, l.almacen_id::int, x.nombre AS almacen, l.lote, l.vencimiento::text AS v, (l.vencimiento - ${HOY})::int AS d,
+        l.cantidad, a.costo_unitario, a.codigo, a.nombre, a.unidad, coalesce(a.presentacion, '') AS presentacion FROM inventario.lotes l JOIN inventario.articulos a ON a.id = l.articulo_id
+        JOIN inventario.almacenes x ON x.id = l.almacen_id WHERE ${w.join(' AND ')} ORDER BY l.vencimiento, a.nombre LIMIT 3000`, pr)).map((r) => ({ id: Number(r.id), articulo_id: Number(r.articulo_id),
+      almacen_id: Number(r.almacen_id), almacen: s(r.almacen), lote: s(r.lote), vencimiento: s(r.v), dias_vence: Number(r.d), cantidad: n(r.cantidad), costo: n(r.costo_unitario),
+      codigo: s(r.codigo), nombre: s(r.nombre), unidad: s(r.unidad), presentacion: s(r.presentacion) })) };
+  }
+  else if (t === 'conteo') datos = { articulos: await articulos(f, '', 'a.categoria, a.ubicacion, a.nombre', true), ciego: f.ciego };
   else if (t === 'movimientos') {
-    const fm: FiltrosInv = { vista: 'movimientos', q: f.q, categoria: f.categoria, area: f.area, orden: 'nombre', tipo: '', desde: d, hasta: h };
+    const fm: FiltrosInv = { vista: 'movimientos', q: f.q, categoria: f.categoria, area: f.area, almacen: f.almacen, orden: 'nombre', tipo: '', desde: d, hasta: h };
     const { where, p: pr } = whereMovs(fm);
     datos = { movimientos: (await sel(`SELECT ${COLS_MOV} FROM inventario.movimientos m JOIN inventario.articulos a ON a.id = m.articulo_id WHERE ${where}
       ORDER BY m.creado_en, m.id LIMIT 3000`, pr)).map(filaMov) };
@@ -49,6 +66,7 @@ export async function reporteInv(q: Quien, tipo: string, f: FiltrosRep, p: Petic
     const pr: Record<string, unknown> = { d, h };
     if (f.categoria) { w.push('lower(a.categoria) = lower(:cat)'); pr.cat = f.categoria; }
     if (f.area) { w.push('m.area_destino = :area'); pr.area = f.area; }
+    if (f.almacen) { w.push('m.almacen_id = :alm'); pr.alm = f.almacen; }
     const rows = await sel(`SELECT coalesce(nullif(m.area_destino, ''), 'Sin área') AS area, a.codigo, a.nombre, a.unidad, a.categoria, sum(m.cantidad) AS cant,
         sum(m.cantidad * coalesce(nullif(m.costo_unitario, 0), a.costo_unitario)) AS valor, count(*) AS n FROM inventario.movimientos m JOIN inventario.articulos a ON a.id = m.articulo_id
       WHERE ${w.join(' AND ')} GROUP BY 1, a.id ORDER BY 1, 7 DESC`, pr);

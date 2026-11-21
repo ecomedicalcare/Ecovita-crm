@@ -1,21 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ArticuloInv } from '@ecovita/shared';
+import type { ArticuloInv, LoteInv } from '@ecovita/shared';
 import { BotonIcono, Icono, toast } from '@/kit';
-import { buscar } from './api';
+import { buscar, lotes as pedirLotes, type TipoMovUi } from './api';
 import { Escaner, hayCamara } from './Escaner';
 import { cant, rd } from './util';
 
 /**
  * Líneas del comprobante: buscar por nombre o código (Enter con el código exacto o el de barras lo agrega solo: lector USB),
- * escanear con la cámara, y por línea cantidad, costo, lote y vencimiento (entradas). En salidas avisa si no alcanza.
+ * escanear con la cámara, y por línea cantidad, costo, lote y vencimiento (entradas). En salidas y transferencias se ve lo que hay
+ * en el almacén de origen y se puede elegir el lote (por defecto, el que vence primero: FEFO); avisa si no alcanza.
  */
-export interface LineaMov { a: ArticuloInv; cantidad: string; costo: string; lote: string; vencimiento: string }
-interface Props { tipo: 'entrada' | 'salida'; lineas: LineaMov[]; setLineas: (l: LineaMov[]) => void }
-export const nuevaLinea = (a: ArticuloInv, cantidad = 1): LineaMov => ({ a, cantidad: cantidad > 0 ? String(cantidad) : '1', costo: a.costo_unitario ? String(Math.round(a.costo_unitario * 100) / 100) : '', lote: '', vencimiento: '' });
+export interface LineaMov { a: ArticuloInv; cantidad: string; costo: string; lote: string; vencimiento: string; lote_id: string }
+interface Props { tipo: TipoMovUi; almacen: number; lineas: LineaMov[]; setLineas: (l: LineaMov[]) => void }
+export const nuevaLinea = (a: ArticuloInv, cantidad = 1, loteId = 0): LineaMov => ({ a, cantidad: cantidad > 0 ? String(cantidad) : '1', costo: a.costo_unitario ? String(Math.round(a.costo_unitario * 100) / 100) : '', lote: '', vencimiento: '', lote_id: loteId ? String(loteId) : '' });
+const fdo = (f: string | null) => (f ? f.split('-').reverse().join('/') : 'sin vencimiento');
 
-export function Lineas({ tipo, lineas, setLineas }: Props) {
+export function Lineas({ tipo, almacen, lineas, setLineas }: Props) {
   const [q, setQ] = useState(''), [res, setRes] = useState<ArticuloInv[]>([]), [abierto, setAbierto] = useState(false), [cam, setCam] = useState(false), [act, setAct] = useState(0);
-  const inp = useRef<HTMLInputElement>(null), ent = tipo === 'entrada';
+  const inp = useRef<HTMLInputElement>(null), ent = tipo === 'entrada', [lts, setLts] = useState<Record<string, LoteInv[]>>({});
+  const ids = lineas.map((l) => l.a.id).join(',');
+  useEffect(() => { // lotes de cada artículo en el almacén de origen
+    if (ent) return;
+    for (const l of lineas) { const k = `${l.a.id}:${almacen}`; if (!lts[k]) void pedirLotes(l.a.id, almacen).then((x) => setLts((m) => ({ ...m, [k]: x }))).catch(() => undefined); }
+  }, [ids, almacen, ent]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hayEn = (l: LineaMov) => { const xs = lts[`${l.a.id}:${almacen}`]; if (!xs) return null; return l.lote_id ? xs.find((x) => String(x.id) === l.lote_id)?.cantidad ?? 0 : xs.reduce((s, x) => s + x.cantidad, 0); };
   useEffect(() => {
     if (q.trim().length < 2) { setRes([]); return; }
     const t = window.setTimeout(() => void buscar(q.trim()).then((r) => { setRes(r); setAct(0); setAbierto(true); }).catch(() => setRes([])), 220);
@@ -53,13 +61,16 @@ export function Lineas({ tipo, lineas, setLineas }: Props) {
         {hayCamara() && <BotonIcono icono="scan-barcode" etiqueta="Escanear con la cámara" onClick={() => setCam(true)} />}
       </div>
       {lineas.length ? <ol className={`iv-lins${ent ? ' is-ent' : ''}`}>{lineas.map((l, i) => {
-        const c = Number(l.cantidad) || 0, falta = !ent && c > l.a.stock_actual, costo = ent ? Number(l.costo) || l.a.costo_unitario : l.a.costo_unitario;
+        const c = Number(l.cantidad) || 0, hay = ent ? l.a.stock_actual : hayEn(l), falta = !ent && hay != null && c > hay, costo = ent ? Number(l.costo) || l.a.costo_unitario : l.a.costo_unitario;
+        const xs = lts[`${l.a.id}:${almacen}`] ?? [];
         return (
           <li key={l.a.id} className={`iv-lin${falta ? ' is-falta' : ''}`} style={{ ['--k' as string]: l.a.cat_color }}>
             <span className="iv-lin__art"><span className="iv-ac__ico"><Icono n={l.a.cat_ico} /></span><span><b>{l.a.nombre}</b>
-              <small><span className="ck-code">{l.a.codigo}</span> · Hay {cant(l.a.stock_actual)} {l.a.unidad}{falta ? ' · no alcanza' : ''}</small></span></span>
+              <small><span className="ck-code">{l.a.codigo}</span> · {hay == null ? '…' : `Hay ${cant(hay)} ${l.a.unidad}${ent ? '' : ' aquí'}`}{falta ? ' · no alcanza' : ''}</small></span></span>
             <label className="iv-lin__f"><span>Cantidad</span><input className="ck-input" type="number" min="0.01" step="0.01" inputMode="decimal" value={l.cantidad} max={!ent ? l.a.stock_actual : undefined}
               onChange={(e) => poner(i, { cantidad: e.target.value })} aria-label={`Cantidad de ${l.a.nombre}`} /></label>
+            {!ent && <label className="iv-lin__f iv-lin__lote"><span>Lote</span><select className="ck-select" value={l.lote_id} onChange={(e) => poner(i, { lote_id: e.target.value })} aria-label={`Lote de ${l.a.nombre}`}>
+              <option value="">El que vence primero</option>{xs.map((x) => <option key={x.id} value={x.id}>{x.lote || 'Sin lote'} · {fdo(x.vencimiento)} · {cant(x.cantidad)}</option>)}</select></label>}
             {ent && <>
               <label className="iv-lin__f"><span>Costo RD$</span><input className="ck-input" type="number" min="0" step="0.01" inputMode="decimal" value={l.costo} placeholder={String(l.a.costo_unitario)} onChange={(e) => poner(i, { costo: e.target.value })} /></label>
               <label className="iv-lin__f"><span>Lote</span><input className="ck-input" value={l.lote} maxLength={60} placeholder="Opcional" onChange={(e) => poner(i, { lote: e.target.value })} /></label>

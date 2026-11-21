@@ -8,6 +8,7 @@ import { eliminar, estatus, revertir } from './acciones';
 import { Atencion } from './Atencion';
 import { FiltrosInvBar, type PonerInv } from './Filtros';
 import { Kardex } from './Kardex';
+import { ModalAlmacenes } from './ModalAlmacenes';
 import { ModalArticulo, type PedidoArt } from './ModalArticulo';
 import { ModalCatalogo } from './ModalCatalogo';
 import { ModalConteo } from './ModalConteo';
@@ -28,7 +29,7 @@ import './inventario-2.css';
 function deUrl(sp: URLSearchParams): FiltrosInv {
   const g = (k: string) => sp.get(k) ?? '', v = g('vista'), o = g('orden'), t = g('tipo');
   return { ...FILTROS_INV0, vista: VISTAS_INV.some((x) => x[0] === v) ? v as VistaInv : 'todos', q: g('q'), categoria: g('categoria'), area: g('area'),
-    orden: ORDENES_INV.some((x) => x[0] === o) ? o as FiltrosInv['orden'] : 'nombre', tipo: ['entrada', 'salida', 'ajuste'].includes(t) ? t as FiltrosInv['tipo'] : '', desde: g('desde'), hasta: g('hasta') };
+    orden: ORDENES_INV.some((x) => x[0] === o) ? o as FiltrosInv['orden'] : 'nombre', tipo: ['entrada', 'salida', 'ajuste', 'transferencia'].includes(t) ? t as FiltrosInv['tipo'] : '', desde: g('desde'), hasta: g('hasta'), almacen: Number(g('almacen')) || 0 };
 }
 const comprobante = (n: string) => void import('./pdf/acciones').then((m) => m.verComprobante(n)).catch((e: Error) => toast('error', e.message));
 
@@ -36,7 +37,7 @@ export default function PaginaInventario() {
   const [sp, setSp] = useSearchParams(), f = deUrl(sp), page = Number(sp.get('p')) || 1, kid = Number(sp.get('id')) || null;
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
   const [art, setArt] = useState<PedidoArt | null>(sp.has('nuevo') ? {} : null), [mov, setMov] = useState<api.PedidoMov | null>(sp.get('mov') === 'entrada' || sp.get('mov') === 'salida' ? { tipo: sp.get('mov') as 'entrada' } : null);
-  const [conteo, setConteo] = useState(false), [cat, setCat] = useState(false), [rep, setRep] = useState<PedidoRep | null>(null);
+  const [conteo, setConteo] = useState(false), [cat, setCat] = useState(false), [rep, setRep] = useState<PedidoRep | null>(null), [alms, setAlms] = useState(false);
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true, cadaMs: 30_000 });
   const kv = api.claveVistas(f), { datos: cuenta } = useConsulta(kv, () => api.vistas(kv), { mantener: true, cadaMs: 30_000 });
@@ -48,7 +49,7 @@ export default function PaginaInventario() {
     for (const [k, v] of Object.entries(c)) { if (!v || (k === 'vista' && v === 'todos') || (k === 'orden' && v === 'nombre')) n.delete(k); else n.set(k, String(v)); }
     setSp(n, { replace: true }); setSel([]);
   };
-  const quitar = () => { setQ(''); poner({ q: '', categoria: '', area: '', orden: 'nombre', tipo: '', desde: '', hasta: '' }); };
+  const quitar = () => { setQ(''); poner({ q: '', categoria: '', area: '', almacen: 0, orden: 'nombre', tipo: '', desde: '', hasta: '' }); };
   const listo = useCallback(() => { api.refrescar(); setSel([]); }, []);
   const ver = (id: number | null) => urlSet({ id });
   const irLista = () => document.getElementById('ivLista')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -64,7 +65,7 @@ export default function PaginaInventario() {
   }, []);
 
   if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
-  const p = op.perm, d = lista.datos, hayFiltro = !!(f.q || f.categoria || f.area || f.tipo || f.desde || f.hasta);
+  const p = op.perm, d = lista.datos, hayFiltro = !!(f.q || f.categoria || f.area || f.almacen || f.tipo || f.desde || f.hasta);
   const moverA = (tipo: 'entrada' | 'salida', as: ArticuloInv[], sub?: string) => setMov({ tipo, subtipo: sub, articulos: as.map((a) => ({ a, cantidad: tipo === 'entrada' && a.sugerido > 0 ? a.sugerido : 1 })) });
   const acc: AccionesArt = {
     ver, editar: (a) => setArt({ a }), duplicar: (a) => setArt({ a, duplicar: true }), mover: (t, as) => moverA(t, as),
@@ -75,6 +76,8 @@ export default function PaginaInventario() {
   const mas: ItemMenu[] = [
     p.exportar && { ico: 'file-spreadsheet', txt: 'Exportar la lista a Excel', fn: () => descargar(() => import('./excel').then((m) => m.excelInv(f))) },
     p.exportar && { ico: 'file-down', txt: 'Exportar la lista a CSV', fn: () => descargar(() => api.bajarCsv(f)) },
+    p.mover && '-', p.mover && { ico: 'arrow-right-left', txt: 'Transferir entre almacenes…', fn: () => setMov({ tipo: 'transferencia' }) },
+    { ico: 'warehouse', txt: 'Almacenes…', fn: () => setAlms(true) },
     p.editar && '-', p.editar && { ico: 'library-big', txt: 'Cargar catálogo sugerido…', fn: () => setCat(true) },
     '-', { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: listo },
   ];
@@ -128,13 +131,14 @@ export default function PaginaInventario() {
             onIr={(n) => { urlSet({ p: n > 1 ? n : null }); irLista(); }} />}
         </div>
       </section>
-      <Kardex id={kid} op={op} onCerrar={() => ver(null)} mover={(t, as) => moverA(t, as)} editar={(a) => setArt({ a })} comprobante={comprobante}
+      <Kardex id={kid} op={op} onCerrar={() => ver(null)} mover={(t, as) => moverA(t, as)} transferir={(a, almacen, lote) => setMov({ tipo: 'transferencia', almacen_id: almacen, articulos: [{ a, lote_id: lote }] })} editar={(a) => setArt({ a })} comprobante={comprobante}
         revertir={(m) => void revertir(m).then((ok) => ok && listo())} />
       <ModalArticulo pedido={art} op={op} onCerrar={() => setArt(null)} alGuardar={(id) => ver(id)} />
       <ModalMov pedido={mov} op={op} onCerrar={() => setMov(null)} comprobante={comprobante} />
       <ModalConteo abierto={conteo} op={op} onCerrar={() => setConteo(false)} hoja={(x, ciego) => void import('./pdf/acciones').then((m) => m.verReporte('conteo', { ...x, ciego })).catch((e: Error) => toast('error', e.message))} />
       <ModalCatalogo abierto={cat} onCerrar={() => setCat(false)} />
       <ModalReportes pedido={rep} op={op} onCerrar={() => setRep(null)} />
+      <ModalAlmacenes abierto={alms} op={op} onCerrar={() => setAlms(false)} />
     </div>
   );
 }

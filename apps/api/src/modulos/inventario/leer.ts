@@ -1,11 +1,13 @@
 import { CATEGORIAS_INV, catInfo, subtipoLabel, type FiltrosInv, type KardexInv, type OpcionesInv, type PaginaArtInv, type ResumenInv } from '@ecovita/shared';
-import { sel, uno } from '@/lib/pg';
+import { ej, sel, uno } from '@/lib/pg';
+import { almacenesInv, existenciaEn, lotesInv } from './almacenes';
 import { COLS, CONSUMO, HOY, ORDEN_SQL, REG, SUBQ, VAL, ajustesInv, err, filaArt, n, puede, s, whereLista, type Quien } from './comun';
 
 /** Lecturas de Inventario (resumen, listar, articulo, kardex, buscar y conteo de inventario-actions.php). */
 const POR = 15;
 
 export async function opcionesInv(q: Quien): Promise<OpcionesInv> {
+  await ej('SELECT inventario.sembrar_lotes(NULL)'); // lo que llegó del CRM sin lotes pasa al central
   const aj = await ajustesInv();
   const cats = await sel<{ c: string }>("SELECT DISTINCT categoria AS c FROM inventario.articulos WHERE deleted_at IS NULL AND coalesce(categoria, '') <> '' ORDER BY 1");
   const dist = async (col: string) => (await sel<{ v: string }>(`SELECT DISTINCT ${col} AS v FROM inventario.articulos WHERE deleted_at IS NULL AND coalesce(${col}, '') <> '' ORDER BY 1 LIMIT 300`)).map((r) => r.v);
@@ -13,7 +15,7 @@ export async function opcionesInv(q: Quien): Promise<OpcionesInv> {
   return {
     perm: { mover: puede(q, 'puede_mover_inventario'), editar: puede(q, 'puede_editar_inventario'), eliminar: puede(q, 'puede_eliminar_inventario'), exportar: puede(q, 'puede_exportar_inventario') },
     ajustes: { dias_vencer: aj.dias_vencer, factor: aj.factor }, areas: [...new Set([...aj.areas, ...(await dist('area'))])], unidades: [...new Set([...aj.unidades, ...(await dist('unidad'))])],
-    categorias: [...Object.keys(CATEGORIAS_INV), ...extra], proveedores: await dist('proveedor'), ubicaciones: await dist('ubicacion'),
+    almacenes: await almacenesInv(), categorias: [...Object.keys(CATEGORIAS_INV), ...extra], proveedores: await dist('proveedor'), ubicaciones: await dist('ubicacion'),
     usuario: (await uno<{ nombre: string }>("SELECT coalesce(nombre, usuario) AS nombre FROM seguridad.usuarios WHERE id = :id", { id: q.uid }))?.nombre ?? '',
   };
 }
@@ -36,7 +38,7 @@ export async function resumenInv(): Promise<ResumenInv> {
   kpi.reponer = (kpi.agotados ?? 0) + (kpi.criticos ?? 0) + (kpi.bajos ?? 0);
   const VM = '(m.cantidad * coalesce(nullif(m.costo_unitario, 0), a.costo_unitario))';
   const filas = await sel<{ d: string; tipo: string; v: string; n: string }>(`SELECT (m.creado_en AT TIME ZONE 'America/Santo_Domingo')::date::text AS d, m.tipo, sum(${VM}) AS v, count(*) AS n
-    FROM inventario.movimientos m JOIN inventario.articulos a ON a.id = m.articulo_id WHERE m.deleted_at IS NULL AND m.creado_en >= ${HOY} - 29 GROUP BY 1, 2`);
+    FROM inventario.movimientos m JOIN inventario.articulos a ON a.id = m.articulo_id WHERE m.deleted_at IS NULL AND coalesce(m.subtipo, '') <> 'transferencia' AND m.creado_en >= ${HOY} - 29 GROUP BY 1, 2`);
   const serie = Array.from({ length: 30 }, (_, i) => {
     const d = new Date(Date.now() - 4 * 3_600_000 - (29 - i) * 86_400_000).toISOString().slice(0, 10);
     const e = filas.find((f) => f.d === d && f.tipo === 'entrada'), x = filas.find((f) => f.d === d && f.tipo === 'salida');
@@ -52,7 +54,7 @@ export async function resumenInv(): Promise<ResumenInv> {
   const alertas: ResumenInv['alertas'] = [...bajos.map((f) => ({ ...f, tipo: f.estado })), ...vence.map((f) => ({ ...f, tipo: (f.dias_vence ?? 0) < 0 ? 'vencido' as const : 'vence' as const }))];
   const categorias = (await sel(`SELECT a.categoria AS c, count(*) AS n, coalesce(sum(${VAL}), 0) AS v FROM inventario.articulos a WHERE a.deleted_at IS NULL
       AND coalesce(a.estatus, 'activo') = 'activo' GROUP BY 1 ORDER BY 3 DESC, 2 DESC`)).map((r) => ({ c: s(r.c), n: n(r.n), v: Math.round(n(r.v) * 100) / 100, ...catInfo(s(r.c)) }));
-  const hoy = await uno(`SELECT count(*) FILTER (WHERE tipo = 'entrada') AS e, count(*) FILTER (WHERE tipo = 'salida') AS s FROM inventario.movimientos WHERE deleted_at IS NULL AND creado_en >= ${HOY}`);
+  const hoy = await uno(`SELECT count(*) FILTER (WHERE tipo = 'entrada') AS e, count(*) FILTER (WHERE tipo = 'salida') AS s FROM inventario.movimientos WHERE deleted_at IS NULL AND coalesce(subtipo, '') <> 'transferencia' AND creado_en >= ${HOY}`);
   return { ts: new Date().toISOString(), kpi, serie, areas, alertas, categorias, hoy: { e: n(hoy?.e), s: n(hoy?.s) }, ajustes: { dias_vencer: aj.dias_vencer, factor: aj.factor } };
 }
 
@@ -84,7 +86,8 @@ export async function articuloInv(id: number) {
 export async function kardexInv(id: number): Promise<KardexInv> {
   const a = await articuloInv(id);
   const movs = (await sel(`SELECT m.id::int, m.tipo, m.subtipo, m.cantidad, m.motivo, m.referencia, m.grupo, m.area_destino, m.responsable_nombre, m.receptor_nombre,
-      m.costo_unitario, m.lote, m.vencimiento::text, m.stock_anterior, m.stock_resultante, m.revierte_id::int, m.notas, m.creado_en,
+      m.costo_unitario, m.lote, m.vencimiento::text, m.stock_anterior, (SELECT x.nombre FROM inventario.almacenes x WHERE x.id = m.almacen_id) AS alm,
+      (SELECT x.nombre FROM inventario.almacenes x WHERE x.id = m.almacen_destino_id) AS alm_d, m.stock_resultante, m.revierte_id::int, m.notas, m.creado_en,
       EXISTS (SELECT 1 FROM inventario.movimientos r WHERE r.revierte_id = m.id AND r.deleted_at IS NULL) AS revertido
     FROM inventario.movimientos m WHERE m.articulo_id = :id AND m.deleted_at IS NULL ORDER BY m.creado_en DESC, m.id DESC LIMIT 150`, { id }));
   let saldo = a.stock_actual;
@@ -94,7 +97,7 @@ export async function kardexInv(id: number): Promise<KardexInv> {
     return { id: Number(m.id), tipo: s(m.tipo) as 'entrada' | 'salida', subtipo: m.subtipo ? s(m.subtipo) : null, subtipo_l: subtipoLabel(s(m.tipo), m.subtipo ? s(m.subtipo) : null), cantidad: cant,
       grupo: s(m.grupo), referencia: s(m.referencia), area: s(m.area_destino), responsable: s(m.responsable_nombre), receptor: s(m.receptor_nombre), costo: n(m.costo_unitario),
       lote: s(m.lote), vencimiento: m.vencimiento ? s(m.vencimiento) : null, saldo: sal, revierte_id: m.revierte_id ? Number(m.revierte_id) : null, revertido: !!m.revertido,
-      notas: s(m.notas), creado_en: new Date(m.creado_en as string).toISOString() };
+      notas: s(m.notas), almacen: s(m.alm), almacen_destino: s(m.alm_d), creado_en: new Date(m.creado_en as string).toISOString() };
   });
   const porDia = new Map<string, number>();
   for (const m of items) { const d = new Date(Date.parse(m.creado_en) - 4 * 3_600_000).toISOString().slice(0, 10); porDia.set(d, (porDia.get(d) ?? 0) + (m.tipo === 'entrada' ? m.cantidad : -m.cantidad)); }
@@ -103,7 +106,7 @@ export async function kardexInv(id: number): Promise<KardexInv> {
   for (let i = 0; i < 60; i++) { const d = new Date(Date.now() - 4 * 3_600_000 - i * 86_400_000).toISOString().slice(0, 10); serie.unshift([d, Math.round(st * 100) / 100]); st -= porDia.get(d) ?? 0; }
   const areas = (await sel(`SELECT coalesce(nullif(m.area_destino, ''), 'Sin área') AS area, sum(m.cantidad) AS c FROM inventario.movimientos m WHERE m.articulo_id = :id AND ${CONSUMO}
       AND m.creado_en >= now() - interval '90 days' GROUP BY 1 ORDER BY 2 DESC LIMIT 5`, { id })).map((r) => ({ area: s(r.area), c: n(r.c) }));
-  return { articulo: a, movimientos: items, serie, areas };
+  return { articulo: a, movimientos: items, serie, areas, lotes: await lotesInv(id) };
 }
 
 /** Buscar para las líneas de entrada/salida y el escáner: primero el código o código de barras exacto. */
@@ -118,9 +121,12 @@ export async function buscarInv(q: string) {
 }
 
 /** Artículos para el conteo físico (hasta 500), filtrados por categoría, área y ubicación. */
-export async function conteoInv(f: { categoria?: string; area?: string; ubicacion?: string }) {
+export async function conteoInv(f: { categoria?: string; area?: string; ubicacion?: string; almacen?: number }) {
   const aj = await ajustesInv(), w = ['a.deleted_at IS NULL', "coalesce(a.estatus, 'activo') = 'activo'"], p: Record<string, unknown> = {};
   for (const k of ['categoria', 'area', 'ubicacion'] as const) if (f[k]) { w.push(`a.${k} = :${k}`); p[k] = f[k]; }
-  const rows = await sel(`SELECT ${COLS} FROM inventario.articulos a ${SUBQ} WHERE ${w.join(' AND ')} ORDER BY a.categoria, a.ubicacion, a.nombre LIMIT 500`, p);
-  return rows.map((r) => filaArt(r, aj));
+  const rows = (await sel(`SELECT ${COLS} FROM inventario.articulos a ${SUBQ} WHERE ${w.join(' AND ')} ORDER BY a.categoria, a.ubicacion, a.nombre LIMIT 500`, p)).map((r) => filaArt(r, aj));
+  if (!f.almacen) return rows;
+  // Lo que el sistema dice que hay EN ESE almacén (la suma de sus lotes): contra eso se cuenta.
+  const ex = await existenciaEn(f.almacen, rows.map((x) => x.id));
+  return rows.map((x) => ({ ...x, stock_actual: ex.get(x.id) ?? 0, valor: Math.round((ex.get(x.id) ?? 0) * x.costo_unitario * 100) / 100 }));
 }

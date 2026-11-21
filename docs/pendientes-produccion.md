@@ -60,6 +60,7 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
       de seguridad).
 - [ ] Notas de evolución: aplicar la migración **033** (origen, hora y firma de la nota, adendas).
 - [ ] Inventario: aplicar la migración **034** (secuencias con candado, costo con 4 decimales, valores por defecto).
+- [ ] Inventario: aplicar la migración **035** (almacenes, lotes y transferencias). Después de copiar los datos del CRM desde /migracion, abrir Inventario una vez: los artículos con existencias pasan solos como un lote en el almacén central.
 
 ## 3 · Revisión final: ninguna conexión con el CRM PHP (al terminar TODAS las migraciones)
 Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por módulo, para que nada siga apuntando al CRM viejo.

@@ -56,6 +56,7 @@ export function whereLista(f: FiltrosInv, aj: AjustesInv) {
   }
   if (f.categoria) { w.push('lower(a.categoria) = lower(:cat)'); p.cat = f.categoria; }
   if (f.area) { w.push('lower(a.area) = lower(:area)'); p.area = f.area; }
+  if (f.almacen) { w.push('EXISTS (SELECT 1 FROM inventario.lotes l WHERE l.articulo_id = a.id AND l.almacen_id = :alm AND l.cantidad > 0)'); p.alm = f.almacen; }
   return { where: w.join(' AND '), p };
 }
 export const ORDEN_SQL: Record<string, string> = {
