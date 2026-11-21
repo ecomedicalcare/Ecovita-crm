@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { EstudioLineaPacs, OpcionesPacs } from '@ecovita/shared';
 import { MODALIDAD_PACS } from '@ecovita/shared';
 import { BotonEnlace, Icono, fecha, hace } from '@/kit';
@@ -28,11 +29,11 @@ export function Actual({ e, reciente, volver, meses }: { e: EstudioLineaPacs; re
 
 export function PieActual({ e, reciente, L, op }: { e: EstudioLineaPacs; reciente: EstudioLineaPacs | null; L: EstudioLineaPacs[]; op: OpcionesPacs }) {
   const esRec = reciente?.id === e.id, otro = L.find((x) => x.id !== e.id && x.modalidad === e.modalidad && x.estado !== 'cancelado');
-  const cmp = !esRec && reciente ? `${api.rutas.ver(reciente.id)}&cmp=${e.id}` : otro ? `${api.rutas.ver(e.id)}&cmp=${otro.id}` : '';
+  const cmp = !esRec && reciente ? api.rutas.ver(reciente.id, e.id) : otro ? api.rutas.ver(e.id, otro.id) : '';
   return <>
-    <BotonEnlace variante="primary" icono="monitor" href={api.rutas.ver(e.id)} target="_blank" rel="noopener">Abrir visor</BotonEnlace>
+    <Link className="ck-btn ck-btn--primary" to={api.rutas.ver(e.id)}><Icono n="monitor" /> Abrir visor</Link>
     {op.perm.informar && e.estado !== 'cancelado' && <BotonEnlace variante="ghost" icono={e.informe ? 'file-text' : 'signature'} href={api.rutas.informe(e.id)} target="_blank" rel="noopener">{e.informe ? 'Informe' : 'Crear informe'}</BotonEnlace>}
     {e.informe && <BotonEnlace variante="ghost" icono="file-text" href={api.rutas.pdf(e.id)} target="_blank" rel="noopener">PDF</BotonEnlace>}
-    {cmp && <BotonEnlace variante="ghost" icono="columns-2" href={cmp} target="_blank" rel="noopener" title={esRec ? 'Comparar con el anterior de la misma modalidad' : 'Comparar con el más reciente'}>Comparar</BotonEnlace>}
+    {cmp && <Link className="ck-btn ck-btn--ghost" to={cmp} title={esRec ? 'Comparar con el anterior de la misma modalidad' : 'Comparar con el más reciente'}><Icono n="columns-2" /> Comparar</Link>}
   </>;
 }

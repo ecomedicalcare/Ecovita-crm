@@ -5,7 +5,7 @@ import { err, exigir, id, log, puede, s, type Quien } from '../comun';
 
 /**
  * Ver o descargar una imagen o PDF del estudio. Los archivos clínicos nunca tienen una ruta pública: salen por la API,
- * con sesión y permiso (puede_ver_pacs). Las miniaturas no se anotan en la bitácora; abrir o descargar el original sí.
+ * con sesión y permiso (puede_ver_pacs). Las miniaturas y el visor no se anotan en la bitácora; abrir el original aparte o descargarlo sí.
  * Los archivos que siguen en el CRM (legacy) se abren allá hasta la copia final (docs/pendientes-produccion.md).
  */
 export async function verArchivo(q: Quien, archivoId: unknown, modo: string, p: Peticion): Promise<Response> {
@@ -17,6 +17,6 @@ export async function verArchivo(q: Quien, archivoId: unknown, modo: string, p: 
   if (a.legacy_id != null) throw err('Esta imagen sigue en el CRM: se verá aquí cuando se copien los archivos.', 409, 'archivo_crm');
   const b = await leerArchivo(s(a.ruta_relativa));
   const ext = s(a.ext) === 'jpeg' ? 'jpg' : s(a.ext);
-  if (modo !== 'mini') await log(q, modo === 'descargar' ? 'pacs_descargar_imagen' : 'pacs_ver_imagen', `Imagen «${s(a.nombre)}» de ${s(a.numero_estudio)}`, p, Number(a.eid));
+  if (modo === 'ver' || modo === 'descargar') await log(q, modo === 'descargar' ? 'pacs_descargar_imagen' : 'pacs_ver_imagen', `Imagen «${s(a.nombre)}» de ${s(a.numero_estudio)}`, p, Number(a.eid));
   return responderArchivo(b, ext, s(a.nombre), modo === 'descargar');
 }

@@ -1,4 +1,10 @@
-import { precargarDatos } from '@/modulos/registro';
+import { MODULOS } from '@/modulos/registro';
+
+/** Precarga de datos del módulo al que lleva una ruta (si lo declara). La pantalla ya está descargada (precargarModulos). */
+function precargarDatos(pathname: string) {
+  const limpia = pathname.replace(/\/+$/, '') || '/';
+  MODULOS.find((m) => m.ruta === limpia)?.datos?.();
+}
 
 /**
  * Precarga inteligente: al pasar el cursor, enfocar con el teclado o tocar cualquier enlace interno (menú lateral, menú

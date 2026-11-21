@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import type { EstudioLineaPacs } from '@ecovita/shared';
 import { MODALIDAD_PACS, lapsoPacs } from '@ecovita/shared';
@@ -37,7 +38,7 @@ export function Linea({ L, sel, elegir, meses, marcadas, marcar }: Props) {
             <label className="px-tl__chk" title="Seleccionar para descargar, enviar o exportar"><input type="checkbox" checked={marcadas.includes(e.id)}
               onChange={(ev) => marcar(e.id, ev.target.checked)} aria-label={`Seleccionar ${e.numero}`} /></label>
             {!on && <button type="button" className="ck-btn ck-btn--soft ck-btn--xs" onClick={() => elegir(e.id)}><Icono n="eye" /> Ver</button>}
-            <a className="ck-btn ck-btn--ghost ck-btn--xs" href={api.rutas.ver(e.id)} target="_blank" rel="noopener"><Icono n="monitor" /> Visor</a>
+            <Link className="ck-btn ck-btn--ghost ck-btn--xs" to={api.rutas.ver(e.id)}><Icono n="monitor" /> Visor</Link>
             {e.informe && <a className="ck-btn ck-btn--ghost ck-btn--xs" href={api.rutas.pdf(e.id)} target="_blank" rel="noopener"><Icono n="file-text" /> PDF</a>}
           </div>
         </div>

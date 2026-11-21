@@ -1,0 +1,55 @@
+/* PACS · visor de imágenes (pacs-visor.css del CRM). Fondo oscuro fijo: las imágenes médicas se leen sobre negro en claro y oscuro. */
+.px-viewer { display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: #0b1220; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, .18);
+  box-shadow: 0 22px 44px -30px rgba(2, 6, 23, .8); }
+.px-viewer:fullscreen { border-radius: 0; }
+.px-viewer__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .55rem .7rem; border-bottom: 1px solid rgba(148, 163, 184, .14); }
+.px-viewer__t { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 700; }
+.px-viewer__t b { padding: .05rem .45rem; border-radius: 99px; background: rgba(148, 163, 184, .18); font-size: .72rem; }
+.px-viewer__tools { display: flex; flex-wrap: wrap; gap: .25rem; }
+.px-tool { display: inline-grid; place-items: center; min-width: 2.2rem; height: 2.2rem; padding: 0 .4rem; border-radius: 10px; border: 1px solid rgba(148, 163, 184, .18);
+  background: rgba(148, 163, 184, .08); color: #e2e8f0; cursor: pointer; font: inherit; font-size: .74rem; font-weight: 800; transition: background .15s, color .15s, border-color .15s; }
+.px-tool:disabled { opacity: .35; cursor: default; }
+.px-tool.is-on { color: #0b1220; background: #67e8f9; border-color: #67e8f9; }
+.px-tool--danger { color: #fca5a5; }
+.px-tool:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+.px-viewer__split { display: grid; grid-template-columns: minmax(0, 1fr); }
+.px-viewer__split.is-split { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: rgba(148, 163, 184, .18); }
+.px-stage { position: relative; height: clamp(18rem, 58vh, 38rem); overflow: hidden; background: #000; touch-action: none; user-select: none; cursor: grab; }
+.px-viewer:fullscreen .px-stage { height: calc(100vh - 9rem); }
+.px-stage.is-pan { cursor: grabbing; } .px-stage.is-medir { cursor: crosshair; }
+.px-stage__img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; will-change: transform; }
+.px-stage__carga, .px-stage__doc, .px-stage__empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .5rem; text-align: center; padding: 1rem; color: #94a3b8; }
+.px-stage__carga .crm-ico, .px-stage__carga svg { animation: pxGira 1s linear infinite; }
+.px-stage__doc > .crm-ico, .px-stage__doc > svg, .px-stage__empty > .crm-ico, .px-stage__empty > svg { width: 2.6rem; height: 2.6rem; }
+.px-stage__doc b, .px-stage__empty b { color: #e2e8f0; } .px-stage__empty span { font-size: .78rem; }
+.px-stage__zoom { position: absolute; right: .6rem; bottom: .6rem; padding: .2rem .55rem; border-radius: 99px; background: rgba(2, 6, 23, .7); font-size: .72rem; font-weight: 700;
+  opacity: 0; transition: opacity .25s; pointer-events: none; }
+.px-stage__zoom.is-on { opacity: 1; }
+.px-stage__hint { position: absolute; left: 50%; top: .6rem; transform: translateX(-50%); padding: .2rem .6rem; border-radius: 99px; background: rgba(8, 145, 178, .85); color: #fff; font-size: .72rem; font-weight: 700; pointer-events: none; }
+.px-medir { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.px-medir__l { stroke: #fbbf24; stroke-width: 2; } .px-medir__p { fill: #fbbf24; stroke: #0b1220; stroke-width: 1.5; }
+.px-medir__t { fill: #fde68a; font-size: 12px; font-weight: 700; paint-order: stroke; stroke: rgba(2, 6, 23, .85); stroke-width: 3px; stroke-linejoin: round; }
+.px-stage--cmp { cursor: default; display: flex; flex-direction: column; }
+.px-cmp__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .5rem; background: rgba(2, 6, 23, .8); font-size: .74rem; font-weight: 700; z-index: 1; }
+.px-cmp__img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.px-viewer__ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .6rem .8rem; border-top: 1px solid rgba(148, 163, 184, .14); }
+.px-viewer__ctrl label { display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; color: #94a3b8; flex: 1 1 9rem; }
+.px-range { flex: 1; min-width: 4rem; accent-color: #67e8f9; }
+.px-nav { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; font-size: .76rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.px-thumbs { display: flex; gap: .4rem; padding: .55rem .7rem .7rem; overflow-x: auto; scrollbar-width: none; }
+.px-thumbs::-webkit-scrollbar { display: none; }
+.px-thumb { position: relative; flex: 0 0 4.4rem; height: 4.4rem; display: grid; place-items: center; padding: 0; border-radius: 12px; overflow: hidden; border: 2px solid transparent;
+  background: #111a2e; color: #94a3b8; cursor: pointer; font: inherit; }
+.px-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.px-thumb.is-on { border-color: #67e8f9; box-shadow: 0 0 0 3px rgba(103, 232, 249, .25); }
+.px-thumb--doc { gap: .1rem; font-size: .64rem; }
+.px-thumb__tag, .px-thumb__key { position: absolute; top: .2rem; display: grid; place-items: center; width: 1.2rem; height: 1.2rem; border-radius: 6px; background: rgba(2, 6, 23, .75); }
+.px-thumb__tag { left: .2rem; } .px-thumb__key { right: .2rem; color: #fbbf24; }
+.px-thumb__tag .crm-ico, .px-thumb__key .crm-ico, .px-thumb__tag svg, .px-thumb__key svg { width: .75rem; height: .75rem; }
+.px-viewer__ann { padding: 0 .8rem .7rem; font-size: .74rem; color: #94a3b8; overflow-wrap: anywhere; }
+@media (hover: hover) { .px-tool:not(:disabled):hover { background: rgba(148, 163, 184, .2); } .px-thumb:hover { border-color: rgba(103, 232, 249, .5); } }
+@media (max-width: 640px) {
+  .px-viewer__split.is-split { grid-template-columns: minmax(0, 1fr); } .px-stage { height: clamp(15rem, 48vh, 26rem); }
+  .px-nav { margin-left: 0; width: 100%; justify-content: center; } .px-viewer__tools { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .px-stage__carga .crm-ico, .px-stage__carga svg { animation: none; } }

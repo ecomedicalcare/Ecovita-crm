@@ -57,7 +57,7 @@ export function menuFila(btn: HTMLElement, e: FilaPacs, op: OpcionesPacs, a: Abr
   abrirMenu(btn, [
     { ico: 'scan-eye', txt: 'Vista rápida', fn: a.rapida },
     { ico: 'history', txt: 'Ver historial del paciente', fn: a.historia },
-    { ico: 'monitor', txt: 'Abrir visor', href: rutas.ver(e.id), target: '_blank' },
+    { ico: 'monitor', txt: 'Abrir visor', href: rutas.ver(e.id) },
     p.crear && { ico: 'file-plus-2', txt: 'Nuevo estudio para este paciente', href: rutas.nuevo(e.paciente_id) },
     p.informar && e.estado !== 'cancelado' && { ico: e.informe ? 'file-text' : 'signature', txt: e.informe ? (fin ? 'Ver informe' : 'Continuar informe') : 'Crear informe', href: rutas.informe(e.id), target: '_blank' },
     !!e.informe && '-',
