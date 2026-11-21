@@ -120,6 +120,12 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Editor como **página** (`/pacs/plantillas/:id`, `/nueva?modalidad&tipo`, `?dup=`): nombre, modalidad, tipo del catálogo u «Otro (escribir)», clasificación, activa, las 4 secciones con el mismo editor del informe, Vista previa (documento con paciente de ejemplo), Cancelar con aviso de cambios, Ctrl+S
 - [x] «Administrar» del informe y «Plantillas de informe» de la lista ya abren esta pantalla (no el CRM)
 
+### Ajustes de plantillas (pedido de Carlos, 21-nov-2026) — ✅
+- [x] Vista Tarjetas **igual al CRM**: cuadrícula de 12 por página (sin contenedores por tipo) en el orden de «Plantillas rápidas», que se cambia **arrastrando** la tarjeta (clon que se inclina, hueco, resorte y destello; mantener presionada en táctil; Alt + flechas; «Mover al inicio / al final» en ⋮). Se quitaron las flechas subir/bajar
+- [x] Barra de categorías con conteo y **Clasificar estudios** como en el CRM: tablero con una columna por categoría; los tipos de estudio se **arrastran** de una a otra (o «Mover a…»); crear, renombrar, cambiar color y eliminar ahí mismo
+- [x] Filtro Todas / Normal / Patológica con conteo, fijo (ya no se encoge al elegir) y con la píldora que se desliza; tipo de estudio agrupado por categoría
+- [x] Tras publicar una versión nueva, una pestaña abierta ya no falla al abrir la vista previa («Failed to fetch dynamically imported module»): se recarga una vez sola
+
 ### pacs-4a · Envíos y ZIP — ✅ hecho (21-nov-2026)
 - [x] **Enviar al paciente** desde el visor, el informe (firmado), la lista (menú y vista rápida) y la historia: correo y WhatsApp del paciente **siempre precargados** (pedido de Carlos; el CRM los dejaba vacíos desde la lista)
 - [x] **Todos los estudios firmados del mismo día** del paciente, ya marcados, en **un solo correo** (pedido de Carlos), cada uno con su PDF (el mismo que se descarga)

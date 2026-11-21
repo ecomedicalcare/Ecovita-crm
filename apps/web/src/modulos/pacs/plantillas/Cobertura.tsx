@@ -38,7 +38,7 @@ export function Consejos() {
         <li>Escribe <b>una plantilla Normal</b> por tipo de estudio: es la que más se usa.</li>
         <li>Las <b>Patológicas</b> sirven para hallazgos frecuentes (litiasis, nódulos, BI-RADS…).</li>
         <li>Si un estudio no tiene plantilla propia, el informe muestra las de su modalidad.</li>
-        <li><b>Subir / Bajar</b> fija el orden en que salen en «Plantillas rápidas» del informe.</li>
+        <li><b>Arrastra</b> las tarjetas para ordenarlas: «Plantillas rápidas» del informe sale en ese mismo orden.</li>
         <li>Desactivar la oculta al redactar sin borrarla; la papelera se puede deshacer.</li>
       </ul>
     </section>
