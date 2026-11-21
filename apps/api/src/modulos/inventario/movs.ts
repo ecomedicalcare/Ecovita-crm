@@ -1,4 +1,4 @@
-import { catInfo, subtipoLabel, type FiltrosInv } from '@ecovita/shared';
+import { catInfo, subtipoLabel, type ComprobanteInv, type FiltrosInv, type MovInv, type PaginaMovInv } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { fecha, n, s } from './comun';
 
@@ -23,7 +23,7 @@ export const COLS_MOV = `m.id::int, m.articulo_id::int, m.tipo, m.subtipo, m.can
   m.stock_resultante, m.revierte_id::int, m.creado_en, m.lote, m.vencimiento::text, ${VM} AS valor, a.codigo, a.nombre, a.unidad, a.categoria,
   EXISTS (SELECT 1 FROM inventario.movimientos r WHERE r.revierte_id = m.id AND r.deleted_at IS NULL) AS revertido`;
 
-export function filaMov(m: Record<string, unknown>) {
+export function filaMov(m: Record<string, unknown>): MovInv {
   const ci = catInfo(s(m.categoria)), sub = m.subtipo ? s(m.subtipo) : null;
   return { id: Number(m.id), articulo_id: Number(m.articulo_id), tipo: s(m.tipo) as 'entrada' | 'salida', subtipo: sub, subtipo_l: subtipoLabel(s(m.tipo), sub),
     cantidad: n(m.cantidad), grupo: s(m.grupo), referencia: s(m.referencia), area: s(m.area_destino), responsable: s(m.responsable_nombre), receptor: s(m.receptor_nombre),
@@ -31,9 +31,8 @@ export function filaMov(m: Record<string, unknown>) {
     lote: s(m.lote), vencimiento: m.vencimiento ? s(m.vencimiento) : null, valor: Math.round(n(m.valor) * 100) / 100, codigo: s(m.codigo), nombre: s(m.nombre), unidad: s(m.unidad),
     categoria: s(m.categoria), cat_ico: ci.ico, cat_color: ci.color, creado_en: new Date(m.creado_en as string).toISOString() };
 }
-export type FilaMov = ReturnType<typeof filaMov>;
 
-export async function movimientosInv(f: FiltrosInv, page: number) {
+export async function movimientosInv(f: FiltrosInv, page: number): Promise<PaginaMovInv> {
   const { where, p } = whereMovs(f);
   const t = await uno(`SELECT count(*) AS c, coalesce(sum(${VM}) FILTER (WHERE m.tipo = 'entrada'), 0) AS ve, coalesce(sum(${VM}) FILTER (WHERE m.tipo = 'salida'), 0) AS vs
     FROM inventario.movimientos m JOIN inventario.articulos a ON a.id = m.articulo_id WHERE ${where}`, p);
@@ -45,7 +44,7 @@ export async function movimientosInv(f: FiltrosInv, page: number) {
 }
 
 /** Comprobante completo (para su PDF): cabecera, firmas y líneas. */
-export async function comprobanteInv(numero: string) {
+export async function comprobanteInv(numero: string): Promise<ComprobanteInv | null> {
   const d = await uno(`SELECT d.numero, d.tipo, d.subtipo, d.referencia, d.proveedor, d.area_destino, d.receptor_nombre, d.responsable_nombre, d.notas, d.firma_responsable,
       d.firma_receptor, d.lineas, d.total_valor, d.creado_en FROM inventario.documentos d WHERE d.numero = :n AND d.deleted_at IS NULL`, { n: numero });
   const lineas = (await sel(`SELECT ${COLS_MOV} FROM inventario.movimientos m JOIN inventario.articulos a ON a.id = m.articulo_id WHERE m.grupo = :n AND m.deleted_at IS NULL ORDER BY m.id`,
@@ -58,4 +57,3 @@ export async function comprobanteInv(numero: string) {
     firma_responsable: s(d?.firma_responsable) || null, firma_receptor: s(d?.firma_receptor) || null, total: lineas.reduce((a, l) => a + l.cantidad * l.costo, 0),
     creado_en: d ? new Date(d.creado_en as string).toISOString() : l0!.creado_en, lineas };
 }
-export type ComprobanteInv = NonNullable<Awaited<ReturnType<typeof comprobanteInv>>>;

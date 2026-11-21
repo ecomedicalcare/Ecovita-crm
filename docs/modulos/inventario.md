@@ -4,6 +4,7 @@ Pedido de Carlos (21-nov-2026): replicar el Inventario del CRM con el estilo de 
 el flujo correcto, sin sus errores de estilo y de JS, conectado con **Finanzas (órdenes de compra)** y con la **Agenda**,
 y con un plan de mejoras **antes de migrar**. Va antes que Configuraciones y Finanzas porque los dos se apoyan en él.
 **Estado: aprobado por Carlos el 21-nov-2026** (I1–I6 como se recomiendan; almacén central + las áreas del CRM).
+**inventario-1 hecho** (paridad con el kit): ruta `/inventario`; lista de paridad de §2 marcada abajo.
 
 ## 1. Origen en el CRM PHP (Rondas 10, 12 y 22)
 - **Archivos:** `inventario.php` (479), `inventario-actions.php` (855), `includes/inventario_helpers.php` (652),
@@ -18,28 +19,28 @@ y con un plan de mejoras **antes de migrar**. Va antes que Configuraciones y Fin
 
 ## 2. Lo que hace hoy (lista de paridad)
 ### Pantalla
-- [ ] Encabezado: Reportes, Conteo físico, Salida, Entrada, Nuevo artículo y ⋯ (exportar CSV/Excel, cargar catálogo).
-- [ ] **Pulso:** valor del inventario, entradas vs. salidas en valor (30 días, gráfica), salud del stock (barra por
+- [x] Encabezado: Reportes, Conteo físico, Salida, Entrada, Nuevo artículo y ⋯ (exportar CSV/Excel, cargar catálogo).
+- [x] **Pulso:** valor del inventario, entradas vs. salidas en valor (30 días, gráfica), salud del stock (barra por
       estado) y consumo por área.
-- [ ] **Requiere atención:** agotados, bajo mínimo, por vencer y vencidos, con «Reponer» de un toque y «Ver lista de compras».
-- [ ] **Vistas** con conteo: Todos, Por reponer, Agotados, Por vencer, Sin registrar, Inactivos, Movimientos.
-- [ ] Filtros: búsqueda (nombre, código, barras, marca, proveedor, ubicación), área, orden, fichas de categoría; en
+- [x] **Requiere atención:** agotados, bajo mínimo, por vencer y vencidos, con «Reponer» de un toque y «Ver lista de compras».
+- [x] **Vistas** con conteo: Todos, Por reponer, Agotados, Por vencer, Sin registrar, Inactivos, Movimientos.
+- [x] Filtros: búsqueda (nombre, código, barras, marca, proveedor, ubicación), área, orden, fichas de categoría; en
       Movimientos: tipo (entradas, salidas, ajustes) y fechas. En la URL (`?vista ?q ?categoria ?area ?orden ?p ?id ?nuevo ?mov`).
-- [ ] Tabla de existencias: estado, nivel (barra contra máximo o 2× mínimo), **cobertura en días** al ritmo de consumo
+- [x] Tabla de existencias: estado, nivel (barra contra máximo o 2× mínimo), **cobertura en días** al ritmo de consumo
       real, valor, vencimiento; selección con Entrada/Salida/Eliminar masivos; menú por fila; paginación.
-- [ ] Bitácora de movimientos con su comprobante PDF y «Revertir».
-- [ ] **Kardex** (panel): saldo corrido, evolución del stock 60 días, consumo por área, revertir movimientos.
-- [ ] **Artículo** (modal): nombre, categoría (con prefijo de código), código sugerido, área, unidad, presentación,
+- [x] Bitácora de movimientos con su comprobante PDF y «Revertir».
+- [x] **Kardex** (panel): saldo corrido, evolución del stock 60 días, consumo por área, revertir movimientos.
+- [x] **Artículo** (modal): nombre, categoría (con prefijo de código), código sugerido, área, unidad, presentación,
       marca, existencia inicial, mínimo, máximo, costo, ubicación, proveedor, lote, vence, código de barras, estatus,
       descripción, notas; duplicar.
-- [ ] **Entrada / Salida** de varias líneas en un comprobante `ENT-/SAL-AAAA-00001`: motivo (compra, donación,
+- [x] **Entrada / Salida** de varias líneas en un comprobante `ENT-/SAL-AAAA-00001`: motivo (compra, donación,
       devolución, inicial, ajuste / consumo, uso en estudios, merma, vencido, préstamo, devolución a proveedor),
       proveedor o área que recibe y quién recibe, referencia, buscar o **escanear** artículos, cantidades, costo, lote y
       vencimiento por línea, notas y **dos firmas** en pantalla.
-- [ ] **Conteo físico** (filtros por categoría, área y ubicación; hoja para contar en PDF, ciega opcional) → ajustes
+- [x] **Conteo físico** (filtros por categoría, área y ubicación; hoja para contar en PDF, ciega opcional) → ajustes
       automáticos `AJU-`.
-- [ ] **Catálogo sugerido** (~180 insumos de un centro de imágenes) para cargar de una vez.
-- [ ] **Reportes PDF** con membrete: existencias valorizadas, reposición (lista de compras), movimientos, consumo por
+- [x] **Catálogo sugerido** (~180 insumos de un centro de imágenes) para cargar de una vez.
+- [x] **Reportes PDF** con membrete: existencias valorizadas, reposición (lista de compras), movimientos, consumo por
       área, vencimientos, hoja de conteo. **CSV y Excel** de la lista.
 ### Acciones (`inventario-actions.php`)
 `resumen`, `listar`, `articulo`, `kardex`, `movimientos`, `buscar`, `siguiente_codigo`, `conteo`, `exportar_csv`,
@@ -94,6 +95,24 @@ flowchart LR
 | M7 | Escaneo con la **cámara** del celular (ya hay lector en Ecognia) además del lector USB | — | 1 |
 | M8 | Avisos: agotados y bajo mínimo en el menú, en Eco y en la Agenda; lote por vencer | Eco, Agenda | 4 |
 | M9 | Reportes con «Ver datos», PDF carta propio con el membrete de Evaluación, Excel y CSV en la bitácora | Reportes | 1 / 3 |
+
+## 5b. Cómo quedó inventario-1 (Ecognia)
+- **API** `apps/api/src/modulos/inventario/*` + `/api/inventario/[accion]` (GET: opciones, resumen, listar, vistas, movimientos,
+  articulo, kardex, buscar, siguiente_codigo, conteo, comprobante, reporte, excel, csv · POST: guardar_articulo, estatus,
+  eliminar, registrar, revertir, aplicar_conteo, cargar_catalogo). Mismos permisos del CRM por acción; exportaciones y
+  reportes en la bitácora.
+- **Migración 034**: `inventario.secuencias` (E2, numeración con candado para ENT-/SAL-/AJU- y códigos por categoría),
+  costo `numeric(14,4)` (E12), valores por defecto e índices.
+- **Corregido del CRM:** E2, E3 (conteo contra la foto del sistema al cargar, en una transacción, con aviso de lo movido),
+  E4 (reverso al costo original con recálculo del promedio; pide motivo), E5 (solo se elimina en cero), E7 (firmas una vez,
+  en el comprobante), E8 (un CSS del módulo con el kit), E12. Además: el costo no se edita a mano si hay existencias (lo fija
+  el promedio), stock negativo imposible (`FOR UPDATE` en orden de id), escaneo con la cámara (M7).
+- **Pantalla** `apps/web/src/modulos/inventario/*`: pulso (valor, entradas/salidas 30 días, salud, consumo por área),
+  requiere atención (reponer / dar de baja / lista de compras), vistas `PestanasGoo` con conteo, filtros en la URL con
+  fichas de categoría, tablas `.ck-lista` + `.ck-filas`, kardex en panel, modales de artículo, entrada/salida de varias
+  líneas con escaneo y firmas, conteo físico, catálogo sugerido y reportes. PDF carta propios con el membrete de Evaluación
+  (6 reportes + comprobante), Excel y CSV.
+- **Queda para inventario-2/3/4** lo de §6 (E1 lotes, E6 saldo desde movimientos, E9–E11).
 
 ## 6. Rondas (cada una completa y en `main` antes de la siguiente)
 1. **inventario-1 — paridad con el kit:** lista (pulso, requiere atención, vistas, filtros, tabla, kardex), artículo,

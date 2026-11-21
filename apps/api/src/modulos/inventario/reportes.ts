@@ -1,4 +1,4 @@
-import { ESTADOS_INV, catInfo, type FiltrosInv } from '@ecovita/shared';
+import { ESTADOS_INV, catInfo, type FiltrosInv, type TipoRepInv } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { pdfCtx } from '../evaluaciones/pdf';
@@ -10,7 +10,6 @@ import { COLS_MOV, filaMov, whereMovs } from './movs';
  * La lista de compras y la hoja de conteo son de trabajo diario (permiso de ver); los valorizados piden «exportar» (como el CRM).
  * Todos quedan en la bitácora.
  */
-export type TipoRepInv = 'existencias' | 'reposicion' | 'movimientos' | 'consumo' | 'vencimientos' | 'conteo';
 const TIPOS: TipoRepInv[] = ['existencias', 'reposicion', 'movimientos', 'consumo', 'vencimientos', 'conteo'];
 export interface FiltrosRep { categoria: string; area: string; ubicacion: string; q: string; desde: string; hasta: string; ciego: boolean }
 

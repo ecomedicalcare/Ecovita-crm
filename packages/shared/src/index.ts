@@ -52,3 +52,4 @@ export * from './notas-textos.js';
 export * from './notas-tipos.js';
 export * from './inventario.js';
 export * from './inventario-catalogo.js';
+export * from './inventario-tipos.js';

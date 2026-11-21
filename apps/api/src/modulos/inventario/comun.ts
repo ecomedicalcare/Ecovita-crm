@@ -1,4 +1,4 @@
-import { AREAS_INV0, UNIDADES_INV0, catInfo, estadoInv, nivelInv, sugeridoInv, tienePermiso, type AccessClaims, type FiltrosInv, type PermisoPedido } from '@ecovita/shared';
+import { AREAS_INV0, UNIDADES_INV0, catInfo, type ArticuloInv, estadoInv, nivelInv, sugeridoInv, tienePermiso, type AccessClaims, type FiltrosInv, type PermisoPedido } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
 import { cfg, cfgNum } from '../acceso/config';
@@ -68,7 +68,7 @@ export const COLS = `a.id::int, a.codigo, a.categoria, a.area, a.nombre, a.descr
   a.notas, a.lote, a.fecha_vencimiento::text AS fecha_vencimiento, a.codigo_barras, coalesce(mv.c30, 0) AS c30, mv.ult_mov`;
 
 /** Artículo listo para el navegador (iv_fila): estado, nivel, sugerido, consumo diario, cobertura y días para vencer. */
-export function filaArt(r: Record<string, unknown>, aj: AjustesInv) {
+export function filaArt(r: Record<string, unknown>, aj: AjustesInv): ArticuloInv {
   const st = { stock_actual: n(r.stock_actual), stock_minimo: n(r.stock_minimo), stock_maximo: nn(r.stock_maximo), entradas_total: n(r.entradas_total), stock_inicial: n(r.stock_inicial) };
   const c30 = n(r.c30), ci = catInfo(s(r.categoria)), fv = r.fecha_vencimiento ? s(r.fecha_vencimiento) : null;
   const hoy = new Date(Date.now() - 4 * 3_600_000).toISOString().slice(0, 10);
@@ -83,4 +83,3 @@ export function filaArt(r: Record<string, unknown>, aj: AjustesInv) {
     ult_mov: r.ult_mov ? new Date(r.ult_mov as string).toISOString() : null,
   };
 }
-export type FilaArt = ReturnType<typeof filaArt>;

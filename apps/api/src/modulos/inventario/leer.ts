@@ -1,11 +1,11 @@
-import { CATEGORIAS_INV, catInfo, subtipoLabel, type FiltrosInv } from '@ecovita/shared';
+import { CATEGORIAS_INV, catInfo, subtipoLabel, type FiltrosInv, type KardexInv, type OpcionesInv, type PaginaArtInv, type ResumenInv } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { COLS, CONSUMO, HOY, ORDEN_SQL, REG, SUBQ, VAL, ajustesInv, err, filaArt, n, puede, s, whereLista, type Quien } from './comun';
 
 /** Lecturas de Inventario (resumen, listar, articulo, kardex, buscar y conteo de inventario-actions.php). */
 const POR = 15;
 
-export async function opcionesInv(q: Quien) {
+export async function opcionesInv(q: Quien): Promise<OpcionesInv> {
   const aj = await ajustesInv();
   const cats = await sel<{ c: string }>("SELECT DISTINCT categoria AS c FROM inventario.articulos WHERE deleted_at IS NULL AND coalesce(categoria, '') <> '' ORDER BY 1");
   const dist = async (col: string) => (await sel<{ v: string }>(`SELECT DISTINCT ${col} AS v FROM inventario.articulos WHERE deleted_at IS NULL AND coalesce(${col}, '') <> '' ORDER BY 1 LIMIT 300`)).map((r) => r.v);
@@ -19,7 +19,7 @@ export async function opcionesInv(q: Quien) {
 }
 
 /** Pulso: indicadores, serie de 30 días en valor, consumo por área, alertas y categorías. */
-export async function resumenInv() {
+export async function resumenInv(): Promise<ResumenInv> {
   const aj = await ajustesInv(), p = { fr: aj.factor, dv: aj.dias_vencer };
   const k = await uno<Record<string, string>>(`SELECT count(*) AS activos, coalesce(sum(${VAL}), 0) AS valor,
       count(*) FILTER (WHERE ${REG} AND a.stock_actual <= 0) AS agotados,
@@ -49,14 +49,14 @@ export async function resumenInv() {
       AND a.stock_minimo > 0 AND a.stock_actual <= a.stock_minimo ORDER BY (a.stock_actual <= 0) DESC, a.stock_actual / a.stock_minimo, a.nombre LIMIT 14`)).map((r) => filaArt(r, aj));
   const vence = (await sel(`SELECT ${COLS} FROM inventario.articulos a ${SUBQ} WHERE a.deleted_at IS NULL AND coalesce(a.estatus, 'activo') = 'activo' AND a.stock_actual > 0
       AND a.fecha_vencimiento <= ${HOY} + :dv::int ORDER BY a.fecha_vencimiento LIMIT 8`, p)).map((r) => filaArt(r, aj));
-  const alertas = [...bajos.map((f) => ({ ...f, tipo: f.estado })), ...vence.map((f) => ({ ...f, tipo: (f.dias_vence ?? 0) < 0 ? 'vencido' : 'vence' }))];
+  const alertas: ResumenInv['alertas'] = [...bajos.map((f) => ({ ...f, tipo: f.estado })), ...vence.map((f) => ({ ...f, tipo: (f.dias_vence ?? 0) < 0 ? 'vencido' as const : 'vence' as const }))];
   const categorias = (await sel(`SELECT a.categoria AS c, count(*) AS n, coalesce(sum(${VAL}), 0) AS v FROM inventario.articulos a WHERE a.deleted_at IS NULL
       AND coalesce(a.estatus, 'activo') = 'activo' GROUP BY 1 ORDER BY 3 DESC, 2 DESC`)).map((r) => ({ c: s(r.c), n: n(r.n), v: Math.round(n(r.v) * 100) / 100, ...catInfo(s(r.c)) }));
   const hoy = await uno(`SELECT count(*) FILTER (WHERE tipo = 'entrada') AS e, count(*) FILTER (WHERE tipo = 'salida') AS s FROM inventario.movimientos WHERE deleted_at IS NULL AND creado_en >= ${HOY}`);
   return { ts: new Date().toISOString(), kpi, serie, areas, alertas, categorias, hoy: { e: n(hoy?.e), s: n(hoy?.s) }, ajustes: { dias_vencer: aj.dias_vencer, factor: aj.factor } };
 }
 
-export async function listarInv(f: FiltrosInv, page: number) {
+export async function listarInv(f: FiltrosInv, page: number): Promise<PaginaArtInv> {
   const aj = await ajustesInv(), { where, p } = whereLista(f, aj);
   const t = await uno(`SELECT count(*) AS c, coalesce(sum(${VAL}), 0) AS v FROM inventario.articulos a WHERE ${where}`, p);
   const total = n(t?.c), pages = Math.max(1, Math.ceil(total / POR)), pg = Math.min(pages, Math.max(1, page)), off = (pg - 1) * POR;
@@ -81,7 +81,7 @@ export async function articuloInv(id: number) {
 }
 
 /** Kardex: 150 movimientos con saldo corrido, evolución de 60 días y consumo por área (90 días). */
-export async function kardexInv(id: number) {
+export async function kardexInv(id: number): Promise<KardexInv> {
   const a = await articuloInv(id);
   const movs = (await sel(`SELECT m.id::int, m.tipo, m.subtipo, m.cantidad, m.motivo, m.referencia, m.grupo, m.area_destino, m.responsable_nombre, m.receptor_nombre,
       m.costo_unitario, m.lote, m.vencimiento::text, m.stock_anterior, m.stock_resultante, m.revierte_id::int, m.notas, m.creado_en,
@@ -91,7 +91,7 @@ export async function kardexInv(id: number) {
   const items = movs.map((m) => {
     const cant = n(m.cantidad), sal = m.stock_resultante != null ? n(m.stock_resultante) : saldo;
     saldo = sal + (m.tipo === 'entrada' ? -cant : cant);
-    return { id: Number(m.id), tipo: s(m.tipo), subtipo: m.subtipo ? s(m.subtipo) : null, subtipo_l: subtipoLabel(s(m.tipo), m.subtipo ? s(m.subtipo) : null), cantidad: cant,
+    return { id: Number(m.id), tipo: s(m.tipo) as 'entrada' | 'salida', subtipo: m.subtipo ? s(m.subtipo) : null, subtipo_l: subtipoLabel(s(m.tipo), m.subtipo ? s(m.subtipo) : null), cantidad: cant,
       grupo: s(m.grupo), referencia: s(m.referencia), area: s(m.area_destino), responsable: s(m.responsable_nombre), receptor: s(m.receptor_nombre), costo: n(m.costo_unitario),
       lote: s(m.lote), vencimiento: m.vencimiento ? s(m.vencimiento) : null, saldo: sal, revierte_id: m.revierte_id ? Number(m.revierte_id) : null, revertido: !!m.revertido,
       notas: s(m.notas), creado_en: new Date(m.creado_en as string).toISOString() };
