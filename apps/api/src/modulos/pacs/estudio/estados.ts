@@ -7,7 +7,7 @@ import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from 
  * Flujo del estudio (actualizar_estado, cancelar_estudio, reabrir_estudio y eliminar_estudio del CRM).
  * - Avanzar: no se retrocede (salvo cancelar); completado/informado/entregado ponen sus fechas.
  * - Cancelar: no si ya se entregó; queda en la lista y se puede reabrir (no va a la papelera). Motivo opcional.
- * - Reabrir: solo cancelados; vuelve a «informado» si tiene informe, si no a «completado».
+ * - Reabrir: solo cancelados; vuelve a «informado» si tiene informe, a «completado» si tiene imágenes, si no a «solicitado».
  * - Eliminar: a la papelera con deleted_at (se restaura desde Papelera); sus imágenes e informe quedan con él.
  */
 async function actual(estudioId: number) {
@@ -49,8 +49,12 @@ export async function reabrir(q: Quien, i: Entrada, p: Peticion) {
   exigir(puede(q, 'puede_editar_pacs'), 'No tienes permiso para reabrir estudios.');
   const e = await actual(id(i.estudio_id));
   if (e.estado !== 'cancelado') throw err('Solo se pueden reabrir estudios cancelados.', 409, 'no_cancelado');
-  const tiene = await num('SELECT count(*) FROM pacs.informes WHERE estudio_id = :id AND deleted_at IS NULL', { id: e.id });
-  const nuevo: EstadoPacs = tiene ? 'informado' : 'completado';
+  // Corrige del CRM: allí todo cancelado sin informe volvía a «completado» (aunque nunca tuvo imágenes). Aquí vuelve
+  // al paso que le corresponde por lo que tiene: informe → informado; imágenes o fecha de realización → completado; si no, solicitado.
+  const t = await uno<{ inf: boolean; hecho: boolean }>(`SELECT EXISTS (SELECT 1 FROM pacs.informes i WHERE i.estudio_id = e.id AND i.deleted_at IS NULL) AS inf,
+      (coalesce(e.total_imagenes, 0) > 0 OR e.fecha_realizacion IS NOT NULL OR EXISTS (SELECT 1 FROM pacs.archivos a WHERE a.estudio_id = e.id AND a.deleted_at IS NULL)) AS hecho
+    FROM pacs.estudios e WHERE e.id = :id`, { id: e.id });
+  const nuevo: EstadoPacs = t?.inf ? 'informado' : t?.hecho ? 'completado' : 'solicitado';
   await ej('UPDATE pacs.estudios SET estado = :e, actualizado_por = :u WHERE id = :id', { e: nuevo, u: q.uid, id: e.id });
   await log(q, 'pacs_reabrir', `Estudio ${e.numero} reabierto (estado → ${ESTADO_PACS[nuevo].l})`, p, e.id);
   return { ok: true, estado: nuevo, msg: 'Estudio reabierto correctamente.' };

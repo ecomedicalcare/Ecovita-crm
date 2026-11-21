@@ -24,22 +24,22 @@
 
 ## Lista de paridad
 
-### pacs-1 · Lista, nuevo estudio y estados
-- [ ] Encabezado: título, contador de IA de hoy (pacs-4), «Nuevo estudio», menú ⋯ (Estadísticas, Plantillas, Configuración)
-- [ ] Pulso: hoy, últimos 7 días (mini semana), 30 días por modalidad, flujo de trabajo, vigencia de informes, radiólogos
-- [ ] Pestañas por estado con conteo (todos, solicitado, en proceso, completado, informado, entregado, cancelado)
-- [ ] Filtros: buscar (nombre, cédula, número, tipo), modalidad, radiólogo, urgente, desde/hasta, vigencia (vigente, por vencer, vencido, sin informe), limpiar
-- [ ] Vista «Por paciente» (un paciente por fila con su historial) y «Por estudio»; por defecto según Configuraciones (`pacs_lista_vista`)
-- [ ] Tabla: paciente, estudio, solicitado, realizado por, informe (firmante, vigencia), estado, acciones; paginación
-- [ ] Selección que se conserva al paginar: PDF/ZIP, enviar, CSV y eliminar los seleccionados
-- [ ] Menú por fila: ver, informe, imprimir, enviar, cambiar estado, cancelar, eliminar
-- [ ] Panel lateral «Historia de imágenes» del paciente (línea de tiempo con todos sus estudios)
-- [ ] Estadísticas (antes «Dashboard»)
-- [ ] CSV con los filtros actuales (en la bitácora)
-- [ ] Nuevo estudio: 1 paciente (buscador, paciente preseleccionado desde Pacientes, alta rápida), 2 estudio (modalidad en fichas, catálogo de ítems, «Otro (escribir)», región, solicitante, radiólogo), 3 prioridad y notas; resumen en vivo
-- [ ] Flujo: solicitado → en proceso → completado → informado → entregado, con fechas
-- [ ] Cancelar (con motivo), reabrir, eliminar (papelera con `deleted_at`)
-- [ ] Acciones: `pulso`, `get_lista` (y `vista=paciente`), `exportar_csv`, `dashboard_pacs_stats`, `get_linea_tiempo`, `get_estudios_previos`, `get_estudio`, `get_paciente`, `get_medicos`, `get_catalogo_estudios`, `crear_estudio`, `actualizar_estado`, `cancelar_estudio`, `reabrir_estudio`, `eliminar_estudio`, `get_actividad`
+### pacs-1 · Lista, nuevo estudio y estados — ✅ hecho (21-nov-2026)
+- [x] Encabezado: título, «Nuevo estudio», menú ⋯ (Estadísticas, Plantillas de informe → CRM hasta pacs-3, CSV del filtro, Actualizar). El contador de IA va en pacs-4
+- [x] Pulso: hoy (urgentes, por informar, urgentes activos, sin radiólogo), mini semana, mes vs. anterior, horas solicitud → firma, 30 días por modalidad, flujo de trabajo, vigencia de informes, radiólogos (90 días); cada cifra filtra
+- [x] Pestañas por estado con conteo (`PestanasGoo`, aviso en «Completado» si hay por informar)
+- [x] Filtros en la URL: búsqueda («/»), modalidad en fichas, radiólogo, vigencia, desde/hasta, solo urgentes; fichas de lo aplicado y «Limpiar todo»
+- [x] «Por paciente | Por estudio» (`Alternar`): URL › lo último de la persona › `pacs_lista_vista`
+- [x] Tabla del kit (`.ck-filas`): paciente con la cinta del historial, estudio con «Anterior: …», solicitado, realizado por (y quién firmó si fue otro), informe con anillo de vigencia, estado y etiquetas; paginación del kit
+- [x] Selección que se conserva al paginar: PDF (uno), CSV y eliminar. ZIP y «Enviar» van en pacs-4
+- [x] Menú ⋯ de la fila: vista rápida, historial, visor, nuevo estudio para el paciente, informe, PDF, descargar, cancelar, reabrir, eliminar
+- [x] Vista rápida (panel) e «Historia de imágenes» (panel: cifras, franja de tiempo, fichas por modalidad, estudio elegido, línea por año, 12 + «ver más», cancelados aparte, casillas de selección, ↑/↓/Enter); `?historia=&est=` la abre
+- [x] Estadísticas (modal): totales, por estado, por modalidad, tendencia 6 meses, por radiólogo
+- [x] CSV con BOM y celdas seguras, a la bitácora
+- [x] Nuevo estudio `/pacs/nuevo[?paciente_id=]`: paciente (buscador + alta rápida con el asistente de Pacientes), estudio (modalidad en fichas, catálogo de Ítems o respaldo, «Otro (escribir)», región, solicitante, radiólogo, equipo, indicación), prioridad (urgente/STAT marcan urgente) y vigencia de imágenes; resumen en vivo; barra flotante; aviso de urgente por correo
+- [x] Cancelar (con motivo opcional), reabrir, eliminar a la papelera (`deleted_at`); avanzar estado (`/api/pacs/estado`) para el visor de pacs-2
+- [x] Acciones (`/api/pacs/:accion`): `opciones`, `lista`, `pulso`, `estadisticas`, `historia`, `estudio`, `previos`, `actividad`, `pacientes`, `archivo`, `csv`, `crear`, `estado`, `cancelar`, `reabrir`, `eliminar`
+- Visor, informe y PDF abren el CRM en otra pestaña hasta pacs-2/3 (se reemplazan allí).
 
 ### pacs-2 · Ver estudio
 - [ ] `subir_imagen` (JPG, PNG, GIF, WEBP, PDF; 25 MB c/u), `eliminar_imagen`, `guardar_collage`, `guardar_referencia`, `registrar_entrega`
@@ -65,8 +65,27 @@
 ## Diseño normalizado al kit
 Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, modales y paneles del kit; acento del módulo.
 
+## Errores del CRM corregidos (pedido de Carlos: analizar y corregir, no replicar)
+- **Reabrir** volvía a «completado» todo estudio sin informe, aunque nunca tuvo imágenes: ahora vuelve a informado / completado / solicitado según lo que tiene.
+- **Número del estudio**: podía repetirse con dos personas a la vez; ahora se reserva con candado (`estudio/numero.ts`, también para los de la Agenda).
+- **Búsqueda** armada con el texto en el SQL: ahora con parámetros, sin tildes ni mayúsculas, y encuentra por pasaporte.
+- **Informes vencidos** en Estadísticas y CSV usaban 6 meses fijos: ahora `pacs_vigencia_meses`.
+- **CSV** mostraba el estado interno (`en_proceso`) y el del informe (`final`): ahora sus nombres.
+- **Crear** no comprobaba que el radiólogo existiera y estuviera activo; y «urgente» dependía de la pantalla: ahora prioridad urgente/STAT lo marca en el servidor.
+- **Aviso de urgente**: el HTML del correo no escapaba el nombre del paciente ni el tipo.
+- **Cancelar** no guardaba el motivo: ahora queda en observaciones y en la bitácora.
+- **Lista móvil**: el flujo de trabajo y las fichas de modalidad se salían de la pantalla.
+
 ## Diferencias aceptadas
-_(se llenan en cada ronda)_
+- Eliminar marca `deleted_at` (regla del proyecto) en vez de copiar a `papelera_pacs`; se restaura desde Papelera (módulo propio).
+- Las miniaturas salen por la API con sesión; las imágenes que siguen en el CRM se verán aquí tras la copia de archivos (`docs/pendientes-produccion.md`).
 
 ## Notas para soporte
-_(se llenan en cada ronda)_
+- **Estructura** (una subcarpeta por sección, ≤ 300 líneas por archivo):
+  - Shared `packages/shared/src/pacs/` (catalogo.ts: modalidades, estados, prioridades, vigencias; tipos.ts).
+  - API `apps/api/src/modulos/pacs/`: `comun.ts` (permisos, bitácora, vigencia), `acciones.ts` (registro GET/POST que despacha la ruta
+    `app/api/pacs/[accion]/route.ts`), `catalogos.ts`, `lista/` (filtros, filas, lista, pulso, estadísticas, csv, historia),
+    `estudio/` (leer, crear, numero, urgente, estados), `imagenes/` (ver). Las rondas siguientes agregan `imagenes/`, `informe/`,
+    `plantillas/`, `envios/`, `retencion/`, `ia/` y sus acciones en `acciones.ts`.
+  - Web `apps/web/src/modulos/pacs/`: `api.ts`, `acciones.ts`, `comun/piezas.tsx`, `lista/`, `historia/`, `nuevo/`, CSS por sección.
+- Migraciones reservadas para PACS: 040–049 (pacs-1 no necesitó ninguna).
