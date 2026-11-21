@@ -27,7 +27,7 @@ export function menuEmpresa(btn: HTMLElement, e: EmpMin, perm: PermEmp, o: { edi
   const items: ItemMenu[] = [
     { ico: 'eye', txt: 'Ver ficha', fn: () => o.ir(`/empresas/${e.id}`) },
     perm.evaluaciones && { ico: 'stethoscope', txt: 'Ver sus evaluaciones', fn: () => o.ir(`/evaluacion_medica?empresa=${e.id}`) },
-    perm.reporte && { ico: 'chart-column', txt: 'Reporte de salud de la empresa', href: api.reporteCrm(e.id), target: '_blank' },
+    perm.reporte && { ico: 'chart-column', txt: 'Reporte de salud de la empresa', href: api.reporteRuta(e.id) },
     perm.correo && { ico: 'mail', txt: 'Enviar evaluaciones por correo', fn: () => pedirEnvio({ tipo: 'empresas', origen: { todo: true, f: { empresa: String(e.id) } } }) },
     perm.editar && '-',
     perm.editar && { ico: 'pencil', txt: 'Editar', fn: o.editar },

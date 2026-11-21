@@ -158,8 +158,11 @@ pendientes completos) y M12 (gráficas con «Ver datos»), PDF carta en el naveg
 - Hecho: reglas en `packages/shared/src/reporte-salud.ts` y `reporte-salud-calc.ts`; API `apps/api/src/modulos/reporte-salud/`
   (`consulta.ts` SQL una por persona, `servicio.ts` caché 60 s, lista paginada, PDF con bitácora) y
   `/api/reporte-salud/:accion` (opciones, datos, lista, pdf); la caché se vacía al guardar/reabrir/borrar evaluaciones.
-- Falta: pantalla `apps/web/src/modulos/reporte-salud/`; PDF; enlaces de Empresas;
-  ficha `docs/modulos/reporte_salud.md` y `docs/modulos/README.md`.
+- Hecho también: pantalla `apps/web/src/modulos/reporte-salud/` (filtros en la URL, pulso con índice, 8 gráficas con
+  «Ver datos», prioritarios, resumen con CIE-10, listado paginado), PDF carta en el navegador (`pdf/`), ruta
+  `/reporte-salud` en `registro.ts` y los enlaces de Empresas (ficha, lista y menú) a la ruta nueva.
+- Falta: probar en local con datos ficticios (pantalla, PDF, 240–1440 px, claro/oscuro), Impeccable (critique/audit/polish),
+  `npm run auditar-kit`, ficha `docs/modulos/reporte_salud.md` (paridad) y `docs/modulos/README.md`.
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.

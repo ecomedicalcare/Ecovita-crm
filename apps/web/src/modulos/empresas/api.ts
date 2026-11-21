@@ -1,7 +1,6 @@
 import type { EntradaEmpresa, FichaEmp, FiltrosEmp, ListaEmp } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
 
 /** Llamadas del módulo Empresas (empresas-actions.php). */
 export const claveLista = (f: FiltrosEmp) => {
@@ -22,4 +21,5 @@ export const eliminar = (o: { ids?: number[]; todo?: Pick<FiltrosEmp, 'q' | 'sec
 export const refrescar = () => invalidar('/api/empresas');
 
 /** Reporte de salud: todavía en el CRM (su ronda viene después); se abre en otra pestaña. */
-export const reporteCrm = (id?: number) => urlCrm(`reporte-salud.php${id ? `?empresa_id=${id}` : ''}`)!;
+/** Reporte de salud en Ecognia (reporte-salud-1), filtrado por la empresa si se da. */
+export const reporteRuta = (id?: number) => `/reporte-salud${id ? `?empresa=${id}` : ''}`;

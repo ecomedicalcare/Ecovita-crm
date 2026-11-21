@@ -3,6 +3,8 @@ import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
+import { cfgBool, cfgTexto } from '../acceso/config';
+import { comoDataUri } from '../docmed/archivo';
 import { evaluacionesRs } from './consulta';
 
 /**
@@ -76,5 +78,11 @@ export async function pdfRs(q: Quien, f: FiltrosRs, p: Peticion) {
   const filtro = [c.empresa?.nombre ?? 'Todas las empresas', f.desde || f.hasta ? `${f.desde || '…'} – ${f.hasta || 'hoy'}` : 'todo el período',
     f.sexo && `sexo ${f.sexo}`, (f.edad_desde || f.edad_hasta) && `edad ${f.edad_desde || '…'}–${f.edad_hasta || '…'}`, `estado ${f.estado}`, f.todas && 'todas las evaluaciones'].filter(Boolean).join(' · ');
   await registrarLog(q.uid, 'descargar_pdf', 'reporte_salud', `PDF del Reporte de salud (${c.datos.total} evaluado(s)) · ${filtro}`, p, { referencia: f.empresa || undefined });
-  return { datos: c.datos, filas: c.filas, empresa: c.empresa };
+  const logoP = await cfgTexto('clinic_logo_path', '');
+  const centro = {
+    nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), rnc: await cfgTexto('clinic_rnc', ''), telefono: await cfgTexto('clinic_phone', ''),
+    direccion: await cfgTexto('clinic_address', ''), email: await cfgTexto('clinic_email', ''),
+    logo: (await cfgBool('clinic_logo_mostrar', true)) ? await comoDataUri(logoP || 'images/logoadmin.png').catch(() => null) : null,
+  };
+  return { datos: c.datos, filas: c.filas, empresa: c.empresa, centro, filtro };
 }
