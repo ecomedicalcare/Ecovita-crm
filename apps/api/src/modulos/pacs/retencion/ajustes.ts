@@ -8,6 +8,7 @@ import { cfgTexto, recargarConfig } from '../../acceso/config';
 export const DEF: Record<string, string> = {
   pacs_purga_activa: '0', pacs_purga_meses: '60', pacs_purga_base: 'firma', pacs_purga_cancelados: '0', pacs_purga_sin_informe: '0',
   pacs_purga_proteger_ultimo: '1', pacs_purga_lote: '25', pacs_purga_responsable: '0', pacs_recordatorio_dias: '3', pacs_recordatorio_activo: '0',
+  pacs_ia_activa: '1', pacs_ia_limite_diario: '20',
 };
 export interface Purga { activa: boolean; meses: number; base: 'firma' | 'estudio'; cancelados: boolean; sin_inf: boolean; proteger: boolean; lote: number; responsable: number }
 const si = (v: unknown) => v === true || v === 1 || v === '1' || v === 'true';

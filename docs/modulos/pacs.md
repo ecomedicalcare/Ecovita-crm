@@ -98,8 +98,8 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Lateral: imágenes (ampliar con flechas, abrir visor en ventana con Alt+V, imprimir collage sin membrete), notas del estudio, versiones firmadas con su motivo y vista de cada una
 - [x] Todos los «Crear / Continuar informe» de la lista, vista rápida, historia y visor abren esta página (ya no el CRM)
 - [x] Vista previa del PDF antes de firmar, Imprimir y Descargar (pacs-3b)
-- [ ] «Al firmar, enviar por correo al paciente» (va con los envíos, pacs-4)
-- [ ] IA: Sugerir con IA y Chat con IA (pacs-4)
+- [x] «Al firmar, enviar» al paciente (pacs-4a)
+- [x] IA: Sugerir con IA y Chat con IA (pacs-4c)
 
 ### pacs-3b · PDF y verificación pública — ✅ hecho (21-nov-2026)
 - [x] PDF igual al mPDF (`pdf/documento.ts`): membrete (logo, clínica, RNC, teléfonos, correo, web, dirección; N.° de estudio, fecha y estado), «INFORME», aviso de borrador/corrección, datos del paciente en 3 líneas (seguro y póliza de la historia clínica, edad a la fecha del estudio, modalidad, estudio, prioridad/URGENTE, solicitante) con la vigencia, indicación clínica, secciones numeradas (Recomendaciones solo si hay), firma (`pacs_pdf_firma`, tamaño `firma_medico_*_mm`), sello médico/institucional/ambos (`pacs_pdf_sello_tipo`, `pacs_pdf_sello_mm`; 32 mm máx. con los dos), QR de verificación generado dentro del documento; pie con centro, número, paciente, «Confidencial» y «Página X de Y»; marca BORRADOR / EN CORRECCIÓN / VISTA PREVIA; carta con los márgenes del CRM; títulos que no quedan solos al pie
@@ -131,10 +131,20 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] **ZIP** con los PDF de los informes firmados de la selección (máx. 50), con bitácora
 - [x] «Al firmar, enviar» en la barra del informe: al firmar se abre el envío con todo cargado
 
-### pacs-4b/4c · Retención, recordatorios e IA
-- [ ] Retención: `purga_vista_previa`, `purga_ejecutar`, `purga_auto` (claves `pacs_purga_*`)
-- [ ] IA: sugerir borrador, chat, `listar_modelos_ia`, `verificar_ia`, `guardar_config_ia`, límite diario
-- [ ] Recordatorios (`cron-recordatorios-pacs.php`) y herramientas de Eco (`datos-pacs.php`)
+### pacs-4b · Retención y recordatorios — ✅ hecho (21-nov-2026)
+- [x] Retención (claves `pacs_purga_*`): vista previa **en vivo** (cuántos entrarían, por año y los más viejos), contar desde la firma o el estudio, cancelados / sin informe / proteger el último, lote; estudios a la **papelera** (`deleted_at`, se restauran); nunca urgentes abiertos ni en proceso
+- [x] «Mover un lote ahora» (pide `puede_eliminar_pacs`) y automática una vez al día al abrir PACS (`purga_auto`, día marcado de forma atómica)
+- [x] Recordatorio diario de estudios sin informe (`cron-recordatorios-pacs.php`) al correo del administrador, urgentes primero; en la tarea programada `/api/cron/agenda`; apagado hasta el corte (`ecognia_envios_automaticos`); «Enviar uno ahora (prueba)»
+- [x] Modal «Retención, recordatorios e IA» en el menú ⋯ de la lista (`puede_cfg_pacs`)
+
+### pacs-4c · Asistente de IA del informe — ✅ hecho (21-nov-2026)
+- [x] **Sugerir con IA** (`pacs-ai.php` modo sugerir): borrador de las 4 secciones con el tipo de estudio, modalidad, región, indicación, edad, sexo y lo ya escrito; se revisa en un modal y se usa por sección o «Usar todo» (avisa si reemplaza lo escrito)
+- [x] **Chat con IA** (modo chat): conversación guardada por estudio (`pacs.ia_mensajes`), búsqueda web cuando aporta, ideas rápidas, «Nueva conversación» (a la papelera), cada respuesta se pasa a una sección (agregar o reemplazar; completa o solo lo seleccionado) o se copia
+- [x] Proveedor, clave y modelo de Configuraciones › IA y APIs (`ia_proveedor`, `anthropic_api_key`, `gemini_api_key`, `claude_modelo`, `gemini_modelo`; los mismos de Evaluación médica). Claude con el SDK oficial (salida JSON con esquema), Gemini por REST
+- [x] Interruptor `pacs_ia_activa` y tope diario `pacs_ia_limite_diario` por médico (contado en la bitácora: cerrar sesión no lo reinicia), con «N de 20 consultas hoy»; `verificar_ia` = «Verificar conexión» en la pestaña Asistente IA
+- [x] Errores del proveedor traducidos (saldo, cuota, saturado, clave) como `pacsTraducirErrorIA`
+- [ ] `listar_modelos_ia` y `guardar_config_ia` (clave y modelo): van con **Configuraciones › IA y APIs** (se comparten con Evaluación médica y Eco)
+- [ ] Herramientas de Eco (`datos-pacs.php`): con el Asistente IA (Eco), al final según `docs/plan-asistente-ia.md`
 
 ### Diseño
 - [ ] Celular · [ ] Tablet · [ ] Escritorio · [ ] Claro · [ ] Oscuro
@@ -143,6 +153,9 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, modales y paneles del kit; acento del módulo.
 
 ## Errores del CRM corregidos (pedido de Carlos: analizar y corregir, no replicar)
+- **IA (privacidad)**: la IA nunca recibe el nombre, la cédula ni las imágenes del paciente; solo edad, sexo y datos del estudio.
+- **IA (formato)**: el CRM pedía «solo JSON» por instrucción y fallaba a veces con Claude; ahora la salida va con esquema JSON. El chat limita el historial enviado a los últimos 40 mensajes.
+- **IA (limpiar chat)**: el CRM borraba la conversación sin vuelta atrás; ahora va a la papelera y queda en la bitácora.
 - **Reabrir** volvía a «completado» todo estudio sin informe, aunque nunca tuvo imágenes: ahora vuelve a informado / completado / solicitado según lo que tiene.
 - **Número del estudio**: podía repetirse con dos personas a la vez; ahora se reserva con candado (`estudio/numero.ts`, también para los de la Agenda).
 - **Búsqueda** armada con el texto en el SQL: ahora con parámetros, sin tildes ni mayúsculas, y encuentra por pasaporte.

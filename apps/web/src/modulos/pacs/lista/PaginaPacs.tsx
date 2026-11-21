@@ -85,7 +85,7 @@ export default function PaginaPacs() {
   const masivas: ItemMenu[] = [
     { ico: 'chart-column', txt: 'Estadísticas', fn: () => setStats(true) },
     p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas },
-    p.config && { ico: 'archive', txt: 'Retención y recordatorios', fn: () => setAjustes(true) },
+    p.config && { ico: 'archive', txt: 'Retención, recordatorios e IA', fn: () => setAjustes(true) },
     '-',
     { ico: 'sheet', txt: 'Exportar CSV del filtro', fn: () => csv() },
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: cambio },

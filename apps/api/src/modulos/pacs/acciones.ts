@@ -22,6 +22,7 @@ import { datosEnvio, loteEnvio } from './envios/datos';
 import { enviarPaciente } from './envios/enviar';
 import { ajustes, auto, ejecutar, guardarAjustes, vistaPrevia } from './retencion/purga';
 import { recordatorioPacs } from './retencion/recordatorio';
+import { chat, estadoIa, historial, limpiar, sugerir, verificar } from './ia/asistente';
 import { firmaMedico } from '../evaluaciones/form';
 
 /**
@@ -63,6 +64,9 @@ export const GET: Record<string, AccionGet> = {
   // pacs-4b · retención y recordatorios
   ajustes: (_, { q }) => ajustes(q),
   purga_previa: (sp, { q }) => vistaPrevia(q, sp),
+  // pacs-4c · asistente de IA
+  ia_estado: (_, { q }) => estadoIa(q),
+  ia_historial: (sp, { q }) => historial(q, sp.get('id')),
 };
 
 export const POST: Record<string, AccionPost> = {
@@ -90,5 +94,9 @@ export const POST: Record<string, AccionPost> = {
   purga_ejecutar: (_, { q, p }) => ejecutar(q, p),
   purga_auto: (_, { q }) => auto(q),
   probar_recordatorio: async (_, { q }) => { exigir(puede(q, 'puede_cfg_pacs'), 'No tienes permiso.'); return recordatorioPacs(true); },
+  ia_sugerir: (i, { q, p }) => sugerir(q, i, p),
+  ia_chat: (i, { q, p }) => chat(q, i, p),
+  ia_limpiar: (i, { q, p }) => limpiar(q, i, p),
+  ia_verificar: (_, { q }) => verificar(q),
   zip_log: async (i, { q, p }) => { await log(q, 'pacs_zip', `ZIP de ${Number(i.n) || 0} informe(s) PACS descargado`, p); return { ok: true }; },
 };
