@@ -114,6 +114,21 @@ flowchart LR
   (6 reportes + comprobante), Excel y CSV.
 - **Queda para inventario-2/3/4** lo de §6 (E1 lotes, E6 saldo desde movimientos, E9–E11).
 
+## 5c. Cómo quedó inventario-2 (Ecognia)
+- **Migración 035**: `inventario.almacenes` (central + 15 áreas del CRM), `inventario.lotes` (artículo × almacén × lote ×
+  vencimiento, cantidad ≥ 0), movimientos y comprobantes con almacén, almacén destino y lote. **E6:** un disparador mantiene
+  la existencia, el lote y el vencimiento más próximo del artículo a partir de sus lotes. `inventario.sembrar_lotes()` pasa lo
+  que venía sin lotes (CRM o inventario-1) como un lote en el central.
+- **E1/M1:** cada entrada va a un lote del almacén elegido; cada salida sale de un almacén por **FEFO** (o del lote elegido) y
+  deja un movimiento por lote tocado. Reverso vuelve al mismo lote; si ya salió parte, lo explica.
+- **M4:** transferencias `TRF-` entre almacenes (no cambian el total ni el costo; no se revierten: se transfiere de vuelta);
+  gestión de almacenes (agregar, renombrar, área, desactivar solo si está vacío; el central no).
+- **Pantalla:** filtro por almacén (lista y bitácora), tipo «Transferencias», kardex con «Existencias por almacén y lote» y
+  transferir por lote, entrada/salida/transferencia en el mismo modal (lote elegible, «Hay X aquí»), conteo por almacén,
+  reportes con almacén y **vencimientos por lote**, comprobante de transferencia.
+- **Aprobado por Carlos (21-nov-2026):** el costo no se edita a mano con existencias (lo fija el promedio) y «Reponer» trae
+  lo sugerido hasta el máximo.
+
 ## 6. Rondas (cada una completa y en `main` antes de la siguiente)
 1. **inventario-1 — paridad con el kit:** lista (pulso, requiere atención, vistas, filtros, tabla, kardex), artículo,
    entrada y salida de varias líneas con firmas y escaneo, revertir (E4), conteo (E3), catálogo sugerido, numeración con

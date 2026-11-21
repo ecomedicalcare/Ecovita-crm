@@ -29,10 +29,10 @@ const Evolucion = memo(function Evolucion({ serie, color, min }: { serie: Kardex
   return <canvas ref={ref} aria-label="Existencia de los últimos 60 días" />;
 });
 
-interface Props { id: number | null; op: OpcionesInv; onCerrar: () => void; mover: (tipo: 'entrada' | 'salida', a: ArticuloInv[]) => void; editar: (a: ArticuloInv) => void;
+interface Props { id: number | null; op: OpcionesInv; onCerrar: () => void; mover: (tipo: 'entrada' | 'salida', a: ArticuloInv[]) => void; transferir: (a: ArticuloInv, almacen: number, lote: number) => void; editar: (a: ArticuloInv) => void;
   comprobante: (n: string) => void; revertir: (m: KardexMovInv & { nombre: string }) => void }
 
-export function Kardex({ id, op, onCerrar, mover, editar, comprobante, revertir }: Props) {
+export function Kardex({ id, op, onCerrar, mover, transferir, editar, comprobante, revertir }: Props) {
   const { datos, error } = useConsulta(id ? claveKardex(id) : '', () => kardex(id!), { activa: !!id });
   const k = datos && datos.articulo.id === id ? datos : null, a = k?.articulo;
   const e = a ? est(a.estado) : null, cob = a ? cobertura(a) : null, v = a ? vence(a.dias_vence) : null, activo = a?.estatus === 'activo';
@@ -58,16 +58,26 @@ export function Kardex({ id, op, onCerrar, mover, editar, comprobante, revertir 
             </div>
           </div>
           <section><h4><Icono n="chart-line" /> Existencia · 60 días</h4><div className="ck-chartbox iv-kchart"><Evolucion serie={k.serie} color={e.c} min={a.stock_minimo} /></div></section>
+          <section><h4><Icono n="warehouse" /> Existencias por almacén y lote</h4>
+            {k.lotes.length ? <div className="iv-lotes" role="table" aria-label="Lotes">
+              <div className="iv-lotes__f is-cab" role="row"><span>Almacén</span><span>Lote</span><span>Vence</span><span>Cantidad</span><span /></div>
+              {k.lotes.map((l) => { const vv = vence(l.dias_vence);
+                return (
+                  <div key={l.id} className="iv-lotes__f" role="row"><span><b>{l.almacen}</b></span><span>{l.lote || <em className="ck-muted">Sin lote</em>}</span>
+                    <span>{vv ? <span className={`iv-vence is-${vv.tono}`}>{vv.t}</span> : <span className="ck-muted">—</span>}</span><span><b>{cant(l.cantidad)}</b> <small className="iv-uni">{a.unidad}</small></span>
+                    <span>{op.perm.mover && activo && op.almacenes.length > 1 && <BotonIcono icono="arrow-right-left" etiqueta="Transferir a otro almacén" onClick={() => transferir(a, l.almacen_id, l.id)} />}</span></div>); })}
+            </div> : <p className="iv-txt ck-muted">Sin existencias en ningún almacén.</p>}
+          </section>
           {k.areas.length > 0 && <section><h4><Icono n="building-2" /> Consumo por área · 90 días</h4>
             <ol className="iv-areas">{k.areas.map((x) => <li key={x.area}><span className="iv-areas__n">{x.area}</span><span className="ck-bar"><i style={{ width: `${(x.c / maxA) * 100}%` }} /></span><b>{cant(x.c)}</b></li>)}</ol></section>}
           <section><h4><Icono n="list" /> Movimientos{k.movimientos.length >= 150 ? ' (últimos 150)' : ''}</h4>
             {k.movimientos.length ? <ol className="iv-kmovs">{k.movimientos.map((m) => {
-              const ent = m.tipo === 'entrada', puedeRev = op.perm.mover && !m.revertido && !m.revierte_id;
+              const ent = m.tipo === 'entrada', puedeRev = op.perm.mover && !m.revertido && !m.revierte_id && m.subtipo !== 'transferencia';
               return (
                 <li key={m.id} className={`iv-kmov${ent ? ' is-mas' : ' is-menos'}${m.revertido ? ' is-off' : ''}`}>
                   <span className="iv-kmov__ico"><Icono n={ent ? 'arrow-down-to-line' : 'arrow-up-from-line'} /></span>
-                  <span className="iv-kmov__t"><b>{m.subtipo_l}{m.area ? ` · ${m.area}` : ''}</b>
-                    <small>{hora(m.creado_en)}{m.grupo ? ` · ${m.grupo}` : ''}{m.responsable ? ` · ${m.responsable}` : ''}{m.lote ? ` · Lote ${m.lote}` : ''}</small>
+                  <span className="iv-kmov__t"><b>{m.subtipo_l}{m.subtipo === 'transferencia' ? ` · ${m.tipo === 'salida' ? `${m.almacen} → ${m.almacen_destino}` : `${m.almacen_destino} → ${m.almacen}`}` : m.area ? ` · ${m.area}` : ''}</b>
+                    <small>{hora(m.creado_en)}{m.grupo ? ` · ${m.grupo}` : ''}{m.almacen && m.subtipo !== 'transferencia' ? ` · ${m.almacen}` : ''}{m.responsable ? ` · ${m.responsable}` : ''}{m.lote ? ` · Lote ${m.lote}` : ''}</small>
                     {(m.notas || m.referencia) && <small className="iv-kmov__n">{[m.referencia, m.notas].filter(Boolean).join(' — ')}</small>}
                     {m.revertido && <small className="iv-rev"><Icono n="undo-2" /> Revertido</small>}</span>
                   <span className="iv-kmov__c"><b>{ent ? '+' : '−'}{cant(m.cantidad)}</b><small>Saldo {cant(m.saldo)}</small></span>

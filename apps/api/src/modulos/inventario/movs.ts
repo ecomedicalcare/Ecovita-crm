@@ -14,6 +14,7 @@ export function whereMovs(f: FiltrosInv) {
   if (f.tipo === 'ajuste') w.push(AJU);
   if (f.tipo === 'transferencia') w.push(`${TRF} AND m.tipo = 'salida'`);
   if (f.almacen) { w.push('m.almacen_id = :alm'); p.alm = f.almacen; }
+  else w.push(`NOT (${TRF} AND m.tipo = 'entrada')`); // una transferencia se ve una vez (origen → destino)
   if (f.q) { w.push('(a.nombre ILIKE :q OR a.codigo ILIKE :q OR m.grupo ILIKE :q OR m.referencia ILIKE :q OR m.receptor_nombre ILIKE :q OR m.responsable_nombre ILIKE :q)'); p.q = `%${f.q}%`; }
   if (f.area) { w.push('m.area_destino = :area'); p.area = f.area; }
   if (f.categoria) { w.push('lower(a.categoria) = lower(:cat)'); p.cat = f.categoria; }

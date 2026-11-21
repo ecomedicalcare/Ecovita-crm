@@ -12,7 +12,7 @@ import { documentoReporte } from './reportes';
  * PDF del Inventario armados en el navegador (como Evaluación y Notas): ver en una ventana imprimible o descargar.
  * La API deja cada reporte en la bitácora.
  */
-export interface FiltrosRepInv { categoria: string; area: string; ubicacion: string; q: string; desde: string; hasta: string; ciego: boolean }
+export interface FiltrosRepInv { categoria: string; area: string; ubicacion: string; q: string; desde: string; hasta: string; ciego: boolean; almacen: number }
 const hoy = () => new Date(Date.now() - 4 * 3_600_000).toISOString().slice(0, 10);
 
 async function enVentana(html: () => Promise<string>) {

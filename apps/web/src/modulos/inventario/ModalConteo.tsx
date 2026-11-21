@@ -9,13 +9,15 @@ import { cant, err, rd } from './util';
  * contado. E3: se guarda lo que el sistema decía al cargar la lista; si algo se movió durante el conteo, el servidor ajusta
  * contra esa foto y avisa. Las diferencias se registran como ajustes AJU-.
  */
-interface Props { abierto: boolean; op: OpcionesInv; onCerrar: () => void; hoja: (f: { categoria: string; area: string; ubicacion: string }, ciego: boolean) => void }
+interface Props { abierto: boolean; op: OpcionesInv; onCerrar: () => void; hoja: (f: { categoria: string; area: string; ubicacion: string; almacen: number }, ciego: boolean) => void }
 interface Fila { a: ArticuloInv; esperado: number; contado: string }
 
 export function ModalConteo({ abierto, op, onCerrar, hoja }: Props) {
-  const [f, setF] = useState({ categoria: '', area: '', ubicacion: '' }), [filas, setFilas] = useState<Fila[] | null>(null), [q, setQ] = useState('');
+  const central = op.almacenes.find((a) => a.tipo === 'central')?.id ?? 0;
+  const [f, setF] = useState({ categoria: '', area: '', ubicacion: '', almacen: central }), [filas, setFilas] = useState<Fila[] | null>(null), [q, setQ] = useState('');
   const [notas, setNotas] = useState(''), [ocupado, setOcupado] = useState(false), [cargando, setCargando] = useState(false);
   useEffect(() => { if (abierto) { setFilas(null); setNotas(''); setQ(''); } }, [abierto]);
+  const cambiarAlm = (id: number) => { const a = op.almacenes.find((x) => x.id === id); setF((x) => ({ ...x, almacen: id, area: a && a.tipo !== 'central' ? a.area || a.nombre : '' })); setFilas(null); };
   const cargar = async () => {
     setCargando(true);
     try { setFilas((await conteo(f)).map((a) => ({ a, esperado: a.stock_actual, contado: '' }))); } catch (x) { toast('error', err(x)); } finally { setCargando(false); }
@@ -32,7 +34,7 @@ export function ModalConteo({ abierto, op, onCerrar, hoja }: Props) {
       confirmButtonText: 'Aplicar conteo' })).isConfirmed) return;
     setOcupado(true);
     try {
-      const r = await enviar<{ msg: string; cambiaron: string[] }>('aplicar_conteo', { notas, lineas: (filas ?? []).filter((x) => x.contado !== '').map((x) => ({ articulo_id: x.a.id, contado: Number(x.contado), esperado: x.esperado })) });
+      const r = await enviar<{ msg: string; cambiaron: string[] }>('aplicar_conteo', { notas, almacen_id: f.almacen, lineas: (filas ?? []).filter((x) => x.contado !== '').map((x) => ({ articulo_id: x.a.id, contado: Number(x.contado), esperado: x.esperado })) });
       setFilas(null); onCerrar(); toast(r.cambiaron?.length ? 'warn' : 'ok', r.msg);
     } catch (x) { toast('error', err(x, 'No se pudo aplicar el conteo.')); } finally { setOcupado(false); }
   };
@@ -45,7 +47,9 @@ export function ModalConteo({ abierto, op, onCerrar, hoja }: Props) {
         <span className="iv-pie__r"><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>{filas && <Boton variante="primary" icono="check" ocupado={ocupado} disabled={!contadas} onClick={() => void aplicar()}>Aplicar conteo</Boton>}</span></div>}>
       <div className="iv-form">
         <div className="ck-grid ck-grid--4 iv-conteo-fil">
-          {sel('categoria', 'Categoría', op.categorias)}{sel('area', 'Área', op.areas)}{sel('ubicacion', 'Ubicación', op.ubicaciones)}
+          <label className="ck-field"><span className="ck-label">Almacén que se cuenta</span><select className="ck-select" value={f.almacen} onChange={(e) => cambiarAlm(Number(e.target.value))}>
+            {op.almacenes.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select></label>
+          {sel('categoria', 'Categoría', op.categorias)}{sel('area', 'Área', op.areas)}
           <div className="ck-field iv-conteo-btns"><span className="ck-label">&nbsp;</span><Boton variante="primary" icono="list-checks" ocupado={cargando} onClick={() => void cargar()}>{filas ? 'Volver a cargar' : 'Cargar artículos'}</Boton></div>
         </div>
         <div className="iv-conteo-hoja"><Icono n="printer" /> <span>Hoja para contar a mano:</span>
@@ -53,7 +57,7 @@ export function ModalConteo({ abierto, op, onCerrar, hoja }: Props) {
         {filas && (filas.length ? <>
           <div className="ck-search"><Icono n="search" /><input className="ck-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Buscar entre ${filas.length} artículo(s)…`} aria-label="Buscar en el conteo" /></div>
           <div className="iv-conteo" role="table" aria-label="Artículos a contar">
-            <div className="iv-conteo__f is-cab" role="row"><span>Artículo</span><span>Ubicación</span><span>Sistema</span><span>Contado</span><span>Diferencia</span></div>
+            <div className="iv-conteo__f is-cab" role="row"><span>Artículo</span><span>Ubicación</span><span>En el almacén</span><span>Contado</span><span>Diferencia</span></div>
             {ver.map((x) => { const c = x.contado === '' ? null : Number(x.contado) - x.esperado;
               return (
                 <div key={x.a.id} role="row" className={`iv-conteo__f${c ? (c > 0 ? ' is-mas' : ' is-menos') : x.contado !== '' ? ' is-ok' : ''}`}>

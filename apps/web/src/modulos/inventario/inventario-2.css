@@ -104,3 +104,14 @@
 .iv-mov-cab .ck-alt { align-self: flex-start; width: auto; }
 .iv-firma__cab { min-height: 2rem; }
 .iv-form > .ck-search { flex: 0 0 auto; }
+/* inventario-2: lotes por almacén, almacenes y líneas con lote */
+.iv-lotes { display: flex; flex-direction: column; gap: .2rem; }
+.iv-lotes__f { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(5rem, .8fr) 2.4rem; gap: .5rem; align-items: center; padding: .4rem .55rem; border-radius: 10px; font-size: .82rem; }
+.iv-lotes__f.is-cab { font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--ck-muted); }
+.iv-lotes__f:not(.is-cab) { background: var(--ck-soft); } .iv-lotes__f.is-off { opacity: .6; }
+.iv-lotes__f > span { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.iv-alms .iv-lotes__f { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 5rem 7rem 4.8rem; }
+.iv-alm-ed { padding: .7rem; border-radius: 14px; background: var(--ck-soft); }
+.iv-lin { grid-template-columns: minmax(0, 1fr) 6.5rem minmax(9rem, 14rem) 7rem auto; }
+@media (max-width: 560px) { .iv-lotes__f, .iv-alms .iv-lotes__f { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; } .iv-lotes__f.is-cab { display: none; }
+  .iv-lotes__f > :nth-child(3) { grid-column: 1 / -1; order: 5; } }

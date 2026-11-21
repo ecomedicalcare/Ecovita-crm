@@ -35,10 +35,11 @@ function cuerpo(r: ReporteInv): string {
         xs.map((a) => `<tr>${td('<div class="iv-caja" style="width:4mm;margin:auto"></div>', 'c')}${td(h(a.codigo))}${td(art(a))}${td(`${num(a.stock_actual)} ${h(a.unidad)}`, 'r')}${td(num(a.stock_minimo), 'r')}${td(`<b>${num(a.sugerido)}</b>`, 'r')}${td(dop(a.sugerido * a.costo_unitario), 'r')}</tr>`),
         `<tr class="tot">${td('')}${td('')}${td('Subtotal')}${td('')}${td('')}${td('')}${td(dop(xs.reduce((s, a) => s + a.sugerido * a.costo_unitario, 0)), 'r')}</tr>`)}`).join('');
   }
-  if (r.tipo === 'vencimientos') {
-    return kpis([['Vencidos', num(as.filter((a) => (a.dias_vence ?? 0) < 0).length), '#dc2626'], [`Vencen en ${r.dias ?? 60} días`, num(as.filter((a) => (a.dias_vence ?? 0) >= 0).length), '#d97706'], ['Valor en riesgo', dop(as.reduce((s, a) => s + a.valor, 0)), AC]])
-      + tabla([['Vence'], ['Situación'], ['Código'], ['Artículo'], ['Lote'], ['Existencia', 'r'], ['Valor', 'r']], as.map((a) => { const d = a.dias_vence ?? 0;
-        return `<tr>${td(fdo(a.fecha_vencimiento))}${td(`<span class="iv-est" style="color:${d < 0 ? '#dc2626' : d <= 30 ? '#ea580c' : '#d97706'}">${d < 0 ? `Vencido hace ${-d} d` : d === 0 ? 'Vence hoy' : `En ${d} días`}</span>`)}${td(h(a.codigo))}${td(art(a))}${td(h(a.lote) || '—')}${td(`${num(a.stock_actual)} ${h(a.unidad)}`, 'r')}${td(dop(a.valor), 'r')}</tr>`; }));
+  if (r.tipo === 'vencimientos') { // por lote y almacén (E1)
+    const ls = r.lotes ?? [];
+    return kpis([['Lotes vencidos', num(ls.filter((l) => (l.dias_vence ?? 0) < 0).length), '#dc2626'], [`Vencen en ${r.dias ?? 60} días`, num(ls.filter((l) => (l.dias_vence ?? 0) >= 0).length), '#d97706'], ['Valor en riesgo', dop(ls.reduce((s, l) => s + l.cantidad * l.costo, 0)), AC]])
+      + tabla([['Vence'], ['Situación'], ['Código'], ['Artículo'], ['Almacén'], ['Lote'], ['Cantidad', 'r'], ['Valor', 'r']], ls.map((l) => { const d = l.dias_vence ?? 0;
+        return `<tr>${td(fdo(l.vencimiento))}${td(`<span class="iv-est" style="color:${d < 0 ? '#dc2626' : d <= 30 ? '#ea580c' : '#d97706'}">${d < 0 ? `Vencido hace ${-d} d` : d === 0 ? 'Vence hoy' : `En ${d} días`}</span>`)}${td(h(l.codigo))}${td(`<b>${h(l.nombre)}</b><br><small>${h(l.presentacion)}</small>`)}${td(h(l.almacen))}${td(h(l.lote) || '—')}${td(`${num(l.cantidad)} ${h(l.unidad)}`, 'r')}${td(dop(l.cantidad * l.costo), 'r')}</tr>`; }));
   }
   if (r.tipo === 'conteo') {
     return `<p style="font-size:8pt;margin-bottom:4px">Contado por: ______________________________ &nbsp; Fecha: ____/____/________ &nbsp; Revisado por: ______________________________</p>`
@@ -63,8 +64,8 @@ function cuerpo(r: ReporteInv): string {
 
 export function documentoReporte(r: ReporteInv) {
   const [tit, sub] = TITULOS[r.tipo], f = r.filtros, conFechas = r.tipo === 'movimientos' || r.tipo === 'consumo';
-  const filtros = [f.categoria && `Categoría: ${f.categoria}`, f.area && `Área: ${f.area}`, f.ubicacion && `Ubicación: ${f.ubicacion}`, f.q && `Búsqueda: «${f.q}»`, r.tipo === 'conteo' && r.ciego && 'Conteo ciego'].filter(Boolean).join(' · ');
-  const vacio = !(r.articulos?.length || r.movimientos?.length || r.consumo?.length);
+  const filtros = [r.almacen && `Almacén: ${r.almacen}`, f.categoria && `Categoría: ${f.categoria}`, f.area && `Área: ${f.area}`, f.ubicacion && `Ubicación: ${f.ubicacion}`, f.q && `Búsqueda: «${f.q}»`, r.tipo === 'conteo' && r.ciego && 'Conteo ciego'].filter(Boolean).join(' · ');
+  const vacio = !(r.articulos?.length || r.movimientos?.length || r.consumo?.length || r.lotes?.length);
   const html = `${membrete(r.centro, `<span class="lbl">Reporte de inventario</span><br><strong style="font-size:9pt;color:#0f172a">${h(tit)}</strong><br><span style="font-size:7pt;color:#64748b">Generado: ${fh(r.generado)}</span>`)}
 <div class="iv-tit">${h(tit)}</div><div class="iv-tit2">${h(sub)}${conFechas ? ` &middot; del ${fdo(r.desde)} al ${fdo(r.hasta)}` : ''}${filtros ? `<br>${h(filtros)}` : ''}</div>
 ${vacio ? '<p style="text-align:center;color:#64748b;padding:12mm 0">No hay datos para este reporte con los filtros elegidos.</p>' : cuerpo(r)}

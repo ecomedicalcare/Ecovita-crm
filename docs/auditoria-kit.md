@@ -153,17 +153,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### inventario — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 51 del kit · 9 <button> propios
+- ✓ **Botones**: 58 del kit · 9 <button> propios
 - ✓ **Listas**: 4 listas del kit
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 49 usos
+- ✓ **Modales**: 52 usos
 - ✓ **Apilado**: 1 página(s)
 - ✓ **Scroll**: 2 hoja(s) con scroll cuidado
-- ✓ **Colores**: 18 usos del acento · 45 colores fijos en TSX
-- ✓ **Responsive**: 1 @container · 14 @media
-- ✓ **Estados**: 22
-- ✓ **Íconos**: 48 Icono · 0 <svg> propios
-- ✓ **Oscuro**: 86 variables del kit · 5 reglas de oscuro
+- ✓ **Colores**: 18 usos del acento · 48 colores fijos en TSX
+- ✓ **Responsive**: 1 @container · 15 @media
+- ✓ **Estados**: 23
+- ✓ **Íconos**: 50 Icono · 0 <svg> propios
+- ✓ **Oscuro**: 89 variables del kit · 5 reglas de oscuro
 
 ### medicolegal — 75%
 

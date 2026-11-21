@@ -14,11 +14,11 @@ const mesIni = () => { const d = new Date(Date.now() - 4 * 3_600_000).toISOStrin
 export interface PedidoRep { tipo?: TipoRepInv }
 
 export function ModalReportes({ pedido, op, onCerrar }: { pedido: PedidoRep | null; op: OpcionesInv; onCerrar: () => void }) {
-  const [tipo, setTipo] = useState<TipoRepInv>('existencias'), [f, setF] = useState({ categoria: '', area: '', ubicacion: '', q: '', desde: mesIni()[0]!, hasta: mesIni()[1]!, ciego: false });
+  const [tipo, setTipo] = useState<TipoRepInv>('existencias'), [f, setF] = useState({ categoria: '', area: '', ubicacion: '', q: '', desde: mesIni()[0]!, hasta: mesIni()[1]!, ciego: false, almacen: 0 });
   const [ocupado, setOcupado] = useState<'' | 'ver' | 'bajar'>('');
   useEffect(() => { if (pedido) setTipo(pedido.tipo ?? (op.perm.exportar ? 'existencias' : 'reposicion')); }, [pedido]); // eslint-disable-line react-hooks/exhaustive-deps
   const puede = (t: TipoRepInv) => op.perm.exportar || t === 'reposicion' || t === 'conteo', fechas = tipo === 'movimientos' || tipo === 'consumo';
-  const poner = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
+  const poner = (k: keyof typeof f, v: string | boolean | number) => setF((x) => ({ ...x, [k]: v }));
   const ir = async (modo: 'ver' | 'bajar') => {
     setOcupado(modo);
     try { const m = await import('./pdf/acciones'); const x = { ...f, ...(fechas ? {} : { desde: '', hasta: '' }) }; if (modo === 'ver') await m.verReporte(tipo, x); else await m.descargarReporte(tipo, x); if (modo === 'bajar') toast('ok', 'Reporte descargado.'); }
@@ -34,7 +34,8 @@ export function ModalReportes({ pedido, op, onCerrar }: { pedido: PedidoRep | nu
         <div className="iv-reps" role="radiogroup" aria-label="Reporte">{REPS.filter(([t]) => puede(t)).map(([t, ico, c]) => (
           <button key={t} type="button" role="radio" aria-checked={tipo === t} className={`iv-rep${tipo === t ? ' is-on' : ''}`} style={{ ['--k' as string]: c }} onClick={() => setTipo(t)}>
             <span className="iv-rep__ico"><Icono n={ico} /></span><span><b>{TITULOS[t][0].charAt(0) + TITULOS[t][0].slice(1).toLowerCase()}</b><small>{TITULOS[t][1]}</small></span></button>))}</div>
-        <div className="ck-grid ck-grid--3">{sel('categoria', 'Categoría', op.categorias)}{sel('area', 'Área', op.areas)}{tipo === 'conteo' ? sel('ubicacion', 'Ubicación', op.ubicaciones)
+        <div className="ck-grid ck-grid--4"><label className="ck-field"><span className="ck-label">Almacén</span><select className="ck-select" value={f.almacen || ''} onChange={(e) => poner('almacen', Number(e.target.value) || 0)}>
+          <option value="">Todos</option>{op.almacenes.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select></label>{sel('categoria', 'Categoría', op.categorias)}{sel('area', 'Área', op.areas)}{tipo === 'conteo' ? sel('ubicacion', 'Ubicación', op.ubicaciones)
           : <label className="ck-field"><span className="ck-label">Buscar</span><input className="ck-input" value={f.q} maxLength={80} placeholder="Nombre o código" onChange={(e) => poner('q', e.target.value)} /></label>}</div>
         {fechas && <div className="ck-grid"><label className="ck-field"><span className="ck-label">Desde</span><input className="ck-input ck-date" type="date" value={f.desde} max={f.hasta} onChange={(e) => poner('desde', e.target.value)} /></label>
           <label className="ck-field"><span className="ck-label">Hasta</span><input className="ck-input ck-date" type="date" value={f.hasta} min={f.desde} onChange={(e) => poner('hasta', e.target.value)} /></label></div>}
