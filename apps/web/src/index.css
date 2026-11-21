@@ -27,11 +27,15 @@
   --ease-rebote: var(--ck-spring);
 }
 
-html,
 body {
-  background: var(--ck-bg);
   color: var(--ck-text);
   font-family: var(--font-family-base);
+}
+/* Fondo plano solo sin el marco nuevo: con data-shell="v2" el fondo (aurora) va en el <body> y la corriente de fondo
+   (.crm-bg-flow) se ve entre los dos, como en el CRM. Pintar aquí el <html> la tapaba. */
+html:not([data-shell='v2']),
+html:not([data-shell='v2']) body {
+  background: var(--ck-bg);
 }
 
 /* Scroll sutil: sin barra nativa en cajas internas (guía de diseño del CRM) */
