@@ -38,8 +38,8 @@ const CRITERIOS = [
     return [r > 0.75 && sueltos > 8 ? 'aviso' : 'ok', `${kit} del kit · ${sueltos} <button> propios`];
   }],
   ['Listas', 'Tabla = .ck-lista + .ck-filas (la de Órdenes), con «Acciones»', ({ tsx }) => {
-    // los impresos (pdf/) arman su HTML con <table>: no cuentan. La tabla vieja del kit (.ck-table) sí.
-    const vista = tsx.filter((x) => !/[\\/]pdf[\\/]/.test(x.f));
+    // los impresos (pdf/) y los editores de documentos (editor/) arman su HTML con <table>: no cuentan. La tabla vieja del kit (.ck-table) sí.
+    const vista = tsx.filter((x) => !/[\\/](pdf|editor)[\\/]/.test(x.f));
     const viejas = donde(vista, /<table className="ck-table/), otras = cuenta(vista, /<table(?! className="ck-table)\b/g), filas = cuenta(vista, /ck-filas\b/g);
     if (!viejas.length && !otras && !filas) return ['na', ''];
     if (viejas.length) return ['falla', `tabla vieja (.ck-table) en ${viejas.join(', ')}`];

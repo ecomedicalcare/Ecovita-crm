@@ -1,0 +1,89 @@
+/* Informe radiológico (pacs.php?modo=informe): plantillas, secciones con su número, firmante, lateral y barra fija.
+   La página deja espacio abajo para la barra; en celular la barra ocupa el ancho y las acciones se reparten. */
+.px-infpage { padding-bottom: 5.5rem; }
+.px-infpage .px-num { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--ck-acc); color: #fff; font-size: .8rem; font-weight: 800; flex-shrink: 0; }
+.px-req { color: var(--ck-danger, #dc2626); }
+.px-ml { margin-left: auto; }
+.px-count { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.3rem; padding: 0 .4rem; border-radius: 99px; background: color-mix(in srgb, var(--ck-acc) 14%, transparent); color: var(--ck-acc); font-size: .72rem; }
+.px-hero--sm .px-hero__name { font-size: clamp(1.05rem, 2.4vw, 1.35rem); }
+.px-ro, .px-alert { display: flex; align-items: flex-start; gap: .55rem; padding: .7rem .9rem; border-radius: var(--ck-r, 14px); font-size: .86rem; line-height: 1.4;
+  background: color-mix(in srgb, var(--ck-info, #0284c7) 10%, var(--ck-card)); border: 1px solid color-mix(in srgb, var(--ck-info, #0284c7) 28%, var(--ck-line)); }
+.px-alert--error { background: color-mix(in srgb, var(--ck-danger, #dc2626) 10%, var(--ck-card)); border-color: color-mix(in srgb, var(--ck-danger, #dc2626) 30%, var(--ck-line)); }
+
+/* Plantillas rápidas */
+.px-tplacc { display: inline-flex; flex-wrap: wrap; gap: .35rem; margin-left: auto; }
+.px-tpl .ck-alt { margin-bottom: .7rem; }
+.px-tplchips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.px-tplchip.is-nueva { animation: px-nueva 1.6s var(--ck-ease, ease) 2; }
+@keyframes px-nueva { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ck-acc) 35%, transparent); } }
+.px-tplnota, .px-tplvacio { display: flex; align-items: center; gap: .4rem; margin: .7rem 0 0; font-size: .8rem; color: var(--ck-muted); }
+.px-tplprev { display: grid; gap: .9rem; }
+.px-tplprev h5, .px-verbody h5 { margin: 0 0 .3rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ck-muted); }
+.px-html { font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+.px-html p { margin: 0 0 .35rem; }
+.px-html table { border-collapse: collapse; max-width: 100%; }
+.px-html td, .px-html th { border: 1px solid var(--ck-line); padding: 3px 6px; }
+.px-tplnew__dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.px-tplnew__secs { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; padding: 0; border: 0; }
+.px-tplnew__secs legend { width: 100%; margin-bottom: .35rem; }
+.px-tplnew__secs label { display: inline-flex; align-items: center; gap: .35rem; font-size: .86rem; }
+.px-tplnew__secs label.is-off { color: var(--ck-muted); }
+.px-tplnew__aviso { display: flex; gap: .5rem; margin: 0; padding: .6rem .75rem; border-radius: 12px; font-size: .8rem; line-height: 1.4;
+  background: color-mix(in srgb, var(--ck-warn, #d97706) 10%, var(--ck-card)); color: var(--ck-text); }
+
+/* Firmante */
+.px-firmasel { display: grid; gap: .7rem; max-width: 560px; }
+.px-firmaprev { display: grid; gap: .35rem; justify-items: start; padding: .7rem .8rem; border: 1px dashed var(--ck-line); border-radius: 12px; }
+.px-firmaprev img { max-height: 80px; max-width: 260px; object-fit: contain; background: #fff; border-radius: 8px; padding: .25rem .5rem; }
+.px-firmaprev--warn { display: flex; align-items: flex-start; gap: .45rem; font-size: .82rem; color: var(--ck-text); border-color: color-mix(in srgb, var(--ck-warn, #d97706) 45%, var(--ck-line)); }
+
+/* Lateral: imágenes, versiones */
+.px-mini-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: .45rem; }
+.px-mth { position: relative; }
+.px-mini-thumb { display: block; width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden; border: 1px solid var(--ck-line); border-radius: 10px; background: #0b1220; cursor: pointer; }
+.px-mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.px-mth--collage .px-mini-thumb { border-color: color-mix(in srgb, var(--ck-acc) 55%, var(--ck-line)); }
+.px-mth__imp { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 8px; background: rgb(15 23 42 / .72); color: #fff; cursor: pointer; }
+.px-mini-thumb:focus-visible, .px-mth__imp:focus-visible, .px-version:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.px-inf-vacio { margin: 0; font-size: .84rem; }
+.px-versions { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.px-version { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; width: 100%; padding: .5rem .6rem; text-align: left;
+  border: 1px solid var(--ck-line); border-radius: 12px; background: transparent; color: var(--ck-text); cursor: pointer; }
+.px-version > span:nth-child(2) { display: grid; gap: .1rem; min-width: 0; }
+.px-version small { color: var(--ck-muted); font-size: .76rem; overflow-wrap: anywhere; }
+.px-version__n { display: grid; place-items: center; min-width: 2.1rem; height: 2.1rem; border-radius: 10px; background: color-mix(in srgb, var(--ck-acc) 14%, transparent); color: var(--ck-acc); font-weight: 800; font-size: .8rem; }
+.px-version__mot { font-style: italic; }
+@media (hover: hover) { .px-version:hover { border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); } }
+.px-verbody { display: grid; gap: .9rem; }
+.px-verbody__mot { display: flex; gap: .4rem; margin: 0; padding: .6rem .75rem; border-radius: 12px; background: var(--ck-soft); font-size: .86rem; }
+.px-amp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem; }
+.px-amp__fig { margin: 0; display: grid; place-items: center; min-height: 50vh; background: #0b1220; border-radius: 12px; overflow: hidden; }
+.px-amp__fig img { max-width: 100%; max-height: 72vh; object-fit: contain; }
+
+/* Barra fija */
+.px-infpage .px-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 1rem; z-index: 40; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem;
+  width: min(820px, calc(100% - 3rem)); padding: .6rem .7rem .6rem 1rem; border-radius: 20px; background: var(--ck-card); border: 1px solid var(--ck-line); box-shadow: var(--ck-sh); }
+.px-infpage .px-bar__info { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .45rem; font-size: .8rem; font-weight: 700; color: var(--ck-muted); }
+.px-infpage .px-bar__acts { display: flex; gap: .45rem; flex-wrap: wrap; margin-left: auto; }
+.px-bar__dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--ck-muted); }
+.px-bar__dot.is-ok { background: var(--ck-ok, #059669); }
+.px-bar__dot.is-warn { background: var(--ck-warn, #d97706); }
+.px-bar__dot.is-danger { background: var(--ck-danger, #dc2626); }
+.px-bar__dot.is-busy { background: var(--ck-acc); animation: px-late 1s ease-in-out infinite; }
+@keyframes px-late { 50% { opacity: .35; } }
+.px-bar__kbd { font-weight: 600; }
+.px-bar__kbd kbd { padding: 0 .3rem; border: 1px solid var(--ck-line); border-radius: 5px; font: inherit; font-size: .72rem; }
+@media (max-width: 760px) {
+  .px-tplnew__dos { grid-template-columns: minmax(0, 1fr); }
+  .px-infpage .px-bar { left: .5rem; transform: none; bottom: .5rem; width: calc(100% - 1rem); }
+  .px-bar__kbd { display: none; }
+  .px-infpage .px-bar__acts { width: 100%; } .px-infpage .px-bar__acts > * { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .px-bar__dot.is-busy, .px-tplchip.is-nueva { animation: none; } }
+/* HTML de Quill fuera del editor: sus listas son <ol> con data-list */
+.px-html ol, .px-html ul { margin: 0 0 .35rem; padding-left: 1.4rem; }
+.px-html li[data-list="bullet"] { list-style-type: disc; }
+.px-html li[data-list="ordered"] { list-style-type: decimal; }
+.px-html li[class*="ql-indent-1"] { margin-left: 1.5em; } .px-html li[class*="ql-indent-2"] { margin-left: 3em; }
+.px-html .ql-align-center { text-align: center; } .px-html .ql-align-right { text-align: right; } .px-html .ql-align-justify { text-align: justify; }
+.px-html p:has(> br:only-child) { margin: 0; }

@@ -32,7 +32,7 @@ export function PieActual({ e, reciente, L, op }: { e: EstudioLineaPacs; recient
   const cmp = !esRec && reciente ? api.rutas.ver(reciente.id, e.id) : otro ? api.rutas.ver(e.id, otro.id) : '';
   return <>
     <Link className="ck-btn ck-btn--primary" to={api.rutas.ver(e.id)}><Icono n="monitor" /> Abrir visor</Link>
-    {op.perm.informar && e.estado !== 'cancelado' && <BotonEnlace variante="ghost" icono={e.informe ? 'file-text' : 'signature'} href={api.rutas.informe(e.id)} target="_blank" rel="noopener">{e.informe ? 'Informe' : 'Crear informe'}</BotonEnlace>}
+    {op.perm.informar && e.estado !== 'cancelado' && <BotonEnlace variante="ghost" icono={e.informe ? 'file-text' : 'signature'} href={api.rutas.informe(e.id)}>{e.informe ? 'Informe' : 'Crear informe'}</BotonEnlace>}
     {e.informe && <BotonEnlace variante="ghost" icono="file-text" href={api.rutas.pdf(e.id)} target="_blank" rel="noopener">PDF</BotonEnlace>}
     {cmp && <Link className="ck-btn ck-btn--ghost" to={cmp} title={esRec ? 'Comparar con el anterior de la misma modalidad' : 'Comparar con el más reciente'}><Icono n="columns-2" /> Comparar</Link>}
   </>;

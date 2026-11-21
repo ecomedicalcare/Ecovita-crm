@@ -18,7 +18,7 @@ export function VistaRapida({ fila, op, onCerrar, historia }: { fila: FilaPacs |
   const puedeInf = op.perm.informar && fila?.estado !== 'cancelado';
   const pie = fila && <>
     <Link className="ck-btn ck-btn--primary" to={api.rutas.ver(fila.id)}><Icono n="monitor" /> Abrir visor</Link>
-    {puedeInf && <BotonEnlace variante="ghost" icono={inf ? 'file-text' : 'signature'} href={api.rutas.informe(fila.id)} target="_blank" rel="noopener">{inf ? 'Informe' : 'Crear informe'}</BotonEnlace>}
+    {puedeInf && <BotonEnlace variante="ghost" icono={inf ? 'file-text' : 'signature'} href={api.rutas.informe(fila.id)}>{inf ? 'Informe' : 'Crear informe'}</BotonEnlace>}
     {inf && <BotonEnlace variante="ghost" icono="file-text" href={api.rutas.pdf(fila.id)} target="_blank" rel="noopener">PDF</BotonEnlace>}
     <Boton variante="ghost" icono="history" onClick={() => historia(fila)}>Historial{fila.hist && fila.hist.total > 1 ? ` (${nf(fila.hist.total)})` : ''}</Boton>
   </>;

@@ -152,11 +152,11 @@ export const MODULOS: Modulo[] = [
     datos: () => { precargar(ct.CLAVE_OPC, ct.opciones); precargar(ct.CLAVE_PULSO, ct.pulso); },
     Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
   },
-  // Formulario de la evaluación (evaluacion-medica.php): nueva (?paciente_id), ver y editar
   { clave: 'pacs', ruta: '/pacs/nuevo', permiso: 'puede_crear_pacs', Pagina: cargar(() => import('./pacs/nuevo/PaginaNuevo'), 'default') },
+  { clave: 'pacs', ruta: '/pacs/:id/informe', permiso: 'puede_ver_pacs', Pagina: cargar(() => import('./pacs/informe/PaginaInforme'), 'default') },
   { clave: 'pacs', ruta: '/pacs/:id', permiso: 'puede_ver_pacs', Pagina: cargar(() => import('./pacs/estudio/PaginaEstudio'), 'default') },
   { clave: 'pacs', ruta: '/pacs', permiso: 'puede_ver_pacs', datos: () => precargar(pacs.CLAVE_OPC, pacs.opciones), Pagina: cargar(() => import('./pacs/lista/PaginaPacs'), 'default') },
-  { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
+  { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') }, // formulario (evaluacion-medica.php): nueva, ver y editar
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id', permiso: 'puede_ver_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id/editar', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
   {

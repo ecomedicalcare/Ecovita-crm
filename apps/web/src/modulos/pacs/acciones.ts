@@ -59,7 +59,7 @@ export function menuFila(btn: HTMLElement, e: FilaPacs, op: OpcionesPacs, a: Abr
     { ico: 'history', txt: 'Ver historial del paciente', fn: a.historia },
     { ico: 'monitor', txt: 'Abrir visor', href: rutas.ver(e.id) },
     p.crear && { ico: 'file-plus-2', txt: 'Nuevo estudio para este paciente', href: rutas.nuevo(e.paciente_id) },
-    p.informar && e.estado !== 'cancelado' && { ico: e.informe ? 'file-text' : 'signature', txt: e.informe ? (fin ? 'Ver informe' : 'Continuar informe') : 'Crear informe', href: rutas.informe(e.id), target: '_blank' },
+    p.informar && e.estado !== 'cancelado' && { ico: e.informe ? 'file-text' : 'signature', txt: e.informe ? (fin ? 'Ver informe' : 'Continuar informe') : 'Crear informe', href: rutas.informe(e.id) },
     !!e.informe && '-',
     !!e.informe && { ico: 'file-text', txt: 'Ver PDF', href: rutas.pdf(e.id), target: '_blank' },
     fin && { ico: 'file-down', txt: 'Descargar PDF', href: rutas.pdf(e.id, true), target: '_blank' },

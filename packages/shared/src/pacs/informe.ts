@@ -1,0 +1,32 @@
+import type { EstadoInformePacs } from './tipos.js';
+
+/** Informe radiológico de un estudio (pacs.php?modo=informe → /pacs/:id/informe). Las 4 secciones son HTML limpio. */
+export const SECCIONES_INFORME = [
+  { k: 'tecnica', t: 'Técnica radiológica empleada', req: false },
+  { k: 'hallazgos', t: 'Hallazgos', req: true },
+  { k: 'conclusion', t: 'Impresión diagnóstica', req: true },
+  { k: 'recomendaciones', t: 'Recomendaciones', req: false },
+] as const;
+export type SeccionInforme = (typeof SECCIONES_INFORME)[number]['k'];
+export type TextosInforme = Record<SeccionInforme, string>;
+
+export interface InformePacs extends TextosInforme {
+  id: number; estado: EstadoInformePacs; version: number; firmante_id: number | null; plantilla_id: number | null;
+  firmado: string | null; actualizado: string | null; /** Marca exacta de la última escritura (para detectar otra pestaña). */ base: string;
+}
+export interface VersionInformePacs extends TextosInforme {
+  id: number; version: number; firmado: string | null; firmante: string; motivo: string | null;
+}
+export type ClasePlantillaPacs = 'normal' | 'patologica';
+export interface PlantillaInformePacs extends TextosInforme {
+  id: number; nombre: string; modalidad: string; tipo: string; clasificacion: ClasePlantillaPacs;
+}
+/** Lo que necesita la página del informe además del estudio. */
+export interface DatosInformePacs {
+  informe: InformePacs | null; versiones: VersionInformePacs[];
+  plantillas: PlantillaInformePacs[]; /** true = no hay plantillas del tipo y se muestran las de la modalidad. */ deModalidad: boolean;
+}
+export interface GuardarInformePacs extends TextosInforme {
+  estudio_id: number; medico_firmante_id: number | null; plantilla_id: number | null; finalizar: boolean; motivo_cambio?: string; base?: string;
+}
+export interface RespGuardarInformePacs { ok: boolean; msg: string; estado: EstadoInformePacs; version: number; guardado: string; finalizado: boolean; /** Marca de la última escritura: se manda como `base` en el siguiente guardado. */ base: string }
