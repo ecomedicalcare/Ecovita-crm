@@ -30,8 +30,8 @@ export default function PaginaNuevo() {
     setOcupado(true);
     try {
       const r = await api.enviar<{ id: number; numero: string; msg: string }>('crear', aEnvio(f) as unknown as Record<string, unknown>);
-      toast('ok', r.msg, { accion: { txt: 'Abrir visor', fn: () => api.abrir(api.rutas.ver(r.id)) } });
-      ir(`${api.rutas.lista}?q=${encodeURIComponent(r.numero)}&vista=estudio`);
+      toast('ok', r.msg);
+      ir(api.rutas.ver(r.id), { replace: true });
     } catch (x) { toast('error', (x as Error).message); setOcupado(false); }
   };
 

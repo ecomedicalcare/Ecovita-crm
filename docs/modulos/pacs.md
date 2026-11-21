@@ -18,7 +18,8 @@
 | Ronda | Contenido |
 |---|---|
 | **pacs-1** | Lista (pulso, pestañas por estado, filtros, por paciente / por estudio, selección, menú de fila, historia de imágenes), estadísticas, CSV, nuevo estudio (alta rápida de paciente), flujo de estados, cancelar, reabrir, eliminar a la papelera |
-| **pacs-2** | Ver estudio: subir y eliminar imágenes (archivos privados), visor (zoom, 1:1, brillo/contraste, invertir, medir, comparar, pantalla completa), referencia con autoguardado, control del estudio, actividad, collage (editor y guardados), visor en otra ventana |
+| **pacs-2a** | Ver estudio: subir y eliminar imágenes (archivos privados), visor (zoom, 1:1, brillo/contraste, invertir, medir, comparar, pantalla completa), referencia con autoguardado, control del estudio, actividad, visor en otra ventana |
+| **pacs-2b** | Editor de collage rehecho (estilos, formatos, layout libre, encuadre por imagen, vista previa e impresión) con las correcciones pedidas por Carlos (abajo) |
 | **pacs-3** | Informe: editor con cuadros, plantillas rápidas y «guardar como plantilla», borrador con autoguardado, firmar, re-editar, versiones firmadas, vista previa, PDF igual al mPDF, QR y verificación pública; administrador de plantillas y categorías |
 | **pacs-4** | Enviar informe (correo y WhatsApp), envío en lote, entregas, ZIP, retención/purga, IA (sugerir, chat, configuración, límite diario), recordatorios programados, herramientas de Eco |
 
@@ -41,11 +42,38 @@
 - [x] Acciones (`/api/pacs/:accion`): `opciones`, `lista`, `pulso`, `estadisticas`, `historia`, `estudio`, `previos`, `actividad`, `pacientes`, `archivo`, `csv`, `crear`, `estado`, `cancelar`, `reabrir`, `eliminar`
 - Visor, informe y PDF abren el CRM en otra pestaña hasta pacs-2/3 (se reemplazan allí).
 
-### pacs-2 · Ver estudio
-- [ ] `subir_imagen` (JPG, PNG, GIF, WEBP, PDF; 25 MB c/u), `eliminar_imagen`, `guardar_collage`, `guardar_referencia`, `registrar_entrega`
-- [ ] Visor con herramientas y comparación (`?cmp=`), atajos de teclado, miniaturas, PDF en el visor
-- [ ] Control del estudio (lista de verificación, peso total, vencimiento de imágenes)
-- [ ] Archivos **privados** (nunca en una ruta pública), descarga con permiso
+### Pedidos de Carlos (21-nov-2026) — obligatorios
+- [ ] **Collage · calidad nativa** (pacs-2b): la lámina se arma a la resolución real de las imágenes (sin remuestrear a 200/300 ppp, que las pixelaba); la opción por defecto es «Nativa», con tope de memoria del navegador.
+- [ ] **Collage · mosaico** (pacs-2b): con 7 imágenes (3 arriba + 3 a la derecha, y en todas las esquinas) las tiras deben ser proporcionales; se rehace el cálculo.
+- [ ] **Collage · cuadrícula de 6** (pacs-2b): la hoja horizontal se respeta (hoy siempre sale vertical).
+- [ ] **Collage · cuadrícula de 12** (pacs-2b) para hojas grandes (8.5 × 13 en adelante).
+- [ ] **Enviar · correo del paciente** (pacs-4): el correo del paciente viene precargado (el CRM no lo traía).
+- [ ] **Enviar · estudios del mismo día** (pacs-4): acción para mandar juntos todos los estudios recientes del paciente hechos el mismo día, con sus collages.
+
+### Diseño del collage nuevo (pacs-2b), inspirado en el Picture Collage de Picasa
+Estilos de Picasa como referencia de funciones: Pila de imágenes, Mosaico, Marco de mosaico, Cuadrícula y Hoja de contacto,
+con formato de página, espaciado, fondo y borde. Motor rehecho:
+- **Mosaico = árbol de cortes (guillotina binaria)**: cada imagen es una hoja del árbol; dos ramas se unen en horizontal
+  (`a = a1 + a2`) o en vertical (`1/a = 1/a1 + 1/a2`), y se busca el árbol cuya proporción total se acerque más a la de la hoja.
+  Así todas las tiras quedan proporcionales y llenan la hoja sin huecos (corrige el mosaico de 7). La «grande» de Picasa
+  es la hoja con más área. Ver [diorama](https://github.com/mendrik/diorama) y el artículo de diseño adaptativo
+  ([core.ac.uk](https://core.ac.uk/works/16984341)).
+- **Cuadrícula**: filas por partición lineal óptima (justificada); respeta la orientación elegida (corrige la de 6) y admite
+  12 imágenes en hojas grandes.
+- **Calidad**: la lámina se dibuja a la resolución nativa de las imágenes (escala = la que conserva los píxeles reales de la
+  imagen más detallada, con tope seguro de lienzo), suavizado de alta calidad y reducción por pasos; nunca se agranda una imagen.
+- **Vista previa = misma geometría que la exportación** (la vista es la lámina final reducida), para que lo que se ve sea lo que
+  se guarda e imprime.
+
+### pacs-2a · Ver estudio — ✅ hecho (21-nov-2026) · `/pacs/:id`
+- [x] Encabezado: modalidad, número, tipo, paciente (abre su Historia de imágenes), estado, urgente, informe y vigencia; Informe y PDF (CRM hasta pacs-3), Reabrir, menú ⋯ (historia, nuevo estudio, PDF, cancelar, eliminar)
+- [x] Flujo solicitado → entregado con fechas y «Marcar» en los pasos siguientes; cancelado lo detiene
+- [x] Visor: acercar, alejar, ajustar (0), 1:1 (1), restablecer, invertir, medir (píxeles de la imagen original), comparar (modal o `?cmp=`), abrir el original, eliminar, pantalla completa; brillo, contraste y zoom; ← →; rueda, pellizco, doble clic y arrastre; miniaturas; nota o nombre · peso · medidas
+- [x] Cargar imágenes: arrastrar o elegir varias (JPG, PNG, GIF, WEBP, PDF; 25 MB c/u), progreso real por archivo, cancelar, reintento si se corta, dos a la vez; la primera pasa el estudio a «En proceso»
+- [x] Referencia con autoguardado (1,2 s o al salir), estado visible, aviso al salir sin guardar; bloqueada con informe firmado, cancelado o entregado
+- [x] Control del estudio (6 puntos, anillo, peso, collages, vencimiento) y Datos del estudio en vivo; Actividad (firmas y entregas)
+- [x] Acciones: `subir` (multipart), `eliminar_imagen`, `referencia`, `archivo` (visor sin bitácora; abrir/descargar con bitácora)
+- Collage: «Crear collage» abre el CRM hasta pacs-2b; los collages guardados se ven en el visor.
 
 ### pacs-3 · Informe
 - [ ] `guardar_informe` (borrador / final, versión), `reabrir_informe`, `get_historial_versiones`, `get_plantillas`
@@ -75,6 +103,10 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - **Aviso de urgente**: el HTML del correo no escapaba el nombre del paciente ni el tipo.
 - **Cancelar** no guardaba el motivo: ahora queda en observaciones y en la bitácora.
 - **Lista móvil**: el flujo de trabajo y las fichas de modalidad se salían de la pantalla.
+- **Eliminar imagen** borraba el archivo del disco sin vuelta atrás: ahora queda en la papelera (`deleted_at`).
+- **Subidas a la vez**: el conteo de imágenes y el orden podían pisarse; ahora con candado por estudio.
+- **Imágenes de un estudio cancelado**: el visor ofrecía eliminar; ahora no se cambian hasta reabrirlo.
+- **Medidas de la imagen** (ancho × alto) se leen de la cabecera al subir, también para GIF y WEBP.
 
 ## Diferencias aceptadas
 - Eliminar marca `deleted_at` (regla del proyecto) en vez de copiar a `papelera_pacs`; se restaura desde Papelera (módulo propio).

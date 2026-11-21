@@ -92,3 +92,28 @@ export async function apiBlob(ruta: string, reintento = true): Promise<Blob> {
   if (!res.ok) throw await leerError(res);
   return res.blob();
 }
+
+/**
+ * Sube un formulario (archivos) con progreso real (XMLHttpRequest: fetch no informa el avance de la subida), con la
+ * misma sesión que `api()` y un reintento con el token renovado. `senal` lo cancela.
+ */
+export function subirConProgreso<T>(ruta: string, fd: FormData, alAvanzar?: (fraccion: number) => void, senal?: AbortSignal, reintento = true): Promise<T> {
+  return new Promise<T>((ok, mal) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', `${BASE}${ruta}`);
+    x.withCredentials = true;
+    if (accessToken) x.setRequestHeader('Authorization', `Bearer ${accessToken}`);
+    x.upload.onprogress = (e) => { if (e.lengthComputable) alAvanzar?.(e.loaded / e.total); };
+    x.onerror = () => mal(new ErrorApi(0, 'Se cortó la conexión al subir el archivo.'));
+    x.onabort = () => mal(new ErrorApi(0, 'Subida cancelada.', 'cancelada'));
+    x.onload = () => {
+      if (x.status === 401 && reintento) { void refrescar().then((n) => (n ? subirConProgreso<T>(ruta, fd, alAvanzar, senal, false).then(ok, mal) : mal(new ErrorApi(401, 'La sesión terminó.')))); return; }
+      let cuerpo: unknown = null;
+      try { cuerpo = JSON.parse(x.responseText); } catch { /* sin JSON */ }
+      if (x.status >= 200 && x.status < 300) ok(cuerpo as T);
+      else mal(new ErrorApi(x.status, (cuerpo as ApiError | null)?.error ?? `Error ${x.status}`, (cuerpo as ApiError | null)?.codigo));
+    };
+    senal?.addEventListener('abort', () => x.abort(), { once: true });
+    x.send(fd);
+  });
+}

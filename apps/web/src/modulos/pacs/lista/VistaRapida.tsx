@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { FilaPacs, OpcionesPacs } from '@ecovita/shared';
 import { MODALIDAD_PACS } from '@ecovita/shared';
 import { Boton, BotonEnlace, Icono, Panel, fecha, fechaHora, nf } from '@/kit';
@@ -16,7 +17,7 @@ export function VistaRapida({ fila, op, onCerrar, historia }: { fila: FilaPacs |
   const inf = e?.informe, fin = inf?.estado === 'final', imgs = (e?.archivos ?? []).filter((a) => a.es_imagen);
   const puedeInf = op.perm.informar && fila?.estado !== 'cancelado';
   const pie = fila && <>
-    <BotonEnlace variante="primary" icono="monitor" href={api.rutas.ver(fila.id)} target="_blank" rel="noopener">Abrir visor</BotonEnlace>
+    <Link className="ck-btn ck-btn--primary" to={api.rutas.ver(fila.id)}><Icono n="monitor" /> Abrir visor</Link>
     {puedeInf && <BotonEnlace variante="ghost" icono={inf ? 'file-text' : 'signature'} href={api.rutas.informe(fila.id)} target="_blank" rel="noopener">{inf ? 'Informe' : 'Crear informe'}</BotonEnlace>}
     {inf && <BotonEnlace variante="ghost" icono="file-text" href={api.rutas.pdf(fila.id)} target="_blank" rel="noopener">PDF</BotonEnlace>}
     <Boton variante="ghost" icono="history" onClick={() => historia(fila)}>Historial{fila.hist && fila.hist.total > 1 ? ` (${nf(fila.hist.total)})` : ''}</Boton>

@@ -1,4 +1,4 @@
-import type { EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
+import type { ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { urlCrm } from '@/lib/crm';
@@ -20,6 +20,9 @@ export const claveHistoria = (pid: number) => `${B}historia?paciente_id=${pid}`;
 export const historia = (k: string) => api<LineaPacs>(k, { cache: 'no-store' });
 export const claveEstudio = (id: number) => `${B}estudio?id=${id}`;
 export const estudio = (k: string) => api<EstudioPacs>(k, { cache: 'no-store' });
+export const claveActividad = (id: number) => `${B}actividad?id=${id}`;
+export const actividad = (k: string) => api<{ items: ActividadPacs[] }>(k, { cache: 'no-store' });
+export const previos = (id: number) => api<{ estudios: { id: number; numero: string; modalidad: string; tipo: string; fecha: string; archivos: number }[] }>(`${B}previos?id=${id}`, { cache: 'no-store' });
 export const CLAVE_STATS = `${B}estadisticas`;
 export const estadisticas = () => api<EstadisticasPacs>(CLAVE_STATS, { cache: 'no-store' });
 export const buscarPacientes = (q: string) => api<{ resultados: PacienteBuscaPacs[] }>(`${B}pacientes?${qs({ q })}`).then((r) => r.resultados);
@@ -37,12 +40,12 @@ export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 
 
 /**
  * Rutas de Ecognia y lo que todavía vive en el CRM mientras se migran las rondas siguientes:
- * visor (pacs-2), informe y PDF (pacs-3), envío y ZIP (pacs-4). Se abren en otra pestaña.
+ * collage (pacs-2b), informe y PDF (pacs-3), envío y ZIP (pacs-4). Se abren en otra pestaña.
  */
 export const rutas = {
   lista: '/pacs', nuevo: (pid?: number) => `/pacs/nuevo${pid ? `?paciente_id=${pid}` : ''}`,
-  ver: (id: number) => urlCrm(`pacs.php?modo=ver&id=${id}`)!, informe: (id: number) => urlCrm(`pacs.php?modo=informe&id=${id}`)!,
+  ver: (id: number, cmp?: number) => `/pacs/${id}${cmp ? `?cmp=${cmp}` : ''}`, informe: (id: number) => urlCrm(`pacs.php?modo=informe&id=${id}`)!,
   pdf: (id: number, bajar = false) => urlCrm(`pacs-pdf.php?estudio_id=${id}${bajar ? '&download=1' : ''}`)!,
-  plantillas: urlCrm('pacs-plantillas-admin.php')!, papelera: urlCrm('papelera.php')!,
+  plantillas: urlCrm('pacs-plantillas-admin.php')!, papelera: urlCrm('papelera.php')!, collageCrm: (id: number) => urlCrm(`pacs.php?modo=ver&id=${id}`)!,
 };
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');

@@ -9,6 +9,8 @@ import { historia } from './lista/historia';
 import { actividad, estudio, previos } from './estudio/leer';
 import { crearEstudio } from './estudio/crear';
 import { cambiarEstado, cancelar, eliminar, reabrir } from './estudio/estados';
+import { guardarReferencia } from './estudio/referencia';
+import { eliminarImagen } from './imagenes/subir';
 
 /**
  * Registro de acciones de PACS (pacs-actions.php → /api/pacs/:accion). Cada sección agrega aquí las suyas con el
@@ -43,4 +45,7 @@ export const POST: Record<string, AccionPost> = {
   cancelar: (i, { q, p }) => cancelar(q, i, p),
   reabrir: (i, { q, p }) => reabrir(q, i, p),
   eliminar: (i, { q, p }) => eliminar(q, i, p),
+  // pacs-2 · visor
+  referencia: (i, { q, p }) => guardarReferencia(q, i, p),
+  eliminar_imagen: (i, { q, p }) => eliminarImagen(q, i.archivo_id, p),
 };
