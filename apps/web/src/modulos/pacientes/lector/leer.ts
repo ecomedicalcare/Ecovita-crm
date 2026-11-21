@@ -3,9 +3,10 @@ import { preparar, zona } from './imagen';
 import { leerCodigos, motorOcr, textoOcr } from './motor';
 
 /**
- * Orden de lectura (decisión de Carlos, 18-nov-2026): pasaporte → zona MRZ; cédula → código de barras del reverso y,
- * de respaldo, OCR del frente por zonas. Las zonas son relativas al recorte (que tiene el aspecto fijo del documento).
- * *Por calibrar con las fotos de ejemplo que enviará Carlos* (solo en local, nunca en el repositorio).
+ * Orden de lectura (decisión de Carlos, 18-nov-2026): pasaporte → zona MRZ; cédula → código de barras del reverso, la
+ * zona MRZ del reverso (nueva y anterior) y el OCR del frente por zonas. Las zonas son relativas al recorte (que tiene el
+ * aspecto fijo del documento). Calibrado el 21-nov-2026 con cédulas reales nuevas y anteriores (frente y reverso, foto y
+ * escaneo; solo en local). Falta calibrar el pasaporte con una muestra real.
  */
 const MRZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<';
 /** Pasaporte: la franja inferior de la hoja de datos, donde van las 2 líneas MRZ. */
@@ -39,12 +40,20 @@ async function cedula(rec: HTMLCanvasElement, fase: (f: Fase) => void): Promise<
   const codigos = await leerCodigos(rec).catch(() => [] as string[]);
   const barras = codigos.map((c) => leerBarrasCedula(c)).find(Boolean) ?? null;
   fase('frente');
-  const texto = await textoOcr(preparar(rec), { psm: '3' });
+  const img = preparar(rec);
+  const texto = await textoOcr(img, { psm: '3' });
   const numero = await textoOcr(preparar(zona(rec, ZONA_NUM_CEDULA), true), { permitidos: '0123456789-', psm: '6' }).catch(() => '');
-  const ocr = leerTextoCedula(texto, numero);
-  // Cédula nueva (con chip): el reverso puede traer una zona MRZ de 3 líneas; se usa para nombres y fechas
+  let ocr = leerTextoCedula(texto, numero);
+  // Segunda pasada en «texto disperso» si faltan datos: en las pruebas con cédulas reales recupera el nombre que la
+  // primera pierde (frente escaneado en papel y el nombre de abajo de la cédula anterior). Manda la que tenga menos dudas.
+  if (ocr.dudosos.some((d) => d === 'nombre' || d === 'apellido' || d === 'fechaNacimiento')) {
+    const otra = leerTextoCedula(await textoOcr(img, { psm: '11' }), numero);
+    ocr = otra.dudosos.length < ocr.dudosos.length ? unirLecturas(otra, ocr) : unirLecturas(ocr, otra);
+  }
+  // Reverso (cédula nueva y anterior): zona MRZ de 3 líneas con la cédula (validada con el dígito de la JCE), nombres,
+  // fechas y sexo. Si la cédula del reverso no cuadra, manda la del frente.
   const mrz = leerMrz(texto);
-  if (mrz) {
+  if (mrz?.dudosos.includes('cedula')) {
     delete mrz.datos.cedula;
     mrz.dudosos = mrz.dudosos.filter((d) => d !== 'cedula');
   }
