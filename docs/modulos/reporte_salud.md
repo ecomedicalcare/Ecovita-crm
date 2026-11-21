@@ -83,3 +83,34 @@
 ## Seguridad (lista de `docs/seguridad.md`)
 - `conAuth('puede_ver_reporte_salud')` en la vista; `puede_descargar_reporte_salud` en PDF y Excel; bitácora con filtros.
 - Modo «Para la empresa» nunca muestra datos de quien no autorizó; el modo interno no se puede enviar por correo.
+
+## reporte-salud-1 · hecho (21-nov-2026)
+**Paridad con el CRM** (`/reporte-salud`, permiso `puede_ver_reporte_salud`):
+- Filtros: empresa, desde/hasta, períodos rápidos (Este mes, Últimos 3 meses, Este año, Todo), sexo, edad desde/hasta y
+  estado; fichas que se quitan con un toque y «Limpiar todo». Van en la URL (se puede compartir el enlace).
+- Estado de salud del personal: índice de salud empresarial (pesos 100/75/45/15) con su escala, personal evaluado con la
+  distribución por clasificación, cobertura de la plantilla, urgentes, en seguimiento y con estudios pendientes (atajos).
+- Análisis gráfico: las 8 gráficas del CRM (distribución, enfermedades, sexo, edad, IMC, presión, actividad física y hábitos).
+- Pacientes prioritarios con filtro Todos/Urgentes/Seguimiento, motivos, acción recomendada y «Ver evaluación completa».
+- Recomendaciones automáticas, enfermedades detectadas y medicamentos más usados (aproximado).
+- Listado de pacientes con búsqueda, filtro por clasificación y por estudios pendientes, hábitos, estudios, clasificación y aptitud.
+- Descargar PDF (`puede_descargar_reporte_salud`): carta, membrete, resumen, índice, gráficas, prioritarios,
+  recomendaciones, enfermedades, medicamentos y listado, con el filtro aplicado y «Página X de Y».
+- Empresas (lista, ficha y menú de cada empresa) abren el reporte de Ecognia, no el del CRM.
+
+**Optimizaciones y correcciones:** O1 una sola consulta con solo las columnas necesarias (`reporte-salud/consulta.ts`),
+O2 listado paginado y con búsqueda en el servidor (25 por página), O3 reglas en `packages/shared/src/reporte-salud*.ts`,
+O4 PDF en el navegador (sin `preparar_pdf` ni sesión), O5 caché de 60 s que se vacía al guardar, reabrir o borrar
+evaluaciones, y O6: solo firmadas por defecto, anuladas nunca, una persona = su última evaluación del período (con
+«todas las evaluaciones» para auditoría), la edad se filtra en SQL (sin fecha de nacimiento no pasa), fecha = firma,
+aptitud de la evaluación y la bitácora de cada PDF con sus filtros.
+
+**Mejoras de esta ronda:** M3 diagnósticos CIE-10 (10 más frecuentes, con su capítulo), M4 estudios pendientes completos
+(los 14 del CRM, el toxicológico, los resultados de las pruebas de la evaluación y los estudios complementarios que
+recomendó el médico) y M12 cada gráfica con «Ver datos» (tabla accesible) y colores Okabe-Ito (se distinguen con daltonismo).
+
+**Queda para reporte-salud-2** (junto con empresas-2): «Enviar a la empresa» (M10), modo «Para la empresa» con datos
+anonimizados de quien no autorizó y mínimo de 5 (M1, D2, D3), umbrales y pesos configurables (M2), recomendaciones
+editables (M5), médico que firma con QR (M6) y Excel (M9). Probado en local con 30 evaluaciones ficticias: carga en 0,6 s,
+PDF de 6 hojas, sin scroll horizontal a 280 y 375 px, claro y oscuro; `auditar-kit` 90 % sin ✗ (el ⚠ es la tabla de
+«Ver datos», que es una tabla de datos accesible, no una lista).

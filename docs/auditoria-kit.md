@@ -35,6 +35,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
 | plantillas | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
+| reporte-salud | — | ✓ | ⚠ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
 | tareas | ⚠ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 80% |
 | usuarios | ⚠ | ✓ | ✓ | — | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 80% |
 | vademecum | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
@@ -188,7 +189,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Colores**: 152 usos del acento · 59 colores fijos en TSX
 - ✓ **Responsive**: 1 @container · 54 @media
 - ✓ **Estados**: 13
-- ✓ **Íconos**: 149 Icono · 2 <svg> propios
+- ✓ **Íconos**: 150 Icono · 2 <svg> propios
 - ✓ **Oscuro**: 461 variables del kit · 42 reglas de oscuro
 
 ### perfil — 90%
@@ -220,6 +221,21 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 4
 - ✓ **Íconos**: 23 Icono · 0 <svg> propios
 - ✓ **Oscuro**: 89 variables del kit · 0 reglas de oscuro
+
+### reporte-salud — 90%
+
+- — **Pestañas**
+- ✓ **Botones**: 7 del kit · 12 <button> propios
+- ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Paginación**: 1 Paginacion
+- ✓ **Modales**: 2 usos
+- ✓ **Apilado**: 1 página(s)
+- — **Scroll**
+- ✓ **Colores**: 22 usos del acento · 55 colores fijos en TSX
+- ✓ **Responsive**: 0 @container · 5 @media
+- ✓ **Estados**: 9
+- ✓ **Íconos**: 37 Icono · 0 <svg> propios
+- ✓ **Oscuro**: 63 variables del kit · 0 reglas de oscuro
 
 ### tareas — 80%
 

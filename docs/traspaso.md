@@ -151,18 +151,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-**reporte-salud-1** (rama `claude/exciting-johnson-vr4bsc`; empezó el 21-nov). Carlos aprobó el plan
-`docs/modulos/reporte_salud.md` con lo recomendado (D1 sí, D2 sí, D3 = 5, D5 = 100/75/45/15, rondas 1→2→3). Pasaporte:
-pendiente (Carlos lo deja para después). Alcance de esta ronda: paridad con el CRM + O1–O6 + M3 (CIE-10), M4 (estudios
-pendientes completos) y M12 (gráficas con «Ver datos»), PDF carta en el navegador y enlaces de Empresas a la ruta nueva.
-- Hecho: reglas en `packages/shared/src/reporte-salud.ts` y `reporte-salud-calc.ts`; API `apps/api/src/modulos/reporte-salud/`
-  (`consulta.ts` SQL una por persona, `servicio.ts` caché 60 s, lista paginada, PDF con bitácora) y
-  `/api/reporte-salud/:accion` (opciones, datos, lista, pdf); la caché se vacía al guardar/reabrir/borrar evaluaciones.
-- Hecho también: pantalla `apps/web/src/modulos/reporte-salud/` (filtros en la URL, pulso con índice, 8 gráficas con
-  «Ver datos», prioritarios, resumen con CIE-10, listado paginado), PDF carta en el navegador (`pdf/`), ruta
-  `/reporte-salud` en `registro.ts` y los enlaces de Empresas (ficha, lista y menú) a la ruta nueva.
-- Falta: probar en local con datos ficticios (pantalla, PDF, 240–1440 px, claro/oscuro), Impeccable (critique/audit/polish),
-  `npm run auditar-kit`, ficha `docs/modulos/reporte_salud.md` (paridad) y `docs/modulos/README.md`.
+_Nada en curso: reporte-salud-1 terminado (ver `docs/modulos/reporte_salud.md`). Siguiente: reporte-salud-2 junto con
+empresas-2 (enviar a la empresa, modo «Para la empresa» anonimizado, firma con QR, Excel), según el plan aprobado._
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.

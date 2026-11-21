@@ -37,9 +37,9 @@ export function PulsoRs({ d, empresa, irPrioritarios, irPendientes }: { d: Datos
       </div>
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Seguimiento</span>
-        {d.cobertura != null && <div className="rs-cob">
+        {d.cobertura != null && <div className={`ck-ringwrap rs-cob${d.cobertura > 100 ? ' is-warn' : ''}`}>
           <span className="ck-ring" style={{ ['--ck-p' as string]: Math.min(100, Math.round(d.cobertura)) }}><b>{Math.round(d.cobertura)}%</b></span>
-          <span><b>Cobertura</b><small>{empresa?.plantilla ? `${nf(d.total)} de ${nf(empresa.plantilla)} empleados evaluados` : 'de la plantilla de la empresa'}{d.cobertura > 100 ? ' · revisa la plantilla de la empresa' : ''}</small></span>
+          <span className="ck-ringwrap__t"><b>Cobertura</b><small>{empresa?.plantilla ? `${nf(d.total)} de ${nf(empresa.plantilla)} empleados evaluados` : 'de la plantilla de la empresa'}{d.cobertura > 100 ? ' · revisa la plantilla de la empresa' : ''}</small></span>
         </div>}
         <div className="rs-seg">
           <button type="button" className={`rs-seg__i${d.urgentes ? ' is-alert' : ''}`} style={{ ['--k' as string]: '#dc2626' }} onClick={irPrioritarios}><Icono n="siren" /><b>{nf(d.urgentes)}</b><span>urgente{d.urgentes === 1 ? '' : 's'}</span></button>
