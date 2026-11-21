@@ -76,7 +76,7 @@ export function nombrePropio(s: string): string {
     .trim()
     .replace(/\s+/g, ' ')
     .split(' ')
-    .map((w, i) => (i > 0 && menores.has(w.toUpperCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
+    .map((w, i) => (i > 0 && menores.has(w.toUpperCase()) ? w.toLowerCase() : w.split('-').map((p) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join('-')))
     .join(' ');
 }
 

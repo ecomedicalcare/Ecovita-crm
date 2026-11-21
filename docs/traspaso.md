@@ -85,16 +85,24 @@ secretos + build. Debe pasar antes de cada commit.
   4. `c703e6e` **Plan del Reporte de salud** (`docs/modulos/reporte_salud.md`).
   5. Este traspaso.
 - `npm run verificar` pasa en la rama. Migraciones: van por la **030**.
+- **Calibración del lector con cédulas reales (21-nov, PR de esta sesión):** 6 fotos de Carlos (cédula nueva frente y
+  reverso, en foto y escaneo en papel; cédula anterior frente y reverso), usadas solo en local. Hallazgos y cambios:
+  la MRZ del reverso (nueva y anterior) trae la cédula partida según ICAO (número largo en los datos opcionales) y se lee
+  validada con el dígito de la JCE; la línea 2 se busca por su forma (el OCR mete o quita letras); basta con 2 líneas;
+  el nombre del reverso viene recortado («DAVID<ANT») y se completa con el frente; una fecha de la MRZ que no cuadra no
+  se llena. Frente: segunda pasada de OCR en «texto disperso» si faltan datos, etiquetas tolerantes («Apeilido»),
+  apellidos en 1 o 2 líneas, nombre sin etiqueta en la cédula anterior y nada de nombres tomados del reverso. El QR del
+  reverso trae un identificador interno de la JCE (no la cédula). Resultado: la cédula sale bien en las 6; el escaneo en
+  papel de baja resolución deja el nombre dudoso (mejor una foto nítida).
 
 ### 6.2 Esperando a Carlos (no avanzar sin su respuesta)
 - **Reporte de salud:** aprobar el plan `docs/modulos/reporte_salud.md` — decisiones **D1–D5** y qué mejoras **M1–M14**
   entran. Recomendado en el plan: D1 sí (solo finalizadas, una persona = su última evaluación), D2 sí (anonimizar a quien
   no autorizó en el reporte a la empresa), D3 = 5 personas mínimo, D5 mantener pesos 100/75/45/15.
-- **Fotos de cédulas para calibrar la lectura:** Carlos las va a mandar (frente y reverso, cédula vieja y nueva con chip, y
-  un pasaporte; escaneo JPG 300 dpi + foto de celular). Usarlas **solo en local** (scratchpad), nunca en el repo. Ajustar
-  `ZONA_NUM_CEDULA` y `ZONA_MRZ` en `apps/web/src/modulos/pacientes/lector/leer.ts` y confirmar el formato del código de
-  barras del reverso en `leerBarrasCedula` (`packages/shared/src/lector-cedula.ts`). Probar con
-  Playwright como en pacientes-5 (subir la imagen en el paso Documento y revisar los campos).
+- **Pasaporte para calibrar la lectura:** las cédulas ya están calibradas (21-nov, ver §6.1 «Calibración»); falta una
+  foto y un escaneo de la hoja de datos de un pasaporte. Usarlos **solo en local** (scratchpad), nunca en el repo; revisar
+  `ZONA_MRZ` en `apps/web/src/modulos/pacientes/lector/leer.ts` y probar con Playwright (botón «Leer documento» del
+  formulario de Nuevo paciente → subir la imagen → «Continuar»).
 - **Revisión de diseño del kit:** en `06-ck-animaciones-goo.css` se corrigió que un `ck-select` dentro de un `ck-field`
   midiera 140 px de alto en celular (afecta a todos los formularios migrados): Carlos debe verlo (regla de lo ya migrado).
 

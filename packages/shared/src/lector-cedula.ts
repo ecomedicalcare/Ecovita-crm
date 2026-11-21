@@ -41,7 +41,8 @@ const FRECUENTES = new Map(
 /** Corrige cada palabra contra la lista (distancia 1 en palabras de 5 letras o más) y le devuelve la «Ñ» si la perdió. */
 export function corregirNombre(s: string): { texto: string; corregido: boolean } {
   let corregido = false;
-  const palabras = s.toUpperCase().replace(/[^A-ZÁÉÍÓÚÑÜ ]/g, '').split(/\s+/).filter(Boolean).map((w) => {
+  const palabras = s.toUpperCase().replace(/[^A-ZÁÉÍÓÚÑÜ -]/g, '').split(/\s+/).filter(Boolean).map((w) => {
+    if (w.includes('-')) return w; // apellido compuesto («LOPEZ-PENHA»): tal cual
     const k = sinAcentos(w);
     const exacta = FRECUENTES.get(k);
     if (exacta) return exacta;
@@ -54,21 +55,47 @@ export function corregirNombre(s: string): { texto: string; corregido: boolean }
   return { texto: nombrePropio(palabras.join(' ')), corregido };
 }
 
-const ETIQ_NOMBRE = /^(NOMBRES?|NOMBRE\(S\))\b[:\s]*/;
-const ETIQ_APELLIDO = /^(APELLIDOS?)\b[:\s]*/;
+// Etiquetas con las letras que el OCR suele confundir («Apeilido», «N0mbre»)
+const ETIQ_NOMBRE = /^(N[O0]MBRES?|N[O0]MBRE\(S\))\b[:\s]*/;
+const ETIQ_APELLIDO = /^(AP[EI][L1I]{1,2}[I1L]D[O0]S?)\b[:\s]*/;
 const ETIQUETAS = /\b(REPUBLICA|DOMINICANA|JUNTA|CENTRAL|ELECTORAL|CEDULA|IDENTIDAD|FECHA|NACIMIENTO|LUGAR|SEXO|SANGRE|ESTADO|CIVIL|OCUPACION|EXPIRACION|VENCE|NACIONALIDAD|FIRMA)\b/;
 
-/** Valor de una etiqueta: lo que sigue en la misma línea o, si no hay, la línea siguiente. */
-function trasEtiqueta(ls: string[], re: RegExp): string {
-  for (let i = 0; i < ls.length; i++) {
-    const m = ls[i]!.match(re);
-    if (!m) continue;
-    const resto = ls[i]!.slice(m[0].length).trim();
-    if (resto.length >= 2 && !ETIQUETAS.test(resto)) return resto;
-    const sig = ls[i + 1];
-    if (sig && !ETIQUETAS.test(sig) && !ETIQ_NOMBRE.test(sig) && !ETIQ_APELLIDO.test(sig)) return sig;
+// Una línea con forma de nombre: solo letras (y guion: «LOPEZ-PENHA»), de 1 a 4 palabras, que no sea etiqueta ni otro dato
+const NOMBREISH = /^[A-ZÑ]{3,}(?:[ -][A-ZÑ]{2,}){0,3}$/;
+const NO_NOMBRE = /\b(SANTO|DOMINGO|SANTIAGO|CASAD|SOLTER|UNION|DIVORC|VIUD|MEDIC|ESTUDIANTE|INGENIER|DOMINICAN|VIGENCIA|PRESIDENTE)/;
+const comoNombre = (x: string) => NOMBREISH.test(x) && !ETIQUETAS.test(x) && !NO_NOMBRE.test(x);
+
+/** Hasta `n` líneas seguidas con forma de nombre desde `i` (salta hasta 2 líneas de ruido antes, como «A» o «PU ps»). */
+function lineasNombre(ls: string[], i: number, n: number): string {
+  const out: string[] = [];
+  for (let j = i; j < ls.length && out.length < n; j++) {
+    const x = ls[j]!;
+    if (comoNombre(x)) out.push(x);
+    else if (out.length || ETIQUETAS.test(x) || ETIQ_NOMBRE.test(x) || ETIQ_APELLIDO.test(x) || j - i >= 2) break;
   }
-  return '';
+  return out.join(' ');
+}
+
+/**
+ * Nombre y apellidos del frente. Calibrado con cédulas reales (21-nov-2026): la nueva trae «Nombre» y «Apellido» con el
+ * valor debajo (los apellidos en una o dos líneas) y el OCR a veces pierde una de las etiquetas; la anterior no tiene
+ * etiqueta: el nombre va abajo, en dos líneas (nombres y apellidos).
+ */
+function nombresCedula(ls: string[]): { nombre: string; apellido: string; sinEtiqueta: boolean } {
+  const iN = ls.findIndex((x) => ETIQ_NOMBRE.test(x)), iA = ls.findIndex((x) => ETIQ_APELLIDO.test(x));
+  const enLinea = (i: number, re: RegExp) => { const r = ls[i]!.replace(re, '').trim(); return comoNombre(r) ? r : ''; };
+  let nombre = iN >= 0 ? enLinea(iN, ETIQ_NOMBRE) || lineasNombre(ls, iN + 1, 1) : '';
+  // Apellidos: en la línea de la etiqueta o debajo, en una o dos líneas («OZUNA» / «VICENTE»)
+  const enA = iA >= 0 ? enLinea(iA, ETIQ_APELLIDO) : '';
+  let apellido = iA >= 0 ? (enA ? [enA, lineasNombre(ls, iA + 1, 1)].filter(Boolean).join(' ') : lineasNombre(ls, iA + 1, 2)) : '';
+  if (!nombre && iA >= 0) for (let j = iA - 1; j >= Math.max(0, iA - 3); j--) if (comoNombre(ls[j]!)) { nombre = ls[j]!; break; }
+  if (!apellido && nombre && iN >= 0) apellido = lineasNombre(ls, ls.indexOf(nombre, iN) + 1, 2);
+  // Sin etiquetas: la cédula anterior (nombre abajo). Si es un reverso (colegio, residencia, zona MRZ) no hay nombre que tomar
+  const reverso = ls.some((x) => /COLEGIO|REGISTRO DE NAC|RESIDENCIA|MUNICIPIO|PRESIDENTE|<</.test(x));
+  if (iN < 0 && iA < 0 && !reverso) {
+    for (let j = ls.length - 2; j >= 0; j--) if (comoNombre(ls[j]!) && comoNombre(ls[j + 1]!)) return { nombre: ls[j]!, apellido: ls[j + 1]!, sinEtiqueta: true };
+  }
+  return { nombre, apellido, sinEtiqueta: false };
 }
 
 /** Lee el texto del frente de la cédula (OCR completo, y si hace falta el de la zona del número). */
@@ -80,12 +107,14 @@ export function leerTextoCedula(texto: string, textoNumero = '', hoy = new Date(
     l.datos.cedula = c.cedula;
     if (!c.valida) marcar(l, 'cedula', 'El número de cédula no cuadra con el dígito verificador de la JCE: compáralo.');
   } else marcar(l, 'cedula');
-  for (const [campo, re] of [['nombre', ETIQ_NOMBRE], ['apellido', ETIQ_APELLIDO]] as const) {
-    const v = trasEtiqueta(ls, re).replace(/[^A-Z ]/g, '').trim();
+  const nn = nombresCedula(ls);
+  for (const campo of ['nombre', 'apellido'] as const) {
+    const v = nn[campo].replace(/[^A-Z -]/g, '').trim();
     if (v.length < 2) { marcar(l, campo); continue; }
     const r = corregirNombre(v);
     l.datos[campo] = r.texto;
     if (r.corregido) marcar(l, campo, 'Se corrigieron letras del nombre: verifica que esté bien escrito.');
+    if (nn.sinEtiqueta) marcar(l, campo, 'El nombre se tomó de la parte de abajo de la cédula: verifica cuál es el nombre y cuál el apellido.');
   }
   const fechas = buscarFechas(ls.join('\n'));
   const fn = fechas.find((f) => f < hoy.toISOString().slice(0, 10));
