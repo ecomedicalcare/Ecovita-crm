@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, Tooltip } from 'chart.js';
 import type { DatosRs } from '@ecovita/shared';
-import { Icono, REDUCIDO, aplicarTemaChart, chartTxt, nf } from '@/kit';
+import { Icono, REDUCIDO, aplicarTemaChart, chartTxt } from '@/kit';
 import { graficasRs, type GraficaRs } from './graficas';
+import { contador } from './cuenta';
 
 Chart.register(BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
 aplicarTemaChart(Chart as never);
@@ -21,7 +22,7 @@ function Lienzo({ g }: { g: GraficaRs }) {
   return <canvas ref={ref} role="img" aria-label={`${g.titulo}: ${g.filas.map(([k, v]) => `${k} ${v}`).join(', ') || 'sin datos'}`} />;
 }
 
-function Tarjeta({ g, i }: { g: GraficaRs; i: number }) {
+function Tarjeta({ g, i, c }: { g: GraficaRs; i: number; c: ReturnType<typeof contador> }) {
   const [tabla, setTabla] = useState(false);
   const total = g.filas.reduce((s, [, v]) => s + v, 0);
   return (
@@ -31,13 +32,13 @@ function Tarjeta({ g, i }: { g: GraficaRs; i: number }) {
       </figcaption>
       {!g.filas.length ? <div className="rs-chart__vacio">Sin datos suficientes para esta gráfica</div>
         : tabla ? <table className="rs-chart__tabla"><thead><tr><th scope="col">Dato</th><th scope="col">Personas</th><th scope="col">%</th></tr></thead>
-          <tbody>{g.filas.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{nf(v)}</td><td>{total ? Math.round((v * 1000) / total) / 10 : 0}%</td></tr>)}</tbody></table>
+          <tbody>{g.filas.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{c.txt(v)}</td><td>{c.oculto(v) ? '—' : `${total ? Math.round((v * 1000) / total) / 10 : 0}%`}</td></tr>)}</tbody></table>
           : <div className="rs-chart__box"><Lienzo g={g} /></div>}
     </figure>
   );
 }
 
 export function GraficasRs({ d }: { d: DatosRs }) {
-  const gs = useMemo(() => graficasRs(d), [d]);
-  return <div className="rs-charts">{gs.map((g, i) => <Tarjeta key={g.id + d.total} g={g} i={i} />)}</div>;
+  const gs = useMemo(() => graficasRs(d), [d]), c = contador(d);
+  return <div className="rs-charts">{gs.map((g, i) => <Tarjeta key={g.id + d.total} g={g} i={i} c={c} />)}</div>;
 }

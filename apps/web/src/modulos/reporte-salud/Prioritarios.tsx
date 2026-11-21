@@ -11,7 +11,7 @@ import { rutas } from './api';
 const NIVEL = { urgente: ['Urgente', 'danger', 'siren', '#dc2626'], seguimiento: ['Seguimiento', 'warn', 'search-check', '#d97706'] } as const;
 const MAX = 24;
 
-export function PrioritariosRs({ lista, verEval }: { lista: PrioritarioRs[]; verEval: boolean }) {
+export function PrioritariosRs({ lista, verEval, ocultos = 0 }: { lista: PrioritarioRs[]; verEval: boolean; ocultos?: number }) {
   const [nivel, setNivel] = useState<'' | 'urgente' | 'seguimiento'>('');
   const [todos, setTodos] = useState(false);
   const urg = lista.filter((p) => p.nivel === 'urgente').length;
@@ -40,6 +40,7 @@ export function PrioritariosRs({ lista, verEval }: { lista: PrioritarioRs[]; ver
             </article>);
         })}
       </div>
+      {ocultos > 0 && <p className="ck-hint rs-ocultos"><Icono n="shield-check" /> Y {nf(ocultos)} persona(s) más en seguimiento que no autorizaron que la empresa las identifique: cuentan en los totales, sin nombre.</p>}
       {vis.length > MAX && <button type="button" className="ck-btn ck-btn--ghost rs-mas" onClick={() => setTodos(!todos)}>
         <Icono n={todos ? 'chevron-up' : 'chevron-down'} /> {todos ? 'Ver menos' : `Ver los ${nf(vis.length)}`}</button>}
     </>

@@ -43,7 +43,7 @@ export function ListadoRs({ f, d, clas, setClas, verEval }: { f: FiltrosRs; d: D
             <span role="columnheader">Paciente</span><span role="columnheader">Empresa</span><span role="columnheader">Diagnóstico principal</span>
             <span role="columnheader">Hábitos</span><span role="columnheader">Estudios</span><span role="columnheader">Clasificación</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
           </div>
-          {p.items.map((x, i) => <Fila key={x.id} x={x} i={i} verEval={verEval} abrir={() => nav(rutas.evaluacion(x.id))} />)}
+          {p.items.map((x, i) => <Fila key={x.id} x={x} i={i} verEval={verEval && (d.modo !== 'empresa' || x.identificable)} abrir={() => (d.modo !== 'empresa' || x.identificable) && nav(rutas.evaluacion(x.id))} />)}
         </div></div>
       )}
       {p && p.total > 0 && <Paginacion pagina={p.page} paginas={p.pages} total={p.total} desde={p.desde_n} hasta={p.hasta_n} onIr={setPage} />}

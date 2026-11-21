@@ -31,7 +31,7 @@ const COLS = [
   "coalesce(nullif(emp.nombre_comercial, ''), emp.nombre) AS empresa", 'e.estado', `to_char(${FECHA}, 'YYYY-MM-DD') AS fecha`,
   ...ENFERMEDADES_RS.map(([k]) => `e.${k}`), 'e.sv_presion_sistolica', 'e.sv_presion_diastolica', 'e.sv_imc', 'e.medicamentos_actuales',
   'e.epi_tabaquismo', 'e.epi_tabaquismo_desc', 'e.epi_alcoholismo', 'e.epi_alcoholismo_desc', 'e.epi_drogas', 'e.epi_drogas_desc', 'e.epi_actividad_fisica',
-  ...EST.flatMap((k) => [`e.est_${k}`, `e.est_${k}_resultado`]), ...TOX, 'e.est_tox_panel5_resultado', 'e.pruebas', 'e.diagnosticos', 'e.post', 'e.aptitud',
+  ...EST.flatMap((k) => [`e.est_${k}`, `e.est_${k}_resultado`]), ...TOX, 'e.est_tox_panel5_resultado', 'e.pruebas', 'e.diagnosticos', 'e.post', 'e.aptitud', 'e.aut_estudios', 'e.aut_aptitud', 'e.aut_no_autoriza',
 ].join(', ');
 
 const s = (v: unknown) => (v == null ? '' : String(v));
@@ -64,6 +64,7 @@ function aEval(r: Fila): EvalRs {
     actividad: s(r.epi_actividad_fisica), estudios,
     diagnosticos: dx.map((d) => ({ codigo: s(d.codigo), nombre: s(d.nombre) })).filter((d) => d.codigo || d.nombre),
     recomendados: Array.isArray(post.estudios) ? (post.estudios as unknown[]).map(s).filter(Boolean) : [], aptitud: r.aptitud ? s(r.aptitud) : null,
+    aut: { estudios: r.aut_estudios === true, aptitud: r.aut_aptitud === true, no: r.aut_no_autoriza === true },
   };
 }
 

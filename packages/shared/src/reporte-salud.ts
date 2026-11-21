@@ -1,4 +1,5 @@
 import type { ClasifEval } from './evaluaciones.js';
+import { UMBRALES_RS0, type UmbralesRs } from './reporte-salud-cfg.js';
 
 /**
  * Reporte de salud · salud ocupacional (reporte-salud-1). Reglas de includes/reporte-salud-logica.php del CRM, una sola
@@ -13,8 +14,10 @@ export interface FiltrosRs {
   estado: EstadoRs;
   /** Auditoría: todas las evaluaciones del período en vez de una por persona. */
   todas: boolean;
+  /** «interno» (todo) o «empresa» (anonimizado según la autorización de cada paciente, M1). */
+  modo: 'interno' | 'empresa';
 }
-export const FILTROS_RS0: FiltrosRs = { empresa: 0, desde: '', hasta: '', sexo: '', edad_desde: 0, edad_hasta: 0, estado: 'finalizado', todas: false };
+export const FILTROS_RS0: FiltrosRs = { empresa: 0, desde: '', hasta: '', sexo: '', edad_desde: 0, edad_hasta: 0, estado: 'finalizado', todas: false, modo: 'interno' };
 
 /** Lo que la API lee de cada evaluación (solo las columnas que el reporte usa). */
 export interface EvalRs {
@@ -24,6 +27,8 @@ export interface EvalRs {
   habitos: Record<'tabaco' | 'alcohol' | 'drogas', { si: boolean; detalle: string }>; actividad: string;
   estudios: Record<string, { pedido: boolean; resultado: string }>;
   diagnosticos: { codigo: string; nombre: string }[]; recomendados: string[]; aptitud: string | null;
+  /** Autorización del paciente para la empresa (aut_estudios, aut_aptitud, aut_no_autoriza). */
+  aut: { estudios: boolean; aptitud: boolean; no: boolean };
 }
 
 export const CLASIF_RS: Record<ClasifEval, { t: string; plural: string; tono: 'ok' | 'danger' | 'info' | 'warn'; ico: string; color: string }> = {
@@ -43,9 +48,11 @@ export const ENFERMEDADES_RS: [string, string][] = [
 const SIN_MED = ['ninguno', 'ningún', 'no', 'negado', 'n/a', 'na', 'ninguna'];
 export const conTratamiento = (t: string) => { const x = t.trim().toLowerCase(); return x !== '' && !SIN_MED.includes(x); };
 
-/** Regla del CRM: PA ≥ 160/100 o IMC ≥ 35 → referido; sin antecedentes → sano; con medicamentos → tratado; si no, enfermo sin tratamiento. */
-export function clasificarRs(e: Pick<EvalRs, 'ant' | 'pas' | 'pad' | 'imc' | 'medicamentos'>): ClasifEval {
-  if ((e.pas ?? 0) >= 160 || (e.pad ?? 0) >= 100 || (e.imc ?? 0) >= 35) return 'referido';
+/** ¿Requiere especialista? (PA ≥ 160/100 o IMC ≥ 35 de fábrica; configurable, M2). */
+export const esReferidoRs = (e: Pick<EvalRs, 'pas' | 'pad' | 'imc'>, u: UmbralesRs = UMBRALES_RS0) => (e.pas ?? 0) >= u.pa_sis || (e.pad ?? 0) >= u.pa_dia || (e.imc ?? 0) >= u.imc;
+/** Regla del CRM: requiere especialista → referido; sin antecedentes → sano; con medicamentos → tratado; si no, enfermo sin tratamiento. */
+export function clasificarRs(e: Pick<EvalRs, 'ant' | 'pas' | 'pad' | 'imc' | 'medicamentos'>, u: UmbralesRs = UMBRALES_RS0): ClasifEval {
+  if (esReferidoRs(e, u)) return 'referido';
   if (!ENFERMEDADES_RS.some(([k]) => e.ant[k])) return 'sano';
   return conTratamiento(e.medicamentos) ? 'tratado' : 'enfermo_sin_tratamiento';
 }
@@ -67,14 +74,14 @@ export function categoriaPresion(s: number | null, d: number | null): (typeof CA
   return a >= 180 || b >= 110 ? 'Crisis hipertensiva' : a >= 140 || b >= 90 ? 'HTA Etapa 2' : a >= 130 || b >= 80 ? 'HTA Etapa 1' : a >= 120 ? 'Elevada' : 'Normal';
 }
 
-/** Índice de salud empresarial (0–100) con su escala. Pesos aprobados: 100/75/45/15. */
-export const PESOS_INDICE: Record<ClasifEval, number> = { sano: 100, tratado: 75, referido: 45, enfermo_sin_tratamiento: 15 };
+/** Índice de salud empresarial (0–100) con su escala. Pesos aprobados: 100/75/45/15 (configurables, M2). */
+export const PESOS_INDICE: Record<ClasifEval, number> = UMBRALES_RS0.pesos;
 export const ESCALA_INDICE: [number, string, string, string][] = [ // [desde, nivel, rango, color]
   [95, 'Excelente', '95–100', '#16a34a'], [80, 'Muy bueno', '80–94', '#65a30d'], [70, 'Bueno', '70–79', '#0891b2'], [60, 'Regular', '60–69', '#d97706'], [0, 'Crítico', '0–59', '#dc2626'],
 ];
-export function indiceSalud(kpi: Record<ClasifEval, number>, total: number): { valor: number; nivel: string; color: string } | null {
+export function indiceSalud(kpi: Record<ClasifEval, number>, total: number, pesos: Record<ClasifEval, number> = PESOS_INDICE): { valor: number; nivel: string; color: string } | null {
   if (!total) return null;
-  const valor = Math.round((ORDEN_CLASIF.reduce((s, k) => s + kpi[k] * PESOS_INDICE[k], 0) / total) * 10) / 10;
+  const valor = Math.round((ORDEN_CLASIF.reduce((s, k) => s + kpi[k] * pesos[k], 0) / total) * 10) / 10;
   const [, nivel, , color] = ESCALA_INDICE.find(([d]) => valor >= d)!;
   return { valor, nivel, color };
 }

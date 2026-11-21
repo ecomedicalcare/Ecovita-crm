@@ -42,3 +42,5 @@ export * from './lector-cedula-datos.js';
 export * from './reporte-salud.js';
 export * from './reporte-salud-calc.js';
 export * from './empresas.js';
+export * from './reporte-salud-cfg.js';
+export * from './reporte-salud-empresa.js';

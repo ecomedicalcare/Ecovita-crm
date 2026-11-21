@@ -180,5 +180,11 @@ export const MIGRACIONES: MigracionSql[] = [
     "nombre": "030-empresas-papelera",
     "sha": "540250c36d48ef08",
     "sql": "-- 030 · Empresas (empresas-1): el motivo con que se mueve una empresa a la papelera (el CRM lo dejaba solo en la bitácora).\n-- Idempotente; no toca datos.\nALTER TABLE ocupacional.empresas ADD COLUMN IF NOT EXISTS motivo_borrado text;\n"
+  },
+  {
+    "version": "031",
+    "nombre": "031-reportes-salud",
+    "sha": "eecef7d3f46e33ac",
+    "sql": "-- 031 · Reporte de salud (reporte-salud-2): reportes EMITIDOS. Al emitir se guarda qué se reportó (filtros y modo), un\n-- resumen (evaluados, índice, clasificación), las recomendaciones que el médico revisó o editó (M5), el médico que firma\n-- (M6) y el token del QR de verificación pública. No existe en el CRM PHP. El PDF no se guarda: se vuelve a armar con lo\n-- guardado. Idempotente; no toca datos.\nCREATE TABLE IF NOT EXISTS ocupacional.reportes_salud (\n  id               bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  codigo           text NOT NULL UNIQUE,\n  empresa_id       bigint REFERENCES ocupacional.empresas(id) ON DELETE SET NULL,\n  modo             text NOT NULL DEFAULT 'empresa' CHECK (modo IN ('interno', 'empresa')),\n  filtros          jsonb NOT NULL,\n  resumen          jsonb NOT NULL,\n  recomendaciones  jsonb NOT NULL DEFAULT '[]'::jsonb,\n  medico_id        bigint REFERENCES clinico.medicos(id) ON DELETE SET NULL,\n  qr_token         text NOT NULL UNIQUE,\n  emitido_por      bigint,\n  emitido_en       timestamptz NOT NULL DEFAULT now(),\n  anulado_en       timestamptz,\n  anulado_por      bigint,\n  motivo_anulacion text,\n  deleted_at       timestamptz\n);\nCREATE INDEX IF NOT EXISTS reportes_salud_empresa_idx ON ocupacional.reportes_salud (empresa_id, emitido_en DESC) WHERE deleted_at IS NULL;\n"
   }
 ];

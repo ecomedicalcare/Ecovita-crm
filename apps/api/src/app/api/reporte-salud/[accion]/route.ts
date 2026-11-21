@@ -2,6 +2,8 @@ import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { datosRs, filtrosDe, listaRs, opcionesRs, pdfRs } from '@/modulos/reporte-salud/servicio';
+import { guardarUmbralesRs } from '@/modulos/reporte-salud/umbrales';
+import { anularRs, emitidoRs, emitidosRs, emitirRs } from '@/modulos/reporte-salud/emision';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -16,7 +18,25 @@ export const GET = conAuth<{ accion: string }>('puede_ver_reporte_salud', async 
     opciones: () => opcionesRs(q),
     datos: () => datosRs(f),
     lista: () => listaRs(f, sp),
-    pdf: () => pdfRs(q, f, peticionDe(req)),
+    pdf: async () => {
+      const em = Number(sp.get('emitido')) || 0;
+      if (!em) return pdfRs(q, f, peticionDe(req));
+      const e = await emitidoRs(em);
+      return pdfRs(q, e.filtros, peticionDe(req), e);
+    },
+    emitidos: () => emitidosRs(Number(sp.get('empresa')) || 0),
+  };
+  if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await r[accion](), SIN_CACHE);
+});
+
+/** POST /api/reporte-salud/:accion — umbrales (M2). Las demás acciones de escritura se agregan aquí (emitir, enviar). */
+export const POST = conAuth<{ accion: string }>('puede_ver_reporte_salud', async (req, ctx, { accion }) => {
+  const q = { uid: ctx.usuarioId, claims: ctx.claims }, cuerpo = await req.json().catch(() => ({}));
+  const r: Record<string, () => Promise<unknown>> = {
+    umbrales: () => guardarUmbralesRs(q, cuerpo, peticionDe(req)),
+    emitir: () => emitirRs(q, cuerpo as Record<string, unknown>, peticionDe(req)),
+    anular: () => anularRs(q, cuerpo as Record<string, unknown>, peticionDe(req)),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);

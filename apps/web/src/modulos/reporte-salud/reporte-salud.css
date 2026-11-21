@@ -99,3 +99,14 @@
 .rs-diag { overflow-wrap: anywhere; } .rs-habs { display: inline-flex; gap: .25rem; } .rs-hab { color: #d97706; } .rs-ok { color: #16a34a; }
 .rs-tags { display: flex; flex-wrap: wrap; gap: .25rem; }
 @media (prefers-reduced-motion: reduce) { .rs-chart, .rs-prio, .rs-fil__mas.is-open { animation: none; } .rs-bars__bar i { transition: none; } }
+
+/* reporte-salud-2: modo del reporte, umbrales y prioritarios ocultos */
+.rs-modo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+.rs-modo .ck-hint { display: flex; align-items: flex-start; gap: .35rem; margin: 0; flex: 1 1 18rem; min-width: 0; }
+.rs-umb__g { margin: 0; padding: 0; border: 0; min-width: 0; }
+.rs-umb__g legend { padding: 0 0 .45rem; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted); }
+.rs-umb__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .7rem; }
+.rs-umb__grid .ck-field { margin: 0; min-width: 0; } .rs-umb__grid .ck-input { width: 100%; }
+.rs-ocultos { display: flex; gap: .4rem; align-items: flex-start; margin: .6rem 0 0; }
+.rs-rec__editar { margin-top: .5rem; }
+@media (max-width: 420px) { .rs-modo .ck-alt { display: flex; width: 100%; } .rs-modo .ck-alt button { flex: 1 1 0; justify-content: center; } }
