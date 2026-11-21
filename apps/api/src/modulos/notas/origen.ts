@@ -24,8 +24,8 @@ export async function origenNota(origen: OrigenNota, id: number): Promise<Origen
   return { origen, id: Number(r.id), codigo: s(r.codigo), estado: s(r.estado), fecha: s(r.f), historia_id: nn(r.hid),
     paciente: { id: Number(r.pid), nombre: s(r.pn), edad: edadTexto((r.pfn as string) ?? null, null), sexo: s(r.ps), documento: s(r.pdoc) } };
 }
-/** ¿Se pueden crear notas? La evaluación debe estar finalizada; la consulta, no anulada. */
-export const origenAbierto = (o: OrigenNotaInfo) => (o.origen === 'evaluacion' ? o.estado === 'finalizado' : o.estado !== 'anulada');
+/** ¿Se pueden crear notas? La evaluación debe estar finalizada; la consulta, cerrada (firmada). */
+export const origenAbierto = (o: OrigenNotaInfo) => (o.origen === 'evaluacion' ? o.estado === 'finalizado' : o.estado === 'cerrada');
 
 /** Médicos activos que pueden firmar (neListaMedicos), con firma y sello. */
 export async function medicosNota(): Promise<MedicoNota[]> {

@@ -15,7 +15,7 @@ const COLOR_EVOL = { ok: '#059669', info: '#0284c7', danger: '#dc2626' } as cons
 export function Nota({ n }: { n: NotaLinea }) {
   const ev = EVOL[n.evolucion], st = NOTA_EST[n.estado] ?? [n.estado, 'warn'];
   return (
-    <a className="em-nota" href={crm.notas(n.evaluacion_id, n.id)} target="_blank" rel="noopener">
+    <a className="em-nota" href={crm.notas(n.evaluacion_id, n.id)}>
       <span className="em-nota__pt" style={{ ['--k' as string]: ev ? COLOR_EVOL[ev[1]] : '#94a3b8' }} />
       <span className="em-nota__t"><b>{n.codigo || 'Nota'}</b> <small>{fecha(n.fecha)}{n.medico ? ` · ${drTxt(n.medico, n.medico_sexo)}` : ''}</small>
         {n.analisis && <em>{n.analisis}</em>}</span>
@@ -56,7 +56,7 @@ export function Actual({ e, reciente, volver }: { e: EvalLinea; reciente: EvalLi
       {e.notas.length > 0 && <div className="em-hi__notas">
         <h4 className="em-hi__h"><Icono n="notebook-pen" /> Notas de evolución · {nf(e.notas.length)}</h4>
         {e.notas.slice(0, 4).map((n) => <Nota key={n.id} n={n} />)}
-        {e.notas.length > 4 && <a className="em-hi__mas" href={crm.notas(e.id)} target="_blank" rel="noopener">Ver las {nf(e.notas.length)} notas <Icono n="arrow-right" /></a>}
+        {e.notas.length > 4 && <a className="em-hi__mas" href={crm.notas(e.id)}>Ver las {nf(e.notas.length)} notas <Icono n="arrow-right" /></a>}
       </div>}
     </div>
   );
@@ -69,7 +69,7 @@ export function Pie({ e, cons, crear }: { e: EvalLinea; cons: string | null; cre
     <Link className="ck-btn ck-btn--primary" to={crm.ver(e.id)}><Icono n="eye" /> Abrir</Link>
     {crear && e.estado !== 'anulado' && <Link className="ck-btn ck-btn--ghost" to={crm.editar(e.id)}><Icono n="pencil" /> Editar</Link>}
     {fin && <button type="button" className="ck-btn ck-btn--ghost" onClick={(ev) => menuPdf(ev.currentTarget, e.id)}><Icono n="file-text" /> PDF</button>}
-    {fin && <a className="ck-btn ck-btn--ghost" href={crm.notas(e.id)} target="_blank" rel="noopener"><Icono n="notebook-pen" /> {e.notas.length ? 'Notas' : 'Nota de evolución'}</a>}
+    {fin && <a className="ck-btn ck-btn--ghost" href={crm.notas(e.id)}><Icono n="notebook-pen" /> {e.notas.length ? 'Notas' : 'Nota de evolución'}</a>}
     {fin && cons && <Link className="ck-btn ck-btn--ghost" to={cons}><Icono n="clipboard-list" /> Consentimiento</Link>}
   </>;
 }

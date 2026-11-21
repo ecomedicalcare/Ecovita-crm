@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { ESTADOS_NOTA, EVOLUCIONES, VITALES, type NotaFila, type OpcionesNotas } from '@ecovita/shared';
 import { Boton, Icono, Panel, fecha } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -14,9 +15,9 @@ export function VistaRapida({ nota, op, cerrar, listo }: { nota: NotaFila | null
   const k = nota ? `/api/notas/detalle?id=${nota.id}` : '';
   const { datos: d, error } = useConsulta(k, () => api.detalle(nota!.id), { activa: !!nota });
   const n = d?.fila ?? nota, est = n ? ESTADOS_NOTA[n.estado] : null, ev = n?.evolucion ? EVOLUCIONES[n.evolucion] : null;
-  const hecho = () => { listo(); cerrar(); };
+  const hecho = () => { listo(); cerrar(); }, nav = useNavigate();
   const pie = n && <>
-    <Boton variante="primary" icono={n.estado === 'borrador' && op.perm.crear ? 'pencil' : 'eye'} onClick={() => api.abrir(api.crm.nota(n))}>{n.estado === 'borrador' && op.perm.crear ? 'Continuar' : 'Abrir la nota'}</Boton>
+    <Boton variante="primary" icono={n.estado === 'borrador' && op.perm.crear ? 'pencil' : 'eye'} onClick={() => nav(api.rutasNotas.nota(n.id))}>{n.estado === 'borrador' && op.perm.crear ? 'Continuar' : 'Abrir la nota'}</Boton>
     {n.estado !== 'borrador' && <Boton variante="ghost" icono="file-text" onClick={() => api.abrir(api.crm.pdf(n.id))}>PDF</Boton>}
     {op.perm.eliminar && n.estado === 'finalizado' && <Boton variante="ghost" icono="ban" onClick={() => void anular(n).then((ok) => ok && hecho())}>Anular</Boton>}
     {op.perm.eliminar && <Boton variante="danger-ghost" icono="trash-2" onClick={() => void eliminar([n.id], n.codigo).then((ok) => ok && hecho())}>Papelera</Boton>}
@@ -44,7 +45,7 @@ export function VistaRapida({ nota, op, cerrar, listo }: { nota: NotaFila | null
           <section className="nt-rap__b"><h4>Médico firmante</h4>{d.fila.medico
             ? <p><b>{d.fila.medico.sexo === 'F' ? 'Dra.' : 'Dr.'} {d.fila.medico.nombre}</b><br /><small>{[d.fila.medico.especialidad, d.exequatur && `Exequátur ${d.exequatur}`, d.fila.medico.cmd && `CMD ${d.fila.medico.cmd}`].filter(Boolean).join(' · ')}</small></p>
             : <p className="ck-muted">Sin médico firmante{d.fila.redacto ? ` · Redactó: ${d.fila.redacto}` : ''}</p>}</section>
-          {d.fila.estudios > 0 && <p className="ck-hint"><Icono n="paperclip" /> {d.fila.estudios} estudio(s) de la evaluación: se ven al abrir la nota.</p>}
+          {d.fila.estudios > 0 && <p className="ck-hint"><Icono n="paperclip" /> {d.fila.estudios} estudio(s): se ven en <a href={api.rutasNotas.episodio(d.fila)}>el episodio</a>.</p>}
         </div>)}
     </Panel>
   );

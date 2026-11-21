@@ -30,14 +30,14 @@ export async function enviar<T = { ok: boolean; msg: string; n?: number }>(accio
 }
 export const refrescar = () => { invalidar(`${B}lista`); invalidar(`${B}stats`); invalidar(CLAVE_OPC); };
 
-/**
- * Lo que llega en notas-2 y notas-3 (formulario, episodio, PDF y ZIP): mientras tanto se abre en el CRM, en otra
- * pestaña, como hicieron los demás módulos durante su migración. La vista rápida, la lista y sus acciones ya son de Ecognia.
- */
+/** Rutas de Ecognia del módulo (notas-2). */
+export const rutasNotas = {
+  nota: (id: number) => `/notas-evolucion/${id}`,
+  episodio: (n: Pick<NotaFila, 'origen' | 'evaluacion_id' | 'consulta_id'>) => `/notas-evolucion/${n.origen}/${(n.origen === 'consulta' ? n.consulta_id : n.evaluacion_id) ?? 0}`,
+  nueva: (origen: 'evaluacion' | 'consulta', id: number) => `/notas-evolucion/nueva?${origen}=${id}`,
+};
+/** Lo que llega en notas-3 (PDF y ZIP): mientras tanto se abre en el CRM, en otra pestaña. */
 export const crm = {
-  nota: (n: Pick<NotaFila, 'id' | 'evaluacion_id'>) => urlCrm(`nota-evolucion.php?evaluacion_id=${n.evaluacion_id ?? 0}&id=${n.id}`)!,
-  evaluacion: (evalId: number) => urlCrm(`nota-evolucion.php?evaluacion_id=${evalId}`)!,
-  nueva: (evalId: number) => urlCrm(`nota-evolucion.php?evaluacion_id=${evalId}&nueva=1`)!,
   pdf: (id: number, bajar = false) => urlCrm(`nota-evolucion-pdf.php?id=${id}${bajar ? '&download=1' : ''}`)!,
   zip: (ids?: number[]) => urlCrm(`nota-evolucion-zip.php?${ids ? `modo=seleccion&ids=${ids.join(',')}` : 'modo=todo'}`)!,
 };

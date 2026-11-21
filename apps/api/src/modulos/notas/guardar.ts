@@ -43,7 +43,7 @@ export async function guardarNota(q: Quien, g: GuardarNota, p: Peticion) {
     await uno(`UPDATE clinico.notas_evolucion SET ${sets}, actualizado_en = now() WHERE id = :id RETURNING id`, { ...v, id });
     return { id, codigo: n.codigo, guardado: new Date().toISOString(), msg: 'Borrador guardado.' };
   }
-  if (!origenAbierto(o)) throw err(origen === 'evaluacion' ? 'La evaluación debe estar finalizada para agregarle notas.' : 'La consulta está anulada.', 409, 'origen');
+  if (!origenAbierto(o)) throw err(origen === 'evaluacion' ? 'La evaluación debe estar finalizada para agregarle notas.' : 'La consulta debe estar cerrada para agregarle notas.', 409, 'origen');
   const r = await tx(async (c) => {
     const codigo = await siguienteCodigo(c, origen, o.id, o.codigo);
     return uno<{ id: number; codigo: string }>(`INSERT INTO clinico.notas_evolucion (origen, evaluacion_id, consulta_id, paciente_id, medico_usuario_id, creado_por, codigo, estado, creado_en,
