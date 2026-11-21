@@ -79,3 +79,22 @@ tarjetas de cifras: son parte de la línea gráfica.
 
 **Nuevo hallazgo para la próxima ronda (sin aplicar):** en celular, la línea pequeña del encabezado («DOCUMENTOS
 MÉDICOS») pasa por debajo de los botones de la barra; propuesta: recortarla con «…» en su espacio (no se quita).
+
+## Contenedores unificados, PACS y Personalizar (pedido de Carlos, 21-nov-2026) — aprobado por Carlos
+- **Tabla de todo el CRM** (`kit/estilos/12-contenedores.css`): `.ck-lista` + `.ck-filas` con el aspecto de la tabla del
+  CRM anterior (`.ck-tablecard`): barra de herramientas arriba, encabezado en banda, filas a todo el ancho con línea
+  divisoria y paginación abajo, en una sola tarjeta. En pantallas angostas sigue pasando a tarjetas.
+- **Efecto hondo** (`--ck-hondo-bg`, `--ck-hondo-sh`, `--ck-hondo-bd`): selectores tipo «Por paciente | Por estudio»
+  (`Alternar`), `Segmentado`, pestañas (`PestanasGoo`), contenedores de filtros (`.ck-card[role=search]`, `.ck-filters`) y
+  la paginación. Los campos de adentro quedan encima (fondo de tarjeta).
+- **PACS:** «Urgentes» sale de «Más filtros» y va antes del botón de filtro, con el estilo del CRM (`.px-switch`); el botón
+  «Más filtros» queda solo con el ícono de filtro y el número de filtros puestos.
+- **Personalizar:** el panel ya no se desplaza entero (`overflow: clip`): se veían ocultos la cabecera y Claro/Oscuro y
+  sobraba espacio bajo «Restablecer». Opciones de la misma altura e insignia «Predeterminada» dentro de la tarjeta.
+- **Corriente de fondo:** una regla vieja de `index.css` (`html, body { background }`, fuera de las capas) tapaba la
+  corriente y la aurora del marco; ahora solo aplica sin el marco nuevo.
+- **Header:** punto con halo y destello suave antes del título del área (el de `.header-page-breadcrumb` del CRM).
+- **Ajustes de Carlos al aprobar:** el punto del título con margen respecto al botón del menú; la burbuja de la cuenta
+  despegada del borde inferior del sidebar (10 px) y del borde derecho del header (8 px); la corriente de fondo en modo
+  claro más tenue (en oscuro queda igual). Colores de la corriente (paleta «Cielo»): azul cielo rgba(125,185,250),
+  aguamarina rgba(0,170,180), azul lavanda rgba(170,200,255) y una banda diagonal azul rgba(90,160,255).

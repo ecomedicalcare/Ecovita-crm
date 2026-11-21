@@ -1,0 +1,93 @@
+/* ── Contenedores unificados (pedido de Carlos, 21-nov-2026) ──────────────────────────────────────
+   1) Efecto «hondo»: los contenedores de filtros, pestañas, paginación y los selectores tipo «Por paciente | Por estudio»
+      se ven ligeramente hundidos por dentro (sombra interior + un tono más bajo que la tarjeta). Los campos y botones que
+      van dentro quedan «encima» (fondo de tarjeta). Un solo token para todo el CRM: --ck-hondo-bg / --ck-hondo-sh.
+   2) Tabla: .ck-lista + .ck-filas toman el aspecto de la tabla del CRM anterior (.ck-tablecard de crm-kit.css):
+      barra de herramientas arriba, encabezado en banda, filas a todo el ancho separadas por una línea y la paginación
+      abajo, todo dentro de una sola tarjeta con la tonalidad del CRM. Cuando no cabe, sigue pasando a tarjetas.
+   Este archivo va al final del kit: sus reglas mandan sobre las de cada pieza. */
+:root {
+  --ck-hondo-bg: color-mix(in srgb, #e2e8f0 55%, #f8fafc);
+  --ck-hondo-sh: inset 0 2px 6px rgba(15, 23, 42, .09), inset 0 1px 2px rgba(15, 23, 42, .07);
+  --ck-hondo-bd: color-mix(in srgb, #cbd5e1 70%, transparent);
+}
+[data-theme="dark"] {
+  --ck-hondo-bg: color-mix(in srgb, #0b1324 70%, #0f172a);
+  --ck-hondo-sh: inset 0 2px 8px rgba(0, 0, 0, .5), inset 0 1px 2px rgba(0, 0, 0, .4);
+  --ck-hondo-bd: rgba(148, 163, 184, .14);
+}
+
+/* ── 1 · Hondo ─────────────────────────────────────────────────────────────────────────────── */
+.ck-alt, .ck-seg, .ck-pager__nav, .ck-filters, .ck-card[role="search"],
+html[data-shell="v2"] :is(.ck-goo, .ck-card[role="search"], .ck-filters) {
+  background: var(--ck-hondo-bg);
+  border-color: var(--ck-hondo-bd);
+  box-shadow: var(--ck-hondo-sh);
+}
+html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
+  background: color-mix(in srgb, var(--ck-hondo-bg) 86%, transparent);
+}
+/* lo que va dentro de un contenedor hondo queda encima */
+:is(.ck-card[role="search"], .ck-filters) :is(.ck-input, .ck-select, .ck-textarea),
+:is(.ck-card[role="search"], .ck-filters) .ck-search .ck-input { background: var(--ck-card); }
+.ck-card[role="search"] :is(.ck-input, .ck-select):focus { background: var(--ck-card); }
+.ck-pager__nav .ck-pg:not(.is-active):not(:disabled):not(.ck-pg--gap) { color: var(--ck-text); }
+
+/* ── 2 · Tabla con el aspecto del CRM (ck-tablecard) ─────────────────────────────────────────── */
+.ck-lista { padding: 0; gap: 0; overflow: hidden; border-radius: 22px; container: cklista / inline-size; }
+.ck-lista > .ck-lista__tools {
+  min-height: 0; padding: .8rem 1.15rem; border-bottom: 1px solid var(--ck-line);
+  background: linear-gradient(180deg, var(--ck-soft), transparent);
+}
+.ck-lista > .ck-empty, .ck-lista > .eco-esqueleto { margin: 1rem; }
+.ck-filas-cont { overflow-x: auto; scrollbar-width: none; }
+.ck-filas-cont::-webkit-scrollbar { display: none; }
+.ck-filas { gap: 0; }
+.ck-fila {
+  border-radius: 0; border: 0; border-bottom: 1px solid var(--ck-line); background: transparent;
+  padding: .75rem 1.15rem; gap: .85rem;
+}
+.ck-fila:not(.is-cab)::before { left: 0; top: 24%; bottom: 24%; width: 3px; border-radius: 0 3px 3px 0; }
+.ck-fila.is-cab {
+  padding-block: .7rem; background: var(--ck-soft);
+  border-bottom: 1px solid var(--ck-line); font-size: .66rem; letter-spacing: .07em; font-weight: 800;
+}
+.ck-filas > .ck-fila:last-child { border-bottom: 0; }
+.ck-fila.is-sel { border-color: var(--ck-line); background: color-mix(in srgb, var(--ck-acc) 9%, transparent); }
+@media (hover: hover) {
+  .ck-fila:not(.is-cab):hover { transform: none; box-shadow: none; border-color: var(--ck-line); background: rgba(100, 116, 139, .07); }
+}
+.ck-lista > .ck-pager {
+  border: 0; border-radius: 0; border-top: 1px solid var(--ck-line);
+  background: linear-gradient(0deg, var(--ck-soft), transparent); padding: .85rem 1.15rem;
+}
+/* Tarjetas cuando la lista no cabe en su ancho: separadas y con aire dentro de la tarjeta grande */
+@container ckfilas (max-width: 56rem) {
+  .ck-filas { padding: .7rem; gap: .6rem; }
+  .ck-fila.is-cab { border-radius: 12px; border: 1px solid var(--ck-line); }
+  .ck-fila:not(.is-cab) { border-radius: 16px; border: 1px solid var(--ck-line); background: var(--ck-card); }
+  .ck-fila:not(.is-cab)::before { top: 18%; bottom: 18%; border-radius: 3px; }
+  .ck-filas > .ck-fila:last-child { border-bottom: 1px solid var(--ck-line); }
+}
+@media print { .ck-lista { overflow: visible; } }
+
+/* ── 3 · Punto del título del header (el de .header-page-breadcrumb del CRM) con un destello suave ─────────────── */
+.header-page-dot { position: relative; display: inline-block; width: 7px; height: 7px; margin: 0 .6rem .12em .55rem; vertical-align: middle; border-radius: 50%;
+  background: var(--hdr-acc, var(--eco-acc, #1a66d6)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hdr-acc, var(--eco-acc, #1a66d6)) 18%, transparent); }
+[data-theme="dark"] .header-page-dot { background: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .2); }
+.header-page-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: hdrPunto 2.8s ease-out infinite; }
+@keyframes hdrPunto { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(3.2); opacity: 0; } }
+html[data-motion="off"] .header-page-dot::after { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .header-page-dot::after { animation: none; opacity: 0; } }
+
+/* ── 4 · Espacio de la cuenta: la burbuja no toca el borde del sidebar ni el del header ───────────────────────────── */
+.crm-sidebar .eco-cuenta-fila { margin: 8px 0 10px; }
+.crm-sidebar.collapsed:not(.open) .eco-cuenta-fila { padding: 6px 0; }
+.crm-header-actions .eco-cuenta-btn { margin-right: 8px; }
+
+/* ── 5 · Corriente de fondo en modo claro: más tenue y limpia (en oscuro se queda igual) ─────────────────────────
+   Paleta «Cielo»: azul cielo rgba(125,185,250), aguamarina rgba(0,170,180), azul lavanda rgba(170,200,255) y una banda
+   diagonal azul. En claro se veían como una bruma gris azulada sobre todo: bajan a menos de la mitad. */
+html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow i { opacity: .42; }
+html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b { opacity: .35; }
+html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b + b { opacity: .25; }

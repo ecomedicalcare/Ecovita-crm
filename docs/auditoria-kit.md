@@ -228,17 +228,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### pacs — 100%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 160 del kit · 79 <button> propios
+- ✓ **Botones**: 159 del kit · 80 <button> propios
 - ✓ **Listas**: 8 listas del kit
 - ✓ **Paginación**: 2 Paginacion
 - ✓ **Modales**: 120 usos
 - ✓ **Apilado**: 6 página(s)
 - ✓ **Scroll**: 7 hoja(s) con scroll cuidado
-- ✓ **Colores**: 109 usos del acento · 104 colores fijos en TSX
+- ✓ **Colores**: 112 usos del acento · 104 colores fijos en TSX
 - ✓ **Responsive**: 3 @container · 54 @media
 - ✓ **Estados**: 77
-- ✓ **Íconos**: 240 Icono · 2 <svg> propios
-- ✓ **Oscuro**: 393 variables del kit · 9 reglas de oscuro
+- ✓ **Íconos**: 242 Icono · 2 <svg> propios
+- ✓ **Oscuro**: 399 variables del kit · 9 reglas de oscuro
 
 ### perfil — 90%
 

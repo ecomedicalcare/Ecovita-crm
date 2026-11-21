@@ -117,7 +117,7 @@ export function Encabezado() {
           </button>
           {/* Solo el área (Inicio, Operaciones, Módulos clínicos…): el título del módulo ya está en su página (Carlos, 19-nov) */}
           <div className="header-page-texts">
-            <p className="header-page-title">{actual ? actual.g : 'Ecognia'}</p>
+            <p className="header-page-title"><span className="header-page-dot" aria-hidden="true" />{actual ? actual.g : 'Ecognia'}</p>
           </div>
         </div>
       </div>
