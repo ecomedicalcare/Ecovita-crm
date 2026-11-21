@@ -5,6 +5,8 @@
 > con qué controles y en qué orden. No hay código todavía.
 > Eco es el **ECOMEDICC AI CORE**: después de Eco va el último módulo, Communication Hub (`docs/plan-communication-hub.md`),
 > que le agrega sus herramientas de comunicación, campañas y automatización (Ollama, Redis, BullMQ y un scheduler).
+> **Modo Jarvis** (Carlos, 21-nov-2026): Eco como IA propia, local y autónoma (modelo local, memoria a largo plazo, voz
+> local, skills y autonomía con control): [`plan-eco-jarvis.md`](plan-eco-jarvis.md).
 
 ## 1 · Qué es Eco
 
@@ -76,6 +78,7 @@ amplía; nada se pierde (regla de migración).
 | Ruta | Modelo propuesto | Por qué |
 |---|---|---|
 | Asistente del equipo, centinela, campañas | **Claude Opus 5.5** (`claude-opus-5-5`) | El más capaz de uso general; pensamiento adaptativo; 1M de contexto |
+| **Local (modo Jarvis)**: todo lo que lleve datos de pacientes, si Carlos lo decide | Modelo abierto en servidor propio (Ollama; familia Qwen u otro según pruebas) | Los datos no salen del centro; ver `plan-eco-jarvis.md` |
 | Respuestas rápidas a pacientes, clasificar mensajes entrantes | Opus 5.5 con esfuerzo bajo, o Sonnet 5.5 / Haiku 5.5 si Carlos lo decide por costo | Se mide primero con pruebas reales antes de cambiar de modelo |
 
 - **Pensamiento adaptativo** y nivel de **esfuerzo** por ruta (`low` para chat y clasificación; `high` para diagnóstico).
@@ -136,6 +139,7 @@ Cada herramienta: nombre, descripción clara, esquema estricto (`strict: true`),
 | **E4 · Llamadas de voz** | Confirmaciones y avisos por llamada, paso a una persona | E3 |
 | **E5 · Centinela** | Chequeo diario, seguridad, GitHub (*issues* y PR), informe semanal | E0 |
 | **E6 · Marketing** | Campañas segmentadas, plantillas, métricas de apertura y respuesta | E3 |
+| **J0–J6 · Modo Jarvis** | Modelo local, memoria (`pgvector`), voz local, skills, autonomía con control y módulo Eco completo | Ver `plan-eco-jarvis.md` §6 (van junto a E0–E7) |
 | **E7 · Calidad continua** | Conjunto de pruebas (preguntas reales con su respuesta correcta), medición de costo por tarea, ajuste de esfuerzo y modelos | Cada fase lo usa desde E1 |
 
 ## 9 · Calidad, costos y control
@@ -152,3 +156,4 @@ Cada herramienta: nombre, descripción clara, esquema estricto (`strict: true`),
 3. Tope de gasto mensual de la IA y modelos por ruta (después de medir).
 4. Si los trabajos de fondo van en Managed Agents de Anthropic o en el servidor propio.
 5. Textos de consentimiento para mensajes y llamadas a pacientes.
+6. Modo Jarvis: equipo local, rutas locales vs. nube, voz y automatizaciones autorizadas (`plan-eco-jarvis.md` §7).
