@@ -68,7 +68,8 @@
 - **Base PostgreSQL** (decisión de Carlos, camino A): toda la base se migra a PostgreSQL ordenada según
   `docs/postgres/plan.md` (esquemas por área, `legacy_id`, `deleted_at`, auditoría única, `timestamptz`, PgBouncer).
   Hasta el corte, producción sigue en MySQL y el CRM PHP en uso.
-- **Asistente IA (Eco):** al final de todo, según `docs/plan-asistente-ia.md`.
+- **Asistente IA (Eco):** al final de todo, según `docs/plan-asistente-ia.md` (incluye la Recepcionista IA por WhatsApp,
+  `docs/plan-recepcionista-ia.md`).
 - **Communication Hub (último módulo):** después de terminar la migración y la IA central, según
   `docs/plan-communication-hub.md` (Eco = ECOMEDICC AI CORE; no se hace una segunda IA ni otra base).
 - **Pendientes de producción:** el `.env` del servidor se configura al final; lo que falta poner y comprobar (APP_URL del QR,

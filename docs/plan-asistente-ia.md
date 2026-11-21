@@ -108,6 +108,8 @@ Cada herramienta: nombre, descripción clara, esquema estricto (`strict: true`),
 | **Correo y marketing** | Resend o Amazon SES | Plantillas con la marca Ecognia; baja con un clic |
 | **Llamadas de voz** | Twilio Voice + voz sintética (por ejemplo ElevenLabs) | Confirmar citas, avisos; pasa a una persona cuando hace falta |
 
+- **Recepcionista IA por WhatsApp** (pedido de Carlos, 21-nov-2026): esquema completo, adaptación al centro médico y
+  decisiones pendientes en [`plan-recepcionista-ia.md`](plan-recepcionista-ia.md). Se construye en la fase E3.
 - Cada mensaje entrante entra por un **webhook** firmado → se identifica al paciente → Eco responde con las herramientas de
   nivel «leer» y «proponer»; lo que cambie algo (mover una cita) se confirma con el paciente y queda en la bitácora.
 - **Horario, idioma y tono** configurables en Configuraciones › IA y APIs (ya existe la personalidad de Eco).
