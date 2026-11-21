@@ -1,0 +1,86 @@
+import { randomBytes } from 'node:crypto';
+import type { EstadoInformePacs, RespGuardarInformePacs } from '@ecovita/shared';
+import { ej, fechaTexto, tx, uno } from '@/lib/pg';
+import type { Peticion } from '../../acceso/registro';
+import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
+import { htmlSeguro, tieneTexto } from './html';
+
+/**
+ * guardar_informe y reabrir_informe del CRM. Borrador (autoguardado y Ctrl+S) o «Firmar y finalizar»: al firmar exige
+ * hallazgos, impresión y un médico firmante activo, guarda la versión (con motivo desde la v2), pasa el estudio a
+ * «informado» y deja como intérprete al firmante. Un informe final no se pisa: hay que reabrirlo (→ «corregido»;
+ * al volver a firmar sube la versión). Mejoras: un candado por estudio (dos guardados a la vez no crean dos informes
+ * ni saltan versiones) y aviso si otra pestaña lo cambió después de abrirlo (`base`).
+ */
+type F = Record<string, unknown>;
+const P = 'puede_informar_pacs';
+
+export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise<RespGuardarInformePacs> {
+  exigir(puede(q, P), 'No tienes permiso para informar estudios.');
+  const estudioId = id(i.estudio_id), firmante = id(i.medico_firmante_id) || null, plantilla = id(i.plantilla_id) || null, fin = i.finalizar === true || i.finalizar === 1 || i.finalizar === '1';
+  const t = { tecnica: htmlSeguro(i.tecnica), hallazgos: htmlSeguro(i.hallazgos), conclusion: htmlSeguro(i.conclusion), recomendaciones: htmlSeguro(i.recomendaciones) };
+  if (!estudioId) throw err('ID de estudio requerido.');
+  if (fin && !tieneTexto(t.hallazgos)) throw err('Los hallazgos son obligatorios para finalizar el informe.');
+  if (fin && !tieneTexto(t.conclusion)) throw err('La impresión diagnóstica es obligatoria para finalizar el informe.');
+  if (fin && !firmante) throw err('Selecciona el médico firmante para finalizar.');
+
+  const r = await tx(async (c) => {
+    await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_inf_${estudioId}` }, c);
+    const e = await uno<F>('SELECT id::int, estado, numero_estudio AS num FROM pacs.estudios WHERE id = :id AND deleted_at IS NULL', { id: estudioId }, c);
+    if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
+    if (e.estado === 'cancelado') throw err('El estudio está cancelado. Reábrelo antes de editar su informe.', 409, 'cancelado');
+    if (firmante && !(await uno('SELECT 1 FROM clinico.medicos WHERE id = :id AND coalesce(activo, true) AND deleted_at IS NULL', { id: firmante }, c)))
+      throw err('El médico firmante no es válido.');
+    if (plantilla && !(await uno('SELECT 1 FROM pacs.plantillas_informe WHERE id = :id', { id: plantilla }, c))) throw err('La plantilla no existe.');
+    const ex = await uno<F>(`SELECT id::int, coalesce(version, 1)::int AS v, estado_informe AS est, to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS a
+      FROM pacs.informes WHERE estudio_id = :e AND deleted_at IS NULL ORDER BY id DESC LIMIT 1`, { e: estudioId }, c);
+    if (ex?.est === 'final') throw err('Este informe ya está firmado. Para cambiarlo usa «Re-editar informe firmado».', 409, 'firmado');
+    if (ex && s(i.base) && s(i.base) !== s(ex.a))
+      throw err('Otra persona u otra pestaña guardó este informe después de que lo abriste. Recarga para ver la última versión.', 409, 'conflicto');
+    const corrige = ex?.est === 'corregido';
+    const estado: EstadoInformePacs = fin ? 'final' : corrige ? 'corregido' : 'borrador';
+    const version = ex ? Number(ex.v) + (fin && corrige ? 1 : 0) : 1;
+    const v = { ...t, f: firmante, pl: plantilla, est: estado, fin, ver: version, u: q.uid };
+    let infId = Number(ex?.id) || 0;
+    if (ex) await ej(`UPDATE pacs.informes SET medico_firmante_id = :f, plantilla_id = :pl, tecnica = :tecnica, hallazgos = :hallazgos, conclusion = :conclusion,
+        recomendaciones = :recomendaciones, estado_informe = :est, firmado_en = CASE WHEN :fin THEN now() END, version = :ver, actualizado_por = :u WHERE id = :id`, { ...v, id: infId }, c);
+    else infId = Number((await uno<F>(`INSERT INTO pacs.informes (estudio_id, medico_firmante_id, plantilla_id, tecnica, hallazgos, conclusion, recomendaciones, estado_informe,
+        firmado_en, version, qr_token, token_pub, creado_por, creado_en) VALUES (:e, :f, :pl, :tecnica, :hallazgos, :conclusion, :recomendaciones, :est,
+        CASE WHEN :fin THEN now() END, 1, :qr, :pub, :u, now()) RETURNING id::int`, { ...v, e: estudioId, qr: randomBytes(20).toString('hex'), pub: randomBytes(16).toString('hex') }, c))?.id);
+    if ('medico_solicitante_texto' in i || 'indicacion_clinica' in i)
+      await ej('UPDATE pacs.estudios SET medico_solicitante_texto = :s, indicacion_clinica = :i WHERE id = :id', { s: texto(i.medico_solicitante_texto, 150).replace(/<[^>]*>/g, '') || null,
+        i: texto(i.indicacion_clinica, 5000).replace(/<[^>]*>/g, ''), id: estudioId }, c);
+    if (fin) {
+      const motivo = version > 1 ? (texto(i.motivo_cambio, 255).replace(/<[^>]*>/g, '') || 'Corrección del informe firmado') : null;
+      await ej(`INSERT INTO pacs.informes_versiones (informe_id, estudio_id, version, tecnica, hallazgos, conclusion, recomendaciones, medico_firmante_id, estado_informe,
+          firmado_en, guardado_por, motivo_cambio, creado_en) VALUES (:inf, :e, :ver, :tecnica, :hallazgos, :conclusion, :recomendaciones, :f, 'final', now(), :u, :mot, now())`,
+        { ...v, inf: infId, e: estudioId, mot: motivo }, c);
+      await ej(`UPDATE pacs.estudios SET estado = 'informado', fecha_informe = now(), fecha_realizacion = coalesce(fecha_realizacion, now()), medico_interpreta_id = :f,
+          actualizado_por = :u WHERE id = :id`, { f: firmante, u: q.uid, id: estudioId }, c);
+    }
+    const a = await uno<F>(`SELECT to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS a FROM pacs.informes WHERE id = :id`, { id: infId }, c);
+    return { estado, version, num: s(e.num), base: s(a?.a) };
+  });
+  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version})` : 'borrador'}`, p, estudioId);
+  return { ok: true, msg: fin ? 'Informe firmado y finalizado.' : 'Borrador guardado.', estado: r.estado, version: r.version, finalizado: fin,
+    guardado: fechaTexto(new Date()).slice(11, 16), base: r.base };
+}
+
+export async function reabrirInforme(q: Quien, i: Entrada, p: Peticion) {
+  exigir(puede(q, P), 'No tienes permiso para informar estudios.');
+  const estudioId = id(i.estudio_id);
+  if (!estudioId) throw err('ID de estudio requerido.');
+  const num = await tx(async (c) => {
+    await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_inf_${estudioId}` }, c);
+    const inf = await uno<F>(`SELECT pi.id::int, pi.estado_informe AS est, pe.estado, pe.numero_estudio AS num FROM pacs.informes pi JOIN pacs.estudios pe ON pe.id = pi.estudio_id
+      WHERE pi.estudio_id = :e AND pi.deleted_at IS NULL AND pe.deleted_at IS NULL ORDER BY pi.id DESC LIMIT 1`, { e: estudioId }, c);
+    if (!inf) throw err('No existe informe para este estudio.', 404, 'no_encontrado');
+    if (inf.est !== 'final') throw err('Solo se pueden re-editar informes firmados.', 409, 'no_final');
+    if (inf.estado === 'cancelado') throw err('El estudio está cancelado. Reábrelo desde el visor primero.', 409, 'cancelado');
+    await ej(`UPDATE pacs.informes SET estado_informe = 'corregido', firmado_en = NULL, actualizado_por = :u WHERE id = :id`, { u: q.uid, id: inf.id }, c);
+    await ej(`UPDATE pacs.estudios SET estado = 'completado', actualizado_por = :u WHERE id = :id`, { u: q.uid, id: estudioId }, c);
+    return s(inf.num);
+  });
+  await log(q, 'pacs_reabrir', `Informe del estudio ${num} reabierto para corrección`, p, estudioId);
+  return { ok: true, msg: 'Informe reabierto para corrección.' };
+}

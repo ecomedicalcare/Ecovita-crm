@@ -10,7 +10,7 @@ import { EDAD, puede, sinTildes, vigenciaMeses, type Quien } from './comun';
  */
 export async function opciones(q: Quien): Promise<OpcionesPacs> {
   const medicos = await sel<OpcionesPacs['medicos'][number]>(`SELECT m.id::int, m.nombre, coalesce(m.apellido, '') AS apellido, m.sexo,
-      coalesce((SELECT e.nombre FROM clinico.especialidades e WHERE e.id = m.especialidad_id), '') AS especialidad
+      coalesce((SELECT e.nombre FROM clinico.especialidades e WHERE e.id = m.especialidad_id), '') AS especialidad, coalesce(m.subespecialidad, '') AS subespecialidad
     FROM clinico.medicos m WHERE coalesce(m.activo, true) AND m.deleted_at IS NULL ORDER BY m.apellido, m.nombre`);
   const tipos: Partial<Record<ModalidadPacs, string[]>> = {};
   for (const r of await sel<{ m: string; nombre: string }>(`SELECT upper(trim(sc.pacs_modalidad)) AS m, i.nombre FROM finanzas.items i
