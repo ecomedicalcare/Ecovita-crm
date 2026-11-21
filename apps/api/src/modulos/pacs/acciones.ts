@@ -15,6 +15,7 @@ import { recetaCollage } from './imagenes/collage';
 import { datosInforme } from './informe/leer';
 import { guardarInforme, reabrirInforme } from './informe/guardar';
 import { guardarPlantilla } from './plantillas/guardar';
+import { pdfCtxPacs, pdfLogPacs } from './informe/pdf';
 import { firmaMedico } from '../evaluaciones/form';
 
 /**
@@ -46,6 +47,7 @@ export const GET: Record<string, AccionGet> = {
   // pacs-3 · informe
   informe: (sp) => datosInforme(sp.get('id')),
   firma: (sp) => firmaMedico(id(sp.get('id'))),
+  pdf_ctx: (sp) => pdfCtxPacs(sp.get('id'), sp.get('medico')),
 };
 
 export const POST: Record<string, AccionPost> = {
@@ -61,4 +63,5 @@ export const POST: Record<string, AccionPost> = {
   guardar_informe: (i, { q, p }) => guardarInforme(q, i, p),
   reabrir_informe: (i, { q, p }) => reabrirInforme(q, i, p),
   guardar_plantilla: (i, { q, p }) => guardarPlantilla(q, i, p),
+  pdf_log: (i, { q, p }) => pdfLogPacs(q, i, p),
 };

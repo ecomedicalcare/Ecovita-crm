@@ -1,0 +1,62 @@
+import type { ArchivoPacs, PdfCtxPacs, TextosInforme } from '@ecovita/shared';
+import { api, apiBlob } from '@/lib/api';
+import { activarDoc } from '@/lib/ventanaDoc';
+import { guardar, htmlABytes } from '../../docmed/pdf/bytes';
+import { CARTA } from '../../evaluaciones/pdf/hoja';
+import { esperarImagenes, paginar } from '../../evaluaciones/pdf/paginar';
+import * as papi from '../api';
+import { documentoPacs, type DocPacs } from './documento';
+
+/**
+ * El PDF del informe fuera de la pantalla (pacs-pdf.php): ver o imprimir (ventana con «Imprimir o guardar como PDF»),
+ * descargar (los mismos bytes, paginados en carta), la hoja de imágenes de un collage con membrete y el documento de la
+ * vista previa con lo escrito en el editor (sin guardar). Cada salida queda en la bitácora.
+ */
+const B = '/api/pacs/';
+export const ctxPdf = (id: number, medico = 0) => api<PdfCtxPacs>(`${B}pdf_ctx?id=${id}${medico ? `&medico=${medico}` : ''}`, { cache: 'no-store' });
+const bitacora = (id: number, modo: string) => void api(`${B}pdf_log`, { method: 'POST', body: JSON.stringify({ estudio_id: id, modo }) }).catch(() => undefined);
+const limpio = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_-]/g, '');
+/** Apellido_Nombre_ECO-2026-000001.pdf (pacs_pdf_nombre); la hoja de imágenes termina en _imagenes. */
+export const nombrePdf = (c: PdfCtxPacs, imagenes = false) =>
+  `${[limpio(c.paciente.apellido), limpio(c.paciente.nombre)].filter(Boolean).join('_')}_${limpio(c.estudio.numero)}${imagenes ? '_imagenes' : ''}.pdf`;
+
+/** Abre la ventana antes de pedir los datos (si no, el navegador la bloquea), escribe el documento y lo reparte en hojas. */
+async function enVentana(w: Window, obtener: () => Promise<DocPacs>, imprimir = false) {
+  try {
+    const d = await obtener();
+    w.document.open(); w.document.write(documentoPacs(d)); w.document.close();
+    await esperarImagenes(w.document);
+    paginar(w.document);
+    activarDoc(w.document, { imprimir });
+  } catch (e) { w.close(); throw e; }
+}
+
+export async function verPdf(w: Window, id: number, imprimir = false) {
+  await enVentana(w, async () => ({ ctx: await ctxPdf(id), previa: false }), imprimir);
+  bitacora(id, imprimir ? 'imprimir' : 'ver');
+}
+export async function descargarPdf(id: number) {
+  const c = await ctxPdf(id);
+  const b = await htmlABytes(documentoPacs({ ctx: c, previa: false }), ...CARTA, undefined, paginar);
+  guardar(new Blob([b as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), nombrePdf(c));
+  bitacora(id, 'descargar');
+}
+
+/** Hoja de imágenes con membrete (pacs-pdf.php?tipo=imagenes): el collage a su tamaño en carta, horizontal si es apaisado. */
+export async function hojaImagenes(w: Window, id: number, a: ArchivoPacs) {
+  let url = '';
+  await enVentana(w, async () => {
+    const [c, b] = await Promise.all([ctxPdf(id), apiBlob(papi.urlArchivo(a.id, 'ver'))]);
+    url = URL.createObjectURL(b);
+    return { ctx: c, previa: false, imagen: { url, ancho: a.ancho ?? 1, alto: a.alto ?? 1 } };
+  }, true);
+  window.setTimeout(() => url && URL.revokeObjectURL(url), 120_000);
+  bitacora(id, 'imagenes');
+}
+
+/** Documento de la vista previa: el informe con lo que hay en el editor y el firmante elegido, marcado «VISTA PREVIA». */
+export async function docVistaPrevia(id: number, textos: TextosInforme, medico: number | null) {
+  const c = await ctxPdf(id, medico ?? 0);
+  const inf = c.informe ?? { estado: 'borrador' as const, version: 1, firmado: null, ...textos };
+  return documentoPacs({ ctx: { ...c, informe: { ...inf, ...textos } }, previa: true });
+}

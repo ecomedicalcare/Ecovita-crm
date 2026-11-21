@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { FilaPacs, OpcionesPacs, PaginaPacs } from '@ecovita/shared';
 import { MODALIDAD_PACS } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, fecha, hace, iniciales, nf } from '@/kit';
-import { abrir, rutas } from '../api';
+import { rutas } from '../api';
 import { menuFila } from '../acciones';
 import { InformeVig, TagEstado, TagModal, cedula, colorSexo, mesAnio, nombreMed, nombrePac } from '../comun/piezas';
 

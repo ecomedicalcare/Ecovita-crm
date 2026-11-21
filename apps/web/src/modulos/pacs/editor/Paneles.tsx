@@ -57,7 +57,7 @@ export function PanelEspaciado({ q, r, onCerrar }: P) {
   const grupo = (t: string, f: keyof typeof v, vals: string[], et: (x: string) => string) => (
     <div className="ck-field"><span className="ck-lbl">{t}</span><Fichas etiqueta={t} valor={v[f]} onCambiar={(x) => poner(f, x)} opciones={vals.map((x) => [x, et(x)])} /></div>);
   return (
-    <Modal abierto onCerrar={onCerrar} titulo="Interlineado y espaciado" icono="move-vertical" tamano="sm" pie={<><Boton variante="ghost" icono="eraser" onClick={quitar}>Quitar</Boton><Boton onClick={onCerrar}>Listo</Boton></>}>
+    <Modal abierto onCerrar={onCerrar} titulo="Interlineado y espaciado" icono="text" tamano="sm" pie={<><Boton variante="ghost" icono="eraser" onClick={quitar}>Quitar</Boton><Boton onClick={onCerrar}>Listo</Boton></>}>
       <div className="px-qx-form px-qx-form--1">
         {grupo('Interlineado', 'interlineado', INTERLINEADOS, coma)}
         {grupo('Espacio antes del párrafo', 'espacio-antes', ESPACIOS, pt)}

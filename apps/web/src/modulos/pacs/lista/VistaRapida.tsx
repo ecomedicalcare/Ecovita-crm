@@ -5,6 +5,7 @@ import { Boton, BotonEnlace, Icono, Panel, fecha, fechaHora, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { ImagenPrivada, TagEstado, cedula, nombreMed, nombrePac } from '../comun/piezas';
+import * as pdf from '../pdf';
 
 /**
  * Vista rápida del estudio (Rapida de pacs.js): panel lateral sin salir de la lista con imágenes (8), datos, la
@@ -19,7 +20,7 @@ export function VistaRapida({ fila, op, onCerrar, historia }: { fila: FilaPacs |
   const pie = fila && <>
     <Link className="ck-btn ck-btn--primary" to={api.rutas.ver(fila.id)}><Icono n="monitor" /> Abrir visor</Link>
     {puedeInf && <BotonEnlace variante="ghost" icono={inf ? 'file-text' : 'signature'} href={api.rutas.informe(fila.id)}>{inf ? 'Informe' : 'Crear informe'}</BotonEnlace>}
-    {inf && <BotonEnlace variante="ghost" icono="file-text" href={api.rutas.pdf(fila.id)} target="_blank" rel="noopener">PDF</BotonEnlace>}
+    {inf && <Boton variante="ghost" icono="file-text" onClick={() => pdf.verPdf(fila.id)}>PDF</Boton>}
     <Boton variante="ghost" icono="history" onClick={() => historia(fila)}>Historial{fila.hist && fila.hist.total > 1 ? ` (${nf(fila.hist.total)})` : ''}</Boton>
   </>;
   return (
