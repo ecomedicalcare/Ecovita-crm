@@ -30,3 +30,12 @@ export interface GuardarInformePacs extends TextosInforme {
   estudio_id: number; medico_firmante_id: number | null; plantilla_id: number | null; finalizar: boolean; motivo_cambio?: string; base?: string;
 }
 export interface RespGuardarInformePacs { ok: boolean; msg: string; estado: EstadoInformePacs; version: number; guardado: string; finalizado: boolean; /** Marca de la última escritura: se manda como `base` en el siguiente guardado. */ base: string }
+
+/** Administrador de plantillas (pacs-plantillas-admin.php → /pacs/plantillas). */
+export interface PlantillaAdminPacs extends PlantillaInformePacs { activa: boolean; orden: number; actualizado: string | null }
+export interface CategoriaPacs { id: number; modalidad: string; nombre: string; color: string }
+export interface DatosPlantillasPacs {
+  plantillas: PlantillaAdminPacs[]; categorias: CategoriaPacs[];
+  /** Categoría de cada tipo de estudio: modalidad → tipo → id de la categoría. */
+  tipoCat: Record<string, Record<string, number>>;
+}

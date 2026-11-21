@@ -33,6 +33,8 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
       impresos por el CRM llevan `…/verificar-pacs.php?token=` (y `pacs-pdf.php?token=`): al apagar el CRM, redirigir esas
       direcciones a `/validar/pacs?token=` con el mismo token (lo mismo para `validar-certificado.php`, `validar-indicacion.php`
       y `documentos_legales_verificar.php`). Comprobar firma, sellos y `pacs_verificar_firma_sello`.
+- [ ] **PACS (pacs-3c):** la Papelera de Ecognia debe listar y restaurar las plantillas de informe borradas
+      (`pacs.plantillas_informe.deleted_at`), igual que los estudios.
 - [ ] Iniciar sesión con el captcha real (Turnstile o reCAPTCHA) y revisar la **consola del navegador**: sin errores de
       CSP (Content-Security-Policy) ni del captcha.
 - [ ] Enviar un documento por correo y comprobar que el enlace de descarga funciona.

@@ -152,9 +152,9 @@ export const MODULOS: Modulo[] = [
     datos: () => { precargar(ct.CLAVE_OPC, ct.opciones); precargar(ct.CLAVE_PULSO, ct.pulso); },
     Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
   },
-  { clave: 'pacs', ruta: '/pacs/nuevo', permiso: 'puede_crear_pacs', Pagina: cargar(() => import('./pacs/nuevo/PaginaNuevo'), 'default') },
-  { clave: 'pacs', ruta: '/pacs/:id/informe', permiso: 'puede_ver_pacs', Pagina: cargar(() => import('./pacs/informe/PaginaInforme'), 'default') },
-  { clave: 'pacs', ruta: '/pacs/:id', permiso: 'puede_ver_pacs', Pagina: cargar(() => import('./pacs/estudio/PaginaEstudio'), 'default') },
+  ...([['/pacs/nuevo', 'puede_crear_pacs', () => import('./pacs/nuevo/PaginaNuevo')], ['/pacs/plantillas', 'puede_editar_pacs', () => import('./pacs/plantillas/PaginaPlantillas')],
+    ['/pacs/plantillas/:pid', 'puede_editar_pacs', () => import('./pacs/plantillas/editor/PaginaEditorPlantilla')], ['/pacs/:id/informe', 'puede_ver_pacs', () => import('./pacs/informe/PaginaInforme')],
+    ['/pacs/:id', 'puede_ver_pacs', () => import('./pacs/estudio/PaginaEstudio')]] as const).map(([ruta, permiso, imp]) => ({ clave: 'pacs', ruta, permiso, Pagina: cargar(imp as () => Promise<{ default: ComponentType }>, 'default') })),
   { clave: 'pacs', ruta: '/pacs', permiso: 'puede_ver_pacs', datos: () => precargar(pacs.CLAVE_OPC, pacs.opciones), Pagina: cargar(() => import('./pacs/lista/PaginaPacs'), 'default') },
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') }, // formulario (evaluacion-medica.php): nueva, ver y editar
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id', permiso: 'puede_ver_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },

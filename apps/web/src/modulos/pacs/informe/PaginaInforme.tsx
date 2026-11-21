@@ -89,7 +89,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
       </div>
       {(p.informar || firmado) && <Barra id={e.id} aviso={s.aviso} firmado={firmado} cancelado={s.cancelado} puedeReabrir={p.informar}
         guardar={() => void s.guardar(false).catch(() => null)} firmar={() => void s.firmar()} reabrir={() => void s.reabrir().then((ok) => ok && recargar())} previa={() => setPrev(true)} />}
-      {prev && <VistaPrevia id={e.id} textos={s.textos()} firmante={s.firmante} onCerrar={() => setPrev(false)} firmar={() => { setPrev(false); void s.firmar(); }} />}
+      {prev && <VistaPrevia obtener={() => import('../pdf/archivo').then((m) => m.docVistaPrevia(e.id, s.textos(), s.firmante))} onCerrar={() => setPrev(false)} firmar={() => { setPrev(false); void s.firmar(); }} />}
     </div>
   );
 }

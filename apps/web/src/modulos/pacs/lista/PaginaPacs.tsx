@@ -71,7 +71,7 @@ export default function PaginaPacs() {
   const csv = (ids: number[] = []) => void descargar(api.urlCsv(f, ids), `PACS_listado_${new Date().toISOString().slice(0, 10)}.csv`).then((ok) => ok && toast('ok', ids.length ? `CSV con ${nf(ids.length)} estudio(s) exportado` : 'CSV del listado exportado'));
   const masivas: ItemMenu[] = [
     { ico: 'chart-column', txt: 'Estadísticas', fn: () => setStats(true) },
-    p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas, target: '_blank' },
+    p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas },
     '-',
     { ico: 'sheet', txt: 'Exportar CSV del filtro', fn: () => csv() },
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: cambio },

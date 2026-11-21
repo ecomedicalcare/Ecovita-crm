@@ -1,4 +1,4 @@
-import type { DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
+import type { DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { urlCrm } from '@/lib/crm';
@@ -29,6 +29,8 @@ export const datosInforme = (k: string) => api<DatosInformePacs>(k, { cache: 'no
 /** Firma y sello del médico incrustados (la ruta nunca viaja al navegador). */
 export const firmaMedico = (id: number) => api<FirmaMedicoEval>(`${B}firma?id=${id}`);
 export const guardarInforme = (d: GuardarInformePacs) => api<RespGuardarInformePacs>(`${B}guardar_informe`, { method: 'POST', body: JSON.stringify(d) });
+export const CLAVE_PLANTILLAS = `${B}plantillas`;
+export const plantillas = () => api<DatosPlantillasPacs>(CLAVE_PLANTILLAS, { cache: 'no-store' });
 export const CLAVE_STATS = `${B}estadisticas`;
 export const estadisticas = () => api<EstadisticasPacs>(CLAVE_STATS, { cache: 'no-store' });
 export const buscarPacientes = (q: string) => api<{ resultados: PacienteBuscaPacs[] }>(`${B}pacientes?${qs({ q })}`).then((r) => r.resultados);
@@ -42,15 +44,16 @@ export async function enviar<T = { ok: boolean; msg?: string }>(accion: string, 
   refrescar();
   return r;
 }
-export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'estadisticas', 'informe']) invalidar(`${B}${k}`); };
+export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'estadisticas', 'informe', 'plantillas']) invalidar(`${B}${k}`); };
 
 /**
  * Rutas de Ecognia y lo que todavía vive en el CRM mientras se migran las rondas siguientes:
- * administrador de plantillas (pacs-3c), envío y ZIP (pacs-4). Se abren en otra pestaña.
+ * la papelera (módulo propio) y el envío y ZIP (pacs-4). Se abren en otra pestaña.
  */
 export const rutas = {
   lista: '/pacs', nuevo: (pid?: number) => `/pacs/nuevo${pid ? `?paciente_id=${pid}` : ''}`,
   ver: (id: number, cmp?: number) => `/pacs/${id}${cmp ? `?cmp=${cmp}` : ''}`, informe: (id: number) => `/pacs/${id}/informe`,
-  plantillas: urlCrm('pacs-plantillas-admin.php')!, plantillasDe: (m: string) => urlCrm(`pacs-plantillas-admin.php?modalidad=${encodeURIComponent(m)}`)!, papelera: urlCrm('papelera.php')!,
+  plantillas: '/pacs/plantillas', plantillasDe: (m: string) => `/pacs/plantillas?modalidad=${encodeURIComponent(m)}`, papelera: urlCrm('papelera.php')!,
+  plantilla: (id: number | 'nueva', o: { modalidad?: string; tipo?: string; dup?: number } = {}) => `/pacs/plantillas/${id}${id === 'nueva' ? `?${qs(o)}` : ''}`,
 };
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');
