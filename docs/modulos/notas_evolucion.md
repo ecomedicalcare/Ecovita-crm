@@ -26,6 +26,11 @@
 | Pantallas | `apps/web/src/modulos/notas/*` (lista, evaluación, formulario, lectura, PDF) |
 | Rutas | `/notas_evolucion`, `/notas_evolucion/evaluacion/:id`, `/notas_evolucion/evaluacion/:id/nueva`, `/notas_evolucion/:id` |
 
+## Flujo clínico (aprobado por Carlos, 21-nov-2026)
+Sigue `docs/plan-flujo-clinico.md`: la nota nace de una Evaluación **o** de una Consulta de Historia clínica (F1); firmada
+no se edita: se corrige con adenda y «Reeditar» queda solo para borradores (F2); sello obligatorio si el médico lo tiene
+(F3); fecha y hora de la nota y de la firma (F4); aviso de borradores con más de 3 días (F5).
+
 ## Rondas (cada una completa y en `main` antes de la siguiente; el módulo se cierra al terminar la 3)
 1. **notas-1 — inicio del módulo:** API base, indicadores, análisis (4 gráficas con período), filtros en la URL, tabla de
    Órdenes (10 por página), selección, menú ⋯, vista rápida, «Nueva nota» (buscar evaluación finalizada), CSV, papelera

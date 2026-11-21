@@ -1,8 +1,8 @@
 # Plan: flujo clínico cronológico (expediente único) — Notas de evolución, Historia clínica y Evaluación médica
 
 Pedido de Carlos (21-nov-2026): antes de migrar Notas de evolución, analizar cómo se hace el flujo en República Dominicana
-y decidir si la nota se conecta también con la Historia clínica, con un flujo cronológico correcto. **Estado: propuesta,
-falta la aprobación de Carlos (decisiones al final).**
+y decidir si la nota se conecta también con la Historia clínica, con un flujo cronológico correcto. **Estado: aprobado por Carlos el
+21-nov-2026 (F1–F5 tal como se recomiendan).**
 
 ## 1. Lo que exige la norma dominicana (lo que se pudo verificar)
 | Regla | Fuente |
@@ -74,7 +74,7 @@ flowchart LR
 3. **notas-3:** PDF carta (con adendas, hora de firma y sellos), ZIP, del Plan a receta/orden/referimiento, enlaces de
    todos los módulos sin abrir el CRM, Impeccable y seguridad.
 
-## 6. Decisiones de Carlos
+## 6. Decisiones de Carlos (aprobadas el 21-nov-2026: todas «sí», como se recomiendan)
 - **F1.** ¿La nota de evolución se puede crear también desde una **consulta de Historia clínica** (no solo desde una
   evaluación)? *(recomendado: sí)*
 - **F2.** Una nota firmada, ¿se corrige con **adenda** en vez de «Reeditar»? *(recomendado: sí; «Reeditar» solo
