@@ -1,5 +1,9 @@
 import type { EstadoInv } from './inventario.js';
 
+/** Almacén (central o de un área) y lote con su vencimiento (inventario-2). */
+export interface AlmacenInv { id: number; nombre: string; tipo: 'central' | 'area'; area: string; activo: boolean; articulos: number; valor: number }
+export interface LoteInv { id: number; articulo_id: number; almacen_id: number; almacen: string; lote: string; vencimiento: string | null; dias_vence: number | null; cantidad: number; costo: number }
+
 /** Tipos de Inventario médico compartidos por la API (/api/inventario/:accion) y la pantalla. */
 export interface ArticuloInv {
   id: number; codigo: string; categoria: string; area: string; nombre: string; descripcion: string; unidad: string; presentacion: string; marca: string;
@@ -12,6 +16,7 @@ export interface MovInv {
   id: number; articulo_id: number; tipo: 'entrada' | 'salida'; subtipo: string | null; subtipo_l: string; cantidad: number; grupo: string; referencia: string;
   area: string; responsable: string; receptor: string; costo: number; saldo: number | null; revierte_id: number | null; revertido: boolean; lote: string;
   vencimiento: string | null; valor: number; codigo: string; nombre: string; unidad: string; categoria: string; cat_ico: string; cat_color: string; creado_en: string;
+  almacen: string; almacen_destino: string;
 }
 export interface PaginaInv<T> { items: T[]; total: number; page: number; pages: number; desde_n: number; hasta_n: number }
 export interface PaginaArtInv extends PaginaInv<ArticuloInv> { valor: number }
@@ -25,22 +30,25 @@ export interface ResumenInv {
 export interface KardexMovInv {
   id: number; tipo: 'entrada' | 'salida'; subtipo: string | null; subtipo_l: string; cantidad: number; grupo: string; referencia: string; area: string; responsable: string;
   receptor: string; costo: number; lote: string; vencimiento: string | null; saldo: number; revierte_id: number | null; revertido: boolean; notas: string; creado_en: string;
+  almacen: string; almacen_destino: string;
 }
-export interface KardexInv { articulo: ArticuloInv; movimientos: KardexMovInv[]; serie: [string, number][]; areas: { area: string; c: number }[] }
+export interface KardexInv { articulo: ArticuloInv; movimientos: KardexMovInv[]; serie: [string, number][]; areas: { area: string; c: number }[]; lotes: LoteInv[] }
 export interface OpcionesInv {
   perm: { mover: boolean; editar: boolean; eliminar: boolean; exportar: boolean }; ajustes: { dias_vencer: number; factor: number };
-  areas: string[]; unidades: string[]; categorias: string[]; proveedores: string[]; ubicaciones: string[]; usuario: string;
+  almacenes: AlmacenInv[]; areas: string[]; unidades: string[]; categorias: string[]; proveedores: string[]; ubicaciones: string[]; usuario: string;
 }
-export interface ResultadoDocInv { numero: string; ids: number[]; lineas: number; total: number; tipo: 'entrada' | 'salida'; cambios: string[]; msg: string }
+export interface ResultadoDocInv { numero: string; ids: number[]; lineas: number; total: number; tipo: 'entrada' | 'salida' | 'transferencia'; cambios: string[]; msg: string }
 /** Membrete del centro para los PDF (el mismo de Evaluación médica). */
 export interface CentroInv { nombre: string; comercial: string; slogan: string; direccion: string; telefono: string; whatsapp: string; rnc: string; email: string; web: string; logo: string | null }
 export interface ComprobanteInv {
-  numero: string; tipo: 'entrada' | 'salida'; subtipo: string | null; subtipo_l: string; referencia: string; proveedor: string; area: string; receptor: string; responsable: string;
+  numero: string; tipo: 'entrada' | 'salida' | 'transferencia'; subtipo: string | null; subtipo_l: string; referencia: string; proveedor: string; area: string; receptor: string; responsable: string;
+  almacen: string; almacen_destino: string;
   notas: string; firma_responsable: string | null; firma_receptor: string | null; total: number; creado_en: string; lineas: MovInv[];
 }
 export type TipoRepInv = 'existencias' | 'reposicion' | 'movimientos' | 'consumo' | 'vencimientos' | 'conteo';
 export interface ReporteInv {
-  tipo: TipoRepInv; centro: CentroInv; filtros: { categoria: string; area: string; ubicacion: string; q: string; ciego: boolean }; desde: string; hasta: string; generado: string;
+  tipo: TipoRepInv; centro: CentroInv; filtros: { categoria: string; area: string; ubicacion: string; q: string; ciego: boolean }; almacen: string;
+  lotes?: (LoteInv & { codigo: string; nombre: string; unidad: string; presentacion: string })[]; desde: string; hasta: string; generado: string;
   articulos?: ArticuloInv[]; movimientos?: MovInv[]; consumo?: { area: string; codigo: string; nombre: string; unidad: string; cant: number; valor: number; n: number; color: string }[];
   dias?: number; ciego?: boolean;
 }

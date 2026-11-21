@@ -9,6 +9,7 @@ import { cargarCatalogo, codigoSugerido, eliminarArticulos, estatusArticulo, gua
 import { aplicarConteo, registrarDocumento, revertirMovimiento } from '@/modulos/inventario/mover';
 import { csvInv, excelInv, reporteInv } from '@/modulos/inventario/reportes';
 import { pdfCtx } from '@/modulos/evaluaciones/pdf';
+import { almacenesInv, guardarAlmacen, lotesInv } from '@/modulos/inventario/almacenes';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -17,8 +18,8 @@ type P = { accion: string };
 /** Filtros de la URL (?vista ?q ?categoria ?area ?orden ?tipo ?desde ?hasta), validados contra las listas compartidas. */
 function filtrosDe(sp: URLSearchParams): FiltrosInv {
   const g = (k: string) => (sp.get(k) ?? '').trim().slice(0, 100), v = g('vista'), o = g('orden'), t = g('tipo');
-  return { ...FILTROS_INV0, vista: VISTAS_INV.some((x) => x[0] === v) ? v as FiltrosInv['vista'] : 'todos', q: g('q'), categoria: g('categoria'), area: g('area'),
-    orden: ORDENES_INV.some((x) => x[0] === o) ? o as FiltrosInv['orden'] : 'nombre', tipo: ['entrada', 'salida', 'ajuste'].includes(t) ? t as FiltrosInv['tipo'] : '',
+  return { ...FILTROS_INV0, almacen: Number(sp.get('almacen')) || 0, vista: VISTAS_INV.some((x) => x[0] === v) ? v as FiltrosInv['vista'] : 'todos', q: g('q'), categoria: g('categoria'), area: g('area'),
+    orden: ORDENES_INV.some((x) => x[0] === o) ? o as FiltrosInv['orden'] : 'nombre', tipo: ['entrada', 'salida', 'ajuste', 'transferencia'].includes(t) ? t as FiltrosInv['tipo'] : '',
     desde: g('desde'), hasta: g('hasta') };
 }
 const autorDe = async (uid: number) => ({ uid, nombre: (await uno<{ n: string }>('SELECT coalesce(nullif(nombre, \'\'), usuario) AS n FROM seguridad.usuarios WHERE id = :id', { id: uid }))?.n ?? '' });
@@ -31,7 +32,8 @@ export const GET = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion 
     opciones: () => opcionesInv(q), resumen: () => resumenInv(), listar: () => listarInv(f, page), vistas: () => vistasInv(f), movimientos: () => movimientosInv(f, page),
     articulo: () => articuloInv(Number(sp.get('id')) || 0), kardex: () => kardexInv(Number(sp.get('id')) || 0), buscar: () => buscarInv(sp.get('q') ?? ''),
     siguiente_codigo: async () => ({ codigo: await codigoSugerido(sp.get('categoria') ?? '') }),
-    conteo: () => conteoInv({ categoria: sp.get('categoria') ?? '', area: sp.get('area') ?? '', ubicacion: sp.get('ubicacion') ?? '' }),
+    conteo: () => conteoInv({ categoria: sp.get('categoria') ?? '', area: sp.get('area') ?? '', ubicacion: sp.get('ubicacion') ?? '', almacen: f.almacen }),
+    almacenes: () => almacenesInv(true), lotes: () => lotesInv(Number(sp.get('id')) || 0, f.almacen),
     excel: () => excelInv(q, f, peticionDe(req)),
     comprobante: async () => {
       const d = await comprobanteInv((sp.get('numero') ?? '').slice(0, 30));
@@ -39,7 +41,7 @@ export const GET = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion 
       return { centro: (await pdfCtx(q, 0, 0)).centro, doc: d };
     },
     reporte: () => reporteInv(q, sp.get('tipo') ?? '', { categoria: f.categoria, area: f.area, ubicacion: (sp.get('ubicacion') ?? '').slice(0, 100), q: f.q,
-      desde: f.desde, hasta: f.hasta, ciego: sp.get('ciego') === '1' }, peticionDe(req)),
+      desde: f.desde, hasta: f.hasta, ciego: sp.get('ciego') === '1', almacen: f.almacen }, peticionDe(req)),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
@@ -51,7 +53,7 @@ export const POST = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion
   const w: Record<string, () => Promise<unknown>> = {
     guardar_articulo: async () => guardarArticulo(q, i, p, await autorDe(q.uid)), estatus: () => estatusArticulo(q, i, p), eliminar: () => eliminarArticulos(q, i, p),
     registrar: async () => registrarDocumento(q, i, p, await autorDe(q.uid)), revertir: async () => revertirMovimiento(q, i, p, await autorDe(q.uid)),
-    aplicar_conteo: async () => aplicarConteo(q, i, p, await autorDe(q.uid)), cargar_catalogo: () => cargarCatalogo(q, i, p),
+    aplicar_conteo: async () => aplicarConteo(q, i, p, await autorDe(q.uid)), cargar_catalogo: () => cargarCatalogo(q, i, p), guardar_almacen: () => guardarAlmacen(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

@@ -51,6 +51,7 @@ export const SUBTIPOS_INV: Record<TipoMov, Record<string, SubtipoInv>> = {
 export function subtipoLabel(tipo: string, sub: string | null): string {
   if (sub === 'conteo') return 'Conteo físico';
   if (sub === 'reverso') return 'Reverso de movimiento';
+  if (sub === 'transferencia') return 'Transferencia entre almacenes';
   return SUBTIPOS_INV[tipo as TipoMov]?.[sub ?? '']?.l ?? (tipo === 'entrada' ? 'Entrada' : 'Salida');
 }
 
@@ -91,5 +92,5 @@ export const VISTAS_INV: [VistaInv, string, string, string][] = [
 export type OrdenInv = 'nombre' | 'codigo' | 'stock' | 'valor' | 'movido' | 'recientes' | 'cobertura' | 'vence';
 export const ORDENES_INV: [OrdenInv, string][] = [['nombre', 'Nombre'], ['codigo', 'Código'], ['stock', 'Más urgente'], ['valor', 'Mayor valor'],
   ['movido', 'Movido hace poco'], ['recientes', 'Agregados hace poco'], ['cobertura', 'Menos días de cobertura'], ['vence', 'Vence antes']];
-export interface FiltrosInv { vista: VistaInv; q: string; categoria: string; area: string; orden: OrdenInv; tipo: '' | 'entrada' | 'salida' | 'ajuste'; desde: string; hasta: string }
-export const FILTROS_INV0: FiltrosInv = { vista: 'todos', q: '', categoria: '', area: '', orden: 'nombre', tipo: '', desde: '', hasta: '' };
+export interface FiltrosInv { vista: VistaInv; q: string; categoria: string; area: string; almacen: number; orden: OrdenInv; tipo: '' | 'entrada' | 'salida' | 'ajuste' | 'transferencia'; desde: string; hasta: string }
+export const FILTROS_INV0: FiltrosInv = { vista: 'todos', q: '', categoria: '', area: '', almacen: 0, orden: 'nombre', tipo: '', desde: '', hasta: '' };
