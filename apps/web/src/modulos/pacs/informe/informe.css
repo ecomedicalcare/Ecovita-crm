@@ -87,3 +87,12 @@
 .px-html li[class*="ql-indent-1"] { margin-left: 1.5em; } .px-html li[class*="ql-indent-2"] { margin-left: 3em; }
 .px-html .ql-align-center { text-align: center; } .px-html .ql-align-right { text-align: right; } .px-html .ql-align-justify { text-align: justify; }
 .px-html p:has(> br:only-child) { margin: 0; }
+/* Vista previa del PDF */
+.px-pv { position: relative; height: min(72vh, 900px); border-radius: 12px; overflow: hidden; background: #e2e8f0; }
+.px-pv__frame { width: 100%; height: 100%; border: 0; display: block; }
+.px-pv__msg { position: absolute; inset: 0; display: grid; place-content: center; gap: .5rem; justify-items: center; color: #475569; font-size: .9rem; }
+.px-pv__spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #cbd5e1; border-top-color: var(--ck-acc); animation: px-gira .8s linear infinite; }
+@keyframes px-gira { to { transform: rotate(360deg); } }
+.px-pv__nota { display: inline-flex; align-items: center; gap: .35rem; margin-right: auto; font-size: .8rem; }
+@media (max-width: 760px) { .px-pv__nota { display: none; } .px-pv { height: 66vh; } }
+@media (prefers-reduced-motion: reduce) { .px-pv__spin { animation-duration: 2s; } }

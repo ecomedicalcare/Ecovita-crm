@@ -11,9 +11,11 @@ import { Plantillas } from './Plantillas';
 import { Firmante, nombreMedico } from './Firmante';
 import { Imagenes, Notas, Versiones, abrirVisor } from './Lateral';
 import { Barra } from './Barra';
+import { VistaPrevia } from './VistaPrevia';
 import '../pacs.css';
 import '../estudio/estudio.css';
 import './informe.css';
+import * as pdf from '../pdf';
 
 /**
  * Informe radiológico (pacs.php?modo=informe&id=N → /pacs/:id/informe): plantillas rápidas, las 4 secciones en el
@@ -38,11 +40,12 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
   const ir = useNavigate(), m = MODALIDAD_PACS[e.modalidad] ?? MODALIDAD_PACS.OTR, p = op.perm;
   const nombreF = (fid: number) => { const x = op.medicos.find((y) => y.id === fid); return x ? nombreMedico(x) : 'el médico seleccionado'; };
   const s = useInforme(e, d, nombreF, () => ir(api.rutas.ver(e.id)));
+  const [prev, setPrev] = useState(false);
   const ro = s.soloLectura || !p.informar, firmado = s.estado === 'final', inf = d.informe;
   const mas = (b: HTMLElement) => abrirMenu(b, [
     { ico: 'scan-eye', txt: 'Ver estudio y visor', href: api.rutas.ver(e.id) },
     e.archivos.some((a) => a.es_imagen) && { ico: 'app-window', txt: 'Abrir visor en ventana (Alt+V)', fn: () => abrirVisor(e.id) },
-    !!inf && { ico: 'file-text', txt: 'Ver PDF', href: api.rutas.pdf(e.id), target: '_blank' },
+    !!inf && { ico: 'file-text', txt: 'Ver PDF', fn: () => pdf.verPdf(e.id) },
   ]);
   return (
     <div className="ck-page ck-apilado px-page px-verpage px-infpage" style={{ ['--ck-acc' as string]: '#0891b2', ['--ck-acc2' as string]: '#67e8f9' }}>
@@ -85,7 +88,8 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
         <aside className="px-ver__side ck-apilado"><Imagenes e={e} /><Notas e={e} /><Versiones lista={d.versiones} /></aside>
       </div>
       {(p.informar || firmado) && <Barra id={e.id} aviso={s.aviso} firmado={firmado} cancelado={s.cancelado} puedeReabrir={p.informar}
-        guardar={() => void s.guardar(false).catch(() => null)} firmar={() => void s.firmar()} reabrir={() => void s.reabrir().then((ok) => ok && recargar())} />}
+        guardar={() => void s.guardar(false).catch(() => null)} firmar={() => void s.firmar()} reabrir={() => void s.reabrir().then((ok) => ok && recargar())} previa={() => setPrev(true)} />}
+      {prev && <VistaPrevia id={e.id} textos={s.textos()} firmante={s.firmante} onCerrar={() => setPrev(false)} firmar={() => { setPrev(false); void s.firmar(); }} />}
     </div>
   );
 }

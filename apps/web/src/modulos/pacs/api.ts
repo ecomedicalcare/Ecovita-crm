@@ -46,12 +46,11 @@ export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 
 
 /**
  * Rutas de Ecognia y lo que todavía vive en el CRM mientras se migran las rondas siguientes:
- * PDF y administrador de plantillas (pacs-3b/3c), envío y ZIP (pacs-4). Se abren en otra pestaña.
+ * administrador de plantillas (pacs-3c), envío y ZIP (pacs-4). Se abren en otra pestaña.
  */
 export const rutas = {
   lista: '/pacs', nuevo: (pid?: number) => `/pacs/nuevo${pid ? `?paciente_id=${pid}` : ''}`,
   ver: (id: number, cmp?: number) => `/pacs/${id}${cmp ? `?cmp=${cmp}` : ''}`, informe: (id: number) => `/pacs/${id}/informe`,
-  pdf: (id: number, bajar = false) => urlCrm(`pacs-pdf.php?estudio_id=${id}${bajar ? '&download=1' : ''}`)!,
   plantillas: urlCrm('pacs-plantillas-admin.php')!, plantillasDe: (m: string) => urlCrm(`pacs-plantillas-admin.php?modalidad=${encodeURIComponent(m)}`)!, papelera: urlCrm('papelera.php')!,
 };
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');
