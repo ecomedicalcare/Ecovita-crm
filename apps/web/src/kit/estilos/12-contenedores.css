@@ -72,10 +72,22 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 @media print { .ck-lista { overflow: visible; } }
 
 /* ── 3 · Punto del título del header (el de .header-page-breadcrumb del CRM) con un destello suave ─────────────── */
-.header-page-dot { position: relative; display: inline-block; width: 7px; height: 7px; margin: 0 .55rem .12em 0; vertical-align: middle; border-radius: 50%;
+.header-page-dot { position: relative; display: inline-block; width: 7px; height: 7px; margin: 0 .6rem .12em .55rem; vertical-align: middle; border-radius: 50%;
   background: var(--hdr-acc, var(--eco-acc, #1a66d6)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hdr-acc, var(--eco-acc, #1a66d6)) 18%, transparent); }
 [data-theme="dark"] .header-page-dot { background: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .2); }
 .header-page-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: hdrPunto 2.8s ease-out infinite; }
 @keyframes hdrPunto { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(3.2); opacity: 0; } }
 html[data-motion="off"] .header-page-dot::after { animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .header-page-dot::after { animation: none; opacity: 0; } }
+
+/* ── 4 · Espacio de la cuenta: la burbuja no toca el borde del sidebar ni el del header ───────────────────────────── */
+.crm-sidebar .eco-cuenta-fila { margin: 8px 0 10px; }
+.crm-sidebar.collapsed:not(.open) .eco-cuenta-fila { padding: 6px 0; }
+.crm-header-actions .eco-cuenta-btn { margin-right: 8px; }
+
+/* ── 5 · Corriente de fondo en modo claro: más tenue y limpia (en oscuro se queda igual) ─────────────────────────
+   Paleta «Cielo»: azul cielo rgba(125,185,250), aguamarina rgba(0,170,180), azul lavanda rgba(170,200,255) y una banda
+   diagonal azul. En claro se veían como una bruma gris azulada sobre todo: bajan a menos de la mitad. */
+html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow i { opacity: .42; }
+html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b { opacity: .35; }
+html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b + b { opacity: .25; }

@@ -80,7 +80,7 @@ tarjetas de cifras: son parte de la línea gráfica.
 **Nuevo hallazgo para la próxima ronda (sin aplicar):** en celular, la línea pequeña del encabezado («DOCUMENTOS
 MÉDICOS») pasa por debajo de los botones de la barra; propuesta: recortarla con «…» en su espacio (no se quita).
 
-## Contenedores unificados, PACS y Personalizar (pedido de Carlos, 21-nov-2026) — pendiente de su visto bueno
+## Contenedores unificados, PACS y Personalizar (pedido de Carlos, 21-nov-2026) — aprobado por Carlos
 - **Tabla de todo el CRM** (`kit/estilos/12-contenedores.css`): `.ck-lista` + `.ck-filas` con el aspecto de la tabla del
   CRM anterior (`.ck-tablecard`): barra de herramientas arriba, encabezado en banda, filas a todo el ancho con línea
   divisoria y paginación abajo, en una sola tarjeta. En pantallas angostas sigue pasando a tarjetas.
@@ -94,3 +94,7 @@ MÉDICOS») pasa por debajo de los botones de la barra; propuesta: recortarla co
 - **Corriente de fondo:** una regla vieja de `index.css` (`html, body { background }`, fuera de las capas) tapaba la
   corriente y la aurora del marco; ahora solo aplica sin el marco nuevo.
 - **Header:** punto con halo y destello suave antes del título del área (el de `.header-page-breadcrumb` del CRM).
+- **Ajustes de Carlos al aprobar:** el punto del título con margen respecto al botón del menú; la burbuja de la cuenta
+  despegada del borde inferior del sidebar (10 px) y del borde derecho del header (8 px); la corriente de fondo en modo
+  claro más tenue (en oscuro queda igual). Colores de la corriente (paleta «Cielo»): azul cielo rgba(125,185,250),
+  aguamarina rgba(0,170,180), azul lavanda rgba(170,200,255) y una banda diagonal azul rgba(90,160,255).
