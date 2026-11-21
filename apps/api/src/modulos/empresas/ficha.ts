@@ -3,6 +3,7 @@ import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
 import { permisosEmp, type Quien } from './acceso';
 import { COLS, normal } from './lista';
+import { logoPara } from './extra';
 
 /** Ficha (empresas.php › modo ver): datos, indicadores, empleados vinculados, últimas 30 evaluaciones y correos enviados. */
 export async function fichaEmp(q: Quien, id: number): Promise<FichaEmp> {
@@ -27,7 +28,7 @@ export async function fichaEmp(q: Quien, id: number): Promise<FichaEmp> {
       coalesce(c.adjuntas_evaluaciones, 0)::int AS evaluaciones, coalesce(c.ok, false) AS ok, coalesce(c.detalle, '') AS detalle
     FROM ocupacional.correos_enviados c WHERE c.empresa_id = :id AND c.deleted_at IS NULL ORDER BY c.creado_en DESC NULLS LAST LIMIT 30`, { id }) : [];
   return {
-    empresa: { ...normal(e), telefono: String(e.telefono), direccion: String(e.direccion), notas: String(e.notas), contacto_email: String(e.contacto_email),
+    empresa: { ...normal(e), logo: await logoPara(e.logo), telefono: String(e.telefono), direccion: String(e.direccion), notas: String(e.notas), contacto_email: String(e.contacto_email),
       contacto_telefono: String(e.contacto_telefono), creado_en: (e.creado_en as string) ?? null },
     stats: { vinculados: e.vinculados, evaluaciones: st!.ev, finalizadas: st!.fin, borradores: st!.bor }, pacientes, evals, envios, perm,
   };

@@ -1,6 +1,7 @@
 import type { EmpresaFila, FiltrosEmp, ListaEmp, PulsoEmp } from '@ecovita/shared';
 import { num, sel } from '@/lib/pg';
 import { permisosEmp, type Quien } from './acceso';
+import { logoPara } from './extra';
 
 /** Directorio (empresas.php › modo lista): pulso, filtros, orden y 12 por página. */
 const POR_PAGINA = 12;
@@ -54,7 +55,7 @@ export async function listarEmp(q: Quien, f: FiltrosEmp): Promise<ListaEmp> {
   const filas = await sel<EmpresaFila>(`SELECT ${COLS} FROM ocupacional.empresas e WHERE ${w} ORDER BY ${ORDEN[f.orden]} LIMIT ${POR_PAGINA} OFFSET :off`,
     { ...r, off: (f.p - 1) * POR_PAGINA });
   const sectores = (await sel<{ s: string }>(`SELECT DISTINCT sector AS s FROM ocupacional.empresas WHERE coalesce(sector, '') <> '' AND deleted_at IS NULL ORDER BY 1`)).map((x) => x.s);
-  return { filas: filas.map(normal), total, porPagina: POR_PAGINA, pulso: await pulso(), sectores, perm: permisosEmp(q) };
+  return { filas: await Promise.all(filas.map(async (x) => ({ ...normal(x), logo: await logoPara(x.logo) }))), total, porPagina: POR_PAGINA, pulso: await pulso(), sectores, perm: permisosEmp(q) };
 }
 
 export const normal = (e: EmpresaFila): EmpresaFila => ({ ...e, cantidad_empleados: e.cantidad_empleados == null ? null : Number(e.cantidad_empleados) });
