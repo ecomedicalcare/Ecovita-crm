@@ -32,6 +32,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | inicio | — | — | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | 75% |
 | medicolegal | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
 | medicos | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 91% |
+| notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | 82% |
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
 | plantillas | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
@@ -176,6 +177,21 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 22
 - ✓ **Íconos**: 54 Icono · 0 <svg> propios
 - ✓ **Oscuro**: 81 variables del kit · 6 reglas de oscuro
+
+### notas — 82%
+
+- — **Pestañas**
+- ✓ **Botones**: 17 del kit · 8 <button> propios
+- ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Paginación**: 1 Paginacion
+- ✓ **Modales**: 12 usos
+- ✓ **Apilado**: 1 página(s)
+- ⚠ **Scroll**: barra nativa posible en notas-2.css
+- ✓ **Colores**: 18 usos del acento · 5 colores fijos en TSX
+- ✓ **Responsive**: 1 @container · 11 @media
+- ✓ **Estados**: 16
+- ✓ **Íconos**: 33 Icono · 1 <svg> propios
+- ✓ **Oscuro**: 59 variables del kit · 0 reglas de oscuro
 
 ### pacientes — 83%
 

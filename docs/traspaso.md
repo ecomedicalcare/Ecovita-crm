@@ -136,7 +136,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 **Notas de evolución** (rama `claude/festive-hopper-80haki`, 21-nov-2026). Ficha y rondas en
 `docs/modulos/notas_evolucion.md`: notas-1 (inicio del módulo), notas-2 (evaluación, formulario SOAP y lectura), notas-3
 (PDF, ZIP, enlaces y cierre). Hecho: ficha y `docs/plan-flujo-clinico.md` (flujo cronológico según la norma dominicana,
-conectar la nota con la Historia clínica). **Esperando las decisiones F1–F5 de Carlos** antes de programar notas-1.
+conectar la nota con la Historia clínica). F1–F5 aprobadas por Carlos. **notas-1 hecho** (lista, migración 033, API `/api/notas`). Siguiente: notas-2
+(episodio, formulario SOAP con firma y sello, adendas, lectura; notas en la línea de tiempo de Historia clínica).
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.

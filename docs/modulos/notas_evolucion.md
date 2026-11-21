@@ -45,25 +45,25 @@ no se edita: se corrige con adenda y «Reeditar» queda solo para borradores (F2
 ## Lista de paridad
 
 ### Inicio del módulo (`notas-evolucion-lista.php`) — notas-1
-- [ ] Encabezado: «Evaluaciones médicas» (enlace) y «Nueva nota» (si puede crear).
-- [ ] Indicadores: total con barra borradores/finalizadas/anuladas, hoy (vs. ayer, minigráfica de 14 días), este mes (vs.
+- [x] Encabezado: «Evaluaciones médicas» (enlace) y «Nueva nota» (si puede crear).
+- [x] Indicadores: total con barra borradores/finalizadas/anuladas, hoy (vs. ayer, minigráfica de 14 días), este mes (vs.
       mes pasado), borradores pendientes, finalizadas (% del total), con estudios (% del total).
-- [ ] Análisis con período 30 días / 6 meses / 12 meses: actividad (finalizadas, borradores, anuladas), dona de evolución
+- [x] Análisis con período 30 días / 6 meses / 12 meses: actividad (finalizadas, borradores, anuladas), dona de evolución
       clínica (sin anuladas), evolución en el tiempo (apilada), médicos que firman (top 7).
-- [ ] Filtros: búsqueda (paciente, cédula, código de nota o de evaluación, médico; atajo «/»), estado con conteos, evolución
+- [x] Filtros: búsqueda (paciente, cédula, código de nota o de evaluación, médico; atajo «/»), estado con conteos, evolución
       con conteos, «Solo con estudios», médico firmante, desde/hasta, orden (recientes, antiguas, paciente A–Z, código),
       fechas rápidas (hoy, 7 días, este mes, mes pasado), fichas activas y «Limpiar filtros». En la URL.
-- [ ] Tabla (10 por página fijo): nota (código, fecha, extracto), paciente (edad a la fecha de la nota, sexo, cédula),
+- [x] Tabla (10 por página fijo): nota (código, fecha, extracto), paciente (edad a la fecha de la nota, sexo, cédula),
       evaluación (enlace a sus notas), médico firmante (especialidad, CMD; si no, «Redactó»), evolución, signos vitales con
       color (TA peor de las dos, FC, SpO₂, T), estudios (adjuntos + estudios de la evaluación), estado, acciones.
-- [ ] Acciones de fila: continuar (borrador) / ver, PDF (no borrador), vista rápida, menú ⋯ (todas las notas de la
+- [x] Acciones de fila: continuar (borrador) / ver, PDF (no borrador), vista rápida, menú ⋯ (todas las notas de la
       evaluación, descargar PDF, reeditar, anular, papelera).
-- [ ] Selección de página, contador, «ZIP selección» y «Eliminar» selección; «CSV» del filtro; «Descargar todo» (ZIP de
+- [x] Selección de página, contador, «ZIP selección» y «Eliminar» selección; «CSV» del filtro; «Descargar todo» (ZIP de
       finalizadas); «Vaciar filtro» con doble confirmación.
-- [ ] Paginación con «Ir a» y estados vacío, cargando y error con «Reintentar».
-- [ ] Vista rápida (panel): SOAP, signos con interpretación, próximo control, motivo de anulación, médico, adjuntos y
+- [x] Paginación con «Ir a» y estados vacío, cargando y error con «Reintentar».
+- [x] Vista rápida (panel): SOAP, signos con interpretación, próximo control, motivo de anulación, médico, adjuntos y
       acciones.
-- [ ] «Nueva nota»: buscador de evaluaciones finalizadas (paciente, cédula o código; 15 resultados) → formulario nuevo.
+- [x] «Nueva nota»: buscador de evaluaciones finalizadas (paciente, cédula o código; 15 resultados) → formulario nuevo.
       Desde la ficha del paciente: solo sus evaluaciones finalizadas.
 
 ### Evaluación (`nota-evolucion.php?evaluacion_id=`) — notas-2
@@ -119,3 +119,16 @@ no se edita: se corrige con adenda y «Reeditar» queda solo para borradores (F2
 - «Hoy», «ayer» y «este mes» en la hora de Santo Domingo, no la del servidor.
 - La búsqueda ignora tildes; la selección masiva tiene un tope (200).
 - Exportaciones (CSV, ZIP, PDF) en la bitácora.
+
+## notas-1 · hecho (21-nov-2026)
+- `/notas-evolucion` con el kit y la composición del CRM: 6 indicadores (barra de estados, minigráfica de 14 días, mes vs.
+  mes pasado, borradores con el aviso de los de más de 3 días —F5—, anillos de firmadas y con estudios; tocarlos filtra),
+  4 gráficas con período 30 días / 6 meses / 12 meses y «Ver datos», filtros en la URL (búsqueda «/», estado y evolución
+  con conteos, fechas rápidas, médico, fechas, orden, origen, solo con estudios), tabla de Órdenes de 10 por página
+  (origen, médico, evolución, signos con color, estudios, estado, aviso «+3 días», adendas), selección, menú ⋯, vista
+  rápida lateral, CSV del filtro (bitácora), papelera (una, selección ≤ 200 y el filtro con doble aviso) y anular con motivo
+  (solo firmadas). «Nueva nota» busca evaluaciones finalizadas **y consultas de Historia clínica** (F1).
+- Migración **033**: `origen`, `consulta_id`, `cita_id`, `hora_nota`, `firmado_en/por`, `anulado_en/por` y la tabla de
+  adendas (F2, F4). API `/api/notas/:accion` (opciones, lista, stats, detalle, origenes, csv; anular, eliminar).
+- **Temporal hasta notas-2/notas-3:** abrir/continuar la nota, sus notas de la evaluación, el PDF y el ZIP se abren en el CRM
+  en otra pestaña; una consulta elegida en «Nueva nota» avisa que llega con el formulario nuevo.
