@@ -76,6 +76,8 @@
 @media (max-width: 640px) {
   .pxp-meta__grid { grid-template-columns: minmax(0, 1fr); }
   .pxp-fil .ck-select { flex: 1 1 100%; }
+  .pxp-fil .ck-alt { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .pxp-fil .ck-alt svg { display: none; }
   .pxp-catfila { grid-template-columns: minmax(0, 1fr) auto auto; } .pxp-catfila__col { grid-column: 1 / -1; grid-template-columns: repeat(8, 18px); } .pxp-colbtn { width: 18px; height: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .pxp-card { transition: none; } }

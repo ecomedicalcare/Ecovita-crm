@@ -109,8 +109,16 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Hoja de imágenes con membrete para cada collage (horizontal si el collage es apaisado)
 - [x] Verificación pública `/validar/pacs?token=` (`/api/publico/pacs`): sello, anillo de vigencia, estudio, paciente (cédula enmascarada), médico (firma y sello con `pacs_verificar_firma_sello`), PDF para ver/descargar, imágenes con vencimiento, visor con teclado y gestos, descarga individual y ZIP; límite por IP; solo firmado y vigente entrega archivos
 
-### pacs-3c · Plantillas
-- [ ] Plantillas: `guardar_plantilla`, `eliminar_plantilla`, `reactivar_plantilla`, `enviar_plantilla_papelera`, `reordenar_plantillas`, `get_lista_plantillas`, `clasificar_estudio`, categorías (crear, renombrar, eliminar)
+### pacs-3c · Plantillas de informe — ✅ hecho (21-nov-2026) · `/pacs/plantillas`
+- [x] Pestañas por modalidad con conteo; filtros en la URL (texto, categoría, Normal/Patológica, activas/inactivas) y «Quitar filtros»
+- [x] Lista **agrupada por tipo de estudio** (como las ve el médico en «Plantillas rápidas»), Normales antes que Patológicas; «Sin tipo de estudio» al final
+- [x] Vista **Tarjetas** o **Tabla** (pedido de Carlos, 21-nov-2026; la tabla es la del kit, la de Órdenes, con las mismas funciones; se recuerda la elegida). En Tabla la lista ocupa el ancho y Cobertura/Consejos van debajo
+- [x] Tarjeta/fila: clasificación, inactiva, extracto de hallazgos e impresión, secciones con texto, actualizada, **Subir/Bajar** (orden de «Plantillas rápidas», solo sin filtros), Editar y menú (vista previa, editar, duplicar, subir/bajar, desactivar/reactivar, papelera)
+- [x] Categoría del estudio en la cabecera de cada grupo (las plantillas la siguen) y «Nueva» con el tipo ya elegido
+- [x] Modal **Categorías**: crear, renombrar, color, eliminar (sus estudios quedan sin categoría), cuántos estudios tiene cada una
+- [x] Cobertura del catálogo (tipos del catálogo de Ítems con plantilla activa, los que faltan por categoría con «crear») y consejos
+- [x] Editor como **página** (`/pacs/plantillas/:id`, `/nueva?modalidad&tipo`, `?dup=`): nombre, modalidad, tipo del catálogo u «Otro (escribir)», clasificación, activa, las 4 secciones con el mismo editor del informe, Vista previa (documento con paciente de ejemplo), Cancelar con aviso de cambios, Ctrl+S
+- [x] «Administrar» del informe y «Plantillas de informe» de la lista ya abren esta pantalla (no el CRM)
 
 ### pacs-4 · Envíos, retención e IA
 - [ ] `enviar_informe`, `enviar_informe_lote` (correo con PDF, plantilla `pacs_informe_email_*`), WhatsApp, `generar_zip_pacs`
@@ -150,9 +158,14 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - **Tamaño de letra** en el editor: mostraba un valor que no era el real; ahora 11 pt por defecto, como el PDF.
 - **Re-editar** un informe de un estudio cancelado: ahora se pide reabrir el estudio primero.
 - **QR del PDF**: el CRM, si faltaba el paquete del QR, lo pedía a un servicio externo (api.qrserver.com) con el enlace del paciente; ahora siempre se genera dentro del documento.
+- **Orden de plantillas**: era global por modalidad (arrastrar la tarjeta 3 contra la 40 no tenía efecto en el informe, que filtra por tipo). Ahora se ordena dentro del tipo de estudio.
+- **Arrastrar con el mouse** para ordenar y clasificar no servía en tablet ni celular: ahora Subir/Bajar y un selector de categoría por estudio.
+- **Editor de plantilla** en un modal con 4 editores apretados: ahora página con la hoja del PDF y barra fija; la vista previa ya no depende de mPDF.
+- **Categorías**: el CRM no impedía repetir un nombre con otras mayúsculas; ahora sí.
 - **Verificación**: la IP del límite ya no sale de cabeceras que escribe el visitante (usa la de la conexión); las imágenes y el PDF se entregan por la API comprobando que el archivo sea de ese estudio.
 
 ## Diferencias aceptadas
+- Plantillas: enviar a la papelera marca `deleted_at` en `pacs.plantillas_informe` (no copia a `papelera_pacs_plantillas`); la restauración va con el módulo Papelera.
 - El tamaño de letra del editor es una lista en pt (8–36) en vez del campo escribible del CRM; el menú contextual propio de cuadros del CRM (clic derecho) se reemplaza por el menú de la librería al pulsar una celda (mismas opciones).
 - Eliminar marca `deleted_at` (regla del proyecto) en vez de copiar a `papelera_pacs`; se restaura desde Papelera (módulo propio).
 - Las miniaturas salen por la API con sesión; las imágenes que siguen en el CRM se verán aquí tras la copia de archivos (`docs/pendientes-produccion.md`).

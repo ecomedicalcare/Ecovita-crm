@@ -15,7 +15,7 @@
 .px-qwrap .ql-snow .ql-picker.ql-font .ql-picker-label[data-value]::before, .px-qwrap .ql-snow .ql-picker.ql-font .ql-picker-item[data-value]::before { content: attr(data-value); text-transform: capitalize; }
 .px-qwrap .ql-container.ql-snow { border: 0; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; overflow: auto; scrollbar-width: thin; }
 .px-qwrap .ql-editor { box-sizing: content-box; width: var(--px-hoja); max-width: none; margin: 16px auto; padding: 28px 32px; background: #fff; color: #111827;
-  box-shadow: 0 1px 3px rgb(15 23 42 / .12), 0 0 0 1px rgb(15 23 42 / .06); border-radius: 4px; line-height: 1.45; zoom: var(--px-zoom, 1); }
+  box-shadow: 0 1px 3px rgb(15 23 42 / .12), 0 0 0 1px rgb(15 23 42 / .06); border-radius: 4px; line-height: 1.45; zoom: var(--px-zoom, 1); position: relative; }
 .px-qwrap.is-ajustar .ql-editor, .px-qwrap.is-ro .ql-editor { width: auto; max-width: var(--px-hoja); }
 .px-qwrap--sm .ql-editor { min-height: 90px; }
 .px-qwrap--md .ql-editor { min-height: 160px; }
