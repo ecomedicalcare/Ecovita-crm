@@ -6,7 +6,7 @@ import type { DatosRs, FilaRs } from './reporte-salud-calc.js';
  *  · en el listado, quien no autorizó los estudios sale como «Empleado N», sin edad, sexo, diagnóstico, hábitos ni
  *    estudios; su aptitud solo si autorizó la aptitud;
  *  · los prioritarios son solo los autorizados; el resto se cuenta («N más sin autorización para identificarlos»);
- *  · diagnósticos CIE-10 y medicamentos con menos de `minimo` personas no se muestran (uno raro identifica);
+ *  · diagnósticos CIE-10, medicamentos y el detalle de los hábitos con menos de `minimo` personas no se muestran (uno raro identifica);
  *  · los conteos de 1 a minimo−1 se muestran «< minimo» (`cuentaRs`), y con menos de `minimo` evaluados no se emite.
  */
 export function paraEmpresa(r: { datos: DatosRs; filas: FilaRs[] }, minimo: number): { datos: DatosRs; filas: FilaRs[] } {
@@ -21,6 +21,8 @@ export function paraEmpresa(r: { datos: DatosRs; filas: FilaRs[] }, minimo: numb
     prioritarios: visibles, urgentes: visibles.filter((p) => p.nivel === 'urgente').length,
     cie10: r.datos.cie10.filter((x) => x.cantidad >= minimo), capitulos: r.datos.capitulos.filter((x) => x.cantidad >= minimo),
     medicamentos: r.datos.medicamentos.filter((x) => x.cantidad >= minimo),
+    habitosDet: { tabaco: r.datos.habitosDet.tabaco.filter((x) => x.cantidad >= minimo), alcohol: r.datos.habitosDet.alcohol.filter((x) => x.cantidad >= minimo),
+      drogas: r.datos.habitosDet.drogas.filter((x) => x.cantidad >= minimo) },
   };
   return { datos, filas };
 }

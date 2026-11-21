@@ -4,6 +4,7 @@ import {
   estudiosPendientes, indiceSalud, parsearMedicamentos, rangoEdad, type EvalRs,
 } from './reporte-salud.js';
 import { UMBRALES_RS0, identificable, type UmbralesRs } from './reporte-salud-cfg.js';
+import { detalleHabitos, type DetalleHabRs } from './reporte-salud-habitos.js';
 
 /** Agregación del reporte (so_obtenerDatosReporte, so_obtenerPrioritarios, so_generarRecomendaciones del CRM). Pura: sin base. */
 type Hab = 'tabaco' | 'alcohol' | 'drogas';
@@ -22,7 +23,7 @@ export interface DatosRs {
   cobertura: number | null; enfermedades: { nombre: string; cantidad: number; pct: number }[];
   cie10: { codigo: string; nombre: string; capitulo: string; cantidad: number; pct: number }[]; capitulos: { capitulo: string; cantidad: number }[];
   sexo: { M: number; F: number; otro: number }; edad: Record<string, number>; imc: Record<string, number>; presion: Record<string, number>;
-  habitos: Record<Hab, { si: number; no: number }>; actividad: { adecuada: number; insuficiente: number; sedentarismo: number; sin_dato: number };
+  habitos: Record<Hab, { si: number; no: number }>; habitosDet: DetalleHabRs; actividad: { adecuada: number; insuficiente: number; sedentarismo: number; sin_dato: number };
   medicamentos: { nombre: string; cantidad: number }[]; prioritarios: PrioritarioRs[]; urgentes: number; recomendaciones: string[];
   /** Modo «Para la empresa» (M1): prioritarios que no se muestran por falta de autorización y el mínimo de personas por grupo. */
   modo?: 'interno' | 'empresa'; ocultos?: number; minimo?: number;
@@ -105,7 +106,7 @@ export function calcularReporte(evs: EvalRs[], plantilla: number | null, u: Umbr
   const datos: DatosRs = {
     total, kpi, indice: indiceSalud(kpi, total, u.pesos), cobertura: plantilla && plantilla > 0 ? Math.round((total / plantilla) * 1000) / 10 : null,
     enfermedades, cie10: cie10.slice(0, 10), capitulos: [...caps].map(([capitulo, cantidad]) => ({ capitulo, cantidad })).sort((a, b) => b.cantidad - a.cantidad),
-    sexo, edad, imc, presion, habitos, actividad, medicamentos: [...med].map(([nombre, cantidad]) => ({ nombre, cantidad })).sort((a, b) => b.cantidad - a.cantidad).slice(0, 8),
+    sexo, edad, imc, presion, habitos, habitosDet: detalleHabitos(evs), actividad, medicamentos: [...med].map(([nombre, cantidad]) => ({ nombre, cantidad })).sort((a, b) => b.cantidad - a.cantidad).slice(0, 8),
     prioritarios, urgentes: prioritarios.filter((p) => p.nivel === 'urgente').length, recomendaciones: [],
   };
   datos.recomendaciones = recomendaciones(datos, total, u);

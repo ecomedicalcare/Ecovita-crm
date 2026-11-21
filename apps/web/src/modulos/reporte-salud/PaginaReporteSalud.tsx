@@ -11,6 +11,9 @@ import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { FiltrosRsBar } from './Filtros';
 import { GraficasRs } from './Graficas';
+import { HabitosDetRs } from './HabitosDet';
+import { ModalComparar } from './ModalComparar';
+import { TendenciaRs } from './Tendencia';
 import { ListadoRs } from './Listado';
 import { PrioritariosRs } from './Prioritarios';
 import { PulsoRs } from './Pulso';
@@ -21,7 +24,8 @@ import './reporte-salud.css';
 /**
  * Reporte de salud · salud ocupacional (reporte-salud.php, reporte-salud-1): filtros en la URL, estado de salud del
  * personal, análisis gráfico, pacientes prioritarios, recomendaciones, enfermedades (antecedentes y CIE-10),
- * medicamentos y el listado. Descargar PDF (carta) se arma en el navegador y queda en la bitácora.
+ * medicamentos y el listado. Descargar PDF (carta) se arma en el navegador y queda en la bitácora. reporte-salud-3: tendencia
+ * por trimestre y «vs. período anterior», comparar empresas, prioritarios accionables y el detalle de los hábitos.
  */
 const CLAVES = ['empresa', 'desde', 'hasta', 'sexo', 'edad_desde', 'edad_hasta', 'estado', 'todas', 'modo'] as const;
 
@@ -40,9 +44,12 @@ export default function PaginaReporteSalud() {
   const [umbrales, setUmbrales] = useState(false);
   const [emitir, setEmitir] = useState(false);
   const [envio, setEnvio] = useState<{ id: number; codigo: string } | null>(null);
+  const [comparar, setComparar] = useState(false);
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones);
   const kd = api.claveDatos(f);
   const { datos: r, error, actualizando } = useConsulta(kd, () => api.datos(kd), { mantener: true });
+  const kt = api.claveTendencia(f);
+  const { datos: tend } = useConsulta(kt, () => api.tendencia(kt), { mantener: true });
   const poner = (c: Partial<FiltrosRs>) => {
     const n = new URLSearchParams(sp);
     for (const [k, v] of Object.entries(c)) { if (v === '' || v === 0 || v === false || (k === 'estado' && v === 'finalizado') || (k === 'modo' && v === 'interno')) n.delete(k); else n.set(k, v === true ? '1' : String(v)); }
@@ -69,8 +76,9 @@ export default function PaginaReporteSalud() {
           {op.perm.empresas && <Link className="ck-btn ck-btn--ghost" to={emp ? api.rutas.empresa(emp.id) : api.rutas.empresas}><Icono n="building-2" /> {emp ? 'Ficha de la empresa' : 'Empresas'}</Link>}
           {op.perm.pdf && <Boton icono="download" ocupado={bajando} disabled={!puedeSalir} title="El PDF de trabajo, sin firma ni código" onClick={() => void pdf()}>Descargar PDF</Boton>}
           {op.perm.pdf && <Boton variante="primary" icono="file-badge" disabled={!puedeSalir} onClick={() => setEmitir(true)}>Emitir reporte</Boton>}
-          {(op.perm.pdf || op.perm.umbrales) && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(e) => abrirMenu(e.currentTarget, [
+          {(op.perm.pdf || op.perm.umbrales || op.perm.comparar) && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(e) => abrirMenu(e.currentTarget, [
             op.perm.pdf && { ico: 'file-spreadsheet', txt: 'Exportar el listado a Excel', fn: () => void excel() },
+            op.perm.comparar && f.modo === 'interno' && { ico: 'git-compare-arrows', txt: 'Comparar empresas', fn: () => setComparar(true) },
             op.perm.umbrales && { ico: 'sliders-horizontal', txt: 'Umbrales y pesos del reporte', fn: () => setUmbrales(true) },
           ])} />}
         </div>
@@ -94,15 +102,23 @@ export default function PaginaReporteSalud() {
           <section className="ck-sec" aria-labelledby="rsPulsoT">
             <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="heart-pulse" /></span><h2 id="rsPulsoT">Estado de salud del personal</h2>
               {actualizando && <span className="em-vivo" aria-label="Actualizando" />}</div>
-            <PulsoRs d={d} empresa={emp} irPrioritarios={() => ir('rsPrioritarios')} irPendientes={() => { setClas('pendientes'); ir('rsListado'); }} />
+            <PulsoRs d={d} empresa={emp} anterior={tend?.anterior} irPrioritarios={() => ir('rsPrioritarios')} irPendientes={() => { setClas('pendientes'); ir('rsListado'); }} />
           </section>
+          {tend && <section className="ck-sec" aria-labelledby="rsTendT">
+            <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="trending-up" /></span><h2 id="rsTendT">Tendencia del índice por trimestre</h2></div>
+            <TendenciaRs puntos={tend.puntos} />
+          </section>}
           <section className="ck-sec" aria-labelledby="rsGrafT">
-            <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="trending-up" /></span><h2 id="rsGrafT">Análisis gráfico</h2></div>
+            <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="chart-pie" /></span><h2 id="rsGrafT">Análisis gráfico</h2></div>
             <GraficasRs d={d} />
+          </section>
+          <section className="ck-sec" aria-labelledby="rsHabT">
+            <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="cigarette" /></span><h2 id="rsHabT">Hábitos y actividad física</h2></div>
+            <HabitosDetRs d={d} />
           </section>
           {(d.prioritarios.length > 0 || !!d.ocultos) && <section className="ck-sec" id="rsPrioritarios" aria-labelledby="rsPrioT">
             <div className="ck-sec__head"><span className="ck-sec__ico rs-ico-alerta"><Icono n="siren" /></span><h2 id="rsPrioT">Pacientes prioritarios</h2><span className="rs-count">{nf(d.prioritarios.length)}</span></div>
-            <PrioritariosRs lista={d.prioritarios} verEval={op.perm.evaluaciones} ocultos={d.ocultos} />
+            <PrioritariosRs lista={d.prioritarios} verEval={op.perm.evaluaciones} ocultos={d.ocultos} perm={f.modo === 'interno' ? op.perm : undefined} />
           </section>}
           <ResumenRs d={d} editar={op.perm.pdf ? () => setEmitir(true) : undefined} />
           <section className="ck-sec" id="rsListado" aria-labelledby="rsListT">
@@ -114,6 +130,7 @@ export default function PaginaReporteSalud() {
       {d && op.perm.pdf && <ModalEmitir abierto={emitir} f={f} d={d} op={op} onCerrar={() => setEmitir(false)}
         onEmitido={() => setEmitir(false)} />}
       <ModalEnviarRs emitido={envio} onCerrar={() => setEnvio(null)} />
+      {op.perm.comparar && <ModalComparar abierto={comparar} f={f} onCerrar={() => setComparar(false)} elegir={(id) => { setComparar(false); poner({ empresa: id }); }} />}
       {op.perm.umbrales && <ModalUmbrales abierto={umbrales} actual={op.umbrales} onCerrar={() => setUmbrales(false)} />}
     </div>
   );

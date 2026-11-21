@@ -50,4 +50,7 @@ cada fallo y lo guarda Carlos.
 - Exportaciones (CSV, Excel, ZIP, PDF masivo) con `registrarLog` (cuántos y con qué filtros).
 - Nada de JavaScript en línea en el HTML que se genera (`data-accion` + `activarDoc`).
 - Archivos clínicos y firmas nunca por una URL pública: por una ruta con sesión, o incrustados en las páginas públicas.
+- Validación pública del Reporte de salud (`/api/publico/reporte-salud?token=`, reporte-salud-2): token de 32 hex, límite de
+  20 consultas cada 10 min por IP; solo muestra estado, código, fecha, empresa, evaluados, índice, médico y centro (nada de
+  pacientes). Comparar empresas y el seguimiento de prioritarios (reporte-salud-3) solo existen en el modo interno.
 - HTML de usuarios: saneado en el servidor al guardar y al mostrar.

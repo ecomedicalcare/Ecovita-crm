@@ -63,7 +63,7 @@ export function PaginaEmpresas() {
         <div className="ck-actions">
           {perm?.reporte && <Link className="ck-btn ck-btn--ghost" to={api.reporteRuta()}><Icono n="chart-column" /> Reporte de salud</Link>}
           {perm?.crear && <Boton variante="primary" icono="plus" onClick={() => setForm({ id: 0 })}>Nueva empresa</Boton>}
-          {(perm?.plantillas || perm?.eliminar) && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(e) => abrirMenu(e.currentTarget, [
+          {(perm?.plantillas || perm?.eliminar) && <BotonIcono icono="ellipsis-vertical" etiqueta="Plantillas de correo y papelera" onClick={(e) => abrirMenu(e.currentTarget, [
             perm.plantillas && { ico: 'mail', txt: 'Plantillas de correo', fn: () => setModal('plantillas') },
             perm.eliminar && { ico: 'trash-2', txt: 'Papelera de empresas', fn: () => setModal('papelera') },
           ])} />}

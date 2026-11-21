@@ -90,17 +90,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### empresas — 82%
 
 - — **Pestañas**
-- ✓ **Botones**: 24 del kit · 3 <button> propios
+- ✓ **Botones**: 35 del kit · 4 <button> propios
 - ⚠ **Listas**: 0 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 12 usos
+- ✓ **Modales**: 24 usos
 - ✓ **Apilado**: 2 página(s)
 - ⚠ **Scroll**: barra nativa posible en empresas.css
-- ✓ **Colores**: 24 usos del acento · 1 colores fijos en TSX
-- ✓ **Responsive**: 0 @container · 16 @media
-- ✓ **Estados**: 5
-- ✓ **Íconos**: 28 Icono · 0 <svg> propios
-- ✓ **Oscuro**: 80 variables del kit · 6 reglas de oscuro
+- ✓ **Colores**: 26 usos del acento · 1 colores fijos en TSX
+- ✓ **Responsive**: 0 @container · 17 @media
+- ✓ **Estados**: 10
+- ✓ **Íconos**: 31 Icono · 0 <svg> propios
+- ✓ **Oscuro**: 87 variables del kit · 6 reglas de oscuro
 
 ### evaluaciones — 83%
 
@@ -225,17 +225,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### reporte-salud — 90%
 
 - — **Pestañas**
-- ✓ **Botones**: 7 del kit · 12 <button> propios
-- ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Botones**: 30 del kit · 16 <button> propios
+- ⚠ **Listas**: 6 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 2 usos
+- ✓ **Modales**: 21 usos
 - ✓ **Apilado**: 1 página(s)
 - — **Scroll**
-- ✓ **Colores**: 22 usos del acento · 55 colores fijos en TSX
-- ✓ **Responsive**: 0 @container · 5 @media
-- ✓ **Estados**: 9
-- ✓ **Íconos**: 37 Icono · 0 <svg> propios
-- ✓ **Oscuro**: 63 variables del kit · 0 reglas de oscuro
+- ✓ **Colores**: 23 usos del acento · 59 colores fijos en TSX
+- ✓ **Responsive**: 0 @container · 10 @media
+- ✓ **Estados**: 15
+- ✓ **Íconos**: 58 Icono · 0 <svg> propios
+- ✓ **Oscuro**: 75 variables del kit · 0 reglas de oscuro
 
 ### tareas — 80%
 

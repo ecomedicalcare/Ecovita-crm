@@ -7,6 +7,7 @@ import { cfg, cfgBool, cfgTexto } from '../acceso/config';
 import { comoDataUri } from '../docmed/archivo';
 import { evaluacionesRs } from './consulta';
 import { medicosRs } from './emision';
+import { conSeguimiento } from './seguimiento';
 
 /**
  * Reporte de salud (reporte-salud-1): filtros, resumen, listado paginado y datos del PDF. Caché corta por filtros (O5,
@@ -63,12 +64,15 @@ export async function opcionesRs(q: Quien) {
     WHERE deleted_at IS NULL ORDER BY 2`);
   const p = (x: Parameters<typeof tienePermiso>[2]) => tienePermiso(q.claims.permisos, q.claims.rol, x);
   return { empresas, medicos: await medicosRs(), umbrales: await umbralesRs(), perm: { pdf: p('puede_descargar_reporte_salud'), empresas: p('puede_ver_empresas'), evaluaciones: p('puede_ver_evaluaciones'),
-    umbrales: p('puede_cfg_evaluaciones'), correo: p('puede_ver_empresas') && p('puede_descargar_reporte_salud') } };
+    umbrales: p('puede_cfg_evaluaciones'), correo: p('puede_ver_empresas') && p('puede_descargar_reporte_salud'),
+    tareas: p('puede_ver_tareas'), citas: p('puede_crear_citas'), atender: p('puede_ver_evaluaciones'), comparar: p('puede_ver_empresas') } };
 }
 
 export async function datosRs(f: FiltrosRs) {
   const c = await calcular(f);
-  return { datos: c.datos, empresa: c.empresa };
+  // M11: en el modo interno, cada prioritario con su seguimiento (atendido, tarea); la empresa nunca lo ve
+  const datos = f.modo === 'empresa' ? c.datos : { ...c.datos, prioritarios: await conSeguimiento(c.datos.prioritarios) };
+  return { datos, empresa: c.empresa };
 }
 
 /** Listado paginado con búsqueda (paciente, empresa o diagnóstico) y filtro por clasificación o «pendientes». */

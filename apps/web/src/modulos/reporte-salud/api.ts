@@ -1,4 +1,4 @@
-import type { DatosRs, FilaRs, FiltrosRs, UmbralesRs } from '@ecovita/shared';
+import type { AnteriorRs, ComparaRs, DatosRs, FilaRs, FiltrosRs, PrioritarioRs, PuntoTendRs, UmbralesRs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 
 /** Reporte de salud (reporte-salud.php → /api/reporte-salud/:accion). Los filtros viven en la URL. */
@@ -6,9 +6,12 @@ const B = '/api/reporte-salud/';
 export interface EmpresaRs { id: number; nombre: string; plantilla: number | null }
 export interface OpcionesRs {
   empresas: { id: number; nombre: string }[]; medicos: { id: number; nombre: string; sexo: string }[]; umbrales: UmbralesRs;
-  perm: { pdf: boolean; empresas: boolean; evaluaciones: boolean; umbrales: boolean; correo: boolean };
+  perm: { pdf: boolean; empresas: boolean; evaluaciones: boolean; umbrales: boolean; correo: boolean; tareas: boolean; citas: boolean; atender: boolean; comparar: boolean };
 }
-export interface RespDatosRs { datos: DatosRs; empresa: EmpresaRs | null }
+/** Seguimiento de un prioritario (M11; solo en el modo interno). */
+export interface SeguimientoRs { atendido_en: string | null; atendido_por: string; nota: string; tarea_id: number | null; tarea_hecha: boolean }
+export type PrioSegRs = PrioritarioRs & { seg?: SeguimientoRs | null };
+export interface RespDatosRs { datos: Omit<DatosRs, 'prioritarios'> & { prioritarios: PrioSegRs[] }; empresa: EmpresaRs | null }
 export interface PaginaRs { items: FilaRs[]; total: number; page: number; pages: number; desde_n: number; hasta_n: number }
 
 export const qsRs = (f: FiltrosRs, extra: Record<string, string | number> = {}) => new URLSearchParams(Object.entries({
@@ -50,3 +53,14 @@ export const enviar = (c: { id: number; para: string; plantilla_id: number; asun
   post<{ mensaje: string }>('enviar', c);
 /** Excel del listado (M9): las filas del filtro; la API lo anota en la bitácora. */
 export const datosExcel = (f: FiltrosRs) => api<{ filas: FilaRs[]; empresa: EmpresaRs | null; centro: string; filtro: string }>(`${B}excel?${qsRs(f)}`, { cache: 'no-store' });
+
+/** Análisis (reporte-salud-3): tendencia por trimestre y «vs. período anterior» (M7), comparar empresas (M8, interno). */
+export const claveTendencia = (f: FiltrosRs) => `${B}tendencia?${qsRs(f)}`;
+export const tendencia = (k: string) => api<{ puntos: PuntoTendRs[]; anterior: AnteriorRs | null }>(k);
+export const claveComparar = (f: FiltrosRs) => `${B}comparar?${qsRs({ ...f, empresa: 0 })}`;
+export type ComparaFila = ComparaRs;
+export const comparar = (k: string) => api<{ filas: ComparaRs[] }>(k);
+/** Prioritarios accionables (M11): tarea de seguimiento, atendido / reabrir. */
+export const seguimiento = (c: { evaluacion_id: number; accion: 'tarea' | 'atender' | 'reabrir'; nota?: string; nivel?: string; accion_txt?: string; motivos?: string[] }) =>
+  post<{ mensaje: string; tarea_id?: number }>('seguimiento', c);
+export const rutaAgendar = (paciente: number) => `/agenda?paciente_id=${paciente}`;

@@ -22,7 +22,7 @@ export const FILTROS_RS0: FiltrosRs = { empresa: 0, desde: '', hasta: '', sexo: 
 /** Lo que la API lee de cada evaluación (solo las columnas que el reporte usa). */
 export interface EvalRs {
   id: number; codigo: string; paciente_id: number; nombre: string; apellido: string; sexo: string; edad: number | null;
-  empresa: string | null; estado: string; fecha: string;
+  empresa: string | null; empresa_id: number | null; estado: string; fecha: string;
   ant: Record<string, boolean>; pas: number | null; pad: number | null; imc: number | null; medicamentos: string;
   habitos: Record<'tabaco' | 'alcohol' | 'drogas', { si: boolean; detalle: string }>; actividad: string;
   estudios: Record<string, { pedido: boolean; resultado: string }>;
