@@ -94,6 +94,11 @@ secretos + build. Debe pasar antes de cada commit.
   apellidos en 1 o 2 líneas, nombre sin etiqueta en la cédula anterior y nada de nombres tomados del reverso. El QR del
   reverso trae un identificador interno de la JCE (no la cédula). Resultado: la cédula sale bien en las 6; el escaneo en
   papel de baja resolución deja el nombre dudoso (mejor una foto nítida).
+- **El lector llena todo el formulario (21-nov, pedido de Carlos):** además de cédula, nombre, apellido, fecha y sexo,
+  ahora toma el tipo de sangre, el estado civil y la ocupación del frente y la dirección del reverso (dirección, sector y
+  municipio), y pone la nacionalidad según el sexo («Dominicano/Dominicana»; `lector-cedula-datos.ts`). Esos tres datos
+  clínicos viven en la historia clínica: el alta ahora los muestra y, si se llena alguno (no cuenta el estado civil solo) y
+  quien registra puede crear historias clínicas, se crea su expediente al registrar (`pacientes/hcAlta.ts`).
 
 ### 6.2 Esperando a Carlos (no avanzar sin su respuesta)
 - **Reporte de salud:** aprobar el plan `docs/modulos/reporte_salud.md` — decisiones **D1–D5** y qué mejoras **M1–M14**

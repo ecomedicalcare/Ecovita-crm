@@ -18,5 +18,6 @@ export const GET = conAuth('puede_ver_pacientes', async (req) => {
 export const POST = conAuth('puede_crear_pacientes', async (req, { usuarioId, claims }) => {
   const d = pacienteSchema.safeParse(await req.json().catch(() => ({})));
   if (!d.success) return json({ success: false, error: d.error.issues[0]?.message ?? 'Revisa los datos.' });
-  return json(await crearPaciente(usuarioId, d.data, tienePermiso(claims.permisos, claims.rol, 'puede_editar_citas'), peticionDe(req)));
+  return json(await crearPaciente(usuarioId, d.data, tienePermiso(claims.permisos, claims.rol, 'puede_editar_citas'), peticionDe(req),
+    tienePermiso(claims.permisos, claims.rol, 'puede_crear_historia_clinica')));
 });

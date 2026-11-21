@@ -5,6 +5,7 @@ import { ej, tx, uno as fila, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { buscarDuplicados, mensajeDup } from './duplicados';
+import { hcAlRegistrar } from './hcAlta';
 import { uno } from './filtros';
 
 /**
@@ -49,7 +50,7 @@ async function menorDoc(id: number, d: DatosFormPaciente, t?: Cliente) {
   );
 }
 
-export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincular: boolean, p: Peticion): Promise<RespuestaGuardarPaciente> {
+export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincular: boolean, p: Peticion, puedeHc = false): Promise<RespuestaGuardarPaciente> {
   const dup = await buscarDuplicados({ ...d, cedula: d.docTipo === 'ninguno' ? '' : d.cedula, pasaporte: d.docTipo === 'ninguno' ? '' : d.pasaporte });
   if (dup.bloquea || (dup.existe && !d.confirmarDuplicado)) return { success: false, error: mensajeDup(dup), duplicado: dup };
   const b = base(d);
@@ -89,7 +90,8 @@ export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincu
       await evaluacionDesdeCita(Number(d.fromCita), id, yo, p); // y su evaluación médica «solicitada» si la cita ya se completó
     }
   }
-  return { success: true, id, codigo, nombreCompleto: nombre, mensaje: `Paciente ${nombre} registrado correctamente.` };
+  const hc = await hcAlRegistrar(yo, id, d, puedeHc, p);
+  return { success: true, id, codigo, nombreCompleto: nombre, mensaje: `Paciente ${nombre} registrado correctamente.${hc ? ` Se creó su historia clínica ${hc} con los datos clínicos.` : ''}` };
 }
 
 export async function editarPaciente(yo: number, id: number, d: DatosFormPaciente, p: Peticion): Promise<RespuestaGuardarPaciente> {
