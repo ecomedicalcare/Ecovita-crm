@@ -83,6 +83,8 @@ export interface NotaFila {
   paciente: { id: number; nombre: string; edad: string; sexo: string; documento: string };
   medico: { nombre: string; sexo: string; especialidad: string; cmd: string } | null; redacto: string;
   vitales: VitalesNota; estudios: number; extracto: string; motivo_anulacion: string; adendas: number; viejo: boolean;
+  /** Id de la nota en el CRM (las migradas); las creadas en Ecognia no tienen, y su PDF llega en notas-3. */
+  legacy_id: number | null;
 }
 export interface PaginaNotas {
   items: NotaFila[]; total: number; page: number; pages: number; desde_n: number; hasta_n: number;

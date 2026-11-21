@@ -57,7 +57,7 @@ export function Notas({ d, crear }: P & { crear: boolean }) {
           {notas.map((n, i) => (
             <Item key={n.id} i={i} ico="file-pen-line" t={n.codigo} s={`Evaluación ${n.evalCodigo ?? ''} · ${fechaPv(n.fecha)}`}
               badge={<Badge estado={n.estado} texto={n.estado === 'finalizado' ? 'Finalizada' : undefined} />}
-              acts={<><Act to={`/notas-evolucion/${n.id}`} ico="eye" t="Ver" />{n.estado !== 'borrador' && <Act to={`nota-evolucion-pdf.php?id=${n.id}`} ico="file-text" t="PDF" />}</>} />
+              acts={<><Act to={`/notas-evolucion/${n.id}`} ico="eye" t="Ver" /></>} />
           ))}
         </div>
       )}

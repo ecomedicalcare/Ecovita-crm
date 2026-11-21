@@ -29,7 +29,7 @@ export async function episodioNotas(q: Quien, origen: OrigenNota, id: number): P
 async function notaCompleta(id: number): Promise<NotaCompleta & { origen: OrigenNota; origen_id: number }> {
   const r = await uno<Fila>(`SELECT n.id::int, n.codigo, n.estado, n.estado_evolucion, n.fecha_nota::text AS f, to_char(n.hora_nota, 'HH24:MI') AS h, n.proximo_control::text AS prox,
       n.subjetivo, n.objetivo, n.analisis, n.plan, ${V}, n.medico_firma_id::int AS mf, n.origen, n.evaluacion_id::int AS eid, n.consulta_id::int AS cid,
-      to_char(n.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS firmado, coalesce(n.motivo_anulacion, '') AS motivo,
+      to_char(n.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS firmado, coalesce(n.motivo_anulacion, '') AS motivo, n.legacy_id::int AS legacy_id,
       coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = n.medico_usuario_id), '') AS redacto
     FROM clinico.notas_evolucion n WHERE n.id = :id AND n.deleted_at IS NULL`, { id });
   if (!r) throw err('La nota no existe o está en la papelera.', 404, 'no_encontrado');
@@ -41,7 +41,7 @@ async function notaCompleta(id: number): Promise<NotaCompleta & { origen: Origen
     id: Number(r.id), codigo: s(r.codigo), estado: (s(r.estado) || 'borrador') as NotaCompleta['estado'], evolucion: (['mejora', 'estable', 'empeora'].includes(ev) ? ev : null) as NotaCompleta['evolucion'],
     fecha: s(r.f), hora: (r.h as string) ?? null, proximo_control: (r.prox as string) ?? null, subjetivo: sanear(s(r.subjetivo)), objetivo: sanear(s(r.objetivo)),
     analisis: sanear(s(r.analisis)), plan: sanear(s(r.plan)), vitales: vitalesDe(r), medico_firma_id: nn(r.mf), firmado_en: (r.firmado as string) ?? null,
-    motivo_anulacion: s(r.motivo), redacto: s(r.redacto), adendas: ad.map((a) => ({ id: Number(a.id), texto: s(a.texto), motivo: s(a.motivo), fecha: s(a.f), autor: s(a.autor) })),
+    motivo_anulacion: s(r.motivo), redacto: s(r.redacto), legacy_id: nn(r.legacy_id), adendas: ad.map((a) => ({ id: Number(a.id), texto: s(a.texto), motivo: s(a.motivo), fecha: s(a.f), autor: s(a.autor) })),
     origen: s(r.origen) === 'consulta' ? 'consulta' : 'evaluacion', origen_id: Number(s(r.origen) === 'consulta' ? r.cid : r.eid) || 0,
   };
 }

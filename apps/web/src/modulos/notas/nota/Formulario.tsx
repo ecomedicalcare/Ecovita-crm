@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CLAVES_VITALES, EVOLUCIONES, SECCIONES_SOAP, VITALES_NORMALES, fraseControl, textosNota, type ContextoNota, type EvolNota, type SeccionSoap } from '@ecovita/shared';
 import { Boton, Icono, confirmar, toast } from '@/kit';
+import { invalidar } from '@/lib/consulta';
 import type { EditorSoapRef } from './EditorSoap';
 import * as api from './api';
 import { Medico } from './Medico';
@@ -90,7 +91,8 @@ export function Formulario({ c }: { c: ContextoNota }) {
     setOcupado('firmar');
     try {
       const nid = await guardar(true); if (!nid) return;
-      toast('ok', (await api.firmar(nid)).msg); setEstado('guardado'); nav(api.rutas.nota(nid), { replace: true });
+      toast('ok', (await api.firmar(nid)).msg); setEstado('guardado'); estadoRef.current = 'guardado';
+      invalidar(api.claveContexto(nid, o.origen, o.id)); invalidar(api.claveContexto(0, o.origen, o.id)); nav(api.rutas.nota(nid), { replace: true });
     } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(''); }
   };
   const limpiar = async () => {

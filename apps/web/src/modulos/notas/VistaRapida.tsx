@@ -18,7 +18,7 @@ export function VistaRapida({ nota, op, cerrar, listo }: { nota: NotaFila | null
   const hecho = () => { listo(); cerrar(); }, nav = useNavigate();
   const pie = n && <>
     <Boton variante="primary" icono={n.estado === 'borrador' && op.perm.crear ? 'pencil' : 'eye'} onClick={() => nav(api.rutasNotas.nota(n.id))}>{n.estado === 'borrador' && op.perm.crear ? 'Continuar' : 'Abrir la nota'}</Boton>
-    {n.estado !== 'borrador' && <Boton variante="ghost" icono="file-text" onClick={() => api.abrir(api.crm.pdf(n.id))}>PDF</Boton>}
+    {api.conPdf(n) && <Boton variante="ghost" icono="file-text" onClick={() => api.abrir(api.crm.pdf(n.legacy_id!))}>PDF</Boton>}
     {op.perm.eliminar && n.estado === 'finalizado' && <Boton variante="ghost" icono="ban" onClick={() => void anular(n).then((ok) => ok && hecho())}>Anular</Boton>}
     {op.perm.eliminar && <Boton variante="danger-ghost" icono="trash-2" onClick={() => void eliminar([n.id], n.codigo).then((ok) => ok && hecho())}>Papelera</Boton>}
   </>;

@@ -7,7 +7,7 @@ import { origenAbierto, origenNota } from './origen';
 
 /**
  * Escrituras del formulario (nota-evolucion-actions.php › guardar y finalizar) y la adenda (F2). Corrige del CRM: código
- * reservado con candado por origen, médico firmante obligatorio al firmar y con firma cargada (F3), fecha y hora de la
+ * reservado con candado por origen, médico firmante activo obligatorio al firmar (F3: la pantalla avisa si le falta firma o sello), fecha y hora de la
  * firma (F4), y una nota firmada ya no se reabre: se corrige con adenda.
  */
 const CREAR = 'puede_crear_evaluaciones';
@@ -55,7 +55,7 @@ export async function guardarNota(q: Quien, g: GuardarNota, p: Peticion) {
   return { id: r!.id, codigo: r!.codigo, guardado: new Date().toISOString(), msg: `Borrador ${r!.codigo} creado.` };
 }
 
-/** Firmar (finalizar): Análisis y Plan con texto y médico firmante activo con firma cargada (F3). Guarda fecha y hora (F4). */
+/** Firmar (finalizar): Análisis y Plan con texto y médico firmante activo (F3). Guarda fecha y hora (F4). */
 export async function firmarNota(q: Quien, id: number, p: Peticion) {
   exigir(puede(q, CREAR), 'No tienes permiso para firmar notas de evolución.');
   const n = await uno<Record<string, unknown>>(`SELECT n.estado, n.codigo, n.analisis, n.plan, n.medico_firma_id::int AS mf, m.firma, coalesce(m.activo, true) AS activo

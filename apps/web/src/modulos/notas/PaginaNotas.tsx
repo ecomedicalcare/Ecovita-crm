@@ -101,7 +101,7 @@ export default function PaginaNotas() {
           <div className="ck-lista__tools">
             <div>{sel.length > 0 ? <div className="ck-bulk">
               <span className="ck-bulk__count">{nf(sel.length)} seleccionada(s)</span>
-              <Boton variante="soft" tamano="sm" icono="download" onClick={() => api.abrir(api.crm.zip(sel))}>ZIP de la selección</Boton>
+              <Boton variante="soft" tamano="sm" icono="download" onClick={() => { const l = (d?.items ?? []).filter((x) => sel.includes(x.id) && api.conPdf(x)).map((x) => x.legacy_id!); if (l.length) api.abrir(api.crm.zip(l)); else toast('info', 'Las notas elegidas todavía no tienen PDF (llega en notas-3).'); }}>ZIP de la selección</Boton>
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminar(sel).then((ok) => ok && listo())}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
             </div> : <span className="ck-count nt-hint">Marca notas para descargarlas o eliminarlas juntas · 10 por página</span>}</div>

@@ -78,3 +78,4 @@
 .nt-tl__txt { margin: 0; font-size: .86rem; color: var(--ck-text); } .nt-tl__meta { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } .nt-tl__pie > span:first-child { font-size: .8rem; }
 .nt-tl__i--anulado .nt-tl__txt { text-decoration: line-through; color: var(--ck-muted); }
 @media (prefers-reduced-motion: reduce) { .nt-tl__i { animation: none; } .nt-barra__estado.is-guardando i { animation: none; } }
+.nt-rap__html ol { list-style: decimal; } .nt-rap__html ul { list-style: disc; } .nt-rap__html li { margin: .1rem 0; }

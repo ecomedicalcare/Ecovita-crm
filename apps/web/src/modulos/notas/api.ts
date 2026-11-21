@@ -36,9 +36,14 @@ export const rutasNotas = {
   episodio: (n: Pick<NotaFila, 'origen' | 'evaluacion_id' | 'consulta_id'>) => `/notas-evolucion/${n.origen}/${(n.origen === 'consulta' ? n.consulta_id : n.evaluacion_id) ?? 0}`,
   nueva: (origen: 'evaluacion' | 'consulta', id: number) => `/notas-evolucion/nueva?${origen}=${id}`,
 };
-/** Lo que llega en notas-3 (PDF y ZIP): mientras tanto se abre en el CRM, en otra pestaña. */
+/**
+ * Lo que llega en notas-3 (PDF y ZIP): mientras tanto se abre en el CRM con el id **del CRM** (`legacy_id`); una nota creada
+ * en Ecognia no existe allá, así que no ofrece PDF hasta notas-3 (nunca se usa el id de Ecognia en el CRM).
+ */
 export const crm = {
-  pdf: (id: number, bajar = false) => urlCrm(`nota-evolucion-pdf.php?id=${id}${bajar ? '&download=1' : ''}`)!,
-  zip: (ids?: number[]) => urlCrm(`nota-evolucion-zip.php?${ids ? `modo=seleccion&ids=${ids.join(',')}` : 'modo=todo'}`)!,
+  pdf: (legacyId: number, bajar = false) => urlCrm(`nota-evolucion-pdf.php?id=${legacyId}${bajar ? '&download=1' : ''}`)!,
+  zip: (legacyIds?: number[]) => urlCrm(`nota-evolucion-zip.php?${legacyIds ? `modo=seleccion&ids=${legacyIds.join(',')}` : 'modo=todo'}`)!,
 };
+/** ¿Tiene PDF del CRM por ahora? (firmada o anulada, y migrada del CRM). */
+export const conPdf = (n: { estado: string; legacy_id: number | null }) => n.estado !== 'borrador' && n.legacy_id != null;
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');

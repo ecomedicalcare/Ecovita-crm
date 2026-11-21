@@ -16,7 +16,7 @@ export interface AdendaNota { id: number; texto: string; motivo: string; fecha: 
 export interface NotaCompleta {
   id: number; codigo: string; estado: EstadoNota; evolucion: EvolNota | null; fecha: string; hora: string | null; proximo_control: string | null;
   subjetivo: string; objetivo: string; analisis: string; plan: string; vitales: VitalesValores; medico_firma_id: number | null;
-  firmado_en: string | null; motivo_anulacion: string; redacto: string; adendas: AdendaNota[];
+  firmado_en: string | null; motivo_anulacion: string; redacto: string; adendas: AdendaNota[]; legacy_id: number | null;
 }
 export interface NotaAnterior { id: number; codigo: string; fecha: string; subjetivo: string; objetivo: string; analisis: string; plan: string; evolucion: EvolNota | null; vitales: VitalesValores }
 /** Lo que necesita el formulario o la lectura (GET /api/notas/nota). */

@@ -33,7 +33,7 @@ export const Seccion = forwardRef<EditorSoapRef, Props>(function Seccion({ n, id
   return (
     <article className="ck-card nt-sec" id={id}>
       <header className="nt-sec__head"><span className="nt-sec__num">{n}</span>
-        <h3 className="nt-sec__t">{titulo}{requerida && <span className="nt-req" aria-label="obligatorio">*</span>}<small>{hint}</small></h3>
+        <h3 className="nt-sec__t"><span>{titulo}{requerida && <span className="nt-req" aria-label="obligatorio">*</span>}</span><small>{hint}</small></h3>
         <div className="nt-sec__tools">
           <button type="button" className="nt-tool" title="Poner el texto normal redactado de esta sección" onClick={() => void conConfirmar('¿Restaurar el texto normal?', 'Se reemplaza lo escrito en esta sección.', () => ed.current?.cargar(normal()))}><Icono n="rotate-ccw" /> Texto normal</button>
           {anterior && <button type="button" className="nt-tool" title={`Copiar desde la nota anterior (${anterior.codigo})`} onClick={() => void conConfirmar('¿Copiar desde la nota anterior?', 'Se reemplaza lo escrito en esta sección.', () => ed.current?.cargar(anterior.html))}><Icono n="copy" /> De la nota anterior</button>}

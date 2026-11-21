@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { CLAVES_VITALES, VITALES, evaluarVital, type ContextoNota } from '@ecovita/shared';
 import { Boton, Icono, Modal, fecha, toast } from '@/kit';
 import { invalidar } from '@/lib/consulta';
-import { abrir, crm } from '../api';
+import { abrir, conPdf, crm } from '../api';
 import { anular, eliminar } from '../acciones';
 import * as api from './api';
 import { TarjetaMedico } from './Medico';
@@ -40,8 +40,8 @@ export function Lectura({ c, clave }: { c: ContextoNota; clave: string }) {
             {n.adendas.length ? n.adendas.map((a) => <div key={a.id} className="nt-rap__adenda"><small>{fh(a.fecha)} · {a.autor} · Motivo: {a.motivo}</small><p>{a.texto}</p></div>)
               : <p className="ck-muted">Sin adendas. Una nota firmada no se edita: si hay que corregir o completar algo, se agrega una adenda.</p>}</section>
           <div className="nt-lec__acts">
-            <Boton variante="primary" icono="file-text" onClick={() => abrir(crm.pdf(n.id))}>Ver PDF</Boton>
-            <Boton variante="ghost" icono="download" onClick={() => abrir(crm.pdf(n.id, true))}>Descargar</Boton>
+            {conPdf(n) && <><Boton variante="primary" icono="file-text" onClick={() => abrir(crm.pdf(n.legacy_id!))}>Ver PDF</Boton>
+              <Boton variante="ghost" icono="download" onClick={() => abrir(crm.pdf(n.legacy_id!, true))}>Descargar</Boton></>}
             {c.perm.crear && n.estado === 'finalizado' && <Boton variante="soft" icono="file-plus-2" onClick={() => setAdenda(true)}>Agregar adenda</Boton>}
             {c.perm.eliminar && n.estado === 'finalizado' && <Boton variante="ghost" icono="ban" onClick={() => void anular(n).then((ok) => ok && recargar())}>Anular</Boton>}
             {c.perm.eliminar && <Boton variante="danger-ghost" icono="trash-2" onClick={() => void eliminar([n.id], n.codigo).then((ok) => ok && history.back())}>Papelera</Boton>}

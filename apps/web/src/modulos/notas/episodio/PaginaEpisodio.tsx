@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ESTADOS_NOTA, EVOLUCIONES, NOTAS_POR_PAGINA, evaluarVital, peorTa, type NotaFila } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Paginacion, Vacio, fecha, nf } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
-import { abrir, crm } from '../api';
+import { abrir, conPdf, crm } from '../api';
 import { anular, eliminar } from '../acciones';
 import * as api from '../nota/api';
 import { Cabecera } from '../nota/Cabecera';
@@ -74,7 +74,7 @@ function Item({ n, i, perm, listo }: { n: NotaFila; i: number; perm: { crear: bo
       <div className="nt-tl__pie"><span className="ck-muted">{n.medico ? `${n.medico.sexo === 'F' ? 'Dra.' : 'Dr.'} ${n.medico.nombre}${n.medico.especialidad ? ` · ${n.medico.especialidad}` : ''}` : `Redactó: ${n.redacto || '—'}`}</span>
         <span className="ck-acts">
           <Link className="ck-btn ck-btn--soft ck-btn--sm" to={api.rutas.nota(n.id)}><Icono n={editar ? 'pencil' : 'eye'} /> {editar ? 'Continuar' : 'Ver'}</Link>
-          {n.estado !== 'borrador' && <Boton variante="ghost" tamano="sm" icono="file-text" onClick={() => abrir(crm.pdf(n.id))}>PDF</Boton>}
+          {conPdf(n) && <Boton variante="ghost" tamano="sm" icono="file-text" onClick={() => abrir(crm.pdf(n.legacy_id!))}>PDF</Boton>}
           {perm.eliminar && n.estado === 'finalizado' && <Boton variante="ghost" tamano="sm" icono="ban" onClick={() => void anular(n).then((ok) => ok && listo())}>Anular</Boton>}
           {perm.eliminar && <BotonIcono icono="trash-2" tono="danger" etiqueta={`Enviar ${n.codigo} a la papelera`} onClick={() => void eliminar([n.id], n.codigo).then((ok) => ok && listo())} />}
         </span></div>
