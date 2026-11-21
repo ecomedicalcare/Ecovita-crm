@@ -67,7 +67,7 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (21-nov-2026)
 
-### 6.1 Estado del código — `main` (publicado) = hasta el **PR #106** (PACS pacs-1 a pacs-3c; Notas de evolución completo)
+### 6.1 Estado del código — `main` (publicado) = hasta el **PR #113** (PACS completo; Notas de evolución completo; inventario-1)
 - Antes del #89: kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos, Historia clínica,
   Agenda 1–4a + Lista + Cierre de caja, Tareas, Certificados, Recetas y Órdenes, Vademécum, Médico-legales, Plantillas y
   Evaluación médica completa (evaluacion-1 a 4). Estado por módulo: `docs/modulos/README.md`.
@@ -92,7 +92,16 @@ secretos + build. Debe pasar antes de cada commit.
   **empresas-2** (plantillas de correo, logo subido, papelera con restaurar, reportes emitidos en la ficha) y
   **reporte-salud-3** (tendencia por trimestre y vs. período anterior, comparar empresas, prioritarios accionables con
   tarea/cita/atendido —migración **032**— y detalle de hábitos). Reporte de salud y Empresas quedan completos (M14 va con Eco).
-- Migraciones: van por la **032**. `npm run verificar` en verde en `main`.
+- **PR #97–#113 (cuenta principal, PACS):** pacs-1 a pacs-4c y pacs-2c → **PACS terminado** salvo la Papelera (va con
+  Configuraciones). Resumen por PR: #104 informe · #105 PDF propio con QR y `/validar/pacs` · #106 plantillas de informe ·
+  #108 envíos al paciente, lote, ZIP, retención y recordatorio diario · #109 estética de tablas en todo el CRM (franja del
+  encabezado, hover, `Alternar` como el CRM, `nombreLegible()`) · #110 IA del informe (Sugerir y Chat) · #111 plantillas
+  como el CRM (tarjetas con arrastre, «Clasificar estudios» con tablero, filtro Normal/Patológica fijo, recarga sola tras
+  publicar) · #112 zona de subida con abanico y caída al soltar, botones-enlace legibles en oscuro, ficha líquida (PACS,
+  Certificados, Vademécum), plantillas rápidas con colores y vista previa en documento · #113 Layout libre del collage.
+  Ficha completa: `docs/modulos/pacs.md`. PACS **no usó migraciones** (rango 040–049 libre).
+- **Otra cuenta:** Notas de evolución completo (#101–#103), inventario-1 (#107, migración **034**).
+- Migraciones: van por la **034**. `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
@@ -100,11 +109,18 @@ secretos + build. Debe pasar antes de cada commit.
   `apps/web/src/modulos/pacientes/lector/leer.ts` y probar con Playwright («Leer documento» → subir → «Continuar»).
 - **Revisión de diseño del kit:** en `06-ck-animaciones-goo.css` se corrigió que un `ck-select` dentro de un `ck-field`
   midiera 140 px de alto en celular (afecta a todos los formularios migrados): Carlos debe verlo (regla de lo ya migrado).
+- **PACS, preguntas abiertas a Carlos:** (1) si la vista **Tabla** de Plantillas de informe también debe quitar los grupos
+  por tipo y las flechas (en Tarjetas ya se ordena arrastrando, como el CRM); (2) si `nombreLegible()` (nombres en
+  MAYÚSCULAS → nombre propio al mostrarlos) se aplica también en Pacientes, Agenda y el resto (hoy solo PACS).
+- **IA de PACS en producción:** confirmar clave y modelo en Configuraciones › IA y APIs (el CRM traía `claude-sonnet-5`;
+  Ecognia usa por defecto `claude-opus-5-5`) y probar «Verificar conexión» (PACS › ⋯ › Retención, recordatorios e IA).
 
 ### 6.3 Siguiente, en orden (regla: no se avanza de módulo hasta terminar el actual)
 1. ~~reporte-salud-2, empresas-2 y reporte-salud-3~~ — hechos (PR #96).
-2. **Siguiente:** Notas de evolución, PACS, Finanzas rehecha (`docs/plan-modulos-nuevos.md`), Configuraciones, y al final
-   Eco IA (con Recepcionista y modo Jarvis) y Communication Hub.
+2. ~~Notas de evolución~~ y ~~PACS~~ — hechos. La otra cuenta sigue con **Inventario médico** (inventario-2 a 4).
+3. **Siguiente para la cuenta que quede libre:** preguntarle a Carlos el próximo módulo. Orden previsto: Finanzas rehecha
+   (`docs/plan-modulos-nuevos.md`), Configuraciones (incluye la Papelera de PACS y `listar_modelos_ia`/`guardar_config_ia`),
+   y al final Eco IA (con Recepcionista, modo Jarvis y las herramientas de PACS `datos-pacs.php`) y Communication Hub.
 
 ### 6.4 Cómo probar en local
 - PostgreSQL 16 local: `service postgresql start`; base `ecodev` (rol `eco`) con `sql/pg/001…030` aplicadas; usuario
@@ -114,10 +130,22 @@ secretos + build. Debe pasar antes de cada commit.
   `npm run dev -w @ecovita/api` y la web con `npx vite build && npx vite preview --port 5173` (usa el mismo proxy `/api`).
   Pendiente investigar ese error (solo modo desarrollo; el build pasa).
 - El motor OCR se copia solo a `apps/web/public/ocr/` en `predev`/`prebuild` (`tools/copiar-ocr.mjs`); no se sube al repo.
+- **Probar PACS en local** (lo que usó la cuenta principal; todo ficticio):
+  - Empaquetado como producción: respaldar `deploy/sitio/archivos-privados`, `bash tools/empaquetar-smarterasp.sh`,
+    restaurar el respaldo, copiar `.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node server.js`. Tras
+    `npm run build -w @ecovita/web` basta copiar `apps/web/dist` a `deploy/sitio/public` y **reiniciar** el servidor.
+  - Correos: un SMTP de prueba (aiosmtpd en 127.0.0.1:1025 que guarda `.eml`) con `smtp_*` de la base apuntando ahí.
+  - IA sin clave real: un servidor falso de `/v1/messages` en 127.0.0.1:4999 y el servidor con
+    `ANTHROPIC_BASE_URL=http://127.0.0.1:4999 NO_PROXY=127.0.0.1` y `anthropic_api_key` de prueba en `sistema.configuracion`.
+  - Playwright con `NODE_PATH=$(npm root -g)`; para arrastres, que el destino esté dentro de la ventana (si no,
+    `elementFromPoint` da null).
 
 ### 6.5 Pendientes abiertos
-- Auditoría de seguridad (resto) en `docs/seguridad.md`; producción (`.env`, APP_URL del QR, firmas/sello en PDF, CSP con
-  captcha, **migraciones 029 y 030**, comprobar `/ocr/*` y la cámara con HTTPS) en `docs/pendientes-produccion.md`.
+- Auditoría de seguridad (resto: H-06 dependencias, H-08 health, H-09 SameSite, H-10 contadores en BD, R-03 saneo, R-04
+  logs, R-05 refresh atómico) en `docs/seguridad.md`; producción (`.env`, APP_URL del QR, firmas/sello en PDF, CSP con
+  captcha, **migraciones 029 a 034**, IA de PACS, redirigir los QR viejos de `verificar-pacs.php`, comprobar `/ocr/*` y la
+  cámara con HTTPS) en `docs/pendientes-produccion.md`.
+- `auditar-kit`: Certificados y Vademécum tienen un ⚠ cada uno (ya estaban; revisar al readaptar lo migrado).
 - Sitio en producción por `http` (sin HTTPS): la cámara del celular no abre y el portapapeles usa el respaldo; conviene
   activar HTTPS en SmarterASP.
 
@@ -133,30 +161,25 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Cuenta principal → PACS** (rama `claude/exciting-johnson-vr4bsc`): ficha y rondas en `docs/modulos/pacs.md`
-  (pacs-1 lista/nuevo/estados · pacs-2 visor e imágenes · pacs-3 informe, PDF y QR · pacs-4 envíos, retención e IA).
-  **Migraciones de PACS: 040–049** (para no chocar con la otra cuenta).
-  - **pacs-1 hecho** (lista, historia, estadísticas, CSV, nuevo estudio, estados; ficha `docs/modulos/pacs.md`). **pacs-2a hecho** (visor `/pacs/:id`). **pacs-2b hecho** (collage). **pacs-3a hecho** (informe `/pacs/:id/informe`; editor Quill común en `apps/web/src/lib/quill.ts` con quill-table-better, también en Médico-legales). **pacs-3b hecho** (PDF propio con QR, vista previa, verificación pública `/validar/pacs`). **pacs-3c hecho** (plantillas
-    `/pacs/plantillas`, vista Tarjetas o Tabla). **PACS ya no abre el CRM** salvo la Papelera.
-    **pacs-4a hecho** (envíos: todos los estudios firmados del mismo día en un correo, collages a calidad nativa, lote por
-    paciente, ZIP, «al firmar, enviar»; `modulos/pacs/envio/`, API `envios/`). **pacs-4b hecho** (retención a la papelera
-    con vista previa, recordatorio diario; API `retencion/`). **pacs-4c hecho** (IA del informe: Sugerir con IA y Chat con
-    IA guardado por estudio, tope diario; API `ia/`, web `modulos/pacs/ia/`). **pacs-2c hecho** (Layout libre del collage: `estudio/collage/libre/`,
-    receta `libre` en fracciones de la hoja). **PACS terminado** salvo la Papelera, que va con Configuraciones.
-    - **Estética de tablas (PR #109, en todo el CRM):** encabezado de `.ck-fila` con franja, hover con el acento, `Alternar`
-      con el estilo del selector del CRM y `nombreLegible()` del kit (nombres en MAYÚSCULAS → nombre propio al mostrarlos).
-  - **Para la otra cuenta (piezas comunes que dejó PACS):**
+- **Cuenta principal → libre** (rama `claude/exciting-johnson-vr4bsc`, al día con `main`, sin PR abierto). **PACS
+  terminado** (PR #104–#113; ficha `docs/modulos/pacs.md`). Esperando que Carlos diga el próximo módulo.
+  - **Piezas comunes que dejó PACS (para cualquier cuenta):**
     - `apps/web/src/lib/quill.ts`: registro **único** de Quill 2 con **quill-table-better** (cuadros tipo Word). Todo
-      editor nuevo llama a `registrarQuill()` y usa `...modTablas()`, `ponerHtml()` y `leerHtml()`; el cuadro de fábrica
-      de Quill ya no se usa (chocaba). Médico-legales ya lo usa.
-    - Editor tipo hoja reutilizable: `modulos/pacs/editor/EditorPacs.tsx`; vista previa de documentos en un marco:
-      `modulos/pacs/informe/VistaPrevia.tsx` (recibe `obtener()` que devuelve el HTML); PDF en el navegador con
+      editor nuevo llama a `registrarQuill()` y usa `...modTablas()`, `ponerHtml()` y `leerHtml()`. Médico-legales ya lo usa.
+    - Editor tipo hoja: `modulos/pacs/editor/EditorPacs.tsx`; vista previa de documentos en un marco:
+      `modulos/pacs/informe/VistaPrevia.tsx` (`obtener()` devuelve el HTML; `nota`, `acciones`); PDF en el navegador con
       `evaluaciones/pdf/hoja.ts` (`envolver`) + `paginar.ts`, y bytes con `docmed/pdf/bytes.ts` (`htmlABytes`).
-    - **Prefijos de CSS**: `pl-` es del módulo Plantillas y es global; PACS usa `px-`, `pxp-` (plantillas) y `vp-`
-      (verificación). Antes de usar un prefijo nuevo, buscarlo en `apps/web/src`.
-    - `registro.ts` está en **300 líneas**: las rutas de PACS se agruparon en un bloque; agrupar igual si hace falta.
-    - Ruta pública nueva `/api/publico/pacs` (en `tools/revisar-rutas.mjs`) y página `/validar/pacs` (en `main.tsx`).
-    - Migraciones de PACS: todavía no se usó ninguna del rango 040–049.
+    - Kit: `nombreLegible()` (formato), encabezado de `.ck-fila` con franja y hover con acento (09-listas), `Alternar` con
+      el estilo del CRM, gota líquida en fichas de cabecera (06-ck-animaciones-goo), `a:hover` ya no repinta botones-enlace
+      (10-reset), recarga sola con `vite:preloadError` tras publicar (main.tsx).
+    - Reutilizables de PACS: arrastre con clon/FLIP/destello (`pacs/plantillas/arrastre.ts`), `SegColor` (selector de
+      color con conteo, `pacs/plantillas/Filtros.tsx` + `seg.css`), zona de subida con abanico y caída
+      (`pacs/estudio/ZonaDrop.tsx`), IA con Claude/Gemini y errores traducidos (`api/.../pacs/ia/proveedor.ts`).
+    - **Prefijos de CSS**: `pl-` es del módulo Plantillas (global); PACS usa `px-`, `pxp-`, `pxe`, `pxr`, `pxia`, `pxz`,
+      `pcc-`, `pcl-` y `vp-`. Antes de usar un prefijo nuevo, buscarlo en `apps/web/src`.
+    - `registro.ts` está en **300 líneas**: las rutas de PACS van agrupadas en un bloque.
+    - Ruta pública `/api/publico/pacs` (en `tools/revisar-rutas.mjs`) y página `/validar/pacs` (en `main.tsx`).
+    - El rango de migraciones 040–049 que se reservó para PACS quedó **sin usar**.
 - **Otra cuenta → Notas de evolución** (rama `claude/festive-hopper-80haki`). **Migraciones 033–039.** Ficha y rondas en
   `docs/modulos/notas_evolucion.md`; flujo clínico según la norma dominicana en `docs/plan-flujo-clinico.md` (F1–F5
   aprobadas por Carlos). **Notas de evolución completo**: notas-1 (PR #101), notas-2 (PR #102) y notas-3 (PDF carta propio, ZIP, notas en la
