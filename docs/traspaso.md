@@ -133,7 +133,9 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-_Nada en curso (21-nov-2026): `main` al día hasta el PR #96. Siguiente: Notas de evolución (§6.3)._
+**Notas de evolución** (rama `claude/festive-hopper-80haki`, 21-nov-2026). Ficha y rondas en
+`docs/modulos/notas_evolucion.md`: notas-1 (inicio del módulo), notas-2 (evaluación, formulario SOAP y lectura), notas-3
+(PDF, ZIP, enlaces y cierre). Hecho: ficha. En curso: notas-1.
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.
