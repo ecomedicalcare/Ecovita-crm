@@ -128,6 +128,20 @@ secretos + build. Debe pasar antes de cada commit.
 - Sitio en producción por `http` (sin HTTPS): la cámara del celular no abre y el portapapeles usa el respaldo; conviene
   activar HTTPS en SmarterASP.
 
+## 6b. Si el límite de uso corta la sesión (en cualquiera de las dos cuentas)
+La IA que retome no ve la conversación anterior: solo lo que esté **subido a GitHub**. Por eso, quien esté trabajando:
+1. **Hace commit y push seguido** a su rama (aunque la ronda no esté terminada; con `npm run verificar` en verde), con
+   mensajes que digan qué quedó hecho y qué falta. Nada importante se queda solo en la máquina o en el chat.
+2. **Mantiene al día la sección «En curso»** de abajo en cada push: rama, PR, qué está hecho, qué falta, decisiones
+   tomadas con Carlos y cualquier dato de prueba necesario (ficticio).
+3. Al cerrar la ronda: fusiona el PR (CI en verde), vacía «En curso» y mueve el resumen a «Dónde quedamos».
+
+Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `main` y de las ramas `claude/*` y los PR
+abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
+
+### En curso
+_Nada en curso: lo último está fusionado en `main` (PR #87). Siguiente: pacientes-5._
+
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.
 **No hace falta** para seguir: el repo ya está organizado por módulo y estos documentos dicen dónde está cada cosa. Si se
