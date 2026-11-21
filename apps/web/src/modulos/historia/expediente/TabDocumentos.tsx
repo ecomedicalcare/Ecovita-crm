@@ -80,7 +80,7 @@ export function TabDocumentos({ d, perm, verConsulta }: Props) {
         {(x.evaluaciones ?? []).length > 0 && <Grupo ico="hard-hat" t="Evaluaciones médicas (salud ocupacional)" filas={x.evaluaciones!}
           fila={(r) => fila(r, '#ea580c', 'hard-hat', <span className="ck-code">{s(r.numero) || `#${s(r.id)}`}</span>, fecha(s(r.fecha)), L(enCrm.evaluacionPdf(Number(r.id)), 'file-text', 'PDF'))} />}
         {(x.notas ?? []).length > 0 && <Grupo ico="notebook-pen" t="Notas de evolución" filas={x.notas!}
-          fila={(r) => fila(r, '#0891b2', 'notebook-pen', <span className="ck-code">{s(r.numero) || `#${s(r.id)}`}</span>, fecha(s(r.fecha)), L(enCrm.notaPdf(Number(r.id)), 'file-text', 'PDF'))} />}
+          fila={(r) => fila(r, '#0891b2', 'notebook-pen', <span className="ck-code">{s(r.numero) || `#${s(r.id)}`}</span>, fecha(s(r.fecha)), L(`/notas-evolucion/${s(r.id)}`, 'eye', 'Ver'))} />}
       </div>
     </>
   );

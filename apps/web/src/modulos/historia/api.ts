@@ -82,7 +82,6 @@ export const enCrm = {
   certificadoPdf: (id: number) => `/certificados/${id}?pdf=1`,
   estudio: (id: number) => urlCrm(`pacs.php?modo=ver&id=${id}`)!,
   evaluacionPdf: (id: number) => urlCrm(`evaluacion-medica-pdf.php?id=${id}`)!,
-  notaPdf: (id: number) => urlCrm(`nota-evolucion-pdf.php?id=${id}`)!,
 };
 
 /** Catálogo de vacunas (pestaña Vacunas): las activas para sugerir; con ?todas=1, también las inactivas (para editarlo). */

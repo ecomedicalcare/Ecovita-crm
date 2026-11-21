@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { ConsultaHistoria, ExpedienteHc } from '@ecovita/shared';
 import { Boton, Icono, Vacio, abrirMenu, confirmar, fechaHora, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -130,6 +131,7 @@ function Cuerpo({ d, c, agenda, editar, comparar }: { d: ExpedienteHc; c: Consul
           {cerrada && <Boton variante="ghost" tamano="sm" icono="file-text" onClick={() => void pdf(pid, c.id).catch((e) => toast('error', errorDe(e)))}>PDF</Boton>}
           {cerrada && r?.anterior && <Boton variante="ghost" tamano="sm" icono="git-compare-arrows" onClick={() => comparar(c.id)}>Cambios</Boton>}
           {cerrada && <Boton variante="ghost" tamano="sm" icono="file-plus-2" onClick={(e) => docs(e.currentTarget)}>Receta / orden</Boton>}
+          {cerrada && <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/notas-evolucion/consulta/${c.id}`}><Icono n="notebook-pen" /> Notas de evolución</Link>}
           {cerrada && d.puede.editar && <Boton variante="ghost" tamano="sm" icono="message-square-plus" onClick={() => void adenda()}>Adenda</Boton>}
           {cerrada && d.puede.admin && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrir()}>Reabrir</Boton>}
         </div>

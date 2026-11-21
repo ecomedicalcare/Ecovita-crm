@@ -49,6 +49,7 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
       prioritarios). El QR del reporte emitido apunta a `location.origin` + `/validar/reporte-salud`: comprobar que abra en
       el dominio de Ecognia. Los logos de empresas subidos van a la carpeta privada `empresas/logos` (incluirla en la copia
       de seguridad).
+- [ ] Notas de evolución: aplicar la migración **033** (origen, hora y firma de la nota, adendas).
 
 ## 3 · Revisión final: ninguna conexión con el CRM PHP (al terminar TODAS las migraciones)
 Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por módulo, para que nada siga apuntando al CRM viejo.

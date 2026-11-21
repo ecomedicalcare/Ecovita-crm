@@ -90,6 +90,8 @@ export interface ConsultaHistoria {
   diagnostico_cie10: string | null; diagnostico_nombre: string | null; diagnosticos_otros: DxHc[]; tipo_diagnostico: string | null;
   plan_tratamiento: string | null; indicaciones: string | null; proximo_control: string | null; notas_privadas: string | null;
   tratamientos_borrador: MedConsulta[]; cerrada_en: string | null; n_adendas: number; es_mia: boolean; puede_editar: boolean;
+  /** Notas de evolución que siguen a esta consulta (docs/plan-flujo-clinico.md, F1), en orden cronológico. */
+  notas_evolucion: { id: number; codigo: string; fecha: string; estado: string; evolucion: string | null }[];
   ve_privadas: boolean; tiene_privadas: boolean; signos: Signos | null;
 }
 export type * from './historia-tipos.js';

@@ -22,7 +22,7 @@ function eventos(d: DatosFicha): Ev[] {
   const add = (k: string, f: string | null, t: string, det: string, u = '') => f && !Number.isNaN(fechaLocal(f).getTime()) && it.push({ k, f, t, d: det, u });
   d.citas.filter((c) => c.estado === 'completada').forEach((c) => add('cita', c.fecha, 'Cita completada', c.estudio ?? '', 'agenda.php'));
   d.evals.forEach((e) => add('eval', e.fecha, 'Evaluación médica', e.codigo, `evaluacion-medica.php?modo=editar&id=${e.id}`));
-  (d.notas ?? []).forEach((n) => add('nota', n.fecha, 'Nota de evolución', n.codigo, `nota-evolucion.php?evaluacion_id=${n.evaluacionId}`));
+  (d.notas ?? []).forEach((n) => add('nota', n.fecha, 'Nota de evolución', n.codigo, `/notas-evolucion/${n.id}`));
   d.certs.forEach((c) => add('cert', c.emision, 'Certificado emitido', c.numero, `/certificados/${c.id}`));
   d.recetas.forEach((r) => add('rec', r.emision, 'Receta (módulo anterior)', r.numero));
   (d.inds ?? []).forEach((i) => add(i.tipo === 'receta' ? 'rec' : 'ind', i.emision, i.tipo === 'receta' ? 'Receta médica' : 'Indicación médica', i.numero, `indicaciones-pdf.php?id=${i.id}`));

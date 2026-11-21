@@ -50,7 +50,7 @@ export function menuFila(btn: HTMLElement, e: EvalFila, op: OpcionesEval, histor
     fin && { ico: 'send', txt: 'Enviar (correo o WhatsApp)', fn: () => pedirEnvio({ tipo: 'paciente', id: e.id }) },
     fin && '-',
     fin && !!cons && { ico: 'clipboard-list', txt: e.doc_id ? 'Ver consentimiento' : 'Consentimiento informado', href: cons },
-    fin && { ico: 'notebook-pen', txt: e.tiene_evolucion ? 'Notas de evolución' : 'Nueva nota de evolución', href: crm.notas(e.id), target: '_blank' },
+    fin && { ico: 'notebook-pen', txt: e.tiene_evolucion ? 'Notas de evolución' : 'Nueva nota de evolución', href: crm.notas(e.id) },
     op.perm.eliminar && '-',
     op.perm.eliminar && { ico: 'trash-2', txt: 'Eliminar', danger: true, fn: () => void eliminarUno(e, op.perm.papelera).then((ok) => ok && borrado()) },
   ]);

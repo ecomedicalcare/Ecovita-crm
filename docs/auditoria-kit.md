@@ -32,6 +32,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | inicio | — | — | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | 75% |
 | medicolegal | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
 | medicos | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 91% |
+| notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | 73% |
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
 | pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
@@ -121,17 +122,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### historia — 83%
 
 - ⚠ **Pestañas**: también hay pestañas propias: historia/PaginaHistoria.tsx
-- ✓ **Botones**: 76 del kit · 20 <button> propios
+- ✓ **Botones**: 79 del kit · 20 <button> propios
 - ✓ **Listas**: 4 listas del kit
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 66 usos
 - ⚠ **Apilado**: sin ck-apilado: historia/expediente/PaginaExpediente.tsx
 - ✓ **Scroll**: 3 hoja(s) con scroll cuidado
-- ✓ **Colores**: 50 usos del acento · 30 colores fijos en TSX
+- ✓ **Colores**: 52 usos del acento · 30 colores fijos en TSX
 - ✓ **Responsive**: 1 @container · 7 @media
 - ✓ **Estados**: 11
-- ✓ **Íconos**: 124 Icono · 0 <svg> propios
-- ✓ **Oscuro**: 193 variables del kit · 13 reglas de oscuro
+- ✓ **Íconos**: 127 Icono · 0 <svg> propios
+- ✓ **Oscuro**: 196 variables del kit · 13 reglas de oscuro
 
 ### inicio — 75%
 
@@ -177,6 +178,21 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 22
 - ✓ **Íconos**: 54 Icono · 0 <svg> propios
 - ✓ **Oscuro**: 81 variables del kit · 6 reglas de oscuro
+
+### notas — 73%
+
+- — **Pestañas**
+- ✓ **Botones**: 49 del kit · 20 <button> propios
+- ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Paginación**: 2 Paginacion
+- ✓ **Modales**: 40 usos
+- ✓ **Apilado**: 3 página(s)
+- ⚠ **Scroll**: barra nativa posible en notas-2.css
+- ✓ **Colores**: 36 usos del acento · 30 colores fijos en TSX
+- ✓ **Responsive**: 1 @container · 18 @media
+- ✓ **Estados**: 26
+- ✓ **Íconos**: 77 Icono · 1 <svg> propios
+- ⚠ **Oscuro**: 50 colores fijos y sin reglas de oscuro
 
 ### pacientes — 83%
 

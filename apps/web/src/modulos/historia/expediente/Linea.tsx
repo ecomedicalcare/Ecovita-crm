@@ -1,4 +1,5 @@
-import type { ConsultaHistoria, ExpedienteHc, MedConsulta } from '@ecovita/shared';
+import { Link } from 'react-router-dom';
+import { ESTADOS_NOTA, EVOLUCIONES, type ConsultaHistoria, type EstadoNota, type EvolNota, type ExpedienteHc, type MedConsulta } from '@ecovita/shared';
 import { Boton, Icono, hace, nf } from '@/kit';
 import { Flecha, banderaSigno, dias, fechaLarga, hora, lapso, paTxt, tipoI } from '../util';
 
@@ -67,6 +68,11 @@ export function Linea({ d, max, a }: { d: ExpedienteHc; max?: number; a: Accione
                   </div>
                 )}
                 {meds.length > 0 && <div className="hc-tl__meds"><Icono n="pill" /> {meds.map((m) => m.medicamento).join(' · ')}</div>}
+                {!borr && (c.notas_evolucion?.length ?? 0) > 0 && <div className="hc-tl__notas"><Icono n="notebook-pen" /> <span>Evolución:</span>
+                  {c.notas_evolucion.map((x) => { const e = ESTADOS_NOTA[x.estado as EstadoNota] ?? ESTADOS_NOTA.borrador, ev = x.evolucion ? EVOLUCIONES[x.evolucion as EvolNota] : null;
+                    return <Link key={x.id} className="hc-tl__nota" to={`/notas-evolucion/${x.id}`} style={{ ['--k' as string]: ev?.color ?? e.color }} title={`${x.codigo} · ${e.t}${ev ? ` · ${ev.t}` : ''}`}>
+                      {ev && <Icono n={ev.ico} />} {x.fecha.split('-').reverse().join('/')}</Link>; })}
+                  <Link className="hc-tl__nota is-mas" to={`/notas-evolucion/consulta/${c.id}`}>Ver episodio</Link></div>}
                 {c.plan_tratamiento && <p className="hc-tl__p"><span>Plan:</span> {c.plan_tratamiento.length > 220 ? `${c.plan_tratamiento.slice(0, 220)}…` : c.plan_tratamiento}</p>}
                 <footer className="hc-tl__f">
                   <span className="hc-tl__who"><Icono n="stethoscope" /> {c.medico_nombre || 'Sin médico'}{c.especialidad ? ` · ${c.especialidad}` : ''}</span>

@@ -9,7 +9,9 @@ export const SQL_CONS = `SELECT c.id, c.historia_clinica_id, c.cita_id, c.medico
     c.notas_privadas, c.tratamientos_borrador, c.creado_por, ${fechaSql('c.cerrada_en')} AS cerrada_en,
     m.nombre AS m_nombre, m.apellido AS m_apellido,
     ${CLAVES_SIGNOS.map((k) => `sv.${k} AS sv_${k}`).join(', ')}, sv.imc AS sv_imc,
-    (SELECT count(*) FROM clinico.hc_adendas a WHERE a.consulta_id = c.id AND a.deleted_at IS NULL) AS n_adendas
+    (SELECT count(*) FROM clinico.hc_adendas a WHERE a.consulta_id = c.id AND a.deleted_at IS NULL) AS n_adendas,
+    (SELECT coalesce(json_agg(json_build_object('id', ne.id, 'codigo', ne.codigo, 'fecha', ne.fecha_nota, 'estado', ne.estado, 'evolucion', ne.estado_evolucion) ORDER BY ne.fecha_nota, ne.id), '[]')
+      FROM clinico.notas_evolucion ne WHERE ne.consulta_id = c.id AND ne.deleted_at IS NULL) AS notas_evol
   FROM clinico.hc_consultas c
   LEFT JOIN clinico.medicos m ON m.id = c.medico_id
   LEFT JOIN clinico.hc_signos_vitales sv ON sv.consulta_id = c.id AND sv.deleted_at IS NULL`;
@@ -33,7 +35,7 @@ export function consultaDe(c: Record<string, unknown>, q: Quien): ConsultaHistor
     plan_tratamiento: (c.plan_tratamiento as string) ?? null, indicaciones: (c.indicaciones as string) ?? null,
     proximo_control: (c.proximo_control as string) ?? null, notas_privadas: ve ? ((c.notas_privadas as string) ?? null) : null,
     tratamientos_borrador: json<MedConsulta[]>(c.tratamientos_borrador, []), cerrada_en: (c.cerrada_en as string) ?? null,
-    n_adendas: Number(c.n_adendas ?? 0), es_mia: esAutor(c, q), puede_editar: puedeEditarConsulta(c, q), ve_privadas: ve,
+    n_adendas: Number(c.n_adendas ?? 0), notas_evolucion: json<ConsultaHistoria['notas_evolucion']>(c.notas_evol, []).map((x) => ({ ...x, id: Number(x.id), fecha: String(x.fecha).slice(0, 10) })), es_mia: esAutor(c, q), puede_editar: puedeEditarConsulta(c, q), ve_privadas: ve,
     tiene_privadas: String(c.notas_privadas ?? '').trim() !== '', signos: signosVacios(sv) ? null : sv,
   };
 }

@@ -246,3 +246,9 @@
 
 /* Signos vitales con la lista del kit: fecha, PA, 6 signos, IMC, glucosa y perímetro abdominal */
 .hc-svfilas .ck-fila { --cols: minmax(9rem, 1.4fr) minmax(4.5rem, .8fr) repeat(calc(var(--n) + 3), minmax(3.5rem, .7fr)); font-variant-numeric: tabular-nums; }
+/* Notas de evolución de la consulta en la línea de tiempo (notas-3, F1) */
+.hc-tl__notas { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: .78rem; color: var(--ck-muted); }
+.hc-tl__nota { display: inline-flex; align-items: center; gap: .2rem; padding: .15rem .5rem; border-radius: 99px; font-weight: 700; text-decoration: none;
+  color: var(--k); background: color-mix(in srgb, var(--k) 12%, transparent); min-height: 1.7rem; }
+.hc-tl__nota.is-mas { --k: var(--ck-acc); background: none; text-decoration: underline; text-underline-offset: 2px; }
+.hc-tl__nota:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }

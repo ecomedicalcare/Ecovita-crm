@@ -59,7 +59,7 @@ export const enCrm = {
   misHistorias: () => '/historia-clinica?vista=mios',
   agenda: (cita?: number) => urlCrm(cita ? `agenda.php?cita=${cita}` : 'agenda.php')!,
   evaluacion: (id: number) => urlCrm(`evaluacion-medica.php?modo=editar&id=${id}`)!,
-  nota: (evaluacionId: number) => urlCrm(`nota-evolucion.php?evaluacion_id=${evaluacionId}`)!,
+  nota: (evaluacionId: number) => `/notas-evolucion/evaluacion/${evaluacionId}`,
   evaluaciones: (q = '') => urlCrm(`evaluacion_medica.php${q}`)!,
   firma: (id: number) => urlCrm(`medicos.php?id=${id}&tab=firma`)!,
   fichaPdf: (id: number) => urlCrm(`medico-ficha-pdf.php?id=${id}`)!,
