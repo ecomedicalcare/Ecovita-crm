@@ -97,13 +97,19 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Re-editar informe firmado (→ «corregido», estudio → completado)
 - [x] Lateral: imágenes (ampliar con flechas, abrir visor en ventana con Alt+V, imprimir collage sin membrete), notas del estudio, versiones firmadas con su motivo y vista de cada una
 - [x] Todos los «Crear / Continuar informe» de la lista, vista rápida, historia y visor abren esta página (ya no el CRM)
-- [ ] Vista previa del PDF antes de firmar, Imprimir/Descargar (pacs-3b; hoy abren `pacs-pdf.php` del CRM)
+- [x] Vista previa del PDF antes de firmar, Imprimir y Descargar (pacs-3b)
 - [ ] «Al firmar, enviar por correo al paciente» (va con los envíos, pacs-4)
 - [ ] IA: Sugerir con IA y Chat con IA (pacs-4)
 
-### pacs-3b/3c · PDF, verificación y plantillas
-- [ ] PDF (`pacs-pdf.php`): membrete, firma y sello (`pacs_pdf_firma`, `pacs_pdf_sello_mm`, `pacs_pdf_sello_tipo`), QR
-- [ ] Verificación pública (`verificar-pacs.php`) con límite de intentos y documento enmascarado
+### pacs-3b · PDF y verificación pública — ✅ hecho (21-nov-2026)
+- [x] PDF igual al mPDF (`pdf/documento.ts`): membrete (logo, clínica, RNC, teléfonos, correo, web, dirección; N.° de estudio, fecha y estado), «INFORME», aviso de borrador/corrección, datos del paciente en 3 líneas (seguro y póliza de la historia clínica, edad a la fecha del estudio, modalidad, estudio, prioridad/URGENTE, solicitante) con la vigencia, indicación clínica, secciones numeradas (Recomendaciones solo si hay), firma (`pacs_pdf_firma`, tamaño `firma_medico_*_mm`), sello médico/institucional/ambos (`pacs_pdf_sello_tipo`, `pacs_pdf_sello_mm`; 32 mm máx. con los dos), QR de verificación generado dentro del documento; pie con centro, número, paciente, «Confidencial» y «Página X de Y»; marca BORRADOR / EN CORRECCIÓN / VISTA PREVIA; carta con los márgenes del CRM; títulos que no quedan solos al pie
+- [x] Listas de Quill a viñetas/numeración reales (tramos mezclados), alineación, fuentes y sangría en línea; cuadros con borde y relleno del editor
+- [x] Ver, Imprimir y Descargar (`Apellido_Nombre_NUM.pdf`) desde el informe, el visor, la lista, la vista rápida y la historia; bitácora `pacs_pdf`
+- [x] Vista previa antes de firmar (lo del editor y el firmante elegido, sin guardar) con «Firmar y finalizar»
+- [x] Hoja de imágenes con membrete para cada collage (horizontal si el collage es apaisado)
+- [x] Verificación pública `/validar/pacs?token=` (`/api/publico/pacs`): sello, anillo de vigencia, estudio, paciente (cédula enmascarada), médico (firma y sello con `pacs_verificar_firma_sello`), PDF para ver/descargar, imágenes con vencimiento, visor con teclado y gestos, descarga individual y ZIP; límite por IP; solo firmado y vigente entrega archivos
+
+### pacs-3c · Plantillas
 - [ ] Plantillas: `guardar_plantilla`, `eliminar_plantilla`, `reactivar_plantilla`, `enviar_plantilla_papelera`, `reordenar_plantillas`, `get_lista_plantillas`, `clasificar_estudio`, categorías (crear, renombrar, eliminar)
 
 ### pacs-4 · Envíos, retención e IA
@@ -143,6 +149,8 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - **Insertar cuadro** pedía filas y columnas con `prompt()` del navegador: ahora panel con ancho, posición, bordes y encabezado (recuerda lo último).
 - **Tamaño de letra** en el editor: mostraba un valor que no era el real; ahora 11 pt por defecto, como el PDF.
 - **Re-editar** un informe de un estudio cancelado: ahora se pide reabrir el estudio primero.
+- **QR del PDF**: el CRM, si faltaba el paquete del QR, lo pedía a un servicio externo (api.qrserver.com) con el enlace del paciente; ahora siempre se genera dentro del documento.
+- **Verificación**: la IP del límite ya no sale de cabeceras que escribe el visitante (usa la de la conexión); las imágenes y el PDF se entregan por la API comprobando que el archivo sea de ese estudio.
 
 ## Diferencias aceptadas
 - El tamaño de letra del editor es una lista en pt (8–36) en vez del campo escribible del CRM; el menú contextual propio de cuadros del CRM (clic derecho) se reemplaza por el menú de la librería al pulsar una celda (mismas opciones).

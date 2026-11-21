@@ -26,6 +26,8 @@ const PaginaValidar = lazy(() => import('@/modulos/docmed/validar/PaginaValidar'
 /** Validación pública del QR o código corto de los certificados (validar-certificado.php). */
 const PaginaValidarCert = lazy(() => import('@/modulos/certificados/validar/PaginaValidarCert'));
 const PaginaValidarEval = lazy(() => import('@/modulos/evaluaciones/validar/PaginaValidarEval'));
+/** Verificación pública del QR del informe radiológico (verificar-pacs.php). */
+const PaginaValidarPacs = lazy(() => import('@/modulos/pacs/validar/PaginaValidarPacs'));
 const PaginaValidarRs = lazy(() => import('@/modulos/reporte-salud/validar/PaginaValidarRs'));
 /** Verificación pública del QR de los documentos médico-legales (documentos_legales_verificar.php). */
 const PaginaValidarDl = lazy(() => import('@/modulos/medicolegal/validar/PaginaValidarDl'));
@@ -45,6 +47,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/validar/indicacion" element={<Suspense fallback={null}><PaginaValidar /></Suspense>} />
           <Route path="/validar/certificado" element={<Suspense fallback={null}><PaginaValidarCert /></Suspense>} />
           <Route path="/validar/evaluacion" element={<Suspense fallback={null}><PaginaValidarEval /></Suspense>} />
+          <Route path="/validar/pacs" element={<Suspense fallback={null}><PaginaValidarPacs /></Suspense>} />
           <Route path="/validar/reporte-salud" element={<Suspense fallback={null}><PaginaValidarRs /></Suspense>} />
           <Route path="/validar/medico-legal" element={<Suspense fallback={null}><PaginaValidarDl /></Suspense>} />
           <Route path="/verificar-2fa" element={<PaginaVerificar2fa />} />

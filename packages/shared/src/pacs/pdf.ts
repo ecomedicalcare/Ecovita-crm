@@ -24,5 +24,6 @@ export interface ValidarPacs {
   paciente: { nombre: string; doc_label: string; doc: string; edad: number | null };
   medico: { nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null };
   imagenes: { id: number; nombre: string; collage: boolean }[]; imagenes_expiran: string | null; imagenes_vencidas: boolean;
+  /** logo: ruta del logo blanco del centro (se muestra con urlCrm). */
   centro: { nombre: string; slogan: string; logo: string | null; rnc: string; telefono: string; whatsapp: string; email: string; web: string; direccion: string };
 }

@@ -53,4 +53,8 @@ cada fallo y lo guarda Carlos.
 - Validación pública del Reporte de salud (`/api/publico/reporte-salud?token=`, reporte-salud-2): token de 32 hex, límite de
   20 consultas cada 10 min por IP; solo muestra estado, código, fecha, empresa, evaluados, índice, médico y centro (nada de
   pacientes). Comparar empresas y el seguimiento de prioritarios (reporte-salud-3) solo existen en el modo interno.
+- Verificación pública del informe PACS (`/api/publico/pacs?token=`, pacs-3b): token hexadecimal de 16–64, 30 consultas cada
+  10 min por IP (400 para las imágenes); cédula enmascarada; el PDF (`&doc=1`) y las imágenes (`&img=`) solo con el informe
+  firmado y vigente —las imágenes, además, sin vencer— y siempre por la API (archivo del mismo estudio, nunca una ruta).
+  Firma y sello del médico solo con `pacs_verificar_firma_sello` (apagado por defecto), incrustados.
 - HTML de usuarios: saneado en el servidor al guardar y al mostrar.
