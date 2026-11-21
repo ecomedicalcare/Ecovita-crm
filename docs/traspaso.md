@@ -151,8 +151,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-_Nada en curso: el PR #89 (pacientes-5, ajustes, empresas-1 y plan del Reporte de salud) está fusionado en `main`.
-Siguiente: lo de §6.2 (esperando a Carlos) y §6.3 en orden._
+_Nada en curso: reporte-salud-1 terminado (ver `docs/modulos/reporte_salud.md`). Siguiente: reporte-salud-2 junto con
+empresas-2 (enviar a la empresa, modo «Para la empresa» anonimizado, firma con QR, Excel), según el plan aprobado._
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.

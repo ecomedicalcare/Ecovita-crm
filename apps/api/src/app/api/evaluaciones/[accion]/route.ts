@@ -15,6 +15,7 @@ import { correoPaciente, enviarEmpresa, idsZip, previaEmpresas, whatsappPaciente
 import { eliminar as quitarArchivo, listar as archivos, subir, ver as verArchivo } from '@/modulos/evaluaciones/archivos';
 import { estadoIa, extraerIa, extraerLocal, ponerIa } from '@/modulos/evaluaciones/extraer';
 import type { GuardarEval } from '@ecovita/shared';
+import { invalidarReporteSalud } from '@/modulos/reporte-salud/servicio';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -76,5 +77,8 @@ export const POST = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { acci
     ia_config: () => ponerIa(q, i.activa === true, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  const r = await w[accion]();
+  // Firmar, reabrir o borrar cambia el Reporte de salud: se recalcula en la próxima consulta (caché de 60 s)
+  if (['guardar', 'reabrir', 'eliminar', 'eliminar_masivo', 'eliminar_todo'].includes(accion)) invalidarReporteSalud();
+  return json(r, SIN_CACHE);
 });

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FILTROS_EMP0, filtrosEmpSchema, type FiltrosEmp } from '@ecovita/shared';
 import { Boton, Icono, Paginacion, Vacio, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -58,7 +58,7 @@ export function PaginaEmpresas() {
           <p className="ck-sub">Salud ocupacional: empresas, su personal vinculado, las jornadas de evaluación y los reportes que se les envían.</p>
         </div>
         <div className="ck-actions">
-          {perm?.reporte && <a className="ck-btn ck-btn--ghost" href={api.reporteCrm()} target="_blank" rel="noopener"><Icono n="chart-column" /> Reporte de salud</a>}
+          {perm?.reporte && <Link className="ck-btn ck-btn--ghost" to={api.reporteRuta()}><Icono n="chart-column" /> Reporte de salud</Link>}
           {perm?.crear && <Boton variante="primary" icono="plus" onClick={() => setForm({ id: 0 })}>Nueva empresa</Boton>}
         </div>
       </header>

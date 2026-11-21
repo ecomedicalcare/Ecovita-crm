@@ -36,7 +36,7 @@ export function PaginaFichaEmp() {
         <Link to="/empresas" className="ck-btn ck-btn--ghost"><Icono n="arrow-left" /> Volver</Link>
         <div className="ck-actions">
           {d.perm.correo && <Boton variante="primary" icono="mail" onClick={enviar}>Enviar evaluaciones</Boton>}
-          {d.perm.reporte && <a className="ck-btn ck-btn--ghost" href={api.reporteCrm(id)} target="_blank" rel="noopener"><Icono n="chart-column" /> Reporte de salud</a>}
+          {d.perm.reporte && <Link className="ck-btn ck-btn--ghost" to={api.reporteRuta(id)}><Icono n="chart-column" /> Reporte de salud</Link>}
           {d.perm.evaluaciones && <Link className="ck-btn ck-btn--ghost" to={`/evaluacion_medica?empresa=${id}`}><Icono n="stethoscope" /> Sus evaluaciones</Link>}
           {d.perm.editar && <Boton icono="pencil" onClick={() => setEditar(true)}>Editar</Boton>}
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => menuEmpresa(x.currentTarget, e, d.perm, { editar: () => setEditar(true), ir: nav, alCambiar: () => nav('/empresas') })} />
