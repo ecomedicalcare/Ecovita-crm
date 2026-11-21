@@ -1,7 +1,7 @@
 import { ESTADOS_NOTA, EVOLUCIONES, evaluarVital, peorTa, type NotaFila, type OpcionesNotas, type PaginaNotas } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, fecha, iniciales, nf } from '@/kit';
 import { useNavigate } from 'react-router-dom';
-import { abrir, conPdf, crm, rutasNotas } from './api';
+import { conPdf, pdf, rutasNotas } from './api';
 import { menuFila } from './acciones';
 
 /**
@@ -80,7 +80,7 @@ function Fila({ n, i, op, marcada, alternar, rapida, listo }: { n: NotaFila; i: 
       </div>
       <div className="ck-fila__acts">
         <BotonIcono icono={n.estado === 'borrador' && op.perm.crear ? 'pencil' : 'eye'} etiqueta={n.estado === 'borrador' && op.perm.crear ? 'Continuar la nota' : 'Ver la nota'} onClick={() => nav(rutasNotas.nota(n.id))} />
-        {conPdf(n) && <BotonIcono icono="file-text" etiqueta="Abrir el PDF" onClick={() => abrir(crm.pdf(n.legacy_id!))} />}
+        {conPdf(n) && <BotonIcono icono="file-text" etiqueta="Abrir el PDF" onClick={() => pdf(n.id)} />}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(e) => menuFila(e.currentTarget, n, op, rapida, listo)} />
       </div>
     </div>

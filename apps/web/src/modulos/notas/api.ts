@@ -1,7 +1,7 @@
 import type { FiltrosNotas, NotaFila, OpcionesNotas, OrigenBusca, PaginaNotas, PeriodoNotas, StatsNotas, ClaveVital, EstadoVital } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
+import { toast } from '@/kit';
 
 /** Notas de evolución (nota-evolucion-actions.php → /api/notas/:accion). Los filtros viven en la URL. */
 const B = '/api/notas/';
@@ -36,14 +36,12 @@ export const rutasNotas = {
   episodio: (n: Pick<NotaFila, 'origen' | 'evaluacion_id' | 'consulta_id'>) => `/notas-evolucion/${n.origen}/${(n.origen === 'consulta' ? n.consulta_id : n.evaluacion_id) ?? 0}`,
   nueva: (origen: 'evaluacion' | 'consulta', id: number) => `/notas-evolucion/nueva?${origen}=${id}`,
 };
-/**
- * Lo que llega en notas-3 (PDF y ZIP): mientras tanto se abre en el CRM con el id **del CRM** (`legacy_id`); una nota creada
- * en Ecognia no existe allá, así que no ofrece PDF hasta notas-3 (nunca se usa el id de Ecognia en el CRM).
- */
-export const crm = {
-  pdf: (legacyId: number, bajar = false) => urlCrm(`nota-evolucion-pdf.php?id=${legacyId}${bajar ? '&download=1' : ''}`)!,
-  zip: (legacyIds?: number[]) => urlCrm(`nota-evolucion-zip.php?${legacyIds ? `modo=seleccion&ids=${legacyIds.join(',')}` : 'modo=todo'}`)!,
-};
-/** ¿Tiene PDF del CRM por ahora? (firmada o anulada, y migrada del CRM). */
-export const conPdf = (n: { estado: string; legacy_id: number | null }) => n.estado !== 'borrador' && n.legacy_id != null;
+/** ¿Tiene PDF? (firmada o anulada; el borrador no, como el CRM). */
+export const conPdf = (n: { estado: string }) => n.estado !== 'borrador';
+/** Ver o descargar el PDF propio (notas-3) con el aviso de error. */
+export const pdf = (id: number, bajar = false) =>
+  void import('./pdf/acciones').then((m) => (bajar ? m.descargarPdfNota(id) : m.verPdfNota(id))).catch((e: Error) => toast('error', e.message));
+/** ZIP con los PDF de las firmadas: la selección (ids) o todo el filtro. */
+export const zip = (c: { ids?: number[]; todo?: boolean; filtros?: FiltrosNotas }) =>
+  void import('./pdf/acciones').then((m) => m.zipNotas(c)).then((n) => toast('ok', `ZIP con ${n} nota(s) descargado.`)).catch((e: Error) => toast('error', e.message));
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');

@@ -34,3 +34,17 @@ export interface GuardarNota {
   id: number; origen: OrigenNota; origen_id: number; fecha: string; hora: string; evolucion: EvolNota | ''; proximo_control: string;
   subjetivo: string; objetivo: string; analisis: string; plan: string; vitales: VitalesValores; medico_firma_id: number;
 }
+
+/** Datos del PDF de una nota (nota-evolucion-pdf.php): la nota, el paciente, el origen, los estudios y el médico firmante. */
+export interface DocNota {
+  nota: NotaCompleta & { origen: OrigenNota; origen_codigo: string };
+  paciente: { nombre: string; apellido: string; edad: string; sexo: string; documento: string; nacimiento: string | null };
+  estudios: { categoria: string; nombre: string }[];
+  medico: { titulo: string; nombre: string; especialidad: string; exequatur: string; cmd: string; cedula: string; firma: string | null; sello: string | null; sello_forma: string } | null;
+}
+/** Lo común a todas las notas del pedido (centro y ajustes del PDF). */
+export interface PdfNotas {
+  docs: DocNota[];
+  centro: { nombre: string; comercial: string; slogan: string; direccion: string; telefono: string; whatsapp: string; rnc: string; email: string; web: string; logo: string | null; sello: string | null; sello_mm: number };
+  cfg: { firma: boolean; sello: boolean; firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
+}

@@ -1,3 +1,4 @@
+import { pdf as pdfNota } from '../../notas/api';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { edad } from '../form/util';
@@ -57,7 +58,7 @@ export function Notas({ d, crear }: P & { crear: boolean }) {
           {notas.map((n, i) => (
             <Item key={n.id} i={i} ico="file-pen-line" t={n.codigo} s={`Evaluación ${n.evalCodigo ?? ''} · ${fechaPv(n.fecha)}`}
               badge={<Badge estado={n.estado} texto={n.estado === 'finalizado' ? 'Finalizada' : undefined} />}
-              acts={<><Act to={`/notas-evolucion/${n.id}`} ico="eye" t="Ver" /></>} />
+              acts={<><Act to={`/notas-evolucion/${n.id}`} ico="eye" t="Ver" />{n.estado !== 'borrador' && <Act ico="file-text" t="PDF" onClick={() => pdfNota(n.id)} />}</>} />
           ))}
         </div>
       )}

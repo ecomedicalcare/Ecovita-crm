@@ -9,6 +9,7 @@ import { anularNota, eliminarNotas } from '@/modulos/notas/escribir';
 import { contextoNota, episodioNotas } from '@/modulos/notas/episodio';
 import { adendaNota, firmarNota, guardarNota } from '@/modulos/notas/guardar';
 import type { GuardarNota } from '@ecovita/shared';
+import { pdfNotas } from '@/modulos/notas/pdf';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -32,7 +33,7 @@ export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accio
 export const POST = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accion }) => {
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = { anular: () => anularNota(q, i, p), eliminar: () => eliminarNotas(q, i, p),
-    guardar: () => guardarNota(q, i as unknown as GuardarNota, p), firmar: () => firmarNota(q, Number(i.id) || 0, p), adenda: () => adendaNota(q, i, p) };
+    guardar: () => guardarNota(q, i as unknown as GuardarNota, p), pdf: () => pdfNotas(q, i, p), firmar: () => firmarNota(q, Number(i.id) || 0, p), adenda: () => adendaNota(q, i, p) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);
 });

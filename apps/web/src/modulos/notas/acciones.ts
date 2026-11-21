@@ -1,6 +1,6 @@
 import type { FiltrosNotas, NotaFila, OpcionesNotas } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast, type ItemMenu } from '@/kit';
-import { abrir, conPdf, crm, enviar, rutasNotas } from './api';
+import { conPdf, enviar, pdf, rutasNotas } from './api';
 
 /** Acciones de la lista (NotaEvol del CRM): anular con motivo, papelera (una, selección o el filtro con doble aviso). */
 const fallo = (e: unknown) => { toast('error', (e as Error).message); return false; };
@@ -37,7 +37,7 @@ export function menuFila(btn: HTMLElement, n: NotaFila, op: OpcionesNotas, rapid
   const items: ItemMenu[] = [
     { ico: 'panel-right', txt: 'Vista rápida', fn: rapida },
     { ico: 'files', txt: `Todas las notas de ${n.origen === 'consulta' ? 'esta consulta' : 'esta evaluación'}`, href: rutasNotas.episodio(n) },
-    conPdf(n) && { ico: 'download', txt: 'Descargar PDF', fn: () => abrir(crm.pdf(n.legacy_id!, true)) },
+    conPdf(n) && { ico: 'download', txt: 'Descargar PDF', fn: () => pdf(n.id, true) },
     op.perm.eliminar && n.estado === 'finalizado' && '-',
     op.perm.eliminar && n.estado === 'finalizado' && { ico: 'ban', txt: 'Anular nota…', fn: () => void anular(n).then((ok) => ok && listo()) },
     op.perm.eliminar && { ico: 'trash-2', txt: 'Enviar a la papelera…', danger: true, fn: () => void eliminar([n.id], n.codigo).then((ok) => ok && listo()) },
