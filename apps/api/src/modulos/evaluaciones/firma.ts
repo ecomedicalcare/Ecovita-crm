@@ -1,7 +1,7 @@
 import { COLS_EXTRA_EVAL, limpiarUmbrales, seccionDeCampo, textoValor, type CambioEval, type UmbralesEval, type VersionEval } from '@ecovita/shared';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
-import { cfgTexto, recargarConfig } from '../acceso/config';
+import { cfg, cfgTexto, recargarConfig } from '../acceso/config';
 import { err, exigir, log, puede, s, type Quien } from './comun';
 
 /**
@@ -99,7 +99,9 @@ export async function reabrir(q: Quien, i: Fila, p: Peticion) {
 
 /* ── umbrales del motor (Configuraciones › Evaluación médica) ── */
 export async function umbrales(): Promise<UmbralesEval> {
-  try { return limpiarUmbrales(JSON.parse(await cfgTexto('eval_umbrales', '{}'))); } catch { return limpiarUmbrales({}); }
+  // tipo «json»: cfg() ya lo devuelve como objeto; con cfgTexto salía «[object Object]» y siempre valían los de fábrica
+  const v = await cfg('eval_umbrales', {});
+  try { return limpiarUmbrales(typeof v === 'string' ? JSON.parse(v) : v); } catch { return limpiarUmbrales({}); }
 }
 export async function guardarUmbrales(q: Quien, i: Fila, p: Peticion) {
   exigir(puede(q, 'puede_configurar_sistema'), 'Solo quien configura el sistema cambia los umbrales.');

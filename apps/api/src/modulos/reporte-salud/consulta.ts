@@ -28,10 +28,10 @@ export function whereRs(f: FiltrosRs) {
 const COLS = [
   'e.id::int', 'e.codigo', 'e.paciente_id::int', 'p.nombre', "coalesce(p.apellido, '') AS apellido", "upper(coalesce(p.sexo, '')) AS sexo",
   'CASE WHEN p.fecha_nacimiento IS NULL THEN NULL ELSE date_part(\'year\', age(p.fecha_nacimiento))::int END AS edad',
-  "coalesce(nullif(emp.nombre_comercial, ''), emp.nombre) AS empresa", 'e.estado', `to_char(${FECHA}, 'YYYY-MM-DD') AS fecha`,
+  "coalesce(nullif(emp.nombre_comercial, ''), emp.nombre) AS empresa", 'e.empresa_id::int', 'e.estado', `to_char(${FECHA}, 'YYYY-MM-DD') AS fecha`,
   ...ENFERMEDADES_RS.map(([k]) => `e.${k}`), 'e.sv_presion_sistolica', 'e.sv_presion_diastolica', 'e.sv_imc', 'e.medicamentos_actuales',
   'e.epi_tabaquismo', 'e.epi_tabaquismo_desc', 'e.epi_alcoholismo', 'e.epi_alcoholismo_desc', 'e.epi_drogas', 'e.epi_drogas_desc', 'e.epi_actividad_fisica',
-  ...EST.flatMap((k) => [`e.est_${k}`, `e.est_${k}_resultado`]), ...TOX, 'e.est_tox_panel5_resultado', 'e.pruebas', 'e.diagnosticos', 'e.post', 'e.aptitud',
+  ...EST.flatMap((k) => [`e.est_${k}`, `e.est_${k}_resultado`]), ...TOX, 'e.est_tox_panel5_resultado', 'e.pruebas', 'e.diagnosticos', 'e.post', 'e.aptitud', 'e.aut_estudios', 'e.aut_aptitud', 'e.aut_no_autoriza',
 ].join(', ');
 
 const s = (v: unknown) => (v == null ? '' : String(v));
@@ -56,7 +56,7 @@ function aEval(r: Fila): EvalRs {
   const post = o(r.post);
   return {
     id: Number(r.id), codigo: s(r.codigo), paciente_id: Number(r.paciente_id), nombre: s(r.nombre), apellido: s(r.apellido), sexo: s(r.sexo), edad: n(r.edad),
-    empresa: r.empresa ? s(r.empresa) : null, estado: s(r.estado), fecha: s(r.fecha),
+    empresa: r.empresa ? s(r.empresa) : null, empresa_id: n(r.empresa_id), estado: s(r.estado), fecha: s(r.fecha),
     ant: Object.fromEntries(ENFERMEDADES_RS.map(([k]) => [k, r[k] === true])), pas: n(r.sv_presion_sistolica), pad: n(r.sv_presion_diastolica), imc: n(r.sv_imc),
     medicamentos: s(r.medicamentos_actuales),
     habitos: { tabaco: { si: r.epi_tabaquismo === true, detalle: s(r.epi_tabaquismo_desc) }, alcohol: { si: r.epi_alcoholismo === true, detalle: s(r.epi_alcoholismo_desc) },
@@ -64,6 +64,7 @@ function aEval(r: Fila): EvalRs {
     actividad: s(r.epi_actividad_fisica), estudios,
     diagnosticos: dx.map((d) => ({ codigo: s(d.codigo), nombre: s(d.nombre) })).filter((d) => d.codigo || d.nombre),
     recomendados: Array.isArray(post.estudios) ? (post.estudios as unknown[]).map(s).filter(Boolean) : [], aptitud: r.aptitud ? s(r.aptitud) : null,
+    aut: { estudios: r.aut_estudios === true, aptitud: r.aut_aptitud === true, no: r.aut_no_autoriza === true },
   };
 }
 

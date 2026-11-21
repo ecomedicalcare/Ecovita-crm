@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { colorEmp, coberturaEmp, inicialesEmp, type EmpresaFila, type PermEmp } from '@ecovita/shared';
 import { BotonIcono, Icono, fecha } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { srcLogo } from './logo';
 import { pedirEnvio } from '../evaluaciones/envios/estado';
 import { alternar, menuEmpresa } from './acciones';
 
@@ -14,7 +14,7 @@ export function Tarjeta({ e, i, perm, sel, alSel, editar }: { e: EmpresaFila; i:
     <article className={`emp-card${e.activo ? '' : ' emp-card--inactivo'}`} style={{ ['--i' as string]: Math.min(i, 12), ['--k' as string]: colorEmp(e.id) }}>
       <div className="emp-card__top">
         <Link className="emp-card__logo" to={ver} aria-label={`Ver ${e.nombre}`}>
-          {e.logo ? <img src={urlCrm(e.logo)!} alt="" className="emp-card__logo-img" /> : <span>{inicialesEmp(e.nombre)}</span>}
+          {e.logo ? <img src={srcLogo(e.logo)!} alt="" className="emp-card__logo-img" /> : <span>{inicialesEmp(e.nombre)}</span>}
         </Link>
         <div className="emp-card__info">
           <Link className="emp-card__nombre" to={ver}>{e.nombre}</Link>

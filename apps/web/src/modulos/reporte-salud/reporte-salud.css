@@ -99,3 +99,65 @@
 .rs-diag { overflow-wrap: anywhere; } .rs-habs { display: inline-flex; gap: .25rem; } .rs-hab { color: #d97706; } .rs-ok { color: #16a34a; }
 .rs-tags { display: flex; flex-wrap: wrap; gap: .25rem; }
 @media (prefers-reduced-motion: reduce) { .rs-chart, .rs-prio, .rs-fil__mas.is-open { animation: none; } .rs-bars__bar i { transition: none; } }
+
+/* reporte-salud-2: modo del reporte, umbrales y prioritarios ocultos */
+.rs-modo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+.rs-modo .ck-hint { display: flex; align-items: flex-start; gap: .35rem; margin: 0; flex: 1 1 18rem; min-width: 0; }
+.rs-umb__g { margin: 0; padding: 0; border: 0; min-width: 0; }
+.rs-umb__g legend { padding: 0 0 .45rem; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted); }
+.rs-umb__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .7rem; }
+.rs-umb__grid .ck-field { margin: 0; min-width: 0; } .rs-umb__grid .ck-input { width: 100%; }
+.rs-ocultos { display: flex; gap: .4rem; align-items: flex-start; margin: .6rem 0 0; }
+.rs-rec__editar { margin-top: .5rem; }
+@media (max-width: 420px) { .rs-modo .ck-alt { display: flex; width: 100%; } .rs-modo .ck-alt button { flex: 1 1 0; justify-content: center; } }
+/* Reportes emitidos, emitir y enviar */
+.rs-emitidos .ck-fila { --cols: minmax(10rem, 1.2fr) minmax(0, 1.3fr) 5.5rem minmax(7rem, .9fr) minmax(0, 1fr) 7.5rem; }
+.rs-emitidos .ck-fila > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.rs-emitidos .ck-fila.is-anulado { opacity: .6; }
+.rs-emitidos .ck-fila__acts { flex-direction: row !important; justify-content: flex-end; gap: .3rem; }
+.rs-emitir__recs { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.rs-emitir__recs li { display: flex; gap: .4rem; align-items: flex-start; }
+.rs-emitir__recs .ck-textarea { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 720px) { .rs-emitidos .ck-fila { --cols: minmax(0, 1fr) auto; } .rs-emitidos .ck-fila > span:nth-child(n+3):not(.ck-fila__acts) { display: none; } }
+
+/* reporte-salud-3 · tendencia y «vs. período anterior» (M7) */
+.rs-delta { display: inline-flex; align-items: center; gap: .2rem; font-weight: 800; font-size: .74rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rs-delta .crm-ico { width: 1em; height: 1em; }
+.rs-delta--mejor { color: #16a34a; } .rs-delta--peor { color: #dc2626; } .rs-delta--igual { color: var(--ck-muted); }
+.rs-ant { margin: .4rem 0 0; font-size: .74rem; color: var(--ck-muted); display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; justify-content: center; text-align: center; }
+.rs-dist__i .rs-delta { font-size: .68rem; }
+.rs-tend { padding: .9rem; display: grid; gap: .7rem; }
+.rs-tend__res { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .85rem; }
+.rs-tend__vacio { margin: 0; }
+.rs-tend__barras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .4rem; align-items: end; height: 12rem; }
+.rs-tend__barras li { display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; height: 100%; min-width: 0; text-align: center; }
+.rs-tend__barras b { font-size: .78rem; font-variant-numeric: tabular-nums; }
+.rs-tend__barras i { align-self: end; width: min(100%, 2.6rem); height: calc(var(--v) * 1%); min-height: 4px; border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 55%, transparent)); transform-origin: bottom; animation: rsCrece .5s var(--ck-ease) both; animation-delay: calc(var(--i) * 40ms); }
+.rs-tend__barras li.is-vacio i { background: var(--ck-soft); height: 4px; }
+.rs-tend__barras span { font-size: .7rem; font-weight: 700; color: var(--ck-muted); margin-top: .3rem; overflow-wrap: anywhere; }
+.rs-tend__barras small { font-size: .64rem; color: var(--ck-muted); min-height: 1em; }
+@keyframes rsCrece { from { transform: scaleY(0); } }
+@media (max-width: 480px) { .rs-tend__barras { grid-template-columns: repeat(4, minmax(0, 1fr)); height: auto; row-gap: .8rem; } .rs-tend__barras li { height: 8rem; } }
+
+/* Comparar empresas (M8) */
+.rs-comp .ck-fila { --cols: minmax(12rem, 1.6fr) minmax(7rem, 1fr) repeat(6, minmax(4.5rem, .7fr)) 3.5rem; }
+.rs-comp__ind { display: inline-flex; gap: .35rem; align-items: baseline; } .rs-comp__ind b { color: var(--c); font-size: 1rem; }
+
+/* Prioritarios accionables (M11) */
+.rs-prio.is-atendido { opacity: .72; border-left-color: #16a34a; }
+.rs-prio__estado { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; } .rs-prio__nota { color: var(--ck-muted); font-size: .74rem; overflow-wrap: anywhere; }
+.rs-prio__acts { display: flex; flex-wrap: wrap; gap: .35rem; padding-top: .4rem; border-top: 1px dashed var(--ck-line); }
+@media (max-width: 380px) { .rs-prio__acts > * { flex: 1 1 100%; justify-content: center; } }
+
+/* Hábitos con su detalle (M13) */
+.rs-habdet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: .7rem; }
+.rs-habdet__c { padding: .8rem; display: grid; gap: .5rem; align-content: start; min-width: 0; }
+.rs-habdet__c header { display: flex; align-items: center; gap: .4rem; } .rs-habdet__c header .crm-ico { color: var(--ck-acc); }
+.rs-habdet__n { margin-left: auto; font-weight: 800; } .rs-habdet__n small { color: var(--ck-muted); font-weight: 600; }
+.rs-habdet__c ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.rs-habdet__c li { display: flex; justify-content: space-between; gap: .5rem; font-size: .8rem; padding: .3rem .45rem; border-radius: 8px; background: var(--ck-soft); }
+.rs-habdet__c li span { min-width: 0; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: .35rem; } .rs-habdet__c li b { font-variant-numeric: tabular-nums; }
+.rs-habdet__dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--k); flex: none; }
+.rs-habdet__c .ck-hint { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .rs-tend__barras i { animation: none; } }

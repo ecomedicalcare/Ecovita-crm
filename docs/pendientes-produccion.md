@@ -45,6 +45,11 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
   `ZONA_NUM_CEDULA`/`ZONA_MRZ` (`apps/web/src/modulos/pacientes/lector/leer.ts`) y confirmar el formato del código de barras
   del reverso (`leerBarrasCedula`, `packages/shared/src/lector-cedula.ts`). La cámara exige HTTPS.
 
+- [ ] Reporte de salud y Empresas: aplicar las migraciones **031** (reportes emitidos) y **032** (seguimiento de
+      prioritarios). El QR del reporte emitido apunta a `location.origin` + `/validar/reporte-salud`: comprobar que abra en
+      el dominio de Ecognia. Los logos de empresas subidos van a la carpeta privada `empresas/logos` (incluirla en la copia
+      de seguridad).
+
 ## 3 · Revisión final: ninguna conexión con el CRM PHP (al terminar TODAS las migraciones)
 Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por módulo, para que nada siga apuntando al CRM viejo.
 - [ ] **Botones y enlaces**: ningún `urlCrm(…)` que abra páginas `.php` (`grep -rn "\.php" apps/web/src`), ni enlaces del menú con `crm:`.

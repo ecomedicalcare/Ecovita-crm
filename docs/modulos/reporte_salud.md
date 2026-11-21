@@ -114,3 +114,39 @@ anonimizados de quien no autorizó y mínimo de 5 (M1, D2, D3), umbrales y pesos
 editables (M5), médico que firma con QR (M6) y Excel (M9). Probado en local con 30 evaluaciones ficticias: carga en 0,6 s,
 PDF de 6 hojas, sin scroll horizontal a 280 y 375 px, claro y oscuro; `auditar-kit` 90 % sin ✗ (el ⚠ es la tabla de
 «Ver datos», que es una tabla de datos accesible, no una lista).
+
+## reporte-salud-2 · hecho (21-nov-2026)
+- **M1 modo «Para la empresa»** (D2, D3): interruptor Interno / Para la empresa. Quien no autorizó los estudios sale como
+  «Empleado N» (sin edad, sexo, diagnóstico, hábitos ni estudios; aptitud solo si la autorizó); prioritarios solo los
+  autorizados («N más sin autorización»); CIE-10, capítulos y medicamentos con menos del mínimo no salen; conteos de 1 a
+  mínimo−1 como «< 5»; con menos de 5 evaluados no se descarga ni se emite. `paraEmpresa` en `reporte-salud-empresa.ts`.
+- **M2 umbrales y pesos** (⋯ › «Umbrales y pesos del reporte», permiso `puede_cfg_evaluaciones`): PA, IMC, % de las
+  recomendaciones, pesos del índice (D5: 100/75/45/15) y el mínimo. Se guardan en `sistema.configuracion` (`rs_umbrales`).
+- **M5 + M6 emitir reporte**: el médico revisa o edita las recomendaciones (hasta 12), elige quién firma (firma y sello de
+  Médicos) y se emite con código `RS-AAAA-NNNNN` y **QR** que valida en `/validar/reporte-salud` (pública, 20 consultas
+  cada 10 min por IP; muestra vigente/anulado, empresa, evaluados, índice y médico). Tabla `ocupacional.reportes_salud`
+  (migración **031**). Lista «Reportes emitidos» con descargar, enviar y anular (con motivo). El PDF se vuelve a armar con
+  lo guardado.
+- **M9 Excel** del listado (⋯ › «Exportar el listado a Excel»), en la bitácora; en modo empresa, anonimizado.
+- **M10 enviar a la empresa** (solo reportes emitidos en modo empresa, no anulados, de una sola empresa): plantillas de
+  correo de empresas, PDF adjunto, copia a la clínica, guardar el correo en la empresa y «Correos enviados».
+- **Corregido:** los umbrales guardados no se aplicaban (la configuración tipo json se leía como texto); el mismo error
+  hacía que los **umbrales de Evaluación médica** nunca se aplicaran (`evaluaciones/firma.ts`). Ambos arreglados.
+
+## reporte-salud-3 · hecho (21-nov-2026)
+- **M7 tendencia**: sección «Tendencia del índice por trimestre» (8 trimestres que terminan en «hasta» o hoy, mismo
+  filtro de empresa, sexo y edad; una persona por trimestre) con «Mejoró / Bajó de T… a T…». Con un período elegido, el
+  pulso compara cada dato con el **período anterior** (meses completos → los mismos meses antes; si no, los mismos días):
+  índice y cada clasificación en puntos porcentuales (verde si mejora, rojo si empeora). En modo empresa, un trimestre o
+  período con menos del mínimo no se muestra. `GET /api/reporte-salud/tendencia`.
+- **M8 comparar empresas** (⋯ › «Comparar empresas», solo modo interno y con «Ver empresas»): índice, % referidos, % sin
+  tratamiento, tabaco, alcohol, sedentarismo y estudios pendientes por empresa, de la peor a la mejor; tocar una fila
+  filtra el reporte por esa empresa. `GET /api/reporte-salud/comparar` (rechaza el modo empresa).
+- **M11 prioritarios accionables** (solo modo interno): «Crear tarea» (Tareas, categoría seguimiento, con el paciente,
+  motivos y acción; urgente = prioridad alta a 2 días, si no 7; una por evaluación), «Agendar cita» (abre la Agenda con el
+  paciente) y «Marcar atendido» con nota / «Deshacer atendido»; los atendidos van al final con quién y cuándo. Tabla
+  `ocupacional.rs_seguimiento` (migración **032**), en la bitácora. Permisos: `puede_ver_tareas`, `puede_crear_citas`,
+  `puede_ver_evaluaciones`.
+- **M13 hábitos con su detalle**: sección «Hábitos y actividad física» con lo que cada persona declaró (cigarrillos al día,
+  frecuencia…) agrupado y contado, y la actividad física; en modo empresa, los detalles de menos del mínimo no salen.
+- Pendiente para Eco: M14 (resumen narrativo). El PDF no lleva la tendencia ni la comparación (son de análisis interno).

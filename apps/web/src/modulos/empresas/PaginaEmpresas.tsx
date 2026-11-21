@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FILTROS_EMP0, filtrosEmpSchema, type FiltrosEmp } from '@ecovita/shared';
-import { Boton, Icono, Paginacion, Vacio, confirmar, toast } from '@/kit';
+import { Boton, BotonIcono, Icono, Paginacion, Vacio, abrirMenu, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { EnviosEval } from '../evaluaciones/envios/Envios';
 import { aPapelera } from './acciones';
 import * as api from './api';
 import { FormEmpresa } from './FormEmpresa';
+import { ModalPapelera } from './ModalPapelera';
+import { ModalPlantillas } from './ModalPlantillas';
 import { Pulso } from './Pulso';
 import { Tarjeta } from './Tarjeta';
 
@@ -34,6 +36,7 @@ export function PaginaEmpresas() {
   const [sel, setSel] = useState<number[]>([]);
   useEffect(() => setSel([]), [sp]);
   const [form, setForm] = useState<{ id: number } | null>(null);
+  const [modal, setModal] = useState<'' | 'plantillas' | 'papelera'>('');
   const perm = d?.perm;
   const hayFiltros = !!(f.q || f.sector || f.activo || f.correo);
   const paginas = d ? Math.max(1, Math.ceil(d.total / d.porPagina)) : 1;
@@ -60,6 +63,10 @@ export function PaginaEmpresas() {
         <div className="ck-actions">
           {perm?.reporte && <Link className="ck-btn ck-btn--ghost" to={api.reporteRuta()}><Icono n="chart-column" /> Reporte de salud</Link>}
           {perm?.crear && <Boton variante="primary" icono="plus" onClick={() => setForm({ id: 0 })}>Nueva empresa</Boton>}
+          {(perm?.plantillas || perm?.eliminar) && <BotonIcono icono="ellipsis-vertical" etiqueta="Plantillas de correo y papelera" onClick={(e) => abrirMenu(e.currentTarget, [
+            perm.plantillas && { ico: 'mail', txt: 'Plantillas de correo', fn: () => setModal('plantillas') },
+            perm.eliminar && { ico: 'trash-2', txt: 'Papelera de empresas', fn: () => setModal('papelera') },
+          ])} />}
         </div>
       </header>
 
@@ -110,6 +117,8 @@ export function PaginaEmpresas() {
           {d && paginas > 1 && <div className="ck-card emp-pager"><Paginacion pagina={f.p} paginas={paginas} total={d.total} desde={(f.p - 1) * d.porPagina + 1}
             hasta={Math.min(f.p * d.porPagina, d.total)} onIr={(p) => poner({ p })} /></div>}
         </>}
+      <ModalPlantillas abierto={modal === 'plantillas'} onCerrar={() => setModal('')} />
+      <ModalPapelera abierto={modal === 'papelera'} onCerrar={() => setModal('')} />
       <FormEmpresa abierto={!!form} id={form?.id ?? 0} sectores={d?.sectores ?? []} onCerrar={() => setForm(null)} onGuardado={() => setForm(null)} />
       <EnviosEval />
     </div>

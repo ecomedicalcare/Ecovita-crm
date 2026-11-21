@@ -18,6 +18,7 @@ export function permisosEmp(q: Quien): PermEmp {
     correo: p(q, 'puede_ver_empresas') && p(q, 'puede_ver_evaluaciones'),
     evaluaciones: p(q, 'puede_ver_evaluaciones'),
     pacientes: p(q, 'puede_ver_pacientes'),
+    plantillas: p(q, 'puede_cfg_notificaciones'), reporteEmitir: p(q, 'puede_ver_reporte_salud') && p(q, 'puede_descargar_reporte_salud'),
   };
 }
 export function exigir(ok: boolean, msg: string) {

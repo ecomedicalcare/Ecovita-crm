@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { colorEmp, coberturaEmp, inicialesEmp } from '@ecovita/shared';
+import { colorEmp, coberturaEmp } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Vacio, fecha } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
 import { EnviosEval } from '../../evaluaciones/envios/Envios';
 import { pedirEnvio } from '../../evaluaciones/envios/estado';
 import { menuEmpresa } from '../acciones';
 import * as api from '../api';
 import { FormEmpresa } from '../FormEmpresa';
+import { LogoEditable } from './LogoEditable';
+import { EmitidosRs } from '../../reporte-salud/Emitidos';
+import { ModalEnviarRs } from '../../reporte-salud/ModalEnviarRs';
 
 /**
  * Ficha de la empresa (empresas.php › modo ver): cabecera con indicadores (vinculados, evaluaciones, cobertura, última),
@@ -24,6 +26,7 @@ export function PaginaFichaEmp() {
   const { datos: d, error } = useConsulta(api.claveFicha(id), () => api.ficha(id), { frescoMs: 0 });
   const [buscar, setBuscar] = useState('');
   const [editar, setEditar] = useState(false);
+  const [envioRs, setEnvioRs] = useState<{ id: number; codigo: string } | null>(null);
   if (error) return <div className="ck-page"><Vacio error icono="building-2" titulo={String(error)} extra={<Link className="ck-btn ck-btn--ghost" to="/empresas">Volver a Empresas</Link>} /></div>;
   if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const e = d.empresa, s = d.stats, hc = e.cantidad_empleados, cob = coberturaEmp(s.vinculados, hc);
@@ -44,7 +47,7 @@ export function PaginaFichaEmp() {
       </div>
       <section className="ck-card emp-hero" style={{ ['--k' as string]: colorEmp(id) }}>
         <span className="ck-pulse__shape" />
-        <div className="emp-hero__logo">{e.logo ? <img src={urlCrm(e.logo)!} alt="Logo" className="emp-card__logo-img" /> : <span>{inicialesEmp(e.nombre)}</span>}</div>
+        <LogoEditable id={id} nombre={e.nombre} logo={e.logo} editar={d.perm.editar} />
         <div className="emp-hero__t">
           <h1 className="emp-hero__nombre">{e.nombre}</h1>
           {e.nombre_comercial && <div className="emp-hero__sub">{e.nombre_comercial}</div>}
@@ -114,6 +117,8 @@ export function PaginaFichaEmp() {
               ))}</tbody></table></div>}
         </section>}
       </div>
+      {d.perm.reporteEmitir && <EmitidosRs empresa={id} titulo="Reportes de salud emitidos" puedeCorreo={d.perm.correo} enviar={(rid, codigo) => setEnvioRs({ id: rid, codigo })} />}
+      <ModalEnviarRs emitido={envioRs} onCerrar={() => setEnvioRs(null)} />
       <FormEmpresa abierto={editar} id={id} sectores={e.sector ? [e.sector] : []} onCerrar={() => setEditar(false)} onGuardado={() => setEditar(false)} />
       <EnviosEval />
     </div>

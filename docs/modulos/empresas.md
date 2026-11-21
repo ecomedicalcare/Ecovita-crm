@@ -39,13 +39,18 @@
 - [x] «Enviar evaluaciones»: el envío a empresas de Evaluación médica (evaluacion-3) con el filtro de esa empresa.
 - [x] Celular / tablet / escritorio · claro / oscuro (sin desborde a 240 y 375 px).
 
-### Pendiente (próximas rondas)
-- [ ] **empresas-2:** «Enviar a la empresa» completo del CRM (plantillas de correo de empresa, adjuntar el Reporte de
-  salud además de las evaluaciones) y la papelera de empresas (restaurar) cuando se migre la papelera general.
-- [ ] **reporte-salud-1:** Reporte de salud (`reporte-salud.php`, `reporte-salud-pdf.php`); mientras tanto el botón abre el
-  del CRM en otra pestaña (diferencia aceptada, como en las demás rondas).
-- [ ] Subir el logo de la empresa (hoy se muestra el del CRM con `urlCrm`).
-
+### empresas-2 (hecha, 21-nov-2026)
+- [x] **Plantillas de correo a empresas** (cabecera ⋯ › «Plantillas de correo», permiso `puede_cfg_notificaciones` como en
+  Configuraciones › Notificaciones del CRM): lista con la predeterminada primero, nueva/editar (nombre, asunto, mensaje con
+  `{variables}`, adjuntar Reporte de salud y/o evaluaciones, predeterminada, activa), hacer predeterminada, eliminar
+  (papelera lógica) y «Enviar prueba» al correo de la clínica con datos de ejemplo. Las usan Empresas, el Reporte de salud
+  y Evaluación › Enviar a empresas.
+- [x] **Adjuntar el Reporte de salud**: en la ficha, «Reportes emitidos» de la empresa con descargar, enviar (PDF adjunto,
+  plantilla) y anular (reporte-salud-2, M10).
+- [x] **Logo de la empresa** subido a Ecognia (en la ficha, tocar el logo; se achica a 256 px PNG en el navegador; carpeta
+  privada `empresas/logos`, se entrega incrustado). Los logos del CRM se siguen mostrando con `urlCrm` mientras convivan.
+- [x] **Papelera de empresas** (⋯ › «Papelera de empresas», superadmin): eliminadas con fecha, quién y motivo; restaurar
+  una o varias (en la bitácora).
 ## Corregido respecto al CRM
 - La búsqueda por RNC ignora guiones y espacios; la búsqueda por nombre ignora tildes.
 - El motivo de la papelera se guarda en la empresa (`motivo_borrado`), no solo en la bitácora.

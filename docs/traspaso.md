@@ -67,7 +67,7 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (21-nov-2026)
 
-### 6.1 Estado del código — `main` (publicado) = hasta el **PR #94** (`efe6dd6`)
+### 6.1 Estado del código — `main` (publicado) = hasta el **PR #96**
 - Antes del #89: kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos, Historia clínica,
   Agenda 1–4a + Lista + Cierre de caja, Tareas, Certificados, Recetas y Órdenes, Vademécum, Médico-legales, Plantillas y
   Evaluación médica completa (evaluacion-1 a 4). Estado por módulo: `docs/modulos/README.md`.
@@ -87,7 +87,12 @@ secretos + build. Debe pasar antes de cada commit.
   reporte de Ecognia. Ficha: `docs/modulos/reporte_salud.md`.
 - **PR #93 y #94 (solo planes, no se construyen todavía):** Recepcionista IA por WhatsApp (`docs/plan-recepcionista-ia.md`)
   y Eco «modo Jarvis», IA propia, local y autónoma (`docs/plan-eco-jarvis.md`); ambos van con Eco, al final.
-- Migraciones: van por la **030** (no hay nuevas desde el #89). `npm run verificar` en verde en `main`.
+- **PR #96:** **reporte-salud-2** (modo «Para la empresa», umbrales, emitir con firma y QR público, Excel, enviar a la
+  empresa; migración **031**; arregla que los umbrales guardados de Reporte y de Evaluación no se aplicaban),
+  **empresas-2** (plantillas de correo, logo subido, papelera con restaurar, reportes emitidos en la ficha) y
+  **reporte-salud-3** (tendencia por trimestre y vs. período anterior, comparar empresas, prioritarios accionables con
+  tarea/cita/atendido —migración **032**— y detalle de hábitos). Reporte de salud y Empresas quedan completos (M14 va con Eco).
+- Migraciones: van por la **032**. `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
@@ -97,15 +102,8 @@ secretos + build. Debe pasar antes de cada commit.
   midiera 140 px de alto en celular (afecta a todos los formularios migrados): Carlos debe verlo (regla de lo ya migrado).
 
 ### 6.3 Siguiente, en orden (regla: no se avanza de módulo hasta terminar el actual)
-1. **reporte-salud-2 junto con empresas-2** (Salud ocupacional queda completo): M10 «Enviar a la empresa» con el PDF del
-   reporte, plantillas de correo de empresa (`plantillas_correo_empresa` del CRM) y registro en «Correos enviados»; M1 modo
-   «Para la empresa» (anonimiza a quien no autorizó con `aut_*`, mínimo 5 personas por grupo); M2 umbrales y pesos
-   configurables (compartidos con Evaluación); M5 recomendaciones editables; M6 médico que firma (reutilizar
-   `firmaMedico()` de `apps/api/src/modulos/evaluaciones/form.ts`) con QR de verificación; M9 Excel con bitácora. De
-   empresas-2 además: restaurar de la papelera (cuando se migre la papelera general) y subir el logo de la empresa.
-2. **reporte-salud-3:** M7 tendencia por trimestre, M8 comparar empresas (solo interno), M11 prioritarios accionables
-   (tarea / agendar), M13 detalle de hábitos.
-3. **Después:** Notas de evolución, PACS, Finanzas rehecha (`docs/plan-modulos-nuevos.md`), Configuraciones, y al final
+1. ~~reporte-salud-2, empresas-2 y reporte-salud-3~~ — hechos (PR #96).
+2. **Siguiente:** Notas de evolución, PACS, Finanzas rehecha (`docs/plan-modulos-nuevos.md`), Configuraciones, y al final
    Eco IA (con Recepcionista y modo Jarvis) y Communication Hub.
 
 ### 6.4 Cómo probar en local
@@ -135,7 +133,7 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-_Nada en curso (21-nov-2026): `main` al día hasta el PR #94. Siguiente: reporte-salud-2 junto con empresas-2 (§6.3)._
+_PR #96 (reporte-salud-2 y 3 + empresas-2) abierto en `claude/festive-hopper-80haki`, se fusiona con el CI en verde. Después: el siguiente módulo de `docs/modulos/README.md` (§6.3)._
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.

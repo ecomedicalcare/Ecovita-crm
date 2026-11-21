@@ -16,7 +16,7 @@ const MAX_MB = 18, MAX_EVAL = 100;
 const correoOk = (x: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
 
 /** Adjunto en base64 → bytes, comprobando que de verdad es un PDF o un ZIP y su tamaño. */
-function adjunto(a: unknown, max = MAX_MB) {
+export function adjunto(a: unknown, max = MAX_MB) {
   const o = (a && typeof a === 'object' ? a : {}) as I, b64 = s(o.b64), nombre = s(o.nombre).replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 120);
   const b = /^[A-Za-z0-9+/=]+$/.test(b64) ? Buffer.from(b64, 'base64') : null;
   const tipo = b?.subarray(0, 5).toString() === '%PDF-' ? 'application/pdf' : b && b[0] === 0x50 && b[1] === 0x4b ? 'application/zip' : '';

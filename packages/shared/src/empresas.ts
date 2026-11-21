@@ -32,7 +32,11 @@ export interface PulsoEmp {
   top: { id: number; nombre: string; n: number }[];
 }
 export interface ListaEmp { filas: EmpresaFila[]; total: number; porPagina: number; pulso: PulsoEmp; sectores: string[]; perm: PermEmp }
-export interface PermEmp { crear: boolean; editar: boolean; eliminar: boolean; reporte: boolean; correo: boolean; evaluaciones: boolean; pacientes: boolean }
+export interface PermEmp {
+  crear: boolean; editar: boolean; eliminar: boolean; reporte: boolean; correo: boolean; evaluaciones: boolean; pacientes: boolean;
+  /** Plantillas de correo a empresas (puede_cfg_notificaciones) y emitir/enviar el Reporte de salud (puede_descargar_reporte_salud). */
+  plantillas: boolean; reporteEmitir: boolean;
+}
 
 export interface FichaEmp {
   empresa: EmpresaFila & { telefono: string; direccion: string; notas: string; contacto_email: string; contacto_telefono: string; creado_en: string | null };
