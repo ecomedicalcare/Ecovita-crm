@@ -30,7 +30,7 @@ export function Vista({ c }: { c: Collage }) {
   const soltar = () => { if (arr?.sobre && arr.sobre !== arr.id) c.intercambiar(arr.id, arr.sobre); else if (arr && c.r.estilo === 'pila') c.poner({ pilaOrden: [...c.r.pilaOrden.filter((x) => x !== arr.id), arr.id] }); setArr(null); };
   return (
     <div className="pcc-vista">
-      <div ref={caja} className={`pcc-hoja${c.r.fondo === 'transparente' ? ' is-transp' : ''}`} style={{ aspectRatio: `${W} / ${H}` }}>
+      <div ref={caja} className={`pcc-hoja${c.r.fondo === 'transparente' ? ' is-transp' : ''}`} style={{ aspectRatio: `${W} / ${H}`, width: `min(100%, calc(min(64vh, 42rem) * ${(W / H).toFixed(4)}))` }}>
         {!ids.length ? <div className="pcc-msg"><Icono n="images" /> Elige 1 o más imágenes</div> : <canvas ref={cv} className="pcc-canvas" aria-label="Vista previa del collage" />}
         {d && <div className="pcc-capa" onPointerUp={soltar} onPointerLeave={() => setArr(null)}>
           {d.items.map((it) => <button key={it.id} type="button" aria-label={`Imagen ${it.n + 1 + desde}`} aria-pressed={sel === it.id}

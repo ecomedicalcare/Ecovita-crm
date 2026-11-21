@@ -5,8 +5,8 @@ import { particion } from './geometria';
  * Mosaico estilo Picasa con un ÁRBOL DE CORTES (guillotina binaria): cada imagen es una hoja; dos ramas se unen en
  * horizontal (a = a1 + a2, misma altura) o en vertical (1/a = 1/a1 + 1/a2, mismo ancho). Así cada imagen ocupa un
  * recuadro con SU proporción y las tiras quedan proporcionales y sin huecos (corrige el mosaico de 7 del CRM, que
- * estiraba los espacios). La primera es la grande en la esquina elegida; las demás forman una tira (1 o 2 filas) y
- * una columna (1 o 2 columnas) alrededor. Se prueban todos los repartos y gana el que mejor llena la hoja, con las
+ * estiraba los espacios). La primera es la grande en la esquina elegida; las demás forman una tira (1 a 3 filas) y
+ * una columna (1 a 3 columnas) alrededor. Se prueban todos los repartos y gana el que mejor llena la hoja, con las
  * pequeñas parejas entre sí y la grande destacada (≥ 1,8 × la mayor de las otras).
  */
 type Nodo = { i: number } | { d: 'h' | 'v'; a: Nodo; b: Nodo };
@@ -33,7 +33,8 @@ function candidatos(n: number, ars: number[]): Nodo[] {
   if (n === 1) return [P];
   for (let t = 0; t <= resto.length; t++) {
     const arriba = resto.slice(0, t), lado = resto.slice(t);
-    for (const fa of arriba.length > 3 ? [1, 2] : [1]) for (const cl of lado.length > 3 ? [1, 2] : [1]) {
+    const filasA = Array.from({ length: Math.min(3, arriba.length || 1) }, (_, i) => i + 1), colsL = Array.from({ length: Math.min(3, lado.length || 1) }, (_, i) => i + 1);
+    for (const fa of filasA) for (const cl of colsL) {
       const T = arriba.length ? bloque(arriba, ars, fa, 'h') : null, C = lado.length ? bloque(lado, ars, cl, 'v') : null;
       if (T && C) { out.push({ d: 'v', a: T, b: { d: 'h', a: P, b: C } }); out.push({ d: 'h', a: { d: 'v', a: T, b: P }, b: C }); }
       else if (T) out.push({ d: 'v', a: T, b: P });
@@ -56,7 +57,7 @@ export function rectsMosaico(ars: number[], caja: Rect, gap: number, cubrir: boo
     colocar(t, r, gap, ars, rects);
     const areas = rects.map((x) => x.w * x.h), otras = areas.slice(1), may = otras.length ? Math.max(...otras) : 0, men = otras.length ? Math.min(...otras) : 1;
     const desvio = Math.abs(Math.log(a / objetivo)), destaca = may ? areas[0]! / may : 9;
-    const p = -3 * desvio - (otras.length > 1 ? 0.7 * Math.log(may / Math.max(men, 1e-6)) : 0) - (destaca < 1.8 ? 2 * (1.8 - destaca) : 0) - (destaca > 10 ? Math.log(destaca / 10) : 0);
+    const p = -5 * desvio - (otras.length > 1 ? 0.35 * Math.log(may / Math.max(men, 1e-6)) : 0) - (destaca < 1.6 ? 100 + 2 * (1.6 - destaca) : 0) - (destaca > 10 ? Math.log(destaca / 10) : 0);
     if (!mejor || p > mejor.p) mejor = { p, rects };
   }
   const R = mejor!.rects;

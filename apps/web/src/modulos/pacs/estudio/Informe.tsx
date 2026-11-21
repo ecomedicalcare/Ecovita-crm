@@ -22,15 +22,3 @@ export function InformeResumen({ e, op }: { e: EstudioPacs; op: OpcionesPacs }) 
   );
 }
 
-/** Collages guardados y «Crear collage» (el editor llega en pacs-2b; mientras, se abre en el CRM). */
-export function Collages({ e, editable }: { e: EstudioPacs; editable: boolean }) {
-  const cols = e.archivos.filter((a) => a.es_collage);
-  return (
-    <section className="ck-card px-sec">
-      <h2 className="px-sec__t"><Icono n="layout-grid" /> {editable ? 'Collage de imágenes' : 'Collages guardados'}</h2>
-      <p className="ck-muted">Une varias imágenes en una lámina para imprimir o adjuntar al correo, con el membrete del centro.</p>
-      {cols.length > 0 && <p className="ck-hint"><Icono n="layout-grid" /> {cols.length} collage(s) guardado(s): se ven en el visor.</p>}
-      {editable && <BotonEnlace variante="soft" tamano="sm" icono="layout-grid" href={api.rutas.collageCrm(e.id)} target="_blank" rel="noopener">Crear collage</BotonEnlace>}
-    </section>
-  );
-}

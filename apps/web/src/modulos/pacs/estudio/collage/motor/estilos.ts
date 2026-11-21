@@ -62,7 +62,7 @@ export function disponer(e: Entrada): Disposicion {
       if (r.semilla && ids.length > 2) { const rnd = azar(r.semilla), resto = orden.slice(1); for (let i = resto.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [resto[i], resto[j]] = [resto[j]!, resto[i]!]; } orden.splice(1, resto.length, ...resto); }
       return { items: normal(ids, ars, rectsMosaico(orden.map((i) => ars[i]!), caja, gap, cubrir, r.esquina), cubrir, orden) };
     }
-    case 'marco': return { items: normal(ids, ars, rectsMarco(ars, caja, gap), true) };
+    case 'marco': return { items: normal(ids, ars, rectsMarco(ars, caja, gap), cubrir) };
     case 'pila': return pila(e);
     case 'contacto': return contacto(e, caja);
     default: return { items: normal(ids, ars, rectsCuadricula(ars, caja, gap, cubrir), cubrir) };

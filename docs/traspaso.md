@@ -136,7 +136,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **Cuenta principal → PACS** (rama `claude/exciting-johnson-vr4bsc`): ficha y rondas en `docs/modulos/pacs.md`
   (pacs-1 lista/nuevo/estados · pacs-2 visor e imágenes · pacs-3 informe, PDF y QR · pacs-4 envíos, retención e IA).
   **Migraciones de PACS: 040–049** (para no chocar con la otra cuenta).
-  - **pacs-1 hecho** (lista, historia, estadísticas, CSV, nuevo estudio, estados; ficha `docs/modulos/pacs.md`). **pacs-2a hecho** (visor `/pacs/:id`). Siguiente: **pacs-2b** (collage rehecho con los pedidos de Carlos en la ficha).
+  - **pacs-1 hecho** (lista, historia, estadísticas, CSV, nuevo estudio, estados; ficha `docs/modulos/pacs.md`). **pacs-2a hecho** (visor `/pacs/:id`). **pacs-2b hecho** (collage). Siguiente: **pacs-3** (informe, plantillas, PDF y QR); pacs-2c (layout libre) y pacs-4 (envíos con los pedidos de Carlos) después.
 - **Otra cuenta → Notas de evolución** (rama `claude/festive-hopper-80haki`). Migraciones 033–039.
 
 ## 7. ¿Graphify?

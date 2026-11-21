@@ -45,7 +45,7 @@ export function pintar(cv: HTMLCanvasElement, r: Receta, ids: number[], imgs: Im
   const { W, H } = dims(r, lado);
   cv.width = W; cv.height = H;
   const d = disposicion(r, ids, imgs, W, H, info, desde);
-  dibujar({ ctx: cv.getContext('2d')!, W, H, k: Math.max(W, H) / BASE, r, imgs, fuente, textos: textos(r, info, desde), cabecera: cabecera(r, info, ids.length) }, d, desde);
+  dibujar({ ctx: cv.getContext('2d')!, W, H, k: Math.max(W, H) / BASE, r, imgs, fuente, textos: textos(r, info, desde), cabecera: cabecera(r, info, d.items.length) }, d, desde);
   return d;
 }
 const cabecera = (r: Receta, info: Info, n: number): [string, string, string] =>
@@ -59,7 +59,7 @@ export async function exportar(r: Receta, ids: number[], imgs: Imgs, info: Info,
   const cv = document.createElement('canvas'), fuente = crearFuente(ids.length * 2 + 4);
   cv.width = W; cv.height = H;
   const d = disposicion(r, ids, imgs, W, H, info, desde);
-  dibujar({ ctx: cv.getContext('2d')!, W, H, k: Math.max(W, H) / BASE, r, imgs, fuente, textos: textos(r, info, desde), cabecera: cabecera(r, info, ids.length) }, d, desde);
+  dibujar({ ctx: cv.getContext('2d')!, W, H, k: Math.max(W, H) / BASE, r, imgs, fuente, textos: textos(r, info, desde), cabecera: cabecera(r, info, d.items.length) }, d, desde);
   const blob = await aArchivo(cv);
   fuente.vaciar(); cv.width = cv.height = 0;
   return { blob, W, H };
