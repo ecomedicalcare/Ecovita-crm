@@ -69,7 +69,9 @@ a {
     transition: color var(--transition-fast);
 }
 
-a:hover {
+/* Los botones del kit que son enlaces (ck-btn, ck-iconbtn, ck-chip) conservan su color al pasar el mouse: antes el texto
+   de «Ver informe» (primario) se volvía del mismo color del fondo en modo oscuro. */
+a:not(.ck-btn):not(.ck-iconbtn):not(.ck-chip):hover {
     color: var(--primary-dark);
 }
 
