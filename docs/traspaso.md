@@ -65,72 +65,56 @@ secretos + build. Debe pasar antes de cada commit.
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (20-nov-2026, noche)
+## 6. Dónde quedamos (21-nov-2026)
 
-### 6.1 Estado del código
-- **`main` (publicado) incluye hasta el PR #89** (lo de abajo ya está fusionado). Antes del #89: kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos,
-  Historia clínica, Agenda 1–4a + Lista + Cierre de caja, Tareas, Certificados, Recetas y Órdenes, Vademécum,
-  Médico-legales, Plantillas y Evaluación médica completa (evaluacion-1 a 4). Estado por módulo: `docs/modulos/README.md`.
-- **PR #89 (fusionado el 20-nov)** (https://github.com/ecomedicalcare/Ecovita-crm/pull/89). Contiene:
-  1. `8621411` **pacientes-5:** alta en 3 pasos (Empresa → Documento → Datos) con lectura **local** de cédula y pasaporte
-     (foto/PDF o cámara → recorte con aspecto fijo → MRZ / código de barras / OCR → verificar), «Leer documento» en el
-     formulario completo, cargo y área del trabajador (migración **029**) que la evaluación toma como puesto y departamento.
-  2. `682e5bc` **Ajustes de Carlos:** escaneo animado del documento (estilo Albarán · Moxen), «Registro rápido» en Nueva
-     evaluación con puente animado hasta el formulario, filtros Nota/Consentimiento de Evaluación, sello «VALIDADO» dentro
-     del recibo de cierre bajo el TOTAL (también impreso), barra de la Lista de la Agenda en dos filas + «Más filtros»,
-     método de pago en la Lista, canceladas/inasistencias tachadas al imprimir, copiar al portapapeles sin HTTPS
-     (`lib/portapapeles.ts`).
-  3. `4efce05` **empresas-1:** directorio con pulso, filtros, tarjetas, ficha, alta/edición, activar y papelera
-     (migración **030**). Ficha: `docs/modulos/empresas.md`.
-  4. `c703e6e` **Plan del Reporte de salud** (`docs/modulos/reporte_salud.md`).
-  5. Este traspaso.
-- `npm run verificar` pasa en la rama. Migraciones: van por la **030**.
-- **Calibración del lector con cédulas reales (21-nov, PR de esta sesión):** 6 fotos de Carlos (cédula nueva frente y
-  reverso, en foto y escaneo en papel; cédula anterior frente y reverso), usadas solo en local. Hallazgos y cambios:
-  la MRZ del reverso (nueva y anterior) trae la cédula partida según ICAO (número largo en los datos opcionales) y se lee
-  validada con el dígito de la JCE; la línea 2 se busca por su forma (el OCR mete o quita letras); basta con 2 líneas;
-  el nombre del reverso viene recortado («DAVID<ANT») y se completa con el frente; una fecha de la MRZ que no cuadra no
-  se llena. Frente: segunda pasada de OCR en «texto disperso» si faltan datos, etiquetas tolerantes («Apeilido»),
-  apellidos en 1 o 2 líneas, nombre sin etiqueta en la cédula anterior y nada de nombres tomados del reverso. El QR del
-  reverso trae un identificador interno de la JCE (no la cédula). Resultado: la cédula sale bien en las 6; el escaneo en
-  papel de baja resolución deja el nombre dudoso (mejor una foto nítida).
-- **El lector llena todo el formulario (21-nov, pedido de Carlos):** además de cédula, nombre, apellido, fecha y sexo,
-  ahora toma el tipo de sangre, el estado civil y la ocupación del frente y la dirección del reverso (dirección, sector y
-  municipio), y pone la nacionalidad según el sexo («Dominicano/Dominicana»; `lector-cedula-datos.ts`). Esos tres datos
-  clínicos viven en la historia clínica: el alta ahora los muestra y, si se llena alguno (no cuenta el estado civil solo) y
-  quien registra puede crear historias clínicas, se crea su expediente al registrar (`pacientes/hcAlta.ts`).
+### 6.1 Estado del código — `main` (publicado) = hasta el **PR #94** (`efe6dd6`)
+- Antes del #89: kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos, Historia clínica,
+  Agenda 1–4a + Lista + Cierre de caja, Tareas, Certificados, Recetas y Órdenes, Vademécum, Médico-legales, Plantillas y
+  Evaluación médica completa (evaluacion-1 a 4). Estado por módulo: `docs/modulos/README.md`.
+- **PR #89:** pacientes-5 (alta en 3 pasos con lectura **local** de cédula y pasaporte; cargo y área, migración **029**),
+  ajustes de Carlos (escaneo animado, «Registro rápido» en Nueva evaluación, sello «VALIDADO» dentro del recibo de cierre,
+  barra de la Lista de la Agenda, método de pago, tachado al imprimir, `lib/portapapeles.ts`), **empresas-1** (migración
+  **030**, `docs/modulos/empresas.md`) y el plan del Reporte de salud.
+- **PR #90:** lector **calibrado con las cédulas reales** de Carlos (nueva y anterior, frente y reverso; MRZ del reverso
+  con la cédula partida según ICAO y dígito de la JCE; segunda pasada de OCR; nombre del reverso completado con el frente).
+  El QR del reverso es un identificador interno de la JCE, no la cédula. Escaneo de baja resolución: nombre dudoso.
+- **PR #91:** el lector **llena todo el formulario** (sangre, estado civil, ocupación, dirección y nacionalidad según el
+  sexo, `lector-cedula-datos.ts`); si se llena un dato clínico y quien registra puede crear HC, se crea el expediente al
+  registrar (`pacientes/hcAlta.ts`).
+- **PR #92:** plan del Reporte de salud **aprobado por Carlos** (D1 sí, D2 sí, D3 = 5, D4 = las tres rondas en orden,
+  D5 = pesos 100/75/45/15) y **reporte-salud-1 hecho**: paridad completa en `/reporte-salud`, O1–O6, M3 (CIE-10), M4
+  (estudios pendientes completos), M12 («Ver datos» y colores Okabe-Ito), PDF carta en el navegador y Empresas ya abre el
+  reporte de Ecognia. Ficha: `docs/modulos/reporte_salud.md`.
+- **PR #93 y #94 (solo planes, no se construyen todavía):** Recepcionista IA por WhatsApp (`docs/plan-recepcionista-ia.md`)
+  y Eco «modo Jarvis», IA propia, local y autónoma (`docs/plan-eco-jarvis.md`); ambos van con Eco, al final.
+- Migraciones: van por la **030** (no hay nuevas desde el #89). `npm run verificar` en verde en `main`.
 
-### 6.2 Esperando a Carlos (no avanzar sin su respuesta)
-- **Reporte de salud:** aprobar el plan `docs/modulos/reporte_salud.md` — decisiones **D1–D5** y qué mejoras **M1–M14**
-  entran. Recomendado en el plan: D1 sí (solo finalizadas, una persona = su última evaluación), D2 sí (anonimizar a quien
-  no autorizó en el reporte a la empresa), D3 = 5 personas mínimo, D5 mantener pesos 100/75/45/15.
-- **Pasaporte para calibrar la lectura:** las cédulas ya están calibradas (21-nov, ver §6.1 «Calibración»); falta una
-  foto y un escaneo de la hoja de datos de un pasaporte. Usarlos **solo en local** (scratchpad), nunca en el repo; revisar
-  `ZONA_MRZ` en `apps/web/src/modulos/pacientes/lector/leer.ts` y probar con Playwright (botón «Leer documento» del
-  formulario de Nuevo paciente → subir la imagen → «Continuar»).
+### 6.2 Esperando a Carlos
+- **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
+  pasaporte. Usarlos **solo en local** (scratchpad), nunca en el repo; revisar `ZONA_MRZ` en
+  `apps/web/src/modulos/pacientes/lector/leer.ts` y probar con Playwright («Leer documento» → subir → «Continuar»).
 - **Revisión de diseño del kit:** en `06-ck-animaciones-goo.css` se corrigió que un `ck-select` dentro de un `ck-field`
   midiera 140 px de alto en celular (afecta a todos los formularios migrados): Carlos debe verlo (regla de lo ya migrado).
 
-### 6.3 Siguiente, en orden
-1. **reporte-salud-1** (cuando Carlos apruebe): paridad + optimizaciones O1–O6 + M3, M4, M12 según el plan. Ya está leído
-   todo el PHP; la lógica a portar está en `includes/reporte-salud-logica.php` del CRM y el resumen en el plan. Reglas en
-   `packages/shared/src/reporte-salud.ts`, cálculo en SQL (`apps/api/src/modulos/reporte-salud/`), PDF en el navegador con
-   el motor de Evaluación (`modulos/docmed/pdf/bytes.ts` · `htmlABytes`), gráficas con Chart.js (ya en la web). Firma del
-   médico: reutilizar `firmaMedico()` de `apps/api/src/modulos/evaluaciones/form.ts`. Al terminar, cambiar los enlaces
-   «Reporte de salud» de Empresas (hoy abren el CRM: `reporteCrm()` en `modulos/empresas/api.ts`) a la ruta nueva.
-2. **empresas-2:** «Enviar a la empresa» completo (plantillas `plantillas_correo_empresa`, adjuntar el PDF del Reporte de
-   salud), restaurar de la papelera cuando se migre la papelera general, subir el logo de la empresa.
-3. **reporte-salud-2 / 3** según lo que apruebe Carlos.
-4. **Después:** Notas de evolución, PACS, Finanzas rehecha (`docs/plan-modulos-nuevos.md`), Configuraciones, y al final
-   Eco IA y Communication Hub.
+### 6.3 Siguiente, en orden (regla: no se avanza de módulo hasta terminar el actual)
+1. **reporte-salud-2 junto con empresas-2** (Salud ocupacional queda completo): M10 «Enviar a la empresa» con el PDF del
+   reporte, plantillas de correo de empresa (`plantillas_correo_empresa` del CRM) y registro en «Correos enviados»; M1 modo
+   «Para la empresa» (anonimiza a quien no autorizó con `aut_*`, mínimo 5 personas por grupo); M2 umbrales y pesos
+   configurables (compartidos con Evaluación); M5 recomendaciones editables; M6 médico que firma (reutilizar
+   `firmaMedico()` de `apps/api/src/modulos/evaluaciones/form.ts`) con QR de verificación; M9 Excel con bitácora. De
+   empresas-2 además: restaurar de la papelera (cuando se migre la papelera general) y subir el logo de la empresa.
+2. **reporte-salud-3:** M7 tendencia por trimestre, M8 comparar empresas (solo interno), M11 prioritarios accionables
+   (tarea / agendar), M13 detalle de hábitos.
+3. **Después:** Notas de evolución, PACS, Finanzas rehecha (`docs/plan-modulos-nuevos.md`), Configuraciones, y al final
+   Eco IA (con Recepcionista y modo Jarvis) y Communication Hub.
 
-### 6.4 Cómo probar en local (lo que se usó en esta sesión)
+### 6.4 Cómo probar en local
 - PostgreSQL 16 local: `service postgresql start`; base `ecodev` (rol `eco`) con `sql/pg/001…030` aplicadas; usuario
-  `prueba` superadmin; empresas, pacientes y citas **ficticias**. `apps/api/.env.local` con `PG*`, `DB_NAME/DB_USER/
-  DB_PASSWORD` (el captcha del login los pide aunque se use PG), secretos JWT nuevos y `COOKIE_SECURE=false`.
-- **Ojo:** `npm run dev` de la web da error 500 de CSS («Double colon» en `index.css`, ya existía antes de esta rama). Para
-  probar: API con `npm run dev -w @ecovita/api` y la web con `npx vite build && npx vite preview --port 5173` (el preview
-  usa el mismo proxy `/api`). Pendiente investigar ese error (solo modo desarrollo; el build pasa).
+  `prueba` superadmin; empresas, pacientes, citas y evaluaciones **ficticias**. `apps/api/.env.local` con `PG*`,
+  `DB_NAME/DB_USER/DB_PASSWORD` (el captcha del login los pide aunque se use PG), secretos JWT nuevos y `COOKIE_SECURE=false`.
+- **Ojo:** `npm run dev` de la web da error 500 de CSS («Double colon» en `index.css`, ya existía). Para probar: API con
+  `npm run dev -w @ecovita/api` y la web con `npx vite build && npx vite preview --port 5173` (usa el mismo proxy `/api`).
+  Pendiente investigar ese error (solo modo desarrollo; el build pasa).
 - El motor OCR se copia solo a `apps/web/public/ocr/` en `predev`/`prebuild` (`tools/copiar-ocr.mjs`); no se sube al repo.
 
 ### 6.5 Pendientes abiertos
@@ -151,8 +135,7 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-_Nada en curso: reporte-salud-1 terminado (ver `docs/modulos/reporte_salud.md`). Siguiente: reporte-salud-2 junto con
-empresas-2 (enviar a la empresa, modo «Para la empresa» anonimizado, firma con QR, Excel), según el plan aprobado._
+_Nada en curso (21-nov-2026): `main` al día hasta el PR #94. Siguiente: reporte-salud-2 junto con empresas-2 (§6.3)._
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.
