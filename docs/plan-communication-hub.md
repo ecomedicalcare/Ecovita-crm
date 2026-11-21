@@ -76,7 +76,8 @@ Cerebro de todo el CRM, servicio independiente del frontend, con acceso controla
   programación, recurrentes, seguimiento de entregas, aperturas y clics cuando estén disponibles.
 - **B. WhatsApp** (WhatsApp Business Cloud API): individuales, campañas masivas autorizadas, plantillas oficiales,
   promociones, recordatorios y confirmaciones de citas, documentos disponibles, archivos seguros, historial y estados.
-  Respetar políticas y ventanas de mensajería.
+  Respetar políticas y ventanas de mensajería. La conversación entrante la atiende la **Recepcionista IA** de Eco
+  ([`plan-recepcionista-ia.md`](plan-recepcionista-ia.md)); el Hub guarda los mensajes, las plantillas y la bandeja de supervisión.
 - **C. SMS**: proveedores configurables, campañas, recordatorios, confirmaciones, notificaciones, control de costos, historial.
 - **D. Plantillas centralizadas**: email, WhatsApp, SMS, promociones, notificaciones, documentos, resultados, certificados;
   editor, vista previa, duplicar, editar, categorías, variables.
