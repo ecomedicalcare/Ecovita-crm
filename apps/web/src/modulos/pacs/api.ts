@@ -1,0 +1,48 @@
+import type { EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
+import { api } from '@/lib/api';
+import { invalidar } from '@/lib/consulta';
+import { urlCrm } from '@/lib/crm';
+
+/** PACS (pacs-actions.php → /api/pacs/:accion). Las claves de caché salen de aquí para que la lista, el pulso y la historia se refresquen juntos. */
+const B = '/api/pacs/';
+export const qs = (o: Record<string, string | number | boolean | null | undefined>) =>
+  new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v !== 0 && v !== false && v != null).map(([k, v]) => [k, v === true ? '1' : String(v)])).toString();
+const fq = (f: FiltrosPacs) => ({ ...f, tab: f.tab === 'todos' ? '' : f.tab });
+
+export const CLAVE_OPC = `${B}opciones`;
+export const opciones = () => api<OpcionesPacs>(CLAVE_OPC);
+/** El pulso cuenta las pestañas con los filtros (sin la pestaña ni la vista). */
+export const clavePulso = (f: FiltrosPacs) => `${B}pulso?${qs({ ...fq(f), tab: '', vista: '' })}`;
+export const pulso = (k: string) => api<PulsoPacs>(k);
+export const claveLista = (f: FiltrosPacs, page: number) => `${B}lista?${qs({ ...fq(f), page })}`;
+export const lista = (k: string) => api<PaginaPacs>(k);
+export const claveHistoria = (pid: number) => `${B}historia?paciente_id=${pid}`;
+export const historia = (k: string) => api<LineaPacs>(k, { cache: 'no-store' });
+export const claveEstudio = (id: number) => `${B}estudio?id=${id}`;
+export const estudio = (k: string) => api<EstudioPacs>(k, { cache: 'no-store' });
+export const CLAVE_STATS = `${B}estadisticas`;
+export const estadisticas = () => api<EstadisticasPacs>(CLAVE_STATS, { cache: 'no-store' });
+export const buscarPacientes = (q: string) => api<{ resultados: PacienteBuscaPacs[] }>(`${B}pacientes?${qs({ q })}`).then((r) => r.resultados);
+export const pacientePorId = (id: number) => api<{ resultados: PacienteBuscaPacs[] }>(`${B}pacientes?id=${id}`).then((r) => r.resultados[0] ?? null);
+/** Imagen del estudio (siempre por la API, con sesión). `mini` = miniatura sin bitácora. */
+export const urlArchivo = (id: number, modo: 'mini' | 'ver' | 'descargar' = 'ver') => `${B}archivo?id=${id}&modo=${modo}`;
+export const urlCsv = (f: FiltrosPacs, ids: number[] = []) => `${B}csv?${ids.length ? qs({ ids: ids.join(',') }) : qs({ ...fq(f), vista: '' })}`;
+
+export async function enviar<T = { ok: boolean; msg?: string }>(accion: string, datos: Record<string, unknown>): Promise<T> {
+  const r = await api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });
+  refrescar();
+  return r;
+}
+export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'estadisticas']) invalidar(`${B}${k}`); };
+
+/**
+ * Rutas de Ecognia y lo que todavía vive en el CRM mientras se migran las rondas siguientes:
+ * visor (pacs-2), informe y PDF (pacs-3), envío y ZIP (pacs-4). Se abren en otra pestaña.
+ */
+export const rutas = {
+  lista: '/pacs', nuevo: (pid?: number) => `/pacs/nuevo${pid ? `?paciente_id=${pid}` : ''}`,
+  ver: (id: number) => urlCrm(`pacs.php?modo=ver&id=${id}`)!, informe: (id: number) => urlCrm(`pacs.php?modo=informe&id=${id}`)!,
+  pdf: (id: number, bajar = false) => urlCrm(`pacs-pdf.php?estudio_id=${id}${bajar ? '&download=1' : ''}`)!,
+  plantillas: urlCrm('pacs-plantillas-admin.php')!, papelera: urlCrm('papelera.php')!,
+};
+export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');

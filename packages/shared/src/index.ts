@@ -46,3 +46,4 @@ export * from './reporte-salud-cfg.js';
 export * from './reporte-salud-empresa.js';
 export * from './reporte-salud-habitos.js';
 export * from './reporte-salud-analisis.js';
+export * from './pacs/index.js';

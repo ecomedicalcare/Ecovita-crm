@@ -1,7 +1,7 @@
 import { ej, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
-import { ahoraRd } from './comun';
+import { numeroEstudio } from '../pacs/estudio/numero';
 
 /**
  * Estudios PACS automáticos desde una cita (pacsAutoCrearEstudiosDesdeCita de api-agenda.php): por cada estudio de la
@@ -22,13 +22,10 @@ export async function pacsDesdeCita(citaId: number, pacienteId: number, uid: num
     for (const l of lineas) {
       if (!MODALIDADES.includes(l.modalidad)) continue;
       const numero = await tx(async (c) => {
-        const prefijo = `${l.modalidad}-${ahoraRd().slice(0, 4)}-`;
-        await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_numero_${prefijo}` }, c);
+        await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_cita_${citaId}_${l.item_id}` }, c);
         const ya = await uno('SELECT 1 FROM pacs.estudios WHERE cita_id = :c AND item_id = :i AND deleted_at IS NULL LIMIT 1', { c: citaId, i: l.item_id }, c);
         if (ya) return null;
-        const n = Number((await uno<{ n: number }>(`SELECT coalesce(max(nullif(regexp_replace(split_part(numero_estudio, '-', 3), '\\D', '', 'g'), '')::bigint), 0) + 1 AS n
-            FROM pacs.estudios WHERE numero_estudio LIKE :p`, { p: `${prefijo}%` }, c))?.n ?? 1);
-        const num = `${prefijo}${String(n).padStart(6, '0')}`;
+        const num = await numeroEstudio(l.modalidad, c);
         await ej(`INSERT INTO pacs.estudios (numero_estudio, paciente_id, cita_id, item_id, medico_solicitante_texto, modalidad, tipo_estudio, region_anatomica,
             indicacion_clinica, urgente, estado, prioridad, fecha_solicitud, equipo_utilizado, notas_tecnico, creado_por, creado_en, actualizado_en)
           VALUES (:num, :pac, :c, :i, '', :mod, :tipo, '', '', false, 'solicitado', 'normal', now(), '', '', :u, now(), now())`,
