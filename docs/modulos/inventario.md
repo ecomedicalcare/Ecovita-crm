@@ -86,7 +86,8 @@ flowchart LR
 |---|---|---|---|
 | M1 | **Lotes y vencimientos** por lote, FEFO en las salidas, alerta por lote | — | 2 |
 | M2 | **Orden de compra**: desde «Por reponer» o a mano (proveedor, líneas con cantidad sugerida y costo), PDF, estados borrador → enviada → recibida parcial/total → cancelada; **recibir** crea la entrada con lote, vencimiento y costo. Se guarda en el esquema `compras` para que el módulo Compras de Finanzas (factura de proveedor, 606, cuentas por pagar) la reutilice | Finanzas › Compras | 3 |
-| M3 | **Consumo por estudio**: cada estudio (Ítems) tiene su lista de insumos; al **completar la cita** se descuentan (FEFO), al reabrir o cancelar se reponen. La Agenda avisa si falta stock para los estudios del día | Agenda e Ítems | 4 |
+| M3 | **Consumo por estudio**: en **Inventario** se define la lista de insumos de cada estudio (el servicio de Ítems); al **completar la cita** se descuentan (FEFO), al reabrir o cancelar se reponen. La Agenda avisa si falta stock para los estudios del día | Agenda | 4 |
+| M10 | **Artículo vendible**: un artículo del inventario puede enlazarse con un **producto** de Ítems (Productos y servicios) para cuando el centro venda insumos o aparatos médicos; al facturarlo, sale del inventario | Ítems › Productos, Facturación | futuro (con Facturación) |
 | M4 | **Almacenes** (central, consultorios, áreas) y **transferencias** entre ellos | — | 2 |
 | M5 | **Proveedores** del catálogo de Contactos (no texto libre) | Finanzas › Contactos | 3 |
 | M6 | Costo promedio correcto (E4, E12) y valor que alimenta la **Contabilidad** (consumo y ajustes) cuando se migre | Contabilidad | 2 / Finanzas |
@@ -109,7 +110,8 @@ flowchart LR
   *(recomendado: sí, con esos)*
 - **I3.** ¿**Orden de compra** dentro de Inventario ahora (esquema `compras`), que luego completa el módulo Compras de
   Finanzas? *(recomendado: sí)*
-- **I4.** ¿**Consumo automático** al completar la cita según los insumos de cada estudio (M3)? ¿Quién define la lista de
-  insumos por estudio: Ítems (recomendado) o Inventario? *(recomendado: sí, en Ítems)*
+- **I4.** ✅ **Decidido por Carlos (21-nov-2026):** consumo automático al completar la cita; la lista de insumos de cada
+  estudio se define **en Inventario**. Ítems es el módulo de **Productos y servicios**: los servicios son los estudios y los
+  productos (a futuro) lo que el centro venda —insumos, aparatos médicos…—, conectados con Inventario médico (M10).
 - **I5.** ¿Prohibir **stock negativo** y eliminar artículos con existencias (E5)? *(recomendado: sí)*
 - **I6.** ¿El orden de rondas 1 → 4 está bien? *(recomendado: sí)*
