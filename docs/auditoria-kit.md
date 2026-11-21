@@ -34,6 +34,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | medicos | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 91% |
 | notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | 82% |
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
+| pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
 | plantillas | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
 | reporte-salud | — | ✓ | ⚠ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
@@ -207,6 +208,21 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 13
 - ✓ **Íconos**: 150 Icono · 2 <svg> propios
 - ✓ **Oscuro**: 461 variables del kit · 42 reglas de oscuro
+
+### pacs — 100%
+
+- ✓ **Pestañas**: 1 PestanasGoo
+- ✓ **Botones**: 74 del kit · 43 <button> propios
+- ✓ **Listas**: 5 listas del kit
+- ✓ **Paginación**: 1 Paginacion
+- ✓ **Modales**: 41 usos
+- ✓ **Apilado**: 3 página(s)
+- ✓ **Scroll**: 3 hoja(s) con scroll cuidado
+- ✓ **Colores**: 65 usos del acento · 49 colores fijos en TSX
+- ✓ **Responsive**: 1 @container · 26 @media
+- ✓ **Estados**: 44
+- ✓ **Íconos**: 138 Icono · 1 <svg> propios
+- ✓ **Oscuro**: 205 variables del kit · 9 reglas de oscuro
 
 ### perfil — 90%
 

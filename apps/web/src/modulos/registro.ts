@@ -9,6 +9,7 @@ import * as dm from './docmed/api';
 import * as vd from './vademecum/api';
 import * as ct from './certificados/api';
 import * as ev from './evaluaciones/api';
+import * as pacs from './pacs/api';
 import * as ml from './medicolegal/api';
 import * as pl from './plantillas/api';
 import * as emp from './empresas/api';
@@ -149,6 +150,9 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
   },
   // Formulario de la evaluación (evaluacion-medica.php): nueva (?paciente_id), ver y editar
+  { clave: 'pacs', ruta: '/pacs/nuevo', permiso: 'puede_crear_pacs', Pagina: cargar(() => import('./pacs/nuevo/PaginaNuevo'), 'default') },
+  { clave: 'pacs', ruta: '/pacs/:id', permiso: 'puede_ver_pacs', Pagina: cargar(() => import('./pacs/estudio/PaginaEstudio'), 'default') },
+  { clave: 'pacs', ruta: '/pacs', permiso: 'puede_ver_pacs', datos: () => precargar(pacs.CLAVE_OPC, pacs.opciones), Pagina: cargar(() => import('./pacs/lista/PaginaPacs'), 'default') },
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id', permiso: 'puede_ver_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id/editar', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
@@ -290,8 +294,3 @@ export const MODULOS: Modulo[] = [
   },
 ];
 
-/** Precarga de datos del módulo al que lleva una ruta (si lo declara). La pantalla ya está descargada (precargarModulos). */
-export function precargarDatos(pathname: string) {
-  const limpia = pathname.replace(/\/+$/, '') || '/';
-  MODULOS.find((m) => m.ruta === limpia)?.datos?.();
-}

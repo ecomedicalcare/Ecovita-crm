@@ -1,0 +1,139 @@
+# PACS · Imágenes médicas (`pacs`)
+
+> Tomado por la cuenta principal (21-nov-2026) mientras la otra cuenta hace Notas de evolución. Se migra en 4 rondas;
+> no se pasa al siguiente módulo hasta cerrar las 4 (regla de Carlos).
+
+## Origen en el CRM PHP
+- **Sección en MAPA-CRM.md:** `pacs` (18 archivos, 44 acciones, ~17 000 líneas).
+- **Archivos:** `pacs.php` (lista · nuevo · ver · informe), `pacs-actions.php`, `pacs-pdf.php`, `pacs-visor.php`,
+  `pacs-plantillas-admin.php`, `pacs-ai.php`, `verificar-pacs.php`, `cron-recordatorios-pacs.php`,
+  `includes/pacs-helpers.php`, `includes/pacs-ai-helpers.php`, `includes/eco/datos-pacs.php`; JS `pacs.js`, `pacs-vista.js`,
+  `pacs-collage-capa.js`, `pacs-plantillas.js`, `pacs-quill-shared.js`; CSS `pacs.css`, `pacs-visor.css`, `pacs-plantilla.css`, `pacs-ai.css`.
+- **Tablas (PG, esquema `pacs`, migración 012):** `estudios`, `archivos`, `informes`, `informes_versiones`, `entregas`,
+  `plantillas_informe`, `plantillas_categorias`, `tipo_categoria`, `ia_mensajes`.
+- **Permisos:** `puede_ver_pacs`, `puede_crear_pacs`, `puede_editar_pacs`, `puede_informar_pacs`, `puede_eliminar_pacs`,
+  `puede_configurar_sistema` (retención e IA).
+
+## Rondas
+| Ronda | Contenido |
+|---|---|
+| **pacs-1** | Lista (pulso, pestañas por estado, filtros, por paciente / por estudio, selección, menú de fila, historia de imágenes), estadísticas, CSV, nuevo estudio (alta rápida de paciente), flujo de estados, cancelar, reabrir, eliminar a la papelera |
+| **pacs-2a** | Ver estudio: subir y eliminar imágenes (archivos privados), visor (zoom, 1:1, brillo/contraste, invertir, medir, comparar, pantalla completa), referencia con autoguardado, control del estudio, actividad, visor en otra ventana |
+| **pacs-2b** | Editor de collage rehecho (estilos, formatos, encuadre por imagen, intercambio, vista previa = lámina, calidad nativa, impresión) con las correcciones pedidas por Carlos (abajo) |
+| **pacs-2c** | Layout libre del CRM (mover y redimensionar a mano, guías, alinear, distribuir, deshacer) |
+| **pacs-3** | Informe: editor con cuadros, plantillas rápidas y «guardar como plantilla», borrador con autoguardado, firmar, re-editar, versiones firmadas, vista previa, PDF igual al mPDF, QR y verificación pública; administrador de plantillas y categorías |
+| **pacs-4** | Enviar informe (correo y WhatsApp), envío en lote, entregas, ZIP, retención/purga, IA (sugerir, chat, configuración, límite diario), recordatorios programados, herramientas de Eco |
+
+## Lista de paridad
+
+### pacs-1 · Lista, nuevo estudio y estados — ✅ hecho (21-nov-2026)
+- [x] Encabezado: título, «Nuevo estudio», menú ⋯ (Estadísticas, Plantillas de informe → CRM hasta pacs-3, CSV del filtro, Actualizar). El contador de IA va en pacs-4
+- [x] Pulso: hoy (urgentes, por informar, urgentes activos, sin radiólogo), mini semana, mes vs. anterior, horas solicitud → firma, 30 días por modalidad, flujo de trabajo, vigencia de informes, radiólogos (90 días); cada cifra filtra
+- [x] Pestañas por estado con conteo (`PestanasGoo`, aviso en «Completado» si hay por informar)
+- [x] Filtros en la URL: búsqueda («/»), modalidad en fichas, radiólogo, vigencia, desde/hasta, solo urgentes; fichas de lo aplicado y «Limpiar todo»
+- [x] «Por paciente | Por estudio» (`Alternar`): URL › lo último de la persona › `pacs_lista_vista`
+- [x] Tabla del kit (`.ck-filas`): paciente con la cinta del historial, estudio con «Anterior: …», solicitado, realizado por (y quién firmó si fue otro), informe con anillo de vigencia, estado y etiquetas; paginación del kit
+- [x] Selección que se conserva al paginar: PDF (uno), CSV y eliminar. ZIP y «Enviar» van en pacs-4
+- [x] Menú ⋯ de la fila: vista rápida, historial, visor, nuevo estudio para el paciente, informe, PDF, descargar, cancelar, reabrir, eliminar
+- [x] Vista rápida (panel) e «Historia de imágenes» (panel: cifras, franja de tiempo, fichas por modalidad, estudio elegido, línea por año, 12 + «ver más», cancelados aparte, casillas de selección, ↑/↓/Enter); `?historia=&est=` la abre
+- [x] Estadísticas (modal): totales, por estado, por modalidad, tendencia 6 meses, por radiólogo
+- [x] CSV con BOM y celdas seguras, a la bitácora
+- [x] Nuevo estudio `/pacs/nuevo[?paciente_id=]`: paciente (buscador + alta rápida con el asistente de Pacientes), estudio (modalidad en fichas, catálogo de Ítems o respaldo, «Otro (escribir)», región, solicitante, radiólogo, equipo, indicación), prioridad (urgente/STAT marcan urgente) y vigencia de imágenes; resumen en vivo; barra flotante; aviso de urgente por correo
+- [x] Cancelar (con motivo opcional), reabrir, eliminar a la papelera (`deleted_at`); avanzar estado (`/api/pacs/estado`) para el visor de pacs-2
+- [x] Acciones (`/api/pacs/:accion`): `opciones`, `lista`, `pulso`, `estadisticas`, `historia`, `estudio`, `previos`, `actividad`, `pacientes`, `archivo`, `csv`, `crear`, `estado`, `cancelar`, `reabrir`, `eliminar`
+- Visor, informe y PDF abren el CRM en otra pestaña hasta pacs-2/3 (se reemplazan allí).
+
+### Pedidos de Carlos (21-nov-2026) — obligatorios
+- [x] **Collage · calidad nativa** (pacs-2b): la lámina se arma a la resolución real de las imágenes (sin remuestrear a 200/300 ppp, que las pixelaba); la opción por defecto es «Nativa», con tope de memoria del navegador.
+- [x] **Collage · mosaico** (pacs-2b): con 7 imágenes (3 arriba + 3 a la derecha, y en todas las esquinas) las tiras deben ser proporcionales; se rehace el cálculo.
+- [x] **Collage · cuadrícula de 6** (pacs-2b): la hoja horizontal se respeta (hoy siempre sale vertical).
+- [x] **Collage · cuadrícula de 12** (pacs-2b) para hojas grandes (8.5 × 13 en adelante).
+- [ ] **Enviar · correo del paciente** (pacs-4): el correo del paciente viene precargado (el CRM no lo traía).
+- [ ] **Enviar · estudios del mismo día** (pacs-4): acción para mandar juntos todos los estudios recientes del paciente hechos el mismo día, con sus collages.
+
+### Diseño del collage nuevo (pacs-2b), inspirado en el Picture Collage de Picasa
+Estilos de Picasa como referencia de funciones: Pila de imágenes, Mosaico, Marco de mosaico, Cuadrícula y Hoja de contacto,
+con formato de página, espaciado, fondo y borde. Motor rehecho:
+- **Mosaico = árbol de cortes (guillotina binaria)**: cada imagen es una hoja del árbol; dos ramas se unen en horizontal
+  (`a = a1 + a2`) o en vertical (`1/a = 1/a1 + 1/a2`), y se busca el árbol cuya proporción total se acerque más a la de la hoja.
+  Así todas las tiras quedan proporcionales y llenan la hoja sin huecos (corrige el mosaico de 7). La «grande» de Picasa
+  es la hoja con más área. Ver [diorama](https://github.com/mendrik/diorama) y el artículo de diseño adaptativo
+  ([core.ac.uk](https://core.ac.uk/works/16984341)).
+- **Cuadrícula**: filas por partición lineal óptima (justificada); respeta la orientación elegida (corrige la de 6) y admite
+  12 imágenes en hojas grandes.
+- **Calidad**: la lámina se dibuja a la resolución nativa de las imágenes (escala = la que conserva los píxeles reales de la
+  imagen más detallada, con tope seguro de lienzo), suavizado de alta calidad y reducción por pasos; nunca se agranda una imagen.
+- **Vista previa = misma geometría que la exportación** (la vista es la lámina final reducida), para que lo que se ve sea lo que
+  se guarda e imprime.
+
+### pacs-2a · Ver estudio — ✅ hecho (21-nov-2026) · `/pacs/:id`
+- [x] Encabezado: modalidad, número, tipo, paciente (abre su Historia de imágenes), estado, urgente, informe y vigencia; Informe y PDF (CRM hasta pacs-3), Reabrir, menú ⋯ (historia, nuevo estudio, PDF, cancelar, eliminar)
+- [x] Flujo solicitado → entregado con fechas y «Marcar» en los pasos siguientes; cancelado lo detiene
+- [x] Visor: acercar, alejar, ajustar (0), 1:1 (1), restablecer, invertir, medir (píxeles de la imagen original), comparar (modal o `?cmp=`), abrir el original, eliminar, pantalla completa; brillo, contraste y zoom; ← →; rueda, pellizco, doble clic y arrastre; miniaturas; nota o nombre · peso · medidas
+- [x] Cargar imágenes: arrastrar o elegir varias (JPG, PNG, GIF, WEBP, PDF; 25 MB c/u), progreso real por archivo, cancelar, reintento si se corta, dos a la vez; la primera pasa el estudio a «En proceso»
+- [x] Referencia con autoguardado (1,2 s o al salir), estado visible, aviso al salir sin guardar; bloqueada con informe firmado, cancelado o entregado
+- [x] Control del estudio (6 puntos, anillo, peso, collages, vencimiento) y Datos del estudio en vivo; Actividad (firmas y entregas)
+- [x] Acciones: `subir` (multipart), `eliminar_imagen`, `referencia`, `archivo` (visor sin bitácora; abrir/descargar con bitácora)
+- Collage: «Crear collage» abre el CRM hasta pacs-2b; los collages guardados se ven en el visor.
+
+### pacs-2b · Collage — ✅ hecho (21-nov-2026)
+- [x] Editor en el visor: elegir imágenes (todas o una a una), ordenar (arrastrar o ← →), estilos Cuadrícula, Mosaico, Marco de mosaico, Pila y Hoja de contacto
+- [x] Hoja: Carta, A4, A5, Legal, Oficio, **Tabloide (nuevo)**, 10×15, 13×18, 20×25, Cuadrado y Personalizado (mm); horizontal o vertical (respetada siempre); capacidad por hoja según su tamaño (12 en Carta, 14 en Oficio, 16 en Legal, 20 en Tabloide en cuadrícula); páginas
+- [x] Espacios, margen, borde con color, esquinas, sombra, fondo (blanco, negro, gris, color, sin fondo), completas o rellenar, numerar, mezclar, esquina de la grande, opciones de la hoja de contacto
+- [x] Por imagen (sin tocar el archivo): girar 90°, encuadre (acercar/alejar y mover), brillo, contraste, invertir, hacerla principal, reemplazar, quitar; arrastrar una sobre otra las intercambia; en la Pila, la trae al frente
+- [x] Calidad: Nativa (por defecto), 300 o 200 ppp; vista previa nítida (densidad de la pantalla) y con la misma geometría que la lámina
+- [x] Guardar (cada página es un collage; al editar se reemplaza y la versión anterior va a la papelera), reabrir para editar con su receta (v1/v2 del CRM incluidas), imprimir (solo la imagen en su hoja), eliminar
+- Acciones: `collage` (multipart, PNG/JPG hasta 60 MB) y `receta`
+
+### pacs-3 · Informe
+- [ ] `guardar_informe` (borrador / final, versión), `reabrir_informe`, `get_historial_versiones`, `get_plantillas`
+- [ ] PDF (`pacs-pdf.php`): membrete, firma y sello (`pacs_pdf_firma`, `pacs_pdf_sello_mm`, `pacs_pdf_sello_tipo`), QR
+- [ ] Verificación pública (`verificar-pacs.php`) con límite de intentos y documento enmascarado
+- [ ] Plantillas: `guardar_plantilla`, `eliminar_plantilla`, `reactivar_plantilla`, `enviar_plantilla_papelera`, `reordenar_plantillas`, `get_lista_plantillas`, `clasificar_estudio`, categorías (crear, renombrar, eliminar)
+
+### pacs-4 · Envíos, retención e IA
+- [ ] `enviar_informe`, `enviar_informe_lote` (correo con PDF, plantilla `pacs_informe_email_*`), WhatsApp, `generar_zip_pacs`
+- [ ] Retención: `purga_vista_previa`, `purga_ejecutar`, `purga_auto` (claves `pacs_purga_*`)
+- [ ] IA: sugerir borrador, chat, `listar_modelos_ia`, `verificar_ia`, `guardar_config_ia`, límite diario
+- [ ] Recordatorios (`cron-recordatorios-pacs.php`) y herramientas de Eco (`datos-pacs.php`)
+
+### Diseño
+- [ ] Celular · [ ] Tablet · [ ] Escritorio · [ ] Claro · [ ] Oscuro
+
+## Diseño normalizado al kit
+Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, modales y paneles del kit; acento del módulo.
+
+## Errores del CRM corregidos (pedido de Carlos: analizar y corregir, no replicar)
+- **Reabrir** volvía a «completado» todo estudio sin informe, aunque nunca tuvo imágenes: ahora vuelve a informado / completado / solicitado según lo que tiene.
+- **Número del estudio**: podía repetirse con dos personas a la vez; ahora se reserva con candado (`estudio/numero.ts`, también para los de la Agenda).
+- **Búsqueda** armada con el texto en el SQL: ahora con parámetros, sin tildes ni mayúsculas, y encuentra por pasaporte.
+- **Informes vencidos** en Estadísticas y CSV usaban 6 meses fijos: ahora `pacs_vigencia_meses`.
+- **CSV** mostraba el estado interno (`en_proceso`) y el del informe (`final`): ahora sus nombres.
+- **Crear** no comprobaba que el radiólogo existiera y estuviera activo; y «urgente» dependía de la pantalla: ahora prioridad urgente/STAT lo marca en el servidor.
+- **Aviso de urgente**: el HTML del correo no escapaba el nombre del paciente ni el tipo.
+- **Cancelar** no guardaba el motivo: ahora queda en observaciones y en la bitácora.
+- **Lista móvil**: el flujo de trabajo y las fichas de modalidad se salían de la pantalla.
+- **Eliminar imagen** borraba el archivo del disco sin vuelta atrás: ahora queda en la papelera (`deleted_at`).
+- **Subidas a la vez**: el conteo de imágenes y el orden podían pisarse; ahora con candado por estudio.
+- **Imágenes de un estudio cancelado**: el visor ofrecía eliminar; ahora no se cambian hasta reabrirlo.
+- **Medidas de la imagen** (ancho × alto) se leen de la cabecera al subir, también para GIF y WEBP.
+- **Collage pixelado**: el CRM armaba la lámina a 200/300 ppp y, si el PNG pasaba de ~7 MB (límite viejo del PHP), bajaba
+  la resolución hasta la de la vista previa. Ahora: calidad nativa, reducción por pasos, envío como archivo (hasta 60 MB; si
+  el PNG pasa de 55 MB, JPG al 95 %, nunca menos resolución). Probado: rejilla de 2 px de una imagen de 3000 px, nítida.
+- **Mosaico desproporcionado** (7 imágenes, todas las esquinas): estiraba los espacios para llenar la tira. Ahora árbol de cortes.
+- **Cuadrícula de 6 en horizontal** salía 2 × 3: ahora columnas ≥ filas en horizontal (y al revés en vertical).
+- **Marco de mosaico** recortaba siempre la principal: ahora respeta «Completas».
+
+## Diferencias aceptadas
+- Eliminar marca `deleted_at` (regla del proyecto) en vez de copiar a `papelera_pacs`; se restaura desde Papelera (módulo propio).
+- Las miniaturas salen por la API con sesión; las imágenes que siguen en el CRM se verán aquí tras la copia de archivos (`docs/pendientes-produccion.md`).
+
+## Notas para soporte
+- **Estructura** (una subcarpeta por sección, ≤ 300 líneas por archivo):
+  - Shared `packages/shared/src/pacs/` (catalogo.ts: modalidades, estados, prioridades, vigencias; tipos.ts).
+  - API `apps/api/src/modulos/pacs/`: `comun.ts` (permisos, bitácora, vigencia), `acciones.ts` (registro GET/POST que despacha la ruta
+    `app/api/pacs/[accion]/route.ts`), `catalogos.ts`, `lista/` (filtros, filas, lista, pulso, estadísticas, csv, historia),
+    `estudio/` (leer, crear, numero, urgente, estados), `imagenes/` (ver). Las rondas siguientes agregan `imagenes/`, `informe/`,
+    `plantillas/`, `envios/`, `retencion/`, `ia/` y sus acciones en `acciones.ts`.
+  - Web `apps/web/src/modulos/pacs/`: `api.ts`, `acciones.ts`, `comun/piezas.tsx`, `lista/`, `historia/`, `nuevo/`, CSS por sección.
+- Migraciones reservadas para PACS: 040–049 (pacs-1 no necesitó ninguna).

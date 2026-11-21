@@ -10,16 +10,17 @@ import { HttpError } from './http';
  * el contenido (firma de bytes), no por el nombre ni por lo que dice el navegador.
  */
 export const MAX_BYTES = 15 * 1024 * 1024;
-export const TIPOS: Record<string, string> = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
+export const TIPOS: Record<string, string> = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
 
 export const carpetaArchivos = () => path.resolve(env().ARCHIVOS_DIR || path.join(process.cwd(), 'archivos-privados'));
 
-/** pdf | png | jpg | webp según los primeros bytes; null si no es ninguno. */
+/** pdf | png | jpg | webp | gif según los primeros bytes; null si no es ninguno. */
 export function tipoReal(b: Buffer): keyof typeof TIPOS | null {
   if (b.subarray(0, 5).toString('latin1') === '%PDF-') return 'pdf';
   if (b[0] === 0x89 && b.subarray(1, 4).toString('latin1') === 'PNG') return 'png';
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
   if (b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP') return 'webp';
+  if (/^GIF8[79]a$/.test(b.subarray(0, 6).toString('latin1'))) return 'gif';
   return null;
 }
 
@@ -31,11 +32,15 @@ function absoluta(rel: string): string {
 }
 
 /** Guarda en <carpeta>/<sub>/<aaaa-mm>/<uuid>.<ext> y devuelve la ruta relativa (la que va a la base). */
-export async function guardarArchivo(sub: string, b: Buffer): Promise<{ ruta: string; ext: string; mime: string }> {
+export interface OpcionesGuardar { maxBytes?: number; aceptar?: (keyof typeof TIPOS)[] }
+const ACEPTAR0: (keyof typeof TIPOS)[] = ['pdf', 'png', 'jpg', 'webp'];
+const NOMBRE: Record<string, string> = { pdf: 'PDF', png: 'PNG', jpg: 'JPG', webp: 'WEBP', gif: 'GIF' };
+export async function guardarArchivo(sub: string, b: Buffer, o: OpcionesGuardar = {}): Promise<{ ruta: string; ext: string; mime: string }> {
+  const max = o.maxBytes ?? MAX_BYTES, aceptar = o.aceptar ?? ACEPTAR0;
   if (!/^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/.test(sub)) throw new HttpError(400, 'Carpeta no válida.', 'archivo');
-  if (b.length > MAX_BYTES) throw new HttpError(413, 'El archivo pasa de 15 MB.', 'archivo');
+  if (b.length > max) throw new HttpError(413, `El archivo pasa de ${Math.round(max / 1048576)} MB.`, 'archivo');
   const ext = tipoReal(b);
-  if (!ext) throw new HttpError(415, 'Solo se aceptan PDF o imágenes (PNG, JPG, WEBP).', 'archivo');
+  if (!ext || !aceptar.includes(ext)) throw new HttpError(415, `Solo se aceptan ${aceptar.map((x) => NOMBRE[x]).join(', ')}.`, 'archivo');
   const mes = new Date().toISOString().slice(0, 7);
   const rel = `${sub}/${mes}/${randomUUID()}.${ext}`;
   const abs = absoluta(rel);
