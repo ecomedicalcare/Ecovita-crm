@@ -1,5 +1,6 @@
 import { buscarFechas, distancia, marcar, nombrePropio, revisarLectura, type LecturaDoc } from './lector-documento.js';
 import { cedulaValida } from './pacientes-form.js';
+import { direccionCedula, estadoCivilCedula, ocupacionCedula, sangreCedula } from './lector-cedula-datos.js';
 
 /**
  * Cédula dominicana (JCE). Dos caminos: el código de barras del reverso (lectura exacta, si lo trae; *formato por
@@ -122,6 +123,12 @@ export function leerTextoCedula(texto: string, textoNumero = '', hoy = new Date(
   const sx = ls.join(' ').match(/\bSEXO\s*[:.]?\s*([MF])\b/) ?? ls.join(' ').match(/(?:^|\s)([MF])(?=\s+(?:[ABO]{1,2}[+-]|SOLTER|CASAD|UNION))/);
   if (sx) l.datos.sexo = sx[1]!; else marcar(l, 'sexo');
   l.datos.nacionalidad = 'Dominicana';
+  // El resto del formulario (lo que traiga): sangre, estado civil y ocupación del frente; dirección del reverso
+  const todo = ls.join('\n');
+  const extra = { tipoSangre: sangreCedula(todo), estadoCivil: estadoCivilCedula(todo), ocupacion: ocupacionCedula(ls, l.datos.sexo), direccion: direccionCedula(ls) };
+  for (const [k, v] of Object.entries(extra) as [keyof typeof extra, string][]) if (v) l.datos[k] = v;
+  // Dirección incompleta (sin sector o municipio: el OCR perdió parte del reverso): a verificar; gana otra lectura completa
+  if (extra.direccion && extra.direccion.split(', ').length < 3) marcar(l, 'direccion', 'La dirección del reverso salió incompleta: complétala.');
   return revisarLectura(l, hoy);
 }
 

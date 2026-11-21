@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
-import { NACIONALIDADES, cedulaValida, type CampoLeido, type LecturaDoc } from '@ecovita/shared';
+import { ESTADOS_CIVILES, NACIONALIDADES, TIPOS_SANGRE, cedulaValida, type CampoLeido, type LecturaDoc } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { mascaraCedula, mascaraTel, type Form } from '../util';
 
 /**
  * Paso «Datos» (verificar): lo leído del documento llega prellenado y lo dudoso se resalta hasta que la persona lo toca.
- * Cédula, sexo, nombre, apellido, nacimiento, nacionalidad, teléfono, correo, cargo y área (si viene por una empresa) y
- * dirección. Siempre lo confirma una persona.
+ * Cédula, sexo, nombre, apellido, nacimiento, nacionalidad, teléfono, correo, cargo y área (si viene por una empresa),
+ * dirección, tipo de sangre, estado civil y ocupación (estos tres se guardan en su historia clínica, que se crea al
+ * registrar si se llena alguno). Siempre lo confirma una persona.
  */
 interface Props {
   f: Form;
@@ -34,6 +35,12 @@ export function PasoDatos({ f, poner, lectura, dudosos, conEmpresa, aviso }: Pro
     );
   };
   const ok = f.docTipo === 'cedula' ? cedulaValida(f.cedula) : null;
+  const lista = (k: 'tipoSangre' | 'estadoCivil', label: string, ops: [string, string][]) => (
+    <label className={`ck-field${duda(k) ? ' is-dudoso' : ''}`}>
+      <span className="ck-label">{label}{duda(k) && <span className="alta-dudoso"><Icono n="triangle-alert" /> Verifica</span>}</span>
+      <select className="ck-select" value={f[k]} onChange={(e) => poner(k, e.target.value as never)}>{ops.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+    </label>
+  );
   return (
     <div className={`alta-datos ck-apilado${lectura ? ' is-llega' : ''}`}>
       {lectura ? (
@@ -67,6 +74,9 @@ export function PasoDatos({ f, poner, lectura, dudosos, conEmpresa, aviso }: Pro
         {conEmpresa && campo('cargo', 'Cargo', { max: 100, ph: 'Ej: Operador de montacargas' })}
         {conEmpresa && campo('area', 'Área', { max: 100, ph: 'Ej: Almacén' })}
         {campo('direccion', 'Dirección', { max: 500, ph: 'Calle, sector, ciudad', ancho: true })}
+        {lista('tipoSangre', 'Tipo de sangre', TIPOS_SANGRE.map((t) => [t, t === 'Desconocido' ? 'No sé' : t]))}
+        {lista('estadoCivil', 'Estado civil', Object.entries(ESTADOS_CIVILES))}
+        {campo('ocupacion', 'Ocupación', { max: 80, ph: 'Opcional' })}
       </div>
       <datalist id="altaNacList">{NACIONALIDADES.map((n) => <option key={n} value={n} />)}</datalist>
       {aviso}

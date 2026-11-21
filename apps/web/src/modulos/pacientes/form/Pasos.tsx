@@ -109,8 +109,8 @@ export function PasosResto({ f, poner, hecho, empresas, seguros, conHc, nuevo }:
         </Paso>
       )}
 
-      {conHc ? (
-        <Paso id="clinico" n={4} titulo="Datos clínicos generales" sub="Se guardan en su historia clínica." hecho={hecho.clinico}>
+      {conHc || nuevo ? (
+        <Paso id="clinico" n={4} titulo="Datos clínicos generales" sub={conHc ? 'Se guardan en su historia clínica.' : 'Se guardan en su historia clínica: si llenas alguno, se crea al registrar.'} hecho={hecho.clinico}>
           <span className="pf-lbl">Tipo de sangre</span>
           <Fichas nombre="Tipo de sangre" clase="pf-chips--sangre" valor={f.tipoSangre} poner={(v) => poner('tipoSangre', v as Form['tipoSangre'])}
             opciones={TIPOS_SANGRE.map((t) => [t, t === 'Desconocido' ? 'No sé' : t])} ico={(v) => (v === 'Desconocido' ? null : 'droplet')} />
@@ -124,7 +124,7 @@ export function PasosResto({ f, poner, hecho, empresas, seguros, conHc, nuevo }:
         </Paso>
       ) : (
         <Paso id="clinico" ico="clipboard-list" titulo="Datos clínicos generales" clase="pf-step--slim"
-          sub={nuevo ? 'Tipo de sangre, seguro y ocupación se registran al crear su historia clínica.' : 'Aún no tiene historia clínica: estos datos se registran al crearla.'} />
+          sub="Aún no tiene historia clínica: estos datos se registran al crearla." />
       )}
 
       <Paso id="notas" n={5} titulo="Notas" sub="Lo que el equipo debe saber de este paciente." hecho={hecho.notas}>

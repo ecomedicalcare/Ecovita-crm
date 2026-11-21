@@ -5,7 +5,8 @@
  * le pasa el texto a estas funciones. Siempre lo confirma una persona: lo dudoso se marca para verificar.
  */
 export type TipoDocLector = 'cedula' | 'pasaporte';
-export type CampoLeido = 'cedula' | 'pasaporte' | 'nombre' | 'apellido' | 'sexo' | 'fechaNacimiento' | 'nacionalidad';
+export type CampoLeido = 'cedula' | 'pasaporte' | 'nombre' | 'apellido' | 'sexo' | 'fechaNacimiento' | 'nacionalidad'
+  | 'tipoSangre' | 'estadoCivil' | 'ocupacion' | 'direccion';
 export type FuenteLectura = 'mrz' | 'barras' | 'ocr';
 
 export interface LecturaDoc {

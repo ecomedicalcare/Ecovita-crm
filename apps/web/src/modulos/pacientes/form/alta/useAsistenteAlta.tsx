@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import type { CampoLeido, LecturaDoc, TipoDocLector } from '@ecovita/shared';
+import { ESTADOS_CIVILES, TIPOS_SANGRE, nacionalidadSegunSexo, type CampoLeido, type LecturaDoc, type TipoDocLector } from '@ecovita/shared';
 import { Boton, Icono } from '@/kit';
 import { LectorDocumento } from '../../lector/LectorDocumento';
 import type { Form } from '../util';
@@ -21,14 +21,21 @@ interface Opciones {
   onGuardar: () => void;
 }
 
-/** Pasa lo leído al formulario (solo los campos que trae). */
+/**
+ * Pasa lo leído al formulario (solo los campos que trae): también tipo de sangre, estado civil, ocupación y dirección, y
+ * la nacionalidad según el sexo («Dominicano» / «Dominicana»).
+ */
 export function aplicarLectura(f: Form, l: LecturaDoc, tipo: TipoDocLector): Form {
   const d = l.datos;
+  const sexo = (d.sexo as Form['sexo']) ?? f.sexo;
+  const sangre = TIPOS_SANGRE.find((t) => t === d.tipoSangre);
   return {
     ...f, docTipo: tipo,
     cedula: d.cedula ?? (tipo === 'cedula' ? f.cedula : ''), pasaporte: d.pasaporte ?? (tipo === 'pasaporte' ? f.pasaporte : ''),
-    nombre: d.nombre ?? f.nombre, apellido: d.apellido ?? f.apellido, sexo: (d.sexo as Form['sexo']) ?? f.sexo,
-    fechaNacimiento: d.fechaNacimiento ?? f.fechaNacimiento, nacionalidad: d.nacionalidad ?? f.nacionalidad,
+    nombre: d.nombre ?? f.nombre, apellido: d.apellido ?? f.apellido, sexo,
+    fechaNacimiento: d.fechaNacimiento ?? f.fechaNacimiento, nacionalidad: nacionalidadSegunSexo(d.nacionalidad ?? f.nacionalidad, sexo),
+    tipoSangre: sangre ?? f.tipoSangre, estadoCivil: d.estadoCivil && ESTADOS_CIVILES[d.estadoCivil] ? d.estadoCivil : f.estadoCivil,
+    ocupacion: d.ocupacion ?? f.ocupacion, direccion: d.direccion ?? f.direccion,
   };
 }
 
