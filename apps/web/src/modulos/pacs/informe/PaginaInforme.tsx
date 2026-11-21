@@ -12,6 +12,7 @@ import { Firmante, nombreMedico } from './Firmante';
 import { Imagenes, Notas, Versiones, abrirVisor } from './Lateral';
 import { Barra } from './Barra';
 import { VistaPrevia } from './VistaPrevia';
+import { EnvioHost, abrirEnvio } from '../envio/host';
 import '../pacs.css';
 import '../estudio/estudio.css';
 import './informe.css';
@@ -39,7 +40,9 @@ export default function PaginaInforme() {
 function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; op: OpcionesPacs; recargar: () => void }) {
   const ir = useNavigate(), m = MODALIDAD_PACS[e.modalidad] ?? MODALIDAD_PACS.OTR, p = op.perm;
   const nombreF = (fid: number) => { const x = op.medicos.find((y) => y.id === fid); return x ? nombreMedico(x) : 'el médico seleccionado'; };
-  const s = useInforme(e, d, nombreF, () => ir(api.rutas.ver(e.id)));
+  const [alFirmarEnviar, setAlFirmarEnviarE] = useState(() => { try { return localStorage.getItem('pacsAlFirmarEnviar') === '1'; } catch { return false; } });
+  const setAlFirmarEnviar = (v: boolean) => { setAlFirmarEnviarE(v); try { localStorage.setItem('pacsAlFirmarEnviar', v ? '1' : '0'); } catch { /* sin almacenamiento */ } };
+  const s = useInforme(e, d, nombreF, () => { ir(api.rutas.ver(e.id)); if (alFirmarEnviar && op.perm.informar) abrirEnvio(e.id); });
   const [prev, setPrev] = useState(false);
   const ro = s.soloLectura || !p.informar, firmado = s.estado === 'final', inf = d.informe;
   const mas = (b: HTMLElement) => abrirMenu(b, [
@@ -88,7 +91,8 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
         <aside className="px-ver__side ck-apilado"><Imagenes e={e} /><Notas e={e} /><Versiones lista={d.versiones} /></aside>
       </div>
       {(p.informar || firmado) && <Barra id={e.id} aviso={s.aviso} firmado={firmado} cancelado={s.cancelado} puedeReabrir={p.informar}
-        guardar={() => void s.guardar(false).catch(() => null)} firmar={() => void s.firmar()} reabrir={() => void s.reabrir().then((ok) => ok && recargar())} previa={() => setPrev(true)} />}
+        guardar={() => void s.guardar(false).catch(() => null)} firmar={() => void s.firmar()} reabrir={() => void s.reabrir().then((ok) => ok && recargar())} previa={() => setPrev(true)} enviar={() => abrirEnvio(e.id, recargar)} puedeEnviar={p.informar} alFirmarEnviar={alFirmarEnviar} setAlFirmarEnviar={setAlFirmarEnviar} />}
+      <EnvioHost />
       {prev && <VistaPrevia obtener={() => import('../pdf/archivo').then((m) => m.docVistaPrevia(e.id, s.textos(), s.firmante))} onCerrar={() => setPrev(false)} firmar={() => { setPrev(false); void s.firmar(); }} />}
     </div>
   );

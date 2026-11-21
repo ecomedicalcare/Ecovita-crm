@@ -1,6 +1,6 @@
 import type { PermisoPedido } from '@ecovita/shared';
 import type { Peticion } from '../acceso/registro';
-import { id, s, type Entrada, type Quien } from './comun';
+import { exigir, id, log, puede, s, type Entrada, type Quien } from './comun';
 import { opciones, pacientes } from './catalogos';
 import { lista } from './lista/lista';
 import { pulso } from './lista/pulso';
@@ -18,6 +18,10 @@ import { guardarPlantilla } from './plantillas/guardar';
 import { centroPacs, pdfCtxPacs, pdfLogPacs } from './informe/pdf';
 import { activarPlantilla, listaPlantillas, papeleraPlantilla, reordenarPlantillas } from './plantillas/lista';
 import { clasificarEstudio, eliminarCategoria, guardarCategoria } from './plantillas/categorias';
+import { datosEnvio, loteEnvio } from './envios/datos';
+import { enviarPaciente } from './envios/enviar';
+import { ajustes, auto, ejecutar, guardarAjustes, vistaPrevia } from './retencion/purga';
+import { recordatorioPacs } from './retencion/recordatorio';
 import { firmaMedico } from '../evaluaciones/form';
 
 /**
@@ -26,7 +30,7 @@ import { firmaMedico } from '../evaluaciones/form';
  * revisar el suyo dentro de su función (crear, editar, informar, eliminar).
  */
 export type Consulta = URLSearchParams;
-export interface Ctx { q: Quien; p: Peticion }
+export interface Ctx { q: Quien; p: Peticion; origen: string }
 export type AccionGet = (s: Consulta, c: Ctx) => Promise<unknown>;
 export type AccionPost = (i: Entrada, c: Ctx) => Promise<unknown>;
 export const PERMISO_ENTRADA: PermisoPedido = 'puede_ver_pacs';
@@ -53,6 +57,12 @@ export const GET: Record<string, AccionGet> = {
   // pacs-3c · plantillas
   plantillas: (_, { q }) => listaPlantillas(q),
   centro: async () => ({ centro: await centroPacs() }),
+  // pacs-4 · envíos
+  envio: (sp, { q }) => datosEnvio(q, sp.get('id')),
+  lote_envio: (sp, { q }) => loteEnvio(q, sp.get('ids')),
+  // pacs-4b · retención y recordatorios
+  ajustes: (_, { q }) => ajustes(q),
+  purga_previa: (sp, { q }) => vistaPrevia(q, sp),
 };
 
 export const POST: Record<string, AccionPost> = {
@@ -75,4 +85,10 @@ export const POST: Record<string, AccionPost> = {
   guardar_categoria: (i, { q, p }) => guardarCategoria(q, i, p),
   eliminar_categoria: (i, { q, p }) => eliminarCategoria(q, i, p),
   clasificar_estudio: (i, { q, p }) => clasificarEstudio(q, i, p),
+  enviar: (i, { q, p, origen }) => enviarPaciente(q, i, p, origen),
+  guardar_ajustes: (i, { q, p }) => guardarAjustes(q, i, p),
+  purga_ejecutar: (_, { q, p }) => ejecutar(q, p),
+  purga_auto: (_, { q }) => auto(q),
+  probar_recordatorio: async (_, { q }) => { exigir(puede(q, 'puede_cfg_pacs'), 'No tienes permiso.'); return recordatorioPacs(true); },
+  zip_log: async (i, { q, p }) => { await log(q, 'pacs_zip', `ZIP de ${Number(i.n) || 0} informe(s) PACS descargado`, p); return { ok: true }; },
 };

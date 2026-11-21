@@ -7,6 +7,7 @@ export interface FiltrosPacs {
 }
 export const FILTROS_PACS0: FiltrosPacs = { q: '', tab: '', modalidad: '', medico: 0, urgente: false, desde: '', hasta: '', vigencia: '', vista: 'paciente' };
 
+/** config = puede_cfg_pacs (Configuraciones › PACS: flujo, vigencia, correo, firma y retención). */
 export interface PermisosPacs { crear: boolean; editar: boolean; informar: boolean; eliminar: boolean; config: boolean; papelera: boolean }
 export interface MedicoPacs { id: number; nombre: string; apellido: string; sexo: string | null; especialidad: string; subespecialidad: string }
 export interface OpcionesPacs {

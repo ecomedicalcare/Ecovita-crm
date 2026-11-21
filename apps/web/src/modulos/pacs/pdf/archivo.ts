@@ -35,11 +35,23 @@ export async function verPdf(w: Window, id: number, imprimir = false) {
   await enVentana(w, async () => ({ ctx: await ctxPdf(id), previa: false }), imprimir);
   bitacora(id, imprimir ? 'imprimir' : 'ver');
 }
-export async function descargarPdf(id: number) {
+/** Bytes del PDF de un informe (adjunto del correo, ZIP y descarga): el mismo documento, repartido en carta. */
+export async function bytesPdf(id: number) {
   const c = await ctxPdf(id);
-  const b = await htmlABytes(documentoPacs({ ctx: c, previa: false }), ...CARTA, undefined, paginar);
-  guardar(new Blob([b as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), nombrePdf(c));
+  return { bytes: await htmlABytes(documentoPacs({ ctx: c, previa: false }), ...CARTA, undefined, paginar), nombre: nombrePdf(c) };
+}
+export async function descargarPdf(id: number) {
+  const { bytes, nombre } = await bytesPdf(id);
+  guardar(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), nombre);
   bitacora(id, 'descargar');
+}
+/** ZIP con los PDF de los informes firmados elegidos (generar_zip_pacs del CRM), de a uno para no agotar la memoria. */
+export async function zipInformes(ids: number[], avance?: (n: number) => void) {
+  const { zipSync } = await import('fflate');
+  const arch: Record<string, Uint8Array> = {};
+  for (const [n, id] of ids.entries()) { const { bytes, nombre } = await bytesPdf(id); arch[arch[nombre] ? nombre.replace(/\.pdf$/, `_${id}.pdf`) : nombre] = bytes; avance?.(n + 1); }
+  guardar(new Blob([zipSync(arch, { level: 0 }) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), `Informes_PACS_${new Date().toISOString().slice(0, 10)}.zip`);
+  void api(`${B}zip_log`, { method: 'POST', body: JSON.stringify({ n: ids.length }) }).catch(() => undefined);
 }
 
 /** Hoja de imágenes con membrete (pacs-pdf.php?tipo=imagenes): el collage a su tamaño en carta, horizontal si es apaisado. */

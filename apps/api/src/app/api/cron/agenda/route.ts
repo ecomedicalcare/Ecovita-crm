@@ -4,11 +4,12 @@ import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
 import { correrRecordatorios } from '@/modulos/agenda/avisos/programados';
 import { resumenDiario } from '@/modulos/agenda/avisos/resumenDiario';
+import { recordatorioPacs } from '@/modulos/pacs/retencion/recordatorio';
 
 export const runtime = 'nodejs';
 
 /**
- * POST /api/cron/agenda — tarea programada de la Agenda (= cron-recordatorios-agenda.php). La llama el programador del
+ * POST /api/cron/agenda — tarea programada de la Agenda (= cron-recordatorios-agenda.php) y del recordatorio de PACS (cron-recordatorios-pacs.php). La llama el programador del
  * servidor cada 30 min con el encabezado «X-Cron-Key: <CRON_SECRET>». Sin CRON_SECRET en el .env la ruta no existe.
  * Además, nada se envía mientras el interruptor «envíos automáticos de Ecognia» esté apagado (hasta el corte).
  */
@@ -20,7 +21,8 @@ export async function POST(req: Request) {
   try {
     const recordatorios = await correrRecordatorios();
     const resumen = await resumenDiario().catch((e: unknown) => ({ ok: false, msg: `Resumen diario: ${(e as Error).message}` }));
-    return NextResponse.json({ ...recordatorios, resumen }, { headers: { 'Cache-Control': 'no-store' } });
+    const pacs = await recordatorioPacs().catch((e: unknown) => ({ ok: false, msg: `PACS: ${(e as Error).message}` }));
+    return NextResponse.json({ ...recordatorios, resumen, pacs }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('[cron agenda]', resumenError(e));
     return NextResponse.json({ ok: false, error: 'Falló la tarea programada.' }, { status: 500 });

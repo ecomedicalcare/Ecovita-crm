@@ -120,8 +120,18 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Editor como **página** (`/pacs/plantillas/:id`, `/nueva?modalidad&tipo`, `?dup=`): nombre, modalidad, tipo del catálogo u «Otro (escribir)», clasificación, activa, las 4 secciones con el mismo editor del informe, Vista previa (documento con paciente de ejemplo), Cancelar con aviso de cambios, Ctrl+S
 - [x] «Administrar» del informe y «Plantillas de informe» de la lista ya abren esta pantalla (no el CRM)
 
-### pacs-4 · Envíos, retención e IA
-- [ ] `enviar_informe`, `enviar_informe_lote` (correo con PDF, plantilla `pacs_informe_email_*`), WhatsApp, `generar_zip_pacs`
+### pacs-4a · Envíos y ZIP — ✅ hecho (21-nov-2026)
+- [x] **Enviar al paciente** desde el visor, el informe (firmado), la lista (menú y vista rápida) y la historia: correo y WhatsApp del paciente **siempre precargados** (pedido de Carlos; el CRM los dejaba vacíos desde la lista)
+- [x] **Todos los estudios firmados del mismo día** del paciente, ya marcados, en **un solo correo** (pedido de Carlos), cada uno con su PDF (el mismo que se descarga)
+- [x] **Collages adjuntos tal cual se guardaron** (calidad nativa, byte a byte); si todo pasa de 20 MB, van por el enlace de verificación del correo
+- [x] Canal Correo / WhatsApp / Ambos; WhatsApp con el enlace de verificación (API WATI o se abre WhatsApp con el mensaje listo), sin datos clínicos
+- [x] Asunto y mensaje de la plantilla `pacs_informe_email_subject/_template` (variables {nombre}, {apellido}, {numero_estudio}, {tipo_estudio}, {modalidad}, {centro}), editables; plural automático con varios estudios
+- [x] Aviso si ya se había enviado; cada envío queda en `pacs.entregas` y el estudio pasa a «entregado» con su fecha
+- [x] **Envío por lote** desde la selección: se agrupa por paciente (un correo por paciente con todos sus informes), se ve quién no tiene correo y los no firmados se omiten; avance y resumen
+- [x] **ZIP** con los PDF de los informes firmados de la selección (máx. 50), con bitácora
+- [x] «Al firmar, enviar» en la barra del informe: al firmar se abre el envío con todo cargado
+
+### pacs-4b/4c · Retención, recordatorios e IA
 - [ ] Retención: `purga_vista_previa`, `purga_ejecutar`, `purga_auto` (claves `pacs_purga_*`)
 - [ ] IA: sugerir borrador, chat, `listar_modelos_ia`, `verificar_ia`, `guardar_config_ia`, límite diario
 - [ ] Recordatorios (`cron-recordatorios-pacs.php`) y herramientas de Eco (`datos-pacs.php`)
@@ -161,6 +171,9 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - **Orden de plantillas**: era global por modalidad (arrastrar la tarjeta 3 contra la 40 no tenía efecto en el informe, que filtra por tipo). Ahora se ordena dentro del tipo de estudio.
 - **Arrastrar con el mouse** para ordenar y clasificar no servía en tablet ni celular: ahora Subir/Bajar y un selector de categoría por estudio.
 - **Editor de plantilla** en un modal con 4 editores apretados: ahora página con la hoja del PDF y barra fija; la vista previa ya no depende de mPDF.
+- **Correo del paciente** vacío al enviar desde la lista: ahora siempre precargado (y el teléfono).
+- **Collage adjunto** salía como PDF re-rasterizado: ahora va el archivo original, a su resolución.
+- **Envío por lote** mandaba un correo por estudio: ahora uno por paciente con todos sus informes.
 - **Categorías**: el CRM no impedía repetir un nombre con otras mayúsculas; ahora sí.
 - **Verificación**: la IP del límite ya no sale de cabeceras que escribe el visitante (usa la de la conexión); las imágenes y el PDF se entregan por la API comprobando que el archivo sea de ese estudio.
 
