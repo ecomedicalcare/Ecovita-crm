@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { telonAbrir } from '@/lib/telon';
 import { precargarModulos } from '@/modulos/registro';
@@ -10,7 +10,7 @@ import { ProveedorBarra } from './estado';
 import { Pie } from './Pie';
 import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
-import { avisarRuta, escucharTransiciones, ponerScroll } from './transicion';
+import { avisarRuta, escucharTransiciones, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
 import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
 
 /**
@@ -25,7 +25,14 @@ export function Marco() {
   // Navegación SPA con View Transitions y la altura de cada pantalla al volver (transicion.ts)
   const navegar = useNavigate(), { pathname, search } = useLocation();
   useEffect(() => escucharTransiciones(navegar), [navegar]);
-  useLayoutEffect(() => { ponerScroll(); avisarRuta(); }, [pathname, search]);
+  // La altura solo se pone al cambiar de pantalla; cambiar un filtro, una pestaña o una vista (?vista, ?tab…) no mueve la página
+  // (pedido de Carlos, 21-nov-2026: «Por paciente | Por estudio», Urgentes, ECO/RX y las pestañas la subían).
+  const previa = useRef(pathname);
+  useLayoutEffect(() => {
+    if (previa.current !== pathname) { previa.current = pathname; soltarAlturaSostenida(); ponerScroll(); } else sostenerAltura();
+    avisarRuta();
+  }, [pathname, search]);
+  useLayoutEffect(() => { ponerScroll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Si se llega con el telón puesto (al abrir la app o al entrar): la E vuela al logo del menú y descubre el sistema
   useEffect(() => void telonAbrir('.crm-sidebar-logo'), []);
   // Carga única: al entrar al sistema se descargan todas las pantallas, así cada módulo abre al instante
