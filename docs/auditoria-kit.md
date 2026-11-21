@@ -30,6 +30,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | evaluaciones | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
 | historia | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
 | inicio | — | — | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | 75% |
+| inventario | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | medicolegal | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
 | medicos | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 91% |
 | notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | 73% |
@@ -148,6 +149,21 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ⚠ **Estados**: sin estado vacío / de carga del kit
 - ✓ **Íconos**: 0 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
+
+### inventario — 100%
+
+- ✓ **Pestañas**: 1 PestanasGoo
+- ✓ **Botones**: 51 del kit · 9 <button> propios
+- ✓ **Listas**: 4 listas del kit
+- ✓ **Paginación**: 1 Paginacion
+- ✓ **Modales**: 49 usos
+- ✓ **Apilado**: 1 página(s)
+- ✓ **Scroll**: 2 hoja(s) con scroll cuidado
+- ✓ **Colores**: 18 usos del acento · 45 colores fijos en TSX
+- ✓ **Responsive**: 1 @container · 14 @media
+- ✓ **Estados**: 22
+- ✓ **Íconos**: 48 Icono · 0 <svg> propios
+- ✓ **Oscuro**: 86 variables del kit · 5 reglas de oscuro
 
 ### medicolegal — 75%
 

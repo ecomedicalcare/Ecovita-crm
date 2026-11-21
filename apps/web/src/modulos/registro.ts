@@ -66,11 +66,8 @@ export function precargarModulos() {
 }
 
 export const MODULOS: Modulo[] = [
-  {
-    clave: 'dashboard',
-    ruta: '/',
-    Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio'),
-  },
+  { clave: 'dashboard', ruta: '/', Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio') },
+  { clave: 'inventario', ruta: '/inventario', permiso: 'puede_ver_inventario', Pagina: cargar(() => import('./inventario/PaginaInventario'), 'default') },
   { clave: 'empresas', ruta: '/empresas', permiso: 'puede_ver_empresas', datos: () => precargar(emp.claveLista(FILTROS_EMP0), () => emp.listar(FILTROS_EMP0)),
     Pagina: cargar(() => import('./empresas/PaginaEmpresas'), 'PaginaEmpresas') },
   { clave: 'empresas', ruta: '/empresas/:id', permiso: 'puede_ver_empresas', Pagina: cargar(() => import('./empresas/ficha/PaginaFichaEmp'), 'PaginaFichaEmp') },
