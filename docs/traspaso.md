@@ -133,7 +133,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-_PR #96 (reporte-salud-2 y 3 + empresas-2) abierto en `claude/festive-hopper-80haki`, se fusiona con el CI en verde. Después: el siguiente módulo de `docs/modulos/README.md` (§6.3)._
+- **Cuenta principal → PACS** (rama `claude/exciting-johnson-vr4bsc`): ficha y rondas en `docs/modulos/pacs.md`
+  (pacs-1 lista/nuevo/estados · pacs-2 visor e imágenes · pacs-3 informe, PDF y QR · pacs-4 envíos, retención e IA).
+  **Migraciones de PACS: 040–049** (para no chocar con la otra cuenta).
+- **Otra cuenta → Notas de evolución** (rama `claude/festive-hopper-80haki`). Migraciones 033–039.
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.
