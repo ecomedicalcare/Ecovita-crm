@@ -1,6 +1,6 @@
 import type { PermisoPedido } from '@ecovita/shared';
 import type { Peticion } from '../acceso/registro';
-import { id, s, type Entrada, type Quien } from './comun';
+import { exigir, id, log, puede, s, type Entrada, type Quien } from './comun';
 import { opciones, pacientes } from './catalogos';
 import { lista } from './lista/lista';
 import { pulso } from './lista/pulso';
@@ -20,7 +20,8 @@ import { activarPlantilla, listaPlantillas, papeleraPlantilla, reordenarPlantill
 import { clasificarEstudio, eliminarCategoria, guardarCategoria } from './plantillas/categorias';
 import { datosEnvio, loteEnvio } from './envios/datos';
 import { enviarPaciente } from './envios/enviar';
-import { log } from './comun';
+import { ajustes, auto, ejecutar, guardarAjustes, vistaPrevia } from './retencion/purga';
+import { recordatorioPacs } from './retencion/recordatorio';
 import { firmaMedico } from '../evaluaciones/form';
 
 /**
@@ -59,6 +60,9 @@ export const GET: Record<string, AccionGet> = {
   // pacs-4 · envíos
   envio: (sp, { q }) => datosEnvio(q, sp.get('id')),
   lote_envio: (sp, { q }) => loteEnvio(q, sp.get('ids')),
+  // pacs-4b · retención y recordatorios
+  ajustes: (_, { q }) => ajustes(q),
+  purga_previa: (sp, { q }) => vistaPrevia(q, sp),
 };
 
 export const POST: Record<string, AccionPost> = {
@@ -82,5 +86,9 @@ export const POST: Record<string, AccionPost> = {
   eliminar_categoria: (i, { q, p }) => eliminarCategoria(q, i, p),
   clasificar_estudio: (i, { q, p }) => clasificarEstudio(q, i, p),
   enviar: (i, { q, p, origen }) => enviarPaciente(q, i, p, origen),
+  guardar_ajustes: (i, { q, p }) => guardarAjustes(q, i, p),
+  purga_ejecutar: (_, { q, p }) => ejecutar(q, p),
+  purga_auto: (_, { q }) => auto(q),
+  probar_recordatorio: async (_, { q }) => { exigir(puede(q, 'puede_cfg_pacs'), 'No tienes permiso.'); return recordatorioPacs(true); },
   zip_log: async (i, { q, p }) => { await log(q, 'pacs_zip', `ZIP de ${Number(i.n) || 0} informe(s) PACS descargado`, p); return { ok: true }; },
 };

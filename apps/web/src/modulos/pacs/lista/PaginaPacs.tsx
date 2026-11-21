@@ -16,6 +16,8 @@ import { PESTANAS } from './util';
 import '../pacs.css';
 import * as pdf from '../pdf';
 import { EnvioHost } from '../envio/host';
+import { AjustesPacs } from '../retencion/Ajustes';
+import { purgaAuto } from '../retencion/auto';
 import { EnviarLote } from '../envio/EnviarLote';
 
 /**
@@ -36,7 +38,7 @@ export default function PaginaPacs() {
     vigencia: sp.get('vigencia') || (sp.get('vencido') === '1' ? 'vencido' : ''), vista: vista0 === 'estudio' ? 'estudio' : 'paciente' };
   const page = Number(sp.get('p')) || 1;
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
-  const [rapida, setRapida] = useState<FilaPacs | null>(null), [hist, setHist] = useState<PedidoHistoria | null>(null), [stats, setStats] = useState(false), [lote, setLote] = useState<number[] | null>(null);
+  const [rapida, setRapida] = useState<FilaPacs | null>(null), [hist, setHist] = useState<PedidoHistoria | null>(null), [stats, setStats] = useState(false), [lote, setLote] = useState<number[] | null>(null), [ajustes, setAjustes] = useState(false);
   const kp = api.clavePulso(f);
   const { datos: pul } = useConsulta(kp, () => api.pulso(kp), { mantener: true, cadaMs: 60_000, activa: !!op });
   const kl = api.claveLista(f, page);
@@ -53,6 +55,7 @@ export default function PaginaPacs() {
   const filtrar = (c: Parameters<PonerPacs>[0]) => { poner(c); irLista(); };
   const ponerVista = (v: string) => { try { localStorage.setItem('pacs_vista', v); } catch { /* sin almacenamiento */ } poner({ vista: v }); };
 
+  useEffect(() => { purgaAuto(() => { api.refrescar(); }); }, []);
   useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 320); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // ?historia=PACIENTE&est=ESTUDIO abre la historia (lo usan el visor y otros módulos)
     const h = Number(sp.get('historia')); if (h) setHist({ pid: h, estudioId: Number(sp.get('est')) || null, nombre: 'Paciente' });
@@ -82,6 +85,7 @@ export default function PaginaPacs() {
   const masivas: ItemMenu[] = [
     { ico: 'chart-column', txt: 'Estadísticas', fn: () => setStats(true) },
     p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas },
+    p.config && { ico: 'archive', txt: 'Retención y recordatorios', fn: () => setAjustes(true) },
     '-',
     { ico: 'sheet', txt: 'Exportar CSV del filtro', fn: () => csv() },
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: cambio },
@@ -132,7 +136,7 @@ export default function PaginaPacs() {
       <VistaRapida fila={rapida} op={op} onCerrar={() => setRapida(null)} historia={verHistoria} />
       <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} sel={sel} setSel={setSel} />
       <Estadisticas abierto={stats} onCerrar={() => setStats(false)} />
-      <EnvioHost />{lote && <EnviarLote ids={lote} onCerrar={() => setLote(null)} cambio={cambio} />}
+      <EnvioHost />{ajustes && <AjustesPacs puedeEliminar={p.eliminar} onCerrar={() => setAjustes(false)} />}{lote && <EnviarLote ids={lote} onCerrar={() => setLote(null)} cambio={cambio} />}
     </div>
   );
 }
