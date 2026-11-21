@@ -78,7 +78,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
         : !p.informar && <div className="px-ro"><Icono n="eye" /><span>Solo lectura: no tienes permiso para informar estudios.</span></div>}
       <div className="px-ver px-inf">
         <div className="px-ver__main ck-apilado">
-          {!ro && <Plantillas lista={d.plantillas} deModalidad={d.deModalidad} modalidad={e.modalidad} tipo={e.tipo} puedeEditar={p.editar} editores={s.editores} textos={s.textos}
+          {!ro && <Plantillas estudioId={e.id} firmante={s.firmante} lista={d.plantillas} deModalidad={d.deModalidad} modalidad={e.modalidad} tipo={e.tipo} puedeEditar={p.editar} editores={s.editores} textos={s.textos}
             alAplicar={s.aplicarPlantilla} recargar={recargar} />}
           {!ro && <AsistenteIa estudioId={e.id} editores={s.editores} textos={s.textos} alCambiar={s.marcar} />}
           {SECCIONES_INFORME.map((x, n) => (

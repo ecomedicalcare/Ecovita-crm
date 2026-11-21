@@ -126,6 +126,12 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Filtro Todas / Normal / Patológica con conteo, fijo (ya no se encoge al elegir) y con la píldora que se desliza; tipo de estudio agrupado por categoría
 - [x] Tras publicar una versión nueva, una pestaña abierta ya no falla al abrir la vista previa («Failed to fetch dynamically imported module»): se recarga una vez sola
 
+### Ajustes del visor y del informe (pedido de Carlos, 21-nov-2026) — ✅
+- [x] «Cargar imágenes» con el efecto del CRM (abanico de tarjetas que se abre al pasar y al arrastrar, flechas, lista de archivos con su tipo y barra de avance) y, nuevo, los archivos **caen** en la zona al soltarlos
+- [x] Botón «Ver informe» legible al pasar el mouse en modo oscuro (regla global de enlaces que pintaba los botones-enlace; corregido en todo el CRM)
+- [x] Ficha de modalidad (ECO, RX…) con la **gota líquida** del CRM; también en Certificados y Vademécum
+- [x] Plantillas rápidas del informe: Normal en verde y Patológica en ámbar con su conteo; la vista previa es el **documento del informe** (como el PDF) con los datos del estudio y «Aplicar plantilla»
+
 ### pacs-4a · Envíos y ZIP — ✅ hecho (21-nov-2026)
 - [x] **Enviar al paciente** desde el visor, el informe (firmado), la lista (menú y vista rápida) y la historia: correo y WhatsApp del paciente **siempre precargados** (pedido de Carlos; el CRM los dejaba vacíos desde la lista)
 - [x] **Todos los estudios firmados del mismo día** del paciente, ya marcados, en **un solo correo** (pedido de Carlos), cada uno con su PDF (el mismo que se descarga)

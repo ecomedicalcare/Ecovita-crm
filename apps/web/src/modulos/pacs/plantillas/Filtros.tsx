@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { CategoriaPacs } from '@ecovita/shared';
 import { Boton, Icono, nf } from '@/kit';
 import type { Filtros as F } from './usePlantillas';
+import './seg.css';
 
 /**
  * Filtros del administrador de plantillas, como en el CRM: barra de categorías con su conteo y «Clasificar estudios»;
@@ -9,27 +10,32 @@ import type { Filtros as F } from './usePlantillas';
  * tamaño al elegir, con la píldora que se desliza) y estado. «Quitar filtros» siempre ocupa su lugar.
  */
 type Clas = F['clas'];
-const CLAS: { v: Clas; t: string; ico?: string; k: string }[] = [
+export interface OpSeg { v: string; t: string; ico?: string; k: string; n: number }
+const CLAS: Omit<OpSeg, 'n'>[] = [
   { v: 'todas', t: 'Todas', k: '#0891b2' }, { v: 'normal', t: 'Normal', ico: 'circle-check', k: '#059669' }, { v: 'patologica', t: 'Patológica', ico: 'triangle-alert', k: '#d97706' }];
 
-export function FiltroClas({ valor, n, onCambiar }: { valor: Clas; n: Record<Clas, number>; onCambiar: (v: Clas) => void }) {
-  const ref = useRef<HTMLDivElement>(null), [ind, setInd] = useState<{ x: number; w: number } | null>(null), k = CLAS.find((c) => c.v === valor)!.k;
+/** Selector de color (px-seg del CRM): partes iguales con su conteo; la píldora del color elegido se desliza y el ancho no cambia. */
+export function SegColor({ opciones, valor, onCambiar, etiqueta, className = '' }: { opciones: OpSeg[]; valor: string; onCambiar: (v: string) => void; etiqueta: string; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null), [ind, setInd] = useState<{ x: number; w: number } | null>(null), k = opciones.find((c) => c.v === valor)?.k ?? '#0891b2';
   useLayoutEffect(() => {
     const medir = () => { const b = ref.current?.querySelector<HTMLElement>('[aria-checked="true"]'); if (b) setInd({ x: b.offsetLeft, w: b.offsetWidth }); };
     medir(); const ro = new ResizeObserver(medir); if (ref.current) ro.observe(ref.current); return () => ro.disconnect();
   }, [valor]);
+  const n = opciones.length;
   return (
-    <div ref={ref} className="pxp-seg" role="radiogroup" aria-label="Clasificación" style={{ ['--k' as string]: k }}
-      onKeyDown={(e) => { const i = CLAS.findIndex((c) => c.v === valor), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); onCambiar(CLAS[(i + d + 3) % 3]!.v); } }}>
+    <div ref={ref} className={`pxp-seg ${className}`} role="radiogroup" aria-label={etiqueta} style={{ ['--k' as string]: k, ['--n' as string]: n }}
+      onKeyDown={(e) => { const i = opciones.findIndex((c) => c.v === valor), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); onCambiar(opciones[(i + d + n) % n]!.v); } }}>
       {ind && <i className="pxp-seg__pill" style={{ transform: `translateX(${ind.x}px)`, width: ind.w }} aria-hidden="true" />}
-      {CLAS.map((c) => (
+      {opciones.map((c) => (
         <button key={c.v} type="button" role="radio" aria-checked={c.v === valor} tabIndex={c.v === valor ? 0 : -1} onClick={() => onCambiar(c.v)} style={{ ['--k' as string]: c.k }}>
-          {c.ico && <Icono n={c.ico} />}<span>{c.t}</span><b>{nf(n[c.v])}</b>
+          {c.ico && <Icono n={c.ico} />}<span>{c.t}</span><b>{nf(c.n)}</b>
         </button>
       ))}
     </div>
   );
 }
+export const FiltroClas = ({ valor, n, onCambiar }: { valor: Clas; n: Record<Clas, number>; onCambiar: (v: Clas) => void }) =>
+  <SegColor etiqueta="Clasificación" valor={valor} onCambiar={(v) => onCambiar(v as Clas)} opciones={CLAS.map((c) => ({ ...c, n: n[c.v as Clas] }))} />;
 
 export function BarraCategorias({ cats, n, base, valor, onCambiar, clasificar }: { cats: CategoriaPacs[]; n: Record<string, number>; base: number; valor: string; onCambiar: (v: string) => void; clasificar: () => void }) {
   const chip = (v: string, nom: string, cnt: number, color: string, ico?: boolean) => (
