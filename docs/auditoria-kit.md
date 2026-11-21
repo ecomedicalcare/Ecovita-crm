@@ -85,7 +85,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ⚠ **Apilado**: sin ck-apilado: docmed/PaginaDocs.tsx
 - ✓ **Scroll**: 4 hoja(s) con scroll cuidado
 - ✓ **Colores**: 32 usos del acento · 30 colores fijos en TSX
-- ✓ **Responsive**: 2 @container · 18 @media
+- ✓ **Responsive**: 2 @container · 17 @media
 - ✓ **Estados**: 9
 - ✓ **Íconos**: 37 Icono · 2 <svg> propios
 - ⚠ **Oscuro**: 78 colores fijos y sin reglas de oscuro
@@ -227,18 +227,18 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 
 ### pacs — 100%
 
-- ✓ **Pestañas**: 2 PestanasGoo
-- ✓ **Botones**: 133 del kit · 69 <button> propios
+- ✓ **Pestañas**: 3 PestanasGoo
+- ✓ **Botones**: 137 del kit · 70 <button> propios
 - ✓ **Listas**: 8 listas del kit
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 92 usos
+- ✓ **Modales**: 102 usos
 - ✓ **Apilado**: 6 página(s)
-- ✓ **Scroll**: 6 hoja(s) con scroll cuidado
-- ✓ **Colores**: 96 usos del acento · 76 colores fijos en TSX
+- ✓ **Scroll**: 7 hoja(s) con scroll cuidado
+- ✓ **Colores**: 97 usos del acento · 76 colores fijos en TSX
 - ✓ **Responsive**: 2 @container · 40 @media
-- ✓ **Estados**: 75
-- ✓ **Íconos**: 210 Icono · 2 <svg> propios
-- ✓ **Oscuro**: 318 variables del kit · 9 reglas de oscuro
+- ✓ **Estados**: 76
+- ✓ **Íconos**: 212 Icono · 2 <svg> propios
+- ✓ **Oscuro**: 327 variables del kit · 9 reglas de oscuro
 
 ### perfil — 90%
 
@@ -325,7 +325,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Apilado**: 1 página(s)
 - ✓ **Scroll**: 2 hoja(s) con scroll cuidado
 - ✓ **Colores**: 22 usos del acento · 43 colores fijos en TSX
-- ✓ **Responsive**: 2 @container · 9 @media
+- ✓ **Responsive**: 2 @container · 8 @media
 - ✓ **Estados**: 4
 - ✓ **Íconos**: 35 Icono · 0 <svg> propios
-- ✓ **Oscuro**: 86 variables del kit · 0 reglas de oscuro
+- ✓ **Oscuro**: 84 variables del kit · 0 reglas de oscuro

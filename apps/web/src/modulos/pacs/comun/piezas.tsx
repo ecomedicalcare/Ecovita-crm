@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ESTADO_PACS, MODALIDAD_PACS, drPacs, type EstadoPacs, type FilaPacs, type ModalidadPacs } from '@ecovita/shared';
-import { Icono, nf } from '@/kit';
+import { Icono, nf, nombreLegible } from '@/kit';
 import { apiBlob } from '@/lib/api';
 import { urlArchivo } from '../api';
 
 /** Piezas que repiten la lista, la historia y el visor (tagEstado, tagModal, informe con vigencia de pacs.js). */
-export const nombrePac = (p: { nombre: string; apellido: string }) => `${p.nombre} ${p.apellido}`.trim() || 'Paciente';
+export const nombrePac = (p: { nombre: string; apellido: string }) => nombreLegible(`${p.nombre} ${p.apellido}`) || 'Paciente';
 export const nombreMed = (n: string | null | undefined, sx: string | null | undefined) => (n ? `${drPacs(sx)} ${n.trim()}` : '');
 export const colorSexo = (sx: string) => (sx.toUpperCase() === 'F' ? '#db2777' : sx.toUpperCase() === 'M' ? '#2563eb' : '#64748b');
 export const cedula = (c: string) => { const d = c.replace(/\D/g, ''); return /^[\d-]+$/.test(c.trim()) && d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 10)}-${d.slice(10)}` : c.trim(); };

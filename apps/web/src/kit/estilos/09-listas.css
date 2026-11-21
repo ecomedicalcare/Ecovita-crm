@@ -24,7 +24,17 @@
   animation: ckRise .3s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 22ms);
 }
 .ck-fila:not(.is-cab)::before { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--k, transparent); }
-.ck-fila.is-cab { background: none; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--ck-muted); padding-block: .2rem; animation: none; }
+/* Encabezado con su franja (como el CRM, pedido de Carlos 21-nov-2026): mismo tamaño de texto en todas las tablas. En claro
+   lleva un tinte del acento y el texto más oscuro para que se distinga del fondo; en oscuro, el fondo hundido del kit. */
+.ck-fila.is-cab, .ck-cab-tabla, .dm-fila.is-cab, .vd-fila.is-cab {
+  --cab-bg: color-mix(in srgb, var(--ck-acc) 9%, var(--ck-soft)); --cab-bd: color-mix(in srgb, var(--ck-acc) 22%, var(--ck-line));
+  --cab-tx: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-text));
+  background: var(--cab-bg); border: 1px solid var(--cab-bd); color: var(--cab-tx); box-shadow: var(--ck-hi);
+  font-size: .66rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 800; padding-block: .62rem; animation: none;
+}
+[data-theme="dark"] .ck-fila.is-cab, [data-theme="dark"] .ck-cab-tabla, [data-theme="dark"] .dm-fila.is-cab, [data-theme="dark"] .vd-fila.is-cab {
+  --cab-bg: var(--ck-soft); --cab-bd: var(--ck-line); --cab-tx: color-mix(in srgb, var(--ck-acc) 25%, var(--ck-muted));
+}
 .ck-fila.is-sel { border-color: color-mix(in srgb, var(--ck-acc) 40%, transparent); background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-card)); }
 .ck-fila.is-click { cursor: pointer; }
 .ck-fila > * { min-width: 0; }
@@ -37,7 +47,9 @@
 .ck-fila__t b { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ck-fila__t small { font-size: .74rem; color: var(--ck-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ck-fila__lbl { display: none; }
-@media (hover: hover) { .ck-fila:not(.is-cab):hover { transform: translateY(-1px); border-color: var(--ck-line); box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .45); } }
+/* Hover visible en claro y en oscuro: tinte del acento, borde y sombra (antes solo el borde gris, que no se notaba) */
+@media (hover: hover) { .ck-fila:not(.is-cab):hover, .dm-fila:not(.is-cab):hover, .vd-fila:not(.is-cab):hover { transform: translateY(-1px); background: color-mix(in srgb, var(--ck-acc) 5%, var(--ck-card));
+  border-color: color-mix(in srgb, var(--ck-acc) 32%, var(--ck-line)); box-shadow: 0 12px 26px -18px color-mix(in srgb, var(--ck-acc) 55%, rgba(15, 23, 42, .5)); } }
 
 /* Tarjetas cuando la lista no cabe en su ancho (con el menú lateral abierto o cerrado, celular o tablet) */
 @container ckfilas (max-width: 56rem) {

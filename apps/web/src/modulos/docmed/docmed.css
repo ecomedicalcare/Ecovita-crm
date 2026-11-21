@@ -49,10 +49,10 @@
   border-radius: 14px; border: 1px solid transparent; background: var(--ck-card); position: relative;
   transition: background .2s, border-color .2s, transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s; animation: ckRise .3s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
 .dm-fila:not(.is-cab)::before { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--k); }
-.dm-fila.is-cab { background: none; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--ck-muted); padding-block: .2rem; animation: none; }
+.dm-fila.is-cab { /* franja y texto: kit 09-listas */  }
 .dm-fila.is-sel { border-color: color-mix(in srgb, var(--ck-acc) 40%, transparent); background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-card)); }
 .dm-fila.is-anulada .dm-doc b { text-decoration: line-through; color: var(--ck-muted); }
-@media (hover: hover) { .dm-fila:not(.is-cab):hover { transform: translateY(-1px); border-color: var(--ck-line); box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .45); } }
+/* hover: kit 09-listas */
 .dm-chk { display: grid; place-items: center; } .dm-chk input { width: 1rem; height: 1rem; accent-color: var(--ck-acc); }
 .dm-doc, .dm-pac { display: flex; align-items: center; gap: .55rem; min-width: 0; }
 .dm-doc > span:last-child, .dm-pac > span:last-child { display: flex; flex-direction: column; min-width: 0; }

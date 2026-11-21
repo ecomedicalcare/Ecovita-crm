@@ -90,3 +90,14 @@ export function diasHasta(fecha: string) {
 /** Fecha larga con hora en es-ES, como admin.js › formatearFecha («10 de noviembre de 2026, 09:30»). */
 export const formatearFecha = (fecha: string | Date) =>
   new Date(fecha).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+/** Nombres guardados TODO EN MAYÚSCULAS se ven enormes junto a los demás: «HEYVI ELIZABETH FELIZ» → «Heyvi Elizabeth Feliz».
+ *  Solo toca los que vienen enteros en mayúsculas; «Dorka De la Rosa» queda tal cual. No cambia lo guardado. */
+const MENORES = new Set(['de', 'del', 'la', 'las', 'los', 'y']);
+export function nombreLegible(s: string | null | undefined): string {
+  const t = (s ?? '').trim().replace(/\s+/g, ' ');
+  if (!/\p{Lu}{2}/u.test(t) || t !== t.toUpperCase()) return t;
+  return t.toLowerCase().split(' ')
+    .map((w, i) => (i > 0 && MENORES.has(w) ? w : w.replace(/(^|[-'])(\p{L})/gu, (_, a: string, l: string) => a + l.toUpperCase())))
+    .join(' ');
+}
