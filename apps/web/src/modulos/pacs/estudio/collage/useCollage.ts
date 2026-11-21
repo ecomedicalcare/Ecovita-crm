@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from '@/kit';
 import type { ArchivoPacs, EstudioPacs } from '@ecovita/shared';
 import { MODALIDAD_PACS } from '@ecovita/shared';
 import { fechaHora } from '@/kit';
 import { urlLocal } from '../visor/imagenes';
-import { RECETA0, leerReceta, limpiarCelda, type Celda, type Receta } from './motor/tipos';
-import { paginas, type Imgs, type Info } from './motor/lamina';
+import { CELDA0, RECETA0, leerReceta, limpiarCelda, type Celda, type LibreItem, type Receta } from './motor/tipos';
+import { dims, disposicion, paginas, type Imgs, type Info } from './motor/lamina';
+import { completar, desdeDisposicion } from './motor/libre';
 
 /**
  * Estado del editor de collage: receta, selección ordenada, página, imágenes en memoria (las originales a su
@@ -38,6 +40,21 @@ export function useCollage(e: EstudioPacs, inicial: { receta: Partial<Receta> | 
   const info: Info = useMemo(() => ({ numero: e.numero, modalidad: `${e.modalidad} · ${MODALIDAD_PACS[e.modalidad]?.l ?? ''}`, tipo: e.tipo,
     nombres: new Map(fuentes.map((a) => [a.id, nombre(a)])), fechas: new Map(fuentes.map((a) => [a.id, fechaHora(e.realizado ?? e.solicitado)])) }), [e, fuentes]);
   const restablecer = () => setR((x) => ({ ...RECETA0, imagenes: x.imagenes }));
-  return { r, poner, celda, alternar, mover, intercambiar, reemplazar, restablecer, fuentes, imgs, fallan, pags, pag: p, setPag, info, archivoId: inicial?.archivoId ?? null };
+  /* Layout libre (pacs-2c): se entra con la disposición que se ve ahora (nada se mueve) y se vuelve al estilo de antes */
+  const ar = (id: number) => { const i = imgs.get(id), rot = (r.celdas[String(id)] ?? CELDA0).rot, a = i && i.width && i.height ? i.width / i.height : 4 / 3; return rot % 180 ? 1 / a : a; };
+  const entrarLibre = () => {
+    if (r.estilo === 'libre') return;
+    if (pags.length > 1) { toast('warn', `El Layout libre usa una sola hoja: deja 16 imágenes o menos (hay ${r.imagenes.length}).`); return; }
+    const { W, H } = dims(r), d = disposicion(r, r.imagenes, imgs, W, H, info, 0);
+    setR((x) => ({ ...x, estilo: 'libre', estiloPrevio: x.estilo === 'libre' ? x.estiloPrevio : x.estilo, libre: completar(desdeDisposicion(d, W, H, x.ajuste === 'rellenar'), x.imagenes, ar, W, H) }));
+  };
+  const salirLibre = () => setR((x) => ({ ...x, estilo: x.estiloPrevio ?? 'cuadricula', libre: null }));
+  const ponerLibre = (l: LibreItem[]) => setR((x) => ({ ...x, libre: l }));
+  useEffect(() => { // en el Layout libre, las imágenes que se agregan entran al centro y las que se quitan salen
+    if (r.estilo !== 'libre' || !r.libre) return;
+    const ids = r.imagenes.filter((id) => imgs.has(id)), { W, H } = dims(r), n = completar(r.libre, ids, ar, W, H);
+    if (n.length !== r.libre.length || n.some((x, i) => x.id !== r.libre![i]?.id)) setR((x) => ({ ...x, libre: n }));
+  }, [r.imagenes, imgs, r.estilo]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { r, poner, celda, alternar, mover, intercambiar, reemplazar, restablecer, ar, entrarLibre, salirLibre, ponerLibre, fuentes, imgs, fallan, pags, pag: p, setPag, info, archivoId: inicial?.archivoId ?? null };
 }
 export type Collage = ReturnType<typeof useCollage>;
