@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { FilaPacs, OpcionesPacs, PaginaPacs } from '@ecovita/shared';
 import { MODALIDAD_PACS } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, fecha, hace, iniciales, nf } from '@/kit';
@@ -74,7 +75,7 @@ function Fila({ e, i, op, marcada, alternar, a }: { e: FilaPacs; i: number; op: 
       </div>
       <div className="ck-fila__acts">
         <BotonIcono icono="scan-eye" etiqueta="Vista rápida" onClick={() => a.rapida(e)} />
-        {puedeInf && <BotonIcono icono={e.informe?.estado === 'final' ? 'file-text' : e.informe ? 'pencil' : 'signature'} etiqueta={e.informe ? 'Informe' : 'Crear informe'} onClick={() => abrir(rutas.informe(e.id))} />}
+        {puedeInf && <Link className="ck-iconbtn" to={rutas.informe(e.id)} title={e.informe ? 'Informe' : 'Crear informe'} aria-label={e.informe ? 'Informe' : 'Crear informe'}><Icono n={e.informe?.estado === 'final' ? 'file-text' : e.informe ? 'pencil' : 'signature'} /></Link>}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => menuFila(ev.currentTarget, e, op, { rapida: () => a.rapida(e), historia: () => a.historia(e), cambio: a.cambio })} />
       </div>
     </div>

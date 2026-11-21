@@ -17,7 +17,7 @@ export function InformeResumen({ e, op }: { e: EstudioPacs; op: OpcionesPacs }) 
       </> : inf ? <p className="ck-muted">El informe está en borrador y todavía no tiene impresión diagnóstica.</p>
         : <div className="ck-empty px-empty-sm"><div className="ck-empty__ico"><Icono n="clipboard-list" /></div><div className="ck-empty__t">Informe pendiente</div>
           <div className="ck-empty__s">Este estudio todavía no tiene informe radiológico.</div>
-          {op.perm.informar && e.estado !== 'cancelado' && <BotonEnlace variante="primary" tamano="sm" icono="signature" href={api.rutas.informe(e.id)} target="_blank" rel="noopener">Crear informe</BotonEnlace>}</div>}
+          {op.perm.informar && e.estado !== 'cancelado' && <BotonEnlace variante="primary" tamano="sm" icono="signature" href={api.rutas.informe(e.id)}>Crear informe</BotonEnlace>}</div>}
     </section>
   );
 }

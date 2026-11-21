@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alternar, Boton, Interruptor, Modal } from '@/kit';
 import { ESPACIOS, INTERLINEADOS, type Quill } from '@/lib/quill';
+import { htmlCuadro, type Pref } from './cuadro';
 
 /**
  * Paneles del editor (pacsQuillPanelCuadro y pacsQuillPanelEspaciado del CRM): «Insertar cuadro» (filas, columnas,
@@ -9,7 +10,6 @@ import { ESPACIOS, INTERLINEADOS, type Quill } from '@/lib/quill';
 export interface Rango { index: number; length: number }
 interface P { q: Quill; r: Rango; onCerrar: () => void }
 const CLAVE = 'pacsQxCuadro';
-interface Pref { filas: number; cols: number; ancho: string; pos: string; bordes: string; enc: boolean }
 const DEF: Pref = { filas: 3, cols: 3, ancho: '100', pos: 'izq', bordes: 'si', enc: false };
 const leerPref = (): Pref => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(CLAVE) || '{}') }; } catch { return DEF; } };
 const lim = (v: number, a: number, b: number) => Math.max(a, Math.min(b, Math.trunc(v) || a));
@@ -23,14 +23,9 @@ export function PanelCuadro({ q, r, onCerrar }: P) {
   const [p, setP] = useState<Pref>(leerPref), cambia = (o: Partial<Pref>) => setP((x) => ({ ...x, ...o }));
   const insertar = () => {
     try { localStorage.setItem(CLAVE, JSON.stringify(p)); } catch { /* sin almacenamiento */ }
-    const borde = p.bordes === 'si' ? 'border:1px solid #333;' : 'border:1px dashed #cbd5e1;';
-    const margen = p.pos === 'centro' ? 'margin:0 auto;' : p.pos === 'der' ? 'margin-left:auto;margin-right:0;' : '';
-    const ancho = p.ancho === 'auto' ? '' : `width:${p.ancho}%;`;
-    const celda = (enc: boolean) => `<td style="${borde}padding:4px 6px;vertical-align:top${enc ? ';background-color:#f1f5f9' : ''}">${enc ? '<strong><br></strong>' : '<br>'}</td>`;
-    const filas = Array.from({ length: p.filas }, (_, i) => `<tr>${Array.from({ length: p.cols }, () => celda(p.enc && i === 0)).join('')}</tr>`).join('');
     q.setSelection(r.index, 0, 'silent');
-    q.clipboard.dangerouslyPasteHTML(r.index, `<table style="${ancho}border-collapse:collapse;${margen}"><tbody>${filas}</tbody></table><p><br></p>`, 'user');
-    onCerrar();
+    q.clipboard.dangerouslyPasteHTML(r.index, htmlCuadro(p), 'user');
+    onCerrar(); window.setTimeout(() => { q.focus(); q.setSelection(r.index, 0, 'user'); }, 0); // el cursor, en la primera celda
   };
   return (
     <Modal abierto onCerrar={onCerrar} titulo="Insertar cuadro" icono="table" tamano="sm" pie={<><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton><Boton icono="plus" onClick={insertar}>Insertar</Boton></>}>

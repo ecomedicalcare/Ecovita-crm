@@ -85,8 +85,23 @@ con formato de página, espaciado, fondo y borde. Motor rehecho:
 - [x] Guardar (cada página es un collage; al editar se reemplaza y la versión anterior va a la papelera), reabrir para editar con su receta (v1/v2 del CRM incluidas), imprimir (solo la imagen en su hoja), eliminar
 - Acciones: `collage` (multipart, PNG/JPG hasta 60 MB) y `receta`
 
-### pacs-3 · Informe
-- [ ] `guardar_informe` (borrador / final, versión), `reabrir_informe`, `get_historial_versiones`, `get_plantillas`
+### pacs-3a · Informe — ✅ hecho (21-nov-2026) · `/pacs/:id/informe`
+- [x] Encabezado (modalidad, número, «Informe · tipo», paciente, edad, sexo, fecha; Firmado / En corrección · vN / Borrador / Informe nuevo; estado), Visor y menú ⋯ (visor, abrir visor en ventana, PDF)
+- [x] Avisos: estudio cancelado (solo lectura), informe firmado (solo lectura, con fecha), sin permiso de informar
+- [x] Plantillas rápidas: las del tipo de estudio o, si no hay, las de la modalidad (aviso); Normal / Patológica con conteo; vista previa por secciones; aplicar reemplaza solo las secciones que trae (pregunta si pisa lo escrito); guarda `plantilla_id`
+- [x] «Guardar como plantilla» (nombre, tipo, clasificación, secciones a incluir, aviso de datos del paciente; si existe igual, pregunta y reemplaza) y «Administrar» (CRM hasta pacs-3c)
+- [x] 4 secciones con el editor tipo Word (Quill 2 + quill-table-better 1.2.3, la del CRM): fuente, tamaño en pt, negrita…, sub/superíndice, MAYÚS/minús, colores, alineación, listas, sangría, interlineado y espaciado de párrafo, cita, **cuadros** (insertar con filas/columnas/ancho/posición/bordes/encabezado; menú de la librería: insertar/eliminar filas y columnas, combinar/dividir, propiedades de cuadro y celda), borrar formato (sin romper listas ni cuadros), zoom de la hoja; ortografía en español; vista de hoja del PDF
+- [x] Médico firmante (médicos activos, con especialidad y subespecialidad) + vista previa de la firma incrustada o aviso de que no tiene
+- [x] Autoguardado a los 3 s, Ctrl+S, guardados encadenados, «Cambios sin guardar / Guardando… / Guardado · hh:mm», aviso al salir con cambios
+- [x] Firmar y finalizar: valida hallazgos, impresión y firmante; confirma con el nombre del firmante; corrección → motivo (versión +1); estudio → informado, intérprete = firmante, `fecha_informe`; versión en `informes_versiones`; tokens del QR al crear; vuelve al visor
+- [x] Re-editar informe firmado (→ «corregido», estudio → completado)
+- [x] Lateral: imágenes (ampliar con flechas, abrir visor en ventana con Alt+V, imprimir collage sin membrete), notas del estudio, versiones firmadas con su motivo y vista de cada una
+- [x] Todos los «Crear / Continuar informe» de la lista, vista rápida, historia y visor abren esta página (ya no el CRM)
+- [ ] Vista previa del PDF antes de firmar, Imprimir/Descargar (pacs-3b; hoy abren `pacs-pdf.php` del CRM)
+- [ ] «Al firmar, enviar por correo al paciente» (va con los envíos, pacs-4)
+- [ ] IA: Sugerir con IA y Chat con IA (pacs-4)
+
+### pacs-3b/3c · PDF, verificación y plantillas
 - [ ] PDF (`pacs-pdf.php`): membrete, firma y sello (`pacs_pdf_firma`, `pacs_pdf_sello_mm`, `pacs_pdf_sello_tipo`), QR
 - [ ] Verificación pública (`verificar-pacs.php`) con límite de intentos y documento enmascarado
 - [ ] Plantillas: `guardar_plantilla`, `eliminar_plantilla`, `reactivar_plantilla`, `enviar_plantilla_papelera`, `reordenar_plantillas`, `get_lista_plantillas`, `clasificar_estudio`, categorías (crear, renombrar, eliminar)
@@ -123,8 +138,14 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - **Mosaico desproporcionado** (7 imágenes, todas las esquinas): estiraba los espacios para llenar la tira. Ahora árbol de cortes.
 - **Cuadrícula de 6 en horizontal** salía 2 × 3: ahora columnas ≥ filas en horizontal (y al revés en vertical).
 - **Marco de mosaico** recortaba siempre la principal: ahora respeta «Completas».
+- **Informe guardado dos veces a la vez** (autoguardado + Ctrl+S, o dos pestañas): podía crear dos informes del mismo estudio o saltar versiones. Ahora candado por estudio y aviso si otra pestaña lo guardó después de abrirlo (no lo pisa).
+- **Firmante y plantilla** no se validaban del todo: ahora el firmante debe ser un médico activo y la plantilla existir.
+- **Insertar cuadro** pedía filas y columnas con `prompt()` del navegador: ahora panel con ancho, posición, bordes y encabezado (recuerda lo último).
+- **Tamaño de letra** en el editor: mostraba un valor que no era el real; ahora 11 pt por defecto, como el PDF.
+- **Re-editar** un informe de un estudio cancelado: ahora se pide reabrir el estudio primero.
 
 ## Diferencias aceptadas
+- El tamaño de letra del editor es una lista en pt (8–36) en vez del campo escribible del CRM; el menú contextual propio de cuadros del CRM (clic derecho) se reemplaza por el menú de la librería al pulsar una celda (mismas opciones).
 - Eliminar marca `deleted_at` (regla del proyecto) en vez de copiar a `papelera_pacs`; se restaura desde Papelera (módulo propio).
 - Las miniaturas salen por la API con sesión; las imágenes que siguen en el CRM se verán aquí tras la copia de archivos (`docs/pendientes-produccion.md`).
 

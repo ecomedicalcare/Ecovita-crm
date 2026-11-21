@@ -150,6 +150,7 @@ export const MODULOS: Modulo[] = [
   },
   // Formulario de la evaluación (evaluacion-medica.php): nueva (?paciente_id), ver y editar
   { clave: 'pacs', ruta: '/pacs/nuevo', permiso: 'puede_crear_pacs', Pagina: cargar(() => import('./pacs/nuevo/PaginaNuevo'), 'default') },
+  { clave: 'pacs', ruta: '/pacs/:id/informe', permiso: 'puede_ver_pacs', Pagina: cargar(() => import('./pacs/informe/PaginaInforme'), 'default') },
   { clave: 'pacs', ruta: '/pacs/:id', permiso: 'puede_ver_pacs', Pagina: cargar(() => import('./pacs/estudio/PaginaEstudio'), 'default') },
   { clave: 'pacs', ruta: '/pacs', permiso: 'puede_ver_pacs', datos: () => precargar(pacs.CLAVE_OPC, pacs.opciones), Pagina: cargar(() => import('./pacs/lista/PaginaPacs'), 'default') },
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },

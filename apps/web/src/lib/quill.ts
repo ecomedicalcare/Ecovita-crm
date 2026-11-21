@@ -10,7 +10,7 @@ import 'quill-table-better/dist/quill-table-better.css';
  * (informe PACS, plantillas médico-legales…) llaman a registrarQuill() y usan `table: false` + `table-better`.
  */
 export const FUENTES = ['sans-serif', 'serif', 'monospace', 'arial', 'calibri', 'times-new-roman'];
-export const TAMANOS_PT = ['8pt', '9pt', '10pt', '10.5pt', '11pt', '12pt', '13pt', '14pt', '16pt', '18pt', '20pt', '24pt', '28pt', '36pt'];
+export const TAMANOS_PT: (string | false)[] = ['8pt', '9pt', '10pt', '10.5pt', false, '12pt', '13pt', '14pt', '16pt', '18pt', '20pt', '24pt', '28pt', '36pt'];
 export const INTERLINEADOS = ['1', '1.15', '1.5', '2', '2.5', '3'];
 export const ESPACIOS = ['0pt', '6pt', '12pt', '18pt', '24pt'];
 /** Formatos que quita «Borrar formato» (las listas y los cuadros se respetan). */

@@ -1,17 +1,17 @@
 /* Editor del informe (pacs-quill-shared.js): se ve como la hoja del PDF (Carta con márgenes de 1": 762 px útiles).
    La barra queda pegada arriba al desplazar; el zoom escala la hoja; en celular la hoja usa todo el ancho. */
-.px-qwrap { --px-hoja: 762px; border: 1px solid var(--ck-border); border-radius: var(--ck-r, 14px); background: var(--ck-surface-2, var(--ck-surface)); overflow: hidden; }
-.px-qwrap .ql-toolbar.ql-snow { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 2px 4px; border: 0; border-bottom: 1px solid var(--ck-border);
-  background: var(--ck-surface); padding: 6px 8px; font-family: inherit; }
+.px-qwrap { --px-hoja: 762px; border: 1px solid var(--ck-line); border-radius: var(--ck-r, 14px); background: var(--ck-soft); overflow: hidden; }
+.px-qwrap .ql-toolbar.ql-snow { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 2px 4px; border: 0; border-bottom: 1px solid var(--ck-line);
+  background: var(--ck-card); padding: 6px 8px; font-family: inherit; }
 .px-qwrap .ql-toolbar .ql-formats { margin-right: 6px; display: inline-flex; align-items: center; }
-.px-qwrap .ql-snow .ql-stroke { stroke: var(--ck-text-2, currentColor); }
-.px-qwrap .ql-snow .ql-fill { fill: var(--ck-text-2, currentColor); }
-.px-qwrap .ql-snow .ql-picker { color: var(--ck-text-2); }
+.px-qwrap .ql-snow .ql-stroke { stroke: var(--ck-muted); }
+.px-qwrap .ql-snow .ql-fill { fill: var(--ck-muted); }
+.px-qwrap .ql-snow .ql-picker { color: var(--ck-muted); }
 .px-qwrap .ql-snow.ql-toolbar button:hover .ql-stroke, .px-qwrap .ql-snow.ql-toolbar button.ql-active .ql-stroke { stroke: var(--ck-acc); }
 .px-qwrap .ql-snow.ql-toolbar button:hover .ql-fill, .px-qwrap .ql-snow.ql-toolbar button.ql-active .ql-fill { fill: var(--ck-acc); }
-.px-qwrap .ql-snow .ql-picker-options { background: var(--ck-surface); border-color: var(--ck-border); border-radius: 10px; box-shadow: var(--ck-shadow-lg, 0 10px 30px rgb(0 0 0 / .18)); }
+.px-qwrap .ql-snow .ql-picker-options { background: var(--ck-card); border-color: var(--ck-line); border-radius: 10px; box-shadow: var(--ck-sh); }
 .px-qwrap .ql-snow .ql-picker.ql-size .ql-picker-label::before, .px-qwrap .ql-snow .ql-picker.ql-size .ql-picker-item::before { content: attr(data-value); }
-.px-qwrap .ql-snow .ql-picker.ql-size .ql-picker-label:not([data-value])::before { content: '11pt'; }
+.px-qwrap .ql-snow .ql-picker.ql-size .ql-picker-label:not([data-value])::before, .px-qwrap .ql-snow .ql-picker.ql-size .ql-picker-item:not([data-value])::before { content: '11pt'; }
 .px-qwrap .ql-snow .ql-picker.ql-font .ql-picker-label[data-value]::before, .px-qwrap .ql-snow .ql-picker.ql-font .ql-picker-item[data-value]::before { content: attr(data-value); text-transform: capitalize; }
 .px-qwrap .ql-container.ql-snow { border: 0; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; overflow: auto; scrollbar-width: thin; }
 .px-qwrap .ql-editor { box-sizing: content-box; width: var(--px-hoja); max-width: none; margin: 16px auto; padding: 28px 32px; background: #fff; color: #111827;
@@ -30,9 +30,10 @@
 .px-qwrap .ql-editor .ql-font-monospace { font-family: ui-monospace, Consolas, monospace; }
 .px-qwrap.is-ro { background: transparent; }
 .px-qwrap.is-ro .ql-editor { margin: 0 auto; box-shadow: none; padding: 8px 4px; background: transparent; color: var(--ck-text); }
-.px-qwrap.is-ro .ql-editor td, .px-qwrap.is-ro .ql-editor th { border-color: var(--ck-border); }
+.px-qwrap.is-ro .ql-editor td, .px-qwrap.is-ro .ql-editor th { border-color: var(--ck-line); }
 .px-qx-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; align-items: end; }
 .px-qx-form--1, .px-qx-form .px-qx-ancho, .px-qx-form > .ck-switch { grid-column: 1 / -1; }
 .px-qx-form--1 { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 860px) { .px-qwrap .ql-editor { width: auto; margin: 10px; padding: 18px 16px; zoom: 1; } }
 @media (max-width: 420px) { .px-qx-form { grid-template-columns: minmax(0, 1fr); } .px-qwrap .ql-toolbar.ql-snow { padding: 4px; } .px-qwrap .ql-editor { margin: 6px; padding: 12px 10px; } }
+.px-qwrap .ql-editor table { max-width: 100%; table-layout: fixed; }
