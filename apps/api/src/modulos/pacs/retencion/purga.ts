@@ -82,9 +82,10 @@ export async function guardarAjustes(q: Quien, i: Entrada, p: Peticion) {
   const dias = Math.max(1, Math.min(60, Math.trunc(Number(v.pacs_recordatorio_dias)) || 3));
   const val = { pacs_purga_activa: r.activa ? '1' : '0', pacs_purga_meses: String(r.meses), pacs_purga_base: r.base, pacs_purga_cancelados: r.cancelados ? '1' : '0',
     pacs_purga_sin_informe: r.sin_inf ? '1' : '0', pacs_purga_proteger_ultimo: r.proteger ? '1' : '0', pacs_purga_lote: String(r.lote),
-    pacs_purga_responsable: String(r.activa ? q.uid : r.responsable), pacs_recordatorio_dias: String(dias), pacs_recordatorio_activo: v.pacs_recordatorio_activo === true || v.pacs_recordatorio_activo === '1' ? '1' : '0' };
+    pacs_purga_responsable: String(r.activa ? q.uid : r.responsable), pacs_recordatorio_dias: String(dias), pacs_recordatorio_activo: v.pacs_recordatorio_activo === true || v.pacs_recordatorio_activo === '1' ? '1' : '0',
+    pacs_ia_activa: v.pacs_ia_activa === false || v.pacs_ia_activa === '0' ? '0' : '1', pacs_ia_limite_diario: String(Math.max(1, Math.min(1000, Math.trunc(Number(v.pacs_ia_limite_diario)) || 20))) };
   if (r.activa && !puede(q, 'puede_eliminar_pacs')) throw err('Para activar la retención automática necesitas también el permiso de eliminar estudios.');
   await ponerCfg(val);
-  await log(q, 'pacs_ajustes', `Retención PACS: ${r.activa ? `activa, ${r.meses} meses por ${r.base}` : 'apagada'} · recordatorio ${val.pacs_recordatorio_activo === '1' ? `a los ${dias} días` : 'apagado'}`, p);
+  await log(q, 'pacs_ajustes', `Retención PACS: ${r.activa ? `activa, ${r.meses} meses por ${r.base}` : 'apagada'} · recordatorio ${val.pacs_recordatorio_activo === '1' ? `a los ${dias} días` : 'apagado'} · IA ${val.pacs_ia_activa === '1' ? `encendida (${val.pacs_ia_limite_diario}/día)` : 'apagada'}`, p);
   return { ok: true, msg: 'Ajustes de PACS guardados.' };
 }

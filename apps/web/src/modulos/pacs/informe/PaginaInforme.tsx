@@ -13,6 +13,7 @@ import { Imagenes, Notas, Versiones, abrirVisor } from './Lateral';
 import { Barra } from './Barra';
 import { VistaPrevia } from './VistaPrevia';
 import { EnvioHost, abrirEnvio } from '../envio/host';
+import { AsistenteIa } from '../ia/AsistenteIa';
 import '../pacs.css';
 import '../estudio/estudio.css';
 import './informe.css';
@@ -79,6 +80,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
         <div className="px-ver__main ck-apilado">
           {!ro && <Plantillas lista={d.plantillas} deModalidad={d.deModalidad} modalidad={e.modalidad} tipo={e.tipo} puedeEditar={p.editar} editores={s.editores} textos={s.textos}
             alAplicar={s.aplicarPlantilla} recargar={recargar} />}
+          {!ro && <AsistenteIa estudioId={e.id} editores={s.editores} textos={s.textos} alCambiar={s.marcar} />}
           {SECCIONES_INFORME.map((x, n) => (
             <section key={x.k} className="ck-card px-sec px-qsec">
               <h2 className="px-sec__t"><span className="px-num">{n + 1}</span> {x.t} {x.req ? <span className="px-req">*</span> : x.k === 'recomendaciones' && <span className="ck-muted px-opt">opcional</span>}</h2>

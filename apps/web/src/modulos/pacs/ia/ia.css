@@ -1,0 +1,41 @@
+/* Asistente de IA del informe (pacs-4c). Prefijo pxia. Acento del módulo (var(--ck-acc)). */
+.pxia { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .85rem 1rem; }
+.pxia__ico { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 12px; flex: 0 0 auto;
+  background: color-mix(in srgb, var(--ck-acc) 14%, transparent); color: var(--ck-acc); }
+.pxia__ico .crm-ico { width: 1.2rem; height: 1.2rem; }
+.pxia__t { display: flex; flex-direction: column; gap: .1rem; min-width: 12rem; flex: 1 1 14rem; }
+.pxia__t b { font-size: .9rem; }
+.pxia__t small { font-size: .76rem; color: var(--ck-muted); }
+.pxia__acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* Texto con formato que devuelve la IA (ya saneado en el servidor) */
+.pxia-html { font-size: .84rem; line-height: 1.55; color: var(--ck-text); overflow-wrap: anywhere; }
+.pxia-html p { margin: 0 0 .5rem; } .pxia-html p:last-child { margin-bottom: 0; }
+.pxia-html ul, .pxia-html ol { margin: .2rem 0 .5rem; padding-left: 1.2rem; } .pxia-html ul { list-style: disc; } .pxia-html ol { list-style: decimal; }
+
+/* Borrador sugerido */
+.pxia-sug__sec { border: 1px solid var(--ck-line); border-radius: 14px; padding: .8rem .9rem; background: var(--ck-soft); transition: border-color .2s; }
+.pxia-sug__sec.is-usada { border-color: color-mix(in srgb, var(--ck-ok) 45%, var(--ck-line)); }
+.pxia-sug__sec header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .55rem; }
+.pxia-sug__sec h3 { margin: 0 auto 0 0; font-size: .86rem; }
+
+/* Chat */
+.pxia-chat__cuerpo { display: flex; flex-direction: column; gap: .65rem; }
+.pxia-chat__top { display: flex; justify-content: flex-end; }
+.pxia-chat__vacio { display: flex; flex-direction: column; align-items: center; gap: .7rem; text-align: center; padding: 1.5rem .5rem; color: var(--ck-muted); font-size: .84rem; }
+.pxia-chat__vacio > .crm-ico { width: 2rem; height: 2rem; color: var(--ck-acc); }
+.pxia-chat__vacio .ck-chips { justify-content: center; }
+.pxia-msg { position: relative; max-width: 92%; padding: .65rem .8rem; border-radius: 14px; font-size: .84rem; }
+.pxia-msg.is-user { align-self: flex-end; background: var(--ck-acc); color: #fff; border-bottom-right-radius: 4px; }
+.pxia-msg.is-user p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pxia-msg.is-assistant { align-self: flex-start; background: var(--ck-soft); border: 1px solid var(--ck-line); border-bottom-left-radius: 4px; padding-right: 2.6rem; }
+.pxia-msg__acts { position: absolute; top: .3rem; right: .3rem; }
+.pxia-msg.is-pensando { display: inline-flex; gap: 4px; padding: .8rem 1rem; }
+.pxia-msg.is-pensando i { width: 7px; height: 7px; border-radius: 50%; background: var(--ck-muted); animation: pxiaPunto 1s infinite ease-in-out; }
+.pxia-msg.is-pensando i:nth-child(2) { animation-delay: .15s; } .pxia-msg.is-pensando i:nth-child(3) { animation-delay: .3s; }
+@keyframes pxiaPunto { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.pxia-chat__form { display: flex; align-items: flex-end; gap: .5rem; width: 100%; }
+.pxia-chat__form textarea { flex: 1 1 auto; min-width: 0; resize: vertical; min-height: 2.6rem; max-height: 10rem; }
+@media (max-width: 420px) { .pxia__acts, .pxia__acts .ck-btn { width: 100%; } .pxia__acts .ck-btn { justify-content: center; } .pxia-chat__form { flex-direction: column; align-items: stretch; } }
+@media (prefers-reduced-motion: reduce) { .pxia-msg.is-pensando i { animation: none; } }
+html[data-motion="off"] .pxia-msg.is-pensando i { animation: none; }

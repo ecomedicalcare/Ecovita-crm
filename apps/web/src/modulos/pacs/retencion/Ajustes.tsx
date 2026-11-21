@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alternar, Boton, Icono, Interruptor, Modal, PestanasGoo, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import * as papi from '../api';
+import { AjustesIa } from './AjustesIa';
 import './retencion.css';
 
 /**
@@ -36,11 +37,11 @@ export function AjustesPacs({ onCerrar, puedeEliminar }: { onCerrar: () => void;
   const probar = async () => { setOcupado('p'); try { const r = await api<{ ok: boolean; msg: string }>('/api/pacs/probar_recordatorio', { method: 'POST', body: '{}' }); toast(r.ok ? 'ok' : 'warn', r.msg); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(''); } };
   const max = Math.max(1, ...(prev?.anios.map((a) => a.n) ?? [1]));
   return (
-    <Modal abierto onCerrar={onCerrar} titulo="Retención y recordatorios" subtitulo="Configuraciones › PACS" icono="archive" tamano="lg"
+    <Modal abierto onCerrar={onCerrar} titulo="Retención, recordatorios e IA" subtitulo="Configuraciones › PACS" icono="archive" tamano="lg"
       pie={<><Boton variante="ghost" onClick={onCerrar}>Cerrar</Boton><Boton variante="primary" icono="save" ocupado={ocupado === 'g'} disabled={!sucio} onClick={() => void guardar()}>Guardar</Boton></>}>
       {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : <div className="ck-apilado pxr">
-        <PestanasGoo etiqueta="Sección" activa={tab} onCambiar={setTab} pestanas={[{ valor: 'retencion', etiqueta: 'Retención', icono: 'archive' }, { valor: 'recordatorio', etiqueta: 'Recordatorio', icono: 'alarm-clock' }]} />
-        {tab === 'retencion' ? <>
+        <PestanasGoo etiqueta="Sección" activa={tab} onCambiar={setTab} pestanas={[{ valor: 'retencion', etiqueta: 'Retención', icono: 'archive' }, { valor: 'recordatorio', etiqueta: 'Recordatorio', icono: 'alarm-clock' }, { valor: 'ia', etiqueta: 'Asistente IA', icono: 'sparkles' }]} />
+        {tab === 'ia' ? <AjustesIa v={v} set={set} /> : tab === 'retencion' ? <>
           <Interruptor checked={si('pacs_purga_activa')} onChange={(e) => set('pacs_purga_activa', e.target.checked ? '1' : '0')}
             etiqueta={<>Retención automática <small className="ck-muted">· una vez al día, al abrir PACS; los estudios van a la papelera</small></>} />
           <div className="pxr__grid">

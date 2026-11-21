@@ -139,8 +139,11 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **pacs-1 hecho** (lista, historia, estadísticas, CSV, nuevo estudio, estados; ficha `docs/modulos/pacs.md`). **pacs-2a hecho** (visor `/pacs/:id`). **pacs-2b hecho** (collage). **pacs-3a hecho** (informe `/pacs/:id/informe`; editor Quill común en `apps/web/src/lib/quill.ts` con quill-table-better, también en Médico-legales). **pacs-3b hecho** (PDF propio con QR, vista previa, verificación pública `/validar/pacs`). **pacs-3c hecho** (plantillas
     `/pacs/plantillas`, vista Tarjetas o Tabla). **PACS ya no abre el CRM** salvo la Papelera.
     **pacs-4a hecho** (envíos: todos los estudios firmados del mismo día en un correo, collages a calidad nativa, lote por
-    paciente, ZIP, «al firmar, enviar»; `modulos/pacs/envio/`, API `envios/`). Siguiente: **pacs-4b/4c** (retención/purga,
-    recordatorios, IA) y **pacs-2c** (layout libre del collage), en ese orden; Carlos pidió hacer ambos.
+    paciente, ZIP, «al firmar, enviar»; `modulos/pacs/envio/`, API `envios/`). **pacs-4b hecho** (retención a la papelera
+    con vista previa, recordatorio diario; API `retencion/`). **pacs-4c hecho** (IA del informe: Sugerir con IA y Chat con
+    IA guardado por estudio, tope diario; API `ia/`, web `modulos/pacs/ia/`). Siguiente: **pacs-2c** (layout libre del collage).
+    - **Estética de tablas (PR #109, en todo el CRM):** encabezado de `.ck-fila` con franja, hover con el acento, `Alternar`
+      con el estilo del selector del CRM y `nombreLegible()` del kit (nombres en MAYÚSCULAS → nombre propio al mostrarlos).
   - **Para la otra cuenta (piezas comunes que dejó PACS):**
     - `apps/web/src/lib/quill.ts`: registro **único** de Quill 2 con **quill-table-better** (cuadros tipo Word). Todo
       editor nuevo llama a `registrarQuill()` y usa `...modTablas()`, `ponerHtml()` y `leerHtml()`; el cuadro de fábrica
