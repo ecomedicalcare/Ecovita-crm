@@ -34,7 +34,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | medicos | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 91% |
 | notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | 73% |
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
-| pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
+| pacs | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
 | plantillas | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
 | reporte-salud | — | ✓ | ⚠ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
@@ -209,20 +209,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Íconos**: 150 Icono · 2 <svg> propios
 - ✓ **Oscuro**: 461 variables del kit · 42 reglas de oscuro
 
-### pacs — 100%
+### pacs — 92%
 
-- ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 96 del kit · 59 <button> propios
-- ✓ **Listas**: 5 listas del kit
+- ✓ **Pestañas**: 2 PestanasGoo
+- ✓ **Botones**: 119 del kit · 66 <button> propios
+- ⚠ **Listas**: 5 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 64 usos
-- ✓ **Apilado**: 4 página(s)
+- ✓ **Modales**: 79 usos
+- ✓ **Apilado**: 6 página(s)
 - ✓ **Scroll**: 4 hoja(s) con scroll cuidado
-- ✓ **Colores**: 80 usos del acento · 62 colores fijos en TSX
-- ✓ **Responsive**: 1 @container · 35 @media
-- ✓ **Estados**: 50
-- ✓ **Íconos**: 172 Icono · 2 <svg> propios
-- ✓ **Oscuro**: 269 variables del kit · 9 reglas de oscuro
+- ✓ **Colores**: 92 usos del acento · 76 colores fijos en TSX
+- ✓ **Responsive**: 1 @container · 40 @media
+- ✓ **Estados**: 66
+- ✓ **Íconos**: 200 Icono · 2 <svg> propios
+- ✓ **Oscuro**: 302 variables del kit · 9 reglas de oscuro
 
 ### perfil — 90%
 

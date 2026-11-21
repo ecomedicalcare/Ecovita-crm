@@ -15,7 +15,9 @@ import { recetaCollage } from './imagenes/collage';
 import { datosInforme } from './informe/leer';
 import { guardarInforme, reabrirInforme } from './informe/guardar';
 import { guardarPlantilla } from './plantillas/guardar';
-import { pdfCtxPacs, pdfLogPacs } from './informe/pdf';
+import { centroPacs, pdfCtxPacs, pdfLogPacs } from './informe/pdf';
+import { activarPlantilla, listaPlantillas, papeleraPlantilla, reordenarPlantillas } from './plantillas/lista';
+import { clasificarEstudio, eliminarCategoria, guardarCategoria } from './plantillas/categorias';
 import { firmaMedico } from '../evaluaciones/form';
 
 /**
@@ -48,6 +50,9 @@ export const GET: Record<string, AccionGet> = {
   informe: (sp) => datosInforme(sp.get('id')),
   firma: (sp) => firmaMedico(id(sp.get('id'))),
   pdf_ctx: (sp) => pdfCtxPacs(sp.get('id'), sp.get('medico')),
+  // pacs-3c · plantillas
+  plantillas: (_, { q }) => listaPlantillas(q),
+  centro: async () => ({ centro: await centroPacs() }),
 };
 
 export const POST: Record<string, AccionPost> = {
@@ -64,4 +69,10 @@ export const POST: Record<string, AccionPost> = {
   reabrir_informe: (i, { q, p }) => reabrirInforme(q, i, p),
   guardar_plantilla: (i, { q, p }) => guardarPlantilla(q, i, p),
   pdf_log: (i, { q, p }) => pdfLogPacs(q, i, p),
+  activar_plantilla: (i, { q, p }) => activarPlantilla(q, i, p),
+  papelera_plantilla: (i, { q, p }) => papeleraPlantilla(q, i, p),
+  reordenar_plantillas: (i, { q, p }) => reordenarPlantillas(q, i, p),
+  guardar_categoria: (i, { q, p }) => guardarCategoria(q, i, p),
+  eliminar_categoria: (i, { q, p }) => eliminarCategoria(q, i, p),
+  clasificar_estudio: (i, { q, p }) => clasificarEstudio(q, i, p),
 };
