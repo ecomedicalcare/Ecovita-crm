@@ -1,6 +1,7 @@
 import { CATEGORIAS_INV, catInfo, subtipoLabel, type FiltrosInv, type KardexInv, type OpcionesInv, type PaginaArtInv, type ResumenInv } from '@ecovita/shared';
 import { ej, sel, uno } from '@/lib/pg';
 import { almacenesInv, existenciaEn, lotesInv } from './almacenes';
+import { catalogoProveedores } from './proveedores';
 import { COLS, CONSUMO, HOY, ORDEN_SQL, REG, SUBQ, VAL, ajustesInv, err, filaArt, n, puede, s, whereLista, type Quien } from './comun';
 
 /** Lecturas de Inventario (resumen, listar, articulo, kardex, buscar y conteo de inventario-actions.php). */
@@ -15,7 +16,8 @@ export async function opcionesInv(q: Quien): Promise<OpcionesInv> {
   return {
     perm: { mover: puede(q, 'puede_mover_inventario'), editar: puede(q, 'puede_editar_inventario'), eliminar: puede(q, 'puede_eliminar_inventario'), exportar: puede(q, 'puede_exportar_inventario') },
     ajustes: { dias_vencer: aj.dias_vencer, factor: aj.factor }, areas: [...new Set([...aj.areas, ...(await dist('area'))])], unidades: [...new Set([...aj.unidades, ...(await dist('unidad'))])],
-    almacenes: await almacenesInv(), categorias: [...Object.keys(CATEGORIAS_INV), ...extra], proveedores: await dist('proveedor'), ubicaciones: await dist('ubicacion'),
+    almacenes: await almacenesInv(), categorias: [...Object.keys(CATEGORIAS_INV), ...extra], proveedores: [...new Set([...(await catalogoProveedores()).map((x) => x.nombre), ...(await dist('proveedor'))])].sort((a, b) => a.localeCompare(b, 'es')),
+    proveedores_cat: await catalogoProveedores(), ubicaciones: await dist('ubicacion'),
     usuario: (await uno<{ nombre: string }>("SELECT coalesce(nombre, usuario) AS nombre FROM seguridad.usuarios WHERE id = :id", { id: q.uid }))?.nombre ?? '',
   };
 }

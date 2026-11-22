@@ -67,6 +67,11 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (22-nov-2026)
 
+> **22-nov (noche):** #121 fusionado (segunda tanda del kit: sello validado como el del cierre, mantener para confirmar,
+> botón con avance, validación en vivo, hoja desde abajo en el celular). inventario-3 hecho (migración **037**: proveedores en
+> `finanzas.contactos`, órdenes de compra en `compras`, recibir crea la entrada). Siguiente: inventario-4 (Agenda: insumos por
+> estudio y consumo automático) y mostrarle a Carlos dónde van las piezas nuevas del kit en cada módulo.
+>
 > **22-nov (tarde):** lector calibrado con pasaporte dominicano y colombiano y cédula escaneada (marco automático,
 > MRZ girando y enderezando, cédula del pasaporte dominicano); 9 piezas de la galería en el kit (`/kit` → «Piezas nuevas»)
 > y avisos apilados; galería ampliada a 48 piezas. Falta: que Carlos apruebe dónde aplicar las piezas en cada módulo.

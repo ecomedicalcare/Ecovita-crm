@@ -30,6 +30,9 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
 - **Certificados (036):** correr la migración `036-certificados-idiomas` (idiomas nuevos y firma/sello por certificado) y
   comprobar que la clave `google_translate_api_key` esté en Configuraciones para que «Agregar idioma» traduzca solo.
 
+- **Inventario-3 (037):** correr `037-inventario-compras` (contactos/proveedores y órdenes de compra); revisar en «Proveedores» que
+  los nombres del CRM no hayan quedado duplicados por errores de escritura.
+
 ## 2 · Comprobaciones después de configurarlo
 - [ ] `/api/health` responde `{"ok":true,"db":"ok"}`.
 - [ ] Emitir una receta y una orden de prueba: en el PDF salen el **logo**, la **firma** y el **sello** del médico, y el

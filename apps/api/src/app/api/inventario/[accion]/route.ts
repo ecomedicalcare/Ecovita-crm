@@ -10,6 +10,9 @@ import { aplicarConteo, registrarDocumento, revertirMovimiento } from '@/modulos
 import { csvInv, excelInv, reporteInv } from '@/modulos/inventario/reportes';
 import { pdfCtx } from '@/modulos/evaluaciones/pdf';
 import { almacenesInv, guardarAlmacen, lotesInv } from '@/modulos/inventario/almacenes';
+import { guardarProveedor, proveedoresInv } from '@/modulos/inventario/proveedores';
+import { ordenInv, ordenesInv } from '@/modulos/inventario/ordenes';
+import { estadoOrden, guardarOrden, recibirOrden } from '@/modulos/inventario/ordenes-escribir';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -35,6 +38,10 @@ export const GET = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion 
     conteo: () => conteoInv({ categoria: sp.get('categoria') ?? '', area: sp.get('area') ?? '', ubicacion: sp.get('ubicacion') ?? '', almacen: f.almacen }),
     almacenes: () => almacenesInv(true), lotes: () => lotesInv(Number(sp.get('id')) || 0, f.almacen),
     excel: () => excelInv(q, f, peticionDe(req)),
+    proveedores: () => proveedoresInv(sp.get('todos') === '1'),
+    ordenes: () => ordenesInv({ estado: (sp.get('estado') ?? '').slice(0, 20), q: f.q, proveedor: Number(sp.get('proveedor')) || 0 }, page),
+    orden: () => ordenInv(q, Number(sp.get('id')) || 0),
+    orden_pdf: async () => ({ centro: (await pdfCtx(q, 0, 0)).centro, orden: await ordenInv(q, Number(sp.get('id')) || 0) }),
     comprobante: async () => {
       const d = await comprobanteInv((sp.get('numero') ?? '').slice(0, 30));
       if (!d) throw new HttpError(404, 'Comprobante no encontrado.', 'no_encontrado');
@@ -54,6 +61,8 @@ export const POST = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion
     guardar_articulo: async () => guardarArticulo(q, i, p, await autorDe(q.uid)), estatus: () => estatusArticulo(q, i, p), eliminar: () => eliminarArticulos(q, i, p),
     registrar: async () => registrarDocumento(q, i, p, await autorDe(q.uid)), revertir: async () => revertirMovimiento(q, i, p, await autorDe(q.uid)),
     aplicar_conteo: async () => aplicarConteo(q, i, p, await autorDe(q.uid)), cargar_catalogo: () => cargarCatalogo(q, i, p), guardar_almacen: () => guardarAlmacen(q, i, p),
+    guardar_proveedor: () => guardarProveedor(q, i, p), guardar_orden: async () => guardarOrden(q, i, p, await autorDe(q.uid)), estado_orden: () => estadoOrden(q, i, p),
+    recibir_orden: async () => recibirOrden(q, i, p, await autorDe(q.uid)),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

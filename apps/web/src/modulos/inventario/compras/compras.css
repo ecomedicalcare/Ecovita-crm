@@ -1,0 +1,45 @@
+/* Inventario-3 · órdenes de compra y proveedores (acento del módulo; el cian #0e7490 solo marca lo de compras) */
+.iv-sec-btns { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: .4rem; }
+
+/* Lista de órdenes */
+.iv-ocf { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; padding: .75rem .9rem; }
+.iv-ocf .ck-search { flex: 1 1 16rem; min-width: 0; }
+.iv-ocf__chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.iv-ocf__chips .ck-chip { display: inline-flex; align-items: center; gap: .35rem; }
+.iv-ocf__n { min-width: 1.25rem; padding: 0 .3rem; border-radius: 99px; background: var(--ck-soft); font-size: .66rem; text-align: center; }
+.iv-ocf__chips .ck-chip.is-on .iv-ocf__n { background: rgba(255, 255, 255, .28); }
+.iv-ocl .ck-fila { --cols: minmax(9rem, 1fr) minmax(12rem, 1.6fr) minmax(8.5rem, .9fr) minmax(7rem, .8fr) minmax(7rem, .8fr) 5.5rem; cursor: pointer; }
+.iv-ocl .ck-fila > span:not(.ck-acts) { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; min-width: 0; }
+.iv-ocl .ck-acts { display: flex; flex-direction: row; gap: .3rem; justify-content: flex-end; }
+.iv-ocl .ck-fila small { font-size: .72rem; color: var(--ck-muted); }
+.iv-ocl .ck-fila:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: -2px; }
+.iv-oca { display: grid; gap: .2rem; } .iv-oca .ck-bar { width: 100%; max-width: 6rem; }
+
+/* Modal de la orden y de recibir */
+.iv-oc__datos { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: .7rem; }
+.iv-oc__prov { display: flex; gap: .4rem; } .iv-oc__prov .ck-select { flex: 1; min-width: 0; }
+.iv-oc__tot { font-size: .84rem; color: var(--ck-muted); } .iv-oc__tot b { color: var(--ck-text); font-size: 1rem; margin-left: .25rem; font-variant-numeric: tabular-nums; }
+.iv-oc__esp { flex: 1; }
+.iv-lins.is-oc .iv-lin { grid-template-columns: minmax(0, 1fr) 6.5rem 7.5rem 7rem auto; }
+.iv-rec__l .iv-lin { grid-template-columns: minmax(0, 1fr) 6rem 7rem 7rem 9rem 7rem; }
+@media (max-width: 900px) { .iv-oc__datos { grid-template-columns: minmax(0, 1fr); } .iv-lins.is-oc .iv-lin, .iv-rec__l .iv-lin { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; } }
+
+/* Detalle de la orden */
+.iv-ocd__hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 1rem; border-radius: 16px; background: var(--ck-soft); }
+.iv-ocd__hero > div:first-child { display: grid; gap: .1rem; } .iv-ocd__hero small { color: var(--ck-muted); font-size: .76rem; }
+.iv-ocd__av { flex: 1 1 14rem; max-width: 22rem; }
+.iv-lotes__f.iv-ocd__f { grid-template-columns: minmax(0, 1.8fr) .8fr 1fr .9fr .9fr; }
+.iv-lotes__f.iv-ocd__f > span:first-child { flex-direction: column; align-items: flex-start; gap: .15rem; }
+.iv-ocd__f.is-ok { background: color-mix(in srgb, #059669 6%, transparent); }
+.iv-ocd__cancel { padding: .8rem; border-radius: 14px; border: 1px solid color-mix(in srgb, #dc2626 35%, var(--ck-line)); background: color-mix(in srgb, #dc2626 5%, var(--ck-card)); display: grid; gap: .6rem; }
+.iv-ocd__cancel h4 { margin: 0; color: #dc2626; }
+.iv-ocd__cancel-a { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.iv-oc__link { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: var(--ck-acc); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Proveedores */
+.iv-prov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; } .iv-prov__full { grid-column: 1 / -1; }
+@media (max-width: 640px) { .iv-prov { grid-template-columns: minmax(0, 1fr); } }
+.iv-provl { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.iv-provl li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .6rem .8rem; border-radius: 14px; border: 1px solid var(--ck-line); background: var(--ck-card); }
+.iv-provl li.is-off { opacity: .6; }
+.iv-provl__t { flex: 1 1 14rem; display: flex; flex-direction: column; min-width: 0; } .iv-provl__t small, .iv-provl__n small { color: var(--ck-muted); font-size: .74rem; }

@@ -2,6 +2,7 @@ import { CATALOGO_INV, catCanon, catInfo } from '@ecovita/shared';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { err, exigir, fecha, log, n, nn, s, texto, type Quien } from './comun';
+import { proveedorId } from './proveedores';
 import { registrarEn } from './registrar';
 
 /** Alta, edición, estatus, papelera (solo en cero, E5) y catálogo sugerido (crear_articulo … cargar_catalogo del CRM). */
@@ -55,10 +56,12 @@ export async function guardarArticulo(q: Quien, i: Record<string, unknown>, p: P
       const n0 = await ej(`UPDATE inventario.articulos SET ${SETS.map((k) => (k === 'lote' || k === 'fecha_vencimiento' ? `${k} = CASE WHEN stock_actual > 0 THEN ${k} ELSE :${k} END` : `${k} = :${k}`)).join(', ')}, costo_unitario = CASE WHEN stock_actual > 0 THEN costo_unitario ELSE :costo_unitario END,
         valor_total = round(stock_actual * CASE WHEN stock_actual > 0 THEN costo_unitario ELSE :costo_unitario END, 2) WHERE id = :id AND deleted_at IS NULL`, { ...f, id }, c);
       if (!n0) throw err('Artículo no encontrado.', 404, 'no_encontrado');
+      await ej('UPDATE inventario.articulos SET proveedor_id = :pid WHERE id = :id', { pid: await proveedorId(c, f.proveedor, q.uid), id }, c);
       return { id, codigo: f.codigo, nombre: f.nombre, doc: null as null | { numero: string } };
     }
     const nuevo = await uno<{ id: number }>(`INSERT INTO inventario.articulos (${SETS.join(', ')}, stock_inicial, stock_actual, creado_por)
       VALUES (${SETS.map((k) => `:${k}`).join(', ')}, 0, 0, :uid) RETURNING id::int`, { ...f, uid: q.uid }, c);
+    await ej('UPDATE inventario.articulos SET proveedor_id = :pid WHERE id = :id', { pid: await proveedorId(c, f.proveedor, q.uid), id: nuevo!.id }, c);
     const ini = Math.max(0, n(i.stock_inicial));
     let doc = null;
     if (ini > 0) { // la existencia inicial entra como movimiento: queda en el kardex
