@@ -44,7 +44,8 @@ módulo lea de aquí y que aquí se vea qué pasa con cada ítem.
 4. Costo real y margen por estudio (con Inventario).
 5. Catálogo público y Eco.
 
-## Preguntas para Carlos
-1. ¿Qué listas de precios usan hoy (particular, ARS, empresas, médicos referidores)?
-2. ¿Venden paquetes o combos de estudios?
-3. ¿Quieren la preparación del paciente en el recordatorio de WhatsApp?
+## Respuestas de Carlos (22-nov-2026)
+1. **Precios:** hoy son particulares. Hay que **añadir los de las ARS**, que dependen del módulo **Sistema ARS** (aún no existe):
+   va al plan de módulos nuevos, conectado con Finanzas (`plan-modulos-nuevos.md` §12).
+2. **Combos de estudios:** sí se venden → se agregan (paquete = varios ítems con un precio, se agenda y factura junto).
+3. **Preparación del paciente:** sí, en el recordatorio por **WhatsApp y por correo**.

@@ -44,15 +44,15 @@
       en vivo (código, nombre, total con ITBIS, margen), cambios sin guardar, «Guardar y crear otro», valores por
       defecto de Configuraciones; nombre repetido no se permite.
 - [x] Papelera de ítems: restaurar (toma el siguiente número), eliminar definitivo, vaciar; numeración sin huecos.
-### item-2 · clasificación y numeración (pestaña Ítems de Configuraciones)
-- [ ] Salud del catálogo: sin categoría, sin subcategoría, sin unidad, sin precio, servicios sin duración, en categorías
+### item-2 · clasificación y numeración (pestaña Ítems de Configuraciones) — hecha
+- [x] Salud del catálogo: sin categoría, sin subcategoría, sin unidad, sin precio, servicios sin duración, en categorías
       inactivas, categorías vacías, nombres repetidos y numeración (huecos / repetidos) con «Ordenar sin huecos».
-- [ ] Árbol de clasificación: categorías (crear, editar, activar, eliminar si está vacía, reordenar arrastrando) y
+- [x] Árbol de clasificación: categorías (crear, editar, activar, eliminar si está vacía, reordenar con subir / bajar) y
       subcategorías (crear con modalidad PACS, editar, activar, eliminar, mover a otra categoría con sus ítems).
-- [ ] Item Unidad: crear, editar (inventariable o no), activar, eliminar si no se usa.
-- [ ] Preferencias: vista, orden y página por defecto; valores del ítem nuevo; modo del arrastre (intercambiar/correr),
+- [x] Item Unidad: crear, editar (inventariable o no), activar, eliminar si no se usa.
+- [x] Preferencias: vista, orden y página por defecto; valores del ítem nuevo; modo del arrastre (intercambiar/correr),
       permitir arrastre y pedir confirmación.
-- [ ] Arrastre en tabla y mosaico: soltar sobre otro ítem cambia el código ITM; bandeja de categorías para clasificar
+- [x] Arrastre en tabla y mosaico: soltar sobre otro ítem cambia el código ITM; bandeja de categorías para clasificar
       (uno o los seleccionados), todo con «Deshacer»; «Cambiar código…» con número.
 ### item-3 · masivos, Excel y fichas
 - [ ] Cambios masivos: tabla editable (nombre, categoría, subcategoría, unidad, precio, estatus), «Aplicar a las filas
@@ -65,4 +65,6 @@
   referencia de la cita); se queda en la papelera con aviso.
 - El nombre repetido se compara sin distinguir mayúsculas ni espacios; la subcategoría debe pertenecer a la categoría.
 - La búsqueda ignora tildes y entiende «ITM-00012» o «12» como el código.
+- «Por página» va en la barra de arriba (junto al orden), no en el pie: la paginación del kit queda centrada (Carlos).
+- Categorías, subcategorías y unidades se borran con `deleted_at` (el CRM borraba la fila).
 - La imagen se achica en el navegador (WEBP, 1200 px) y se guarda en la carpeta privada, no en una carpeta pública.

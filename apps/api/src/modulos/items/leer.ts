@@ -61,7 +61,7 @@ export async function prefsItems(editar: boolean): Promise<PrefsItems> {
 }
 
 export async function opcionesItems(q: Quien): Promise<OpcionesItems> {
-  const perm = { crear: puede(q, 'puede_crear_items'), editar: puede(q, 'puede_editar_items') };
+  const perm = { crear: puede(q, 'puede_crear_items'), editar: puede(q, 'puede_editar_items'), cfg: puede(q, 'puede_cfg_estudios') };
   const [categorias, subcategorias, unidades, cuentas] = await Promise.all([
     sel<CategoriaItem>(`SELECT c.id::int, c.nombre, coalesce(c.tipo_item, 'servicio') AS tipo_item, coalesce(c.orden, 0)::int AS orden, coalesce(c.activo, true) AS activo,
         (SELECT count(*)::int FROM finanzas.items i WHERE i.categoria_id = c.id AND ${VIVO}) AS items FROM finanzas.item_categorias c WHERE c.deleted_at IS NULL ORDER BY c.orden, c.nombre`),
