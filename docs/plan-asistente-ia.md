@@ -102,6 +102,13 @@ consultas propias de Eco, igual que ya decía el flujo de migración):
 
 Cada herramienta: nombre, descripción clara, esquema estricto (`strict: true`), permiso `puede_*`, nivel, y prueba propia.
 
+**Lector de cédula y pasaporte con Eco (pedido de Carlos, 22-nov-2026):** hoy la lectura es local (Tesseract + MRZ con
+dígitos de control + código de barras, `apps/web/src/modulos/pacientes/lector/`). Cuando Eco exista, si la lectura local
+deja campos dudosos, se ofrece «Pedirle a Eco que lo lea»: la imagen recortada va al modelo con visión (con aviso al usuario
+y nunca guardada), Eco devuelve los campos en JSON estricto y el formulario sigue marcando «Verifica» lo que no cuadre con
+los dígitos de control. Nivel **Proponer**: nada se registra sin que la persona lo revise. Con el modelo local (modo
+Jarvis) la imagen no sale del servidor.
+
 ## 6 · Canales con pacientes
 
 | Canal | Proveedor (a elegir) | Notas |
