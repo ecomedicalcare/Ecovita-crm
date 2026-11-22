@@ -7,10 +7,12 @@ import { useArrastreMes } from './arrastreMes';
 
 /** Mes: cuadrícula lunes–domingo con las citas de cada día (hora, nombre, color del estado y el médico), festivos, días no laborables y «+N más». */
 interface Props { fecha: string; hoy: string; citas: CitaAgenda[]; festivos: Record<string, string>; horarios: HorarioDia[]; marcas?: Map<number, MarcaMedico>; abrir: (c: CitaAgenda, el?: HTMLElement) => void; irDia: (f: string) => void;
-  mover?: (c: CitaAgenda, fecha: string, hora: string, medico: number | null) => Promise<boolean> | void; papelera?: (c: CitaAgenda) => void }
+  mover?: (c: CitaAgenda, fecha: string, hora: string, medico: number | null) => Promise<boolean> | void; papelera?: (c: CitaAgenda) => void;
+  /** Tareas de cada día (ag-task-stack del CRM): 2 chips, o 1 si el día ya tiene 3 citas o más. */
+  tareas?: (fecha: string, max: number) => React.ReactNode }
 const MAX = 3;
 
-export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDia, mover, papelera }: Props) {
+export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDia, mover, papelera, tareas }: Props) {
   const arr = useArrastreMes({ mover, papelera });
   const movible = (c: CitaAgenda) => !!mover && ['pendiente', 'confirmada'].includes(c.estado) && !c.hora_inicio_atencion;
   const ini = `${fecha.slice(0, 8)}01`;
@@ -34,6 +36,7 @@ export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDi
               <b>{Number(d.slice(8))}</b>{ls.length > 0 && <span className="ag-mes__n">{ls.length}</span>}
             </button>
             {fest && <span className="ag-mes__fest" title={fest}><Icono n="party-popper" /> {fest}</span>}
+            {tareas && <div className="ag-mes__tareas">{tareas(d, ls.length >= 3 ? 1 : 2)}</div>}
             <div className="ag-mes__citas">
               {ls.slice(0, MAX).map((c) => (
                 <button key={c.id} type="button" className={`ag-chip${movible(c) ? ' is-movible' : ''}`} data-vis={vis(c)} data-cita={c.id} style={{ ['--k' as string]: colorDe(c) }}

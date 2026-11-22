@@ -277,3 +277,9 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - **Lista impresa:** las canceladas y las que no se presentaron salen **tachadas** (como en Word), en gris.
 - **«Copiar resumen»** fallaba con «No se pudo copiar» porque el sitio se abre por http (el portapapeles del navegador solo
   existe con HTTPS). `lib/portapapeles.ts` copia con un respaldo; se usa en todo Ecognia (8 botones de copiar).
+- **Tareas en la Agenda (22-nov-2026, como `agenda-tareas.js`):** fila «Tareas» bajo la cabecera en Día y Semana (hasta 3 por
+  día y «+N tareas»), 1–2 chips por día en Mes (1 si el día tiene 3 citas o más) y el bloque plegable «Tareas del período» en
+  Lista. Cada chip: círculo para completar/reabrir con «Deshacer», hora, título y categoría; solo con permiso de Tareas.
+- **Cabecera:** KPIs en blanco sutil con degradado atenuado; la fecha junto al título sin contenedor; se quitó «Promedio por cita».
+- **Reporte anual offline:** reparado (la pestaña quedaba «cargando» por la CSP; ver `apps/api/next.config.ts`). Corregido
+  también el nombre del paciente, que salía con el del médico (no se replica: era un choque de columnas en la consulta).

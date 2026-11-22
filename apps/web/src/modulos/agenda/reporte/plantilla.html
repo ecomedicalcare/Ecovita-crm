@@ -198,7 +198,7 @@ table.ra-table td.num{font-variant-numeric:tabular-nums;text-align:right}
         <div class="ra-tools">
             <span class="ra-badge-offline"><span data-i="wifi-off"></span> Funciona sin internet</span>
             <button type="button" class="ra-btn" id="raTema" aria-label="Cambiar entre modo claro y oscuro"><span data-i="moon"></span><span>Oscuro</span></button>
-            <button type="button" class="ra-btn" onclick="window.print()"><span data-i="printer"></span> Imprimir</button>
+            <button type="button" class="ra-btn" id="raImprimir"><span data-i="printer"></span> Imprimir</button>
         </div>
     </header>
 
@@ -276,12 +276,17 @@ table.ra-table td.num{font-variant-numeric:tabular-nums;text-align:right}
     <p class="ra-footer">&copy; {{ANIO_HOY}} {{CLINICA}}. Todos los derechos reservados.</p>
 </div>
 
+<script type="application/json" id="raDatos">{"anio":{{ANIO}},"citas":{{DATOS}}}</script>
 <script>
 // ============================================================
-// TODOS los datos del año, embebidos aquí — nada se pide por internet.
+// TODOS los datos del año van embebidos arriba (#raDatos, JSON que no se ejecuta) — nada se pide por internet.
+// Sin JS en línea en los botones: la pestaña que abre el CRM hereda su CSP, que solo permite estos scripts por su hash.
 // ============================================================
-const CITAS = {{DATOS}};
-const ANIO  = {{ANIO}};
+const RA_D = JSON.parse(document.getElementById('raDatos').textContent);
+const CITAS = RA_D.citas;
+const ANIO  = RA_D.anio;
+document.getElementById('raImprimir').addEventListener('click', () => window.print());
+document.getElementById('raPager').addEventListener('click', (e) => { const b = e.target.closest('button[data-pag]'); if (b && !b.disabled) irAPaginaTabla(Number(b.dataset.pag)); });
 const ICONOS = {"calendar-range": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/><path d=\"M17 13h-6\"/><path d=\"M13 17H7\"/><path d=\"M7 13h.01\"/><path d=\"M17 17h.01\"/>", "wifi-off": "<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>", "coins": "<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\"/><path d=\"M15 6h1v4\"/><path d=\"m6.134 14.768.866-.5 2 3.464\"/><circle cx=\"16\" cy=\"8\" r=\"6\"/>", "calendar-check": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>", "chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>", "credit-card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/><path d=\"M6 14h2\"/>", "stethoscope": "<path d=\"M11 2v2\"/><path d=\"M5 2v2\"/><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\"/><path d=\"M8 15a6 6 0 0 0 12 0v-3\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/>", "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>", "list-filter": "<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>", "calendar-days": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>", "percent": "<line x1=\"19\" x2=\"5\" y1=\"5\" y2=\"19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>"};
 const ico = n => ICONOS[n] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n]}</svg>` : '';
 document.querySelectorAll('[data-i]').forEach(e => { e.innerHTML = ico(e.dataset.i); });
@@ -490,7 +495,7 @@ function irAPaginaTabla(n) {
 function pintarPaginador(totalPaginas) {
     const cont = document.getElementById('raPager');
     if (totalPaginas <= 1) { cont.innerHTML = ''; return; }
-    const btn = (n, label, extra = '') => `<button type="button" onclick="irAPaginaTabla(${n})" ${extra}>${label}</button>`;
+    const btn = (n, label, extra = '') => `<button type="button" data-pag="${n}" ${extra}>${label}</button>`;
     let nums = new Set([1, totalPaginas]);
     for (let i = RA_PAGINA - 1; i <= RA_PAGINA + 1; i++) if (i >= 1 && i <= totalPaginas) nums.add(i);
     nums = [...nums].sort((a, b) => a - b);

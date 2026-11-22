@@ -129,8 +129,8 @@
 .ck-toast { --t: var(--ck-info); pointer-events: auto; display: flex; align-items: center; gap: .65rem; max-width: 420px; padding: .7rem .75rem .7rem .85rem; border-radius: 18px 14px 18px 14px; background: var(--ck-card); color: var(--ck-text); border: 1px solid var(--ck-line); border-left: 4px solid var(--t); box-shadow: 0 18px 40px -14px rgba(15,23,42,.45); font-size: .85rem; font-weight: 600; opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .25s, transform .3s var(--ck-ease); }
 .ck-toast.is-in { opacity: 1; transform: none; } .ck-toast.is-out { opacity: 0; transform: translateX(20px); }
 /* Apilados (estilo Sonner): los avisos van uno detrás de otro y se abren al pasar el puntero o al tocar */
-.ck-toasts { display: block; height: var(--ck-toasts-h, 0); width: min(420px, calc(100vw - 2rem)); transition: height .3s var(--ck-ease); }
-.ck-toasts .ck-toast { position: absolute; right: 0; bottom: 0; width: 100%; max-width: none; transform-origin: 50% 100%; }
+.ck-toasts { display: block; height: var(--ck-toasts-h, 0); width: min(360px, calc(100vw - 2rem)); transition: height .3s var(--ck-ease); }
+.ck-toasts .ck-toast { position: absolute; right: 0; bottom: 0; width: max-content; max-width: 100%; min-width: 0; transform-origin: 50% 100%; }
 .ck-toasts .ck-toast.is-in { transform: translateY(var(--ty, 0)) scale(var(--ts, 1)); transition: opacity .25s, transform .35s var(--ck-ease); }
 .ck-toasts .ck-toast.is-oculto { opacity: 0; pointer-events: none; }
 .ck-toasts:not(.is-abierto) .ck-toast.is-in:not(:last-child) .ck-toast__msg { opacity: .55; }

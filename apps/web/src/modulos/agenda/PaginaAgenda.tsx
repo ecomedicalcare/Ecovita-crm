@@ -23,6 +23,8 @@ import { TotalesDia } from './TotalesDia';
 import { exportarAnual } from './reporte/exportar';
 import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
+import { useTareasAgenda } from './tareas/useTareasAgenda';
+import { TareasDia, TareasPeriodo } from './tareas/ChipTarea';
 import { columnasDe } from './columnas';
 import { periodoDe, useFilasBarra } from './barra';
 import { useEnlaces } from './enlaces';
@@ -66,6 +68,8 @@ export function PaginaAgenda() {
   const fechaVista = vista === 'sala' ? hoy : fe;
   const clave = api.claveEventos(vista, fechaVista, f, vista === 'list' ? rango[0] || undefined : undefined, vista === 'list' ? rango[1] || undefined : undefined);
   const ev = useConsulta(clave, () => api.eventos(clave), { mantener: true, activa: vista !== 'year', cadaMs: ['sala', 'day', 'medicos'].includes(vista) ? 20_000 : 60_000 });
+  /** Tareas del período visible (agenda-tareas.js): fila «Tareas» en Día y Semana, chips en Mes y bloque en Lista. */
+  const ta = useTareasAgenda(ev.datos?.desde, ev.datos?.hasta, !!op?.perm.tareas && ['day', 'week', 'month', 'list'].includes(vista), () => navegar('/tareas'));
   const y = fe.slice(0, 4);
   const an = useConsulta(api.claveAnio(Number(y)), () => api.anio(Number(y)), { activa: vista === 'year', mantener: true, cadaMs: 60_000 });
   const claveRes = api.claveResumen(`${y}-01-01`, `${y}-12-31`);
@@ -128,14 +132,15 @@ export function PaginaAgenda() {
   const cuerpo = () => {
     if (!op) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
     if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} horarios={op.horarios} marcas={marcas} abrir={verRapida} irDia={irDia}
-      mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} />;
+      mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} tareas={ta ? (d, n) => <TareasDia ta={ta} fecha={d} max={n} /> : undefined} />;
     if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} r={resAnio.datos} horarios={op.horarios} irDia={irDia} irMes={(m) => { setFecha(m); cambiarVista('month'); }} cambiarAnio={(dir) => setFecha(mover('year', fe, dir))} />;
-    if (vista === 'list') return <Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} alFiltrar={setFiltradas} centro="Agenda" />;
+    if (vista === 'list') return <>{ta && <TareasPeriodo ta={ta} />}<Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} alFiltrar={setFiltradas} centro="Agenda" /></>;
     if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} imprimir={imprimirVista} />;
     const h = horarioDe(fe, op.horarios);
     return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, irDia, imprimirMedico)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`}
       crear={op.perm.crear ? (d, h, m, dur) => setNueva({ fecha: d, hora: h, medico: m, prefill: dur ? { duracion_manual: String(dur) } : undefined }) : undefined}
-      mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} marcas={marcas} detalle={vista === 'day' || vista === 'medicos'} />;
+      mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} marcas={marcas} detalle={vista === 'day' || vista === 'medicos'}
+      tareas={ta && (vista === 'day' || vista === 'week') ? { hay: ta.todas.length > 0, dia: (d) => <TareasDia ta={ta} fecha={d} max={vista === 'week' ? 3 : undefined} /> } : undefined} />;
   };
 
   return (

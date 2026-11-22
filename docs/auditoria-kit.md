@@ -31,6 +31,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | historia | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
 | inicio | — | — | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | 75% |
 | inventario | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
+| items | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | medicolegal | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
 | medicos | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 91% |
 | notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | 73% |
@@ -48,32 +49,32 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### agenda — 82%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 91 del kit · 29 <button> propios
+- ✓ **Botones**: 92 del kit · 31 <button> propios
 - ⚠ **Listas**: 0 listas del kit y 1 <table> propia(s) (vista previa)
 - — **Paginación**
-- ✓ **Modales**: 70 usos
+- ✓ **Modales**: 73 usos
 - ⚠ **Apilado**: sin ck-apilado: agenda/PaginaAgenda.tsx
 - ✓ **Scroll**: 8 hoja(s) con scroll cuidado
-- ✓ **Colores**: 122 usos del acento · 27 colores fijos en TSX
-- ✓ **Responsive**: 5 @container · 61 @media
+- ✓ **Colores**: 130 usos del acento · 26 colores fijos en TSX
+- ✓ **Responsive**: 5 @container · 67 @media
 - ✓ **Estados**: 12
-- ✓ **Íconos**: 96 Icono · 2 <svg> propios
-- ✓ **Oscuro**: 358 variables del kit · 3 reglas de oscuro
+- ✓ **Íconos**: 99 Icono · 3 <svg> propios
+- ✓ **Oscuro**: 386 variables del kit · 5 reglas de oscuro
 
 ### certificados — 92%
 
-- ✓ **Pestañas**: 2 PestanasGoo
-- ✓ **Botones**: 47 del kit · 23 <button> propios
+- ✓ **Pestañas**: 3 PestanasGoo
+- ✓ **Botones**: 53 del kit · 24 <button> propios
 - ✓ **Listas**: 3 listas del kit
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 58 usos
+- ✓ **Modales**: 68 usos
 - ⚠ **Apilado**: sin ck-apilado: certificados/detalle/PaginaDetalle.tsx, certificados/plantillas/PaginaPlantillas.tsx
 - ✓ **Scroll**: 1 hoja(s) con scroll cuidado
-- ✓ **Colores**: 16 usos del acento · 72 colores fijos en TSX
-- ✓ **Responsive**: 2 @container · 40 @media
+- ✓ **Colores**: 15 usos del acento · 62 colores fijos en TSX
+- ✓ **Responsive**: 3 @container · 45 @media
 - ✓ **Estados**: 16
-- ✓ **Íconos**: 94 Icono · 3 <svg> propios
-- ✓ **Oscuro**: 141 variables del kit · 57 reglas de oscuro
+- ✓ **Íconos**: 99 Icono · 3 <svg> propios
+- ✓ **Oscuro**: 172 variables del kit · 56 reglas de oscuro
 
 ### docmed — 73%
 
@@ -114,11 +115,11 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 75 usos
 - ⚠ **Apilado**: sin ck-apilado: evaluaciones/form/PaginaFormEval.tsx
 - ✓ **Scroll**: 3 hoja(s) con scroll cuidado
-- ✓ **Colores**: 94 usos del acento · 100 colores fijos en TSX
+- ✓ **Colores**: 90 usos del acento · 96 colores fijos en TSX
 - ✓ **Responsive**: 10 @container · 24 @media
 - ✓ **Estados**: 35
 - ✓ **Íconos**: 169 Icono · 1 <svg> propios
-- ✓ **Oscuro**: 380 variables del kit · 33 reglas de oscuro
+- ✓ **Oscuro**: 378 variables del kit · 33 reglas de oscuro
 
 ### historia — 83%
 
@@ -153,17 +154,32 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### inventario — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 58 del kit · 9 <button> propios
-- ✓ **Listas**: 4 listas del kit
-- ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 52 usos
+- ✓ **Botones**: 83 del kit · 12 <button> propios
+- ✓ **Listas**: 6 listas del kit
+- ✓ **Paginación**: 2 Paginacion
+- ✓ **Modales**: 78 usos
 - ✓ **Apilado**: 1 página(s)
-- ✓ **Scroll**: 2 hoja(s) con scroll cuidado
-- ✓ **Colores**: 18 usos del acento · 48 colores fijos en TSX
-- ✓ **Responsive**: 1 @container · 15 @media
-- ✓ **Estados**: 23
-- ✓ **Íconos**: 50 Icono · 0 <svg> propios
-- ✓ **Oscuro**: 89 variables del kit · 5 reglas de oscuro
+- ✓ **Scroll**: 3 hoja(s) con scroll cuidado
+- ✓ **Colores**: 20 usos del acento · 101 colores fijos en TSX
+- ✓ **Responsive**: 1 @container · 19 @media
+- ✓ **Estados**: 38
+- ✓ **Íconos**: 68 Icono · 0 <svg> propios
+- ✓ **Oscuro**: 112 variables del kit · 5 reglas de oscuro
+
+### items — 100%
+
+- ✓ **Pestañas**: 1 PestanasGoo
+- ✓ **Botones**: 27 del kit · 10 <button> propios
+- ✓ **Listas**: 2 listas del kit
+- ✓ **Paginación**: 2 Paginacion
+- ✓ **Modales**: 19 usos
+- ✓ **Apilado**: 2 página(s)
+- — **Scroll**
+- ✓ **Colores**: 10 usos del acento · 13 colores fijos en TSX
+- ✓ **Responsive**: 0 @container · 5 @media
+- ✓ **Estados**: 16
+- ✓ **Íconos**: 36 Icono · 0 <svg> propios
+- ✓ **Oscuro**: 40 variables del kit · 0 reglas de oscuro
 
 ### medicolegal — 75%
 
@@ -174,7 +190,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 52 usos
 - ⚠ **Apilado**: sin ck-apilado: medicolegal/firma/PaginaFirma.tsx, medicolegal/plantillas/PaginaPlantillasDl.tsx
 - ⚠ **Scroll**: barra nativa posible en editor.css, sello.css, plantillas-1.css
-- ✓ **Colores**: 118 usos del acento · 70 colores fijos en TSX
+- ✓ **Colores**: 114 usos del acento · 61 colores fijos en TSX
 - ✓ **Responsive**: 0 @container · 83 @media
 - ✓ **Estados**: 29
 - ⚠ **Íconos**: 118 Icono · 11 <svg> propios
@@ -204,7 +220,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 40 usos
 - ✓ **Apilado**: 3 página(s)
 - ⚠ **Scroll**: barra nativa posible en notas-2.css
-- ✓ **Colores**: 36 usos del acento · 30 colores fijos en TSX
+- ✓ **Colores**: 30 usos del acento · 24 colores fijos en TSX
 - ✓ **Responsive**: 1 @container · 18 @media
 - ✓ **Estados**: 26
 - ✓ **Íconos**: 77 Icono · 1 <svg> propios
@@ -220,7 +236,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ⚠ **Apilado**: sin ck-apilado: pacientes/PaginaPacientes.tsx, pacientes/form/PaginaFormPaciente.tsx
 - ⚠ **Scroll**: barra nativa posible en pacientes-alta.css
 - ✓ **Colores**: 152 usos del acento · 59 colores fijos en TSX
-- ✓ **Responsive**: 1 @container · 54 @media
+- ✓ **Responsive**: 1 @container · 55 @media
 - ✓ **Estados**: 13
 - ✓ **Íconos**: 150 Icono · 2 <svg> propios
 - ✓ **Oscuro**: 461 variables del kit · 42 reglas de oscuro
@@ -234,10 +250,10 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 120 usos
 - ✓ **Apilado**: 6 página(s)
 - ✓ **Scroll**: 7 hoja(s) con scroll cuidado
-- ✓ **Colores**: 112 usos del acento · 104 colores fijos en TSX
-- ✓ **Responsive**: 3 @container · 54 @media
+- ✓ **Colores**: 99 usos del acento · 88 colores fijos en TSX
+- ✓ **Responsive**: 4 @container · 54 @media
 - ✓ **Estados**: 77
-- ✓ **Íconos**: 242 Icono · 2 <svg> propios
+- ✓ **Íconos**: 243 Icono · 2 <svg> propios
 - ✓ **Oscuro**: 399 variables del kit · 9 reglas de oscuro
 
 ### perfil — 90%
@@ -279,7 +295,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 21 usos
 - ✓ **Apilado**: 1 página(s)
 - — **Scroll**
-- ✓ **Colores**: 23 usos del acento · 59 colores fijos en TSX
+- ✓ **Colores**: 21 usos del acento · 57 colores fijos en TSX
 - ✓ **Responsive**: 0 @container · 10 @media
 - ✓ **Estados**: 15
 - ✓ **Íconos**: 58 Icono · 0 <svg> propios
@@ -295,10 +311,10 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ⚠ **Apilado**: sin ck-apilado: tareas/PaginaTareas.tsx
 - ✓ **Scroll**: 4 hoja(s) con scroll cuidado
 - ✓ **Colores**: 29 usos del acento · 2 colores fijos en TSX
-- ✓ **Responsive**: 2 @container · 30 @media
+- ✓ **Responsive**: 2 @container · 32 @media
 - ✓ **Estados**: 2
-- ✓ **Íconos**: 8 Icono · 3 <svg> propios
-- ✓ **Oscuro**: 143 variables del kit · 5 reglas de oscuro
+- ✓ **Íconos**: 8 Icono · 4 <svg> propios
+- ✓ **Oscuro**: 144 variables del kit · 5 reglas de oscuro
 
 ### usuarios — 80%
 
@@ -324,7 +340,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 19 usos
 - ✓ **Apilado**: 1 página(s)
 - ✓ **Scroll**: 2 hoja(s) con scroll cuidado
-- ✓ **Colores**: 22 usos del acento · 43 colores fijos en TSX
+- ✓ **Colores**: 21 usos del acento · 39 colores fijos en TSX
 - ✓ **Responsive**: 2 @container · 8 @media
 - ✓ **Estados**: 4
 - ✓ **Íconos**: 35 Icono · 0 <svg> propios
