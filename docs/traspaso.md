@@ -67,6 +67,10 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (22-nov-2026)
 
+> **22-nov (tarde):** lector calibrado con pasaporte dominicano y colombiano y cédula escaneada (marco automático,
+> MRZ girando y enderezando, cédula del pasaporte dominicano); 9 piezas de la galería en el kit (`/kit` → «Piezas nuevas»)
+> y avisos apilados; galería ampliada a 48 piezas. Falta: que Carlos apruebe dónde aplicar las piezas en cada módulo.
+>
 > **22-nov:** fusionados #114–#118 (kit de contenedores «hondo», tabla como el CRM, atenuación solo en oscuro, PACS
 > distribuido como el CRM, scroll estable al filtrar). **PR #119 abierto:** Certificados (modal compacto con banderas SVG del
 > kit, idiomas nuevos con traducción completa del PDF — migración **036** —, firma/sello por certificado). Galería de

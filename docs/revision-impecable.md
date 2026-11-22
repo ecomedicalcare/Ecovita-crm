@@ -104,3 +104,21 @@ MÉDICOS») pasa por debajo de los botones de la barra; propuesta: recortarla co
   miniatura de apostilla solo al marcarla, contraste del hover de vigencia en oscuro, opciones con interruptores del kit.
 - Plantillas: pestañas de idioma más pequeñas, con bandera y separadas; «Agregar idioma» con traducción completa del PDF.
 - Detalle: firma y sello del médico se apagan o encienden por certificado sin editarlo.
+
+### Lector de cédula y pasaporte · calibración y modal compacto (22-nov-2026, pedido de Carlos)
+- Calibrado con las muestras de Carlos (solo en local, nunca en el repo): pasaporte dominicano fotografiado al revés,
+  torcido y en baja resolución; pasaporte colombiano; cédula escaneada en hoja carta con frente y reverso.
+- `ubicar.ts`: encuentra los documentos en la imagen (color o detalle, no el papel ni las barras de una captura); el marco del
+  recorte arranca sobre el documento y el reverso de la misma hoja también se lee.
+- `mrz.ts`: busca la zona MRZ en franjas, al derecho, de cabeza y de lado, con enderezado automático (proyección de filas,
+  sin OCR). La línea 2 del pasaporte se lee por su forma (dígitos de control) si el OCR la corrió.
+- Pasaporte dominicano: la cédula del «número personal» de la MRZ pasa al formulario (validada con el dígito de la JCE).
+- Modal: recorte más bajo (46 vh) y botones en una fila (antes `ck-apilado` los ponía en columna).
+
+### Kit · piezas elegidas por Carlos en la galería (22-nov-2026)
+- Nuevas en el kit: `BordeVivo` (borde en movimiento), `KpiChispa` (KPI con mini gráfica), `LineaTiempo`, `Acordeon`,
+  `Dock`, `PadFirma` (el pad de firma pasó de Médico-legales al kit: `usePad`), `useColumnas` + `SelectorColumnas`
+  (columnas a elegir, se recuerdan en el equipo). `Alternar` ya tenía el indicador que se desliza con rebote.
+- Avisos apilados (estilo Sonner) en todo el CRM: se agrupan detrás del más nuevo, se abren al pasar el puntero o tocar y
+  no se cierran solos mientras están abiertos.
+- Demo en `/kit` → «Piezas nuevas». Pendiente: mostrar a Carlos dónde aplicarlas en cada módulo antes de ponerlas.

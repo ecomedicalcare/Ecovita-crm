@@ -81,7 +81,7 @@ export function Camara({ aspecto, etiqueta, onFoto, onCancelar }: Props) {
           {estado === 'abriendo' ? 'Abriendo la cámara…' : nitido ? 'Nítido: quédate quieto…' : `Encaja ${etiqueta} en el marco, con buena luz y sin reflejos`}
         </p>
       </div>
-      <div className="lec-rec__acc ck-apilado">
+      <div className="lec-rec__acc">
         <Interruptor etiqueta="Disparo automático" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
         <span className="lec-rec__esp" />
         <Boton onClick={onCancelar}>Cancelar</Boton>

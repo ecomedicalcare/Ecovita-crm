@@ -60,7 +60,7 @@ export function LectorDocumento({ tipo, onTipo, onLeido, onManual, onSubvista }:
     const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const t0 = performance.now();
     try {
-      const l = await leerDocumento(rec, tipo, (fase) => poner({ fase, pct: 100 }), (pct) => poner({ fase: 'motor', pct }));
+      const l = await leerDocumento(rec, tipo, (fase) => poner({ fase, pct: 100 }), (pct) => poner({ fase: 'motor', pct }), { original: img, marco: r });
       if (mio !== turno.current) return;
       // El barrido se ve al menos 1,2 s (una lectura muy rápida no se alcanza a percibir); luego «Listo» o el aviso
       if (!quieto) await new Promise((ok) => setTimeout(ok, Math.max(0, 1200 - (performance.now() - t0))));
@@ -101,7 +101,7 @@ export function LectorDocumento({ tipo, onTipo, onLeido, onManual, onSubvista }:
         <b>{cargando ? 'Cargando imagen…' : `Sube una foto o PDF de ${ETIQ[tipo]}`}</b>
         <small>{tipo === 'pasaporte' ? 'Que se vean completas las 2 líneas de abajo (las de «<<<»).' : 'El frente con el número; si la tiene, también sirve el reverso con el código de barras.'}</small>
       </label>
-      <div className="lec-doc__acc ck-apilado">
+      <div className="lec-doc__acc">
         {hayCamara() && <Boton icono="camera" onClick={() => setVista({ v: 'camara' })}>Usar la cámara</Boton>}
         <Boton icono="keyboard" onClick={onManual}>Ingresar datos manualmente</Boton>
       </div>
