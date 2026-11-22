@@ -61,7 +61,7 @@ function Fila({ e, i, op, marcada, alternar, a }: { e: FilaPacs; i: number; op: 
         </div>
       </div>
       <div className="px-est"><span className="ck-fila__lbl">Estudio</span><TagModal m={e.modalidad} /><span><b>{e.tipo}</b>{e.region && <small>{e.region}</small>}
-        {e.anterior && <small className="px-ant" title="Estudio anterior de la misma modalidad">Anterior: {e.anterior.tipo} · {hace(e.anterior.fecha)}</small>}</span></div>
+        {e.anterior && <small className="px-ant" title="Estudio anterior de la misma modalidad"><Icono n="history" /><span>Anterior: {e.anterior.tipo} · {hace(e.anterior.fecha)}</span></small>}</span></div>
       <div className="ck-fila__t"><span className="ck-fila__lbl">Solicitado</span><b>{fecha(e.solicitado)}</b><small>{hace(e.solicitado)}</small></div>
       <div className="ck-fila__t"><span className="ck-fila__lbl">Realizado por</span>
         {e.interpreta ? <span className="px-med"><b>{nombreMed(e.interpreta.nombre, e.interpreta.sexo)}</b>{e.interpreta.esp && <small>{e.interpreta.esp}</small>}</span> : <span className="ck-muted">Sin asignar</span>}
@@ -70,8 +70,9 @@ function Fila({ e, i, op, marcada, alternar, a }: { e: FilaPacs; i: number; op: 
       <div className="px-tags">
         <TagEstado e={e.estado} />
         {urg && <span className="ck-tag ck-tag--danger"><Icono n="siren" /> Urgente</span>}
-        {e.entregado && <span className="px-mini" title={`Entregado el ${fecha(e.entregado)}`}><Icono n="package-check" /></span>}
-        {e.imagenes > 0 && <span className="px-mini px-mini--img" title={`${nf(e.imagenes)} imagen(es)`}><Icono n="image" /><b>{nf(e.imagenes)}</b></span>}
+        {(e.entregado || e.imagenes > 0) && <span className="px-tags__fila">
+          {e.entregado && <span className="px-mini" title={`Entregado el ${fecha(e.entregado)}`}><Icono n="package-check" /></span>}
+          {e.imagenes > 0 && <span className="px-mini px-mini--img" title={`${nf(e.imagenes)} imagen(es)`}><Icono n="image" /><b>{nf(e.imagenes)}</b></span>}</span>}
       </div>
       <div className="ck-fila__acts">
         <BotonIcono icono="scan-eye" etiqueta="Vista rápida" onClick={() => a.rapida(e)} />

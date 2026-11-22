@@ -30,7 +30,7 @@ export function InformeVig({ e, meses, largo = true }: { e: Pick<FilaPacs, 'info
       <div className={`ck-ringwrap${dd < 0 ? ' is-danger' : dd <= 30 ? ' is-warn' : ''}`} title={`Vigencia del informe: ${meses} meses desde la firma`}>
         <span className="ck-ring" style={{ ['--ck-p' as string]: pct }}><b>{dd < 0 ? <Icono n="alarm-clock" /> : nf(dd)}</b></span>
         {largo && <span className="ck-ringwrap__t"><b>{dd < 0 ? 'Vencido' : 'Firmado'}</b>
-          <small>{dd < 0 ? `hace ${nf(-dd)} días` : `vigente ${nf(dd)} días`}{inf.version > 1 ? ` · v${inf.version}` : ''}</small></span>}
+          <small><span className="px-nw">{dd < 0 ? `hace ${nf(-dd)} días` : `vigente ${nf(dd)} días`}</span>{inf.version > 1 && <span className="px-nw"> · v{inf.version}</span>}</small></span>}
       </div>);
   }
   if (inf?.estado === 'corregido') return <span className="ck-tag ck-tag--warn"><Icono n="pencil" /> En corrección</span>;

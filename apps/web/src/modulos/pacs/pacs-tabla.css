@@ -1,0 +1,29 @@
+/* Tabla de PACS distribuida como en el CRM (pedido de Carlos, 22-nov-2026): cada dato usa su espacio en vertical en vez de
+   cortarse o encimarse. «Realizado por» con su ancho mínimo (antes se aplastaba a 0 y su título se montaba sobre «Informe»),
+   el nombre del médico y la especialidad bajan de línea, la cinta «N estudios · desde…» se ve completa y los íconos de
+   entrega e imágenes van debajo del estado. Si la lista no cabe (menos de 64 rem), pasa a tarjetas antes que el resto del kit. */
+.px-filas .ck-fila.is-cab > span { white-space: normal; line-height: 1.25; }
+.px-med b, .px-med small, .px-firmo { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; line-height: 1.3; }
+.px-med b { font-size: .84rem; }
+.px-hist { flex-wrap: nowrap; white-space: nowrap; max-width: none; }
+.px-hist__t { overflow-wrap: normal; white-space: nowrap; }
+.px-ant { display: inline-flex; align-items: flex-start; gap: .3rem; margin-top: .15rem; }
+.px-ant svg { flex: none; width: .85rem; height: .85rem; margin-top: .1rem; }
+.px-tags { flex-direction: column; align-items: flex-start; gap: .35rem; }
+.px-tags__fila { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.px-filas .ck-ringwrap__t small { white-space: normal; line-height: 1.3; }
+@container ckfilas (max-width: 64rem) {
+  .px-filas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .6rem; padding: .7rem; }
+  .px-filas .ck-fila.is-cab { display: flex; gap: .55rem; padding-inline: .7rem; grid-column: 1 / -1; border-radius: 12px; border: 1px solid var(--ck-line); }
+  .px-filas .ck-fila.is-cab > :not(.ck-fila__chk):not(.ck-fila__cab-tarj) { display: none; }
+  .px-filas .ck-fila.is-cab .ck-fila__cab-tarj { display: inline; text-transform: none; letter-spacing: 0; font-size: .78rem; }
+  .px-filas .ck-fila:not(.is-cab) { grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .45rem .55rem; align-items: start; padding: .7rem .7rem .7rem .85rem;
+    border-radius: 16px; border: 1px solid var(--ck-line); background: var(--ck-card); }
+  .px-filas .ck-fila:not(.is-cab) > :not(.ck-fila__chk):not(.ck-fila__acts):not(.ck-fila__main) { grid-column: 2 / -1; }
+  .px-filas .ck-fila:not(.is-cab) > .ck-fila__main { grid-column: 2 / -1; grid-row: 1; }
+  .px-filas .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 2 / -1; padding-top: .55rem; margin-top: .15rem; border-top: 1px dashed var(--ck-line); }
+  .px-filas .ck-fila:not(.is-cab) > .ck-fila__chk { grid-row: 1; }
+  .px-filas .ck-fila__lbl { display: inline; margin-right: .35rem; font-size: .66rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ck-muted); }
+  .px-tags { flex-direction: row; flex-wrap: wrap; }
+}
+.px-filas .px-nw { white-space: nowrap; }

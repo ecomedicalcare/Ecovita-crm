@@ -14,6 +14,7 @@ import { VistaRapida } from './VistaRapida';
 import { Estadisticas } from './Estadisticas';
 import { PESTANAS } from './util';
 import '../pacs.css';
+import '../pacs-tabla.css';
 import * as pdf from '../pdf';
 import { EnvioHost } from '../envio/host';
 import { AjustesPacs } from '../retencion/Ajustes';

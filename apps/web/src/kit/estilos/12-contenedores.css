@@ -105,3 +105,6 @@ html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b + b { opacity: .25
 [data-theme="dark"] :is(.sw3-section, .hc-box, .pv-card, .vc-card, .vc-sec, .pl-sec, .cx-box, .rs-box, .iv-kardex > section, .ck-vidrio, .px-sec, .nt-sec) {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--ck-soft) 85%, transparent), transparent 70px);
 }
+
+/* ── 7 · Casillas de las tablas en modo oscuro: blancas (no grises), como en el CRM ───────────────────────────────── */
+[data-theme="dark"] :is(.ck-fila__chk, .ck-check-all) input[type="checkbox"]:not(:checked) { color-scheme: light; }
