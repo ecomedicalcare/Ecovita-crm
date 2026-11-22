@@ -1,0 +1,97 @@
+/* ── Piezas de acción y validación (kit/piezas-accion.tsx), elegidas por Carlos el 22-nov-2026 ── */
+@keyframes ckGiro { to { transform: rotate(360deg); } }
+.ck-bav { min-width: 9rem; justify-content: center; }
+.ck-bav__giro { width: 1em; height: 1em; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ckGiro .7s linear infinite; }
+.ck-bav.is-listo .crm-ico { animation: ckPop .35s var(--ck-spring, ease) both; }
+@keyframes ckPop { from { transform: scale(.4); } to { transform: none; } }
+
+/* Mantener para confirmar */
+.ck-hold { --hp: 0; position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 1rem; overflow: hidden;
+  border: 1.5px solid #dc2626; border-radius: 12px; background: var(--ck-card); color: #dc2626; font: inherit; font-size: .84rem; font-weight: 700;
+  cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none; }
+.ck-hold > i { position: absolute; inset: 0; background: color-mix(in srgb, #dc2626 18%, transparent); transform-origin: left; transform: scaleX(var(--hp)); }
+.ck-hold > span { position: relative; display: inline-flex; align-items: center; gap: .4rem; }
+.ck-hold.is-listo { background: #dc2626; color: #fff; }
+.ck-hold:focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; } .ck-hold:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Sello «VALIDADO» (como .rc-sello del recibo de cierre): rectangular, pequeño, doble filo y un leve giro */
+.ck-sello { --st: var(--ck-acc); display: inline-flex; flex-direction: column; align-items: center; gap: .2rem; color: var(--st); opacity: .85; }
+.ck-sello.is-ok { --st: #059669; } .ck-sello.is-peligro { --st: #dc2626; }
+.ck-sello__s { display: inline-flex; align-items: center; gap: .4rem; padding: .28rem .8rem; border: 2px solid currentColor; border-radius: 7px;
+  box-shadow: inset 0 0 0 1px var(--ck-card), inset 0 0 0 2px currentColor; font: 800 .82rem/1 system-ui, sans-serif; letter-spacing: .14em; transform: rotate(-4deg); }
+.ck-sello__ok { font-size: 1.12em; letter-spacing: 0; } .ck-sello__f { font-size: .64rem; font-weight: 600; letter-spacing: .02em; color: var(--ck-muted); }
+.ck-sello.is-cae .ck-sello__s { animation: ckSelloCae .56s cubic-bezier(.22, 1, .36, 1) both; }
+.ck-sello.is-cae .ck-sello__f { animation: ckSelloF .4s .4s ease-out both; }
+@keyframes ckSelloCae { 0% { opacity: 0; transform: rotate(-14deg) scale(2); } 55% { opacity: 1; transform: rotate(-4deg) scale(.94); } 100% { transform: rotate(-4deg) scale(1); } }
+@keyframes ckSelloF { from { opacity: 0; } to { opacity: 1; } }
+
+/* Barra de progreso viva */
+.ck-barrav { display: grid; gap: .35rem; min-width: 0; }
+.ck-barrav__p { height: 10px; border-radius: 99px; background: var(--ck-hondo-bg); box-shadow: var(--ck-hondo-sh); overflow: hidden; }
+.ck-barrav__p i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--ck-acc) 55%, #fff), var(--ck-acc), color-mix(in srgb, var(--ck-acc) 55%, #fff));
+  background-size: 200% 100%; animation: ckCorre 1.8s linear infinite; transition: width .45s var(--ck-ease); }
+.ck-barrav.is-listo .ck-barrav__p i { animation: none; background: #059669; }
+.ck-barrav small { display: flex; justify-content: space-between; gap: .5rem; font-size: .74rem; color: var(--ck-muted); } .ck-barrav b { font-variant-numeric: tabular-nums; color: var(--ck-text); }
+@keyframes ckCorre { to { background-position: -200% 0; } }
+
+/* Flujo del paciente */
+.ck-flujo { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; width: 100%; min-width: 0; }
+.ck-flujo__n { display: flex; align-items: flex-start; flex: 1 1 0; min-width: 0; } .ck-flujo__n:first-child { flex: 0 0 auto; }
+.ck-flujo__p { display: grid; justify-items: center; gap: .3rem; flex: none; width: 4.4rem; text-align: center; font-size: .68rem; font-weight: 700; color: var(--ck-muted); }
+.ck-flujo__p i { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; font-style: normal; font-size: .78rem; background: var(--ck-hondo-bg); border: 2px solid var(--ck-line); transition: all .3s var(--ck-ease); }
+.ck-flujo__c { flex: 1; height: 3px; margin-top: calc(1rem - 1.5px); border-radius: 3px; background: var(--ck-line); overflow: hidden; }
+.ck-flujo__c b { display: block; height: 100%; background: var(--ck-acc); transform-origin: left; transform: scaleX(0); transition: transform .5s var(--ck-ease); }
+.ck-flujo__n.is-ok .ck-flujo__c b, .ck-flujo__n.is-on .ck-flujo__c b { transform: none; }
+.ck-flujo__n.is-ok .ck-flujo__p i { background: var(--ck-acc); border-color: var(--ck-acc); color: #fff; }
+.ck-flujo__n.is-on .ck-flujo__p { color: var(--ck-text); }
+.ck-flujo__n.is-on .ck-flujo__p i { border-color: var(--ck-acc); color: var(--ck-acc); background: var(--ck-card); animation: ckLate 1.5s infinite; }
+@keyframes ckLate { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ck-acc) 40%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+
+/* Campo que valida en vivo */
+.ck-valida__c { position: relative; } .ck-valida .ck-input { padding-right: 2.3rem; }
+.ck-valida__i { position: absolute; right: .7rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; color: #fff; }
+.ck-valida.is-ok .ck-input { border-color: #059669; } .ck-valida.is-ok .ck-valida__i { background: #059669; }
+.ck-valida.is-mal .ck-input { border-color: #dc2626; } .ck-valida.is-mal .ck-valida__i { background: #dc2626; }
+.ck-valida__i .crm-ico { width: .8rem; height: .8rem; }
+.ck-valida__m { min-height: 1em; font-size: .72rem; color: var(--ck-muted); } .ck-valida.is-ok .ck-valida__m { color: #059669; } .ck-valida.is-mal .ck-valida__m { color: #dc2626; }
+
+/* Fuerza de la contraseña */
+.ck-fuerza { display: grid; gap: .3rem; } .ck-fuerza__m { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.ck-fuerza__m i { height: 5px; border-radius: 3px; background: var(--ck-hondo-bg); transition: background .25s; }
+.ck-fuerza.is-1 i.on { background: #dc2626; } .ck-fuerza.is-2 i.on { background: #d97706; } .ck-fuerza.is-3 i.on { background: #ca8a04; } .ck-fuerza.is-4 i.on { background: #059669; }
+.ck-fuerza small { font-size: .72rem; color: var(--ck-muted); } .ck-fuerza.is-4 small { color: #059669; }
+
+/* Insignia verificado e indicador en vivo */
+.ck-verif { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .75rem .3rem .35rem; border-radius: 99px; font-size: .78rem; font-weight: 700; color: #059669;
+  border: 1px solid color-mix(in srgb, #059669 40%, var(--ck-line)); background: color-mix(in srgb, #059669 9%, var(--ck-card)); }
+.ck-verif > i { position: relative; display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #059669; color: #fff; }
+.ck-verif > i .crm-ico { width: .75rem; height: .75rem; }
+.ck-verif > i::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #059669; opacity: 0; animation: ckOnda 2s infinite; }
+@keyframes ckOnda { 0% { transform: scale(.7); opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
+.ck-vivo { display: inline-flex; align-items: center; gap: .45rem; font-size: .76rem; font-weight: 700; color: var(--ck-text); }
+.ck-vivo > i { width: 9px; height: 9px; border-radius: 50%; background: #10b981; animation: ckLateV 1.6s infinite; }
+.ck-vivo.is-off > i { background: var(--ck-muted); animation: none; }
+@keyframes ckLateV { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .55); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
+
+/* Íconos con micro-movimiento: el ícono de botones y botones de ícono hace un pequeño gesto al pasar o enfocar */
+.ck-btn .crm-ico, .ck-iconbtn .crm-ico { transition: transform .35s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)); }
+@media (hover: hover) and (pointer: fine) { .ck-btn:not(:disabled):hover .crm-ico, .ck-iconbtn:not(:disabled):hover .crm-ico { transform: rotate(-10deg) scale(1.14); } }
+.ck-btn:focus-visible .crm-ico, .ck-iconbtn:focus-visible .crm-ico { transform: rotate(-10deg) scale(1.14); }
+
+html[data-motion="off"] :is(.ck-bav__giro, .ck-barrav__p i, .ck-flujo__n.is-on .ck-flujo__p i, .ck-verif > i::after, .ck-vivo > i, .ck-sello__s, .ck-sello__f) { animation: none !important; }
+html[data-motion="off"] :is(.ck-btn, .ck-iconbtn) .crm-ico { transition: none; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.ck-barrav__p i, .ck-flujo__n.is-on .ck-flujo__p i, .ck-verif > i::after, .ck-vivo > i, .ck-sello__s, .ck-sello__f) { animation: none !important; }
+  :is(.ck-btn, .ck-iconbtn) .crm-ico { transition: none; transform: none !important; }
+}
+@media (max-width: 30rem) { .ck-flujo__p { width: 3.4rem; font-size: .6rem; } .ck-flujo__p i { width: 1.7rem; height: 1.7rem; } .ck-flujo__c { margin-top: calc(.85rem - 1.5px); } }
+
+/* Hoja que sube desde abajo (Vaul): en el celular el modal entra desde el borde, lleva un asa y se cierra deslizándolo */
+.ck-modal__asa { display: none; }
+@media (max-width: 700px) {
+  .ck-modal__asa { display: block; position: absolute; top: 7px; left: 50%; translate: -50% 0; z-index: 3; width: 38px; height: 4px; border-radius: 4px; background: var(--ck-line); }
+  .ck-modal-ov .ck-modal { transform: translateY(100%); transition: transform .38s cubic-bezier(.32, .72, 0, 1); }
+  .ck-modal-ov.is-open .ck-modal { transform: none; }
+  .ck-modal.is-arrastre { transition: none; }
+  .ck-modal__head { touch-action: none; padding-top: 1.1rem; }
+}
