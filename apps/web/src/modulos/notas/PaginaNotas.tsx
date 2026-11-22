@@ -80,7 +80,7 @@ export default function PaginaNotas() {
     p.eliminar && { ico: 'trash-2', txt: hayFiltro ? 'Vaciar el filtro…' : 'Enviar todas a la papelera…', danger: true, fn: () => void eliminarTodo(f, d?.total ?? 0, hayFiltro).then((ok) => ok && listo()) },
   ];
   return (
-    <div className="ck-page ck-apilado nt-page" style={{ ['--ck-acc' as string]: '#0891b2', ['--ck-acc2' as string]: '#67e8f9' }}>
+    <div className="ck-page ck-apilado nt-page">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="notebook-pen" /></span> Notas de evolución</h1>
           <p className="ck-sub">Seguimiento clínico en formato SOAP de cada evaluación o consulta: signos vitales, evolución, estudios, firma y trazabilidad por médico.</p></div>

@@ -44,7 +44,7 @@ export function HostCert({ a }: { a: AccCert }) {
       <ModalCert pedido={pedido} op={a.op} onCerrar={() => setPedido(null)} />
       <ModalTraducir id={trad} op={a.op} onCerrar={() => setTrad(null)} />
       <ModalDashboard abierto={dash} onCerrar={() => setDash(false)} />
-      <Modal abierto={!!zip} onCerrar={cerrarZip} titulo="Descarga Masiva de Certificados" subtitulo="Un PDF por certificado, con el mismo diseño del impreso" icono="package" tamano="sm" acento="#0284c7"
+      <Modal abierto={!!zip} onCerrar={cerrarZip} titulo="Descarga Masiva de Certificados" subtitulo="Un PDF por certificado, con el mismo diseño del impreso" icono="package" tamano="sm"
         pie={zip?.paso === 'elegir' ? <><Boton onClick={cerrarZip}>Cancelar</Boton><Boton variante="primary" icono="package" onClick={() => void idsZip(est).then(armar).catch((e: Error) => toast('error', e.message))}>Generar y Descargar ZIP</Boton></>
           : <Boton onClick={cerrarZip}>{zip?.paso === 'armando' ? 'Cancelar' : 'Cerrar'}</Boton>}>
         {zip?.paso === 'elegir' ? <div className="cx-zip">

@@ -21,7 +21,7 @@ export function ModalZip({ pedido, filtro, cerrar }: { pedido: { ids: number[] |
   }, [pedido]); // eslint-disable-line react-hooks/exhaustive-deps
   const pct = a && a.total ? Math.round((a.hechos / a.total) * 100) : 0;
   return (
-    <Modal abierto={!!pedido} onCerrar={() => { cancelado.current = true; cerrar(); }} titulo="ZIP de PDFs" subtitulo="Se arma aquí mismo: no cierres esta pestaña." icono="package" tamano="sm" acento="#4f46e5"
+    <Modal abierto={!!pedido} onCerrar={() => { cancelado.current = true; cerrar(); }} titulo="ZIP de PDFs" subtitulo="Se arma aquí mismo: no cierres esta pestaña." icono="package" tamano="sm"
       pie={<Boton variante="ghost" onClick={() => { cancelado.current = true; cerrar(); }}>Cancelar</Boton>}>
       <div className="dlg-zip">
         <p><Icono n="loader-circle" className="dlg-gira" /> {a ? `Preparando ${a.hechos + 1 > a.total ? a.total : a.hechos + 1} de ${a.total}…` : 'Buscando los documentos…'}</p>

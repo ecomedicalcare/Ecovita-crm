@@ -75,7 +75,7 @@ export default function PaginaEvaluaciones() {
     p.eliminar && { ico: 'trash-2', txt: 'Eliminar todo el filtro…', danger: true, fn: () => void eliminarTodo(f, d?.total ?? 0).then((ok) => ok && poner({}, true)) },
   ];
   return (
-    <div className="ck-page ck-apilado em-page" style={{ ['--ck-acc' as string]: '#2563eb', ['--ck-acc2' as string]: '#60a5fa' }}>
+    <div className="ck-page ck-apilado em-page">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="stethoscope" /></span> Evaluación médica</h1>
           <p className="ck-sub">Evaluaciones generales y de salud ocupacional: borradores, finalizadas con su vigencia, envío por correo y a empresas, y descarga en PDF o ZIP.</p></div>

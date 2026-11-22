@@ -38,7 +38,7 @@ export default function PaginaEstudio() {
   const p = op.perm, cerrado = ['cancelado', 'entregado'].includes(e.estado), sol = ref?.sol ?? e.solicitante, ind = ref?.ind ?? e.indicacion;
   const editable = p.editar && !cerrado;
   return (
-    <div className="ck-page ck-apilado px-page px-verpage" style={{ ['--ck-acc' as string]: '#0891b2', ['--ck-acc2' as string]: '#67e8f9' }}>
+    <div className="ck-page ck-apilado px-page px-verpage">
       <nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><span>{e.numero}</span></nav>
       <Hero e={e} op={op} historia={() => setHist({ pid: e.paciente_id, estudioId: e.id, nombre: nombrePac(e.paciente) })} cambio={cambio} />
       <Pasos e={e} puede={p.editar} cambio={cambio} />

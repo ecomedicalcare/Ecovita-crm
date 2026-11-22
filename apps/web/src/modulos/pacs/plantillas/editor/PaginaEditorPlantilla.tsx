@@ -61,7 +61,7 @@ function Editor({ id, dup, meta0, textos0, tipos, salir }: { id: number; dup: bo
   }, [sucio]);
   const titulo = !id && !dup ? 'Nueva plantilla' : dup ? 'Duplicar plantilla' : 'Editar plantilla';
   return (
-    <div className="ck-page ck-apilado px-page px-infpage pxp-edpage" style={{ ['--ck-acc' as string]: '#0891b2', ['--ck-acc2' as string]: '#67e8f9' }}>
+    <div className="ck-page ck-apilado px-page px-infpage pxp-edpage">
       <nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><Link to={api.rutas.plantillasDe(m.modalidad)}>Plantillas de informe</Link>
         <Icono n="chevron-right" /><span>{titulo}</span></nav>
       <header className="ck-header"><div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={!id && !dup ? 'file-plus-2' : dup ? 'copy' : 'pencil'} /></span> {titulo}</h1>
@@ -74,7 +74,7 @@ function Editor({ id, dup, meta0, textos0, tipos, salir }: { id: number; dup: bo
             alto={s.k === 'hallazgos' ? 'lg' : s.k === 'conclusion' ? 'md' : 'sm'} />
         </section>
       ))}
-      <div className="px-bar" role="region" aria-label="Acciones de la plantilla">
+      <div className="px-bar ck-barra-fija" role="region" aria-label="Acciones de la plantilla">
         <div className="px-bar__info" aria-live="polite"><span className={`px-bar__dot is-${sucio ? 'warn' : 'idle'}`} aria-hidden="true" /><span>{sucio ? 'Cambios sin guardar' : 'Sin cambios'}</span>
           <span className="px-bar__kbd"><kbd>Ctrl</kbd>+<kbd>S</kbd> guarda</span></div>
         <div className="px-bar__acts">

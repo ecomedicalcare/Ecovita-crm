@@ -74,7 +74,7 @@ export function VistaPrevia({ v, onCerrar }: { v: { tipo: TipoCert; idioma: Idio
   const pie = otro ? pieOtro(v.idioma, hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate()) : en ? "This medical certificate is issued at the interested party's request, on [Month] [DD], [AAAA], in Santo Domingo, National District, Dominican Republic."
     : 'Este certificado médico se expide por la parte interesada, el día [DD] de [mes] del año [AAAA].';
   return (
-    <Modal abierto={!!v} onCerrar={onCerrar} titulo={<>Vista previa — Certificado {v ? TIPOS[v.tipo].corto : ''}{v && v.idioma !== 'es' && <small className="cxp-idi"><Bandera pais={infoIdioma(v.idioma).bandera} tamano="sm" /> {infoIdioma(v.idioma).nombre}</small>}</>} icono="eye" acento="#0284c7" tamano="lg"
+    <Modal abierto={!!v} onCerrar={onCerrar} titulo={<>Vista previa — Certificado {v ? TIPOS[v.tipo].corto : ''}{v && v.idioma !== 'es' && <small className="cxp-idi"><Bandera pais={infoIdioma(v.idioma).bandera} tamano="sm" /> {infoIdioma(v.idioma).nombre}</small>}</>} icono="eye" tamano="lg"
       pie={<Boton variante="primary" onClick={onCerrar}>Cerrar</Boton>}>
       <div className="cxp-pv">
         <div className="cxp-pv__z cxp-pv__z--auto"><span><Icono n="bot" /> Encabezado automático</span>{enc}</div>

@@ -61,7 +61,7 @@ export default function PaginaPlantillasDl() {
   const cerrarForm = () => { setForm(null); setSp({}, { replace: true }); };
   const verPl = (id: number) => void unaPl(id).then((p) => setPrev({ contenido: p.html, nombre: p.nombre, desc: p.descripcion, puntos: p.puntos })).catch((e: Error) => toast('error', e.message));
   return (
-    <div className="ck-page dlpl" style={{ ['--ck-acc' as string]: '#4f46e5', ['--ck-acc2' as string]: '#818cf8' }}>
+    <div className="ck-page dlpl">
       <header className="ck-header"><div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="file-signature" /></span> Plantillas de documentos legales</h1>
         <p className="ck-sub">Define el contenido de cada documento. Usa los tags <code>{'{{nombre}}'}</code>, <code>{'{{cedula}}'}</code>, etc. para variables dinámicas.</p></div>
         <div className="ck-actions"><Link to="/medico-legales" className="ck-btn ck-btn--ghost"><Icono n="arrow-left" /> Volver</Link>
@@ -85,7 +85,7 @@ export default function PaginaPlantillasDl() {
                 <button type="button" className="tpl-icon-btn tpl-icon-btn--delete" title="Eliminar" aria-label="Eliminar" onClick={() => void eliminar(x)}><Icono n="trash-2" /></button></div>
             </div>))}</div>}
       </section>
-      <Modal abierto={!!prev} onCerrar={() => setPrev(null)} titulo={prev?.nombre || 'Previsualizar'} icono="eye" tamano="xl" acento="#4f46e5"
+      <Modal abierto={!!prev} onCerrar={() => setPrev(null)} titulo={prev?.nombre || 'Previsualizar'} icono="eye" tamano="xl"
         pie={<><Boton variante="soft" icono="stamp" onClick={() => datos && void probar(cuerpo.current, datos.cfg)}>Probar el sellado</Boton><Boton variante="ghost" onClick={() => setPrev(null)}>Cerrar</Boton></>}>
         <article className="tplg-papel tplg-papel--grande dls-host" ref={cuerpo} dangerouslySetInnerHTML={{ __html: htmlPrev }} />
       </Modal>

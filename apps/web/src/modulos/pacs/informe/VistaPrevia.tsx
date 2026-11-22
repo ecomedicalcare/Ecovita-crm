@@ -23,7 +23,7 @@ export function VistaPrevia({ obtener, onCerrar, firmar, titulo = 'Vista previa 
     return () => { vivo = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Modal abierto onCerrar={onCerrar} titulo={titulo} subtitulo={subtitulo} icono="file-search" tamano="xl" acento="#0891b2"
+    <Modal abierto onCerrar={onCerrar} titulo={titulo} subtitulo={subtitulo} icono="file-search" tamano="xl"
       pie={<><span className="ck-muted px-pv__nota"><Icono n="info" /> {nota ?? (firmar ? 'El QR de verificación aparece al firmar.' : 'Con un paciente de ejemplo.')}</span>
         <Boton variante="ghost" icono="pencil" onClick={onCerrar}>{firmar ? 'Seguir editando' : 'Cerrar'}</Boton>{acciones}{firmar && <Boton variante="ok" icono="badge-check" onClick={firmar}>Firmar y finalizar</Boton>}</>}>
       <div className="px-pv">

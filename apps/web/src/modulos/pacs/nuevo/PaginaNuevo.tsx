@@ -38,7 +38,7 @@ export default function PaginaNuevo() {
   if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   if (!op.perm.crear) return <div className="ck-page"><div className="ck-empty"><div className="ck-empty__ico"><Icono n="lock" /></div><div className="ck-empty__t">No tienes permiso para crear estudios.</div></div></div>;
   return (
-    <div className="ck-page px-page px-newpage" style={{ ['--ck-acc' as string]: '#0891b2', ['--ck-acc2' as string]: '#67e8f9' }}>
+    <div className="ck-page px-page px-newpage">
       <header className="ck-header">
         <div><nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><span>Nuevo estudio</span></nav>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="file-plus-2" /></span> Nuevo estudio de imagen</h1></div>
@@ -50,7 +50,7 @@ export default function PaginaNuevo() {
           <PasoPrioridad f={f} poner={poner} />
         </div>
         <Resumen f={f} />
-        <div className="px-bar">
+        <div className="px-bar ck-barra-fija">
           <div className="px-bar__info"><Icono n="info" /> Campos con <span className="req">*</span> obligatorios</div>
           <div className="px-bar__acts">
             <Link className="ck-btn ck-btn--ghost" to={api.rutas.lista}>Cancelar</Link>

@@ -37,7 +37,7 @@ export default function PaginaDetalle() {
   const imc = sv.peso && sv.talla ? Math.round((sv.peso / (sv.talla / 100) ** 2) * 10) / 10 : null;
   const haySv = !!(sv.ta_s || sv.fc || sv.peso || sv.resp || sv.talla);
   return (
-    <div className="ck-page cx-page" style={{ ['--ck-acc' as string]: '#0284c7', ['--ck-acc2' as string]: '#38bdf8' }}>
+    <div className="ck-page cx-page">
       <nav className="cx-crumb" aria-label="Ruta"><Link to="/certificados"><Icono n="scroll-text" /> Certificados</Link><Icono n="chevron-right" /><span>{c.numero}</span></nav>
       <section className="ck-card cx-hero" style={{ ['--k' as string]: t.color }}>
         <span className="cx-hero__tile"><Icono n={t.ico} /></span>

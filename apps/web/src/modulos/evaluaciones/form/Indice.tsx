@@ -45,7 +45,7 @@ export function Indice({ f }: { f: Fe }) {
 /** Barra fija: estado de los cambios, Ctrl+S y las acciones de guardar. */
 export function Barra({ f, nuevo, ocupado, guardar, cancelar }: { f: Fe; nuevo: boolean; ocupado: boolean; guardar: (e: 'borrador' | 'finalizado') => void; cancelar: () => void }) {
   return (
-    <div className="ev-bar">
+    <div className="ev-bar ck-barra-fija" role="region" aria-label="Acciones de la evaluación">
       <div className="ev-bar__info"><span className={`ev-bar__dot${f.sucio ? ' is-on' : ''}`} />
         <span>{f.sucio ? 'Cambios sin guardar' : nuevo ? 'Evaluación nueva' : 'Sin cambios'}</span>
         <span className="ev-bar__kbd"><kbd>Ctrl</kbd>+<kbd>S</kbd> guarda el borrador</span></div>

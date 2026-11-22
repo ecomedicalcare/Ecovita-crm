@@ -130,6 +130,8 @@ valen para **todo el CRM**, no solo para el marco. Cada módulo que se migre:
   contenedor propio, se añade a la lista de `kit/estilos/ecovita/personalizar.css` para que respete «Vidrio» encendido/apagado.
 - **Densidad:** espacios de secciones, tablas y paneles con `var(--ck-dens)` (compacta .78 · cómoda 1 · amplia 1.2).
 - **Contenedor:** el contenido vive dentro de `.ck-page`, así «Encajado» lo limita a 1320 px sin tocar el módulo.
+- **Barras fijas de guardar:** con la pieza `.ck-barra-fija` del kit (centrada; deja libre la esquina inferior derecha para
+  «volver arriba» y el botón de Eco). Nada de `position: fixed` propio en el módulo.
 - **Claro/oscuro:** en oscuro las paletas usan acentos claros; texto blanco solo sobre fondos oscurecidos (el kit ya lo hace
   en `ck-btn--primary`).
 - **Paleta del CRM antiguo:** el verde azulado con el que se migraron los módulos es la paleta **«Clínica»** en Personalizar.

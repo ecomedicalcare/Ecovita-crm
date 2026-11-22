@@ -98,7 +98,7 @@ export function ModalCert({ pedido, op, onCerrar }: { pedido: PedidoCert | null;
 
   const titulo = modo === 'renovar' ? 'Renovar Certificado' : edicion ? 'Editar Certificado' : 'Nuevo Certificado';
   return (
-    <Modal abierto={!!pedido} onCerrar={onCerrar} titulo={titulo} icono={modo === 'renovar' ? 'refresh-cw' : edicion ? 'pencil' : 'scroll-text'} tamano="xl" acento="#0284c7"
+    <Modal abierto={!!pedido} onCerrar={onCerrar} titulo={titulo} icono={modo === 'renovar' ? 'refresh-cw' : edicion ? 'pencil' : 'scroll-text'} tamano="xl"
       subtitulo={edicion && num ? num : undefined}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono={edicion ? 'save' : 'scroll-text'} ocupado={ocupado} disabled={!f} onClick={() => void guardar()}>
         {modo === 'renovar' ? 'Emitir Renovación' : edicion ? 'Guardar Cambios' : 'Emitir Certificado'}</Boton></>}>

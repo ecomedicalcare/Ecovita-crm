@@ -48,7 +48,7 @@ export function ModalMed({ pedido, r, onCerrar, alGuardar, reactivar }: Props) {
     catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo guardar.'); } finally { setOcupado(false); }
   };
   return (
-    <Modal abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} tamano="lg" acento="#059669" icono="pill" titulo={id ? 'Editar medicamento' : 'Nuevo medicamento'}
+    <Modal abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} tamano="lg" icono="pill" titulo={id ? 'Editar medicamento' : 'Nuevo medicamento'}
       subtitulo="Los campos con * son obligatorios. La posología sugerida se usa para llenar la receta sola."
       pie={<div className="vd-pie"><span className="vd-comp" style={{ ['--k' as string]: kc }}><span className="vd-anillo" style={{ ['--p' as string]: `${pct}%` }}><b>{pct}</b></span> Ficha completa al {pct}%</span>
         <span className="vd-pie__r"><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></span></div>}>

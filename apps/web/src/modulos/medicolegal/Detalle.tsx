@@ -29,7 +29,7 @@ export function Detalle({ id, cerrar, p }: { id: number; cerrar: () => void; p: 
         {p.crear && d.estado !== 'anulado' && <button type="button" className="dlg-act is-peligro" onClick={() => void anular(d)}><Icono n="ban" /><span>Anular</span></button>}
       </div><BotonIcono icono="ellipsis" etiqueta="Más acciones" onClick={(ev) => menuDoc(ev.currentTarget, d, p, nav, true)} /></>);
   return (
-    <Panel abierto onCerrar={cerrar} ancho acento="#4f46e5" className="dlg-drawer" iconoAntetitulo="file-signature"
+    <Panel abierto onCerrar={cerrar} ancho className="dlg-drawer" iconoAntetitulo="file-signature"
       antetitulo={d ? <span className="dlg-code">{d.codigo}</span> : 'Documento'} nombre={d ? d.tipo_doc : error ? 'No se pudo abrir' : 'Cargando…'}
       meta={d && e ? <><span className={`dlg-pill dlg-pill--${e.c}`}><Icono n={e.ico} /> {e.t}</span> {integ}</> : undefined}
       pie={pie ? <div className="dlg-drfoot">{pie}</div> : undefined}>

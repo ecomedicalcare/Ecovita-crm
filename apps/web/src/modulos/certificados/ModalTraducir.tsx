@@ -42,7 +42,7 @@ export function ModalTraducir({ id, op, onCerrar }: { id: number | null; op: Opc
     catch (e) { toast('error', (e as Error).message || 'Error al guardar'); } finally { setGuardando(false); }
   };
   return (
-    <Modal abierto={!!id} onCerrar={onCerrar} titulo={`Traducir certificado ${d?.numero ?? ''}`} icono="globe" tamano="lg" acento="#2563eb"
+    <Modal abierto={!!id} onCerrar={onCerrar} titulo={`Traducir certificado ${d?.numero ?? ''}`} icono="globe" tamano="lg"
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={guardando} disabled={!d} onClick={() => void guardar()}>Guardar en {nD}</Boton></>}>
       {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : <div className="cx-trad">
         <div className="cx-trad__aviso">Este certificado está actualmente en <strong>{nA}</strong>. Elige a cuál pasarlo; al guardar quedará en <strong>{nD}</strong>.<br />

@@ -81,7 +81,7 @@ export default function PaginaMedicoLegales() {
     p.eliminar && { ico: 'trash-2', txt: 'Enviar todo el filtro a la papelera', danger: true, fn: () => void papelera([], '', filtroExp, d?.total ?? 0).then((ok) => ok && setSel([])) },
   ]);
   return (
-    <div className="ck-page ck-apilado dlg-page" style={{ ['--ck-acc' as string]: '#4f46e5', ['--ck-acc2' as string]: '#818cf8' }}>
+    <div className="ck-page ck-apilado dlg-page">
       <header className="ck-header dlg-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="file-signature" /></span> Documentos médico-legales</h1>
           <p className="ck-sub">Consentimientos y documentos firmados en el pad o por el propio paciente. Cada uno guarda su huella de integridad y su historia.</p></div>

@@ -1,0 +1,20 @@
+/* ── Barra fija de guardar (kit): la de Evaluación médica, PACS (nuevo estudio, informe, plantillas) y las que vengan ──
+   Centrada en la pantalla (Carlos, 22-nov-2026) y con la esquina inferior derecha libre: ahí van «volver arriba» y,
+   a su lado, el botón de la IA del CRM (Eco). --ck-reserva-der es ese espacio; el ancho nunca lo invade. */
+:root { --ck-reserva-der: 8.75rem; }
+.ck-barra-fija {
+  position: fixed; z-index: 40; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem;
+  width: min(820px, calc(100% - 2 * var(--ck-reserva-der))); max-width: none; margin: 0; box-sizing: border-box;
+  padding: .6rem .7rem .6rem 1rem; border-radius: 20px; background: var(--ck-card); border: 1px solid var(--ck-line); box-shadow: var(--ck-sh, 0 18px 40px -20px rgba(15, 23, 42, .45));
+}
+/* Con la barra en pantalla, la página deja sitio abajo para que no tape lo último del formulario */
+body:has(.ck-barra-fija) .crm-main-content { padding-bottom: 5.5rem; }
+@media (max-width: 760px) {
+  /* En celular la barra va a lo ancho y «volver arriba» (y luego la IA) suben encima de ella */
+  .ck-barra-fija { width: calc(100% - 1rem); bottom: max(.5rem, env(safe-area-inset-bottom)); }
+  /* La barra puede ir en 2 filas (≈130 px): «volver arriba» sube por encima de ella */
+  body:has(.ck-barra-fija) .eco-totop { bottom: 9.75rem; }
+  body:has(.ck-barra-fija) .crm-main-content { padding-bottom: 10rem; }
+}
+@media print { .ck-barra-fija { display: none !important; } }

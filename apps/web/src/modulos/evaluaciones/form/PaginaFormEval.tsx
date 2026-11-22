@@ -84,7 +84,7 @@ export default function PaginaFormEval() {
     { ico: 'badge-check', txt: 'Certificado de aptitud', fn: () => void previa('aptitud') }]);
   const cancelar = async () => { if (f.sucio && !(await confirmar({ title: '¿Salir sin guardar?', text: 'Los cambios se perderán.', icon: 'warning', confirmButtonText: 'Salir' })).isConfirmed) return; f.setSucio(false); nav('/evaluacion_medica'); };
   return (
-    <div className={`ck-page ev-page${f.ro ? ' is-ro' : ''}`} style={{ ['--ck-acc' as string]: '#2563eb', ['--ck-acc2' as string]: '#60a5fa' }}>
+    <div className={`ck-page ev-page${f.ro ? ' is-ro' : ''}`}>
       <nav className="ev-crumb" aria-label="Ubicación"><Link to="/evaluacion_medica"><Icono n="arrow-left" /> Evaluaciones</Link><span>/</span>
         <Link to={`/pacientes/${p.id}`}>{nombre}</Link><span>/</span><span>{d.codigo || 'Nueva evaluación'}</span></nav>
       <section className={`ev-hero ev-hero--${p.sexo === 'F' ? 'f' : p.sexo === 'M' ? 'm' : 'o'}${recien ? ' is-recien' : ''}`}>

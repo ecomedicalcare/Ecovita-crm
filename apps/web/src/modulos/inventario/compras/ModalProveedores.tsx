@@ -23,7 +23,7 @@ export function ModalProveedores({ abierto, puede, onCerrar }: { abierto: boolea
     catch (e) { toast('error', err(e, 'No se pudo guardar.')); throw e; }
   };
   return (
-    <Modal abierto={abierto} onCerrar={() => { setF(null); onCerrar(); }} tamano="lg" acento="#0e7490" icono="truck" titulo={f ? (f.id ? `Editar ${f.nombre}` : 'Nuevo proveedor') : 'Proveedores'}
+    <Modal abierto={abierto} onCerrar={() => { setF(null); onCerrar(); }} tamano="lg" icono="truck" titulo={f ? (f.id ? `Editar ${f.nombre}` : 'Nuevo proveedor') : 'Proveedores'}
       subtitulo={f ? undefined : 'El catálogo que usan las órdenes de compra (y luego Compras de Finanzas).'}
       pie={f ? <><Boton onClick={() => setF(null)}>Volver</Boton><BotonAvance icono="save" onClick={guardar} listoTexto="Guardado">Guardar proveedor</BotonAvance></>
         : <>{puede && <Boton variante="primary" icono="plus" onClick={() => setF(VACIO)}>Nuevo proveedor</Boton>}</>}>
