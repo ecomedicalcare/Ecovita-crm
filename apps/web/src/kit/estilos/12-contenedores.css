@@ -91,3 +91,12 @@ html[data-motion="off"] .header-page-dot::after { animation: none; opacity: 0; }
 html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow i { opacity: .42; }
 html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b { opacity: .35; }
 html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b + b { opacity: .25; }
+
+/* ── 6 · Atenuación de cabecera y pie en todos los contenedores (pedido de Carlos, 22-nov-2026) ──────────────────────
+   La misma combinación de la tabla de PACS: la cabecera nace en el tono suave (--ck-soft) y se desvanece hacia abajo, el
+   pie nace abajo y se desvanece hacia arriba, cada uno con su línea fina. El centro queda limpio. */
+:root { --ck-aten-arriba: linear-gradient(180deg, var(--ck-soft), transparent); --ck-aten-abajo: linear-gradient(0deg, var(--ck-soft), transparent); }
+.ck-modal__head, .ck-drawer__head { background: var(--ck-aten-arriba); }
+.ck-modal__foot, .ck-drawer__foot { background: var(--ck-aten-abajo); }
+.crm-prefs__h { background: linear-gradient(180deg, color-mix(in srgb, var(--pr-mu) 9%, transparent), transparent); }
+.crm-prefs__f { background: linear-gradient(0deg, color-mix(in srgb, var(--pr-mu) 9%, transparent), transparent); }
