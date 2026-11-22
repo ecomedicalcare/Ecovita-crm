@@ -29,3 +29,4 @@ export { haciaCentro, usePopCentro } from './popCentro';
 export { usePad } from './usePad';
 export { Acordeon, BordeVivo, KpiChispa, LineaTiempo, type EventoTiempo, type SeccionAcordeon } from './piezas-datos';
 export { Dock, PadFirma, SelectorColumnas, useColumnas, type AccesoDock, type ColumnaElegible } from './piezas-interaccion';
+export { BarraViva, BotonAvance, BotonMantener, CampoValidado, FlujoPaciente, FuerzaClave, IndicadorVivo, InsigniaVerificado, SelloValidado, validar, type ResultadoValidacion } from './piezas-accion';

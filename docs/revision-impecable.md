@@ -122,3 +122,12 @@ MÉDICOS») pasa por debajo de los botones de la barra; propuesta: recortarla co
 - Avisos apilados (estilo Sonner) en todo el CRM: se agrupan detrás del más nuevo, se abren al pasar el puntero o tocar y
   no se cierran solos mientras están abiertos.
 - Demo en `/kit` → «Piezas nuevas». Pendiente: mostrar a Carlos dónde aplicarlas en cada módulo antes de ponerlas.
+
+### Kit · segunda tanda de la galería (22-nov-2026, pedido de Carlos)
+- `piezas-accion.tsx`: `BotonAvance` (Guardando… → Listo ✓, sin doble clic), `BotonMantener` (mantener 1 s para lo
+  peligroso; también con Espacio/Enter sostenido), `SelloValidado` (rectangular y pequeño como el del recibo de cierre, con
+  efecto de sellado), `BarraViva`, `FlujoPaciente`, `CampoValidado` + `validar` (cédula con dígito JCE, correo, teléfono,
+  RNC), `FuerzaClave`, `InsigniaVerificado`, `IndicadorVivo`.
+- En todo el CRM: íconos de botones con micro-movimiento al pasar o enfocar; en el celular los modales son una hoja que
+  sube desde abajo, con asa, y se cierran deslizándolos (estilo Vaul).
+- Demo en `/kit` → «Acción y validación». Ponerlas en cada módulo: después de mostrárselo a Carlos.
