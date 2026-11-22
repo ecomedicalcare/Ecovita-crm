@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import type { ContadoresMenu } from '@ecovita/shared';
-import { Icono, PestanasGoo } from '@/kit';
+import { Icono, PestanasGoo, useMecer } from '@/kit';
 import { rutaDeClave } from '../catalogo';
 
 /**
@@ -95,6 +95,7 @@ export function Notificaciones({ contadores, verLogs }: { contadores: Contadores
   const navegar = useNavigate();
   const todas = generar(contadores).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
   const noLeidas = todas.filter((x) => !x.leida).length;
+  const mece = useMecer(noLeidas);
   const filtradas = tab === 'todas' ? todas : todas.filter((x) => x.tipo === tab);
 
   useLayoutEffect(() => {
@@ -145,7 +146,7 @@ export function Notificaciones({ contadores, verLogs }: { contadores: Contadores
           setAbierto((a) => !a);
         }}
       >
-        <Icono n="bell" />
+        <span className={mece} style={{ display: 'inline-flex' }}><Icono n="bell" /></span>
         <span className="crm-notif-badge" id="crmNotifBadge" aria-live="polite" style={{ display: noLeidas > 0 ? 'flex' : 'none' }}>
           {badge}
         </span>

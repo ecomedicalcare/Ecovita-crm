@@ -6,6 +6,7 @@ import { MuestraModernos } from './MuestraModernos';
 import { MuestraTabla } from './MuestraTabla';
 import { MuestraGaleria } from './MuestraGaleria';
 import { MuestraAccion } from './MuestraAccion';
+import { MuestraMovimiento } from './MuestraMovimiento';
 
 /**
  * Muestra del kit visual (solo superadmin): todas las piezas de crm-kit en una página, para comparar
@@ -46,6 +47,7 @@ export function PaginaKit() {
             { valor: 'modernos', etiqueta: 'Modernos y validación', icono: 'sparkles', color: '#d97706' },
             { valor: 'galeria', etiqueta: 'Piezas nuevas', icono: 'layout-grid', color: '#0284c7' },
             { valor: 'accion', etiqueta: 'Acción y validación', icono: 'badge-check', color: '#059669' },
+            { valor: 'movimiento', etiqueta: 'Movimiento', icono: 'wand-sparkles', color: '#db2777' },
           ]}
           paneles={{
             botones: <MuestraBotones />,
@@ -54,6 +56,7 @@ export function PaginaKit() {
             modernos: <MuestraModernos />,
             galeria: <MuestraGaleria />,
             accion: <MuestraAccion />,
+            movimiento: <MuestraMovimiento />,
           }}
         />
       </div>
