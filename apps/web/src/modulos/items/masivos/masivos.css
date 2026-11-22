@@ -1,0 +1,11 @@
+/* ── Cambios masivos (item-masivos.php con el kit) ── */
+.it-ma .ck-fila { --cols: 6.5rem minmax(13rem, 2.2fr) minmax(9rem, 1.1fr) minmax(9rem, 1.1fr) minmax(8rem, 1fr) 7.5rem 7.5rem; align-items: center; }
+.it-ma .ck-input, .it-ma .ck-select { min-width: 0; width: 100%; padding-block: .4rem; font-size: .84rem; }
+.it-ma .is-cambio { border-color: #d97706; background: color-mix(in srgb, #d97706 10%, var(--ck-card)); box-shadow: 0 0 0 2px color-mix(in srgb, #d97706 18%, transparent); }
+.it-ma .ck-fila.is-sucia { box-shadow: inset 3px 0 0 #d97706; }
+.it-ma__num { text-align: right; }
+.it-ma__apl { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .7rem .8rem; }
+.it-ma__apl-t { display: inline-flex; align-items: center; gap: .4rem; margin-right: .3rem; font-size: .86rem; }
+.it-ma__apl .ck-select, .it-ma__apl .ck-input { flex: 0 1 12rem; min-width: 0; } .it-ma__apl .it-ma__num { flex-basis: 7rem; }
+.it-ma__info { display: inline-flex; align-items: center; gap: .5rem; font-size: .84rem; font-weight: 700; color: var(--ck-muted); }
+.it-ma__dot { width: 9px; height: 9px; border-radius: 50%; background: #d97706; } .it-ma__acts { display: flex; gap: .45rem; margin-left: auto; }

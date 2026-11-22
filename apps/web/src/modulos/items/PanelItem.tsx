@@ -6,9 +6,10 @@ import { claveItem, imgDe, item } from './api';
 import { NIVEL, conStock, hace, margen, nivel, num, rd } from './util';
 
 /** Ficha del ítem en el panel lateral (abrirFicha de item.js): precio y total al paciente, agenda, inventario, clasificación, codificación, cuentas y descripción. */
-interface Props { id: number | null; op: OpcionesItems | undefined; onCerrar: () => void; editar: (id: number) => void; estatus: (it: ItemDet) => void; eliminar: (it: ItemDet) => void }
+interface Props { id: number | null; op: OpcionesItems | undefined; onCerrar: () => void; editar: (id: number) => void; estatus: (it: ItemDet) => void; eliminar: (it: ItemDet) => void;
+  pdf: (id: number, descargar: boolean) => void }
 
-export function PanelItem({ id, op, onCerrar, editar, estatus, eliminar }: Props) {
+export function PanelItem({ id, op, onCerrar, editar, estatus, eliminar, pdf }: Props) {
   const { datos, error } = useConsulta(id ? claveItem(id) : '', () => item(id!), { activa: !!id });
   const it = datos && datos.id === id ? datos : null, prod = it?.tipo_item === 'producto', src = imgDe(it?.imagen ?? null);
   const kv = (l: string, v: React.ReactNode) => <div key={l} className="ck-kv"><span>{l}</span><b>{v || <span className="ck-muted">—</span>}</b></div>;
@@ -18,10 +19,12 @@ export function PanelItem({ id, op, onCerrar, editar, estatus, eliminar }: Props
       meta={it && <span className="it-dr-meta"><span className="ck-code">{it.codigo}</span>
         <span className={`ck-tag${it.estatus === 'activo' ? ' ck-tag--ok' : ''}`}>{it.estatus === 'activo' ? 'Activo' : 'Inactivo'}</span>
         {it.actualizado_en && <span><Icono n="history" /> Editado {hace(it.actualizado_en)}</span>}</span>}
-      pie={it && op?.perm.editar && <>
-        <Boton variante="primary" icono="pencil" onClick={() => editar(it.id)}>Editar</Boton>
+      pie={it && <>
+        {op?.perm.editar && <Boton variante="primary" icono="pencil" onClick={() => editar(it.id)}>Editar</Boton>}
+        <Boton variante="ghost" icono="download" onClick={() => pdf(it.id, true)}>Ficha PDF</Boton>
+        {op?.perm.editar && <>
         <Boton variante="ghost" icono={it.estatus === 'activo' ? 'eye-off' : 'eye'} onClick={() => estatus(it)}>{it.estatus === 'activo' ? 'Desactivar' : 'Activar'}</Boton>
-        <Boton variante="danger-ghost" icono="trash-2" onClick={() => eliminar(it)}>Eliminar</Boton></>}>
+        <Boton variante="danger-ghost" icono="trash-2" onClick={() => eliminar(it)}>Eliminar</Boton></>}</>}>
       {!it ? (error ? <p className="ck-muted">{error}</p> : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>) : (
         <div className="it-dr">
           {src && <div className="it-dr__img"><img src={src} alt="" /></div>}
