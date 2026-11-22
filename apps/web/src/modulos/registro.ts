@@ -68,8 +68,8 @@ export function precargarModulos() {
 export const MODULOS: Modulo[] = [
   { clave: 'dashboard', ruta: '/', Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio') },
   { clave: 'item', ruta: '/item', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/PaginaItems'), 'default') },
-  { clave: 'item', ruta: '/item/nuevo', permiso: 'puede_crear_items', Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') },
-  { clave: 'item', ruta: '/item/:id/editar', permiso: 'puede_editar_items', Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') },
+  { clave: 'item', ruta: '/item/masivos', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/masivos/PaginaMasivos'), 'default') },
+  ...([['/item/nuevo', 'puede_crear_items'], ['/item/:id/editar', 'puede_editar_items']] as const).map(([ruta, permiso]) => ({ clave: 'item', ruta, permiso, Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') })),
   { clave: 'inventario', ruta: '/inventario', permiso: 'puede_ver_inventario', Pagina: cargar(() => import('./inventario/PaginaInventario'), 'default') },
   { clave: 'empresas', ruta: '/empresas', permiso: 'puede_ver_empresas', datos: () => precargar(emp.claveLista(FILTROS_EMP0), () => emp.listar(FILTROS_EMP0)),
     Pagina: cargar(() => import('./empresas/PaginaEmpresas'), 'PaginaEmpresas') },

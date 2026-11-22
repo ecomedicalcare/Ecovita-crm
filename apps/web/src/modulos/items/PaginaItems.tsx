@@ -73,8 +73,13 @@ export default function PaginaItems() {
     } catch (x) { toast('error', err(x)); return false; }
   };
   const masivo = async (e: 'activo' | 'inactivo') => { try { const r = await api.enviar<{ msg: string }>('estatus', { ids: sel, estatus: e }); toast('ok', r.msg); } catch (x) { toast('error', err(x)); } };
-  const acc: AccionesItem = { ver, editar: (x) => nav(`/item/${x}/editar`), estatus: (it, e) => void estatus(it, e), eliminar: (ids, nom) => void eliminar(ids, nom), codigo: setCod };
-  const mas = [{ ico: 'folder-tree', txt: 'Clasificación, numeración y preferencias', fn: () => setClasif(true) }, p?.editar && { ico: 'trash-2', txt: 'Abrir la papelera de ítems', fn: () => setPap(true) }, { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => api.refrescar() }];
+  const acc: AccionesItem = { ver, editar: (x) => nav(`/item/${x}/editar`), estatus: (it, e) => void estatus(it, e), eliminar: (ids, nom) => void eliminar(ids, nom), codigo: setCod,
+    pdf: (x, bajar) => void import('./pdf/ficha').then((m) => (bajar ? m.descargarFicha(x) : m.verFicha(x))).catch((e: Error) => toast('error', e.message)) };
+  const zip = (ids: number[]) => { toast('info', 'Preparando las fichas…');
+    void import('./pdf/ficha').then((m) => m.zipFichas(ids, ids.length ? null : f, () => undefined)).then((n) => toast('ok', `ZIP con ${n} ficha(s).`)).catch((e: Error) => toast('error', e.message)); };
+  const mas = [{ ico: 'file-spreadsheet', txt: 'Exportar a Excel (filtro actual)', fn: () => void import('./masivos/excel').then((m) => m.exportarExcel(f)).then((n) => toast('ok', `Excel con ${n} ítem(s).`)).catch((e: Error) => toast('error', e.message)) },
+    { ico: 'package', txt: 'Fichas PDF del filtro actual (ZIP)', fn: () => zip([]) }, '-' as const,
+    { ico: 'folder-tree', txt: 'Clasificación, numeración y preferencias', fn: () => setClasif(true) }, p?.editar && { ico: 'trash-2', txt: 'Abrir la papelera de ítems', fn: () => setPap(true) }, { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => api.refrescar() }];
   const vistas = VISTAS_ITEM.map(([val, l, ico, c, kc]) => ({ valor: val, etiqueta: l, icono: ico, color: c, contador: pul?.n[kc] as number | undefined || undefined,
     aviso: val === 'stock_bajo' && pul?.n.stock_bajo ? 'danger' as const : val === 'sin_precio' && pul?.n.sin_precio ? 'warn' as const : undefined }));
   return (
@@ -84,6 +89,7 @@ export default function PaginaItems() {
           <p className="ck-sub">Catálogo maestro de servicios médicos e inventario facturable: precios, ITBIS, duración en la agenda y stock.</p></div>
         <div className="ck-actions">
           {p?.editar && <Boton variante="ghost" icono="trash-2" onClick={() => setPap(true)}>Papelera{pul?.n.papelera ? <span className="it-badge">{nf(pul.n.papelera)}</span> : null}</Boton>}
+          <Boton variante="ghost" icono="repeat" onClick={() => nav('/item/masivos')}>Cambios masivos</Boton>
           {p?.crear && <Boton variante="primary" icono="plus" onClick={() => nav('/item/nuevo')}>Nuevo ítem</Boton>}
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, mas)} />
         </div>
@@ -98,6 +104,7 @@ export default function PaginaItems() {
         <div className="ck-card ck-lista it-lista">
           <div className="ck-lista__tools">
             <div>{sel.length > 0 ? <div className="ck-bulk"><span className="ck-bulk__count">{nf(sel.length)} seleccionado(s)</span>
+              <Boton variante="soft" tamano="sm" icono="download" onClick={() => zip(sel)}>Fichas PDF</Boton>
               {p?.editar && <><Boton variante="ghost" tamano="sm" icono="eye" onClick={() => void masivo('activo')}>Activar</Boton>
                 <Boton variante="ghost" tamano="sm" icono="eye-off" onClick={() => void masivo('inactivo')}>Desactivar</Boton>
                 <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminar(sel)}>Eliminar</Boton></>}
@@ -122,7 +129,7 @@ export default function PaginaItems() {
         </div>
       </section>
       <PanelItem id={id} op={op} onCerrar={() => ver(null)} editar={acc.editar} estatus={(it) => void estatus(it, it.estatus === 'activo' ? 'inactivo' : 'activo')}
-        eliminar={(it) => void eliminar([it.id], it.nombre).then((ok) => ok && ver(null))} />
+        eliminar={(it) => void eliminar([it.id], it.nombre).then((ok) => ok && ver(null))} pdf={acc.pdf} />
       <ModalPapelera abierto={pap} editar={!!p?.editar} onCerrar={() => setPap(false)} />
       <ModalCodigo it={cod} max={pul?.n.total ?? 99999} modo0={op?.prefs.modo ?? 'intercambiar'} onCerrar={() => setCod(null)} cambiar={(x) => arr.codigo(x)} />
       <ModalClasif abierto={clasif} op={op} editar={!!p?.editar} cfg={!!p?.cfg} onCerrar={() => setClasif(false)} />

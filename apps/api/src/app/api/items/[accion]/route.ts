@@ -5,6 +5,7 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 import { itemDet, listarItems, opcionesItems, pulsoItems } from '@/modulos/items/leer';
 import { estatusItems, guardarItem } from '@/modulos/items/guardar';
 import { eliminarItems, purgarItems, restaurarItems } from '@/modulos/items/papelera';
+import { exportarItems, fichasItems, guardarMasivo, importarItems } from '@/modulos/items/masivos';
 import { clasificarItems, renumerarItems, reordenarCodigo, saludCatalogo } from '@/modulos/items/orden';
 import { alternarClasif, eliminarCategoria, eliminarSubcategoria, eliminarUnidad, guardarCategoria, guardarPrefs, guardarSubcategoria, guardarUnidad,
   moverSubcategoria, reordenarCategorias } from '@/modulos/items/clasificacion';
@@ -27,6 +28,8 @@ export const GET = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) =>
   const r: Record<string, () => Promise<unknown>> = {
     opciones: () => opcionesItems(q), pulso: () => pulsoItems(), listar: () => listarItems(f, page), papelera: () => listarItems({ ...f, per: 48 }, page, true),
     item: () => itemDet(Number(sp.get('id')) || 0), salud: () => saludCatalogo(),
+    exportar: () => exportarItems(q, f, peticionDe(req)),
+    fichas: () => fichasItems(q, sp.get('ids') ?? '', sp.get('filtro') === '1' ? f : null, peticionDe(req)),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
@@ -42,6 +45,7 @@ export const POST = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) =
     guardar_categoria: () => guardarCategoria(q, i, p), eliminar_categoria: () => eliminarCategoria(q, i, p), reordenar_categorias: () => reordenarCategorias(q, i, p),
     guardar_subcategoria: () => guardarSubcategoria(q, i, p), mover_subcategoria: () => moverSubcategoria(q, i, p), eliminar_subcategoria: () => eliminarSubcategoria(q, i, p),
     guardar_unidad: () => guardarUnidad(q, i, p), eliminar_unidad: () => eliminarUnidad(q, i, p), alternar: () => alternarClasif(q, i, p), guardar_prefs: () => guardarPrefs(q, i, p),
+    guardar_masivo: () => guardarMasivo(q, i, p), importar: () => importarItems(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

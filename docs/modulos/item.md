@@ -24,7 +24,8 @@
 
 ## Lista de paridad
 ### item-1 · catálogo
-- [x] Cabecera: Papelera (con contador), Nuevo ítem, ⋯ (papelera, actualizar). Cambios masivos, Excel y ZIP llegan en item-3.
+- [x] Cabecera: Papelera (con contador), Cambios masivos, Nuevo ítem, ⋯ (Excel del filtro, fichas PDF del filtro en ZIP,
+      clasificación y numeración, papelera).
 - [x] Pulso: total con servicios / productos / inactivos (filtran al tocar), nota del precio promedio, ítems por
       categoría (barras, filtran), salud del stock (agotados / bajo mínimo / bien) y valor del inventario, «actualizado».
 - [x] Pestañas con contador: Todos · Servicios · Productos · Stock bajo · Sin precio (`?vista=` en la dirección).
@@ -32,9 +33,9 @@
       (según la categoría), unidad, estatus, limpiar; guardados en el navegador como el CRM.
 - [x] Lista en tabla (Ítem, Clasificación, Unidad, Precio, Agenda / Stock, Estatus, Acciones) o mosaico; orden
       (código, nombre, categoría, mayor/menor precio, stock más bajo, recientes); 12/24/48/96 por página.
-- [x] Interruptor de estatus por fila con «Deshacer»; menú ⋯: ver ficha, editar, activar/desactivar, eliminar (papelera).
-      (Ficha PDF → item-3; «Cambiar código…» → item-2.)
-- [x] Selección múltiple que se conserva al cambiar de página: activar, desactivar, eliminar (fichas PDF en ZIP → item-3).
+- [x] Interruptor de estatus por fila con «Deshacer»; menú ⋯: ver ficha, ficha en pantalla, descargar ficha PDF, editar,
+      cambiar código…, activar/desactivar, eliminar (papelera).
+- [x] Selección múltiple que se conserva al cambiar de página: fichas PDF (ZIP), activar, desactivar, eliminar.
 - [x] Ficha en panel lateral: precio, ITBIS y total al paciente, minutos en la agenda, inventario (stock, mínimo,
       costo, valor, margen), clasificación, codificación, cuentas contables, descripción e imagen; editar, PDF,
       activar/desactivar, eliminar. `?id=N` la abre.
@@ -54,11 +55,11 @@
       permitir arrastre y pedir confirmación.
 - [x] Arrastre en tabla y mosaico: soltar sobre otro ítem cambia el código ITM; bandeja de categorías para clasificar
       (uno o los seleccionados), todo con «Deshacer»; «Cambiar código…» con número.
-### item-3 · masivos, Excel y fichas
-- [ ] Cambios masivos: tabla editable (nombre, categoría, subcategoría, unidad, precio, estatus), «Aplicar a las filas
+### item-3 · masivos, Excel y fichas — hecha
+- [x] Cambios masivos: tabla editable (nombre, categoría, subcategoría, unidad, precio, estatus), «Aplicar a las filas
       de esta página» (categoría, unidad, estatus, precio fijo / ± %), campo cambiado resaltado, barra fija de guardar.
-- [ ] Exportar a Excel (filtro actual) e importar cambios (por `id` o código ITM) con vista previa.
-- [ ] Ficha PDF (en pantalla, descargar) y ZIP de fichas (selección o filtro, máx. 200) con el membrete del centro.
+- [x] Exportar a Excel (filtro actual) e importar cambios (por `id` o código ITM) con vista previa.
+- [x] Ficha PDF (en pantalla, descargar) y ZIP de fichas (selección o filtro, máx. 200) con el membrete del centro.
 
 ## Corregido respecto al CRM
 - «Eliminar para siempre» y «Vaciar papelera» no borran un ítem que ya usan citas o insumos por estudio (antes se perdía la
@@ -67,4 +68,6 @@
 - La búsqueda ignora tildes y entiende «ITM-00012» o «12» como el código.
 - «Por página» va en la barra de arriba (junto al orden), no en el pie: la paginación del kit queda centrada (Carlos).
 - Categorías, subcategorías y unidades se borran con `deleted_at` (el CRM borraba la fila).
+- La importación informa la categoría o subcategoría que no existe por su nombre y fila; el resto de filas se aplica.
+- La ficha PDF lleva el membrete del centro (logo y datos de Configuraciones) en vez de solo el nombre.
 - La imagen se achica en el navegador (WEBP, 1200 px) y se guarda en la carpeta privada, no en una carpeta pública.

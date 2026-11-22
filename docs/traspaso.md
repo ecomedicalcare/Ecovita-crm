@@ -67,6 +67,10 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (22-nov-2026)
 
+> **22-nov (noche, 2):** Ítems item-3 hecho: Cambios masivos (`/item/masivos`: tabla editable, «Aplicar a las filas de esta
+> página», barra fija), Excel del filtro y su importación (por id o código ITM), ficha PDF (ver / descargar) y ZIP de fichas.
+> **Ítems completo**, esperando que Carlos lo valide. Siguiente: el próximo módulo del plan cuando Carlos lo diga.
+>
 > **22-nov (noche):** Ítems item-2 hecho: arrastre en tabla y mosaico como el CRM (clon inclinado, hueco, destino «pasa a
 > ITM-…», bandeja de categorías, «Deshacer», FLIP), hover con asa ⠿, «Cambiar código…», y «Clasificación y numeración»
 > (salud del catálogo, árbol, unidades, preferencias). «Por página» pasó a la barra de arriba. Respuestas de Carlos en

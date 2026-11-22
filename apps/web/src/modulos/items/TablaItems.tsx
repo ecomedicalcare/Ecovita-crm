@@ -9,7 +9,8 @@ import { NIVEL, conStock, nivel, num, rd } from './util';
  * Lista del catálogo (renderRows / renderMosaico de item.js) con la tabla del kit: ítem, clasificación, unidad, precio con
  * ITBIS, agenda o stock, estatus con interruptor y acciones. Clic en la fila = ficha. En mosaico, tarjetas con la imagen.
  */
-export interface AccionesItem { ver: (id: number) => void; editar: (id: number) => void; estatus: (it: ItemCat, e: 'activo' | 'inactivo') => void; eliminar: (ids: number[], nombre?: string) => void; codigo: (it: ItemCat) => void }
+export interface AccionesItem { ver: (id: number) => void; editar: (id: number) => void; estatus: (it: ItemCat, e: 'activo' | 'inactivo') => void; eliminar: (ids: number[], nombre?: string) => void; codigo: (it: ItemCat) => void;
+  pdf: (id: number, descargar: boolean) => void }
 interface Props { d: PaginaItems; op: OpcionesItems | undefined; vista: VistaItem; modo: 'tabla' | 'mosaico'; sel: number[]; setSel: (v: number[]) => void; filtrado: boolean; limpiar: () => void; acc: AccionesItem; nuevo: () => void;
   contRef: RefObject<HTMLDivElement | null>; arr: boolean }
 const VACIOS: Partial<Record<VistaItem, [string, string, string]>> = {
@@ -48,6 +49,7 @@ export function TablaItems({ d, op, vista, modo, sel, setSel, filtrado, limpiar,
 
 const menuDe = (b: HTMLElement, it: ItemCat, op: OpcionesItems | undefined, acc: AccionesItem) => abrirMenu(b, [
   { ico: 'eye', txt: 'Ver ficha', fn: () => acc.ver(it.id) },
+  { ico: 'file-text', txt: 'Ficha en pantalla (imprimir)', fn: () => acc.pdf(it.id, false) }, { ico: 'download', txt: 'Descargar ficha PDF', fn: () => acc.pdf(it.id, true) },
   op?.perm.editar && '-', op?.perm.editar && { ico: 'pencil', txt: 'Editar', fn: () => acc.editar(it.id) },
   op?.perm.editar && { ico: 'list-ordered', txt: 'Cambiar código…', fn: () => acc.codigo(it) },
   op?.perm.editar && { ico: it.estatus === 'activo' ? 'eye-off' : 'eye', txt: it.estatus === 'activo' ? 'Desactivar' : 'Activar', fn: () => acc.estatus(it, it.estatus === 'activo' ? 'inactivo' : 'activo') },
