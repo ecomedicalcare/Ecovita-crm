@@ -4,6 +4,7 @@ import { avisarEstado } from './avisos/disparos';
 import { err, exigir, hoyRd, log, pagada, puede, type Quien } from './comun';
 import { evaluacionDesdeCita } from './evaluacion';
 import { pacsDesdeCita } from './pacs';
+import { autorInv, consumirCita, devolverCita, textoInv } from '../inventario/consumo';
 
 /** Escrituras de la ronda agenda-1: cambiar estado, flujo de la sala (llegada → atención → deshacer) y volver a llamar. */
 type In = Record<string, unknown>;
@@ -42,8 +43,12 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
   const pacs = estado === 'completada' && r.prev.paciente_id ? await pacsDesdeCita(id, Number(r.prev.paciente_id), q.uid, p) : [];
   // …y si es un certificado o una evaluación, queda su evaluación médica «solicitada» para el médico (evaluacion-4)
   const evaluacion = estado === 'completada' && r.prev.paciente_id ? await evaluacionDesdeCita(id, Number(r.prev.paciente_id), q.uid, p) : null;
+  // Inventario (inventario-4): al completar salen los insumos de sus estudios; al dejar de estar completada, vuelven
+  const inv = estado === 'completada' && r.prev.estado !== 'completada' ? await consumirCita(id, await autorInv(q.uid), p)
+    : r.prev.estado === 'completada' && estado !== 'completada' ? { documentos: await devolverCita(id, await autorInv(q.uid), p), faltantes: [] as string[], devuelto: true } : null;
   return {
-    ok: true as const, nuevo_estado: estado, ya_cobrada: r.yaPagada, msg: `Estado cambiado a ${estado.replace('_', '-')}.${pacs.length ? ` ${pacs.length === 1 ? 'Estudio PACS creado' : 'Estudios PACS creados'}: ${pacs.join(', ')}.` : ''}${evaluacion ? ` Evaluación médica ${evaluacion} solicitada.` : ''}`, pacs, evaluacion,
+    ok: true as const, nuevo_estado: estado, ya_cobrada: r.yaPagada, msg: `Estado cambiado a ${estado.replace('_', '-')}.${pacs.length ? ` ${pacs.length === 1 ? 'Estudio PACS creado' : 'Estudios PACS creados'}: ${pacs.join(', ')}.` : ''}${evaluacion ? ` Evaluación médica ${evaluacion} solicitada.` : ''}${textoInv(inv)}`, pacs, evaluacion,
+    inventario: inv,
     // Completada sin paciente vinculado: el CRM ofrecía registrarlo (se hace en Pacientes › vincular cita)
     sin_paciente: sinPaciente, noshow_email: av.noshow,
   };

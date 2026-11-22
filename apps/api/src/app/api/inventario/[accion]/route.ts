@@ -13,6 +13,8 @@ import { almacenesInv, guardarAlmacen, lotesInv } from '@/modulos/inventario/alm
 import { guardarProveedor, proveedoresInv } from '@/modulos/inventario/proveedores';
 import { ordenInv, ordenesInv } from '@/modulos/inventario/ordenes';
 import { estadoOrden, guardarOrden, recibirOrden } from '@/modulos/inventario/ordenes-escribir';
+import { estudiosInsumos, guardarInsumos, insumosDe } from '@/modulos/inventario/estudios';
+import { faltantesDia } from '@/modulos/inventario/consumo';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -39,6 +41,7 @@ export const GET = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion 
     almacenes: () => almacenesInv(true), lotes: () => lotesInv(Number(sp.get('id')) || 0, f.almacen),
     excel: () => excelInv(q, f, peticionDe(req)),
     proveedores: () => proveedoresInv(sp.get('todos') === '1'),
+    estudios_insumos: () => estudiosInsumos(sp.get('q') ?? ''), insumos: () => insumosDe(Number(sp.get('item')) || 0), faltantes: () => faltantesDia(sp.get('fecha') ?? ''),
     ordenes: () => ordenesInv({ estado: (sp.get('estado') ?? '').slice(0, 20), q: f.q, proveedor: Number(sp.get('proveedor')) || 0 }, page),
     orden: () => ordenInv(q, Number(sp.get('id')) || 0),
     orden_pdf: async () => ({ centro: (await pdfCtx(q, 0, 0)).centro, orden: await ordenInv(q, Number(sp.get('id')) || 0) }),
@@ -62,7 +65,7 @@ export const POST = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion
     registrar: async () => registrarDocumento(q, i, p, await autorDe(q.uid)), revertir: async () => revertirMovimiento(q, i, p, await autorDe(q.uid)),
     aplicar_conteo: async () => aplicarConteo(q, i, p, await autorDe(q.uid)), cargar_catalogo: () => cargarCatalogo(q, i, p), guardar_almacen: () => guardarAlmacen(q, i, p),
     guardar_proveedor: () => guardarProveedor(q, i, p), guardar_orden: async () => guardarOrden(q, i, p, await autorDe(q.uid)), estado_orden: () => estadoOrden(q, i, p),
-    recibir_orden: async () => recibirOrden(q, i, p, await autorDe(q.uid)),
+    recibir_orden: async () => recibirOrden(q, i, p, await autorDe(q.uid)), guardar_insumos: () => guardarInsumos(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

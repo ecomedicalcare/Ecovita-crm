@@ -22,6 +22,7 @@ import { ModalOrden, type PedidoOC } from './compras/ModalOrden';
 import { ModalProveedores } from './compras/ModalProveedores';
 import { ModalRecibir } from './compras/ModalRecibir';
 import { PanelOrden } from './compras/PanelOrden';
+import { ModalInsumos } from './estudios/ModalInsumos';
 import { err, rd } from './util';
 import './inventario.css';
 import './inventario-2.css';
@@ -43,7 +44,7 @@ export default function PaginaInventario() {
   const [sp, setSp] = useSearchParams(), f = deUrl(sp), page = Number(sp.get('p')) || 1, kid = Number(sp.get('id')) || null;
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
   const [art, setArt] = useState<PedidoArt | null>(sp.has('nuevo') ? {} : null), [mov, setMov] = useState<api.PedidoMov | null>(sp.get('mov') === 'entrada' || sp.get('mov') === 'salida' ? { tipo: sp.get('mov') as 'entrada' } : null);
-  const [oc, setOc] = useState<PedidoOC | null>(null), [rec, setRec] = useState<OrdenCompraDet | null>(null), [provs, setProvs] = useState(false), ocId = Number(sp.get('oc')) || null;
+  const [ins, setIns] = useState(false), [oc, setOc] = useState<PedidoOC | null>(null), [rec, setRec] = useState<OrdenCompraDet | null>(null), [provs, setProvs] = useState(false), ocId = Number(sp.get('oc')) || null;
   const [conteo, setConteo] = useState(false), [cat, setCat] = useState(false), [rep, setRep] = useState<PedidoRep | null>(null), [alms, setAlms] = useState(false);
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true, cadaMs: 30_000 });
@@ -87,6 +88,7 @@ export default function PaginaInventario() {
     p.mover && '-', p.mover && { ico: 'arrow-right-left', txt: 'Transferir entre almacenes…', fn: () => setMov({ tipo: 'transferencia' }) },
     { ico: 'warehouse', txt: 'Almacenes…', fn: () => setAlms(true) },
     { ico: 'truck', txt: 'Proveedores…', fn: () => setProvs(true) },
+    { ico: 'scan-line', txt: 'Insumos por estudio…', fn: () => setIns(true) },
     p.editar && { ico: 'clipboard-list', txt: 'Nueva orden de compra…', fn: () => setOc({}) },
     p.editar && '-', p.editar && { ico: 'library-big', txt: 'Cargar catálogo sugerido…', fn: () => setCat(true) },
     '-', { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: listo },
@@ -157,6 +159,7 @@ export default function PaginaInventario() {
       <PanelOrden id={ocId} op={op} onCerrar={() => urlSet({ oc: null })} editar={(o) => setOc({ editar: o })} recibir={setRec} comprobante={comprobante} />
       <ModalRecibir orden={rec} op={op} onCerrar={() => setRec(null)} listo={(n) => comprobante(n)} />
       <ModalProveedores abierto={provs} puede={p.editar} onCerrar={() => setProvs(false)} />
+      <ModalInsumos abierto={ins} op={op} onCerrar={() => setIns(false)} />
     </div>
   );
 }

@@ -48,7 +48,7 @@ export function ModalProveedores({ abierto, puede, onCerrar }: { abierto: boolea
         </div>
       ) : (
         <div className="ck-apilado">
-          <div className="ck-search"><Icono n="search" /><input className="ck-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o RNC…" aria-label="Buscar proveedor" /></div>
+          <div className="ck-search iv-prov-bus"><Icono n="search" /><input className="ck-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o RNC…" aria-label="Buscar proveedor" /></div>
           {!datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : !lista.length ? <p className="iv-txt ck-muted">Todavía no hay proveedores. Se crean aquí o al escribirlos en un artículo.</p>
             : <ul className="iv-provl">{lista.map((p) => (
               <li key={p.id} className={p.activo ? '' : 'is-off'}>

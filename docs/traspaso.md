@@ -67,6 +67,10 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (22-nov-2026)
 
+> **22-nov (madrugada):** #122 fusionado (inventario-3). inventario-4 hecho (migración **038**: insumos por estudio, consumo
+> automático al completar la cita y devolución al reabrir, aviso de faltantes en la Agenda): **Inventario completo**.
+> Siguiente: mostrarle a Carlos dónde van las piezas nuevas del kit en cada módulo; luego el próximo módulo del plan.
+>
 > **22-nov (noche):** #121 fusionado (segunda tanda del kit: sello validado como el del cierre, mantener para confirmar,
 > botón con avance, validación en vivo, hoja desde abajo en el celular). inventario-3 hecho (migración **037**: proveedores en
 > `finanzas.contactos`, órdenes de compra en `compras`, recibir crea la entrada). Siguiente: inventario-4 (Agenda: insumos por

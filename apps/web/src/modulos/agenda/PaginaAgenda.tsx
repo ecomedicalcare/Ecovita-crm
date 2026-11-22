@@ -26,6 +26,7 @@ import { AvisoTareas } from '../tareas/AvisoTareas';
 import { columnasDe } from './columnas';
 import { periodoDe, useFilasBarra } from './barra';
 import { useEnlaces } from './enlaces';
+import { AvisoInsumos } from './AvisoInsumos';
 import { diaCorto, etiquetaPeriodo, fechaLargaHoy, horarioDe, mover } from './util';
 import { Mes } from './vistas/Mes';
 import { Anio } from './vistas/Anio';
@@ -147,6 +148,7 @@ export function PaginaAgenda() {
           {op?.perm.crear && <Boton variante="primary" className="ag-cabeza__nueva" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>}
         </div>
         <Franja k={k} sigue={k?.sigue ?? null} />
+        <AvisoInsumos fecha={vista === 'sala' ? hoy : fe} />
       </header>
       {/* Dos franjas como el CRM: herramientas y búsqueda arriba; las vistas a todo el ancho debajo */}
       <div className="ag-herr" ref={barra}>

@@ -147,6 +147,20 @@ flowchart LR
   «RECIBIDA» al completarse. Permisos: editar inventario para órdenes y proveedores; mover inventario para recibir.
 - Queda para el módulo Compras de Finanzas: factura del proveedor (606), cuentas por pagar y retenciones sobre estas órdenes.
 
+## 5e. Cómo quedó inventario-4 (Ecognia) — módulo completo
+- **Migración 038**: `inventario.insumos_estudio` (estudio de Ítems × artículo × cantidad × almacén opcional) y
+  `inventario.consumos_cita` (qué salida hizo cada cita; una sola vez; al reabrir, con qué ajuste volvió).
+- **M3 · Insumos por estudio** (decisión I4 de Carlos): Inventario → ⋮ «Insumos por estudio…»: se elige el estudio y se
+  dice qué consume, cuánto y de qué almacén (por defecto, el del área del estudio; lo que falte, del central).
+- **Consumo automático**: al completar la cita (cambio de estado o «Cobrar y completar») salen los insumos con motivo
+  «Uso en estudios», FEFO, referencia «Cita #N» y el paciente como receptor; si no alcanza, sale lo que haya y el aviso de
+  la Agenda dice qué faltó (nunca impide completar la cita). Si la cita vuelve a pendiente, confirmada o cancelada, lo
+  consumido vuelve con un ajuste `AJU-` al mismo lote y costo. Todo queda en la bitácora.
+- **M8 · Avisos**: la Agenda muestra «Faltan insumos para los estudios de este día» (lo que piden las citas aún no
+  completadas contra lo que hay; solo para quien puede ver el Inventario). El menú ya marca agotados y stock crítico.
+  Eco los leerá cuando exista (plan del asistente).
+- Probado con datos de prueba: completar descuenta (SAL-), completar otra vez no repite, reabrir devuelve (AJU-).
+
 ## 6. Rondas (cada una completa y en `main` antes de la siguiente)
 1. **inventario-1 — paridad con el kit:** lista (pulso, requiere atención, vistas, filtros, tabla, kardex), artículo,
    entrada y salida de varias líneas con firmas y escaneo, revertir (E4), conteo (E3), catálogo sugerido, numeración con

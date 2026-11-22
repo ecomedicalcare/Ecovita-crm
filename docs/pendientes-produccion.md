@@ -33,6 +33,9 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
 - **Inventario-3 (037):** correr `037-inventario-compras` (contactos/proveedores y órdenes de compra); revisar en «Proveedores» que
   los nombres del CRM no hayan quedado duplicados por errores de escritura.
 
+- **Inventario-4 (038):** correr `038-inventario-agenda`. Cargar los insumos de cada estudio en Inventario → «Insumos por estudio» antes
+  de que la Agenda empiece a descontar (sin lista, el estudio no descuenta nada). Clave `inv_consumo_auto` (por defecto sí).
+
 ## 2 · Comprobaciones después de configurarlo
 - [ ] `/api/health` responde `{"ok":true,"db":"ok"}`.
 - [ ] Emitir una receta y una orden de prueba: en el PDF salen el **logo**, la **firma** y el **sello** del médico, y el
