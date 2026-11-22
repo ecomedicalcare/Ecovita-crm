@@ -1,5 +1,5 @@
 import { ESTADOS_INV, catInfo, type FiltrosInv, type TipoRepInv } from '@ecovita/shared';
-import { sel } from '@/lib/pg';
+import { sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { pdfCtx } from '../evaluaciones/pdf';
 import { COLS, CONSUMO, HOY, REG, SUBQ, ajustesInv, exigir, fecha, filaArt, log, n, s, whereLista, type Quien } from './comun';
@@ -83,7 +83,8 @@ const c = (v: unknown) => { const x = v == null ? '' : String(v); return /[;"\n\
 /** Filas de la lista con el filtro actual (para CSV y Excel), hasta 5000. */
 async function filasExport(f: FiltrosInv) {
   const aj = await ajustesInv(), { where, p } = whereLista({ ...f, vista: f.vista === 'movimientos' ? 'todos' : f.vista }, aj);
-  return (await sel(`SELECT ${COLS} FROM inventario.articulos a ${SUBQ} WHERE ${where} ORDER BY a.categoria, a.nombre LIMIT 5000`, p)).map((r) => filaArt(r, aj));
+  return (await sel(`SELECT ${COLS} FROM inventario.articulos a ${SUBQ} WHERE ${where} ORDER BY a.categoria, a.nombre LIMIT 5000`, p))
+    .map((r) => ({ ...filaArt(r, aj), c30: Math.round(Number(r.c30 ?? 0) * 100) / 100 }));
 }
 
 export async function csvInv(q: Quien, f: FiltrosInv, p: Peticion): Promise<Response> {
@@ -104,5 +105,8 @@ export async function excelInv(q: Quien, f: FiltrosInv, p: Peticion) {
   exigir(q, 'puede_exportar_inventario', 'No tienes permiso para exportar el inventario.');
   const filas = await filasExport(f);
   await log(q, 'exportar', `Existencias en Excel: ${filas.length} artículo(s)`, p);
-  return { centro: (await pdfCtx(q, 0, 0)).centro.nombre, filas };
+  const usuario = (await uno<{ n: string }>("SELECT coalesce(nullif(nombre, ''), usuario) AS n FROM seguridad.usuarios WHERE id = :id", { id: q.uid }))?.n ?? '';
+  const almacen = f.almacen ? s((await uno<{ nombre: string }>('SELECT nombre FROM inventario.almacenes WHERE id = :id', { id: f.almacen }))?.nombre) : '';
+  // Datos y logo del centro: hoy de la configuración del CRM (clinic_*); mañana, del módulo Configuraciones
+  return { centro: (await pdfCtx(q, 0, 0)).centro, filas, ajustes: await ajustesInv(), usuario, almacen };
 }

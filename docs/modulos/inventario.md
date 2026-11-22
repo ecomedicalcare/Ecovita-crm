@@ -41,7 +41,10 @@ y con un plan de mejoras **antes de migrar**. Va antes que Configuraciones y Fin
       automáticos `AJU-`.
 - [x] **Catálogo sugerido** (~180 insumos de un centro de imágenes) para cargar de una vez.
 - [x] **Reportes PDF** con membrete: existencias valorizadas, reposición (lista de compras), movimientos, consumo por
-      área, vencimientos, hoja de conteo. **CSV y Excel** de la lista.
+      área, vencimientos, hoja de conteo. **CSV y Excel** de la lista. El Excel de existencias es igual al del CRM (22-nov-2026, pedido de
+      Carlos): logo y datos del centro (hoy `clinic_*`; luego, el módulo Configuraciones), quién lo generó, filtros, 6 tarjetas de
+      resumen, estado con color, valor con fórmula, total con SUBTOTAL, nota de cálculo y hoja «Por categoría» (`lib/xlsx-hoja.ts` +
+      `lib/xlsx-libro.ts`, reutilizables en otros Excel). Corregido: con 0 categorías el total ya no se suma a sí mismo.
 ### Acciones (`inventario-actions.php`)
 `resumen`, `listar`, `articulo`, `kardex`, `movimientos`, `buscar`, `siguiente_codigo`, `conteo`, `exportar_csv`,
 `exportar_excel`, `crear_articulo`, `editar_articulo`, `cambiar_estatus`, `eliminar_articulo`, `eliminar_masivo`,
