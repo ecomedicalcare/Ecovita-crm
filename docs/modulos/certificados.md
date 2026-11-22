@@ -203,3 +203,27 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
 - **Pulso › Emitidos este mes:** bloque «Apostillas · MIREX» (esperando, apostillados, pedidas este mes; cada cifra
   filtra la lista) y los destinos del mes.
 - No existe en el CRM PHP.
+
+## Ronda 22-nov-2026 (pedido de Carlos): modal compacto, idiomas nuevos, firma/sello por certificado
+- **Modal de emisión** (1794 → 1246 px de alto con viaje): médico y paciente en una sola sección a dos columnas; tipo e idioma
+  juntos; las opciones (tabla del paciente, co-firma, envío por correo/WhatsApp) como interruptores del kit en dos columnas;
+  signos y antropometría lado a lado (interruptor «En el PDF» en la cabecera); vigencia y observaciones lado a lado. En
+  pantallas angostas todo vuelve a una columna (consulta de contenedor `certf`, 46 rem).
+- **Idioma con bandera:** `ElegirIdioma` (fichas en riel hondo) con banderas SVG del kit (`Bandera`, country-flag-icons, MIT):
+  los emojis de bandera no se ven en Windows. Cada bandera es un archivo pequeño del propio sitio.
+- **País de destino:** la lista nativa del navegador (enorme) se cambió por el `Autocompletar` del kit con todos los países en
+  español y su bandera (los destinos frecuentes primero); se puede escribir otro. La hoja con el sello solo aparece, en
+  miniatura, al marcar «Se va a apostillar».
+- **Vigencia:** el hover en oscuro ponía fondo blanco con texto blanco; ahora usa el tono del módulo con texto legible.
+- **Idiomas nuevos (036):** Plantillas → «Agregar idioma» (francés, portugués, italiano, alemán, criollo haitiano… o cualquier
+  otro con su código ISO y bandera). Con un clic el servidor traduce con Google TODO lo que el PDF necesita: etiquetas,
+  frases del encabezado y del pie, plantilla de incapacidad, nacionalidades, especialidades y las 6 plantillas. «Textos del
+  PDF en …» permite corregir cualquier texto. Sin clave de Google queda en inglés para traducirlo a mano. Quitar un idioma
+  lo saca de la lista; los certificados ya emitidos en él siguen saliendo con sus textos.
+- **El PDF completo en el idioma:** además de lo que ya hacía el inglés, ahora cambian también «CERTIFICADO ANULADO», «Motivo»,
+  las abreviaturas de signos (TA/FC/l/m/r/m) y el título de la pestaña. Fechas largas con `Intl` en el idioma.
+- **Firma y sello por certificado** (corrige el CRM: allá había que editar y guardar porque mPDF guardaba el PDF en caché):
+  tarjeta «Firma y sello en el PDF» en el detalle con dos interruptores; el PDF se arma al abrirlo, así que el cambio se ve al
+  instante. `pdf_firma`/`pdf_sello` en null = lo de Configuraciones («Usar lo de Configuraciones» lo restablece). Queda en el
+  historial del certificado y en la bitácora; la página pública de validación también respeta la firma apagada.
+- Pestañas de idioma en Plantillas más pequeñas, con bandera y separadas de la guía y de las tarjetas.

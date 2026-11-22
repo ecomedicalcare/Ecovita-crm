@@ -27,6 +27,9 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
   probar «Verificar conexión» en PACS › ⋯ › Retención, recordatorios e IA. El chat usa búsqueda web del proveedor.
 - [ ] `WEB_RESERVA_ORIGENES` y `WEB_RESERVA_EXITO`: si la página web envía reservas.
 
+- **Certificados (036):** correr la migración `036-certificados-idiomas` (idiomas nuevos y firma/sello por certificado) y
+  comprobar que la clave `google_translate_api_key` esté en Configuraciones para que «Agregar idioma» traduzca solo.
+
 ## 2 · Comprobaciones después de configurarlo
 - [ ] `/api/health` responde `{"ok":true,"db":"ok"}`.
 - [ ] Emitir una receta y una orden de prueba: en el PDF salen el **logo**, la **firma** y el **sello** del médico, y el

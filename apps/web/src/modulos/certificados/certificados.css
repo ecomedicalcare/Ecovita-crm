@@ -42,7 +42,7 @@
 @media (hover: hover) { .cx-link:hover { color: var(--cx-acc); text-decoration: underline; text-underline-offset: 3px; } }
 .cx-tipo { --k: #0284c7; display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .55rem; border-radius: 9px 7px 9px 7px; font-size: .72rem; font-weight: 800; color: color-mix(in srgb, var(--k) 68%, var(--ck-text)); background: color-mix(in srgb, var(--k) 12%, transparent); white-space: nowrap; }
 [data-theme="dark"] .cx-tipo { color: color-mix(in srgb, var(--k) 55%, #fff); }
-.cx-idi { display: inline-block; margin-left: .25rem; padding: .1rem .38rem; border-radius: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .05em; color: #1e3a8a; background: rgba(30,58,138,.1); vertical-align: middle; }
+.cx-idi { display: inline-flex; align-items: center; gap: .25rem; margin-left: .25rem; padding: .1rem .38rem; border-radius: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .05em; color: #1e3a8a; background: rgba(30,58,138,.1); vertical-align: middle; }
 [data-theme="dark"] .cx-idi { color: #bfdbfe; background: rgba(191,219,254,.12); }
 .cx-mini { margin-left: .25rem; padding: .08rem .4rem; font-size: .62rem; vertical-align: middle; }
 .cx-med { font-size: .82rem; }
@@ -230,3 +230,10 @@ button.cx-link-card { width: 100%; border: 0; font: inherit; text-align: left; c
 @media (hover: hover) { .cx-apo__btns button:hover { border-color: color-mix(in srgb, var(--ap-tinta) 45%, transparent); color: var(--ck-text); } }
 .cx-dest { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; margin-top: .55rem; font-size: .74rem; color: var(--ck-muted); }
 .cx-dest span b { color: var(--ck-text); font-variant-numeric: tabular-nums; }
+/* Firma y sello en el PDF (detalle) */
+.cx-fs__ops { display: flex; flex-direction: column; gap: .7rem; margin-bottom: .6rem; }
+.cx-fs__ops .ck-switch { align-items: flex-start; }
+.cx-fs__opt { display: flex; flex-direction: column; line-height: 1.25; }
+.cx-fs__opt b { font-size: .84rem; color: var(--ck-text); } .cx-fs__opt small { font-size: .72rem; font-weight: 500; color: var(--ck-muted); }
+.cx-fs__nota { display: flex; align-items: flex-start; gap: .35rem; margin: 0 0 .5rem; font-size: .72rem; color: var(--ck-muted); }
+.cx-fs__nota .crm-ico { flex: none; margin-top: .1em; }

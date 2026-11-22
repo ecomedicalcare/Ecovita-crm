@@ -1,4 +1,4 @@
-import { Icono } from '@/kit';
+import { Icono, Interruptor } from '@/kit';
 import { MESES_C } from '../util';
 import { diasVigencia, fechaFin, type FormCert } from './estado';
 import { imcColor, imcOms } from './texto';
@@ -44,10 +44,10 @@ export function Signos({ f, poner }: { f: FormCert; poner: Poner }) {
   const unidad = (u: 'kg' | 'lbs') => { if (u === f.unidad) return; const p = parseFloat(f.peso) || 0;
     poner({ unidad: u, peso: p > 0 ? (u === 'lbs' ? p * 2.20462 : p / 2.20462).toFixed(1) : f.peso }); };
   return (
-    <>
+    <div className="sw3-par">
       <div className="sw3-section">
         <div className="sw3-legend sw3-legend--fila"><span><Icono n="chart-column" /> Signos Vitales</span>
-          <label className="sw3-incluir sw3-incluir--verde"><input type="checkbox" checked={f.svIncluir} onChange={(e) => poner({ svIncluir: e.target.checked })} /> Incluir en el PDF</label></div>
+          <Interruptor checked={f.svIncluir} onChange={(e) => poner({ svIncluir: e.target.checked })} aria-label="Incluir los signos vitales en el PDF" etiqueta={<small className="sw3-enpdf">En el PDF</small>} /></div>
         {f.svIncluir && <div className="sw3-sv-grid">
           <Num l="TA Sist." u="mmHg" v={f.ta_s} set={(x) => poner({ ta_s: x })} min={50} max={300} ph="120" />
           <Num l="TA Diast." u="mmHg" v={f.ta_d} set={(x) => poner({ ta_d: x })} min={30} max={200} ph="80" />
@@ -57,7 +57,7 @@ export function Signos({ f, poner }: { f: FormCert; poner: Poner }) {
       </div>
       <div className="sw3-section">
         <div className="sw3-legend sw3-legend--fila"><span><Icono n="scale" /> Antropometría e IMC</span>
-          <label className="sw3-incluir sw3-incluir--azul"><input type="checkbox" checked={f.antroIncluir} onChange={(e) => poner({ antroIncluir: e.target.checked })} /> Incluir en el PDF</label></div>
+          <Interruptor checked={f.antroIncluir} onChange={(e) => poner({ antroIncluir: e.target.checked })} aria-label="Incluir la antropometría en el PDF" etiqueta={<small className="sw3-enpdf">En el PDF</small>} /></div>
         {f.antroIncluir && <>
           <div className="sw3-sv-grid">
             <Num l="Peso" u={f.unidad} v={f.peso} set={(x) => poner({ peso: x })} min={1} max={700} step={0.1} ph={f.unidad === 'kg' ? '70.0' : '154.3'} />
@@ -70,7 +70,7 @@ export function Signos({ f, poner }: { f: FormCert; poner: Poner }) {
           </span></div>
         </>}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -78,7 +78,7 @@ export function Vigencia({ f, poner }: { f: FormCert; poner: Poner }) {
   const dias = diasVigencia(f), v = new Date(); v.setDate(v.getDate() + dias);
   const dCustom = f.vig === 'custom' ? parseInt(f.vigCustom, 10) || 0 : dias;
   return (
-    <>
+    <div className="sw3-par">
       <div className="sw3-section">
         <div className="sw3-legend"><Icono n="timer" /> Vigencia del QR</div>
         <div className="sw3-vig-opts" role="radiogroup" aria-label="Vigencia">
@@ -89,9 +89,9 @@ export function Vigencia({ f, poner }: { f: FormCert; poner: Poner }) {
         {dCustom > 0 && <div className="sw3-vig-prev"><Icono n="timer" /> Vence el <strong>{String(v.getDate()).padStart(2, '0')} {MESES_C[v.getMonth()]} {v.getFullYear()}</strong> ({dias} días)</div>}
       </div>
       <div className="sw3-section">
-        <div className="sw3-legend sw3-legend--centro"><Icono n="message-circle" /> Observaciones adicionales</div>
-        <textarea className="ck-input" rows={2} value={f.obs} onChange={(e) => poner({ obs: e.target.value })} placeholder="Observaciones opcionales..." aria-label="Observaciones" />
+        <div className="sw3-legend"><Icono n="message-circle" /> Observaciones <small className="sw3-opc">(opcional)</small></div>
+        <textarea className="ck-input sw3-obs" rows={3} value={f.obs} onChange={(e) => poner({ obs: e.target.value })} placeholder="Salen al final del texto del certificado…" aria-label="Observaciones" />
       </div>
-    </>
+    </div>
   );
 }

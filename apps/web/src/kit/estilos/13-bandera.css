@@ -1,0 +1,6 @@
+/* Bandera (kit/Bandera.tsx): SVG 3:2 con esquinas suaves y un filo para que el blanco no se pierda en el fondo claro. */
+.ck-bandera { display: inline-block; flex: none; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; vertical-align: -.15em;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, .14), 0 1px 2px rgba(15, 23, 42, .12); background: var(--ck-soft); }
+.ck-bandera--sm { height: .85em; } .ck-bandera--md { height: 1.05em; } .ck-bandera--lg { height: 1.6em; border-radius: 4px; }
+.ck-bandera.is-vacia { width: auto; background: repeating-linear-gradient(45deg, var(--ck-line) 0 3px, transparent 3px 6px); }
+[data-theme="dark"] .ck-bandera { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }

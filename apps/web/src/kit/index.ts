@@ -12,6 +12,7 @@ export { Avisos, toast, confirmar, type TipoAviso } from './avisos';
 export { PestanasGoo, type PestanaGoo } from './goo/PestanasGoo';
 export { Paginacion } from './Paginacion';
 export { Autocompletar } from './Autocompletar';
+export { Bandera, CODIGOS_BANDERA, nombrePais, urlBandera } from './Bandera';
 export { MenuContextual, abrirMenu, type ItemMenu } from './Menu';
 export { Contador, Interruptor, Segmentado, FilasCargando, FilaVacia, FilaError, Vacio, type OpcionSeg } from './piezas';
 export { useScrollHint } from './useScrollHint';

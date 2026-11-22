@@ -2,7 +2,8 @@ import { ej, uno } from '@/lib/pg';
 import { permitir } from '@/lib/limites';
 import { cfgBool, cfgTexto } from '../acceso/config';
 import { comoDataUri } from '../docmed/archivo';
-import { err } from './comun';
+import { err, idioma } from './comun';
+import { infoIdioma } from './idiomas';
 import { pdfDatos, sqlFila } from './detalle';
 
 /**
@@ -52,9 +53,9 @@ export async function validarCert(token: string, codigo: string, conPdf: boolean
       centro: { ...d.centro, sello: await comoDataUri(d.centro.sello) } };
   }
   const activo = estado === 'activo', total = Number(r.dias_vigencia) || 0, doc = String(r.pc || r.pp || '');
-  const fs = activo && r.mid && (await cfgBool('cert_validar_firma_sello', false));
+  const fs = activo && r.mid && (await cfgBool('cert_validar_firma_sello', false)) && r.pdf_firma !== false;
   return {
-    estado, numero: String(r.numero_certificado ?? ''), token: String(r.qr_token ?? ''), tipo: TIPOS[String(r.tipo_certificado)] ?? String(r.tipo_certificado), idioma: r.idioma_certificado === 'en' ? 'en' : 'es',
+    estado, numero: String(r.numero_certificado ?? ''), token: String(r.qr_token ?? ''), tipo: TIPOS[String(r.tipo_certificado)] ?? String(r.tipo_certificado), idioma: idioma(r.idioma_certificado), idioma_info: await infoIdioma(idioma(r.idioma_certificado)),
     motivo_anulacion: estado === 'anulado' ? (r.motivo_anulacion as string) ?? null : null, fecha_anulacion: (r.fa as string) ?? null,
     dias_restantes: activo ? dr : null, dias_vigencia: total || null, pct: activo && total && dr !== null ? Math.max(0, Math.min(100, Math.round((dr / total) * 100))) : 100,
     paciente: { nombre: ocultar(`${r.pn ?? ''} ${r.pa ?? ''}`), doc_label: r.pc ? 'Cédula (parcial)' : r.pp ? 'Pasaporte (parcial)' : 'Documento', doc: parcial(doc) },

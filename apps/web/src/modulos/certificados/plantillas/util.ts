@@ -19,9 +19,11 @@ export const htmlSeguro = (t: string) => esc(t).replace(/&lt;(\/?)(strong|em|u|b
   .replace(/\[([A-ZÁÉÍÓÚÑ_]+)\]/g, '<mark class="cxp-ph">[$1]</mark>');
 export const textoActual = (filas: FilaPla[], tipo: TipoCert, idioma: IdiomaCert) => {
   const c = filas.find((f) => f.tipo === tipo && f.idioma === idioma)?.contenido;
-  return c && c.trim().length > 5 ? c : DEFAULTS_ADMIN[idioma][tipo];
+  return c && c.trim().length > 5 ? c : (DEFAULTS_ADMIN[idioma] ?? DEFAULTS_ADMIN.en!)[tipo];
 };
 export const esDefault = (filas: FilaPla[], tipo: TipoCert, idioma: IdiomaCert) => {
   const f = filas.find((x) => x.tipo === tipo && x.idioma === idioma);
-  return !f || f.contenido.trim() === DEFAULTS_ADMIN[idioma][tipo].trim();
+  const d = DEFAULTS_ADMIN[idioma];
+  if (!d) return false; // idiomas creados: su plantilla es la traducida al crearlos
+  return !f || f.contenido.trim() === d[tipo].trim();
 };

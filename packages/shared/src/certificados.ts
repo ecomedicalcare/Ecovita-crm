@@ -2,7 +2,15 @@
 import type { ApostillaCert } from './certificados-apostilla.js';
 export type TipoCert = 'escolar' | 'academico' | 'laboral' | 'viaje' | 'aptitud_fisica' | 'buena_salud';
 export type EstadoCert = 'activo' | 'por_vencer' | 'vencido' | 'anulado';
-export type IdiomaCert = 'es' | 'en';
+/** 'es' y 'en' son fijos; los demás (fr, pt…) se crean en Plantillas → Idiomas (documentos.certificado_idiomas). */
+export type IdiomaCert = string;
+/** Todo lo que el PDF necesita en un idioma creado por el usuario (traducido con Google al crearlo y editable). */
+export interface TextosIdiomaCert {
+  etiquetas: Record<string, string>; frases: Record<string, string>; nacionalidad: Record<string, string>; especialidad: Record<string, string>;
+}
+export interface IdiomaInfoCert {
+  codigo: string; nombre: string; nombre_es: string; bandera: string; fijo: boolean; textos: TextosIdiomaCert | null; certificados?: number;
+}
 
 export interface CertFila {
   id: number; numero: string; tipo: TipoCert; estado: string; efectivo: EstadoCert; idioma: IdiomaCert; empresa_id: number | null;
@@ -25,6 +33,8 @@ export interface OpcionesCert {
   perm: { crear: boolean; editar: boolean; anular: boolean; eliminar: boolean; papelera: boolean };
   vigDefecto: number; diasPorVencer: number;
   plantillas: Record<IdiomaCert, Partial<Record<TipoCert, string>>>;
+  /** Español, Inglés y los creados por el usuario (con sus textos para el PDF). */
+  idiomas: IdiomaInfoCert[];
   empresas: { id: number; nombre: string }[];
   medicos: { id: number; nombre: string; apellido: string; sexo: string | null }[];
   /** Médico del usuario que entra (para abrir el modal con él puesto). */
@@ -48,6 +58,8 @@ export interface CertDetalle {
   medico: MedicoCert | null; cofirmante: { id: number; nombre: string; sexo: string } | null;
   empresa: { id: number; nombre: string } | null; evaluacion_id: number | null; evaluacion_vinculada: boolean; renovado_de_id: number | null;
   destino: string | null; apostilla: ApostillaCert;
+  /** Firma y sello del médico en el PDF de este certificado (lo efectivo) y si vienen de Configuraciones o de un cambio propio. */
+  pdf: { firma: boolean; sello: boolean; propio: boolean; hay_firma: boolean; hay_sello: boolean };
   actividad: CertActividad[];
 }
 export type CertActividad =
@@ -65,6 +77,8 @@ export interface PdfCert {
   cofirmante: (Omit<MedicoCert, 'subespecialidad' | 'cedula'> & { firma: string | null; sello: string | null }) | null;
   empresa: { nombre: string; nombre_comercial: string | null; logo: string | null } | null;
   centro: { nombre: string; rnc: string; telefono: string; whatsapp: string; direccion: string; logo: string | null; logo_mostrar: boolean; logo_mm: number; sello: string | null; sello_mm: number };
+  /** Textos del idioma cuando no es es/en. */
+  trad: TextosIdiomaCert | null;
   cfg: { firma: boolean; sello_medico: boolean; qr: boolean; legal: string; pie: string; firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
 }
 export interface PdfCertSv { incluir: boolean; ta_s: number | null; ta_d: number | null; fc: number | null; resp: number | null; peso: number | null; peso_unidad: 'kg' | 'lbs'; talla: number | null }

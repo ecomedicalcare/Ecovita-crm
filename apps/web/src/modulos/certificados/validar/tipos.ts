@@ -1,7 +1,7 @@
 /** Respuesta de /api/publico/certificado (validar-certificado.php). */
 export interface CentroVal { nombre: string; logo: string; rnc: string; telefono: string; whatsapp: string; direccion: string }
 export interface ValCert {
-  estado: 'activo' | 'vencido' | 'anulado'; numero: string; token: string; tipo: string; idioma: 'es' | 'en';
+  estado: 'activo' | 'vencido' | 'anulado'; numero: string; token: string; tipo: string; idioma: string; idioma_info: { nombre: string; bandera: string };
   motivo_anulacion: string | null; fecha_anulacion: string | null; dias_restantes: number | null; dias_vigencia: number | null; pct: number;
   paciente: { nombre: string; doc_label: string; doc: string };
   medico: { nombre: string; especialidad: string | null; exequatur: string | null; cmd: string | null; firma: string | null; sello: string | null; sello_redondo: boolean };

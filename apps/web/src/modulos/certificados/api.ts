@@ -1,6 +1,7 @@
 import type { PlantillaCorreoCert, CertDetalle, MedicoCert, OpcionesCert, PacienteCert, PaginaCert, PdfCert, PulsoCert } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
+import { registrarIdiomas } from './pdf/otros';
 
 /** Certificados (certificados-actions.php → /api/certificados/:accion). */
 const B = '/api/certificados/';
@@ -10,7 +11,8 @@ export const qs = (o: Record<string, string | number | null | undefined>) =>
   new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v !== 0 && v != null).map(([k, v]) => [k, String(v)])).toString();
 
 export const CLAVE_OPC = `${B}opciones`;
-export const opciones = () => api<OpcionesCert>(CLAVE_OPC);
+/** Al cargar las opciones quedan registrados los idiomas (los creados traen sus textos para el modal y el PDF). */
+export const opciones = () => api<OpcionesCert>(CLAVE_OPC).then((o) => { registrarIdiomas(o.idiomas); return o; });
 export const CLAVE_PULSO = `${B}pulso`;
 export const pulso = () => api<PulsoCert>(CLAVE_PULSO);
 export const claveLista = (f: FiltrosCert, page: number) => `${B}lista?${qs({ ...f, page })}`;

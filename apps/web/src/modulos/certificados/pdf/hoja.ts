@@ -2,6 +2,7 @@ import qrcode from 'qrcode-generator';
 import type { PdfCert } from '@ecovita/shared';
 import { urlCrm } from '@/lib/crm';
 import { CSS_MPDF } from './estilo';
+import { registrarTextos } from './otros';
 import { cedulaRD, diasRestantes, dmy, dmyHm, especialidad, etq, h, sinEmoji, textoCertificado } from './textos';
 
 /**
@@ -29,14 +30,14 @@ function cuerpoHtml(c: PdfCert) {
   const fila = (lbl: string, val: string, alt: boolean, strong = false) => `<tr${alt ? ' class="alt"' : ''}><td class="lbl">${h(lbl)}</td><td>${strong ? `<strong>${val}</strong>` : val}</td></tr>`;
   const sv: [string, string][] = [];
   if (c.sv.incluir) {
-    if (c.sv.ta_s) sv.push([i === 'en' ? 'BP' : 'TA', `${c.sv.ta_s}/${c.sv.ta_d ?? ''} mmHg`]);
-    if (c.sv.fc) sv.push([i === 'en' ? 'HR' : 'FC', i === 'en' ? `${c.sv.fc} bpm` : `${c.sv.fc} l/m`]);
-    if (c.sv.resp) sv.push(['Resp.', i === 'en' ? `${c.sv.resp} br/min` : `${c.sv.resp} r/m`]);
+    if (c.sv.ta_s) sv.push([etq('ta_abrev', i), `${c.sv.ta_s}/${c.sv.ta_d ?? ''} mmHg`]);
+    if (c.sv.fc) sv.push([etq('fc_abrev', i), `${c.sv.fc} ${etq('lpm', i)}`]);
+    if (c.sv.resp) sv.push([etq('resp_abrev', i), `${c.sv.resp} ${etq('rpm', i)}`]);
   }
   const kg = Number(c.sv.peso) || 0, cm = Number(c.sv.talla) || 0, v = imc(kg, cm), cls = clasIMC(v, p.edad ?? 0), tm = cm / 100;
   const peso = c.sv.peso_unidad === 'lbs' && kg > 0 ? r1(kg * 2.20462) : kg;
   const sp = (l: string, val: string, color = '#1e293b', mr = 16) => `<span style="margin-right:${mr}px;white-space:nowrap;"><span style="color:#64748b;font-weight:normal;">${h(l)}</span><span style="color:${color};font-weight:700;margin-left:3px;">${val}</span></span>`;
-  return `${c.estado === 'anulado' ? `<div class="alert-anulado">&#9888; CERTIFICADO ANULADO${c.fecha_anulacion ? ` &mdash; ${dmyHm(c.fecha_anulacion)}` : ''}${c.motivo_anulacion ? ` | Motivo: ${h(c.motivo_anulacion)}` : ''}</div>` : ''}
+  return `${c.estado === 'anulado' ? `<div class="alert-anulado">&#9888; ${h(etq('cert_anulado', i))}${c.fecha_anulacion ? ` &mdash; ${dmyHm(c.fecha_anulacion)}` : ''}${c.motivo_anulacion ? ` | ${h(etq('motivo', i))} ${h(c.motivo_anulacion)}` : ''}</div>` : ''}
 <table class="membrete-table" cellspacing="0" cellpadding="0"><tr>
 <td style="width:80px; vertical-align:middle; padding-right:8px;">${logo ? `<img src="${h(logo)}" style="width:${c.centro.logo_mm}mm; max-height:62px; object-fit:contain;" alt="Logo">` : ''}</td>
 <td style="vertical-align:middle; text-align:left;"><div class="centro-nombre">${h(c.centro.nombre)}</div><div class="centro-sub">${h(etq('unidad_medica_diag', i))}</div>
@@ -98,9 +99,10 @@ ${c.cfg.pie && i === 'es' ? h(c.cfg.pie) : `<b style="color:#1e3a8a;">${h(c.cent
 /** Documento completo (uno o varios certificados, una hoja carta cada uno). */
 export function documentoCert(docs: PdfCert[], conBarra = true) {
   const d0 = docs[0]!;
+  for (const c of docs) registrarTextos(c.idioma, c.trad);
   const hojas = docs.map((c) => `<div class="hoja"><div class="cuerpo">${cuerpoHtml(c)}</div><div class="pie" style="page-break-inside:avoid;margin-top:10px;">${pieHtml(c)}</div></div>`).join('')
     .replace(/<img /g, '<img onerror="this.style.visibility=\'hidden\'" '); // una firma o sello que no carga no deja el ícono roto
-  const titulo = docs.length === 1 ? `${d0.idioma === 'en' ? 'Certificate' : 'Certificado'} ${d0.numero}` : `${docs.length} certificados`;
+  const titulo = docs.length === 1 ? `${etq('titulo_doc', d0.idioma)} ${d0.numero}` : `${docs.length} certificados`;
   return `<!DOCTYPE html><html lang="${d0.idioma}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${h(titulo)}</title>
 <style>${CSS_MPDF}
 html{background:#e5eaf2} body{background:transparent}

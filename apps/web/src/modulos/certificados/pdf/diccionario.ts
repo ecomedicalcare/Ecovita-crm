@@ -56,6 +56,15 @@ export const ETIQUETAS: Record<string, { es: string; en: string }> = {
   imc_obesidad_1: { es: 'Obesidad grado I', en: 'Obesity class I' },
   imc_obesidad_2: { es: 'Obesidad grado II', en: 'Obesity class II' },
   imc_obesidad_3: { es: 'Obesidad grado III', en: 'Obesity class III' },
+  // Agregadas en Ecognia para que TODO el PDF cambie de idioma (antes iban fijas en español o en el código)
+  ta_abrev: { es: 'TA', en: 'BP' },
+  fc_abrev: { es: 'FC', en: 'HR' },
+  resp_abrev: { es: 'Resp.', en: 'Resp.' },
+  lpm: { es: 'l/m', en: 'bpm' },
+  rpm: { es: 'r/m', en: 'br/min' },
+  cert_anulado: { es: 'CERTIFICADO ANULADO', en: 'VOIDED CERTIFICATE' },
+  motivo: { es: 'Motivo:', en: 'Reason:' },
+  titulo_doc: { es: 'Certificado', en: 'Certificate' },
 };
 export const NACIONALIDAD_EN: Record<string, string> = {
   'dominicana': 'Dominican',

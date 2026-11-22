@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Boton, BotonIcono, Icono } from '@/kit';
+import { Bandera, Boton, BotonIcono, Icono } from '@/kit';
+import { infoIdioma } from '../pdf/otros';
 import { useConsulta } from '@/lib/consulta';
 import { claveDetalle, detalle, pdfDatos } from '../api';
 import { copiarEnlace } from '../acciones';
@@ -9,9 +10,10 @@ import { HostCert } from '../Host';
 import { menuDetalle, menuEnviar, ver, type RefCert } from '../menus';
 import { documentoCert, urlValidarCert } from '../pdf/hoja';
 import { useAccCert } from '../useAcc';
-import { DIAS_POR_VENCER, ESTADOS, IDIOMAS, TIPOS, cedulaRD, dmy, dmyHm, dr, pctVig } from '../util';
+import { DIAS_POR_VENCER, ESTADOS, TIPOS, cedulaRD, dmy, dmyHm, dr, pctVig } from '../util';
 import { Actividad } from './Actividad';
 import { TarjetaApostilla } from './Apostilla';
+import { FirmaSello } from './FirmaSello';
 import '../certificados.css';
 import { escribirDoc } from '@/lib/ventanaDoc';
 
@@ -29,7 +31,7 @@ export default function PaginaDetalle() {
     <div className="ck-empty__t">{error}</div><Boton variante="soft" icono="arrow-left" onClick={() => nav('/certificados')}>Volver a certificados</Boton></div></div>;
   if (!c || !a) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const t = TIPOS[c.tipo] ?? { corto: c.tipo, ico: 'file-text', color: '#0284c7' }, p = c.paciente, m = c.medico, sv = c.sv, e = ESTADOS[c.efectivo], perm = a.op.perm;
-  const doc = p.cedula ? cedulaRD(p.cedula) : p.pasaporte ?? '', idi = IDIOMAS[c.idioma], drest = c.dias_restantes, url = urlValidarCert(c.qr_token);
+  const doc = p.cedula ? cedulaRD(p.cedula) : p.pasaporte ?? '', idi = infoIdioma(c.idioma), drest = c.dias_restantes, url = urlValidarCert(c.qr_token);
   const ref: RefCert = { id: c.id, numero: c.numero, estado: c.estado, qr_token: c.qr_token, paciente_id: p.id, renovable: c.renovable, email: p.email, tel: p.telefono, eval: c.evaluacion_id };
   const peso = sv.peso ? (sv.peso_unidad === 'lbs' ? Math.round(sv.peso * 2.20462 * 10) / 10 : sv.peso) : null;
   const imc = sv.peso && sv.talla ? Math.round((sv.peso / (sv.talla / 100) ** 2) * 10) / 10 : null;
@@ -47,7 +49,7 @@ export default function PaginaDetalle() {
           <div className="cx-hero__chips">
             <span className={`ck-tag ck-tag--${e.tono}`}><Icono n={e.ico} /> {e.lbl}</span>
             <span className={`ck-tag ck-tag--${c.apto ? 'ok' : 'warn'}`}><Icono n={c.apto ? 'badge-check' : 'circle-x'} /> {c.apto ? 'Apto' : 'No apto'}</span>
-            <span className="ck-tag"><Icono n="languages" /> {idi.lbl}</span>
+            <span className="ck-tag"><Bandera pais={idi.bandera} tamano="sm" /> {idi.nombre}</span>
             {c.empresa && <span className="ck-tag ck-tag--info"><Icono n="building-2" /> {c.empresa.nombre}</span>}
             {c.destino && <span className="ck-tag"><Icono n="plane" /> {c.destino}</span>}
             {c.apostilla.pedir && <span className="ck-tag ck-tag--info"><Icono n="stamp" /> {c.apostilla.archivo ? 'Apostillado' : 'Para apostillar'}</span>}
@@ -72,7 +74,7 @@ export default function PaginaDetalle() {
               <div><dt>Exequátur · CMD</dt><dd>{m?.exequatur || '—'}{m?.cmd ? ` · ${m.cmd}` : ''}</dd></div>
               {c.cofirmante && <div><dt>Co-firmante</dt><dd>{`${dr(c.cofirmante.sexo)} ${c.cofirmante.nombre}`}</dd></div>}
               <div><dt>Fecha de emisión</dt><dd>{dmyHm(c.fecha_emision)}</dd></div>
-              <div><dt>Idioma</dt><dd>{idi.bandera} {idi.lbl}</dd></div>
+              <div><dt>Idioma</dt><dd><Bandera pais={idi.bandera} tamano="sm" /> {idi.nombre}</dd></div>
               <div><dt>Aptitud</dt><dd>{c.apto ? 'Apto' : 'No apto'}{!c.apto && c.justificacion_no_apto && <small>{c.justificacion_no_apto}</small>}</dd></div>
               {c.diagnostico && <div className="full"><dt>Diagnóstico</dt><dd>{c.diagnostico}</dd></div>}
               {c.reposo_dias ? <div><dt>Días de reposo</dt><dd>{c.reposo_dias} días</dd></div> : null}
@@ -94,6 +96,7 @@ export default function PaginaDetalle() {
           <Actividad items={c.actividad} />
         </div>
         <aside className="cx-ver__side">
+          <FirmaSello c={c} editar={perm.editar && c.estado !== 'anulado'} />
           <TarjetaApostilla c={c} editar={perm.editar} />
           {c.fecha_vencimiento && c.estado !== 'anulado' && drest !== null && <section className="ck-card cx-box cx-vig">
             <h2 className="cx-box__t"><Icono n="timer" /> Vigencia del QR</h2>

@@ -65,7 +65,13 @@ secretos + build. Debe pasar antes de cada commit.
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (21-nov-2026)
+## 6. Dónde quedamos (22-nov-2026)
+
+> **22-nov:** fusionados #114–#118 (kit de contenedores «hondo», tabla como el CRM, atenuación solo en oscuro, PACS
+> distribuido como el CRM, scroll estable al filtrar). **PR #119 abierto:** Certificados (modal compacto con banderas SVG del
+> kit, idiomas nuevos con traducción completa del PDF — migración **036** —, firma/sello por certificado). Galería de
+> componentes para que Carlos elija: https://claude.ai/artifact/QEgDrvtbQKN3cvX6BZWDFH. Siguiente: lo que Carlos marque de
+> la galería; luego inventario-3 (órdenes de compra, recepción, proveedores).
 
 ### 6.1 Estado del código — `main` (publicado) = hasta el **PR #113** (PACS completo; Notas de evolución completo; inventario-1)
 - Antes del #89: kit y shell, login (falta Google), Mi perfil, Usuarios, Pacientes 1–4, Médicos, Historia clínica,

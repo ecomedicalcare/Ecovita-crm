@@ -7,12 +7,13 @@ import { claveDetalle, detalle, enviar, pdfDatos } from '../api';
 import { aBase64 } from '../../docmed/pdf/bytes';
 import { bytesCert } from '../pdf/archivo';
 import type { PedidoCert } from '../eventos';
-import { Editor } from './Editor';
+import { Editor, TipoIdioma } from './Editor';
 import { cuerpoPeticion, desdeDetalle, esGenerico, nuevo, plantillaDe, type FormCert } from './estado';
 import { PorTipo, Signos, Vigencia } from './Extras';
 import { Medico, Paciente, cargarPaciente } from './Personas';
 import { Destino } from './Destino';
 import { textoFinal } from './texto';
+import { infoIdioma } from '../pdf/otros';
 import './modal.css';
 
 /**
@@ -55,7 +56,7 @@ export function ModalCert({ pedido, op, onCerrar }: { pedido: PedidoCert | null;
   const cambiarTipo = (t: TipoCert) => regenerar({ tipo: t, empresa: t === 'laboral' ? f?.empresa ?? 0 : 0 }, true);
   const cambiarIdioma = async (i: IdiomaCert) => {
     if (!f || f.idioma === i) return;
-    if (!esGenerico(f, bd) && !(await confirmar({ icon: 'question', title: `¿Cambiar el certificado a ${i === 'en' ? 'English' : 'Español'}?`,
+    if (!esGenerico(f, bd) && !(await confirmar({ icon: 'question', title: `¿Cambiar el certificado a ${infoIdioma(i).nombre_es}?`,
       html: 'El texto que ya escribiste en el cuerpo se reemplazará por la plantilla del idioma nuevo.<br><small>Si en vez de reemplazarlo quieres traducir tu propio texto, usa «Traducir» después de guardar el certificado.</small>',
       confirmButtonText: 'Cambiar idioma' })).isConfirmed) return;
     regenerar({ idioma: i }, true);
@@ -103,9 +104,15 @@ export function ModalCert({ pedido, op, onCerrar }: { pedido: PedidoCert | null;
         {modo === 'renovar' ? 'Emitir Renovación' : edicion ? 'Guardar Cambios' : 'Emitir Certificado'}</Boton></>}>
       {!f ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="swal-cert-form-v3">
         {modo === 'renovar' && <div className="sw3-renov"><Icono n="refresh-cw" /> Renovando a partir de {num}. Verifica los datos, confirma signos vitales y selecciona el médico.</div>}
-        <Medico med={f.med} poner={(m) => poner({ med: m })} />
-        <Paciente pac={f.pac} editable={!edicion} poner={(p) => regenerar({ pac: p }, false)} />
-        <Editor f={f} poner={poner} op={op} edicion={edicion} cambiarTipo={cambiarTipo} cambiarIdioma={(i) => void cambiarIdioma(i)} restaurar={() => poner({ cuerpo: plantillaDe(f, bd) })} />
+        <div className="sw3-section">
+          <div className="sw3-legend"><Icono n="users" /> Médico y paciente</div>
+          <div className="sw3-grid2 sw3-personas">
+            <Medico med={f.med} poner={(m) => poner({ med: m })} />
+            <Paciente pac={f.pac} editable={!edicion} poner={(p) => regenerar({ pac: p }, false)} />
+          </div>
+        </div>
+        <TipoIdioma f={f} edicion={edicion} cambiarTipo={cambiarTipo} cambiarIdioma={(i) => void cambiarIdioma(i)} />
+        <Editor f={f} poner={poner} op={op} edicion={edicion} restaurar={() => poner({ cuerpo: plantillaDe(f, bd) })} />
         <PorTipo f={f} poner={poner} incap={(v) => regenerar({ incap: v }, true)} />
         <Destino f={f} poner={poner} numero={edicion ? num : undefined} />
         <Signos f={f} poner={poner} />
