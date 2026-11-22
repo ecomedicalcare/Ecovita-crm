@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { SweetAlertOptions, SweetAlertResult } from 'sweetalert2';
 import { Icono } from './Icono';
@@ -6,6 +6,8 @@ import { Icono } from './Icono';
 /**
  * Avisos = CK.toast(tipo, msg, {accion, ms}) y CK.confirmar({...}) del CRM.
  * Uso: toast('ok', 'Guardado') desde cualquier parte; <Avisos /> va una sola vez en la app.
+ * Apilados (pedido de Carlos, 22-nov-2026, estilo Sonner): el más nuevo adelante y los anteriores asomando detrás; al pasar
+ * el puntero, al tocar o con el foco se abren en columna. Se ven todos sin tapar la pantalla.
  */
 export type TipoAviso = 'ok' | 'error' | 'info' | 'live' | 'warn';
 type Aviso = { id: number; tipo: TipoAviso; msg: string; accion?: { txt: string; fn: () => void }; fase: 'entra' | 'in' | 'out' };
@@ -21,6 +23,11 @@ const cambiar = (id: number, fase: Aviso['fase']) => {
   emitir();
 };
 
+/** Mientras la pila está abierta (puntero encima o foco) los avisos no se cierran solos. */
+let pausa = false;
+function quitarLuego(id: number, ms: number) {
+  window.setTimeout(() => (pausa ? quitarLuego(id, 1200) : quitar(id)), ms);
+}
 function quitar(id: number) {
   if (!lista.some((a) => a.id === id && a.fase !== 'out')) return;
   cambiar(id, 'out');
@@ -35,7 +42,7 @@ export function toast(tipo: TipoAviso, msg: string, opt: { accion?: { txt: strin
   lista = [...lista, { id, tipo, msg, accion: opt.accion, fase: 'entra' }];
   emitir();
   requestAnimationFrame(() => requestAnimationFrame(() => cambiar(id, 'in')));
-  window.setTimeout(() => quitar(id), opt.ms ?? (tipo === 'error' ? 7000 : 4200));
+  quitarLuego(id, opt.ms ?? (tipo === 'error' ? 7000 : 4200));
 }
 
 /** Contenedor de avisos (.ck-toasts). Montar una vez, dentro de la app. */
@@ -46,10 +53,31 @@ export function Avisos() {
     return () => void oyentes.delete(setAvisos);
   }, []);
 
+  const [abierto, setAbierto] = useState(false);
+  const refs = useRef(new Map<number, HTMLDivElement>());
+  const [altos, setAltos] = useState<Record<number, number>>({});
+  useLayoutEffect(() => {
+    const n: Record<number, number> = {};
+    refs.current.forEach((el, id) => { n[id] = el.offsetHeight; });
+    if (Object.keys(n).some((k) => n[+k] !== altos[+k]) || Object.keys(n).length !== Object.keys(altos).length) setAltos(n);
+  });
+  useEffect(() => { if (!avisos.length) setAbierto(false); }, [avisos.length]);
+  useEffect(() => { pausa = abierto; }, [abierto]);
+  // Del más nuevo (0) al más viejo: posición abierta (suma de alturas) o apilada (asoma 10 px y se achica)
+  const vivos = avisos.filter((a) => a.fase !== 'out').reverse();
+  const pos = new Map<number, { y: number; s: number; i: number }>();
+  let suma = 0;
+  vivos.forEach((a, i) => { pos.set(a.id, { y: abierto ? -suma : -i * 10, s: abierto ? 1 : 1 - i * 0.05, i }); suma += (altos[a.id] ?? 56) + 8; });
   return createPortal(
-    <div className="ck-toasts" aria-live="polite">
-      {avisos.map((a) => (
-        <div key={a.id} className={`ck-toast ck-toast--${a.tipo} ${a.fase === 'in' ? 'is-in' : ''} ${a.fase === 'out' ? 'is-out' : ''}`}>
+    <div className={`ck-toasts${abierto ? ' is-abierto' : ''}`} aria-live="polite" style={{ ['--ck-toasts-h' as string]: `${abierto ? suma : (altos[vivos[0]?.id ?? 0] ?? 56) + Math.min(2, vivos.length - 1) * 10}px` }}
+      onPointerEnter={() => setAbierto(true)} onPointerLeave={() => setAbierto(false)} onFocus={() => setAbierto(true)} onBlur={() => setAbierto(false)}
+      onClick={() => setAbierto(true)}>
+      {avisos.map((a) => {
+        const p = pos.get(a.id);
+        return (
+        <div key={a.id} ref={(el) => { if (el) refs.current.set(a.id, el); else refs.current.delete(a.id); }}
+          className={`ck-toast ck-toast--${a.tipo} ${a.fase === 'in' ? 'is-in' : ''} ${a.fase === 'out' ? 'is-out' : ''}${p && p.i > 2 && !abierto ? ' is-oculto' : ''}`}
+          style={p ? { ['--ty' as string]: `${p.y}px`, ['--ts' as string]: p.s, zIndex: 50 - p.i } : undefined}>
           <span className="ck-toast__ico">
             <Icono n={ICONO[a.tipo]} />
           </span>
@@ -69,8 +97,8 @@ export function Avisos() {
           <button type="button" className="ck-toast__x" aria-label="Cerrar" onClick={() => quitar(a.id)}>
             <Icono n="x" />
           </button>
-        </div>
-      ))}
+        </div>);
+      })}
     </div>,
     document.body,
   );

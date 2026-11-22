@@ -26,3 +26,6 @@ export { Alternar, type OpcionAlt } from './Alternar';
 export { usePaleta, type Paleta } from './usePaleta';
 export { alternarTemaGota } from './temaGota';
 export { haciaCentro, usePopCentro } from './popCentro';
+export { usePad } from './usePad';
+export { Acordeon, BordeVivo, KpiChispa, LineaTiempo, type EventoTiempo, type SeccionAcordeon } from './piezas-datos';
+export { Dock, PadFirma, SelectorColumnas, useColumnas, type AccesoDock, type ColumnaElegible } from './piezas-interaccion';

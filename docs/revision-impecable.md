@@ -114,3 +114,11 @@ MÉDICOS») pasa por debajo de los botones de la barra; propuesta: recortarla co
   sin OCR). La línea 2 del pasaporte se lee por su forma (dígitos de control) si el OCR la corrió.
 - Pasaporte dominicano: la cédula del «número personal» de la MRZ pasa al formulario (validada con el dígito de la JCE).
 - Modal: recorte más bajo (46 vh) y botones en una fila (antes `ck-apilado` los ponía en columna).
+
+### Kit · piezas elegidas por Carlos en la galería (22-nov-2026)
+- Nuevas en el kit: `BordeVivo` (borde en movimiento), `KpiChispa` (KPI con mini gráfica), `LineaTiempo`, `Acordeon`,
+  `Dock`, `PadFirma` (el pad de firma pasó de Médico-legales al kit: `usePad`), `useColumnas` + `SelectorColumnas`
+  (columnas a elegir, se recuerdan en el equipo). `Alternar` ya tenía el indicador que se desliza con rebote.
+- Avisos apilados (estilo Sonner) en todo el CRM: se agrupan detrás del más nuevo, se abren al pasar el puntero o tocar y
+  no se cierran solos mientras están abiertos.
+- Demo en `/kit` → «Piezas nuevas». Pendiente: mostrar a Carlos dónde aplicarlas en cada módulo antes de ponerlas.
