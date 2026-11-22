@@ -19,7 +19,20 @@
   font: inherit; font-size: .72rem; font-weight: 600; color: var(--sm-tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: linear-gradient(90deg, var(--barra) 0 3px, color-mix(in srgb, var(--barra) 16%, var(--sm-lienzo)) 3px); }
 .sm-pill small { flex-shrink: 0; font-size: .64rem; font-weight: 700; color: var(--sm-tenue); font-variant-numeric: tabular-nums; }
-.sm-pill.is-hecha { opacity: .55; text-decoration: line-through; }
+.sm-pill.is-hecha { opacity: .55; } .sm-pill.is-hecha .sm-pill__t { text-decoration: line-through; }
+.sm-pill__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* círculo de hecha en la pastilla del mes (como en la semana) */
+.sm-pchk { flex-shrink: 0; display: grid; place-items: center; width: 13px; height: 13px; padding: 0; border-radius: 50%; cursor: pointer; color: #fff;
+  border: 1.3px solid color-mix(in srgb, var(--barra) 70%, transparent); background: var(--ck-card); transition: transform .3s var(--sm-muelle), background .2s; }
+.sm-pchk svg { width: 8px; height: 8px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .3s var(--sm-muelle); }
+.sm-pill.is-hecha .sm-pchk { background: var(--tr-ok, #059669); border-color: var(--tr-ok, #059669); } .sm-pill.is-hecha .sm-pchk svg { opacity: 1; transform: none; }
+@media (hover: hover) { .sm-pchk:hover { transform: scale(1.2); } }
+.sm-pchk:focus-visible { outline: 2px solid var(--sm-acc); outline-offset: 1px; }
+/* rebote de resorte al entrar una tarea en un día del mes */
+.sm-pill.is-entra { animation: smEntra .6s var(--sm-muelle, cubic-bezier(.34, 1.56, .64, 1)) both; }
+@keyframes smEntra { 0% { opacity: 0; transform: translateY(-10px) scale(.7); } 55% { opacity: 1; transform: translateY(2px) scale(1.06); } 78% { transform: translateY(-1px) scale(.98); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sm-pill.is-entra { animation: none; } }
+html[data-motion="off"] .sm-pill.is-entra { animation: none; }
 .sm-pill:focus-visible, .sm-mas:focus-visible, .sm-mesv__num:focus-visible { outline: 2px solid var(--sm-acc); outline-offset: 1px; }
 .sm-mas { align-self: flex-start; border: 0; background: none; padding: 1px 4px; font: inherit; font-size: .7rem; font-weight: 700; color: var(--sm-acc); cursor: pointer; }
 
@@ -43,7 +56,7 @@
   .sm-mesv__grid { grid-auto-rows: minmax(72px, 1fr); }
   .sm-mesv__dia { padding: 4px 3px; }
   .sm-pill { font-size: 0; padding: 0; height: 6px; border-radius: 3px; background: var(--barra); }
-  .sm-pill small { display: none; }
+  .sm-pill small, .sm-pchk, .sm-pill__t { display: none; }
   .sm-mesv__lista { flex-direction: row; flex-wrap: wrap; gap: 2px; }
   .sm-pill { width: calc(50% - 1px); }
   .sm-mas { font-size: .62rem; }

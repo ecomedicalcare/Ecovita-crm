@@ -19,8 +19,6 @@ export function Franja({ k, sigue }: { k: KpisAgenda | undefined; sigue: CitaAge
         : <span className="ag-kpi is-sig is-vacio"><i><Icono n="calendar-check" /></i><span><small>Hoy</small><b>No quedan citas por atender</b></span></span>}
       <span className="ag-kpi" title="No se presentaron + canceladas, sobre las citas cerradas del mes"><i><Icono n="user-x" /></i>
         <span><small>Inasistencia del mes</small><b>{k.tasa_inasistencia == null ? '—' : `${k.tasa_inasistencia}%`}</b></span></span>
-      <span className="ag-kpi" title={`Promedio de ${k.ingreso_citas} cita(s) confirmadas o completadas`}><i><Icono n="coins" /></i>
-        <span><small>Promedio por cita</small><b>{k.ingreso_promedio == null ? '—' : dinero(k.ingreso_promedio)}</b></span></span>
       <span className="ag-kpi"><i><Icono n="star" /></i><span><small>Más pedido</small><b>{k.estudio_top ? k.estudio_top.nombre : '—'}</b></span></span>
     </div>
   );

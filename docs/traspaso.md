@@ -67,6 +67,16 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (22-nov-2026)
 
+> **22-nov (noche, cuenta principal):** arreglos puntuales de Carlos. **Tareas:** círculo de «hecha» también en columnas
+> estrechas (Semana) y en las pastillas de Mes, con rebote al llegar una tarea. **Agenda:** barra de tareas del CRM
+> (`modulos/agenda/tareas/`: fila «Tareas» en Día y Semana, chips en Mes, «Tareas del período» en Lista; círculo que completa
+> o reabre con «Deshacer»); KPIs en blanco sutil con degradado, fecha del título sin contenedor, fuera «Promedio por cita».
+> **Kit:** el aviso (toast) se ajusta al texto (máx. 360 px). **Corriente de fondo** visible en modo claro. **Reporte anual
+> offline:** se quedaba cargando porque la pestaña `blob:` hereda la CSP (sin JS en línea); ahora los datos van en un JSON
+> que no se ejecuta, sin `onclick` en línea, y `next.config.ts` agrega el hash de sus 2 scripts **calculado al compilar desde
+> la plantilla** (si se edita un script de `plantilla.html`, el hash se actualiza solo en el próximo build). Además la API
+> pisaba el nombre del paciente con el del médico (alias en `reporteAnual.ts`).
+>
 > **22-nov (tarde):** Kit: 7 piezas de movimiento que eligió Carlos (`/kit` → «Movimiento»; campana en Notificaciones).
 > **Ítems** empezado (Inventario terminado, esperando el visto bueno de Carlos): item-1 hecho (lista, pulso, pestañas,
 > filtros, tabla/mosaico, ficha en panel, formulario con vista previa, papelera). Ficha `docs/modulos/item.md`; plan de

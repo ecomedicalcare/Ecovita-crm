@@ -78,7 +78,9 @@
 .sm-chk:focus-visible { outline: 2px solid var(--sm-acc); outline-offset: 1px; }
 .sm-ev.is-hecha .sm-chk { background: var(--tr-ok, #059669); border-color: var(--tr-ok, #059669); }
 .sm-ev.is-hecha .sm-chk svg { opacity: 1; transform: none; }
-.sm-ev.is-estrecho .sm-chk { display: none; }
-.sm-ev.is-estrecho .sm-ev-cuerpo { padding-right: 6px; }
+/* en columnas angostas (semana de 7 días) el círculo se queda, más pequeño (pedido de Carlos: antes se escondía) */
+.sm-ev.is-estrecho .sm-chk { top: 3px; right: 3px; width: 13px; height: 13px; border-width: 1.3px; }
+.sm-ev.is-estrecho .sm-chk svg { width: 8px; height: 8px; }
+.sm-ev.is-estrecho .sm-ev-cuerpo { padding-right: 17px; }
 /* el sitio al pasar el cursor (.tr-sitio): una franja con la hora */
 .sm-sitio { padding: 0 6px; border-radius: 6px; font-size: 10px; height: 15px !important; align-items: center; box-shadow: none; background: color-mix(in srgb, var(--sm-acc) 12%, transparent); }

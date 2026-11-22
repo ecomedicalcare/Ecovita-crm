@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useArrastre } from './arrastre';
 import type { CitaAgenda } from '@ecovita/shared';
+import { Icono } from '@/kit';
 import { h12, hhmm, minutos, solapes } from '../util';
 import { Bloque, type MarcaMedico } from './Bloque';
 
@@ -20,6 +21,8 @@ interface Props {
   marcas?: Map<number, MarcaMedico>;
   /** Día: filas más altas y el bloque con costo, método de pago, médico y origen (como el CRM). */
   detalle?: boolean;
+  /** Fila «Tareas» bajo la cabecera (Día y Semana, como agenda-tareas.js): los chips de cada día; null si no hay. */
+  tareas?: { hay: boolean; dia: (fecha: string) => React.ReactNode };
 }
 
 /**
@@ -35,7 +38,7 @@ const carril = (top: number, alto: number, l: { col: number; cols: number }): Re
   return { top, height: alto, left: `calc(${ancho} * ${l.col} + 2px)`, width: `calc(${ancho} - 4px)` };
 };
 
-export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear, mover, papelera, marcas, detalle }: Props) {
+export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear, mover, papelera, marcas, detalle, tareas }: Props) {
   const PX = detalle ? 96 : 64; // alto de una hora
   // Rango visible: el horario, ampliado si hay citas antes o después
   const todas = columnas.flatMap((c) => c.citas).filter((c) => c.hora);
@@ -79,6 +82,12 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
         <span />
         {columnas.map((c) => <div key={c.clave} data-col={c.clave} className={`ag-rej__col-h${c.esHoy ? ' is-hoy' : ''}${c.inactiva ? ' is-off' : ''}${c.marca ? ` is-${c.marca}` : ''}`}>{c.titulo}{c.sub && <small>{c.sub}</small>}{!c.sub && c.marca === 'nolab' && <small>No laborable</small>}</div>)}
       </div>
+      {tareas?.hay && (
+        <div className={`ag-rej__tareas${columnas.length === 1 ? ' is-dia' : ''}`}>
+          <span className="ag-rej__gut"><Icono n="list-checks" />Tareas</span>
+          {columnas.map((c) => <div key={c.clave}>{tareas.dia(c.fecha)}</div>)}
+        </div>
+      )}
       {sinHora && (
         <div className="ag-rej__sinhora">
           <span className="ag-rej__gut">Sin hora</span>

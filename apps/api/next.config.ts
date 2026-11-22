@@ -1,5 +1,19 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { NextConfig } from 'next';
+
+/**
+ * Hash de los scripts del «Reporte anual offline» (agenda/reporte/plantilla.html). La pestaña que lo abre es un blob: que
+ * hereda esta CSP; sin estos hashes sus scripts no corren y se quedaba «cargando». Solo esos scripts exactos quedan
+ * permitidos (los datos van en un JSON que no se ejecuta). Se calculan al compilar desde la plantilla.
+ */
+function hashesReporteAnual(): string {
+  try {
+    const html = readFileSync(path.join(__dirname, '../web/src/modulos/agenda/reporte/plantilla.html'), 'utf8');
+    return [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => ` 'sha256-${createHash('sha256').update(m[1]!).digest('base64')}'`).join('');
+  } catch { return ''; }
+}
 
 const config: NextConfig = {
   // mysql2 (solo la copia desde el CRM) y pg se cargan con require() en Node; no deben pasar por el bundler.
@@ -18,7 +32,7 @@ const config: NextConfig = {
     const crm = (process.env.CRM_PUBLICO_URL || 'https://ecomedicc.do').replace(/\/$/, '');
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'wasm-unsafe-eval' https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com",
+      `script-src 'self' 'wasm-unsafe-eval' https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com${hashesReporteAnual()}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
