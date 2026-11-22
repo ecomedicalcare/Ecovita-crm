@@ -35,7 +35,7 @@ export interface KardexMovInv {
 export interface KardexInv { articulo: ArticuloInv; movimientos: KardexMovInv[]; serie: [string, number][]; areas: { area: string; c: number }[]; lotes: LoteInv[] }
 export interface OpcionesInv {
   perm: { mover: boolean; editar: boolean; eliminar: boolean; exportar: boolean }; ajustes: { dias_vencer: number; factor: number };
-  almacenes: AlmacenInv[]; areas: string[]; unidades: string[]; categorias: string[]; proveedores: string[]; ubicaciones: string[]; usuario: string;
+  almacenes: AlmacenInv[]; areas: string[]; unidades: string[]; categorias: string[]; proveedores: string[]; proveedores_cat: { id: number; nombre: string }[]; ubicaciones: string[]; usuario: string;
 }
 export interface ResultadoDocInv { numero: string; ids: number[]; lineas: number; total: number; tipo: 'entrada' | 'salida' | 'transferencia'; cambios: string[]; msg: string }
 /** Membrete del centro para los PDF (el mismo de Evaluación médica). */

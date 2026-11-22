@@ -11,11 +11,11 @@ import { cant, rd } from './util';
  * en el almacén de origen y se puede elegir el lote (por defecto, el que vence primero: FEFO); avisa si no alcanza.
  */
 export interface LineaMov { a: ArticuloInv; cantidad: string; costo: string; lote: string; vencimiento: string; lote_id: string }
-interface Props { tipo: TipoMovUi; almacen: number; lineas: LineaMov[]; setLineas: (l: LineaMov[]) => void }
+interface Props { tipo: TipoMovUi; almacen: number; lineas: LineaMov[]; setLineas: (l: LineaMov[]) => void; /** Orden de compra: sin lote ni vencimiento (se ponen al recibir). */ compra?: boolean }
 export const nuevaLinea = (a: ArticuloInv, cantidad = 1, loteId = 0): LineaMov => ({ a, cantidad: cantidad > 0 ? String(cantidad) : '1', costo: a.costo_unitario ? String(Math.round(a.costo_unitario * 100) / 100) : '', lote: '', vencimiento: '', lote_id: loteId ? String(loteId) : '' });
 const fdo = (f: string | null) => (f ? f.split('-').reverse().join('/') : 'sin vencimiento');
 
-export function Lineas({ tipo, almacen, lineas, setLineas }: Props) {
+export function Lineas({ tipo, almacen, lineas, setLineas, compra }: Props) {
   const [q, setQ] = useState(''), [res, setRes] = useState<ArticuloInv[]>([]), [abierto, setAbierto] = useState(false), [cam, setCam] = useState(false), [act, setAct] = useState(0);
   const inp = useRef<HTMLInputElement>(null), ent = tipo === 'entrada', [lts, setLts] = useState<Record<string, LoteInv[]>>({});
   const ids = lineas.map((l) => l.a.id).join(',');
@@ -60,21 +60,21 @@ export function Lineas({ tipo, almacen, lineas, setLineas }: Props) {
         </div>
         {hayCamara() && <BotonIcono icono="scan-barcode" etiqueta="Escanear con la cámara" onClick={() => setCam(true)} />}
       </div>
-      {lineas.length ? <ol className={`iv-lins${ent ? ' is-ent' : ''}`}>{lineas.map((l, i) => {
+      {lineas.length ? <ol className={`iv-lins${ent ? ' is-ent' : ''}${compra ? ' is-oc' : ''}`}>{lineas.map((l, i) => {
         const c = Number(l.cantidad) || 0, hay = ent ? l.a.stock_actual : hayEn(l), falta = !ent && hay != null && c > hay, costo = ent ? Number(l.costo) || l.a.costo_unitario : l.a.costo_unitario;
         const xs = lts[`${l.a.id}:${almacen}`] ?? [];
         return (
           <li key={l.a.id} className={`iv-lin${falta ? ' is-falta' : ''}`} style={{ ['--k' as string]: l.a.cat_color }}>
             <span className="iv-lin__art"><span className="iv-ac__ico"><Icono n={l.a.cat_ico} /></span><span><b>{l.a.nombre}</b>
-              <small><span className="ck-code">{l.a.codigo}</span> · {hay == null ? '…' : `Hay ${cant(hay)} ${l.a.unidad}${ent ? '' : ' aquí'}`}{falta ? ' · no alcanza' : ''}</small></span></span>
+              <small><span className="ck-code">{l.a.codigo}</span> · {hay == null ? '…' : `Hay ${cant(hay)} ${l.a.unidad}${ent ? '' : ' aquí'}`}{compra && l.a.sugerido > 0 ? ` · sugerido ${cant(l.a.sugerido)}` : ''}{falta ? ' · no alcanza' : ''}</small></span></span>
             <label className="iv-lin__f"><span>Cantidad</span><input className="ck-input" type="number" min="0.01" step="0.01" inputMode="decimal" value={l.cantidad} max={!ent ? l.a.stock_actual : undefined}
               onChange={(e) => poner(i, { cantidad: e.target.value })} aria-label={`Cantidad de ${l.a.nombre}`} /></label>
             {!ent && <label className="iv-lin__f iv-lin__lote"><span>Lote</span><select className="ck-select" value={l.lote_id} onChange={(e) => poner(i, { lote_id: e.target.value })} aria-label={`Lote de ${l.a.nombre}`}>
               <option value="">El que vence primero</option>{xs.map((x) => <option key={x.id} value={x.id}>{x.lote || 'Sin lote'} · {fdo(x.vencimiento)} · {cant(x.cantidad)}</option>)}</select></label>}
             {ent && <>
               <label className="iv-lin__f"><span>Costo RD$</span><input className="ck-input" type="number" min="0" step="0.01" inputMode="decimal" value={l.costo} placeholder={String(l.a.costo_unitario)} onChange={(e) => poner(i, { costo: e.target.value })} /></label>
-              <label className="iv-lin__f"><span>Lote</span><input className="ck-input" value={l.lote} maxLength={60} placeholder="Opcional" onChange={(e) => poner(i, { lote: e.target.value })} /></label>
-              <label className="iv-lin__f"><span>Vence</span><input className="ck-input ck-date" type="date" value={l.vencimiento} onChange={(e) => poner(i, { vencimiento: e.target.value })} /></label>
+              {!compra && <label className="iv-lin__f"><span>Lote</span><input className="ck-input" value={l.lote} maxLength={60} placeholder="Opcional" onChange={(e) => poner(i, { lote: e.target.value })} /></label>}
+              {!compra && <label className="iv-lin__f"><span>Vence</span><input className="ck-input ck-date" type="date" value={l.vencimiento} onChange={(e) => poner(i, { vencimiento: e.target.value })} /></label>}
             </>}
             <span className="iv-lin__sub"><small>Subtotal</small><b>{rd(c * costo)}</b></span>
             <BotonIcono icono="x" etiqueta="Quitar línea" onClick={() => setLineas(lineas.filter((_, j) => j !== i))} />

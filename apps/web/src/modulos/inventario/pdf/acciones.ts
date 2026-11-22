@@ -1,4 +1,4 @@
-import type { CentroInv, ComprobanteInv, ReporteInv, TipoRepInv } from '@ecovita/shared';
+import type { CentroInv, ComprobanteInv, OrdenCompraDet, ReporteInv, TipoRepInv } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { activarDoc } from '@/lib/ventanaDoc';
 import { guardar, htmlABytes } from '../../docmed/pdf/bytes';
@@ -7,6 +7,7 @@ import { esperarImagenes, paginar } from '../../evaluaciones/pdf/paginar';
 import { B, qs } from '../api';
 import { documentoComprobante } from './comprobante';
 import { documentoReporte } from './reportes';
+import { documentoOrden } from './orden';
 
 /**
  * PDF del Inventario armados en el navegador (como Evaluación y Notas): ver en una ventana imprimible o descargar.
@@ -31,3 +32,7 @@ export const descargarReporte = async (tipo: TipoRepInv, f: Partial<FiltrosRepIn
 const pedirComprobante = (numero: string) => api<{ centro: CentroInv; doc: ComprobanteInv }>(`${B}comprobante?${qs({ numero })}`, { cache: 'no-store' });
 export const verComprobante = (numero: string) => enVentana(async () => { const r = await pedirComprobante(numero); return documentoComprobante(r.centro, r.doc); });
 export const descargarComprobante = async (numero: string) => { const r = await pedirComprobante(numero); await bajar(documentoComprobante(r.centro, r.doc), `${numero}.pdf`); };
+
+const pedirOrden = (id: number) => api<{ centro: CentroInv; orden: OrdenCompraDet }>(`${B}orden_pdf?${qs({ id })}`, { cache: 'no-store' });
+export const verOrden = (id: number) => enVentana(async () => { const r = await pedirOrden(id); return documentoOrden(r.centro, r.orden); });
+export const descargarOrden = async (id: number) => { const r = await pedirOrden(id); await bajar(documentoOrden(r.centro, r.orden), `${r.orden.numero}.pdf`); };

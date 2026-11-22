@@ -1,4 +1,4 @@
-import type { AlmacenInv, LoteInv, ArticuloInv, FiltrosInv, KardexInv, OpcionesInv, PaginaArtInv, PaginaMovInv, ResultadoDocInv, ResumenInv } from '@ecovita/shared';
+import type { OrdenCompraDet, PaginaOC, ProveedorInv, AlmacenInv, LoteInv, ArticuloInv, FiltrosInv, KardexInv, OpcionesInv, PaginaArtInv, PaginaMovInv, ResultadoDocInv, ResumenInv } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -36,7 +36,15 @@ export async function enviar<T = { msg: string }>(accion: string, datos: Record<
   return r;
 }
 export const registrar = (datos: Record<string, unknown>) => enviar<ResultadoDocInv>('registrar', datos);
-export const refrescar = () => { for (const k of ['listar', 'movimientos', 'resumen', 'vistas', 'kardex', 'opciones', 'almacenes']) invalidar(`${B}${k}`); };
+export const refrescar = () => { for (const k of ['listar', 'movimientos', 'resumen', 'vistas', 'kardex', 'opciones', 'almacenes', 'ordenes', 'orden', 'proveedores']) invalidar(`${B}${k}`); };
+
+/* Compras (inventario-3): órdenes de compra y proveedores */
+export const claveOrdenes = (f: { estado: string; q: string; proveedor?: number }, page: number) => `${B}ordenes?${qs({ ...f, page: page > 1 ? page : 0 })}`;
+export const ordenes = (k: string) => api<PaginaOC>(k);
+export const claveOrden = (id: number) => `${B}orden?id=${id}`;
+export const orden = (id: number) => api<OrdenCompraDet>(claveOrden(id), { cache: 'no-store' });
+export const CLAVE_PROV = `${B}proveedores?todos=1`;
+export const proveedores = () => api<ProveedorInv[]>(CLAVE_PROV, { cache: 'no-store' });
 
 /** Modales que se abren desde cualquier parte de la página (la URL guarda ?id ?nuevo ?mov como el CRM). */
 export type TipoMovUi = 'entrada' | 'salida' | 'transferencia';

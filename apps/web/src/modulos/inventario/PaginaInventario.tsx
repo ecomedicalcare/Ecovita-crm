@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FILTROS_INV0, ORDENES_INV, VISTAS_INV, type ArticuloInv, type FiltrosInv, type VistaInv } from '@ecovita/shared';
+import { FILTROS_INV0, ORDENES_INV, VISTAS_INV, type ArticuloInv, type FiltrosInv, type OrdenCompraDet, type VistaInv } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, toast, type ItemMenu } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -17,9 +17,15 @@ import { ModalReportes, type PedidoRep } from './ModalReportes';
 import { PulsoInv } from './Pulso';
 import { TablaArt, type AccionesArt } from './TablaArt';
 import { TablaMovs } from './TablaMovs';
+import { ListaOrdenes } from './compras/ListaOrdenes';
+import { ModalOrden, type PedidoOC } from './compras/ModalOrden';
+import { ModalProveedores } from './compras/ModalProveedores';
+import { ModalRecibir } from './compras/ModalRecibir';
+import { PanelOrden } from './compras/PanelOrden';
 import { err, rd } from './util';
 import './inventario.css';
 import './inventario-2.css';
+import './compras/compras.css';
 
 /**
  * Inventario médico (inventario.php, inventario-1): pulso, requiere atención, vistas con conteo, filtros en la URL, existencias
@@ -28,7 +34,7 @@ import './inventario-2.css';
  */
 function deUrl(sp: URLSearchParams): FiltrosInv {
   const g = (k: string) => sp.get(k) ?? '', v = g('vista'), o = g('orden'), t = g('tipo');
-  return { ...FILTROS_INV0, vista: VISTAS_INV.some((x) => x[0] === v) ? v as VistaInv : 'todos', q: g('q'), categoria: g('categoria'), area: g('area'),
+  return { ...FILTROS_INV0, vista: VISTAS_INV.some((x) => x[0] === v) || v === 'compras' ? v as VistaInv : 'todos', q: g('q'), categoria: g('categoria'), area: g('area'),
     orden: ORDENES_INV.some((x) => x[0] === o) ? o as FiltrosInv['orden'] : 'nombre', tipo: ['entrada', 'salida', 'ajuste', 'transferencia'].includes(t) ? t as FiltrosInv['tipo'] : '', desde: g('desde'), hasta: g('hasta'), almacen: Number(g('almacen')) || 0 };
 }
 const comprobante = (n: string) => void import('./pdf/acciones').then((m) => m.verComprobante(n)).catch((e: Error) => toast('error', e.message));
@@ -37,12 +43,13 @@ export default function PaginaInventario() {
   const [sp, setSp] = useSearchParams(), f = deUrl(sp), page = Number(sp.get('p')) || 1, kid = Number(sp.get('id')) || null;
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
   const [art, setArt] = useState<PedidoArt | null>(sp.has('nuevo') ? {} : null), [mov, setMov] = useState<api.PedidoMov | null>(sp.get('mov') === 'entrada' || sp.get('mov') === 'salida' ? { tipo: sp.get('mov') as 'entrada' } : null);
+  const [oc, setOc] = useState<PedidoOC | null>(null), [rec, setRec] = useState<OrdenCompraDet | null>(null), [provs, setProvs] = useState(false), ocId = Number(sp.get('oc')) || null;
   const [conteo, setConteo] = useState(false), [cat, setCat] = useState(false), [rep, setRep] = useState<PedidoRep | null>(null), [alms, setAlms] = useState(false);
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true, cadaMs: 30_000 });
   const kv = api.claveVistas(f), { datos: cuenta } = useConsulta(kv, () => api.vistas(kv), { mantener: true, cadaMs: 30_000 });
-  const kl = api.claveLista(f, page), esMov = f.vista === 'movimientos';
-  const lista = useConsulta<api.PaginaArt | api.PaginaMov>(kl, () => (esMov ? api.listaMov(kl) : api.listaArt(kl)), { mantener: true, cadaMs: 30_000 });
+  const kl = api.claveLista(f, page), esMov = f.vista === 'movimientos', esOC = (f.vista as string) === 'compras';
+  const lista = useConsulta<api.PaginaArt | api.PaginaMov>(esOC ? '' : kl, () => (esMov ? api.listaMov(kl) : api.listaArt(kl)), { mantener: true, cadaMs: 30_000, activa: !esOC });
   const urlSet = (c: Record<string, string | number | null>) => { const n = new URLSearchParams(sp); for (const [k, v] of Object.entries(c)) { if (v === '' || v == null || v === 0) n.delete(k); else n.set(k, String(v)); } setSp(n, { replace: true }); };
   const poner: PonerInv = (c) => {
     const n = new URLSearchParams(sp); n.delete('p');
@@ -79,11 +86,14 @@ export default function PaginaInventario() {
     p.exportar && { ico: 'file-down', txt: 'Exportar la lista a CSV', fn: () => descargar(() => api.bajarCsv(f)) },
     p.mover && '-', p.mover && { ico: 'arrow-right-left', txt: 'Transferir entre almacenes…', fn: () => setMov({ tipo: 'transferencia' }) },
     { ico: 'warehouse', txt: 'Almacenes…', fn: () => setAlms(true) },
+    { ico: 'truck', txt: 'Proveedores…', fn: () => setProvs(true) },
+    p.editar && { ico: 'clipboard-list', txt: 'Nueva orden de compra…', fn: () => setOc({}) },
     p.editar && '-', p.editar && { ico: 'library-big', txt: 'Cargar catálogo sugerido…', fn: () => setCat(true) },
     '-', { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: listo },
   ];
   const vistas = VISTAS_INV.map(([v, l, ico, c]) => ({ valor: v, etiqueta: l, icono: ico, color: c, contador: v === 'movimientos' ? undefined : cuenta?.[v] || undefined,
-    aviso: (v === 'agotados' && cuenta?.agotados) || (v === 'vencer' && cuenta?.vencer) ? 'danger' as const : v === 'reponer' && cuenta?.reponer ? 'warn' as const : undefined }));
+    aviso: (v === 'agotados' && cuenta?.agotados) || (v === 'vencer' && cuenta?.vencer) ? 'danger' as const : v === 'reponer' && cuenta?.reponer ? 'warn' as const : undefined }))
+    .concat([{ valor: 'compras' as VistaInv, etiqueta: 'Órdenes de compra', icono: 'clipboard-list', color: '#0e7490', contador: undefined, aviso: undefined }]);
   return (
     <div className="ck-page ck-apilado iv-page" style={{ ['--ck-acc' as string]: '#7c3aed', ['--ck-acc2' as string]: '#c4b5fd' }}>
       <header className="ck-header">
@@ -104,9 +114,11 @@ export default function PaginaInventario() {
         <PulsoInv r={r} vista={(v) => { poner({ vista: v }); irLista(); }} />
       </section>
       {r && <Atencion alertas={r.alertas} mover={p.mover} ver={ver} reponer={(a) => moverA('entrada', [a], 'compra')} salida={(a) => moverA('salida', [a], 'vencido')}
-        compras={() => void import('./pdf/acciones').then((m) => m.verReporte('reposicion', {})).catch((e: Error) => toast('error', e.message))} />}
+        compras={() => void import('./pdf/acciones').then((m) => m.verReporte('reposicion', {})).catch((e: Error) => toast('error', e.message))}
+        orden={p.editar ? (as) => setOc({ articulos: as as ArticuloInv[] }) : undefined} />}
       <section className="ck-apilado" id="ivLista">
         <PestanasGoo className="iv-vistas" etiqueta="Vista del inventario" activa={f.vista} onCambiar={(v) => poner({ vista: v as VistaInv })} pestanas={vistas} />
+        {esOC ? <ListaOrdenes puede={p} ver={(id) => urlSet({ oc: id })} nueva={() => setOc({})} proveedores={() => setProvs(true)} /> : <>
         <FiltrosInvBar f={f} op={op} r={r} q={q} setQ={setQ} poner={poner} quitar={quitar} />
         <div className="ck-card ck-lista iv-lista">
           <div className="ck-lista__tools">
@@ -114,6 +126,7 @@ export default function PaginaInventario() {
               <span className="ck-bulk__count">{nf(seleccion.length)} seleccionado(s)</span>
               {p.mover && <Boton variante="soft" tamano="sm" icono="package-plus" onClick={() => moverA('entrada', seleccion)}>Entrada</Boton>}
               {p.mover && <Boton variante="soft" tamano="sm" icono="package-minus" onClick={() => moverA('salida', seleccion.filter((a) => a.stock_actual > 0))}>Salida</Boton>}
+              {p.editar && <Boton variante="soft" tamano="sm" icono="clipboard-list" onClick={() => setOc({ articulos: seleccion })}>Orden de compra</Boton>}
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => acc.eliminar(seleccion.map((a) => a.id))}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
             </div> : <span className="ck-count iv-hint">{esMov ? 'Cada movimiento tiene su comprobante · 20 por página' : 'Toca un artículo para ver su kardex · 15 por página'}</span>}</div>
@@ -130,7 +143,7 @@ export default function PaginaInventario() {
             : <TablaArt d={d as api.PaginaArt} op={op} vista={f.vista} sel={sel} setSel={setSel} filtrado={hayFiltro} limpiar={quitar} acc={acc} nuevo={() => setArt({})} catalogo={() => setCat(true)} />}
           {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n}
             onIr={(n) => { urlSet({ p: n > 1 ? n : null }); irLista(); }} />}
-        </div>
+        </div></>}
       </section>
       <Kardex id={kid} op={op} onCerrar={() => ver(null)} mover={(t, as) => moverA(t, as)} transferir={(a, almacen, lote) => setMov({ tipo: 'transferencia', almacen_id: almacen, articulos: [{ a, lote_id: lote }] })} editar={(a) => setArt({ a })} comprobante={comprobante}
         revertir={(m) => void revertir(m).then((ok) => ok && listo())} />
@@ -140,6 +153,10 @@ export default function PaginaInventario() {
       <ModalCatalogo abierto={cat} onCerrar={() => setCat(false)} />
       <ModalReportes pedido={rep} op={op} onCerrar={() => setRep(null)} />
       <ModalAlmacenes abierto={alms} op={op} onCerrar={() => setAlms(false)} />
+      <ModalOrden pedido={oc} op={op} onCerrar={() => setOc(null)} listo={(id) => urlSet({ vista: 'compras', oc: id })} proveedores={() => setProvs(true)} />
+      <PanelOrden id={ocId} op={op} onCerrar={() => urlSet({ oc: null })} editar={(o) => setOc({ editar: o })} recibir={setRec} comprobante={comprobante} />
+      <ModalRecibir orden={rec} op={op} onCerrar={() => setRec(null)} listo={(n) => comprobante(n)} />
+      <ModalProveedores abierto={provs} puede={p.editar} onCerrar={() => setProvs(false)} />
     </div>
   );
 }

@@ -129,6 +129,24 @@ flowchart LR
 - **Aprobado por Carlos (21-nov-2026):** el costo no se edita a mano con existencias (lo fija el promedio) y «Reponer» trae
   lo sugerido hasta el máximo.
 
+## 5d. Cómo quedó inventario-3 (Ecognia)
+- **Migración 037**: `finanzas.contactos` (el maestro de contactos del plan de Finanzas; aquí nace con los proveedores) y
+  esquema `compras` con `ordenes` (OC-AAAA-00001, borrador → enviada → recibida en parte / recibida, o cancelada con
+  motivo) y `orden_lineas` (pedido, recibido, costo). `articulos.proveedor_id` y `documentos.proveedor_id/orden_id`. Los
+  proveedores escritos a mano del CRM pasan una sola vez cada uno (sin importar mayúsculas, tildes ni espacios: **E11**).
+- **M5 · Proveedores**: catálogo con RNC, teléfono y correo que se validan mientras se escriben, persona de contacto, días
+  de crédito y notas; al guardar un artículo con un proveedor nuevo se crea el contacto. El texto del artículo sigue al
+  nombre del contacto (compatibilidad con el CRM).
+- **M2 · Orden de compra** (**E10** corregido: la reposición ya no es solo un PDF): se arma a mano, desde los artículos
+  seleccionados o desde «Requiere atención» con lo agotado y bajo mínimo (cantidad sugerida hasta el máximo y el proveedor
+  más frecuente); PDF carta con membrete; «Marcar enviada»; **Recibir** (todo o una parte, con lote, vencimiento y costo por
+  línea y el almacén que recibe) crea la entrada `ENT-` con motivo «compra», ligada a la orden y al proveedor. No se puede
+  recibir más de lo pendiente. Cancelar pide motivo y se confirma manteniendo presionado.
+- **Pantalla**: vista «Órdenes de compra» con fichas por estado y su número, búsqueda por número, proveedor o artículo;
+  panel de detalle con avance (barra viva), líneas pedido/recibido, historia (línea de tiempo con las entradas) y sello
+  «RECIBIDA» al completarse. Permisos: editar inventario para órdenes y proveedores; mover inventario para recibir.
+- Queda para el módulo Compras de Finanzas: factura del proveedor (606), cuentas por pagar y retenciones sobre estas órdenes.
+
 ## 6. Rondas (cada una completa y en `main` antes de la siguiente)
 1. **inventario-1 — paridad con el kit:** lista (pulso, requiere atención, vistas, filtros, tabla, kardex), artículo,
    entrada y salida de varias líneas con firmas y escaneo, revertir (E4), conteo (E3), catálogo sugerido, numeración con
