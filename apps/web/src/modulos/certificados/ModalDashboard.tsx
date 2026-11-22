@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, Tooltip } from 'chart.js';
-import { Boton, Icono, Modal, REDUCIDO, aplicarTemaChart, chartTxt, nf } from '@/kit';
+import { Bandera, Boton, Icono, Modal, REDUCIDO, aplicarTemaChart, chartTxt, nf } from '@/kit';
 import { api } from '@/lib/api';
 import { qs } from './api';
-import { IDIOMAS, TIPOS } from './util';
+import { TIPOS } from './util';
+import { infoIdioma } from './pdf/otros';
 
 Chart.register(BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
 aplicarTemaChart(Chart as never);
@@ -48,8 +49,8 @@ export function ModalDashboard({ abierto, onCerrar }: { abierto: boolean; onCerr
             <div className="cx-dash__card"><h4>Por tipo</h4><div className="cx-dash__chart">{d.por_tipo.length ? <Dona d={d} /> : <p className="cx-dash__vacio">Sin datos en este rango.</p>}</div></div>
           </div>
           <div className="cx-dash__card"><h4><Icono n="globe" /> Certificados por idioma</h4>
-            {d.por_idioma.length ? d.por_idioma.map((r) => { const i = IDIOMAS[r.idioma as 'es'] ?? { lbl: r.idioma, bandera: '' }; return (
-              <div key={r.idioma} className="cx-dash__fila"><span>{i.bandera}</span><b>{i.lbl}</b><small>{r.n} certificado(s) · {d.kpi_total ? Math.round((r.n / d.kpi_total) * 100) : 0}%</small></div>); })
+            {d.por_idioma.length ? d.por_idioma.map((r) => { const i = infoIdioma(r.idioma); return (
+              <div key={r.idioma} className="cx-dash__fila"><span><Bandera pais={i.bandera} /></span><b>{i.nombre_es}</b><small>{r.n} certificado(s) · {d.kpi_total ? Math.round((r.n / d.kpi_total) * 100) : 0}%</small></div>); })
               : <p className="cx-dash__vacio">Sin datos en este rango.</p>}</div>
           <div className="cx-dash__card"><h4><Icono n="medal" /> Top 3 médicos — más certificados emitidos</h4>
             {d.top_medicos.length ? d.top_medicos.map((m, i) => <div key={i} className="cx-dash__fila"><span>{['🥇', '🥈', '🥉'][i]}</span><b>{m.medico || '—'}</b><small>{m.n} certificado(s)</small></div>)

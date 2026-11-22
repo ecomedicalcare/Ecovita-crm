@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { IdiomaCert, TipoCert } from '@ecovita/shared';
-import { Boton, BotonEnlace, Icono, PestanasGoo, confirmar, nf, toast } from '@/kit';
+import type { IdiomaCert, IdiomaInfoCert, TipoCert } from '@ecovita/shared';
+import { Bandera, Boton, BotonEnlace, Icono, PestanasGoo, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { CLAVE_OPC, enviar } from '../api';
@@ -9,23 +9,31 @@ import { LISTA_TIPOS, TIPOS, dmyHm } from '../util';
 import { DEFAULTS_ADMIN } from './defaults';
 import { EditorPlantilla, VistaPrevia, Zonas, type PedidoPla } from './EditorPlantilla';
 import { MARCADORES, esDefault, htmlSeguro, textoActual, type FilaPla } from './util';
+import { ModalIdioma } from './ModalIdioma';
+import { registrarIdiomas } from '../pdf/otros';
 import '../certificados.css';
 import './plantillas.css';
 
-/** Plantillas de certificados (certificados-plantillas-admin.php): guía de zonas y marcadores, pestañas por idioma y 6 tarjetas por idioma. */
+/**
+ * Plantillas de certificados (certificados-plantillas-admin.php): guía de zonas y marcadores, pestañas por idioma (con su
+ * bandera) y 6 tarjetas por idioma. «Agregar idioma» crea uno nuevo (francés, portugués…) traducido con Google.
+ */
 const CLAVE = '/api/certificados/plantillas';
 export default function PaginaPlantillas() {
-  const { datos } = useConsulta(CLAVE, () => api<{ rows: FilaPla[] }>(CLAVE), { mantener: true });
+  const { datos } = useConsulta(CLAVE, () => api<{ rows: FilaPla[]; idiomas: IdiomaInfoCert[] }>(CLAVE).then((d) => { registrarIdiomas(d.idiomas); return d; }), { mantener: true });
+  const [modIdi, setModIdi] = useState<{ editar: IdiomaInfoCert | null } | null>(null);
   const [idi, setIdi] = useState<IdiomaCert>('es');
   const [ed, setEd] = useState<PedidoPla | null>(null);
   const [pv, setPv] = useState<{ tipo: TipoCert; idioma: IdiomaCert; texto: string } | null>(null);
-  const filas = datos?.rows ?? [];
+  const filas = datos?.rows ?? [], idiomas = datos?.idiomas ?? [], actual = idiomas.find((x) => x.codigo === idi);
   const refrescar = () => { invalidar(CLAVE); invalidar(CLAVE_OPC); };
   const pers = (i: IdiomaCert) => LISTA_TIPOS.filter((t) => !esDefault(filas, t, i)).length;
   const restaurar = async (tipo: TipoCert) => {
     if (!(await confirmar({ title: `¿Restaurar plantilla ${TIPOS[tipo].corto}?`, html: 'Se reemplazará el texto actual con el <strong>texto por defecto del sistema</strong>.<br><small class="ck-muted">Esta acción no se puede deshacer.</small>',
       confirmButtonColor: '#d97706', confirmButtonText: 'Restaurar' })).isConfirmed) return;
-    try { await enviar('plantilla', { tipo, idioma: idi, contenido_base: DEFAULTS_ADMIN[idi][tipo] }); toast('ok', 'Restaurada'); refrescar(); }
+    const base = DEFAULTS_ADMIN[idi]?.[tipo];
+    if (!base) return;
+    try { await enviar('plantilla', { tipo, idioma: idi, contenido_base: base }); toast('ok', 'Restaurada'); refrescar(); }
     catch (e) { toast('error', (e as Error).message || 'No se pudo restaurar'); }
   };
   return (
@@ -45,8 +53,15 @@ export default function PaginaPlantillas() {
             <div>{MARCADORES.filter((m) => !m[2]).map(([m, d]) => <code key={m} className="cxp-chip cxp-chip--man" title={d}>{m}</code>)}</div></div>
         </div>
       </section>
-      <PestanasGoo className="cx-tabs" etiqueta="Idioma" activa={idi} onCambiar={(v) => setIdi(v as IdiomaCert)}
-        pestanas={[{ valor: 'es', etiqueta: '🇩🇴 Español', color: '#0284c7', contador: pers('es') || undefined }, { valor: 'en', etiqueta: '🇬🇧 English', color: '#0284c7', contador: pers('en') || undefined }]} />
+      <div className="cxp-idibar">
+        <PestanasGoo className="cxp-tabs" etiqueta="Idioma" activa={idi} onCambiar={(v) => setIdi(v as IdiomaCert)}
+          pestanas={idiomas.map((x) => ({ valor: x.codigo, etiqueta: x.nombre, bandera: x.bandera, color: '#0284c7', contador: (x.fijo ? pers(x.codigo) : 0) || undefined }))} />
+        <div className="cxp-idibar__acc">
+          {actual && !actual.fijo && <Boton variante="ghost" tamano="sm" icono="languages" onClick={() => setModIdi({ editar: actual })}>Textos del PDF en {actual.nombre_es.toLowerCase()}</Boton>}
+          <Boton variante="soft" tamano="sm" icono="plus" onClick={() => setModIdi({ editar: null })}>Agregar idioma</Boton>
+        </div>
+      </div>
+      {actual && !actual.fijo && <p className="cxp-idinota"><Bandera pais={actual.bandera} /> {actual.nombre_es}: {actual.certificados ? `${nf(actual.certificados)} certificado(s) emitidos en este idioma. ` : ''}Las plantillas se tradujeron al crearlo; edítalas aquí como cualquier otra.</p>}
       {!datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="cxp-grid" role="tabpanel">
         {LISTA_TIPOS.map((tipo, i) => {
           const t = TIPOS[tipo], txt = textoActual(filas, tipo, idi), def = esDefault(filas, tipo, idi), fila = filas.find((f) => f.tipo === tipo && f.idioma === idi);
@@ -55,7 +70,8 @@ export default function PaginaPlantillas() {
             <article key={`${idi}-${tipo}`} className="ck-card cxp-card" style={{ ['--k' as string]: t.color, ['--i' as string]: i }}>
               <header className="cxp-card__head"><span className="cxp-card__tile"><Icono n={t.ico} /></span>
                 <div className="cxp-card__t"><h2>{t.corto}</h2><small>Certificado {t.corto.toLowerCase()}</small></div>
-                <span className={`ck-tag${def ? '' : ' ck-tag--info'}`}><Icono n={def ? 'shield-check' : 'sparkles'} /> {def ? 'Por defecto' : 'Personalizada'}</span></header>
+                {actual?.fijo === false ? <span className="ck-tag"><Icono n="languages" /> {actual.nombre_es}</span>
+                  : <span className={`ck-tag${def ? '' : ' ck-tag--info'}`}><Icono n={def ? 'shield-check' : 'sparkles'} /> {def ? 'Por defecto' : 'Personalizada'}</span>}</header>
               <div className="cxp-prev" dangerouslySetInnerHTML={{ __html: htmlSeguro(txt) }} />
               <div className="cxp-meta">
                 {fila ? <span><Icono n="clock" /> {dmyHm(fila.fecha)}</span> : <span><Icono n="clipboard-list" /> Texto del sistema</span>}
@@ -72,6 +88,8 @@ export default function PaginaPlantillas() {
       </div>}
       <EditorPlantilla p={ed} onCerrar={() => setEd(null)} onGuardado={refrescar} />
       <VistaPrevia v={pv} onCerrar={() => setPv(null)} />
+      <ModalIdioma abierto={!!modIdi} editar={modIdi?.editar ?? null} existentes={idiomas.map((x) => x.codigo)} onCerrar={() => setModIdi(null)}
+        onListo={(c) => { refrescar(); setIdi(c); }} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { cfgBool, cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { limpiarDestino } from '@ecovita/shared';
 import { TIPOS, err, exigir, fecha, idioma, log, puede, type Quien } from './comun';
+import { idiomaExiste } from './idiomas';
 import { codigoCorto, siguienteNumero } from './numero';
 
 /** Escrituras (certificados-actions.php): crear, editar, anular, papelera, restaurar y cambiar idioma. Todo en la bitácora. */
@@ -14,6 +15,7 @@ const dec = (v: unknown, max: number) => { const n = Number(v); return v === '' 
 
 /** Campos comunes del formulario (signos vitales y fechas validados). */
 async function comunes(i: I) {
+  if (!(await idiomaExiste(idioma(i.idioma_certificado)))) throw err('Ese idioma ya no está disponible. Elige otro.');
   return {
     diagnostico: txt(i.diagnostico, 1000), observaciones: txt(i.observaciones, 2000), apto: !(i.apto === 0 || i.apto === '0' || i.apto === false),
     medico_ref_id: Number(i.medico_ref_id) || null, texto: String(i.texto_personalizado ?? '').trim().slice(0, 20000), idioma: idioma(i.idioma_certificado),
@@ -136,6 +138,7 @@ export async function cambiarIdioma(q: Quien, i: I, p: Peticion) {
   const id = Number(i.cert_id) || 0, idi = idioma(i.idioma_certificado), texto = String(i.texto_personalizado ?? '').trim().slice(0, 20000);
   if (!id) throw err('ID de certificado inválido.');
   if (!texto) throw err('El cuerpo del certificado no puede quedar vacío.');
+  if (!(await idiomaExiste(idi))) throw err('Ese idioma ya no está disponible. Elige otro.');
   const a = await uno<I>(`SELECT numero_certificado, idioma_certificado, texto_personalizado FROM documentos.certificados WHERE id = :id AND estado = 'activo' AND deleted_at IS NULL`, { id });
   if (!a) throw err('Certificado no encontrado o ya anulado.');
   if ((a.idioma_certificado ?? 'es') === idi && String(a.texto_personalizado ?? '').trim() === texto) throw err('No hay cambios que guardar.');
@@ -143,4 +146,20 @@ export async function cambiarIdioma(q: Quien, i: I, p: Peticion) {
   await historial(q, id, { idioma_certificado: a.idioma_certificado ?? 'es', texto_personalizado: a.texto_personalizado ?? '' }, { idioma_certificado: idi, texto_personalizado: texto });
   await log(q, 'cambiar_idioma_certificado', `Certificado ${a.numero_certificado} traducido a '${idi}'`, p, id);
   return { ok: true, msg: 'Idioma del certificado actualizado correctamente.', cert_id: id };
+}
+
+/**
+ * Firma y sello del médico en el PDF de ESTE certificado, sin editarlo (pedido de Carlos): se apagan o encienden y el PDF
+ * cambia al abrirlo, como en los demás módulos. «restablecer» vuelve a lo que diga Configuraciones.
+ */
+export async function firmaSelloPdf(q: Quien, i: I, p: Peticion) {
+  exigir(puede(q, 'puede_editar_certificados'));
+  const id = Number(i.cert_id) || 0, bool = (v: unknown) => (v == null ? undefined : v === true || v === '1' || v === 1);
+  const a = await uno<I>('SELECT numero_certificado, pdf_firma, pdf_sello FROM documentos.certificados WHERE id = :id AND deleted_at IS NULL', { id });
+  if (!a) throw err('Certificado no encontrado.', 404, 'no_encontrado');
+  const rest = i.restablecer === true, f = rest ? null : bool(i.firma) ?? a.pdf_firma ?? null, s = rest ? null : bool(i.sello) ?? a.pdf_sello ?? null;
+  await ej('UPDATE documentos.certificados SET pdf_firma = :f, pdf_sello = :s, pdf_hash = NULL, pdf_ruta = NULL, pdf_generado_en = NULL, actualizado_en = now() WHERE id = :id', { id, f, s });
+  await historial(q, id, { pdf_firma: a.pdf_firma ?? '', pdf_sello: a.pdf_sello ?? '' }, { pdf_firma: f ?? '', pdf_sello: s ?? '' });
+  await log(q, 'pdf_firma_sello_certificado', `Certificado ${a.numero_certificado}: firma ${f == null ? 'según Configuraciones' : f ? 'visible' : 'oculta'}, sello ${s == null ? 'según Configuraciones' : s ? 'visible' : 'oculto'}`, p, id);
+  return { ok: true, msg: rest ? 'Firma y sello según Configuraciones.' : 'Listo: el PDF ya sale así.' };
 }

@@ -23,7 +23,6 @@ export const PESTANAS = [
   { valor: 'vencido', etiqueta: 'Vencidos', icono: 'timer-off', color: '#dc2626' },
   { valor: 'anulado', etiqueta: 'Anulados', icono: 'ban', color: '#64748b' },
 ];
-export const IDIOMAS = { es: { lbl: 'Español', bandera: '🇩🇴' }, en: { lbl: 'English', bandera: '🇬🇧' } } as const;
 export const ACENTO = '#0284c7';
 export const DIAS_POR_VENCER = 15;
 

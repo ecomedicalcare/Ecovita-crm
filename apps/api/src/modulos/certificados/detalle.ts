@@ -2,6 +2,7 @@ import type { CertActividad, CertDetalle, PdfCert } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, err, idioma } from './comun';
+import { nombreIdioma, textosIdioma } from './idiomas';
 
 /** Detalle de un certificado (certificados.php · modo ver), datos del PDF (certificados-pdf.php) y validación pública. */
 const SQL = `SELECT c.*, c.id::int AS id, c.fecha_emision::text AS fe, c.fecha_vencimiento::text AS fv, c.fecha_inicio::text AS fi, c.fecha_fin::text AS ff,
@@ -36,7 +37,8 @@ const sv = (r: R) => ({ ta_s: num(r.sv_ta_sistolica), ta_d: num(r.sv_ta_diastoli
 /** Etiquetas de la actividad y valores legibles (antes se veían IDs crudos). */
 const CAMPOS: Record<string, string> = { texto_personalizado: 'Texto del certificado', medico_ref_id: 'Médico emisor', idioma_certificado: 'Idioma', observaciones: 'Observaciones',
   diagnostico: 'Diagnóstico', tipo_certificado: 'Tipo', apto: 'Aptitud', dias_vigencia: 'Vigencia (días)', empresa_id: 'Empresa', medico_cofirmante_id: 'Co-firmante',
-  reposo_dias: 'Días de reposo', fecha_inicio: 'Fecha de inicio', fecha_fin: 'Fecha de fin', destino_pais: 'País de destino', apostillar: 'Apostilla' };
+  reposo_dias: 'Días de reposo', fecha_inicio: 'Fecha de inicio', fecha_fin: 'Fecha de fin', destino_pais: 'País de destino', apostillar: 'Apostilla',
+  pdf_firma: 'Firma en el PDF', pdf_sello: 'Sello en el PDF' };
 export const TIPO: Record<string, string> = { escolar: 'Escolar', academico: 'Académico', laboral: 'Laboral', viaje: 'Viaje', aptitud_fisica: 'Aptitud Física', buena_salud: 'Buena Salud' };
 
 export async function detalle(id: number): Promise<CertDetalle> {
@@ -49,12 +51,14 @@ export async function detalle(id: number): Promise<CertDetalle> {
   const ids = [...new Set(hist.filter((h) => ['medico_ref_id', 'medico_cofirmante_id'].includes(String(h.campo))).flatMap((h) => [Number(h.va), Number(h.vn)]).filter(Boolean))];
   const meds = new Map((ids.length ? await sel<{ id: number; n: string }>(`SELECT id::int, CASE WHEN sexo = 'F' THEN 'Dra. ' ELSE 'Dr. ' END || nombre || ' ' || coalesce(apellido, '') AS n
     FROM clinico.medicos WHERE id IN (:ids)`, { ids }) : []).map((m) => [m.id, m.n]));
+  const nombresIdi = await nombreIdioma();
   const legible = (campo: string, v: string) => {
     if (!v) return '';
     if (campo === 'medico_ref_id' || campo === 'medico_cofirmante_id') return meds.get(Number(v)) ?? `#${v}`;
     if (campo === 'apostillar') return ['1', 'true', 't'].includes(v) ? 'Para apostillar' : 'Sin apostilla';
     if (campo === 'apto') return ['1', 'true', 't'].includes(v) ? 'Apto' : 'No apto';
-    if (campo === 'idioma_certificado') return v === 'en' ? 'English' : 'Español';
+    if (campo === 'idioma_certificado') return nombresIdi.get(v) ?? v;
+    if (campo === 'pdf_firma' || campo === 'pdf_sello') return ['1', 'true', 't'].includes(v) ? 'Visible' : 'Oculta';
     if (campo === 'tipo_certificado') return TIPO[v] ?? v;
     return v.replace(/<[^>]*>/g, '');
   };
@@ -77,15 +81,22 @@ export async function detalle(id: number): Promise<CertDetalle> {
     empresa: r.eid ? { id: Number(r.eid), nombre: String(r.enc || r.en) } : null, evaluacion_id: evaluacion, evaluacion_vinculada: !!num(r.evaluacion_id), renovado_de_id: num(r.renovado_de_id),
     destino: s(r.destino_pais) || null, apostilla: { pedir: !!r.apostillar, enviada_en: s(r.ape),
       archivo: r.apostilla_ruta ? { nombre: String(r.apostilla_nombre || `Apostilla_${r.numero_certificado}.${r.apostilla_ext}`), ext: String(r.apostilla_ext ?? ''), fecha: String(r.aps ?? '') } : null },
+    pdf: { ...(await firmaSello(r)), propio: r.pdf_firma != null || r.pdf_sello != null, hay_firma: !!r.mfirma, hay_sello: !!r.msello },
     actividad,
   };
 }
 
+/** Firma y sello del médico en el PDF: lo que se eligió en el certificado o, si no, lo de Configuraciones. */
+async function firmaSello(r: R) {
+  return { firma: r.pdf_firma != null ? !!r.pdf_firma : await cfgBool('cert_pdf_firma_medico', true), sello: r.pdf_sello != null ? !!r.pdf_sello : await cfgBool('cert_pdf_sello_medico', true) };
+}
+
 /** Datos del PDF: el certificado + ajustes de Configuraciones (cert_pdf_*, firma/sello y centro). */
 export async function pdfDatos(r: R): Promise<PdfCert> {
-  const n = (k: string, d: number) => cfgNum(k, d, 1, 400);
+  const n = (k: string, d: number) => cfgNum(k, d, 1, 400), fs = await firmaSello(r), idi = idioma(r.idioma_certificado);
   return {
-    id: Number(r.id), numero: String(r.numero_certificado ?? ''), tipo: r.tipo_certificado as PdfCert['tipo'], estado: String(r.estado ?? 'activo'), idioma: idioma(r.idioma_certificado),
+    id: Number(r.id), numero: String(r.numero_certificado ?? ''), tipo: r.tipo_certificado as PdfCert['tipo'], estado: String(r.estado ?? 'activo'), idioma: idi,
+    trad: idi === 'es' || idi === 'en' ? null : await textosIdioma(idi),
     fecha_emision: String(r.fe ?? ''), fecha_vencimiento: s(r.fv), fecha_anulacion: s(r.fa), motivo_anulacion: s(r.motivo_anulacion), texto_personalizado: String(r.texto_personalizado ?? ''),
     observaciones: s(r.observaciones), diagnostico: s(r.diagnostico), reposo_dias: num(r.reposo_dias), fecha_inicio: s(r.fi), fecha_fin: s(r.ff), qr_token: String(r.qr_token ?? ''),
     codigo_corto: s(r.codigo_corto), sv: sv(r),
@@ -98,7 +109,7 @@ export async function pdfDatos(r: R): Promise<PdfCert> {
       whatsapp: await cfgTexto('clinic_whatsapp', '(829) 935-1611'), direccion: await cfgTexto('clinic_address', 'Santo Domingo, RD'), logo: (await cfgTexto('clinic_logo_path', '')) || null,
       logo_mostrar: await cfgBool('clinic_logo_mostrar', true), logo_mm: await n('clinic_logo_width_mm', 22),
       sello: (await cfgBool('clinic_sello_mostrar', true)) && (await cfgBool('cert_pdf_sello', true)) ? (await cfgTexto('clinic_sello_path', '')) || null : null, sello_mm: await n('clinic_sello_size_mm', 25) },
-    cfg: { firma: await cfgBool('cert_pdf_firma_medico', true), sello_medico: await cfgBool('cert_pdf_sello_medico', true), qr: await cfgBool('cert_pdf_qr_verificacion', false),
+    cfg: { firma: fs.firma, sello_medico: fs.sello, qr: await cfgBool('cert_pdf_qr_verificacion', false),
       legal: (await cfgBool('cert_pdf_texto_legal', false)) ? (await cfgTexto('cert_texto_legal', '')).trim() : '', pie: (await cfgTexto('cert_texto_pie', '')).trim(),
       firma_w: await n('firma_medico_width_mm', 45), firma_h: await n('firma_medico_height_mm', 12), sello_mm: await n('sello_medico_size_mm', 22),
       sello_w: await n('sello_medico_ancho_mm', 30), sello_h: await n('sello_medico_alto_mm', 18) },

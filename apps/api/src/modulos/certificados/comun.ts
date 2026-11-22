@@ -12,7 +12,8 @@ export const err = (msg: string, st = 400, codigo = 'validacion') => new HttpErr
 export const log = (q: Quien, accion: string, desc: string, p: Peticion, ref?: number) => registrarLog(q.uid, accion, 'certificados_medicos', desc, p, { referencia: ref });
 export const TIPOS = ['escolar', 'academico', 'laboral', 'viaje', 'aptitud_fisica', 'buena_salud'] as const;
 export const DIAS_POR_VENCER = 15;
-export const idioma = (v: unknown) => (v === 'en' ? 'en' : 'es');
+/** Código de idioma del certificado: 'es', 'en' o uno creado en Plantillas → Idiomas (fr, pt, pt-br…). Lo desconocido es 'es'. */
+export const idioma = (v: unknown) => { const c = String(v ?? '').trim().toLowerCase(); return /^[a-z]{2,3}(-[a-z]{2})?$/.test(c) ? c : 'es'; };
 
 /** Estado efectivo: activo / por_vencer (≤ 15 días) / vencido / anulado, como certEstadoEfectivo(). */
 export const EFECTIVO = `CASE WHEN c.estado = 'anulado' THEN 'anulado'

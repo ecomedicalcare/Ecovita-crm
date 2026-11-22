@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { REDUCIDO } from '../formato';
+import { Bandera } from '../Bandera';
 import { Icono } from '../Icono';
 import { useScrollHint } from '../useScrollHint';
 import { crearMovimiento } from './movimiento';
@@ -13,6 +14,8 @@ export interface PestanaGoo {
   valor: string;
   etiqueta: string;
   icono?: string;
+  /** Código ISO del país: la pestaña lleva su bandera (p. ej. los idiomas de Plantillas de certificados). */
+  bandera?: string;
   color?: string;
   contador?: number | string;
   /** Punto de aviso: 'warn' (ámbar) o 'danger' (rojo). */
@@ -180,6 +183,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
                 onClick={() => elegir(p.valor)}
               >
                 {p.icono && <Icono n={p.icono} style={p.color ? { color: p.color } : undefined} />}
+                {p.bandera && <Bandera pais={p.bandera} />}
                 <span>{p.etiqueta}</span>
                 <span className={`ck-goo__n ${Number(n) > 0 ? 'has' : ''}`}>{n != null && n !== 0 ? n : ''}</span>
                 {p.aviso && <i className="ck-goo__dot" data-k={p.aviso} />}

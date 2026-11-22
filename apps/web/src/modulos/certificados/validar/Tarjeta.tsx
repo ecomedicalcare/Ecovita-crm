@@ -1,6 +1,6 @@
-import { Icono } from '@/kit';
+import { Bandera, Icono } from '@/kit';
 import { urlCrm } from '@/lib/crm';
-import { IDIOMAS, dmy, dmyHm } from '../util';
+import { dmy, dmyHm } from '../util';
 import type { ValCert } from './tipos';
 
 /** Estado, número, paciente (parcial), emisión, firma/sello, signos y nota de privacidad (la tarjeta central de validar-certificado.php). */
@@ -9,7 +9,7 @@ const EST = { activo: ['ok', 'shield-check', 'Certificado válido', 'Es auténti
 const I = ({ n }: { n: string }) => <Icono n={n} className="vc-i" />;
 
 export function Tarjeta({ c }: { c: ValCert }) {
-  const [tono, ico, t, s] = EST[c.estado] ?? EST.anulado, activo = c.estado === 'activo', idi = IDIOMAS[c.idioma];
+  const [tono, ico, t, s] = EST[c.estado] ?? EST.anulado, activo = c.estado === 'activo', idi = c.idioma_info;
   const sv = c.sv, peso = sv?.peso ? (sv.peso_unidad === 'lbs' ? Math.round(sv.peso * 2.20462 * 10) / 10 : sv.peso) : null;
   return (
     <article className="vc-card">
@@ -23,7 +23,7 @@ export function Tarjeta({ c }: { c: ValCert }) {
           </div></div>
       </div>
       <div className="vc-id"><span className="vc-num">{c.numero}</span><span className="vc-tag"><I n="file-text" /> {c.tipo}</span>
-        <span className="vc-tag vc-tag--soft">{idi.bandera} {idi.lbl}</span></div>
+        <span className="vc-tag vc-tag--soft"><Bandera pais={idi.bandera} tamano="sm" /> {idi.nombre}</span></div>
       {c.estado === 'anulado' && c.motivo_anulacion && <div className="vc-aviso vc-aviso--danger vc-in"><I n="triangle-alert" /><div><b>Motivo de la anulación:</b> {c.motivo_anulacion}</div></div>}
       <section className="vc-sec"><h2 className="vc-sec__t"><I n="user" /> Paciente</h2>
         <dl className="vc-grid"><div><dt>Nombre</dt><dd>{c.paciente.nombre}</dd></div><div><dt>{c.paciente.doc_label}</dt><dd className="vc-code">{c.paciente.doc || '—'}</dd></div></dl></section>

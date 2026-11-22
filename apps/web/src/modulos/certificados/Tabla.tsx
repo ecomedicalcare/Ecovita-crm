@@ -1,9 +1,10 @@
 import type { CertFila, PaginaCert } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono } from '@/kit';
+import { Bandera, Boton, BotonIcono, Icono } from '@/kit';
+import { infoIdioma } from './pdf/otros';
 import { urlCrm } from '@/lib/crm';
 import { descargar, menuFila, ver, type AccCert } from './menus';
 import { SelloApostilla } from './SelloApostilla';
-import { ESTADOS, IDIOMAS, TIPOS, cedulaRD, dmy, hora12, iniciales, pctVig, textoVig, DIAS_POR_VENCER } from './util';
+import { ESTADOS, TIPOS, cedulaRD, dmy, hora12, iniciales, pctVig, textoVig, DIAS_POR_VENCER } from './util';
 
 /**
  * Tabla de certificados.php con la lista del kit (.ck-filas, la de Órdenes): casilla, paciente, tipo, médico, emitido,
@@ -55,7 +56,7 @@ function Fila({ c, i, marcado, alternar, a }: { c: CertFila; i: number; marcado:
         </div>
       </div>
       <div><span className="cx-tipo" style={{ ['--k' as string]: t.color }}><Icono n={t.ico} /> {t.corto}</span>
-        {c.idioma !== 'es' && <span className="cx-idi" title={IDIOMAS[c.idioma]?.lbl}>{c.idioma.toUpperCase()}</span>}
+        {c.idioma !== 'es' && <span className="cx-idi" title={infoIdioma(c.idioma).nombre_es}><Bandera pais={infoIdioma(c.idioma).bandera} tamano="sm" /> {c.idioma.toUpperCase()}</span>}
         {!c.apto && <span className="ck-tag ck-tag--warn cx-mini">No apto</span>}
         {(c.destino || c.apostillar) && (
           <span className={`ap-chip${c.apostillar && !c.apostillado ? ' ap-chip--pend' : ''}`}

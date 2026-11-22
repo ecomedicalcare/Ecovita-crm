@@ -75,3 +75,35 @@ button.cxp-chip { cursor: pointer; transition: background .15s, transform .15s; 
 [data-theme="dark"] .cxp-idi { color: #7dd3fc; }
 .cxp-prev, .cxp-ed__ta { scrollbar-width: none; } .cxp-prev::-webkit-scrollbar, .cxp-ed__ta::-webkit-scrollbar { display: none; }
 .cxp-ed__tools button:focus-visible, button.cxp-chip:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+
+/* ── Idiomas (Carlos, 22-nov-2026): pestañas más pequeñas, con bandera y separadas de las tarjetas; agregar idiomas ── */
+.cxp-idibar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; margin: 1.4rem 0 1.25rem; }
+.cxp-idibar .cxp-tabs { flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 4px; border-radius: 18px; }
+.cxp-tabs .ck-goo__tab { flex: 0 0 auto; padding: .45rem .95rem; font-size: .8rem; gap: .45rem; }
+.cxp-tabs .ck-goo__tab .ck-bandera { height: .95em; }
+.cxp-idibar__acc { display: flex; flex-wrap: wrap; gap: .4rem; }
+.cxp-idinota { display: flex; align-items: center; gap: .5rem; margin: -.4rem 0 1.1rem; font-size: .78rem; color: var(--ck-muted); }
+
+/* Modal «Agregar idioma» */
+.cxi { display: flex; flex-direction: column; gap: 1.1rem; }
+.cxi__t { display: flex; align-items: center; gap: .4rem; margin: 0 0 .6rem; font-size: .72rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #0284c7; }
+[data-theme="dark"] .cxi__t { color: #38bdf8; }
+.cxi__sug { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr)); gap: .5rem; }
+.cxi__op { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .75rem .5rem; border: 1.5px solid var(--ck-line); border-radius: 14px;
+  background: var(--ck-card); color: var(--ck-text); font: inherit; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.cxi__op b { font-size: .86rem; } .cxi__op small { font-size: .72rem; color: var(--ck-muted); }
+.cxi__op.is-on { border-color: #0284c7; background: color-mix(in srgb, #0284c7 9%, var(--ck-card)); }
+.cxi__op:focus-visible { outline: 2px solid #0284c7; outline-offset: 2px; }
+@media (hover: hover) { .cxi__op:not(.is-on):hover { border-color: color-mix(in srgb, #0284c7 50%, var(--ck-line)); transform: translateY(-1px); } }
+.cxi__campos { display: grid; grid-template-columns: 6rem repeat(3, minmax(0, 1fr)); gap: .6rem; }
+@media (max-width: 720px) { .cxi__campos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cxi__sep { flex: 1; }
+.cxi__tabs { margin-bottom: .8rem; }
+.cxi__tabs .ck-goo__tab { padding: .45rem .8rem; font-size: .78rem; }
+.cxi__filas { display: flex; flex-direction: column; gap: .5rem; max-height: 46vh; overflow: auto; padding-right: .2rem; scrollbar-width: thin; }
+.cxi__fila { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: .3rem .8rem; align-items: center; }
+.cxi__fila.is-largo { align-items: start; }
+.cxi__fila label { display: flex; flex-direction: column; min-width: 0; }
+.cxi__fila label b { font-size: .8rem; font-weight: 600; color: var(--ck-text); }
+.cxi__fila label small { font-size: .7rem; color: var(--ck-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) { .cxi__fila { grid-template-columns: minmax(0, 1fr); } }

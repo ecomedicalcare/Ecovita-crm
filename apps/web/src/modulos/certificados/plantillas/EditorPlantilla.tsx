@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { IdiomaCert, TipoCert } from '@ecovita/shared';
-import { Boton, Icono, Modal, toast } from '@/kit';
+import { Bandera, Boton, Icono, Modal, toast } from '@/kit';
+import { encabezadoOtro, esFijo, infoIdioma, pieOtro } from '../pdf/otros';
 import { enviar } from '../api';
 import { TIPOS } from '../util';
 import { MARCADORES, htmlSeguro } from './util';
@@ -22,7 +23,7 @@ export function EditorPlantilla({ p, onCerrar, onGuardado }: { p: PedidoPla | nu
   };
   const traducir = async () => {
     if (!p) return; setTrad(true);
-    try { setT((await enviar<{ traducido: string }>('traducir', { texto: p.textoEs, idioma_origen: 'es', idioma_destino: 'en' })).traducido); }
+    try { setT((await enviar<{ traducido: string }>('traducir', { texto: p.textoEs, idioma_origen: 'es', idioma_destino: p.idioma })).traducido); }
     catch (e) { toast('error', `No se pudo traducir: ${(e as Error).message}`); } finally { setTrad(false); }
   };
   const guardar = async () => {
@@ -33,7 +34,7 @@ export function EditorPlantilla({ p, onCerrar, onGuardado }: { p: PedidoPla | nu
     catch (e) { toast('error', (e as Error).message || 'Error al guardar'); } finally { setOk(false); }
   };
   return (
-    <Modal abierto={!!p} onCerrar={onCerrar} titulo={<>Plantilla: {tipo?.corto} <small className="cxp-idi">{p?.idioma === 'en' ? 'English' : 'Español'}</small></>} icono={tipo?.ico} acento={tipo?.color} tamano="lg"
+    <Modal abierto={!!p} onCerrar={onCerrar} titulo={<>Plantilla: {tipo?.corto} {p && <small className="cxp-idi"><Bandera pais={infoIdioma(p.idioma).bandera} tamano="sm" /> {infoIdioma(p.idioma).nombre}</small>}</>} icono={tipo?.ico} acento={tipo?.color} tamano="lg"
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ok} onClick={() => void guardar()}>Guardar plantilla</Boton></>}>
       <div className="cxp-ed">
         <Zonas />
@@ -65,13 +66,15 @@ export function Zonas({ ejemplo }: { ejemplo?: boolean }) {
 
 /** Vista previa completa (previewCompleto) con encabezado y pie de ejemplo en el idioma. */
 export function VistaPrevia({ v, onCerrar }: { v: { tipo: TipoCert; idioma: IdiomaCert; texto: string } | null; onCerrar: () => void }) {
-  const en = v?.idioma === 'en';
-  const enc = en ? 'I, Dr. [Médico], General Practitioner, holder of identification No. [cédula], medical license (exequátur) No. [exequátur], CMD [CMD], hereby certify that Mr./Ms. [Paciente], [XX] years of age, holder of identification No. [cédula paciente].'
+  const en = v?.idioma === 'en', otro = !!v && !esFijo(v.idioma), hoy = new Date();
+  const enc = otro ? encabezadoOtro(v.idioma, { nombre: '[Médico]', sexo: 'F', especialidad: 'Médico general', cedula: '[cédula]', exequatur: '[exequátur]', cmd: '[CMD]' },
+    { nombre: '[Paciente]', edad: 30 }, { valor: '[cédula paciente]', cedula: true }, (x) => String(x), true).replace(/<\/?strong>/g, '')
+    : en ? 'I, Dr. [Médico], General Practitioner, holder of identification No. [cédula], medical license (exequátur) No. [exequátur], CMD [CMD], hereby certify that Mr./Ms. [Paciente], [XX] years of age, holder of identification No. [cédula paciente].'
     : 'Yo Dra. [Médico], médico general, portadora de la cédula [cédula], número de exequátur [exequátur], CMD [CMD], a través de la presente certificación, hago constar que el señor/a [Paciente], de [XX] años de edad, portador/a de la cédula número [cédula paciente].';
-  const pie = en ? "This medical certificate is issued at the interested party's request, on [Month] [DD], [AAAA], in Santo Domingo, National District, Dominican Republic."
+  const pie = otro ? pieOtro(v.idioma, hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate()) : en ? "This medical certificate is issued at the interested party's request, on [Month] [DD], [AAAA], in Santo Domingo, National District, Dominican Republic."
     : 'Este certificado médico se expide por la parte interesada, el día [DD] de [mes] del año [AAAA].';
   return (
-    <Modal abierto={!!v} onCerrar={onCerrar} titulo={<>Vista previa — Certificado {v ? TIPOS[v.tipo].corto : ''}{en && <small className="cxp-idi">English</small>}</>} icono="eye" acento="#0284c7" tamano="lg"
+    <Modal abierto={!!v} onCerrar={onCerrar} titulo={<>Vista previa — Certificado {v ? TIPOS[v.tipo].corto : ''}{v && v.idioma !== 'es' && <small className="cxp-idi"><Bandera pais={infoIdioma(v.idioma).bandera} tamano="sm" /> {infoIdioma(v.idioma).nombre}</small>}</>} icono="eye" acento="#0284c7" tamano="lg"
       pie={<Boton variante="primary" onClick={onCerrar}>Cerrar</Boton>}>
       <div className="cxp-pv">
         <div className="cxp-pv__z cxp-pv__z--auto"><span><Icono n="bot" /> Encabezado automático</span>{enc}</div>

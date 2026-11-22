@@ -1,5 +1,6 @@
 import { sel, uno } from '@/lib/pg';
-import { cfgTexto } from '../acceso/config';
+import { traducirLote } from './google';
+import { idiomaExiste } from './idiomas';
 import type { Peticion } from '../acceso/registro';
 import { DESDE, DIAS_POR_VENCER, JOIN_MED, TIPOS, err, exigir, filtros, idioma, log, puede, type Quien } from './comun';
 
@@ -61,7 +62,8 @@ export async function guardarPlantilla(q: Quien, i: Record<string, unknown>, p: 
   if (!TIPOS.includes(tipo as (typeof TIPOS)[number])) throw err('Tipo de certificado inválido.');
   if (!contenido) throw err('El contenido de la plantilla no puede estar vacío.');
   if (contenido.length > 5000) throw err('El contenido supera el límite de 5000 caracteres.');
-  const nombre = `${NOMBRES[tipo]}${idi === 'en' ? ' (English)' : ''}`;
+  const nombre = `${NOMBRES[tipo]}${idi === 'es' ? '' : ` (${idi})`}`;
+  if (!(await idiomaExiste(idi))) throw err('Ese idioma no existe. Créalo primero en Plantillas → Idiomas.');
   const ex = await uno<{ id: number }>(`SELECT id::int FROM documentos.certificado_plantillas WHERE tipo_certificado = :t AND coalesce(idioma, 'es') = :i AND coalesce(activo, true) AND deleted_at IS NULL ORDER BY id DESC LIMIT 1`, { t: tipo, i: idi });
   if (ex) await sel(`UPDATE documentos.certificado_plantillas SET contenido_base = :c, nombre = :n, activo = true, actualizado_en = now() WHERE id = :id RETURNING id`, { c: contenido, n: nombre, id: ex.id });
   else await sel(`INSERT INTO documentos.certificado_plantillas (tipo_certificado, idioma, nombre, contenido_base, activo, creado_en, actualizado_en) VALUES (:t, :i, :n, :c, true, now(), now()) RETURNING id`, { t: tipo, i: idi, n: nombre, c: contenido });
@@ -83,14 +85,7 @@ export async function traducir(q: Quien, i: Record<string, unknown>) {
   if (!texto) throw err('No hay texto para traducir.');
   if (o === d) throw err('El idioma de origen y destino son el mismo.');
   if (texto.length > 5000) throw err('El texto supera el límite de 5000 caracteres.');
-  const key = (await cfgTexto('google_translate_api_key', '')).trim();
-  if (!key) throw err('No hay una API key de Google Translate configurada. Ve a Configuración → Certificados para agregarla.');
-  try {
-    const r = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(key)}`, { method: 'POST', signal: AbortSignal.timeout(15_000),
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: texto, source: o, target: d, format: 'text' }) });
-    const j = (await r.json().catch(() => ({}))) as { data?: { translations?: { translatedText?: string }[] } };
-    const t = j.data?.translations?.[0]?.translatedText;
-    if (!r.ok || !t) throw new Error('sin traducción');
-    return { ok: true, msg: 'Traducción generada — revísala antes de guardar.', traducido: t };
-  } catch { throw err('No se pudo traducir el texto (falló la llamada a Google Translate). Puedes escribirlo manualmente.', 502, 'traduccion'); }
+  const [t] = await traducirLote([texto], o, d);
+  if (!t) throw err('No se pudo traducir el texto (falló la llamada a Google Translate). Puedes escribirlo manualmente.', 502, 'traduccion');
+  return { ok: true, msg: 'Traducción generada — revísala antes de guardar.', traducido: t };
 }

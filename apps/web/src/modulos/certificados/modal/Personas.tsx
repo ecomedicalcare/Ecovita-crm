@@ -11,8 +11,8 @@ const SIN = () => <div className="sw3-ac-vacio">Sin resultados</div>;
 export function Medico({ med, poner }: { med: MedicoCert | null; poner: (m: MedicoCert) => void }) {
   const [t, setT] = useState(med ? `${med.nombre} ${med.apellido}` : '');
   return (
-    <div className="sw3-section">
-      <div className="sw3-legend"><Icono n="stethoscope" /> Médico Emisor</div>
+    <div className="sw3-campo">
+      <span className="sw3-sublbl"><Icono n="stethoscope" /> Médico emisor</span>
       <div className="sw3-buscar"><Icono n="search" />
         <Autocompletar<MedicoCert> texto={t} onTexto={setT} buscar={buscarMedicos} placeholder="Buscar médico por nombre o exequátur..." aria-label="Médico emisor"
           vacio={SIN}
@@ -20,7 +20,7 @@ export function Medico({ med, poner }: { med: MedicoCert | null; poner: (m: Medi
             <small>{m.especialidad}{m.exequatur ? ` · Exq: ${m.exequatur}` : ''}{m.cmd ? ` · CMD: ${m.cmd}` : ''}</small></div>}
           elegir={(m) => { setT(`${m.nombre} ${m.apellido}`); poner(m); }} />
       </div>
-      {med && <div className="sw3-medinfo"><strong>{`${dr(med.sexo)} ${med.nombre} ${med.apellido}`}</strong><span>{med.especialidad}</span></div>}
+      {med && <div className="sw3-medinfo"><strong>{`${dr(med.sexo)} ${med.nombre} ${med.apellido}`}</strong>{med.especialidad && <span>{med.especialidad}</span>}</div>}
     </div>
   );
 }
@@ -30,9 +30,9 @@ export function Paciente({ pac, editable, poner }: { pac: PacienteCert | null; e
   const elegir = async (id: number) => { const p = await traerPaciente(id).catch(() => null); if (p) { poner(p); setT(`${p.nombre}${p.apellido ? ` ${p.apellido}` : ''}`); } };
   const doc = pac?.cedula ? `Cédula: ${cedulaRD(pac.cedula)}` : pac?.pasaporte ? `Pasaporte: ${pac.pasaporte}` : 'Doc.: —';
   return (
-    <>
-      {editable && <div className="sw3-section">
-        <div className="sw3-legend"><Icono n="hospital" /> Paciente</div>
+    <div className="sw3-campo">
+      {editable && <>
+        <span className="sw3-sublbl"><Icono n="user-round" /> Paciente</span>
         <div className="sw3-buscar"><Icono n="search" />
           <Autocompletar<PacienteCert> texto={t} onTexto={setT} buscar={buscarPacientes} espera={300} placeholder="Escribir nombre o cédula..." aria-label="Paciente"
             vacio={SIN}
@@ -40,13 +40,13 @@ export function Paciente({ pac, editable, poner }: { pac: PacienteCert | null; e
               <small>{p.cedula || p.pasaporte || '—'} · {p.edad ?? '—'} años · {p.sexo === 'M' ? '♂' : '♀'}</small></div>}
             elegir={(p) => void elegir(p.id)} />
         </div>
-      </div>}
+      </>}
+      {!editable && <span className="sw3-sublbl"><Icono n="user-round" /> Paciente</span>}
       {pac && <div className="sw3-pacinfo">
-        <div><span>Paciente</span><strong>{`${pac.nombre}${pac.apellido ? ` ${pac.apellido}` : ''}`}</strong></div>
-        <div><span>Cédula</span>{doc}</div>
-        <div><span>Edad / Sexo</span>{pac.edad ?? '—'} años / {(pac.sexo || 'M') === 'M' ? '♂ Masculino' : '♀ Femenino'}</div>
+        <strong>{`${pac.nombre}${pac.apellido ? ` ${pac.apellido}` : ''}`}</strong>
+        <span>{doc}</span><span>{pac.edad ?? '—'} años · {(pac.sexo || 'M') === 'M' ? '♂ Masculino' : '♀ Femenino'}</span>
       </div>}
-    </>
+    </div>
   );
 }
 export const cargarPaciente = traerPaciente;

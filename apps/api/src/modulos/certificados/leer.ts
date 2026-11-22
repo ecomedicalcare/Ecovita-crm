@@ -1,6 +1,7 @@
 import type { CertFila, OpcionesCert, PaginaCert, PulsoCert } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
+import { listarIdiomas } from './idiomas';
 import { DESDE, DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, JOIN_MED, SQL_MED, filtros, fmtCedula, idioma, puede, titulo, type Quien } from './comun';
 
 /** Lecturas de la lista de Certificados (certificados.php · modo lista, pulso y datos del formulario). */
@@ -64,16 +65,17 @@ const MED = `m.id::int, m.nombre, coalesce(m.apellido, '') AS apellido, coalesce
 export const DESDE_MED = `FROM clinico.medicos m LEFT JOIN clinico.especialidades e ON e.id = m.especialidad_id`;
 
 export async function opciones(q: Quien): Promise<OpcionesCert> {
-  const plantillas: OpcionesCert['plantillas'] = { es: {}, en: {} };
+  const idiomas = await listarIdiomas();
+  const plantillas: OpcionesCert['plantillas'] = Object.fromEntries(idiomas.map((x) => [x.codigo, {}]));
   for (const r of await sel<{ t: string; i: string; c: string }>(`SELECT tipo_certificado AS t, coalesce(idioma, 'es') AS i, contenido_base AS c FROM documentos.certificado_plantillas
       WHERE coalesce(activo, true) AND deleted_at IS NULL ORDER BY id DESC`)) {
-    const i = idioma(r.i) as 'es' | 'en';
-    if (!(r.t in plantillas[i])) (plantillas[i] as Record<string, string>)[r.t] = r.c;
+    const i = idioma(r.i), d = plantillas[i];
+    if (d && !(r.t in d)) (d as Record<string, string>)[r.t] = r.c;
   }
   return {
     perm: { crear: puede(q, 'puede_crear_certificados'), editar: puede(q, 'puede_editar_certificados'), anular: puede(q, 'puede_anular_certificados'),
       eliminar: puede(q, 'puede_eliminar_certificados'), papelera: puede(q, 'puede_ver_papelera_certificados') || puede(q, 'puede_ver_papelera') },
-    vigDefecto: await cfgNum('cert_vigencia_default_dias', 90, 1, 3650), diasPorVencer: DIAS_POR_VENCER, plantillas,
+    vigDefecto: await cfgNum('cert_vigencia_default_dias', 90, 1, 3650), diasPorVencer: DIAS_POR_VENCER, plantillas, idiomas,
     empresas: await sel(`SELECT id::int, coalesce(nullif(nombre_comercial, ''), nombre) AS nombre FROM ocupacional.empresas WHERE activo AND deleted_at IS NULL ORDER BY nombre`),
     medicos: await sel(`SELECT id::int, nombre, coalesce(apellido, '') AS apellido, sexo FROM clinico.medicos WHERE activo AND deleted_at IS NULL ORDER BY apellido, nombre`),
     medicoPropio: (await uno(`SELECT ${MED} ${DESDE_MED} WHERE m.usuario_id = :u AND m.activo AND m.deleted_at IS NULL LIMIT 1`, { u: q.uid })) as OpcionesCert['medicoPropio'] ?? null,

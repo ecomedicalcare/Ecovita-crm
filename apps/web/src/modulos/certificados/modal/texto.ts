@@ -1,6 +1,7 @@
 import type { IdiomaCert, MedicoCert, OpcionesCert, PacienteCert, TipoCert } from '@ecovita/shared';
 import { INCAPACIDAD_EN, INCAPACIDAD_ES, PLANTILLA_EN, PLANTILLA_ES } from '../plantillas';
 import { cedulaRD } from '../util';
+import { encabezadoOtro, esFijo, frase, pieOtro } from '../pdf/otros';
 
 /**
  * Texto del modal de 3 zonas (certificados-funciones.js, sin cambiar la redacción): _getPlantilla, _cuerpoParaTipo,
@@ -22,7 +23,7 @@ export function clasificacionEdad(edad: unknown, sexo: string | null | undefined
 /** Plantilla del tipo: la de Configuraciones (> 10 letras) o la fija, con género y datos del paciente resueltos. */
 export function plantilla(tipo: TipoCert, s: 'a' | 'o', idioma: IdiomaCert, bd: OpcionesCert['plantillas'], pac: Pac) {
   const deBd = bd[idioma]?.[tipo];
-  const base = deBd && deBd.trim().length > 10 ? deBd : (idioma === 'en' ? PLANTILLA_EN : PLANTILLA_ES)[tipo] ?? '';
+  const base = deBd && deBd.trim().length > 10 ? deBd : (idioma === 'es' ? PLANTILLA_ES : PLANTILLA_EN)[tipo] ?? '';
   const nombre = `${pac?.nombre ?? ''} ${pac?.apellido ?? ''}`.trim();
   return base.replace(/§S§/g, s).replace(/\[N\]/g, s).replace(/\[NOMBRE\]/g, nombre || '[NOMBRE]').replace(/\[ARTÍCULO\]/g, s === 'a' ? 'la' : 'el')
     .replace(/\[TRATAMIENTO\]/g, clasificacionEdad(pac?.edad, pac?.sexo)).replace(/apto\/a/g, `apt${s}`).replace(/apta\/o/g, `apt${s}`)
@@ -30,7 +31,7 @@ export function plantilla(tipo: TipoCert, s: 'a' | 'o', idioma: IdiomaCert, bd: 
 }
 /** Laboral con «incapacidad / reposo» usa su cuerpo propio. */
 export function cuerpoParaTipo(tipo: TipoCert, s: 'a' | 'o', idioma: IdiomaCert, incap: boolean, bd: OpcionesCert['plantillas'], pac: Pac) {
-  if (tipo === 'laboral' && incap) return idioma === 'en' ? INCAPACIDAD_EN : INCAPACIDAD_ES.replace(/§S§/g, s);
+  if (tipo === 'laboral' && incap) return idioma === 'es' ? INCAPACIDAD_ES.replace(/§S§/g, s) : idioma === 'en' ? INCAPACIDAD_EN : frase('incapacidad', idioma);
   return plantilla(tipo, s, idioma, bd, pac);
 }
 
@@ -39,6 +40,7 @@ export function encabezado(m: Med, p: Pac, tipo: TipoCert, idioma: IdiomaCert) {
   const medNombre = `${med.nombre || '[MÉDICO]'}${med.apellido ? ` ${med.apellido}` : ''}`;
   const pacNombre = `${pac.nombre || '[PACIENTE]'}${pac.apellido ? ` ${pac.apellido}` : ''}`;
   const edad = parseInt(String(pac.edad ?? ''), 10) || 0, B = (x: unknown) => `<strong>${esc(x)}</strong>`;
+  if (!esFijo(idioma)) return encabezadoOtro(idioma, med, pac, { valor: pac.cedula ? cedulaRD(pac.cedula) : pac.pasaporte || '', cedula: !!pac.cedula }, esc, false);
   if (idioma === 'en') {
     const f = (pac.sexo || 'M') === 'F';
     const trat = edad > 0 && edad <= 5 ? 'the infant' : edad >= 6 && edad <= 11 ? 'the child' : edad >= 12 && edad <= 18 ? 'the adolescent' : f ? 'Ms.' : 'Mr.';
@@ -73,6 +75,7 @@ const MES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 
 const MES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export function pie(idioma: IdiomaCert) {
   const h = new Date();
+  if (!esFijo(idioma)) return pieOtro(idioma, h.getFullYear(), h.getMonth() + 1, h.getDate());
   return idioma === 'en'
     ? `This medical certificate is issued at the interested party's request, on ${MES_EN[h.getMonth()]} ${h.getDate()}, ${h.getFullYear()}, in Santo Domingo, National District, Dominican Republic.`
     : `Este certificado médico se expide por la parte interesada, el día ${String(h.getDate()).padStart(2, '0')} de ${MES_ES[h.getMonth()]} del año ${h.getFullYear()}.`;

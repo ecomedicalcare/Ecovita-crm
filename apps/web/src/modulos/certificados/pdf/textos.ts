@@ -1,5 +1,6 @@
 import type { IdiomaCert, PdfCert } from '@ecovita/shared';
 import { ESPECIALIDAD_EN, ETIQUETAS, NACIONALIDAD_EN } from './diccionario';
+import { encabezadoOtro, esFijo, especialidadOtro, etiquetaOtro, pieOtro } from './otros';
 
 /**
  * Textos del PDF (certificados-pdf.php + includes/certificados-helpers.php): encabezado auto-generado (médico + paciente),
@@ -7,7 +8,7 @@ import { ESPECIALIDAD_EN, ETIQUETAS, NACIONALIDAD_EN } from './diccionario';
  * sin cambiar una coma; 'en' usa encabezadoCertEN() / pieCertEN().
  */
 export const h = (v: unknown) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-export const etq = (k: string, i: IdiomaCert) => ETIQUETAS[k]?.[i] ?? ETIQUETAS[k]?.es ?? k;
+export const etq = (k: string, i: IdiomaCert) => (esFijo(i) ? ETIQUETAS[k]?.[i as 'es' | 'en'] ?? ETIQUETAS[k]?.es ?? k : etiquetaOtro(k, i));
 /** Sin emojis (mPDF no trae fuente de emoji: salía «□»). */
 export const sinEmoji = (s: string) => s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim();
 export const cedulaRD = (doc: string) => { const d = doc.replace(/\D/g, ''); return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 10)}-${d.slice(10)}` : doc; };
@@ -20,7 +21,7 @@ export const tratamiento = (sexo: string | null, edad: number) => {
 };
 export const articulo = (sexo: string | null) => (sexo === 'F' ? 'la' : 'el');
 export const nacionalidadEn = (n: string) => NACIONALIDAD_EN[n.trim().toLowerCase()] ?? n;
-export const especialidad = (t: string, i: IdiomaCert) => (i !== 'en' || !t.trim() ? t : ESPECIALIDAD_EN[t.trim().toLowerCase()] ?? t);
+export const especialidad = (t: string, i: IdiomaCert) => (!t.trim() || i === 'es' ? t : i === 'en' ? ESPECIALIDAD_EN[t.trim().toLowerCase()] ?? t : especialidadOtro(t, i));
 const MESES_ES = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MESES_EN = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const dos = (n: number) => String(n).padStart(2, '0');
@@ -56,6 +57,9 @@ export function textoCertificado(c: PdfCert): { html: string; tablaPac: boolean;
     enc += `${tratamiento(p.sexo, edad)} <strong>${h(nombre)}</strong>${p.edad ? `, de ${p.edad} años de edad` : ''}${nac ? `, de Nacionalidad <strong>${h(nac)}</strong>` : ''}`
       + (docValor ? `, ${port} de ${docLbl} <strong>${h(docValor)}</strong>, ${fue} médicamente en esta consulta.` : `, ${fue} médicamente en esta consulta.`);
     pie = `Este certificado médico se expide por la parte interesada, el día ${dos(e.d)} de ${MESES_ES[e.m]} del año ${e.a}. Santo Domingo, Distrito Nacional, Rep Dom.`;
+  } else if (!esFijo(i)) { // idioma creado por el usuario: misma estructura que el inglés, con sus textos
+    enc = `${encabezadoOtro(i, m, p, { valor: docValor, cedula: !!p.cedula }, h, true)} `;
+    pie = pieOtro(i, e.a, e.m, e.d);
   } else {
     const esp = especialidad(m.especialidad, 'en'), sub = especialidad(m.subespecialidad, 'en');
     enc = `I, Dr. <strong>${h(medNombre)}</strong>${esp ? `, ${h(esp)}` : ''}${sub ? ` and ${h(sub)}` : ''}${m.cedula ? `, holder of identification No. <strong>${h(m.cedula)}</strong>` : ''}`
@@ -84,7 +88,7 @@ export function textoCertificado(c: PdfCert): { html: string; tablaPac: boolean;
 /** Cuerpo de respaldo (certificados viejos sin texto guardado), igual al CRM. */
 function respaldo(c: PdfCert) {
   const l = c.paciente.sexo === 'F' ? 'a' : 'o';
-  if (c.idioma === 'en') return ({
+  if (c.idioma !== 'es') return ({
     escolar: 'is in suitable condition to return to school and academic activities.',
     laboral: `requires medical leave from ${mdy(c.fecha_inicio)} to ${mdy(c.fecha_fin)} due to ${c.diagnostico || 'a medical diagnosis'}.`,
     academico: 'is in suitable condition to return to university academic and professional training activities, with no medical restrictions or physical or mental impairments limiting full development.',

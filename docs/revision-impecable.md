@@ -98,3 +98,9 @@ MÉDICOS») pasa por debajo de los botones de la barra; propuesta: recortarla co
   despegada del borde inferior del sidebar (10 px) y del borde derecho del header (8 px); la corriente de fondo en modo
   claro más tenue (en oscuro queda igual). Colores de la corriente (paleta «Cielo»): azul cielo rgba(125,185,250),
   aguamarina rgba(0,170,180), azul lavanda rgba(170,200,255) y una banda diagonal azul rgba(90,160,255).
+
+### Certificados · modal, idiomas y firma/sello (22-nov-2026, pedido directo de Carlos)
+- Modal de emisión compactado (dos columnas donde cabe), idioma con bandera SVG, país de destino con autocompletar y bandera,
+  miniatura de apostilla solo al marcarla, contraste del hover de vigencia en oscuro, opciones con interruptores del kit.
+- Plantillas: pestañas de idioma más pequeñas, con bandera y separadas; «Agregar idioma» con traducción completa del PDF.
+- Detalle: firma y sello del médico se apagan o encienden por certificado sin editarlo.
