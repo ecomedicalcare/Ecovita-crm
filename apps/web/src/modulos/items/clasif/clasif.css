@@ -1,0 +1,22 @@
+/* ── Clasificación y numeración (Configuraciones › Ítems del CRM) ── */
+.it-cl__intro { margin: 0; } .it-cl__barra { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; }
+.it-cl__caja { display: grid; gap: .4rem; padding: .8rem .9rem; border-radius: 14px; background: var(--ck-soft); } .it-cl__caja p { margin: 0; }
+.it-cl__caja > b { display: flex; align-items: center; gap: .4rem; }
+.it-cl__rep { margin: 0; padding-left: 1.1rem; font-size: .85rem; }
+.it-cl__form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .7rem; }
+.it-cl__form .ck-input, .it-cl__form .ck-select { flex: 1 1 11rem; min-width: 0; } .it-cl__form .it-cl__mod { flex: 0 1 9rem; }
+.it-salud { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .45rem; }
+.it-salud li { display: flex; align-items: center; gap: .5rem; padding: .55rem .7rem; border-radius: 12px; border: 1px solid var(--ck-line); font-size: .84rem; }
+.it-salud li span { flex: 1; } .it-salud li.is-ok { color: var(--ck-muted); } .it-salud li.is-ok .crm-ico { color: #059669; }
+.it-salud li.is-aviso { border-color: color-mix(in srgb, #d97706 45%, var(--ck-line)); } .it-salud li.is-aviso .crm-ico { color: #d97706; }
+.it-arbol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.it-arbol__cat { --k: #7c3aed; border: 1px solid var(--ck-line); border-left: 3px solid var(--k); border-radius: 14px; padding: .5rem .6rem; } .it-arbol__cat.is-producto { --k: #d97706; }
+.it-arbol__cat.is-off, .it-arbol__subs li.is-off, .it-unis li.is-off { opacity: .55; }
+.it-arbol__fila { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; } .it-arbol__fila > .crm-ico { color: var(--k); }
+.it-arbol__acc { display: inline-flex; gap: .1rem; margin-left: auto; flex-wrap: wrap; }
+.it-arbol__subs { list-style: none; margin: .35rem 0 0; padding: 0 0 0 1.1rem; display: grid; gap: .2rem; }
+.it-arbol__subs li, .it-unis li { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; font-size: .86rem; padding: .15rem 0; }
+.it-arbol__subs li .crm-ico { width: 14px; height: 14px; color: var(--ck-muted); }
+.it-unis { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.it-unis li { padding: .5rem .7rem; border: 1px solid var(--ck-line); border-radius: 12px; } .it-unis li > span:not(.it-arbol__acc) { flex: 1; min-width: 0; }
+.it-prefs { border: 0; margin: 0; padding: 0; min-width: 0; } .it-prefs h4 { margin: .4rem 0 0; font-size: .86rem; }

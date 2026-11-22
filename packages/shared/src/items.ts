@@ -44,7 +44,7 @@ export interface PrefsItems {
   nuevo: { tipo_item: TipoItem; itbis_pct: number; duracion_minutos: number; categoria_id: number; unidad_id: number };
 }
 export interface OpcionesItems {
-  perm: { crear: boolean; editar: boolean };
+  perm: { crear: boolean; editar: boolean; cfg: boolean };
   categorias: CategoriaItem[]; subcategorias: SubcategoriaItem[]; unidades: UnidadItem[];
   cuentas: { id: number; codigo: string; nombre: string }[]; prefs: PrefsItems; siguiente: number;
 }

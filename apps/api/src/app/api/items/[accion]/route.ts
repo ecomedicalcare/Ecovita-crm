@@ -5,6 +5,9 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 import { itemDet, listarItems, opcionesItems, pulsoItems } from '@/modulos/items/leer';
 import { estatusItems, guardarItem } from '@/modulos/items/guardar';
 import { eliminarItems, purgarItems, restaurarItems } from '@/modulos/items/papelera';
+import { clasificarItems, renumerarItems, reordenarCodigo, saludCatalogo } from '@/modulos/items/orden';
+import { alternarClasif, eliminarCategoria, eliminarSubcategoria, eliminarUnidad, guardarCategoria, guardarPrefs, guardarSubcategoria, guardarUnidad,
+  moverSubcategoria, reordenarCategorias } from '@/modulos/items/clasificacion';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -23,7 +26,7 @@ export const GET = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) =>
   const sp = new URL(req.url).searchParams, q = { uid: ctx.usuarioId, claims: ctx.claims }, f = filtrosDe(sp), page = Number(sp.get('page')) || 1;
   const r: Record<string, () => Promise<unknown>> = {
     opciones: () => opcionesItems(q), pulso: () => pulsoItems(), listar: () => listarItems(f, page), papelera: () => listarItems({ ...f, per: 48 }, page, true),
-    item: () => itemDet(Number(sp.get('id')) || 0),
+    item: () => itemDet(Number(sp.get('id')) || 0), salud: () => saludCatalogo(),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
@@ -35,6 +38,10 @@ export const POST = conAuth<P>('puede_ver_items', async (req, ctx, { accion }) =
   const w: Record<string, () => Promise<unknown>> = {
     guardar: () => guardarItem(q, i, p), estatus: () => estatusItems(q, i, p), eliminar: () => eliminarItems(q, i, p), restaurar: () => restaurarItems(q, i, p),
     purgar: () => purgarItems(q, i, p), vaciar_papelera: () => purgarItems(q, i, p, true),
+    reordenar_codigo: () => reordenarCodigo(q, i, p), clasificar: () => clasificarItems(q, i, p), renumerar: () => renumerarItems(q, p),
+    guardar_categoria: () => guardarCategoria(q, i, p), eliminar_categoria: () => eliminarCategoria(q, i, p), reordenar_categorias: () => reordenarCategorias(q, i, p),
+    guardar_subcategoria: () => guardarSubcategoria(q, i, p), mover_subcategoria: () => moverSubcategoria(q, i, p), eliminar_subcategoria: () => eliminarSubcategoria(q, i, p),
+    guardar_unidad: () => guardarUnidad(q, i, p), eliminar_unidad: () => eliminarUnidad(q, i, p), alternar: () => alternarClasif(q, i, p), guardar_prefs: () => guardarPrefs(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

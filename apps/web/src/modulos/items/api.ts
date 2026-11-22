@@ -25,6 +25,6 @@ export async function enviar<T = { msg: string }>(accion: string, datos: Record<
   refrescar();
   return r;
 }
-export const refrescar = () => { for (const k of ['listar', 'pulso', 'opciones', 'papelera', 'item']) invalidar(`${B}${k}`); };
+export const refrescar = () => { for (const k of ['listar', 'pulso', 'opciones', 'papelera', 'item', 'salud']) invalidar(`${B}${k}`); };
 /** Imagen del ítem: incrustada (Ecognia) o del CRM mientras convivan. */
 export const imgDe = (src: string | null) => (!src ? null : src.startsWith('data:') ? src : urlCrm(src));

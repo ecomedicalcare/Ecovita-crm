@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FILTROS_ITEM0, ORDENES_ITEM, VISTAS_ITEM, type FiltrosItem, type ItemCat, type VistaItem } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, confirmar, nf, toast } from '@/kit';
@@ -10,7 +10,13 @@ import { PanelItem } from './PanelItem';
 import { PulsoItemsCard } from './Pulso';
 import { TablaItems, type AccionesItem } from './TablaItems';
 import { err } from './util';
+import { DockCategorias } from './arrastre/Dock';
+import { ModalCodigo } from './arrastre/ModalCodigo';
+import { useArrastre } from './arrastre/useArrastre';
+import { ModalClasif } from './clasif/ModalClasif';
 import './items.css';
+import './arrastre/arrastre.css';
+import './clasif/clasif.css';
 
 /**
  * Ítems · catálogo de servicios y productos (item.php del CRM, ficha en docs/modulos/item.md): pulso, pestañas con contador,
@@ -33,6 +39,7 @@ export default function PaginaItems() {
   const [modo, setModo] = useState<'tabla' | 'mosaico'>(() => (leer('itemModoVista') === 'mosaico' ? 'mosaico' : 'tabla'));
   useEffect(() => { if (op && !leer('itemModoVista')) setModo(op.prefs.vista); }, [op]);
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]), [pap, setPap] = useState(false), [, setTick] = useState(0);
+  const [cod, setCod] = useState<ItemCat | null>(null), [clasif, setClasif] = useState(false), contRef = useRef<HTMLDivElement>(null);
   const urlSet = useCallback((c: Record<string, string | number | null>) => setSp((s) => {
     const x = new URLSearchParams(s);
     for (const [k, val] of Object.entries(c)) { if (val === null || val === '' || val === 0) x.delete(k); else x.set(k, String(val)); }
@@ -52,6 +59,7 @@ export default function PaginaItems() {
     window.addEventListener('keydown', tecla); return () => window.removeEventListener('keydown', tecla);
   }, []);
   const k = api.claveLista(f, page), lista = useConsulta(k, () => api.lista(k), { mantener: true }), d = lista.datos;
+  const arr = useArrastre(contRef, d, op, f.orden === 'codigo', sel, modo);
   const p = op?.perm, hayFiltro = !!(f.q || f.categoria || f.subcategoria || f.unidad || f.estado);
   const ver = (x: number | null) => urlSet({ id: x });
   const estatus = async (it: Pick<ItemCat, 'id'>, e: 'activo' | 'inactivo', deshacer = true) => {
@@ -65,8 +73,8 @@ export default function PaginaItems() {
     } catch (x) { toast('error', err(x)); return false; }
   };
   const masivo = async (e: 'activo' | 'inactivo') => { try { const r = await api.enviar<{ msg: string }>('estatus', { ids: sel, estatus: e }); toast('ok', r.msg); } catch (x) { toast('error', err(x)); } };
-  const acc: AccionesItem = { ver, editar: (x) => nav(`/item/${x}/editar`), estatus: (it, e) => void estatus(it, e), eliminar: (ids, nom) => void eliminar(ids, nom) };
-  const mas = [p?.editar && { ico: 'trash-2', txt: 'Abrir la papelera de ítems', fn: () => setPap(true) }, { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => api.refrescar() }];
+  const acc: AccionesItem = { ver, editar: (x) => nav(`/item/${x}/editar`), estatus: (it, e) => void estatus(it, e), eliminar: (ids, nom) => void eliminar(ids, nom), codigo: setCod };
+  const mas = [{ ico: 'folder-tree', txt: 'Clasificación, numeración y preferencias', fn: () => setClasif(true) }, p?.editar && { ico: 'trash-2', txt: 'Abrir la papelera de ítems', fn: () => setPap(true) }, { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => api.refrescar() }];
   const vistas = VISTAS_ITEM.map(([val, l, ico, c, kc]) => ({ valor: val, etiqueta: l, icono: ico, color: c, contador: pul?.n[kc] as number | undefined || undefined,
     aviso: val === 'stock_bajo' && pul?.n.stock_bajo ? 'danger' as const : val === 'sin_precio' && pul?.n.sin_precio ? 'warn' as const : undefined }));
   return (
@@ -94,10 +102,13 @@ export default function PaginaItems() {
                 <Boton variante="ghost" tamano="sm" icono="eye-off" onClick={() => void masivo('inactivo')}>Desactivar</Boton>
                 <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminar(sel)}>Eliminar</Boton></>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton></div>
-              : <span className="ck-count">{d ? <><b>{nf(d.total)}</b> ítem(s)</> : 'Cargando…'}</span>}</div>
+              : <span className="ck-count">{d ? <><b>{nf(d.total)}</b> ítem(s)</> : 'Cargando…'}{arr.activo && d?.items.length ? <span className="it-arr-hint"><Icono n="grip-vertical" />
+                {f.orden === 'codigo' ? `Arrastra para ${op?.prefs.modo === 'correr' ? 'mover' : 'intercambiar'} el código o clasificar` : 'Arrastra para clasificar · ordena por Código para cambiar la numeración'}</span> : null}</span>}</div>
             <div className="ck-lista__der">
               <select className="ck-select it-sel-sm" value={f.orden} onChange={(e) => poner({ orden: e.target.value as FiltrosItem['orden'] })} aria-label="Ordenar">
                 {ORDENES_ITEM.map(([val, l]) => <option key={val} value={val}>{l}</option>)}</select>
+              <select className="ck-select it-sel-sm" value={f.per} onChange={(e) => poner({ per: Number(e.target.value) })} aria-label="Ítems por página">
+                {[12, 24, 48, 96].map((x) => <option key={x} value={x}>{x} por página</option>)}</select>
               <div className="it-viewtg" role="group" aria-label="Forma de ver la lista">{(['tabla', 'mosaico'] as const).map((m) => (
                 <button key={m} type="button" className={`it-viewtg__b${modo === m ? ' is-on' : ''}`} aria-pressed={modo === m} title={m === 'tabla' ? 'Tabla' : 'Mosaico'}
                   onClick={() => { setModo(m); guardar('itemModoVista', m); }}><Icono n={m === 'tabla' ? 'rows-3' : 'layout-grid'} /></button>))}</div>
@@ -106,15 +117,16 @@ export default function PaginaItems() {
           {lista.error && !d ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="triangle-alert" /></div><div className="ck-empty__t">No se pudo cargar el catálogo</div>
               <div className="ck-empty__s">{lista.error}</div><Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => void lista.recargar()}>Reintentar</Boton></div>
             : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-            : <TablaItems d={d} op={op} vista={f.vista} modo={modo} sel={sel} setSel={setSel} filtrado={hayFiltro} limpiar={quitar} acc={acc} nuevo={() => nav('/item/nuevo')} />}
-          {d && d.total > 0 && <div className="it-pie"><Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(x) => urlSet({ p: x > 1 ? x : null })} />
-            <label className="it-per"><span>Por página</span><select className="ck-select it-sel-sm" value={f.per} onChange={(e) => poner({ per: Number(e.target.value) })}>
-              {[12, 24, 48, 96].map((x) => <option key={x}>{x}</option>)}</select></label></div>}
+            : <TablaItems d={d} op={op} vista={f.vista} modo={modo} sel={sel} setSel={setSel} filtrado={hayFiltro} limpiar={quitar} acc={acc} nuevo={() => nav('/item/nuevo')} contRef={contRef} arr={arr.activo} />}
+          {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(x) => urlSet({ p: x > 1 ? x : null })} />}
         </div>
       </section>
       <PanelItem id={id} op={op} onCerrar={() => ver(null)} editar={acc.editar} estatus={(it) => void estatus(it, it.estatus === 'activo' ? 'inactivo' : 'activo')}
         eliminar={(it) => void eliminar([it.id], it.nombre).then((ok) => ok && ver(null))} />
       <ModalPapelera abierto={pap} editar={!!p?.editar} onCerrar={() => setPap(false)} />
+      <ModalCodigo it={cod} max={pul?.n.total ?? 99999} modo0={op?.prefs.modo ?? 'intercambiar'} onCerrar={() => setCod(null)} cambiar={(x) => arr.codigo(x)} />
+      <ModalClasif abierto={clasif} op={op} editar={!!p?.editar} cfg={!!p?.cfg} onCerrar={() => setClasif(false)} />
+      <DockCategorias e={arr.dock} op={op} conteo={new Map((pul?.categorias ?? []).map((c) => [c.id, c.n]))} />
     </div>
   );
 }

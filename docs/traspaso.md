@@ -67,6 +67,11 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (22-nov-2026)
 
+> **22-nov (noche):** Ítems item-2 hecho: arrastre en tabla y mosaico como el CRM (clon inclinado, hueco, destino «pasa a
+> ITM-…», bandeja de categorías, «Deshacer», FLIP), hover con asa ⠿, «Cambiar código…», y «Clasificación y numeración»
+> (salud del catálogo, árbol, unidades, preferencias). «Por página» pasó a la barra de arriba. Respuestas de Carlos en
+> `plan-items.md` (ARS → `plan-modulos-nuevos.md` §12). Siguiente: item-3 (cambios masivos, Excel, fichas PDF/ZIP).
+>
 > **22-nov (noche, cuenta principal):** arreglos puntuales de Carlos. **Tareas:** círculo de «hecha» también en columnas
 > estrechas (Semana) y en las pastillas de Mes, con rebote al llegar una tarea. **Agenda:** barra de tareas del CRM
 > (`modulos/agenda/tareas/`: fila «Tareas» en Día y Semana, chips en Mes, «Tareas del período» en Lista; círculo que completa

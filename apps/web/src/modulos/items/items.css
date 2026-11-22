@@ -34,9 +34,6 @@
 .it-viewtg__b { display: grid; place-items: center; width: 2rem; height: 1.8rem; border: 0; border-radius: 9px; background: transparent; color: var(--ck-muted); cursor: pointer; }
 .it-viewtg__b.is-on { background: var(--ck-card); color: var(--ck-acc); box-shadow: 0 1px 3px rgba(15, 23, 42, .14); }
 .it-viewtg__b .crm-ico { width: 16px; height: 16px; }
-.it-pie { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; }
-.it-pie > :first-child { flex: 1 1 auto; }
-.it-per { display: inline-flex; gap: .4rem; align-items: center; font-size: .78rem; color: var(--ck-muted); padding-right: .8rem; }
 /* Mosaico */
 .it-mosaico { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); gap: .8rem; padding: .9rem; }
 .it-tile { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 0; cursor: pointer; animation: ckRowIn .35s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 30ms);

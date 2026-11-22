@@ -164,6 +164,12 @@ financiera deja de leerse de las citas sueltas y se reconstruye sobre los docume
 - **Orden:** Inventario médico entra después de Compras (necesita la orden de compra) y antes de Contabilidad; el
   tablero de Finanzas y los Reportes se rehacen al final del bloque, cuando ya hay datos de todos.
 
+## 12 · Sistema ARS (pedido de Carlos, 22-nov-2026)
+El menú del CRM ya lo tiene como «próximamente». Se crea conectado con **Finanzas**: catálogo de ARS (aseguradoras), planes y
+contratos; **tarifario por ARS** sobre los ítems (cobertura y diferencia que paga el paciente); autorizaciones y número de
+afiliado en la cita; facturación a la ARS (lote mensual, e-CF), glosas y su seguimiento; cuentas por cobrar por ARS y
+conciliación de pagos. La factura del paciente cobra solo la diferencia. Va después de Ventas e-CF y Tesorería (§10).
+
 ## 9 · Compatibilidad PHP → «Diagnóstico del sistema» (al final)
 Se deja para el final y se rehace para examinar Ecovita: versión de Node, conexión y versión de MySQL, tablas y columnas
 que espera la API (`sql/`), variables del `.env` presentes (sin mostrar valores), SMTP, certificado e-CF y su vencimiento,
