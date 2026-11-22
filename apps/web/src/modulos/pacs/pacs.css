@@ -14,8 +14,8 @@
 @keyframes pxLate { 50% { opacity: .55; } }
 
 /* Lista (pieza .ck-filas del kit): columnas y detalles propios */
-.px-filas .ck-fila { --cols: 2rem minmax(14rem, 1.7fr) minmax(11rem, 1.3fr) 6.5rem minmax(0, 1fr) minmax(8.5rem, .9fr) minmax(7.5rem, 1fr) 7.4rem; }
-@container ckfilas (max-width: 72rem) { .px-filas .ck-fila { --cols: 2rem minmax(12rem, 1.5fr) minmax(10rem, 1.2fr) 6rem minmax(0, 1fr) minmax(8rem, .9fr) minmax(7rem, 1fr) 7.4rem; gap: .55rem; } }
+.px-filas .ck-fila { --cols: 2rem minmax(14rem, 1.7fr) minmax(11rem, 1.3fr) 6.5rem minmax(9rem, 1fr) minmax(8.5rem, .9fr) minmax(7.5rem, .9fr) 7.4rem; }
+@container ckfilas (max-width: 72rem) { .px-filas .ck-fila { --cols: 2rem minmax(12rem, 1.5fr) minmax(9.5rem, 1.15fr) 5.8rem minmax(8rem, 1fr) minmax(8rem, .9fr) minmax(7rem, .85fr) 7.2rem; gap: .55rem; } }
 .px-fila.is-urg { box-shadow: inset 3px 0 0 #dc2626; }
 .px-fila--cancelado .ck-rec__name { text-decoration: line-through; text-decoration-color: rgba(100, 116, 139, .5); }
 .px-link { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }

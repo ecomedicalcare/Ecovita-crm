@@ -91,3 +91,20 @@ html[data-motion="off"] .header-page-dot::after { animation: none; opacity: 0; }
 html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow i { opacity: .42; }
 html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b { opacity: .35; }
 html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b + b { opacity: .25; }
+
+/* ── 6 · Atenuación de cabecera y pie (pedido de Carlos, 22-nov-2026) — SOLO EN MODO OSCURO ──────────────────────────
+   La misma combinación de la tabla de PACS: la cabecera nace en el tono profundo (--ck-soft) y se desvanece hacia abajo, el
+   pie nace abajo y se desvanece hacia arriba. En claro se queda como estaba (Carlos: «en claro no»). */
+[data-theme="dark"] { --ck-aten-arriba: linear-gradient(180deg, var(--ck-soft), transparent); --ck-aten-abajo: linear-gradient(0deg, var(--ck-soft), transparent); }
+[data-theme="dark"] :is(.ck-modal__head, .ck-drawer__head) { background: var(--ck-aten-arriba); }
+[data-theme="dark"] :is(.ck-modal__foot, .ck-drawer__foot) { background: var(--ck-aten-abajo); }
+[data-theme="dark"] .crm-prefs__h { background: linear-gradient(180deg, rgba(0, 0, 0, .22), transparent); }
+[data-theme="dark"] .crm-prefs__f { background: linear-gradient(0deg, rgba(0, 0, 0, .22), transparent); }
+/* Tarjetas con título (cada módulo tiene la suya): el desvanecido arranca arriba, a la altura del título, y se apaga
+   a los ~70 px; el resto de la tarjeta queda limpio. */
+[data-theme="dark"] :is(.sw3-section, .hc-box, .pv-card, .vc-card, .vc-sec, .pl-sec, .cx-box, .rs-box, .iv-kardex > section, .ck-vidrio, .px-sec, .nt-sec) {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ck-soft) 85%, transparent), transparent 70px);
+}
+
+/* ── 7 · Casillas de las tablas en modo oscuro: blancas (no grises), como en el CRM ───────────────────────────────── */
+[data-theme="dark"] :is(.ck-fila__chk, .ck-check-all) input[type="checkbox"]:not(:checked) { color-scheme: light; }
