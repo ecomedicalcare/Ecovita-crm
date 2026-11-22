@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as PE, type KeyboardEvent as KE } from 'react';
 import { Boton } from '@/kit';
 import type { Rect } from './imagen';
+import { sugerirMarco } from './ubicar';
 
 /**
  * «Ajusta el recorte del documento»: marco con el aspecto fijo del documento (mejora la lectura: cada dato cae en su
  * zona) que se arrastra y se ajusta por las esquinas. Funciona con el dedo (sin depender del mouse) y con el teclado:
- * flechas mueven, + / − cambian el tamaño (Mayús = pasos grandes).
+ * flechas mueven, + / − cambian el tamaño (Mayús = pasos grandes). El marco arranca sobre el documento que se encuentre en
+ * la imagen (ubicar.ts): en un escaneo de hoja carta ya no queda en la parte en blanco.
  */
 interface Props {
   img: HTMLCanvasElement;
@@ -17,7 +19,7 @@ interface Props {
 }
 type Arrastre = { modo: 'mover' | 'nw' | 'ne' | 'sw' | 'se'; x0: number; y0: number; r0: Rect };
 
-/** Marco inicial: el más grande que cabe al 90 % de la imagen, centrado. */
+/** Marco inicial si no se encontró el documento en la imagen: el más grande que cabe al 90 %, centrado. */
 function inicial(W: number, H: number, a: number): Rect {
   let w = W * 0.9, h = w / a;
   if (h > H * 0.9) (h = H * 0.9), (w = h * a);
@@ -28,12 +30,12 @@ export function Recorte({ img, aspecto, etiqueta, onGirar, onCancelar, onListo }
   const caja = useRef<HTMLDivElement>(null);
   const [url, setUrl] = useState('');
   const [esc, setEsc] = useState(1); // píxeles de pantalla por píxel de imagen
-  const [r, setR] = useState<Rect>(() => inicial(img.width, img.height, aspecto));
+  const [r, setR] = useState<Rect>(() => sugerirMarco(img, aspecto) ?? inicial(img.width, img.height, aspecto));
   const arr = useRef<Arrastre | null>(null);
   const W = img.width, H = img.height, MIN = Math.min(W, H) * 0.2;
 
   useEffect(() => {
-    setR(inicial(W, H, aspecto));
+    setR(sugerirMarco(img, aspecto) ?? inicial(W, H, aspecto));
     let u = '';
     img.toBlob((b) => b && setUrl((u = URL.createObjectURL(b))), 'image/jpeg', 0.9);
     return () => { if (u) URL.revokeObjectURL(u); };
@@ -96,7 +98,7 @@ export function Recorte({ img, aspecto, etiqueta, onGirar, onCancelar, onListo }
           {(['nw', 'ne', 'sw', 'se'] as const).map((q) => <span key={q} className={`lec-rec__esq lec-rec__esq--${q}`} onPointerDown={bajar(q)} aria-hidden />)}
         </div>
       </div>
-      <div className="lec-rec__acc ck-apilado">
+      <div className="lec-rec__acc">
         <Boton icono="rotate-cw" onClick={onGirar}>Girar</Boton>
         <span className="lec-rec__esp" />
         <Boton onClick={onCancelar}>Cancelar</Boton>

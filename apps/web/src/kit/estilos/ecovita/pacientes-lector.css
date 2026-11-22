@@ -32,7 +32,7 @@
 /* Documento: subir, cámara, a mano */
 .lec-doc { display: grid; gap: .9rem; justify-items: center; min-width: 0; }
 .lec-doc > * { max-width: 100%; }
-.lec-subir { position: relative; display: grid; justify-items: center; gap: .35rem; width: 100%; padding: 1.6rem 1rem; border-radius: 18px; text-align: center; cursor: pointer;
+.lec-subir { position: relative; display: grid; justify-items: center; gap: .35rem; width: 100%; padding: 1.2rem 1rem; border-radius: 18px; text-align: center; cursor: pointer;
   border: 2px dashed color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 4%, transparent);
   transition: border-color .18s var(--ck-ease), background .18s var(--ck-ease), transform .18s var(--ck-ease); }
 .lec-subir b { font-size: .95rem; color: var(--ck-text); overflow-wrap: anywhere; }
@@ -49,10 +49,10 @@
 .lec-privado svg, .lec-privado .ck-ico { flex: 0 0 auto; width: .95rem; height: .95rem; color: #059669; }
 
 /* Recorte */
-.lec-rec, .lec-cam { display: grid; gap: .8rem; min-width: 0; }
+.lec-rec, .lec-cam { display: grid; gap: .65rem; min-width: 0; }
 .lec-rec__ayuda { margin: 0; font-size: .82rem; color: var(--ck-muted); text-align: center; }
-.lec-rec__lienzo { position: relative; width: 100%; max-height: min(58vh, 520px); margin: 0 auto; overflow: hidden; border-radius: 14px; background: #0b1220;
-  touch-action: none; user-select: none; -webkit-user-select: none; max-width: calc(min(58vh, 520px) * var(--lec-asp, 10)); }
+.lec-rec__lienzo { position: relative; width: 100%; max-height: min(46vh, 420px); margin: 0 auto; overflow: hidden; border-radius: 14px; background: #0b1220;
+  touch-action: none; user-select: none; -webkit-user-select: none; max-width: calc(min(46vh, 420px) * var(--lec-asp, 10)); }
 .lec-rec__lienzo img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
 .lec-rec__carga { position: absolute; inset: 0; display: grid; place-items: center; color: #cbd5e1; font-size: .85rem; }
 .lec-rec__marco { position: absolute; border: 2px solid #fff; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(2,6,23,.55), inset 0 0 0 1px rgba(0,0,0,.25);
@@ -68,7 +68,7 @@
 .lec-rec__esp { flex: 1 1 auto; }
 
 /* Cámara */
-.lec-cam__vista { position: relative; overflow: hidden; border-radius: 14px; background: #0b1220; aspect-ratio: 4 / 3; max-height: min(58vh, 520px); width: 100%; }
+.lec-cam__vista { position: relative; overflow: hidden; border-radius: 14px; background: #0b1220; aspect-ratio: 4 / 3; max-height: min(46vh, 420px); width: 100%; }
 .lec-cam__vista video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lec-cam__guia { position: absolute; left: 50%; top: 46%; width: 82%; transform: translate(-50%, -50%); border: 3px solid rgba(255,255,255,.9); border-radius: 12px;
   box-shadow: 0 0 0 9999px rgba(2,6,23,.45); transition: border-color .2s var(--ck-ease); max-height: 78%; }
@@ -112,7 +112,7 @@
 
 /* Escaneo a la vista (inspirado en Albarán · Moxen): visor con esquinas del acento, línea que barre, parpadeo y «Listo» */
 .lec-scan { display: grid; justify-items: center; gap: .8rem; padding: .4rem 0 .6rem; text-align: center; }
-.lec-scan__visor { position: relative; width: min(100%, 30rem); max-height: 50vh; border-radius: 16px; overflow: hidden; background: #0b1220;
+.lec-scan__visor { position: relative; width: min(100%, 26rem); max-height: 40vh; border-radius: 16px; overflow: hidden; background: #0b1220;
   box-shadow: 0 0 0 1px rgba(0,0,0,.3), 0 18px 30px -18px rgba(2,6,23,.6); }
 .lec-scan__visor img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.85) brightness(.92); transition: filter .4s var(--ck-ease); }
 .lec-scan__esq { position: absolute; width: 26px; height: 26px; border: 0 solid var(--ck-acc); transition: transform .4s var(--ck-ease), border-color .25s; z-index: 2; }
@@ -159,3 +159,8 @@
   .lec-scan *, .lec-scan__visor, .alta-datos.is-llega * { animation: none !important; }
   .lec-scan__linea { top: 50%; }
 }
+
+/* Compacto (Carlos, 22-nov-2026): los botones del recorte y de la cámara en una fila (Girar a la izquierda), nunca apilados */
+.lec-rec__acc { flex-direction: row; justify-content: flex-end; }
+.lec-rec__acc > .ck-btn { flex: 0 0 auto; }
+@media (max-width: 30rem) { .lec-rec__acc > .ck-btn { flex: 1 1 auto; } }

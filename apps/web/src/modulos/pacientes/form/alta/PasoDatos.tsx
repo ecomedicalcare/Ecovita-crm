@@ -59,6 +59,7 @@ export function PasoDatos({ f, poner, lectura, dudosos, conEmpresa, aviso }: Pro
           ? campo('pasaporte', 'Pasaporte', { max: 20, ph: 'Número del pasaporte' })
           : campo('cedula', 'Cédula', { max: 20, ph: '000-0000000-0', masc: mascaraCedula, modo: 'numeric',
               ayuda: ok !== null && <small className={`alta-hint${ok ? ' is-ok' : ' is-warn'}`}>{ok ? '✓ Cédula válida' : 'El dígito final no cuadra: revisa los números'}</small> })}
+        {f.docTipo === 'pasaporte' && !!lectura?.datos.cedula && campo('cedula', 'Cédula (del pasaporte)', { max: 20, ph: '000-0000000-0', masc: mascaraCedula, modo: 'numeric' })}
         <label className={`ck-field${duda('sexo') ? ' is-dudoso' : ''}`}>
           <span className="ck-label">Sexo{duda('sexo') && <span className="alta-dudoso"><Icono n="triangle-alert" /> Verifica</span>}</span>
           <select className="ck-select" value={f.sexo} onChange={(e) => poner('sexo', e.target.value as Form['sexo'])}>

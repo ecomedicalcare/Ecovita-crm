@@ -108,6 +108,19 @@ function linea2Td1(b: string): { fn: string; cdFn: string; sexo: string; venc: s
   return [pos, ...hallados].find(ok) ?? hallados.find((x) => String(digitoMrz(x.venc)) === x.cdVenc) ?? hallados[0] ?? pos;
 }
 
+/**
+ * Línea 2 de un pasaporte (TD3) por posición y, si el OCR la corrió una letra (perdió o agregó un carácter), por su forma:
+ * nacimiento + control, sexo, vencimiento + control. Gana la que cuadre con sus dígitos de control.
+ */
+function linea2Td3(b: string) {
+  const arma = (i: number) => ({ numero: b.slice(0, 9), cdNum: num(b[9] ?? ''), nac: let_(b.slice(i - 3, i)), fn: num(b.slice(i, i + 6)), cdFn: num(b[i + 6] ?? ''),
+    sexo: b[i + 7] ?? '', venc: num(b.slice(i + 8, i + 14)), cdVenc: num(b[i + 14] ?? ''), opcional: b.slice(i + 15, i + 29) });
+  const pos = arma(13), cand = [pos];
+  for (let i = 11; i <= 16; i++) if (i !== 13 && /^[MFX<]$/.test(b[i + 7] ?? '')) cand.push(arma(i));
+  const bien = (x: typeof pos) => String(digitoMrz(x.fn)) === x.cdFn && String(digitoMrz(x.venc)) === x.cdVenc;
+  return cand.find(bien) ?? cand.find((x) => /^[MF]$/.test(x.sexo) && String(digitoMrz(x.fn)) === x.cdFn) ?? pos;
+}
+
 /** Lee la MRZ de un pasaporte (TD3) o de un documento TD1. null si no hay zona MRZ en el texto. */
 export function leerMrz(texto: string, hoy = new Date()): LecturaDoc | null {
   const z = lineasMrz(texto);
@@ -117,8 +130,9 @@ export function leerMrz(texto: string, hoy = new Date()): LecturaDoc | null {
   if (z.tipo === 'TD3') {
     const [a, b] = z.lineas as [string, string];
     nom = a.slice(5);
-    numero = b.slice(0, 9); cdNum = num(b[9]!); nac = let_(b.slice(10, 13)); fn = num(b.slice(13, 19)); cdFn = num(b[19]!);
-    sexo = b[20]!; venc = num(b.slice(21, 27)); cdVenc = num(b[27]!);
+    ({ numero, cdNum, nac, fn, cdFn, sexo, venc, cdVenc, opcional } = linea2Td3(b));
+    // País: el de la línea 2 y, si el OCR lo estropeó («DON»), el del emisor de la línea 1 (P<DOM…)
+    if (!NACIONALIDAD_ISO3[nac.replace(/</g, '')] && NACIONALIDAD_ISO3[let_(a.slice(2, 5))]) nac = let_(a.slice(2, 5));
   } else {
     const [a, b, c] = z.lineas as [string, string, string];
     ({ numero, cd: cdNum, opcional } = numeroTd1(a)); cdNum = num(cdNum);
@@ -136,6 +150,8 @@ export function leerMrz(texto: string, hoy = new Date()): LecturaDoc | null {
     if (n) l.datos[campo] = n;
     if (!n || !(okCrudo || okNum)) marcar(l, campo, 'El número del documento no cuadra con su dígito de control: compáralo con el documento.');
   }
+  // Pasaporte dominicano: el «número personal» de la zona de lectura es la cédula (402-3135855-3); se toma si cuadra con la JCE
+  if (z.tipo === 'TD3' && let_(nac) === 'DOM') { const ced = cedulaTd1('', opcional); if (ced) l.datos.cedula = ced; }
   const { apellido, nombre } = nombres(nom);
   if (apellido) l.datos.apellido = apellido; else marcar(l, 'apellido');
   if (nombre) l.datos.nombre = nombre; else marcar(l, 'nombre');
