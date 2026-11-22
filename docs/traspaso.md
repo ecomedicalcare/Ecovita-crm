@@ -67,6 +67,12 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (22-nov-2026)
 
+> **22-nov (tarde):** Kit: 7 piezas de movimiento que eligió Carlos (`/kit` → «Movimiento»; campana en Notificaciones).
+> **Ítems** empezado (Inventario terminado, esperando el visto bueno de Carlos): item-1 hecho (lista, pulso, pestañas,
+> filtros, tabla/mosaico, ficha en panel, formulario con vista previa, papelera). Ficha `docs/modulos/item.md`; plan de
+> mejoras `docs/plan-items.md` (esperando a Carlos). Siguiente: item-2 (clasificación, salud del catálogo, numeración ITM y
+> arrastre) e item-3 (cambios masivos, Excel y fichas PDF/ZIP).
+>
 > **22-nov (mediodía):** Excel de existencias del Inventario igual al del CRM (`lib/xlsx-hoja.ts` + `lib/xlsx-libro.ts`,
 > reutilizables). Personalizar: fuera los acentos fijos de 19 páginas y ~20 modales (ahora siguen la paleta); barra fija
 > de guardar del kit (`.ck-barra-fija`, centrada y con la esquina derecha libre para «volver arriba» y Eco) en Evaluación y

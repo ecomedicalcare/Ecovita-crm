@@ -1,0 +1,68 @@
+# Ítems · catálogo de servicios y productos (`item`)
+
+> Pedido de Carlos (22-nov-2026): **migrarlo exactamente igual, solo adaptado al kit**; las mejoras van aparte en
+> `docs/plan-items.md` (se construyen cuando Carlos las apruebe).
+
+## Origen en el CRM PHP
+- **Pantallas:** `item.php` (lista y formulario `?modo=form&id=`), `item-masivos.php` (cambios masivos), `item-pdf.php`
+  (ficha en pantalla) y la pestaña **Ítems** de `configuracion.php` (`tab=estudios`: salud del catálogo, árbol de
+  clasificación, unidades, preferencias y numeración ITM).
+- **Acciones:** `item-actions.php` (34 acciones), `item-masivos-actions.php` (`listar_masivo`, `guardar_masivo`),
+  `item-masivos-export.php` (.xlsx), `item-masivos-import.php` (Excel/CSV), `item-pdf-render.php` (ficha PDF).
+- **JS / CSS:** `assets/js/item.js`, `assets/css/components/item.css`; Configuraciones: `configuracion.js`.
+- **Tablas:** `items`, `items_categorias`, `items_subcategorias`, `items_unidades`, `contab_cuentas`, `configuracion_clinica`.
+- **Permisos:** `puede_ver_items`, `puede_crear_items`, `puede_editar_items` (todo lo que modifica, incluida la papelera).
+
+## Destino en Ecognia
+| Parte | Archivo(s) |
+|---|---|
+| Tipos | `packages/shared/src/items.ts` |
+| Servicio | `apps/api/src/modulos/items/` (`comun`, `leer`, `guardar`, `papelera`, `orden`, `clasificacion`, `masivos`) |
+| Endpoints | `GET/POST /api/items/[accion]` |
+| Pantalla | `apps/web/src/modulos/items/` (lista, ficha en panel, formulario, papelera, clasificación, masivos) |
+| Datos | `finanzas.items`, `finanzas.item_categorias`, `finanzas.item_subcategorias`, `finanzas.item_unidades` (ya migradas) |
+
+## Lista de paridad
+### item-1 · catálogo
+- [x] Cabecera: Papelera (con contador), Nuevo ítem, ⋯ (papelera, actualizar). Cambios masivos, Excel y ZIP llegan en item-3.
+- [x] Pulso: total con servicios / productos / inactivos (filtran al tocar), nota del precio promedio, ítems por
+      categoría (barras, filtran), salud del stock (agotados / bajo mínimo / bien) y valor del inventario, «actualizado».
+- [x] Pestañas con contador: Todos · Servicios · Productos · Stock bajo · Sin precio (`?vista=` en la dirección).
+- [x] Filtros: búsqueda (nombre, código ITM, SKU, referencia, código de barra; atajo «/»), categoría, subcategoría
+      (según la categoría), unidad, estatus, limpiar; guardados en el navegador como el CRM.
+- [x] Lista en tabla (Ítem, Clasificación, Unidad, Precio, Agenda / Stock, Estatus, Acciones) o mosaico; orden
+      (código, nombre, categoría, mayor/menor precio, stock más bajo, recientes); 12/24/48/96 por página.
+- [x] Interruptor de estatus por fila con «Deshacer»; menú ⋯: ver ficha, editar, activar/desactivar, eliminar (papelera).
+      (Ficha PDF → item-3; «Cambiar código…» → item-2.)
+- [x] Selección múltiple que se conserva al cambiar de página: activar, desactivar, eliminar (fichas PDF en ZIP → item-3).
+- [x] Ficha en panel lateral: precio, ITBIS y total al paciente, minutos en la agenda, inventario (stock, mínimo,
+      costo, valor, margen), clasificación, codificación, cuentas contables, descripción e imagen; editar, PDF,
+      activar/desactivar, eliminar. `?id=N` la abre.
+- [x] Formulario (nuevo / editar): tipo (servicio / producto), datos generales, clasificación (categoría, subcategoría,
+      unidad, marca), precio + ITBIS rápido (exento/16/18) + duración rápida (15–60), inventario (si la unidad es
+      inventariable), codificación (SKU, barra, referencia), cuentas contables, imagen (JPG/PNG/WEBP ≤ 4 MB); vista previa
+      en vivo (código, nombre, total con ITBIS, margen), cambios sin guardar, «Guardar y crear otro», valores por
+      defecto de Configuraciones; nombre repetido no se permite.
+- [x] Papelera de ítems: restaurar (toma el siguiente número), eliminar definitivo, vaciar; numeración sin huecos.
+### item-2 · clasificación y numeración (pestaña Ítems de Configuraciones)
+- [ ] Salud del catálogo: sin categoría, sin subcategoría, sin unidad, sin precio, servicios sin duración, en categorías
+      inactivas, categorías vacías, nombres repetidos y numeración (huecos / repetidos) con «Ordenar sin huecos».
+- [ ] Árbol de clasificación: categorías (crear, editar, activar, eliminar si está vacía, reordenar arrastrando) y
+      subcategorías (crear con modalidad PACS, editar, activar, eliminar, mover a otra categoría con sus ítems).
+- [ ] Item Unidad: crear, editar (inventariable o no), activar, eliminar si no se usa.
+- [ ] Preferencias: vista, orden y página por defecto; valores del ítem nuevo; modo del arrastre (intercambiar/correr),
+      permitir arrastre y pedir confirmación.
+- [ ] Arrastre en tabla y mosaico: soltar sobre otro ítem cambia el código ITM; bandeja de categorías para clasificar
+      (uno o los seleccionados), todo con «Deshacer»; «Cambiar código…» con número.
+### item-3 · masivos, Excel y fichas
+- [ ] Cambios masivos: tabla editable (nombre, categoría, subcategoría, unidad, precio, estatus), «Aplicar a las filas
+      de esta página» (categoría, unidad, estatus, precio fijo / ± %), campo cambiado resaltado, barra fija de guardar.
+- [ ] Exportar a Excel (filtro actual) e importar cambios (por `id` o código ITM) con vista previa.
+- [ ] Ficha PDF (en pantalla, descargar) y ZIP de fichas (selección o filtro, máx. 200) con el membrete del centro.
+
+## Corregido respecto al CRM
+- «Eliminar para siempre» y «Vaciar papelera» no borran un ítem que ya usan citas o insumos por estudio (antes se perdía la
+  referencia de la cita); se queda en la papelera con aviso.
+- El nombre repetido se compara sin distinguir mayúsculas ni espacios; la subcategoría debe pertenecer a la categoría.
+- La búsqueda ignora tildes y entiende «ITM-00012» o «12» como el código.
+- La imagen se achica en el navegador (WEBP, 1200 px) y se guarda en la carpeta privada, no en una carpeta pública.

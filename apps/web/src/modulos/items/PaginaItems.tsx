@@ -1,0 +1,120 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { FILTROS_ITEM0, ORDENES_ITEM, VISTAS_ITEM, type FiltrosItem, type ItemCat, type VistaItem } from '@ecovita/shared';
+import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, confirmar, nf, toast } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import * as api from './api';
+import { FiltrosItems, type PonerItem } from './Filtros';
+import { ModalPapelera } from './ModalPapelera';
+import { PanelItem } from './PanelItem';
+import { PulsoItemsCard } from './Pulso';
+import { TablaItems, type AccionesItem } from './TablaItems';
+import { err } from './util';
+import './items.css';
+
+/**
+ * Ítems · catálogo de servicios y productos (item.php del CRM, ficha en docs/modulos/item.md): pulso, pestañas con contador,
+ * filtros en la URL, tabla o mosaico, selección múltiple, ficha en panel y papelera. Vista, orden y tamaño de página se
+ * recuerdan en este navegador (como el CRM); la primera vez salen de Configuraciones › Ítems.
+ */
+const leer = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const guardar = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
+
+export default function PaginaItems() {
+  const [sp, setSp] = useSearchParams(), nav = useNavigate();
+  const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
+  const { datos: pul } = useConsulta(api.CLAVE_PULSO, api.pulso, { mantener: true, cadaMs: 60_000 });
+  const n = (k: string) => Number(sp.get(k)) || 0, v = sp.get('vista') ?? '';
+  const per0 = Number(leer('itemPorPagina')) || op?.prefs.per || 24, orden0 = leer('itemOrden') || op?.prefs.orden || 'codigo';
+  const f: FiltrosItem = { ...FILTROS_ITEM0, vista: VISTAS_ITEM.some((x) => x[0] === v) ? (v as VistaItem) : 'todos', q: sp.get('q') ?? '', categoria: n('categoria'), subcategoria: n('subcategoria'),
+    unidad: n('unidad'), estado: (['activo', 'inactivo'].includes(sp.get('estado') ?? '') ? sp.get('estado') : '') as FiltrosItem['estado'],
+    orden: (ORDENES_ITEM.some((x) => x[0] === orden0) ? orden0 : 'codigo') as FiltrosItem['orden'], per: [12, 24, 48, 96].includes(per0) ? per0 : 24 };
+  const page = n('p') || 1, id = n('id') || null;
+  const [modo, setModo] = useState<'tabla' | 'mosaico'>(() => (leer('itemModoVista') === 'mosaico' ? 'mosaico' : 'tabla'));
+  useEffect(() => { if (op && !leer('itemModoVista')) setModo(op.prefs.vista); }, [op]);
+  const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]), [pap, setPap] = useState(false), [, setTick] = useState(0);
+  const urlSet = useCallback((c: Record<string, string | number | null>) => setSp((s) => {
+    const x = new URLSearchParams(s);
+    for (const [k, val] of Object.entries(c)) { if (val === null || val === '' || val === 0) x.delete(k); else x.set(k, String(val)); }
+    return x;
+  }, { replace: true }), [setSp]);
+  const poner: PonerItem = (c) => {
+    if (c.orden) guardar('itemOrden', c.orden);
+    if (c.per) guardar('itemPorPagina', String(c.per));
+    urlSet({ ...('vista' in c ? { vista: c.vista === 'todos' ? null : c.vista! } : {}), ...('categoria' in c ? { categoria: c.categoria! } : {}), ...('subcategoria' in c ? { subcategoria: c.subcategoria! } : {}),
+      ...('unidad' in c ? { unidad: c.unidad! } : {}), ...('estado' in c ? { estado: c.estado! } : {}), ...('q' in c ? { q: c.q! } : {}), p: null });
+    setTick((t) => t + 1);
+  };
+  const quitar = () => { setQ(''); urlSet({ q: null, categoria: null, subcategoria: null, unidad: null, estado: null, p: null }); };
+  useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => { if (e.key === '/' && !(e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); document.getElementById('itBuscar')?.focus(); } };
+    window.addEventListener('keydown', tecla); return () => window.removeEventListener('keydown', tecla);
+  }, []);
+  const k = api.claveLista(f, page), lista = useConsulta(k, () => api.lista(k), { mantener: true }), d = lista.datos;
+  const p = op?.perm, hayFiltro = !!(f.q || f.categoria || f.subcategoria || f.unidad || f.estado);
+  const ver = (x: number | null) => urlSet({ id: x });
+  const estatus = async (it: Pick<ItemCat, 'id'>, e: 'activo' | 'inactivo', deshacer = true) => {
+    try { const r = await api.enviar<{ msg: string }>('estatus', { ids: [it.id], estatus: e });
+      toast('ok', r.msg, deshacer ? { accion: { txt: 'Deshacer', fn: () => void estatus(it, e === 'activo' ? 'inactivo' : 'activo', false) } } : {}); } catch (x) { toast('error', err(x)); }
+  };
+  const eliminar = async (ids: number[], nombre?: string) => {
+    if (!(await confirmar({ title: ids.length === 1 ? `¿Eliminar «${nombre ?? 'el ítem'}»?` : `¿Eliminar ${ids.length} ítems?`, text: 'Se moverán a la papelera.', icon: 'warning', confirmButtonText: 'Sí, mover a la papelera' })).isConfirmed) return false;
+    try { const r = await api.enviar<{ msg: string }>('eliminar', { ids }); setSel((s) => s.filter((x) => !ids.includes(x)));
+      toast('ok', r.msg, { accion: { txt: 'Deshacer', fn: () => void api.enviar<{ msg: string }>('restaurar', { ids }).then((x) => toast('ok', x.msg)).catch((x) => toast('error', err(x))) } }); return true;
+    } catch (x) { toast('error', err(x)); return false; }
+  };
+  const masivo = async (e: 'activo' | 'inactivo') => { try { const r = await api.enviar<{ msg: string }>('estatus', { ids: sel, estatus: e }); toast('ok', r.msg); } catch (x) { toast('error', err(x)); } };
+  const acc: AccionesItem = { ver, editar: (x) => nav(`/item/${x}/editar`), estatus: (it, e) => void estatus(it, e), eliminar: (ids, nom) => void eliminar(ids, nom) };
+  const mas = [p?.editar && { ico: 'trash-2', txt: 'Abrir la papelera de ítems', fn: () => setPap(true) }, { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => api.refrescar() }];
+  const vistas = VISTAS_ITEM.map(([val, l, ico, c, kc]) => ({ valor: val, etiqueta: l, icono: ico, color: c, contador: pul?.n[kc] as number | undefined || undefined,
+    aviso: val === 'stock_bajo' && pul?.n.stock_bajo ? 'danger' as const : val === 'sin_precio' && pul?.n.sin_precio ? 'warn' as const : undefined }));
+  return (
+    <div className="ck-page ck-apilado it-page">
+      <header className="ck-header">
+        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layers" /></span> Ítems</h1>
+          <p className="ck-sub">Catálogo maestro de servicios médicos e inventario facturable: precios, ITBIS, duración en la agenda y stock.</p></div>
+        <div className="ck-actions">
+          {p?.editar && <Boton variante="ghost" icono="trash-2" onClick={() => setPap(true)}>Papelera{pul?.n.papelera ? <span className="it-badge">{nf(pul.n.papelera)}</span> : null}</Boton>}
+          {p?.crear && <Boton variante="primary" icono="plus" onClick={() => nav('/item/nuevo')}>Nuevo ítem</Boton>}
+          <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, mas)} />
+        </div>
+      </header>
+      <section className="ck-sec">
+        <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso del catálogo</h2></div>
+        <PulsoItemsCard d={pul} vista={(x) => poner({ vista: x })} estado={(e) => poner({ estado: e })} categoria={(c) => poner({ categoria: c, subcategoria: 0 })} />
+      </section>
+      <section className="ck-apilado" id="itLista">
+        <PestanasGoo className="it-vistas" etiqueta="Vista del catálogo" activa={f.vista} onCambiar={(x) => poner({ vista: x as VistaItem })} pestanas={vistas} />
+        <FiltrosItems f={f} op={op} q={q} setQ={setQ} poner={poner} quitar={quitar} />
+        <div className="ck-card ck-lista it-lista">
+          <div className="ck-lista__tools">
+            <div>{sel.length > 0 ? <div className="ck-bulk"><span className="ck-bulk__count">{nf(sel.length)} seleccionado(s)</span>
+              {p?.editar && <><Boton variante="ghost" tamano="sm" icono="eye" onClick={() => void masivo('activo')}>Activar</Boton>
+                <Boton variante="ghost" tamano="sm" icono="eye-off" onClick={() => void masivo('inactivo')}>Desactivar</Boton>
+                <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminar(sel)}>Eliminar</Boton></>}
+              <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton></div>
+              : <span className="ck-count">{d ? <><b>{nf(d.total)}</b> ítem(s)</> : 'Cargando…'}</span>}</div>
+            <div className="ck-lista__der">
+              <select className="ck-select it-sel-sm" value={f.orden} onChange={(e) => poner({ orden: e.target.value as FiltrosItem['orden'] })} aria-label="Ordenar">
+                {ORDENES_ITEM.map(([val, l]) => <option key={val} value={val}>{l}</option>)}</select>
+              <div className="it-viewtg" role="group" aria-label="Forma de ver la lista">{(['tabla', 'mosaico'] as const).map((m) => (
+                <button key={m} type="button" className={`it-viewtg__b${modo === m ? ' is-on' : ''}`} aria-pressed={modo === m} title={m === 'tabla' ? 'Tabla' : 'Mosaico'}
+                  onClick={() => { setModo(m); guardar('itemModoVista', m); }}><Icono n={m === 'tabla' ? 'rows-3' : 'layout-grid'} /></button>))}</div>
+            </div>
+          </div>
+          {lista.error && !d ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="triangle-alert" /></div><div className="ck-empty__t">No se pudo cargar el catálogo</div>
+              <div className="ck-empty__s">{lista.error}</div><Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => void lista.recargar()}>Reintentar</Boton></div>
+            : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+            : <TablaItems d={d} op={op} vista={f.vista} modo={modo} sel={sel} setSel={setSel} filtrado={hayFiltro} limpiar={quitar} acc={acc} nuevo={() => nav('/item/nuevo')} />}
+          {d && d.total > 0 && <div className="it-pie"><Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(x) => urlSet({ p: x > 1 ? x : null })} />
+            <label className="it-per"><span>Por página</span><select className="ck-select it-sel-sm" value={f.per} onChange={(e) => poner({ per: Number(e.target.value) })}>
+              {[12, 24, 48, 96].map((x) => <option key={x}>{x}</option>)}</select></label></div>}
+        </div>
+      </section>
+      <PanelItem id={id} op={op} onCerrar={() => ver(null)} editar={acc.editar} estatus={(it) => void estatus(it, it.estatus === 'activo' ? 'inactivo' : 'activo')}
+        eliminar={(it) => void eliminar([it.id], it.nombre).then((ok) => ok && ver(null))} />
+      <ModalPapelera abierto={pap} editar={!!p?.editar} onCerrar={() => setPap(false)} />
+    </div>
+  );
+}
