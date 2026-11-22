@@ -65,7 +65,8 @@ export default function PaginaInventario() {
   }, []);
 
   if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
-  const p = op.perm, d = lista.datos, hayFiltro = !!(f.q || f.categoria || f.area || f.almacen || f.tipo || f.desde || f.hasta);
+  // mientras llega la otra vista se conservan los datos previos: solo sirven si son del mismo tipo (artículos o movimientos)
+  const p = op.perm, d = lista.datos && ('entradas_valor' in lista.datos) === esMov ? lista.datos : undefined, hayFiltro = !!(f.q || f.categoria || f.area || f.almacen || f.tipo || f.desde || f.hasta);
   const moverA = (tipo: 'entrada' | 'salida', as: ArticuloInv[], sub?: string) => setMov({ tipo, subtipo: sub, articulos: as.map((a) => ({ a, cantidad: tipo === 'entrada' && a.sugerido > 0 ? a.sugerido : 1 })) });
   const acc: AccionesArt = {
     ver, editar: (a) => setArt({ a }), duplicar: (a) => setArt({ a, duplicar: true }), mover: (t, as) => moverA(t, as),

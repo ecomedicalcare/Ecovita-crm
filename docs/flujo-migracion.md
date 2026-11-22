@@ -88,6 +88,10 @@ La base está en el kit (`kit/estilos/10-responsive.css`, `09-listas.css`); el m
    para heredarla sin repetir nada.
 9. **Se comprueba** antes de cerrar la ronda: `node tools/qa-responsive.cjs <url> <usuario> <clave> <rutas…>` debe
    decir «Todo se ajusta», y se miran capturas en celular, tablet y escritorio.
+10. **Sin saltos** (Carlos, 21-nov-2026): tocar un filtro, una pestaña, un interruptor o «Por paciente | Por estudio» no mueve la
+   página. Los filtros viven en la URL, pero el marco solo pone la altura al cambiar de pantalla (`marco/Marco.tsx`) y sostiene
+   la altura si la lista queda más corta (`sostenerAltura` de `marco/transicion.ts`). Con datos que se conservan mientras
+   carga (`mantener`), cada tabla solo recibe datos de su tipo. Se comprueba con `node tools/qa-saltos.cjs <url> <usuario> <clave> <rutas…>`.
 
 ## 1h · Cada módulo cumple con las piezas del kit (regla de Carlos, 19-nov-2026)
 

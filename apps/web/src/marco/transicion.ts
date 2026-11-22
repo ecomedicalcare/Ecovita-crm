@@ -16,7 +16,8 @@ import { enlaceQueNavega } from './progreso';
  */
 type ConVt = Document & { startViewTransition?: (fn: () => void | Promise<void>) => { finished: Promise<void> } };
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
-const clave = () => location.pathname + location.search;
+/** La altura se guarda por pantalla (ruta), no por filtros: los filtros, pestañas y vistas viven en la URL y no son otra pantalla. */
+const clave = () => location.pathname;
 
 /* ── la ruta nueva ya se pintó (lo avisa el marco en un useLayoutEffect) ── */
 let alPintar: (() => void) | null = null;
@@ -41,7 +42,7 @@ export function escucharTransiciones(navegar: NavigateFunction) {
     const d = document as ConVt;
     // El clic sigue su camino (los onClick del enlace corren primero; una microtarea correría antes que ellos) y luego se navega
     window.setTimeout(() => {
-      if (clave() + location.hash === destino) return; // el onClick del enlace ya navegó por su cuenta
+      if (location.pathname + location.search + location.hash === destino) return; // el onClick del enlace ya navegó por su cuenta
       if (!d.startViewTransition || quieto()) { navegar(destino); return; }
       const html = document.documentElement;
       html.classList.add('eco-vt');
@@ -57,3 +58,22 @@ export function escucharTransiciones(navegar: NavigateFunction) {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   return () => { document.removeEventListener('click', alClic, true); window.removeEventListener('scroll', alScroll); };
 }
+
+/**
+ * Al cambiar un filtro, una pestaña o una vista de la misma pantalla, la lista puede quedar más corta y el navegador subiría
+ * la página (pedido de Carlos, 21-nov-2026). Se conserva la altura que tenía (el espacio de abajo queda en blanco) hasta que
+ * la persona sube lo suficiente o cambia de pantalla; así el botón que tocó se queda donde estaba.
+ */
+let soltarAltura: (() => void) | null = null;
+export function sostenerAltura() {
+  const cuerpo = document.body, pantalla = document.querySelector<HTMLElement>('main > *'), pie = document.querySelector<HTMLElement>('.eco-footer');
+  if (!pantalla || window.scrollY < 1) return;
+  soltarAltura?.();
+  cuerpo.style.minHeight = `${document.documentElement.scrollHeight}px`;
+  // alto real: el final de la pantalla (no se estira) más el pie
+  const real = () => pantalla.getBoundingClientRect().bottom + window.scrollY + (pie?.offsetHeight ?? 0) + 48;
+  const revisar = () => { if (window.scrollY + window.innerHeight <= real()) soltarAltura?.(); };
+  window.addEventListener('scroll', revisar, { passive: true });
+  soltarAltura = () => { cuerpo.style.minHeight = ''; window.removeEventListener('scroll', revisar); soltarAltura = null; };
+}
+export const soltarAlturaSostenida = () => soltarAltura?.();
