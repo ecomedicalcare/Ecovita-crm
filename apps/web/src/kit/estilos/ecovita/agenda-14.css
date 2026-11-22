@@ -70,3 +70,11 @@
 @media (prefers-reduced-motion: reduce) {
   .ag-cz__papel.is-sellado, .ag-cz-impr.is-cargando::before { animation: none; }
 }
+
+/* Aviso de insumos que faltan para los estudios del día (inventario-4 · AvisoInsumos.tsx) */
+.ag-insumos { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; margin-top: .6rem; padding: .6rem .8rem; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, #d97706 40%, var(--ck-line)); background: color-mix(in srgb, #d97706 8%, var(--ck-card)); }
+.ag-insumos__ico { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px; color: #b45309; background: color-mix(in srgb, #d97706 16%, transparent); flex: none; }
+.ag-insumos__t { flex: 1 1 18rem; display: flex; flex-direction: column; gap: .1rem; min-width: 0; font-size: .8rem; color: var(--ck-text); }
+.ag-insumos__t b { font-size: .84rem; } .ag-insumos__t span { color: var(--ck-muted); overflow-wrap: anywhere; }
+[data-theme="dark"] .ag-insumos__ico { color: #fbbf24; }

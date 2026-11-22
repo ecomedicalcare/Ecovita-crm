@@ -1,3 +1,4 @@
+import { autorInv, consumirCita, textoInv } from '../inventario/consumo';
 import { resumenError } from '@/lib/http';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -76,9 +77,10 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   }
   const res = await asientoAparte(id, q.uid);
   if (completar) await avisarEstado(id, 'completada', antes);
+  const inv = completar && antes !== 'completada' ? await consumirCita(id, await autorInv(q.uid), p) : null;
   const monto = Number((await uno<{ m: number }>('SELECT costo_final AS m FROM agenda.citas WHERE id = :id', { id }))?.m ?? 0);
   await log(q, 'cobrar_cita', `Cita #${id} cobrada: ${rd(monto)} · ${v.nombre} · ${v.tipo} #${v.cuenta}${res.generado ? ` · asiento ${res.numero ?? `#${String(res.asiento_id)}`}` : ' · sin asiento'}`, p, id);
-  return { ok: true as const, msg: `Cobro registrado: ${rd(monto)} · ${v.nombre}${completar ? ' · cita completada' : ''}`, monto, asiento: res };
+  return { ok: true as const, msg: `Cobro registrado: ${rd(monto)} · ${v.nombre}${completar ? ' · cita completada' : ''}.${textoInv(inv)}`, monto, asiento: res, inventario: inv };
 }
 
 export async function anularCobro(q: Quien, i: In, p: Peticion) {

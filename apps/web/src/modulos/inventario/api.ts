@@ -51,3 +51,11 @@ export type TipoMovUi = 'entrada' | 'salida' | 'transferencia';
 export interface PedidoMov { tipo: TipoMovUi; articulos?: { a: ArticuloInv; cantidad?: number; lote_id?: number }[]; subtipo?: string; almacen_id?: number }
 export type PaginaArt = PaginaArtInv;
 export type PaginaMov = PaginaMovInv;
+
+/* Insumos por estudio (inventario-4) */
+export interface EstudioIns { id: number; nombre: string; codigo: string; categoria: string; insumos: number }
+export interface InsumoEst { id: number; articulo_id: number; codigo: string; nombre: string; unidad: string; cantidad: number; almacen_id: number | null; almacen: string; stock: number; costo: number }
+export const estudiosIns = (q: string) => api<EstudioIns[]>(`${B}estudios_insumos?${qs({ q })}`, { cache: 'no-store' });
+export const insumosDe = (item: number) => api<InsumoEst[]>(`${B}insumos?${qs({ item })}`, { cache: 'no-store' });
+export const claveFaltantes = (fecha: string) => `${B}faltantes?${qs({ fecha })}`;
+export const faltantes = (k: string) => api<{ articulo_id: number; nombre: string; unidad: string; requerido: number; hay: number; citas: number }[]>(k);
