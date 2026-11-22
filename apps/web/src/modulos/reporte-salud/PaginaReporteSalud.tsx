@@ -68,7 +68,7 @@ export default function PaginaReporteSalud() {
   const d = r?.datos, emp = r?.empresa ?? null, hayFiltro = CLAVES.some((k) => sp.has(k));
   const puedeSalir = !!d?.total && (f.modo !== 'empresa' || d.total >= op.umbrales.minimo);
   return (
-    <div className="ck-page ck-apilado rs-page" style={{ ['--ck-acc' as string]: '#0284c7', ['--ck-acc2' as string]: '#7dd3fc' }}>
+    <div className="ck-page ck-apilado rs-page">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="chart-column" /></span> Reporte de salud</h1>
           <p className="ck-sub">Estadísticas de las evaluaciones médicas ya firmadas{emp ? <> — <b>{emp.nombre}</b></> : ''}. Cada persona cuenta una vez, con su última evaluación.</p></div>

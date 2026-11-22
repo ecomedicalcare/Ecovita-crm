@@ -97,7 +97,7 @@ export default function PaginaInventario() {
     aviso: (v === 'agotados' && cuenta?.agotados) || (v === 'vencer' && cuenta?.vencer) ? 'danger' as const : v === 'reponer' && cuenta?.reponer ? 'warn' as const : undefined }))
     .concat([{ valor: 'compras' as VistaInv, etiqueta: 'Órdenes de compra', icono: 'clipboard-list', color: '#0e7490', contador: undefined, aviso: undefined }]);
   return (
-    <div className="ck-page ck-apilado iv-page" style={{ ['--ck-acc' as string]: '#7c3aed', ['--ck-acc2' as string]: '#c4b5fd' }}>
+    <div className="ck-page ck-apilado iv-page">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="warehouse" /></span> Inventario médico</h1>
           <p className="ck-sub">Insumos, contrastes y materiales del centro: existencias, kardex, entradas y salidas con comprobante, conteo físico y reportes.</p></div>

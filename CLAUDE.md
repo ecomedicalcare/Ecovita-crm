@@ -40,6 +40,9 @@
 - Antes de cada ronda, trae lo último del CRM (`git pull` en carcopilator) y vuelve a correr `tools/extraer-*.mjs`:
   el CRM sigue cambiando mientras se migra.
 - Nunca subas `.env`, claves, SQL con datos ni nada de pacientes. Para desarrollo, una base con datos ficticios.
+- **Empresas / salud ocupacional:** el plan es `docs/plan-empresas.md` (propuesta; se construye solo lo que Carlos apruebe).
+- **taste-skill** (`.claude/skills/design-taste-frontend`, v2.5.1): en el CRM solo se usa su criterio de movimiento,
+  microinteracciones y anti-«hecho por IA»; sus reglas de sitios de empresa son solo para páginas públicas. Manda el kit.
 - **Módulos nuevos y rehechos** (Facturación e-CF, Fiscal/DGII, perfil tributario, Ventas, Compras, Tesorería, Caja chica,
   Nómina, Reportes, Configuraciones en el menú, Compatibilidad PHP → Diagnóstico): siguen `docs/plan-modulos-nuevos.md`.
   Las capturas de otros sistemas que mande Carlos son referencia de funciones, nunca de diseño.

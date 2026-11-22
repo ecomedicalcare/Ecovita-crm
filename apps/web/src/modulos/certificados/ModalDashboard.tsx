@@ -35,7 +35,7 @@ export function ModalDashboard({ abierto, onCerrar }: { abierto: boolean; onCerr
     ['info', nf(d.kpi_traducidos), `Traducidos a otro idioma (${d.kpi_pct_traducidos}%)`, 'globe'],
   ] : [];
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Dashboard de certificados" icono="chart-column" tamano="xl" acento="#0284c7" pie={<Boton onClick={onCerrar}>Cerrar</Boton>}>
+    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Dashboard de certificados" icono="chart-column" tamano="xl" pie={<Boton onClick={onCerrar}>Cerrar</Boton>}>
       <div className="cx-dash">
         <div className="cx-dash__rango">
           <label className="cx-date"><span>Desde</span><input type="date" className="ck-input" value={desde} onChange={(e) => setDesde(e.target.value)} /></label>

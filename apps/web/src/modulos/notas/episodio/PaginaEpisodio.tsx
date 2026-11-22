@@ -23,15 +23,14 @@ export default function PaginaEpisodio() {
   const k = api.claveEpisodio(origen, id);
   const { datos: e, error } = useConsulta(k, () => api.episodio(k), { cadaMs: 60_000 });
   const [pag, setPag] = useState(1);
-  const estilo = { ['--ck-acc' as string]: '#0891b2', ['--ck-acc2' as string]: '#67e8f9' };
-  if (error) return <div className="ck-page" style={estilo}><Vacio icono="triangle-alert" error titulo="No se pudo abrir el episodio" detalle={error} /></div>;
-  if (!e) return <div className="ck-page" style={estilo}><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  if (error) return <div className="ck-page"><Vacio icono="triangle-alert" error titulo="No se pudo abrir el episodio" detalle={error} /></div>;
+  if (!e) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const r = e.resumen, puede = e.perm.crear && e.origen_abierto, listo = () => invalidar(k);
   const dias = r.ultima ? Math.max(0, Math.round((Date.now() - new Date(`${r.ultima}T12:00:00`).getTime()) / 86_400_000)) : null;
   const paginas = Math.max(1, Math.ceil(e.notas.length / NOTAS_POR_PAGINA)), p = Math.min(pag, paginas), vis = e.notas.slice((p - 1) * NOTAS_POR_PAGINA, p * NOTAS_POR_PAGINA);
   const nueva = puede && <Link className="ck-btn ck-btn--primary" to={api.rutas.nueva(origen, id)}><Icono n="plus" /> Nueva nota</Link>;
   return (
-    <div className="ck-page ck-apilado nt-page" style={estilo}>
+    <div className="ck-page ck-apilado nt-page">
       <Cabecera o={e.origen} ico="files" titulo="Notas de evolución" extra={nueva} />
       <section className="ck-sec"><div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Resumen {origen === 'evaluacion' ? 'de la evaluación' : 'de la consulta'}</h2></div>
         <div className="nt-kpis nt-kpis--4">

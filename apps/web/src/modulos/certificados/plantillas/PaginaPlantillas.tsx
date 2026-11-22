@@ -37,7 +37,7 @@ export default function PaginaPlantillas() {
     catch (e) { toast('error', (e as Error).message || 'No se pudo restaurar'); }
   };
   return (
-    <div className="ck-page cx-page cxp-page" style={{ ['--ck-acc' as string]: '#0284c7', ['--ck-acc2' as string]: '#38bdf8' }}>
+    <div className="ck-page cx-page cxp-page">
       <nav className="cx-crumb" aria-label="Ruta"><Link to="/certificados"><Icono n="scroll-text" /> Certificados</Link><Icono n="chevron-right" /><span>Plantillas</span></nav>
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas de certificados</h1>

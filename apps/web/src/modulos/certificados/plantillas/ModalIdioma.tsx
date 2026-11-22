@@ -58,7 +58,7 @@ export function ModalIdioma({ abierto, editar, existentes, onCerrar, onListo }:
 
   const libres = SUGERIDOS.filter(([c]) => !existentes.includes(c));
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} titulo={editar ? `Idioma: ${editar.nombre_es}` : 'Agregar un idioma'} icono="languages" acento="#0284c7" tamano={editar ? 'xl' : 'lg'}
+    <Modal abierto={abierto} onCerrar={onCerrar} titulo={editar ? `Idioma: ${editar.nombre_es}` : 'Agregar un idioma'} icono="languages" tamano={editar ? 'xl' : 'lg'}
       pie={<>{editar && <Boton variante="ghost" icono="trash-2" onClick={() => void quitar()}>Quitar idioma</Boton>}<span className="cxi__sep" />
         <Boton onClick={onCerrar}>Cancelar</Boton>
         <Boton variante="primary" icono={editar ? 'save' : 'sparkles'} ocupado={ocupado} onClick={() => void guardar()}>{editar ? 'Guardar' : traducir ? 'Crear y traducir' : 'Crear'}</Boton></>}>

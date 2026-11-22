@@ -67,6 +67,13 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (22-nov-2026)
 
+> **22-nov (mediodía):** Excel de existencias del Inventario igual al del CRM (`lib/xlsx-hoja.ts` + `lib/xlsx-libro.ts`,
+> reutilizables). Personalizar: fuera los acentos fijos de 19 páginas y ~20 modales (ahora siguen la paleta); barra fija
+> de guardar del kit (`.ck-barra-fija`, centrada y con la esquina derecha libre para «volver arriba» y Eco) en Evaluación y
+> PACS; «volver arriba» ya no se estira en «Encajado». taste-skill 2.5.1 instalada (`.claude/skills/design-taste-frontend` y
+> en ecovita-skills). Galería: sección **Animaciones** (12 de la guía validadas: 7 ya, 3 a medias, 2 faltan). Plan de
+> Empresas en `docs/plan-empresas.md` **esperando a Carlos**. Siguiente: lo que Carlos elija de la galería y del plan.
+>
 > **22-nov (madrugada):** #122 fusionado (inventario-3). inventario-4 hecho (migración **038**: insumos por estudio, consumo
 > automático al completar la cita y devolución al reabrir, aviso de faltantes en la Agenda): **Inventario completo**.
 > Siguiente: mostrarle a Carlos dónde van las piezas nuevas del kit en cada módulo; luego el próximo módulo del plan.

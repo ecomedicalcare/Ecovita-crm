@@ -40,7 +40,7 @@ export function ModalOrden({ pedido, op, onCerrar, listo, proveedores }: Props) 
     } catch (e) { toast('error', err(e, 'No se pudo guardar la orden.')); throw e; }
   };
   return (
-    <Modal abierto={!!pedido} onCerrar={onCerrar} tamano="xl" acento="#0e7490" icono="clipboard-list"
+    <Modal abierto={!!pedido} onCerrar={onCerrar} tamano="xl" icono="clipboard-list"
       titulo={pedido?.editar ? `Editar ${pedido.editar.numero}` : 'Nueva orden de compra'} subtitulo="Lo que se pide al proveedor; al llegar se recibe y entra al inventario."
       pie={<><span className="iv-oc__tot">Total <b>{rd(total)}</b></span><span className="iv-oc__esp" />
         <Boton onClick={onCerrar}>Cancelar</Boton>

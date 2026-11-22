@@ -57,7 +57,7 @@ export default function PaginaCertificados() {
   const csv = () => void descargarArchivo(api.urlCsv(f), `certificados_${new Date().toISOString().slice(0, 10)}.csv`).catch((e: Error) => toast('error', e.message));
   const borrarPagina = () => { const ids = d?.items.map((c) => c.id) ?? []; if (!ids.length) return toast('info', 'No hay certificados para eliminar.'); void papeleraCert(ids, '', true); };
   return (
-    <div className="ck-page ck-apilado cx-page" style={{ ['--ck-acc' as string]: '#0284c7', ['--ck-acc2' as string]: '#38bdf8' }}>
+    <div className="ck-page ck-apilado cx-page">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="scroll-text" /></span> Certificados médicos</h1>
           <p className="ck-sub">Emisión, envío y validación por QR de certificados escolares, laborales, de viaje, aptitud física y buena salud.</p></div>

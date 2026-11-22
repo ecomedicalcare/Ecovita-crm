@@ -66,7 +66,7 @@ export function PaginaVademecum() {
   const filtrado = !!(f.q || f.categoria || f.forma);
   const d = lista.datos;
   return (
-    <div className="ck-page ck-apilado vd-page" style={{ ['--ck-acc' as string]: '#059669' }}>
+    <div className="ck-page ck-apilado vd-page">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="book-marked" /></span> Vademécum</h1>
           <p className="ck-sub">El catálogo de medicamentos que alimenta las recetas. Una ficha completa (con su posología sugerida) hace que recetar sea un clic.</p></div>

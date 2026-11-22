@@ -66,7 +66,7 @@ export default function PaginaPlantillas() {
   if (err) return <div className="ck-page"><div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div>
     <div className="ck-empty__t">No se pudieron cargar las plantillas</div><div className="ck-empty__s">{String(err)}</div><Link className="ck-btn ck-btn--ghost" to={api.rutas.lista}>Volver a PACS</Link></div></div>;
   return (
-    <div className="ck-page ck-apilado px-page pxp-page" style={{ ['--ck-acc' as string]: '#0891b2', ['--ck-acc2' as string]: '#67e8f9' }}>
+    <div className="ck-page ck-apilado px-page pxp-page">
       <nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><span>Plantillas de informe</span></nav>
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas de informe</h1>

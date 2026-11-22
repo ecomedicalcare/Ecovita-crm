@@ -16,7 +16,7 @@ export function Sugerencia({ s, actuales, onCerrar, aplicar }: P) {
   const usar = (k: SeccionInforme) => { aplicar(k, s.textos[k]); setUsadas((u) => [...new Set([...u, k])]); };
   const todo = () => { secs.forEach((x) => aplicar(x.k, s.textos[x.k])); toast('ok', 'Borrador aplicado: revísalo antes de firmar.'); onCerrar(); };
   return (
-    <Modal abierto onCerrar={onCerrar} titulo="Borrador sugerido por la IA" subtitulo="Revisa y ajusta antes de firmar" icono="wand-sparkles" tamano="lg" acento="#0891b2"
+    <Modal abierto onCerrar={onCerrar} titulo="Borrador sugerido por la IA" subtitulo="Revisa y ajusta antes de firmar" icono="wand-sparkles" tamano="lg"
       pie={<><Boton variante="ghost" onClick={onCerrar}>{usadas.length ? 'Listo' : 'Descartar'}</Boton><Boton variante="primary" icono="check-check" disabled={!secs.length} onClick={todo}>Usar todo</Boton></>}>
       <div className="ck-apilado pxia-sug">
         <p className="ck-hint"><Icono n="info" /> Al usar una sección se reemplaza lo que tiene escrito. Puedes deshacer con Ctrl+Z dentro del editor.</p>

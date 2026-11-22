@@ -105,7 +105,7 @@ export function Clasificar({ d, modalidad: m, tipos: catalogo, onCerrar, cambio 
     );
   };
   return (
-    <Modal abierto onCerrar={onCerrar} titulo="Clasificar estudios" subtitulo={`${MODALIDAD_PACS[m].l} · ${nf(tipos.length)} tipo(s) de estudio`} icono="folder-tree" tamano="xl" acento="#0891b2"
+    <Modal abierto onCerrar={onCerrar} titulo="Clasificar estudios" subtitulo={`${MODALIDAD_PACS[m].l} · ${nf(tipos.length)} tipo(s) de estudio`} icono="folder-tree" tamano="xl"
       pie={<><span className="ck-hint"><Icono n="info" /> Las categorías son solo de Plantillas PACS: Ítems no cambia.</span><Boton variante="primary" onClick={onCerrar}>Listo</Boton></>}>
       <p className="pxp-clasif__ayuda">{cats.length ? <><Icono n="hand" /> Arrastra cada estudio a su categoría, o tócalo y elige <b>Mover a…</b>. Se guarda al momento y sus plantillas, las de hoy y las nuevas, quedan en esa categoría.</>
         : <><Icono n="info" /> Esta modalidad todavía no tiene categorías. Crea la primera (por ejemplo «Sonografías de rutina» o «Doppler») y arrastra los estudios a ella.</>}</p>

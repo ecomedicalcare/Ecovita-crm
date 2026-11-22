@@ -10,7 +10,7 @@ interface P { id: number; aviso: Aviso; firmado: boolean; cancelado: boolean; pu
 
 export function Barra({ id, aviso, firmado, cancelado, puedeReabrir, guardar, firmar, reabrir, previa, enviar, puedeEnviar, alFirmarEnviar, setAlFirmarEnviar }: P) {
   return (
-    <div className="px-bar" role="region" aria-label="Acciones del informe">
+    <div className="px-bar ck-barra-fija" role="region" aria-label="Acciones del informe">
       <div className="px-bar__info" aria-live="polite">
         <span className={`px-bar__dot is-${aviso.tono}`} aria-hidden="true" />
         <span>{aviso.txt}</span>

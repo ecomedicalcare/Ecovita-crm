@@ -52,7 +52,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
     !!inf && { ico: 'file-text', txt: 'Ver PDF', fn: () => pdf.verPdf(e.id) },
   ]);
   return (
-    <div className="ck-page ck-apilado px-page px-verpage px-infpage" style={{ ['--ck-acc' as string]: '#0891b2', ['--ck-acc2' as string]: '#67e8f9' }}>
+    <div className="ck-page ck-apilado px-page px-verpage px-infpage">
       <nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><Link to={api.rutas.ver(e.id)}>{e.numero}</Link><Icono n="chevron-right" /><span>Informe</span></nav>
       <section className="ck-card px-hero px-hero--sm" style={{ ['--k' as string]: m.color }}>
         <span className="px-hero__tile"><Icono n={m.ico} /><b>{e.modalidad}</b></span>

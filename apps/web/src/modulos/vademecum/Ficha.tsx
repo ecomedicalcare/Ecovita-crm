@@ -19,7 +19,7 @@ export function Ficha({ id, perm, onCerrar, editar, estado }: Props) {
   const txt = (v: string | null) => (v?.trim() ? <p className="vd-txt">{v}</p> : <p className="vd-txt vd-mut">Sin información registrada.</p>);
   const incompleta = m && (!m.principio_activo || !m.dosis_usual || !m.frecuencia_usual);
   return (
-    <Panel abierto={!!id} onCerrar={onCerrar} acento="#059669" antetitulo="Ficha técnica" iconoAntetitulo="book-open" ancho
+    <Panel abierto={!!id} onCerrar={onCerrar} antetitulo="Ficha técnica" iconoAntetitulo="book-open" ancho
       nombre={m ? <>{m.nombre_comercial}{m.concentracion && <span className="vd-conc"> {m.concentracion}</span>}</> : error ? 'No se pudo abrir la ficha' : 'Cargando…'}
       meta={m && <span className="vd-dr-meta">{m.principio_activo && <span><Icono n="flask-conical" /> {m.principio_activo}</span>}{m.forma_farmaceutica && <span><Icono n={icoForma(m.forma_farmaceutica)} /> {m.forma_farmaceutica}</span>}{m.laboratorio && <span><Icono n="factory" /> {m.laboratorio}</span>}</span>}
       pie={m && <>{perm.recetar && m.activo && <BotonEnlace variante="primary" icono="pill" href={urlRecetar(m.id)}>Recetar</BotonEnlace>}

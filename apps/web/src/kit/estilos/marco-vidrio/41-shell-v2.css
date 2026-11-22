@@ -186,7 +186,8 @@ html[data-shell="v2"][data-density="amplia"] .crm-sidebar .crm-nav-item { min-he
 html[data-shell="v2"][data-density="amplia"] .crm-content-header { margin-bottom: 32px; }
 html[data-shell="v2"][data-density="amplia"] .ck-page { padding: 2.25rem 2.75rem 2.75rem; }
 
-html[data-shell="v2"][data-container="encajado"] .crm-main-content > :not(script):not(style) { width: 100%; max-width: 1320px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+/* Lo fijo en pantalla (volver arriba, barras de guardar) no se encaja: con width 100% se estiraba a lo ancho */
+html[data-shell="v2"][data-container="encajado"] .crm-main-content > :not(script):not(style):not(.eco-totop):not(.ck-barra-fija):not(.ck-toasts) { width: 100%; max-width: 1320px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
 
 html[data-shell="v2"][data-current="off"] .crm-bg-flow { display: none; }
 

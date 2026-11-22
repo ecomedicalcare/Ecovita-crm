@@ -37,7 +37,7 @@ export function ModalImportar({ abierto, onCerrar, centro, alTerminar }: Props) 
   const res = hecho ?? prev;
   const cerrar = () => { reiniciar(); onCerrar(); };
   return (
-    <Modal abierto={abierto} onCerrar={cerrar} acento="#059669" icono="file-up" titulo="Importar medicamentos" subtitulo="Desde Excel (.xlsx) o CSV, con vista previa antes de guardar"
+    <Modal abierto={abierto} onCerrar={cerrar} icono="file-up" titulo="Importar medicamentos" subtitulo="Desde Excel (.xlsx) o CSV, con vista previa antes de guardar"
       pie={<><Boton variante="ghost" onClick={cerrar}>Cerrar</Boton>
         {!hecho && (prev ? <Boton variante="primary" icono="upload" ocupado={ocupado} disabled={!prev.nuevos && !prev.actualizar} onClick={() => void correr(false)}>Importar {nf(prev.nuevos + prev.actualizar)}</Boton>
           : <Boton variante="primary" icono="eye" ocupado={ocupado} disabled={!filas} onClick={() => void correr(true)}>Vista previa</Boton>)}</>}>

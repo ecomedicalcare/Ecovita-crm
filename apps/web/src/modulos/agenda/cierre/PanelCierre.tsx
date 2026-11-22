@@ -75,7 +75,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
   const entrar = (k: string) => poner(k.length === 7 ? { p: 'mes', f: `${k}-01` } : { p: 'dia', f: k });
 
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Recibo de cierre" icono="receipt-text" tamano="xl" acento="#0f766e"
+    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Recibo de cierre" icono="receipt-text" tamano="xl"
       subtitulo="Cuánto se facturó: pacientes y métodos de pago"
       pie={<>
         <Boton variante="ghost" icono="copy" disabled={!datos} onClick={() => void copiar()}>Copiar resumen</Boton>

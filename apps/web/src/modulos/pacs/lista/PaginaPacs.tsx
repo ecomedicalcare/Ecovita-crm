@@ -92,7 +92,7 @@ export default function PaginaPacs() {
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: cambio },
   ];
   return (
-    <div className="ck-page ck-apilado px-page" style={{ ['--ck-acc' as string]: '#0891b2', ['--ck-acc2' as string]: '#67e8f9' }}>
+    <div className="ck-page ck-apilado px-page">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="monitor" /></span> PACS · Imágenes médicas</h1>
           <p className="ck-sub">Estudios de imagen: solicitud, imágenes, informe radiológico con su vigencia y entrega al paciente.</p></div>

@@ -14,7 +14,7 @@ export function ModalCorreo({ doc, cerrar }: { doc: { id: number; email: string 
     catch (e) { toast('error', (e as Error).message); } finally { setEnviando(false); }
   };
   return (
-    <Modal abierto={!!doc} onCerrar={cerrar} titulo="Enviar por correo" subtitulo="El PDF va adjunto (no se envía ningún enlace)." icono="mail" tamano="sm" acento="#4f46e5"
+    <Modal abierto={!!doc} onCerrar={cerrar} titulo="Enviar por correo" subtitulo="El PDF va adjunto (no se envía ningún enlace)." icono="mail" tamano="sm"
       onSubmit={() => void enviar()}
       pie={<><Boton variante="ghost" onClick={cerrar}>Cancelar</Boton><Boton variante="primary" onClick={() => void enviar()} icono="send" ocupado={enviando} disabled={enviando}>Enviar</Boton></>}>
       <label className="ck-field"><span className="ck-label">Correo del destinatario</span>

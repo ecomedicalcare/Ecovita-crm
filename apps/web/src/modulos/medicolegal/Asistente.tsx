@@ -61,7 +61,7 @@ export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac |
   };
   const pista = ok ? '' : ['Elige un paciente', 'Elige el tipo de documento', 'Elige cómo se firma'][paso - 1];
   return (
-    <Panel abierto onCerrar={cerrar} ancho acento="#4f46e5" className="dlg-nv" iconoAntetitulo="wand-sparkles" antetitulo="Nuevo documento"
+    <Panel abierto onCerrar={cerrar} ancho className="dlg-nv" iconoAntetitulo="wand-sparkles" antetitulo="Nuevo documento"
       nombre={<>{TITULOS[paso - 1]}<ol className="dlg-steps" aria-label="Pasos">{['Paciente', 'Documento', 'Firma'].map((t, i) =>
         <li key={t} className={i + 1 === paso ? 'is-on' : i + 1 < paso ? 'is-done' : ''}><span>{i + 1}</span> {t}</li>)}</ol></>}
       pie={<div className="dlg-nv__foot">{paso > 1 && <Boton variante="ghost" icono="arrow-left" onClick={() => ir(paso - 1)}>Atrás</Boton>}

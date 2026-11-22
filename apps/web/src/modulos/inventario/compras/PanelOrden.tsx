@@ -28,7 +28,7 @@ export function PanelOrden({ id, op, onCerrar, editar, recibir, comprobante }: P
     ...(o.estado === 'recibida' && o.cerrada_en ? [{ titulo: 'Recibida completa', fecha: hora(o.cerrada_en), icono: 'circle-check', tono: 'ok' as const }] : []),
   ] : [];
   return (
-    <Panel abierto={!!id} onCerrar={onCerrar} acento="#0e7490" antetitulo="Orden de compra" iconoAntetitulo="clipboard-list" ancho
+    <Panel abierto={!!id} onCerrar={onCerrar} antetitulo="Orden de compra" iconoAntetitulo="clipboard-list" ancho
       nombre={o ? o.numero : error ? 'No se pudo abrir la orden' : 'Cargando…'}
       meta={o && e && <span className="iv-dr-meta"><span className={`ck-tag${e.tono ? ` ck-tag--${e.tono}` : ''}`}><Icono n={e.ico} /> {e.l}</span><span><Icono n="truck" /> {o.proveedor}</span>
         {o.almacen && <span><Icono n="warehouse" /> {o.almacen}</span>}{o.fecha_esperada && <span><Icono n="calendar" /> {o.fecha_esperada.split('-').reverse().join('/')}</span>}</span>}
