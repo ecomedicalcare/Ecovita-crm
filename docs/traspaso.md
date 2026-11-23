@@ -67,6 +67,11 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (23-nov-2026)
 
+> **23-nov (3):** config-2 hecha: Mi empresa › Horarios y feriados igual a la pestaña Horarios del CRM (semana en barras con
+> arrastre y pausa, agendamiento con «lo que ve quien agenda», feriados con el año y los oficiales Ley 139-97) y la pantalla de
+> turnos (4 pestañas, ticket con vista previa en vivo). Carlos: «Deshacer» lo usa quien configura la sección. Siguiente:
+> config-3 (Documentos clínicos: HC, Nota de evolución, Certificados, Evaluación médica, Legales).
+>
 > **23-nov (2):** Configuraciones config-1 hecha (`docs/modulos/configuracion.md`): menú «Configuración» con el centro y
 > 6 áreas, centro (buscador, puesta a punto, últimos cambios con deshacer desde la bitácora), página de área con
 > PestanasGoo por color y candado, Mi empresa › Datos y logos / Firma y sello igual a la pestaña Clínica (firma dibujada,

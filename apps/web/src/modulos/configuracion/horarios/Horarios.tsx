@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Boton, BotonEnlace, Icono, Vacio, nf } from '@/kit';
+import { Boton, Icono, Vacio, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
 import * as api from '../api';
 import { Tarjeta } from '../empresa/piezas';
+import { Turnos } from '../turnos/Turnos';
+import { useBorradorTv } from '../turnos/useBorradorTv';
 import { Agendamiento } from './Agendamiento';
 import { Feriados } from './Feriados';
 import { Semana } from './Semana';
@@ -22,11 +23,20 @@ const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
 export function Horarios() {
   const { datos: d, error, recargar } = useConsulta(api.CLAVE_HORARIOS, api.horarios, { mantener: true });
   const b = useBorradorHor(d, recargar);
+  const { datos: dt, recargar: recargarTv } = useConsulta(api.CLAVE_TURNOS, api.turnos, { mantener: true });
+  const t = useBorradorTv(dt, recargarTv);
+  const total = b.cambios.total + t.cambios.length;
+  // Un solo «Guardar configuración» para Horarios y la pantalla de turnos (como el formulario del CRM)
+  const guardar = async () => {
+    if (b.cambios.total) await b.guardar();
+    if (t.cambios.length) { try { const m = await t.guardar(); if (m && !b.cambios.total) toast('ok', m); } catch (e) { toast('error', (e as Error).message); } }
+  };
+  const descartar = () => { b.descartar(); t.descartar(); };
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && b.cambios.total) { e.preventDefault(); void b.guardar(); } };
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && total) { e.preventDefault(); void guardar(); } };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [b]);
+  });
   if (error && !d) return <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} />;
   if (!d || !b.dias || !b.params) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
 
@@ -57,8 +67,9 @@ export function Horarios() {
       <Tarjeta id="cfgHorParam" icono="timer" tinte="violet" titulo="Parámetros de agendamiento" desc="Duración de cada cita y ventana de tiempo permitida para agendar">
         <Agendamiento b={b} />
       </Tarjeta>
-      <Tarjeta id="cfgHorTv" icono="monitor" titulo="Pantalla de turnos (TV o tablet de la sala de espera)" desc="Se alimenta sola de la Agenda. Se migra en la próxima ronda; por ahora se configura en el CRM.">
-        <div><BotonEnlace variante="ghost" tamano="sm" icono="external-link" href={urlCrm('configuracion?tab=horarios#cfgHorTv') ?? undefined} target="_blank" rel="noopener">Abrir la pantalla de turnos en el CRM</BotonEnlace></div>
+      <Tarjeta id="cfgHorTv" icono="monitor" titulo="Pantalla de turnos (TV o tablet de la sala de espera)"
+        desc="Se alimenta sola de la Agenda. El orden de espera es por hora de llegada («Marcar llegada»); el turno se asigna al llegar y es el mismo del ticket">
+        {dt && t.aj ? <Turnos t={t} d={dt} /> : <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}
       </Tarjeta>
       <Tarjeta id="cfgHorFeriados" icono="calendar-range" tinte="amber" titulo="Feriados y días no laborables"
         desc="Días en que la clínica no atiende citas. Apagado, el feriado se conserva pero la Agenda no bloquea ese día"
@@ -66,11 +77,11 @@ export function Horarios() {
         <Feriados b={b} d={d} />
       </Tarjeta>
       <small className="cfg-hint">{d.ultimo ? `Último cambio: ${d.ultimo.fecha}${d.ultimo.por ? ` · ${d.ultimo.por}` : ''}` : 'Sin cambios registrados desde Ecognia'}</small>
-      {b.cambios.total > 0 && (
+      {total > 0 && (
         <div className="ck-barra-fija cfg-guardar" role="region" aria-label="Cambios sin guardar">
           <span><i className="cfg-guardar__punto" /> Hay cambios sin guardar</span>
-          <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={b.descartar} disabled={b.guardando}>Descartar</Boton>
-          <Boton variante="primary" tamano="sm" icono="save" ocupado={b.guardando} onClick={() => void b.guardar()}>Guardar configuración</Boton>
+          <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={descartar} disabled={b.guardando}>Descartar</Boton>
+          <Boton variante="primary" tamano="sm" icono="save" ocupado={b.guardando} onClick={() => void guardar()}>Guardar configuración</Boton>
         </div>)}
     </>
   );

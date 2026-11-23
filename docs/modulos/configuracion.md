@@ -54,10 +54,11 @@
 - [x] Feriados: agregar (fecha, descripción, medio día, nacional/interno), año en 12 meses con leyenda y navegación, próximos
       4, «Cargar feriados oficiales» (Ley 139-97, calculados), interruptor (apagado no bloquea) y borrar; todo pendiente
       hasta «Guardar configuración» (barra fija, Ctrl+S, aviso al salir).
-### config-2b · Pantalla de turnos — pendiente
-- [ ] Pantalla (fuera de horario, encabezado, título, nombre, mensaje, refresco, logo, mostrar estudio/médico/turno),
+### config-2b · Pantalla de turnos — hecha
+- [x] Pantalla (fuera de horario, encabezado, título, nombre, mensaje, refresco, logo, mostrar estudio/médico/turno),
       Llamado y voz (timbre, voz, texto con variables, repetir, velocidad, aviso, escuchar, llamado de prueba), Ticket
-      (automático, papel 80/58, qué lleva, mensaje, pie, vista previa) y Conexión (enlace, copiar, abrir, regenerar).
+      (automático, papel 80/58, qué lleva, mensaje, pie, vista previa **en vivo**) y Conexión (enlace, copiar, abrir, cambiar);
+      se guarda con el mismo «Guardar configuración» de Horarios. Usa la voz, el ticket y el enlace de la Agenda ya migrada.
 ### Siguientes (ver plan): Documentos clínicos · Servicios y operación · Seguridad y accesos · Hub (Notificaciones, SMTP)
 
 ## Corregido / mejorado respecto al CRM

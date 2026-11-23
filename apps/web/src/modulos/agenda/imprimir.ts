@@ -77,15 +77,16 @@ export function imprimirRecibo(r: Recibo) {
     <div class="pie">Gracias por su visita.<br>Este recibo no es un comprobante fiscal.</div></div>`, r.papel.ancho);
 }
 
-export function imprimirTicket(t: Ticket) {
-  imprimirHtml(`Turno ${t.turno}`, `<div class="rc">${encabezado(t.papel)}<hr class="hr">
+/** Cuerpo del ticket de turno (también lo usa la vista previa en vivo de Configuraciones › Horarios). */
+export const cuerpoTicket = (t: Ticket) => `<div class="rc">${encabezado(t.papel)}<hr class="hr">
     <div class="c s">SU TURNO</div><div class="c turno">${e(t.turno)}</div>
     ${t.nombre ? `<div class="c t">${e(t.nombre)}</div>` : ''}<hr class="hr"><div class="kv">
     ${t.estudio ? `<b>Estudio</b><span>${e(t.estudio)}</span>` : ''}${t.medico ? `<b>Médico</b><span>${e(t.medico)}</span>` : ''}
     ${t.cita ? `<b>Cita</b><span>${e(h12(t.cita))}</span>` : ''}<b>Llegada</b><span>${e(fh(t.llegada))}</span>
     ${t.delante != null ? `<b>Delante</b><span>${t.delante === 0 ? 'Nadie: es el siguiente' : `${t.delante} persona${t.delante === 1 ? '' : 's'}`}</span>` : ''}</div>
-    <hr class="hr"><div class="c s">${e(t.mensaje)}</div><div class="pie">${e(t.pie)}</div></div>`, t.papel.ancho);
-}
+    <hr class="hr"><div class="c s">${e(t.mensaje)}</div><div class="pie">${e(t.pie)}</div></div>`;
+
+export function imprimirTicket(t: Ticket) { imprimirHtml(`Turno ${t.turno}`, cuerpoTicket(t), t.papel.ancho); }
 
 /** Recibo de cierre (agenda-cierre.php): el documento sale de cierre/recibo.ts con su tamaño de papel (ticket, media carta o carta). */
 /** Lo impreso es lo validado: sale con el sello «VALIDADO» bajo el TOTAL. */
