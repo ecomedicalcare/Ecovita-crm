@@ -1,4 +1,4 @@
-import type { AjustesClinica, CentroCfg, DatosClinicaCfg, ImagenClinica } from '@ecovita/shared';
+import type { AjustesClinica, CentroCfg, DatosClinicaCfg, DatosHorarios, ImagenClinica, PedidoHorarios } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -40,3 +40,8 @@ export async function subirImagen(clave: ImagenClinica, f: File | Blob, max = 12
   if (f instanceof File && !f.type.startsWith('image/')) throw new Error('Elige una imagen (PNG, JPG o WEBP).');
   return post<{ imagen: string; mensaje: string }>('subir_imagen', { clave, b64: await aBase64(f, max) });
 }
+
+// ── Horarios y feriados ──
+export const CLAVE_HORARIOS = '/api/configuracion/horarios';
+export const horarios = () => api<DatosHorarios>(CLAVE_HORARIOS, { cache: 'no-store' });
+export const guardarHorarios = (p: PedidoHorarios) => post<{ mensaje: string }>('guardar_horarios', p);

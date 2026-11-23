@@ -37,7 +37,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
   { clave: 'empresa', k: 'cfg_empresa', titulo: 'Mi empresa', icono: 'building-2', color: '#0891b2', desc: 'Datos, logos, firma y sello, horarios y feriados', secciones: [
     S('datos', 'clinica', 'Datos y logos', 'id-card', '#0891b2', 'Identidad, logos del menú, contacto y redes', { migrada: true }),
     S('firma', 'clinica', 'Firma y sello', 'stamp', '#0891b2', 'Director médico, logo del PDF, sello y así se ve en el PDF', { migrada: true }),
-    S('horarios', 'horarios', 'Horarios y feriados', 'calendar-clock', '#2563eb', 'Horario de atención, agendamiento, pantalla de turnos y feriados'),
+    S('horarios', 'horarios', 'Horarios y feriados', 'calendar-clock', '#2563eb', 'Horario de atención, agendamiento, pantalla de turnos y feriados', { migrada: true }),
   ] },
   { clave: 'documentos', k: 'cfg_documentos', titulo: 'Documentos clínicos', icono: 'files', color: '#16a34a', desc: 'Cada documento con su pestaña y su vista del CRM', secciones: [
     S('hc', 'hc', 'Historia Clínica', 'folder-heart', '#db2777', 'Expediente, signos vitales, autoguardado y PDF'),

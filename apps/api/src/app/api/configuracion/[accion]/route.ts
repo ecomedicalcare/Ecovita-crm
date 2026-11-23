@@ -4,6 +4,7 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 import { centroCfg } from '@/modulos/configuracion/centro';
 import { guardarClinica, leerClinica, quitarImagenClinica, selloLegal, subirImagenClinica } from '@/modulos/configuracion/clinica';
 import { deshacerCambio } from '@/modulos/configuracion/escribir';
+import { guardarHorarios, leerHorarios } from '@/modulos/configuracion/horarios';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -12,7 +13,7 @@ type P = { accion: string };
 /** GET /api/configuracion/:accion — entrar a Configuraciones pide «Configurar el sistema»; cada sección, su permiso. */
 export const GET = conAuth<P>('puede_ver_configuracion', async (_req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
-  const r: Record<string, () => Promise<unknown>> = { centro: () => centroCfg(q), clinica: () => leerClinica(q) };
+  const r: Record<string, () => Promise<unknown>> = { centro: () => centroCfg(q), clinica: () => leerClinica(q), horarios: () => leerHorarios(q) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
@@ -22,7 +23,7 @@ export const POST = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acc
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
     guardar_clinica: () => guardarClinica(q, i, p), subir_imagen: () => subirImagenClinica(q, i, p), quitar_imagen: () => quitarImagenClinica(q, i, p),
-    sello_legal: () => selloLegal(q, i, p), deshacer: () => deshacerCambio(q, i.id, p),
+    sello_legal: () => selloLegal(q, i, p), guardar_horarios: () => guardarHorarios(q, i, p), deshacer: () => deshacerCambio(q, i.id, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

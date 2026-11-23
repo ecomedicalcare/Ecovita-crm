@@ -43,10 +43,21 @@
 - [x] «N cambios sin guardar», campo cambiado resaltado, Descartar / Guardar, Ctrl+S y aviso al salir.
 - [x] Centro: buscador de ajustes, Puesta a punto (8 puntos, cada uno lleva a su ajuste), tarjetas de las áreas (las
       en espera marcadas), Communication Hub, últimos cambios con **Deshacer** (de la bitácora: valor de antes y después).
-### config-2 · Mi empresa › Horarios y feriados (pestaña Horarios) — pendiente
-- [ ] De un vistazo (abierto ahora, semana, ocupación, próximo feriado), semana interactiva con pausas y «Copiar el lunes»,
-      horas exactas, parámetros de agendamiento con «lo que ve quien agenda», pantalla de turnos (4 sub-pestañas: Pantalla,
-      Llamado y voz, Ticket, Conexión) y feriados (calendario del año, oficiales Ley 139-97, medio día, nacional/interno).
+### config-2a · Mi empresa › Horarios y feriados (pestaña Horarios) — hecha
+- [x] De un vistazo: abierto ahora (cierra / abre…), semana (horas, días, cupos), ocupación de la semana, próximo feriado.
+- [x] Índice fijo de secciones (Horario semanal, Agendamiento, Pantalla de turnos, Feriados).
+- [x] Semana en barras: arrastrar apertura, cierre y pausa (15 min), doble clic agrega/quita la pausa, tocar un día cerrado
+      lo abre (8–17), línea de «ahora», «Copiar el lunes a los días activos», «Deshacer» (40 pasos), horas y cupos por día.
+- [x] Horas exactas, pausas y cupos en tabla (máx. 1–500; la pausa solo si va en orden y cabe).
+- [x] Parámetros (duración 5–240, intervalo 5–120, anticipación 0–30 y 1–365) con la explicación viva y «Lo que ve quien
+      agenda» (horarios del día, tachados los que pisan la pausa; ventana web de 14 días).
+- [x] Feriados: agregar (fecha, descripción, medio día, nacional/interno), año en 12 meses con leyenda y navegación, próximos
+      4, «Cargar feriados oficiales» (Ley 139-97, calculados), interruptor (apagado no bloquea) y borrar; todo pendiente
+      hasta «Guardar configuración» (barra fija, Ctrl+S, aviso al salir).
+### config-2b · Pantalla de turnos — pendiente
+- [ ] Pantalla (fuera de horario, encabezado, título, nombre, mensaje, refresco, logo, mostrar estudio/médico/turno),
+      Llamado y voz (timbre, voz, texto con variables, repetir, velocidad, aviso, escuchar, llamado de prueba), Ticket
+      (automático, papel 80/58, qué lleva, mensaje, pie, vista previa) y Conexión (enlace, copiar, abrir, regenerar).
 ### Siguientes (ver plan): Documentos clínicos · Servicios y operación · Seguridad y accesos · Hub (Notificaciones, SMTP)
 
 ## Corregido / mejorado respecto al CRM
@@ -57,3 +68,5 @@
 - Los logos del menú son los de la marca propia (`marca_*`): sin subir ninguno, se ve la marca Ecognia.
 - Cada guardado anota en la bitácora el valor de antes y después de cada clave (el CRM solo decía «actualizados»).
 - El correo se limpia y el enlace del mapa se valida también en el servidor.
+- Un feriado borrado queda con `deleted_at` (el CRM lo borraba); los oficiales se calculan en el navegador y el servidor
+  (mismo algoritmo de Pascua) y el lunes de traslado sigue la Ley 139-97.

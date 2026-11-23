@@ -56,3 +56,4 @@ export * from './inventario-catalogo.js';
 export * from './inventario-tipos.js';
 export * from './compras.js';
 export * from './configuracion.js';
+export * from './configuracion-horarios.js';
