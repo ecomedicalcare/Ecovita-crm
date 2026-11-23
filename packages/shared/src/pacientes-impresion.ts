@@ -118,3 +118,6 @@ export interface RespuestaHcMasivo {
   /** Pedidos sin historia clínica: no van en el ZIP, salen en el manifiesto. */
   sinHc: { id: number; nombre: string }[];
 }
+
+/** Firma y sello del médico al pie del PDF de UNA consulta (hc-exportar-pdf.php, hc_pdf_firma_digital). */
+export interface FirmaConsultaHc { firma: string | null; sello: string | null; medico: string; exequatur: string }

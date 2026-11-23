@@ -8,6 +8,7 @@ import {
   alergiaGuardar, crearHc, guardarAntecedentes, guardarGenerales, marcarNoAplica, quitar, tratamientoEstado, tratamientoGuardar, vacunaGuardar,
 } from '@/modulos/historia/escribir';
 import { expediente } from '@/modulos/historia/expediente';
+import { firmaConsulta } from '@/modulos/historia/firmaPdf';
 import { buscarPacientes, listar } from '@/modulos/historia/lista';
 import { resumen } from '@/modulos/historia/resumen';
 import { catalogoGuardar, catalogoQuitar, catalogoVacunas, puedeCatalogo } from '@/modulos/historia/vacunasCatalogo';
@@ -29,6 +30,7 @@ export const GET = conAuth<P>('puede_ver_historia_clinica', async (req, ctx, { a
     pacientes: async () => ({ rows: await buscarPacientes(s.get('q') ?? '', n('id')) }),
     expediente: () => expediente(q, n('id'), n('paciente_id')),
     consulta: () => consulta(q, n('id')),
+    firma_consulta: async () => ({ firma: await firmaConsulta(n('id')) }),
     cie10: async () => ({ rows: await cie10(s.get('q') ?? '') }),
     meds: async () => ({ rows: await meds(s.get('q') ?? '') }),
     citas_paciente: async () => ({ rows: await citasPaciente(n('paciente_id')) }),

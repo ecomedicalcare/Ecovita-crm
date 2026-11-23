@@ -59,6 +59,24 @@
       Llamado y voz (timbre, voz, texto con variables, repetir, velocidad, aviso, escuchar, llamado de prueba), Ticket
       (automático, papel 80/58, qué lleva, mensaje, pie, vista previa **en vivo**) y Conexión (enlace, copiar, abrir, cambiar);
       se guarda con el mismo «Guardar configuración» de Horarios. Usa la voz, el ticket y el enlace de la Agenda ya migrada.
+### config-3a · Documentos clínicos › Historia Clínica y Nota de Evolución — hecha
+- [x] Esquema común de ajustes por sección (`ESQUEMAS_CFG`: tipo, límites, por defecto) + `GET seccion?tab=` / `POST guardar_seccion`.
+- [x] Historia Clínica: formato del expediente con fichas {YYYY} {YY} {MM} {NNNNN}, vista previa, máximo 20 caracteres y el
+      próximo expediente; empezar en; retención; autoguardado; unidad de peso; diagnóstico para cerrar; alerta de alergias;
+      notas privadas; grupos sanguíneos (uno por línea, vista en fichas); marca de agua, firma y sello, nota de confidencialidad.
+- [x] **Conectado:** el PDF de una consulta lleva la firma y el sello del médico al pie (faltaba en Ecognia) y respeta
+      «Firma y sello del médico en la nota de consulta».
+- [x] Nota de Evolución: frases rápidas SOAP por sección («Etiqueta | texto», ___, «Sugeridas», fichas, 20 máx.; igual a las
+      sugeridas = no se guarda) y firma / sello en el PDF. «Adjuntos y edición» se explica: no aplica con el flujo aprobado.
+### config-3b · Documentos clínicos › Certificados (vista del CRM, RONDA 45) — hecha
+- [x] De un vistazo: próximo certificado (con el formato nuevo, desde dónde empieza), este año (vigentes, vencen en 15 días),
+      escudo de autenticidad 0–4. Índice fijo (Numeración, Vigencia, Autenticidad, Textos).
+- [x] Numeración: número vivo y «se reinicia…», prefijo (mayúsculas, máx. 10), empezar desde, formato con fichas (prefijo,
+      año, año corto, mes, correlativo, guion, barra, − / + dígito, «El de siempre»), los próximos tres y el aviso si no sirve
+      (mismas reglas que certFormatoNumero, compartidas con la API).
+- [x] Vigencia (1–365) con número, fichas, regla y la fecha de vencimiento; Autenticidad (6 interruptores); Textos (declaración
+      legal con «imprimirla», pie con contador) y la hoja del certificado en vivo (número, sellos, firma, QR, vigencia, pie).
+- [x] «Motor PDF» (mPDF/TCPDF) no aplica en Ecognia; la clave de Google Translate irá en Inteligencia (en espera).
 ### Siguientes (ver plan): Documentos clínicos · Servicios y operación · Seguridad y accesos · Hub (Notificaciones, SMTP)
 
 ## Corregido / mejorado respecto al CRM

@@ -1,5 +1,5 @@
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
-import type { CentroDoc, ConsultaHc, HcExpediente } from '@ecovita/shared';
+import type { CentroDoc, ConsultaHc, FirmaConsultaHc, HcExpediente } from '@ecovita/shared';
 import { COLOR, LINEA, MUTED, SEVERIDAD, fecha, fechaHora, info, membrete, seccion, tabla } from './piezas';
 
 /**
@@ -76,7 +76,17 @@ function problemas(e: HcExpediente): Content | null {
   return tabla(['CIE-10', 'Diagnóstico', 'Consultas', 'Desde'], [...m.values()].map((p) => [{ text: p.c || '—', bold: true }, p.n, { text: String(p.v), alignment: 'center' }, fecha(p.f)]), ['auto', '*', 'auto', 'auto']);
 }
 
-export function documentoHc(e: HcExpediente, c: CentroDoc, usuario: string, hoy: string, ahora: string): TDocumentDefinitions {
+/** Firma y sello del médico al pie (solo en el PDF de una consulta y si Configuraciones › Historia Clínica lo deja). */
+const pieFirma = (f: FirmaConsultaHc): Content => ({
+  margin: [0, 34, 0, 0], unbreakable: true,
+  columns: [{ width: '*', text: '' },
+    { width: 190, stack: [f.firma ? { image: f.firma, fit: [150, 50], alignment: 'center' } : { text: ' ', margin: [0, 40, 0, 0] },
+      { canvas: [{ type: 'line', x1: 0, y1: 2, x2: 190, y2: 2, lineWidth: 0.6, lineColor: '#94a3b8' }] },
+      { text: [f.medico ? { text: `Dr(a). ${f.medico}\n`, bold: true } : '', f.exequatur ? `Exequátur ${f.exequatur}` : 'Firma del médico'], alignment: 'center', fontSize: 7.6, margin: [0, 3, 0, 0] }] },
+    { width: '*', stack: f.sello ? [{ image: f.sello, fit: [74, 74], alignment: 'center' }] : [] }],
+});
+
+export function documentoHc(e: HcExpediente, c: CentroDoc, usuario: string, hoy: string, ahora: string, firma?: FirmaConsultaHc | null): TDocumentDefinitions {
   const alergias = e.alergias.length
     ? e.alergias.flatMap((a, i) => [...(i ? ['   '] : []), { text: a.agente, bold: true, color: SEVERIDAD[a.severidad] ?? '#b91c1c' }, { text: ` (${a.severidad}${a.reaccion ? `: ${a.reaccion}` : ''})`, fontSize: 7.4, color: MUTED }])
     : [e.niegaAlergias ? { text: 'Niega alergias', bold: true, color: '#047857' } : { text: 'No registradas', color: '#b45309' }];
@@ -113,6 +123,7 @@ export function documentoHc(e: HcExpediente, c: CentroDoc, usuario: string, hoy:
       ...(e.vacunas.length ? [seccion('Vacunas'), tabla(['Vacuna', 'Dosis', 'Aplicada', 'Próximo refuerzo'], e.vacunas.map((v) => [{ text: v.vacuna, bold: true }, v.dosis, fecha(v.fecha), v.refuerzo ? fecha(v.refuerzo) : '—']))] : []),
       seccion(`Consultas (${e.consultas.length}) · de la más reciente a la primera`),
       ...(e.consultas.length ? e.consultas.map(consulta) : [{ text: 'Sin consultas cerradas.', color: MUTED }]),
+      ...(firma ? [pieFirma(firma)] : []),
     ],
   };
 }

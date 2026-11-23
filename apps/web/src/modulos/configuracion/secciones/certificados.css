@@ -1,0 +1,52 @@
+/* Certificados (configuracion-certificados.css del CRM, RONDA 45): número vivo, fichas, vigencia, autenticidad y la hoja. */
+.cfg-ct-lay { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.2rem; align-items: start; }
+.cfg-ct-numvivo { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; flex-wrap: wrap; padding: .75rem .9rem; border-radius: .8rem;
+  background: color-mix(in srgb, var(--cfg-tc) 9%, var(--ck-card)); border: 1px dashed color-mix(in srgb, var(--cfg-tc) 50%, var(--ck-line)); }
+.cfg-ct-numvivo .cfg-mono { font-size: 1.35rem; font-weight: 700; color: var(--cfg-tc); }
+.cfg-ct-numvivo small { color: var(--ck-muted); }
+.cfg-ct-fichas { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.cfg-ct-fichas button { padding: .3rem .6rem; border-radius: .55rem; border: 1px solid var(--ck-line); background: var(--ck-soft); color: var(--ck-text); font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; }
+.cfg-ct-fichas button em { font-style: normal; color: var(--ck-muted); margin-left: .3rem; font-weight: 500; }
+.cfg-ct-fichas button:hover, .cfg-ct-fichas button:focus-visible { border-color: var(--cfg-tc); color: var(--cfg-tc); }
+.cfg-ct-fichas button.is-alt { border-style: dashed; }
+.cfg-ct-fichas__sep { width: 1px; height: 1.2rem; background: var(--ck-line); margin: 0 .2rem; }
+.cfg-ct-mal { color: var(--ck-danger); }
+.cfg-ct-vig__top { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.cfg-ct-vig__n { width: 5.5rem; font-weight: 800; text-align: center; }
+.cfg-ct-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-left: auto; }
+.cfg-ct-chips button { min-width: 2.6rem; padding: .3rem .5rem; border-radius: .55rem; border: 1px solid var(--ck-line); background: var(--ck-card); color: var(--ck-text); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.cfg-ct-chips button.is-on { background: var(--cfg-tc); border-color: var(--cfg-tc); color: #fff; }
+.cfg-ct-vig__linea { display: flex; align-items: center; gap: .6rem; font-size: .8rem; color: var(--ck-muted); flex-wrap: wrap; }
+.cfg-ct-vig__barra { flex: 1 1 8rem; height: .45rem; border-radius: 99px; background: var(--ck-soft); overflow: hidden; }
+.cfg-ct-vig__barra i { display: block; height: 100%; background: var(--cfg-tc); border-radius: inherit; }
+.cfg-ct-auth { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.cfg-ct-auth__item { display: flex; align-items: center; gap: .6rem; padding: .65rem .75rem; border-radius: .8rem; border: 1px solid var(--ck-line); cursor: pointer; }
+.cfg-ct-auth__item.is-on { border-color: color-mix(in srgb, var(--ck-ok) 55%, var(--ck-line)); background: color-mix(in srgb, var(--ck-ok) 8%, var(--ck-card)); }
+.cfg-ct-auth__ico { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: .6rem; display: grid; place-items: center; background: var(--ck-soft); color: var(--ck-muted); }
+.cfg-ct-auth__item.is-on .cfg-ct-auth__ico { color: var(--ck-ok); }
+.cfg-ct-auth__t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .cfg-ct-auth__t b { font-size: .82rem; } .cfg-ct-auth__t small { font-size: .72rem; color: var(--ck-muted); }
+/* La hoja del certificado */
+.cfg-ct-hoja-wrap { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: .5rem; }
+.cfg-ct-hoja { position: relative; display: flex; flex-direction: column; gap: .55rem; padding: 1.2rem; border-radius: .4rem; background: #fff; color: #334155; font-size: .7rem; line-height: 1.55;
+  border: 5px double #bbf7d0; box-shadow: 0 24px 50px -28px rgba(15,23,42,.55); }
+.cfg-ct-hoja__enc { display: flex; gap: .6rem; align-items: center; padding-bottom: .5rem; border-bottom: 2px solid #16a34a; }
+.cfg-ct-hoja__enc b { color: #0f172a; font-size: .8rem; } .cfg-ct-hoja__enc small { display: block; color: #64748b; }
+.cfg-ct-hoja__logo { flex: 0 0 auto; width: 2.4rem; height: 2.4rem; border-radius: .5rem; display: grid; place-items: center; overflow: hidden; background: #e0f2fe; color: #0e7490; }
+.cfg-ct-hoja__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.cfg-ct-hoja__num { text-align: right; color: #15803d; font-size: .72rem; }
+.cfg-ct-hoja h4 { margin: .1rem 0; text-align: center; letter-spacing: .14em; font-size: .82rem; color: #0f172a; }
+.cfg-ct-hoja p { margin: 0; }
+.cfg-ct-hoja__legal { font-size: .6rem; color: #64748b; font-style: italic; }
+.cfg-ct-hoja__pie { display: flex; justify-content: space-between; align-items: flex-end; gap: .4rem; margin-top: .4rem; }
+.cfg-ct-hoja__pie > div { transition: opacity .25s, filter .25s; }
+.cfg-ct-hoja__pie > .is-off { opacity: .12; filter: grayscale(1); }
+.cfg-ct-hoja__firma { display: flex; flex-direction: column; align-items: center; width: 6rem; } .cfg-ct-hoja__firma svg { width: 100%; height: 1.8rem; }
+.cfg-ct-hoja__firma small { border-top: 1px solid #94a3b8; width: 100%; text-align: center; font-size: .55rem; }
+.cfg-ct-hoja__sellomed, .cfg-ct-hoja__sello { width: 3.2rem; height: 3.2rem; border-radius: 50%; display: grid; place-items: center; text-align: center; font-size: .42rem; font-weight: 800; transform: rotate(-12deg); }
+.cfg-ct-hoja__sellomed { border: 2px solid #1d4ed8; color: #1d4ed8; } .cfg-ct-hoja__sello { border: 2px solid #16a34a; color: #16a34a; }
+.cfg-ct-hoja__qr { display: grid; grid-template-columns: repeat(3, .7rem); gap: 2px; }
+.cfg-ct-hoja__qr i { width: .7rem; height: .7rem; background: #0f172a; border-radius: 1px; } .cfg-ct-hoja__qr i:nth-child(2n) { background: #cbd5e1; }
+.cfg-ct-hoja__vig { text-align: center; font-weight: 700; color: #15803d; }
+.cfg-ct-hoja__footer { border-top: 1px solid #e2e8f0; padding-top: .3rem; font-size: .56rem; color: #94a3b8; text-align: center; }
+@media (max-width: 1050px) { .cfg-ct-lay { grid-template-columns: 1fr; } .cfg-ct-hoja-wrap { position: static; max-width: 26rem; } }
+@media (max-width: 600px) { .cfg-ct-auth { grid-template-columns: 1fr; } }

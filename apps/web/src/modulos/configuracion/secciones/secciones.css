@@ -1,0 +1,10 @@
+/* Secciones de Documentos clínicos (cfg-soap del CRM: frases SOAP por columna con su color). */
+.cfg-soap { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem; }
+.cfg-soap__col { display: flex; flex-direction: column; gap: .5rem; padding: .8rem; border-radius: 1rem; border: 1px solid color-mix(in srgb, var(--tc) 30%, var(--ck-line));
+  background: color-mix(in srgb, var(--tc) 5%, var(--ck-card)); }
+.cfg-soap__head { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.cfg-soap__tag { display: inline-flex; align-items: center; gap: .35rem; font-weight: 800; font-size: .82rem; color: var(--tc); }
+.cfg-soap__ta { font-size: .8rem; line-height: 1.5; min-height: 10rem; }
+.cfg-soap__prev { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.cfg-soap__prev span { padding: .2rem .5rem; border-radius: 99px; font-size: .7rem; font-weight: 700; color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--ck-card)); }
+.cfg-soap__prev small { margin-left: auto; font-size: .68rem; color: var(--ck-muted); }
