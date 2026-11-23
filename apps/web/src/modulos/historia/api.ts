@@ -1,4 +1,4 @@
-import type { VacunaCatalogo } from '@ecovita/shared';
+import type { FirmaConsultaHc, VacunaCatalogo } from '@ecovita/shared';
 import type {
   DetalleConsultaHistoria, ExpedienteHc, ListaHc, OpcionesHc, PacienteHcBusqueda, RespuestaHcMasivo, ResumenHc,
 } from '@ecovita/shared';
@@ -46,9 +46,11 @@ export async function enviar<T extends Resp = Resp>(accion: string, datos: Recor
 
 /** PDF del expediente (o de una sola consulta) con los datos de impresión de Pacientes › Exportar HC. */
 export async function pdf(pid: number, consultaId?: number) {
-  const [d, { default: pdfMake }, vfsMod, { documentoHc }] = await Promise.all([
+  const [d, { default: pdfMake }, vfsMod, { documentoHc }, f] = await Promise.all([
     api<RespuestaHcMasivo>('/api/pacientes/hc-masivo', { method: 'POST', body: JSON.stringify({ ids: [pid] }) }),
     import('pdfmake/build/pdfmake'), import('pdfmake/build/vfs_fonts'), import('../pacientes/hc-zip/pdf'),
+    // Una sola consulta: firma y sello del médico al pie (Configuraciones › Historia Clínica)
+    consultaId ? api<{ firma: FirmaConsultaHc | null }>(`/api/historia/firma_consulta?id=${consultaId}`).catch(() => ({ firma: null })) : Promise.resolve({ firma: null }),
   ]);
   const e = d.expedientes[0];
   if (!e) throw new Error('Este paciente todavía no tiene historia clínica.');
@@ -62,7 +64,7 @@ export async function pdf(pid: number, consultaId?: number) {
   const dos = (x: number) => String(x).padStart(2, '0');
   const hoy = `${dos(n.getDate())}/${dos(n.getMonth() + 1)}/${n.getFullYear()}`;
   const ahora = `${hoy} ${dos(n.getHours() % 12 || 12)}:${dos(n.getMinutes())} ${n.getHours() < 12 ? 'a. m.' : 'p. m.'}`;
-  pdfMake.createPdf(documentoHc(e, d.centro, d.usuario, hoy, ahora), undefined, undefined, vfs).open();
+  pdfMake.createPdf(documentoHc(e, d.centro, d.usuario, hoy, ahora, f.firma), undefined, undefined, vfs).open();
 }
 
 /** Lo que todavía vive en el CRM (Agenda, Indicaciones/recetas, Certificados, PACS, Evaluaciones) hasta su ronda. */

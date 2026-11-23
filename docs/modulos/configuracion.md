@@ -59,6 +59,15 @@
       Llamado y voz (timbre, voz, texto con variables, repetir, velocidad, aviso, escuchar, llamado de prueba), Ticket
       (automático, papel 80/58, qué lleva, mensaje, pie, vista previa **en vivo**) y Conexión (enlace, copiar, abrir, cambiar);
       se guarda con el mismo «Guardar configuración» de Horarios. Usa la voz, el ticket y el enlace de la Agenda ya migrada.
+### config-3a · Documentos clínicos › Historia Clínica y Nota de Evolución — hecha
+- [x] Esquema común de ajustes por sección (`ESQUEMAS_CFG`: tipo, límites, por defecto) + `GET seccion?tab=` / `POST guardar_seccion`.
+- [x] Historia Clínica: formato del expediente con fichas {YYYY} {YY} {MM} {NNNNN}, vista previa, máximo 20 caracteres y el
+      próximo expediente; empezar en; retención; autoguardado; unidad de peso; diagnóstico para cerrar; alerta de alergias;
+      notas privadas; grupos sanguíneos (uno por línea, vista en fichas); marca de agua, firma y sello, nota de confidencialidad.
+- [x] **Conectado:** el PDF de una consulta lleva la firma y el sello del médico al pie (faltaba en Ecognia) y respeta
+      «Firma y sello del médico en la nota de consulta».
+- [x] Nota de Evolución: frases rápidas SOAP por sección («Etiqueta | texto», ___, «Sugeridas», fichas, 20 máx.; igual a las
+      sugeridas = no se guarda) y firma / sello en el PDF. «Adjuntos y edición» se explica: no aplica con el flujo aprobado.
 ### Siguientes (ver plan): Documentos clínicos · Servicios y operación · Seguridad y accesos · Hub (Notificaciones, SMTP)
 
 ## Corregido / mejorado respecto al CRM

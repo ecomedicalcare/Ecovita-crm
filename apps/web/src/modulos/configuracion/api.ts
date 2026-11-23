@@ -1,4 +1,4 @@
-import type { AjustesClinica, AjustesTurnos, CentroCfg, DatosClinicaCfg, DatosHorarios, DatosTurnos, ImagenClinica, PedidoHorarios } from '@ecovita/shared';
+import type { AjustesClinica, AjustesTurnos, CentroCfg, DatosClinicaCfg, DatosHorarios, DatosSeccionCfg, DatosTurnos, ImagenClinica, PedidoHorarios } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -53,3 +53,8 @@ export const guardarTurnos = (ajustes: Partial<AjustesTurnos>) => post<{ mensaje
 export const logoTurnos = async (f: File | null) => post<{ imagen: string | null; mensaje: string }>('logo_turnos', f ? { b64: await aBase64(f, 1200) } : { quitar: true });
 export const enlaceTurnos = () => post<{ token: string; msg: string }>('enlace_turnos', {});
 export const pruebaTurnos = () => post<{ msg: string }>('prueba_turnos', {});
+
+// ── Secciones de ajustes (Historia Clínica, Nota de Evolución…) ──
+export const claveSeccion = (tab: string) => `/api/configuracion/seccion?tab=${tab}`;
+export const seccion = (tab: string) => api<DatosSeccionCfg>(claveSeccion(tab), { cache: 'no-store' });
+export const guardarSeccion = (tab: string, ajustes: Record<string, unknown>) => post<{ mensaje: string }>('guardar_seccion', { tab, ajustes });

@@ -40,8 +40,8 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('horarios', 'horarios', 'Horarios y feriados', 'calendar-clock', '#2563eb', 'Horario de atención, agendamiento, pantalla de turnos y feriados', { migrada: true }),
   ] },
   { clave: 'documentos', k: 'cfg_documentos', titulo: 'Documentos clínicos', icono: 'files', color: '#16a34a', desc: 'Cada documento con su pestaña y su vista del CRM', secciones: [
-    S('hc', 'hc', 'Historia Clínica', 'folder-heart', '#db2777', 'Expediente, signos vitales, autoguardado y PDF'),
-    S('notaevolucion', 'notaevolucion', 'Nota de Evolución', 'notebook-pen', '#8b5cf6', 'Adjuntos, frases SOAP y PDF'),
+    S('hc', 'hc', 'Historia Clínica', 'folder-heart', '#db2777', 'Expediente, signos vitales, autoguardado y PDF', { migrada: true }),
+    S('notaevolucion', 'notaevolucion', 'Nota de Evolución', 'notebook-pen', '#8b5cf6', 'Frases SOAP y PDF', { migrada: true }),
     S('indicaciones', 'indicaciones', 'Indicación Médica', 'clipboard-list', '#ea580c', 'Plantillas, recetas y PDF', { enlace: { ruta: '/plantillas?pestana=reglas', texto: 'Abrir Plantillas' } }),
     S('certificados', 'certificados', 'Certificados', 'scroll-text', '#16a34a', 'Formato y textos de certificados'),
     S('evaluaciones', 'evaluaciones', 'Evaluación Médica', 'heart-pulse', '#0d9488', 'Opciones de evaluaciones médicas'),

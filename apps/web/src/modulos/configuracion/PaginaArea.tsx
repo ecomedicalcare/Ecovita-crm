@@ -6,6 +6,8 @@ import { useConsulta } from '@/lib/consulta';
 import { tituloPestana } from '@/marco/marca';
 import * as api from './api';
 import { Empresa } from './empresa/Empresa';
+import { HistoriaClinica } from './secciones/HistoriaClinica';
+import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
 import './configuracion.css';
 
@@ -46,7 +48,9 @@ export default function PaginaArea() {
         <div role="tabpanel" className="cfg-panel">
           {!puede ? <SinPermiso s={s} permitidas={permitidas} />
             : a.clave === 'empresa' ? <Empresa s={s} />
-              : <Pendiente s={s} />}
+              : s.tab === 'hc' ? <HistoriaClinica />
+                : s.tab === 'notaevolucion' ? <NotaEvolucion />
+                  : <Pendiente s={s} />}
         </div>
       </>}
     </div>
