@@ -1,83 +1,64 @@
-# Plan · Configuraciones (Carlos, 22-nov-2026)
+# Plan · Configuraciones (Carlos, 22–23-nov-2026)
 
-> Estado: **propuesta visual para Carlos.** Lienzo con las 4 pantallas: https://claude.ai/artifact/GTYGJjeXMkTUh5V6kk5HaU
-> No se construye nada hasta que Carlos lo apruebe. Se preservan **todas** las funciones del CRM (paridad en
-> `docs/modulos/configuracion.md`, se escribe al arrancar config-1); solo cambian el orden y el estilo.
+> **Decisión de Carlos (23-nov):** se **preservan las pestañas** de cada módulo y **la vista de cada pestaña como en el
+> CRM** (le gustan en especial Certificados, PACS, Evaluación médica e Ítems). La propuesta del lienzo
+> (https://claude.ai/artifact/GTYGJjeXMkTUh5V6kk5HaU: 19 pestañas → 7 áreas, otro estilo) **queda descartada**.
+> Se migra igual que Ítems: **exactamente igual, solo adaptado al kit**. Las mejoras van aparte y solo si Carlos las aprueba.
 
-## El problema hoy
-`configuracion.php` tiene **19 pestañas en una sola página** (5 841 líneas + 1 941 de acciones + 3 915 de JS): clínica,
-horarios, contabilidad, seguridad, notificaciones, SMTP, IA, asistente, permisos, HC, nota de evolución, indicaciones,
-certificados, evaluaciones, legales, especialidades, inventario, PACS y estudios. Cuesta encontrar un ajuste, no se ve
-qué falta por configurar ni cómo queda el cambio, y varias pestañas tratan lo mismo (Notificaciones + SMTP + Asistente
-son «comunicación»; HC + Nota de evolución + Indicaciones + Certificados + Legales son «documentos clínicos»).
+## Lo que se conserva tal cual (`configuracion.php`)
+- Encabezado «Configuraciones / <sección>» con el ícono, el nombre en el color de la pestaña y su descripción.
+- Las **19 pestañas** en `PestanasGoo`, en el mismo orden, cada una con **su color** (`--tc`) y su ícono; las que la persona
+  no tiene permitidas se ven **con candado** (no se esconden) y muestran la tarjeta «No tienes permiso…» con quién es el
+  superadministrador y «Lo que sí puedes configurar».
+- Cada pestaña con **su misma vista, tarjetas, campos, botones y vistas previas** (CSS de `configuracion-*.css`):
 
-## La estrategia: 19 pestañas → 7 áreas
-| Área | Une (pestañas del CRM) | Secciones (`PestanasGoo`) |
-|---|---|---|
-| **1 · Mi empresa** | clínica, horarios | Datos y marca (logo claro/oscuro, identidad del CRM) · Firma y sello · Horarios y feriados · Documentos y pie de PDF |
-| **2 · Comunicación** | notificaciones, SMTP, asistente (voz), plantillas de correo de Empresas | Canales (WhatsApp, correo, SMS, pantalla y voz) · Cuándo se avisa · Plantillas |
-| **3 · Seguridad y accesos** | seguridad, permisos | Contraseñas y bloqueo · Roles y permisos · Sesiones activas · Bitácora de cambios |
-| **4 · Clínica** | hc, notaevolucion, indicaciones, certificados, evaluaciones, legales, especialidades, pacs | Historia clínica · Plantillas clínicas · Certificados y legales · Evaluación médica · Médicos y especialidades · PACS |
-| **5 · Operación** | estudios (Ítems), inventario + ajustes de Agenda | Agenda · Ítems y clasificación · Inventario · Tareas |
-| **6 · Finanzas y fiscal** | contabilidad + lo nuevo (`plan-modulos-nuevos.md`) | Contabilidad y gasto express · Perfil tributario · NCF / e-CF · ARS (§12) · Cobro |
-| **7 · Inteligencia** | ia, asistente (Eco) | Proveedores de IA y claves · Eco · API e integraciones (§7) |
+| # | Pestaña (`?tab=`) | Color | Permiso / notas |
+|---|---|---|---|
+| 1 | Clínica (`clinica`) | | datos, logos, firma y sello |
+| 2 | Horarios (`horarios`) | | |
+| 3 | Contabilidad (`contabilidad`) | | pide «Ver contabilidad» |
+| 4 | IA (`ia`) | | |
+| 5 | Seguridad (`seguridad`) | | solo superadmin |
+| 6 | Notificaciones (`notificaciones`) | | |
+| 7 | Correo SMTP (`smtp`) | | solo superadmin |
+| 8 | Permisos (`permisos`) | | solo superadmin |
+| 9 | Historia clínica (`hc`) | | |
+| 10 | Indicaciones (`indicaciones`) | | ya enlazada con Plantillas |
+| 11 | Certificados (`certificados`) | #16a34a | vista del CRM (le gusta a Carlos) |
+| 12 | Evaluación médica (`evaluaciones`) | #0d9488 | vista del CRM (le gusta a Carlos) |
+| 13 | Documentos legales (`legales`) | #4f46e5 | |
+| 14 | Nota de evolución (`notaevolucion`) | | |
+| 15 | Médicos y especialidades (`especialidades`) | #d97706 | |
+| 16 | Inventario (`inventario`) | #0f766e | |
+| 17 | PACS (`pacs`) | #0284c7 | vista del CRM (le gusta a Carlos) |
+| 18 | Ítems (`estudios`) | #0891b2 | ya migrada como «Clasificación y numeración»: se muda aquí igual |
+| 19 | Asistente (`asistente`) | | |
 
-- El sidebar: «Configuración» pasa a **título** con las 7 áreas como ítems (`/configuracion/<area>`), como pide §6 del
-  plan de módulos nuevos (ahora agrupado en áreas, no 19 ítems).
-- **Una sola fuente:** los ajustes de un módulo (p. ej. preferencias de Ítems, umbrales de Inventario) viven en su área y
-  también se abren desde el ⋯ del propio módulo; es el mismo componente, no una copia.
-- Cada pestaña vieja tiene su dirección nueva (`?tab=smtp` → `/configuracion/comunicacion?s=canales`), así los enlaces
-  del CRM y de otros módulos siguen funcionando.
+(Los colores vacíos se copian de `$tabs_def` al escribir la ficha.)
 
-## Lo innovador (pantalla por pantalla)
-### 1 · Centro de configuración (inicio)
-- **Buscador de ajustes** (Ctrl K): «logo», «ayuno», «SMTP», «ITBIS» llevan directo al campo resaltado. Índice generado
-  desde la definición de cada sección (nombre, sinónimos, permiso): solo aparece lo que el usuario puede ver.
-- **Puesta a punto de la clínica**: anillo 6/8 con lo que falta (datos y RNC, logos, horario, probar correo, token de
-  WhatsApp por vencer, firma del médico, NCF, IA). Cada pendiente lleva a su campo. «Seguir la guía» los recorre en orden.
-- **7 tarjetas de área** con estado (bien / atención / sin configurar) y el último cambio.
-- **Últimos cambios** (de la bitácora): quién cambió qué, con «Deshacer» del cambio (guarda el valor anterior).
+- El sidebar sigue `plan-modulos-nuevos.md` §6: «Configuración» como título y **cada pestaña un ítem** que abre
+  `/configuracion/<pestaña>` con esa pestaña activa; dentro de la pantalla siguen las `PestanasGoo`.
+- `?tab=<clave>` del CRM redirige a la pestaña nueva (los enlaces de otros módulos siguen funcionando).
 
-### 2 · Mi empresa · vista previa en vivo
-- Formulario a la izquierda, **vista previa a la derecha** que cambia mientras se escribe: membrete del PDF, correo y
-  carnet (Alternar PDF / Correo / Carnet). El campo cambiado se resalta también en la vista previa.
-- Logos para fondo claro y oscuro; sin logo propio se usa el de Ecognia («Volver al logo del CRM»).
-- **Barra fija** (`ck-barra-fija`): «N cambios sin guardar · cuáles», Descartar / Guardar; aviso al salir con cambios.
-
-### 3 · Comunicación · canales y plantillas
-- **Tarjetas de canal** con estado real (conectado, sin probar, token por vencer) y acción directa: «Probar», «Enviar
-  correo de prueba», «Renovar token», «Escuchar voz» (ElevenLabs o Piper, ver §6 de módulos nuevos).
-- **Línea de tiempo de avisos**: al agendar → 24 h antes → 2 h antes → resultados listos → cumpleaños; tocar un punto
-  lo activa o abre su plantilla.
-- **Editor de plantillas** con variables en chips (`{paciente}`, `{estudio}`, `{fecha}`, `{preparacion}`…) y la
-  **burbuja de WhatsApp / correo** con datos de ejemplo. `{preparacion}` sale de la ficha del ítem (pedido de Carlos en
-  `plan-items.md`: preparación en el recordatorio por WhatsApp y correo). «Enviarme una prueba».
-
-### 4 · En el celular
-- Inicio en una columna: buscador, puesta a punto y la lista de áreas con su punto de estado. Dentro de un área, las
-  secciones en `PestanasGoo` y la vista previa debajo del formulario. Probado 240–1440 px (§1g).
-
-## Reglas que se cumplen
-- Kit y Personalizar: acento con `var(--ck-acc)`, contenedores `ck-card`, claro y oscuro (el lienzo muestra el oscuro).
-- Permisos iguales al PHP por sección (`puede_configurar_*` / `superadmin`), `conAuth` en cada acción; cada guardado
-  y cada «Deshacer» va a la bitácora con el valor anterior.
-- Claves (SMTP, WhatsApp, IA, ElevenLabs) cifradas en el servidor, nunca se devuelven al navegador (solo «guardada ·
-  termina en …4f2a»). Firmas y sellos en carpeta privada.
-- Máximo 300 líneas por archivo: una subcarpeta por área (`modulos/configuracion/<area>/`) y una por sección en la API.
-- Datos: `configuracion_clinica` y demás tablas pasan a `config.*` en PostgreSQL (migración nueva `039-*`).
+## Cómo se trabaja
+- Antes de cada ronda: ficha de paridad `docs/modulos/configuracion.md` con cada campo, botón, validación y acción de
+  `configuracion-actions.php` / `configuracion.js` de esa pestaña. Nada puede faltar.
+- **Captura del CRM al lado de la migrada** para cada pestaña, para que Carlos compare antes de cerrar.
+- Solo cambia lo que exige el kit (botones `ck-btn`, tarjetas `ck-card`, Personalizar, claro/oscuro, celular) y la
+  corrección de errores del CRM (anotada en la ficha). El color de cada pestaña se conserva.
+- Claves (SMTP, WhatsApp, IA) cifradas en el servidor; firmas y sellos en carpeta privada; cada guardado a la bitácora.
+- Datos en PostgreSQL (`config.*`, migración nueva `039-*`); máximo 300 líneas por archivo (una subcarpeta por pestaña).
 
 ## Rondas propuestas
-1. **config-1 · base**: ficha de paridad de las 19 pestañas, esquema `config` (039), centro de configuración (buscador,
-   puesta a punto, tarjetas, últimos cambios con deshacer), menú con las 7 áreas y redirecciones de `?tab=`.
-2. **config-2 · Mi empresa** con vista previa en vivo (y los PDF del CRM leyendo el nuevo logo/datos).
-3. **config-3 · Comunicación** (canales, avisos, plantillas con `{preparacion}`).
-4. **config-4 · Seguridad y accesos** (roles y permisos como el CRM, sesiones).
-5. **config-5 · Clínica** (las 8 pestañas clínicas).
-6. **config-6 · Operación + Inteligencia** (lo de Ítems e Inventario ya hecho se muda aquí; IA y Eco).
-7. **config-7 · Finanzas y fiscal** (contabilidad del CRM; lo nuevo se agrega con su módulo).
+1. **config-1**: marco (encabezado, 19 pestañas con color y candado, tarjeta sin permiso, menú, redirecciones) +
+   Clínica y Horarios.
+2. **config-2**: Certificados, Evaluación médica, Documentos legales, Nota de evolución, Historia clínica, Indicaciones.
+3. **config-3**: PACS, Ítems (mudanza), Inventario, Médicos y especialidades.
+4. **config-4**: Notificaciones, Correo SMTP, Asistente, IA.
+5. **config-5**: Seguridad, Permisos, Contabilidad.
 
-## Preguntas para Carlos
-1. ¿Te gustan las **7 áreas** y cómo se agrupan las 19 pestañas? ¿Moverías alguna?
-2. ¿El **sidebar** muestra las 7 áreas debajo del título «Configuración», o solo un ítem que abre el centro?
-3. ¿**Deshacer** desde «Últimos cambios» para todos, o solo para administradores?
-4. ¿La «Puesta a punto» la ve todo el que entra a Configuración o solo el superadmin?
+## Mejoras opcionales (solo si Carlos las aprueba, una por una, sin cambiar las vistas)
+1. Buscador de ajustes en el encabezado (escribes «logo» y te lleva a la pestaña y al campo).
+2. Punto de aviso en la pestaña cuando falta algo (p. ej. correo sin probar, token de WhatsApp por vencer).
+3. Barra fija «cambios sin guardar» con Descartar / Guardar y aviso al salir.
+4. Vista previa del recordatorio por WhatsApp/correo con la preparación del paciente (`plan-items.md`).

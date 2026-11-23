@@ -67,9 +67,9 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (22-nov-2026)
 
-> **22-nov (noche, 3):** Configuraciones: plan visual para Carlos en `docs/plan-configuracion.md` (19 pestañas → 7 áreas,
-> centro con buscador y puesta a punto, vistas previas en vivo, deshacer cambios) y lienzo con 4 pantallas
-> (https://claude.ai/artifact/GTYGJjeXMkTUh5V6kk5HaU). **No se construye** hasta que Carlos responda las 4 preguntas.
+> **23-nov:** Configuraciones: Carlos descartó la propuesta de 7 áreas. Se **preservan las 19 pestañas y la vista de
+> cada una como en el CRM** (Certificados, PACS, Evaluación médica, Ítems…); plan y rondas en `docs/plan-configuracion.md`.
+> Mejoras solo opcionales. Esperando su visto bueno para arrancar config-1.
 >
 > **22-nov (noche, 2):** Ítems item-3 hecho: Cambios masivos (`/item/masivos`: tabla editable, «Aplicar a las filas de esta
 > página», barra fija), Excel del filtro y su importación (por id o código ITM), ficha PDF (ver / descargar) y ZIP de fichas.
