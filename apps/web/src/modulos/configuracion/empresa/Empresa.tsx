@@ -3,7 +3,7 @@ import { chequeoClinica, type ImagenClinica, type SeccionCfg } from '@ecovita/sh
 import { Boton, Icono, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
-import { Pendiente } from '../Paneles';
+import { Horarios } from '../horarios/Horarios';
 import { LogoClinica, SeccionDatos, nombreDe, type Imgs } from './Datos';
 import { SeccionFirma } from './Firma';
 import { useBorradorCl } from './useBorradorCl';
@@ -12,9 +12,13 @@ import './empresa.css';
 /**
  * Mi empresa (pestañas Clínica y Horarios del CRM). Datos y logos y Firma y sello comparten el borrador y la barra de
  * guardar (en el CRM eran un solo formulario); arriba, «De un vistazo» de la pestaña Clínica: la clínica, el perfil
- * completo y el último cambio. Horarios y feriados llega en la ronda config-2.
+ * completo y el último cambio. Horarios y feriados vive en horarios/.
  */
 export function Empresa({ s }: { s: SeccionCfg }) {
+  return s.clave === 'horarios' ? <Horarios /> : <Clinica s={s} />;
+}
+
+function Clinica({ s }: { s: SeccionCfg }) {
   const { datos: d, error, recargar } = useConsulta(api.CLAVE_CLINICA, api.clinica, { mantener: true });
   const b = useBorradorCl(d, recargar);
   const [img, setImgs] = useState<Imgs | null>(null);
@@ -27,7 +31,6 @@ export function Empresa({ s }: { s: SeccionCfg }) {
     return () => window.removeEventListener('keydown', k);
   }, [b]);
 
-  if (s.clave === 'horarios') return <Pendiente s={s} />;
   if (error && !d) return <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} />;
   if (!d || !b.aj || !img) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
 

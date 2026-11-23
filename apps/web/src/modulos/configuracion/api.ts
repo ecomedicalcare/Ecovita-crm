@@ -1,4 +1,4 @@
-import type { AjustesClinica, CentroCfg, DatosClinicaCfg, ImagenClinica } from '@ecovita/shared';
+import type { AjustesClinica, AjustesTurnos, CentroCfg, DatosClinicaCfg, DatosHorarios, DatosTurnos, ImagenClinica, PedidoHorarios } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -40,3 +40,16 @@ export async function subirImagen(clave: ImagenClinica, f: File | Blob, max = 12
   if (f instanceof File && !f.type.startsWith('image/')) throw new Error('Elige una imagen (PNG, JPG o WEBP).');
   return post<{ imagen: string; mensaje: string }>('subir_imagen', { clave, b64: await aBase64(f, max) });
 }
+
+// ── Horarios y feriados ──
+export const CLAVE_HORARIOS = '/api/configuracion/horarios';
+export const horarios = () => api<DatosHorarios>(CLAVE_HORARIOS, { cache: 'no-store' });
+export const guardarHorarios = (p: PedidoHorarios) => post<{ mensaje: string }>('guardar_horarios', p);
+
+// ── Pantalla de turnos ──
+export const CLAVE_TURNOS = '/api/configuracion/turnos';
+export const turnos = () => api<DatosTurnos>(CLAVE_TURNOS, { cache: 'no-store' });
+export const guardarTurnos = (ajustes: Partial<AjustesTurnos>) => post<{ mensaje: string }>('guardar_turnos', { ajustes });
+export const logoTurnos = async (f: File | null) => post<{ imagen: string | null; mensaje: string }>('logo_turnos', f ? { b64: await aBase64(f, 1200) } : { quitar: true });
+export const enlaceTurnos = () => post<{ token: string; msg: string }>('enlace_turnos', {});
+export const pruebaTurnos = () => post<{ msg: string }>('prueba_turnos', {});

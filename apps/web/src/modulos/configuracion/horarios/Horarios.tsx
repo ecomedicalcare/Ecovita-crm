@@ -1,0 +1,88 @@
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Boton, Icono, Vacio, nf, toast } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import * as api from '../api';
+import { Tarjeta } from '../empresa/piezas';
+import { Turnos } from '../turnos/Turnos';
+import { useBorradorTv } from '../turnos/useBorradorTv';
+import { Agendamiento } from './Agendamiento';
+import { Feriados } from './Feriados';
+import { Semana } from './Semana';
+import { fmtH, leerDia, minutosDia, useBorradorHor } from './useBorradorHor';
+import '../empresa/empresa.css';
+import './horarios.css';
+
+/**
+ * Mi empresa › Horarios y feriados = pestaña Horarios del CRM (RONDA 12c/33/44): de un vistazo (abierto ahora,
+ * semana, ocupación, próximo feriado), índice de secciones, horario por día, agendamiento, pantalla de turnos y
+ * feriados, con un solo «Guardar configuración» fijo abajo.
+ */
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+export function Horarios() {
+  const { datos: d, error, recargar } = useConsulta(api.CLAVE_HORARIOS, api.horarios, { mantener: true });
+  const b = useBorradorHor(d, recargar);
+  const { datos: dt, recargar: recargarTv } = useConsulta(api.CLAVE_TURNOS, api.turnos, { mantener: true });
+  const t = useBorradorTv(dt, recargarTv);
+  const total = b.cambios.total + t.cambios.length;
+  // Un solo «Guardar configuración» para Horarios y la pantalla de turnos (como el formulario del CRM)
+  const guardar = async () => {
+    if (b.cambios.total) await b.guardar();
+    if (t.cambios.length) { try { const m = await t.guardar(); if (m && !b.cambios.total) toast('ok', m); } catch (e) { toast('error', (e as Error).message); } }
+  };
+  const descartar = () => { b.descartar(); t.descartar(); };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && total) { e.preventDefault(); void guardar(); } };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  });
+  if (error && !d) return <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} />;
+  if (!d || !b.dias || !b.params) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+
+  const activos = b.dias.filter((x) => leerDia(x).on && leerDia(x).ok);
+  const cupos = activos.reduce((s, x) => s + x.max, 0), pct = cupos ? Math.min(100, Math.round((d.pulso.citas / cupos) * 100)) : 0;
+  const prox = b.fer.find((f) => !f.borrar && f.activo && f.fecha >= d.pulso.hoy);
+  const enDias = prox ? Math.round((Date.parse(`${prox.fecha}T00:00:00`) - Date.parse(`${d.pulso.hoy}T00:00:00`)) / 864e5) : 0;
+  return (
+    <>
+      <section className="cfg-hero cfg-hero--4" aria-label="De un vistazo">
+        <div className={`cfg-hero__main cfg-hp-ahora${d.pulso.abierto ? ' is-abierto' : ''}`}><span className="cfg-hp-pulso" aria-hidden="true" />
+          <div><small>Ahora mismo</small><b>{d.pulso.abierto ? 'Abierto' : 'Cerrado'}</b>
+            <span>{d.pulso.abierto ? `Cierra a las ${d.pulso.cierra}` : d.pulso.abre ? `Abre ${d.pulso.abre}` : 'Sin horario de atención'}</span></div></div>
+        <div><small>Semana</small><b>{fmtH(activos.reduce((s, x) => s + minutosDia(x), 0))}</b><span>{activos.length} días de atención · {nf(cupos)} citas máx.</span></div>
+        <div><small>Ocupación esta semana</small><b>{pct} %</b><span>{nf(d.pulso.citas)} de {nf(cupos)} cupos</span>
+          <span className="cfg-hp-meter" role="img" aria-label={`${pct} % ocupado`}><i style={{ width: `${pct}%` }} /></span></div>
+        <div><small>Próximo feriado</small>{prox ? <><b>{Number(prox.fecha.slice(8))} {MESES[Number(prox.fecha.slice(5, 7)) - 1]}</b>
+          <span>{prox.nombre} · {enDias === 0 ? 'hoy' : enDias === 1 ? 'mañana' : `en ${enDias} días`}</span></> : <><b>—</b><span>No hay feriados próximos registrados</span></>}</div>
+      </section>
+      <nav className="cfg-hor-nav" aria-label="Secciones de Horarios">
+        <a href="#cfgHorDias"><Icono n="calendar" /> Horario semanal</a><a href="#cfgHorParam"><Icono n="timer" /> Agendamiento</a>
+        <a href="#cfgHorTv"><Icono n="monitor" /> Pantalla de turnos</a><a href="#cfgHorFeriados"><Icono n="calendar-range" /> Feriados</a>
+      </nav>
+      <Tarjeta id="cfgHorDias" icono="calendar" titulo="Horarios de atención por día" desc="Activa los días laborables y define hora de apertura, cierre y máximo de citas diarias"
+        extra={<Link className="ck-btn ck-btn--ghost ck-btn--sm" to="/agenda"><Icono n="calendar" /> Ver Agenda</Link>}>
+        <Semana b={b} />
+      </Tarjeta>
+      <Tarjeta id="cfgHorParam" icono="timer" tinte="violet" titulo="Parámetros de agendamiento" desc="Duración de cada cita y ventana de tiempo permitida para agendar">
+        <Agendamiento b={b} />
+      </Tarjeta>
+      <Tarjeta id="cfgHorTv" icono="monitor" titulo="Pantalla de turnos (TV o tablet de la sala de espera)"
+        desc="Se alimenta sola de la Agenda. El orden de espera es por hora de llegada («Marcar llegada»); el turno se asigna al llegar y es el mismo del ticket">
+        {dt && t.aj ? <Turnos t={t} d={dt} /> : <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}
+      </Tarjeta>
+      <Tarjeta id="cfgHorFeriados" icono="calendar-range" tinte="amber" titulo="Feriados y días no laborables"
+        desc="Días en que la clínica no atiende citas. Apagado, el feriado se conserva pero la Agenda no bloquea ese día"
+        extra={<span className="cfg-fer-cnt">{b.fer.filter((f) => !f.borrar).length}</span>}>
+        <Feriados b={b} d={d} />
+      </Tarjeta>
+      <small className="cfg-hint">{d.ultimo ? `Último cambio: ${d.ultimo.fecha}${d.ultimo.por ? ` · ${d.ultimo.por}` : ''}` : 'Sin cambios registrados desde Ecognia'}</small>
+      {total > 0 && (
+        <div className="ck-barra-fija cfg-guardar" role="region" aria-label="Cambios sin guardar">
+          <span><i className="cfg-guardar__punto" /> Hay cambios sin guardar</span>
+          <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={descartar} disabled={b.guardando}>Descartar</Boton>
+          <Boton variante="primary" tamano="sm" icono="save" ocupado={b.guardando} onClick={() => void guardar()}>Guardar configuración</Boton>
+        </div>)}
+    </>
+  );
+}
