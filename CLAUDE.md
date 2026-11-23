@@ -40,7 +40,7 @@
 - Antes de cada ronda, trae lo último del CRM (`git pull` en carcopilator) y vuelve a correr `tools/extraer-*.mjs`:
   el CRM sigue cambiando mientras se migra.
 - Nunca subas `.env`, claves, SQL con datos ni nada de pacientes. Para desarrollo, una base con datos ficticios.
-- **Configuraciones:** se migra igual al CRM (mismas 19 pestañas y la vista de cada una), según `docs/plan-configuracion.md`.
+- **Configuraciones:** 6 áreas + la pestaña Configuración del Communication Hub; las vistas de Certificados, PACS, Evaluación, Ítems… iguales al CRM. Ver `docs/plan-configuracion.md` (versión 3).
 - **Empresas / salud ocupacional:** el plan es `docs/plan-empresas.md` (propuesta; se construye solo lo que Carlos apruebe).
 - **taste-skill** (`.claude/skills/design-taste-frontend`, v2.5.1): en el CRM solo se usa su criterio de movimiento,
   microinteracciones y anti-«hecho por IA»; sus reglas de sitios de empresa son solo para páginas públicas. Manda el kit.

@@ -67,8 +67,8 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (22-nov-2026)
 
-> **23-nov:** Configuraciones: Carlos descartó la propuesta de 7 áreas. Se **preservan las 19 pestañas y la vista de
-> cada una como en el CRM** (Certificados, PACS, Evaluación médica, Ítems…); plan y rondas en `docs/plan-configuracion.md`.
+> **23-nov:** Configuraciones versión 3 (mezcla): 6 áreas + Configuración en el Communication Hub, conservando las
+> vistas del CRM que le gustan; ver `docs/plan-configuracion.md`.
 > Mejoras solo opcionales. Esperando su visto bueno para arrancar config-1.
 >
 > **22-nov (noche, 2):** Ítems item-3 hecho: Cambios masivos (`/item/masivos`: tabla editable, «Aplicar a las filas de esta
