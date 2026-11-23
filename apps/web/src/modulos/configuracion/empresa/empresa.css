@@ -19,6 +19,7 @@
 /* De un vistazo */
 .cfg-hero { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: .9rem; }
 .cfg-hero > * { min-width: 0; padding: 1rem 1.1rem; border-radius: 1.1rem; background: var(--ck-card); border: 1px solid var(--ck-line); display: flex; flex-direction: column; gap: .25rem; }
+.cfg-hero > * > div { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
 .cfg-hero small { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ck-muted); }
 .cfg-hero b { font-size: 1.05rem; } .cfg-hero span { font-size: .8rem; color: var(--ck-muted); }
 .cfg-hero__main { flex-direction: row !important; align-items: center; gap: .9rem !important; background: linear-gradient(135deg, color-mix(in srgb, var(--cfg-tc) 13%, var(--ck-card)), var(--ck-card) 70%) !important; }
@@ -27,7 +28,7 @@
 .cfg-hero__logo img, .cfg-tarjeta__logo img { max-width: 90%; max-height: 90%; object-fit: contain; }
 .cfg-hero__perfil { flex-direction: row !important; align-items: center; gap: .9rem !important; }
 .cfg-hero .cfg-anillo { width: 3.6rem; height: 3.6rem; } .cfg-hero .cfg-anillo i { width: 2.8rem; height: 2.8rem; font-size: .8rem; }
-.cfg-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: .2rem 0; }
+.cfg-chips, .cfg-hero > * > div.cfg-chips { display: flex; flex-direction: row; flex-wrap: wrap; gap: .3rem; margin: .2rem 0; }
 .cfg-chips span { display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .45rem; border-radius: .45rem; background: var(--ck-soft); font-size: .72rem; color: var(--ck-text); }
 
 /* Vista previa al lado */
@@ -59,8 +60,8 @@
 .cfg-menu.is-oscuro > div { background: #1e293b; }
 .cfg-menu i { display: block; height: .4rem; border-radius: .3rem; background: #e2e8f0; } .cfg-menu.is-oscuro i { background: #334155; }
 .cfg-menu i.is-corto { width: 60%; }
-.cfg-menu__logo { display: grid; place-items: center; max-width: 100%; height: 2.4rem; margin-bottom: .2rem; }
-.cfg-menu__logo img, .cfg-menu__ico img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.cfg-menu__logo { display: grid; place-items: center; width: 100%; max-width: 100%; height: 2.4rem; margin-bottom: .2rem; }
+.cfg-menu__logo img, .cfg-menu__ico img { width: 100%; height: 100%; object-fit: contain; }
 .cfg-menu__ico { display: grid; place-items: center; align-self: center; width: 2rem; height: 2rem; margin-bottom: .2rem; }
 
 /* Imagen */

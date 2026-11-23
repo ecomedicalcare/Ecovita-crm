@@ -18,7 +18,7 @@ const DEF: Partial<Record<string, string>> = {
 const MAX: Partial<Record<string, number>> = { clinic_address: 1000, clinic_maps_url: 500, clinic_habilitacion: 60 };
 const ETIQUETA: Record<string, string> = {
   clinic_name: 'nombre legal', clinic_nombre_com: 'nombre comercial', clinic_rnc: 'RNC', clinic_address: 'dirección', clinic_phone: 'teléfono',
-  clinic_whatsapp: 'WhatsApp', clinic_email: 'correo', clinic_slogan: 'slogan', clinic_director: 'director', clinic_sello_size_mm: 'tamaño del sello',
+  clinic_whatsapp: 'WhatsApp', clinic_email: 'correo', clinic_maps_url: 'ubicación en el mapa', clinic_habilitacion: 'habilitación MSP', clinic_slogan: 'slogan', clinic_director: 'director', clinic_sello_size_mm: 'tamaño del sello',
   clinic_logo_mostrar: 'logo en PDF', clinic_sello_mostrar: 'sello en documentos', clinic_sello_legal_mostrar: 'sello en documentos legales',
 };
 const nombreDe = (k: string) => ETIQUETA[k] ?? (k in IMAGENES_CLINICA ? IMAGENES_CLINICA[k as ImagenClinica][0].toLowerCase() : k.replace(/^clinic_/, '').replace(/_/g, ' '));
