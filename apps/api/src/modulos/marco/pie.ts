@@ -10,6 +10,8 @@ import { marcaPropia } from './marcaPropia';
  */
 const TTL_MS = 10 * 60 * 1000;
 let cache: { datos: DatosPie; hasta: number } | null = null;
+/** Olvida la caché (Configuraciones › Mi empresa acaba de guardar). */
+export const olvidarCache = () => { cache = null; };
 const CLAVES = ['clinic_name', 'clinic_nombre_com', 'clinic_slogan', 'clinic_rnc', 'clinic_phone', 'clinic_email', 'clinic_logo_path', 'clinic_logoadmin_path'];
 
 export async function datosPie(): Promise<DatosPie> {

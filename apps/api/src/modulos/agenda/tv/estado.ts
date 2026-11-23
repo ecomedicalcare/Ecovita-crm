@@ -4,6 +4,7 @@ import { cfgBool, cfgNum, cfgTexto } from '../../acceso/config';
 import { ahoraRd, hoyRd } from '../comun';
 import { cerradoAhora } from './horario';
 import { medicoTv, nombreTv } from './nombres';
+import { imgPara } from '../../docmed/archivo';
 
 /**
  * Estado de la sala hoy para la pantalla de turnos (tvEstado de agenda-tv.php): quién pasa ahora, la cola por orden de
@@ -27,8 +28,8 @@ export async function opcionesTv(): Promise<OpcionesTv> {
 
 /** Logo de la pantalla: el cargado para la TV → logo blanco del menú → logo blanco → logo (ruta del CRM). */
 async function logoTv(): Promise<string | null> {
-  for (const k of ['tv_logo_path', 'clinic_logo_sidebar_white_path', 'clinic_logo_white_path', 'clinic_logo_path']) {
-    const p = (await cfgTexto(k, '')).trim();
+  for (const k of ['tv_logo_path', 'marca_logo_white_path', 'clinic_logo_sidebar_white_path', 'clinic_logo_white_path', 'clinic_logo_path']) {
+    const p = (await imgPara((await cfgTexto(k, '')).trim())).trim();
     if (p) return p;
   }
   return null;

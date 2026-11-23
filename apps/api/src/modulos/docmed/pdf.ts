@@ -2,7 +2,7 @@ import type { PdfDoc, ValidacionDoc } from '@ecovita/shared';
 import { ej, uno } from '@/lib/pg';
 import { cfg, cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { EDAD, JOIN_MED, err, vigDefecto } from './comun';
-import { comoDataUri } from './archivo';
+import { comoDataUri, imgPara } from './archivo';
 import { medsDe } from './leer';
 import { tipoDoc } from './tipos';
 import { clasificar, fmtCedula, fmtTel, hoyRd, signosLeer, vigencia } from './util';
@@ -27,8 +27,8 @@ export async function centroYCfg(): Promise<Pick<PdfDoc, 'centro' | 'cfg'>> {
   return {
     centro: { nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), especialidad: await cfgTexto('clinic_specialty', 'Unidad Médica Diagnóstica'),
       direccion: await cfgTexto('clinic_address', 'Santo Domingo, RD'), telefono: await cfgTexto('clinic_phone', ''), whatsapp: await cfgTexto('clinic_whatsapp', ''),
-      email: await cfgTexto('clinic_email', ''), rnc: await cfgTexto('clinic_rnc', ''), logo: (await cfgTexto('clinic_logo_path', '')) || 'images/logoadmin.png',
-      sello: (await cfgBool('clinic_sello_mostrar', true)) ? (await cfgTexto('clinic_sello_path', '')) || null : null, sello_mm: await n('clinic_sello_size_mm', 25, 10) },
+      email: await cfgTexto('clinic_email', ''), rnc: await cfgTexto('clinic_rnc', ''), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))) || 'images/logoadmin.png',
+      sello: (await cfgBool('clinic_sello_mostrar', true)) ? (await imgPara(await cfgTexto('clinic_sello_path', ''))) || null : null, sello_mm: await n('clinic_sello_size_mm', 25, 10) },
     cfg: { formato: (['carta', 'media', 'a5'].includes(formato) ? formato : 'carta') as PdfDoc['cfg']['formato'], marca_agua: await cfgBool('indicacion_pdf_marca_agua', true),
       marca_alpha: Number(await cfg('indicacion_pdf_marca_agua_alpha', 0.07)) || 0.07, firma: await cfgBool('indicacion_pdf_firma', true), sello: await cfgBool('indicacion_pdf_sello_medico', true),
       logo: await cfgBool('clinic_logo_mostrar', true), firma_w: await n('firma_medico_width_mm', 45, 20), firma_h: await n('firma_medico_height_mm', 12, 6),

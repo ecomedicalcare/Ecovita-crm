@@ -1,4 +1,5 @@
 import { sel } from '@/lib/pg';
+import { imgPara } from '../docmed/archivo';
 
 /**
  * Logo propio de la empresa (pedido de Carlos): por defecto todo el sistema muestra la marca Ecognia; si la empresa sube
@@ -16,13 +17,15 @@ export interface MarcaPropia {
 const CLAVES = ['marca_logo_path', 'marca_logo_white_path', 'marca_icono_path', 'marca_icono_white_path'];
 const TTL_MS = 10 * 60 * 1000;
 let cache: { datos: MarcaPropia | null; hasta: number } | null = null;
+/** Olvida la caché (Configuraciones › Mi empresa acaba de guardar). */
+export const olvidarCache = () => { cache = null; };
 
 export async function marcaPropia(): Promise<MarcaPropia | null> {
   if (cache && cache.hasta > Date.now()) return cache.datos;
   const d: Record<string, string> = {};
   try {
     const filas = await sel<{ clave: string; valor: string | null }>('SELECT clave, valor FROM sistema.configuracion WHERE clave IN (:claves)', { claves: CLAVES });
-    for (const { clave, valor } of filas) d[clave] = (valor ?? '').trim();
+    for (const { clave, valor } of filas) d[clave] = (await imgPara((valor ?? '').trim())).trim();
   } catch {
     /* sin la tabla: marca Ecognia */
   }

@@ -1,4 +1,5 @@
 import { cfgTexto } from '../acceso/config';
+import { imgPara } from '../docmed/archivo';
 
 /**
  * Opciones del módulo (dlOpcionesDef / dlOpciones · Configuraciones › Documentos legales) ya validadas, datos de la clínica,
@@ -43,10 +44,10 @@ export async function clinicaDl() {
   return {
     nombre: await t('clinic_name', 'ECOMEDICC'), comercial: await t('clinic_nombre_com'), eslogan: await t('clinic_slogan'),
     direccion: await t('clinic_address'), telefono: await t('clinic_phone'), whatsapp: await t('clinic_whatsapp'), rnc: await t('clinic_rnc'),
-    email: await t('clinic_email'), web: await t('clinic_website'), logo: (await t('clinic_logo_path')) || 'images/logoinstitucional.png',
+    email: await t('clinic_email'), web: await t('clinic_website'), logo: (await imgPara(await t('clinic_logo_path'))) || 'images/logoinstitucional.png',
     director: { nombre: await t('clinic_director'), cargo: (await t('clinic_director_cargo')) || 'Director Médico', cmd: await t('clinic_director_cmd'),
-      firma: (await t('clinic_director_firma_path')) || null },
+      firma: (await imgPara(await t('clinic_director_firma_path'))) || null },
     sello: { mostrar: !['0', '', 'false', 'off', 'no'].includes((await t('clinic_sello_legal_mostrar', '1')).toLowerCase()),
-      mm: mmSello >= 20 && mmSello <= 55 ? mmSello : 44, ruta: (await t('clinic_sello_path')) || null },
+      mm: mmSello >= 20 && mmSello <= 55 ? mmSello : 44, ruta: (await imgPara(await t('clinic_sello_path'))) || null },
   };
 }

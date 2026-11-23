@@ -2,6 +2,7 @@ import { sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import { err, esFecha, exigir, log, puede, type Quien } from './comun';
 import type { Peticion } from '../acceso/registro';
+import { imgPara } from '../docmed/archivo';
 
 /**
  * Datos para «Exportar» de la Agenda (exportar-pdf.php / CSV): las citas del rango con los filtros activos (estado,
@@ -37,6 +38,6 @@ export async function exportarCitas(q: Quien, s: URLSearchParams, p: Peticion) {
   return {
     citas, total: t?.total ?? 0, n_total: t?.n ?? 0, desde, hasta,
     clinica: { nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), especialidad: await cfgTexto('clinic_specialty', ''), direccion: await cfgTexto('clinic_address', ''),
-      telefono: await cfgTexto('clinic_phone', ''), email: await cfgTexto('clinic_email', ''), logo: (await cfgTexto('clinic_logo_path', '')) || null },
+      telefono: await cfgTexto('clinic_phone', ''), email: await cfgTexto('clinic_email', ''), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))) || null },
   };
 }

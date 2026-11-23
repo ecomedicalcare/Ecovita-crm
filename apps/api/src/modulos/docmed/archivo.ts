@@ -1,4 +1,5 @@
 import { env } from '@/lib/env';
+import { leerArchivo, TIPOS as TIPOS_PRIV } from '@/lib/archivos';
 import { HttpError } from '@/lib/http';
 
 /**
@@ -8,7 +9,23 @@ import { HttpError } from '@/lib/http';
 const RUTA = /^(images|uploads)\/[\w\-./ ]+\.(png|jpe?g|webp|gif|svg)$/i;
 const TIPOS: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
 
+/**
+ * Imágenes subidas en Ecognia desde Configuraciones (logos, firma del director, sello): «ecognia:configuracion/…» en la
+ * carpeta privada. Solo esa subcarpeta: ninguna otra ruta privada (archivos clínicos) sale por aquí.
+ */
+export const PREFIJO_PROPIA = 'ecognia:';
+const PROPIA = /^ecognia:configuracion\/[\w\-/]+\.(png|jpg|webp)$/;
+async function propia(r: string): Promise<{ b: Buffer; tipo: string }> {
+  if (!PROPIA.test(r) || r.includes('..')) throw new HttpError(400, 'Archivo no permitido.', 'archivo');
+  const ruta = r.slice(PREFIJO_PROPIA.length);
+  return { b: await leerArchivo(ruta), tipo: TIPOS_PRIV[ruta.split('.').pop()!] ?? 'image/png' };
+}
+
 export async function archivoCrm(ruta: string): Promise<Response> {
+  if (ruta.startsWith(PREFIJO_PROPIA)) {
+    const { b, tipo } = await propia(ruta);
+    return new Response(new Uint8Array(b), { headers: { 'Content-Type': tipo, 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" } });
+  }
   const r = ruta.replace(/\\/g, '/').replace(/^\/+/, '');
   if (!RUTA.test(r) || r.includes('..')) throw new HttpError(400, 'Archivo no permitido.', 'archivo');
   const base = env().CRM_PUBLICO_URL.replace(/\/$/, '');
@@ -27,6 +44,9 @@ export async function archivoCrm(ruta: string): Promise<Response> {
 export async function comoDataUri(ruta: string | null | undefined): Promise<string | null> {
   const r = String(ruta ?? '').replace(/\\/g, '/').replace(/^\/+/, '');
   if (!r || r.startsWith('data:')) return r || null;
+  if (r.startsWith(PREFIJO_PROPIA)) {
+    try { const { b, tipo } = await propia(r); return `data:${tipo};base64,${b.toString('base64')}`; } catch { return null; }
+  }
   try {
     const res = await archivoCrm(r);
     const tipo = res.headers.get('Content-Type') ?? 'image/png';
@@ -34,4 +54,13 @@ export async function comoDataUri(ruta: string | null | undefined): Promise<stri
   } catch {
     return null;
   }
+}
+
+/**
+ * Ruta de imagen lista para mandar al navegador: las del CRM siguen siendo su ruta (urlCrm las muestra desde el CRM);
+ * las subidas en Ecognia viajan incrustadas (data URI), porque no tienen dirección pública.
+ */
+export async function imgPara(ruta: string | null | undefined): Promise<string> {
+  const r = String(ruta ?? '');
+  return r.startsWith(PREFIJO_PROPIA) ? (await comoDataUri(r)) ?? '' : r;
 }
