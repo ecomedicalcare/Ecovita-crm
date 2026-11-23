@@ -35,6 +35,9 @@ sub-menú, tarjetas y vista previa); las demás se unen en una sola vista.
   los módulos que ya están en Ecognia (p. ej. Indicación médica en Plantillas, Clasificación de Ítems, retención de
   PACS, avisos de la Agenda): una sola fuente, sin duplicar pantallas, y lo que se guarda aquí lo leen esos módulos.
 
+- **Actualizaciones seguras** (novedades, «Actualizar ahora» firmado con reversa, interruptores de mejoras): en el
+  plan, `docs/plan-actualizaciones.md`.
+
 ## Referencia: las 19 pestañas del CRM
 - Encabezado «Configuraciones / <sección>» con el ícono, el nombre en el color de la pestaña y su descripción.
 - Las **19 pestañas** en `PestanasGoo`, en el mismo orden, cada una con **su color** (`--tc`) y su ícono; las que la persona
