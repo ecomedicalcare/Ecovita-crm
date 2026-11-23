@@ -1,3 +1,4 @@
+import { AREAS_CFG } from './configuracion.js';
 import { MODULOS_CRM, SECCIONES_MENU } from './menu.generado.js';
 
 /**
@@ -59,17 +60,25 @@ const NUEVOS: ModuloMenu[] = [
   },
 ];
 
+/** Configuración (plan-configuracion.md v3): las áreas salen bajo el título «Configuración», cada una a su página. */
+const AREAS_MENU: ModuloMenu[] = AREAS_CFG.map((a) => ({
+  k: a.k, l: a.titulo, i: a.icono, u: `configuracion/${a.clave}`, g: 'Configuración', p: 'puede_ver_configuracion',
+  crm: `configuracion?tab=${a.secciones[0]!.tab}`, kw: `configuracion ajustes ${a.titulo} ${a.secciones.map((x) => x.titulo).join(' ')}`.toLowerCase(),
+}));
+
 /** Cambios sobre los módulos que ya vienen del CRM. */
 const CAMBIOS: Readonly<Record<string, Partial<ModuloMenu>>> = {
   certificados: { g: GRUPO_DOCUMENTOS },
   vademecum: { g: GRUPO_DOCUMENTOS },
   documentos_legales: { g: GRUPO_DOCUMENTOS, u: 'medico-legales', crm: 'documentos_legales', act: ['documentos_legales', 'documentos-legales'] },
   indicaciones: { oculto: true },
+  configuracion: { l: 'Centro de configuración' },
 };
 
 export const MODULOS_MENU_ECOGNIA: readonly ModuloMenu[] = [
   ...(MODULOS_CRM as unknown as readonly ModuloMenu[]).map((m) => ({ ...m, ...(CAMBIOS[m.k] ?? {}) })),
   ...NUEVOS,
+  ...AREAS_MENU,
 ];
 
 /** Orden de Módulos clínicos y Documentos médicos (el resto del menú queda como en el CRM). */
@@ -79,6 +88,7 @@ const DOCUMENTOS = ['recetas', 'ordenes', 'certificados', 'documentos_legales', 
 const clave = (it: string | SubmenuMenu) => (typeof it === 'string' ? it : it.sub);
 
 export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as unknown as readonly SeccionMenu[]).flatMap((s) => {
+  if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion')] }];
   if (s.t !== 'Módulos clínicos') return [s];
   const porClave = new Map(s.items.map((it) => [clave(it), it]));
   // Lo que el CRM agregue a Módulos clínicos y no esté en la lista sigue apareciendo al final

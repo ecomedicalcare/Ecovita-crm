@@ -1,6 +1,7 @@
 import type { CentroDoc } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
 import { env } from '@/lib/env';
+import { imgPara } from '../../docmed/archivo';
 
 /**
  * Datos del centro para el carnet y el membrete de los PDF = iv_pdf_ctx() + cfg_clinica() del CRM (mismas claves y
@@ -11,10 +12,13 @@ const TTL_MS = 10 * 60 * 1000;
 const CLAVES = ['clinic_name', 'clinic_nombre_com', 'clinic_specialty', 'clinic_especialidad', 'clinic_address', 'clinic_phone', 'clinic_whatsapp',
   'clinic_website', 'clinic_email', 'clinic_rnc', 'clinic_logo_path', 'clinic_logo_white_path', 'hc_pdf_membrete', 'hc_texto_pie_pdf'];
 let cache: { datos: CentroDoc; hasta: number } | null = null;
+/** Olvida la caché (Configuraciones › Mi empresa acaba de guardar). */
+export const olvidarCache = () => { cache = null; };
 
 const limpiar = (p: string) => p.replace(/\\/g, '/').replace(/^\/+/, '');
 
 async function logoComoData(ruta: string): Promise<string | null> {
+  if (/^data:image\/(png|jpe?g|webp);base64,/.test(ruta)) return ruta.length > 800_000 ? null : ruta;
   if (!ruta || ruta.includes('..') || /^[a-z]+:/i.test(ruta)) return null;
   try {
     const r = await fetch(`${env().CRM_PUBLICO_URL.replace(/\/$/, '')}/${ruta}`, { signal: AbortSignal.timeout(5000) });
@@ -37,7 +41,7 @@ export async function centroDoc(): Promise<CentroDoc> {
     /* sin la tabla: valores por defecto */
   }
   const v = (k: string, def = '') => d[k] || def;
-  const logo = limpiar(v('clinic_logo_path', 'images/logoadmin.png'));
+  const logo = limpiar(await imgPara(v('clinic_logo_path', 'images/logoadmin.png')));
   const datos: CentroDoc = {
     nombre: v('clinic_name', v('clinic_nombre_com', 'ECOMEDICC')),
     especialidad: v('clinic_specialty', v('clinic_especialidad', 'Unidad Médica Diagnóstica')),
@@ -48,7 +52,7 @@ export async function centroDoc(): Promise<CentroDoc> {
     email: v('clinic_email'),
     rnc: v('clinic_rnc'),
     logo,
-    logoBlanco: limpiar(v('clinic_logo_white_path')),
+    logoBlanco: limpiar(await imgPara(v('clinic_logo_white_path'))),
     logoData: await logoComoData(logo),
     marcaAgua: !['0', 'false'].includes(v('hc_pdf_membrete', '1')),
     notaPie: v('hc_texto_pie_pdf', 'Documento confidencial de uso exclusivo del personal médico autorizado.').slice(0, 300),

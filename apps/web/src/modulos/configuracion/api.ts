@@ -1,0 +1,42 @@
+import type { AjustesClinica, CentroCfg, DatosClinicaCfg, ImagenClinica } from '@ecovita/shared';
+import { api } from '@/lib/api';
+import { invalidar } from '@/lib/consulta';
+
+/** Configuraciones (configuracion.php + configuracion-actions.php del CRM) → /api/configuracion/:accion. */
+export const CLAVE_CENTRO = '/api/configuracion/centro';
+export const CLAVE_CLINICA = '/api/configuracion/clinica';
+export const centro = () => api<CentroCfg>(CLAVE_CENTRO, { cache: 'no-store' });
+export const clinica = () => api<DatosClinicaCfg>(CLAVE_CLINICA, { cache: 'no-store' });
+
+/** Lo que muestra la clínica en otros lados (menú, pie, PDF) se vuelve a pedir. */
+function refrescar() {
+  invalidar('/api/configuracion'); invalidar('/api/marco');
+}
+const post = async <T,>(accion: string, cuerpo: unknown) => {
+  const r = await api<T>(`/api/configuracion/${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) });
+  refrescar();
+  return r;
+};
+
+export const guardarClinica = (ajustes: Partial<AjustesClinica>) => post<{ mensaje: string; cambios: number }>('guardar_clinica', { ajustes });
+export const quitarImagen = (clave: ImagenClinica) => post<{ mensaje: string }>('quitar_imagen', { clave });
+export const selloLegal = (mostrar: boolean, mm: number) => post<{ mensaje: string }>('sello_legal', { mostrar, mm });
+export const deshacer = (id: number) => post<{ mensaje: string }>('deshacer', { id });
+
+/**
+ * Achica la imagen en el navegador antes de subirla (como Ítems y Empresas): PNG para conservar la transparencia de
+ * logos, firma y sello; lado mayor `max` px.
+ */
+export async function aBase64(f: File | Blob, max = 1200): Promise<string> {
+  const bm = await createImageBitmap(f);
+  const k = Math.min(1, max / Math.max(bm.width, bm.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k));
+  c.getContext('2d')!.drawImage(bm, 0, 0, c.width, c.height);
+  bm.close();
+  return c.toDataURL('image/png').split(',')[1]!;
+}
+export async function subirImagen(clave: ImagenClinica, f: File | Blob, max = 1200) {
+  if (f instanceof File && !f.type.startsWith('image/')) throw new Error('Elige una imagen (PNG, JPG o WEBP).');
+  return post<{ imagen: string; mensaje: string }>('subir_imagen', { clave, b64: await aBase64(f, max) });
+}

@@ -1,0 +1,54 @@
+import { useEffect } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { AREAS_CFG } from '@ecovita/shared';
+import { Icono, PestanasGoo, Vacio, confirmar, type PestanaGoo } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import { tituloPestana } from '@/marco/marca';
+import * as api from './api';
+import { Empresa } from './empresa/Empresa';
+import { EnEspera, Pendiente, SinPermiso } from './Paneles';
+import './configuracion.css';
+
+/**
+ * Un área de Configuraciones (/configuracion/<area>?s=<seccion>): el encabezado del CRM «Configuraciones / sección» con
+ * el ícono y el color de la pestaña activa, las pestañas del área en PestanasGoo (cada una con su color; las que no se
+ * pueden configurar, con candado) y la vista de la sección, igual que en el CRM.
+ */
+export default function PaginaArea() {
+  const { pathname } = useLocation();
+  const a = AREAS_CFG.find((x) => pathname.startsWith(`/configuracion/${x.clave}`));
+  const { datos: c } = useConsulta(api.CLAVE_CENTRO, api.centro, { mantener: true });
+  const [sp, setSp] = useSearchParams();
+  const s = a?.secciones.find((x) => x.clave === sp.get('s')) ?? a?.secciones[0];
+  useEffect(() => { document.title = tituloPestana(a ? `${s?.titulo ?? a.titulo} · Configuración` : 'Configuración'); }, [a, s]);
+  if (!a || !s) return <div className="ck-page"><Vacio icono="settings" titulo="Área no encontrada" detalle="Vuelve al centro de configuración desde el menú." /></div>;
+
+  const permitidas = c?.permitidas ?? [];
+  const pest: PestanaGoo[] = a.secciones.map((x) => ({ valor: x.clave, etiqueta: x.titulo, icono: c && !permitidas.includes(x.tab) ? 'lock' : x.icono, color: x.color }));
+  const cambiar = async (v: string) => {
+    if (document.querySelector('.cfg-guardar') && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Si cambias de sección se pierden. ¿Cambiar igual?', confirmButtonText: 'Cambiar' })).isConfirmed) return;
+    setSp((q) => { q.set('s', v); return q; }, { replace: true });
+  };
+  const puede = !c || permitidas.includes(s.tab);
+  // Datos y logos / Firma y sello comparten borrador: cambiar entre ellas no pierde nada
+  const mismaForma = (v: string) => a.clave === 'empresa' && ['datos', 'firma'].includes(v) && ['datos', 'firma'].includes(s.clave);
+  return (
+    <div className="ck-page ck-apilado cfg-page" style={{ ['--cfg-tc' as string]: s.color }}>
+      <header className="ck-header cfg-header">
+        <span className="cfg-header__ico" aria-hidden="true"><Icono n={a.espera ? 'hourglass' : s.icono} /></span>
+        <div><h1 className="ck-title">{a.titulo} <span className="cfg-header__sep" aria-hidden="true">/</span> <span className="cfg-header__sec">{a.espera ? 'En espera' : s.titulo}</span></h1>
+          <p className="ck-sub">{a.espera ? a.desc : s.desc}</p></div>
+        <Link className="ck-btn ck-btn--ghost ck-btn--sm cfg-header__volver" to="/configuracion"><Icono n="layout-grid" /> Centro</Link>
+      </header>
+      {a.espera ? <EnEspera a={a} /> : <>
+        {a.secciones.length > 1 && <PestanasGoo etiqueta={`Secciones de ${a.titulo}`} pestanas={pest} activa={s.clave}
+          onCambiar={(v) => (mismaForma(v) ? setSp((q) => { q.set('s', v); return q; }, { replace: true }) : void cambiar(v))} />}
+        <div role="tabpanel" className="cfg-panel">
+          {!puede ? <SinPermiso s={s} permitidas={permitidas} />
+            : a.clave === 'empresa' ? <Empresa s={s} />
+              : <Pendiente s={s} />}
+        </div>
+      </>}
+    </div>
+  );
+}

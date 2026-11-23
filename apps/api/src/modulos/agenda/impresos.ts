@@ -2,6 +2,7 @@ import { sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfg } from '../acceso/config';
 import { err, exigir, fechaSql, hoyRd, log, pagada, puede, type Quien } from './comun';
+import { imgPara } from '../docmed/archivo';
 
 /**
  * Datos de los impresos térmicos de la Agenda: recibo de pago (agenda-recibo.php) y ticket de turno (agenda-ticket.php).
@@ -12,10 +13,10 @@ const si = async (k: string, d = true) => { const v = await cfg(k, d); return v 
 
 /** Encabezado común: clínica, RNC, dirección, teléfono, ancho del papel y logo. */
 export async function papel() {
-  const logo = await txt('clinic_logo_path');
+  const logo = await imgPara(await txt('clinic_logo_path'));
   return {
     ancho: Number(await cfg('tv_ticket_ancho', 80)) === 58 ? 58 : 80, conLogo: await si('tv_ticket_logo'),
-    logo: /^[\w./-]+\.(png|jpe?g|webp|gif|svg)$/i.test(logo) && !logo.includes('..') ? logo : null,
+    logo: logo.startsWith('data:image/') || (/^[\w./-]+\.(png|jpe?g|webp|gif|svg)$/i.test(logo) && !logo.includes('..')) ? logo : null,
     clinica: (await txt('clinic_nombre_com')) || (await txt('clinic_name', 'ECOMEDICC')),
     rnc: await txt('clinic_rnc'), direccion: await txt('clinic_address'), telefono: await txt('clinic_phone'), especialidad: await txt('clinic_specialty'),
   };

@@ -65,8 +65,19 @@ secretos + build. Debe pasar antes de cada commit.
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (22-nov-2026)
+## 6. Dónde quedamos (23-nov-2026)
 
+> **23-nov (2):** Configuraciones config-1 hecha (`docs/modulos/configuracion.md`): menú «Configuración» con el centro y
+> 6 áreas, centro (buscador, puesta a punto, últimos cambios con deshacer desde la bitácora), página de área con
+> PestanasGoo por color y candado, Mi empresa › Datos y logos / Firma y sello igual a la pestaña Clínica (firma dibujada,
+> sello legal al instante). Imágenes subidas en Ecognia: `ecognia:configuracion/…` privadas, incrustadas con `imgPara`
+> en PDF, menú, pie y TV. Finanzas e Inteligencia en espera. Plan de actualizaciones: `docs/plan-actualizaciones.md`.
+> Siguiente: config-2 (Horarios y feriados + pantalla de turnos).
+>
+> **23-nov:** Configuraciones versión 3 (mezcla): 6 áreas + Configuración en el Communication Hub, conservando las
+> vistas del CRM que le gustan; ver `docs/plan-configuracion.md`.
+> Mejoras solo opcionales. Esperando su visto bueno para arrancar config-1.
+>
 > **22-nov (noche, 2):** Ítems item-3 hecho: Cambios masivos (`/item/masivos`: tabla editable, «Aplicar a las filas de esta
 > página», barra fija), Excel del filtro y su importación (por id o código ITM), ficha PDF (ver / descargar) y ZIP de fichas.
 > **Ítems completo**, esperando que Carlos lo valide. Siguiente: el próximo módulo del plan cuando Carlos lo diga.

@@ -3,6 +3,7 @@ import { sel, uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, err, idioma } from './comun';
 import { nombreIdioma, textosIdioma } from './idiomas';
+import { imgPara } from '../docmed/archivo';
 
 /** Detalle de un certificado (certificados.php · modo ver), datos del PDF (certificados-pdf.php) y validación pública. */
 const SQL = `SELECT c.*, c.id::int AS id, c.fecha_emision::text AS fe, c.fecha_vencimiento::text AS fv, c.fecha_inicio::text AS fi, c.fecha_fin::text AS ff,
@@ -106,9 +107,9 @@ export async function pdfDatos(r: R): Promise<PdfCert> {
       cmd: String(r.ccmd ?? ''), firma: s(r.cfirma), sello: s(r.csello) } : null,
     empresa: r.eid ? { nombre: String(r.en ?? ''), nombre_comercial: s(r.enc), logo: s(r.elogo) } : null,
     centro: { nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), rnc: await cfgTexto('clinic_rnc', '1-32-57510-5'), telefono: await cfgTexto('clinic_phone', '(809) 466-7162'),
-      whatsapp: await cfgTexto('clinic_whatsapp', '(829) 935-1611'), direccion: await cfgTexto('clinic_address', 'Santo Domingo, RD'), logo: (await cfgTexto('clinic_logo_path', '')) || null,
+      whatsapp: await cfgTexto('clinic_whatsapp', '(829) 935-1611'), direccion: await cfgTexto('clinic_address', 'Santo Domingo, RD'), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))) || null,
       logo_mostrar: await cfgBool('clinic_logo_mostrar', true), logo_mm: await n('clinic_logo_width_mm', 22),
-      sello: (await cfgBool('clinic_sello_mostrar', true)) && (await cfgBool('cert_pdf_sello', true)) ? (await cfgTexto('clinic_sello_path', '')) || null : null, sello_mm: await n('clinic_sello_size_mm', 25) },
+      sello: (await cfgBool('clinic_sello_mostrar', true)) && (await cfgBool('cert_pdf_sello', true)) ? (await imgPara(await cfgTexto('clinic_sello_path', ''))) || null : null, sello_mm: await n('clinic_sello_size_mm', 25) },
     cfg: { firma: fs.firma, sello_medico: fs.sello, qr: await cfgBool('cert_pdf_qr_verificacion', false),
       legal: (await cfgBool('cert_pdf_texto_legal', false)) ? (await cfgTexto('cert_texto_legal', '')).trim() : '', pie: (await cfgTexto('cert_texto_pie', '')).trim(),
       firma_w: await n('firma_medico_width_mm', 45), firma_h: await n('firma_medico_height_mm', 12), sello_mm: await n('sello_medico_size_mm', 22),
