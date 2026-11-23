@@ -26,6 +26,15 @@ sub-menú, tarjetas y vista previa); las demás se unen en una sola vista.
   solo se construye su pestaña **Configuración**, que es la que ya usan Agenda y los envíos.
 - `?tab=` del CRM redirige al área y sección nueva. El permiso por sección del CRM se conserva (candado + tarjeta).
 
+### Decisiones de Carlos (23-nov, después de aprobar)
+- **Finanzas en espera:** va junto con la fase de Finanzas (Facturación e-CF, CxC, CxP, Contabilidad, ARS y el plan de
+  `plan-modulos-nuevos.md`). Primero se construyen esos módulos; luego se define y se construye esta área. Mientras,
+  la pestaña Contabilidad sigue en el CRM.
+- **Inteligencia (Eco IA) en espera:** se define cuando se desarrolle Eco IA (`plan-asistente-ia.md`).
+- **Por fases, conectando lo ya migrado:** cada ronda de Configuraciones conecta, actualiza y optimiza los ajustes de
+  los módulos que ya están en Ecognia (p. ej. Indicación médica en Plantillas, Clasificación de Ítems, retención de
+  PACS, avisos de la Agenda): una sola fuente, sin duplicar pantallas, y lo que se guarda aquí lo leen esos módulos.
+
 ## Referencia: las 19 pestañas del CRM
 - Encabezado «Configuraciones / <sección>» con el ícono, el nombre en el color de la pestaña y su descripción.
 - Las **19 pestañas** en `PestanasGoo`, en el mismo orden, cada una con **su color** (`--tc`) y su ícono; las que la persona

@@ -55,3 +55,4 @@ export * from './items.js';
 export * from './inventario-catalogo.js';
 export * from './inventario-tipos.js';
 export * from './compras.js';
+export * from './configuracion.js';
