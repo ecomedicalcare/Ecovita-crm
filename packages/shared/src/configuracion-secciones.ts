@@ -9,6 +9,8 @@ export type CampoCfg =
   | { t: 'txt'; d: string; max: number; ops?: readonly string[]; /** vacío vuelve al valor por defecto */ vacioDef?: boolean }
   | { t: 'json'; d: unknown };
 
+export const CERT_FMT = '{PREFIJO}-{YYYY}-{NNNNNN}';
+export const CERT_LEGAL = 'El presente certificado ha sido expedido de acuerdo con las disposiciones legales vigentes en la República Dominicana y es válido únicamente para los fines indicados.';
 const b = (d: boolean): CampoCfg => ({ t: 'bool', d });
 const n = (d: number, min: number, max: number, ops?: readonly number[]): CampoCfg => ({ t: 'int', d, min, max, ops });
 const x = (d: string, max: number, ops?: readonly string[], vacioDef = false): CampoCfg => ({ t: 'txt', d, max, ops, vacioDef });
@@ -24,8 +26,34 @@ export const ESQUEMAS_CFG = {
   notaevolucion: {
     notaevol_pdf_firma: b(true), notaevol_pdf_sello_medico: b(true), notaevol_frases: { t: 'json', d: {} },
   },
+  certificados: {
+    cert_prefijo: x('CERT', 10, undefined, true), cert_numero_inicio: n(1, 1, 99_999_999), cert_formato_numero: x(CERT_FMT, 60, undefined, true),
+    cert_vigencia_default_dias: n(90, 1, 365), cert_pdf_sello: b(true), cert_pdf_firma_medico: b(true), cert_pdf_sello_medico: b(true),
+    cert_pdf_qr_verificacion: b(false), cert_validar_firma_sello: b(false), cert_requiere_evaluacion: b(false), cert_pdf_texto_legal: b(false),
+    cert_texto_legal: x(CERT_LEGAL, 1000), cert_texto_pie: x('', 500),
+  },
 } as const satisfies Record<string, Record<string, CampoCfg>>;
 export type TabEsquema = keyof typeof ESQUEMAS_CFG;
+
+/** certFormatoNumero() de includes/certificados-numero.php: el formato limpio o null si no sirve (se usará el de siempre). */
+export function formatoCertValido(f0: string): string | null {
+  let f = f0.trim();
+  if (!f || f === '{PREFIJO}-{YYYY}-{NNNNN}') return CERT_FMT;
+  f = f.replace(/[^A-Za-z0-9\-_/.{}]/g, '');
+  if (!/\{N{3,8}\}/.test(f)) f = `${f.replace(/-+$/, '')}-{NNNNNN}`;
+  if ((f.match(/\{N{3,8}\}/g) ?? []).length > 1) return null;
+  if (/\{(?!PREFIJO\}|YYYY\}|YY\}|MM\}|N{3,8}\})[^}]*\}/.test(f)) return null;
+  const [p, s, pad] = partesCert(f, 'XXXXXXXXXX');
+  return p.length + pad + s.length <= 30 ? f : null;
+}
+/** [antes del correlativo, después, dígitos] con la fecha de hoy (certFormatoPartes). */
+export function partesCert(f: string, pref: string, d = new Date()): [string, string, number] {
+  const y = String(d.getFullYear());
+  const t = f.replace(/\{PREFIJO\}/g, pref).replace(/\{YYYY\}/g, y).replace(/\{YY\}/g, y.slice(2)).replace(/\{MM\}/g, String(d.getMonth() + 1).padStart(2, '0'));
+  const m = /\{(N{3,8})\}/.exec(t);
+  return m ? [t.slice(0, m.index), t.slice(m.index + m[0].length), m[1]!.length] : [`${t}-`, '', 6];
+}
+export const prefijoCert = (p: string) => p.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10) || 'CERT';
 export type ValorCfg = boolean | number | string | unknown;
 export interface DatosSeccionCfg {
   ajustes: Record<string, ValorCfg>;

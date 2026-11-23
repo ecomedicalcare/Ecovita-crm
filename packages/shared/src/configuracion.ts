@@ -43,7 +43,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('hc', 'hc', 'Historia Clínica', 'folder-heart', '#db2777', 'Expediente, signos vitales, autoguardado y PDF', { migrada: true }),
     S('notaevolucion', 'notaevolucion', 'Nota de Evolución', 'notebook-pen', '#8b5cf6', 'Frases SOAP y PDF', { migrada: true }),
     S('indicaciones', 'indicaciones', 'Indicación Médica', 'clipboard-list', '#ea580c', 'Plantillas, recetas y PDF', { enlace: { ruta: '/plantillas?pestana=reglas', texto: 'Abrir Plantillas' } }),
-    S('certificados', 'certificados', 'Certificados', 'scroll-text', '#16a34a', 'Formato y textos de certificados'),
+    S('certificados', 'certificados', 'Certificados', 'scroll-text', '#16a34a', 'Formato y textos de certificados', { migrada: true }),
     S('evaluaciones', 'evaluaciones', 'Evaluación Médica', 'heart-pulse', '#0d9488', 'Opciones de evaluaciones médicas'),
     S('legales', 'legales', 'Documentos legales', 'file-signature', '#4f46e5', 'Firmantes, modo paciente, PDF y correo de los consentimientos'),
   ] },

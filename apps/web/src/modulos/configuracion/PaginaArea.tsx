@@ -6,6 +6,7 @@ import { useConsulta } from '@/lib/consulta';
 import { tituloPestana } from '@/marco/marca';
 import * as api from './api';
 import { Empresa } from './empresa/Empresa';
+import { Certificados } from './secciones/Certificados';
 import { HistoriaClinica } from './secciones/HistoriaClinica';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
@@ -50,6 +51,7 @@ export default function PaginaArea() {
             : a.clave === 'empresa' ? <Empresa s={s} />
               : s.tab === 'hc' ? <HistoriaClinica />
                 : s.tab === 'notaevolucion' ? <NotaEvolucion />
+                  : s.tab === 'certificados' ? <Certificados />
                   : <Pendiente s={s} />}
         </div>
       </>}

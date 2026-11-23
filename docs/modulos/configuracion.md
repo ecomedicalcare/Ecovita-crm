@@ -68,6 +68,15 @@
       «Firma y sello del médico en la nota de consulta».
 - [x] Nota de Evolución: frases rápidas SOAP por sección («Etiqueta | texto», ___, «Sugeridas», fichas, 20 máx.; igual a las
       sugeridas = no se guarda) y firma / sello en el PDF. «Adjuntos y edición» se explica: no aplica con el flujo aprobado.
+### config-3b · Documentos clínicos › Certificados (vista del CRM, RONDA 45) — hecha
+- [x] De un vistazo: próximo certificado (con el formato nuevo, desde dónde empieza), este año (vigentes, vencen en 15 días),
+      escudo de autenticidad 0–4. Índice fijo (Numeración, Vigencia, Autenticidad, Textos).
+- [x] Numeración: número vivo y «se reinicia…», prefijo (mayúsculas, máx. 10), empezar desde, formato con fichas (prefijo,
+      año, año corto, mes, correlativo, guion, barra, − / + dígito, «El de siempre»), los próximos tres y el aviso si no sirve
+      (mismas reglas que certFormatoNumero, compartidas con la API).
+- [x] Vigencia (1–365) con número, fichas, regla y la fecha de vencimiento; Autenticidad (6 interruptores); Textos (declaración
+      legal con «imprimirla», pie con contador) y la hoja del certificado en vivo (número, sellos, firma, QR, vigencia, pie).
+- [x] «Motor PDF» (mPDF/TCPDF) no aplica en Ecognia; la clave de Google Translate irá en Inteligencia (en espera).
 ### Siguientes (ver plan): Documentos clínicos · Servicios y operación · Seguridad y accesos · Hub (Notificaciones, SMTP)
 
 ## Corregido / mejorado respecto al CRM
