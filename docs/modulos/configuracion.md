@@ -1,0 +1,59 @@
+# Configuraciones (`configuracion`)
+
+> Plan aprobado por Carlos (23-nov-2026): `docs/plan-configuracion.md` (versión 3). Las 19 pestañas se agrupan en 6 áreas +
+> la pestaña Configuración del Communication Hub; las vistas que le gustan se conservan iguales al CRM. **Finanzas** e
+> **Inteligencia (Eco IA)** quedan en espera hasta construir sus módulos. Se migra por fases y cada fase conecta los
+> ajustes de los módulos ya migrados.
+
+## Origen en el CRM PHP
+- `configuracion.php` (5 841 líneas, 19 pestañas `?tab=`), `configuracion-actions.php` (acciones `guardar_*`, `remover_logo`…),
+  `configuracion-sello-legal.php`, `assets/js/configuracion.js` y `configuracion-*.js`, `assets/css/components/configuracion*.css`.
+- Datos: `configuracion_clinica` (clave/valor) → `sistema.configuracion`; horarios y feriados → `sistema.horarios_atencion`,
+  `sistema.feriados`.
+- Permisos: entrar = `puede_configurar_sistema`; cada sección `puede_cfg_<tab>` (perm_cfg_puede); SMTP, Seguridad y
+  Permisos solo superadmin; Contabilidad además `puede_ver_contabilidad`.
+
+## Destino en Ecognia
+| Parte | Archivo(s) |
+|---|---|
+| Áreas, secciones y tipos | `packages/shared/src/configuracion.ts` |
+| Menú (título «Configuración» con las áreas) | `packages/shared/src/menu-ecognia.ts`, `apps/web/src/marco/catalogo.ts` |
+| API | `apps/api/src/modulos/configuracion/` (`comun`, `escribir`, `centro`, `clinica`) · `GET/POST /api/configuracion/[accion]` |
+| Imágenes propias | `apps/api/src/modulos/docmed/archivo.ts` (`ecognia:configuracion/…`, `imgPara`) |
+| Pantallas | `apps/web/src/modulos/configuracion/` (centro, área, paneles, `empresa/`) |
+
+## Lista de paridad
+### config-1 · marco + Mi empresa › Datos y logos / Firma y sello (pestaña Clínica) — hecha
+- [x] Encabezado «Área / Sección» con el ícono en degradado y el color de la pestaña; descripción de la sección.
+- [x] Pestañas de cada área en `PestanasGoo` con el color de cada sección; sin permiso → candado y tarjeta «No tienes
+      permiso…» con «Lo que sí puedes configurar» (RONDA 37). Mismo permiso por sección en cada guardado (API).
+- [x] `configuracion?tab=<x>` → la sección nueva (`rutaDeTabCrm`).
+- [x] De un vistazo: logo o iniciales, nombre, RNC · especialidad; anillo «Perfil completo» con lo que falta (19
+      puntos de $clChequeo); «Así se presenta» y último cambio (fecha y quién).
+- [x] Identidad: nombre legal (obligatorio), nombre comercial, RNC, especialidad, dirección, habilitación MSP, mapa
+      (solo http/https) + tarjeta de la clínica en vivo con «Ver en el mapa».
+- [x] Logos del menú claro/oscuro, abierto y cerrado, con vista del menú y medidas (80–240 × 30–100; 30–58).
+- [x] Contacto (teléfono, WhatsApp, correo, web, slogan) + pie de los correos en vivo con redes y botón de WhatsApp.
+- [x] Redes (Facebook, Instagram, X, TikTok) con ✓/✗ del enlace.
+- [x] Director (nombre, exequátur, CMD, cargo) y firma: subir o **dibujar en pantalla** (se recorta al trazo).
+- [x] Logo del PDF (8–60 mm × 0–40 mm, mostrar sí/no) y logo blanco.
+- [x] Sello (10–60 mm, mostrar sí/no) y sello en documentos legales (al instante, 20–55 mm, vista a tamaño real).
+- [x] «Así se ve en el PDF» (membrete, firma, sello, dirección) en vivo.
+- [x] Quitar imagen (remover_logo) con confirmación.
+- [x] «N cambios sin guardar», campo cambiado resaltado, Descartar / Guardar, Ctrl+S y aviso al salir.
+- [x] Centro: buscador de ajustes, Puesta a punto (8 puntos, cada uno lleva a su ajuste), tarjetas de las áreas (las
+      en espera marcadas), Communication Hub, últimos cambios con **Deshacer** (de la bitácora: valor de antes y después).
+### config-2 · Mi empresa › Horarios y feriados (pestaña Horarios) — pendiente
+- [ ] De un vistazo (abierto ahora, semana, ocupación, próximo feriado), semana interactiva con pausas y «Copiar el lunes»,
+      horas exactas, parámetros de agendamiento con «lo que ve quien agenda», pantalla de turnos (4 sub-pestañas: Pantalla,
+      Llamado y voz, Ticket, Conexión) y feriados (calendario del año, oficiales Ley 139-97, medio día, nacional/interno).
+### Siguientes (ver plan): Documentos clínicos · Servicios y operación · Seguridad y accesos · Hub (Notificaciones, SMTP)
+
+## Corregido / mejorado respecto al CRM
+- Las imágenes se suben a la carpeta privada (`configuracion/logos`, `configuracion/firmas`) y viajan incrustadas: la
+  firma del director y el sello ya no tienen dirección pública (antes `uploads/firmas/…` se podía bajar sin sesión).
+- El tipo de imagen se comprueba por su contenido (no por la extensión) y el navegador la achica antes de subirla.
+- Al reemplazar una imagen la anterior no se borra, para que «Deshacer» la recupere.
+- Los logos del menú son los de la marca propia (`marca_*`): sin subir ninguno, se ve la marca Ecognia.
+- Cada guardado anota en la bitácora el valor de antes y después de cada clave (el CRM solo decía «actualizados»).
+- El correo se limpia y el enlace del mapa se valida también en el servidor.

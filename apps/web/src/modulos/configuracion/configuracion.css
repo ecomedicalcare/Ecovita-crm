@@ -1,0 +1,84 @@
+/* Configuraciones · marco (configuracion.css del CRM: encabezado con el color de la pestaña, tarjeta sin permiso) y el
+   Centro de configuración. Prefijo cfg-. Colores de sección en --cfg-tc / --tc (como el CRM); acciones con --ck-acc. */
+.cfg-header { display: flex; align-items: center; gap: .9rem; flex-wrap: nowrap; }
+.cfg-header > div:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.cfg-header__ico { flex: 0 0 auto; width: 3.25rem; height: 3.25rem; border-radius: 1.05rem; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cfg-tc) 72%, #fff), var(--cfg-tc) 55%, color-mix(in srgb, var(--cfg-tc) 70%, #1e1b4b));
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--cfg-tc) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.35); }
+.cfg-header__ico .crm-ico { width: 1.55rem; height: 1.55rem; }
+.cfg-header__sep { color: var(--ck-muted); font-weight: 600; margin: 0 .15rem; }
+.cfg-header__sec { color: var(--cfg-tc); }
+.cfg-header__volver { flex: 0 0 auto; }
+.cfg-panel { min-width: 0; }
+.cfg-hint { font-size: .78rem; color: var(--ck-muted); line-height: 1.5; }
+
+/* Sin permiso (RONDA 37) */
+.cfg-bloq { display: grid; gap: 1rem; }
+.cfg-bloq__card { display: flex; gap: 1.4rem; align-items: center; padding: 1.5rem; }
+.cfg-bloq__card small { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ck-muted); }
+.cfg-bloq__card h2 { margin: .2rem 0 .4rem; font-size: 1.15rem; }
+.cfg-bloq__card p { margin: 0; color: var(--ck-muted); line-height: 1.6; }
+.cfg-bloq__arte { position: relative; flex: 0 0 auto; width: 5.5rem; height: 5.5rem; display: grid; place-items: center; }
+.cfg-bloq__halo { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--tc) 22%, transparent), transparent 70%); }
+.cfg-bloq__sec { width: 3.4rem; height: 3.4rem; border-radius: 1rem; display: grid; place-items: center; color: #fff; background: var(--tc); }
+.cfg-bloq__candado { position: absolute; right: .2rem; bottom: .2rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ck-card); color: var(--ck-danger); box-shadow: 0 4px 12px -4px rgba(15,23,42,.35); }
+.cfg-bloq__suyas > span { display: flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 800; color: var(--ck-muted); margin-bottom: .55rem; }
+.cfg-bloq__suyas > div { display: flex; flex-wrap: wrap; gap: .45rem; }
+.cfg-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .75rem; border-radius: 999px; font-size: .8rem; font-weight: 700; text-decoration: none;
+  color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--ck-card)); border: 1px solid color-mix(in srgb, var(--tc) 30%, transparent); }
+
+/* En espera / pendiente */
+.cfg-espera { display: flex; gap: 1.2rem; align-items: flex-start; padding: 1.5rem; }
+.cfg-espera__ico { flex: 0 0 auto; width: 3rem; height: 3rem; border-radius: .9rem; display: grid; place-items: center; color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, var(--ck-card)); }
+.cfg-espera small { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ck-muted); }
+.cfg-espera h2 { margin: .2rem 0 .35rem; font-size: 1.1rem; }
+.cfg-espera p { margin: 0 0 .5rem; color: var(--ck-muted); line-height: 1.6; }
+.cfg-espera__btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+
+/* Centro */
+.cfg-buscar { position: relative; flex: 0 1 22rem; min-width: 0; }
+.cfg-buscar .ck-search { display: flex; align-items: center; gap: .4rem; }
+.cfg-buscar__res { position: absolute; z-index: 30; top: calc(100% + .35rem); left: 0; right: 0; margin: 0; padding: .35rem; list-style: none; border-radius: 1rem;
+  background: var(--ck-card); border: 1px solid var(--ck-line); box-shadow: 0 18px 40px -18px rgba(15,23,42,.45); }
+.cfg-buscar__res a { display: flex; gap: .6rem; align-items: center; padding: .55rem .65rem; border-radius: .7rem; color: var(--ck-text); text-decoration: none; }
+.cfg-buscar__res a > .crm-ico { color: var(--tc); flex: 0 0 auto; }
+.cfg-buscar__res a:hover, .cfg-buscar__res a:focus-visible { background: color-mix(in srgb, var(--tc) 10%, var(--ck-card)); }
+.cfg-buscar__res small { display: block; color: var(--ck-muted); font-size: .74rem; }
+.cfg-puesta { display: flex; align-items: center; gap: 1.3rem; padding: 1.1rem 1.4rem; }
+.cfg-puesta b { font-size: 1rem; }
+.cfg-puesta p { margin: .15rem 0 0; }
+.cfg-puesta__chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
+.cfg-chip-p { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .7rem; border-radius: 999px; border: 0; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
+  transition: transform .18s var(--ck-ease), box-shadow .18s; }
+.cfg-chip-p.is-ok { background: color-mix(in srgb, var(--ck-ok) 14%, var(--ck-card)); color: var(--ck-ok); }
+.cfg-chip-p.is-falta { background: color-mix(in srgb, var(--ck-warn) 16%, var(--ck-card)); color: var(--ck-warn); }
+.cfg-chip-p:hover { transform: translateY(-1px); box-shadow: 0 6px 14px -8px rgba(15,23,42,.4); }
+.cfg-anillo { flex: 0 0 auto; width: 4.5rem; height: 4.5rem; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--cfg-tc, var(--ck-acc)) calc(var(--p) * 1%), color-mix(in srgb, var(--ck-line) 80%, transparent) 0); }
+.cfg-anillo i { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--ck-card); font-style: normal; font-weight: 800; font-size: .95rem; }
+.cfg-ley { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .78rem; color: var(--ck-muted); }
+.cfg-ley i { display: inline-block; width: .75rem; height: .75rem; border-radius: .25rem; margin-right: .35rem; vertical-align: -1px; background: var(--ck-soft); border: 1px solid var(--ck-line); }
+.cfg-ley i.is-crm { background: color-mix(in srgb, var(--ck-ok) 18%, var(--ck-card)); border-color: var(--ck-ok); }
+.cfg-ley i.is-esp { background: repeating-linear-gradient(45deg, var(--ck-soft) 0 3px, var(--ck-line) 3px 5px); }
+.cfg-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1rem; }
+.cfg-area { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem; color: var(--ck-text); text-decoration: none; border-top: 4px solid var(--tc);
+  transition: transform .22s var(--ck-ease), box-shadow .22s; }
+.cfg-area:hover, .cfg-area:focus-visible { transform: translateY(-2px); box-shadow: 0 16px 32px -20px color-mix(in srgb, var(--tc) 60%, transparent); }
+.cfg-area__ico { width: 2.5rem; height: 2.5rem; border-radius: .8rem; display: grid; place-items: center; color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, var(--ck-card)); }
+.cfg-area b { font-size: 1rem; }
+.cfg-area small { color: var(--ck-muted); font-size: .78rem; line-height: 1.5; }
+.cfg-area__subs { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: auto; }
+.cfg-area__subs span { font-size: .72rem; font-weight: 700; padding: .2rem .5rem; border-radius: .45rem; background: var(--ck-soft); color: var(--ck-text); }
+.cfg-area__subs span.is-crm { background: color-mix(in srgb, var(--ck-ok) 14%, var(--ck-card)); color: var(--ck-ok); }
+.cfg-area.is-espera { border-top-style: dashed; }
+.cfg-area.is-espera .cfg-area__subs span { opacity: .6; }
+.cfg-area.is-hub { background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 9%, var(--ck-card)), var(--ck-card) 60%); }
+.cfg-cambios { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem; border: 1px dashed var(--ck-line); }
+.cfg-cambio-f { display: flex; gap: .5rem; align-items: center; justify-content: space-between; font-size: .82rem; }
+.cfg-cambio-f small { display: block; color: var(--ck-muted); font-size: .72rem; }
+@media (max-width: 760px) {
+  .cfg-header { flex-wrap: wrap; }
+  .cfg-buscar { flex: 1 1 100%; order: 3; }
+  .cfg-puesta, .cfg-bloq__card, .cfg-espera { flex-direction: column; align-items: flex-start; }
+}
