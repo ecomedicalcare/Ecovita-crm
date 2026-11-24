@@ -79,6 +79,8 @@ const CAMBIOS: Readonly<Record<string, Partial<ModuloMenu>>> = {
   documentos_legales: { g: GRUPO_DOCUMENTOS, u: 'medico-legales', crm: 'documentos_legales', act: ['documentos_legales', 'documentos-legales'] },
   indicaciones: { oculto: true },
   configuracion: { l: 'Centro de configuración' },
+  // Ventas desde cero (fin-4, Carlos 24-nov-2026): reemplaza la Facturación del CRM, que no se migra
+  facturacion: { l: 'Ventas y facturación', u: 'ventas', act: ['ventas', 'facturacion'], kw: 'facturas facturacion ventas cotizaciones cobros recibos ncf cliente' },
 };
 
 export const MODULOS_MENU_ECOGNIA: readonly ModuloMenu[] = [

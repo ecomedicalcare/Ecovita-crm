@@ -8,7 +8,7 @@ export interface ProveedorInv {
 }
 export type EstadoOC = 'borrador' | 'enviada' | 'parcial' | 'recibida' | 'cancelada';
 export const ESTADOS_OC: Record<EstadoOC, { l: string; ico: string; tono: '' | 'info' | 'warn' | 'ok' | 'danger' }> = {
-  borrador: { l: 'Borrador', ico: 'file-pen', tono: '' },
+  borrador: { l: 'Borrador', ico: 'file-pen-line', tono: '' },
   enviada: { l: 'Enviada', ico: 'send', tono: 'info' },
   parcial: { l: 'Recibida en parte', ico: 'package-open', tono: 'warn' },
   recibida: { l: 'Recibida', ico: 'package-check', tono: 'ok' },

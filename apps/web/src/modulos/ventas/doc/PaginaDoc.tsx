@@ -1,0 +1,29 @@
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Icono } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import * as api from '../api';
+import { Editor } from './Editor';
+import { Vista } from './Vista';
+import '../ventas.css';
+
+/** /ventas/nueva (?tipo=cotizacion) y /ventas/:id: el borrador (o la cotización con ?editar=1) se edita; lo emitido se ve. */
+export default function PaginaDoc() {
+  const { id: p } = useParams(), [sp] = useSearchParams(), id = Number(p) || 0;
+  const { datos: d, error, recargar } = useConsulta(id ? api.claveDoc(id) : '', () => (id ? api.doc(id) : Promise.resolve(null)));
+  const tipoNuevo = sp.get('tipo') === 'cotizacion' ? 'cotizacion' : 'factura';
+  const editar = !id || (d && (d.estado === 'borrador' || (d.tipo === 'cotizacion' && d.estado === 'emitida' && sp.get('editar') === '1')));
+  const titulo = !id ? (tipoNuevo === 'cotizacion' ? 'Nueva cotización' : 'Nueva factura') : d ? (d.estado === 'borrador' ? 'Factura en borrador' : `${d.tipo === 'cotizacion' ? 'Cotización' : 'Factura'} ${d.numero}`) : 'Documento';
+  return (
+    <div className="ck-page vt-page ck-apilado">
+      <header className="ck-header">
+        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={(d?.tipo ?? tipoNuevo) === 'cotizacion' ? 'file-pen-line' : 'receipt-text'} /></span> {titulo}</h1>
+          <p className="ck-sub">{editar ? 'Elige el cliente, agrega los servicios y revisa el total antes de emitir.' : d?.cliente_nombre}</p></div>
+        <div className="ck-actions"><Link className="ck-btn ck-btn--ghost" to="/ventas"><Icono n="arrow-left" /> Ventas</Link></div>
+      </header>
+      {error && !d ? <div className="ck-card ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">No se pudo abrir</div><div className="ck-empty__s">{String(error)}</div></div>
+        : id && !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+          : editar ? <Editor key={d ? `${d.id}-${d.estado}` : 'nuevo'} doc={d ?? undefined} tipo={tipoNuevo} />
+            : d && <Vista d={d} recargar={recargar} />}
+    </div>
+  );
+}

@@ -14,7 +14,7 @@ exista y corrigiendo sus errores.
 
 | En el CRM PHP | Qué hace | Qué pasa con él |
 |---|---|---|
-| **Facturación** (`facturacion`) | Facturas con NCF de papel, ítems, pagos, caja (abrir/cerrar), secuencias NCF, 606 | **No se migra** (Carlos, 24-nov-2026: obsoleto, mal configurado y mal diseñado). Ventas se diseña desde cero; ni su pantalla ni su flujo se copian. Sus facturas viejas, si Carlos lo quiere, solo como consulta. |
+| **Facturación** (`facturacion`) | Facturas con NCF de papel, ítems, pagos, caja (abrir/cerrar), secuencias NCF, 606 | **No se migra** (Carlos, 24-nov-2026: obsoleto, mal configurado y mal diseñado). Ventas se diseña desde cero; ni su pantalla ni su flujo se copian. Carlos (24-nov): **se empieza de cero**, sin traer sus facturas. |
 | **Panel financiero** (`finanzas`) | Tablero leído de citas, gastos y bancos | Se rehace como tablero **Finanzas** sobre facturas, cobros y compras (al final). |
 | **Contabilidad** (`contabilidad`) | Plan de cuentas, asientos, periodos, bancos, caja chica, gastos, reportes contables, ITBIS, CxP | Se **migra y amplía**; sus asientos quedan como históricos. |
 | **Gasto Express** (`gasto_express`) | Registrar un gasto con foto y que la IA lo clasifique (reglas aprendidas) | Pasa a **Caja chica / Gastos** de Tesorería. |
@@ -126,7 +126,7 @@ y se agregan, por módulo, los que falten (`puede_ver_fiscal`, `puede_configurar
 `puede_ver_tesoreria`, `puede_ver_compras`, `puede_ver_ars`…), con su lugar en el editor de permisos de Usuarios.
 
 ## 6 · Decisiones para Carlos (con la propuesta por defecto)
-1. **Facturas del CRM:** se migran como históricas de solo lectura; las nuevas salen de Ecognia desde el corte. *(propuesta)*
+1. **Facturas del CRM:** no se traen; Ventas empieza de cero (Carlos, 24-nov-2026). El PDF de la factura sigue el estilo de la receta y la orden médica, adaptado y más moderno.
 2. **Corte:** mientras convivan, el CRM sigue facturando; Ecognia factura en «pruebas» hasta que Carlos dé el corte. *(propuesta)*
 3. **e-CF:** emisión **directa con la DGII** (firma en el servidor), sin intermediario (PSFE). *(propuesta; cambia fin-5 si se prefiere un PSFE)*
 4. **Orden:** fin-1 → fin-12 como está arriba (fiscal primero porque todo lo demás lo necesita). *(propuesta)*

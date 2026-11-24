@@ -1,0 +1,72 @@
+import { documentoFiscal } from '@ecovita/shared';
+import { ej, tx, uno } from '@/lib/pg';
+import { cfgTexto } from '../acceso/config';
+import type { Peticion } from '../acceso/registro';
+import { tomarNcf } from '../fiscal/ncf';
+import { registrarLog } from '../perfil/registro';
+import { HOY, err, exigir, siguienteNumero, type Quien } from './comun';
+
+/**
+ * Emitir una factura (fin-4a): en UNA transacción toma el número interno (FAC-), el NCF de la secuencia activa (con bloqueo:
+ * dos cajeros nunca reciben el mismo), fija el vencimiento por los días de crédito del cliente y, si es un paciente, lo
+ * enlaza como cliente en Contactos (sin duplicarlo). Una cotización se convierte en factura nueva (queda «aceptada»).
+ */
+async function tipoNcfPara(t: Parameters<typeof uno>[2], d: { ncf_tipo_id: number | null; contacto_ncf: string | null; rnc: string | null }): Promise<number> {
+  if (d.ncf_tipo_id) return d.ncf_tipo_id;
+  const doc = documentoFiscal(d.rnc ?? '');
+  const codigo = d.contacto_ncf || (doc.ok && doc.tipo === 'rnc' ? await cfgTexto('ncf_tipo_contribuyente', 'B01') : await cfgTexto('ncf_tipo_consumidor', 'B02'));
+  const r = await uno<{ id: number }>(`SELECT id::int AS id FROM finanzas.ncf_tipos WHERE upper(codigo) = upper(:c) AND deleted_at IS NULL`, { c: codigo || 'B02' }, t);
+  if (!r) throw err(`El tipo de comprobante ${codigo} no existe: revísalo en Configuraciones › Finanzas › Comprobantes.`);
+  return r.id;
+}
+
+export async function emitirVenta(q: Quien, id: number, p: Peticion) {
+  exigir(q, 'puede_crear_facturas', 'No tienes permiso para facturar.');
+  const r = await tx(async (t) => {
+    const d = await uno<{ estado: string; tipo: string; total: number; ncf_tipo_id: number | null; contacto_id: number | null; paciente_id: number | null; rnc: string | null;
+      nombre: string; contacto_ncf: string | null; dias: number }>(`SELECT d.estado, d.tipo, d.total::float AS total, d.ncf_tipo_id::int AS ncf_tipo_id, d.contacto_id::int AS contacto_id,
+        d.paciente_id::int AS paciente_id, d.cliente_rnc AS rnc, d.cliente_nombre AS nombre, c.tipo_ncf AS contacto_ncf, coalesce(c.dias_credito, 0) AS dias
+      FROM ventas.documentos d LEFT JOIN finanzas.contactos c ON c.id = d.contacto_id WHERE d.id = :id AND d.deleted_at IS NULL FOR UPDATE OF d`, { id }, t);
+    if (!d) throw err('Ese documento ya no existe.', 404, 'no_encontrado');
+    if (d.tipo !== 'factura' || d.estado !== 'borrador') throw err('Solo se emite una factura en borrador.');
+    if (!(d.total > 0)) throw err('La factura está en cero: agrega líneas con precio.');
+    const tipoId = await tipoNcfPara(t, d);
+    const ncf = await tomarNcf(t, tipoId);
+    if (!ncf) throw err('No hay comprobantes disponibles de ese tipo (secuencia agotada, vencida o pausada). Revisa Configuraciones › Finanzas › Comprobantes.', 409, 'sin_ncf');
+    const numero = await siguienteNumero(t, 'factura');
+    // El paciente pasa a ser cliente en Contactos (una sola vez) para su estado de cuenta
+    let contacto = d.contacto_id;
+    if (!contacto && d.paciente_id) {
+      const ya = await uno<{ id: number }>(`SELECT id::int AS id FROM finanzas.contactos WHERE paciente_id = :p AND deleted_at IS NULL`, { p: d.paciente_id }, t);
+      contacto = ya?.id ?? (await uno<{ id: number }>(`INSERT INTO finanzas.contactos (tipo, persona, nombre, rnc, paciente_id, creado_por)
+        SELECT 'cliente', 'fisica', btrim(p.nombre || ' ' || p.apellido), p.cedula, p.id, :u FROM clinico.pacientes p WHERE p.id = :p
+        ON CONFLICT DO NOTHING RETURNING id::int AS id`, { p: d.paciente_id, u: q.uid }, t))?.id ?? null;
+    }
+    await ej(`UPDATE ventas.documentos SET estado = 'emitida', numero = :numero, ncf = :ncf, ncf_tipo_id = :tipo, secuencia_id = :sec, contacto_id = :contacto,
+        vence = coalesce(vence, fecha + :dias::int), emitida_en = now(), emitida_por = :u WHERE id = :id`,
+    { numero, ncf: ncf.ncf, tipo: tipoId, sec: ncf.secuenciaId, contacto, dias: d.dias, u: q.uid, id }, t);
+    return { numero, ncf: ncf.ncf, nombre: d.nombre, total: d.total };
+  });
+  await registrarLog(q.uid, 'emitir_factura', 'ventas', `Emitió la factura ${r.numero} (NCF ${r.ncf}) a ${r.nombre} por ${r.total.toFixed(2)}`, p, { referencia: id });
+  return { mensaje: `Factura ${r.numero} emitida con el NCF ${r.ncf}.`, numero: r.numero, ncf: r.ncf };
+}
+
+/** Convertir una cotización en factura (borrador): copia cliente y líneas; la cotización queda «aceptada». */
+export async function convertirCotizacion(q: Quien, id: number, p: Peticion) {
+  exigir(q, 'puede_crear_facturas', 'No tienes permiso para facturar.');
+  const nuevo = await tx(async (t) => {
+    const c = await uno<{ estado: string }>(`SELECT estado FROM ventas.documentos WHERE id = :id AND tipo = 'cotizacion' AND deleted_at IS NULL FOR UPDATE`, { id }, t);
+    if (!c) throw err('Esa cotización ya no existe.', 404, 'no_encontrado');
+    if (c.estado === 'aceptada') throw err('Esa cotización ya se convirtió en factura.');
+    const f = (await uno<{ id: number }>(`INSERT INTO ventas.documentos (tipo, estado, contacto_id, paciente_id, cliente_nombre, cliente_rnc, cliente_correo, cliente_telefono, fecha, ncf_tipo_id,
+        notas, moneda, subtotal, descuento, impuestos, total, documento_origen_id, creado_por)
+      SELECT 'factura', 'borrador', contacto_id, paciente_id, cliente_nombre, cliente_rnc, cliente_correo, cliente_telefono, ${HOY}, ncf_tipo_id, notas, moneda, subtotal, descuento,
+        impuestos, total, id, :u FROM ventas.documentos WHERE id = :id RETURNING id::int AS id`, { id, u: q.uid }, t))!.id;
+    await ej(`INSERT INTO ventas.lineas (documento_id, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total)
+      SELECT :f, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total FROM ventas.lineas WHERE documento_id = :id`, { f, id }, t);
+    await ej(`UPDATE ventas.documentos SET estado = 'aceptada' WHERE id = :id`, { id }, t);
+    return f;
+  });
+  await registrarLog(q.uid, 'convertir_cotizacion', 'ventas', `Convirtió la cotización ${id} en factura`, p, { referencia: nuevo });
+  return { id: nuevo, mensaje: 'Cotización convertida: revisa la factura y emítela.' };
+}

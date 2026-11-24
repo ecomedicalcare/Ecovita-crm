@@ -57,9 +57,32 @@ módulo y la sección de Configuraciones › Finanzas que ese módulo usa.
       «Facturar», «Crear y editar artículos» o «Registrar movimientos».
 - [x] **Productos** = Ítems (ya migrado): precio e ITBIS con su predeterminado; Ventas los usará en fin-4.
 
+### fin-4a · Ventas: factura, cobros y anulación — hecha
+Hecho **desde cero** (Carlos, 24-nov-2026: la Facturación del CRM es obsoleta y no se migra; tampoco sus facturas).
+- [x] Esquema `ventas` (migración 043): `documentos` (cotización / factura / nota de crédito), `lineas`, `cobros` y
+      `numeracion` (FAC-, COT-, REC- por año, con los prefijos de Configuraciones).
+- [x] Página **Ventas y facturación** (`/ventas`, menú Finanzas): pulso del mes (facturado, cobrado, por cobrar,
+      vencido), buscador por cliente, número, NCF o RNC, pestañas Facturas / Por cobrar / Cotizaciones / Borradores /
+      Anuladas con su número, lista del kit y paginación; URL `?vista ?q ?p`.
+- [x] **Editor** (`/ventas/nueva`, `?tipo=cotizacion`): cliente (contacto, paciente o consumidor final con RNC opcional),
+      fecha, vencimiento, comprobante (automático según el cliente o elegido), moneda, líneas del catálogo de Ítems o a
+      mano (cantidad, precio, descuento %, impuesto) y resumen en vivo con el ITBIS por tasa. Un solo cálculo en
+      `packages/shared/src/ventas.ts` para la pantalla y la API (redondeo por línea). Aviso de cambios sin guardar.
+- [x] **Emitir**: en una transacción toma el número FAC- y el NCF de la secuencia activa (con bloqueo, saltando los
+      anulados), fija el vencimiento por los días de crédito del cliente y enlaza al paciente como cliente en Contactos.
+- [x] **Cobrar** parcial o total (nunca más del saldo) con método y referencia → recibo REC-; el estado sale de lo
+      cobrado (por cobrar → pago parcial → pagada; «vencida» si pasó la fecha). **Anular un cobro** con motivo.
+- [x] **Anular**: el borrador se descarta; la factura solo sin cobros vigentes y con el motivo del 608 → su NCF pasa a
+      los anulados (no se reutiliza). Cotización: editar, convertir en factura (queda «aceptada») y anular.
+- [x] Permisos del CRM: ver «Ver facturas», crear/emitir/cobrar «Facturar», anular «Anular facturas». Todo a la bitácora.
+- [ ] fin-4b: PDF de la factura (estilo receta / orden médica, moderno) y envío por correo / WhatsApp con el Hub.
+- [ ] fin-4c: Caja, Agenda › Cobrar cita, saldo en Pacientes y secciones Facturación y Caja de Configuraciones.
+
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
   8: B0100000001) y no validaba que la serie fuera la del tipo ni que dos rangos de la misma serie se cruzaran: corregido.
 - Encabezado fijo de las listas: también dentro de `.ck-lista` (fin-3) se fija a la página y ya no tapa la primera fila.
 - Arreglo transversal hallado en esta ronda: con «Encabezado fijo» (Personalizar › Página de listado) el título de las
   listas quedaba fijo dentro de su contenedor y tapaba la primera fila; ahora se fija a la página (pantallas anchas).
+- Ventas (fin-4a): el total se recalcula en el servidor con el mismo cálculo de la pantalla (el CRM confiaba en el total
+  que mandaba el navegador); dos cajeros nunca reciben el mismo NCF; anular una factura cobrada exige anular antes los cobros.
