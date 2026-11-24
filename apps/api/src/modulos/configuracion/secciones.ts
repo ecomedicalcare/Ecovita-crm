@@ -15,7 +15,7 @@ import { extraHub } from './hub';
  * configuracion-actions.php (guardar_hc, guardar_notaevolucion…). Las reglas propias de cada sección van en ESPECIAL.
  */
 const TITULO: Record<TabEsquema, string> = { hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales',
-  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones' };
+  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones', perfil_tributario: 'Perfil tributario' };
 const esTab = (t: string): t is TabEsquema => t in ESQUEMAS_CFG;
 
 async function leerValor(k: string, c: CampoCfg): Promise<unknown> {
@@ -47,6 +47,7 @@ export async function leerSeccion(q: Quien, tab: string): Promise<DatosSeccionCf
   if (tab === 'pacs') Object.assign(extra, await extraPacs(q));
   if (tab === 'inventario') Object.assign(extra, await extraInv());
   if (tab === 'smtp' || tab === 'notificaciones') Object.assign(extra, await extraHub(tab));
+  if (tab === 'perfil_tributario') Object.assign(extra, { rnc: await cfgTexto('clinic_rnc', ''), razon: (await cfgTexto('clinic_name', '')) || (await cfgTexto('clinic_nombre_com', '')) });
   const ultimo = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
       coalesce((SELECT coalesce(nullif(x.nombre, ''), x.usuario) FROM seguridad.usuarios x WHERE x.id = a.usuario_id), '') AS por
     FROM sistema.auditoria a WHERE a.modulo = 'configuracion' AND a.accion = :a ORDER BY a.creado_en DESC LIMIT 1`, { a: `cfg:${tab}` }).catch(() => null);

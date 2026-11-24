@@ -100,6 +100,12 @@ export const ESQUEMAS_CFG = {
     admin_digest_email_subject: x('', 200), admin_digest_email_template: x('', 4000), admin_digest_texto_template: x('', 1000),
     ...provCampos('sms'), ...provCampos('whatsapp'),
   },
+  /** Finanzas › Perfil tributario (fin-1): decide las obligaciones fiscales (docs/plan-finanzas.md §3). */
+  perfil_tributario: {
+    fis_tipo_contribuyente: x('juridica', 16, ['juridica', 'fisica', 'rst_ingresos', 'rst_compras']), fis_mes_cierre: n(12, 1, 12),
+    fis_tiene_empleados: b(true), fis_agente_retencion: b(true), fis_anticipos_isr: b(true), fis_itbis_regimen: x('exento', 12, ['normal', 'exento', 'proporcional']),
+    fis_paga_exterior: b(false), fis_actividad: x('', 200),
+  },
   especialidades: {
     md_autoperfil: b(true), ficha_medica_mostrar_horarios: b(true), ficha_medica_mostrar_notas: b(true), ficha_medica_mostrar_sello_centro: b(true),
     ficha_medica_mostrar_sello_medico: b(true), ficha_medica_mostrar_firma: b(true), ficha_medica_formato_papel: x('Letter', 6, ['Letter', 'A4']),

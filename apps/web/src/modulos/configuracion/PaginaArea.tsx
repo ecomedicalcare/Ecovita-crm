@@ -18,6 +18,8 @@ import { Permisos } from './secciones/Permisos';
 import { Bitacora } from './bitacora/Bitacora';
 import { Notificaciones } from './hub/Notificaciones';
 import { Smtp } from './hub/Smtp';
+import { Impuestos } from './finanzas/Impuestos';
+import { PerfilTributario } from './finanzas/PerfilTributario';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
 import './configuracion.css';
@@ -72,6 +74,8 @@ export default function PaginaArea() {
                                   : s.tab === 'bitacora' ? <Bitacora />
                                     : s.tab === 'notificaciones' ? <Notificaciones />
                                       : s.tab === 'smtp' ? <Smtp />
+                                        : s.tab === 'perfil_tributario' ? <PerfilTributario />
+                                          : s.tab === 'impuestos' ? <Impuestos />
                   : <Pendiente s={s} />}
         </div>
       </>}
