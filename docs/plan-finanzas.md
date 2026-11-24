@@ -1,0 +1,134 @@
+# Plan de Finanzas (pedido de Carlos, 24-nov-2026)
+
+> «Con respecto a finanzas puedes hacerlo, pero tendrás que empezar con el plan de finanzas y crear los módulos
+> relacionados para que las configuraciones sean las correctas.»
+
+Este plan baja a rondas concretas lo que `docs/plan-modulos-nuevos.md` (§2–§5, §8, §10–§12) dice del bloque financiero.
+**Regla del área:** Configuraciones › Finanzas no se inventa; cada sección nace con el módulo que la usa, con los
+ajustes que ese módulo de verdad lee. Por eso aquí cada ronda dice qué módulo construye **y** qué ajustes deja en
+Configuraciones. Mismas reglas de siempre: kit (solo cambia el acento), ≤ 300 líneas por archivo, PostgreSQL con
+migración nueva, permisos `puede_*`, bitácora en exportaciones y cambios, sin JS en línea, paridad con el CRM donde
+exista y corrigiendo sus errores.
+
+## 1 · Lo que hay hoy
+
+| En el CRM PHP | Qué hace | Qué pasa con él |
+|---|---|---|
+| **Facturación** (`facturacion`) | Facturas con NCF de papel, ítems, pagos, caja (abrir/cerrar), secuencias NCF, 606 | Se **reemplaza** por Ventas (e-CF). Sus facturas se migran como históricas de solo lectura. |
+| **Panel financiero** (`finanzas`) | Tablero leído de citas, gastos y bancos | Se rehace como tablero **Finanzas** sobre facturas, cobros y compras (al final). |
+| **Contabilidad** (`contabilidad`) | Plan de cuentas, asientos, periodos, bancos, caja chica, gastos, reportes contables, ITBIS, CxP | Se **migra y amplía**; sus asientos quedan como históricos. |
+| **Gasto Express** (`gasto_express`) | Registrar un gasto con foto y que la IA lo clasifique (reglas aprendidas) | Pasa a **Caja chica / Gastos** de Tesorería. |
+| **Reportes** (`reportes`) | Ingresos por método, por médico, por estudio; gastos | Se rehacen sobre facturas y cobros (al final). |
+| Configuraciones › **Contabilidad** | Diarios y cuentas de los asientos automáticos, gastos pagados, Gasto Express con IA | Sección de Configuraciones › Finanzas desde la ronda fin-8. |
+
+Ya en PostgreSQL (copiadas del CRM): `finanzas.items` (+ categorías y unidades), `finanzas.ncf_tipos`,
+`finanzas.ncf_secuencias`, `finanzas.facturas` (+ ítems y pagos), `finanzas.caja_sesiones`,
+`finanzas.facturacion_pendiente`, `finanzas.contactos` (proveedores, inventario-3) y todo `contabilidad.*`.
+Ya migrados y que se enlazan: **Ítems** (lo que se vende), **Inventario médico** (órdenes de compra y recepción),
+**Agenda** (citas con estudios), **Empresas** (clientes corporativos), **Pacientes**.
+
+## 2 · Menú del bloque
+
+| Sección | Módulos | Ronda |
+|---|---|---|
+| **Fiscal** | Perfil tributario · Impuestos · Comprobantes (NCF / e-NCF) · Anular NCF · Facturación electrónica · Certificación e-CF · Facturas recibidas · Calendario fiscal · Reportes DGII | fin-1, fin-2, fin-5, fin-6, fin-10 |
+| **Ventas** | Cotizaciones · Facturas · Notas de crédito / débito · Recurrentes · Apartados · **Caja** | fin-4, fin-5 |
+| **Seguros (ARS)** | ARS y planes · Tarifario · Autorizaciones · Lotes a la ARS · Glosas | fin-9 |
+| **Tesorería** | Cuentas bancarias · Cobros y pagos · Transferencias · Conciliación · Tasas de cambio · CxC · CxP · Estado de cuenta · **Caja chica y gastos** | fin-7 |
+| **Compras** | Solicitudes · Órdenes (ya existen en Inventario) · Facturas de proveedor · Notas · Retenciones | fin-7 |
+| **Contabilidad** | Plan de cuentas · Asientos · Periodos · Reportes contables | fin-8 |
+| **Maestros** | Contactos (clientes y proveedores) · Productos (Ítems) | fin-3 |
+| **Finanzas** (tablero) y **Reportes** | Tablero financiero · Reportes comerciales, contables, fiscales y clínicos | fin-11 |
+| **Nómina** | Empleados · Asistencia · Cálculo · Pagos | fin-12 (al final, aparte) |
+
+## 3 · Configuraciones › Finanzas: qué sección nace en cada ronda
+
+| Sección de Configuraciones | Ajustes (claves en `sistema.configuracion` o tablas propias) | Ronda |
+|---|---|---|
+| **Perfil tributario** | Tipo de contribuyente (jurídica, física, RST ingresos / compras), RNC y razón social (vienen de Mi empresa), mes de cierre fiscal, ¿empleados? (IR-3/TSS, IR-13), ¿agente de retención? (IR-17), ¿anticipos ISR?, régimen de ITBIS | fin-1 |
+| **Impuestos** | ITBIS 18 %, 16 %, exento; ISC; propina legal 10 %; retenciones (ITBIS 30 % / 100 %, ISR 2 % / 10 % / 27 %); impuesto por defecto de ventas y de compras | fin-1 |
+| **Comprobantes** | Secuencias por tipo (B01, B02, B14, B15, B16 y E31–E47): rango, vencimiento, alerta de agotamiento; tipo por defecto según cliente (consumidor final / crédito fiscal / gubernamental); numeración interna de cotizaciones, recibos y notas | fin-2 |
+| **Facturación** | Moneda base y monedas aceptadas; validez de cotizaciones (7/15/30 días); términos de pago; métodos de pago; texto del pie y plantilla del PDF; mostrar foto del producto; envío por correo / WhatsApp (usa el Communication Hub); recordatorios de cobro (7, 30, 90 días) | fin-4 |
+| **Caja** | Apertura obligatoria para cobrar, fondo inicial sugerido, métodos que cuadran, diferencia tolerada en el arqueo, quién puede reabrir | fin-4 |
+| **Facturación electrónica** | Datos del emisor (actividad, provincia y municipio con códigos DGII), certificado `.p12` (cifrado en el servidor, con vencimiento y aviso), entorno (pruebas / certificación / producción), URLs de recepción, resumen de consumo (RFCE < 250 000) | fin-5 |
+| **Seguros (ARS)** | Día de corte del lote mensual, plazo de cobro por ARS, autorización obligatoria por tipo de estudio, cobro de la diferencia al paciente | fin-9 |
+| **Tesorería** | Cuenta de cobro por método (efectivo → caja, tarjeta → banco), tasas de cambio (manual o automática), caja chica: monto del fondo, tope por gasto, comprobante obligatorio, Gasto Express con IA | fin-7 |
+| **Contabilidad** | Plan de cuentas base (catálogo dominicano), diarios y cuentas de cada asiento automático (ventas, cobros, compras, pagos, caja chica, inventario, nómina), centros de costo, cierre de periodos (quién cierra / reabre) | fin-8 |
+
+Así, la tarjeta «Finanzas» de Configuraciones (hoy «en espera») se va llenando sección por sección.
+
+## 4 · Rondas
+
+### fin-1 · Perfil tributario e Impuestos
+- Módulos **Fiscal › Perfil tributario** y **Fiscal › Impuestos** (tabla `finanzas.impuestos` con tasa, tipo, cuenta
+  contable más adelante, activo; retenciones aparte).
+- Configuraciones › Finanzas deja de estar «en espera»: entran las secciones **Perfil tributario** e **Impuestos**.
+- El perfil decide qué obligaciones verá el calendario fiscal (fin-10) y qué campos piden ventas y compras.
+
+### fin-2 · Comprobantes (NCF / e-NCF)
+- Tipos y secuencias (migra `ncf_tipos` / `ncf_secuencias` del CRM y añade los E31–E47), alertas de agotamiento y
+  vencimiento (en la campanita, como los proveedores sin cuota), **Anular NCF** (registro para el 608).
+- Toma del número **en una transacción** (el CRM podía repetir un NCF con dos cajeros a la vez: se corrige).
+
+### fin-3 · Maestros
+- **Contactos** únicos (clientes y proveedores; un paciente o una empresa pueden ser cliente sin duplicarlos): RNC o
+  cédula validados, tipo de comprobante por defecto, términos de pago, límite de crédito.
+- **Productos** = Ítems (ya migrado) con su impuesto, cuenta de ingreso y precio por ARS más adelante.
+
+### fin-4 · Ventas I: facturas, cobros y Caja
+- Cotización → factura (con NCF de papel o interno mientras no haya e-CF), recibo, cobro parcial o total, nota de
+  crédito. PDF igual al tamaño de papel configurado, envío por correo / WhatsApp con los proveedores del Hub.
+- **Caja**: abrir, cobrar, arqueo y cierre (reemplaza la del CRM). **Agenda › Cobrar cita** crea la factura y el cobro.
+- Migración de las facturas del CRM como históricas (solo lectura). Secciones **Facturación** y **Caja** en Configuraciones.
+- Se adaptan Pacientes (saldo, facturas y cobros en la ficha) y Agenda (estado de cobro de la cita).
+
+### fin-5 · Ventas II: e-CF
+- Emisor y certificado (sección **Facturación electrónica**), firma XML y envío a la DGII con cola y reintentos
+  (`fiscal/ecf/`), TrackId y estado, representación impresa con QR y código de seguridad, RFCE para consumo.
+- Notas de crédito y débito electrónicas, **Recurrentes** (cron que deja borradores) y **Apartados**.
+
+### fin-6 · Certificación e-CF y recepción
+- Asistente de 12 pasos con su avance; **Facturas recibidas** (ACECF / ARECF) con los endpoints públicos que pide la
+  DGII; anulación de rangos (ANECF).
+
+### fin-7 · Tesorería y Compras
+- Cuentas bancarias, cobros y pagos aplicados a facturas, transferencias, conciliación (importar extracto), tasas de
+  cambio, **CxC y CxP**, estado de cuenta por contacto. **Caja chica y gastos** (absorbe Gasto Express, con su IA).
+- **Compras:** solicitud → orden (las de Inventario) → factura de proveedor → nota, retenciones; alimenta el 606.
+- Secciones **Tesorería** en Configuraciones.
+
+### fin-8 · Contabilidad
+- Plan de cuentas dominicano, asientos automáticos desde Ventas, Compras, Tesorería, Caja chica e Inventario (costo
+  promedio) y manuales, periodos con cierre y reapertura, reportes contables (mayor, balanza, balance, resultados,
+  flujo). Los `contab_*` del CRM quedan como históricos. Sección **Contabilidad** en Configuraciones (la del CRM).
+
+### fin-9 · Seguros (ARS)
+- ARS, planes y contratos; **tarifario por ARS** sobre los ítems; autorización y número de afiliado en la cita; la
+  factura del paciente cobra solo la diferencia; **lote mensual a la ARS** (e-CF), glosas y su seguimiento; CxC por ARS
+  y conciliación de pagos. Sección **Seguros (ARS)** en Configuraciones.
+
+### fin-10 · Calendario fiscal y Reportes DGII
+- Obligaciones según el perfil (606, 607, 608, 609, IT-1, IR-17, IR-3, anticipo, IR-2/IR-1, TSS) con alertas; 606–609
+  en TXT de la DGII y borradores de IT-1 e IR-17 a partir de los movimientos.
+
+### fin-11 · Tablero Finanzas y Reportes
+- Facturado, cobrado, CxC, CxP, flujo por cuenta y caja, margen por estudio y por médico, gastos por categoría y
+  comparación con el periodo anterior; Reportes reestructurados (comerciales, contables, fiscales, inventario, clínicos).
+
+### fin-12 · Nómina (aparte, cuando Carlos lo pida)
+- Empleados, AFP/SFS/ISR, vacaciones, asistencia y relojes, cálculo, volantes, archivo del banco; alimenta IR-3, IR-13 y TSS.
+
+## 5 · Permisos
+Se conservan los del CRM (`puede_ver_facturas`, `puede_crear_facturas`, `puede_anular_facturas`, `puede_caja`,
+`puede_ver_caja`, `puede_gestionar_ncf`, `puede_ver_contabilidad`, `puede_crear_contabilidad`, `puede_editar_contabilidad`,
+`puede_cerrar_periodos`, `puede_reabrir_periodos`, `puede_revertir`, `puede_ver_finanzas`, `puede_usar_gasto_express`…)
+y se agregan, por módulo, los que falten (`puede_ver_fiscal`, `puede_configurar_fiscal`, `puede_emitir_ecf`,
+`puede_ver_tesoreria`, `puede_ver_compras`, `puede_ver_ars`…), con su lugar en el editor de permisos de Usuarios.
+
+## 6 · Decisiones para Carlos (con la propuesta por defecto)
+1. **Facturas del CRM:** se migran como históricas de solo lectura; las nuevas salen de Ecognia desde el corte. *(propuesta)*
+2. **Corte:** mientras convivan, el CRM sigue facturando; Ecognia factura en «pruebas» hasta que Carlos dé el corte. *(propuesta)*
+3. **e-CF:** emisión **directa con la DGII** (firma en el servidor), sin intermediario (PSFE). *(propuesta; cambia fin-5 si se prefiere un PSFE)*
+4. **Orden:** fin-1 → fin-12 como está arriba (fiscal primero porque todo lo demás lo necesita). *(propuesta)*
+
+Avance de cada ronda en su ficha `docs/modulos/<clave>.md` y en `docs/modulos/README.md`.
