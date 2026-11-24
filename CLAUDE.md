@@ -41,6 +41,8 @@
   el CRM sigue cambiando mientras se migra.
 - Nunca subas `.env`, claves, SQL con datos ni nada de pacientes. Para desarrollo, una base con datos ficticios.
 - **Configuraciones:** 6 áreas + la pestaña Configuración del Communication Hub; las vistas de Certificados, PACS, Evaluación, Ítems… iguales al CRM. Ver `docs/plan-configuracion.md` (versión 3).
+- **Finanzas (Carlos, 24-nov-2026):** se construye por rondas según `docs/plan-finanzas.md` (fin-1 … fin-12); cada sección de
+  Configuraciones › Finanzas nace con el módulo que la usa.
 - **Empresas / salud ocupacional:** el plan es `docs/plan-empresas.md` (propuesta; se construye solo lo que Carlos apruebe).
 - **taste-skill** (`.claude/skills/design-taste-frontend`, v2.5.1): en el CRM solo se usa su criterio de movimiento,
   microinteracciones y anti-«hecho por IA»; sus reglas de sitios de empresa son solo para páginas públicas. Manda el kit.

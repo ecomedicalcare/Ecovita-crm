@@ -27,7 +27,8 @@ sub-menú, tarjetas y vista previa); las demás se unen en una sola vista.
 - `?tab=` del CRM redirige al área y sección nueva. El permiso por sección del CRM se conserva (candado + tarjeta).
 
 ### Decisiones de Carlos (23-nov, después de aprobar)
-- **Finanzas en espera:** va junto con la fase de Finanzas (Facturación e-CF, CxC, CxP, Contabilidad, ARS y el plan de
+- **Finanzas (24-nov-2026):** sale de la espera por rondas, según `docs/plan-finanzas.md` §3.
+- **Finanzas en espera (antes):** va junto con la fase de Finanzas (Facturación e-CF, CxC, CxP, Contabilidad, ARS y el plan de
   `plan-modulos-nuevos.md`). Primero se construyen esos módulos; luego se define y se construye esta área. Mientras,
   la pestaña Contabilidad sigue en el CRM.
 - **Inteligencia (Eco IA) en espera:** se define cuando se desarrolle Eco IA (`plan-asistente-ia.md`).
