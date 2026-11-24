@@ -1,3 +1,4 @@
+import { fondoValido, sanearColores, sanearTam, TAM_PZ_DEF, type ClaveColorPz, type TamPz } from './preferencias-colores.js';
 /**
  * Preferencias de aspecto por usuario («Personalizar») = includes/crm-prefs.php del CRM: mismos valores por defecto y la
  * misma lista blanca. Se guardan en la MISMA tabla usuario_preferencias (una fila JSON por usuario), así que lo que
@@ -14,11 +15,16 @@ export interface Preferencias {
   corriente: boolean;
   movimiento: boolean;
   vidrio: boolean;
+  /** Personalizar apariencia: color de cada parámetro (vacío = el de la paleta), tamaños y fondos. */
+  colores: Partial<Record<ClaveColorPz, string>>;
+  tam: TamPz;
+  fondo: string;
+  fondoOtras: string;
 }
 
 export const PREFERENCIAS_DEFECTO: Preferencias = {
   tema: 'auto', paleta: 'cielo', paleta_defecto: 'cielo', sidebar: 'vidrio', densidad: 'comoda', contenedor: 'fluido',
-  corriente: true, movimiento: true, vidrio: true,
+  corriente: true, movimiento: true, vidrio: true, colores: {}, tam: { ...TAM_PZ_DEF }, fondo: '', fondoOtras: '',
 };
 
 const PERMITIDOS = {
@@ -32,17 +38,21 @@ const PERMITIDOS = {
 
 /** = crmPrefsSanear(): solo claves y valores conocidos; lo demás, por defecto. */
 export function sanearPreferencias(entrada: unknown): Preferencias {
-  const p = { ...PREFERENCIAS_DEFECTO };
+  const p: Preferencias = { ...PREFERENCIAS_DEFECTO, colores: {}, tam: { ...TAM_PZ_DEF } };
   if (!entrada || typeof entrada !== 'object') return p;
   const e = entrada as Record<string, unknown>;
   for (const k of Object.keys(PERMITIDOS) as (keyof typeof PERMITIDOS)[]) {
     const v = e[k];
-    if (typeof v === 'string' && (PERMITIDOS[k] as readonly string[]).includes(v)) (p as Record<string, unknown>)[k] = v;
+    if (typeof v === 'string' && (PERMITIDOS[k] as readonly string[]).includes(v)) (p as unknown as Record<string, unknown>)[k] = v;
   }
   for (const k of ['corriente', 'movimiento', 'vidrio'] as const) {
     const v = e[k];
     // filter_var(FILTER_VALIDATE_BOOLEAN) del PHP: true/"1"/"true"/"on"/"yes" → true; lo demás → false
     if (k in e) p[k] = v === true || v === 1 || (typeof v === 'string' && ['1', 'true', 'on', 'yes'].includes(v.toLowerCase()));
   }
+  p.colores = sanearColores(e.colores);
+  p.tam = sanearTam(e.tam);
+  p.fondo = fondoValido(e.fondo);
+  p.fondoOtras = fondoValido(e.fondoOtras);
   return p;
 }

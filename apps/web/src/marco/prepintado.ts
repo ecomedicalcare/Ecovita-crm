@@ -7,7 +7,9 @@
  *   · La capa de la corriente de fondo (.crm-bg-flow) como primer hijo del <body>.
  * El estado fijado/colapsado del menú lo lee useEstadoBarra() al crear la barra, así que tampoco se desliza al cargar.
  */
-export interface PreferenciasCrm {
+import { pintarApariencia, type Apariencia } from './personalizar/estilos';
+
+export interface PreferenciasCrm extends Apariencia {
   tema?: string;
   paleta?: string;
   sidebar?: string;
@@ -36,6 +38,7 @@ export function aplicarPreferencias(p: PreferenciasCrm = leerPreferencias()) {
   d.setAttribute('data-current', p.corriente === false ? 'off' : 'on');
   d.setAttribute('data-motion', p.movimiento === false ? 'off' : 'on');
   d.setAttribute('data-glass', p.vidrio === false ? 'off' : 'on');
+  pintarApariencia(p);
   // Las piezas que pintan con JS (gráficas) se repintan con la paleta nueva: usePaleta() del kit escucha este aviso
   window.dispatchEvent(new CustomEvent('crm:preferencias'));
 }

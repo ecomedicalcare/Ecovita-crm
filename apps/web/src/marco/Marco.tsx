@@ -31,6 +31,8 @@ export function Marco() {
   useLayoutEffect(() => {
     if (previa.current !== pathname) { previa.current = pathname; soltarAlturaSostenida(); ponerScroll(); } else sostenerAltura();
     avisarRuta();
+    // Personalizar: el panel (inicio) y las demás páginas pueden tener fondos distintos
+    document.documentElement.setAttribute('data-pz-inicio', pathname === '/' || pathname === '/inicio' ? '1' : '0');
   }, [pathname, search]);
   useLayoutEffect(() => { ponerScroll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Si se llega con el telón puesto (al abrir la app o al entrar): la E vuela al logo del menú y descubre el sistema

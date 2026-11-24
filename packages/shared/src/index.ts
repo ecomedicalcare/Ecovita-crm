@@ -7,6 +7,7 @@ export * from './menu.generado.js';
 export * from './menu-ecognia.js';
 export * from './marco.js';
 export * from './preferencias.js';
+export * from './preferencias-colores.js';
 export * from './perfil.js';
 export * from './usuarios.js';
 export * from './pacientes-form.js';
