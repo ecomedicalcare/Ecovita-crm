@@ -1,0 +1,82 @@
+import { FONDOS_PZ, type ClaveColorPz, type TamPz } from '@ecovita/shared';
+
+/**
+ * Pinta «Personalizar apariencia»: arma una hoja <style id="crm-pz"> solo con los parámetros que la persona cambió
+ * (lo demás sigue con la paleta). La usa el prepintado (antes de pintar, sin parpadeo) y el modal (en vivo).
+ */
+export interface Apariencia { colores?: Partial<Record<ClaveColorPz, string>>; tam?: Partial<TamPz>; fondo?: string; fondoOtras?: string }
+const H = 'html[data-shell="v2"]', SB = `${H} .crm-sidebar`, HD = `${H} .crm-content-header`;
+
+/** Luminancia relativa (0 oscuro – 1 claro) de #hex o rgba(); null si no se puede leer. */
+export function luz(c: string): number | null {
+  let r: number, g: number, b: number;
+  const m = c.trim().match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (m) [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  else {
+    let h = c.trim().replace('#', '');
+    if (h.length === 3) h = h.split('').map((x) => x + x).join('');
+    if (!/^[0-9a-f]{6}/i.test(h)) return null;
+    [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+  }
+  const f = (v: number) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+const oscuro = (c?: string) => { const l = c ? luz(c) : null; return l !== null && l < 0.22; };
+/** Texto que se lee sobre un fondo (cuando la persona no eligió uno). */
+const textoAuto = (fondo: string) => (oscuro(fondo) ? '#f8fafc' : '#0f172a');
+const fondoCss = (v: string) => (v.startsWith('tema:') ? FONDOS_PZ.find(([k]) => k === v.slice(5))?.[2] ?? '' : `url("${v.replace(/"/g, '')}") center / cover no-repeat fixed`);
+
+export function cssApariencia(a: Apariencia): string {
+  const c = a.colores ?? {}, t = a.tam ?? {}, r: string[] = [];
+  if (c.sbBg) {
+    r.push(`${SB} .crm-sidebar-wrapper { background: ${c.sbBg} !important; }`);
+    if (oscuro(c.sbBg)) r.push(`${SB} { color-scheme: dark; --sidebar-fg-rgb: 255, 255, 255; --sidebar-text: rgba(255,255,255,.8); --sidebar-text-hover: #fff; --sg-sep: rgba(255,255,255,.1); --sg-field: rgba(255,255,255,.06); --sg-bd: rgba(255,255,255,.08); }
+${SB} .crm-sidebar-logo--light { display: none; } ${SB} .crm-sidebar-logo--dark { display: block; }`);
+  }
+  if (c.sbTx) r.push(`${SB} { --sidebar-text: ${c.sbTx}; --sidebar-text-hover: ${c.sbTx}; } ${SB} :is(.crm-nav-item, .crm-nav-item .text, .crm-nav-item > .icon, .crm-sidebar-empresa-nombre) { color: ${c.sbTx}; }`);
+  if (c.sbItem) r.push(`${SB} .crm-nav-item:not(.active) { background: ${c.sbItem}; }`);
+  if (c.sbHover) r.push(`${SB} { --sg-hov: ${c.sbHover}; } ${SB} .crm-nav-item:not(.active):hover { background: ${c.sbHover} !important; }`);
+  if (c.sbActivo) r.push(`${SB} { --sg-act-1: ${c.sbActivo}; --sg-act-2: ${c.sbActivo}; --sg-act-bd: transparent; --sb-acc: ${c.sbActivo}; } ${SB} .crm-nav-item.active { background: ${c.sbActivo} !important; }
+${SB} .crm-nav-item.active :is(.text, .icon) { color: ${oscuro(c.sbActivo) ? '#fff' : 'inherit'}; }`);
+  if (c.sbSubTx) r.push(`${SB} .crm-submenu-item { color: ${c.sbSubTx}; }`);
+  if (c.sbSubBg) r.push(`${SB} .crm-submenu { background: ${c.sbSubBg}; border-radius: 12px; }`);
+  if (c.sbSubHover) r.push(`${SB} .crm-submenu-item:hover, ${SB} .crm-submenu-item.active { background: ${c.sbSubHover}; }`);
+  if (t.sbTexto && t.sbTexto !== '14') r.push(`${SB} .crm-nav-item .text, ${SB} .crm-submenu-item { font-size: ${t.sbTexto}px; }`);
+  if (t.sbIcono && t.sbIcono !== '18') r.push(`${SB} { --sidebar-icon-size: ${t.sbIcono}px; } ${SB} .crm-nav-item > :is(.icon, svg) { width: ${t.sbIcono}px; height: ${t.sbIcono}px; }`);
+  if (t.subEsp && t.subEsp !== '4') r.push(`${SB} .crm-submenu-item { margin-top: ${Number(t.subEsp) / 2}px; margin-bottom: ${Number(t.subEsp) / 2}px; }`);
+  const anim: Record<string, string> = {
+    desliza: `${SB} .crm-nav-item:hover { transform: translateX(4px); }`,
+    subrayado: `${SB} .crm-nav-item .text { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .25s; } ${SB} .crm-nav-item:hover .text { background-size: 100% 1.5px; }`,
+    brillo: `${SB} .crm-nav-item:hover { filter: brightness(1.12); box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent), 0 6px 18px -8px currentColor; }`,
+    ninguna: `${SB} .crm-nav-item:hover { transform: none; filter: none; }`,
+    escala: `${SB} .crm-nav-item:hover { transform: scale(1.02); }`,
+  };
+  if (t.anim && anim[t.anim]) r.push(`${SB} .crm-nav-item { transition: background .2s, transform .2s, filter .2s, box-shadow .2s; } ${anim[t.anim]}`);
+  if (c.hdBg) r.push(`${HD} { background: ${c.hdBg} !important; -webkit-backdrop-filter: none; backdrop-filter: none; }`);
+  const hdTx = c.hdTx ?? (c.hdBg ? textoAuto(c.hdBg) : '');
+  if (hdTx) r.push(`${HD} { color: ${hdTx}; } ${HD} :is(.header-page-title, .header-page-texts, .header-page-id, .sep-chevron, .crm-ico, .hdr-search-btn, .hdr-search-btn *, time, .crm-header-actions :is(span, small, b, strong, div):not([class*="badge"]):not([class*="dot"]):not(.theme-knob)) { color: ${hdTx} !important; }
+${HD} input::placeholder { color: color-mix(in srgb, ${hdTx} 60%, transparent); }`);
+  // Botones y cajas del encabezado (buscador, reloj, clima): el color elegido o, si la barra es oscura, un vidrio claro sobre ella
+  const hdBtn = c.hdBtn ?? (c.hdBg && oscuro(c.hdBg) ? 'rgba(255, 255, 255, .1)' : '');
+  if (hdBtn) r.push(`${HD} :is(.crm-header-notif-btn, .theme-toggle, .hdr-search-btn, .header-search-box, .header-clock, .hdr-ambient) { background: ${hdBtn} !important; border-color: color-mix(in srgb, ${hdTx || '#94a3b8'} 18%, transparent) !important; }
+${HD} :is(.header-search-input, .clock-time, .clock-date, .header-search-icon, .header-search-kbd) { color: ${hdTx || 'inherit'} !important; } ${HD} .header-search-kbd { background: transparent !important; }`);
+  if (c.hdBorde) r.push(`${HD} { border-color: ${c.hdBorde} !important; box-shadow: 0 1px 0 ${c.hdBorde}; }`);
+  const pag = (sel: string, color?: string, img?: string) => {
+    if (!color && !img) return;
+    const capas = [img ? fondoCss(img) : '', color ?? ''].filter(Boolean).join(', ');
+    r.push(`${sel} body { background: ${capas} !important; ${img ? 'background-attachment: fixed;' : ''} } ${sel} .crm-bg-flow { display: none; }`);
+  };
+  pag(`${H}[data-pz-inicio="1"]`, c.bg, a.fondo);
+  pag(`${H}:not([data-pz-inicio="1"])`, c.bg2 ?? c.bg, a.fondoOtras || a.fondo);
+  const tx = (fondo?: string) => c.bgTx ?? (fondo ? textoAuto(fondo) : '');
+  const T = (pre: string) => `${pre} .crm-main-content :is(.ck-header .ck-title, .ck-header .ck-sub, .dash-hero h1, .dash-hero p), ${pre} .crm-main-content > * > :is(h1, h1 + p)`;
+  if (tx(c.bg)) r.push(`${T(`${H}[data-pz-inicio="1"]`)} { color: ${tx(c.bg)} !important; }`);
+  if (tx(c.bg2 ?? c.bg)) r.push(`${T(`${H}:not([data-pz-inicio="1"])`)} { color: ${tx(c.bg2 ?? c.bg)} !important; }`);
+  return r.join('\n');
+}
+
+export function pintarApariencia(a: Apariencia) {
+  let s = document.getElementById('crm-pz') as HTMLStyleElement | null;
+  if (!s) { s = document.createElement('style'); s.id = 'crm-pz'; document.head.appendChild(s); }
+  s.textContent = cssApariencia(a);
+}
