@@ -4,16 +4,22 @@ import { Icono, Interruptor, nf } from '@/kit';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
 import { Correos } from './Correos';
+import { Envios } from './Envios';
 import { Probar } from './Probar';
 import { Recordatorios } from './Recordatorios';
+import { Resumen } from './Resumen';
+import { Sms } from './Sms';
 import { Viaje } from './Viaje';
+import { Whatsapp } from './Whatsapp';
 import '../secciones/pacs.css';
 import './hub.css';
+import './hub2.css';
 
 /**
  * Communication Hub › Notificaciones = pestaña «notificaciones» del CRM (RONDA 46): pulso de canales (tocar = prender o
  * apagar), enviados este mes, viaje del paciente, canales con su prueba, avisos al administrador, esquema de recordatorios
- * y el estudio de correos con la vista previa real. SMS, WhatsApp y el resumen diario: hub-2.
+ * el estudio de correos con la vista previa real y
+ * (hub-2) SMS, WhatsApp, el resumen diario, el panel de envíos y el correo a empresas.
  */
 type Info = { listo: Record<'email' | 'whatsapp' | 'sms', boolean>; mes: Record<'email' | 'whatsapp' | 'sms', { n: number; e: number }>; clinica: string; remitente: string; correo: string; telefono: string; admin: string; whatsappClinica: string };
 const CANALES: ['send_patient_email' | 'send_whatsapp' | 'send_sms', 'email' | 'whatsapp' | 'sms', string, string][] = [
@@ -40,6 +46,8 @@ export function Notificaciones() {
         <nav className="cfg-hor-nav" aria-label="Secciones de Notificaciones">
           <a href="#cfgNtViaje"><Icono n="route" /> Viaje del paciente</a><a href="#cfgNtCanales"><Icono n="bell" /> Canales</a><a href="#cfgNtAdmin"><Icono n="user-round" /> Administrador</a>
           <a href="#cfgNtRec"><Icono n="alarm-clock" /> Recordatorios</a><a href="#cfgNtCorreos"><Icono n="mail-check" /> Estudio de correos</a>
+          <a href="#cfgNtSms"><Icono n="smartphone" /> SMS</a><a href="#cfgNtWa"><Icono n="message-circle" /> WhatsApp</a><a href="#cfgNtResumen"><Icono n="clipboard-list" /> Resumen diario</a>
+          <a href="#cfgNtEnvios"><Icono n="send" /> Envíos</a><a href="#cfgNtEmpresas"><Icono n="building-2" /> Empresas</a>
         </nav>
         <Viaje s={s} ver={ver} />
         <Tarjeta id="cfgNtCanales" icono="bell" tinte="teal" titulo="Canales de notificación" desc="Activa cada canal y pruébalo. Configura sus credenciales antes de activarlo.">
@@ -53,6 +61,10 @@ export function Notificaciones() {
         </Tarjeta>
         <Recordatorios s={s} />
         <Correos s={s} activo={correo} setActivo={setCorreo} info={e} />
+        <Sms s={s} />
+        <Whatsapp s={s} telefono={e.whatsappClinica} />
+        <Resumen s={s} telefono={e.whatsappClinica} admin={e.admin} />
+        <Envios />
       </>;
     }}</MarcoSeccion>
   );

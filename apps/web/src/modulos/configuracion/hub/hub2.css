@@ -1,0 +1,43 @@
+/* Communication Hub · hub-2: plantillas con vista previa, panel de envíos, resumen diario, correo a empresas y Brevo. */
+.cfg-hub-sub { display: flex; flex-direction: column; gap: .6rem; margin: 1rem 0 .4rem; }
+.cfg-hub-sub.cfg-hub-grid { display: grid; }
+.cfg-hub-pl { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.cfg-hub-pl textarea { resize: vertical; min-height: 4.5rem; font-family: inherit; }
+.cfg-hub-pl__pie { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.cfg-hub-pl__vars { display: flex; flex-wrap: wrap; gap: .3rem; } .cfg-hub-pl__vars .ck-chip { font-family: ui-monospace, monospace; font-size: .7rem; padding: .2rem .5rem; }
+.cfg-hub-pl__pie > small { font-size: .7rem; color: var(--ck-muted); white-space: nowrap; } .cfg-hub-pl__pie > small.is-aviso { color: #d97706; font-weight: 700; }
+/* Burbuja de la vista previa (como llega al teléfono) */
+.cfg-hub-burbuja { align-self: flex-start; max-width: min(28rem, 100%); padding: .55rem .75rem .6rem; border-radius: 1rem 1rem 1rem .3rem; background: color-mix(in srgb, #25d366 14%, var(--ck-card));
+  border: 1px solid color-mix(in srgb, #25d366 22%, var(--ck-line)); }
+.cfg-hub-burbuja span { display: inline-flex; align-items: center; gap: .3rem; font-size: .64rem; font-weight: 800; color: var(--ck-muted); text-transform: uppercase; letter-spacing: .04em; }
+.cfg-hub-burbuja p { margin: .25rem 0 0; font-size: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ck-text); }
+.cfg-hub-verif { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; margin: .4rem 0 .8rem; }
+.cfg-hub-dato { font-size: .86rem; padding: .55rem 0; overflow-wrap: anywhere; }
+.cfg-hub-dep { transition: opacity .2s; } .cfg-hub-dep.is-off { opacity: .55; }
+/* Panel de envíos */
+.cfg-hub-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .8rem; }
+.cfg-hub-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: .9rem; }
+.cfg-hub-stats > div { display: flex; flex-direction: column; gap: .1rem; padding: .75rem .9rem; border-radius: .9rem; background: var(--ck-soft); }
+.cfg-hub-stats b { font-size: 1.35rem; font-weight: 800; line-height: 1.1; } .cfg-hub-stats small { font-size: .7rem; color: var(--ck-muted); }
+.cfg-hub-stats .is-ok b { color: #059669; } .cfg-hub-stats .is-mal b { color: #dc2626; }
+.cfg-hub-filas .ck-fila { --cols: minmax(14rem, 2.4fr) minmax(8rem, 1.2fr) minmax(7rem, 1fr) minmax(7rem, .8fr); }
+.cfg-hub-msg { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.cfg-hub-err { display: block; color: #b45309; font-size: .68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+/* Correo a empresas */
+.cfg-hub-emp { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.cfg-hub-emp li { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border-radius: .75rem; background: var(--ck-soft); min-width: 0; }
+.cfg-hub-emp li > span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .cfg-hub-emp b { font-size: .8rem; }
+.cfg-hub-emp small { font-size: .7rem; color: var(--ck-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cfg-hub-emp em { font-style: normal; font-size: .7rem; color: var(--ck-muted); white-space: nowrap; }
+.cfg-hub-emp .crm-ico.is-ok { color: #059669; } .cfg-hub-emp .crm-ico.is-mal { color: #dc2626; }
+/* Brevo */
+.cfg-hub-cuota { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; } .cfg-hub-cuota b { font-size: 1.6rem; font-weight: 800; } .cfg-hub-cuota span { font-size: .78rem; color: var(--ck-muted); }
+.cfg-hub-barra { height: 8px; border-radius: 99px; background: var(--ck-soft); overflow: hidden; margin: .5rem 0 .6rem; }
+.cfg-hub-barra i { display: block; height: 100%; border-radius: inherit; background: #059669; animation: cfgSegBar .6s var(--ck-ease, ease) both; transform-origin: left; }
+.cfg-hub-barra.is-medio i { background: #d97706; } .cfg-hub-barra.is-mal i { background: #dc2626; }
+.cfg-card__tit h3 .ck-tag { margin-left: .4rem; vertical-align: middle; font-size: .66rem; }
+@media (max-width: 640px) {
+  .cfg-hub-stats { grid-template-columns: 1fr 1fr 1fr; gap: .4rem; } .cfg-hub-stats > div { padding: .55rem .6rem; } .cfg-hub-stats b { font-size: 1.1rem; }
+  .cfg-hub-sub.cfg-hub-grid { grid-template-columns: 1fr; }
+}
+.cfg-hub-filas .ck-tag { align-self: flex-start; width: fit-content; } .cfg-hub-tipo::first-letter { text-transform: uppercase; }

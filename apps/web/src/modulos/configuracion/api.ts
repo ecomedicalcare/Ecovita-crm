@@ -68,3 +68,11 @@ export const accionSeg = (accion: 'desbloquear' | 'cerrar_sesion' | 'cerrar_sesi
 /** Communication Hub: probar un canal (correo, WhatsApp o SMS) con diagnóstico si falla. */
 export const probarCanal = (canal: 'email' | 'whatsapp' | 'sms', para = '') =>
   api<{ ok: boolean; error?: string; detalle?: string }>('/api/configuracion/probar_canal', { method: 'POST', body: JSON.stringify({ canal, para }) });
+
+/** hub-2: panel de envíos, verificar WhatsApp, estado de Brevo y la prueba del resumen diario. */
+export const claveEnvios = (canal: string) => `/api/configuracion/envios_hub?canal=${canal}`;
+export const envios = (canal: string) => api<import('@ecovita/shared').EnviosHub>(claveEnvios(canal), { cache: 'no-store' });
+export const verificarWhatsapp = () => api<{ ok: boolean; error?: string; detalle?: string }>('/api/configuracion/verificar_whatsapp', { method: 'POST', body: '{}' });
+export const CLAVE_BREVO = '/api/configuracion/estado_brevo';
+export const estadoBrevo = () => api<import('@ecovita/shared').EstadoBrevo>(CLAVE_BREVO, { cache: 'no-store' });
+export const probarResumen = () => api<{ ok: boolean; cantidad: number; enviados: string[]; errores: string[]; msg: string }>('/api/configuracion/probar_resumen', { method: 'POST', body: '{}' });

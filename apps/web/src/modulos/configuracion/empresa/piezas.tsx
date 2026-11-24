@@ -12,7 +12,7 @@ import type { BorradorCl } from './useBorradorCl';
 export const TINTE: Record<string, string> = { blue: '#0073e6', violet: '#7c3aed', emerald: '#10b981', amber: '#f59e0b', rose: '#ef4444', teal: '#14b8a6' };
 
 export function Tarjeta({ id, icono, tinte = 'blue', titulo, desc, extra, children, className = '' }:
-  { id?: string; icono: string; tinte?: keyof typeof TINTE; titulo: string; desc?: ReactNode; extra?: ReactNode; children: ReactNode; className?: string }) {
+  { id?: string; icono: string; tinte?: keyof typeof TINTE; titulo: ReactNode; desc?: ReactNode; extra?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={`ck-card cfg-card ${className}`} id={id}>
       <header className="cfg-card__head">
