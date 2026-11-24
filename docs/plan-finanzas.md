@@ -14,7 +14,7 @@ exista y corrigiendo sus errores.
 
 | En el CRM PHP | Qué hace | Qué pasa con él |
 |---|---|---|
-| **Facturación** (`facturacion`) | Facturas con NCF de papel, ítems, pagos, caja (abrir/cerrar), secuencias NCF, 606 | Se **reemplaza** por Ventas (e-CF). Sus facturas se migran como históricas de solo lectura. |
+| **Facturación** (`facturacion`) | Facturas con NCF de papel, ítems, pagos, caja (abrir/cerrar), secuencias NCF, 606 | **No se migra** (Carlos, 24-nov-2026: obsoleto, mal configurado y mal diseñado). Ventas se diseña desde cero; ni su pantalla ni su flujo se copian. Sus facturas viejas, si Carlos lo quiere, solo como consulta. |
 | **Panel financiero** (`finanzas`) | Tablero leído de citas, gastos y bancos | Se rehace como tablero **Finanzas** sobre facturas, cobros y compras (al final). |
 | **Contabilidad** (`contabilidad`) | Plan de cuentas, asientos, periodos, bancos, caja chica, gastos, reportes contables, ITBIS, CxP | Se **migra y amplía**; sus asientos quedan como históricos. |
 | **Gasto Express** (`gasto_express`) | Registrar un gasto con foto y que la IA lo clasifique (reglas aprendidas) | Pasa a **Caja chica / Gastos** de Tesorería. |

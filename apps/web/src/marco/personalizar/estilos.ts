@@ -24,7 +24,7 @@ export function luz(c: string): number | null {
 }
 const oscuro = (c?: string) => { const l = c ? luz(c) : null; return l !== null && l < 0.22; };
 /** Texto que se lee sobre un fondo (cuando la persona no eligió uno). */
-const textoAuto = (fondo: string) => (oscuro(fondo) ? '#f8fafc' : '#0f172a');
+const textoAuto = (fondo: string) => (oscuro(fondo) ? '#f8fafc' : '#0f172a'); // solo para la barra superior
 const fondoCss = (v: string) => (v.startsWith('tema:') ? FONDOS_PZ.find(([k]) => k === v.slice(5))?.[2] ?? '' : `url("${v.replace(/"/g, '')}") center / cover no-repeat fixed`);
 
 export function cssApariencia(a: Apariencia): string {
@@ -62,17 +62,24 @@ ${HD} input::placeholder { color: color-mix(in srgb, ${hdTx} 60%, transparent); 
   if (hdBtn) r.push(`${HD} :is(.crm-header-notif-btn, .theme-toggle, .hdr-search-btn, .header-search-box, .header-clock, .hdr-ambient) { background: ${hdBtn} !important; border-color: color-mix(in srgb, ${hdTx || '#94a3b8'} 18%, transparent) !important; }
 ${HD} :is(.header-search-input, .clock-time, .clock-date, .header-search-icon, .header-search-kbd) { color: ${hdTx || 'inherit'} !important; } ${HD} .header-search-kbd { background: transparent !important; }`);
   if (c.hdBorde) r.push(`${HD} { border-color: ${c.hdBorde} !important; box-shadow: 0 1px 0 ${c.hdBorde}; }`);
+  // Fondo del panel (detrás de las tarjetas): el texto, los contenedores y la corriente de fondo NO cambian (Carlos, 24-nov-2026)
   const pag = (sel: string, color?: string, img?: string) => {
     if (!color && !img) return;
     const capas = [img ? fondoCss(img) : '', color ?? ''].filter(Boolean).join(', ');
-    r.push(`${sel} body { background: ${capas} !important; ${img ? 'background-attachment: fixed;' : ''} } ${sel} .crm-bg-flow { display: none; }`);
+    r.push(`${sel} body { background: ${capas} !important; ${img ? 'background-attachment: fixed;' : ''} }`);
   };
   pag(`${H}[data-pz-inicio="1"]`, c.bg, a.fondo);
   pag(`${H}:not([data-pz-inicio="1"])`, c.bg2 ?? c.bg, a.fondoOtras || a.fondo);
-  const tx = (fondo?: string) => c.bgTx ?? (fondo ? textoAuto(fondo) : '');
-  const T = (pre: string) => `${pre} .crm-main-content :is(.ck-header .ck-title, .ck-header .ck-sub, .dash-hero h1, .dash-hero p), ${pre} .crm-main-content > * > :is(h1, h1 + p)`;
-  if (tx(c.bg)) r.push(`${T(`${H}[data-pz-inicio="1"]`)} { color: ${tx(c.bg)} !important; }`);
-  if (tx(c.bg2 ?? c.bg)) r.push(`${T(`${H}:not([data-pz-inicio="1"])`)} { color: ${tx(c.bg2 ?? c.bg)} !important; }`);
+  // Componentes: solo botones principales, ícono de cada módulo y el selector activo (degradado acc → acc2)
+  if (c.acc) {
+    const a2 = c.acc2 ?? c.acc, g = `linear-gradient(90deg, ${c.acc}, ${a2})`, g135 = `linear-gradient(135deg, ${c.acc}, ${a2})`;
+    r.push(`${H} { --pz-acc: ${c.acc}; --pz-grad: ${g}; }
+${H} :is(.ck-btn--primary, .crm-sidebar .crm-btn-create, .dash-btn--cta, .pv-btn--primary) { color: #fff !important; background: ${g} !important; border-color: transparent !important;
+  box-shadow: 0 10px 22px -10px color-mix(in srgb, ${c.acc} 70%, transparent), inset 0 1px 0 rgba(255,255,255,.28) !important; }
+${H} :is(.ck-btn--primary, .crm-sidebar .crm-btn-create, .dash-btn--cta):hover { filter: brightness(1.08); }
+${H} :is(.ck-title__ico, .ck-seg__btn.is-active .ck-seg__ico) { color: #fff !important; background: ${g135} !important; box-shadow: 0 10px 20px -8px color-mix(in srgb, ${c.acc} 65%, transparent) !important; }
+${H} .ck-alt__ind { background: ${g} !important; } ${H} .ck-goo { --goo-g: ${g}; }`);
+  }
   return r.join('\n');
 }
 
