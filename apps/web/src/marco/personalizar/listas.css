@@ -1,0 +1,6 @@
+/* «Página de listado» de Personalizar: densidad, rayado, encabezado fijo y resaltado de todas las listas del kit (.ck-filas). */
+html[data-lista-dens="compacta"] .ck-filas .ck-fila:not(.is-cab) { padding-top: .3rem; padding-bottom: .3rem; }
+html[data-lista-dens="comoda"] .ck-filas .ck-fila:not(.is-cab) { padding-top: .85rem; padding-bottom: .85rem; }
+html[data-lista-raya="on"] .ck-filas .ck-fila:not(.is-cab):nth-of-type(even) { background: color-mix(in srgb, var(--ck-acc, #1a66d6) 4%, var(--ck-card)); }
+html[data-lista-fija="on"] .ck-filas .ck-fila.is-cab { position: sticky; top: 4.6rem; z-index: 3; }
+html[data-lista-hover="off"] .ck-filas .ck-fila:not(.is-cab):hover { background: inherit; box-shadow: none; transform: none; }

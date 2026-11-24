@@ -103,8 +103,9 @@ export function usePreferencias() {
       setPrefs((p) => {
         const n = { ...p, ...extra, [k]: v };
         if (k === 'tema') aplicarTemaPref(v as Preferencias['tema']);
-        aplicarPreferencias(n);
+        // Primero se guarda en el equipo: lo que se repinta al aviso (gráficas, menú) lee las preferencias de ahí
         guardar(n);
+        aplicarPreferencias(n);
         return n;
       });
     },
@@ -115,11 +116,20 @@ export function usePreferencias() {
   const restablecer = useCallback(() => {
     const n = { ...PREFERENCIAS_DEFECTO, paleta: prefs.paleta_defecto, paleta_defecto: prefs.paleta_defecto };
     aplicarTemaPref('auto');
+    guardar(n);
     aplicarPreferencias(n);
     setPrefs(n);
-    guardar(n);
     toast('ok', 'Preferencias restablecidas');
   }, [guardar, prefs.paleta_defecto]);
 
-  return { prefs, cambiar, restablecer };
+  // Aplicar una apariencia completa (el tema de la clínica), conservando la paleta predeterminada de la persona
+  const reemplazar = useCallback((t: Preferencias) => {
+    const n = sanearPreferencias({ ...t, paleta_defecto: prefs.paleta_defecto });
+    aplicarTemaPref(n.tema);
+    guardar(n);
+    aplicarPreferencias(n);
+    setPrefs(n);
+  }, [guardar, prefs.paleta_defecto]);
+
+  return { prefs, cambiar, restablecer, reemplazar };
 }

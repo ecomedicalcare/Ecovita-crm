@@ -10,6 +10,9 @@
 import { pintarApariencia, type Apariencia } from './personalizar/estilos';
 
 export interface PreferenciasCrm extends Apariencia {
+  menu?: import('@ecovita/shared').MenuPz;
+  graficos?: import('@ecovita/shared').GraficosPz;
+  listas?: import('@ecovita/shared').ListasPz;
   tema?: string;
   paleta?: string;
   sidebar?: string;
@@ -39,8 +42,14 @@ export function aplicarPreferencias(p: PreferenciasCrm = leerPreferencias()) {
   d.setAttribute('data-motion', p.movimiento === false ? 'off' : 'on');
   d.setAttribute('data-glass', p.vidrio === false ? 'off' : 'on');
   pintarApariencia(p);
+  // Página de listado (todas las listas del kit)
+  const l = p.listas;
+  d.setAttribute('data-lista-dens', l?.densidad ?? 'normal');
+  d.setAttribute('data-lista-raya', l?.rayado ? 'on' : 'off');
+  d.setAttribute('data-lista-fija', l?.cabeceraFija === false ? 'off' : 'on');
+  d.setAttribute('data-lista-hover', l?.resaltar === false ? 'off' : 'on');
   // Las piezas que pintan con JS (gráficas) se repintan con la paleta nueva: usePaleta() del kit escucha este aviso
-  window.dispatchEvent(new CustomEvent('crm:preferencias'));
+  window.dispatchEvent(new CustomEvent('crm:preferencias', { detail: p }));
 }
 
 export function prepintarMarco() {

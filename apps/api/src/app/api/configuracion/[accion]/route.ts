@@ -8,6 +8,7 @@ import { guardarHorarios, leerHorarios } from '@/modulos/configuracion/horarios'
 import { guardarSeccion, leerSeccion } from '@/modulos/configuracion/secciones';
 import { accionSeg, monitorSeg } from '@/modulos/configuracion/seguridad';
 import { probarCanal } from '@/modulos/configuracion/hub';
+import { guardarPrefijos, leerPrefijos } from '@/modulos/configuracion/prefijos';
 import { detalleBitacora, exportarBitacora, leerBitacora } from '@/modulos/configuracion/bitacora';
 import { enlaceTurnos, guardarTurnos, leerTurnos, logoTurnos, pruebaTurnos } from '@/modulos/configuracion/turnos';
 
@@ -20,7 +21,7 @@ export const GET = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acci
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
   const r: Record<string, () => Promise<unknown>> = { centro: () => centroCfg(q), clinica: () => leerClinica(q), horarios: () => leerHorarios(q), turnos: () => leerTurnos(q), seccion: () => leerSeccion(q, new URL(req.url).searchParams.get('tab') ?? ''),
     monitor_seguridad: () => monitorSeg(q), bitacora: () => leerBitacora(q, sp), bitacora_detalle: () => detalleBitacora(q, Number(sp.get('id')) || 0),
-    bitacora_exportar: () => exportarBitacora(q, sp, peticionDe(req)) };
+    bitacora_exportar: () => exportarBitacora(q, sp, peticionDe(req)), prefijos: () => leerPrefijos(q) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
@@ -32,7 +33,7 @@ export const POST = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acc
     guardar_clinica: () => guardarClinica(q, i, p), subir_imagen: () => subirImagenClinica(q, i, p), quitar_imagen: () => quitarImagenClinica(q, i, p),
     sello_legal: () => selloLegal(q, i, p), guardar_horarios: () => guardarHorarios(q, i, p),
     guardar_turnos: () => guardarTurnos(q, i, p), logo_turnos: () => logoTurnos(q, i, p), enlace_turnos: () => enlaceTurnos(q, p), prueba_turnos: () => pruebaTurnos(q, p), guardar_seccion: () => guardarSeccion(q, i, p), deshacer: () => deshacerCambio(q, i.id, p),
-    accion_seguridad: () => accionSeg(q, i, p), probar_canal: () => probarCanal(q, i, p),
+    accion_seguridad: () => accionSeg(q, i, p), probar_canal: () => probarCanal(q, i, p), guardar_prefijos: () => guardarPrefijos(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

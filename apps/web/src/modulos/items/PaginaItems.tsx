@@ -1,3 +1,4 @@
+import { filasPreferidas } from '@/lib/filasPreferidas';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FILTROS_ITEM0, ORDENES_ITEM, VISTAS_ITEM, type FiltrosItem, type ItemCat, type VistaItem } from '@ecovita/shared';
@@ -31,7 +32,7 @@ export default function PaginaItems() {
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const { datos: pul } = useConsulta(api.CLAVE_PULSO, api.pulso, { mantener: true, cadaMs: 60_000 });
   const n = (k: string) => Number(sp.get(k)) || 0, v = sp.get('vista') ?? '';
-  const per0 = Number(leer('itemPorPagina')) || op?.prefs.per || 24, orden0 = leer('itemOrden') || op?.prefs.orden || 'codigo';
+  const per0 = Number(leer('itemPorPagina')) || filasPreferidas([12, 24, 48, 96]) || op?.prefs.per || 24, orden0 = leer('itemOrden') || op?.prefs.orden || 'codigo';
   const f: FiltrosItem = { ...FILTROS_ITEM0, vista: VISTAS_ITEM.some((x) => x[0] === v) ? (v as VistaItem) : 'todos', q: sp.get('q') ?? '', categoria: n('categoria'), subcategoria: n('subcategoria'),
     unidad: n('unidad'), estado: (['activo', 'inactivo'].includes(sp.get('estado') ?? '') ? sp.get('estado') : '') as FiltrosItem['estado'],
     orden: (ORDENES_ITEM.some((x) => x[0] === orden0) ? orden0 : 'codigo') as FiltrosItem['orden'], per: [12, 24, 48, 96].includes(per0) ? per0 : 24 };

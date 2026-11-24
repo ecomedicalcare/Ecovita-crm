@@ -1,4 +1,5 @@
 import { FONDOS_PZ, type ClaveColorPz, type TamPz } from '@ecovita/shared';
+import './listas.css';
 
 /**
  * Pinta «Personalizar apariencia»: arma una hoja <style id="crm-pz"> solo con los parámetros que la persona cambió

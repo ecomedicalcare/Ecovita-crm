@@ -1,5 +1,6 @@
 import type { AmbitoDoc, TipoDoc } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
+import { cfgTexto } from '../acceso/config';
 
 /**
  * Tipos de documento (im_tipos de includes/indicaciones_helpers.php). Prefijos de Ecognia (decisión de Carlos): REC receta,
@@ -25,6 +26,8 @@ export const olvidarTipos = () => { cache = null; };
 export async function tiposDoc(): Promise<TipoDoc[]> {
   if (cache && cache.hasta > Date.now()) return cache.t;
   const t = new Map<string, TipoDoc>(Object.entries(BASE).map(([clave, b]) => [clave, { ...b, clave, propia: false, emoji: '', texto: '' }]));
+  // Prefijos propios de la clínica (Personalizar › Prefijo): prefijo_doc_<tipo>; los números viejos conservan el suyo
+  for (const [k, x] of t) { const pf = (await cfgTexto(`prefijo_doc_${k}`, '').catch(() => '')).trim().toUpperCase(); if (/^[A-Z]{2,6}$/.test(pf)) x.prefijo = pf; }
   const orden = new Map<string, number>();
   try {
     for (const p of await sel<Record<string, string | null>>(`SELECT * FROM documentos.indicacion_plantillas

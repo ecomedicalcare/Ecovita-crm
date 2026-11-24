@@ -26,4 +26,15 @@
       claro u oscuro, con el texto siempre legible (contraste ≥ 4.5) y «Deshacer el último tema generado».
 - [x] Tema y paleta: modo, paleta base (y predeterminada), Clásico marino, barra vidrio / marino, densidad, contenedor y efectos.
 - [x] Si eliges un fondo sin color de texto, el texto se ajusta solo (barra superior, buscador, reloj y títulos).
-### pz-2 · Orden y visibilidad del menú, Gráficos, Prefijo, Página de listado, tema de la clínica — siguiente
+### pz-2 · Orden y visibilidad del menú, Gráficos, Prefijo, Página de listado, tema de la clínica — hecha
+- [x] **Orden y visibilidad del menú** (`MenuOrden.tsx`, `menu.ts`): subir/bajar cada elemento dentro de su sección, ocultarlo
+      (ojo) y «›» para sacar un subelemento al menú principal. Se ve al instante en la barra lateral; los permisos siguen mandando
+      (ocultar no da ni quita acceso).
+- [x] **Gráficos** (`Graficos.tsx`, `kit/temaChart.ts`): paleta de las series (la del tema u otras), esquinas de barras y anillos,
+      líneas (curvas o rectas), leyenda, cuadrícula y animación, con vista previa. Lo aplica Chart.js en todo el CRM.
+- [x] **Prefijo** (`Prefijos.tsx`, API `configuracion/prefijos.ts`): prefijos de recetas, órdenes y demás documentos médicos en un
+      solo lugar (`prefijo_doc_<tipo>`), sin repetir; solo con `puede_ver_configuracion`; queda en la bitácora.
+- [x] **Página de listado** (`Listado.tsx`, `listas.css`): filas por página preferidas (en las listas que dejan elegir, p. ej.
+      Ítems), densidad, filas rayadas, encabezado fijo y resaltar al pasar, con vista previa.
+- [x] **Tema de la clínica** (`TemaClinica.tsx`, `/api/preferencias/tema-clinica`): el superadministrador guarda su apariencia como
+      la de la clínica; quien no tiene preferencias la recibe, y cualquiera puede «Usar el tema de la clínica».

@@ -1,3 +1,4 @@
+import { GRAF_DEF, LISTAS_DEF, MENU_DEF, sanearGraficos, sanearListas, sanearMenu, type GraficosPz, type ListasPz, type MenuPz } from './preferencias-extra.js';
 import { fondoValido, sanearColores, sanearTam, TAM_PZ_DEF, type ClaveColorPz, type TamPz } from './preferencias-colores.js';
 /**
  * Preferencias de aspecto por usuario («Personalizar») = includes/crm-prefs.php del CRM: mismos valores por defecto y la
@@ -20,11 +21,15 @@ export interface Preferencias {
   tam: TamPz;
   fondo: string;
   fondoOtras: string;
+  /** Pestañas de Personalizar: orden y visibilidad del menú, gráficos y página de listado. */
+  menu: MenuPz;
+  graficos: GraficosPz;
+  listas: ListasPz;
 }
 
 export const PREFERENCIAS_DEFECTO: Preferencias = {
   tema: 'auto', paleta: 'cielo', paleta_defecto: 'cielo', sidebar: 'vidrio', densidad: 'comoda', contenedor: 'fluido',
-  corriente: true, movimiento: true, vidrio: true, colores: {}, tam: { ...TAM_PZ_DEF }, fondo: '', fondoOtras: '',
+  corriente: true, movimiento: true, vidrio: true, colores: {}, tam: { ...TAM_PZ_DEF }, fondo: '', fondoOtras: '', menu: MENU_DEF, graficos: GRAF_DEF, listas: LISTAS_DEF,
 };
 
 const PERMITIDOS = {
@@ -54,5 +59,8 @@ export function sanearPreferencias(entrada: unknown): Preferencias {
   p.tam = sanearTam(e.tam);
   p.fondo = fondoValido(e.fondo);
   p.fondoOtras = fondoValido(e.fondoOtras);
+  p.menu = sanearMenu(e.menu);
+  p.graficos = sanearGraficos(e.graficos);
+  p.listas = sanearListas(e.listas);
   return p;
 }
