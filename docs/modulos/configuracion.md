@@ -107,7 +107,25 @@
       Carta/A4, pie) con la hoja en vivo, y los tamaños de firma y sello del médico (todos los PDF) a escala.
 - [x] **Conectado:** la «Ficha en PDF» del módulo Médicos ya se genera en Ecognia (ver e imprimir o descargar, en el papel
       configurado, con el director médico que certifica y el sello del centro) y queda en la bitácora; ya no abre el CRM.
-### Siguientes (ver plan): Seguridad y accesos · Hub (Notificaciones, SMTP)
+### config-5 · Seguridad y accesos › Seguridad, Permisos y Bitácora (nueva) — hecha
+- [x] Seguridad (RONDA 12, solo superadministrador): monitor que se actualiza cada 30 s (intentos fallidos 24 h con
+      comparación, cuentas bloqueadas con «Desbloquear», personas conectadas, con 2FA, aviso de quien debe tener 2FA y no
+      la tiene y de solicitudes pendientes, ingresos y fallos de 14 días, intentos recientes con lo escrito enmascarado, redes
+      con más fallos y «Frenada», sesiones activas con «Cerrar esta sesión» / «Cerrar todas sus sesiones»).
+- [x] Reglas en dos columnas: sesiones (inactividad, duración máxima, dispositivos), protección contra intentos, cuentas y
+      avisos, contraseñas (con el ejemplo vivo de lo que pide) y verificación en dos pasos (Nadie / Superadmin /
+      Administradores / Todo el personal, confiar en el dispositivo). Mismas claves y topes que lee la política de acceso de
+      Ecognia; se guarda también `require_2fa_superadmin` por compatibilidad.
+- [x] Permisos (solo superadministrador): una tarjeta por rol con el anillo de permisos, cuántas cuentas lo usan y sus
+      módulos; «Editar permisos por defecto» lleva a Usuarios › Permisos por defecto.
+- [x] **Bitácora (pestaña nueva, Carlos 24-nov-2026)** = «Ver logs» del CRM sobre la auditoría única: rango (hoy, 7/30/90
+      días, mes, todo, fechas), en vivo, búsqueda, filtros por persona, módulo, acción y categoría (críticas, seguridad,
+      cambios, consultas), 6 KPIs comparados con el período anterior, actividad por día apilada por categoría, módulos y
+      personas más activos (tocar filtra), lista del kit con paginación, detalle con el antes / después campo a campo y
+      exportar a Excel o CSV (queda en la bitácora). Permiso: «Ver el registro de actividad» (`puede_ver_logs`).
+- [x] **Conectado:** «Reglas de seguridad» de Usuarios ya abre esta sección (antes abría el CRM).
+- [x] Corrige: la bitácora es de solo lectura (el CRM dejaba borrarla y vaciarla; así sirve de prueba).
+### Siguientes (ver plan): Hub (Notificaciones, SMTP)
 
 ## Corregido / mejorado respecto al CRM
 - Las imágenes se suben a la carpeta privada (`configuracion/logos`, `configuracion/firmas`) y viajan incrustadas: la

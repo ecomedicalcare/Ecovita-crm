@@ -1,0 +1,40 @@
+/* Bitácora (ver-logs del CRM): rango, filtros, categorías, KPIs, gráfica apilada, módulos, personas, lista y detalle. */
+.cfg-bt-fil { display: flex; flex-direction: column; gap: .7rem; padding: .8rem .9rem; }
+.cfg-bt-rangos { display: flex; flex-wrap: wrap; gap: .35rem; }
+.cfg-bt-fechas { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; } .cfg-bt-fechas .ck-input { max-width: 11rem; }
+.cfg-bt-filtros { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } .cfg-bt-filtros .ck-search { flex: 2 1 16rem; min-width: 0; }
+.cfg-bt-filtros .ck-select { flex: 1 1 10rem; min-width: 0; text-overflow: ellipsis; }
+.cfg-bt-cats { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.cfg-bt-catb { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .65rem; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--k) 35%, var(--ck-line)); background: var(--ck-card);
+  color: var(--k); font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; } .cfg-bt-catb .crm-ico { width: 14px; height: 14px; }
+.cfg-bt-catb.is-on { background: var(--k); color: #fff; }
+.cfg-bt-vivo { margin-left: auto; } .cfg-bt-vivo small { display: inline-flex; align-items: center; gap: .3rem; }
+.cfg-bt-vivo i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--ck-line); } .cfg-bt-vivo i.is-on { background: #10b981; animation: cfgBtPulso 1.6s infinite; }
+@keyframes cfgBtPulso { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.6); } 100% { box-shadow: 0 0 0 8px rgba(16,185,129,0); } }
+.cfg-bt-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; }
+.cfg-bt-graf { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .8rem; }
+.cfg-bt-box { min-width: 0; padding: .8rem .9rem; } .cfg-bt-box h4 { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: 0 0 .6rem; font-size: .8rem; }
+.cfg-bt-box h4 small { display: flex; flex-wrap: wrap; gap: .5rem; font-weight: 500; color: var(--ck-muted); margin-left: auto; } .cfg-bt-box h4 small i { display: inline-block; width: .55rem; height: .55rem; border-radius: 2px; margin-right: .2rem; }
+.cfg-bt-serie { display: flex; align-items: flex-end; gap: 2px; height: 8.5rem; }
+.cfg-bt-serie > span { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .15rem; }
+.cfg-bt-serie__b { width: 100%; max-width: 1.4rem; min-height: 2px; display: flex; flex-direction: column-reverse; border-radius: 4px 4px 0 0; overflow: hidden; background: var(--ck-line); animation: cfgSegBar .6s var(--ck-ease, ease) both; transform-origin: bottom; }
+.cfg-bt-serie small { font-size: .58rem; color: var(--ck-muted); }
+.cfg-bt-mods, .cfg-bt-top { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.cfg-bt-mods button, .cfg-bt-top button { width: 100%; display: grid; align-items: center; gap: .5rem; padding: .25rem .3rem; border: 0; border-radius: .5rem; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cfg-bt-mods button { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr) 2.5rem; font-size: .76rem; } .cfg-bt-mods span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cfg-bt-mods b { text-align: right; }
+.cfg-bt-top button { grid-template-columns: auto minmax(0, 1fr); } .cfg-bt-top span:last-child { display: flex; flex-direction: column; min-width: 0; } .cfg-bt-top b { font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cfg-bt-top small { font-size: .7rem; color: var(--ck-muted); }
+@media (hover: hover) { .cfg-bt-mods button:hover, .cfg-bt-top button:hover { background: var(--ck-soft); } }
+.cfg-bt-av { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; font-weight: 800; color: #fff; background: var(--cfg-tc); }
+.cfg-bt-filas .ck-fila { --cols: minmax(16rem, 2.6fr) minmax(9rem, 1.1fr) minmax(7rem, .8fr) minmax(8rem, .9fr) 3.5rem; }
+.cfg-bt-cat { color: var(--k); background: color-mix(in srgb, var(--k) 12%, transparent); }
+.cfg-bt-fila .ck-rec__name { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cfg-bt-diff { display: inline-flex; align-items: center; gap: .2rem; margin-left: .4rem; font-size: .7rem; color: var(--cfg-tc); } .cfg-bt-diff .crm-ico { width: 12px; height: 12px; }
+.cfg-bt-per { border: 0; padding: 0; background: none; color: var(--ck-text); font: inherit; font-weight: 700; text-align: left; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.cfg-bt-meta { display: inline-flex; flex-wrap: wrap; gap: .45rem; align-items: center; font-size: .78rem; color: var(--ck-muted); }
+.cfg-bt-cambios { display: grid; border: 1px solid var(--ck-line); border-radius: .8rem; overflow: hidden; font-size: .78rem; }
+.cfg-bt-cambios > div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); } .cfg-bt-cambios > div + div { border-top: 1px solid var(--ck-line); }
+.cfg-bt-cambios span { padding: .45rem .6rem; overflow-wrap: anywhere; white-space: pre-wrap; } .cfg-bt-cambios .is-cab span { font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; background: var(--ck-soft); }
+.cfg-bt-cambios .is-antes { background: color-mix(in srgb, #dc2626 8%, transparent); } .cfg-bt-cambios .is-despues { background: color-mix(in srgb, #059669 9%, transparent); }
+.cfg-bt-cambios .is-igual { opacity: .55; } .cfg-bt-cambios .is-igual span { background: none; }
+@media (max-width: 1200px) { .cfg-bt-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cfg-bt-graf { grid-template-columns: 1fr 1fr; } .cfg-bt-graf > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 700px) { .cfg-bt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cfg-bt-graf { grid-template-columns: 1fr; } .cfg-bt-vivo { margin-left: 0; } .cfg-bt-cambios > div { grid-template-columns: 1fr; } }

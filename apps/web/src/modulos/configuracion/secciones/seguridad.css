@@ -36,3 +36,20 @@
 @media (max-width: 1100px) { .cfg-seg-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cfg-seg-grid { grid-template-columns: 1fr; } .cfg-seg-box--chart, .cfg-seg-box--wide { grid-column: auto; } }
 @media (max-width: 900px) { .cfg-seg-cols { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .cfg-seg-kpis, .cfg-seg-2fa { grid-template-columns: 1fr; } }
+/* Permisos: una tarjeta por rol con el anillo de cuántos permisos tiene y sus módulos */
+.cfg-perm-info { margin: 0; background: color-mix(in srgb, var(--cfg-tc) 10%, var(--ck-card)); border-color: color-mix(in srgb, var(--cfg-tc) 30%, var(--ck-line)); } .cfg-perm-info .crm-ico { color: var(--cfg-tc); }
+.cfg-perm-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.cfg-perm-rol { display: flex; flex-direction: column; gap: .7rem; padding: 1rem 1.1rem; }
+.cfg-perm-rol header { display: flex; align-items: center; gap: .8rem; } .cfg-perm-rol header > div { flex: 1; min-width: 0; }
+.cfg-perm-rol h3 { margin: 0; font-size: 1rem; } .cfg-perm-rol p { margin: 0; font-size: .78rem; color: var(--ck-muted); }
+.cfg-perm-rol__ico { flex: none; width: 2.6rem; height: 2.6rem; border-radius: .8rem; display: grid; place-items: center; color: var(--k); background: color-mix(in srgb, var(--k) 14%, var(--ck-card)); }
+.cfg-perm-rol__pct { position: relative; flex: none; width: 3.4rem; height: 3.4rem; display: grid; place-items: center; }
+.cfg-perm-rol__pct svg { position: absolute; inset: 0; transform: rotate(-90deg); } .cfg-perm-rol__pct circle { fill: none; stroke-width: 3.2; stroke: var(--ck-line); }
+.cfg-perm-rol__pct circle + circle { stroke: var(--k); stroke-linecap: round; transition: stroke-dasharray .6s var(--ck-ease, ease); } .cfg-perm-rol__pct b { font-size: .62rem; }
+.cfg-perm-rol__n { display: inline-flex; gap: .35rem; align-items: center; font-size: .76rem; color: var(--ck-muted); }
+.cfg-perm-rol__mods { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .35rem; max-height: 15rem; overflow: auto; scrollbar-width: none; }
+.cfg-perm-rol__mods li { display: flex; align-items: center; gap: .45rem; padding: .35rem .55rem; border-radius: .6rem; background: color-mix(in srgb, var(--mc) 9%, var(--ck-card)); font-size: .76rem; }
+.cfg-perm-rol__mods .crm-ico { flex: none; width: 14px; height: 14px; color: var(--mc); } .cfg-perm-rol__mods span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cfg-perm-rol__mods b { font-size: .7rem; color: var(--ck-muted); }
+.cfg-perm-acc { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; }
+@media (max-width: 900px) { .cfg-perm-roles { grid-template-columns: 1fr; } }

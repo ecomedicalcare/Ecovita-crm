@@ -14,6 +14,8 @@ import { Inventario } from './secciones/Inventario';
 import { Medicos } from './secciones/Medicos';
 import { Pacs } from './secciones/Pacs';
 import { Seguridad } from './secciones/Seguridad';
+import { Permisos } from './secciones/Permisos';
+import { Bitacora } from './bitacora/Bitacora';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
 import './configuracion.css';
@@ -64,6 +66,8 @@ export default function PaginaArea() {
                           : s.tab === 'inventario' ? <Inventario />
                             : s.tab === 'especialidades' ? <Medicos />
                               : s.tab === 'seguridad' ? <Seguridad />
+                                : s.tab === 'permisos' ? <Permisos />
+                                  : s.tab === 'bitacora' ? <Bitacora />
                   : <Pendiente s={s} />}
         </div>
       </>}
