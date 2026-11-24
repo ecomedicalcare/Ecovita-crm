@@ -31,7 +31,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | 6 | Contabilidad (`contabilidad`) | 7 | 62 | ⬜ | — |
 | 6 | Gasto Express (`gasto_express`) | 5 | — | ⬜ | — |
 | 6 | Reportes (`reportes`) | 6 | — | ⬜ | — |
-| 7 | Configuración (`configuracion`) | 18 | 43 | 🟨 config-1 ✅ (6 áreas en el menú, centro con buscador, puesta a punto y deshacer; Mi empresa › Datos y logos / Firma y sello = pestaña Clínica; imágenes propias en todos los PDF) · config-2 ✅ (Horarios y feriados: semana en barras, agendamiento, feriados con oficiales; pantalla de turnos) · config-3a/3b ✅ (Historia Clínica, Nota de Evolución, Certificados) · config-3c ✅ (Evaluación médica, Documentos legales) · siguiente config-4 (Servicios y operación) · Finanzas e Inteligencia en espera | [configuracion.md](configuracion.md) |
+| 7 | Configuración (`configuracion`) | 18 | 43 | 🟨 config-1 ✅ (6 áreas en el menú, centro con buscador, puesta a punto y deshacer; Mi empresa › Datos y logos / Firma y sello = pestaña Clínica; imágenes propias en todos los PDF) · config-2 ✅ (Horarios y feriados: semana en barras, agendamiento, feriados con oficiales; pantalla de turnos) · config-3a/3b ✅ (Historia Clínica, Nota de Evolución, Certificados) · config-3c ✅ (Evaluación médica, Documentos legales) · siguiente config-4 (Servicios y operación) · Finanzas: fin-1 ✅ (Perfil tributario e Impuestos) · Inteligencia en espera | [configuracion.md](configuracion.md) |
 | 7 | Papelera (`papelera`) | 23 | 32 | ⬜ | — |
 | 7 | Ver logs (`ver_logs`) | 5 | 22 | ⬜ | — |
 | 7 | Dashboard (`dashboard`) | 4 | 5 | ⬜ (hoy solo un saludo) | — |
@@ -43,3 +43,5 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 
 ## Módulos nuevos (no existen en el CRM PHP)
 Ventas, Compras, Tesorería, Caja chica, Contabilidad ampliada, Fiscal (perfil tributario, NCF, e-CF, calendario, reportes DGII), Nómina, Maestros, Reportes reestructurados y API e integraciones: ver [`../plan-modulos-nuevos.md`](../plan-modulos-nuevos.md).
+
+**Finanzas** (bloque nuevo, `docs/plan-finanzas.md`): fin-0 plan ✅ · fin-1 Perfil tributario e Impuestos ✅ · siguiente fin-2 Comprobantes NCF / e-NCF — [finanzas.md](finanzas.md)

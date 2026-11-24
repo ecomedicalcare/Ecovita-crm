@@ -1,0 +1,25 @@
+/* Configuraciones › Finanzas (fin-1): perfil tributario, obligaciones e impuestos. */
+.cfg-fin-tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .55rem; margin-bottom: 1rem; }
+.cfg-fin-tipo { display: flex; flex-direction: column; gap: .2rem; padding: .75rem .85rem; border-radius: .9rem; border: 1px solid var(--ck-line); background: var(--ck-card);
+  color: var(--ck-text); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s var(--ck-spring, ease); }
+.cfg-fin-tipo b { font-size: .86rem; } .cfg-fin-tipo small { font-size: .72rem; color: var(--ck-muted); line-height: 1.35; }
+.cfg-fin-tipo.is-on { border-color: var(--ck-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ck-acc) 14%, transparent); }
+.cfg-fin-tipo.is-on b { color: var(--ck-acc); }
+@media (hover: hover) { .cfg-fin-tipo:not(.is-on):hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); } }
+.cfg-fin-tipo:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.cfg-fin-reg { margin-top: .9rem; }
+.cfg-fin-obl { list-style: none; margin: 0 0 .6rem; padding: 0; display: grid; gap: .35rem; }
+.cfg-fin-obl li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; align-items: center; gap: .7rem; padding: .55rem .75rem; border-radius: .8rem; background: var(--ck-soft);
+  opacity: .55; animation: cfgMfIn .3s var(--ck-ease, ease) both; animation-delay: calc(var(--i) * 25ms); }
+.cfg-fin-obl li.is-on { opacity: 1; background: color-mix(in srgb, var(--ck-acc) 7%, var(--ck-card)); }
+.cfg-fin-obl__k { font-weight: 800; font-size: .74rem; text-align: center; padding: .25rem .35rem; border-radius: .5rem; background: var(--ck-card); border: 1px solid var(--ck-line); }
+.cfg-fin-obl li.is-on .cfg-fin-obl__k { color: #fff; border-color: transparent; background: var(--eco-grad, var(--ck-acc)); }
+.cfg-fin-obl__t { display: flex; flex-direction: column; min-width: 0; } .cfg-fin-obl__t b { font-size: .82rem; } .cfg-fin-obl__t small { font-size: .7rem; color: var(--ck-muted); }
+.cfg-fin-obl__v { font-size: .74rem; font-weight: 700; text-align: right; } .cfg-fin-obl li:not(.is-on) .cfg-fin-obl__v { font-weight: 500; color: var(--ck-muted); }
+/* Impuestos */
+.cfg-imp-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; margin: 0 0 1rem; }
+.cfg-imp-filas .ck-fila { --cols: minmax(15rem, 2.4fr) minmax(7rem, .9fr) minmax(8rem, 1fr) minmax(5rem, .6fr) 9.5rem; }
+.cfg-imp-filas .ck-fila.is-off { opacity: .6; }
+.cfg-imp-filas .ck-rec__sub { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; } .cfg-imp-filas .ck-rec__sub small { font-size: .7rem; color: var(--ck-muted); }
+.cfg-imp-tasa { font-size: 1rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .cfg-fin-obl li { grid-template-columns: 3.6rem minmax(0, 1fr); } .cfg-fin-obl__v { grid-column: 2; text-align: left; } }

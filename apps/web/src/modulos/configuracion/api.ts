@@ -83,3 +83,9 @@ export const proveedores = (canal: string) => api<import('@ecovita/shared').Esta
 export const probarProveedor = (canal: string, slot: number, para: string) =>
   api<{ ok: boolean; error?: string; detalle?: string }>('/api/configuracion/probar_proveedor', { method: 'POST', body: JSON.stringify({ canal, slot, para }) });
 export const reactivarProveedor = (canal: string, slot: number) => api<{ mensaje: string }>('/api/configuracion/reactivar_proveedor', { method: 'POST', body: JSON.stringify({ canal, slot }) });
+
+/** Finanzas (fin-1): catálogo de impuestos y retenciones. */
+export const CLAVE_IMPUESTOS = '/api/configuracion/impuestos';
+export const impuestos = () => api<{ impuestos: import('@ecovita/shared').Impuesto[] }>(CLAVE_IMPUESTOS, { cache: 'no-store' });
+export const guardarImpuesto = (f: Record<string, unknown>) => api<{ mensaje: string; id: number }>('/api/configuracion/guardar_impuesto', { method: 'POST', body: JSON.stringify(f) });
+export const accionImpuesto = (id: number, accion: string, valor?: boolean) => api<{ mensaje: string }>('/api/configuracion/accion_impuesto', { method: 'POST', body: JSON.stringify({ id, accion, valor }) });

@@ -23,6 +23,8 @@ export function cfgPuede(q: Quien, tab: string): boolean {
   if (tab === 'bitacora') return tiene(q, 'puede_ver_logs');
   if (!tiene(q, 'puede_configurar_sistema')) return false;
   if (tab === 'contabilidad' && !tiene(q, 'puede_ver_contabilidad')) return false;
+  // Finanzas › Perfil tributario e Impuestos (fin-1): mismo permiso que Contabilidad hasta que haya permisos fiscales propios
+  if (tab === 'perfil_tributario' || tab === 'impuestos') return tiene(q, 'puede_cfg_contabilidad');
   return tiene(q, `puede_cfg_${tab.replace(/[^a-z_]/g, '')}`);
 }
 

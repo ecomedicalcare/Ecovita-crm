@@ -59,7 +59,7 @@ Así, la tarjeta «Finanzas» de Configuraciones (hoy «en espera») se va llena
 
 ## 4 · Rondas
 
-### fin-1 · Perfil tributario e Impuestos
+### fin-1 · Perfil tributario e Impuestos — hecha (24-nov-2026)
 - Módulos **Fiscal › Perfil tributario** y **Fiscal › Impuestos** (tabla `finanzas.impuestos` con tasa, tipo, cuenta
   contable más adelante, activo; retenciones aparte).
 - Configuraciones › Finanzas deja de estar «en espera»: entran las secciones **Perfil tributario** e **Impuestos**.
