@@ -76,3 +76,10 @@ export const verificarWhatsapp = () => api<{ ok: boolean; error?: string; detall
 export const CLAVE_BREVO = '/api/configuracion/estado_brevo';
 export const estadoBrevo = () => api<import('@ecovita/shared').EstadoBrevo>(CLAVE_BREVO, { cache: 'no-store' });
 export const probarResumen = () => api<{ ok: boolean; cantidad: number; enviados: string[]; errores: string[]; msg: string }>('/api/configuracion/probar_resumen', { method: 'POST', body: '{}' });
+
+/** hub-3: proveedores por canal con cambio automático. */
+export const claveProveedores = (canal: string) => `/api/configuracion/proveedores?canal=${canal}`;
+export const proveedores = (canal: string) => api<import('@ecovita/shared').EstadoCanal>(claveProveedores(canal), { cache: 'no-store' });
+export const probarProveedor = (canal: string, slot: number, para: string) =>
+  api<{ ok: boolean; error?: string; detalle?: string }>('/api/configuracion/probar_proveedor', { method: 'POST', body: JSON.stringify({ canal, slot, para }) });
+export const reactivarProveedor = (canal: string, slot: number) => api<{ mensaje: string }>('/api/configuracion/reactivar_proveedor', { method: 'POST', body: JSON.stringify({ canal, slot }) });

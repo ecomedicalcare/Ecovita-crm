@@ -6,6 +6,7 @@ import type { Seccion } from '../secciones/useSeccion';
 import * as api from '../api';
 import { Campo, Plantilla } from './Campos';
 import { Probar } from './Probar';
+import { Proveedores } from './Proveedores';
 
 /**
  * WhatsApp Business API (Wati) = tarjeta del CRM: Tenant ID, Bearer Token (secreto), plantilla aprobada y el texto del
@@ -19,8 +20,8 @@ export function Whatsapp({ s, telefono }: { s: Seccion; telefono: string }) {
     catch (e) { setR({ ok: false, txt: (e as Error).message }); } finally { setOcupado(false); }
   };
   return (
-    <Tarjeta id="cfgNtWa" icono="message-circle" tinte="emerald" titulo="WhatsApp Business API (Wati)"
-      desc={<>Mensajes automáticos. Las credenciales están en Wati › <b>API Docs</b> (URL del endpoint y Bearer Token).</>}>
+    <Tarjeta id="cfgNtWa" icono="message-circle" tinte="emerald" titulo="WhatsApp Business"
+      desc={<>Proveedor principal (Wati: credenciales en Wati › <b>API Docs</b>) y hasta dos proveedores más de respaldo.</>}>
       <div className="cfg-hub-grid">
         <Campo s={s} k="whatsapp_phone_number_id" l="Tenant ID de Wati *" ph="1234567890" h="El número que aparece en la URL del endpoint de Wati, solo dígitos." />
         <Campo s={s} k="whatsapp_api_token" l="Bearer Token *" secreto h="Pégalo sin la palabra «Bearer»." />
@@ -35,6 +36,7 @@ export function Whatsapp({ s, telefono }: { s: Seccion; telefono: string }) {
         <Boton variante="soft" icono="search" ocupado={ocupado} onClick={() => void verificar()}>Verificar token</Boton>
         {r && <p className={`cfg-hub-res${r.ok ? ' is-ok' : ' is-mal'}`} role="status"><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><span>{r.txt}</span></p>}
       </div>
+      <Proveedores s={s} canal="whatsapp" />
       <Probar canal="whatsapp" pide="telefono" para0={telefono} aviso="Usa lo guardado: guarda primero si cambiaste las credenciales." />
     </Tarjeta>
   );

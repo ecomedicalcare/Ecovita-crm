@@ -36,6 +36,7 @@ export function Envios() {
                   <div className="ck-rec__t"><b className="ck-rec__name cfg-hub-tipo">{(x.tipo || x.canal).replaceAll('_', ' ')}</b><span className="ck-rec__sub cfg-hub-msg" title={x.mensaje}>{x.mensaje || '—'}</span></div></div>
                 <div className="ck-fila__t"><span className="ck-fila__lbl">Para</span><b>{x.paciente || x.telefono || '—'}</b>{x.paciente && <small>{x.telefono}</small>}</div>
                 <div className="ck-fila__t"><span className="ck-fila__lbl">Estado</span><span className={`ck-tag ${mal(x.estado) ? 'ck-tag--danger' : 'ck-tag--ok'}`}>{mal(x.estado) ? 'Falló' : 'Enviado'}</span>
+                  {x.proveedor && <small>por {x.proveedor}</small>}
                   {x.error && <small className="cfg-hub-err" title={x.error}>{x.error}</small>}</div>
                 <div className="ck-fila__t"><span className="ck-fila__lbl">Cuándo</span><b>{fh(x.fecha)}</b></div>
               </div>))}

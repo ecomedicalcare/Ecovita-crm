@@ -33,6 +33,8 @@ export interface DatosMarco {
   contadores: ContadoresMenu;
   /** Foto del usuario conectado (admin_users.foto_perfil) o el avatar de su rol; '' = solo iniciales. */
   foto: string;
+  /** hub-3: proveedores de SMS / WhatsApp / correo sin cuota (solo para quien configura las notificaciones). */
+  avisosCuota?: import('./comunicacion-proveedores.js').AvisoCuota[];
 }
 
 /** Marca de la clínica para el pie y el menú de usuario = crmClinica() de includes/crm-shell.php. */

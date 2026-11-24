@@ -64,3 +64,4 @@ export * from './configuracion-secciones.js';
 export * from './configuracion-seguridad.js';
 export * from './configuracion-bitacora.js';
 export * from './configuracion-hub.js';
+export * from './comunicacion-proveedores.js';

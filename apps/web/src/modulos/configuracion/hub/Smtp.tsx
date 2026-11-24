@@ -4,6 +4,7 @@ import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
 import { Brevo } from './Brevo';
 import { Campo } from './Campos';
 import { Probar } from './Probar';
+import { Proveedores } from './Proveedores';
 import './hub.css';
 import './hub2.css';
 
@@ -43,6 +44,7 @@ export function Smtp() {
           </div>
           {(s.b<string>('smtp_encryption') === 'ssl' && s.b<number>('smtp_port') === 587) || (s.b<string>('smtp_encryption') === 'tls' && s.b<number>('smtp_port') === 465)
             ? <p className="cfg-hub-res is-mal"><Icono n="triangle-alert" /><span>El puerto {s.b<number>('smtp_port')} normalmente va con {s.b<number>('smtp_port') === 587 ? 'TLS' : 'SSL'}.</span></p> : null}
+          <Proveedores s={s} canal="correo" />
         </Tarjeta>
         <Brevo />
         <Tarjeta id="cfgSmtpPrueba" icono="flask-conical" tinte="emerald" titulo="Prueba de correo" desc="Se conecta con lo GUARDADO y envía un correo real">
