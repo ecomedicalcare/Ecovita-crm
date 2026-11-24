@@ -23,3 +23,4 @@
   .cfg-prov__fila { flex-wrap: wrap; } .cfg-prov__t { flex-basis: calc(100% - 2.6rem); } .cfg-prov__fila > .ck-tag { margin-left: 2.5rem; } .cfg-prov__acts { margin-left: auto; }
   .cfg-provs__auto { width: 100%; }
 }
+.cfg-prov__cuerpo .ck-field > .ck-alt { align-self: flex-start; }

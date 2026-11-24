@@ -38,7 +38,7 @@ export function ProvRanura({ s, canal, e, slot, pos, total, mover, recargar }: P
       <div className="cfg-prov__fila">
         <span className="cfg-prov__n" aria-label={`Puesto ${pos + 1}`}>{pos + 1}</span>
         <button type="button" className="cfg-prov__t" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>
-          <b>{e?.nombre ?? `Proveedor ${slot}`}</b>
+          <b>{slot === 1 ? e?.nombre ?? 'Principal' : (s.b<string>(k('nombre')) || '').trim() || `${def.t} (${slot})`}</b>
           <small>{slot === 1 ? 'Principal · sus datos están arriba' : def.t}{limite ? ` · ${nf(usado)} de ${nf(limite)} ${periodo === 'mes' ? 'este mes' : 'hoy'}` : e ? ` · ${nf(e.usoHoy)} hoy` : ''}</small>
           {limite > 0 && <span className={`cfg-prov__barra${pct >= 90 ? ' is-mal' : pct >= 70 ? ' is-medio' : ''}`}><i style={{ width: `${pct}%` }} /></span>}
         </button>
@@ -49,8 +49,8 @@ export function ProvRanura({ s, canal, e, slot, pos, total, mover, recargar }: P
           <BotonIcono icono={abierta ? 'chevron-right' : 'settings'} etiqueta={abierta ? 'Cerrar' : 'Configurar'} onClick={() => setAbierta(!abierta)} />
         </span>
       </div>
-      {e?.agotado && <p className="cfg-hub-res is-mal"><Icono n="gauge" /><span><b>Sin cuota</b> desde {new Date(e.agotado.desde).toLocaleString('es-DO', { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' })}: {e.agotado.motivo}.
-        Vuelve solo el {new Date(e.agotado.hasta).toLocaleString('es-DO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}. <button type="button" className="cfg-link" disabled={ocupado} onClick={() => void reactivar()}><Icono n="rotate-ccw" /> Reactivar ya</button></span></p>}
+      {e?.agotado && <p className="cfg-hub-res is-mal"><Icono n="gauge" /><span><b>Sin cuota</b> desde {new Date(e.agotado.desde).toLocaleString('es-DO', { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' })}: {e.agotado.motivo.replace(/\.$/, '')}.
+        Vuelve solo el {new Date(e.agotado.hasta).toLocaleString('es-DO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} <button type="button" className="cfg-link" disabled={ocupado} onClick={() => void reactivar()}><Icono n="rotate-ccw" /> Reactivar ya</button></span></p>}
       {abierta && <div className="cfg-prov__cuerpo">
         {slot > 1 && <>
           <div className="cfg-prov__on"><Interruptor checked={activo} onChange={(x) => s.poner(k('activo'), x.target.checked)} aria-label="Usar este proveedor" /><span>Usar este proveedor</span></div>
