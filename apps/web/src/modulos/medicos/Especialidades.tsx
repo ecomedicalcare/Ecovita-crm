@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Especialidad } from '@ecovita/shared';
-import { Boton, BotonIcono, Interruptor, Modal, Vacio, confirmar, toast } from '@/kit';
+import { Boton, BotonIcono, Icono, Interruptor, Modal, Vacio, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { eliminarEspecialidad, especialidades, guardarEspecialidad, refrescar } from './api';
 
@@ -9,8 +9,19 @@ import { eliminarEspecialidad, especialidades, guardarEspecialidad, refrescar } 
  * activar/desactivar y eliminar (solo si ningún médico la usa). Superadmin o puede_cfg_especialidades.
  */
 export function Especialidades({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
-  const { datos, recargar } = useConsulta('/api/medicos/especialidades', especialidades, { activa: abierto });
-  const [nueva, setNueva] = useState('');
+  return (
+    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Especialidades" icono="layers" tamano="lg" subtitulo="El catálogo que se elige en el perfil de cada médico.">
+      {abierto && <CatalogoEspecialidades />}
+    </Modal>
+  );
+}
+
+/** El catálogo (también en Configuraciones › Servicios y operación › Médicos y especialidades): buscar, crear, renombrar, ordenar, activar y eliminar. */
+export function CatalogoEspecialidades() {
+  const { datos: todas, recargar } = useConsulta('/api/medicos/especialidades', especialidades);
+  const [nueva, setNueva] = useState(''), [q, setQ] = useState('');
+  const sin = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const datos = todas?.filter((e) => !q.trim() || sin(e.nombre).includes(sin(q.trim())));
   const [editando, setEditando] = useState<{ id: number; nombre: string; orden: number } | null>(null);
   const correr = async (p: Promise<{ success: boolean; mensaje?: string; error?: string }>) => {
     try {
@@ -46,19 +57,22 @@ export function Especialidades({ abierto, onCerrar }: { abierto: boolean; onCerr
       </div>
     </div>
   );
+  const act = todas?.filter((e) => e.activo).length ?? 0, uso = todas?.filter((e) => e.total > 0).length ?? 0;
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Especialidades" icono="layers" tamano="lg" subtitulo="El catálogo que se elige en el perfil de cada médico.">
-      <form className="md-esp__nueva" onSubmit={(e) => { e.preventDefault(); if (nueva.trim()) void correr(guardarEspecialidad(0, { nombre: nueva.trim(), activo: true, orden: (datos?.length ?? 0) + 1 })).then(() => setNueva('')); }}>
+    <div className="ck-apilado">
+      <form className="md-esp__nueva" onSubmit={(e) => { e.preventDefault(); if (nueva.trim()) void correr(guardarEspecialidad(0, { nombre: nueva.trim(), activo: true, orden: (todas?.length ?? 0) + 1 })).then(() => setNueva('')); }}>
         <input className="ck-input" value={nueva} maxLength={100} placeholder="Nueva especialidad…" aria-label="Nueva especialidad" onChange={(e) => setNueva(e.target.value)} />
         <Boton type="submit" variante="primary" icono="plus" disabled={!nueva.trim()}>Agregar</Boton>
       </form>
+      <div className="md-esp__tools"><div className="ck-search"><Icono n="search" /><input className="ck-input" type="search" value={q} placeholder="Buscar especialidad…" aria-label="Buscar especialidad" onChange={(e) => setQ(e.target.value)} /></div>
+        {todas && <small className="ck-muted">{todas.length} especialidades · {act} activas · {uso} en uso</small>}</div>
       {datos?.length ? (
         <div className="ck-filas-cont"><div className="ck-filas is-sinchk md-esp" role="table" aria-label="Especialidades">
           <div className="ck-fila is-cab" role="row"><span role="columnheader">Especialidad</span><span role="columnheader">Orden</span>
             <span role="columnheader">Médicos</span><span role="columnheader" className="ck-fila__acts">Acciones</span></div>
           {datos.map(fila)}
         </div></div>
-      ) : <Vacio icono="layers" titulo="Sin especialidades" detalle="Agrega la primera arriba." />}
-    </Modal>
+      ) : <Vacio icono={q ? 'search-x' : 'layers'} titulo={q ? 'Ninguna coincide' : 'Sin especialidades'} detalle={q ? 'Cambia la búsqueda.' : 'Agrega la primera arriba.'} />}
+    </div>
   );
 }

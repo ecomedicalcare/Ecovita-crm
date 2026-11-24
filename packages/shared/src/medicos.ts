@@ -1,3 +1,4 @@
+import type { CentroInv } from './inventario-tipos.js';
 import { z } from 'zod';
 
 /**
@@ -162,3 +163,11 @@ export const especialidadSchema = z.object({
 
 /** Título según el sexo (md_titulo). */
 export const tituloMedico = (sexo: string | null | undefined) => (String(sexo ?? '').toUpperCase() === 'F' ? 'Dra.' : 'Dr.');
+
+/** Ficha del médico en PDF (medico-ficha-pdf.php) con las opciones de Configuraciones › Médicos y especialidades. */
+export interface FichaMedicoPdf {
+  centro: CentroInv; medico: Medico; firma: string | null; sello: string | null; selloCentro: string | null;
+  director: { nombre: string; exequatur: string; cmd: string; cargo: string; firma: string | null };
+  cfg: { horarios: boolean; notas: boolean; selloCentro: boolean; selloMedico: boolean; firma: boolean; papel: 'Letter' | 'A4'; pie: string;
+    firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number; selloCentro_mm: number };
+}

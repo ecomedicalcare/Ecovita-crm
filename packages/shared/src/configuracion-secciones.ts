@@ -59,6 +59,12 @@ export const ESQUEMAS_CFG = {
   inventario: {
     inv_dias_por_vencer: n(60, 7, 365), inv_factor_por_reponer: x('1.5', 5), inv_areas: { t: 'json', d: AREAS_INV0 }, inv_unidades: { t: 'json', d: UNIDADES_INV0 },
   },
+  especialidades: {
+    md_autoperfil: b(true), ficha_medica_mostrar_horarios: b(true), ficha_medica_mostrar_notas: b(true), ficha_medica_mostrar_sello_centro: b(true),
+    ficha_medica_mostrar_sello_medico: b(true), ficha_medica_mostrar_firma: b(true), ficha_medica_formato_papel: x('Letter', 6, ['Letter', 'A4']),
+    ficha_medica_pie_texto: x('Documento generado por el sistema. Uso interno administrativo.', 500, undefined, true),
+    firma_medico_height_mm: n(12, 6, 30), firma_medico_width_mm: n(45, 20, 90), sello_medico_size_mm: n(22, 10, 50), sello_medico_ancho_mm: n(30, 10, 60), sello_medico_alto_mm: n(18, 10, 60),
+  },
   pacs: {
     pacs_lista_vista: x('paciente', 8, ['paciente', 'estudio']), pacs_recordatorio_dias: n(3, 1, 30), pacs_recordatorio_activo: b(false), pacs_vigencia_meses: n(6, 1, 24),
     pacs_informe_email_subject: x(PACS_ASUNTO0, 200, undefined, true), pacs_informe_email_template: x(PACS_CUERPO0, 4000, undefined, true), pacs_adjuntar_collage_default: b(false),

@@ -1,6 +1,7 @@
+import { descargarFichaMedico, verFichaMedico } from './ficha/pdf';
 import type { FilaMedico, PermisosMedicos } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast } from '@/kit';
-import { aPapelera, alternarActivo, enCrm, refrescar } from './api';
+import { aPapelera, alternarActivo, refrescar } from './api';
 
 /** Activar / desactivar, mover a la papelera y menú «Más opciones» de un médico (Acc de medicos.js). */
 export async function alternar(m: Pick<FilaMedico, 'id' | 'nombreCompleto' | 'activo'>, listo?: () => void) {
@@ -42,7 +43,8 @@ export function menuMedico(btn: HTMLElement, m: FilaMedico, perm: PermisosMedico
   abrirMenu(btn, [
     { txt: m.esMio ? 'Mi consultorio' : 'Ver consultorio', ico: m.esMio ? 'sun' : 'arrow-right', fn: f.abrir },
     m.puedeEditar && { txt: 'Editar perfil', ico: 'pencil', fn: f.editar },
-    { txt: 'Ficha en PDF', ico: 'file-text', href: enCrm.fichaPdf(m.id), target: '_blank' },
+    { txt: 'Ficha en PDF (ver e imprimir)', ico: 'file-text', fn: () => void verFichaMedico(m.id).catch((e: Error) => toast('error', e.message)) },
+    { txt: 'Descargar ficha PDF', ico: 'download', fn: () => void descargarFichaMedico(m.id).catch((e: Error) => toast('error', e.message)) },
     !!m.usuarioId && perm.admin && { txt: 'Ver su usuario', ico: 'user-round', href: `/perfil/${m.usuarioId}` },
     perm.editarRol && '-',
     perm.editarRol && { txt: m.activo ? 'Desactivar' : 'Activar', ico: m.activo ? 'circle-off' : 'circle-check', fn: () => void alternar(m, f.cambio) },

@@ -11,6 +11,7 @@ import { Evaluaciones } from './secciones/Evaluaciones';
 import { Legales } from './secciones/Legales';
 import { HistoriaClinica } from './secciones/HistoriaClinica';
 import { Inventario } from './secciones/Inventario';
+import { Medicos } from './secciones/Medicos';
 import { Pacs } from './secciones/Pacs';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
@@ -60,6 +61,7 @@ export default function PaginaArea() {
                       : s.tab === 'legales' ? <Legales />
                         : s.tab === 'pacs' ? <Pacs />
                           : s.tab === 'inventario' ? <Inventario />
+                            : s.tab === 'especialidades' ? <Medicos />
                   : <Pendiente s={s} />}
         </div>
       </>}
