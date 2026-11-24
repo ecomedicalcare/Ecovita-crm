@@ -51,7 +51,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('pacs', 'pacs', 'PACS', 'monitor', '#0284c7', 'Flujo, vigencia, correo, firma y retención', { migrada: true }),
     S('items', 'estudios', 'Ítems', 'package', '#0891b2', 'Clasificación, numeración y preferencias del catálogo', { enlace: { ruta: '/item?clasificacion=1', texto: 'Abrir Clasificación y numeración' } }),
     S('inventario', 'inventario', 'Inventario', 'warehouse', '#0f766e', 'Alertas de stock, vencimientos, áreas y unidades', { migrada: true }),
-    S('especialidades', 'especialidades', 'Médicos y especialidades', 'stethoscope', '#d97706', 'Catálogo de especialidades y ficha del médico'),
+    S('especialidades', 'especialidades', 'Médicos y especialidades', 'stethoscope', '#d97706', 'Catálogo de especialidades y ficha del médico', { migrada: true }),
   ] },
   { clave: 'seguridad', k: 'cfg_seguridad', titulo: 'Seguridad y accesos', icono: 'shield-half', color: '#dc2626', desc: 'Monitor, reglas de acceso y permisos por rol', secciones: [
     S('seguridad', 'seguridad', 'Seguridad', 'shield-half', '#dc2626', 'Monitor en vivo y reglas de acceso para toda la organización'),

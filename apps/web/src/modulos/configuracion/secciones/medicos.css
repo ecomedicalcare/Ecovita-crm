@@ -1,0 +1,26 @@
+/* Médicos y especialidades (pestaña «especialidades» del CRM): hoja de la ficha y tamaños de firma/sello a escala. */
+.cfg-mf-hoja { margin: 0; position: sticky; top: 5rem; display: flex; flex-direction: column; gap: .45rem; padding: .9rem; aspect-ratio: 8.5 / 11; border-radius: .35rem; background: #fff; color: #334155;
+  font-size: .56rem; box-shadow: 0 20px 40px -26px rgba(15,23,42,.5); transition: aspect-ratio .3s; } .cfg-mf-hoja.is-a4 { aspect-ratio: 210 / 297; }
+.cfg-mf-memb { display: flex; gap: .4rem; align-items: center; padding-bottom: .35rem; border-bottom: 2px solid #0a7afa; }
+.cfg-mf-memb > i { width: 1.4rem; height: 1.4rem; border-radius: .3rem; background: #dbeafe; } .cfg-mf-memb span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.cfg-mf-memb b, .cfg-mf-memb u { display: block; height: 4px; border-radius: 2px; background: #cbd5e1; } .cfg-mf-memb u { width: 60%; } .cfg-mf-memb em { font-style: normal; font-weight: 800; color: #0f172a; }
+.cfg-mf-hero { display: flex; gap: .45rem; align-items: center; padding: .4rem; border-radius: .35rem; background: #f0f7ff; border: 1px solid #bfdbfe; }
+.cfg-mf-hero > span { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: #0a7afa; color: #fff; font-weight: 800; }
+.cfg-mf-hero div { display: flex; flex-direction: column; } .cfg-mf-hero b { color: #0a2540; } .cfg-mf-hero small { color: #0a7afa; font-size: .5rem; }
+.cfg-mf-lin, .cfg-mf-sec { display: flex; flex-direction: column; gap: 3px; } .cfg-mf-lin u, .cfg-mf-sec u { height: 4px; border-radius: 2px; background: #e2e8f0; } .cfg-mf-lin .is-c, .cfg-mf-sec .is-c { width: 55%; }
+.cfg-mf-sec small { font-weight: 800; color: #0a7afa; font-size: .48rem; letter-spacing: .06em; text-transform: uppercase; animation: cfgMfIn .25s var(--ck-ease, ease) both; }
+.cfg-mf-reg { display: flex; justify-content: space-around; align-items: center; color: #1e3a8a; } .cfg-mf-reg svg { width: 3.5rem; height: 1.2rem; }
+.cfg-mf-reg i, .cfg-mf-cert i { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .4rem; font-weight: 800; border: 2px double #2563eb; color: #2563eb; transform: rotate(-8deg); }
+.cfg-mf-cert { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; padding-top: .35rem; border-top: 2px solid #0a7afa; }
+.cfg-mf-cert span { display: flex; flex-direction: column; } .cfg-mf-cert small { color: #64748b; font-size: .48rem; } .cfg-mf-cert i { border-color: #0f766e; color: #0f766e; }
+.cfg-mf-hoja > p { margin: 0; text-align: center; color: #94a3b8; font-size: .48rem; overflow-wrap: anywhere; }
+.cfg-mf-hoja figcaption, .cfg-mf-tam figcaption { text-align: center; font-size: .66rem; color: #94a3b8; }
+@keyframes cfgMfIn { from { opacity: 0; transform: translateY(-3px); } }
+.cfg-mf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; align-content: start; }
+.cfg-mf-tam { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .9rem; padding: 1rem; border-radius: .9rem; background: #fff; color: #1e3a8a; box-shadow: 0 20px 40px -26px rgba(15,23,42,.5); }
+.cfg-mf-tam__f { display: block; border-bottom: 1px solid #94a3b8; transition: width .2s, height .2s; } .cfg-mf-tam__f svg { width: 100%; height: 100%; }
+.cfg-mf-tam__s { display: flex; gap: .8rem; align-items: center; }
+.cfg-mf-tam__s i { display: grid; place-items: center; border-radius: 50%; border: 2px double #2563eb; color: #2563eb; font-style: normal; font-size: .5rem; font-weight: 800; transition: width .2s, height .2s; }
+.cfg-mf-tam__s i.is-rect { border-radius: .3rem; }
+@media (max-width: 980px) { .cfg-mf-hoja { position: static; max-width: 20rem; } }
+@media (max-width: 600px) { .cfg-mf-grid { grid-template-columns: 1fr; } }

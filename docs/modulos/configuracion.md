@@ -100,7 +100,14 @@
 - [x] Inventario (RONDA 12): alertas (por vencer 7–365 días, «Por reponer» 1.1–5 × mínimo con la escala), áreas y unidades
       (una por línea, sin repetidas, 60 máx.) y, en vivo, cuántos artículos quedan por reponer, bajo mínimo y por vencer.
 - [x] Corrige: «Adjuntar el collage» y «Incluir cancelados» toman el valor por defecto del CRM (antes Ecognia los tenía al revés).
-### Siguientes (ver plan): Médicos y especialidades · Seguridad y accesos · Hub (Notificaciones, SMTP)
+### config-4b · Servicios y operación › Médicos y especialidades (vista del CRM) — hecha
+- [x] Catálogo de especialidades (buscar, resumen, crear, renombrar, orden, activar, eliminar solo si no está en uso; se
+      guarda al momento) — el mismo del módulo Médicos (`CatalogoEspecialidades`).
+- [x] Perfiles de médico (md_autoperfil), Ficha médica en PDF (horarios, notas, sello del centro, sello y firma del médico,
+      Carta/A4, pie) con la hoja en vivo, y los tamaños de firma y sello del médico (todos los PDF) a escala.
+- [x] **Conectado:** la «Ficha en PDF» del módulo Médicos ya se genera en Ecognia (ver e imprimir o descargar, en el papel
+      configurado, con el director médico que certifica y el sello del centro) y queda en la bitácora; ya no abre el CRM.
+### Siguientes (ver plan): Seguridad y accesos · Hub (Notificaciones, SMTP)
 
 ## Corregido / mejorado respecto al CRM
 - Las imágenes se suben a la carpeta privada (`configuracion/logos`, `configuracion/firmas`) y viajan incrustadas: la

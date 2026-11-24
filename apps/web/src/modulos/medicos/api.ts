@@ -49,7 +49,7 @@ export function refrescar(id?: number) {
   if (id) invalidar(claveMedico(id));
 }
 
-/** Pantallas que siguen en el CRM actual (agenda, evaluaciones, notas, firma/sello/foto y la ficha en PDF) y las de Historia clínica. */
+/** Pantallas que siguen en el CRM actual (agenda, evaluaciones, notas, firma/sello/foto y las de Historia clínica. */
 export const enCrm = {
   // Historia clínica ya migrada: rutas de la app
   hc: (hcId: number | null, pid?: number | null) => rutaHc(hcId, pid ?? 0),
@@ -62,5 +62,4 @@ export const enCrm = {
   nota: (evaluacionId: number) => `/notas-evolucion/evaluacion/${evaluacionId}`,
   evaluaciones: (q = '') => urlCrm(`evaluacion_medica.php${q}`)!,
   firma: (id: number) => urlCrm(`medicos.php?id=${id}&tab=firma`)!,
-  fichaPdf: (id: number) => urlCrm(`medico-ficha-pdf.php?id=${id}`)!,
 };
