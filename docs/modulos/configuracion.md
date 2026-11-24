@@ -144,7 +144,21 @@
       momentos y plantillas se editan aquí (una sola fuente, con antes / después en la bitácora). Se quitó `avisos_plantillas`.
 - [x] Seguridad: contraseña SMTP y tokens nunca viajan a la pantalla ni se escriben en la bitácora («•••»); ese cambio no se
       puede «deshacer».
-### Siguientes: hub-2 (SMS, WhatsApp, panel de envíos, resumen diario, correo a empresas, Brevo)
+### hub-2 · SMS, WhatsApp, resumen diario, panel de envíos, correo a empresas y Brevo — hecha
+- [x] **SMS (Twilio):** Account SID, Auth Token (secreto), número de origen y el texto de cada estado (Confirmada / Cancelada /
+      Completada) con `Alternar`, variables que se insertan donde está el cursor, cuántos SMS cobra y la vista previa; prueba real.
+- [x] **WhatsApp (Wati):** Tenant ID, Bearer Token (secreto), plantilla aprobada y el mensaje de los recordatorios con vista previa;
+      «Verificar token» (`verificar_whatsapp`, WATI getContacts, explica el error en palabras) y la prueba real.
+- [x] **Resumen diario al administrador:** interruptor, hora, canales (correo, WhatsApp, SMS), asunto y plantillas con vista previa
+      y «Enviar de prueba ahora» (`probar_resumen`). Mejora: ya no pide un segundo job en cron-job.org; lo dispara el cron de la Agenda.
+- [x] **Panel de envíos** (antes «Dashboard de envíos WhatsApp»): de todos los canales, con filtro por canal, enviados / exitosos /
+      fallidos del mes y los últimos 40 con su error (`envios_hub`, de `sistema.notificaciones_log`).
+- [x] **Correo a empresas:** abre las plantillas de Empresas (`ModalPlantillas`, una sola fuente) y muestra los últimos envíos
+      (`ocupacional.correos_enviados`).
+- [x] **Brevo** (en Correo SMTP): solo si el host es el de Brevo; API Key secreta y la cuota diaria que queda, con barra y aviso si
+      se acaba (`estado_brevo`).
+- [x] Corregido respecto al CRM: el Auth Token de Twilio y el token de WhatsApp viajaban visibles en el formulario; ahora son
+      secretos como la contraseña SMTP (nunca salen a la pantalla ni a la bitácora).
 
 ## Corregido / mejorado respecto al CRM
 - Las imágenes se suben a la carpeta privada (`configuracion/logos`, `configuracion/firmas`) y viajan incrustadas: la

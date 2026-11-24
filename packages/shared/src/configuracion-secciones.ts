@@ -70,7 +70,7 @@ export const ESQUEMAS_CFG = {
   },
   smtp: {
     smtp_host: x('', 255), smtp_port: n(587, 25, 65535), smtp_encryption: x('tls', 4, ['tls', 'ssl', 'none']), smtp_username: x('', 255), smtp_password: x('', 255),
-    smtp_from_email: x('', 255), smtp_from_name: x('', 120), smtp_admin_email: x('', 255),
+    smtp_from_email: x('', 255), smtp_from_name: x('', 120), smtp_admin_email: x('', 255), brevo_api_key: x('', 200),
   },
   notificaciones: {
     send_patient_email: b(true), send_admin_email: b(true), send_whatsapp: b(false), send_sms: b(false),
@@ -79,6 +79,12 @@ export const ESQUEMAS_CFG = {
     send_daily_summary_admin: b(false), notify_admin_new_booking_email: b(true), notify_admin_reminder_email: b(false), notify_admin_new_booking_whatsapp: b(false),
     reminder_schedule: { t: 'json', d: [{ clave: 'r_1', horas_antes: 24, etiqueta: 'Recordatorio (24 h antes)', canal: 'email', activo: 1 }] },
     ...Object.fromEntries(MOMENTOS.flatMap((m) => [[m.asunto, x('', 200)], [m.cuerpo, x('', 4000)]])),
+    // hub-2: SMS (Twilio), WhatsApp (WATI) y el resumen diario al administrador (mismas claves del CRM)
+    twilio_account_sid: x('', 100), twilio_auth_token: x('', 100), twilio_from_number: x('', 30),
+    sms_confirm_template: x('', 480), sms_cancel_template: x('', 480), sms_complete_template: x('', 480),
+    whatsapp_phone_number_id: x('', 60), whatsapp_api_token: x('', 500), whatsapp_template_name: x('', 100), whatsapp_template_message: x('', 1000),
+    admin_digest_enabled: b(false), admin_digest_hora: x('07:00', 5), admin_digest_email: b(true), admin_digest_whatsapp: b(false), admin_digest_sms: b(false),
+    admin_digest_email_subject: x('', 200), admin_digest_email_template: x('', 4000), admin_digest_texto_template: x('', 1000),
   },
   especialidades: {
     md_autoperfil: b(true), ficha_medica_mostrar_horarios: b(true), ficha_medica_mostrar_notas: b(true), ficha_medica_mostrar_sello_centro: b(true),

@@ -44,3 +44,24 @@ export const AVISO_DEF: Record<string, string> = {
 /** Datos de ejemplo para las vistas previas. */
 export const EJEMPLO_AVISO = { nombre: 'Ana Ejemplo', estudio: 'Sonografía abdominal', fecha: 'martes, 1 de diciembre de 2026', hora: '9:30 AM', etiqueta: 'Recordatorio (24 h antes)',
   preparacion: '• Ayuno de 8 horas.\n• Tomar 4 vasos de agua 1 hora antes y no orinar.\n• Traer estudios anteriores.', enlace: 'https://ecomedicc.do/r/AB12CD', telefono: '809-555-0101' };
+
+/** hub-2 · Texto que se usa si la plantilla queda vacía (los de siempre del CRM: plantillas.ts de la Agenda, resumenDiario.ts). */
+export const SMS_DEF: Record<'confirmada' | 'cancelada' | 'completada', [string, string]> = {
+  confirmada: ['sms_confirm_template', 'Hola {nombre}, su cita en ECOMEDICC para {estudio} el {fecha} a las {hora} ha sido CONFIRMADA.'],
+  cancelada: ['sms_cancel_template', 'Hola {nombre}, lamentamos informarle que su cita del {fecha} fue CANCELADA. Para reagendar, contáctenos.'],
+  completada: ['sms_complete_template', 'Hola {nombre}, gracias por su visita a ECOMEDICC el {fecha}. ¡Esperamos verle pronto!'],
+};
+export const WA_DEF = 'Hola {nombre}, le recordamos su cita el {fecha} a las {hora} con {medico}. — Ecomedicc';
+export const RESUMEN_DEF = {
+  admin_digest_email_subject: '📋 Resumen del día — {cantidad} citas confirmadas',
+  admin_digest_email_template: 'Buen día,\n\nHoy {fecha} tienes {cantidad} cita(s) confirmada(s):\n\n{lista}\n\nECOMEDICC CRM',
+  admin_digest_texto_template: '📋 Hoy {fecha}: {cantidad} cita(s) confirmada(s)\n\n{lista}',
+};
+/** Ejemplo para la vista previa del resumen diario. */
+export const EJEMPLO_RESUMEN = { fecha: '01/12/2026', cantidad: '3', lista: '• 8:00 AM — Juan Pérez (Sonografía)\n• 9:00 AM — María Gómez (Doppler)\n• 10:30 AM — Ana Ejemplo (Mamografía)' };
+
+/** Panel de envíos (notificaciones_log). */
+export interface EnvioHub { id: number; fecha: string; canal: string; tipo: string; telefono: string; estado: string; mensaje: string; error: string; paciente: string }
+export interface EnviosHub { stats: { total: number; ok: number; fallidos: number }; filas: EnvioHub[]; empresas: { fecha: string; empresa: string; asunto: string; ok: boolean; destinatarios: string }[] }
+/** Estado de la cuenta de Brevo (cuota diaria del plan gratis). */
+export interface EstadoBrevo { aplica: boolean; conectado?: boolean; sin_key?: boolean; sin_plan?: boolean; error?: string; plan_tipo?: string; restantes?: number; total?: number | null; email_cuenta?: string }
