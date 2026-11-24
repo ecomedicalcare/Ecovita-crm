@@ -7,13 +7,23 @@ import { Fondo } from './Fondos';
  * Pestaña «Colores» del ejemplo de Carlos: Barra lateral, Barra superior y Panel, cada parámetro con su color (en vivo),
  * tamaños y animación del menú, y las imágenes de fondo del panel y de las demás páginas.
  */
-const DEF: Record<ClaveColorPz, string> = {
-  sbBg: '#ffffff', sbTx: '#334155', sbItem: 'transparent', sbHover: '#e8f0fb', sbActivo: '#1a66d6', sbSubTx: '#475569', sbSubBg: 'transparent', sbSubHover: '#e8f0fb',
-  hdBg: '#ffffff', hdTx: '#0f172a', hdBtn: '#f1f5f9', hdBorde: '#e2e8f0', bg: '#f1f5f9', bgTx: '#0f172a', bg2: '#f1f5f9',
-};
+/** Lo que hoy pone la paleta elegida (claro u oscuro): se muestra como referencia «(paleta)» en cada campo. */
+function defectos(): Record<ClaveColorPz, string> {
+  const c = getComputedStyle(document.documentElement);
+  const v = (n: string, d: string) => c.getPropertyValue(n).trim() || d;
+  const oscuro = document.documentElement.dataset.theme === 'dark';
+  const card = v('--ck-card', oscuro ? '#1e293b' : '#ffffff'), tx = v('--ck-text', oscuro ? '#e2e8f0' : '#0f172a');
+  const tinte = v('--eco-tint', '#e8f0fb'), fondo = v('--body-bg', oscuro ? '#0f172a' : '#f1f5f9'), linea = v('--ck-line', '#e2e8f0');
+  return {
+    sbBg: card, sbTx: oscuro ? '#cbd5e1' : '#334155', sbItem: 'transparent', sbHover: tinte, sbActivo: v('--eco-acc', '#1a66d6'),
+    sbSubTx: oscuro ? '#94a3b8' : '#475569', sbSubBg: 'transparent', sbSubHover: tinte,
+    hdBg: card, hdTx: tx, hdBtn: v('--ck-soft', '#f1f5f9'), hdBorde: linea, bg: fondo, bgTx: tx, bg2: fondo,
+  };
+}
 interface Props { prefs: Preferencias; cambiar: <K extends keyof Preferencias>(k: K, v: Preferencias[K]) => void }
 
 export function Colores({ prefs, cambiar }: Props) {
+  const DEF = defectos();
   const [abierta, setAbierta] = useState<string>('sb');
   const color = (k: ClaveColorPz) => (v: string | undefined) => { const c = { ...prefs.colores }; if (v) c[k] = v; else delete c[k]; cambiar('colores', c); };
   const tam = (k: keyof TamPz) => (v: string) => cambiar('tam', { ...prefs.tam, [k]: v });

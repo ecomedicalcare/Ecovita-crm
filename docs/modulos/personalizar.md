@@ -38,3 +38,13 @@
       Ítems), densidad, filas rayadas, encabezado fijo y resaltar al pasar, con vista previa.
 - [x] **Tema de la clínica** (`TemaClinica.tsx`, `/api/preferencias/tema-clinica`): el superadministrador guarda su apariencia como
       la de la clínica; quien no tiene preferencias la recibe, y cualquiera puede «Usar el tema de la clínica».
+### pz-3 · Paleta «Aurora» (violeta → aguamarina) en todo el CRM — hecha
+- [x] Paleta nueva **Aurora** con la línea gráfica de Personalizar (pedido de Carlos, 24-nov-2026): el degradado de «Generar tema»
+      (#7C3AED → #14B8A6) en los botones principales (`ck-btn--primary`, «Nueva cita», CTA del dashboard, botón de la ficha), los
+      íconos de título, el indicador de `Alternar` y el elemento activo de la barra lateral; barra superior y lateral en la familia violeta.
+      Archivo: `apps/web/src/kit/estilos/ecovita/paleta-aurora.css`.
+- [x] Modo oscuro propio: fondo #0E0C1D, tarjetas #17142B, acentos #A78BFA / #5EEAD4; botones con el degradado profundo (texto blanco legible).
+- [x] Es la **predeterminada** para quien no ha elegido paleta (`PREFERENCIAS_DEFECTO`, prepintado); las demás siguen disponibles en «Tema y paleta».
+- [x] Pestaña Colores: los encabezados «Barra lateral / Barra superior / Panel» ya no ocupan todo el ancho (pastilla compacta; a lo
+      ancho solo en celular) y los valores «(paleta)» de referencia salen de la paleta y el modo actuales.
+- [x] En oscuro, el texto de la pestaña activa del modal es blanco (no violeta).

@@ -7,7 +7,7 @@ import { fondoValido, sanearColores, sanearTam, TAM_PZ_DEF, type ClaveColorPz, t
  */
 export interface Preferencias {
   tema: 'light' | 'dark' | 'auto';
-  paleta: 'cielo' | 'marca' | 'clinica' | 'salvia' | 'sereno' | 'crepusculo' | 'marino';
+  paleta: 'aurora' | 'cielo' | 'marca' | 'clinica' | 'salvia' | 'sereno' | 'crepusculo' | 'marino';
   /** La paleta que el usuario marcó como suya: «Restablecer» vuelve a ella (Ecognia; el CRM PHP la ignora). */
   paleta_defecto: Exclude<Preferencias['paleta'], 'marino'>;
   sidebar: 'vidrio' | 'marino';
@@ -28,14 +28,14 @@ export interface Preferencias {
 }
 
 export const PREFERENCIAS_DEFECTO: Preferencias = {
-  tema: 'auto', paleta: 'cielo', paleta_defecto: 'cielo', sidebar: 'vidrio', densidad: 'comoda', contenedor: 'fluido',
+  tema: 'auto', paleta: 'aurora', paleta_defecto: 'aurora', sidebar: 'vidrio', densidad: 'comoda', contenedor: 'fluido',
   corriente: true, movimiento: true, vidrio: true, colores: {}, tam: { ...TAM_PZ_DEF }, fondo: '', fondoOtras: '', menu: MENU_DEF, graficos: GRAF_DEF, listas: LISTAS_DEF,
 };
 
 const PERMITIDOS = {
   tema: ['light', 'dark', 'auto'],
-  paleta: ['cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo', 'marino'],
-  paleta_defecto: ['cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo'],
+  paleta: ['aurora', 'cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo', 'marino'],
+  paleta_defecto: ['aurora', 'cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo'],
   sidebar: ['vidrio', 'marino'],
   densidad: ['compacta', 'comoda', 'amplia'],
   contenedor: ['fluido', 'encajado'],
