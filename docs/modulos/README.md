@@ -44,4 +44,4 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 ## Módulos nuevos (no existen en el CRM PHP)
 Ventas, Compras, Tesorería, Caja chica, Contabilidad ampliada, Fiscal (perfil tributario, NCF, e-CF, calendario, reportes DGII), Nómina, Maestros, Reportes reestructurados y API e integraciones: ver [`../plan-modulos-nuevos.md`](../plan-modulos-nuevos.md).
 
-**Finanzas** (bloque nuevo, `docs/plan-finanzas.md`): fin-0 plan ✅ · fin-1 Perfil tributario e Impuestos ✅ · fin-2 Comprobantes NCF / e-NCF ✅ · siguiente fin-3 Maestros — [finanzas.md](finanzas.md)
+**Finanzas** (bloque nuevo, `docs/plan-finanzas.md`): fin-0 plan ✅ · fin-1 Perfil tributario e Impuestos ✅ · fin-2 Comprobantes NCF / e-NCF ✅ · fin-3 Contactos ✅ · siguiente fin-4 Ventas I (facturas, cobros y Caja) — [finanzas.md](finanzas.md)

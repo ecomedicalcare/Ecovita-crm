@@ -67,3 +67,4 @@ export * from './configuracion-hub.js';
 export * from './comunicacion-proveedores.js';
 export * from './finanzas-fiscal.js';
 export * from './finanzas-ncf.js';
+export * from './finanzas-contactos.js';
