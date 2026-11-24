@@ -1,0 +1,63 @@
+/* Communication Hub (cfg-nt del CRM, RONDA 46): canales, viaje, recordatorios, estudio de correos con vista real y pruebas. */
+.cfg-hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; }
+.cfg-hub-presets { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .9rem; }
+.cfg-hub-probar { display: flex; flex-direction: column; gap: .5rem; padding: .8rem .9rem; border-radius: .9rem; background: var(--ck-soft); min-width: 0; }
+.cfg-hub-probar__t { display: inline-flex; gap: .35rem; align-items: center; font-size: .78rem; font-weight: 800; }
+.cfg-hub-probar__f { display: flex; flex-wrap: wrap; gap: .5rem; } .cfg-hub-probar__f .ck-input { flex: 1 1 12rem; min-width: 0; }
+.cfg-hub-pruebas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-top: .9rem; }
+.cfg-hub-pruebas .cfg-hub-probar:nth-child(1) .cfg-hub-probar__t::after { content: ' · correo'; font-weight: 600; color: var(--ck-muted); }
+.cfg-hub-pruebas .cfg-hub-probar:nth-child(2) .cfg-hub-probar__t::after { content: ' · WhatsApp'; font-weight: 600; color: var(--ck-muted); }
+.cfg-hub-pruebas .cfg-hub-probar:nth-child(3) .cfg-hub-probar__t::after { content: ' · SMS'; font-weight: 600; color: var(--ck-muted); }
+.cfg-hub-res { display: flex; gap: .5rem; align-items: flex-start; margin: .2rem 0 0; padding: .55rem .7rem; border-radius: .7rem; font-size: .78rem; animation: cfgMfIn .25s var(--ck-ease, ease) both; }
+.cfg-hub-res .crm-ico { flex: none; margin-top: 1px; } .cfg-hub-res.is-ok { background: color-mix(in srgb, #059669 12%, var(--ck-card)); color: var(--ck-text); } .cfg-hub-res.is-ok .crm-ico { color: #059669; }
+.cfg-hub-res.is-mal { background: color-mix(in srgb, #d97706 12%, var(--ck-card)); } .cfg-hub-res.is-mal .crm-ico { color: #d97706; }
+@keyframes cfgMfIn { from { opacity: 0; transform: translateY(-3px); } }
+.cfg-link { border: 0; padding: 0; background: none; color: var(--cfg-tc); font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: .2rem; } .cfg-link .crm-ico { width: 13px; height: 13px; }
+/* Pulso */
+.cfg-nt-canales { gap: .5rem !important; } .cfg-nt-canales__fila { display: flex; gap: .45rem; flex-wrap: wrap; }
+.cfg-nt-canal { flex: 1 1 5rem; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .55rem .4rem; border-radius: .8rem; border: 1px solid var(--ck-line); background: var(--ck-soft);
+  color: var(--ck-muted); font: inherit; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .2s var(--ck-spring, ease); }
+.cfg-nt-canal b { font-size: .78rem; } .cfg-nt-canal em { font-style: normal; font-size: .64rem; }
+.cfg-nt-canal.is-on { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--cfg-tc), color-mix(in srgb, var(--cfg-tc) 70%, #0ea5e9)); }
+.cfg-nt-canal.is-falta { background: linear-gradient(135deg, #d97706, #f59e0b); }
+@media (hover: hover) { .cfg-nt-canal:hover { transform: translateY(-2px); } }
+.cfg-nt-barras { display: grid; gap: .3rem; margin-top: .3rem; }
+.cfg-nt-barras span { display: grid; gap: .1rem; } .cfg-nt-barras i { display: block; height: 5px; min-width: 3px; border-radius: 99px; background: var(--cfg-tc); animation: cfgSegBar .6s var(--ck-ease, ease) both; transform-origin: left; }
+.cfg-nt-barras em { font-style: normal; font-size: .68rem; color: var(--ck-muted); }
+@keyframes cfgSegBar { from { transform: scale(0); } }
+/* Viaje */
+.cfg-nt-ruta { list-style: none; margin: 0 0 .7rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .55rem; counter-reset: paso; }
+.cfg-nt-paso { position: relative; display: flex; align-items: center; gap: .6rem; padding: .65rem .75rem; border-radius: .9rem; border: 1px solid var(--ck-line); background: var(--ck-card);
+  opacity: .7; transition: opacity .2s, border-color .2s, box-shadow .2s; animation: cfgMfIn .3s var(--ck-ease, ease) both; animation-delay: calc(var(--i) * 30ms); }
+.cfg-nt-paso.is-on { opacity: 1; border-color: color-mix(in srgb, var(--cfg-tc) 45%, var(--ck-line)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cfg-tc) 10%, transparent); }
+.cfg-nt-paso__ico { flex: none; width: 2.2rem; height: 2.2rem; border-radius: .7rem; display: grid; place-items: center; color: var(--ck-muted); background: var(--ck-soft); }
+.cfg-nt-paso.is-on .cfg-nt-paso__ico { color: #fff; background: var(--cfg-tc); }
+.cfg-nt-paso__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; } .cfg-nt-paso__t b { font-size: .82rem; display: inline-flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.cfg-nt-paso__t small { font-size: .7rem; color: var(--ck-muted); } .cfg-nt-paso__t .cfg-link { font-size: .72rem; align-self: flex-start; }
+/* Recordatorios */
+.cfg-nt-linea { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; margin: .7rem 0; font-size: .74rem; }
+.cfg-nt-linea span { display: inline-flex; gap: .3rem; align-items: center; padding: .3rem .6rem; border-radius: 99px; background: var(--ck-soft); }
+.cfg-nt-linea span + span::before { content: '→'; color: var(--ck-muted); margin-right: .3rem; } .cfg-nt-linea .is-cita { background: var(--cfg-tc); color: #fff; }
+.cfg-nt-rec .ck-input, .cfg-nt-rec .ck-select { min-width: 0; } .cfg-nt-rec td:first-child .ck-input { max-width: 6rem; }
+/* Estudio de correos con la vista real */
+.cfg-nt-estudio { margin-top: .9rem; } .cfg-nt-acc { display: flex; flex-wrap: wrap; gap: .4rem; }
+.cfg-nt-mail { margin: 0; position: sticky; top: 5rem; display: flex; flex-direction: column; border-radius: 1rem; overflow: hidden; border: 1px solid var(--ck-line); background: #fff; color: #1e293b; box-shadow: 0 20px 40px -26px rgba(15,23,42,.5); }
+.cfg-nt-mail__bandeja { display: flex; align-items: center; gap: .55rem; padding: .7rem .8rem; border-bottom: 1px solid #e2e8f0; font-size: .74rem; }
+.cfg-nt-mail__bandeja > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; } .cfg-nt-mail__bandeja small { color: #64748b; font-size: .66rem; }
+.cfg-nt-mail__av { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: #0073e6; }
+.cfg-nt-mail__asunto { padding: .6rem .8rem; font-weight: 800; font-size: .86rem; color: #0f172a; overflow-wrap: anywhere; }
+.cfg-nt-mail__cuerpo { padding: 0 .8rem .8rem; }
+.cfg-nt-mail__cab { padding: 1rem; text-align: center; color: #fff; font-weight: 800; font-size: 1rem; border-radius: .6rem .6rem 0 0; background: linear-gradient(135deg, #0073e6 0%, #005cc5 100%); }
+.cfg-nt-mail__hoja { padding: .9rem; border-radius: 0 0 .6rem .6rem; background: #f8f9fa; font-size: .8rem; } .cfg-nt-mail__hoja p { margin: 0 0 .6rem; color: #333; }
+.cfg-nt-mail__caja { padding: .8rem; border-radius: .5rem; background: #fff; border-left: 4px solid #0073e6; white-space: pre-line; color: #555; overflow-wrap: anywhere; }
+.cfg-nt-mail__hoja small { display: block; margin-top: .7rem; text-align: center; color: #999; font-size: .64rem; }
+.cfg-nt-mail figcaption { padding: .4rem; text-align: center; font-size: .66rem; color: #94a3b8; border-top: 1px dashed #e2e8f0; }
+@media (max-width: 980px) { .cfg-nt-mail { position: static; } .cfg-hub-pruebas { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .cfg-hub-grid { grid-template-columns: 1fr; } }
+.cfg-hero .cfg-nt-canales__fila { flex-direction: row !important; }
+.cfg-nt-rec { overflow-x: auto; scrollbar-width: none; }
+.cfg-nt-rec table { width: 100% !important; border-collapse: separate; border-spacing: 0 .35rem; min-width: 34rem; }
+.cfg-nt-rec th { text-align: left; padding: .3rem .5rem; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted); }
+.cfg-nt-rec th:last-child, .cfg-nt-rec td:last-child { text-align: right; width: 4rem; }
+.cfg-nt-rec td { padding: .35rem .5rem; background: var(--ck-soft); vertical-align: middle; } .cfg-nt-rec td:first-child { border-radius: .7rem 0 0 .7rem; } .cfg-nt-rec td:last-child { border-radius: 0 .7rem .7rem 0; }
+.cfg-nt-rec td:nth-child(4) { width: 4rem; text-align: center; } .cfg-nt-rec input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--cfg-tc); }

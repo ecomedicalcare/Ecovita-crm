@@ -1,4 +1,5 @@
 import { AREAS_CFG } from './configuracion.js';
+import { AREA_HUB } from './configuracion-hub.js';
 import { MODULOS_CRM, SECCIONES_MENU } from './menu.generado.js';
 
 /**
@@ -61,7 +62,7 @@ const NUEVOS: ModuloMenu[] = [
 ];
 
 /** Configuración (plan-configuracion.md v3): las áreas salen bajo el título «Configuración», cada una a su página. */
-const AREAS_MENU: ModuloMenu[] = AREAS_CFG.map((a) => ({
+const AREAS_MENU: ModuloMenu[] = [...AREAS_CFG, AREA_HUB].map((a) => ({
   k: a.k, l: a.titulo, i: a.icono, u: `configuracion/${a.clave}`, g: 'Configuración', p: 'puede_ver_configuracion',
   crm: `configuracion?tab=${a.secciones[0]!.tab}`, kw: `configuracion ajustes ${a.titulo} ${a.secciones.map((x) => x.titulo).join(' ')}`.toLowerCase(),
 }));

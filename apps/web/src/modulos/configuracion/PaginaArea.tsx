@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { AREAS_CFG } from '@ecovita/shared';
+import { AREAS_CFG, AREA_HUB } from '@ecovita/shared';
 import { Icono, PestanasGoo, Vacio, confirmar, type PestanaGoo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { tituloPestana } from '@/marco/marca';
@@ -16,6 +16,8 @@ import { Pacs } from './secciones/Pacs';
 import { Seguridad } from './secciones/Seguridad';
 import { Permisos } from './secciones/Permisos';
 import { Bitacora } from './bitacora/Bitacora';
+import { Notificaciones } from './hub/Notificaciones';
+import { Smtp } from './hub/Smtp';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
 import './configuracion.css';
@@ -27,7 +29,7 @@ import './configuracion.css';
  */
 export default function PaginaArea() {
   const { pathname } = useLocation();
-  const a = AREAS_CFG.find((x) => pathname.startsWith(`/configuracion/${x.clave}`));
+  const a = [...AREAS_CFG, AREA_HUB].find((x) => pathname.startsWith(`/configuracion/${x.clave}`));
   const { datos: c } = useConsulta(api.CLAVE_CENTRO, api.centro, { mantener: true });
   const [sp, setSp] = useSearchParams();
   const s = a?.secciones.find((x) => x.clave === sp.get('s')) ?? a?.secciones[0];
@@ -68,6 +70,8 @@ export default function PaginaArea() {
                               : s.tab === 'seguridad' ? <Seguridad />
                                 : s.tab === 'permisos' ? <Permisos />
                                   : s.tab === 'bitacora' ? <Bitacora />
+                                    : s.tab === 'notificaciones' ? <Notificaciones />
+                                      : s.tab === 'smtp' ? <Smtp />
                   : <Pendiente s={s} />}
         </div>
       </>}
