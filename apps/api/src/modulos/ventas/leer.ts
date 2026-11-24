@@ -1,0 +1,84 @@
+import { calcularTotales, type ClienteVenta, type DocVenta, type DocVentaFila, type PaginaVentas, type VistaVentas } from '@ecovita/shared';
+import { num, sel, uno } from '@/lib/pg';
+import { HOY, err, exigir, type Quien } from './comun';
+
+/** Lectura de Ventas (fin-4a): lista con pulso y vistas, un documento con líneas y cobros, y la búsqueda de clientes e ítems. */
+const FILA = `d.id::int AS id, d.tipo, CASE WHEN d.estado IN ('emitida', 'parcial') AND d.vence < ${HOY} THEN 'vencida' ELSE d.estado END AS estado,
+  coalesce(d.numero, 'Borrador') AS numero, coalesce(d.ncf, '') AS ncf, d.cliente_nombre, coalesce(d.cliente_rnc, '') AS cliente_rnc, d.fecha::text AS fecha, d.vence::text AS vence,
+  d.total::float AS total, d.pagado::float AS pagado, (d.total - d.pagado)::float AS saldo, d.moneda, (SELECT count(*)::int FROM ventas.lineas l WHERE l.documento_id = d.id) AS items`;
+const VISTA: Record<VistaVentas, string> = {
+  facturas: `d.tipo = 'factura' AND d.estado NOT IN ('borrador', 'anulada')`, por_cobrar: `d.tipo = 'factura' AND d.estado IN ('emitida', 'parcial')`,
+  cotizaciones: `d.tipo = 'cotizacion'`, borradores: `d.estado = 'borrador' AND d.tipo <> 'cotizacion'`, anuladas: `d.estado = 'anulada'`,
+};
+const POR_PAG = 25;
+
+export async function listarVentas(q: Quien, sp: URLSearchParams): Promise<PaginaVentas> {
+  exigir(q, 'puede_ver_facturas', 'No tienes permiso para ver las facturas.');
+  const v = (Object.keys(VISTA) as VistaVentas[]).includes(sp.get('vista') as VistaVentas) ? sp.get('vista') as VistaVentas : 'facturas';
+  const t = (sp.get('q') ?? '').trim().slice(0, 80), page = Math.max(1, Number(sp.get('p')) || 1);
+  const busca = t ? `AND (sistema.sin_tildes(d.cliente_nombre || ' ' || coalesce(d.numero, '') || ' ' || coalesce(d.ncf, '')) ILIKE '%' || sistema.sin_tildes(:t) || '%'
+    OR regexp_replace(coalesce(d.cliente_rnc, ''), '\\D', '', 'g') LIKE '%' || nullif(regexp_replace(:t, '\\D', '', 'g'), '') || '%')` : '';
+  const base = `FROM ventas.documentos d WHERE d.deleted_at IS NULL`;
+  const total = await num(`SELECT count(*) ${base} AND ${VISTA[v]} ${busca}`, { t });
+  const items = await sel<DocVentaFila>(`SELECT ${FILA} ${base} AND ${VISTA[v]} ${busca} ORDER BY d.fecha DESC, d.id DESC LIMIT ${POR_PAG} OFFSET :o`, { t, o: (page - 1) * POR_PAG });
+  const cuenta = await sel<{ k: VistaVentas; n: number }>((Object.entries(VISTA) as [VistaVentas, string][]).map(([k, w]) => `SELECT '${k}' AS k, count(*)::int AS n ${base} AND ${w}`).join(' UNION ALL '));
+  const mes = `date_trunc('month', ${HOY})`;
+  const p = await uno<PaginaVentas['pulso']>(`SELECT
+      coalesce(sum(total) FILTER (WHERE tipo = 'factura' AND estado NOT IN ('borrador', 'anulada') AND fecha >= ${mes}), 0)::float AS "facturadoMes",
+      count(*) FILTER (WHERE tipo = 'factura' AND estado NOT IN ('borrador', 'anulada') AND fecha >= ${mes})::int AS "facturasMes",
+      coalesce(sum(total - pagado) FILTER (WHERE tipo = 'factura' AND estado IN ('emitida', 'parcial')), 0)::float AS "porCobrar",
+      coalesce(sum(total - pagado) FILTER (WHERE tipo = 'factura' AND estado IN ('emitida', 'parcial') AND vence < ${HOY}), 0)::float AS vencido,
+      (SELECT coalesce(sum(c.monto), 0)::float FROM ventas.cobros c WHERE c.anulado_en IS NULL AND c.fecha >= ${mes}) AS "cobradoMes"
+    ${base}`);
+  return { items, total, page, pages: Math.max(1, Math.ceil(total / POR_PAG)), vistas: Object.fromEntries(cuenta.map((x) => [x.k, x.n])) as Record<VistaVentas, number>, pulso: p! };
+}
+
+export async function leerVenta(q: Quien, id: number): Promise<DocVenta> {
+  exigir(q, 'puede_ver_facturas', 'No tienes permiso para ver las facturas.');
+  const d = await uno<Omit<DocVenta, 'lineas' | 'totales' | 'cobros'>>(`SELECT ${FILA}, d.contacto_id::int AS contacto_id, d.paciente_id::int AS paciente_id,
+      coalesce(d.cliente_correo, '') AS cliente_correo, coalesce(d.cliente_telefono, '') AS cliente_telefono, d.ncf_tipo_id::int AS ncf_tipo_id,
+      coalesce((SELECT upper(t.codigo) FROM finanzas.ncf_tipos t WHERE t.id = d.ncf_tipo_id), '') AS ncf_tipo, coalesce(d.notas, '') AS notas, d.emitida_en::text AS emitida_en,
+      coalesce(d.motivo_anulacion, '') AS motivo_anulacion, coalesce((SELECT o.numero FROM ventas.documentos o WHERE o.id = d.documento_origen_id), '') AS documento_origen,
+      coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = coalesce(d.emitida_por, d.creado_por)), '') AS por
+    FROM ventas.documentos d WHERE d.id = :id AND d.deleted_at IS NULL`, { id });
+  if (!d) throw err('Ese documento ya no existe.', 404, 'no_encontrado');
+  const ls = await sel<{ item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number }>(`SELECT item_id::int AS item_id,
+      descripcion, cantidad::float AS cantidad, precio::float AS precio, descuento_pct::float AS descuento_pct, impuesto_id::int AS impuesto_id, impuesto_tasa::float AS impuesto_tasa
+    FROM ventas.lineas WHERE documento_id = :id ORDER BY orden, id`, { id });
+  const cobros = await sel<DocVenta['cobros'][number]>(`SELECT c.id::int AS id, c.numero, c.fecha::text AS fecha, c.monto::float AS monto, c.metodo, coalesce(c.referencia, '') AS referencia,
+      coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = c.creado_por), '') AS por, c.anulado_en IS NOT NULL AS anulado
+    FROM ventas.cobros c WHERE c.documento_id = :id ORDER BY c.fecha`, { id });
+  const { lineas, totales } = calcularTotales(ls);
+  return { ...d, lineas, totales, cobros };
+}
+
+/** Clientes para la factura: contactos (clientes) y pacientes, por nombre, RNC o cédula. */
+export async function buscarClientes(q: Quien, t0: string): Promise<ClienteVenta[]> {
+  exigir(q, 'puede_ver_facturas', 'No tienes permiso para facturar.');
+  const t = t0.trim().slice(0, 60);
+  if (t.length < 2) return [];
+  const w = `'%' || sistema.sin_tildes(:t) || '%'`, dig = `nullif(regexp_replace(:t, '\\D', '', 'g'), '')`;
+  const c = await sel<ClienteVenta>(`SELECT 'contacto' AS tipo, c.id::int AS id, c.nombre, coalesce(c.rnc, '') AS rnc, coalesce(c.correo, '') AS correo, coalesce(c.telefono, '') AS telefono,
+      coalesce(c.tipo_ncf, '') AS tipo_ncf, c.dias_credito FROM finanzas.contactos c WHERE c.deleted_at IS NULL AND c.activo AND c.tipo IN ('cliente', 'ambos')
+      AND (sistema.sin_tildes(c.nombre || ' ' || coalesce(c.nombre_comercial, '')) ILIKE ${w} OR regexp_replace(coalesce(c.rnc, ''), '\\D', '', 'g') LIKE '%' || ${dig} || '%') ORDER BY c.nombre LIMIT 8`, { t });
+  const p = await sel<ClienteVenta>(`SELECT 'paciente' AS tipo, p.id::int AS id, btrim(p.nombre || ' ' || p.apellido) AS nombre, coalesce(p.cedula, '') AS rnc, coalesce(p.email, '') AS correo,
+      coalesce(p.telefono, '') AS telefono, '' AS tipo_ncf, 0 AS dias_credito FROM clinico.pacientes p WHERE p.deleted_at IS NULL
+      AND NOT EXISTS (SELECT 1 FROM finanzas.contactos c WHERE c.paciente_id = p.id AND c.deleted_at IS NULL)
+      AND (sistema.sin_tildes(p.nombre || ' ' || p.apellido) ILIKE ${w} OR regexp_replace(coalesce(p.cedula, ''), '\\D', '', 'g') LIKE '%' || ${dig} || '%') ORDER BY p.nombre LIMIT 8`, { t });
+  return [...c, ...p];
+}
+
+/** Ítems para las líneas (precio e ITBIS del catálogo) y los impuestos de ventas. */
+export async function catalogoVentas(q: Quien, t0: string) {
+  exigir(q, 'puede_ver_facturas', 'No tienes permiso para facturar.');
+  const t = t0.trim().slice(0, 60);
+  const items = await sel<{ id: number; codigo: string; nombre: string; precio: number; itbis: number; tipo: string }>(`SELECT i.id::int AS id, coalesce(i.codigo, '') AS codigo, i.nombre,
+      coalesce(i.precio, 0)::float AS precio, coalesce(i.itbis_pct, 0)::float AS itbis, coalesce(i.tipo_item, 'servicio') AS tipo FROM finanzas.items i
+    WHERE i.deleted_at IS NULL AND coalesce(i.activo, true) AND coalesce(i.estatus, 'activo') <> 'inactivo'
+      AND (:t = '' OR sistema.sin_tildes(i.nombre || ' ' || coalesce(i.codigo, '')) ILIKE '%' || sistema.sin_tildes(:t) || '%') ORDER BY i.nombre LIMIT 12`, { t });
+  const impuestos = await sel<{ id: number; nombre: string; tasa: number; pred: boolean }>(`SELECT id::int AS id, nombre, tasa::float AS tasa, predeterminado_ventas AS pred FROM finanzas.impuestos
+    WHERE deleted_at IS NULL AND activo AND aplica_a IN ('ventas', 'ambos') AND tipo NOT IN ('ret_itbis', 'ret_isr') ORDER BY orden`);
+  const tipos = await sel<{ id: number; codigo: string; nombre: string; uso: string }>(`SELECT id::int AS id, upper(codigo) AS codigo, coalesce(nombre, '') AS nombre, uso FROM finanzas.ncf_tipos
+    WHERE deleted_at IS NULL AND coalesce(activo, false) AND uso = 'ventas' ORDER BY electronico, orden`);
+  return { items, impuestos, tipos };
+}

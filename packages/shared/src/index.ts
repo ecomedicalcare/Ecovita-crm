@@ -68,3 +68,4 @@ export * from './comunicacion-proveedores.js';
 export * from './finanzas-fiscal.js';
 export * from './finanzas-ncf.js';
 export * from './finanzas-contactos.js';
+export * from './ventas.js';

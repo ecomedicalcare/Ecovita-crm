@@ -1,0 +1,49 @@
+/**
+ * Ventas (fin-4, docs/plan-finanzas.md): desde cero, sin el módulo Facturación del CRM. Un mismo cálculo de totales para
+ * la pantalla (en vivo) y la API (lo que se guarda): por línea, subtotal = cantidad × precio, descuento %, impuesto sobre
+ * lo que queda; redondeo a 2 decimales en cada línea y totales = suma de las líneas (así cuadra con el PDF y la DGII).
+ */
+export type TipoDocVenta = 'cotizacion' | 'factura' | 'nota_credito';
+export type EstadoDocVenta = 'borrador' | 'emitida' | 'parcial' | 'pagada' | 'anulada' | 'aceptada' | 'vencida';
+export type MetodoCobro = 'efectivo' | 'tarjeta' | 'transferencia' | 'cheque' | 'seguro' | 'otro';
+export const METODOS_COBRO: [MetodoCobro, string, string][] = [['efectivo', 'Efectivo', 'banknote'], ['tarjeta', 'Tarjeta', 'credit-card'], ['transferencia', 'Transferencia', 'landmark'],
+  ['cheque', 'Cheque', 'file-text'], ['seguro', 'Seguro (ARS)', 'shield-plus'], ['otro', 'Otro', 'wallet']];
+export const ESTADO_VENTA: Record<EstadoDocVenta, [string, string]> = {
+  borrador: ['Borrador', ''], emitida: ['Por cobrar', 'info'], parcial: ['Pago parcial', 'warn'], pagada: ['Pagada', 'ok'], anulada: ['Anulada', 'danger'], aceptada: ['Aceptada', 'ok'], vencida: ['Vencida', 'danger'],
+};
+export type VistaVentas = 'facturas' | 'por_cobrar' | 'cotizaciones' | 'borradores' | 'anuladas';
+export const VISTAS_VENTAS: [VistaVentas, string, string][] = [['facturas', 'Facturas', 'receipt-text'], ['por_cobrar', 'Por cobrar', 'hourglass'],
+  ['cotizaciones', 'Cotizaciones', 'file-pen'], ['borradores', 'Borradores', 'pencil-line'], ['anuladas', 'Anuladas', 'ban']];
+
+export interface LineaVenta { item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number }
+export interface LineaCalc extends LineaVenta { subtotal: number; descuento: number; impuesto: number; total: number }
+export interface TotalesVenta { subtotal: number; descuento: number; impuestos: number; total: number; porTasa: { tasa: number; base: number; impuesto: number }[] }
+
+const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+export function calcularLinea(l: LineaVenta): LineaCalc {
+  const subtotal = r2(l.cantidad * l.precio), descuento = r2(subtotal * (Math.min(100, Math.max(0, l.descuento_pct)) / 100));
+  const impuesto = r2((subtotal - descuento) * (l.impuesto_tasa / 100));
+  return { ...l, subtotal, descuento, impuesto, total: r2(subtotal - descuento + impuesto) };
+}
+export function calcularTotales(lineas: LineaVenta[]): { lineas: LineaCalc[]; totales: TotalesVenta } {
+  const ls = lineas.map(calcularLinea), t = { subtotal: 0, descuento: 0, impuestos: 0, total: 0 };
+  const tasas = new Map<number, { base: number; impuesto: number }>();
+  for (const l of ls) {
+    t.subtotal += l.subtotal; t.descuento += l.descuento; t.impuestos += l.impuesto; t.total += l.total;
+    const x = tasas.get(l.impuesto_tasa) ?? { base: 0, impuesto: 0 }; x.base += l.subtotal - l.descuento; x.impuesto += l.impuesto; tasas.set(l.impuesto_tasa, x);
+  }
+  return { lineas: ls, totales: { subtotal: r2(t.subtotal), descuento: r2(t.descuento), impuestos: r2(t.impuestos), total: r2(t.total),
+    porTasa: [...tasas.entries()].sort((a, b) => b[0] - a[0]).map(([tasa, x]) => ({ tasa, base: r2(x.base), impuesto: r2(x.impuesto) })) } };
+}
+
+export interface DocVentaFila { id: number; tipo: TipoDocVenta; estado: EstadoDocVenta; numero: string; ncf: string; cliente_nombre: string; cliente_rnc: string;
+  fecha: string; vence: string | null; total: number; pagado: number; saldo: number; moneda: string; items: number }
+export interface PaginaVentas { items: DocVentaFila[]; total: number; page: number; pages: number; vistas: Record<VistaVentas, number>;
+  pulso: { facturadoMes: number; cobradoMes: number; porCobrar: number; vencido: number; facturasMes: number } }
+export interface CobroVenta { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; por: string; anulado: boolean }
+export interface DocVenta extends DocVentaFila {
+  contacto_id: number | null; paciente_id: number | null; cliente_correo: string; cliente_telefono: string; ncf_tipo_id: number | null; ncf_tipo: string;
+  notas: string; lineas: LineaCalc[]; totales: TotalesVenta; cobros: CobroVenta[]; emitida_en: string | null; por: string; motivo_anulacion: string; documento_origen: string;
+}
+/** Cliente al facturar: contacto, paciente (se enlaza como cliente al emitir) o consumidor final. */
+export interface ClienteVenta { tipo: 'contacto' | 'paciente' | 'final'; id: number | null; nombre: string; rnc: string; correo: string; telefono: string; tipo_ncf: string; dias_credito: number }
