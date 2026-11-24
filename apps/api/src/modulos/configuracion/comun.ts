@@ -19,6 +19,8 @@ export const esSuper = (q: Quien) => esSuperAdmin(q.claims.rol);
 export function cfgPuede(q: Quien, tab: string): boolean {
   if (esSuper(q)) return true;
   if ((CFG_SOLO_SUPER as readonly string[]).includes(tab)) return false;
+  // Bitácora = «Ver logs» del CRM: la ve quien tenga «Ver el registro de actividad»
+  if (tab === 'bitacora') return tiene(q, 'puede_ver_logs');
   if (!tiene(q, 'puede_configurar_sistema')) return false;
   if (tab === 'contabilidad' && !tiene(q, 'puede_ver_contabilidad')) return false;
   return tiene(q, `puede_cfg_${tab.replace(/[^a-z_]/g, '')}`);

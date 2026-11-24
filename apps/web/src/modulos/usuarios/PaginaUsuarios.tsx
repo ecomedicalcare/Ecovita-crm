@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import type { AccionUsuario, FilaUsuario, ListaUsuarios as Datos } from '@ecovita/shared';
 import { Boton, BotonEnlace, Icono, PestanasGoo, confirmar, toast, type PestanaGoo } from '@/kit';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
 import * as api from './api';
 import { ACENTO } from './formato';
 import { Kpis } from './Kpis';
@@ -91,7 +90,7 @@ export function PaginaUsuarios() {
           <p className="ck-sub">Quién tiene acceso al CRM, con qué rol y qué tan protegida está cada cuenta. Solo el superadministrador ve esta pantalla.</p>
         </div>
         <div className="ck-actions">
-          <BotonEnlace icono="shield-half" href={urlCrm('configuracion.php?tab=seguridad') ?? undefined} target="_blank" rel="noopener">Reglas de seguridad</BotonEnlace>
+          <BotonEnlace icono="shield-half" href="/configuracion/seguridad?s=seguridad">Reglas de seguridad</BotonEnlace>
           <Boton variante="primary" icono="user-plus" onClick={() => setModal({ abierto: true, editando: null })}>Nuevo usuario</Boton>
         </div>
       </header>

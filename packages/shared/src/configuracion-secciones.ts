@@ -59,6 +59,14 @@ export const ESQUEMAS_CFG = {
   inventario: {
     inv_dias_por_vencer: n(60, 7, 365), inv_factor_por_reponer: x('1.5', 5), inv_areas: { t: 'json', d: AREAS_INV0 }, inv_unidades: { t: 'json', d: UNIDADES_INV0 },
   },
+  /** Reglas de seguridad de toda la organización (seg_politica): los tiempos en segundos, como el CRM; la vista los muestra en minutos. */
+  seguridad: {
+    session_lifetime: n(3600, 300, 86400), seg_sesion_max_horas: n(12, 0, 72), seg_sesiones_default: n(0, 0, 10),
+    max_login_attempts: n(5, 3, 20), login_timeout: n(900, 60, 86400), seg_ip_max_intentos: n(20, 5, 200),
+    pwd_min_length: n(10, 8, 64), password_expiry_days: n(0, 0, 365), pwd_require_uppercase: b(true), pwd_require_numbers: b(true), pwd_require_special: b(false), seg_pwd_sin_datos: b(true),
+    seg_2fa_obligatorio: x('ninguno', 16, ['ninguno', 'superadmin', 'administradores', 'todos']), seg_confianza_dias: n(30, 0, 90),
+    seg_registro_publico: b(true), seg_avisar_registro: b(true), seg_avisar_cambios: b(true), seg_reset_minutos: n(30, 10, 120),
+  },
   especialidades: {
     md_autoperfil: b(true), ficha_medica_mostrar_horarios: b(true), ficha_medica_mostrar_notas: b(true), ficha_medica_mostrar_sello_centro: b(true),
     ficha_medica_mostrar_sello_medico: b(true), ficha_medica_mostrar_firma: b(true), ficha_medica_formato_papel: x('Letter', 6, ['Letter', 'A4']),

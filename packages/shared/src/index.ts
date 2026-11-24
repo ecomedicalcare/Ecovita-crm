@@ -59,3 +59,5 @@ export * from './configuracion.js';
 export * from './configuracion-horarios.js';
 export * from './configuracion-turnos.js';
 export * from './configuracion-secciones.js';
+export * from './configuracion-seguridad.js';
+export * from './configuracion-bitacora.js';
