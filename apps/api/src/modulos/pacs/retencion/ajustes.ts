@@ -6,7 +6,7 @@ import { cfgTexto, recargarConfig } from '../../acceso/config';
  * las mismas del CRM). Se normalizan como pacsPurgaNormalizar: 12–240 meses, lote 1–100, «proteger el último» encendido.
  */
 export const DEF: Record<string, string> = {
-  pacs_purga_activa: '0', pacs_purga_meses: '60', pacs_purga_base: 'firma', pacs_purga_cancelados: '0', pacs_purga_sin_informe: '0',
+  pacs_purga_activa: '0', pacs_purga_meses: '60', pacs_purga_base: 'firma', pacs_purga_cancelados: '1', pacs_purga_sin_informe: '0',
   pacs_purga_proteger_ultimo: '1', pacs_purga_lote: '25', pacs_purga_responsable: '0', pacs_recordatorio_dias: '3', pacs_recordatorio_activo: '0',
   pacs_ia_activa: '1', pacs_ia_limite_diario: '20',
 };

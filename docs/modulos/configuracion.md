@@ -87,7 +87,20 @@
       (mayoría de edad, representante, cédula, médico, testigo) con el mapa de firmas, modo paciente con la tableta, PDF
       (color, papel, QR, huella, IP, lectura, pie) con la hoja, correo con variables y vista, bandeja con la fila de ejemplo;
       «Plantillas» lleva a Documentos médicos › Plantillas.
-### Siguientes (ver plan): Documentos clínicos · Servicios y operación · Seguridad y accesos · Hub (Notificaciones, SMTP)
+### config-4a · Servicios y operación › PACS e Inventario (vistas del CRM) — hecha
+- [x] PACS (RONDA 34): de un vistazo (estudios, pacientes, papelera, informes vigentes, retención), Flujo (abre por paciente
+      o por estudio con su mini-vista, días para atrasado, correo-resumen diario y «Enviar uno ahora»), Vigencia (3/6/12/24/otra
+      con la línea firma → aviso → vence), Correo al paciente (asunto, mensaje, insertar variables donde está el cursor, collage
+      y vista previa con datos de ejemplo), Firma y sello (firma, sello médico/clínico/ambos/ninguno, tamaño, Verificar PACS y
+      el pie de la hoja en vivo), Retención (interruptor solo con permiso de eliminar, antigüedad, contar desde, opciones,
+      máximo por día, vista previa en vivo de lo que entraría y «Ejecutar ahora»), Plantillas por modalidad y Asistente IA.
+- [x] **Conectado:** el PACS de Ecognia abre esta sección (su ventana «Retención, recordatorios e IA» se quitó: un solo
+      lugar y cada cambio queda en la bitácora con antes/después). Activar la retención pide eliminar estudios y queda a
+      nombre de quien la activó.
+- [x] Inventario (RONDA 12): alertas (por vencer 7–365 días, «Por reponer» 1.1–5 × mínimo con la escala), áreas y unidades
+      (una por línea, sin repetidas, 60 máx.) y, en vivo, cuántos artículos quedan por reponer, bajo mínimo y por vencer.
+- [x] Corrige: «Adjuntar el collage» y «Incluir cancelados» toman el valor por defecto del CRM (antes Ecognia los tenía al revés).
+### Siguientes (ver plan): Médicos y especialidades · Seguridad y accesos · Hub (Notificaciones, SMTP)
 
 ## Corregido / mejorado respecto al CRM
 - Las imágenes se suben a la carpeta privada (`configuracion/logos`, `configuracion/firmas`) y viajan incrustadas: la

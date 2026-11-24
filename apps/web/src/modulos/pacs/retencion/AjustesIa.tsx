@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import type { EstadoIaPacs } from '@ecovita/shared';
 import { Boton, Icono, Interruptor, toast } from '@/kit';
 import { api } from '@/lib/api';
+import './retencion.css';
 
 /**
- * Pestaña «Asistente IA» de los ajustes de PACS (pacs_ia_activa y pacs_ia_limite_diario de Configuraciones › IA y
+ * «Asistente radiológico (IA)» de Configuraciones › PACS (pacs_ia_activa y pacs_ia_limite_diario de Configuraciones › IA y
  * APIs del CRM). El proveedor, la clave y el modelo son los de Configuraciones › IA y APIs (compartidos con Evaluación
  * médica); aquí se ven y se puede verificar la conexión.
  */

@@ -48,9 +48,9 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('legales', 'legales', 'Documentos legales', 'file-signature', '#4f46e5', 'Firmantes, modo paciente, PDF y correo de los consentimientos', { migrada: true }),
   ] },
   { clave: 'servicios', k: 'cfg_servicios', titulo: 'Servicios y operación', icono: 'stethoscope', color: '#0284c7', desc: 'PACS, Ítems, Inventario y Médicos', secciones: [
-    S('pacs', 'pacs', 'PACS', 'monitor', '#0284c7', 'Flujo, vigencia, correo, firma y retención'),
+    S('pacs', 'pacs', 'PACS', 'monitor', '#0284c7', 'Flujo, vigencia, correo, firma y retención', { migrada: true }),
     S('items', 'estudios', 'Ítems', 'package', '#0891b2', 'Clasificación, numeración y preferencias del catálogo', { enlace: { ruta: '/item?clasificacion=1', texto: 'Abrir Clasificación y numeración' } }),
-    S('inventario', 'inventario', 'Inventario', 'warehouse', '#0f766e', 'Alertas de stock, vencimientos, áreas y unidades'),
+    S('inventario', 'inventario', 'Inventario', 'warehouse', '#0f766e', 'Alertas de stock, vencimientos, áreas y unidades', { migrada: true }),
     S('especialidades', 'especialidades', 'Médicos y especialidades', 'stethoscope', '#d97706', 'Catálogo de especialidades y ficha del médico'),
   ] },
   { clave: 'seguridad', k: 'cfg_seguridad', titulo: 'Seguridad y accesos', icono: 'shield-half', color: '#dc2626', desc: 'Monitor, reglas de acceso y permisos por rol', secciones: [

@@ -1,4 +1,4 @@
-import type { DatosEnvioPacs } from '@ecovita/shared';
+import { PACS_ASUNTO0, PACS_CUERPO0, type DatosEnvioPacs } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgBool, cfgTexto } from '../../acceso/config';
 import { err, exigir, id as idDe, puede, s, type Quien } from '../comun';
@@ -10,8 +10,8 @@ import { err, exigir, id as idDe, puede, s, type Quien } from '../comun';
  */
 type F = Record<string, unknown>;
 export const MAX_MB = 20;
-export const ASUNTO0 = 'Informe radiológico — {numero_estudio} — {nombre}';
-export const CUERPO0 = 'Estimado/a {nombre},\n\nAdjunto encontrará su informe radiológico del estudio {numero_estudio} ({tipo_estudio} — {modalidad}).\n\nSi tiene alguna pregunta, no dude en contactarnos.\n\nAtentamente,\n{centro}';
+export const ASUNTO0 = PACS_ASUNTO0;
+export const CUERPO0 = PACS_CUERPO0;
 /** Con varios estudios en un mismo envío (y la plantilla sin personalizar) se usa el plural. */
 const ASUNTO_N = 'Informes radiológicos — {nombre} — {centro}';
 const CUERPO_N = 'Estimado/a {nombre},\n\nAdjuntos encontrará sus informes radiológicos:\n{lista}\n\nSi tiene alguna pregunta, no dude en contactarnos.\n\nAtentamente,\n{centro}';
@@ -54,7 +54,7 @@ export async function datosEnvio(q: Quien, estudio: unknown): Promise<DatosEnvio
     modalidad: y([...new Set(estudios.map((x) => x.modalidad))]), centro, lista: estudios.map((x) => `• ${x.tipo || x.modalidad} (${x.numero})`).join('\n') }, estudios.length > 1);
   return { paciente: { id: Number(e.pid), nombre: s(e.nombre), apellido: s(e.ap), email: s(e.email), telefono: s(e.tel) }, estudios, ...t,
     whatsappApi: !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim(),
-    adjuntarCollages: await cfgBool('pacs_adjuntar_collage_default', true), maxMb: MAX_MB };
+    adjuntarCollages: await cfgBool('pacs_adjuntar_collage_default', false), maxMb: MAX_MB };
 }
 
 /** Envío por lote (enviar_informe_lote): los estudios elegidos agrupados por paciente; los no firmados se omiten. */
@@ -65,7 +65,7 @@ export async function loteEnvio(q: Quien, idsTxt: string | null) {
   const est = await firmados('pe.id = ANY(:ids::bigint[])', { ids });
   const pids = [...new Set(est.map((e) => e.pid))];
   const pacs = pids.length ? await sel<F>("SELECT id::int, nombre, coalesce(apellido, '') AS ap, coalesce(email, '') AS email, coalesce(telefono, '') AS tel FROM clinico.pacientes WHERE id = ANY(:p::bigint[])", { p: pids }) : [];
-  return { omitidos: ids.length - est.length, adjuntarCollages: await cfgBool('pacs_adjuntar_collage_default', true),
+  return { omitidos: ids.length - est.length, adjuntarCollages: await cfgBool('pacs_adjuntar_collage_default', false),
     whatsappApi: !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim(), pacientes: pacs.map((x) => ({ id: Number(x.id), nombre: `${s(x.nombre)} ${s(x.ap)}`.trim(), email: s(x.email), telefono: s(x.tel),
     estudios: est.filter((e) => e.pid === Number(x.id)).map(({ pid: _p, ...e }) => e) })) };
 }

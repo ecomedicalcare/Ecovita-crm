@@ -17,7 +17,6 @@ import '../pacs.css';
 import '../pacs-tabla.css';
 import * as pdf from '../pdf';
 import { EnvioHost } from '../envio/host';
-import { AjustesPacs } from '../retencion/Ajustes';
 import { purgaAuto } from '../retencion/auto';
 import { EnviarLote } from '../envio/EnviarLote';
 
@@ -39,7 +38,7 @@ export default function PaginaPacs() {
     vigencia: sp.get('vigencia') || (sp.get('vencido') === '1' ? 'vencido' : ''), vista: vista0 === 'estudio' ? 'estudio' : 'paciente' };
   const page = Number(sp.get('p')) || 1;
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
-  const [rapida, setRapida] = useState<FilaPacs | null>(null), [hist, setHist] = useState<PedidoHistoria | null>(null), [stats, setStats] = useState(false), [lote, setLote] = useState<number[] | null>(null), [ajustes, setAjustes] = useState(false);
+  const [rapida, setRapida] = useState<FilaPacs | null>(null), [hist, setHist] = useState<PedidoHistoria | null>(null), [stats, setStats] = useState(false), [lote, setLote] = useState<number[] | null>(null);
   const kp = api.clavePulso(f);
   const { datos: pul } = useConsulta(kp, () => api.pulso(kp), { mantener: true, cadaMs: 60_000, activa: !!op });
   const kl = api.claveLista(f, page);
@@ -86,7 +85,7 @@ export default function PaginaPacs() {
   const masivas: ItemMenu[] = [
     { ico: 'chart-column', txt: 'Estadísticas', fn: () => setStats(true) },
     p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas },
-    p.config && { ico: 'archive', txt: 'Retención, recordatorios e IA', fn: () => setAjustes(true) },
+    p.config && { ico: 'settings', txt: 'Configuración de PACS (retención, correo, IA…)', fn: () => ir('/configuracion/servicios?s=pacs') },
     '-',
     { ico: 'sheet', txt: 'Exportar CSV del filtro', fn: () => csv() },
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: cambio },
@@ -137,7 +136,7 @@ export default function PaginaPacs() {
       <VistaRapida fila={rapida} op={op} onCerrar={() => setRapida(null)} historia={verHistoria} />
       <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} sel={sel} setSel={setSel} />
       <Estadisticas abierto={stats} onCerrar={() => setStats(false)} />
-      <EnvioHost />{ajustes && <AjustesPacs puedeEliminar={p.eliminar} onCerrar={() => setAjustes(false)} />}{lote && <EnviarLote ids={lote} onCerrar={() => setLote(null)} cambio={cambio} />}
+      <EnvioHost />{lote && <EnviarLote ids={lote} onCerrar={() => setLote(null)} cambio={cambio} />}
     </div>
   );
 }

@@ -10,6 +10,8 @@ import { Certificados } from './secciones/Certificados';
 import { Evaluaciones } from './secciones/Evaluaciones';
 import { Legales } from './secciones/Legales';
 import { HistoriaClinica } from './secciones/HistoriaClinica';
+import { Inventario } from './secciones/Inventario';
+import { Pacs } from './secciones/Pacs';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
 import './configuracion.css';
@@ -56,6 +58,8 @@ export default function PaginaArea() {
                   : s.tab === 'certificados' ? <Certificados />
                     : s.tab === 'evaluaciones' ? <Evaluaciones />
                       : s.tab === 'legales' ? <Legales />
+                        : s.tab === 'pacs' ? <Pacs />
+                          : s.tab === 'inventario' ? <Inventario />
                   : <Pendiente s={s} />}
         </div>
       </>}

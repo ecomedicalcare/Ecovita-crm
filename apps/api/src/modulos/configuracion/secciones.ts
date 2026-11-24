@@ -1,4 +1,4 @@
-import { CERT_FMT, ESQUEMAS_CFG, TEXTOS_EVAL, formatoCertValido, frasesNota, largoExpediente, prefijoCert, type CampoCfg, type DatosSeccionCfg, type TabEsquema } from '@ecovita/shared';
+import { CERT_FMT, ESQUEMAS_CFG, tienePermiso, type PermisoPedido, TEXTOS_EVAL, formatoCertValido, frasesNota, largoExpediente, prefijoCert, type CampoCfg, type DatosSeccionCfg, type TabEsquema } from '@ecovita/shared';
 import { pg, uno } from '@/lib/pg';
 import { cfg, cfgTexto } from '../acceso/config';
 import { siguienteNumero } from '../certificados/numero';
@@ -7,12 +7,14 @@ import type { Peticion } from '../acceso/registro';
 import { siguienteExpediente } from '../historia/comun';
 import { err, exigirCfg, limpio, s, type Quien } from './comun';
 import { ponerCfg, type FilaCfg } from './escribir';
+import { ESPECIAL_SERVICIOS, extraInv, extraPacs } from './servicios';
 
 /**
  * Secciones de ajustes «sencillos» (ESQUEMAS_CFG): leer con sus valores por defecto y guardar validando como
  * configuracion-actions.php (guardar_hc, guardar_notaevolucion…). Las reglas propias de cada sección van en ESPECIAL.
  */
-const TITULO: Record<TabEsquema, string> = { hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales' };
+const TITULO: Record<TabEsquema, string> = { hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales',
+  inventario: 'Inventario', pacs: 'PACS' };
 const esTab = (t: string): t is TabEsquema => t in ESQUEMAS_CFG;
 
 async function leerValor(k: string, c: CampoCfg): Promise<unknown> {
@@ -36,6 +38,8 @@ export async function leerSeccion(q: Quien, tab: string): Promise<DatosSeccionCf
   if (tab === 'certificados') Object.assign(extra, await extraCert());
   if (tab === 'evaluaciones') Object.assign(extra, await extraEval());
   if (tab === 'legales') Object.assign(extra, await extraDl());
+  if (tab === 'pacs') Object.assign(extra, await extraPacs(q));
+  if (tab === 'inventario') Object.assign(extra, await extraInv());
   const ultimo = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
       coalesce((SELECT coalesce(nullif(x.nombre, ''), x.usuario) FROM seguridad.usuarios x WHERE x.id = a.usuario_id), '') AS por
     FROM sistema.auditoria a WHERE a.modulo = 'configuracion' AND a.accion = :a ORDER BY a.creado_en DESC LIMIT 1`, { a: `cfg:${tab}` }).catch(() => null);
@@ -83,6 +87,7 @@ const textoEval = (k: keyof typeof TEXTOS_EVAL) => (v: unknown) => { const t = l
 
 /** Reglas propias (devuelven el valor ya limpio o lanzan el error del CRM). */
 const ESPECIAL: Record<string, (v: unknown) => unknown> = {
+  ...ESPECIAL_SERVICIOS,
   hc_expediente_formato: (v) => {
     let f = s(v).replace(/[^A-Za-z0-9\-_/.{}]/g, '');
     if (!/\{N{3,8}\}/.test(f)) f = 'HC-{YYYY}-{NNNNN}';
@@ -137,6 +142,12 @@ export async function guardarSeccion(q: Quien, i: Record<string, unknown>, p: Pe
   exigirCfg(q, tab);
   const esq = ESQUEMAS_CFG[tab] as Record<string, CampoCfg>, aj = (i.ajustes ?? {}) as Record<string, unknown>;
   const filas = Object.entries(aj).filter(([k]) => k in esq).map(([k, v]) => fila(k, esq[k]!, v));
+  // Retención de PACS: activarla pide también eliminar estudios, y queda a nombre de quien la activó (guardar_pacs)
+  if (tab === 'pacs' && 'pacs_purga_activa' in aj) {
+    const on = filas.find((f) => f.clave === 'pacs_purga_activa')?.valor === '1';
+    if (on && !tienePermiso(q.claims.permisos, q.claims.rol, 'puede_eliminar_pacs' as PermisoPedido)) throw err('Para activar la retención automática necesitas también el permiso de eliminar estudios PACS.');
+    if (on) filas.push({ clave: 'pacs_purga_responsable', valor: String(q.uid), tipo: 'int' });
+  }
   const n = await ponerCfg(q, tab, filas, `${TITULO[tab]}: ${filas.length} ajuste(s)`, p);
   return { mensaje: n ? `Configuración de ${TITULO[tab]} guardada.` : 'No había cambios que guardar.' };
 }
