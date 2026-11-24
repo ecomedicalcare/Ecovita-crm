@@ -1,3 +1,5 @@
+import { OBS_DEFECTO_EVAL, TEXTOS_EVAL } from './evaluacion-campos.js';
+
 /**
  * Ajustes «sencillos» de las secciones de Configuraciones (clave/valor de configuracion_clinica), descritos una vez:
  * tipo, límites y valor por defecto, iguales a los de configuracion-actions.php. La API valida con esto y la pantalla
@@ -31,6 +33,24 @@ export const ESQUEMAS_CFG = {
     cert_vigencia_default_dias: n(90, 1, 365), cert_pdf_sello: b(true), cert_pdf_firma_medico: b(true), cert_pdf_sello_medico: b(true),
     cert_pdf_qr_verificacion: b(false), cert_validar_firma_sello: b(false), cert_requiere_evaluacion: b(false), cert_pdf_texto_legal: b(false),
     cert_texto_legal: x(CERT_LEGAL, 1000), cert_texto_pie: x('', 500),
+  },
+  evaluaciones: {
+    eval_vigencia_dias_default: n(90, 0, 3650), eval_tox_normal_texto: x('Negativo', 60, undefined, true), eval_obs_default: x(OBS_DEFECTO_EVAL, 2000),
+    eval_examen_normal_nuevo: b(true), eval_aptitud_siempre: b(false), eval_pdf_firma: b(true), eval_pdf_sello_medico: b(true), eval_pdf_confidencial: b(true),
+    eval_pdf_sello_posicion: x('debajo', 6, ['debajo', 'lado']),
+    eval_texto_declaracion: x(TEXTOS_EVAL.eval_texto_declaracion, 2000, undefined, true), eval_texto_autorizacion: x(TEXTOS_EVAL.eval_texto_autorizacion, 2000, undefined, true),
+    eval_texto_confidencial: x(TEXTOS_EVAL.eval_texto_confidencial, 2000, undefined, true),
+  },
+  legales: {
+    dl_mayoria_edad: n(18, 14, 21), dl_rep_menor: b(true), dl_rep_cedula_req: b(false), dl_testigo: x('opcional', 12, ['opcional', 'obligatorio', 'oculto']), dl_medico_req: b(false),
+    dl_k_bienvenida: x('Este documento es para usted. Léalo con calma: puede agrandar la letra o escucharlo en voz alta.', 300, undefined, true),
+    dl_k_despedida: x('Por favor, devuelva el dispositivo al personal.', 160, undefined, true), dl_k_voz: b(true), dl_k_letra: n(100, 100, 130, [100, 115, 130]),
+    dl_k_lectura_min: n(0, 0, 600), dl_k_salida_seg: n(2, 1, 5), dl_pdf_color: x('#0891b2', 7), dl_pdf_papel: x('Letter', 6, ['Letter', 'A4', 'Legal']),
+    dl_pdf_qr: b(true), dl_pdf_huella: b(true), dl_pdf_ip: b(true), dl_pdf_lectura: b(true),
+    dl_pdf_pie: x('Documento firmado electrónicamente. La firma, la fecha y la huella SHA-256 quedan registradas y pueden verificarse con el código QR. La información de salud es confidencial y se trata conforme a la Ley 172-13 de protección de datos personales.', 600),
+    dl_correo_asunto: x('Su {documento} · {clinica}', 160, undefined, true),
+    dl_correo_mensaje: x('Le enviamos adjunto su documento «{documento}» en formato PDF.\nGuárdelo en un lugar seguro: contiene información personal y de salud.', 1500, undefined, true),
+    dl_pend_dias: n(3, 1, 60),
   },
 } as const satisfies Record<string, Record<string, CampoCfg>>;
 export type TabEsquema = keyof typeof ESQUEMAS_CFG;
