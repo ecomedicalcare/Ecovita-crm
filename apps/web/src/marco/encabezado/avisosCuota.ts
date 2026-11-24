@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { NOMBRE_CANAL, type AvisoCuota } from '@ecovita/shared';
+import { NOMBRE_CANAL, type AvisoCuota, type AvisoNcf } from '@ecovita/shared';
 import { toast } from '@/kit';
 
 /**
@@ -9,6 +9,11 @@ import { toast } from '@/kit';
 export const rutaCuota = (a: AvisoCuota) => `/configuracion/hub?s=${a.canal === 'correo' ? 'smtp' : 'notificaciones'}`;
 export const textoCuota = (a: AvisoCuota) => `${a.proveedor} se quedó sin cuota de ${NOMBRE_CANAL[a.canal]}`;
 export const subCuota = (a: AvisoCuota) => (a.siguiente ? `Ahora envía ${a.siguiente} · ${a.motivo}` : `No hay otro proveedor activo: los ${NOMBRE_CANAL[a.canal]} no salen · ${a.motivo}`);
+
+/** fin-2: texto del aviso de una secuencia de comprobantes. */
+export const textoNcf = (a: AvisoNcf) => (a.estado === 'agotada' ? `Se agotaron los comprobantes ${a.serie}: no se pueden emitir facturas de ese tipo`
+  : a.estado === 'vencida' ? `La secuencia ${a.serie} está vencida: registra la nueva autorización de la DGII`
+    : a.estado === 'por_agotarse' ? `Quedan ${a.disponibles.toLocaleString('es-DO')} comprobantes ${a.serie}` : `La secuencia ${a.serie} vence el ${a.vence ?? ''}`);
 
 export function useAvisosCuota(avisos: AvisoCuota[] | undefined, ir: (ruta: string) => void) {
   useEffect(() => {

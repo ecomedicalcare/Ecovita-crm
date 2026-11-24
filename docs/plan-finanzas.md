@@ -65,7 +65,7 @@ Así, la tarjeta «Finanzas» de Configuraciones (hoy «en espera») se va llena
 - Configuraciones › Finanzas deja de estar «en espera»: entran las secciones **Perfil tributario** e **Impuestos**.
 - El perfil decide qué obligaciones verá el calendario fiscal (fin-10) y qué campos piden ventas y compras.
 
-### fin-2 · Comprobantes (NCF / e-NCF)
+### fin-2 · Comprobantes (NCF / e-NCF) — hecha (24-nov-2026)
 - Tipos y secuencias (migra `ncf_tipos` / `ncf_secuencias` del CRM y añade los E31–E47), alertas de agotamiento y
   vencimiento (en la campanita, como los proveedores sin cuota), **Anular NCF** (registro para el 608).
 - Toma del número **en una transacción** (el CRM podía repetir un NCF con dos cajeros a la vez: se corrige).

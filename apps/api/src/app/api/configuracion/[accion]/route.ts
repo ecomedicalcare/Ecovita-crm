@@ -12,6 +12,8 @@ import { guardarPrefijos, leerPrefijos } from '@/modulos/configuracion/prefijos'
 import { enviosHub, estadoBrevo, verificarWhatsapp } from '@/modulos/configuracion/hub2';
 import { estadoCanal, probarProveedor, reactivarProveedor } from '@/modulos/comunicacion/estado';
 import { accionImpuesto, guardarImpuesto, listarImpuestos } from '@/modulos/configuracion/impuestos';
+import { leerNcf } from '@/modulos/fiscal/ncf';
+import { accionSecuencia, alternarTipo, anularNcf, guardarSecuencia } from '@/modulos/fiscal/ncfEscribir';
 import { resumenDiarioPrueba } from '@/modulos/agenda/avisos/resumenDiario';
 import { detalleBitacora, exportarBitacora, leerBitacora } from '@/modulos/configuracion/bitacora';
 import { enlaceTurnos, guardarTurnos, leerTurnos, logoTurnos, pruebaTurnos } from '@/modulos/configuracion/turnos';
@@ -26,7 +28,7 @@ export const GET = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acci
   const r: Record<string, () => Promise<unknown>> = { centro: () => centroCfg(q), clinica: () => leerClinica(q), horarios: () => leerHorarios(q), turnos: () => leerTurnos(q), seccion: () => leerSeccion(q, new URL(req.url).searchParams.get('tab') ?? ''),
     monitor_seguridad: () => monitorSeg(q), bitacora: () => leerBitacora(q, sp), bitacora_detalle: () => detalleBitacora(q, Number(sp.get('id')) || 0),
     bitacora_exportar: () => exportarBitacora(q, sp, peticionDe(req)), prefijos: () => leerPrefijos(q),
-    envios_hub: () => enviosHub(q, sp), estado_brevo: () => estadoBrevo(q), proveedores: () => estadoCanal(q, sp), impuestos: () => listarImpuestos(q) };
+    envios_hub: () => enviosHub(q, sp), estado_brevo: () => estadoBrevo(q), proveedores: () => estadoCanal(q, sp), impuestos: () => listarImpuestos(q), ncf: () => leerNcf(q) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
@@ -42,6 +44,7 @@ export const POST = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acc
     verificar_whatsapp: () => verificarWhatsapp(q, p), probar_resumen: () => resumenDiarioPrueba(q, p),
     probar_proveedor: () => probarProveedor(q, i, p), reactivar_proveedor: () => reactivarProveedor(q, i, p),
     guardar_impuesto: () => guardarImpuesto(q, i, p), accion_impuesto: () => accionImpuesto(q, i, p),
+    ncf_guardar: () => guardarSecuencia(q, i, p), ncf_accion: () => accionSecuencia(q, i, p), ncf_tipo: () => alternarTipo(q, i, p), ncf_anular: () => anularNcf(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

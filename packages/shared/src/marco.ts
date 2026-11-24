@@ -35,6 +35,8 @@ export interface DatosMarco {
   foto: string;
   /** hub-3: proveedores de SMS / WhatsApp / correo sin cuota (solo para quien configura las notificaciones). */
   avisosCuota?: import('./comunicacion-proveedores.js').AvisoCuota[];
+  /** fin-2: secuencias de comprobantes por agotarse o vencer (quien configura Finanzas › Comprobantes). */
+  avisosNcf?: import('./finanzas-ncf.js').AvisoNcf[];
 }
 
 /** Marca de la clínica para el pie y el menú de usuario = crmClinica() de includes/crm-shell.php. */

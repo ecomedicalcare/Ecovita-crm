@@ -89,3 +89,12 @@ export const CLAVE_IMPUESTOS = '/api/configuracion/impuestos';
 export const impuestos = () => api<{ impuestos: import('@ecovita/shared').Impuesto[] }>(CLAVE_IMPUESTOS, { cache: 'no-store' });
 export const guardarImpuesto = (f: Record<string, unknown>) => api<{ mensaje: string; id: number }>('/api/configuracion/guardar_impuesto', { method: 'POST', body: JSON.stringify(f) });
 export const accionImpuesto = (id: number, accion: string, valor?: boolean) => api<{ mensaje: string }>('/api/configuracion/accion_impuesto', { method: 'POST', body: JSON.stringify({ id, accion, valor }) });
+
+/** Finanzas (fin-2): comprobantes NCF / e-NCF. */
+export const CLAVE_NCF = '/api/configuracion/ncf';
+export const ncf = () => api<import('@ecovita/shared').DatosNcf>(CLAVE_NCF, { cache: 'no-store' });
+const postNcf = <T,>(a: string, b: unknown) => api<T>(`/api/configuracion/${a}`, { method: 'POST', body: JSON.stringify(b) });
+export const guardarNcf = (f: Record<string, unknown>) => postNcf<{ mensaje: string }>('ncf_guardar', f);
+export const accionNcf = (id: number, accion: 'alternar' | 'eliminar') => postNcf<{ mensaje: string }>('ncf_accion', { id, accion });
+export const tipoNcf = (id: number, activo: boolean) => postNcf<{ mensaje: string }>('ncf_tipo', { id, activo });
+export const anularNcf = (f: Record<string, unknown>) => postNcf<{ mensaje: string }>('ncf_anular', f);

@@ -65,8 +65,15 @@ secretos + build. Debe pasar antes de cada commit.
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (23-nov-2026)
+## 6. Dónde quedamos (24-nov-2026)
 
+> **24-nov:** Configuraciones terminada salvo Inteligencia (en espera): Servicios, Seguridad (con Bitácora), Communication
+> Hub (hub-1…hub-3: SMS, WhatsApp y correo con hasta 3 proveedores y cambio automático al agotarse la cuota, aviso en la
+> campanita), Personalizar en modal (pz-1/pz-2) y la paleta **Aurora** por defecto (pz-3). **Finanzas** arrancó con
+> `docs/plan-finanzas.md` (rondas fin-1 … fin-12): fin-1 Perfil tributario e Impuestos y fin-2 Comprobantes NCF / e-NCF
+> hechas (`docs/modulos/finanzas.md`). Decisiones propuestas a Carlos (sin respuesta, se siguen por defecto): facturas del
+> CRM como históricas, corte cuando él diga, e-CF directo con la DGII. Siguiente: **fin-3 Maestros** (contactos y productos).
+>
 > **23-nov (3):** config-2 hecha: Mi empresa › Horarios y feriados igual a la pestaña Horarios del CRM (semana en barras con
 > arrastre y pausa, agendamiento con «lo que ve quien agenda», feriados con el año y los oficiales Ley 139-97) y la pantalla de
 > turnos (4 pestañas, ticket con vista previa en vivo). Carlos: «Deshacer» lo usa quien configura la sección. Siguiente:

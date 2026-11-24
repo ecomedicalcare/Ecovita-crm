@@ -26,6 +26,24 @@ módulo y la sección de Configuraciones › Finanzas que ese módulo usa.
       salud no pagan ITBIS), eliminar con borrado lógico; cada cambio en la bitácora con antes y después.
 - [x] Permiso: el de Configuraciones › Contabilidad (`puede_cfg_contabilidad`) hasta que haya permisos fiscales propios.
 
+### fin-2 · Comprobantes NCF / e-NCF — hecha
+- [x] Configuraciones › Finanzas › **Comprobantes** (= tab «NCF» de Facturación del CRM, ampliado; migración 041).
+- [x] **Secuencias autorizadas**: nueva (tipo, desde, hasta, vencimiento —obligatorio en e-NCF—, alerta, n.º de
+      autorización, nota) con vista en vivo del primer y último comprobante; editar (si ya se usó, solo ampliar el final,
+      la fecha y la alerta); pausar / activar (`toggle_ncf_secuencia`); eliminar solo si nunca se usó. Lista con uso y
+      barra, disponibles, **próximo número**, vencimiento y estado (activa, pausada, por agotarse, por vencer, agotada, vencida).
+- [x] **Tipos de comprobante**: el catálogo oficial completo (B01–B17 de papel y E31–E47 electrónicos) con para qué sirve
+      cada uno; se activan los que usa la clínica.
+- [x] **Comprobante según el cliente** (consumidor final, contribuyente con RNC, Estado), **avisos** (días antes del
+      vencimiento, alerta de agotamiento por defecto) y **numeración interna** (prefijos de factura interna, cotización y recibo).
+- [x] **Anular NCF**: uno o un rango con el motivo del formato 608 y la fecha; lista de anulados. Los números anulados
+      no se vuelven a usar (la toma los salta).
+- [x] **Campanita**: secuencias por agotarse, agotadas, por vencer o vencidas.
+- [x] **Toma del número** (`fiscal/ncf.ts › tomarNcf`, la usará Ventas en fin-4): dentro de la transacción de la factura,
+      con bloqueo de la secuencia; probada con 5 facturas a la vez (números distintos y en orden).
+
 ## Corregido / mejorado
+- El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
+  8: B0100000001) y no validaba que la serie fuera la del tipo ni que dos rangos de la misma serie se cruzaran: corregido.
 - Arreglo transversal hallado en esta ronda: con «Encabezado fijo» (Personalizar › Página de listado) el título de las
   listas quedaba fijo dentro de su contenedor y tapaba la primera fila; ahora se fija a la página (pantallas anchas).
