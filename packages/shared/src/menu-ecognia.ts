@@ -59,6 +59,11 @@ const NUEVOS: ModuloMenu[] = [
     p: ['puede_cfg_indicaciones', 'puede_editar_certificados', 'puede_gestionar_plantillas_doc'], crm: 'configuracion?tab=indicaciones',
     kw: 'plantillas modelos textos receta orden certificado consentimiento',
   },
+  {
+    // Finanzas › Maestros (fin-3, docs/plan-finanzas.md): clientes y proveedores en un solo maestro
+    k: 'contactos', l: 'Contactos', i: 'contact', u: 'contactos', g: 'Finanzas', p: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'],
+    kw: 'contactos clientes proveedores rnc cedula empresas maestros', crm: 'inventario',
+  },
 ];
 
 /** Configuración (plan-configuracion.md v3): las áreas salen bajo el título «Configuración», cada una a su página. */
@@ -90,6 +95,7 @@ const clave = (it: string | SubmenuMenu) => (typeof it === 'string' ? it : it.su
 
 export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as unknown as readonly SeccionMenu[]).flatMap((s) => {
   if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion')] }];
+  if (s.t === 'Finanzas') return [{ ...s, items: s.items.flatMap((it) => (clave(it) === 'item' ? ['contactos', it] : [it])) }];
   if (s.t !== 'Módulos clínicos') return [s];
   const porClave = new Map(s.items.map((it) => [clave(it), it]));
   // Lo que el CRM agregue a Módulos clínicos y no esté en la lista sigue apareciendo al final

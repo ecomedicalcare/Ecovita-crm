@@ -7,7 +7,7 @@ import { useAuth } from './AuthContext';
  * Con un paso obligatorio pendiente (auth_aplicar_flujos), solo deja ver su pantalla:
  *   contraseña temporal o vencida → /cambiar-contrasena · rol que exige 2FA sin activarla → /perfil?configurar_2fa=1.
  */
-export function RequireAuth({ permiso, soloSuperadmin }: { permiso?: PermisoPedido; soloSuperadmin?: boolean }) {
+export function RequireAuth({ permiso, soloSuperadmin }: { permiso?: PermisoPedido | readonly PermisoPedido[]; soloSuperadmin?: boolean }) {
   const { estado, puede, usuario, salida } = useAuth();
   const loc = useLocation();
 
@@ -21,7 +21,9 @@ export function RequireAuth({ permiso, soloSuperadmin }: { permiso?: PermisoPedi
   const pasos = usuario?.pasos;
   if (pasos?.cambiarPassword && loc.pathname !== '/cambiar-contrasena') return <Navigate to="/cambiar-contrasena" replace />;
   if (!pasos?.cambiarPassword && pasos?.configurar2fa && loc.pathname !== '/perfil') return <Navigate to="/perfil?configurar_2fa=1#security" replace />;
-  if ((permiso && !puede(permiso)) || (soloSuperadmin && usuario?.rol !== 'superadmin')) {
+  // Con una lista basta con tener alguno (p. ej. Contactos: facturas, inventario o contabilidad)
+  const ok = !permiso || (typeof permiso === 'string' ? puede(permiso) : permiso.some((x) => puede(x)));
+  if (!ok || (soloSuperadmin && usuario?.rol !== 'superadmin')) {
     return <p className="p-6 text-texto-suave">No tienes permiso para ver esta sección.</p>;
   }
   return <Outlet />;

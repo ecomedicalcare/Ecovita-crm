@@ -28,7 +28,7 @@ export interface Modulo {
   /** Clave igual a la del CRM PHP (MAPA-CRM.md), p. ej. 'pacientes'. */
   clave: string;
   ruta: string;
-  permiso?: PermisoPedido;
+  permiso?: PermisoPedido | readonly PermisoPedido[];
   /** Solo para superadmin (herramientas internas como la muestra del kit, que no está en el menú: se abre en /kit). */
   soloSuperadmin?: boolean;
   /** Trae por adelantado los datos de la pantalla (al pasar el cursor, enfocar o tocar un enlace que lleva a ella). */
@@ -70,6 +70,7 @@ export const MODULOS: Modulo[] = [
   { clave: 'item', ruta: '/item', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/PaginaItems'), 'default') },
   { clave: 'item', ruta: '/item/masivos', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/masivos/PaginaMasivos'), 'default') },
   ...([['/item/nuevo', 'puede_crear_items'], ['/item/:id/editar', 'puede_editar_items']] as const).map(([ruta, permiso]) => ({ clave: 'item', ruta, permiso, Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') })),
+  { clave: 'contactos', ruta: '/contactos', permiso: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/PaginaContactos'), 'default') },
   { clave: 'inventario', ruta: '/inventario', permiso: 'puede_ver_inventario', Pagina: cargar(() => import('./inventario/PaginaInventario'), 'default') },
   { clave: 'empresas', ruta: '/empresas', permiso: 'puede_ver_empresas', datos: () => precargar(emp.claveLista(FILTROS_EMP0), () => emp.listar(FILTROS_EMP0)),
     Pagina: cargar(() => import('./empresas/PaginaEmpresas'), 'PaginaEmpresas') },
