@@ -1,4 +1,4 @@
-import { CERT_FMT, ESQUEMAS_CFG, tienePermiso, type PermisoPedido, TEXTOS_EVAL, formatoCertValido, frasesNota, largoExpediente, prefijoCert, type CampoCfg, type DatosSeccionCfg, type TabEsquema } from '@ecovita/shared';
+import { CERT_FMT, ESQUEMAS_CFG, esSecreto, tienePermiso, type PermisoPedido, TEXTOS_EVAL, formatoCertValido, frasesNota, largoExpediente, prefijoCert, type CampoCfg, type DatosSeccionCfg, type TabEsquema } from '@ecovita/shared';
 import { pg, uno } from '@/lib/pg';
 import { cfg, cfgTexto } from '../acceso/config';
 import { siguienteNumero } from '../certificados/numero';
@@ -8,13 +8,14 @@ import { siguienteExpediente } from '../historia/comun';
 import { err, exigirCfg, limpio, s, type Quien } from './comun';
 import { ponerCfg, type FilaCfg } from './escribir';
 import { ESPECIAL_SERVICIOS, extraInv, extraPacs } from './servicios';
+import { extraHub } from './hub';
 
 /**
  * Secciones de ajustes «sencillos» (ESQUEMAS_CFG): leer con sus valores por defecto y guardar validando como
  * configuracion-actions.php (guardar_hc, guardar_notaevolucion…). Las reglas propias de cada sección van en ESPECIAL.
  */
 const TITULO: Record<TabEsquema, string> = { hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales',
-  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad' };
+  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones' };
 const esTab = (t: string): t is TabEsquema => t in ESQUEMAS_CFG;
 
 async function leerValor(k: string, c: CampoCfg): Promise<unknown> {
@@ -31,8 +32,13 @@ export async function leerSeccion(q: Quien, tab: string): Promise<DatosSeccionCf
   if (!esTab(tab)) throw err('Sección no reconocida.', 404, 'accion');
   exigirCfg(q, tab);
   const ajustes: Record<string, unknown> = {};
-  for (const [k, c] of Object.entries(ESQUEMAS_CFG[tab]) as [string, CampoCfg][]) ajustes[k] = await leerValor(k, c);
-  const extra: Record<string, unknown> = {};
+  const extra: Record<string, unknown> = {}, secretos: Record<string, boolean> = {};
+  for (const [k, c] of Object.entries(ESQUEMAS_CFG[tab]) as [string, CampoCfg][]) {
+    // Un secreto nunca viaja a la pantalla: solo si está guardado
+    if (esSecreto(k)) { secretos[k] = String((await cfg(k, '')) ?? '').trim() !== ''; ajustes[k] = ''; continue; }
+    ajustes[k] = await leerValor(k, c);
+  }
+  extra.secretos = secretos;
   if (tab === 'hc') extra.proximo = await siguienteExpediente(pg()).catch(() => '');
   if (tab === 'notaevolucion') extra.sugeridas = frasesNota(null);
   if (tab === 'certificados') Object.assign(extra, await extraCert());
@@ -40,6 +46,7 @@ export async function leerSeccion(q: Quien, tab: string): Promise<DatosSeccionCf
   if (tab === 'legales') Object.assign(extra, await extraDl());
   if (tab === 'pacs') Object.assign(extra, await extraPacs(q));
   if (tab === 'inventario') Object.assign(extra, await extraInv());
+  if (tab === 'smtp' || tab === 'notificaciones') Object.assign(extra, await extraHub(tab));
   const ultimo = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
       coalesce((SELECT coalesce(nullif(x.nombre, ''), x.usuario) FROM seguridad.usuarios x WHERE x.id = a.usuario_id), '') AS por
     FROM sistema.auditoria a WHERE a.modulo = 'configuracion' AND a.accion = :a ORDER BY a.creado_en DESC LIMIT 1`, { a: `cfg:${tab}` }).catch(() => null);
@@ -86,8 +93,18 @@ async function extraDl() {
 const textoEval = (k: keyof typeof TEXTOS_EVAL) => (v: unknown) => { const t = limpio(v, 2000); return t === TEXTOS_EVAL[k].trim() ? '' : t; };
 
 /** Reglas propias (devuelven el valor ya limpio o lanzan el error del CRM). */
+const correoOk = (v: unknown) => { const t = limpio(v, 255).toLowerCase(); if (t && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) throw err(`«${t}» no es un correo válido.`); return t; };
 const ESPECIAL: Record<string, (v: unknown) => unknown> = {
   ...ESPECIAL_SERVICIOS,
+  smtp_from_email: correoOk, smtp_admin_email: correoOk,
+  // Esquema de recordatorios (guardarAvisos de la Agenda): 1 h a 30 días, máx. 8, claves únicas
+  reminder_schedule: (v) => {
+    const l = (Array.isArray(v) ? v : []).slice(0, 8).map((x: Record<string, unknown>, n) => ({ clave: (s(x.clave) || `r_${n + 1}`).replace(/[^\w-]/g, '').slice(0, 30), horas_antes: Number(x.horas_antes),
+      etiqueta: limpio(x.etiqueta, 100), canal: ['email', 'whatsapp', 'sms'].includes(s(x.canal)) ? s(x.canal) : 'email', activo: x.activo ? 1 : 0 }));
+    if (l.some((x) => !(x.horas_antes > 0 && x.horas_antes <= 720))) throw err('Cada recordatorio debe ser entre 1 hora y 30 días antes.');
+    if (new Set(l.map((x) => x.clave)).size !== l.length) throw err('Hay dos recordatorios con la misma clave.');
+    return l;
+  },
   hc_expediente_formato: (v) => {
     let f = s(v).replace(/[^A-Za-z0-9\-_/.{}]/g, '');
     if (!/\{N{3,8}\}/.test(f)) f = 'HC-{YYYY}-{NNNNN}';
@@ -141,7 +158,8 @@ export async function guardarSeccion(q: Quien, i: Record<string, unknown>, p: Pe
   if (!esTab(tab)) throw err('Sección no reconocida.', 404, 'accion');
   exigirCfg(q, tab);
   const esq = ESQUEMAS_CFG[tab] as Record<string, CampoCfg>, aj = (i.ajustes ?? {}) as Record<string, unknown>;
-  const filas = Object.entries(aj).filter(([k]) => k in esq).map(([k, v]) => fila(k, esq[k]!, v));
+  // Un secreto vacío = conservar el que está (como la contraseña SMTP del CRM)
+  const filas = Object.entries(aj).filter(([k, v]) => k in esq && !(esSecreto(k) && s(v).trim() === '')).map(([k, v]) => fila(k, esq[k]!, v));
   // Retención de PACS: activarla pide también eliminar estudios, y queda a nombre de quien la activó (guardar_pacs)
   if (tab === 'pacs' && 'pacs_purga_activa' in aj) {
     const on = filas.find((f) => f.clave === 'pacs_purga_activa')?.valor === '1';

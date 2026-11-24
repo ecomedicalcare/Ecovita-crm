@@ -62,11 +62,11 @@ export default function PaginaCentro() {
             <span className="cfg-area__ico"><Icono n={a.espera ? 'hourglass' : a.icono} /></span><b>{a.titulo}</b><small>{a.espera ? 'En espera: se define con su fase' : a.desc}</small>
             <span className="cfg-area__subs">{a.secciones.map((s) => <span key={s.clave} className={a.espera ? '' : MIGRADAS_CRM.includes(s.clave) ? 'is-crm' : ''}>{s.titulo}</span>)}</span>
           </Link>))}
-        <a className="ck-card cfg-area is-hub" style={{ ['--tc' as string]: '#7c3aed' }} href={urlCrm('configuracion?tab=notificaciones') ?? undefined} target="_blank" rel="noopener">
+        <Link className="ck-card cfg-area is-hub" style={{ ['--tc' as string]: '#7c3aed' }} to="/configuracion/hub">
           <span className="cfg-area__ico"><Icono n="message-circle" /></span><b>Communication Hub</b>
-          <small>Notificaciones y Correo SMTP se mudan al Hub (menú Comunicación). Mientras se construye, se configuran en el CRM.</small>
-          <span className="cfg-area__subs">{SECCIONES_HUB.map((s) => <span key={s.clave}>{s.titulo}</span>)}</span>
-        </a>
+          <small>Notificaciones al paciente, canales (correo, WhatsApp, SMS) y correo SMTP</small>
+          <span className="cfg-area__subs">{SECCIONES_HUB.map((s) => <span key={s.clave} className="is-crm">{s.titulo}</span>)}</span>
+        </Link>
         <div className="ck-card cfg-cambios">
           <b>Últimos cambios</b>
           {!c ? <span className="cfg-hint">Cargando…</span> : c.cambios.length === 0 ? <span className="cfg-hint">Todavía no hay cambios guardados desde Ecognia.</span>

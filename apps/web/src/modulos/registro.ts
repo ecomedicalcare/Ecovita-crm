@@ -12,7 +12,7 @@ import * as pacs from './pacs/api';
 import * as ml from './medicolegal/api';
 import * as pl from './plantillas/api';
 import * as emp from './empresas/api';
-import { AREAS_CFG, FILTROS_EMP0, type PermisoPedido } from '@ecovita/shared';
+import { AREAS_CFG, AREA_HUB, FILTROS_EMP0, type PermisoPedido } from '@ecovita/shared';
 import { leerPerfil } from './perfil/api';
 import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 
@@ -66,7 +66,7 @@ export function precargarModulos() {
 
 export const MODULOS: Modulo[] = [
   { clave: 'dashboard', ruta: '/', Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio') },
-  ...[{ k: 'configuracion', ruta: '/configuracion', P: cargar(() => import('./configuracion/PaginaCentro'), 'default') }, ...AREAS_CFG.map((a) => ({ k: a.k, ruta: `/configuracion/${a.clave}`, P: cargar(() => import('./configuracion/PaginaArea'), 'default') }))].map(({ k, ruta, P }) => ({ clave: k, ruta, permiso: 'puede_ver_configuracion' as const, Pagina: P })),
+  ...[{ k: 'configuracion', ruta: '/configuracion', P: cargar(() => import('./configuracion/PaginaCentro'), 'default') }, ...[...AREAS_CFG, AREA_HUB].map((a) => ({ k: a.k, ruta: `/configuracion/${a.clave}`, P: cargar(() => import('./configuracion/PaginaArea'), 'default') }))].map(({ k, ruta, P }) => ({ clave: k, ruta, permiso: 'puede_ver_configuracion' as const, Pagina: P })),
   { clave: 'item', ruta: '/item', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/PaginaItems'), 'default') },
   { clave: 'item', ruta: '/item/masivos', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/masivos/PaginaMasivos'), 'default') },
   ...([['/item/nuevo', 'puede_crear_items'], ['/item/:id/editar', 'puede_editar_items']] as const).map(([ruta, permiso]) => ({ clave: 'item', ruta, permiso, Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') })),

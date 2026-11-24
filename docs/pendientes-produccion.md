@@ -81,3 +81,9 @@ Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por 
 - [ ] **API**: ninguna llamada a `*-actions.php` ni a otro endpoint del CRM; el MySQL del CRM solo en /migracion (y fuera después del corte).
 - [ ] **CDN y recursos externos**: ningún `<script>`/CSS/fuente cargado desde el dominio del CRM; la CSP (`next.config.ts`) sin ese dominio.
 - [ ] Búsqueda global en el repo de `ecomedicc.do`, `.php`, `crm-kit`, `uploads/` y del nombre de la carpeta del CRM; anotar y corregir cada hallazgo.
+
+## Communication Hub · momentos nuevos del viaje (hub-1, 24-nov-2026)
+- Preparación, Resultados listos, Encuesta de satisfacción y Cumpleaños ya se configuran (interruptor y plantilla) en
+  Configuraciones › Communication Hub › Notificaciones, pero su envío automático se programa junto con los envíos automáticos
+  de Ecognia (el día del corte, cuando el CRM PHP deje de enviar). Hasta entonces quedan apagados por defecto.
+

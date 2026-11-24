@@ -125,7 +125,26 @@
       exportar a Excel o CSV (queda en la bitácora). Permiso: «Ver el registro de actividad» (`puede_ver_logs`).
 - [x] **Conectado:** «Reglas de seguridad» de Usuarios ya abre esta sección (antes abría el CRM).
 - [x] Corrige: la bitácora es de solo lectura (el CRM dejaba borrarla y vaciarla; así sirve de prueba).
-### Siguientes (ver plan): Hub (Notificaciones, SMTP)
+### hub-1 · Communication Hub › Correo SMTP y Notificaciones (parte 1) — hecha
+- [x] Área «Communication Hub» en Configuraciones (/configuracion/hub, en el menú de Configuración y en el centro);
+      `?tab=notificaciones|smtp` del CRM llega aquí.
+- [x] Correo SMTP (solo superadministrador): atajos (Brevo, Gmail, Outlook, Zoho), host, puerto, cifrado (aviso si no
+      coinciden), usuario, contraseña **que nunca se muestra** (vacío = se conserva), remitente y correo del administrador.
+- [x] **Probar cada canal** (mejora de Carlos): correo (verifica la conexión y envía una prueba real), WhatsApp y SMS, con el
+      diagnóstico en palabras si falla (usuario o contraseña, host o puerto, cifrado, remitente no autorizado, número sin WhatsApp).
+- [x] Notificaciones: pulso (canales: tocar = prender o apagar, en ámbar si falta configurarlos; enviados del mes por canal con
+      errores; momentos activos), viaje del paciente con interruptor y «Ver correo», canales, avisos al administrador, esquema de
+      recordatorios con su línea de tiempo (máx. 8, 1 h a 30 días) y el estudio de correos.
+- [x] **Vista previa real** (mejora de Carlos): el correo como le llega al paciente (remitente, asunto y el diseño del correo de la
+      Agenda) con datos de ejemplo; vacío = el texto de siempre, «Volver al de siempre» y «Editar a partir del de siempre».
+- [x] **Más momentos del viaje** (mejora de Carlos): Preparación (con `{preparacion}`), Resultados listos, Encuesta de
+      satisfacción (enlace y horas) y Cumpleaños, con su plantilla. Empiezan a enviarse con los envíos automáticos de Ecognia
+      (ver `docs/pendientes-produccion.md`).
+- [x] **Conectado:** el panel «Avisos» de la Agenda deja solo el interruptor del corte y el estado de los canales; recordatorios,
+      momentos y plantillas se editan aquí (una sola fuente, con antes / después en la bitácora). Se quitó `avisos_plantillas`.
+- [x] Seguridad: contraseña SMTP y tokens nunca viajan a la pantalla ni se escriben en la bitácora («•••»); ese cambio no se
+      puede «deshacer».
+### Siguientes: hub-2 (SMS, WhatsApp, panel de envíos, resumen diario, correo a empresas, Brevo)
 
 ## Corregido / mejorado respecto al CRM
 - Las imágenes se suben a la carpeta privada (`configuracion/logos`, `configuracion/firmas`) y viajan incrustadas: la

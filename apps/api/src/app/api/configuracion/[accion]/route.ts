@@ -7,6 +7,7 @@ import { deshacerCambio } from '@/modulos/configuracion/escribir';
 import { guardarHorarios, leerHorarios } from '@/modulos/configuracion/horarios';
 import { guardarSeccion, leerSeccion } from '@/modulos/configuracion/secciones';
 import { accionSeg, monitorSeg } from '@/modulos/configuracion/seguridad';
+import { probarCanal } from '@/modulos/configuracion/hub';
 import { detalleBitacora, exportarBitacora, leerBitacora } from '@/modulos/configuracion/bitacora';
 import { enlaceTurnos, guardarTurnos, leerTurnos, logoTurnos, pruebaTurnos } from '@/modulos/configuracion/turnos';
 
@@ -31,7 +32,7 @@ export const POST = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acc
     guardar_clinica: () => guardarClinica(q, i, p), subir_imagen: () => subirImagenClinica(q, i, p), quitar_imagen: () => quitarImagenClinica(q, i, p),
     sello_legal: () => selloLegal(q, i, p), guardar_horarios: () => guardarHorarios(q, i, p),
     guardar_turnos: () => guardarTurnos(q, i, p), logo_turnos: () => logoTurnos(q, i, p), enlace_turnos: () => enlaceTurnos(q, p), prueba_turnos: () => pruebaTurnos(q, p), guardar_seccion: () => guardarSeccion(q, i, p), deshacer: () => deshacerCambio(q, i.id, p),
-    accion_seguridad: () => accionSeg(q, i, p),
+    accion_seguridad: () => accionSeg(q, i, p), probar_canal: () => probarCanal(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

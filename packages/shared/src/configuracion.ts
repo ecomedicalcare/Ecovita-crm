@@ -71,8 +71,8 @@ export const AREAS_CFG: readonly AreaCfg[] = [
 
 /** Lo de comunicación vive en el Communication Hub (menú Comunicación › Configuración). */
 export const SECCIONES_HUB: readonly SeccionCfg[] = [
-  S('notificaciones', 'notificaciones', 'Notificaciones', 'bell', '#7c3aed', 'Canales, recordatorios y plantillas de correo'),
-  S('smtp', 'smtp', 'Correo SMTP', 'mail', '#0ea5e9', 'Servidor de envío de correos'),
+  S('notificaciones', 'notificaciones', 'Notificaciones', 'bell', '#7c3aed', 'Canales, recordatorios y plantillas de correo', { migrada: true }),
+  S('smtp', 'smtp', 'Correo SMTP', 'mail', '#0ea5e9', 'Servidor de envío de correos', { migrada: true }),
 ];
 
 /** Pestaña del CRM (?tab=) → dirección nueva. */
@@ -81,7 +81,8 @@ export function rutaDeTabCrm(tab: string): string {
     const s = a.secciones.find((x) => x.tab === tab);
     if (s) return `/configuracion/${a.clave}?s=${s.clave}`;
   }
-  return '/configuracion';
+  const h = SECCIONES_HUB.find((x) => x.tab === tab);
+  return h ? `/configuracion/hub?s=${h.clave}` : '/configuracion';
 }
 
 /** Secciones que solo configura el superadministrador (perm_cfg_puede del CRM). */

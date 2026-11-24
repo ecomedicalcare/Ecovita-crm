@@ -1,5 +1,6 @@
 import { OBS_DEFECTO_EVAL, TEXTOS_EVAL } from './evaluacion-campos.js';
 import { AREAS_INV0, UNIDADES_INV0 } from './inventario.js';
+import { MOMENTOS } from './configuracion-hub.js';
 
 /**
  * Ajustes «sencillos» de las secciones de Configuraciones (clave/valor de configuracion_clinica), descritos una vez:
@@ -66,6 +67,18 @@ export const ESQUEMAS_CFG = {
     pwd_min_length: n(10, 8, 64), password_expiry_days: n(0, 0, 365), pwd_require_uppercase: b(true), pwd_require_numbers: b(true), pwd_require_special: b(false), seg_pwd_sin_datos: b(true),
     seg_2fa_obligatorio: x('ninguno', 16, ['ninguno', 'superadmin', 'administradores', 'todos']), seg_confianza_dias: n(30, 0, 90),
     seg_registro_publico: b(true), seg_avisar_registro: b(true), seg_avisar_cambios: b(true), seg_reset_minutos: n(30, 10, 120),
+  },
+  smtp: {
+    smtp_host: x('', 255), smtp_port: n(587, 25, 65535), smtp_encryption: x('tls', 4, ['tls', 'ssl', 'none']), smtp_username: x('', 255), smtp_password: x('', 255),
+    smtp_from_email: x('', 255), smtp_from_name: x('', 120), smtp_admin_email: x('', 255),
+  },
+  notificaciones: {
+    send_patient_email: b(true), send_admin_email: b(true), send_whatsapp: b(false), send_sms: b(false),
+    send_confirmation: b(true), send_reminder: b(true), reminder_only_confirmed: b(false), send_cancellation: b(true), send_thank_you: b(false), send_noshow: b(true),
+    send_preparacion: b(false), send_resultados: b(false), send_encuesta: b(false), send_cumpleanos: b(false), encuesta_horas: n(24, 1, 168), encuesta_url: x('', 300),
+    send_daily_summary_admin: b(false), notify_admin_new_booking_email: b(true), notify_admin_reminder_email: b(false), notify_admin_new_booking_whatsapp: b(false),
+    reminder_schedule: { t: 'json', d: [{ clave: 'r_1', horas_antes: 24, etiqueta: 'Recordatorio (24 h antes)', canal: 'email', activo: 1 }] },
+    ...Object.fromEntries(MOMENTOS.flatMap((m) => [[m.asunto, x('', 200)], [m.cuerpo, x('', 4000)]])),
   },
   especialidades: {
     md_autoperfil: b(true), ficha_medica_mostrar_horarios: b(true), ficha_medica_mostrar_notas: b(true), ficha_medica_mostrar_sello_centro: b(true),
