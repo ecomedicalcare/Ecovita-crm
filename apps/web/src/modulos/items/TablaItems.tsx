@@ -1,9 +1,10 @@
 import type { ItemCat, OpcionesItems, PaginaItems, VistaItem } from '@ecovita/shared';
 import { totalItem } from '@ecovita/shared';
 import type { RefObject } from 'react';
-import { Boton, BotonIcono, Icono, Interruptor, abrirMenu, useFlip } from '@/kit';
+import { Boton, BotonIcono, Icono, Interruptor, abrirMenu, nf, useFlip } from '@/kit';
 import { imgDe } from './api';
-import { NIVEL, conStock, nivel, num, rd } from './util';
+import { NivelStock } from './NivelStock';
+import { num, rd } from './util';
 
 /**
  * Lista del catálogo (renderRows / renderMosaico de item.js) con la tabla del kit: ítem, clasificación, unidad, precio con
@@ -32,12 +33,16 @@ export function TablaItems({ d, op, vista, modo, sel, setSel, filtrado, limpiar,
           : !v && op?.perm.crear && <Boton variante="primary" icono="plus" onClick={nuevo}>Nuevo ítem</Boton>}
       </div>);
   }
-  if (modo === 'mosaico') return <div ref={contRef} className={`it-mosaico${arr ? ' is-arr' : ''}`}>{d.items.map((it, i) => <Tile key={it.id} it={it} i={i} op={op} acc={acc} arr={arr} marcada={sel.includes(it.id)} alternar={() => alternar(it.id)} />)}</div>;
+  const marcarPagina = () => setSel(todos ? sel.filter((x) => !ids.includes(x)) : [...new Set([...sel, ...ids])]);
+  const casilla = <input type="checkbox" aria-label="Seleccionar página" checked={todos} ref={(el) => { if (el) el.indeterminate = !todos && ids.some((x) => sel.includes(x)); }} onChange={marcarPagina} />;
+  if (modo === 'mosaico') return <>
+    <div className="it-mos-cab"><label className="it-mos-cab__todo">{casilla}<span>{todos ? 'Quitar la selección de la página' : 'Seleccionar toda la página'}</span></label>
+      <small className="ck-muted">{nf(d.items.length)} en esta página{sel.length ? ` · ${nf(sel.length)} seleccionado(s)` : ''}</small></div>
+    <div ref={contRef} className={`it-mosaico${arr ? ' is-arr' : ''}`}>{d.items.map((it, i) => <Tile key={it.id} it={it} i={i} op={op} acc={acc} arr={arr} marcada={sel.includes(it.id)} alternar={() => alternar(it.id)} />)}</div></>;
   return (
     <div className="ck-filas-cont"><div ref={contRef} className={`ck-filas it-filas${arr ? ' is-arr' : ''}`} role="table" aria-label="Catálogo de ítems">
       <div className="ck-fila is-cab" role="row">
-        <label className="ck-fila__chk"><input type="checkbox" aria-label="Seleccionar página" checked={todos} ref={(el) => { if (el) el.indeterminate = !todos && ids.some((x) => sel.includes(x)); }}
-          onChange={() => setSel(todos ? sel.filter((x) => !ids.includes(x)) : [...new Set([...sel, ...ids])])} /></label>
+        <label className="ck-fila__chk">{casilla}</label>
         <span className="ck-fila__cab-tarj">Seleccionar página</span>
         <span role="columnheader">Ítem</span><span role="columnheader">Clasificación</span><span role="columnheader">Unidad</span><span role="columnheader">Precio</span>
         <span role="columnheader">Agenda / Stock</span><span role="columnheader">Estatus</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
@@ -58,13 +63,6 @@ const menuDe = (b: HTMLElement, it: ItemCat, op: OpcionesItems | undefined, acc:
 const Asa = ({ it }: { it: ItemCat }) => <span className="it-asa" role="button" tabIndex={-1} aria-label={`Arrastrar ${it.codigo}`} title="Arrastra para cambiar el código o clasificar"><Icono n="grip-vertical" /></span>;
 const Ico = ({ it }: { it: ItemCat }) => { const src = imgDe(it.imagen);
   return <span className={`ck-rec__ico it-ico is-${it.tipo_item}`}>{src ? <img src={src} alt="" loading="lazy" /> : <Icono n={it.tipo_item === 'producto' ? 'package' : 'stethoscope'} />}</span>; };
-function AgendaStock({ it }: { it: ItemCat }) {
-  if (conStock(it)) { const nv = NIVEL[nivel(it)];
-    return <><b>{num(it.stock_actual)} <small className="ck-muted">{it.unidad_abrev || 'und.'}</small></b><span className={`ck-tag ck-tag--${nv.tono}`}>{nv.l}</span></>; }
-  if (it.tipo_item === 'producto') return <span className="ck-muted">Sin control de stock</span>;
-  return it.duracion_minutos > 0 ? <span><Icono n="clock" /> {it.duracion_minutos} min</span> : <span className="ck-muted">Sin duración</span>;
-}
-
 function Fila({ it, i, op, acc, arr, marcada, alternar }: { it: ItemCat; i: number; op: OpcionesItems | undefined; acc: AccionesItem; arr: boolean; marcada: boolean; alternar: () => void }) {
   const activo = it.estatus === 'activo';
   return (
@@ -78,7 +76,7 @@ function Fila({ it, i, op, acc, arr, marcada, alternar }: { it: ItemCat; i: numb
       <div className="ck-fila__t"><span className="ck-fila__lbl">Unidad</span><span>{it.unidad || '—'}</span></div>
       <div className="ck-fila__t"><span className="ck-fila__lbl">Precio</span>{it.precio > 0 ? <><b>{rd(it.precio)}</b>
         <small>{it.itbis_pct > 0 ? `+ ITBIS ${num(it.itbis_pct)}% = ${rd(totalItem(it.precio, it.itbis_pct))}` : 'Exento'}</small></> : <span className="ck-tag ck-tag--warn">Sin precio</span>}</div>
-      <div className="ck-fila__t it-ag"><span className="ck-fila__lbl">Agenda / Stock</span><AgendaStock it={it} /></div>
+      <div className="ck-fila__t it-ag"><span className="ck-fila__lbl">Agenda / Stock</span><NivelStock it={it} /></div>
       <div className="ck-fila__t"><span className="ck-fila__lbl">Estatus</span>
         {op?.perm.editar ? <Interruptor checked={activo} onChange={() => acc.estatus(it, activo ? 'inactivo' : 'activo')} aria-label={activo ? 'Desactivar' : 'Activar'} etiqueta={<small>{activo ? 'Activo' : 'Inactivo'}</small>} />
           : <span className={`ck-tag${activo ? ' ck-tag--ok' : ''}`}>{activo ? 'Activo' : 'Inactivo'}</span>}</div>
@@ -91,16 +89,25 @@ function Fila({ it, i, op, acc, arr, marcada, alternar }: { it: ItemCat; i: numb
 }
 
 function Tile({ it, i, op, acc, arr, marcada, alternar }: { it: ItemCat; i: number; op: OpcionesItems | undefined; acc: AccionesItem; arr: boolean; marcada: boolean; alternar: () => void }) {
-  const src = imgDe(it.imagen), activo = it.estatus === 'activo';
+  const activo = it.estatus === 'activo', prod = it.tipo_item === 'producto';
   return (
     <article className={`ck-card it-tile${marcada ? ' is-sel' : ''}${activo ? '' : ' is-off'}`} style={{ ['--i' as string]: Math.min(i, 12) }} data-flip={it.id} data-arr={arr ? it.id : undefined}
       onClick={(ev) => { if (!(ev.target as HTMLElement).closest('a, button, input, label')) acc.ver(it.id); }}>
-      <div className={`it-tile__img is-${it.tipo_item}`}>{src ? <img src={src} alt="" loading="lazy" /> : <Icono n={it.tipo_item === 'producto' ? 'package' : 'stethoscope'} />}
-        <label className="it-tile__chk"><input type="checkbox" checked={marcada} onChange={alternar} aria-label={`Seleccionar ${it.codigo}`} /></label>{arr && <Asa it={it} />}</div>
-      <div className="it-tile__body"><span className="ck-code">{it.codigo}</span><b className="it-tile__n">{it.nombre}</b>
-        <small className="ck-muted">{[it.categoria, it.subcategoria].filter(Boolean).join(' › ') || 'Sin categoría'}</small>
-        <div className="it-tile__pie"><b>{it.precio > 0 ? rd(totalItem(it.precio, it.itbis_pct)) : 'Sin precio'}</b><span className="it-ag"><AgendaStock it={it} /></span></div></div>
-      <div className="it-tile__acts">{!activo && <span className="ck-tag">Inactivo</span>}<BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => menuDe(ev.currentTarget, it, op, acc)} /></div>
+      <div className="it-tile__top">{arr && <Asa it={it} />}
+        <label className="it-tile__chk"><input type="checkbox" checked={marcada} onChange={alternar} aria-label={`Seleccionar ${it.codigo}`} /></label>
+        <Ico it={it} />
+        <div className="it-tile__t"><b>{it.nombre}</b><span><span className="ck-code">{it.codigo}</span>{[it.sku && `SKU ${it.sku}`, it.marca].filter(Boolean).map((x) => <i key={String(x)}>{x}</i>)}</span></div></div>
+      <div className="it-tile__tags"><span className={`ck-tag it-tipo-tag is-${it.tipo_item}`}><Icono n={prod ? 'package' : 'stethoscope'} /> {prod ? 'Producto' : 'Servicio'}</span>
+        <span className="ck-tag it-tile__cat" title={[it.categoria, it.subcategoria].filter(Boolean).join(' › ')}>{[it.categoria, it.subcategoria].filter(Boolean).join(' › ') || 'Sin categoría'}</span></div>
+      <div className="it-tile__mid">
+        <div><span className="it-tile__lbl">Precio</span>{it.precio > 0 ? <><b>{rd(totalItem(it.precio, it.itbis_pct))}</b><small>{it.itbis_pct > 0 ? `ITBIS ${num(it.itbis_pct)} % incl.` : 'Exento'}</small></> : <span className="ck-tag ck-tag--warn">Sin precio</span>}</div>
+        <div><span className="it-tile__lbl">{prod ? 'Existencia' : 'Duración'}</span><NivelStock it={it} /></div></div>
+      <div className="it-tile__foot">
+        {op?.perm.editar ? <Interruptor checked={activo} onChange={() => acc.estatus(it, activo ? 'inactivo' : 'activo')} aria-label={activo ? 'Desactivar' : 'Activar'} etiqueta={<small>{activo ? 'Activo' : 'Inactivo'}</small>} />
+          : <span className={`ck-tag${activo ? ' ck-tag--ok' : ''}`}>{activo ? 'Activo' : 'Inactivo'}</span>}
+        <span className="it-tile__acts"><BotonIcono icono="eye" etiqueta="Ver ficha" onClick={() => acc.ver(it.id)} />
+          {op?.perm.editar && <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => acc.editar(it.id)} />}
+          <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => menuDe(ev.currentTarget, it, op, acc)} /></span></div>
     </article>
   );
 }

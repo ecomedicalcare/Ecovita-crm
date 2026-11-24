@@ -61,6 +61,16 @@
 - [x] Exportar a Excel (filtro actual) e importar cambios (por `id` o código ITM) con vista previa.
 - [x] Ficha PDF (en pantalla, descargar) y ZIP de fichas (selección o filtro, máx. 200) con el membrete del centro.
 
+### item-4 · arreglos de Carlos (24-nov-2026) — hecha
+- [x] Tarjeta del mosaico igual a la del CRM: foto pequeña o ícono, nombre y código (sin cortes al arrastrar), etiqueta
+      Servicio / Producto y categoría, recuadro oscuro con precio y duración o existencia, interruptor Activo y ver / editar / ⋮.
+- [x] Al arrastrar en el mosaico, la tarjeta de destino se resalta con el borde y el halo del acento.
+- [x] «Seleccionar toda la página» también en el mosaico.
+- [x] Panel lateral: la foto se ve completa (contain, como el CRM) y el «globito» con la foto (o el ícono) junto al nombre.
+- [x] Productos como Inventario: barra de nivel en la tabla, el mosaico y el panel (el mínimo a la mitad, colores del CRM) con
+      cuánto falta para agotarse o para el mínimo; ejemplos de insumo en el formulario cuando el tipo es Producto.
+- [x] Papelera: la lupa en su sitio y el aviso de que es temporal (luego irá a la Papelera general).
+
 ## Corregido respecto al CRM
 - «Eliminar para siempre» y «Vaciar papelera» no borran un ítem que ya usan citas o insumos por estudio (antes se perdía la
   referencia de la cita); se queda en la papelera con aviso.

@@ -1,4 +1,4 @@
-import { CERT_FMT, ESQUEMAS_CFG, formatoCertValido, frasesNota, largoExpediente, prefijoCert, type CampoCfg, type DatosSeccionCfg, type TabEsquema } from '@ecovita/shared';
+import { CERT_FMT, ESQUEMAS_CFG, TEXTOS_EVAL, formatoCertValido, frasesNota, largoExpediente, prefijoCert, type CampoCfg, type DatosSeccionCfg, type TabEsquema } from '@ecovita/shared';
 import { pg, uno } from '@/lib/pg';
 import { cfg, cfgTexto } from '../acceso/config';
 import { siguienteNumero } from '../certificados/numero';
@@ -12,7 +12,7 @@ import { ponerCfg, type FilaCfg } from './escribir';
  * Secciones de ajustes «sencillos» (ESQUEMAS_CFG): leer con sus valores por defecto y guardar validando como
  * configuracion-actions.php (guardar_hc, guardar_notaevolucion…). Las reglas propias de cada sección van en ESPECIAL.
  */
-const TITULO: Record<TabEsquema, string> = { hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados' };
+const TITULO: Record<TabEsquema, string> = { hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales' };
 const esTab = (t: string): t is TabEsquema => t in ESQUEMAS_CFG;
 
 async function leerValor(k: string, c: CampoCfg): Promise<unknown> {
@@ -34,6 +34,8 @@ export async function leerSeccion(q: Quien, tab: string): Promise<DatosSeccionCf
   if (tab === 'hc') extra.proximo = await siguienteExpediente(pg()).catch(() => '');
   if (tab === 'notaevolucion') extra.sugeridas = frasesNota(null);
   if (tab === 'certificados') Object.assign(extra, await extraCert());
+  if (tab === 'evaluaciones') Object.assign(extra, await extraEval());
+  if (tab === 'legales') Object.assign(extra, await extraDl());
   const ultimo = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
       coalesce((SELECT coalesce(nullif(x.nombre, ''), x.usuario) FROM seguridad.usuarios x WHERE x.id = a.usuario_id), '') AS por
     FROM sistema.auditoria a WHERE a.modulo = 'configuracion' AND a.accion = :a ORDER BY a.creado_en DESC LIMIT 1`, { a: `cfg:${tab}` }).catch(() => null);
@@ -53,6 +55,32 @@ async function extraCert() {
   };
 }
 
+/** Pulso de Evaluación médica: este mes, hoy y sin firmar (borradores). */
+async function extraEval() {
+  const r = await uno<{ m: number; h: number; b: number }>(`SELECT
+      count(*) FILTER (WHERE creado_en >= date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')::int AS m,
+      count(*) FILTER (WHERE (creado_en AT TIME ZONE 'America/Santo_Domingo')::date = (now() AT TIME ZONE 'America/Santo_Domingo')::date)::int AS h,
+      count(*) FILTER (WHERE estado = 'borrador')::int AS b
+    FROM clinico.evaluaciones WHERE deleted_at IS NULL AND coalesce(estado, '') <> 'anulado'`).catch(() => null);
+  return { mes: r?.m ?? 0, hoy: r?.h ?? 0, borradores: r?.b ?? 0, clinica: (await cfgTexto('clinic_name', '')) || 'ECOMEDICC' };
+}
+/** Pulso de Documentos legales: firmados este mes, por firmar (y atrasados), revocados del año, plantillas y % en modo paciente. */
+async function extraDl() {
+  const pd = Math.max(1, Math.min(60, Number(await cfg('dl_pend_dias', 3)) || 3));
+  const r = await uno<Record<string, number>>(`SELECT
+      count(*) FILTER (WHERE estado = 'firmado' AND revocado_at IS NULL AND date_trunc('month', fecha_firma AT TIME ZONE 'America/Santo_Domingo') = date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo'))::int AS mes,
+      count(*) FILTER (WHERE estado = 'pendiente')::int AS pend,
+      count(*) FILTER (WHERE estado = 'pendiente' AND coalesce(creado_en, fecha_firma) < now() - make_interval(days => :pd))::int AS atr,
+      count(*) FILTER (WHERE revocado_at IS NOT NULL AND extract(year FROM revocado_at) = extract(year FROM now()))::int AS rev,
+      count(*) FILTER (WHERE estado = 'firmado' AND fecha_firma >= now() - interval '90 days')::int AS f90,
+      count(*) FILTER (WHERE estado = 'firmado' AND modo_firma = 'paciente' AND fecha_firma >= now() - interval '90 days')::int AS k90,
+      (SELECT count(*)::int FROM documentos.medico_legal_plantillas WHERE coalesce(activo, true) AND deleted_at IS NULL) AS tpl
+    FROM documentos.medico_legales WHERE deleted_at IS NULL`, { pd }).catch(() => null);
+  return { ...(r ?? {}), clinica: (await cfgTexto('clinic_nombre_com', '')) || 'la clínica' };
+}
+/** Un texto igual al de siempre se guarda vacío: si el de siempre cambia, se usa el nuevo (guardar_evaluaciones). */
+const textoEval = (k: keyof typeof TEXTOS_EVAL) => (v: unknown) => { const t = limpio(v, 2000); return t === TEXTOS_EVAL[k].trim() ? '' : t; };
+
 /** Reglas propias (devuelven el valor ya limpio o lanzan el error del CRM). */
 const ESPECIAL: Record<string, (v: unknown) => unknown> = {
   hc_expediente_formato: (v) => {
@@ -62,7 +90,10 @@ const ESPECIAL: Record<string, (v: unknown) => unknown> = {
     if (l > 20) throw err(`El formato del expediente queda en ${l} caracteres; el máximo es 20.`);
     return f;
   },
+  eval_texto_declaracion: textoEval('eval_texto_declaracion'), eval_texto_autorizacion: textoEval('eval_texto_autorizacion'),
+  eval_texto_confidencial: textoEval('eval_texto_confidencial'),
   cert_prefijo: (v) => prefijoCert(s(v)),
+  dl_pdf_color: (v) => (/^#[0-9a-f]{6}$/i.test(s(v)) ? s(v).toLowerCase() : '#0891b2'),
   // Un formato que no sirve se guarda como el de siempre (como certFormatoNumero al guardar)
   cert_formato_numero: (v) => formatoCertValido(s(v)) ?? CERT_FMT,
   hc_tipos_sangre_custom: (v) => {

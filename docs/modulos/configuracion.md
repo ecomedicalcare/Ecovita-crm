@@ -77,6 +77,16 @@
 - [x] Vigencia (1–365) con número, fichas, regla y la fecha de vencimiento; Autenticidad (6 interruptores); Textos (declaración
       legal con «imprimirla», pie con contador) y la hoja del certificado en vivo (número, sellos, firma, QR, vigencia, pie).
 - [x] «Motor PDF» (mPDF/TCPDF) no aplica en Ecognia; la clave de Google Translate irá en Inteligencia (en espera).
+### config-3c · Documentos clínicos › Evaluación Médica y Documentos legales (vistas del CRM) — hecha
+- [x] Evaluación Médica (RONDA 48): pulso del mes con ECG, vigencia (0 = sin vigencia, fichas, fecha), antidopaje con vista,
+      observaciones por defecto, reglas (examen normal, aptitud siempre), firma / sello / confidencialidad, sello debajo o al
+      lado, declaración, autorización y confidencialidad con «El de siempre» y variables, hoja en vivo General / Laboral.
+      Un texto igual al de siempre se guarda vacío (así lo lee el módulo). Corrige el CRM: las observaciones por defecto ya no
+      se borran al guardarlas iguales al texto de siempre.
+- [x] Documentos legales (RONDA 40b): pulso (firmados del mes, por firmar y atrasados, revocados, % modo paciente), quién firma
+      (mayoría de edad, representante, cédula, médico, testigo) con el mapa de firmas, modo paciente con la tableta, PDF
+      (color, papel, QR, huella, IP, lectura, pie) con la hoja, correo con variables y vista, bandeja con la fila de ejemplo;
+      «Plantillas» lleva a Documentos médicos › Plantillas.
 ### Siguientes (ver plan): Documentos clínicos · Servicios y operación · Seguridad y accesos · Hub (Notificaciones, SMTP)
 
 ## Corregido / mejorado respecto al CRM

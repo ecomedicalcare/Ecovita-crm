@@ -24,10 +24,10 @@ export function SeccionesItem({ f, op, poner, errores }: { f: FormItem; op: Opci
           <button key={v} type="button" role="radio" aria-checked={f.tipo_item === v} className={`it-tipo__b is-${v}${f.tipo_item === v ? ' is-on' : ''}`} onClick={() => poner({ tipo_item: v })}>
             <span className="it-tipo__ico"><Icono n={ico} /></span><span><b>{t}</b><small>{d}</small></span></button>))}</div></Sec>
       <Sec ico="file-text" t="Datos generales"><div className="it-grid it-grid--3">
-        <Campo id="itNombre" l="Nombre" req ancho><input id="itNombre" className="ck-input" maxLength={100} value={f.nombre} onChange={(x) => poner({ nombre: x.target.value })} placeholder="Ej.: Sonografía abdominal completa" data-autofocus />{e('nombre')}</Campo>
+        <Campo id="itNombre" l="Nombre" req ancho><input id="itNombre" className="ck-input" maxLength={100} value={f.nombre} onChange={(x) => poner({ nombre: x.target.value })} placeholder={f.tipo_item === 'producto' ? 'Ej.: Guantes de nitrilo talla M (caja 100)' : 'Ej.: Sonografía abdominal completa'} data-autofocus />{e('nombre')}</Campo>
         <Campo id="itEstatus" l="Estatus"><select id="itEstatus" className="ck-select" value={f.estatus} onChange={(x) => poner({ estatus: x.target.value as FormItem['estatus'] })}><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></Campo>
         <div className="ck-field it-span-all"><label className="ck-label" htmlFor="itDesc">Descripción</label>
-          <textarea id="itDesc" className="ck-input" rows={2} maxLength={2000} value={f.descripcion} onChange={(x) => poner({ descripcion: x.target.value })} placeholder="Opcional: preparación del paciente, indicaciones, notas internas…" /></div>
+          <textarea id="itDesc" className="ck-input" rows={2} maxLength={2000} value={f.descripcion} onChange={(x) => poner({ descripcion: x.target.value })} placeholder={f.tipo_item === 'producto' ? 'Opcional: presentación, uso, proveedor, notas internas…' : 'Opcional: preparación del paciente, indicaciones, notas internas…'} /></div>
       </div></Sec>
       <Sec ico="folder-tree" t="Clasificación"><div className="it-grid it-grid--4">
         <Campo id="itCat" l="Categoría" req><select id="itCat" className="ck-select" value={f.categoria_id || ''} onChange={(x) => poner({ categoria_id: Number(x.target.value) || 0, subcategoria_id: 0 })}>
