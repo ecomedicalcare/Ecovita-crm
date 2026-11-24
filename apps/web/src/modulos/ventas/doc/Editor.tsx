@@ -1,0 +1,78 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { calcularTotales, type ClienteVenta, type DocVenta, type LineaVenta } from '@ecovita/shared';
+import { Boton, Icono, confirmar, toast } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import * as api from '../api';
+import { Cliente } from './Cliente';
+import { Lineas, lineaVacia } from './Lineas';
+import { Resumen } from './Resumen';
+
+/**
+ * Editor de una factura en borrador o de una cotización: cliente, líneas, fecha, tipo de comprobante y notas, con el
+ * resumen en vivo. «Guardar» deja el borrador; «Emitir» guarda y luego toma el número y el NCF (no se puede deshacer:
+ * después solo se anula). Una cotización se guarda ya numerada y se convierte en factura desde su vista.
+ */
+const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+interface F { tipo: 'factura' | 'cotizacion'; cliente: ClienteVenta | null; fecha: string; vence: string; ncf_tipo_id: number; moneda: string; notas: string; lineas: LineaVenta[] }
+
+export function Editor({ doc, tipo }: { doc?: DocVenta; tipo: 'factura' | 'cotizacion' }) {
+  const ir = useNavigate(), cat = useConsulta('/api/ventas/catalogo', () => api.catalogo(''));
+  const imps = cat.datos?.impuestos ?? [];
+  const [f, setF] = useState<F>(() => doc ? {
+    tipo: doc.tipo === 'cotizacion' ? 'cotizacion' : 'factura', fecha: doc.fecha, vence: doc.vence ?? '', ncf_tipo_id: doc.ncf_tipo_id ?? 0, moneda: doc.moneda, notas: doc.notas,
+    cliente: { tipo: doc.contacto_id ? 'contacto' : doc.paciente_id ? 'paciente' : 'final', id: doc.contacto_id ?? doc.paciente_id, nombre: doc.cliente_nombre, rnc: doc.cliente_rnc,
+      correo: doc.cliente_correo, telefono: doc.cliente_telefono, tipo_ncf: '', dias_credito: 0 },
+    lineas: doc.lineas.map(({ item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa }) => ({ item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa })),
+  } : { tipo, cliente: null, fecha: hoy(), vence: '', ncf_tipo_id: 0, moneda: 'DOP', notas: '', lineas: [] });
+  const [ocupado, setOcupado] = useState<'' | 'guardar' | 'emitir'>(''), [sucio, setSucio] = useState(false);
+  useEffect(() => { if (cat.datos && !f.lineas.length) setF((x) => ({ ...x, lineas: [lineaVacia(cat.datos!.impuestos)] })); }, [cat.datos]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!sucio) return; const h = (e: BeforeUnloadEvent) => e.preventDefault(); window.addEventListener('beforeunload', h); return () => window.removeEventListener('beforeunload', h); }, [sucio]);
+  const poner = <K extends keyof F>(k: K, v: F[K]) => { setF((x) => ({ ...x, [k]: v })); setSucio(true); };
+  const { totales } = useMemo(() => calcularTotales(f.lineas), [f.lineas]);
+  const cot = f.tipo === 'cotizacion';
+
+  const guardar = async (emitir: boolean) => {
+    if (!f.cliente) { toast('error', 'Elige el cliente (o consumidor final).'); return; }
+    if (emitir && !(await confirmar({ title: '¿Emitir la factura?', html: `Se le asigna su número y su comprobante fiscal (NCF) por <b>${api.dinero(totales.total, f.moneda)}</b>. Después ya no se edita: solo se anula.`, confirmButtonText: 'Emitir', icon: 'question' })).isConfirmed) return;
+    setOcupado(emitir ? 'emitir' : 'guardar');
+    try {
+      const r = await api.guardar({ id: doc?.id ?? 0, tipo: f.tipo, cliente: f.cliente, fecha: f.fecha, vence: f.vence, ncf_tipo_id: f.ncf_tipo_id || null, moneda: f.moneda, notas: f.notas,
+        lineas: f.lineas.filter((l) => l.descripcion.trim() || l.precio) });
+      setSucio(false);
+      if (emitir) { const e = await api.emitir(r.id); toast('ok', e.mensaje); } else toast('ok', r.mensaje);
+      ir(`/ventas/${r.id}`, { replace: true });
+    } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); } finally { setOcupado(''); }
+  };
+
+  return (
+    <div className="vt-doc">
+      <div className="vt-doc__main">
+        <Cliente valor={f.cliente} onCambiar={(c) => poner('cliente', c)} />
+        <section className="ck-card ck-sec vt-sec" aria-label="Datos del documento">
+          <h2><Icono n="calendar" /> Datos {cot ? 'de la cotización' : 'de la factura'}</h2>
+          <div className="ck-grid ck-grid--4 vt-datos">
+            <label className="ck-field"><span className="ck-lbl">Fecha</span><input className="ck-input" type="date" value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></label>
+            <label className="ck-field"><span className="ck-lbl">{cot ? 'Válida hasta' : 'Vence'}</span><input className="ck-input" type="date" value={f.vence} min={f.fecha} onChange={(e) => poner('vence', e.target.value)} /></label>
+            {!cot && <label className="ck-field"><span className="ck-lbl">Comprobante</span><select className="ck-select" value={f.ncf_tipo_id} onChange={(e) => poner('ncf_tipo_id', Number(e.target.value))}>
+              <option value={0}>Automático (según el cliente)</option>{cat.datos?.tipos.map((t) => <option key={t.id} value={t.id}>{t.codigo} · {t.nombre}</option>)}</select></label>}
+            <label className="ck-field"><span className="ck-lbl">Moneda</span><select className="ck-select" value={f.moneda} onChange={(e) => poner('moneda', e.target.value)}>
+              <option value="DOP">Peso dominicano (RD$)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option></select></label>
+          </div>
+          {!cot && !f.vence && <p className="ck-hint">Si no pones vencimiento, se calcula al emitir con los días de crédito del cliente (de contado si no tiene).</p>}
+        </section>
+        <Lineas lineas={f.lineas} impuestos={imps} moneda={f.moneda} onCambiar={(l) => poner('lineas', l)} />
+        <section className="ck-card ck-sec vt-sec" aria-label="Notas">
+          <h2><Icono n="sticky-note" /> Notas para el cliente</h2>
+          <textarea className="ck-textarea" rows={3} maxLength={1000} value={f.notas} placeholder="Condiciones de pago, cuenta para transferencia, aclaraciones… (salen en el documento)" aria-label="Notas" onChange={(e) => poner('notas', e.target.value)} />
+        </section>
+      </div>
+      <Resumen t={totales} moneda={f.moneda} titulo={cot ? 'Cotización' : 'Factura'}>
+        {cot ? <Boton variante="primary" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar cotización</Boton> : <>
+          <Boton variante="primary" icono="send" ocupado={ocupado === 'emitir'} disabled={!!ocupado || !(totales.total > 0)} onClick={() => guardar(true)}>Emitir factura</Boton>
+          <Boton variante="ghost" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar borrador</Boton></>}
+        {sucio && <p className="ck-hint vt-sucio"><Icono n="circle-dot" /> Cambios sin guardar</p>}
+      </Resumen>
+    </div>
+  );
+}

@@ -43,7 +43,7 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion) {
         ON CONFLICT DO NOTHING RETURNING id::int AS id`, { p: d.paciente_id, u: q.uid }, t))?.id ?? null;
     }
     await ej(`UPDATE ventas.documentos SET estado = 'emitida', numero = :numero, ncf = :ncf, ncf_tipo_id = :tipo, secuencia_id = :sec, contacto_id = :contacto,
-        vence = coalesce(vence, fecha + :dias), emitida_en = now(), emitida_por = :u WHERE id = :id`,
+        vence = coalesce(vence, fecha + :dias::int), emitida_en = now(), emitida_por = :u WHERE id = :id`,
     { numero, ncf: ncf.ncf, tipo: tipoId, sec: ncf.secuenciaId, contacto, dias: d.dias, u: q.uid, id }, t);
     return { numero, ncf: ncf.ncf, nombre: d.nombre, total: d.total };
   });

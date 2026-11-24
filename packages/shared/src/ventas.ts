@@ -13,7 +13,7 @@ export const ESTADO_VENTA: Record<EstadoDocVenta, [string, string]> = {
 };
 export type VistaVentas = 'facturas' | 'por_cobrar' | 'cotizaciones' | 'borradores' | 'anuladas';
 export const VISTAS_VENTAS: [VistaVentas, string, string][] = [['facturas', 'Facturas', 'receipt-text'], ['por_cobrar', 'Por cobrar', 'hourglass'],
-  ['cotizaciones', 'Cotizaciones', 'file-pen'], ['borradores', 'Borradores', 'pencil-line'], ['anuladas', 'Anuladas', 'ban']];
+  ['cotizaciones', 'Cotizaciones', 'file-pen-line'], ['borradores', 'Borradores', 'pencil-line'], ['anuladas', 'Anuladas', 'ban']];
 
 export interface LineaVenta { item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number }
 export interface LineaCalc extends LineaVenta { subtotal: number; descuento: number; impuesto: number; total: number }
