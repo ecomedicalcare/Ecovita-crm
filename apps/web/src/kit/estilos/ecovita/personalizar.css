@@ -68,13 +68,6 @@ html[data-shell="v2"][data-theme="dark"][data-pal="crepusculo"] {
     --eco-g1: #46607f; --eco-g2: #3a506b; --eco-g1h: #52708f; --eco-g2h: #46607f;
     --eco-acc: #5bc0de; --eco-acc2: #3a506b; --eco-tint: rgba(91, 192, 222, .16); --eco-glow: rgba(91, 192, 222, .32);
     --eco-cur-1: rgba(91, 192, 222, .12); --eco-cur-2: rgba(217, 119, 6, .10); --eco-cur-3: rgba(58, 80, 107, .18); --eco-act-tx: #f4d6b0;
-    /* Toda la superficie en la familia de la paleta: fondo #0B132B, tarjetas #1C2541 */
-    --body-bg: #0b132b;
-    --aurora: radial-gradient(900px 460px at 4% -6%, rgba(217, 119, 6, .10), transparent 62%), radial-gradient(760px 420px at 98% 0%, rgba(91, 192, 222, .12), transparent 60%);
-    --dark-card: #1c2541; --dark-surface: #222d4d; --dark-hover: #2a3658; --dark-border: #2c3a5e;
-    --header-bg: #1c2541; --input-bg: #141d36; --footer-bg: #1c2541; --border-color: rgba(91, 192, 222, .14);
-    --ck-bg: #0b132b; --ck-card: #1c2541; --ck-soft: #141d36; --ck-line: #2c3a5e; --ck-muted: #aab6cc;
-    --glass-bg: rgba(28, 37, 65, .72); --glass-bg-strong: rgba(28, 37, 65, .84); --glass-border: rgba(91, 192, 222, .12);
 }
 
 /* 6 · «Usar como predeterminada»: la paleta favorita del usuario (Restablecer vuelve a ella) */

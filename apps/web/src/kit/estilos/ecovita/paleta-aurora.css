@@ -18,12 +18,9 @@ html[data-shell="v2"][data-pal="aurora"] {
     --eco-cur-s: rgba(124, 58, 237, .08); --eco-act-tx: #5b21b6;
     --eco-grad: linear-gradient(90deg, #6d28d9, #0d9488);
     --eco-grad-h: linear-gradient(90deg, #7c3aed, #14b8a6);
-    --body-bg: #f6f5fc;
-    --aurora: radial-gradient(900px 460px at 4% -6%, rgba(124, 58, 237, .10), transparent 62%),
-              radial-gradient(760px 420px at 98% 0%, rgba(45, 212, 191, .10), transparent 60%);
 }
 
-/* 2 · Oscuro: toda la superficie en la familia violeta (fondo #0E0C1D, tarjetas #17142B) */
+/* 2 · Oscuro: acentos claros; las superficies (fondo, tarjetas) y la corriente son las de siempre (Carlos, 24-nov-2026) */
 html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] {
     --eco-g1: #7c3aed; --eco-g2: #0f9f95; --eco-g1h: #8b5cf6; --eco-g2h: #14b8a6;
     --eco-acc: #a78bfa; --eco-acc2: #5eead4;
@@ -32,13 +29,6 @@ html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] {
     --eco-cur-s: rgba(167, 139, 250, .07); --eco-act-tx: #ffffff;
     --eco-grad: linear-gradient(90deg, #6d28d9, #0f8f86);
     --eco-grad-h: linear-gradient(90deg, #7c3aed, #0d9488);
-    --body-bg: #0e0c1d;
-    --aurora: radial-gradient(900px 460px at 4% -6%, rgba(124, 58, 237, .16), transparent 62%),
-              radial-gradient(760px 420px at 98% 0%, rgba(20, 184, 166, .10), transparent 60%);
-    --dark-card: #17142b; --dark-surface: #1d1936; --dark-hover: #251f42; --dark-border: #2e2850;
-    --header-bg: #17142b; --input-bg: #120f24; --footer-bg: #17142b; --border-color: rgba(167, 139, 250, .14);
-    --ck-bg: #0e0c1d; --ck-card: #17142b; --ck-soft: #120f24; --ck-line: #2e2850; --ck-muted: #b6aed3;
-    --glass-bg: rgba(23, 20, 43, .72); --glass-bg-strong: rgba(23, 20, 43, .84); --glass-border: rgba(167, 139, 250, .12);
 }
 
 /* 3 · Barra lateral y barra superior: elemento activo, pasar el mouse y bordes en violeta */

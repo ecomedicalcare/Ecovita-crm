@@ -48,3 +48,11 @@
 - [x] Pestaña Colores: los encabezados «Barra lateral / Barra superior / Panel» ya no ocupan todo el ancho (pastilla compacta; a lo
       ancho solo en celular) y los valores «(paleta)» de referencia salen de la paleta y el modo actuales.
 - [x] En oscuro, el texto de la pestaña activa del modal es blanco (no violeta).
+
+### pz-4 · «Como un CRM»: Personalizar solo pinta piezas puntuales (Carlos, 24-nov-2026) — hecha
+- [x] El **texto**, los **contenedores** (tarjetas, campos, fondos) y la **corriente de fondo** ya no cambian de color con
+      ninguna paleta ni con Personalizar (`kit/estilos/ecovita/paleta-fija.css`; Aurora y Crepúsculo dejaron de teñir las
+      superficies en oscuro). Clásico marino conserva su excepción pedida antes (en oscuro, todo marino).
+- [x] Grupo nuevo **Componentes** (botones principales, ícono de cada módulo, selector y pestaña activos) con dos colores en
+      degradado; **Generar tema** pinta solo barra lateral, barra superior y componentes (ya no el panel).
+- [x] **Fondo del panel**: cambia solo el fondo detrás de las tarjetas; ya no recolorea los títulos ni apaga la corriente.

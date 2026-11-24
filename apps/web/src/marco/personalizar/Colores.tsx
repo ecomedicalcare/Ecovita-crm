@@ -17,7 +17,8 @@ function defectos(): Record<ClaveColorPz, string> {
   return {
     sbBg: card, sbTx: oscuro ? '#cbd5e1' : '#334155', sbItem: 'transparent', sbHover: tinte, sbActivo: v('--eco-acc', '#1a66d6'),
     sbSubTx: oscuro ? '#94a3b8' : '#475569', sbSubBg: 'transparent', sbSubHover: tinte,
-    hdBg: card, hdTx: tx, hdBtn: v('--ck-soft', '#f1f5f9'), hdBorde: linea, bg: fondo, bgTx: tx, bg2: fondo,
+    hdBg: card, hdTx: tx, hdBtn: v('--ck-soft', '#f1f5f9'), hdBorde: linea, bg: fondo, bg2: fondo,
+    acc: v('--eco-g1', '#1a66d6'), acc2: v('--eco-g2', '#0a7f89'),
   };
 }
 interface Props { prefs: Preferencias; cambiar: <K extends keyof Preferencias>(k: K, v: Preferencias[K]) => void }
@@ -42,8 +43,9 @@ export function Colores({ prefs, cambiar }: Props) {
               <CampoSelect etiqueta="Animación al pasar el ratón por el menú" valor={prefs.tam.anim} opciones={TAM_PZ.anim} onCambiar={tam('anim')} />
             </>}
           </div>
+          {g.k === 'cp' && <p className="pz-nota">Pinta solo los botones principales (Guardar, Nuevo…), el ícono de cada módulo y el selector activo, en degradado del primer al segundo color.</p>}
           {g.k === 'bg' && <>
-            <p className="pz-nota">Cuando el fondo del panel sea oscuro, pon el texto del fondo claro (por ejemplo #ffffff) para que se lea bien.</p>
+            <p className="pz-nota">Solo cambia el fondo detrás de las tarjetas: el texto, los contenedores y la corriente de fondo se quedan como están. Elige un tono suave para que se lea bien.</p>
             <Fondo titulo="Imagen de fondo del panel" valor={prefs.fondo} onCambiar={(v) => cambiar('fondo', v)} />
             <Fondo titulo="Imagen de fondo de otras páginas" valor={prefs.fondoOtras} onCambiar={(v) => cambiar('fondoOtras', v)} />
           </>}

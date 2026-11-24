@@ -3,8 +3,9 @@ import { luz } from './estilos';
 
 /**
  * «Generar tema» (como el ejemplo de Carlos): una combinación nueva con criterio de color —monocromático, análogo,
- * complementario, tríada o neutro elegante— a partir de un tono al azar, con la barra lateral clara u oscura y el texto
- * siempre legible (contraste WCAG ≥ 4.5 entre el texto y su fondo).
+ * complementario, tríada o neutro elegante— a partir de un tono al azar: barra lateral (clara u oscura), barra superior y
+ * componentes (botones principales e íconos de módulo). El texto y los contenedores del CRM no cambian; el de las barras
+ * siempre se lee (contraste WCAG ≥ 4.5).
  */
 export const CRITERIOS = { mono: 'Monocromático', analogo: 'Análogo', comp: 'Complementario', triada: 'Tríada', neutro: 'Neutro elegante' } as const;
 export type Criterio = keyof typeof CRITERIOS;
@@ -35,10 +36,11 @@ export function generarTema(criterio?: Criterio, tono?: number): { colores: Part
   const c: Partial<Record<ClaveColorPz, string>> = {
     sbBg, sbTx: textoPara(sbBg, h, s), sbItem: 'transparent', sbHover: rgba(h2, 60, sbOscuro ? 55 : 45, sbOscuro ? 0.22 : 0.1), sbActivo: acento,
     sbSubTx: textoPara(sbOscuro ? hex(h, s, 20) : '#ffffff', h2, s), sbSubBg: sbOscuro ? rgba(h, s, 10, 0.55) : rgba(h, 30, 92, 0.7), sbSubHover: rgba(h2, 60, 50, sbOscuro ? 0.3 : 0.14),
-    // En modo oscuro todo el tema es oscuro; en claro, barra superior y panel claros (o la barra superior oscura si la lateral es clara)
+    // La barra superior acompaña a la lateral; el panel, el texto y los contenedores no se tocan (Carlos, 24-nov-2026)
     hdBg: noche ? hex(h, Math.min(s, 30), 13) : sbOscuro ? hex(h, Math.min(s, 25), 99) : hex(h, Math.min(s, 50), 16), hdBorde: rgba(h, 30, 50, noche ? 0.3 : 0.18),
-    bg: noche ? hex(h, Math.min(s, 30), 8) : hex(h, Math.min(s, 35), 97.5), bg2: noche ? hex(h2, Math.min(s, 25), 9) : hex(h2, Math.min(s, 25), 98),
+    // Componentes: botones principales e íconos de módulo con el degradado del tono y su pareja
+    acc: hex(h, Math.max(s, 60), 46), acc2: hex(h2 === h ? (h + 35) % 360 : h2, Math.max(s, 55), 42),
   };
-  c.hdTx = textoPara(c.hdBg!, h, s); c.hdBtn = noche ? rgba(h, 40, 60, 0.14) : sbOscuro ? rgba(h, 40, 50, 0.1) : rgba(h, 30, 90, 0.12); c.bgTx = textoPara(c.bg!, h, s);
+  c.hdTx = textoPara(c.hdBg!, h, s); c.hdBtn = noche ? rgba(h, 40, 60, 0.14) : sbOscuro ? rgba(h, 40, 50, 0.1) : rgba(h, 30, 90, 0.12);
   return { colores: c, nombre: `${CRITERIOS[cr]} · ${nombreTono(h)}${h2 !== h ? ` + ${nombreTono(h2)}` : ''}`, criterio: cr };
 }

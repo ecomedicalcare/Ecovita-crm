@@ -6,13 +6,16 @@ export const COLORES_PZ = {
   sbBg: 'Color de la barra lateral', sbTx: 'Color de texto de la barra lateral', sbItem: 'Fondo del elemento de menú', sbHover: 'Fondo del elemento de menú al pasar el ratón',
   sbActivo: 'Fondo del elemento de menú activo', sbSubTx: 'Color de texto del submenú', sbSubBg: 'Fondo del submenú', sbSubHover: 'Fondo del submenú al pasar el ratón',
   hdBg: 'Color de la barra superior', hdTx: 'Color de texto de la barra superior', hdBtn: 'Fondo de los botones', hdBorde: 'Borde de la barra superior',
-  bg: 'Color de fondo del panel', bgTx: 'Color del texto del fondo', bg2: 'Color de fondo de otras páginas',
+  bg: 'Color de fondo del panel', bg2: 'Color de fondo de otras páginas',
+  // Componentes (Carlos, 24-nov-2026): solo los botones principales y los íconos de cada módulo; el texto y los contenedores no cambian
+  acc: 'Botones principales e íconos de módulo', acc2: 'Segundo color del degradado',
 } as const;
 export type ClaveColorPz = keyof typeof COLORES_PZ;
-export const GRUPOS_PZ: { k: 'sb' | 'hd' | 'bg'; t: string; claves: ClaveColorPz[] }[] = [
+export const GRUPOS_PZ: { k: 'sb' | 'hd' | 'cp' | 'bg'; t: string; claves: ClaveColorPz[] }[] = [
   { k: 'sb', t: 'Barra lateral', claves: ['sbBg', 'sbTx', 'sbItem', 'sbHover', 'sbActivo', 'sbSubTx', 'sbSubBg', 'sbSubHover'] },
   { k: 'hd', t: 'Barra superior', claves: ['hdBg', 'hdTx', 'hdBtn', 'hdBorde'] },
-  { k: 'bg', t: 'Panel', claves: ['bg', 'bgTx', 'bg2'] },
+  { k: 'cp', t: 'Componentes', claves: ['acc', 'acc2'] },
+  { k: 'bg', t: 'Panel', claves: ['bg', 'bg2'] },
 ];
 export const TAM_PZ = {
   sbTexto: [['13', 'Pequeño (13px)'], ['14', 'Mediano (14px)'], ['15', 'Grande (15px)'], ['16', 'Muy grande (16px)']],

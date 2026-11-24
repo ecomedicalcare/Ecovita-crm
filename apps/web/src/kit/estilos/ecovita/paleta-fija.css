@@ -1,0 +1,11 @@
+/* ══ Lo que una paleta NO cambia (Carlos, 24-nov-2026) ══════════════════════════════════════════════════════════════
+   «Que sea como un CRM»: la paleta y Personalizar pintan solo piezas puntuales (barra lateral, barra superior, botones
+   principales, ícono de cada módulo, selector activo). El texto, los contenedores y la corriente de fondo se quedan
+   siempre con sus colores de siempre, sea cual sea la paleta. (Clásico marino es la excepción pedida antes: en oscuro
+   todo en la familia marina.) Va al final de la cascada para ganar a cada paleta. */
+html[data-shell="v2"][data-pal] {
+    --eco-cur-1: rgba(125, 185, 250, .30); --eco-cur-2: rgba(0, 170, 180, .14); --eco-cur-3: rgba(170, 200, 255, .22); --eco-cur-s: rgba(90, 160, 255, .10);
+}
+html[data-shell="v2"][data-theme="dark"][data-pal] {
+    --eco-cur-1: rgba(60, 130, 240, .14); --eco-cur-2: rgba(0, 170, 180, .09); --eco-cur-3: rgba(90, 140, 220, .09); --eco-cur-s: rgba(90, 160, 255, .07);
+}
