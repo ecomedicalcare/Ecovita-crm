@@ -11,7 +11,7 @@ import './legales.css';
  * mapa de firmas), Modo paciente (con la tableta), PDF firmado, Correo y Bandeja. Las claves dl_* que lee el módulo
  * Médico-legales de Ecognia (medicolegal/opciones.ts). Las plantillas se editan en Documentos médicos › Plantillas.
  */
-function Rango({ s, k, min, max, paso, unidad, etiqueta }: { s: Seccion; k: string; min: number; max: number; paso: number; unidad: string; etiqueta: string }) {
+export function Rango({ s, k, min, max, paso, unidad, etiqueta }: { s: Seccion; k: string; min: number; max: number; paso: number; unidad: string; etiqueta: string }) {
   const v = s.b<number>(k), poner = (n: number) => s.poner(k, Math.max(min, Math.min(max, Math.round(n) || min)));
   return (
     <div className="cfg-dl-rango"><input type="range" min={min} max={max} step={paso} value={v} onChange={(e) => poner(Number(e.target.value))} aria-label={etiqueta} />
