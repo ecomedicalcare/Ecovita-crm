@@ -54,6 +54,12 @@ const PLUGIN_SUAVE = {
 
 let registrado: ChartLike | null = null;
 
+/** Personalizar › Gráficos (crmPrefs.graficos): esquinas, líneas, cuadrícula, animación y leyenda de todas las gráficas. */
+export function prefsGraficos(): { paleta: string; esquinas: string; lineas: string; cuadricula: boolean; animacion: boolean; leyenda: string } {
+  const d = { paleta: 'tema', esquinas: 'redondeadas', lineas: 'suaves', cuadricula: true, animacion: true, leyenda: 'abajo' };
+  try { return { ...d, ...((JSON.parse(localStorage.getItem('crmPrefs') || '{}') as { graficos?: object }).graficos ?? {}) }; } catch { return d; }
+}
+
 export function aplicarTemaChart(Chart: ChartLike): boolean {
   if (!Chart?.defaults) return false;
   try {
@@ -64,13 +70,16 @@ export function aplicarTemaChart(Chart: ChartLike): boolean {
     d.color = c.texto;
     d.borderColor = c.grid;
     // No reemplazar d.animation por un objeto nuevo (Chart.js fallaría con «this._fn is not a function»)
-    if (REDUCIDO) d.animation = false;
+    const g = prefsGraficos();
+    if (REDUCIDO || !g.animacion) d.animation = false;
     else if (d.animation && typeof d.animation === 'object') (d.animation.duration = 700), (d.animation.easing = 'easeOutQuart');
-    d.elements.bar.borderRadius = 8;
+    else d.animation = { duration: 700, easing: 'easeOutQuart' };
+    d.elements.bar.borderRadius = g.esquinas === 'rectas' ? 0 : 8;
     d.elements.bar.borderSkipped = false;
-    d.elements.arc.borderRadius = 6;
+    d.elements.arc.borderRadius = g.esquinas === 'rectas' ? 0 : 6;
     d.elements.arc.borderWidth = 0;
-    d.elements.line.tension = 0.35;
+    d.elements.line.tension = g.lineas === 'rectas' ? 0 : 0.35;
+    if (!g.cuadricula) d.borderColor = 'transparent';
     d.elements.line.borderWidth = 2.5;
     d.elements.point.radius = 0;
     d.elements.point.hoverRadius = 5;
@@ -80,6 +89,8 @@ export function aplicarTemaChart(Chart: ChartLike): boolean {
     Object.assign(t, { backgroundColor: c.ttBg, titleColor: c.ttTitulo, bodyColor: c.ttCuerpo, borderColor: c.ttBorde, borderWidth: 1, cornerRadius: 12, padding: 10, boxPadding: 4, usePointStyle: true });
     d.plugins.legend.labels.usePointStyle = true;
     d.plugins.legend.labels.pointStyle = 'circle';
+    d.plugins.legend.display = g.leyenda !== 'oculta';
+    d.plugins.legend.position = g.leyenda === 'arriba' ? 'top' : 'bottom';
   } catch {
     return false;
   }
@@ -87,6 +98,7 @@ export function aplicarTemaChart(Chart: ChartLike): boolean {
     Chart.register(PLUGIN_SUAVE);
     // Si el usuario cambia de tema, los valores por defecto se actualizan para las gráficas siguientes
     new MutationObserver(() => aplicarTemaChart(Chart)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.addEventListener('crm:preferencias', () => aplicarTemaChart(Chart));
     registrado = Chart;
   }
   return true;

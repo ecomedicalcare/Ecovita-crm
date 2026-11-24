@@ -11,6 +11,7 @@ import { Seccion } from './Seccion';
 import { useFavoritos } from './useFavoritos';
 import { usePildoraIndicador } from './usePildoraIndicador';
 import { VistaPrevia, type Previa } from './VistaPrevia';
+import { useSeccionesMenu } from '../personalizar/menu';
 
 /**
  * <nav class="crm-nav"> del menú: píldora, indicador, Favoritos, secciones, submenús / flyout, teclado
@@ -38,6 +39,7 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
   const barra = useBarra();
   const navRef = useRef<HTMLElement>(null);
   const { favs, alternar: alternarFav } = useFavoritos();
+  const secciones = useSeccionesMenu();
   const [subAbiertos, setSubAbiertos] = useState(() => new Set(subsActivos(pathname)));
   const [grupos, setGrupos] = useState(leerGrupos);
   const [flyout, setFlyout] = useState<DatosFlyout | null>(null);
@@ -162,7 +164,7 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
         </div>
       </div>
 
-      {SECCIONES.map((sec, i) => (
+      {secciones.map((sec, i) => (
         <Seccion
           key={sec.t ?? `s${i}`}
           sec={sec}

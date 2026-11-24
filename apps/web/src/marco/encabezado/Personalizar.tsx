@@ -8,7 +8,7 @@ import { usePreferencias } from './usePreferencias';
  * lateral). Las preferencias se guardan en el usuario (usePreferencias) y se ven en vivo.
  */
 export function Personalizar() {
-  const { prefs, cambiar, restablecer } = usePreferencias();
+  const { prefs, cambiar, restablecer, reemplazar } = usePreferencias();
   const [abierto, setAbierto] = useState(false);
   return (
     <>
@@ -16,7 +16,7 @@ export function Personalizar() {
         aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}>
         <Icono n="palette" />
       </button>
-      <ModalPersonalizar abierto={abierto} onCerrar={() => setAbierto(false)} prefs={prefs} cambiar={cambiar} restablecer={restablecer} />
+      <ModalPersonalizar abierto={abierto} onCerrar={() => setAbierto(false)} prefs={prefs} cambiar={cambiar} restablecer={restablecer} reemplazar={reemplazar} />
     </>
   );
 }
