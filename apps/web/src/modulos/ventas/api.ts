@@ -1,4 +1,4 @@
-import type { ClienteVenta, DocVenta, PaginaVentas, VistaVentas } from '@ecovita/shared';
+import type { ClienteVenta, DocVenta, PaginaVentas, PdfVenta, VistaVentas } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -19,3 +19,21 @@ export const cobrar = (f: Record<string, unknown>) => post<{ mensaje: string; re
 export const anularCobro = (cobro_id: number, motivo: string) => post<{ mensaje: string }>('anular_cobro', { cobro_id, motivo });
 export const anular = (id: number, motivo: string, nota: string) => post<{ mensaje: string }>('anular', { id, motivo, nota });
 export const dinero = (n: number, moneda = 'DOP') => `${moneda === 'DOP' ? 'RD$' : moneda} ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** PDF (fin-4b): abre la factura lista para imprimir o guardar; y los bytes para adjuntarla al correo. */
+export async function abrirPdf(id: number) {
+  const v = window.open('', '_blank');
+  if (!v) { (await import('@/kit')).toast('warn', 'El navegador bloqueó la ventana: permite las ventanas emergentes para ver el PDF.'); return; }
+  v.document.write('<p style="font:14px system-ui;padding:2rem;color:#475569">Preparando el documento…</p>');
+  try {
+    const [{ documentoFactura }, { escribirDoc }, p] = await Promise.all([import('./pdf/hoja'), import('@/lib/ventanaDoc'), api<PdfVenta>(`/api/ventas/pdf?id=${id}`, { cache: 'no-store' })]);
+    escribirDoc(v, documentoFactura(p));
+  } catch (e) { v.close(); (await import('@/kit')).toast('error', e instanceof Error ? e.message : 'No se pudo abrir el documento.'); }
+}
+export async function pdfBase64(id: number) {
+  const [{ documentoFactura }, { htmlABytes, aBase64 }, { PAPEL }, p] = await Promise.all([import('./pdf/hoja'), import('../docmed/pdf/bytes'), import('../docmed/pdf/cuerpo'),
+    api<PdfVenta>(`/api/ventas/pdf?id=${id}`, { cache: 'no-store' })]);
+  const [[an, al]] = PAPEL[p.cfg.formato];
+  return aBase64(await htmlABytes(documentoFactura(p), an, al));
+}
+export const enviar = (f: Record<string, unknown>) => post<{ ok: true; mensaje: string; abrir: string | null }>('enviar', f);

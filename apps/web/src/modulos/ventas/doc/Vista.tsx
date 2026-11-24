@@ -6,16 +6,17 @@ import { useAuth } from '@/auth/AuthContext';
 import * as api from '../api';
 import { ModalAnular } from './ModalAnular';
 import { ModalCobro } from './ModalCobro';
+import { ModalEnviar } from './ModalEnviar';
 import { Resumen } from './Resumen';
 
 /**
  * Vista de un documento emitido: cliente, comprobante, líneas, cobros y lo que se puede hacer según su estado (cobrar,
- * anular un cobro, anular, convertir una cotización, editarla). El PDF y el envío por correo o WhatsApp llegan en fin-4b.
+ * anular un cobro, anular, convertir una cotización, editarla), el PDF y el envío por correo o WhatsApp (fin-4b).
  */
 const fd = (f: string) => new Date(f.length > 10 ? f : `${f}T12:00`).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
 
 export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
-  const { puede } = useAuth(), ir = useNavigate(), [modal, setModal] = useState<'' | 'cobro' | 'anular'>(''), [oc, setOc] = useState(false);
+  const { puede } = useAuth(), ir = useNavigate(), [modal, setModal] = useState<'' | 'cobro' | 'anular' | 'enviar'>(''), [oc, setOc] = useState(false);
   const cot = d.tipo === 'cotizacion', cobrable = !cot && ['emitida', 'parcial', 'vencida'].includes(d.estado), vivos = d.cobros.filter((c) => !c.anulado).length;
   const cerrar = (ok: boolean) => { setModal(''); if (ok) recargar(); };
   const convertir = async () => {
@@ -73,9 +74,12 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
           <Link className="ck-btn ck-btn--ghost" to={`/ventas/${d.id}?editar=1`}><Icono n="pencil" /> Editar</Link></>}
         {d.estado !== 'anulada' && d.estado !== 'aceptada' && puede('puede_anular_facturas') && <Boton variante="danger-ghost" icono="ban" disabled={vivos > 0}
           title={vivos ? 'Anula primero los cobros' : undefined} onClick={() => setModal('anular')}>Anular</Boton>}
-        <p className="ck-hint vt-pdf"><Icono n="file-text" /> El PDF y el envío por correo o WhatsApp llegan en la próxima ronda.</p>
+        {d.estado !== 'borrador' && <div className="vt-dos">
+          <Boton variante="ghost" icono="file-text" onClick={() => void api.abrirPdf(d.id)}>PDF</Boton>
+          {d.estado !== 'anulada' && <Boton variante="ghost" icono="send" onClick={() => setModal('enviar')}>Enviar</Boton>}</div>}
       </Resumen>
       {modal === 'cobro' && <ModalCobro id={d.id} saldo={d.saldo} moneda={d.moneda} onCerrar={cerrar} />}
+      {modal === 'enviar' && <ModalEnviar d={d} onCerrar={cerrar} />}
       {modal === 'anular' && <ModalAnular id={d.id} numero={d.numero} ncf={d.ncf} onCerrar={cerrar} />}
     </div>
   );

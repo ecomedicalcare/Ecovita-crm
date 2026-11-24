@@ -35,11 +35,16 @@ export async function listarVentas(q: Quien, sp: URLSearchParams): Promise<Pagin
 
 export async function leerVenta(q: Quien, id: number): Promise<DocVenta> {
   exigir(q, 'puede_ver_facturas', 'No tienes permiso para ver las facturas.');
-  const d = await uno<Omit<DocVenta, 'lineas' | 'totales' | 'cobros'>>(`SELECT ${FILA}, d.contacto_id::int AS contacto_id, d.paciente_id::int AS paciente_id,
+  return leerDoc(id);
+}
+
+/** Sin revisar permisos: solo para quien ya los revisó (o la validación pública por token). */
+export async function leerDoc(id: number): Promise<DocVenta> {
+  const d = await uno<Omit<DocVenta, 'lineas' | 'totales' | 'cobros' | 'envios'>>(`SELECT ${FILA}, d.contacto_id::int AS contacto_id, d.paciente_id::int AS paciente_id,
       coalesce(d.cliente_correo, '') AS cliente_correo, coalesce(d.cliente_telefono, '') AS cliente_telefono, d.ncf_tipo_id::int AS ncf_tipo_id,
       coalesce((SELECT upper(t.codigo) FROM finanzas.ncf_tipos t WHERE t.id = d.ncf_tipo_id), '') AS ncf_tipo, coalesce(d.notas, '') AS notas, d.emitida_en::text AS emitida_en,
       coalesce(d.motivo_anulacion, '') AS motivo_anulacion, coalesce((SELECT o.numero FROM ventas.documentos o WHERE o.id = d.documento_origen_id), '') AS documento_origen,
-      coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = coalesce(d.emitida_por, d.creado_por)), '') AS por
+      coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = coalesce(d.emitida_por, d.creado_por)), '') AS por, coalesce(d.token, '') AS token
     FROM ventas.documentos d WHERE d.id = :id AND d.deleted_at IS NULL`, { id });
   if (!d) throw err('Ese documento ya no existe.', 404, 'no_encontrado');
   const ls = await sel<{ item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number }>(`SELECT item_id::int AS item_id,
@@ -48,8 +53,11 @@ export async function leerVenta(q: Quien, id: number): Promise<DocVenta> {
   const cobros = await sel<DocVenta['cobros'][number]>(`SELECT c.id::int AS id, c.numero, c.fecha::text AS fecha, c.monto::float AS monto, c.metodo, coalesce(c.referencia, '') AS referencia,
       coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = c.creado_por), '') AS por, c.anulado_en IS NOT NULL AS anulado
     FROM ventas.cobros c WHERE c.documento_id = :id ORDER BY c.fecha`, { id });
+  const envios = await sel<DocVenta['envios'][number]>(`SELECT e.canal, e.destino, e.ok, coalesce(e.detalle, '') AS detalle, e.creado_en::text AS fecha,
+      coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = e.creado_por), '') AS por
+    FROM ventas.envios e WHERE e.documento_id = :id ORDER BY e.creado_en DESC LIMIT 10`, { id });
   const { lineas, totales } = calcularTotales(ls);
-  return { ...d, lineas, totales, cobros };
+  return { ...d, lineas, totales, cobros, envios };
 }
 
 /** Clientes para la factura: contactos (clientes) y pacientes, por nombre, RNC o cédula. */
