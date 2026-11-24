@@ -1,0 +1,93 @@
+/* ══ Paleta «Aurora» (violeta → aguamarina) · pedido de Carlos, 24-nov-2026 ═════════════════════════════
+   La línea gráfica del modal Personalizar llevada a todo el CRM: el degradado del botón «Generar tema»
+   (violeta #7C3AED → aguamarina #14B8A6) es el de los botones principales, los íconos de título, el botón
+   «Nueva cita» del menú y el elemento activo de la barra lateral; el índigo #4F46E5 sirve de puente.
+   Reparto 60-30-10: superficies neutras con un velo lavanda (60), violeta de trabajo en enlaces, pestaña
+   activa y foco (30), aguamarina como nota de cierre del degradado y en las luces de fondo (10).
+   Contraste (claro): #6D28D9 sobre blanco ≈ 7:1 (texto/acento); blanco sobre #6D28D9 ≈ 7:1 y sobre
+   #0D9488 ≈ 3.7:1 (texto en negrita de botón, ≥ 3:1). En oscuro: #A78BFA sobre #17142B ≈ 6.5:1 y
+   #5EEAD4 ≈ 11:1; los botones conservan el degradado profundo para que el texto blanco se lea.
+   ═════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* 1 · Variables de la paleta: claro */
+html[data-shell="v2"][data-pal="aurora"] {
+    --eco-g1: #7c3aed; --eco-g2: #0d9488; --eco-g1h: #8b5cf6; --eco-g2h: #14b8a6;
+    --eco-acc: #6d28d9; --eco-acc2: #0d9488;
+    --eco-tint: rgba(124, 58, 237, .12); --eco-glow: rgba(124, 58, 237, .42);
+    --eco-cur-1: rgba(167, 139, 250, .30); --eco-cur-2: rgba(45, 212, 191, .18); --eco-cur-3: rgba(196, 181, 253, .24);
+    --eco-cur-s: rgba(124, 58, 237, .08); --eco-act-tx: #5b21b6;
+    --eco-grad: linear-gradient(90deg, #6d28d9, #0d9488);
+    --eco-grad-h: linear-gradient(90deg, #7c3aed, #14b8a6);
+    --body-bg: #f6f5fc;
+    --aurora: radial-gradient(900px 460px at 4% -6%, rgba(124, 58, 237, .10), transparent 62%),
+              radial-gradient(760px 420px at 98% 0%, rgba(45, 212, 191, .10), transparent 60%);
+}
+
+/* 2 · Oscuro: toda la superficie en la familia violeta (fondo #0E0C1D, tarjetas #17142B) */
+html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] {
+    --eco-g1: #7c3aed; --eco-g2: #0f9f95; --eco-g1h: #8b5cf6; --eco-g2h: #14b8a6;
+    --eco-acc: #a78bfa; --eco-acc2: #5eead4;
+    --eco-tint: rgba(167, 139, 250, .16); --eco-glow: rgba(139, 92, 246, .45);
+    --eco-cur-1: rgba(139, 92, 246, .14); --eco-cur-2: rgba(45, 212, 191, .09); --eco-cur-3: rgba(99, 102, 241, .10);
+    --eco-cur-s: rgba(167, 139, 250, .07); --eco-act-tx: #ffffff;
+    --eco-grad: linear-gradient(90deg, #6d28d9, #0f8f86);
+    --eco-grad-h: linear-gradient(90deg, #7c3aed, #0d9488);
+    --body-bg: #0e0c1d;
+    --aurora: radial-gradient(900px 460px at 4% -6%, rgba(124, 58, 237, .16), transparent 62%),
+              radial-gradient(760px 420px at 98% 0%, rgba(20, 184, 166, .10), transparent 60%);
+    --dark-card: #17142b; --dark-surface: #1d1936; --dark-hover: #251f42; --dark-border: #2e2850;
+    --header-bg: #17142b; --input-bg: #120f24; --footer-bg: #17142b; --border-color: rgba(167, 139, 250, .14);
+    --ck-bg: #0e0c1d; --ck-card: #17142b; --ck-soft: #120f24; --ck-line: #2e2850; --ck-muted: #b6aed3;
+    --glass-bg: rgba(23, 20, 43, .72); --glass-bg-strong: rgba(23, 20, 43, .84); --glass-border: rgba(167, 139, 250, .12);
+}
+
+/* 3 · Barra lateral y barra superior: elemento activo, pasar el mouse y bordes en violeta */
+html[data-shell="v2"][data-pal="aurora"] :is(.crm-sidebar, .crm-content-header, .eco-footer, .crm-atajos, .crm-navbar) {
+    --sg-hov: rgba(124, 58, 237, .08);
+    --sg-act-1: rgba(124, 58, 237, .18); --sg-act-2: rgba(20, 184, 166, .10);
+    --sg-act-bd: rgba(124, 58, 237, .38); --sg-act-tx: #5b21b6; --sg-live: #0d9488; --sb-acc: #6d28d9;
+    --sg-edge: rgba(124, 58, 237, .12);
+}
+html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] :is(.crm-sidebar, .crm-content-header, .eco-footer, .crm-atajos, .crm-navbar) {
+    --sg-hov: rgba(167, 139, 250, .10);
+    --sg-act-1: rgba(139, 92, 246, .28); --sg-act-2: rgba(45, 212, 191, .12);
+    --sg-act-bd: rgba(167, 139, 250, .45); --sg-act-tx: #ffffff; --sg-live: #5eead4; --sb-acc: #a78bfa;
+    --sg-edge: rgba(167, 139, 250, .14);
+}
+/* En oscuro la barra lateral de vidrio toma la familia violeta (no el gris azulado de las otras paletas) */
+html[data-shell="v2"][data-theme="dark"][data-pal="aurora"]:not([data-side="marino"]) .crm-sidebar {
+    --sg-glass: rgba(23, 20, 43, .94); --sg-glass-2: rgba(17, 14, 33, .96); --sg-bd: rgba(167, 139, 250, .10);
+}
+html[data-shell="v2"][data-pal="aurora"] .crm-sidebar .crm-submenu-item.active { color: var(--sg-act-tx); background: var(--sg-act-1); }
+
+/* 4 · Botones principales con el degradado de «Generar tema» (kit, menú y dashboard) */
+html[data-shell="v2"][data-pal="aurora"] :is(.ck-btn--primary, .crm-sidebar .crm-btn-create, .dash-btn--cta) {
+    color: #fff; background: var(--eco-grad); border-color: transparent;
+    box-shadow: 0 10px 22px -10px var(--eco-glow), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+@media (hover: hover) {
+    html[data-shell="v2"][data-pal="aurora"] :is(.ck-btn--primary, .crm-sidebar .crm-btn-create, .dash-btn--cta):hover {
+        background: var(--eco-grad-h);
+        box-shadow: 0 14px 26px -10px var(--eco-glow), 0 0 0 4px var(--eco-tint), inset 0 1px 0 rgba(255, 255, 255, .28);
+    }
+}
+html[data-shell="v2"][data-pal="aurora"] .ck-btn--primary:focus-visible { outline: 2px solid var(--eco-acc); outline-offset: 2px; }
+
+/* 5 · Íconos: el de cada título y los seleccionados llevan el mismo degradado; los de sección, el violeta */
+html[data-shell="v2"][data-pal="aurora"] :is(.ck-title__ico, .ck-seg__btn.is-active .ck-seg__ico) {
+    background: linear-gradient(135deg, var(--eco-g1), var(--eco-g2));
+    box-shadow: 0 10px 20px -8px var(--eco-glow), inset 0 1px 0 rgba(255, 255, 255, .32);
+}
+html[data-shell="v2"][data-pal="aurora"] .crm-sidebar .crm-nav-item.active .crm-nav-icon { color: var(--sb-acc); }
+
+/* 6 · Piezas que también llevan la línea: indicador de Alternar, botón principal de la ficha, interruptor del tema
+   y el --primary heredado del CRM (enlaces y detalles del marco) */
+html[data-shell="v2"][data-pal="aurora"] { --primary: #6d28d9; }
+html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] { --primary: #8b5cf6; }
+html[data-shell="v2"][data-pal="aurora"] .ck-alt__ind { background: var(--eco-grad); box-shadow: 0 6px 14px -6px var(--eco-glow); }
+html[data-shell="v2"][data-pal="aurora"] .pv-btn--primary,
+html[data-shell="v2"][data-pal="aurora"] .pv-btn--primary:hover { color: #fff; background: var(--eco-grad); box-shadow: 0 8px 16px -8px var(--eco-glow); }
+html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] .theme-toggle {
+    background: linear-gradient(90deg, #5b21b6, #0f766e); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .4), 0 0 10px -2px rgba(139, 92, 246, .6);
+}
+html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] .theme-toggle .theme-knob { color: #ddd6fe; }
