@@ -18,6 +18,7 @@ import { Permisos } from './secciones/Permisos';
 import { Bitacora } from './bitacora/Bitacora';
 import { Notificaciones } from './hub/Notificaciones';
 import { Smtp } from './hub/Smtp';
+import { Comprobantes } from './finanzas/Comprobantes';
 import { Impuestos } from './finanzas/Impuestos';
 import { PerfilTributario } from './finanzas/PerfilTributario';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
@@ -76,6 +77,7 @@ export default function PaginaArea() {
                                       : s.tab === 'smtp' ? <Smtp />
                                         : s.tab === 'perfil_tributario' ? <PerfilTributario />
                                           : s.tab === 'impuestos' ? <Impuestos />
+                                            : s.tab === 'comprobantes' ? <Comprobantes />
                   : <Pendiente s={s} />}
         </div>
       </>}

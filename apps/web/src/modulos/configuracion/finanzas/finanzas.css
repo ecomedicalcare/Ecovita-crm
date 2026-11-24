@@ -23,3 +23,20 @@
 .cfg-imp-filas .ck-rec__sub { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; } .cfg-imp-filas .ck-rec__sub small { font-size: .7rem; color: var(--ck-muted); }
 .cfg-imp-tasa { font-size: 1rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .cfg-fin-obl li { grid-template-columns: 3.6rem minmax(0, 1fr); } .cfg-fin-obl__v { grid-column: 2; text-align: left; } }
+/* Comprobantes (fin-2) */
+.cfg-ncf-filas .ck-fila { --cols: minmax(15rem, 2.3fr) minmax(9rem, 1.2fr) minmax(8rem, .9fr) minmax(7rem, .8fr) minmax(6rem, .6fr) 9.5rem; }
+.cfg-ncf-filas .ck-fila.is-off { opacity: .62; } .cfg-ncf-filas .is-mal { color: #dc2626; }
+.cfg-ncf-filas .ck-rec__sub { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; } .cfg-ncf-filas .ck-rec__sub small { font-size: .7rem; color: var(--ck-muted); }
+.cfg-ncf-serie { flex: none; display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.2rem; padding: 0 .35rem; border-radius: .7rem; font-weight: 800; font-size: .78rem;
+  color: #fff; background: var(--eco-grad, linear-gradient(135deg, var(--ck-acc), var(--ck-acc2, var(--ck-acc)))); }
+.cfg-ncf-barra { display: block; height: 5px; border-radius: 99px; background: var(--ck-soft); overflow: hidden; margin: .25rem 0; max-width: 10rem; }
+.cfg-ncf-barra i { display: block; height: 100%; border-radius: inherit; background: #059669; } .cfg-ncf-barra.is-medio i { background: #d97706; } .cfg-ncf-barra.is-mal i { background: #dc2626; }
+.cfg-ncf-tipos, .cfg-ncf-anul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.cfg-ncf-tipos { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
+.cfg-ncf-tipos li, .cfg-ncf-anul li { display: flex; align-items: center; gap: .7rem; padding: .55rem .7rem; border-radius: .85rem; background: var(--ck-soft); min-width: 0; }
+.cfg-ncf-tipos li:not(.is-on) .cfg-ncf-serie { background: var(--ck-muted); }
+.cfg-ncf-tipos li > span:nth-child(2), .cfg-ncf-anul li > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cfg-ncf-tipos b, .cfg-ncf-anul b { font-size: .8rem; } .cfg-ncf-tipos small, .cfg-ncf-anul small { font-size: .7rem; color: var(--ck-muted); }
+.cfg-ncf-anul em { font-style: normal; font-size: .72rem; color: var(--ck-muted); white-space: nowrap; }
+.cfg-full { grid-column: 1 / -1; }
+.cfg-ncf-anul b.ck-code { align-self: flex-start; width: fit-content; }

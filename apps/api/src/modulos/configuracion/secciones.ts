@@ -15,7 +15,7 @@ import { extraHub } from './hub';
  * configuracion-actions.php (guardar_hc, guardar_notaevolucion…). Las reglas propias de cada sección van en ESPECIAL.
  */
 const TITULO: Record<TabEsquema, string> = { hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales',
-  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones', perfil_tributario: 'Perfil tributario' };
+  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones', perfil_tributario: 'Perfil tributario', comprobantes: 'Comprobantes' };
 const esTab = (t: string): t is TabEsquema => t in ESQUEMAS_CFG;
 
 async function leerValor(k: string, c: CampoCfg): Promise<unknown> {

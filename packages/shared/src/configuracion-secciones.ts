@@ -106,6 +106,12 @@ export const ESQUEMAS_CFG = {
     fis_tiene_empleados: b(true), fis_agente_retencion: b(true), fis_anticipos_isr: b(true), fis_itbis_regimen: x('exento', 12, ['normal', 'exento', 'proporcional']),
     fis_paga_exterior: b(false), fis_actividad: x('', 200),
   },
+  /** Finanzas › Comprobantes (fin-2): tipo de NCF según el cliente, avisos y numeración interna de documentos. */
+  comprobantes: {
+    ncf_tipo_consumidor: x('B02', 4), ncf_tipo_contribuyente: x('B01', 4), ncf_tipo_gobierno: x('B15', 4),
+    ncf_alerta_vence_dias: n(30, 1, 180), ncf_alerta_restantes: n(20, 1, 100000),
+    fact_prefijo_interno: x('FAC', 6), cot_prefijo: x('COT', 6), rec_prefijo: x('REC', 6),
+  },
   especialidades: {
     md_autoperfil: b(true), ficha_medica_mostrar_horarios: b(true), ficha_medica_mostrar_notas: b(true), ficha_medica_mostrar_sello_centro: b(true),
     ficha_medica_mostrar_sello_medico: b(true), ficha_medica_mostrar_firma: b(true), ficha_medica_formato_papel: x('Letter', 6, ['Letter', 'A4']),
