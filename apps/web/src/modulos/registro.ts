@@ -297,4 +297,3 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./kit/PaginaKit'), 'PaginaKit'),
   },
 ];
-

@@ -6,7 +6,7 @@ html[data-lista-raya="on"] .ck-filas .ck-fila:not(.is-cab):nth-of-type(even) { b
    Con «clip» el contenedor ya no es de desplazamiento y el encabezado se fija a la página; solo en pantallas anchas,
    donde la tabla cabe (en celular las filas se apilan y siguen deslizando a lo ancho). */
 @media (min-width: 900px) {
-  html[data-lista-fija="on"] .ck-filas-cont { overflow-x: clip; }
+  html[data-lista-fija="on"] :is(.ck-filas-cont, .ck-lista) { overflow: clip; }
   html[data-lista-fija="on"] .ck-filas .ck-fila.is-cab { position: sticky; top: 4.6rem; z-index: 3; }
 }
 html[data-lista-hover="off"] .ck-filas .ck-fila:not(.is-cab):hover { background: inherit; box-shadow: none; transform: none; }

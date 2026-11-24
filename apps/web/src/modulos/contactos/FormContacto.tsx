@@ -22,7 +22,7 @@ export function FormContacto({ inicial, editable, onCerrar, onGuardado }: { inic
   const guardar = async (forzar = false) => {
     setOcupado(true);
     try { toast('ok', (await api.guardar({ ...f, forzar })).mensaje); onGuardado(); }
-    catch (e) { const x = e as Error & { codigo?: string }; if (x.codigo === 'cedula_dudosa') setDudosa(true); toast('error', x.message); } finally { setOcupado(false); }
+    catch (e) { const x = e as Error & { codigo?: string }; if (x.codigo === 'cedula_dudosa') setDudosa(true); else toast('error', x.message); } finally { setOcupado(false); }
   };
   const campo = (k: keyof F, l: string, ph = '', tipo = 'text') => <label className="ck-field"><span className="ck-lbl">{l}</span>
     <input className="ck-input" type={tipo} value={String(f[k] ?? '')} placeholder={ph} disabled={!editable} onChange={(e) => poner(k, (tipo === 'number' ? Number(e.target.value) : e.target.value) as never)} /></label>;
@@ -40,9 +40,9 @@ export function FormContacto({ inicial, editable, onCerrar, onGuardado }: { inic
         {campo('nombre', f.persona === 'fisica' ? 'Nombre completo *' : 'Razón social *', f.persona === 'fisica' ? 'Ana Pérez' : 'Clínica Ejemplo, SRL')}
         {campo('nombre_comercial', 'Nombre comercial')}
         <label className="ck-field"><span className="ck-lbl">{f.persona === 'fisica' ? 'Cédula o RNC' : 'RNC'}</span>
-          <input className={`ck-input ck-code${f.rnc && !doc.ok ? ' is-mal' : ''}`} value={f.rnc} disabled={!editable} placeholder={f.persona === 'fisica' ? '001-0000000-0' : '1-01-00000-0'}
+          <input className={`ck-input ct-rnc${f.rnc && !doc.ok ? ' ct-rnc--mal' : ''}`} value={f.rnc} disabled={!editable} placeholder={f.persona === 'fisica' ? '001-0000000-0' : '1-01-00000-0'}
             onChange={(e) => { poner('rnc', e.target.value); setDudosa(false); }} onBlur={() => doc.ok && doc.formato && poner('rnc', doc.formato)} />
-          {f.rnc && <small className={`ct-doc${doc.ok ? ' is-ok' : ' is-mal'}`}><Icono n={doc.ok ? 'circle-check' : 'triangle-alert'} />
+          {f.rnc && <small className={`ct-doc ${doc.ok ? 'ct-doc--ok' : 'ct-doc--mal'}`}><Icono n={doc.ok ? 'circle-check' : 'triangle-alert'} />
             {doc.ok ? `${doc.tipo === 'cedula' ? 'Cédula' : 'RNC'} válido` : doc.motivo}</small>}</label>
         {campo('persona_contacto', 'Persona de contacto')}
         {campo('telefono', 'Teléfono', '809-000-0000', 'tel')}

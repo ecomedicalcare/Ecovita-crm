@@ -71,8 +71,8 @@ secretos + build. Debe pasar antes de cada commit.
 > Hub (hub-1…hub-3: SMS, WhatsApp y correo con hasta 3 proveedores y cambio automático al agotarse la cuota, aviso en la
 > campanita), Personalizar en modal (pz-1/pz-2) y la paleta **Aurora** por defecto (pz-3). **Finanzas** arrancó con
 > `docs/plan-finanzas.md` (rondas fin-1 … fin-12): fin-1 Perfil tributario e Impuestos y fin-2 Comprobantes NCF / e-NCF
-> hechas (`docs/modulos/finanzas.md`). Decisiones propuestas a Carlos (sin respuesta, se siguen por defecto): facturas del
-> CRM como históricas, corte cuando él diga, e-CF directo con la DGII. Siguiente: **fin-3 Maestros** (contactos y productos).
+> y fin-3 Contactos hechas (`docs/modulos/finanzas.md`). Decisiones propuestas a Carlos (sin respuesta, se siguen por defecto): facturas del
+> CRM como históricas, corte cuando él diga, e-CF directo con la DGII. Siguiente: **fin-4 Ventas I** (facturas, cobros, Caja y cobrar la cita).
 >
 > **23-nov (3):** config-2 hecha: Mi empresa › Horarios y feriados igual a la pestaña Horarios del CRM (semana en barras con
 > arrastre y pausa, agendamiento con «lo que ve quien agenda», feriados con el año y los oficiales Ley 139-97) y la pantalla de

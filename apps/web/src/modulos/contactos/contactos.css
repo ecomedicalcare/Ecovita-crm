@@ -10,6 +10,6 @@
 .ct-vinc { display: inline-flex; align-items: center; gap: .2rem; font-size: .7rem; color: var(--ck-acc); } .ct-vinc .crm-ico { width: 12px; height: 12px; }
 .ct-form-top { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; margin-bottom: 1rem; }
 .ct-sub { display: flex; align-items: center; gap: .4rem; margin: 1.2rem 0 .6rem; font-size: .86rem; }
-.ct-doc { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; } .ct-doc.is-ok { color: #059669; } .ct-doc.is-mal { color: #d97706; } .ct-doc .crm-ico { width: 13px; height: 13px; }
-.ck-input.is-mal { border-color: #d97706; }
+.ct-doc { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; background: none; } .ct-doc--ok { color: #059669; } .ct-doc--mal { color: #d97706; } .ct-doc .crm-ico { width: 13px; height: 13px; }
+.ct-rnc { font-variant-numeric: tabular-nums; letter-spacing: .02em; } .ct-rnc--mal { border-color: #d97706; box-shadow: 0 0 0 3px color-mix(in srgb, #d97706 15%, transparent); }
 @media (max-width: 760px) { .ct-pulso { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

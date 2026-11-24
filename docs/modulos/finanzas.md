@@ -42,8 +42,24 @@ módulo y la sección de Configuraciones › Finanzas que ese módulo usa.
 - [x] **Toma del número** (`fiscal/ncf.ts › tomarNcf`, la usará Ventas en fin-4): dentro de la transacción de la factura,
       con bloqueo de la secuencia; probada con 5 facturas a la vez (números distintos y en orden).
 
+### fin-3 · Maestros: Contactos y Productos — hecha
+- [x] Página **Contactos** (`/contactos`, menú Finanzas, migración 042): un solo maestro de clientes y proveedores
+      (`finanzas.contactos`, el de Inventario ampliado). Pulso (activos, clientes, proveedores, inactivos), buscador por
+      nombre, RNC, cédula, teléfono o correo, pestañas con su número, lista del kit y paginación; URL `?vista ?q ?p ?id ?nuevo`.
+- [x] **Ficha**: cliente / proveedor / ambos, persona física o jurídica, RNC o cédula **validados por su dígito
+      verificador** en vivo (el RNC inválido no se acepta; la cédula que no cuadra se guarda si se confirma, porque algunas
+      antiguas son así), contacto, comprobante que se le emite, moneda, días y límite de crédito, notas.
+- [x] Sin duplicados: ni el mismo nombre (sin importar mayúsculas ni tildes) ni el mismo RNC / cédula.
+- [x] **Traer empresas** de Salud ocupacional como clientes (enlazadas; si ya existían con el mismo RNC o nombre, solo se
+      enlazan). El paciente se enlaza solo al facturarle (fin-4).
+- [x] Activar / desactivar y eliminar (borrado lógico; no si tiene artículos u órdenes de compra). Todo a la bitácora.
+- [x] Permisos del CRM, sin inventar: ver con «Ver facturas», «Ver existencias» o «Ver contabilidad»; editar con
+      «Facturar», «Crear y editar artículos» o «Registrar movimientos».
+- [x] **Productos** = Ítems (ya migrado): precio e ITBIS con su predeterminado; Ventas los usará en fin-4.
+
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
   8: B0100000001) y no validaba que la serie fuera la del tipo ni que dos rangos de la misma serie se cruzaran: corregido.
+- Encabezado fijo de las listas: también dentro de `.ck-lista` (fin-3) se fija a la página y ya no tapa la primera fila.
 - Arreglo transversal hallado en esta ronda: con «Encabezado fijo» (Personalizar › Página de listado) el título de las
   listas quedaba fijo dentro de su contenedor y tapaba la primera fila; ahora se fija a la página (pantallas anchas).

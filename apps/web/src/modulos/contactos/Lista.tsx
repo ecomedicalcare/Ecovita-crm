@@ -25,8 +25,8 @@ export function ListaContactos({ items, editable, abrir, accion }: Props) {
             <div className="ck-fila__t"><span className="ck-fila__lbl">Contacto</span><b>{c.telefono || c.correo || '—'}</b>{c.telefono && c.correo && <small>{c.correo}</small>}
               {c.persona_contacto && <small>{c.persona_contacto}</small>}</div>
             <div className="ck-fila__t"><span className="ck-fila__lbl">Condiciones</span>
-              <b>{c.tipo_ncf || 'Comprobante por defecto'}{c.dias_credito ? ` · ${c.dias_credito} días` : ' · contado'}</b>
-              <small>{c.limite_credito ? `Límite ${c.moneda} ${nf(c.limite_credito)}` : 'Sin límite de crédito'}{c.articulos || c.ordenes ? ` · ${c.articulos} art. · ${c.ordenes} órdenes` : ''}</small></div>
+              <b>{c.dias_credito ? `${c.dias_credito} días de crédito` : 'Contado'}</b>
+              <small>{c.tipo_ncf ? `NCF ${c.tipo_ncf}` : 'NCF según el cliente'}{c.limite_credito ? ` · límite ${c.moneda} ${nf(c.limite_credito)}` : ''}{c.articulos || c.ordenes ? ` · ${c.articulos} art. · ${c.ordenes} órd.` : ''}</small></div>
             <div className="ck-fila__acts">
               <BotonIcono icono={editable ? 'pencil' : 'eye'} etiqueta={editable ? 'Editar' : 'Ver'} onClick={() => abrir(c)} />
               {editable && <BotonIcono icono={c.activo ? 'archive' : 'rotate-ccw'} etiqueta={c.activo ? 'Desactivar' : 'Activar'} onClick={() => accion(c, c.activo ? 'desactivar' : 'activar')} />}

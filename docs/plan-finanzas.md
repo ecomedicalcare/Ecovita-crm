@@ -70,7 +70,7 @@ Así, la tarjeta «Finanzas» de Configuraciones (hoy «en espera») se va llena
   vencimiento (en la campanita, como los proveedores sin cuota), **Anular NCF** (registro para el 608).
 - Toma del número **en una transacción** (el CRM podía repetir un NCF con dos cajeros a la vez: se corrige).
 
-### fin-3 · Maestros
+### fin-3 · Maestros — hecha (24-nov-2026)
 - **Contactos** únicos (clientes y proveedores; un paciente o una empresa pueden ser cliente sin duplicarlos): RNC o
   cédula validados, tipo de comprobante por defecto, términos de pago, límite de crédito.
 - **Productos** = Ítems (ya migrado) con su impuesto, cuenta de ingreso y precio por ARS más adelante.
