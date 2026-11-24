@@ -13,6 +13,7 @@ import { HistoriaClinica } from './secciones/HistoriaClinica';
 import { Inventario } from './secciones/Inventario';
 import { Medicos } from './secciones/Medicos';
 import { Pacs } from './secciones/Pacs';
+import { Seguridad } from './secciones/Seguridad';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
 import './configuracion.css';
@@ -62,6 +63,7 @@ export default function PaginaArea() {
                         : s.tab === 'pacs' ? <Pacs />
                           : s.tab === 'inventario' ? <Inventario />
                             : s.tab === 'especialidades' ? <Medicos />
+                              : s.tab === 'seguridad' ? <Seguridad />
                   : <Pendiente s={s} />}
         </div>
       </>}

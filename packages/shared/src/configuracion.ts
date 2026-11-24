@@ -54,7 +54,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('especialidades', 'especialidades', 'Médicos y especialidades', 'stethoscope', '#d97706', 'Catálogo de especialidades y ficha del médico', { migrada: true }),
   ] },
   { clave: 'seguridad', k: 'cfg_seguridad', titulo: 'Seguridad y accesos', icono: 'shield-half', color: '#dc2626', desc: 'Monitor, reglas de acceso y permisos por rol', secciones: [
-    S('seguridad', 'seguridad', 'Seguridad', 'shield-half', '#dc2626', 'Monitor en vivo y reglas de acceso para toda la organización'),
+    S('seguridad', 'seguridad', 'Seguridad', 'shield-half', '#dc2626', 'Monitor en vivo y reglas de acceso para toda la organización', { migrada: true }),
     S('permisos', 'permisos', 'Permisos', 'shield-check', '#4f46e5', 'Resumen de los permisos por defecto de cada rol'),
   ] },
   { clave: 'finanzas', k: 'cfg_finanzas', titulo: 'Finanzas', icono: 'calculator', color: '#059669', desc: 'Facturación, cuentas por cobrar y por pagar, contabilidad, e-CF y ARS',

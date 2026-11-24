@@ -1,0 +1,38 @@
+/* Seguridad (cfg-seg del CRM, RONDA 12): monitor, KPIs, gráfica de 14 días, listas y reglas en dos columnas. */
+.cfg-seg-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+.cfg-seg-kpi { display: flex; gap: .7rem; align-items: center; padding: .8rem .9rem; border-radius: 1rem; background: color-mix(in srgb, var(--k) 9%, var(--ck-card)); border: 1px solid color-mix(in srgb, var(--k) 22%, var(--ck-line)); }
+.cfg-seg-kpi > .crm-ico { flex: none; width: 1.5rem; height: 1.5rem; color: var(--k); }
+.cfg-seg-kpi div { display: flex; flex-direction: column; min-width: 0; } .cfg-seg-kpi b { font-size: 1.5rem; line-height: 1.1; color: var(--k); }
+.cfg-seg-kpi span { font-size: .78rem; font-weight: 700; } .cfg-seg-kpi small { font-size: .7rem; color: var(--ck-muted); }
+.cfg-seg-alerta { display: flex; gap: .6rem; align-items: flex-start; margin: .8rem 0 0; padding: .7rem .9rem; border-radius: .8rem; font-size: .8rem;
+  background: color-mix(in srgb, #d97706 12%, var(--ck-card)); border: 1px solid color-mix(in srgb, #d97706 35%, var(--ck-line)); } .cfg-seg-alerta .crm-ico { flex: none; color: #d97706; margin-top: 2px; }
+.cfg-seg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin-top: .9rem; }
+.cfg-seg-box { min-width: 0; padding: .8rem .9rem; border-radius: 1rem; background: var(--ck-soft); }
+.cfg-seg-box h4 { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0 0 .6rem; font-size: .8rem; } .cfg-seg-box h4 small { font-weight: 500; color: var(--ck-muted); }
+.cfg-seg-box h4 small i { display: inline-block; width: .6rem; height: .6rem; border-radius: 2px; margin: 0 .2rem 0 .5rem; }
+.cfg-seg-box--chart { grid-column: span 3; } .cfg-seg-box--wide { grid-column: span 3; }
+.cfg-seg-chart { display: flex; align-items: flex-end; gap: .35rem; height: 7.5rem; }
+.cfg-seg-chart > span { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+.cfg-seg-chart__b { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.cfg-seg-chart__b i { width: 42%; min-height: 2px; border-radius: 3px 3px 0 0; animation: cfgSegBar .6s var(--ck-ease, ease) both; transform-origin: bottom; }
+.is-ok { background: #10b981; } .is-mal { background: #e11d48; }
+.cfg-seg-chart small { font-size: .62rem; color: var(--ck-muted); }
+@keyframes cfgSegBar { from { transform: scaleY(0); } }
+.cfg-seg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.cfg-seg-list.is-scroll { max-height: 15rem; overflow: auto; scrollbar-width: none; }
+.cfg-seg-list li { display: flex; align-items: center; gap: .6rem; padding: .45rem .55rem; border-radius: .7rem; background: var(--ck-card); }
+.cfg-seg-list li > span:not(.cfg-seg-ico):not(.cfg-seg-acts):not(.ck-tag) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cfg-seg-list b { font-size: .8rem; display: inline-flex; flex-wrap: wrap; gap: .3rem; align-items: center; } .cfg-seg-list small { font-size: .7rem; color: var(--ck-muted); overflow-wrap: anywhere; }
+.cfg-seg-list .cfg-seg-vacio { justify-content: center; color: var(--ck-muted); font-size: .78rem; background: transparent; }
+.cfg-seg-ico { flex: none; width: 2rem; height: 2rem; border-radius: .6rem; display: grid; place-items: center; color: #2563eb; background: color-mix(in srgb, #2563eb 12%, var(--ck-card)); }
+.cfg-seg-acts { display: flex; gap: .2rem; }
+.cfg-seg-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.cfg-seg-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.cfg-seg-campos { display: grid; gap: .9rem; }
+.cfg-seg-link { display: inline-flex; align-items: center; gap: .4rem; margin-top: .9rem; font-weight: 700; font-size: .82rem; color: var(--cfg-tc); text-decoration: none; }
+.cfg-seg-2fa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cfg-seg-pwd { display: flex; gap: .5rem; align-items: flex-start; margin: .8rem 0 0; font-size: .78rem; color: var(--ck-muted); } .cfg-seg-pwd .crm-ico { flex: none; color: #d97706; margin-top: 2px; }
+.cfg-seg-pwd span { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; } .cfg-seg-pwd .ck-chip { font-size: .7rem; }
+@media (max-width: 1100px) { .cfg-seg-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cfg-seg-grid { grid-template-columns: 1fr; } .cfg-seg-box--chart, .cfg-seg-box--wide { grid-column: auto; } }
+@media (max-width: 900px) { .cfg-seg-cols { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .cfg-seg-kpis, .cfg-seg-2fa { grid-template-columns: 1fr; } }

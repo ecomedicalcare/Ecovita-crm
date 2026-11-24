@@ -14,7 +14,7 @@ import { ESPECIAL_SERVICIOS, extraInv, extraPacs } from './servicios';
  * configuracion-actions.php (guardar_hc, guardar_notaevolucion…). Las reglas propias de cada sección van en ESPECIAL.
  */
 const TITULO: Record<TabEsquema, string> = { hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales',
-  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades' };
+  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad' };
 const esTab = (t: string): t is TabEsquema => t in ESQUEMAS_CFG;
 
 async function leerValor(k: string, c: CampoCfg): Promise<unknown> {
@@ -148,6 +148,9 @@ export async function guardarSeccion(q: Quien, i: Record<string, unknown>, p: Pe
     if (on && !tienePermiso(q.claims.permisos, q.claims.rol, 'puede_eliminar_pacs' as PermisoPedido)) throw err('Para activar la retención automática necesitas también el permiso de eliminar estudios PACS.');
     if (on) filas.push({ clave: 'pacs_purga_responsable', valor: String(q.uid), tipo: 'int' });
   }
+  // Compatibilidad con la clave anterior (guardar_seguridad del CRM)
+  const dosFa = filas.find((f) => f.clave === 'seg_2fa_obligatorio');
+  if (tab === 'seguridad' && dosFa) filas.push({ clave: 'require_2fa_superadmin', valor: dosFa.valor === 'ninguno' ? '0' : '1', tipo: 'bool' });
   const n = await ponerCfg(q, tab, filas, `${TITULO[tab]}: ${filas.length} ajuste(s)`, p);
   return { mensaje: n ? `Configuración de ${TITULO[tab]} guardada.` : 'No había cambios que guardar.' };
 }

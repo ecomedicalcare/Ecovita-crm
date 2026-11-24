@@ -58,3 +58,9 @@ export const pruebaTurnos = () => post<{ msg: string }>('prueba_turnos', {});
 export const claveSeccion = (tab: string) => `/api/configuracion/seccion?tab=${tab}`;
 export const seccion = (tab: string) => api<DatosSeccionCfg>(claveSeccion(tab), { cache: 'no-store' });
 export const guardarSeccion = (tab: string, ajustes: Record<string, unknown>) => post<{ mensaje: string }>('guardar_seccion', { tab, ajustes });
+
+/** Seguridad y accesos (solo superadministrador): monitor en vivo y sus acciones (seguridad-monitor.php). */
+export const CLAVE_MONITOR = '/api/configuracion/monitor_seguridad';
+export const monitorSeg = () => api<import('@ecovita/shared').MonitorSeg>(CLAVE_MONITOR, { cache: 'no-store' });
+export const accionSeg = (accion: 'desbloquear' | 'cerrar_sesion' | 'cerrar_sesiones_usuario', id: number | string) =>
+  api<{ success: boolean; mensaje?: string; error?: string }>('/api/configuracion/accion_seguridad', { method: 'POST', body: JSON.stringify({ accion, id }) });
