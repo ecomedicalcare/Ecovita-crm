@@ -5,6 +5,7 @@ import { Tarjeta } from '../empresa/piezas';
 import type { Seccion } from '../secciones/useSeccion';
 import { Campo, Plantilla } from './Campos';
 import { Probar } from './Probar';
+import { Proveedores } from './Proveedores';
 
 /**
  * SMS (Twilio) = tarjeta «SMS (Twilio)» de la pestaña Notificaciones del CRM: Account SID, Auth Token (ahora secreto:
@@ -17,7 +18,7 @@ export function Sms({ s }: { s: Seccion }) {
   const [est, setEst] = useState<keyof typeof SMS_DEF>('confirmada');
   const [k, def] = SMS_DEF[est];
   return (
-    <Tarjeta id="cfgNtSms" icono="smartphone" tinte="teal" titulo="SMS (Twilio)" desc="Credenciales de tu cuenta Twilio y el texto de cada mensaje por estado">
+    <Tarjeta id="cfgNtSms" icono="smartphone" tinte="teal" titulo="SMS" desc="Proveedor principal (Twilio), el texto de cada mensaje por estado y hasta dos proveedores más de respaldo">
       <div className="cfg-hub-grid">
         <Campo s={s} k="twilio_account_sid" l="Account SID *" ph="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
         <Campo s={s} k="twilio_auth_token" l="Auth Token *" secreto />
@@ -29,6 +30,7 @@ export function Sms({ s }: { s: Seccion }) {
           ej={{ nombre: EJEMPLO_AVISO.nombre, fecha: '01/12/2026', hora: '9:30 AM', estudio: EJEMPLO_AVISO.estudio }} />
         <small className="cfg-hint">Los SMS se cobran por bloques de unos 160 caracteres: procura ser breve.</small>
       </div>
+      <Proveedores s={s} canal="sms" />
       <Probar canal="sms" pide="telefono" aviso="Usa lo guardado: guarda primero si cambiaste las credenciales." />
     </Tarjeta>
   );

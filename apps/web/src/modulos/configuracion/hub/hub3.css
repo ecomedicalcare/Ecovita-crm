@@ -1,0 +1,26 @@
+/* Communication Hub · hub-3: proveedores por canal con cambio automático. */
+.cfg-provs { margin: 1.1rem 0 .6rem; padding-top: 1rem; border-top: 1px solid var(--ck-line); display: flex; flex-direction: column; gap: .7rem; }
+.cfg-provs__cab { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; }
+.cfg-provs__cab > span { display: grid; grid-template-columns: auto 1fr; column-gap: .45rem; align-items: center; }
+.cfg-provs__cab > span .crm-ico { color: var(--ck-acc); } .cfg-provs__cab > span b { font-size: .9rem; } .cfg-provs__cab > span small { grid-column: 2; font-size: .72rem; color: var(--ck-muted); }
+.cfg-provs__auto { display: inline-flex; align-items: center; gap: .6rem; padding: .45rem .75rem; border-radius: .9rem; background: var(--ck-soft); cursor: pointer; }
+.cfg-provs__auto span { display: flex; flex-direction: column; } .cfg-provs__auto b { font-size: .8rem; } .cfg-provs__auto small { font-size: .68rem; color: var(--ck-muted); }
+.cfg-provs__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.cfg-prov { border: 1px solid var(--ck-line); border-radius: 1rem; background: var(--ck-card); padding: .55rem .7rem; transition: border-color .2s, opacity .2s, box-shadow .2s; }
+.cfg-prov.is-off { opacity: .72; } .cfg-prov.is-agotado { border-color: color-mix(in srgb, #dc2626 40%, var(--ck-line)); box-shadow: 0 0 0 3px color-mix(in srgb, #dc2626 8%, transparent); }
+.cfg-prov__fila { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.cfg-prov__n { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .8rem; color: #fff; background: var(--eco-grad, linear-gradient(135deg, var(--ck-acc), var(--ck-acc2, var(--ck-acc)))); }
+.cfg-prov.is-off .cfg-prov__n { background: var(--ck-muted); }
+.cfg-prov__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; border: 0; padding: .2rem 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cfg-prov__t b { font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cfg-prov__t small { font-size: .7rem; color: var(--ck-muted); }
+.cfg-prov__barra { display: block; height: 5px; max-width: 18rem; border-radius: 99px; background: var(--ck-soft); overflow: hidden; margin-top: .2rem; }
+.cfg-prov__barra i { display: block; height: 100%; border-radius: inherit; background: #059669; transition: width .4s var(--ck-ease, ease); }
+.cfg-prov__barra.is-medio i { background: #d97706; } .cfg-prov__barra.is-mal i { background: #dc2626; }
+.cfg-prov__acts { flex: none; display: inline-flex; gap: .15rem; } .cfg-prov > .cfg-hub-res { margin-top: .45rem; }
+.cfg-prov__cuerpo { display: flex; flex-direction: column; gap: .8rem; padding: .8rem .2rem .3rem; margin-top: .5rem; border-top: 1px dashed var(--ck-line); animation: cfgMfIn .25s var(--ck-ease, ease) both; }
+.cfg-prov__on { display: inline-flex; align-items: center; gap: .55rem; font-size: .82rem; font-weight: 700; }
+@media (max-width: 640px) {
+  .cfg-prov__fila { flex-wrap: wrap; } .cfg-prov__t { flex-basis: calc(100% - 2.6rem); } .cfg-prov__fila > .ck-tag { margin-left: 2.5rem; } .cfg-prov__acts { margin-left: auto; }
+  .cfg-provs__auto { width: 100%; }
+}
+.cfg-prov__cuerpo .ck-field > .ck-alt { align-self: flex-start; }

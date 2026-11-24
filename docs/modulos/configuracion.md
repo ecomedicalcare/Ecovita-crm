@@ -160,6 +160,22 @@
 - [x] Corregido respecto al CRM: el Auth Token de Twilio y el token de WhatsApp viajaban visibles en el formulario; ahora son
       secretos como la contraseña SMTP (nunca salen a la pantalla ni a la bitácora).
 
+### hub-3 · Varios proveedores por canal con cambio automático (pedido de Carlos, 24-nov-2026) — hecha
+- [x] Hasta **3 proveedores** por canal, en el orden elegido (subir / bajar): **SMS** Twilio, Vonage (Nexmo) o Infobip;
+      **WhatsApp** Wati, Meta (WhatsApp Cloud API) o Twilio WhatsApp; **Correo** el SMTP principal + correo 2 y 3 (cualquier
+      proveedor SMTP, con atajos: Brevo, Gmail, Outlook, Zoho, SendGrid, Mailgun, Amazon SES). La ranura 1 es la de siempre.
+- [x] **Cambio automático** (interruptor por canal): si un proveedor se queda sin cuota, el siguiente envía solo. Se detecta por
+      su **límite propio** (al día o al mes; p. ej. Brevo gratis = 300 al día) o porque **el proveedor lo avisa** (saldo, límite,
+      demasiados envíos: códigos de Twilio, Vonage, Infobip, Meta y respuestas SMTP). Un error de credenciales o conexión prueba
+      con el siguiente sin marcarlo; un destino malo (número sin WhatsApp, correo inexistente) no se reintenta con otros.
+- [x] El agotado se salta hasta medianoche (o fin de mes si su límite es mensual) y se puede **«Reactivar ya»** a mano.
+- [x] **Aviso**: en la **campanita** (Sistema; naranja si otro sigue enviando, rojo si ya no hay otro) y un **mensaje emergente**
+      una vez, con «Ver proveedores». Solo lo ve quien configura las notificaciones.
+- [x] Cada ranura muestra su uso de hoy / del mes con barra frente a su límite y su estado (Listo, Faltan datos, Apagado, Sin
+      cuota); «Probar este proveedor» envía solo por ese. El panel de envíos dice por qué proveedor salió cada mensaje.
+- [x] Todo lo que envía el sistema pasa por aquí: avisos de la Agenda, recordatorios, resumen diario, documentos por WhatsApp
+      y SMS, correos de seguridad y de documentos (`modulos/comunicacion/`). Migración `039-proveedores-comunicacion.sql`.
+
 ## Corregido / mejorado respecto al CRM
 - Las imágenes se suben a la carpeta privada (`configuracion/logos`, `configuracion/firmas`) y viajan incrustadas: la
   firma del director y el sello ya no tienen dirección pública (antes `uploads/firmas/…` se podía bajar sin sesión).

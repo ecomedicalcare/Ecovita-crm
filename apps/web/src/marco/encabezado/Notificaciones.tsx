@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import type { ContadoresMenu } from '@ecovita/shared';
+import type { AvisoCuota, ContadoresMenu } from '@ecovita/shared';
 import { Icono, PestanasGoo, useMecer } from '@/kit';
 import { rutaDeClave } from '../catalogo';
+import { rutaCuota, subCuota, textoCuota, useAvisosCuota } from './avisosCuota';
 
 /**
  * Campanita del header = header-crm.php › NOTIFICACIONES: avisos armados con los contadores del menú (citas de hoy,
@@ -29,9 +30,11 @@ interface Notif {
 const ruta = rutaDeClave;
 const s = (x: number, uno: string, varios: string) => (x === 1 ? uno : varios);
 
-function generar(C: ContadoresMenu | null): Notif[] {
+function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = []): Notif[] {
   const n: Notif[] = [];
   const ahora = Date.now();
+  // hub-3: proveedores sin cuota, primero (rojo si ya no hay otro que envíe)
+  for (const a of cuota) n.push({ id: `cuota_${a.id}`, tipo: 'sistema', icono: 'gauge', tono: a.siguiente ? 'warn' : 'danger', texto: <><strong>{textoCuota(a)}</strong></>, sub: subCuota(a), ruta: rutaCuota(a), ts: new Date(a.desde).getTime() });
   const c = C ?? ({} as Partial<ContadoresMenu>);
   const v = (k: keyof ContadoresMenu) => Number(c[k] ?? 0);
   const b = (x: number, uno: string, varios: string) => <strong>{`${x} ${s(x, uno, varios)}`}</strong>;
@@ -85,7 +88,7 @@ const PESTANAS = [
   { valor: 'sistema', etiqueta: 'Sistema' },
 ];
 
-export function Notificaciones({ contadores, verLogs }: { contadores: ContadoresMenu | null; verLogs: boolean }) {
+export function Notificaciones({ contadores, verLogs, cuota }: { contadores: ContadoresMenu | null; verLogs: boolean; cuota?: AvisoCuota[] }) {
   const [abierto, setAbierto] = useState(false);
   const [tab, setTab] = useState('todas');
   const [leidas, setLeidas] = useState(leerLeidas);
@@ -93,7 +96,8 @@ export function Notificaciones({ contadores, verLogs }: { contadores: Contadores
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const navegar = useNavigate();
-  const todas = generar(contadores).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
+  useAvisosCuota(cuota, navegar);
+  const todas = generar(contadores, cuota).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
   const noLeidas = todas.filter((x) => !x.leida).length;
   const mece = useMecer(noLeidas);
   const filtradas = tab === 'todas' ? todas : todas.filter((x) => x.tipo === tab);

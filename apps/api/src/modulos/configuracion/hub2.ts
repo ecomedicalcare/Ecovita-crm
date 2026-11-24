@@ -22,7 +22,7 @@ export async function enviosHub(q: Quien, sp: URLSearchParams): Promise<EnviosHu
     count(*) FILTER (WHERE ${malo})::int AS fallidos FROM sistema.notificaciones_log l WHERE ${mes} ${filtro}`, { canal });
   const filas = await sel<EnviosHub['filas'][number]>(`SELECT l.id::int AS id, to_char(l.fecha_envio AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS fecha,
       lower(coalesce(l.canal, '')) AS canal, coalesce(l.tipo, '') AS tipo, coalesce(l.telefono, '') AS telefono, coalesce(l.estado, '') AS estado,
-      left(coalesce(l.mensaje_enviado, ''), 400) AS mensaje, left(coalesce(l.error_detalle, ''), 300) AS error, coalesce(c.nombre, '') AS paciente
+      left(coalesce(l.mensaje_enviado, ''), 400) AS mensaje, left(coalesce(l.error_detalle, ''), 300) AS error, coalesce(c.nombre, '') AS paciente, coalesce(l.proveedor, '') AS proveedor
     FROM sistema.notificaciones_log l LEFT JOIN agenda.citas c ON c.id = l.cita_id
     WHERE l.deleted_at IS NULL ${filtro} ORDER BY l.fecha_envio DESC NULLS LAST, l.id DESC LIMIT 40`, { canal }).catch(() => []);
   const empresas = await sel<EnviosHub['empresas'][number]>(`SELECT to_char(e.creado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS fecha,

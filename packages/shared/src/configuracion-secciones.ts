@@ -1,6 +1,7 @@
 import { OBS_DEFECTO_EVAL, TEXTOS_EVAL } from './evaluacion-campos.js';
 import { AREAS_INV0, UNIDADES_INV0 } from './inventario.js';
 import { MOMENTOS } from './configuracion-hub.js';
+import { TIPOS_PROV, k2, type CanalProv } from './comunicacion-proveedores.js';
 
 /**
  * Ajustes «sencillos» de las secciones de Configuraciones (clave/valor de configuracion_clinica), descritos una vez:
@@ -21,6 +22,17 @@ export const CERT_LEGAL = 'El presente certificado ha sido expedido de acuerdo c
 const b = (d: boolean): CampoCfg => ({ t: 'bool', d });
 const n = (d: number, min: number, max: number, ops?: readonly number[]): CampoCfg => ({ t: 'int', d, min, max, ops });
 const x = (d: string, max: number, ops?: readonly string[], vacioDef = false): CampoCfg => ({ t: 'txt', d, max, ops, vacioDef });
+/** hub-3: respaldo automático, orden, límite de la ranura 1 y los campos de las ranuras 2 y 3 de un canal. */
+function provCampos(c: CanalProv): Record<string, CampoCfg> {
+  const p = c === 'whatsapp' ? 'wa' : c, tipos = TIPOS_PROV[c].map((t) => t.k);
+  const r: Record<string, CampoCfg> = { [`${p}_respaldo`]: b(true), [`${p}_orden`]: x('1,2,3', 10, ['1,2,3', '1,3,2', '2,1,3', '2,3,1', '3,1,2', '3,2,1']),
+    [`${p}1_limite`]: n(0, 0, 10_000_000), [`${p}1_periodo`]: x('dia', 3, ['dia', 'mes']) };
+  for (const m of [2, 3]) Object.assign(r, {
+    [k2(c, m, 'activo')]: b(false), [k2(c, m, 'tipo')]: x(tipos[0]!, 20, tipos), [k2(c, m, 'nombre')]: x('', 60), [k2(c, m, 'cuenta')]: x('', 255), [k2(c, m, 'clave')]: x('', 500),
+    [k2(c, m, 'origen')]: x('', 255), [k2(c, m, 'host')]: x('', 255), [k2(c, m, 'puerto')]: n(587, 1, 65535), [k2(c, m, 'cifrado')]: x('tls', 4, ['tls', 'ssl', 'none']),
+    [k2(c, m, 'plantilla')]: x('', 100), [k2(c, m, 'limite')]: n(0, 0, 10_000_000), [k2(c, m, 'periodo')]: x('dia', 3, ['dia', 'mes']) });
+  return r;
+}
 
 export const ESQUEMAS_CFG = {
   hc: {
@@ -71,6 +83,7 @@ export const ESQUEMAS_CFG = {
   smtp: {
     smtp_host: x('', 255), smtp_port: n(587, 25, 65535), smtp_encryption: x('tls', 4, ['tls', 'ssl', 'none']), smtp_username: x('', 255), smtp_password: x('', 255),
     smtp_from_email: x('', 255), smtp_from_name: x('', 120), smtp_admin_email: x('', 255), brevo_api_key: x('', 200),
+    ...provCampos('correo'),
   },
   notificaciones: {
     send_patient_email: b(true), send_admin_email: b(true), send_whatsapp: b(false), send_sms: b(false),
@@ -85,6 +98,7 @@ export const ESQUEMAS_CFG = {
     whatsapp_phone_number_id: x('', 60), whatsapp_api_token: x('', 500), whatsapp_template_name: x('', 100), whatsapp_template_message: x('', 1000),
     admin_digest_enabled: b(false), admin_digest_hora: x('07:00', 5), admin_digest_email: b(true), admin_digest_whatsapp: b(false), admin_digest_sms: b(false),
     admin_digest_email_subject: x('', 200), admin_digest_email_template: x('', 4000), admin_digest_texto_template: x('', 1000),
+    ...provCampos('sms'), ...provCampos('whatsapp'),
   },
   especialidades: {
     md_autoperfil: b(true), ficha_medica_mostrar_horarios: b(true), ficha_medica_mostrar_notas: b(true), ficha_medica_mostrar_sello_centro: b(true),

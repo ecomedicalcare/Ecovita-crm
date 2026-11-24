@@ -1,4 +1,6 @@
-import type { DatosMarco } from '@ecovita/shared';
+import type { AccessClaims, DatosMarco } from '@ecovita/shared';
+import { avisosCuota } from '../comunicacion/cupo';
+import { cfgPuede } from '../configuracion/comun';
 import { uno } from '@/lib/pg';
 import { datosClinica } from './clinica';
 import { contadoresMenu } from './contadores';
@@ -19,7 +21,9 @@ async function fotoDe(usuarioId: number): Promise<string> {
 }
 
 /** Todo lo que necesita el marco (barra lateral) en una sola llamada. */
-export async function datosMarco(usuarioId: number): Promise<DatosMarco> {
-  const [clinica, pie, contadores, foto] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId), fotoDe(usuarioId)]);
-  return { clinica, pie, contadores, foto };
+export async function datosMarco(usuarioId: number, claims?: AccessClaims): Promise<DatosMarco> {
+  // hub-3: quien configura las notificaciones ve en la campanita los proveedores que se quedaron sin cuota
+  const veCuota = !!claims && cfgPuede({ uid: usuarioId, claims }, 'notificaciones');
+  const [clinica, pie, contadores, foto, avisos] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId), fotoDe(usuarioId), veCuota ? avisosCuota() : Promise.resolve([])]);
+  return { clinica, pie, contadores, foto, avisosCuota: avisos };
 }

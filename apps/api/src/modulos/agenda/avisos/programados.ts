@@ -49,7 +49,7 @@ export async function correrRecordatorios(): Promise<{ ok: boolean; enviados: nu
       else if (d.canal === 'sms' && c.telefono) {
         const m = `${d.etiqueta ? `${d.etiqueta}: ` : 'Recordatorio: '}cita para ${c.estudio} el ${fechaCorta(c.fecha)} ${horaCorta(c.fecha)}. — ECOMEDICC`;
         const r = await sms(c.telefono, m); ok = r.ok;
-        await registrar(c.id, 'recordatorio', 'sms', { telefono: c.telefono, mensaje: m, ok: r.ok, error: r.error });
+        await registrar(c.id, 'recordatorio', 'sms', { telefono: c.telefono, mensaje: m, ok: r.ok, error: r.error, proveedor: r.proveedor });
       }
       if (!ok) { errores++; continue; }
       enviados++;

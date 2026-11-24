@@ -1,4 +1,5 @@
 import { SECCIONES_HUB, type AreaCfg } from './configuracion.js';
+import { SECRETOS_PROV } from './comunicacion-proveedores.js';
 
 /**
  * Communication Hub › Configuración (Notificaciones y Correo SMTP del CRM, docs/plan-configuracion.md). Las mismas claves
@@ -11,7 +12,7 @@ export const AREA_HUB: AreaCfg = {
 };
 
 /** Claves secretas: nunca se envían a la pantalla ni quedan en la bitácora; vacío al guardar = se conserva la actual. */
-export const CFG_SECRETOS = ['smtp_password', 'twilio_auth_token', 'whatsapp_api_token', 'brevo_api_key'] as const;
+export const CFG_SECRETOS = ['smtp_password', 'twilio_auth_token', 'whatsapp_api_token', 'brevo_api_key', ...SECRETOS_PROV] as const;
 export const esSecreto = (k: string) => (CFG_SECRETOS as readonly string[]).includes(k);
 
 /** Momentos del viaje del paciente: interruptor, plantilla de correo y lo que dice cada uno. Los 4 últimos son nuevos. */
@@ -61,7 +62,7 @@ export const RESUMEN_DEF = {
 export const EJEMPLO_RESUMEN = { fecha: '01/12/2026', cantidad: '3', lista: '• 8:00 AM — Juan Pérez (Sonografía)\n• 9:00 AM — María Gómez (Doppler)\n• 10:30 AM — Ana Ejemplo (Mamografía)' };
 
 /** Panel de envíos (notificaciones_log). */
-export interface EnvioHub { id: number; fecha: string; canal: string; tipo: string; telefono: string; estado: string; mensaje: string; error: string; paciente: string }
+export interface EnvioHub { id: number; fecha: string; canal: string; tipo: string; telefono: string; estado: string; mensaje: string; error: string; paciente: string; proveedor: string }
 export interface EnviosHub { stats: { total: number; ok: number; fallidos: number }; filas: EnvioHub[]; empresas: { fecha: string; empresa: string; asunto: string; ok: boolean; destinatarios: string }[] }
 /** Estado de la cuenta de Brevo (cuota diaria del plan gratis). */
 export interface EstadoBrevo { aplica: boolean; conectado?: boolean; sin_key?: boolean; sin_plan?: boolean; error?: string; plan_tipo?: string; restantes?: number; total?: number | null; email_cuenta?: string }

@@ -32,7 +32,7 @@ export async function porSms(tipo: TipoSms, c: CitaAviso, registroTipo: string =
   if (!c.telefono) return { ok: false, error: 'La cita no tiene teléfono' };
   const m = await plantillaSms(tipo, c);
   const r = await sms(c.telefono, m);
-  await registrar(c.id, registroTipo, 'sms', { telefono: c.telefono, mensaje: m, ok: r.ok, error: r.error });
+  await registrar(c.id, registroTipo, 'sms', { telefono: c.telefono, mensaje: m, ok: r.ok, error: r.error, proveedor: r.proveedor });
   return r;
 }
 export const porWhatsapp = (c: CitaAviso & { medico?: string }, tipo = 'recordatorio') =>
