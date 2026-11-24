@@ -30,7 +30,7 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
     const tag = document.createElement('span');
     tag.className = 'it-destino__tag';
     tag.textContent = o.modo() === 'intercambiar' ? `⇄ pasa a ${a.codigo}` : `↕ se corre un lugar`;
-    (dest.querySelector('.ck-rec__t, .it-tile__body') ?? dest).appendChild(tag);
+    (dest.querySelector('.ck-rec__t, .it-tile__t') ?? dest).appendChild(tag);
     const c = document.createElement('span');
     c.className = 'it-clon__cod'; c.textContent = `# ${b.codigo}`;
     g.clon?.appendChild(c);

@@ -24,13 +24,14 @@ export function ModalPapelera({ abierto, editar, onCerrar }: { abierto: boolean;
     <Modal abierto={abierto} onCerrar={onCerrar} tamano="lg" icono="trash-2" titulo="Papelera de ítems" subtitulo="Lo eliminado del catálogo. Al restaurar, el ítem toma el siguiente código ITM."
       pie={editar && d && d.total > 0 ? <BotonMantener onConfirmar={() => void hacer('vaciar_papelera', [])}>Mantén para vaciar la papelera</BotonMantener> : undefined}>
       <div className="ck-apilado">
-        <div className="ck-search"><Icono n="search" /><input className="ck-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en la papelera…" aria-label="Buscar en la papelera" /></div>
+        <p className="it-pap-aviso"><Icono n="info" /><span>Papelera temporal de Ítems: cuando llegue la <b>Papelera general</b> del CRM, lo de aquí pasará allí con lo de los demás módulos.</span></p>
+        <div className="ck-search it-pap-busca"><Icono n="search" /><input className="ck-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en la papelera…" aria-label="Buscar en la papelera" /></div>
         {sel.length > 0 && editar && <div className="ck-bulk"><span className="ck-bulk__count">{nf(sel.length)} seleccionado(s)</span>
           <Boton variante="soft" tamano="sm" icono="rotate-ccw" onClick={() => void hacer('restaurar', sel)}>Restaurar</Boton>
           <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void purgar(sel)}>Eliminar para siempre</Boton>
           <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton></div>}
         {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : !d.items.length
-          ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="trash" /></div><div className="ck-empty__t">{qd ? 'Nada coincide' : 'La papelera está vacía'}</div></div>
+          ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="trash-2" /></div><div className="ck-empty__t">{qd ? 'Nada coincide' : 'La papelera está vacía'}</div></div>
           : <ul className="it-pap">{d.items.map((it) => (
             <li key={it.id}>{editar && <input type="checkbox" checked={sel.includes(it.id)} aria-label={`Seleccionar ${it.nombre}`}
                 onChange={() => setSel(sel.includes(it.id) ? sel.filter((x) => x !== it.id) : [...sel, it.id])} />}

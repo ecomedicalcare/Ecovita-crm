@@ -16,7 +16,7 @@ export function VistaItem({ f, op, numero, sucio, ocupado, cancelar, otro }: Pro
     <aside className="it-form__side"><div className="ck-card it-prev">
       <div className={`it-prev__img is-${f.tipo_item}`}>{src ? <img src={src} alt="" /> : <Icono n={prod ? 'package' : 'stethoscope'} />}</div>
       <div className="it-prev__cod"><span className="ck-code">{codigoItm(numero)}</span>{!f.id && <small className="ck-muted" title="El número definitivo se asigna al guardar"> aprox.</small>}</div>
-      <div className="it-prev__nombre">{f.nombre.trim() || 'Nombre del ítem'}</div>
+      <div className="it-prev__nombre">{f.nombre.trim() || (prod ? 'Nombre del producto' : 'Nombre del servicio')}</div>
       <div className="it-prev__tags"><span className="ck-tag">{prod ? 'Producto' : 'Servicio'}</span>{cat && <span className="ck-tag">{cat}{sub ? ` › ${sub}` : ''}</span>}
         {f.estatus === 'inactivo' && <span className="ck-tag ck-tag--warn">Inactivo</span>}</div>
       <div className="it-prev__precio"><span className="ck-lbl">Precio al paciente</span><b>{rd(totalItem(p, it))}</b>

@@ -2,7 +2,7 @@
 .it-asa { display: grid; place-items: center; flex: none; width: 1.3rem; height: 2rem; margin: 0 -.15rem 0 -.35rem; border-radius: 8px; color: var(--ck-muted); opacity: .35;
   cursor: grab; touch-action: none; transition: opacity .2s, color .2s, background .2s; }
 .it-asa .crm-ico { width: 1rem; height: 1rem; }
-.it-tile .it-asa { position: absolute; top: .5rem; right: .5rem; width: 1.8rem; height: 1.8rem; margin: 0; background: var(--ck-card); opacity: .8; }
+.it-tile .it-asa { width: 1.3rem; height: 2.9rem; margin: 0 -.2rem 0 -.35rem; }
 @media (hover: hover) {
   .is-arr > .ck-fila:not(.is-cab) { cursor: grab; transition: background .18s, box-shadow .2s, transform .2s var(--ck-ease); }
   .is-arr > .ck-fila:not(.is-cab):hover { background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-card)); box-shadow: inset 3px 0 0 var(--ck-acc); }
@@ -16,7 +16,8 @@
 .ck-fila.it-hueco { outline: 2px dashed color-mix(in srgb, var(--ck-acc) 60%, var(--ck-line)); outline-offset: -2px; }
 .it-tile.it-hueco { border: 2px dashed color-mix(in srgb, var(--ck-acc) 60%, var(--ck-line)); transform: none !important; }
 .it-destino { position: relative; outline: 2px solid var(--ck-acc); outline-offset: -2px; background: color-mix(in srgb, var(--ck-acc) 8%, var(--ck-card)) !important; }
-.it-tile.it-destino { transform: translateY(-3px) scale(1.01); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ck-acc) 18%, transparent); }
+.it-mosaico > .it-tile.it-destino { transform: translateY(-3px) scale(1.01); outline: 2px solid var(--ck-acc); outline-offset: 0; border-color: var(--ck-acc) !important;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--ck-acc) 20%, transparent), 0 18px 30px -18px rgba(15, 23, 42, .4) !important; transition: transform .2s var(--ck-spring, ease), box-shadow .2s; }
 .it-destino__tag { display: inline-flex; align-self: flex-start; margin-top: .2rem; padding: .1rem .5rem; border-radius: 99px; font-size: .68rem; font-weight: 800; color: #fff; background: var(--ck-acc);
   animation: itTagIn .25s var(--ck-spring, ease) both; }
 @keyframes itTagIn { from { opacity: 0; transform: scale(.8); } }
@@ -26,7 +27,6 @@
   box-shadow: 0 28px 48px -16px rgba(15, 23, 42, .5), 0 0 0 1px color-mix(in srgb, var(--ck-acc) 35%, transparent) !important;
   transition: scale .3s var(--ck-spring, ease), rotate .12s linear, box-shadow .3s; }
 .it-clon .crm-ico { width: 1.05em; height: 1.05em; flex-shrink: 0; }
-.it-clon .it-tile__img > .crm-ico { width: 34px; height: 34px; }
 .it-clon .ck-fila__chk, .it-clon .it-tile__chk { visibility: hidden; }
 .it-clon.is-alzada { scale: 1.03; }
 .it-clon.is-aterriza { scale: 1; rotate: 0deg !important; transition: scale .35s var(--ck-spring, ease), rotate .35s var(--ck-spring, ease); }
