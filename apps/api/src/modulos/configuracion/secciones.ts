@@ -15,7 +15,7 @@ import { extraHub } from './hub';
  * configuracion-actions.php (guardar_hc, guardar_notaevolucion…). Las reglas propias de cada sección van en ESPECIAL.
  */
 const TITULO: Record<TabEsquema, string> = { hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales',
-  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones', perfil_tributario: 'Perfil tributario', comprobantes: 'Comprobantes' };
+  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones', perfil_tributario: 'Perfil tributario', comprobantes: 'Comprobantes', facturacion_electronica: 'Facturación electrónica' };
 const esTab = (t: string): t is TabEsquema => t in ESQUEMAS_CFG;
 
 async function leerValor(k: string, c: CampoCfg): Promise<unknown> {
@@ -160,7 +160,8 @@ export async function guardarSeccion(q: Quien, i: Record<string, unknown>, p: Pe
   exigirCfg(q, tab);
   const esq = ESQUEMAS_CFG[tab] as Record<string, CampoCfg>, aj = (i.ajustes ?? {}) as Record<string, unknown>;
   // Un secreto vacío = conservar el que está (como la contraseña SMTP del CRM)
-  const filas = Object.entries(aj).filter(([k, v]) => k in esq && !(esSecreto(k) && s(v).trim() === '')).map(([k, v]) => fila(k, esq[k]!, v));
+  // El modo de facturación (papel / electrónico) solo lo cambia el asistente, tras una verificación correcta (fin-5b)
+  const filas = Object.entries(aj).filter(([k, v]) => k in esq && k !== 'ecf_modo' && !(esSecreto(k) && s(v).trim() === '')).map(([k, v]) => fila(k, esq[k]!, v));
   // Retención de PACS: activarla pide también eliminar estudios, y queda a nombre de quien la activó (guardar_pacs)
   if (tab === 'pacs' && 'pacs_purga_activa' in aj) {
     const on = filas.find((f) => f.clave === 'pacs_purga_activa')?.valor === '1';

@@ -19,6 +19,7 @@ import { Bitacora } from './bitacora/Bitacora';
 import { Notificaciones } from './hub/Notificaciones';
 import { Smtp } from './hub/Smtp';
 import { Comprobantes } from './finanzas/Comprobantes';
+import { FacturacionElectronica } from './finanzas/ecf/FacturacionElectronica';
 import { Impuestos } from './finanzas/Impuestos';
 import { PerfilTributario } from './finanzas/PerfilTributario';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
@@ -78,6 +79,7 @@ export default function PaginaArea() {
                                         : s.tab === 'perfil_tributario' ? <PerfilTributario />
                                           : s.tab === 'impuestos' ? <Impuestos />
                                             : s.tab === 'comprobantes' ? <Comprobantes />
+                                              : s.tab === 'facturacion_electronica' ? <FacturacionElectronica />
                   : <Pendiente s={s} />}
         </div>
       </>}

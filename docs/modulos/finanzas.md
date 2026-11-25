@@ -100,8 +100,26 @@ clasificados (15-nov-2026, Ley 32-23): la serie B (B01, B02…) ya no se emite; 
 - [x] Contactos: al escribir el RNC muestra la razón social oficial, el estado (avisa si está suspendido o dado de baja)
       y «Usar estos datos». Ventas: el buscador de clientes trae también empresas del padrón; con RNC del padrón la
       factura sale como E31.
-- [ ] fin-5b: motor e-CF con dos conectores (directo a la DGII con firma XML del .p12, o proveedor por JSON), elegido en
-      Configuraciones › Finanzas › Facturación electrónica; estados aceptado / rechazado, TrackId, código de seguridad.
+
+### fin-5b · Serie B de vuelta + asistente de Facturación electrónica — hecha
+Carlos (25-nov-2026): la serie B vuelve a correr; el e-CF lo configura y lo comprueba la clínica misma con un asistente.
+- [x] Migración 046: B01 / B02 / B04 / B14 / B15 y sus secuencias vigentes vuelven a emitirse; el comprobante según el
+      cliente vuelve a B02 / B01 / B15. Modo de facturación `ecf_modo` = papel (por defecto) o electrónico: activo, cada
+      tipo sale como su e-CF (B01 → E31, B02 → E32, B14 → E44, B15 → E45, B16 → E46); emitir rechaza el tipo que no toca.
+- [x] **Configuraciones › Finanzas › Facturación electrónica** (`?s=ecf`), seis pasos: 1 requisitos de la DGII
+      (autorización de emisor y certificado), 2 conector (directo a la DGII o proveedor JSON) y ambiente (Pruebas,
+      Certificación, Producción; direcciones de la DGII editables), 3 certificado .p12 / .pfx (se abre en el servidor con
+      su clave y se guarda cifrado AES-256-GCM, nunca se descarga) o datos del proveedor y su clave de API (cifrada),
+      4 secuencias e-NCF, 5 **Verificar**, 6 **Activar** / volver al papel.
+- [x] **Verificar** corre en el servidor y muestra cada paso con ✓ / aviso / ✗, el motivo y el tiempo: requisitos, RNC
+      del emisor, resguardo de claves, certificado (vigencia), firma XML de prueba (RSA-SHA256, C14N) comprobada, secuencias
+      E31/E32, servicios de la DGII y la **autenticación real** (semilla → firmarla con el certificado → token). Con
+      proveedor: datos completos, conexión con la clave y secuencias. Queda en `finanzas.ecf_verificaciones` y la bitácora.
+- [x] Activar solo con la última verificación correcta y **vigente** (huella de la configuración: si se cambia el
+      certificado, la clave, el conector, el ambiente o las direcciones, hay que verificar de nuevo). El modo no se puede
+      cambiar desde «Guardar» de la sección: solo con el botón del paso 6.
+- [ ] fin-5c: enviar cada e-CF (XML firmado o JSON al proveedor), TrackId, aceptado / rechazado, código de seguridad
+      y fecha de firma en el PDF, RFCE para consumo < RD$250,000, notas de crédito electrónicas.
 - [ ] fin-4c: Caja, Agenda › Cobrar cita, saldo en Pacientes y secciones Facturación y Caja de Configuraciones.
 
 ## Corregido / mejorado

@@ -1,5 +1,6 @@
 import { calcularTotales, documentoFiscal, type ClienteVenta, type DocVenta, type DocVentaFila, type PaginaVentas, type VistaVentas } from '@ecovita/shared';
 import { num, sel, uno } from '@/lib/pg';
+import { cfgTexto } from '../acceso/config';
 import { buscarPadronSin } from '../fiscal/padron';
 import { HOY, err, exigir, type Quien } from './comun';
 
@@ -91,7 +92,8 @@ export async function catalogoVentas(q: Quien, t0: string) {
       AND (:t = '' OR sistema.sin_tildes(i.nombre || ' ' || coalesce(i.codigo, '')) ILIKE '%' || sistema.sin_tildes(:t) || '%') ORDER BY i.nombre LIMIT 12`, { t });
   const impuestos = await sel<{ id: number; nombre: string; tasa: number; pred: boolean }>(`SELECT id::int AS id, nombre, tasa::float AS tasa, predeterminado_ventas AS pred FROM finanzas.impuestos
     WHERE deleted_at IS NULL AND activo AND aplica_a IN ('ventas', 'ambos') AND tipo NOT IN ('ret_itbis', 'ret_isr') ORDER BY orden`);
+  const ecf = (await cfgTexto('ecf_modo', 'papel')) === 'electronico';
   const tipos = await sel<{ id: number; codigo: string; nombre: string; uso: string }>(`SELECT id::int AS id, upper(codigo) AS codigo, coalesce(nombre, '') AS nombre, uso FROM finanzas.ncf_tipos
-    WHERE deleted_at IS NULL AND coalesce(activo, false) AND electronico AND uso = 'ventas' ORDER BY orden`);
+    WHERE deleted_at IS NULL AND coalesce(activo, false) AND electronico = :ecf AND uso = 'ventas' ORDER BY orden`, { ecf });
   return { items, impuestos, tipos };
 }

@@ -108,9 +108,17 @@ export const ESQUEMAS_CFG = {
   },
   /** Finanzas › Comprobantes (fin-2): tipo de NCF según el cliente, avisos y numeración interna de documentos. */
   comprobantes: {
-    ncf_tipo_consumidor: x('E32', 4), ncf_tipo_contribuyente: x('E31', 4), ncf_tipo_gobierno: x('E45', 4),
+    ncf_tipo_consumidor: x('B02', 4), ncf_tipo_contribuyente: x('B01', 4), ncf_tipo_gobierno: x('B15', 4),
     ncf_alerta_vence_dias: n(30, 1, 180), ncf_alerta_restantes: n(20, 1, 100000),
     fact_prefijo_interno: x('FAC', 6), cot_prefijo: x('COT', 6), rec_prefijo: x('REC', 6),
+  },
+  /** Finanzas › Facturación electrónica (fin-5b): el asistente que configura y verifica el e-CF; los secretos van cifrados aparte. */
+  facturacion_electronica: {
+    ecf_modo: x('papel', 12, ['papel', 'electronico']), ecf_conector: x('directo', 10, ['directo', 'proveedor']), ecf_ambiente: x('pruebas', 14, ['pruebas', 'certificacion', 'produccion']),
+    ecf_req_autorizacion: b(false), ecf_req_certificado: b(false),
+    ecf_url_base: x('https://ecf.dgii.gov.do', 200), ecf_url_fc: x('https://fc.dgii.gov.do', 200), ecf_url_estatus: x('https://statusecf.dgii.gov.do/api/estatusservicios/obtenerestatus', 300),
+    ecf_prov_nombre: x('', 80), ecf_prov_url: x('', 300), ecf_prov_auth: x('bearer', 8, ['bearer', 'header']), ecf_prov_auth_header: x('X-Api-Key', 60),
+    ecf_prov_ruta_prueba: x('/', 200), ecf_prov_ruta_emitir: x('', 200), ecf_prov_ruta_estado: x('', 200),
   },
   especialidades: {
     md_autoperfil: b(true), ficha_medica_mostrar_horarios: b(true), ficha_medica_mostrar_notas: b(true), ficha_medica_mostrar_sello_centro: b(true),

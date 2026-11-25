@@ -27,7 +27,7 @@ export function Padron() {
   return (
     <Tarjeta id="cfgPadron" icono="database" tinte="teal" titulo="Padrón de RNC (DGII)" desc="Copia local del registro de contribuyentes: busca RNC y cédulas al instante y completa la razón social"
       extra={<div className="cfg-padron-acts">
-        <Boton variante="primary" icono="cloud-download" ocupado={oc === 'bajar'} disabled={!!oc} onClick={() => void correr('bajar')}>Actualizar desde la DGII</Boton>
+        <Boton variante="primary" icono="download" ocupado={oc === 'bajar'} disabled={!!oc} onClick={() => void correr('bajar')}>Actualizar desde la DGII</Boton>
         <Boton variante="ghost" icono="upload" ocupado={oc === 'subir'} disabled={!!oc} onClick={() => archivo.current?.click()}>Subir archivo</Boton>
         <input ref={archivo} type="file" accept=".zip,.txt,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void correr('subir', f); }} /></div>}>
       <div className="cfg-padron">
