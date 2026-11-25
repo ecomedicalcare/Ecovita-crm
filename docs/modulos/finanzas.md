@@ -249,7 +249,14 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
 - [x] **Con la contabilidad** (conciliacion_get del CRM): saldo de cada caja y banco al corte contra su cuenta del mayor,
       con los motivos (movimientos a mano sin asiento, cuenta compartida, asientos sin movimiento, lo que queda sin
       explicar = saldo inicial) y la fecha de la última conciliación bancaria cerrada.
-- [ ] fin-7d2: tasas de cambio.
+### fin-7d2 · Tasas de cambio — hecha
+- [x] Tesorería › **Tasas de cambio** (migración 050, `finanzas.tasas_cambio`): la vigente del dólar y del euro (venta,
+      compra, de cuándo es, cuánto cambió y aviso si no es de hoy), registrar la del día (fecha, moneda, compra, venta,
+      fuente: Banco Central, banco de la clínica o manual; si ya existe se reemplaza), historial y quitar. Bitácora.
+- [x] **Ventas**: una factura o cotización en USD/EUR guarda la tasa de venta vigente en su fecha (antes quedaba en 1) y
+      el editor muestra la tasa y el total en pesos; sin tasa registrada no deja guardar y dice dónde registrarla.
+- [ ] Traer la tasa sola del Banco Central (necesita su servicio y salida a internet del servidor; ver pendientes).
+- Herramienta: `tools/sql-pg.mjs` escribe una línea por migración en `sql.generado.ts` (el archivo ya pasaba de 300).
 
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son

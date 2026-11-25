@@ -31,3 +31,7 @@ export const conciliar = (f: Record<string, unknown>) => post('conciliar', f);
 export const concAccion = (id: number, accion: 'cerrar' | 'reabrir' | 'eliminar') => post('conciliacion_accion', { id, accion });
 export const concLinea = (f: Record<string, unknown>) => post('conciliacion_linea', f);
 export const concAuto = (id: number) => post('conciliacion_auto', { id });
+// fin-7d2: tasas de cambio
+export const tasas = () => api<import('@ecovita/shared').TasasHoy>('/api/tesoreria/tasas', { cache: 'no-store' });
+export const guardarTasa = (f: Record<string, unknown>) => post('tasa', f);
+export const borrarTasa = (id: number) => post('tasa_borrar', { id });

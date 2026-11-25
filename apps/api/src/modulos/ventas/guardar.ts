@@ -1,4 +1,5 @@
 import { calcularTotales, documentoFiscal, type LineaVenta } from '@ecovita/shared';
+import { tasaDe } from '../tesoreria/tasas';
 import { ej, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgNum } from '../acceso/config';
@@ -45,6 +46,8 @@ export async function guardarVenta(q: Quien, i: Record<string, unknown>, p: Peti
     ncf: Number(i.ncf_tipo_id) || null, notas: s(i.notas).trim().slice(0, 1000), moneda: ['DOP', 'USD', 'EUR'].includes(s(i.moneda)) ? s(i.moneda) : 'DOP',
     ...totales, uid: q.uid, id, cita: Number(i.cita_id) || null,
   };
+  const tc = await tasaDe(v.moneda, v.fecha ?? new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10));
+  if (!tc) throw err(`No hay tasa del ${v.moneda} registrada para esa fecha: regístrala en Tesorería › Tasas de cambio.`);
   const nuevo = await tx(async (t) => {
     let did = id;
     if (id) await ej(`UPDATE ventas.documentos SET contacto_id = :contacto, paciente_id = :paciente, cliente_nombre = :nombre, cliente_rnc = :rnc, cliente_correo = :correo,
@@ -59,6 +62,7 @@ export async function guardarVenta(q: Quien, i: Record<string, unknown>, p: Peti
           :ncf, :notas, :moneda, :subtotal, :descuento, :impuestos, :total, :cita, CASE WHEN :cita::bigint IS NULL THEN 'manual' ELSE 'cita' END, :uid) RETURNING id::int AS id`,
       { ...v, estado: tipo === 'cotizacion' ? 'emitida' : 'borrador', numero, validez: await cfgNum('cot_validez_dias', 15, 1, 120) }, t))!.id;
     }
+    await ej(`UPDATE ventas.documentos SET tasa_cambio = :tc WHERE id = :d`, { tc: tc.venta, d: did }, t);
     await ej(`DELETE FROM ventas.lineas WHERE documento_id = :d`, { d: did }, t);
     for (const [k, l] of lineas.entries()) {
       await ej(`INSERT INTO ventas.lineas (documento_id, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total)

@@ -36,3 +36,17 @@
 .ts-g2 { grid-column: span 2; } .ts-gtotal { font-size: 1.2rem; font-variant-numeric: tabular-nums; color: var(--ck-acc); padding-top: .4rem; }
 @media (max-width: 900px) { .ts-gform { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .ts-gform { grid-template-columns: minmax(0, 1fr); } .ts-g2 { grid-column: auto; } }
+/* fin-7d2: Tasas de cambio */
+.tc-hoy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.tc-card { display: flex; gap: .9rem; align-items: center; padding: 1rem 1.1rem; }
+.tc-card__mon { width: 3rem; height: 3rem; flex: none; border-radius: 1rem; display: grid; place-items: center; font-weight: 800; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.tc-card__t { display: grid; gap: .1rem; min-width: 0; } .tc-card__t small { font-size: .74rem; color: var(--ck-muted); }
+.tc-card__t b { font-size: 1.3rem; font-variant-numeric: tabular-nums; } .tc-card__t b em { font-style: normal; font-size: .74rem; font-weight: 600; color: var(--ck-muted); }
+.tc-card__t span { font-size: .8rem; color: var(--ck-muted); } .tc-card__t i { font-style: normal; font-weight: 700; }
+.tc-vieja { display: inline-flex; gap: .3rem; align-items: center; color: #b45309 !important; } [data-theme="dark"] .tc-vieja { color: #fcd34d !important; }
+.tc-form { padding: 1rem 1.1rem; display: grid; gap: .6rem; } .tc-form .ts-h2 { margin: 0; }
+.tc-form__g { display: grid; grid-template-columns: auto 10rem 9rem 9rem minmax(9rem, 1fr) auto; gap: .6rem; align-items: end; }
+.tc-filas .ck-fila { --cols: 10rem 7rem 9rem 9rem minmax(10rem, 1fr) 5rem; }
+@media (max-width: 1000px) { .tc-form__g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .tc-hoy { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { .tc-form__g { grid-template-columns: minmax(0, 1fr); } }
