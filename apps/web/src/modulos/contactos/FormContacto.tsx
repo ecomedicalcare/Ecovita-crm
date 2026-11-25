@@ -11,9 +11,9 @@ import { DatoPadron } from './DatoPadron';
 type F = Omit<Contacto, 'id' | 'vinculo' | 'articulos' | 'ordenes' | 'paciente_id' | 'empresa_id'> & { id?: number };
 const VACIO: F = { tipo: 'cliente', persona: 'juridica', nombre: '', nombre_comercial: '', rnc: '', telefono: '', correo: '', direccion: '', persona_contacto: '',
   dias_credito: 0, limite_credito: 0, tipo_ncf: '', moneda: 'DOP', notas: '', activo: true };
-// Solo e-CF (Ley 32-23, desde el 15-nov-2026): la serie B ya no se emite
-const NCF: [string, string][] = [['', 'Según el cliente (Configuraciones)'], ['E31', 'E31 · Crédito fiscal electrónico'], ['E32', 'E32 · Consumo electrónico'],
-  ['E44', 'E44 · Regímenes especiales electrónico'], ['E45', 'E45 · Gubernamental electrónico'], ['E46', 'E46 · Exportaciones electrónico']];
+// Con la facturación electrónica activa, cada uno sale como su e-CF (B01 → E31, B02 → E32…)
+const NCF: [string, string][] = [['', 'Según el cliente (Configuraciones)'], ['B01', 'B01 · Crédito fiscal (E31)'], ['B02', 'B02 · Consumo (E32)'], ['B14', 'B14 · Regímenes especiales (E44)'],
+  ['B15', 'B15 · Gubernamental (E45)'], ['B16', 'B16 · Exportaciones (E46)']];
 
 export function FormContacto({ inicial, editable, onCerrar, onGuardado }: { inicial: Partial<Contacto> | null; editable: boolean; onCerrar: () => void; onGuardado: () => void }) {
   const [f, setF] = useState<F>(VACIO), [ocupado, setOcupado] = useState(false), [dudosa, setDudosa] = useState(false);

@@ -41,8 +41,8 @@ export function Comprobantes() {
         <Tarjeta id="cfgNcfDef" icono="user-check" tinte="teal" titulo="Comprobante según el cliente" desc="El que se propone al facturar (se puede cambiar en cada factura)">
           <div className="cfg-hub-grid">{TIPO_CLIENTE.map(([k, l]) => (
             <label key={k} className="ck-field"><span className="ck-lbl">{l}</span><select className="ck-select" value={s.b<string>(k)} onChange={(e) => s.poner(k, e.target.value)}>
-              {opciones('ventas').every((t) => t.codigo !== s.b<string>(k)) && <option value={s.b<string>(k)}>{s.b<string>(k)} (no activo)</option>}
-              {opciones('ventas').map((t) => <option key={t.id} value={t.codigo}>{t.codigo} · {t.nombre}</option>)}</select></label>))}</div>
+              {opciones('ventas').filter((t) => !t.electronico).every((t) => t.codigo !== s.b<string>(k)) && <option value={s.b<string>(k)}>{s.b<string>(k)} (no activo)</option>}
+              {opciones('ventas').filter((t) => !t.electronico).map((t) => <option key={t.id} value={t.codigo}>{t.codigo} · {t.nombre}</option>)}</select></label>))}</div>
         </Tarjeta>
         <Tarjeta id="cfgNcfAvisos" icono="bell-ring" tinte="amber" titulo="Avisos y numeración interna" desc="Cuándo avisar y cómo se numeran los documentos que no llevan NCF">
           <div className="cfg-hub-grid">
@@ -55,10 +55,10 @@ export function Comprobantes() {
                 <small className="cfg-hint">Ej.: {s.b<string>(k) || 'DOC'}-{new Date().getFullYear()}-00001</small></label>))}
           </div>
         </Tarjeta>
-        <Tarjeta id="cfgNcfTipos" icono="layers" tinte="violet" titulo="Tipos de comprobante" desc="Activa los electrónicos (e-CF) que usa la clínica; los de papel (serie B) ya no se emiten desde el 15-nov-2026 (Ley 32-23) y quedan para consultar lo histórico">
-          <ul className="cfg-ncf-tipos">{[...d.tipos].sort((a, b) => Number(b.electronico) - Number(a.electronico)).map((t) => (
-            <li key={t.id} className={`${t.activo ? 'is-on' : ''}${t.electronico ? '' : ' is-papel'}`}><span className="cfg-ncf-serie">{t.codigo}</span><span><b>{t.nombre}</b><small>{t.electronico ? t.descripcion : 'Papel · ya no se emite'}{t.secuencias ? ` · ${t.secuencias} secuencia${t.secuencias === 1 ? '' : 's'}` : ''}</small></span>
-              <Interruptor checked={t.activo} disabled={!t.electronico && !t.activo} aria-label={`Usar ${t.codigo}`} onChange={(e) => void tipo(t, e.target.checked)} /></li>))}</ul>
+        <Tarjeta id="cfgNcfTipos" icono="layers" tinte="violet" titulo="Tipos de comprobante" desc="Activa los que usa la clínica: se factura con la serie B hasta que actives la facturación electrónica; desde ahí cada tipo sale como su e-CF (B01 → E31, B02 → E32…)">
+          <ul className="cfg-ncf-tipos">{d.tipos.map((t) => (
+            <li key={t.id} className={t.activo ? 'is-on' : ''}><span className="cfg-ncf-serie">{t.codigo}</span><span><b>{t.nombre}</b><small>{t.descripcion}{t.secuencias ? ` · ${t.secuencias} secuencia${t.secuencias === 1 ? '' : 's'}` : ''}</small></span>
+              <Interruptor checked={t.activo} aria-label={`Usar ${t.codigo}`} onChange={(e) => void tipo(t, e.target.checked)} /></li>))}</ul>
         </Tarjeta>
         <Padron />
         <Tarjeta id="cfgNcfAnul" icono="ban" tinte="rose" titulo="Comprobantes anulados" desc="Se informan a la DGII en el formato 608; anula desde el botón de cada secuencia">

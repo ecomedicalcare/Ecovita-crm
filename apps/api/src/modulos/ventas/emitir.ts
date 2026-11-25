@@ -1,4 +1,4 @@
-import { documentoFiscal } from '@ecovita/shared';
+import { documentoFiscal, ecfDe } from '@ecovita/shared';
 import { ej, tx, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
@@ -15,12 +15,15 @@ async function tipoNcfPara(t: Parameters<typeof uno>[2], d: { ncf_tipo_id: numbe
   const doc = documentoFiscal(d.rnc ?? ''), dig = (d.rnc ?? '').replace(/\D/g, '');
   // Con RNC (válido o que esté en el padrón de la DGII) → crédito fiscal; si no, consumo
   const conRnc = (doc.ok && doc.tipo === 'rnc') || (dig.length === 9 && !!(await uno(`SELECT 1 AS x FROM finanzas.padron_rnc WHERE rnc = :dig`, { dig }, t)));
-  const codigo = d.ncf_tipo_id ? null : d.contacto_ncf || (conRnc ? await cfgTexto('ncf_tipo_contribuyente', 'E31') : await cfgTexto('ncf_tipo_consumidor', 'E32'));
+  // fin-5b: papel (serie B) hasta que se active la facturación electrónica; activa, cada tipo pasa a su e-CF (B02 → E32…)
+  const ecf = (await cfgTexto('ecf_modo', 'papel')) === 'electronico';
+  let codigo = d.ncf_tipo_id ? null : d.contacto_ncf || (conRnc ? await cfgTexto('ncf_tipo_contribuyente', 'B01') : await cfgTexto('ncf_tipo_consumidor', 'B02')) || 'B02';
+  if (codigo && ecf) codigo = ecfDe(codigo);
   const r = await uno<{ id: number; codigo: string; electronico: boolean }>(`SELECT id::int AS id, upper(codigo) AS codigo, electronico FROM finanzas.ncf_tipos
-    WHERE deleted_at IS NULL AND ${d.ncf_tipo_id ? 'id = :id' : 'upper(codigo) = upper(:c)'}`, { id: d.ncf_tipo_id, c: codigo || 'E32' }, t);
+    WHERE deleted_at IS NULL AND ${d.ncf_tipo_id ? 'id = :id' : 'upper(codigo) = upper(:c)'}`, { id: d.ncf_tipo_id, c: codigo }, t);
   if (!r) throw err(`El tipo de comprobante ${codigo ?? ''} no existe: revísalo en Configuraciones › Finanzas › Comprobantes.`);
-  // Ley 32-23: desde el 15-nov-2026 la clínica solo emite e-CF; la serie B queda para consultar lo histórico
-  if (!r.electronico) throw err(`El ${r.codigo} es un NCF de papel y ya no se emite: usa el comprobante electrónico (${({ B01: 'E31', B02: 'E32', B14: 'E44', B15: 'E45', B16: 'E46' } as Record<string, string>)[r.codigo] ?? 'serie E'}).`);
+  if (r.electronico && !ecf) throw err(`El ${r.codigo} es electrónico y la facturación electrónica no está activa: actívala en Configuraciones › Finanzas › Facturación electrónica o usa el NCF de papel.`);
+  if (!r.electronico && ecf) throw err(`La facturación electrónica está activa: el ${r.codigo} (papel) ya no se emite, usa el ${ecfDe(r.codigo)}.`);
   return r.id;
 }
 
