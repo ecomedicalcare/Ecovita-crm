@@ -39,3 +39,42 @@ export async function validarSemilla(base: string, a: AmbienteEcf, xmlFirmado: s
   if (!token) throw new Error(`La DGII no devolvió el token: ${corto(t)}`);
   return { token, expira: String(j.expira ?? j.Expira ?? '') };
 }
+
+/** Respuesta común de la DGII a un envío o una consulta (fin-5c1). */
+export interface RespuestaDgii { trackId: string; codigo: number | null; estado: string; mensajes: { codigo: string; valor: string }[]; secuenciaUtilizada: boolean | null }
+const leerJson = async (r: Response, que: string): Promise<Record<string, unknown>> => {
+  const t = await r.text();
+  if (r.status === 401) throw new Error('La DGII no aceptó el token (401): se pedirá uno nuevo.');
+  if (r.status >= 500 || r.status === 429) throw new Error(`La DGII no respondió bien (${r.status}) al ${que}: se reintenta.`);
+  let j: Record<string, unknown> = {};
+  try { j = JSON.parse(t) as Record<string, unknown>; } catch { throw new Error(`Respuesta inesperada de la DGII al ${que} (${r.status}): ${corto(t)}`); }
+  return j;
+};
+const respuesta = (j: Record<string, unknown>): RespuestaDgii => ({
+  trackId: String(j.trackId ?? j.TrackId ?? ''), codigo: j.codigo === undefined && j.Codigo === undefined ? null : Number(j.codigo ?? j.Codigo),
+  estado: String(j.estado ?? j.Estado ?? ''), secuenciaUtilizada: j.secuenciaUtilizada === undefined ? null : !!j.secuenciaUtilizada,
+  mensajes: (Array.isArray(j.mensajes) ? j.mensajes : Array.isArray(j.Mensajes) ? j.Mensajes : j.error ? [{ codigo: '', valor: j.error }] : [])
+    .map((m: unknown) => { const x = (typeof m === 'string' ? { valor: m } : m) as Record<string, unknown>; return { codigo: String(x.codigo ?? x.Codigo ?? ''), valor: String(x.valor ?? x.Valor ?? x.mensaje ?? '') }; }),
+});
+const multipart = (xml: string, nombre: string) => { const f = new FormData(); f.append('xml', new Blob([xml], { type: 'text/xml' }), nombre); return f; };
+
+/** e-CF completo → recepción de la DGII; devuelve el TrackId para consultar el resultado. */
+export async function enviarEcfDgii(base: string, a: AmbienteEcf, token: string, xml: string, nombre: string): Promise<RespuestaDgii> {
+  const r = await fetch(`${base.replace(/\/+$/, '')}/${rutaAmb(a)}/recepcion/api/FacturasElectronicas`, { method: 'POST', body: multipart(xml, nombre),
+    signal: AbortSignal.timeout(T * 2), headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
+  return respuesta(await leerJson(r, 'enviar el e-CF'));
+}
+
+/** Resumen de consumo (RFCE) → recepción de facturas de consumo (dominio fc): responde el estado al momento. */
+export async function enviarRfceDgii(fc: string, a: AmbienteEcf, token: string, xml: string, nombre: string): Promise<RespuestaDgii> {
+  const r = await fetch(`${fc.replace(/\/+$/, '')}/${rutaAmb(a)}/recepcionfc/api/recepcion/ecf`, { method: 'POST', body: multipart(xml, nombre),
+    signal: AbortSignal.timeout(T * 2), headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
+  return respuesta(await leerJson(r, 'enviar el resumen de consumo'));
+}
+
+/** Resultado de un TrackId: 0 no encontrado, 1 aceptado, 2 rechazado, 3 en proceso, 4 aceptado condicional. */
+export async function consultarTrackDgii(base: string, a: AmbienteEcf, token: string, trackId: string): Promise<RespuestaDgii> {
+  const r = await fetch(`${base.replace(/\/+$/, '')}/${rutaAmb(a)}/consultaresultado/api/Consultas/Estado?trackid=${encodeURIComponent(trackId)}`,
+    { signal: AbortSignal.timeout(T), headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
+  return respuesta(await leerJson(r, 'consultar el TrackId'));
+}

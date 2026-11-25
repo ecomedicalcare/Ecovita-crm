@@ -43,7 +43,7 @@ export function PaginaEmpresa() {
   };
   const nombre = usuario.nombreCompleto.split(' ')[0] || usuario.username;
   return (
-    <TarjetaAcceso titulo={crear ? 'Crear empresa' : 'Seleccionar empresa'} icono="building-2" aviso={aviso} volver={false}
+    <TarjetaAcceso titulo={crear ? 'Crear empresa' : 'Seleccionar empresa'} icono="building-2" aviso={aviso} volver={false} soloMarca
       sub={crear ? 'Configure los datos de su empresa para comenzar.' : `Hola, ${nombre}. Elija la empresa con la que va a trabajar.`}>
       {emp === undefined ? <div className="au-emp__cargando" aria-busy="true">Cargando…</div>
         : emp && !crear ? (

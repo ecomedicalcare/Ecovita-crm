@@ -1,3 +1,4 @@
+import { envioDe } from '../fiscal/ecf/documento';
 import { type CeldaPulso, calcularTotales, documentoFiscal, type ClienteVenta, type DocVenta, type DocVentaFila, type PaginaVentas, type VistaVentas } from '@ecovita/shared';
 import { num, sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
@@ -80,7 +81,7 @@ export async function leerDoc(id: number): Promise<DocVenta> {
       coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = e.creado_por), '') AS por
     FROM ventas.envios e WHERE e.documento_id = :id ORDER BY e.creado_en DESC LIMIT 10`, { id });
   const { lineas, totales } = calcularTotales(ls);
-  return { ...d, lineas, totales, cobros, envios };
+  return { ...d, lineas, totales, cobros, envios, ecf: d.ncf.startsWith('E') ? await envioDe(id) : null };
 }
 
 /** Clientes para la factura: contactos (clientes) y pacientes, por nombre, RNC o cédula. */

@@ -24,3 +24,4 @@
 .au-emp__sel select:focus-visible { outline: 2px solid var(--au-acc); outline-offset: 1px; }
 .au-emp__volver { justify-self: center; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--au-muted); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; padding: 6px; }
 .au-emp__cargando { padding: 20px; text-align: center; color: var(--au-muted); }
+.au-card__brand .au-card__marca { height: 26px; width: auto; }

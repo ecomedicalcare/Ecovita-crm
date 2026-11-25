@@ -1,5 +1,5 @@
 import qrcode from 'qrcode-generator';
-import type { PdfVenta } from '@ecovita/shared';
+import { urlTimbreEcf, type PdfVenta } from '@ecovita/shared';
 import { urlCrm } from '@/lib/crm';
 import { C, PAPEL, dmy, e, medidas } from '../../docmed/pdf/cuerpo';
 import { COLOR, cuerpoFactura } from './cuerpo';
@@ -11,13 +11,11 @@ import { COLOR, cuerpoFactura } from './cuerpo';
  * QR: mientras sea NCF de papel lleva a la validación de Ecognia; con e-CF, a la consulta del timbre en la DGII.
  */
 export const urlValidarFactura = (token: string) => `${location.origin}/validar/factura?token=${token}`;
-const fechaDgii = (f: string) => dmy(f.slice(0, 10)).replaceAll('/', '-');
 function urlQr(p: PdfVenta) {
   const d = p.doc;
-  if (!p.codigo_seguridad || !d.ncf.startsWith('E')) return urlValidarFactura(p.token);
-  const q = new URLSearchParams({ RncEmisor: p.centro.rnc.replace(/\D/g, ''), RncComprador: d.cliente_rnc.replace(/\D/g, ''), ENCF: d.ncf, FechaEmision: fechaDgii(d.fecha),
-    MontoTotal: d.total.toFixed(2), FechaFirma: p.fecha_firma ? new Date(p.fecha_firma).toLocaleString('es-DO', { hour12: false }).replace(',', '').replaceAll('/', '-') : '', CodigoSeguridad: p.codigo_seguridad });
-  return `https://ecf.dgii.gov.do/ecf/ConsultaTimbre?${q}`;
+  if (!p.codigo_seguridad || !d.ncf.startsWith('E') || !p.ecf) return urlValidarFactura(p.token);
+  return urlTimbreEcf({ ambiente: p.ecf.ambiente, rnc_emisor: p.centro.rnc, rnc_comprador: d.cliente_rnc, encf: d.ncf, fecha: d.fecha, total: p.ecf.total || d.total,
+    fecha_firma: p.ecf.fecha_firma, codigo: p.codigo_seguridad, resumen: p.ecf.resumen });
 }
 
 function pie(p: PdfVenta, k: number) {
@@ -26,7 +24,7 @@ function pie(p: PdfVenta, k: number) {
   const q = qrcode(0, 'M'); q.addData(urlQr(p)); q.make();
   const qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace('<svg ', `<svg style="width:${mm(22)};height:${mm(22)};display:inline-block" `);
   const ecf = p.codigo_seguridad ? `<div style="font-size:${pt(7.5)};color:${C.txt};margin-top:${mm(1)};">Código de seguridad: <b style="font-family:'DejaVu Sans Mono',monospace;">${e(p.codigo_seguridad)}</b></div>
-${p.fecha_firma ? `<div style="font-size:${pt(7.5)};color:${C.txt};">Fecha de firma digital: <b>${e(new Date(p.fecha_firma).toLocaleString('es-DO', { hour12: false }))}</b></div>` : ''}` : '';
+${p.fecha_firma ? `<div style="font-size:${pt(7.5)};color:${C.txt};">Fecha de firma digital: <b>${e(p.ecf?.fecha_firma || new Date(p.fecha_firma).toLocaleString('es-DO', { hour12: false }))}</b></div>` : ''}` : '';
   const ahora = new Date().toLocaleString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '');
   return `<table width="100%" cellspacing="0" cellpadding="0"><tr>
 <td style="vertical-align:bottom;padding-right:${mm(3)};"><div style="font-size:${pt(10)};font-weight:bold;color:${C.azul};">${e(p.cfg.pie)}</div>

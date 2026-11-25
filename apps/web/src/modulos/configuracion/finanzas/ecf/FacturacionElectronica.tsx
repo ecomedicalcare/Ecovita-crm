@@ -72,7 +72,7 @@ export function FacturacionElectronica() {
             : <p className="ck-hint">Activa los tipos electrónicos en Comprobantes.</p>}
           <Link className="ck-btn ck-btn--ghost" to="/configuracion/finanzas?s=comprobantes"><Icono n="list-ordered" /> Ir a Comprobantes</Link>
         </Paso>
-        <Paso n={5} titulo="Verificar" desc="Prueba todo en el servidor, paso por paso, sin emitir nada" listo={e.vigente}>
+        <Paso n={5} titulo="Probar conexión con la DGII" desc="Prueba todo en el servidor, paso por paso, sin emitir nada: certificado, firma y autenticación real con la DGII" listo={e.vigente}>
           <Verificacion e={e} pendientes={s.cambios.length} recargar={recargar} />
         </Paso>
         <Paso n={6} titulo="Activar" desc="Solo se puede con una verificación correcta y vigente" listo={e.modo === 'electronico'}>
