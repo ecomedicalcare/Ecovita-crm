@@ -10,7 +10,7 @@ import { leerDoc, leerVenta } from './leer';
 /**
  * PDF de la factura (fin-4b): el documento, el emisor (Mi empresa) y los ajustes del PDF. Lo dibuja la web con el mismo
  * sistema de la receta (apps/web/src/modulos/ventas/pdf). El QR lleva a la validación pública (/validar/factura);
- * con el e-CF (fin-5) suma el código de seguridad y la fecha de firma, que hoy quedan vacíos.
+ * con el e-CF (fin-5c1) suma el código de seguridad, la fecha de firma y el QR del timbre de la DGII.
  */
 const FORMATOS = ['carta', 'media', 'a5'] as const;
 export async function ajustesPdf(): Promise<Pick<PdfVenta, 'centro' | 'cfg'>> {
@@ -23,9 +23,12 @@ export async function ajustesPdf(): Promise<Pick<PdfVenta, 'centro' | 'cfg'>> {
   };
 }
 
-async function extra(id: number) {
-  return (await uno<{ codigo_seguridad: string; fecha_firma: string | null }>(`SELECT coalesce(codigo_seguridad, '') AS codigo_seguridad, fecha_firma::text AS fecha_firma
-    FROM ventas.documentos WHERE id = :id`, { id }))!;
+async function extra(id: number): Promise<Pick<PdfVenta, 'codigo_seguridad' | 'fecha_firma' | 'ecf'>> {
+  const r = (await uno<{ codigo_seguridad: string; fecha_firma: string | null; ambiente: string | null; resumen: boolean | null; ff: string | null; total: number | null }>(`SELECT
+      coalesce(d.codigo_seguridad, '') AS codigo_seguridad, d.fecha_firma::text AS fecha_firma, e.ambiente, e.resumen, e.fecha_firma AS ff, e.monto_total::float AS total
+    FROM ventas.documentos d LEFT JOIN finanzas.ecf_envios e ON e.documento_id = d.id WHERE d.id = :id`, { id }))!;
+  return { codigo_seguridad: r.codigo_seguridad, fecha_firma: r.fecha_firma,
+    ecf: r.ambiente ? { ambiente: r.ambiente as 'pruebas' | 'certificacion' | 'produccion', resumen: !!r.resumen, fecha_firma: r.ff ?? '', total: r.total ?? 0 } : null };
 }
 
 /** Con sesión: el PDF de un documento (no los borradores: no tienen número ni NCF todavía). */

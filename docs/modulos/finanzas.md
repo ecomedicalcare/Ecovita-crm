@@ -118,8 +118,8 @@ Carlos (25-nov-2026): la serie B vuelve a correr; el e-CF lo configura y lo comp
 - [x] Activar solo con la última verificación correcta y **vigente** (huella de la configuración: si se cambia el
       certificado, la clave, el conector, el ambiente o las direcciones, hay que verificar de nuevo). El modo no se puede
       cambiar desde «Guardar» de la sección: solo con el botón del paso 6.
-- [ ] fin-5c: enviar cada e-CF (XML firmado o JSON al proveedor), TrackId, aceptado / rechazado, código de seguridad
-      y fecha de firma en el PDF, RFCE para consumo < RD$250,000, notas de crédito electrónicas.
+- [x] fin-5c1 (abajo). [ ] fin-5c2: notas de crédito electrónicas (E34), anulación de rangos (ANECF), contingencia y
+      envío por proveedor tecnológico.
 
 ### fin-4c1 · Caja y secciones Facturación y Caja — hecha
 - [x] **Ventas › Caja** (`/ventas/caja`, migración 047, reemplaza la caja de Facturación del CRM): un turno por usuario
@@ -367,3 +367,26 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
       a una tabla y quedaban viejas; ahora se calculan en vivo y «Descartar» solo guarda la clave (vuelve si reaparece).
 - Probado con datos ficticios (luego borrados): factura con descuento e ITBIS (2 162 = 2 162), cobros en efectivo y
   tarjeta, anulación de cobros y factura, factura sin cuenta → alerta → Contabilizar, descartar alerta; 1440 y 390 px.
+
+### fin-5c1 · Emitir el e-CF a la DGII — hecha (25-nov-2026)
+- [x] **XML del e-CF** en el orden exacto del XSD oficial v1.0 (E31, E32, E33, E34, E44, E45…): emisor, comprador, líneas con
+      indicador de facturación (ITBIS 18 / 16 / 0 % o exento) y bien o servicio, totales, otra moneda y referencia (notas).
+      Validado con `xmllint` contra los XSD de la DGII (`tools/ecf-xsd/`).
+- [x] **Firma al emitir** (misma transacción): si no se puede firmar, la factura no se emite y el e-NCF no se gasta. Quedan
+      fijos la fecha de firma y el **código de seguridad** (6 primeros caracteres de la firma).
+- [x] **Envío con cola** (`finanzas.ecf_envios`): token de la DGII en caché (semilla → firma → token, 50 min; si da 401 se
+      pide otro y se reintenta), e-CF completo → **TrackId** → consulta hasta «Aceptado», «Aceptado condicional» o
+      «Rechazado»; consumo E32 < RD$250,000 → **resumen RFCE** (responde al momento). Sin conexión: «Sin respuesta» y se
+      reintenta solo (1, 2, 4… hasta 60 min); la API revisa la cola cada minuto.
+- [x] **En la factura:** bloque «Facturación electrónica» con estado, ambiente (pruebas: sin validez fiscal), e-NCF,
+      código, firma, TrackId, mensajes de la DGII, «Enviar ahora / Consultar estado» y **XML firmado** (en la bitácora).
+- [x] **PDF:** código de seguridad, fecha de firma y **QR del timbre** según el ambiente (`ConsultaTimbre`, o
+      `ConsultaTimbreFC` para el resumen de consumo), con el total en pesos.
+- [x] «Verificar ahora» pasa a llamarse **Probar conexión con la DGII** (Carlos).
+- [x] `tools/simulador-dgii.mjs`: simulador local de la DGII (autenticación, recepción, TrackId, RFCE; valida XSD y firma;
+      `RECHAZAR=1` para probar el rechazo), porque el entorno de desarrollo no llega a la DGII.
+- Probado con datos ficticios (borrados): certificado de prueba, probar conexión, activar; E32 chica (RFCE aceptado),
+  E32 grande y E31 (TrackId → en proceso → aceptado); DGII caída (sin respuesta y reintento); rechazo con su motivo;
+  vista en escritorio y celular; PDF con el QR del timbre.
+- **Pendiente con la DGII real** (`docs/pendientes-produccion.md`): enviar en TesteCF desde el servidor con el certificado
+  de Carlos antes de pasar a certificación.

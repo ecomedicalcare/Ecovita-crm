@@ -44,3 +44,10 @@ export const cerrarCaja = (f: { contado?: number; conteo?: Record<string, number
 export const reabrirCaja = (id: number, motivo: string) => post<{ mensaje: string }>('caja_reabrir', { id, motivo });
 export const clientePaciente = (id: number) => api<ClienteVenta | null>(`/api/ventas/cliente_paciente?id=${id}`, { cache: 'no-store' });
 export const tasa = (moneda: string, fecha: string) => api<{ tasa: { venta: number; fecha: string } | null }>(`/api/ventas/tasa?moneda=${moneda}&fecha=${fecha}`, { cache: 'no-store' });
+/** fin-5c1: enviar / consultar el e-CF en la DGII ya, y bajar su XML firmado. */
+export const enviarEcf = (id: number) => post<{ mensaje: string; estado: string }>('ecf_enviar', { id });
+export async function bajarXmlEcf(id: number, nombre: string) {
+  const { apiBlob } = await import('@/lib/api');
+  const b = await apiBlob(`/api/ventas/ecf_xml?id=${id}`), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = `${nombre}.xml`; a.click(); window.setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}

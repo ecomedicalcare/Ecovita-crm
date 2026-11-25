@@ -137,3 +137,10 @@ Falta hacer en el servidor (solo Carlos):
       (nunca a producción con pacientes), correr la prueba completa (OWASP Top 10, API, accesos entre usuarios) y
       corregir cada hallazgo con su prueba de concepto. Guías en el plugin `ecovita-seguridad` (`strix-*`).
 - [ ] Repetir la prueba de inyección SQL (`node tools/probar-inyeccion.mjs`, API local con datos ficticios) y sumarle los POST.
+
+## e-CF (fin-5c1, 25-nov-2026)
+- [ ] Desde el servidor (que sí llega a ecf.dgii.gov.do): subir el certificado real, «Probar conexión con la DGII» en
+      **Pruebas (TesteCF)**, activar y emitir 1 factura E32 chica (RFCE), 1 E32 de más de RD$250,000 y 1 E31; confirmar
+      «Aceptado» y el QR del PDF en la consulta de timbre de la DGII.
+- [ ] Revisar que la dirección de Mi empresa tenga 100 caracteres o menos (la DGII la corta) y que el correo y el
+      teléfono (809-000-0000) estén bien escritos: salen en cada e-CF.

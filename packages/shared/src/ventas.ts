@@ -48,7 +48,9 @@ export interface PaginaVentas { items: DocVentaFila[]; total: number; page: numb
 export interface CobroVenta { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; por: string; anulado: boolean }
 export interface DocVenta extends DocVentaFila {
   contacto_id: number | null; paciente_id: number | null; cliente_correo: string; cliente_telefono: string; ncf_tipo_id: number | null; ncf_tipo: string;
-  notas: string; lineas: LineaCalc[]; totales: TotalesVenta; cobros: CobroVenta[]; envios: EnvioVenta[]; token: string; emitida_en: string | null; por: string; motivo_anulacion: string; documento_origen: string;
+  notas: string; lineas: LineaCalc[]; totales: TotalesVenta; cobros: CobroVenta[]; envios: EnvioVenta[]; token: string;
+  /** fin-5c1: el e-CF en la DGII (null con NCF de papel). */
+  ecf?: import('./finanzas-ecf-envio.js').EnvioEcf | null; emitida_en: string | null; por: string; motivo_anulacion: string; documento_origen: string;
 }
 /** Cliente al facturar: contacto, paciente (se enlaza como cliente al emitir), del padrón de la DGII o consumidor final. */
 export interface ClienteVenta { tipo: 'contacto' | 'paciente' | 'final' | 'padron'; id: number | null; nombre: string; rnc: string; correo: string; telefono: string; tipo_ncf: string; dias_credito: number }
@@ -58,6 +60,8 @@ export interface EnvioVenta { canal: 'email' | 'whatsapp'; destino: string; ok: 
 /** Datos del PDF de la factura / cotización (fin-4b): el documento, el emisor y los ajustes; listo para el e-CF (fin-5). */
 export interface PdfVenta {
   doc: DocVenta; token: string; codigo_seguridad: string; fecha_firma: string | null;
+  /** fin-5c1: ambiente y si es resumen de consumo (el QR del timbre cambia); null con NCF de papel. */
+  ecf?: { ambiente: import('./finanzas-ecf.js').AmbienteEcf; resumen: boolean; fecha_firma: string; total: number } | null;
   centro: { nombre: string; especialidad: string; direccion: string; telefono: string; whatsapp: string; email: string; rnc: string; logo: string | null; sello: string | null; sello_mm: number };
   cfg: { formato: 'carta' | 'media' | 'a5'; marca_agua: boolean; marca_alpha: number; logo: boolean; sello: boolean; pie: string; terminos: string };
 }

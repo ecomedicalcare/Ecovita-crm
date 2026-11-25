@@ -19,7 +19,7 @@ export function Verificacion({ e, pendientes, recargar }: { e: EstadoEcf; pendie
   };
   return <>
     <div className="ecf-verif__cab">
-      <Boton variante="primary" icono="play" ocupado={oc} disabled={oc || pendientes > 0} onClick={() => void correr()}>{r ? 'Verificar de nuevo' : 'Verificar ahora'}</Boton>
+      <Boton variante="primary" icono="send" ocupado={oc} disabled={oc || pendientes > 0} onClick={() => void correr()}>{r ? 'Probar de nuevo' : 'Probar conexión con la DGII'}</Boton>
       {pendientes > 0 ? <small className="vt-mal">Guarda los cambios antes de verificar.</small>
         : r && <small>{`Última: ${fh(r.fecha)}${r.por ? ` · ${r.por}` : ''} · ${r.conector === 'directo' ? 'directo DGII' : 'proveedor'} · ${r.ambiente}`}{!e.vigente && r.ok ? ' · cambió la configuración: verifica de nuevo' : ''}</small>}
     </div>
@@ -29,6 +29,6 @@ export function Verificacion({ e, pendientes, recargar }: { e: EstadoEcf; pendie
         <span className="ecf-pasos__ico"><Icono n={x.ok === true ? 'check' : x.ok === null ? 'triangle-alert' : 'x'} /></span>
         <span><b>{x.titulo}</b><small>{x.detalle}</small></span><em>{x.ms ? `${x.ms} ms` : ''}</em></li>))}</ol>}
     {r && <p className={`ecf-resultado ${r.ok ? 'ecf-ok' : 'ecf-mal'}`}><Icono n={r.ok ? 'badge-check' : 'circle-x'} />
-      {r.ok ? 'Verificación correcta: la configuración funciona sin errores.' : `${r.pasos.filter((x) => x.ok === false).length} paso(s) con error. Corrige lo indicado y verifica de nuevo.`}</p>}
+      {r.ok ? 'Verificación correcta: la configuración funciona sin errores.' : `${r.pasos.filter((x) => x.ok === false).length} paso(s) con error. Corrige lo indicado y prueba de nuevo.`}</p>}
   </>;
 }

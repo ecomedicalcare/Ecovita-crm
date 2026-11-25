@@ -15,3 +15,16 @@ export async function aplicarAlArrancar() {
     console.error('[migraciones] no se pudieron aplicar al arrancar:', (e as Error).message);
   }
 }
+
+/** fin-5c1: cada minuto revisa la cola de envío de e-CF a la DGII (pendientes, reintentos y TrackId por consultar). */
+export function iniciarColaEcf() {
+  const t = setInterval(() => {
+    void (async () => {
+      const { pgConfigurado } = await import('./lib/pg');
+      if (!pgConfigurado()) return;
+      const { procesarCola } = await import('./modulos/fiscal/ecf/envio');
+      await procesarCola();
+    })().catch((e: Error) => console.warn('[ecf] cola:', e.message));
+  }, 60_000);
+  t.unref?.();
+}

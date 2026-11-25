@@ -6,6 +6,7 @@ import { tomarNcf } from '../fiscal/ncf';
 import { registrarLog } from '../perfil/registro';
 import { HOY, err, exigir, siguienteNumero, type Quien } from './comun';
 import { asentarVenta } from './contab';
+import { enviarPronto, prepararEcf } from '../fiscal/ecf/envio';
 
 /**
  * Emitir una factura (fin-4a): en UNA transacción toma el número interno (FAC-), el NCF de la secuencia activa (con bloqueo:
@@ -53,11 +54,14 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion) {
     await ej(`UPDATE ventas.documentos SET estado = 'emitida', numero = :numero, ncf = :ncf, ncf_tipo_id = :tipo, secuencia_id = :sec, contacto_id = :contacto,
         vence = coalesce(vence, fecha + :dias::int), emitida_en = now(), emitida_por = :u WHERE id = :id`,
     { numero, ncf: ncf.ncf, tipo: tipoId, sec: ncf.secuenciaId, contacto, dias: d.dias, u: q.uid, id }, t);
-    return { numero, ncf: ncf.ncf, nombre: d.nombre, total: d.total, as: await asentarVenta(t, id, q.uid) };
+    // fin-5c1: el e-CF se arma y se firma aquí (si falla, no se emite y el e-NCF no se gasta); se envía después
+    const ecf = ncf.ncf.startsWith('E') ? await prepararEcf(t, id, q.uid).catch((e: Error) => { throw err(`No se pudo firmar el e-CF: ${e.message}`, 409, 'ecf'); }) : null;
+    return { numero, ncf: ncf.ncf, nombre: d.nombre, total: d.total, as: await asentarVenta(t, id, q.uid), ecf };
   });
+  if (r.ecf) enviarPronto(id);
   const as = r.as.numero ? ` Asiento ${r.as.numero}.` : r.as.aviso ? ` ${r.as.aviso}` : '';
   await registrarLog(q.uid, 'emitir_factura', 'ventas', `Emitió la factura ${r.numero} (NCF ${r.ncf}) a ${r.nombre} por ${r.total.toFixed(2)}${as}`, p, { referencia: id });
-  return { mensaje: `Factura ${r.numero} emitida con el NCF ${r.ncf}.${as}`, numero: r.numero, ncf: r.ncf };
+  return { mensaje: `Factura ${r.numero} emitida con el NCF ${r.ncf}.${r.ecf ? ` e-CF firmado (código ${r.ecf.codigo}); se está enviando a la DGII.` : ''}${as}`, numero: r.numero, ncf: r.ncf };
 }
 
 /** Convertir una cotización en factura (borrador): copia cliente y líneas; la cotización queda «aceptada». */

@@ -9,10 +9,12 @@ import { ModalCobro } from './ModalCobro';
 import { ModalEnviar } from './ModalEnviar';
 import { Resumen } from './Resumen';
 import { VistaVivo } from './VistaVivo';
+import { EcfEstado } from './EcfEstado';
+import '../ecf.css';
 
 /**
  * Vista de un documento emitido: cliente, comprobante, líneas, cobros y lo que se puede hacer según su estado (cobrar,
- * anular un cobro, anular, convertir una cotización, editarla), el PDF y el envío por correo o WhatsApp (fin-4b).
+ * anular un cobro, anular, convertir una cotización, editarla), el PDF y el envío por correo o WhatsApp (fin-4b); con e-CF, su estado en la DGII (fin-5c1).
  */
 const fd = (f: string) => new Date(f.length > 10 ? f : `${f}T12:00`).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -66,6 +68,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
               {!c.anulado && puede('puede_anular_facturas') && <BotonIcono icono="undo-2" tono="danger" etiqueta={`Anular el cobro ${c.numero}`} onClick={() => anularCobro(c.id, c.numero)} />}</div>;
           })}
         </section>}
+        {d.ecf && <EcfEstado docId={d.id} e={d.ecf} recargar={recargar} />}
       </div>
       <div className="vt-lateral">
       <Resumen t={d.totales} moneda={d.moneda} titulo={cot ? 'Cotización' : 'Factura'} extra={!cot && d.estado !== 'anulada' && <><dt>Cobrado</dt><dd>{api.dinero(d.pagado, d.moneda)}</dd>

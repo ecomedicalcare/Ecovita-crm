@@ -1,0 +1,11 @@
+/* fin-5c1: el e-CF en la DGII dentro de la factura (estado, datos, mensajes y acciones) */
+.vt-ecf h2 { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.vt-ecf h2 .ck-tag { margin-left: auto; display: inline-flex; align-items: center; gap: .3rem; }
+.vt-ecf__datos { margin: .2rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .55rem .9rem; }
+.vt-ecf__datos > div { min-width: 0; } .vt-ecf__datos dt { font-size: .72rem; color: var(--ck-muted); font-weight: 600; }
+.vt-ecf__datos dd { margin: .1rem 0 0; font-size: .86rem; overflow-wrap: anywhere; }
+.vt-ecf__prueba, .vt-ecf__track { color: var(--ck-muted); font-size: .74rem; }
+.vt-ecf__msj { list-style: none; margin: .7rem 0 0; padding: .55rem .75rem; border-radius: .7rem; display: grid; gap: .3rem; font-size: .82rem; overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--k, #2563eb) 9%, transparent); }
+.vt-ecf__msj.is-danger { --k: #dc2626; } .vt-ecf__msj.is-warn { --k: #d97706; } .vt-ecf__msj.is-ok { --k: #059669; }
+.vt-ecf__acc { margin-top: .7rem; display: flex; flex-wrap: wrap; gap: .45rem; }
