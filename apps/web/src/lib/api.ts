@@ -27,6 +27,10 @@ export const tokens = {
   alExpirar(fn: () => void) {
     alExpirar = fn;
   },
+  /** La familia de la sesión (claim «fam»): cambia en cada inicio de sesión, la comparten las pestañas de esta sesión. */
+  familia(): string {
+    try { return (JSON.parse(atob((accessToken ?? '').split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/'))) as { fam?: string }).fam ?? ''; } catch { return ''; }
+  },
 };
 
 async function leerError(res: Response): Promise<ErrorApi> {

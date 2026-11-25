@@ -10,6 +10,7 @@ import { RedirIndicaciones, RedirMedicoLegales } from '@/marco/Redirecciones';
 import { prepintarMarco } from '@/marco/prepintado';
 import { PaginaLogin } from '@/modulos/login/PaginaLogin';
 import { PaginaVerificar2fa } from '@/modulos/login/PaginaVerificar2fa';
+import { PaginaEmpresa } from './modulos/login/PaginaEmpresa';
 import { PaginaCambiarContrasena } from '@/modulos/login/PaginaCambiarContrasena';
 import { PaginaRecuperar } from '@/modulos/login/PaginaRecuperar';
 import { PaginaRestablecer } from '@/modulos/login/PaginaRestablecer';
@@ -64,6 +65,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/verificar-correo" element={<PaginaVerificarCorreo />} />
           <Route element={<RequireAuth />}>
             <Route path="/cambiar-contrasena" element={<PaginaCambiarContrasena />} />
+            <Route path="/empresa" element={<PaginaEmpresa />} />
             {/* Documentos para imprimir: fuera del marco del CRM */}
             <Route element={<RequireAuth permiso="puede_ver_pacientes" />}>
               <Route path="/pacientes/carnet" element={<PaginaCarnet />} />

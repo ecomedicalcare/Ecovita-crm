@@ -1,0 +1,26 @@
+/* Seleccionar / crear empresa (pedido de Carlos, 25-nov-2026): una tarjeta por empresa y el formulario de la primera. */
+.au-emp, .au-emp__vacia { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; border: 1px solid var(--au-line); background: var(--au-field); color: var(--au-ink); font: inherit; text-align: left; min-width: 0; }
+.au-emp { cursor: pointer; transition: border-color .25s, transform .25s var(--au-spring), box-shadow .25s; }
+.au-emp:hover { border-color: var(--au-acc); box-shadow: 0 10px 26px -18px var(--au-acc); }
+.au-emp:active { transform: scale(.985); }
+.au-emp:focus-visible { outline: 2px solid var(--au-acc); outline-offset: 3px; }
+.au-emp > svg { flex: none; color: var(--au-acc); }
+.au-emp__logo { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; overflow: hidden; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--au-acc-3), var(--au-acc)); }
+.au-emp__logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 4px; }
+.au-emp__t { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; }
+.au-emp__t b { font-size: 1rem; overflow-wrap: anywhere; }
+.au-emp__t small { color: var(--au-muted); font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }
+.au-emp__vacia { flex-direction: column; text-align: center; gap: 6px; padding: 22px 16px; }
+.au-emp__vacia b { font-size: 1rem; } .au-emp__vacia small { color: var(--au-muted); font-size: .84rem; }
+.au-emp__vacia-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: var(--au-acc); background: color-mix(in srgb, var(--au-acc) 12%, transparent); margin-bottom: 4px; }
+.au-emp__nueva { margin-top: 10px; width: 100%; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; border: 1.5px dashed var(--au-acc);
+  background: none; color: var(--au-acc); font: inherit; font-weight: 700; cursor: pointer; }
+.au-emp__nueva:focus-visible, .au-emp__volver:focus-visible { outline: 2px solid var(--au-acc); outline-offset: 2px; }
+.au-emp__form { display: grid; gap: 12px; }
+.au-emp__form .au-seg[data-i="1"] .au-seg__pill { transform: translateX(100%); }
+.au-emp__dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.au-emp__sel { display: grid; gap: 6px; font-size: .8rem; font-weight: 700; color: var(--au-muted); }
+.au-emp__sel select { min-height: 50px; width: 100%; padding: 0 14px; border-radius: 14px; border: 1px solid var(--au-line); background: var(--au-field); color: var(--au-ink); font: inherit; font-size: .95rem; font-weight: 500; }
+.au-emp__sel select:focus-visible { outline: 2px solid var(--au-acc); outline-offset: 1px; }
+.au-emp__volver { justify-self: center; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--au-muted); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; padding: 6px; }
+.au-emp__cargando { padding: 20px; text-align: center; color: var(--au-muted); }
