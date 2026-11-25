@@ -26,10 +26,16 @@ html[data-shell="v2"] .crm-bg-flow[data-estilo="aurora"] i:nth-child(4) { right:
 /* Líneas de datos (wind lines): trazos finos en degradado que viajan */
 html[data-shell="v2"] .crm-bg-flow[data-estilo="lineas"] svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 html[data-shell="v2"] .crm-bg-flow[data-estilo="lineas"] path { stroke-width: 1.4px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 420 900;
-    opacity: .42; animation: ecoLinea var(--d, 18s) linear infinite; animation-delay: var(--o, 0s); }
-html[data-shell="v2"][data-theme="dark"] .crm-bg-flow[data-estilo="lineas"] path { opacity: .35; }
+    opacity: .28; animation: ecoLinea var(--d, 18s) linear infinite; animation-delay: var(--o, 0s); }
+html[data-shell="v2"][data-theme="dark"] .crm-bg-flow[data-estilo="lineas"] path { opacity: .16; }
 @keyframes ecoLinea { from { stroke-dashoffset: 1320; } to { stroke-dashoffset: 0; } }
 /* Partículas (campo de flujo): el canvas ocupa la capa */
 html[data-shell="v2"] .crm-bg-flow[data-estilo="particulas"] canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 html[data-shell="v2"][data-motion="off"] .crm-bg-flow :is(i, b, path) { animation: none; }
 @media (prefers-reduced-motion: reduce) { html[data-shell="v2"] .crm-bg-flow :is(i, b, path) { animation: none; } }
+/* Detrás de todo (Carlos, 25-nov-2026): el header y las tarjetas de vidrio son translúcidos; los estilos nítidos
+   (líneas, partículas, red neuronal) se desvanecen en la franja del header y quedan suaves, para no verse «encima». */
+html[data-shell="v2"] .crm-bg-flow:is([data-estilo="lineas"], [data-estilo="particulas"], [data-estilo="neuronal"]) {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 88px, #000 190px); mask-image: linear-gradient(to bottom, transparent 0, transparent 88px, #000 190px); }
+html[data-shell="v2"] .crm-bg-flow[data-estilo="lineas"] svg { filter: blur(.6px); }
+html[data-shell="v2"] .crm-bg-flow[data-estilo="neuronal"] canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

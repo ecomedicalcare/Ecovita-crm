@@ -2,12 +2,12 @@ import { CORRIENTE_DEF, CORRIENTE_NEUTRA_CLARO, ESTILOS_CORRIENTE, type Corrient
 import { Icono } from '@/kit';
 
 /**
- * Corriente de fondo (Carlos, 25-nov-2026): el estilo (suave, líneas de datos, aurora, partículas) y su color en degradado
+ * Corriente de fondo (Carlos, 25-nov-2026): el estilo (suave, líneas de datos, aurora, partículas, red neuronal) y su color en degradado
  * para claro y para oscuro. Predeterminado: neutro gris azulado en claro y la paleta en oscuro; cada modo tiene su
  * «Predeterminado» y «Restablecer corriente» vuelve todo a como venía.
  */
 interface Props { prefs: Preferencias; cambiar: <K extends keyof Preferencias>(k: K, v: Preferencias[K]) => void }
-const ICO: Record<CorrientePz['estilo'], string> = { flujo: 'wind', lineas: 'activity', aurora: 'cloud', particulas: 'sparkles' };
+const ICO: Record<CorrientePz['estilo'], string> = { flujo: 'wind', lineas: 'activity', aurora: 'cloud', particulas: 'sparkles', neuronal: 'brain' };
 const hex = (v: string, d: string) => (/^#[0-9a-f]{6}$/i.test(v.trim()) ? v.trim() : d);
 
 export function CorrienteCfg({ prefs, cambiar }: Props) {

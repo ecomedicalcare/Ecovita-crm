@@ -11,7 +11,8 @@
 }
 /* táctil: el asa siempre visible */
 @media (hover: none) { .it-asa { opacity: .8; } }
-.is-listo { box-shadow: 0 0 0 2px var(--ck-acc) !important; }
+/* solo en Ítems (antes «.is-listo» suelto pintaba un borde en cualquier módulo con esa clase) */
+.ck-fila.is-listo, .it-tile.is-listo { box-shadow: 0 0 0 2px var(--ck-acc) !important; }
 .it-hueco { opacity: .35; filter: saturate(.4); pointer-events: none; animation: none !important; box-shadow: none !important; }
 .ck-fila.it-hueco { outline: 2px dashed color-mix(in srgb, var(--ck-acc) 60%, var(--ck-line)); outline-offset: -2px; }
 .it-tile.it-hueco { border: 2px dashed color-mix(in srgb, var(--ck-acc) 60%, var(--ck-line)); transform: none !important; }

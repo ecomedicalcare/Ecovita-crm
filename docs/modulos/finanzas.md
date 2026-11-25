@@ -390,3 +390,18 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
   vista en escritorio y celular; PDF con el QR del timbre.
 - **Pendiente con la DGII real** (`docs/pendientes-produccion.md`): enviar en TesteCF desde el servidor con el certificado
   de Carlos antes de pasar a certificación.
+
+### fin-6a · Certificación e-CF — hecha (25-nov-2026)
+- [x] Módulo **Finanzas › Certificación e-CF** (`/certificacion-ecf`, permiso de configurar contabilidad): los 12 pasos de
+      la DGII (requisitos, certificado, postulación, pruebas de datos, aprobación comercial, simulación, representación
+      impresa y su validación, URLs de recepción y de producción, declaración jurada, completada) con **progreso en vivo**.
+- [x] Automáticos con los datos del sistema: RNC de Mi empresa, certificado vigente, e-CF aceptados / rechazados por tipo en
+      el ambiente de Certificación, y Producción + e-CF activo al final. Los de la Oficina Virtual se marcan (pendiente /
+      en curso / listo) con número de solicitud, fecha y nota, en la bitácora.
+- [x] Cambiar el ambiente (Pruebas, Certificación, Producción) desde los pasos: vuelve al papel hasta probar la conexión y
+      activar de nuevo; a Producción solo con la declaración jurada lista. Aviso arriba del ambiente en que se está.
+- [x] Corrección: un estilo de Ítems (`.is-listo`) pintaba un borde en cualquier pieza con esa clase en todo el CRM.
+- [ ] fin-6b: recepción de e-CF de otros emisores (URLs públicas de recepción, aprobación comercial y autenticación),
+      Facturas recibidas (ACECF / ARECF) y la aprobación comercial.
+- [x] Corriente de fondo (Carlos): nunca por encima de nada; los estilos nítidos se desvanecen en la franja del header y
+      quedan más tenues. Estilo nuevo **Red neuronal Ecognia** (IA): nodos, hilos por cercanía y pulsos que viajan.

@@ -3,6 +3,7 @@ import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { estadoEcf } from '@/modulos/fiscal/ecf/estado';
 import { guardarClaveApi, quitarSecreto, subirCertificado } from '@/modulos/fiscal/ecf/guardar';
+import { cambiarAmbiente, leerCertificacion, marcarPaso } from '@/modulos/fiscal/ecf/certificacion';
 import { cambiarModo, verificarEcf } from '@/modulos/fiscal/ecf/verificar';
 
 export const runtime = 'nodejs';
@@ -13,10 +14,13 @@ type P = { accion: string };
 /**
  * /api/ecf/:accion — asistente de Facturación electrónica (fin-5b). Todo pide «Configurar contabilidad» (Configuraciones
  * › Finanzas): GET estado; POST certificado (multipart: archivo + clave), clave_api, quitar, verificar, activar, desactivar.
+ * Certificación e-CF (fin-6): GET certificacion; POST cert_paso (marcar un paso) y cert_ambiente (cambiar el ambiente).
  */
 export const GET = conAuth<P>(null, async (_req, ctx, { accion }) => {
+  const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  if (accion === 'certificacion') return json(await leerCertificacion(q), SIN_CACHE);
   if (accion !== 'estado') throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await estadoEcf({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
+  return json(await estadoEcf(q), SIN_CACHE);
 });
 
 export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
@@ -27,7 +31,8 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
   }
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const w: Record<string, () => Promise<unknown>> = { clave_api: () => guardarClaveApi(q, String(i.clave ?? ''), p), quitar: () => quitarSecreto(q, String(i.que ?? ''), p),
-    verificar: () => verificarEcf(q, p), activar: () => cambiarModo(q, true, p), desactivar: () => cambiarModo(q, false, p) };
+    verificar: () => verificarEcf(q, p), activar: () => cambiarModo(q, true, p), desactivar: () => cambiarModo(q, false, p),
+    cert_paso: () => marcarPaso(q, i, p), cert_ambiente: () => cambiarAmbiente(q, String(i.ambiente ?? ''), p) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion]());
 });

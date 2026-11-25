@@ -74,6 +74,11 @@ const NUEVOS: ModuloMenu[] = [
     k: 'compras', l: 'Compras', i: 'shopping-cart', u: 'compras', g: 'Finanzas', p: 'puede_ver_contabilidad',
     kw: 'compras facturas proveedor suplidor retenciones 606 dgii por pagar', crm: 'contabilidad',
   },
+  {
+    // Finanzas › Certificación e-CF (fin-6, Carlos 25-nov-2026): los 12 pasos de la DGII para ser emisor electrónico
+    k: 'certificacion_ecf', l: 'Certificación e-CF', i: 'badge-check', u: 'certificacion-ecf', g: 'Finanzas', p: 'puede_cfg_contabilidad',
+    kw: 'certificacion e-cf ecf dgii emisor electronico facturacion electronica pasos postulacion pruebas', crm: 'configuracion',
+  },
 ];
 
 /** Configuración (plan-configuracion.md v3): las áreas salen bajo el título «Configuración», cada una a su página. */
@@ -112,7 +117,7 @@ const SUBS_FIN: SubmenuMenu[] = [
   { sub: 'compras-menu', l: 'Compras y gastos', i: 'shopping-cart', p: ['puede_ver_contabilidad', 'puede_usar_gasto_express'], items: ['compras', 'gasto_express'] },
   { sub: 'maestros-menu', l: 'Maestros', i: 'library', p: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad', 'puede_ver_items'], items: ['contactos', 'item', 'inventario'] },
 ];
-const FINANZAS: (string | SubmenuMenu)[] = ['finanzas', 'facturacion', SUBS_FIN[0]!, 'tesoreria', 'contabilidad', 'reportes', SUBS_FIN[1]!, 'ars'];
+const FINANZAS: (string | SubmenuMenu)[] = ['finanzas', 'facturacion', 'certificacion_ecf', SUBS_FIN[0]!, 'tesoreria', 'contabilidad', 'reportes', SUBS_FIN[1]!, 'ars'];
 
 export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as unknown as readonly SeccionMenu[]).flatMap((s) => {
   if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion')] }];

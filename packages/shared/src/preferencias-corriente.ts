@@ -3,7 +3,7 @@
  * degradado para claro y para oscuro. Sin color propio: en claro un neutro gris azulado que se nota sin cansar la vista;
  * en oscuro, el de la paleta. «Restablecer corriente» vuelve a esos predeterminados.
  */
-export type EstiloCorriente = 'flujo' | 'lineas' | 'aurora' | 'particulas';
+export type EstiloCorriente = 'flujo' | 'lineas' | 'aurora' | 'particulas' | 'neuronal';
 export interface CorrientePz { estilo: EstiloCorriente; claro: [string, string] | null; oscuro: [string, string] | null }
 export const CORRIENTE_DEF: CorrientePz = { estilo: 'flujo', claro: null, oscuro: null };
 export const ESTILOS_CORRIENTE: [EstiloCorriente, string, string][] = [
@@ -11,6 +11,7 @@ export const ESTILOS_CORRIENTE: [EstiloCorriente, string, string][] = [
   ['lineas', 'Líneas de datos', 'Trazos finos como viento o impulsos; muy ligero'],
   ['aurora', 'Aurora', 'Manchas de luz difusas que se mueven despacio'],
   ['particulas', 'Partículas', 'Miles de puntos que fluyen; gasta más batería'],
+  ['neuronal', 'Red neuronal Ecognia', 'Nodos que se conectan y pulsan, como una IA pensando'],
 ];
 /** Neutro del modo claro (gris azulado). */
 export const CORRIENTE_NEUTRA_CLARO: [string, string] = ['#64748b', '#94a3b8'];
