@@ -15,7 +15,7 @@ export const err = (m: string, st = 400, c = 'validacion') => new HttpError(st, 
 export const s = (v: unknown) => (v == null ? '' : String(v));
 export const HOY = `(now() AT TIME ZONE 'America/Santo_Domingo')::date`;
 
-const PREF: Record<string, [string, string]> = { factura: ['fact_prefijo_interno', 'FAC'], cotizacion: ['cot_prefijo', 'COT'], recibo: ['rec_prefijo', 'REC'], nota_credito: ['nc_prefijo', 'NC'] };
+const PREF: Record<string, [string, string]> = { factura: ['fact_prefijo_interno', 'FAC'], cotizacion: ['cot_prefijo', 'COT'], recibo: ['rec_prefijo', 'REC'], nota_credito: ['nc_prefijo', 'NC'], caja: ['caja_prefijo', 'CAJ'] };
 
 export async function siguienteNumero(c: Cliente, tipo: keyof typeof PREF): Promise<string> {
   const [k, d] = PREF[tipo]!, pref = ((await cfgTexto(k, d)) || d).toUpperCase();

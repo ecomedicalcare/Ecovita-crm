@@ -62,6 +62,8 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('perfil', 'perfil_tributario', 'Perfil tributario', 'landmark', '#059669', 'Tipo de contribuyente, cierre fiscal y las obligaciones con la DGII que se derivan', { migrada: true }),
     S('impuestos', 'impuestos', 'Impuestos', 'percent', '#0d9488', 'ITBIS, propina, ISC y retenciones, con los predeterminados de ventas y compras', { migrada: true }),
     S('comprobantes', 'comprobantes', 'Comprobantes', 'receipt-text', '#2563eb', 'Secuencias NCF y e-NCF autorizadas, anulados (608) y numeración interna', { migrada: true }),
+    S('facturacion', 'facturacion', 'Facturación', 'receipt', '#0891b2', 'PDF de la factura, validez de las cotizaciones y mensajes al enviarlas', { migrada: true }),
+    S('caja', 'caja', 'Caja', 'banknote', '#ca8a04', 'Turno obligatorio para cobrar, fondo sugerido, arqueo y diferencia tolerada', { migrada: true }),
     S('ecf', 'facturacion_electronica', 'Facturación electrónica', 'shield-check', '#7c3aed', 'Asistente para configurar el e-CF (directo DGII o proveedor), verificarlo y activarlo', { migrada: true }),
     S('contabilidad', 'contabilidad', 'Contabilidad', 'calculator', '#9333ea', 'Asientos automáticos, gastos pagados y Gasto Express con IA (ronda fin-8)'),
   ] },

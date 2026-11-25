@@ -61,3 +61,18 @@ export interface ValidacionVenta {
   valido: boolean; estado: EstadoDocVenta; tipo: TipoDocVenta; numero: string; ncf: string; ncf_tipo: string; fecha: string; total: number; moneda: string;
   emisor: string; rnc_emisor: string; cliente: string; pdf: boolean; motivo: string;
 }
+
+/** Caja (fin-4c): un turno por usuario; los cobros del turno quedan enlazados y se cuadran al cerrar. */
+export const DENOMINACIONES = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1] as const;
+export interface TotalesCaja { efectivo: number; tarjeta: number; transferencia: number; cheque: number; seguro: number; otro: number; total: number; cobros: number }
+export interface SesionCaja {
+  id: number; numero: string; estado: 'abierta' | 'cerrada'; usuario: string; abierta_en: string; fondo: number; notas_apertura: string;
+  cerrada_en: string | null; esperado_efectivo: number | null; contado_efectivo: number | null; diferencia: number | null; totales: TotalesCaja | null;
+  conteo: Record<string, number> | null; notas_cierre: string; reabierta: boolean;
+}
+export interface CobroCaja { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; documento_id: number; documento: string; cliente: string; anulado: boolean }
+export interface EstadoCaja {
+  mia: (SesionCaja & { vivo: TotalesCaja; esperado: number; cobros: CobroCaja[] }) | null;
+  ajustes: { obligatoria: boolean; fondo_sugerido: number; tolerada: number; conteo: boolean };
+  historial: SesionCaja[]; abiertas: { numero: string; usuario: string; abierta_en: string }[]; puede_reabrir: boolean;
+}

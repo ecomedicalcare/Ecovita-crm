@@ -97,3 +97,12 @@ export async function catalogoVentas(q: Quien, t0: string) {
     WHERE deleted_at IS NULL AND coalesce(activo, false) AND electronico = :ecf AND uso = 'ventas' ORDER BY orden`, { ecf });
   return { items, impuestos, tipos };
 }
+
+/** Un paciente como cliente (Nueva factura desde su ficha: /ventas/nueva?paciente=ID). Si ya es contacto, el contacto. */
+export async function clientePaciente(q: Quien, id: number): Promise<ClienteVenta | null> {
+  exigir(q, 'puede_ver_facturas', 'No tienes permiso para facturar.');
+  return (await uno<ClienteVenta>(`SELECT CASE WHEN c.id IS NULL THEN 'paciente' ELSE 'contacto' END AS tipo, coalesce(c.id, p.id)::int AS id,
+      coalesce(c.nombre, btrim(p.nombre || ' ' || p.apellido)) AS nombre, coalesce(c.rnc, p.cedula, '') AS rnc, coalesce(c.correo, p.email, '') AS correo,
+      coalesce(c.telefono, p.telefono, '') AS telefono, coalesce(c.tipo_ncf, '') AS tipo_ncf, coalesce(c.dias_credito, 0) AS dias_credito
+    FROM clinico.pacientes p LEFT JOIN finanzas.contactos c ON c.paciente_id = p.id AND c.deleted_at IS NULL WHERE p.id = :id AND p.deleted_at IS NULL`, { id })) ?? null;
+}

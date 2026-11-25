@@ -5,6 +5,8 @@ import type { Peticion } from '../acceso/registro';
 import { err, exigir, hoyRd, log, pagada, puede, type Quien } from './comun';
 import { avisarEstado } from './avisos/disparos';
 import { cancelarAsientoDeCita, destino, postearAsiento, type Posteo } from './contab';
+import { facturarCita, puedeFacturarCita } from '../ventas/desdeCita';
+import { cfgBool } from '../acceso/config';
 
 /**
  * Cobros de la Agenda (cobrar al llegar, anular y corregir cobro de api-agenda.php, rondas 16 y 23 del CRM).
@@ -22,6 +24,7 @@ export async function metodosPago() {
   const cajas = await sel<Record<string, unknown>>(`SELECT id, nombre, saldo_actual FROM contabilidad.caja_chica WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado' ORDER BY nombre`);
   const bancos = await sel<Record<string, unknown>>(`SELECT id, nombre_banco, numero_cuenta FROM contabilidad.bancos WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado' ORDER BY nombre_banco`);
   return {
+    facturar: await cfgBool('agenda_factura_auto', true), // fin-4c2: «Emitir factura» marcado por defecto al cobrar
     tipos: tipos.map((t) => ({ id: Number(t.id), nombre: String(t.nombre), referencia: !!t.requiere_referencia, restringe: String(t.restringe) as 'cualquiera' | 'caja' | 'banco' })),
     cuentas: [
       ...cajas.map((x) => ({ tipo: 'caja' as const, id: Number(x.id), nombre: String(x.nombre), detalle: 'Caja chica' })),
@@ -56,7 +59,8 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   const id = Number(i.id) || 0;
   if (!id) throw err('Cita no válida.');
   const v = await validarPago(i);
-  const completar = i.completar === true;
+  const completar = i.completar === true, facturar = i.facturar === true;
+  if (facturar) await puedeFacturarCita(q); // fin-4c2: antes de cobrar, que la factura se pueda emitir
   const antes = completar ? String((await uno<{ e: string }>('SELECT estado AS e FROM agenda.citas WHERE id = :id', { id }))?.e ?? '') : '';
   const hecho = await tx(async (c) => {
     const r = await ej(`UPDATE agenda.citas SET metodo_pago_id = :m, cuenta_destino_tipo = :t, caja_destino_id = :cj, banco_destino_id = :bk,
@@ -80,7 +84,11 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   const inv = completar && antes !== 'completada' ? await consumirCita(id, await autorInv(q.uid), p) : null;
   const monto = Number((await uno<{ m: number }>('SELECT costo_final AS m FROM agenda.citas WHERE id = :id', { id }))?.m ?? 0);
   await log(q, 'cobrar_cita', `Cita #${id} cobrada: ${rd(monto)} · ${v.nombre} · ${v.tipo} #${v.cuenta}${res.generado ? ` · asiento ${res.numero ?? `#${String(res.asiento_id)}`}` : ' · sin asiento'}`, p, id);
-  return { ok: true as const, msg: `Cobro registrado: ${rd(monto)} · ${v.nombre}${completar ? ' · cita completada' : ''}.${textoInv(inv)}`, monto, asiento: res, inventario: inv };
+  // fin-4c2: la factura con su NCF y el cobro en la caja; si algo falla, el cobro de la cita queda y se dice por qué
+  let factura: Awaited<ReturnType<typeof facturarCita>> | null = null, facturaError = '';
+  if (facturar) try { factura = await facturarCita(q, id, v.nombre, p); } catch (e) { facturaError = (e as Error).message || 'No se pudo emitir la factura.'; }
+  return { ok: true as const, msg: `Cobro registrado: ${rd(monto)} · ${v.nombre}${completar ? ' · cita completada' : ''}${factura ? ` · factura ${factura.numero} (NCF ${factura.ncf})` : ''}.${textoInv(inv)}`,
+    monto, asiento: res, inventario: inv, factura, factura_error: facturaError };
 }
 
 export async function anularCobro(q: Quien, i: In, p: Peticion) {

@@ -22,7 +22,7 @@ export function condChip(chip: string): string {
     case 'sin_hc': return 'hc.id IS NULL';
     case 'con_hc': return 'hc.id IS NOT NULL';
     case 'incompletos': return `${COMPLETITUD} < 70`;
-    case 'saldo': return "EXISTS(SELECT 1 FROM finanzas.facturas f WHERE f.paciente_id = p.id AND f.estado IN ('emitida','parcial') AND f.saldo > 0 AND f.deleted_at IS NULL)";
+    case 'saldo': return "EXISTS(SELECT 1 FROM ventas.documentos f WHERE f.paciente_id = p.id AND f.tipo = 'factura' AND f.estado IN ('emitida','parcial') AND f.total > f.pagado AND f.deleted_at IS NULL)";
     case 'estudio': return "EXISTS(SELECT 1 FROM pacs.estudios x WHERE x.paciente_id = p.id AND x.estado IN ('solicitado','en_proceso') AND x.deleted_at IS NULL)";
     case 'cert': return "EXISTS(SELECT 1 FROM documentos.certificados c WHERE c.paciente_id = p.id AND c.estado = 'activo' AND c.deleted_at IS NULL AND (c.fecha_vencimiento IS NULL OR c.fecha_vencimiento >= current_date))";
     case 'receta': return "EXISTS(SELECT 1 FROM documentos.recetas r WHERE r.paciente_id = p.id AND r.estado = 'activa' AND r.deleted_at IS NULL AND r.fecha_vencimiento >= current_date)";

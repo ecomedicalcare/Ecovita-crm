@@ -1,0 +1,56 @@
+import { Alternar, Icono, Interruptor } from '@/kit';
+import { Tarjeta } from '../empresa/piezas';
+import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
+import './finanzas.css';
+
+/**
+ * Configuraciones › Finanzas › Facturación y Caja (fin-4c): el PDF de la factura, la validez de las cotizaciones y los
+ * mensajes al enviarlas; y las reglas de la Caja (turno obligatorio, fondo sugerido, diferencia tolerada, arqueo).
+ */
+const VARS = '{cliente} {documento} {numero} {total} {vence} {enlace} {centro} {telefono_centro}';
+
+export function Facturacion() {
+  const s = useSeccion('facturacion');
+  const txt = (k: string, l: string, filas = 1) => <label className="ck-field cfg-full"><span className="ck-lbl">{l}</span>
+    {filas > 1 ? <textarea className="ck-textarea" rows={filas} value={s.b<string>(k)} onChange={(e) => s.poner(k, e.target.value)} /> : <input className="ck-input" value={s.b<string>(k)} onChange={(e) => s.poner(k, e.target.value)} />}</label>;
+  return (
+    <MarcoSeccion s={s} titulo="Facturación">{() => <>
+      <Tarjeta id="cfgFactPdf" icono="file-text" tinte="blue" titulo="PDF de la factura" desc="Mismo estilo de la receta y la orden médica, para facturas y cotizaciones">
+        <div className="cfg-hub-grid">
+          <div className="ck-field"><span className="ck-lbl">Papel</span><Alternar etiqueta="Papel" valor={s.b<string>('fact_pdf_formato')} onCambiar={(v) => s.poner('fact_pdf_formato', v)}
+            opciones={[{ valor: 'carta', etiqueta: 'Carta' }, { valor: 'media', etiqueta: 'Media carta' }, { valor: 'a5', etiqueta: 'A5' }]} /></div>
+          <label className="ck-field"><span className="ck-lbl">Validez de las cotizaciones</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={1} max={120} value={s.b<number>('cot_validez_dias')}
+            onChange={(e) => s.poner('cot_validez_dias', Math.max(1, Math.min(120, Number(e.target.value) || 15)))} /><em>días</em></span></label>
+          <Interruptor etiqueta="Marca de agua con el logo" checked={s.b<boolean>('fact_pdf_marca_agua')} onChange={(e) => s.poner('fact_pdf_marca_agua', e.target.checked)} />
+          <Interruptor etiqueta="Sello de la clínica en el pie" checked={s.b<boolean>('fact_pdf_sello')} onChange={(e) => s.poner('fact_pdf_sello', e.target.checked)} />
+          {txt('fact_pdf_pie', 'Frase del pie')}
+          {txt('fact_pdf_terminos', 'Términos y condiciones (debajo de las notas)', 3)}
+        </div>
+      </Tarjeta>
+      <Tarjeta id="cfgFactEnvio" icono="send" tinte="violet" titulo="Mensajes al enviarla" desc={<>Correo (con el PDF adjunto) y WhatsApp. Variables: <code>{VARS}</code></>}>
+        <div className="cfg-hub-grid">{txt('fact_envio_asunto', 'Asunto del correo')}{txt('fact_envio_cuerpo', 'Cuerpo del correo', 7)}{txt('fact_envio_wa', 'Mensaje de WhatsApp', 4)}</div>
+      </Tarjeta>
+    </>}</MarcoSeccion>
+  );
+}
+
+export function Caja() {
+  const s = useSeccion('caja');
+  const num = (k: string, l: string, suf: string, max: number) => <label className="ck-field"><span className="ck-lbl">{l}</span><span className="cfg-sufijo">
+    <input className="ck-input" type="number" min={0} max={max} value={s.b<number>(k)} onChange={(e) => s.poner(k, Math.max(0, Math.min(max, Number(e.target.value) || 0)))} /><em>{suf}</em></span></label>;
+  return (
+    <MarcoSeccion s={s} titulo="Caja">{() => <>
+      <Tarjeta id="cfgCaja" icono="banknote" tinte="amber" titulo="Turnos de caja" desc="Se abren y cierran en Ventas › Caja; los cobros del turno quedan enlazados">
+        <div className="cfg-hub-grid">
+          <Interruptor etiqueta="Obligatorio abrir caja para cobrar" checked={s.b<boolean>('caja_obligatoria')} onChange={(e) => s.poner('caja_obligatoria', e.target.checked)} />
+          <Interruptor etiqueta="Arqueo billete por billete al cerrar" checked={s.b<boolean>('caja_conteo_billetes')} onChange={(e) => s.poner('caja_conteo_billetes', e.target.checked)} />
+          {num('caja_fondo_sugerido', 'Fondo inicial sugerido', 'RD$', 10_000_000)}
+          {num('caja_diferencia_tolerada', 'Diferencia tolerada al cerrar', 'RD$ (más que esto pide explicar)', 1_000_000)}
+          <label className="ck-field"><span className="ck-lbl">Prefijo de los turnos</span><input className="ck-input" maxLength={6} value={s.b<string>('caja_prefijo')} onChange={(e) => s.poner('caja_prefijo', e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
+            <small className="cfg-hint">Ej.: {s.b<string>('caja_prefijo') || 'CAJ'}-{new Date().getFullYear()}-00001</small></label>
+        </div>
+        <p className="cfg-hint"><Icono n="info" /> Reabrir un turno cerrado lo puede hacer quien tiene «Anular facturas»; queda en la bitácora con el motivo.</p>
+      </Tarjeta>
+    </>}</MarcoSeccion>
+  );
+}

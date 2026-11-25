@@ -56,13 +56,14 @@ export type RespGuardar = { ok: true; id?: number; msg: string } | { ok: false; 
 
 /* ── Ronda agenda-3: cobros, recibo, ticket de turno y cierre de caja ── */
 export interface MetodosPago {
+  facturar: boolean;
   tipos: { id: number; nombre: string; referencia: boolean; restringe: 'cualquiera' | 'caja' | 'banco' }[];
   cuentas: { tipo: 'caja' | 'banco'; id: number; nombre: string; detalle: string }[];
 }
 export const CLAVE_METODOS = `${B}metodos_pago`;
 export const metodosPago = () => api<MetodosPago>(CLAVE_METODOS);
 export interface Posteo { generado: boolean; asiento_id: number | null; periodo_ajustado: boolean; motivo: string | null; numero: string | null }
-export type RespCobro = { ok: true; msg: string; asiento?: Posteo | null };
+export type RespCobro = { ok: true; msg: string; asiento?: Posteo | null; factura?: { id: number; numero: string; ncf: string } | null; factura_error?: string };
 export interface Papel { ancho: 58 | 80; conLogo: boolean; logo: string | null; clinica: string; rnc: string; direccion: string; telefono: string; especialidad: string }
 export interface Recibo {
   papel: Papel; numero: string; pago: string; cita: string; paciente: string; documento: string | null; lineas: { estudio: string; costo: number }[];

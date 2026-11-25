@@ -44,7 +44,7 @@ export const vincularCita = (citaId: number, pacienteId: number) => api<Respuest
  */
 export const enCrm = {
   certificado: (id: number) => `/certificados?nuevo=1&pid=${id}`,
-  factura: (id: number) => urlCrm(`facturacion.php?modo=nueva&paciente_id=${id}`)!,
+  factura: (id: number) => `/ventas/nueva?paciente=${id}`,
   evaluacion: (id: number) => urlCrm(`evaluacion-medica.php?paciente_id=${id}`)!,
   agendar: (id: number) => urlCrm(`agenda.php?paciente_id=${id}`)!,
   papelera: () => urlCrm('papelera.php?modulo=pacientes')!,

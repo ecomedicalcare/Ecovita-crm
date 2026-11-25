@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
-import { Boton, Icono, Modal, toast } from '@/kit';
+import { useNavigate } from 'react-router-dom';
+import { Boton, Icono, Interruptor, Modal, toast } from '@/kit';
+import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_METODOS, enviar, metodosPago, recibo, type RespCobro } from '../api';
 import { imprimirRecibo } from '../imprimir';
@@ -26,7 +28,9 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('');
   const [motivo, setMotivo] = useState('');
-  const [ocupado, setOcupado] = useState(false);
+  const [ocupado, setOcupado] = useState(false), [facturar, setFacturar] = useState(true);
+  const { puede } = useAuth(), ir = useNavigate(), conFactura = puede('puede_crear_facturas');
+  useEffect(() => { if (datos) setFacturar(datos.facturar !== false); }, [datos, pedido]);
   const c = pedido?.cita;
   const corregir = pedido?.modo === 'corregir';
 
@@ -54,9 +58,11 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
       const datosPago = { id: c.id, metodo_pago_id: metodo, cuenta_destino_tipo: t, cuenta_destino_id: Number(id) };
       const r = corregir
         ? await enviar<RespCobro>('corregir_cobro', { ...datosPago, fecha, hora, motivo: motivo.trim() })
-        : await enviar<RespCobro>('cobrar', { ...datosPago, completar: !!pedido?.completar });
+        : await enviar<RespCobro>('cobrar', { ...datosPago, completar: !!pedido?.completar, facturar: conFactura && facturar });
       onCerrar();
-      toast('ok', r.msg, corregir ? {} : { accion: { txt: 'Imprimir recibo', fn: () => void verRecibo(c.id) }, ms: 10_000 });
+      const f = r.factura;
+      toast('ok', r.msg, corregir ? {} : f ? { accion: { txt: 'Ver factura', fn: () => ir(`/ventas/${f.id}`) }, ms: 10_000 } : { accion: { txt: 'Imprimir recibo', fn: () => void verRecibo(c.id) }, ms: 10_000 });
+      if (r.factura_error) toast('warn', `El cobro quedó, pero la factura no: ${r.factura_error}`, { ms: 12_000 });
       if (r.asiento?.motivo) toast('warn', `Sin asiento contable: ${r.asiento.motivo}.`, { ms: 12_000 });
       else if (r.asiento?.periodo_ajustado) toast('info', 'El período de la cita está cerrado: el asiento se registró con fecha de hoy (con una nota).', { ms: 9000 });
     } catch (e) {
@@ -101,6 +107,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
                 <input className="ck-input" maxLength={150} placeholder="Ej.: se cobró por transferencia, no en efectivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} /></label>
               <p className="ck-hint"><Icono n="info" /> Si cambia la cuenta, el asiento anterior se cancela y se crea uno nuevo; con la misma cuenta, el asiento no cambia.</p>
             </>)}
+            {!corregir && conFactura && <Interruptor etiqueta="Emitir la factura con su NCF (y el cobro en mi turno de caja)" checked={facturar} onChange={(e) => setFacturar(e.target.checked)} />}
             {!corregir && <p className="ck-hint"><Icono n="book-open" /> Se registra el asiento contable y el ingreso en la caja o el banco.</p>}
           </>)}
         </div>

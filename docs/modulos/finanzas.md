@@ -120,7 +120,28 @@ Carlos (25-nov-2026): la serie B vuelve a correr; el e-CF lo configura y lo comp
       cambiar desde «Guardar» de la sección: solo con el botón del paso 6.
 - [ ] fin-5c: enviar cada e-CF (XML firmado o JSON al proveedor), TrackId, aceptado / rechazado, código de seguridad
       y fecha de firma en el PDF, RFCE para consumo < RD$250,000, notas de crédito electrónicas.
-- [ ] fin-4c: Caja, Agenda › Cobrar cita, saldo en Pacientes y secciones Facturación y Caja de Configuraciones.
+
+### fin-4c1 · Caja y secciones Facturación y Caja — hecha
+- [x] **Ventas › Caja** (`/ventas/caja`, migración 047, reemplaza la caja de Facturación del CRM): un turno por usuario
+      (CAJ-2026-00001), abrir con el fondo (sugerido en Configuraciones), cobros del turno enlazados solos y en vivo por
+      método, cerrar con el arqueo billete por billete (o el total) contra lo esperado = fondo + efectivo cobrado; la
+      diferencia, los totales y el conteo quedan guardados; si pasa de lo tolerado pide explicar en las notas.
+- [x] Historial de turnos cerrados (todos para quien puede anular facturas; si no, los suyos) y **reabrir** con motivo.
+- [x] Caja obligatoria (opcional): sin turno abierto no se cobra.
+- [x] Configuraciones › Finanzas › **Facturación** (papel del PDF, marca de agua, sello, pie, términos, validez de las
+      cotizaciones —la cotización nueva vence sola—, asunto y mensajes de correo / WhatsApp) y **Caja**.
+
+### fin-4c2 · Cobrar cita con factura y facturas en Pacientes — hecha
+- [x] **Agenda › Cobrar cita**: interruptor «Emitir la factura con su NCF» (marcado por defecto, `agenda_factura_auto` en
+      Configuraciones › Facturación): tras el cobro de la Agenda se emite la factura con los estudios de la cita (el
+      descuento se reparte en las líneas; sin ITBIS: el precio de la Agenda es el que paga el paciente), se cobra con el
+      mismo método y entra al turno de caja; toast con «Ver factura». Una cita, una factura vigente. Si falta el permiso
+      «Facturar» o el turno de caja obligatorio, se avisa antes de cobrar; si la factura falla después, el cobro queda y se dice por qué.
+- [x] **Pacientes**: la pestaña Facturación, el saldo de la ficha, la vista rápida, el chip «Con saldo», la estadística
+      y el contador del marco leen de Ventas (antes, la tabla del CRM); «Nueva factura» abre `/ventas/nueva?paciente=ID`
+      con el paciente ya elegido; ningún botón abre el CRM.
+- [ ] fin-5c (pendiente por decisión de Carlos, 25-nov-2026): conexión con el proveedor o directa a la DGII para enviar cada e-CF.
+ Agenda › Cobrar cita, saldo en Pacientes y secciones Facturación y Caja de Configuraciones.
 
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
@@ -130,3 +151,4 @@ Carlos (25-nov-2026): la serie B vuelve a correr; el e-CF lo configura y lo comp
   listas quedaba fijo dentro de su contenedor y tapaba la primera fila; ahora se fija a la página (pantallas anchas).
 - Ventas (fin-4a): el total se recalcula en el servidor con el mismo cálculo de la pantalla (el CRM confiaba en el total
   que mandaba el navegador); dos cajeros nunca reciben el mismo NCF; anular una factura cobrada exige anular antes los cobros.
+- Caja (fin-4c): el CRM comparaba el efectivo contado solo contra lo cobrado, sin el fondo de apertura; ahora el esperado es fondo + efectivo cobrado. Un turno por usuario también en la base (índice único).
