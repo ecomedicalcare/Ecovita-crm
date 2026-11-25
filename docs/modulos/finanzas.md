@@ -292,6 +292,24 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
 - [x] Editor de Ventas / cotización: el total ya no se superpone; las líneas se acomodan al ancho real del documento.
 - [x] Kit: con 2 o 3 pestañas la barra se ajusta a su contenido (antes ocupaba todo el ancho).
 
+### fin-8b1 · Períodos contables — hecha
+- [x] Contabilidad › **Períodos** (contab-periodos.php del CRM): el período de hoy (abierto, cerrado o sin período, y si
+      «Exigir período» está activo); cada año fiscal con su avance, cuántos meses cerró y su asiento de cierre; sus meses
+      con asientos, borradores y monto movido.
+- [x] Crear y editar años fiscales (máx. 18 meses, sin cruzarse) y períodos (dentro del año, sin cruzarse, número único;
+      con asientos solo se cambia el nombre). Borrar solo si nunca se usó. **Generar** 12 meses o 4 trimestres con vista
+      previa (lo que existe o choca se salta). **Abrir el año siguiente** con sus meses.
+- [x] **Revisar y cerrar** un mes: borradores, asientos que no cuadran, gastos pagados y **facturas de compra** sin
+      asiento (nuevo), cobros de citas y movimientos manuales sin asiento, meses anteriores abiertos; cada aviso lleva a
+      donde se arregla. Con advertencias solo cierra «de todos modos» y quedan en el historial.
+- [x] **Reabrir** con motivo (mínimo 5 letras); si hay meses posteriores cerrados pide confirmar la excepción.
+- [x] **Cierre anual**: ingresos, costos, gastos y la utilidad o pérdida; genera el asiento que deja las cuentas de
+      resultado en cero contra «Resultado del ejercicio» (diario de cierre, fecha del último día); revertirlo con motivo;
+      **cerrar el año** (y sus meses abiertos). **Historial** de cada año y mes. Todo en la bitácora.
+- Permisos como el CRM: editar «Editar movimientos»; cerrar y cierre anual «Cerrar períodos»; reabrir y revertir
+  «Reabrir períodos».
+- Sigue fin-8b2: reportes (balanza, estado de resultados, balance general, flujo de efectivo, ITBIS, centros de costo).
+
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
   8: B0100000001) y no validaba que la serie fuera la del tipo ni que dos rangos de la misma serie se cruzaran: corregido.
