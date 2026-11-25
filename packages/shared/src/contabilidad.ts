@@ -47,3 +47,5 @@ export interface ResumenCtb {
 }
 /** Línea con signo según la naturaleza: deudora suma el Debe, acreedora el Haber. */
 export const saldoNatural = (naturaleza: string, debe: number, haber: number) => (naturaleza === 'acreedora' ? haber - debe : debe - haber);
+/** Alerta contable (fin-8c; alertas_generar del CRM, calculadas en vivo): qué pasa, qué tan grave, dónde se arregla. */
+export interface AlertaCtb { clave: string; tipo: string; severidad: 'info' | 'warn' | 'danger'; mensaje: string; ruta: string; accion?: 'contabilizar'; descartada: boolean }

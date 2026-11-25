@@ -1,10 +1,11 @@
-import type { CeldaPulso, AsientoDetCtb, CatalogoCtb, CuentaCtb, ItemCatalogo, MayorCtb, PaginaAsientos, ResumenCtb } from '@ecovita/shared';
+import type { AlertaCtb, CeldaPulso, AsientoDetCtb, CatalogoCtb, CuentaCtb, ItemCatalogo, MayorCtb, PaginaAsientos, ResumenCtb } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
 /** Llamadas de Contabilidad (fin-8a). */
 export const pulso = () => api<CeldaPulso[]>('/api/contabilidad/pulso', { cache: 'no-store' });
 export const resumen = () => api<ResumenCtb>('/api/contabilidad/resumen', { cache: 'no-store' });
+export const alertas = () => api<AlertaCtb[]>('/api/contabilidad/alertas', { cache: 'no-store' });
 export const cuentas = () => api<{ items: CuentaCtb[] }>('/api/contabilidad/cuentas', { cache: 'no-store' });
 export const claveAsientos = (f: Record<string, string>) => `/api/contabilidad/asientos?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`;
 export const asientos = (k: string) => api<PaginaAsientos>(k, { cache: 'no-store' });
@@ -16,6 +17,8 @@ const post = async (a: string, b: unknown) => { const r = await api<{ mensaje: s
 export const guardarCuenta = (f: Record<string, unknown>) => post('cuenta', f);
 export const accionCuenta = (id: number, accion: string) => post('cuenta_accion', { id, accion });
 export const catalogoBase = () => post('catalogo_base', {});
+export const descartarAlerta = (clave: string) => post('alerta_descartar', { clave });
+export const contabilizarVentas = () => post('ventas_contabilizar', {});
 export const guardarAsiento = (f: Record<string, unknown>) => post('asiento', f);
 export const accionAsiento = (id: number, accion: string, motivo = '') => post('asiento_accion', { id, accion, motivo });
 export const guardarCatalogo = (f: Record<string, unknown>) => post('catalogo', f);

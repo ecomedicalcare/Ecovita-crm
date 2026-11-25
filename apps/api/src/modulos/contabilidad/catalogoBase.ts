@@ -63,4 +63,5 @@ export const AJUSTES_BASE: [string, string][] = [
   ['cmp_diario_id', 'd:DC'], ['vta_diario_id', 'd:DV'], ['cuenta_gastos_defecto_id', 'c:620199'], ['cuenta_itbis_compras_id', 'c:110401'],
   ['cuenta_resultado_ejercicio_id', 'c:320202'], ['cmp_cuenta_cxp_id', 'c:210101'], ['cmp_cuenta_ret_itbis_id', 'c:210201'], ['cmp_cuenta_ret_isr_id', 'c:210202'],
   ['vta_cuenta_cxc_id', 'c:110201'], ['vta_cuenta_ingresos_id', 'c:410101'], ['vta_cuenta_itbis_id', 'c:210301'], ['vta_cuenta_descuentos_id', 'c:410901'],
+  ['vta_cuenta_cobro_efectivo_id', 'c:110101'], ['vta_cuenta_cobro_tarjeta_id', 'c:110204'], ['vta_cuenta_cobro_banco_id', 'c:110103'], ['vta_cuenta_cobro_seguro_id', 'c:110202'],
 ];

@@ -6,7 +6,7 @@ import './finanzas.css';
 
 /**
  * Configuraciones › Finanzas › Contabilidad (fin-8a; «Ajustes» de la Contabilidad del CRM): en un solo lugar, el diario y
- * las cuentas de cada asiento automático (cobros de citas, gastos pagados, movimientos de caja y banco, cierre del año),
+ * las cuentas de cada asiento automático (cobros de citas, facturas de venta y sus cobros, gastos pagados, movimientos de caja y banco, cierre del año),
  * si se exige un período abierto, y la IA de Gasto Express (fotos, dictado y tope diario). Las cuentas de Compras están
  * en su propia sección. Si el plan de cuentas está vacío, se ofrece cargar el catálogo base.
  */
@@ -26,6 +26,20 @@ export function ContabilidadCfg() {
           {sel('diario_ingresos_caja_id', 'Diario de cobros en efectivo (caja)', ex.diarios, 'Elegir…')}
           {sel('diario_ingresos_banco_id', 'Diario de cobros por banco', ex.diarios, 'Elegir…', 'Tarjeta, transferencia y cheque')}
         </div>
+      </Tarjeta>
+      <Tarjeta id="cfgCtbVta" icono="receipt-text" tinte="teal" titulo="Facturas de venta y sus cobros" desc="Emitir: Debe por cobrar · Haber ingresos + ITBIS. Cobrar: Debe caja o banco · Haber por cobrar">
+        <div className="cfg-hub-grid">
+          {sel('vta_diario_id', 'Diario de ventas', ex.diarios, 'El de cobros en efectivo')}
+          {sel('vta_cuenta_cxc_id', 'Clientes por cobrar', ex.cuentas, 'Elegir…', 'Activo: lo que deben los clientes')}
+          {sel('vta_cuenta_ingresos_id', 'Ingresos por ventas', ex.cuentas, 'Elegir…', 'Si el ítem no tiene su «Cuenta de venta»')}
+          {sel('vta_cuenta_itbis_id', 'ITBIS por pagar', ex.cuentas, 'Elegir…', 'Pasivo con la DGII (IT-1)')}
+          {sel('vta_cuenta_descuentos_id', 'Descuentos concedidos', ex.cuentas, 'Rebajan el ingreso', 'Vacío = el ingreso se registra ya con el descuento')}
+          {sel('vta_cuenta_cobro_efectivo_id', 'Cobros en efectivo', ex.cuentas, 'Elegir…', 'La caja donde entra el efectivo de Ventas')}
+          {sel('vta_cuenta_cobro_tarjeta_id', 'Cobros con tarjeta', ex.cuentas, 'Elegir…', 'Tarjetas por liquidar o el banco')}
+          {sel('vta_cuenta_cobro_banco_id', 'Transferencias, cheques y otros', ex.cuentas, 'Elegir…')}
+          {sel('vta_cuenta_cobro_seguro_id', 'Cobros a seguros (ARS)', ex.cuentas, 'Elegir…', 'ARS por cobrar')}
+        </div>
+        <p className="cfg-hint"><Icono n="info" /> Lo facturado desde la Agenda no se asienta aquí: el cobro de la cita ya tiene su asiento. Sin estas cuentas las facturas se emiten igual y quedan en «Contabilizar pendientes» (Contabilidad › Resumen).</p>
       </Tarjeta>
       <Tarjeta id="cfgCtbGas" icono="receipt" tinte="rose" titulo="Gastos pagados" desc="Debe gasto (+ ITBIS adelantable) · Haber caja o banco">
         <div className="cfg-hub-grid">

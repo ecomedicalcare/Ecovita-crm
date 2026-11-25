@@ -46,6 +46,7 @@ async function salud(cuentas: number, borradores: number): Promise<SaludCtb[]> {
     { clave: 'gastos', ok: (await cfg('diario_gastos_id')) && (await cfg('cuenta_gastos_defecto_id')), texto: 'Diario y cuenta general de los gastos pagados', ruta: CFG },
     { clave: 'citas', ok: (await cfg('diario_ingresos_caja_id')) && (await cfg('diario_ingresos_banco_id')), texto: 'Diarios de los cobros de citas (caja y banco)', ruta: CFG },
     { clave: 'mov', ok: await cfg('diario_movimientos_id'), texto: 'Diario de los movimientos de caja y banco', ruta: CFG },
+    { clave: 'ventas', ok: (await cfg('vta_cuenta_cxc_id')) && (await cfg('vta_cuenta_ingresos_id')) && (await cfg('vta_cuenta_cobro_efectivo_id')), texto: 'Cuentas de las facturas de venta y sus cobros', ruta: CFG },
     { clave: 'compras', ok: await cfg('cmp_cuenta_cxp_id'), texto: 'Cuenta de Proveedores por pagar (Compras)', ruta: '/configuracion/finanzas?s=compras' },
     { clave: 'tes', ok: !c?.tes, texto: c?.tes ? `${c.tes} caja(s) o banco(s) sin cuenta contable` : 'Cajas y bancos con su cuenta contable', ruta: '/tesoreria' },
     { clave: 'items', ok: !c?.items, texto: c?.items ? `${c.items} ítem(s) sin «Cuenta de venta» (sus cobros no se contabilizan)` : 'Ítems con su cuenta de venta', ruta: '/item' },
