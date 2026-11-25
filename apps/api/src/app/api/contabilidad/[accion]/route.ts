@@ -16,6 +16,7 @@ import { centros, flujo, itbis } from '@/modulos/contabilidad/reportes2';
 import { reporteCsv } from '@/modulos/contabilidad/reportesCsv';
 import { resumenCtb } from '@/modulos/contabilidad/resumen';
 import { pulsoContab } from '@/modulos/tesoreria/pulso';
+import { alertasCtb, contabilizarVentas, descartarAlerta } from '@/modulos/contabilidad/alertas';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -31,7 +32,7 @@ export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accio
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
   if (accion === 'mayor_csv') return mayorCsv(q, sp, peticionDe(req));
   if (accion === 'reporte_csv') return reporteCsv(q, sp, peticionDe(req));
-  const r: Record<string, () => Promise<unknown>> = { resumen: () => resumenCtb(q), pulso: () => pulsoContab(q), cuentas: () => planCuentas(q), asientos: () => listarAsientos(q, sp),
+  const r: Record<string, () => Promise<unknown>> = { resumen: () => resumenCtb(q), alertas: () => alertasCtb(q), pulso: () => pulsoContab(q), cuentas: () => planCuentas(q), asientos: () => listarAsientos(q, sp),
     asiento: () => leerAsiento(q, Number(sp.get('id')) || 0), mayor: () => mayorCuenta(q, sp), catalogo: () => listarCatalogo(q, sp.get('cat')),
     periodos: () => listarPeriodos(q), periodo_revision: () => revisarCierre(q, Number(sp.get('id')) || 0), periodo_propuesta: () => propuestaGenerar(q, Number(sp.get('id')) || 0, sp.get('tipo') ?? 'mensual'),
     cierre_anual: () => propuestaCierre(q, Number(sp.get('id')) || 0), periodo_historial: () => leerHistorial(q, sp.get('tipo') ?? '', Number(sp.get('id')) || 0),
@@ -46,7 +47,7 @@ export const POST = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { acci
     asiento: () => guardarAsiento(q, i, p), asiento_accion: () => accionAsiento(q, i, p), catalogo: () => guardarCatalogo(q, i, p), catalogo_accion: () => accionCatalogo(q, i, p),
     periodo_fiscal: () => fiscalGuardar(q, i, p), periodo: () => contableGuardar(q, i, p), periodo_eliminar: () => periodoEliminar(q, i, p), periodo_generar: () => periodosGenerar(q, i, p),
     periodo_siguiente: () => periodoSiguiente(q, i, p), periodo_accion: () => accionPeriodo(q, i, p), cierre_anual: () => aplicarCierre(q, Number(i.id) || 0, p),
-    cierre_anual_revertir: () => revertirCierre(q, Number(i.id) || 0, i.motivo, p) };
+    cierre_anual_revertir: () => revertirCierre(q, Number(i.id) || 0, i.motivo, p), alerta_descartar: () => descartarAlerta(q, i, p), ventas_contabilizar: () => contabilizarVentas(q, p) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion]());
 });

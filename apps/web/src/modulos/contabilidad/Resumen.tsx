@@ -4,10 +4,11 @@ import { Boton, Icono, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
+import { Alertas } from './Alertas';
 
 /**
  * Contabilidad › Resumen (fin-8a): el mes según los asientos (ingresos, gastos y resultado contra el mes pasado a la misma
- * fecha), los saldos que importan (efectivo, bancos, por cobrar, por pagar), la «salud contable» con lo que falta para que
+ * fecha), las alertas contables (fin-8c), los saldos que importan (efectivo, bancos, por cobrar, por pagar), la «salud contable» con lo que falta para que
  * los asientos automáticos salgan solos (cada punto lleva a donde se arregla) y los últimos asientos.
  */
 const varia = (a: number, b: number) => (b ? Math.round(((a - b) / Math.abs(b)) * 100) : null);
@@ -30,6 +31,7 @@ export function Resumen() {
             {p !== null && <em className={`ctb-var ${(p > 0) !== inv ? 'is-bien' : 'is-mal'}`}>{p > 0 ? '▲' : '▼'} {Math.abs(p)}% vs. el mes pasado</em>}</div>))}
         <div className="ck-card ts-kpi"><span><Icono n="book-open" /></span><small>Asientos del mes</small><b>{m.asientos}</b>{m.borradores > 0 && <em className="ctb-var is-mal">{m.borradores} en borrador</em>}</div>
       </section>
+      <Alertas />
       <div className="ctb-dos">
         <section className="ck-card ctb-card" aria-labelledby="ctb-salud-t">
           <h2 className="ts-h2" id="ctb-salud-t"><Icono n="circle-check" /> Salud contable {pend.length ? <small className="ctb-cuenta">{pend.length} por revisar</small> : <small className="ctb-cuenta is-ok">todo listo</small>}</h2>

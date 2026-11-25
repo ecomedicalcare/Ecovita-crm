@@ -348,3 +348,22 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
   que mandaba el navegador); dos cajeros nunca reciben el mismo NCF; anular una factura cobrada exige anular antes los cobros.
 - Caja (fin-4c): el CRM comparaba el efectivo contado solo contra lo cobrado, sin el fondo de apertura; ahora el esperado es fondo + efectivo cobrado. Un turno por usuario también en la base (índice único).
 - Estilos: una regla global de Seguridad (`.is-ok` / `.is-mal` con fondo de color) se filtraba a todo el CRM al visitar esa página y pintaba de rojo o verde tarjetas de otros módulos; quedó encerrada en su gráfico.
+
+### fin-8c · Asientos de Ventas y alertas contables — hecha (25-nov-2026)
+- [x] **Emitir factura** → asiento (DV-): Debe Clientes por cobrar · Haber ingresos (la «Cuenta de venta» de cada ítem o
+      la general) + ITBIS por pagar; con cuenta de descuentos, el ingreso va bruto y el descuento al Debe. Moneda
+      extranjera: en pesos con la tasa del documento.
+- [x] **Cobrar** → Debe la cuenta del método (efectivo, tarjeta, transferencia/cheque/otros, seguro ARS) · Haber Clientes
+      por cobrar. Solo si la factura tiene su asiento (así por cobrar cuadra).
+- [x] **Anular cobro o factura** → se revierte su asiento (cancelado en período abierto; reversa de hoy en cerrado).
+- [x] Lo facturado desde la Agenda (origen «cita») **no** se asienta aquí: el cobro de la cita ya tiene su asiento.
+- [x] Sin cuentas o con el período cerrado, el documento se emite igual, sin asiento, y el aviso dice qué falta;
+      **Contabilizar pendientes** (en la alerta) asienta después las facturas y sus cobros.
+- [x] Configuraciones › Finanzas › Contabilidad: tarjeta **Facturas de venta y sus cobros** (diario, por cobrar, ingresos,
+      ITBIS, descuentos y una cuenta por método de cobro); el catálogo base las elige solas.
+- [x] **Alertas contables** en Contabilidad › Resumen (las del CRM: período de hoy, períodos vencidos abiertos, bancos en
+      negativo, cajas bajo el 20 % del fondo, gastos pendientes de más de 15 días, stock bajo; nuevas: facturas sin
+      asiento, facturas vencidas de más de 30 días por cobrar y borradores viejos). Corrección: el CRM copiaba las alertas
+      a una tabla y quedaban viejas; ahora se calculan en vivo y «Descartar» solo guarda la clave (vuelve si reaparece).
+- Probado con datos ficticios (luego borrados): factura con descuento e ITBIS (2 162 = 2 162), cobros en efectivo y
+  tarjeta, anulación de cobros y factura, factura sin cuenta → alerta → Contabilizar, descartar alerta; 1440 y 390 px.
