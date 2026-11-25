@@ -2,7 +2,7 @@ import { Icono } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 
-/** Tesorería › Por pagar (reporte_cxp del CRM): gastos pendientes por antigüedad y por proveedor. */
+/** Tesorería › Por pagar (reporte_cxp del CRM): gastos pendientes y saldos de facturas de compra, por antigüedad y por proveedor. */
 const TRAMOS = [['por_vencer', 'Por vencer'], ['d0_30', '0–30 días'], ['d31_60', '31–60'], ['d61_90', '61–90'], ['d90', 'Más de 90']] as const;
 
 export function CuentasPorPagar() {
@@ -20,13 +20,13 @@ export function CuentasPorPagar() {
           : <div className="ck-filas-cont"><div className="ck-filas is-sinchk ts-cxp" role="table" aria-label="Por proveedor">
             <div className="ck-fila is-cab" role="row"><span>Proveedor</span><span>Total</span>{TRAMOS.map(([k, l]) => <span key={k}>{l}</span>)}</div>
             {d.proveedores.map((x) => <div key={x.proveedor} className="ck-fila" role="row">
-              <div className="ck-fila__t"><b>{x.proveedor}</b><small>{x.n} gasto{x.n === 1 ? '' : 's'}</small></div>
+              <div className="ck-fila__t"><b>{x.proveedor}</b><small>{x.n} documento{x.n === 1 ? '' : 's'}</small></div>
               <div className="ck-fila__t"><span className="ck-fila__lbl">Total</span><b className="vt-num">{api.dinero(x.total)}</b></div>
               {TRAMOS.map(([k, l]) => <div key={k} className="ck-fila__t"><span className="ck-fila__lbl">{l}</span><span className={`vt-num${x[k] && (k === 'd61_90' || k === 'd90') ? ' ts-sale' : ''}`}>{x[k] ? api.dinero(x[k]) : '—'}</span></div>)}
             </div>)}
           </div></div>}
       </section>
-      <p className="ck-hint">Corte: {d.corte}. Se cuenta desde el vencimiento del gasto (o su fecha si no tiene). Se paga editando el gasto y marcándolo «Pagado».</p>
+      <p className="ck-hint">Corte: {d.corte}. Se cuenta desde el vencimiento (o la fecha si no tiene). Los gastos se pagan editándolos y marcándolos «Pagado»; las facturas de proveedor, en Compras › Registrar pago.</p>
     </div>
   );
 }

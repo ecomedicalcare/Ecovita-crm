@@ -13,7 +13,7 @@ import { T, dinero, err, r2 } from './comun';
 type G = Record<string, unknown>;
 export const leerGasto = (c: Cliente, id: number, bloquear = false) => uno<G>(`SELECT *, fecha::text AS f FROM contabilidad.gastos WHERE id = :id${bloquear ? ' FOR UPDATE' : ''}`, { id }, c);
 
-async function mover(c: Cliente, tipo: 'caja' | 'banco', id: number, delta: number, fecha: string, desc: string, concepto: number | null, uid: number, asiento: number | null) {
+export async function mover(c: Cliente, tipo: 'caja' | 'banco', id: number, delta: number, fecha: string, desc: string, concepto: number | null, uid: number, asiento: number | null) {
   await ej(`UPDATE ${T[tipo].tabla} SET saldo_actual = coalesce(saldo_actual, 0) + :d WHERE id = :id`, { d: delta, id }, c);
   if (tipo === 'caja') await ej(`INSERT INTO contabilidad.caja_chica_movimientos (caja_chica_id, tipo, concepto_id, monto, fecha, descripcion, creado_por, creado_en, origen, asiento_id)
       VALUES (:id, :t, :con, :m, :f, :d, :u, now(), 'auto', :a)`, { id, t: delta < 0 ? 'gasto' : 'ingreso', con: concepto, m: Math.abs(delta), f: fecha, d: desc.slice(0, 250), u: uid, a: asiento }, c);

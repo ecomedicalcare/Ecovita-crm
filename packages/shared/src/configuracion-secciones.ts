@@ -126,6 +126,11 @@ export const ESQUEMAS_CFG = {
     caja_obligatoria: b(false), caja_fondo_sugerido: n(0, 0, 10000000), caja_diferencia_tolerada: n(100, 0, 1000000), caja_conteo_billetes: b(true),
     caja_prefijo: x('CAJ', 6),
   },
+  /** Finanzas › Compras (fin-7c1): cuentas del asiento de las facturas de proveedor, diario y predeterminados del 606. */
+  compras: {
+    cmp_cuenta_cxp_id: n(0, 0, 1e12), cmp_cuenta_ret_itbis_id: n(0, 0, 1e12), cmp_cuenta_ret_isr_id: n(0, 0, 1e12), cmp_diario_id: n(0, 0, 1e12),
+    cmp_itbis_costo: b(true), cmp_tipo_bienes: x('02', 2), cmp_dias_credito: n(30, 0, 365), cmp_prefijo: x('CP', 6),
+  },
   /** Finanzas › Facturación electrónica (fin-5b): el asistente que configura y verifica el e-CF; los secretos van cifrados aparte. */
   facturacion_electronica: {
     ecf_modo: x('papel', 12, ['papel', 'electronico']), ecf_conector: x('directo', 10, ['directo', 'proveedor']), ecf_ambiente: x('pruebas', 14, ['pruebas', 'certificacion', 'produccion']),
