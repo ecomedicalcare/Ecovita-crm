@@ -1,4 +1,5 @@
 import type { EnvioVenta } from '@ecovita/shared';
+import { permitir } from '@/lib/limites';
 import { ej } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
@@ -28,6 +29,8 @@ export async function enviarVenta(q: Quien, i: Record<string, unknown>, p: Petic
   if (canal !== 'email' && canal !== 'whatsapp') throw err('Elige correo o WhatsApp.');
   if (d.estado === 'borrador') throw err('Emite la factura antes de enviarla.');
   if (d.estado === 'anulada') throw err('El documento está anulado: no se envía.');
+  // El correo sale con la cuenta de la clínica: 30 envíos por persona y hora para no caer en listas de spam (auditoría 2026-11)
+  if (canal === 'email' && !(await permitir(`envio_venta:${q.uid}`, 30, 3600))) throw err('Enviaste 30 correos en la última hora. Espera un poco antes de seguir.', 429, 'limite');
   const destino = s(i.destino).trim() || (canal === 'email' ? d.cliente_correo : d.cliente_telefono);
   if (!destino) throw err(canal === 'email' ? 'El cliente no tiene correo: escríbelo.' : 'El cliente no tiene teléfono: escríbelo.');
   const enlace = `${baseUrl(origen)}/validar/factura?token=${d.token}`, cot = d.tipo === 'cotizacion';

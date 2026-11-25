@@ -94,3 +94,46 @@ Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por 
 - **Gasto Express (fin-7b2):** copiar `uploads/gastos/` del CRM a la carpeta privada (`ARCHIVOS_DIR/gastos/`) y reescribir `contabilidad.gastos.comprobante` a la ruta nueva; confirmar que `ARCHIVOS_DIR` no se sirve por la web. Probar con la clave de IA real una foto y un dictado, y en un teléfono que la cámara y el micrófono pidan permiso (HTTPS).
 - **Compras y 606 (fin-7c1):** elegir en Configuraciones › Finanzas › Compras las cuentas reales (Proveedores, ITBIS e ISR retenidos) y el diario; pasar el primer TXT del 606 por la herramienta de pre-validación de la DGII y revisarlo con el contador (formato de fechas y casillas) antes de enviarlo.
 - **Tasas de cambio (fin-7d2):** registrar la tasa del dólar del día antes de facturar en USD. Si se quiere traerla sola del Banco Central, confirmar el servicio oficial que publica y que el servidor llega a bancentral.gov.do.
+
+## 4 · Auditoría de seguridad y operación (25-nov-2026)
+
+Hecho en el código (rama `claude/festive-hopper-80haki`): inyección SQL probada (revisión de las ~150 interpolaciones +
+1 045 ataques a los 209 endpoints GET y al login, sin hallazgos); tiempo límite del correo SMTP; tope de 50 traducciones
+de Google por persona al día y de 30 correos de facturas por persona y hora; redirección a HTTPS con interruptor;
+comprobación opcional del certificado de la base; tamaño del pool y tope de consultas configurables; aviso de errores
+por correo; registro de peticiones lentas (más de 800 ms, en el log de iisnode); etiqueta `publicado-AAAAMMDD-HHMM` en
+cada despliegue; skills de seguridad en `ecovita-skills` (plugin `ecovita-seguridad`).
+
+Falta hacer en el servidor (solo Carlos):
+
+- [ ] **HTTPS en `medicrm.ecomedicc.do`:** panel de SmarterASP → SSL gratis (Let's Encrypt) para el subdominio. Después,
+      en `.env.production`: `FORZAR_HTTPS=true`, `COOKIE_SECURE=true`, `CORS_ORIGINS` y `APP_URL` con `https://`.
+      Comprobar: `http://medicrm.ecomedicc.do` debe saltar solo a `https://` y el navegador mostrar el candado.
+- [ ] **Certificado de PostgreSQL:** pedir a SmarterASP el certificado (CA) de `pg1001.site4now.net`, subirlo por FTP
+      fuera de la web y poner su ruta en `PGSSL_CA`. Si la conexión falla, dejar `PGSSL_CA` vacío y avisar.
+- [ ] **Aviso de errores:** `ALERTA_ERRORES_A=<correo de soporte>` en `.env.production` (usa el SMTP de la clínica).
+- [ ] **Vigilancia de caída (UptimeRobot, gratis):** crear cuenta, monitor HTTP(s) a `…/api/health` cada 5 min, aviso por
+      correo. Opcional más adelante: Sentry (gratis hasta 5 000 errores/mes); habría que permitir su dominio en la CSP.
+- [ ] **Llaves de captcha** (`RECAPTCHA_*` o `TURNSTILE_*`): sin ellas el login, el registro y «olvidé mi contraseña»
+      no piden «no soy un robot» (los frenos por red y por cuenta sí funcionan igual).
+- [ ] **Plan de SmarterASP:** anotar aquí el nombre del plan, sus límites (CPU, memoria, conexiones a PostgreSQL) y la
+      política de respaldos (cada cuánto y cuántos días). Con eso se ajustan `PG_POOL_MAX` y los procesos de iisnode
+      (`nodeProcessCountPerApplication`, hoy 1) para muchos usuarios a la vez.
+- [ ] **Respaldo propio y prueba de restauración** (en la Mac de Carlos, nunca en el repo ni en el chat; la copia tiene
+      datos de pacientes, guardarla cifrada):
+      `brew install postgresql@18`, luego
+      `pg_dump -h pg1001.site4now.net -p 6432 -U <usuario> -d <base> -Fc -f ecognia-AAAA-MM-DD.dump`
+      (si PgBouncer lo rechaza, pedir el puerto directo, normalmente 5432); restaurar en una base de prueba:
+      `createdb prueba_restauracion` y `pg_restore --no-owner --no-acl -d prueba_restauracion ecognia-AAAA-MM-DD.dump`.
+- [ ] **Volver atrás si un despliegue rompe algo:** GitHub → el PR que lo causó → «Revert» → fusionar. O Actions →
+      «Desplegar en SmarterASP» → «Run workflow» sobre la etiqueta `publicado-…` buena.
+- [ ] **Caché:** con el registro de lentas en producción (una o dos semanas de uso), elegir qué cachear. Candidatos:
+      catálogos 5 min, padrón DGII 24 h, pulsos 60 s. Nunca: historia clínica, pacientes, PDF clínicos, firmas, sesiones.
+
+## 5 · Al final de todo: prueba de ataque con IA (después de la revisión UI/UX y antes del corte)
+
+- [ ] **Strix** (agentes de IA que atacan el CRM para encontrar y probar vulnerabilidades): instalar su CLI (Python +
+      Docker) en una máquina con Docker y una llave de IA propia, apuntar **a una copia de prueba con datos ficticios**
+      (nunca a producción con pacientes), correr la prueba completa (OWASP Top 10, API, accesos entre usuarios) y
+      corregir cada hallazgo con su prueba de concepto. Guías en el plugin `ecovita-seguridad` (`strix-*`).
+- [ ] Repetir la prueba de inyección SQL (`node tools/probar-inyeccion.mjs`, API local con datos ficticios) y sumarle los POST.

@@ -1,3 +1,4 @@
+import { permitir } from '@/lib/limites';
 import { sel, uno } from '@/lib/pg';
 import { traducirLote } from './google';
 import { idiomaExiste } from './idiomas';
@@ -85,6 +86,8 @@ export async function traducir(q: Quien, i: Record<string, unknown>) {
   if (!texto) throw err('No hay texto para traducir.');
   if (o === d) throw err('El idioma de origen y destino son el mismo.');
   if (texto.length > 5000) throw err('El texto supera el límite de 5000 caracteres.');
+  // Google Translate cobra por uso: 50 traducciones por persona al día (auditoría 2026-11)
+  if (!(await permitir(`trad:${q.uid}`, 50, 86_400))) throw err('Llegaste a las 50 traducciones de hoy. Se reinicia mañana; mientras, escribe el texto a mano.', 429, 'limite');
   const [t] = await traducirLote([texto], o, d);
   if (!t) throw err('No se pudo traducir el texto (falló la llamada a Google Translate). Puedes escribirlo manualmente.', 502, 'traduccion');
   return { ok: true, msg: 'Traducción generada — revísala antes de guardar.', traducido: t };

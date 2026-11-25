@@ -48,6 +48,13 @@ const esquema = z.object({
   PGUSER: z.string().default(''),
   PGPASSWORD: z.string().default(''),
   PGSSL: z.string().default('false').transform((v) => v === 'true'),
+  // Auditoría 2026-11: certificado del servidor de la base (ruta a un .pem) para comprobar que es el verdadero; tamaño del
+  // pool por proceso y tope de cada consulta (ms) para que una lenta no deje a todos esperando.
+  PGSSL_CA: z.string().default(''),
+  PG_POOL_MAX: z.coerce.number().int().min(1).max(30).default(4),
+  PG_QUERY_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600_000).default(120_000),
+  FORZAR_HTTPS: z.string().default('false'),
+  ALERTA_ERRORES_A: z.string().default(''),
   /**
    * SameSite de la cookie del refresh (auditoría H-09). Web y API en el mismo sitio (como hoy): «strict», así otra web no
    * puede hacer que el navegador la envíe. Solo si algún día viven en dominios distintos: «none» (exige COOKIE_SECURE).

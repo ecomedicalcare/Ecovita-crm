@@ -11,7 +11,7 @@ export interface Mail { para: string; nombre: string; asunto: string; html: stri
 
 export async function enviarCorreoPor(p: Prov, m: Mail): Promise<Intento> {
   const t = nodemailer.createTransport({ host: p.host, port: p.puerto || 587, secure: p.cifrado === 'ssl', requireTLS: p.cifrado === 'tls', ignoreTLS: p.cifrado === 'none',
-    auth: { user: p.cuenta, pass: p.clave }, connectionTimeout: 12_000 });
+    auth: { user: p.cuenta, pass: p.clave }, connectionTimeout: 12_000, greetingTimeout: 10_000, socketTimeout: 20_000 });
   try {
     const r = await t.sendMail({ from: { name: m.deNombre, address: p.origen || p.cuenta }, to: { name: m.nombre, address: m.para }, subject: m.asunto, html: m.html, text: m.texto, attachments: m.adjuntos ?? [] });
     return { ok: true, id: r.messageId ?? null };
