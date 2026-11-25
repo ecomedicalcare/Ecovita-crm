@@ -281,6 +281,17 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
   corregido para todo el CRM.
 - Siguen: fin-8b (periodos y reportes: balanza, resultados, balance, flujo, ITBIS, centros) y fin-8c (asientos de Ventas).
 
+### fin-8a+ · Pulso financiero, vista previa de la factura y ajustes (pedido de Carlos, 25-nov-2026) — hecha
+- [x] **Pulso de dinero** (pieza del kit `PulsoDinero`, franja del CRM `ctb2-pulse`): Contabilidad (disponible hoy,
+      cobrado este mes con «hoy», gastos del mes con su variación, por pagar con vencidos y borradores), Tesorería
+      (disponible, entradas y salidas del mes con el neto, por pagar con lo que le deben a la clínica) y Ventas
+      (facturado, cobrado, por cobrar con las cotizaciones abiertas, vencido). Cada cifra lleva a su detalle. Lo cobrado
+      suma las citas cobradas y los recibos de Ventas que no vienen de una cita (sin contar dos veces).
+- [x] Configuraciones › Facturación: **papel como el CRM** (hojas a escala Carta · Media carta · A5) y **«Así se ve»**:
+      la hoja real de la factura o la cotización con datos de ejemplo y lo que se está editando, antes de guardar.
+- [x] Editor de Ventas / cotización: el total ya no se superpone; las líneas se acomodan al ancho real del documento.
+- [x] Kit: con 2 o 3 pestañas la barra se ajusta a su contenido (antes ocupaba todo el ancho).
+
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
   8: B0100000001) y no validaba que la serie fuera la del tipo ni que dos rangos de la misma serie se cruzaran: corregido.
