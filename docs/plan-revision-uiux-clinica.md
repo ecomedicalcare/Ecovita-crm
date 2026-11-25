@@ -60,7 +60,18 @@ clínica aplicadas.
   reduced-motion, viewports.
 - **design:accessibility-review**: contraste WCAG 2.1 AA (y APCA) de cada paleta de Personalizar, foco y teclado.
 - **ecovita-uiux** (UI UX Pro Max) y **ecovita-frontend** (Frontend Stack): criterio de componentes.
-- Verificación: `npm run auditar-kit`, `tools/qa-responsive.cjs` (240–1440 px), Playwright en claro y oscuro.
+- Verificación: `npm run auditar-kit`, `tools/qa-responsive.cjs` (240–1440 px; desde el 25-nov también avisa de pestañas,
+  botones, chips y etiquetas cuyo texto pasa de su borde o queda tapado por su contenedor), Playwright en claro y oscuro.
+- Herramientas que se suman para la auditoría final (gratis, se corren en local con datos ficticios):
+  - **axe-core** (`@axe-core/playwright`): accesibilidad automática WCAG 2.1 AA en cada pantalla y modal.
+  - **Lighthouse CI**: rendimiento, accesibilidad y buenas prácticas por ruta, con puntaje mínimo.
+  - **pa11y-ci**: segunda opinión de accesibilidad sobre la lista de rutas.
+  - **Capturas comparadas** (`toHaveScreenshot` de Playwright): antes/después de cada cambio de diseño para que nada se
+    mueva sin querer.
+  - Skills ya instaladas: `gstack design-review` / `plan-design-review`, `ui-ux-behaves`, `ui-design-review`,
+    `dashboard-design`, `vectorlab-ux-skills`, `design:accessibility-review`, Impeccable, UI UX Pro Max y
+    `code-review-skill`. Si aparece otra skill o repo útil se agrega a `ecovita-skills` antes de empezar.
+- Regla de esta revisión (y de todo el CRM): **nada cortado ni ensanchado** (CLAUDE.md, 25-nov-2026).
 
 ## 4 · Orden de trabajo
 

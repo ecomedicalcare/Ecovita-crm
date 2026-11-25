@@ -62,6 +62,10 @@
   solos en 240–1440 px, también en equipos ultra pequeños de menos de 300 px (kit `10-responsive.css`); criterios y verificación (`tools/qa-responsive.cjs`) en
   `docs/flujo-migracion.md` §1g. Skills de diseño: `ecovita-diseno` (Impeccable), `ecovita-frontend` (Frontend Stack) y
   `ecovita-uiux` (UI UX Pro Max: criterio de componentes y estilo; manda el kit, sin `--persist`).
+- **Nada cortado, nada que se ensanche (Carlos, 25-nov-2026):** al crear o reestructurar cualquier pieza (pestaña, botón,
+  chip, contenedor, tarjeta, selección activa), el texto nunca se corta ni se superpone y el contenedor nunca se sale ni
+  ensancha la página: se ajusta al contenido o pasa a fila deslizable/varias líneas, en 240–1440 px, claro y oscuro. Se
+  comprueba con captura en celular, tablet y escritorio antes de cerrar (`tools/qa-responsive.cjs`).
 - **Cada módulo cumple con las piezas del kit (Carlos, 19-nov-2026):** el módulo demostración `/kit` es la referencia;
   `npm run auditar-kit` escribe `docs/auditoria-kit.md` y ningún módulo se cierra con ✗. Ver `docs/flujo-migracion.md` §1h.
 - **Todo se adapta a Personalizar** (paleta, vidrio, densidad, contenedor, claro/oscuro): acento con `var(--ck-acc)` o

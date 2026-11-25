@@ -7,6 +7,7 @@
  *   · La capa de la corriente de fondo (.crm-bg-flow) como primer hijo del <body>.
  * El estado fijado/colapsado del menú lo lee useEstadoBarra() al crear la barra, así que tampoco se desliza al cargar.
  */
+import { aplicarColoresCorriente, montarCorriente } from './corriente';
 import { pintarApariencia, type Apariencia } from './personalizar/estilos';
 
 export interface PreferenciasCrm extends Apariencia {
@@ -19,6 +20,7 @@ export interface PreferenciasCrm extends Apariencia {
   densidad?: string;
   contenedor?: string;
   corriente?: boolean;
+  corriente_fx?: import('@ecovita/shared').CorrientePz;
   movimiento?: boolean;
   vidrio?: boolean;
 }
@@ -42,6 +44,8 @@ export function aplicarPreferencias(p: PreferenciasCrm = leerPreferencias()) {
   d.setAttribute('data-motion', p.movimiento === false ? 'off' : 'on');
   d.setAttribute('data-glass', p.vidrio === false ? 'off' : 'on');
   pintarApariencia(p);
+  aplicarColoresCorriente(p.corriente_fx);
+  montarCorriente(p.corriente_fx?.estilo);
   // Página de listado (todas las listas del kit)
   const l = p.listas;
   d.setAttribute('data-lista-dens', l?.densidad ?? 'normal');
@@ -61,7 +65,9 @@ export function prepintarMarco() {
     f.className = 'crm-bg-flow';
     f.setAttribute('aria-hidden', 'true');
     f.innerHTML = '<i></i><i></i><i></i><b></b><b></b>';
+    f.dataset.estilo = 'flujo';
     document.body.insertBefore(f, document.body.firstChild);
+    montarCorriente(leerPreferencias().corriente_fx?.estilo);
   }
   // = crm-nav.js «soltarAnimaciones»: dos cuadros después de cargar, o a los 4 s si «load» tarda
   const soltar = () => requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove('crm-sin-anim')));
