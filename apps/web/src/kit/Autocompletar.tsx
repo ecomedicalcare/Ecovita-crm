@@ -25,6 +25,9 @@ export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, es
   const req = useRef(0);
   const caja = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLInputElement>(null);
+  // buscar/vacio suelen llegar como funciones en línea: con refs no se vuelve a buscar (ni a abrir la lista) en cada render.
+  const fn = useRef({ buscar, vacio });
+  fn.current = { buscar, vacio };
 
   useEffect(() => {
     const t = q.trim();
@@ -36,18 +39,18 @@ export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, es
     const id = window.setTimeout(async () => {
       const n = ++req.current;
       try {
-        const r = (await buscar(t)) ?? [];
+        const r = (await fn.current.buscar(t)) ?? [];
         if (n !== req.current) return;
         setItems(r);
         setHl(r.length ? 0 : -1);
-        setAbierto(r.length > 0 || !!vacio);
+        setAbierto(r.length > 0 || !!fn.current.vacio);
       } catch {
         setItems([]);
         setAbierto(false);
       }
     }, espera);
     return () => window.clearTimeout(id);
-  }, [q, buscar, minimo, espera, vacio]);
+  }, [q, minimo, espera]);
 
   useEffect(() => {
     const fuera = (e: MouseEvent) => {

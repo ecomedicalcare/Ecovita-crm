@@ -15,7 +15,7 @@ import { extraHub } from './hub';
  * configuracion-actions.php (guardar_hc, guardar_notaevolucion…). Las reglas propias de cada sección van en ESPECIAL.
  */
 const TITULO: Record<TabEsquema, string> = { hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales',
-  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones', perfil_tributario: 'Perfil tributario', comprobantes: 'Comprobantes', facturacion_electronica: 'Facturación electrónica', facturacion: 'Facturación', caja: 'Caja', compras: 'Compras' };
+  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones', perfil_tributario: 'Perfil tributario', comprobantes: 'Comprobantes', facturacion_electronica: 'Facturación electrónica', facturacion: 'Facturación', caja: 'Caja', compras: 'Compras', contabilidad: 'Contabilidad' };
 const esTab = (t: string): t is TabEsquema => t in ESQUEMAS_CFG;
 
 async function leerValor(k: string, c: CampoCfg): Promise<unknown> {
@@ -47,7 +47,7 @@ export async function leerSeccion(q: Quien, tab: string): Promise<DatosSeccionCf
   if (tab === 'pacs') Object.assign(extra, await extraPacs(q));
   if (tab === 'inventario') Object.assign(extra, await extraInv());
   if (tab === 'smtp' || tab === 'notificaciones') Object.assign(extra, await extraHub(tab));
-  if (tab === 'compras') Object.assign(extra, {
+  if (tab === 'compras' || tab === 'contabilidad') Object.assign(extra, {
     cuentas: await sel(`SELECT id::int AS id, coalesce(codigo, '') || ' — ' || nombre AS lbl FROM contabilidad.cuentas WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' AND coalesce(permite_movimiento, true) ORDER BY codigo, nombre`),
     diarios: await sel(`SELECT id::int AS id, coalesce(codigo, '') || ' — ' || nombre AS lbl FROM contabilidad.diarios WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' ORDER BY nombre`) });
   if (tab === 'perfil_tributario') Object.assign(extra, { rnc: await cfgTexto('clinic_rnc', ''), razon: (await cfgTexto('clinic_name', '')) || (await cfgTexto('clinic_nombre_com', '')) });

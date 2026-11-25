@@ -66,7 +66,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('caja', 'caja', 'Caja', 'banknote', '#ca8a04', 'Turno obligatorio para cobrar, fondo sugerido, arqueo y diferencia tolerada', { migrada: true }),
     S('compras', 'compras', 'Compras', 'shopping-cart', '#ea580c', 'Cuentas del asiento de las facturas de proveedor, retenciones y predeterminados del 606', { migrada: true }),
     S('ecf', 'facturacion_electronica', 'Facturación electrónica', 'shield-check', '#7c3aed', 'Asistente para configurar el e-CF (directo DGII o proveedor), verificarlo y activarlo', { migrada: true }),
-    S('contabilidad', 'contabilidad', 'Contabilidad', 'calculator', '#9333ea', 'Asientos automáticos, gastos pagados y Gasto Express con IA (ronda fin-8)'),
+    S('contabilidad', 'contabilidad', 'Contabilidad', 'calculator', '#9333ea', 'Diarios y cuentas de los asientos automáticos, cierre del año y Gasto Express con IA', { migrada: true }),
   ] },
   { clave: 'inteligencia', k: 'cfg_inteligencia', titulo: 'Inteligencia', icono: 'sparkles', color: '#7c3aed', desc: 'IA y APIs + Asistente Eco',
     espera: 'Se define cuando se desarrolle Eco IA (docs/plan-asistente-ia.md): ahí se sabrá qué ajustes exactos lleva.', secciones: [

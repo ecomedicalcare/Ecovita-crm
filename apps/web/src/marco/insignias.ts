@@ -54,7 +54,7 @@ export function insigniaDe(clave: string, sb: ContadoresMenu | null): Insignia |
       return null;
     case 'finanzas':
       return si(sb.citas_sin_cobrar_hoy, 'warn', p(sb.citas_sin_cobrar_hoy, 'cita atendida hoy sin cobrar', 'citas atendidas hoy sin cobrar'));
-    case 'contabilidad-menu':
+    case 'compras-menu':
     case 'gasto_express':
       return si(sb.gastos_pendientes, 'warn', p(sb.gastos_pendientes, 'gasto pendiente de pago', 'gastos pendientes de pago'));
     case 'papelera':

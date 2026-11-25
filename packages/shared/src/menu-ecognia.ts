@@ -67,7 +67,7 @@ const NUEVOS: ModuloMenu[] = [
   {
     // Finanzas › Tesorería (fin-7a): cuentas de banco y cajas chicas con sus movimientos (de la Contabilidad del CRM)
     k: 'tesoreria', l: 'Tesorería', i: 'landmark', u: 'tesoreria', g: 'Finanzas', p: 'puede_ver_contabilidad',
-    kw: 'tesoreria bancos cuentas caja chica movimientos depositos retiros transferencias saldos', crm: 'contabilidad',
+    kw: 'tesoreria bancos cuentas caja chica movimientos depositos retiros transferencias saldos cuentas por cobrar por pagar cxc cxp conciliacion extracto tasas cambio dolar', crm: 'contabilidad',
   },
   {
     // Finanzas › Compras (fin-7c1): facturas de proveedor, retenciones, pagos y el Formato 606
@@ -90,6 +90,9 @@ const CAMBIOS: Readonly<Record<string, Partial<ModuloMenu>>> = {
   indicaciones: { oculto: true },
   configuracion: { l: 'Centro de configuración' },
   // Ventas desde cero (fin-4, Carlos 24-nov-2026): reemplaza la Facturación del CRM, que no se migra
+  // fin-8: Por cobrar y Por pagar viven en Tesorería; ya no son módulos «próximamente» aparte
+  cxc: { oculto: true }, cxp: { oculto: true },
+  contabilidad: { kw: 'contabilidad asientos libro diario mayor plan de cuentas catalogo balance resultados balanza periodos cierre' },
   facturacion: { l: 'Ventas y facturación', u: 'ventas', act: ['ventas', 'facturacion'], kw: 'facturas facturacion ventas cotizaciones cobros recibos ncf cliente' },
 };
 
@@ -104,10 +107,20 @@ const CLINICOS = ['pacientes', 'medicos', 'historia_clinica', 'evaluacion_medica
 const DOCUMENTOS = ['recetas', 'ordenes', 'certificados', 'documentos_legales', 'plantillas', 'vademecum'];
 
 const clave = (it: string | SubmenuMenu) => (typeof it === 'string' ? it : it.sub);
+/** Finanzas: panel → ventas → compras y gastos → tesorería → contabilidad → reportes → maestros (y ARS cuando llegue). */
+const SUBS_FIN: SubmenuMenu[] = [
+  { sub: 'compras-menu', l: 'Compras y gastos', i: 'shopping-cart', p: ['puede_ver_contabilidad', 'puede_usar_gasto_express'], items: ['compras', 'gasto_express'] },
+  { sub: 'maestros-menu', l: 'Maestros', i: 'library', p: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad', 'puede_ver_items'], items: ['contactos', 'item', 'inventario'] },
+];
+const FINANZAS: (string | SubmenuMenu)[] = ['finanzas', 'facturacion', SUBS_FIN[0]!, 'tesoreria', 'contabilidad', 'reportes', SUBS_FIN[1]!, 'ars'];
 
 export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as unknown as readonly SeccionMenu[]).flatMap((s) => {
   if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion')] }];
-  if (s.t === 'Finanzas') return [{ ...s, items: s.items.flatMap((it) => (clave(it) === 'item' ? ['contactos', 'tesoreria', 'compras', it] : [it])) }];
+  if (s.t === 'Finanzas') {
+    // fin-8 (Carlos, 25-nov-2026): en el orden en que se mueve el dinero; lo que el CRM agregue después sale al final
+    const dentro = new Set([...FINANZAS.map(clave), ...SUBS_FIN.flatMap((x) => x.items), 'contabilidad-menu', 'cxc', 'cxp']);
+    return [{ ...s, items: [...FINANZAS, ...s.items.filter((it) => !dentro.has(clave(it)))] }];
+  }
   if (s.t !== 'Módulos clínicos') return [s];
   const porClave = new Map(s.items.map((it) => [clave(it), it]));
   // Lo que el CRM agregue a Módulos clínicos y no esté en la lista sigue apareciendo al final

@@ -70,6 +70,7 @@ export const MODULOS: Modulo[] = [
   { clave: 'contactos', ruta: '/contactos/:id/estado', permiso: ['puede_ver_facturas', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/EstadoCuenta'), 'default') },
   ...([['/tesoreria', 'l'], ['/tesoreria/:tipo/:id', 'c'], ['/tesoreria/conciliacion', 'k'], ['/tesoreria/conciliacion/:id', 'k']] as const).map(([ruta, m]) => ({ clave: 'tesoreria', ruta, permiso: 'puede_ver_contabilidad' as const, Pagina: m === 'l' ? cargar(() => import('./tesoreria/PaginaTesoreria'), 'default') : m === 'k' ? cargar(() => import('./tesoreria/PaginaConciliacion'), 'default') : cargar(() => import('./tesoreria/PaginaCuenta'), 'default') })),
   { clave: 'gasto_express', ruta: '/gasto-express', permiso: 'puede_usar_gasto_express', Pagina: cargar(() => import('./gastoexpress/PaginaGastoExpress'), 'default') },
+  { clave: 'contabilidad', ruta: '/contabilidad', permiso: 'puede_ver_contabilidad', Pagina: cargar(() => import('./contabilidad/PaginaContabilidad'), 'default') },
   { clave: 'compras', ruta: '/compras', permiso: 'puede_ver_contabilidad', Pagina: cargar(() => import('./compras/PaginaCompras'), 'default') },
   { clave: 'inventario', ruta: '/inventario', permiso: 'puede_ver_inventario', Pagina: cargar(() => import('./inventario/PaginaInventario'), 'default') },
   { clave: 'empresas', ruta: '/empresas', permiso: 'puede_ver_empresas', datos: () => precargar(emp.claveLista(FILTROS_EMP0), () => emp.listar(FILTROS_EMP0)),
