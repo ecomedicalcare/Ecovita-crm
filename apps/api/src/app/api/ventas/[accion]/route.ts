@@ -3,8 +3,10 @@ import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { anularCobro, anularVenta, cobrarVenta } from '@/modulos/ventas/cobros';
 import { convertirCotizacion, emitirVenta } from '@/modulos/ventas/emitir';
+import { enviarVenta } from '@/modulos/ventas/envio';
 import { guardarVenta } from '@/modulos/ventas/guardar';
 import { buscarClientes, catalogoVentas, leerVenta, listarVentas } from '@/modulos/ventas/leer';
+import { pdfVenta } from '@/modulos/ventas/pdf';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -17,7 +19,7 @@ type P = { accion: string };
 export const GET = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
   const r: Record<string, () => Promise<unknown>> = { lista: () => listarVentas(q, sp), documento: () => leerVenta(q, Number(sp.get('id')) || 0),
-    clientes: () => buscarClientes(q, sp.get('q') ?? ''), catalogo: () => catalogoVentas(q, sp.get('q') ?? '') };
+    clientes: () => buscarClientes(q, sp.get('q') ?? ''), catalogo: () => catalogoVentas(q, sp.get('q') ?? ''), pdf: () => pdfVenta(q, Number(sp.get('id')) || 0, peticionDe(req)) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
@@ -25,7 +27,8 @@ export const GET = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion })
 export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }) => {
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = { guardar: () => guardarVenta(q, i, p), emitir: () => emitirVenta(q, Number(i.id) || 0, p),
-    convertir: () => convertirCotizacion(q, Number(i.id) || 0, p), cobrar: () => cobrarVenta(q, i, p), anular_cobro: () => anularCobro(q, i, p), anular: () => anularVenta(q, i, p) };
+    convertir: () => convertirCotizacion(q, Number(i.id) || 0, p), cobrar: () => cobrarVenta(q, i, p), anular_cobro: () => anularCobro(q, i, p), anular: () => anularVenta(q, i, p),
+    enviar: () => enviarVenta(q, i, p, new URL(req.url).origin) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion]());
 });

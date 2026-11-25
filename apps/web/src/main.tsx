@@ -31,6 +31,7 @@ const PaginaValidarPacs = lazy(() => import('@/modulos/pacs/validar/PaginaValida
 const PaginaValidarRs = lazy(() => import('@/modulos/reporte-salud/validar/PaginaValidarRs'));
 /** Verificación pública del QR de los documentos médico-legales (documentos_legales_verificar.php). */
 const PaginaValidarDl = lazy(() => import('@/modulos/medicolegal/validar/PaginaValidarDl'));
+const PaginaValidarFactura = lazy(() => import('@/modulos/ventas/validar/PaginaValidarFactura'));
 
 iniciarTema(); // igual que theme-toggle.js del CRM, antes de pintar
 // Tras publicar una versión nueva, una pestaña abierta pide piezas que ya no existen («Failed to fetch dynamically
@@ -56,6 +57,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/validar/pacs" element={<Suspense fallback={null}><PaginaValidarPacs /></Suspense>} />
           <Route path="/validar/reporte-salud" element={<Suspense fallback={null}><PaginaValidarRs /></Suspense>} />
           <Route path="/validar/medico-legal" element={<Suspense fallback={null}><PaginaValidarDl /></Suspense>} />
+          <Route path="/validar/factura" element={<Suspense fallback={null}><PaginaValidarFactura /></Suspense>} />
           <Route path="/verificar-2fa" element={<PaginaVerificar2fa />} />
           <Route path="/recuperar-contrasena" element={<PaginaRecuperar />} />
           <Route path="/restablecer-contrasena" element={<PaginaRestablecer />} />

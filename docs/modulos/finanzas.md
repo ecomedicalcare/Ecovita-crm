@@ -75,7 +75,18 @@ Hecho **desde cero** (Carlos, 24-nov-2026: la Facturación del CRM es obsoleta y
 - [x] **Anular**: el borrador se descarta; la factura solo sin cobros vigentes y con el motivo del 608 → su NCF pasa a
       los anulados (no se reutiliza). Cotización: editar, convertir en factura (queda «aceptada») y anular.
 - [x] Permisos del CRM: ver «Ver facturas», crear/emitir/cobrar «Facturar», anular «Anular facturas». Todo a la bitácora.
-- [ ] fin-4b: PDF de la factura (estilo receta / orden médica, moderno) y envío por correo / WhatsApp con el Hub.
+
+### fin-4b · PDF, validación por QR y envío — hecha
+- [x] **PDF** de la factura y la cotización con el mismo sistema de la receta / orden médica (cabecera en degradado,
+      barra de color, medidas por el papel), adaptado a comprobante fiscal: emisor y NCF arriba, «Facturado a» y
+      «Comprobante» en dos tarjetas, tabla de líneas con ITBIS, desglose por tasa, total destacado, pagado / saldo, sello
+      «Pagada», marca de agua y «ANULADA». Papel carta, media o A5 (`fact_pdf_formato`).
+- [x] **Listo para el e-CF (fin-5)**: título según el tipo (E31, E32…), e-NCF, código de seguridad y fecha de firma en el
+      pie; con e-CF el QR apunta a la consulta del timbre en la DGII. Con NCF de papel, el QR lleva a `/validar/factura`.
+- [x] **Validación pública** (`/validar/factura?token=`, migración 044): auténtica o anulada, número, NCF, fecha, total,
+      emisor y el cliente abreviado; ver y descargar el comprobante si no está anulado (`&descargar=1` desde el enlace).
+- [x] **Enviar** por correo (con el PDF adjunto y el enlace) o WhatsApp (API del Hub o wa.me con el mensaje listo);
+      historial en `ventas.envios` y en la bitácora (también cada apertura del PDF).
 - [ ] fin-4c: Caja, Agenda › Cobrar cita, saldo en Pacientes y secciones Facturación y Caja de Configuraciones.
 
 ## Corregido / mejorado

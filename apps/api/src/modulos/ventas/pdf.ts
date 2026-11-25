@@ -1,0 +1,54 @@
+import type { PdfVenta, ValidacionVenta } from '@ecovita/shared';
+import { uno } from '@/lib/pg';
+import { cfg, cfgBool, cfgTexto } from '../acceso/config';
+import type { Peticion } from '../acceso/registro';
+import { centroYCfg } from '../docmed/pdf';
+import { registrarLog } from '../perfil/registro';
+import { err, exigir, type Quien } from './comun';
+import { leerDoc, leerVenta } from './leer';
+
+/**
+ * PDF de la factura (fin-4b): el documento, el emisor (Mi empresa) y los ajustes del PDF. Lo dibuja la web con el mismo
+ * sistema de la receta (apps/web/src/modulos/ventas/pdf). El QR lleva a la validación pública (/validar/factura);
+ * con el e-CF (fin-5) suma el código de seguridad y la fecha de firma, que hoy quedan vacíos.
+ */
+const FORMATOS = ['carta', 'media', 'a5'] as const;
+export async function ajustesPdf(): Promise<Pick<PdfVenta, 'centro' | 'cfg'>> {
+  const { centro } = await centroYCfg(), f = String(await cfgTexto('fact_pdf_formato', 'carta')).toLowerCase();
+  return {
+    centro,
+    cfg: { formato: (FORMATOS as readonly string[]).includes(f) ? f as PdfVenta['cfg']['formato'] : 'carta', marca_agua: await cfgBool('fact_pdf_marca_agua', true),
+      marca_alpha: Number(await cfg('fact_pdf_marca_alpha', 0.05)) || 0.05, logo: await cfgBool('clinic_logo_mostrar', true), sello: await cfgBool('fact_pdf_sello', true),
+      pie: await cfgTexto('fact_pdf_pie', 'Gracias por su confianza.'), terminos: await cfgTexto('fact_pdf_terminos', '') },
+  };
+}
+
+async function extra(id: number) {
+  return (await uno<{ codigo_seguridad: string; fecha_firma: string | null }>(`SELECT coalesce(codigo_seguridad, '') AS codigo_seguridad, fecha_firma::text AS fecha_firma
+    FROM ventas.documentos WHERE id = :id`, { id }))!;
+}
+
+/** Con sesión: el PDF de un documento (no los borradores: no tienen número ni NCF todavía). */
+export async function pdfVenta(q: Quien, id: number, p: Peticion): Promise<PdfVenta> {
+  exigir(q, 'puede_ver_facturas', 'No tienes permiso para ver las facturas.');
+  const doc = await leerVenta(q, id);
+  if (doc.estado === 'borrador') throw err('Un borrador no tiene PDF: emítelo primero.');
+  await registrarLog(q.uid, 'pdf_factura', 'ventas', `Abrió el PDF de ${doc.tipo === 'cotizacion' ? 'la cotización' : 'la factura'} ${doc.numero}`, p, { referencia: id });
+  return { doc, token: doc.token, ...(await extra(id)), ...(await ajustesPdf()) };
+}
+
+const OCULTAR = (n: string) => n.split(/\s+/).filter(Boolean).map((p, i) => (i === 0 ? p : `${p[0]}.`)).join(' ');
+/** Sin sesión (QR): estado y datos mínimos; con pdf=1 el documento completo (solo si no está anulado). */
+export async function validarVenta(token: string, conPdf: boolean): Promise<ValidacionVenta | PdfVenta> {
+  if (!/^[a-f0-9]{32,64}$/.test(token)) throw err('El código no es válido.', 404, 'no_encontrado');
+  const r = await uno<{ id: number; estado: string }>(`SELECT id::int AS id, estado FROM ventas.documentos WHERE token = :token AND deleted_at IS NULL AND estado <> 'borrador'`, { token });
+  if (!r) throw err('No encontramos ese comprobante.', 404, 'no_encontrado');
+  const doc = await leerDoc(r.id);
+  if (conPdf) {
+    if (doc.estado === 'anulada') throw err('El comprobante está anulado.', 410, 'anulado');
+    return { doc: { ...doc, cobros: [], envios: [] }, token, ...(await extra(r.id)), ...(await ajustesPdf()) };
+  }
+  const c = (await ajustesPdf()).centro;
+  return { valido: doc.estado !== 'anulada', estado: doc.estado, tipo: doc.tipo, numero: doc.numero, ncf: doc.ncf, ncf_tipo: doc.ncf_tipo, fecha: doc.fecha, total: doc.total,
+    moneda: doc.moneda, emisor: c.nombre, rnc_emisor: c.rnc, cliente: OCULTAR(doc.cliente_nombre), pdf: doc.estado !== 'anulada', motivo: doc.estado === 'anulada' ? doc.motivo_anulacion : '' };
+}

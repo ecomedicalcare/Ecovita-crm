@@ -87,3 +87,5 @@ Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por 
   Configuraciones › Communication Hub › Notificaciones, pero su envío automático se programa junto con los envíos automáticos
   de Ecognia (el día del corte, cuando el CRM PHP deje de enviar). Hasta entonces quedan apagados por defecto.
 
+
+- **Ventas (fin-4b):** el PDF y el correo de las facturas usan `fact_pdf_formato`, `fact_pdf_pie`, `fact_pdf_terminos`, `fact_pdf_marca_agua`, `fact_pdf_sello` y las plantillas `fact_envio_*` con sus valores por defecto hasta que exista la sección Configuraciones › Finanzas › Facturación (fin-4c). Comprobar con el SMTP real que el PDF llega adjunto y que el enlace usa APP_URL.

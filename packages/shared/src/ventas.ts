@@ -43,7 +43,21 @@ export interface PaginaVentas { items: DocVentaFila[]; total: number; page: numb
 export interface CobroVenta { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; por: string; anulado: boolean }
 export interface DocVenta extends DocVentaFila {
   contacto_id: number | null; paciente_id: number | null; cliente_correo: string; cliente_telefono: string; ncf_tipo_id: number | null; ncf_tipo: string;
-  notas: string; lineas: LineaCalc[]; totales: TotalesVenta; cobros: CobroVenta[]; emitida_en: string | null; por: string; motivo_anulacion: string; documento_origen: string;
+  notas: string; lineas: LineaCalc[]; totales: TotalesVenta; cobros: CobroVenta[]; envios: EnvioVenta[]; token: string; emitida_en: string | null; por: string; motivo_anulacion: string; documento_origen: string;
 }
 /** Cliente al facturar: contacto, paciente (se enlaza como cliente al emitir) o consumidor final. */
 export interface ClienteVenta { tipo: 'contacto' | 'paciente' | 'final'; id: number | null; nombre: string; rnc: string; correo: string; telefono: string; tipo_ncf: string; dias_credito: number }
+
+/** Envío del documento al cliente (fin-4b). */
+export interface EnvioVenta { canal: 'email' | 'whatsapp'; destino: string; ok: boolean; detalle: string; fecha: string; por: string }
+/** Datos del PDF de la factura / cotización (fin-4b): el documento, el emisor y los ajustes; listo para el e-CF (fin-5). */
+export interface PdfVenta {
+  doc: DocVenta; token: string; codigo_seguridad: string; fecha_firma: string | null;
+  centro: { nombre: string; especialidad: string; direccion: string; telefono: string; whatsapp: string; email: string; rnc: string; logo: string | null; sello: string | null; sello_mm: number };
+  cfg: { formato: 'carta' | 'media' | 'a5'; marca_agua: boolean; marca_alpha: number; logo: boolean; sello: boolean; pie: string; terminos: string };
+}
+/** Validación pública del QR (sin sesión): lo mínimo para saber si el comprobante es auténtico y su estado. */
+export interface ValidacionVenta {
+  valido: boolean; estado: EstadoDocVenta; tipo: TipoDocVenta; numero: string; ncf: string; ncf_tipo: string; fecha: string; total: number; moneda: string;
+  emisor: string; rnc_emisor: string; cliente: string; pdf: boolean; motivo: string;
+}
