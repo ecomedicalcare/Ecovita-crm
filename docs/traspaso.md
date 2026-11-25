@@ -71,7 +71,7 @@ secretos + build. Debe pasar antes de cada commit.
 > Hub (hub-1…hub-3: SMS, WhatsApp y correo con hasta 3 proveedores y cambio automático al agotarse la cuota, aviso en la
 > campanita), Personalizar en modal (pz-1/pz-2) y la paleta **Aurora** por defecto (pz-3). **Finanzas** arrancó con
 > `docs/plan-finanzas.md` (rondas fin-1 … fin-12): fin-1 Perfil tributario e Impuestos y fin-2 Comprobantes NCF / e-NCF
-> , fin-3 Contactos y fin-4a/4b Ventas (factura desde cero: emitir con NCF, cobrar, anular, PDF listo para e-CF, QR y envío; fin-5a padrón de RNC; fin-5b serie B de vuelta + asistente de Facturación electrónica para configurar, verificar y activar el e-CF; sigue fin-5c envío de cada e-CF, luego fin-4c Caja) hechas (`docs/modulos/finanzas.md`). Decisiones propuestas a Carlos (sin respuesta, se siguen por defecto): facturas del
+> , fin-3 Contactos y fin-4a/4b Ventas (factura desde cero: emitir con NCF, cobrar, anular, PDF listo para e-CF, QR y envío; fin-5a padrón de RNC; fin-5b serie B de vuelta + asistente de Facturación electrónica para configurar, verificar y activar el e-CF; fin-4c1 Caja y secciones Facturación y Caja; sigue fin-4c2 Agenda › Cobrar cita y saldo en Pacientes; fin-5c conexión e-CF queda pendiente por decisión de Carlos) hechas (`docs/modulos/finanzas.md`). Decisiones propuestas a Carlos (sin respuesta, se siguen por defecto): facturas del
 > CRM como históricas, corte cuando él diga, e-CF directo con la DGII. Siguiente: **fin-4 Ventas I** (facturas, cobros, Caja y cobrar la cita).
 >
 > **23-nov (3):** config-2 hecha: Mi empresa › Horarios y feriados igual a la pestaña Horarios del CRM (semana en barras con

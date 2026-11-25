@@ -20,6 +20,7 @@ import { Notificaciones } from './hub/Notificaciones';
 import { Smtp } from './hub/Smtp';
 import { Comprobantes } from './finanzas/Comprobantes';
 import { FacturacionElectronica } from './finanzas/ecf/FacturacionElectronica';
+import { Caja, Facturacion } from './finanzas/FacturacionCaja';
 import { Impuestos } from './finanzas/Impuestos';
 import { PerfilTributario } from './finanzas/PerfilTributario';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
@@ -80,6 +81,7 @@ export default function PaginaArea() {
                                           : s.tab === 'impuestos' ? <Impuestos />
                                             : s.tab === 'comprobantes' ? <Comprobantes />
                                               : s.tab === 'facturacion_electronica' ? <FacturacionElectronica />
+                                                : s.tab === 'facturacion' ? <Facturacion /> : s.tab === 'caja' ? <Caja />
                   : <Pendiente s={s} />}
         </div>
       </>}

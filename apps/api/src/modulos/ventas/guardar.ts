@@ -1,6 +1,7 @@
 import { calcularTotales, documentoFiscal, type LineaVenta } from '@ecovita/shared';
 import { ej, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
+import { cfgNum } from '../acceso/config';
 import { registrarLog } from '../perfil/registro';
 import { err, exigir, s, siguienteNumero, type Quien } from './comun';
 
@@ -53,9 +54,10 @@ export async function guardarVenta(q: Quien, i: Record<string, unknown>, p: Peti
       const numero = tipo === 'cotizacion' ? await siguienteNumero(t, 'cotizacion') : null;
       did = (await uno<{ id: number }>(`INSERT INTO ventas.documentos (tipo, estado, numero, contacto_id, paciente_id, cliente_nombre, cliente_rnc, cliente_correo, cliente_telefono, fecha, vence,
           ncf_tipo_id, notas, moneda, subtotal, descuento, impuestos, total, cita_id, origen, creado_por)
-        VALUES (:tipo, :estado, :numero, :contacto, :paciente, :nombre, :rnc, :correo, :tel, coalesce(:fecha::date, (now() AT TIME ZONE 'America/Santo_Domingo')::date), :vence::date,
+        VALUES (:tipo, :estado, :numero, :contacto, :paciente, :nombre, :rnc, :correo, :tel, coalesce(:fecha::date, (now() AT TIME ZONE 'America/Santo_Domingo')::date),
+          coalesce(:vence::date, CASE WHEN :tipo = 'cotizacion' THEN coalesce(:fecha::date, (now() AT TIME ZONE 'America/Santo_Domingo')::date) + :validez::int END),
           :ncf, :notas, :moneda, :subtotal, :descuento, :impuestos, :total, :cita, CASE WHEN :cita::bigint IS NULL THEN 'manual' ELSE 'cita' END, :uid) RETURNING id::int AS id`,
-      { ...v, estado: tipo === 'cotizacion' ? 'emitida' : 'borrador', numero }, t))!.id;
+      { ...v, estado: tipo === 'cotizacion' ? 'emitida' : 'borrador', numero, validez: await cfgNum('cot_validez_dias', 15, 1, 120) }, t))!.id;
     }
     await ej(`DELETE FROM ventas.lineas WHERE documento_id = :d`, { d: did }, t);
     for (const [k, l] of lineas.entries()) {

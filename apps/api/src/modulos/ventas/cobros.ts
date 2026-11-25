@@ -1,7 +1,9 @@
 import { METODOS_COBRO, MOTIVOS_608 } from '@ecovita/shared';
 import { ej, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
+import { cfgBool } from '../acceso/config';
 import { registrarLog } from '../perfil/registro';
+import { sesionAbierta } from './caja';
 import { err, exigir, s, siguienteNumero, type Quien } from './comun';
 
 /**
@@ -28,9 +30,12 @@ export async function cobrarVenta(q: Quien, i: Record<string, unknown>, p: Petic
     if (!d) throw err('Esa factura ya no existe.', 404, 'no_encontrado');
     if (!['emitida', 'parcial'].includes(d.estado)) throw err(d.estado === 'pagada' ? 'Esa factura ya está pagada.' : 'Primero emite la factura.');
     if (monto > Math.round(d.saldo * 100) / 100) throw err(`El monto pasa del saldo pendiente (${d.saldo.toFixed(2)}).`);
+    // fin-4c: el cobro entra al turno de caja abierto de quien cobra (si la caja es obligatoria, sin turno no se cobra)
+    const caja = await sesionAbierta(q.uid, t);
+    if (!caja && (await cfgBool('caja_obligatoria', false))) throw err('Abre tu turno de caja antes de cobrar (Ventas › Caja).', 409, 'sin_caja');
     const numero = await siguienteNumero(t, 'recibo');
-    await ej(`INSERT INTO ventas.cobros (documento_id, numero, monto, metodo, referencia, creado_por) VALUES (:id, :n, :m, :met, :ref, :u)`,
-      { id, n: numero, m: monto, met: metodo, ref: s(i.referencia).trim().slice(0, 80) || null, u: q.uid }, t);
+    await ej(`INSERT INTO ventas.cobros (documento_id, numero, monto, metodo, referencia, caja_sesion_id, creado_por) VALUES (:id, :n, :m, :met, :ref, :caja, :u)`,
+      { id, n: numero, m: monto, met: metodo, ref: s(i.referencia).trim().slice(0, 80) || null, caja, u: q.uid }, t);
     await recalcular(t, id);
     return { numero, factura: d.numero, saldo: Math.round((d.saldo - monto) * 100) / 100 };
   });

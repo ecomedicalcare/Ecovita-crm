@@ -1,4 +1,4 @@
-import type { ClienteVenta, DocVenta, PaginaVentas, PdfVenta, VistaVentas } from '@ecovita/shared';
+import type { ClienteVenta, DocVenta, EstadoCaja, PaginaVentas, PdfVenta, VistaVentas } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -37,3 +37,8 @@ export async function pdfBase64(id: number) {
   return aBase64(await htmlABytes(documentoFactura(p), an, al));
 }
 export const enviar = (f: Record<string, unknown>) => post<{ ok: true; mensaje: string; abrir: string | null }>('enviar', f);
+export const claveCaja = '/api/ventas/caja';
+export const caja = () => api<EstadoCaja>(claveCaja, { cache: 'no-store' });
+export const abrirCaja = (fondo: number, notas: string) => post<{ mensaje: string }>('caja_abrir', { fondo, notas });
+export const cerrarCaja = (f: { contado?: number; conteo?: Record<string, number> | null; notas: string }) => post<{ mensaje: string }>('caja_cerrar', f);
+export const reabrirCaja = (id: number, motivo: string) => post<{ mensaje: string }>('caja_reabrir', { id, motivo });

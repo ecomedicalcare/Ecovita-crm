@@ -112,6 +112,20 @@ export const ESQUEMAS_CFG = {
     ncf_alerta_vence_dias: n(30, 1, 180), ncf_alerta_restantes: n(20, 1, 100000),
     fact_prefijo_interno: x('FAC', 6), cot_prefijo: x('COT', 6), rec_prefijo: x('REC', 6),
   },
+  /** Finanzas › Facturación (fin-4c): PDF de la factura, validez de cotizaciones y mensajes al enviarla. */
+  facturacion: {
+    fact_pdf_formato: x('carta', 6, ['carta', 'media', 'a5']), fact_pdf_marca_agua: b(true), fact_pdf_sello: b(true),
+    fact_pdf_pie: x('Gracias por su confianza.', 200, undefined, true), fact_pdf_terminos: x('', 1000),
+    cot_validez_dias: n(15, 1, 120),
+    fact_envio_asunto: x('{documento} {numero} — {centro}', 200, undefined, true),
+    fact_envio_cuerpo: x('Hola {cliente}:\n\nLe compartimos su {documento} {numero} por {total}.{vence}\n\nPuede verla y descargarla aquí: {enlace}\n\nGracias por su confianza.\n{centro}\n{telefono_centro}', 4000, undefined, true),
+    fact_envio_wa: x('Hola {cliente} 👋\nLe compartimos su *{documento} {numero}* de {centro} por *{total}*.{vence}\n\n📄 Véala y descárguela aquí: {enlace}', 1000, undefined, true),
+  },
+  /** Finanzas › Caja (fin-4c): turno obligatorio para cobrar, fondo sugerido, diferencia tolerada y arqueo por billetes. */
+  caja: {
+    caja_obligatoria: b(false), caja_fondo_sugerido: n(0, 0, 10000000), caja_diferencia_tolerada: n(100, 0, 1000000), caja_conteo_billetes: b(true),
+    caja_prefijo: x('CAJ', 6),
+  },
   /** Finanzas › Facturación electrónica (fin-5b): el asistente que configura y verifica el e-CF; los secretos van cifrados aparte. */
   facturacion_electronica: {
     ecf_modo: x('papel', 12, ['papel', 'electronico']), ecf_conector: x('directo', 10, ['directo', 'proveedor']), ecf_ambiente: x('pruebas', 14, ['pruebas', 'certificacion', 'produccion']),
