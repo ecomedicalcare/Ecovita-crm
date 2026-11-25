@@ -85,5 +85,9 @@
   `docs/plan-recepcionista-ia.md`, y el modo Jarvis: IA propia, local y autónoma, `docs/plan-eco-jarvis.md`).
 - **Communication Hub (último módulo):** después de terminar la migración y la IA central, según
   `docs/plan-communication-hub.md` (Eco = ECOMEDICC AI CORE; no se hace una segunda IA ni otra base).
+- **Empresa al entrar (Carlos, 25-nov-2026):** el usuario principal (superadmin dueño, no invitado) selecciona o crea la
+  empresa al iniciar sesión (`/empresa`, datos de Mi empresa); los invitados no ven ese paso.
+- **Escritorio sin internet (plan a futuro):** `docs/plan-escritorio-offline.md` (Mac desde High Sierra y Windows, nodo
+  local y sincronización); no se construye hasta que Carlos lo apruebe.
 - **Pendientes de producción:** el `.env` del servidor se configura al final; lo que falta poner y comprobar (APP_URL del QR,
   logo/firmas/sello en los PDF, CSP con el captcha real…) está en `docs/pendientes-produccion.md`. Agrega ahí lo nuevo.

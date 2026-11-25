@@ -23,7 +23,12 @@ export interface UsuarioSesion {
 export interface PasosObligatorios {
   cambiarPassword: 'temporal' | 'vencida' | null;
   configurar2fa: boolean;
+  /** 3. El usuario principal (dueño, no invitado) elige o crea la empresa al entrar (pedido de Carlos, 25-nov-2026). */
+  elegirEmpresa?: boolean;
 }
+
+/** La empresa que usa el sistema (los datos de Configuraciones › Mi empresa). */
+export interface EmpresaSesion { nombre: string; nombre_comercial: string; rnc: string; direccion: string; telefono: string; correo: string; regimen: string; logo: string }
 
 export interface LoginResponse {
   accessToken: string;
