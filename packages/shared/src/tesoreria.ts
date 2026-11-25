@@ -40,6 +40,6 @@ export interface PaginaGastos {
 }
 export interface CxP {
   corte: string; total: number; tramos: Record<'por_vencer' | 'd0_30' | 'd31_60' | 'd61_90' | 'd90', number>;
-  proveedores: { proveedor: string; n: number; total: number; por_vencer: number; d0_30: number; d31_60: number; d61_90: number; d90: number }[];
+  proveedores: { proveedor: string; contacto_id: number | null; n: number; total: number; por_vencer: number; d0_30: number; d31_60: number; d61_90: number; d90: number }[];
 }
 export const ncfGastoValido = (n: string) => /^(B\d{10}|E\d{12})$/.test(n.toUpperCase());

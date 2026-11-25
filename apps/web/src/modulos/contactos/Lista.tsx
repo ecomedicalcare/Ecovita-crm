@@ -1,4 +1,5 @@
 import type { Contacto } from '@ecovita/shared';
+import { useNavigate } from 'react-router-dom';
 import { BotonIcono, Icono, nf } from '@/kit';
 
 /** Lista de contactos con la tabla del kit (.ck-lista + .ck-filas, título «Acciones»). */
@@ -8,6 +9,7 @@ const ini = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((x) =>
 interface Props { items: Contacto[]; editable: boolean; abrir: (c: Contacto) => void; accion: (c: Contacto, a: 'activar' | 'desactivar' | 'eliminar') => void }
 
 export function ListaContactos({ items, editable, abrir, accion }: Props) {
+  const ir = useNavigate();
   return (
     <div className="ck-filas-cont"><div className="ck-filas is-sinchk ct-filas" role="table" aria-label="Contactos">
       <div className="ck-fila is-cab" role="row"><span role="columnheader">Contacto</span><span role="columnheader">RNC / cédula</span><span role="columnheader">Cómo contactarlo</span>
@@ -29,6 +31,7 @@ export function ListaContactos({ items, editable, abrir, accion }: Props) {
               <small>{c.tipo_ncf ? `NCF ${c.tipo_ncf}` : 'NCF según el cliente'}{c.limite_credito ? ` · límite ${c.moneda} ${nf(c.limite_credito)}` : ''}{c.articulos || c.ordenes ? ` · ${c.articulos} art. · ${c.ordenes} órd.` : ''}</small></div>
             <div className="ck-fila__acts">
               <BotonIcono icono={editable ? 'pencil' : 'eye'} etiqueta={editable ? 'Editar' : 'Ver'} onClick={() => abrir(c)} />
+              <BotonIcono icono="file-text" etiqueta="Estado de cuenta" onClick={() => ir(`/contactos/${c.id}/estado`)} />
               {editable && <BotonIcono icono={c.activo ? 'archive' : 'rotate-ccw'} etiqueta={c.activo ? 'Desactivar' : 'Activar'} onClick={() => accion(c, c.activo ? 'desactivar' : 'activar')} />}
               {editable && <BotonIcono icono="trash-2" etiqueta="Eliminar" tono="danger" disabled={!!(c.articulos || c.ordenes)} onClick={() => accion(c, 'eliminar')} />}
             </div>

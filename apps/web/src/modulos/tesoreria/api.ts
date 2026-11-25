@@ -19,5 +19,6 @@ export const dinero = (n: number) => `RD$ ${n.toLocaleString('es-DO', { minimumF
 export const claveGastos = (v: VistaGastos, q: string, p: number) => `/api/tesoreria/gastos?${new URLSearchParams({ vista: v, ...(q ? { q } : {}), ...(p > 1 ? { p: String(p) } : {}) })}`;
 export const gastos = (k: string) => api<PaginaGastos>(k, { cache: 'no-store' });
 export const cxp = () => api<CxP>('/api/tesoreria/cxp', { cache: 'no-store' });
+export const cxc = () => api<CxP>('/api/tesoreria/cxc', { cache: 'no-store' });
 export const guardarGasto = (f: Record<string, unknown>) => post('gasto', f);
 export const accionGasto = (id: number, a: string) => post('gasto_accion', { id, accion: a });
