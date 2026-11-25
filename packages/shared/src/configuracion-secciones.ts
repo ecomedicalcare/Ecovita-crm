@@ -126,6 +126,12 @@ export const ESQUEMAS_CFG = {
     caja_obligatoria: b(false), caja_fondo_sugerido: n(0, 0, 10000000), caja_diferencia_tolerada: n(100, 0, 1000000), caja_conteo_billetes: b(true),
     caja_prefijo: x('CAJ', 6),
   },
+  /** Finanzas › Contabilidad (fin-8a): diarios y cuentas de los asientos automáticos, cierre, período obligatorio y Gasto Express. */
+  contabilidad: {
+    diario_gastos_id: n(0, 0, 1e12), diario_movimientos_id: n(0, 0, 1e12), diario_ingresos_caja_id: n(0, 0, 1e12), diario_ingresos_banco_id: n(0, 0, 1e12),
+    diario_cierre_id: n(0, 0, 1e12), cuenta_gastos_defecto_id: n(0, 0, 1e12), cuenta_itbis_compras_id: n(0, 0, 1e12), cuenta_resultado_ejercicio_id: n(0, 0, 1e12),
+    contab_exigir_periodo: b(false), gx_ia_activa: b(true), gx_ia_texto: b(true), gx_ia_tope_dia: n(150, 0, 1000),
+  },
   /** Finanzas › Compras (fin-7c1): cuentas del asiento de las facturas de proveedor, diario y predeterminados del 606. */
   compras: {
     cmp_cuenta_cxp_id: n(0, 0, 1e12), cmp_cuenta_ret_itbis_id: n(0, 0, 1e12), cmp_cuenta_ret_isr_id: n(0, 0, 1e12), cmp_diario_id: n(0, 0, 1e12),

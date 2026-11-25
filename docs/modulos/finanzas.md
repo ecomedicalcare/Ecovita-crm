@@ -258,6 +258,29 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
 - [ ] Traer la tasa sola del Banco Central (necesita su servicio y salida a internet del servidor; ver pendientes).
 - Herramienta: `tools/sql-pg.mjs` escribe una línea por migración en `sql.generado.ts` (el archivo ya pasaba de 300).
 
+### fin-8a · Contabilidad (libro, plan de cuentas, mayor y catálogos) — hecha
+- [x] Módulo **Contabilidad** (`/contabilidad`, `puede_ver_contabilidad`; crear/editar con `puede_crear_` / `puede_editar_`),
+      pestañas Resumen · Asientos · Plan de cuentas · Mayor · Catálogos (URL `?tab`).
+- [x] **Resumen**: ingresos, gastos y resultado del mes contra el mes pasado, asientos del mes, saldos de hoy (cajas,
+      bancos, por cobrar, por pagar) y la **salud contable** (lo que falta configurar, cada punto con «Arreglar»).
+- [x] **Asientos** (libro diario): filtros por fechas, diario, estado, origen (manual / automático) y búsqueda; detalle con
+      sus líneas, de dónde viene (cita, gasto, compra, venta…) y enlace al documento. Asiento manual: borrador o
+      confirmado, Debe = Haber en vivo y «Cuadrar»; cancelar uno confirmado lo anula (periodo abierto) o hace su reversa
+      (periodo cerrado). Los automáticos solo se deshacen desde su documento.
+- [x] **Plan de cuentas**: árbol por código, totales por tipo, **ecuación contable** (Activo = Pasivo + Patrimonio +
+      Resultado), subcuentas, activar/desactivar, eliminar si nunca se usó. **Catálogo base para clínicas dominicanas**
+      (145 cuentas, 7 diarios y las 17 cuentas de los asientos automáticos ya elegidas), se ajusta con el contador.
+- [x] **Mayor** de una cuenta o de un grupo (suma sus subcuentas): saldo inicial, saldo corrido y final; CSV a la bitácora.
+- [x] **Catálogos**: diarios, centros de costo, conceptos (con su cuenta por defecto) y tipos de pago.
+- [x] Configuraciones › Finanzas › **Contabilidad**: diarios y cuentas de gastos, movimientos, cobros de citas, cierre y
+      resultado del ejercicio; exigir periodo abierto; IA de Gasto Express.
+- [x] **Menú de Finanzas ordenado por el flujo**: Panel → Facturación → Compras (Compras, Gasto Express) → Tesorería →
+      Contabilidad → Reportes → Maestros (Contactos, Ítems, Inventario) → ARS. «Por cobrar» y «Por pagar» viven en
+      Tesorería (se encuentran en la búsqueda).
+- Kit: el **Autocompletar** volvía a buscar en cada render y reabría la lista ya elegida (tapaba la fila de abajo);
+  corregido para todo el CRM.
+- Siguen: fin-8b (periodos y reportes: balanza, resultados, balance, flujo, ITBIS, centros) y fin-8c (asientos de Ventas).
+
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
   8: B0100000001) y no validaba que la serie fuera la del tipo ni que dos rangos de la misma serie se cruzaran: corregido.

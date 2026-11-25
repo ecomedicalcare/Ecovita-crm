@@ -46,3 +46,4 @@
 .cfg-padron > div { display: grid; gap: .15rem; } .cfg-padron small { font-size: .72rem; color: var(--ck-muted); } .cfg-padron b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .cfg-padron span { font-size: .74rem; color: var(--ck-muted); } .cfg-padron .is-danger { color: #dc2626; }
 @media (max-width: 560px) { .cfg-padron { grid-template-columns: minmax(0, 1fr); } }
+.cfg-aviso-ctb { display: flex; gap: .5rem; align-items: center; padding: .8rem 1rem; margin: 0; flex-wrap: wrap; } .cfg-aviso-ctb a { color: var(--ck-acc); font-weight: 700; }

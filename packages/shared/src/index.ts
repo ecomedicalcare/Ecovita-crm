@@ -60,6 +60,7 @@ export * from './compras.js';
 export * from './compras-facturas.js';
 export * from './estado-cuenta.js';
 export * from './conciliacion.js';
+export * from './contabilidad.js';
 export * from './configuracion.js';
 export * from './configuracion-horarios.js';
 export * from './configuracion-turnos.js';
