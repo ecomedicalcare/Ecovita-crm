@@ -7,6 +7,7 @@ import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
 import * as api from '../api';
 import { FormAnular, ListaAnulados } from './Anulados';
 import { FormSecuencia } from './FormSecuencia';
+import { Padron } from './Padron';
 import { Secuencias } from './Secuencias';
 import './finanzas.css';
 
@@ -54,11 +55,12 @@ export function Comprobantes() {
                 <small className="cfg-hint">Ej.: {s.b<string>(k) || 'DOC'}-{new Date().getFullYear()}-00001</small></label>))}
           </div>
         </Tarjeta>
-        <Tarjeta id="cfgNcfTipos" icono="layers" tinte="violet" titulo="Tipos de comprobante" desc="Activa los que usa la clínica; los electrónicos (E) se emiten cuando esté lista la facturación electrónica (fin-5)">
-          <ul className="cfg-ncf-tipos">{d.tipos.map((t) => (
-            <li key={t.id} className={t.activo ? 'is-on' : ''}><span className="cfg-ncf-serie">{t.codigo}</span><span><b>{t.nombre}</b><small>{t.descripcion}{t.secuencias ? ` · ${t.secuencias} secuencia${t.secuencias === 1 ? '' : 's'}` : ''}</small></span>
-              <Interruptor checked={t.activo} aria-label={`Usar ${t.codigo}`} onChange={(e) => void tipo(t, e.target.checked)} /></li>))}</ul>
+        <Tarjeta id="cfgNcfTipos" icono="layers" tinte="violet" titulo="Tipos de comprobante" desc="Activa los electrónicos (e-CF) que usa la clínica; los de papel (serie B) ya no se emiten desde el 15-nov-2026 (Ley 32-23) y quedan para consultar lo histórico">
+          <ul className="cfg-ncf-tipos">{[...d.tipos].sort((a, b) => Number(b.electronico) - Number(a.electronico)).map((t) => (
+            <li key={t.id} className={`${t.activo ? 'is-on' : ''}${t.electronico ? '' : ' is-papel'}`}><span className="cfg-ncf-serie">{t.codigo}</span><span><b>{t.nombre}</b><small>{t.electronico ? t.descripcion : 'Papel · ya no se emite'}{t.secuencias ? ` · ${t.secuencias} secuencia${t.secuencias === 1 ? '' : 's'}` : ''}</small></span>
+              <Interruptor checked={t.activo} disabled={!t.electronico && !t.activo} aria-label={`Usar ${t.codigo}`} onChange={(e) => void tipo(t, e.target.checked)} /></li>))}</ul>
         </Tarjeta>
+        <Padron />
         <Tarjeta id="cfgNcfAnul" icono="ban" tinte="rose" titulo="Comprobantes anulados" desc="Se informan a la DGII en el formato 608; anula desde el botón de cada secuencia">
           <ListaAnulados lista={d.anulados} />
         </Tarjeta>

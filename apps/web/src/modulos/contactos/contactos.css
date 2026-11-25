@@ -13,3 +13,7 @@
 .ct-doc { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; background: none; } .ct-doc--ok { color: #059669; } .ct-doc--mal { color: #d97706; } .ct-doc .crm-ico { width: 13px; height: 13px; }
 .ct-rnc { font-variant-numeric: tabular-nums; letter-spacing: .02em; } .ct-rnc--mal { border-color: #d97706; box-shadow: 0 0 0 3px color-mix(in srgb, #d97706 15%, transparent); }
 @media (max-width: 760px) { .ct-pulso { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ct-padron { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin-top: .4rem; padding: .5rem .7rem; border-radius: .8rem; font-size: .78rem;
+  background: color-mix(in srgb, #059669 8%, transparent); border: 1px solid color-mix(in srgb, #059669 25%, transparent); }
+.ct-padron > .crm-ico { color: #059669; flex: none; } .ct-padron span { flex: 1 1 12rem; min-width: 0; display: grid; } .ct-padron small { color: var(--ck-muted); font-size: .7rem; }
+.ct-padron.is-mal { background: color-mix(in srgb, #d97706 9%, transparent); border-color: color-mix(in srgb, #d97706 30%, transparent); } .ct-padron.is-mal > .crm-ico { color: #d97706; }

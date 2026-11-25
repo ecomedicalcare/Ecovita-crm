@@ -78,7 +78,7 @@ export async function importarEmpresas(q: Quien, p: Peticion) {
       if (ya) { await ej(`UPDATE finanzas.contactos SET empresa_id = :e, tipo = CASE WHEN tipo = 'proveedor' THEN 'ambos' ELSE tipo END WHERE id = :id`, { e: e.id, id: ya.id }, t); enlazados++; continue; }
       await ej(`INSERT INTO finanzas.contactos (tipo, persona, nombre, nombre_comercial, rnc, telefono, correo, direccion, persona_contacto, tipo_ncf, empresa_id, creado_por)
         VALUES ('cliente', 'juridica', :n, :nc, :rnc, :tel, :correo, :dir, :pc, :ncf, :e, :u)`,
-      { n: e.nombre, nc: e.nc, rnc: rnc || null, tel: e.tel, correo: e.correo, dir: e.dir, pc: e.pc, ncf: rnc ? 'B01' : null, e: e.id, u: q.uid }, t);
+      { n: e.nombre, nc: e.nc, rnc: rnc || null, tel: e.tel, correo: e.correo, dir: e.dir, pc: e.pc, ncf: rnc ? 'E31' : null, e: e.id, u: q.uid }, t);
       nuevos++;
     }
   });

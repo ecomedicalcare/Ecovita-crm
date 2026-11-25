@@ -108,7 +108,7 @@ export const ESQUEMAS_CFG = {
   },
   /** Finanzas › Comprobantes (fin-2): tipo de NCF según el cliente, avisos y numeración interna de documentos. */
   comprobantes: {
-    ncf_tipo_consumidor: x('B02', 4), ncf_tipo_contribuyente: x('B01', 4), ncf_tipo_gobierno: x('B15', 4),
+    ncf_tipo_consumidor: x('E32', 4), ncf_tipo_contribuyente: x('E31', 4), ncf_tipo_gobierno: x('E45', 4),
     ncf_alerta_vence_dias: n(30, 1, 180), ncf_alerta_restantes: n(20, 1, 100000),
     fact_prefijo_interno: x('FAC', 6), cot_prefijo: x('COT', 6), rec_prefijo: x('REC', 6),
   },

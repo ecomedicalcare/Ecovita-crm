@@ -1,5 +1,6 @@
-import { calcularTotales, type ClienteVenta, type DocVenta, type DocVentaFila, type PaginaVentas, type VistaVentas } from '@ecovita/shared';
+import { calcularTotales, documentoFiscal, type ClienteVenta, type DocVenta, type DocVentaFila, type PaginaVentas, type VistaVentas } from '@ecovita/shared';
 import { num, sel, uno } from '@/lib/pg';
+import { buscarPadronSin } from '../fiscal/padron';
 import { HOY, err, exigir, type Quien } from './comun';
 
 /** Lectura de Ventas (fin-4a): lista con pulso y vistas, un documento con líneas y cobros, y la búsqueda de clientes e ítems. */
@@ -73,7 +74,11 @@ export async function buscarClientes(q: Quien, t0: string): Promise<ClienteVenta
       coalesce(p.telefono, '') AS telefono, '' AS tipo_ncf, 0 AS dias_credito FROM clinico.pacientes p WHERE p.deleted_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM finanzas.contactos c WHERE c.paciente_id = p.id AND c.deleted_at IS NULL)
       AND (sistema.sin_tildes(p.nombre || ' ' || p.apellido) ILIKE ${w} OR regexp_replace(coalesce(p.cedula, ''), '\\D', '', 'g') LIKE '%' || ${dig} || '%') ORDER BY p.nombre LIMIT 8`, { t });
-  return [...c, ...p];
+  // Del padrón de la DGII (fin-5a): empresas que aún no son contactos, con su razón social oficial
+  const ya = new Set([...c, ...p].map((x) => x.rnc.replace(/\D/g, '')));
+  const d = c.length + p.length >= 10 ? [] : (await buscarPadronSin(t, 5)).filter((x) => !ya.has(x.rnc)).map((x): ClienteVenta => ({ tipo: 'padron', id: null, nombre: x.nombre,
+    rnc: documentoFiscal(x.rnc).formato || x.rnc, correo: '', telefono: '', tipo_ncf: '', dias_credito: 0 }));
+  return [...c, ...p, ...d];
 }
 
 /** Ítems para las líneas (precio e ITBIS del catálogo) y los impuestos de ventas. */
@@ -87,6 +92,6 @@ export async function catalogoVentas(q: Quien, t0: string) {
   const impuestos = await sel<{ id: number; nombre: string; tasa: number; pred: boolean }>(`SELECT id::int AS id, nombre, tasa::float AS tasa, predeterminado_ventas AS pred FROM finanzas.impuestos
     WHERE deleted_at IS NULL AND activo AND aplica_a IN ('ventas', 'ambos') AND tipo NOT IN ('ret_itbis', 'ret_isr') ORDER BY orden`);
   const tipos = await sel<{ id: number; codigo: string; nombre: string; uso: string }>(`SELECT id::int AS id, upper(codigo) AS codigo, coalesce(nombre, '') AS nombre, uso FROM finanzas.ncf_tipos
-    WHERE deleted_at IS NULL AND coalesce(activo, false) AND uso = 'ventas' ORDER BY electronico, orden`);
+    WHERE deleted_at IS NULL AND coalesce(activo, false) AND electronico AND uso = 'ventas' ORDER BY orden`);
   return { items, impuestos, tipos };
 }
