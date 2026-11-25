@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ESTADO_VENTA, METODOS_COBRO, type DocVenta } from '@ecovita/shared';
+import { estadoVenta, METODOS_COBRO, type DocVenta } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, confirmar, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import * as api from '../api';
@@ -8,6 +8,7 @@ import { ModalAnular } from './ModalAnular';
 import { ModalCobro } from './ModalCobro';
 import { ModalEnviar } from './ModalEnviar';
 import { Resumen } from './Resumen';
+import { VistaVivo } from './VistaVivo';
 
 /**
  * Vista de un documento emitido: cliente, comprobante, líneas, cobros y lo que se puede hacer según su estado (cobrar,
@@ -29,7 +30,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
     if (!r.isConfirmed) return;
     try { toast('ok', (await api.anularCobro(cid, String(r.value))).mensaje); recargar(); } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); }
   };
-  const [et, tono] = ESTADO_VENTA[d.estado];
+  const [et, tono] = estadoVenta(d.tipo, d.estado);
   return (
     <div className="vt-doc">
       <div className="vt-doc__main">
@@ -66,6 +67,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
           })}
         </section>}
       </div>
+      <div className="vt-lateral">
       <Resumen t={d.totales} moneda={d.moneda} titulo={cot ? 'Cotización' : 'Factura'} extra={!cot && d.estado !== 'anulada' && <><dt>Cobrado</dt><dd>{api.dinero(d.pagado, d.moneda)}</dd>
         <dt><b>Saldo</b></dt><dd><b className={d.saldo > 0 ? 'vt-mal' : ''}>{api.dinero(d.saldo, d.moneda)}</b></dd></>}>
         {cobrable && puede('puede_crear_facturas') && <Boton variante="primary" icono="hand-coins" onClick={() => setModal('cobro')}>Cobrar</Boton>}
@@ -78,6 +80,8 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
           <Boton variante="ghost" icono="file-text" onClick={() => void api.abrirPdf(d.id)}>PDF</Boton>
           {d.estado !== 'anulada' && <Boton variante="ghost" icono="send" onClick={() => setModal('enviar')}>Enviar</Boton>}</div>}
       </Resumen>
+      <VistaVivo doc={d} />
+      </div>
       {modal === 'cobro' && <ModalCobro id={d.id} saldo={d.saldo} moneda={d.moneda} onCerrar={cerrar} />}
       {modal === 'enviar' && <ModalEnviar d={d} onCerrar={cerrar} />}
       {modal === 'anular' && <ModalAnular id={d.id} numero={d.numero} ncf={d.ncf} onCerrar={cerrar} />}

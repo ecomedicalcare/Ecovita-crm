@@ -73,3 +73,17 @@
 @media (max-width: 420px) { .vt-sec.ck-card, .vt-resumen { padding: .9rem; } }
 .vt-envios { display: grid; gap: .25rem; } .vt-envios small { color: var(--ck-muted); font-size: .74rem; }
 .vt-sec.ck-card:focus-within { z-index: 4; } /* la lista del autocompletar queda encima de la tarjeta siguiente */
+/* Columna lateral: el total y, debajo, la vista previa en vivo (Carlos, 25-nov-2026). Fija al bajar, sin barra visible. */
+.vt-lateral { position: sticky; top: calc(var(--ck-top, 4.5rem) + .5rem); display: grid; gap: 1rem; align-content: start; min-width: 0;
+  max-height: calc(100vh - var(--ck-top, 4.5rem) - 1rem); overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.vt-lateral::-webkit-scrollbar { display: none; } .vt-lateral .vt-resumen { position: static; }
+.vt-vivo { display: grid; gap: .6rem; padding: .9rem; min-width: 0; }
+.vt-vivo__t { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .6rem; }
+.vt-vivo__t b { display: inline-flex; align-items: center; gap: .35rem; font-size: .86rem; } .vt-vivo__t b .crm-ico { color: var(--ck-acc); } .vt-vivo__t small { font-size: .72rem; color: var(--ck-muted); }
+.vt-vivo__caja { position: relative; overflow: hidden; border-radius: .8rem; background: color-mix(in srgb, var(--ck-line) 45%, transparent); transition: height .3s var(--ck-ease); }
+.vt-vivo__hoja { position: absolute; left: 0; top: 0; border: 0; transform-origin: top left; pointer-events: none; background: transparent; }
+.vt-vivo__sello { position: absolute; left: 7%; bottom: 22%; transform: rotate(-8deg) scale(.8); transform-origin: left bottom; pointer-events: none; }
+.vt-vivo > .ck-btn { justify-self: center; }
+.vt-vivo__grande { position: relative; overflow: auto; max-height: 75vh; display: flex; justify-content: center; border-radius: .8rem; background: color-mix(in srgb, var(--ck-line) 40%, transparent); }
+.vt-vivo__grande iframe { border: 0; flex: none; } .vt-vivo__grande .vt-vivo__sello { left: max(1rem, calc(50% - 22rem)); bottom: auto; top: 26rem; transform: rotate(-8deg); }
+@media (max-width: 1100px) { .vt-lateral { position: static; max-height: none; overflow: visible; } .vt-vivo { max-width: 34rem; } }

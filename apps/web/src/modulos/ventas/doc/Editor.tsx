@@ -7,6 +7,7 @@ import * as api from '../api';
 import { Cliente } from './Cliente';
 import { Lineas, lineaVacia } from './Lineas';
 import { Resumen } from './Resumen';
+import { VistaVivo } from './VistaVivo';
 
 /**
  * Editor de una factura en borrador o de una cotización: cliente, líneas, fecha, tipo de comprobante y notas, con el
@@ -32,8 +33,14 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
   useEffect(() => { if (paciente && !doc) void api.clientePaciente(paciente).then((c) => c && setF((x) => (x.cliente ? x : { ...x, cliente: c }))); }, [paciente]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!sucio) return; const h = (e: BeforeUnloadEvent) => e.preventDefault(); window.addEventListener('beforeunload', h); return () => window.removeEventListener('beforeunload', h); }, [sucio]);
   const poner = <K extends keyof F>(k: K, v: F[K]) => { setF((x) => ({ ...x, [k]: v })); setSucio(true); };
-  const { totales } = useMemo(() => calcularTotales(f.lineas), [f.lineas]);
+  const { totales, lineas: calc } = useMemo(() => calcularTotales(f.lineas), [f.lineas]);
   const cot = f.tipo === 'cotizacion';
+  // Lo que se va escribiendo, como documento, para la vista previa en vivo (el número y el NCF llegan al emitir)
+  const vivo: DocVenta = useMemo(() => ({ id: doc?.id ?? 0, tipo: f.tipo, estado: 'borrador', numero: doc?.numero || (cot ? 'Cotización (al guardar)' : 'Se asigna al emitir'), ncf: '',
+    cliente_nombre: f.cliente?.nombre || 'Cliente por elegir', cliente_rnc: f.cliente?.rnc ?? '', fecha: f.fecha, vence: f.vence || null, total: totales.total, pagado: 0, saldo: totales.total,
+    moneda: f.moneda, items: calc.length, contacto_id: null, paciente_id: null, cliente_correo: f.cliente?.correo ?? '', cliente_telefono: f.cliente?.telefono ?? '', ncf_tipo_id: f.ncf_tipo_id || null,
+    ncf_tipo: cat.datos?.tipos.find((t) => t.id === f.ncf_tipo_id)?.nombre ?? '', notas: f.notas, lineas: calc.filter((l) => l.descripcion.trim() || l.precio), totales, cobros: [], envios: [],
+    token: '', emitida_en: null, por: '', motivo_anulacion: '', documento_origen: '' }), [f, calc, totales, cot, doc, cat.datos]);
 
   const guardar = async (emitir: boolean) => {
     if (!f.cliente) { toast('error', 'Elige el cliente (o consumidor final).'); return; }
@@ -73,12 +80,15 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
           <textarea className="ck-textarea" rows={3} maxLength={1000} value={f.notas} placeholder="Condiciones de pago, cuenta para transferencia, aclaraciones… (salen en el documento)" aria-label="Notas" onChange={(e) => poner('notas', e.target.value)} />
         </section>
       </div>
+      <div className="vt-lateral">
       <Resumen t={totales} moneda={f.moneda} titulo={cot ? 'Cotización' : 'Factura'}>
         {cot ? <Boton variante="primary" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar cotización</Boton> : <>
           <Boton variante="primary" icono="send" ocupado={ocupado === 'emitir'} disabled={!!ocupado || !(totales.total > 0)} onClick={() => guardar(true)}>Emitir factura</Boton>
           <Boton variante="ghost" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar borrador</Boton></>}
         {sucio && <p className="ck-hint vt-sucio"><Icono n="circle-dot" /> Cambios sin guardar</p>}
       </Resumen>
+      <VistaVivo doc={vivo} />
+      </div>
     </div>
   );
 }

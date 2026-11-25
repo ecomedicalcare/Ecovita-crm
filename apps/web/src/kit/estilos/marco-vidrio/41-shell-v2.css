@@ -78,11 +78,11 @@ html[data-shell="v2"] .crm-layout { background: transparent; }
 .crm-bg-flow { display: none; }
 html[data-shell="v2"] .crm-bg-flow { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
 html[data-shell="v2"] .crm-bg-flow i { position: absolute; width: 62vw; height: 58vh; border-radius: 50%; will-change: transform; animation: ecoLoop 46s linear infinite; }
-html[data-shell="v2"] .crm-bg-flow i:nth-child(1) { left: -10vw; top: -8vh; background: radial-gradient(closest-side, var(--eco-cur-1), transparent); }
-html[data-shell="v2"] .crm-bg-flow i:nth-child(2) { right: -12vw; top: 26vh; background: radial-gradient(closest-side, var(--eco-cur-2), transparent); animation-duration: 58s; animation-direction: reverse; }
-html[data-shell="v2"] .crm-bg-flow i:nth-child(3) { left: 24vw; bottom: -14vh; background: radial-gradient(closest-side, var(--eco-cur-3), transparent); animation-duration: 64s; animation-delay: -20s; }
+html[data-shell="v2"] .crm-bg-flow i:nth-child(1) { left: -10vw; top: -8vh; background: radial-gradient(closest-side, var(--cur-1), transparent); }
+html[data-shell="v2"] .crm-bg-flow i:nth-child(2) { right: -12vw; top: 26vh; background: radial-gradient(closest-side, var(--cur-2), transparent); animation-duration: 58s; animation-direction: reverse; }
+html[data-shell="v2"] .crm-bg-flow i:nth-child(3) { left: 24vw; bottom: -14vh; background: radial-gradient(closest-side, var(--cur-3), transparent); animation-duration: 64s; animation-delay: -20s; }
 html[data-shell="v2"] .crm-bg-flow b { position: absolute; inset: -60%; will-change: transform; animation: ecoStream 26s linear infinite;
-    background: linear-gradient(115deg, transparent 44%, var(--eco-cur-s) 49%, color-mix(in srgb, var(--eco-g2) 7%, transparent) 51%, transparent 56%); }
+    background: linear-gradient(115deg, transparent 44%, var(--cur-s) 49%, color-mix(in srgb, var(--cur-b) 7%, transparent) 51%, transparent 56%); }
 html[data-shell="v2"] .crm-bg-flow b + b { animation-duration: 38s; animation-delay: -15s; opacity: .7; }
 @keyframes ecoLoop { 0% { transform: rotate(0deg) translateX(7%) rotate(0deg) scale(1); } 50% { transform: rotate(180deg) translateX(7%) rotate(-180deg) scale(1.1); } 100% { transform: rotate(360deg) translateX(7%) rotate(-360deg) scale(1); } }
 @keyframes ecoStream { from { transform: translate(-30%, -20%); } to { transform: translate(30%, 20%); } }

@@ -11,6 +11,11 @@ export const METODOS_COBRO: [MetodoCobro, string, string][] = [['efectivo', 'Efe
 export const ESTADO_VENTA: Record<EstadoDocVenta, [string, string]> = {
   borrador: ['Borrador', ''], emitida: ['Por cobrar', 'info'], parcial: ['Pago parcial', 'warn'], pagada: ['Pagada', 'ok'], anulada: ['Anulada', 'danger'], aceptada: ['Aceptada', 'ok'], vencida: ['Vencida', 'danger'],
 };
+/** Etiqueta del estado según el documento: una cotización no está «Por cobrar», está vigente (o vencida / convertida). */
+export function estadoVenta(tipo: TipoDocVenta, estado: EstadoDocVenta): [string, string] {
+  if (tipo === 'cotizacion') return estado === 'emitida' ? ['Vigente', 'info'] : estado === 'aceptada' ? ['Convertida', 'ok'] : ESTADO_VENTA[estado];
+  return ESTADO_VENTA[estado];
+}
 export type VistaVentas = 'facturas' | 'por_cobrar' | 'cotizaciones' | 'borradores' | 'anuladas';
 export const VISTAS_VENTAS: [VistaVentas, string, string][] = [['facturas', 'Facturas', 'receipt-text'], ['por_cobrar', 'Por cobrar', 'hourglass'],
   ['cotizaciones', 'Cotizaciones', 'file-pen-line'], ['borradores', 'Borradores', 'pencil-line'], ['anuladas', 'Anuladas', 'ban']];

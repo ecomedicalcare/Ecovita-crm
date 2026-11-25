@@ -79,3 +79,4 @@ export * from './gasto-express.js';
 export * from './pulso-fin.js';
 export * from './contabilidad-periodos.js';
 export * from './contabilidad-reportes.js';
+export * from './preferencias-corriente.js';

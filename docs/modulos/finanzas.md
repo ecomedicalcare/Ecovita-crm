@@ -326,6 +326,18 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
 - Resultados y Centros no cuentan el asiento de cierre anual. Cada cuenta abre su mayor.
 - Sigue fin-8c: asientos automáticos de Ventas (factura, cobro y anulación) y alertas contables.
 
+### Ventas en vivo y Personalizar (pedido de Carlos, 25-nov-2026) — hecha
+- [x] **Vista previa en vivo** debajo del total (factura y cotización): la hoja real con el papel y los ajustes de la
+      clínica se llena mientras se escribe, con la marca «BORRADOR»; ya guardada o emitida cae el sello que toca:
+      EMITIDA (con su NCF), PAGADA, ABONADA, COTIZACIÓN VÁLIDA (hasta…), ACEPTADA o ANULADA. «Ver en grande».
+- [x] Una cotización emitida se ve «Vigente» (antes decía «Por cobrar»); convertida, «Convertida».
+- [x] Personalizar: usa el color de la paleta elegida (antes morado fijo); lo seleccionado va en blanco (oscuro) o en el
+      color del texto (claro) con el borde de la paleta; la barra de pestañas ya no se aplasta con contenido largo.
+- [x] **Corriente de fondo**: en claro, neutra gris azulada (antes con el color de la paleta); color propio en degradado
+      para claro y oscuro con «Predeterminado»; 4 estilos: corriente suave, líneas de datos, aurora y partículas
+      (se pausan con «Movimiento» apagado, la pestaña oculta o «reducir movimiento»).
+- [x] Perfil tributario: el régimen «Mixto» ya no se corta en 375 px.
+
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
   8: B0100000001) y no validaba que la serie fuera la del tipo ni que dos rangos de la misma serie se cruzaran: corregido.

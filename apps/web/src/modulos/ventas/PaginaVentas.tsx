@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ESTADO_VENTA, VISTAS_VENTAS, type VistaVentas } from '@ecovita/shared';
+import { estadoVenta, VISTAS_VENTAS, type VistaVentas } from '@ecovita/shared';
 import { Icono, Paginacion, PestanasGoo, PulsoDinero } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
@@ -42,7 +42,7 @@ export default function PaginaVentas() {
               : <div className="ck-filas-cont"><div className="ck-filas is-sinchk vt-filas" role="table" aria-label="Documentos de venta">
                 <div className="ck-fila is-cab" role="row"><span role="columnheader">Documento</span><span role="columnheader">Cliente</span><span role="columnheader">Fecha</span><span role="columnheader">Total</span><span role="columnheader">Estado</span><span role="columnheader" className="ck-fila__acts">Acciones</span></div>
                 {d.items.map((x, i) => {
-                  const [et, tono] = ESTADO_VENTA[x.estado];
+                  const [et, tono] = estadoVenta(x.tipo, x.estado);
                   return (
                     <div key={x.id} role="row" className="ck-fila is-click" style={{ ['--i' as string]: Math.min(i, 12) }} onClick={() => ir(`/ventas/${x.id}`)}>
                       <div className="ck-fila__main ck-rec"><span className="ck-rec__ico"><Icono n={x.tipo === 'cotizacion' ? 'file-pen-line' : 'receipt-text'} /></span>

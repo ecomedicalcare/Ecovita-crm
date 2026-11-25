@@ -1,4 +1,5 @@
 import { GRAF_DEF, LISTAS_DEF, MENU_DEF, sanearGraficos, sanearListas, sanearMenu, type GraficosPz, type ListasPz, type MenuPz } from './preferencias-extra.js';
+import { CORRIENTE_DEF, sanearCorriente, type CorrientePz } from './preferencias-corriente.js';
 import { fondoValido, sanearColores, sanearTam, TAM_PZ_DEF, type ClaveColorPz, type TamPz } from './preferencias-colores.js';
 /**
  * Preferencias de aspecto por usuario («Personalizar») = includes/crm-prefs.php del CRM: mismos valores por defecto y la
@@ -14,6 +15,8 @@ export interface Preferencias {
   densidad: 'compacta' | 'comoda' | 'amplia';
   contenedor: 'fluido' | 'encajado';
   corriente: boolean;
+  /** Estilo y color de la corriente de fondo (25-nov-2026). */
+  corriente_fx: CorrientePz;
   movimiento: boolean;
   vidrio: boolean;
   /** Personalizar apariencia: color de cada parámetro (vacío = el de la paleta), tamaños y fondos. */
@@ -29,7 +32,7 @@ export interface Preferencias {
 
 export const PREFERENCIAS_DEFECTO: Preferencias = {
   tema: 'auto', paleta: 'aurora', paleta_defecto: 'aurora', sidebar: 'vidrio', densidad: 'comoda', contenedor: 'fluido',
-  corriente: true, movimiento: true, vidrio: true, colores: {}, tam: { ...TAM_PZ_DEF }, fondo: '', fondoOtras: '', menu: MENU_DEF, graficos: GRAF_DEF, listas: LISTAS_DEF,
+  corriente: true, corriente_fx: CORRIENTE_DEF, movimiento: true, vidrio: true, colores: {}, tam: { ...TAM_PZ_DEF }, fondo: '', fondoOtras: '', menu: MENU_DEF, graficos: GRAF_DEF, listas: LISTAS_DEF,
 };
 
 const PERMITIDOS = {
@@ -62,5 +65,6 @@ export function sanearPreferencias(entrada: unknown): Preferencias {
   p.menu = sanearMenu(e.menu);
   p.graficos = sanearGraficos(e.graficos);
   p.listas = sanearListas(e.listas);
+  p.corriente_fx = sanearCorriente(e.corriente_fx);
   return p;
 }

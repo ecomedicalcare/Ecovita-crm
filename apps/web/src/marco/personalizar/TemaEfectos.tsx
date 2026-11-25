@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Preferencias } from '@ecovita/shared';
 import { Icono, toast } from '@/kit';
+import { CorrienteCfg } from './CorrienteCfg';
 
 /** Pestaña «Tema y paleta»: lo que ya tenía Personalizar (claro/oscuro, paleta base, Clásico marino, barra, densidad, contenedor y efectos). */
 const PALS: [Preferencias['paleta'], string, string[]][] = [
@@ -35,6 +36,7 @@ export function TemaEfectos({ prefs, cambiar }: Props) {
         {op(prefs.contenedor === 'fluido', () => cambiar('contenedor', 'fluido'), <Icono n="maximize-2" />, 'Fluido')}{op(prefs.contenedor === 'encajado', () => cambiar('contenedor', 'encajado'), <Icono n="minimize-2" />, 'Encajado')}</div>
       <h6>Efectos</h6>
       {EFECTOS.map(([k, t, d]) => <label key={k} className="pz-sw"><span><b>{t}</b><small>{d}</small></span><input type="checkbox" checked={!!prefs[k]} onChange={(e) => cambiar(k, e.target.checked as never)} /><span className="pz-sw__t" aria-hidden="true" /></label>)}
+      {prefs.corriente && <CorrienteCfg prefs={prefs} cambiar={cambiar} />}
     </div>
   );
 }
