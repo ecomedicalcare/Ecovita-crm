@@ -22,7 +22,6 @@ import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios
  * registrado aquí deja de mostrar «todavía está en el CRM actual» y abre su pantalla.
  * Regla: `clave` = la clave del CRM y `ruta` = '/' + su slug del CRM (Dashboard = '/').
  */
-
 export interface Modulo {
   /** Clave igual a la del CRM PHP (MAPA-CRM.md), p. ej. 'pacientes'. */
   clave: string;
@@ -71,6 +70,7 @@ export const MODULOS: Modulo[] = [
   ...([['/item/nuevo', 'puede_crear_items'], ['/item/:id/editar', 'puede_editar_items']] as const).map(([ruta, permiso]) => ({ clave: 'item', ruta, permiso, Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') })),
   ...([['/ventas', 'puede_ver_facturas', 'lista'], ['/ventas/caja', 'puede_ver_facturas', 'caja'], ['/ventas/nueva', 'puede_crear_facturas', ''], ['/ventas/:id', 'puede_ver_facturas', '']] as const).map(([ruta, permiso, m]) => ({ clave: 'facturacion', ruta, permiso, Pagina: m === 'lista' ? cargar(() => import('./ventas/PaginaVentas'), 'default') : m === 'caja' ? cargar(() => import('./ventas/caja/PaginaCaja'), 'default') : cargar(() => import('./ventas/doc/PaginaDoc'), 'default') })),
   { clave: 'contactos', ruta: '/contactos', permiso: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/PaginaContactos'), 'default') },
+  ...([['/tesoreria', 'l'], ['/tesoreria/:tipo/:id', 'c']] as const).map(([ruta, m]) => ({ clave: 'tesoreria', ruta, permiso: 'puede_ver_contabilidad' as const, Pagina: m === 'l' ? cargar(() => import('./tesoreria/PaginaTesoreria'), 'default') : cargar(() => import('./tesoreria/PaginaCuenta'), 'default') })),
   { clave: 'inventario', ruta: '/inventario', permiso: 'puede_ver_inventario', Pagina: cargar(() => import('./inventario/PaginaInventario'), 'default') },
   { clave: 'empresas', ruta: '/empresas', permiso: 'puede_ver_empresas', datos: () => precargar(emp.claveLista(FILTROS_EMP0), () => emp.listar(FILTROS_EMP0)),
     Pagina: cargar(() => import('./empresas/PaginaEmpresas'), 'PaginaEmpresas') },

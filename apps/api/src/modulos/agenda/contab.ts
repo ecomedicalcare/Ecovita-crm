@@ -49,7 +49,7 @@ export async function siguienteNumero(prefijo: string, c: Cliente): Promise<stri
   return `${pre}-${String(r?.n ?? 1).padStart(5, '0')}`;
 }
 
-async function nuevoAsiento(c: Cliente, a: { numero: string; diario: number | null; fecha: string; periodo: number | null; ref: string; desc: string; monto: number; uid: number },
+export async function nuevoAsiento(c: Cliente, a: { numero: string; diario: number | null; fecha: string; periodo: number | null; ref: string; desc: string; monto: number; uid: number },
   lineas: { cuenta: number; desc: string; debe: number; haber: number }[]): Promise<number> {
   const id = Number((await uno<{ id: number }>(`INSERT INTO contabilidad.asientos (numero, diario_id, fecha, periodo_contable_id, referencia, descripcion, total_debe, total_haber, estado, creado_por, creado_en)
       VALUES (:n, :d, :f, :p, :r, :t, :m, :m, 'confirmado', :u, now()) RETURNING id`, { n: a.numero, d: a.diario, f: a.fecha, p: a.periodo, r: a.ref, t: a.desc.slice(0, 500), m: a.monto, u: a.uid }, c))!.id);

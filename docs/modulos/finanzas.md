@@ -143,6 +143,27 @@ Carlos (25-nov-2026): la serie B vuelve a correr; el e-CF lo configura y lo comp
 - [ ] fin-5c (pendiente por decisión de Carlos, 25-nov-2026): conexión con el proveedor o directa a la DGII para enviar cada e-CF.
  Agenda › Cobrar cita, saldo en Pacientes y secciones Facturación y Caja de Configuraciones.
 
+### fin-7a · Tesorería › Cuentas, movimientos y transferencias — hecha
+Lo de Bancos y Caja Chica de la Contabilidad del CRM (entidades `banco` y `caja_chica`, `movimiento_get_lista`,
+`movimiento_guardar`, `movimiento_contabilizar`) pasa a **Finanzas › Tesorería** (`/tesoreria`), sobre las mismas tablas
+(`contabilidad.bancos`, `caja_chica` y sus movimientos), que ya usa el cobro de citas de la Agenda.
+- [x] Resumen: saldo en bancos y en cajas chicas, lo que entró y salió en el mes (sin contar las transferencias internas)
+      y aviso de cuentas sin cuenta contable.
+- [x] Cuentas en tarjetas con saldo, número, fondo (barra del fondo en las cajas), movimientos y el último; crear y editar
+      (banco: número, tipo, moneda; caja: monto del fondo; las dos: cuenta contable), inactivar / reactivar, papelera
+      (solo sin movimientos, como el CRM) y restaurar.
+- [x] Movimientos de cada cuenta con el **saldo corrido**, su asiento o «Contabilizar» (los del sistema —cobro de cita,
+      pago de gasto— no se contabilizan a mano). Registrar: caja (ingreso, reposición, gasto con concepto) y banco
+      (depósito, nota de crédito, transferencia recibida, retiro, cargo con referencia); contrapartida opcional = asiento
+      (Debe/Haber como el CRM, diario «movimientos de caja y banco»). La caja chica nunca queda en negativo; los
+      períodos cerrados no se tocan.
+- [x] **Transferir** entre cuentas (nuevo): salida y entrada en una transacción y, si las dos tienen cuenta contable, un
+      asiento (Debe la que recibe · Haber la que entrega).
+- [x] Permisos del CRM: ver «Ver contabilidad», crear cuentas «Registrar movimientos», lo demás «Editar movimientos». Todo a la bitácora.
+- [ ] fin-7b: Gastos (pendiente / pagado desde caja o banco, con su asiento) y Gasto Express con IA; CxP.
+- [ ] fin-7c: Compras (facturas de proveedor con retenciones, 606), CxC y estado de cuenta por contacto.
+- [ ] fin-7d: conciliación bancaria (importar extracto) y tasas de cambio.
+
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
   8: B0100000001) y no validaba que la serie fuera la del tipo ni que dos rangos de la misma serie se cruzaran: corregido.
