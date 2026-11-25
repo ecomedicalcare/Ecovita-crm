@@ -1,5 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { Icono, PestanasGoo } from '@/kit';
+import { Icono, PestanasGoo, PulsoDinero } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import * as api from './api';
 import { useAuth } from '@/auth/AuthContext';
 import { Asientos } from './Asientos';
 import { Catalogos } from './Catalogos';
@@ -19,12 +21,14 @@ const TABS = [['resumen', 'Resumen', 'layout-dashboard'], ['asientos', 'Asientos
 
 export default function PaginaContabilidad() {
   const [sp, setSp] = useSearchParams(), tab = TABS.some(([k]) => k === sp.get('tab')) ? sp.get('tab')! : 'resumen', { puede } = useAuth();
+  const pulso = useConsulta('/api/contabilidad/pulso', api.pulso, { mantener: true, cadaMs: 60_000 }).datos;
   return (
     <div className="ck-page ck-apilado ctb-page">
       <header className="ck-header"><div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="calculator" /></span> Contabilidad</h1>
         <p className="ck-sub">El libro de la clínica: asientos automáticos de cobros, gastos, compras y bancos, y los tuyos.</p></div>
         {puede('puede_cfg_contabilidad') && <div className="ck-actions"><Link className="ck-btn ck-btn--ghost" to="/configuracion/finanzas?s=contabilidad"><Icono n="settings" /> Ajustes contables</Link></div>}
       </header>
+      <PulsoDinero celdas={pulso} />
       <PestanasGoo etiqueta="Secciones de Contabilidad" activa={tab} onCambiar={(v) => setSp(v === 'resumen' ? {} : { tab: v }, { replace: true })}
         pestanas={TABS.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} />
       {tab === 'resumen' ? <Resumen /> : tab === 'asientos' ? <Asientos /> : tab === 'cuentas' ? <PlanCuentas /> : tab === 'mayor' ? <Mayor /> : <Catalogos />}

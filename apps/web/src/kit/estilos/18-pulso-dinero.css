@@ -1,0 +1,24 @@
+/* Pulso de dinero (kit/PulsoDinero.tsx · ctb2-pulse del CRM): 4 cifras grandes con pastillas; acento del módulo. */
+.ck-pulsod { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ck-pulsod.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ck-pulsod__cell { color: inherit; text-decoration: none; gap: .55rem; transition: background-color .2s var(--ck-ease); animation: ckRise .5s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.ck-pulsod__cell .ck-lbl { display: inline-flex; align-items: center; gap: .4rem; }
+.ck-pulsod__cell .ck-lbl .crm-ico { color: var(--ck-acc); width: 1rem; height: 1rem; }
+@media (hover: hover) { .ck-pulsod__cell:hover { background: color-mix(in srgb, var(--ck-acc) 6%, transparent); } }
+.ck-pulsod__cell:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: -4px; border-radius: 1.4rem; }
+.ck-pulsod__big { font-size: clamp(1.55rem, 2.3vw, 2.2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; background: linear-gradient(135deg, var(--ck-text) 30%, var(--ck-acc)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ck-pulsod__big small { font-size: .5em; letter-spacing: 0; -webkit-text-fill-color: var(--ck-muted); margin-right: .1rem; }
+.ck-pulsod__big.is-neg { background: none; color: #dc2626; -webkit-text-fill-color: #dc2626; }
+.ck-pulsod .ck-fact .crm-ico { width: .8rem; height: .8rem; }
+@media (max-width: 1100px) {
+  .ck-pulsod, .ck-pulsod.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ck-pulsod .ck-pulse__cell:nth-child(n+4) { border-top: 1px dashed var(--ck-line); }
+  .ck-pulsod .ck-pulse__cell:nth-child(4) { border-left: 0; }
+  .ck-pulsod.is-3 .ck-pulse__cell:nth-child(4) { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .ck-pulsod, .ck-pulsod.is-3 { grid-template-columns: minmax(0, 1fr); }
+  .ck-pulsod .ck-pulse__cell + .ck-pulse__cell { border-left: 0; border-top: 1px dashed var(--ck-line); }
+  .ck-pulsod__cell { padding: .95rem 1.1rem; }
+}

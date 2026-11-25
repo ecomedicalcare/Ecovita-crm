@@ -7,6 +7,7 @@ import { accionCatalogo, guardarCatalogo, listarCatalogo } from '@/modulos/conta
 import { accionCuenta, cargarCatalogoBase, guardarCuenta, planCuentas } from '@/modulos/contabilidad/cuentas';
 import { mayorCsv, mayorCuenta } from '@/modulos/contabilidad/mayor';
 import { resumenCtb } from '@/modulos/contabilidad/resumen';
+import { pulsoContab } from '@/modulos/tesoreria/pulso';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -20,7 +21,7 @@ type P = { accion: string };
 export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
   if (accion === 'mayor_csv') return mayorCsv(q, sp, peticionDe(req));
-  const r: Record<string, () => Promise<unknown>> = { resumen: () => resumenCtb(q), cuentas: () => planCuentas(q), asientos: () => listarAsientos(q, sp),
+  const r: Record<string, () => Promise<unknown>> = { resumen: () => resumenCtb(q), pulso: () => pulsoContab(q), cuentas: () => planCuentas(q), asientos: () => listarAsientos(q, sp),
     asiento: () => leerAsiento(q, Number(sp.get('id')) || 0), mayor: () => mayorCuenta(q, sp), catalogo: () => listarCatalogo(q, sp.get('cat')) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);

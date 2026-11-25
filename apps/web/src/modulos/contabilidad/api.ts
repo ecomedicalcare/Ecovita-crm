@@ -1,8 +1,9 @@
-import type { AsientoDetCtb, CatalogoCtb, CuentaCtb, ItemCatalogo, MayorCtb, PaginaAsientos, ResumenCtb } from '@ecovita/shared';
+import type { CeldaPulso, AsientoDetCtb, CatalogoCtb, CuentaCtb, ItemCatalogo, MayorCtb, PaginaAsientos, ResumenCtb } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
 /** Llamadas de Contabilidad (fin-8a). */
+export const pulso = () => api<CeldaPulso[]>('/api/contabilidad/pulso', { cache: 'no-store' });
 export const resumen = () => api<ResumenCtb>('/api/contabilidad/resumen', { cache: 'no-store' });
 export const cuentas = () => api<{ items: CuentaCtb[] }>('/api/contabilidad/cuentas', { cache: 'no-store' });
 export const claveAsientos = (f: Record<string, string>) => `/api/contabilidad/asientos?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`;
