@@ -23,3 +23,16 @@
 .ts-tipos { flex-wrap: wrap; }
 @media (max-width: 760px) { .ts-pulso { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 380px) { .ts-pulso, .ts-pulso--2 { grid-template-columns: minmax(0, 1fr); } }
+.ts-barra-acc { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
+.ts-tramos { display: grid; grid-template-columns: 1.4fr repeat(5, minmax(0, 1fr)); gap: .6rem; }
+.ts-tramo { display: grid; gap: .3rem; padding: .8rem .9rem; } .ts-tramo small { font-size: .72rem; color: var(--ck-muted); } .ts-tramo b { font-variant-numeric: tabular-nums; }
+.ts-tramo--mal b { color: #dc2626; } .ts-tramo--mal .ts-barra i { background: #dc2626; }
+.ts-cxp .ck-fila { --cols: minmax(12rem, 1.6fr) repeat(6, minmax(6.5rem, 1fr)); }
+@media (max-width: 1000px) { .ts-tramos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ts-tramos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ts-gbarra { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; } .ts-gbarra .ck-search { flex: 1 1 18rem; }
+.ts-vistas { flex-wrap: wrap; }
+.ts-gfilas .ck-fila { --cols: minmax(10rem, 1.2fr) minmax(12rem, 1.5fr) 9rem 9rem 10rem 8rem; }
+.ts-g2 { grid-column: span 2; } .ts-gtotal { font-size: 1.2rem; font-variant-numeric: tabular-nums; color: var(--ck-acc); padding-top: .4rem; }
+@media (max-width: 900px) { .ts-gform { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .ts-gform { grid-template-columns: minmax(0, 1fr); } .ts-g2 { grid-column: auto; } }

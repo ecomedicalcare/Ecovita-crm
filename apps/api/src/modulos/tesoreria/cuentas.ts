@@ -88,6 +88,11 @@ export async function accionCuenta(q: Quien, i: Record<string, unknown>, p: Peti
 
 /** Para los formularios: cuentas contables y conceptos. */
 export async function catalogoTes(q: Quien) {
+  const act = `deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo'`;
   return { cuentas: await cuentasContables(q), conceptos: await sel<{ id: number; nombre: string; tipo: string }>(`SELECT id::int AS id, nombre, coalesce(tipo, 'ambos') AS tipo
-    FROM contabilidad.conceptos WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' ORDER BY nombre`) };
+    FROM contabilidad.conceptos WHERE ${act} ORDER BY nombre`),
+    centros: await sel<{ id: number; nombre: string }>(`SELECT id::int AS id, nombre FROM contabilidad.centros_costo WHERE ${act} ORDER BY nombre`),
+    tipos_pago: await sel<{ id: number; nombre: string }>(`SELECT id::int AS id, nombre FROM contabilidad.tipos_pago WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado' ORDER BY nombre`),
+    origenes: [...await sel<{ valor: string; nombre: string; saldo: number }>(`SELECT 'caja:' || id AS valor, nombre, coalesce(saldo_actual, 0)::float AS saldo FROM contabilidad.caja_chica WHERE ${act} ORDER BY nombre`),
+      ...await sel<{ valor: string; nombre: string; saldo: number }>(`SELECT 'banco:' || id AS valor, nombre_banco || ' · ' || right(coalesce(numero_cuenta, ''), 4) AS nombre, coalesce(saldo_actual, 0)::float AS saldo FROM contabilidad.bancos WHERE ${act} ORDER BY nombre_banco`)] };
 }

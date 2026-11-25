@@ -15,7 +15,7 @@
 .cfg-seg-chart > span { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; gap: .2rem; }
 .cfg-seg-chart__b { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
 .cfg-seg-chart__b i { width: 42%; min-height: 2px; border-radius: 3px 3px 0 0; animation: cfgSegBar .6s var(--ck-ease, ease) both; transform-origin: bottom; }
-.is-ok { background: #10b981; } .is-mal { background: #e11d48; }
+.cfg-seg-box--chart i.is-ok { background: #10b981; } .cfg-seg-box--chart i.is-mal { background: #e11d48; }
 .cfg-seg-chart small { font-size: .62rem; color: var(--ck-muted); }
 @keyframes cfgSegBar { from { transform: scaleY(0); } }
 .cfg-seg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
