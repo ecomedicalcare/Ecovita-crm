@@ -32,7 +32,7 @@ export async function movimientos(q: Quien, sp: URLSearchParams): Promise<MovsTe
   return { cuenta, items, total, page, pages: Math.max(1, Math.ceil(total / POR)) };
 }
 
-async function mover(c: Parameters<typeof uno>[2], t: 'banco' | 'caja', id: number, tipo: string, monto: number, fecha: string, desc: string, extra: { ref?: string; concepto?: number | null; origen?: string }, uid: number) {
+export async function mover(c: Parameters<typeof uno>[2], t: 'banco' | 'caja', id: number, tipo: string, monto: number, fecha: string, desc: string, extra: { ref?: string; concepto?: number | null; origen?: string }, uid: number) {
   const p = await uno<{ nombre: string; saldo: number; estatus: string }>(`SELECT ${T[t].nombre} AS nombre, coalesce(b.saldo_actual, 0)::float AS saldo, coalesce(b.estatus, 'activo') AS estatus
     FROM ${T[t].tabla} b WHERE b.id = :id AND ${VIVO} FOR UPDATE`, { id }, c);
   if (!p) throw err(`${t === 'banco' ? 'La cuenta de banco' : 'La caja chica'} no existe.`);

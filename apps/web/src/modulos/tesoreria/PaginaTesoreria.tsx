@@ -1,12 +1,13 @@
 import { useSearchParams } from 'react-router-dom';
 import { Icono, PestanasGoo } from '@/kit';
+import { Conciliacion } from './Conciliacion';
 import { Cuentas } from './Cuentas';
 import { CuentasPorCobrar, CuentasPorPagar } from './CxP';
 import { Gastos } from './Gastos';
 import './tesoreria.css';
 
-/** Finanzas › Tesorería (fin-7): Cuentas (bancos y cajas chicas) · Gastos · Por pagar · Por cobrar (fin-7c2). Pestaña en ?tab=. */
-const TABS = [['cuentas', 'Cuentas', 'landmark'], ['gastos', 'Gastos', 'receipt'], ['cxp', 'Por pagar', 'hourglass'], ['cxc', 'Por cobrar', 'hand-coins']] as const;
+/** Finanzas › Tesorería (fin-7): Cuentas (bancos y cajas chicas) · Gastos · Por pagar · Por cobrar (fin-7c2) · Conciliación (fin-7d1). Pestaña en ?tab=. */
+const TABS = [['cuentas', 'Cuentas', 'landmark'], ['gastos', 'Gastos', 'receipt'], ['cxp', 'Por pagar', 'hourglass'], ['cxc', 'Por cobrar', 'hand-coins'], ['conciliacion', 'Conciliación', 'scale']] as const;
 
 export default function PaginaTesoreria() {
   const [sp, setSp] = useSearchParams(), tab = TABS.some(([k]) => k === sp.get('tab')) ? sp.get('tab')! : 'cuentas';
@@ -16,7 +17,7 @@ export default function PaginaTesoreria() {
         <p className="ck-sub">Bancos y cajas chicas, gastos, lo que la clínica debe y lo que le deben.</p></div></header>
       <PestanasGoo etiqueta="Secciones de Tesorería" activa={tab} onCambiar={(v) => setSp(v === 'cuentas' ? {} : { tab: v }, { replace: true })}
         pestanas={TABS.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} />
-      {tab === 'cuentas' ? <Cuentas /> : tab === 'gastos' ? <Gastos /> : tab === 'cxc' ? <CuentasPorCobrar /> : <CuentasPorPagar />}
+      {tab === 'cuentas' ? <Cuentas /> : tab === 'gastos' ? <Gastos /> : tab === 'cxc' ? <CuentasPorCobrar /> : tab === 'conciliacion' ? <Conciliacion /> : <CuentasPorPagar />}
     </div>
   );
 }
