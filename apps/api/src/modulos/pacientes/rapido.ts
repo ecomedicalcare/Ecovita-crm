@@ -25,14 +25,14 @@ export async function rapido(id: number): Promise<RapidoPaciente | null> {
     evaluaciones: await cuenta('clinico.evaluaciones', "paciente_id = :id AND estado <> 'anulado' AND deleted_at IS NULL"),
     certificados: await cuenta('documentos.certificados', 'paciente_id = :id AND deleted_at IS NULL'),
     estudios: await cuenta('pacs.estudios', 'paciente_id = :id AND deleted_at IS NULL'),
-    facturas: await cuenta('finanzas.facturas', 'paciente_id = :id AND deleted_at IS NULL'),
+    facturas: await cuenta('ventas.documentos', "paciente_id = :id AND tipo = 'factura' AND estado <> 'borrador' AND deleted_at IS NULL"),
     documentos: await cuenta('documentos.medico_legales', 'paciente_id = :id AND deleted_at IS NULL'),
     notas: await cuenta('clinico.notas_evolucion', 'paciente_id = :id AND deleted_at IS NULL'),
   };
   const prox = conteos.citas
     ? await uno<{ estudio: string | null; fecha: Date }>(`SELECT estudio, fecha FROM agenda.citas WHERE ${citasCond} AND fecha > now() ORDER BY fecha ASC LIMIT 1`, { id, nombre })
     : undefined;
-  const saldo = Number((await uno<{ s: number }>("SELECT coalesce(sum(saldo),0) AS s FROM finanzas.facturas WHERE paciente_id = :id AND estado IN ('emitida','parcial') AND saldo > 0 AND deleted_at IS NULL", { id }))?.s ?? 0);
+  const saldo = Number((await uno<{ s: number }>("SELECT coalesce(sum(total - pagado),0) AS s FROM ventas.documentos WHERE paciente_id = :id AND tipo = 'factura' AND estado IN ('emitida','parcial') AND deleted_at IS NULL", { id }))?.s ?? 0);
   const alergias = r.hc_id
     ? await sel<{ agente: string; severidad: string }>(
         `SELECT agente, severidad FROM clinico.hc_alergias WHERE historia_clinica_id = :h AND deleted_at IS NULL

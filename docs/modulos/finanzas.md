@@ -130,7 +130,16 @@ Carlos (25-nov-2026): la serie B vuelve a correr; el e-CF lo configura y lo comp
 - [x] Caja obligatoria (opcional): sin turno abierto no se cobra.
 - [x] Configuraciones › Finanzas › **Facturación** (papel del PDF, marca de agua, sello, pie, términos, validez de las
       cotizaciones —la cotización nueva vence sola—, asunto y mensajes de correo / WhatsApp) y **Caja**.
-- [ ] fin-4c2: Agenda › Cobrar cita (factura y cobro desde la cita), saldo y facturas en la ficha del paciente.
+
+### fin-4c2 · Cobrar cita con factura y facturas en Pacientes — hecha
+- [x] **Agenda › Cobrar cita**: interruptor «Emitir la factura con su NCF» (marcado por defecto, `agenda_factura_auto` en
+      Configuraciones › Facturación): tras el cobro de la Agenda se emite la factura con los estudios de la cita (el
+      descuento se reparte en las líneas; sin ITBIS: el precio de la Agenda es el que paga el paciente), se cobra con el
+      mismo método y entra al turno de caja; toast con «Ver factura». Una cita, una factura vigente. Si falta el permiso
+      «Facturar» o el turno de caja obligatorio, se avisa antes de cobrar; si la factura falla después, el cobro queda y se dice por qué.
+- [x] **Pacientes**: la pestaña Facturación, el saldo de la ficha, la vista rápida, el chip «Con saldo», la estadística
+      y el contador del marco leen de Ventas (antes, la tabla del CRM); «Nueva factura» abre `/ventas/nueva?paciente=ID`
+      con el paciente ya elegido; ningún botón abre el CRM.
 - [ ] fin-5c (pendiente por decisión de Carlos, 25-nov-2026): conexión con el proveedor o directa a la DGII para enviar cada e-CF.
  Agenda › Cobrar cita, saldo en Pacientes y secciones Facturación y Caja de Configuraciones.
 

@@ -59,9 +59,12 @@ export async function listasFicha(p: FichaPaciente, puede: PermisosFicha): Promi
     .map((r): EstudioFicha => ({ id: Number(r.id), numero: String(r.numero_estudio ?? ''), tipo: s(r.tipo_estudio), modalidad: s(r.modalidad), estado: String(r.estado ?? ''),
       urgente: !!r.urgente, solicitud: s(r.solicitud), informeFinal: r.informe === 'final', interpreta: s(r.interpreta) }));
 
+  // fin-4c2: las facturas del paciente salen de Ventas (las del CRM no se migran); también las de su contacto enlazado
   const facturas = (await sel<Record<string, unknown>>(
-    `SELECT id, numero_factura, ncf, ${F('fecha_emision')} AS emision, estado, total, monto_pagado, saldo FROM finanzas.facturas WHERE paciente_id = :id AND deleted_at IS NULL ORDER BY fecha_emision DESC LIMIT 50`, { id }))
-    .map((r): FacturaFicha => ({ id: Number(r.id), numero: s(r.numero_factura), ncf: s(r.ncf), emision: s(r.emision), estado: String(r.estado ?? ''), total: Number(r.total ?? 0), pagado: Number(r.monto_pagado ?? 0), saldo: Number(r.saldo ?? 0) }));
+    `SELECT d.id, d.numero, d.ncf, ${F('d.fecha::timestamptz')} AS emision, d.estado, d.total, d.pagado, (d.total - d.pagado) AS saldo FROM ventas.documentos d
+      WHERE d.tipo = 'factura' AND d.estado <> 'borrador' AND d.deleted_at IS NULL
+        AND (d.paciente_id = :id OR d.contacto_id IN (SELECT c.id FROM finanzas.contactos c WHERE c.paciente_id = :id)) ORDER BY d.fecha DESC, d.id DESC LIMIT 50`, { id }))
+    .map((r): FacturaFicha => ({ id: Number(r.id), numero: s(r.numero), ncf: s(r.ncf), emision: s(r.emision), estado: String(r.estado ?? ''), total: Number(r.total ?? 0), pagado: Number(r.pagado ?? 0), saldo: Number(r.saldo ?? 0) }));
   const saldo = facturas.filter((f) => ['emitida', 'parcial'].includes(f.estado)).reduce((a, f) => a + f.saldo, 0);
 
   const docs = puede.docs

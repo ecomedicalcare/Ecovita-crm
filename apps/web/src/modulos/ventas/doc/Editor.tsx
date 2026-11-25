@@ -16,7 +16,7 @@ import { Resumen } from './Resumen';
 const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 interface F { tipo: 'factura' | 'cotizacion'; cliente: ClienteVenta | null; fecha: string; vence: string; ncf_tipo_id: number; moneda: string; notas: string; lineas: LineaVenta[] }
 
-export function Editor({ doc, tipo }: { doc?: DocVenta; tipo: 'factura' | 'cotizacion' }) {
+export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'factura' | 'cotizacion'; paciente?: number }) {
   const ir = useNavigate(), cat = useConsulta('/api/ventas/catalogo', () => api.catalogo(''));
   const imps = cat.datos?.impuestos ?? [];
   const [f, setF] = useState<F>(() => doc ? {
@@ -27,6 +27,8 @@ export function Editor({ doc, tipo }: { doc?: DocVenta; tipo: 'factura' | 'cotiz
   } : { tipo, cliente: null, fecha: hoy(), vence: '', ncf_tipo_id: 0, moneda: 'DOP', notas: '', lineas: [] });
   const [ocupado, setOcupado] = useState<'' | 'guardar' | 'emitir'>(''), [sucio, setSucio] = useState(false);
   useEffect(() => { if (cat.datos && !f.lineas.length) setF((x) => ({ ...x, lineas: [lineaVacia(cat.datos!.impuestos)] })); }, [cat.datos]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Desde la ficha del paciente (/ventas/nueva?paciente=ID): el cliente ya elegido
+  useEffect(() => { if (paciente && !doc) void api.clientePaciente(paciente).then((c) => c && setF((x) => (x.cliente ? x : { ...x, cliente: c }))); }, [paciente]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!sucio) return; const h = (e: BeforeUnloadEvent) => e.preventDefault(); window.addEventListener('beforeunload', h); return () => window.removeEventListener('beforeunload', h); }, [sucio]);
   const poner = <K extends keyof F>(k: K, v: F[K]) => { setF((x) => ({ ...x, [k]: v })); setSucio(true); };
   const { totales } = useMemo(() => calcularTotales(f.lineas), [f.lineas]);

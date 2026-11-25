@@ -22,7 +22,7 @@ const CONSULTAS: Partial<Record<keyof ContadoresMenu, string>> = {
   // El CRM contaba una tabla que no existe (vademecum_medicamentos) y siempre daba 0: aquí, el vademécum real
   vad_total: 'SELECT count(*) FROM documentos.vademecum WHERE activo AND deleted_at IS NULL',
   hc_semana: "SELECT count(*) FROM clinico.historias_clinicas WHERE creado_en >= now() - interval '7 days' AND deleted_at IS NULL",
-  facturas_hoy: "SELECT count(*) FROM finanzas.facturas WHERE creado_en::date = current_date AND estado NOT IN ('anulada','borrador') AND deleted_at IS NULL",
+  facturas_hoy: "SELECT count(*) FROM ventas.documentos WHERE tipo = 'factura' AND emitida_en::date = current_date AND estado NOT IN ('anulada','borrador') AND deleted_at IS NULL",
   pacs_sin_informe:
     "SELECT count(*) FROM pacs.estudios pe WHERE pe.estado = 'completado' AND pe.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM pacs.informes pi WHERE pi.estudio_id = pe.id AND pi.estado_informe = 'final')",
   pacs_urgentes: "SELECT count(*) FROM pacs.estudios WHERE urgente AND estado NOT IN ('entregado','cancelado') AND deleted_at IS NULL",

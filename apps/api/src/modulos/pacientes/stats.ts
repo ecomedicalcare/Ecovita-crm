@@ -61,7 +61,7 @@ export async function statsPacientes(periodo: string): Promise<StatsPacientes> {
   const activos = n(b?.activos);
   const conHc = n(b?.con_hc);
   const at = { saldoN: 0, saldoMonto: 0, estudiosN: 0, certPorVencer: 0, alergiasCriticas: 0 };
-  const r = await uno<{ n: number; m: number }>("SELECT count(DISTINCT paciente_id) AS n, coalesce(sum(saldo),0) AS m FROM finanzas.facturas WHERE estado IN ('emitida','parcial') AND saldo > 0 AND deleted_at IS NULL");
+  const r = await uno<{ n: number; m: number }>("SELECT count(DISTINCT paciente_id) AS n, coalesce(sum(total - pagado),0) AS m FROM ventas.documentos WHERE tipo = 'factura' AND estado IN ('emitida','parcial') AND total > pagado AND paciente_id IS NOT NULL AND deleted_at IS NULL");
   (at.saldoN = n(r?.n)), (at.saldoMonto = Math.round(n(r?.m) * 100) / 100);
   at.estudiosN = n((await uno<{ n: number }>("SELECT count(DISTINCT paciente_id) AS n FROM pacs.estudios WHERE estado IN ('solicitado','en_proceso') AND deleted_at IS NULL"))?.n);
   at.certPorVencer = n((await uno<{ n: number }>("SELECT count(DISTINCT paciente_id) AS n FROM documentos.certificados WHERE estado = 'activo' AND deleted_at IS NULL AND fecha_vencimiento BETWEEN current_date AND current_date + 15"))?.n);

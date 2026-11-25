@@ -116,7 +116,7 @@ export const ESQUEMAS_CFG = {
   facturacion: {
     fact_pdf_formato: x('carta', 6, ['carta', 'media', 'a5']), fact_pdf_marca_agua: b(true), fact_pdf_sello: b(true),
     fact_pdf_pie: x('Gracias por su confianza.', 200, undefined, true), fact_pdf_terminos: x('', 1000),
-    cot_validez_dias: n(15, 1, 120),
+    cot_validez_dias: n(15, 1, 120), agenda_factura_auto: b(true),
     fact_envio_asunto: x('{documento} {numero} — {centro}', 200, undefined, true),
     fact_envio_cuerpo: x('Hola {cliente}:\n\nLe compartimos su {documento} {numero} por {total}.{vence}\n\nPuede verla y descargarla aquí: {enlace}\n\nGracias por su confianza.\n{centro}\n{telefono_centro}', 4000, undefined, true),
     fact_envio_wa: x('Hola {cliente} 👋\nLe compartimos su *{documento} {numero}* de {centro} por *{total}*.{vence}\n\n📄 Véala y descárguela aquí: {enlace}', 1000, undefined, true),

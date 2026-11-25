@@ -112,7 +112,7 @@ export function Certificados({ d, id, crear, editar }: P & { crear: boolean; edi
 export function Facturacion({ d, id, crear }: P & { crear: boolean }) {
   const totalF = d.facturas.reduce((a, f) => a + f.total, 0);
   const totalP = d.facturas.reduce((a, f) => a + f.pagado, 0);
-  const cta = crear ? <Btn to={`facturacion.php?modo=nueva&paciente_id=${id}`} ico="plus" txt="Nueva factura" v="primary" /> : undefined;
+  const cta = crear ? <Btn to={`/ventas/nueva?paciente=${id}`} ico="plus" txt="Nueva factura" v="primary" /> : undefined;
   const hc = d.paciente.hc;
   return (
     <>
@@ -129,7 +129,7 @@ export function Facturacion({ d, id, crear }: P & { crear: boolean }) {
             <Item key={f.id} i={i} ico="receipt" t={<>{f.numero ?? '—'}{f.ncf && <> <small className="pv-mono">NCF {f.ncf}</small></>}</>}
               s={<>{fechaPv(f.emision)} · Total <strong>{rd(f.total)}</strong> · Saldo <strong className={f.saldo > 0 ? 'pv-neg' : 'pv-pos'}>{rd(f.saldo)}</strong></>}
               badge={<Badge estado={f.estado} />}
-              acts={<><Act to={`facturacion.php?modo=ver&id=${f.id}`} ico="eye" t="Ver" />{['emitida', 'parcial', 'pagada'].includes(f.estado) && <Act to={`facturacion-pdf.php?id=${f.id}`} ico="file-text" t="PDF" />}</>} />
+              acts={<Act to={`/ventas/${f.id}`} ico="eye" t="Ver" />} />
           ))}
         </div>
       )}
