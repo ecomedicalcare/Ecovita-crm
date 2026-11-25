@@ -310,6 +310,22 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
   «Reabrir períodos».
 - Sigue fin-8b2: reportes (balanza, estado de resultados, balance general, flujo de efectivo, ITBIS, centros de costo).
 
+### fin-8b2 · Reportes contables — hecha
+- [x] Contabilidad › **Reportes** (reporte_* del CRM), con rango y atajos (este mes, mes pasado, este año, año pasado),
+      **Imprimir** (hoja con nombre y RNC de la clínica, solo el reporte) y **CSV** (bitácora). URL: ?r ?desde ?hasta ?comparar.
+- [x] **Resultados**: ingresos, costos, gastos, utilidad bruta y neta con margen; cuenta por cuenta contra el mes
+      anterior (rango de un mes completo) o las mismas fechas del año pasado, con su variación; mes a mes con barras.
+- [x] **Balance general** a una fecha (saldo de apertura + asientos), comparable con otra fecha; comprueba
+      Activo = Pasivo + Patrimonio + Resultado y avisa si no cuadra.
+- [x] **Balanza de comprobación**: debe, haber y saldo por cuenta, con totales y si cuadra.
+- [x] **Flujo de efectivo** real de cajas y bancos: saldo al empezar (calculado desde el de hoy), entradas, salidas,
+      saldo mes a mes y por origen (cobros, gastos, pagos a proveedores, transferencias, otros).
+- [x] **ITBIS** (el CRM solo veía el de los gastos): facturado en ventas, adelantado en compras y gastos con NCF válido,
+      retenido a proveedores y el estimado a pagar del IT-1; avisa del ITBIS en gastos sin NCF válido.
+- [x] **Centros de costo**: ingresos, costos, gastos, resultado y margen por área.
+- Resultados y Centros no cuentan el asiento de cierre anual. Cada cuenta abre su mayor.
+- Sigue fin-8c: asientos automáticos de Ventas (factura, cobro y anulación) y alertas contables.
+
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
   8: B0100000001) y no validaba que la serie fuera la del tipo ni que dos rangos de la misma serie se cruzaran: corregido.

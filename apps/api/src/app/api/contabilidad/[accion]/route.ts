@@ -11,6 +11,9 @@ import { leerHistorial, listarPeriodos } from '@/modulos/contabilidad/periodos';
 import { contableGuardar, fiscalGuardar, periodoEliminar, periodoSiguiente, periodosGenerar } from '@/modulos/contabilidad/periodosAcciones';
 import { accionPeriodo, revisarCierre } from '@/modulos/contabilidad/periodosCierre';
 import { propuestaGenerar } from '@/modulos/contabilidad/periodosGenerar';
+import { balance, balanza, resultados } from '@/modulos/contabilidad/reportes';
+import { centros, flujo, itbis } from '@/modulos/contabilidad/reportes2';
+import { reporteCsv } from '@/modulos/contabilidad/reportesCsv';
 import { resumenCtb } from '@/modulos/contabilidad/resumen';
 import { pulsoContab } from '@/modulos/tesoreria/pulso';
 
@@ -27,10 +30,12 @@ type P = { accion: string };
 export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
   if (accion === 'mayor_csv') return mayorCsv(q, sp, peticionDe(req));
+  if (accion === 'reporte_csv') return reporteCsv(q, sp, peticionDe(req));
   const r: Record<string, () => Promise<unknown>> = { resumen: () => resumenCtb(q), pulso: () => pulsoContab(q), cuentas: () => planCuentas(q), asientos: () => listarAsientos(q, sp),
     asiento: () => leerAsiento(q, Number(sp.get('id')) || 0), mayor: () => mayorCuenta(q, sp), catalogo: () => listarCatalogo(q, sp.get('cat')),
     periodos: () => listarPeriodos(q), periodo_revision: () => revisarCierre(q, Number(sp.get('id')) || 0), periodo_propuesta: () => propuestaGenerar(q, Number(sp.get('id')) || 0, sp.get('tipo') ?? 'mensual'),
-    cierre_anual: () => propuestaCierre(q, Number(sp.get('id')) || 0), periodo_historial: () => leerHistorial(q, sp.get('tipo') ?? '', Number(sp.get('id')) || 0) };
+    cierre_anual: () => propuestaCierre(q, Number(sp.get('id')) || 0), periodo_historial: () => leerHistorial(q, sp.get('tipo') ?? '', Number(sp.get('id')) || 0),
+    rep_balanza: () => balanza(q, sp), rep_resultados: () => resultados(q, sp), rep_balance: () => balance(q, sp), rep_flujo: () => flujo(q, sp), rep_itbis: () => itbis(q, sp), rep_centros: () => centros(q, sp) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
