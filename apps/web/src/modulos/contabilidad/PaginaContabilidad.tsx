@@ -6,18 +6,20 @@ import { useAuth } from '@/auth/AuthContext';
 import { Asientos } from './Asientos';
 import { Catalogos } from './Catalogos';
 import { Mayor } from './Mayor';
+import { Periodos } from './Periodos';
 import { PlanCuentas } from './PlanCuentas';
 import { Resumen } from './Resumen';
 import '../tesoreria/tesoreria.css';
 import '../compras/compras.css';
 import './contabilidad.css';
+import './periodos.css';
 
 /**
  * Finanzas › Contabilidad (fin-8a; contabilidad.php del CRM reorganizado): Resumen (pulso y salud contable) · Asientos
  * (libro diario, manuales y automáticos) · Plan de cuentas · Mayor · Catálogos. Pestaña en ?tab=. Los Gastos, Caja y bancos
- * y la Conciliación del CRM viven en Tesorería; los reportes y períodos llegan en fin-8b.
+ * y la Conciliación del CRM viven en Tesorería; Períodos (fin-8b1); los reportes llegan en fin-8b2.
  */
-const TABS = [['resumen', 'Resumen', 'layout-dashboard'], ['asientos', 'Asientos', 'book-open'], ['cuentas', 'Plan de cuentas', 'list-tree'], ['mayor', 'Mayor', 'library'], ['catalogos', 'Catálogos', 'tags']] as const;
+const TABS = [['resumen', 'Resumen', 'layout-dashboard'], ['asientos', 'Asientos', 'book-open'], ['cuentas', 'Plan de cuentas', 'list-tree'], ['mayor', 'Mayor', 'library'], ['periodos', 'Períodos', 'calendar-range'], ['catalogos', 'Catálogos', 'tags']] as const;
 
 export default function PaginaContabilidad() {
   const [sp, setSp] = useSearchParams(), tab = TABS.some(([k]) => k === sp.get('tab')) ? sp.get('tab')! : 'resumen', { puede } = useAuth();
@@ -31,7 +33,7 @@ export default function PaginaContabilidad() {
       <PulsoDinero celdas={pulso} />
       <PestanasGoo etiqueta="Secciones de Contabilidad" activa={tab} onCambiar={(v) => setSp(v === 'resumen' ? {} : { tab: v }, { replace: true })}
         pestanas={TABS.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} />
-      {tab === 'resumen' ? <Resumen /> : tab === 'asientos' ? <Asientos /> : tab === 'cuentas' ? <PlanCuentas /> : tab === 'mayor' ? <Mayor /> : <Catalogos />}
+      {tab === 'resumen' ? <Resumen /> : tab === 'asientos' ? <Asientos /> : tab === 'cuentas' ? <PlanCuentas /> : tab === 'mayor' ? <Mayor /> : tab === 'periodos' ? <Periodos /> : <Catalogos />}
     </div>
   );
 }
