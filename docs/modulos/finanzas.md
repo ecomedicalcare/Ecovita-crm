@@ -205,7 +205,29 @@ Contabilidad › Gasto Express). Permisos del CRM: entrar `puede_usar_gasto_expr
       bloquea (siempre hay lectura local).
 - [ ] La configuración de los interruptores `gx_*` y del tope sale en Configuraciones › Contabilidad (fin-8); mientras,
       valen sus valores por defecto. Las fotos subidas en el CRM (`uploads/gastos/`) se ven aquí cuando se copien en el corte.
-- [ ] fin-7c: Compras (facturas de proveedor con retenciones, 606), CxC y estado de cuenta por contacto.
+
+### fin-7c1 · Compras y Formato 606 — hecha
+`/compras` (menú Finanzas › Compras; permisos de la Contabilidad del CRM: ver, registrar, editar). El CRM no tenía facturas
+de proveedor; su «exportar 606» sacaba las facturas de VENTA (eso es el 607): **corregido**.
+- [x] **Facturas de proveedor** (`compras.facturas`, migración 048): proveedor del maestro de Contactos o escrito, RNC,
+      NCF / e-CF y NCF modificado, tipo de bienes y servicios del 606 (01–11), fecha y vencimiento (días de crédito del
+      proveedor o de Ajustes), servicios y bienes, ITBIS (botón 18 %) al costo o adelantable, retención de ITBIS (30/100 %) e
+      ISR (2/10/27 %, con su tipo 01–08), ISC, otros impuestos, propina; total, retenido y **a pagar** calculados igual en la
+      pantalla y en la API (`calcularCompra`). NCF repetido por proveedor avisado, período cerrado respetado. Número `CP-00001`.
+- [x] **Asiento** al registrar: Debe gasto (cuenta, la del concepto o la general; + ITBIS adelantable aparte) · Haber
+      Proveedores por pagar + ITBIS e ISR retenidos. Editar revierte y vuelve a asentar; sin las cuentas de Ajustes se guarda
+      sin asiento y lo avisa.
+- [x] **Pagos** parciales o totales desde caja (sin quedar en negativo) o banco, con forma de pago del 606, movimiento y
+      asiento (Proveedores contra caja/banco); estado por pagar / pago parcial / pagada solo. Anular un pago devuelve el
+      dinero y revierte su asiento; anular la factura pide motivo y que no tenga pagos vigentes.
+- [x] **Formato 606** del mes: compras + gastos con NCF (los gastos ganan `tipo_bienes`), cada casilla (ITBIS facturado,
+      retenido, al costo, por adelantar; ISR; forma de pago) y sus pendientes (sin RNC, NCF mal escrito o repetido,
+      comprobante de consumo B02/E32 que no va, retención sin tipo o sin fecha de pago). **TXT** `606|RNC|AAAAMM|n` con las
+      23 casillas por registro, solo las filas completas; descargarlo va a la bitácora.
+- [x] Tesorería › Por pagar suma los saldos de las facturas de compra.
+- [x] **Configuraciones › Finanzas › Compras**: cuentas de Proveedores, ITBIS e ISR retenidos, diario, ITBIS al costo por
+      defecto (clínica exenta), tipo de bienes, días de crédito y prefijo.
+- [ ] fin-7c2: CxC y estado de cuenta por contacto (clientes y proveedores).
 - [ ] fin-7d: conciliación bancaria (importar extracto) y tasas de cambio.
 
 ## Corregido / mejorado

@@ -69,6 +69,11 @@ const NUEVOS: ModuloMenu[] = [
     k: 'tesoreria', l: 'Tesorería', i: 'landmark', u: 'tesoreria', g: 'Finanzas', p: 'puede_ver_contabilidad',
     kw: 'tesoreria bancos cuentas caja chica movimientos depositos retiros transferencias saldos', crm: 'contabilidad',
   },
+  {
+    // Finanzas › Compras (fin-7c1): facturas de proveedor, retenciones, pagos y el Formato 606
+    k: 'compras', l: 'Compras', i: 'shopping-cart', u: 'compras', g: 'Finanzas', p: 'puede_ver_contabilidad',
+    kw: 'compras facturas proveedor suplidor retenciones 606 dgii por pagar', crm: 'contabilidad',
+  },
 ];
 
 /** Configuración (plan-configuracion.md v3): las áreas salen bajo el título «Configuración», cada una a su página. */
@@ -102,7 +107,7 @@ const clave = (it: string | SubmenuMenu) => (typeof it === 'string' ? it : it.su
 
 export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as unknown as readonly SeccionMenu[]).flatMap((s) => {
   if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion')] }];
-  if (s.t === 'Finanzas') return [{ ...s, items: s.items.flatMap((it) => (clave(it) === 'item' ? ['contactos', 'tesoreria', it] : [it])) }];
+  if (s.t === 'Finanzas') return [{ ...s, items: s.items.flatMap((it) => (clave(it) === 'item' ? ['contactos', 'tesoreria', 'compras', it] : [it])) }];
   if (s.t !== 'Módulos clínicos') return [s];
   const porClave = new Map(s.items.map((it) => [clave(it), it]));
   // Lo que el CRM agregue a Módulos clínicos y no esté en la lista sigue apareciendo al final

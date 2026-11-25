@@ -1,0 +1,37 @@
+/* fin-7c1: Compras (acento del módulo con var(--ck-acc)) */
+.cp-filas .ck-fila { --cols: minmax(9rem, 1fr) minmax(12rem, 1.6fr) 9rem 9rem 9rem 8rem 5rem; }
+.cp-606 .ck-fila { --cols: minmax(10rem, 1.1fr) minmax(11rem, 1.4fr) 10rem 9rem 8rem 8rem minmax(9rem, 1fr); }
+.cp-estado .ck-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-monto { display: flex; gap: .35rem; align-items: center; } .cp-monto .ck-input { flex: 1; min-width: 0; }
+.cp-calc { padding: .4rem .55rem; flex: none; }
+.cp-costo { justify-content: flex-end; }
+.cp-ac { display: grid; } .cp-ac small { color: var(--ck-muted); font-size: .72rem; }
+.cp-mas { border: 1px solid var(--ck-line); border-radius: 1rem; padding: .2rem .9rem; }
+.cp-mas[open] { padding-bottom: .9rem; } .cp-mas > * + * { margin-top: .6rem; }
+.cp-mas summary { display: flex; align-items: center; gap: .45rem; padding: .55rem 0; cursor: pointer; font-weight: 700; font-size: .86rem; list-style: none; }
+.cp-mas summary::-webkit-details-marker { display: none; } .cp-mas summary .crm-ico { color: var(--ck-acc); }
+.cp-resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.cp-resumen span { display: grid; gap: .15rem; padding: .7rem .9rem; border-radius: .9rem; border: 1px solid var(--ck-line); }
+.cp-resumen small { font-size: .72rem; color: var(--ck-muted); } .cp-resumen b { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+.cp-resumen .is-acc { border-color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 7%, transparent); } .cp-resumen .is-acc b { color: var(--ck-acc); }
+.cp-sub { display: inline-flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.cp-pie { display: inline-flex; gap: .5rem; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.cp-cab { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+.cp-cab div { display: grid; gap: .15rem; min-width: 0; } .cp-cab small { font-size: .72rem; color: var(--ck-muted); text-transform: uppercase; letter-spacing: .03em; font-weight: 700; }
+.cp-cab span { font-size: .78rem; color: var(--ck-muted); overflow: hidden; text-overflow: ellipsis; }
+.cp-desglose { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; max-width: 32rem; width: 100%; margin-left: auto; }
+.cp-desglose li { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem .2rem; font-size: .88rem; }
+.cp-desglose b { font-variant-numeric: tabular-nums; }
+.cp-desglose .is-total { border-top: 1px solid var(--ck-line); margin-top: .2rem; padding-top: .45rem; font-weight: 700; }
+.cp-desglose .is-ret { color: var(--ck-muted); }
+.cp-desglose .is-acc { color: var(--ck-acc); font-weight: 800; font-size: 1rem; }
+.cp-desglose .is-saldo { border-top: 1px dashed var(--ck-line); font-weight: 700; }
+.cp-pago { padding: 1rem 1.1rem; } .cp-pago__acc { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .8rem; flex-wrap: wrap; }
+.cp-anulado { opacity: .55; } .cp-anulado b { text-decoration: line-through; }
+.cp-mes { flex: 0 1 12rem; }
+.cp-aviso { display: flex; gap: .5rem; align-items: center; margin: 0; padding: .7rem 1rem; color: #92400e; }
+[data-theme="dark"] .cp-aviso { color: #fcd34d; }
+@media (max-width: 760px) { .cp-cab { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cp-resumen { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 380px) { .cp-cab { grid-template-columns: minmax(0, 1fr); } }
+.cp-desglose b { white-space: nowrap; }
+@media (max-width: 760px) { .cp-page .ts-vistas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; } .cp-page .ts-vistas::-webkit-scrollbar { display: none; } }
