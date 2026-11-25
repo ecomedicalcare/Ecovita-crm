@@ -174,7 +174,37 @@ Tesorería pasa a tres pestañas (`?tab=`): **Cuentas · Gastos · Por pagar**.
       sigue pagado, se vuelve a postear. Los pagados heredados del CRM sin caja ni asiento se editan sin descontar otra vez.
 - [x] **Por pagar** (reporte_cxp del CRM): por antigüedad (por vencer, 0–30, 31–60, 61–90, +90) y por proveedor.
 - [x] La reversión de asientos de la Agenda se hizo común (`revertirAsiento`) y la usan los dos.
-- [ ] fin-7b2: Gasto Express con IA (foto, audio o texto → gasto clasificado; reglas aprendidas) y la foto del comprobante.
+
+### fin-7b2 · Gasto Express — hecha
+`/gasto-express` (= `gasto-express.php`, `gasto-express-actions.php` e `includes/gastos-express.php` del CRM, menú Finanzas ›
+Contabilidad › Gasto Express). Permisos del CRM: entrar `puede_usar_gasto_express`, leer y guardar
+`puede_registrar_gasto_express`, reglas `puede_editar_reglas_gasto`.
+- [x] Resumen: gastado este mes contra la misma altura del mes pasado, número de gastos, IA activa y lecturas que quedan hoy,
+      últimos 8 gastos (vía, estado, contabilizado, foto) y este mes por concepto.
+- [x] **Foto o PDF del comprobante** (cámara o galería): el teléfono la reduce a JPG de 2000 px (sin EXIF/GPS) y la API le
+      vuelve a quitar todo bloque EXIF/XMP; se guarda en la carpeta PRIVADA (`gastos/tmp/<usuario>/<token>` mientras se
+      confirma, `gastos/AAAA/MM/` al guardar; lo temporal de más de un día se borra solo). Se ve con sesión y permiso.
+- [x] Lectura con la IA de Configuraciones › IA y APIs (Claude o Gemini) con esquema JSON forzado; interruptores
+      `gx_ia_activa` (fotos) y `gx_ia_texto` (dictado/escrito) y tope diario por persona `gx_ia_tope_dia` (150), contado en
+      la bitácora (`gasto_express_ia`). **Sin IA, con el tope o si falla:** la foto se lee en el teléfono con Tesseract (el
+      mismo motor del lector de cédulas, sin CDN) y el texto pasa por el lector propio (montos «1,500» / «1.500,50» /
+      «dos mil quinientos pesos», ayer/anteayer, NCF, RNC, ITBIS, efectivo/tarjeta/transferencia/cheque, «por pagar»).
+- [x] **Dictar** (reconocimiento de voz del navegador, es-DO) y **Escribir** una línea; si el navegador no dicta, abre Escribir.
+- [x] Clasificación en tres capas con su «por qué»: historial del mismo RNC/proveedor → reglas (la palabra más larga gana)
+      y diccionario de rubros de RD contra los nombres de tus conceptos → sugerencia de la IA. Al cambiar el proveedor se
+      vuelve a clasificar. Caja o banco sugerido (nombrado en el texto, por el método, o la primera caja que alcance).
+- [x] Hoja «Confirma el gasto»: total grande con la miniatura, conceptos en chips (los más usados primero), Pagado / Por
+      pagar, de qué caja o banco (avisa si el saldo no alcanza), método, cuenta contable si el concepto no tiene y no hay
+      general, proveedor, fecha, y RNC, NCF, ITBIS, centro y nota en «Datos fiscales»; aviso de NCF repetido.
+- [x] Guardar con las validaciones del CRM (fecha no futura, total > 0, ITBIS < total, RNC, NCF, NCF repetido, concepto
+      activo, período cerrado), número `GX-00001`, tipo de pago por el método; pagado descuenta y hace su asiento
+      (`sincronizarGasto`, el mismo de Tesorería). Bitácora con la capa que sugirió el concepto.
+- [x] Reglas: lista, agregar (o cambiar el concepto de una palabra) y borrar (con `deleted_at`).
+- [x] Tesorería › Gastos muestra «Ver comprobante» en los gastos con foto.
+- [x] Corregido del CRM: la foto temporal ya no depende de la sesión PHP (queda atada al usuario); el error de IA nunca
+      bloquea (siempre hay lectura local).
+- [ ] La configuración de los interruptores `gx_*` y del tope sale en Configuraciones › Contabilidad (fin-8); mientras,
+      valen sus valores por defecto. Las fotos subidas en el CRM (`uploads/gastos/`) se ven aquí cuando se copien en el corte.
 - [ ] fin-7c: Compras (facturas de proveedor con retenciones, 606), CxC y estado de cuenta por contacto.
 - [ ] fin-7d: conciliación bancaria (importar extracto) y tasas de cambio.
 

@@ -32,7 +32,7 @@ export const VISTAS_GASTOS: [VistaGastos, string, string][] = [['pendientes', 'P
 export interface Gasto {
   id: number; numero: string; fecha: string; vence: string | null; proveedor: string; rnc: string; ncf: string; concepto_id: number | null; concepto: string;
   centro_costo_id: number | null; monto: number; itbis: number; total: number; cuenta_id: number | null; estado: EstadoGasto; activo: boolean;
-  pago_origen: string; origen_nombre: string; tipo_pago_id: number | null; descripcion: string; asiento: string; vencido: boolean; dias: number | null;
+  pago_origen: string; origen_nombre: string; tipo_pago_id: number | null; descripcion: string; asiento: string; vencido: boolean; dias: number | null; foto: boolean;
 }
 export interface PaginaGastos {
   items: Gasto[]; total: number; page: number; pages: number; vistas: Record<VistaGastos, number>;
