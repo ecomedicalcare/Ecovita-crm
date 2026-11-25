@@ -160,7 +160,21 @@ Lo de Bancos y Caja Chica de la Contabilidad del CRM (entidades `banco` y `caja_
 - [x] **Transferir** entre cuentas (nuevo): salida y entrada en una transacción y, si las dos tienen cuenta contable, un
       asiento (Debe la que recibe · Haber la que entrega).
 - [x] Permisos del CRM: ver «Ver contabilidad», crear cuentas «Registrar movimientos», lo demás «Editar movimientos». Todo a la bitácora.
-- [ ] fin-7b: Gastos (pendiente / pagado desde caja o banco, con su asiento) y Gasto Express con IA; CxP.
+
+### fin-7b1 · Gastos y cuentas por pagar — hecha
+Tesorería pasa a tres pestañas (`?tab=`): **Cuentas · Gastos · Por pagar**.
+- [x] **Gastos** = entidad «Gasto» y `includes/contab-gastos.php` del CRM, con la misma regla: pulso (por pagar, vencido,
+      pagado del mes, gastos del mes), vistas (por pagar, pagados, todos, anulados, papelera) con su número, buscador.
+- [x] Registrar / editar: fecha y vencimiento, proveedor, RNC (9 u 11), NCF (B + 10 o E + 12), NCF repetido (se avisa;
+      «Guardar aunque se repita»), concepto, centro de costo, monto + ITBIS = total, cuenta contable (o la del concepto, o
+      la general de Ajustes), estado y de dónde salió el dinero.
+- [x] **Pagado** → descuenta la caja o el banco (la caja no queda en negativo), deja el movimiento y crea el asiento
+      (Debe gasto [+ ITBIS en compras] · Haber caja/banco, diario de gastos). Anular, papelera, volver a pendiente o
+      cambiarle algo contable → se revierte (cancelado; en período cerrado, asiento de reversa con fecha de hoy) y, si
+      sigue pagado, se vuelve a postear. Los pagados heredados del CRM sin caja ni asiento se editan sin descontar otra vez.
+- [x] **Por pagar** (reporte_cxp del CRM): por antigüedad (por vencer, 0–30, 31–60, 61–90, +90) y por proveedor.
+- [x] La reversión de asientos de la Agenda se hizo común (`revertirAsiento`) y la usan los dos.
+- [ ] fin-7b2: Gasto Express con IA (foto, audio o texto → gasto clasificado; reglas aprendidas) y la foto del comprobante.
 - [ ] fin-7c: Compras (facturas de proveedor con retenciones, 606), CxC y estado de cuenta por contacto.
 - [ ] fin-7d: conciliación bancaria (importar extracto) y tasas de cambio.
 
@@ -173,3 +187,4 @@ Lo de Bancos y Caja Chica de la Contabilidad del CRM (entidades `banco` y `caja_
 - Ventas (fin-4a): el total se recalcula en el servidor con el mismo cálculo de la pantalla (el CRM confiaba en el total
   que mandaba el navegador); dos cajeros nunca reciben el mismo NCF; anular una factura cobrada exige anular antes los cobros.
 - Caja (fin-4c): el CRM comparaba el efectivo contado solo contra lo cobrado, sin el fondo de apertura; ahora el esperado es fondo + efectivo cobrado. Un turno por usuario también en la base (índice único).
+- Estilos: una regla global de Seguridad (`.is-ok` / `.is-mal` con fondo de color) se filtraba a todo el CRM al visitar esa página y pintaba de rojo o verde tarjetas de otros módulos; quedó encerrada en su gráfico.

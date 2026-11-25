@@ -115,29 +115,12 @@ export async function postearAsiento(c: Cliente, citaId: number, uid: number, op
  */
 export async function cancelarAsientoDeCita(c: Cliente, cita: Fila, motivo: string, uid: number, fechaMov?: string | null): Promise<'' | 'cancelado' | 'revertido'> {
   if (!cita.asiento_id) return '';
-  const aid = Number(cita.asiento_id);
-  const a = await uno<Fila>(`SELECT *, to_char(fecha, 'YYYY-MM-DD') AS f FROM contabilidad.asientos WHERE id = :a FOR UPDATE`, { a: aid }, c);
-  if (!a || a.estado !== 'confirmado') return '';
+  const r = await revertirAsiento(c, Number(cita.asiento_id), motivo, uid);
+  if (!r) return '';
+  const { como, monto: total } = r;
   const m = motivo.trim().slice(0, 120);
-  const per = await periodoDe(String(a.f), c);
-  let como: 'cancelado' | 'revertido' = 'cancelado';
-  if (!per.cerrado) {
-    await ej(`UPDATE contabilidad.asientos SET estado = 'cancelado', descripcion = coalesce(descripcion, '') || :n, actualizado_en = now() WHERE id = :a`, { n: ` [CANCELADO: ${m}]`, a: aid }, c);
-  } else {
-    const ya = await uno<{ numero: string }>(`SELECT numero FROM contabilidad.asientos WHERE referencia = :r AND estado = 'confirmado' AND deleted_at IS NULL`, { r: `reversa:${aid}` }, c);
-    if (ya) throw err(`El asiento ${String(a.numero)} ya fue revertido por ${ya.numero}.`, 409, 'periodo');
-    const hoy = hoyRd();
-    const perH = await periodoDe(hoy, c);
-    if (perH.cerrado) throw err(`El asiento ${String(a.numero)} está en el período cerrado «${per.nombre}» y el período de hoy también está cerrado: no hay dónde registrar la reversa. Abre el período actual.`, 409, 'periodo');
-    const pre = a.diario_id ? (await uno<{ codigo: string }>('SELECT codigo FROM contabilidad.diarios WHERE id = :d', { d: a.diario_id }, c))?.codigo ?? 'AS' : 'AS';
-    const numero = await siguienteNumero(pre, c);
-    const lineas = await sel<Fila>('SELECT cuenta_id, descripcion, debe, haber FROM contabilidad.asientos_detalle WHERE asiento_id = :a AND deleted_at IS NULL ORDER BY orden, id', { a: aid }, c);
-    await nuevoAsiento(c, { numero, diario: a.diario_id ? Number(a.diario_id) : null, fecha: hoy, periodo: perH.id, ref: `reversa:${aid}`,
-      desc: `Reversa de ${String(a.numero)} (período cerrado «${per.nombre}») — ${m}`, monto: Number(a.total_debe), uid },
-    lineas.map((l) => ({ cuenta: Number(l.cuenta_id), desc: `Reversa · ${String(l.descripcion ?? '')}`, debe: Number(l.haber), haber: Number(l.debe) })));
-    await ej(`UPDATE contabilidad.asientos SET descripcion = coalesce(descripcion, '') || :n WHERE id = :a`, { n: ` [REVERTIDO por ${numero} · ${m}]`, a: aid }, c);
-    como = 'revertido'; fechaMov = null;
-  }
+  if (como === 'revertido') fechaMov = null;
+  const a = { total_debe: total };
   const d = destino(cita);
   const monto = Number(a.total_debe) || Number(cita.costo_final) || 0;
   if (d && monto > 0) {
@@ -145,4 +128,30 @@ export async function cancelarAsientoDeCita(c: Cliente, cita: Fila, motivo: stri
     await movimiento(c, d, false, monto, fechaMov && /^\d{4}-\d{2}-\d{2}$/.test(fechaMov) ? fechaMov : hoyRd(), desc, uid, null, desc);
   }
   return como;
+}
+
+/**
+ * Deshace un asiento confirmado (cgRevertirAsiento del CRM). Período abierto → se cancela con nota; cerrado → asiento de
+ * reversa con fecha de hoy (si hoy también está cerrado, error). null = no había asiento confirmado. Lo usan la Agenda y Gastos.
+ */
+export async function revertirAsiento(c: Cliente, aid: number, motivo: string, uid: number): Promise<{ como: 'cancelado' | 'revertido'; monto: number; numero: string } | null> {
+  const a = await uno<Fila>(`SELECT *, to_char(fecha, 'YYYY-MM-DD') AS f FROM contabilidad.asientos WHERE id = :a FOR UPDATE`, { a: aid }, c);
+  if (!a || a.estado !== 'confirmado') return null;
+  const m = motivo.trim().slice(0, 120), per = await periodoDe(String(a.f), c);
+  if (!per.cerrado) {
+    await ej(`UPDATE contabilidad.asientos SET estado = 'cancelado', descripcion = coalesce(descripcion, '') || :n, actualizado_en = now() WHERE id = :a`, { n: ` [CANCELADO: ${m}]`, a: aid }, c);
+    return { como: 'cancelado', monto: Number(a.total_debe), numero: String(a.numero) };
+  }
+  const ya = await uno<{ numero: string }>(`SELECT numero FROM contabilidad.asientos WHERE referencia = :r AND estado = 'confirmado' AND deleted_at IS NULL`, { r: `reversa:${aid}` }, c);
+  if (ya) throw err(`El asiento ${String(a.numero)} ya fue revertido por ${ya.numero}.`, 409, 'periodo');
+  const hoy = hoyRd(), perH = await periodoDe(hoy, c);
+  if (perH.cerrado) throw err(`El asiento ${String(a.numero)} está en el período cerrado «${per.nombre}» y el período de hoy también está cerrado: no hay dónde registrar la reversa. Abre el período actual.`, 409, 'periodo');
+  const pre = a.diario_id ? (await uno<{ codigo: string }>('SELECT codigo FROM contabilidad.diarios WHERE id = :d', { d: a.diario_id }, c))?.codigo ?? 'AS' : 'AS';
+  const numero = await siguienteNumero(pre, c);
+  const lineas = await sel<Fila>('SELECT cuenta_id, descripcion, debe, haber FROM contabilidad.asientos_detalle WHERE asiento_id = :a AND deleted_at IS NULL ORDER BY orden, id', { a: aid }, c);
+  await nuevoAsiento(c, { numero, diario: a.diario_id ? Number(a.diario_id) : null, fecha: hoy, periodo: perH.id, ref: `reversa:${aid}`,
+    desc: `Reversa de ${String(a.numero)} (período cerrado «${per.nombre}») — ${m}`, monto: Number(a.total_debe), uid },
+  lineas.map((l) => ({ cuenta: Number(l.cuenta_id), desc: `Reversa · ${String(l.descripcion ?? '')}`, debe: Number(l.haber), haber: Number(l.debe) })));
+  await ej(`UPDATE contabilidad.asientos SET descripcion = coalesce(descripcion, '') || :n WHERE id = :a`, { n: ` [REVERTIDO por ${numero} · ${m}]`, a: aid }, c);
+  return { como: 'revertido', monto: Number(a.total_debe), numero };
 }

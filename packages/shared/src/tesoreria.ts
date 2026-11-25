@@ -23,3 +23,23 @@ export interface PaginaTes {
 }
 export interface MovsTes { cuenta: CuentaTes; items: MovTes[]; total: number; page: number; pages: number }
 export interface OpcionCta { id: number; codigo: string; nombre: string }
+
+/** Gastos (fin-7b): pendiente / pagado (descuenta la caja o el banco y crea su asiento) / anulado. */
+export type EstadoGasto = 'pendiente' | 'pagado' | 'anulado';
+export type VistaGastos = 'pendientes' | 'pagados' | 'anulados' | 'todos' | 'papelera';
+export const VISTAS_GASTOS: [VistaGastos, string, string][] = [['pendientes', 'Por pagar', 'hourglass'], ['pagados', 'Pagados', 'circle-check'], ['todos', 'Todos', 'list'],
+  ['anulados', 'Anulados', 'ban'], ['papelera', 'Papelera', 'trash-2']];
+export interface Gasto {
+  id: number; numero: string; fecha: string; vence: string | null; proveedor: string; rnc: string; ncf: string; concepto_id: number | null; concepto: string;
+  centro_costo_id: number | null; monto: number; itbis: number; total: number; cuenta_id: number | null; estado: EstadoGasto; activo: boolean;
+  pago_origen: string; origen_nombre: string; tipo_pago_id: number | null; descripcion: string; asiento: string; vencido: boolean; dias: number | null;
+}
+export interface PaginaGastos {
+  items: Gasto[]; total: number; page: number; pages: number; vistas: Record<VistaGastos, number>;
+  pulso: { porPagar: number; vencido: number; pagadoMes: number; gastosMes: number };
+}
+export interface CxP {
+  corte: string; total: number; tramos: Record<'por_vencer' | 'd0_30' | 'd31_60' | 'd61_90' | 'd90', number>;
+  proveedores: { proveedor: string; n: number; total: number; por_vencer: number; d0_30: number; d31_60: number; d61_90: number; d90: number }[];
+}
+export const ncfGastoValido = (n: string) => /^(B\d{10}|E\d{12})$/.test(n.toUpperCase());
