@@ -43,3 +43,4 @@ export const abrirCaja = (fondo: number, notas: string) => post<{ mensaje: strin
 export const cerrarCaja = (f: { contado?: number; conteo?: Record<string, number> | null; notas: string }) => post<{ mensaje: string }>('caja_cerrar', f);
 export const reabrirCaja = (id: number, motivo: string) => post<{ mensaje: string }>('caja_reabrir', { id, motivo });
 export const clientePaciente = (id: number) => api<ClienteVenta | null>(`/api/ventas/cliente_paciente?id=${id}`, { cache: 'no-store' });
+export const tasa = (moneda: string, fecha: string) => api<{ tasa: { venta: number; fecha: string } | null }>(`/api/ventas/tasa?moneda=${moneda}&fecha=${fecha}`, { cache: 'no-store' });

@@ -22,3 +22,8 @@ export interface ConcContable {
   tipo: 'caja' | 'banco'; id: number; nombre: string; saldo: number; cuenta: string; contable: number | null; diferencia: number | null;
   sin_asiento: number; sin_asiento_monto: number; compartida: number; asientos_sin_mov: number; asientos_sin_mov_monto: number; ultima: string | null;
 }
+
+/** Tasas de cambio (fin-7d2): compra y venta por día; Ventas usa la de venta vigente en la fecha del documento. */
+export type MonedaExt = 'USD' | 'EUR';
+export interface TasaCambio { id: number; fecha: string; moneda: MonedaExt; compra: number; venta: number; fuente: string; notas: string; por: string }
+export interface TasasHoy { actual: Record<MonedaExt, (TasaCambio & { anterior: number | null; dias: number }) | null>; historial: TasaCambio[] }

@@ -26,6 +26,7 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
     lineas: doc.lineas.map(({ item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa }) => ({ item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa })),
   } : { tipo, cliente: null, fecha: hoy(), vence: '', ncf_tipo_id: 0, moneda: 'DOP', notas: '', lineas: [] });
   const [ocupado, setOcupado] = useState<'' | 'guardar' | 'emitir'>(''), [sucio, setSucio] = useState(false);
+  const tc = useConsulta(`/api/ventas/tasa?moneda=${f.moneda}&fecha=${f.fecha}`, () => api.tasa(f.moneda, f.fecha), { activa: f.moneda !== 'DOP' });
   useEffect(() => { if (cat.datos && !f.lineas.length) setF((x) => ({ ...x, lineas: [lineaVacia(cat.datos!.impuestos)] })); }, [cat.datos]); // eslint-disable-line react-hooks/exhaustive-deps
   // Desde la ficha del paciente (/ventas/nueva?paciente=ID): el cliente ya elegido
   useEffect(() => { if (paciente && !doc) void api.clientePaciente(paciente).then((c) => c && setF((x) => (x.cliente ? x : { ...x, cliente: c }))); }, [paciente]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -61,6 +62,9 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
             <label className="ck-field"><span className="ck-lbl">Moneda</span><select className="ck-select" value={f.moneda} onChange={(e) => poner('moneda', e.target.value)}>
               <option value="DOP">Peso dominicano (RD$)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option></select></label>
           </div>
+          {f.moneda !== 'DOP' && <p className={`ck-hint${tc.datos && !tc.datos.tasa ? ' vt-mal' : ''}`}><Icono n="trending-up" /> {!tc.datos ? 'Buscando la tasa…' : tc.datos.tasa
+            ? `Tasa ${f.moneda} ${tc.datos.tasa.venta.toLocaleString('es-DO', { maximumFractionDigits: 4 })} (del ${tc.datos.tasa.fecha}): el total equivale a ${api.dinero(totales.total * tc.datos.tasa.venta)}.`
+            : `No hay tasa del ${f.moneda} para esa fecha: regístrala en Tesorería › Tasas de cambio antes de guardar.`}</p>}
           {!cot && !f.vence && <p className="ck-hint">Si no pones vencimiento, se calcula al emitir con los días de crédito del cliente (de contado si no tiene).</p>}
         </section>
         <Lineas lineas={f.lineas} impuestos={imps} moneda={f.moneda} onCambiar={(l) => poner('lineas', l)} />

@@ -13,6 +13,6 @@ const lista = archivos.map((f) => {
 writeFileSync(
   new URL('../apps/api/src/modulos/migracion/sql.generado.ts', import.meta.url),
   `/* Generado por tools/sql-pg.mjs desde sql/pg/. No editar a mano. */\nexport interface MigracionSql { version: string; nombre: string; sha: string; sql: string }\n` +
-    `export const MIGRACIONES: MigracionSql[] = ${JSON.stringify(lista, null, 2)};\n`,
+    `export const MIGRACIONES: MigracionSql[] = [\n${lista.map((m) => `  ${JSON.stringify(m)}`).join(',\n')},\n];\n`,
 );
 console.log(`✓ ${lista.length} migraciones`);
