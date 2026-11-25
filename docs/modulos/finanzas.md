@@ -87,6 +87,21 @@ Hecho **desde cero** (Carlos, 24-nov-2026: la Facturación del CRM es obsoleta y
       emisor y el cliente abreviado; ver y descargar el comprobante si no está anulado (`&descargar=1` desde el enlace).
 - [x] **Enviar** por correo (con el PDF adjunto y el enlace) o WhatsApp (API del Hub o wa.me con el mensaje listo);
       historial en `ventas.envios` y en la bitácora (también cada apertura del PDF).
+
+### fin-5a · Solo e-CF y padrón de RNC — hecha
+Carlos (25-nov-2026): la clínica factura solo con **e-CF**. Venció la prórroga de la DGII para pequeños, micro y no
+clasificados (15-nov-2026, Ley 32-23): la serie B (B01, B02…) ya no se emite; queda para consultar lo histórico.
+- [x] Migración 045: E31 / E32 / E33 / E34 / E44 / E45 activos; la serie B y sus secuencias, apagadas; el comprobante
+      según el cliente pasa a E32 (consumo), E31 (con RNC) y E45 (Estado); los contactos con B01/B02 pasan a E31/E32.
+- [x] Emitir rechaza un tipo de papel con el aviso del electrónico que corresponde; al facturar solo se ofrecen los E;
+      en Configuraciones la serie B se ve como «Papel · ya no se emite» y no se puede volver a activar.
+- [x] **Padrón de RNC de la DGII** (`finanzas.padron_rnc`): se importa el DGII_RNC.zip completo (botón «Actualizar desde la
+      DGII», subir el archivo a mano o la tarea semanal `POST /api/cron/padron`); búsqueda por RNC, cédula o nombre.
+- [x] Contactos: al escribir el RNC muestra la razón social oficial, el estado (avisa si está suspendido o dado de baja)
+      y «Usar estos datos». Ventas: el buscador de clientes trae también empresas del padrón; con RNC del padrón la
+      factura sale como E31.
+- [ ] fin-5b: motor e-CF con dos conectores (directo a la DGII con firma XML del .p12, o proveedor por JSON), elegido en
+      Configuraciones › Finanzas › Facturación electrónica; estados aceptado / rechazado, TrackId, código de seguridad.
 - [ ] fin-4c: Caja, Agenda › Cobrar cita, saldo en Pacientes y secciones Facturación y Caja de Configuraciones.
 
 ## Corregido / mejorado

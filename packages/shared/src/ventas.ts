@@ -45,8 +45,8 @@ export interface DocVenta extends DocVentaFila {
   contacto_id: number | null; paciente_id: number | null; cliente_correo: string; cliente_telefono: string; ncf_tipo_id: number | null; ncf_tipo: string;
   notas: string; lineas: LineaCalc[]; totales: TotalesVenta; cobros: CobroVenta[]; envios: EnvioVenta[]; token: string; emitida_en: string | null; por: string; motivo_anulacion: string; documento_origen: string;
 }
-/** Cliente al facturar: contacto, paciente (se enlaza como cliente al emitir) o consumidor final. */
-export interface ClienteVenta { tipo: 'contacto' | 'paciente' | 'final'; id: number | null; nombre: string; rnc: string; correo: string; telefono: string; tipo_ncf: string; dias_credito: number }
+/** Cliente al facturar: contacto, paciente (se enlaza como cliente al emitir), del padrón de la DGII o consumidor final. */
+export interface ClienteVenta { tipo: 'contacto' | 'paciente' | 'final' | 'padron'; id: number | null; nombre: string; rnc: string; correo: string; telefono: string; tipo_ncf: string; dias_credito: number }
 
 /** Envío del documento al cliente (fin-4b). */
 export interface EnvioVenta { canal: 'email' | 'whatsapp'; destino: string; ok: boolean; detalle: string; fecha: string; por: string }

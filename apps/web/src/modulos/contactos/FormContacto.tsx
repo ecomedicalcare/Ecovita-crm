@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { documentoFiscal, type Contacto } from '@ecovita/shared';
 import { Alternar, Boton, Icono, Modal, toast } from '@/kit';
 import * as api from './api';
+import { DatoPadron } from './DatoPadron';
 
 /**
  * Ficha de un contacto (fin-3): tipo (cliente, proveedor o ambos), persona física o jurídica, RNC o cédula validados en vivo
@@ -10,8 +11,9 @@ import * as api from './api';
 type F = Omit<Contacto, 'id' | 'vinculo' | 'articulos' | 'ordenes' | 'paciente_id' | 'empresa_id'> & { id?: number };
 const VACIO: F = { tipo: 'cliente', persona: 'juridica', nombre: '', nombre_comercial: '', rnc: '', telefono: '', correo: '', direccion: '', persona_contacto: '',
   dias_credito: 0, limite_credito: 0, tipo_ncf: '', moneda: 'DOP', notas: '', activo: true };
-const NCF: [string, string][] = [['', 'Según el cliente (Configuraciones)'], ['B01', 'B01 · Crédito fiscal'], ['B02', 'B02 · Consumo'], ['B14', 'B14 · Regímenes especiales'], ['B15', 'B15 · Gubernamental'],
-  ['E31', 'E31 · Crédito fiscal electrónico'], ['E32', 'E32 · Consumo electrónico'], ['E45', 'E45 · Gubernamental electrónico']];
+// Solo e-CF (Ley 32-23, desde el 15-nov-2026): la serie B ya no se emite
+const NCF: [string, string][] = [['', 'Según el cliente (Configuraciones)'], ['E31', 'E31 · Crédito fiscal electrónico'], ['E32', 'E32 · Consumo electrónico'],
+  ['E44', 'E44 · Regímenes especiales electrónico'], ['E45', 'E45 · Gubernamental electrónico'], ['E46', 'E46 · Exportaciones electrónico']];
 
 export function FormContacto({ inicial, editable, onCerrar, onGuardado }: { inicial: Partial<Contacto> | null; editable: boolean; onCerrar: () => void; onGuardado: () => void }) {
   const [f, setF] = useState<F>(VACIO), [ocupado, setOcupado] = useState(false), [dudosa, setDudosa] = useState(false);
@@ -43,7 +45,8 @@ export function FormContacto({ inicial, editable, onCerrar, onGuardado }: { inic
           <input className={`ck-input ct-rnc${f.rnc && !doc.ok ? ' ct-rnc--mal' : ''}`} value={f.rnc} disabled={!editable} placeholder={f.persona === 'fisica' ? '001-0000000-0' : '1-01-00000-0'}
             onChange={(e) => { poner('rnc', e.target.value); setDudosa(false); }} onBlur={() => doc.ok && doc.formato && poner('rnc', doc.formato)} />
           {f.rnc && <small className={`ct-doc ${doc.ok ? 'ct-doc--ok' : 'ct-doc--mal'}`}><Icono n={doc.ok ? 'circle-check' : 'triangle-alert'} />
-            {doc.ok ? `${doc.tipo === 'cedula' ? 'Cédula' : 'RNC'} válido` : doc.motivo}</small>}</label>
+            {doc.ok ? `${doc.tipo === 'cedula' ? 'Cédula' : 'RNC'} válido` : doc.motivo}</small>}
+          {[9, 11].includes(f.rnc.replace(/\D/g, '').length) && <DatoPadron rnc={f.rnc} onUsar={editable ? (x) => setF((y) => ({ ...y, nombre: x.nombre, nombre_comercial: y.nombre_comercial || x.nombre_comercial })) : undefined} />}</label>
         {campo('persona_contacto', 'Persona de contacto')}
         {campo('telefono', 'Teléfono', '809-000-0000', 'tel')}
         {campo('correo', 'Correo', 'facturas@empresa.com', 'email')}

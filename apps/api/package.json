@@ -13,6 +13,7 @@
     "@anthropic-ai/sdk": "^1.10.0",
     "@ecovita/shared": "0.1.0",
     "bcryptjs": "^2.4.3",
+    "fflate": "^0.8.2",
     "jose": "^5.9.6",
     "mysql2": "^3.12.0",
     "next": "^15.1.6",

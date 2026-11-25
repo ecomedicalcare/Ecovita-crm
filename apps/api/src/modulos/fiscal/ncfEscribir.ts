@@ -34,7 +34,7 @@ export async function guardarSecuencia(q: Quien, i: Record<string, unknown>, p: 
   } else {
     await ej(`INSERT INTO finanzas.ncf_secuencias (ncf_tipo_id, serie, desde, hasta, actual, vence_el, activo, alerta_agot, autorizacion, nota, creado_por, creado_en)
       VALUES (:tipoId, :serie, :desde::bigint, :hasta::bigint, :desde::bigint - 1, :vence::date, true, :alerta, :aut, :nota, :uid, now())`, v);
-    await ej(`UPDATE finanzas.ncf_tipos SET activo = true WHERE id = :tipoId`, v);
+    await ej(`UPDATE finanzas.ncf_tipos SET activo = true WHERE id = :tipoId AND electronico`, v);
   }
   const txt = `${serie}: ${formatoNcf(serie, desde)} – ${formatoNcf(serie, hasta)}`;
   await registrarLog(q.uid, id ? 'ncf_editar' : 'ncf_nuevo', 'finanzas', `${id ? 'Editó' : 'Agregó'} la secuencia ${txt}`, p, { nuevos: v });
@@ -60,8 +60,8 @@ export async function accionSecuencia(q: Quien, i: Record<string, unknown>, p: P
 export async function alternarTipo(q: Quien, i: Record<string, unknown>, p: Peticion) {
   exigirCfg(q, 'comprobantes');
   const id = Number(i.id) || 0, on = !!i.activo;
-  const t = await uno<{ codigo: string }>(`UPDATE finanzas.ncf_tipos SET activo = :on WHERE id = :id AND deleted_at IS NULL RETURNING upper(codigo) AS codigo`, { on, id });
-  if (!t) throw err('Ese tipo ya no existe.', 404);
+  const t = await uno<{ codigo: string }>(`UPDATE finanzas.ncf_tipos SET activo = :on WHERE id = :id AND deleted_at IS NULL AND (NOT :on::boolean OR electronico) RETURNING upper(codigo) AS codigo`, { on, id });
+  if (!t) throw err(on ? 'Los NCF de papel (serie B) ya no se emiten: activa el electrónico (serie E).' : 'Ese tipo ya no existe.', on ? 400 : 404);
   await registrarLog(q.uid, 'ncf_tipo', 'finanzas', `${on ? 'Activó' : 'Desactivó'} el tipo ${t.codigo}`, p);
   return { mensaje: `${t.codigo} ${on ? 'activado: ya se puede usar al facturar' : 'desactivado'}.` };
 }
