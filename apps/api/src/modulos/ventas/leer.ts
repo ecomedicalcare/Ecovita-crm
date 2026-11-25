@@ -1,4 +1,4 @@
-import { calcularTotales, documentoFiscal, type ClienteVenta, type DocVenta, type DocVentaFila, type PaginaVentas, type VistaVentas } from '@ecovita/shared';
+import { type CeldaPulso, calcularTotales, documentoFiscal, type ClienteVenta, type DocVenta, type DocVentaFila, type PaginaVentas, type VistaVentas } from '@ecovita/shared';
 import { num, sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import { buscarPadronSin } from '../fiscal/padron';
@@ -32,7 +32,28 @@ export async function listarVentas(q: Quien, sp: URLSearchParams): Promise<Pagin
       coalesce(sum(total - pagado) FILTER (WHERE tipo = 'factura' AND estado IN ('emitida', 'parcial') AND vence < ${HOY}), 0)::float AS vencido,
       (SELECT coalesce(sum(c.monto), 0)::float FROM ventas.cobros c WHERE c.anulado_en IS NULL AND c.fecha >= ${mes}) AS "cobradoMes"
     ${base}`);
-  return { items, total, page, pages: Math.max(1, Math.ceil(total / POR_PAG)), vistas: Object.fromEntries(cuenta.map((x) => [x.k, x.n])) as Record<VistaVentas, number>, pulso: p! };
+  return { items, total, page, pages: Math.max(1, Math.ceil(total / POR_PAG)), vistas: Object.fromEntries(cuenta.map((x) => [x.k, x.n])) as Record<VistaVentas, number>, pulso: p!, celdas: await celdasVentas(p!) };
+}
+
+/** Pulso de Ventas al estilo del CRM: cifra grande y sus datos (cuántas, hoy, vencidas, cotizaciones abiertas). */
+async function celdasVentas(p: PaginaVentas['pulso']): Promise<CeldaPulso[]> {
+  const x = (await uno<{ hoy: number; recibos: number; pc_n: number; venc_n: number; cot_n: number; cot: number }>(`SELECT
+      coalesce(sum(total) FILTER (WHERE tipo = 'factura' AND estado NOT IN ('borrador', 'anulada') AND fecha = ${HOY}), 0)::float AS hoy,
+      (SELECT count(*)::int FROM ventas.cobros c WHERE c.anulado_en IS NULL AND c.fecha >= date_trunc('month', ${HOY})) AS recibos,
+      count(*) FILTER (WHERE tipo = 'factura' AND estado IN ('emitida', 'parcial'))::int AS pc_n,
+      count(*) FILTER (WHERE tipo = 'factura' AND estado IN ('emitida', 'parcial') AND vence < ${HOY})::int AS venc_n,
+      count(*) FILTER (WHERE tipo = 'cotizacion' AND estado = 'emitida')::int AS cot_n,
+      coalesce(sum(total) FILTER (WHERE tipo = 'cotizacion' AND estado = 'emitida'), 0)::float AS cot
+    FROM ventas.documentos WHERE deleted_at IS NULL`))!;
+  const n = (k: number, a: string, b: string) => `${k} ${k === 1 ? a : b}`, rd = (v: number) => `RD$ ${v.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return [
+    { clave: 'facturado', etiqueta: 'Facturado este mes', icono: 'trending-up', valor: p.facturadoMes, ruta: '/ventas',
+      datos: [{ texto: n(p.facturasMes, 'factura', 'facturas'), icono: 'receipt-text' }, ...(x.hoy ? [{ texto: `Hoy ${rd(x.hoy)}`, tono: 'ok' as const }] : [])] },
+    { clave: 'cobrado', etiqueta: 'Cobrado este mes', icono: 'hand-coins', valor: p.cobradoMes, ruta: '/ventas/caja', datos: [{ texto: n(x.recibos, 'recibo', 'recibos'), icono: 'receipt' }] },
+    { clave: 'por_cobrar', etiqueta: 'Por cobrar', icono: 'hourglass', valor: p.porCobrar, ruta: '/ventas?vista=por_cobrar',
+      datos: [{ texto: x.pc_n ? n(x.pc_n, 'factura abierta', 'facturas abiertas') : 'Todo cobrado', tono: x.pc_n ? '' : 'ok' }, ...(x.cot_n ? [{ texto: `${n(x.cot_n, 'cotización', 'cotizaciones')} · ${rd(x.cot)}`, icono: 'file-pen-line' }] : [])] },
+    { clave: 'vencido', etiqueta: 'Vencido', icono: 'triangle-alert', valor: p.vencido, ruta: '/ventas?vista=por_cobrar',
+      datos: [{ texto: x.venc_n ? `${n(x.venc_n, 'factura', 'facturas')} pasó su fecha` : 'Nada vencido', tono: x.venc_n ? 'danger' : 'ok' }] }];
 }
 
 export async function leerVenta(q: Quien, id: number): Promise<DocVenta> {

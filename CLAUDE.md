@@ -74,6 +74,9 @@
 - **Base PostgreSQL** (decisión de Carlos, camino A): toda la base se migra a PostgreSQL ordenada según
   `docs/postgres/plan.md` (esquemas por área, `legacy_id`, `deleted_at`, auditoría única, `timestamptz`, PgBouncer).
   Hasta el corte, producción sigue en MySQL y el CRM PHP en uso.
+- **Revisión UI/UX clínica (Carlos, 25-nov-2026):** al terminar la migración y antes de Eco IA, según
+  `docs/plan-revision-uiux-clinica.md` (primero se le muestra a Carlos); después, la prueba de ataque con Strix
+  (`docs/pendientes-produccion.md` §5).
 - **Asistente IA (Eco):** al final de todo, según `docs/plan-asistente-ia.md` (incluye la Recepcionista IA por WhatsApp,
   `docs/plan-recepcionista-ia.md`, y el modo Jarvis: IA propia, local y autónoma, `docs/plan-eco-jarvis.md`).
 - **Communication Hub (último módulo):** después de terminar la migración y la IA central, según

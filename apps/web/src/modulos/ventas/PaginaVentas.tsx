@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ESTADO_VENTA, VISTAS_VENTAS, type VistaVentas } from '@ecovita/shared';
-import { Icono, Paginacion, PestanasGoo } from '@/kit';
+import { Icono, Paginacion, PestanasGoo, PulsoDinero } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -21,7 +21,6 @@ export default function PaginaVentas() {
   const k = api.claveLista(vista, sp.get('q') ?? '', page), { datos: d, error } = useConsulta(k, () => api.lista(k), { mantener: true, cadaMs: 60_000 });
   const urlSet = (c: Record<string, string | number | null>) => { const n = new URLSearchParams(sp); for (const [a, v] of Object.entries(c)) { if (!v || (a === 'vista' && v === 'facturas')) n.delete(a); else n.set(a, String(v)); } setSp(n, { replace: true }); };
   useEffect(() => { const t = window.setTimeout(() => { if (q !== (sp.get('q') ?? '')) urlSet({ q, p: null }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
-  const pu = d?.pulso;
   return (
     <div className="ck-page vt-page ck-apilado">
       <header className="ck-header">
@@ -32,11 +31,7 @@ export default function PaginaVentas() {
           <Link className="ck-btn ck-btn--ghost" to="/ventas/nueva?tipo=cotizacion"><Icono n="file-pen-line" /> Cotización</Link>
           <Link className="ck-btn ck-btn--primary" to="/ventas/nueva"><Icono n="plus" /> Nueva factura</Link></div>}
       </header>
-      <section className="ck-sec vt-pulso" aria-label="Este mes">
-        {([['trending-up', 'Facturado este mes', pu?.facturadoMes, pu ? `${pu.facturasMes} factura${pu.facturasMes === 1 ? '' : 's'}` : ''], ['circle-check', 'Cobrado este mes', pu?.cobradoMes, 'recibos vigentes'],
-          ['hourglass', 'Por cobrar', pu?.porCobrar, 'saldo de facturas emitidas'], ['triangle-alert', 'Vencido', pu?.vencido, 'pasó su fecha de pago']] as const).map(([ic, t, n, sub], i) => (
-          <div key={t} className={`ck-card vt-kpi${i === 3 && n ? ' is-mal' : ''}`}><span><Icono n={ic} /></span><small>{t}</small><b>{n === undefined ? '—' : api.dinero(n)}</b><em>{sub}</em></div>))}
-      </section>
+      <PulsoDinero celdas={d?.celdas} etiqueta="Ventas de este mes" />
       <section className="ck-sec"><div className="ck-search"><Icono n="search" /><input className="ck-input" value={q} placeholder="Buscar por cliente, número, NCF o RNC" aria-label="Buscar documentos" onChange={(e) => setQ(e.target.value)} /></div></section>
       <PestanasGoo etiqueta="Vistas de ventas" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })} pestanas={VISTAS_VENTAS.map(([v, t, ic]) => ({ valor: v, etiqueta: t, icono: ic, contador: d?.vistas[v] }))} />
       <section className="ck-card ck-lista" aria-busy={!d}>

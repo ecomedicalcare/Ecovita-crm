@@ -52,7 +52,7 @@ export async function probarCanal(q: Quien, i: Record<string, unknown>, p: Petic
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dest)) throw err('Indica un correo válido (o guarda el «Email administrador»).');
     const cif = (await cfgTexto('smtp_encryption', e.MAIL_ENCRYPTION)) || 'tls', puerto = await cfgNum('smtp_port', e.MAIL_PORT, 1, 65535);
     const t = nodemailer.createTransport({ host, port: puerto, secure: cif === 'ssl', requireTLS: cif === 'tls', ignoreTLS: cif === 'none',
-      auth: { user, pass: (await cfgTexto('smtp_password', e.MAIL_PASSWORD)) || e.MAIL_PASSWORD }, connectionTimeout: 12_000 });
+      auth: { user, pass: (await cfgTexto('smtp_password', e.MAIL_PASSWORD)) || e.MAIL_PASSWORD }, connectionTimeout: 12_000, greetingTimeout: 10_000, socketTimeout: 20_000 });
     try {
       await t.verify();
       const from = (await cfgTexto('smtp_from_email', user)) || user, nombre = (await cfgTexto('smtp_from_name', clinica)) || clinica;

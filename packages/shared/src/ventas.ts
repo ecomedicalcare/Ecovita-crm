@@ -39,7 +39,7 @@ export function calcularTotales(lineas: LineaVenta[]): { lineas: LineaCalc[]; to
 export interface DocVentaFila { id: number; tipo: TipoDocVenta; estado: EstadoDocVenta; numero: string; ncf: string; cliente_nombre: string; cliente_rnc: string;
   fecha: string; vence: string | null; total: number; pagado: number; saldo: number; moneda: string; items: number }
 export interface PaginaVentas { items: DocVentaFila[]; total: number; page: number; pages: number; vistas: Record<VistaVentas, number>;
-  pulso: { facturadoMes: number; cobradoMes: number; porCobrar: number; vencido: number; facturasMes: number } }
+  pulso: { facturadoMes: number; cobradoMes: number; porCobrar: number; vencido: number; facturasMes: number }; celdas: import('./pulso-fin.js').CeldaPulso[] }
 export interface CobroVenta { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; por: string; anulado: boolean }
 export interface DocVenta extends DocVentaFila {
   contacto_id: number | null; paciente_id: number | null; cliente_correo: string; cliente_telefono: string; ncf_tipo_id: number | null; ncf_tipo: string;

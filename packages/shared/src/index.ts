@@ -76,3 +76,4 @@ export * from './ventas.js';
 export * from './finanzas-ecf.js';
 export * from './tesoreria.js';
 export * from './gasto-express.js';
+export * from './pulso-fin.js';

@@ -148,7 +148,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
 
   return (
     <>
-      <div ref={bar} className={`ck-goo ${pegajosa ? 'ck-goo--sticky' : ''} ${className}`}>
+      <div ref={bar} className={`ck-goo ${pegajosa ? 'ck-goo--sticky' : ''}${pestanas.length <= 3 ? ' is-pocas' : ''} ${className}`}>
         <Filtro id={filtroId} />
         <nav
           ref={nav}

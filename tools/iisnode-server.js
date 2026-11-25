@@ -44,7 +44,15 @@ const port = process.env.PORT || 4000;
 app
   .prepare()
   .then(() => {
-    createServer((req, res) => handle(req, res)).listen(port, () => console.log(`[ecovita] escuchando en ${port}`));
+    // HTTPS obligatorio (auditoría 2026-11): con FORZAR_HTTPS=true en .env.production, todo lo que llegue por http se
+    // manda a https (iisnode pasa «x-iisnode-https» gracias a promoteServerVars del web.config). Apagado mientras el
+    // subdominio no tenga certificado, para no dejar el sitio sin acceso.
+    const forzar = process.env.FORZAR_HTTPS === 'true';
+    const esHttps = (req) => String(req.headers['x-iisnode-https'] ?? '').toLowerCase() === 'on' || req.headers['x-forwarded-proto'] === 'https';
+    createServer((req, res) => {
+      if (forzar && !esHttps(req) && req.headers.host) { res.writeHead(301, { Location: `https://${req.headers.host}${req.url}` }); return res.end(); }
+      return handle(req, res);
+    }).listen(port, () => console.log(`[ecovita] escuchando en ${port}`));
   })
   .catch((err) => {
     console.error('[ecovita] no pudo arrancar', err);

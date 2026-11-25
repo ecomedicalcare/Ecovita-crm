@@ -9,6 +9,7 @@ import { err, exigirCfg, limpio, s, type Quien } from './comun';
 import { ponerCfg, type FilaCfg } from './escribir';
 import { ESPECIAL_SERVICIOS, extraInv, extraPacs } from './servicios';
 import { extraHub } from './hub';
+import { ajustesPdf } from '../ventas/pdf';
 
 /**
  * Secciones de ajustes «sencillos» (ESQUEMAS_CFG): leer con sus valores por defecto y guardar validando como
@@ -50,6 +51,7 @@ export async function leerSeccion(q: Quien, tab: string): Promise<DatosSeccionCf
   if (tab === 'compras' || tab === 'contabilidad') Object.assign(extra, {
     cuentas: await sel(`SELECT id::int AS id, coalesce(codigo, '') || ' — ' || nombre AS lbl FROM contabilidad.cuentas WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' AND coalesce(permite_movimiento, true) ORDER BY codigo, nombre`),
     diarios: await sel(`SELECT id::int AS id, coalesce(codigo, '') || ' — ' || nombre AS lbl FROM contabilidad.diarios WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' ORDER BY nombre`) });
+  if (tab === 'facturacion') extra.pdf = await ajustesPdf();
   if (tab === 'perfil_tributario') Object.assign(extra, { rnc: await cfgTexto('clinic_rnc', ''), razon: (await cfgTexto('clinic_name', '')) || (await cfgTexto('clinic_nombre_com', '')) });
   const ultimo = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
       coalesce((SELECT coalesce(nullif(x.nombre, ''), x.usuario) FROM seguridad.usuarios x WHERE x.id = a.usuario_id), '') AS por

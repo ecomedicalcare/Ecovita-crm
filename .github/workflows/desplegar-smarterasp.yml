@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write   # solo para crear la etiqueta «publicado-…» de cada despliegue (volver atrás en un clic)
 
 jobs:
   desplegar:
@@ -81,3 +81,9 @@ jobs:
           curl -sS $TLS --netrc-file <(printf 'machine %s login %s password %s\n' "$FTP_SERVER" "$FTP_USERNAME" "$FTP_PASSWORD") \
             -T deploy/reinicio.txt "ftp://${FTP_SERVER}${DIR}reinicio.txt"
           echo "Marca subida: $(cat deploy/reinicio.txt)"
+
+      - name: Etiquetar la versión publicada (para volver atrás)
+        if: steps.secretos.outputs.listo == 'true' && success()
+        run: |
+          ETIQ="publicado-$(TZ=America/Santo_Domingo date +%Y%m%d-%H%M)"
+          git tag "$ETIQ" "$GITHUB_SHA" && git push origin "$ETIQ" || echo "No se pudo crear la etiqueta (no afecta el despliegue)."

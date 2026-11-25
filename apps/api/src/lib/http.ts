@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import type { ApiError } from '@ecovita/shared';
+import { avisarError } from './alerta';
 
 export class HttpError extends Error {
   constructor(
@@ -17,7 +18,7 @@ export function json<T>(datos: T, init?: ResponseInit) {
 }
 
 /** Convierte cualquier error en una respuesta JSON sin filtrar detalles internos. */
-export function responderError(e: unknown) {
+export function responderError(e: unknown, donde = 'API') {
   if (e instanceof HttpError) {
     return NextResponse.json<ApiError>({ error: e.message, codigo: e.codigo }, { status: e.status });
   }
@@ -28,6 +29,7 @@ export function responderError(e: unknown) {
     );
   }
   console.error('[api] error no controlado', resumenError(e));
+  avisarError(donde, resumenError(e));
   return NextResponse.json<ApiError>({ error: 'Error interno del servidor' }, { status: 500 });
 }
 

@@ -1,4 +1,5 @@
 import { Pool, types, type PoolClient, type QueryResultRow } from 'pg';
+import { readFileSync } from 'node:fs';
 import { env } from './env';
 
 /**
@@ -22,8 +23,9 @@ export function pg(): Pool {
     const e = env();
     const pool = new Pool({
       host: e.PGHOST, port: e.PGPORT, database: e.PGDATABASE, user: e.PGUSER, password: e.PGPASSWORD,
-      ssl: e.PGSSL ? { rejectUnauthorized: false } : undefined,
-      max: 4, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 10_000, application_name: 'ecognia',
+      // Con PGSSL_CA se comprueba el certificado del servidor (evita que alguien en medio se haga pasar por la base)
+      ssl: e.PGSSL ? (e.PGSSL_CA ? { ca: readFileSync(e.PGSSL_CA, 'utf8'), rejectUnauthorized: true } : { rejectUnauthorized: false }) : undefined,
+      max: e.PG_POOL_MAX, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 10_000, query_timeout: e.PG_QUERY_TIMEOUT_MS, application_name: 'ecognia',
     });
     // Hora de Santo Domingo para now()::date, to_char… (sin horario de verano, igual que el CRM)
     pool.on('connect', (c) => {

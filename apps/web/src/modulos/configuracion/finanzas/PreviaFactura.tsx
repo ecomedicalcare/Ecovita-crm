@@ -1,0 +1,57 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { calcularTotales, type DocVenta, type PdfVenta } from '@ecovita/shared';
+import { Alternar, Icono } from '@/kit';
+import { PAPEL } from '../../docmed/pdf/cuerpo';
+import { documentoFactura } from '../../ventas/pdf/hoja';
+
+/**
+ * Configuraciones › Facturación: elegir el papel como en el CRM (hojas a escala: Carta, Media carta, A5) y «Así se ve»:
+ * la hoja real de la factura (o cotización) con datos de ejemplo y lo que se está editando, antes de guardar. Usa el mismo
+ * `documentoFactura` del PDF, así que lo que se ve es lo que se imprime. Las hojas guardan su tamaño relativo.
+ */
+export type Formato = PdfVenta['cfg']['formato'];
+export const PAPELES: [Formato, string, string][] = [['carta', 'Carta', '8½ × 11 in'], ['media', 'Media carta', '5½ × 8½ in'], ['a5', 'A5', '148 × 210 mm']];
+const PX = 3.7795, BORDE = 36;
+
+export function Papeles({ valor, onCambiar }: { valor: string; onCambiar: (v: Formato) => void }) {
+  return (
+    <div className="cfg-fact-papeles" role="radiogroup" aria-label="Papel">
+      {PAPELES.map(([v, t, d]) => { const [[an, al]] = PAPEL[v]; return (
+        <button key={v} type="button" role="radio" aria-checked={valor === v} className={`cfg-fact-papel${valor === v ? ' is-on' : ''}`} onClick={() => onCambiar(v)}>
+          <span className="cfg-fact-papel__hoja" style={{ width: `${an / 5.4}px`, height: `${al / 5.4}px` }}><i /><i /><i /></span>
+          <b>{t}</b><small>{d}</small>
+        </button>); })}
+    </div>
+  );
+}
+
+function ejemplo(tipo: 'factura' | 'cotizacion'): DocVenta {
+  const { lineas, totales } = calcularTotales([
+    { item_id: null, descripcion: 'Consulta de medicina general', cantidad: 1, precio: 2500, descuento_pct: 0, impuesto_id: null, impuesto_tasa: 0 },
+    { item_id: null, descripcion: 'Sonografía abdominal completa', cantidad: 1, precio: 3500, descuento_pct: 10, impuesto_id: null, impuesto_tasa: 0 },
+    { item_id: null, descripcion: 'Certificado médico', cantidad: 2, precio: 800, descuento_pct: 0, impuesto_id: null, impuesto_tasa: 18 }]);
+  const hoy = new Date().toISOString().slice(0, 10), cot = tipo === 'cotizacion', y = hoy.slice(0, 4);
+  return { id: 0, tipo, estado: 'emitida', numero: cot ? `COT-${y}-000045` : `FAC-${y}-000123`, ncf: cot ? '' : 'B0100000123', cliente_nombre: 'Empresa Ejemplo, S.R.L.', cliente_rnc: '1-01-12345-6',
+    fecha: hoy, vence: hoy, total: totales.total, pagado: 0, saldo: totales.total, moneda: 'DOP', items: lineas.length, contacto_id: null, paciente_id: null, cliente_correo: 'cuentas@ejemplo.do',
+    cliente_telefono: '809-555-0100', ncf_tipo_id: null, ncf_tipo: cot ? '' : 'Crédito fiscal', notas: 'Pago por transferencia a la cuenta de la clínica.', lineas, totales, cobros: [], envios: [],
+    token: '0'.repeat(32), emitida_en: null, por: '', motivo_anulacion: '', documento_origen: '' };
+}
+
+export function PreviaFactura({ base, cfg }: { base: Pick<PdfVenta, 'centro' | 'cfg'> | undefined; cfg: Partial<PdfVenta['cfg']> }) {
+  const [tipo, setTipo] = useState<'factura' | 'cotizacion'>('factura'), caja = useRef<HTMLDivElement>(null), [ancho, setAncho] = useState(0);
+  useEffect(() => { const el = caja.current; if (!el) return; const ro = new ResizeObserver(([x]) => setAncho(x!.contentRect.width)); ro.observe(el); return () => ro.disconnect(); }, []);
+  const p: Pick<PdfVenta, 'centro' | 'cfg'> | undefined = base && { ...base, cfg: { ...base.cfg, ...cfg } };
+  const html = useMemo(() => (p ? documentoFactura({ ...p, doc: ejemplo(tipo), token: '0'.repeat(32), codigo_seguridad: '', fecha_firma: null }, true)
+    .replace(/<div class="bar">[\s\S]*?<\/div>/, '').replace('<body>', '<body style="overflow:hidden">') : ''), [JSON.stringify(p), tipo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const f = (p?.cfg.formato ?? 'carta') as Formato, [[an, al]] = PAPEL[f], [[anC]] = PAPEL.carta;
+  const w = Math.round(an * PX) + BORDE, h = Math.round(al * PX) + BORDE, esc = ancho ? Math.min(1, ancho / (Math.round(anC * PX) + BORDE)) : 0;
+  return (
+    <aside className="cfg-fact-previa" aria-label="Vista previa de la factura">
+      <div className="cfg-fact-previa__t"><span className="cfg-prev__t"><Icono n="eye" /> Así se ve <small>· datos de ejemplo, {PAPELES.find(([k]) => k === f)?.[1]}</small></span>
+        <Alternar etiqueta="Documento" valor={tipo} onCambiar={(v) => setTipo(v as 'factura' | 'cotizacion')} opciones={[{ valor: 'factura', etiqueta: 'Factura' }, { valor: 'cotizacion', etiqueta: 'Cotización' }]} /></div>
+      <div ref={caja} className="cfg-fact-previa__caja" style={{ height: esc ? h * esc : 320 }}>
+        {html && esc > 0 && <iframe title="Vista previa de la factura" sandbox="" srcDoc={html} className="cfg-fact-previa__hoja" style={{ width: w, height: h, transform: `translateX(-50%) scale(${esc})` }} />}
+      </div>
+    </aside>
+  );
+}

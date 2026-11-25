@@ -47,3 +47,19 @@
 .cfg-padron span { font-size: .74rem; color: var(--ck-muted); } .cfg-padron .is-danger { color: #dc2626; }
 @media (max-width: 560px) { .cfg-padron { grid-template-columns: minmax(0, 1fr); } }
 .cfg-aviso-ctb { display: flex; gap: .5rem; align-items: center; padding: .8rem 1rem; margin: 0; flex-wrap: wrap; } .cfg-aviso-ctb a { color: var(--ck-acc); font-weight: 700; }
+/* Facturación: PDF + «Así se ve» lado a lado (fin-8 · pedido de Carlos); papeles como el CRM (hojas a escala) */
+.cfg-fact-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem); gap: 1rem; align-items: start; }
+.cfg-fact-papeles { display: flex; flex-wrap: wrap; gap: .6rem; }
+.cfg-fact-papel { display: grid; justify-items: center; align-content: end; gap: .2rem; min-width: 6.6rem; padding: .7rem .8rem .6rem; border: 1px solid var(--ck-line);
+  border-radius: 1rem; background: var(--ck-card); color: inherit; font: inherit; cursor: pointer; transition: border-color .2s var(--ck-ease), box-shadow .2s var(--ck-ease); }
+.cfg-fact-papel b { font-size: .82rem; } .cfg-fact-papel small { font-size: .68rem; color: var(--ck-muted); }
+.cfg-fact-papel__hoja { display: grid; align-content: start; gap: 4px; padding: 6px; margin-bottom: .3rem; border-radius: 3px; background: #fff; border: 1px solid #cbd5e1; box-shadow: 0 4px 10px -6px rgba(15,23,42,.4); }
+.cfg-fact-papel__hoja i { display: block; height: 3px; border-radius: 2px; background: #cbd5e1; } .cfg-fact-papel__hoja i:first-child { width: 60%; background: var(--ck-acc); }
+.cfg-fact-papel.is-on { border-color: var(--ck-acc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ck-acc) 25%, transparent); }
+@media (hover: hover) { .cfg-fact-papel:hover { border-color: var(--ck-acc); } }
+.cfg-fact-papel:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.cfg-fact-previa { position: sticky; top: calc(var(--ck-top, 4.5rem) + .5rem); display: grid; gap: .6rem; min-width: 0; }
+.cfg-fact-previa__t { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+.cfg-fact-previa__caja { position: relative; overflow: hidden; border-radius: 1rem; background: color-mix(in srgb, var(--ck-line) 40%, transparent); transition: height .3s var(--ck-ease); }
+.cfg-fact-previa__hoja { position: absolute; left: 50%; top: 0; border: 0; transform-origin: top center; background: transparent; pointer-events: none; }
+@media (max-width: 1100px) { .cfg-fact-dos { grid-template-columns: minmax(0, 1fr); } .cfg-fact-previa { position: static; } }

@@ -1,8 +1,9 @@
-import type { CxP, MovsTes, OpcionCta, PaginaGastos, PaginaTes, TipoCuentaTes, VistaGastos } from '@ecovita/shared';
+import type { CeldaPulso, CxP, MovsTes, OpcionCta, PaginaGastos, PaginaTes, TipoCuentaTes, VistaGastos } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
 /** Llamadas de Tesorería (fin-7a). */
+export const pulso = () => api<CeldaPulso[]>('/api/tesoreria/pulso', { cache: 'no-store' });
 export const CLAVE = '/api/tesoreria/pagina';
 export const pagina = () => api<PaginaTes>(CLAVE, { cache: 'no-store' });
 export const claveMovs = (t: TipoCuentaTes, id: number, p: number) => `/api/tesoreria/movimientos?tipo=${t}&id=${id}${p > 1 ? `&p=${p}` : ''}`;

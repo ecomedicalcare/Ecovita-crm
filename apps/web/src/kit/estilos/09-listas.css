@@ -76,5 +76,9 @@
 /* Pestañas: el texto centrado en cada pestaña y las pestañas repartidas a lo ancho, como la Agenda (Día · Semana · Mes…).
    Si no caben, cada una conserva su ancho y aparecen las flechas (useScrollHint). */
 .ck-goo__tab { flex: 1 1 0; justify-content: center; }
+/* Con 2 o 3 pestañas la barra se ajusta a su contenido (no ocupa todo el ancho): se ve más liviana; texto centrado igual */
+.ck-goo.is-pocas { width: fit-content; max-width: 100%; }
+.ck-goo.is-pocas .ck-goo__tab { flex: 1 0 auto; min-width: 8.5rem; }
+@media (max-width: 560px) { .ck-goo.is-pocas { width: auto; } .ck-goo.is-pocas .ck-goo__tab { min-width: 0; } }
 /* El punto de aviso va pegado al texto de la pestaña (no a su borde), ahora que la pestaña reparte el ancho */
 .ck-goo__tab .ck-goo__dot { position: relative; top: -.5rem; right: auto; margin-left: -.35rem; flex-shrink: 0; }

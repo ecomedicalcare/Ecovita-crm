@@ -2,6 +2,7 @@ import { tienePermiso, type AccessClaims, type PermisoPedido } from '@ecovita/sh
 import { HttpError, responderError } from '../http';
 import { estadoSesion } from './estado';
 import { verificarAccess } from './jwt';
+import { anotarLenta } from '../alerta';
 
 export interface Contexto {
   usuarioId: number;
@@ -20,6 +21,7 @@ type Handler<P> = (req: Request, ctx: Contexto, params: P) => Promise<Response>;
  */
 export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null, handler: Handler<P>, opciones: { conPasosPendientes?: boolean | '2fa' } = {}) {
   return async (req: Request, segmento: { params: Promise<P> }) => {
+    const t0 = Date.now(), ruta = new URL(req.url).pathname;
     try {
       const auth = req.headers.get('authorization') ?? '';
       const [tipo, token] = auth.split(' ');
@@ -44,7 +46,9 @@ export function conAuth<P = Record<string, never>>(permiso: PermisoPedido | null
       }
       return await handler(req, { usuarioId: Number(claims.sub), claims }, await segmento.params);
     } catch (e) {
-      return responderError(e);
+      return responderError(e, `${req.method} ${ruta}`);
+    } finally {
+      anotarLenta(req.method, ruta, Date.now() - t0);
     }
   };
 }

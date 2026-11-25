@@ -1,6 +1,8 @@
-import { Alternar, Icono, Interruptor } from '@/kit';
+import type { PdfVenta } from '@ecovita/shared';
+import { Icono, Interruptor } from '@/kit';
 import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
+import { Papeles, PreviaFactura } from './PreviaFactura';
 import './finanzas.css';
 
 /**
@@ -15,10 +17,9 @@ export function Facturacion() {
     {filas > 1 ? <textarea className="ck-textarea" rows={filas} value={s.b<string>(k)} onChange={(e) => s.poner(k, e.target.value)} /> : <input className="ck-input" value={s.b<string>(k)} onChange={(e) => s.poner(k, e.target.value)} />}</label>;
   return (
     <MarcoSeccion s={s} titulo="Facturación">{() => <>
-      <Tarjeta id="cfgFactPdf" icono="file-text" tinte="blue" titulo="PDF de la factura" desc="Mismo estilo de la receta y la orden médica, para facturas y cotizaciones">
+      <div className="cfg-fact-dos"><Tarjeta id="cfgFactPdf" icono="file-text" tinte="blue" titulo="PDF de la factura" desc="Mismo estilo de la receta y la orden médica, para facturas y cotizaciones">
         <div className="cfg-hub-grid">
-          <div className="ck-field"><span className="ck-lbl">Papel</span><Alternar etiqueta="Papel" valor={s.b<string>('fact_pdf_formato')} onCambiar={(v) => s.poner('fact_pdf_formato', v)}
-            opciones={[{ valor: 'carta', etiqueta: 'Carta' }, { valor: 'media', etiqueta: 'Media carta' }, { valor: 'a5', etiqueta: 'A5' }]} /></div>
+          <div className="ck-field cfg-full"><span className="ck-lbl">Papel</span><Papeles valor={s.b<string>('fact_pdf_formato')} onCambiar={(v) => s.poner('fact_pdf_formato', v)} /></div>
           <label className="ck-field"><span className="ck-lbl">Validez de las cotizaciones</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={1} max={120} value={s.b<number>('cot_validez_dias')}
             onChange={(e) => s.poner('cot_validez_dias', Math.max(1, Math.min(120, Number(e.target.value) || 15)))} /><em>días</em></span></label>
           <Interruptor etiqueta="Marca de agua con el logo" checked={s.b<boolean>('fact_pdf_marca_agua')} onChange={(e) => s.poner('fact_pdf_marca_agua', e.target.checked)} />
@@ -27,6 +28,8 @@ export function Facturacion() {
           {txt('fact_pdf_terminos', 'Términos y condiciones (debajo de las notas)', 3)}
         </div>
       </Tarjeta>
+      <PreviaFactura base={(s.d?.extra as { pdf?: Pick<PdfVenta, 'centro' | 'cfg'> } | undefined)?.pdf} cfg={{ formato: s.b<PdfVenta['cfg']['formato']>('fact_pdf_formato'),
+        marca_agua: s.b<boolean>('fact_pdf_marca_agua'), sello: s.b<boolean>('fact_pdf_sello'), pie: s.b<string>('fact_pdf_pie'), terminos: s.b<string>('fact_pdf_terminos') }} /></div>
       <Tarjeta id="cfgFactEnvio" icono="send" tinte="violet" titulo="Mensajes al enviarla" desc={<>Correo (con el PDF adjunto) y WhatsApp. Variables: <code>{VARS}</code></>}>
         <div className="cfg-hub-grid">{txt('fact_envio_asunto', 'Asunto del correo')}{txt('fact_envio_cuerpo', 'Cuerpo del correo', 7)}{txt('fact_envio_wa', 'Mensaje de WhatsApp', 4)}</div>
       </Tarjeta>

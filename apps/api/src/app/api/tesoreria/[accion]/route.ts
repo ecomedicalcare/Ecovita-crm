@@ -9,6 +9,7 @@ import { cerrarConciliacion, crearConciliacion, listarConciliaciones, previaExtr
 import { accionLinea, reEmparejar } from '@/modulos/tesoreria/conciliacionLineas';
 import { borrarTasa, guardarTasa, tasasHoy } from '@/modulos/tesoreria/tasas';
 import { contabilizarMov, movimientos, registrarMov, transferir } from '@/modulos/tesoreria/movimientos';
+import { pulsoTes } from '@/modulos/tesoreria/pulso';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -22,7 +23,7 @@ export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accio
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
   const r: Record<string, () => Promise<unknown>> = { pagina: () => paginaTes(q), movimientos: () => movimientos(q, sp), catalogo: () => catalogoTes(q), gastos: () => listarGastos(q, sp), cxp: () => cuentasPorPagar(q, sp.get('corte')), cxc: () => cuentasPorCobrar(q, sp.get('corte')),
     conciliaciones: () => listarConciliaciones(q, Number(sp.get('banco')) || 0), conciliacion: () => verConciliacion(q, Number(sp.get('id')) || 0),
-    conc_contable: () => conciliacionContable(q, sp.get('hasta')), tasas: () => tasasHoy(q) };
+    conc_contable: () => conciliacionContable(q, sp.get('hasta')), tasas: () => tasasHoy(q), pulso: () => pulsoTes(q) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
