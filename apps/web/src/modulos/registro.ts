@@ -61,7 +61,6 @@ export function precargarModulos() {
   if (ric) ric(bajar);
   else window.setTimeout(bajar, 200);
 }
-
 export const MODULOS: Modulo[] = [
   { clave: 'dashboard', ruta: '/', Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio') },
   ...[{ k: 'configuracion', ruta: '/configuracion', P: cargar(() => import('./configuracion/PaginaCentro'), 'default') }, ...[...AREAS_CFG, AREA_HUB].map((a) => ({ k: a.k, ruta: `/configuracion/${a.clave}`, P: cargar(() => import('./configuracion/PaginaArea'), 'default') }))].map(({ k, ruta, P }) => ({ clave: k, ruta, permiso: 'puede_ver_configuracion' as const, Pagina: P })),
@@ -71,6 +70,7 @@ export const MODULOS: Modulo[] = [
   ...([['/ventas', 'puede_ver_facturas', 'lista'], ['/ventas/caja', 'puede_ver_facturas', 'caja'], ['/ventas/nueva', 'puede_crear_facturas', ''], ['/ventas/:id', 'puede_ver_facturas', '']] as const).map(([ruta, permiso, m]) => ({ clave: 'facturacion', ruta, permiso, Pagina: m === 'lista' ? cargar(() => import('./ventas/PaginaVentas'), 'default') : m === 'caja' ? cargar(() => import('./ventas/caja/PaginaCaja'), 'default') : cargar(() => import('./ventas/doc/PaginaDoc'), 'default') })),
   { clave: 'contactos', ruta: '/contactos', permiso: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/PaginaContactos'), 'default') },
   ...([['/tesoreria', 'l'], ['/tesoreria/:tipo/:id', 'c']] as const).map(([ruta, m]) => ({ clave: 'tesoreria', ruta, permiso: 'puede_ver_contabilidad' as const, Pagina: m === 'l' ? cargar(() => import('./tesoreria/PaginaTesoreria'), 'default') : cargar(() => import('./tesoreria/PaginaCuenta'), 'default') })),
+  { clave: 'gasto_express', ruta: '/gasto-express', permiso: 'puede_usar_gasto_express', Pagina: cargar(() => import('./gastoexpress/PaginaGastoExpress'), 'default') },
   { clave: 'inventario', ruta: '/inventario', permiso: 'puede_ver_inventario', Pagina: cargar(() => import('./inventario/PaginaInventario'), 'default') },
   { clave: 'empresas', ruta: '/empresas', permiso: 'puede_ver_empresas', datos: () => precargar(emp.claveLista(FILTROS_EMP0), () => emp.listar(FILTROS_EMP0)),
     Pagina: cargar(() => import('./empresas/PaginaEmpresas'), 'PaginaEmpresas') },

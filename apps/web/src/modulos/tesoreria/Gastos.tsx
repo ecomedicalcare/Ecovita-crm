@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { ModalGasto } from './ModalGasto';
+import { verComprobante } from '../gastoexpress/api';
 
 /**
  * Tesorería › Gastos (fin-7b) = Gastos de la Contabilidad del CRM: pulso (por pagar, vencido, pagado del mes), vistas,
@@ -50,6 +51,7 @@ export function Gastos() {
               <div className="ck-fila__t"><span className="ck-fila__lbl">Total</span><b className="vt-num">{api.dinero(g.total)}</b>{g.itbis > 0 && <small>ITBIS {api.dinero(g.itbis)}</small>}</div>
               <div className="ck-fila__t"><span className="ck-fila__lbl">Estado</span><span className={`ck-tag ck-tag--${tono}`}>{et}</span>{g.estado === 'pagado' && <small>{g.origen_nombre}{g.asiento ? ` · ${g.asiento}` : ''}</small>}</div>
               <div className="ck-fila__acts">{vista === 'papelera' ? editar && <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={() => void accion(g, 'restaurar')}>Restaurar</Boton> : <>
+                {g.foto && <BotonIcono icono="image" etiqueta="Ver comprobante" onClick={() => void verComprobante(g.id).catch((e: Error) => toast('warn', e.message))} />}
                 {editar && <BotonIcono icono="pencil" etiqueta="Editar o pagar" onClick={() => setForm(g)} />}
                 {editar && g.estado !== 'anulado' && <BotonIcono icono="ban" etiqueta="Anular" onClick={() => void accion(g, 'anular')} />}
                 {editar && <BotonIcono icono="trash-2" tono="danger" etiqueta="Enviar a la papelera" onClick={() => void accion(g, 'eliminar')} />}</>}</div>

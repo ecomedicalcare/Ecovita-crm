@@ -30,7 +30,8 @@ const FILA = `g.id::int AS id, coalesce(nullif(g.numero, ''), 'G-' || lpad(coale
     WHEN 'banco' THEN (SELECT nombre_banco || ' · ' || right(numero_cuenta, 4) FROM contabilidad.bancos WHERE id = g.pago_origen_id) END, '') AS origen_nombre,
   g.tipo_pago_id::int AS tipo_pago_id, coalesce(g.descripcion, '') AS descripcion, coalesce((SELECT a.numero FROM contabilidad.asientos a WHERE a.id = g.asiento_id), '') AS asiento,
   (g.estado = 'pendiente' AND coalesce(g.fecha_vencimiento, g.fecha) < ${HOY}) AS vencido,
-  CASE WHEN g.estado = 'pendiente' THEN (${HOY} - coalesce(g.fecha_vencimiento, g.fecha))::int END AS dias`;
+  CASE WHEN g.estado = 'pendiente' THEN (${HOY} - coalesce(g.fecha_vencimiento, g.fecha))::int END AS dias,
+  coalesce(nullif(g.comprobante, ''), g.comprobante_path) IS NOT NULL AS foto`;
 
 export async function listarGastos(q: Quien, sp: URLSearchParams): Promise<PaginaGastos> {
   exigir(q, 'puede_ver_contabilidad', 'No tienes permiso para ver los gastos.');
