@@ -227,7 +227,16 @@ de proveedor; su «exportar 606» sacaba las facturas de VENTA (eso es el 607): 
 - [x] Tesorería › Por pagar suma los saldos de las facturas de compra.
 - [x] **Configuraciones › Finanzas › Compras**: cuentas de Proveedores, ITBIS e ISR retenidos, diario, ITBIS al costo por
       defecto (clínica exenta), tipo de bienes, días de crédito y prefijo.
-- [ ] fin-7c2: CxC y estado de cuenta por contacto (clientes y proveedores).
+
+### fin-7c2 · Por cobrar y estado de cuenta — hecha
+- [x] **Tesorería › Por cobrar**: saldos de las facturas de venta emitidas por antigüedad (por vencer, 0–30, 31–60, 61–90,
+      +90) y por cliente; Por pagar y Por cobrar comparten la misma pieza y cada fila abre el estado de cuenta del contacto
+      (los gastos se enlazan al proveedor por RNC o nombre).
+- [x] **Estado de cuenta** (`/contactos/:id/estado`, botón en Contactos): entre dos fechas (este año, 90 días, todo o a
+      mano), saldo inicial, cargos, abonos, saldo al corte, vencido y antigüedad; por cobrar (facturas y cobros) y por pagar
+      (compras, pagos y gastos) con saldo corrido; cada movimiento abre su documento. Imprimir (hoja limpia) y CSV (bitácora).
+      Permisos: «Ver facturas» o «Ver contabilidad»; lo de proveedores solo con «Ver contabilidad».
+- [ ] Notas de crédito de venta en el estado de cuenta, cuando Ventas las emita.
 - [ ] fin-7d: conciliación bancaria (importar extracto) y tasas de cambio.
 
 ## Corregido / mejorado

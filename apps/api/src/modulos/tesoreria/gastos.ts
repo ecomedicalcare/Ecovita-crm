@@ -1,4 +1,4 @@
-import { ncfGastoValido, type CxP, type Gasto, type PaginaGastos, type VistaGastos } from '@ecovita/shared';
+import { ncfGastoValido, type Gasto, type PaginaGastos, type VistaGastos } from '@ecovita/shared';
 import { ej, num, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { periodoDe } from '../agenda/contab';
@@ -109,23 +109,4 @@ export async function accionGasto(q: Quien, i: Record<string, unknown>, p: Petic
   const msg = a === 'anular' ? 'Gasto anulado.' : a === 'eliminar' ? 'Gasto enviado a la papelera.' : 'Gasto restaurado.';
   await registrarLog(q.uid, `${a}_gasto`, 'tesoreria', `${msg} #${id}${r ? ` · ${r}` : ''}`, p, { referencia: id });
   return { mensaje: `${msg}${r ? ` ${r}` : ''}` };
-}
-
-/** Cuentas por pagar (reporte_cxp del CRM): gastos pendientes y saldos de facturas de compra (fin-7c1) por antigüedad desde el vencimiento (o la fecha). */
-export async function cuentasPorPagar(q: Quien, corte0: string | null): Promise<CxP> {
-  exigir(q, 'puede_ver_contabilidad', 'No tienes permiso.');
-  const corte = /^\d{4}-\d{2}-\d{2}$/.test(corte0 ?? '') ? corte0! : new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
-  const f = await sel<{ proveedor: string; total: number; dias: number }>(`SELECT coalesce(nullif(btrim(g.proveedor), ''), '(Sin proveedor)') AS proveedor, g.total::float AS total,
-      (:corte::date - coalesce(g.fecha_vencimiento, g.fecha))::int AS dias FROM contabilidad.gastos g
-    WHERE g.deleted_at IS NULL AND coalesce(g.estatus, 'activo') = 'activo' AND g.estado = 'pendiente' AND g.fecha <= :corte::date
-    UNION ALL SELECT f.proveedor, (f.a_pagar - f.pagado)::float, (:corte::date - coalesce(f.vence, f.fecha))::int FROM compras.facturas f
-    WHERE f.deleted_at IS NULL AND f.estado IN ('pendiente', 'parcial') AND f.fecha <= :corte::date LIMIT 5000`, { corte });
-  const tramos: CxP['tramos'] = { por_vencer: 0, d0_30: 0, d31_60: 0, d61_90: 0, d90: 0 }, prov = new Map<string, CxP['proveedores'][number]>();
-  for (const x of f) {
-    const k = x.dias < 0 ? 'por_vencer' : x.dias <= 30 ? 'd0_30' : x.dias <= 60 ? 'd31_60' : x.dias <= 90 ? 'd61_90' : 'd90';
-    tramos[k] = r2(tramos[k] + x.total);
-    const pr = prov.get(x.proveedor) ?? { proveedor: x.proveedor, n: 0, total: 0, por_vencer: 0, d0_30: 0, d31_60: 0, d61_90: 0, d90: 0 };
-    pr.n++; pr.total = r2(pr.total + x.total); pr[k] = r2(pr[k] + x.total); prov.set(x.proveedor, pr);
-  }
-  return { corte, total: r2(Object.values(tramos).reduce((a, b) => a + b, 0)), tramos, proveedores: [...prov.values()].sort((a, b) => b.total - a.total) };
 }

@@ -49,7 +49,6 @@ const cargar = <T extends Record<string, ComponentType>>(importar: () => Promise
     return createElement(lista ?? Perezosa);
   };
 };
-
 let precargado = false;
 /** Descarga todas las pantallas registradas (una vez por sesión del navegador). */
 export function precargarModulos() {
@@ -68,6 +67,7 @@ export const MODULOS: Modulo[] = [
   ...([['/item/nuevo', 'puede_crear_items'], ['/item/:id/editar', 'puede_editar_items']] as const).map(([ruta, permiso]) => ({ clave: 'item', ruta, permiso, Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') })),
   ...([['/ventas', 'puede_ver_facturas', 'lista'], ['/ventas/caja', 'puede_ver_facturas', 'caja'], ['/ventas/nueva', 'puede_crear_facturas', ''], ['/ventas/:id', 'puede_ver_facturas', '']] as const).map(([ruta, permiso, m]) => ({ clave: 'facturacion', ruta, permiso, Pagina: m === 'lista' ? cargar(() => import('./ventas/PaginaVentas'), 'default') : m === 'caja' ? cargar(() => import('./ventas/caja/PaginaCaja'), 'default') : cargar(() => import('./ventas/doc/PaginaDoc'), 'default') })),
   { clave: 'contactos', ruta: '/contactos', permiso: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/PaginaContactos'), 'default') },
+  { clave: 'contactos', ruta: '/contactos/:id/estado', permiso: ['puede_ver_facturas', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/EstadoCuenta'), 'default') },
   ...([['/tesoreria', 'l'], ['/tesoreria/:tipo/:id', 'c']] as const).map(([ruta, m]) => ({ clave: 'tesoreria', ruta, permiso: 'puede_ver_contabilidad' as const, Pagina: m === 'l' ? cargar(() => import('./tesoreria/PaginaTesoreria'), 'default') : cargar(() => import('./tesoreria/PaginaCuenta'), 'default') })),
   { clave: 'gasto_express', ruta: '/gasto-express', permiso: 'puede_usar_gasto_express', Pagina: cargar(() => import('./gastoexpress/PaginaGastoExpress'), 'default') },
   { clave: 'compras', ruta: '/compras', permiso: 'puede_ver_contabilidad', Pagina: cargar(() => import('./compras/PaginaCompras'), 'default') },
