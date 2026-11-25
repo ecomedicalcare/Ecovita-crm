@@ -22,3 +22,12 @@ export const cxp = () => api<CxP>('/api/tesoreria/cxp', { cache: 'no-store' });
 export const cxc = () => api<CxP>('/api/tesoreria/cxc', { cache: 'no-store' });
 export const guardarGasto = (f: Record<string, unknown>) => post('gasto', f);
 export const accionGasto = (id: number, a: string) => post('gasto_accion', { id, accion: a });
+// fin-7d1: conciliación
+export const concContable = (hasta: string) => api<{ hasta: string; items: import('@ecovita/shared').ConcContable[] }>(`/api/tesoreria/conc_contable?hasta=${hasta}`, { cache: 'no-store' });
+export const conciliaciones = (banco: number) => api<{ items: import('@ecovita/shared').Conciliacion[] }>(`/api/tesoreria/conciliaciones?banco=${banco}`, { cache: 'no-store' });
+export const conciliacion = (id: number) => api<import('@ecovita/shared').DetalleConciliacion>(`/api/tesoreria/conciliacion?id=${id}`, { cache: 'no-store' });
+export const previa = (texto: string, mapa?: Record<string, number>) => api<import('@ecovita/shared').Previa>('/api/tesoreria/extracto_previa', { method: 'POST', body: JSON.stringify({ texto, mapa }) });
+export const conciliar = (f: Record<string, unknown>) => post('conciliar', f);
+export const concAccion = (id: number, accion: 'cerrar' | 'reabrir' | 'eliminar') => post('conciliacion_accion', { id, accion });
+export const concLinea = (f: Record<string, unknown>) => post('conciliacion_linea', f);
+export const concAuto = (id: number) => post('conciliacion_auto', { id });

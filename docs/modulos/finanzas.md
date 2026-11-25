@@ -237,7 +237,19 @@ de proveedor; su «exportar 606» sacaba las facturas de VENTA (eso es el 607): 
       (compras, pagos y gastos) con saldo corrido; cada movimiento abre su documento. Imprimir (hoja limpia) y CSV (bitácora).
       Permisos: «Ver facturas» o «Ver contabilidad»; lo de proveedores solo con «Ver contabilidad».
 - [ ] Notas de crédito de venta en el estado de cuenta, cuando Ventas las emita.
-- [ ] fin-7d: conciliación bancaria (importar extracto) y tasas de cambio.
+### fin-7d1 · Conciliación — hecha
+Tesorería › **Conciliación** (pestaña nueva, migración 049):
+- [x] **Con el banco**: importar el extracto (CSV de la banca o texto pegado; separador y columnas fecha, descripción,
+      referencia, monto o débito/crédito detectados solos, o elegidos a mano; montos «1,500.00», «(150.00)», «1.500,00-»),
+      con fecha de corte y saldo final del banco. Empareja solo por monto igual y fecha a ±5 días (prefiere la misma
+      referencia). Pantalla de trabajo: cuadre (banco ± depósitos y retiros en tránsito contra libro ± lo que el banco
+      registró y el libro no), líneas con emparejar / registrar en el libro (comisiones, intereses; con asiento si se elige
+      la contrapartida) / ignorar / soltar, y lo del libro que no está en el extracto. **Cerrar** solo con diferencia cero
+      y sin pendientes → movimientos conciliados; reabrir la última; historial por banco. Todo en la bitácora.
+- [x] **Con la contabilidad** (conciliacion_get del CRM): saldo de cada caja y banco al corte contra su cuenta del mayor,
+      con los motivos (movimientos a mano sin asiento, cuenta compartida, asientos sin movimiento, lo que queda sin
+      explicar = saldo inicial) y la fecha de la última conciliación bancaria cerrada.
+- [ ] fin-7d2: tasas de cambio.
 
 ## Corregido / mejorado
 - El CRM empezaba cada secuencia en 1 aunque el rango dijera «desde 101», rellenaba los NCF de papel a 10 dígitos (son
