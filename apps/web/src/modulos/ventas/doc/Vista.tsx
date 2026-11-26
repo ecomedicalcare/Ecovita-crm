@@ -65,6 +65,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
             const m = METODOS_COBRO.find(([k]) => k === c.metodo);
             return <div key={c.id} className={`vt-cobro${c.anulado ? ' is-off' : ''}`}><span className="vt-cli__av"><Icono n={m?.[2] ?? 'wallet'} /></span>
               <div className="vt-cobro__t"><b className="vt-num">{api.dinero(c.monto, d.moneda)}</b><small>{[c.numero, m?.[1], c.referencia, fd(c.fecha), c.por, c.anulado ? 'Anulado' : ''].filter(Boolean).join(' · ')}</small></div>
+ <BotonIcono icono="printer" etiqueta={`Imprimir el recibo ${c.numero}`} onClick={() => void api.imprimirTicket(d.id, c.id)} />
               {!c.anulado && puede('puede_anular_facturas') && <BotonIcono icono="undo-2" tono="danger" etiqueta={`Anular el cobro ${c.numero}`} onClick={() => anularCobro(c.id, c.numero)} />}</div>;
           })}
         </section>}
@@ -81,6 +82,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
           title={vivos ? 'Anula primero los cobros' : undefined} onClick={() => setModal('anular')}>Anular</Boton>}
         {d.estado !== 'borrador' && <div className="vt-dos">
           <Boton variante="ghost" icono="file-text" onClick={() => void api.abrirPdf(d.id)}>PDF</Boton>
+          <Boton variante="ghost" icono="printer" onClick={() => void api.imprimirTicket(d.id)}>Ticket</Boton>
           {d.estado !== 'anulada' && <Boton variante="ghost" icono="send" onClick={() => setModal('enviar')}>Enviar</Boton>}</div>}
       </Resumen>
       <VistaVivo doc={d} />

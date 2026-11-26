@@ -39,6 +39,6 @@
 ## 4. Rondas
 | Ronda | Qué |
 |---|---|
-| imp-1 | Motor de ticket común (HTML 58/80 y ESC/POS), sección Impresoras, factura voucher y recibo de cobro en Ventas, cierre de turno de Caja |
-| imp-2 | Vale de gasto y arqueo de caja chica; receta, orden y referimiento en ticket; USB directo (WebUSB) con corte y cajón |
+| imp-1 ✓ | Ticket 58/80 de factura y cotización (con su vista previa en Configuraciones › Facturación), recibo de cobro y cierre de turno de Caja |
+| imp-2 | Sección Impresoras por equipo; vale de gasto y arqueo de caja chica; receta, orden y referimiento en ticket; USB directo (WebUSB, ESC/POS) con corte y cajón |
 | imp-3 | Conector para red y Mac, con la app de escritorio |

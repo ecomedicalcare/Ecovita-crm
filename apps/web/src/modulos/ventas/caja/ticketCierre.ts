@@ -1,0 +1,33 @@
+import { DENOMINACIONES, METODOS_COBRO, type PdfVenta, type SesionCaja } from '@ecovita/shared';
+import { api } from '@/lib/api';
+import { cabeceraTicket, documentoTicket } from '../pdf/ticket';
+
+/**
+ * Cierre de turno de Caja en la impresora térmica (imp-1): turno, cajero, apertura y cierre, fondo, totales por método,
+ * efectivo esperado contra contado, la diferencia y el conteo de billetes. No es comprobante fiscal.
+ */
+const num = (n: number | null | undefined) => (n ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fh = (s: string | null) => (s ? new Date(s).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short', hour12: true }) : '—');
+const e = (s: unknown) => String(s ?? '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+export function documentoCierreCaja(s: SesionCaja, aj: Pick<PdfVenta, 'centro' | 'cfg'>) {
+  const t = s.totales, dif = s.diferencia ?? 0;
+  const metodos = t ? METODOS_COBRO.filter(([k]) => (t as unknown as Record<string, number>)[k]).map(([k, n]) => `<div class="row"><span>${e(n)}</span><span>${num((t as unknown as Record<string, number>)[k])}</span></div>`).join('') : '';
+  const conteo = s.conteo ? DENOMINACIONES.filter((d) => s.conteo![String(d)]).map((d) => `<div class="row"><span>${d} × ${s.conteo![String(d)]}</span><span>${num(d * s.conteo![String(d)]!)}</span></div>`).join('') : '';
+  const cuerpo = `${cabeceraTicket(aj.centro, aj.cfg.ticket_logo)}<hr class="hr"><div class="c"><div class="tit">CIERRE DE CAJA</div><div class="ncf m">${e(s.numero)}</div></div><hr class="hr">
+<div class="kv"><b>Cajero:</b><span>${e(s.usuario)}</span><b>Abrió:</b><span>${e(fh(s.abierta_en))}</span><b>Cerró:</b><span>${e(fh(s.cerrada_en))}</span></div><hr class="hr">
+<div class="row"><span>Fondo inicial</span><span>${num(s.fondo)}</span></div>${metodos}<div class="row b"><span>Total cobrado (${t?.cobros ?? 0} cobros)</span><span>${num(t?.total)}</span></div>
+<hr class="hr"><div class="row"><span>Efectivo esperado</span><span>${num(s.esperado_efectivo)}</span></div><div class="row"><span>Efectivo contado</span><span>${num(s.contado_efectivo)}</span></div>
+<div class="row tot"><span>${dif === 0 ? 'CUADRA' : dif > 0 ? 'SOBRANTE' : 'FALTANTE'}</span><span>${num(Math.abs(dif))}</span></div>
+${conteo ? `<div class="caja xs"><div class="t">CONTEO</div>${conteo}</div>` : ''}${s.notas_cierre ? `<div class="xs" style="margin-top:2mm"><b>Notas:</b> ${e(s.notas_cierre)}</div>` : ''}
+<div style="margin-top:9mm;border-top:1px solid #000;text-align:center" class="xs">Firma del cajero</div><div style="margin-top:9mm;border-top:1px solid #000;text-align:center" class="xs">Firma de quien recibe</div>
+<hr class="hr"><div class="c xs">Reporte interno: no es un comprobante fiscal.</div>`;
+  return documentoTicket(`Cierre ${s.numero}`, cuerpo, aj.cfg.ticket_ancho);
+}
+
+export async function imprimirCierreCaja(s: SesionCaja) {
+  try {
+    const [{ imprimirDoc }, aj] = await Promise.all([import('../../agenda/imprimir'), api<Pick<PdfVenta, 'centro' | 'cfg'>>('/api/ventas/pdf_ajustes', { cache: 'no-store' })]);
+    imprimirDoc(documentoCierreCaja(s, aj));
+  } catch (x) { (await import('@/kit')).toast('error', x instanceof Error ? x.message : 'No se pudo preparar el cierre.'); }
+}

@@ -51,3 +51,10 @@ export async function bajarXmlEcf(id: number, nombre: string) {
   const b = await apiBlob(`/api/ventas/ecf_xml?id=${id}`), a = document.createElement('a');
   a.href = URL.createObjectURL(b); a.download = `${nombre}.xml`; a.click(); window.setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
+/** imp-1: ticket térmico de la factura / cotización o el recibo de un cobro, directo a la impresora (marco oculto). */
+export async function imprimirTicket(id: number, cobroId?: number) {
+  try {
+    const [t, { imprimirDoc }, p] = await Promise.all([import('./pdf/ticket'), import('../agenda/imprimir'), api<PdfVenta>(`/api/ventas/pdf?id=${id}`, { cache: 'no-store' })]);
+    imprimirDoc(cobroId ? t.documentoTicketRecibo(p, cobroId) : t.documentoTicketFactura(p));
+  } catch (e) { (await import('@/kit')).toast('error', e instanceof Error ? e.message : 'No se pudo preparar el ticket.'); }
+}

@@ -3,11 +3,13 @@ import { calcularTotales, type DocVenta, type PdfVenta } from '@ecovita/shared';
 import { Alternar, Icono } from '@/kit';
 import { PAPEL } from '../../docmed/pdf/cuerpo';
 import { documentoFactura } from '../../ventas/pdf/hoja';
+import { documentoTicketFactura } from '../../ventas/pdf/ticket';
 
 /**
  * Configuraciones › Facturación: elegir el papel como en el CRM (hojas a escala: Carta, Media carta, A5) y «Así se ve»:
  * la hoja real de la factura (o cotización) con datos de ejemplo y lo que se está editando, antes de guardar. Usa el mismo
- * `documentoFactura` del PDF, así que lo que se ve es lo que se imprime. Las hojas guardan su tamaño relativo.
+ * `documentoFactura` del PDF, así que lo que se ve es lo que se imprime. Las hojas guardan su tamaño relativo. «Ticket»
+ * (imp-1) muestra el voucher térmico de 80 o 58 mm a su ancho real, como e-CF con su QR y código de seguridad.
  */
 export type Formato = PdfVenta['cfg']['formato'];
 export const PAPELES: [Formato, string, string][] = [['carta', 'Carta', '8½ × 11 in'], ['media', 'Media carta', '5½ × 8½ in'], ['a5', 'A5', '148 × 210 mm']];
@@ -37,21 +39,38 @@ function ejemplo(tipo: 'factura' | 'cotizacion'): DocVenta {
     token: '0'.repeat(32), emitida_en: null, por: '', motivo_anulacion: '', documento_origen: '' };
 }
 
+/** Ticket de ejemplo como e-CF (E31) con su código de seguridad y QR, para ver la representación impresa completa. */
+function ticketEjemplo(p: Pick<PdfVenta, 'centro' | 'cfg'>, tipo: 'factura' | 'cotizacion') {
+  const d = ejemplo(tipo), y = d.fecha.slice(0, 4), cot = tipo === 'cotizacion';
+  const doc = cot ? d : { ...d, ncf: 'E310000000123', ncf_tipo: 'E31', emitida_en: new Date().toISOString(), por: 'Recepción' };
+  return documentoTicketFactura({ ...p, doc, token: '0'.repeat(32), codigo_seguridad: cot ? '' : 'aB3x9Q', fecha_firma: null, ncf_vence: `${Number(y) + 1}-12-31`,
+    ecf: cot ? null : { ambiente: 'produccion', resumen: false, fecha_firma: `${d.fecha.split('-').reverse().join('-')} 10:24:05`, total: d.total } }, true);
+}
+
+/** El ticket a su ancho real (80 o 58 mm): el marco toma el alto del ticket al cargar. */
+function PreviaTicket({ html, mm }: { html: string; mm: number }) {
+  const [alto, setAlto] = useState(600);
+  return <div className="cfg-fact-previa__ticket"><iframe title="Vista previa del ticket" sandbox="allow-same-origin" srcDoc={html} style={{ width: Math.round(mm * PX) + 8, height: alto }}
+    onLoad={(e) => { const h = e.currentTarget.contentDocument?.documentElement.scrollHeight; if (h) setAlto(h + 4); }} /></div>;
+}
+
 export function PreviaFactura({ base, cfg }: { base: Pick<PdfVenta, 'centro' | 'cfg'> | undefined; cfg: Partial<PdfVenta['cfg']> }) {
-  const [tipo, setTipo] = useState<'factura' | 'cotizacion'>('factura'), caja = useRef<HTMLDivElement>(null), [ancho, setAncho] = useState(0);
+  const [tipo, setTipo] = useState<'factura' | 'cotizacion'>('factura'), [vista, setVista] = useState<'hoja' | 'ticket'>('hoja'), caja = useRef<HTMLDivElement>(null), [ancho, setAncho] = useState(0);
   useEffect(() => { const el = caja.current; if (!el) return; const ro = new ResizeObserver(([x]) => setAncho(x!.contentRect.width)); ro.observe(el); return () => ro.disconnect(); }, []);
   const p: Pick<PdfVenta, 'centro' | 'cfg'> | undefined = base && { ...base, cfg: { ...base.cfg, ...cfg } };
   const html = useMemo(() => (p ? documentoFactura({ ...p, doc: ejemplo(tipo), token: '0'.repeat(32), codigo_seguridad: '', fecha_firma: null }, true)
     .replace(/<div class="bar">[\s\S]*?<\/div>/, '').replace('<body>', '<body style="overflow:hidden">') : ''), [JSON.stringify(p), tipo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tk = useMemo(() => (p && vista === 'ticket' ? ticketEjemplo(p, tipo) : ''), [JSON.stringify(p), tipo, vista]); // eslint-disable-line react-hooks/exhaustive-deps
   const f = (p?.cfg.formato ?? 'carta') as Formato, [[an, al]] = PAPEL[f], [[anC]] = PAPEL.carta;
   const w = Math.round(an * PX) + BORDE, h = Math.round(al * PX) + BORDE, esc = ancho ? Math.min(1, ancho / (Math.round(anC * PX) + BORDE)) : 0;
   return (
     <aside className="cfg-fact-previa" aria-label="Vista previa de la factura">
-      <div className="cfg-fact-previa__t"><span className="cfg-prev__t"><Icono n="eye" /> Así se ve <small>· datos de ejemplo, {PAPELES.find(([k]) => k === f)?.[1]}</small></span>
-        <Alternar etiqueta="Documento" valor={tipo} onCambiar={(v) => setTipo(v as 'factura' | 'cotizacion')} opciones={[{ valor: 'factura', etiqueta: 'Factura' }, { valor: 'cotizacion', etiqueta: 'Cotización' }]} /></div>
-      <div ref={caja} className="cfg-fact-previa__caja" style={{ height: esc ? h * esc : 320 }}>
+      <div className="cfg-fact-previa__t"><span className="cfg-prev__t"><Icono n="eye" /> Así se ve <small>· datos de ejemplo, {vista === 'ticket' ? `ticket de ${p?.cfg.ticket_ancho ?? 80} mm` : PAPELES.find(([k]) => k === f)?.[1]}</small></span>
+        <div className="cfg-fact-previa__alt"><Alternar etiqueta="Formato" valor={vista} onCambiar={(v) => setVista(v as 'hoja' | 'ticket')} opciones={[{ valor: 'hoja', etiqueta: 'Hoja' }, { valor: 'ticket', etiqueta: 'Ticket' }]} />
+        <Alternar etiqueta="Documento" valor={tipo} onCambiar={(v) => setTipo(v as 'factura' | 'cotizacion')} opciones={[{ valor: 'factura', etiqueta: 'Factura' }, { valor: 'cotizacion', etiqueta: 'Cotización' }]} /></div></div>
+      {vista === 'ticket' ? (tk ? <PreviaTicket html={tk} mm={p?.cfg.ticket_ancho ?? 80} /> : null) : <div ref={caja} className="cfg-fact-previa__caja" style={{ height: esc ? h * esc : 320 }}>
         {html && esc > 0 && <iframe title="Vista previa de la factura" sandbox="" srcDoc={html} className="cfg-fact-previa__hoja" style={{ width: w, height: h, transform: `translateX(-50%) scale(${esc})` }} />}
-      </div>
+      </div>}
     </aside>
   );
 }
