@@ -72,7 +72,8 @@ secretos + build. Debe pasar antes de cada commit.
 > de Caja, rótulos de los modelos de RI de la DGII); auditoría de los 6 fallos de carga aplicada (`docs/auditoria-carga.md`:
 > tiempo máximo, `EstadoCarga`, CSS por módulo con presupuesto de peso, errores de la web a la API). Planes nuevos: POS
 > (`docs/plan-pos.md`), impresoras (`docs/plan-impresoras.md`), auditoría final (`docs/plan-auditoria-final.md`).
-> Siguiente: **pos-1**. Pendiente de Carlos: camino sin conexión del POS, (a) modelo 3.2 o (b) serie B.
+> Agentes auditores en `.claude/agents/` (auditor-*) y plan por etapas en `docs/plan-auditoria-agentes.md` (sesión nueva).
+> Siguiente: **pos-1** y la etapa 0–1 de la auditoría. Pendiente de Carlos: camino sin conexión del POS, (a) modelo 3.2 o (b) serie B.
 >
 > **24-nov:** Configuraciones terminada salvo Inteligencia (en espera): Servicios, Seguridad (con Bitácora), Communication
 > Hub (hub-1…hub-3: SMS, WhatsApp y correo con hasta 3 proveedores y cambio automático al agotarse la cuota, aviso en la
