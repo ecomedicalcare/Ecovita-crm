@@ -40,6 +40,7 @@ iniciarTema(); // igual que theme-toggle.js del CRM, antes de pintar
 // Tras publicar una versión nueva, una pestaña abierta pide piezas que ya no existen («Failed to fetch dynamically
 // imported module»): se recarga una vez para traer la versión nueva (no en bucle: una vez cada 30 s como máximo).
 window.addEventListener('vite:preloadError', (ev) => {
+  if (!navigator.onLine) return; // sin red no es una versión nueva: recargar perdería lo que se está haciendo (POS sin conexión)
   try { const t = Number(sessionStorage.getItem('ecoRecargaVersion') ?? 0); if (Date.now() - t < 30_000) return; sessionStorage.setItem('ecoRecargaVersion', String(Date.now())); } catch { /* sin almacenamiento */ }
   ev.preventDefault(); window.location.reload();
 });

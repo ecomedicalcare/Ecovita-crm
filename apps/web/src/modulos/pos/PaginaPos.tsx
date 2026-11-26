@@ -61,7 +61,8 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
     setOc(true);
     const venta = { ...cab, lineas: v.lineasVenta(), pagos }, cambio = Math.max(0, recibido - v.totales.total);
     try {
-      if (sinSesion) throw Object.assign(new Error('Sin conexión'), { status: 0 });
+      // Sin sesión (PIN) o sin red conocida por el navegador: ni se intenta la API (no se espera el tiempo máximo)
+      if (sinSesion || !navigator.onLine) throw Object.assign(new Error('Sin conexión'), { status: 0 });
       const r = await api.vender({ ...venta, uuid });
       setCobrando(false); setHecha({ ...r, cambio });
       if (r.aviso) toast('warn', r.aviso); else toast('ok', r.mensaje);

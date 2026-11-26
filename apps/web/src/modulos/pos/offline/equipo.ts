@@ -64,5 +64,6 @@ export async function tomarNumero() {
 
 export async function tomarNcf(codigo: 'B01' | 'B02') {
   const r = await tomar((x) => x.tipo === 'ncf' && x.codigo === codigo && (!x.vence_el || x.vence_el >= new Date().toISOString().slice(0, 10)));
-  return r ? { ncf: formatoNcf(r.bl.serie || codigo, r.n), vence: r.bl.vence_el } : null;
+  // La serie trae el tipo (B02); si una secuencia vieja solo dice «B», se usa el código del comprobante
+  return r ? { ncf: formatoNcf(r.bl.serie.length >= 3 ? r.bl.serie : codigo, r.n), vence: r.bl.vence_el } : null;
 }
