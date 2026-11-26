@@ -1,0 +1,13 @@
+/* pos-3 · sin conexión: estado del equipo, PIN y la pantalla de entrada con PIN. Piezas y variables del kit. */
+.pos-off { margin: 0; display: grid; gap: .45rem; }
+.pos-off > div { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.pos-off dt { color: var(--ck-muted); } .pos-off dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.pos-off dd small { color: var(--ck-muted); font-weight: 600; } .pos-off dd.is-warn { color: var(--ck-warn); }
+.pos-off__pin { display: grid; gap: .6rem; padding: .8rem; border: 1px dashed var(--ck-line); border-radius: 12px; }
+.pos-off__pin b { display: flex; align-items: center; gap: .4rem; }
+.pos-pin { display: grid; place-items: center; padding: 1rem; }
+.pos-pin__c { width: min(100%, 26rem); display: grid; gap: .9rem; padding: clamp(1rem, 4vw, 1.6rem); }
+.pos-pin__c h1 { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.2rem; }
+.pos-pin__c h1 .crm-ico { color: var(--ck-acc); }
+.pos-pin__n { min-height: 3.4rem; font-size: 1.6rem; letter-spacing: .4em; text-align: center; }
+.pos-pin__c > a { text-align: center; }

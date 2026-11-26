@@ -8,6 +8,8 @@ import { ModalCierre } from '../../ventas/caja/ModalCierre';
 import type { Cab } from '../Cabeza';
 import type { useVenta } from '../useVenta';
 import { ModalAbrirCaja, ModalApartadas, ModalAtajos, ModalDescuento, type Apartada } from './Modales';
+import { ModalOffline } from '../offline/ModalOffline';
+import type { useOffline } from '../offline/useOffline';
 
 /**
  * Menú ⋯ del POS (pos-2, docs/plan-pos.md §2): descuento, cotización, pre-factura (borrador), apartar y retomar ventas,
@@ -15,10 +17,12 @@ import { ModalAbrirCaja, ModalApartadas, ModalAtajos, ModalDescuento, type Apart
  * descuento, F7 apartar, F8 nueva venta). Las ventas apartadas viven solo en memoria: no quedan datos del cliente en el equipo.
  */
 type Venta = ReturnType<typeof useVenta>;
-type Modal = '' | 'descuento' | 'abrir' | 'cerrar' | 'apartadas' | 'atajos';
-interface Ctx { v: Venta; cab: Cab; setCab: (c: Cab) => void; cab0: Cab; caja: { datos?: EstadoCaja; recargar: () => void }; hecha: boolean; nueva: () => void; cobrar: () => void }
+type Modal = '' | 'descuento' | 'abrir' | 'cerrar' | 'apartadas' | 'atajos' | 'offline';
+interface Ctx { v: Venta; cab: Cab; setCab: (c: Cab) => void; cab0: Cab; caja: { datos?: EstadoCaja; recargar: () => void }; hecha: boolean; nueva: () => void; cobrar: () => void;
+  /** pos-3: el estado sin conexión; con `sinSesion` (entró con PIN) se ocultan las acciones que necesitan internet. */
+  off: ReturnType<typeof useOffline>; sinSesion: boolean }
 
-export function useMenuPos({ v, cab, setCab, cab0, caja, hecha, nueva, cobrar }: Ctx) {
+export function useMenuPos({ v, cab, setCab, cab0, caja, hecha, nueva, cobrar, off, sinSesion }: Ctx) {
   const ir = useNavigate(), { salir } = useAuth();
   const [modal, setModal] = useState<Modal>(''), [apartadas, setApartadas] = useState<Apartada[]>([]), sec = useRef(0);
   const vacia = !v.lineas.length, mia = caja.datos?.mia ?? null, pct = v.lineas[0]?.descuento_pct ?? 0;
@@ -50,14 +54,15 @@ export function useMenuPos({ v, cab, setCab, cab0, caja, hecha, nueva, cobrar }:
 
   const abrir = (btn: HTMLElement) => abrirMenu(btn, [
     { txt: pct ? `Descuento (${pct}%)` : 'Descuento a la venta', ico: 'percent', fn: () => !vacia && !hecha && setModal('descuento') },
-    { txt: 'Guardar como cotización', ico: 'file-pen-line', fn: () => !vacia && !hecha && void guardarComo('cotizacion') },
-    { txt: 'Pre-factura (borrador)', ico: 'clipboard-list', fn: () => !vacia && !hecha && void guardarComo('factura') },
+    !sinSesion && { txt: 'Guardar como cotización', ico: 'file-pen-line', fn: () => !vacia && !hecha && void guardarComo('cotizacion') },
+    !sinSesion && { txt: 'Pre-factura (borrador)', ico: 'clipboard-list', fn: () => !vacia && !hecha && void guardarComo('factura') },
     { txt: 'Apartar la venta', ico: 'circle-pause', fn: apartar },
     { txt: `Ventas apartadas${apartadas.length ? ` (${apartadas.length})` : ''}`, ico: 'rotate-ccw', fn: () => setModal('apartadas') },
     { txt: 'Limpiar la venta', ico: 'eraser', fn: () => void limpiar(), danger: true },
     '-',
-    mia ? { txt: `Cerrar caja ${mia.numero}`, ico: 'lock', fn: () => setModal('cerrar') } : { txt: 'Abrir caja', ico: 'lock-open', fn: () => setModal('abrir') },
-    { txt: 'Cambiar de cajero', ico: 'user-round', fn: () => void cambiarCajero() },
+    !sinSesion && (mia ? { txt: `Cerrar caja ${mia.numero}`, ico: 'lock', fn: () => setModal('cerrar') } : { txt: 'Abrir caja', ico: 'lock-open', fn: () => setModal('abrir') }),
+    !sinSesion && { txt: off.pendientes ? `Sin conexión (${off.pendientes} por subir)` : 'Sin conexión…', ico: 'cloud-off', fn: () => setModal('offline') },
+    !sinSesion && { txt: 'Cambiar de cajero', ico: 'user-round', fn: () => void cambiarCajero() },
     { txt: 'Atajos del teclado', ico: 'keyboard', fn: () => setModal('atajos') },
   ]);
 
@@ -80,6 +85,7 @@ export function useMenuPos({ v, cab, setCab, cab0, caja, hecha, nueva, cobrar }:
     {modal === 'cerrar' && mia && caja.datos && <ModalCierre c={mia} ajustes={caja.datos.ajustes} onCerrar={cerrarCaja} />}
     {modal === 'apartadas' && <ModalApartadas lista={apartadas} onCerrar={() => setModal('')} onRetomar={(a) => void retomar(a)} onBorrar={(id) => setApartadas((l) => l.filter((x) => x.id !== id))} />}
     {modal === 'atajos' && <ModalAtajos onCerrar={() => setModal('')} />}
+    {modal === 'offline' && <ModalOffline equipo={off.equipo} onCambio={off.recargar} onCerrar={() => setModal('')} />}
   </>;
   return { abrir, modales, apartadas: apartadas.length, abrirCaja: () => setModal('abrir') };
 }

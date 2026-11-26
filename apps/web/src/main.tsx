@@ -34,7 +34,7 @@ const PaginaValidarRs = lazy(() => import('@/modulos/reporte-salud/validar/Pagin
 /** Verificación pública del QR de los documentos médico-legales (documentos_legales_verificar.php). */
 const PaginaValidarDl = lazy(() => import('@/modulos/medicolegal/validar/PaginaValidarDl'));
 const PaginaValidarFactura = lazy(() => import('@/modulos/ventas/validar/PaginaValidarFactura'));
-const PaginaPos = lazy(() => import('@/modulos/pos/PaginaPos'));
+const PaginaPos = lazy(() => import('@/modulos/pos/offline/EntradaPos')); // pos-3: con sesión o, sin internet, con PIN
 
 iniciarTema(); // igual que theme-toggle.js del CRM, antes de pintar
 // Tras publicar una versión nueva, una pestaña abierta pide piezas que ya no existen («Failed to fetch dynamically
@@ -55,6 +55,7 @@ createRoot(document.getElementById('root')!).render(
         <Routes>
           <Route path="/login" element={<PaginaLogin />} />
           <Route path="/tv" element={<Suspense fallback={null}><PaginaTv /></Suspense>} />
+          <Route path="/pos" element={<Suspense fallback={null}><PaginaPos /></Suspense>} />
           <Route path="/validar/indicacion" element={<Suspense fallback={null}><PaginaValidar /></Suspense>} />
           <Route path="/validar/certificado" element={<Suspense fallback={null}><PaginaValidarCert /></Suspense>} />
           <Route path="/validar/evaluacion" element={<Suspense fallback={null}><PaginaValidarEval /></Suspense>} />
@@ -72,9 +73,6 @@ createRoot(document.getElementById('root')!).render(
             {/* Documentos para imprimir: fuera del marco del CRM */}
             <Route element={<RequireAuth permiso="puede_ver_pacientes" />}>
               <Route path="/pacientes/carnet" element={<PaginaCarnet />} />
-            </Route>
-            <Route element={<RequireAuth permiso="puede_crear_facturas" />}>
-              <Route path="/pos" element={<Suspense fallback={null}><PaginaPos /></Suspense>} />
             </Route>
             <Route element={<Marco />}>
               {/* Rutas generadas desde src/modulos/registro.ts, cada una con su permiso */}

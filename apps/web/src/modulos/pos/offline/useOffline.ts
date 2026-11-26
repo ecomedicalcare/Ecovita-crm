@@ -1,0 +1,43 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { PdfVenta } from '@ecovita/shared';
+import { api } from '@/lib/api';
+import { imprimirDoc } from '../../agenda/imprimir';
+import type { Catalogo } from '../../ventas/api';
+import { documentoTicketFactura } from '../../ventas/pdf/ticket';
+import type { CatalogoPos, Venta } from '../api';
+import { contarCola } from './db';
+import { equipoLocal, sincronizar, type EquipoLocal } from './equipo';
+import { guardarCache, leerCache, pdfSinConexion, venderSinConexion, type CachePos, type VentaOffline } from './venta';
+
+/**
+ * Lo sin conexión del POS en un solo lugar (pos-3). Con internet y el equipo activado: guarda el catálogo y los ajustes del
+ * ticket, y pone sus bloques al día. Sin internet: el catálogo sale de lo guardado y la venta va a la cola cifrada con su
+ * ticket. El ticket se arma con código ya cargado (import estático) para que funcione aunque no haya red.
+ */
+export function useOffline(sinSesion: boolean, cat: CatalogoPos | undefined, base: Catalogo | undefined) {
+  const [cache, setCache] = useState<CachePos | null>(null), [equipo, setEquipo] = useState<EquipoLocal | null>(null), [pendientes, setPend] = useState(0);
+  const recargar = useCallback(() => void Promise.all([leerCache(), equipoLocal(), contarCola()])
+    .then(([c, e, n]) => { setCache(c); setEquipo(e); setPend(n); }).catch(() => undefined), []);
+  useEffect(recargar, [recargar]);
+
+  // Con internet y el equipo activado: el catálogo y los ajustes quedan guardados para cuando falte la red
+  useEffect(() => {
+    if (!equipo || sinSesion || !cat || !base) return;
+    void api<Pick<PdfVenta, 'centro' | 'cfg'>>('/api/ventas/pdf_ajustes', { cache: 'no-store' })
+      .then((ajustes) => guardarCache({ catalogo: cat, base, ajustes })).then(() => leerCache()).then(setCache).catch(() => undefined);
+  }, [equipo, sinSesion, cat, base]);
+  useEffect(() => { if (equipo && !sinSesion) void sincronizar().catch(() => undefined); }, [equipo, sinSesion]);
+
+  const imprimir = useCallback((v: VentaOffline, c: CachePos | null) => { if (c) imprimirDoc(documentoTicketFactura(pdfSinConexion(v, c.ajustes))); }, []);
+  const vender = useCallback(async (uuid: string, venta: Venta, cajero: { id: number; nombre: string }) => {
+    const r = await venderSinConexion(uuid, venta, cajero);
+    setPend((n) => n + 1);
+    imprimir(r, cache ?? (await leerCache()));
+    return r;
+  }, [cache, imprimir]);
+
+  return { cache, equipo, pendientes, recargar, vender, reimprimir: (v: VentaOffline) => imprimir(v, cache) };
+}
+
+/** ¿El error fue por falta de red (y no un rechazo de la API)? */
+export const esSinRed = (e: unknown) => (e as { status?: number })?.status === 0 || (e as { codigo?: string })?.codigo === 'red' || !navigator.onLine;
