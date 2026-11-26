@@ -71,8 +71,8 @@ export function VistaRapida({ p, onCerrar, puede }: Props) {
       <Link className="ck-btn ck-btn--primary" to={`/pacientes/${p.id}`} onClick={onCerrar} data-autofocus><Icono n="folder-open" /> Abrir expediente</Link>
       {p.hcId ? puede.hc && <Link className="ck-btn ck-btn--ghost" to={rutaHistoria(p.id)}><Icono n="clipboard-list" /> Historia clínica</Link>
         : puede.crearHc && <Link className="ck-btn ck-btn--ghost" to={rutaHistoria(p.id, true)}><Icono n="clipboard-plus" /> Crear HC</Link>}
-      <a className="ck-btn ck-btn--ghost" href={enCrm.evaluacion(p.id)} target="_blank" rel="noopener"><Icono n="stethoscope" /> Evaluación</a>
-      {puede.citas && <a className="ck-btn ck-btn--ghost" href={enCrm.agendar(p.id)} target="_blank" rel="noopener"><Icono n="calendar-plus" /> Agendar</a>}
+      <Link className="ck-btn ck-btn--ghost" to={enCrm.evaluacion(p.id)} onClick={onCerrar}><Icono n="stethoscope" /> Evaluación</Link>
+      {puede.citas && <Link className="ck-btn ck-btn--ghost" to={enCrm.agendar(p.id)} onClick={onCerrar}><Icono n="calendar-plus" /> Agendar</Link>}
       {puede.editar && <Link className="ck-btn ck-btn--ghost" to={`/pacientes/${p.id}/editar`} onClick={onCerrar}><Icono n="pencil" /> Editar</Link>}
       <a className="ck-btn ck-btn--ghost" href={rutaCarnet(p.id)} target="_blank" rel="noopener"><Icono n="id-card" /> Carnet</a>
     </div>

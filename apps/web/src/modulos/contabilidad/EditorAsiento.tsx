@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { CuentaCtb } from '@ecovita/shared';
-import { Autocompletar, Boton, BotonIcono, Icono, Modal, toast } from '@/kit';
+import { Autocompletar, Boton, BotonIcono, FalloLinea, Icono, Modal, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -21,9 +21,11 @@ export function EditorAsiento({ id, onCerrar }: { id: number; onCerrar: (id: num
   const conceptos = useConsulta('/api/contabilidad/catalogo?cat=conceptos', () => api.catalogo('conceptos')).datos?.items ?? [];
   const centros = useConsulta('/api/contabilidad/catalogo?cat=centros', () => api.catalogo('centros')).datos?.items ?? [];
   const [f, setF] = useState({ diario_id: 0, fecha: api.hoy(), descripcion: '', referencia: '', concepto_id: 0, centro_costo_id: 0 });
-  const [ls, setLs] = useState<L[]>([vacia(), vacia()]), [oc, setOc] = useState(''), [cargado, setCargado] = useState(!id);
+  const [ls, setLs] = useState<L[]>([vacia(), vacia()]), [oc, setOc] = useState(''), [cargado, setCargado] = useState(!id), [fallo, setFallo] = useState(''), [vuelta, setVuelta] = useState(0);
   useEffect(() => { if (id) void api.asiento(id).then((a) => { setF({ diario_id: a.diario_id ?? 0, fecha: a.fecha, descripcion: a.descripcion, referencia: a.referencia, concepto_id: a.concepto_id ?? 0, centro_costo_id: a.centro_costo_id ?? 0 });
-    setLs(a.detalle.map((l) => ({ cuenta_id: l.cuenta_id, cuenta: l.cuenta, descripcion: l.descripcion, debe: l.debe ? String(l.debe) : '', haber: l.haber ? String(l.haber) : '' }))); setCargado(true); }); }, [id]);
+    setLs(a.detalle.map((l) => ({ cuenta_id: l.cuenta_id, cuenta: l.cuenta, descripcion: l.descripcion, debe: l.debe ? String(l.debe) : '', haber: l.haber ? String(l.haber) : '' }))); setCargado(true); setFallo(''); })
+    // Auditoría etapa 1 #7: si la carga falla, se dice y se puede reintentar (antes el editor quedaba vacío para siempre)
+    .catch((e: Error) => setFallo(e.message || 'No se pudo cargar el asiento.')); }, [id, vuelta]);
   useEffect(() => { if (!f.diario_id && diarios.length) setF((x) => ({ ...x, diario_id: diarios.find((d) => d.codigo === 'DG')?.id ?? diarios[0]!.id })); }, [diarios.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const usables = useMemo(() => cuentas.filter((c) => c.activa && c.movimiento), [cuentas]);
   const td = ls.reduce((s, l) => s + n(l.debe), 0), th = ls.reduce((s, l) => s + n(l.haber), 0), dif = Math.round((td - th) * 100) / 100;
@@ -42,6 +44,7 @@ export function EditorAsiento({ id, onCerrar }: { id: number; onCerrar: (id: num
         <Boton variante="ghost" icono="save" ocupado={oc === 'b'} disabled={!!oc || !cargado} onClick={() => void guardar(false)}>Guardar borrador</Boton>
         {confirmable && <Boton variante="primary" icono="check" ocupado={oc === 'c'} disabled={!!oc || !cargado || Math.abs(dif) >= 0.005 || td <= 0} onClick={() => void guardar(true)}>Confirmar asiento</Boton>}</span></>}>
       <div className="ck-apilado">
+        {fallo && <FalloLinea mensaje={`No se pudo cargar el asiento: ${fallo}`} onReintentar={() => { setFallo(''); setVuelta((v) => v + 1); }} />}
         <div className="ck-grid ck-grid--4 ts-gform">
           <label className="ck-field"><span className="ck-lbl">Diario</span><select className="ck-select" value={f.diario_id} onChange={(e) => setF({ ...f, diario_id: Number(e.target.value) })}>
             <option value={0}>Elegir…</option>{diarios.filter((d) => d.activo).map((d) => <option key={d.id} value={d.id}>{d.codigo} · {d.nombre}</option>)}</select></label>

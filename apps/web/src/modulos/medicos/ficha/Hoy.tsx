@@ -38,7 +38,7 @@ function Cita({ c, op }: { c: DiaMedico['citas'][number]; op: OpcionesMedicos })
   if (hecha && op.perm.hc && c.hcId && c.consultaId) btn = <BotonEnlace tamano="sm" icono="file-check-2" href={enCrm.consulta(c.hcId, c.consultaId)}>Ver consulta</BotonEnlace>;
   else if (c.consultaId && c.hcId) btn = <BotonEnlace tamano="sm" variante="soft" icono="file-pen-line" href={enCrm.continuar(c.hcId, c.consultaId)}>Continuar</BotonEnlace>;
   else if (c.pacienteId && op.perm.hc) btn = <BotonEnlace tamano="sm" variante="primary" icono="stethoscope" href={enCrm.atender(c.pacienteId, c.id)}>Atender</BotonEnlace>;
-  else if (!c.pacienteId && op.perm.agenda) btn = <BotonEnlace tamano="sm" icono="link" href={enCrm.agenda(c.id)} target="_blank">Vincular paciente</BotonEnlace>;
+  else if (!c.pacienteId && op.perm.agenda) btn = <BotonEnlace tamano="sm" icono="link" href={enCrm.agenda(c.id)}>Vincular paciente</BotonEnlace>;
   return (
     <li className={`md-cita${hecha ? ' is-done' : ''}${tarde ? ' is-late' : ''}`}>
       <b className="md-cita__h">{hora(c.fecha)}</b>
@@ -57,7 +57,7 @@ export function Hoy({ m, op, activa }: { m: Medico; op: OpcionesMedicos; activa:
   return (
     <>
       <Cabeza ico="sun" titulo={m.esMio ? 'Mi día' : 'Hoy'} sub={`${fechaLarga(hoy)} · ${nf(d.stats.citasHoy)} cita${d.stats.citasHoy === 1 ? '' : 's'} en la agenda`}
-        extra={op.perm.agenda && <BotonEnlace tamano="sm" icono="calendar-days" href={enCrm.agenda()} target="_blank">Agenda</BotonEnlace>} />
+        extra={op.perm.agenda && <BotonEnlace tamano="sm" icono="calendar-days" href={enCrm.agenda()}>Agenda</BotonEnlace>} />
       <div className="md-hoy">
         <Caja ico="calendar-heart" titulo="Citas de hoy" n={d.citas.length}>
           {d.citas.length ? <ul className="md-citas">{d.citas.map((c) => <Cita key={c.id} c={c} op={op} />)}</ul> : <Vacia ico="coffee" txt="No hay citas asignadas para hoy." />}
@@ -76,8 +76,8 @@ export function Hoy({ m, op, activa }: { m: Medico; op: OpcionesMedicos; activa:
         </Caja>
         <Caja ico="signature" titulo="Documentos por firmar" n={d.documentos.length}>
           {d.documentos.length ? <ul className="md-mini">{d.documentos.map((x) => (
-            <li key={`${x.tipo}${x.id}`}><a href={x.tipo === 'nota' ? enCrm.nota(x.evaluacionId ?? 0) : enCrm.evaluacion(x.id)} target="_blank" rel="noopener">
-              <b>{x.tipo === 'nota' ? 'Nota de evolución' : 'Evaluación'} · {x.paciente || 'Paciente'}</b><small>{x.codigo ?? ''}{x.fecha ? ` · ${hace(x.fecha)}` : ''}</small></a></li>
+            <li key={`${x.tipo}${x.id}`}><Link to={x.tipo === 'nota' ? enCrm.nota(x.evaluacionId ?? 0) : enCrm.evaluacion(x.id)}>
+              <b>{x.tipo === 'nota' ? 'Nota de evolución' : 'Evaluación'} · {x.paciente || 'Paciente'}</b><small>{x.codigo ?? ''}{x.fecha ? ` · ${hace(x.fecha)}` : ''}</small></Link></li>
           ))}</ul> : <Vacia ico="badge-check" txt="Nada pendiente de firma." />}
         </Caja>
         <Caja ico="chart-column" titulo="Consultas por mes · 12 meses" ancho>

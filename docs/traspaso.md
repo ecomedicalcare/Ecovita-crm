@@ -67,6 +67,13 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (26-nov-2026)
 
+> **26-nov (4):** PR #170 (pos-1 y pos-2) y #171 (auditoría ronda A + plan de flujos) **fusionados**. Ronda B de la
+> auditoría (sesión que no se cierra con un corte de red, «Nueva cita» del encabezado, «Deshacer» y cargas que avisan, y
+> los botones que abrían el CRM en Pacientes, Médicos, Historia y Certificados). Estado de cada hallazgo en `docs/auditoria/`.
+> Plan nuevo: **auditoría del flujo lógico** (`docs/plan-auditoria-flujos.md`, agente `auditor-flujos`): Agenda ↔ POS ↔
+> Finanzas sin cobros dobles ni facturas repetidas, y el POS que agenda solo la cita. Siguiente: **pos-3** y luego las
+> rondas flu-N. Decisiones abiertas: pos-3 (a)/(b) y D1–D4 del plan de flujos.
+>
 > **26-nov (3):** **pos-2 hecha** (menú ⋯, pago mixto, teclado de billetes, caja desde el POS, atajos), en el mismo PR #170.
 > Siguiente: **pos-3** (sin conexión), que espera la decisión de Carlos (a) modelo 3.2 o (b) serie B.
 >
@@ -258,24 +265,34 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Esta cuenta → pos-1 y pos-2 terminadas, PR abierto** (rama `claude/relaxed-keller-yc5vcs`).
-  - **PR #170** (pos-1, pos-2 y auditoría etapas 0 y 1): `npm run verificar` en verde en local; esperando el CI «revisar» y que
-    **Carlos diga «fusiónalo»** en el chat (fusionar publica en el servidor: se pide su visto bueno explícito cada vez).
-  - Sin migraciones nuevas (siguen hasta la **053**).
+- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): ronda B de la auditoría lista y en su PR. Siguiente: **pos-3**.
+  - Fusionados hoy: #170 (pos-1 y pos-2) y #171 (ronda A + plan de flujos). Carlos pidió en el chat que los PR se
+    fusionen cuando el CI esté en verde.
   - **Preguntas abiertas a Carlos:**
-    1. pos-2 hecha (Carlos: «Has pos 2»). ¿Sigue **pos-3** (sin conexión; necesita la respuesta del punto 2) o una
-       **ronda de arreglos** de la auditoría (etapas 0–1)?
-    2. `docs/plan-pos.md` §5: camino sin conexión (a) modelo 3.2 o (b) serie B; bloque por equipo (propuesta 200);
-       quién da descuentos y cambia precios (propuesta: permisos de Ventas). Sin respuesta se siguen las propuestas.
-    3. Hallazgos de `docs/auditoria/` (son de lo ya migrado: se le muestran antes de arreglar). Lo más grave: errores de
-       SQL convertidos en listas vacías (etapa 1 #1/#9/#24), redondeo distinto entre módulos (#2), transferencia sin
-       asiento (#3), sesión que se cierra con un corte de red (#4) y botones que abren el CRM en Pacientes, Médicos,
-       Historia y Certificados (etapa 0 H1–H5). También H17: permisos finos de Caja/NCF del PHP.
-  - **Agentes:** `.claude/agents/auditor-*` funcionan como subagentes (Agent con `subagent_type`). Solo leen; devuelven el
-    informe y la sesión principal lo guarda en `docs/auditoria/etapa-N-*.md`. Antes de la etapa 2 (paridad): `git pull` en
-    carcopilator y `tools/extraer-*.mjs` (la copia local era del 10-nov).
-  - **Skills:** los plugins de `ecovita-skills` no se cargaron como plugins en la sesión de claude.ai/code; se leyeron del
-    repo (`plugins/*/skills/*/SKILL.md`). Impeccable sin lanzador: se revisa contra el kit y `guia-diseno-modulos.md`.
+    1. pos-3, camino sin conexión: (a) modelo 3.2, recomendado, o (b) serie B. Si no responde, se sigue con (a).
+    2. Plan de flujos (`docs/plan-auditoria-flujos.md` §6):
+       - D1: venta del POS sin paciente.
+       - D2: un solo cierre de caja.
+       - D3: médico en el POS.
+       - D4: qué pasa con la cita al anular una venta del POS.
+  - **Queda de la auditoría** (todo de lo ya migrado):
+    - Necesita migrar archivos:
+      - H3: firma, sello y foto del médico.
+      - H8: papelera general.
+      - H9: adjuntos viejos de Evaluación y Notas.
+      - H10: receta adjunta a la cita.
+    - Ronda de limpieza: etapa 1 #12–#22 y #25–#29 (código muerto, `useBusquedaDiferida`, `errValidacion`, ancho de línea).
+    - H12: correr `npm run auditar-kit`.
+    - H13: README de módulos.
+    - H17: permisos de Caja y NCF.
+  - **Agentes y skills:**
+    - `.claude/agents/auditor-*` (incluido el nuevo `auditor-flujos`) son subagentes que solo leen. La sesión principal
+      guarda sus informes en `docs/auditoria/`.
+    - Antes de la etapa 2: `git pull` en carcopilator y `tools/extraer-*.mjs`.
+    - Las skills de `ecovita-skills` se leen del repo (`plugins/*/skills/*/SKILL.md`) cuando no cargan como plugins.
+  - **Prueba local que sirvió hoy:**
+    - Comprobar la API con `curl … | grep sin_token`: el proxy de vite responde 502 aunque la API no esté arriba.
+    - No correr `npm run verificar` con `next dev` encendido: el build pisa `.next` y el dev da 500. Hay que reiniciarlo.
 
 ### Piezas comunes (referencia para cualquier cuenta)
 - **POS (pos-1):** `modulos/pos/Cifras.tsx` (importe que rueda cifra a cifra; candidato al kit), `useVenta.ts` (líneas +

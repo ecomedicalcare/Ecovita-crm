@@ -72,7 +72,7 @@ export function Hero({ d, puede }: Props) {
           <Link to="/pacientes" className="pv-hbtn pv-hbtn--ghost"><Icono n="arrow-left" /> Volver</Link>
           {puede.editar && <Link to={`/pacientes/${p.id}/editar`} className="pv-hbtn pv-hbtn--ghost"><Icono n="pencil" /> Editar</Link>}
           <a href={rutaCarnet(p.id)} target="_blank" rel="noopener" className="pv-hbtn pv-hbtn--ghost" title="Carnet del paciente con QR para imprimir"><Icono n="id-card" /> Carnet</a>
-          {puede.eval && <a href={enCrm.evaluacion(p.id)} target="_blank" rel="noopener" className="pv-hbtn pv-hbtn--ghost"><Icono n="stethoscope" /> Evaluación</a>}
+          {puede.eval && <Link to={enCrm.evaluacion(p.id)} className="pv-hbtn pv-hbtn--ghost"><Icono n="stethoscope" /> Evaluación</Link>}
           {puede.cert && <Link to={enCrm.certificado(p.id)} className="pv-hbtn pv-hbtn--solid"><Icono n="scroll-text" /> Certificado</Link>}
         </div>
       </div>
@@ -82,7 +82,7 @@ export function Hero({ d, puede }: Props) {
             <div><small>Próxima cita</small><b>{fechaPv(prox.fecha, true).slice(0, 5)}{fechaPv(prox.fecha, true).slice(10)}</b><em>{cuando(dProx)} · {prox.estudio ?? 'Cita médica'}</em></div></div>
         ) : (
           <div className="pv-stat"><span className="pv-stat__ico"><Icono n="calendar-plus" /></span>
-            <div><small>Próxima cita</small><b>Sin programar</b><em><a href={enCrm.agendar(p.id)} target="_blank" rel="noopener">Agendar ahora</a></em></div></div>
+            <div><small>Próxima cita</small><b>Sin programar</b><em><Link to={enCrm.agendar(p.id)}>Agendar ahora</Link></em></div></div>
         )}
         <div className="pv-stat"><span className="pv-stat__ico"><Icono n="calendar-check" /></span>
           <div><small>Citas registradas</small><b>{d.citas.length}</b><em>{d.ultimaEval ? `Última evaluación ${fechaPv(d.ultimaEval.fecha)}` : 'Sin evaluaciones'}</em></div></div>

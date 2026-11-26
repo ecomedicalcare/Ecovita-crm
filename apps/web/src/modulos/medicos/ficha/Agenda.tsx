@@ -15,7 +15,7 @@ export function Agenda({ m, op, activa }: { m: Medico; op: OpcionesMedicos; acti
   return (
     <>
       <Cabeza ico="calendar-days" titulo="Agenda" sub="Citas asignadas: la semana pasada y los próximos 30 días."
-        extra={op.perm.agenda && <BotonEnlace tamano="sm" icono="external-link" href={enCrm.agenda()} target="_blank" rel="noopener">Abrir la agenda</BotonEnlace>} />
+        extra={op.perm.agenda && <BotonEnlace tamano="sm" icono="external-link" href={enCrm.agenda()}>Abrir la agenda</BotonEnlace>} />
       {error && !d ? <Vacio error icono="circle-x" titulo={error} />
         : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
           : !d.length ? <Vacio icono="calendar" titulo="Sin citas en este período" detalle="Las citas que se asignen a este médico en la Agenda aparecerán aquí." />
@@ -28,7 +28,7 @@ export function Agenda({ m, op, activa }: { m: Medico; op: OpcionesMedicos; acti
                       <b className="md-cita__h">{hora(c.fecha)}</b>
                       <div className="md-cita__t"><b>{c.pacienteId ? <Link to={`/pacientes/${c.pacienteId}`}>{c.nombre}</Link> : c.nombre}</b><small>{c.estudio ?? 'Consulta'}{c.telefono ? ` · ${c.telefono}` : ''}</small></div>
                       <EstadoCita e={c.estado} />
-                      {op.perm.agenda && <a className="ck-iconbtn" href={enCrm.agenda(c.id)} target="_blank" rel="noopener" aria-label="Abrir en la agenda" title="Abrir en la agenda"><Icono n="external-link" /></a>}
+                      {op.perm.agenda && <Link className="ck-iconbtn" to={enCrm.agenda(c.id)} aria-label="Abrir en la agenda" title="Abrir en la agenda"><Icono n="external-link" /></Link>}
                     </li>
                   ))}
                 </ul>

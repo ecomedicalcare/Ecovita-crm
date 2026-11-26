@@ -57,9 +57,10 @@ export const enCrm = {
   consulta: (hcId: number, consulta: number) => rutaExp(hcId, { consulta }),
   continuar: (hcId: number, consulta: number) => rutaExp(hcId, { editar: consulta }),
   misHistorias: () => '/historia-clinica?vista=mios',
-  agenda: (cita?: number) => urlCrm(cita ? `agenda.php?cita=${cita}` : 'agenda.php')!,
-  evaluacion: (id: number) => urlCrm(`evaluacion-medica.php?modo=editar&id=${id}`)!,
+  // Auditoría etapa 0 H2: Agenda y Evaluación ya están en Ecognia; solo la firma, el sello y la foto siguen en el CRM (H3)
+  agenda: (cita?: number) => (cita ? `/agenda?cita=${cita}` : '/agenda'),
+  evaluacion: (id: number) => `/evaluacion_medica/${id}/editar`,
   nota: (evaluacionId: number) => `/notas-evolucion/evaluacion/${evaluacionId}`,
-  evaluaciones: (q = '') => urlCrm(`evaluacion_medica.php${q}`)!,
+  evaluaciones: (q = '') => `/evaluacion_medica${q}`,
   firma: (id: number) => urlCrm(`medicos.php?id=${id}&tab=firma`)!,
 };

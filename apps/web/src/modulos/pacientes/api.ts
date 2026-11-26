@@ -39,14 +39,14 @@ export const etiquetas = (id: number, lista: string[]) => api<RespuestaPacientes
 export const vincularCita = (citaId: number, pacienteId: number) => api<RespuestaPacientes>('/api/pacientes/vincular-cita', { method: 'POST', body: JSON.stringify({ citaId, pacienteId }) });
 
 /**
- * Pantallas que todavía están en el CRM actual (se abren allá hasta su ronda): historia clínica, evaluación, agenda,
- * certificados, facturación y la papelera general.
+ * Accesos del paciente a otros módulos. Todos ya están en Ecognia (auditoría etapa 0 H1); solo la papelera general sigue
+ * en el CRM hasta que se migre (H8).
  */
 export const enCrm = {
   certificado: (id: number) => `/certificados?nuevo=1&pid=${id}`,
   factura: (id: number) => `/ventas/nueva?paciente=${id}`,
-  evaluacion: (id: number) => urlCrm(`evaluacion-medica.php?paciente_id=${id}`)!,
-  agendar: (id: number) => urlCrm(`agenda.php?paciente_id=${id}`)!,
+  evaluacion: (id: number) => `/evaluacion_medica/nueva?paciente_id=${id}`,
+  agendar: (id: number) => `/agenda?paciente_id=${id}`,
   papelera: () => urlCrm('papelera.php?modulo=pacientes')!,
 };
 

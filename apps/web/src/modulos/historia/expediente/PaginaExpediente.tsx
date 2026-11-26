@@ -86,7 +86,7 @@ export function PaginaExpediente() {
     toast('ok', r.msg, r.cita && r.cita.estado !== 'completada' && op?.perm.agenda
       ? { accion: { txt: 'Completar la cita', fn: () => window.open(enCrm.cita(r.cita!.id), '_blank', 'noopener') }, ms: 9000 } : {});
     setTab('resumen');
-    if (r.agendar && d) window.setTimeout(() => window.open(enCrm.agendar(d.paciente.id, r.agendar), '_blank', 'noopener'), 400);
+    if (r.agendar && d) window.setTimeout(() => navegar(enCrm.agendar(d.paciente.id, r.agendar)), 400);
   };
 
   if (error && !d) {

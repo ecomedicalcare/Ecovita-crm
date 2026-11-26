@@ -1,9 +1,9 @@
 import { pdf as pdfNota } from '../../notas/api';
 import type { DatosFicha } from '@ecovita/shared';
-import { Icono } from '@/kit';
-import { edad } from '../form/util';
+import { Icono, toast } from '@/kit';
 import { verPdf } from '../../medicolegal/pdf/archivo';
 import { Act, Badge, Btn, Cabecera, Item, VacioPv, fechaPv, fechaLocal } from './piezas';
+import { pdfEval, pdfInd, pdfPacs } from './abrir';
 import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /**
@@ -14,7 +14,7 @@ import '@/kit/estilos/modulos/pacientes-ficha.css';
 type P = { d: DatosFicha; id: number };
 
 export function Citas({ d, id }: P) {
-  const cta = <Btn to={`agenda.php?paciente_id=${id}`} ico="plus" txt="Agendar cita" v="primary" />;
+  const cta = <Btn to={`/agenda?paciente_id=${id}`} ico="plus" txt="Agendar cita" v="primary" />;
   return (
     <>
       <Cabecera ico="calendar" titulo="Historial de citas" cta={cta} />
@@ -32,7 +32,7 @@ export function Citas({ d, id }: P) {
 }
 
 export function Evaluaciones({ d, id, crear }: P & { crear: boolean }) {
-  const cta = crear ? <Btn to={`evaluacion-medica.php?paciente_id=${id}`} ico="plus" txt="Nueva evaluación" v="primary" /> : undefined;
+  const cta = crear ? <Btn to={`/evaluacion_medica/nueva?paciente_id=${id}`} ico="plus" txt="Nueva evaluación" v="primary" /> : undefined;
   return (
     <>
       <Cabecera ico="stethoscope" titulo="Evaluaciones médicas" cta={cta} />
@@ -40,7 +40,7 @@ export function Evaluaciones({ d, id, crear }: P & { crear: boolean }) {
         <div className="pv-list">
           {d.evals.map((e, i) => (
             <Item key={e.id} i={i} ico="stethoscope" t={e.codigo} s={`${fechaPv(e.fecha, true)}${e.medico ? ` · ${e.medico}` : ''}`} badge={<Badge estado={e.estado} />}
-              acts={<><Act to={`evaluacion-medica-pdf.php?id=${e.id}`} ico="eye" t="Ver PDF" /><Act to={`evaluacion-medica.php?modo=editar&id=${e.id}`} ico="pencil" t="Editar" /></>} />
+              acts={<><Act onClick={() => pdfEval(e.id)} ico="eye" t="Ver PDF" /><Act to={`/evaluacion_medica/${e.id}/editar`} ico="pencil" t="Editar" /></>} />
           ))}
         </div>
       )}
@@ -68,7 +68,7 @@ export function Notas({ d, crear }: P & { crear: boolean }) {
 }
 
 export function Estudios({ d, id, crear }: P & { crear: boolean }) {
-  const cta = crear ? <Btn to={`pacs.php?modo=nuevo&paciente_id=${id}`} ico="plus" txt="Nuevo estudio" v="primary" /> : undefined;
+  const cta = crear ? <Btn to={`/pacs/nuevo?paciente_id=${id}`} ico="plus" txt="Nuevo estudio" v="primary" /> : undefined;
   return (
     <>
       <Cabecera ico="microscope" titulo="Estudios · PACS Imágenes" cta={cta} />
@@ -77,7 +77,7 @@ export function Estudios({ d, id, crear }: P & { crear: boolean }) {
           {d.estudios.map((e, i) => (
             <Item key={e.id} i={i} ico="microscope" t={<>{e.numero}{e.urgente && <> <span className="pv-chip pv-chip--danger"><Icono n="siren" /> Urgente</span></>}</>}
               s={[e.tipo, e.modalidad, e.solicitud ? fechaPv(e.solicitud) : '—', e.interpreta].filter(Boolean).join(' · ')} badge={<Badge estado={e.estado} />}
-              acts={<><Act to={`pacs.php?modo=ver&id=${e.id}`} ico="eye" t="Ver" />{e.informeFinal && <Act to={`pacs-pdf.php?estudio_id=${e.id}`} ico="file-text" t="PDF" />}</>} />
+              acts={<><Act to={`/pacs/${e.id}`} ico="eye" t="Ver" />{e.informeFinal && <Act onClick={() => pdfPacs(e.id)} ico="file-text" t="PDF" />}</>} />
           ))}
         </div>
       )}
@@ -86,10 +86,8 @@ export function Estudios({ d, id, crear }: P & { crear: boolean }) {
 }
 
 export function Indicaciones({ d, id, crear }: P & { crear: boolean }) {
-  const p = d.paciente;
   const inds = d.inds ?? [];
-  const q = new URLSearchParams({ nueva: '1', pid: String(id), pnombre: `${p.apellido}, ${p.nombre}`, pedad: String(edad(p.fechaNacimiento ?? '')?.y ?? 0), pcedula: p.cedula ?? p.pasaporte ?? '' });
-  const cta = crear ? <Btn to={`indicaciones.php?${q}`} ico="plus" txt="Nueva indicación" v="primary" /> : undefined;
+  const cta = crear ? <Btn to={`/ordenes?nueva=indicacion&pid=${id}`} ico="plus" txt="Nueva indicación" v="primary" /> : undefined;
   return (
     <>
       <Cabecera ico="notebook-pen" titulo="Indicaciones médicas" cta={cta} />
@@ -98,7 +96,7 @@ export function Indicaciones({ d, id, crear }: P & { crear: boolean }) {
           {inds.map((x, i) => (
             <Item key={x.id} i={i} ico="notebook-pen" t={x.numero} badge={<Badge estado={x.estado} />}
               s={<>{fechaPv(x.emision)}{x.medico ? ` · ${x.medico}` : ''}{x.impresa > 0 && <> · <Icono n="printer" /> {x.impresa}x</>}</>}
-              acts={<><Act to={`indicaciones-pdf.php?id=${x.id}`} ico="file-text" t="Ver PDF" /><Act to={`indicaciones.php?modo=ver&id=${x.id}`} ico="eye" t="Detalle" /></>} />
+              acts={<><Act onClick={() => pdfInd(x.id)} ico="file-text" t="Ver PDF" /><Act to={`/${x.tipo === 'receta' ? 'recetas' : 'ordenes'}?modo=ver&id=${x.id}`} ico="eye" t="Detalle" /></>} />
           ))}
         </div>
       )}
@@ -116,7 +114,7 @@ export function Documentos({ d, id, crear }: P & { crear: boolean }) {
         <div className="pv-list">
           {docs.map((x, i) => (
             <Item key={x.id} i={i} ico="file-signature" t={x.tipo ?? 'Documento'} s={`${fechaPv(x.fecha, true)}${x.medico ? ` · ${x.medico}` : ''}`} badge={<Badge estado={x.estado} />}
-              acts={<><Act to={`/medico-legales/${x.id}`} ico="eye" t="Ver" />{x.estado !== 'pendiente' && <Act ico="file-text" t="PDF" onClick={() => void verPdf(x.id).catch(() => undefined)} />}</>} />
+              acts={<><Act to={`/medico-legales/${x.id}`} ico="eye" t="Ver" />{x.estado !== 'pendiente' && <Act ico="file-text" t="PDF" onClick={() => void verPdf(x.id).catch((e: Error) => toast('error', e.message))} />}</>} />
           ))}
         </div>
       )}

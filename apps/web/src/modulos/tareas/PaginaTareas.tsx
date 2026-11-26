@@ -40,7 +40,7 @@ export function PaginaTareas() {
   const mover = useCallback(async (t: Tarea, fecha: string, hora: string | null | undefined, dur?: number) => {
     try {
       const x = await enviar('mover', { id: t.id, fecha, ...(hora !== undefined ? { hora } : {}), ...(dur ? { duracion: dur } : {}) });
-      toast('ok', x.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void enviar('mover', { id: t.id, fecha: t.fecha, hora: t.hora, duracion: t.duracion }).then(() => toast('ok', 'Listo: la tarea volvió a como estaba.')) } });
+      toast('ok', x.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void enviar('mover', { id: t.id, fecha: t.fecha, hora: t.hora, duracion: t.duracion }).then(() => toast('ok', 'Listo: la tarea volvió a como estaba.')).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } });
     } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo mover.'); }
   }, []);
   /** Crear en el sitio (clic en un hueco): como el CRM, «Tarea creada» con Deshacer. */
@@ -48,7 +48,7 @@ export function PaginaTareas() {
     try {
       const x = await enviar('guardar', { titulo, fecha, hora, duracion, categoria, prioridad: 'normal', repetir: 'no' });
       const id = x.tarea?.id ?? x.id;
-      toast('ok', 'Tarea creada', { ms: 8000, ...(id ? { accion: { txt: 'Deshacer', fn: () => void enviar('eliminar', { id }) } } : {}) });
+      toast('ok', 'Tarea creada', { ms: 8000, ...(id ? { accion: { txt: 'Deshacer', fn: () => void enviar('eliminar', { id }).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } } : {}) });
     } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo crear.'); throw e; }
   }, []);
   const accion = useCallback(async (t: Tarea, a: 'hecha' | 'eliminar') => {
@@ -57,7 +57,7 @@ export function PaginaTareas() {
       if (!t.puede_editar) return toast('warn', 'Solo quien la creó puede eliminarla.');
       if (!(await confirmar({ title: '¿Mandar la tarea a la papelera?', confirmButtonText: 'Mandar a la papelera', confirmButtonColor: '#dc2626', text: t.titulo })).isConfirmed) return;
       const x = await enviar('eliminar', { id: t.id });
-      toast('ok', x.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { id: t.id }) } });
+      toast('ok', x.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { id: t.id }).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } });
     } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo.'); }
   }, []);
   const cambiarVista = (v: VistaTareas) => { setVista(v); guardarVista('tareas:vista', v); };

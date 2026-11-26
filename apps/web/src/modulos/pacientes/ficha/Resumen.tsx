@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { pdfHc } from './abrir';
 import { CategoryScale, Chart, Filler, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono, aplicarTemaChart, usePaleta } from '@/kit';
@@ -85,7 +86,7 @@ export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean;
             <div className="pv-card__s">{fechaPv(prox.fecha, true)} <span className={`pv-chip pv-chip--${dp <= 1 ? 'warn' : 'info'}`}><Icono n={dp <= 1 ? 'bell-ring' : 'timer'} /> {cuando(dp)}</span></div>
           </>
         ) : (
-          <><div className="pv-card__s">Sin citas programadas.</div><div className="pv-card__a"><Btn to={`agenda.php?paciente_id=${p.id}`} ico="calendar-plus" txt="Agendar cita" v="soft" /></div></>
+          <><div className="pv-card__s">Sin citas programadas.</div><div className="pv-card__a"><Btn to={`/agenda?paciente_id=${p.id}`} ico="calendar-plus" txt="Agendar cita" v="soft" /></div></>
         )}
       </article>
 
@@ -117,7 +118,7 @@ export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean;
           <>
             <div className="pv-big">{cert.numero}</div>
             <div className="pv-card__s">{TIPOS[cert.tipo] ?? cert.tipo.replace(/_/g, ' ')}{dv !== null && <> · <strong>{dv < 0 ? 'Vencido' : dv === 0 ? 'Vence hoy' : `Vence en ${dv} días`}</strong></>}</div>
-            <div className="pv-card__a"><Btn to={`certificados-pdf.php?id=${cert.id}`} ico="file-text" txt="Ver PDF" v="soft" /></div>
+            <div className="pv-card__a"><Btn to={`/certificados/${cert.id}?pdf=1`} ico="file-text" txt="Ver PDF" v="soft" /></div>
           </>
         ) : <div className="pv-card__s">Sin certificados emitidos.</div>}
       </article>
@@ -128,7 +129,7 @@ export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean;
           <>
             <div className="pv-big">{p.empresa.nombre}</div>
             {p.empresa.sector && <div className="pv-card__s">{p.empresa.sector}</div>}
-            <div className="pv-card__a"><Btn to={`empresas.php?modo=ver&id=${p.empresaId}`} ico="building-2" txt="Ver empresa" v="soft" /></div>
+            <div className="pv-card__a"><Btn to={`/empresas/${p.empresaId}`} ico="building-2" txt="Ver empresa" v="soft" /></div>
           </>
         ) : <div className="pv-card__s">Sin empresa vinculada.</div>}
       </article>
@@ -144,10 +145,10 @@ export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean;
         <div className="pv-card__h"><Icono n="zap" /> Acciones rápidas</div>
         <div className="pv-quick">
           {puede.cert && <Btn to={`/certificados?nuevo=1&pid=${p.id}`} ico="scroll-text" txt="Nuevo certificado" v="primary" />}
-          {puede.eval && <Btn to={`evaluacion-medica.php?paciente_id=${p.id}`} ico="stethoscope" txt="Nueva evaluación" />}
-          <Btn to={`agenda.php?paciente_id=${p.id}`} ico="calendar-plus" txt="Agendar cita" />
+          {puede.eval && <Btn to={`/evaluacion_medica/nueva?paciente_id=${p.id}`} ico="stethoscope" txt="Nueva evaluación" />}
+          <Btn to={`/agenda?paciente_id=${p.id}`} ico="calendar-plus" txt="Agendar cita" />
           {puede.hc && p.hc && <Link className="pv-btn" to={rutaHistoria(p.id)}><Icono n="clipboard-list" /> Historia clínica</Link>}
-          {p.hc && <Btn to={`hc-exportar-pdf.php?hc_id=${p.hc.id}`} ico="file-down" txt="Exportar HC (PDF)" />}
+          {p.hc && <Btn onClick={() => pdfHc(p.id)} ico="file-down" txt="Exportar HC (PDF)" />}
           {puede.editar && <Btn to={`/pacientes/${p.id}/editar`} ico="pencil" txt="Editar datos" />}
         </div>
       </article>
