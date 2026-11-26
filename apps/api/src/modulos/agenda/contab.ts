@@ -156,3 +156,15 @@ export async function revertirAsiento(c: Cliente, aid: number, motivo: string, u
   await ej(`UPDATE contabilidad.asientos SET descripcion = coalesce(descripcion, '') || :n WHERE id = :a`, { n: ` [REVERTIDO por ${numero} · ${m}]`, a: aid }, c);
   return { como: 'revertido', monto: Number(a.total_debe), numero };
 }
+
+/**
+ * Quita el cobro de una cita, dentro de la transacción de quien llama: cancela su asiento (o lo revierte si el período está
+ * cerrado), saca el dinero de la caja chica o del banco y limpia el cobro. Lo usan «Anular cobro» de la Agenda y, para que
+ * anular vaya en un solo sentido (flu-1, H3), «Anular cobro» de Ventas en una factura que vino de la cita.
+ */
+export async function quitarCobroCita(c: Cliente, cita: Fila, motivo: string, uid: number) {
+  await cancelarAsientoDeCita(c, cita, motivo, uid);
+  await ej(`UPDATE agenda.citas SET metodo_pago_id = NULL, cuenta_destino_tipo = NULL, caja_destino_id = NULL, banco_destino_id = NULL, asiento_id = NULL,
+      pagado_at = NULL, pagado_por = NULL, monto_pagado = NULL, fecha_actualizacion = now() WHERE id = :id`, { id: cita.id }, c);
+  await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, comentario, fecha_cambio) VALUES (:c, :u, 'anular_cobro', :t, now())`, { c: cita.id, u: uid, t: motivo }, c);
+}

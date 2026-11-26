@@ -16,6 +16,7 @@ import { Cifras, fmt } from './Cifras';
 import { Cobro } from './Cobro';
 import { ModalLinea } from './ModalLinea';
 import { Recibo } from './Recibo';
+import { CitaMedico } from './CitaMedico';
 import { useVenta } from './useVenta';
 import { useMenuPos } from './menu/useMenuPos';
 import './pos.css';
@@ -27,7 +28,7 @@ import './pos.css';
  * pos-3: sin internet sigue cobrando con los números reservados del equipo (cola cifrada y ticket con la leyenda del modelo
  * de la DGII); `sinSesion` es el cajero que entró con su PIN.
  */
-const CAB0: Cab = { cliente: { ...FINAL }, condicion: 'contado', ncf_tipo_id: 0, notas: '' };
+const CAB0: Cab = { cliente: { ...FINAL }, condicion: 'contado', ncf_tipo_id: 0, notas: '', medico_id: 0, cita_id: 0 };
 type Editando = { item: api.ItemPos; k?: string } | null;
 
 /** Solo claro: quita el oscuro mientras el POS está abierto y lo devuelve al salir. */
@@ -83,7 +84,14 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
     if ((await confirmar({ title: '¿Emitir a crédito?', html: `Se emite la factura por <b>RD$ ${fmt(v.totales.total)}</b> y queda por cobrar a <b>${cab.cliente.nombre}</b>.`, confirmButtonText: 'Emitir', icon: 'question' })).isConfirmed) void vender([], 0);
   };
   const nueva = () => { v.limpiar(); setCab(CAB0); setHecha(null); setVerRecibo(false); setUuid(api.nuevoUuid()); };
-  const cobrar = () => { if (hecha || !v.lineas.length || oc) return; if (cab.condicion === 'credito') void credito(); else if (!bloqueada && v.totales.total > 0) setCobrando(true); };
+  // flu-1 (D3): con servicios en el recibo, la cita necesita su médico (si hay médicos registrados)
+  const medicos = catDatos?.medicos ?? [], faltaMedico = medicos.length > 0 && !cab.medico_id && v.lineas.some((l) => l.item.tipo !== 'producto');
+  const [marcarMedico, setMarcarMedico] = useState(false);
+  const cobrar = () => {
+    if (hecha || !v.lineas.length || oc) return;
+    if (faltaMedico) { setMarcarMedico(true); toast('warn', 'Elige el médico de la cita (arriba del recibo).'); return; }
+    if (cab.condicion === 'credito') void credito(); else if (!bloqueada && v.totales.total > 0) setCobrando(true);
+  };
   const menu = useMenuPos({ v, cab, setCab, cab0: CAB0, caja, hecha: !!hecha, nueva, cobrar, off, sinSesion: !!sinSesion });
   const lineaEd = edita?.k ? v.lineas.find((l) => l.k === edita.k) : undefined;
 
@@ -101,7 +109,7 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
     <div className="pos-cobrar">
       {bloqueada && <p className="ck-hint pos-aviso"><Icono n="lock" /> Abre tu turno de caja para cobrar.</p>}
       {cab.condicion === 'credito'
-        ? <Boton variante="primary" icono="calendar-clock" className="pos-cobrar__b" disabled={!v.lineas.length || oc} ocupado={oc} onClick={credito}>Emitir a crédito</Boton>
+        ? <Boton variante="primary" icono="calendar-clock" className="pos-cobrar__b" disabled={!v.lineas.length || oc} ocupado={oc} onClick={cobrar}>Emitir a crédito</Boton>
         : <Boton variante="primary" icono="hand-coins" className="pos-cobrar__b" disabled={!v.lineas.length || bloqueada || !(v.totales.total > 0)} onClick={cobrar} title="F4">
           Cobrar <Cifras valor={v.totales.total} /></Boton>}
     </div>
@@ -126,7 +134,9 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
           : <Catalogo items={catDatos.items} categorias={catDatos.categorias} enRecibo={v.enRecibo} onAgregar={(it) => !hecha && v.agregar(it)}
             onMantener={(it) => !hecha && setEdita({ item: it, k: v.lineas.find((l) => l.item.id === it.id)?.k })} />}
         <Recibo lineas={v.lineas} totales={v.totales} totalDe={v.totalDe} pie={pie}
-          cabeza={<Cabeza cab={cab} tipos={baseDatos?.tipos ?? []} onCambiar={(c) => setCab((x) => ({ ...x, ...c }))} />}
+          cabeza={<><Cabeza cab={cab} tipos={baseDatos?.tipos ?? []} onCambiar={(c) => setCab((x) => ({ ...x, ...c, ...(c.cliente ? { cita_id: 0 } : {}) }))} />
+            <CitaMedico medicos={medicos} medicoId={cab.medico_id} citaId={cab.cita_id} cliente={{ tipo: cab.cliente.tipo, id: cab.cliente.id }} enLinea={!sinSesion}
+              falta={marcarMedico && faltaMedico} onCambiar={(c) => setCab((x) => ({ ...x, ...c }))} /></>}
           onCantidad={(k, n) => v.poner(k, { cantidad: n })} onQuitar={v.quitar} onEditar={(k) => { const l = v.lineas.find((x) => x.k === k); if (l && !hecha) setEdita({ item: l.item, k }); }} />
       </main>
       {!hecha && v.lineas.length > 0 && <button type="button" className="pos-movil" onClick={() => setVerRecibo((x) => !x)} aria-expanded={verRecibo}>

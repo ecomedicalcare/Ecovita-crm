@@ -101,3 +101,7 @@ export async function turnosDe(fecha: string, q?: Cliente) {
   return new Map((await sel<{ cita_id: number; turno: number; veces: number }>('SELECT cita_id, turno, veces FROM agenda.sala_turnos WHERE fecha = :f', { f: fecha }, q))
     .map((t) => [Number(t.cita_id), { turno: Number(t.turno), veces: Number(t.veces) }]));
 }
+
+/** flu-1 / D2 (Carlos): una cita cobrada con factura cuyo cobro está en un turno de Ventas cuenta SOLO en el cierre de Ventas. */
+export const SOLO_EN_VENTAS = `AND NOT EXISTS (SELECT 1 FROM ventas.documentos vd JOIN ventas.cobros vc ON vc.documento_id = vd.id AND vc.anulado_en IS NULL AND vc.caja_sesion_id IS NOT NULL
+        WHERE vd.cita_id = c.id AND vd.tipo = 'factura' AND vd.estado <> 'anulada' AND vd.deleted_at IS NULL)`;

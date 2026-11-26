@@ -67,6 +67,15 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (26-nov-2026)
 
+> **26-nov (6):** **flu-1 hecha** (migración **055**):
+> - el POS deja la cita en la Agenda con su médico, o cobra la cita de hoy;
+> - el cobro facturado cuenta en un solo cierre;
+> - anular va en un solo sentido;
+> - 14 hallazgos del agente arreglados.
+>
+> Ver `docs/auditoria/flujo-1-dinero.md` y `tools/cuadre.sql`. Siguiente: el **resto de pos-4** (aviso en el CRM y Finanzas ›
+> Equipos sin conexión) y mostrarle a Carlos H7 (el cierre de la Agenda contaba citas completadas sin cobro).
+>
 > **26-nov (5):** #172 (ronda B) **fusionado**. Decisiones de Carlos anotadas:
 > - pos-3: (a) por defecto y (b) si se configura.
 > - Plan de flujos D1–D4: cita rápida de consumidor final, un solo cierre de caja (Ventas), el POS elige el médico, y al
@@ -273,7 +282,7 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **pos-3 + subida (pos-4)** en su PR. Siguiente: resto de pos-4 y flu-1.
+- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **flu-1** en su PR. Siguiente: el resto de pos-4 (Carlos: «Flu 1 y luego resto de Pos 4»).
   - Fusionados hoy: #170 (pos-1 y pos-2) y #171 (ronda A + plan de flujos). Carlos pidió en el chat que los PR se
     fusionen cuando el CI esté en verde.
   - **Preguntas abiertas a Carlos:**

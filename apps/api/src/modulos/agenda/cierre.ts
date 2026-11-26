@@ -1,6 +1,6 @@
 import { redondear2 } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
-import { err, esFecha, exigir, hoyRd, puede, sumarDias, type Quien } from './comun';
+import { SOLO_EN_VENTAS, err, esFecha, exigir, hoyRd, puede, sumarDias, type Quien } from './comun';
 import { papel } from './impresos';
 import { autoCierre, totalAnterior } from './cierreAuto';
 
@@ -8,6 +8,7 @@ import { autoCierre, totalAnterior } from './cierreAuto';
  * Recibo de cierre (agenda-cierre.php): lo cobrado en un día, semana, mes, año o rango, por método de pago y banco, con
  * la serie por día (o por mes en rangos largos) y la lista de cobros para elegir cuáles entran. Solo es un reporte: no
  * toca pagos ni asientos. Cuenta lo cobrado (pagado_at) o completado, no cancelado; fecha = la del cobro o la de la cita.
+ * Lo cobrado con factura (desde la Agenda o el POS) va solo en el cierre de Ventas (flu-1, D2).
  */
 type P = 'dia' | 'semana' | 'mes' | 'anio' | 'rango';
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -46,6 +47,8 @@ export async function cierre(q: Quien, g: URLSearchParams) {
     FROM agenda.citas c LEFT JOIN contabilidad.tipos_pago tp ON tp.id = c.metodo_pago_id
     LEFT JOIN contabilidad.bancos bk ON c.cuenta_destino_tipo = 'banco' AND bk.id = c.banco_destino_id
     WHERE c.deleted_at IS NULL AND c.estado <> 'cancelada' AND (c.pagado_at IS NOT NULL OR c.estado = 'completada')
+      -- flu-1 / D2 (Carlos): lo cobrado con factura vigente cuyo cobro está en un turno de Ventas se cuenta SOLO allá
+      ${SOLO_EN_VENTAS}
       AND coalesce(c.pagado_at, c.fecha) >= :d::date AND coalesce(c.pagado_at, c.fecha) < (:h::date + 1)
       ${metodo > 0 ? 'AND c.metodo_pago_id = :m' : metodo === -1 ? 'AND c.metodo_pago_id IS NULL' : ''} ${medico > 0 ? 'AND (c.medico_id = :med OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :med AND x.deleted_at IS NULL))' : ''}
     ORDER BY ff, c.id`, { d: desde, h: hasta, m: metodo, med: medico });
