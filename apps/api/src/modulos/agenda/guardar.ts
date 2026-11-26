@@ -1,7 +1,8 @@
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { avisarCreacion } from './avisos/disparos';
-import { duraciones, err, esFecha, exigir, hayDescEstudio, log, pagada, puede, type Quien } from './comun';
+import { duraciones, err, esFecha, exigir, facturaVigente, hayDescEstudio, log, pagada, puede, type Quien } from './comun';
+import { autorInv, consumirCita, devolverCita } from '../inventario/consumo';
 import { conflicto } from './disponibilidad';
 
 /**
@@ -162,12 +163,15 @@ export async function eliminarCita(q: Quien, i: In, p: Peticion) {
     const x = await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE', { id }, c);
     if (!x) throw err('Cita no encontrada.', 404, 'no_encontrado');
     if (pagada(x)) throw err('Esta cita ya está cobrada: primero anula el cobro.', 409, 'cobrada');
+    const fv = await facturaVigente(id, c); // flu-2 / H9
+    if (fv) throw err(`Esta cita tiene la factura ${fv} vigente: anúlala primero en Ventas.`, 409, 'factura');
     await ej('UPDATE agenda.citas SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m WHERE id = :id', { u: q.uid, m: motivo, id }, c);
     await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_anterior, comentario, fecha_cambio) VALUES (:c, :u, 'papelera', :e, :m, now())`,
       { c: id, u: q.uid, e: x.estado, m: motivo }, c);
-    return String(x.nombre);
+    return { nombre: String(x.nombre), completada: x.estado === 'completada' };
   });
-  await log(q, 'eliminar_cita', `Cita #${id} (${r}) a la papelera: ${motivo}`, p, id);
+  await log(q, 'eliminar_cita', `Cita #${id} (${r.nombre}) a la papelera: ${motivo}`, p, id);
+  if (r.completada) await devolverCita(id, await autorInv(q.uid), p); // flu-2 / H15b: sus insumos vuelven al inventario
   return { ok: true as const, msg: 'Cita enviada a la papelera.' };
 }
 
@@ -175,8 +179,9 @@ export async function eliminarCita(q: Quien, i: In, p: Peticion) {
 export async function restaurarCita(q: Quien, i: In, p: Peticion) {
   exigir(puede(q, 'puede_eliminar_citas'));
   const id = Number(i.id) || 0;
-  if (!(await ej('UPDATE agenda.citas SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL WHERE id = :id AND deleted_at IS NOT NULL', { id })))
-    throw err('Esa cita no está en la papelera.', 404, 'no_encontrado');
+  const r = await uno<{ estado: string }>('UPDATE agenda.citas SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL WHERE id = :id AND deleted_at IS NOT NULL RETURNING estado', { id });
+  if (!r) throw err('Esa cita no está en la papelera.', 404, 'no_encontrado');
   await log(q, 'restaurar_cita', `Cita #${id} restaurada`, p, id);
+  if (r.estado === 'completada') await consumirCita(id, await autorInv(q.uid), p); // flu-2 / H15b: vuelve a usar sus insumos
   return { ok: true as const, msg: 'Cita restaurada.' };
 }

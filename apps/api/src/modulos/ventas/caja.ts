@@ -16,7 +16,8 @@ const SESION = `c.id::int AS id, c.numero, c.estado, coalesce((SELECT coalesce(n
 const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 
 async function totalesDe(id: number, t?: Parameters<typeof uno>[2]): Promise<TotalesCaja> {
-  const f = await sel<{ metodo: string; m: number; n: number }>(`SELECT metodo, sum(monto)::float AS m, count(*)::int AS n FROM ventas.cobros WHERE caja_sesion_id = :id AND anulado_en IS NULL GROUP BY metodo`, { id }, t);
+  const f = await sel<{ metodo: string; m: number; n: number }>(`SELECT metodo, sum(monto)::float AS m, count(*)::int AS n FROM ventas.cobros WHERE caja_sesion_id = :id
+    AND (anulado_en IS NULL OR anulado_caja_sesion_id IS DISTINCT FROM :id AND anulado_caja_sesion_id IS NOT NULL) GROUP BY metodo`, { id }, t); // flu-2 / H5: lo devuelto en otro turno sigue contando aquí
   const o: TotalesCaja = { efectivo: 0, tarjeta: 0, transferencia: 0, cheque: 0, seguro: 0, otro: 0, total: 0, cobros: 0 };
   for (const x of f) { (o as unknown as Record<string, number>)[x.metodo] = r2(x.m); o.total = r2(o.total + x.m); o.cobros += x.n; }
   // flu-1 / H8: lo anulado aquí de un turno ya cerrado sale de este turno (devolución), no cambia el turno cerrado
@@ -25,7 +26,7 @@ async function totalesDe(id: number, t?: Parameters<typeof uno>[2]): Promise<Tot
   return o;
 }
 export async function sesionAbierta(uid: number, t?: Parameters<typeof uno>[2]) {
-  return (await uno<{ id: number }>(`SELECT id::int AS id FROM ventas.caja_sesiones WHERE usuario_id = :uid AND estado = 'abierta'`, { uid }, t))?.id ?? null;
+  return (await uno<{ id: number }>(`SELECT id::int AS id FROM ventas.caja_sesiones WHERE usuario_id = :uid AND estado = 'abierta'${t ? ' FOR SHARE' : ''}`, { uid }, t))?.id ?? null; // flu-2 / H6: el cierre espera a que termine el cobro
 }
 const ajustes = async () => ({ obligatoria: await cfgBool('caja_obligatoria', false), fondo_sugerido: await cfgNum('caja_fondo_sugerido', 0, 0, 1e7),
   tolerada: await cfgNum('caja_diferencia_tolerada', 100, 0, 1e6), conteo: await cfgBool('caja_conteo_billetes', true) });
@@ -88,6 +89,10 @@ export async function reabrirCaja(q: Quien, i: Record<string, unknown>, p: Petic
     const x = await uno<{ numero: string; usuario_id: number }>(`SELECT numero, usuario_id::int AS usuario_id FROM ventas.caja_sesiones WHERE id = :id AND estado = 'cerrada' FOR UPDATE`, { id }, t);
     if (!x) throw err('Esa caja no existe o no está cerrada.', 404, 'no_encontrado');
     if (await sesionAbierta(x.usuario_id, t)) throw err('Esa persona ya tiene otro turno abierto: que lo cierre primero.');
+    // flu-2 / H16: el cierre anterior se guarda antes de reabrir (si no, el nuevo cierre lo taparía)
+    await ej(`UPDATE ventas.caja_sesiones SET cierres = coalesce(cierres, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('cerrada_en', cerrada_en, 'cerrada_por', cerrada_por,
+        'esperado_efectivo', esperado_efectivo, 'contado_efectivo', contado_efectivo, 'diferencia', diferencia, 'totales', totales, 'conteo', conteo, 'notas', notas_cierre,
+        'reabierta_en', now(), 'reabierta_por', :u::bigint, 'motivo', :m::text)) WHERE id = :id`, { u: q.uid, m: motivo, id }, t);
     await ej(`UPDATE ventas.caja_sesiones SET estado = 'abierta', reabierta_en = now(), reabierta_por = :u, motivo_reapertura = :m WHERE id = :id`, { u: q.uid, m: motivo, id }, t);
     return x;
   });

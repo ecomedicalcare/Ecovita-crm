@@ -587,3 +587,18 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
   - los asientos (la base no tiene cuentas contables; sale la alerta).
 
   Hay que repetir la prueba en producción con HTTPS.
+
+### flu-2 · Anulaciones y reversos — arreglos (26-nov-2026)
+- **H1 (crítico):** «Emitir factura» del editor de Ventas respondía 404. Lo había roto un comentario de flu-1 (PR #179).
+- **H4:** la Agenda no cobra una cita que tiene factura en Ventas (responde «cóbrala allá»). Así el dinero no entra dos veces.
+- **H5:** reabrir un turno y volver a cerrarlo no resta dos veces lo devuelto en otro turno.
+- **H6:** anular y cobrar bloquean el turno, así que no chocan con el cierre de caja.
+- **H7:** anular la factura de una venta del POS deja la cita pendiente en la misma transacción.
+- **H9:** una cita con factura vigente no se cancela ni va a la papelera.
+- **H10:** la anulación manual de NCF rechaza los números que están en una factura vigente.
+- **H13:** no se anula una cotización ya convertida en factura.
+- **H15b:** mandar a la papelera una cita completada devuelve sus insumos; restaurarla los vuelve a usar.
+- **H16 · Migración 060:** al reabrir un turno, su cierre anterior queda guardado en `cierres`.
+- **Cuadre:** C25–C42 nuevas; C10 y C17 ajustadas.
+- **Esperan a Carlos:** H2 + H3 (nota de crédito, E34 y ANECF), H8, H12, H14 y H15a
+  (`docs/auditoria/flujo-2-anulaciones.md`).
