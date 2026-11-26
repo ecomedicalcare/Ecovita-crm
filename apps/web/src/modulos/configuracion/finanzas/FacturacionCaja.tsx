@@ -59,6 +59,14 @@ export function Caja() {
         </div>
         <p className="cfg-hint"><Icono n="info" /> Reabrir un turno cerrado lo puede hacer quien tiene «Anular facturas»; queda en la bitácora con el motivo.</p>
       </Tarjeta>
+      <Tarjeta id="cfgPosOffline" icono="cloud-off" tinte="violet" titulo="POS sin conexión" desc="Qué sale cuando el punto de venta cobra sin internet (pos-3)">
+        <Alternar etiqueta="Modo sin conexión" valor={s.b<string>('pos_offline_modo')} onCambiar={(v) => s.poner('pos_offline_modo', v)}
+          opciones={[{ valor: 'diferido', etiqueta: 'Comprobante al volver (recomendado)', icono: 'clock' }, { valor: 'serie_b', etiqueta: 'Serie B', icono: 'receipt' }]} />
+        <p className="cfg-hint"><Icono n="info" /> {s.b<string>('pos_offline_modo') === 'serie_b'
+          ? 'Modelo 4.2 de la DGII: el equipo emite con NCF de serie B reservados por adelantado.'
+          : 'Modelo 3.2 de la DGII: el ticket dice «Documento no válido para fines fiscales» y el e-CF se emite al volver la conexión.'}</p>
+        <div className="cfg-hub-grid">{num('pos_bloque_tamano', 'Números reservados por equipo', 'por bloque', 2000)}</div>
+      </Tarjeta>
     </>}</MarcoSeccion>
   );
 }

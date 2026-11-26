@@ -1,5 +1,5 @@
 import { METODOS_COBRO, redondear2 } from '@ecovita/shared';
-import { sel } from '@/lib/pg';
+import { ej, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
 import { sesionAbierta } from './caja';
@@ -39,13 +39,30 @@ function pagosDe(v: unknown): Pago[] {
   return ps;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function yaVendida(uuid: string) {
+  const d = await uno<{ id: number; numero: string; ncf: string; estado: string }>(`SELECT id::int AS id, coalesce(numero, '') AS numero, coalesce(ncf, '') AS ncf, estado
+    FROM ventas.documentos WHERE uuid_origen = :u AND deleted_at IS NULL`, { u: uuid });
+  if (!d || d.estado === 'borrador') return null;
+  const recibos = (await sel<{ n: string }>(`SELECT numero AS n FROM ventas.cobros WHERE documento_id = :id AND anulado_en IS NULL ORDER BY id`, { id: d.id })).map((x) => x.n);
+  return { id: d.id, numero: d.numero, ncf: d.ncf, mensaje: `Esta venta ya estaba registrada (factura ${d.numero}).`, recibos, aviso: '' };
+}
+
 export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticion) {
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para facturar.');
   const credito = s(i.condicion) === 'credito', pagos = credito ? [] : pagosDe(i.pagos);
   if (!credito && !pagos.length) throw err('Indica cómo paga el cliente.');
   // Antes de emitir: si la caja es obligatoria y no hay turno, no se deja una factura emitida sin cobrar
   if (!credito && !(await sesionAbierta(q.uid)) && (await cfgBool('caja_obligatoria', false))) throw err('Abre tu turno de caja antes de cobrar.', 409, 'sin_caja');
+  // pos-3 / plan de flujos P4: cada venta lleva su UUID; si ya llegó (doble toque, reintento por red), se devuelve la misma
+  const uuid = UUID.test(s(i.uuid)) ? s(i.uuid).toLowerCase() : null;
+  if (uuid) { const ya = await yaVendida(uuid); if (ya) return ya; }
   const g = await guardarVenta(q, { tipo: 'factura', cliente: i.cliente, fecha: i.fecha, vence: '', ncf_tipo_id: i.ncf_tipo_id || null, moneda: 'DOP', notas: s(i.notas), lineas: i.lineas }, p);
+  if (uuid) {
+    // Dos peticiones a la vez: el índice único deja pasar una sola; la otra borra su borrador y devuelve la primera
+    const ok = await ej(`UPDATE ventas.documentos SET uuid_origen = :u WHERE id = :id`, { u: uuid, id: g.id }).then(() => true, () => false);
+    if (!ok) { await ej(`UPDATE ventas.documentos SET deleted_at = now() WHERE id = :id AND estado = 'borrador'`, { id: g.id }); const ya = await yaVendida(uuid); if (ya) return ya; }
+  }
   const e = await emitirVenta(q, g.id, p);
   const recibos: string[] = [];
   try {

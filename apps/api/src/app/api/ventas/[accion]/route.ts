@@ -10,6 +10,7 @@ import { guardarVenta } from '@/modulos/ventas/guardar';
 import { buscarClientes, catalogoVentas, clientePaciente, leerVenta, listarVentas } from '@/modulos/ventas/leer';
 import { ajustesPdf, pdfVenta } from '@/modulos/ventas/pdf';
 import { catalogoPos, venderPos } from '@/modulos/ventas/pos';
+import { listarEquipos, pedirBloques, registrarEquipo, revocarEquipo } from '@/modulos/ventas/posEquipos';
 
 import { tasaDe } from '@/modulos/tesoreria/tasas';
 
@@ -20,13 +21,14 @@ type P = { accion: string };
 /**
  * /api/ventas/:accion — Ventas (fin-4a, docs/plan-finanzas.md). Entrar pide «Ver facturas»; cada acción revisa además
  * su permiso del CRM: crear, emitir y cobrar con «Facturar»; anular facturas o cobros con «Anular facturas». El POS (pos-1)
- * usa pos_catalogo y pos_vender, con «Facturar».
+ * usa pos_catalogo y pos_vender, con «Facturar»; los equipos sin conexión (pos-3) se activan y revocan con «Anular
+ * facturas» y piden sus bloques con «Facturar» y el token del equipo.
  */
 export const GET = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
   if (accion === 'ecf_xml') return xmlEcfDoc(q, Number(sp.get('id')) || 0, peticionDe(req));
   const r: Record<string, () => Promise<unknown>> = { lista: () => listarVentas(q, sp), documento: () => leerVenta(q, Number(sp.get('id')) || 0),
-    clientes: () => buscarClientes(q, sp.get('q') ?? ''), catalogo: () => catalogoVentas(q, sp.get('q') ?? ''), pdf: () => pdfVenta(q, Number(sp.get('id')) || 0, peticionDe(req)), pdf_ajustes: () => ajustesPdf(), caja: () => estadoCaja(q), pos_catalogo: () => catalogoPos(q), cliente_paciente: () => clientePaciente(q, Number(sp.get('id')) || 0),
+    clientes: () => buscarClientes(q, sp.get('q') ?? ''), catalogo: () => catalogoVentas(q, sp.get('q') ?? ''), pdf: () => pdfVenta(q, Number(sp.get('id')) || 0, peticionDe(req)), pdf_ajustes: () => ajustesPdf(), caja: () => estadoCaja(q), pos_catalogo: () => catalogoPos(q), pos_equipos: () => listarEquipos(q), cliente_paciente: () => clientePaciente(q, Number(sp.get('id')) || 0),
     tasa: async () => ({ tasa: await tasaDe(sp.get('moneda') ?? 'DOP', /^\d{4}-\d{2}-\d{2}$/.test(sp.get('fecha') ?? '') ? sp.get('fecha')! : new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)) }) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
@@ -37,7 +39,8 @@ export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }
   const w: Record<string, () => Promise<unknown>> = { guardar: () => guardarVenta(q, i, p), emitir: () => emitirVenta(q, Number(i.id) || 0, p),
     convertir: () => convertirCotizacion(q, Number(i.id) || 0, p), cobrar: () => cobrarVenta(q, i, p), anular_cobro: () => anularCobro(q, i, p), anular: () => anularVenta(q, i, p),
     enviar: () => enviarVenta(q, i, p, new URL(req.url).origin), caja_abrir: () => abrirCaja(q, i, p), caja_cerrar: () => cerrarCaja(q, i, p), caja_reabrir: () => reabrirCaja(q, i, p), ecf_enviar: () => enviarEcfAhora(q, Number(i.id) || 0, p),
-    pos_vender: () => venderPos(q, i, p) };
+    pos_vender: () => venderPos(q, i, p), pos_equipo_registrar: () => registrarEquipo(q, i, p), pos_equipo_revocar: () => revocarEquipo(q, i, p),
+    pos_bloques: () => pedirBloques(q, i, p) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion]());
 });
