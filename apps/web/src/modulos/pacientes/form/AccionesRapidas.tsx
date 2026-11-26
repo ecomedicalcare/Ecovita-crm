@@ -22,7 +22,7 @@ export function AccionesRapidas({ p, onCerrar }: { p: Registrado | null; onCerra
           <div className="eco-pac-quick__q">¿Qué deseas hacer ahora?</div>
           <div className="eco-pac-quick__grid">
             {items.map(([href, ico, t, prim]) => (
-              href.startsWith('/') ? <Link key={t} className="eco-pac-quick__btn" to={href} onClick={onCerrar}><Icono n={ico} /> {t}</Link>
+              href.startsWith('/') ? <Link key={t} className={`eco-pac-quick__btn${prim ? ' is-primary' : ''}`} to={href} onClick={onCerrar}><Icono n={ico} /> {t}</Link>
                 : <a key={t} className={`eco-pac-quick__btn${prim ? ' is-primary' : ''}`} href={href} target="_blank" rel="noopener"><Icono n={ico} /> {t}</a>
             ))}
           </div>

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Bandera, Boton, BotonIcono, EstadoCarga, Icono } from '@/kit';
+import { Bandera, Boton, BotonIcono, EstadoCarga, Icono, toast } from '@/kit';
 import { infoIdioma } from '../pdf/otros';
 import { useConsulta } from '@/lib/consulta';
 import { claveDetalle, detalle, pdfDatos } from '../api';
@@ -24,7 +24,7 @@ export default function PaginaDetalle() {
   const a = useAccCert(), oe = useOpcEstado();
   const [sp] = useSearchParams();
   useEffect(() => { // ?pdf=1 (Historia clínica, ficha del paciente): esta pestaña muestra el certificado listo para imprimir
-    if (sp.get('pdf') === '1' && id) void pdfDatos(id).then((d) => { escribirDoc(window, documentoCert([d])); }).catch(() => undefined);
+    if (sp.get('pdf') === '1' && id) void pdfDatos(id).then((d) => { escribirDoc(window, documentoCert([d])); }).catch((e: Error) => toast('error', `No se pudo abrir el PDF: ${e.message}`));
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const { datos: c, error } = useConsulta(claveDetalle(id), () => detalle(claveDetalle(id)), { mantener: true });
   if (error) return <div className="ck-page cx-page"><div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="search-x" /></div>

@@ -35,13 +35,13 @@ export function PulsoMedicos({ d, verSinFirma }: { d: ResumenMedicos | undefined
         <div className="md-pend">
           <button type="button" className={`md-pend__i${k?.sinDocumentos ? ' is-warn' : ''}`} onClick={verSinFirma}>
             <span><Icono n="signature" /></span><div><b>{nf(k?.sinDocumentos ?? 0)}</b><small>médicos sin firma o sello</small></div></button>
-          <a className={`md-pend__i${k?.evaluaciones ? ' is-warn' : ''}`} href={enCrm.evaluaciones('?estado=borrador')} target="_blank" rel="noopener">
-            <span><Icono n="file-text" /></span><div><b>{nf(k?.evaluaciones ?? 0)}</b><small>evaluaciones sin firmar</small></div></a>
-          <a className={`md-pend__i${k?.notas ? ' is-warn' : ''}`} href={enCrm.evaluaciones()} target="_blank" rel="noopener">
-            <span><Icono n="notebook-pen" /></span><div><b>{nf(k?.notas ?? 0)}</b><small>notas de evolución sin firmar</small></div></a>
+          <Link className={`md-pend__i${k?.evaluaciones ? ' is-warn' : ''}`} to={enCrm.evaluaciones('?estado=borrador')}>
+            <span><Icono n="file-text" /></span><div><b>{nf(k?.evaluaciones ?? 0)}</b><small>evaluaciones sin firmar</small></div></Link>
+          <Link className={`md-pend__i${k?.notas ? ' is-warn' : ''}`} to="/notas-evolucion">
+            <span><Icono n="notebook-pen" /></span><div><b>{nf(k?.notas ?? 0)}</b><small>notas de evolución sin firmar</small></div></Link>
           {!!d?.empresas.length && (
             <div className="md-pend__emp"><Icono n="building-2" />
-              {d.empresas.map((e) => <a key={e.id} href={enCrm.evaluaciones(`?empresa=${e.id}&estado=borrador`)} target="_blank" rel="noopener">{e.nombre} <b>{e.pend}</b></a>)}</div>
+              {d.empresas.map((e) => <Link key={e.id} to={enCrm.evaluaciones(`?empresa=${e.id}&estado=borrador`)}>{e.nombre} <b>{e.pend}</b></Link>)}</div>
           )}
         </div>
       </div>

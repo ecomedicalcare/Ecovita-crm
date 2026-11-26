@@ -40,7 +40,7 @@ export function ModalTarea({ pedido, onCerrar }: Props) {
     if (!(await confirmar({ title: '¿Mandar la tarea a la papelera?', icon: 'warning', confirmButtonText: 'Mandar a la papelera', confirmButtonColor: '#dc2626', text: t!.titulo })).isConfirmed) return;
     try {
       const r = await enviar('eliminar', { id: t!.id }); onCerrar();
-      toast('ok', r.msg, { ms: 9000, accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { id: t!.id }).then((x) => toast('ok', x.msg)) } });
+      toast('ok', r.msg, { ms: 9000, accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { id: t!.id }).then((x) => toast('ok', x.msg)).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } });
     } catch (e) { toast('error', (e as Error).message); }
   };
   useEffect(() => {

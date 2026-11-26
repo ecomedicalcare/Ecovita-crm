@@ -34,7 +34,7 @@ export function ModalCert({ pedido, op, onCerrar }: { pedido: PedidoCert | null;
     (async () => {
       if (pedido.modo === 'nuevo') {
         let base = nuevo(op);
-        if (pedido.pid) { const p = await cargarPaciente(pedido.pid).catch(() => null); if (p) base = { ...base, pac: p }; }
+        if (pedido.pid) { const p = await cargarPaciente(pedido.pid).catch((e: Error) => { toast('warn', `No se pudo cargar el paciente: ${e.message}`); return null; }); if (p) base = { ...base, pac: p }; }
         if (vivo) setF({ ...base, cuerpo: plantillaDe(base, bd) });
         return;
       }

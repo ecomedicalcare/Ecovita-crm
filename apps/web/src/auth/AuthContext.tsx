@@ -2,7 +2,7 @@ import { limpiarConsultas, limpiarVistas } from '@/lib/consulta';
 import { telonCerrar } from '@/lib/telon';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { tienePermiso, type LoginResponse, type PermisoPedido, type UsuarioSesion } from '@ecovita/shared';
-import { api, refrescar, tokens } from '@/lib/api';
+import { api, refrescar, refrescoFalloPorRed, tokens } from '@/lib/api';
 
 type Estado = 'cargando' | 'autenticado' | 'anonimo';
 /** Por qué terminó la sesión: el login lo muestra con su aviso (?ok=logout / ?error=sesion_expirada). */
@@ -43,11 +43,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // desactivada o sesión cerrada desde otro lado), la sesión termina y el login lo avisa.
   useEffect(() => {
     if (estado !== 'autenticado') return;
-    const id = window.setInterval(
-      () => void refrescar().then((r) => (r ? setUsuario(r.usuario) : aplicar(null, 'sesion_expirada'))),
-      14 * 60 * 1000,
-    );
-    return () => window.clearInterval(id);
+    // Un corte de red o un error del servidor no cierra la sesión: se reintenta a los 15, 30, 60… s (hasta 5 veces, antes de
+    // que venza el access token). Solo el rechazo del servidor (401/403) la termina. Auditoría etapa 1 #4.
+    let espera = 0;
+    const renovar = (intento = 0): void => void refrescar().then((r) => {
+      if (r) return setUsuario(r.usuario);
+      if (refrescoFalloPorRed() && intento < 5) { espera = window.setTimeout(() => renovar(intento + 1), 15_000 * 2 ** intento); return; }
+      aplicar(null, 'sesion_expirada');
+    });
+    const id = window.setInterval(() => renovar(), 14 * 60 * 1000);
+    return () => { window.clearInterval(id); window.clearTimeout(espera); };
   }, [estado, aplicar]);
 
   const iniciarSesion = useCallback((r: LoginResponse) => aplicar(r), [aplicar]);

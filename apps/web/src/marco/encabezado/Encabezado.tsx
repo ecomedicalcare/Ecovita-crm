@@ -79,7 +79,8 @@ export function Encabezado() {
 
   // «Nueva cita» salió del menú lateral (más espacio para los módulos): ahora es un botón del header
   const nuevaCita = useCallback(
-    () => (hayModalNuevaCita() ? abrirModalNuevaCita() : navegar(rutaDe(moduloPorClave.get('agenda') ?? { k: 'agenda', u: 'agenda' }))),
+    // Auditoría etapa 1 #5: sin modal registrado, abre la Agenda con «Nueva cita» (?nueva=1), no solo la Agenda
+    () => (hayModalNuevaCita() ? abrirModalNuevaCita() : navegar(`${rutaDe(moduloPorClave.get('agenda') ?? { k: 'agenda', u: 'agenda' })}?nueva=1`)),
     [navegar],
   );
 

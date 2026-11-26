@@ -44,7 +44,7 @@ export function ModalCrear({ pedido, op, onCerrar, abrir }: Props) {
       const base = { id: pedido.paciente.id, nombre: pedido.paciente.nombre, apellido: pedido.paciente.apellido ?? '', hc_id: null } as PacienteHcBusqueda;
       setPac(base);
       // desde «Atención de hoy»: la ficha real del paciente (y si ya tiene historia, se abre)
-      void pacientes('', pedido.paciente.id).then((r) => { if (r[0]) elegir(r[0]); }).catch(() => undefined);
+      void pacientes('', pedido.paciente.id).then((r) => { if (r[0]) elegir(r[0]); }).catch((e: Error) => toast('warn', `No se pudo cargar el paciente: ${e.message}`));
     }
   }, [pedido]); // eslint-disable-line react-hooks/exhaustive-deps
 

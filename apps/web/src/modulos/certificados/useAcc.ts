@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useConsulta } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
 import * as api from './api';
 import { abrirCert, abrirTraducir } from './eventos';
 import type { AccCert } from './menus';
@@ -12,8 +11,8 @@ export function useAccCert(): AccCert | null {
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   return useMemo(() => op ? {
     op, ir: (id) => nav(`/certificados/${id}`), editar: (id) => abrirCert({ modo: 'editar', id }), renovar: (id, numero) => abrirCert({ modo: 'renovar', id, numero }),
-    traducir: abrirTraducir, // Evaluación médica sigue en el CRM hasta su ronda
-    evaluacion: (pid, ev) => void window.open(urlCrm(ev ? `evaluacion-medica.php?modo=ver&id=${ev}` : `evaluacion-medica.php?paciente_id=${pid}`)!, '_blank', 'noopener'),
+    traducir: abrirTraducir, // Evaluación médica ya está en Ecognia (auditoría etapa 0 H5)
+    evaluacion: (pid, ev) => nav(ev ? `/evaluacion_medica/${ev}` : `/evaluacion_medica/nueva?paciente_id=${pid}`),
   } : null, [op, nav]);
 }
 

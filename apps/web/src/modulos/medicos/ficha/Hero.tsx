@@ -14,7 +14,7 @@ export function Hero({ m, op, editar, cambio, salir }: { m: Medico; op: Opciones
   const mas = (btn: HTMLElement) => abrirMenu(btn, [
     { txt: 'Ficha en PDF (ver e imprimir)', ico: 'file-text', fn: () => void verFichaMedico(m.id).catch((e: Error) => toast('error', e.message)) },
     { txt: 'Descargar ficha PDF', ico: 'download', fn: () => void descargarFichaMedico(m.id).catch((e: Error) => toast('error', e.message)) },
-    op.perm.agenda && { txt: 'Abrir la agenda', ico: 'calendar-days', href: enCrm.agenda(), target: '_blank' },
+    op.perm.agenda && { txt: 'Abrir la agenda', ico: 'calendar-days', href: enCrm.agenda() },
     op.perm.hc && { txt: 'Historias clínicas', ico: 'folder-heart', href: enCrm.misHistorias() },
     op.perm.admin && !!m.usuarioId && { txt: 'Ver su usuario', ico: 'user-round', href: `/perfil/${m.usuarioId}` },
     op.perm.editarRol && '-',

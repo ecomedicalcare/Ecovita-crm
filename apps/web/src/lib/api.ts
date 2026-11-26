@@ -60,16 +60,21 @@ async function pedir(url: string, init: RequestInit, ms: number): Promise<Respon
   }
 }
 
+/** Auditoría etapa 1 #4: si el último refresco falló por red o por el servidor (5xx), la sesión no está vencida: se reintenta. */
+let falloDeRed = false;
+export const refrescoFalloPorRed = () => falloDeRed;
+
 /** Pide un access token nuevo con la cookie del refresh. Varias llamadas a la vez comparten una sola petición. */
 export function refrescar(): Promise<LoginResponse | null> {
   refrescando ??= fetch(`${BASE}/api/auth/refresh`, conTope({ method: 'POST', credentials: 'include' }, TOPE_LEER))
     .then(async (res) => {
+      falloDeRed = res.status >= 500;
       if (!res.ok) return null;
       const datos = (await res.json()) as LoginResponse;
       accessToken = datos.accessToken;
       return datos;
     })
-    .catch(() => null)
+    .catch(() => { falloDeRed = true; return null; })
     .finally(() => {
       refrescando = null;
     });
@@ -87,6 +92,7 @@ export async function api<T>(ruta: string, init: RequestInit = {}, reintento = t
   if (res.status === 401 && reintento && !ruta.startsWith('/api/auth/')) {
     const nueva = await refrescar();
     if (nueva) return api<T>(ruta, init, false);
+    if (falloDeRed) throw new ErrorApi(0, 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.', 'red'); // no se cierra la sesión
     accessToken = null;
     alExpirar?.();
   }

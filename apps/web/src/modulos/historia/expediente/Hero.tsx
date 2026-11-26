@@ -1,4 +1,5 @@
 import type { ExpedienteHc } from '@ecovita/shared';
+import { useNavigate } from 'react-router-dom';
 import { Boton, BotonIcono, Icono, abrirMenu, fecha, hace, nf, toast } from '@/kit';
 import { enCrm, pdf } from '../api';
 import { Avatar, errorDe, nombreDe, sevI, sexoTxt } from '../util';
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export function Hero({ d, hoy, perm, nueva, editar, ir, irPaciente }: Props) {
+  const navegar = useNavigate();
   const p = d.paciente, hc = d.hc;
   const cerr = d.consultas.filter((c) => c.estado === 'cerrada');
   const ult = cerr[0] ?? null;
@@ -70,7 +72,7 @@ export function Hero({ d, hoy, perm, nueva, editar, ir, irPaciente }: Props) {
       <div className="hc-hero__acts">
         {d.puede.consultar && borr && <Boton variante="warn" icono="file-pen-line" onClick={() => editar(borr.id)}>Continuar borrador</Boton>}
         {d.puede.consultar && <Boton variante="primary" icono="stethoscope" onClick={nueva}>Nueva consulta</Boton>}
-        {perm.agendar && <Boton icono="calendar-plus" onClick={() => window.open(enCrm.agendar(p.id, prox && prox >= hoy ? prox : null), '_blank', 'noopener')}>Agendar</Boton>}
+        {perm.agendar && <Boton icono="calendar-plus" onClick={() => navegar(enCrm.agendar(p.id, prox && prox >= hoy ? prox : null))}>Agendar</Boton>}
         <Boton icono="file-plus-2" onClick={(e) => docs(e.currentTarget)}>Documento</Boton>
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => mas(e.currentTarget)} />
       </div>

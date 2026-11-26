@@ -21,13 +21,13 @@ interface Ev { k: string; f: string; t: string; d: string; u: string }
 function eventos(d: DatosFicha): Ev[] {
   const it: Ev[] = [];
   const add = (k: string, f: string | null, t: string, det: string, u = '') => f && !Number.isNaN(fechaLocal(f).getTime()) && it.push({ k, f, t, d: det, u });
-  d.citas.filter((c) => c.estado === 'completada').forEach((c) => add('cita', c.fecha, 'Cita completada', c.estudio ?? '', 'agenda.php'));
-  d.evals.forEach((e) => add('eval', e.fecha, 'Evaluación médica', e.codigo, `evaluacion-medica.php?modo=editar&id=${e.id}`));
+  d.citas.filter((c) => c.estado === 'completada').forEach((c) => add('cita', c.fecha, 'Cita completada', c.estudio ?? '', `/agenda?cita=${c.id}`));
+  d.evals.forEach((e) => add('eval', e.fecha, 'Evaluación médica', e.codigo, `/evaluacion_medica/${e.id}`));
   (d.notas ?? []).forEach((n) => add('nota', n.fecha, 'Nota de evolución', n.codigo, `/notas-evolucion/${n.id}`));
   d.certs.forEach((c) => add('cert', c.emision, 'Certificado emitido', c.numero, `/certificados/${c.id}`));
   d.recetas.forEach((r) => add('rec', r.emision, 'Receta (módulo anterior)', r.numero));
-  (d.inds ?? []).forEach((i) => add(i.tipo === 'receta' ? 'rec' : 'ind', i.emision, i.tipo === 'receta' ? 'Receta médica' : 'Indicación médica', i.numero, `indicaciones-pdf.php?id=${i.id}`));
-  d.estudios.forEach((x) => add('pacs', x.solicitud, 'Estudio de imágenes', `${x.numero}${x.tipo ? ` · ${x.tipo}` : ''}`, `pacs.php?modo=ver&id=${x.id}`));
+  (d.inds ?? []).forEach((i) => add(i.tipo === 'receta' ? 'rec' : 'ind', i.emision, i.tipo === 'receta' ? 'Receta médica' : 'Indicación médica', i.numero, `/${i.tipo === 'receta' ? 'recetas' : 'ordenes'}?modo=ver&id=${i.id}`));
+  d.estudios.forEach((x) => add('pacs', x.solicitud, 'Estudio de imágenes', `${x.numero}${x.tipo ? ` · ${x.tipo}` : ''}`, `/pacs/${x.id}`));
   (d.docs ?? []).forEach((x) => add('doc', x.fecha, 'Documento firmado', x.tipo ?? ''));
   return it.sort((a, b) => fechaLocal(b.f).getTime() - fechaLocal(a.f).getTime());
 }

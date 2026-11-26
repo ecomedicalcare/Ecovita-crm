@@ -18,7 +18,6 @@ import '@/kit/estilos/modulos/historia.css';
 type Fila = Record<string, unknown>;
 const s = (v: unknown) => (v == null ? '' : String(v));
 const est = (v: unknown) => (v ? <span className="ck-tag">{s(v).charAt(0).toUpperCase() + s(v).slice(1).replace('_', ' ')}</span> : null);
-const L = (href: string, ico: string, t: string) => <a className="ck-iconbtn" href={href} target="_blank" rel="noopener" title={t} aria-label={t}><Icono n={ico} /></a>;
 const R = (to: string, ico: string, t: string) => <Link className="ck-iconbtn" to={to} title={t} aria-label={t}><Icono n={ico} /></Link>;
 const err = (e: unknown) => toast('error', e instanceof Error ? e.message : 'No se pudo abrir el documento.');
 
@@ -77,11 +76,11 @@ export function TabDocumentos({ d, perm, verConsulta }: Props) {
             <>{r.consulta_id ? <BotonIcono icono="stethoscope" etiqueta="Ver consulta" onClick={() => verConsulta(Number(r.consulta_id))} /> : null}{perm.agenda && R(enCrm.cita(Number(r.id)), 'external-link', 'Abrir en la Agenda')}</>)} />
         {(x.estudios ?? []).length > 0 && <Grupo ico="scan-line" t="Estudios de imágenes (PACS)" filas={x.estudios!}
           fila={(r) => fila(r, '#4f46e5', 'scan-line', <>{s(r.tipo) || s(r.modalidad) || 'Estudio'} <span className="ck-code">{s(r.numero)}</span></>, fecha(s(r.fecha)),
-            L(enCrm.estudio(Number(r.id)), 'external-link', 'Abrir en PACS'))} />}
+            R(enCrm.estudio(Number(r.id)), 'eye', 'Abrir en PACS'))} />}
         {(x.evaluaciones ?? []).length > 0 && <Grupo ico="hard-hat" t="Evaluaciones médicas (salud ocupacional)" filas={x.evaluaciones!}
-          fila={(r) => fila(r, '#ea580c', 'hard-hat', <span className="ck-code">{s(r.numero) || `#${s(r.id)}`}</span>, fecha(s(r.fecha)), L(enCrm.evaluacionPdf(Number(r.id)), 'file-text', 'PDF'))} />}
+          fila={(r) => fila(r, '#ea580c', 'hard-hat', <span className="ck-code">{s(r.numero) || `#${s(r.id)}`}</span>, fecha(s(r.fecha)), <BotonIcono icono="file-text" etiqueta="PDF" onClick={() => void import('../../evaluaciones/pdf/archivo').then((m) => m.verPdf(() => m.cargarDoc(Number(r.id)))).catch(err)} />)} />}
         {(x.notas ?? []).length > 0 && <Grupo ico="notebook-pen" t="Notas de evolución" filas={x.notas!}
-          fila={(r) => fila(r, '#0891b2', 'notebook-pen', <span className="ck-code">{s(r.numero) || `#${s(r.id)}`}</span>, fecha(s(r.fecha)), L(`/notas-evolucion/${s(r.id)}`, 'eye', 'Ver'))} />}
+          fila={(r) => fila(r, '#0891b2', 'notebook-pen', <span className="ck-code">{s(r.numero) || `#${s(r.id)}`}</span>, fecha(s(r.fecha)), R(`/notas-evolucion/${s(r.id)}`, 'eye', 'Ver'))} />}
       </div>
     </>
   );

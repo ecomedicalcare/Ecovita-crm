@@ -36,5 +36,6 @@ export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda
       return;
     }
     nueva({ fecha: fecha ?? op.hoy, hora });
-  }, [op]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Auditoría etapa 1 #5: también con `sp`, para que funcione si ya se está en la Agenda (los parámetros se quitan al leerlos)
+  }, [op, sp]); // eslint-disable-line react-hooks/exhaustive-deps
 }

@@ -45,9 +45,10 @@ export const Cabecera = ({ ico, titulo, sub, cta }: { ico: string; titulo: strin
     {cta && <div className="pv-pane__cta">{cta}</div>}
   </header>
 );
-/** Botón-enlace: interno («/ruta») con Link; del CRM (archivo .php) en otra pestaña. */
-export function Btn({ to, ico, txt, v }: { to: string; ico: string; txt: string; v?: 'primary' | 'soft' }) {
+/** Botón-enlace: interno («/ruta») con Link; sin `to`, un botón (`onClick`, p. ej. abrir un PDF); del CRM (.php) en otra pestaña. */
+export function Btn({ to, ico, txt, v, onClick }: { to?: string; ico: string; txt: string; v?: 'primary' | 'soft'; onClick?: () => void }) {
   const cls = `pv-btn${v ? ` pv-btn--${v}` : ''}`;
+  if (!to) return <button type="button" className={cls} onClick={onClick}><Icono n={ico} /> {txt}</button>;
   return to.startsWith('/') ? <Link to={to} className={cls}><Icono n={ico} /> {txt}</Link>
     : <a href={urlCrm(to) ?? to} className={cls} target="_blank" rel="noopener"><Icono n={ico} /> {txt}</a>;
 }

@@ -3,7 +3,6 @@ import type {
   DetalleConsultaHistoria, ExpedienteHc, ListaHc, OpcionesHc, PacienteHcBusqueda, RespuestaHcMasivo, ResumenHc,
 } from '@ecovita/shared';
 import { api } from '@/lib/api';
-import { urlCrm } from '@/lib/crm';
 import { invalidar } from '@/lib/consulta';
 
 /** Llamadas de Historia clínica (historia-clinica-actions.php → /api/historia/:accion). */
@@ -67,7 +66,7 @@ export async function pdf(pid: number, consultaId?: number) {
   pdfMake.createPdf(documentoHc(e, d.centro, d.usuario, hoy, ahora, f.firma), undefined, undefined, vfs).open();
 }
 
-/** Lo que todavía vive en el CRM (Agenda, Indicaciones/recetas, Certificados, PACS, Evaluaciones) hasta su ronda. */
+/** Accesos a otros módulos desde la Historia clínica: todos ya están en Ecognia (auditoría etapa 0 H4). */
 export const enCrm = {
   // La Agenda ya está en Ecognia (agenda-6c): enlaces directos a la cita o a «Nueva cita» con el paciente puesto
   agendar: (pid: number, fecha?: string | null) => `/agenda?paciente_id=${pid}${fecha ? `&fecha=${fecha}` : ''}`,
@@ -82,8 +81,7 @@ export const enCrm = {
   indicacion: (id: number) => `/recetas?modo=ver&id=${id}`,
   certificado: (id: number) => `/certificados/${id}`,
   certificadoPdf: (id: number) => `/certificados/${id}?pdf=1`,
-  estudio: (id: number) => urlCrm(`pacs.php?modo=ver&id=${id}`)!,
-  evaluacionPdf: (id: number) => urlCrm(`evaluacion-medica-pdf.php?id=${id}`)!,
+  estudio: (id: number) => `/pacs/${id}`,
 };
 
 /** Catálogo de vacunas (pestaña Vacunas): las activas para sugerir; con ?todas=1, también las inactivas (para editarlo). */

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { CitaHoyHc, FilaHc } from '@ecovita/shared';
-import { Boton, BotonEnlace, Icono, Interruptor } from '@/kit';
+import { Boton, BotonEnlace, Icono, Interruptor, toast } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { EnVivo } from '../pacientes/Seccion';
 import * as api from './api';
@@ -42,7 +42,7 @@ export function PaginaHistoria() {
       if (!p) return;
       if (p.hc_id) navegar(rutaExp(p.hc_id, nueva ? { nueva: true, cita } : {}), { replace: true });
       else setCrear({ paciente: { id: p.id, nombre: p.nombre, apellido: p.apellido }, consultar: nueva, cita });
-    }).catch(() => undefined);
+    }).catch((e: Error) => toast('warn', `No se pudo abrir el expediente del paciente: ${e.message}`));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const poner = useCallback((c: Partial<api.FiltrosHc>) => setF((a) => ({ ...a, ...c, p: 'p' in c ? c.p! : 1 })), [setF]);
@@ -87,7 +87,7 @@ export function PaginaHistoria() {
           <div className="ck-sec__head">
             <span className="ck-sec__ico hc-ico-hoy"><Icono n="calendar-heart" /></span><h2>Atención de hoy</h2><span className="hc-count">{nHoy}</span>
             {medico && <span className="ck-sec__end hc-solomias"><Interruptor etiqueta="Solo mis citas" checked={solo} onChange={(e) => setSolo(e.target.checked)} /></span>}
-            {perm?.agenda && <BotonEnlace variante="ghost" tamano="sm" className={medico ? '' : 'ck-sec__end'} href={api.enCrm.agenda()} target="_blank" rel="noopener" icono="arrow-right">Abrir la agenda</BotonEnlace>}
+            {perm?.agenda && <BotonEnlace variante="ghost" tamano="sm" className={medico ? '' : 'ck-sec__end'} href={api.enCrm.agenda()} icono="arrow-right">Abrir la agenda</BotonEnlace>}
           </div>
           <div className="ck-tabs-wrap hc-hoy-wrap">
             <Hoy citas={citas} solo={solo && medico} consultar={!!perm?.consultar} a={hoy} />
@@ -98,7 +98,7 @@ export function PaginaHistoria() {
       <Lista
         f={f} poner={poner} d={lista.datos} cargando={lista.actualizando} error={lista.error} recargar={lista.recargar}
         medicos={op?.medicos ?? []} perm={{ consultar: !!perm?.consultar, pacientes: !!perm?.pacientes, agendar: !!perm?.agendar }}
-        abrir={(r: FilaHc, o) => abrir(r.hc_id, o)} irPaciente={(pid) => navegar(`/pacientes/${pid}`)} agendar={(pid) => window.open(api.enCrm.agendar(pid), '_blank', 'noopener')}
+        abrir={(r: FilaHc, o) => abrir(r.hc_id, o)} irPaciente={(pid) => navegar(`/pacientes/${pid}`)} agendar={(pid) => navegar(api.enCrm.agendar(pid))}
       />
       <ModalCrear pedido={crear} op={op} onCerrar={() => setCrear(null)} abrir={abrir} />
       <Datalists />

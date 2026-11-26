@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import qrcode from 'qrcode-generator';
 import type { PdfCert } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { Icono, toast } from '@/kit';
 import { api, ErrorApi } from '@/lib/api';
 import { urlCrm } from '@/lib/crm';
 import { telonAbrir } from '@/lib/telon';
@@ -41,7 +41,7 @@ export default function PaginaValidarCert() {
     try { const d = await pdf(); escribirDoc(w, documentoCert([d]), { imprimir }); }
     catch { w.close(); }
   };
-  useEffect(() => { if (c?.estado === 'activo' && sp.get('descargar') === '1') void pdf().then((d) => { escribirDoc(window, documentoCert([d])); }).catch(() => undefined); }, [c]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (c?.estado === 'activo' && sp.get('descargar') === '1') void pdf().then((d) => { escribirDoc(window, documentoCert([d])); }).catch((e: Error) => toast('error', `No se pudo abrir el PDF: ${e.message}`)); }, [c]); // eslint-disable-line react-hooks/exhaustive-deps
   const url = c ? urlValidarCert(c.token) : '';
   const qr = useMemo(() => { if (!url) return ''; const q = qrcode(0, 'H'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace(/fill="#000000"/g, 'fill="#1e293b"'); }, [url]);
   const ce = c?.centro ?? centro, logo = ce?.logo ? urlCrm(ce.logo) : null;

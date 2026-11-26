@@ -1,3 +1,4 @@
+import { toast } from '@/kit';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { PdfDoc, ValidacionDoc } from '@ecovita/shared';
@@ -34,7 +35,7 @@ export default function PaginaValidar() {
   // Enlace de descarga del correo / WhatsApp / SMS (&descargar=1): si sigue vigente, abre el documento listo para guardar o imprimir
   useEffect(() => {
     if (!d?.pdf || sp.get('descargar') !== '1') return;
-    void api<PdfDoc>(`/api/publico/indicacion?token=${encodeURIComponent(t)}&pdf=1`).then((p) => { escribirDoc(window, documentoHtml([p], true)); }).catch(() => undefined);
+    void api<PdfDoc>(`/api/publico/indicacion?token=${encodeURIComponent(t)}&pdf=1`).then((p) => { escribirDoc(window, documentoHtml([p], true)); }).catch((e: Error) => toast('error', `No se pudo abrir el PDF: ${e.message}`));
   }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <main className="val">
