@@ -78,7 +78,7 @@ export interface Cierre {
   /** Quien imprime el cierre (sale en el recibo, como el CRM). */
   quien: string;
   p: PeriodoCierre; desde: string; hasta: string; etiqueta: string; titulo: string; filtros: string[]; porMes: boolean; nombres: boolean;
-  total: number; n: number; nTodos: number; pacientes: number; mejor: { k: string; n: number; total: number } | null;
+  total: number; n: number; nTodos: number; pacientes: number; porCobrar?: { n: number; total: number }; mejor: { k: string; n: number; total: number } | null;
   metodos: { nombre: string; id: number; n: number; pac: number; total: number; bancos: { nombre: string; n: number; pac: number; total: number }[] }[];
   serie: { k: string; n: number; total: number }[];
   cobros: { id: number; nombre: string | null; metodo: string; banco: string; monto: number; f: string; entra: boolean; pac: number }[];

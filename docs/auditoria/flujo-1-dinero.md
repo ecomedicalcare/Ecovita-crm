@@ -48,7 +48,7 @@
 | H4 | Media | La factura de la cita se hace en 3 transacciones; si el cobro falla, el reintento no cobra y no hay «Por revisar» | El turno se cierra a mitad del proceso | Una sola transacción, o reintentar el cobro; agregar «Por revisar» en la Agenda | **a medias**: volver a cobrar ya cobra el saldo de la factura emitida (probado); falta una sola transacción y «Por revisar» |
 | H5 | Media | El descuento repartido como porcentaje da una factura de 2,000.01 por un cobro de 2,000.00 | 3 estudios de 1,000 con precio final de 2,000 | Repartir en montos: la última línea absorbe la diferencia | **arreglado**: reparto en montos, la última línea absorbe los centavos |
 | H6 | Media | `guardar` de Ventas aceptaba `cita_id` del cliente (`origen='cita'` y nunca se asienta) | Un POST a mano | Ignorar `cita_id` en el POST público | **arreglado**: la ruta pone `cita_id: null` |
-| H7 | Media | El cierre de la Agenda suma las completadas **sin** cobro (viene del CRM PHP) | Una cita completada a crédito se contaba como dinero | Contar solo lo cobrado y mostrar lo «Por cobrar» aparte. **Mostrar a Carlos** antes | pendiente · Carlos |
+| H7 | Media | El cierre de la Agenda suma las completadas **sin** cobro (viene del CRM PHP) | Una cita completada a crédito se contaba como dinero | Contar solo lo cobrado y mostrar lo «Por cobrar» aparte. **Mostrar a Carlos** antes | **arreglado** (Carlos lo aprobó el 26-nov): el cierre y el período anterior cuentan solo lo cobrado, por la fecha del cobro; «Por cobrar» aparte en la pantalla y en el ticket (probado) |
 | H8 | Media | Anular un cobro de un turno ya cerrado cambia ese turno sin rastro | Al día siguiente se anula un cobro del turno de ayer | Exigir turno abierto o registrarlo en el actual | pendiente |
 | H9 | Media | Sin conexión: (a) el cobro entra al turno abierto al momento de subir, con la hora de la subida; (b) la fecha salía en UTC | (a) Una venta de las 17:30 se subió al día siguiente. (b) Una venta de las 21:00 del 30-nov quedaba con fecha 1-dic | (a) Asignar el cobro al turno que cubre la venta. (b) Fecha en America/Santo_Domingo | **(b) arreglado** (fecha en Santo Domingo, en la API y en el ticket); **(a) a medias**: el cobro lleva la hora real; falta asignarlo al turno que cubre la venta |
 | H10 | Media | POS: (a) el reintento después de un cobro fallido decía «ya registrada» sin avisar del saldo; (b) el servidor no exigía que los pagos sumaran el total | Pago mixto con un fallo | (a) Avisar si no está pagada. (b) En contado, exigir Σ pagos = total | **arreglado**: aviso del saldo y Σ pagos = total en contado (probado) |
@@ -81,5 +81,4 @@
   cita 8 en C13, que es el caso H12: la base de prueba no tiene cuentas contables.
 - **Pendientes:**
   - H4 completo: factura de la cita en una transacción y «Por revisar» en la Agenda.
-  - H7, que hay que **mostrar a Carlos**.
   - H8, H9a, H11 y H12.

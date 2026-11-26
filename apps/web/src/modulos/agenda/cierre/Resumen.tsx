@@ -36,8 +36,9 @@ export function Kpis({ d, montos }: { d: Cierre; montos: boolean }) {
   return (
     <div className="ag-cz__kpis" aria-live="polite">
       <div className="ag-cz__total">
-        <span>Total facturado</span><b>{d.nombres || montos ? <Cuenta v={d.total} fmt={dinero} /> : '—'}</b>
-        <em>{d.n !== d.nTodos ? `Selección manual: ${d.n} de ${d.nTodos} cobros` : d.filtros.length ? `Solo ${d.filtros.join(' · ')}` : 'Cobradas o completadas'}</em>
+        <span>Total cobrado</span><b>{d.nombres || montos ? <Cuenta v={d.total} fmt={dinero} /> : '—'}</b>
+        <em>{d.n !== d.nTodos ? `Selección manual: ${d.n} de ${d.nTodos} cobros` : d.filtros.length ? `Solo ${d.filtros.join(' · ')}` : 'Lo cobrado en el período'}</em>
+        {!!d.porCobrar?.n && <small className="ag-cz__porcobrar"><Icono n="clock" /> Por cobrar: {d.porCobrar.n} {d.porCobrar.n === 1 ? 'cita completada' : 'citas completadas'}{d.nombres || montos ? ` · ${dinero(d.porCobrar.total)}` : ''} (no suma al total)</small>}
         {dif != null && <small className={dif >= 0 ? 'is-sube' : 'is-baja'}><Icono n={dif >= 0 ? 'trending-up' : 'trending-down'} /> {Math.abs(Math.round(dif))}% vs. el período anterior ({dinero(d.anterior)})</small>}
       </div>
       <div><span>Citas</span><b><Cuenta v={d.n} fmt={(n) => String(Math.round(n))} /></b></div>

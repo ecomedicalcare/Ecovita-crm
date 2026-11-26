@@ -89,7 +89,7 @@ ${p.rnc ? `<div class="rc-small">RNC ${e(p.rnc)}</div>` : ''}${p.direccion ? `<d
 ${c.filtros.length ? `<div class="rc-c rc-small">Solo: ${e(c.filtros.join(' · '))}</div>` : ''}${!c.nombres ? '<div class="rc-c rc-small">Sin nombres de pacientes</div>' : ''}
 ${c.n !== c.nTodos ? `<div class="rc-c rc-small rc-sel">Selección manual: ${c.n} de ${c.nTodos} ${c.nTodos === 1 ? 'cobro' : 'cobros'}</div>` : ''}
 <div class="rc-c rc-small">${e(numero)} · ${e(fecha)}${c.quien ? ` · ${e(c.quien)}` : ''}</div><hr class="rc-hr">`;
-  if (!filas.length) h += `<div class="rc-vacio">${c.n !== c.nTodos ? 'No elegiste ningún cobro de este período.' : 'No hay citas cobradas ni completadas en este período.'}</div>`;
+  if (!filas.length) h += `<div class="rc-vacio">${c.n !== c.nTodos ? 'No elegiste ningún cobro de este período.' : 'No hay citas cobradas en este período.'}</div>`;
   else {
     if (o.detalle && c.nombres) {
       h += '<div class="rc-det">';
@@ -113,8 +113,10 @@ ${c.n !== c.nTodos ? `<div class="rc-c rc-small rc-sel">Selección manual: ${c.n
     h += '<div class="rc-c rc-tit">POR MÉTODO DE PAGO</div>';
     h += c.nombres ? c.metodos.map((m) => `<div class="rc-row rc-mt"><span>${e(m.nombre)} (${m.n})</span><span>${rd(m.total)}</span></div>`
       + m.bancos.map((b) => `<div class="rc-row rc-bk"><span>&gt; ${e(b.nombre)} (${b.n})</span><span>${rd(b.total)}</span></div>`).join('')).join('') : agrupar(filas).map((m) => bloque(m, 'rc-mt')).join('');
-    h += `<hr class="rc-hr rc-hr--2">${!c.nombres ? `<div class="rc-row"><span>Pacientes</span><span>${c.pacientes}</span></div>` : ''}<div class="rc-row"><span>Citas facturadas</span><span>${filas.length}</span></div>`
-      + (c.nombres || montos ? `<div class="rc-row rc-total"><span>TOTAL</span><span>${rd(c.total)}</span></div>` : '');
+    h += `<hr class="rc-hr rc-hr--2">${!c.nombres ? `<div class="rc-row"><span>Pacientes</span><span>${c.pacientes}</span></div>` : ''}<div class="rc-row"><span>Citas cobradas</span><span>${filas.length}</span></div>`
+      + (c.nombres || montos ? `<div class="rc-row rc-total"><span>TOTAL</span><span>${rd(c.total)}</span></div>` : '')
+      // flu-1 / H7: lo completado sin cobrar va aparte, no suma al total
+      + (c.porCobrar?.n ? `<div class="rc-row rc-small"><span>Por cobrar (${c.porCobrar.n}, no suma)</span><span>${c.nombres || montos ? rd(c.porCobrar.total) : ''}</span></div>` : '');
     if (sello) h += `<div class="rc-sello${sello === 'cae' ? ' is-cae' : ''}"><span class="rc-sello__s"><span class="rc-sello__ok">✓</span>VALIDADO</span>`
       + `<span class="rc-sello__f">${e(fecha)}${c.quien ? ` · ${e(c.quien)}` : ''}</span></div>`;
   }

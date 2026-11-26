@@ -20,6 +20,7 @@
 .ag-cz__total em { font-style: normal; font-size: .72rem; color: var(--ck-muted); }
 .ag-cz__total small { display: inline-flex; align-items: center; gap: .25rem; font-size: .72rem; font-weight: 700; }
 .ag-cz__total small.is-sube { color: #059669; } .ag-cz__total small.is-baja { color: #dc2626; }
+.ag-cz__total small.ag-cz__porcobrar { display: block; color: var(--ck-warn, #b45309); } .ag-cz__porcobrar .crm-ico { vertical-align: -.15em; margin-right: .2rem; }
 .ag-cz__met { display: flex; flex-direction: column; gap: .5rem; }
 .ag-cz__stack { display: flex; gap: 2px; height: .7rem; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--ck-text) 7%, transparent); }
 .ag-cz__stack i { flex: 1 1 0; background: var(--c); transform-origin: left; animation: agCzCrece .65s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
