@@ -1,6 +1,7 @@
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import type { CentroDoc, ConsultaHc, FirmaConsultaHc, HcExpediente } from '@ecovita/shared';
 import { COLOR, LINEA, MUTED, SEVERIDAD, fecha, fechaHora, info, membrete, seccion, tabla } from './piezas';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * PDF del expediente = hc-exportar-pdf.php (modo expediente completo): identificación, alertas, antecedentes,

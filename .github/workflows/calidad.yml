@@ -43,3 +43,6 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: 1
         run: npm run build
+
+      - name: Presupuesto de peso de la carga inicial
+        run: npm run presupuesto-peso

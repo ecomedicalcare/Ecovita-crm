@@ -1,6 +1,7 @@
 import type { ConsultaHistoria, ExpedienteHc } from '@ecovita/shared';
 import { Icono, fecha, hace, nf } from '@/kit';
 import { fechaLarga, paTxt, sevI } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /** Panel derecho del modal de consulta: la consulta anterior y lo que hay que tener presente (alergias, medicación, antecedentes). */
 export function Referencia({ d, p }: { d: ExpedienteHc; p: ConsultaHistoria | null }) {

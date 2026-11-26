@@ -10,6 +10,7 @@ import { Datalists } from './listas';
 import { ModalCrear, type PedidoCrear } from './ModalCrear';
 import { Hoy, Pulso } from './Pulso';
 import { rutaExp } from './rutas';
+import '@/kit/estilos/modulos/historia.css';
 
 
 /**

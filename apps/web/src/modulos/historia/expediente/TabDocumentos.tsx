@@ -7,6 +7,7 @@ import { verCert } from '../../certificados/pdf/archivo';
 import { verPdf as verDl } from '../../medicolegal/pdf/archivo';
 import { enCrm } from '../api';
 import { CabezaPane, fechaLarga, hora } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Documentos del paciente (paso 6 del plan de Documentos médicos): acciones rápidas arriba (receta, receta con la medicación

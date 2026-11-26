@@ -3,6 +3,7 @@ import { CONDICIONES_FAMILIARES, CONDICIONES_PERSONALES, HABITOS, type Expedient
 import { Boton, Icono, hace, toast } from '@/kit';
 import { enviar } from '../api';
 import { CabezaPane, errorDe } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Antecedentes: personales patológicos, quirúrgicos y hospitalizaciones, traumáticos y transfusionales, gineco-obstétricos

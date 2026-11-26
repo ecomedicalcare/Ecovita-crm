@@ -5,6 +5,7 @@ import { alternar, papelera } from '../acciones';
 import { descargarFichaMedico, verFichaMedico } from './pdf';
 import { enCrm } from '../api';
 import { Avatar } from '../piezas';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** Cabecera de la ficha / Mi consultorio (md-hero): foto, especialidad, licencias, estado, contacto, usuario y números. */
 export function Hero({ m, op, editar, cambio, salir }: { m: Medico; op: OpcionesMedicos; editar: () => void; cambio: () => void; salir: () => void }) {

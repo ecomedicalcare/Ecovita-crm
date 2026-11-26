@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ESTADOS_CIVILES, NACIONALIDADES, TIPOS_SANGRE, cedulaValida, type CampoLeido, type LecturaDoc } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { mascaraCedula, mascaraTel, type Form } from '../util';
+import '@/kit/estilos/modulos/pacientes-lector.css';
 
 /**
  * Paso «Datos» (verificar): lo leído del documento llega prellenado y lo dudoso se resalta hasta que la persona lo toca.

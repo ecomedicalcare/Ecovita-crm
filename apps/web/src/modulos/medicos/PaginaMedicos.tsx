@@ -6,6 +6,7 @@ import { CLAVE_OPCIONES, opciones } from './api';
 import { Directorio } from './Directorio';
 import { FormMedico, type PedidoForm } from './FormMedico';
 import { SinPerfil } from './SinPerfil';
+import '@/kit/estilos/modulos/medicos.css';
 
 /**
  * /medicos (medicos.php sin parámetros): el consultorio del médico vinculado a mi usuario; si no tengo y puedo ver a todos,

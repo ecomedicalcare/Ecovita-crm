@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Boton, Icono, Interruptor } from '@/kit';
 import { cuadroVideo, nitidez } from './imagen';
+import '@/kit/estilos/modulos/pacientes-lector.css';
 
 /**
  * Cámara del celular (la trasera si hay) con marco guía del documento y disparo automático cuando la imagen está nítida

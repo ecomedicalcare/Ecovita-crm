@@ -11,6 +11,7 @@ import { FormEmpresa } from '../FormEmpresa';
 import { LogoEditable } from './LogoEditable';
 import { EmitidosRs } from '../../reporte-salud/Emitidos';
 import { ModalEnviarRs } from '../../reporte-salud/ModalEnviarRs';
+import '@/kit/estilos/modulos/empresas.css';
 
 /**
  * Ficha de la empresa (empresas.php › modo ver): cabecera con indicadores (vinculados, evaluaciones, cobertura, última),

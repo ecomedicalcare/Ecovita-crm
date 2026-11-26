@@ -27,6 +27,8 @@ export const tokens = {
   alExpirar(fn: () => void) {
     alExpirar = fn;
   },
+  /** Hay sesión abierta (para no mandar nada a la API antes de entrar). */
+  hay: () => !!accessToken,
   /** La familia de la sesión (claim «fam»): cambia en cada inicio de sesión, la comparten las pestañas de esta sesión. */
   familia(): string {
     try { return (JSON.parse(atob((accessToken ?? '').split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/'))) as { fam?: string }).fam ?? ''; } catch { return ''; }
@@ -38,9 +40,29 @@ async function leerError(res: Response): Promise<ErrorApi> {
   return new ErrorApi(res.status, cuerpo?.error ?? `Error ${res.status}`, cuerpo?.codigo);
 }
 
+/**
+ * Tiempo máximo de cada petición (auditoría de carga #1, 26-nov-2026): sin él, un servidor o una red colgados dejaban la
+ * pantalla «cargando» para siempre. Lecturas 30 s; lo que escribe, exporta o descarga, 120 s. Un `signal` propio se respeta.
+ */
+const TOPE_LEER = 30_000, TOPE_LARGO = 120_000;
+function conTope(init: RequestInit, ms: number): RequestInit {
+  const t = AbortSignal.timeout(ms);
+  return { ...init, signal: init.signal ? (AbortSignal.any ? AbortSignal.any([init.signal, t]) : init.signal) : t };
+}
+/** Traduce el corte por tiempo o la falta de red a un error con mensaje claro (y el aborto propio se deja pasar). */
+async function pedir(url: string, init: RequestInit, ms: number): Promise<Response> {
+  try { return await fetch(url, conTope(init, ms)); }
+  catch (e) {
+    const n = (e as Error)?.name;
+    if (n === 'TimeoutError') throw new ErrorApi(408, 'El servidor tardó demasiado en responder. Inténtalo de nuevo.', 'tiempo');
+    if (n === 'AbortError') throw e;
+    throw new ErrorApi(0, 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.', 'red');
+  }
+}
+
 /** Pide un access token nuevo con la cookie del refresh. Varias llamadas a la vez comparten una sola petición. */
 export function refrescar(): Promise<LoginResponse | null> {
-  refrescando ??= fetch(`${BASE}/api/auth/refresh`, { method: 'POST', credentials: 'include' })
+  refrescando ??= fetch(`${BASE}/api/auth/refresh`, conTope({ method: 'POST', credentials: 'include' }, TOPE_LEER))
     .then(async (res) => {
       if (!res.ok) return null;
       const datos = (await res.json()) as LoginResponse;
@@ -60,7 +82,7 @@ export async function api<T>(ruta: string, init: RequestInit = {}, reintento = t
   if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
 
-  const res = await fetch(`${BASE}${ruta}`, { ...init, headers, credentials: 'include' });
+  const res = await pedir(`${BASE}${ruta}`, { ...init, headers, credentials: 'include' }, !init.method || init.method === 'GET' ? TOPE_LEER : TOPE_LARGO);
 
   if (res.status === 401 && reintento && !ruta.startsWith('/api/auth/')) {
     const nueva = await refrescar();
@@ -76,7 +98,7 @@ export async function api<T>(ruta: string, init: RequestInit = {}, reintento = t
 export async function descargarArchivo(ruta: string, nombrePorDefecto: string, reintento = true): Promise<void> {
   const headers = new Headers();
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-  const res = await fetch(`${BASE}${ruta}`, { headers, credentials: 'include' });
+  const res = await pedir(`${BASE}${ruta}`, { headers, credentials: 'include' }, TOPE_LARGO);
   if (res.status === 401 && reintento && (await refrescar())) return descargarArchivo(ruta, nombrePorDefecto, false);
   if (!res.ok) throw await leerError(res);
   const nombre = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? nombrePorDefecto;
@@ -91,7 +113,7 @@ export async function descargarArchivo(ruta: string, nombrePorDefecto: string, r
 export async function apiBlob(ruta: string, reintento = true): Promise<Blob> {
   const headers = new Headers();
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-  const res = await fetch(`${BASE}${ruta}`, { headers, credentials: 'include' });
+  const res = await pedir(`${BASE}${ruta}`, { headers, credentials: 'include' }, TOPE_LARGO);
   if (res.status === 401 && reintento && (await refrescar())) return apiBlob(ruta, false);
   if (!res.ok) throw await leerError(res);
   return res.blob();

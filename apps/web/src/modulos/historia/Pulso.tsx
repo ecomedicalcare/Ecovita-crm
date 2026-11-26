@@ -4,6 +4,7 @@ import type { CitaHoyHc, ResumenHc } from '@ecovita/shared';
 import { Boton, BotonEnlace, Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, corta, nf, parseDT, usePaleta } from '@/kit';
 import { enCrm } from './api';
 import { hora } from './util';
+import '@/kit/estilos/modulos/historia.css';
 
 Chart.register(BarController, BarElement, LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Filler);
 aplicarTemaChart(Chart as never);

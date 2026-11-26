@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Autocompletar, Boton, BotonIcono, Icono, Interruptor, Modal, toast } from '@/kit';
 import { enviar, pacientes } from './api';
 import { Avatar, errorDe, nombreDe, sexoTxt } from './util';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * «Nueva historia» y «Atender paciente» (Crear del CRM): se busca al paciente; si ya tiene expediente se abre (y, al

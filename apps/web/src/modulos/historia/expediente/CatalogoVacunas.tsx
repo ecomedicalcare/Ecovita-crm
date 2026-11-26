@@ -4,6 +4,7 @@ import { Boton, BotonIcono, Icono, Interruptor, Modal, confirmar, toast } from '
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { claveVacunas, enviar, vacunasCatalogo } from '../api';
 import { errorDe } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Catálogo de vacunas (paso 6 del plan de Documentos médicos): las que se sugieren al registrar una vacuna, con lo que

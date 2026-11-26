@@ -7,6 +7,8 @@ import { bandeja, claveBandeja, claveLista, enviar, listar } from './api';
 import { Bandeja, TABS } from './Bandeja';
 import { Calendario, type Motor } from './semana/Calendario';
 import { ModalTarea, type PedidoTarea } from './ModalTarea';
+import '@/kit/estilos/modulos/historia.css';
+import '@/kit/estilos/modulos/tareas.css';
 
 /**
  * Tareas (tareas.php del CRM) con su misma piel: encabezado, cuatro tarjetas de resumen (Vencidas, Para hoy, Sin hora,

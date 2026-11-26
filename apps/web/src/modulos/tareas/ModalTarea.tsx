@@ -3,6 +3,7 @@ import { CATEGORIAS_TAREA, NOMBRES_CATEGORIA, type Tarea } from '@ecovita/shared
 import { Alternar, Autocompletar, Boton, BotonIcono, Interruptor, Modal, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_USUARIOS, enviar, pacientes, usuarios, type PacienteBusca } from './api';
+import '@/kit/estilos/modulos/tareas.css';
 
 /**
  * Nueva tarea / editar tarea (modal de agenda-tareas.js): título, fecha, hora (o sin hora) y duración, prioridad,

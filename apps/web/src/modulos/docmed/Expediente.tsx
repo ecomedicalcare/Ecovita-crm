@@ -1,5 +1,5 @@
 import type { OpcionesDocs } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Panel, fecha as fmtFecha } from '@/kit';
+import { Boton, BotonIcono, Icono, Panel, fecha as fmtFecha, EstadoCarga } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveExp, expediente, tipoDe, type Ambito } from './api';
 import { menuDoc } from './acciones';
@@ -15,7 +15,7 @@ interface Props { pid: number | null; ambito: Ambito; op: OpcionesDocs; onCerrar
 
 export function Expediente({ pid, ambito, op, onCerrar, emitir, editar }: Props) {
   const k = pid ? claveExp(pid, ambito) : '';
-  const { datos: d } = useConsulta(k, () => expediente(k), { activa: !!pid, mantener: true });
+  const { datos: d, error, recargar } = useConsulta(k, () => expediente(k), { activa: !!pid, mantener: true });
   const p = d?.paciente;
   const pac = p ? { id: p.id, nombre: p.nombre, cedula: p.cedula, edad: p.edad } : undefined;
   return (
@@ -25,7 +25,7 @@ export function Expediente({ pid, ambito, op, onCerrar, emitir, editar }: Props)
         {op.perm.imprimir && !!d?.docs.length && <Boton variante="ghost" icono="package" onClick={() => abrirZip(d.docs.map((x) => x.id))}>Todo en ZIP</Boton>}
         {op.perm.crear && <>{ambito === 'recetas' && <Boton variante="primary" icono="pill" onClick={() => emitir({ modo: 'receta', pac })}>Nueva receta</Boton>}
         <Boton variante={ambito === 'recetas' ? 'ghost' : 'primary'} icono="clipboard-plus" onClick={() => emitir({ modo: 'indicacion', pac })}>{ambito === 'ordenes' ? 'Nueva orden' : 'Nueva indicación'}</Boton></>}</>}>
-      {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (
+      {!d && error ? <EstadoCarga q={{ cargando: false, error, recargar }} titulo="No se pudo cargar el expediente" /> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (
         <div className="dm-exp">
           <div className="dm-exp__conteos">{Object.entries(d.conteos).map(([k2, n]) => { const t = tipoDe(op.tipos, k2); return <span key={k2} className="dm-tag" style={{ ['--k' as string]: t.color }}><Icono n={t.ico} /> {t.label} <b>{n}</b></span>; })}</div>
           {!d.docs.length && <p className="dm-vacio">Este paciente todavía no tiene documentos aquí.</p>}

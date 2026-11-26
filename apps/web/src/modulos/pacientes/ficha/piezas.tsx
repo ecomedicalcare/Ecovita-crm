@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Icono, money } from '@/kit';
 import { urlCrm } from '@/lib/crm';
+import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /** Piezas de la ficha (pac-components.php § 1): fechas, insignias de estado, vacío, cabecera, botón, fila y acción. */
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];

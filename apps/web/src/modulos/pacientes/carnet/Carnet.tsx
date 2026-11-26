@@ -3,6 +3,7 @@ import qrcode from 'qrcode-generator';
 import type { CarnetPaciente, CentroDoc } from '@ecovita/shared';
 import { ETIQUETAS_PACIENTE } from '@ecovita/shared';
 import { urlCrm } from '@/lib/crm';
+import '@/kit/estilos/modulos/pacientes-carnet.css';
 
 /**
  * Carnet tamaño cédula (CR80 · 85,6 × 54 mm), frente y dorso (pacientes-carnet.php). El color sigue el sexo

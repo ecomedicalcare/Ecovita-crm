@@ -5,6 +5,7 @@ import { Icono, Paginacion, Vacio, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveConsultas, consultas, enCrm } from '../api';
 import { Cabeza, fechaLarga, hora, tipoConsulta } from '../piezas';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** Consultas del médico en la Historia clínica, filtradas por período o borradores (accion=consultas). */
 const FILTROS: [string, string][] = [['', 'Todas'], ['hoy', 'Hoy'], ['semana', '7 días'], ['mes', '30 días'], ['borrador', 'Borradores']];

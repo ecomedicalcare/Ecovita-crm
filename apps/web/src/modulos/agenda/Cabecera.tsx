@@ -4,6 +4,7 @@ import type { CitaAgenda, KpisAgenda, OpcionesAgenda } from '@ecovita/shared';
 import { Boton, Icono, nf, usePopCentro } from '@/kit';
 import type { FiltrosAgenda } from './api';
 import { dinero, h12 } from './util';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Franja de hoy (una sola línea, sin tarjetas): citas de hoy y la que sigue, y las cifras del mes (inasistencia, ingreso

@@ -4,6 +4,7 @@ import type { Tarea } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_AVISO, aviso, enviar } from './api';
+import '@/kit/estilos/modulos/tareas.css';
 
 /**
  * El aviso de tareas de la Agenda (tareas-aviso.js): si tienes tareas de hoy o vencidas a tu cargo, una tarjeta abajo a

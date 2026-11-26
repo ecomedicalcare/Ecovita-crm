@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Boton, Modal, Vacio, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { refrescar } from './api';
+import '@/kit/estilos/modulos/empresas.css';
 
 /** Papelera de empresas (empresas-2): las eliminadas con cuándo, quién y el motivo; se restauran una o varias (superadmin). */
 interface Borrada { id: number; nombre: string; rnc: string; motivo: string; fecha: string; por: string }

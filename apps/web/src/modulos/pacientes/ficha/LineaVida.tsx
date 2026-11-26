@@ -4,6 +4,7 @@ import type { DatosFicha } from '@ecovita/shared';
 import { Icono, hace } from '@/kit';
 import { urlCrm } from '@/lib/crm';
 import { Cabecera, VacioPv, fechaLocal, fechaPv, mesAnio } from './piezas';
+import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /**
  * «Línea de vida» (pac_render_tab_historial · RONDA 56): todo lo que pasó en el expediente. Cinta con los años y un punto

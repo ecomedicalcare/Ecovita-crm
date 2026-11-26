@@ -6,6 +6,7 @@ import { cargarArchivo, girar, recortar } from './imagen';
 import { TEXTO_FASE, leerDocumento, type Fase } from './leer';
 import { Recorte } from './Recorte';
 import { Escaneo, type EstadoEscaneo } from './Escaneo';
+import '@/kit/estilos/modulos/pacientes-lector.css';
 
 /**
  * Paso «Documento» del alta (pacientes-5): Cédula / Pasaporte; subir foto o PDF (o cámara en el celular) o «Ingresar

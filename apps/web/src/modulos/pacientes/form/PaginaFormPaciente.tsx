@@ -11,6 +11,7 @@ import { Carnet } from './Carnet';
 import { AvisoDup, useDuplicados } from './Duplicados';
 import { PasosIdentidad, PasosResto } from './Pasos';
 import { VACIO, esMenor, progreso, type Form } from './util';
+import '@/kit/estilos/modulos/pacientes-form.css';
 
 /**
  * Formulario completo «carnet en vivo» = pacientes.php?modo=nuevo|editar: /pacientes/nuevo (?cita=ID si viene de la

@@ -11,6 +11,8 @@ import { Automatico, Filtros, type Formato } from './Opciones';
 import { Elegir, Kpis, Metodos, Serie } from './Resumen';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { copiarTexto } from '@/lib/portapapeles';
+import '@/kit/estilos/modulos/agenda.css';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Recibo de cierre (agenda-cierre.php + agenda-cierre.js) en un modal emergente como el CRM (Carlos, 20-nov-2026: el panel

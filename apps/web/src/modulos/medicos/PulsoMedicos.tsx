@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { ResumenMedicos } from '@ecovita/shared';
 import { Contador, Icono, nf } from '@/kit';
 import { enCrm } from './api';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** «Pulso del cuerpo médico» (md-pulse): activos, consultas por médico en 30 días y pendientes de firma. */
 export function PulsoMedicos({ d, verSinFirma }: { d: ResumenMedicos | undefined; verSinFirma: () => void }) {

@@ -4,6 +4,7 @@ import { Icono } from '@/kit';
 import { etiquetaRol } from '@/marco/catalogo';
 import { Burbuja } from '@/marco/cuenta/Burbuja';
 import { fechaHora } from './formato';
+import '@/kit/estilos/modulos/pacientes-form.css';
 
 /**
  * Cabecera de Mi perfil (perfil.php › pf-hero): foto o iniciales, nombre, usuario, rol, estado, último acceso y la píldora

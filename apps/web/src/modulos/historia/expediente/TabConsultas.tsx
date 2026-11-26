@@ -6,6 +6,7 @@ import { useConsulta } from '@/lib/consulta';
 import { claveConsulta, consulta, enCrm, enviar, pdf } from '../api';
 import { CabezaPane, errorDe, fechaLarga, hora, norm, tipoI } from '../util';
 import { Detalle } from './Detalle';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Consultas: buscador dentro de las consultas, filtro por médico, abrir / cerrar todas y cada consulta plegable con su

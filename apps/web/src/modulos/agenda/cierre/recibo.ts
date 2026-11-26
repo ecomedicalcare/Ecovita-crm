@@ -1,5 +1,6 @@
 import { urlCrm } from '@/lib/crm';
 import type { Cierre } from '../api';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Recibo de cierre = agenda-cierre.php línea por línea: membrete, título, período, filtros, «C-AAAAMMDD · fecha · quien»,

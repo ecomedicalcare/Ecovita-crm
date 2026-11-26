@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { DocVenta, PdfVenta } from '@ecovita/shared';
-import { Boton, Icono, Modal, SelloValidado } from '@/kit';
+import { Boton, Icono, Modal, SelloValidado, FalloLinea } from '@/kit';
 import { api as llamar } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { PAPEL } from '../../docmed/pdf/cuerpo';
@@ -26,7 +26,7 @@ function sello(d: DocVenta): [string, 'acento' | 'ok' | 'peligro', string] | nul
 }
 
 export function VistaVivo({ doc }: { doc: DocVenta }) {
-  const { datos: aj } = useConsulta('/api/ventas/pdf_ajustes', () => llamar<Ajustes>('/api/ventas/pdf_ajustes'));
+  const { datos: aj, error: ajErr, recargar: ajRe } = useConsulta('/api/ventas/pdf_ajustes', () => llamar<Ajustes>('/api/ventas/pdf_ajustes'));
   const caja = useRef<HTMLDivElement>(null), [ancho, setAncho] = useState(0), [grande, setGrande] = useState(false), d = useDeferredValue(doc);
   useEffect(() => { const el = caja.current; if (!el) return; const ro = new ResizeObserver(([x]) => setAncho(x!.contentRect.width)); ro.observe(el); return () => ro.disconnect(); }, []);
   const html = useMemo(() => (aj ? documentoFactura({ ...aj, doc: d, token: d.token || '0'.repeat(32), codigo_seguridad: '', fecha_firma: null }, true)
@@ -40,6 +40,7 @@ export function VistaVivo({ doc }: { doc: DocVenta }) {
         {html && esc > 0 && <iframe title="Vista previa en vivo" sandbox="" srcDoc={html} className="vt-vivo__hoja" style={{ width: w, height: h, transform: `scale(${esc})` }} />}
         {s && <span key={s[0]} className="vt-vivo__sello"><SelloValidado texto={s[0]} tono={s[1]} detalle={s[2]} /></span>}
       </div>
+      {ajErr && !aj && <FalloLinea mensaje="No se pudo preparar la vista previa" onReintentar={ajRe} />}
       <Boton variante="ghost" tamano="sm" icono="maximize-2" disabled={!html} onClick={() => setGrande(true)}>Ver en grande</Boton>
       {grande && <Modal abierto onCerrar={() => setGrande(false)} titulo="Vista previa" subtitulo={d.estado === 'borrador' ? 'Borrador: el número y el NCF se asignan al emitir' : d.numero} icono="eye" tamano="xl"
         pie={<Boton variante="ghost" onClick={() => setGrande(false)}>Cerrar</Boton>}>

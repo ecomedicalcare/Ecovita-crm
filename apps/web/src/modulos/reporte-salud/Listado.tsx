@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CLASIF_RS, ORDEN_CLASIF, type DatosRs, type FilaRs, type FiltrosRs } from '@ecovita/shared';
-import { Icono, Paginacion, fecha, iniciales, nf } from '@/kit';
+import { Icono, Paginacion, fecha, iniciales, nf, EstadoCarga } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveLista, lista, rutas } from './api';
 
@@ -18,7 +18,7 @@ export function ListadoRs({ f, d, clas, setClas, verEval }: { f: FiltrosRs; d: D
   useEffect(() => { const t = window.setTimeout(() => { setQq(q.trim()); setPage(1); }, 300); return () => window.clearTimeout(t); }, [q]);
   useEffect(() => setPage(1), [clas, f]);
   const k = claveLista(f, page, qq, clas);
-  const { datos: p, actualizando } = useConsulta(k, () => lista(k), { mantener: true });
+  const { datos: p, actualizando, error, recargar } = useConsulta(k, () => lista(k), { mantener: true });
   const chip = (v: string, t: string, n: number, color: string, ico?: string) => (
     <button key={v || 'todos'} type="button" className={`rs-chip${clas === v ? ' is-on' : ''}`} style={{ ['--k' as string]: color }} aria-pressed={clas === v} onClick={() => setClas(v)}>
       {ico && <Icono n={ico} />} {t} <b>{nf(n)}</b></button>);
@@ -34,7 +34,7 @@ export function ListadoRs({ f, d, clas, setClas, verEval }: { f: FiltrosRs; d: D
         </div>
         <span className="ck-count">{actualizando && <span className="em-vivo" aria-label="Actualizando" />}<b>{nf(p?.total ?? 0)}</b> paciente(s)</span>
       </div>
-      {!p ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : !p.items.length ? (
+      {!p && error ? <EstadoCarga q={{ cargando: false, error, recargar }} titulo="No se pudo cargar la lista" /> : !p ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : !p.items.length ? (
         <div className="ck-empty"><div className="ck-empty__ico"><Icono n="search-x" /></div><div className="ck-empty__t">Ningún paciente coincide</div>
           <div className="ck-empty__s">Cambia la búsqueda o la clasificación.</div></div>
       ) : (

@@ -1,6 +1,7 @@
 import type { Horario } from '@ecovita/shared';
 import { DIAS_SEMANA } from '@ecovita/shared';
 import { BotonIcono, Interruptor } from '@/kit';
+import '@/kit/estilos/modulos/medicos.css';
 
 /**
  * Editor del horario de atención (md-hform). Mejora sobre el CRM: cada día admite hasta 3 bloques (p. ej. mañana y tarde)

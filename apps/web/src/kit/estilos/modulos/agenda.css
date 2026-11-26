@@ -1,0 +1,16 @@
+/* Hojas del módulo (agenda): ya no van en el CSS inicial (auditoría de carga #4); las importa cada pieza que usa sus clases. */
+@import '../ecovita/agenda.css';
+@import '../ecovita/agenda-2.css';
+@import '../ecovita/agenda-3.css';
+@import '../ecovita/agenda-4.css';
+@import '../ecovita/agenda-5.css';
+@import '../ecovita/agenda-6.css';
+@import '../ecovita/agenda-7.css';
+@import '../ecovita/agenda-8.css';
+@import '../ecovita/agenda-9.css';
+@import '../ecovita/agenda-10.css';
+@import '../ecovita/agenda-11.css';
+@import '../ecovita/agenda-12.css';
+@import '../ecovita/agenda-13.css';
+@import '../ecovita/agenda-14.css';
+@import '../ecovita/agenda-15.css';

@@ -3,6 +3,7 @@ import { inicialesEmp } from '@ecovita/shared';
 import { Icono, abrirMenu, toast } from '@/kit';
 import { invalidar } from '@/lib/consulta';
 import { quitarLogo, srcLogo, subirLogo } from '../logo';
+import '@/kit/estilos/modulos/empresas.css';
 
 /** Logo de la cabecera de la ficha: quien puede editar lo cambia o lo quita (empresas-2); los demás solo lo ven. */
 export function LogoEditable({ id, nombre, logo, editar }: { id: number; nombre: string; logo: string | null; editar: boolean }) {

@@ -5,6 +5,7 @@ import { fechaLarga, hora, nombreDe } from '../util';
 import { Busca } from './Busca';
 import type { FormConsulta, Poner } from './estado';
 import { Signos } from './Signos';
+import '@/kit/estilos/modulos/historia.css';
 
 /** Pasos 1 (motivo y signos) y 2 (examen y diagnóstico) del modal de consulta. */
 interface Base { f: FormConsulta; poner: Poner; err: { motivo: boolean; dx: boolean } }

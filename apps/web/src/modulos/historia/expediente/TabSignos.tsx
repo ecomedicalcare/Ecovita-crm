@@ -4,6 +4,7 @@ import { SIGNOS, categoriaImc, type ClaveSigno, type ExpedienteHc } from '@ecovi
 import { Icono, Vacio, corta, fecha, nf } from '@/kit';
 import { CabezaPane, banderaSigno, paTxt, svFmt } from '../util';
 import { GraficaLinea } from './Grafica';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Signos vitales: elige la métrica (presión, FC, peso e IMC, glucosa, temperatura, saturación), su evolución con la banda

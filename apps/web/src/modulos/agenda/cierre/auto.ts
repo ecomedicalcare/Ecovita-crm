@@ -4,6 +4,7 @@ import { toast } from '@/kit';
 import { cierre, claveCierre, type AutoCierre, type PeriodoCierre } from '../api';
 import { imprimirCierre } from '../imprimir';
 import { opcGuardadas } from './recibo';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * El cierre automático del CRM: con la Agenda abierta en el equipo marcado como «caja», a la hora configurada se imprime

@@ -1,6 +1,7 @@
 import { Boton, Icono, nf } from '@/kit';
 import { Seccion } from '../pacientes/Seccion';
 import type { EstadoMigracion } from './tipos';
+import '@/kit/estilos/modulos/migracion.css';
 
 /** Un área de la copia: sus tablas con lo que hay en MySQL y el resultado de la última copia (escritas, huérfanos, errores). */
 export function Area({ a, ocupado, copiar }: { a: EstadoMigracion['areas'][number]; ocupado: string | null; copiar: () => void }) {

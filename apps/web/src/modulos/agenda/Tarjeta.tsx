@@ -5,6 +5,7 @@ import { Boton, BotonEnlace, BotonIcono, Icono, useCapa } from '@/kit';
 import { rutaHcPaciente } from '../historia/rutas';
 import type { AccionCita } from './Detalle';
 import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Tarjeta flotante de la cita (la del CRM, al estilo de Google Calendar): aparece junto a la cita al hacer clic y trae

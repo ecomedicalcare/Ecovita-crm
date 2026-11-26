@@ -3,6 +3,7 @@ import { ETIQUETAS_PACIENTE } from '@ecovita/shared';
 import { Icono, toast } from '@/kit';
 import { invalidar } from '@/lib/consulta';
 import { etiquetas as guardar } from '../api';
+import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /** Etiquetas rápidas de la ficha (pacientes-extra.js · guardar_etiquetas): chips de color y un selector para cambiarlas. */
 export function Etiquetas({ id, lista, editar }: { id: number; lista: string[]; editar: boolean }) {

@@ -1,0 +1,4 @@
+/* Hojas del módulo (historia): ya no van en el CSS inicial (auditoría de carga #4); las importa cada pieza que usa sus clases. */
+@import '../ecovita/historia.css';
+@import '../ecovita/historia-2.css';
+@import '../ecovita/historia-3.css';

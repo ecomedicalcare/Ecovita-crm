@@ -9,6 +9,7 @@ import { AvisoDup, useDuplicados } from './Duplicados';
 import { VACIO, type Form } from './util';
 import type { Registrado } from './AccionesRapidas';
 import { useAsistenteAlta } from './alta/useAsistenteAlta';
+import '@/kit/estilos/modulos/pacientes-lector.css';
 
 /**
  * «Nuevo paciente» (includes/modal-nuevo-paciente.php · crear_paciente_ajax): Buscar existente o Crear nuevo. Crear

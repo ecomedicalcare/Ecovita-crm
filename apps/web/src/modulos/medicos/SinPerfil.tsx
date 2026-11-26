@@ -1,5 +1,6 @@
 import type { OpcionesMedicos } from '@ecovita/shared';
 import { Boton, Icono } from '@/kit';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** «Crea tu perfil de médico» (md-onb): para quien no tiene perfil ni puede ver el directorio. */
 export function SinPerfil({ op, crear }: { op: OpcionesMedicos; crear: () => void }) {

@@ -3,6 +3,7 @@ import type { FilaMedico, PermisosMedicos } from '@ecovita/shared';
 import { BotonIcono, Icono, nf } from '@/kit';
 import { menuMedico } from './acciones';
 import { Avatar } from './piezas';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** Tarjeta del directorio (md-card): foto, especialidad, licencias, números y estado de firma, sello y usuario. */
 export function Tarjeta({ m, i, perm, editar, cambio }: { m: FilaMedico; i: number; perm: PermisosMedicos; editar: () => void; cambio: () => void }) {

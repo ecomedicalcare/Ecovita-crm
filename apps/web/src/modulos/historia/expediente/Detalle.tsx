@@ -2,6 +2,7 @@ import { CLAVES_SIGNOS, SIGNOS, SISTEMAS, VIAS, categoriaImc, type DetalleConsul
 import { Icono, fecha, fechaHora, hace, nf } from '@/kit';
 import { enCrm } from '../api';
 import { Flecha, banderaSigno, fechaLarga, hora, svFmt } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /** Detalle de una consulta (Consultas.detalle del CRM): todas sus secciones, signos comparados, adendas y su cita. */
 const Txt = ({ t }: { t: string | null | undefined }) => <p className="hc-pre">{t || '—'}</p>;

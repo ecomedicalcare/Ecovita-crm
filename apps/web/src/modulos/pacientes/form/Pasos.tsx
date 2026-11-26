@@ -3,6 +3,7 @@ import { ESTADOS_CIVILES, NACIONALIDADES, PARENTESCOS, TIPOS_SANGRE, cedulaValid
 import { Boton, Icono } from '@/kit';
 import { Campo, Fichas, Paso, Segmento, Selector } from './Campos';
 import { edad, esMenor, mascaraCedula, mascaraTel, type Form } from './util';
+import '@/kit/estilos/modulos/pacientes-form.css';
 
 /**
  * Los pasos del formulario completo (pacientes.php › modo nuevo/editar): 1 Identidad · 2 Documento (+ aviso de

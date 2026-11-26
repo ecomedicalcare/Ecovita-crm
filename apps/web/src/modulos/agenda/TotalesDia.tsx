@@ -1,5 +1,6 @@
 import { ESTADOS_VISIBLES, type CitaAgenda } from '@ecovita/shared';
 import { dinero, vis } from './util';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Totales del período en la esquina derecha del encabezado de Día, Semana, Mes y Lista (pedido de Carlos): lo facturado

@@ -4,6 +4,7 @@ import type { CitaAgenda } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { h12, hhmm, minutos, solapes } from '../util';
 import { Bloque, type MarcaMedico } from './Bloque';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Rejilla de horas (Semana, Día y Día por médico): una columna por día o por médico, las citas en su hora con su duración

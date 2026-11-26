@@ -3,6 +3,8 @@ import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Panel, Vacio, abrirMenu, hace, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESPERA, enviar, listaEspera, type EnEspera } from './api';
+import '@/kit/estilos/modulos/agenda.css';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Lista de espera (agenda-r12 del CRM): quién quiere un hueco antes, con su preferencia. Agendar abre la cita con sus

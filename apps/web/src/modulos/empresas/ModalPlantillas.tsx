@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Boton, BotonIcono, Icono, Interruptor, Modal, Vacio, confirmar, toast } from '@/kit';
 import { api } from '@/lib/api';
+import '@/kit/estilos/modulos/empresas.css';
 
 /**
  * Plantillas de correo a empresas (empresas-2; Configuraciones › Notificaciones › «Correo a empresas» del CRM): la

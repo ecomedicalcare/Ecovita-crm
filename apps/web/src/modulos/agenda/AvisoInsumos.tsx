@@ -2,6 +2,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { BotonEnlace, Icono } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveFaltantes, faltantes } from '../inventario/api';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Aviso de insumos para los estudios del día (inventario-4 · M3): si lo que piden las citas aún no completadas pasa de lo

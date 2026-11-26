@@ -1,0 +1,3 @@
+/* Hojas del módulo (pacientes-ficha): ya no van en el CSS inicial (auditoría de carga #4); las importa cada pieza que usa sus clases. */
+@import '../ecovita/pacientes-ficha.css';
+@import '../ecovita/pacientes-ficha2.css';
