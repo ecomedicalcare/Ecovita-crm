@@ -13,6 +13,8 @@ import { urlValidarFactura } from './hoja';
 const e = (s: unknown) => String(s ?? '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c]!);
 const num = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dmy = (f: string) => `${f.slice(8, 10)}-${f.slice(5, 7)}-${f.slice(0, 4)}`;
+/** Sin «Fecha Vencimiento» en la representación impresa (modelos de la DGII): consumo y notas de débito y crédito. */
+const SIN_VENCE = ['E32', 'E33', 'E34'];
 export const TITULO_TICKET: Record<string, string> = {
   E31: 'FACTURA DE CRÉDITO FISCAL ELECTRÓNICA', E32: 'FACTURA DE CONSUMO ELECTRÓNICA', E33: 'NOTA DE DÉBITO ELECTRÓNICA', E34: 'NOTA DE CRÉDITO ELECTRÓNICA',
   E44: 'COMPROBANTE ELECTRÓNICO PARA REGÍMENES ESPECIALES', E45: 'COMPROBANTE ELECTRÓNICO GUBERNAMENTAL', E46: 'COMPROBANTE ELECTRÓNICO PARA EXPORTACIONES',
@@ -53,17 +55,17 @@ function cuerpoFacturaTicket(p: PdfVenta) {
   const credito = !cot && d.vence && d.vence > d.fecha;
   const titulo = cot ? 'COTIZACIÓN' : TITULO_TICKET[tipo] ?? 'FACTURA';
   const cab = `${cabeceraTicket(p.centro, p.cfg.ticket_logo)}<hr class="hr"><div class="c"><div class="tit">${e(titulo)}</div>
-${d.ncf ? `<div>${ecf ? 'e-NCF' : 'NCF'}: <span class="ncf m">${e(d.ncf)}</span></div>` : ''}${p.ncf_vence && !cot && !['E32', 'E34'].includes(tipo) ? `<div class="xs">Válido hasta: ${dmy(p.ncf_vence)}</div>` : ''}
+${d.ncf ? `<div>${ecf ? 'e-NCF' : 'NCF'}: <span class="ncf m">${e(d.ncf)}</span></div>` : ''}${p.ncf_vence && !cot && !SIN_VENCE.includes(tipo) ? `<div class="s">Fecha Vencimiento: ${dmy(p.ncf_vence)}</div>` : ''}
 <div class="s">No. ${e(d.numero)}</div></div>${d.estado === 'anulada' ? '<div class="anul">ANULADA</div>' : ''}<hr class="hr">
-<div class="kv"><b>Fecha:</b><span>${dmy(d.fecha)}${hora ? ` · ${e(hora)}` : ''}</span>
-<b>Cliente:</b><span>${e(d.cliente_nombre)}</span>${d.cliente_rnc ? `<b>RNC/Céd.:</b><span>${e(d.cliente_rnc)}</span>` : ''}
+<div class="kv"><b>${cot ? 'Fecha:' : 'Fecha Emisión:'}</b><span>${dmy(d.fecha)}${hora ? ` · ${e(hora)}` : ''}</span>
+<b>${cot ? 'Cliente:' : 'Razón Social Cliente:'}</b><span>${e(d.cliente_nombre)}</span>${d.cliente_rnc ? `<b>${d.cliente_rnc.replace(/\D/g, '').length === 11 ? 'Cédula Cliente:' : 'RNC Cliente:'}</b><span>${e(d.cliente_rnc)}</span>` : ''}
 ${cot ? `<b>Válida hasta:</b><span>${d.vence ? dmy(d.vence) : '—'}</span>` : `<b>Pago:</b><span>${credito ? `Crédito · vence ${dmy(d.vence!)}` : 'Contado'}</span>`}${d.por ? `<b>Atendió:</b><span>${e(d.por)}</span>` : ''}</div>`;
-  const filas = d.lineas.map((l) => `<tr class="det"><td class="ct">${l.cantidad}</td><td>${e(l.descripcion)}${l.descuento > 0 ? `<div class="xs">Desc. -${num(l.descuento)}</div>` : ''}${l.cantidad !== 1 ? `<div class="xs">${l.cantidad} × ${num(l.precio)}</div>` : ''}</td>
+  const filas = d.lineas.map((l) => `<tr class="det"><td class="ct">${l.cantidad}</td><td>${e(l.descripcion)}${l.descuento > 0 ? `<div class="xs">Desc. -${num(l.descuento)}</div>` : ''}<div class="xs">${l.cantidad} × ${num(l.precio)}</div></td>
 <td class="n it">${l.impuesto > 0 ? num(l.impuesto) : 'E'}</td><td class="n tt">${num(l.total)}</td></tr>`).join('');
-  const t = d.totales;
+  const t = d.totales, grav = t.porTasa.filter((x) => x.tasa > 0).reduce((a, x) => a + x.base, 0), exe = t.porTasa.filter((x) => x.tasa === 0).reduce((a, x) => a + x.base, 0);
   const tabla = `<table style="margin-top:2mm"><thead><tr><th class="ct">Cant</th><th>Descripción</th><th class="n it">ITBIS</th><th class="n tt">Total</th></tr></thead><tbody>${filas}</tbody></table>
-<div style="margin-top:1.5mm"><div class="row"><span>Subtotal</span><span>${m} ${num(t.subtotal)}</span></div>${t.descuento > 0 ? `<div class="row"><span>Descuento</span><span>-${m} ${num(t.descuento)}</span></div>` : ''}
-<div class="row"><span>ITBIS</span><span>${m} ${num(t.impuestos)}</span></div><div class="row tot"><span>TOTAL</span><span>${m} ${num(t.total)}</span></div>
+<div style="margin-top:1.5mm">${grav ? `<div class="row"><span>Subtotal Gravado</span><span>${m} ${num(grav)}</span></div>` : ''}${exe ? `<div class="row"><span>Exento</span><span>${m} ${num(exe)}</span></div>` : ''}
+${t.descuento > 0 ? `<div class="row xs"><span>Descuentos aplicados</span><span>${m} ${num(t.descuento)}</span></div>` : ''}<div class="row"><span>Total ITBIS</span><span>${m} ${num(t.impuestos)}</span></div><div class="row tot"><span>TOTAL</span><span>${m} ${num(t.total)}</span></div>
 <div class="row xs"><span>Cantidad de ítems</span><span>${d.lineas.length}</span></div></div>`;
   const imp = t.porTasa.length ? `<div class="caja xs"><div class="t">DETALLE DE IMPUESTOS</div><div class="row b"><span>Tarifa</span><span>Base · Impuesto</span></div>
 ${t.porTasa.map((x) => `<div class="row"><span>${x.tasa > 0 ? `ITBIS ${x.tasa}%` : 'Exento'}</span><span>${num(x.base)} · ${num(x.impuesto)}</span></div>`).join('')}</div>` : '';

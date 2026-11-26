@@ -426,3 +426,9 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
       (3DES/RC2); una clave incorrecta da su aviso.
 - Se imprime por el navegador a la impresora térmica instalada. Imp-2 suma el USB directo sin diálogo, el vale y el arqueo
   de caja chica, y la receta, la orden y el referimiento en ticket.
+- [x] Ajustado a los «Modelos ilustrativos de Representación Impresa» de la DGII (Carlos, 26-nov-2026):
+      - «Fecha Vencimiento» de la secuencia, también en la hoja (PDF); no sale en E32, E33 ni E34;
+      - «Fecha Emisión», «Razón Social Cliente / RNC Cliente»;
+      - cada línea con cantidad × precio, ITBIS y valor;
+      - «Subtotal Gravado», «Exento», «Total ITBIS» y «Total»;
+      - QR, «Código de Seguridad» y «Fecha de Firma Digital».
