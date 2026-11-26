@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { calcularTotales, type DocVenta, type PdfVenta } from '@ecovita/shared';
 import { Alternar, Icono } from '@/kit';
 import { PAPEL } from '../../docmed/pdf/cuerpo';
@@ -50,13 +50,25 @@ function ticketEjemplo(p: Pick<PdfVenta, 'centro' | 'cfg'>, tipo: 'factura' | 'c
 /** El ticket a su ancho real (80 o 58 mm): el marco toma el alto del ticket al cargar. */
 function PreviaTicket({ html, mm }: { html: string; mm: number }) {
   const [alto, setAlto] = useState(600);
+  // El alto se vuelve a medir cuando terminan de cargar el logo y el QR (si no, el ticket queda cortado o con espacio de más)
+  const medir = (f: HTMLIFrameElement) => {
+    const d = f.contentDocument, h = d?.documentElement.scrollHeight; if (h) setAlto(h + 4);
+    d?.querySelectorAll('img').forEach((i) => { if (!i.complete) i.addEventListener('load', () => medir(f), { once: true }); });
+  };
   return <div className="cfg-fact-previa__ticket"><iframe title="Vista previa del ticket" sandbox="allow-same-origin" srcDoc={html} style={{ width: Math.round(mm * PX) + 8, height: alto }}
-    onLoad={(e) => { const h = e.currentTarget.contentDocument?.documentElement.scrollHeight; if (h) setAlto(h + 4); }} /></div>;
+    onLoad={(e) => medir(e.currentTarget)} /></div>;
 }
 
 export function PreviaFactura({ base, cfg }: { base: Pick<PdfVenta, 'centro' | 'cfg'> | undefined; cfg: Partial<PdfVenta['cfg']> }) {
-  const [tipo, setTipo] = useState<'factura' | 'cotizacion'>('factura'), [vista, setVista] = useState<'hoja' | 'ticket'>('hoja'), caja = useRef<HTMLDivElement>(null), [ancho, setAncho] = useState(0);
-  useEffect(() => { const el = caja.current; if (!el) return; const ro = new ResizeObserver(([x]) => setAncho(x!.contentRect.width)); ro.observe(el); return () => ro.disconnect(); }, []);
+  const [tipo, setTipo] = useState<'factura' | 'cotizacion'>('factura'), [vista, setVista] = useState<'hoja' | 'ticket'>('hoja'), ro = useRef<ResizeObserver | null>(null), [ancho, setAncho] = useState(0);
+  // Ref de función: al volver de «Ticket» a «Hoja» el marco es otro y hay que medirlo de nuevo (con useRef + [] se seguía
+  // observando el marco viejo, ya fuera de la página, con ancho 0, y la hoja no aparecía hasta cambiar el tamaño de la ventana)
+  const caja = useCallback((el: HTMLDivElement | null) => {
+    ro.current?.disconnect(); ro.current = null; if (!el) return;
+    setAncho(el.getBoundingClientRect().width);
+    ro.current = new ResizeObserver(([x]) => { if (x!.contentRect.width > 0) setAncho(x!.contentRect.width); }); ro.current.observe(el);
+  }, []);
+  useEffect(() => () => ro.current?.disconnect(), []);
   const p: Pick<PdfVenta, 'centro' | 'cfg'> | undefined = base && { ...base, cfg: { ...base.cfg, ...cfg } };
   const html = useMemo(() => (p ? documentoFactura({ ...p, doc: ejemplo(tipo), token: '0'.repeat(32), codigo_seguridad: '', fecha_firma: null }, true)
     .replace(/<div class="bar">[\s\S]*?<\/div>/, '').replace('<body>', '<body style="overflow:hidden">') : ''), [JSON.stringify(p), tipo]); // eslint-disable-line react-hooks/exhaustive-deps

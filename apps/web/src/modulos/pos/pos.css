@@ -1,5 +1,7 @@
 /* pos-1 · Punto de venta (docs/plan-pos.md). Solo claro, para el dedo; piezas y variables del kit, acento de la paleta. */
-.pos { min-height: 100dvh; display: flex; flex-direction: column; background: var(--ck-bg); color: var(--ck-text); }
+/* El POS va fuera de .ck-page: trae aquí las sombras y el radio del kit (sin ellas la tarjeta queda plana) */
+.pos { --ck-sh: 0 1px 2px rgba(15,23,42,.05), 0 14px 32px -18px rgba(15,23,42,.22); --ck-sh-hover: 0 2px 4px rgba(15,23,42,.06), 0 22px 40px -18px rgba(15,23,42,.30); --ck-r: 18px;
+  min-height: 100dvh; display: flex; flex-direction: column; background: var(--ck-bg); color: var(--ck-text); }
 .pos-top { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; padding: .7rem clamp(.75rem, 2vw, 1.5rem); border-bottom: 1px solid var(--ck-line); background: var(--ck-card); }
 .pos-top__t { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.15rem; font-weight: 750; }
 .pos-top__t .crm-ico { color: var(--ck-acc); }
@@ -21,12 +23,13 @@
   -webkit-touch-callout: none; touch-action: manipulation; transition: transform .18s var(--ck-ease), box-shadow .18s var(--ck-ease), border-color .18s var(--ck-ease); }
 .pos-card:active { transform: scale(.97); }
 .pos-card:focus-visible { outline: 3px solid color-mix(in srgb, var(--ck-acc) 55%, transparent); outline-offset: 2px; }
-@media (hover: hover) { .pos-card:hover { box-shadow: var(--ck-sh-hover); border-color: color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); } }
+[data-theme="dark"] .pos { --ck-sh: 0 1px 2px rgba(0,0,0,.45), 0 18px 36px -20px rgba(0,0,0,.7); --ck-sh-hover: 0 2px 4px rgba(0,0,0,.5), 0 24px 44px -20px rgba(0,0,0,.8); }
+@media (hover: hover) { .pos-card:hover { transform: translateY(-3px); box-shadow: var(--ck-sh-hover); border-color: color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); } }
 .pos-card.is-en { border-color: var(--ck-acc); }
-.pos-card__img { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: calc(var(--ck-r, 14px) - 4px); overflow: hidden;
+.pos-card__img { flex: none; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; min-height: 4.5rem; border-radius: calc(var(--ck-r, 14px) - 4px); overflow: hidden;
   background: color-mix(in srgb, var(--ck-acc) 9%, var(--ck-soft)); color: var(--ck-acc); }
 .pos-card__img img { width: 100%; height: 100%; object-fit: cover; }
-.pos-card__img .crm-ico { width: 2rem; height: 2rem; }
+.pos-card__img .crm-ico { width: clamp(1.75rem, 30%, 2.5rem); height: auto; aspect-ratio: 1; flex-shrink: 0; overflow: visible; vertical-align: 0; }
 .pos-card__t { font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .pos-card__p { margin-top: auto; font-weight: 750; font-variant-numeric: tabular-nums; }
 .pos-card__p small { color: var(--ck-muted); font-weight: 600; } .pos-card__p em { font-style: normal; font-size: .75rem; color: var(--ck-muted); font-weight: 600; }
@@ -112,7 +115,7 @@
 
 @keyframes pos-entra { from { opacity: 0; transform: translateY(-.6rem) scale(.96); } }
 @keyframes pos-pop { from { transform: scale(.4); } }
-@media (prefers-reduced-motion: reduce) { .pos-lin, .pos-card__n { animation: none; } .pos-cifra__tira, .pos-lin__c, .pos-card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pos-lin, .pos-card__n { animation: none; } .pos-cifra__tira, .pos-lin__c, .pos-card { transition: none; } .pos-card:hover { transform: none; } }
 
 /* pos-2: menú ⋯, teclado de billetes, pago mixto, ventas apartadas y atajos */
 .pos-caja__abrir { border: 0; padding: 0; background: none; color: inherit; font: inherit; font-weight: 750; text-decoration: underline; cursor: pointer; }
