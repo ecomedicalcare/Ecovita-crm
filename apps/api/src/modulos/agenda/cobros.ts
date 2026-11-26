@@ -6,6 +6,7 @@ import { err, exigir, hoyRd, log, pagada, puede, type Quien } from './comun';
 import { avisarEstado } from './avisos/disparos';
 import { cancelarAsientoDeCita, destino, postearAsiento, type Posteo, quitarCobroCita } from './contab';
 import { facturarCita, puedeFacturarCita, metodoDe } from '../ventas/desdeCita';
+import { marcarFactura } from './porRevisar';
 import { cfgBool } from '../acceso/config';
 
 /**
@@ -87,6 +88,7 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   // fin-4c2: la factura con su NCF y el cobro en la caja; si algo falla, el cobro de la cita queda y se dice por qué
   let factura: Awaited<ReturnType<typeof facturarCita>> | null = null, facturaError = '';
   if (facturar) try { factura = await facturarCita(q, id, v.nombre, p); } catch (e) { facturaError = (e as Error).message || 'No se pudo emitir la factura.'; }
+  if (facturar) await marcarFactura(id, facturaError || null); // flu-1 / H4: queda «Por revisar» en la Agenda si falló
   return { ok: true as const, msg: `Cobro registrado: ${rd(monto)} · ${v.nombre}${completar ? ' · cita completada' : ''}${factura ? ` · factura ${factura.numero} (NCF ${factura.ncf})` : ''}.${textoInv(inv)}`,
     monto, asiento: res, inventario: inv, factura, factura_error: facturaError };
 }

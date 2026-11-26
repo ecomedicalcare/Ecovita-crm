@@ -29,6 +29,7 @@ import { columnasDe } from './columnas';
 import { periodoDe, useFilasBarra } from './barra';
 import { useEnlaces } from './enlaces';
 import { AvisoInsumos } from './AvisoInsumos';
+import { AvisoFacturas } from './AvisoFacturas';
 import { diaCorto, etiquetaPeriodo, fechaLargaHoy, horarioDe, mover } from './util';
 import { Mes } from './vistas/Mes';
 import { Anio } from './vistas/Anio';
@@ -156,6 +157,7 @@ export function PaginaAgenda() {
         </div>
         <Franja k={k} sigue={k?.sigue ?? null} />
         <AvisoInsumos fecha={vista === 'sala' ? hoy : fe} />
+        <AvisoFacturas />
       </header>
       {/* Dos franjas como el CRM: herramientas y búsqueda arriba; las vistas a todo el ancho debajo */}
       <div className="ag-herr" ref={barra}>

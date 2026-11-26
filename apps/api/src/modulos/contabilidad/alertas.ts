@@ -1,10 +1,10 @@
 import type { AlertaCtb } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
-import { periodoDe } from '../agenda/contab';
+import { periodoDe, postearAsiento } from '../agenda/contab';
 import { registrarLog } from '../perfil/registro';
 import { hoyRd } from '../agenda/comun';
-import { asentarCobro, asentarVenta, SIN_ASIENTO } from '../ventas/contab';
+import { asentarCobro, asentarVenta, COBRO_SIN_ASIENTO, SIN_ASIENTO } from '../ventas/contab';
 import { dinero, err, exigir, s, type Quien } from '../tesoreria/comun';
 
 /**
@@ -15,6 +15,10 @@ import { dinero, err, exigir, s, type Quien } from '../tesoreria/comun';
  * «Contabilizar»), facturas vencidas por cobrar y borradores viejos.
  */
 const VIVO = `deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo'`;
+/** flu-1 / H12: citas cobradas en la Agenda sin asiento vigente (las del POS se asientan en Ventas). Como C13 de tools/cuadre.sql. */
+const CITA_SIN_ASIENTO = `FROM agenda.citas ci WHERE ci.deleted_at IS NULL AND ci.pagado_at IS NOT NULL AND ci.item_id IS NOT NULL AND coalesce(ci.costo_final, 0) > 0
+  AND coalesce(ci.origen, '') <> 'pos' AND NOT EXISTS (SELECT 1 FROM ventas.documentos dp WHERE dp.cita_id = ci.id AND dp.origen = 'pos' AND dp.estado <> 'anulada' AND dp.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM contabilidad.asientos a WHERE a.id = ci.asiento_id AND a.estado = 'confirmado' AND a.deleted_at IS NULL)`;
 type A = Omit<AlertaCtb, 'descartada'>;
 
 async function calcular(): Promise<A[]> {
@@ -30,16 +34,22 @@ async function calcular(): Promise<A[]> {
   for (const c of await sel<{ id: number; nombre: string; saldo: number; fondo: number }>(`SELECT id::int AS id, nombre, saldo_actual::float AS saldo, monto_fondo::float AS fondo
       FROM contabilidad.caja_chica WHERE ${VIVO} AND monto_fondo > 0 AND saldo_actual < monto_fondo * 0.2`))
     l.push({ clave: `caja_baja:${c.id}`, tipo: 'caja_baja', severidad: 'warn', mensaje: `La caja «${c.nombre}» tiene ${dinero(c.saldo)} (menos del 20 % de su fondo de ${dinero(c.fondo)}): toca reponerla.`, ruta: '/tesoreria' });
-  const n = await uno<{ gp: number; gt: number; vs: number; vt: number; cv: number; ct: number; bo: number; st: number }>(`SELECT
+  const n = await uno<{ gp: number; gt: number; vs: number; vt: number; cs: number; cst: number; ci: number; cit: number; cv: number; ct: number; bo: number; st: number }>(`SELECT
       (SELECT count(*)::int FROM contabilidad.gastos WHERE ${VIVO} AND estado = 'pendiente' AND fecha < current_date - 15) AS gp,
       (SELECT coalesce(sum(total), 0)::float FROM contabilidad.gastos WHERE ${VIVO} AND estado = 'pendiente' AND fecha < current_date - 15) AS gt,
       (SELECT count(*)::int ${SIN_ASIENTO}) AS vs, (SELECT coalesce(sum(d.total * coalesce(nullif(d.tasa_cambio, 0), 1)), 0)::float ${SIN_ASIENTO}) AS vt,
+      (SELECT count(*)::int ${CITA_SIN_ASIENTO}) AS ci, (SELECT coalesce(sum(coalesce(ci.monto_pagado, ci.costo_final)), 0)::float ${CITA_SIN_ASIENTO}) AS cit,
+      (SELECT count(*)::int ${COBRO_SIN_ASIENTO}) AS cs, (SELECT coalesce(sum(c.monto * coalesce(nullif(d.tasa_cambio, 0), 1)), 0)::float ${COBRO_SIN_ASIENTO}) AS cst,
       (SELECT count(*)::int FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial') AND vence < current_date - 30) AS cv,
       (SELECT coalesce(sum(total - pagado), 0)::float FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial') AND vence < current_date - 30) AS ct,
       (SELECT count(*)::int FROM contabilidad.asientos WHERE deleted_at IS NULL AND estado = 'borrador' AND fecha < current_date - 7) AS bo,
       (SELECT count(*)::int FROM inventario.articulos WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' AND coalesce(stock_minimo, 0) > 0 AND coalesce(stock_actual, 0) <= stock_minimo) AS st`);
   if (n?.vs) l.push({ clave: 'ventas_sin_asiento', tipo: 'ventas_sin_asiento', severidad: 'warn', accion: 'contabilizar', ruta: '/configuracion/finanzas?s=contabilidad',
     mensaje: `${n.vs} factura(s) emitida(s) sin asiento (${dinero(n.vt)}): faltaba una cuenta o el período estaba cerrado. Revisa las cuentas de Ventas y contabilízalas.` });
+  if (n?.cs) l.push({ clave: 'cobros_sin_asiento', tipo: 'ventas_sin_asiento', severidad: 'warn', accion: 'contabilizar', ruta: '/configuracion/finanzas?s=contabilidad',
+    mensaje: `${n.cs} cobro(s) de facturas sin asiento (${dinero(n.cst)}): faltaba la cuenta de su método de pago o el período estaba cerrado. Revisa las cuentas y contabilízalos.` });
+  if (n?.ci) l.push({ clave: 'citas_sin_asiento', tipo: 'ventas_sin_asiento', severidad: 'warn', accion: 'contabilizar', ruta: '/configuracion/finanzas?s=contabilidad',
+    mensaje: `${n.ci} cita(s) cobrada(s) en la Agenda sin asiento (${dinero(n.cit)}): falta la cuenta de venta del ítem, la de su caja o banco, o el diario. Complétalas y contabilízalas.` });
   if (n?.cv) l.push({ clave: 'cxc_vencidas', tipo: 'cxc_vencidas', severidad: 'warn', mensaje: `${n.cv} factura(s) con más de 30 días vencidas por cobrar (${dinero(n.ct)}).`, ruta: '/tesoreria?tab=cxc' });
   if (n?.gp) l.push({ clave: 'gasto_pendiente', tipo: 'gasto_pendiente', severidad: 'warn', mensaje: `${n.gp} gasto(s) llevan más de 15 días pendientes de pago (${dinero(n.gt)}).`, ruta: '/tesoreria?tab=gastos' });
   if (n?.bo) l.push({ clave: 'borradores_viejos', tipo: 'borradores', severidad: 'info', mensaje: `${n.bo} asiento(s) en borrador con más de 7 días: confírmalos o elimínalos.`, ruta: '/contabilidad?tab=asientos&estado=borrador' });
@@ -81,7 +91,21 @@ export async function contabilizarVentas(q: Quien, p: Peticion) {
       aviso ||= x.aviso ?? '';
     }
   });
-  if (!ids.length) return { mensaje: 'No hay facturas pendientes de contabilizar.' };
-  await registrarLog(q.uid, 'contabilizar_ventas', 'contabilidad', `Contabilizó ${ok} de ${ids.length} factura(s) de venta sin asiento`, p);
-  return { mensaje: ok ? `Listo: ${ok} de ${ids.length} factura(s) contabilizadas con sus cobros.${aviso ? ` ${aviso}` : ''}` : aviso || 'No se pudo contabilizar ninguna.' };
+  // H11: también los cobros de facturas ya asentadas que se quedaron sin el suyo
+  let okc = 0;
+  for (const cb of await sel<{ id: number }>(`SELECT c.id::int AS id ${COBRO_SIN_ASIENTO} ORDER BY c.fecha LIMIT 500`)) await tx(async (c) => {
+    const x = await asentarCobro(c, cb.id, q.uid);
+    if (x.numero) okc++; else aviso ||= x.aviso ?? '';
+  });
+  // H12: y las citas cobradas en la Agenda que se quedaron sin asiento
+  let okt = 0;
+  for (const ct of await sel<{ id: number }>(`SELECT ci.id::int AS id ${CITA_SIN_ASIENTO} ORDER BY ci.pagado_at LIMIT 500`)) await tx(async (c) => {
+    if (!(await uno(`SELECT 1 AS x FROM agenda.citas WHERE id = :id FOR UPDATE`, { id: ct.id }, c))) return;
+    const x = await postearAsiento(c, ct.id, q.uid);
+    if (x.generado && x.numero) okt++; else aviso ||= x.motivo ?? '';
+  });
+  if (!ids.length && !okc && !okt) return { mensaje: aviso || 'No hay facturas, cobros ni citas pendientes de contabilizar.' };
+  await registrarLog(q.uid, 'contabilizar_ventas', 'contabilidad', `Contabilizó ${ok} de ${ids.length} factura(s) de venta sin asiento${okc ? ` y ${okc} cobro(s)` : ''}${okt ? ` y ${okt} cita(s)` : ''}`, p);
+  const hecho = [ok && `${ok} de ${ids.length} factura(s) con sus cobros`, okc && `${okc} cobro(s) que faltaban`, okt && `${okt} cita(s) cobrada(s) en la Agenda`].filter(Boolean).join(' y ');
+  return { mensaje: hecho ? `Listo: ${hecho}.${aviso ? ` ${aviso}` : ''}` : aviso || 'No se pudo contabilizar ninguna.' };
 }

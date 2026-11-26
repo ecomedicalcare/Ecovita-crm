@@ -46,14 +46,14 @@ export default function PaginaCaja() {
           <section className="ck-sec vt-pulso cj-pulso" aria-label="Turno en curso">
             {([['wallet', 'Fondo inicial', c.fondo], ['banknote', 'Efectivo cobrado', c.vivo.efectivo], ['credit-card', 'Tarjeta', c.vivo.tarjeta], ['landmark', 'Transferencia y cheque', c.vivo.transferencia + c.vivo.cheque],
               ['shield-plus', 'Seguro y otros', c.vivo.seguro + c.vivo.otro], ['archive', 'Esperado en caja', c.esperado]] as const).map(([ic, t, n], i) => (
-              <div key={t} className={`ck-card vt-kpi${i === 5 ? ' cj-esperado' : ''}`}><span><Icono n={ic} /></span><small>{t}</small><b>{api.dinero(n)}</b><em>{i === 5 ? 'fondo + efectivo' : i === 1 ? `${c.vivo.cobros} cobro${c.vivo.cobros === 1 ? '' : 's'} en total` : ''}</em></div>))}
+              <div key={t} className={`ck-card vt-kpi${i === 5 ? ' cj-esperado' : ''}`}><span><Icono n={ic} /></span><small>{t}</small><b>{api.dinero(n)}</b><em>{i === 5 ? 'fondo + efectivo' : i === 1 ? `${c.vivo.cobros} cobro${c.vivo.cobros === 1 ? '' : 's'} en total${c.vivo.devoluciones ? ` · −${api.dinero(c.vivo.devoluciones)} devuelto` : ''}` : ''}</em></div>))}
           </section>
           <section className="ck-card ck-sec vt-sec" aria-label="Cobros del turno">
             <h2><Icono n="list" /> Cobros del turno <span className="ck-tag">{api.dinero(c.vivo.total)}</span></h2>
             {!c.cobros.length ? <p className="ck-hint">Todavía no hay cobros en este turno: cobra desde cada factura.</p> : c.cobros.map((x) => {
               const m = METODOS_COBRO.find(([k]) => k === x.metodo);
-              return <Link key={x.id} to={`/ventas/${x.documento_id}`} className={`vt-cobro cj-cobro${x.anulado ? ' is-off' : ''}`}><span className="vt-cli__av"><Icono n={m?.[2] ?? 'wallet'} /></span>
-                <span className="vt-cobro__t"><b className="vt-num">{api.dinero(x.monto)}</b><small>{[x.numero, m?.[1], x.documento, x.cliente, new Date(x.fecha).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' }), x.anulado ? 'Anulado' : ''].filter(Boolean).join(' · ')}</small></span></Link>;
+              return <Link key={x.id} to={`/ventas/${x.documento_id}`} className={`vt-cobro cj-cobro${x.anulado && !x.devolucion ? ' is-off' : ''}`}><span className="vt-cli__av"><Icono n={m?.[2] ?? 'wallet'} /></span>
+                <span className="vt-cobro__t"><b className="vt-num">{x.devolucion ? '−' : ''}{api.dinero(x.monto)}</b><small>{[x.numero, m?.[1], x.documento, x.cliente, new Date(x.fecha).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' }), x.devolucion ? 'Devolución (cobro de un turno cerrado)' : x.anulado ? 'Anulado' : ''].filter(Boolean).join(' · ')}</small></span></Link>;
             })}
           </section>
         </>}

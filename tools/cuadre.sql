@@ -31,8 +31,8 @@ SELECT c.id, c.numero, d.numero FROM ventas.cobros c JOIN ventas.documentos d ON
 SELECT c.id, c.numero, a.numero FROM ventas.cobros c JOIN contabilidad.asientos a ON a.id=c.asiento_id WHERE c.anulado_en IS NOT NULL AND a.estado='confirmado';
 \echo C16 factura anulada con asiento confirmado sin reversa
 SELECT d.id, d.numero, a.numero FROM ventas.documentos d JOIN contabilidad.asientos a ON a.id=d.asiento_id WHERE d.estado='anulada' AND a.estado='confirmado' AND NOT EXISTS (SELECT 1 FROM contabilidad.asientos r WHERE r.referencia='reversa:'||a.id AND r.estado='confirmado');
-\echo C17 turno cerrado cuyos totales guardados ya no cuadran con sus cobros vigentes
-SELECT s.id, s.numero, (s.totales->>'total')::numeric guardado, coalesce(sum(c.monto),0) hoy FROM ventas.caja_sesiones s LEFT JOIN ventas.cobros c ON c.caja_sesion_id=s.id AND c.anulado_en IS NULL WHERE s.estado='cerrada' GROUP BY s.id HAVING (s.totales->>'total')::numeric <> coalesce(sum(c.monto),0);
+\echo C17 turno cerrado cuyos totales guardados ya no cuadran con sus cobros (H8: lo anulado despues con devolucion en otro turno sigue contando aqui)
+SELECT s.id, s.numero, (s.totales->>'total')::numeric guardado, coalesce(sum(c.monto),0) hoy FROM ventas.caja_sesiones s LEFT JOIN ventas.cobros c ON c.caja_sesion_id=s.id AND (c.anulado_en IS NULL OR c.anulado_caja_sesion_id IS NOT NULL) WHERE s.estado='cerrada' GROUP BY s.id HAVING (s.totales->>'total')::numeric <> coalesce(sum(c.monto),0);
 \echo C18 cobro fuera de todo turno (no sale en ningun cierre de Ventas)
 SELECT c.id, c.numero, c.fecha, c.monto, c.metodo FROM ventas.cobros c WHERE c.anulado_en IS NULL AND c.caja_sesion_id IS NULL;
 \echo C19 cobro cuya fecha cae fuera del rango de su turno

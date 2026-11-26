@@ -74,7 +74,10 @@ async function subirDe(q: Quien, e: { id: number; nombre: string }, v: Record<st
   const em = await emitirVenta(qc, g.id, p, { numero: s(v.numero), ncf, emitidaEn: creado || new Date().toISOString() });
   const avisos: string[] = [];
   for (const pg of pagos) {
-    try { await cobrarVenta(qc, { id: g.id, monto: pg.monto, metodo: pg.metodo, referencia: pg.referencia }, p, { sinConexion: true, fecha: cuando?.toISOString() ?? null }); }
+    try {
+      const c = await cobrarVenta(qc, { id: g.id, monto: pg.monto, metodo: pg.metodo, referencia: pg.referencia }, p, { sinConexion: true, fecha: cuando?.toISOString() ?? null });
+      if (c.turno_cerrado && !avisos.some((a) => a.includes(c.turno_cerrado))) avisos.push(`Entró al turno ${c.turno_cerrado}, que ya se cerró: revisa su diferencia.`);
+    }
     catch (x) { avisos.push((x as Error).message); }
   }
   const cita = await citaDeVentaPos(qc, g.id, venta, creado || null, p); // flu-1: también lo vendido sin conexión queda en la Agenda

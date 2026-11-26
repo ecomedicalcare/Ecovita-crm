@@ -6,7 +6,7 @@ import { registrarLog } from '../perfil/registro';
 import { sesionAbierta } from './caja';
 import { err, exigir, s, siguienteNumero, type Quien } from './comun';
 import { asentarCobro, desasentar } from './contab';
-import { reabrirCitaPos } from './posCita';
+import { reabrirCitaPos, sincronizarCitaPos } from './posCita';
 import { quitarCobroCita } from '../agenda/contab';
 
 /**
@@ -22,6 +22,12 @@ async function recalcular(t: Parameters<typeof ej>[2], id: number) {
     WHERE d.id = :id`, { id }, t);
 }
 
+/** El turno del cajero abierto a la hora de la venta (abierto en ese momento, se haya cerrado o no después). */
+async function turnoQueCubre(t: Parameters<typeof ej>[2], uid: number, fecha: string) {
+  return (await uno<{ id: number; numero: string; cerrado: boolean }>(`SELECT id::int AS id, numero, estado = 'cerrada' AS cerrado FROM ventas.caja_sesiones
+    WHERE usuario_id = :u AND abierta_en <= :f::timestamptz AND (cerrada_en IS NULL OR cerrada_en >= :f::timestamptz) ORDER BY abierta_en DESC LIMIT 1`, { u: uid, f: fecha }, t)) ?? null;
+}
+
 /** `opc.sinConexion` (pos-4, solo desde el servidor): un cobro hecho sin internet entra aunque no hubiera turno abierto. */
 export async function cobrarVenta(q: Quien, i: Record<string, unknown>, p: Peticion, opc: { sinConexion?: boolean; fecha?: string | null } = {}) {
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para cobrar.');
@@ -35,17 +41,20 @@ export async function cobrarVenta(q: Quien, i: Record<string, unknown>, p: Petic
     if (!['emitida', 'parcial'].includes(d.estado)) throw err(d.estado === 'pagada' ? 'Esa factura ya está pagada.' : 'Primero emite la factura.');
     if (monto > redondear2(d.saldo)) throw err(`El monto pasa del saldo pendiente (${d.saldo.toFixed(2)}).`);
     // fin-4c: el cobro entra al turno de caja abierto de quien cobra (si la caja es obligatoria, sin turno no se cobra)
-    const caja = await sesionAbierta(q.uid, t);
+    // flu-1 / H9a: lo vendido sin conexión entra al turno del cajero que cubría la hora de la venta, no al abierto al subir
+    const cubre = opc.sinConexion && opc.fecha ? await turnoQueCubre(t, q.uid, opc.fecha) : null;
+    const caja = cubre ? cubre.id : opc.sinConexion && opc.fecha ? null : await sesionAbierta(q.uid, t);
     if (!caja && !opc.sinConexion && (await cfgBool('caja_obligatoria', false))) throw err('Abre tu turno de caja antes de cobrar (Ventas › Caja).', 409, 'sin_caja');
     const numero = await siguienteNumero(t, 'recibo');
     const cid = (await uno<{ id: number }>(`INSERT INTO ventas.cobros (documento_id, numero, monto, metodo, referencia, caja_sesion_id, creado_por, fecha) VALUES (:id, :n, :m, :met, :ref, :caja, :u, coalesce(:fe::timestamptz, now()))
       RETURNING id::int AS id`, { id, n: numero, m: monto, met: metodo, ref: s(i.referencia).trim().slice(0, 80) || null, caja, u: q.uid, fe: opc.fecha ?? null }, t))!.id;
     await recalcular(t, id);
-    return { numero, factura: d.numero, saldo: redondear2(d.saldo - monto), as: await asentarCobro(t, cid, q.uid) };
+    await sincronizarCitaPos(t, id, q.uid);
+    return { numero, factura: d.numero, saldo: redondear2(d.saldo - monto), as: await asentarCobro(t, cid, q.uid), turnoCerrado: cubre?.cerrado ? cubre.numero : '' };
   });
-  const as = r.as.aviso ? ` ${r.as.aviso}` : '';
+  const as = (r.as.aviso ? ` ${r.as.aviso}` : '') + (r.turnoCerrado ? ` El cobro es del turno ${r.turnoCerrado}, que ya se cerró: revisa su diferencia.` : '');
   await registrarLog(q.uid, 'cobrar_factura', 'ventas', `Cobró ${monto.toFixed(2)} (${metodo}) de la factura ${r.factura} · recibo ${r.numero}${r.as.numero ? ` · asiento ${r.as.numero}` : as}`, p, { referencia: id });
-  return { mensaje: (r.saldo > 0 ? `Cobro registrado (${r.numero}). Queda un saldo de ${r.saldo.toFixed(2)}.` : `Factura pagada. Recibo ${r.numero}.`) + as, recibo: r.numero };
+  return { mensaje: (r.saldo > 0 ? `Cobro registrado (${r.numero}). Queda un saldo de ${r.saldo.toFixed(2)}.` : `Factura pagada. Recibo ${r.numero}.`) + as, recibo: r.numero, turno_cerrado: r.turnoCerrado };
 }
 
 export async function anularCobro(q: Quien, i: Record<string, unknown>, p: Peticion) {
@@ -53,20 +62,25 @@ export async function anularCobro(q: Quien, i: Record<string, unknown>, p: Petic
   const cid = Number(i.cobro_id) || 0, motivo = s(i.motivo).trim().slice(0, 200);
   if (motivo.length < 5) throw err('Escribe el motivo de la anulación.');
   const r = await tx(async (t) => {
-    const c = await uno<{ documento_id: number; numero: string; monto: number }>(`SELECT documento_id::int AS documento_id, numero, monto::float AS monto FROM ventas.cobros
-      WHERE id = :cid AND anulado_en IS NULL FOR UPDATE`, { cid }, t);
+    const c = await uno<{ documento_id: number; numero: string; monto: number; turno: string | null; cerrado: boolean }>(`SELECT x.documento_id::int AS documento_id, x.numero, x.monto::float AS monto,
+        s.numero AS turno, coalesce(s.estado = 'cerrada', false) AS cerrado FROM ventas.cobros x LEFT JOIN ventas.caja_sesiones s ON s.id = x.caja_sesion_id
+      WHERE x.id = :cid AND x.anulado_en IS NULL FOR UPDATE OF x`, { cid }, t);
     if (!c) throw err('Ese cobro ya no existe o ya estaba anulado.', 404, 'no_encontrado');
+    // flu-1 / H8: si su turno ya se cerró, no se toca ese turno: la devolución queda en el turno abierto de quien anula
+    const devolucion = c.cerrado ? await sesionAbierta(q.uid, t) : null;
+    if (c.cerrado && !devolucion) throw err(`Ese cobro es del turno ${c.turno}, que ya se cerró. Abre tu turno de caja (Ventas › Caja) para registrar la devolución en él.`, 409, 'sin_caja');
     await desasentar(t, 'cobros', cid, q.uid, `cobro ${c.numero} anulado: ${motivo}`);
-    await ej(`UPDATE ventas.cobros SET anulado_en = now(), anulado_por = :u, motivo_anulacion = :m WHERE id = :cid`, { cid, u: q.uid, m: motivo }, t);
+    await ej(`UPDATE ventas.cobros SET anulado_en = now(), anulado_por = :u, motivo_anulacion = :m, anulado_caja_sesion_id = :dv WHERE id = :cid`, { cid, u: q.uid, m: motivo, dv: devolucion }, t);
     await recalcular(t, c.documento_id);
+    await sincronizarCitaPos(t, c.documento_id, q.uid);
     // flu-1 / H3: la factura vino de una cita y ya no le queda cobro vigente → el cobro de la cita (asiento y dinero) también se anula
     const ci = await uno<Record<string, unknown>>(`SELECT ct.* FROM ventas.documentos d JOIN agenda.citas ct ON ct.id = d.cita_id WHERE d.id = :d AND d.origen = 'cita'
       AND ct.pagado_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ventas.cobros x WHERE x.documento_id = d.id AND x.anulado_en IS NULL) FOR UPDATE OF ct`, { d: c.documento_id }, t);
     if (ci) await quitarCobroCita(t, ci, `cobro de la factura anulado en Ventas (${c.numero}): ${motivo}`, q.uid);
     return c;
   });
-  await registrarLog(q.uid, 'anular_cobro', 'ventas', `Anuló el cobro ${r.numero} (${r.monto.toFixed(2)}): ${motivo}`, p, { referencia: r.documento_id });
-  return { mensaje: `Cobro ${r.numero} anulado: el saldo volvió a la factura.` };
+  await registrarLog(q.uid, 'anular_cobro', 'ventas', `Anuló el cobro ${r.numero} (${r.monto.toFixed(2)})${r.cerrado ? ` del turno cerrado ${r.turno}, devuelto en el turno abierto` : ''}: ${motivo}`, p, { referencia: r.documento_id });
+  return { mensaje: `Cobro ${r.numero} anulado: el saldo volvió a la factura.${r.cerrado ? ` Su turno (${r.turno}) ya estaba cerrado: la devolución quedó en tu turno abierto.` : ''}` };
 }
 
 export async function anularVenta(q: Quien, i: Record<string, unknown>, p: Peticion) {

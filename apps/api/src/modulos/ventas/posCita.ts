@@ -84,3 +84,21 @@ export async function citasHoyPaciente(q: Quien, tipo: string, id: number) {
     WHERE c.paciente_id = :p AND c.deleted_at IS NULL AND c.pagado_at IS NULL AND c.estado NOT IN ('cancelada', 'no_show', 'completada')
       AND (c.fecha AT TIME ZONE 'America/Santo_Domingo')::date = (now() AT TIME ZONE 'America/Santo_Domingo')::date ORDER BY c.fecha`, { p: pid });
 }
+
+/**
+ * flu-1 · Cobro de una venta del POS anulado o vuelto a cobrar (la factura sigue vigente): la cita refleja lo cobrado.
+ * Sin cobros vigentes → la cita queda sin cobrar (su estado no cambia: el servicio se dio); pagada otra vez → cobrada.
+ */
+export async function sincronizarCitaPos(t: Parameters<typeof ej>[2], docId: number, uid: number) {
+  const d = await uno<{ cita: number; estado: string; pagado: number; total: number }>(`SELECT cita_id::int AS cita, estado, pagado::float AS pagado, total::float AS total
+    FROM ventas.documentos WHERE id = :id AND origen = 'pos' AND cita_id IS NOT NULL AND deleted_at IS NULL`, { id: docId }, t);
+  if (!d || d.estado === 'anulada') return;
+  const sinCobro = d.pagado <= 0, pagada = d.estado === 'pagada';
+  if (!sinCobro && !pagada) return;
+  const c = await uno<{ id: number }>(sinCobro
+    ? `UPDATE agenda.citas SET pagado_at = NULL, pagado_por = NULL, monto_pagado = NULL, fecha_actualizacion = now() WHERE id = :c AND pagado_at IS NOT NULL RETURNING id::int AS id`
+    : `UPDATE agenda.citas SET pagado_at = now(), pagado_por = :u, monto_pagado = :tot, fecha_actualizacion = now() WHERE id = :c AND pagado_at IS NULL RETURNING id::int AS id`,
+  { c: d.cita, u: uid, tot: d.total }, t);
+  if (c) await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, :a, NULL, :t, now())`,
+    { c: c.id, u: uid, a: sinCobro ? 'anular_cobro' : 'cobrar', t: sinCobro ? 'Cobro de la factura del POS anulado: la cita queda por cobrar' : 'Factura del POS cobrada en Ventas' }, t);
+}

@@ -541,3 +541,22 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
   - un número ajeno sale 409 y queda «Por revisar», en la página y en la campanita;
   - la página se ve bien en 1280, 375 y 280 px.
 - Sigue **pos-5:** la prueba de corte completa.
+
+### flu-1 (cierre de pendientes) · Agenda, caja y asientos — hecha (26-nov-2026)
+- **H7 (aprobado por Carlos):** el cierre de la Agenda cuenta solo lo cobrado, por la fecha del cobro. Las citas
+  completadas sin cobrar salen aparte como «Por cobrar» en la pantalla y en el ticket; no suman.
+- **H8 · Migración 057:** anular un cobro de un turno ya cerrado no cambia ese turno. Pide tener el turno abierto y queda
+  en él como devolución (resta de lo esperado; en «Cobros del turno» sale con «−» y «Devolución»).
+- **H9a:** lo vendido sin conexión entra al turno del cajero que estaba abierto a la hora de la venta. Si ese turno ya se
+  cerró, queda en él y la subida avisa que se revise su diferencia.
+- **H11 · Migración 058:**
+  - «Contabilizar» bloquea cada factura y cobro (`FOR UPDATE`), y un índice único impide dos asientos vigentes de la misma
+    factura o cobro;
+  - nueva alerta «cobros sin asiento», que «Contabilizar» también asienta.
+- **H12:** alerta «citas cobradas en la Agenda sin asiento»; «Contabilizar» les hace el asiento o dice qué cuenta falta.
+- **H4 · Migración 059:** si la factura de una cita falla después del cobro, la cita guarda por qué y la Agenda muestra
+  «Por revisar» con «Completar facturas». Emite lo que falte y cobra solo el saldo: nunca cobra dos veces.
+- **Cobro de una venta del POS:**
+  - al anular solo el cobro, la cita queda por cobrar;
+  - al volver a cobrarla en Ventas, la cita vuelve a cobrada.
+- **Cuadre:** todo en 0, salvo C13 en la base de prueba (no tiene cuentas contables).
