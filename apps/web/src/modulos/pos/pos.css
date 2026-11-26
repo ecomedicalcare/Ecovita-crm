@@ -61,7 +61,7 @@
 .pos-cli__av { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--ck-acc) 14%, transparent); color: var(--ck-acc); }
 .pos-cli__t { display: flex; flex-direction: column; min-width: 0; flex: 1; } .pos-cli__t b { overflow-wrap: anywhere; } .pos-cli__t small { color: var(--ck-muted); }
 .pos-cab__f { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.pos-ncf { flex: 1 1 11rem; min-width: 0; }
+.pos-ncf { flex: 1 1 100%; min-width: 0; order: 3; }
 .pos-o { display: flex; align-items: center; gap: .6rem; margin: 0; color: var(--ck-muted); font-size: .85rem; }
 .pos-o::before, .pos-o::after { content: ''; flex: 1; border-top: 1px solid var(--ck-line); }
 

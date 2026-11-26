@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Boton, Icono, SelloValidado, confirmar, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
+import { telonAbrir } from '@/lib/telon';
 import * as vt from '../ventas/api';
 import { FINAL } from '../ventas/doc/Cliente';
 import * as api from './api';
@@ -34,6 +35,7 @@ function useSoloClaro() {
 
 export default function PaginaPos() {
   useSoloClaro();
+  useEffect(() => void telonAbrir('.pos-top__t'), []);
   const { usuario } = useAuth();
   const cat = useConsulta(api.claveCatalogo, api.catalogo), base = useConsulta('/api/ventas/catalogo', () => vt.catalogo(''));
   const caja = useConsulta(vt.claveCaja, vt.caja, { mantener: true, cadaMs: 60_000 });
@@ -89,7 +91,7 @@ export default function PaginaPos() {
         </span>
         <span className="pos-top__u pos-ocultable"><Icono n="user-round" /> {usuario?.nombreCompleto}</span>
       </header>
-      <main className={`pos-cuerpo${verRecibo ? ' ver-recibo' : ''}`}>
+      <main className={`pos-cuerpo${verRecibo || hecha ? ' ver-recibo' : ''}`}>
         {!cat.datos ? <div className="eco-esqueleto pos-cat" aria-busy="true"><i /><i /><i /></div>
           : <Catalogo items={cat.datos.items} categorias={cat.datos.categorias} enRecibo={v.enRecibo} onAgregar={(it) => !hecha && v.agregar(it)}
             onMantener={(it) => !hecha && setEdita({ item: it, k: v.lineas.find((l) => l.item.id === it.id)?.k })} />}

@@ -432,3 +432,18 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
       - cada línea con cantidad × precio, ITBIS y valor;
       - «Subtotal Gravado», «Exento», «Total ITBIS» y «Total»;
       - QR, «Código de Seguridad» y «Fecha de Firma Digital».
+
+### pos-1 · Punto de venta en línea — hecha (26-nov-2026)
+- `/pos` (fuera del marco, permiso «Facturar»), solo claro; enlace «POS» en Ventas. Plan: `docs/plan-pos.md`.
+- API: `pos_catalogo` (ítems activos con familia y foto) y `pos_vender` en `/api/ventas` (`modulos/ventas/pos.ts`): guarda la
+  factura, la emite con su NCF y registra los pagos en el turno de caja. Si la caja es obligatoria y no hay turno, se niega
+  **antes** de emitir (no quedan facturas emitidas sin cobrar). Mismo cálculo, asiento y e-CF que Ventas.
+- Pantalla (`web/modulos/pos/`): catálogo con buscador, familias en `PestanasGoo` y tarjetas (tocar suma; mantener pulsado,
+  clic derecho o Mayús+Intro abre cantidad y precio); recibo en vivo con entrada de resorte, FLIP, deslizar para quitar con
+  «Deshacer» y cifras que ruedan (`Cifras.tsx`); cliente (búsqueda, padrón, consumidor final), contado/crédito, comprobante y
+  nota; cobro con efectivo (exacto o billetes sugeridos y cambio), tarjeta, transferencia u otro; sello «EMITIDA · NCF» y
+  ticket térmico automático (imp-1); «Reimprimir», «Ver factura», «Nueva venta». En el celular, barra para alternar catálogo
+  y recibo. Probado con datos ficticios en 1280/1024/375/280 px (sin desbordes) y la venta completa en la base.
+- Corrección propia: una página fuera del marco debe llamar `telonAbrir` (si no, el telón de marca la tapa al entrar directo).
+- Falta (pos-2): menú ⋯ (descuento, proforma, cotización, apartar), pago mixto, teclado de billetes, abrir/cerrar caja desde
+  el POS y atajos. Decisiones de Carlos en `plan-pos.md` §5 (sin respuesta: se siguen las propuestas).

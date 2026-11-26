@@ -67,6 +67,12 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (26-nov-2026)
 
+> **26-nov (2):** **pos-1 hecha** (`/pos`, ficha en `docs/modulos/finanzas.md`). Auditoría por agentes: **etapas 0 y 1** en
+> `docs/auditoria/` (inventario de módulos y 30 hallazgos de código; lo más grave: errores de SQL convertidos en listas vacías,
+> redondeo distinto entre módulos, transferencia sin asiento y botones que todavía abren el CRM en Pacientes, Médicos,
+> Historia y Certificados). Todo es de lo ya migrado: **mostrar a Carlos** antes de arreglar. Siguiente: pos-2 y, según
+> Carlos priorice, una ronda de arreglos de las etapas 0–1 o la etapa 2 (paridad; antes, `git pull` del CRM PHP).
+
 > **26-nov:** fin-5c1 (emitir e-CF a la DGII con cola, TrackId, RFCE y timbre) y fin-6a (Certificación e-CF por
 > pasos); imp-1 (ticket 58/80 de factura y cotización con vista previa en Config › Facturación, recibo de cobro y cierre
 > de Caja, rótulos de los modelos de RI de la DGII); auditoría de los 6 fallos de carga aplicada (`docs/auditoria-carga.md`:
