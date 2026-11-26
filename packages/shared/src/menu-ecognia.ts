@@ -79,6 +79,11 @@ const NUEVOS: ModuloMenu[] = [
     k: 'certificacion_ecf', l: 'Certificación e-CF', i: 'badge-check', u: 'certificacion-ecf', g: 'Finanzas', p: 'puede_cfg_contabilidad',
     kw: 'certificacion e-cf ecf dgii emisor electronico facturacion electronica pasos postulacion pruebas', crm: 'configuracion',
   },
+  {
+    // Finanzas › Punto de venta (pos-1, docs/plan-pos.md): pantalla táctil aparte, fuera del marco, para la 2 en 1 de recepción
+    k: 'pos', l: 'Punto de venta (POS)', i: 'monitor-smartphone', u: 'pos', g: 'Finanzas', p: 'puede_crear_facturas',
+    kw: 'pos punto de venta caja registradora cobrar vender ticket recibo tactil mostrador', crm: 'facturacion',
+  },
 ];
 
 /** Configuración (plan-configuracion.md v3): las áreas salen bajo el título «Configuración», cada una a su página. */
@@ -117,7 +122,7 @@ const SUBS_FIN: SubmenuMenu[] = [
   { sub: 'compras-menu', l: 'Compras y gastos', i: 'shopping-cart', p: ['puede_ver_contabilidad', 'puede_usar_gasto_express'], items: ['compras', 'gasto_express'] },
   { sub: 'maestros-menu', l: 'Maestros', i: 'library', p: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad', 'puede_ver_items'], items: ['contactos', 'item', 'inventario'] },
 ];
-const FINANZAS: (string | SubmenuMenu)[] = ['finanzas', 'facturacion', 'certificacion_ecf', SUBS_FIN[0]!, 'tesoreria', 'contabilidad', 'reportes', SUBS_FIN[1]!, 'ars'];
+const FINANZAS: (string | SubmenuMenu)[] = ['finanzas', 'facturacion', 'pos', 'certificacion_ecf', SUBS_FIN[0]!, 'tesoreria', 'contabilidad', 'reportes', SUBS_FIN[1]!, 'ars'];
 
 export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as unknown as readonly SeccionMenu[]).flatMap((s) => {
   if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion')] }];

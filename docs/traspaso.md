@@ -243,6 +243,15 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Sesión 26-nov (tarde) → pos-1 + auditoría** (rama `modulo/pos-1`, sin PR todavía).
+  - **Auditoría:** etapa 0 hecha (`docs/auditoria/etapa-0-inventario.md`, 14 hallazgos, pendientes de mostrar a Carlos).
+    Etapa 1 (auditor-codigo web y API) se cortó por el límite de uso: volver a lanzarla.
+  - **pos-1 a medio hacer:** API `apps/api/src/modulos/ventas/pos.ts` (`pos_catalogo`, `pos_vender` = guardar → emitir →
+    cobrar, con chequeo de caja y cambio), menú Finanzas › Punto de venta (`menu-ecognia.ts`), kit `CifraRueda` (cifras que
+    ruedan) y en `apps/web/src/modulos/pos/`: `api.ts`, `Catalogo.tsx`, `Recibo.tsx`, `ModalLinea.tsx`. **Falta:**
+    `ModalCobrar.tsx` (métodos, billetes, cambio, mixto), `Emitida.tsx` (sello + ticket con `imprimirTicket` + Nueva venta),
+    `PaginaPos.tsx` (solo claro, caja del turno, cliente con el `Cliente` de Ventas en un modal), `pos.css`, ruta `/pos`
+    fuera del Marco en `main.tsx` (RequireAuth `puede_crear_facturas`), QA y ficha `docs/modulos/pos.md`.
 - **Cuenta principal → libre** (rama `claude/exciting-johnson-vr4bsc`, al día con `main`, sin PR abierto). **PACS
   terminado** (PR #104–#113; ficha `docs/modulos/pacs.md`). Esperando que Carlos diga el próximo módulo.
   - **Piezas comunes que dejó PACS (para cualquier cuenta):**
