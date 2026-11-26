@@ -6,7 +6,7 @@ import { registrarLog } from '../perfil/registro';
 import { sesionAbierta } from './caja';
 import { err, exigir, s, siguienteNumero, type Quien } from './comun';
 import { asentarCobro, desasentar } from './contab';
-import { reabrirCitaPos, sincronizarCitaPos } from './posCita';
+import { devolverCitaPos, reabrirCitaPos, sincronizarCitaPos } from './posCita';
 import { quitarCobroCita } from '../agenda/contab';
 
 /**
@@ -62,10 +62,12 @@ export async function anularCobro(q: Quien, i: Record<string, unknown>, p: Petic
   const cid = Number(i.cobro_id) || 0, motivo = s(i.motivo).trim().slice(0, 200);
   if (motivo.length < 5) throw err('Escribe el motivo de la anulación.');
   const r = await tx(async (t) => {
-    const c = await uno<{ documento_id: number; numero: string; monto: number; turno: string | null; cerrado: boolean }>(`SELECT x.documento_id::int AS documento_id, x.numero, x.monto::float AS monto,
-        s.numero AS turno, coalesce(s.estado = 'cerrada', false) AS cerrado FROM ventas.cobros x LEFT JOIN ventas.caja_sesiones s ON s.id = x.caja_sesion_id
-      WHERE x.id = :cid AND x.anulado_en IS NULL FOR UPDATE OF x`, { cid }, t);
-    if (!c) throw err('Ese cobro ya no existe o ya estaba anulado.', 404, 'no_encontrado');
+    const c0 = await uno<{ documento_id: number; numero: string; monto: number; sesion: number | null }>(`SELECT documento_id::int AS documento_id, numero, monto::float AS monto,
+        caja_sesion_id::int AS sesion FROM ventas.cobros WHERE id = :cid AND anulado_en IS NULL FOR UPDATE`, { cid }, t);
+    if (!c0) throw err('Ese cobro ya no existe o ya estaba anulado.', 404, 'no_encontrado');
+    // flu-2 / H6: se bloquea su turno, para que no se cierre a la vez (o el cierre contaría un cobro que se está anulando)
+    const st = c0.sesion ? await uno<{ numero: string; cerrado: boolean }>(`SELECT numero, estado = 'cerrada' AS cerrado FROM ventas.caja_sesiones WHERE id = :s FOR UPDATE`, { s: c0.sesion }, t) : null;
+    const c = { ...c0, turno: st?.numero ?? null, cerrado: !!st?.cerrado };
     // flu-1 / H8: si su turno ya se cerró, no se toca ese turno: la devolución queda en el turno abierto de quien anula
     const devolucion = c.cerrado ? await sesionAbierta(q.uid, t) : null;
     if (c.cerrado && !devolucion) throw err(`Ese cobro es del turno ${c.turno}, que ya se cerró. Abre tu turno de caja (Ventas › Caja) para registrar la devolución en él.`, 409, 'sin_caja');
@@ -91,8 +93,9 @@ export async function anularVenta(q: Quien, i: Record<string, unknown>, p: Petic
         coalesce(numero, 'borrador') AS numero, ncf, ncf_tipo_id::int AS ncf_tipo_id, secuencia_id::int AS secuencia_id, pagado::float AS pagado FROM ventas.documentos
       WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, t);
     if (!d) throw err('Ese documento ya no existe.', 404, 'no_encontrado');
-    if (d.estado === 'borrador') { await ej(`UPDATE ventas.documentos SET deleted_at = now(), deleted_by = :u WHERE id = :id`, { id, u: q.uid }, t); return { ...d, borrado: true }; }
+    if (d.estado === 'borrador') { await ej(`UPDATE ventas.documentos SET deleted_at = now(), deleted_by = :u WHERE id = :id`, { id, u: q.uid }, t); return { ...d, borrado: true, cita: null as number | null }; }
     if (d.estado === 'anulada') throw err('Ese documento ya estaba anulado.');
+    if (d.estado === 'aceptada') throw err('Esa cotización ya se convirtió en factura: anula la factura, no la cotización.', 409, 'aceptada'); // flu-2 / H13
     if (d.pagado > 0) throw err('Tiene cobros vigentes: anula primero los cobros (o haz una nota de crédito).');
     if (d.ncf && !MOTIVOS_608.some(([k]) => k === motivo)) throw err('Elige el motivo de la anulación (formato 608).');
     await desasentar(t, 'documentos', id, q.uid, `factura ${d.numero} anulada${nota ? `: ${nota}` : ''}`);
@@ -101,9 +104,12 @@ export async function anularVenta(q: Quien, i: Record<string, unknown>, p: Petic
     if (d.ncf && d.ncf_tipo_id) await ej(`INSERT INTO finanzas.ncf_anulados (ncf_tipo_id, secuencia_id, desde_ncf, hasta_ncf, cantidad, motivo, fecha, factura_id, nota, creado_por)
       VALUES (:tipo, :sec, :ncf, :ncf, 1, :m, (now() AT TIME ZONE 'America/Santo_Domingo')::date, :id, :nota, :u)`,
     { tipo: d.ncf_tipo_id, sec: d.secuencia_id, ncf: d.ncf, m: motivo, id, nota: `Factura ${d.numero}${nota ? ` · ${nota}` : ''}`, u: q.uid }, t);
-    return { ...d, borrado: false };
+    // flu-2 / H7: D4 en la misma transacción; H12: la cita ya no queda «Por revisar» (no se vuelve a facturar sola)
+    const cita = await reabrirCitaPos(t, id, q.uid);
+    await ej(`UPDATE agenda.citas SET factura_pendiente = NULL WHERE id = (SELECT cita_id FROM ventas.documentos WHERE id = :id) AND factura_pendiente IS NOT NULL`, { id }, t);
+    return { ...d, borrado: false, cita };
   });
-  if (!r.borrado) await reabrirCitaPos(q, id, p); // flu-1 / D4: la cita de una venta del POS vuelve a pendiente sin cobrar
   await registrarLog(q.uid, r.borrado ? 'borrar_borrador' : 'anular_factura', 'ventas', r.borrado ? 'Descartó un borrador de factura' : `Anuló ${r.tipo === 'cotizacion' ? 'la cotización' : 'la factura'} ${r.numero}${r.ncf ? ` (NCF ${r.ncf}, va al 608)` : ''}`, p, { referencia: id });
+  if (!r.borrado && r.cita) await devolverCitaPos(q, r.cita, p); // los insumos de la cita del POS vuelven al inventario
   return { mensaje: r.borrado ? 'Borrador descartado.' : `${r.numero} anulada.${r.ncf ? ' Su NCF quedó en los anulados del formato 608.' : ''}` };
 }

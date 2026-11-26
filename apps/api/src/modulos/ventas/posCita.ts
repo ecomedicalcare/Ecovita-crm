@@ -62,14 +62,19 @@ export async function citaDeVentaPos(q: Quien, docId: number, venta: Record<stri
 }
 
 /** D4: al anular la factura de una venta del POS, su cita vuelve a «pendiente» sin cobrar y el inventario se devuelve. */
-export async function reabrirCitaPos(q: Quien, docId: number, p: Peticion) {
+/**
+ * flu-1 / D4: la cita de una venta del POS anulada vuelve a pendiente sin cobrar. flu-2 / H7: va dentro de la transacción
+ * de la anulación (si falla, no queda la factura anulada con la cita completada); los insumos se devuelven después.
+ */
+export async function reabrirCitaPos(t: Parameters<typeof ej>[2], docId: number, uid: number) {
   const c = await uno<{ id: number }>(`UPDATE agenda.citas c SET estado = 'pendiente', pagado_at = NULL, pagado_por = NULL, monto_pagado = NULL, fecha_actualizacion = now()
-    FROM ventas.documentos d WHERE d.id = :doc AND d.origen = 'pos' AND c.id = d.cita_id AND c.deleted_at IS NULL RETURNING c.id::int AS id`, { doc: docId });
-  if (!c) return;
+    FROM ventas.documentos d WHERE d.id = :doc AND d.origen = 'pos' AND c.id = d.cita_id AND c.deleted_at IS NULL RETURNING c.id::int AS id`, { doc: docId }, t);
+  if (!c) return null;
   await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, 'anular_cobro', 'pendiente', 'Factura del POS anulada', now())`,
-    { c: c.id, u: q.uid });
-  await devolverCita(c.id, await autorInv(q.uid), p).catch(() => []);
+    { c: c.id, u: uid }, t);
+  return c.id;
 }
+export const devolverCitaPos = async (q: Quien, citaId: number, p: Peticion) => devolverCita(citaId, await autorInv(q.uid), p);
 
 /** Citas de hoy del paciente que todavía no se cobraron: el POS ofrece cobrar una de ellas en vez de crear otra. */
 export async function citasHoyPaciente(q: Quien, tipo: string, id: number) {
@@ -97,7 +102,7 @@ export async function sincronizarCitaPos(t: Parameters<typeof ej>[2], docId: num
   if (!sinCobro && !pagada) return;
   const c = await uno<{ id: number }>(sinCobro
     ? `UPDATE agenda.citas SET pagado_at = NULL, pagado_por = NULL, monto_pagado = NULL, fecha_actualizacion = now() WHERE id = :c AND pagado_at IS NOT NULL RETURNING id::int AS id`
-    : `UPDATE agenda.citas SET pagado_at = now(), pagado_por = :u, monto_pagado = :tot, fecha_actualizacion = now() WHERE id = :c AND pagado_at IS NULL RETURNING id::int AS id`,
+    : `UPDATE agenda.citas SET pagado_at = now(), pagado_por = :u, monto_pagado = :tot, fecha_actualizacion = now() WHERE id = :c AND pagado_at IS NULL AND deleted_at IS NULL AND estado NOT IN ('cancelada', 'no_show') RETURNING id::int AS id`,
   { c: d.cita, u: uid, tot: d.total }, t);
   if (c) await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, :a, NULL, :t, now())`,
     { c: c.id, u: uid, a: sinCobro ? 'anular_cobro' : 'cobrar', t: sinCobro ? 'Cobro de la factura del POS anulado: la cita queda por cobrar' : 'Factura del POS cobrada en Ventas' }, t);

@@ -117,6 +117,13 @@ mismo criterio.
 
 ## 6. Dónde quedamos (26-nov-2026)
 
+> **26-nov (9):** traspaso con el **arranque de cada chat en la otra cuenta** (§4, #178). Además:
+> - **flu-2** (anulaciones y reversos) auditada. Arreglos:
+>   - H1 urgente: «Emitir factura» daba 404;
+>   - H4 a H7, H9 a H11, H13, H15b y H16 (migración **060**).
+> - **Esperan a Carlos:** H2 + H3 (nota de crédito, E34 y ANECF), H8, H12, H14 y H15a.
+> - Siguiente: esas decisiones, o flu-3 (inventario).
+>
 > **26-nov (8):** fusionados los ajustes de Carlos (#176: tarjeta del POS y vista previa de factura). Después:
 > - **H7** (aprobado): el cierre de la Agenda cuenta solo lo cobrado; lo completado sin cobrar sale aparte como «Por cobrar».
 > - **flu-1 cerrada** (migraciones **057–059**):
@@ -355,10 +362,12 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Otra cuenta de Carlos** (desde el 26-nov): migra otros módulos en paralelo. Arranca con la §4 y anota aquí su rama y
   el módulo que toma. Dos cuentas nunca trabajan el mismo módulo a la vez.
-- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **flu-2** (auditoría de anulaciones y reversos: cobro, factura,
-  cita cobrada, venta del POS, reabrir caja, nota de crédito y 608), con el agente `auditor-flujos`. Informe en
-  `docs/auditoria/flujo-2-anulaciones.md`. Ya fusionados #175 (pos-4), #176 (ajustes de Carlos) y #177 (H7, flu-1 y
-  pos-5).
+- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **flu-2** hecha.
+  - Informe: `docs/auditoria/flujo-2-anulaciones.md`.
+  - El arreglo urgente H1 («Emitir factura» daba 404) va en el PR #179.
+  - Ya están los demás arreglos sin decisión pendiente, con la migración **060**.
+  - **Esperan a Carlos:** H2 + H3 (nota de crédito, E34 y ANECF), H8, H12, H14 y H15a.
+  - Ya fusionados: #175 a #178.
   - **Hecho el 26-nov (2.ª parte):**
     - H7 aprobado por Carlos;
     - los pendientes de flu-1: H4, H8, H9a, H11 y H12;

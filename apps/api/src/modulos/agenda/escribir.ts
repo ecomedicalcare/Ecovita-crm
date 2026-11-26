@@ -1,7 +1,7 @@
 import { ej, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { avisarEstado } from './avisos/disparos';
-import { err, exigir, hoyRd, log, pagada, puede, type Quien } from './comun';
+import { err, exigir, hoyRd, log, pagada, puede, type Quien, facturaVigente } from './comun';
 import { evaluacionDesdeCita } from './evaluacion';
 import { pacsDesdeCita } from './pacs';
 import { autorInv, consumirCita, devolverCita, textoInv } from '../inventario/consumo';
@@ -27,6 +27,7 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
     const yaPagada = pagada(prev);
     if (yaPagada && ['cancelada', 'no_show'].includes(estado))
       throw err(`Esta cita ya está cobrada (RD$ ${Number(prev.monto_pagado ?? prev.costo_final ?? 0).toLocaleString('es-DO', { minimumFractionDigits: 2 })}). Primero anula el cobro en el detalle de la cita.`, 409, 'cobrada');
+    if (['cancelada', 'no_show'].includes(estado)) { const fv = await facturaVigente(id, c); if (fv) throw err(`Esta cita tiene la factura ${fv} vigente: anúlala primero en Ventas.`, 409, 'factura'); }
     if (prev.estado === estado) return { prev, yaPagada };
     // Revertir una completada sin cobro: se limpian el método y la cuenta (como el CRM; no hay asiento que cancelar)
     const limpiar = prev.estado === 'completada' && estado !== 'completada' && !yaPagada

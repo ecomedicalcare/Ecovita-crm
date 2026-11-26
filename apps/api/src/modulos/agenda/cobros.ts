@@ -67,7 +67,10 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
     const r = await ej(`UPDATE agenda.citas SET metodo_pago_id = :m, cuenta_destino_tipo = :t, caja_destino_id = :cj, banco_destino_id = :bk,
           pagado_at = now(), pagado_por = :u, monto_pagado = costo_final, fecha_actualizacion = now()${completar ? `, estado = 'completada'` : ''}
         WHERE id = :id AND deleted_at IS NULL AND pagado_at IS NULL AND asiento_id IS NULL AND estado NOT IN ('cancelada', 'no_show')
-          AND NOT (estado = 'completada' AND metodo_pago_id IS NOT NULL) AND costo_final > 0 RETURNING estado`,
+          AND NOT (estado = 'completada' AND metodo_pago_id IS NOT NULL) AND costo_final > 0
+          -- flu-2 / H4: la cita con factura vigente del POS (o hecha en Ventas) se cobra allá: aquí sería un segundo ingreso
+          AND NOT EXISTS (SELECT 1 FROM ventas.documentos d WHERE d.cita_id = agenda.citas.id AND d.tipo = 'factura' AND d.estado <> 'anulada' AND d.deleted_at IS NULL AND d.origen <> 'cita')
+        RETURNING estado`,
     { m: v.metodo, t: v.tipo, cj: v.caja, bk: v.banco, u: q.uid, id }, c);
     if (r) await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, 'cobrar', :e, :t, now())`,
       { c: id, u: q.uid, e: completar ? 'completada' : null, t: `Cobro · ${v.nombre}` }, c);
@@ -77,6 +80,8 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
     const c = await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL', { id });
     if (!c) throw err('Cita no encontrada.', 404, 'no_encontrado');
     if (pagada(c)) throw err('Esta cita ya estaba cobrada.', 409, 'cobrada');
+    const fv = await uno<{ numero: string }>(`SELECT coalesce(numero, 'borrador') AS numero FROM ventas.documentos WHERE cita_id = :id AND tipo = 'factura' AND estado <> 'anulada' AND deleted_at IS NULL AND origen <> 'cita' LIMIT 1`, { id });
+    if (fv) throw err(`Esta cita tiene la factura ${fv.numero} en Ventas: cóbrala allá (si no, el dinero entraría dos veces).`, 409, 'factura_ventas');
     if (['cancelada', 'no_show'].includes(String(c.estado))) throw err(`No se puede cobrar una cita ${c.estado === 'no_show' ? 'marcada «no se presentó»' : 'cancelada'}.`, 409, 'estado');
     throw err('Esta cita no tiene costo. Edítala y elige los estudios antes de cobrar.', 409, 'sin_costo');
   }

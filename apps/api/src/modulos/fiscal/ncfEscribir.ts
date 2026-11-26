@@ -82,6 +82,10 @@ export async function anularNcf(q: Quien, i: Record<string, unknown>, p: Peticio
   const ya = await uno<{ x: string }>(`SELECT desde_ncf AS x FROM finanzas.ncf_anulados WHERE deleted_at IS NULL AND left(desde_ncf, 3) = :se
     AND substr(desde_ncf, 4)::bigint <= :n2 AND substr(hasta_ncf, 4)::bigint >= :n1 LIMIT 1`, { se: d.slice(0, 3), n1, n2 });
   if (ya) throw err(`Parte de ese rango ya estaba anulada (desde ${ya.x}).`);
+  // flu-2 / H10: un NCF que está en una factura vigente no se anula a mano (saldría en el 607 y en el 608): se anula la factura
+  const uso = await uno<{ ncf: string; numero: string }>(`SELECT ncf, coalesce(numero, '') AS numero FROM ventas.documentos WHERE deleted_at IS NULL AND estado <> 'anulada'
+    AND ncf IS NOT NULL AND left(upper(ncf), 3) = :se AND substr(ncf, 4)::bigint BETWEEN :n1 AND :n2 LIMIT 1`, { se: d.slice(0, 3), n1, n2 });
+  if (uso) throw err(`El ${uso.ncf} está en la factura ${uso.numero}, que sigue vigente: anula esa factura desde Ventas (va sola al 608).`, 409, 'ncf_en_uso');
   await ej(`INSERT INTO finanzas.ncf_anulados (ncf_tipo_id, secuencia_id, desde_ncf, hasta_ncf, cantidad, motivo, fecha, nota, creado_por)
     VALUES (:tipo, :sec, :d, :h, :c, :m, :f::date, :nota, :u)`, { tipo: sec.tipo, sec: sec.id, d, h, c: n2 - n1 + 1, m: motivo, f: dia, nota: s(i.nota).trim().slice(0, 200), u: q.uid });
   const txt = d === h ? d : `${d} – ${h} (${n2 - n1 + 1})`;

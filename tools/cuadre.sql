@@ -17,8 +17,8 @@ SELECT ci.id cita, ci.monto_pagado, ci.costo_final, d.numero, d.total FROM agend
 SELECT ci.id cita, ci.asiento_id, d.numero FROM agenda.citas ci JOIN ventas.documentos d ON d.cita_id=ci.id AND d.tipo='factura' AND d.estado='anulada' WHERE ci.pagado_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ventas.documentos d2 WHERE d2.cita_id=ci.id AND d2.tipo='factura' AND d2.estado<>'anulada' AND d2.deleted_at IS NULL);
 \echo C09 D2 cobro de cita facturado contado en los DOS cierres (con el criterio vigente de la Agenda: debe dar 0)
 SELECT ci.id cita, d.numero, c.numero recibo FROM agenda.citas ci JOIN ventas.documentos d ON d.cita_id=ci.id AND d.tipo='factura' AND d.estado<>'anulada' AND d.deleted_at IS NULL JOIN ventas.cobros c ON c.documento_id=d.id AND c.anulado_en IS NULL AND c.caja_sesion_id IS NOT NULL WHERE ci.deleted_at IS NULL AND ci.estado<>'cancelada' AND (ci.pagado_at IS NOT NULL OR ci.estado='completada') AND NOT EXISTS (SELECT 1 FROM ventas.documentos vd JOIN ventas.cobros vc ON vc.documento_id=vd.id AND vc.anulado_en IS NULL AND vc.caja_sesion_id IS NOT NULL WHERE vd.cita_id=ci.id AND vd.tipo='factura' AND vd.estado<>'anulada' AND vd.deleted_at IS NULL);
-\echo C10 asiento duplicado por origen (referencia) confirmado
-SELECT referencia, count(*), string_agg(numero, ', ') FROM contabilidad.asientos WHERE estado='confirmado' AND deleted_at IS NULL AND referencia ~ '^(cita|venta|cobro|reversa):' GROUP BY referencia HAVING count(*)>1;
+\echo C10 asiento duplicado por origen (referencia) confirmado (flu-2 / H11: el que tiene reversa ya no cuenta)
+SELECT a.referencia, count(*) FROM contabilidad.asientos a WHERE a.estado='confirmado' AND a.deleted_at IS NULL AND a.referencia IS NOT NULL AND a.referencia NOT LIKE 'reversa:%' AND NOT EXISTS (SELECT 1 FROM contabilidad.asientos r WHERE r.referencia='reversa:'||a.id AND r.estado='confirmado' AND r.deleted_at IS NULL) GROUP BY a.referencia HAVING count(*)>1;
 \echo C11 asiento descuadrado (cabecera o detalle)
 SELECT a.id, a.numero, a.total_debe, a.total_haber, sum(d.debe) debe, sum(d.haber) haber FROM contabilidad.asientos a JOIN contabilidad.asientos_detalle d ON d.asiento_id=a.id AND d.deleted_at IS NULL WHERE a.deleted_at IS NULL AND a.estado='confirmado' GROUP BY a.id HAVING sum(d.debe)<>sum(d.haber) OR sum(d.debe)<>a.total_debe OR a.total_debe<>a.total_haber;
 \echo C12 doble asiento del mismo dinero de la cita (Agenda y Ventas)
@@ -31,8 +31,8 @@ SELECT c.id, c.numero, d.numero FROM ventas.cobros c JOIN ventas.documentos d ON
 SELECT c.id, c.numero, a.numero FROM ventas.cobros c JOIN contabilidad.asientos a ON a.id=c.asiento_id WHERE c.anulado_en IS NOT NULL AND a.estado='confirmado';
 \echo C16 factura anulada con asiento confirmado sin reversa
 SELECT d.id, d.numero, a.numero FROM ventas.documentos d JOIN contabilidad.asientos a ON a.id=d.asiento_id WHERE d.estado='anulada' AND a.estado='confirmado' AND NOT EXISTS (SELECT 1 FROM contabilidad.asientos r WHERE r.referencia='reversa:'||a.id AND r.estado='confirmado');
-\echo C17 turno cerrado cuyos totales guardados ya no cuadran con sus cobros (H8: lo anulado despues con devolucion en otro turno sigue contando aqui)
-SELECT s.id, s.numero, (s.totales->>'total')::numeric guardado, coalesce(sum(c.monto),0) hoy FROM ventas.caja_sesiones s LEFT JOIN ventas.cobros c ON c.caja_sesion_id=s.id AND (c.anulado_en IS NULL OR c.anulado_caja_sesion_id IS NOT NULL) WHERE s.estado='cerrada' GROUP BY s.id HAVING (s.totales->>'total')::numeric <> coalesce(sum(c.monto),0);
+\echo C17 turno cerrado cuyos totales guardados ya no cuadran (cobros vigentes o devueltos en otro turno, menos devoluciones recibidas; igual que totalesDe)
+SELECT s.id, s.numero, (s.totales->>'total')::numeric guardado, hoy.t hoy FROM ventas.caja_sesiones s, LATERAL (SELECT coalesce((SELECT sum(c.monto) FROM ventas.cobros c WHERE c.caja_sesion_id=s.id AND (c.anulado_en IS NULL OR (c.anulado_caja_sesion_id IS NOT NULL AND c.anulado_caja_sesion_id<>s.id))),0) - coalesce((SELECT sum(c.monto) FROM ventas.cobros c WHERE c.anulado_caja_sesion_id=s.id AND c.caja_sesion_id IS DISTINCT FROM s.id),0) t) hoy WHERE s.estado='cerrada' AND (s.totales->>'total')::numeric <> hoy.t;
 \echo C18 cobro fuera de todo turno (no sale en ningun cierre de Ventas)
 SELECT c.id, c.numero, c.fecha, c.monto, c.metodo FROM ventas.cobros c WHERE c.anulado_en IS NULL AND c.caja_sesion_id IS NULL;
 \echo C19 cobro cuya fecha cae fuera del rango de su turno
@@ -47,3 +47,39 @@ SELECT d.id, d.numero, d.estado, d.total, d.pagado FROM ventas.documentos d WHER
 SELECT 'caja' t, k.id, k.saldo_actual, coalesce(sum(CASE WHEN m.tipo='ingreso' THEN m.monto ELSE -m.monto END),0) mov FROM contabilidad.caja_chica k LEFT JOIN contabilidad.caja_chica_movimientos m ON m.caja_chica_id=k.id AND m.deleted_at IS NULL WHERE k.deleted_at IS NULL GROUP BY k.id HAVING k.saldo_actual <> coalesce(sum(CASE WHEN m.tipo='ingreso' THEN m.monto ELSE -m.monto END),0);
 \echo C24 cita cobrada en el cierre de Agenda sin haberse cobrado (completada sin pagado_at)
 SELECT id, estado, costo_final FROM agenda.citas WHERE deleted_at IS NULL AND estado='completada' AND pagado_at IS NULL AND coalesce(costo_final,0)>0;
+-- flu-2 (anulaciones y reversos, docs/auditoria/flujo-2-anulaciones.md). C32 se quitó: con H5 ya no resta dos veces.
+\pset footer off
+\echo C25 factura anulada con NCF que no esta en el 608
+SELECT d.id, d.numero, d.ncf FROM ventas.documentos d WHERE d.estado='anulada' AND d.ncf IS NOT NULL AND NOT EXISTS (SELECT 1 FROM finanzas.ncf_anulados a WHERE a.deleted_at IS NULL AND left(a.desde_ncf,3)=left(d.ncf,3) AND substr(d.ncf,4)::bigint BETWEEN substr(a.desde_ncf,4)::bigint AND substr(a.hasta_ncf,4)::bigint);
+\echo C26 NCF en el 608 que tiene un documento vigente (a la vez en el 607 y en el 608)
+SELECT d.id, d.numero, d.ncf, d.estado, a.id anulado FROM ventas.documentos d JOIN finanzas.ncf_anulados a ON a.deleted_at IS NULL AND left(a.desde_ncf,3)=left(d.ncf,3) AND substr(d.ncf,4)::bigint BETWEEN substr(a.desde_ncf,4)::bigint AND substr(a.hasta_ncf,4)::bigint WHERE d.ncf IS NOT NULL AND d.estado<>'anulada' AND d.deleted_at IS NULL;
+\echo C27 e-CF anulado en el sistema que sigue en la cola o ya fue aceptado por la DGII (necesita nota de credito E34)
+SELECT d.id, d.numero, d.ncf, e.estado ecf, e.track_id FROM ventas.documentos d JOIN finanzas.ecf_envios e ON e.documento_id=d.id WHERE d.estado='anulada' AND e.estado<>'rechazado';
+\echo C28 factura anulada de una venta del POS cuya cita sigue completada, cobrada o con insumos sin devolver (D4 a medias)
+SELECT d.numero, ci.id cita, ci.estado, ci.pagado_at, k.id consumo FROM ventas.documentos d JOIN agenda.citas ci ON ci.id=d.cita_id LEFT JOIN inventario.consumos_cita k ON k.cita_id=ci.id AND k.devuelto_en IS NULL WHERE d.origen='pos' AND d.estado='anulada' AND ci.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM ventas.documentos d2 WHERE d2.cita_id=ci.id AND d2.estado<>'anulada' AND d2.deleted_at IS NULL) AND (ci.estado<>'pendiente' OR ci.pagado_at IS NOT NULL OR k.id IS NOT NULL);
+\echo C29 consumo de inventario activo de una cita que ya no esta completada (cancelada, no-show, pendiente) o esta en la papelera
+SELECT k.cita_id, ci.estado, ci.deleted_at, k.documentos FROM inventario.consumos_cita k JOIN agenda.citas ci ON ci.id=k.cita_id WHERE k.devuelto_en IS NULL AND (ci.estado<>'completada' OR ci.deleted_at IS NOT NULL);
+\echo C30 cita cancelada, no-show o en la papelera con factura vigente
+SELECT ci.id cita, ci.estado, ci.deleted_at, d.numero, d.estado, d.pagado FROM agenda.citas ci JOIN ventas.documentos d ON d.cita_id=ci.id AND d.tipo='factura' AND d.estado<>'anulada' AND d.deleted_at IS NULL WHERE ci.estado IN ('cancelada','no_show') OR ci.deleted_at IS NOT NULL;
+\echo C31 doble ingreso: cita con asiento propio de la Agenda y factura vigente que tambien se asento en Ventas (POS o manual)
+SELECT ci.id cita, ci.asiento_id, d.numero, d.origen, d.asiento_id FROM agenda.citas ci JOIN ventas.documentos d ON d.cita_id=ci.id AND d.tipo='factura' AND d.estado<>'anulada' AND d.deleted_at IS NULL JOIN contabilidad.asientos a ON a.id=ci.asiento_id AND a.estado='confirmado' WHERE d.asiento_id IS NOT NULL OR d.origen<>'cita';
+\echo C33 cobro anulado sin devolucion despues de cerrado su turno (anular y cerrar a la vez)
+SELECT c.numero, c.monto, s.numero turno, s.cerrada_en, c.anulado_en FROM ventas.cobros c JOIN ventas.caja_sesiones s ON s.id=c.caja_sesion_id WHERE c.anulado_en IS NOT NULL AND c.anulado_caja_sesion_id IS NULL AND s.estado='cerrada' AND s.reabierta_en IS NULL AND c.anulado_en > s.cerrada_en;
+\echo C34 cobro guardado en un turno que ya estaba cerrado cuando se cobro (cobrar y cerrar a la vez; no aplica a lo subido sin conexion)
+SELECT c.numero, c.fecha, s.numero, s.cerrada_en FROM ventas.cobros c JOIN ventas.caja_sesiones s ON s.id=c.caja_sesion_id JOIN ventas.documentos d ON d.id=c.documento_id WHERE d.pos_equipo_id IS NULL AND s.cerrada_en IS NOT NULL AND s.reabierta_en IS NULL AND c.fecha > s.cerrada_en;
+\echo C35 asiento de cita repetido sin reversa (C10 contando los revertidos en periodo cerrado como vigentes)
+SELECT a.referencia, count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM contabilidad.asientos r WHERE r.referencia='reversa:'||a.id AND r.estado='confirmado')) vivos FROM contabilidad.asientos a WHERE a.estado='confirmado' AND a.deleted_at IS NULL AND a.referencia LIKE 'cita:%' GROUP BY a.referencia HAVING count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM contabilidad.asientos r WHERE r.referencia='reversa:'||a.id AND r.estado='confirmado'))>1;
+\echo C36 cita con asiento cancelado o revertido que sigue apuntando a el
+SELECT ci.id, ci.asiento_id, a.estado FROM agenda.citas ci JOIN contabilidad.asientos a ON a.id=ci.asiento_id WHERE a.estado<>'confirmado' OR EXISTS (SELECT 1 FROM contabilidad.asientos r WHERE r.referencia='reversa:'||a.id AND r.estado='confirmado');
+\echo C37 factura con NCF sin tipo de comprobante valido (al anularla no entraria al 608)
+SELECT d.id, d.numero, d.ncf, d.ncf_tipo_id FROM ventas.documentos d WHERE d.ncf IS NOT NULL AND NOT EXISTS (SELECT 1 FROM finanzas.ncf_tipos t WHERE t.id=d.ncf_tipo_id);
+\echo C38 anulacion sin registro en la bitacora
+SELECT 'factura' t, d.id, d.numero FROM ventas.documentos d WHERE d.estado='anulada' AND NOT EXISTS (SELECT 1 FROM sistema.auditoria x WHERE x.accion='anular_factura' AND x.referencia_id=d.id) UNION ALL SELECT 'cobro', c.id, c.numero FROM ventas.cobros c WHERE c.anulado_en IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sistema.auditoria x WHERE x.accion='anular_cobro' AND x.referencia_id=c.documento_id);
+\echo C39 cotizacion anulada despues de convertida (su factura sigue viva)
+SELECT c.id, c.numero, f.numero factura, f.estado FROM ventas.documentos c JOIN ventas.documentos f ON f.documento_origen_id=c.id AND f.deleted_at IS NULL AND f.estado<>'anulada' WHERE c.tipo='cotizacion' AND c.estado='anulada';
+\echo C40 cita sin cobro que conserva un asiento confirmado de la Agenda (dinero en caja chica o banco sin cobro)
+SELECT ci.id, ci.estado, a.numero FROM agenda.citas ci JOIN contabilidad.asientos a ON a.id=ci.asiento_id AND a.estado='confirmado' WHERE ci.pagado_at IS NULL AND ci.deleted_at IS NULL;
+\echo C41 anulacion a medias: factura emitida sin cobros vigentes y con todos sus cobros anulados
+SELECT d.id, d.numero, d.estado, d.origen, max(c.anulado_en) ultimo_anulado FROM ventas.documentos d JOIN ventas.cobros c ON c.documento_id=d.id WHERE d.tipo='factura' AND d.estado='emitida' AND d.deleted_at IS NULL GROUP BY d.id HAVING bool_and(c.anulado_en IS NOT NULL);
+\echo C42 cita del POS por cobrar (factura vigente) que la Agenda dejaria cobrar otra vez
+SELECT ci.id, ci.estado, d.numero, d.estado FROM agenda.citas ci JOIN ventas.documentos d ON d.cita_id=ci.id AND d.origen='pos' AND d.estado IN ('emitida','parcial') AND d.deleted_at IS NULL WHERE ci.pagado_at IS NULL AND ci.asiento_id IS NULL AND ci.deleted_at IS NULL AND ci.estado NOT IN ('cancelada','no_show');

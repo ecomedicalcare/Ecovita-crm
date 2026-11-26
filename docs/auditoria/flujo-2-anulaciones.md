@@ -69,22 +69,22 @@ La columna «Carlos» indica si el arreglo necesita su decisión.
 
 | # | Sev. | Hallazgo | Escenario | Arreglo | Carlos | Estado |
 |---|---|---|---|---|---|---|
-| H1 | **Crítica** | La acción `emitir` de Ventas quedó dentro de un comentario (`ventas/[accion]/route.ts`, commit 99038e6) | «Emitir factura» del editor responde 404 | Poner `emitir` en su propia línea | no | pendiente |
+| H1 | **Crítica** | La acción `emitir` de Ventas quedó dentro de un comentario (`ventas/[accion]/route.ts`, commit 99038e6) | «Emitir factura» del editor responde 404 | Poner `emitir` en su propia línea | no | **arreglado** (PR #179): `emitir` en su propia línea; probado |
 | H2 | Alta | Anular un e-CF no lo saca de la cola de la DGII ni emite nota de crédito E34; el e-NCF va al 608 como si fuera de papel | Se emite un E32 y se anula a los 2 minutos: la DGII lo recibe igual (C27) | Si no se envió: sacarlo de la cola y anularlo con ANECF. Si se envió: bloquear y pedir E34. No enviar documentos anulados | **sí** | pendiente |
 | H3 | Alta | No hay notas de crédito (B04/E34) y los mensajes las ofrecen | Factura pagada de un período cerrado, o devolución parcial | Ronda propia: nota de crédito con documento de origen; Σ ≤ total; asiento contrario; devolución en el turno; insumos opcionales; E34 | **sí** | pendiente |
-| H4 | Alta | Doble ingreso: la Agenda deja cobrar una cita del POS cuyo cobro se anuló en Ventas | Asiento `cita:` y `venta:` del mismo servicio (C31, C40, C42) | El cobro de la Agenda responde 409 si la cita tiene una factura vigente que no es de la Agenda | no | pendiente |
-| H5 | Alta | Reabrir el turno después de una devolución de H8: al volver a cerrarlo, el cobro sale dos veces | C17, C32 | `totalesDe` cuenta lo anulado con devolución en otro turno | no | pendiente |
-| H6 | Media | Anular y cobrar no bloquean el turno: carreras con el cierre | C33, C34 | `FOR UPDATE` del turno al anular y al cobrar | no | pendiente |
-| H7 | Media | D4 va fuera de la transacción: si falla, la cita sigue completada, los insumos no vuelven y no queda bitácora | C28 | La cita y su historial en la misma transacción; la bitácora antes | no | pendiente |
+| H4 | Alta | Doble ingreso: la Agenda deja cobrar una cita del POS cuyo cobro se anuló en Ventas | Asiento `cita:` y `venta:` del mismo servicio (C31, C40, C42) | El cobro de la Agenda responde 409 si la cita tiene una factura vigente que no es de la Agenda | no | **arreglado**: la Agenda responde 409 «cóbrala en Ventas» si la cita tiene factura vigente que no es de la Agenda (también dentro del UPDATE); probado |
+| H5 | Alta | Reabrir el turno después de una devolución de H8: al volver a cerrarlo, el cobro sale dos veces | C17, C32 | `totalesDe` cuenta lo anulado con devolución en otro turno | no | **arreglado**: `totalesDe` cuenta lo devuelto en otro turno; probado: reabrir y volver a cerrar deja el mismo total (35,350) |
+| H6 | Media | Anular y cobrar no bloquean el turno: carreras con el cierre | C33, C34 | `FOR UPDATE` del turno al anular y al cobrar | no | **arreglado**: anular bloquea el turno del cobro (`FOR UPDATE`) y cobrar lo toma con `FOR SHARE` dentro de la transacción |
+| H7 | Media | D4 va fuera de la transacción: si falla, la cita sigue completada, los insumos no vuelven y no queda bitácora | C28 | La cita y su historial en la misma transacción; la bitácora antes | no | **arreglado**: D4 (cita a pendiente y su historial) va en la misma transacción; la bitácora se escribe antes de devolver insumos; probado |
 | H8 | Media | Anular una venta cobrada son dos pasos; a medias, la factura queda emitida en el 607 | C41 | «Anular venta»: cobros y factura en una sola transacción | **sí** | pendiente |
-| H9 | Media | Una cita del POS con factura vigente se puede cancelar o borrar; después `sincronizarCitaPos` la marca pagada | C30 | Tratar «factura vigente» como cobrada; filtrar estado y `deleted_at` en `sincronizarCitaPos` | no | pendiente |
-| H10 | Media | La anulación manual de NCF no revisa si el rango tiene documentos vigentes | C26 | Rechazar el rango si tiene NCF en uso | no | pendiente |
-| H11 | Baja | El asiento revertido en período cerrado sigue «confirmado» | C10 marca un falso duplicado | Ajustar C10 a C35 (lo que tiene reversa no cuenta) | no | pendiente |
-| H12 | Baja | Anular la factura de una cita con `factura_pendiente`: «Completar facturas» la vuelve a facturar | Sale otra factura con otro NCF | Al anular, limpiar `factura_pendiente` | **sí** | pendiente |
-| H13 | Baja | El servidor deja anular una cotización «aceptada» | C39 | Rechazarlo en el servidor | no | pendiente |
+| H9 | Media | Una cita del POS con factura vigente se puede cancelar o borrar; después `sincronizarCitaPos` la marca pagada | C30 | Tratar «factura vigente» como cobrada; filtrar estado y `deleted_at` en `sincronizarCitaPos` | no | **arreglado**: cancelar, «no se presentó» y papelera responden 409 si hay factura vigente; `sincronizarCitaPos` no toca citas canceladas o borradas; probado |
+| H10 | Media | La anulación manual de NCF no revisa si el rango tiene documentos vigentes | C26 | Rechazar el rango si tiene NCF en uso | no | **arreglado**: rechaza el rango si tiene un NCF en una factura vigente; probado |
+| H11 | Baja | El asiento revertido en período cerrado sigue «confirmado» | C10 marca un falso duplicado | Ajustar C10 a C35 (lo que tiene reversa no cuenta) | no | **arreglado** en el cuadre: C10 ya no cuenta lo que tiene reversa |
+| H12 | Baja | Anular la factura de una cita con `factura_pendiente`: «Completar facturas» la vuelve a facturar | Sale otra factura con otro NCF | Al anular, limpiar `factura_pendiente` | **sí** | **a medias**: al anular la factura se limpia `factura_pendiente` (ya no se vuelve a facturar sola). Falta la decisión de Carlos: ¿se anula también el cobro de la cita? |
+| H13 | Baja | El servidor deja anular una cotización «aceptada» | C39 | Rechazarlo en el servidor | no | **arreglado**: el servidor rechaza anular una cotización aceptada |
 | H14 | Baja | Anular el cobro en la Agenda pide `puede_cambiar_estado` y en Ventas `puede_anular_facturas` | Una recepcionista devuelve dinero | Decidir el permiso | **sí** | pendiente |
-| H15 | Baja | Insumos: (a) una cita cobrada que sale de «completada» devuelve sus insumos y sigue cobrada; (b) borrar una completada sin cobro no los devuelve | C29 | (a) Exigir anular el cobro antes. (b) Devolver al borrar y consumir al restaurar | **sí** (a) | pendiente |
-| H16 | Baja | Volver a cerrar un turno reabierto sobrescribe el primer cierre | Un faltante que se tapa al reabrir | Guardar el historial de cierres | no | pendiente |
+| H15 | Baja | Insumos: (a) una cita cobrada que sale de «completada» devuelve sus insumos y sigue cobrada; (b) borrar una completada sin cobro no los devuelve | C29 | (a) Exigir anular el cobro antes. (b) Devolver al borrar y consumir al restaurar | **sí** (a) | **(b) arreglado**: la papelera devuelve los insumos y restaurar los vuelve a usar. **(a) decisión de Carlos** |
+| H16 | Baja | Volver a cerrar un turno reabierto sobrescribe el primer cierre | Un faltante que se tapa al reabrir | Guardar el historial de cierres | no | **arreglado** (migración 060): al reabrir, el cierre anterior se guarda en `caja_sesiones.cierres`; probado |
 | H17 | Info | NCF de 9 caracteres en `ecodev`: datos de prueba mal cargados | — | Revisar en flu-5 | no | pendiente |
 
 ## Orden de arreglo sugerido
@@ -95,3 +95,14 @@ La columna «Carlos» indica si el arreglo necesita su decisión.
    - H8, H12, H14 y H15a.
 4. H11, H13, H15b y H16.
 5. Repetir la ronda con datos que cubran los escenarios.
+
+## Estado al cerrar la ronda (26-nov-2026)
+- Arreglados: H1, H4, H5, H6, H7, H9, H10, H11, H13, H15b y H16. Migración **060**.
+- C25–C42 están en `tools/cuadre.sql` (C32 se quitó: con H5 ya no resta dos veces), y C17 se alineó con `totalesDe`.
+  Todo en 0 salvo C13 (base de prueba sin cuentas contables).
+- **Esperan a Carlos:**
+  - **H2 + H3:** ronda «nota de crédito, E34 y ANECF»;
+  - **H8:** un solo botón «Anular venta»;
+  - **H12:** al anular la factura de una cita, ¿anular también su cobro?;
+  - **H14:** permiso para anular el cobro en la Agenda;
+  - **H15a:** exigir anular el cobro antes de sacar una cita de «completada».

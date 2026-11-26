@@ -49,6 +49,9 @@ export const SQL_CITA = `SELECT c.*, ${fechaSql('c.fecha')} AS fecha_txt, ${fech
 
 const n = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
 export const pagada = (c: Record<string, unknown>) => !!c.pagado_at || !!c.asiento_id || (c.estado === 'completada' && !!c.metodo_pago_id);
+/** flu-2 / H9: número de la factura vigente de la cita (si la tiene): mientras exista, la cita no se cancela ni se borra. */
+export const facturaVigente = async (id: number, c?: Cliente) => (await uno<{ n: string }>(`SELECT coalesce(numero, 'borrador') AS n FROM ventas.documentos
+  WHERE cita_id = :id AND tipo = 'factura' AND estado <> 'anulada' AND deleted_at IS NULL LIMIT 1`, { id }, c))?.n ?? '';
 
 /** ¿Ya se aplicó la migración 016 (descuento por estudio)? Hasta que el superadmin la corra desde /migracion, todo
  *  funciona como antes (sin descuento por línea). Se pregunta una vez. */
