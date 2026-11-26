@@ -85,7 +85,7 @@ export function useMenuPos({ v, cab, setCab, cab0, caja, hecha, nueva, cobrar, o
     {modal === 'cerrar' && mia && caja.datos && <ModalCierre c={mia} ajustes={caja.datos.ajustes} onCerrar={cerrarCaja} />}
     {modal === 'apartadas' && <ModalApartadas lista={apartadas} onCerrar={() => setModal('')} onRetomar={(a) => void retomar(a)} onBorrar={(id) => setApartadas((l) => l.filter((x) => x.id !== id))} />}
     {modal === 'atajos' && <ModalAtajos onCerrar={() => setModal('')} />}
-    {modal === 'offline' && <ModalOffline equipo={off.equipo} onCambio={off.recargar} onCerrar={() => setModal('')} />}
+    {modal === 'offline' && <ModalOffline equipo={off.equipo} onCambio={off.recargar} onSubir={off.subir} onCerrar={() => setModal('')} />}
   </>;
   return { abrir, modales, apartadas: apartadas.length, abrirCaja: () => setModal('abrir') };
 }

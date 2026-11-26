@@ -1,0 +1,68 @@
+import { tienePermiso } from '@ecovita/shared';
+import { uno } from '@/lib/pg';
+import { permisosDe } from '@/lib/auth/sesion';
+import type { Peticion } from '../acceso/registro';
+import { registrarLog } from '../perfil/registro';
+import { cobrarVenta } from './cobros';
+import { emitirVenta } from './emitir';
+import { guardarVenta } from './guardar';
+import { borradorDe, pagosDe } from './pos';
+import { equipoDe } from './posEquipos';
+import { err, exigir, s, type Quien } from './comun';
+
+/**
+ * Subir una venta hecha sin conexión (pos-4, docs/plan-pos.md §3). La sube cualquier sesión con «Facturar» desde el
+ * equipo (su token); se comprueba que:
+ * - el número interno, y en serie B el NCF, son de un bloque de ESE equipo y no se usaron;
+ * - el cajero existe, está activo y puede facturar.
+ * Se convierte en la factura de siempre: emitida con esos números y la hora real, con su asiento, sus cobros (a nombre
+ * del cajero, en su turno si lo tiene) y, en el modo «diferido», su e-CF al emitirse.
+ * El UUID impide que una venta se suba dos veces.
+ */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function yaSubida(uuid: string) {
+  return (await uno<{ id: number; numero: string; ncf: string }>(`SELECT id::int AS id, coalesce(numero, '') AS numero, coalesce(ncf, '') AS ncf FROM ventas.documentos
+    WHERE uuid_origen = :u AND deleted_at IS NULL AND estado <> 'borrador'`, { u: uuid })) ?? null;
+}
+
+export async function subirVenta(q: Quien, i: Record<string, unknown>, p: Peticion) {
+  exigir(q, 'puede_crear_facturas', 'No tienes permiso para facturar.');
+  const v = (i.venta ?? {}) as Record<string, unknown>, venta = (v.venta ?? {}) as Record<string, unknown>, uuid = s(v.uuid).toLowerCase();
+  if (!UUID.test(uuid)) throw err('La venta no trae su identificador.');
+  const ya = await yaSubida(uuid);
+  if (ya) return { ...ya, uuid, repetida: true };
+  const e = await equipoDe(i.token);
+  // El número interno tiene que ser de un bloque de este equipo y no estar usado
+  const m = /^[A-Z0-9]+-(\d{4})-(\d+)$/.exec(s(v.numero));
+  if (!m) throw err(`El número ${s(v.numero)} no es válido.`);
+  const anio = Number(m[1]), n = Number(m[2]);
+  if (!(await uno(`SELECT 1 AS x FROM ventas.pos_bloques WHERE equipo_id = :e AND tipo = 'interno' AND anio = :a AND :n BETWEEN desde AND hasta`, { e: e.id, a: anio, n }))) throw err(`El número ${s(v.numero)} no es de este equipo.`, 409, 'numero_ajeno');
+  if (await uno(`SELECT 1 AS x FROM ventas.documentos WHERE numero = :num AND deleted_at IS NULL`, { num: s(v.numero) })) throw err(`El número ${s(v.numero)} ya se usó.`, 409, 'numero_usado');
+  let ncf: { ncf: string; secuenciaId: number | null } | null = null;
+  if (s(v.ncf)) {
+    const bl = await uno<{ sec: number | null }>(`SELECT b.secuencia_id::int AS sec FROM ventas.pos_bloques b JOIN finanzas.ncf_tipos t ON t.id = b.ncf_tipo_id
+      WHERE b.equipo_id = :e AND b.tipo = 'ncf' AND upper(t.codigo) = :c AND substr(:ncf, 4)::bigint BETWEEN b.desde AND b.hasta`, { e: e.id, c: s(v.ncf).slice(0, 3).toUpperCase(), ncf: s(v.ncf) });
+    if (!bl) throw err(`El NCF ${s(v.ncf)} no es de este equipo.`, 409, 'ncf_ajeno');
+    if (await uno(`SELECT 1 AS x FROM ventas.documentos WHERE ncf = :ncf AND deleted_at IS NULL`, { ncf: s(v.ncf) })) throw err(`El NCF ${s(v.ncf)} ya se usó.`, 409, 'ncf_usado');
+    ncf = { ncf: s(v.ncf).toUpperCase(), secuenciaId: bl.sec };
+  }
+  // El cajero que vendió (entró con su PIN): activo y con «Facturar»
+  const caj = (v.cajero ?? {}) as Record<string, unknown>;
+  const u = await uno<{ id: number; rol: string; nombre: string }>(`SELECT id::int AS id, rol, coalesce(nombre, usuario) AS nombre FROM seguridad.usuarios WHERE id = :id AND activo AND deleted_at IS NULL`, { id: Number(caj.id) || 0 });
+  if (!u || !tienePermiso(await permisosDe(u), u.rol, 'puede_crear_facturas')) throw err('El cajero de esta venta ya no existe o no puede facturar: revísala con un administrador.', 409, 'cajero');
+  const creado = s(v.creado), fecha = /^\d{4}-\d{2}-\d{2}/.test(creado) ? creado.slice(0, 10) : '';
+  const credito = s(venta.condicion) === 'credito', pagos = credito ? [] : pagosDe(venta.pagos);
+  // Todo a nombre del cajero; los permisos ya se revisaron con la sesión que sube
+  const qc: Quien = { uid: u.id, claims: q.claims };
+  const g = await borradorDe(uuid, () => guardarVenta(qc, { tipo: 'factura', cliente: venta.cliente, fecha, vence: '', ncf_tipo_id: null, moneda: 'DOP', notas: s(venta.notas), lineas: venta.lineas }, p), e.id);
+  if ('repetida' in g) { const r = await yaSubida(uuid); if (r) return { ...r, uuid, repetida: true }; throw err('Esta venta se está subiendo desde otro lado: inténtalo de nuevo.', 409, 'en_curso'); }
+  const em = await emitirVenta(qc, g.id, p, { numero: s(v.numero), ncf, emitidaEn: creado || new Date().toISOString() });
+  const avisos: string[] = [];
+  for (const pg of pagos) {
+    try { await cobrarVenta(qc, { id: g.id, monto: pg.monto, metodo: pg.metodo, referencia: pg.referencia }, p, { sinConexion: true }); }
+    catch (x) { avisos.push((x as Error).message); }
+  }
+  await registrarLog(q.uid, 'pos_subir', 'ventas', `Subió la venta sin conexión ${em.numero} (${em.ncf}) del equipo «${e.nombre}», cajero ${u.nombre}`, p, { referencia: g.id });
+  return { id: g.id, numero: em.numero, ncf: em.ncf, uuid, repetida: false, aviso: avisos.join(' ') };
+}

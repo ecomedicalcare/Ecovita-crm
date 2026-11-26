@@ -67,6 +67,14 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (26-nov-2026)
 
+> **26-nov (5):** #172 (ronda B) **fusionado**. Decisiones de Carlos anotadas:
+> - pos-3: (a) por defecto y (b) si se configura.
+> - Plan de flujos D1–D4: cita rápida de consumidor final, un solo cierre de caja (Ventas), el POS elige el médico, y al
+>   anular la venta la cita vuelve a pendiente sin cobrar.
+>
+> **pos-3 hecha y la subida de pos-4** (migración **054**, ficha en `finanzas.md`). Ver «En curso» para el PR.
+> Siguiente: el resto de pos-4 (aviso y «Equipos sin conexión» en el CRM), pos-5 y la ronda **flu-1** (POS ↔ Agenda).
+>
 > **26-nov (4):** PR #170 (pos-1 y pos-2) y #171 (auditoría ronda A + plan de flujos) **fusionados**. Ronda B de la
 > auditoría (sesión que no se cierra con un corte de red, «Nueva cita» del encabezado, «Deshacer» y cargas que avisan, y
 > los botones que abrían el CRM en Pacientes, Médicos, Historia y Certificados). Estado de cada hallazgo en `docs/auditoria/`.
@@ -265,16 +273,12 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): ronda B de la auditoría lista y en su PR. Siguiente: **pos-3**.
+- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **pos-3 + subida (pos-4)** en su PR. Siguiente: resto de pos-4 y flu-1.
   - Fusionados hoy: #170 (pos-1 y pos-2) y #171 (ronda A + plan de flujos). Carlos pidió en el chat que los PR se
     fusionen cuando el CI esté en verde.
   - **Preguntas abiertas a Carlos:**
-    1. pos-3, camino sin conexión: (a) modelo 3.2, recomendado, o (b) serie B. Si no responde, se sigue con (a).
-    2. Plan de flujos (`docs/plan-auditoria-flujos.md` §6):
-       - D1: venta del POS sin paciente.
-       - D2: un solo cierre de caja.
-       - D3: médico en el POS.
-       - D4: qué pasa con la cita al anular una venta del POS.
+    1. Respondidas el 26-nov: pos-3 (a)/(b) configurable y D1–D4 (`plan-pos.md` §5 y `plan-auditoria-flujos.md` §6).
+    2. Producción: activar **HTTPS** (sin él no hay POS sin conexión; `pendientes-produccion.md`).
   - **Queda de la auditoría** (todo de lo ya migrado):
     - Necesita migrar archivos:
       - H3: firma, sello y foto del médico.

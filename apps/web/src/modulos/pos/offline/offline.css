@@ -11,3 +11,7 @@
 .pos-pin__c h1 .crm-ico { color: var(--ck-acc); }
 .pos-pin__n { min-height: 3.4rem; font-size: 1.6rem; letter-spacing: .4em; text-align: center; }
 .pos-pin__c > a { text-align: center; }
+.pos-off__rev { display: grid; gap: .5rem; padding: .8rem; border-radius: 12px; background: color-mix(in srgb, var(--ck-warn) 9%, transparent); }
+.pos-off__rev > b { display: flex; align-items: center; gap: .4rem; color: var(--ck-warn); }
+.pos-off__rev ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.pos-off__rev li { display: grid; gap: .1rem; } .pos-off__rev li small { color: var(--ck-muted); overflow-wrap: anywhere; }

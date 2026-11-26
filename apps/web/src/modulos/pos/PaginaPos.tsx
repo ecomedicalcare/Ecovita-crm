@@ -51,7 +51,7 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
   const off = useOffline(!!sinSesion, cat.datos, base.datos);
   const catDatos = cat.datos ?? off.cache?.catalogo, baseDatos = base.datos ?? off.cache?.base;
   const v = useVenta(baseDatos?.impuestos ?? []);
-  const [uuid, setUuid] = useState(() => crypto.randomUUID());
+  const [uuid, setUuid] = useState(() => api.nuevoUuid());
   const [cab, setCab] = useState<Cab>(CAB0), [edita, setEdita] = useState<Editando>(null), [cobrando, setCobrando] = useState(false), [oc, setOc] = useState(false);
   const [hecha, setHecha] = useState<Hecha | null>(null), [verRecibo, setVerRecibo] = useState(false);
   const sinCaja = !sinSesion && !!caja.datos && !caja.datos.mia, bloqueada = sinCaja && !!caja.datos?.ajustes.obligatoria && cab.condicion === 'contado';
@@ -82,7 +82,7 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
   const credito = async () => {
     if ((await confirmar({ title: '¿Emitir a crédito?', html: `Se emite la factura por <b>RD$ ${fmt(v.totales.total)}</b> y queda por cobrar a <b>${cab.cliente.nombre}</b>.`, confirmButtonText: 'Emitir', icon: 'question' })).isConfirmed) void vender([], 0);
   };
-  const nueva = () => { v.limpiar(); setCab(CAB0); setHecha(null); setVerRecibo(false); setUuid(crypto.randomUUID()); };
+  const nueva = () => { v.limpiar(); setCab(CAB0); setHecha(null); setVerRecibo(false); setUuid(api.nuevoUuid()); };
   const cobrar = () => { if (hecha || !v.lineas.length || oc) return; if (cab.condicion === 'credito') void credito(); else if (!bloqueada && v.totales.total > 0) setCobrando(true); };
   const menu = useMenuPos({ v, cab, setCab, cab0: CAB0, caja, hecha: !!hecha, nueva, cobrar, off, sinSesion: !!sinSesion });
   const lineaEd = edita?.k ? v.lineas.find((l) => l.k === edita.k) : undefined;

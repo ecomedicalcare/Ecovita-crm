@@ -29,7 +29,11 @@ async function tipoNcfPara(t: Parameters<typeof uno>[2], d: { ncf_tipo_id: numbe
   return r.id;
 }
 
-export async function emitirVenta(q: Quien, id: number, p: Peticion) {
+/** pos-3/4: lo emitido sin conexión llega con su número interno reservado, en serie B con su NCF (modelo 4.2), y con la
+ * hora real de la venta. Sin `pre`, todo se toma aquí como siempre. */
+export interface PreEmision { numero: string; ncf?: { ncf: string; secuenciaId: number | null } | null; emitidaEn: string }
+
+export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEmision) {
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para facturar.');
   const r = await tx(async (t) => {
     const d = await uno<{ estado: string; tipo: string; total: number; ncf_tipo_id: number | null; contacto_id: number | null; paciente_id: number | null; rnc: string | null;
@@ -39,10 +43,11 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion) {
     if (!d) throw err('Ese documento ya no existe.', 404, 'no_encontrado');
     if (d.tipo !== 'factura' || d.estado !== 'borrador') throw err('Solo se emite una factura en borrador.');
     if (!(d.total > 0)) throw err('La factura está en cero: agrega líneas con precio.');
-    const tipoId = await tipoNcfPara(t, d);
-    const ncf = await tomarNcf(t, tipoId);
+    const tipoId = pre?.ncf ? (await uno<{ id: number }>(`SELECT id::int AS id FROM finanzas.ncf_tipos WHERE upper(codigo) = :c AND deleted_at IS NULL`, { c: pre.ncf.ncf.slice(0, 3).toUpperCase() }, t))?.id ?? 0
+      : await tipoNcfPara(t, d);
+    const ncf = pre?.ncf ? { ncf: pre.ncf.ncf, secuenciaId: pre.ncf.secuenciaId ?? 0 } : await tomarNcf(t, tipoId);
     if (!ncf) throw err('No hay comprobantes disponibles de ese tipo (secuencia agotada, vencida o pausada). Revisa Configuraciones › Finanzas › Comprobantes.', 409, 'sin_ncf');
-    const numero = await siguienteNumero(t, 'factura');
+    const numero = pre?.numero ?? (await siguienteNumero(t, 'factura'));
     // El paciente pasa a ser cliente en Contactos (una sola vez) para su estado de cuenta
     let contacto = d.contacto_id;
     if (!contacto && d.paciente_id) {
@@ -52,8 +57,8 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion) {
         ON CONFLICT DO NOTHING RETURNING id::int AS id`, { p: d.paciente_id, u: q.uid }, t))?.id ?? null;
     }
     await ej(`UPDATE ventas.documentos SET estado = 'emitida', numero = :numero, ncf = :ncf, ncf_tipo_id = :tipo, secuencia_id = :sec, contacto_id = :contacto,
-        vence = coalesce(vence, fecha + :dias::int), emitida_en = now(), emitida_por = :u WHERE id = :id`,
-    { numero, ncf: ncf.ncf, tipo: tipoId, sec: ncf.secuenciaId, contacto, dias: d.dias, u: q.uid, id }, t);
+        vence = coalesce(vence, fecha + :dias::int), emitida_en = coalesce(:em::timestamptz, now()), emitida_por = :u WHERE id = :id`,
+    { numero, ncf: ncf.ncf, tipo: tipoId, sec: ncf.secuenciaId || null, contacto, dias: d.dias, u: q.uid, id, em: pre?.emitidaEn ?? null }, t);
     // fin-5c1: el e-CF se arma y se firma aquí (si falla, no se emite y el e-NCF no se gasta); se envía después
     const ecf = ncf.ncf.startsWith('E') ? await prepararEcf(t, id, q.uid).catch((e: Error) => { throw err(`No se pudo firmar el e-CF: ${e.message}`, 409, 'ecf'); }) : null;
     return { numero, ncf: ncf.ncf, nombre: d.nombre, total: d.total, as: await asentarVenta(t, id, q.uid), ecf };
