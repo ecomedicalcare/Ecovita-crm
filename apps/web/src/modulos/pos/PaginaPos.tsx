@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Boton, Icono, SelloValidado, confirmar, toast } from '@/kit';
+import { Boton, BotonIcono, Icono, SelloValidado, confirmar, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { telonAbrir } from '@/lib/telon';
@@ -14,6 +14,7 @@ import { Cobro } from './Cobro';
 import { ModalLinea } from './ModalLinea';
 import { Recibo } from './Recibo';
 import { useVenta } from './useVenta';
+import { useMenuPos } from './menu/useMenuPos';
 import './pos.css';
 
 /**
@@ -58,6 +59,8 @@ export default function PaginaPos() {
     if ((await confirmar({ title: '¿Emitir a crédito?', html: `Se emite la factura por <b>RD$ ${fmt(v.totales.total)}</b> y queda por cobrar a <b>${cab.cliente.nombre}</b>.`, confirmButtonText: 'Emitir', icon: 'question' })).isConfirmed) void vender([], 0);
   };
   const nueva = () => { v.limpiar(); setCab(CAB0); setHecha(null); setVerRecibo(false); };
+  const cobrar = () => { if (hecha || !v.lineas.length || oc) return; if (cab.condicion === 'credito') void credito(); else if (!bloqueada && v.totales.total > 0) setCobrando(true); };
+  const menu = useMenuPos({ v, cab, setCab, cab0: CAB0, caja, hecha: !!hecha, nueva, cobrar });
   const lineaEd = edita?.k ? v.lineas.find((l) => l.k === edita.k) : undefined;
 
   const pie = hecha ? (
@@ -75,7 +78,7 @@ export default function PaginaPos() {
       {bloqueada && <p className="ck-hint pos-aviso"><Icono n="lock" /> Abre tu turno de caja para cobrar.</p>}
       {cab.condicion === 'credito'
         ? <Boton variante="primary" icono="calendar-clock" className="pos-cobrar__b" disabled={!v.lineas.length || oc} ocupado={oc} onClick={credito}>Emitir a crédito</Boton>
-        : <Boton variante="primary" icono="hand-coins" className="pos-cobrar__b" disabled={!v.lineas.length || bloqueada || !(v.totales.total > 0)} onClick={() => setCobrando(true)}>
+        : <Boton variante="primary" icono="hand-coins" className="pos-cobrar__b" disabled={!v.lineas.length || bloqueada || !(v.totales.total > 0)} onClick={cobrar} title="F4">
           Cobrar <Cifras valor={v.totales.total} /></Boton>}
     </div>
   );
@@ -87,9 +90,10 @@ export default function PaginaPos() {
         <h1 className="pos-top__t"><Icono n="shopping-cart" /> Punto de venta</h1>
         <span className={`pos-caja${sinCaja ? ' is-cerrada' : ''}`}>
           <Icono n={sinCaja ? 'lock' : 'lock-open'} /> {!caja.datos ? 'Caja…' : sinCaja ? 'Caja cerrada' : `Caja ${caja.datos.mia!.numero}`}
-          {sinCaja && <Link to="/ventas/caja">Abrir</Link>}
+          {sinCaja && <button type="button" className="pos-caja__abrir" onClick={menu.abrirCaja}>Abrir</button>}
         </span>
         <span className="pos-top__u pos-ocultable"><Icono n="user-round" /> {usuario?.nombreCompleto}</span>
+        <BotonIcono icono="ellipsis" etiqueta={`Más opciones${menu.apartadas ? ` (${menu.apartadas} apartadas)` : ''}`} className={menu.apartadas ? 'pos-mas is-aviso' : 'pos-mas'} onClick={(e) => menu.abrir(e.currentTarget)} />
       </header>
       <main className={`pos-cuerpo${verRecibo || hecha ? ' ver-recibo' : ''}`}>
         {!cat.datos ? <div className="eco-esqueleto pos-cat" aria-busy="true"><i /><i /><i /></div>
@@ -104,7 +108,8 @@ export default function PaginaPos() {
       {edita && <ModalLinea item={edita.item} cantidad={lineaEd?.cantidad ?? 1} precio={lineaEd?.precio ?? edita.item.precio} enRecibo={!!lineaEd} onCerrar={() => setEdita(null)}
         onQuitar={() => { if (lineaEd) v.quitar(lineaEd.k); setEdita(null); }}
         onGuardar={(c, p) => { if (lineaEd) v.poner(lineaEd.k, { cantidad: c, precio: p }); else v.agregar(edita.item, c, p); setEdita(null); }} />}
-      {cobrando && <Cobro total={v.totales.total} ocupado={oc} onCerrar={() => setCobrando(false)} onCobrar={(p, rec) => void vender([p], rec)} />}
+      {cobrando && <Cobro total={v.totales.total} ocupado={oc} onCerrar={() => setCobrando(false)} onCobrar={(p, rec) => void vender(p, rec)} />}
+      {menu.modales}
     </div>
   );
 }

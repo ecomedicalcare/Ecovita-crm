@@ -67,6 +67,9 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (26-nov-2026)
 
+> **26-nov (3):** **pos-2 hecha** (menú ⋯, pago mixto, teclado de billetes, caja desde el POS, atajos), en el mismo PR #170.
+> Siguiente: **pos-3** (sin conexión), que espera la decisión de Carlos (a) modelo 3.2 o (b) serie B.
+>
 > **26-nov (2):** **pos-1 hecha** (`/pos`, ficha en `docs/modulos/finanzas.md`). Auditoría por agentes: **etapas 0 y 1** en
 > `docs/auditoria/` (inventario de módulos y 30 hallazgos de código; lo más grave: errores de SQL convertidos en listas vacías,
 > redondeo distinto entre módulos, transferencia sin asiento y botones que todavía abren el CRM en Pacientes, Médicos,
@@ -206,7 +209,7 @@ secretos + build. Debe pasar antes de cada commit.
 ### 6.3 Siguiente, en orden (regla: no se avanza de módulo hasta terminar el actual)
 1. ~~reporte-salud-2, empresas-2 y reporte-salud-3~~ — hechos (PR #96).
 2. ~~Notas de evolución~~ y ~~PACS~~ — hechos. La otra cuenta sigue con **Inventario médico** (inventario-2 a 4).
-3. Finanzas en curso (`docs/plan-finanzas.md`) y POS (`docs/plan-pos.md`: pos-1 hecha, sigue **pos-2**), con rondas de
+3. Finanzas en curso (`docs/plan-finanzas.md`) y POS (`docs/plan-pos.md`: pos-1 y pos-2 hechas, sigue **pos-3**), con rondas de
    arreglos de la auditoría por agentes (`docs/plan-auditoria-agentes.md`) según priorice Carlos.
 4. **Después:** preguntarle a Carlos el próximo módulo. Orden previsto: Finanzas rehecha
    (`docs/plan-modulos-nuevos.md`), Configuraciones (incluye la Papelera de PACS y `listar_modelos_ia`/`guardar_config_ia`),
@@ -255,13 +258,13 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Esta cuenta → pos-1 terminada, PR abierto** (rama `claude/relaxed-keller-yc5vcs`).
-  - **PR #170** (pos-1 + auditoría etapas 0 y 1): `npm run verificar` en verde en local; esperando el CI «revisar» y que
+- **Esta cuenta → pos-1 y pos-2 terminadas, PR abierto** (rama `claude/relaxed-keller-yc5vcs`).
+  - **PR #170** (pos-1, pos-2 y auditoría etapas 0 y 1): `npm run verificar` en verde en local; esperando el CI «revisar» y que
     **Carlos diga «fusiónalo»** en el chat (fusionar publica en el servidor: se pide su visto bueno explícito cada vez).
   - Sin migraciones nuevas (siguen hasta la **053**).
   - **Preguntas abiertas a Carlos:**
-    1. ¿Primero **pos-2** (menú ⋯, descuento, proforma/cotización, apartar, pago mixto, teclado de billetes, abrir/cerrar
-       caja desde el POS, atajos) o una **ronda de arreglos** de la auditoría (etapas 0–1)?
+    1. pos-2 hecha (Carlos: «Has pos 2»). ¿Sigue **pos-3** (sin conexión; necesita la respuesta del punto 2) o una
+       **ronda de arreglos** de la auditoría (etapas 0–1)?
     2. `docs/plan-pos.md` §5: camino sin conexión (a) modelo 3.2 o (b) serie B; bloque por equipo (propuesta 200);
        quién da descuentos y cambia precios (propuesta: permisos de Ventas). Sin respuesta se siguen las propuestas.
     3. Hallazgos de `docs/auditoria/` (son de lo ya migrado: se le muestran antes de arreglar). Lo más grave: errores de

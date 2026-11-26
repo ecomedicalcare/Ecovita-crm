@@ -24,12 +24,16 @@ export function useVenta(impuestos: Imp[]) {
     return [...ls, { k: `l${++sec.current}`, item: it, cantidad, precio, descuento_pct: 0 }];
   });
   const poner = (k: string, c: Partial<LineaPos>) => setLineas((ls) => ls.map((l) => (l.k === k ? { ...l, ...c } : l)));
-  const quitar = (k: string) => setLineas((ls) => {
-    const i = ls.findIndex((l) => l.k === k), l = ls[i];
-    if (!l) return ls;
+  const quitar = (k: string) => {
+    const i = lineas.findIndex((l) => l.k === k), l = lineas[i];
+    if (!l) return;
+    setLineas((ls) => ls.filter((x) => x.k !== k));
     toast('info', `Quitaste ${l.item.nombre}.`, { accion: { txt: 'Deshacer', fn: () => setLineas((a) => (a.some((x) => x.k === k) ? a : [...a.slice(0, i), l, ...a.slice(i)])) } });
-    return ls.filter((x) => x.k !== k);
-  });
+  };
   const limpiar = () => setLineas([]);
-  return { lineas, totales, enRecibo, totalDe: (k: string) => porClave.get(k) ?? 0, agregar, poner, quitar, limpiar, lineasVenta: () => lineas.map(aVenta) };
+  /** pos-2: descuento % a toda la venta (cada línea lo lleva, como en la factura de Ventas). */
+  const descuento = (pct: number) => setLineas((ls) => ls.map((l) => ({ ...l, descuento_pct: Math.min(100, Math.max(0, pct)) })));
+  /** pos-2: retomar una venta apartada (las claves se renuevan para que las líneas vuelvan a entrar animadas). */
+  const cargar = (ls: LineaPos[]) => setLineas(ls.map((l) => ({ ...l, k: `l${++sec.current}` })));
+  return { lineas, totales, enRecibo, totalDe: (k: string) => porClave.get(k) ?? 0, agregar, poner, quitar, limpiar, descuento, cargar, lineasVenta: () => lineas.map(aVenta) };
 }
