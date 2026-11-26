@@ -39,7 +39,8 @@ export const GET = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion })
 
 export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }) => {
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
-  const w: Record<string, () => Promise<unknown>> = { guardar: () => guardarVenta(q, { ...i, cita_id: null }, p), // flu-1 / H6: la cita solo la pone el servidor (facturarCita) emitir: () => emitirVenta(q, Number(i.id) || 0, p),
+  const w: Record<string, () => Promise<unknown>> = { // flu-1 / H6: la cita solo la pone el servidor (facturarCita)
+    guardar: () => guardarVenta(q, { ...i, cita_id: null }, p), emitir: () => emitirVenta(q, Number(i.id) || 0, p),
     convertir: () => convertirCotizacion(q, Number(i.id) || 0, p), cobrar: () => cobrarVenta(q, i, p), anular_cobro: () => anularCobro(q, i, p), anular: () => anularVenta(q, i, p),
     enviar: () => enviarVenta(q, i, p, new URL(req.url).origin), caja_abrir: () => abrirCaja(q, i, p), caja_cerrar: () => cerrarCaja(q, i, p), caja_reabrir: () => reabrirCaja(q, i, p), ecf_enviar: () => enviarEcfAhora(q, Number(i.id) || 0, p),
     pos_vender: () => venderPos(q, i, p), pos_equipo_registrar: () => registrarEquipo(q, i, p), pos_equipo_revocar: () => revocarEquipo(q, i, p),
