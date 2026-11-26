@@ -89,5 +89,9 @@
   empresa al iniciar sesión (`/empresa`, datos de Mi empresa); los invitados no ven ese paso.
 - **Escritorio sin internet (plan a futuro):** `docs/plan-escritorio-offline.md` (Mac desde High Sierra y Windows, nodo
   local y sincronización); no se construye hasta que Carlos lo apruebe.
+- **POS e impresoras térmicas (Carlos, 26-nov-2026):** `docs/plan-pos.md` (POS táctil aparte, solo claro, recibo en vivo,
+  equipos sin conexión con subida automática) y `docs/plan-impresoras.md` (tickets 58/80 mm, USB directo, conector).
+- **Auditoría final (al terminar la migración):** `docs/plan-auditoria-final.md` (los 15 puntos de seguridad y los fallos
+  de carga: parcial, timeout, render-blocking, carga infinita, hidratación, FOUC).
 - **Pendientes de producción:** el `.env` del servidor se configura al final; lo que falta poner y comprobar (APP_URL del QR,
   logo/firmas/sello en los PDF, CSP con el captcha real…) está en `docs/pendientes-produccion.md`. Agrega ahí lo nuevo.
