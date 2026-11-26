@@ -79,6 +79,12 @@ mismo criterio.
    | `auditor-finanzas` | Finanzas, NCF y e-CF |
    | `auditor-pruebas` | Pruebas con Playwright |
    | `auditor-flujos` | Que los datos cuadren entre módulos |
+   | `auditor-responsive` | Matriz de anchos × menú lateral × tema × zoom |
+   | `auditor-impresos` | Impresos y vistas previas |
+   | `auditor-estados` | Skeleton, error, vacío, sin conexión |
+   | `auditor-roles` | Lo que ve cada rol |
+   | `auditor-humo` | Consola, red y enlaces en todas las rutas |
+   | `auditor-textos` | Textos y glosario |
 
    Los planes que los usan son `docs/plan-auditoria-agentes.md` y `docs/plan-auditoria-flujos.md`. Al cerrar un módulo, la
    IA pasa por lo menos `auditor-codigo`, `auditor-paridad` y `auditor-ui`.
@@ -362,18 +368,40 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Otra cuenta de Carlos** (desde el 26-nov): migra otros módulos en paralelo. Arranca con la §4 y anota aquí su rama y
   el módulo que toma. Dos cuentas nunca trabajan el mismo módulo a la vez.
-- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **flu-2** hecha.
-  - Informe: `docs/auditoria/flujo-2-anulaciones.md`.
-  - El arreglo urgente H1 («Emitir factura» daba 404) va en el PR #179.
-  - Ya están los demás arreglos sin decisión pendiente, con la migración **060**.
-  - **Esperan a Carlos:** H2 + H3 (nota de crédito, E34 y ANECF), H8, H12, H14 y H15a.
-  - Ya fusionados: #175 a #178.
-  - **Hecho el 26-nov (2.ª parte):**
-    - H7 aprobado por Carlos;
-    - los pendientes de flu-1: H4, H8, H9a, H11 y H12;
-    - pos-5 (prueba de corte).
+- **Para la otra cuenta (Carlos, 26-nov): terminar flu-2 y hacer flu-3**, en este orden de importancia:
+  1. **flu-2 · H2 + H3 (alta):** nota de crédito (B04/E34) y anulación de e-CF ante la DGII (ANECF). Hoy un e-CF anulado se
+     sigue enviando a la DGII y no existe la nota de crédito.
+     - **Antes de construir**, preguntarle a Carlos:
+       - si es una ronda propia;
+       - si la nota de crédito puede ser parcial;
+       - si devuelve los insumos al inventario.
+     - Base del diseño: el arreglo propuesto en `docs/auditoria/flujo-2-anulaciones.md` (H2, H3); `auditor-finanzas` y el
+       simulador `tools/simulador-dgii.mjs` para el XML.
+  2. **flu-2 · H8 (media):** un solo «Anular venta», que anule los cobros y la factura en una transacción.
+     Mostrárselo a Carlos antes, porque cambia la pantalla.
+  3. **flu-2 · H12, H14 y H15a (baja):** preguntarle a Carlos.
+     - **H12:** al anular la factura de una cita, ¿se anula también su cobro?
+     - **H14:** ¿exigir «Anular facturas» para anular un cobro desde la Agenda?
+     - **H15a:** ¿exigir anular el cobro antes de sacar una cita de «completada»?
+  4. **Repetir flu-2 con datos** ficticios que cubran: e-CF en la cola, período contable cerrado, turno reabierto y consumos
+     de inventario. C01–C42 de `tools/cuadre.sql` deben dar 0.
+  5. **flu-3 · Inventario** (`docs/plan-auditoria-flujos.md` §5):
+     - consumo por cita, por POS y por salida, y su devolución;
+     - lotes FEFO;
+     - órdenes de compra → recepción.
 
-    Ver `docs/modulos/finanzas.md` y `docs/auditoria/flujo-1-dinero.md`. Migraciones nuevas: **057, 058 y 059**.
+     Se hace con el agente `auditor-flujos` (invariante I7) y su informe va en `docs/auditoria/flujo-3-inventario.md`.
+  - **Con lo mismo que usó esta cuenta** (§4.2): los 3 repos; las skills de `ecovita-skills` (ECC `ecovita`, Impeccable
+    `ecovita-diseno`, `ecovita-frontend`, `ecovita-uiux`, `ecovita-seguridad`) y `.claude/skills/design-taste-frontend`; los
+    agentes `auditor-*` (con `auditor-flujos` y `auditor-finanzas` para esto); y como conectores, GitHub y Playwright.
+  - **Cómo se trabajó:**
+    1. el agente audita (solo lee) y su informe va en `docs/auditoria/`;
+    2. la sesión arregla lo que no cambia la pantalla, lo prueba por la API con datos ficticios y corre `tools/cuadre.sql`;
+    3. lo visible o de negocio se le pregunta a Carlos;
+    4. un PR por ronda, fusionado en verde.
+- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **plan de auditoría completa con agentes**. Contiene el mapa de
+  agentes y habilidades, lo que falta y los agentes nuevos (`docs/plan-auditoria-agentes.md` §Mapa). flu-2 quedó en #179 y
+  #180; ya fusionados #175 a #180.
   - **Visto en la Agenda a 300 px:** ya se salía unos 12 px de ancho antes de estos cambios. Entra en la revisión
     responsive del final.
   - **Para el final (Carlos, 26-nov):** revisar el responsive de **todos** los módulos con el menú lateral abierto (la tabla
