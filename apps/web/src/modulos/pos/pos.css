@@ -10,6 +10,8 @@
   background: color-mix(in srgb, var(--ck-ok) 12%, transparent); color: var(--ck-ok); }
 .pos-caja.is-cerrada { background: color-mix(in srgb, var(--ck-warn) 14%, transparent); color: var(--ck-warn); }
 .pos-caja a { color: inherit; font-weight: 750; }
+.pos-caja.is-volvio { display: inline-block; max-width: 100%; line-height: 1.35; text-align: left; } .pos-caja.is-volvio .crm-ico { vertical-align: -.15em; }
+.pos-caja.is-volvio a { text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 
 .pos-cuerpo { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem); gap: clamp(.75rem, 1.6vw, 1.25rem); padding: clamp(.75rem, 1.6vw, 1.25rem); min-height: 0; }
 .pos-cat { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }

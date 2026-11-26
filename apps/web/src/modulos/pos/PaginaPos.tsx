@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { telonAbrir } from '@/lib/telon';
 import { prepararPwa } from './offline/pwa';
+import { cajeros } from './offline/pin';
 import { esSinRed, useOffline } from './offline/useOffline';
 import type { VentaOffline } from './offline/venta';
 import * as vt from '../ventas/api';
@@ -49,7 +50,13 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
   const { usuario } = useAuth(), activa = !sinSesion;
   const cat = useConsulta(api.claveCatalogo, api.catalogo, { activa }), base = useConsulta('/api/ventas/catalogo', () => vt.catalogo(''), { activa });
   const caja = useConsulta(vt.claveCaja, vt.caja, { mantener: true, cadaMs: 60_000, activa });
-  const off = useOffline(!!sinSesion, cat.datos, base.datos);
+  const off = useOffline(!!sinSesion, cat.datos, base.datos), enLinea = useEnLinea();
+  // pos-5: equipo activado y este cajero sin PIN → si se va el internet y se recarga, no podría entrar a vender
+  const equipoId = off.equipo?.id ?? 0;
+  useEffect(() => { if (!equipoId || sinSesion || !usuario) return;
+    void cajeros().then((l) => { if (!l.some((c) => c.id === usuario.id)) toast('warn', 'Este equipo cobra sin internet, pero no tienes PIN aquí: créalo en ⋯ › Sin conexión para poder entrar si se va el internet.'); }).catch(() => undefined);
+  }, [equipoId, sinSesion, usuario?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (sinSesion && enLinea && off.pendientes) toast('info', `Volvió el internet: entra con tu usuario para subir ${off.pendientes === 1 ? 'la venta' : `las ${off.pendientes} ventas`} hechas sin conexión.`); }, [sinSesion, enLinea]); // eslint-disable-line react-hooks/exhaustive-deps
   const catDatos = cat.datos ?? off.cache?.catalogo, baseDatos = base.datos ?? off.cache?.base;
   const v = useVenta(baseDatos?.impuestos ?? []);
   const [uuid, setUuid] = useState(() => api.nuevoUuid());
@@ -120,7 +127,10 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
       <header className="pos-top">
         {!sinSesion && <Link className="ck-btn ck-btn--ghost" to="/ventas" aria-label="Volver a Ventas"><Icono n="arrow-left" /> <span className="pos-ocultable">Ventas</span></Link>}
         <h1 className="pos-top__t"><Icono n="shopping-cart" /> Punto de venta</h1>
-        {sinSesion ? <span className="pos-caja is-cerrada"><Icono n="cloud-off" /> Sin conexión{off.pendientes ? ` · ${off.pendientes} por subir` : ''}</span> : <>
+        {sinSesion ? (enLinea
+          // pos-5: volvió la red y el cajero entró con PIN: sin sesión no se sube nada; que entre con su usuario y se sube solo
+          ? <span className="pos-caja is-cerrada is-volvio" role="status"><Icono n="wifi" /> Volvió la conexión{off.pendientes ? ` · ${off.pendientes} por subir` : ''}. <Link to="/login" state={{ desde: '/pos' }}>Entrar para subir</Link></span>
+          : <span className="pos-caja is-cerrada"><Icono n="cloud-off" /> Sin conexión{off.pendientes ? ` · ${off.pendientes} por subir` : ''}</span>) : <>
           <span className={`pos-caja${sinCaja ? ' is-cerrada' : ''}`}>
             <Icono n={sinCaja ? 'lock' : 'lock-open'} /> {!caja.datos ? 'Caja…' : sinCaja ? 'Caja cerrada' : `Caja ${caja.datos.mia!.numero}`}
             {sinCaja && <button type="button" className="pos-caja__abrir" onClick={menu.abrirCaja}>Abrir</button>}
@@ -148,4 +158,12 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
       {menu.modales}
     </div>
   );
+}
+
+/** ¿Hay red? (cambia con los eventos online/offline del navegador). */
+function useEnLinea() {
+  const [v, setV] = useState(() => navigator.onLine);
+  useEffect(() => { const on = () => setV(true), off = () => setV(false); window.addEventListener('online', on); window.addEventListener('offline', off);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); }; }, []);
+  return v;
 }

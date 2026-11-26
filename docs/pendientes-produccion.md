@@ -163,3 +163,14 @@ Falta hacer en el servidor (solo Carlos):
   El POS en línea sí funciona con http.
 - Comprobar que `/sw-pos.js` y `/marca/pos.webmanifest` se sirven con el tipo correcto. `web.config` ya mapea `.webmanifest`.
 - Al publicar un cambio grande del POS, subir `CACHE` en `sw-pos.js` (`ecognia-pos-vN`) para que los equipos borren la copia vieja.
+
+## Flujo del dinero (flu-1, 26-nov-2026)
+- Aplicar las migraciones **054 a 059** (`/migracion` o `psql`). Las 055 y 058 no crean su índice único si en la copia ya
+  hubiera duplicados (citas con dos facturas vigentes, o una factura o cobro con dos asientos): revisar el aviso
+  (`RAISE WARNING`), cancelar el sobrante y volver a correrlas.
+- Después de la copia, correr `tools/cuadre.sql`: todas sus consultas deben dar 0 filas.
+- **Repetir pos-5 en producción** (con HTTPS, el certificado del e-CF y las cuentas contables):
+  1. activar un equipo y crear el PIN;
+  2. cortar la red, recargar y vender;
+  3. volver y entrar para subir;
+  4. revisar el e-CF diferido enviado a la DGII, los asientos de la factura y del cobro, el turno y el cuadre.

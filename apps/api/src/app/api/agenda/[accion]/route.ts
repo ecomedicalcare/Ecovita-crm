@@ -10,6 +10,7 @@ import { eliminarCita, guardarCita, moverCita, restaurarCita } from '@/modulos/a
 import { anularCobro, cobrar, corregirCobro, metodosPago } from '@/modulos/agenda/cobros';
 import { recibo, ticket } from '@/modulos/agenda/impresos';
 import { cierre } from '@/modulos/agenda/cierre';
+import { completarFacturas, porRevisar } from '@/modulos/agenda/porRevisar';
 import { autoCierre, guardarCierreAuto } from '@/modulos/agenda/cierreAuto';
 import { resumen } from '@/modulos/agenda/resumen';
 import { papeleraHoy } from '@/modulos/agenda/papelera';
@@ -53,6 +54,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     recibo: () => recibo(q, Number(s.get('id')) || 0, peticionDe(req)),
     ticket: () => ticket(q, Number(s.get('id')) || 0),
     cierre: () => cierre(q, s),
+    por_revisar: () => porRevisar(q),
     avisos: async () => ({ ...(await estadoAvisos()), esquema: await esquema(), ...(await leerAjustes()) }),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
@@ -77,6 +79,7 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     cobrar: () => cobrar(q, i, p),
     anular_cobro: () => anularCobro(q, i, p),
     corregir_cobro: () => corregirCobro(q, i, p),
+    completar_facturas: () => completarFacturas(q, p),
     recordatorio: () => recordatorioManual(q, i, p),
     sms_manual: () => smsManual(q, i, p),
     avisos_guardar: () => guardarAvisos(q, i, p),

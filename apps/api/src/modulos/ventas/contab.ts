@@ -28,7 +28,7 @@ async function diario(c: Cliente) {
 /** Asiento de la factura emitida; devuelve su número, un aviso (por qué no) o nada (no le toca). */
 export async function asentarVenta(c: Cliente, id: number, uid: number): Promise<{ numero?: string; aviso?: string }> {
   const d = await uno<F>(`SELECT id, tipo, estado, origen, coalesce(numero, '') AS numero, coalesce(ncf, '') AS ncf, cliente_nombre, to_char(fecha, 'YYYY-MM-DD') AS f,
-      coalesce(nullif(tasa_cambio, 0), 1)::float AS tasa, asiento_id FROM ventas.documentos WHERE id = :id AND deleted_at IS NULL`, { id }, c);
+      coalesce(nullif(tasa_cambio, 0), 1)::float AS tasa, asiento_id FROM ventas.documentos WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c); // H11: dos «Contabilizar» a la vez no duplican
   if (!d || d.tipo !== 'factura' || d.origen === 'cita' || d.asiento_id || !['emitida', 'parcial', 'pagada'].includes(String(d.estado))) return {};
   const [dia, cxc, ing, itbis, desc] = [await diario(c), await k('vta_cuenta_cxc_id'), await k('vta_cuenta_ingresos_id'), await k('vta_cuenta_itbis_id'), await k('vta_cuenta_descuentos_id')];
   const falta = [!dia && 'el diario de ventas', !cxc && 'la cuenta de Clientes por cobrar', !ing && 'la cuenta de ingresos'].filter(Boolean);
@@ -57,7 +57,7 @@ export async function asentarVenta(c: Cliente, id: number, uid: number): Promise
 export async function asentarCobro(c: Cliente, cobroId: number, uid: number): Promise<{ numero?: string; aviso?: string }> {
   const x = await uno<F>(`SELECT c.id, c.numero, c.monto::float AS monto, c.metodo, c.asiento_id, to_char(c.fecha AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS f,
       d.asiento_id AS doc_asiento, coalesce(d.numero, '') AS factura, d.cliente_nombre, coalesce(nullif(d.tasa_cambio, 0), 1)::float AS tasa
-    FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.id = :cobroId AND c.anulado_en IS NULL`, { cobroId }, c);
+    FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.id = :cobroId AND c.anulado_en IS NULL FOR UPDATE OF c`, { cobroId }, c);
   if (!x || x.asiento_id || !x.doc_asiento) return {};
   const [clave, nombre] = METODO_CFG[x.metodo as MetodoCobro] ?? METODO_CFG.otro, [dia, cxc, cta] = [await diario(c), await k('vta_cuenta_cxc_id'), await k(clave)];
   if (!dia || !cxc || !cta) return { aviso: `Cobro sin asiento: falta la cuenta de cobros por ${nombre} en ${AJ}.` };
@@ -82,3 +82,6 @@ export async function desasentar(c: Cliente, tabla: 'documentos' | 'cobros', id:
 /** Facturas emitidas que deberían tener asiento y no lo tienen (por cuentas que faltaban o período cerrado). */
 export const SIN_ASIENTO = `FROM ventas.documentos d WHERE d.deleted_at IS NULL AND d.tipo = 'factura' AND d.origen <> 'cita' AND d.asiento_id IS NULL
   AND d.estado IN ('emitida', 'parcial', 'pagada')`;
+/** flu-1 / H11: cobros vigentes de facturas ya asentadas que no tienen su asiento (faltaba la cuenta del método o el período estaba cerrado). */
+export const COBRO_SIN_ASIENTO = `FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.anulado_en IS NULL AND c.asiento_id IS NULL
+  AND d.asiento_id IS NOT NULL AND d.deleted_at IS NULL`;

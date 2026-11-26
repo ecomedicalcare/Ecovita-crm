@@ -2,12 +2,13 @@ import { redondear2 } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { SOLO_EN_VENTAS, err, esFecha, exigir, hoyRd, puede, sumarDias, type Quien } from './comun';
 import { papel } from './impresos';
-import { autoCierre, totalAnterior } from './cierreAuto';
+import { autoCierre, porCobrar, totalAnterior } from './cierreAuto';
 
 /**
  * Recibo de cierre (agenda-cierre.php): lo cobrado en un día, semana, mes, año o rango, por método de pago y banco, con
  * la serie por día (o por mes en rangos largos) y la lista de cobros para elegir cuáles entran. Solo es un reporte: no
- * toca pagos ni asientos. Cuenta lo cobrado (pagado_at) o completado, no cancelado; fecha = la del cobro o la de la cita.
+ * toca pagos ni asientos. Cuenta solo lo cobrado (pagado_at), por la fecha del cobro. Las completadas sin cobro van aparte
+ * como «Por cobrar» (flu-1 / H7, Carlos 26-nov: en el CRM PHP se sumaban como si fueran dinero).
  * Lo cobrado con factura (desde la Agenda o el POS) va solo en el cierre de Ventas (flu-1, D2).
  */
 type P = 'dia' | 'semana' | 'mes' | 'anio' | 'rango';
@@ -42,14 +43,14 @@ export async function cierre(q: Quien, g: URLSearchParams) {
   const excluir = new Set((g.get('excluir') ?? '').split(',').filter((x) => /^\d+$/.test(x)).slice(0, 500).map(Number));
   if (dias(desde, hasta) < 0) throw err('Rango no válido.');
 
-  const filas = await sel<Record<string, unknown>>(`SELECT c.id, coalesce(nullif(trim(c.nombre), ''), nullif(trim(coalesce(c.paciente_nombre, '') || ' ' || coalesce(c.paciente_apellido, '')), ''), 'Sin nombre') AS nombre, c.paciente_id, to_char(coalesce(c.pagado_at, c.fecha), 'YYYY-MM-DD HH24:MI:SS') AS ff,
+  const filas = await sel<Record<string, unknown>>(`SELECT c.id, coalesce(nullif(trim(c.nombre), ''), nullif(trim(coalesce(c.paciente_nombre, '') || ' ' || coalesce(c.paciente_apellido, '')), ''), 'Sin nombre') AS nombre, c.paciente_id, to_char(c.pagado_at, 'YYYY-MM-DD HH24:MI:SS') AS ff,
       coalesce(c.monto_pagado, c.costo_final, 0)::float8 AS monto, c.metodo_pago_id, tp.nombre AS metodo, bk.id AS banco_id, bk.nombre_banco, right(bk.numero_cuenta, 4) AS cta4
     FROM agenda.citas c LEFT JOIN contabilidad.tipos_pago tp ON tp.id = c.metodo_pago_id
     LEFT JOIN contabilidad.bancos bk ON c.cuenta_destino_tipo = 'banco' AND bk.id = c.banco_destino_id
-    WHERE c.deleted_at IS NULL AND c.estado <> 'cancelada' AND (c.pagado_at IS NOT NULL OR c.estado = 'completada')
+    WHERE c.deleted_at IS NULL AND c.estado <> 'cancelada' AND c.pagado_at IS NOT NULL
       -- flu-1 / D2 (Carlos): lo cobrado con factura vigente cuyo cobro está en un turno de Ventas se cuenta SOLO allá
       ${SOLO_EN_VENTAS}
-      AND coalesce(c.pagado_at, c.fecha) >= :d::date AND coalesce(c.pagado_at, c.fecha) < (:h::date + 1)
+      AND c.pagado_at >= :d::date AND c.pagado_at < (:h::date + 1)
       ${metodo > 0 ? 'AND c.metodo_pago_id = :m' : metodo === -1 ? 'AND c.metodo_pago_id IS NULL' : ''} ${medico > 0 ? 'AND (c.medico_id = :med OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :med AND x.deleted_at IS NULL))' : ''}
     ORDER BY ff, c.id`, { d: desde, h: hasta, m: metodo, med: medico });
 
@@ -108,6 +109,6 @@ export async function cierre(q: Quien, g: URLSearchParams) {
     serie: serieTodo.map((s) => ({ ...s, total: r2(s.total) })),
     cobros: filas.map((r) => ({ id: Number(r.id), nombre: nombres ? String(r.nombre ?? '') : null, metodo: (r.metodo as string) || 'Sin método', banco: banco(r),
       monto: r2(Number(r.monto) || 0), f: String(r.ff), entra: !excluir.has(Number(r.id)), pac: pacDe(r) })),
-    papel: await papel(), anterior: await totalAnterior(desde, hasta, metodo, medico), auto: await autoCierre(q),
+    porCobrar: await porCobrar(desde, hasta, medico), papel: await papel(), anterior: await totalAnterior(desde, hasta, metodo, medico), auto: await autoCierre(q),
   };
 }

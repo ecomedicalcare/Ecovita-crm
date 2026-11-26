@@ -72,7 +72,7 @@
 | pos-2 | Menú ⋯ (descuento, proforma, cotización, apartar), teclado de billetes, caja del turno, atajos | POS completo en línea · **hecha (26-nov)** |
 | pos-3 | PWA instalable + base local + registro de equipos + bloques de numeración | Abre y cobra sin internet · **hecha (26-nov)** |
 | pos-4 | Cola de subida, aviso en el CRM, «Equipos sin conexión» en tiempo real, «Por revisar», e-CF diferido | Todo llega solo al CRM y a la DGII · **hecha (26-nov)** |
-| pos-5 | Prueba de corte: emitir sin red, volver, revisar asientos, caja, e-CF y aviso | Listo para usar |
+| pos-5 | Prueba de corte: emitir sin red, volver, revisar asientos, caja, e-CF y aviso | Listo para usar · **hecha (26-nov)**; falta repetirla en producción con HTTPS y e-CF real |
 
 ## 5. Decisiones de Carlos (26-nov-2026)
 1. **Camino sin conexión:** por defecto **(a)**, el modelo 3.2: documento no válido para fines fiscales y el e-CF se emite al

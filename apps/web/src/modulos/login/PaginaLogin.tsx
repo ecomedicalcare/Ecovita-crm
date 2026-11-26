@@ -1,6 +1,6 @@
 import { telonCerrar } from '@/lib/telon';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import type { LoginResponse } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Icono } from '@/kit';
@@ -21,6 +21,9 @@ type Vista = 'login' | 'registro';
 export function PaginaLogin() {
   const { estado, iniciarSesion } = useAuth();
   const navegar = useNavigate();
+  // La página que pidió el login (RequireAuth, el POS…): solo rutas internas, nunca otra vez el login
+  const desde = (useLocation().state as { desde?: string } | null)?.desde ?? '';
+  const volver = /^\/(?!\/)/.test(desde) && !/^\/(login|empresa)/.test(desde) ? desde : '';
   const [params] = useSearchParams();
   const [cfg, setCfg] = useState<ConfigAcceso | null>(null);
   const [vista, setVista] = useState<Vista>(params.get('vista') === 'registro' ? 'registro' : 'login');
@@ -103,11 +106,11 @@ export function PaginaLogin() {
     // La E sale del logo del login y queda al centro; el sistema la recibe en su menú (lib/telon.ts)
     void telonCerrar(LOGO_ACCESO).then(() => {
       iniciarSesion(r);
-      navegar(ir, { replace: true });
+      navegar(ir === '/' && volver ? volver : ir, { replace: true }); // pos-5: volver a donde estaba (p. ej. el POS para subir lo vendido)
     });
   };
 
-  if (estado === 'autenticado') return <Navigate to="/" replace />;
+  if (estado === 'autenticado') return <Navigate to={volver || '/'} replace />;
   const nombre = cfg?.clinica.nombre ?? 'ECOMEDICC';
 
   return (

@@ -19,6 +19,9 @@ async function totalesDe(id: number, t?: Parameters<typeof uno>[2]): Promise<Tot
   const f = await sel<{ metodo: string; m: number; n: number }>(`SELECT metodo, sum(monto)::float AS m, count(*)::int AS n FROM ventas.cobros WHERE caja_sesion_id = :id AND anulado_en IS NULL GROUP BY metodo`, { id }, t);
   const o: TotalesCaja = { efectivo: 0, tarjeta: 0, transferencia: 0, cheque: 0, seguro: 0, otro: 0, total: 0, cobros: 0 };
   for (const x of f) { (o as unknown as Record<string, number>)[x.metodo] = r2(x.m); o.total = r2(o.total + x.m); o.cobros += x.n; }
+  // flu-1 / H8: lo anulado aquí de un turno ya cerrado sale de este turno (devolución), no cambia el turno cerrado
+  const dv = await sel<{ metodo: string; m: number }>(`SELECT metodo, sum(monto)::float AS m FROM ventas.cobros WHERE anulado_caja_sesion_id = :id AND caja_sesion_id IS DISTINCT FROM :id GROUP BY metodo`, { id }, t);
+  for (const x of dv) { const k = x.metodo as keyof TotalesCaja; (o as unknown as Record<string, number>)[k] = r2((o[k] ?? 0) - x.m); o.total = r2(o.total - x.m); o.devoluciones = r2((o.devoluciones ?? 0) + x.m); }
   return o;
 }
 export async function sesionAbierta(uid: number, t?: Parameters<typeof uno>[2]) {
@@ -34,8 +37,9 @@ export async function estadoCaja(q: Quien): Promise<EstadoCaja> {
   if (id) {
     const s0 = (await uno<SesionCaja>(`SELECT ${SESION} FROM ventas.caja_sesiones c WHERE c.id = :id`, { id }))!, vivo = await totalesDe(id);
     const cobros = await sel<CobroCaja>(`SELECT c.id::int AS id, c.numero, c.fecha::text AS fecha, c.monto::float AS monto, c.metodo, coalesce(c.referencia, '') AS referencia,
-        c.documento_id::int AS documento_id, coalesce(d.numero, '') AS documento, d.cliente_nombre AS cliente, c.anulado_en IS NOT NULL AS anulado
-      FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.caja_sesion_id = :id ORDER BY c.fecha DESC LIMIT 200`, { id });
+        c.documento_id::int AS documento_id, coalesce(d.numero, '') AS documento, d.cliente_nombre AS cliente, c.anulado_en IS NOT NULL AS anulado,
+        c.caja_sesion_id IS DISTINCT FROM :id AS devolucion
+      FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.caja_sesion_id = :id OR c.anulado_caja_sesion_id = :id ORDER BY coalesce(c.anulado_en, c.fecha) DESC LIMIT 200`, { id });
     mia = { ...s0, vivo, esperado: r2(s0.fondo + vivo.efectivo), cobros };
   }
   const historial = await sel<SesionCaja>(`SELECT ${SESION} FROM ventas.caja_sesiones c WHERE c.estado = 'cerrada' ${todo ? '' : 'AND c.usuario_id = :uid'} ORDER BY c.abierta_en DESC LIMIT 30`, { uid: q.uid });
