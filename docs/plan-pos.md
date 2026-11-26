@@ -68,8 +68,8 @@
 | Ronda | Qué | Resultado |
 |---|---|---|
 | imp-1 | Impresoras térmicas (ver `docs/plan-impresoras.md`): ticket de factura y recibo | El POS ya puede imprimir |
-| pos-1 | Pantalla del POS en línea: catálogo, recibo en vivo con resortes y cifras que ruedan, cliente, cobro, sello, ticket | Se vende desde la 2 en 1 |
-| pos-2 | Menú ⋯ (descuento, proforma, cotización, apartar), teclado de billetes, caja del turno, atajos | POS completo en línea |
+| pos-1 | Pantalla del POS en línea: catálogo, recibo en vivo con resortes y cifras que ruedan, cliente, cobro, sello, ticket | Se vende desde la 2 en 1 · **hecha (26-nov)** |
+| pos-2 | Menú ⋯ (descuento, proforma, cotización, apartar), teclado de billetes, caja del turno, atajos | POS completo en línea · **hecha (26-nov)** |
 | pos-3 | PWA instalable + base local + registro de equipos + bloques de numeración | Abre y cobra sin internet |
 | pos-4 | Cola de subida, aviso en el CRM, «Equipos sin conexión» en tiempo real, «Por revisar», e-CF diferido | Todo llega solo al CRM y a la DGII |
 | pos-5 | Prueba de corte: emitir sin red, volver, revisar asientos, caja, e-CF y aviso | Listo para usar |

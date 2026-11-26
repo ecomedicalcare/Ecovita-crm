@@ -1,0 +1,140 @@
+/* pos-1 · Punto de venta (docs/plan-pos.md). Solo claro, para el dedo; piezas y variables del kit, acento de la paleta. */
+.pos { min-height: 100dvh; display: flex; flex-direction: column; background: var(--ck-bg); color: var(--ck-text); }
+.pos-top { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; padding: .7rem clamp(.75rem, 2vw, 1.5rem); border-bottom: 1px solid var(--ck-line); background: var(--ck-card); }
+.pos-top__t { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.15rem; font-weight: 750; }
+.pos-top__t .crm-ico { color: var(--ck-acc); }
+.pos-top__u { display: flex; align-items: center; gap: .35rem; color: var(--ck-muted); font-size: .9rem; min-width: 0; overflow-wrap: anywhere; }
+.pos-caja { margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .75rem; border-radius: 999px; font-size: .85rem; font-weight: 650;
+  background: color-mix(in srgb, var(--ck-ok) 12%, transparent); color: var(--ck-ok); }
+.pos-caja.is-cerrada { background: color-mix(in srgb, var(--ck-warn) 14%, transparent); color: var(--ck-warn); }
+.pos-caja a { color: inherit; font-weight: 750; }
+
+.pos-cuerpo { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem); gap: clamp(.75rem, 1.6vw, 1.25rem); padding: clamp(.75rem, 1.6vw, 1.25rem); min-height: 0; }
+.pos-cat { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+.pos-busca { position: relative; display: block; }
+.pos-busca > .crm-ico { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--ck-muted); pointer-events: none; }
+.pos-busca .ck-input { min-height: 3.25rem; padding-left: 2.8rem; font-size: 1.05rem; }
+
+.pos-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .75rem; }
+.pos-card { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; gap: .35rem; padding: .6rem .6rem .75rem; text-align: left; border: 1px solid var(--ck-line);
+  border-radius: var(--ck-r, 14px); background: var(--ck-card); color: var(--ck-text); box-shadow: var(--ck-sh); cursor: pointer; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; touch-action: manipulation; transition: transform .18s var(--ck-ease), box-shadow .18s var(--ck-ease), border-color .18s var(--ck-ease); }
+.pos-card:active { transform: scale(.97); }
+.pos-card:focus-visible { outline: 3px solid color-mix(in srgb, var(--ck-acc) 55%, transparent); outline-offset: 2px; }
+@media (hover: hover) { .pos-card:hover { box-shadow: var(--ck-sh-hover); border-color: color-mix(in srgb, var(--ck-acc) 40%, var(--ck-line)); } }
+.pos-card.is-en { border-color: var(--ck-acc); }
+.pos-card__img { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: calc(var(--ck-r, 14px) - 4px); overflow: hidden;
+  background: color-mix(in srgb, var(--ck-acc) 9%, var(--ck-soft)); color: var(--ck-acc); }
+.pos-card__img img { width: 100%; height: 100%; object-fit: cover; }
+.pos-card__img .crm-ico { width: 2rem; height: 2rem; }
+.pos-card__t { font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pos-card__p { margin-top: auto; font-weight: 750; font-variant-numeric: tabular-nums; }
+.pos-card__p small { color: var(--ck-muted); font-weight: 600; } .pos-card__p em { font-style: normal; font-size: .75rem; color: var(--ck-muted); font-weight: 600; }
+.pos-card__n { position: absolute; top: .4rem; right: .4rem; min-width: 1.7rem; height: 1.7rem; padding: 0 .4rem; display: grid; place-items: center; border-radius: 999px;
+  background: var(--ck-acc); color: #fff; font-weight: 750; font-size: .85rem; animation: pos-pop .35s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)); }
+
+/* Recibo en vivo */
+.pos-rec { position: sticky; top: 1rem; align-self: start; display: flex; flex-direction: column; gap: .75rem; max-height: calc(100dvh - 6rem); min-width: 0; }
+.pos-rec__hoja { display: flex; flex-direction: column; min-height: 0; overflow: auto; scrollbar-width: none; padding: 1rem; border-radius: var(--ck-r, 14px);
+  background: var(--ck-card); border: 1px solid var(--ck-line); box-shadow: var(--ck-sh); transition: height .35s var(--ck-ease); }
+.pos-rec__hoja::-webkit-scrollbar { display: none; }
+.pos-rec__vacio { display: flex; align-items: center; gap: .5rem; justify-content: center; padding: 2rem .5rem; color: var(--ck-muted); text-align: center; }
+.pos-rec__lineas { list-style: none; margin: .5rem 0 0; padding: 0; border-top: 1px dashed var(--ck-line); }
+.pos-lin { position: relative; overflow: hidden; border-bottom: 1px dashed var(--ck-line); touch-action: pan-y; animation: pos-entra .5s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.pos-lin__fondo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; gap: .35rem; padding-right: 1rem; background: var(--ck-danger); color: #fff; font-weight: 700; }
+.pos-lin__c { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--ck-card);
+  transform: translateX(var(--dx, 0)); transition: transform .3s var(--ck-ease); }
+.pos-lin__c.is-arrastra { transition: none; }
+.pos-lin__t { display: flex; flex-direction: column; gap: .1rem; min-width: 0; padding: .2rem; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.pos-lin__t b { overflow-wrap: anywhere; } .pos-lin__t small { color: var(--ck-muted); font-variant-numeric: tabular-nums; }
+.pos-lin__cant { display: flex; align-items: center; gap: .15rem; }
+.pos-lin__cant output { min-width: 1.8rem; text-align: center; font-weight: 750; font-variant-numeric: tabular-nums; }
+.pos-lin__tot { font-weight: 700; min-width: 5.5rem; justify-content: flex-end; }
+.pos-rec__tot { margin: .75rem 0 0; display: grid; gap: .35rem; }
+.pos-rec__tot > div { display: flex; justify-content: space-between; gap: 1rem; } .pos-rec__tot dt { color: var(--ck-muted); } .pos-rec__tot dd { margin: 0; font-variant-numeric: tabular-nums; }
+.pos-rec__total { margin-top: .35rem; padding-top: .6rem; border-top: 2px solid var(--ck-text); font-size: 1.35rem; font-weight: 800; }
+.pos-rec__total dt { color: var(--ck-text); }
+
+/* Cabeza: cliente y comprobante */
+.pos-cab { display: grid; gap: .6rem; padding-bottom: .75rem; }
+.pos-cli { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .55rem .6rem; border: 1px solid var(--ck-line); border-radius: 12px; background: var(--ck-soft); color: inherit; text-align: left; cursor: pointer; }
+.pos-cli__av { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--ck-acc) 14%, transparent); color: var(--ck-acc); }
+.pos-cli__t { display: flex; flex-direction: column; min-width: 0; flex: 1; } .pos-cli__t b { overflow-wrap: anywhere; } .pos-cli__t small { color: var(--ck-muted); }
+.pos-cab__f { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.pos-ncf { flex: 1 1 100%; min-width: 0; order: 3; }
+.pos-o { display: flex; align-items: center; gap: .6rem; margin: 0; color: var(--ck-muted); font-size: .85rem; }
+.pos-o::before, .pos-o::after { content: ''; flex: 1; border-top: 1px solid var(--ck-line); }
+
+/* Cobrar, cambio y sello */
+.pos-cobrar { display: grid; gap: .5rem; }
+.pos-cobrar__b { width: 100%; min-height: 3.6rem; font-size: 1.15rem; justify-content: center; }
+.pos-aviso { color: var(--ck-warn); margin: 0; }
+.pos-cobro__total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 1.6rem; font-weight: 800; }
+.pos-cobro__total > span:first-child { font-size: 1rem; color: var(--ck-muted); font-weight: 600; }
+.pos-pasos { display: flex; flex-wrap: wrap; gap: .45rem; }
+.pos-paso { min-height: 2.9rem; min-width: 3.4rem; padding: 0 .9rem; border: 1px solid var(--ck-line); border-radius: 12px; background: var(--ck-card); color: var(--ck-text);
+  font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; }
+.pos-paso.is-on { border-color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, var(--ck-card)); color: var(--ck-acc); }
+.pos-num { min-width: 0; font-variant-numeric: tabular-nums; }
+.pos-pasos .pos-num { flex: 1 1 7rem; }
+.pos-metodos { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .4rem; }
+.pos-metodos .pos-paso { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+.pos-cambio { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0; padding: .8rem 1rem; border-radius: 12px;
+  background: color-mix(in srgb, var(--ck-ok) 10%, transparent); color: var(--ck-ok); font-size: 1.5rem; font-weight: 800; }
+.pos-cambio > span:first-child { font-size: 1rem; font-weight: 650; }
+.pos-cambio.is-falta { background: color-mix(in srgb, var(--ck-danger) 10%, transparent); color: var(--ck-danger); }
+.pos-fin { display: grid; gap: .75rem; justify-items: center; padding: 1rem; border-radius: var(--ck-r, 14px); background: var(--ck-card); border: 1px solid var(--ck-line); }
+.pos-fin .pos-cambio { width: 100%; }
+.pos-fin__acts { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.pos-quitar { color: var(--ck-danger); margin-right: auto; }
+
+/* Cifras que ruedan */
+.pos-cifras { display: inline-flex; align-items: baseline; gap: .25em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pos-cifras > small { font-size: .7em; font-weight: 650; opacity: .75; }
+.pos-cifras__n { display: inline-flex; }
+.pos-cifra { display: inline-block; height: 1.2em; line-height: 1.2em; overflow: hidden; }
+.pos-cifra__tira { display: flex; flex-direction: column; transition: transform .55s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)); }
+.pos-cifra__tira > span { height: 1.2em; }
+.pos-cifras__s { line-height: 1.2em; }
+
+/* Barra del celular: alterna catálogo y recibo */
+.pos-movil { display: none; }
+@media (max-width: 860px) {
+  .pos-cuerpo { grid-template-columns: minmax(0, 1fr); padding-bottom: 5.5rem; }
+  .pos-rec { display: none; position: static; max-height: none; }
+  .pos-cuerpo.ver-recibo .pos-cat { display: none; } .pos-cuerpo.ver-recibo .pos-rec { display: flex; }
+  .pos-movil { position: fixed; left: .75rem; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; justify-content: center; gap: .5rem;
+    flex-wrap: wrap; min-height: 3.4rem; padding: .5rem 1rem; border: 0; border-radius: 16px; background: var(--ck-acc); color: #fff; font-weight: 750; font-size: 1rem; box-shadow: var(--ck-sh-hover); }
+  .pos-grid { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .55rem; }
+}
+@media (max-width: 420px) { .pos-ocultable { display: none; } .pos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pos-lin__c { grid-template-columns: minmax(0, 1fr) auto; } .pos-lin__tot { grid-column: 1 / -1; } }
+@media (max-width: 300px) { .pos-grid { grid-template-columns: minmax(0, 1fr); } }
+
+@keyframes pos-entra { from { opacity: 0; transform: translateY(-.6rem) scale(.96); } }
+@keyframes pos-pop { from { transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .pos-lin, .pos-card__n { animation: none; } .pos-cifra__tira, .pos-lin__c, .pos-card { transition: none; } }
+
+/* pos-2: menú ⋯, teclado de billetes, pago mixto, ventas apartadas y atajos */
+.pos-caja__abrir { border: 0; padding: 0; background: none; color: inherit; font: inherit; font-weight: 750; text-decoration: underline; cursor: pointer; }
+.pos-mas { position: relative; }
+.pos-mas.is-aviso::after { content: ''; position: absolute; top: .3rem; right: .3rem; width: .55rem; height: .55rem; border-radius: 50%; background: var(--ck-warn); box-shadow: 0 0 0 2px var(--ck-card); }
+.pos-bill { display: grid; gap: .5rem; }
+.pos-bill__t { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); gap: .4rem; }
+.pos-bill__b { min-height: 2.9rem; border: 1px solid var(--ck-line); border-radius: 12px; background: var(--ck-soft); color: var(--ck-text); font-weight: 750; font-variant-numeric: tabular-nums;
+  cursor: pointer; touch-action: manipulation; transition: transform .12s var(--ck-ease); }
+.pos-bill__b:active { transform: scale(.95); }
+.pos-bill__b.is-moneda { border-radius: 999px; font-weight: 650; }
+.pos-bill__b.is-borrar { color: var(--ck-danger); background: var(--ck-card); }
+.pos-mixto { display: grid; gap: .6rem; }
+.pos-mixto__l { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.pos-mixto__f { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(6rem, 1fr) auto; gap: .4rem; align-items: center; }
+.pos-mixto__f > .ck-input:not(.pos-num) { grid-column: 1 / 3; grid-row: 2; }
+.pos-mixto__acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pos-apart { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.pos-apart > li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .7rem .8rem; border: 1px solid var(--ck-line); border-radius: 12px; }
+.pos-apart__t { display: flex; flex-direction: column; flex: 1 1 10rem; min-width: 0; } .pos-apart__t b { overflow-wrap: anywhere; } .pos-apart__t small { color: var(--ck-muted); }
+.pos-apart__m { font-variant-numeric: tabular-nums; }
+.pos-atajos { margin: 0 0 .75rem; display: grid; gap: .45rem; }
+.pos-atajos > div { display: flex; align-items: baseline; gap: .75rem; } .pos-atajos dt { flex: 0 0 8.5rem; } .pos-atajos dd { margin: 0; }
+.pos-atajos kbd { display: inline-block; padding: .15rem .45rem; border: 1px solid var(--ck-line); border-bottom-width: 2px; border-radius: 6px; background: var(--ck-soft); font: 600 .85rem/1.3 inherit; }
+@media (max-width: 420px) { .pos-mixto__f { grid-template-columns: minmax(0, 1fr) auto; } .pos-mixto__f > .pos-num { grid-column: 1; } .pos-mixto__f > .ck-input:not(.pos-num) { grid-column: 1 / -1; grid-row: auto; } .pos-atajos dt { flex-basis: 6.5rem; } }

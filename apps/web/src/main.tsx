@@ -34,6 +34,7 @@ const PaginaValidarRs = lazy(() => import('@/modulos/reporte-salud/validar/Pagin
 /** Verificación pública del QR de los documentos médico-legales (documentos_legales_verificar.php). */
 const PaginaValidarDl = lazy(() => import('@/modulos/medicolegal/validar/PaginaValidarDl'));
 const PaginaValidarFactura = lazy(() => import('@/modulos/ventas/validar/PaginaValidarFactura'));
+const PaginaPos = lazy(() => import('@/modulos/pos/PaginaPos'));
 
 iniciarTema(); // igual que theme-toggle.js del CRM, antes de pintar
 // Tras publicar una versión nueva, una pestaña abierta pide piezas que ya no existen («Failed to fetch dynamically
@@ -71,6 +72,9 @@ createRoot(document.getElementById('root')!).render(
             {/* Documentos para imprimir: fuera del marco del CRM */}
             <Route element={<RequireAuth permiso="puede_ver_pacientes" />}>
               <Route path="/pacientes/carnet" element={<PaginaCarnet />} />
+            </Route>
+            <Route element={<RequireAuth permiso="puede_crear_facturas" />}>
+              <Route path="/pos" element={<Suspense fallback={null}><PaginaPos /></Suspense>} />
             </Route>
             <Route element={<Marco />}>
               {/* Rutas generadas desde src/modulos/registro.ts, cada una con su permiso */}

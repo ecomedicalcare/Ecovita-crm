@@ -67,6 +67,15 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (26-nov-2026)
 
+> **26-nov (3):** **pos-2 hecha** (menú ⋯, pago mixto, teclado de billetes, caja desde el POS, atajos), en el mismo PR #170.
+> Siguiente: **pos-3** (sin conexión), que espera la decisión de Carlos (a) modelo 3.2 o (b) serie B.
+>
+> **26-nov (2):** **pos-1 hecha** (`/pos`, ficha en `docs/modulos/finanzas.md`). Auditoría por agentes: **etapas 0 y 1** en
+> `docs/auditoria/` (inventario de módulos y 30 hallazgos de código; lo más grave: errores de SQL convertidos en listas vacías,
+> redondeo distinto entre módulos, transferencia sin asiento y botones que todavía abren el CRM en Pacientes, Médicos,
+> Historia y Certificados). Todo es de lo ya migrado: **mostrar a Carlos** antes de arreglar. Siguiente: pos-2 y, según
+> Carlos priorice, una ronda de arreglos de las etapas 0–1 o la etapa 2 (paridad; antes, `git pull` del CRM PHP).
+
 > **26-nov:** fin-5c1 (emitir e-CF a la DGII con cola, TrackId, RFCE y timbre) y fin-6a (Certificación e-CF por
 > pasos); imp-1 (ticket 58/80 de factura y cotización con vista previa en Config › Facturación, recibo de cobro y cierre
 > de Caja, rótulos de los modelos de RI de la DGII); auditoría de los 6 fallos de carga aplicada (`docs/auditoria-carga.md`:
@@ -183,7 +192,7 @@ secretos + build. Debe pasar antes de cada commit.
   Certificados, Vademécum), plantillas rápidas con colores y vista previa en documento · #113 Layout libre del collage.
   Ficha completa: `docs/modulos/pacs.md`. PACS **no usó migraciones** (rango 040–049 libre).
 - **Otra cuenta:** Notas de evolución completo (#101–#103), inventario-1 (#107, migración **034**).
-- Migraciones: van por la **034**. `npm run verificar` en verde en `main`.
+- Migraciones: van por la **053** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
@@ -200,12 +209,18 @@ secretos + build. Debe pasar antes de cada commit.
 ### 6.3 Siguiente, en orden (regla: no se avanza de módulo hasta terminar el actual)
 1. ~~reporte-salud-2, empresas-2 y reporte-salud-3~~ — hechos (PR #96).
 2. ~~Notas de evolución~~ y ~~PACS~~ — hechos. La otra cuenta sigue con **Inventario médico** (inventario-2 a 4).
-3. **Siguiente para la cuenta que quede libre:** preguntarle a Carlos el próximo módulo. Orden previsto: Finanzas rehecha
+3. Finanzas en curso (`docs/plan-finanzas.md`) y POS (`docs/plan-pos.md`: pos-1 y pos-2 hechas, sigue **pos-3**), con rondas de
+   arreglos de la auditoría por agentes (`docs/plan-auditoria-agentes.md`) según priorice Carlos.
+4. **Después:** preguntarle a Carlos el próximo módulo. Orden previsto: Finanzas rehecha
    (`docs/plan-modulos-nuevos.md`), Configuraciones (incluye la Papelera de PACS y `listar_modelos_ia`/`guardar_config_ia`),
    y al final Eco IA (con Recepcionista, modo Jarvis y las herramientas de PACS `datos-pacs.php`) y Communication Hub.
 
 ### 6.4 Cómo probar en local
-- PostgreSQL 16 local: `service postgresql start`; base `ecodev` (rol `eco`) con `sql/pg/001…030` aplicadas; usuario
+- **Arranque rápido (probado 26-nov):** `service postgresql start`; crear rol `eco` y base `ecodev`; aplicar
+  `sql/pg/*.sql` en orden con `psql -v ON_ERROR_STOP=1 -f`. Para no pasar por «Seleccionar empresa» con el usuario de
+  prueba: `UPDATE seguridad.usuarios SET creado_por = id` (queda como invitado); o crear la empresa desde `/empresa`.
+  Para vender: secuencias en `finanzas.ncf_secuencias` (B01/B02) e ítems y familias ficticios; abrir caja en `/ventas/caja`.
+- PostgreSQL 16 local: `service postgresql start`; base `ecodev` (rol `eco`) con `sql/pg/001…053` aplicadas; usuario
   `prueba` superadmin; empresas, pacientes, citas y evaluaciones **ficticias**. `apps/api/.env.local` con `PG*`,
   `DB_NAME/DB_USER/DB_PASSWORD` (el captcha del login los pide aunque se use PG), secretos JWT nuevos y `COOKIE_SECURE=false`.
 - **Ojo:** `npm run dev` de la web da error 500 de CSS («Double colon» en `index.css`, ya existía). Para probar: API con
@@ -243,31 +258,39 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Cuenta principal → libre** (rama `claude/exciting-johnson-vr4bsc`, al día con `main`, sin PR abierto). **PACS
-  terminado** (PR #104–#113; ficha `docs/modulos/pacs.md`). Esperando que Carlos diga el próximo módulo.
-  - **Piezas comunes que dejó PACS (para cualquier cuenta):**
-    - `apps/web/src/lib/quill.ts`: registro **único** de Quill 2 con **quill-table-better** (cuadros tipo Word). Todo
-      editor nuevo llama a `registrarQuill()` y usa `...modTablas()`, `ponerHtml()` y `leerHtml()`. Médico-legales ya lo usa.
-    - Editor tipo hoja: `modulos/pacs/editor/EditorPacs.tsx`; vista previa de documentos en un marco:
-      `modulos/pacs/informe/VistaPrevia.tsx` (`obtener()` devuelve el HTML; `nota`, `acciones`); PDF en el navegador con
-      `evaluaciones/pdf/hoja.ts` (`envolver`) + `paginar.ts`, y bytes con `docmed/pdf/bytes.ts` (`htmlABytes`).
-    - Kit: `nombreLegible()` (formato), encabezado de `.ck-fila` con franja y hover con acento (09-listas), `Alternar` con
-      el estilo del CRM, gota líquida en fichas de cabecera (06-ck-animaciones-goo), `a:hover` ya no repinta botones-enlace
-      (10-reset), recarga sola con `vite:preloadError` tras publicar (main.tsx).
-    - Reutilizables de PACS: arrastre con clon/FLIP/destello (`pacs/plantillas/arrastre.ts`), `SegColor` (selector de
-      color con conteo, `pacs/plantillas/Filtros.tsx` + `seg.css`), zona de subida con abanico y caída
-      (`pacs/estudio/ZonaDrop.tsx`), IA con Claude/Gemini y errores traducidos (`api/.../pacs/ia/proveedor.ts`).
-    - **Prefijos de CSS**: `pl-` es del módulo Plantillas (global); PACS usa `px-`, `pxp-`, `pxe`, `pxr`, `pxia`, `pxz`,
-      `pcc-`, `pcl-` y `vp-`. Antes de usar un prefijo nuevo, buscarlo en `apps/web/src`.
-    - `registro.ts` está en **300 líneas**: las rutas de PACS van agrupadas en un bloque.
-    - Ruta pública `/api/publico/pacs` (en `tools/revisar-rutas.mjs`) y página `/validar/pacs` (en `main.tsx`).
-    - El rango de migraciones 040–049 que se reservó para PACS quedó **sin usar**.
-- **Otra cuenta → Notas de evolución** (rama `claude/festive-hopper-80haki`). **Migraciones 033–039.** Ficha y rondas en
-  `docs/modulos/notas_evolucion.md`; flujo clínico según la norma dominicana en `docs/plan-flujo-clinico.md` (F1–F5
-  aprobadas por Carlos). **Notas de evolución completo**: notas-1 (PR #101), notas-2 (PR #102) y notas-3 (PDF carta propio, ZIP, notas en la
-  línea de tiempo de Historia clínica, Impeccable). Siguiente (pedido de Carlos): **Inventario médico**; análisis y plan de mejoras en `docs/modulos/inventario.md`,
-  decisiones I1–I6 **aprobadas** (lotes FEFO, almacenes central + áreas, orden de compra en Inventario,
-  insumos por estudio en Inventario, sin stock negativo). **inventario-1 hecho** (servidor con migración 034, pantalla `/inventario`, PDF, CSV y Excel; ficha `docs/modulos/inventario.md` §5b). **inventario-2 hecho** (migración 035: almacenes, lotes FEFO con disparador, transferencias TRF-, conteo por almacén; ficha §5c). Siguiente: **inventario-3** (órdenes de compra y proveedores) y luego **inventario-4** (Agenda). Luego Configuraciones y Finanzas.
+- **Esta cuenta → pos-1 y pos-2 terminadas, PR abierto** (rama `claude/relaxed-keller-yc5vcs`).
+  - **PR #170** (pos-1, pos-2 y auditoría etapas 0 y 1): `npm run verificar` en verde en local; esperando el CI «revisar» y que
+    **Carlos diga «fusiónalo»** en el chat (fusionar publica en el servidor: se pide su visto bueno explícito cada vez).
+  - Sin migraciones nuevas (siguen hasta la **053**).
+  - **Preguntas abiertas a Carlos:**
+    1. pos-2 hecha (Carlos: «Has pos 2»). ¿Sigue **pos-3** (sin conexión; necesita la respuesta del punto 2) o una
+       **ronda de arreglos** de la auditoría (etapas 0–1)?
+    2. `docs/plan-pos.md` §5: camino sin conexión (a) modelo 3.2 o (b) serie B; bloque por equipo (propuesta 200);
+       quién da descuentos y cambia precios (propuesta: permisos de Ventas). Sin respuesta se siguen las propuestas.
+    3. Hallazgos de `docs/auditoria/` (son de lo ya migrado: se le muestran antes de arreglar). Lo más grave: errores de
+       SQL convertidos en listas vacías (etapa 1 #1/#9/#24), redondeo distinto entre módulos (#2), transferencia sin
+       asiento (#3), sesión que se cierra con un corte de red (#4) y botones que abren el CRM en Pacientes, Médicos,
+       Historia y Certificados (etapa 0 H1–H5). También H17: permisos finos de Caja/NCF del PHP.
+  - **Agentes:** `.claude/agents/auditor-*` funcionan como subagentes (Agent con `subagent_type`). Solo leen; devuelven el
+    informe y la sesión principal lo guarda en `docs/auditoria/etapa-N-*.md`. Antes de la etapa 2 (paridad): `git pull` en
+    carcopilator y `tools/extraer-*.mjs` (la copia local era del 10-nov).
+  - **Skills:** los plugins de `ecovita-skills` no se cargaron como plugins en la sesión de claude.ai/code; se leyeron del
+    repo (`plugins/*/skills/*/SKILL.md`). Impeccable sin lanzador: se revisa contra el kit y `guia-diseno-modulos.md`.
+
+### Piezas comunes (referencia para cualquier cuenta)
+- **POS (pos-1):** `modulos/pos/Cifras.tsx` (importe que rueda cifra a cifra; candidato al kit), `useVenta.ts` (líneas +
+  `calcularTotales` de shared), `Recibo.tsx` (FLIP con `useFlip`, deslizar para quitar). Una página **fuera del marco**
+  debe llamar `telonAbrir('<selector del título>')` o el telón de marca la tapa al entrar directo. Prefijo CSS: `pos-`.
+- `apps/web/src/lib/quill.ts`: registro **único** de Quill 2 con **quill-table-better**. Todo editor nuevo llama a
+  `registrarQuill()` y usa `...modTablas()`, `ponerHtml()` y `leerHtml()`.
+- Editor tipo hoja `modulos/pacs/editor/EditorPacs.tsx`; vista previa `modulos/pacs/informe/VistaPrevia.tsx`; PDF en el
+  navegador con `evaluaciones/pdf/hoja.ts` (`envolver`) + `paginar.ts`, y bytes con `docmed/pdf/bytes.ts` (`htmlABytes`).
+- Reutilizables de PACS: arrastre con clon/FLIP (`pacs/plantillas/arrastre.ts`), `SegColor`, zona de subida
+  (`pacs/estudio/ZonaDrop.tsx`), IA con Claude/Gemini (`api/.../pacs/ia/proveedor.ts`).
+- **Prefijos de CSS** ocupados: `pl-` (Plantillas), PACS `px-`, `pxp-`, `pxe`, `pxr`, `pxia`, `pxz`, `pcc-`, `pcl-`, `vp-`;
+  POS `pos-`. Antes de usar uno nuevo, buscarlo en `apps/web/src`.
+- `registro.ts` está en **300 líneas**: una pantalla aparte (como `/pos`) va en `main.tsx`; si hay que registrar otra en
+  `registro.ts`, primero dividirlo por área (auditoría etapa 1 #16).
 
 ## 7. ¿Graphify?
 [Graphify](https://github.com/safishamsi/graphify) arma un grafo del código para que la IA lo consulte antes de buscar.

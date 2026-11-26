@@ -432,3 +432,32 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
       - cada línea con cantidad × precio, ITBIS y valor;
       - «Subtotal Gravado», «Exento», «Total ITBIS» y «Total»;
       - QR, «Código de Seguridad» y «Fecha de Firma Digital».
+
+### pos-1 · Punto de venta en línea — hecha (26-nov-2026)
+- `/pos` (fuera del marco, permiso «Facturar»), solo claro; enlace «POS» en Ventas. Plan: `docs/plan-pos.md`.
+- API: `pos_catalogo` (ítems activos con familia y foto) y `pos_vender` en `/api/ventas` (`modulos/ventas/pos.ts`): guarda la
+  factura, la emite con su NCF y registra los pagos en el turno de caja. Si la caja es obligatoria y no hay turno, se niega
+  **antes** de emitir (no quedan facturas emitidas sin cobrar). Mismo cálculo, asiento y e-CF que Ventas.
+- Pantalla (`web/modulos/pos/`): catálogo con buscador, familias en `PestanasGoo` y tarjetas (tocar suma; mantener pulsado,
+  clic derecho o Mayús+Intro abre cantidad y precio); recibo en vivo con entrada de resorte, FLIP, deslizar para quitar con
+  «Deshacer» y cifras que ruedan (`Cifras.tsx`); cliente (búsqueda, padrón, consumidor final), contado/crédito, comprobante y
+  nota; cobro con efectivo (exacto o billetes sugeridos y cambio), tarjeta, transferencia u otro; sello «EMITIDA · NCF» y
+  ticket térmico automático (imp-1); «Reimprimir», «Ver factura», «Nueva venta». En el celular, barra para alternar catálogo
+  y recibo. Probado con datos ficticios en 1280/1024/375/280 px (sin desbordes) y la venta completa en la base.
+- Corrección propia: una página fuera del marco debe llamar `telonAbrir` (si no, el telón de marca la tapa al entrar directo).
+- Decisiones de Carlos en `plan-pos.md` §5 (sin respuesta: se siguen las propuestas).
+
+### pos-2 · POS completo en línea — hecha (26-nov-2026)
+- Menú ⋯ (`pos/menu/useMenuPos.tsx` + `Modales.tsx`): descuento % a toda la venta (cada línea, antes del ITBIS; permiso
+  «Facturar», como propuso el plan), guardar como **cotización** (sale su ticket) o **pre-factura** (borrador en Ventas),
+  **apartar** y retomar ventas (solo en memoria: no quedan datos del cliente en el equipo; un punto ámbar en ⋯ avisa que hay
+  apartadas), limpiar, **abrir caja** (fondo y notas) o **cerrar caja** (el mismo arqueo de Ventas › Caja), cambiar de
+  cajero (cierra la sesión y vuelve al POS al entrar) y la lista de atajos.
+- Cobro: «Un método» o **pago mixto** (hasta 4 partes, «Completar» pone el resto; cada parte es su recibo en la caja);
+  en efectivo, **teclado de billetes y monedas** dominicanos que suman, montos sugeridos, «Exacto» y el cambio.
+  Método en cuadrícula de botones (4 opciones: con `Alternar` se cortaba en el celular).
+- Atajos: F2 o / buscar, F4 cobrar, F6 descuento, F7 apartar, F8 nueva venta, Mayús+Intro en una tarjeta.
+- Probado con datos ficticios: descuento 10 % (2,100 → 1,890), cobro mixto efectivo + tarjeta (2 recibos), apartar y
+  retomar, cotización COT-; 1280 y 360 px sin desbordes.
+- Sigue **pos-3** (PWA, base local, registro de equipos y bloques de numeración): necesita la decisión de Carlos sobre el
+  camino sin conexión (a) modelo 3.2 o (b) serie B.
