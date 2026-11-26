@@ -67,6 +67,21 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (26-nov-2026)
 
+> **26-nov (8):** fusionados los ajustes de Carlos (#176: tarjeta del POS y vista previa de factura). Después:
+> - **H7** (aprobado): el cierre de la Agenda cuenta solo lo cobrado; lo completado sin cobrar sale aparte como «Por cobrar».
+> - **flu-1 cerrada** (migraciones **057–059**):
+>   - H8: anular un cobro de un turno cerrado va como devolución en el turno abierto;
+>   - H9a: lo vendido sin conexión entra al turno de la hora de la venta;
+>   - H11: asiento único por factura y cobro;
+>   - H12: alerta de citas cobradas sin asiento;
+>   - H4: «Por revisar» en la Agenda, con «Completar facturas».
+> - **pos-5 hecha:** la prueba de corte completa salió bien. De ella salieron tres arreglos:
+>   - aviso de PIN que falta;
+>   - «Volvió la conexión · Entrar para subir»;
+>   - el inicio de sesión vuelve a la página de origen.
+>
+> Siguiente: lo que decida Carlos. La revisión responsive de todos los módulos queda para el final.
+>
 > **26-nov (7):** #174 (flu-1) fusionado y **pos-4 hecha** (migración **056**):
 > - aviso de los equipos en la campanita;
 > - Ventas › Equipos sin conexión, con lo subido en vivo, «Por revisar» y «Revocar».
@@ -288,7 +303,15 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): pos-4 fusionado (#175); ajustes pedidos por Carlos el 26-nov en su PR (tarjeta del POS: sombra y ícono; vista previa de factura que no aparecía al cambiar Hoja/Ticket). Siguiente: pos-5 y los pendientes de flu-1.
+- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): pos-4 fusionado (#175); los ajustes de Carlos fusionados (#176); H7, los pendientes de flu-1 y pos-5 en su PR. Siguiente: lo que diga Carlos (la próxima ronda flu-N del plan de auditoría de flujos, o seguir con la migración).
+  - **Hecho el 26-nov (2.ª parte):**
+    - H7 aprobado por Carlos;
+    - los pendientes de flu-1: H4, H8, H9a, H11 y H12;
+    - pos-5 (prueba de corte).
+
+    Ver `docs/modulos/finanzas.md` y `docs/auditoria/flujo-1-dinero.md`. Migraciones nuevas: **057, 058 y 059**.
+  - **Visto en la Agenda a 300 px:** ya se salía unos 12 px de ancho antes de estos cambios. Entra en la revisión
+    responsive del final.
   - **Para el final (Carlos, 26-nov):** revisar el responsive de **todos** los módulos con el menú lateral abierto (la tabla
     de Configuraciones › Finanzas › Comprobantes se corta con el sidebar sin colapsar; puede pasar en otros). Con
     `tools/qa-responsive.cjs` en 240–1440 px y con el sidebar abierto y colapsado.

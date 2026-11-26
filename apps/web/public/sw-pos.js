@@ -5,7 +5,7 @@
  * - Nunca guarda /api/ ni nada de otro sitio: los datos del POS viven cifrados en IndexedDB, no aquí.
  * Al publicar una versión nueva cambia CACHE y la copia vieja se borra.
  */
-const CACHE = 'ecognia-pos-v1';
+const CACHE = 'ecognia-pos-v2';
 // La copia se guarda sin cabecera Origin y los módulos la piden con ella: sin ignoreVary no coincidirían (Vary: Origin)
 const BUSCAR = { ignoreVary: true };
 
