@@ -36,8 +36,9 @@ export async function venderSinConexion(uuid: string, venta: Venta, cajero: { id
 /** El documento para el ticket térmico, armado en el equipo (sin servidor). */
 export function pdfSinConexion(v: VentaOffline, ajustes: CachePos['ajustes']): PdfVenta {
   const { lineas, totales } = calcularTotales(v.venta.lineas), c = v.venta.cliente, pagado = v.venta.pagos.reduce((a, p) => a + p.monto, 0);
+  // H9b: la fecha es el día en Santo Domingo, no en UTC
   const doc: DocVenta = { id: 0, tipo: 'factura', estado: pagado >= totales.total ? 'pagada' : 'emitida', numero: v.numero, ncf: v.ncf, cliente_nombre: c.nombre, cliente_rnc: c.rnc,
-    fecha: v.creado.slice(0, 10), vence: null, total: totales.total, pagado, saldo: Math.max(0, totales.total - pagado), moneda: 'DOP', items: lineas.length,
+    fecha: new Date(v.creado).toLocaleDateString('en-CA', { timeZone: 'America/Santo_Domingo' }), vence: null, total: totales.total, pagado, saldo: Math.max(0, totales.total - pagado), moneda: 'DOP', items: lineas.length,
     contacto_id: null, paciente_id: null, cliente_correo: c.correo, cliente_telefono: c.telefono, ncf_tipo_id: null, ncf_tipo: '', notas: v.venta.notas, lineas, totales,
     cobros: v.venta.pagos.map((p, i) => ({ id: i + 1, numero: `${v.numero}-P${i + 1}`, fecha: v.creado, monto: p.monto, metodo: p.metodo as MetodoCobro, referencia: p.referencia, por: v.cajero.nombre, anulado: false })),
     envios: [], token: '', emitida_en: v.creado, por: v.cajero.nombre, motivo_anulacion: '', documento_origen: '' };

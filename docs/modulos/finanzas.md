@@ -502,3 +502,25 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
   - Con http, `crypto.randomUUID` no existía.
 - **Falta (pos-4):** el aviso en el CRM y la sección «Equipos sin conexión» de Finanzas con lo que se sube en tiempo real
   y la revocación desde ahí. pos-5: la prueba de corte completa.
+
+### flu-1 · POS ↔ Agenda y el dinero de la cita — hecha (26-nov-2026)
+- **POS → Agenda** (`ventas/posCita.ts`, decisiones D1–D4 de Carlos). Con servicios en el recibo, la venta crea la cita
+  completada y pagada:
+  - con la hora exacta, el médico elegido (obligatorio si hay médicos) y los servicios como estudios;
+  - un consumidor final también tiene su cita, y la nota dice que se puede convertir en paciente;
+  - si el paciente (o el contacto enlazado a un paciente) tiene una cita pendiente hoy, el POS ofrece **cobrar esa**;
+  - el asiento es uno solo, el de Ventas (`origen='pos'`), y el inventario se consume por la cita;
+  - **anular** la factura deja la cita pendiente y sin cobrar, y devuelve el inventario.
+  - Vale también para lo vendido sin conexión, al subirlo.
+- **Migración 055:** una cita tiene como máximo una factura vigente (índice único; si hay duplicados en la copia, no falla:
+  avisa).
+- **Arreglos de la auditoría** (`docs/auditoria/flujo-1-dinero.md`):
+  - el cobro facturado cuenta solo en el cierre de Ventas (D2);
+  - anular va en un solo sentido: la Agenda pide anular en Ventas, y anular en Ventas también anula en la Agenda;
+  - volver a cobrar una cita cobra el saldo de su factura;
+  - corregir el método en la Agenda corrige el cobro de Ventas;
+  - el descuento de la cita se reparte en montos exactos;
+  - `cita_id` no se acepta desde fuera;
+  - lo vendido sin conexión lleva la fecha en Santo Domingo y la hora real del cobro;
+  - en el POS: UUID obligatorio, pagos = total y el UUID de un documento borrado se libera.
+- **Cuadre:** `tools/cuadre.sql` (24 consultas, todas deben dar 0 filas).

@@ -4,8 +4,8 @@ import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { err, exigir, hoyRd, log, pagada, puede, type Quien } from './comun';
 import { avisarEstado } from './avisos/disparos';
-import { cancelarAsientoDeCita, destino, postearAsiento, type Posteo } from './contab';
-import { facturarCita, puedeFacturarCita } from '../ventas/desdeCita';
+import { cancelarAsientoDeCita, destino, postearAsiento, type Posteo, quitarCobroCita } from './contab';
+import { facturarCita, puedeFacturarCita, metodoDe } from '../ventas/desdeCita';
 import { cfgBool } from '../acceso/config';
 
 /**
@@ -101,10 +101,11 @@ export async function anularCobro(q: Quien, i: In, p: Peticion) {
     const cita = await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE', { id }, cl);
     if (!cita) throw err('Cita no encontrada.', 404, 'no_encontrado');
     if (!pagada(cita)) throw err('Esta cita no tiene un cobro que anular.', 409, 'sin_cobro');
-    await cancelarAsientoDeCita(cl, cita, `cobro anulado: ${motivo}`, q.uid);
-    await ej(`UPDATE agenda.citas SET metodo_pago_id = NULL, cuenta_destino_tipo = NULL, caja_destino_id = NULL, banco_destino_id = NULL, asiento_id = NULL,
-        pagado_at = NULL, pagado_por = NULL, monto_pagado = NULL, fecha_actualizacion = now() WHERE id = :id`, { id }, cl);
-    await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, comentario, fecha_cambio) VALUES (:c, :u, 'anular_cobro', :t, now())`, { c: id, u: q.uid, t: motivo }, cl);
+    // flu-1 / H2: con factura vigente se anula en Ventas (que anula también aquí): así la factura nunca queda «pagada» sin cobro
+    const fac = await uno<{ numero: string }>(`SELECT coalesce(numero, 'borrador') AS numero FROM ventas.documentos WHERE cita_id = :id AND tipo = 'factura' AND estado <> 'anulada'
+      AND deleted_at IS NULL`, { id }, cl);
+    if (fac) throw err(`Esta cita tiene la factura ${fac.numero}: anula su cobro en Ventas y se anula también aquí.`, 409, 'con_factura');
+    await quitarCobroCita(cl, cita, `cobro anulado: ${motivo}`, q.uid);
     return cita;
   });
   const monto = Number(c.monto_pagado ?? c.costo_final ?? 0);
@@ -155,6 +156,9 @@ export async function corregirCobro(q: Quien, i: In, p: Peticion) {
       if (res.generado && aAntes) await ej(`UPDATE contabilidad.asientos SET descripcion = coalesce(descripcion, '') || :n WHERE id = :a`,
         { n: ` [CORREGIDO por ${res.numero ?? `#${String(res.asiento_id)}`}]`, a: aAntes.id }, cl);
     }
+    // flu-1 / H18: el cobro de su factura en Ventas lleva el mismo método (si no, el turno de Ventas no cuadra)
+    if (cambiaMetodo) await ej(`UPDATE ventas.cobros x SET metodo = :met FROM ventas.documentos d WHERE x.documento_id = d.id AND d.cita_id = :id AND d.tipo = 'factura'
+      AND d.estado <> 'anulada' AND d.deleted_at IS NULL AND x.anulado_en IS NULL`, { met: metodoDe(v.nombre), id }, cl);
     await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, comentario, fecha_cambio) VALUES (:c, :u, 'corregir_cobro', :t, now())`,
       { c: id, u: q.uid, t: `${v.nombre} · ${v.tipo} · ${pagadoN ?? 'misma fecha'} — ${motivo}` }, cl);
     return { sin: false as const, rehacer, res, aAntes, pagadoN };

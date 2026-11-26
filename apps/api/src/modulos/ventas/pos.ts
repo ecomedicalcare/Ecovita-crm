@@ -1,4 +1,4 @@
-import { METODOS_COBRO, redondear2 } from '@ecovita/shared';
+import { METODOS_COBRO, calcularTotales, redondear2 } from '@ecovita/shared';
 import { ej, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
@@ -6,7 +6,7 @@ import { sesionAbierta } from './caja';
 import { imagenPara } from '../items/comun';
 import { cobrarVenta } from './cobros';
 import { emitirVenta } from './emitir';
-import { guardarVenta } from './guardar';
+import { guardarVenta, lineasDe } from './guardar';
 import { citaDeVentaPos } from './posCita';
 import { err, exigir, s, type Quien } from './comun';
 
@@ -51,6 +51,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function borradorDe(uuid: string, crear: () => Promise<{ id: number }>, equipo?: number): Promise<{ id: number } | { repetida: true }> {
   const ya = await uno<{ id: number }>(`SELECT id::int AS id FROM ventas.documentos WHERE uuid_origen = :u AND estado = 'borrador' AND deleted_at IS NULL`, { u: uuid });
   if (ya) return ya;
+  // H13: un documento borrado no se queda con el UUID (si no, el reintento quedaría bloqueado para siempre)
+  await ej(`UPDATE ventas.documentos SET uuid_origen = NULL WHERE uuid_origen = :u AND deleted_at IS NOT NULL`, { u: uuid });
   const g = await crear();
   const ok = await ej(`UPDATE ventas.documentos SET uuid_origen = :u, pos_equipo_id = coalesce(:e, pos_equipo_id) WHERE id = :id`, { u: uuid, e: equipo ?? null, id: g.id }).then(() => true, () => false);
   if (ok) return g;
@@ -63,7 +65,8 @@ async function yaVendida(uuid: string) {
     FROM ventas.documentos WHERE uuid_origen = :u AND deleted_at IS NULL`, { u: uuid });
   if (!d || d.estado === 'borrador') return null;
   const recibos = (await sel<{ n: string }>(`SELECT numero AS n FROM ventas.cobros WHERE documento_id = :id AND anulado_en IS NULL ORDER BY id`, { id: d.id })).map((x) => x.n);
-  return { id: d.id, numero: d.numero, ncf: d.ncf, mensaje: `Esta venta ya estaba registrada (factura ${d.numero}).`, recibos, aviso: '' };
+  const debe = d.estado === 'pagada' || d.estado === 'anulada' ? '' : `La factura ${d.numero} quedó con saldo pendiente: cóbralo desde Ventas.`; // H10
+  return { id: d.id, numero: d.numero, ncf: d.ncf, mensaje: `Esta venta ya estaba registrada (factura ${d.numero}).`, recibos, aviso: debe };
 }
 
 export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticion) {
@@ -73,11 +76,18 @@ export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticio
   // Antes de emitir: si la caja es obligatoria y no hay turno, no se deja una factura emitida sin cobrar
   if (!credito && !(await sesionAbierta(q.uid)) && (await cfgBool('caja_obligatoria', false))) throw err('Abre tu turno de caja antes de cobrar.', 409, 'sin_caja');
   // pos-3 / plan de flujos P4: cada venta lleva su UUID; si ya llegó (doble toque, reintento por red), se devuelve la misma
-  const uuid = UUID.test(s(i.uuid)) ? s(i.uuid).toLowerCase() : null;
-  if (uuid) { const ya = await yaVendida(uuid); if (ya) return ya; }
+  // H14: el UUID es obligatorio (sin él un doble envío crearía dos facturas)
+  if (!UUID.test(s(i.uuid))) throw err('La venta no trae su identificador: recarga el punto de venta.');
+  const uuid = s(i.uuid).toLowerCase();
+  { const ya = await yaVendida(uuid); if (ya) return ya; }
+  // H10: de contado, los pagos tienen que sumar el total exacto (si no, la factura quedaría con saldo sin que nadie lo note)
+  if (!credito) {
+    const total = calcularTotales(lineasDe(i.lineas)).totales.total, suma = r2(pagos.reduce((a, x) => a + x.monto, 0));
+    if (suma !== total) throw err(`Los pagos suman ${suma.toFixed(2)} y el total es ${total.toFixed(2)}.`);
+  }
   const nuevo = () => guardarVenta(q, { tipo: 'factura', cliente: i.cliente, fecha: i.fecha, vence: '', ncf_tipo_id: i.ncf_tipo_id || null, moneda: 'DOP', notas: s(i.notas), lineas: i.lineas }, p);
-  const g = uuid ? await borradorDe(uuid, nuevo) : await nuevo();
-  if ('repetida' in g) { const ya = await yaVendida(uuid!); if (ya) return ya; throw err('Esta venta se está registrando: espera un momento.', 409, 'en_curso'); }
+  const g = await borradorDe(uuid, nuevo);
+  if ('repetida' in g) { const ya = await yaVendida(uuid); if (ya) return ya; throw err('Esta venta se está registrando: espera un momento.', 409, 'en_curso'); }
   const e = await emitirVenta(q, g.id, p);
   const recibos: string[] = [];
   try {

@@ -52,7 +52,9 @@ export async function subirVenta(q: Quien, i: Record<string, unknown>, p: Petici
   const caj = (v.cajero ?? {}) as Record<string, unknown>;
   const u = await uno<{ id: number; rol: string; nombre: string }>(`SELECT id::int AS id, rol, coalesce(nombre, usuario) AS nombre FROM seguridad.usuarios WHERE id = :id AND activo AND deleted_at IS NULL`, { id: Number(caj.id) || 0 });
   if (!u || !tienePermiso(await permisosDe(u), u.rol, 'puede_crear_facturas')) throw err('El cajero de esta venta ya no existe o no puede facturar: revísala con un administrador.', 409, 'cajero');
-  const creado = s(v.creado), fecha = /^\d{4}-\d{2}-\d{2}/.test(creado) ? creado.slice(0, 10) : '';
+  // flu-1 / H9b: la fecha es la del día en Santo Domingo (no la del ISO en UTC: una venta de las 21:00 no pasa al día siguiente)
+  const creado = s(v.creado), cuando = Number.isNaN(Date.parse(creado)) ? null : new Date(creado);
+  const fecha = cuando ? cuando.toLocaleDateString('en-CA', { timeZone: 'America/Santo_Domingo' }) : '';
   const credito = s(venta.condicion) === 'credito', pagos = credito ? [] : pagosDe(venta.pagos);
   // Todo a nombre del cajero; los permisos ya se revisaron con la sesión que sube
   const qc: Quien = { uid: u.id, claims: q.claims };
@@ -61,7 +63,7 @@ export async function subirVenta(q: Quien, i: Record<string, unknown>, p: Petici
   const em = await emitirVenta(qc, g.id, p, { numero: s(v.numero), ncf, emitidaEn: creado || new Date().toISOString() });
   const avisos: string[] = [];
   for (const pg of pagos) {
-    try { await cobrarVenta(qc, { id: g.id, monto: pg.monto, metodo: pg.metodo, referencia: pg.referencia }, p, { sinConexion: true }); }
+    try { await cobrarVenta(qc, { id: g.id, monto: pg.monto, metodo: pg.metodo, referencia: pg.referencia }, p, { sinConexion: true, fecha: cuando?.toISOString() ?? null }); }
     catch (x) { avisos.push((x as Error).message); }
   }
   const cita = await citaDeVentaPos(qc, g.id, venta, creado || null, p); // flu-1: también lo vendido sin conexión queda en la Agenda

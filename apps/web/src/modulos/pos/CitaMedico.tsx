@@ -8,16 +8,16 @@ import { api } from '@/lib/api';
  */
 export interface CitaHoy { id: number; hora: string; estudio: string; medico_id: number | null; medico: string; costo: number }
 
-export function CitaMedico({ medicos, medicoId, citaId, pacienteId, enLinea, falta, onCambiar }: {
-  medicos: { id: number; nombre: string }[]; medicoId: number; citaId: number; pacienteId: number | null; enLinea: boolean; falta: boolean;
+export function CitaMedico({ medicos, medicoId, citaId, cliente, enLinea, falta, onCambiar }: {
+  medicos: { id: number; nombre: string }[]; medicoId: number; citaId: number; cliente: { tipo: string; id: number | null }; enLinea: boolean; falta: boolean;
   onCambiar: (c: { medico_id?: number; cita_id?: number }) => void;
 }) {
   const [hoy, setHoy] = useState<CitaHoy[]>([]);
   useEffect(() => {
     setHoy([]);
-    if (!pacienteId || !enLinea) return;
-    void api<CitaHoy[]>(`/api/ventas/pos_citas_hoy?paciente=${pacienteId}`, { cache: 'no-store' }).then(setHoy).catch(() => setHoy([]));
-  }, [pacienteId, enLinea]);
+    if (!cliente.id || !['paciente', 'contacto'].includes(cliente.tipo) || !enLinea) return;
+    void api<CitaHoy[]>(`/api/ventas/pos_citas_hoy?tipo=${cliente.tipo}&id=${cliente.id}`, { cache: 'no-store' }).then(setHoy).catch(() => setHoy([]));
+  }, [cliente.tipo, cliente.id, enLinea]);
   if (!medicos.length && !hoy.length) return null;
   return (
     <div className="pos-citamed">

@@ -1,6 +1,6 @@
 import { redondear2 } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
-import { err, esFecha, exigir, hoyRd, puede, sumarDias, type Quien } from './comun';
+import { SOLO_EN_VENTAS, err, esFecha, exigir, hoyRd, puede, sumarDias, type Quien } from './comun';
 import { papel } from './impresos';
 import { autoCierre, totalAnterior } from './cierreAuto';
 
@@ -47,8 +47,8 @@ export async function cierre(q: Quien, g: URLSearchParams) {
     FROM agenda.citas c LEFT JOIN contabilidad.tipos_pago tp ON tp.id = c.metodo_pago_id
     LEFT JOIN contabilidad.bancos bk ON c.cuenta_destino_tipo = 'banco' AND bk.id = c.banco_destino_id
     WHERE c.deleted_at IS NULL AND c.estado <> 'cancelada' AND (c.pagado_at IS NOT NULL OR c.estado = 'completada')
-      -- flu-1 / D2 (Carlos): lo cobrado con factura vigente se cuenta SOLO en el cierre de Ventas (un dinero, una caja)
-      AND NOT EXISTS (SELECT 1 FROM ventas.documentos vd WHERE vd.cita_id = c.id AND vd.tipo = 'factura' AND vd.estado <> 'anulada' AND vd.deleted_at IS NULL)
+      -- flu-1 / D2 (Carlos): lo cobrado con factura vigente cuyo cobro está en un turno de Ventas se cuenta SOLO allá
+      ${SOLO_EN_VENTAS}
       AND coalesce(c.pagado_at, c.fecha) >= :d::date AND coalesce(c.pagado_at, c.fecha) < (:h::date + 1)
       ${metodo > 0 ? 'AND c.metodo_pago_id = :m' : metodo === -1 ? 'AND c.metodo_pago_id IS NULL' : ''} ${medico > 0 ? 'AND (c.medico_id = :med OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :med AND x.deleted_at IS NULL))' : ''}
     ORDER BY ff, c.id`, { d: desde, h: hasta, m: metodo, med: medico });

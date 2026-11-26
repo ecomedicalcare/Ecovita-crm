@@ -58,7 +58,7 @@
 | Ronda | Flujo | Módulos |
 |---|---|---|
 | flu-0 | Agente `auditor-flujos`, consultas de cuadre (`tools/cuadre.sql`) y base ficticia de prueba | — |
-| flu-1 | **Dinero de la cita y del POS:** agendar → cobrar (Agenda) → factura → caja → asiento; POS → factura → cita → caja → asiento; P1–P5 | Agenda, Ventas, POS, Caja, Contabilidad |
+| flu-1 (**hecha 26-nov**, `docs/auditoria/flujo-1-dinero.md`) | **Dinero de la cita y del POS:** agendar → cobrar (Agenda) → factura → caja → asiento; POS → factura → cita → caja → asiento; P1–P5 | Agenda, Ventas, POS, Caja, Contabilidad |
 | flu-2 | **Anulaciones y reversos:** anular cobro, factura, cita cobrada y venta del POS; reabrir caja; nota de crédito y 608 | Ventas, Agenda, Caja, e-CF |
 | flu-3 | **Inventario:** consumo por cita, por POS, salida y devolución; lotes FEFO; órdenes de compra → recepción | Inventario, Agenda, POS, Compras |
 | flu-4 | **Lo que sale:** compras, gastos, Gasto Express, pagos, transferencias y conciliación → asientos | Compras, Tesorería, Contabilidad |

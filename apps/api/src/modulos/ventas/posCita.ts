@@ -16,14 +16,14 @@ type Linea = { item_id?: unknown; descripcion?: unknown; cantidad?: unknown; pre
 
 export async function citaDeVentaPos(q: Quien, docId: number, venta: Record<string, unknown>, cuando: string | null, p: Peticion): Promise<{ cita: number | null; aviso: string }> {
   const d = await uno<{ numero: string; total: number; paciente_id: number | null; cliente: string; rnc: string; correo: string; tel: string }>(`SELECT coalesce(numero, '') AS numero,
-      total::float AS total, paciente_id::int AS paciente_id, cliente_nombre AS cliente, coalesce(cliente_rnc, '') AS rnc, coalesce(cliente_correo, '') AS correo,
+      total::float AS total, coalesce(paciente_id, (SELECT k.paciente_id FROM finanzas.contactos k WHERE k.id = contacto_id))::int AS paciente_id, cliente_nombre AS cliente, coalesce(cliente_rnc, '') AS rnc, coalesce(cliente_correo, '') AS correo,
       coalesce(cliente_telefono, '') AS tel FROM ventas.documentos WHERE id = :id`, { id: docId });
   if (!d) return { cita: null, aviso: '' };
   const medico = Number(venta.medico_id) || null, elegida = Number(venta.cita_id) || 0, en = cuando || new Date().toISOString();
   const r = await tx(async (t) => {
     let cid = 0;
     if (elegida) {
-      cid = (await uno<{ id: number }>(`UPDATE agenda.citas SET estado = 'completada', pagado_at = :en::timestamptz, pagado_por = :u, monto_pagado = :total,
+      cid = (await uno<{ id: number }>(`UPDATE agenda.citas SET estado = 'completada', pagado_at = :en::timestamptz, pagado_por = :u, monto_pagado = coalesce(costo_final, :total),
           medico_id = coalesce(:med, medico_id), fecha_actualizacion = now() WHERE id = :id AND deleted_at IS NULL AND pagado_at IS NULL
           AND estado NOT IN ('cancelada', 'no_show') RETURNING id::int AS id`, { en, u: q.uid, total: d.total, med: medico, id: elegida }, t))?.id ?? 0;
       if (!cid) return { cid: 0, aviso: 'La cita elegida ya estaba cobrada o cancelada: la factura quedó sin cita.' };
@@ -43,7 +43,7 @@ export async function citaDeVentaPos(q: Quien, docId: number, venta: Record<stri
           cedula_pasaporte, medico_id, paciente_id, fecha, estado, origen, pagado_at, pagado_por, monto_pagado, notas, fecha_registro, hora_llegada)
         VALUES (:nombre, :pn, :pa, :est, :item, :bruto, :total, :mail, :tel, :ced, :med, :pid, :en::timestamptz, 'completada', 'pos', :en::timestamptz, :u, :total, :notas, now(), :en::timestamptz)
         RETURNING id::int AS id`, { nombre: pac ? `${pac.n} ${pac.a}`.trim() : d.cliente || 'Consumidor final', pn: pac?.n ?? (d.cliente || 'Consumidor final'), pa: pac?.a ?? '',
-        est: resumen, item: Number(servicios[0]!.item_id) || null, bruto: servicios.reduce((a, l) => a + total(l), 0), total: d.total, mail: pac?.mail || d.correo || null,
+        est: resumen, item: Number(servicios[0]!.item_id) || null, bruto: servicios.reduce((a, l) => a + total(l), 0), total: servicios.reduce((a, l) => a + total(l), 0), mail: pac?.mail || d.correo || null,
         tel: pac?.tel || d.tel || null, ced: pac?.ced || d.rnc || null, med: medico, pid: d.paciente_id, en, u: q.uid,
         notas: `Venta del POS ${d.numero}${final ? ' · consumidor final: se puede convertir en paciente desde esta cita' : ''}` }, t))!.id;
       for (const [o, l] of servicios.entries())
@@ -72,8 +72,10 @@ export async function reabrirCitaPos(q: Quien, docId: number, p: Peticion) {
 }
 
 /** Citas de hoy del paciente que todavía no se cobraron: el POS ofrece cobrar una de ellas en vez de crear otra. */
-export async function citasHoyPaciente(q: Quien, pid: number) {
+export async function citasHoyPaciente(q: Quien, tipo: string, id: number) {
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para facturar.');
+  // Un cliente de Contactos enlazado a un paciente es ese paciente (así lo devuelve la búsqueda después de su primera factura)
+  const pid = tipo === 'contacto' ? (await uno<{ p: number | null }>('SELECT paciente_id::int AS p FROM finanzas.contactos WHERE id = :id AND deleted_at IS NULL', { id }))?.p ?? 0 : id;
   if (!pid) return [];
   return sel<{ id: number; hora: string; estudio: string; medico_id: number | null; medico: string; costo: number }>(`SELECT c.id::int AS id,
       to_char(c.fecha AT TIME ZONE 'America/Santo_Domingo', 'HH12:MI a.m.') AS hora, coalesce(c.estudio, '') AS estudio, c.medico_id::int AS medico_id,

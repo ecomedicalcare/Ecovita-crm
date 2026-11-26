@@ -135,7 +135,7 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
             onMantener={(it) => !hecha && setEdita({ item: it, k: v.lineas.find((l) => l.item.id === it.id)?.k })} />}
         <Recibo lineas={v.lineas} totales={v.totales} totalDe={v.totalDe} pie={pie}
           cabeza={<><Cabeza cab={cab} tipos={baseDatos?.tipos ?? []} onCambiar={(c) => setCab((x) => ({ ...x, ...c, ...(c.cliente ? { cita_id: 0 } : {}) }))} />
-            <CitaMedico medicos={medicos} medicoId={cab.medico_id} citaId={cab.cita_id} pacienteId={cab.cliente.tipo === 'paciente' ? cab.cliente.id : null} enLinea={!sinSesion}
+            <CitaMedico medicos={medicos} medicoId={cab.medico_id} citaId={cab.cita_id} cliente={{ tipo: cab.cliente.tipo, id: cab.cliente.id }} enLinea={!sinSesion}
               falta={marcarMedico && faltaMedico} onCambiar={(c) => setCab((x) => ({ ...x, ...c }))} /></>}
           onCantidad={(k, n) => v.poner(k, { cantidad: n })} onQuitar={v.quitar} onEditar={(k) => { const l = v.lineas.find((x) => x.k === k); if (l && !hecha) setEdita({ item: l.item, k }); }} />
       </main>
