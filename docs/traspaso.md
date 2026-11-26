@@ -17,7 +17,7 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 | Lenguaje | **TypeScript** en todo (Node ≥ 20.9) | monorepo npm workspaces |
 | Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. CSS propio del **kit** (sin Tailwind ni librerías de componentes) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
 | API (backend) | **Next.js 15** solo como API (route handlers `app/api/<modulo>/[accion]/route.ts`), JWT con `jose` (access en memoria + refresh en cookie httpOnly), `zod`, `nodemailer`, `bcryptjs` (hash compatible con PHP) | `apps/api/` · lógica en `apps/api/src/modulos/<clave>/` |
-| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **030**) · plan en `docs/postgres/plan.md` |
+| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **059**) · plan en `docs/postgres/plan.md` |
 | Compartido | Tipos, catálogos y reglas que usan la web y la API | `packages/shared/src/` (compilar con `npm run build -w packages/shared`) |
 | PDF / impresos | HTML en el navegador → hojas paginadas (iguales a los mPDF del CRM, tamaño de papel configurable) | en cada módulo (`pdf/`) |
 | Publicación | Un solo sitio **iisnode** en SmarterASP (IIS) sirve API y web; al fusionar a `main` se despliega solo | `docs/despliegue-smarterasp.md` · `tools/empaquetar-smarterasp.sh` |
@@ -39,23 +39,73 @@ secretos + build. Debe pasar antes de cada commit.
    avisarle. Commits y PR en español; nada de `.env`, claves, SQL con datos ni datos de pacientes.
 7. Al cerrar: actualizar la ficha del módulo, `docs/modulos/README.md` y la sección «Dónde quedamos» de este archivo.
 
-## 4. Configurar la otra cuenta de Claude Code
-- **GitHub:** la cuenta debe ver los 3 repos (`Ecovita-crm`, `ecovita-skills`, `carcopilator`). En Claude Code web:
-  conectar GitHub e instalar la GitHub App de Claude en la organización `ecomedicalcare` (o pedirlo al dueño).
-- **Plugins:** no hace falta instalarlos a mano. `.claude/settings.json` de este repo ya declara el marketplace
-  `ecomedicalcare/ecovita-skills` y activa `ecovita` (ECC), `ecovita-diseno` (Impeccable), `ecovita-frontend`
-  (Frontend Stack) y `ecovita-uiux` (UI UX Pro Max). Al abrir el repo, **aceptar** el aviso de confiar en la carpeta / el
-  marketplace. Si no aparecen: `/plugin marketplace add ecomedicalcare/ecovita-skills` y `/plugin install <nombre>@ecovita-skills`.
-- **Entorno en la nube** (si se usa claude.ai/code): agregar los 3 repos a la sesión; red con los registros de paquetes
-  (npm, PyPI) permitidos; Chromium/Playwright ya viene. Variables y claves: **ninguna** en el repo; el `.env.local` de la
-  API se crea a mano a partir de `apps/api/.env.example` con datos de prueba.
-- **Conectores:** ninguno es obligatorio. Útiles: GitHub (ya viene con la sesión). No conectar nada que lea datos de pacientes.
-- **Memoria:** este archivo + las fichas `docs/modulos/*.md` + `CLAUDE.md` son la memoria. Graphify (grafo del código)
-  es opcional; ver §7.
+## 4. Arranque de una sesión en otra cuenta de Claude Code (Carlos, 26-nov-2026)
+Carlos migra módulos **en paralelo desde otra cuenta**. Cada chat nuevo, en cualquier cuenta, empieza con el **mismo equipo de
+trabajo** de esta: los 3 repos, las skills, los agentes de IA y los conectores. Así se sigue migrando y mejorando con el
+mismo criterio.
+
+### 4.1 Mensaje para pegar al empezar el chat
+> Lee `docs/traspaso.md` de `ecomedicalcare/Ecovita-crm` (rama `main`) y haz el arranque de la §4.2: conecta los repos
+> `ecomedicalcare/Ecovita-crm`, `ecomedicalcare/carcopilator` y `ecomedicalcare/ecovita-skills`, carga las skills y los
+> agentes de IA, revisa los PR abiertos y las ramas `claude/*` de la otra cuenta, y continúa con: **[módulo o tarea]**.
+
+### 4.2 Lo que hace la IA al empezar (checklist)
+1. **Repos:** los 3 tienen que estar en la sesión. Si falta alguno, la IA lo conecta sola con `add_repo` y lo clona en
+   `/home/user/<repo>`:
+   - `Ecovita-crm`: este repo, donde se trabaja;
+   - `carcopilator`: el CRM PHP, la referencia; antes de migrar se hace `git pull` y se lee `MAPA-CRM.md`;
+   - `ecovita-skills`: las skills del proyecto.
+2. **Skills** (regla de Carlos, CLAUDE.md):
+   - Si los plugins cargan solos (`.claude/settings.json` declara el marketplace `ecomedicalcare/ecovita-skills` y activa
+     `ecovita`, `ecovita-diseno`, `ecovita-frontend`, `ecovita-uiux` y `ecovita-seguridad`), se aceptan los avisos de
+     confianza.
+   - Si no cargan, como pasa en claude.ai/code en la nube, la IA **lee las skills directo del repo**:
+     `ecovita-skills/plugins/<plugin>/skills/*/SKILL.md` (96 skills en 5 plugins) y las usa igual.
+   - Para diseño, siempre Impeccable (`plugins/diseno`): `critique` + `audit` + `polish` antes de cerrar un módulo.
+   - Además: `.claude/skills/design-taste-frontend`, solo para movimiento y microinteracciones.
+   - A mano en la CLI: `/plugin marketplace add ecomedicalcare/ecovita-skills` y `/plugin install <nombre>@ecovita-skills`.
+3. **Agentes de IA:** están en `.claude/agents/` y vienen con el repo; no se instalan. Solo leen; los arreglos los aplica la
+   sesión principal.
+
+   | Agente | Para qué |
+   |---|---|
+   | `auditor-codigo` | Calidad del código |
+   | `auditor-paridad` | Comparar con el PHP |
+   | `auditor-ui` | Kit y responsive |
+   | `auditor-accesibilidad` | Accesibilidad |
+   | `auditor-seguridad` | Seguridad |
+   | `auditor-datos` | Base de datos PostgreSQL |
+   | `auditor-rendimiento` | Rendimiento y carga |
+   | `auditor-finanzas` | Finanzas, NCF y e-CF |
+   | `auditor-pruebas` | Pruebas con Playwright |
+   | `auditor-flujos` | Que los datos cuadren entre módulos |
+
+   Los planes que los usan son `docs/plan-auditoria-agentes.md` y `docs/plan-auditoria-flujos.md`. Al cerrar un módulo, la
+   IA pasa por lo menos `auditor-codigo`, `auditor-paridad` y `auditor-ui`.
+4. **Conectores:**
+   - GitHub (PR, revisión y fusión) viene con la sesión.
+   - Playwright para capturas y pruebas (el plugin o el `require('playwright')` del contenedor).
+   - Nada que lea datos de pacientes.
+   - Si la cuenta tiene Figma, Lucid u otros, son opcionales.
+5. **Entorno de prueba:** §5 y §6.4. Se levanta PostgreSQL con datos **ficticios**, se aplican `sql/pg/*.sql`, se crea
+   `apps/api/.env.local` a mano y se levantan la API y la web.
+6. **Coordinación entre las dos cuentas** (para no pisarse):
+   - **Cada cuenta en su rama:** `claude/<nombre-de-la-sesión>` o `modulo/<clave>`, nunca `main`, con PR hacia `main`
+     fusionado en verde.
+   - **Antes de empezar:** `git fetch origin main`, revisar los PR abiertos y anotar en «En curso» (§6) qué módulo toma esta
+     cuenta. Dos cuentas no tocan el mismo módulo a la vez.
+   - **Migraciones:** el número `sql/pg/NNN` se toma justo antes de crearla, mirando `main` actualizado. Si al fusionar
+     choca con la de la otra cuenta, se renumera la propia (y se corre `node tools/sql-pg.mjs`).
+   - **Archivos compartidos** (`registro.ts`, `menu-ecognia.ts`, `CLAUDE.md`, este traspaso): cambios pequeños y fusión
+     pronto. Si hay conflicto, se une `main` en la rama; nunca se reescribe la historia ni se hace force-push.
+   - **Al cerrar cada ronda:** actualizar «Dónde quedamos», «En curso» y la ficha `docs/modulos/<clave>.md`, para que la
+     otra cuenta lo vea.
+7. **Memoria:** este archivo, `CLAUDE.md`, las fichas `docs/modulos/*.md` y los informes de `docs/auditoria/`. Lo que no
+   esté en GitHub se pierde al acabarse la sesión: commit y push seguido.
 
 ## 5. Entorno local de prueba (datos ficticios)
 1. `npm ci` y `npm run build -w packages/shared`.
-2. PostgreSQL 16 en local; crear una base vacía y aplicar en orden `sql/pg/001…028` con `psql -f` (o desde la pantalla
+2. PostgreSQL 16 en local; crear una base vacía y aplicar en orden `sql/pg/001…059` (todas las que haya) con `psql -v ON_ERROR_STOP=1 -f` (o desde la pantalla
    `/migracion`).
 3. `apps/api/.env.local` desde `.env.example`: `PG*` hacia esa base, secretos JWT nuevos (`openssl rand -base64 48`),
    `COOKIE_SECURE=false`, SMTP de prueba si se prueban correos.
@@ -303,7 +353,12 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): pos-4 fusionado (#175); los ajustes de Carlos fusionados (#176); H7, los pendientes de flu-1 y pos-5 en su PR. Siguiente: lo que diga Carlos (la próxima ronda flu-N del plan de auditoría de flujos, o seguir con la migración).
+- **Otra cuenta de Carlos** (desde el 26-nov): migra otros módulos en paralelo. Arranca con la §4 y anota aquí su rama y
+  el módulo que toma. Dos cuentas nunca trabajan el mismo módulo a la vez.
+- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **flu-2** (auditoría de anulaciones y reversos: cobro, factura,
+  cita cobrada, venta del POS, reabrir caja, nota de crédito y 608), con el agente `auditor-flujos`. Informe en
+  `docs/auditoria/flujo-2-anulaciones.md`. Ya fusionados #175 (pos-4), #176 (ajustes de Carlos) y #177 (H7, flu-1 y
+  pos-5).
   - **Hecho el 26-nov (2.ª parte):**
     - H7 aprobado por Carlos;
     - los pendientes de flu-1: H4, H8, H9a, H11 y H12;
