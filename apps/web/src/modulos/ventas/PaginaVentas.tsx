@@ -28,6 +28,7 @@ export default function PaginaVentas() {
           <p className="ck-sub">Facturas con su comprobante fiscal, cotizaciones y cobros, en un solo lugar.</p></div>
         {puede('puede_crear_facturas') && <div className="ck-actions">
           <Link className="ck-btn ck-btn--ghost" to="/pos"><Icono n="shopping-cart" /> POS</Link>
+          <Link className="ck-btn ck-btn--ghost" to="/ventas/equipos"><Icono n="cloud-off" /> Equipos</Link>
           <Link className="ck-btn ck-btn--ghost" to="/ventas/caja"><Icono n="banknote" /> Caja</Link>
           <Link className="ck-btn ck-btn--ghost" to="/ventas/nueva?tipo=cotizacion"><Icono n="file-pen-line" /> Cotización</Link>
           <Link className="ck-btn ck-btn--primary" to="/ventas/nueva"><Icono n="plus" /> Nueva factura</Link></div>}

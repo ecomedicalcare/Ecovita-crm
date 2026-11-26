@@ -1,7 +1,9 @@
+import { tienePermiso } from '@ecovita/shared';
 import type { AccessClaims, DatosMarco } from '@ecovita/shared';
 import { avisosCuota } from '../comunicacion/cupo';
 import { cfgPuede } from '../configuracion/comun';
 import { avisosNcf } from '../fiscal/avisosNcf';
+import { avisosPos } from '../ventas/posMonitor';
 import { uno } from '@/lib/pg';
 import { datosClinica } from './clinica';
 import { contadoresMenu } from './contadores';
@@ -26,7 +28,8 @@ export async function datosMarco(usuarioId: number, claims?: AccessClaims): Prom
   // hub-3: quien configura las notificaciones ve en la campanita los proveedores que se quedaron sin cuota
   const veCuota = !!claims && cfgPuede({ uid: usuarioId, claims }, 'notificaciones');
   const veNcf = !!claims && cfgPuede({ uid: usuarioId, claims }, 'comprobantes');
-  const [clinica, pie, contadores, foto, avisos, ncf] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId), fotoDe(usuarioId),
-    veCuota ? avisosCuota() : Promise.resolve([]), veNcf ? avisosNcf() : Promise.resolve([])]);
-  return { clinica, pie, contadores, foto, avisosCuota: avisos, avisosNcf: ncf };
+  const vePos = !!claims && tienePermiso(claims.permisos, claims.rol, 'puede_ver_facturas'); // pos-4
+  const [clinica, pie, contadores, foto, avisos, ncf, pos] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId), fotoDe(usuarioId),
+    veCuota ? avisosCuota() : Promise.resolve([]), veNcf ? avisosNcf() : Promise.resolve([]), vePos ? avisosPos() : Promise.resolve([])]);
+  return { clinica, pie, contadores, foto, avisosCuota: avisos, avisosNcf: ncf, avisosPos: pos };
 }

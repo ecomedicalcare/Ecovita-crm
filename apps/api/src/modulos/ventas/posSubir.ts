@@ -9,6 +9,8 @@ import { guardarVenta } from './guardar';
 import { borradorDe, pagosDe } from './pos';
 import { equipoDe } from './posEquipos';
 import { citaDeVentaPos } from './posCita';
+import { anotarRechazo, resolverRechazo } from './posMonitor';
+import { HttpError } from '@/lib/http';
 import { err, exigir, s, type Quien } from './comun';
 
 /**
@@ -34,6 +36,15 @@ export async function subirVenta(q: Quien, i: Record<string, unknown>, p: Petici
   const ya = await yaSubida(uuid);
   if (ya) return { ...ya, uuid, repetida: true };
   const e = await equipoDe(i.token);
+  try { return await subirDe(q, e, v, venta, uuid, p); }
+  catch (x) {
+    // pos-4: lo que la API rechaza (no un fallo del servidor) queda «Por revisar» en Ventas › Equipos sin conexión
+    if (x instanceof HttpError && x.status < 500 && x.status !== 401) await anotarRechazo(e.id, v, x.message);
+    throw x;
+  }
+}
+
+async function subirDe(q: Quien, e: { id: number; nombre: string }, v: Record<string, unknown>, venta: Record<string, unknown>, uuid: string, p: Peticion) {
   // El número interno tiene que ser de un bloque de este equipo y no estar usado
   const m = /^[A-Z0-9]+-(\d{4})-(\d+)$/.exec(s(v.numero));
   if (!m) throw err(`El número ${s(v.numero)} no es válido.`);
@@ -69,5 +80,6 @@ export async function subirVenta(q: Quien, i: Record<string, unknown>, p: Petici
   const cita = await citaDeVentaPos(qc, g.id, venta, creado || null, p); // flu-1: también lo vendido sin conexión queda en la Agenda
   if (cita.aviso) avisos.push(cita.aviso);
   await registrarLog(q.uid, 'pos_subir', 'ventas', `Subió la venta sin conexión ${em.numero} (${em.ncf}) del equipo «${e.nombre}», cajero ${u.nombre}`, p, { referencia: g.id });
+  await resolverRechazo(uuid);
   return { id: g.id, numero: em.numero, ncf: em.ncf, uuid, repetida: false, aviso: avisos.join(' ') };
 }

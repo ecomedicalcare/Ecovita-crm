@@ -87,3 +87,8 @@
 .vt-vivo__grande { position: relative; overflow: auto; max-height: 75vh; display: flex; justify-content: center; border-radius: .8rem; background: color-mix(in srgb, var(--ck-line) 40%, transparent); }
 .vt-vivo__grande iframe { border: 0; flex: none; } .vt-vivo__grande .vt-vivo__sello { left: max(1rem, calc(50% - 22rem)); bottom: auto; top: 26rem; transform: rotate(-8deg); }
 @media (max-width: 1100px) { .vt-lateral { position: static; max-height: none; overflow: visible; } .vt-vivo { max-width: 34rem; } }
+/* pos-4 · Equipos sin conexión */
+.vt-eq-subidas .ck-fila { --cols: minmax(10rem, 1.2fr) minmax(10rem, 1.2fr) minmax(11rem, 1.2fr) 8rem 7rem; }
+.vt-eq-revisar .ck-fila { --cols: minmax(10rem, 1fr) minmax(14rem, 2fr) 9rem 10rem; }
+.vt-eq-equipos .ck-fila { --cols: minmax(12rem, 1.4fr) minmax(10rem, 1fr) minmax(9rem, 1fr) 8rem; }
+.vt-eq-hint { padding: .6rem 1.25rem 1rem; margin: 0; }

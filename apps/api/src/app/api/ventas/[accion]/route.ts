@@ -12,6 +12,7 @@ import { ajustesPdf, pdfVenta } from '@/modulos/ventas/pdf';
 import { catalogoPos, venderPos } from '@/modulos/ventas/pos';
 import { listarEquipos, pedirBloques, registrarEquipo, revocarEquipo } from '@/modulos/ventas/posEquipos';
 import { subirVenta } from '@/modulos/ventas/posSubir';
+import { monitorPos, pulsoEquipo } from '@/modulos/ventas/posMonitor';
 import { citasHoyPaciente } from '@/modulos/ventas/posCita';
 
 import { tasaDe } from '@/modulos/tesoreria/tasas';
@@ -30,7 +31,7 @@ export const GET = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion })
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
   if (accion === 'ecf_xml') return xmlEcfDoc(q, Number(sp.get('id')) || 0, peticionDe(req));
   const r: Record<string, () => Promise<unknown>> = { lista: () => listarVentas(q, sp), documento: () => leerVenta(q, Number(sp.get('id')) || 0),
-    clientes: () => buscarClientes(q, sp.get('q') ?? ''), catalogo: () => catalogoVentas(q, sp.get('q') ?? ''), pdf: () => pdfVenta(q, Number(sp.get('id')) || 0, peticionDe(req)), pdf_ajustes: () => ajustesPdf(), caja: () => estadoCaja(q), pos_catalogo: () => catalogoPos(q), pos_citas_hoy: () => citasHoyPaciente(q, sp.get('tipo') ?? 'paciente', Number(sp.get('id') ?? sp.get('paciente')) || 0), pos_equipos: () => listarEquipos(q), cliente_paciente: () => clientePaciente(q, Number(sp.get('id')) || 0),
+    clientes: () => buscarClientes(q, sp.get('q') ?? ''), catalogo: () => catalogoVentas(q, sp.get('q') ?? ''), pdf: () => pdfVenta(q, Number(sp.get('id')) || 0, peticionDe(req)), pdf_ajustes: () => ajustesPdf(), caja: () => estadoCaja(q), pos_catalogo: () => catalogoPos(q), pos_monitor: () => monitorPos(q), pos_citas_hoy: () => citasHoyPaciente(q, sp.get('tipo') ?? 'paciente', Number(sp.get('id') ?? sp.get('paciente')) || 0), pos_equipos: () => listarEquipos(q), cliente_paciente: () => clientePaciente(q, Number(sp.get('id')) || 0),
     tasa: async () => ({ tasa: await tasaDe(sp.get('moneda') ?? 'DOP', /^\d{4}-\d{2}-\d{2}$/.test(sp.get('fecha') ?? '') ? sp.get('fecha')! : new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)) }) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
@@ -42,7 +43,7 @@ export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }
     convertir: () => convertirCotizacion(q, Number(i.id) || 0, p), cobrar: () => cobrarVenta(q, i, p), anular_cobro: () => anularCobro(q, i, p), anular: () => anularVenta(q, i, p),
     enviar: () => enviarVenta(q, i, p, new URL(req.url).origin), caja_abrir: () => abrirCaja(q, i, p), caja_cerrar: () => cerrarCaja(q, i, p), caja_reabrir: () => reabrirCaja(q, i, p), ecf_enviar: () => enviarEcfAhora(q, Number(i.id) || 0, p),
     pos_vender: () => venderPos(q, i, p), pos_equipo_registrar: () => registrarEquipo(q, i, p), pos_equipo_revocar: () => revocarEquipo(q, i, p),
-    pos_bloques: () => pedirBloques(q, i, p), pos_subir: () => subirVenta(q, i, p) };
+    pos_bloques: () => pedirBloques(q, i, p), pos_subir: () => subirVenta(q, i, p), pos_pulso: () => pulsoEquipo(q, i) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion]());
 });

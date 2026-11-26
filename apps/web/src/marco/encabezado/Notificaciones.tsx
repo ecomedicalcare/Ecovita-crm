@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import type { AvisoCuota, AvisoNcf, ContadoresMenu } from '@ecovita/shared';
+import type { AvisoCuota, AvisoNcf, ContadoresMenu, DatosMarco } from '@ecovita/shared';
 import { Icono, PestanasGoo, useMecer } from '@/kit';
 import { rutaDeClave } from '../catalogo';
 import { rutaCuota, subCuota, textoCuota, textoNcf, useAvisosCuota } from './avisosCuota';
@@ -30,13 +30,19 @@ interface Notif {
 const ruta = rutaDeClave;
 const s = (x: number, uno: string, varios: string) => (x === 1 ? uno : varios);
 
-function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoNcf[] = []): Notif[] {
+type AvisoPos = NonNullable<DatosMarco['avisosPos']>[number];
+function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoNcf[] = [], pos: AvisoPos[] = []): Notif[] {
   const n: Notif[] = [];
   const ahora = Date.now();
   // hub-3: proveedores sin cuota, primero (rojo si ya no hay otro que envíe)
   for (const a of cuota) n.push({ id: `cuota_${a.id}`, tipo: 'sistema', icono: 'gauge', tono: a.siguiente ? 'warn' : 'danger', texto: <><strong>{textoCuota(a)}</strong></>, sub: subCuota(a), ruta: rutaCuota(a), ts: new Date(a.desde).getTime() });
   // fin-2: comprobantes fiscales por agotarse, agotados, por vencer o vencidos
   for (const a of ncf) n.push({ id: `ncf_${a.id}_${a.estado}`, tipo: 'sistema', icono: 'receipt-text', tono: a.estado === 'agotada' || a.estado === 'vencida' ? 'danger' : 'warn', texto: <><strong>{textoNcf(a)}</strong></>, sub: 'Finanzas · Comprobantes', ruta: '/configuracion/finanzas?s=comprobantes', ts: ahora - 120000 });
+  // pos-4: equipos del POS con ventas sin subir (se actualiza con el marco) y lo que la API rechazó
+  for (const a of pos) {
+    if (a.pendientes > 0) n.push({ id: `pos_${a.id}`, tipo: 'sistema', icono: 'cloud-upload', tono: 'info', texto: <><strong>Subiendo {a.pendientes} {s(a.pendientes, 'factura', 'facturas')}</strong> emitidas sin conexión desde «{a.nombre}»</>, sub: 'Ventas · Equipos sin conexión', ruta: '/ventas/equipos', ts: a.desde ? new Date(a.desde).getTime() : ahora - 60000 });
+    if (a.revisar > 0) n.push({ id: `posrev_${a.id}`, tipo: 'sistema', icono: 'triangle-alert', tono: 'danger', texto: <><strong>{a.revisar} {s(a.revisar, 'venta sin conexión', 'ventas sin conexión')}</strong> por revisar («{a.nombre}»)</>, sub: 'Ventas · Equipos sin conexión', ruta: '/ventas/equipos', ts: ahora - 90000 });
+  }
   const c = C ?? ({} as Partial<ContadoresMenu>);
   const v = (k: keyof ContadoresMenu) => Number(c[k] ?? 0);
   const b = (x: number, uno: string, varios: string) => <strong>{`${x} ${s(x, uno, varios)}`}</strong>;
@@ -90,7 +96,7 @@ const PESTANAS = [
   { valor: 'sistema', etiqueta: 'Sistema' },
 ];
 
-export function Notificaciones({ contadores, verLogs, cuota, ncf }: { contadores: ContadoresMenu | null; verLogs: boolean; cuota?: AvisoCuota[]; ncf?: AvisoNcf[] }) {
+export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: { contadores: ContadoresMenu | null; verLogs: boolean; cuota?: AvisoCuota[]; ncf?: AvisoNcf[]; avisosPos?: AvisoPos[] }) {
   const [abierto, setAbierto] = useState(false);
   const [tab, setTab] = useState('todas');
   const [leidas, setLeidas] = useState(leerLeidas);
@@ -99,7 +105,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf }: { contadores
   const panel = useRef<HTMLDivElement>(null);
   const navegar = useNavigate();
   useAvisosCuota(cuota, navegar);
-  const todas = generar(contadores, cuota, ncf).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
+  const todas = generar(contadores, cuota, ncf, avisosPos).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
   const noLeidas = todas.filter((x) => !x.leida).length;
   const mece = useMecer(noLeidas);
   const filtradas = tab === 'todas' ? todas : todas.filter((x) => x.tipo === tab);
