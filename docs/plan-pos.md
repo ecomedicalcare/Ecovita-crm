@@ -74,7 +74,9 @@
 | pos-4 | Cola de subida, aviso en el CRM, «Equipos sin conexión» en tiempo real, «Por revisar», e-CF diferido | Todo llega solo al CRM y a la DGII |
 | pos-5 | Prueba de corte: emitir sin red, volver, revisar asientos, caja, e-CF y aviso | Listo para usar |
 
-## 5. Lo que decide Carlos
-1. Camino sin conexión: **(a)** modelo 3.2 de la DGII (documento no válido para fines fiscales + e-CF al volver, recomendado) o **(b)** modelo 4.2 (serie B).
-2. ¿Cuántas facturas reserva cada equipo por bloque? (propuesta: 200 de cada tipo).
-3. ¿Quién puede dar descuentos y cambiar precios en el POS? (propuesta: los permisos de Ventas actuales).
+## 5. Decisiones de Carlos (26-nov-2026)
+1. **Camino sin conexión:** por defecto **(a)**, el modelo 3.2: documento no válido para fines fiscales y el e-CF se emite al
+   volver la conexión. Si la clínica configura **(b)**, el modelo 4.2 con serie B, se usa (b). Es una opción de
+   Configuraciones › Facturación (`pos_offline_modo`).
+2. **Bloque por equipo:** 200 de cada tipo. Era la propuesta y no hubo objeción; se puede cambiar en la configuración.
+3. **Descuentos y precios:** los permisos de Ventas actuales («Facturar»).

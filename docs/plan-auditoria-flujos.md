@@ -67,8 +67,10 @@
 | flu-7 | **Seguro (ARS)** cuando llegue fin-9: cobertura, copago y reclamación sin doble cobro al paciente | Ventas, Agenda |
 | flu-8 | **Cuadre automático:** las consultas de cuadre corren cada noche (cron) y avisan en la campanita si algo no cuadra | Todos |
 
-## 6. Decisiones para Carlos
-- **D1.** Venta del POS a consumidor final sin paciente: ¿no se agenda o se crea un paciente rápido?
-- **D2.** Cobro de cita facturado: ¿se cuenta solo en el cierre de Ventas (recomendado: una sola caja) o en los dos?
-- **D3.** ¿El POS pide el médico cuando el servicio es una consulta?
-- **D4.** Al anular una venta del POS que creó una cita: ¿la cita se cancela o vuelve a «sin cobrar»?
+## 6. Decisiones de Carlos (26-nov-2026)
+- **D1. Consumidor final:** se crea igual una cita rápida en la Agenda como «Consumidor final».
+  - Lleva datos que dicen de dónde viene: origen POS, la factura y el nombre o la cédula si se escribieron.
+  - Después se puede convertir en paciente desde la cita. Es opcional.
+- **D2. Cobro de cita facturado:** cuenta **solo en el cierre de Ventas**; el cierre de la Agenda no lo suma.
+- **D3. Médico:** el POS **selecciona el médico** para la cita.
+- **D4. Anular una venta del POS que creó una cita:** la cita vuelve a **«sin cobrar»** con estado **pendiente**.
