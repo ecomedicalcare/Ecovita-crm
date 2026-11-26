@@ -4,14 +4,14 @@ import { invalidar } from '@/lib/consulta';
 
 /** Llamadas del POS (pos-1, docs/plan-pos.md): el catálogo con familias y fotos, y vender en un paso. */
 export interface ItemPos { id: number; codigo: string; nombre: string; precio: number; itbis: number; tipo: string; categoria_id: number | null; imagen: string | null }
-export interface CatalogoPos { items: ItemPos[]; categorias: { id: number; nombre: string }[] }
+export interface CatalogoPos { items: ItemPos[]; categorias: { id: number; nombre: string }[]; /** flu-1 (D3) */ medicos?: { id: number; nombre: string }[] }
 export const claveCatalogo = '/api/ventas/pos_catalogo';
 export const catalogo = () => api<CatalogoPos>(claveCatalogo, { cache: 'no-store' });
 
 /** Una línea del recibo: la clave estable sirve para animar su entrada, su salida y el reacomodo (FLIP). */
 export interface LineaPos { k: string; item: ItemPos; cantidad: number; precio: number; descuento_pct: number }
 export interface Pago { metodo: string; monto: number; referencia: string }
-export interface Venta { uuid?: string; cliente: ClienteVenta; condicion: 'contado' | 'credito'; ncf_tipo_id: number; notas: string; lineas: LineaVenta[]; pagos: Pago[] }
+export interface Venta { uuid?: string; cliente: ClienteVenta; condicion: 'contado' | 'credito'; ncf_tipo_id: number; notas: string; medico_id?: number; cita_id?: number; lineas: LineaVenta[]; pagos: Pago[] }
 export interface Vendida { id: number; numero: string; ncf: string; mensaje: string; recibos: string[]; aviso: string }
 
 /** UUID v4 de cada venta. `crypto.randomUUID` solo existe con HTTPS; `getRandomValues` funciona también en http. */

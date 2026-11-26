@@ -7,6 +7,7 @@ import { imagenPara } from '../items/comun';
 import { cobrarVenta } from './cobros';
 import { emitirVenta } from './emitir';
 import { guardarVenta } from './guardar';
+import { citaDeVentaPos } from './posCita';
 import { err, exigir, s, type Quien } from './comun';
 
 /**
@@ -25,7 +26,10 @@ export async function catalogoPos(q: Quien) {
   const usadas = new Set(items.map((i) => i.categoria_id).filter((x): x is number => x != null));
   const categorias = (await sel<{ id: number; nombre: string }>(`SELECT id::int AS id, coalesce(nombre, '') AS nombre FROM finanzas.item_categorias
     WHERE deleted_at IS NULL AND coalesce(activo, true) ORDER BY orden NULLS LAST, nombre`)).filter((c) => usadas.has(c.id));
-  return { items, categorias };
+  // flu-1 (D3): el POS elige el médico de la cita
+  const medicos = await sel<{ id: number; nombre: string }>(`SELECT id::int AS id, btrim(coalesce(nombre, '') || ' ' || coalesce(apellido, '')) AS nombre FROM clinico.medicos
+    WHERE deleted_at IS NULL AND coalesce(activo, true) ORDER BY nombre, apellido`);
+  return { items, categorias, medicos };
 }
 
 interface Pago { metodo: string; monto: number; referencia: string }
@@ -83,5 +87,7 @@ export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticio
     const m = x instanceof Error ? x.message : String(x);
     return { id: g.id, numero: e.numero, ncf: e.ncf, mensaje: e.mensaje, recibos, aviso: `La factura quedó emitida, pero el cobro no se registró: ${m}` };
   }
-  return { id: g.id, numero: e.numero, ncf: e.ncf, mensaje: e.mensaje, recibos, aviso: '' };
+  // flu-1: la venta queda en la Agenda (cita creada o la de hoy cobrada), con el médico elegido
+  const c = await citaDeVentaPos(q, g.id, i, null, p);
+  return { id: g.id, numero: e.numero, ncf: e.ncf, mensaje: e.mensaje, recibos, aviso: c.aviso, cita: c.cita };
 }

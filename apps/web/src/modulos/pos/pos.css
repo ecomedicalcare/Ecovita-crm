@@ -138,3 +138,10 @@
 .pos-atajos > div { display: flex; align-items: baseline; gap: .75rem; } .pos-atajos dt { flex: 0 0 8.5rem; } .pos-atajos dd { margin: 0; }
 .pos-atajos kbd { display: inline-block; padding: .15rem .45rem; border: 1px solid var(--ck-line); border-bottom-width: 2px; border-radius: 6px; background: var(--ck-soft); font: 600 .85rem/1.3 inherit; }
 @media (max-width: 420px) { .pos-mixto__f { grid-template-columns: minmax(0, 1fr) auto; } .pos-mixto__f > .pos-num { grid-column: 1; } .pos-mixto__f > .ck-input:not(.pos-num) { grid-column: 1 / -1; grid-row: auto; } .pos-atajos dt { flex-basis: 6.5rem; } }
+
+/* flu-1: médico de la cita y citas pendientes de hoy del paciente */
+.pos-citamed { display: grid; gap: .5rem; padding-bottom: .75rem; }
+.pos-citamed__hoy { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.pos-citamed__hoy > small { flex-basis: 100%; display: flex; align-items: center; gap: .35rem; color: var(--ck-acc); font-weight: 650; }
+.pos-citamed__hoy .pos-paso { min-height: 2.4rem; font-weight: 600; font-size: .85rem; text-align: left; white-space: normal; }
+.pos-citamed .ck-select.is-falta { border-color: var(--ck-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ck-danger) 18%, transparent); }

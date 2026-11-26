@@ -9,7 +9,7 @@ import { FINAL } from '../ventas/doc/Cliente';
  * Arriba del recibo: el cliente (consumidor final, paciente o empresa con RNC; el padrón de la DGII llena el nombre),
  * contado o crédito, el comprobante (automático según el cliente, o uno elegido) y una nota que sale en la factura.
  */
-export interface Cab { cliente: ClienteVenta; condicion: 'contado' | 'credito'; ncf_tipo_id: number; notas: string }
+export interface Cab { cliente: ClienteVenta; condicion: 'contado' | 'credito'; ncf_tipo_id: number; notas: string; /** flu-1 */ medico_id: number; cita_id: number }
 const ORIGEN = { contacto: 'Cliente', paciente: 'Paciente', final: 'Consumidor final', padron: 'Padrón DGII' } as const;
 
 function ModalCliente({ valor, onElegir, onCerrar }: { valor: ClienteVenta; onElegir: (c: ClienteVenta) => void; onCerrar: () => void }) {

@@ -6,6 +6,7 @@ import { registrarLog } from '../perfil/registro';
 import { sesionAbierta } from './caja';
 import { err, exigir, s, siguienteNumero, type Quien } from './comun';
 import { asentarCobro, desasentar } from './contab';
+import { reabrirCitaPos } from './posCita';
 
 /**
  * Cobros y anulación (fin-4a). Cobrar: parcial o total, nunca más del saldo, con su recibo (REC-) y método; el estado de la
@@ -83,6 +84,7 @@ export async function anularVenta(q: Quien, i: Record<string, unknown>, p: Petic
     { tipo: d.ncf_tipo_id, sec: d.secuencia_id, ncf: d.ncf, m: motivo, id, nota: `Factura ${d.numero}${nota ? ` · ${nota}` : ''}`, u: q.uid }, t);
     return { ...d, borrado: false };
   });
+  if (!r.borrado) await reabrirCitaPos(q, id, p); // flu-1 / D4: la cita de una venta del POS vuelve a pendiente sin cobrar
   await registrarLog(q.uid, r.borrado ? 'borrar_borrador' : 'anular_factura', 'ventas', r.borrado ? 'Descartó un borrador de factura' : `Anuló ${r.tipo === 'cotizacion' ? 'la cotización' : 'la factura'} ${r.numero}${r.ncf ? ` (NCF ${r.ncf}, va al 608)` : ''}`, p, { referencia: id });
   return { mensaje: r.borrado ? 'Borrador descartado.' : `${r.numero} anulada.${r.ncf ? ' Su NCF quedó en los anulados del formato 608.' : ''}` };
 }

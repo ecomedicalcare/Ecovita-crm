@@ -8,6 +8,7 @@ import { emitirVenta } from './emitir';
 import { guardarVenta } from './guardar';
 import { borradorDe, pagosDe } from './pos';
 import { equipoDe } from './posEquipos';
+import { citaDeVentaPos } from './posCita';
 import { err, exigir, s, type Quien } from './comun';
 
 /**
@@ -63,6 +64,8 @@ export async function subirVenta(q: Quien, i: Record<string, unknown>, p: Petici
     try { await cobrarVenta(qc, { id: g.id, monto: pg.monto, metodo: pg.metodo, referencia: pg.referencia }, p, { sinConexion: true }); }
     catch (x) { avisos.push((x as Error).message); }
   }
+  const cita = await citaDeVentaPos(qc, g.id, venta, creado || null, p); // flu-1: también lo vendido sin conexión queda en la Agenda
+  if (cita.aviso) avisos.push(cita.aviso);
   await registrarLog(q.uid, 'pos_subir', 'ventas', `Subió la venta sin conexión ${em.numero} (${em.ncf}) del equipo «${e.nombre}», cajero ${u.nombre}`, p, { referencia: g.id });
   return { id: g.id, numero: em.numero, ncf: em.ncf, uuid, repetida: false, aviso: avisos.join(' ') };
 }
