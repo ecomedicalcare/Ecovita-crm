@@ -1,3 +1,4 @@
+import { redondear2 } from '@ecovita/shared';
 import type { CierreAnual, LineaCierreAnual } from '@ecovita/shared';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
@@ -12,7 +13,7 @@ import { TF, historial, leer } from './periodos';
  * y el asiento que las deja en cero contra «Resultado del ejercicio» (patrimonio), con fecha del último día del año, en
  * el diario de cierre (Ajustes contables). Referencia «cierre:<año>», que el resto del sistema reconoce.
  */
-const r2 = (n: number) => Math.round(n * 100) / 100;
+const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 
 export async function propuestaCierre(q: Quien, fid: number, c?: Cliente): Promise<CierreAnual> {
   exigir(q, 'puede_ver_contabilidad', 'No tienes permiso.');

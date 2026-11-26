@@ -1,3 +1,4 @@
+import { tx } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { exigirCfg, type Quien } from '../../configuracion/comun';
 import { registrarLog } from '../../perfil/registro';
@@ -19,8 +20,11 @@ export async function subirCertificado(q: Quien, archivo: File | null, clave: st
   let info;
   try { info = abrirP12(b, clave).info; } catch (e) { throw err((e as Error).message); }
   if (info.dias < 0) throw err(`Ese certificado venció el ${info.hasta.slice(0, 10)}.`);
-  await guardarSecreto('certificado', b, q.uid);
-  await guardarSecreto('clave_certificado', Buffer.from(clave, 'utf8'), q.uid);
+  // Auditoría etapa 1 #10: certificado y clave juntos o ninguno (si no, quedaba el certificado nuevo con la clave vieja)
+  await tx(async (c) => {
+    await guardarSecreto('certificado', b, q.uid, c);
+    await guardarSecreto('clave_certificado', Buffer.from(clave, 'utf8'), q.uid, c);
+  });
   await registrarLog(q.uid, 'subir_certificado_ecf', 'finanzas', `Subió el certificado digital del e-CF (${info.titular}, vence ${info.hasta.slice(0, 10)})`, p);
   return { mensaje: `Certificado guardado: ${info.titular}, vence el ${info.hasta.slice(0, 10)}.`, certificado: info };
 }

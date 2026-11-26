@@ -1,4 +1,4 @@
-import { tienePermiso, type AccessClaims, type PermisoPedido, type TipoCuentaTes } from '@ecovita/shared';
+import { tienePermiso, type AccessClaims, type PermisoPedido, type TipoCuentaTes, redondear2 } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 
 /**
@@ -16,7 +16,7 @@ export const T = {
   caja: { tabla: 'contabilidad.caja_chica', mov: 'contabilidad.caja_chica_movimientos', padre: 'caja_chica_id', nombre: 'b.nombre' },
 } as const;
 export const VIVO = `b.deleted_at IS NULL AND coalesce(b.estatus, 'activo') <> 'eliminado'`;
-export const r2 = (n: number) => Math.round(n * 100) / 100;
+export const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 export const dinero = (n: number) => `RD$ ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** Movimiento que creó el sistema (cobro de cita, pago o reversión de gasto): no se contabiliza a mano (ctbMovEsAuto del CRM). */
 export const AUTO = (m: string) => `(${m}.origen = 'auto' OR coalesce(${m}.descripcion, '') ~ '^(Ingreso por cita #|Reversión cita #|Pago de gasto #|Reversión gasto #)')`;

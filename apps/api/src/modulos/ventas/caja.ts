@@ -1,4 +1,4 @@
-import { DENOMINACIONES, type CobroCaja, type EstadoCaja, type SesionCaja, type TotalesCaja } from '@ecovita/shared';
+import { DENOMINACIONES, type CobroCaja, type EstadoCaja, type SesionCaja, type TotalesCaja, redondear2 } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { cfgBool, cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
@@ -13,7 +13,7 @@ import { err, exigir, puede, s, siguienteNumero, type Quien } from './comun';
 const SESION = `c.id::int AS id, c.numero, c.estado, coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = c.usuario_id), '') AS usuario,
   c.abierta_en::text AS abierta_en, c.fondo::float AS fondo, coalesce(c.notas_apertura, '') AS notas_apertura, c.cerrada_en::text AS cerrada_en, c.esperado_efectivo::float AS esperado_efectivo,
   c.contado_efectivo::float AS contado_efectivo, c.diferencia::float AS diferencia, c.totales, c.conteo, coalesce(c.notas_cierre, '') AS notas_cierre, c.reabierta_en IS NOT NULL AS reabierta`;
-const r2 = (n: number) => Math.round(n * 100) / 100;
+const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 
 async function totalesDe(id: number, t?: Parameters<typeof uno>[2]): Promise<TotalesCaja> {
   const f = await sel<{ metodo: string; m: number; n: number }>(`SELECT metodo, sum(monto)::float AS m, count(*)::int AS n FROM ventas.cobros WHERE caja_sesion_id = :id AND anulado_en IS NULL GROUP BY metodo`, { id }, t);

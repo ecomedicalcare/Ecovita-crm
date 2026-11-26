@@ -8,13 +8,8 @@ import type { Peticion } from '../acceso/registro';
  * módulos, horas, producción clínica) + historial (últimos 200, filtros por módulo y fechas) y
  * su exportación a CSV y a Excel (tabla HTML con formato que Excel abre como hoja). Fechas en hora de Santo Domingo.
  */
-const q = async <T extends object>(sql: string, r: Record<string, unknown>): Promise<T[]> => {
-  try {
-    return await sel<T & Record<string, unknown>>(sql, r);
-  } catch {
-    return [];
-  }
-};
+/** Auditoría etapa 1 #9: los errores de la base suben (500 registrado), no se muestran como «no hay nada». */
+const q = <T extends object>(sql: string, r: Record<string, unknown>) => sel<T & Record<string, unknown>>(sql, r) as Promise<T[]>;
 const diaRd = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santo_Domingo' }).format(d);
 const haceDias = (n: number) => diaRd(new Date(Date.now() - n * 86400_000));
 

@@ -1,4 +1,5 @@
 import { MOV_BANCO, MOV_CAJA, signoMov, type MovTes, type MovsTes } from '@ecovita/shared';
+import { HttpError } from '@/lib/http';
 import { ej, num, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
@@ -86,9 +87,10 @@ export async function transferir(q: Quien, i: Record<string, unknown>, p: Petici
     const ent = await mover(c, d.t, d.id, d.t === 'caja' ? 'reposicion' : 'transferencia', monto, fecha, `Transferencia de «${sal.nombre}»${nota ? ` — ${nota}` : ''}`, { origen: 'transferencia' }, q.uid);
     const ctas = await sel<{ t: string; cta: number | null }>(`SELECT 'o' AS t, cuenta_contable_id::int AS cta FROM ${T[o.t].tabla} WHERE id = :o UNION ALL SELECT 'd', cuenta_contable_id::int FROM ${T[d.t].tabla} WHERE id = :d`, { o: o.id, d: d.id }, c);
     const co = ctas.find((x) => x.t === 'o')?.cta, cd = ctas.find((x) => x.t === 'd')?.cta;
-    let numero = '';
+    let numero = '', falta = co && cd && co !== cd ? '' : 'falta la cuenta contable de alguna de las dos cuentas';
     if (co && cd && co !== cd) {
-      const dia = await diarioMov(c).catch(() => null);
+      // Auditoría etapa 1 #3: solo la falta del diario se tolera (y se dice); un error de la base aborta todo, no se esconde
+      const dia = await diarioMov(c).catch((e) => { if (e instanceof HttpError) { falta = 'falta elegir el «Diario para movimientos» en Contabilidad › Ajustes'; return null; } throw e; });
       if (dia) {
         numero = await siguienteNumero(dia.codigo, c);
         const desc = `Transferencia de «${sal.nombre}» a «${ent.nombre}»${nota ? ` — ${nota}` : ''}`.slice(0, 250);
@@ -97,8 +99,8 @@ export async function transferir(q: Quien, i: Record<string, unknown>, p: Petici
         await ej(`UPDATE ${T[d.t].mov} SET asiento_id = :aid WHERE id = :m`, { aid, m: ent.movId }, c);
       }
     }
-    return { de: sal.nombre, a: ent.nombre, numero };
+    return { de: sal.nombre, a: ent.nombre, numero, falta };
   });
-  await registrarLog(q.uid, 'tes_transferencia', 'tesoreria', `Transfirió ${dinero(monto)} de «${r.de}» a «${r.a}»${r.numero ? ` · asiento ${r.numero}` : ''}`, p);
-  return { mensaje: `Transferencia de ${dinero(monto)} registrada${r.numero ? ` con el asiento ${r.numero}` : ' (sin asiento: falta la cuenta contable de alguna de las dos o el diario)'}.` };
+  await registrarLog(q.uid, 'tes_transferencia', 'tesoreria', `Transfirió ${dinero(monto)} de «${r.de}» a «${r.a}»${r.numero ? ` · asiento ${r.numero}` : ` · sin asiento (${r.falta})`}`, p);
+  return { mensaje: `Transferencia de ${dinero(monto)} registrada${r.numero ? ` con el asiento ${r.numero}` : ` sin asiento: ${r.falta}`}.`, aviso: r.numero ? '' : r.falta };
 }

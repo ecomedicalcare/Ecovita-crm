@@ -1,3 +1,4 @@
+import { anotar } from '@/lib/http';
 import type { DatosPlantillasIm, PdfDoc, PedidoGuardarIm, RespGuardarIm, ResumenPlantillas } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 import { cfgTexto, recargarConfig } from '../acceso/config';
@@ -40,7 +41,7 @@ export async function datos(q: Quien, origen: string): Promise<DatosPlantillasIm
   const [ajustes, plantillas, uso, pulso, c] = await Promise.all([leerAjustes(), leerPlantillas(), usoDelMes(),
     uno<{ mes: number; recetas: number; vigentes: number }>(`SELECT count(*)::int AS mes, count(*) FILTER (WHERE tipo = 'receta')::int AS recetas,
       count(*) FILTER (WHERE coalesce(fecha_vencimiento, current_date) >= current_date)::int AS vigentes FROM documentos.indicaciones
-      WHERE estado <> 'anulada' AND deleted_at IS NULL AND fecha_emision >= date_trunc('month', current_date)`).catch(() => null), canales()]);
+      WHERE estado <> 'anulada' AND deleted_at IS NULL AND fecha_emision >= date_trunc('month', current_date)`).catch(anotar('plantillas', null)), canales()]);
   const r = await recibo(q, 0, origen, true);
   r.vence = sumar(hoyRd(), ajustes.indicacion_vigencia_dias);
   return {
@@ -63,7 +64,7 @@ export async function guardar(q: Quien, i: PedidoGuardarIm, p: Peticion): Promis
 
 /** Lo que muestra el centro de Plantillas por familia, según los permisos de cada quien. */
 export async function resumen(q: Quien): Promise<ResumenPlantillas> {
-  const n = async (sql: string) => (await uno<{ a: number; b: number }>(sql).catch(() => null)) ?? { a: 0, b: 0 };
+  const n = async (sql: string) => (await uno<{ a: number; b: number }>(sql).catch(anotar('plantillas', null))) ?? { a: 0, b: 0 };
   let indicaciones: ResumenPlantillas['indicaciones'] = null;
   if (puedeIndicaciones(q)) {
     const pl = await leerPlantillas();

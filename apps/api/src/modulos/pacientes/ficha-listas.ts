@@ -27,11 +27,13 @@ export async function listasFicha(p: FichaPaciente, puede: PermisosFicha): Promi
   const evals: EvalFicha[] = (await sel<Record<string, unknown>>(`SELECT id, codigo, estado, ${F('creado_en')} AS fecha, ${medico('medico_usuario_id')} AS medico FROM ${EV}
       ORDER BY creado_en DESC LIMIT 20`, { id }))
     .map((r) => ({ id: Number(r.id), codigo: String(r.codigo ?? ''), estado: String(r.estado ?? 'borrador'), fecha: String(r.fecha), medico: s(r.medico) }));
-  const ue = await uno<Record<string, unknown>>(`SELECT ${F('creado_en')} AS fecha, diagnostico_cie10 AS dx, sv_ta_sistolica AS sis, sv_ta_diastolica AS dia, sv_fc AS fc, sv_peso AS peso, sv_talla AS talla
+  const ue = await uno<Record<string, unknown>>(`SELECT ${F('creado_en')} AS fecha,
+      CASE WHEN jsonb_typeof(diagnosticos) = 'array' THEN nullif(btrim(coalesce(diagnosticos->0->>'codigo', '') || ' ' || coalesce(diagnosticos->0->>'nombre', '')), '') END AS dx,
+      sv_presion_sistolica AS sis, sv_presion_diastolica AS dia, sv_fc AS fc, sv_peso AS peso, sv_talla AS talla
       FROM ${EV} ORDER BY creado_en DESC LIMIT 1`, { id });
   const ultimaEval: UltimaEval | null = ue ? { fecha: String(ue.fecha), dx: s(ue.dx), sis: n(ue.sis), dia: n(ue.dia), fc: n(ue.fc), peso: n(ue.peso), talla: n(ue.talla) } : null;
-  const vitales: VitalFicha[] = (await sel<Record<string, unknown>>(`SELECT to_char(creado_en, 'DD/MM/YY') AS f, sv_ta_sistolica AS sis, sv_ta_diastolica AS dia, sv_fc AS fc, sv_peso AS peso
-      FROM ${EV} AND sv_ta_sistolica > 0 ORDER BY creado_en DESC LIMIT 8`, { id }))
+  const vitales: VitalFicha[] = (await sel<Record<string, unknown>>(`SELECT to_char(creado_en, 'DD/MM/YY') AS f, sv_presion_sistolica AS sis, sv_presion_diastolica AS dia, sv_fc AS fc, sv_peso AS peso
+      FROM ${EV} AND sv_presion_sistolica > 0 ORDER BY creado_en DESC LIMIT 8`, { id }))
     .reverse().map((r) => ({ f: String(r.f), sis: Number(r.sis), dia: Number(r.dia ?? 0), fc: n(r.fc), peso: n(r.peso) }));
 
   const certs = (await sel<Record<string, unknown>>(

@@ -49,6 +49,10 @@ export function ipDe(req: Request): string | null {
  * PostgreSQL y la pila. Nunca `detail`, `where` ni los parámetros de la consulta, que pueden traer valores de columnas
  * (nombres, cédulas, diagnósticos). Auditoría R-04.
  */
+/** Auditoría etapa 1 #24: para contadores y datos de adorno que no deben tumbar la pantalla. Devuelve el valor por
+ * defecto, pero deja el error en el registro del servidor (antes `.catch(() => null)` lo perdía). */
+export const anotar = <T,>(donde: string, porDefecto: T) => (e: unknown): T => { console.error(`[${donde}]`, resumenError(e)); return porDefecto; };
+
 export function resumenError(e: unknown) {
   if (!(e instanceof Error)) return { tipo: typeof e };
   const pg = e as Error & { code?: string; table?: string; column?: string; constraint?: string; schema?: string; routine?: string };

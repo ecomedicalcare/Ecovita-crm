@@ -30,7 +30,7 @@ export async function stats(id: number): Promise<StatsMedico> {
   const cc = await colMedico('documentos.certificados', ['medico_ref_id', 'medico_id']);
   if (cc) s.certificados = await cuenta(`SELECT COUNT(*) AS n FROM documentos.certificados WHERE deleted_at IS NULL AND ${cc} = :id`, r);
   if (await hayColumna('clinico.historias_clinicas', 'medico_ref_id')) s.historias = await cuenta('SELECT COUNT(*) AS n FROM clinico.historias_clinicas WHERE deleted_at IS NULL AND medico_ref_id = :id', r);
-  for (const [t, k] of [['evaluaciones_medicas', 'evaluacionesPend'], ['notas_evolucion', 'notasPend']] as const) {
+  for (const [t, k] of [['clinico.evaluaciones', 'evaluacionesPend'], ['clinico.notas_evolucion', 'notasPend']] as const) {
     const c = await colMedico(t, ['medico_firma_id', 'medico_id']);
     if (c && (await hayColumna(t, 'estado'))) s[k] = await cuenta(`SELECT COUNT(*) AS n FROM ${t} x WHERE x.${c} = :id AND x.estado = 'borrador'${await vivo(t, 'x')}`, r);
   }

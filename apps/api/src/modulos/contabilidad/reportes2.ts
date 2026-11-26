@@ -1,3 +1,4 @@
+import { redondear2 } from '@ecovita/shared';
 import type { Centros, Flujo, Itbis, MesItbis } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
@@ -13,7 +14,7 @@ import { SIN_CIERRE, rango } from './reportes';
  *   confirma el contador con el formulario de la DGII.
  * - Centros de costo: el centro de la línea o, si no tiene, el del asiento.
  */
-const r2 = (n: number) => Math.round(n * 100) / 100;
+const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 const VIVA = `deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado'`;
 const SALE = `tipo IN ('gasto', 'retiro', 'cargo')`;
 const CAT: Record<string, string> = { cobros: 'Cobros (citas y ventas)', gastos: 'Pagos de gastos', compras: 'Pagos a proveedores', transferencias: 'Transferencias entre cuentas', otros: 'Otros (depósitos, retiros, reposiciones, ajustes)' };
