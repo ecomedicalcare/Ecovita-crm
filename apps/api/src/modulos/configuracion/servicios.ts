@@ -1,3 +1,4 @@
+import { anotar } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
 import { cfg, cfgTexto } from '../acceso/config';
 import { tienePermiso, type PermisoPedido } from '@ecovita/shared';
@@ -19,9 +20,9 @@ export async function extraPacs(q: Quien) {
       (SELECT count(*)::int FROM pacs.informes i JOIN pacs.estudios e ON e.id = i.estudio_id AND e.deleted_at IS NULL
         WHERE i.deleted_at IS NULL AND i.estado_informe = 'final') AS firm,
       (SELECT count(*)::int FROM pacs.informes i JOIN pacs.estudios e ON e.id = i.estudio_id AND e.deleted_at IS NULL
-        WHERE i.deleted_at IS NULL AND i.estado_informe = 'final' AND i.firmado_en IS NOT NULL AND i.firmado_en + make_interval(months => :vig) > now()) AS vig`, { vig }).catch(() => null);
+        WHERE i.deleted_at IS NULL AND i.estado_informe = 'final' AND i.firmado_en IS NOT NULL AND i.firmado_en + make_interval(months => :vig) > now()) AS vig`, { vig }).catch(anotar('configuracion/servicios', null));
   const pl = await sel<{ m: string; n: number }>(`SELECT upper(coalesce(modalidad, 'OTR')) AS m, count(*)::int AS n FROM pacs.plantillas_informe
-    WHERE deleted_at IS NULL AND coalesce(activa, true) GROUP BY 1 ORDER BY 2 DESC`).catch(() => []);
+    WHERE deleted_at IS NULL AND coalesce(activa, true) GROUP BY 1 ORDER BY 2 DESC`).catch(anotar('configuracion/servicios', []));
   const u = await cfgTexto('pacs_purga_ultimo_resultado', '');
   let ultimo: unknown = null; try { ultimo = u ? JSON.parse(u) : null; } catch { ultimo = null; }
   return { ...(r ?? {}), plantillas: Object.fromEntries(pl.map((x) => [x.m, x.n])), ultimo, admin: await cfgTexto('smtp_admin_email', ''),
@@ -31,10 +32,10 @@ export async function extraPacs(q: Quien) {
 /** Inventario: existencia y mínimo de cada artículo activo y los días que faltan para cada vencimiento (la vista recalcula en vivo). */
 export async function extraInv() {
   const a = await sel<{ s: number; m: number }>(`SELECT stock_actual::float AS s, stock_minimo::float AS m FROM inventario.articulos
-    WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' AND stock_minimo > 0 LIMIT 2000`).catch(() => []);
+    WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' AND stock_minimo > 0 LIMIT 2000`).catch(anotar('configuracion/servicios', []));
   const v = await sel<{ d: number }>(`SELECT (fecha_vencimiento - ${HOY})::int AS d FROM inventario.articulos
-    WHERE deleted_at IS NULL AND stock_actual > 0 AND fecha_vencimiento IS NOT NULL AND fecha_vencimiento <= ${HOY} + 365 LIMIT 2000`).catch(() => []);
-  const n = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM inventario.articulos WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo'`).catch(() => null);
+    WHERE deleted_at IS NULL AND stock_actual > 0 AND fecha_vencimiento IS NOT NULL AND fecha_vencimiento <= ${HOY} + 365 LIMIT 2000`).catch(anotar('configuracion/servicios', []));
+  const n = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM inventario.articulos WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo'`).catch(anotar('configuracion/servicios', null));
   return { articulos: n?.n ?? 0, stock: a.map((x) => [x.s, x.m]), vence: v.map((x) => x.d) };
 }
 

@@ -21,8 +21,7 @@ async function columnas(d: Datos): Promise<Record<string, unknown>> {
     especialidad_id: d.especialidadId, subespecialidad: d.subespecialidad, consultorio: d.consultorio, email: d.email, telefono: d.telefono, telefono_alt: d.telefonoAlt,
     direccion: d.direccion, notas: d.notas,
   };
-  if (d.especialidadId && (await hayColumna('clinico.medicos', 'especialidad')))
-    todo.especialidad = (await uno<{ n: string }>('SELECT nombre AS n FROM clinico.especialidades WHERE id = :id', { id: d.especialidadId }))?.n ?? null;
+  // Auditoría: en PostgreSQL no hay columna de texto «especialidad» (solo especialidad_id); escribirla rompía el guardado.
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(todo)) if (await hayColumna('clinico.medicos', k)) out[k] = v;
   return out;

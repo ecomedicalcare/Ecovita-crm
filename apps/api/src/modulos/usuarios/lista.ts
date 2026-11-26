@@ -8,14 +8,8 @@ import { medicosDeUsuarios } from '../medicos/vinculo';
  * Lista y pulso de Gestión de usuarios = obtenerUsuarios() + obtenerEstadisticasUsuarios() de funciones-usuarios.php.
  * Las solicitudes del registro público sin aprobar no salen en la lista (van en «Solicitudes»). Sin secretos.
  */
-const sel = async <T extends object>(sql: string, r: Record<string, unknown> = {}): Promise<T[]> => {
-  try {
-    return await pgSel<T & Record<string, unknown>>(sql, r);
-  } catch (e) {
-    console.error('[usuarios]', (e as Error).message);
-    return [];
-  }
-};
+/** Auditoría etapa 1 #9: los errores de la base suben (500 registrado), no se muestran como «sin usuarios». */
+const sel = <T extends object>(sql: string, r: Record<string, unknown> = {}) => pgSel<T & Record<string, unknown>>(sql, r) as Promise<T[]>;
 const iso = (d: Date | string | null) => (d ? new Date(d).toISOString() : null);
 
 export interface FiltrosUsuarios {

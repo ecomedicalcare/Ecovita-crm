@@ -1,3 +1,4 @@
+import { anotar } from '@/lib/http';
 import { DIAS_CFG, HORARIO_DEF, PARAMS_AGENDA, feriadosOficialesRD, type DatosHorarios, type FeriadoCfg, type HorarioDiaCfg, type ParamAgenda } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
@@ -39,10 +40,10 @@ export async function leerHorarios(q: Quien): Promise<DatosHorarios> {
   const cierra = ferHoy?.cierre && ferHoy.cierre < h.fin ? ferHoy.cierre : h.fin;
   const lunes = sumarDias(hoy, -(dHoy - 1));
   const citas = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND estado <> 'cancelada'
-      AND fecha::date BETWEEN :a AND :b`, { a: lunes, b: sumarDias(lunes, 6) }).then((r) => r?.n ?? 0).catch(() => 0);
+      AND fecha::date BETWEEN :a AND :b`, { a: lunes, b: sumarDias(lunes, 6) }).then((r) => r?.n ?? 0).catch(anotar('configuracion/horarios', 0));
   const ultimo = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
       coalesce((SELECT coalesce(nullif(x.nombre, ''), x.usuario) FROM seguridad.usuarios x WHERE x.id = a.usuario_id), '') AS por
-    FROM sistema.auditoria a WHERE a.modulo = 'configuracion' AND a.accion = 'cfg:horarios' ORDER BY a.creado_en DESC LIMIT 1`).catch(() => null);
+    FROM sistema.auditoria a WHERE a.modulo = 'configuracion' AND a.accion = 'cfg:horarios' ORDER BY a.creado_en DESC LIMIT 1`).catch(anotar('configuracion/horarios', null));
   return {
     dias, params, feriados,
     oficiales: { [y]: feriadosOficialesRD(y), [y + 1]: feriadosOficialesRD(y + 1) },

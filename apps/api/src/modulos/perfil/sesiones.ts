@@ -10,14 +10,8 @@ import { olvidarEstado } from '@/lib/auth/estado';
  * de perfil.php) + cerrar_otras_sesiones, cerrar_sesion_individual, renombrar_sesion, olvidar_dispositivo(s).
  * Las sesiones son las de Ecognia (seguridad.sesiones, una por familia/dispositivo); las del CRM PHP quedan en su base.
  */
-const q = async <T extends object>(sql: string, r: Record<string, unknown>): Promise<T[]> => {
-  try {
-    return await sel<T & Record<string, unknown>>(sql, r);
-  } catch (e) {
-    console.error('[perfil/sesiones]', (e as Error).message);
-    return [];
-  }
-};
+/** Auditoría etapa 1 #9: los errores de la base suben (500 registrado), no se muestran como «no hay nada». */
+const q = <T extends object>(sql: string, r: Record<string, unknown>) => sel<T & Record<string, unknown>>(sql, r) as Promise<T[]>;
 const iso = (d: Date | string | null) => (d ? new Date(d).toISOString() : null);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

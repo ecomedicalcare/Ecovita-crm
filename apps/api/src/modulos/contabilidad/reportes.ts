@@ -1,3 +1,4 @@
+import { redondear2 } from '@ecovita/shared';
 import type { Balance, Balanza, CuentaMonto, Resultados } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
 import { exigir, type Quien } from '../tesoreria/comun';
@@ -9,7 +10,7 @@ import { exigir, type Quien } from '../tesoreria/comun';
  */
 export const SIN_CIERRE = `AND coalesce(a.referencia, '') NOT LIKE 'cierre:%'`;
 const OK = `a.estado = 'confirmado' AND a.deleted_at IS NULL AND det.deleted_at IS NULL`;
-const r2 = (n: number) => Math.round(n * 100) / 100;
+const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 const fecha = (v: string | null, d: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : d);
 const hoyRd = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
 /** Rango del reporte (por defecto, el mes en curso) siempre en orden. */

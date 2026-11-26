@@ -82,11 +82,9 @@ export function faltan(r: { cedula?: string | null; pasaporte?: string | null; f
   return f;
 }
 
-export const sel = <T extends object>(sql: string, r: Record<string, unknown> = {}) =>
-  pgSel<T & Record<string, unknown>>(sql, r).catch((e: Error) => {
-    console.error('[pacientes]', e.message, sql.slice(0, 160));
-    return [] as T[];
-  }) as Promise<T[]>;
+/** Auditoría etapa 1 #1: un error de la base ya no se vuelve «lista vacía» (escondía fallos y permitía duplicados): sube
+ * a `responderError`, que lo registra y responde 500. */
+export const sel = <T extends object>(sql: string, r: Record<string, unknown> = {}) => pgSel<T & Record<string, unknown>>(sql, r) as Promise<T[]>;
 export const uno = async <T extends object>(sql: string, r: Record<string, unknown> = {}) => (await sel<T>(sql, r))[0];
 
 /** En PostgreSQL todas las tablas y columnas existen (las conserva el esquema); se mantiene para las llamadas viejas. */

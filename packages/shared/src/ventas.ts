@@ -24,7 +24,16 @@ export interface LineaVenta { item_id: number | null; descripcion: string; canti
 export interface LineaCalc extends LineaVenta { subtotal: number; descuento: number; impuesto: number; total: number }
 export interface TotalesVenta { subtotal: number; descuento: number; impuestos: number; total: number; porTasa: { tasa: number; base: number; impuesto: number }[] }
 
-const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+/**
+ * Redondeo a centavos ÚNICO de todo Ecognia (auditoría etapa 1 #2): mitad hacia arriba alejándose de cero y exacto con
+ * decimales binarios (1.005 → 1.01, 0.285 → 0.29, −2.675 → −2.68), también con montos grandes, donde sumar EPSILON no alcanza.
+ */
+export function redondear2(n: number): number {
+  if (!Number.isFinite(n)) return 0;
+  const a = Math.abs(n), s = String(a), v = /e/i.test(s) ? Math.round(a * 100) : Math.round(Number(`${s}e2`));
+  return (Math.sign(n) || 1) * v / 100 || 0;
+}
+const r2 = redondear2;
 export function calcularLinea(l: LineaVenta): LineaCalc {
   const subtotal = r2(l.cantidad * l.precio), descuento = r2(subtotal * (Math.min(100, Math.max(0, l.descuento_pct)) / 100));
   const impuesto = r2((subtotal - descuento) * (l.impuesto_tasa / 100));

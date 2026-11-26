@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
 import { cifrar, descifrar } from '@/lib/cifrado';
-import { ej, uno } from '@/lib/pg';
+import { ej, uno, type Cliente } from '@/lib/pg';
 
 /** Secretos del e-CF (fin-5b), cifrados en finanzas.ecf_secretos. Nunca salen al navegador: solo «cargado sí/no». */
 export type ClaveSecreto = 'certificado' | 'clave_certificado' | 'proveedor_api_key';
 
-export async function guardarSecreto(clave: ClaveSecreto, datos: Buffer, uid: number) {
+export async function guardarSecreto(clave: ClaveSecreto, datos: Buffer, uid: number, c?: Cliente) {
   await ej(`INSERT INTO finanzas.ecf_secretos (clave, valor, actualizado_por) VALUES (:clave, :valor, :uid)
-    ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, actualizado_por = excluded.actualizado_por, actualizado_en = now()`, { clave, valor: cifrar(datos), uid });
+    ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, actualizado_por = excluded.actualizado_por, actualizado_en = now()`, { clave, valor: cifrar(datos), uid }, c);
 }
 export async function borrarSecreto(clave: ClaveSecreto) { await ej(`DELETE FROM finanzas.ecf_secretos WHERE clave = :clave`, { clave }); }
 

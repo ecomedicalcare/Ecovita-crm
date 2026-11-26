@@ -1,4 +1,4 @@
-import { METODOS_COBRO } from '@ecovita/shared';
+import { METODOS_COBRO, redondear2 } from '@ecovita/shared';
 import { BotonIcono, Boton } from '@/kit';
 import { Cifras } from './Cifras';
 import type { Pago } from './api';
@@ -8,7 +8,7 @@ import type { Pago } from './api';
  * Lo que falta se calcula en vivo y «Completar» pone el resto en la última parte. Deben sumar el total exacto.
  */
 const METODOS = METODOS_COBRO.filter(([k]) => ['efectivo', 'tarjeta', 'transferencia', 'cheque', 'otro'].includes(k));
-export const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+export const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 
 export function Mixto({ total, pagos, onCambiar }: { total: number; pagos: Pago[]; onCambiar: (p: Pago[]) => void }) {
   const suma = r2(pagos.reduce((s, p) => s + (p.monto || 0), 0)), falta = r2(total - suma);

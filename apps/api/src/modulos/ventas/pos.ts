@@ -1,4 +1,4 @@
-import { METODOS_COBRO } from '@ecovita/shared';
+import { METODOS_COBRO, redondear2 } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
@@ -29,7 +29,7 @@ export async function catalogoPos(q: Quien) {
 }
 
 interface Pago { metodo: string; monto: number; referencia: string }
-const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100; // mismo redondeo que packages/shared/src/ventas.ts
+const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 
 /** Pagos del POS: suman el total exacto (el cambio del efectivo se calcula en la pantalla y no se registra como cobro). */
 function pagosDe(v: unknown): Pago[] {

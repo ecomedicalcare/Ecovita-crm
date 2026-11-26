@@ -1,4 +1,5 @@
 import { estadoSecuencia, type AvisoNcf } from '@ecovita/shared';
+import { resumenError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
 import { ULTIMO } from './ncf';
@@ -18,5 +19,9 @@ export async function avisosNcf(): Promise<AvisoNcf[]> {
     return filas.map((f) => ({ ...f, estado: estadoSecuencia({ ...f, activo: true }, hoy, dias) }))
       .filter((f) => f.estado !== 'activa' && f.estado !== 'pausada')
       .map((f) => ({ id: f.id, serie: f.serie, estado: f.estado as AvisoNcf['estado'], disponibles: f.disponibles, vence: f.vence_el }));
-  } catch { return []; }
+  } catch (e) {
+    // Auditoría etapa 1 #8: la campanita no se cae por esto, pero el fallo queda registrado (antes se perdía en silencio)
+    console.error('[ncf] no se pudieron revisar las secuencias', resumenError(e));
+    return [];
+  }
 }

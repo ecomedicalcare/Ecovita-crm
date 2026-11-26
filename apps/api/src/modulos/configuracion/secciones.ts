@@ -1,3 +1,4 @@
+import { anotar } from '@/lib/http';
 import { CERT_FMT, ESQUEMAS_CFG, esSecreto, tienePermiso, type PermisoPedido, TEXTOS_EVAL, formatoCertValido, frasesNota, largoExpediente, prefijoCert, type CampoCfg, type DatosSeccionCfg, type TabEsquema } from '@ecovita/shared';
 import { pg, sel, uno } from '@/lib/pg';
 import { cfg, cfgTexto } from '../acceso/config';
@@ -55,7 +56,7 @@ export async function leerSeccion(q: Quien, tab: string): Promise<DatosSeccionCf
   if (tab === 'perfil_tributario') Object.assign(extra, { rnc: await cfgTexto('clinic_rnc', ''), razon: (await cfgTexto('clinic_name', '')) || (await cfgTexto('clinic_nombre_com', '')) });
   const ultimo = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
       coalesce((SELECT coalesce(nullif(x.nombre, ''), x.usuario) FROM seguridad.usuarios x WHERE x.id = a.usuario_id), '') AS por
-    FROM sistema.auditoria a WHERE a.modulo = 'configuracion' AND a.accion = :a ORDER BY a.creado_en DESC LIMIT 1`, { a: `cfg:${tab}` }).catch(() => null);
+    FROM sistema.auditoria a WHERE a.modulo = 'configuracion' AND a.accion = :a ORDER BY a.creado_en DESC LIMIT 1`, { a: `cfg:${tab}` }).catch(anotar('configuracion', null));
   return { ajustes, extra, ultimo: ultimo ?? null };
 }
 
@@ -64,7 +65,7 @@ async function extraCert() {
   const r = await uno<{ e: number; v: number; p: number }>(`SELECT count(*)::int AS e, count(*) FILTER (WHERE fecha_vencimiento >= current_date)::int AS v,
       count(*) FILTER (WHERE fecha_vencimiento BETWEEN current_date AND current_date + 15)::int AS p
     FROM documentos.certificados WHERE deleted_at IS NULL AND coalesce(estado, '') <> 'anulado'
-      AND extract(year FROM fecha_emision AT TIME ZONE 'America/Santo_Domingo') = extract(year FROM now() AT TIME ZONE 'America/Santo_Domingo')`).catch(() => null);
+      AND extract(year FROM fecha_emision AT TIME ZONE 'America/Santo_Domingo') = extract(year FROM now() AT TIME ZONE 'America/Santo_Domingo')`).catch(anotar('configuracion', null));
   return {
     proximo: await siguienteNumero().catch(() => ''), emitidos: r?.e ?? 0, vigentes: r?.v ?? 0, porVencer: r?.p ?? 0,
     clinica: (await cfgTexto('clinic_name', '')) || (await cfgTexto('clinic_nombre_com', 'ECOMEDICC')), rnc: await cfgTexto('clinic_rnc', ''),
@@ -78,7 +79,7 @@ async function extraEval() {
       count(*) FILTER (WHERE creado_en >= date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')::int AS m,
       count(*) FILTER (WHERE (creado_en AT TIME ZONE 'America/Santo_Domingo')::date = (now() AT TIME ZONE 'America/Santo_Domingo')::date)::int AS h,
       count(*) FILTER (WHERE estado = 'borrador')::int AS b
-    FROM clinico.evaluaciones WHERE deleted_at IS NULL AND coalesce(estado, '') <> 'anulado'`).catch(() => null);
+    FROM clinico.evaluaciones WHERE deleted_at IS NULL AND coalesce(estado, '') <> 'anulado'`).catch(anotar('configuracion', null));
   return { mes: r?.m ?? 0, hoy: r?.h ?? 0, borradores: r?.b ?? 0, clinica: (await cfgTexto('clinic_name', '')) || 'ECOMEDICC' };
 }
 /** Pulso de Documentos legales: firmados este mes, por firmar (y atrasados), revocados del año, plantillas y % en modo paciente. */
@@ -92,7 +93,7 @@ async function extraDl() {
       count(*) FILTER (WHERE estado = 'firmado' AND fecha_firma >= now() - interval '90 days')::int AS f90,
       count(*) FILTER (WHERE estado = 'firmado' AND modo_firma = 'paciente' AND fecha_firma >= now() - interval '90 days')::int AS k90,
       (SELECT count(*)::int FROM documentos.medico_legal_plantillas WHERE coalesce(activo, true) AND deleted_at IS NULL) AS tpl
-    FROM documentos.medico_legales WHERE deleted_at IS NULL`, { pd }).catch(() => null);
+    FROM documentos.medico_legales WHERE deleted_at IS NULL`, { pd }).catch(anotar('configuracion', null));
   return { ...(r ?? {}), clinica: (await cfgTexto('clinic_nombre_com', '')) || 'la clínica' };
 }
 /** Un texto igual al de siempre se guarda vacío: si el de siempre cambia, se usa el nuevo (guardar_evaluaciones). */

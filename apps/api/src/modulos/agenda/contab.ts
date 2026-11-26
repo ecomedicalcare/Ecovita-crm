@@ -1,3 +1,4 @@
+import { redondear2 } from '@ecovita/shared';
 import { ej, sel, uno, type Cliente } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
 import { err, hoyRd } from './comun';
@@ -87,7 +88,7 @@ export async function postearAsiento(c: Cliente, citaId: number, uid: number, op
   const diario = await cfgNum(d.tipo === 'caja' ? 'diario_ingresos_caja_id' : 'diario_ingresos_banco_id', 0, 0, Number.MAX_SAFE_INTEGER);
   if (!diario) return fallo(`Falta elegir el «Diario para pagos por ${lbl}» en Configuración → Horarios`);
 
-  const monto = Math.round(((opc.monto && opc.monto > 0 ? opc.monto : Number(cita.costo_final)) + Number.EPSILON) * 100) / 100;
+  const monto = redondear2(opc.monto && opc.monto > 0 ? opc.monto : Number(cita.costo_final));
   let fecha = String(cita.fecha_txt ?? '').slice(0, 10) || (await uno<{ f: string }>(`SELECT to_char(fecha, 'YYYY-MM-DD') AS f FROM agenda.citas WHERE id = :id`, { id: citaId }, c))!.f;
   let desc = `Ingreso por cita #${citaId} — ${String(cita.nombre ?? '')} — ${String(cita.estudio ?? '')}${opc.nota ? ` · ${opc.nota}` : ''}`;
   let per = await periodoDe(fecha, c);

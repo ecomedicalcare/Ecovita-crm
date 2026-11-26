@@ -1,4 +1,4 @@
-import { ncfGastoValido, type GxDatos, type GxMetodo } from '@ecovita/shared';
+import { ncfGastoValido, type GxDatos, type GxMetodo, redondear2 } from '@ecovita/shared';
 
 /**
  * Lector propio de Gasto Express (gxLeerTexto / gxSanear del CRM): entiende un dictado («gasté mil quinientos en gasolina,
@@ -32,7 +32,7 @@ export function monto(s0: string): number | null {
   else if (/^\d+,\d{1,2}$/.test(s)) s = s.replace(',', '.');
   else s = s.replace(/,/g, '');
   const n = Number(s);
-  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+  return Number.isFinite(n) ? redondear2(n) : null;
 }
 
 export function leerTexto(txt: string, esOcr = false): GxDatos {

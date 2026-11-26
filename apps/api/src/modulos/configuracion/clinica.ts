@@ -1,3 +1,4 @@
+import { anotar } from '@/lib/http';
 import { BOOLS_CLINICA, IMAGENES_CLINICA, NUMEROS_CLINICA, TEXTOS_CLINICA, type AjustesClinica, type DatosClinicaCfg, type ImagenClinica } from '@ecovita/shared';
 import { guardarArchivo } from '@/lib/archivos';
 import { uno } from '@/lib/pg';
@@ -33,7 +34,7 @@ export async function leerClinica(q: Quien): Promise<DatosClinicaCfg> {
   for (const k of Object.keys(IMAGENES_CLINICA) as ImagenClinica[]) imagenes[k] = (await imgPara(await cfgTexto(k, ''))) || null;
   const u = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
       coalesce((SELECT coalesce(nullif(x.nombre, ''), x.usuario) FROM seguridad.usuarios x WHERE x.id = a.usuario_id), '') AS por
-    FROM sistema.auditoria a WHERE a.modulo = 'configuracion' AND a.accion = 'cfg:clinica' ORDER BY a.creado_en DESC LIMIT 1`).catch(() => null);
+    FROM sistema.auditoria a WHERE a.modulo = 'configuracion' AND a.accion = 'cfg:clinica' ORDER BY a.creado_en DESC LIMIT 1`).catch(anotar('configuracion/clinica', null));
   return { ajustes: a as AjustesClinica, imagenes, ultimo: u ?? null, puede: cfgPuede(q, 'clinica') };
 }
 

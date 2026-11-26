@@ -1,3 +1,4 @@
+import { redondear2 } from '@ecovita/shared';
 /**
  * XML del e-CF (fin-5c1), en el orden exacto del XSD oficial de la DGII v1.0 (e-CF 31…47): Encabezado (Version, IdDoc,
  * Emisor, Comprador, Totales, OtraMoneda), DetallesItems, InformacionReferencia (notas) y FechaHoraFirma; la firma la
@@ -14,7 +15,7 @@ export interface DatosEcf {
 }
 export interface TotalesEcf { gravado: number; g18: number; g16: number; g0: number; exento: number; itbis18: number; itbis16: number; itbis: number; total: number }
 
-const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 const f2 = (n: number) => r2(n).toFixed(2), f4 = (n: number) => (Math.round(n * 1e4) / 1e4).toFixed(4).replace(/(\.\d{2}\d*?)0+$/, '$1');
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 const txt = (s: string, max: number) => esc(s.replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max));

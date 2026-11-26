@@ -1,3 +1,4 @@
+import { redondear2 } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { err, esFecha, exigir, hoyRd, puede, sumarDias, type Quien } from './comun';
 import { papel } from './impresos';
@@ -81,7 +82,7 @@ export async function cierre(q: Quien, g: URLSearchParams) {
     const k = d.slice(0, porMes ? 7 : 10);
     serieTodo.push(serie.get(k) ?? { k, n: 0, total: 0 });
   }
-  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const r2 = redondear2;
   const dw = DIAS[new Date(`${desde}T00:00:00Z`).getUTCDay()]!;
   const etiqueta = p === 'dia' ? `${dw[0]!.toUpperCase()}${dw.slice(1)} ${dmy(desde)}` : p === 'semana' ? `Semana del ${dm(desde)} al ${dmy(hasta)}`
     : p === 'mes' ? `${MESES[Number(desde.slice(5, 7)) - 1]!.replace(/^./, (x) => x.toUpperCase())} ${desde.slice(0, 4)}` : p === 'anio' ? `Año ${desde.slice(0, 4)}` : `Del ${dmy(desde)} al ${dmy(hasta)}`;

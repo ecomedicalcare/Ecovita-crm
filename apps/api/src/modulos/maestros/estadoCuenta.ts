@@ -1,4 +1,4 @@
-import { tieneAlgunPermiso, type EstadoCuenta, type LadoCuenta, type LadoEstado, type MovCuenta } from '@ecovita/shared';
+import { tieneAlgunPermiso, type EstadoCuenta, type LadoCuenta, type LadoEstado, type MovCuenta, redondear2 } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
@@ -11,7 +11,7 @@ import type { Quien } from './contactos';
  * antigüedad de lo abierto al corte. Por cobrar (cliente): facturas emitidas y sus cobros — con «Ver facturas» o «Ver
  * contabilidad». Por pagar (proveedor): compras y sus pagos, y los gastos de ese proveedor — solo con «Ver contabilidad».
  */
-const r2 = (n: number) => Math.round(n * 100) / 100;
+const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 const fecha = (v: string | null, d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v ?? '') ? v! : d);
 type M = Omit<MovCuenta, 'saldo'>;
 
