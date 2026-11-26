@@ -53,7 +53,8 @@ function cuerpoFacturaTicket(p: PdfVenta) {
   const d = p.doc, cot = d.tipo === 'cotizacion', tipo = d.ncf.slice(0, 3).toUpperCase(), ecf = /^E\d\d$/.test(tipo), m = d.moneda === 'DOP' ? 'RD$' : d.moneda;
   const hora = d.emitida_en ? new Date(d.emitida_en).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit', hour12: true }) : '';
   const credito = !cot && d.vence && d.vence > d.fecha;
-  const titulo = cot ? 'COTIZACIÓN' : TITULO_TICKET[tipo] ?? 'FACTURA';
+  const sc = p.sin_conexion ?? null, dif = sc?.modo === 'diferido';
+  const titulo = cot ? 'COTIZACIÓN' : dif ? 'DOCUMENTO NO VÁLIDO PARA FINES FISCALES' : TITULO_TICKET[tipo] ?? 'FACTURA';
   const cab = `${cabeceraTicket(p.centro, p.cfg.ticket_logo)}<hr class="hr"><div class="c"><div class="tit">${e(titulo)}</div>
 ${d.ncf ? `<div>${ecf ? 'e-NCF' : 'NCF'}: <span class="ncf m">${e(d.ncf)}</span></div>` : ''}${p.ncf_vence && !cot && !SIN_VENCE.includes(tipo) ? `<div class="s">Fecha Vencimiento: ${dmy(p.ncf_vence)}</div>` : ''}
 <div class="s">No. ${e(d.numero)}</div></div>${d.estado === 'anulada' ? '<div class="anul">ANULADA</div>' : ''}<hr class="hr">
@@ -72,10 +73,10 @@ ${t.porTasa.map((x) => `<div class="row"><span>${x.tasa > 0 ? `ITBIS ${x.tasa}%`
   const cobros = d.cobros.filter((c) => !c.anulado);
   const pagos = !cot && cobros.length ? `<div class="caja xs"><div class="t">PAGOS</div>${cobros.map((c) => `<div class="row"><span>${e(METODOS_COBRO.find(([k]) => k === c.metodo)?.[1] ?? c.metodo)} · ${e(c.numero)}</span><span>${num(c.monto)}</span></div>`).join('')}
 <div class="row b"><span>Saldo</span><span>${num(d.saldo)}</span></div></div>` : '';
-  const url = cot ? null : p.codigo_seguridad && p.ecf ? urlTimbreEcf({ ambiente: p.ecf.ambiente, rnc_emisor: p.centro.rnc, rnc_comprador: d.cliente_rnc, encf: d.ncf, fecha: d.fecha,
+  const url = cot || sc ? null : p.codigo_seguridad && p.ecf ? urlTimbreEcf({ ambiente: p.ecf.ambiente, rnc_emisor: p.centro.rnc, rnc_comprador: d.cliente_rnc, encf: d.ncf, fecha: d.fecha,
     total: p.ecf.total || d.total, fecha_firma: p.ecf.fecha_firma, codigo: p.codigo_seguridad, resumen: p.ecf.resumen }) : urlValidarFactura(p.token);
   const pie = `${url ? qrImg(url) : ''}${p.codigo_seguridad ? `<div class="c">Código de seguridad: <b class="m">${e(p.codigo_seguridad)}</b></div>
-<div class="c xs">Fecha de firma digital: ${e(p.ecf?.fecha_firma ?? '')}</div>` : ''}<hr class="hr"><div class="c xs">${cot ? 'Esta cotización no es un comprobante fiscal.' : ecf ? 'Representación impresa de un comprobante fiscal electrónico (e-CF). Consúltelo en la DGII con el código QR.' : 'Comprobante fiscal. Escanee el código para verificar su autenticidad.'}</div>
+<div class="c xs">Fecha de firma digital: ${e(p.ecf?.fecha_firma ?? '')}</div>` : ''}<hr class="hr">${sc ? `<div class="caja xs c">${dif ? 'Emitido sin conexión (modelo 3.2 de la DGII). Su comprobante fiscal electrónico (e-CF) se emitirá al volver la conexión y se le enviará; podrá consultarlo en la DGII a partir de las 24 horas.' : 'Comprobante fiscal emitido sin conexión (modelo 4.2 de la DGII).'}<div class="m">Ref. ${e(sc.ref)}</div></div>` : ''}<div class="c xs">${dif ? 'Este documento no es un comprobante fiscal.' : cot ? 'Esta cotización no es un comprobante fiscal.' : ecf ? 'Representación impresa de un comprobante fiscal electrónico (e-CF). Consúltelo en la DGII con el código QR.' : 'Comprobante fiscal. Escanee el código para verificar su autenticidad.'}</div>
 ${p.cfg.pie ? `<div class="c b" style="margin-top:2mm">${e(p.cfg.pie)}</div>` : ''}<div class="c xs" style="margin-top:2mm">Ecognia · Sistema de gestión clínica</div>`;
   return `${cab}${tabla}${imp}${pagos}${pie}`;
 }
