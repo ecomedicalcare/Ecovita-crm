@@ -1,0 +1,42 @@
+/* Certificación e-CF (fin-6): progreso y pasos a la izquierda, el paso abierto a la derecha; una columna en celular. */
+.cert-banda { margin: 0; display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .9rem; border-radius: .9rem; font-size: .86rem; line-height: 1.4;
+  background: color-mix(in srgb, #f59e0b 14%, transparent); border: 1px solid color-mix(in srgb, #f59e0b 35%, transparent); }
+.cert-banda > svg { flex: none; color: #d97706; margin-top: .1rem; }
+.cert-dos { display: grid; grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.cert-lado { padding: 1rem; position: sticky; top: 5rem; }
+.cert-prog { display: flex; justify-content: space-between; font-size: .76rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted); }
+.cert-prog b { color: var(--ck-acc); }
+.cert-barra { height: .45rem; border-radius: 99px; background: color-mix(in srgb, var(--ck-acc) 14%, transparent); margin: .5rem 0 .8rem; overflow: hidden; }
+.cert-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ck-acc), color-mix(in srgb, var(--ck-acc) 60%, #22d3ee)); transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+.cert-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.cert-paso { width: 100%; display: flex; align-items: center; gap: .55rem; padding: .5rem .6rem; border: 0; border-radius: .7rem; background: none; color: var(--ck-muted);
+  font: inherit; font-size: .86rem; text-align: left; cursor: pointer; transition: background .2s, color .2s; }
+.cert-paso:hover { background: color-mix(in srgb, var(--ck-acc) 7%, transparent); color: var(--ck-text); }
+.cert-paso:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 1px; }
+.cert-paso__ico { flex: none; display: grid; } .cert-paso__t { min-width: 0; overflow-wrap: anywhere; }
+.cert-paso.is-listo { color: var(--ck-text); } .cert-paso.is-listo .cert-paso__ico { color: #059669; }
+.cert-paso.is-en_curso .cert-paso__ico { color: #d97706; }
+.cert-paso.is-on { background: color-mix(in srgb, var(--ck-acc) 12%, transparent); color: var(--ck-text); font-weight: 700; }
+.cert-paso.is-on .cert-paso__ico { color: var(--ck-acc); }
+.cert-det { min-width: 0; display: grid; gap: .5rem; }
+.cert-det__n { color: var(--ck-acc); font-weight: 700; font-size: .8rem; }
+.cert-det h2 { margin: 0; font-size: 1.35rem; } .cert-det__d { margin: 0 0 .3rem; color: var(--ck-muted); }
+.cert-caja { padding: 1.1rem 1.2rem; display: grid; gap: .8rem; min-width: 0; }
+.cert-caja h3 { margin: 0; font-size: .95rem; display: flex; align-items: center; gap: .4rem; }
+.cert-auto { margin: 0; display: flex; gap: .55rem; align-items: flex-start; padding: .6rem .75rem; border-radius: .75rem; font-size: .86rem; overflow-wrap: anywhere;
+  --k: #2563eb; background: color-mix(in srgb, var(--k) 9%, transparent); }
+.cert-auto > svg { flex: none; color: var(--k); margin-top: .1rem; } .cert-auto.is-ok { --k: #059669; } .cert-auto.is-mal { --k: #dc2626; } .cert-auto.is-aviso { --k: #d97706; }
+.cert-hacer { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: .88rem; line-height: 1.45; }
+.cert-amb { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; font-size: .84rem; } .cert-amb > span { font-weight: 700; }
+.cert-amb__ops { display: flex; flex-wrap: wrap; gap: .35rem; }
+.cert-conteo { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.cert-conteo li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .85rem; }
+.cert-urls { margin: 0; display: grid; gap: .5rem; } .cert-urls dt { font-size: .76rem; font-weight: 700; color: var(--ck-muted); }
+.cert-urls dd { margin: .15rem 0 0; display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.cert-urls code { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: .8rem; padding: .35rem .55rem; border-radius: .5rem; background: color-mix(in srgb, var(--ck-text) 6%, transparent); }
+.cert-form { display: grid; gap: .7rem; padding-top: .3rem; border-top: 1px dashed var(--ck-line); }
+.cert-form__dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .7rem; }
+.cert-fin { display: grid; justify-items: center; gap: .8rem; padding: 1.2rem .5rem; text-align: center; } .cert-fin p { margin: 0; color: var(--ck-muted); }
+.cert-nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; } .cert-nav > :first-child { margin-right: auto; }
+@media (max-width: 860px) { .cert-dos { grid-template-columns: minmax(0, 1fr); } .cert-lado { position: static; order: 2; } }
+.cert-paso:focus:not(:focus-visible) { outline: none; box-shadow: none; }
