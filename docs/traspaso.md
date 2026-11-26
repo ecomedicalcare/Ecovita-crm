@@ -288,7 +288,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **pos-4** en su PR (flu-1 ya fusionado en #174). Siguiente: pos-5 y los pendientes de flu-1.
+- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): pos-4 fusionado (#175); ajustes pedidos por Carlos el 26-nov en su PR (tarjeta del POS: sombra y ícono; vista previa de factura que no aparecía al cambiar Hoja/Ticket). Siguiente: pos-5 y los pendientes de flu-1.
+  - **Para el final (Carlos, 26-nov):** revisar el responsive de **todos** los módulos con el menú lateral abierto (la tabla
+    de Configuraciones › Finanzas › Comprobantes se corta con el sidebar sin colapsar; puede pasar en otros). Con
+    `tools/qa-responsive.cjs` en 240–1440 px y con el sidebar abierto y colapsado.
   - Fusionados hoy: #170 (pos-1 y pos-2) y #171 (ronda A + plan de flujos). Carlos pidió en el chat que los PR se
     fusionen cuando el CI esté en verde.
   - **Preguntas abiertas a Carlos:**
