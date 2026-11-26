@@ -1,0 +1,4 @@
+/* Hojas del módulo (tareas): ya no van en el CSS inicial (auditoría de carga #4); las importa cada pieza que usa sus clases. */
+@import '../ecovita/tareas.css';
+@import '../ecovita/tareas-2.css';
+@import '../ecovita/tareas-3.css';

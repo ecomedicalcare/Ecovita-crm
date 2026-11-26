@@ -35,6 +35,8 @@ import { Anio } from './vistas/Anio';
 import { marcasMedicos } from './vistas/Bloque';
 import { Lista, Sala } from './vistas/Lista';
 import { Rejilla } from './vistas/Rejilla';
+import '@/kit/estilos/modulos/agenda.css';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Agenda = agenda.php, rediseñada a todo el ancho (sin panel lateral): franja de hoy, una barra de mando (vistas,

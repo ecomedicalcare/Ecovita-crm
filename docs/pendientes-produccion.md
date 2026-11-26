@@ -144,3 +144,12 @@ Falta hacer en el servidor (solo Carlos):
       «Aceptado» y el QR del PDF en la consulta de timbre de la DGII.
 - [ ] Revisar que la dirección de Mi empresa tenga 100 caracteres o menos (la DGII la corta) y que el correo y el
       teléfono (809-000-0000) estén bien escritos: salen en cada e-CF.
+
+## Carga (auditoría de los 6 fallos, 26-nov-2026; `docs/auditoria-carga.md`)
+- [ ] **Prueba de carga** antes del corte (fallo #3): autocannon o k6 contra una copia con datos ficticios, sobre lo más
+      usado (login, Agenda del día, lista de Pacientes, lista de Ventas, emitir factura) con 20–50 usuarios a la vez.
+      Meta: p95 < 2 s; si algo pasa, índice o caché. Ver también el log `[lenta]` (> 800 ms) en el servidor.
+- [ ] Con `ALERTA_ERRORES_A` puesto, romper a propósito una pantalla en Pruebas y confirmar que llega el correo
+      «Error en web …» (fallo #5; `POST /api/marco/error`, máx. 10 por usuario cada 10 min).
+- [ ] Si el servidor queda detrás de un proxy con su propio tiempo máximo, que sea **mayor de 120 s** (exportar, PDF y
+      e-CF usan ese tope en la web; fallo #1).

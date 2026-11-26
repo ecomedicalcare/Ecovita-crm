@@ -7,6 +7,7 @@ import { imprimirLista } from './imprimirLista';
 import { Origen } from '../Origen';
 import { Boton, BotonIcono, Icono, Vacio, hace } from '@/kit';
 import { colorDe, diaLargo, dinero, estudiosTxt, h12, nombreEstado, porDia, vis } from '../util';
+import '@/kit/estilos/modulos/agenda.css';
 
 /** Lista: las citas del rango agrupadas por día, con su barra de filtros (estados, pago, método, origen, estudio, médico),
  *  «Limpiar», «Imprimir lista» y los totales de lo filtrado en el encabezado (alFiltrar). */

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { colorEmp, inicialesEmp, type FiltrosEmp, type PulsoEmp } from '@ecovita/shared';
 import { Contador, Icono, nf } from '@/kit';
+import '@/kit/estilos/modulos/empresas.css';
 
 /** «Pulso de salud ocupacional» (RONDA 12): empresas, evaluaciones de 12 semanas y las más evaluadas en 90 días. */
 export function Pulso({ d, filtrar }: { d: PulsoEmp | undefined; filtrar: (c: Partial<FiltrosEmp>) => void }) {

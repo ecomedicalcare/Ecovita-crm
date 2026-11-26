@@ -1,5 +1,6 @@
 import { ESTADOS_VISIBLES, type CitaAgenda, type EstadoVisible } from '@ecovita/shared';
 import { vis } from './util';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Pie del calendario (#agLeyenda del CRM): «N citas en esta vista» con su punto en vivo, la barra proporcional por estado

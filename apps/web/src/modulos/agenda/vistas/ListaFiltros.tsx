@@ -3,6 +3,7 @@ import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, Icono } from '@/kit';
 import { ESTADOS_LISTA, FILTRO_LISTA_VACIO, cuantosFiltros, opcionesLista, type FiltroLista } from './listaFiltro';
 import { vis } from '../util';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * La barra de la vista Lista: fechas rápidas (Hoy, 7 días, Este mes) o el rango, los estados con su conteo (varios a la

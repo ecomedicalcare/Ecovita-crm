@@ -3,6 +3,7 @@ import { MOTIVOS_FIN, VIAS, type ExpedienteHc, type TratamientoHc } from '@ecovi
 import { Autocompletar, Boton, BotonEnlace, BotonIcono, Icono, Modal, confirmar, fecha, toast } from '@/kit';
 import { enCrm, enviar, meds, type MedCatalogo } from '../api';
 import { CabezaPane, alergiaDe, errorDe } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Medicación: activos y finalizados (plegados), finalizar con motivo, reactivar, «sin medicación habitual», receta con

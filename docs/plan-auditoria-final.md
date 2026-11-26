@@ -27,6 +27,9 @@
 
 ## B · Fallos de carga (pantallas que no terminan de verse bien)
 
+> **26-nov-2026:** la primera pasada ya se aplicó (tiempo máximo, `EstadoCarga`, CSS por módulo con presupuesto de peso,
+> errores de la web a la API). Detalle en `docs/auditoria-carga.md`; en la auditoría final se repite con red lenta y carga.
+
 | Fallo | Qué es | Cómo se detecta | Cómo se previene en Ecognia |
 |---|---|---|---|
 | **Carga parcial** (*partial load*) | La página sale pero faltan listas, bloques o gráficos porque una consulta tardó y se cortó | Playwright recorre cada módulo con la red lenta (3G) y compara que cada bloque tenga datos o su «vacío»; `lib/alerta.ts` ya anota las consultas de más de 800 ms | Cada bloque con su estado propio (cargando / vacío / error con «Reintentar»), consultas con índice y paginadas, tope de 120 s en la base |

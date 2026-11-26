@@ -2,6 +2,7 @@ import { ESTADOS_CITA, type ResumenAgenda } from '@ecovita/shared';
 import { Icono, nf } from '@/kit';
 import { dinero } from '../util';
 import { inclinar } from './inclinar';
+import '@/kit/estilos/modulos/agenda.css';
 
 /** «Resumen de 2026» al pie de la vista Año: dona de estados, ingresos con sus métodos de pago y los estudios del año. */
 const ESTADOS = ['pendiente', 'confirmada', 'completada', 'cancelada', 'no_show'] as const;

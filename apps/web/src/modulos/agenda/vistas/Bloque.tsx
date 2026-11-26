@@ -2,6 +2,7 @@ import type { CitaAgenda, MedicoAgenda } from '@ecovita/shared';
 import { Origen } from '../Origen';
 import { Icono } from '@/kit';
 import { colorDe, dinero, estudiosTxt, h12, nombreEstado, vis } from '../util';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Una cita en la rejilla (ag-week-event / ag-day-event del CRM): hora, paciente y estudio; la burbuja con la inicial del

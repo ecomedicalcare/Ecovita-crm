@@ -4,6 +4,7 @@ import { BotonEnlace, Icono, toast } from '@/kit';
 import { urlCrm } from '@/lib/crm';
 import { enCrm, refrescar, selloForma } from '../api';
 import { Cabeza } from '../piezas';
+import '@/kit/estilos/modulos/medicos.css';
 
 /**
  * Firma y sello: se ven aquí (los archivos viven en el servidor del CRM) y la forma del sello se cambia desde aquí.

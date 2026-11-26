@@ -32,3 +32,4 @@ export { Dock, PadFirma, SelectorColumnas, useColumnas, type AccesoDock, type Co
 export { BotonEnviar, GrupoAvatares, TextoEscribe, confeti, useFlip, useMecer, volarA, type PersonaAvatar } from './piezas-movimiento';
 export { BarraViva, BotonAvance, BotonMantener, CampoValidado, FlujoPaciente, FuerzaClave, IndicadorVivo, InsigniaVerificado, SelloValidado, validar, type ResultadoValidacion } from './piezas-accion';
 export { PulsoDinero } from './PulsoDinero';
+export { EstadoCarga, FalloLinea, type EstadoConsulta } from './EstadoCarga';

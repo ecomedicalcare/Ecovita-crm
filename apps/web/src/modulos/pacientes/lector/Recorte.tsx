@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as PE, 
 import { Boton } from '@/kit';
 import type { Rect } from './imagen';
 import { sugerirMarco } from './ubicar';
+import '@/kit/estilos/modulos/pacientes-lector.css';
 
 /**
  * «Ajusta el recorte del documento»: marco con el aspecto fijo del documento (mejora la lectura: cada dato cae en su

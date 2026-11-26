@@ -19,15 +19,16 @@ export async function ajustesPdf(): Promise<Pick<PdfVenta, 'centro' | 'cfg'>> {
     centro,
     cfg: { formato: (FORMATOS as readonly string[]).includes(f) ? f as PdfVenta['cfg']['formato'] : 'carta', marca_agua: await cfgBool('fact_pdf_marca_agua', true),
       marca_alpha: Number(await cfg('fact_pdf_marca_alpha', 0.05)) || 0.05, logo: await cfgBool('clinic_logo_mostrar', true), sello: await cfgBool('fact_pdf_sello', true),
-      pie: await cfgTexto('fact_pdf_pie', 'Gracias por su confianza.'), terminos: await cfgTexto('fact_pdf_terminos', '') },
+      pie: await cfgTexto('fact_pdf_pie', 'Gracias por su confianza.'), terminos: await cfgTexto('fact_pdf_terminos', ''),
+      ticket_ancho: Number(await cfg('fact_ticket_ancho', 80)) === 58 ? 58 : 80, ticket_logo: await cfgBool('fact_ticket_logo', true) },
   };
 }
 
-async function extra(id: number): Promise<Pick<PdfVenta, 'codigo_seguridad' | 'fecha_firma' | 'ecf'>> {
-  const r = (await uno<{ codigo_seguridad: string; fecha_firma: string | null; ambiente: string | null; resumen: boolean | null; ff: string | null; total: number | null }>(`SELECT
-      coalesce(d.codigo_seguridad, '') AS codigo_seguridad, d.fecha_firma::text AS fecha_firma, e.ambiente, e.resumen, e.fecha_firma AS ff, e.monto_total::float AS total
+async function extra(id: number): Promise<Pick<PdfVenta, 'codigo_seguridad' | 'fecha_firma' | 'ecf' | 'ncf_vence'>> {
+  const r = (await uno<{ codigo_seguridad: string; fecha_firma: string | null; ambiente: string | null; resumen: boolean | null; ff: string | null; total: number | null; vence: string | null }>(`SELECT
+      coalesce(d.codigo_seguridad, '') AS codigo_seguridad, d.fecha_firma::text AS fecha_firma, e.ambiente, e.resumen, e.fecha_firma AS ff, e.monto_total::float AS total, (SELECT to_char(s.vence_el, 'YYYY-MM-DD') FROM finanzas.ncf_secuencias s WHERE s.id = d.secuencia_id) AS vence
     FROM ventas.documentos d LEFT JOIN finanzas.ecf_envios e ON e.documento_id = d.id WHERE d.id = :id`, { id }))!;
-  return { codigo_seguridad: r.codigo_seguridad, fecha_firma: r.fecha_firma,
+  return { codigo_seguridad: r.codigo_seguridad, fecha_firma: r.fecha_firma, ncf_vence: r.vence,
     ecf: r.ambiente ? { ambiente: r.ambiente as 'pruebas' | 'certificacion' | 'produccion', resumen: !!r.resumen, fecha_firma: r.ff ?? '', total: r.total ?? 0 } : null };
 }
 

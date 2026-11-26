@@ -43,13 +43,19 @@
   - En el servidor se convierte en la factura de siempre: asiento, caja, inventario y envío del e-CF a la DGII.
   - La DGII da un plazo para recibir lo emitido sin conexión (Kontab indica 72 horas; se confirma con la norma vigente al
     construir).
-- **La firma del e-CF:** la llave del certificado **no se guarda en el equipo**, porque un equipo robado no debe poder
-  firmar. Hay dos caminos, que **decide Carlos**:
-  - **(a) Recomendado:** sin conexión se imprime un ticket «Comprobante en proceso» con el e-NCF reservado. El servidor
-    lo firma y lo envía al volver internet, dentro del plazo de la DGII, y el cliente recibe el comprobante final por
-    correo o WhatsApp.
-  - **(b) Contingencia de la DGII:** sin conexión se factura con un NCF de **serie B** reservado y después se envía su
-    e-CF de reemplazo.
+- **La firma del e-CF**, según los «Modelos ilustrativos de Representación Impresa» de la DGII:
+  - La llave del certificado **no se guarda en el equipo**, porque un equipo robado no debe poder firmar.
+  - Los modelos de la DGII para lo emitido sin conexión son tres:
+    - **3.2 · Envío diferido cuando no se puede generar el e-CF:** el documento sale sin e-NCF ni código de seguridad,
+      con la leyenda «Documento no válido para fines fiscales» y el enlace donde se consultará el e-CF a partir de las
+      24 horas.
+    - **4.1 · Contingencia (falta de conectividad):** el e-CF ya firmado, con su código y QR, y la leyenda «e-CF emitido en
+      modalidad de Contingencia, podrá ser consultado… a partir de las 72 horas». Exige firmar en el equipo, así que va con
+      la app de escritorio (`docs/plan-escritorio-offline.md`).
+    - **4.2 · Incapacidad técnica:** factura con NCF de **serie B** (secuencias de comprobantes no electrónicos).
+  - **Recomendado para el POS web, el (a) = modelo 3.2:** al volver internet el servidor firma, envía y manda el
+    comprobante final al cliente por correo o WhatsApp.
+  - **(b) = modelo 4.2 (serie B).** El 4.1 queda para la app de escritorio.
 - **En el CRM:**
   - Un **aviso** arriba, «Subiendo N facturas emitidas sin conexión desde [equipo]», que se actualiza solo.
   - Una sección **Finanzas › Equipos sin conexión** con tres partes:
@@ -69,6 +75,6 @@
 | pos-5 | Prueba de corte: emitir sin red, volver, revisar asientos, caja, e-CF y aviso | Listo para usar |
 
 ## 5. Lo que decide Carlos
-1. Camino de la firma sin conexión: **(a)** comprobante en proceso + e-CF diferido (recomendado) o **(b)** serie B de contingencia.
+1. Camino sin conexión: **(a)** modelo 3.2 de la DGII (documento no válido para fines fiscales + e-CF al volver, recomendado) o **(b)** modelo 4.2 (serie B).
 2. ¿Cuántas facturas reserva cada equipo por bloque? (propuesta: 200 de cada tipo).
 3. ¿Quién puede dar descuentos y cambiar precios en el POS? (propuesta: los permisos de Ventas actuales).

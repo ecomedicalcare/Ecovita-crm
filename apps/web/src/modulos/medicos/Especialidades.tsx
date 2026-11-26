@@ -3,6 +3,7 @@ import type { Especialidad } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Interruptor, Modal, Vacio, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { eliminarEspecialidad, especialidades, guardarEspecialidad, refrescar } from './api';
+import '@/kit/estilos/modulos/medicos.css';
 
 /**
  * Especialidades del cuerpo médico (antes solo en Configuraciones › Médicos y especialidades): crear, renombrar, ordenar,

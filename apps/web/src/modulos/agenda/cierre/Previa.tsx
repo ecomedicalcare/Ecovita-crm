@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Icono } from '@/kit';
 import { PAPEL_MM, type FormatoCierre } from './recibo';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Vista previa del recibo de cierre: el papel al tamaño real (ticket 58/80 mm, media carta, carta) escalado para caber,

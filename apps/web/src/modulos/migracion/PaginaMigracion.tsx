@@ -5,6 +5,7 @@ import { useConsulta } from '@/lib/consulta';
 import { Seccion } from '../pacientes/Seccion';
 import { Area } from './Area';
 import type { EstadoMigracion, ResultadoMapa } from './tipos';
+import '@/kit/estilos/modulos/migracion.css';
 
 /**
  * Migración a PostgreSQL (docs/postgres/plan.md, solo superadmin): estado de la conexión, migraciones del esquema y la

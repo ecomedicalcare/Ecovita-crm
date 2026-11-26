@@ -4,6 +4,7 @@ import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, Icono, Interruptor, toast } from '@/kit';
 import { enviar, type AutoCierre, type FiltroCierre, type MetodosPago } from '../api';
 import { esCaja, ponerCaja } from './auto';
+import '@/kit/estilos/modulos/agenda.css';
 
 /** «Filtros y formato» y «Cierre automático» del recibo de cierre (agenda-cierre.js), plegables como en el CRM. */
 export interface Formato { montos: boolean; detalle: boolean; formato: FormatoCierre; elegir: boolean }

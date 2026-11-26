@@ -8,6 +8,7 @@ import { FinDeNavegacion, Marco } from '@/marco/Marco';
 import { PaginaPendiente } from '@/marco/PaginaPendiente';
 import { RedirIndicaciones, RedirMedicoLegales } from '@/marco/Redirecciones';
 import { prepintarMarco } from '@/marco/prepintado';
+import { escucharErroresGlobales } from '@/lib/reportarError';
 import { PaginaLogin } from '@/modulos/login/PaginaLogin';
 import { PaginaVerificar2fa } from '@/modulos/login/PaginaVerificar2fa';
 import { PaginaEmpresa } from './modulos/login/PaginaEmpresa';
@@ -41,6 +42,7 @@ window.addEventListener('vite:preloadError', (ev) => {
   try { const t = Number(sessionStorage.getItem('ecoRecargaVersion') ?? 0); if (Date.now() - t < 30_000) return; sessionStorage.setItem('ecoRecargaVersion', String(Date.now())); } catch { /* sin almacenamiento */ }
   ev.preventDefault(); window.location.reload();
 });
+escucharErroresGlobales(); // auditoría de carga #5: errores fuera de React a la API
 prepintarMarco(); // preferencias de «Personalizar», corriente de fondo y menú sin animación al cargar (sidebar.php)
 
 

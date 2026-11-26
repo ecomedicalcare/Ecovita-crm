@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { empresaSchema, type EntradaEmpresa } from '@ecovita/shared';
 import { Boton, Modal, toast } from '@/kit';
 import * as api from './api';
+import '@/kit/estilos/modulos/empresas.css';
 
 /**
  * «Nueva empresa» / «Editar empresa» (modal del CRM, RONDA 12 y 29): datos generales, contacto de la empresa y de Recursos

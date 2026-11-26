@@ -65,8 +65,16 @@ secretos + build. Debe pasar antes de cada commit.
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (24-nov-2026)
+## 6. Dónde quedamos (26-nov-2026)
 
+> **26-nov:** fin-5c1 (emitir e-CF a la DGII con cola, TrackId, RFCE y timbre) y fin-6a (Certificación e-CF por
+> pasos); imp-1 (ticket 58/80 de factura y cotización con vista previa en Config › Facturación, recibo de cobro y cierre
+> de Caja, rótulos de los modelos de RI de la DGII); auditoría de los 6 fallos de carga aplicada (`docs/auditoria-carga.md`:
+> tiempo máximo, `EstadoCarga`, CSS por módulo con presupuesto de peso, errores de la web a la API). Planes nuevos: POS
+> (`docs/plan-pos.md`), impresoras (`docs/plan-impresoras.md`), auditoría final (`docs/plan-auditoria-final.md`).
+> Agentes auditores en `.claude/agents/` (auditor-*) y plan por etapas en `docs/plan-auditoria-agentes.md` (sesión nueva).
+> Siguiente: **pos-1** y la etapa 0–1 de la auditoría. Pendiente de Carlos: camino sin conexión del POS, (a) modelo 3.2 o (b) serie B.
+>
 > **24-nov:** Configuraciones terminada salvo Inteligencia (en espera): Servicios, Seguridad (con Bitácora), Communication
 > Hub (hub-1…hub-3: SMS, WhatsApp y correo con hasta 3 proveedores y cambio automático al agotarse la cuota, aviso en la
 > campanita), Personalizar en modal (pz-1/pz-2) y la paleta **Aurora** por defecto (pz-3). **Finanzas** arrancó con

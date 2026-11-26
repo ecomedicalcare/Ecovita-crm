@@ -6,6 +6,7 @@ import { ErrorApi } from '@/lib/api';
 import { crearEnlaceTv, enlaceTv, llamadoPrueba, urlTv } from '../api';
 import './compartir.css';
 import { copiarTexto } from '@/lib/portapapeles';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * «Pantalla para la sala» (agenda-tv-compartir.js): llevar la pantalla de turnos a cualquier equipo con su enlace

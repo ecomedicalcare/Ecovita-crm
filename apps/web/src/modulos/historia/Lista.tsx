@@ -4,6 +4,7 @@ import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, Vacio, abrirMenu, fe
 import type { FiltrosHc } from './api';
 import { pdf } from './api';
 import { Avatar, errorDe, nombreDe, sevI, sexoTxt } from './util';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Expedientes: pestañas de filtro con su conteo, buscador («/» lo enfoca), médico, orden y la tabla (paciente, alertas,

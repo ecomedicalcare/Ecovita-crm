@@ -4,6 +4,7 @@ import { Boton, Icono } from '@/kit';
 import { LectorDocumento } from '../../lector/LectorDocumento';
 import type { Form } from '../util';
 import { PasoDatos } from './PasoDatos';
+import '@/kit/estilos/modulos/pacientes-lector.css';
 
 /**
  * Nuevo paciente en 3 pasos (pacientes-5): Empresa (opcional) → Documento (leer cédula o pasaporte, o a mano) → Datos

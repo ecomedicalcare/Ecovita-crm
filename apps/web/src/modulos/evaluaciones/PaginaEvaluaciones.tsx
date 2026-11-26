@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { EvalFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, type ItemMenu } from '@/kit';
+import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, type ItemMenu, EstadoCarga, FalloLinea } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { eliminarSeleccion, eliminarTodo } from './acciones';
@@ -36,9 +36,9 @@ export default function PaginaEvaluaciones() {
   const [hist, setHist] = useState<PedidoHistoria | null>(null);
   const [nueva, setNueva] = useState(false);
   const [agenda, setAgenda] = useState(false);
-  const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones);
+  const { datos: op, error: opErr, recargar: opRe } = useConsulta(api.CLAVE_OPC, api.opciones);
   const kp = api.clavePulso(f);
-  const { datos: pul } = useConsulta(kp, () => api.pulso(kp), { mantener: true, cadaMs: 60_000 });
+  const { datos: pul, error: pulErr, recargar: pulRe } = useConsulta(kp, () => api.pulso(kp), { mantener: true, cadaMs: 60_000 });
   const kl = api.claveLista(f, page);
   const lista = useConsulta(kl, () => api.lista(kl), { mantener: true, cadaMs: 60_000 });
   const poner = (c: Partial<Record<(typeof CLAVES)[number] | 'p', string | number>>, limpiarSel = true) => {
@@ -61,6 +61,7 @@ export default function PaginaEvaluaciones() {
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
 
+  if (!op && opErr) return <div className="ck-page"><EstadoCarga q={{ cargando: false, error: opErr, recargar: opRe }} titulo="No se pudo abrir Evaluaciones" /></div>;
   if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const d = lista.datos, p = op.perm;
   const hayFiltro = CLAVES.some((k) => k !== 'tab' && !!f[k]);
@@ -87,6 +88,7 @@ export default function PaginaEvaluaciones() {
       <section className="ck-sec">
         <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso de evaluaciones</h2>
           <span className="ck-live" title="Se actualiza sola cada minuto"><span className="ck-live__dot" /><span>En vivo</span></span></div>
+        {pulErr && !pul && <FalloLinea mensaje="No se pudo cargar el resumen" onReintentar={pulRe} />}
         <Pulso d={pul} hayEmpresas={op.empresas.length > 0} irTab={(t) => { poner({ tab: t }); irLista(); }} irEmpresa={(id) => { poner({ empresa: id }); irLista(); }} />
       </section>
       <PestanasGoo className="em-tabs" etiqueta="Estado de la evaluación" activa={f.tab || 'todas'} onCambiar={(v) => poner({ tab: v })}
@@ -110,7 +112,7 @@ export default function PaginaEvaluaciones() {
               <Boton variante="ghost" tamano="sm" icono="package" onClick={() => pedirEnvio({ tipo: 'zip', origen: todoFiltro })}>Descargar todo</Boton>
             </div>
           </div>
-          {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+          {!d && lista.error ? <EstadoCarga q={lista} titulo="No se pudo cargar la lista" /> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
             : <TablaEval d={d} op={op} sel={sel} setSel={setSel} filtrado={hayFiltro || !!f.tab} limpiar={quitar} nueva={() => setNueva(true)} historia={historia}
               borrado={(id) => setSel((s) => s.filter((x) => x !== id))} />}
           {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(n) => { poner({ p: n > 1 ? n : '' }, false); irLista(); }} />}

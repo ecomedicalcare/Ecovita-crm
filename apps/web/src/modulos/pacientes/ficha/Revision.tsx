@@ -4,6 +4,7 @@ import { Icono, toast } from '@/kit';
 import { invalidar } from '@/lib/consulta';
 import { completar } from '../api';
 import { mascaraCedula, mascaraTel } from '../form/util';
+import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /**
  * «Completa el expediente» (pac_render_revision · completar_datos): si faltan datos de contacto o identificación se

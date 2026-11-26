@@ -5,6 +5,8 @@ import { useScrollSutil } from '@/kit/useScrollSutil';
 import { disponibilidad, pacientes, primerHueco, type PacienteCita, type Slot } from '../api';
 import { diaCorto, dinero, h12 } from '../util';
 import { lineaVacia, neto, subtotal, total, type FormCita, type Poner } from './estado';
+import '@/kit/estilos/modulos/agenda.css';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Secciones del formulario de cita: paciente (buscar en Pacientes o escribir uno nuevo), cuándo (fecha, médico,

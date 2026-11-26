@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, Tooltip, type ChartConfiguration } from 'chart.js';
 import type { StatsDl } from '@ecovita/shared';
-import { Alternar, Icono, REDUCIDO, aplicarTemaChart, chartTxt } from '@/kit';
+import { Alternar, Icono, REDUCIDO, aplicarTemaChart, chartTxt, FalloLinea } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveStats, stats } from './api';
 
@@ -37,14 +37,14 @@ function configs(s: StatsDl) {
 
 export function Analisis() {
   const [abierto, setAbierto] = useState(false), [periodo, setPeriodo] = useState('6m');
-  const { datos: s } = useConsulta(claveStats(periodo), () => stats(claveStats(periodo)), { activa: abierto, mantener: true });
+  const { datos: s, error, recargar } = useConsulta(claveStats(periodo), () => stats(claveStats(periodo)), { activa: abierto, mantener: true });
   const c = s ? configs(s) : null;
   return (
     <details className="ck-card dlg-analisis" onToggle={(e) => setAbierto((e.currentTarget as HTMLDetailsElement).open)}>
       <summary><span className="ck-sec__ico"><Icono n="chart-column" /></span> Análisis <small>firmas por período, tipos, estudios y médicos</small><Icono n="chevron-down" className="dlg-analisis__flecha" /></summary>
       {abierto && <div className="dlg-analisis__body">
         <div className="dlg-periodo"><Alternar etiqueta="Período" valor={periodo} onCambiar={setPeriodo} opciones={[{ valor: '30d', etiqueta: '30 días' }, { valor: '6m', etiqueta: '6 meses' }, { valor: '12m', etiqueta: '12 meses' }]} /></div>
-        {!c ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="dlg-charts" key={periodo + (s?.total ?? 0)}>
+        {!c && error ? <FalloLinea mensaje="No se pudo cargar el análisis" onReintentar={recargar} /> : !c ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="dlg-charts" key={periodo + (s?.total ?? 0)}>
           <figure className="dlg-chart dlg-chart--wide"><figcaption>Documentos por período</figcaption><div className="dlg-chart__box"><Grafica cfg={c.serie} etiqueta="Documentos por período" /></div></figure>
           <figure className="dlg-chart"><figcaption>Por tipo de documento</figcaption><div className="dlg-chart__box"><Grafica cfg={c.tipo} etiqueta="Por tipo" /></div></figure>
           <figure className="dlg-chart"><figcaption>Procedimientos más frecuentes</figcaption><div className="dlg-chart__box"><Grafica cfg={c.proc} etiqueta="Procedimientos" /></div></figure>

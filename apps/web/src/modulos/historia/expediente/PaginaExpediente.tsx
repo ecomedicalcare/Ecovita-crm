@@ -18,6 +18,7 @@ import { TabMedicacion } from './TabMedicacion';
 import { TabResumen } from './TabResumen';
 import { TabSignos } from './TabSignos';
 import { TabVacunas } from './TabVacunas';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Expediente (historia-clinica.php?id=): cabecera, alertas y nueve pestañas con sus conteos y avisos. ?tab= abre una

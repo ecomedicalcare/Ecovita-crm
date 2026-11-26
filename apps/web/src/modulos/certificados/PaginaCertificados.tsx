@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Boton, BotonEnlace, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, toast } from '@/kit';
+import { Boton, BotonEnlace, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, toast, EstadoCarga } from '@/kit';
 import { descargarArchivo } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { enviarLote, papeleraCert } from './acciones';
 import { abrirCert, abrirDashboard, abrirZip } from './eventos';
 import { HostCert } from './Host';
-import { useAccCert } from './useAcc';
+import { useAccCert, useOpcEstado } from './useAcc';
 import { Pulso } from './Pulso';
 import { TablaCert } from './Tabla';
 import { FILTROS_APOSTILLA } from '@ecovita/shared';
@@ -21,7 +21,7 @@ import './certificados.css';
 const CLAVES = ['q', 'tipo', 'estado', 'medico', 'empresa', 'paciente', 'desde', 'hasta', 'fecha', 'apostilla'] as const;
 export default function PaginaCertificados() {
   const [sp, setSp] = useSearchParams();
-  const a = useAccCert();
+  const a = useAccCert(), oe = useOpcEstado();
   const f: api.FiltrosCert = { ...api.FILTROS0, ...Object.fromEntries(CLAVES.map((k) => [k, sp.get(k) ?? ''])), medico: Number(sp.get('medico')) || 0, empresa: Number(sp.get('empresa')) || 0, paciente: Number(sp.get('paciente')) || 0 };
   const page = Number(sp.get('p')) || 1;
   const [q, setQ] = useState(f.q);
@@ -51,6 +51,7 @@ export default function PaginaCertificados() {
     ['nuevo', 'pid', 'editar', 'renovar'].forEach((k) => sp.delete(k)); setSp(sp, { replace: true });
   }, [a]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (!a && oe.error) return <div className="ck-page"><EstadoCarga q={oe} titulo="No se pudo abrir Certificados" /></div>;
   if (!a) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const { op } = a, d = lista.datos, p = op.perm;
   const hayFiltro = CLAVES.some((k) => !!f[k]);

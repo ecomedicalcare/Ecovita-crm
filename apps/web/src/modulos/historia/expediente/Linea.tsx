@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ESTADOS_NOTA, EVOLUCIONES, type ConsultaHistoria, type EstadoNota, type EvolNota, type ExpedienteHc, type MedConsulta } from '@ecovita/shared';
 import { Boton, Icono, hace, nf } from '@/kit';
 import { Flecha, banderaSigno, dias, fechaLarga, hora, lapso, paTxt, tipoI } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Línea de tiempo acumulativa (Tl del CRM): cada consulta con su fecha, tipo, diagnóstico (y si es nuevo), motivo, lo que

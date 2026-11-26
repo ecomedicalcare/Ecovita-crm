@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { TIPOS_CONSULTA_HC } from '@ecovita/shared';
 import { Icono, parseDT } from '@/kit';
 import { urlCrm } from '@/lib/crm';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** Piezas del módulo Médicos (md-av, estados de cita, tipo de consulta, cabecera de cada pestaña). */
 export const may = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);

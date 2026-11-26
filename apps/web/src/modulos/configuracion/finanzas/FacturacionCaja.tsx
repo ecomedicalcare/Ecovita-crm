@@ -1,5 +1,5 @@
 import type { PdfVenta } from '@ecovita/shared';
-import { Icono, Interruptor } from '@/kit';
+import { Alternar, Icono, Interruptor } from '@/kit';
 import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
 import { Papeles, PreviaFactura } from './PreviaFactura';
@@ -26,10 +26,15 @@ export function Facturacion() {
           <Interruptor etiqueta="Sello de la clínica en el pie" checked={s.b<boolean>('fact_pdf_sello')} onChange={(e) => s.poner('fact_pdf_sello', e.target.checked)} />
           {txt('fact_pdf_pie', 'Frase del pie')}
           {txt('fact_pdf_terminos', 'Términos y condiciones (debajo de las notas)', 3)}
+          <div className="ck-field cfg-full"><span className="ck-lbl">Ticket térmico (voucher) · botón «Ticket» de la factura y del POS</span>
+            <div className="cfg-fact-ticket"><Alternar etiqueta="Ancho del rollo" valor={String(s.b<number>('fact_ticket_ancho'))} onCambiar={(v) => s.poner('fact_ticket_ancho', Number(v))}
+              opciones={[{ valor: '80', etiqueta: '80 mm' }, { valor: '58', etiqueta: '58 mm' }]} />
+              <Interruptor etiqueta="Logo en el ticket" checked={s.b<boolean>('fact_ticket_logo')} onChange={(e) => s.poner('fact_ticket_logo', e.target.checked)} /></div></div>
         </div>
       </Tarjeta>
       <PreviaFactura base={(s.d?.extra as { pdf?: Pick<PdfVenta, 'centro' | 'cfg'> } | undefined)?.pdf} cfg={{ formato: s.b<PdfVenta['cfg']['formato']>('fact_pdf_formato'),
-        marca_agua: s.b<boolean>('fact_pdf_marca_agua'), sello: s.b<boolean>('fact_pdf_sello'), pie: s.b<string>('fact_pdf_pie'), terminos: s.b<string>('fact_pdf_terminos') }} /></div>
+        marca_agua: s.b<boolean>('fact_pdf_marca_agua'), sello: s.b<boolean>('fact_pdf_sello'), pie: s.b<string>('fact_pdf_pie'), terminos: s.b<string>('fact_pdf_terminos'),
+        ticket_ancho: s.b<number>('fact_ticket_ancho') === 58 ? 58 : 80, ticket_logo: s.b<boolean>('fact_ticket_logo') }} /></div>
       <Tarjeta id="cfgFactEnvio" icono="send" tinte="violet" titulo="Mensajes al enviarla" desc={<>Correo (con el PDF adjunto) y WhatsApp. Variables: <code>{VARS}</code></>}>
         <div className="cfg-hub-grid">{txt('fact_envio_asunto', 'Asunto del correo')}{txt('fact_envio_cuerpo', 'Cuerpo del correo', 7)}{txt('fact_envio_wa', 'Mensaje de WhatsApp', 4)}</div>
       </Tarjeta>

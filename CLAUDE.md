@@ -91,6 +91,9 @@
   local y sincronización); no se construye hasta que Carlos lo apruebe.
 - **POS e impresoras térmicas (Carlos, 26-nov-2026):** `docs/plan-pos.md` (POS táctil aparte, solo claro, recibo en vivo,
   equipos sin conexión con subida automática) y `docs/plan-impresoras.md` (tickets 58/80 mm, USB directo, conector).
+- **Auditoría con agentes de IA (Carlos, 26-nov-2026):** mientras sigue la migración, los agentes `auditor-*` de
+  `.claude/agents/` auditan todo el CRM por etapas según `docs/plan-auditoria-agentes.md` (solo leen; lo migrado se le muestra a
+  Carlos antes de cambiarlo). Hallazgos en `docs/auditoria/`.
 - **Auditoría final (al terminar la migración):** `docs/plan-auditoria-final.md` (los 15 puntos de seguridad y los fallos
   de carga: parcial, timeout, render-blocking, carga infinita, hidratación, FOUC).
 - **Pendientes de producción:** el `.env` del servidor se configura al final; lo que falta poner y comprobar (APP_URL del QR,

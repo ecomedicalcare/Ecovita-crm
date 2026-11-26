@@ -1,6 +1,7 @@
 import { SEVERIDADES, SIGNOS, TIPOS_CONSULTA, banderaSigno, type AlergiaHc, type ClaveSigno, type Signos } from '@ecovita/shared';
 import { Icono, iniciales, nf, parseDT } from '@/kit';
 import { urlCrm } from '@/lib/crm';
+import '@/kit/estilos/modulos/historia.css';
 
 /** Utilidades de la pantalla de Historia clínica (las de historia-clinica.js del CRM). */
 export const sexoTxt = (s: string | null | undefined) => ({ M: 'Masculino', F: 'Femenino' })[String(s ?? '').toUpperCase()] ?? '';

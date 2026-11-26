@@ -7,6 +7,8 @@ import { useConsulta } from '@/lib/consulta';
 import { CLAVE_METODOS, enviar, metodosPago, recibo, type RespCobro } from '../api';
 import { imprimirRecibo } from '../imprimir';
 import { dinero } from '../util';
+import '@/kit/estilos/modulos/agenda.css';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Cobrar una cita (cobrar al llegar o al completar) y corregir un cobro (solo administradores), como el CRM: método de

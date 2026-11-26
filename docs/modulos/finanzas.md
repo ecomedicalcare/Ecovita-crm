@@ -405,3 +405,30 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
       Facturas recibidas (ACECF / ARECF) y la aprobación comercial.
 - [x] Corriente de fondo (Carlos): nunca por encima de nada; los estilos nítidos se desvanecen en la franja del header y
       quedan más tenues. Estilo nuevo **Red neuronal Ecognia** (IA): nodos, hilos por cercanía y pulsos que viajan.
+
+### imp-1 · Ticket térmico (voucher) de facturas y cotizaciones — hecha (26-nov-2026)
+- [x] **Ticket de 80 o 58 mm** (`ventas/pdf/ticket.ts`), con el estilo de la referencia de Carlos y lo que pide la
+      representación impresa del e-CF:
+      - emisor y tipo de comprobante (p. ej. «Factura de crédito fiscal electrónica»);
+      - e-NCF con «Válido hasta» (vencimiento de la secuencia; no en E32/E34);
+      - fecha y hora, cliente con RNC, contado o crédito, quién atendió;
+      - detalle (cant., descripción, ITBIS, total) y totales;
+      - detalle de impuestos por tasa y pagos aplicados;
+      - QR de la DGII, código de seguridad y fecha de firma digital.
+      Las cotizaciones dicen «no es comprobante fiscal».
+- [x] **Botón «Ticket»** en la factura y la cotización, y un ícono de impresora en cada cobro para el **recibo de pago**
+      (no es comprobante fiscal).
+- [x] **Cierre de turno de Caja en ticket:** fondo, totales por método, esperado contra contado, cuadra, sobrante o
+      faltante, conteo de billetes y firmas. Ícono de impresora en el historial de la Caja.
+- [x] **Configuraciones › Finanzas › Facturación:** ancho del rollo (80 / 58 mm) y logo en el ticket. La vista previa
+      «Hoja | Ticket» muestra el voucher a su ancho real, como e-CF con QR y código de seguridad.
+- [x] Certificado .p12 probado: se abre y firma con el formato moderno (AES-256) y el antiguo de Windows y certificadoras
+      (3DES/RC2); una clave incorrecta da su aviso.
+- Se imprime por el navegador a la impresora térmica instalada. Imp-2 suma el USB directo sin diálogo, el vale y el arqueo
+  de caja chica, y la receta, la orden y el referimiento en ticket.
+- [x] Ajustado a los «Modelos ilustrativos de Representación Impresa» de la DGII (Carlos, 26-nov-2026):
+      - «Fecha Vencimiento» de la secuencia, también en la hoja (PDF); no sale en E32, E33 ni E34;
+      - «Fecha Emisión», «Razón Social Cliente / RNC Cliente»;
+      - cada línea con cantidad × precio, ITBIS y valor;
+      - «Subtotal Gravado», «Exento», «Total ITBIS» y «Total»;
+      - QR, «Código de Seguridad» y «Fecha de Firma Digital».

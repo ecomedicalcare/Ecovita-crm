@@ -2,6 +2,7 @@ import { CLAVES_SIGNOS, SIGNOS, categoriaImc, type ConsultaHistoria } from '@eco
 import { Icono, corta, nf } from '@/kit';
 import { Flecha, banderaSigno, svFmt } from '../util';
 import { imcDe, leerSignos, type FormConsulta, type Poner } from './estado';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Signos vitales del paso 1: cada campo marca alto / bajo según el rango normal, muestra la diferencia con la consulta

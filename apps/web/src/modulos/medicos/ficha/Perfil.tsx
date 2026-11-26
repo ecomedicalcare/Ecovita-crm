@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { Medico, OpcionesMedicos } from '@ecovita/shared';
 import { Boton, Icono, fecha } from '@/kit';
 import { Cabeza, Caja } from '../piezas';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** Datos del perfil (personales, profesionales, contacto, cuenta del CRM y notas). */
 const Kv = ({ l, v, ancho }: { l: string; v: React.ReactNode; ancho?: boolean }) => <div className={`ck-kv${ancho ? ' ck-kv--wide' : ''}`}><span>{l}</span><b>{v || '—'}</b></div>;

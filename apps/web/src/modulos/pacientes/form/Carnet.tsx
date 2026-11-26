@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Icono } from '@/kit';
 import { urlCrm } from '@/lib/crm';
 import { edad, esMenor, type Form } from './util';
+import '@/kit/estilos/modulos/pacientes-form.css';
 
 /**
  * Columna derecha del formulario (pf-side): el carnet del paciente que se llena mientras se escribe (color del sexo,

@@ -1,5 +1,5 @@
 import type { ActividadPacs, EstudioPacs } from '@ecovita/shared';
-import { Icono, fechaHora } from '@/kit';
+import { Icono, fechaHora, FalloLinea } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { TagModal, nombreMed } from '../comun/piezas';
@@ -33,12 +33,12 @@ const META: Record<string, [string, string, (i: ActividadPacs) => string]> = {
   descarga: ['download', '#7c3aed', () => 'PDF descargado'], impresion: ['printer', '#64748b', () => 'Informe impreso'],
 };
 export function Actividad({ id }: { id: number }) {
-  const k = api.claveActividad(id), { datos: d } = useConsulta(k, () => api.actividad(k));
+  const k = api.claveActividad(id), { datos: d, error, recargar } = useConsulta(k, () => api.actividad(k));
   return (
     <section className="ck-card px-sec">
       <h2 className="px-sec__t"><Icono n="history" /> Actividad</h2>
       <ol className="px-timeline" tabIndex={0} aria-label="Actividad del estudio">
-        {!d ? <li className="ck-muted">Cargando…</li> : !d.items.length ? <li className="px-timeline__vacio"><Icono n="history" /> Sin entregas ni firmas registradas todavía.</li>
+        {!d && error ? <li><FalloLinea mensaje="No se pudo cargar la actividad" onReintentar={recargar} /></li> : !d ? <li className="ck-muted">Cargando…</li> : !d.items.length ? <li className="px-timeline__vacio"><Icono n="history" /> Sin entregas ni firmas registradas todavía.</li>
           : d.items.map((i, n) => { const m = META[i.tipo] ?? ['circle', '#64748b', () => i.tipo]; return (
             <li key={n} style={{ ['--k' as string]: m[1] }}><span className="px-timeline__ico"><Icono n={m[0]} /></span>
               <div><b>{m[2](i)}</b><small>{fechaHora(i.fecha)}{i.detalle ? ` · ${i.detalle}` : ''}</small>{i.motivo && <small className="px-timeline__m">«{i.motivo}»</small>}</div></li>); })}

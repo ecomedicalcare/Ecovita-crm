@@ -3,6 +3,7 @@ import { NOMBRES_CATEGORIA } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { h12 } from '../util';
 import type { TareasAgenda } from './useTareasAgenda';
+import '@/kit/estilos/modulos/agenda.css';
 
 /** Chip de una tarea en la Agenda (ag-task-chip del CRM): círculo para completar o reabrir, hora, título y categoría. */
 const ICO: Record<CategoriaTarea, string> = { general: 'circle-dot', llamada: 'phone', seguimiento: 'user-round-check', resultados: 'file-check', administrativo: 'briefcase', compras: 'shopping-cart' };

@@ -5,6 +5,8 @@ import type { DatosFicha } from '@ecovita/shared';
 import { Icono, aplicarTemaChart, usePaleta } from '@/kit';
 import { enCrm, rutaHistoria } from '../api';
 import { Btn, cuando, diasA, fechaPv } from './piezas';
+import '@/kit/estilos/modulos/historia.css';
+import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /**
  * Pestaña Resumen (pac_render_tab_resumen): salud del expediente (anillo y lo que falta con su peso), próxima cita,

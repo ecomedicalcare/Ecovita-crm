@@ -4,6 +4,7 @@ import { Boton, Icono, Vacio, corta, fecha } from '@/kit';
 import { CabezaPane, fechaLarga, hora } from '../util';
 import { GraficaLinea } from './Grafica';
 import { Linea } from './Linea';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Resumen: evolución del paciente (últimas 8 consultas en línea de tiempo) y, al lado, lista de problemas, medicación

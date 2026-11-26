@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Boton, Icono, nf, usePopCentro } from '@/kit';
+import { Boton, Icono, nf, usePopCentro, FalloLinea } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveResumen, resumen } from './api';
 import { dinero, etiquetaPeriodo } from './util';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * «Resumen» de la vista (el «Resumen del mes» 3D del CRM, agenda-mes3d.js, ahora de lo que estás mirando: el día, la
@@ -30,7 +31,7 @@ export function ResumenVista({ vista, fecha, desde, hasta, medico }: Props) {
   const { ancla: caja, panel } = usePopCentro<HTMLDivElement, HTMLDivElement>(ab);
   const [d, h] = vista === 'year' ? [`${fecha.slice(0, 4)}-01-01`, `${fecha.slice(0, 4)}-12-31`] : [desde || fecha, hasta || fecha];
   const clave = claveResumen(d, h, medico);
-  const { datos: r, cargando } = useConsulta(clave, () => resumen(clave), { activa: ab, mantener: true, cadaMs: 60_000 });
+  const { datos: r, cargando, error, recargar } = useConsulta(clave, () => resumen(clave), { activa: ab, mantener: true, cadaMs: 60_000 });
   useEffect(() => {
     if (!ab) return;
     const fuera = (e: PointerEvent) => { const t = e.target as Node; if (!caja.current?.contains(t) && !panel.current?.contains(t)) setAb(false); };
@@ -50,7 +51,7 @@ export function ResumenVista({ vista, fecha, desde, hasta, medico }: Props) {
             <div><small>Resumen de la vista</small><b>{vista === 'sala' ? 'Hoy' : etiquetaPeriodo(vista === 'list' ? 'list' : vista === 'medicos' ? 'day' : vista, fecha, d, h)}</b></div>
             {cargando && <span className="ag-rv__carga" aria-label="Actualizando" />}
           </header>
-          {!r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (
+          {!r && error ? <FalloLinea mensaje="No se pudo cargar el resumen" onReintentar={recargar} /> : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (
             <div className="ag-rv__deck">
               <Tarjeta i={0} ico="coins" titulo="Facturado"
                 frente={<><strong className="ag-rv__n">{dinero(r.facturado)}</strong><small>{r.citas_con_costo} cita{r.citas_con_costo === 1 ? '' : 's'} confirmadas o completadas</small>

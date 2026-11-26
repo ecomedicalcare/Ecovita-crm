@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { CeldaPulso } from '@ecovita/shared';
 import { Icono } from './Icono';
+import { FalloLinea } from './EstadoCarga';
 
 /**
  * Pulso de dinero (franja ck2-pulse de contabilidad.php del CRM): una sola tarjeta con 3–4 cifras grandes en RD$, cada
@@ -9,7 +10,9 @@ import { Icono } from './Icono';
  */
 const num = (v: number) => Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function PulsoDinero({ celdas, etiqueta = 'Pulso financiero' }: { celdas: CeldaPulso[] | undefined; etiqueta?: string }) {
+export function PulsoDinero({ celdas, etiqueta = 'Pulso financiero', error, onReintentar }:
+  { celdas: CeldaPulso[] | undefined; etiqueta?: string; error?: string | null; onReintentar?: () => unknown }) {
+  if (!celdas && error) return <FalloLinea mensaje={`No se pudo cargar el ${etiqueta.toLowerCase()}`} onReintentar={onReintentar} />;
   if (!celdas) return <section className="ck-card ck-pulse ck-pulsod" aria-label={etiqueta} aria-busy="true"><div className="eco-esqueleto"><i /><i /></div></section>;
   return (
     <section className={`ck-card ck-pulse ck-pulsod is-${celdas.length}`} aria-label={etiqueta} aria-live="polite">

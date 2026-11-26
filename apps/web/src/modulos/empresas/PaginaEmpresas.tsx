@@ -11,6 +11,7 @@ import { ModalPapelera } from './ModalPapelera';
 import { ModalPlantillas } from './ModalPlantillas';
 import { Pulso } from './Pulso';
 import { Tarjeta } from './Tarjeta';
+import '@/kit/estilos/modulos/empresas.css';
 
 /**
  * Empresas · Salud ocupacional (empresas.php › lista, RONDA 12): pulso, filtros en la dirección (búsqueda con «/», sector,

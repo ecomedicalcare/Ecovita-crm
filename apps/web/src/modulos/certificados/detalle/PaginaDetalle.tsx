@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Bandera, Boton, BotonIcono, Icono } from '@/kit';
+import { Bandera, Boton, BotonIcono, EstadoCarga, Icono } from '@/kit';
 import { infoIdioma } from '../pdf/otros';
 import { useConsulta } from '@/lib/consulta';
 import { claveDetalle, detalle, pdfDatos } from '../api';
@@ -9,7 +9,7 @@ import { abrirCert } from '../eventos';
 import { HostCert } from '../Host';
 import { menuDetalle, menuEnviar, ver, type RefCert } from '../menus';
 import { documentoCert, urlValidarCert } from '../pdf/hoja';
-import { useAccCert } from '../useAcc';
+import { useAccCert, useOpcEstado } from '../useAcc';
 import { DIAS_POR_VENCER, ESTADOS, TIPOS, cedulaRD, dmy, dmyHm, dr, pctVig } from '../util';
 import { Actividad } from './Actividad';
 import { TarjetaApostilla } from './Apostilla';
@@ -21,7 +21,7 @@ import { escribirDoc } from '@/lib/ventanaDoc';
 export default function PaginaDetalle() {
   const id = Number(useParams().id) || 0;
   const nav = useNavigate();
-  const a = useAccCert();
+  const a = useAccCert(), oe = useOpcEstado();
   const [sp] = useSearchParams();
   useEffect(() => { // ?pdf=1 (Historia clínica, ficha del paciente): esta pestaña muestra el certificado listo para imprimir
     if (sp.get('pdf') === '1' && id) void pdfDatos(id).then((d) => { escribirDoc(window, documentoCert([d])); }).catch(() => undefined);
@@ -29,6 +29,7 @@ export default function PaginaDetalle() {
   const { datos: c, error } = useConsulta(claveDetalle(id), () => detalle(claveDetalle(id)), { mantener: true });
   if (error) return <div className="ck-page cx-page"><div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="search-x" /></div>
     <div className="ck-empty__t">{error}</div><Boton variante="soft" icono="arrow-left" onClick={() => nav('/certificados')}>Volver a certificados</Boton></div></div>;
+  if (!a && oe.error) return <div className="ck-page"><EstadoCarga q={oe} titulo="No se pudo abrir Certificados" /></div>;
   if (!c || !a) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const t = TIPOS[c.tipo] ?? { corto: c.tipo, ico: 'file-text', color: '#0284c7' }, p = c.paciente, m = c.medico, sv = c.sv, e = ESTADOS[c.efectivo], perm = a.op.perm;
   const doc = p.cedula ? cedulaRD(p.cedula) : p.pasaporte ?? '', idi = infoIdioma(c.idioma), drest = c.dias_restantes, url = urlValidarCert(c.qr_token);

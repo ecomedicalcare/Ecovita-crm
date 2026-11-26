@@ -3,6 +3,7 @@ import { SEVERIDADES, TIPOS_ALERGIA, type AlergiaHc, type ExpedienteHc } from '@
 import { Boton, BotonIcono, Icono, Interruptor, Modal, Vacio, confirmar, fecha, toast } from '@/kit';
 import { enviar } from '../api';
 import { CabezaPane, errorDe, sevI } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Alergias: tarjetas con el color de la severidad, «Niega alergias» (queda constancia), agregar / editar en un modal y

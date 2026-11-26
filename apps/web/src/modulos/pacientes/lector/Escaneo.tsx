@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Boton, Icono } from '@/kit';
+import '@/kit/estilos/modulos/pacientes-lector.css';
 
 /**
  * El escaneo a la vista (inspirado en el lector de Albarán · Moxen): el recorte del documento en un visor con las 4

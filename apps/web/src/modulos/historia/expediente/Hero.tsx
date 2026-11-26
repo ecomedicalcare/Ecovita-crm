@@ -2,6 +2,7 @@ import type { ExpedienteHc } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, abrirMenu, fecha, hace, nf, toast } from '@/kit';
 import { enCrm, pdf } from '../api';
 import { Avatar, errorDe, nombreDe, sevI, sexoTxt } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Cabecera del expediente (Exp.pintar): avatar, número, nombre, datos (edad, sexo, documento, grupo sanguíneo, seguro,

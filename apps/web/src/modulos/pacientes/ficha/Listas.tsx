@@ -4,6 +4,7 @@ import { Icono } from '@/kit';
 import { edad } from '../form/util';
 import { verPdf } from '../../medicolegal/pdf/archivo';
 import { Act, Badge, Btn, Cabecera, Item, VacioPv, fechaPv, fechaLocal } from './piezas';
+import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /**
  * Pestañas de listas (pac_render_tab_citas, _evals, _notas, _estudios, _indicaciones, _docs): cada una con su cabecera,

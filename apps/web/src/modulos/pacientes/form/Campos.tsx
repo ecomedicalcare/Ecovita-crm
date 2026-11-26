@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Icono } from '@/kit';
+import '@/kit/estilos/modulos/pacientes-form.css';
 
 /** Piezas del formulario «carnet en vivo» (pacientes-form.css · pf-*): campo con etiqueta flotante, segmento y fichas. */
 interface PropsCampo {

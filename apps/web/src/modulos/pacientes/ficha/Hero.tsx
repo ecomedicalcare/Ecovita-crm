@@ -7,6 +7,7 @@ import { enCrm, rutaCarnet, rutaHistoria } from '../api';
 import { edad } from '../form/util';
 import { Etiquetas } from './Etiquetas';
 import { cuando, diasA, fechaPv, rd } from './piezas';
+import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /**
  * Cabecera del expediente (pac_render_hero): blobs del color del sexo, alergias críticas, avatar con el anillo de

@@ -5,6 +5,7 @@ import { cita, enviar, type PacienteCita, type RespGuardar } from '../api';
 import { dinero, diaLargo, h12 } from '../util';
 import { duracion, formDe, formVacio, total, type FormCita, type Poner } from './estado';
 import { Estudios, Horario, Paciente } from './Secciones';
+import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Nueva cita / editar cita (modal-agenda-cita.php del CRM, rehecho): una sola pantalla en tres bloques — paciente, cuándo

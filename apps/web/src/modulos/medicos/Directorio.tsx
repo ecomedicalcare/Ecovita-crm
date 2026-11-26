@@ -9,6 +9,7 @@ import { Especialidades } from './Especialidades';
 import type { PedidoForm } from './FormMedico';
 import { PulsoMedicos } from './PulsoMedicos';
 import { Tarjeta } from './Tarjeta';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** Directorio (medicos.php › directorio): encabezado, pulso, filtros, vistas y tarjetas. */
 const VISTAS: [VistaMedicos, string, string, string][] = [

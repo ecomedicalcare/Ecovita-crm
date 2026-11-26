@@ -4,6 +4,7 @@ import { ESTADOS_CIVILES, type ExpedienteHc, type OpcionesHc } from '@ecovita/sh
 import { Boton, Icono, fecha, toast } from '@/kit';
 import { enviar } from '../api';
 import { CabezaPane, errorDe, nombreDe, sexoTxt } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /** Datos generales del expediente: identificación (se edita en Pacientes), datos clínicos y seguro, emergencia y observaciones. */
 const CAMPOS = ['tipo_sangre', 'estado_civil', 'ocupacion', 'nivel_educativo', 'religion', 'medico_ref_id', 'seguro_medico', 'numero_poliza', 'contacto_nombre',

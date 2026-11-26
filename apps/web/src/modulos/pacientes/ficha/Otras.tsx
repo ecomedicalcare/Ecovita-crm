@@ -8,6 +8,7 @@ import { enCrm, rutaHistoria } from '../api';
 import { pdf as pdfHc } from '../../historia/api';
 import { Act, Badge, Btn, Cabecera, Item, VacioPv, diasA, fechaLocal, fechaPv, rd } from './piezas';
 import { copiarTexto } from '@/lib/portapapeles';
+import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /** Pestañas Historia clínica, Certificados y Facturación (pac_render_tab_hc, _certs, _factura). */
 type P = { d: DatosFicha; id: number };

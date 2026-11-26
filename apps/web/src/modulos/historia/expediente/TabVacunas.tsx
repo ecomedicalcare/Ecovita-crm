@@ -6,6 +6,7 @@ import { claveVacunas, enviar, vacunasCatalogo } from '../api';
 import { LISTAS } from '../listas';
 import { CabezaPane, errorDe, sumarDias } from '../util';
 import { CatalogoVacunas } from './CatalogoVacunas';
+import '@/kit/estilos/modulos/historia.css';
 
 /** Fecha + N meses (AAAA-MM-DD), para sugerir el próximo refuerzo según el catálogo. */
 const masMeses = (f: string, m: number) => { const d = new Date(`${f}T12:00:00`); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); };

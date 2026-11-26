@@ -4,6 +4,7 @@ import { BotonEnlace, Icono, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { agenda, claveAgenda, enCrm } from '../api';
 import { Cabeza, EstadoCita, fechaLarga, hora, hoyIso } from '../piezas';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** Agenda del médico: la semana pasada y los próximos 30 días, agrupada por día (accion=agenda). */
 export function Agenda({ m, op, activa }: { m: Medico; op: OpcionesMedicos; activa: boolean }) {

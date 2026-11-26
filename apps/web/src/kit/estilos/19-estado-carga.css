@@ -1,0 +1,12 @@
+/* EstadoCarga / FalloLinea (auditoría de carga #2): el error de un bloque secundario es una línea discreta, no una tarjeta. */
+.ck-fallo-linea {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+  margin: 0.35rem 0; font-size: 0.82rem; color: var(--ck-muted, var(--text-muted));
+  min-width: 0; overflow-wrap: anywhere;
+}
+.ck-fallo-linea svg { width: 0.95rem; height: 0.95rem; color: var(--ck-danger, #dc2626); flex: none; }
+.ck-fallo-linea .ck-enlace {
+  background: none; border: 0; padding: 0.15rem 0.1rem; font: inherit; font-weight: 600;
+  color: var(--ck-acc); cursor: pointer; border-radius: 6px; text-decoration: underline; text-underline-offset: 2px;
+}
+.ck-fallo-linea .ck-enlace:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }

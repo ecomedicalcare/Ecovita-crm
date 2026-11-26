@@ -4,6 +4,7 @@ import { BotonIcono, Icono, fecha } from '@/kit';
 import { srcLogo } from './logo';
 import { pedirEnvio } from '../evaluaciones/envios/estado';
 import { alternar, menuEmpresa } from './acciones';
+import '@/kit/estilos/modulos/empresas.css';
 
 /** Tarjeta de empresa (emp-card del CRM): logo o iniciales, sector, RNC, vinculados, evaluaciones, cobertura, contacto y acciones. */
 export function Tarjeta({ e, i, perm, sel, alSel, editar }: { e: EmpresaFila; i: number; perm: PermEmp; sel: boolean; alSel: (v: boolean) => void; editar: () => void }) {

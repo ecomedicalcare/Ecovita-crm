@@ -7,6 +7,7 @@ import { cuerpo, formDe, formVacio, type FormConsulta, type Poner } from './esta
 import { Paso1, Paso2 } from './Pasos';
 import { Paso3 } from './Paso3';
 import { Referencia } from './Referencia';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Consulta en 3 pasos (Cons del CRM): motivo y signos · examen y diagnóstico · plan y receta, con la consulta anterior al

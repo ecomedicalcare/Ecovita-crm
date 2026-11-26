@@ -6,6 +6,7 @@ import { useConsulta } from '@/lib/consulta';
 import { clavePacientes, pacientes } from '../api';
 import { Avatar, Cabeza, hoyIso } from '../piezas';
 import { Evolucion } from './Evolucion';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** Pacientes atendidos (en consulta o con cita) con su último diagnóstico, próximo control y la evolución en un panel. */
 export function Pacientes({ m, op, activa, contar }: { m: Medico; op: OpcionesMedicos; activa: boolean; contar: (n: number) => void }) {

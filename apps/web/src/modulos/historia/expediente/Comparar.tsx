@@ -3,6 +3,7 @@ import { CLAVES_SIGNOS, SIGNOS, categoriaImc, type ConsultaHistoria, type Detall
 import { Icono, Panel, Vacio, fecha, nf } from '@/kit';
 import { consulta } from '../api';
 import { Flecha, banderaSigno, dias, errorDe, fechaLarga, lapso, svFmt, tipoI } from '../util';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * «Cambios» (Comp del CRM): la consulta junto a la anterior, fila por fila — tipo, motivo, diagnóstico (cambió / se

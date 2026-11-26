@@ -4,6 +4,7 @@ import { meds, type MedCatalogo } from '../api';
 import { alergiaDe, norm, sevI, sumarDias } from '../util';
 import { Busca } from './Busca';
 import type { FormConsulta, Poner } from './estado';
+import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Paso 3: plan, medicamentos (Vademécum o texto libre; aviso y confirmación si el paciente es alérgico; repetir la

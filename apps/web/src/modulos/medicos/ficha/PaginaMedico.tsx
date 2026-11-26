@@ -12,6 +12,7 @@ import { Horario } from './Horario';
 import { Hoy } from './Hoy';
 import { Pacientes } from './Pacientes';
 import { Perfil } from './Perfil';
+import '@/kit/estilos/modulos/medicos.css';
 
 /**
  * /medicos/:id (medicos.php?id=N&tab=…): ficha de cualquier médico o «Mi consultorio» si es el mío. Cada pestaña carga sus

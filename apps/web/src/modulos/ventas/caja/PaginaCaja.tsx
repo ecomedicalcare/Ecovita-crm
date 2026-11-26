@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { METODOS_COBRO } from '@ecovita/shared';
-import { Boton, Icono, confirmar, toast } from '@/kit';
+import { Boton, BotonIcono, Icono, confirmar, toast } from '@/kit';
+import { imprimirCierreCaja } from './ticketCierre';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
@@ -67,7 +68,7 @@ export default function PaginaCaja() {
                 <div className="ck-fila__t"><span className="ck-fila__lbl">Cobrado</span><b className="vt-num">{api.dinero(h.totales?.total ?? 0)}</b><small>{h.totales?.cobros ?? 0} cobros</small></div>
                 <div className="ck-fila__t"><span className="ck-fila__lbl">Efectivo</span><b className="vt-num">{api.dinero(h.esperado_efectivo ?? 0)} / {api.dinero(h.contado_efectivo ?? 0)}</b>{h.notas_cierre && <small>{h.notas_cierre}</small>}</div>
                 <div className="ck-fila__t"><span className="ck-fila__lbl">Diferencia</span><span className={`ck-tag ${!h.diferencia ? 'ck-tag--ok' : Math.abs(h.diferencia) > d.ajustes.tolerada ? 'ck-tag--danger' : 'ck-tag--warn'}`}>{!h.diferencia ? 'Cuadró' : `${h.diferencia > 0 ? '+' : '−'}${api.dinero(Math.abs(h.diferencia))}`}</span></div>
-                <div className="ck-fila__acts">{d.puede_reabrir && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrir(h.id, h.numero)}>Reabrir</Boton>}</div>
+                <div className="ck-fila__acts"><BotonIcono icono="printer" etiqueta={`Imprimir el cierre ${h.numero}`} onClick={() => void imprimirCierreCaja(h)} />{d.puede_reabrir && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrir(h.id, h.numero)}>Reabrir</Boton>}</div>
               </div>)}
             </div></div>}
         </section>

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import type { CxP } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { Icono, EstadoCarga } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 
@@ -11,7 +11,8 @@ import * as api from './api';
 const TRAMOS = [['por_vencer', 'Por vencer'], ['d0_30', '0–30 días'], ['d31_60', '31–60'], ['d61_90', '61–90'], ['d90', 'Más de 90']] as const;
 
 function Antiguedad({ clave, pedir, cobrar }: { clave: string; pedir: () => Promise<CxP>; cobrar: boolean }) {
-  const { datos: d } = useConsulta(clave, pedir, { mantener: true }), ir = useNavigate();
+  const { datos: d, error, recargar } = useConsulta(clave, pedir, { mantener: true }), ir = useNavigate();
+  if (!d && error) return <EstadoCarga q={{ cargando: false, error, recargar }} titulo="No se pudo cargar" />;
   if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
   const quien = cobrar ? 'Cliente' : 'Proveedor';
   return (

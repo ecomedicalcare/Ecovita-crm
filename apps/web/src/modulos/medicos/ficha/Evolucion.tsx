@@ -4,6 +4,7 @@ import { BotonEnlace, Icono, Panel, Vacio, nf, parseDT } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { enCrm, evolucion } from '../api';
 import { fechaLarga, tipoConsulta } from '../piezas';
+import '@/kit/estilos/modulos/medicos.css';
 
 /** Panel «Evolución del paciente» (md-evo): consultas cerradas de la más reciente a la primera, con los cambios de signos. */
 const Delta = ({ a, b, dec = 0 }: { a: number | null; b: number | null | undefined; dec?: number }) => {

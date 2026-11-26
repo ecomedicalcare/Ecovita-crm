@@ -17,3 +17,6 @@ export function useAccCert(): AccCert | null {
   } : null, [op, nav]);
 }
 
+
+/** Estado de la consulta de opciones, para mostrar «No se pudo cargar · Reintentar» en vez de un esqueleto eterno. */
+export const useOpcEstado = () => useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
