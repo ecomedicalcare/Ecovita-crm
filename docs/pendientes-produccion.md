@@ -153,3 +153,13 @@ Falta hacer en el servidor (solo Carlos):
       «Error en web …» (fallo #5; `POST /api/marco/error`, máx. 10 por usuario cada 10 min).
 - [ ] Si el servidor queda detrás de un proxy con su propio tiempo máximo, que sea **mayor de 120 s** (exportar, PDF y
       e-CF usan ese tope en la web; fallo #1).
+
+## POS sin conexión (pos-3, 26-nov-2026)
+- **HTTPS obligatorio** para cobrar sin internet. Con http no funcionan:
+  - el cifrado del equipo (`crypto.subtle`);
+  - el service worker (`/sw-pos.js`);
+  - la app instalable.
+
+  El POS en línea sí funciona con http.
+- Comprobar que `/sw-pos.js` y `/marca/pos.webmanifest` se sirven con el tipo correcto. `web.config` ya mapea `.webmanifest`.
+- Al publicar un cambio grande del POS, subir `CACHE` en `sw-pos.js` (`ecognia-pos-vN`) para que los equipos borren la copia vieja.

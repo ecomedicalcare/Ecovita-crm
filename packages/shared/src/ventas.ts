@@ -77,6 +77,9 @@ export interface PdfVenta {
     ticket_ancho: 58 | 80; ticket_logo: boolean };
   /** imp-1: vencimiento de la secuencia del NCF / e-NCF (sale en la representación impresa). */
   ncf_vence?: string | null;
+  /** pos-3: ticket emitido sin conexión. «diferido» = modelo 3.2 de la DGII (no válido para fines fiscales; el e-CF llega
+   * al volver la conexión); «serie_b» = modelo 4.2. `ref` identifica la venta hasta que se sube. */
+  sin_conexion?: { modo: 'diferido' | 'serie_b'; ref: string } | null;
 }
 /** Validación pública del QR (sin sesión): lo mínimo para saber si el comprobante es auténtico y su estado. */
 export interface ValidacionVenta {

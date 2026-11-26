@@ -125,6 +125,8 @@ export const ESQUEMAS_CFG = {
   caja: {
     caja_obligatoria: b(false), caja_fondo_sugerido: n(0, 0, 10000000), caja_diferencia_tolerada: n(100, 0, 1000000), caja_conteo_billetes: b(true),
     caja_prefijo: x('CAJ', 6),
+    // pos-3 (Carlos, 26-nov): (a) «diferido» = modelo 3.2 de la DGII (por defecto) o (b) «serie_b» = modelo 4.2; números reservados por equipo
+    pos_offline_modo: x('diferido', 10, ['diferido', 'serie_b']), pos_bloque_tamano: n(200, 20, 2000),
   },
   /** Finanzas › Contabilidad (fin-8a; Ventas en fin-8c): diarios y cuentas de los asientos automáticos, cierre, período obligatorio y Gasto Express. */
   contabilidad: {

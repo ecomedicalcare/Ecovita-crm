@@ -461,3 +461,44 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
   retomar, cotización COT-; 1280 y 360 px sin desbordes.
 - Sigue **pos-3** (PWA, base local, registro de equipos y bloques de numeración): necesita la decisión de Carlos sobre el
   camino sin conexión (a) modelo 3.2 o (b) serie B.
+
+### pos-3 · POS sin conexión (y la subida de pos-4) — hecha (26-nov-2026)
+- **Decisión de Carlos:** por defecto (a), el modelo 3.2 de la DGII: ticket «Documento no válido para fines fiscales» y el
+  e-CF al subir. Si la clínica lo configura, (b), el modelo 4.2 con serie B. Está en Configuraciones › Finanzas › Caja ›
+  «POS sin conexión» (`pos_offline_modo`, `pos_bloque_tamano` = 200).
+- **Servidor** (migración **054**; `ventas/posEquipos.ts`, `posSubir.ts`):
+  - `ventas.pos_equipos`: guarda el token del equipo como hash. Activar y revocar pide «Anular facturas».
+  - `ventas.pos_bloques`: números internos de factura reservados por año y, en serie B, NCF B02 y B01 tomados con la
+    secuencia bloqueada.
+  - `documentos.uuid_origen`, único: un doble toque, un reintento o una subida repetida nunca crean dos facturas (plan
+    de flujos P4). El borrador de un intento fallido se reutiliza (`borradorDe`).
+  - `pos_subir` comprueba que el número (y el NCF) son de un bloque de ese equipo y no se usaron, y que el cajero está
+    activo y puede facturar.
+  - Después emite con esos números y la hora real (`emitirVenta(…, pre)`). Los cobros quedan a nombre del cajero; sin
+    turno abierto no se rechazan, mediante una opción interna `sinConexion` que no viene del cliente.
+- **Equipo** (`pos/offline/`):
+  - `db.ts`: IndexedDB con cada valor cifrado con AES-GCM. La llave es una CryptoKey que no se puede exportar.
+  - `equipo.ts`: activar el equipo, recibir y gastar los bloques. Cada número se marca como usado antes de imprimir.
+  - `pin.ts`: PIN del cajero (PBKDF2, 150 000 vueltas). Cinco intentos fallidos lo bloquean 5 minutos.
+  - `venta.ts`: la cola cifrada de ventas y el ticket con la leyenda del modelo que corresponda.
+  - `subida.ts`: sube solo al volver la red; lo que la API rechaza queda «Por revisar».
+  - `EntradaPos.tsx`: sin internet, se entra con PIN.
+  - `pwa.ts` y `public/sw-pos.js`: la app instalable, con `ignoreVary` y precarga de las piezas diferidas.
+- **Menú ⋯ › Sin conexión:** estado del equipo, activarlo, actualizar números, crear el PIN, «Subir ahora» y «Por revisar».
+- **Necesita HTTPS:** con http no hay `crypto.subtle` ni service worker. El POS sigue cobrando en línea (UUID con
+  `getRandomValues`) y el modal lo explica. Está anotado en `pendientes-produccion.md`.
+- **Probado con Playwright y datos ficticios:**
+  - Activar el equipo y crear el PIN.
+  - Cortar la red, cobrar y ver el ticket y el sello «SIN CONEXIÓN».
+  - Recargar sin red: aparece la pantalla de PIN (el PIN malo se cuenta) y se vende con el catálogo guardado.
+  - Al volver la red se sube solo: factura pagada con los números reservados.
+  - En serie B: B02 a consumidor final y B01 con RNC.
+  - En el modo diferido: el NCF se asigna al subir.
+- **Arreglos encontrados al probar:**
+  - Una pieza que se carga al usarla (`sweetalert2`) faltaba sin red y `vite:preloadError` recargaba la página: ahora se
+    precarga, y sin red ya no se recarga.
+  - `Vary: Origin` impedía encontrar lo guardado.
+  - Un bucle de subida repetía el aviso.
+  - Con http, `crypto.randomUUID` no existía.
+- **Falta (pos-4):** el aviso en el CRM y la sección «Equipos sin conexión» de Finanzas con lo que se sube en tiempo real
+  y la revocación desde ahí. pos-5: la prueba de corte completa.

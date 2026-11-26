@@ -1,5 +1,5 @@
 import { METODOS_COBRO, redondear2 } from '@ecovita/shared';
-import { sel } from '@/lib/pg';
+import { ej, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
 import { sesionAbierta } from './caja';
@@ -32,11 +32,34 @@ interface Pago { metodo: string; monto: number; referencia: string }
 const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 
 /** Pagos del POS: suman el total exacto (el cambio del efectivo se calcula en la pantalla y no se registra como cobro). */
-function pagosDe(v: unknown): Pago[] {
+export function pagosDe(v: unknown): Pago[] {
   const ps = (Array.isArray(v) ? v : []).slice(0, 6).map((x: Record<string, unknown>) => ({ metodo: s(x.metodo), monto: r2(Number(x.monto) || 0), referencia: s(x.referencia).slice(0, 80) }))
     .filter((p) => p.monto > 0);
   for (const p of ps) if (!METODOS_COBRO.some(([k]) => k === p.metodo)) throw err('Elige el método de pago.');
   return ps;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/**
+ * El borrador de una venta con UUID: si un intento anterior lo dejó (la emisión falló), se reutiliza; si no, se crea y se
+ * marca. Dos peticiones a la vez: el índice único deja pasar una sola; la otra borra el suyo y avisa con `repetida`.
+ */
+export async function borradorDe(uuid: string, crear: () => Promise<{ id: number }>, equipo?: number): Promise<{ id: number } | { repetida: true }> {
+  const ya = await uno<{ id: number }>(`SELECT id::int AS id FROM ventas.documentos WHERE uuid_origen = :u AND estado = 'borrador' AND deleted_at IS NULL`, { u: uuid });
+  if (ya) return ya;
+  const g = await crear();
+  const ok = await ej(`UPDATE ventas.documentos SET uuid_origen = :u, pos_equipo_id = coalesce(:e, pos_equipo_id) WHERE id = :id`, { u: uuid, e: equipo ?? null, id: g.id }).then(() => true, () => false);
+  if (ok) return g;
+  await ej(`UPDATE ventas.documentos SET deleted_at = now() WHERE id = :id AND estado = 'borrador'`, { id: g.id });
+  return { repetida: true };
+}
+
+async function yaVendida(uuid: string) {
+  const d = await uno<{ id: number; numero: string; ncf: string; estado: string }>(`SELECT id::int AS id, coalesce(numero, '') AS numero, coalesce(ncf, '') AS ncf, estado
+    FROM ventas.documentos WHERE uuid_origen = :u AND deleted_at IS NULL`, { u: uuid });
+  if (!d || d.estado === 'borrador') return null;
+  const recibos = (await sel<{ n: string }>(`SELECT numero AS n FROM ventas.cobros WHERE documento_id = :id AND anulado_en IS NULL ORDER BY id`, { id: d.id })).map((x) => x.n);
+  return { id: d.id, numero: d.numero, ncf: d.ncf, mensaje: `Esta venta ya estaba registrada (factura ${d.numero}).`, recibos, aviso: '' };
 }
 
 export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticion) {
@@ -45,7 +68,12 @@ export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticio
   if (!credito && !pagos.length) throw err('Indica cómo paga el cliente.');
   // Antes de emitir: si la caja es obligatoria y no hay turno, no se deja una factura emitida sin cobrar
   if (!credito && !(await sesionAbierta(q.uid)) && (await cfgBool('caja_obligatoria', false))) throw err('Abre tu turno de caja antes de cobrar.', 409, 'sin_caja');
-  const g = await guardarVenta(q, { tipo: 'factura', cliente: i.cliente, fecha: i.fecha, vence: '', ncf_tipo_id: i.ncf_tipo_id || null, moneda: 'DOP', notas: s(i.notas), lineas: i.lineas }, p);
+  // pos-3 / plan de flujos P4: cada venta lleva su UUID; si ya llegó (doble toque, reintento por red), se devuelve la misma
+  const uuid = UUID.test(s(i.uuid)) ? s(i.uuid).toLowerCase() : null;
+  if (uuid) { const ya = await yaVendida(uuid); if (ya) return ya; }
+  const nuevo = () => guardarVenta(q, { tipo: 'factura', cliente: i.cliente, fecha: i.fecha, vence: '', ncf_tipo_id: i.ncf_tipo_id || null, moneda: 'DOP', notas: s(i.notas), lineas: i.lineas }, p);
+  const g = uuid ? await borradorDe(uuid, nuevo) : await nuevo();
+  if ('repetida' in g) { const ya = await yaVendida(uuid!); if (ya) return ya; throw err('Esta venta se está registrando: espera un momento.', 409, 'en_curso'); }
   const e = await emitirVenta(q, g.id, p);
   const recibos: string[] = [];
   try {

@@ -20,7 +20,8 @@ async function recalcular(t: Parameters<typeof ej>[2], id: number) {
     WHERE d.id = :id`, { id }, t);
 }
 
-export async function cobrarVenta(q: Quien, i: Record<string, unknown>, p: Peticion) {
+/** `opc.sinConexion` (pos-4, solo desde el servidor): un cobro hecho sin internet entra aunque no hubiera turno abierto. */
+export async function cobrarVenta(q: Quien, i: Record<string, unknown>, p: Peticion, opc: { sinConexion?: boolean } = {}) {
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para cobrar.');
   const id = Number(i.id) || 0, monto = Math.round(Number(i.monto) * 100) / 100, metodo = s(i.metodo);
   if (!METODOS_COBRO.some(([k]) => k === metodo)) throw err('Elige el método de pago.');
@@ -33,7 +34,7 @@ export async function cobrarVenta(q: Quien, i: Record<string, unknown>, p: Petic
     if (monto > Math.round(d.saldo * 100) / 100) throw err(`El monto pasa del saldo pendiente (${d.saldo.toFixed(2)}).`);
     // fin-4c: el cobro entra al turno de caja abierto de quien cobra (si la caja es obligatoria, sin turno no se cobra)
     const caja = await sesionAbierta(q.uid, t);
-    if (!caja && (await cfgBool('caja_obligatoria', false))) throw err('Abre tu turno de caja antes de cobrar (Ventas › Caja).', 409, 'sin_caja');
+    if (!caja && !opc.sinConexion && (await cfgBool('caja_obligatoria', false))) throw err('Abre tu turno de caja antes de cobrar (Ventas › Caja).', 409, 'sin_caja');
     const numero = await siguienteNumero(t, 'recibo');
     const cid = (await uno<{ id: number }>(`INSERT INTO ventas.cobros (documento_id, numero, monto, metodo, referencia, caja_sesion_id, creado_por) VALUES (:id, :n, :m, :met, :ref, :caja, :u)
       RETURNING id::int AS id`, { id, n: numero, m: monto, met: metodo, ref: s(i.referencia).trim().slice(0, 80) || null, caja, u: q.uid }, t))!.id;

@@ -70,11 +70,13 @@
 | imp-1 | Impresoras térmicas (ver `docs/plan-impresoras.md`): ticket de factura y recibo | El POS ya puede imprimir |
 | pos-1 | Pantalla del POS en línea: catálogo, recibo en vivo con resortes y cifras que ruedan, cliente, cobro, sello, ticket | Se vende desde la 2 en 1 · **hecha (26-nov)** |
 | pos-2 | Menú ⋯ (descuento, proforma, cotización, apartar), teclado de billetes, caja del turno, atajos | POS completo en línea · **hecha (26-nov)** |
-| pos-3 | PWA instalable + base local + registro de equipos + bloques de numeración | Abre y cobra sin internet |
-| pos-4 | Cola de subida, aviso en el CRM, «Equipos sin conexión» en tiempo real, «Por revisar», e-CF diferido | Todo llega solo al CRM y a la DGII |
+| pos-3 | PWA instalable + base local + registro de equipos + bloques de numeración | Abre y cobra sin internet · **hecha (26-nov)** |
+| pos-4 | Cola de subida, aviso en el CRM, «Equipos sin conexión» en tiempo real, «Por revisar», e-CF diferido | Todo llega solo al CRM y a la DGII · **subida automática hecha (26-nov)**; faltan el aviso y la sección «Equipos sin conexión» del CRM |
 | pos-5 | Prueba de corte: emitir sin red, volver, revisar asientos, caja, e-CF y aviso | Listo para usar |
 
-## 5. Lo que decide Carlos
-1. Camino sin conexión: **(a)** modelo 3.2 de la DGII (documento no válido para fines fiscales + e-CF al volver, recomendado) o **(b)** modelo 4.2 (serie B).
-2. ¿Cuántas facturas reserva cada equipo por bloque? (propuesta: 200 de cada tipo).
-3. ¿Quién puede dar descuentos y cambiar precios en el POS? (propuesta: los permisos de Ventas actuales).
+## 5. Decisiones de Carlos (26-nov-2026)
+1. **Camino sin conexión:** por defecto **(a)**, el modelo 3.2: documento no válido para fines fiscales y el e-CF se emite al
+   volver la conexión. Si la clínica configura **(b)**, el modelo 4.2 con serie B, se usa (b). Es una opción de
+   Configuraciones › Facturación (`pos_offline_modo`).
+2. **Bloque por equipo:** 200 de cada tipo. Era la propuesta y no hubo objeción; se puede cambiar en la configuración.
+3. **Descuentos y precios:** los permisos de Ventas actuales («Facturar»).

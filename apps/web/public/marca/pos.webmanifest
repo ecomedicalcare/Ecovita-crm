@@ -1,0 +1,16 @@
+{
+  "name": "Ecognia · Punto de venta",
+  "short_name": "Ecognia POS",
+  "description": "Punto de venta de Ecognia, también sin internet",
+  "id": "/pos",
+  "start_url": "/pos",
+  "scope": "/pos",
+  "display": "standalone",
+  "background_color": "#F5F7FB",
+  "theme_color": "#0EA5A4",
+  "icons": [
+    { "src": "/marca/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/marca/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/marca/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
