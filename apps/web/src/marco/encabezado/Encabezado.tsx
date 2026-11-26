@@ -140,7 +140,7 @@ export function Encabezado() {
         >
           <Icono n="search" />
         </button>
-        <Notificaciones contadores={datos?.contadores ?? null} verLogs={puede('puede_ver_logs')} cuota={datos?.avisosCuota} ncf={datos?.avisosNcf} />
+        <Notificaciones contadores={datos?.contadores ?? null} verLogs={puede('puede_ver_logs')} cuota={datos?.avisosCuota} ncf={datos?.avisosNcf} avisosPos={datos?.avisosPos} />
         <Personalizar />
         <button onClick={(e) => alternarTemaGota(e.currentTarget)} className="theme-toggle" role="switch" aria-checked={tema === 'dark'} title="Cambiar tema" aria-label="Cambiar tema" type="button">
           <span className="theme-knob">

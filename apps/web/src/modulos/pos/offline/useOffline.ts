@@ -41,6 +41,11 @@ export function useOffline(sinSesion: boolean, cat: CatalogoPos | undefined, bas
   const equipoId = equipo?.id ?? 0; // solo cuando cambia el equipo (recargar() crea un objeto nuevo cada vez)
   useEffect(() => { if (equipoId && !sinSesion) void subir(); }, [equipoId, sinSesion, subir]);
   useEffect(() => { const h = () => void subir(); window.addEventListener('online', h); return () => window.removeEventListener('online', h); }, [subir]);
+  // pos-4: el equipo le dice al CRM cuántas ventas tiene sin subir (aviso de la campanita y Ventas › Equipos sin conexión)
+  useEffect(() => {
+    if (!equipoId || sinSesion || !navigator.onLine) return;
+    void equipoLocal().then((e) => e && api('/api/ventas/pos_pulso', { method: 'POST', body: JSON.stringify({ token: e.token, pendientes }) })).catch(() => undefined);
+  }, [equipoId, sinSesion, pendientes]);
 
   const imprimir = useCallback((v: VentaOffline, c: CachePos | null) => { if (c) imprimirDoc(documentoTicketFactura(pdfSinConexion(v, c.ajustes))); }, []);
   const vender = useCallback(async (uuid: string, venta: Venta, cajero: { id: number; nombre: string }) => {

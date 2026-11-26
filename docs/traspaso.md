@@ -67,6 +67,12 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 6. Dónde quedamos (26-nov-2026)
 
+> **26-nov (7):** #174 (flu-1) fusionado y **pos-4 hecha** (migración **056**):
+> - aviso de los equipos en la campanita;
+> - Ventas › Equipos sin conexión, con lo subido en vivo, «Por revisar» y «Revocar».
+>
+> Siguiente: **pos-5** (prueba de corte) y lo pendiente de flu-1 (H4 completo, H7 para mostrar a Carlos, H8, H9a, H11, H12).
+>
 > **26-nov (6):** **flu-1 hecha** (migración **055**):
 > - el POS deja la cita en la Agenda con su médico, o cobra la cita de hoy;
 > - el cobro facturado cuenta en un solo cierre;
@@ -282,7 +288,7 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **flu-1** en su PR. Siguiente: el resto de pos-4 (Carlos: «Flu 1 y luego resto de Pos 4»).
+- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **pos-4** en su PR (flu-1 ya fusionado en #174). Siguiente: pos-5 y los pendientes de flu-1.
   - Fusionados hoy: #170 (pos-1 y pos-2) y #171 (ronda A + plan de flujos). Carlos pidió en el chat que los PR se
     fusionen cuando el CI esté en verde.
   - **Preguntas abiertas a Carlos:**

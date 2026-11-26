@@ -524,3 +524,20 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
   - lo vendido sin conexión lleva la fecha en Santo Domingo y la hora real del cobro;
   - en el POS: UUID obligatorio, pagos = total y el UUID de un documento borrado se libera.
 - **Cuadre:** `tools/cuadre.sql` (24 consultas, todas deben dar 0 filas).
+
+### pos-4 · Lo que el CRM ve de los equipos sin conexión — hecha (26-nov-2026)
+- **Migración 056:**
+  - `pos_equipos.pendientes`: cada equipo informa cuántas ventas tiene sin subir (`pos_pulso`).
+  - `ventas.pos_rechazos`: lo que la API rechaza al subir se guarda aquí y se marca resuelto cuando esa venta se sube bien.
+- **Campanita:** «Subiendo N facturas emitidas sin conexión desde [equipo]» y «N ventas sin conexión por revisar». Llevan a
+  Ventas › Equipos sin conexión. Los ve quien tiene «Ver facturas».
+- **Ventas › Equipos sin conexión** (`/ventas/equipos`, botón «Equipos» en Ventas; se actualiza cada 10 s), con
+  `PestanasGoo` y tres pestañas:
+  - **Subidas:** factura, equipo, cajero, hora de la venta y de la subida, total y si quedó en la Agenda.
+  - **Por revisar:** motivo e intentos. La venta sigue en el equipo y se reintenta sola.
+  - **Equipos** (solo con «Anular facturas»): estado, última conexión, facturas disponibles y «Revocar».
+- **Probado con datos ficticios:**
+  - el pulso de 3 ventas en cola aparece en la campanita;
+  - un número ajeno sale 409 y queda «Por revisar», en la página y en la campanita;
+  - la página se ve bien en 1280, 375 y 280 px.
+- Sigue **pos-5:** la prueba de corte completa.

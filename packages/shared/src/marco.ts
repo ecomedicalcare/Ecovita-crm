@@ -37,6 +37,8 @@ export interface DatosMarco {
   avisosCuota?: import('./comunicacion-proveedores.js').AvisoCuota[];
   /** fin-2: secuencias de comprobantes por agotarse o vencer (quien configura Finanzas › Comprobantes). */
   avisosNcf?: import('./finanzas-ncf.js').AvisoNcf[];
+  /** pos-4: equipos del POS con ventas sin subir o rechazadas. */
+  avisosPos?: { id: number; nombre: string; pendientes: number; desde: string | null; revisar: number }[];
 }
 
 /** Marca de la clínica para el pie y el menú de usuario = crmClinica() de includes/crm-shell.php. */
