@@ -1,0 +1,59 @@
+import { METODOS_COBRO } from '@ecovita/shared';
+import { sel } from '@/lib/pg';
+import type { Peticion } from '../acceso/registro';
+import { cfgBool } from '../acceso/config';
+import { sesionAbierta } from './caja';
+import { imagenPara } from '../items/comun';
+import { cobrarVenta } from './cobros';
+import { emitirVenta } from './emitir';
+import { guardarVenta } from './guardar';
+import { err, exigir, s, type Quien } from './comun';
+
+/**
+ * POS (pos-1, docs/plan-pos.md): el catálogo completo para las tarjetas (con su familia y su foto) y «vender» en un solo
+ * paso: guarda la factura, la emite con su NCF y registra los pagos (efectivo, tarjeta, transferencia…) en el turno de
+ * caja de quien cobra. Es la misma factura de Ventas: mismo cálculo, mismos permisos, mismo asiento.
+ */
+export async function catalogoPos(q: Quien) {
+  exigir(q, 'puede_crear_facturas', 'No tienes permiso para facturar.');
+  const filas = await sel<Record<string, unknown>>(`SELECT i.id::int AS id, coalesce(i.codigo, '') AS codigo, i.nombre, coalesce(i.precio, 0)::float AS precio,
+      coalesce(i.itbis_pct, 0)::float AS itbis, coalesce(i.tipo_item, 'servicio') AS tipo, i.categoria_id::int AS categoria_id, i.imagen_path
+    FROM finanzas.items i WHERE i.deleted_at IS NULL AND coalesce(i.activo, true) AND coalesce(i.estatus, 'activo') <> 'inactivo' AND coalesce(i.precio, 0) >= 0
+    ORDER BY i.nombre LIMIT 600`);
+  const items = await Promise.all(filas.map(async (r) => ({ id: Number(r.id), codigo: s(r.codigo), nombre: s(r.nombre), precio: Number(r.precio), itbis: Number(r.itbis),
+    tipo: s(r.tipo), categoria_id: r.categoria_id == null ? null : Number(r.categoria_id), imagen: await imagenPara(r.imagen_path) })));
+  const usadas = new Set(items.map((i) => i.categoria_id).filter((x): x is number => x != null));
+  const categorias = (await sel<{ id: number; nombre: string }>(`SELECT id::int AS id, coalesce(nombre, '') AS nombre FROM finanzas.item_categorias
+    WHERE deleted_at IS NULL AND coalesce(activo, true) ORDER BY orden NULLS LAST, nombre`)).filter((c) => usadas.has(c.id));
+  return { items, categorias };
+}
+
+interface Pago { metodo: string; monto: number; referencia: string }
+const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100; // mismo redondeo que packages/shared/src/ventas.ts
+
+/** Pagos del POS: suman el total exacto (el cambio del efectivo se calcula en la pantalla y no se registra como cobro). */
+function pagosDe(v: unknown): Pago[] {
+  const ps = (Array.isArray(v) ? v : []).slice(0, 6).map((x: Record<string, unknown>) => ({ metodo: s(x.metodo), monto: r2(Number(x.monto) || 0), referencia: s(x.referencia).slice(0, 80) }))
+    .filter((p) => p.monto > 0);
+  for (const p of ps) if (!METODOS_COBRO.some(([k]) => k === p.metodo)) throw err('Elige el método de pago.');
+  return ps;
+}
+
+export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticion) {
+  exigir(q, 'puede_crear_facturas', 'No tienes permiso para facturar.');
+  const credito = s(i.condicion) === 'credito', pagos = credito ? [] : pagosDe(i.pagos);
+  if (!credito && !pagos.length) throw err('Indica cómo paga el cliente.');
+  // Antes de emitir: si la caja es obligatoria y no hay turno, no se deja una factura emitida sin cobrar
+  if (!credito && !(await sesionAbierta(q.uid)) && (await cfgBool('caja_obligatoria', false))) throw err('Abre tu turno de caja antes de cobrar.', 409, 'sin_caja');
+  const g = await guardarVenta(q, { tipo: 'factura', cliente: i.cliente, fecha: i.fecha, vence: '', ncf_tipo_id: i.ncf_tipo_id || null, moneda: 'DOP', notas: s(i.notas), lineas: i.lineas }, p);
+  const e = await emitirVenta(q, g.id, p);
+  const recibos: string[] = [];
+  try {
+    for (const pg of pagos) recibos.push((await cobrarVenta(q, { id: g.id, monto: pg.monto, metodo: pg.metodo, referencia: pg.referencia }, p)).recibo);
+  } catch (x) {
+    // La factura ya quedó emitida: se avisa para cobrarla desde Ventas (no se anula sola).
+    const m = x instanceof Error ? x.message : String(x);
+    return { id: g.id, numero: e.numero, ncf: e.ncf, mensaje: e.mensaje, recibos, aviso: `La factura quedó emitida, pero el cobro no se registró: ${m}` };
+  }
+  return { id: g.id, numero: e.numero, ncf: e.ncf, mensaje: e.mensaje, recibos, aviso: '' };
+}

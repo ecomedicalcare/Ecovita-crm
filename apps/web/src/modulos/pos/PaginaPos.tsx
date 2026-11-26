@@ -1,0 +1,108 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Boton, Icono, SelloValidado, confirmar, toast } from '@/kit';
+import { useAuth } from '@/auth/AuthContext';
+import { useConsulta } from '@/lib/consulta';
+import * as vt from '../ventas/api';
+import { FINAL } from '../ventas/doc/Cliente';
+import * as api from './api';
+import { Cabeza, type Cab } from './Cabeza';
+import { Catalogo } from './Catalogo';
+import { Cifras, fmt } from './Cifras';
+import { Cobro } from './Cobro';
+import { ModalLinea } from './ModalLinea';
+import { Recibo } from './Recibo';
+import { useVenta } from './useVenta';
+import './pos.css';
+
+/**
+ * POS (pos-1, docs/plan-pos.md): pantalla aparte para la 2 en 1 de recepción, solo en modo claro y pensada para el dedo.
+ * Catálogo a la izquierda, recibo en vivo a la derecha; «Cobrar» emite la factura de Ventas con su NCF, registra el cobro
+ * en el turno de caja, deja caer el sello y saca el ticket térmico. Menú ⋯, pago mixto y caja desde aquí: pos-2.
+ */
+const CAB0: Cab = { cliente: { ...FINAL }, condicion: 'contado', ncf_tipo_id: 0, notas: '' };
+type Editando = { item: api.ItemPos; k?: string } | null;
+
+/** Solo claro: quita el oscuro mientras el POS está abierto y lo devuelve al salir. */
+function useSoloClaro() {
+  useEffect(() => {
+    const raiz = document.documentElement, antes = raiz.getAttribute('data-theme');
+    raiz.removeAttribute('data-theme');
+    return () => { if (antes) raiz.setAttribute('data-theme', antes); };
+  }, []);
+}
+
+export default function PaginaPos() {
+  useSoloClaro();
+  const { usuario } = useAuth();
+  const cat = useConsulta(api.claveCatalogo, api.catalogo), base = useConsulta('/api/ventas/catalogo', () => vt.catalogo(''));
+  const caja = useConsulta(vt.claveCaja, vt.caja, { mantener: true, cadaMs: 60_000 });
+  const v = useVenta(base.datos?.impuestos ?? []);
+  const [cab, setCab] = useState<Cab>(CAB0), [edita, setEdita] = useState<Editando>(null), [cobrando, setCobrando] = useState(false), [oc, setOc] = useState(false);
+  const [hecha, setHecha] = useState<(api.Vendida & { cambio: number }) | null>(null), [verRecibo, setVerRecibo] = useState(false);
+  const sinCaja = !!caja.datos && !caja.datos.mia, bloqueada = sinCaja && !!caja.datos?.ajustes.obligatoria && cab.condicion === 'contado';
+
+  const vender = async (pagos: api.Pago[], recibido: number) => {
+    setOc(true);
+    try {
+      const r = await api.vender({ ...cab, lineas: v.lineasVenta(), pagos });
+      setCobrando(false); setHecha({ ...r, cambio: Math.max(0, recibido - v.totales.total) });
+      if (r.aviso) toast('warn', r.aviso); else toast('ok', r.mensaje);
+      void vt.imprimirTicket(r.id);
+      caja.recargar();
+    } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); } finally { setOc(false); }
+  };
+  const credito = async () => {
+    if ((await confirmar({ title: '¿Emitir a crédito?', html: `Se emite la factura por <b>RD$ ${fmt(v.totales.total)}</b> y queda por cobrar a <b>${cab.cliente.nombre}</b>.`, confirmButtonText: 'Emitir', icon: 'question' })).isConfirmed) void vender([], 0);
+  };
+  const nueva = () => { v.limpiar(); setCab(CAB0); setHecha(null); setVerRecibo(false); };
+  const lineaEd = edita?.k ? v.lineas.find((l) => l.k === edita.k) : undefined;
+
+  const pie = hecha ? (
+    <div className="pos-fin">
+      <SelloValidado texto="EMITIDA" detalle={hecha.ncf ? `NCF ${hecha.ncf}` : hecha.numero} tono="ok" />
+      {hecha.cambio > 0 && <p className="pos-cambio"><span>Cambio</span><Cifras valor={hecha.cambio} /></p>}
+      <div className="pos-fin__acts">
+        <Boton variante="ghost" icono="printer" onClick={() => void vt.imprimirTicket(hecha.id)}>Reimprimir</Boton>
+        <Link className="ck-btn ck-btn--ghost" to={`/ventas/${hecha.id}`}><Icono n="file-text" /> Ver factura</Link>
+        <Boton variante="primary" icono="plus" onClick={nueva} autoFocus>Nueva venta</Boton>
+      </div>
+    </div>
+  ) : (
+    <div className="pos-cobrar">
+      {bloqueada && <p className="ck-hint pos-aviso"><Icono n="lock" /> Abre tu turno de caja para cobrar.</p>}
+      {cab.condicion === 'credito'
+        ? <Boton variante="primary" icono="calendar-clock" className="pos-cobrar__b" disabled={!v.lineas.length || oc} ocupado={oc} onClick={credito}>Emitir a crédito</Boton>
+        : <Boton variante="primary" icono="hand-coins" className="pos-cobrar__b" disabled={!v.lineas.length || bloqueada || !(v.totales.total > 0)} onClick={() => setCobrando(true)}>
+          Cobrar <Cifras valor={v.totales.total} /></Boton>}
+    </div>
+  );
+
+  return (
+    <div className="pos">
+      <header className="pos-top">
+        <Link className="ck-btn ck-btn--ghost" to="/ventas" aria-label="Volver a Ventas"><Icono n="arrow-left" /> <span className="pos-ocultable">Ventas</span></Link>
+        <h1 className="pos-top__t"><Icono n="shopping-cart" /> Punto de venta</h1>
+        <span className={`pos-caja${sinCaja ? ' is-cerrada' : ''}`}>
+          <Icono n={sinCaja ? 'lock' : 'lock-open'} /> {!caja.datos ? 'Caja…' : sinCaja ? 'Caja cerrada' : `Caja ${caja.datos.mia!.numero}`}
+          {sinCaja && <Link to="/ventas/caja">Abrir</Link>}
+        </span>
+        <span className="pos-top__u pos-ocultable"><Icono n="user-round" /> {usuario?.nombreCompleto}</span>
+      </header>
+      <main className={`pos-cuerpo${verRecibo ? ' ver-recibo' : ''}`}>
+        {!cat.datos ? <div className="eco-esqueleto pos-cat" aria-busy="true"><i /><i /><i /></div>
+          : <Catalogo items={cat.datos.items} categorias={cat.datos.categorias} enRecibo={v.enRecibo} onAgregar={(it) => !hecha && v.agregar(it)}
+            onMantener={(it) => !hecha && setEdita({ item: it, k: v.lineas.find((l) => l.item.id === it.id)?.k })} />}
+        <Recibo lineas={v.lineas} totales={v.totales} totalDe={v.totalDe} pie={pie}
+          cabeza={<Cabeza cab={cab} tipos={base.datos?.tipos ?? []} onCambiar={(c) => setCab((x) => ({ ...x, ...c }))} />}
+          onCantidad={(k, n) => v.poner(k, { cantidad: n })} onQuitar={v.quitar} onEditar={(k) => { const l = v.lineas.find((x) => x.k === k); if (l && !hecha) setEdita({ item: l.item, k }); }} />
+      </main>
+      {!hecha && v.lineas.length > 0 && <button type="button" className="pos-movil" onClick={() => setVerRecibo((x) => !x)} aria-expanded={verRecibo}>
+        <Icono n={verRecibo ? 'layout-grid' : 'receipt'} /> {verRecibo ? 'Catálogo' : `Recibo · ${v.lineas.length}`} <Cifras valor={v.totales.total} /></button>}
+      {edita && <ModalLinea item={edita.item} cantidad={lineaEd?.cantidad ?? 1} precio={lineaEd?.precio ?? edita.item.precio} enRecibo={!!lineaEd} onCerrar={() => setEdita(null)}
+        onQuitar={() => { if (lineaEd) v.quitar(lineaEd.k); setEdita(null); }}
+        onGuardar={(c, p) => { if (lineaEd) v.poner(lineaEd.k, { cantidad: c, precio: p }); else v.agregar(edita.item, c, p); setEdita(null); }} />}
+      {cobrando && <Cobro total={v.totales.total} ocupado={oc} onCerrar={() => setCobrando(false)} onCobrar={(p, rec) => void vender([p], rec)} />}
+    </div>
+  );
+}
