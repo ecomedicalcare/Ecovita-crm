@@ -17,12 +17,16 @@ type M = Omit<MovCuenta, 'saldo'>;
 
 async function cobrar(id: number): Promise<M[]> {
   const f = await sel<M>(`SELECT d.fecha::text AS fecha, 'factura' AS tipo, 'cobrar' AS lado, coalesce(nullif(d.ncf, ''), d.numero) AS documento, d.numero AS detalle,
-      d.total::float AS cargo, 0::float AS abono, '/ventas/' || d.id AS ruta, d.vence::text AS vence, (d.total - d.pagado)::float AS abierto
+      d.total::float AS cargo, 0::float AS abono, '/ventas/' || d.id AS ruta, d.vence::text AS vence, (d.total - d.acreditado - d.pagado)::float AS abierto
     FROM ventas.documentos d WHERE d.contacto_id = :id AND d.deleted_at IS NULL AND d.tipo = 'factura' AND d.estado NOT IN ('borrador', 'anulada', 'aceptada')`, { id });
   const c = await sel<M>(`SELECT (c.fecha AT TIME ZONE 'America/Santo_Domingo')::date::text AS fecha, 'cobro' AS tipo, 'cobrar' AS lado, c.numero AS documento,
       initcap(c.metodo) || ' · ' || d.numero AS detalle, 0::float AS cargo, c.monto::float AS abono, '/ventas/' || d.id AS ruta, NULL AS vence, 0::float AS abierto
     FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE d.contacto_id = :id AND d.deleted_at IS NULL AND c.anulado_en IS NULL AND d.estado <> 'anulada'`, { id });
-  return [...f, ...c];
+  // flu-2 / H3: la nota de crédito rebaja lo que debe el cliente (la devolución de dinero sale como un cobro negativo)
+  const n = await sel<M>(`SELECT n.fecha::text AS fecha, 'nota_credito' AS tipo, 'cobrar' AS lado, coalesce(nullif(n.ncf, ''), n.numero) AS documento, n.numero || ' · ' || d.numero AS detalle,
+      0::float AS cargo, n.total::float AS abono, '/ventas/' || n.id AS ruta, NULL AS vence, 0::float AS abierto
+    FROM ventas.documentos n JOIN ventas.documentos d ON d.id = n.documento_origen_id WHERE n.tipo = 'nota_credito' AND n.estado <> 'anulada' AND n.deleted_at IS NULL AND d.contacto_id = :id`, { id });
+  return [...f, ...c, ...n];
 }
 
 async function pagar(id: number): Promise<M[]> {

@@ -1,9 +1,10 @@
 import { MOTIVOS_608, esNcf, formatoNcf, maxNcf, numeroDeNcf } from '@ecovita/shared';
-import { ej, uno } from '@/lib/pg';
+import { ej, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { err, exigirCfg, s, type Quien } from '../configuracion/comun';
 import { ULTIMO } from './ncf';
+import { ANECF_INSERT } from './ecf/anecf';
 
 /**
  * Escrituras de Comprobantes (fin-2): nueva secuencia autorizada (= guardar_ncf_secuencia del CRM, con validaciones que
@@ -76,19 +77,26 @@ export async function anularNcf(q: Quien, i: Record<string, unknown>, p: Peticio
   if (n2 < n1) throw err('El final del rango es menor que el inicio.');
   if (!MOTIVOS_608.some(([k]) => k === motivo)) throw err('Elige el motivo de la anulación.');
   if (!dia) throw err('Indica la fecha de la anulación.');
-  const sec = await uno<{ id: number; tipo: number }>(`SELECT id::int AS id, ncf_tipo_id::int AS tipo FROM finanzas.ncf_secuencias WHERE upper(serie) = :se AND deleted_at IS NULL
-    AND desde <= :n1 AND hasta >= :n2 LIMIT 1`, { se: d.slice(0, 3), n1, n2 });
-  if (!sec) throw err('Ese rango no está dentro de ninguna secuencia autorizada registrada.');
-  const ya = await uno<{ x: string }>(`SELECT desde_ncf AS x FROM finanzas.ncf_anulados WHERE deleted_at IS NULL AND left(desde_ncf, 3) = :se
-    AND substr(desde_ncf, 4)::bigint <= :n2 AND substr(hasta_ncf, 4)::bigint >= :n1 LIMIT 1`, { se: d.slice(0, 3), n1, n2 });
-  if (ya) throw err(`Parte de ese rango ya estaba anulada (desde ${ya.x}).`);
-  // flu-2 / H10: un NCF que está en una factura vigente no se anula a mano (saldría en el 607 y en el 608): se anula la factura
-  const uso = await uno<{ ncf: string; numero: string }>(`SELECT ncf, coalesce(numero, '') AS numero FROM ventas.documentos WHERE deleted_at IS NULL AND estado <> 'anulada'
-    AND ncf IS NOT NULL AND left(upper(ncf), 3) = :se AND substr(ncf, 4)::bigint BETWEEN :n1 AND :n2 LIMIT 1`, { se: d.slice(0, 3), n1, n2 });
-  if (uso) throw err(`El ${uso.ncf} está en la factura ${uso.numero}, que sigue vigente: anula esa factura desde Ventas (va sola al 608).`, 409, 'ncf_en_uso');
-  await ej(`INSERT INTO finanzas.ncf_anulados (ncf_tipo_id, secuencia_id, desde_ncf, hasta_ncf, cantidad, motivo, fecha, nota, creado_por)
-    VALUES (:tipo, :sec, :d, :h, :c, :m, :f::date, :nota, :u)`, { tipo: sec.tipo, sec: sec.id, d, h, c: n2 - n1 + 1, m: motivo, f: dia, nota: s(i.nota).trim().slice(0, 200), u: q.uid });
+  // Auditoría #9: en una transacción con la secuencia bloqueada (como al facturar): no se cruza con quien toma un número del rango
+  await tx(async (t) => {
+    const sec = await uno<{ id: number; tipo: number }>(`SELECT id::int AS id, ncf_tipo_id::int AS tipo FROM finanzas.ncf_secuencias WHERE upper(serie) = :se AND deleted_at IS NULL
+      AND desde <= :n1 AND hasta >= :n2 LIMIT 1 FOR UPDATE`, { se: d.slice(0, 3), n1, n2 }, t);
+    if (!sec) throw err('Ese rango no está dentro de ninguna secuencia autorizada registrada.');
+    const ya = await uno<{ x: string }>(`SELECT desde_ncf AS x FROM finanzas.ncf_anulados WHERE deleted_at IS NULL AND left(desde_ncf, 3) = :se
+      AND substr(desde_ncf, 4)::bigint <= :n2 AND substr(hasta_ncf, 4)::bigint >= :n1 LIMIT 1`, { se: d.slice(0, 3), n1, n2 }, t);
+    if (ya) throw err(`Parte de ese rango ya estaba anulada (desde ${ya.x}).`);
+    // flu-2 / H10: un NCF que está en una factura vigente no se anula a mano (saldría en el 607 y en el 608): se anula la factura
+    const uso = await uno<{ ncf: string; numero: string }>(`SELECT ncf, coalesce(numero, '') AS numero FROM ventas.documentos WHERE deleted_at IS NULL AND estado <> 'anulada'
+      AND ncf IS NOT NULL AND left(upper(ncf), 3) = :se AND substr(ncf, 4)::bigint BETWEEN :n1 AND :n2 LIMIT 1`, { se: d.slice(0, 3), n1, n2 }, t);
+    if (uso) throw err(`El ${uso.ncf} está en la factura ${uso.numero}, que sigue vigente: anula esa factura desde Ventas (va sola al 608).`, 409, 'ncf_en_uso');
+    // flu-2 / H2: un e-NCF que ya se envió a la DGII no se anula con un ANECF (se corrige con una nota de crédito E34)
+    const env = await uno<{ encf: string }>(`SELECT encf FROM finanzas.ecf_envios WHERE estado NOT IN ('anulado', 'rechazado') AND left(upper(encf), 3) = :se
+      AND substr(encf, 4)::bigint BETWEEN :n1 AND :n2 LIMIT 1`, { se: d.slice(0, 3), n1, n2 }, t);
+    if (env) throw err(`El ${env.encf} ya tiene su e-CF en la DGII (o en la cola): no se anula con un ANECF.`, 409, 'ecf_enviado');
+    await ej(`INSERT INTO finanzas.ncf_anulados (ncf_tipo_id, secuencia_id, desde_ncf, hasta_ncf, cantidad, motivo, fecha, nota, creado_por, ${ANECF_INSERT.cols})
+      VALUES (:tipo, :sec, :d, :h, :c, :m, :f::date, :nota, :u, ${ANECF_INSERT.vals})`, { ncf_anecf: d, tipo: sec.tipo, sec: sec.id, d, h, c: n2 - n1 + 1, m: motivo, f: dia, nota: s(i.nota).trim().slice(0, 200), u: q.uid }, t);
+  });
   const txt = d === h ? d : `${d} – ${h} (${n2 - n1 + 1})`;
   await registrarLog(q.uid, 'ncf_anular', 'finanzas', `Anuló ${txt} · motivo ${motivo}`, p);
-  return { mensaje: `Anulado ${txt}. Saldrá en el formato 608 del mes.` };
+  return { mensaje: `Anulado ${txt}. ${d.startsWith('E') ? 'Se envía a la DGII en un ANECF y sale' : 'Saldrá'} en el formato 608 del mes.` };
 }

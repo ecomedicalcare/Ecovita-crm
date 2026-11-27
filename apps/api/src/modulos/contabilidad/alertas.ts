@@ -41,7 +41,7 @@ async function calcular(): Promise<A[]> {
       (SELECT count(*)::int ${CITA_SIN_ASIENTO}) AS ci, (SELECT coalesce(sum(coalesce(ci.monto_pagado, ci.costo_final)), 0)::float ${CITA_SIN_ASIENTO}) AS cit,
       (SELECT count(*)::int ${COBRO_SIN_ASIENTO}) AS cs, (SELECT coalesce(sum(c.monto * coalesce(nullif(d.tasa_cambio, 0), 1)), 0)::float ${COBRO_SIN_ASIENTO}) AS cst,
       (SELECT count(*)::int FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial') AND vence < current_date - 30) AS cv,
-      (SELECT coalesce(sum(total - pagado), 0)::float FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial') AND vence < current_date - 30) AS ct,
+      (SELECT coalesce(sum(total - acreditado - pagado), 0)::float FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial') AND vence < current_date - 30) AS ct,
       (SELECT count(*)::int FROM contabilidad.asientos WHERE deleted_at IS NULL AND estado = 'borrador' AND fecha < current_date - 7) AS bo,
       (SELECT count(*)::int FROM inventario.articulos WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' AND coalesce(stock_minimo, 0) > 0 AND coalesce(stock_actual, 0) <= stock_minimo) AS st`);
   if (n?.vs) l.push({ clave: 'ventas_sin_asiento', tipo: 'ventas_sin_asiento', severidad: 'warn', accion: 'contabilizar', ruta: '/configuracion/finanzas?s=contabilidad',

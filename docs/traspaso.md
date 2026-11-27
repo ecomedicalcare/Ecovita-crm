@@ -128,6 +128,14 @@ mismo criterio.
 
 ## 6. Dónde quedamos (27-nov-2026)
 
+> **27-nov (2):** fusionado #182 (H8, H12, H14 y H15a). Hecha la ronda **H2 + H3** (rama `modulo/nota-credito`, migración
+> **061**):
+> - nota de crédito B04/E34, parcial o total, por unidades o por monto, con «Devolver al inventario»;
+> - ANECF: los e-CF anulados antes de enviarse salen de la cola.
+>
+> Detalle en `docs/modulos/finanzas.md` «flu-2 · H2 + H3». Siguiente: **flu-3** (inventario). El 607/608 (fin-10) debe
+> incluir las notas de crédito y los ANECF.
+>
 > **27-nov:** Carlos decidió lo pendiente de flu-2 y quedó arreglado (rama `claude/dreamy-johnson-dxx31y`, sin migración):
 > - **H8:** un solo «Anular venta y cobros» (modal con los cobros que se revierten; todo en una transacción).
 > - **H12:** al anular la factura de una cita, también se anula su cobro.
@@ -384,9 +392,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   camino **A** para facturar estudios sin cita; faltan §7.1 (el orden de las rondas) y §7.3 (qué cierre manda).
 - **Otra cuenta de Carlos** (desde el 26-nov): migra otros módulos en paralelo. Arranca con la §4 y anota aquí su rama y
   el módulo que toma. Dos cuentas nunca trabajan el mismo módulo a la vez.
-- **Cuenta `claude/dreamy-johnson-dxx31y` (27-nov):** toma **flu-2** (H8, H12, H14 y H15a hechos, ver «Dónde quedamos»)
-  y sigue con la ronda **H2 + H3** (nota de crédito, E34 y ANECF) con las decisiones de Carlos ya anotadas en
-  `docs/auditoria/flujo-2-anulaciones.md`. Después, flu-3. La otra cuenta no toca Ventas/anulaciones mientras tanto.
+- **Cuenta `claude/dreamy-johnson-dxx31y` (27-nov):** flu-2 terminada; H2 + H3 están en la rama `modulo/nota-credito` (PR
+  hacia `main`). Sigue con **flu-3** (inventario). Prueba local: e-CF con el certificado ficticio y `tools/simulador-dgii.mjs`
+  (`ecf_url_base` = `http://localhost:4500`, `clinic_rnc` = 131000002). Ojo: la API guarda en caché `sistema.configuracion`;
+  después de cambiarla por SQL hay que reiniciar `next dev`.
 - **Para la otra cuenta (Carlos, 26-nov): terminar flu-2 y hacer flu-3**, en este orden de importancia:
   > Estado 27-nov: los puntos 2 y 3 ya están hechos (ver arriba); las tres preguntas del punto 1 ya tienen respuesta.
   1. **flu-2 · H2 + H3 (alta):** nota de crédito (B04/E34) y anulación de e-CF ante la DGII (ANECF). Hoy un e-CF anulado se

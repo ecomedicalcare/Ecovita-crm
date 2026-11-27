@@ -7,6 +7,7 @@ import * as api from '../api';
 import { ModalAnular } from './ModalAnular';
 import { ModalCobro } from './ModalCobro';
 import { ModalEnviar } from './ModalEnviar';
+import { ModalNotaCredito } from './ModalNotaCredito';
 import { Resumen } from './Resumen';
 import { VistaVivo } from './VistaVivo';
 import { EcfEstado } from './EcfEstado';
@@ -19,8 +20,11 @@ import '../ecf.css';
 const fd = (f: string) => new Date(f.length > 10 ? f : `${f}T12:00`).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
 
 export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
-  const { puede } = useAuth(), ir = useNavigate(), [modal, setModal] = useState<'' | 'cobro' | 'anular' | 'enviar'>(''), [oc, setOc] = useState(false);
-  const cot = d.tipo === 'cotizacion', cobrable = !cot && ['emitida', 'parcial', 'vencida'].includes(d.estado);
+  const { puede } = useAuth(), ir = useNavigate(), [modal, setModal] = useState<'' | 'cobro' | 'anular' | 'enviar' | 'nota'>(''), [oc, setOc] = useState(false);
+  const cot = d.tipo === 'cotizacion', nc = d.tipo === 'nota_credito', cobrable = d.tipo === 'factura' && ['emitida', 'parcial', 'vencida'].includes(d.estado);
+  // flu-2 / H3: nota de crédito a una factura vigente con algo por acreditar (si es e-CF, ya aceptado por la DGII)
+  const acreditable = d.tipo === 'factura' && ['emitida', 'parcial', 'pagada', 'vencida'].includes(d.estado) && d.acreditables.some((l) => l.queda_monto > 0.004);
+  const ecfListo = !d.ecf || ['aceptado', 'aceptado_condicional'].includes(d.ecf.estado), acreditada = d.tipo === 'factura' && d.acreditado > 0 && d.acreditado >= d.total - 0.005;
   const cerrar = (ok: boolean) => { setModal(''); if (ok) recargar(); };
   const convertir = async () => {
     setOc(true);
@@ -32,7 +36,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
     if (!r.isConfirmed) return;
     try { toast('ok', (await api.anularCobro(cid, String(r.value))).mensaje); recargar(); } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); }
   };
-  const [et, tono] = estadoVenta(d.tipo, d.estado);
+  const [et, tono] = acreditada ? ['Acreditada', 'info'] : nc ? ['Nota de crédito', 'warn'] : estadoVenta(d.tipo, d.estado);
   return (
     <div className="vt-doc">
       <div className="vt-doc__main">
@@ -42,7 +46,9 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
           {!cot && <div className="vt-cab__ncf"><small>NCF {d.ncf_tipo}</small><b className="ck-code">{d.ncf || '—'}</b></div>}
           <div className="vt-cab__ncf"><small>Fecha</small><b>{fd(d.fecha)}</b></div>
           {d.vence && <div className="vt-cab__ncf"><small>{cot ? 'Válida hasta' : 'Vence'}</small><b className={d.estado === 'vencida' ? 'vt-mal' : ''}>{fd(d.vence)}</b></div>}
-          {d.documento_origen && <div className="vt-cab__ncf"><small>De la cotización</small><b>{d.documento_origen}</b></div>}
+          {d.documento_origen && <div className="vt-cab__ncf"><small>{nc ? 'Modifica la factura' : 'De la cotización'}</small>
+            {nc && d.documento_origen_id ? <Link className="vt-enlace" to={`/ventas/${d.documento_origen_id}`}>{d.documento_origen}</Link> : <b>{d.documento_origen}</b>}</div>}
+          {nc && d.notas_credito[0] && <div className="vt-cab__ncf"><small>NCF modificado</small><b className="ck-code">{d.notas_credito[0].ncf}</b></div>}
           {d.por && <div className="vt-cab__ncf"><small>{cot ? 'Preparó' : 'Emitió'}</small><b>{d.por}</b></div>}
         </section>
         <section className="ck-card ck-sec vt-sec" aria-label="Cliente">
@@ -59,26 +65,35 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
           </div>
           {d.notas && <p className="ck-hint">{d.notas}</p>}
         </section>
-        {!cot && d.estado !== 'borrador' && <section className="ck-card ck-sec vt-sec" aria-label="Cobros">
+        {d.tipo === 'factura' && d.notas_credito.length > 0 && <section className="ck-card ck-sec vt-sec" aria-label="Notas de crédito">
+          <h2><Icono n="undo-2" /> Notas de crédito</h2>
+          {d.notas_credito.map((n) => <Link key={n.id} to={`/ventas/${n.id}`} className="vt-cobro vt-cobro--enlace"><span className="vt-cli__av"><Icono n="undo-2" /></span>
+            <div className="vt-cobro__t"><b className="vt-num">− {api.dinero(n.total, d.moneda)}</b><small>{[n.numero, n.ncf, fd(n.fecha), n.motivo].filter(Boolean).join(' · ')}</small></div>
+            <Icono n="chevron-right" /></Link>)}
+        </section>}
+        {d.tipo === 'factura' && d.estado !== 'borrador' && <section className="ck-card ck-sec vt-sec" aria-label="Cobros">
           <h2><Icono n="hand-coins" /> Cobros</h2>
           {!d.cobros.length ? <p className="ck-hint">Todavía no tiene cobros.</p> : d.cobros.map((c) => {
             const m = METODOS_COBRO.find(([k]) => k === c.metodo);
             return <div key={c.id} className={`vt-cobro${c.anulado ? ' is-off' : ''}`}><span className="vt-cli__av"><Icono n={m?.[2] ?? 'wallet'} /></span>
-              <div className="vt-cobro__t"><b className="vt-num">{api.dinero(c.monto, d.moneda)}</b><small>{[c.numero, m?.[1], c.referencia, fd(c.fecha), c.por, c.anulado ? 'Anulado' : ''].filter(Boolean).join(' · ')}</small></div>
+              <div className="vt-cobro__t"><b className="vt-num">{api.dinero(c.monto, d.moneda)}</b><small>{[c.devolucion ? 'Devolución' : '', c.numero, m?.[1], c.referencia, fd(c.fecha), c.por, c.anulado ? 'Anulado' : ''].filter(Boolean).join(' · ')}</small></div>
  <BotonIcono icono="printer" etiqueta={`Imprimir el recibo ${c.numero}`} onClick={() => void api.imprimirTicket(d.id, c.id)} />
-              {!c.anulado && puede('puede_anular_facturas') && <BotonIcono icono="undo-2" tono="danger" etiqueta={`Anular el cobro ${c.numero}`} onClick={() => anularCobro(c.id, c.numero)} />}</div>;
+              {!c.anulado && !c.devolucion && puede('puede_anular_facturas') && <BotonIcono icono="undo-2" tono="danger" etiqueta={`Anular el cobro ${c.numero}`} onClick={() => anularCobro(c.id, c.numero)} />}</div>;
           })}
         </section>}
         {d.ecf && <EcfEstado docId={d.id} e={d.ecf} recargar={recargar} />}
       </div>
       <div className="vt-lateral">
-      <Resumen t={d.totales} moneda={d.moneda} titulo={cot ? 'Cotización' : 'Factura'} extra={!cot && d.estado !== 'anulada' && <><dt>Cobrado</dt><dd>{api.dinero(d.pagado, d.moneda)}</dd>
+      <Resumen t={d.totales} moneda={d.moneda} titulo={cot ? 'Cotización' : nc ? 'Nota de crédito' : 'Factura'} extra={d.tipo === 'factura' && d.estado !== 'anulada' && <>
+        {d.acreditado > 0 && <><dt>Acreditado</dt><dd>− {api.dinero(d.acreditado, d.moneda)}</dd></>}<dt>Cobrado</dt><dd>{api.dinero(d.pagado, d.moneda)}</dd>
         <dt><b>Saldo</b></dt><dd><b className={d.saldo > 0 ? 'vt-mal' : ''}>{api.dinero(d.saldo, d.moneda)}</b></dd></>}>
         {cobrable && puede('puede_crear_facturas') && <Boton variante="primary" icono="hand-coins" onClick={() => setModal('cobro')}>Cobrar</Boton>}
         {cot && !['aceptada', 'anulada'].includes(d.estado) && puede('puede_crear_facturas') && <>
           <Boton variante="primary" icono="receipt-text" ocupado={oc} onClick={convertir}>Convertir en factura</Boton>
           <Link className="ck-btn ck-btn--ghost" to={`/ventas/${d.id}?editar=1`}><Icono n="pencil" /> Editar</Link></>}
-        {d.estado !== 'anulada' && d.estado !== 'aceptada' && puede('puede_anular_facturas') && <Boton variante="danger-ghost" icono="ban" onClick={() => setModal('anular')}>Anular</Boton>}
+        {acreditable && puede('puede_anular_facturas') && <Boton variante="ghost" icono="undo-2" disabled={!ecfListo} onClick={() => setModal('nota')}
+          title={ecfListo ? undefined : 'Espera a que la DGII acepte el e-CF de esta factura'}>Nota de crédito</Boton>}
+        {!nc && d.acreditado === 0 && d.estado !== 'anulada' && d.estado !== 'aceptada' && puede('puede_anular_facturas') && <Boton variante="danger-ghost" icono="ban" onClick={() => setModal('anular')}>Anular</Boton>}
         {d.estado !== 'borrador' && <div className="vt-dos">
           <Boton variante="ghost" icono="file-text" onClick={() => void api.abrirPdf(d.id)}>PDF</Boton>
           <Boton variante="ghost" icono="printer" onClick={() => void api.imprimirTicket(d.id)}>Ticket</Boton>
@@ -88,6 +103,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
       </div>
       {modal === 'cobro' && <ModalCobro id={d.id} saldo={d.saldo} moneda={d.moneda} onCerrar={cerrar} />}
       {modal === 'enviar' && <ModalEnviar d={d} onCerrar={cerrar} />}
+      {modal === 'nota' && <ModalNotaCredito d={d} onCerrar={cerrar} />}
       {modal === 'anular' && <ModalAnular id={d.id} numero={d.numero} ncf={d.ncf} moneda={d.moneda} cobros={d.cobros.filter((c) => !c.anulado)} onCerrar={cerrar} />}
     </div>
   );

@@ -78,3 +78,10 @@ export async function consultarTrackDgii(base: string, a: AmbienteEcf, token: st
     { signal: AbortSignal.timeout(T), headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
   return respuesta(await leerJson(r, 'consultar el TrackId'));
 }
+
+/** ANECF (anulación de rangos de e-NCF no usados) → la DGII responde al momento si lo acepta (flu-2 / H2). */
+export async function enviarAnecfDgii(base: string, a: AmbienteEcf, token: string, xml: string, nombre: string): Promise<RespuestaDgii> {
+  const r = await fetch(`${base.replace(/\/+$/, '')}/${rutaAmb(a)}/anulacionrangos/api/operaciones/anularrango`, { method: 'POST', body: multipart(xml, nombre),
+    signal: AbortSignal.timeout(T * 2), headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
+  return respuesta(await leerJson(r, 'enviar el ANECF'));
+}

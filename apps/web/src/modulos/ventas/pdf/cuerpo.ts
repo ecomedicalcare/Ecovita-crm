@@ -9,7 +9,7 @@ import { C, PAPEL, dmy, e, medidas } from '../../docmed/pdf/cuerpo';
  */
 export const COLOR = { factura: '#1e3a8a', cotizacion: '#0f766e', nota_credito: '#b45309' } as const;
 const TIPO_NCF: Record<string, string> = {
-  B01: 'Crédito fiscal', B02: 'Consumo', B14: 'Régimen especial', B15: 'Gubernamental', B16: 'Exportaciones', E31: 'Crédito fiscal electrónica', E32: 'Consumo electrónica',
+  B01: 'Crédito fiscal', B02: 'Consumo', B04: 'Nota de crédito', B14: 'Régimen especial', B15: 'Gubernamental', B16: 'Exportaciones', E31: 'Crédito fiscal electrónica', E32: 'Consumo electrónica',
   E33: 'Nota de débito electrónica', E34: 'Nota de crédito electrónica', E44: 'Régimen especial electrónica', E45: 'Gubernamental electrónica', E46: 'Exportaciones electrónica',
 };
 export const dinero = (n: number, m: string) => `${m === 'DOP' ? 'RD$' : m} ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -17,7 +17,9 @@ export const dinero = (n: number, m: string) => `${m === 'DOP' ? 'RD$' : m} ${n.
 export function cuerpoFactura(p: PdfVenta, logo: string | null) {
   const d = p.doc, [, k] = PAPEL[p.cfg.formato], { pt, mm } = medidas(k), cot = d.tipo === 'cotizacion';
   const color = COLOR[d.tipo] ?? COLOR.factura, ecf = d.ncf.startsWith('E');
-  const titulo = cot ? 'Cotización' : ecf ? `Factura de ${TIPO_NCF[d.ncf_tipo] ?? 'crédito fiscal'}` : d.ncf_tipo === 'B01' ? 'Factura de crédito fiscal' : 'Factura de consumo';
+  // flu-2 / H3: la nota de crédito dice qué comprobante modifica (NCF modificado, como pide la DGII)
+  const nc = d.tipo === 'nota_credito', ref = nc ? d.notas_credito[0] : null;
+  const titulo = nc ? `Nota de crédito${ecf ? ' electrónica' : ''}` : cot ? 'Cotización' : ecf ? `Factura de ${TIPO_NCF[d.ncf_tipo] ?? 'crédito fiscal'}` : d.ncf_tipo === 'B01' ? 'Factura de crédito fiscal' : 'Factura de consumo';
   const m = (n: number) => dinero(n, d.moneda), c = p.centro;
   const tarjeta = (t: string, filas: [string, string][]) => `<td style="width:49%;vertical-align:top;padding:${mm(3)} ${mm(3.5)};background:#f8fafc;border:0.6px solid #e2e8f0;border-radius:${mm(2.5)};">
 <div style="font-size:${pt(7)};font-weight:bold;letter-spacing:1.2px;color:${color};text-transform:uppercase;margin-bottom:${mm(1.5)};">${e(t)}</div>
@@ -35,7 +37,7 @@ ${filas.filter(([, v]) => v).map(([l, v], i) => `<div style="font-size:${pt(i ? 
   const resumen = [fila('Subtotal', m(t.subtotal)), t.descuento ? fila('Descuento', `− ${m(t.descuento)}`) : '',
     ...t.porTasa.filter((x) => x.tasa > 0).map((x) => fila(`ITBIS ${x.tasa}% <span style="font-size:${pt(7)};">sobre ${m(x.base)}</span>`, m(x.impuesto))),
     t.porTasa.some((x) => x.tasa === 0 && x.base > 0) ? fila('Exento de ITBIS', m(t.porTasa.find((x) => x.tasa === 0)!.base)) : ''].join('');
-  const pagado = !cot && d.pagado > 0 && d.estado !== 'anulada';
+  const pagado = !cot && !nc && d.pagado > 0 && d.estado !== 'anulada';
   return `
 <table width="100%" cellspacing="0" cellpadding="0" style="background:#eef4fc;background-image:linear-gradient(135deg,#e6effb 0%,#f6f9fe 60%,#ffffff 100%);border-radius:${mm(4)};"><tr>
 ${logo ? `<td style="width:${mm(22)};padding:${mm(4)} ${mm(2)} ${mm(4)} ${mm(4)};vertical-align:middle;"><img src="${e(logo)}" style="width:${mm(18)};" alt="Logo"></td>` : ''}
@@ -54,7 +56,7 @@ ${d.estado === 'anulada' ? `<div style="margin:0 0 ${mm(3)};padding:${mm(2)} ${m
 <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;margin:0 0 ${mm(4)};"><tr>
 ${tarjeta(cot ? 'Cotizado a' : 'Facturado a', [['', d.cliente_nombre], [d.cliente_rnc ? (d.cliente_rnc.replace(/\D/g, '').length === 9 ? 'RNC Cliente' : 'Cédula Cliente') : '', d.cliente_rnc], ['', d.cliente_correo], ['', d.cliente_telefono]])}<td style="width:${mm(3)};"></td>
 ${tarjeta('Comprobante', [['', `${cot ? 'Emitida el' : 'Fecha Emisión:'} ${dmy(d.fecha)}`], [cot ? 'Válida hasta' : 'Pago', cot ? (d.vence ? dmy(d.vence) : '') : d.vence && d.vence !== d.fecha ? `Crédito, vence el ${dmy(d.vence)}` : 'Al contado'], ['Moneda', d.moneda === 'DOP' ? 'Peso dominicano (DOP)' : d.moneda],
-  [d.ncf && !ecf && d.ncf_tipo ? 'Tipo' : '', d.ncf && !ecf ? `${d.ncf_tipo} · ${TIPO_NCF[d.ncf_tipo] ?? ''}` : ''], [d.documento_origen ? 'Cotización' : '', d.documento_origen]])}</tr></table>
+  [d.ncf && !ecf && d.ncf_tipo ? 'Tipo' : '', d.ncf && !ecf ? `${d.ncf_tipo} · ${TIPO_NCF[d.ncf_tipo] ?? ''}` : ''], [d.documento_origen ? (nc ? 'Modifica la factura' : 'Cotización') : '', d.documento_origen], [ref ? 'NCF modificado' : '', ref ? `${ref.ncf} (${dmy(ref.fecha)})` : '']])}</tr></table>
 <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
 <tr style="background:${color};">${th('#', 'left', mm(7))}${th('Descripción', 'left')}${th('Cant.', 'right', mm(13))}${th('Precio', 'right', mm(26))}${th('ITBIS', 'right', mm(22))}${th('Total', 'right', mm(28))}</tr>
 ${filas}</table>
@@ -66,5 +68,5 @@ ${p.cfg.terminos ? `<div style="margin-top:${mm(2.5)};font-size:${pt(7.5)};color
 <td style="padding:${mm(2.6)} ${mm(3.5)};font-size:${pt(8)};font-weight:bold;letter-spacing:1px;color:#dbeafe;text-transform:uppercase;">Total</td>
 <td style="padding:${mm(2.6)} ${mm(3.5)};text-align:right;font-size:${pt(14)};font-weight:bold;color:#fff;white-space:nowrap;">${m(t.total)}</td></tr></table>
 ${pagado ? `<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:${mm(1.5)};">${fila('Pagado', m(d.pagado))}${fila('Saldo pendiente', m(d.saldo), true)}</table>` : ''}
-${!cot && d.estado === 'pagada' ? `<div style="margin-top:${mm(2)};text-align:center;"><span style="display:inline-block;padding:${mm(1)} ${mm(3)};border:1.2px solid #059669;color:#059669;border-radius:${mm(5)};font-size:${pt(8)};font-weight:bold;letter-spacing:1.5px;">&#10003; PAGADA</span></div>` : ''}</td></tr></table>`;
+${!cot && !nc && d.estado === 'pagada' && !(d.acreditado >= d.total - 0.005) ? `<div style="margin-top:${mm(2)};text-align:center;"><span style="display:inline-block;padding:${mm(1)} ${mm(3)};border:1.2px solid #059669;color:#059669;border-radius:${mm(5)};font-size:${pt(8)};font-weight:bold;letter-spacing:1.5px;">&#10003; PAGADA</span></div>` : ''}</td></tr></table>`;
 }

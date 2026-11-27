@@ -28,7 +28,7 @@ async function alertas(ids: number[]): Promise<Map<number, AlertasPaciente>> {
   const m = new Map(ids.map((i) => [i, { saldo: 0, estudios: 0, cert: false, alergia: 0 } as AlertasPaciente]));
   if (!ids.length) return m;
   const r = { ids };
-  for (const x of await sel<{ id: number; s: number }>("SELECT paciente_id AS id, sum(total - pagado) AS s FROM ventas.documentos WHERE paciente_id IN (:ids) AND tipo = 'factura' AND estado IN ('emitida','parcial') AND total > pagado AND deleted_at IS NULL GROUP BY paciente_id", r)) {
+  for (const x of await sel<{ id: number; s: number }>("SELECT paciente_id AS id, sum(total - acreditado - pagado) AS s FROM ventas.documentos WHERE paciente_id IN (:ids) AND tipo = 'factura' AND estado IN ('emitida','parcial') AND total > pagado AND deleted_at IS NULL GROUP BY paciente_id", r)) {
     m.get(Number(x.id))!.saldo = Number(x.s);
   }
   for (const x of await sel<{ id: number; c: number }>("SELECT paciente_id AS id, count(*) AS c FROM pacs.estudios WHERE paciente_id IN (:ids) AND estado IN ('solicitado','en_proceso') AND deleted_at IS NULL GROUP BY paciente_id", r)) {

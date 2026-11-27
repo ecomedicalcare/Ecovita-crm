@@ -35,7 +35,7 @@ export async function facturarCita(q: Quien, citaId: number, metodoNombre: strin
   if (ya && ya.estado !== 'borrador') {
     // flu-1 / H4: la factura quedó emitida con saldo (su cobro se anuló o falló): se cobra ese saldo, no se devuelve sin cobrar
     if (['emitida', 'parcial'].includes(ya.estado)) {
-      const sal = (await uno<{ s: number }>(`SELECT (total - pagado)::float AS s FROM ventas.documentos WHERE id = :id`, { id: ya.id }))?.s ?? 0;
+      const sal = (await uno<{ s: number }>(`SELECT (total - acreditado - pagado)::float AS s FROM ventas.documentos WHERE id = :id`, { id: ya.id }))?.s ?? 0;
       if (sal > 0) await cobrarVenta(q, { id: ya.id, monto: sal, metodo: metodoDe(metodoNombre), referencia: `Cita #${citaId}` }, p);
       return { ...ya, estado: 'pagada', nueva: false };
     }
