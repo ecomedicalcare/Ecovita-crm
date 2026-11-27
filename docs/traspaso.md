@@ -404,6 +404,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6, y después **flu-3 · Inventario**. **La otra cuenta no toca Agenda ni
   Inventario** mientras tanto. El plan de auditoría del CRM completo por capas (`docs/plan-auditoria-crm-completo.md`) queda
   para el final de la migración.
+  - **Decisiones de Carlos (27-nov):** el orden de las rondas, que mande el cierre de Ventas, y qué funciones de §3/§4 quiere
+    (`docs/plan-auditoria-agenda.md` §7). ag-4 en curso: informe en `docs/auditoria/flujo-4-sin-cita.md`.
   - **Ya decidido:**
     - **ag-4:** camino **A**. Ventas crea la cita sola al facturar un estudio a un paciente, con PACS, evaluación e
       insumos, como el POS. El POS también debe crear el estudio en PACS y la evaluación (hoy no lo hace).

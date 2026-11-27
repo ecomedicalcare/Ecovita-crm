@@ -175,7 +175,15 @@ evaluación, igual que la Agenda.
 - **Permisos:** quien factura sin permiso de la Agenda, ¿puede crear la cita sola?
 
 ## 7. Decisiones para Carlos antes de empezar
-1. ¿El orden de las rondas (§2) está bien, o se empieza por otra?
+1. ~~Orden de las rondas~~ **ag-4 → ag-2 → ag-1 → ag-3 → ag-5 → ag-6** (Carlos, 27-nov).
 2. ~~Para ag-4: ¿A, B o C?~~ **A** (Carlos, 27-nov).
-3. Cierre: ¿el de la Agenda queda como reporte y el real es el de Ventas (D2), o al revés?
-4. ¿Cuáles de §3 y §4 quiere de verdad? Se migran por rondas, una a la vez.
+3. ~~Cierre~~ **Manda el de Ventas** (Carlos, 27-nov). El cierre real es el turno de Ventas › Caja (fondo, conteo,
+   diferencia). El de la Agenda queda como reporte del día por médico y estudio, con el mismo total.
+4. **Lo que Carlos quiere** (27-nov), por rondas:
+   - §3.1 paciente nuevo en el modal y §3.4 seguro (ARS);
+   - §3.7 recursos (sala o equipo), §3.8 horario, feriados y primer hueco, y §3.9 citas repetidas;
+   - §4.1 cierre por cajero y turno con firmas, y §4.4 producción por médico y estudio (con §4.3 devoluciones y notas de
+     crédito, y §4.6 gastos y depósitos del día);
+   - §4.7 cierre ciego y §4.8 aprobación del supervisor.
+
+   Lo demás de §3 y §4 queda para después.
