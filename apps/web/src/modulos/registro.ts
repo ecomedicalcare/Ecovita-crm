@@ -185,8 +185,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./certificados/detalle/PaginaDetalle'), 'default'),
   },
   {
-    // Plantillas (Documentos médicos): Configuraciones › Indicación médica del CRM (configuracion.php?tab=indicaciones) y el
-    // acceso a las plantillas de Certificados y Médico-legales. Sin `permiso` fijo: cada pestaña revisa el suyo (como el menú).
+    // Plantillas (Documentos médicos: indicaciones, Certificados y Médico-legales). Sin `permiso` fijo: cada pestaña revisa el suyo.
     clave: 'plantillas',
     ruta: '/plantillas',
     datos: () => precargar(pl.CLAVE_RES, pl.resumen),

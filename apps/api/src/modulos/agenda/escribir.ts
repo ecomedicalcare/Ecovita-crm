@@ -32,14 +32,14 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
     // flu-2 / H15a (Carlos): una cita cobrada no sale de «completada» (sus insumos volverían y el cobro seguiría vigente)
     if (yaPagada && prev.estado === 'completada' && estado !== 'completada')
       throw err('Esta cita ya está cobrada: primero anula el cobro en el detalle de la cita (o en Ventas, si tiene factura).', 409, 'cobrada');
-    if (prev.estado === estado) return { prev, yaPagada };
+    if (prev.estado === estado) return { prev, yaPagada, ars: null };
     // Revertir una completada sin cobro: se limpian el método y la cuenta (como el CRM; no hay asiento que cancelar)
     const limpiar = prev.estado === 'completada' && estado !== 'completada' && !yaPagada
       ? ', metodo_pago_id = NULL, cuenta_destino_tipo = NULL, banco_destino_id = NULL, caja_destino_id = NULL' : '';
     await ej(`UPDATE agenda.citas SET estado = :e, fecha_actualizacion = now()${limpiar} WHERE id = :id`, { e: estado, id }, c);
     await historial(c, id, q.uid, 'cambiar_estado', String(prev.estado), estado);
-    await sincronizarReclamo(c, id, q.uid); // fin-9a: completada con ARS → reclamo; si sale de completada, se anula
-    return { prev, yaPagada };
+    const ars = await sincronizarReclamo(c, id, q.uid); // fin-9a: completada con ARS → reclamo; si sale de completada, se anula
+    return { prev, yaPagada, ars };
   });
   await log(q, 'cambiar_estado_cita', `Cita #${id} → ${estado}`, p, id);
   // Avisos al paciente por el cambio (agradecimiento, cancelación, «no se presentó»), como el CRM
@@ -57,6 +57,7 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
     inventario: inv,
     // Completada sin paciente vinculado: el CRM ofrecía registrarlo (se hace en Pacientes › vincular cita)
     sin_paciente: sinPaciente, noshow_email: av.noshow,
+    ars_aviso: r.ars?.aviso ?? null, // fin-9a: el reclamo a la ARS quedó sin asiento (falta una cuenta o el período está cerrado)
   };
 }
 

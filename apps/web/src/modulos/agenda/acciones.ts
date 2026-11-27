@@ -67,8 +67,9 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
       if (x.isDenied) return h.cobrar({ cita: c, modo: 'cobrar', completar: true });
       if (!x.isConfirmed) return;
     }
-    const r = await enviar<{ ok: true; msg: string; sin_paciente: boolean; noshow_email?: string | null }>('estado', { id: c.id, estado: a, notificar_noshow: notificarNoShow });
+    const r = await enviar<{ ok: true; msg: string; sin_paciente: boolean; noshow_email?: string | null; ars_aviso?: string | null }>('estado', { id: c.id, estado: a, notificar_noshow: notificarNoShow });
     const extra = r.noshow_email === 'enviado' ? ' Se le envió un correo para reagendar.' : r.noshow_email === 'error' ? ' No se pudo enviar el correo.' : '';
+    if (r.ars_aviso) toast('warn', r.ars_aviso, { ms: 9000 });
     toast('ok', r.msg + extra, r.sin_paciente ? { accion: { txt: 'Registrar paciente', fn: () => irRegistro(c.id) }, ms: 9000 } : {});
   } catch (e) { fallo(e); }
 }

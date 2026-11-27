@@ -58,3 +58,28 @@ en reclamo a la ARS (cuenta por cobrar).
 1. **A la ARS se le factura por lote** (por corte, p. ej. mensual) con el detalle de cada paciente: fin-9c.
 2. **Glosas: configurable por ARS**, se cobra al paciente o la asume la clínica (gasto por glosas): fin-9d.
 3. **Se carga la lista base de las ARS de RD** (nombre y si es pública o privada) para editarla.
+
+## 5. fin-9a · hecha (27-nov, migración 069)
+- **Datos:** `finanzas.ars` (con las 17 ARS de RD cargadas), `clinico.paciente_seguros`, ARS/afiliado/autorización/cobertura
+  en `agenda.citas` y la cobertura de cada estudio en `agenda.cita_estudios`, y `finanzas.ars_reclamos` (un reclamo vigente
+  por cita).
+- **Finanzas › Seguros (ARS)** (`/ars`): pulso (activas, por cobrar, sin RNC), buscador, pestañas Activas / Privadas /
+  Públicas / Inactivas, lista del kit y ficha (tipo pública o privada, glosas, RNC validado, contacto de autorizaciones).
+- **Modal Nueva cita:** bloque «Seguro» (ARS, afiliado, autorización, «Cubre la ARS» por estudio); el pie muestra «Paga el
+  paciente». El seguro del paciente se recuerda al agendar y se propone en su próxima cita.
+- **Servidor:** la cobertura no pasa del precio con descuento; con cobertura hace falta la ARS (activa). `costo_final` es lo
+  que paga el paciente.
+- **Al completar la cita:** se crea el reclamo «por reclamar» con su asiento (Debe «ARS por cobrar» =
+  `vta_cuenta_cobro_seguro_id` · Haber ingresos, ref `ars:<id>`). Si falta una cuenta o el período está cerrado, el reclamo
+  queda sin asiento y la Agenda lo avisa.
+- **Al reabrir, borrar, cambiar la ARS o la cobertura, o con nota de crédito total:** el reclamo «por reclamar» se anula y su
+  asiento se revierte. Uno ya reclamado no se toca (se ajusta en fin-9d).
+- **Factura del paciente:** cada línea lleva su diferencia con «(cubre <ARS>: RD$ …)» y la nota «Cubierto por <ARS>».
+- **A3:** el método «Seguro» ya no se puede usar para cobrar en caja (Agenda, Ventas, POS). El POS no toma una cita con
+  cobertura (se cobra desde la Agenda, que cobra solo la parte del paciente).
+- **Probado por la API** con datos ficticios: cita con ARS y descuento → completar → reclamo y asiento (DV-00017, 1500 Debe
+  ARS / Haber ingresos); reabrir anula el reclamo; cobro de la diferencia con factura de RD$ 500/800; «seguro» rechazado en
+  Ventas; nota de crédito total → cita pendiente y reclamo anulado.
+- Cuadre: C74 (cita completada con cobertura sin reclamo, o al revés), C75 (montos), C76 (cobros «seguro» nuevos: 0) y C77
+  (reclamos sin asiento).
+- **Falta en fin-9a (siguiente paso):** los seguros en la ficha del paciente (hoy se guardan desde la cita).

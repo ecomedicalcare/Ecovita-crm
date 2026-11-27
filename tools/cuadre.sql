@@ -163,3 +163,16 @@ SELECT a.id, b.id, a.fecha FROM agenda.citas a JOIN agenda.citas b ON b.id > a.i
 WHERE a.deleted_at IS NULL AND a.estado NOT IN ('cancelada','no_show');
 \echo C73 dos citas creadas con la misma clave del modal (doble envio): debe dar 0 por el indice unico
 SELECT uuid_cliente, count(*) FROM agenda.citas WHERE uuid_cliente IS NOT NULL GROUP BY 1 HAVING count(*) > 1;
+-- fin-9a (docs/plan-seguros-ars.md)
+\echo C74 cita completada con ARS y cobertura sin su reclamo vigente, o reclamo vigente de una cita que ya no esta completada
+SELECT ci.id, ci.estado, ci.cobertura, r.id reclamo FROM agenda.citas ci LEFT JOIN finanzas.ars_reclamos r ON r.cita_id = ci.id AND r.estado <> 'anulado'
+WHERE (ci.deleted_at IS NULL AND ci.estado = 'completada' AND ci.ars_id IS NOT NULL AND ci.cobertura > 0 AND r.id IS NULL)
+   OR (r.estado = 'por_reclamar' AND (ci.deleted_at IS NOT NULL OR ci.estado <> 'completada'));
+\echo C75 reclamo vigente cuyo monto no es la cobertura de su cita, o cobertura de la cita distinta a la suma de sus estudios
+SELECT ci.id, ci.cobertura, r.monto, (SELECT sum(e.cobertura) FROM agenda.cita_estudios e WHERE e.cita_id = ci.id AND e.deleted_at IS NULL) estudios FROM agenda.citas ci
+LEFT JOIN finanzas.ars_reclamos r ON r.cita_id = ci.id AND r.estado = 'por_reclamar'
+WHERE ci.cobertura > 0 AND ((r.id IS NOT NULL AND r.monto <> ci.cobertura) OR ci.cobertura <> (SELECT coalesce(sum(e.cobertura), 0) FROM agenda.cita_estudios e WHERE e.cita_id = ci.id AND e.deleted_at IS NULL));
+\echo C76 cobro de caja con el metodo seguro despues de fin-9a (lo de la ARS no entra en caja): debe dar 0 en lo nuevo
+SELECT c.numero, c.monto, c.fecha FROM ventas.cobros c WHERE c.metodo = 'seguro' AND c.monto > 0 AND c.anulado_en IS NULL AND c.fecha > '2026-11-27';
+\echo C77 reclamo por reclamar sin asiento (falta la cuenta «ARS por cobrar» o el periodo estaba cerrado)
+SELECT r.id, r.cita_id, r.monto FROM finanzas.ars_reclamos r WHERE r.estado = 'por_reclamar' AND r.asiento_id IS NULL;
