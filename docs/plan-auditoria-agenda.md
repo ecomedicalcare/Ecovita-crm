@@ -158,6 +158,10 @@ estudio en PACS ni la evaluación (`ventas/posCita.ts` no llama a `pacsDesdeCita
 - **B:** Ventas no factura estudios a pacientes: manda a la Agenda o al POS (más simple, pero cambia la operación).
 - **C:** factura sin cita, pero con una «orden de servicio» que el técnico marca como realizada. Agrega una pieza nueva.
 
+**Decisión de Carlos (27-nov): camino A.** ag-4 audita el estado actual y después se construye el camino A en una ronda
+propia: Ventas crea la cita al facturar un estudio a un paciente. De paso, el POS también debe crear el estudio en PACS y la
+evaluación, igual que la Agenda.
+
 **Parámetros a evaluar en ag-4** (con datos ficticios y `tools/cuadre.sql`):
 - **Orden en el tiempo:** alta del paciente → factura → cobro → cita → realización → PACS → informe. Comprobar que cada
   hora es real (I6) y que el informe no puede salir antes del estudio.
@@ -172,6 +176,6 @@ estudio en PACS ni la evaluación (`ventas/posCita.ts` no llama a `pacsDesdeCita
 
 ## 7. Decisiones para Carlos antes de empezar
 1. ¿El orden de las rondas (§2) está bien, o se empieza por otra?
-2. Para ag-4: ¿A, B o C?
+2. ~~Para ag-4: ¿A, B o C?~~ **A** (Carlos, 27-nov).
 3. Cierre: ¿el de la Agenda queda como reporte y el real es el de Ventas (D2), o al revés?
 4. ¿Cuáles de §3 y §4 quiere de verdad? Se migran por rondas, una a la vez.
