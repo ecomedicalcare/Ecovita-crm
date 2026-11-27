@@ -32,8 +32,9 @@ export function fechaFirmaEcf(d: Date): string {
 /** URL del timbre (QR) de la representación impresa: ConsultaTimbre, o ConsultaTimbreFC para el resumen de consumo. */
 export function urlTimbreEcf(a: { ambiente: AmbienteEcf; rnc_emisor: string; rnc_comprador: string; encf: string; fecha: string; total: number; fecha_firma: string; codigo: string; resumen: boolean }): string {
   const n = (v: string) => v.replace(/\D/g, '');
-  if (a.resumen) return `https://fc.dgii.gov.do/${RUTA[a.ambiente]}/ConsultaTimbreFC?${new URLSearchParams({ RncEmisor: n(a.rnc_emisor), ENCF: a.encf, MontoTotal: a.total.toFixed(2), CodigoSeguridad: a.codigo })}`;
+  if (a.resumen) return `https://fc.dgii.gov.do/${RUTA[a.ambiente]}/ConsultaTimbreFC?${new URLSearchParams({ RncEmisor: n(a.rnc_emisor), ENCF: a.encf, MontoTotal: a.total.toFixed(2), CodigoSeguridad: a.codigo }).toString().replace(/\+/g, '%20')}`;
   const q = new URLSearchParams({ RncEmisor: n(a.rnc_emisor), ...(a.rnc_comprador ? { RncComprador: n(a.rnc_comprador) } : {}), ENCF: a.encf, FechaEmision: dmy(a.fecha),
     MontoTotal: a.total.toFixed(2), FechaFirma: a.fecha_firma, CodigoSeguridad: a.codigo });
-  return `https://ecf.dgii.gov.do/${RUTA[a.ambiente]}/ConsultaTimbre?${q}`;
+  // El espacio de FechaFirma va como %20 (así lo muestra la DGII), no como «+» de URLSearchParams
+  return `https://ecf.dgii.gov.do/${RUTA[a.ambiente]}/ConsultaTimbre?${q.toString().replace(/\+/g, '%20')}`;
 }

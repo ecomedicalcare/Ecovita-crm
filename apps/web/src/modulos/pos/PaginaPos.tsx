@@ -29,7 +29,7 @@ import './pos.css';
  * pos-3: sin internet sigue cobrando con los números reservados del equipo (cola cifrada y ticket con la leyenda del modelo
  * de la DGII); `sinSesion` es el cajero que entró con su PIN.
  */
-const CAB0: Cab = { cliente: { ...FINAL }, condicion: 'contado', ncf_tipo_id: 0, notas: '', medico_id: 0, cita_id: 0 };
+const CAB0: Cab = { cliente: { ...FINAL }, condicion: 'contado', ncf_tipo_id: 0, notas: '', medico_id: 0, cita_id: 0, vendedor_id: 0, sucursal_id: 0 };
 type Editando = { item: api.ItemPos; k?: string } | null;
 
 /** Solo claro: quita el oscuro mientras el POS está abierto y lo devuelve al salir. */
@@ -90,7 +90,7 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
   const credito = async () => {
     if ((await confirmar({ title: '¿Emitir a crédito?', html: `Se emite la factura por <b>RD$ ${fmt(v.totales.total)}</b> y queda por cobrar a <b>${cab.cliente.nombre}</b>.`, confirmButtonText: 'Emitir', icon: 'question' })).isConfirmed) void vender([], 0);
   };
-  const nueva = () => { v.limpiar(); setCab(CAB0); setHecha(null); setVerRecibo(false); setUuid(api.nuevoUuid()); };
+  const nueva = () => { v.limpiar(); setCab({ ...CAB0, vendedor_id: cab.vendedor_id, sucursal_id: cab.sucursal_id }); setHecha(null); setVerRecibo(false); setUuid(api.nuevoUuid()); };
   // flu-1 (D3): con servicios en el recibo, la cita necesita su médico (si hay médicos registrados)
   const medicos = catDatos?.medicos ?? [], faltaMedico = medicos.length > 0 && !cab.medico_id && v.lineas.some((l) => l.item.tipo !== 'producto');
   const [marcarMedico, setMarcarMedico] = useState(false);

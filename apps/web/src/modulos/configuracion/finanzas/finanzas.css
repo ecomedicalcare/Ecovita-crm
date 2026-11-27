@@ -68,3 +68,12 @@
 .cfg-fact-previa__alt { display: flex; flex-wrap: wrap; gap: .4rem; }
 .cfg-fact-previa__ticket { display: grid; justify-items: center; padding: 1rem .5rem; border-radius: 1rem; background: color-mix(in srgb, var(--ck-text) 5%, transparent); overflow-x: auto; scrollbar-width: thin; }
 .cfg-fact-previa__ticket iframe { border: 0; background: #fff; border-radius: 4px; box-shadow: 0 18px 40px -22px rgba(15, 23, 42, .5); max-width: 100%; }
+/* fac-1: Sucursales y vendedores */
+.cfg-suc-filas .ck-fila, .cfg-ven-filas .ck-fila { --cols: minmax(14rem, 2.2fr) minmax(8rem, 1.1fr) minmax(9rem, 1.2fr) minmax(5rem, .5fr) minmax(6rem, .6fr) 7.5rem; }
+.cfg-suc-filas .ck-fila.is-off, .cfg-ven-filas .ck-fila.is-off { opacity: .62; }
+.cfg-tipos-ven { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.cfg-tipos-ven li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; padding: .55rem .7rem; border-radius: .85rem; background: var(--ck-soft); min-width: 0; }
+.cfg-tipos-ven li:not(.is-on) { opacity: .62; }
+.cfg-tipos-ven li > span { flex: 1 1 8rem; min-width: 0; display: flex; flex-direction: column; }
+.cfg-tipos-ven b { font-size: .82rem; overflow-wrap: anywhere; } .cfg-tipos-ven small { font-size: .7rem; color: var(--ck-muted); }
+.cfg-suc-aj { gap: .6rem; }

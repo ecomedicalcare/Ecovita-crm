@@ -436,6 +436,13 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     plan, las propuestas R1–R3 de ag-5 o flu-3. Migraciones por la **075**. (y fin-9b … fin-9d cuando Carlos diga).
 
   La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
+- **Cuenta `claude/relaxed-keller-yc5vcs` · Vendedor, sucursal e impresos (Carlos, 27-nov):**
+  `docs/plan-facturacion-sucursales.md`.
+  - fac-1, fac-2 y fac-3 hechas (migración **076**): sucursales, tipos de vendedor y vendedores en Configuraciones ›
+    Finanzas; vendedor y sucursal en Ventas, POS y el cobro de la Agenda; el impreso e-CF como la DGII; el B01/B02 con
+    firmas y sello «Recibo pagado»; el QR con FechaFirma en `%20`.
+  - Esperando a Carlos: el arreglo de la pieza `Tarjeta` a 375 px.
+  - **Sigue:** rep-3 (conciliación de inventario).
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
   Nómina): `docs/plan-reportes.md`.
   - **Hecho:**

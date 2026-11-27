@@ -10,6 +10,7 @@ import { preguntarDuplicado } from './duplicado';
 import { diaCorto, dinero, h12 } from '../util';
 import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
+import { CamposVendedor, useOpcionesVenta, type ValVendedor } from '../../ventas/doc/Vendedor';
 
 /**
  * Cobrar una cita (cobrar al llegar o al completar) y corregir un cobro (solo administradores), como el CRM: método de
@@ -38,6 +39,8 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
   const { puede } = useAuth(), ir = useNavigate(), conFactura = puede('puede_crear_facturas');
   useEffect(() => { if (datos) setFacturar(datos.facturar !== false); }, [datos, pedido]);
   const c = pedido?.cita;
+  // fac-1: vendedor y sucursal de la factura (por defecto quien cobra y su sucursal)
+  const [vend, setVend] = useState<ValVendedor>({ vendedor_id: 0, sucursal_id: 0 }), opc = useOpcionesVenta(conFactura && pedido?.modo !== 'corregir');
   const corregir = pedido?.modo === 'corregir';
 
   useEffect(() => {
@@ -62,7 +65,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
     setOcupado(true);
     try {
       const datosPago = { id: c.id, metodo_pago_id: metodo, cuenta_destino_tipo: t, cuenta_destino_id: Number(id) };
-      const cobro = (extra = {}) => enviar<RespCobro>('cobrar', { ...datosPago, completar: !!pedido?.completar, facturar: conFactura && facturar, ...extra });
+      const cobro = (extra = {}) => enviar<RespCobro>('cobrar', { ...datosPago, completar: !!pedido?.completar, facturar: conFactura && facturar, vendedor_id: vend.vendedor_id || null, sucursal_id: vend.sucursal_id || null, ...extra });
       let r = corregir ? await enviar<RespCobro>('corregir_cobro', { ...datosPago, fecha, hora, motivo: motivo.trim() }) : await cobro();
       if (!r.ok && r.duplicado) { // ag-1b: la ficha nace al cobrar; antes, ¿ya está registrado?
         const x = await preguntarDuplicado(r.duplicado);
@@ -119,6 +122,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
               <p className="ck-hint"><Icono n="info" /> Si cambia la cuenta, el asiento anterior se cancela y se crea uno nuevo; con la misma cuenta, el asiento no cambia.</p>
             </>)}
             {!corregir && conFactura && <Interruptor etiqueta="Emitir la factura con su NCF (y el cobro en mi turno de caja)" checked={facturar} onChange={(e) => setFacturar(e.target.checked)} />}
+            {!corregir && conFactura && facturar && <div className="ck-grid ag-form__grid"><CamposVendedor o={opc} ids="ag-cobro" valor={vend} onCambiar={setVend} /></div>}
             {!corregir && <p className="ck-hint"><Icono n="book-open" /> Se registra el asiento contable y el ingreso en la caja o el banco.</p>}
           </>)}
         </div>

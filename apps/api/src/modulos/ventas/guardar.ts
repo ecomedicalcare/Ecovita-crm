@@ -5,6 +5,7 @@ import type { Peticion } from '../acceso/registro';
 import { cfgNum } from '../acceso/config';
 import { registrarLog } from '../perfil/registro';
 import { err, exigir, s, siguienteNumero, type Quien } from './comun';
+import { vendedorYSucursal } from './vendedor';
 
 /**
  * Guardar un borrador o una cotización (fin-4a). Las líneas y los totales se recalculan aquí con el mismo cálculo de la
@@ -65,6 +66,11 @@ export async function guardarVenta(q: Quien, i: Record<string, unknown>, p: Peti
       { ...v, estado: tipo === 'cotizacion' ? 'emitida' : 'borrador', numero, validez: await cfgNum('cot_validez_dias', 15, 1, 120) }, t))!.id;
     }
     await ej(`UPDATE ventas.documentos SET tasa_cambio = :tc WHERE id = :d`, { tc: tc.venta, d: did }, t);
+    // fac-1: vendedor y sucursal (al editar un borrador se conservan si no se eligieron otros)
+    const ya = id ? await uno<{ v: number | null }>(`SELECT vendedor_id::int AS v FROM ventas.documentos WHERE id = :d`, { d: did }, t) : null;
+    if (!id || !ya?.v || Number(i.vendedor_id) || Number(i.sucursal_id))
+      await ej(`UPDATE ventas.documentos SET vendedor_id = :vendedor_id, vendedor_nombre = :vendedor_nombre, vendedor_tipo = :vendedor_tipo, sucursal_id = :sucursal_id,
+        sucursal_nombre = :sucursal_nombre WHERE id = :d`, { ...(await vendedorYSucursal(t, q, i)), d: did }, t);
     await ej(`DELETE FROM ventas.lineas WHERE documento_id = :d`, { d: did }, t);
     for (const [k, l] of lineas.entries()) {
       await ej(`INSERT INTO ventas.lineas (documento_id, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total, medico_id)

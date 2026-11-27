@@ -24,7 +24,7 @@ export function cfgPuede(q: Quien, tab: string): boolean {
   if (!tiene(q, 'puede_configurar_sistema')) return false;
   if (tab === 'contabilidad' && !tiene(q, 'puede_ver_contabilidad')) return false;
   // Finanzas › Perfil tributario e Impuestos (fin-1): mismo permiso que Contabilidad hasta que haya permisos fiscales propios
-  if (tab === 'perfil_tributario' || tab === 'impuestos' || tab === 'comprobantes' || tab === 'facturacion_electronica' || tab === 'facturacion' || tab === 'caja' || tab === 'compras' || tab === 'contabilidad') return tiene(q, 'puede_cfg_contabilidad');
+  if (tab === 'perfil_tributario' || tab === 'impuestos' || tab === 'comprobantes' || tab === 'facturacion_electronica' || tab === 'facturacion' || tab === 'sucursales' || tab === 'caja' || tab === 'compras' || tab === 'contabilidad') return tiene(q, 'puede_cfg_contabilidad');
   return tiene(q, `puede_cfg_${tab.replace(/[^a-z_]/g, '')}`);
 }
 

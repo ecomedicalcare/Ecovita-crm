@@ -4,12 +4,13 @@ import { Alternar, Autocompletar, Boton, Icono, Modal } from '@/kit';
 import { DatoPadron } from '../contactos/DatoPadron';
 import { clientes } from '../ventas/api';
 import { FINAL } from '../ventas/doc/Cliente';
+import { CamposVendedor, useOpcionesVenta } from '../ventas/doc/Vendedor';
 
 /**
  * Arriba del recibo: el cliente (consumidor final, paciente o empresa con RNC; el padrón de la DGII llena el nombre),
  * contado o crédito, el comprobante (automático según el cliente, o uno elegido) y una nota que sale en la factura.
  */
-export interface Cab { cliente: ClienteVenta; condicion: 'contado' | 'credito'; ncf_tipo_id: number; notas: string; /** flu-1 */ medico_id: number; cita_id: number }
+export interface Cab { cliente: ClienteVenta; condicion: 'contado' | 'credito'; ncf_tipo_id: number; notas: string; /** flu-1 */ medico_id: number; cita_id: number; /** fac-1 */ vendedor_id: number; sucursal_id: number }
 const ORIGEN = { contacto: 'Cliente', paciente: 'Paciente', final: 'Consumidor final', padron: 'Padrón DGII' } as const;
 
 function ModalCliente({ valor, onElegir, onCerrar }: { valor: ClienteVenta; onElegir: (c: ClienteVenta) => void; onCerrar: () => void }) {
@@ -34,7 +35,7 @@ function ModalCliente({ valor, onElegir, onCerrar }: { valor: ClienteVenta; onEl
 }
 
 export function Cabeza({ cab, tipos, onCambiar }: { cab: Cab; tipos: { id: number; codigo: string; nombre: string }[]; onCambiar: (c: Partial<Cab>) => void }) {
-  const [modal, setModal] = useState(false), [nota, setNota] = useState(!!cab.notas), c = cab.cliente;
+  const [modal, setModal] = useState(false), [nota, setNota] = useState(!!cab.notas), c = cab.cliente, opc = useOpcionesVenta();
   return (
     <div className="pos-cab">
       <button type="button" className="pos-cli" onClick={() => setModal(true)} aria-label={`Cliente: ${c.nombre}. Cambiar`}>
@@ -47,6 +48,7 @@ export function Cabeza({ cab, tipos, onCambiar }: { cab: Cab; tipos: { id: numbe
           opciones={[{ valor: 'contado', etiqueta: 'Contado', icono: 'banknote' }, { valor: 'credito', etiqueta: 'Crédito', icono: 'calendar-clock' }]} />
         <select className="ck-select pos-ncf" aria-label="Comprobante" value={cab.ncf_tipo_id} onChange={(e) => onCambiar({ ncf_tipo_id: Number(e.target.value) })}>
           <option value={0}>Comprobante automático</option>{tipos.map((t) => <option key={t.id} value={t.id}>{t.codigo} · {t.nombre}</option>)}</select>
+        <CamposVendedor o={opc} compacto ids="pos" valor={{ vendedor_id: cab.vendedor_id, sucursal_id: cab.sucursal_id }} onCambiar={(x) => onCambiar(x)} />
         {!nota && <Boton variante="ghost" icono="sticky-note" onClick={() => setNota(true)}>Nota</Boton>}
       </div>
       {nota && <input className="ck-input" maxLength={300} value={cab.notas} autoFocus={!cab.notas} placeholder="Nota para el cliente (sale en la factura)" aria-label="Nota"

@@ -13,6 +13,7 @@ import { enviosHub, estadoBrevo, verificarWhatsapp } from '@/modulos/configuraci
 import { estadoCanal, probarProveedor, reactivarProveedor } from '@/modulos/comunicacion/estado';
 import { accionImpuesto, guardarImpuesto, listarImpuestos } from '@/modulos/configuracion/impuestos';
 import { leerNcf } from '@/modulos/fiscal/ncf';
+import { accionSucursales, guardarSucursal, guardarTipoVendedor, guardarVendedor, leerSucursales } from '@/modulos/configuracion/sucursales';
 import { accionSecuencia, alternarTipo, anularNcf, guardarSecuencia } from '@/modulos/fiscal/ncfEscribir';
 import { resumenDiarioPrueba } from '@/modulos/agenda/avisos/resumenDiario';
 import { detalleBitacora, exportarBitacora, leerBitacora } from '@/modulos/configuracion/bitacora';
@@ -29,7 +30,7 @@ export const GET = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acci
   const r: Record<string, () => Promise<unknown>> = { centro: () => centroCfg(q), clinica: () => leerClinica(q), horarios: () => leerHorarios(q), turnos: () => leerTurnos(q), seccion: () => leerSeccion(q, new URL(req.url).searchParams.get('tab') ?? ''),
     monitor_seguridad: () => monitorSeg(q), bitacora: () => leerBitacora(q, sp), bitacora_detalle: () => detalleBitacora(q, Number(sp.get('id')) || 0),
     bitacora_exportar: () => exportarBitacora(q, sp, peticionDe(req)), prefijos: () => leerPrefijos(q),
-    envios_hub: () => enviosHub(q, sp), estado_brevo: () => estadoBrevo(q), proveedores: () => estadoCanal(q, sp), impuestos: () => listarImpuestos(q), ncf: () => leerNcf(q), recursos: () => leerRecursos(q) };
+    envios_hub: () => enviosHub(q, sp), estado_brevo: () => estadoBrevo(q), proveedores: () => estadoCanal(q, sp), impuestos: () => listarImpuestos(q), ncf: () => leerNcf(q), recursos: () => leerRecursos(q), sucursales: () => leerSucursales(q) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
@@ -47,6 +48,7 @@ export const POST = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acc
     guardar_impuesto: () => guardarImpuesto(q, i, p), accion_impuesto: () => accionImpuesto(q, i, p),
     recurso_guardar: () => guardarRecurso(q, i, p), // ag-1c: salas y equipos
     ncf_guardar: () => guardarSecuencia(q, i, p), ncf_accion: () => accionSecuencia(q, i, p), ncf_tipo: () => alternarTipo(q, i, p), ncf_anular: () => anularNcf(q, i, p),
+    sucursal_guardar: () => guardarSucursal(q, i, p), tipo_vendedor_guardar: () => guardarTipoVendedor(q, i, p), vendedor_guardar: () => guardarVendedor(q, i, p), sucursales_accion: () => accionSucursales(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

@@ -165,6 +165,7 @@ Falta hacer en el servidor (solo Carlos):
 - Al publicar un cambio grande del POS, subir `CACHE` en `sw-pos.js` (`ecognia-pos-vN`) para que los equipos borren la copia vieja.
 
 ## Flujo del dinero (flu-1, 26-nov-2026)
+- Aplicar la migración **076** (fac-1: sucursales, tipos de vendedor y vendedores; deja «Sucursal principal» y el catálogo de tipos). Comprobar el QR del e-CF con un comprobante real de certificación (`certecf`): FechaFirma con `%20` y el código de seguridad (`docs/plan-facturacion-sucursales.md`).
 - Aplicar las migraciones **054 a 067** (la 064 enciende «caja obligatoria» si no estaba configurada; con ella, cobrar en la Agenda pide un turno abierto) (`/migracion` o `psql`). Después de la 066, el efectivo de cada turno con caja física entra al saldo de esa caja: el contador revisa que cada caja chica tenga su cuenta contable (Tesorería) y que su saldo inicial incluya el fondo. Las 055 y 058 no crean su índice único si en la copia ya
   hubiera duplicados (citas con dos facturas vigentes, o una factura o cobro con dos asientos): revisar el aviso
   (`RAISE WARNING`), cancelar el sobrante y volver a correrlas.

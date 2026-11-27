@@ -9,6 +9,7 @@ import { nuevoUuid } from '../../pos/api';
 import { Lineas, lineaVacia } from './Lineas';
 import { Resumen } from './Resumen';
 import { VistaVivo } from './VistaVivo';
+import { CamposVendedor, nombresVendedor, useOpcionesVenta, type ValVendedor } from './Vendedor';
 
 /**
  * Editor de una factura en borrador o de una cotización: cliente, líneas, fecha, tipo de comprobante y notas, con el
@@ -16,7 +17,7 @@ import { VistaVivo } from './VistaVivo';
  * después solo se anula). Una cotización se guarda ya numerada y se convierte en factura desde su vista.
  */
 const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-interface F { tipo: 'factura' | 'cotizacion'; cliente: ClienteVenta | null; fecha: string; vence: string; ncf_tipo_id: number; moneda: string; notas: string; lineas: LineaVenta[]; atendido: Atendido }
+interface F { tipo: 'factura' | 'cotizacion'; cliente: ClienteVenta | null; fecha: string; vence: string; ncf_tipo_id: number; moneda: string; notas: string; lineas: LineaVenta[]; atendido: Atendido; vend: ValVendedor }
 
 export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'factura' | 'cotizacion'; paciente?: number }) {
   const ir = useNavigate(), cat = useConsulta('/api/ventas/catalogo', () => api.catalogo(''));
@@ -28,7 +29,9 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
     lineas: doc.lineas.map(({ item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, medico_id, cita }) => ({ item_id, descripcion, cantidad, precio, descuento_pct,
       impuesto_id, impuesto_tasa, medico_id: medico_id ?? null, cita: !!cita })),
     atendido: doc.paciente_atendido_id ? { id: doc.paciente_atendido_id, nombre: doc.paciente_atendido ?? '' } : null,
-  } : { tipo, cliente: null, fecha: hoy(), vence: '', ncf_tipo_id: 0, moneda: 'DOP', notas: '', lineas: [], atendido: null });
+    vend: { vendedor_id: doc.vendedor_id ?? 0, sucursal_id: doc.sucursal_id ?? 0 },
+  } : { tipo, cliente: null, fecha: hoy(), vence: '', ncf_tipo_id: 0, moneda: 'DOP', notas: '', lineas: [], atendido: null, vend: { vendedor_id: 0, sucursal_id: 0 } });
+  const opc = useOpcionesVenta();
   // ag-4 / H9: un documento nuevo lleva su UUID: si la red corta la respuesta y se reintenta, no se crea otro borrador
   const [uuid] = useState(() => (doc ? '' : nuevoUuid()));
   const [ocupado, setOcupado] = useState<'' | 'guardar' | 'emitir'>(''), [sucio, setSucio] = useState(false);
@@ -45,7 +48,7 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
     cliente_nombre: f.cliente?.nombre || 'Cliente por elegir', cliente_rnc: f.cliente?.rnc ?? '', fecha: f.fecha, vence: f.vence || null, total: totales.total, pagado: 0, saldo: totales.total,
     moneda: f.moneda, items: calc.length, contacto_id: null, paciente_id: null, cliente_correo: f.cliente?.correo ?? '', cliente_telefono: f.cliente?.telefono ?? '', ncf_tipo_id: f.ncf_tipo_id || null,
     ncf_tipo: cat.datos?.tipos.find((t) => t.id === f.ncf_tipo_id)?.nombre ?? '', notas: f.notas, lineas: calc.filter((l) => l.descripcion.trim() || l.precio), totales, cobros: [], envios: [],
-    token: '', emitida_en: null, por: '', motivo_anulacion: '', documento_origen: '', acreditado: 0, notas_credito: [], acreditables: [], documento_origen_id: null, codigo_modificacion: null, cita_id: null }), [f, calc, totales, cot, doc, cat.datos]);
+    token: '', emitida_en: null, por: '', motivo_anulacion: '', documento_origen: '', acreditado: 0, notas_credito: [], acreditables: [], documento_origen_id: null, codigo_modificacion: null, cita_id: null, ...nombresVendedor(opc, f.vend) }), [f, calc, totales, cot, doc, cat.datos, opc]);
 
   const guardar = async (emitir: boolean) => {
     if (!f.cliente) { toast('error', 'Elige el cliente (o consumidor final).'); return; }
@@ -53,7 +56,7 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
     setOcupado(emitir ? 'emitir' : 'guardar');
     try {
       const r = await api.guardar({ id: doc?.id ?? 0, uuid, tipo: f.tipo, cliente: f.cliente, fecha: f.fecha, vence: f.vence, ncf_tipo_id: f.ncf_tipo_id || null, moneda: f.moneda, notas: f.notas,
-        paciente_atendido_id: f.atendido?.id ?? null,
+        paciente_atendido_id: f.atendido?.id ?? null, vendedor_id: f.vend.vendedor_id || null, sucursal_id: f.vend.sucursal_id || null,
         lineas: f.lineas.filter((l) => l.descripcion.trim() || l.precio) });
       setSucio(false);
       if (emitir) { const e = await api.emitir(r.id); toast('ok', e.cita ? `${e.mensaje} Su cita quedó en la Agenda.` : e.mensaje); } else toast('ok', r.mensaje);
@@ -74,6 +77,7 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
               <option value={0}>Automático (según el cliente)</option>{cat.datos?.tipos.map((t) => <option key={t.id} value={t.id}>{t.codigo} · {t.nombre}</option>)}</select></label>}
             <label className="ck-field"><span className="ck-lbl">Moneda</span><select className="ck-select" value={f.moneda} onChange={(e) => poner('moneda', e.target.value)}>
               <option value="DOP">Peso dominicano (RD$)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option></select></label>
+            <CamposVendedor o={opc} valor={f.vend} onCambiar={(v) => setF((x) => ({ ...x, vend: v }))} />
           </div>
           {f.moneda !== 'DOP' && <p className={`ck-hint${tc.datos && !tc.datos.tasa ? ' vt-mal' : ''}`}><Icono n="trending-up" /> {!tc.datos ? 'Buscando la tasa…' : tc.datos.tasa
             ? `Tasa ${f.moneda} ${tc.datos.tasa.venta.toLocaleString('es-DO', { maximumFractionDigits: 4 })} (del ${tc.datos.tasa.fecha}): el total equivale a ${api.dinero(totales.total * tc.datos.tasa.venta)}.`
