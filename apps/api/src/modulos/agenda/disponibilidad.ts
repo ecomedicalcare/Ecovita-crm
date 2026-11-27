@@ -18,19 +18,33 @@ export const SQL_DUR = `coalesce(nullif(c.duracion_manual, 0),
   (SELECT nullif(i.duracion_minutos, 0) FROM finanzas.items i WHERE i.id = c.item_id), :glob)`;
 
 export interface Choque { id: number; nombre: string; fecha: string }
-/** ¿Choca [inicio, inicio + duración) con otra cita viva? */
-export async function conflicto(inicio: string, dur: number, medico: number | null, excluir: number | null, q?: Cliente): Promise<Choque | null> {
-  const d = await duraciones();
+/** Médicos de una cita en SQL: el de la cita y el de cada estudio (ag-1a / A2). Vacío = cita sin médico (ocupa a todos). */
+const SQL_MEDS = `array_remove(ARRAY[c.medico_id] || ARRAY(SELECT e.medico_id FROM agenda.cita_estudios e WHERE e.cita_id = c.id AND e.deleted_at IS NULL), NULL)`;
+const lista = (m: number | null | (number | null)[]) => [...new Set((Array.isArray(m) ? m : [m]).filter((x): x is number => !!x))];
+
+/**
+ * ¿Choca [inicio, inicio + duración) con otra cita viva? Chocan si comparten algún médico (el de la cita o el de un estudio,
+ * ag-1a / A2) o si una de las dos no tiene ninguno.
+ */
+export async function conflicto(inicio: string, dur: number, medico: number | null | (number | null)[], excluir: number | null, q?: Cliente): Promise<Choque | null> {
+  const d = await duraciones(), meds = lista(medico);
   return (await uno<Choque>(
     `SELECT c.id, c.nombre, to_char(c.fecha, 'YYYY-MM-DD HH24:MI') AS fecha FROM agenda.citas c
       WHERE c.deleted_at IS NULL AND c.estado NOT IN ('cancelada','no_show') AND c.fecha::date = :ini::timestamp::date AND c.id <> :ex
-        AND (:med::bigint IS NULL OR c.medico_id IS NULL OR c.medico_id = :med)
+        AND (cardinality(:meds::bigint[]) = 0 OR cardinality(${SQL_MEDS}) = 0 OR ${SQL_MEDS} && :meds::bigint[])
         AND c.fecha < :ini::timestamp + make_interval(mins => (:dur)::int) AND c.fecha + make_interval(mins => (${SQL_DUR})::int) > :ini::timestamp
-      ORDER BY c.fecha LIMIT 1`, { ini: inicio, dur, med: medico, ex: excluir ?? 0, extra: d.extra, glob: d.duracion }, q)) ?? null;
+      ORDER BY c.fecha LIMIT 1`, { ini: inicio, dur, meds, ex: excluir ?? 0, extra: d.extra, glob: d.duracion }, q)) ?? null;
 }
 
-/** Ventana del día: horario de la clínica, feriado, médico y tope. */
-async function ventana(fecha: string, medico: number | null) {
+/**
+ * Candado del día (ag-1a / A1): crear, editar y mover citas de un mismo día van de una en una, así dos personas (o un doble
+ * envío) no ven el mismo hueco libre a la vez. Se toma dentro de la transacción, antes de revisar el choque.
+ */
+export const candadoDia = (c: Cliente, inicio: string) => c.query('SELECT pg_advisory_xact_lock(4210, $1::int)', [Number(inicio.slice(0, 10).replace(/-/g, ''))]);
+
+type Ventana = { error: string } | { ini: number; fin: number; pausa: readonly [number, number] | null; tramos: [number, number][] | null };
+/** Ventana del día: horario de la clínica, feriado, médico (cada tramo suyo, ag-1a / A8) y tope. */
+async function ventana(fecha: string, medico: number | null): Promise<Ventana> {
   const h = await uno<Record<string, unknown>>(`SELECT activo, to_char(hora_inicio,'HH24:MI') AS i, to_char(hora_fin,'HH24:MI') AS f, to_char(pausa_inicio,'HH24:MI') AS pi,
       to_char(pausa_fin,'HH24:MI') AS pf, max_citas_dia FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1`, { d: diaIso(fecha) });
   // Sin horario configurado: 7:00–19:00 (el CRM no atendía; aquí nunca se bloquea por datos faltantes, como en sus vistas)
@@ -40,19 +54,38 @@ async function ventana(fecha: string, medico: number | null) {
       WHERE fecha = :f AND activo AND deleted_at IS NULL LIMIT 1`, { f: fecha });
   if (fest && !fest.cierre) return { error: `Día feriado: ${fest.nombre}` };
   if (fest?.cierre && min(fest.cierre) < min(fin)) fin = fest.cierre;
+  let tramos: [number, number][] | null = null;
   if (medico) {
-    const mh = await uno<{ i: string; f: string }>(`SELECT to_char(min(hora_inicio),'HH24:MI') AS i, to_char(max(hora_fin),'HH24:MI') AS f FROM clinico.medico_horarios
-        WHERE medico_id = :m AND dia_semana = :d AND activo`, { m: medico, d: diaIso(fecha) });
-    if (!mh?.i) return { error: 'El médico no atiende ese día' };
-    if (min(mh.i) > min(ini)) ini = mh.i;
-    if (min(mh.f) < min(fin)) fin = mh.f;
+    const mh = await sel<{ i: string; f: string }>(`SELECT to_char(hora_inicio,'HH24:MI') AS i, to_char(hora_fin,'HH24:MI') AS f FROM clinico.medico_horarios
+        WHERE medico_id = :m AND dia_semana = :d AND activo ORDER BY hora_inicio`, { m: medico, d: diaIso(fecha) });
+    if (!mh.length) return { error: 'El médico no atiende ese día' };
+    tramos = mh.map((x) => [min(x.i), min(x.f)]);
+    if (tramos[0]![0] > min(ini)) ini = mh[0]!.i;
+    if (Math.max(...tramos.map((x) => x[1])) < min(fin)) fin = hm(Math.max(...tramos.map((x) => x[1])));
   }
   if (h?.max_citas_dia) {
     const n = Number((await uno<{ n: number }>(`SELECT count(*) AS n FROM agenda.citas WHERE deleted_at IS NULL AND fecha::date = :f AND estado NOT IN ('cancelada','no_show')`, { f: fecha }))?.n ?? 0);
     if (n >= Number(h.max_citas_dia)) return { error: 'Se alcanzó el máximo de citas para ese día' };
   }
   const pausa = h?.pi && h.pf && min(h.pi as string) < min(h.pf as string) ? [min(h.pi as string), min(h.pf as string)] as const : null;
-  return { ini: min(ini), fin: min(fin), pausa };
+  return { ini: min(ini), fin: min(fin), pausa, tramos };
+}
+/** ¿Cabe [t, t + dur) en el día? (dentro del horario, fuera de la pausa y dentro de un tramo del médico) */
+const cabe = (v: Exclude<Ventana, { error: string }>, t: number, dur: number) =>
+  t >= v.ini && t + dur <= v.fin && !(v.pausa && t < v.pausa[1] && t + dur > v.pausa[0]) && (!v.tramos || v.tramos.some(([a, b]) => t >= a && t + dur <= b));
+
+/**
+ * ag-1a / A4: al guardar o mover, el servidor revisa que la hora quepa en el horario de la clínica y de cada médico de la cita,
+ * que no sea feriado y que no se pase del tope del día. Devuelve el motivo o null. (Saltarlo es un sobrecupo, con su permiso.)
+ */
+export async function revisarHorario(inicio: string, dur: number, medicos: number | null | (number | null)[]): Promise<string | null> {
+  const fecha = inicio.slice(0, 10), t = min(inicio.slice(11, 16)), meds = lista(medicos);
+  for (const m of meds.length ? meds : [null]) {
+    const v = await ventana(fecha, m);
+    if ('error' in v) return v.error;
+    if (!cabe(v, t, dur)) return m && v.tramos ? 'Esa hora está fuera del horario del médico' : 'Esa hora está fuera del horario de atención';
+  }
+  return null;
 }
 
 /** Horarios del día para una cita de `dur` minutos (cada `slot`), con si están libres. Hoy no ofrece horas ya pasadas. */
@@ -64,15 +97,14 @@ export async function disponibilidad(fecha: string, dur: number, medico: number 
   const ahora = fecha === hoyRd() ? min(ahoraRd().slice(11, 16)) : -1;
   const d = await duraciones();
   // Citas del día que ocupan lugar (una sola consulta en vez de una por horario)
-  const ocupadas = await sel<{ i: number; f: number; med: number | null }>(
-    `SELECT extract(hour FROM c.fecha)::int * 60 + extract(minute FROM c.fecha)::int AS i, ${SQL_DUR} AS f, c.medico_id AS med FROM agenda.citas c
+  const ocupadas = await sel<{ i: number; f: number; meds: number[] }>(
+    `SELECT extract(hour FROM c.fecha)::int * 60 + extract(minute FROM c.fecha)::int AS i, ${SQL_DUR} AS f, ${SQL_MEDS}::int[] AS meds FROM agenda.citas c
       WHERE c.deleted_at IS NULL AND c.estado NOT IN ('cancelada','no_show') AND c.fecha::date = :f AND c.id <> :ex`,
     { f: fecha, ex: excluir ?? 0, extra: d.extra, glob: d.duracion });
   const slots: { hora: string; disponible: boolean }[] = [];
   for (let t = v.ini; t + dur <= v.fin; t += slot) {
-    if (t < ahora) continue;
-    if (v.pausa && t < v.pausa[1] && t + dur > v.pausa[0]) continue;
-    const choca = ocupadas.some((o) => (!medico || o.med == null || Number(o.med) === medico) && t < Number(o.i) + Number(o.f) && t + dur > Number(o.i));
+    if (t < ahora || !cabe(v, t, dur)) continue;
+    const choca = ocupadas.some((o) => (!medico || !o.meds.length || o.meds.map(Number).includes(medico)) && t < Number(o.i) + Number(o.f) && t + dur > Number(o.i));
     slots.push({ hora: hm(t), disponible: !choca });
   }
   return { slots, mensaje: slots.length ? '' : 'No quedan horarios ese día' };

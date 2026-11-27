@@ -9,14 +9,15 @@ export { ALIAS_PERMISOS, CATALOGO_PERMISOS, GRUPOS_PERMISOS, HERENCIA_PERMISOS, 
 export type Permiso = (typeof PERMISOS)[number];
 
 /** Nombres que se pueden pedir: los del catálogo, los alias viejos y «Gestión de usuarios» (solo superadmin). */
-export type PermisoPedido = Permiso | 'puede_ver_configuracion' | 'puede_crear_reportes' | 'puede_editar_reportes' | 'puede_gestionar_usuarios' | 'puede_supervisar_caja';
+export type PermisoPedido = Permiso | 'puede_ver_configuracion' | 'puede_crear_reportes' | 'puede_editar_reportes' | 'puede_gestionar_usuarios' | 'puede_supervisar_caja' | 'puede_agendar_sobrecupo';
 
 /**
  * Permisos propios de Ecognia que todavía no están en el catálogo del CRM PHP: mientras no exista su columna, valen lo que
  * vale el permiso del que heredan. ag-2 (Carlos, 27-nov): «Supervisar caja» (aprobar diferencias, cerrar el turno de otro,
- * reabrir) hereda de «Anular facturas».
+ * reabrir) hereda de «Anular facturas». ag-1a (Carlos, 27-nov): «Agendar sobrecupo» (agendar en un horario ocupado, fuera de
+ * horario o en un feriado) hereda de «Modificar la hora».
  */
-export const PERMISOS_ECOGNIA: Record<string, string> = { puede_supervisar_caja: 'puede_anular_facturas' };
+export const PERMISOS_ECOGNIA: Record<string, string> = { puede_supervisar_caja: 'puede_anular_facturas', puede_agendar_sobrecupo: 'puede_modificar_hora' };
 
 /** Roles con acceso total, igual que esSuperAdmin() en el CRM. */
 export const ROLES_TOTALES = ['superadmin'] as const;

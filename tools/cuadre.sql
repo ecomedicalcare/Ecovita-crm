@@ -155,3 +155,11 @@ SELECT s.numero, u.usuario FROM ventas.caja_sesiones s JOIN seguridad.usuarios u
 SELECT c.numero, s.numero turno FROM ventas.cobros c JOIN ventas.caja_sesiones s ON s.id=c.caja_sesion_id AND s.caja_chica_id IS NOT NULL WHERE c.metodo='efectivo' AND c.monto<>0 AND EXISTS (SELECT 1 FROM contabilidad.caja_chica_movimientos m0 WHERE m0.caja_sesion_id=s.id AND m0.origen='cobro') AND NOT EXISTS (SELECT 1 FROM contabilidad.caja_chica_movimientos m WHERE m.origen='cobro' AND m.descripcion LIKE '%' || c.numero || ' %');
 \echo C71 ag-2c turno cerrado cuyo esperado guardado no es fondo + efectivo + entradas - salidas de la caja
 SELECT s.numero, s.esperado_efectivo, s.fondo + coalesce((s.totales->>'efectivo')::numeric,0) + coalesce((s.totales->>'entradas')::numeric,0) - coalesce((s.totales->>'salidas')::numeric,0) calculado FROM ventas.caja_sesiones s WHERE s.estado IN ('cerrada','por_aprobar') AND s.totales IS NOT NULL AND s.esperado_efectivo <> s.fondo + coalesce((s.totales->>'efectivo')::numeric,0) + coalesce((s.totales->>'entradas')::numeric,0) - coalesce((s.totales->>'salidas')::numeric,0);
+-- ag-1a (docs/auditoria/agenda-1-nueva-cita.md)
+\echo C72 informativa: citas vivas que comparten medico (de la cita o de un estudio) y se pisan en el tiempo (sobrecupos o choques; con ag-1a solo entran con el permiso «Agendar sobrecupo»)
+SELECT a.id, b.id, a.fecha FROM agenda.citas a JOIN agenda.citas b ON b.id > a.id AND b.fecha::date = a.fecha::date AND b.deleted_at IS NULL AND b.estado NOT IN ('cancelada','no_show')
+  AND array_remove(ARRAY[a.medico_id] || ARRAY(SELECT e.medico_id FROM agenda.cita_estudios e WHERE e.cita_id=a.id AND e.deleted_at IS NULL), NULL) && array_remove(ARRAY[b.medico_id] || ARRAY(SELECT e.medico_id FROM agenda.cita_estudios e WHERE e.cita_id=b.id AND e.deleted_at IS NULL), NULL)
+  AND b.fecha < a.fecha + interval '1 minute' * coalesce(nullif(a.duracion_manual,0),30) AND a.fecha < b.fecha + interval '1 minute' * coalesce(nullif(b.duracion_manual,0),30)
+WHERE a.deleted_at IS NULL AND a.estado NOT IN ('cancelada','no_show');
+\echo C73 dos citas creadas con la misma clave del modal (doble envio): debe dar 0 por el indice unico
+SELECT uuid_cliente, count(*) FROM agenda.citas WHERE uuid_cliente IS NOT NULL GROUP BY 1 HAVING count(*) > 1;

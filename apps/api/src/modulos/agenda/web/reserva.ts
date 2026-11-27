@@ -5,6 +5,7 @@ import { registrarLog } from '../../perfil/registro';
 import { hoyRd } from '../comun';
 import { avisarCreacion } from '../avisos/disparos';
 import { correo, whatsapp } from '../avisos/canales';
+import { candadoDia } from '../disponibilidad';
 
 /**
  * Reserva desde la PÁGINA WEB de la clínica (php/procesar-cita.php del CRM): la cita entra con origen «web» y estado
@@ -56,7 +57,7 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
   const hora = /^([01]\d|2[0-3]):[0-5]\d$/.test(r.hora ?? '') ? r.hora! : '00:00';
 
   const id = await tx(async (c) => {
-    await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `reserva_web_${fecha}` }, c);
+    await candadoDia(c, fecha!); // ag-1a / A1: el mismo candado del día que la Agenda (el tope no se pasa entre las dos)
     const dia = ((new Date(`${fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
     const tope = Number((await uno<{ m: number | null }>('SELECT max_citas_dia AS m FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1', { d: dia }, c))?.m ?? 0)
       || (await cfgNum('max_daily_appointments', 50, 1, 500));
