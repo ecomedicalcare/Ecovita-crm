@@ -30,7 +30,8 @@ export const metodoDe = (nombre: string): MetodoCobro => {
     : n.includes('cheque') ? 'cheque' : n.includes('seguro') || n.includes('ars') ? 'seguro' : 'otro';
 };
 
-export async function facturarCita(q: Quien, citaId: number, metodoNombre: string, p: Peticion) {
+/** fac-1: `vend` = vendedor y sucursal elegidos en el modal de cobro de la Agenda (si no, los de quien cobra). */
+export async function facturarCita(q: Quien, citaId: number, metodoNombre: string, p: Peticion, vend: Record<string, unknown> = {}) {
   const ya = await facturaDeCita(citaId);
   if (ya && ya.estado !== 'borrador') {
     // flu-1 / H4: la factura quedó emitida con saldo (su cobro se anuló o falló): se cobra ese saldo, no se devuelve sin cobrar
@@ -62,7 +63,7 @@ export async function facturarCita(q: Quien, citaId: number, metodoNombre: strin
   const lineas = base.map((x, k) => ({ item_id: x.item_id, descripcion: `${x.estudio}${factor !== 1 ? ' (con descuento)' : ''}${cubre(x)}`.slice(0, 250), cantidad: 1, precio: precios[k]!,
     descuento_pct: 0, impuesto_id: null, impuesto_tasa: 0 }));
   const cliente = c.paciente_id ? { tipo: 'paciente', id: c.paciente_id, nombre: c.nombre, rnc: c.cedula, correo: c.email, telefono: c.telefono } : { tipo: 'final', nombre: c.nombre || 'Consumidor final', rnc: c.cedula, correo: c.email, telefono: c.telefono };
-  const g = ya ?? (await guardarVenta(q, { tipo: 'factura', cliente, lineas, cita_id: citaId,
+  const g = ya ?? (await guardarVenta(q, { tipo: 'factura', cliente, lineas, cita_id: citaId, ...vend,
     notas: `Cita #${citaId}${ars ? ` · Cubierto por ${ars.nombre}: RD$ ${ars.cob.toLocaleString('es-DO', { minimumFractionDigits: 2 })}` : ''}` }, p));
   const e = await emitirVenta(q, g.id, p);
   const doc = (await uno<{ total: number }>(`SELECT total::float AS total FROM ventas.documentos WHERE id = :id`, { id: g.id }))!;

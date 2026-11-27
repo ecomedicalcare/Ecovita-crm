@@ -76,6 +76,8 @@ export interface DocVenta extends DocVentaFila {
   /** fin-5c1: el e-CF en la DGII (null con NCF de papel). */
   ecf?: import('./finanzas-ecf-envio.js').EnvioEcf | null; emitida_en: string | null; por: string; motivo_anulacion: string; documento_origen: string;
   /** flu-2 / H3: lo acreditado por notas de crédito, sus notas, lo que queda por acreditar y (en la nota) la factura que modifica. */
+  /** fac-1: vendedor (con su tipo) y sucursal donde se emitió, con el nombre del momento. */
+  vendedor_id?: number | null; vendedor?: string; vendedor_tipo?: string; sucursal_id?: number | null; sucursal?: string; sucursal_direccion?: string; sucursal_telefono?: string;
   acreditado: number; notas_credito: NotaCreditoRef[]; acreditables: LineaAcreditable[]; documento_origen_id: number | null; codigo_modificacion: number | null; cita_id: number | null;
 }
 /** Cliente al facturar: contacto, paciente (se enlaza como cliente al emitir), del padrón de la DGII o consumidor final. */

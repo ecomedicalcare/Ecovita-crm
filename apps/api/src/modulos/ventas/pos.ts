@@ -84,7 +84,7 @@ export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticio
     const total = calcularTotales(lineasDe(i.lineas)).totales.total, suma = r2(pagos.reduce((a, x) => a + x.monto, 0));
     if (suma !== total) throw err(`Los pagos suman ${suma.toFixed(2)} y el total es ${total.toFixed(2)}.`);
   }
-  const nuevo = () => guardarVenta(q, { tipo: 'factura', cliente: i.cliente, fecha: i.fecha, vence: '', ncf_tipo_id: i.ncf_tipo_id || null, moneda: 'DOP', notas: s(i.notas), lineas: i.lineas }, p);
+  const nuevo = () => guardarVenta(q, { tipo: 'factura', cliente: i.cliente, fecha: i.fecha, vence: '', ncf_tipo_id: i.ncf_tipo_id || null, moneda: 'DOP', notas: s(i.notas), lineas: i.lineas, vendedor_id: i.vendedor_id, sucursal_id: i.sucursal_id }, p);
   const g = await borradorDe(uuid, nuevo);
   if ('repetida' in g) { const ya = await yaVendida(uuid); if (ya) return ya; throw err('Esta venta se está registrando: espera un momento.', 409, 'en_curso'); }
   // ag-4: la cita (creada o la elegida de hoy, con su médico) nace dentro de la emisión, aunque después falle el cobro (H5)
