@@ -44,6 +44,8 @@
 - **Configuraciones:** 6 áreas + la pestaña Configuración del Communication Hub; las vistas de Certificados, PACS, Evaluación, Ítems… iguales al CRM. Ver `docs/plan-configuracion.md` (versión 3).
 - **Finanzas (Carlos, 24-nov-2026):** se construye por rondas según `docs/plan-finanzas.md` (fin-1 … fin-12); cada sección de
   Configuraciones › Finanzas nace con el módulo que la usa.
+- **Nómina, Ponche y Honorarios médicos:** el plan es `docs/plan-nomina.md` (nom, pon y hon; propuesta: se construye solo lo que Carlos apruebe;
+  parámetros legales con vigencia, nunca en el código).
 - **Empresas / salud ocupacional:** el plan es `docs/plan-empresas.md` (propuesta; se construye solo lo que Carlos apruebe).
 - **taste-skill** (`.claude/skills/design-taste-frontend`, v2.5.1): en el CRM solo se usa su criterio de movimiento,
   microinteracciones y anti-«hecho por IA»; sus reglas de sitios de empresa son solo para páginas públicas. Manda el kit.
