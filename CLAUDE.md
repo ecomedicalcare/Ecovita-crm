@@ -99,6 +99,9 @@
   (cobros dobles, facturas repetidas, asientos de más o de menos); el POS agenda sola la cita con su fecha y hora exactas.
   Se audita por rondas flu-N con el agente `auditor-flujos` según `docs/plan-auditoria-flujos.md`, tras los arreglos de las
   etapas 0–1 y pos-3.
+- **Auditoría de la Agenda (Carlos, 27-nov-2026):** modal Nueva cita, cierre de caja, estilo y parámetros de los modales
+  y del panel lateral, y el flujo «paciente → factura sin cita», por rondas ag-1 … ag-6 según `docs/plan-auditoria-agenda.md`
+  (lo ya migrado se le muestra a Carlos antes de cambiarlo).
 - **Auditoría final (al terminar la migración):** `docs/plan-auditoria-final.md` (los 15 puntos de seguridad y los fallos
   de carga: parcial, timeout, render-blocking, carga infinita, hidratación, FOUC).
 - **Pendientes de producción:** el `.env` del servidor se configura al final; lo que falta poner y comprobar (APP_URL del QR,
