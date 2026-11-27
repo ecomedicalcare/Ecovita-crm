@@ -185,5 +185,8 @@ evaluación, igual que la Agenda.
    - §4.1 cierre por cajero y turno con firmas, y §4.4 producción por médico y estudio (con §4.3 devoluciones y notas de
      crédito, y §4.6 gastos y depósitos del día);
    - §4.7 cierre ciego y §4.8 aprobación del supervisor.
+5. **ag-1 por partes** (Carlos, 27-nov, `docs/auditoria/agenda-1-nueva-cita.md`): ag-1a (choques, horario y sobrecupo con
+   permiso) ✓ → **fin-9 (ARS)** → ag-1b (paciente en el modal) → ag-1c (horario, ausencias, salas y equipos) → ag-1d (citas
+   repetidas).
 
    Lo demás de §3 y §4 queda para después.

@@ -106,7 +106,7 @@ export function PaginaAgenda() {
   const cambiarVista = useCallback((v: string) => { setVista(v); setFoco(null); setFijo(null); }, [setVista]);
   const irDia = (d: string) => { setFecha(d); cambiarVista('day'); };
   /** Arrastrar una cita en la rejilla: nueva hora (y médico en «Médicos»); si choca, pregunta. */
-  const arrastrar = useCallback((c: CitaAgenda, d: string, h: string, m: number | null, dur?: number) => moverCita(c, d, h, m, { duracion: dur }), []);
+  const arrastrar = useCallback((c: CitaAgenda, d: string, h: string, m: number | null, dur?: number) => moverCita(c, d, h, m, { duracion: dur, sobrecupo: !!op?.perm.sobrecupo }), [op]);
 
   // Atajos de teclado (los del CRM): 1–7 vistas, ← → período, T hoy, / buscar
   useEffect(() => {

@@ -60,6 +60,9 @@ export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincu
     await tx(async (t) => {
       // Candado de la transacción: dos altas a la vez esperan su turno para el correlativo (cuenta también la papelera)
       await t.query("SELECT pg_advisory_xact_lock(hashtext('clinico.pacientes.codigo'))");
+      // ag-1a / A6: con el candado tomado, otra alta del mismo documento ya terminó y se ve: se revisa otra vez
+      const otra = await buscarDuplicados({ ...d, cedula: d.docTipo === 'ninguno' ? '' : d.cedula, pasaporte: d.docTipo === 'ninguno' ? '' : d.pasaporte });
+      if (otra.bloquea) throw Object.assign(new Error('duplicado'), { dup: otra });
       const r = await fila<{ pre: string; n: number }>(
         `SELECT 'PAC-' || extract(year FROM current_date)::int || '-' AS pre,
                 coalesce(max(nullif(regexp_replace(split_part(codigo, '-', 3), '\\D', '', 'g'), '')::int), 0) + 1 AS n
@@ -77,6 +80,8 @@ export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincu
       await menorDoc(id, d, t);
     });
   } catch (e) {
+    const otra = (e as { dup?: typeof dup }).dup;
+    if (otra) return { success: false, error: mensajeDup(otra), duplicado: otra };
     console.error('[pacientes] crear', (e as Error).message);
     return { success: false, error: 'No se pudo guardar el paciente. Intenta de nuevo.' };
   }

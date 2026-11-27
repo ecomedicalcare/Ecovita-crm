@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, Icono, Interruptor, Modal, confirmar, toast } from '@/kit';
+import { nuevoUuid } from '@/lib/uuid';
 import { cita, enviar, type PacienteCita, type RespGuardar } from '../api';
 import { dinero, diaLargo, h12 } from '../util';
 import { duracion, formDe, formVacio, total, type FormCita, type Poner } from './estado';
@@ -20,12 +21,14 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
   const [cargando, setCargando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const sucio = useRef(false);
+  const clave = useRef(''); // ag-1a / A1: una clave por cita nueva (si la misma petición llega dos veces, no se crea otra)
   const id = pedido?.id ?? 0;
   const poner: Poner = (k, v) => { setF((a) => ({ ...a, [k]: v })); sucio.current = true; };
 
   useEffect(() => {
     if (!pedido) return;
     sucio.current = false;
+    clave.current = nuevoUuid();
     setF(formVacio({ fecha: pedido.fecha ?? op.hoy, hora: pedido.hora ?? '', medico_id: pedido.medico ?? null, ...pedido.prefill }));
     if (pedido.id) {
       setCargando(true);
@@ -50,11 +53,13 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
     setOcupado(true);
     try {
       const r = await enviar<RespGuardar>('guardar', {
-        ...f, id: id || undefined, forzar, estudios: f.estudios.filter((e) => e.estudio.trim()).map((e) => ({ ...e, costo: Number(e.costo) || 0 })),
+        ...f, id: id || undefined, forzar, uuid: id ? undefined : clave.current, estudios: f.estudios.filter((e) => e.estudio.trim()).map((e) => ({ ...e, costo: Number(e.costo) || 0 })),
         duracion_manual: Number(f.duracion_manual) || null,
       });
       if (!r.ok) {
-        const x = await confirmar({ title: 'Ese horario está ocupado', icon: 'warning', confirmButtonText: 'Agendar de todos modos', cancelButtonText: 'Elegir otra hora',
+        // ag-1a / A5: agendar de todos modos (sobrecupo, fuera de horario o feriado) solo con el permiso «Agendar sobrecupo»
+        if (!op.perm.sobrecupo) { toast('warn', `${r.msg} Elige otro horario o usa «Primer hueco libre».`); setOcupado(false); return; }
+        const x = await confirmar({ title: 'Ese horario no está libre', icon: 'warning', confirmButtonText: 'Agendar de todos modos', cancelButtonText: 'Elegir otra hora',
           html: `${r.msg.replace(/[<>&]/g, '')}<br><small>Puedes buscar el «Primer hueco libre» o agendar igual (por ejemplo, un sobrecupo).</small>` });
         setOcupado(false);
         if (x.isConfirmed) return void guardar(true);
