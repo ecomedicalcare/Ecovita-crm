@@ -417,6 +417,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Cuenta `dreamy-johnson` (27-nov, rama `modulo/ag-1`):** toma **ag-1 · modal «Nueva cita»** (§3.1, §3.4, §3.7, §3.8 y
+  §3.9 del plan). La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
 - **Plan de auditoría de la Agenda y luego flu-3 — lo continúa la otra cuenta** (Carlos, 27-nov: «actualiza el traspaso;
   continúo en la otra cuenta»). Plan: `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6; después **flu-3 · Inventario**.
   El plan del CRM completo por capas (`docs/plan-auditoria-crm-completo.md`) queda para el final de la migración.
