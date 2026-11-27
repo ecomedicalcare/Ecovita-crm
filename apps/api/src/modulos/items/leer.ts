@@ -74,5 +74,6 @@ export async function opcionesItems(q: Quien): Promise<OpcionesItems> {
         WHERE deleted_at IS NULL AND coalesce(permite_movimiento, true) ORDER BY codigo LIMIT 1000`).catch(() => []),
   ]);
   const sig = Number((await uno<{ n: number }>(`SELECT coalesce(max(numero_secuencial), 0)::int + 1 AS n FROM finanzas.items i WHERE ${VIVO}`))?.n ?? 1);
-  return { perm, categorias, subcategorias, unidades, cuentas, prefs: await prefsItems(perm.editar), siguiente: sig };
+  const recursos = await sel<{ id: number; nombre: string; tipo: 'sala' | 'equipo' }>(`SELECT id::int, nombre, tipo FROM agenda.recursos WHERE activo AND deleted_at IS NULL ORDER BY tipo DESC, nombre`).catch(() => []);
+  return { perm, categorias, subcategorias, unidades, cuentas, prefs: await prefsItems(perm.editar), siguiente: sig, recursos };
 }

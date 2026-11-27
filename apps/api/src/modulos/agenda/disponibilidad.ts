@@ -17,23 +17,26 @@ export const SQL_DUR = `coalesce(nullif(c.duracion_manual, 0),
   (SELECT max(e.duracion_minutos) + :extra * (count(*) - 1) FROM agenda.cita_estudios e WHERE e.cita_id = c.id AND e.deleted_at IS NULL AND e.duracion_minutos > 0),
   (SELECT nullif(i.duracion_minutos, 0) FROM finanzas.items i WHERE i.id = c.item_id), :glob)`;
 
-export interface Choque { id: number; nombre: string; fecha: string }
+export interface Choque { id: number; nombre: string; fecha: string; /** ag-1c: la sala o el equipo compartido, si chocan por eso. */ recurso?: string | null }
 /** Médicos de una cita en SQL: el de la cita y el de cada estudio (ag-1a / A2). Vacío = cita sin médico (ocupa a todos). */
 const SQL_MEDS = `array_remove(ARRAY[c.medico_id] || ARRAY(SELECT e.medico_id FROM agenda.cita_estudios e WHERE e.cita_id = c.id AND e.deleted_at IS NULL), NULL)`;
+/** Salas y equipos de una cita (ag-1c parte 2): los de sus estudios. */
+const SQL_RECS = `ARRAY(SELECT e.recurso_id FROM agenda.cita_estudios e WHERE e.cita_id = c.id AND e.deleted_at IS NULL AND e.recurso_id IS NOT NULL)`;
 const lista = (m: number | null | (number | null)[]) => [...new Set((Array.isArray(m) ? m : [m]).filter((x): x is number => !!x))];
 
 /**
  * ¿Choca [inicio, inicio + duración) con otra cita viva? Chocan si comparten algún médico (el de la cita o el de un estudio,
  * ag-1a / A2) o si una de las dos no tiene ninguno.
  */
-export async function conflicto(inicio: string, dur: number, medico: number | null | (number | null)[], excluir: number | null, q?: Cliente): Promise<Choque | null> {
-  const d = await duraciones(), meds = lista(medico);
+export async function conflicto(inicio: string, dur: number, medico: number | null | (number | null)[], excluir: number | null, q?: Cliente, recursos: number[] = []): Promise<Choque | null> {
+  const d = await duraciones(), meds = lista(medico), recs = lista(recursos);
   return (await uno<Choque>(
-    `SELECT c.id, c.nombre, to_char(c.fecha, 'YYYY-MM-DD HH24:MI') AS fecha FROM agenda.citas c
+    `SELECT c.id, c.nombre, to_char(c.fecha, 'YYYY-MM-DD HH24:MI') AS fecha,
+        (SELECT r.nombre FROM agenda.recursos r WHERE r.id = ANY(${SQL_RECS}) AND r.id = ANY(:recs::bigint[]) LIMIT 1) AS recurso FROM agenda.citas c
       WHERE c.deleted_at IS NULL AND c.estado NOT IN ('cancelada','no_show') AND c.fecha::date = :ini::timestamp::date AND c.id <> :ex
-        AND (cardinality(:meds::bigint[]) = 0 OR cardinality(${SQL_MEDS}) = 0 OR ${SQL_MEDS} && :meds::bigint[])
+        AND ((cardinality(:meds::bigint[]) = 0 OR cardinality(${SQL_MEDS}) = 0 OR ${SQL_MEDS} && :meds::bigint[]) OR ${SQL_RECS} && :recs::bigint[])
         AND c.fecha < :ini::timestamp + make_interval(mins => (:dur)::int) AND c.fecha + make_interval(mins => (${SQL_DUR})::int) > :ini::timestamp
-      ORDER BY c.fecha LIMIT 1`, { ini: inicio, dur, meds, ex: excluir ?? 0, extra: d.extra, glob: d.duracion }, q)) ?? null;
+      ORDER BY c.fecha LIMIT 1`, { ini: inicio, dur, meds, recs, ex: excluir ?? 0, extra: d.extra, glob: d.duracion }, q)) ?? null;
 }
 
 /**
@@ -93,7 +96,7 @@ export async function revisarHorario(inicio: string, dur: number, medicos: numbe
 }
 
 /** Horarios del día para una cita de `dur` minutos (cada `slot`), con si están libres. Hoy no ofrece horas ya pasadas. */
-export async function disponibilidad(fecha: string, dur: number, medico: number | null, excluir: number | null) {
+export async function disponibilidad(fecha: string, dur: number, medico: number | null, excluir: number | null, recursos: number[] = []) {
   if (!esFecha(fecha)) return { slots: [], mensaje: 'Fecha inválida' };
   const v = await ventana(fecha, medico);
   if ('error' in v) return { slots: [], mensaje: v.error };
@@ -101,14 +104,15 @@ export async function disponibilidad(fecha: string, dur: number, medico: number 
   const ahora = fecha === hoyRd() ? min(ahoraRd().slice(11, 16)) : -1;
   const d = await duraciones();
   // Citas del día que ocupan lugar (una sola consulta en vez de una por horario)
-  const ocupadas = await sel<{ i: number; f: number; meds: number[] }>(
-    `SELECT extract(hour FROM c.fecha)::int * 60 + extract(minute FROM c.fecha)::int AS i, ${SQL_DUR} AS f, ${SQL_MEDS}::int[] AS meds FROM agenda.citas c
+  const ocupadas = await sel<{ i: number; f: number; meds: number[]; recs: number[] }>(
+    `SELECT extract(hour FROM c.fecha)::int * 60 + extract(minute FROM c.fecha)::int AS i, ${SQL_DUR} AS f, ${SQL_MEDS}::int[] AS meds, ${SQL_RECS}::int[] AS recs FROM agenda.citas c
       WHERE c.deleted_at IS NULL AND c.estado NOT IN ('cancelada','no_show') AND c.fecha::date = :f AND c.id <> :ex`,
     { f: fecha, ex: excluir ?? 0, extra: d.extra, glob: d.duracion });
   const slots: { hora: string; disponible: boolean }[] = [];
   for (let t = v.ini; t + dur <= v.fin; t += slot) {
     if (t < ahora || !cabe(v, t, dur)) continue;
-    const choca = ocupadas.some((o) => (!medico || !o.meds.length || o.meds.map(Number).includes(medico)) && t < Number(o.i) + Number(o.f) && t + dur > Number(o.i));
+    const choca = ocupadas.some((o) => ((!medico || !o.meds.length || o.meds.map(Number).includes(medico)) || o.recs.some((r) => recursos.includes(Number(r))))
+      && t < Number(o.i) + Number(o.f) && t + dur > Number(o.i)); // ag-1c: también si comparten sala o equipo
     slots.push({ hora: hm(t), disponible: !choca });
   }
   return { slots, mensaje: slots.length ? '' : 'No quedan horarios ese día' };
@@ -127,12 +131,12 @@ export async function huecos(fecha: string, medico: number | null) {
 }
 
 /** Primer horario libre desde una fecha (hasta 45 días) y dos opciones más (otra del mismo día y la de otro día). */
-export async function primerHueco(desde: string, dur: number, medico: number | null, excluir: number | null) {
+export async function primerHueco(desde: string, dur: number, medico: number | null, excluir: number | null, recursos: number[] = []) {
   const hoy = hoyRd();
   let f = esFecha(desde) && desde >= hoy ? desde : hoy;
   const opciones: { fecha: string; hora: string }[] = [];
   for (let i = 0; i < 45 && opciones.length < 3; i++, f = sumarDias(f, 1)) {
-    const libres = (await disponibilidad(f, dur, medico, excluir)).slots.filter((s) => s.disponible);
+    const libres = (await disponibilidad(f, dur, medico, excluir, recursos)).slots.filter((s) => s.disponible);
     for (const s of libres.slice(0, opciones.length ? 1 : 2)) opciones.push({ fecha: f, hora: s.hora });
   }
   return opciones.length

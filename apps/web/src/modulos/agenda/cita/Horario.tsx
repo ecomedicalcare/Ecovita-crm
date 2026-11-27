@@ -19,25 +19,27 @@ function motivo(f: FormCita, slots: Slot[] | null, msg: string): { tono: 'ok' | 
   if (!f.hora) return null;
   const s = slots.find((x) => x.hora === f.hora);
   if (s?.disponible) return { tono: 'ok', txt: 'Horario disponible' };
-  if (s) return { tono: 'warn', txt: 'Ese horario ya está ocupado' };
+  if (s) return { tono: 'warn', txt: 'Ese horario ya está ocupado (el médico, la sala o el equipo)' };
   return { tono: 'warn', txt: f.medico_id ? 'Fuera del horario de atención o del médico' : 'Fuera del horario de atención' };
 }
 
 export function Horario({ f, poner, op, dur, excluir }: { f: FormCita; poner: Poner; op: OpcionesAgenda; dur: number; excluir: number }) {
   const [slots, setSlots] = useState<Slot[] | null>(null), [msg, setMsg] = useState(''), [buscando, setBuscando] = useState(false);
   const [otras, setOtras] = useState<Opcion[]>([]);
+  // ag-1c: las salas o equipos de los estudios elegidos (los pone el ítem)
+  const recs = [...new Set(f.estudios.map((e) => op.estudios.find((o) => o.id === e.item_id)?.recurso_id).filter((x): x is number => !!x))].sort().join(',');
   useEffect(() => {
     if (!f.fecha) return setSlots(null);
     let vivo = true;
-    void disponibilidad(f.fecha, dur, f.medico_id ?? 0, excluir).then((r) => { if (vivo) { setSlots(r.slots); setMsg(r.mensaje); } }).catch(() => vivo && setSlots(null));
+    void disponibilidad(f.fecha, dur, f.medico_id ?? 0, excluir, recs).then((r) => { if (vivo) { setSlots(r.slots); setMsg(r.mensaje); } }).catch(() => vivo && setSlots(null));
     return () => { vivo = false; };
-  }, [f.fecha, f.medico_id, dur, excluir]);
-  useEffect(() => setOtras([]), [f.medico_id, dur]); // otro médico u otra duración: las opciones viejas ya no sirven
+  }, [f.fecha, f.medico_id, dur, excluir, recs]);
+  useEffect(() => setOtras([]), [f.medico_id, dur, recs]); // otro médico u otra duración: las opciones viejas ya no sirven
   const ir = (o: Opcion) => { poner('fecha', o.fecha); poner('hora', o.hora); };
   const primero = async () => {
     setBuscando(true);
     try {
-      const r = await primerHueco(f.fecha || op.hoy, dur, f.medico_id ?? 0, excluir);
+      const r = await primerHueco(f.fecha || op.hoy, dur, f.medico_id ?? 0, excluir, recs);
       if (r.encontrado && r.primero) { ir(r.primero); setOtras(r.opciones ?? []); } else { setOtras([]); setMsg(r.mensaje ?? 'Sin horarios libres.'); }
     } finally { setBuscando(false); }
   };

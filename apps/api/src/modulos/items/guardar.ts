@@ -46,6 +46,12 @@ export async function guardarItem(q: Quien, i: Record<string, unknown>, p: Petic
     }
     return id;
   });
+  // ag-1c parte 2: la sala o el equipo que usa (solo si llega; uno inactivo o borrado no se acepta)
+  if ('recurso_id' in i) {
+    const rec = Number(i.recurso_id) || null;
+    if (rec && !(await uno('SELECT 1 FROM agenda.recursos WHERE id = :r AND activo AND deleted_at IS NULL', { r: rec }))) throw err('Esa sala o equipo no existe o está inactivo.');
+    await ej('UPDATE finanzas.items SET recurso_id = :r WHERE id = :id', { r: rec, id: nuevoId });
+  }
   if (img) await ej('UPDATE finanzas.items SET imagen_path = :img WHERE id = :id', { img, id: nuevoId });
   else if (i.quitar_imagen === true) await ej('UPDATE finanzas.items SET imagen_path = NULL WHERE id = :id', { id: nuevoId });
   await log(q, id ? 'item_editar' : 'item_crear', `Ítem: ${nombre} (id=${nuevoId})`, p, nuevoId);

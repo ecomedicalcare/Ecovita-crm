@@ -126,4 +126,16 @@ Modelo de datos propuesto por `auditor-flujos` (a revisar en cada ronda): `finan
 - «Cuándo» pasó a `agenda/cita/Horario.tsx`.
 - Probado por la API: con la ausencia, el día no ofrece horarios («El médico no atiende ese día (Congreso…)»), el primer
   hueco la salta, recepción no puede editarlas (403) y quitarla devuelve los horarios.
-- **Parte 2 (sigue):** salas y equipos con choque por equipo.
+
+## ag-1c (parte 2) · hecha (27-nov, migración 071)
+**Decisión de Carlos:** la sala o el equipo se define **en el ítem**.
+- `agenda.recursos` (sala o equipo, activo); `finanzas.items.recurso_id`; `agenda.cita_estudios.recurso_id` (la cita lo copia
+  del ítem al guardar).
+- **Configuraciones › Mi empresa › Horarios y feriados › Salas y equipos:** agregar, editar y apagar (se guarda al momento,
+  con el permiso de Horarios). **Finanzas › Ítems:** «Sala o equipo que usa» en los servicios.
+- **Choque:** dos citas que usan el mismo equipo a la misma hora chocan aunque sean de médicos distintos (al crear, editar y
+  mover); el aviso dice «Sonógrafo 1 ya está ocupado a esa hora (…)». Los horarios libres y el primer hueco del modal ya
+  descuentan la sala o el equipo de los estudios elegidos.
+- Probado por la API: médico 1 y médico 2 con el mismo sonógrafo a las 10:00 → choque; un estudio sin equipo a esa hora →
+  entra; los horarios libres con `recursos=1` marcan las 10:00 ocupadas.
+- **Queda:** la reserva web no mira los equipos (solo médico y horario).
