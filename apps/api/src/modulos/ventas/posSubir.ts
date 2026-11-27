@@ -8,7 +8,6 @@ import { emitirVenta } from './emitir';
 import { guardarVenta } from './guardar';
 import { borradorDe, pagosDe } from './pos';
 import { equipoDe } from './posEquipos';
-import { citaDeVentaPos } from './posCita';
 import { anotarRechazo, resolverRechazo } from './posMonitor';
 import { HttpError } from '@/lib/http';
 import { err, exigir, s, type Quien } from './comun';
@@ -71,8 +70,14 @@ async function subirDe(q: Quien, e: { id: number; nombre: string }, v: Record<st
   const qc: Quien = { uid: u.id, claims: q.claims };
   const g = await borradorDe(uuid, () => guardarVenta(qc, { tipo: 'factura', cliente: venta.cliente, fecha, vence: '', ncf_tipo_id: null, moneda: 'DOP', notas: s(venta.notas), lineas: venta.lineas }, p), e.id);
   if ('repetida' in g) { const r = await yaSubida(uuid); if (r) return { ...r, uuid, repetida: true }; throw err('Esta venta se está subiendo desde otro lado: inténtalo de nuevo.', 409, 'en_curso'); }
-  const em = await emitirVenta(qc, g.id, p, { numero: s(v.numero), ncf, emitidaEn: creado || new Date().toISOString() });
   const avisos: string[] = [];
+  // ag-4: la cita nace dentro de la emisión con la hora real de la venta. Si la cita elegida sin conexión ya no sirve (se cobró
+  // o se canceló mientras tanto), la venta se sube igual con una cita nueva: lo vendido no se pierde.
+  const pre = { numero: s(v.numero), ncf, emitidaEn: creado || new Date().toISOString() }, opc = { pos: true, medico: Number(venta.medico_id) || null, elegida: Number(venta.cita_id) || 0 };
+  const em = await emitirVenta(qc, g.id, p, pre, opc).catch((x: unknown) => {
+    if ((x as { codigo?: string }).codigo === 'cita_elegida' && opc.elegida) { avisos.push(`${(x as Error).message} Se creó una cita nueva.`); return emitirVenta(qc, g.id, p, pre, { ...opc, elegida: 0 }); }
+    throw x;
+  });
   for (const pg of pagos) {
     try {
       const c = await cobrarVenta(qc, { id: g.id, monto: pg.monto, metodo: pg.metodo, referencia: pg.referencia }, p, { sinConexion: true, fecha: cuando?.toISOString() ?? null });
@@ -80,8 +85,6 @@ async function subirDe(q: Quien, e: { id: number; nombre: string }, v: Record<st
     }
     catch (x) { avisos.push((x as Error).message); }
   }
-  const cita = await citaDeVentaPos(qc, g.id, venta, creado || null, p); // flu-1: también lo vendido sin conexión queda en la Agenda
-  if (cita.aviso) avisos.push(cita.aviso);
   await registrarLog(q.uid, 'pos_subir', 'ventas', `Subió la venta sin conexión ${em.numero} (${em.ncf}) del equipo «${e.nombre}», cajero ${u.nombre}`, p, { referencia: g.id });
   await resolverRechazo(uuid);
   return { id: g.id, numero: em.numero, ncf: em.ncf, uuid, repetida: false, aviso: avisos.join(' ') };

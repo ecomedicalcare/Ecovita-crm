@@ -16,7 +16,7 @@ export function lineasDe(v: unknown): LineaVenta[] {
   const ls = (Array.isArray(v) ? v : []).slice(0, 100).map((x: Record<string, unknown>) => ({
     item_id: Number(x.item_id) || null, descripcion: s(x.descripcion).trim().slice(0, 300), cantidad: Math.round(num(x.cantidad) * 100) / 100,
     precio: Math.round(num(x.precio) * 100) / 100, descuento_pct: Math.min(100, Math.max(0, num(x.descuento_pct))), impuesto_id: Number(x.impuesto_id) || null,
-    impuesto_tasa: Math.min(100, Math.max(0, num(x.impuesto_tasa))),
+    impuesto_tasa: Math.min(100, Math.max(0, num(x.impuesto_tasa))), medico_id: Number(x.medico_id) || null,
   }));
   if (!ls.length) throw err('Agrega al menos una línea a la factura.');
   for (const [i, l] of ls.entries()) {
@@ -45,29 +45,31 @@ export async function guardarVenta(q: Quien, i: Record<string, unknown>, p: Peti
     fecha: /^\d{4}-\d{2}-\d{2}$/.test(s(i.fecha)) ? s(i.fecha) : null, vence: /^\d{4}-\d{2}-\d{2}$/.test(s(i.vence)) ? s(i.vence) : null,
     ncf: Number(i.ncf_tipo_id) || null, notas: s(i.notas).trim().slice(0, 1000), moneda: ['DOP', 'USD', 'EUR'].includes(s(i.moneda)) ? s(i.moneda) : 'DOP',
     ...totales, uid: q.uid, id, cita: Number(i.cita_id) || null,
+    // ag-4 / D-A4: factura a una empresa y la cita a nombre del paciente atendido
+    atendido: ctipo === 'contacto' ? Number(i.paciente_atendido_id) || null : null,
   };
   const tc = await tasaDe(v.moneda, v.fecha ?? new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10));
   if (!tc) throw err(`No hay tasa del ${v.moneda} registrada para esa fecha: regístrala en Tesorería › Tasas de cambio.`);
   const nuevo = await tx(async (t) => {
     let did = id;
     if (id) await ej(`UPDATE ventas.documentos SET contacto_id = :contacto, paciente_id = :paciente, cliente_nombre = :nombre, cliente_rnc = :rnc, cliente_correo = :correo,
-        cliente_telefono = :tel, fecha = coalesce(:fecha::date, fecha), vence = :vence::date, ncf_tipo_id = :ncf, notas = :notas, moneda = :moneda,
+        cliente_telefono = :tel, fecha = coalesce(:fecha::date, fecha), vence = :vence::date, ncf_tipo_id = :ncf, notas = :notas, moneda = :moneda, paciente_atendido_id = :atendido,
         subtotal = :subtotal, descuento = :descuento, impuestos = :impuestos, total = :total WHERE id = :id`, v, t);
     else {
       const numero = tipo === 'cotizacion' ? await siguienteNumero(t, 'cotizacion') : null;
       did = (await uno<{ id: number }>(`INSERT INTO ventas.documentos (tipo, estado, numero, contacto_id, paciente_id, cliente_nombre, cliente_rnc, cliente_correo, cliente_telefono, fecha, vence,
-          ncf_tipo_id, notas, moneda, subtotal, descuento, impuestos, total, cita_id, origen, creado_por)
+          ncf_tipo_id, notas, moneda, subtotal, descuento, impuestos, total, cita_id, origen, paciente_atendido_id, creado_por)
         VALUES (:tipo, :estado, :numero, :contacto, :paciente, :nombre, :rnc, :correo, :tel, coalesce(:fecha::date, (now() AT TIME ZONE 'America/Santo_Domingo')::date),
           coalesce(:vence::date, CASE WHEN :tipo = 'cotizacion' THEN coalesce(:fecha::date, (now() AT TIME ZONE 'America/Santo_Domingo')::date) + :validez::int END),
-          :ncf, :notas, :moneda, :subtotal, :descuento, :impuestos, :total, :cita, CASE WHEN :cita::bigint IS NULL THEN 'manual' ELSE 'cita' END, :uid) RETURNING id::int AS id`,
+          :ncf, :notas, :moneda, :subtotal, :descuento, :impuestos, :total, :cita, CASE WHEN :cita::bigint IS NULL THEN 'manual' ELSE 'cita' END, :atendido, :uid) RETURNING id::int AS id`,
       { ...v, estado: tipo === 'cotizacion' ? 'emitida' : 'borrador', numero, validez: await cfgNum('cot_validez_dias', 15, 1, 120) }, t))!.id;
     }
     await ej(`UPDATE ventas.documentos SET tasa_cambio = :tc WHERE id = :d`, { tc: tc.venta, d: did }, t);
     await ej(`DELETE FROM ventas.lineas WHERE documento_id = :d`, { d: did }, t);
     for (const [k, l] of lineas.entries()) {
-      await ej(`INSERT INTO ventas.lineas (documento_id, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total)
-        VALUES (:d, :o, :item, :desc, :cant, :precio, :dp, :imp, :tasa, :sub, :des, :iva, :tot)`, { d: did, o: k, item: l.item_id, desc: l.descripcion, cant: l.cantidad, precio: l.precio,
-        dp: l.descuento_pct, imp: l.impuesto_id, tasa: l.impuesto_tasa, sub: l.subtotal, des: l.descuento, iva: l.impuesto, tot: l.total }, t);
+      await ej(`INSERT INTO ventas.lineas (documento_id, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total, medico_id)
+        VALUES (:d, :o, :item, :desc, :cant, :precio, :dp, :imp, :tasa, :sub, :des, :iva, :tot, :med)`, { d: did, o: k, item: l.item_id, desc: l.descripcion, cant: l.cantidad, precio: l.precio,
+        dp: l.descuento_pct, imp: l.impuesto_id, tasa: l.impuesto_tasa, sub: l.subtotal, des: l.descuento, iva: l.impuesto, tot: l.total, med: l.medico_id ?? null }, t);
     }
     return did;
   });

@@ -7,6 +7,8 @@ import { registrarLog } from '../perfil/registro';
 import { HOY, err, exigir, siguienteNumero, type Quien } from './comun';
 import { asentarVenta } from './contab';
 import { enviarPronto, prepararEcf } from '../fiscal/ecf/envio';
+import { realizarCita } from '../agenda/realizar';
+import { citaDeVenta, type OpcCita } from './citaVenta';
 
 /**
  * Emitir una factura (fin-4a): en UNA transacción toma el número interno (FAC-), el NCF de la secuencia activa (con bloqueo:
@@ -33,7 +35,7 @@ async function tipoNcfPara(t: Parameters<typeof uno>[2], d: { ncf_tipo_id: numbe
  * hora real de la venta. Sin `pre`, todo se toma aquí como siempre. */
 export interface PreEmision { numero: string; ncf?: { ncf: string; secuenciaId: number | null } | null; emitidaEn: string }
 
-export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEmision) {
+export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEmision, opc: OpcCita = {}) {
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para facturar.');
   const r = await tx(async (t) => {
     const d = await uno<{ estado: string; tipo: string; total: number; ncf_tipo_id: number | null; contacto_id: number | null; paciente_id: number | null; rnc: string | null;
@@ -59,14 +61,21 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEm
     await ej(`UPDATE ventas.documentos SET estado = 'emitida', numero = :numero, ncf = :ncf, ncf_tipo_id = :tipo, secuencia_id = :sec, contacto_id = :contacto,
         vence = coalesce(vence, fecha + :dias::int), emitida_en = coalesce(:em::timestamptz, now()), emitida_por = :u WHERE id = :id`,
     { numero, ncf: ncf.ncf, tipo: tipoId, sec: ncf.secuenciaId || null, contacto, dias: d.dias, u: q.uid, id, em: pre?.emitidaEn ?? null }, t);
+    // ag-4 · camino A: la factura de un estudio deja su cita en la Agenda (en la misma transacción: si falla, no se emite)
+    const cita = await citaDeVenta(t, id, q.uid, { ...opc, en: pre?.emitidaEn ?? null });
     // fin-5c1: el e-CF se arma y se firma aquí (si falla, no se emite y el e-NCF no se gasta); se envía después
     const ecf = ncf.ncf.startsWith('E') ? await prepararEcf(t, id, q.uid).catch((e: Error) => { throw err(`No se pudo firmar el e-CF: ${e.message}`, 409, 'ecf'); }) : null;
-    return { numero, ncf: ncf.ncf, nombre: d.nombre, total: d.total, as: await asentarVenta(t, id, q.uid), ecf };
+    return { numero, ncf: ncf.ncf, nombre: d.nombre, total: d.total, as: await asentarVenta(t, id, q.uid), ecf, cita };
   });
   if (r.ecf) enviarPronto(id);
   const as = r.as.numero ? ` Asiento ${r.as.numero}.` : r.as.aviso ? ` ${r.as.aviso}` : '';
   await registrarLog(q.uid, 'emitir_factura', 'ventas', `Emitió la factura ${r.numero} (NCF ${r.ncf}) a ${r.nombre} por ${r.total.toFixed(2)}${as}`, p, { referencia: id });
-  return { mensaje: `Factura ${r.numero} emitida con el NCF ${r.ncf}.${r.ecf ? ` e-CF firmado (código ${r.ecf.codigo}); se está enviando a la DGII.` : ''}${as}`, numero: r.numero, ncf: r.ncf };
+  // Después del commit: insumos, PACS y evaluación de la cita (idempotente; nunca rompe la factura). D-A5: queda en la bitácora.
+  if (r.cita) {
+    await registrarLog(q.uid, 'cita_desde_venta', 'agenda', `${r.cita.nueva ? 'Creó' : 'Completó'} la cita #${r.cita.cita} con la factura ${r.numero}`, p, { referencia: r.cita.cita });
+    await realizarCita(r.cita.cita, r.cita.paciente, q.uid, p);
+  }
+  return { mensaje: `Factura ${r.numero} emitida con el NCF ${r.ncf}.${r.ecf ? ` e-CF firmado (código ${r.ecf.codigo}); se está enviando a la DGII.` : ''}${as}`, numero: r.numero, ncf: r.ncf, cita: r.cita?.cita ?? null };
 }
 
 /** Convertir una cotización en factura (borrador): copia cliente y líneas; la cotización queda «aceptada». */
@@ -80,8 +89,9 @@ export async function convertirCotizacion(q: Quien, id: number, p: Peticion) {
         notas, moneda, subtotal, descuento, impuestos, total, documento_origen_id, creado_por)
       SELECT 'factura', 'borrador', contacto_id, paciente_id, cliente_nombre, cliente_rnc, cliente_correo, cliente_telefono, ${HOY}, ncf_tipo_id, notas, moneda, subtotal, descuento,
         impuestos, total, id, :u FROM ventas.documentos WHERE id = :id RETURNING id::int AS id`, { id, u: q.uid }, t))!.id;
-    await ej(`INSERT INTO ventas.lineas (documento_id, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total)
-      SELECT :f, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total FROM ventas.lineas WHERE documento_id = :id`, { f, id }, t);
+    await ej(`INSERT INTO ventas.lineas (documento_id, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total, medico_id)
+      SELECT :f, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total, medico_id FROM ventas.lineas WHERE documento_id = :id`, { f, id }, t);
+    await ej(`UPDATE ventas.documentos SET paciente_atendido_id = (SELECT paciente_atendido_id FROM ventas.documentos WHERE id = :id) WHERE id = :f`, { f, id }, t);
     await ej(`UPDATE ventas.documentos SET estado = 'aceptada' WHERE id = :id`, { id }, t);
     return f;
   });

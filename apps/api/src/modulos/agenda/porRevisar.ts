@@ -8,7 +8,9 @@ import { exigir, log, puede, type Quien } from './comun';
  * emitida sin cobrar). Pasa si un paso falla después del cobro de la cita (turno cerrado a mitad, secuencia agotada…).
  * «Completar facturas» vuelve a correr la factura de cada una: emite lo que falte y cobra solo el saldo (nunca dos veces).
  */
-const MEDIAS = `FROM agenda.citas c WHERE c.deleted_at IS NULL AND c.pagado_at IS NOT NULL AND coalesce(c.origen, '') <> 'pos'
+const MEDIAS = `FROM agenda.citas c WHERE c.deleted_at IS NULL AND c.pagado_at IS NOT NULL
+  -- ag-4 / H13: la cita de una venta (POS o Ventas) se cobra en Ventas: no va aquí
+  AND NOT EXISTS (SELECT 1 FROM ventas.documentos dv WHERE dv.cita_id = c.id AND dv.origen <> 'cita' AND dv.tipo = 'factura' AND dv.estado <> 'anulada' AND dv.deleted_at IS NULL)
   AND ((c.factura_pendiente IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ventas.documentos d WHERE d.cita_id = c.id AND d.tipo = 'factura' AND d.deleted_at IS NULL AND d.estado = 'pagada'))
     OR EXISTS (SELECT 1 FROM ventas.documentos d WHERE d.cita_id = c.id AND d.tipo = 'factura' AND d.deleted_at IS NULL
     AND d.estado IN ('borrador', 'emitida', 'parcial')))`;

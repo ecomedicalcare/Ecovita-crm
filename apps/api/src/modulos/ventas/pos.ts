@@ -7,7 +7,6 @@ import { imagenPara } from '../items/comun';
 import { cobrarVenta } from './cobros';
 import { emitirVenta } from './emitir';
 import { guardarVenta, lineasDe } from './guardar';
-import { citaDeVentaPos } from './posCita';
 import { err, exigir, s, type Quien } from './comun';
 
 /**
@@ -88,16 +87,15 @@ export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticio
   const nuevo = () => guardarVenta(q, { tipo: 'factura', cliente: i.cliente, fecha: i.fecha, vence: '', ncf_tipo_id: i.ncf_tipo_id || null, moneda: 'DOP', notas: s(i.notas), lineas: i.lineas }, p);
   const g = await borradorDe(uuid, nuevo);
   if ('repetida' in g) { const ya = await yaVendida(uuid); if (ya) return ya; throw err('Esta venta se está registrando: espera un momento.', 409, 'en_curso'); }
-  const e = await emitirVenta(q, g.id, p);
+  // ag-4: la cita (creada o la elegida de hoy, con su médico) nace dentro de la emisión, aunque después falle el cobro (H5)
+  const e = await emitirVenta(q, g.id, p, undefined, { pos: true, medico: Number(i.medico_id) || null, elegida: Number(i.cita_id) || 0 });
   const recibos: string[] = [];
   try {
     for (const pg of pagos) recibos.push((await cobrarVenta(q, { id: g.id, monto: pg.monto, metodo: pg.metodo, referencia: pg.referencia }, p)).recibo);
   } catch (x) {
     // La factura ya quedó emitida: se avisa para cobrarla desde Ventas (no se anula sola).
     const m = x instanceof Error ? x.message : String(x);
-    return { id: g.id, numero: e.numero, ncf: e.ncf, mensaje: e.mensaje, recibos, aviso: `La factura quedó emitida, pero el cobro no se registró: ${m}` };
+    return { id: g.id, numero: e.numero, ncf: e.ncf, mensaje: e.mensaje, recibos, aviso: `La factura quedó emitida, pero el cobro no se registró: ${m}`, cita: e.cita };
   }
-  // flu-1: la venta queda en la Agenda (cita creada o la de hoy cobrada), con el médico elegido
-  const c = await citaDeVentaPos(q, g.id, i, null, p);
-  return { id: g.id, numero: e.numero, ncf: e.ncf, mensaje: e.mensaje, recibos, aviso: c.aviso, cita: c.cita };
+  return { id: g.id, numero: e.numero, ncf: e.ncf, mensaje: e.mensaje, recibos, aviso: '', cita: e.cita };
 }

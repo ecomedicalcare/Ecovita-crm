@@ -632,3 +632,25 @@ inventario»** (marcada en productos, desmarcada en servicios).
   antes de reenviar o anular); aviso en la campanita a las 48 h sin respuesta.
 - **Pendiente:** el 607/608 (fin-10) debe incluir las notas de crédito con su NCF modificado y los ANECF; contingencia
   (serie B) de fin-5c2.
+
+### ag-4 · La factura de un estudio crea su cita (camino A) — servidor hecho (27-nov-2026)
+- **Migración 063:**
+  - `items.requiere_cita` («Se agenda»; al empezar, encendido en los servicios);
+  - `lineas.medico_id`;
+  - `documentos.paciente_atendido_id`;
+  - `citas.venta_id`, con índice único (una cita por factura).
+- **Al emitir** (Ventas, POS y lo subido sin conexión), dentro de la misma transacción:
+  - si hay paciente y una línea de estudio, se crea la cita completada a la hora de la factura y sin cobrar;
+  - lleva un estudio por línea, con su médico y su neto;
+  - en el POS, la cita elegida se valida.
+- **Después del commit:** insumos, PACS y evaluación (`realizarCita`), y una entrada en la bitácora (`cita_desde_venta`).
+- **Cobro:** la cita queda cobrada cuando la factura queda pagada (un cobro parcial o una venta a crédito no la marcan).
+  La Agenda no la cobra.
+- **Anular o nota de crédito total:**
+  - la cita creada por la venta queda cancelada y la que ya existía vuelve a pendiente;
+  - PACS y la evaluación que no se hicieron se cancelan;
+  - los insumos vuelven.
+- **Otros cambios:**
+  - «Cobrar y completar» de la Agenda también crea PACS y la evaluación;
+  - el editor puede mandar un UUID para no duplicar borradores.
+- **Pendiente:** la pantalla (ver `docs/auditoria/flujo-4-sin-cita.md` §Estado).
