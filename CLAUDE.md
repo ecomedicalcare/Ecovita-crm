@@ -104,5 +104,7 @@
   (lo ya migrado se le muestra a Carlos antes de cambiarlo).
 - **Auditoría final (al terminar la migración):** `docs/plan-auditoria-final.md` (los 15 puntos de seguridad y los fallos
   de carga: parcial, timeout, render-blocking, carga infinita, hidratación, FOUC).
+  Junto con ella, la **auditoría del CRM completo por capas** (`docs/plan-auditoria-crm-completo.md`: 13 capas y 7 agentes
+  nuevos, empezando por `auditor-funcional`).
 - **Pendientes de producción:** el `.env` del servidor se configura al final; lo que falta poner y comprobar (APP_URL del QR,
   logo/firmas/sello en los PDF, CSP con el captcha real…) está en `docs/pendientes-produccion.md`. Agrega ahí lo nuevo.

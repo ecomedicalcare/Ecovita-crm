@@ -400,8 +400,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Otra cuenta de Carlos · Plan de auditoría de la Agenda** (Carlos, 27-nov): `docs/plan-auditoria-agenda.md`, rondas
-  ag-1 … ag-6. Arranca con la §4 y anota aquí su rama.
+- **Cuenta `claude/relaxed-keller-yc5vcs` · Plan de auditoría de la Agenda y luego flu-3** (Carlos, 27-nov):
+  `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6, y después **flu-3 · Inventario**. **La otra cuenta no toca Agenda ni
+  Inventario** mientras tanto. El plan de auditoría del CRM completo por capas (`docs/plan-auditoria-crm-completo.md`) queda
+  para el final de la migración.
   - **Ya decidido:**
     - **ag-4:** camino **A**. Ventas crea la cita sola al facturar un estudio a un paciente, con PACS, evaluación e
       insumos, como el POS. El POS también debe crear el estudio en PACS y la evaluación (hoy no lo hace).
@@ -417,7 +419,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **Ojo al tocar Ventas:** la nota de crédito y el ANECF ya están en `main` (#183). Las facturas tienen `acreditado`: el
     saldo es `total − acreditado − pagado`. Una nota total de una factura de cita reabre la cita
     (`ventas/notaCita.ts`).
-- **Cuenta `claude/dreamy-johnson-dxx31y`:** flu-2 terminada (#182 y #183). Sigue con **flu-3 · Inventario**
+- **Cuenta `claude/dreamy-johnson-dxx31y`:** flu-2 terminada (#182 y #183). **flu-3 pasó a la cuenta `relaxed-keller`** (Carlos,
+  27-nov), después de la Agenda. Lo que sigue es la referencia de flu-3:
   (`docs/plan-auditoria-flujos.md` §5, agente `auditor-flujos`, invariante I7):
   - consumo por cita, por POS y por salida, y su devolución (ya incluye la devolución por nota de crédito);
   - lotes FEFO;
