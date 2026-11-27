@@ -43,6 +43,7 @@ export interface DetalleCita {
     pagado_por_nombre: string | null; asiento_numero: string | null; hc_id: number | null; paciente_codigo: string | null;
   };
   logs: { tipo: string; canal: string; fecha_envio: string; estado?: string | null; error?: string | null }[];
+  /** ag-3: factura, NCF, notas de crédito, sala o equipo, quién agendó y lo clínico. */ extras?: ExtrasCita;
   historial: { accion: string; estado_anterior: string | null; estado_nuevo: string | null; comentario: string | null; fecha: string; usuario: string | null }[];
 }
 export interface MedicoAgenda { id: number; nombre: string; apellido: string; sexo: string | null; especialidad: string | null; titulo: string; horario: { dia: number; inicio: string; fin: string }[] }
@@ -86,3 +87,14 @@ export interface ResumenAgenda {
 
 /** ag-1c parte 2: una sala o un equipo que usan los estudios (el ítem dice cuál). */
 export interface RecursoAgenda { id: number; nombre: string; tipo: 'sala' | 'equipo'; notas: string; activo: boolean; items: number }
+
+/** ag-3 · lo que el panel de la cita trae de otros módulos (cada parte es null si no hay permiso para verla). */
+export interface ExtrasCita {
+  documentos: { id: number; tipo: 'factura' | 'nota_credito'; numero: string; ncf: string; estado: string; total: number }[] | null;
+  recursos: { estudio: string; recurso: string }[];
+  agendo: string | null;
+  pacs: { id: number; numero: string; estudio: string; estado: string }[] | null;
+  evaluacion: { id: number; codigo: string; estado: string } | null;
+  insumos: { documentos: string[]; faltantes: string[] } | null;
+  alergias: string[] | null;
+}

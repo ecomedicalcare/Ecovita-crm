@@ -1,3 +1,4 @@
+import { Clinico, Documentos, LineaTiempo, frase } from './DetalleExtras';
 import { Link } from 'react-router-dom';
 import { Origen } from './Origen';
 import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
@@ -69,9 +70,12 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             ])}>Cambiar estado</Boton>
           </div>
         )}
+        <LineaTiempo c={c} />
         <dl className="ag-det__kv">
           <dt><Icono n="calendar" /> Fecha</dt><dd>{diaLargo(c.fecha)} · {c.hora ? h12(c.hora) : 'Sin hora'} <small>· {c.duracion} min{c.duracion_manual ? ' (ajustada)' : ''}</small></dd>
           {c.medico_nombre && <><dt><Icono n="stethoscope" /> Médico</dt><dd>{c.medico_nombre}</dd></>}
+          {!!d?.extras?.recursos.length && <><dt><Icono n="monitor" /> Sala o equipo</dt><dd>{[...new Set(d.extras.recursos.map((r) => r.recurso))].join(', ')}</dd></>}
+          {d?.extras?.agendo && <><dt><Icono n="user-round" /> Agendó</dt><dd>{d.extras.agendo}</dd></>}
           {c.hora_llegada && <><dt><Icono n="log-in" /> Llegada</dt><dd>{h12(c.hora_llegada.slice(11, 16))}{c.hora_inicio_atencion ? ` · atención ${h12(c.hora_inicio_atencion.slice(11, 16))}` : ` · esperando ${hace(c.hora_llegada).replace('hace ', '')}`}</dd></>}
         </dl>
         <section className="ag-det__sec">
@@ -90,6 +94,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             </p>
           )}
           {pe && <Cobro c={c} op={op} accion={accion} />}
+          <Documentos x={d?.extras} />
           {d?.cita.pagado_por_nombre && <p className="ck-hint">Cobró {d.cita.pagado_por_nombre}{c.pagado_at ? ` · ${fechaHora(c.pagado_at)}` : ''}{d.cita.asiento_numero ? ` · asiento ${d.cita.asiento_numero}` : ''}</p>}
         </section>
         <section className="ag-det__sec">
@@ -120,11 +125,12 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             ? op.perm.pacientes && <Link className="hc-a" to={`/pacientes/${c.paciente_id}`}><Icono n="user-round" /> Ficha del paciente{d?.cita.paciente_codigo ? ` · ${d.cita.paciente_codigo}` : ''}</Link>
             : <p className="ck-hint"><Icono n="user-x" /> Sin ficha de paciente vinculada.</p>}
         </section>
+        <Clinico x={d?.extras} />
         {(c.notas || c.mensaje_contacto) && <section className="ag-det__sec"><h5><Icono n="sticky-note" /> Notas</h5>{c.notas && <p className="hc-pre">{c.notas}</p>}{c.mensaje_contacto && <p className="hc-pre ck-muted">{c.mensaje_contacto}</p>}</section>}
         {c.imagen_receta && <section className="ag-det__sec"><h5><Icono n="image" /> Receta adjunta</h5><a href={urlCrm(c.imagen_receta) ?? '#'} target="_blank" rel="noopener"><img className="ag-det__img" src={urlCrm(c.imagen_receta) ?? ''} alt="Receta adjunta" /></a></section>}
         {!!d?.historial.length && (
           <section className="ag-det__sec"><h5><Icono n="history" /> Historial</h5>
-            <ul className="ag-det__hist">{d.historial.map((h, i) => <li key={i}><b>{h.accion.replace(/_/g, ' ')}</b>{h.estado_nuevo ? ` → ${h.estado_nuevo.replace('_', '-')}` : ''}<small>{fechaHora(h.fecha)}{h.usuario ? ` · ${h.usuario}` : ''}</small></li>)}</ul>
+            <ul className="ag-det__hist">{d.historial.map((h, i) => <li key={i}><b>{frase(h.accion, h.estado_nuevo)}</b><small>{fechaHora(h.fecha)}{h.usuario ? ` · ${h.usuario}` : ''}</small></li>)}</ul>
           </section>
         )}
         {!!d?.logs.length && (

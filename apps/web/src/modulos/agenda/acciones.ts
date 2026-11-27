@@ -24,7 +24,7 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
     if (a === 'recibo') return void verRecibo(c.id);
     if (a === 'ticket') return imprimirTicket(await ticket(c.id));
     if (a === 'anular_cobro') {
-      const x = await confirmar({ title: '¿Anular el cobro?', icon: 'warning', input: 'text', inputPlaceholder: 'Motivo (obligatorio)', confirmButtonText: 'Anular cobro',
+      const x = await confirmar({ title: `¿Anular el cobro de ${c.nombre.split(/\s+/).slice(0, 2).join(' ')}?`, icon: 'warning', input: 'text', inputPlaceholder: 'Motivo (obligatorio)', confirmButtonText: 'Anular cobro',
         confirmButtonColor: '#dc2626', html: `<b>${esc(c.nombre)}</b> · ${dinero(c.monto_pagado ?? c.costo_final)}<br><small>El asiento se cancela y el dinero sale de la caja o el banco.</small>`,
         inputValidator: (v: string) => (String(v ?? '').trim().length < 4 ? 'Escribe el motivo (mínimo 4 caracteres).' : undefined) });
       if (!x.isConfirmed) return;

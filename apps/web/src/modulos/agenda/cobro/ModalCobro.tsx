@@ -7,7 +7,7 @@ import { useConsulta } from '@/lib/consulta';
 import { CLAVE_METODOS, enviar, metodosPago, recibo, type RespCobro } from '../api';
 import { imprimirRecibo } from '../imprimir';
 import { preguntarDuplicado } from './duplicado';
-import { dinero } from '../util';
+import { diaCorto, dinero, h12 } from '../util';
 import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
 
@@ -16,6 +16,9 @@ import '@/kit/estilos/modulos/historia.css';
  * pago y la cuenta donde entra el dinero (Efectivo → caja, Transferencia/Tarjeta → banco). Al cobrar se crea el asiento;
  * si falta configuración contable, el cobro queda y se dice exactamente qué falta. Protegido contra doble envío.
  */
+/** ag-3: «Ana Ficticia Seguro» → «Ana F.» para el título del modal. */
+const corto = (n: string) => { const [a = '', b = ''] = n.trim().split(/\s+/); return b ? `${a} ${b[0]}.` : a; };
+
 export interface PedidoCobro { cita: CitaAgenda; modo: 'cobrar' | 'corregir'; completar?: boolean }
 interface Props { pedido: PedidoCobro | null; onCerrar: () => void }
 const hoyRd = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
@@ -79,7 +82,8 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
 
   return (
     <Modal abierto={!!pedido} onCerrar={onCerrar} tamano="sm" icono={corregir ? 'receipt-text' : 'banknote'} acento="var(--ck-ok, #16a34a)"
-      titulo={corregir ? 'Corregir cobro' : pedido?.completar ? 'Cobrar y completar' : 'Cobrar cita'} subtitulo={c?.nombre}
+      titulo={`${corregir ? 'Corregir el cobro' : pedido?.completar ? 'Cobrar y completar la cita' : 'Cobrar la cita'}${c ? ` de ${corto(c.nombre)}` : ''}`}
+      subtitulo={c ? `${diaCorto(c.fecha)}${c.hora ? `, ${h12(c.hora)}` : ''}${c.cobertura > 0 ? ` · paga el paciente ${dinero(c.costo_final)} (${c.ars_nombre ?? 'ARS'} cubre ${dinero(c.cobertura)})` : ''}` : undefined}
       onSubmit={(e) => { e.preventDefault(); void guardar(); }}
       pie={<div className="ck-modal__foot-r">
         <Boton onClick={onCerrar}>Cancelar</Boton>
