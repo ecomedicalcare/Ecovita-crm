@@ -12,6 +12,9 @@ import type { FormCita, Poner } from './estado';
  * primer hueco ofrece dos opciones más (otra del mismo día y la de otro día).
  */
 type Opcion = { fecha: string; hora: string };
+/** ag-1c: las salas o equipos de los estudios elegidos (los pone el ítem), como «1,4». */
+export const recursosDe = (f: FormCita, op: OpcionesAgenda) =>
+  [...new Set(f.estudios.map((e) => op.estudios.find((o) => o.id === e.item_id)?.recurso_id).filter((x): x is number => !!x))].sort().join(',');
 
 function motivo(f: FormCita, slots: Slot[] | null, msg: string): { tono: 'ok' | 'warn'; txt: string } | null {
   if (!f.fecha || !slots) return null;
@@ -26,8 +29,7 @@ function motivo(f: FormCita, slots: Slot[] | null, msg: string): { tono: 'ok' | 
 export function Horario({ f, poner, op, dur, excluir }: { f: FormCita; poner: Poner; op: OpcionesAgenda; dur: number; excluir: number }) {
   const [slots, setSlots] = useState<Slot[] | null>(null), [msg, setMsg] = useState(''), [buscando, setBuscando] = useState(false);
   const [otras, setOtras] = useState<Opcion[]>([]);
-  // ag-1c: las salas o equipos de los estudios elegidos (los pone el ítem)
-  const recs = [...new Set(f.estudios.map((e) => op.estudios.find((o) => o.id === e.item_id)?.recurso_id).filter((x): x is number => !!x))].sort().join(',');
+  const recs = recursosDe(f, op);
   useEffect(() => {
     if (!f.fecha) return setSlots(null);
     let vivo = true;

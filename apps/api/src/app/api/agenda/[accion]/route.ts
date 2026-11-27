@@ -8,6 +8,7 @@ import { disponibilidad, huecos, primerHueco } from '@/modulos/agenda/disponibil
 import { pacientesCita } from '@/modulos/agenda/pacientes';
 import { estadoEspera, guardarEspera, listaEspera } from '@/modulos/agenda/espera';
 import { eliminarCita, guardarCita, moverCita, restaurarCita } from '@/modulos/agenda/guardar';
+import { accionSerie, previaSerie } from '@/modulos/agenda/serie';
 import { anularCobro, cobrar, corregirCobro, metodosPago } from '@/modulos/agenda/cobros';
 import { recibo, ticket } from '@/modulos/agenda/impresos';
 import { cierre, cierreImpreso } from '@/modulos/agenda/cierre';
@@ -78,6 +79,7 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     llamar: () => volverALlamar(q, i, p),
     guardar: () => guardarCita(q, i, p),
     mover: () => moverCita(q, i, p),
+    serie_previa: () => previaSerie(q, i), serie_accion: () => accionSerie(q, i, p), // ag-1d: citas repetidas
     eliminar: () => eliminarCita(q, i, p),
     restaurar: () => restaurarCita(q, i, p),
     espera_guardar: () => guardarEspera(q, i, p),

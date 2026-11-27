@@ -423,9 +423,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **fin-9a hecha y fusionada** (#197, migración **069**, `docs/plan-seguros-ars.md` §5).
   - **ag-1b hecha y fusionada** (#198): la ficha del paciente nace **al cobrar** (Carlos); aviso de duplicados, lector de
     cédula, verificador, sexo «Otro», edad y nacionalidad en el modal.
-  - **ag-1c parte 1 hecha** (rama `modulo/ag-1c`, migración **070**): ausencias del médico, motivo junto a la hora y 3
-    opciones del primer hueco. Falta que Carlos vea las capturas; luego la parte 2 (salas y equipos).
-  - **Sigue:** ag-1c parte 2 → ag-1d (y fin-9b … fin-9d cuando Carlos diga).
+  - **ag-1c hecha y fusionada** (#202, migraciones **070** y **071**): ausencias del médico, motivo junto a la hora, 3
+    opciones del primer hueco, salas y equipos (en el ítem) con choque por equipo.
+  - **ag-1d hecha** (rama `modulo/ag-1d`, migración **072**): citas repetidas; mover o cancelar «esta y las siguientes».
+  - **Sigue:** cerrar ag-1 (PR de ag-1d) → ag-3 / ag-5 / ag-6 del plan de la Agenda, o fin-9b … fin-9d cuando Carlos diga. (y fin-9b … fin-9d cuando Carlos diga).
 
   La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después

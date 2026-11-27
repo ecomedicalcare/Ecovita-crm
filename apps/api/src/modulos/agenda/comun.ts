@@ -91,6 +91,7 @@ export function citaDe(c: Record<string, unknown>, est: EstudioCita[], d: { dura
     medico_id: n(c.medico_id), medico_nombre: nombreMedico({ nombre: c.m_nombre, apellido: c.m_apellido, sexo: c.m_sexo }), paciente_id: n(c.paciente_id),
     metodo_pago_nombre: (c.metodo_pago_nombre as string) || null, cuenta_destino_nombre: (c.cuenta_destino_nombre as string) || null, asiento_id: n(c.asiento_id),
     ars_id: n(c.ars_id), ars_nombre: (c.ars_nombre as string) || null, ars_afiliado: (c.ars_afiliado as string) || null, ars_autorizacion: (c.ars_autorizacion as string) || null,
+    serie_id: n(c.serie_id), serie_n: n(c.serie_n), // ag-1d
     cobertura: Number(c.cobertura ?? 0),
     metodo_pago_id: n(c.metodo_pago_id), cuenta_destino_tipo: c.cuenta_destino_tipo === 'caja' || c.cuenta_destino_tipo === 'banco' ? c.cuenta_destino_tipo : null,
     caja_destino_id: n(c.caja_destino_id), banco_destino_id: n(c.banco_destino_id),

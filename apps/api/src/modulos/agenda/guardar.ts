@@ -6,6 +6,7 @@ import { autorInv, consumirCita, devolverCita } from '../inventario/consumo';
 import { candadoDia, conflicto, revisarHorario } from './disponibilidad';
 import { recordarSeguro } from '../seguros/ars';
 import { sincronizarReclamo } from '../seguros/reclamos';
+import { crearSerie, reglaDe } from './serie';
 
 /**
  * Crear y editar citas (apiCrearCita · apiEditarCita): paciente (vinculado o por documento), varios estudios con su
@@ -71,6 +72,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
 
   // ag-1a / A5: agendar en un horario ocupado, fuera de horario o en feriado (sobrecupo) pide su permiso
   if (i.forzar) exigir(puede(q, 'puede_agendar_sobrecupo'), 'No tienes permiso para agendar un sobrecupo (pide «Agendar sobrecupo»).');
+  const regla = id ? null : reglaDe(i.repetir); // ag-1d: citas repetidas (se valida antes de guardar)
   const uuid = !id && /^[0-9a-f-]{36}$/i.test(String(i.uuid ?? '')) ? String(i.uuid) : null;
   const r = await tx(async (c) => {
     await candadoDia(c, inicio); // ag-1a / A1: dos citas del mismo día se guardan de una en una
@@ -148,8 +150,9 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
   await log(q, id ? 'editar_cita' : 'crear_cita', `Cita #${x.id} ${id ? 'editada' : 'creada'} para ${nombre} · ${inicio}`, p, x.id);
   // Confirmación al paciente (solo al crear y si se pidió): correo / WhatsApp marcados en el formulario, SMS según Configuración
   const av = id ? { hechos: [], fallos: [] } : await avisarCreacion(x.id, { email: i.enviar_email === true, whatsapp: i.enviar_whatsapp === true });
-  return { ok: true as const, id: x.id, paciente_id: x.pid, auto_vinculado: x.auto,
-    msg: id ? 'Cita actualizada.' : `Cita creada para ${nombre}${x.auto ? ' · vinculada a su ficha de paciente' : ''}.${av.hechos.length ? ` Confirmación enviada por ${av.hechos.join(', ')}.` : ''}${av.fallos.length ? ` No se pudo avisar por ${av.fallos.join(', ')}.` : ''}` };
+  const serie = regla ? await crearSerie(q, x.id, regla, p) : null;
+  return { ok: true as const, id: x.id, paciente_id: x.pid, auto_vinculado: x.auto, serie,
+    msg: id ? 'Cita actualizada.' : `Cita creada para ${nombre}${x.auto ? ' · vinculada a su ficha de paciente' : ''}.${av.hechos.length ? ` Confirmación enviada por ${av.hechos.join(', ')}.` : ''}${av.fallos.length ? ` No se pudo avisar por ${av.fallos.join(', ')}.` : ''}${serie ? ` Se repite ${serie.creadas} ${serie.creadas === 1 ? 'vez' : 'veces'} más${serie.omitidas.length ? ` (${serie.omitidas.length === 1 ? '1 fecha no se agendó' : `${serie.omitidas.length} fechas no se agendaron`}: ocupada o fuera de horario)` : ''}.` : ''}` };
 }
 
 /** Mover (reagendar) una cita, opcionalmente a otro médico (Por médico): sus estudios sin médico propio lo siguen. */

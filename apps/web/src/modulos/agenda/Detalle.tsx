@@ -16,7 +16,7 @@ import '@/kit/estilos/modulos/historia.css';
  * Acciones: llegada / atención / deshacer / volver a llamar, confirmar, completar, no se presentó y cancelar.
  */
 export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confirmada' | 'completada' | 'no_show' | 'cancelada' | 'pendiente' | 'editar' | 'papelera'
-  | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket';
+  | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket' | 'serie_mover' | 'serie_cancelar';
 interface Props { base: CitaAgenda | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void }
 const wa = (t: string, n: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${n.split(' ')[0]}, le escribimos de la clínica sobre su cita.`)}`;
 
@@ -61,6 +61,9 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
               '-',
               c.estado !== 'no_show' && !c.pagado && { ico: 'ban', txt: 'No se presentó', fn: () => accion(c, 'no_show') },
               c.estado !== 'cancelada' && !c.pagado && { ico: 'circle-x', txt: 'Cancelar la cita', fn: () => accion(c, 'cancelada'), danger: true },
+              // ag-1d: la serie de citas repetidas
+              !!c.serie_id && activa && op.perm.editar && { ico: 'repeat', txt: 'Mover esta y las siguientes', fn: () => accion(c, 'serie_mover') },
+              !!c.serie_id && activa && !c.pagado && { ico: 'circle-x', txt: 'Cancelar esta y las siguientes', fn: () => accion(c, 'serie_cancelar'), danger: true },
               esHoy && !!c.hora_llegada && { ico: 'ticket', txt: 'Imprimir ticket de turno', fn: () => accion(c, 'ticket') },
               op.perm.eliminar && !c.pagado && { ico: 'trash-2', txt: 'Mandar a la papelera', fn: () => accion(c, 'papelera'), danger: true },
             ])}>Cambiar estado</Boton>
@@ -76,6 +79,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
           {c.estudios.length ? (
             <ul className="ag-det__est">{c.estudios.map((e, i) => <li key={i}><b>{e.estudio}</b>{e.medico_nombre && <small>{e.medico_nombre}</small>}<span>{dinero(e.costo)}</span></li>)}</ul>
           ) : <p>{c.estudio ?? '—'}</p>}
+          {!!c.serie_id && <p className="ck-hint"><Icono n="repeat" /> Cita {c.serie_n ?? ''} de una serie repetida</p>}
           {c.costo_final != null && (
             <p className="ag-det__total">
               {c.descuento_valor ? <small>Original {dinero(c.costo_original)} · descuento {c.descuento_tipo === 'porcentaje' ? `${c.descuento_valor}%` : dinero(c.descuento_valor)}{c.descuento_motivo ? ` (${c.descuento_motivo})` : ''}</small> : null}
