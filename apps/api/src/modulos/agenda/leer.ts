@@ -1,3 +1,4 @@
+import { extrasCita } from './detalleExtra';
 import type { AnioAgenda, DetalleCita, EventosAgenda, KpisAgenda, OpcionesAgenda } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { SQL_CITA, citaDe, duraciones, err, esFecha, estudiosDe, fechaSql, festivos, hoyRd, nombreMedico, puede, sumarDias, titulo, turnosDe, type Quien } from './comun';
@@ -59,7 +60,7 @@ export async function eventos(f: { vista: string; fecha: string; desde?: string 
   return { citas: filas.map((c) => citaDe(c, est.get(Number(c.id)) ?? [], d, tur, hoy)), festivos: fes, desde, hasta };
 }
 
-export async function cita(id: number): Promise<DetalleCita> {
+export async function cita(id: number, q?: Quien): Promise<DetalleCita> {
   const c = await uno<Record<string, unknown>>(`${SQL_CITA} WHERE c.id = :id AND ${V}`, { id });
   if (!c) throw err('Cita no encontrada.', 404, 'no_encontrado');
   const hoy = hoyRd();
@@ -79,6 +80,7 @@ export async function cita(id: number): Promise<DetalleCita> {
     cita: { ...base, direccion: (c.direccion as string) || null, fecha_nacimiento: fn, sexo: (c.sexo as string) || null, nacionalidad: (c.nacionalidad as string) || null, edad,
       pagado_por_nombre: (extra?.pagado_por as string) ?? null, asiento_numero: (extra?.asiento as string) ?? null, hc_id: extra?.hc_id ? Number(extra.hc_id) : null,
       paciente_codigo: (extra?.pcod as string) ?? null },
+    extras: q ? await extrasCita(q, id, Number(c.paciente_id) || null) : undefined, // ag-3
     logs, historial: hist.map((h) => ({ accion: String(h.accion ?? ''), estado_anterior: (h.estado_anterior as string) ?? null, estado_nuevo: (h.estado_nuevo as string) ?? null,
       comentario: (h.comentario as string) ?? null, fecha: String(h.fecha ?? ''), usuario: (h.usuario as string) ?? null })),
   };

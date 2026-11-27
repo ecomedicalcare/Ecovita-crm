@@ -40,7 +40,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     opciones: () => opciones(q),
     eventos: () => eventos({ vista: s.get('vista') ?? 'month', fecha: s.get('fecha') ?? '', desde: s.get('desde'), hasta: s.get('hasta'), estado: s.get('estado') ?? '',
       origen: s.get('origen') ?? '', medico: Number(s.get('medico')) || 0, buscar: (s.get('buscar') ?? '').trim().slice(0, 80) }),
-    cita: () => cita(Number(s.get('id')) || 0),
+    cita: () => cita(Number(s.get('id')) || 0, q),
     kpis: () => kpis(),
     anio: () => anio(Number(s.get('year')) || 0),
     papelera_hoy: () => papeleraHoy(q),

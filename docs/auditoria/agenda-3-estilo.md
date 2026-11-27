@@ -32,3 +32,14 @@ Ninguna pieza ensancha la página ni se corta en 375 px; todas usan `Modal`/`Pan
 3. **ag-3c · Títulos de los modales:** E1 y el mismo patrón en Corregir y Anular cobro.
 
 Capturas de hoy: panel, Cobrar y Lista de espera en escritorio y celular (enviadas a Carlos).
+
+## Decisión de Carlos (27-nov) y lo hecho
+Carlos aprobó las tres partes. Hecho (sin migración):
+- **Panel · dinero y cita:** factura con su NCF y enlace a Ventas, y sus notas de crédito (también cuando la nota total le
+  quitó la cita a la factura); sala o equipo; quién agendó; línea de tiempo del estado (Agendada → Confirmada → Llegó →
+  En atención → Completada); el historial en frases («Agendó», «Cobró y completó», «Nota de crédito: volvió a pendiente»).
+- **Panel · clínico:** PACS con su estado y enlace, evaluación médica, insumos descontados o faltantes y alergias (estas
+  solo con permiso de historia clínica). Cada parte sale solo con su permiso (`agenda/detalleExtra.ts`): recepción sin
+  «Ver facturas» ni PACS no los ve.
+- **Títulos de los modales:** «Cobrar la cita de Ana F.» con la fecha y la hora, y lo que paga el paciente si la ARS cubre;
+  igual en Corregir y Anular el cobro.
