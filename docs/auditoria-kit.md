@@ -47,7 +47,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | plantillas | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
 | pos | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | reporte-salud | — | ✓ | ⚠ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 90% |
-| reportes | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | 100% |
+| reportes | ✓ | ✓ | ✓ | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | 100% |
 | seguros | ✓ | ✓ | ✓ | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | tareas | ⚠ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 80% |
 | tesoreria | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
@@ -420,16 +420,16 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### reportes — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 6 del kit · 2 <button> propios
-- — **Listas**
+- ✓ **Botones**: 16 del kit · 3 <button> propios
+- ✓ **Listas**: 5 listas del kit
 - — **Paginación**
-- ✓ **Modales**: 3 usos
+- ✓ **Modales**: 4 usos
 - — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 10 usos del acento · 22 colores fijos en TSX
+- ✓ **Colores**: 12 usos del acento · 22 colores fijos en TSX
 - — **Responsive**: usa solo el kit
-- ✓ **Estados**: 7
-- ✓ **Íconos**: 8 Icono · 0 <svg> propios
+- ✓ **Estados**: 12
+- ✓ **Íconos**: 17 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 
 ### seguros — 100%

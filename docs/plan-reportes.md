@@ -67,7 +67,7 @@ y el gráfico si sirve. Se exporta en CSV, Excel, PDF o impreso, y **cada export
 | Fase | Qué se entrega |
 |---|---|
 | **rep-1** ✅ (27-nov, ficha `docs/modulos/reportes.md`) | Pantalla `/reportes` con filtros comunes, grupos, exportaciones con bitácora y favoritos. **Migración completa de los reportes clínicos del PHP** (Citas, Pacientes, Médicos, Estudios, Indicadores; Excel y PDF; ficha de paridad `docs/modulos/reportes.md`) |
-| **rep-2** | **Comerciales:** ventas, compras, por cliente, por proveedor, productos y servicios con ganancia, antigüedad de cuentas por cobrar y por pagar |
+| **rep-2** ✅ (27-nov) | **Comerciales:** ventas, compras, por cliente, por proveedor, productos y servicios con ganancia, antigüedad de cuentas por cobrar y por pagar |
 | **rep-3** | **Inventario:** conciliación (almacén contra contabilidad al corte), más los de Inventario abiertos desde aquí (lotes por vencer, valorizado, rotación, consumo por estudio) |
 | **rep-4** | **Producción médica y Caja:** producción y margen por estudio; cierres, diferencias, cobros por método |
 | **rep-5** | **Contables y fiscales:** los de Contabilidad y Fiscal en la misma pantalla (sin duplicarlos); comparación de períodos |
