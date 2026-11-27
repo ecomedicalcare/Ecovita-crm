@@ -139,3 +139,14 @@ Modelo de datos propuesto por `auditor-flujos` (a revisar en cada ronda): `finan
 - Probado por la API: médico 1 y médico 2 con el mismo sonógrafo a las 10:00 → choque; un estudio sin equipo a esa hora →
   entra; los horarios libres con `recursos=1` marcan las 10:00 ocupadas.
 - **Queda:** la reserva web no mira los equipos (solo médico y horario).
+
+## ag-1d · hecha (27-nov, migración 072)
+- **Repetir esta cita** (solo al crear): cada N días o semanas, N veces (con esta) o hasta una fecha; máximo 52 y un año.
+  «Ver fechas» muestra cuáles están libres y cuáles chocan (médico, sala o equipo) o caen fuera de horario, feriado o ausencia.
+- Cada repetición es **su propia cita** (una cita = una factura): `agenda.cita_series` solo las une (`serie_id`, `serie_n`).
+  Se crean con el candado del día; las ocupadas no se crean y el aviso dice cuántas.
+- **Detalle:** «Cita N de una serie repetida»; en «Más»: «Mover esta y las siguientes» (los mismos días de diferencia y la
+  hora nueva; las que chocan no se mueven y se dicen) y «Cancelar esta y las siguientes» (solo pendientes o confirmadas,
+  sin cobrar ni factura).
+- Probado por la API: serie de 4 semanas con una fecha ocupada → 1 + 2 creadas y 1 omitida; mover a un martes (el médico
+  no atiende) → ninguna se mueve; mover a otra hora del mismo lunes → 2 movidas; cancelar → 2 canceladas.

@@ -38,3 +38,14 @@
 .ag-form__lector { margin-left: auto; }
 .ag-doc--aviso { color: #b45309; }
 .ag-otras { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .55rem; }
+/* ag-1d · repetir la cita */
+.ag-rep { display: flex; flex-wrap: wrap; gap: .6rem .9rem; align-items: end; margin-top: .7rem; }
+.ag-rep .ck-field { flex: 0 1 auto; min-width: 0; } .ag-rep__cada .ck-input { width: 6rem; }
+.ag-rep__ver { display: flex; align-items: end; }
+.ag-rep__fechas { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
+.ag-rep__f { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .6rem; border-radius: 999px; font-size: .76rem; font-weight: 600;
+  color: #047857; background: color-mix(in srgb, #059669 10%, transparent); overflow-wrap: anywhere; }
+.ag-rep__f.is-mal { color: #b45309; background: color-mix(in srgb, #d97706 12%, transparent); }
+.ag-rep__f .crm-ico { width: 13px; height: 13px; flex: none; }
+[data-theme="dark"] .ag-rep__f { color: #6ee7b7; } [data-theme="dark"] .ag-rep__f.is-mal { color: #fcd34d; }
+[data-theme="dark"] .ag-doc--ok { color: #6ee7b7; } [data-theme="dark"] .ag-doc--aviso { color: #fcd34d; }
