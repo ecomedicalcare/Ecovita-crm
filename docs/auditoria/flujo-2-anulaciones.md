@@ -194,3 +194,16 @@ Fuentes:
 [Guía básica para ser emisor electrónico (DGII)](https://dgii.gov.do/publicacionesOficiales/bibliotecaVirtual/contribuyentes/facturacion/Documents/Facturaci%C3%B3n%20Electr%C3%B3nica/Guia-Basica-para-ser-Emisor-Electronico.pdf) ·
 [Nota de crédito electrónica (Siempre al Día)](https://siemprealdia.co/republica-dominicana/impuestos/nota-de-credito-electronica-ante-la-dgii/) ·
 [Contingencia en facturación electrónica (Siempre al Día)](https://siemprealdia.co/republica-dominicana/impuestos/contingencia-en-facturacion-electronica/)
+
+### Decisión de Carlos sobre el punto 4 (27-nov) · hecha
+La nota de crédito **total** de una factura de cita significa que el estudio no se hizo:
+- la cita vuelve a **pendiente** sin cobro;
+- su estudio en PACS se **cancela** (si ya estaba realizado, se avisa y no se toca);
+- los insumos vuelven al inventario;
+- la factura acreditada deja de ser «la factura de la cita»: el enlace pasa a la nota, y si el paciente vuelve se cobra y
+  factura de nuevo;
+- el asiento viejo de la cita queda, compensado por el de la nota, con la referencia «· nota NC-…» (sin duplicado en C10);
+- el modal lo avisa antes de emitir (`ventas/notaCita.ts`).
+
+Probado: cita → nota total → pendiente, PACS cancelado, stock de vuelta → nuevo cobro y factura sin choque. Los puntos 1 a 3
+siguen esperando a Carlos.

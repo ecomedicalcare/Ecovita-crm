@@ -68,7 +68,7 @@ export async function leerDoc(id: number): Promise<DocVenta> {
       coalesce(d.cliente_correo, '') AS cliente_correo, coalesce(d.cliente_telefono, '') AS cliente_telefono, d.ncf_tipo_id::int AS ncf_tipo_id,
       coalesce((SELECT upper(t.codigo) FROM finanzas.ncf_tipos t WHERE t.id = d.ncf_tipo_id), '') AS ncf_tipo, coalesce(d.notas, '') AS notas, d.emitida_en::text AS emitida_en,
       coalesce(d.motivo_anulacion, '') AS motivo_anulacion, coalesce((SELECT o.numero FROM ventas.documentos o WHERE o.id = d.documento_origen_id), '') AS documento_origen,
-      d.acreditado::float AS acreditado, d.documento_origen_id::int AS documento_origen_id, d.codigo_modificacion::int AS codigo_modificacion,
+      d.acreditado::float AS acreditado, d.documento_origen_id::int AS documento_origen_id, d.codigo_modificacion::int AS codigo_modificacion, d.cita_id::int AS cita_id,
       coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = coalesce(d.emitida_por, d.creado_por)), '') AS por, coalesce(d.token, '') AS token
     FROM ventas.documentos d WHERE d.id = :id AND d.deleted_at IS NULL`, { id });
   if (!d) throw err('Ese documento ya no existe.', 404, 'no_encontrado');

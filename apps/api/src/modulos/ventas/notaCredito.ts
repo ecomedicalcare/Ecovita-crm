@@ -10,6 +10,8 @@ import { recalcular } from './cobros';
 import { err, exigir, s, siguienteNumero, type Quien } from './comun';
 import { asentarNota } from './contabNota';
 import { devolverInsumosNota } from './notaInventario';
+import { reabrirCitaDeNota } from './notaCita';
+import { autorInv, devolverCita } from '../inventario/consumo';
 
 /**
  * Nota de crédito (flu-2 / H3, decisiones de Carlos 27-nov): parcial o total, por líneas (cantidades o un monto) de la factura (la suma de
@@ -120,14 +122,19 @@ export async function emitirNotaCredito(q: Quien, i: Record<string, unknown>, p:
         { fid, n: recibo, m: -devuelve, met: metodo, ref: numero, caja, u: q.uid, nid }, t);
     }
     await recalcular(t, fid);
+    // Carlos (27-nov): nota TOTAL de una factura de cita = el estudio no se hizo: la cita vuelve a pendiente y su PACS se cancela
+    const citaNota = todo && f.cita_id ? await reabrirCitaDeNota(t, f.cita_id, q.uid, numero, { factura: fid, nota: nid }) : null;
     const ecf = e34 ? await prepararEcf(t, nid, q.uid).catch((e: Error) => { throw err(`No se pudo firmar el e-CF de la nota: ${e.message}`, 409, 'ecf'); }) : null;
-    return { nid, numero, ncf: ncf.ncf, factura: f.numero, monto, devuelve, recibo, ecf, as: await asentarNota(t, nid, q.uid), cita: f.cita_id, devolver: elegidas.some((x) => x.devolver) };
+    return { nid, numero, ncf: ncf.ncf, factura: f.numero, monto, devuelve, recibo, ecf, as: await asentarNota(t, nid, q.uid), cita: f.cita_id, devolver: elegidas.some((x) => x.devolver), citaNota };
   });
   if (r.ecf) enviarPronto(r.nid);
-  const inv = r.devolver ? await devolverInsumosNota(q.uid, r.nid, r.cita, p) : [];
+  // Con la cita reabierta vuelven todos sus insumos (lo que quede); si no, solo los de las líneas marcadas
+  const inv = r.citaNota && r.cita ? await devolverCita(r.cita, await autorInv(q.uid), p) : r.devolver ? await devolverInsumosNota(q.uid, r.nid, r.cita, p) : [];
+  const cita = r.citaNota ? ` La cita volvió a pendiente${r.citaNota.cancelados.length ? ` y se canceló su estudio en PACS (${r.citaNota.cancelados.join(', ')})` : ''}.`
+    + `${r.citaNota.hechos.length ? ` Ojo: ${r.citaNota.hechos.join(', ')} ya estaba realizado en PACS y no se canceló.` : ''}` : '';
   const as = r.as.numero ? ` Asiento ${r.as.numero}.` : r.as.aviso ? ` ${r.as.aviso}` : '';
   await registrarLog(q.uid, 'nota_credito', 'ventas', `Emitió la nota de crédito ${r.numero} (NCF ${r.ncf}) a la factura ${r.factura} por ${r.monto.toFixed(2)}${r.devuelve > 0
     ? ` · devolvió ${r.devuelve.toFixed(2)} (${metodo}, ${r.recibo})` : ''}${as}: ${motivo}`, p, { referencia: r.nid });
   return { id: r.nid, numero: r.numero, ncf: r.ncf, mensaje: `Nota de crédito ${r.numero} emitida con el NCF ${r.ncf}.${r.devuelve > 0 ? ` Devuelve ${r.devuelve.toFixed(2)} al cliente (${r.recibo}).` : ' Rebajó el saldo de la factura.'}`
-    + `${r.ecf ? ' e-CF firmado; se está enviando a la DGII.' : ''}${inv.length ? ` Insumos de vuelta en el inventario: ${inv.join(', ')}.` : ''}${as}` };
+    + `${r.ecf ? ' e-CF firmado; se está enviando a la DGII.' : ''}${cita}${inv.length ? ` Insumos de vuelta en el inventario: ${inv.join(', ')}.` : ''}${as}` };
 }

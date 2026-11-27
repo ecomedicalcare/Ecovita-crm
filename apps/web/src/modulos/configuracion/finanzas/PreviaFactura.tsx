@@ -36,7 +36,7 @@ function ejemplo(tipo: 'factura' | 'cotizacion'): DocVenta {
   return { id: 0, tipo, estado: 'emitida', numero: cot ? `COT-${y}-000045` : `FAC-${y}-000123`, ncf: cot ? '' : 'B0100000123', cliente_nombre: 'Empresa Ejemplo, S.R.L.', cliente_rnc: '1-01-12345-6',
     fecha: hoy, vence: hoy, total: totales.total, pagado: 0, saldo: totales.total, moneda: 'DOP', items: lineas.length, contacto_id: null, paciente_id: null, cliente_correo: 'cuentas@ejemplo.do',
     cliente_telefono: '809-555-0100', ncf_tipo_id: null, ncf_tipo: cot ? '' : 'Crédito fiscal', notas: 'Pago por transferencia a la cuenta de la clínica.', lineas, totales, cobros: [], envios: [],
-    token: '0'.repeat(32), emitida_en: null, por: '', motivo_anulacion: '', documento_origen: '', acreditado: 0, notas_credito: [], acreditables: [], documento_origen_id: null, codigo_modificacion: null };
+    token: '0'.repeat(32), emitida_en: null, por: '', motivo_anulacion: '', documento_origen: '', acreditado: 0, notas_credito: [], acreditables: [], documento_origen_id: null, codigo_modificacion: null, cita_id: null };
 }
 
 /** Ticket de ejemplo como e-CF (E31) con su código de seguridad y QR, para ver la representación impresa completa. */

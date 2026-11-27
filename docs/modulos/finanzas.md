@@ -617,6 +617,8 @@ inventario»** (marcada en productos, desmarcada en servicios).
   - «Devolver al inventario»: vuelven los insumos de ese estudio de la cita, al mismo lote y costo y nunca más de lo que
     salió (si después se reabre la cita, vuelve solo lo que queda);
   - la nota no se anula, y una factura con notas ya no se anula; la devolución no se anula aparte.
+  - **nota total de una factura de cita** (Carlos, 27-nov): la cita vuelve a pendiente, su PACS se cancela y vuelven los
+    insumos; si el paciente vuelve, se cobra y factura de nuevo.
 - **Dónde se ve:** vista «Notas de crédito» en Ventas; en la factura, sus notas, «Acreditado» y las devoluciones; en la
   nota, la factura y el NCF que modifica; PDF y ticket «Nota de crédito»; estado de cuenta del contacto; sello
   «ACREDITADA».

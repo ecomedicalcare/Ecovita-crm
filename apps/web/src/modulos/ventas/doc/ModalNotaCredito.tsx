@@ -66,6 +66,8 @@ export function ModalNotaCredito({ d, onCerrar }: { d: DocVenta; onCerrar: (ok: 
           <Alternar etiqueta="Cómo se devuelve" valor={metodo} onCambiar={(v) => setMetodo(v as MetodoCobro)} className="vt-metodos"
             opciones={METODOS_COBRO.filter(([v]) => v !== 'seguro').map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} />
           {metodo === 'efectivo' && <span className="ck-hint">Sale de tu turno de caja abierto.</span>}</div>}
+        {d.cita_id && total > 0 && total >= redondear2(d.total - d.acreditado) - 0.005 && <p className="ck-hint vt-nc__cita">Es la nota total de una cita: la cita vuelve
+          a <b>pendiente</b> sin cobro, se cancela su estudio en PACS y vuelven sus insumos al inventario.</p>}
         {total > 0 && devuelve === 0 && <p className="ck-hint">No se devuelve dinero: la nota rebaja el saldo pendiente de la factura.</p>}
         <label className="ck-field"><span className="ck-lbl">Motivo</span><input className="ck-input" maxLength={200} value={motivo} placeholder="Por ejemplo: el estudio no se realizó"
           onChange={(e) => setMotivo(e.target.value)} /></label>
