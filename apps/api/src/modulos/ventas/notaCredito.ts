@@ -13,6 +13,7 @@ import { devolverInsumosNota } from './notaInventario';
 import { reabrirCitaDeNota } from './notaCita';
 import { autorInv, devolverCita } from '../inventario/consumo';
 
+import { efectivoACaja } from './cajaFisica';
 /**
  * Nota de crédito (flu-2 / H3, decisiones de Carlos 27-nov): parcial o total, por líneas (cantidades o un monto) de la factura (la suma de
  * las notas nunca pasa de lo facturado). En UNA transacción: toma su NCF (B04, o E34 si la facturación electrónica está activa
@@ -118,8 +119,9 @@ export async function emitirNotaCredito(q: Quien, i: Record<string, unknown>, p:
     let recibo = '';
     if (devuelve > 0) {
       recibo = await siguienteNumero(t, 'recibo');
-      await ej(`INSERT INTO ventas.cobros (documento_id, numero, monto, metodo, referencia, caja_sesion_id, creado_por, nota_credito_id) VALUES (:fid, :n, :m, :met, :ref, :caja, :u, :nid)`,
-        { fid, n: recibo, m: -devuelve, met: metodo, ref: numero, caja, u: q.uid, nid }, t);
+      const dv = (await uno<{ id: number }>(`INSERT INTO ventas.cobros (documento_id, numero, monto, metodo, referencia, caja_sesion_id, creado_por, nota_credito_id) VALUES (:fid, :n, :m, :met, :ref, :caja, :u, :nid)
+        RETURNING id::int AS id`, { fid, n: recibo, m: -devuelve, met: metodo, ref: numero, caja, u: q.uid, nid }, t))!.id;
+      await efectivoACaja(t, dv, q.uid); // ag-2c: la devolución en efectivo sale de la caja física del turno
     }
     await recalcular(t, fid);
     // Carlos (27-nov): nota TOTAL de una factura de cita = el estudio no se hizo: la cita vuelve a pendiente y su PACS se cancela

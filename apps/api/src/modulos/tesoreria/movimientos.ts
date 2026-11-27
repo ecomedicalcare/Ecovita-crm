@@ -4,7 +4,7 @@ import { ej, num, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { asientoMovimiento, diarioMov, validarFecha } from './asiento';
-import { T, VIVO, dinero, err, exigir, r2, s, tipoDe, type Quien } from './comun';
+import { T, TURNO_CAJA, VIVO, dinero, err, exigir, r2, s, tipoDe, type Quien } from './comun';
 import { leerCuenta } from './cuentas';
 import { nuevoAsiento, siguienteNumero } from '../agenda/contab';
 
@@ -41,7 +41,7 @@ export async function mover(c: Parameters<typeof uno>[2], t: 'banco' | 'caja', i
   const delta = signoMov(t, tipo) * monto;
   if (t === 'caja' && delta < 0 && p.saldo + delta < -0.004) throw err(`La caja «${p.nombre}» tiene ${dinero(p.saldo)}: no alcanza para ${dinero(monto)}.`);
   const mov = t === 'caja'
-    ? await uno<{ id: number }>(`INSERT INTO contabilidad.caja_chica_movimientos (caja_chica_id, tipo, concepto_id, monto, fecha, descripcion, creado_por, creado_en, origen) VALUES (:id, :tipo, :con, :monto, :fecha, :desc, :u, now(), :origen) RETURNING id::int AS id`,
+    ? await uno<{ id: number }>(`INSERT INTO contabilidad.caja_chica_movimientos (caja_chica_id, tipo, concepto_id, monto, fecha, descripcion, creado_por, creado_en, origen, caja_sesion_id) VALUES (:id, :tipo, :con, :monto, :fecha, :desc, :u, now(), :origen, ${TURNO_CAJA}) RETURNING id::int AS id`,
       { id, tipo, con: extra.concepto ?? null, monto, fecha, desc, u: uid, origen: extra.origen ?? 'manual' }, c)
     : await uno<{ id: number }>(`INSERT INTO contabilidad.banco_movimientos (banco_id, tipo, fecha, monto, descripcion, referencia, conciliado, creado_por, creado_en, origen) VALUES (:id, :tipo, :fecha, :monto, :desc, :ref, false, :u, now(), :origen) RETURNING id::int AS id`,
       { id, tipo, fecha, monto, desc, ref: extra.ref || null, u: uid, origen: extra.origen ?? 'manual' }, c);

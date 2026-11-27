@@ -165,7 +165,7 @@ Falta hacer en el servidor (solo Carlos):
 - Al publicar un cambio grande del POS, subir `CACHE` en `sw-pos.js` (`ecognia-pos-vN`) para que los equipos borren la copia vieja.
 
 ## Flujo del dinero (flu-1, 26-nov-2026)
-- Aplicar las migraciones **054 a 065** (la 064 enciende «caja obligatoria» si no estaba configurada; con ella, cobrar en la Agenda pide un turno abierto) (`/migracion` o `psql`). Las 055 y 058 no crean su índice único si en la copia ya
+- Aplicar las migraciones **054 a 066** (la 064 enciende «caja obligatoria» si no estaba configurada; con ella, cobrar en la Agenda pide un turno abierto) (`/migracion` o `psql`). Después de la 066, el efectivo de cada turno con caja física entra al saldo de esa caja: el contador revisa que cada caja chica tenga su cuenta contable (Tesorería) y que su saldo inicial incluya el fondo. Las 055 y 058 no crean su índice único si en la copia ya
   hubiera duplicados (citas con dos facturas vigentes, o una factura o cobro con dos asientos): revisar el aviso
   (`RAISE WARNING`), cancelar el sobrante y volver a correrlas.
 - Después de la copia, correr `tools/cuadre.sql`: todas sus consultas deben dar 0 filas.

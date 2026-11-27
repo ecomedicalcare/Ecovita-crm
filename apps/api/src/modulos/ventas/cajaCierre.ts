@@ -1,6 +1,6 @@
-import { DENOMINACIONES, redondear2 as r2 } from '@ecovita/shared';
+import { DENOMINACIONES, esperadoCaja, redondear2 as r2 } from '@ecovita/shared';
 import { ej, tx, uno } from '@/lib/pg';
-import { cfgNum } from '../acceso/config';
+import { cfgBool, cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { totalesDe } from './caja';
@@ -36,20 +36,31 @@ export async function cerrarCaja(q: Quien, i: Record<string, unknown>, p: Petici
     recibe = { id: u.id, nombre: u.nombre };
   }
   const r = await tx(async (t) => {
-    const c = await uno<{ id: number; numero: string; fondo: number; usuario_id: number }>(`SELECT id::int AS id, numero, fondo::float AS fondo, usuario_id::int AS usuario_id
+    const c = await uno<{ id: number; numero: string; fondo: number; usuario_id: number; reconteos: number }>(`SELECT id::int AS id, numero, fondo::float AS fondo, usuario_id::int AS usuario_id, reconteos
       FROM ventas.caja_sesiones WHERE ${id ? `id = :id AND estado IN ('abierta', 'revision')` : `usuario_id = :u AND estado = 'abierta'`} FOR UPDATE`, { id, u: q.uid }, t);
     if (!c) throw err(id ? 'Ese turno no existe o ya no está abierto.' : 'No tienes un turno de caja abierto.');
     if (c.usuario_id !== q.uid) exigir(q, SUP, 'Solo un supervisor de caja cierra el turno de otra persona.');
     if (recibe && recibe.id === c.usuario_id) throw err('Quien recibe el dinero no puede ser el mismo cajero.', 400, 'recibe');
-    const tot = await totalesDe(c.id, t), esperado = r2(c.fondo + tot.efectivo), dif = r2(contado - esperado), tol = await cfgNum('caja_diferencia_tolerada', 100, 0, 1e6);
-    if (Math.abs(dif) > tol && notas.length < 5) throw err(`La diferencia (${dif.toFixed(2)}) pasa de lo tolerado (${tol.toFixed(2)}): explica en las notas qué pasó.`, 400, 'diferencia');
+    const tot = await totalesDe(c.id, t), esperado = esperadoCaja(c.fondo, tot), dif = r2(contado - esperado), tol = await cfgNum('caja_diferencia_tolerada', 100, 0, 1e6);
+    // ag-2c §4.7: en el cierre ciego, si el primer conteo no cuadra, se guarda y se pide un reconteo (sin decir cuánto falta)
+    const ciego = c.usuario_id === q.uid && !puede(q, SUP) && (await cfgBool('caja_cierre_ciego', false));
+    if (ciego && Math.abs(dif) > tol && !c.reconteos) {
+      await ej(`UPDATE ventas.caja_sesiones SET primer_contado = :con, reconteos = 1 WHERE id = :id`, { con: contado, id: c.id }, t);
+      return { reconteo: true as const, numero: c.numero, contado };
+    }
+    if (Math.abs(dif) > tol && notas.length < 5)
+      throw err(ciego ? 'Sigue sin cuadrar: explica en las notas qué pasó. El turno quedará por aprobar.' : `La diferencia (${dif.toFixed(2)}) pasa de lo tolerado (${tol.toFixed(2)}): explica en las notas qué pasó.`, 400, 'diferencia');
     const estado = Math.abs(dif) > tol ? 'por_aprobar' : 'cerrada';
     await ej(`UPDATE ventas.caja_sesiones SET estado = :estado, cerrada_en = now(), cerrada_por = :u, esperado_efectivo = :esp, contado_efectivo = :con, diferencia = :dif,
         totales = :tot::jsonb, conteo = :conteo::jsonb, notas_cierre = :notas, aprobada_por = NULL, aprobada_en = NULL, motivo_aprobacion = NULL,
-        recibido_por = :rec, recibido_en = CASE WHEN :rec::bigint IS NULL THEN NULL ELSE now() END WHERE id = :id`,
+        recibido_por = :rec, recibido_en = CASE WHEN :rec::bigint IS NULL THEN NULL ELSE now() END, primer_contado = coalesce(primer_contado, :con) WHERE id = :id`,
     { estado, rec: recibe?.id ?? null, u: q.uid, esp: esperado, con: contado, dif, tot: JSON.stringify(tot), conteo: conteo ? JSON.stringify(conteo) : null, notas: notas || null, id: c.id }, t);
-    return { numero: c.numero, total: tot.total, dif, estado, ajeno: c.usuario_id !== q.uid, recibe: recibe?.nombre ?? '' };
+    return { reconteo: false as const, numero: c.numero, total: tot.total, dif, estado, ajeno: c.usuario_id !== q.uid, recibe: recibe?.nombre ?? '' };
   });
+  if (r.reconteo) {
+    await registrarLog(q.uid, 'caja_reconteo', 'ventas', `Primer conteo de ${r.numero} (${r.contado.toFixed(2)}) no cuadra: se pidió reconteo (cierre ciego)`, p);
+    return { mensaje: 'El conteo no cuadra con lo esperado. Vuelve a contar el efectivo con calma y ciérralo otra vez.', estado: 'abierta', reconteo: true };
+  }
   await registrarLog(q.uid, 'caja_cierre', 'ventas', `Cerró ${r.ajeno ? 'el turno ajeno' : 'la caja'} ${r.numero}: cobrado ${r.total.toFixed(2)}, diferencia en efectivo ${r.dif.toFixed(2)}${r.estado === 'por_aprobar' ? ' · por aprobar' : ''}${r.recibe ? ` · recibió ${r.recibe}` : ''}`, p);
   const dif = r.dif === 0 ? 'Cuadró exacto.' : `Diferencia: RD$ ${r.dif.toFixed(2)} (${r.dif > 0 ? 'sobrante' : 'faltante'}).`;
   return { mensaje: `Caja ${r.numero} cerrada. Cobrado: RD$ ${r.total.toLocaleString('es-DO', { minimumFractionDigits: 2 })}. ${dif}${r.estado === 'por_aprobar' ? ' Pasa la tolerancia: queda por aprobar por un supervisor.' : ''}`, estado: r.estado };

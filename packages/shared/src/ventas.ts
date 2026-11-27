@@ -106,7 +106,13 @@ export interface ValidacionVenta {
 export const DENOMINACIONES = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1] as const;
 export interface TotalesCaja { efectivo: number; tarjeta: number; transferencia: number; cheque: number; seguro: number; otro: number; total: number; cobros: number;
   /** flu-1 / H8: cobros de turnos ya cerrados anulados en este turno (devoluciones); ya están restados de cada método. */
-  devoluciones?: number }
+  devoluciones?: number;
+  /** ag-2c §4.6: lo que entró (reposición) y salió (gastos, depósitos) de la caja física durante el turno. */
+  entradas?: number; salidas?: number }
+/** ag-2c §4.6: lo que debe haber en la caja = fondo + efectivo cobrado + entradas − salidas de la caja física. */
+export const esperadoCaja = (fondo: number, t: TotalesCaja) => redondear2(fondo + t.efectivo + (t.entradas ?? 0) - (t.salidas ?? 0));
+/** Movimiento de la caja física durante el turno (Tesorería › Caja chica): gasto, depósito, reposición… */
+export interface MovCaja { id: number; fecha: string; tipo: string; monto: number; salida: boolean; descripcion: string }
 export interface SesionCaja {
   id: number; numero: string; estado: 'abierta' | 'por_aprobar' | 'revision' | 'cerrada'; usuario: string; abierta_en: string; fondo: number; notas_apertura: string;
   cerrada_en: string | null; esperado_efectivo: number | null; contado_efectivo: number | null; diferencia: number | null; totales: TotalesCaja | null;
@@ -117,8 +123,9 @@ export interface SesionCaja {
 }
 export interface CobroCaja { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; documento_id: number; documento: string; cliente: string; anulado: boolean; devolucion?: boolean }
 export interface EstadoCaja {
-  mia: (SesionCaja & { vivo: TotalesCaja; esperado: number; cobros: CobroCaja[] }) | null;
-  ajustes: { obligatoria: boolean; fondo_sugerido: number; tolerada: number; conteo: boolean };
+  /** ag-2c §4.7: con el cierre ciego, el cajero no recibe lo esperado ni los montos (`ciego`: true, `esperado`: null). */
+  mia: (SesionCaja & { vivo: TotalesCaja; esperado: number | null; cobros: CobroCaja[]; movs?: MovCaja[]; ciego?: boolean }) | null;
+  ajustes: { obligatoria: boolean; fondo_sugerido: number; tolerada: number; conteo: boolean; ciego?: boolean };
   historial: SesionCaja[]; abiertas: { id: number; numero: string; usuario: string; abierta_en: string; de_ayer: boolean; fondo: number }[]; puede_reabrir: boolean;
   /** ag-2: turnos que esperan al supervisor (por aprobar) o en revisión. */ pendientes?: SesionCaja[]; uid?: number; aprueba_propio?: boolean; cajas?: { id: number; nombre: string }[];
 }

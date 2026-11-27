@@ -19,4 +19,6 @@ export const VIVO = `b.deleted_at IS NULL AND coalesce(b.estatus, 'activo') <> '
 export const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 export const dinero = (n: number) => `RD$ ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** Movimiento que creó el sistema (cobro de cita, pago o reversión de gasto): no se contabiliza a mano (ctbMovEsAuto del CRM). */
-export const AUTO = (m: string) => `(${m}.origen = 'auto' OR coalesce(${m}.descripcion, '') ~ '^(Ingreso por cita #|Reversión cita #|Pago de gasto #|Reversión gasto #)')`;
+export const AUTO = (m: string) => `(${m}.origen IN ('auto', 'cobro') OR coalesce(${m}.descripcion, '') ~ '^(Ingreso por cita #|Reversión cita #|Pago de gasto #|Reversión gasto #)')`;
+/** ag-2c §4.6: el gasto, depósito o reposición de una caja con turno abierto queda en ese turno (cuenta en lo esperado). */
+export const TURNO_CAJA = `(SELECT s.id FROM ventas.caja_sesiones s WHERE s.caja_chica_id = :id AND s.estado = 'abierta' LIMIT 1)`;

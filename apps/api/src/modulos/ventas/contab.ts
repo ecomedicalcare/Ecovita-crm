@@ -5,6 +5,7 @@ import { nuevoAsiento, periodoDe, revertirAsiento, siguienteNumero } from '../ag
 import { r2 } from '../tesoreria/comun';
 import { asentarNota } from './contabNota';
 
+import { cuentaCajaDelCobro } from './cajaFisica';
 /**
  * Asientos de Ventas (fin-8c). Emitir la factura: Debe Clientes por cobrar · Haber ingresos (la «Cuenta de venta» de cada
  * ítem o la general) + ITBIS por pagar; con cuenta de descuentos, el ingreso va bruto y el descuento al Debe. Cobrar: Debe
@@ -61,7 +62,9 @@ export async function asentarCobro(c: Cliente, cobroId: number, uid: number): Pr
       d.asiento_id AS doc_asiento, coalesce(d.numero, '') AS factura, d.cliente_nombre, coalesce(nullif(d.tasa_cambio, 0), 1)::float AS tasa
     FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.id = :cobroId AND c.anulado_en IS NULL FOR UPDATE OF c`, { cobroId }, c);
   if (!x || x.asiento_id || !x.doc_asiento || Number(x.monto) <= 0) return {}; // la devolución de una nota de crédito va en el asiento de la nota
-  const [clave, nombre] = METODO_CFG[x.metodo as MetodoCobro] ?? METODO_CFG.otro, [dia, cxc, cta] = [await diario(c), await k('vta_cuenta_cxc_id'), await k(clave)];
+  const [clave, nombre] = METODO_CFG[x.metodo as MetodoCobro] ?? METODO_CFG.otro;
+  // ag-2c: el efectivo de un turno con caja física va a la cuenta contable de esa caja (decisión 1 de Carlos)
+  const [dia, cxc, cta] = [await diario(c), await k('vta_cuenta_cxc_id'), (x.metodo === 'efectivo' ? await cuentaCajaDelCobro(c, cobroId) : null) ?? (await k(clave))];
   if (!dia || !cxc || !cta) return { aviso: `Cobro sin asiento: falta la cuenta de cobros por ${nombre} en ${AJ}.` };
   const per = await periodoDe(String(x.f), c);
   if (per.cerrado) return { aviso: `Cobro sin asiento: el período ${per.nombre} está cerrado.` };

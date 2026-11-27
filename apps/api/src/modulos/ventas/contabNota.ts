@@ -3,6 +3,7 @@ import { ej, sel, uno, type Cliente } from '@/lib/pg';
 import { nuevoAsiento, periodoDe, siguienteNumero } from '../agenda/contab';
 import { r2 } from '../tesoreria/comun';
 import { AJ, diario, k, METODO_CFG } from './contab';
+import { cuentaCajaDelCobro } from './cajaFisica';
 
 /**
  * Asiento de una nota de crédito (flu-2 / H3). Es el contrario de la factura, por lo acreditado:
@@ -34,7 +35,8 @@ export async function asentarNota(c: Cliente, id: number, uid: number): Promise<
   if (iva > 0 && !ivaCta) return { aviso: `Sin asiento: falta la cuenta de ${d.mas30 ? 'ITBIS de notas de crédito a más de 30 días' : 'ITBIS por pagar'} en ${AJ}.` };
   const salidas: { cuenta: number; debe: number; haber: number }[] = [];
   for (const x of dev) {
-    const [clave, nombre] = METODO_CFG[x.metodo] ?? METODO_CFG.otro, cta = await k(clave);
+    // ag-2c: la devolución en efectivo de un turno con caja física sale de la cuenta de esa caja
+    const [clave, nombre] = METODO_CFG[x.metodo] ?? METODO_CFG.otro, cta = (x.metodo === 'efectivo' ? await cuentaCajaDelCobro(c, x.id) : null) ?? (await k(clave));
     if (!cta) return { aviso: `Sin asiento: falta la cuenta de cobros por ${nombre} en ${AJ}.` };
     salidas.push({ cuenta: cta, debe: 0, haber: $(x.monto) });
   }

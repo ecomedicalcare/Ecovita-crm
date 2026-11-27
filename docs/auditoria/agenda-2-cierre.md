@@ -33,7 +33,7 @@
 ## Hallazgos
 | # | Sev. | Hallazgo | Arreglo | Visible | Estado |
 |---|---|---|---|---|---|
-| H1 | Alta | Lo cobrado en la Agenda sin factura no entra a ningún turno: el cajón tiene un sobrante falso (C65) | §4.1: `agenda.cita_pagos` con `caja_sesion_id`, sumado en `totalesDe` | sí | pendiente |
+| H1 | Alta | Lo cobrado en la Agenda sin factura no entra a ningún turno: el cajón tiene un sobrante falso (C65) | §4.1: `agenda.cita_pagos` con `caja_sesion_id`, sumado en `totalesDe` | sí | **arreglado** (065, ag-2b) |
 | H2 | Alta | Tres totales distintos para el mismo día (Agenda, Ventas y `resumen.ts`) | §4.4: una sola fuente (C63) | sí | pendiente |
 | H3 | Media | Anular cambia días pasados del reporte de la Agenda; el día de la devolución no la muestra | Contar por movimiento | sí | pendiente |
 | H4 | Media | Con el filtro de médico, cada médico recibe la cita entera | Prorrateo por estudio o línea | sí | pendiente |
@@ -127,8 +127,33 @@ fuera de la tolerancia.
 - **Cuadre:** C17 suma los cobros de la Agenda; C08 y C28 no cuentan la cita que se volvió a cobrar en la Agenda después de
   anular su factura.
 - Probado por la API y en pantalla (375 y 1280 px, claro y oscuro).
-- **Siguiente (ag-2c):**
-  - §4.6: gastos y depósitos del turno;
-  - §4.4: reporte de producción por médico (mismo total que Ventas);
-  - §4.7: cierre ciego para el cajero;
-  - H7 moneda, H14 métodos y `descuento_por`.
+
+## ag-2c hecho (27-nov-2026)
+- **Migración 066:**
+  - `caja_chica_movimientos.caja_sesion_id`;
+  - `caja_sesiones.primer_contado` y `reconteos`.
+- **Decisión 1 · el efectivo entra a la caja física:**
+  - el cobro en efectivo de Ventas y del POS deja un `ingreso` (origen `cobro`) en la caja del turno y sube su saldo;
+  - anularlo o devolverlo con una nota de crédito deja un `gasto` en la caja del turno donde se devuelve;
+  - el asiento del cobro y el de la devolución van a la cuenta contable de esa caja si la tiene (si no, a la cuenta
+    general de cobros en efectivo);
+  - antes, solo la Agenda llevaba el efectivo a la caja.
+- **§4.6 gastos y depósitos:**
+  - lo que entra o sale de la caja física en Tesorería mientras el turno está abierto queda en el turno: gastos,
+    reposiciones y transferencias a un banco;
+  - lo esperado es fondo + efectivo + entradas − salidas (`esperadoCaja`, una sola fórmula para la API y la pantalla);
+  - se ven en «Gastos y depósitos de la caja», en el modal de cierre y en el ticket.
+- **§4.7 cierre ciego** (Configuraciones › Finanzas › Caja, apagado por defecto):
+  - el cajero sin «Supervisar caja» no recibe lo esperado ni los montos: ve el fondo y cuántos cobros lleva;
+  - si el primer conteo no cuadra, se guarda (`primer_contado`) y se pide un reconteo sin decir cuánto falta;
+  - el segundo conteo cierra; si sigue fuera de la tolerancia, pide notas y queda por aprobar.
+- **Pantalla:**
+  - la vista del turno pasa a `TurnoVivo.tsx`;
+  - las tarjetas de la Caja ya no cortan el monto en el celular: antes salía «RD$…», porque la regla de dos columnas de
+    Ventas pisaba la de una columna de la Caja.
+- **Cuadre:** C70 (efectivo de un turno que no entró a su caja) y C71 (esperado guardado distinto de la fórmula). C60 ya
+  no cuenta las citas canceladas.
+- Probado por la API y en pantalla (375 y 1280 px, claro y oscuro; cierre ciego con una cajera ficticia).
+- **Siguiente (ag-2d):**
+  - §4.4: reporte de producción por médico con el mismo total que Ventas (H2, H3, H4);
+  - H7 moneda, H14 métodos, H15 «PRELIMINAR», H9 impreso en carta y `descuento_por`.
