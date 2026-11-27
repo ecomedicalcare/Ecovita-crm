@@ -430,7 +430,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     insumos, alergias con permiso), línea de tiempo, historial en frases; títulos de los modales.
   - **ag-5 y ag-6 hechas y fusionadas** (#206): roles y bitácora sin hallazgos graves (R1–R3 para Carlos); Lista paginada
     y agrupar por día sin copias (2,000 citas ficticias). **Plan de la Agenda cerrado** (ag-1 … ag-6).
-  - **Sigue (lo elige Carlos):** fin-9b … fin-9d (Seguros), las propuestas R1–R3 de ag-5 o flu-3. Migraciones por la **072**. (y fin-9b … fin-9d cuando Carlos diga).
+  - **Seguros (ARS) hechos y fusionados:** fin-9b tarifario (#208, mig. 073), fin-9c lotes con su factura y NCF (#209,
+    mig. 074), fin-9d pago de la ARS y glosas con nota de crédito (#210, mig. 075). Ver `docs/plan-seguros-ars.md` §6–§8.
+  - **Sigue (lo elige Carlos):** antigüedad por ARS en Tesorería y envío del lote por correo (cierre de fin-9), tarifa por
+    plan, las propuestas R1–R3 de ag-5 o flu-3. Migraciones por la **075**. (y fin-9b … fin-9d cuando Carlos diga).
 
   La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
