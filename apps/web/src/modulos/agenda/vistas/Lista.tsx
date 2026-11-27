@@ -1,16 +1,18 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
 import { useVista } from '@/lib/consulta';
 import { ESTADOS_LISTA, FILTRO_LISTA_VACIO, filtrarLista, type FiltroLista } from './listaFiltro';
 import { ListaFiltros } from './ListaFiltros';
 import { imprimirLista } from './imprimirLista';
 import { Origen } from '../Origen';
-import { Boton, BotonIcono, Icono, Vacio, hace } from '@/kit';
+import { Boton, BotonIcono, Icono, Paginacion, Vacio, hace } from '@/kit';
 import { colorDe, diaLargo, dinero, estudiosTxt, h12, nombreEstado, porDia, vis } from '../util';
 import '@/kit/estilos/modulos/agenda.css';
 
 /** Lista: las citas del rango agrupadas por día, con su barra de filtros (estados, pago, método, origen, estudio, médico),
  *  «Limpiar», «Imprimir lista» y los totales de lo filtrado en el encabezado (alFiltrar). */
+const POR_PAGINA = 100;
+
 export function Lista({ citas: todas, hoy, abrir, desde, hasta, rango, alFiltrar, centro }: {
   citas: CitaAgenda[]; hoy: string; abrir: (c: CitaAgenda) => void; desde: string; hasta: string; rango: (d: string, h: string) => void;
   alFiltrar: (c: CitaAgenda[]) => void; centro: string;
@@ -18,7 +20,12 @@ export function Lista({ citas: todas, hoy, abrir, desde, hasta, rango, alFiltrar
   const [f, setF] = useVista<FiltroLista>('agenda:lista-filtro', FILTRO_LISTA_VACIO);
   const citas = useMemo(() => filtrarLista(todas, f), [todas, f]);
   useEffect(() => { alFiltrar(citas); }, [citas]); // eslint-disable-line react-hooks/exhaustive-deps
-  const por = [...porDia(citas)];
+  // ag-6: con muchas citas (2,000 en un mes) se pinta de 100 en 100 con la paginación del kit; imprimir y los totales usan todas
+  const [pag, setPag] = useState(1);
+  useEffect(() => setPag(1), [citas]);
+  const paginas = Math.max(1, Math.ceil(citas.length / POR_PAGINA)), p = Math.min(pag, paginas);
+  const porDiaTotal = useMemo(() => new Map([...porDia(citas)].map(([d, ls]) => [d, ls.length])), [citas]);
+  const por = [...porDia(citas.slice((p - 1) * POR_PAGINA, p * POR_PAGINA))];
   const fichas = [...f.estados.map((x) => ESTADOS_LISTA.find(([k]) => k === x)?.[1] ?? x), f.pago, f.metodo, f.origen, f.estudio].filter(Boolean) as string[];
   return (
     <div className="ag-lista">
@@ -26,7 +33,7 @@ export function Lista({ citas: todas, hoy, abrir, desde, hasta, rango, alFiltrar
         imprimir={() => imprimirLista(citas, `${diaLargo(desde)} — ${diaLargo(hasta)}`, fichas, centro)} />
       {!por.length ? <Vacio icono="search" titulo={todas.length ? 'Ninguna cita cumple los filtros' : 'No hay citas en estas fechas'} detalle={todas.length ? 'Quita algún filtro o pulsa «Limpiar».' : 'Cambia el rango o los filtros.'} /> : por.map(([d, ls]) => (
         <section key={d} className={`ag-lista__dia${d === hoy ? ' is-hoy' : ''}`}>
-          <h4>{diaLargo(d)} <small>{ls.length} cita{ls.length === 1 ? '' : 's'}{d === hoy ? ' · hoy' : ` · ${hace(d)}`}</small></h4>
+          <h4>{diaLargo(d)} <small>{porDiaTotal.get(d) ?? ls.length} cita{(porDiaTotal.get(d) ?? ls.length) === 1 ? '' : 's'}{d === hoy ? ' · hoy' : ` · ${hace(d)}`}</small></h4>
           <ul>
             {ls.map((c, i) => (
               <li key={c.id} style={{ ['--k' as string]: colorDe(c), ['--i' as string]: Math.min(i, 12) }}>
@@ -42,6 +49,8 @@ export function Lista({ citas: todas, hoy, abrir, desde, hasta, rango, alFiltrar
           </ul>
         </section>
       ))}
+      {paginas > 1 && <Paginacion pagina={p} paginas={paginas} total={citas.length} desde={(p - 1) * POR_PAGINA + 1} hasta={Math.min(p * POR_PAGINA, citas.length)}
+        onIr={(n) => { setPag(n); document.querySelector('.ag-lista')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }} />}
     </div>
   );
 }
