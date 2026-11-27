@@ -201,7 +201,7 @@ export function PaginaAgenda() {
         const [n, a] = separar(e.nombre);
         setEspera(false);
         setNueva({ fecha: hoy, medico: e.medico_id, esperaId: e.id, prefill: { paciente_id: e.paciente_id, nombre: n, apellido: a, telefono: e.telefono ?? '', email: e.email ?? '',
-          estudios: [{ item_id: op.estudios.find((x) => x.nombre === e.estudio)?.id ?? null, estudio: e.estudio ?? '', costo: '', medico_id: null, descuento_tipo: 'ninguno', descuento_valor: '' }] } });
+          estudios: [{ item_id: op.estudios.find((x) => x.nombre === e.estudio)?.id ?? null, estudio: e.estudio ?? '', costo: '', medico_id: null, descuento_tipo: 'ninguno', descuento_valor: '', cobertura: '' }] } });
       }} />}
       <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
       {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}

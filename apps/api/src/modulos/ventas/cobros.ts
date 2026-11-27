@@ -35,6 +35,8 @@ export async function cobrarVenta(q: Quien, i: Record<string, unknown>, p: Petic
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para cobrar.');
   const id = Number(i.id) || 0, monto = redondear2(Number(i.monto)), metodo = s(i.metodo);
   if (!METODOS_COBRO.some(([k]) => k === metodo)) throw err('Elige el método de pago.');
+  // fin-9a / A3: lo que cubre la ARS no entra a la caja: se registra en la cita (Seguro) y se le reclama a la ARS
+  if (metodo === 'seguro') throw err('Lo que cubre la ARS no se cobra en caja: regístralo en la cita (Seguro) y se le reclama a la ARS.', 409, 'metodo_seguro');
   if (!(monto > 0)) throw err('El monto debe ser mayor que cero.');
   const r = await tx(async (t) => {
     const d = await uno<{ estado: string; saldo: number; numero: string }>(`SELECT estado, (total - acreditado - pagado)::float AS saldo, coalesce(numero, '') AS numero FROM ventas.documentos

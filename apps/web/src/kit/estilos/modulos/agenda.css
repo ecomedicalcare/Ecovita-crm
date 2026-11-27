@@ -20,3 +20,9 @@
 .ag-cz__prod-t small { font-weight: 500; font-size: .75rem; color: var(--ck-muted); }
 .ag-cz__prod button:disabled { cursor: default; opacity: 1; }
 .ag-cz__prod .ag-cz__bancos b, .ag-cz__prod .ag-cz__leg b { white-space: nowrap; }
+/* fin-9a · Seguro (ARS) en el modal de la cita */
+.ag-seguro { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; }
+.ag-seguro li { display: flex; align-items: center; justify-content: space-between; gap: .5rem .9rem; flex-wrap: wrap; padding: .5rem 0; border-bottom: 1px solid var(--ck-line); min-width: 0; }
+.ag-seguro li > span { display: grid; min-width: 0; overflow-wrap: anywhere; } .ag-seguro li > span small { color: var(--ck-muted); font-size: .78rem; }
+.ag-seguro__v { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--ck-muted); } .ag-seguro__v .ck-input { width: 8rem; max-width: 100%; }
+.ag-seguro__tot { margin: .5rem 0 0; } .ag-seguro__tot b { color: var(--ck-txt, inherit); font-variant-numeric: tabular-nums; }

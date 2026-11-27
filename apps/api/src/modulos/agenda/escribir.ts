@@ -1,4 +1,5 @@
 import { ej, tx, uno, type Cliente } from '@/lib/pg';
+import { sincronizarReclamo } from '../seguros/reclamos';
 import type { Peticion } from '../acceso/registro';
 import { avisarEstado } from './avisos/disparos';
 import { err, exigir, hoyRd, log, pagada, puede, type Quien, facturaVigente } from './comun';
@@ -37,6 +38,7 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
       ? ', metodo_pago_id = NULL, cuenta_destino_tipo = NULL, banco_destino_id = NULL, caja_destino_id = NULL' : '';
     await ej(`UPDATE agenda.citas SET estado = :e, fecha_actualizacion = now()${limpiar} WHERE id = :id`, { e: estado, id }, c);
     await historial(c, id, q.uid, 'cambiar_estado', String(prev.estado), estado);
+    await sincronizarReclamo(c, id, q.uid); // fin-9a: completada con ARS → reclamo; si sale de completada, se anula
     return { prev, yaPagada };
   });
   await log(q, 'cambiar_estado_cita', `Cita #${id} → ${estado}`, p, id);

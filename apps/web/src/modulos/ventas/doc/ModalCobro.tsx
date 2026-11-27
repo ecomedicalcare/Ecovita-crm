@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { METODOS_COBRO, type MetodoCobro } from '@ecovita/shared';
+import { METODOS_CAJA, type MetodoCobro } from '@ecovita/shared';
 import { Alternar, Boton, Modal, toast } from '@/kit';
 import * as api from '../api';
 
@@ -24,7 +24,7 @@ export function ModalCobro({ id, saldo, moneda, onCerrar }: { id: number; saldo:
           <Boton variante="ghost" tamano="sm" onClick={() => setMonto((Math.round(saldo * 50) / 100).toFixed(2))}>La mitad</Boton></div>
         {m > saldo && <p className="ck-hint vt-mal">No puede pasar del saldo pendiente.</p>}
         <div className="ck-field"><span className="ck-lbl">Método</span><Alternar etiqueta="Método de pago" valor={metodo} onCambiar={(v) => setMetodo(v as MetodoCobro)}
-          opciones={METODOS_COBRO.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} className="vt-metodos" /></div>
+          opciones={METODOS_CAJA.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} className="vt-metodos" /></div>
         {metodo !== 'efectivo' && <label className="ck-field"><span className="ck-lbl">Referencia (opcional)</span><input className="ck-input" maxLength={80} value={ref}
           placeholder={metodo === 'tarjeta' ? 'Últimos 4 dígitos o número de aprobación' : metodo === 'cheque' ? 'Número del cheque' : 'Número de la transacción'} onChange={(e) => setRef(e.target.value)} /></label>}
       </div>

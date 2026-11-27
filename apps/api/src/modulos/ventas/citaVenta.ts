@@ -35,11 +35,13 @@ export async function citaDeVenta(t: Cliente, docId: number, uid: number, o: Opc
 
   if (o.elegida) {
     // H6: la cita elegida en el POS es del mismo paciente, de hoy, sin cobrar y sin otra factura vigente
-    const c = await uno<{ id: number; pid: number | null; hoy: boolean }>(`SELECT id::int AS id, paciente_id::int AS pid,
+    const c = await uno<{ id: number; pid: number | null; hoy: boolean; cob: number }>(`SELECT id::int AS id, paciente_id::int AS pid, cobertura::float AS cob,
         (fecha AT TIME ZONE 'America/Santo_Domingo')::date = (:en::timestamptz AT TIME ZONE 'America/Santo_Domingo')::date AS hoy
       FROM agenda.citas WHERE id = :c AND deleted_at IS NULL AND pagado_at IS NULL AND estado NOT IN ('cancelada', 'no_show') FOR UPDATE`, { c: o.elegida, en: d.en }, t);
     if (!c) throw err('La cita elegida ya no está disponible (cobrada, cancelada o borrada): elige otra o vende sin cita.', 409, 'cita_elegida');
     if (!c.hoy || (c.pid && d.pid && c.pid !== d.pid)) throw err('La cita elegida no es de hoy o es de otro paciente.', 409, 'cita_elegida');
+    // fin-9a: la cita tiene cobertura de ARS; el POS cobraría el precio completo y además se le reclamaría a la ARS (dos veces)
+    if (c.cob > 0) throw err('Esta cita tiene cobertura de ARS: cóbrala desde la Agenda, que cobra solo la parte del paciente.', 409, 'cita_ars');
     if (await uno(`SELECT 1 AS x FROM ventas.documentos WHERE cita_id = :c AND tipo = 'factura' AND estado <> 'anulada' AND deleted_at IS NULL`, { c: c.id }, t))
       throw err('La cita elegida ya tiene una factura.', 409, 'cita_elegida');
     await ej(`UPDATE agenda.citas SET estado = 'completada', medico_id = coalesce(:med, medico_id), venta_id = :doc, fecha_actualizacion = now() WHERE id = :c`,

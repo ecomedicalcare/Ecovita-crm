@@ -1,4 +1,5 @@
 import { textoInv } from '../inventario/consumo';
+import { sincronizarReclamo } from '../seguros/reclamos';
 import { realizarCita } from './realizar';
 import { resumenError } from '@/lib/http';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
@@ -23,7 +24,7 @@ export const puedeCorregir = (q: Quien) => q.claims.rol === 'superadmin' || q.cl
 /** Métodos de pago, cajas y bancos activos (metodos_pago). */
 export async function metodosPago() {
   const tipos = await sel<Record<string, unknown>>(`SELECT id, nombre, requiere_referencia, coalesce(restringe_cuenta, 'cualquiera') AS restringe FROM contabilidad.tipos_pago
-      WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado' ORDER BY nombre`);
+      WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado' AND nombre !~* '(seguro|\\mars\\M)' ORDER BY nombre`); // fin-9a / A3
   const cajas = await sel<Record<string, unknown>>(`SELECT id, nombre, saldo_actual FROM contabilidad.caja_chica WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado' ORDER BY nombre`);
   const bancos = await sel<Record<string, unknown>>(`SELECT id, nombre_banco, numero_cuenta FROM contabilidad.bancos WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado' ORDER BY nombre_banco`);
   return {
@@ -44,6 +45,8 @@ async function validarPago(i: In, c?: Cliente) {
   if (!metodo || !tipo || !cuenta) throw err('Elige el método de pago y la cuenta donde entra el dinero.');
   const tp = await uno<{ nombre: string; r: string }>(`SELECT nombre, coalesce(restringe_cuenta, 'cualquiera') AS r FROM contabilidad.tipos_pago WHERE id = :id AND deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado'`, { id: metodo }, c);
   if (!tp) throw err('Ese método de pago no existe.');
+  // fin-9a / A3: un tipo de pago de seguro no es dinero de la caja: la cobertura va en la cita (Seguro) y se le reclama a la ARS
+  if (/seguro|\bars\b/i.test(tp.nombre)) throw err('Lo que cubre la ARS no se cobra en caja: ponlo en la cita (Seguro) y se le reclama a la ARS.');
   if (tp.r !== 'cualquiera' && tp.r !== tipo) throw err(`«${tp.nombre}» solo puede entrar a ${tp.r === 'caja' ? 'una caja' : 'un banco'}.`);
   const tabla = tipo === 'caja' ? 'contabilidad.caja_chica' : 'contabilidad.bancos';
   if (!(await uno(`SELECT 1 FROM ${tabla} WHERE id = :id AND deleted_at IS NULL AND coalesce(estatus, 'activo') <> 'eliminado'`, { id: cuenta }, c)))
@@ -81,6 +84,7 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
     if (r) await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, 'cobrar', :e, :t, now())`,
       { c: id, u: q.uid, e: completar ? 'completada' : null, t: `Cobro · ${v.nombre}` }, c);
     if (r) await registrarPagoCita(c, id, q.uid, v); // ag-2b / H1: el cobro entra al turno de quien cobra
+    if (r && completar) await sincronizarReclamo(c, id, q.uid); // fin-9a
     return r;
   });
   if (!hecho) {

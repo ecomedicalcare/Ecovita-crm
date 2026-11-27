@@ -1,3 +1,4 @@
+import { sincronizarReclamo } from '../seguros/reclamos';
 import { ej, uno, type Cliente } from '@/lib/pg';
 import { revertirEstudiosCita } from './citaReverso';
 import { anularPagoCita } from '../agenda/pagosTurno';
@@ -30,5 +31,6 @@ export async function reabrirCitaDeNota(t: Cliente, citaId: number, uid: number,
     VALUES (:c, :u, 'nota_credito', :antes, :e, :t, now())`, { c: citaId, u: uid, antes: c.estado, e: nuevo, t: `Nota de crédito ${nota}: el estudio no se realizó (cobro devuelto)` }, t);
   // H8: PACS y la evaluación que no se hicieron se cancelan; lo ya hecho queda y se avisa
   const { cancelados, hechos } = await revertirEstudiosCita(t, citaId, uid, `Cancelado por la nota de crédito ${nota}`);
+  await sincronizarReclamo(t, citaId, uid); // fin-9a: la cita volvió a pendiente, su reclamo a la ARS se anula
   return { cancelados, hechos };
 }
