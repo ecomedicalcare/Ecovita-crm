@@ -52,12 +52,13 @@ export function Caja() {
         <div className="cfg-hub-grid">
           <Interruptor etiqueta="Obligatorio abrir caja para cobrar" checked={s.b<boolean>('caja_obligatoria')} onChange={(e) => s.poner('caja_obligatoria', e.target.checked)} />
           <Interruptor etiqueta="Arqueo billete por billete al cerrar" checked={s.b<boolean>('caja_conteo_billetes')} onChange={(e) => s.poner('caja_conteo_billetes', e.target.checked)} />
+          <Interruptor etiqueta="Cierre ciego: el cajero cuenta sin ver lo esperado" checked={s.b<boolean>('caja_cierre_ciego')} onChange={(e) => s.poner('caja_cierre_ciego', e.target.checked)} />
           {num('caja_fondo_sugerido', 'Fondo inicial sugerido', 'RD$', 10_000_000)}
           {num('caja_diferencia_tolerada', 'Diferencia tolerada al cerrar', 'RD$ (más que esto pide explicar)', 1_000_000)}
           <label className="ck-field"><span className="ck-lbl">Prefijo de los turnos</span><input className="ck-input" maxLength={6} value={s.b<string>('caja_prefijo')} onChange={(e) => s.poner('caja_prefijo', e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
             <small className="cfg-hint">Ej.: {s.b<string>('caja_prefijo') || 'CAJ'}-{new Date().getFullYear()}-00001</small></label>
         </div>
-        <p className="cfg-hint"><Icono n="info" /> Reabrir un turno cerrado lo puede hacer quien tiene «Anular facturas»; queda en la bitácora con el motivo.</p>
+        <p className="cfg-hint"><Icono n="info" /> Aprobar diferencias, cerrar el turno de otra persona y reabrir un turno lo hace quien tiene «Supervisar caja» (al principio, quien puede «Anular facturas»); queda en la bitácora. Con el cierre ciego, si el primer conteo no cuadra se pide un reconteo.</p>
       </Tarjeta>
       <Tarjeta id="cfgPosOffline" icono="cloud-off" tinte="violet" titulo="POS sin conexión" desc="Qué sale cuando el punto de venta cobra sin internet (pos-3)">
         <Alternar etiqueta="Modo sin conexión" valor={s.b<string>('pos_offline_modo')} onCambiar={(v) => s.poner('pos_offline_modo', v)}

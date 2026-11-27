@@ -1,4 +1,4 @@
-import { type CobroCaja, type EstadoCaja, type SesionCaja, type TotalesCaja, redondear2 } from '@ecovita/shared';
+import { type CobroCaja, type EstadoCaja, type MovCaja, type SesionCaja, type TotalesCaja, esperadoCaja, redondear2 } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { cfgBool, cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
@@ -37,8 +37,14 @@ async function totalesDe(id: number, t?: Parameters<typeof uno>[2]): Promise<Tot
   const agDv = await sel<{ metodo: string; m: number }>(`SELECT coalesce(p.metodo, 'otro') AS metodo, sum(p.monto)::float AS m FROM agenda.cita_pagos p
     WHERE p.anulado_caja_sesion_id = :id AND p.caja_sesion_id IS DISTINCT FROM :id AND p.deleted_at IS NULL GROUP BY 1`, { id }, t);
   for (const x of agDv) { const k = x.metodo as keyof TotalesCaja; (o as unknown as Record<string, number>)[k] = r2((o[k] ?? 0) - x.m); o.total = r2(o.total - x.m); o.devoluciones = r2((o.devoluciones ?? 0) + x.m); }
+  // ag-2c §4.6: gastos, depósitos y reposiciones de la caja física durante el turno (no son cobros: solo cambian lo esperado)
+  const cc = await uno<{ e: number; s: number }>(`SELECT coalesce(sum(monto) FILTER (WHERE ${SALIDA}), 0)::float AS s, coalesce(sum(monto) FILTER (WHERE NOT ${SALIDA}), 0)::float AS e
+    FROM contabilidad.caja_chica_movimientos WHERE caja_sesion_id = :id AND deleted_at IS NULL AND origen IS DISTINCT FROM 'cobro'`, { id }, t); // el cobro ya es efectivo
+  if (cc?.e) o.entradas = r2(cc.e);
+  if (cc?.s) o.salidas = r2(cc.s);
   return o;
 }
+const SALIDA = `tipo IN ('gasto', 'retiro', 'cargo')`;
 /** La cita no tiene una factura vigente cobrada en un turno de Ventas (ahí ya cuenta; D2). */
 const SIN_VENTA = `NOT EXISTS (SELECT 1 FROM ventas.documentos vd JOIN ventas.cobros vc ON vc.documento_id = vd.id AND vc.anulado_en IS NULL AND vc.caja_sesion_id IS NOT NULL
   WHERE vd.cita_id = p.cita_id AND vd.tipo = 'factura' AND vd.estado <> 'anulada' AND vd.deleted_at IS NULL)`;
@@ -50,7 +56,7 @@ export async function sesionAbierta(uid: number, t?: Parameters<typeof uno>[2]) 
 export const cajasFisicas = (t?: Parameters<typeof uno>[2]) => sel<{ id: number; nombre: string }>(`SELECT id::int AS id, nombre FROM contabilidad.caja_chica
   WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' ORDER BY nombre`, {}, t);
 const ajustes = async () => ({ obligatoria: await cfgBool('caja_obligatoria', true), fondo_sugerido: await cfgNum('caja_fondo_sugerido', 0, 0, 1e7),
-  tolerada: await cfgNum('caja_diferencia_tolerada', 100, 0, 1e6), conteo: await cfgBool('caja_conteo_billetes', true) });
+  tolerada: await cfgNum('caja_diferencia_tolerada', 100, 0, 1e6), conteo: await cfgBool('caja_conteo_billetes', true), ciego: await cfgBool('caja_cierre_ciego', false) });
 
 export async function estadoCaja(q: Quien): Promise<EstadoCaja> {
   exigir(q, 'puede_ver_facturas', 'No tienes permiso para ver la caja.');
@@ -66,7 +72,13 @@ export async function estadoCaja(q: Quien): Promise<EstadoCaja> {
         coalesce(ci.nombre, ''), p.anulado_en IS NOT NULL, p.caja_sesion_id IS DISTINCT FROM :id
       FROM agenda.cita_pagos p JOIN agenda.citas ci ON ci.id = p.cita_id WHERE (p.caja_sesion_id = :id OR p.anulado_caja_sesion_id = :id) AND p.deleted_at IS NULL AND ${SIN_VENTA}
       ORDER BY 3 DESC LIMIT 200`, { id });
-    mia = { ...s0, vivo, esperado: r2(s0.fondo + vivo.efectivo), cobros };
+    const movs = await sel<MovCaja>(`SELECT id::int AS id, coalesce(creado_en, fecha::timestamptz)::text AS fecha, tipo, monto::float AS monto, ${SALIDA} AS salida,
+      coalesce(descripcion, '') AS descripcion FROM contabilidad.caja_chica_movimientos WHERE caja_sesion_id = :id AND deleted_at IS NULL AND origen IS DISTINCT FROM 'cobro' ORDER BY id DESC LIMIT 100`, { id });
+    // ag-2c §4.7: con el cierre ciego el cajero (sin «Supervisar caja») no recibe lo esperado ni los montos
+    const ciego = !todo && (await cfgBool('caja_cierre_ciego', false));
+    mia = ciego
+      ? { ...s0, vivo: { efectivo: 0, tarjeta: 0, transferencia: 0, cheque: 0, seguro: 0, otro: 0, total: 0, cobros: vivo.cobros }, esperado: null, cobros: [], movs: [], ciego }
+      : { ...s0, vivo, esperado: esperadoCaja(s0.fondo, vivo), cobros, movs };
   }
   const historial = await sel<SesionCaja>(`SELECT ${SESION} FROM ventas.caja_sesiones c WHERE c.estado = 'cerrada' ${todo ? '' : 'AND c.usuario_id = :uid'} ORDER BY c.abierta_en DESC LIMIT 30`, { uid: q.uid });
   // ag-2: lo que espera al supervisor (diferencia por aprobar, turno en revisión) y los turnos de otros abiertos (H6: también los de ayer)

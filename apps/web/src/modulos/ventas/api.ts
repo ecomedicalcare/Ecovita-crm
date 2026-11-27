@@ -46,7 +46,7 @@ export const enviar = (f: Record<string, unknown>) => post<{ ok: true; mensaje: 
 export const claveCaja = '/api/ventas/caja';
 export const caja = () => api<EstadoCaja>(claveCaja, { cache: 'no-store' });
 export const abrirCaja = (fondo: number, notas: string, caja_chica_id: number | null = null) => post<{ mensaje: string }>('caja_abrir', { fondo, notas, caja_chica_id });
-export const cerrarCaja = (f: { id?: number; recibe_usuario?: string; recibe_clave?: string; contado?: number; conteo?: Record<string, number> | null; notas: string }) => post<{ mensaje: string; estado: string }>('caja_cerrar', f);
+export const cerrarCaja = (f: { id?: number; recibe_usuario?: string; recibe_clave?: string; contado?: number; conteo?: Record<string, number> | null; notas: string }) => post<{ mensaje: string; estado: string; reconteo?: boolean }>('caja_cerrar', f);
 /** ag-2 §4.8: el supervisor aprueba la diferencia o pide reconteo. */
 export const aprobarCaja = (id: number, accion: 'aprobar' | 'reconteo', motivo: string) => post<{ mensaje: string }>('caja_aprobar', { id, accion, motivo });
 export const reabrirCaja = (id: number, motivo: string) => post<{ mensaje: string }>('caja_reabrir', { id, motivo });

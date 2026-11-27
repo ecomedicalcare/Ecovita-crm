@@ -2,7 +2,7 @@ import { ej, uno, type Cliente } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
 import { fechaTxt, nuevoAsiento, periodoDe, revertirAsiento, siguienteNumero } from '../agenda/contab';
 import { hoyRd } from '../agenda/comun';
-import { T, dinero, err, r2 } from './comun';
+import { T, TURNO_CAJA, dinero, err, r2 } from './comun';
 
 /**
  * Contabilidad del gasto pagado (includes/contab-gastos.php del CRM, igual regla): pagado → descuenta la caja / el banco,
@@ -15,8 +15,8 @@ export const leerGasto = (c: Cliente, id: number, bloquear = false) => uno<G>(`S
 
 export async function mover(c: Cliente, tipo: 'caja' | 'banco', id: number, delta: number, fecha: string, desc: string, concepto: number | null, uid: number, asiento: number | null) {
   await ej(`UPDATE ${T[tipo].tabla} SET saldo_actual = coalesce(saldo_actual, 0) + :d WHERE id = :id`, { d: delta, id }, c);
-  if (tipo === 'caja') await ej(`INSERT INTO contabilidad.caja_chica_movimientos (caja_chica_id, tipo, concepto_id, monto, fecha, descripcion, creado_por, creado_en, origen, asiento_id)
-      VALUES (:id, :t, :con, :m, :f, :d, :u, now(), 'auto', :a)`, { id, t: delta < 0 ? 'gasto' : 'ingreso', con: concepto, m: Math.abs(delta), f: fecha, d: desc.slice(0, 250), u: uid, a: asiento }, c);
+  if (tipo === 'caja') await ej(`INSERT INTO contabilidad.caja_chica_movimientos (caja_chica_id, tipo, concepto_id, monto, fecha, descripcion, creado_por, creado_en, origen, asiento_id, caja_sesion_id)
+      VALUES (:id, :t, :con, :m, :f, :d, :u, now(), 'auto', :a, ${TURNO_CAJA})`, { id, t: delta < 0 ? 'gasto' : 'ingreso', con: concepto, m: Math.abs(delta), f: fecha, d: desc.slice(0, 250), u: uid, a: asiento }, c);
   else await ej(`INSERT INTO contabilidad.banco_movimientos (banco_id, tipo, fecha, monto, descripcion, referencia, conciliado, creado_por, creado_en, origen, asiento_id)
       VALUES (:id, :t, :f, :m, :d, :r, false, :u, now(), 'auto', :a)`, { id, t: delta < 0 ? 'retiro' : 'deposito', f: fecha, m: Math.abs(delta), d: desc.slice(0, 250), r: desc.slice(0, 120), u: uid, a: asiento }, c);
 }

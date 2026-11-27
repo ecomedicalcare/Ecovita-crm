@@ -10,6 +10,7 @@ import { devolverCitaPos, reabrirCitaPos, sincronizarCitaPos } from './posCita';
 import { quitarCobroCita } from '../agenda/contab';
 import { ANECF_INSERT, sacarDeCola } from '../fiscal/ecf/anecf';
 
+import { efectivoACaja } from './cajaFisica';
 /**
  * Cobros y anulación (fin-4a). Cobrar: parcial o total, nunca más del saldo, con su recibo (REC-) y método; el estado de la
  * factura sale de lo cobrado (emitida → parcial → pagada). Anular un cobro: con motivo, devuelve el saldo. Anular una factura:
@@ -51,7 +52,9 @@ export async function cobrarVenta(q: Quien, i: Record<string, unknown>, p: Petic
       RETURNING id::int AS id`, { id, n: numero, m: monto, met: metodo, ref: s(i.referencia).trim().slice(0, 80) || null, caja, u: q.uid, fe: opc.fecha ?? null }, t))!.id;
     await recalcular(t, id);
     await sincronizarCitaPos(t, id, q.uid);
-    return { numero, factura: d.numero, saldo: redondear2(d.saldo - monto), as: await asentarCobro(t, cid, q.uid), turnoCerrado: cubre?.cerrado ? cubre.numero : '' };
+    const as = await asentarCobro(t, cid, q.uid);
+    await efectivoACaja(t, cid, q.uid); // ag-2c: el efectivo entra a la caja física del turno
+    return { numero, factura: d.numero, saldo: redondear2(d.saldo - monto), as, turnoCerrado: cubre?.cerrado ? cubre.numero : '' };
   });
   const as = (r.as.aviso ? ` ${r.as.aviso}` : '') + (r.turnoCerrado ? ` El cobro es del turno ${r.turnoCerrado}, que ya se cerró: revisa su diferencia.` : '');
   await registrarLog(q.uid, 'cobrar_factura', 'ventas', `Cobró ${monto.toFixed(2)} (${metodo}) de la factura ${r.factura} · recibo ${r.numero}${r.as.numero ? ` · asiento ${r.as.numero}` : as}`, p, { referencia: id });
@@ -80,6 +83,7 @@ async function anularCobroEn(t: Tx, q: Quien, cid: number, motivo: string): Prom
   if (c.cerrado && !devolucion) throw err(`El cobro ${c.numero} es del turno ${c.turno}, que ya se cerró. Abre tu turno de caja (Ventas › Caja) para registrar la devolución en él.`, 409, 'sin_caja');
   await desasentar(t, 'cobros', cid, q.uid, `cobro ${c.numero} anulado: ${motivo}`);
   await ej(`UPDATE ventas.cobros SET anulado_en = now(), anulado_por = :u, motivo_anulacion = :m, anulado_caja_sesion_id = :dv WHERE id = :cid`, { cid, u: q.uid, m: motivo, dv: devolucion }, t);
+  await efectivoACaja(t, cid, q.uid, true); // ag-2c: sale de la caja física del turno donde se devuelve
   await recalcular(t, c.documento_id);
   await sincronizarCitaPos(t, c.documento_id, q.uid);
   await quitarCobroDeCita(t, q, c.documento_id, `cobro de la factura anulado en Ventas (${c.numero}): ${motivo}`);

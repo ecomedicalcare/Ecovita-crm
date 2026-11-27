@@ -1,5 +1,7 @@
 /* fin-4c: Caja */
-.cj-pulso { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vt-pulso.cj-pulso { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* ag-2c: el monto nunca se corta (regla de Carlos del 25-nov): baja de línea si no cabe */
+.cj-pulso .vt-kpi b { white-space: normal; overflow-wrap: anywhere; }
 .cj-esperado { border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); } .cj-esperado b { color: var(--ck-acc); }
 .cj-abrir__f { display: grid; grid-template-columns: 14rem minmax(0, 1fr) auto; gap: .8rem; align-items: end; }
 .cj-cobro { color: inherit; text-decoration: none; } .cj-cobro:hover b { color: var(--ck-acc); }
@@ -13,8 +15,8 @@
 .cj-cuadre dt { color: var(--ck-muted); } .cj-cuadre dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .cj-ok { color: #059669; font-weight: 700; } .cj-ojo { color: #d97706; font-weight: 700; }
 .cj-notas { grid-column: 1 / -1; }
-@media (max-width: 900px) { .cj-pulso { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cj-abrir__f { grid-template-columns: minmax(0, 1fr); } .cj-cierre { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 400px) { .cj-pulso, .cj-billetes { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .vt-pulso.cj-pulso { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cj-abrir__f { grid-template-columns: minmax(0, 1fr); } .cj-cierre { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) { .vt-pulso.cj-pulso, .cj-billetes { grid-template-columns: minmax(0, 1fr); } }
 /* ag-2: las etiquetas de estado no se estiran y las notas del cierre no se cortan (regla «nada cortado») */
 .cj-filas .ck-fila__t .ck-tag { align-self: flex-start; max-width: 100%; }
 .cj-filas .ck-fila__t small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
