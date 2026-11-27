@@ -50,35 +50,39 @@ async function menorDoc(id: number, d: DatosFormPaciente, t?: Cliente) {
   );
 }
 
+/**
+ * Alta de la ficha dentro de una transacción (la usan Pacientes y la cita nueva de la Agenda, ag-1b): candado del correlativo,
+ * revisión del documento repetido con el candado tomado (ag-1a / A6; lanza `{ dup }`), código PAC-AAAA-NNNNN y menor/tutor.
+ */
+export async function insertarFicha(t: Cliente, yo: number, d: DatosFormPaciente): Promise<{ id: number; codigo: string }> {
+  // Candado de la transacción: dos altas a la vez esperan su turno para el correlativo (cuenta también la papelera)
+  await t.query("SELECT pg_advisory_xact_lock(hashtext('clinico.pacientes.codigo'))");
+  const otra = await buscarDuplicados({ ...d, cedula: d.docTipo === 'ninguno' ? '' : d.cedula, pasaporte: d.docTipo === 'ninguno' ? '' : d.pasaporte });
+  if (otra.bloquea) throw Object.assign(new Error('duplicado'), { dup: otra });
+  const r = await fila<{ pre: string; n: number }>(
+    `SELECT 'PAC-' || extract(year FROM current_date)::int || '-' AS pre,
+            coalesce(max(nullif(regexp_replace(split_part(codigo, '-', 3), '\\D', '', 'g'), '')::int), 0) + 1 AS n
+       FROM clinico.pacientes WHERE codigo LIKE 'PAC-' || extract(year FROM current_date)::int || '-%'`,
+    {}, t,
+  );
+  const codigo = `${r!.pre}${String(r!.n).padStart(5, '0')}`;
+  const ins = await fila<{ id: number }>(
+    `INSERT INTO clinico.pacientes (codigo, nombre, apellido, sexo, cedula, pasaporte, fecha_nacimiento, nacionalidad, telefono, telefono2, email, direccion, notas, creado_por, empresa_id, cargo, area)
+     VALUES (:codigo, :nombre, :apellido, :sexo, :cedula, :pasaporte, :fn, :nac, :tel, :tel2, :email, :dir, :notas, :yo, :emp, :cargo, :area) RETURNING id`,
+    { ...base(d), codigo, yo }, t,
+  );
+  const id = Number(ins!.id);
+  await menorDoc(id, d, t);
+  return { id, codigo };
+}
+
 export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincular: boolean, p: Peticion, puedeHc = false): Promise<RespuestaGuardarPaciente> {
   const dup = await buscarDuplicados({ ...d, cedula: d.docTipo === 'ninguno' ? '' : d.cedula, pasaporte: d.docTipo === 'ninguno' ? '' : d.pasaporte });
   if (dup.bloquea || (dup.existe && !d.confirmarDuplicado)) return { success: false, error: mensajeDup(dup), duplicado: dup };
-  const b = base(d);
   let id = 0;
   let codigo = '';
   try {
-    await tx(async (t) => {
-      // Candado de la transacción: dos altas a la vez esperan su turno para el correlativo (cuenta también la papelera)
-      await t.query("SELECT pg_advisory_xact_lock(hashtext('clinico.pacientes.codigo'))");
-      // ag-1a / A6: con el candado tomado, otra alta del mismo documento ya terminó y se ve: se revisa otra vez
-      const otra = await buscarDuplicados({ ...d, cedula: d.docTipo === 'ninguno' ? '' : d.cedula, pasaporte: d.docTipo === 'ninguno' ? '' : d.pasaporte });
-      if (otra.bloquea) throw Object.assign(new Error('duplicado'), { dup: otra });
-      const r = await fila<{ pre: string; n: number }>(
-        `SELECT 'PAC-' || extract(year FROM current_date)::int || '-' AS pre,
-                coalesce(max(nullif(regexp_replace(split_part(codigo, '-', 3), '\\D', '', 'g'), '')::int), 0) + 1 AS n
-           FROM clinico.pacientes WHERE codigo LIKE 'PAC-' || extract(year FROM current_date)::int || '-%'`,
-        {}, t,
-      );
-      codigo = `${r!.pre}${String(r!.n).padStart(5, '0')}`;
-      const ins = await fila<{ id: number }>(
-        `INSERT INTO clinico.pacientes (codigo, nombre, apellido, sexo, cedula, pasaporte, fecha_nacimiento, nacionalidad, telefono, telefono2, email, direccion, notas, creado_por, empresa_id, cargo, area)
-         VALUES (:codigo, :nombre, :apellido, :sexo, :cedula, :pasaporte, :fn, :nac, :tel, :tel2, :email, :dir, :notas, :yo, :emp, :cargo, :area) RETURNING id`,
-        { ...b, codigo, yo },
-        t,
-      );
-      id = Number(ins!.id);
-      await menorDoc(id, d, t);
-    });
+    await tx(async (t) => { ({ id, codigo } = await insertarFicha(t, yo, d)); });
   } catch (e) {
     const otra = (e as { dup?: typeof dup }).dup;
     if (otra) return { success: false, error: mensajeDup(otra), duplicado: otra };
