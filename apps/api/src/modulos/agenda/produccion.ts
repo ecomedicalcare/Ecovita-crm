@@ -20,12 +20,16 @@ const SQL = `WITH ${CTE_DINERO},
   SELECT p.med::int AS med, m.nombre, m.apellido, m.sexo, p.est, sum(p.m)::float AS total, count(*) FILTER (WHERE p.cobro)::int AS n
   FROM partes p LEFT JOIN clinico.medicos m ON m.id = p.med GROUP BY 1, 2, 3, 4, 5`;
 
+export type ParteProd = { med: number | null; nombre: string | null; apellido: string | null; sexo: string | null; est: string; total: number; n: number };
+/** Lo cobrado del período repartido por médico y estudio (una sola fuente; la usan este bloque y Reportes). */
+export const partesProduccion = (d: string, h: string) => sel<ParteProd>(SQL, { d, h });
+
 export async function produccion(q: Quien, g: URLSearchParams): Promise<ProduccionMedicos> {
   exigir(puede(q, 'puede_ver_citas') && puede(q, 'puede_ver_facturas')); // decisión 5: los montos por médico piden «Ver facturas»
   const p = (['dia', 'semana', 'mes', 'anio', 'rango'].includes(g.get('p') ?? '') ? g.get('p') : 'dia') as Parameters<typeof periodo>[0];
   const f = esFecha(g.get('f')) ? g.get('f')! : hoyRd();
   const [d, h] = periodo(p, f, g.get('desde') ?? undefined, g.get('hasta') ?? undefined);
-  const filas = await sel<{ med: number | null; nombre: string | null; apellido: string | null; sexo: string | null; est: string; total: number; n: number }>(SQL, { d, h });
+  const filas = await partesProduccion(d, h);
   const meds = new Map<string, ProduccionMedicos['medicos'][number]>();
   let total = 0;
   for (const x of filas) {
