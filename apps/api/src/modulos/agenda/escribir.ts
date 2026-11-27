@@ -28,6 +28,9 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
     if (yaPagada && ['cancelada', 'no_show'].includes(estado))
       throw err(`Esta cita ya está cobrada (RD$ ${Number(prev.monto_pagado ?? prev.costo_final ?? 0).toLocaleString('es-DO', { minimumFractionDigits: 2 })}). Primero anula el cobro en el detalle de la cita.`, 409, 'cobrada');
     if (['cancelada', 'no_show'].includes(estado)) { const fv = await facturaVigente(id, c); if (fv) throw err(`Esta cita tiene la factura ${fv} vigente: anúlala primero en Ventas.`, 409, 'factura'); }
+    // flu-2 / H15a (Carlos): una cita cobrada no sale de «completada» (sus insumos volverían y el cobro seguiría vigente)
+    if (yaPagada && prev.estado === 'completada' && estado !== 'completada')
+      throw err('Esta cita ya está cobrada: primero anula el cobro en el detalle de la cita (o en Ventas, si tiene factura).', 409, 'cobrada');
     if (prev.estado === estado) return { prev, yaPagada };
     // Revertir una completada sin cobro: se limpian el método y la cuenta (como el CRM; no hay asiento que cancelar)
     const limpiar = prev.estado === 'completada' && estado !== 'completada' && !yaPagada

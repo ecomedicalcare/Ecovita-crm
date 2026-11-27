@@ -20,7 +20,7 @@ const fd = (f: string) => new Date(f.length > 10 ? f : `${f}T12:00`).toLocaleDat
 
 export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
   const { puede } = useAuth(), ir = useNavigate(), [modal, setModal] = useState<'' | 'cobro' | 'anular' | 'enviar'>(''), [oc, setOc] = useState(false);
-  const cot = d.tipo === 'cotizacion', cobrable = !cot && ['emitida', 'parcial', 'vencida'].includes(d.estado), vivos = d.cobros.filter((c) => !c.anulado).length;
+  const cot = d.tipo === 'cotizacion', cobrable = !cot && ['emitida', 'parcial', 'vencida'].includes(d.estado);
   const cerrar = (ok: boolean) => { setModal(''); if (ok) recargar(); };
   const convertir = async () => {
     setOc(true);
@@ -78,8 +78,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
         {cot && !['aceptada', 'anulada'].includes(d.estado) && puede('puede_crear_facturas') && <>
           <Boton variante="primary" icono="receipt-text" ocupado={oc} onClick={convertir}>Convertir en factura</Boton>
           <Link className="ck-btn ck-btn--ghost" to={`/ventas/${d.id}?editar=1`}><Icono n="pencil" /> Editar</Link></>}
-        {d.estado !== 'anulada' && d.estado !== 'aceptada' && puede('puede_anular_facturas') && <Boton variante="danger-ghost" icono="ban" disabled={vivos > 0}
-          title={vivos ? 'Anula primero los cobros' : undefined} onClick={() => setModal('anular')}>Anular</Boton>}
+        {d.estado !== 'anulada' && d.estado !== 'aceptada' && puede('puede_anular_facturas') && <Boton variante="danger-ghost" icono="ban" onClick={() => setModal('anular')}>Anular</Boton>}
         {d.estado !== 'borrador' && <div className="vt-dos">
           <Boton variante="ghost" icono="file-text" onClick={() => void api.abrirPdf(d.id)}>PDF</Boton>
           <Boton variante="ghost" icono="printer" onClick={() => void api.imprimirTicket(d.id)}>Ticket</Boton>
@@ -89,7 +88,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
       </div>
       {modal === 'cobro' && <ModalCobro id={d.id} saldo={d.saldo} moneda={d.moneda} onCerrar={cerrar} />}
       {modal === 'enviar' && <ModalEnviar d={d} onCerrar={cerrar} />}
-      {modal === 'anular' && <ModalAnular id={d.id} numero={d.numero} ncf={d.ncf} onCerrar={cerrar} />}
+      {modal === 'anular' && <ModalAnular id={d.id} numero={d.numero} ncf={d.ncf} moneda={d.moneda} cobros={d.cobros.filter((c) => !c.anulado)} onCerrar={cerrar} />}
     </div>
   );
 }
