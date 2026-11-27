@@ -1,0 +1,49 @@
+# Reportes (`reportes`) — rep-1
+
+Fuente en el CRM PHP: `reportes.php`, `reportes-data.php`, `reportes-export.php`, `includes/reportes-datos.php`,
+`assets/js/reportes.js` y `assets/css/components/reportes.css` (Rondas 15 y 16). Plan del módulo reestructurado:
+[`../plan-reportes.md`](../plan-reportes.md); rep-1 es la migración de lo que ya tenía el CRM.
+
+En Ecognia:
+- **API:** `apps/api/src/modulos/reportes/` (`rango.ts`, `citas.ts`, `pacientes.ts`, `finanzas.ts`, `datos.ts`) y
+  `/api/reportes/:accion`.
+- **Pantalla:** `apps/web/src/modulos/reportes/`, en `/reportes` (Finanzas › Reportes).
+
+## Paridad
+| Función del CRM | Ecognia |
+|---|---|
+| Permiso «Ver reportes»; cada bloque con el permiso de su módulo (Citas, Pacientes, Médicos o Citas, Finanzas = Contabilidad) | ✅ igual (`permisosRep`); sin permiso de ningún bloque, Resumen lo explica |
+| Encabezado con Actualizar, Excel, Exportar PDF y menú ⋯ (Excel, PDF, Actualizar, Imprimir esta pestaña, Panel financiero, Contabilidad) | ✅ |
+| Pulso de 4 cifras (Citas, Atendidos, Ingresos o Asistencia, Nuevos) con su variación, que lleva a su pestaña | ✅ |
+| Período: Hoy, 7 días, 30 días, Este mes, Mes anterior, Trimestre, Año, Personalizado (hasta 1,100 días) | ✅ mismas reglas (`rangoRep`), en la URL |
+| Comparación con el período anterior (mismos días del mes, trimestre o año anterior; o la misma cantidad de días antes) | ✅ |
+| Serie por día (≤ 62 días), semana (≤ 200) o mes | ✅ |
+| Resumen: 8 KPI con mini serie y variación, hallazgos, tendencia por estado, dona de estados, embudo, mapa de calor | ✅ |
+| Citas: KPI, barras apiladas por estado, día de la semana (área polar), estudios más pedidos, origen, anticipación, mapa de calor y próximas 7 días | ✅ |
+| Pacientes: activos, nuevos (y su serie), atendidos, recurrentes, edad, sexo | ✅ |
+| Médicos: ranking con anillo de asistencia, citas y atendidas por médico, citas sin médico | ✅ |
+| Finanzas: ingresos, gastos, utilidad, ticket, ingresos contra gastos, margen, descuentos, atendidas sin cobrar, métodos, gastos por concepto, ingresos por servicio | ✅ con la fuente corregida (ver abajo) |
+| Hallazgos automáticos (día con más pacientes, hora pico, cancelaciones, recurrentes, sin cobrar, gasto más alto) | ✅ |
+| Excel con membrete: una hoja por pestaña, comparación, totales con fórmula, pie con páginas; en la bitácora | ✅ (`excel.ts`, se arma en el navegador con los mismos datos) |
+| PDF: todas las pestañas en la vista de impresión («Guardar como PDF») | ✅ y ahora queda en la bitácora |
+| Tema claro/oscuro, reducir movimiento, 390–1520 px | ✅ con el kit, 240–1440 px, y la paleta de Personalizar › Gráficos |
+
+## Corregido (no se replica el error del CRM)
+- **Ingresos:** el CRM sumaba el costo de las citas confirmadas o completadas, aunque no se hubieran cobrado, y no veía
+  lo facturado en Ventas ni el POS. Ahora son **lo cobrado de verdad** (Agenda, Ventas y POS, por movimiento): la misma
+  fuente que el recibo de cierre y la producción por médico (`agenda/dinero.ts`). En la prueba, los ingresos del mes dan
+  RD$ 41,981, igual que el recibo de cierre.
+- **Ingresos por médico:** su producción cobrada (repartida por estudio), no el costo de sus citas.
+- **Ingresos por servicio:** la producción por estudio. Los métodos de pago salen del catálogo único.
+- **Estados:** «No asistió» se cuenta aparte; el CRM lo mezclaba en «otros».
+- **Zona horaria:** explícita (Santo Domingo) en todas las consultas. El CRM dependía de la sesión de MySQL.
+- **Ejes de conteos** sin decimales.
+- **Nombres largos** de médico: bajan de línea en la gráfica, no se cortan.
+
+## Probado (27-nov-2026, datos ficticios)
+- La API responde en los 8 períodos, con su comparación.
+- Los permisos por bloque se cumplen: una cajera con solo «Ver citas» ve Citas y Médicos, sin montos.
+- Sin «Ver reportes» la API responde 403, y el Excel sin su permiso también.
+- El Excel trae sus 5 hojas y el PDF sus 5 pestañas, y los dos quedan en la bitácora.
+- Capturas a 375 y 1280 px, en claro y oscuro, sin ancho de más.
+- `npm run auditar-kit`: Reportes al 100 %.

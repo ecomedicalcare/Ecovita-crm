@@ -83,3 +83,4 @@ export * from './contabilidad-reportes.js';
 export * from './preferencias-corriente.js';
 export * from './finanzas-ecf-envio.js';
 export * from './finanzas-certificacion.js';
+export * from './reportes.js';
