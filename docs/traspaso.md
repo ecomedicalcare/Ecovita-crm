@@ -128,6 +128,23 @@ mismo criterio.
 
 ## 6. Dónde quedamos (27-nov-2026)
 
+> **27-nov (5) · cambio de cuenta:** Carlos sigue en la **otra cuenta** con el plan de la Agenda. Esta cuenta
+> (`relaxed-keller`) dejó todo fusionado en `main`:
+> - **ag-4** (#186, #187, migración **063**): camino A. La factura de un estudio crea su cita, con PACS, evaluación e
+>   insumos, igual en Ventas y en el POS.
+> - **ag-2 completo**, el cierre de caja (manda Ventas):
+>   - **ag-2a** (#188, migración **064**): estados del turno, aprobación del supervisor, permiso «Supervisar caja».
+>   - **ag-2b** (#189, migración **065**): cobros de la Agenda en el turno, caja física, quién recibe con su contraseña.
+>   - **ag-2c** (#190, migración **066**): el efectivo de Ventas y del POS entra a la caja física; gastos y depósitos en
+>     el turno; cierre ciego.
+>   - **ag-2d** (#191, #192): producción por médico y estudio; el recibo de cierre completo con el mismo total
+>     (`agenda/dinero.ts`).
+>   - **ag-2e** (#193, migración **067**): moneda extranjera aparte, «PRELIMINAR», cierre en carta y quién aplicó el
+>     descuento.
+>
+> Detalle y decisiones en `docs/auditoria/flujo-4-sin-cita.md` y `docs/auditoria/agenda-2-cierre.md`.
+> **Sigue ag-1** (ver «En curso»).
+
 > **27-nov (4):** hechas las 3 propuestas de la DGII para la nota de crédito (migración **062**):
 > - el ITBIS a más de 30 días va a una cuenta de gasto;
 > - «Corregir y reenviar» un e-CF rechazado;
@@ -400,36 +417,63 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Cuenta `claude/relaxed-keller-yc5vcs` · Plan de auditoría de la Agenda y luego flu-3** (Carlos, 27-nov):
-  `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6, y después **flu-3 · Inventario**. **La otra cuenta no toca Agenda ni
-  Inventario** mientras tanto. El plan de auditoría del CRM completo por capas (`docs/plan-auditoria-crm-completo.md`) queda
-  para el final de la migración.
-  - **Decisiones de Carlos (27-nov):** el orden de las rondas, que mande el cierre de Ventas, y qué funciones de §3/§4 quiere
-    (`docs/plan-auditoria-agenda.md` §7). ag-4 **hecho** (servidor #186 y pantalla #187, migración **063**). ag-2a hecho (migración **064**: estados del
-    turno, aprobación del supervisor y permiso propio «Supervisar caja»). ag-2b hecho (migración **065**: cobros de la Agenda en el turno de Ventas, caja física, quién recibe con su contraseña). ag-2c hecho (migración **066**: el efectivo de Ventas y del POS entra a la caja física, gastos y depósitos en el turno, cierre ciego). ag-2d hecho (producción por médico y estudio, y el recibo de cierre completo con el mismo total: una sola fuente, `agenda/dinero.ts`, por movimiento y con prorrateo). ag-2e hecho (migración **067**: quién aplicó el descuento; moneda extranjera aparte, PRELIMINAR, cierre del turno en carta): **ag-2 completo**. Sigue ag-1 (`docs/plan-auditoria-agenda.md`).
-  - **Ya decidido:**
-    - **ag-4:** camino **A**. Ventas crea la cita sola al facturar un estudio a un paciente, con PACS, evaluación e
-      insumos, como el POS. El POS también debe crear el estudio en PACS y la evaluación (hoy no lo hace).
-  - **Preguntarle a Carlos antes de empezar:**
-    - §7.1: el orden de las rondas (sugerido: ag-4 y ag-2 primero);
-    - §7.3: qué cierre de caja manda, el de Ventas (D2) o el de la Agenda;
-    - §7.4: cuáles puntos de §3 (Nueva cita) y §4 (cierre) quiere.
-  - **Cómo se trabaja** (lo mismo que en flu-1 y flu-2):
-    1. el agente audita (solo lee) y su informe va en `docs/auditoria/agenda-<n>.md`;
-    2. lo visible se le muestra a Carlos con capturas;
-    3. lo que toca dinero se prueba por la API con datos ficticios y `tools/cuadre.sql` (C01–C50 en 0);
-    4. un PR por ronda, fusionado en verde.
-  - **Ojo al tocar Ventas:** la nota de crédito y el ANECF ya están en `main` (#183). Las facturas tienen `acreditado`: el
-    saldo es `total − acreditado − pagado`. Una nota total de una factura de cita reabre la cita
-    (`ventas/notaCita.ts`).
-- **Cuenta `claude/dreamy-johnson-dxx31y`:** flu-2 terminada (#182 y #183). **flu-3 pasó a la cuenta `relaxed-keller`** (Carlos,
-  27-nov), después de la Agenda. Lo que sigue es la referencia de flu-3:
+- **Plan de auditoría de la Agenda y luego flu-3 — lo continúa la otra cuenta** (Carlos, 27-nov: «actualiza el traspaso;
+  continúo en la otra cuenta»). Plan: `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6; después **flu-3 · Inventario**.
+  El plan del CRM completo por capas (`docs/plan-auditoria-crm-completo.md`) queda para el final de la migración.
+  - **Hecho en `main`:** ag-4 y ag-2 completo (ver «Dónde quedamos», 27-nov (5)). Rama de trabajo de la cuenta anterior:
+    `claude/relaxed-keller-yc5vcs`, al día con `main` y sin cambios pendientes.
+  - **Orden que eligió Carlos:** ag-4 ✓ → ag-2 ✓ → **ag-1** → ag-3 → ag-5 → ag-6 → flu-3.
+  - **Lo que sigue: ag-1, el modal «Nueva cita».** Carlos ya eligió qué funciones quiere (`docs/plan-auditoria-agenda.md`
+    §3 y §7):
+    - §3.1: paciente nuevo dentro del modal;
+    - §3.4: ARS (seguro), con cobertura y autorización;
+    - §3.7: recursos (sala o equipo);
+    - §3.8: horario del médico, feriados y «primer hueco libre»;
+    - §3.9: citas repetidas.
+    Primero `auditor-flujos` y `auditor-ui` auditan el modal (solo leen) y el informe va en `docs/auditoria/agenda-1-*.md`.
+    Lo visible de lo ya migrado se le muestra a Carlos con capturas antes de aplicarlo.
+  - **Decisiones vigentes de Carlos (27-nov)**, detalle en `docs/auditoria/agenda-2-cierre.md` y
+    `docs/auditoria/flujo-4-sin-cita.md`:
+    - Manda el cierre de Ventas. El recibo de cierre de la Agenda usa el mismo total: Agenda, Ventas y POS, por
+      movimiento y con la parte de cada médico.
+    - El turno se abre sobre una caja física y todo el efectivo entra a ella. Caja obligatoria por defecto.
+    - «Supervisar caja» es un permiso propio de Ecognia (hereda de «Anular facturas»). **No se toca el CRM PHP** (Carlos:
+      «no tienes que agregar ni modificar nada del php»).
+    - Los montos por médico piden «Ver facturas».
+    - La cita se agenda sola al facturar un ítem con «Se agenda»: completada, y cancelada o pendiente si se anula la
+      factura.
+  - **Pendiente de H14:** al cobrar en la Agenda todavía se elige el tipo de pago de Contabilidad (`metodoDe` lo traduce).
+    Unir los dos catálogos queda para cuando se rehaga Configuraciones › Finanzas.
+  - **Cómo se trabaja** (como en flu-1, flu-2 y ag-2):
+    1. el agente audita (solo lee) y su informe va en `docs/auditoria/`;
+    2. lo visible se le muestra a Carlos con capturas en 375 y 1280 px, claro y oscuro;
+    3. lo que toca dinero se prueba por la API con datos ficticios y `tools/cuadre.sql`:
+       - van en 0 todas las consultas menos las informativas (C22, C24, C42, C64, C67);
+       - C13 y C59 tienen datos viejos de prueba;
+    4. un PR por ronda, fusionado en verde; después la rama se rehace desde `main` con
+       `git merge -s ours origin/<rama>` (el force-push está bloqueado).
+  - **Datos de prueba locales** (todos ficticios, solo en la base `ecodev`):
+    - usuarios: `prueba` / `Prueba-2026!` (superadmin) y `supervisora` / `Recibe-2026!` (cajera sin «Supervisar caja»,
+      para probar el cierre ciego y «quién recibe»);
+    - cajas físicas: «Caja recepción» (id 1) y «Caja consultorio (prueba)».
+    - La configuración se guarda en caché 60 s: después de cambiarla por SQL, esperar o reiniciar la API.
+  - **Producción:** aplicar las migraciones **054 a 067** en orden (`docs/pendientes-produccion.md`). La 064 enciende
+    «caja obligatoria»; con la 066 el efectivo entra al saldo de la caja chica: el contador revisa que cada caja tenga su
+    cuenta contable y que su saldo incluya el fondo.
+  - **Ojo al tocar Ventas:**
+    - la nota de crédito y el ANECF ya están en `main` (#183);
+    - el saldo de una factura es `total − acreditado − pagado`;
+    - una nota total de una factura de cita reabre la cita (`ventas/notaCita.ts`);
+    - el efectivo del turno pasa por `ventas/cajaFisica.ts`;
+    - lo esperado se calcula con `esperadoCaja` (shared).
+- **Cuenta `claude/dreamy-johnson-dxx31y`:** flu-2 terminada (#182 y #183). **flu-3 va después del plan de la Agenda** (Carlos,
+  27-nov), en la cuenta que lo continúe. Lo que sigue es la referencia de flu-3:
   (`docs/plan-auditoria-flujos.md` §5, agente `auditor-flujos`, invariante I7):
   - consumo por cita, por POS y por salida, y su devolución (ya incluye la devolución por nota de crédito);
   - lotes FEFO;
   - órdenes de compra → recepción.
 
-  El informe va en `docs/auditoria/flujo-3-inventario.md`. La otra cuenta no toca Inventario mientras tanto.
+  El informe va en `docs/auditoria/flujo-3-inventario.md`. Mientras una cuenta trabaja Agenda e Inventario, la otra no los toca.
 - **Nota de crédito y DGII:** completo. Las 3 propuestas de la investigación de la DGII se hicieron (migración **062**,
   `docs/auditoria/flujo-2-anulaciones.md`). El 607/608 (fin-10) debe incluir las notas de crédito y los ANECF.
 - **Prueba local con e-CF:** certificado `.p12` ficticio hecho con `openssl` y `node tools/simulador-dgii.mjs 4500`
