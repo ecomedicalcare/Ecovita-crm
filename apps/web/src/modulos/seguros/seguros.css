@@ -16,3 +16,10 @@
 .sg-tar li.is-on { background: color-mix(in srgb, var(--ck-acc) 8%, transparent); }
 .sg-tar__t { display: grid; flex: 1 1 12rem; min-width: 0; } .sg-tar__t b { overflow-wrap: anywhere; } .sg-tar__t small { color: var(--ck-muted); font-size: .74rem; }
 .sg-tar__v { display: flex; gap: .35rem; flex: 0 0 auto; } .sg-tar__v select.ck-select { width: 5rem; min-width: 0; flex: none; } .sg-tar__v input.ck-input { width: 6.5rem; flex: none; }
+/* fin-9c · reclamaciones por lote */
+.sg-lote { display: grid; gap: .7rem; } .sg-lote h4 { margin: 0; }
+.sg-lote__f { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .6rem; }
+.sg-rel, .sg-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.sg-rel li, .sg-docs li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; padding: .5rem .65rem; border-radius: .8rem; background: color-mix(in srgb, var(--ck-acc) 6%, transparent); }
+.sg-rel li span, .sg-docs li span:first-child { display: grid; flex: 1 1 12rem; min-width: 0; } .sg-rel small, .sg-docs small { color: var(--ck-muted); font-size: .72rem; overflow-wrap: anywhere; }
+.sg-docs li.is-off { opacity: .55; }

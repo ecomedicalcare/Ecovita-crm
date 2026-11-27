@@ -33,6 +33,7 @@ export async function asentarVenta(c: Cliente, id: number, uid: number): Promise
       coalesce(nullif(tasa_cambio, 0), 1)::float AS tasa, asiento_id FROM ventas.documentos WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c); // H11: dos «Contabilizar» a la vez no duplican
   if (d?.tipo === 'nota_credito') return asentarNota(c, id, uid); // flu-2 / H3: «Contabilizar pendientes» también asienta las notas
   if (!d || d.tipo !== 'factura' || d.origen === 'cita' || d.asiento_id || !['emitida', 'parcial', 'pagada'].includes(String(d.estado))) return {};
+  if (d.origen === 'ars') return asentarLoteArs(c, d, uid); // fin-9c: no repite el ingreso
   const [dia, cxc, ing, itbis, desc] = [await diario(c), await k('vta_cuenta_cxc_id'), await k('vta_cuenta_ingresos_id'), await k('vta_cuenta_itbis_id'), await k('vta_cuenta_descuentos_id')];
   const falta = [!dia && 'el diario de ventas', !cxc && 'la cuenta de Clientes por cobrar', !ing && 'la cuenta de ingresos'].filter(Boolean);
   if (!dia || falta.length) return { aviso: `Sin asiento: falta ${falta.join(' y ')} en ${AJ}.` };
@@ -90,3 +91,22 @@ export const SIN_ASIENTO = `FROM ventas.documentos d WHERE d.deleted_at IS NULL 
 /** flu-1 / H11: cobros vigentes de facturas ya asentadas que no tienen su asiento (faltaba la cuenta del método o el período estaba cerrado). */
 export const COBRO_SIN_ASIENTO = `FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.anulado_en IS NULL AND c.asiento_id IS NULL AND c.monto > 0
   AND d.asiento_id IS NOT NULL AND d.deleted_at IS NULL`;
+
+/**
+ * fin-9c · la factura del lote a la ARS: el ingreso ya se registró al completar cada cita (Debe «ARS por cobrar»), así que su
+ * asiento solo lo pasa a Clientes por cobrar (Carlos, 27-nov): Debe Clientes por cobrar · Haber ARS por cobrar.
+ */
+async function asentarLoteArs(c: Cliente, d: F, uid: number): Promise<{ numero?: string; aviso?: string }> {
+  const [dia, cxc, ars] = [await diario(c), await k('vta_cuenta_cxc_id'), await k('vta_cuenta_cobro_seguro_id')];
+  if (!dia || !cxc || !ars) return { aviso: `Sin asiento: falta el diario de ventas, Clientes por cobrar o la cuenta de cobros a seguros (ARS por cobrar) en ${AJ}.` };
+  const per = await periodoDe(String(d.f), c);
+  if (per.cerrado) return { aviso: `Sin asiento: el período ${per.nombre} está cerrado.` };
+  const total = r2(Number((await uno<{ t: number }>('SELECT total::float AS t FROM ventas.documentos WHERE id = :id', { id: d.id }, c))?.t ?? 0) * Number(d.tasa));
+  if (!(total > 0)) return {};
+  const txt = `Factura ${String(d.numero)}${d.ncf ? ` — NCF ${String(d.ncf)}` : ''} — ${String(d.cliente_nombre)} (lote de reclamos ARS)`.slice(0, 250);
+  const numero = await siguienteNumero(dia.codigo, c);
+  const aid = await nuevoAsiento(c, { numero, diario: dia.id, fecha: String(d.f), periodo: per.id, ref: `venta:${d.id}`, desc: txt, monto: total, uid },
+    [{ cuenta: cxc, debe: total, haber: 0, desc: txt }, { cuenta: ars, debe: 0, haber: total, desc: txt }]);
+  await ej(`UPDATE ventas.documentos SET asiento_id = :aid WHERE id = :id`, { aid, id: d.id }, c);
+  return { numero };
+}

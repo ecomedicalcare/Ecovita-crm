@@ -14,3 +14,6 @@ export interface TarifaArs { item_id: number; nombre: string; precio: number; ti
 /** Cobertura de un estudio según su tarifa, sin pasar del precio. */
 export const cubreTarifa = (precio: number, t: { tipo: 'porcentaje' | 'monto' | null; valor: number | null }) =>
   !t.tipo || t.valor == null ? 0 : Math.min(precio, Math.round((t.tipo === 'porcentaje' ? (precio * t.valor) / 100 : t.valor) * 100) / 100);
+/** fin-9c: una reclamación por lote a la ARS (su factura con NCF y los reclamos que junta). */
+export interface LoteArs { id: number; numero: string; ars_id: number; ars: string; desde: string; hasta: string; reclamos: number; monto: number;
+  estado: 'emitido' | 'enviado' | 'pagado' | 'anulado'; documento_id: number | null; factura: string; ncf: string; creado: string }

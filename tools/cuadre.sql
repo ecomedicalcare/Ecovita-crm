@@ -176,3 +176,9 @@ WHERE ci.cobertura > 0 AND ((r.id IS NOT NULL AND r.monto <> ci.cobertura) OR ci
 SELECT c.numero, c.monto, c.fecha FROM ventas.cobros c WHERE c.metodo = 'seguro' AND c.monto > 0 AND c.anulado_en IS NULL AND c.fecha > '2026-11-27';
 \echo C77 reclamo por reclamar sin asiento (falta la cuenta «ARS por cobrar» o el periodo estaba cerrado)
 SELECT r.id, r.cita_id, r.monto FROM finanzas.ars_reclamos r WHERE r.estado = 'por_reclamar' AND r.asiento_id IS NULL;
+-- fin-9c (lotes a la ARS)
+\echo C78 lote vigente cuyo monto no es la suma de sus reclamos, o reclamo «reclamado» sin lote vigente: debe dar 0
+SELECT l.numero, l.monto, (SELECT coalesce(sum(r.monto), 0) FROM finanzas.ars_reclamos r WHERE r.lote_id = l.id) reclamos FROM finanzas.ars_lotes l
+WHERE l.estado <> 'anulado' AND l.monto <> (SELECT coalesce(sum(r.monto), 0) FROM finanzas.ars_reclamos r WHERE r.lote_id = l.id)
+UNION ALL SELECT 'reclamo ' || r.id, r.monto, NULL FROM finanzas.ars_reclamos r LEFT JOIN finanzas.ars_lotes l ON l.id = r.lote_id
+WHERE r.estado = 'reclamado' AND (l.id IS NULL OR l.estado = 'anulado');

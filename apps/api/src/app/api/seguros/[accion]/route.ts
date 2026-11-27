@@ -3,6 +3,7 @@ import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { guardarArs, listarArs, segurosDe } from '@/modulos/seguros/ars';
 import { guardarTarifas, tarifasDe } from '@/modulos/seguros/tarifas';
+import { crearLote, detalleLote, listarLotes } from '@/modulos/seguros/lotes';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -17,12 +18,16 @@ export const GET = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion })
   if (accion === 'lista') return json(await listarArs(q, sp.get('todas') === '1'), SIN_CACHE);
   if (accion === 'paciente') return json(await segurosDe(Number(sp.get('paciente')) || 0), SIN_CACHE);
   if (accion === 'tarifas') return json(await tarifasDe(q, Number(sp.get('ars')) || 0), SIN_CACHE); // fin-9b
+  // fin-9c: lotes a la ARS y su relación por paciente (de un lote, o la vista previa de un rango)
+  if (accion === 'lotes') return json(await listarLotes(q, Number(sp.get('ars')) || 0), SIN_CACHE);
+  if (accion === 'lote_detalle') return json(await detalleLote(q, { lote: Number(sp.get('lote')) || 0, ars: Number(sp.get('ars')) || 0, desde: sp.get('desde') ?? '', hasta: sp.get('hasta') ?? '' }), SIN_CACHE);
   throw new HttpError(404, 'Acción no reconocida.', 'accion');
 });
 
 export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }) => {
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims };
   if (accion === 'tarifas') return json(await guardarTarifas(q, i, peticionDe(req))); // fin-9b
+  if (accion === 'lote') return json(await crearLote(q, i, peticionDe(req))); // fin-9c
   if (accion !== 'guardar') throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await guardarArs(q, i, peticionDe(req)));
 });

@@ -92,3 +92,17 @@ en reclamo a la ARS (cuenta por cobrar).
 - Probado por la API: tarifa 80 % con autorización → la cita sin número se rechaza; con número entra (cubre 1,600 de 2,000);
   recepción no puede cambiar el tarifario.
 - **Queda:** tarifa distinta por **plan** de la ARS (hoy una por ARS y estudio).
+
+## 7. fin-9c · hecha (27-nov, migración 074)
+- **Reclamaciones** (botón en Seguros (ARS)): lista de lotes y «Nuevo lote»: ARS, rango de fechas, relación por paciente de
+  lo que entra y «Emitir el lote». Hace **una factura a la ARS** por Ventas (NCF B01/E31, o B15/E45 si es pública; e-CF a la
+  DGII como cualquier factura), a su contacto (se crea con su RNC si no tiene; sin RNC no se factura).
+- Líneas agrupadas por estudio y monto (cantidad × monto); el detalle por paciente (fecha, estudio, autorización, afiliado) es
+  la «Relación» del lote.
+- **Contabilidad (Carlos, 27-nov):** la factura del lote (`origen = 'ars'`) no repite el ingreso: Debe Clientes por cobrar ·
+  Haber ARS por cobrar.
+- Los reclamos pasan a «reclamado». **Anular la factura en Ventas** los devuelve a «por reclamar» y el lote queda anulado.
+  Si la emisión falla, nada queda a medias (reclamos, lote y borrador se deshacen).
+- Probado por la API: lote de 2 reclamos (RD$ 3,100) → FAC con NCF B01, asiento CxC/ARS por cobrar; anular → reclamos de
+  vuelta. Cuadre C78.
+- **Sigue fin-9d:** el cobro de la factura del lote (Ventas › cobrar, ya funciona) marca los reclamos «pagado»; glosas.
