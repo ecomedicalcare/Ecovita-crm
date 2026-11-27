@@ -47,3 +47,32 @@ En Ecognia:
 - El Excel trae sus 5 hojas y el PDF sus 5 pestañas, y los dos quedan en la bitácora.
 - Capturas a 375 y 1280 px, en claro y oscuro, sin ancho de más.
 - `npm run auditar-kit`: Reportes al 100 %.
+
+## rep-2 · Comerciales (27-nov-2026)
+Pestaña **Comerciales** (como los «Reportes comerciales» de Kontab). Seis vistas en fichas, que quedan en la URL:
+- **Ventas:** 8 KPI con su variación (facturas, neto, total facturado, por cobrar, costo, ganancia, margen, ITBIS),
+  la gráfica de lo facturado y las notas de crédito, y la tabla por fecha.
+- **Compras:** facturas, subtotal, ITBIS, retenciones, total y por pagar; gráfica de lo comprado contra lo pagado.
+- **Por cliente:** facturas, neto, total, cobrado, debe y margen, con su estado de cuenta.
+- **Por proveedor:** facturas, subtotal, ITBIS, total, pagado y lo que se debe, con su estado de cuenta.
+- **Productos y servicios:** cantidad, neto, costo, ganancia y margen.
+- **Antigüedad:** cuentas por cobrar y por pagar en tramos (corriente, 1–30, 31–60, 61–90 y +90 días), por cliente y
+  proveedor.
+
+**Reglas de cálculo y permisos:**
+- **Notas de crédito:** restan.
+- **Otras monedas:** van en pesos, con la tasa de su documento.
+- **Costo de productos:** cantidad × costo promedio. En los estudios, el costo de insumos y honorarios llega con rep-4.
+- **Permisos:**
+  - ventas, clientes, productos y cuentas por cobrar piden «Ver facturas»;
+  - compras, proveedores y cuentas por pagar piden «Ver contabilidad».
+- **CSV** de cada vista, en la bitácora.
+
+**Tablas:** la lista del kit con «Acciones». En celular y tableta, cada fila pasa a tarjeta: el nombre arriba y cada cifra
+en su línea.
+
+**Probado:**
+- El total facturado del mes da RD$ 47,400, igual que en la base.
+- Con 2 compras ficticias, lo que se debe sale en el tramo correcto: RD$ 6,800 vencidos de 1 a 30 días y RD$ 4,104
+  corrientes.
+- Capturas a 375 y 1280 px.

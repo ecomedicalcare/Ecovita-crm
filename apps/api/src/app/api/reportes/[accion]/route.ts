@@ -2,6 +2,7 @@ import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { datosRep, excelRep, pdfRep } from '@/modulos/reportes/datos';
+import { comercialRep, csvRep } from '@/modulos/reportes/comercialRep';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -12,6 +13,7 @@ export const GET = conAuth<P>('puede_ver_reportes', async (req, ctx, { accion })
   const s = new URL(req.url).searchParams, q = { uid: ctx.usuarioId, claims: ctx.claims };
   if (accion === 'datos') return json(await datosRep(q, s), SIN_CACHE);
   if (accion === 'excel') return json(await excelRep(q, s, peticionDe(req)), SIN_CACHE);
+  if (accion === 'comercial') return json(await comercialRep(q, s), SIN_CACHE); // rep-2
   throw new HttpError(404, 'Acción no encontrada', 'no_encontrado');
 });
 
@@ -19,5 +21,6 @@ export const GET = conAuth<P>('puede_ver_reportes', async (req, ctx, { accion })
 export const POST = conAuth<P>('puede_ver_reportes', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, i = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   if (accion === 'pdf') return json(await pdfRep(q, i, peticionDe(req)));
+  if (accion === 'csv') return json(await csvRep(q, i, peticionDe(req)));
   throw new HttpError(404, 'Acción no encontrada', 'no_encontrado');
 });

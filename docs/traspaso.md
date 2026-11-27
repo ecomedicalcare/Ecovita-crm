@@ -428,9 +428,12 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
   Nómina): `docs/plan-reportes.md`.
-  - **Hecho:** rep-1, la migración de los reportes del CRM: las 5 pestañas, el Excel y el PDF; ingresos = lo cobrado. Ficha
-    en `docs/modulos/reportes.md`.
-  - **Siguen:** rep-2 (comerciales) y rep-3 (conciliación de inventario).
+  - **Hecho:**
+    - rep-1, la migración de los reportes del CRM: las 5 pestañas, el Excel y el PDF; ingresos = lo cobrado;
+    - rep-2, los comerciales: ventas, compras, por cliente, por proveedor, productos y antigüedad.
+
+    Ficha en `docs/modulos/reportes.md`.
+  - **Sigue:** rep-3 (conciliación de inventario).
   - Solo lee Agenda, Ventas e Inventario: no choca con la otra cuenta.
   - Nómina espera los datos de Carlos (`docs/plan-nomina.md` §8).
 - **Plan de auditoría de la Agenda y luego flu-3 — lo continúa la otra cuenta** (Carlos, 27-nov: «actualiza el traspaso;

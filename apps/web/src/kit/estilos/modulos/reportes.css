@@ -85,3 +85,28 @@
   .rp-panel--imp { break-before: page; } .rp-panel--imp:first-of-type { break-before: auto; }
   .rp-card { break-inside: avoid; }
 }
+/* rep-2 · Comerciales: fichas de vista, tablas del kit con columnas numéricas a la derecha y tramos de antigüedad */
+.rp-subbarra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.rp-subbarra .ck-chips { flex: 1 1 auto; min-width: 0; }
+.rp-filas .ck-fila { --cols: minmax(11rem, 1.6fr) repeat(calc(var(--n) - 1), minmax(6.5rem, 1fr)) 10rem; }
+.rp-num { text-align: right; justify-content: flex-end; font-variant-numeric: tabular-nums; }
+.rp-filas .ck-fila__t small { display: block; color: var(--ck-muted); font-size: .7rem; }
+.rp-vacio-acc { color: var(--ck-muted); }
+.rp-lista-t { display: flex; align-items: center; gap: .5rem; padding: .9rem 1rem .4rem; font-weight: 700; }
+.rp-lista-t .crm-ico { color: var(--ck-acc); }
+.rp-tramos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; padding: .4rem 1rem 1rem; }
+.rp-tramo { position: relative; padding: .55rem .7rem .8rem; border-radius: 10px; background: color-mix(in srgb, var(--ck-muted) 8%, transparent); min-width: 0; overflow: hidden; }
+.rp-tramo span { display: block; font-size: .7rem; color: var(--ck-muted); } .rp-tramo b { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: clamp(.82rem, 3.4vw, 1.05rem); }
+.rp-tramo i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--tr, var(--ck-acc)); border-radius: 0 4px 4px 0; }
+.rp-tramo.is-0 { --tr: #16a34a; } .rp-tramo.is-1 { --tr: #ca8a04; } .rp-tramo.is-2 { --tr: #ea580c; } .rp-tramo.is-3 { --tr: #dc2626; } .rp-tramo.is-4 { --tr: #991b1b; }
+@media (max-width: 760px) { .rp-tramos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Tarjetas (celular y tableta): el nombre arriba como título; cada cifra en su fila, etiqueta a la izquierda y valor a la derecha */
+@container ckfilas (max-width: 56rem) {
+  .ck-filas.rp-filas .ck-fila:not(.is-cab) { gap: .3rem .55rem; grid-template-columns: minmax(0, 1fr); }
+  /* sin casilla de selección: cada celda usa todo el ancho de la tarjeta */
+  .ck-filas.rp-filas .ck-fila:not(.is-cab) > .ck-fila__t, .ck-filas.rp-filas .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 1 / -1; }
+  .rp-filas .ck-fila:not(.is-cab) > .ck-fila__t { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; gap: .8rem; text-align: right; }
+  .rp-filas .ck-fila:not(.is-cab) > .ck-fila__t:first-child { display: block; text-align: left; font-weight: 700; margin-bottom: .2rem; }
+  .rp-filas .ck-fila:not(.is-cab) > .ck-fila__t:first-child > .ck-fila__lbl { display: none; }
+  .rp-filas .ck-fila:not(.is-cab) > .ck-fila__acts:has(.rp-vacio-acc) { display: none; }
+}
