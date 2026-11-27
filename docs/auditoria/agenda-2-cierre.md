@@ -79,14 +79,15 @@
   7. §4.7 y §4.8.
   8. H7 y H14.
 
-## Decisiones para Carlos
-1. ¿El efectivo de Ventas se asienta en la caja física del turno y mueve su saldo? (con el contador)
-2. ¿Un turno por caja física o caja compartida entre cajeros?
-3. ¿Encender `caja_obligatoria` por defecto?
-4. ¿Permiso nuevo `puede_supervisar_caja` (heredado de «Anular facturas») o usar «Anular facturas»?
-5. ¿Los montos por médico piden «Ver facturas»?
-6. ¿Se registra quién autorizó el descuento de la cita (`citas.descuento_por`)?
-7. Firma: ¿con la sesión y la contraseña, o dibujada (archivo privado)?
+## Decisiones de Carlos (27-nov)
+1. **Turno sobre una caja física:** todo el efectivo (Agenda, Ventas y POS) entra a esa caja y a su saldo; los gastos y
+   depósitos del día salen de ella; un turno abierto por caja. El asiento lo revisa el contador.
+2. **Caja obligatoria por defecto** para cobrar (se puede apagar en Configuraciones).
+3. **Permiso nuevo «Supervisar caja»** (`puede_supervisar_caja`). Al principio lo tienen quienes pueden «Anular
+   facturas». Sirve para aprobar diferencias, cerrar el turno de otro y reabrir.
+4. **Firma con sesión y contraseña:** quien recibe no puede ser el cajero; el impreso lleva los nombres.
+5. Por defecto (sin pregunta): los montos por médico piden «Ver facturas», y se registra quién autorizó el descuento
+   (`citas.descuento_por`).
 
 ## Consultas de cuadre
 C63–C69 están en `tools/cuadre.sql` (bloque «ag-2»): el total del día con una sola fuente, los turnos del día, la cita

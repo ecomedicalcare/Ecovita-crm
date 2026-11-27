@@ -21,7 +21,9 @@ export type VistaVentas = 'facturas' | 'por_cobrar' | 'cotizaciones' | 'notas' |
 export const VISTAS_VENTAS: [VistaVentas, string, string][] = [['facturas', 'Facturas', 'receipt-text'], ['por_cobrar', 'Por cobrar', 'hourglass'],
   ['cotizaciones', 'Cotizaciones', 'file-pen-line'], ['notas', 'Notas de crédito', 'undo-2'], ['borradores', 'Borradores', 'pencil-line'], ['anuladas', 'Anuladas', 'ban']];
 
-export interface LineaVenta { item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number }
+export interface LineaVenta { item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number;
+  /** ag-4: médico del estudio (crea la cita con él y cuenta para su producción). */
+  medico_id?: number | null }
 export interface LineaCalc extends LineaVenta { subtotal: number; descuento: number; impuesto: number; total: number }
 export interface TotalesVenta { subtotal: number; descuento: number; impuestos: number; total: number; porTasa: { tasa: number; base: number; impuesto: number }[] }
 

@@ -1,4 +1,5 @@
-import { autorInv, consumirCita, textoInv } from '../inventario/consumo';
+import { textoInv } from '../inventario/consumo';
+import { realizarCita } from './realizar';
 import { resumenError } from '@/lib/http';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -87,7 +88,9 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   }
   const res = await asientoAparte(id, q.uid);
   if (completar) await avisarEstado(id, 'completada', antes);
-  const inv = completar && antes !== 'completada' ? await consumirCita(id, await autorInv(q.uid), p) : null;
+  // ag-4 / H2: «Cobrar y completar» hace lo mismo que completar: insumos, PACS y evaluación
+  const real = completar && antes !== 'completada' ? await realizarCita(id, Number((await uno<{ p: number | null }>('SELECT paciente_id::int AS p FROM agenda.citas WHERE id = :id', { id }))?.p) || null, q.uid, p) : null;
+  const inv = real?.inv ?? null;
   const monto = Number((await uno<{ m: number }>('SELECT costo_final AS m FROM agenda.citas WHERE id = :id', { id }))?.m ?? 0);
   await log(q, 'cobrar_cita', `Cita #${id} cobrada: ${rd(monto)} · ${v.nombre} · ${v.tipo} #${v.cuenta}${res.generado ? ` · asiento ${res.numero ?? `#${String(res.asiento_id)}`}` : ' · sin asiento'}`, p, id);
   // fin-4c2: la factura con su NCF y el cobro en la caja; si algo falla, el cobro de la cita queda y se dice por qué

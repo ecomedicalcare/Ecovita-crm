@@ -22,7 +22,9 @@ export async function guardarItem(q: Quien, i: Record<string, unknown>, p: Petic
   const itbis = Math.max(0, Math.min(100, n(i.itbis_pct)));
   const d = { nombre, tipo, desc: texto(i.descripcion, 2000), cat, sub, uni, marca: texto(i.marca, 80), sku: texto(i.sku, 64), barra: texto(i.codigo_barra, 64), ref: texto(i.referencia, 64),
     precio, itbis, dur: Math.max(0, Math.trunc(n(i.duracion_minutos))), st: Math.max(0, n(i.stock_actual)), min: Math.max(0, n(i.stock_minimo)), costo: Math.max(0, n(i.costo_promedio)),
-    cc: idOnull(i.cuenta_compra_id), cv: idOnull(i.cuenta_venta_id), cs: idOnull(i.cuenta_costo_id), estatus, activo: estatus === 'activo', u: q.uid };
+    cc: idOnull(i.cuenta_compra_id), cv: idOnull(i.cuenta_venta_id), cs: idOnull(i.cuenta_costo_id), estatus, activo: estatus === 'activo', u: q.uid,
+    // ag-4 / D-A1: «Se agenda (crea cita)»; si no viene, se respeta el que tenía (nuevo: encendido en los servicios)
+    cita: typeof i.requiere_cita === 'boolean' ? i.requiere_cita : null };
   if (await uno("SELECT 1 FROM finanzas.items WHERE lower(trim(nombre)) = lower(:nombre) AND deleted_at IS NULL AND id <> :id", { nombre, id })) throw err('Ya existe un ítem activo con ese nombre.');
   if (sub && !(await uno('SELECT 1 FROM finanzas.item_subcategorias WHERE id = :sub AND categoria_id = :cat', { sub, cat }))) throw err('La subcategoría no pertenece a esa categoría.');
   const img = await imagenDe(i.imagen_b64);
@@ -30,15 +32,15 @@ export async function guardarItem(q: Quien, i: Record<string, unknown>, p: Petic
     if (id) {
       const r = await uno<{ id: number }>(`UPDATE finanzas.items SET nombre = :nombre, tipo_item = :tipo, descripcion = :desc, categoria_id = :cat, subcategoria_id = :sub, unidad_id = :uni,
           marca = :marca, sku = :sku, codigo_barra = :barra, referencia = :ref, precio = :precio, itbis_pct = :itbis, duracion_minutos = :dur, stock_actual = :st, stock_minimo = :min,
-          costo_promedio = :costo, cuenta_compra_id = :cc, cuenta_venta_id = :cv, cuenta_costo_id = :cs, estatus = :estatus, activo = :activo, actualizado_por = :u, actualizado_en = now()
+          costo_promedio = :costo, cuenta_compra_id = :cc, cuenta_venta_id = :cv, cuenta_costo_id = :cs, estatus = :estatus, activo = :activo, requiere_cita = coalesce(:cita::boolean, requiere_cita), actualizado_por = :u, actualizado_en = now()
         WHERE id = :id AND deleted_at IS NULL RETURNING id::int`, { ...d, id }, c);
       if (!r) throw err('Ítem no encontrado.', 404, 'no_encontrado');
     } else {
       await ej("SELECT pg_advisory_xact_lock(hashtext('items_numero'))", {}, c);
       const r = await uno<{ id: number }>(`INSERT INTO finanzas.items (nombre, tipo_item, descripcion, categoria_id, subcategoria_id, unidad_id, marca, sku, codigo_barra, referencia,
-          precio, itbis_pct, duracion_minutos, stock_actual, stock_minimo, costo_promedio, cuenta_compra_id, cuenta_venta_id, cuenta_costo_id, estatus, activo, numero_secuencial,
+          precio, itbis_pct, duracion_minutos, stock_actual, stock_minimo, costo_promedio, cuenta_compra_id, cuenta_venta_id, cuenta_costo_id, estatus, activo, requiere_cita, numero_secuencial,
           creado_por, actualizado_por, actualizado_en, fecha_creacion)
-        VALUES (:nombre, :tipo, :desc, :cat, :sub, :uni, :marca, :sku, :barra, :ref, :precio, :itbis, :dur, :st, :min, :costo, :cc, :cv, :cs, :estatus, :activo,
+        VALUES (:nombre, :tipo, :desc, :cat, :sub, :uni, :marca, :sku, :barra, :ref, :precio, :itbis, :dur, :st, :min, :costo, :cc, :cv, :cs, :estatus, :activo, coalesce(:cita::boolean, :tipo = 'servicio'),
           (SELECT coalesce(max(numero_secuencial), 0) + 1 FROM finanzas.items WHERE deleted_at IS NULL), :u, :u, now(), now()) RETURNING id::int`, d, c);
       return r!.id;
     }

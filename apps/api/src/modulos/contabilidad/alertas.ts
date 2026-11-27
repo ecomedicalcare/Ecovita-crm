@@ -17,7 +17,7 @@ import { dinero, err, exigir, s, type Quien } from '../tesoreria/comun';
 const VIVO = `deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo'`;
 /** flu-1 / H12: citas cobradas en la Agenda sin asiento vigente (las del POS se asientan en Ventas). Como C13 de tools/cuadre.sql. */
 const CITA_SIN_ASIENTO = `FROM agenda.citas ci WHERE ci.deleted_at IS NULL AND ci.pagado_at IS NOT NULL AND ci.item_id IS NOT NULL AND coalesce(ci.costo_final, 0) > 0
-  AND coalesce(ci.origen, '') <> 'pos' AND NOT EXISTS (SELECT 1 FROM ventas.documentos dp WHERE dp.cita_id = ci.id AND dp.origen = 'pos' AND dp.estado <> 'anulada' AND dp.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM ventas.documentos dv WHERE dv.cita_id = ci.id AND dv.origen <> 'cita' AND dv.tipo = 'factura' AND dv.estado <> 'anulada' AND dv.deleted_at IS NULL) -- ag-4 / H13: la de una venta se asienta en Ventas
   AND NOT EXISTS (SELECT 1 FROM contabilidad.asientos a WHERE a.id = ci.asiento_id AND a.estado = 'confirmado' AND a.deleted_at IS NULL)`;
 type A = Omit<AlertaCtb, 'descartada'>;
 
