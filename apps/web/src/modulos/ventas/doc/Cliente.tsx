@@ -8,7 +8,9 @@ import * as api from '../api';
 export const FINAL: ClienteVenta = { tipo: 'final', id: null, nombre: 'Consumidor final', rnc: '', correo: '', telefono: '', tipo_ncf: '', dias_credito: 0 };
 const ORIGEN = { contacto: 'Cliente', paciente: 'Paciente', final: 'Sin datos fiscales', padron: 'Padrón DGII' } as const;
 
-export function Cliente({ valor, onCambiar }: { valor: ClienteVenta | null; onCambiar: (c: ClienteVenta | null) => void }) {
+export type Atendido = { id: number; nombre: string } | null;
+export function Cliente({ valor, onCambiar, atendido = null, onAtendido }: { valor: ClienteVenta | null; onCambiar: (c: ClienteVenta | null) => void; atendido?: Atendido;
+  onAtendido?: (a: Atendido) => void }) {
   return (
     <section className="ck-card ck-sec vt-sec" aria-label="Cliente">
       <h2><Icono n="user-round" /> Cliente</h2>
@@ -24,6 +26,18 @@ export function Cliente({ valor, onCambiar }: { valor: ClienteVenta | null; onCa
           <label className="ck-field"><span className="ck-lbl">RNC o cédula (opcional)</span><input className="ck-input" maxLength={20} inputMode="numeric" value={valor.rnc}
             placeholder="Para crédito fiscal escribe el RNC" onChange={(e) => onCambiar({ ...valor, rnc: e.target.value })} />
             <DatoPadron rnc={valor.rnc} onUsar={(x) => onCambiar({ ...valor, nombre: x.nombre })} /></label>
+        </div>}
+        {/* ag-4 / D-A4: factura a una empresa y la cita a nombre del paciente atendido (salud ocupacional) */}
+        {onAtendido && ((valor.tipo === 'contacto' && !valor.paciente_id) || valor.tipo === 'padron') && <div className="vt-cli__atendido">
+          {atendido ? <div className="vt-cli"><span className="vt-cli__av"><Icono n="heart-pulse" /></span>
+            <div className="vt-cli__t"><b>{atendido.nombre}</b><small>Paciente atendido · su cita se crea al emitir</small></div>
+            <BotonIcono icono="x" etiqueta="Quitar el paciente atendido" onClick={() => onAtendido(null)} /></div>
+            : <label className="ck-field"><span className="ck-lbl">Paciente atendido (opcional)</span>
+              <Autocompletar<ClienteVenta> className="ck-input" placeholder="Buscar el paciente por nombre o cédula" aria-label="Buscar el paciente atendido"
+                buscar={(q) => api.clientes(q).then((l) => l.filter((c) => c.tipo === 'paciente' || !!c.paciente_id))}
+                pintar={(c) => <div className="ck-ac__t"><b>{c.nombre}</b><small>{[c.rnc, c.telefono].filter(Boolean).join(' · ')}</small></div>}
+                vacio={() => 'Ningún paciente coincide.'} elegir={(c) => { const id = c?.paciente_id ?? (c?.tipo === 'paciente' ? c.id : null); if (c && id) onAtendido({ id, nombre: c.nombre }); }} />
+              <small className="ck-hint">Si la factura es de una empresa por un estudio de su empleado, elige al empleado: la cita y sus estudios quedan a su nombre.</small></label>}
         </div>}
       </> : <div className="vt-cli__busca">
         <Autocompletar<ClienteVenta> className="ck-input" placeholder="Buscar cliente o paciente por nombre, RNC o cédula" aria-label="Buscar cliente" buscar={api.clientes}

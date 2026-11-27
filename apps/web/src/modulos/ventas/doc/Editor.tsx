@@ -4,7 +4,8 @@ import { calcularTotales, type ClienteVenta, type DocVenta, type LineaVenta } fr
 import { Boton, Icono, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
-import { Cliente } from './Cliente';
+import { Cliente, type Atendido } from './Cliente';
+import { nuevoUuid } from '../../pos/api';
 import { Lineas, lineaVacia } from './Lineas';
 import { Resumen } from './Resumen';
 import { VistaVivo } from './VistaVivo';
@@ -15,7 +16,7 @@ import { VistaVivo } from './VistaVivo';
  * después solo se anula). Una cotización se guarda ya numerada y se convierte en factura desde su vista.
  */
 const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-interface F { tipo: 'factura' | 'cotizacion'; cliente: ClienteVenta | null; fecha: string; vence: string; ncf_tipo_id: number; moneda: string; notas: string; lineas: LineaVenta[] }
+interface F { tipo: 'factura' | 'cotizacion'; cliente: ClienteVenta | null; fecha: string; vence: string; ncf_tipo_id: number; moneda: string; notas: string; lineas: LineaVenta[]; atendido: Atendido }
 
 export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'factura' | 'cotizacion'; paciente?: number }) {
   const ir = useNavigate(), cat = useConsulta('/api/ventas/catalogo', () => api.catalogo(''));
@@ -24,8 +25,12 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
     tipo: doc.tipo === 'cotizacion' ? 'cotizacion' : 'factura', fecha: doc.fecha, vence: doc.vence ?? '', ncf_tipo_id: doc.ncf_tipo_id ?? 0, moneda: doc.moneda, notas: doc.notas,
     cliente: { tipo: doc.contacto_id ? 'contacto' : doc.paciente_id ? 'paciente' : 'final', id: doc.contacto_id ?? doc.paciente_id, nombre: doc.cliente_nombre, rnc: doc.cliente_rnc,
       correo: doc.cliente_correo, telefono: doc.cliente_telefono, tipo_ncf: '', dias_credito: 0 },
-    lineas: doc.lineas.map(({ item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa }) => ({ item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa })),
-  } : { tipo, cliente: null, fecha: hoy(), vence: '', ncf_tipo_id: 0, moneda: 'DOP', notas: '', lineas: [] });
+    lineas: doc.lineas.map(({ item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, medico_id, cita }) => ({ item_id, descripcion, cantidad, precio, descuento_pct,
+      impuesto_id, impuesto_tasa, medico_id: medico_id ?? null, cita: !!cita })),
+    atendido: doc.paciente_atendido_id ? { id: doc.paciente_atendido_id, nombre: doc.paciente_atendido ?? '' } : null,
+  } : { tipo, cliente: null, fecha: hoy(), vence: '', ncf_tipo_id: 0, moneda: 'DOP', notas: '', lineas: [], atendido: null });
+  // ag-4 / H9: un documento nuevo lleva su UUID: si la red corta la respuesta y se reintenta, no se crea otro borrador
+  const [uuid] = useState(() => (doc ? '' : nuevoUuid()));
   const [ocupado, setOcupado] = useState<'' | 'guardar' | 'emitir'>(''), [sucio, setSucio] = useState(false);
   const tc = useConsulta(`/api/ventas/tasa?moneda=${f.moneda}&fecha=${f.fecha}`, () => api.tasa(f.moneda, f.fecha), { activa: f.moneda !== 'DOP' });
   useEffect(() => { if (cat.datos && !f.lineas.length) setF((x) => ({ ...x, lineas: [lineaVacia(cat.datos!.impuestos)] })); }, [cat.datos]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -47,10 +52,11 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
     if (emitir && !(await confirmar({ title: '¿Emitir la factura?', html: `Se le asigna su número y su comprobante fiscal (NCF) por <b>${api.dinero(totales.total, f.moneda)}</b>. Después ya no se edita: solo se anula.`, confirmButtonText: 'Emitir', icon: 'question' })).isConfirmed) return;
     setOcupado(emitir ? 'emitir' : 'guardar');
     try {
-      const r = await api.guardar({ id: doc?.id ?? 0, tipo: f.tipo, cliente: f.cliente, fecha: f.fecha, vence: f.vence, ncf_tipo_id: f.ncf_tipo_id || null, moneda: f.moneda, notas: f.notas,
+      const r = await api.guardar({ id: doc?.id ?? 0, uuid, tipo: f.tipo, cliente: f.cliente, fecha: f.fecha, vence: f.vence, ncf_tipo_id: f.ncf_tipo_id || null, moneda: f.moneda, notas: f.notas,
+        paciente_atendido_id: f.atendido?.id ?? null,
         lineas: f.lineas.filter((l) => l.descripcion.trim() || l.precio) });
       setSucio(false);
-      if (emitir) { const e = await api.emitir(r.id); toast('ok', e.mensaje); } else toast('ok', r.mensaje);
+      if (emitir) { const e = await api.emitir(r.id); toast('ok', e.cita ? `${e.mensaje} Su cita quedó en la Agenda.` : e.mensaje); } else toast('ok', r.mensaje);
       ir(`/ventas/${r.id}`, { replace: true });
     } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); } finally { setOcupado(''); }
   };
@@ -58,7 +64,7 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
   return (
     <div className="vt-doc">
       <div className="vt-doc__main">
-        <Cliente valor={f.cliente} onCambiar={(c) => poner('cliente', c)} />
+        <Cliente valor={f.cliente} onCambiar={(c) => { poner('cliente', c); poner('atendido', null); }} atendido={f.atendido} onAtendido={cot ? undefined : (a) => poner('atendido', a)} />
         <section className="ck-card ck-sec vt-sec" aria-label="Datos del documento">
           <h2><Icono n="calendar" /> Datos {cot ? 'de la cotización' : 'de la factura'}</h2>
           <div className="ck-grid ck-grid--4 vt-datos">
@@ -74,7 +80,7 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
             : `No hay tasa del ${f.moneda} para esa fecha: regístrala en Tesorería › Tasas de cambio antes de guardar.`}</p>}
           {!cot && !f.vence && <p className="ck-hint">Si no pones vencimiento, se calcula al emitir con los días de crédito del cliente (de contado si no tiene).</p>}
         </section>
-        <Lineas lineas={f.lineas} impuestos={imps} moneda={f.moneda} onCambiar={(l) => poner('lineas', l)} />
+        <Lineas lineas={f.lineas} impuestos={imps} moneda={f.moneda} onCambiar={(l) => poner('lineas', l)} medicos={cat.datos?.medicos} conPaciente={f.cliente?.tipo === 'paciente' || !!f.cliente?.paciente_id || !!f.atendido} />
         <section className="ck-card ck-sec vt-sec" aria-label="Notas">
           <h2><Icono n="sticky-note" /> Notas para el cliente</h2>
           <textarea className="ck-textarea" rows={3} maxLength={1000} value={f.notas} placeholder="Condiciones de pago, cuenta para transferencia, aclaraciones… (salen en el documento)" aria-label="Notas" onChange={(e) => poner('notas', e.target.value)} />

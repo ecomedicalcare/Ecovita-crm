@@ -23,7 +23,9 @@ export const VISTAS_VENTAS: [VistaVentas, string, string][] = [['facturas', 'Fac
 
 export interface LineaVenta { item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number;
   /** ag-4: médico del estudio (crea la cita con él y cuenta para su producción). */
-  medico_id?: number | null }
+  medico_id?: number | null;
+  /** ag-4: el ítem «se agenda» (solo para la pantalla; el servidor lo vuelve a mirar en Ítems). */
+  cita?: boolean }
 export interface LineaCalc extends LineaVenta { subtotal: number; descuento: number; impuesto: number; total: number }
 export interface TotalesVenta { subtotal: number; descuento: number; impuestos: number; total: number; porTasa: { tasa: number; base: number; impuesto: number }[] }
 
@@ -64,7 +66,9 @@ export interface NotaCreditoRef { id: number; numero: string; ncf: string; fecha
 /** Línea de la factura con lo que todavía se puede acreditar. */
 export interface LineaAcreditable { id: number; descripcion: string; cantidad: number; queda: number; queda_monto: number; precio: number; descuento_pct: number; total: number; impuesto_tasa: number; producto: boolean; insumos: boolean }
 export interface DocVenta extends DocVentaFila {
-  contacto_id: number | null; paciente_id: number | null; cliente_correo: string; cliente_telefono: string; ncf_tipo_id: number | null; ncf_tipo: string;
+  contacto_id: number | null; paciente_id: number | null;
+  /** ag-4: factura a una empresa y la cita a nombre de este paciente. */ paciente_atendido_id?: number | null; paciente_atendido?: string;
+  cliente_correo: string; cliente_telefono: string; ncf_tipo_id: number | null; ncf_tipo: string;
   notas: string; lineas: LineaCalc[]; totales: TotalesVenta; cobros: CobroVenta[]; envios: EnvioVenta[]; token: string;
   /** fin-5c1: el e-CF en la DGII (null con NCF de papel). */
   ecf?: import('./finanzas-ecf-envio.js').EnvioEcf | null; emitida_en: string | null; por: string; motivo_anulacion: string; documento_origen: string;
@@ -72,7 +76,8 @@ export interface DocVenta extends DocVentaFila {
   acreditado: number; notas_credito: NotaCreditoRef[]; acreditables: LineaAcreditable[]; documento_origen_id: number | null; codigo_modificacion: number | null; cita_id: number | null;
 }
 /** Cliente al facturar: contacto, paciente (se enlaza como cliente al emitir), del padrón de la DGII o consumidor final. */
-export interface ClienteVenta { tipo: 'contacto' | 'paciente' | 'final' | 'padron'; id: number | null; nombre: string; rnc: string; correo: string; telefono: string; tipo_ncf: string; dias_credito: number }
+export interface ClienteVenta { tipo: 'contacto' | 'paciente' | 'final' | 'padron'; id: number | null; nombre: string; rnc: string; correo: string; telefono: string; tipo_ncf: string; dias_credito: number;
+  /** ag-4: el paciente detrás de un contacto (un paciente que ya facturó). */ paciente_id?: number | null }
 
 /** Envío del documento al cliente (fin-4b). */
 export interface EnvioVenta { canal: 'email' | 'whatsapp'; destino: string; ok: boolean; detalle: string; fecha: string; por: string }

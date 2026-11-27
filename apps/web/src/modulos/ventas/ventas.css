@@ -33,6 +33,10 @@
 /* Líneas */
 .vt-lineas { display: grid; gap: .55rem; }
 .vt-linea { display: grid; grid-template-columns: minmax(12rem, 1fr) 5rem 7.5rem 5rem 8.5rem 7.5rem 2.4rem; gap: .5rem; align-items: center; }
+.vt-linea__cita { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: .4rem .8rem; padding-left: .2rem; }
+.vt-linea__cita label { display: flex; flex-direction: column; gap: .25rem; min-width: 0; flex: 1 1 16rem; } .vt-linea__cita .ck-select { min-width: 0; width: 100%; height: auto; flex: none; align-self: stretch; }
+.vt-cli__atendido { margin-top: .8rem; }
+.vt-linea__cita .ck-hint { margin: 0; flex: 1 1 14rem; } .vt-linea__lbl.is-ver { display: inline; white-space: nowrap; font-size: .78rem; color: var(--ck-muted); }
 .vt-linea.is-cab { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ck-muted); }
 .vt-linea .ck-input, .vt-linea .ck-select { min-width: 0; width: 100%; } .vt-linea input[type='number'] { text-align: right; font-variant-numeric: tabular-nums; }
 .vt-linea__tot { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
