@@ -63,10 +63,15 @@ type CobroAnulado = { documento_id: number; numero: string; monto: number; turno
 
 /** Anula un cobro dentro de la transacción `t` (lo usan «Anular cobro» y «Anular venta», flu-2 / H8). */
 async function anularCobroEn(t: Tx, q: Quien, cid: number, motivo: string): Promise<CobroAnulado> {
+  // Primero la factura y después el cobro (el mismo orden que «Anular venta» y la nota de crédito: sin bloqueos cruzados)
+  const docId = (await uno<{ d: number }>(`SELECT documento_id::int AS d FROM ventas.cobros WHERE id = :cid`, { cid }, t))?.d ?? 0;
+  const doc = await uno<{ acreditado: number }>(`SELECT acreditado::float AS acreditado FROM ventas.documentos WHERE id = :d FOR UPDATE`, { d: docId }, t);
   const c0 = await uno<{ documento_id: number; numero: string; monto: number; sesion: number | null }>(`SELECT documento_id::int AS documento_id, numero, monto::float AS monto,
       caja_sesion_id::int AS sesion FROM ventas.cobros WHERE id = :cid AND anulado_en IS NULL FOR UPDATE`, { cid }, t);
   if (!c0) throw err('Ese cobro ya no existe o ya estaba anulado.', 404, 'no_encontrado');
   if (c0.monto < 0) throw err(`El ${c0.numero} es la devolución de una nota de crédito: no se anula aparte.`, 409, 'devolucion');
+  // Auditoría H3 #1: con notas de crédito, sus cobros ya no se anulan (la devolución de la nota ya sacó ese dinero)
+  if ((doc?.acreditado ?? 0) > 0) throw err(`La factura del ${c0.numero} tiene notas de crédito: su cobro ya no se anula (la nota es la corrección).`, 409, 'con_notas');
   // flu-2 / H6: se bloquea su turno, para que no se cierre a la vez (o el cierre contaría un cobro que se está anulando)
   const st = c0.sesion ? await uno<{ numero: string; cerrado: boolean }>(`SELECT numero, estado = 'cerrada' AS cerrado FROM ventas.caja_sesiones WHERE id = :s FOR UPDATE`, { s: c0.sesion }, t) : null;
   const c = { documento_id: c0.documento_id, numero: c0.numero, monto: c0.monto, turno: st?.numero ?? null, cerrado: !!st?.cerrado };

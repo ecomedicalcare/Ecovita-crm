@@ -42,7 +42,7 @@ export function ModalNotaCredito({ d, onCerrar }: { d: DocVenta; onCerrar: (ok: 
   };
   return (
     <Modal abierto onCerrar={() => onCerrar(false)} titulo={`Nota de crédito a ${d.numero}`} icono="undo-2" onSubmit={enviar}
-      subtitulo={`Con NCF ${d.ncf.startsWith('E') ? 'E34' : 'B04'} que modifica el ${d.ncf}. Queda por acreditar ${api.dinero(redondear2(d.total - d.acreditado), d.moneda)}.`}
+      subtitulo={`Con su NCF de nota de crédito (${d.ncf.startsWith('E') ? 'E34' : 'B04, o E34 con la facturación electrónica activa'}), que modifica el ${d.ncf}. Queda por acreditar ${api.dinero(redondear2(d.total - d.acreditado), d.moneda)}.`}
       pie={<><Boton variante="ghost" onClick={() => onCerrar(false)}>Cancelar</Boton><Boton variante="primary" onClick={() => enviar()} icono="check" ocupado={oc} disabled={!listo || oc}>
         Emitir nota {total > 0 ? api.dinero(total, d.moneda) : ''}</Boton></>}>
       <div className="ck-apilado">

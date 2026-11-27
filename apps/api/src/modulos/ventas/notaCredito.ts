@@ -21,7 +21,7 @@ import { devolverInsumosNota } from './notaInventario';
 type Lin = { id: number; item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number;
   total: number; ya: number; ya_monto: number };
 type Doc = { tipo: string; estado: string; numero: string; ncf: string | null; total: number; pagado: number; acreditado: number; contacto_id: number | null; paciente_id: number | null;
-  cliente_nombre: string; cliente_rnc: string | null; cliente_correo: string | null; cliente_telefono: string | null; moneda: string; tasa_cambio: number; cita_id: number | null };
+  cliente_nombre: string; cliente_rnc: string | null; cliente_correo: string | null; cliente_telefono: string | null; moneda: string; tasa_cambio: number; cita_id: number | null; origen: string };
 
 export async function emitirNotaCredito(q: Quien, i: Record<string, unknown>, p: Peticion) {
   exigir(q, 'puede_anular_facturas', 'No tienes permiso para hacer notas de crédito (pide «Anular facturas»).');
@@ -34,7 +34,7 @@ export async function emitirNotaCredito(q: Quien, i: Record<string, unknown>, p:
   const r = await tx(async (t) => {
     const f = await uno<Doc>(`SELECT tipo, estado, coalesce(numero, '') AS numero, ncf, total::float AS total, pagado::float AS pagado, acreditado::float AS acreditado,
         contacto_id::int AS contacto_id, paciente_id::int AS paciente_id, cliente_nombre, cliente_rnc, cliente_correo, cliente_telefono, moneda,
-        coalesce(nullif(tasa_cambio, 0), 1)::float AS tasa_cambio, cita_id::int AS cita_id FROM ventas.documentos WHERE id = :fid AND deleted_at IS NULL FOR UPDATE`, { fid }, t);
+        coalesce(nullif(tasa_cambio, 0), 1)::float AS tasa_cambio, cita_id::int AS cita_id, origen FROM ventas.documentos WHERE id = :fid AND deleted_at IS NULL FOR UPDATE`, { fid }, t);
     if (!f || f.tipo !== 'factura') throw err('Esa factura ya no existe.', 404, 'no_encontrado');
     if (!['emitida', 'parcial', 'pagada', 'vencida'].includes(f.estado) || !f.ncf) throw err('Solo se hace una nota de crédito a una factura emitida y vigente.');
     if (f.ncf.startsWith('E')) {
@@ -48,24 +48,49 @@ export async function emitirNotaCredito(q: Quien, i: Record<string, unknown>, p:
         coalesce((SELECT sum(x.total) FROM ventas.lineas x JOIN ventas.documentos n ON n.id = x.documento_id
           WHERE x.linea_origen_id = l.id AND n.estado <> 'anulada' AND n.deleted_at IS NULL), 0)::float AS ya_monto
       FROM ventas.lineas l WHERE l.documento_id = :fid ORDER BY l.orden, l.id`, { fid }, t);
-    const elegidas = pedido.filter((x) => x.cantidad > 0 || x.monto > 0).map((x) => {
+    const piden = pedido.filter((x) => x.cantidad > 0 || x.monto > 0);
+    if (new Set(piden.map((x) => x.id)).size !== piden.length) throw err('Una línea aparece dos veces: pide cada línea una sola vez.'); // auditoría #3
+    const elegidas = piden.map((x) => {
       const l = ls.find((y) => y.id === x.id);
       if (!l) throw err('Una de las líneas no es de esta factura.');
       const queda = redondear2(l.cantidad - l.ya), quedaMonto = redondear2(l.total - l.ya_monto), porMonto = !(x.cantidad > 0);
       if (!porMonto && x.cantidad > queda) throw err(`«${l.descripcion}»: solo quedan ${queda} por acreditar.`);
-      // Por monto: una unidad sin descuento con el ITBIS de la línea, que suma lo pedido (precio sin ITBIS)
-      const linea = porMonto ? { ...l, cantidad: 1, descuento_pct: 0, precio: redondear2(x.monto / (1 + l.impuesto_tasa / 100)) } : { ...l, cantidad: x.cantidad };
-      return { l, linea, porMonto, quedaMonto, devolver: x.devolver && !porMonto };
+      // Por monto: una unidad sin descuento; la base es el monto sin ITBIS y el ITBIS, la diferencia (auditoría #5: suma exacto lo pedido)
+      const base = redondear2(x.monto / (1 + l.impuesto_tasa / 100));
+      const linea = porMonto ? { ...l, cantidad: 1, descuento_pct: 0, precio: base } : { ...l, cantidad: x.cantidad };
+      return { l, linea, porMonto, monto: x.monto, base, quedaMonto, devolver: x.devolver && !porMonto };
     });
-    const { lineas, totales } = calcularTotales(elegidas.map((x) => x.linea));
+    const lineas = calcularTotales(elegidas.map((x) => x.linea)).lineas.map((l, k) => {
+      const x = elegidas[k]!;
+      return x.porMonto ? { ...l, subtotal: x.base, descuento: 0, impuesto: redondear2(x.monto - x.base), total: x.monto } : l;
+    });
     for (const [k2, x] of elegidas.entries())
-      if (lineas[k2]!.total > x.quedaMonto + 0.01) throw err(`«${x.l.descripcion}»: solo quedan ${x.quedaMonto.toFixed(2)} por acreditar.`);
+      if (lineas[k2]!.total > x.quedaMonto + 0.005) throw err(`«${x.l.descripcion}»: solo quedan ${x.quedaMonto.toFixed(2)} por acreditar.`);
+    const suma = () => redondear2(lineas.reduce((a2, l) => a2 + l.total, 0));
     const restante = redondear2(f.total - f.acreditado);
-    if (totales.total > restante + 0.01) throw err(`La nota pasa de lo que queda por acreditar en la factura (${restante.toFixed(2)}).`);
+    if (suma() > restante + 0.005) throw err(`La nota pasa de lo que queda por acreditar en la factura (${restante.toFixed(2)}).`);
     const todo = ls.every((l) => redondear2(l.total - l.ya_monto - (lineas[elegidas.findIndex((x) => x.l.id === l.id)]?.total ?? 0)) <= 0.01);
-    const monto = todo ? restante : totales.total; // la última nota cierra exacto lo facturado (centavos del redondeo)
-    // Lo que rebaja del saldo y lo que se devuelve al cliente
-    const pendiente = Math.max(0, redondear2(f.total - f.acreditado - f.pagado)), devuelve = redondear2(monto - Math.min(monto, pendiente));
+    // Auditoría #4: la última nota cierra exacto lo facturado; el centavo del redondeo va en una línea (ITBIS si lo tiene, si no
+    // su descuento), así líneas, total, XML y asiento dicen lo mismo
+    const dif = todo ? redondear2(restante - suma()) : 0;
+    if (dif !== 0) {
+      const k = Math.max(0, lineas.findIndex((l) => l.impuesto_tasa > 0)), l = lineas[k]!;
+      if (l.impuesto_tasa > 0) lineas[k] = { ...l, impuesto: redondear2(l.impuesto + dif), total: redondear2(l.total + dif) };
+      else if (l.descuento - dif >= 0) lineas[k] = { ...l, descuento: redondear2(l.descuento - dif), total: redondear2(l.total + dif) };
+    }
+    const totales = { subtotal: redondear2(lineas.reduce((a2, l) => a2 + l.subtotal, 0)), descuento: redondear2(lineas.reduce((a2, l) => a2 + l.descuento, 0)),
+      impuestos: redondear2(lineas.reduce((a2, l) => a2 + l.impuesto, 0)), total: suma() };
+    const monto = totales.total;
+    // Lo que rebaja del saldo y lo que se devuelve al cliente. Auditoría #2: la factura de una cita se cobró en la Agenda (su
+    // dinero está en el asiento de la cita, no en Clientes por cobrar): todo lo acreditado se devuelve, y sin cobro no hay nota
+    let pendiente = Math.max(0, redondear2(f.total - f.acreditado - f.pagado));
+    if (f.origen === 'cita') {
+      const cobrada = await uno(`SELECT 1 AS x FROM agenda.citas WHERE id = :c AND pagado_at IS NOT NULL`, { c: f.cita_id }, t);
+      if (!cobrada) throw err('La cita de esta factura no tiene cobro: anula la factura en vez de hacerle una nota de crédito.', 409, 'cita_sin_cobro');
+      pendiente = 0;
+    }
+    const devuelve = redondear2(monto - Math.min(monto, pendiente));
+    if (devuelve > 0 && metodo === 'seguro') throw err('Una devolución no se hace por el seguro: elige efectivo, tarjeta, transferencia, cheque u otro.');
     if (devuelve > 0 && !METODOS_COBRO.some(([k2]) => k2 === metodo)) throw err('Elige cómo se le devuelve el dinero al cliente.');
     const caja = devuelve > 0 ? await sesionAbierta(q.uid, t) : null;
     if (devuelve > 0 && !caja && (metodo === 'efectivo' || (await cfgBool('caja_obligatoria', false))))

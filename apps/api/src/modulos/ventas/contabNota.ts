@@ -45,6 +45,8 @@ export async function asentarNota(c: Cliente, id: number, uid: number): Promise<
   if (!(neto > 0)) return {};
   const txt = `Nota de crédito ${String(d.numero)}${d.ncf ? ` — NCF ${String(d.ncf)}` : ''} a la factura ${String(d.factura)} — ${String(d.cliente_nombre)}`.slice(0, 250);
   const lin = [...debe, ...(dsc > 0 ? [{ cuenta: desc, debe: 0, haber: dsc }] : []), ...(rebaja > 0 ? [{ cuenta: cxc, debe: 0, haber: rebaja }] : []), ...salidas];
+  // Auditoría #4: nunca un asiento descuadrado (queda sin asiento y avisa)
+  if (Math.abs(r2(lin.reduce((a, l) => a + l.debe - l.haber, 0))) > 0.001 || rebaja < 0) return { aviso: 'Sin asiento: la nota no cuadra (revisa sus líneas y la devolución).' };
   const numero = await siguienteNumero(dia.codigo, c);
   const aid = await nuevoAsiento(c, { numero, diario: dia.id, fecha: String(d.f), periodo: per.id, ref: `nota:${id}`, desc: txt, monto: total, uid }, lin.map((l) => ({ ...l, desc: txt })));
   await ej(`UPDATE ventas.documentos SET asiento_id = :aid WHERE id = :id`, { aid, id }, c);

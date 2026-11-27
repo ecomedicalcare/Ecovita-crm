@@ -21,8 +21,8 @@ SELECT ci.id cita, d.numero, c.numero recibo FROM agenda.citas ci JOIN ventas.do
 SELECT a.referencia, count(*) FROM contabilidad.asientos a WHERE a.estado='confirmado' AND a.deleted_at IS NULL AND a.referencia IS NOT NULL AND a.referencia NOT LIKE 'reversa:%' AND NOT EXISTS (SELECT 1 FROM contabilidad.asientos r WHERE r.referencia='reversa:'||a.id AND r.estado='confirmado' AND r.deleted_at IS NULL) GROUP BY a.referencia HAVING count(*)>1;
 \echo C11 asiento descuadrado (cabecera o detalle)
 SELECT a.id, a.numero, a.total_debe, a.total_haber, sum(d.debe) debe, sum(d.haber) haber FROM contabilidad.asientos a JOIN contabilidad.asientos_detalle d ON d.asiento_id=a.id AND d.deleted_at IS NULL WHERE a.deleted_at IS NULL AND a.estado='confirmado' GROUP BY a.id HAVING sum(d.debe)<>sum(d.haber) OR sum(d.debe)<>a.total_debe OR a.total_debe<>a.total_haber;
-\echo C12 doble asiento del mismo dinero de la cita (Agenda y Ventas)
-SELECT d.id, d.numero, d.asiento_id doc_asiento, c.numero recibo, c.asiento_id cobro_asiento FROM ventas.documentos d LEFT JOIN ventas.cobros c ON c.documento_id=d.id AND c.anulado_en IS NULL WHERE d.origen='cita' AND (d.asiento_id IS NOT NULL OR c.asiento_id IS NOT NULL);
+\echo C12 doble asiento del mismo dinero de la cita (Agenda y Ventas) (la devolucion de una nota de credito va en el asiento de la nota: no cuenta)
+SELECT d.id, d.numero, d.asiento_id doc_asiento, c.numero recibo, c.asiento_id cobro_asiento FROM ventas.documentos d LEFT JOIN ventas.cobros c ON c.documento_id=d.id AND c.anulado_en IS NULL AND c.monto > 0 WHERE d.origen='cita' AND (d.asiento_id IS NOT NULL OR c.asiento_id IS NOT NULL);
 \echo C13 cita cobrada en la Agenda sin asiento confirmado (las del POS se asientan en Ventas: no cuentan)
 SELECT ci.id, ci.pagado_at, ci.monto_pagado FROM agenda.citas ci WHERE ci.deleted_at IS NULL AND ci.pagado_at IS NOT NULL AND coalesce(ci.origen,'')<>'pos' AND NOT EXISTS (SELECT 1 FROM ventas.documentos dp WHERE dp.cita_id=ci.id AND dp.origen='pos' AND dp.estado<>'anulada') AND NOT EXISTS (SELECT 1 FROM contabilidad.asientos a WHERE a.id=ci.asiento_id AND a.estado='confirmado' AND a.deleted_at IS NULL);
 \echo C14 cobro vigente sin asiento cuya factura si lo tiene (no aparece en Contabilizar pendientes)
@@ -97,3 +97,7 @@ SELECT n.id, n.numero, o.numero factura FROM ventas.documentos n JOIN ventas.doc
 SELECT id, desde_ncf, hasta_ncf, anecf_estado, anecf_intentos FROM finanzas.ncf_anulados WHERE deleted_at IS NULL AND upper(left(desde_ncf,1))='E' AND coalesce(anecf_estado,'pendiente')<>'aceptado';
 \echo C48 e-CF anulado antes de enviarse (sacado de la cola) sin su e-NCF en los anulados (no iria al ANECF)
 SELECT e.encf, d.numero FROM finanzas.ecf_envios e JOIN ventas.documentos d ON d.id=e.documento_id WHERE e.estado='anulado' AND NOT EXISTS (SELECT 1 FROM finanzas.ncf_anulados a WHERE a.desde_ncf=e.encf AND a.deleted_at IS NULL);
+\echo C49 nota de credito E34 rechazada por la DGII (acreditado, devolucion y asiento aplicados sin comprobante valido)
+SELECT n.id, n.numero, n.ncf, e.estado FROM ventas.documentos n JOIN finanzas.ecf_envios e ON e.documento_id=n.id WHERE n.tipo='nota_credito' AND e.estado='rechazado';
+\echo C50 asiento descuadrado de una nota de credito
+SELECT a.numero, sum(d.debe) debe, sum(d.haber) haber FROM contabilidad.asientos a JOIN contabilidad.asientos_detalle d ON d.asiento_id=a.id WHERE a.referencia LIKE 'nota:%' GROUP BY a.id, a.numero HAVING abs(sum(d.debe)-sum(d.haber))>0.005;

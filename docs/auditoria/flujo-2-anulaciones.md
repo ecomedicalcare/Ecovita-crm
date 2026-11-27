@@ -70,8 +70,8 @@ La columna «Carlos» indica si el arreglo necesita su decisión.
 | # | Sev. | Hallazgo | Escenario | Arreglo | Carlos | Estado |
 |---|---|---|---|---|---|---|
 | H1 | **Crítica** | La acción `emitir` de Ventas quedó dentro de un comentario (`ventas/[accion]/route.ts`, commit 99038e6) | «Emitir factura» del editor responde 404 | Poner `emitir` en su propia línea | no | **arreglado** (PR #179): `emitir` en su propia línea; probado |
-| H2 | Alta | Anular un e-CF no lo saca de la cola de la DGII ni emite nota de crédito E34; el e-NCF va al 608 como si fuera de papel | Se emite un E32 y se anula a los 2 minutos: la DGII lo recibe igual (C27) | Si no se envió: sacarlo de la cola y anularlo con ANECF. Si se envió: bloquear y pedir E34. No enviar documentos anulados | **sí** | pendiente |
-| H3 | Alta | No hay notas de crédito (B04/E34) y los mensajes las ofrecen | Factura pagada de un período cerrado, o devolución parcial | Ronda propia: nota de crédito con documento de origen; Σ ≤ total; asiento contrario; devolución en el turno; insumos opcionales; E34 | **sí** | pendiente |
+| H2 | Alta | Anular un e-CF no lo saca de la cola de la DGII ni emite nota de crédito E34; el e-NCF va al 608 como si fuera de papel | Se emite un E32 y se anula a los 2 minutos: la DGII lo recibe igual (C27) | Si no se envió: sacarlo de la cola y anularlo con ANECF. Si se envió: bloquear y pedir E34. No enviar documentos anulados | **sí** | **arreglado** (27-nov, migración 061): sale de la cola («anulado») y va al ANECF con reintentos; si ya se envió, 409 «nota de crédito E34»; probado con el simulador |
+| H3 | Alta | No hay notas de crédito (B04/E34) y los mensajes las ofrecen | Factura pagada de un período cerrado, o devolución parcial | Ronda propia: nota de crédito con documento de origen; Σ ≤ total; asiento contrario; devolución en el turno; insumos opcionales; E34 | **sí** | **arreglado** (27-nov, migración 061): ver `docs/modulos/finanzas.md` «flu-2 · H2 + H3»; probado B04 y E34 |
 | H4 | Alta | Doble ingreso: la Agenda deja cobrar una cita del POS cuyo cobro se anuló en Ventas | Asiento `cita:` y `venta:` del mismo servicio (C31, C40, C42) | El cobro de la Agenda responde 409 si la cita tiene una factura vigente que no es de la Agenda | no | **arreglado**: la Agenda responde 409 «cóbrala en Ventas» si la cita tiene factura vigente que no es de la Agenda (también dentro del UPDATE); probado |
 | H5 | Alta | Reabrir el turno después de una devolución de H8: al volver a cerrarlo, el cobro sale dos veces | C17, C32 | `totalesDe` cuenta lo anulado con devolución en otro turno | no | **arreglado**: `totalesDe` cuenta lo devuelto en otro turno; probado: reabrir y volver a cerrar deja el mismo total (35,350) |
 | H6 | Media | Anular y cobrar no bloquean el turno: carreras con el cierre | C33, C34 | `FOR UPDATE` del turno al anular y al cobrar | no | **arreglado**: anular bloquea el turno del cobro (`FOR UPDATE`) y cobrar lo toma con `FOR SHARE` dentro de la transacción |
@@ -114,3 +114,36 @@ La columna «Carlos» indica si el arreglo necesita su decisión.
 - **H2 + H3 (siguiente ronda, «nota de crédito, E34 y ANECF»):** la nota de crédito puede ser **parcial o total** (Σ ≤ total
   de la factura); al devolver ítems físicos, casilla **«Devolver al inventario»** en cada nota (marcada en productos,
   desmarcada en servicios).
+
+## H2 + H3 hechos (27-nov-2026)
+Probado por la API con datos ficticios:
+- E34 parcial por monto, aceptada por el simulador con el XSD oficial;
+- B04 de una unidad con devolución en efectivo (asiento: ingresos 1,000 + ITBIS 180 contra caja 1,180);
+- B04 del resto, que cierra exacto lo facturado, y el rechazo de una nota que se pasa;
+- «Devolver al inventario» de una cita (vuelven 2 de 4 unidades) y después reabrir la cita (vuelven solo las 2 que quedaban);
+- e-CF anulado antes de enviarse, con su ANECF aceptado; e-CF ya enviado, que da 409.
+
+`tools/cuadre.sql`: todo en 0 salvo C24 (cita «Por cobrar»).
+
+### Auditoría de H2 + H3 con `auditor-finanzas` (27-nov)
+El agente validó el E34 y el ANECF contra el XSD. Arreglado y probado:
+- **#1 (alta):** se podía anular el cobro de una factura con nota y devolución, y eso le pagaba dos veces al cliente. Ahora
+  responde 409, y la factura se bloquea antes que el cobro.
+- **#2 (alta):** la nota de una factura de cita acreditaba Clientes por cobrar sin que existiera ese cargo. Ahora se
+  devuelve todo lo acreditado, y si la cita no tiene cobro no se deja hacer la nota.
+- **#3 (alta):** pedir la misma línea dos veces dejaba acreditar unidades de más. Ahora se rechaza.
+- **#4:** el centavo de redondeo de la última nota descuadraba el asiento. Ahora va en una línea, y un asiento
+  descuadrado no se graba.
+- **#5:** acreditar por monto daba un total exacto al pedido.
+- **#9:** la anulación manual de NCF va en una transacción con la secuencia bloqueada.
+- Además: las devoluciones aparecen en el resumen de la caja, no se puede devolver por el seguro y se agregaron C49, C50 y
+  el ajuste de C12.
+
+**Para Carlos (no hechos):**
+1. **#7:** una nota emitida a más de 30 días no rebaja el ITBIS ya declarado. Hoy el asiento lo rebaja siempre.
+   ¿Ese ITBIS va a ingresos o a gasto? Hay que confirmarlo con el contador.
+2. **#6:** si la DGII rechaza un E34, la nota ya rebajó el saldo y devolvió el dinero. Hace falta decidir cómo se
+   corrige: reemitir la nota o revertirla. C49 lo detecta.
+3. **#8:** si la conexión se cae justo después de enviar un e-CF, no queda marcado como enviado. Se propone marcarlo
+   «enviando» antes de mandarlo y consultar a la DGII antes de dejar anular.
+4. Después de una nota total con devolución, la cita queda «cobrada» en la Agenda. ¿Debe cambiar?
