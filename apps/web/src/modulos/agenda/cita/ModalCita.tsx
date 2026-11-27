@@ -6,7 +6,8 @@ import { cita, enviar, type PacienteCita, type RespGuardar } from '../api';
 import { dinero, diaLargo, h12 } from '../util';
 import { cobertura, duracion, formDe, formVacio, pagaPaciente, total, type FormCita, type Poner } from './estado';
 import { Seguro } from './Seguro';
-import { Estudios, Horario, Paciente } from './Secciones';
+import { Horario } from './Horario';
+import { Estudios, Paciente } from './Secciones';
 import '@/kit/estilos/modulos/agenda.css';
 
 /**

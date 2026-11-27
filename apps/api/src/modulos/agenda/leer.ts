@@ -22,8 +22,9 @@ export async function opciones(q: Quien): Promise<OpcionesAgenda> {
       dia_semana: Number(h.dia_semana), activo: !!h.activo, hora_inicio: (h.hi as string) ?? null, hora_fin: (h.hf as string) ?? null, pausa_inicio: (h.pi as string) ?? null,
       pausa_fin: (h.pf as string) ?? null, max_citas_dia: h.max_citas_dia == null ? null : Number(h.max_citas_dia) })),
     ars: await sel<{ id: number; nombre: string }>(`SELECT id::int AS id, nombre FROM finanzas.ars WHERE activa AND deleted_at IS NULL ORDER BY nombre`), // fin-9a
-    estudios: (await sel<Record<string, unknown>>(`SELECT id, nombre, duracion_minutos, precio FROM finanzas.items WHERE activo AND tipo_item = 'servicio' AND deleted_at IS NULL ORDER BY nombre`))
-      .map((e) => ({ id: Number(e.id), nombre: String(e.nombre), duracion_minutos: Number(e.duracion_minutos ?? 0) || d.duracion, precio: e.precio == null ? null : Number(e.precio) })),
+    estudios: (await sel<Record<string, unknown>>(`SELECT id, nombre, duracion_minutos, precio, recurso_id FROM finanzas.items WHERE activo AND tipo_item = 'servicio' AND deleted_at IS NULL ORDER BY nombre`))
+      .map((e) => ({ id: Number(e.id), nombre: String(e.nombre), duracion_minutos: Number(e.duracion_minutos ?? 0) || d.duracion, precio: e.precio == null ? null : Number(e.precio),
+        recurso_id: e.recurso_id == null ? null : Number(e.recurso_id) })), // ag-1c: su sala o equipo
     perm: {
       ver: puede(q, 'puede_ver_citas'), crear: puede(q, 'puede_crear_citas'), editar: puede(q, 'puede_editar_citas'), eliminar: puede(q, 'puede_eliminar_citas'),
       cambiarEstado: puede(q, 'puede_cambiar_estado'), anularCobro: puede(q, 'puede_anular_facturas'), sobrecupo: puede(q, 'puede_agendar_sobrecupo'), recordatorio: puede(q, 'puede_enviar_recordatorios'), configurar: puede(q, 'puede_configurar_sistema'),

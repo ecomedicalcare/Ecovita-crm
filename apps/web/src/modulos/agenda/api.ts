@@ -42,10 +42,11 @@ export interface PacienteCita {
 export const seguros = (paciente: number) => api<import('@ecovita/shared').SeguroPaciente[]>(`${B}seguros?${qs({ paciente })}`);
 export const pacientes = (q: string, id = 0) => api<{ rows: PacienteCita[] }>(`${B}pacientes?${qs({ q, id })}`).then((r) => r.rows);
 export interface Slot { hora: string; disponible: boolean }
-export const disponibilidad = (fecha: string, duracion: number, medico: number, excluir: number) =>
-  api<{ slots: Slot[]; mensaje: string }>(`${B}disponibilidad?${qs({ fecha, duracion, medico, excluir })}`);
-export const primerHueco = (desde: string, duracion: number, medico: number, excluir: number) =>
-  api<{ encontrado: boolean; primero?: { fecha: string; hora: string }; opciones?: { fecha: string; hora: string }[]; mensaje?: string }>(`${B}primer_hueco?${qs({ desde, duracion, medico, excluir })}`);
+/** ag-1c: `recursos` = las salas o equipos de los estudios elegidos («1,4»): un horario donde ya están ocupados no sale libre. */
+export const disponibilidad = (fecha: string, duracion: number, medico: number, excluir: number, recursos = '') =>
+  api<{ slots: Slot[]; mensaje: string }>(`${B}disponibilidad?${qs({ fecha, duracion, medico, excluir, recursos })}`);
+export const primerHueco = (desde: string, duracion: number, medico: number, excluir: number, recursos = '') =>
+  api<{ encontrado: boolean; primero?: { fecha: string; hora: string }; opciones?: { fecha: string; hora: string }[]; mensaje?: string }>(`${B}primer_hueco?${qs({ desde, duracion, medico, excluir, recursos })}`);
 export const claveHuecos = (fecha: string, medico: number) => `${B}huecos?${qs({ fecha, medico })}`;
 export const huecos = (fecha: string, medico: number) => api<{ huecos: { desde: string; hasta: string; minutos: number }[]; mensaje: string }>(claveHuecos(fecha, medico));
 export interface EnEspera {

@@ -98,3 +98,8 @@ export const guardarNcf = (f: Record<string, unknown>) => postNcf<{ mensaje: str
 export const accionNcf = (id: number, accion: 'alternar' | 'eliminar') => postNcf<{ mensaje: string }>('ncf_accion', { id, accion });
 export const tipoNcf = (id: number, activo: boolean) => postNcf<{ mensaje: string }>('ncf_tipo', { id, activo });
 export const anularNcf = (f: Record<string, unknown>) => postNcf<{ mensaje: string }>('ncf_anular', f);
+
+// ── Salas y equipos (ag-1c parte 2) ──
+export const CLAVE_RECURSOS = '/api/configuracion/recursos';
+export const recursos = () => api<import('@ecovita/shared').RecursoAgenda[]>(CLAVE_RECURSOS, { cache: 'no-store' });
+export const guardarRecurso = (r: Partial<import('@ecovita/shared').RecursoAgenda>) => post<{ id: number; mensaje: string }>('recurso_guardar', r);

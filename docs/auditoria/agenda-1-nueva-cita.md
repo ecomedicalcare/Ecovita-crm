@@ -114,3 +114,28 @@ Modelo de datos propuesto por `auditor-flujos` (a revisar en cada ronda): `finan
   - «No es la misma persona»: se crea su ficha;
   - cita nueva con la cédula de una ficha: se vincula sola al agendar.
 - **Queda (A7, POS):** una cita sin cobrar y sin ficha sigue sin aparecer en el POS por paciente.
+
+## ag-1c (parte 1) · hecha (27-nov, migración 070)
+- **Ausencias del médico** (`clinico.medico_ausencias`): en su ficha, pestaña Horario, bloque «Ausencias» (desde, hasta,
+  motivo; las cambia quien puede editar al médico). En esos días la Agenda no ofrece sus horarios, el primer hueco los salta
+  y el servidor no acepta citas suyas (salvo sobrecupo con su permiso). Al guardarla se avisa cuántas citas tiene esos días.
+- **Motivo junto a la hora** (paridad con el PHP): «Horario disponible», «Ese horario ya está ocupado», «Fuera del horario
+  de atención o del médico», o el feriado o la ausencia del día.
+- **Primer hueco libre con 3 opciones** (se habían perdido): el primero se elige solo y salen «Otras opciones» (otra del
+  mismo día y la de otro día).
+- «Cuándo» pasó a `agenda/cita/Horario.tsx`.
+- Probado por la API: con la ausencia, el día no ofrece horarios («El médico no atiende ese día (Congreso…)»), el primer
+  hueco la salta, recepción no puede editarlas (403) y quitarla devuelve los horarios.
+
+## ag-1c (parte 2) · hecha (27-nov, migración 071)
+**Decisión de Carlos:** la sala o el equipo se define **en el ítem**.
+- `agenda.recursos` (sala o equipo, activo); `finanzas.items.recurso_id`; `agenda.cita_estudios.recurso_id` (la cita lo copia
+  del ítem al guardar).
+- **Configuraciones › Mi empresa › Horarios y feriados › Salas y equipos:** agregar, editar y apagar (se guarda al momento,
+  con el permiso de Horarios). **Finanzas › Ítems:** «Sala o equipo que usa» en los servicios.
+- **Choque:** dos citas que usan el mismo equipo a la misma hora chocan aunque sean de médicos distintos (al crear, editar y
+  mover); el aviso dice «Sonógrafo 1 ya está ocupado a esa hora (…)». Los horarios libres y el primer hueco del modal ya
+  descuentan la sala o el equipo de los estudios elegidos.
+- Probado por la API: médico 1 y médico 2 con el mismo sonógrafo a las 10:00 → choque; un estudio sin equipo a esa hora →
+  entra; los horarios libres con `recursos=1` marcan las 10:00 ocupadas.
+- **Queda:** la reserva web no mira los equipos (solo médico y horario).

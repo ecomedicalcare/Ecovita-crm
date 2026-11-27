@@ -1,2 +1,12 @@
 /* Hojas del módulo (medicos): ya no van en el CSS inicial (auditoría de carga #4); las importa cada pieza que usa sus clases. */
 @import '../ecovita/medicos.css';
+/* ag-1c · ausencias del médico */
+.md-aus { display: grid; gap: .7rem; margin-top: 1.4rem; }
+.md-aus__form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .7rem; padding: .9rem 1rem; align-items: end; }
+.md-aus__motivo { grid-column: span 2; } @media (max-width: 560px) { .md-aus__motivo { grid-column: auto; } }
+.md-aus__acc { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.md-aus__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.md-aus__lista li { display: flex; align-items: center; gap: .65rem; padding: .55rem .7rem; border-radius: .9rem; background: color-mix(in srgb, var(--ck-acc) 6%, transparent); }
+.md-aus__lista li.is-pasada { opacity: .6; }
+.md-aus__ico { width: 2rem; height: 2rem; flex: none; border-radius: .7rem; display: grid; place-items: center; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.md-aus__t { display: grid; min-width: 0; flex: 1; } .md-aus__t b { overflow-wrap: anywhere; } .md-aus__t small { color: var(--ck-muted); font-size: .76rem; overflow-wrap: anywhere; }

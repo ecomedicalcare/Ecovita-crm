@@ -1,15 +1,15 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { NACIONALIDADES, type OpcionesAgenda } from '@ecovita/shared';
 import { Alternar, Autocompletar, Boton, BotonIcono, Icono } from '@/kit';
-import { useScrollSutil } from '@/kit/useScrollSutil';
-import { disponibilidad, pacientes, primerHueco, type PacienteCita, type Slot } from '../api';
-import { diaCorto, dinero, h12 } from '../util';
+import { pacientes, type PacienteCita } from '../api';
+import { dinero } from '../util';
 import { AvisoDup } from './AvisoDup';
-// ag-1b: el lector de Pacientes (cámara + OCR) solo se descarga al abrirlo
-const ModalLector = lazy(() => import('../../pacientes/lector/ModalLector').then((m) => ({ default: m.ModalLector })));
 import { lineaVacia, neto, subtotal, total, type FormCita, type Poner } from './estado';
 import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
+
+// ag-1b: el lector de Pacientes (cámara + OCR) solo se descarga al abrirlo
+const ModalLector = lazy(() => import('../../pacientes/lector/ModalLector').then((m) => ({ default: m.ModalLector })));
 
 /**
  * Secciones del formulario de cita: paciente (buscar en Pacientes o escribir uno nuevo), cuándo (fecha, médico,
@@ -94,45 +94,6 @@ export function Paciente({ f, poner, elegir }: { f: FormCita; poner: Poner; eleg
   );
 }
 
-export function Horario({ f, poner, op, dur, excluir }: { f: FormCita; poner: Poner; op: OpcionesAgenda; dur: number; excluir: number }) {
-  const [slots, setSlots] = useState<Slot[] | null>(null);
-  const [msg, setMsg] = useState('');
-  const [buscando, setBuscando] = useState(false);
-  useEffect(() => {
-    if (!f.fecha) return setSlots(null);
-    let vivo = true;
-    void disponibilidad(f.fecha, dur, f.medico_id ?? 0, excluir).then((r) => { if (vivo) { setSlots(r.slots); setMsg(r.mensaje); } }).catch(() => vivo && setSlots(null));
-    return () => { vivo = false; };
-  }, [f.fecha, f.medico_id, dur, excluir]);
-  const primero = async () => {
-    setBuscando(true);
-    try {
-      const r = await primerHueco(f.fecha || op.hoy, dur, f.medico_id ?? 0, excluir);
-      if (r.encontrado && r.primero) { poner('fecha', r.primero.fecha); poner('hora', r.primero.hora); } else setMsg(r.mensaje ?? 'Sin horarios libres.');
-    } finally { setBuscando(false); }
-  };
-  const fuera = f.hora && slots && !slots.some((s) => s.hora === f.hora);
-  return (
-    <section className="ag-form__sec">
-      <h3><Icono n="calendar-clock" /> Cuándo <small>{dur} min</small></h3>
-      <div className="ck-grid ck-grid--3 ag-form__grid">
-        <label className="ck-field"><span className="ck-label">Fecha <span className="req">*</span></span><input type="date" className="ck-input" value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></label>
-        <label className="ck-field"><span className="ck-label">Hora <span className="req">*</span></span><input type="time" className="ck-input" step={300} value={f.hora} onChange={(e) => poner('hora', e.target.value)} /></label>
-        <label className="ck-field"><span className="ck-label">Médico</span>
-          <select className="ck-select" value={f.medico_id ?? ''} onChange={(e) => poner('medico_id', Number(e.target.value) || null)}>
-            <option value="">Sin asignar</option>{op.medicos.map((m) => <option key={m.id} value={m.id}>{m.titulo} {m.nombre} {m.apellido}{m.especialidad ? ` · ${m.especialidad}` : ''}</option>)}
-          </select></label>
-      </div>
-      <div className="ag-slots">
-        <Boton variante="soft" tamano="sm" icono="sparkles" ocupado={buscando} onClick={() => void primero()}>Primer hueco libre</Boton>
-        {f.fecha && slots && <span className="ck-hint">{diaCorto(f.fecha)} · {slots.filter((s) => s.disponible).length} horarios libres</span>}
-      </div>
-      {slots && slots.length > 0 && <ListaSlots slots={slots} hora={f.hora} poner={(h) => poner('hora', h)} />}
-      {(msg || fuera) && <p className="ck-hint"><Icono n="info" /> {fuera ? 'La hora elegida está fuera de los horarios libres del día (se puede agendar igual).' : msg}</p>}
-    </section>
-  );
-}
-
 export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: OpcionesAgenda }) {
   const set = (i: number, c: Partial<FormCita['estudios'][number]>) => poner('estudios', f.estudios.map((e, k) => (k === i ? { ...e, ...c } : e)));
   return (
@@ -177,22 +138,5 @@ export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: Opci
         <span className="ag-total__n">{f.descuento_tipo !== 'ninguno' && <small>{dinero(subtotal(f))}</small>}<b>{dinero(total(f))}</b></span>
       </div>
     </section>
-  );
-}
-
-/** Los horarios del día: sin barra nativa, con los bordes que se desvanecen y la rayita fina del kit; el elegido queda a la vista. */
-function ListaSlots({ slots, hora, poner }: { slots: Slot[]; hora: string; poner: (h: string) => void }) {
-  const caja = useRef<HTMLDivElement>(null), lista = useRef<HTMLDivElement>(null);
-  useScrollSutil(lista, caja, [slots.length]);
-  useEffect(() => { lista.current?.querySelector<HTMLElement>('.ag-slot.is-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [hora, slots.length]);
-  return (
-    <div className="ag-slots__caja" ref={caja}>
-      <div className="ag-slots__lista" ref={lista} role="listbox" aria-label="Horarios del día">
-        {slots.map((s) => (
-          <button key={s.hora} type="button" role="option" aria-selected={hora === s.hora} disabled={!s.disponible}
-            className={`ag-slot${hora === s.hora ? ' is-on' : ''}`} onClick={() => poner(s.hora)}>{h12(s.hora)}</button>
-        ))}
-      </div>
-    </div>
   );
 }

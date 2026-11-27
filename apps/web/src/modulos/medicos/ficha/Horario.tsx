@@ -5,6 +5,7 @@ import { Boton, Icono, toast } from '@/kit';
 import { guardarHorario, refrescar } from '../api';
 import { HorarioEditor, cruces } from '../HorarioEditor';
 import { Cabeza } from '../piezas';
+import { Ausencias } from './Ausencias';
 import '@/kit/estilos/modulos/medicos.css';
 
 /** Horario de atención: la semana con los bloques de cada día y el editor (guardar_horario). */
@@ -51,6 +52,7 @@ export function Horario({ m }: { m: Medico }) {
           })}
         </div>
       )}
+      <Ausencias m={m} />
     </>
   );
 }

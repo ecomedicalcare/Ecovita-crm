@@ -421,9 +421,11 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **ag-1a hecha y fusionada** (#196, migración **068**): choques con candado y clave, médico de cada estudio, horario y
     feriado al guardar, permiso «Agendar sobrecupo».
   - **fin-9a hecha y fusionada** (#197, migración **069**, `docs/plan-seguros-ars.md` §5).
-  - **ag-1b hecha** (rama `modulo/ag-1b`, sin migración): la ficha del paciente nace **al cobrar** (Carlos); aviso de
-    duplicados, lector de cédula, verificador, sexo «Otro», edad y nacionalidad en el modal. Falta mostrarle capturas a Carlos.
-  - **Sigue:** ag-1c → ag-1d (y fin-9b … fin-9d cuando Carlos diga).
+  - **ag-1b hecha y fusionada** (#198): la ficha del paciente nace **al cobrar** (Carlos); aviso de duplicados, lector de
+    cédula, verificador, sexo «Otro», edad y nacionalidad en el modal.
+  - **ag-1c parte 1 hecha** (rama `modulo/ag-1c`, migración **070**): ausencias del médico, motivo junto a la hora y 3
+    opciones del primer hueco. Falta que Carlos vea las capturas; luego la parte 2 (salas y equipos).
+  - **Sigue:** ag-1c parte 2 → ag-1d (y fin-9b … fin-9d cuando Carlos diga).
 
   La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después

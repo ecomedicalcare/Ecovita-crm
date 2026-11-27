@@ -171,3 +171,6 @@ export interface FichaMedicoPdf {
   cfg: { horarios: boolean; notas: boolean; selloCentro: boolean; selloMedico: boolean; firma: boolean; papel: 'Letter' | 'A4'; pie: string;
     firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number; selloCentro_mm: number };
 }
+
+/** ag-1c: un período (días completos) en que el médico no atiende. */
+export interface AusenciaMedico { id: number; desde: string; hasta: string; motivo: string }

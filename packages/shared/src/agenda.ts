@@ -48,7 +48,7 @@ export interface MedicoAgenda { id: number; nombre: string; apellido: string; se
 export interface HorarioDia { dia_semana: number; activo: boolean; hora_inicio: string | null; hora_fin: string | null; pausa_inicio: string | null; pausa_fin: string | null; max_citas_dia: number | null }
 export interface OpcionesAgenda {
   hoy: string; duracion: number; slot: number; extraPorEstudio: number;
-  medicos: MedicoAgenda[]; horarios: HorarioDia[]; ars: { id: number; nombre: string }[]; estudios: { id: number; nombre: string; duracion_minutos: number; precio: number | null }[];
+  medicos: MedicoAgenda[]; horarios: HorarioDia[]; ars: { id: number; nombre: string }[]; estudios: { id: number; nombre: string; duracion_minutos: number; precio: number | null; recurso_id?: number | null }[];
   perm: { ver: boolean; crear: boolean; editar: boolean; eliminar: boolean; cambiarEstado: boolean; anularCobro: boolean; sobrecupo: boolean; recordatorio: boolean; configurar: boolean; hc: boolean; pacientes: boolean; tareas: boolean; corregirCobro: boolean };
   medico: { id: number } | null;
 }
@@ -82,3 +82,6 @@ export interface ResumenAgenda {
   estudio_frecuente: { nombre: string; n: number } | null;
   medico_top: { nombre: string; n: number; ingreso: number } | null;
 }
+
+/** ag-1c parte 2: una sala o un equipo que usan los estudios (el ítem dice cuál). */
+export interface RecursoAgenda { id: number; nombre: string; tipo: 'sala' | 'equipo'; notas: string; activo: boolean; items: number }

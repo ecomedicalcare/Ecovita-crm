@@ -25,6 +25,8 @@ import { esquema, guardarAvisos } from '@/modulos/agenda/avisos/programados';
 import { leerAjustes } from '@/modulos/agenda/avisos/ajustes';
 
 export const runtime = 'nodejs';
+/** ag-1c: salas y equipos de los estudios elegidos («1,4»). */
+const recs = (v: string | null) => (v ?? '').split(',').map(Number).filter((x) => Number.isInteger(x) && x > 0).slice(0, 20);
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 const dur = (v: string | null) => Math.max(5, Math.min(480, Number(v) || 30));
@@ -47,9 +49,9 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     cierre_auto_estado: () => autoCierre(q),
     resumen: () => resumen(s.get('desde'), s.get('hasta'), Number(s.get('medico')) || 0),
     buscar: async () => ({ rows: await buscar(s.get('q') ?? '') }),
-    disponibilidad: () => disponibilidad(s.get('fecha') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null),
+    disponibilidad: () => disponibilidad(s.get('fecha') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null, recs(s.get('recursos'))),
     huecos: () => huecos(s.get('fecha') ?? '', Number(s.get('medico')) || null),
-    primer_hueco: () => primerHueco(s.get('desde') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null),
+    primer_hueco: () => primerHueco(s.get('desde') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null, recs(s.get('recursos'))),
     lista_espera: async () => ({ rows: await listaEspera() }),
     pacientes: async () => ({ rows: await pacientesCita(s.get('q') ?? '', Number(s.get('id')) || 0) }),
     seguros: () => segurosDe(Number(s.get('paciente')) || 0), // fin-9a: los seguros del paciente para la cita

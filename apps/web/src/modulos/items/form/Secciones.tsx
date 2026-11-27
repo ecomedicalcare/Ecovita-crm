@@ -45,6 +45,9 @@ export function SeccionesItem({ f, op, poner, errores }: { f: FormItem; op: Opci
           <Rapido vals={[0, 16, 18]} act={Number(f.itbis_pct)} poner={(v) => poner({ itbis_pct: String(v) })} fmt={(v) => (v ? `${v} %` : 'Exento')} /></Campo>
         {f.tipo_item === 'servicio' && <Campo id="itDur" l="Duración en la agenda (min)"><input id="itDur" className="ck-input" type="number" min={0} value={f.duracion_minutos} onChange={(x) => poner({ duracion_minutos: x.target.value })} />
           <Rapido vals={[15, 20, 30, 45, 60]} act={Number(f.duracion_minutos)} poner={(v) => poner({ duracion_minutos: String(v) })} fmt={String} /></Campo>}
+        {f.tipo_item === 'servicio' && <Campo id="itRec" l="Sala o equipo que usa"><select id="itRec" className="ck-select" value={f.recurso_id || ''} onChange={(x) => poner({ recurso_id: Number(x.target.value) || 0 })}>
+          <option value="">Ninguno</option>{(op.recursos ?? []).map((r) => <option key={r.id} value={r.id}>{r.tipo === 'sala' ? 'Sala' : 'Equipo'}: {r.nombre}</option>)}</select>
+          <span className="ck-hint">La Agenda no da dos citas a la vez en el mismo. Se configuran en Configuraciones › Horarios y feriados.</span></Campo>}
         {f.tipo_item === 'servicio' && <div className="ck-field"><span className="ck-label">Se agenda</span>
           <Interruptor etiqueta="Crea su cita al facturarlo" checked={f.requiere_cita} onChange={(e) => poner({ requiere_cita: e.target.checked })} />
           <span className="ck-hint">Encendido: al facturarlo (Ventas o POS) a un paciente se crea su cita en la Agenda, con PACS, evaluación e insumos. Apágalo en cargos que no son estudios.</span></div>}

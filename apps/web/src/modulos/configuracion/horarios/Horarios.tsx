@@ -8,6 +8,7 @@ import { Turnos } from '../turnos/Turnos';
 import { useBorradorTv } from '../turnos/useBorradorTv';
 import { Agendamiento } from './Agendamiento';
 import { Feriados } from './Feriados';
+import { Recursos } from './Recursos';
 import { Semana } from './Semana';
 import { fmtH, leerDia, minutosDia, useBorradorHor } from './useBorradorHor';
 import '../empresa/empresa.css';
@@ -59,6 +60,7 @@ export function Horarios() {
       <nav className="cfg-hor-nav" aria-label="Secciones de Horarios">
         <a href="#cfgHorDias"><Icono n="calendar" /> Horario semanal</a><a href="#cfgHorParam"><Icono n="timer" /> Agendamiento</a>
         <a href="#cfgHorTv"><Icono n="monitor" /> Pantalla de turnos</a><a href="#cfgHorFeriados"><Icono n="calendar-range" /> Feriados</a>
+        <a href="#cfgHorRecursos"><Icono n="monitor" /> Salas y equipos</a>
       </nav>
       <Tarjeta id="cfgHorDias" icono="calendar" titulo="Horarios de atención por día" desc="Activa los días laborables y define hora de apertura, cierre y máximo de citas diarias"
         extra={<Link className="ck-btn ck-btn--ghost ck-btn--sm" to="/agenda"><Icono n="calendar" /> Ver Agenda</Link>}>
@@ -75,6 +77,10 @@ export function Horarios() {
         desc="Días en que la clínica no atiende citas. Apagado, el feriado se conserva pero la Agenda no bloquea ese día"
         extra={<span className="cfg-fer-cnt">{b.fer.filter((f) => !f.borrar).length}</span>}>
         <Feriados b={b} d={d} />
+      </Tarjeta>
+      <Tarjeta id="cfgHorRecursos" icono="monitor" tinte="violet" titulo="Salas y equipos"
+        desc="El sonógrafo, el cuarto de rayos X, un consultorio… Cada ítem elige el que usa y la Agenda no da dos citas a la vez en el mismo">
+        <Recursos />
       </Tarjeta>
       <small className="cfg-hint">{d.ultimo ? `Último cambio: ${d.ultimo.fecha}${d.ultimo.por ? ` · ${d.ultimo.por}` : ''}` : 'Sin cambios registrados desde Ecognia'}</small>
       {total > 0 && (
