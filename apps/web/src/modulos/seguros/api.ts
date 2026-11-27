@@ -13,8 +13,11 @@ export const guardarTarifas = (ars_id: number, t: { item_id: number; tipo: strin
 /** fin-9c: lotes de reclamación a la ARS. */
 export const claveLotes = '/api/seguros/lotes';
 export const lotes = () => api<import('@ecovita/shared').LoteArs[]>(claveLotes, { cache: 'no-store' });
-export type FilaLote = { id: number; fecha: string; paciente: string; afiliado: string; autorizacion: string; estudio: string; monto: number; cita_id: number };
+export type FilaLote = { id: number; fecha: string; paciente: string; afiliado: string; autorizacion: string; estudio: string; monto: number; cita_id: number; glosa: number; glosa_motivo: string };
 export const detalleLote = (p: { lote?: number; ars?: number; desde?: string; hasta?: string }) =>
   api<FilaLote[]>(`/api/seguros/lote_detalle?${new URLSearchParams(Object.entries(p).filter(([, v]) => v).map(([k, v]) => [k, String(v)]))}`, { cache: 'no-store' });
 export const crearLote = (ars_id: number, desde: string, hasta: string) =>
   api<{ id: number; numero: string; documento_id: number; mensaje: string }>('/api/seguros/lote', { method: 'POST', body: JSON.stringify({ ars_id, desde, hasta }) });
+/** fin-9d: la ARS paga el lote (lo glosado va en una nota de crédito). */
+export const pagarLote = (lote_id: number, metodo: string, referencia: string, glosas: { reclamo_id: number; monto: number; motivo: string }[]) =>
+  api<{ mensaje: string }>('/api/seguros/lote_pago', { method: 'POST', body: JSON.stringify({ lote_id, metodo, referencia, glosas }) });

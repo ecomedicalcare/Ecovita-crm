@@ -23,3 +23,7 @@
 .sg-rel li, .sg-docs li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; padding: .5rem .65rem; border-radius: .8rem; background: color-mix(in srgb, var(--ck-acc) 6%, transparent); }
 .sg-rel li span, .sg-docs li span:first-child { display: grid; flex: 1 1 12rem; min-width: 0; } .sg-rel small, .sg-docs small { color: var(--ck-muted); font-size: .72rem; overflow-wrap: anywhere; }
 .sg-docs li.is-off { opacity: .55; }
+/* fin-9d · pago del lote y glosas */
+.sg-glosa { display: flex; flex-wrap: wrap; gap: .35rem; flex: 1 1 12rem; } .sg-glosa .ck-input { flex: 1 1 7rem; min-width: 0; }
+.sg-pago__tot { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0; font-size: .86rem; }
+.sg-pago__acc { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }

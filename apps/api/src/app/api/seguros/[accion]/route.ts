@@ -4,6 +4,7 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 import { guardarArs, listarArs, segurosDe } from '@/modulos/seguros/ars';
 import { guardarTarifas, tarifasDe } from '@/modulos/seguros/tarifas';
 import { crearLote, detalleLote, listarLotes } from '@/modulos/seguros/lotes';
+import { pagarLote } from '@/modulos/seguros/pagos';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -28,6 +29,7 @@ export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims };
   if (accion === 'tarifas') return json(await guardarTarifas(q, i, peticionDe(req))); // fin-9b
   if (accion === 'lote') return json(await crearLote(q, i, peticionDe(req))); // fin-9c
+  if (accion === 'lote_pago') return json(await pagarLote(q, i, peticionDe(req))); // fin-9d
   if (accion !== 'guardar') throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await guardarArs(q, i, peticionDe(req)));
 });
