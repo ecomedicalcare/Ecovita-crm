@@ -62,3 +62,34 @@ Captura del modal de hoy: se le mandó a Carlos. Tiene:
 Modelo de datos propuesto por `auditor-flujos` (a revisar en cada ronda): `finanzas.ars`, `clinico.paciente_seguros`,
 `agenda.recursos`, `clinico.medico_ausencias`, `agenda.cita_series` y columnas nuevas en `agenda.citas` y
 `agenda.cita_estudios`.
+
+## Decisiones de Carlos (27-nov)
+- **ag-1a:** sí, con el permiso propio «Agendar sobrecupo» (`puede_agendar_sobrecupo`, hereda de «Modificar la hora»; el PHP
+  no se toca).
+- **ARS:** ahora, como ronda de fin-9, después de ag-1a.
+- **Orden:** ag-1a → fin-9 (ARS) → ag-1b → ag-1c → ag-1d.
+
+## ag-1a · hecha (27-nov, migración 068)
+- **A1:**
+  - crear, editar y mover citas de un mismo día van de una en una (`candadoDia`, también en la reserva web);
+  - el modal manda una clave por cita nueva (`uuid_cliente` único), y un doble envío devuelve la cita ya creada.
+- **A2:** el choque mira el médico de la cita y el de cada estudio (`SQL_MEDS` en `agenda/disponibilidad.ts`); al mover,
+  también los estudios con médico propio.
+- **A4:** al guardar y al mover, el servidor revisa feriado, horario de la clínica, pausa, horario de cada médico y el tope
+  del día (`revisarHorario`). Saltarlo es un sobrecupo.
+- **A5:** el sobrecupo («Agendar de todos modos», también al arrastrar) pide «Agendar sobrecupo». Sin el permiso, el modal y
+  el arrastre avisan y piden otro horario. «Deshacer» de un arrastre fuerza solo con el permiso.
+- **A6:** el alta de paciente revisa otra vez los duplicados por documento dentro de la transacción, con el candado tomado.
+- **A8:** el horario del médico se lee tramo por tramo: el hueco entre dos tramos ya no se ofrece ni se acepta.
+  - Queda igual: el tope de citas del día sigue siendo de toda la clínica (es la configuración del día, no un error).
+- `crypto.randomUUID` solo existe con HTTPS: la clave sale de `lib/uuid.ts`, compartido con el POS.
+- **Probado por la API** con datos ficticios:
+  - dos guardados a la vez en el mismo hueco: uno entra y el otro da choque;
+  - doble envío con la misma clave: una sola cita;
+  - estudio del médico 2 en una cita del médico 1: choca;
+  - 12:30, entre los tramos del médico: fuera de horario;
+  - feriado: rechazado;
+  - sobrecupo sin el permiso: 403; con el permiso: se agenda;
+  - mover a un hueco ocupado o a un feriado: rechazado;
+  - horarios libres del médico sin el hueco de 12:00 a 14:00.
+- Cuadre: C72 (informativa: citas que se pisan) y C73 (doble envío, debe dar 0).

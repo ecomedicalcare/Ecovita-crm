@@ -3,7 +3,7 @@ import type { Peticion } from '../acceso/registro';
 import { avisarCreacion } from './avisos/disparos';
 import { duraciones, err, esFecha, exigir, facturaVigente, hayDescEstudio, log, pagada, puede, type Quien } from './comun';
 import { autorInv, consumirCita, devolverCita } from '../inventario/consumo';
-import { conflicto } from './disponibilidad';
+import { candadoDia, conflicto, revisarHorario } from './disponibilidad';
 
 /**
  * Crear y editar citas (apiCrearCita · apiEditarCita): paciente (vinculado o por documento), varios estudios con su
@@ -63,7 +63,14 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
   const medico = Number(i.medico_id) || null;
   const inicio = `${fecha} ${hora}:00`;
 
+  // ag-1a / A5: agendar en un horario ocupado, fuera de horario o en feriado (sobrecupo) pide su permiso
+  if (i.forzar) exigir(puede(q, 'puede_agendar_sobrecupo'), 'No tienes permiso para agendar un sobrecupo (pide «Agendar sobrecupo»).');
+  const uuid = !id && /^[0-9a-f-]{36}$/i.test(String(i.uuid ?? '')) ? String(i.uuid) : null;
   const r = await tx(async (c) => {
+    await candadoDia(c, inicio); // ag-1a / A1: dos citas del mismo día se guardan de una en una
+    // ag-1a / A1: la misma petición dos veces (doble clic, la red que reintenta) devuelve la cita ya creada
+    const ya = uuid ? await uno<{ id: number }>('SELECT id::int AS id FROM agenda.citas WHERE uuid_cliente = :u', { u: uuid }, c) : null;
+    if (ya) return { id: ya.id, pid: null, auto: false, repetida: true };
     const prev = id ? await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE', { id }, c) : null;
     if (id && !prev) throw err('La cita ya no existe.', 404, 'no_encontrado');
     const est = await estudiosDe(i, c);
@@ -71,8 +78,11 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     if (prev && pagada(prev) && Math.abs(Number(prev.costo_final ?? 0) - final) > 0.009)
       throw err(`Esta cita ya está cobrada (RD$ ${Number(prev.costo_final).toFixed(2)}). Para cambiar estudios o descuento, primero anula el cobro.`, 409, 'cobrada');
     const manual = Number(i.duracion_manual) >= 5 && Number(i.duracion_manual) <= 480 && Number(i.duracion_manual) !== est.total ? Number(i.duracion_manual) : null;
-    const choque = await conflicto(inicio, manual ?? est.total, medico, id || null, c);
+    const meds = [medico, ...est.filas.map((f) => f.medico_id ?? medico)]; // ag-1a / A2: también el médico de cada estudio
+    const choque = await conflicto(inicio, manual ?? est.total, meds, id || null, c);
     if (choque && !i.forzar) return { choque };
+    const fuera = i.forzar ? null : await revisarHorario(inicio, manual ?? est.total, meds); // ag-1a / A4
+    if (fuera) return { fuera };
     // Paciente: el elegido; al crear, el que tenga ese documento
     let pid = Number(i.paciente_id) || null;
     let auto = false;
@@ -97,6 +107,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     if (id) await ej(`UPDATE agenda.citas SET ${cols.map((k) => `${k} = :${k}`).join(', ')}, fecha_actualizacion = now() WHERE id = :id`, { ...v, id }, c);
     else cid = Number((await uno<{ id: number }>(`INSERT INTO agenda.citas (${cols.join(', ')}, estado, origen, ip_address, fecha_registro)
         VALUES (${cols.map((k) => `:${k}`).join(', ')}, :estado, 'admin', :ip, now()) RETURNING id`, { ...v, estado: i.confirmar ? 'confirmada' : 'pendiente', ip: p.ip }, c))!.id);
+    if (!id && uuid) await ej('UPDATE agenda.citas SET uuid_cliente = :u WHERE id = :c', { u: uuid, c: cid }, c);
     // Estudios: se reemplazan (las líneas viejas quedan como borradas, no se pierden)
     await ej(`UPDATE agenda.cita_estudios SET deleted_at = now(), deleted_by = :u, motivo_borrado = 'Cita editada' WHERE cita_id = :c AND deleted_at IS NULL`, { c: cid, u: q.uid }, c);
     const d16 = await hayDescEstudio();
@@ -115,6 +126,8 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     return { id: cid, pid, auto };
   });
   if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: `Ya hay una cita en ese horario (${r.choque.nombre}, ${r.choque.fecha.slice(11)}).` };
+  if ('fuera' in r && r.fuera) return { ok: false as const, conflicto: true, fuera: true, msg: `${r.fuera}.` };
+  if ('repetida' in r && r.repetida) return { ok: true as const, id: r.id, msg: 'La cita ya estaba agendada.' };
   const x = r as { id: number; pid: number | null; auto: boolean };
   await log(q, id ? 'editar_cita' : 'crear_cita', `Cita #${x.id} ${id ? 'editada' : 'creada'} para ${nombre} · ${inicio}`, p, x.id);
   // Confirmación al paciente (solo al crear y si se pidió): correo / WhatsApp marcados en el formulario, SMS según Configuración
@@ -130,7 +143,9 @@ export async function moverCita(q: Quien, i: In, p: Peticion) {
   const fecha = t(i.fecha, 19);
   if (!id || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(fecha)) throw err('Datos inválidos.');
   const inicio = fecha.length === 16 ? `${fecha}:00` : fecha;
+  if (i.forzar) exigir(puede(q, 'puede_agendar_sobrecupo'), 'No tienes permiso para agendar un sobrecupo (pide «Agendar sobrecupo»).'); // ag-1a / A5
   const r = await tx(async (c) => {
+    await candadoDia(c, inicio); // ag-1a / A1
     const x = await uno<Record<string, unknown>>(`SELECT c.id, c.nombre, c.estado, c.medico_id, ${'c.fecha'} AS f FROM agenda.citas c WHERE c.id = :id AND c.deleted_at IS NULL FOR UPDATE`, { id }, c);
     if (!x) throw err('Cita no encontrada.', 404, 'no_encontrado');
     if (!['pendiente', 'confirmada'].includes(String(x.estado))) throw err(`La cita ya está ${String(x.estado).replace('_', ' ')}: no se puede mover.`, 409, 'estado');
@@ -143,8 +158,14 @@ export async function moverCita(q: Quien, i: In, p: Peticion) {
     if (durNueva != null && !(durNueva >= 5 && durNueva <= 480)) throw err('La duración debe estar entre 5 y 480 minutos.');
     const dur = durNueva ?? Number((await uno<{ d: number }>(`SELECT coalesce(nullif(duracion_manual,0), (SELECT max(e.duracion_minutos) + :extra * (count(*) - 1) FROM agenda.cita_estudios e
         WHERE e.cita_id = c.id AND e.deleted_at IS NULL AND e.duracion_minutos > 0), :glob) AS d FROM agenda.citas c WHERE c.id = :id`, { id, extra: d.extra, glob: d.duracion }, c))!.d);
-    const choque = await conflicto(inicio, dur, med ?? (x.medico_id ? Number(x.medico_id) : null), id, c);
+    // ag-1a / A2: el médico nuevo (o el de la cita) y los estudios con médico propio que no lo siguen
+    const propios = (await sel<{ m: number }>(`SELECT DISTINCT medico_id::int AS m FROM agenda.cita_estudios WHERE cita_id = :id AND deleted_at IS NULL AND medico_id IS NOT NULL
+        AND medico_id <> :viejo`, { id, viejo: Number(x.medico_id) || 0 }, c)).map((y) => y.m);
+    const meds = [med ?? (x.medico_id ? Number(x.medico_id) : null), ...propios];
+    const choque = await conflicto(inicio, dur, meds, id, c);
     if (choque && !i.forzar) return { choque };
+    const fuera = i.forzar ? null : await revisarHorario(inicio, dur, meds); // ag-1a / A4
+    if (fuera) return { fuera };
     await ej(`UPDATE agenda.citas SET fecha = :f, medico_id = coalesce(:m, medico_id), duracion_manual = coalesce(:dm, duracion_manual), fecha_actualizacion = now() WHERE id = :id`,
       { f: inicio, m: med, dm: durNueva, id }, c);
     if (med) await ej(`UPDATE agenda.cita_estudios SET medico_id = :m WHERE cita_id = :id AND deleted_at IS NULL AND (medico_id IS NULL OR medico_id = :viejo)`,
@@ -154,6 +175,7 @@ export async function moverCita(q: Quien, i: In, p: Peticion) {
     return { nombre: String(x.nombre) };
   });
   if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: `Ya hay una cita en ese horario (${r.choque.nombre}).` };
+  if ('fuera' in r && r.fuera) return { ok: false as const, conflicto: true, fuera: true, msg: `${r.fuera}.` };
   await log(q, 'mover_cita', `Cita #${id} reagendada a ${inicio}`, p, id);
   return { ok: true as const, msg: i.duracion != null && i.duracion !== '' && !i.solo_hora ? 'Duración actualizada.' : 'Cita reagendada.' };
 }
