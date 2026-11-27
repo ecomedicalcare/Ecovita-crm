@@ -83,3 +83,12 @@ en reclamo a la ARS (cuenta por cobrar).
 - Cuadre: C74 (cita completada con cobertura sin reclamo, o al revés), C75 (montos), C76 (cobros «seguro» nuevos: 0) y C77
   (reclamos sin asiento).
 - **Falta en fin-9a (siguiente paso):** los seguros en la ficha del paciente (hoy se guardan desde la cita).
+
+## 6. fin-9b · hecha (27-nov, migración 073)
+- **Tarifario por ARS** (`finanzas.ars_tarifas`): en Seguros (ARS), botón «Tarifario» de cada ARS; por estudio: porcentaje del
+  precio o monto fijo, y «Pide autorización». Vacío = no lo cubre. Lo ve «Ver facturas» y lo cambia «Facturar».
+- **En la cita:** al elegir la ARS y los estudios, la cobertura se llena sola donde está vacía (sin pasar del precio con
+  descuento); si un estudio pide autorización sale el aviso y el servidor no agenda con cobertura sin el número.
+- Probado por la API: tarifa 80 % con autorización → la cita sin número se rechaza; con número entra (cubre 1,600 de 2,000);
+  recepción no puede cambiar el tarifario.
+- **Queda:** tarifa distinta por **plan** de la ARS (hoy una por ARS y estudio).

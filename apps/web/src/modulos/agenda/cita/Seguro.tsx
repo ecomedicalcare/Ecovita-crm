@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
-import type { OpcionesAgenda } from '@ecovita/shared';
+import { useEffect, useState } from 'react';
+import { cubreTarifa, type OpcionesAgenda } from '@ecovita/shared';
 import { Icono } from '@/kit';
-import { seguros } from '../api';
+import { coberturaArs, seguros } from '../api';
 import { dinero } from '../util';
 import { cobertura, neto, pagaPaciente, type FormCita, type Poner } from './estado';
 
@@ -20,6 +20,21 @@ export function Seguro({ f, poner, op }: { f: FormCita; poner: Poner; op: Opcion
     }).catch(() => undefined);
     return () => { vivo = false; };
   }, [f.paciente_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // fin-9b: con la ARS y los estudios elegidos, la cobertura se llena sola con su tarifario (solo donde está vacía)
+  const [pide, setPide] = useState<string[]>([]);
+  const items = f.estudios.map((e) => e.item_id ?? 0).filter(Boolean).join(',');
+  useEffect(() => {
+    if (!f.ars_id || !items) return setPide([]);
+    let vivo = true;
+    void coberturaArs(f.ars_id, items).then((ts) => {
+      if (!vivo) return;
+      const por = new Map(ts.map((t) => [t.item_id, t]));
+      setPide(f.estudios.filter((e) => e.item_id && por.get(e.item_id)?.requiere_autorizacion).map((e) => e.estudio));
+      if (f.estudios.some((e) => e.item_id && por.has(e.item_id) && !e.cobertura))
+        poner('estudios', f.estudios.map((e) => { const t = e.item_id ? por.get(e.item_id) : undefined; return t && !e.cobertura ? { ...e, cobertura: String(cubreTarifa(neto(e), t)) } : e; }));
+    }).catch(() => undefined);
+    return () => { vivo = false; };
+  }, [f.ars_id, items]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (i: number, v: string) => poner('estudios', f.estudios.map((e, k) => (k === i ? { ...e, cobertura: v } : e)));
   const cubre = cobertura(f), lineas = f.estudios.filter((e) => e.estudio.trim());
   return (
@@ -43,6 +58,7 @@ export function Seguro({ f, poner, op }: { f: FormCita; poner: Poner; op: Opcion
             <label className="ag-seguro__v">Cubre la ARS <input className="ck-input" inputMode="decimal" placeholder="0.00" aria-label={`Lo que cubre la ARS de ${e.estudio}`}
               value={e.cobertura} onChange={(x) => set(i, x.target.value.replace(/[^\d.]/g, ''))} /></label>
           </li>))}</ul>
+        {pide.length > 0 && !f.ars_autorizacion.trim() && <p className="ag-doc ag-doc--aviso" role="status"><Icono n="triangle-alert" />La ARS pide autorización para {pide.join(', ')}: escribe el número antes de agendar.</p>}
         <p className="ck-hint ag-seguro__tot">Cubre la ARS <b>{dinero(cubre)}</b> · Paga el paciente <b>{dinero(pagaPaciente(f))}</b></p>
       </>}
     </section>

@@ -2,9 +2,9 @@ import type { Ars } from '@ecovita/shared';
 import { BotonIcono, Icono, nf } from '@/kit';
 
 /** Lista de ARS con la tabla del kit (.ck-lista + .ck-filas, título «Acciones»). */
-interface Props { items: Ars[]; editable: boolean; abrir: (a: Ars) => void; alternar: (a: Ars) => void }
+interface Props { items: Ars[]; editable: boolean; abrir: (a: Ars) => void; alternar: (a: Ars) => void; tarifario: (a: Ars) => void }
 
-export function ListaArs({ items, editable, abrir, alternar }: Props) {
+export function ListaArs({ items, editable, abrir, alternar, tarifario }: Props) {
   return (
     <div className="ck-filas-cont"><div className="ck-filas is-sinchk sg-filas" role="table" aria-label="ARS">
       <div className="ck-fila is-cab" role="row"><span role="columnheader">ARS</span><span role="columnheader">RNC</span><span role="columnheader">Autorizaciones</span>
@@ -21,6 +21,7 @@ export function ListaArs({ items, editable, abrir, alternar }: Props) {
             <small>Glosas: {a.glosa_asume === 'paciente' ? 'las paga el paciente' : 'las asume la clínica'}</small></div>
           <div className="ck-fila__acts">
             <BotonIcono icono={editable ? 'pencil' : 'eye'} etiqueta={editable ? 'Editar' : 'Ver'} onClick={() => abrir(a)} />
+            <BotonIcono icono="list-checks" etiqueta="Tarifario" onClick={() => tarifario(a)} />
             {editable && <BotonIcono icono={a.activa ? 'archive' : 'rotate-ccw'} etiqueta={a.activa ? 'Desactivar' : 'Activar'} onClick={() => alternar(a)} />}
           </div>
         </div>))}

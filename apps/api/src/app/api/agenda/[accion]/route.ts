@@ -1,4 +1,5 @@
 import { segurosDe } from '@/modulos/seguros/ars';
+import { coberturaSugerida } from '@/modulos/seguros/tarifas';
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
@@ -56,6 +57,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     lista_espera: async () => ({ rows: await listaEspera() }),
     pacientes: async () => ({ rows: await pacientesCita(s.get('q') ?? '', Number(s.get('id')) || 0) }),
     seguros: () => segurosDe(Number(s.get('paciente')) || 0), // fin-9a: los seguros del paciente para la cita
+    cobertura: () => coberturaSugerida(Number(s.get('ars')) || 0, recs(s.get('items'))), // fin-9b: tarifario de la ARS para llenar la cita
     metodos_pago: () => metodosPago(),
     recibo: () => recibo(q, Number(s.get('id')) || 0, peticionDe(req)),
     ticket: () => ticket(q, Number(s.get('id')) || 0),
