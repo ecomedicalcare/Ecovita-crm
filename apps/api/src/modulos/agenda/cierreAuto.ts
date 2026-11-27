@@ -1,8 +1,9 @@
-import { redondear2 } from '@ecovita/shared';
+import { METODOS_COBRO, redondear2 } from '@ecovita/shared';
+import { movimientos } from './dinero';
 import { cfgBool, cfgTexto, recargarConfig } from '../acceso/config';
 import { ej, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
-import { err, exigir, log, puede, sumarDias, type Quien, SOLO_EN_VENTAS } from './comun';
+import { err, exigir, log, puede, sumarDias, type Quien } from './comun';
 
 /**
  * Cierre automático (agenda-cierre.php · guardar_auto): a la hora indicada, el equipo marcado como «caja» imprime solo el
@@ -28,15 +29,12 @@ export async function guardarCierreAuto(q: Quien, i: Record<string, unknown>, p:
   return { ok: true as const, msg: i.activo ? `Cierre automático a las ${hora}.` : 'Cierre automático apagado.', auto: await autoCierre(q) };
 }
 
-/** Lo facturado en el período anterior del mismo largo (mismo criterio que el cierre), para comparar. */
+/** Lo cobrado en el período anterior del mismo largo (misma fuente que el cierre, ag-2d), para comparar. */
 export async function totalAnterior(desde: string, hasta: string, metodo: number, medico: number) {
   const largo = Math.round((Date.parse(hasta) - Date.parse(desde)) / 864e5) + 1;
   const h = sumarDias(desde, -1), d = sumarDias(desde, -largo);
-  const r = await uno<{ t: number }>(`SELECT coalesce(sum(coalesce(c.monto_pagado, c.costo_final, 0)), 0)::float8 AS t FROM agenda.citas c
-    WHERE c.deleted_at IS NULL AND c.estado <> 'cancelada' AND c.pagado_at IS NOT NULL ${SOLO_EN_VENTAS}
-      AND (c.pagado_at AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN :d::date AND :h::date
-      ${metodo > 0 ? 'AND c.metodo_pago_id = :m' : metodo === -1 ? 'AND c.metodo_pago_id IS NULL' : ''} ${medico > 0 ? 'AND (c.medico_id = :med OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :med AND x.deleted_at IS NULL))' : ''}`, { d, h, m: metodo, med: medico });
-  return redondear2(Number(r?.t ?? 0)); // H15
+  const filas = await movimientos(d, h, medico, metodo > 0 ? METODOS_COBRO[metodo - 1]?.[0] ?? '' : '');
+  return redondear2(filas.reduce((a, r) => a + r.monto, 0)); // H15
 }
 
 const POR_MEDICO = `AND (c.medico_id = :med OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :med AND x.deleted_at IS NULL))`;

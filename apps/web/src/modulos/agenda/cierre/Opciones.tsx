@@ -1,23 +1,24 @@
+import { METODOS_COBRO } from '@ecovita/shared';
 import { useEffect, useState } from 'react';
 import type { FormatoCierre } from './recibo';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, Icono, Interruptor, toast } from '@/kit';
-import { enviar, type AutoCierre, type FiltroCierre, type MetodosPago } from '../api';
+import { enviar, type AutoCierre, type FiltroCierre } from '../api';
 import { esCaja, ponerCaja } from './auto';
 import '@/kit/estilos/modulos/agenda.css';
 
 /** «Filtros y formato» y «Cierre automático» del recibo de cierre (agenda-cierre.js), plegables como en el CRM. */
 export interface Formato { montos: boolean; detalle: boolean; formato: FormatoCierre; elegir: boolean }
-interface Props { f: FiltroCierre; poner: (c: Partial<FiltroCierre>) => void; fmt: Formato; setFmt: (c: Partial<Formato>) => void; op: OpcionesAgenda; tipos: MetodosPago['tipos'] }
+interface Props { f: FiltroCierre; poner: (c: Partial<FiltroCierre>) => void; fmt: Formato; setFmt: (c: Partial<Formato>) => void; op: OpcionesAgenda }
 
-export function Filtros({ f, poner, fmt, setFmt, op, tipos }: Props) {
+export function Filtros({ f, poner, fmt, setFmt, op }: Props) {
   return (
     <details className="ag-cz__mas" open>
       <summary><Icono n="filter" /> Filtros y formato</summary>
       <div className="ag-cz__grid">
         <label className="ck-label">Método de pago
           <select className="ck-select" value={f.metodo} onChange={(e) => poner({ metodo: Number(e.target.value) })}>
-            <option value={0}>Todos</option>{tipos.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}<option value={-1}>Sin método</option>
+            <option value={0}>Todos</option>{METODOS_COBRO.map(([k, n], i) => <option key={k} value={i + 1}>{n}</option>)}
           </select></label>
         <label className="ck-label">Médico
           <select className="ck-select" value={f.medico} onChange={(e) => poner({ medico: Number(e.target.value) })}>

@@ -1,16 +1,17 @@
-import { redondear2 } from '@ecovita/shared';
-import { sel, uno } from '@/lib/pg';
-import { SOLO_EN_VENTAS, err, esFecha, exigir, hoyRd, log, puede, sumarDias, type Quien } from './comun';
+import { METODOS_COBRO, redondear2 } from '@ecovita/shared';
+import { uno } from '@/lib/pg';
+import { err, esFecha, exigir, hoyRd, log, puede, sumarDias, type Quien } from './comun';
 import type { Peticion } from '../acceso/registro';
 import { papel } from './impresos';
 import { autoCierre, porCobrar, totalAnterior } from './cierreAuto';
+import { movimientos } from './dinero';
 
 /**
  * Recibo de cierre (agenda-cierre.php): lo cobrado en un día, semana, mes, año o rango, por método de pago y banco, con
  * la serie por día (o por mes en rangos largos) y la lista de cobros para elegir cuáles entran. Solo es un reporte: no
- * toca pagos ni asientos. Cuenta solo lo cobrado (pagado_at), por la fecha del cobro. Las completadas sin cobro van aparte
- * como «Por cobrar» (flu-1 / H7, Carlos 26-nov: en el CRM PHP se sumaban como si fueran dinero).
- * Lo cobrado con factura (desde la Agenda o el POS) va solo en el cierre de Ventas (flu-1, D2).
+ * toca pagos ni asientos. Cuenta solo lo cobrado, por movimiento (ag-2d: Ventas, POS y Agenda, la misma fuente que la
+ * producción por médico; las anulaciones restan el día que se anularon). Las completadas sin cobro van aparte como
+ * «Por cobrar» (flu-1 / H7, Carlos 26-nov: en el CRM PHP se sumaban como si fueran dinero).
  */
 type P = 'dia' | 'semana' | 'mes' | 'anio' | 'rango';
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -44,16 +45,13 @@ export async function cierre(q: Quien, g: URLSearchParams) {
   const excluir = new Set((g.get('excluir') ?? '').split(',').filter((x) => /^\d+$/.test(x)).slice(0, 500).map(Number));
   if (dias(desde, hasta) < 0) throw err('Rango no válido.');
 
-  const filas = await sel<Record<string, unknown>>(`SELECT c.id, coalesce(nullif(trim(c.nombre), ''), nullif(trim(coalesce(c.paciente_nombre, '') || ' ' || coalesce(c.paciente_apellido, '')), ''), 'Sin nombre') AS nombre, c.paciente_id, to_char(c.pagado_at AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI:SS') AS ff,
-      coalesce(c.monto_pagado, c.costo_final, 0)::float8 AS monto, c.metodo_pago_id, tp.nombre AS metodo, bk.id AS banco_id, bk.nombre_banco, right(bk.numero_cuenta, 4) AS cta4
-    FROM agenda.citas c LEFT JOIN contabilidad.tipos_pago tp ON tp.id = c.metodo_pago_id
-    LEFT JOIN contabilidad.bancos bk ON c.cuenta_destino_tipo = 'banco' AND bk.id = c.banco_destino_id
-    WHERE c.deleted_at IS NULL AND c.estado <> 'cancelada' AND c.pagado_at IS NOT NULL
-      -- flu-1 / D2 (Carlos): lo cobrado con factura vigente cuyo cobro está en un turno de Ventas se cuenta SOLO allá
-      ${SOLO_EN_VENTAS}
-      AND (c.pagado_at AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN :d::date AND :h::date -- ag-2 / H8: la zona va explícita (con PgBouncer no hay SET de sesión)
-      ${metodo > 0 ? 'AND c.metodo_pago_id = :m' : metodo === -1 ? 'AND c.metodo_pago_id IS NULL' : ''} ${medico > 0 ? 'AND (c.medico_id = :med OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :med AND x.deleted_at IS NULL))' : ''}
-    ORDER BY ff, c.id`, { d: desde, h: hasta, m: metodo, med: medico });
+  // ag-2d (Carlos, 27-nov): el recibo completo usa la misma fuente que la producción por médico: lo cobrado en Ventas, el
+  // POS y la Agenda, por movimiento (H3), con el método del catálogo único (H14) y, con filtro de médico, solo su parte (H4)
+  const mkey = metodo > 0 ? METODOS_COBRO[metodo - 1]?.[0] ?? '' : '';
+  const filas = (await movimientos(desde, hasta, medico, mkey)).map((r) => {
+    const i = METODOS_COBRO.findIndex(([k]) => k === r.metodo);
+    return { ...r, metodo: METODOS_COBRO[i]?.[1] ?? 'Otro', metodo_pago_id: i + 1 } as Record<string, unknown>;
+  });
 
   // Banco: si dos cuentas son del mismo banco, se distinguen con los 4 últimos dígitos
   const nb = new Map<number, [string, string]>();
@@ -73,7 +71,7 @@ export async function cierre(q: Quien, g: URLSearchParams) {
   let total = 0;
   for (const r of usadas) {
     const monto = Number(r.monto) || 0;
-    const k = (r.metodo as string) || 'Sin método';
+    const k = r.metodo as string;
     total += monto;
     const m = met.get(k) ?? { nombre: k, id: r.metodo_pago_id ? Number(r.metodo_pago_id) : -1, n: 0, total: 0, pacs: new Set(), bancos: new Map() };
     m.n++; m.total += monto; m.pacs.add(pac(r)); met.set(k, m);
@@ -92,7 +90,7 @@ export async function cierre(q: Quien, g: URLSearchParams) {
   const etiqueta = p === 'dia' ? `${dw[0]!.toUpperCase()}${dw.slice(1)} ${dmy(desde)}` : p === 'semana' ? `Semana del ${dm(desde)} al ${dmy(hasta)}`
     : p === 'mes' ? `${MESES[Number(desde.slice(5, 7)) - 1]!.replace(/^./, (x) => x.toUpperCase())} ${desde.slice(0, 4)}` : p === 'anio' ? `Año ${desde.slice(0, 4)}` : `Del ${dmy(desde)} al ${dmy(hasta)}`;
   const filtros: string[] = [];
-  if (metodo) filtros.push(metodo === -1 ? 'Sin método' : (await uno<{ n: string }>('SELECT nombre AS n FROM contabilidad.tipos_pago WHERE id = :id', { id: metodo }))?.n ?? 'Método');
+  if (mkey) filtros.push(METODOS_COBRO[metodo - 1]![1]);
   if (medico) filtros.push((await uno<{ n: string }>(`SELECT trim(coalesce(nombre, '') || ' ' || coalesce(apellido, '')) AS n FROM clinico.medicos WHERE id = :id`, { id: medico }))?.n ?? 'Médico');
   const mejor = serieTodo.filter((s) => s.total > 0).sort((a, b) => b.total - a.total)[0] ?? null;
   // Paciente de cada cobro como número anónimo (para contar pacientes por grupo sin exponer nombres) y quien imprime el cierre

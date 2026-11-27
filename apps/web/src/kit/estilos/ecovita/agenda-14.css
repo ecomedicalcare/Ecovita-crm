@@ -78,3 +78,5 @@
 .ag-insumos__t { flex: 1 1 18rem; display: flex; flex-direction: column; gap: .1rem; min-width: 0; font-size: .8rem; color: var(--ck-text); }
 .ag-insumos__t b { font-size: .84rem; } .ag-insumos__t span { color: var(--ck-muted); overflow-wrap: anywhere; }
 [data-theme="dark"] .ag-insumos__ico { color: #fbbf24; }
+/* ag-2d: nada cortado (regla de Carlos del 25-nov): el «Mejor día» baja de línea en vez de cortarse */
+.ag-cz__kpis > div > b { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }

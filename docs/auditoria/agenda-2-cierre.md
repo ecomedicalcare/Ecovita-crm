@@ -166,13 +166,21 @@ fuera de la tolerancia.
   - Solo lo ve quien tiene «Ver facturas» (decisión 5).
   - Tocar un médico filtra el recibo por él.
   - Sin migración.
-- El recibo de cierre en sí no cambia: sigue contando solo lo que no se cobró en Ventas (D2), y su filtro de médico sigue
-  dando la cita entera. Para los montos por médico manda el bloque nuevo. Unificar el recibo con esta fuente queda para
-  mostrárselo a Carlos.
+- **El recibo completo pasa al mismo total** (Carlos, 27-nov: «sí quiero que el recibo completo pase al mismo total»):
+  - una sola fuente, `agenda/dinero.ts` (`CTE_DINERO` y `movimientos()`), para el recibo, la producción y el período
+    anterior;
+  - cuenta lo cobrado en la Agenda, Ventas y el POS, por movimiento: las anulaciones salen en negativo el día que se
+    anularon;
+  - con el filtro de médico, solo su parte de cada cobro;
+  - los métodos salen del catálogo único de Ventas (Efectivo, Tarjeta, Transferencia…; H14 en los reportes), y el filtro
+    de método usa ese catálogo;
+  - textos: «Cobros» en vez de «Citas», y el pie dice que suma la Agenda, Ventas y el POS;
+  - el «Mejor día» ya no se corta en el celular.
+  - Probado: el recibo, la producción y el filtro por médico dan el mismo total (día RD$ 2,681; mes RD$ 41,981).
 - Probado por la API y en pantalla (375 y 1280 px, claro y oscuro).
 - **Siguiente (ag-2e):**
   - H7: totales por moneda;
-  - H14: un solo catálogo de métodos;
+  - H14: un solo catálogo de métodos también al cobrar (en los reportes ya está, ag-2d);
   - H15: «PRELIMINAR» en el cierre automático con turnos abiertos;
   - H9: impreso del turno en carta;
   - `descuento_por`: quién autorizó el descuento.

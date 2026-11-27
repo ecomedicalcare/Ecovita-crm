@@ -41,7 +41,7 @@ export function Kpis({ d, montos }: { d: Cierre; montos: boolean }) {
         {!!d.porCobrar?.n && <small className="ag-cz__porcobrar"><Icono n="clock" /> Por cobrar: {d.porCobrar.n} {d.porCobrar.n === 1 ? 'cita completada' : 'citas completadas'}{d.nombres || montos ? ` · ${dinero(d.porCobrar.total)}` : ''} (no suma al total)</small>}
         {dif != null && <small className={dif >= 0 ? 'is-sube' : 'is-baja'}><Icono n={dif >= 0 ? 'trending-up' : 'trending-down'} /> {Math.abs(Math.round(dif))}% vs. el período anterior ({dinero(d.anterior)})</small>}
       </div>
-      <div><span>Citas</span><b><Cuenta v={d.n} fmt={(n) => String(Math.round(n))} /></b></div>
+      <div><span>Cobros</span><b><Cuenta v={d.n} fmt={(n) => String(Math.round(n))} /></b></div>
       <div><span>Pacientes</span><b><Cuenta v={d.pacientes} fmt={(n) => String(Math.round(n))} /></b></div>
       <div><span>{d.porMes ? 'Mejor mes' : 'Mejor día'}</span><b>{!d.mejor || !fm ? '—' : d.porMes ? `${MES[fm.getUTCMonth()]} · ${corto(d.mejor.total)}` : d.p === 'dia' ? corto(d.mejor.total) : `${fm.getUTCDate()} ${MES[fm.getUTCMonth()]} · ${corto(d.mejor.total)}`}</b></div>
     </div>
@@ -107,13 +107,13 @@ export function Elegir({ d, fuera, poner }: { d: Cierre; fuera: number[]; poner:
           return (
             <li key={c.id} className={`ag-cz__sel-it${dentro ? '' : ' is-fuera'}`} style={{ ['--i' as string]: Math.min(i, 12) }}><label>
               <input type="checkbox" checked={dentro} onChange={() => alternar(c.id)} />
-              <span className="ag-cz__sel-t"><span className="ag-cz__sel-n">{c.nombre ?? `Paciente ${i + 1}`}</span><small><Icono n="wallet" /> {c.metodo}{c.banco ? ` · ${c.banco}` : ''}</small></span>
+              <span className="ag-cz__sel-t"><span className="ag-cz__sel-n">{c.nombre ?? `Paciente ${i + 1}`}</span><small><Icono n="wallet" /> {c.metodo}{c.banco ? ` · ${c.banco}` : ''}{c.monto < 0 ? ' · Anulación o devolución' : ''}</small></span>
               <span className="ag-cz__sel-r"><b>{dinero(c.monto)}</b><time>{d.p !== 'dia' ? `${c.f.slice(8, 10)}/${c.f.slice(5, 7)} · ` : ''}{h12(c.f.slice(11, 16))}</time></span>
             </label></li>
           );
         })}
       </ul>
-      <p className="ck-hint ag-cz__sel-nota">Lo que desmarques sale del total, del ticket, de la carta y de la impresión. No cambia nada en la cita ni en Contabilidad.</p>
+      <p className="ck-hint ag-cz__sel-nota">Lo que desmarques sale del total, del ticket, de la carta y de la impresión. No cambia nada en la cita, la factura ni Contabilidad.</p>
     </div>
   );
 }
