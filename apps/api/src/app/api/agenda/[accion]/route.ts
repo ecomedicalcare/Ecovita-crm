@@ -10,6 +10,7 @@ import { eliminarCita, guardarCita, moverCita, restaurarCita } from '@/modulos/a
 import { anularCobro, cobrar, corregirCobro, metodosPago } from '@/modulos/agenda/cobros';
 import { recibo, ticket } from '@/modulos/agenda/impresos';
 import { cierre, cierreImpreso } from '@/modulos/agenda/cierre';
+import { produccion } from '@/modulos/agenda/produccion';
 import { completarFacturas, porRevisar } from '@/modulos/agenda/porRevisar';
 import { autoCierre, guardarCierreAuto } from '@/modulos/agenda/cierreAuto';
 import { resumen } from '@/modulos/agenda/resumen';
@@ -54,6 +55,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     recibo: () => recibo(q, Number(s.get('id')) || 0, peticionDe(req)),
     ticket: () => ticket(q, Number(s.get('id')) || 0),
     cierre: () => cierre(q, s),
+    produccion: () => produccion(q, s),
     por_revisar: () => porRevisar(q),
     avisos: async () => ({ ...(await estadoAvisos()), esquema: await esquema(), ...(await leerAjustes()) }),
   };

@@ -88,6 +88,9 @@ export interface AutoCierre { activo: boolean; hora: string; montos: boolean; co
 export const claveCierre = (x: FiltroCierre) =>
   `${B}cierre?${qs({ p: x.p, f: x.f, desde: x.p === 'rango' ? x.desde : '', hasta: x.p === 'rango' ? x.hasta : '', metodo: x.metodo, medico: x.medico, nombres: x.nombres ? '' : '0', excluir: x.excluir.join(',') })}`;
 export const cierre = (clave: string) => api<Cierre>(clave);
+/** ag-2d §4.4: producción por médico y estudio del período (pide «Ver facturas»). */
+export const claveProduccion = (x: FiltroCierre) => `${B}produccion?${qs({ p: x.p, f: x.f, desde: x.p === 'rango' ? x.desde : '', hasta: x.p === 'rango' ? x.hasta : '' })}`;
+export const produccion = (clave: string) => api<import('@ecovita/shared').ProduccionMedicos>(clave, { cache: 'no-store' });
 
 /* ── Ronda agenda-4a: avisos al paciente (correo, SMS, WhatsApp) y recordatorios programados ── */
 export interface Disparo { clave: string; horas_antes: number; etiqueta: string; canal: 'email' | 'whatsapp' | 'sms'; activo: boolean }

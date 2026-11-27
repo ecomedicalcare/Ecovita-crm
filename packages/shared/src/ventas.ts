@@ -129,3 +129,8 @@ export interface EstadoCaja {
   historial: SesionCaja[]; abiertas: { id: number; numero: string; usuario: string; abierta_en: string; de_ayer: boolean; fondo: number }[]; puede_reabrir: boolean;
   /** ag-2: turnos que esperan al supervisor (por aprobar) o en revisión. */ pendientes?: SesionCaja[]; uid?: number; aprueba_propio?: boolean; cajas?: { id: number; nombre: string }[];
 }
+/** ag-2d §4.4: producción por médico y estudio del período (una sola fuente: Ventas + Agenda sin factura, por movimiento). */
+export interface ProduccionMedicos {
+  desde: string; hasta: string; total: number;
+  medicos: { id: number | null; nombre: string; total: number; n: number; estudios: { nombre: string; n: number; total: number }[] }[];
+}
