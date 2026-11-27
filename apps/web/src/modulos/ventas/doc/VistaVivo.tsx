@@ -20,6 +20,9 @@ function sello(d: DocVenta): [string, 'acento' | 'ok' | 'peligro', string] | nul
   if (d.estado === 'borrador') return null;
   if (d.estado === 'anulada') return ['ANULADA', 'peligro', d.numero];
   if (cot) return d.estado === 'aceptada' ? ['ACEPTADA', 'ok', d.numero] : ['COTIZACIÓN VÁLIDA', 'acento', d.vence ? `hasta ${d.vence.split('-').reverse().join('/')}` : d.numero];
+  // flu-2 / H3: acreditada por completo con notas de crédito (no se cobró)
+  if (d.tipo === 'factura' && d.acreditado > 0 && d.acreditado >= d.total - 0.005) return ['ACREDITADA', 'acento', d.ncf || d.numero];
+  if (d.tipo === 'nota_credito') return ['NOTA DE CRÉDITO', 'acento', d.ncf || d.numero];
   if (d.estado === 'pagada') return ['PAGADA', 'ok', d.ncf || d.numero];
   if (d.estado === 'parcial') return ['ABONADA', 'acento', d.ncf || d.numero];
   return ['EMITIDA', 'acento', d.ncf ? `NCF ${d.ncf}` : d.numero];

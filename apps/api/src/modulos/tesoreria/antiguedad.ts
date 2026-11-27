@@ -38,7 +38,7 @@ export async function cuentasPorPagar(q: Quien, corte0: string | null): Promise<
 export async function cuentasPorCobrar(q: Quien, corte0: string | null): Promise<CxP> {
   if (!tieneAlgunPermiso(q.claims.permisos, q.claims.rol, ['puede_ver_contabilidad', 'puede_ver_facturas'])) throw new HttpError(403, 'No tienes permiso.', 'sin_permiso');
   const corte = corteDe(corte0);
-  return agrupar(corte, await sel<Fila>(`SELECT d.cliente_nombre AS nombre, d.contacto_id::int AS contacto_id, (d.total - d.pagado)::float AS total,
+  return agrupar(corte, await sel<Fila>(`SELECT d.cliente_nombre AS nombre, d.contacto_id::int AS contacto_id, (d.total - d.acreditado - d.pagado)::float AS total,
       (:corte::date - coalesce(d.vence, d.fecha))::int AS dias FROM ventas.documentos d
-    WHERE d.deleted_at IS NULL AND d.tipo = 'factura' AND d.estado IN ('emitida', 'parcial', 'vencida') AND d.total - d.pagado > 0.004 AND d.fecha <= :corte::date LIMIT 5000`, { corte }));
+    WHERE d.deleted_at IS NULL AND d.tipo = 'factura' AND d.estado IN ('emitida', 'parcial', 'vencida') AND d.total - d.acreditado - d.pagado > 0.004 AND d.fecha <= :corte::date LIMIT 5000`, { corte }));
 }

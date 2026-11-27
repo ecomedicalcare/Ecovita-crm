@@ -63,7 +63,7 @@ export async function listasFicha(p: FichaPaciente, puede: PermisosFicha): Promi
 
   // fin-4c2: las facturas del paciente salen de Ventas (las del CRM no se migran); también las de su contacto enlazado
   const facturas = (await sel<Record<string, unknown>>(
-    `SELECT d.id, d.numero, d.ncf, ${F('d.fecha::timestamptz')} AS emision, d.estado, d.total, d.pagado, (d.total - d.pagado) AS saldo FROM ventas.documentos d
+    `SELECT d.id, d.numero, d.ncf, ${F('d.fecha::timestamptz')} AS emision, d.estado, d.total, d.pagado, (d.total - d.acreditado - d.pagado) AS saldo FROM ventas.documentos d
       WHERE d.tipo = 'factura' AND d.estado <> 'borrador' AND d.deleted_at IS NULL
         AND (d.paciente_id = :id OR d.contacto_id IN (SELECT c.id FROM finanzas.contactos c WHERE c.paciente_id = :id)) ORDER BY d.fecha DESC, d.id DESC LIMIT 50`, { id }))
     .map((r): FacturaFicha => ({ id: Number(r.id), numero: s(r.numero), ncf: s(r.ncf), emision: s(r.emision), estado: String(r.estado ?? ''), total: Number(r.total ?? 0), pagado: Number(r.pagado ?? 0), saldo: Number(r.saldo ?? 0) }));

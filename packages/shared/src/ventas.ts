@@ -14,11 +14,12 @@ export const ESTADO_VENTA: Record<EstadoDocVenta, [string, string]> = {
 /** Etiqueta del estado según el documento: una cotización no está «Por cobrar», está vigente (o vencida / convertida). */
 export function estadoVenta(tipo: TipoDocVenta, estado: EstadoDocVenta): [string, string] {
   if (tipo === 'cotizacion') return estado === 'emitida' ? ['Vigente', 'info'] : estado === 'aceptada' ? ['Convertida', 'ok'] : ESTADO_VENTA[estado];
+  if (tipo === 'nota_credito') return estado === 'anulada' ? ESTADO_VENTA.anulada : ['Emitida', 'warn']; // flu-2 / H3
   return ESTADO_VENTA[estado];
 }
-export type VistaVentas = 'facturas' | 'por_cobrar' | 'cotizaciones' | 'borradores' | 'anuladas';
+export type VistaVentas = 'facturas' | 'por_cobrar' | 'cotizaciones' | 'notas' | 'borradores' | 'anuladas';
 export const VISTAS_VENTAS: [VistaVentas, string, string][] = [['facturas', 'Facturas', 'receipt-text'], ['por_cobrar', 'Por cobrar', 'hourglass'],
-  ['cotizaciones', 'Cotizaciones', 'file-pen-line'], ['borradores', 'Borradores', 'pencil-line'], ['anuladas', 'Anuladas', 'ban']];
+  ['cotizaciones', 'Cotizaciones', 'file-pen-line'], ['notas', 'Notas de crédito', 'undo-2'], ['borradores', 'Borradores', 'pencil-line'], ['anuladas', 'Anuladas', 'ban']];
 
 export interface LineaVenta { item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number }
 export interface LineaCalc extends LineaVenta { subtotal: number; descuento: number; impuesto: number; total: number }
@@ -54,12 +55,19 @@ export interface DocVentaFila { id: number; tipo: TipoDocVenta; estado: EstadoDo
   fecha: string; vence: string | null; total: number; pagado: number; saldo: number; moneda: string; items: number }
 export interface PaginaVentas { items: DocVentaFila[]; total: number; page: number; pages: number; vistas: Record<VistaVentas, number>;
   pulso: { facturadoMes: number; cobradoMes: number; porCobrar: number; vencido: number; facturasMes: number }; celdas: import('./pulso-fin.js').CeldaPulso[] }
-export interface CobroVenta { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; por: string; anulado: boolean }
+export interface CobroVenta { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; por: string; anulado: boolean;
+  /** flu-2 / H3: devolución de una nota de crédito (monto negativo; no se anula aparte). */ devolucion: boolean }
+/** flu-2 / H3: una nota de crédito de la factura (o, en la nota, su factura de origen). */
+export interface NotaCreditoRef { id: number; numero: string; ncf: string; fecha: string; total: number; motivo: string }
+/** Línea de la factura con lo que todavía se puede acreditar. */
+export interface LineaAcreditable { id: number; descripcion: string; cantidad: number; queda: number; queda_monto: number; precio: number; descuento_pct: number; total: number; impuesto_tasa: number; producto: boolean; insumos: boolean }
 export interface DocVenta extends DocVentaFila {
   contacto_id: number | null; paciente_id: number | null; cliente_correo: string; cliente_telefono: string; ncf_tipo_id: number | null; ncf_tipo: string;
   notas: string; lineas: LineaCalc[]; totales: TotalesVenta; cobros: CobroVenta[]; envios: EnvioVenta[]; token: string;
   /** fin-5c1: el e-CF en la DGII (null con NCF de papel). */
   ecf?: import('./finanzas-ecf-envio.js').EnvioEcf | null; emitida_en: string | null; por: string; motivo_anulacion: string; documento_origen: string;
+  /** flu-2 / H3: lo acreditado por notas de crédito, sus notas, lo que queda por acreditar y (en la nota) la factura que modifica. */
+  acreditado: number; notas_credito: NotaCreditoRef[]; acreditables: LineaAcreditable[]; documento_origen_id: number | null; codigo_modificacion: number | null;
 }
 /** Cliente al facturar: contacto, paciente (se enlaza como cliente al emitir), del padrón de la DGII o consumidor final. */
 export interface ClienteVenta { tipo: 'contacto' | 'paciente' | 'final' | 'padron'; id: number | null; nombre: string; rnc: string; correo: string; telefono: string; tipo_ncf: string; dias_credito: number }

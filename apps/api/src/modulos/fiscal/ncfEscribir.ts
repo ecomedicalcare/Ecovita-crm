@@ -4,6 +4,7 @@ import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { err, exigirCfg, s, type Quien } from '../configuracion/comun';
 import { ULTIMO } from './ncf';
+import { ANECF_INSERT } from './ecf/anecf';
 
 /**
  * Escrituras de Comprobantes (fin-2): nueva secuencia autorizada (= guardar_ncf_secuencia del CRM, con validaciones que
@@ -86,9 +87,13 @@ export async function anularNcf(q: Quien, i: Record<string, unknown>, p: Peticio
   const uso = await uno<{ ncf: string; numero: string }>(`SELECT ncf, coalesce(numero, '') AS numero FROM ventas.documentos WHERE deleted_at IS NULL AND estado <> 'anulada'
     AND ncf IS NOT NULL AND left(upper(ncf), 3) = :se AND substr(ncf, 4)::bigint BETWEEN :n1 AND :n2 LIMIT 1`, { se: d.slice(0, 3), n1, n2 });
   if (uso) throw err(`El ${uso.ncf} está en la factura ${uso.numero}, que sigue vigente: anula esa factura desde Ventas (va sola al 608).`, 409, 'ncf_en_uso');
-  await ej(`INSERT INTO finanzas.ncf_anulados (ncf_tipo_id, secuencia_id, desde_ncf, hasta_ncf, cantidad, motivo, fecha, nota, creado_por)
-    VALUES (:tipo, :sec, :d, :h, :c, :m, :f::date, :nota, :u)`, { tipo: sec.tipo, sec: sec.id, d, h, c: n2 - n1 + 1, m: motivo, f: dia, nota: s(i.nota).trim().slice(0, 200), u: q.uid });
+  // flu-2 / H2: un e-NCF que ya se envió a la DGII no se anula con un ANECF (se corrige con una nota de crédito E34)
+  const env = await uno<{ encf: string }>(`SELECT encf FROM finanzas.ecf_envios WHERE estado NOT IN ('anulado', 'rechazado') AND left(upper(encf), 3) = :se
+    AND substr(encf, 4)::bigint BETWEEN :n1 AND :n2 LIMIT 1`, { se: d.slice(0, 3), n1, n2 });
+  if (env) throw err(`El ${env.encf} ya tiene su e-CF en la DGII (o en la cola): no se anula con un ANECF.`, 409, 'ecf_enviado');
+  await ej(`INSERT INTO finanzas.ncf_anulados (ncf_tipo_id, secuencia_id, desde_ncf, hasta_ncf, cantidad, motivo, fecha, nota, creado_por, ${ANECF_INSERT.cols})
+    VALUES (:tipo, :sec, :d, :h, :c, :m, :f::date, :nota, :u, ${ANECF_INSERT.vals})`, { ncf_anecf: d, tipo: sec.tipo, sec: sec.id, d, h, c: n2 - n1 + 1, m: motivo, f: dia, nota: s(i.nota).trim().slice(0, 200), u: q.uid });
   const txt = d === h ? d : `${d} – ${h} (${n2 - n1 + 1})`;
   await registrarLog(q.uid, 'ncf_anular', 'finanzas', `Anuló ${txt} · motivo ${motivo}`, p);
-  return { mensaje: `Anulado ${txt}. Saldrá en el formato 608 del mes.` };
+  return { mensaje: `Anulado ${txt}. ${d.startsWith('E') ? 'Se envía a la DGII en un ANECF y sale' : 'Saldrá'} en el formato 608 del mes.` };
 }
