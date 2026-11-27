@@ -95,3 +95,14 @@
 .vt-eq-revisar .ck-fila { --cols: minmax(10rem, 1fr) minmax(14rem, 2fr) 9rem 10rem; }
 .vt-eq-equipos .ck-fila { --cols: minmax(12rem, 1.4fr) minmax(10rem, 1fr) minmax(9rem, 1fr) 8rem; }
 .vt-eq-hint { padding: .6rem 1.25rem 1rem; margin: 0; }
+/* flu-2 / H3: nota de crédito (modal y enlaces a las notas) */
+.vt-nc { list-style: none; margin: .25rem 0 0; padding: 0; display: grid; }
+.vt-nc li { display: grid; gap: .45rem; padding: .7rem 0; border-bottom: 1px solid var(--ck-line); min-width: 0; }
+.vt-nc li.is-mal .ck-input { border-color: #dc2626; }
+.vt-nc__cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.vt-nc__t { display: grid; gap: .1rem; min-width: 0; } .vt-nc__t b { overflow-wrap: anywhere; } .vt-nc__t small { color: var(--ck-muted); font-size: .78rem; }
+.vt-nc__c { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; min-width: 0; } .vt-nc__c .ck-input { width: 8.5rem; max-width: 100%; flex: 0 1 auto; }
+.vt-cobro--enlace { color: inherit; text-decoration: none; border-radius: var(--ck-radius-sm, 10px); }
+.vt-cobro--enlace:hover, .vt-cobro--enlace:focus-visible { background: color-mix(in srgb, var(--ck-acc) 7%, transparent); }
+.vt-enlace { font-weight: 700; color: var(--ck-acc); text-decoration: none; } .vt-enlace:hover { text-decoration: underline; }
+.vt-nc__cita { padding: .55rem .7rem; border-radius: var(--ck-radius-sm, 10px); background: color-mix(in srgb, var(--ck-acc) 9%, transparent); color: inherit; }

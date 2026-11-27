@@ -12,11 +12,11 @@ export default function PaginaDoc() {
   const { datos: d, error, recargar } = useConsulta(id ? api.claveDoc(id) : '', () => (id ? api.doc(id) : Promise.resolve(null)));
   const tipoNuevo = sp.get('tipo') === 'cotizacion' ? 'cotizacion' : 'factura';
   const editar = !id || (d && (d.estado === 'borrador' || (d.tipo === 'cotizacion' && d.estado === 'emitida' && sp.get('editar') === '1')));
-  const titulo = !id ? (tipoNuevo === 'cotizacion' ? 'Nueva cotización' : 'Nueva factura') : d ? (d.estado === 'borrador' ? 'Factura en borrador' : `${d.tipo === 'cotizacion' ? 'Cotización' : 'Factura'} ${d.numero}`) : 'Documento';
+  const titulo = !id ? (tipoNuevo === 'cotizacion' ? 'Nueva cotización' : 'Nueva factura') : d ? (d.estado === 'borrador' ? 'Factura en borrador' : `${d.tipo === 'cotizacion' ? 'Cotización' : d.tipo === 'nota_credito' ? 'Nota de crédito' : 'Factura'} ${d.numero}`) : 'Documento';
   return (
     <div className="ck-page vt-page ck-apilado">
       <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={(d?.tipo ?? tipoNuevo) === 'cotizacion' ? 'file-pen-line' : 'receipt-text'} /></span> {titulo}</h1>
+        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={(d?.tipo ?? tipoNuevo) === 'cotizacion' ? 'file-pen-line' : d?.tipo === 'nota_credito' ? 'undo-2' : 'receipt-text'} /></span> {titulo}</h1>
           <p className="ck-sub">{editar ? 'Elige el cliente, agrega los servicios y revisa el total antes de emitir.' : d?.cliente_nombre}</p></div>
         <div className="ck-actions"><Link className="ck-btn ck-btn--ghost" to="/ventas"><Icono n="arrow-left" /> Ventas</Link></div>
       </header>

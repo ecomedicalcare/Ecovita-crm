@@ -118,7 +118,7 @@ Carlos (25-nov-2026): la serie B vuelve a correr; el e-CF lo configura y lo comp
 - [x] Activar solo con la última verificación correcta y **vigente** (huella de la configuración: si se cambia el
       certificado, la clave, el conector, el ambiente o las direcciones, hay que verificar de nuevo). El modo no se puede
       cambiar desde «Guardar» de la sección: solo con el botón del paso 6.
-- [x] fin-5c1 (abajo). [ ] fin-5c2: notas de crédito electrónicas (E34), anulación de rangos (ANECF), contingencia y
+- [x] fin-5c1 (abajo). [~] fin-5c2: ~~notas de crédito electrónicas (E34), anulación de rangos (ANECF)~~ (flu-2 H2 + H3), contingencia y
       envío por proveedor tecnológico.
 
 ### fin-4c1 · Caja y secciones Facturación y Caja — hecha
@@ -600,5 +600,31 @@ Tesorería › **Conciliación** (pestaña nueva, migración 049):
 - **H15b:** mandar a la papelera una cita completada devuelve sus insumos; restaurarla los vuelve a usar.
 - **H16 · Migración 060:** al reabrir un turno, su cierre anterior queda guardado en `cierres`.
 - **Cuadre:** C25–C42 nuevas; C10 y C17 ajustadas.
-- **Esperan a Carlos:** H2 + H3 (nota de crédito, E34 y ANECF), H8, H12, H14 y H15a
-  (`docs/auditoria/flujo-2-anulaciones.md`).
+- **Decididos por Carlos (27-nov) y hechos:** H8, H12, H14 y H15a (PR #182) y H2 + H3 (abajo).
+
+### flu-2 · H2 + H3 · Nota de crédito (B04 / E34) y ANECF — hecha (27-nov-2026, migración 061)
+Decisiones de Carlos: la nota puede ser **parcial o total**, y en cada línea con insumos hay una casilla **«Devolver al
+inventario»** (marcada en productos, desmarcada en servicios).
+- **Nota de crédito** (Ventas › factura › «Nota de crédito»; permiso «Anular facturas»):
+  - se acredita por **unidades o por monto** en cada línea; la suma de las notas nunca pasa de lo facturado;
+  - rebaja primero el saldo de la factura (columna `acreditado`) y lo que sobra se **devuelve** al cliente, como cobro
+    negativo en el turno abierto (en efectivo, pide turno);
+  - NCF **B04**, o **E34** si la factura es e-CF o la facturación electrónica está activa; código de modificación 1 (anula
+    todo) o 3 (corrige montos); en el E34, `InformacionReferencia` e `IndicadorNotaCredito` (1 a más de 30 días);
+  - con e-CF, solo después de que la DGII aceptó la factura;
+  - **un asiento** contrario a la factura (ingresos + ITBIS al Debe; Clientes por cobrar y caja/banco al Haber);
+    «Contabilizar pendientes» también asienta las notas;
+  - «Devolver al inventario»: vuelven los insumos de ese estudio de la cita, al mismo lote y costo y nunca más de lo que
+    salió (si después se reabre la cita, vuelve solo lo que queda);
+  - la nota no se anula, y una factura con notas ya no se anula; la devolución no se anula aparte.
+  - **nota total de una factura de cita** (Carlos, 27-nov): la cita vuelve a pendiente, su PACS se cancela y vuelven los
+    insumos; si el paciente vuelve, se cobra y factura de nuevo.
+- **Dónde se ve:** vista «Notas de crédito» en Ventas; en la factura, sus notas, «Acreditado» y las devoluciones; en la
+  nota, la factura y el NCF que modifica; PDF y ticket «Nota de crédito»; estado de cuenta del contacto; sello
+  «ACREDITADA».
+- **ANECF:** anular una factura e-CF que no salió la saca de la cola (estado «anulado») y su e-NCF va a la DGII en un
+  ANECF (cola con reintentos); si ya salió, no se anula (nota de crédito). La anulación manual de rangos E también se
+  envía y rechaza los e-NCF que ya están en la DGII. El envío del e-CF bloquea su fila (no se cruza con «Anular»).
+- Saldos con `total − acreditado − pagado` en Ventas, Tesorería, Contabilidad, Pacientes y estado de cuenta.
+- **Cuadre:** C43–C48 nuevas; C03 y C27 ajustadas. Simulador de la DGII con el ANECF.
+- **Pendiente:** el 607/608 (fin-10) debe incluir las notas de crédito con su NCF modificado y los ANECF.

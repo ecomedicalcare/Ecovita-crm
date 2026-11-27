@@ -18,7 +18,7 @@ const SIN_VENCE = ['E32', 'E33', 'E34'];
 export const TITULO_TICKET: Record<string, string> = {
   E31: 'FACTURA DE CRÉDITO FISCAL ELECTRÓNICA', E32: 'FACTURA DE CONSUMO ELECTRÓNICA', E33: 'NOTA DE DÉBITO ELECTRÓNICA', E34: 'NOTA DE CRÉDITO ELECTRÓNICA',
   E44: 'COMPROBANTE ELECTRÓNICO PARA REGÍMENES ESPECIALES', E45: 'COMPROBANTE ELECTRÓNICO GUBERNAMENTAL', E46: 'COMPROBANTE ELECTRÓNICO PARA EXPORTACIONES',
-  B01: 'FACTURA DE CRÉDITO FISCAL', B02: 'FACTURA DE CONSUMO', B14: 'COMPROBANTE PARA REGÍMENES ESPECIALES', B15: 'COMPROBANTE GUBERNAMENTAL', B16: 'COMPROBANTE PARA EXPORTACIONES',
+  B01: 'FACTURA DE CRÉDITO FISCAL', B02: 'FACTURA DE CONSUMO', B04: 'NOTA DE CRÉDITO', B14: 'COMPROBANTE PARA REGÍMENES ESPECIALES', B15: 'COMPROBANTE GUBERNAMENTAL', B16: 'COMPROBANTE PARA EXPORTACIONES',
 };
 
 /** Estilos del ticket: medidas en mm y letra que se lee bien en térmica (sans, negro puro). */
@@ -57,7 +57,7 @@ function cuerpoFacturaTicket(p: PdfVenta) {
   const titulo = cot ? 'COTIZACIÓN' : dif ? 'DOCUMENTO NO VÁLIDO PARA FINES FISCALES' : TITULO_TICKET[tipo] ?? 'FACTURA';
   const cab = `${cabeceraTicket(p.centro, p.cfg.ticket_logo)}<hr class="hr"><div class="c"><div class="tit">${e(titulo)}</div>
 ${d.ncf ? `<div>${ecf ? 'e-NCF' : 'NCF'}: <span class="ncf m">${e(d.ncf)}</span></div>` : ''}${p.ncf_vence && !cot && !SIN_VENCE.includes(tipo) ? `<div class="s">Fecha Vencimiento: ${dmy(p.ncf_vence)}</div>` : ''}
-<div class="s">No. ${e(d.numero)}</div></div>${d.estado === 'anulada' ? '<div class="anul">ANULADA</div>' : ''}<hr class="hr">
+<div class="s">No. ${e(d.numero)}</div>${d.tipo === 'nota_credito' && d.notas_credito[0] ? `<div class="s">NCF modificado: <span class="m">${e(d.notas_credito[0].ncf)}</span> · ${e(d.documento_origen)}</div>` : ''}</div>${d.estado === 'anulada' ? '<div class="anul">ANULADA</div>' : ''}<hr class="hr">
 <div class="kv"><b>${cot ? 'Fecha:' : 'Fecha Emisión:'}</b><span>${dmy(d.fecha)}${hora ? ` · ${e(hora)}` : ''}</span>
 <b>${cot ? 'Cliente:' : 'Razón Social Cliente:'}</b><span>${e(d.cliente_nombre)}</span>${d.cliente_rnc ? `<b>${d.cliente_rnc.replace(/\D/g, '').length === 11 ? 'Cédula Cliente:' : 'RNC Cliente:'}</b><span>${e(d.cliente_rnc)}</span>` : ''}
 ${cot ? `<b>Válida hasta:</b><span>${d.vence ? dmy(d.vence) : '—'}</span>` : `<b>Pago:</b><span>${credito ? `Crédito · vence ${dmy(d.vence!)}` : 'Contado'}</span>`}${d.por ? `<b>Atendió:</b><span>${e(d.por)}</span>` : ''}</div>`;

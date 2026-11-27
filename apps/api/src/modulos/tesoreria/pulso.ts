@@ -23,7 +23,7 @@ async function base(): Promise<Base> {
     ((SELECT count(*) FROM contabilidad.gastos WHERE ${VIVA} AND estado = 'pendiente') + (SELECT count(*) FROM compras.facturas WHERE deleted_at IS NULL AND estado IN ('pendiente', 'parcial')))::int AS pp_n,
     ((SELECT count(*) FROM contabilidad.gastos WHERE ${VIVA} AND estado = 'pendiente' AND fecha_vencimiento < ${HOY})
       + (SELECT count(*) FROM compras.facturas WHERE deleted_at IS NULL AND estado IN ('pendiente', 'parcial') AND vence < ${HOY}))::int AS pp_venc,
-    (SELECT coalesce(sum(total - pagado), 0) FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial', 'vencida'))::float AS por_cobrar,
+    (SELECT coalesce(sum(total - acreditado - pagado), 0) FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial', 'vencida'))::float AS por_cobrar,
     (SELECT count(*)::int FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial', 'vencida')) AS pc_n,
     (SELECT count(*)::int FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial', 'vencida') AND vence < ${HOY}) AS pc_venc`))!;
 }

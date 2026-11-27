@@ -32,7 +32,7 @@ export async function rapido(id: number): Promise<RapidoPaciente | null> {
   const prox = conteos.citas
     ? await uno<{ estudio: string | null; fecha: Date }>(`SELECT estudio, fecha FROM agenda.citas WHERE ${citasCond} AND fecha > now() ORDER BY fecha ASC LIMIT 1`, { id, nombre })
     : undefined;
-  const saldo = Number((await uno<{ s: number }>("SELECT coalesce(sum(total - pagado),0) AS s FROM ventas.documentos WHERE paciente_id = :id AND tipo = 'factura' AND estado IN ('emitida','parcial') AND deleted_at IS NULL", { id }))?.s ?? 0);
+  const saldo = Number((await uno<{ s: number }>("SELECT coalesce(sum(total - acreditado - pagado),0) AS s FROM ventas.documentos WHERE paciente_id = :id AND tipo = 'factura' AND estado IN ('emitida','parcial') AND deleted_at IS NULL", { id }))?.s ?? 0);
   const alergias = r.hc_id
     ? await sel<{ agente: string; severidad: string }>(
         `SELECT agente, severidad FROM clinico.hc_alergias WHERE historia_clinica_id = :h AND deleted_at IS NULL

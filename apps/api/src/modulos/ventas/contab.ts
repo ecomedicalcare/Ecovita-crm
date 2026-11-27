@@ -3,6 +3,7 @@ import { ej, sel, uno, type Cliente } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
 import { nuevoAsiento, periodoDe, revertirAsiento, siguienteNumero } from '../agenda/contab';
 import { r2 } from '../tesoreria/comun';
+import { asentarNota } from './contabNota';
 
 /**
  * Asientos de Ventas (fin-8c). Emitir la factura: Debe Clientes por cobrar · Haber ingresos (la «Cuenta de venta» de cada
@@ -13,14 +14,14 @@ import { r2 } from '../tesoreria/comun';
  * guarda igual, sin asiento, y se avisa; «Contabilizar pendientes» los asienta después.
  */
 type F = Record<string, unknown>;
-const k = (c: string) => cfgNum(c, 0, 0, 1e12);
-const METODO_CFG: Record<MetodoCobro, [string, string]> = {
+export const k = (c: string) => cfgNum(c, 0, 0, 1e12);
+export const METODO_CFG: Record<MetodoCobro, [string, string]> = {
   efectivo: ['vta_cuenta_cobro_efectivo_id', 'efectivo'], tarjeta: ['vta_cuenta_cobro_tarjeta_id', 'tarjeta'], transferencia: ['vta_cuenta_cobro_banco_id', 'transferencia'],
   cheque: ['vta_cuenta_cobro_banco_id', 'cheque'], seguro: ['vta_cuenta_cobro_seguro_id', 'seguro (ARS)'], otro: ['vta_cuenta_cobro_banco_id', 'otros métodos'],
 };
-const AJ = 'Configuraciones › Finanzas › Contabilidad';
+export const AJ = 'Configuraciones › Finanzas › Contabilidad';
 
-async function diario(c: Cliente) {
+export async function diario(c: Cliente) {
   const did = (await k('vta_diario_id')) || (await k('diario_ingresos_caja_id'));
   return did ? (await uno<{ id: number; codigo: string }>(`SELECT id::int AS id, codigo FROM contabilidad.diarios WHERE id = :did AND deleted_at IS NULL`, { did }, c)) ?? null : null;
 }
@@ -29,6 +30,7 @@ async function diario(c: Cliente) {
 export async function asentarVenta(c: Cliente, id: number, uid: number): Promise<{ numero?: string; aviso?: string }> {
   const d = await uno<F>(`SELECT id, tipo, estado, origen, coalesce(numero, '') AS numero, coalesce(ncf, '') AS ncf, cliente_nombre, to_char(fecha, 'YYYY-MM-DD') AS f,
       coalesce(nullif(tasa_cambio, 0), 1)::float AS tasa, asiento_id FROM ventas.documentos WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c); // H11: dos «Contabilizar» a la vez no duplican
+  if (d?.tipo === 'nota_credito') return asentarNota(c, id, uid); // flu-2 / H3: «Contabilizar pendientes» también asienta las notas
   if (!d || d.tipo !== 'factura' || d.origen === 'cita' || d.asiento_id || !['emitida', 'parcial', 'pagada'].includes(String(d.estado))) return {};
   const [dia, cxc, ing, itbis, desc] = [await diario(c), await k('vta_cuenta_cxc_id'), await k('vta_cuenta_ingresos_id'), await k('vta_cuenta_itbis_id'), await k('vta_cuenta_descuentos_id')];
   const falta = [!dia && 'el diario de ventas', !cxc && 'la cuenta de Clientes por cobrar', !ing && 'la cuenta de ingresos'].filter(Boolean);
@@ -58,7 +60,7 @@ export async function asentarCobro(c: Cliente, cobroId: number, uid: number): Pr
   const x = await uno<F>(`SELECT c.id, c.numero, c.monto::float AS monto, c.metodo, c.asiento_id, to_char(c.fecha AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS f,
       d.asiento_id AS doc_asiento, coalesce(d.numero, '') AS factura, d.cliente_nombre, coalesce(nullif(d.tasa_cambio, 0), 1)::float AS tasa
     FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.id = :cobroId AND c.anulado_en IS NULL FOR UPDATE OF c`, { cobroId }, c);
-  if (!x || x.asiento_id || !x.doc_asiento) return {};
+  if (!x || x.asiento_id || !x.doc_asiento || Number(x.monto) <= 0) return {}; // la devolución de una nota de crédito va en el asiento de la nota
   const [clave, nombre] = METODO_CFG[x.metodo as MetodoCobro] ?? METODO_CFG.otro, [dia, cxc, cta] = [await diario(c), await k('vta_cuenta_cxc_id'), await k(clave)];
   if (!dia || !cxc || !cta) return { aviso: `Cobro sin asiento: falta la cuenta de cobros por ${nombre} en ${AJ}.` };
   const per = await periodoDe(String(x.f), c);
@@ -80,8 +82,8 @@ export async function desasentar(c: Cliente, tabla: 'documentos' | 'cobros', id:
 }
 
 /** Facturas emitidas que deberían tener asiento y no lo tienen (por cuentas que faltaban o período cerrado). */
-export const SIN_ASIENTO = `FROM ventas.documentos d WHERE d.deleted_at IS NULL AND d.tipo = 'factura' AND d.origen <> 'cita' AND d.asiento_id IS NULL
-  AND d.estado IN ('emitida', 'parcial', 'pagada')`;
+export const SIN_ASIENTO = `FROM ventas.documentos d WHERE d.deleted_at IS NULL AND d.asiento_id IS NULL AND ((d.tipo = 'factura' AND d.origen <> 'cita'
+  AND d.estado IN ('emitida', 'parcial', 'pagada')) OR (d.tipo = 'nota_credito' AND d.estado = 'emitida'))`;
 /** flu-1 / H11: cobros vigentes de facturas ya asentadas que no tienen su asiento (faltaba la cuenta del método o el período estaba cerrado). */
-export const COBRO_SIN_ASIENTO = `FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.anulado_en IS NULL AND c.asiento_id IS NULL
+export const COBRO_SIN_ASIENTO = `FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.anulado_en IS NULL AND c.asiento_id IS NULL AND c.monto > 0
   AND d.asiento_id IS NOT NULL AND d.deleted_at IS NULL`;

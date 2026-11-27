@@ -40,7 +40,7 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
     cliente_nombre: f.cliente?.nombre || 'Cliente por elegir', cliente_rnc: f.cliente?.rnc ?? '', fecha: f.fecha, vence: f.vence || null, total: totales.total, pagado: 0, saldo: totales.total,
     moneda: f.moneda, items: calc.length, contacto_id: null, paciente_id: null, cliente_correo: f.cliente?.correo ?? '', cliente_telefono: f.cliente?.telefono ?? '', ncf_tipo_id: f.ncf_tipo_id || null,
     ncf_tipo: cat.datos?.tipos.find((t) => t.id === f.ncf_tipo_id)?.nombre ?? '', notas: f.notas, lineas: calc.filter((l) => l.descripcion.trim() || l.precio), totales, cobros: [], envios: [],
-    token: '', emitida_en: null, por: '', motivo_anulacion: '', documento_origen: '' }), [f, calc, totales, cot, doc, cat.datos]);
+    token: '', emitida_en: null, por: '', motivo_anulacion: '', documento_origen: '', acreditado: 0, notas_credito: [], acreditables: [], documento_origen_id: null, codigo_modificacion: null, cita_id: null }), [f, calc, totales, cot, doc, cat.datos]);
 
   const guardar = async (emitir: boolean) => {
     if (!f.cliente) { toast('error', 'Elige el cliente (o consumidor final).'); return; }

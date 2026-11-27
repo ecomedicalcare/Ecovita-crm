@@ -8,6 +8,7 @@
  *   POST /{amb}/recepcion/api/FacturasElectronicas                → { trackId } (valida XSD y firma con xmllint)
  *   GET  /{amb}/consultaresultado/api/Consultas/Estado?trackid=   → 1.ª vez «En Proceso», luego Aceptado o Rechazado
  *   POST /{amb}/recepcionfc/api/recepcion/ecf                     → RFCE: { codigo, estado, encf } al momento
+ *   POST /{amb}/anulacionrangos/api/operaciones/anularrango       → ANECF (flu-2 / H2): { codigo, estado, mensajes } al momento
  * Uso: node tools/simulador-dgii.mjs [puerto]   (RECHAZAR=1 rechaza todo, para probar ese camino)
  */
 import { execFileSync } from 'node:child_process';
@@ -28,9 +29,9 @@ function revisar(xml, raiz) {
   const m = [];
   if (!/<Signature[\s>][\s\S]*<SignatureValue>/.test(xml)) m.push({ codigo: '1', valor: 'El documento no está firmado.' });
   const tipo = (xml.match(/<TipoeCF>(\d+)<\/TipoeCF>/) ?? [])[1];
-  if (raiz === 'ECF') {
+  if (raiz === 'ECF' || raiz === 'ANECF') {
     const f = join(DIR, `x${Date.now()}.xml`); writeFileSync(f, xml);
-    try { execFileSync('xmllint', ['--noout', '--schema', join(XSD, `e-cf-${tipo === '31' ? '45' : tipo}.xsd`), f], { stdio: 'pipe' }); }
+    try { execFileSync('xmllint', ['--noout', '--schema', join(XSD, raiz === 'ANECF' ? 'anecf.xsd' : `e-cf-${tipo === '31' ? '45' : tipo}.xsd`), f], { stdio: 'pipe' }); }
     catch (e) { m.push({ codigo: '2', valor: String(e.stderr ?? e.message).split('\n').filter((l) => l.includes('error')).slice(0, 3).join(' | ') || 'No cumple el XSD.' }); }
   }
   if (process.env.RECHAZAR === '1') m.push({ codigo: '99', valor: 'Rechazo simulado (RECHAZAR=1).' });
@@ -66,6 +67,10 @@ createServer(async (req, res) => {
   if (p.endsWith('/recepcionfc/api/recepcion/ecf')) {
     const x = await (await xmlDe(req, cuerpo)).text(), r = revisar(x, 'RFCE');
     return json(res, 200, r.m.length ? { codigo: 2, estado: 'Rechazado', encf: r.encf, secuenciaUtilizada: true, mensajes: r.m } : { codigo: 1, estado: 'Aceptado', encf: r.encf, secuenciaUtilizada: true, mensajes: [] });
+  }
+  if (p.endsWith('/anulacionrangos/api/operaciones/anularrango')) {
+    const x = await (await xmlDe(req, cuerpo)).text(), r = revisar(x, 'ANECF');
+    return json(res, 200, r.m.length ? { codigo: 2, estado: 'Rechazado', mensajes: r.m } : { codigo: 1, estado: 'Aceptado', mensajes: [{ codigo: '0', valor: 'Rango anulado.' }] });
   }
   json(res, 404, { error: 'Ruta no simulada' });
 }).listen(PUERTO, () => console.log(`Simulador DGII en http://localhost:${PUERTO} (XSD: ${XSD})`));

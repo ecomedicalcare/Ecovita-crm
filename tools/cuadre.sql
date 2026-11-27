@@ -3,8 +3,8 @@
 SELECT cita_id, count(*) n, string_agg(coalesce(numero,'borrador'), ', ') FROM ventas.documentos WHERE cita_id IS NOT NULL AND tipo='factura' AND estado<>'anulada' AND deleted_at IS NULL GROUP BY cita_id HAVING count(*)>1;
 \echo C02 pagado distinto de la suma de cobros vigentes
 SELECT d.id, d.numero, d.pagado, coalesce(sum(c.monto) FILTER (WHERE c.anulado_en IS NULL),0) cobros FROM ventas.documentos d LEFT JOIN ventas.cobros c ON c.documento_id=d.id WHERE d.deleted_at IS NULL AND d.tipo='factura' GROUP BY d.id HAVING d.pagado <> coalesce(sum(c.monto) FILTER (WHERE c.anulado_en IS NULL),0);
-\echo C03 estado incoherente con lo cobrado
-SELECT id, numero, estado, total, pagado FROM ventas.documentos WHERE deleted_at IS NULL AND tipo='factura' AND estado NOT IN ('borrador','anulada') AND estado <> CASE WHEN pagado>=total THEN 'pagada' WHEN pagado>0 THEN 'parcial' ELSE 'emitida' END;
+\echo C03 estado incoherente con lo cobrado (flu-2 / H3: lo acreditado por notas de credito tambien cuenta)
+SELECT id, numero, estado, total, pagado FROM ventas.documentos WHERE deleted_at IS NULL AND tipo='factura' AND estado NOT IN ('borrador','anulada') AND estado <> CASE WHEN pagado>=total-acreditado THEN 'pagada' WHEN pagado>0 THEN 'parcial' ELSE 'emitida' END;
 \echo C04 factura anulada o borrador con cobros vigentes
 SELECT d.id, d.numero, d.estado, c.numero FROM ventas.documentos d JOIN ventas.cobros c ON c.documento_id=d.id AND c.anulado_en IS NULL WHERE d.estado IN ('anulada','borrador') OR d.deleted_at IS NOT NULL;
 \echo C05 cita sin cobro (anulado en Agenda) con factura vigente cobrada
@@ -21,8 +21,8 @@ SELECT ci.id cita, d.numero, c.numero recibo FROM agenda.citas ci JOIN ventas.do
 SELECT a.referencia, count(*) FROM contabilidad.asientos a WHERE a.estado='confirmado' AND a.deleted_at IS NULL AND a.referencia IS NOT NULL AND a.referencia NOT LIKE 'reversa:%' AND NOT EXISTS (SELECT 1 FROM contabilidad.asientos r WHERE r.referencia='reversa:'||a.id AND r.estado='confirmado' AND r.deleted_at IS NULL) GROUP BY a.referencia HAVING count(*)>1;
 \echo C11 asiento descuadrado (cabecera o detalle)
 SELECT a.id, a.numero, a.total_debe, a.total_haber, sum(d.debe) debe, sum(d.haber) haber FROM contabilidad.asientos a JOIN contabilidad.asientos_detalle d ON d.asiento_id=a.id AND d.deleted_at IS NULL WHERE a.deleted_at IS NULL AND a.estado='confirmado' GROUP BY a.id HAVING sum(d.debe)<>sum(d.haber) OR sum(d.debe)<>a.total_debe OR a.total_debe<>a.total_haber;
-\echo C12 doble asiento del mismo dinero de la cita (Agenda y Ventas)
-SELECT d.id, d.numero, d.asiento_id doc_asiento, c.numero recibo, c.asiento_id cobro_asiento FROM ventas.documentos d LEFT JOIN ventas.cobros c ON c.documento_id=d.id AND c.anulado_en IS NULL WHERE d.origen='cita' AND (d.asiento_id IS NOT NULL OR c.asiento_id IS NOT NULL);
+\echo C12 doble asiento del mismo dinero de la cita (Agenda y Ventas) (la devolucion de una nota de credito va en el asiento de la nota: no cuenta)
+SELECT d.id, d.numero, d.asiento_id doc_asiento, c.numero recibo, c.asiento_id cobro_asiento FROM ventas.documentos d LEFT JOIN ventas.cobros c ON c.documento_id=d.id AND c.anulado_en IS NULL AND c.monto > 0 WHERE d.origen='cita' AND (d.asiento_id IS NOT NULL OR c.asiento_id IS NOT NULL);
 \echo C13 cita cobrada en la Agenda sin asiento confirmado (las del POS se asientan en Ventas: no cuentan)
 SELECT ci.id, ci.pagado_at, ci.monto_pagado FROM agenda.citas ci WHERE ci.deleted_at IS NULL AND ci.pagado_at IS NOT NULL AND coalesce(ci.origen,'')<>'pos' AND NOT EXISTS (SELECT 1 FROM ventas.documentos dp WHERE dp.cita_id=ci.id AND dp.origen='pos' AND dp.estado<>'anulada') AND NOT EXISTS (SELECT 1 FROM contabilidad.asientos a WHERE a.id=ci.asiento_id AND a.estado='confirmado' AND a.deleted_at IS NULL);
 \echo C14 cobro vigente sin asiento cuya factura si lo tiene (no aparece en Contabilizar pendientes)
@@ -53,8 +53,8 @@ SELECT id, estado, costo_final FROM agenda.citas WHERE deleted_at IS NULL AND es
 SELECT d.id, d.numero, d.ncf FROM ventas.documentos d WHERE d.estado='anulada' AND d.ncf IS NOT NULL AND NOT EXISTS (SELECT 1 FROM finanzas.ncf_anulados a WHERE a.deleted_at IS NULL AND left(a.desde_ncf,3)=left(d.ncf,3) AND substr(d.ncf,4)::bigint BETWEEN substr(a.desde_ncf,4)::bigint AND substr(a.hasta_ncf,4)::bigint);
 \echo C26 NCF en el 608 que tiene un documento vigente (a la vez en el 607 y en el 608)
 SELECT d.id, d.numero, d.ncf, d.estado, a.id anulado FROM ventas.documentos d JOIN finanzas.ncf_anulados a ON a.deleted_at IS NULL AND left(a.desde_ncf,3)=left(d.ncf,3) AND substr(d.ncf,4)::bigint BETWEEN substr(a.desde_ncf,4)::bigint AND substr(a.hasta_ncf,4)::bigint WHERE d.ncf IS NOT NULL AND d.estado<>'anulada' AND d.deleted_at IS NULL;
-\echo C27 e-CF anulado en el sistema que sigue en la cola o ya fue aceptado por la DGII (necesita nota de credito E34)
-SELECT d.id, d.numero, d.ncf, e.estado ecf, e.track_id FROM ventas.documentos d JOIN finanzas.ecf_envios e ON e.documento_id=d.id WHERE d.estado='anulada' AND e.estado<>'rechazado';
+\echo C27 e-CF anulado en el sistema que sigue en la cola o ya fue aceptado por la DGII (necesita nota de credito E34; flu-2 / H2: «anulado» = sacado de la cola)
+SELECT d.id, d.numero, d.ncf, e.estado ecf, e.track_id FROM ventas.documentos d JOIN finanzas.ecf_envios e ON e.documento_id=d.id WHERE d.estado='anulada' AND e.estado NOT IN ('rechazado','anulado');
 \echo C28 factura anulada de una venta del POS cuya cita sigue completada, cobrada o con insumos sin devolver (D4 a medias)
 SELECT d.numero, ci.id cita, ci.estado, ci.pagado_at, k.id consumo FROM ventas.documentos d JOIN agenda.citas ci ON ci.id=d.cita_id LEFT JOIN inventario.consumos_cita k ON k.cita_id=ci.id AND k.devuelto_en IS NULL WHERE d.origen='pos' AND d.estado='anulada' AND ci.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM ventas.documentos d2 WHERE d2.cita_id=ci.id AND d2.estado<>'anulada' AND d2.deleted_at IS NULL) AND (ci.estado<>'pendiente' OR ci.pagado_at IS NOT NULL OR k.id IS NOT NULL);
 \echo C29 consumo de inventario activo de una cita que ya no esta completada (cancelada, no-show, pendiente) o esta en la papelera
@@ -83,3 +83,21 @@ SELECT ci.id, ci.estado, a.numero FROM agenda.citas ci JOIN contabilidad.asiento
 SELECT d.id, d.numero, d.estado, d.origen, max(c.anulado_en) ultimo_anulado FROM ventas.documentos d JOIN ventas.cobros c ON c.documento_id=d.id WHERE d.tipo='factura' AND d.estado='emitida' AND d.deleted_at IS NULL GROUP BY d.id HAVING bool_and(c.anulado_en IS NOT NULL);
 \echo C42 cita del POS por cobrar (factura vigente) que la Agenda dejaria cobrar otra vez
 SELECT ci.id, ci.estado, d.numero, d.estado FROM agenda.citas ci JOIN ventas.documentos d ON d.cita_id=ci.id AND d.origen='pos' AND d.estado IN ('emitida','parcial') AND d.deleted_at IS NULL WHERE ci.pagado_at IS NULL AND ci.asiento_id IS NULL AND ci.deleted_at IS NULL AND ci.estado NOT IN ('cancelada','no_show');
+-- flu-2 / H2 + H3 (nota de credito B04/E34 y ANECF)
+\echo C43 acreditado de la factura distinto de la suma de sus notas de credito vigentes
+SELECT d.id, d.numero, d.acreditado, coalesce(sum(n.total),0) notas FROM ventas.documentos d LEFT JOIN ventas.documentos n ON n.documento_origen_id=d.id AND n.tipo='nota_credito' AND n.estado<>'anulada' AND n.deleted_at IS NULL WHERE d.tipo='factura' AND d.deleted_at IS NULL GROUP BY d.id HAVING abs(d.acreditado-coalesce(sum(n.total),0))>0.005;
+\echo C44 factura acreditada por encima de su total, o devuelta por encima de lo cobrado
+SELECT id, numero, total, acreditado, pagado FROM ventas.documentos WHERE tipo='factura' AND deleted_at IS NULL AND (acreditado>total+0.005 OR pagado<-0.005);
+\echo C45 devolucion (cobro negativo) mayor que su nota de credito, o nota sin el NCF modificado
+SELECT n.id, n.numero, n.total, -sum(c.monto) devuelto FROM ventas.documentos n JOIN ventas.cobros c ON c.nota_credito_id=n.id AND c.anulado_en IS NULL GROUP BY n.id HAVING -sum(c.monto)>n.total+0.005
+UNION ALL SELECT n.id, n.numero, n.total, NULL FROM ventas.documentos n LEFT JOIN ventas.documentos o ON o.id=n.documento_origen_id WHERE n.tipo='nota_credito' AND (o.ncf IS NULL OR n.ncf IS NULL);
+\echo C46 nota de credito sin asiento cuya factura si lo tiene (no aparece en Contabilizar pendientes si falla)
+SELECT n.id, n.numero, o.numero factura FROM ventas.documentos n JOIN ventas.documentos o ON o.id=n.documento_origen_id WHERE n.tipo='nota_credito' AND n.estado='emitida' AND n.asiento_id IS NULL AND o.asiento_id IS NOT NULL;
+\echo C47 e-NCF anulado cuyo ANECF no fue aceptado por la DGII (pendiente, con error o rechazado)
+SELECT id, desde_ncf, hasta_ncf, anecf_estado, anecf_intentos FROM finanzas.ncf_anulados WHERE deleted_at IS NULL AND upper(left(desde_ncf,1))='E' AND coalesce(anecf_estado,'pendiente')<>'aceptado';
+\echo C48 e-CF anulado antes de enviarse (sacado de la cola) sin su e-NCF en los anulados (no iria al ANECF)
+SELECT e.encf, d.numero FROM finanzas.ecf_envios e JOIN ventas.documentos d ON d.id=e.documento_id WHERE e.estado='anulado' AND NOT EXISTS (SELECT 1 FROM finanzas.ncf_anulados a WHERE a.desde_ncf=e.encf AND a.deleted_at IS NULL);
+\echo C49 nota de credito E34 rechazada por la DGII (acreditado, devolucion y asiento aplicados sin comprobante valido)
+SELECT n.id, n.numero, n.ncf, e.estado FROM ventas.documentos n JOIN finanzas.ecf_envios e ON e.documento_id=n.id WHERE n.tipo='nota_credito' AND e.estado='rechazado';
+\echo C50 asiento descuadrado de una nota de credito
+SELECT a.numero, sum(d.debe) debe, sum(d.haber) haber FROM contabilidad.asientos a JOIN contabilidad.asientos_detalle d ON d.asiento_id=a.id WHERE a.referencia LIKE 'nota:%' GROUP BY a.id, a.numero HAVING abs(sum(d.debe)-sum(d.haber))>0.005;

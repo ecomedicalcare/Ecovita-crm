@@ -27,7 +27,10 @@ const e = (tag: string, v: string | number | null | undefined) => (v === null ||
 /** Con fecha de vencimiento de la secuencia: todos menos el 32 (consumo) y el 34 (nota de crédito). */
 const conVenceSecuencia = (t: string) => !['32', '34'].includes(t);
 /** Comprador con RNC obligatorio: crédito fiscal, débito, crédito, gubernamental y regímenes especiales. */
-export const requiereRncComprador = (t: string) => ['31', '33', '34', '44', '45'].includes(t);
+export const requiereRncComprador = (t: string, ref?: DatosEcf['referencia']) =>
+  t === '34' ? !!ref && !/^(E32|B02)/.test(ref.ncf) : ['31', '33', '44', '45'].includes(t); // la E34 de un consumo (E32/B02) no lo pide
+/** IndicadorNotaCredito: 1 si la nota se emite más de 30 días después del comprobante que modifica (sin crédito del ITBIS). */
+const masDe30 = (d: DatosEcf) => !!d.referencia && (Date.parse(d.fecha) - Date.parse(d.referencia.fecha)) / 864e5 > 30;
 const indicador = (l: LineaEcf) => (l.exento ? 4 : l.tasa >= 17.5 ? 1 : l.tasa >= 15.5 ? 2 : 3);
 
 /** Totales en pesos a partir de las líneas (los mismos que se escriben en el XML y se ven en el PDF). */
@@ -46,12 +49,13 @@ export function totalesEcf(d: DatosEcf): TotalesEcf {
 
 export function xmlEcf(d: DatosEcf, fechaHoraFirma: string): string {
   const t = totalesEcf(d), k = d.moneda === 'DOP' ? 1 : d.tasaCambio, tipo = d.tipo;
-  if (requiereRncComprador(tipo) && !d.comprador?.rnc) throw new Error(`El e-CF ${tipo} necesita el RNC o la cédula del cliente.`);
+  if (tipo === '34' && !d.referencia) throw new Error('La nota de crédito (E34) necesita el NCF que modifica.');
+  if (requiereRncComprador(tipo, d.referencia) && !d.comprador?.rnc) throw new Error(`El e-CF ${tipo} necesita el RNC o la cédula del cliente.`);
   if (!d.lineas.length) throw new Error('El e-CF necesita al menos una línea.');
   if (d.lineas.length > 1000) throw new Error('Un e-CF admite hasta 1000 líneas.');
   const credito = !!d.limitePago && d.limitePago > d.fecha;
   const idDoc = `<IdDoc>${e('TipoeCF', tipo)}${e('eNCF', d.encf)}${conVenceSecuencia(tipo) && d.venceSecuencia ? e('FechaVencimientoSecuencia', dmy(d.venceSecuencia)) : ''}`
-    + `${tipo === '34' ? e('IndicadorNotaCredito', 0) : ''}${e('IndicadorMontoGravado', 0)}${tipo !== '34' ? e('TipoIngresos', '01') : ''}${e('TipoPago', credito ? 2 : 1)}`
+    + `${tipo === '34' ? e('IndicadorNotaCredito', masDe30(d) ? 1 : 0) : ''}${e('IndicadorMontoGravado', 0)}${tipo !== '34' ? e('TipoIngresos', '01') : ''}${e('TipoPago', credito ? 2 : 1)}`
     + `${credito ? e('FechaLimitePago', dmy(d.limitePago!)) : ''}</IdDoc>`;
   const m = d.emisor, telE = tel(m.telefono);
   const emisor = `<Emisor>${e('RNCEmisor', m.rnc.replace(/\D/g, ''))}${e('RazonSocialEmisor', txt(m.razon, 150))}${m.comercial ? e('NombreComercial', txt(m.comercial, 150)) : ''}`

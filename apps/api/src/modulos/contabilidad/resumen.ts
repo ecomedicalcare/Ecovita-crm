@@ -25,7 +25,7 @@ export async function resumenCtb(q: Quien): Promise<ResumenCtb> {
   const vivo = `deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo'`;
   const saldos = (await uno<ResumenCtb['saldos']>(`SELECT (SELECT coalesce(sum(saldo_actual), 0) FROM contabilidad.caja_chica WHERE ${vivo})::float AS efectivo,
     (SELECT coalesce(sum(saldo_actual), 0) FROM contabilidad.bancos WHERE ${vivo})::float AS bancos,
-    (SELECT coalesce(sum(total - pagado), 0) FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial', 'vencida'))::float AS por_cobrar,
+    (SELECT coalesce(sum(total - acreditado - pagado), 0) FROM ventas.documentos WHERE deleted_at IS NULL AND tipo = 'factura' AND estado IN ('emitida', 'parcial', 'vencida'))::float AS por_cobrar,
     ((SELECT coalesce(sum(total), 0) FROM contabilidad.gastos WHERE ${vivo} AND estado = 'pendiente') + (SELECT coalesce(sum(a_pagar - pagado), 0) FROM compras.facturas
       WHERE deleted_at IS NULL AND estado IN ('pendiente', 'parcial')))::float AS por_pagar`))!;
   const ultimos = await sel<AsientoCtb>(`SELECT ${FILA_AS}, '' AS origen FROM contabilidad.asientos a WHERE a.deleted_at IS NULL ORDER BY a.fecha DESC, a.id DESC LIMIT 8`);

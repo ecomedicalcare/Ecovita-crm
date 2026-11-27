@@ -2,7 +2,7 @@
  * Estado de cuenta por contacto (fin-7c2): lo que el cliente le debe a la clínica (facturas y cobros) y lo que la clínica
  * le debe al proveedor (compras, pagos y gastos), en orden de fecha con el saldo corrido y la antigüedad de lo abierto.
  */
-export type TipoMovCuenta = 'factura' | 'cobro' | 'compra' | 'pago' | 'gasto' | 'pago_gasto';
+export type TipoMovCuenta = 'factura' | 'cobro' | 'nota_credito' | 'compra' | 'pago' | 'gasto' | 'pago_gasto';
 export type LadoCuenta = 'cobrar' | 'pagar';
 export interface MovCuenta {
   fecha: string; tipo: TipoMovCuenta; lado: LadoCuenta; documento: string; detalle: string;
@@ -14,5 +14,5 @@ export interface EstadoCuenta {
   desde: string; hasta: string; movimientos: MovCuenta[]; cobrar: LadoEstado | null; pagar: LadoEstado | null;
 }
 export const TIPO_MOV_CUENTA: Record<TipoMovCuenta, [string, string]> = {
-  factura: ['Factura', 'receipt-text'], cobro: ['Cobro', 'circle-check'], compra: ['Compra', 'shopping-cart'], pago: ['Pago', 'banknote'], gasto: ['Gasto', 'receipt'], pago_gasto: ['Pago de gasto', 'banknote'],
+  factura: ['Factura', 'receipt-text'], cobro: ['Cobro', 'circle-check'], nota_credito: ['Nota de crédito', 'receipt-text'], compra: ['Compra', 'shopping-cart'], pago: ['Pago', 'banknote'], gasto: ['Gasto', 'receipt'], pago_gasto: ['Pago de gasto', 'banknote'],
 };

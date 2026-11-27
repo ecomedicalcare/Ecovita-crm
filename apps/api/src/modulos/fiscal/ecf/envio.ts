@@ -1,5 +1,6 @@
 import { fechaFirmaEcf, TOPE_RFCE, type EstadoEnvioEcf, type MensajeDgii } from '@ecovita/shared';
-import { ej, sel, uno, type Cliente } from '@/lib/pg';
+import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
+import { procesarColaAnecf } from './anecf';
 import { ajustesEcf } from './estado';
 import { datosEcfDe } from './datos';
 import { consultarTrackDgii, enviarEcfDgii, enviarRfceDgii, type RespuestaDgii } from './dgii';
@@ -41,43 +42,54 @@ function estadoDe(r: RespuestaDgii): EstadoEnvioEcf {
   return 'en_proceso';
 }
 
-async function guardar(id: number, estado: EstadoEnvioEcf, mensajes: MensajeDgii[], extra: { track?: string; enviado?: boolean; intentos?: number; espera?: number } = {}) {
+async function guardar(c: Cliente, id: number, estado: EstadoEnvioEcf, mensajes: MensajeDgii[], extra: { track?: string; enviado?: boolean; intentos?: number; espera?: number } = {}) {
   await ej(`UPDATE finanzas.ecf_envios SET estado = :estado, mensajes = :m::jsonb, track_id = coalesce(:track, track_id), intentos = coalesce(:intentos, intentos),
       enviado_en = CASE WHEN :enviado THEN coalesce(enviado_en, now()) ELSE enviado_en END,
       respondido_en = CASE WHEN :estado IN ('aceptado', 'aceptado_condicional', 'rechazado') THEN now() ELSE respondido_en END,
       proximo_intento = now() + make_interval(mins => :espera) WHERE id = :id`,
-  { id, estado, m: JSON.stringify(mensajes.filter((x) => x.valor.trim()).slice(0, 50)), track: extra.track ?? null, intentos: extra.intentos ?? null, enviado: !!extra.enviado, espera: extra.espera ?? 1 });
+  { id, estado, m: JSON.stringify(mensajes.filter((x) => x.valor.trim()).slice(0, 50)), track: extra.track ?? null, intentos: extra.intentos ?? null, enviado: !!extra.enviado, espera: extra.espera ?? 1 }, c);
 }
 
-/** Envía (o consulta, si ya tiene TrackId) un e-CF de la cola. Devuelve el estado nuevo. */
-export async function procesarEnvio(id: number, otraVez = true): Promise<EstadoEnvioEcf> {
-  const x = await uno<{ estado: EstadoEnvioEcf; ambiente: 'pruebas' | 'certificacion' | 'produccion'; resumen: boolean; xml: string; xml_resumen: string | null; track_id: string | null;
-    encf: string; intentos: number }>(`SELECT estado, ambiente, resumen, xml, xml_resumen, track_id, encf, intentos FROM finanzas.ecf_envios WHERE id = :id`, { id });
-  if (!x || ['aceptado', 'aceptado_condicional', 'rechazado'].includes(x.estado)) return x?.estado ?? 'error';
+type Fila = { estado: EstadoEnvioEcf; ambiente: 'pruebas' | 'certificacion' | 'produccion'; resumen: boolean; xml: string; xml_resumen: string | null; track_id: string | null; encf: string; intentos: number };
+
+/**
+ * Envía (o consulta, si ya tiene TrackId) un e-CF de la cola. Devuelve el estado nuevo. flu-2 / H2: la fila queda bloqueada
+ * mientras se habla con la DGII; así «Anular» nunca saca de la cola un e-CF que se está enviando (y lo que ya se anuló no sale).
+ */
+export async function procesarEnvio(id: number): Promise<EstadoEnvioEcf> {
+  return tx(async (c) => {
+    const x = await uno<Fila>(`SELECT estado, ambiente, resumen, xml, xml_resumen, track_id, encf, intentos FROM finanzas.ecf_envios WHERE id = :id FOR UPDATE SKIP LOCKED`, { id }, c);
+    if (!x) return 'en_proceso'; // otro proceso lo está enviando ahora
+    if (['aceptado', 'aceptado_condicional', 'rechazado', 'anulado'].includes(x.estado)) return x.estado;
+    return enviarFila(c, id, x, true);
+  });
+}
+
+async function enviarFila(c: Cliente, id: number, x: Fila, otraVez: boolean): Promise<EstadoEnvioEcf> {
   const a = await ajustesEcf(), intentos = x.intentos + 1;
   try {
     const token = await tokenDgii(a.urls.base, x.ambiente);
     if (x.track_id) {
       const r = await consultarTrackDgii(a.urls.base, x.ambiente, token, x.track_id), est = estadoDe(r);
-      await guardar(id, est, r.mensajes, { intentos, espera: est === 'en_proceso' ? Math.min(30, intentos) : 1 });
+      await guardar(c, id, est, r.mensajes, { intentos, espera: est === 'en_proceso' ? Math.min(30, intentos) : 1 });
       return est;
     }
     const nombre = nombreXml(a.rnc, x.encf);
     if (x.resumen && x.xml_resumen) {
       const r = await enviarRfceDgii(a.urls.fc, x.ambiente, token, x.xml_resumen, nombre), est = estadoDe(r);
-      await guardar(id, est === 'en_proceso' ? 'error' : est, r.mensajes, { enviado: true, intentos, espera: espera(intentos) });
+      await guardar(c, id, est === 'en_proceso' ? 'error' : est, r.mensajes, { enviado: true, intentos, espera: espera(intentos) });
       return est;
     }
     const r = await enviarEcfDgii(a.urls.base, x.ambiente, token, x.xml, nombre);
-    if (!r.trackId) { await guardar(id, 'rechazado', r.mensajes.length ? r.mensajes : [{ codigo: '', valor: 'La DGII no devolvió el TrackId.' }], { enviado: true, intentos }); return 'rechazado'; }
-    await guardar(id, 'en_proceso', r.mensajes, { track: r.trackId, enviado: true, intentos, espera: 1 });
+    if (!r.trackId) { await guardar(c, id, 'rechazado', r.mensajes.length ? r.mensajes : [{ codigo: '', valor: 'La DGII no devolvió el TrackId.' }], { enviado: true, intentos }); return 'rechazado'; }
+    await guardar(c, id, 'en_proceso', r.mensajes, { track: r.trackId, enviado: true, intentos, espera: 1 });
     return 'en_proceso';
   } catch (e) {
     const crudo = (e as Error).message || 'Error de conexión';
     // Token vencido o de otra sesión de la DGII: se pide uno nuevo y se reintenta en el acto (una vez)
-    if (/401/.test(crudo)) { olvidarToken(a.urls.base, x.ambiente); if (otraVez) return procesarEnvio(id, false); }
+    if (/401/.test(crudo)) { olvidarToken(a.urls.base, x.ambiente); if (otraVez) return enviarFila(c, id, x, false); }
     const m = /fetch failed|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|aborted|timeout/i.test(crudo) ? 'Sin conexión con la DGII (internet o el servicio de la DGII caído): se reintenta solo.' : crudo;
-    await guardar(id, x.track_id ? 'en_proceso' : 'error', [{ codigo: 'conexion', valor: m.slice(0, 300) }], { intentos, espera: espera(intentos) });
+    await guardar(c, id, x.track_id ? 'en_proceso' : 'error', [{ codigo: 'conexion', valor: m.slice(0, 300) }], { intentos, espera: espera(intentos) });
     return x.track_id ? 'en_proceso' : 'error';
   }
 }
@@ -91,7 +103,7 @@ export async function procesarCola(max = 20): Promise<number> {
     const ids = await sel<{ id: number }>(`SELECT id::int AS id FROM finanzas.ecf_envios WHERE estado IN ('pendiente', 'en_proceso', 'error') AND proximo_intento <= now()
       ORDER BY proximo_intento, id LIMIT ${Math.max(1, Math.min(100, max))}`);
     for (const { id } of ids) await procesarEnvio(id);
-    return ids.length;
+    return ids.length + (await procesarColaAnecf()); // flu-2 / H2: y los ANECF pendientes
   } finally { corriendo = false; }
 }
 

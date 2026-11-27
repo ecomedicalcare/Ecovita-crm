@@ -20,6 +20,9 @@ async function totalesDe(id: number, t?: Parameters<typeof uno>[2]): Promise<Tot
     AND (anulado_en IS NULL OR anulado_caja_sesion_id IS DISTINCT FROM :id AND anulado_caja_sesion_id IS NOT NULL) GROUP BY metodo`, { id }, t); // flu-2 / H5: lo devuelto en otro turno sigue contando aquí
   const o: TotalesCaja = { efectivo: 0, tarjeta: 0, transferencia: 0, cheque: 0, seguro: 0, otro: 0, total: 0, cobros: 0 };
   for (const x of f) { (o as unknown as Record<string, number>)[x.metodo] = r2(x.m); o.total = r2(o.total + x.m); o.cobros += x.n; }
+  // flu-2 / H3: la devolución de una nota de crédito ya restó en su método (cobro negativo); aquí se muestra como devolución
+  const nc = await uno<{ m: number }>(`SELECT coalesce(sum(-monto), 0)::float AS m FROM ventas.cobros WHERE caja_sesion_id = :id AND monto < 0 AND anulado_en IS NULL`, { id }, t);
+  if (nc?.m) o.devoluciones = r2((o.devoluciones ?? 0) + nc.m);
   // flu-1 / H8: lo anulado aquí de un turno ya cerrado sale de este turno (devolución), no cambia el turno cerrado
   const dv = await sel<{ metodo: string; m: number }>(`SELECT metodo, sum(monto)::float AS m FROM ventas.cobros WHERE anulado_caja_sesion_id = :id AND caja_sesion_id IS DISTINCT FROM :id GROUP BY metodo`, { id }, t);
   for (const x of dv) { const k = x.metodo as keyof TotalesCaja; (o as unknown as Record<string, number>)[k] = r2((o[k] ?? 0) - x.m); o.total = r2(o.total - x.m); o.devoluciones = r2((o.devoluciones ?? 0) + x.m); }

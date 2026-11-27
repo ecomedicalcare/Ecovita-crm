@@ -76,11 +76,13 @@ export async function devolverCita(citaId: number, autor: { uid: number; nombre:
       if (!k) return [];
       const out: string[] = [];
       for (const numero of k.documentos) {
-        const movs = await sel<Record<string, unknown>>(`SELECT m.* FROM inventario.movimientos m WHERE m.grupo = :g AND m.tipo = 'salida' AND m.deleted_at IS NULL
-          AND NOT EXISTS (SELECT 1 FROM inventario.movimientos r WHERE r.revierte_id = m.id AND r.deleted_at IS NULL) ORDER BY m.articulo_id, m.id`, { g: numero }, c);
+        // flu-2 / H3: lo que ya volvió por una nota de crédito no se devuelve dos veces (vuelve solo lo que queda)
+        const movs = (await sel<Record<string, unknown>>(`SELECT m.*, (m.cantidad - coalesce((SELECT sum(r.cantidad) FROM inventario.movimientos r WHERE r.revierte_id = m.id
+            AND r.deleted_at IS NULL), 0))::float AS queda FROM inventario.movimientos m WHERE m.grupo = :g AND m.tipo = 'salida' AND m.deleted_at IS NULL ORDER BY m.articulo_id, m.id`,
+        { g: numero }, c)).filter((m) => n(m.queda) > 0.0001);
         if (!movs.length) continue;
         const d = await registrarEn(c, { tipo: 'entrada', subtipo: 'reverso', prefijo: 'AJU', referencia: `Reverso de ${numero} (cita #${citaId} reabierta)`, notas: 'La cita dejó de estar completada: los insumos vuelven',
-          almacen_id: Number(movs[0]!.almacen_id) || undefined }, movs.map((m) => ({ articulo_id: Number(m.articulo_id), cantidad: n(m.cantidad), costo_unitario: n(m.costo_unitario),
+          almacen_id: Number(movs[0]!.almacen_id) || undefined }, movs.map((m) => ({ articulo_id: Number(m.articulo_id), cantidad: n(m.queda), costo_unitario: n(m.costo_unitario),
           revierte_id: Number(m.id), lote: s(m.lote), vencimiento: m.vencimiento ? String(m.vencimiento).slice(0, 10) : '', lote_id: Number(m.lote_id) || undefined })), autor);
         out.push(d.numero);
       }
