@@ -426,7 +426,11 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **ag-1c hecha y fusionada** (#202, migraciones **070** y **071**): ausencias del médico, motivo junto a la hora, 3
     opciones del primer hueco, salas y equipos (en el ítem) con choque por equipo.
   - **ag-1d hecha y fusionada** (#203, migración **072**): citas repetidas; mover o cancelar «esta y las siguientes». **ag-1 cerrada.**
-  - **Sigue (lo elige Carlos):** ag-3 / ag-5 / ag-6 del plan de la Agenda, o fin-9b … fin-9d (Seguros). Migraciones van por la **072**. (y fin-9b … fin-9d cuando Carlos diga).
+  - **ag-3 hecha y fusionada** (#205): panel de la cita con factura, NCF, notas de crédito, clínico (PACS, evaluación,
+    insumos, alergias con permiso), línea de tiempo, historial en frases; títulos de los modales.
+  - **ag-5 y ag-6 hechas y fusionadas** (#206): roles y bitácora sin hallazgos graves (R1–R3 para Carlos); Lista paginada
+    y agrupar por día sin copias (2,000 citas ficticias). **Plan de la Agenda cerrado** (ag-1 … ag-6).
+  - **Sigue (lo elige Carlos):** fin-9b … fin-9d (Seguros), las propuestas R1–R3 de ag-5 o flu-3. Migraciones por la **072**. (y fin-9b … fin-9d cuando Carlos diga).
 
   La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
