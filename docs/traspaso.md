@@ -380,6 +380,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Plan de auditoría de la Agenda** (Carlos, 27-nov): `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6. Espera sus
+  decisiones (§7: el orden, el camino A/B/C para facturar estudios sin cita y qué cierre manda).
 - **Otra cuenta de Carlos** (desde el 26-nov): migra otros módulos en paralelo. Arranca con la §4 y anota aquí su rama y
   el módulo que toma. Dos cuentas nunca trabajan el mismo módulo a la vez.
 - **Cuenta `claude/dreamy-johnson-dxx31y` (27-nov):** toma **flu-2** (H8, H12, H14 y H15a hechos, ver «Dónde quedamos»)
