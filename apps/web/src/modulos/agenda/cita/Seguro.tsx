@@ -1,0 +1,50 @@
+import { useEffect } from 'react';
+import type { OpcionesAgenda } from '@ecovita/shared';
+import { Icono } from '@/kit';
+import { seguros } from '../api';
+import { dinero } from '../util';
+import { cobertura, neto, pagaPaciente, type FormCita, type Poner } from './estado';
+
+/**
+ * Seguro (ARS) de la cita · fin-9a (docs/plan-seguros-ars.md): la ARS, el afiliado, la autorización y lo que cubre de cada
+ * estudio. Al elegir un paciente con seguro se llena solo con su seguro principal. El paciente paga solo la diferencia; lo de
+ * la ARS se le reclama cuando la cita se completa.
+ */
+export function Seguro({ f, poner, op }: { f: FormCita; poner: Poner; op: OpcionesAgenda }) {
+  useEffect(() => {
+    if (!f.paciente_id || f.ars_id) return;
+    let vivo = true;
+    void seguros(f.paciente_id).then((l) => {
+      const s = l[0];
+      if (vivo && s && !f.ars_id) { poner('ars_id', s.ars_id); poner('ars_afiliado', s.afiliado); }
+    }).catch(() => undefined);
+    return () => { vivo = false; };
+  }, [f.paciente_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (i: number, v: string) => poner('estudios', f.estudios.map((e, k) => (k === i ? { ...e, cobertura: v } : e)));
+  const cubre = cobertura(f), lineas = f.estudios.filter((e) => e.estudio.trim());
+  return (
+    <section className="ag-form__sec">
+      <h3><Icono n="shield-plus" /> Seguro (ARS)</h3>
+      <div className="ck-grid ck-grid--3 ag-form__grid">
+        <label className="ck-field"><span className="ck-label">ARS</span>
+          <select className="ck-select" value={f.ars_id ?? ''} onChange={(e) => poner('ars_id', Number(e.target.value) || null)}>
+            <option value="">Sin seguro (paga el paciente)</option>{op.ars.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
+          </select></label>
+        {f.ars_id && <>
+          <label className="ck-field"><span className="ck-label">Número de afiliado</span>
+            <input className="ck-input" maxLength={40} value={f.ars_afiliado} onChange={(e) => poner('ars_afiliado', e.target.value)} /></label>
+          <label className="ck-field"><span className="ck-label">Autorización</span>
+            <input className="ck-input" maxLength={40} placeholder="Número que da la ARS" value={f.ars_autorizacion} onChange={(e) => poner('ars_autorizacion', e.target.value)} /></label>
+        </>}
+      </div>
+      {f.ars_id && lineas.length > 0 && <>
+        <ul className="ag-seguro">{f.estudios.map((e, i) => e.estudio.trim() && (
+          <li key={i}><span>{e.estudio}<small>{dinero(neto(e))}</small></span>
+            <label className="ag-seguro__v">Cubre la ARS <input className="ck-input" inputMode="decimal" placeholder="0.00" aria-label={`Lo que cubre la ARS de ${e.estudio}`}
+              value={e.cobertura} onChange={(x) => set(i, x.target.value.replace(/[^\d.]/g, ''))} /></label>
+          </li>))}</ul>
+        <p className="ck-hint ag-seguro__tot">Cubre la ARS <b>{dinero(cubre)}</b> · Paga el paciente <b>{dinero(pagaPaciente(f))}</b></p>
+      </>}
+    </section>
+  );
+}

@@ -73,6 +73,7 @@ export * from './finanzas-fiscal.js';
 export * from './finanzas-ncf.js';
 export * from './finanzas-contactos.js';
 export * from './ventas.js';
+export * from './seguros.js';
 export * from './finanzas-ecf.js';
 export * from './tesoreria.js';
 export * from './gasto-express.js';

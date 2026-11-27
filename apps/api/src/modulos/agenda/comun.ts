@@ -39,11 +39,12 @@ export async function festivos(desde: string, hasta: string) {
 /** Columnas de una cita para el calendario y el detalle (con médico, cobro y destino del dinero). */
 export const SQL_CITA = `SELECT c.*, ${fechaSql('c.fecha')} AS fecha_txt, ${fechaSql('c.hora_llegada')} AS llegada_txt, ${fechaSql('c.hora_inicio_atencion')} AS atencion_txt,
     ${fechaSql('c.pagado_at')} AS pagado_txt, ${fechaSql('c.fecha_registro')} AS registro_txt, ${fechaSql('c.ultimo_recordatorio')} AS recordatorio_txt,
-    m.nombre AS m_nombre, m.apellido AS m_apellido, m.sexo AS m_sexo, tp.nombre AS metodo_pago_nombre,
+    m.nombre AS m_nombre, m.apellido AS m_apellido, m.sexo AS m_sexo, tp.nombre AS metodo_pago_nombre, ars.nombre AS ars_nombre,
     CASE c.cuenta_destino_tipo WHEN 'caja' THEN cch.nombre || ' (Caja Chica)' WHEN 'banco' THEN bk.nombre_banco || coalesce(' — ' || bk.numero_cuenta, '') END AS cuenta_destino_nombre
   FROM agenda.citas c
   LEFT JOIN clinico.medicos m ON m.id = c.medico_id
   LEFT JOIN contabilidad.tipos_pago tp ON tp.id = c.metodo_pago_id
+  LEFT JOIN finanzas.ars ars ON ars.id = c.ars_id
   LEFT JOIN contabilidad.caja_chica cch ON c.cuenta_destino_tipo = 'caja' AND cch.id = c.caja_destino_id
   LEFT JOIN contabilidad.bancos bk ON c.cuenta_destino_tipo = 'banco' AND bk.id = c.banco_destino_id`;
 
@@ -64,12 +65,12 @@ export async function estudiosDe(ids: number[], q?: Cliente) {
   const por = new Map<number, EstudioCita[]>();
   if (!ids.length) return por;
   for (const e of await sel<Record<string, unknown>>(
-    `SELECT ce.cita_id, ce.item_id, ce.estudio, ce.costo, ce.medico_id, ce.duracion_minutos, m.nombre, m.apellido, m.sexo${(await hayDescEstudio()) ? ', ce.costo_bruto, ce.descuento_tipo, ce.descuento_valor' : ''}
+    `SELECT ce.cita_id, ce.item_id, ce.estudio, ce.costo, ce.cobertura, ce.medico_id, ce.duracion_minutos, m.nombre, m.apellido, m.sexo${(await hayDescEstudio()) ? ', ce.costo_bruto, ce.descuento_tipo, ce.descuento_valor' : ''}
        FROM agenda.cita_estudios ce LEFT JOIN clinico.medicos m ON m.id = ce.medico_id
       WHERE ce.cita_id IN (:ids) AND ce.deleted_at IS NULL ORDER BY ce.orden, ce.id`, { ids }, q)) {
     const l = por.get(Number(e.cita_id)) ?? [];
     l.push({ item_id: n(e.item_id), estudio: String(e.estudio ?? ''), costo: Number(e.costo ?? 0), medico_id: n(e.medico_id), medico_nombre: nombreMedico(e), duracion_minutos: Number(e.duracion_minutos ?? 0),
-      costo_bruto: e.costo_bruto == null ? null : Number(e.costo_bruto), descuento_tipo: (e.descuento_tipo as EstudioCita['descuento_tipo']) ?? null, descuento_valor: e.descuento_valor == null ? null : Number(e.descuento_valor) });
+      costo_bruto: e.costo_bruto == null ? null : Number(e.costo_bruto), descuento_tipo: (e.descuento_tipo as EstudioCita['descuento_tipo']) ?? null, descuento_valor: e.descuento_valor == null ? null : Number(e.descuento_valor), cobertura: Number(e.cobertura ?? 0) });
     por.set(Number(e.cita_id), l);
   }
   return por;
@@ -89,6 +90,8 @@ export function citaDe(c: Record<string, unknown>, est: EstudioCita[], d: { dura
     descuento_motivo: (c.descuento_motivo as string) || null, costo_final: n(c.costo_final), cedula_pasaporte: (c.cedula_pasaporte as string) || null,
     medico_id: n(c.medico_id), medico_nombre: nombreMedico({ nombre: c.m_nombre, apellido: c.m_apellido, sexo: c.m_sexo }), paciente_id: n(c.paciente_id),
     metodo_pago_nombre: (c.metodo_pago_nombre as string) || null, cuenta_destino_nombre: (c.cuenta_destino_nombre as string) || null, asiento_id: n(c.asiento_id),
+    ars_id: n(c.ars_id), ars_nombre: (c.ars_nombre as string) || null, ars_afiliado: (c.ars_afiliado as string) || null, ars_autorizacion: (c.ars_autorizacion as string) || null,
+    cobertura: Number(c.cobertura ?? 0),
     metodo_pago_id: n(c.metodo_pago_id), cuenta_destino_tipo: c.cuenta_destino_tipo === 'caja' || c.cuenta_destino_tipo === 'banco' ? c.cuenta_destino_tipo : null,
     caja_destino_id: n(c.caja_destino_id), banco_destino_id: n(c.banco_destino_id),
     pagado: pagada(c), pagado_at: (c.pagado_txt as string) || null, monto_pagado: n(c.monto_pagado), hora_llegada: (c.llegada_txt as string) || null,

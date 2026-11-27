@@ -4,7 +4,8 @@ import { Boton, Icono, Interruptor, Modal, confirmar, toast } from '@/kit';
 import { nuevoUuid } from '@/lib/uuid';
 import { cita, enviar, type PacienteCita, type RespGuardar } from '../api';
 import { dinero, diaLargo, h12 } from '../util';
-import { duracion, formDe, formVacio, total, type FormCita, type Poner } from './estado';
+import { cobertura, duracion, formDe, formVacio, pagaPaciente, total, type FormCita, type Poner } from './estado';
+import { Seguro } from './Seguro';
 import { Estudios, Horario, Paciente } from './Secciones';
 import '@/kit/estilos/modulos/agenda.css';
 
@@ -53,7 +54,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
     setOcupado(true);
     try {
       const r = await enviar<RespGuardar>('guardar', {
-        ...f, id: id || undefined, forzar, uuid: id ? undefined : clave.current, estudios: f.estudios.filter((e) => e.estudio.trim()).map((e) => ({ ...e, costo: Number(e.costo) || 0 })),
+        ...f, id: id || undefined, forzar, uuid: id ? undefined : clave.current, estudios: f.estudios.filter((e) => e.estudio.trim()).map((e) => ({ ...e, costo: Number(e.costo) || 0, cobertura: f.ars_id ? Number(e.cobertura) || 0 : 0 })),
         duracion_manual: Number(f.duracion_manual) || null,
       });
       if (!r.ok) {
@@ -88,7 +89,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
       titulo={id ? 'Editar cita' : 'Nueva cita'} subtitulo={f.fecha && f.hora ? `${diaLargo(f.fecha)} · ${h12(f.hora)}` : 'Paciente, cuándo y qué estudios'}
       onSubmit={(e) => { e.preventDefault(); void guardar(); }}
       pie={<>
-        <span className="ag-form__pie"><Icono n="receipt" /> Total <b>{dinero(total(f))}</b></span>
+        <span className="ag-form__pie"><Icono n="receipt" /> {cobertura(f) > 0 ? <>Paga el paciente <b>{dinero(pagaPaciente(f))}</b></> : <>Total <b>{dinero(total(f))}</b></>}</span>
         <div className="ck-modal__foot-r">
           <Boton onClick={onCerrar}>Cancelar</Boton>
           <Boton variante="primary" icono="check" ocupado={ocupado} disabled={cargando} onClick={() => void guardar()}>{id ? 'Guardar cambios' : 'Agendar cita'}</Boton>
@@ -99,6 +100,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
           <Paciente f={f} poner={poner} elegir={elegir} />
           <Horario f={f} poner={poner} op={op} dur={dur} excluir={id} />
           <Estudios f={f} poner={poner} op={op} />
+          <Seguro f={f} poner={poner} op={op} />
           <section className="ag-form__sec">
             <h3><Icono n="sticky-note" /> Notas y opciones</h3>
             <textarea className="ck-textarea" rows={2} maxLength={1000} placeholder="Indicaciones para recepción o el médico…" aria-label="Notas" value={f.notas} onChange={(e) => poner('notas', e.target.value)} />

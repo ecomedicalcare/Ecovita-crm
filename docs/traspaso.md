@@ -418,9 +418,12 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 
 ### En curso
 - **Cuenta `dreamy-johnson` (27-nov):** **ag-1 · modal «Nueva cita»**, informe en `docs/auditoria/agenda-1-nueva-cita.md`.
-  - **ag-1a hecha** (rama `modulo/ag-1`, migración **068**): choques con candado y clave, médico de cada estudio, horario y
+  - **ag-1a hecha y fusionada** (#196, migración **068**): choques con candado y clave, médico de cada estudio, horario y
     feriado al guardar, permiso «Agendar sobrecupo».
-  - **Sigue:** fin-9 (ARS en la cita) → ag-1b → ag-1c → ag-1d.
+  - **fin-9a hecha** (rama `modulo/fin-9a`, migración **069**, `docs/plan-seguros-ars.md` §5): catálogo de ARS (`/ars`), bloque
+    «Seguro» en la cita, reclamo «por reclamar» con asiento al completar, factura del paciente por su diferencia, arreglo A3.
+    Esperando que Carlos vea las capturas para abrir el PR.
+  - **Sigue:** ag-1b → ag-1c → ag-1d (y fin-9b … fin-9d cuando Carlos diga).
 
   La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
 - **Plan de auditoría de la Agenda y luego flu-3 — lo continúa la otra cuenta** (Carlos, 27-nov: «actualiza el traspaso;

@@ -4,6 +4,8 @@ import { avisarCreacion } from './avisos/disparos';
 import { duraciones, err, esFecha, exigir, facturaVigente, hayDescEstudio, log, pagada, puede, type Quien } from './comun';
 import { autorInv, consumirCita, devolverCita } from '../inventario/consumo';
 import { candadoDia, conflicto, revisarHorario } from './disponibilidad';
+import { recordarSeguro } from '../seguros/ars';
+import { sincronizarReclamo } from '../seguros/reclamos';
 
 /**
  * Crear y editar citas (apiCrearCita · apiEditarCita): paciente (vinculado o por documento), varios estudios con su
@@ -30,7 +32,10 @@ async function estudiosDe(i: In, c: Cliente) {
   const filas = (Array.isArray(i.estudios) ? (i.estudios as In[]) : []).map((f) => {
     const bruto = dinero(f.costo), tipo = ['porcentaje', 'monto'].includes(String(f.descuento_tipo)) ? String(f.descuento_tipo) : null, valor = tipo ? dinero(f.descuento_valor) : 0;
     if (tipo === 'porcentaje' && valor > 100) throw err(`El descuento de «${t(f.estudio)}» no puede pasar de 100 %.`);
-    return { estudio: t(f.estudio), item_id: Number(f.item_id) || null, costo: tipo && valor ? costoFinal(bruto, tipo, valor) : bruto, medico_id: Number(f.medico_id) || null,
+    const costo = tipo && valor ? costoFinal(bruto, tipo, valor) : bruto;
+    // fin-9a: lo que cubre la ARS de este estudio (nunca más que su precio)
+    const cobertura = Math.min(costo, dinero(f.cobertura));
+    return { estudio: t(f.estudio), item_id: Number(f.item_id) || null, costo, medico_id: Number(f.medico_id) || null, cobertura,
       costo_bruto: tipo && valor ? bruto : null, descuento_tipo: tipo && valor ? tipo : null, descuento_valor: tipo && valor ? valor : null };
   }).filter((f) => f.estudio);
   if (!filas.length) throw err('Agrega al menos un estudio.');
@@ -74,7 +79,13 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     const prev = id ? await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE', { id }, c) : null;
     if (id && !prev) throw err('La cita ya no existe.', 404, 'no_encontrado');
     const est = await estudiosDe(i, c);
-    const final = costoFinal(est.subtotal, dTipo, dValor);
+    // fin-9a: `costo_final` es lo que paga el PACIENTE (el precio con descuento menos lo que cubre la ARS)
+    const cobertura = Math.round(est.filas.reduce((a, f) => a + f.cobertura, 0) * 100) / 100, ars = cobertura > 0 ? Number(i.ars_id) || null : null;
+    if (cobertura > 0 && !ars) throw err('Elige la ARS que cubre el estudio.', 422, 'validacion');
+    if (ars && !(await uno('SELECT 1 AS x FROM finanzas.ars WHERE id = :a AND activa AND deleted_at IS NULL', { a: ars }, c))) throw err('Esa ARS no existe o está inactiva.');
+    const conDescuento = costoFinal(est.subtotal, dTipo, dValor);
+    if (cobertura > conDescuento + 0.005) throw err('Lo que cubre la ARS no puede pasar del costo de la cita.', 422, 'validacion');
+    const final = Math.round((conDescuento - cobertura) * 100) / 100;
     if (prev && pagada(prev) && Math.abs(Number(prev.costo_final ?? 0) - final) > 0.009)
       throw err(`Esta cita ya está cobrada (RD$ ${Number(prev.costo_final).toFixed(2)}). Para cambiar estudios o descuento, primero anula el cobro.`, 409, 'cobrada');
     const manual = Number(i.duracion_manual) >= 5 && Number(i.duracion_manual) <= 480 && Number(i.duracion_manual) !== est.total ? Number(i.duracion_manual) : null;
@@ -101,6 +112,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
       costo_final: final, cedula_pasaporte: nul(doc.valor), medico_id: medico, direccion: nul(t(i.direccion, 255)), paciente_id: pid,
       fecha_nacimiento: nul(fn), sexo: ['M', 'F'].includes(String(i.sexo)) ? String(i.sexo) : null, nacionalidad: nul(t(i.nacionalidad, 60)),
       duracion_manual: manual, urgente: !!i.urgente,
+      ars_id: ars, ars_afiliado: ars ? nul(t(i.ars_afiliado, 40)) : null, ars_autorizacion: ars ? nul(t(i.ars_autorizacion, 40)) : null, cobertura,
     };
     const cols = Object.keys(v);
     let cid = id;
@@ -112,12 +124,15 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     await ej(`UPDATE agenda.cita_estudios SET deleted_at = now(), deleted_by = :u, motivo_borrado = 'Cita editada' WHERE cita_id = :c AND deleted_at IS NULL`, { c: cid, u: q.uid }, c);
     const d16 = await hayDescEstudio();
     for (const [k, f] of est.filas.entries())
-      await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en${d16 ? ', costo_bruto, descuento_tipo, descuento_valor' : ''})
-          VALUES (:c, :item_id, :estudio, :costo, :m, :duracion_minutos, :o, now()${d16 ? ', :costo_bruto, :descuento_tipo, :descuento_valor' : ''})`,
+      await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, cobertura, medico_id, duracion_minutos, orden, creado_en${d16 ? ', costo_bruto, descuento_tipo, descuento_valor' : ''})
+          VALUES (:c, :item_id, :estudio, :costo, :cobertura, :m, :duracion_minutos, :o, now()${d16 ? ', :costo_bruto, :descuento_tipo, :descuento_valor' : ''})`,
         { ...f, c: cid, m: f.medico_id ?? medico, o: k }, c);
     // Datos del paciente que le falten a su ficha (nacimiento, sexo, nacionalidad), como agDemoSincronizarPaciente
     if (pid) await ej(`UPDATE clinico.pacientes SET fecha_nacimiento = coalesce(fecha_nacimiento, :fn::date), sexo = coalesce(nullif(sexo,''), :sx),
         nacionalidad = coalesce(nullif(nacionalidad,''), :na) WHERE id = :p`, { fn: v.fecha_nacimiento, sx: v.sexo, na: v.nacionalidad, p: pid }, c);
+    // fin-9a: el paciente queda con ese seguro, y si la cita ya está completada su reclamo a la ARS se pone al día
+    if (pid && ars && v.ars_afiliado) await recordarSeguro(c, pid, ars, v.ars_afiliado, q.uid);
+    await sincronizarReclamo(c, cid, q.uid);
     if (!id && i.lista_espera)
       await ej(`INSERT INTO agenda.lista_espera (cita_id, paciente_id, nombre, telefono, email, estudio, medico_id, preferencia, estado, creado_por, creado_en)
           VALUES (:c, :p, :n, :t, :e, :es, :m, 'cualquiera', 'esperando', :u, now())`, { c: cid, p: pid, n: nombre, t: telefono, e: v.email, es: est.resumen, m: medico, u: q.uid }, c);
@@ -192,6 +207,7 @@ export async function eliminarCita(q: Quien, i: In, p: Peticion) {
     const fv = await facturaVigente(id, c); // flu-2 / H9
     if (fv) throw err(`Esta cita tiene la factura ${fv} vigente: anúlala primero en Ventas.`, 409, 'factura');
     await ej('UPDATE agenda.citas SET deleted_at = now(), deleted_by = :u, motivo_borrado = :m WHERE id = :id', { u: q.uid, m: motivo, id }, c);
+    await sincronizarReclamo(c, id, q.uid); // fin-9a: el reclamo «por reclamar» de la cita se anula
     await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_anterior, comentario, fecha_cambio) VALUES (:c, :u, 'papelera', :e, :m, now())`,
       { c: id, u: q.uid, e: x.estado, m: motivo }, c);
     return { nombre: String(x.nombre), completada: x.estado === 'completada' };
@@ -209,5 +225,6 @@ export async function restaurarCita(q: Quien, i: In, p: Peticion) {
   if (!r) throw err('Esa cita no está en la papelera.', 404, 'no_encontrado');
   await log(q, 'restaurar_cita', `Cita #${id} restaurada`, p, id);
   if (r.estado === 'completada') await consumirCita(id, await autorInv(q.uid), p); // flu-2 / H15b: vuelve a usar sus insumos
+  if (r.estado === 'completada') await tx((c) => sincronizarReclamo(c, id, q.uid)); // fin-9a: y su reclamo a la ARS
   return { ok: true as const, msg: 'Cita restaurada.' };
 }

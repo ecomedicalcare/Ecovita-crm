@@ -38,6 +38,8 @@ export interface PacienteCita {
   id: number; codigo: string | null; nombre: string; apellido: string; documento: string | null; telefono: string | null; email: string | null;
   direccion: string | null; fecha_nacimiento: string | null; sexo: string | null; nacionalidad: string | null; ultima_cita: string | null; total_citas: number;
 }
+/** fin-9a: los seguros del paciente (el principal primero). */
+export const seguros = (paciente: number) => api<import('@ecovita/shared').SeguroPaciente[]>(`${B}seguros?${qs({ paciente })}`);
 export const pacientes = (q: string, id = 0) => api<{ rows: PacienteCita[] }>(`${B}pacientes?${qs({ q, id })}`).then((r) => r.rows);
 export interface Slot { hora: string; disponible: boolean }
 export const disponibilidad = (fecha: string, duracion: number, medico: number, excluir: number) =>

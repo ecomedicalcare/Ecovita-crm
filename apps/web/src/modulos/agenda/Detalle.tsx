@@ -79,7 +79,8 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
           {c.costo_final != null && (
             <p className="ag-det__total">
               {c.descuento_valor ? <small>Original {dinero(c.costo_original)} · descuento {c.descuento_tipo === 'porcentaje' ? `${c.descuento_valor}%` : dinero(c.descuento_valor)}{c.descuento_motivo ? ` (${c.descuento_motivo})` : ''}</small> : null}
-              <b>Total {dinero(c.costo_final)}</b>
+              {c.cobertura > 0 && <small>{c.ars_nombre ?? 'ARS'} cubre {dinero(c.cobertura)}{c.ars_autorizacion ? ` · autorización ${c.ars_autorizacion}` : ''}{c.ars_afiliado ? ` · afiliado ${c.ars_afiliado}` : ''}</small>}
+              <b>{c.cobertura > 0 ? 'Paga el paciente' : 'Total'} {dinero(c.costo_final)}</b>
               {c.pagado ? <span className="ck-tag ck-tag--ok"><Icono n="badge-check" /> Cobrada{c.metodo_pago_nombre ? ` · ${c.metodo_pago_nombre}` : ''}{c.cuenta_destino_nombre ? ` · ${c.cuenta_destino_nombre}` : ''}</span>
                 : <span className="ck-tag ck-tag--warn">Sin cobrar</span>}
             </p>

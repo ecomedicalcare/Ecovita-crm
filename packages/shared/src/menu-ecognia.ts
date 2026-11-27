@@ -97,6 +97,8 @@ const CAMBIOS: Readonly<Record<string, Partial<ModuloMenu>>> = {
   // Ventas desde cero (fin-4, Carlos 24-nov-2026): reemplaza la Facturación del CRM, que no se migra
   // fin-8: Por cobrar y Por pagar viven en Tesorería; ya no son módulos «próximamente» aparte
   cxc: { oculto: true }, cxp: { oculto: true },
+  // fin-9a: el «Sistema ARS» del CRM (próximamente) nace en Ecognia como Seguros (ARS)
+  ars: { l: 'Seguros (ARS)', i: 'shield-plus', u: 'ars', p: 'puede_ver_facturas', soon: false, kw: 'seguro aseguradora ars afiliado autorizacion cobertura reclamo glosa' },
   contabilidad: { kw: 'contabilidad asientos libro diario mayor plan de cuentas catalogo balance resultados balanza periodos cierre' },
   facturacion: { l: 'Ventas y facturación', u: 'ventas', act: ['ventas', 'facturacion'], kw: 'facturas facturacion ventas cotizaciones cobros recibos ncf cliente' },
 };

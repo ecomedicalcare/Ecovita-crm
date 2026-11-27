@@ -66,6 +66,7 @@ export const MODULOS: Modulo[] = [
   { clave: 'item', ruta: '/item/masivos', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/masivos/PaginaMasivos'), 'default') },
   ...([['/item/nuevo', 'puede_crear_items'], ['/item/:id/editar', 'puede_editar_items']] as const).map(([ruta, permiso]) => ({ clave: 'item', ruta, permiso, Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') })),
   ...([['/ventas', 'puede_ver_facturas', 'lista'], ['/ventas/caja', 'puede_ver_facturas', 'caja'], ['/ventas/equipos', 'puede_ver_facturas', 'equipos'], ['/ventas/nueva', 'puede_crear_facturas', ''], ['/ventas/:id', 'puede_ver_facturas', '']] as const).map(([ruta, permiso, m]) => ({ clave: 'facturacion', ruta, permiso, Pagina: m === 'lista' ? cargar(() => import('./ventas/PaginaVentas'), 'default') : m === 'caja' ? cargar(() => import('./ventas/caja/PaginaCaja'), 'default') : m === 'equipos' ? cargar(() => import('./ventas/equipos/PaginaEquipos'), 'default') : cargar(() => import('./ventas/doc/PaginaDoc'), 'default') })),
+  { clave: 'ars', ruta: '/ars', permiso: 'puede_ver_facturas', Pagina: cargar(() => import('./seguros/PaginaArs'), 'default') }, // fin-9a
   { clave: 'contactos', ruta: '/contactos', permiso: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/PaginaContactos'), 'default') },
   { clave: 'contactos', ruta: '/contactos/:id/estado', permiso: ['puede_ver_facturas', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/EstadoCuenta'), 'default') },
   ...([['/tesoreria', 'l'], ['/tesoreria/:tipo/:id', 'c'], ['/tesoreria/conciliacion', 'k'], ['/tesoreria/conciliacion/:id', 'k']] as const).map(([ruta, m]) => ({ clave: 'tesoreria', ruta, permiso: 'puede_ver_contabilidad' as const, Pagina: m === 'l' ? cargar(() => import('./tesoreria/PaginaTesoreria'), 'default') : m === 'k' ? cargar(() => import('./tesoreria/PaginaConciliacion'), 'default') : cargar(() => import('./tesoreria/PaginaCuenta'), 'default') })),
@@ -184,8 +185,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./certificados/detalle/PaginaDetalle'), 'default'),
   },
   {
-    // Plantillas (Documentos médicos): Configuraciones › Indicación médica del CRM (configuracion.php?tab=indicaciones) y el
-    // acceso a las plantillas de Certificados y Médico-legales. Sin `permiso` fijo: cada pestaña revisa el suyo (como el menú).
+    // Plantillas (Documentos médicos: indicaciones, Certificados y Médico-legales). Sin `permiso` fijo: cada pestaña revisa el suyo.
     clave: 'plantillas',
     ruta: '/plantillas',
     datos: () => precargar(pl.CLAVE_RES, pl.resumen),

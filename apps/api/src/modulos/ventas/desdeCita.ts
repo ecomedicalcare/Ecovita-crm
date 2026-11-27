@@ -47,17 +47,23 @@ export async function facturarCita(q: Quien, citaId: number, metodoNombre: strin
     FROM agenda.citas WHERE id = :id AND deleted_at IS NULL`, { id: citaId });
   if (!c) throw err('Cita no encontrada.', 404, 'no_encontrado');
   if (!(c.final > 0)) throw err('La cita no tiene costo: no hay nada que facturar.');
-  const est = await sel<{ item_id: number | null; estudio: string; costo: number }>(`SELECT item_id::int AS item_id, coalesce(estudio, 'Estudio') AS estudio, coalesce(costo, 0)::float AS costo
+  // fin-9a: lo que cubre la ARS no va en la factura del paciente (se le factura a la ARS en su lote): cada línea lleva su diferencia
+  const est = await sel<{ item_id: number | null; estudio: string; costo: number; cob: number }>(`SELECT item_id::int AS item_id, coalesce(estudio, 'Estudio') AS estudio,
+      greatest(coalesce(costo, 0) - coalesce(cobertura, 0), 0)::float AS costo, coalesce(cobertura, 0)::float AS cob
     FROM agenda.cita_estudios WHERE cita_id = :id AND deleted_at IS NULL ORDER BY orden, id`, { id: citaId });
+  const ars = await uno<{ nombre: string; cob: number }>(`SELECT a.nombre, ci.cobertura::float AS cob FROM agenda.citas ci JOIN finanzas.ars a ON a.id = ci.ars_id
+    WHERE ci.id = :id AND ci.cobertura > 0`, { id: citaId });
   const base = est.length ? est : [{ item_id: c.item_id, estudio: c.estudio, costo: c.final }];
   // flu-1 / H5: el descuento de la cita se reparte en montos y la última línea absorbe los centavos: la factura suma EXACTO el costo final
   const bruto = base.reduce((a, x) => a + x.costo, 0), factor = bruto > c.final && bruto > 0 ? c.final / bruto : 1;
   const precios = base.map((x) => redondear2(x.costo * factor));
   if (factor !== 1) precios[precios.length - 1] = redondear2(precios[precios.length - 1]! + c.final - precios.reduce((a, x) => a + x, 0));
-  const lineas = base.map((x, k) => ({ item_id: x.item_id, descripcion: factor !== 1 ? `${x.estudio} (con descuento)` : x.estudio, cantidad: 1, precio: precios[k]!,
+  const cubre = (x: (typeof base)[number]) => ('cob' in x && x.cob > 0 && ars ? ` (cubre ${ars.nombre}: RD$ ${x.cob.toLocaleString('es-DO', { minimumFractionDigits: 2 })})` : '');
+  const lineas = base.map((x, k) => ({ item_id: x.item_id, descripcion: `${x.estudio}${factor !== 1 ? ' (con descuento)' : ''}${cubre(x)}`.slice(0, 250), cantidad: 1, precio: precios[k]!,
     descuento_pct: 0, impuesto_id: null, impuesto_tasa: 0 }));
   const cliente = c.paciente_id ? { tipo: 'paciente', id: c.paciente_id, nombre: c.nombre, rnc: c.cedula, correo: c.email, telefono: c.telefono } : { tipo: 'final', nombre: c.nombre || 'Consumidor final', rnc: c.cedula, correo: c.email, telefono: c.telefono };
-  const g = ya ?? (await guardarVenta(q, { tipo: 'factura', cliente, lineas, cita_id: citaId, notas: `Cita #${citaId}` }, p));
+  const g = ya ?? (await guardarVenta(q, { tipo: 'factura', cliente, lineas, cita_id: citaId,
+    notas: `Cita #${citaId}${ars ? ` · Cubierto por ${ars.nombre}: RD$ ${ars.cob.toLocaleString('es-DO', { minimumFractionDigits: 2 })}` : ''}` }, p));
   const e = await emitirVenta(q, g.id, p);
   const doc = (await uno<{ total: number }>(`SELECT total::float AS total FROM ventas.documentos WHERE id = :id`, { id: g.id }))!;
   await cobrarVenta(q, { id: g.id, monto: doc.total, metodo: metodoDe(metodoNombre), referencia: `Cita #${citaId}` }, p);

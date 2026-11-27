@@ -8,6 +8,9 @@ export type EstadoDocVenta = 'borrador' | 'emitida' | 'parcial' | 'pagada' | 'an
 export type MetodoCobro = 'efectivo' | 'tarjeta' | 'transferencia' | 'cheque' | 'seguro' | 'otro';
 export const METODOS_COBRO: [MetodoCobro, string, string][] = [['efectivo', 'Efectivo', 'banknote'], ['tarjeta', 'Tarjeta', 'credit-card'], ['transferencia', 'Transferencia', 'landmark'],
   ['cheque', 'Cheque', 'file-text'], ['seguro', 'Seguro (ARS)', 'shield-plus'], ['otro', 'Otro', 'wallet']];
+/** fin-9a / A3: los métodos con los que entra dinero a la caja o al banco. Lo que cubre la ARS no es un cobro: va en la cita (Seguro)
+ * y se le reclama a la ARS. «seguro» queda solo para leer los cobros viejos. */
+export const METODOS_CAJA = METODOS_COBRO.filter(([k]) => k !== 'seguro');
 export const ESTADO_VENTA: Record<EstadoDocVenta, [string, string]> = {
   borrador: ['Borrador', ''], emitida: ['Por cobrar', 'info'], parcial: ['Pago parcial', 'warn'], pagada: ['Pagada', 'ok'], anulada: ['Anulada', 'danger'], aceptada: ['Aceptada', 'ok'], vencida: ['Vencida', 'danger'],
 };
