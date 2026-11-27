@@ -9,3 +9,8 @@ export type EstadoReclamo = 'por_reclamar' | 'reclamado' | 'pagado' | 'glosado' 
 export const ESTADO_RECLAMO: Record<EstadoReclamo, [string, 'info' | 'warn' | 'ok' | 'danger' | '']> = {
   por_reclamar: ['Por reclamar', 'info'], reclamado: ['Reclamado', 'warn'], pagado: ['Pagado', 'ok'], glosado: ['Glosado', 'danger'], anulado: ['Anulado', ''],
 };
+/** fin-9b: lo que cubre una ARS de un estudio (sin tipo = no tiene tarifa). */
+export interface TarifaArs { item_id: number; nombre: string; precio: number; tipo: 'porcentaje' | 'monto' | null; valor: number | null; requiere_autorizacion: boolean }
+/** Cobertura de un estudio según su tarifa, sin pasar del precio. */
+export const cubreTarifa = (precio: number, t: { tipo: 'porcentaje' | 'monto' | null; valor: number | null }) =>
+  !t.tipo || t.valor == null ? 0 : Math.min(precio, Math.round((t.tipo === 'porcentaje' ? (precio * t.valor) / 100 : t.valor) * 100) / 100);

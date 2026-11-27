@@ -7,6 +7,7 @@ import { candadoDia, conflicto, revisarHorario } from './disponibilidad';
 import { recordarSeguro } from '../seguros/ars';
 import { sincronizarReclamo } from '../seguros/reclamos';
 import { crearSerie, reglaDe } from './serie';
+import { exigeAutorizacion } from '../seguros/tarifas';
 
 /**
  * Crear y editar citas (apiCrearCita · apiEditarCita): paciente (vinculado o por documento), varios estudios con su
@@ -86,6 +87,9 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     const cobertura = Math.round(est.filas.reduce((a, f) => a + f.cobertura, 0) * 100) / 100, ars = cobertura > 0 ? Number(i.ars_id) || null : null;
     if (cobertura > 0 && !ars) throw err('Elige la ARS que cubre el estudio.', 422, 'validacion');
     if (ars && !(await uno('SELECT 1 AS x FROM finanzas.ars WHERE id = :a AND activa AND deleted_at IS NULL', { a: ars }, c))) throw err('Esa ARS no existe o está inactiva.');
+    // fin-9b: un estudio cuya tarifa pide autorización no se agenda con cobertura sin el número de autorización
+    const pide = ars && !t(i.ars_autorizacion, 40) ? await exigeAutorizacion(ars, est.filas.filter((f) => f.cobertura > 0).map((f) => f.item_id ?? 0), c) : [];
+    if (pide.length) throw err(`La ARS pide autorización para ${pide.join(', ')}: escribe el número de autorización.`, 422, 'validacion');
     const conDescuento = costoFinal(est.subtotal, dTipo, dValor);
     if (cobertura > conDescuento + 0.005) throw err('Lo que cubre la ARS no puede pasar del costo de la cita.', 422, 'validacion');
     const final = Math.round((conDescuento - cobertura) * 100) / 100;
