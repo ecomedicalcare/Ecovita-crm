@@ -116,6 +116,7 @@ Así, la tarjeta «Finanzas» de Configuraciones (hoy «en espera») se va llena
   comparación con el periodo anterior; Reportes reestructurados (comerciales, contables, fiscales, inventario, clínicos).
 
 ### fin-12 · Nómina (aparte, cuando Carlos lo pida)
+- Plan detallado por fases: `docs/plan-nomina.md` (nom-0 … nom-10).
 - Empleados, AFP/SFS/ISR, vacaciones, asistencia y relojes, cálculo, volantes, archivo del banco; alimenta IR-3, IR-13 y TSS.
 
 ## 5 · Permisos
