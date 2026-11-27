@@ -128,6 +128,11 @@ mismo criterio.
 
 ## 6. Dónde quedamos (27-nov-2026)
 
+> **27-nov (3):** fusionado **#183** (nota de crédito B04/E34 y ANECF, migración **061**). Decisión de Carlos: la nota
+> total de una factura de cita reabre la cita (pendiente, PACS cancelado e insumos de vuelta). Plan nuevo:
+> `docs/plan-auditoria-agenda.md` (#184), que **toma la otra cuenta**; Carlos eligió el camino **A** para facturar estudios
+> sin cita. Esta cuenta sigue con **flu-3** (inventario).
+>
 > **27-nov (2):** fusionado #182 (H8, H12, H14 y H15a). Hecha la ronda **H2 + H3** (rama `modulo/nota-credito`, migración
 > **061**):
 > - nota de crédito B04/E34, parcial o total, por unidades o por monto, con «Devolver al inventario»;
@@ -388,77 +393,54 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Plan de auditoría de la Agenda** (Carlos, 27-nov): `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6. Carlos eligió el
-  camino **A** para facturar estudios sin cita; faltan §7.1 (el orden de las rondas) y §7.3 (qué cierre manda).
-- **Otra cuenta de Carlos** (desde el 26-nov): migra otros módulos en paralelo. Arranca con la §4 y anota aquí su rama y
-  el módulo que toma. Dos cuentas nunca trabajan el mismo módulo a la vez.
-- **Cuenta `claude/dreamy-johnson-dxx31y` (27-nov):** flu-2 terminada; H2 + H3 están en la rama `modulo/nota-credito` (PR
-  hacia `main`). Sigue con **flu-3** (inventario). Prueba local: e-CF con el certificado ficticio y `tools/simulador-dgii.mjs`
-  (`ecf_url_base` = `http://localhost:4500`, `clinic_rnc` = 131000002). Ojo: la API guarda en caché `sistema.configuracion`;
-  después de cambiarla por SQL hay que reiniciar `next dev`.
-- **Para la otra cuenta (Carlos, 26-nov): terminar flu-2 y hacer flu-3**, en este orden de importancia:
-  > Estado 27-nov: los puntos 2 y 3 ya están hechos (ver arriba); las tres preguntas del punto 1 ya tienen respuesta.
-  1. **flu-2 · H2 + H3 (alta):** nota de crédito (B04/E34) y anulación de e-CF ante la DGII (ANECF). Hoy un e-CF anulado se
-     sigue enviando a la DGII y no existe la nota de crédito.
-     - **Antes de construir**, preguntarle a Carlos:
-       - si es una ronda propia;
-       - si la nota de crédito puede ser parcial;
-       - si devuelve los insumos al inventario.
-     - Base del diseño: el arreglo propuesto en `docs/auditoria/flujo-2-anulaciones.md` (H2, H3); `auditor-finanzas` y el
-       simulador `tools/simulador-dgii.mjs` para el XML.
-  2. **flu-2 · H8 (media):** un solo «Anular venta», que anule los cobros y la factura en una transacción.
-     Mostrárselo a Carlos antes, porque cambia la pantalla.
-  3. **flu-2 · H12, H14 y H15a (baja):** preguntarle a Carlos.
-     - **H12:** al anular la factura de una cita, ¿se anula también su cobro?
-     - **H14:** ¿exigir «Anular facturas» para anular un cobro desde la Agenda?
-     - **H15a:** ¿exigir anular el cobro antes de sacar una cita de «completada»?
-  4. **Repetir flu-2 con datos** ficticios que cubran: e-CF en la cola, período contable cerrado, turno reabierto y consumos
-     de inventario. C01–C42 de `tools/cuadre.sql` deben dar 0.
-  5. **flu-3 · Inventario** (`docs/plan-auditoria-flujos.md` §5):
-     - consumo por cita, por POS y por salida, y su devolución;
-     - lotes FEFO;
-     - órdenes de compra → recepción.
-
-     Se hace con el agente `auditor-flujos` (invariante I7) y su informe va en `docs/auditoria/flujo-3-inventario.md`.
-  - **Con lo mismo que usó esta cuenta** (§4.2): los 3 repos; las skills de `ecovita-skills` (ECC `ecovita`, Impeccable
-    `ecovita-diseno`, `ecovita-frontend`, `ecovita-uiux`, `ecovita-seguridad`) y `.claude/skills/design-taste-frontend`; los
-    agentes `auditor-*` (con `auditor-flujos` y `auditor-finanzas` para esto); y como conectores, GitHub y Playwright.
-  - **Cómo se trabajó:**
-    1. el agente audita (solo lee) y su informe va en `docs/auditoria/`;
-    2. la sesión arregla lo que no cambia la pantalla, lo prueba por la API con datos ficticios y corre `tools/cuadre.sql`;
-    3. lo visible o de negocio se le pregunta a Carlos;
+- **Otra cuenta de Carlos · Plan de auditoría de la Agenda** (Carlos, 27-nov): `docs/plan-auditoria-agenda.md`, rondas
+  ag-1 … ag-6. Arranca con la §4 y anota aquí su rama.
+  - **Ya decidido:**
+    - **ag-4:** camino **A**. Ventas crea la cita sola al facturar un estudio a un paciente, con PACS, evaluación e
+      insumos, como el POS. El POS también debe crear el estudio en PACS y la evaluación (hoy no lo hace).
+  - **Preguntarle a Carlos antes de empezar:**
+    - §7.1: el orden de las rondas (sugerido: ag-4 y ag-2 primero);
+    - §7.3: qué cierre de caja manda, el de Ventas (D2) o el de la Agenda;
+    - §7.4: cuáles puntos de §3 (Nueva cita) y §4 (cierre) quiere.
+  - **Cómo se trabaja** (lo mismo que en flu-1 y flu-2):
+    1. el agente audita (solo lee) y su informe va en `docs/auditoria/agenda-<n>.md`;
+    2. lo visible se le muestra a Carlos con capturas;
+    3. lo que toca dinero se prueba por la API con datos ficticios y `tools/cuadre.sql` (C01–C50 en 0);
     4. un PR por ronda, fusionado en verde.
-- **Esta cuenta** (rama `claude/relaxed-keller-yc5vcs`): **plan de auditoría completa con agentes**. Contiene el mapa de
-  agentes y habilidades, lo que falta y los agentes nuevos (`docs/plan-auditoria-agentes.md` §Mapa). flu-2 quedó en #179 y
-  #180; ya fusionados #175 a #180.
-  - **Visto en la Agenda a 300 px:** ya se salía unos 12 px de ancho antes de estos cambios. Entra en la revisión
-    responsive del final.
-  - **Para el final (Carlos, 26-nov):** revisar el responsive de **todos** los módulos con el menú lateral abierto (la tabla
-    de Configuraciones › Finanzas › Comprobantes se corta con el sidebar sin colapsar; puede pasar en otros). Con
-    `tools/qa-responsive.cjs` en 240–1440 px y con el sidebar abierto y colapsado.
-  - Fusionados hoy: #170 (pos-1 y pos-2) y #171 (ronda A + plan de flujos). Carlos pidió en el chat que los PR se
-    fusionen cuando el CI esté en verde.
-  - **Preguntas abiertas a Carlos:**
-    1. Respondidas el 26-nov: pos-3 (a)/(b) configurable y D1–D4 (`plan-pos.md` §5 y `plan-auditoria-flujos.md` §6).
-    2. Producción: activar **HTTPS** (sin él no hay POS sin conexión; `pendientes-produccion.md`).
-  - **Queda de la auditoría** (todo de lo ya migrado):
-    - Necesita migrar archivos:
-      - H3: firma, sello y foto del médico.
-      - H8: papelera general.
-      - H9: adjuntos viejos de Evaluación y Notas.
-      - H10: receta adjunta a la cita.
-    - Ronda de limpieza: etapa 1 #12–#22 y #25–#29 (código muerto, `useBusquedaDiferida`, `errValidacion`, ancho de línea).
-    - H12: correr `npm run auditar-kit`.
-    - H13: README de módulos.
-    - H17: permisos de Caja y NCF.
-  - **Agentes y skills:**
-    - `.claude/agents/auditor-*` (incluido el nuevo `auditor-flujos`) son subagentes que solo leen. La sesión principal
-      guarda sus informes en `docs/auditoria/`.
-    - Antes de la etapa 2: `git pull` en carcopilator y `tools/extraer-*.mjs`.
-    - Las skills de `ecovita-skills` se leen del repo (`plugins/*/skills/*/SKILL.md`) cuando no cargan como plugins.
-  - **Prueba local que sirvió hoy:**
-    - Comprobar la API con `curl … | grep sin_token`: el proxy de vite responde 502 aunque la API no esté arriba.
-    - No correr `npm run verificar` con `next dev` encendido: el build pisa `.next` y el dev da 500. Hay que reiniciarlo.
+  - **Ojo al tocar Ventas:** la nota de crédito y el ANECF ya están en `main` (#183). Las facturas tienen `acreditado`: el
+    saldo es `total − acreditado − pagado`. Una nota total de una factura de cita reabre la cita
+    (`ventas/notaCita.ts`).
+- **Cuenta `claude/dreamy-johnson-dxx31y`:** flu-2 terminada (#182 y #183). Sigue con **flu-3 · Inventario**
+  (`docs/plan-auditoria-flujos.md` §5, agente `auditor-flujos`, invariante I7):
+  - consumo por cita, por POS y por salida, y su devolución (ya incluye la devolución por nota de crédito);
+  - lotes FEFO;
+  - órdenes de compra → recepción.
+
+  El informe va en `docs/auditoria/flujo-3-inventario.md`. La otra cuenta no toca Inventario mientras tanto.
+- **Esperan a Carlos (nota de crédito):** las 3 propuestas sacadas de la DGII (`docs/auditoria/flujo-2-anulaciones.md`,
+  «Investigación DGII»):
+  1. el ITBIS de una nota a más de 30 días, a una cuenta de gasto;
+  2. «Corregir y reenviar» una E34 rechazada;
+  3. marcar «enviando» el e-CF y consultar a la DGII antes de anular.
+
+  El 607/608 (fin-10) debe incluir las notas de crédito y los ANECF.
+- **Prueba local con e-CF:** certificado `.p12` ficticio hecho con `openssl` y `node tools/simulador-dgii.mjs 4500`.
+  Configuración: `ecf_url_base` = `ecf_url_fc` = `http://localhost:4500`, `clinic_rnc` = 131000002 (RNC ficticio válido) y
+  `ecf_modo` = electronico. La API guarda `sistema.configuracion` en caché: después de cambiarla por SQL hay que
+  reiniciar `next dev`.
+- **Para el final (Carlos, 26-nov):** revisar el responsive de **todos** los módulos con el menú lateral abierto y cerrado
+  (`tools/qa-responsive.cjs`, 240–1440 px). La Agenda a 300 px ya se salía unos 12 px; la tabla de Comprobantes se corta
+  con el menú abierto.
+- **Queda de la auditoría por etapas** (todo de lo ya migrado):
+  - Necesita migrar archivos:
+    - H3: firma, sello y foto del médico;
+    - H8: papelera general;
+    - H9: adjuntos viejos de Evaluación y Notas;
+    - H10: receta adjunta a la cita.
+  - Ronda de limpieza: etapa 1 #12–#22 y #25–#29.
+  - H12: `auditar-kit`.
+  - H13: README de módulos.
+  - H17: permisos de Caja y NCF.
 
 ### Piezas comunes (referencia para cualquier cuenta)
 - **POS (pos-1):** `modulos/pos/Cifras.tsx` (importe que rueda cifra a cifra; candidato al kit), `useVenta.ts` (líneas +
