@@ -59,7 +59,8 @@
 | auditor-seguridad | Permisos por ruta y acción, IDOR, inyección, XSS, CSP, datos clínicos, secretos | Etapa 4 | `ecovita-seguridad` (strix, ciber-*, gstack-cso), `revisar-rutas`, `probar-inyeccion`, `escanear-secretos` |
 | auditor-roles | Lo que ve y puede cada rol frente a sus `puede_*` | Etapa 4b | usuarios ficticios por rol · `click-path-audit`, ciber-*-authorization |
 | auditor-datos | PostgreSQL: esquemas, `deleted_at`, índices, FK, `timestamptz`, copia desde MySQL | Etapa 5 | `psql`, `EXPLAIN` · `database-migrations` |
-| auditor-rendimiento | Los 6 fallos de carga, peso, consultas lentas, prueba con usuarios | Etapa 6 | `presupuesto-peso`, autocannon/k6 · `react-performance` |
+| auditor-rendimiento | Los 6 fallos de carga, peso, consultas lentas, prueba con usuarios; D1–D4 de la auditoría final (espera al servidor, JSON sin comprimir, HTML por visita, escritura fila por fila) | Etapa 6 y auditoría final | `presupuesto-peso`, autocannon/k6 · `react-performance` |
+| auditor-latencia | D5: latencia de cada acción desglosada por evento de red y por paso del servidor; el cuello de botella (≥ 50 %) | Etapa 6 y auditoría final | Playwright `request.timing()`, `Server-Timing`, autocannon/k6 |
 | auditor-finanzas | ITBIS, NCF/e-NCF, e-CF (XSD, firma, envío), asientos, caja, reportes fiscales | Etapa 7 | `simulador-dgii.mjs`, `tools/ecf-xsd` |
 | auditor-flujos | Que los datos cuadren entre módulos (rondas flu-N) | Ronda F | `tools/cuadre.sql` (C01–C42) |
 | auditor-pruebas | Recorridos de punta a punta por rol y pruebas automáticas que faltan | Etapa 8 | Playwright · `e2e-testing`, `tdd-workflow` |
