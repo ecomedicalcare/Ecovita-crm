@@ -9,6 +9,7 @@ import { cancelarAsientoDeCita, destino, postearAsiento, type Posteo, quitarCobr
 import { facturarCita, puedeFacturarCita, metodoDe } from '../ventas/desdeCita';
 import { marcarFactura } from './porRevisar';
 import { cfgBool } from '../acceso/config';
+import { registrarPagoCita, turnoDe } from './pagosTurno';
 
 /**
  * Cobros de la Agenda (cobrar al llegar, anular y corregir cobro de api-agenda.php, rondas 16 y 23 del CRM).
@@ -61,6 +62,10 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   const id = Number(i.id) || 0;
   if (!id) throw err('Cita no válida.');
   const v = await validarPago(i);
+  // ag-2b: manda el cierre de Ventas: con la caja obligatoria se cobra con el turno abierto, y el efectivo entra a su caja física
+  const turno = await turnoDe(q.uid);
+  if (!turno && (await cfgBool('caja_obligatoria', true))) throw err('Abre tu turno de caja antes de cobrar (Ventas › Caja).', 409, 'sin_caja');
+  if (turno?.caja && v.tipo === 'caja' && metodoDe(v.nombre) === 'efectivo') { v.caja = turno.caja; v.cuenta = turno.caja; }
   const completar = i.completar === true, facturar = i.facturar === true;
   if (facturar) await puedeFacturarCita(q); // fin-4c2: antes de cobrar, que la factura se pueda emitir
   const antes = completar ? String((await uno<{ e: string }>('SELECT estado AS e FROM agenda.citas WHERE id = :id', { id }))?.e ?? '') : '';
@@ -75,6 +80,7 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
     { m: v.metodo, t: v.tipo, cj: v.caja, bk: v.banco, u: q.uid, id }, c);
     if (r) await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, 'cobrar', :e, :t, now())`,
       { c: id, u: q.uid, e: completar ? 'completada' : null, t: `Cobro · ${v.nombre}` }, c);
+    if (r) await registrarPagoCita(c, id, q.uid, v); // ag-2b / H1: el cobro entra al turno de quien cobra
     return r;
   });
   if (!hecho) {
@@ -159,6 +165,9 @@ export async function corregirCobro(q: Quien, i: In, p: Peticion) {
     if (rehacer && aAntes) await cancelarAsientoDeCita(cl, c, `cobro corregido: ${motivo}`, q.uid, String(aAntes.f));
     await ej(`UPDATE agenda.citas SET metodo_pago_id = :m, cuenta_destino_tipo = :t, caja_destino_id = :cj, banco_destino_id = :bk, pagado_at = :pa::timestamp,
         asiento_id = :a, fecha_actualizacion = now() WHERE id = :id`, { m: v.metodo, t: v.tipo, cj: v.caja, bk: v.banco, pa: pagadoN, a: rehacer ? null : c.asiento_id, id }, cl);
+    // ag-2b: el registro del cobro en el turno sigue al método corregido (si no, el turno contaría efectivo que fue tarjeta)
+    await ej(`UPDATE agenda.cita_pagos SET metodo_pago_id = :m, metodo = :met, cuenta_destino_tipo = :t, caja_destino_id = :cj, banco_destino_id = :bk
+      WHERE cita_id = :id AND anulado_en IS NULL AND deleted_at IS NULL`, { m: v.metodo, met: metodoDe(v.nombre), t: v.tipo, cj: v.caja, bk: v.banco, id }, cl);
     let res: Posteo | null = null;
     if (rehacer) {
       res = await postearAsiento(cl, id, q.uid, { nota: aAntes ? `Corrige ${String(aAntes.numero)} (${motivo})` : `Cobro corregido (${motivo})`, monto: monto > 0 ? monto : undefined });

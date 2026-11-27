@@ -108,9 +108,27 @@ fuera de la tolerancia.
 - **Pantalla:** sección «Por revisar» en Ventas › Caja, con Aprobar, Reconteo, «Contar y cerrar» y «Cerrar turno» de otro;
   el conteo del supervisor es ciego. Probado a 375 y 1280 px.
 - **Cuadre:** C64–C69.
-- **Siguiente (ag-2b):**
-  - §4.1: caja física y cobros de la Agenda en el turno (H1), y quién recibe con su sesión y contraseña;
-  - §4.3: devoluciones listadas;
-  - §4.6: gastos y depósitos;
-  - §4.4: producción por médico;
-  - §4.7: cierre ciego para el cajero.
+
+## ag-2b hecho (27-nov-2026)
+- **Migración 065:** `agenda.cita_pagos` guarda el turno (`caja_sesion_id`), el método, quién cobró y la anulación
+  (`anulado_en`, `anulado_caja_sesion_id`).
+- **H1 · cobros de la Agenda en el turno:**
+  - con «caja obligatoria», cobrar en la Agenda pide un turno abierto (409 `sin_caja`);
+  - el efectivo va a la caja física del turno y suma en el cierre de Ventas (fila `AGENDA-<cita>`);
+  - si la cita se factura y se cobra en Ventas, el cobro de la Agenda no se cuenta dos veces;
+  - anular el cobro en la Agenda (o con una nota de crédito) lo saca del turno; si es de otro turno, sale como devolución.
+- **§4.1 caja física:** al abrir el turno se elige la caja (si hay cajas configuradas); una caja tiene un solo turno abierto.
+- **§4.1 quién recibe:** al cerrar, quien recibe el dinero puede firmar con su usuario y su contraseña (no puede ser el cajero).
+  Sale en el historial y en el ticket del cierre (Entrega / Recibe).
+- **§4.3 devoluciones:** el ticket y los totales del turno las muestran aparte.
+- **Producción por médico (base de §4.4):** cuando el POS cobra una cita elegida, los estudios de la cita pasan a ser las
+  líneas «Se agenda» de la factura, con su médico y su neto (manda Ventas). Si la factura se anula, la cita vuelve a
+  pendiente con los estudios de la factura.
+- **Cuadre:** C17 suma los cobros de la Agenda; C08 y C28 no cuentan la cita que se volvió a cobrar en la Agenda después de
+  anular su factura.
+- Probado por la API y en pantalla (375 y 1280 px, claro y oscuro).
+- **Siguiente (ag-2c):**
+  - §4.6: gastos y depósitos del turno;
+  - §4.4: reporte de producción por médico (mismo total que Ventas);
+  - §4.7: cierre ciego para el cajero;
+  - H7 moneda, H14 métodos y `descuento_por`.

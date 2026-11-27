@@ -4,6 +4,7 @@ import { cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { totalesDe } from './caja';
+import { verificarPassword } from '@/lib/auth/password';
 import { err, exigir, puede, s, type Quien } from './comun';
 
 /**
@@ -26,20 +27,30 @@ export async function cerrarCaja(q: Quien, i: Record<string, unknown>, p: Petici
   const id = Number(i.id) || 0, c0 = (i.conteo ?? null) as Record<string, unknown> | null, notas = s(i.notas).trim().slice(0, 500);
   const conteo = c0 ? Object.fromEntries(DENOMINACIONES.map((d) => [String(d), Math.max(0, Math.floor(Number(c0[String(d)]) || 0))]).filter(([, n]) => Number(n) > 0)) : null;
   const contado = r2(conteo ? Object.entries(conteo).reduce((a, [d, n]) => a + Number(d) * Number(n), 0) : Math.max(0, Number(i.contado) || 0));
+  // ag-2b §4.1 (Carlos): quien recibe el dinero confirma con su usuario y su contraseña (no puede ser el cajero)
+  let recibe: { id: number; nombre: string } | null = null;
+  if (s(i.recibe_usuario).trim()) {
+    const u = await uno<{ id: number; nombre: string; hash: string }>(`SELECT id::int AS id, coalesce(nullif(nombre, ''), usuario) AS nombre, password_hash AS hash
+      FROM seguridad.usuarios WHERE lower(usuario) = lower(:u) AND activo AND deleted_at IS NULL`, { u: s(i.recibe_usuario).trim() });
+    if (!u?.hash || !(await verificarPassword(s(i.recibe_clave), u.hash))) throw err('El usuario o la contraseña de quien recibe no son correctos.', 400, 'recibe');
+    recibe = { id: u.id, nombre: u.nombre };
+  }
   const r = await tx(async (t) => {
     const c = await uno<{ id: number; numero: string; fondo: number; usuario_id: number }>(`SELECT id::int AS id, numero, fondo::float AS fondo, usuario_id::int AS usuario_id
       FROM ventas.caja_sesiones WHERE ${id ? `id = :id AND estado IN ('abierta', 'revision')` : `usuario_id = :u AND estado = 'abierta'`} FOR UPDATE`, { id, u: q.uid }, t);
     if (!c) throw err(id ? 'Ese turno no existe o ya no está abierto.' : 'No tienes un turno de caja abierto.');
     if (c.usuario_id !== q.uid) exigir(q, SUP, 'Solo un supervisor de caja cierra el turno de otra persona.');
+    if (recibe && recibe.id === c.usuario_id) throw err('Quien recibe el dinero no puede ser el mismo cajero.', 400, 'recibe');
     const tot = await totalesDe(c.id, t), esperado = r2(c.fondo + tot.efectivo), dif = r2(contado - esperado), tol = await cfgNum('caja_diferencia_tolerada', 100, 0, 1e6);
     if (Math.abs(dif) > tol && notas.length < 5) throw err(`La diferencia (${dif.toFixed(2)}) pasa de lo tolerado (${tol.toFixed(2)}): explica en las notas qué pasó.`, 400, 'diferencia');
     const estado = Math.abs(dif) > tol ? 'por_aprobar' : 'cerrada';
     await ej(`UPDATE ventas.caja_sesiones SET estado = :estado, cerrada_en = now(), cerrada_por = :u, esperado_efectivo = :esp, contado_efectivo = :con, diferencia = :dif,
-        totales = :tot::jsonb, conteo = :conteo::jsonb, notas_cierre = :notas, aprobada_por = NULL, aprobada_en = NULL, motivo_aprobacion = NULL WHERE id = :id`,
-    { estado, u: q.uid, esp: esperado, con: contado, dif, tot: JSON.stringify(tot), conteo: conteo ? JSON.stringify(conteo) : null, notas: notas || null, id: c.id }, t);
-    return { numero: c.numero, total: tot.total, dif, estado, ajeno: c.usuario_id !== q.uid };
+        totales = :tot::jsonb, conteo = :conteo::jsonb, notas_cierre = :notas, aprobada_por = NULL, aprobada_en = NULL, motivo_aprobacion = NULL,
+        recibido_por = :rec, recibido_en = CASE WHEN :rec::bigint IS NULL THEN NULL ELSE now() END WHERE id = :id`,
+    { estado, rec: recibe?.id ?? null, u: q.uid, esp: esperado, con: contado, dif, tot: JSON.stringify(tot), conteo: conteo ? JSON.stringify(conteo) : null, notas: notas || null, id: c.id }, t);
+    return { numero: c.numero, total: tot.total, dif, estado, ajeno: c.usuario_id !== q.uid, recibe: recibe?.nombre ?? '' };
   });
-  await registrarLog(q.uid, 'caja_cierre', 'ventas', `Cerró ${r.ajeno ? 'el turno ajeno' : 'la caja'} ${r.numero}: cobrado ${r.total.toFixed(2)}, diferencia en efectivo ${r.dif.toFixed(2)}${r.estado === 'por_aprobar' ? ' · por aprobar' : ''}`, p);
+  await registrarLog(q.uid, 'caja_cierre', 'ventas', `Cerró ${r.ajeno ? 'el turno ajeno' : 'la caja'} ${r.numero}: cobrado ${r.total.toFixed(2)}, diferencia en efectivo ${r.dif.toFixed(2)}${r.estado === 'por_aprobar' ? ' · por aprobar' : ''}${r.recibe ? ` · recibió ${r.recibe}` : ''}`, p);
   const dif = r.dif === 0 ? 'Cuadró exacto.' : `Diferencia: RD$ ${r.dif.toFixed(2)} (${r.dif > 0 ? 'sobrante' : 'faltante'}).`;
   return { mensaje: `Caja ${r.numero} cerrada. Cobrado: RD$ ${r.total.toLocaleString('es-DO', { minimumFractionDigits: 2 })}. ${dif}${r.estado === 'por_aprobar' ? ' Pasa la tolerancia: queda por aprobar por un supervisor.' : ''}`, estado: r.estado };
 }

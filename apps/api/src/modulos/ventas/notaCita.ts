@@ -1,5 +1,6 @@
 import { ej, uno, type Cliente } from '@/lib/pg';
 import { revertirEstudiosCita } from './citaReverso';
+import { anularPagoCita } from '../agenda/pagosTurno';
 
 /**
  * Nota de crédito TOTAL de una factura de cita (decisión de Carlos, 27-nov): el estudio no se hizo, así que
@@ -17,6 +18,7 @@ export async function reabrirCitaDeNota(t: Cliente, citaId: number, uid: number,
   // Su asiento (el ingreso que asentó la Agenda) queda, compensado por el de la nota; cambia de referencia para que un nuevo cobro
   // de esta cita no parezca un asiento duplicado (C10)
   if (c.asiento) await ej(`UPDATE contabilidad.asientos SET referencia = referencia || ' · nota ' || :nota::text WHERE id = :a`, { a: c.asiento, nota }, t);
+  await anularPagoCita(t, citaId, uid, false); // ag-2b: el dinero lo devuelve la nota; el pago de la Agenda deja de contar en su turno
   // ag-4 / D-A3: la cita que creó la venta queda cancelada (no quedan citas pendientes en el pasado); la que ya existía, pendiente
   const nuevo = c.creada ? 'cancelada' : 'pendiente';
   await ej(`UPDATE agenda.citas SET estado = :e, venta_id = NULL, metodo_pago_id = NULL, cuenta_destino_tipo = NULL, caja_destino_id = NULL, banco_destino_id = NULL, asiento_id = NULL,

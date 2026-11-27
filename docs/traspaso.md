@@ -406,7 +406,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   para el final de la migración.
   - **Decisiones de Carlos (27-nov):** el orden de las rondas, que mande el cierre de Ventas, y qué funciones de §3/§4 quiere
     (`docs/plan-auditoria-agenda.md` §7). ag-4 **hecho** (servidor #186 y pantalla #187, migración **063**). ag-2a hecho (migración **064**: estados del
-    turno, aprobación del supervisor y permiso propio «Supervisar caja»). Sigue ag-2b (`docs/auditoria/agenda-2-cierre.md`).
+    turno, aprobación del supervisor y permiso propio «Supervisar caja»). ag-2b hecho (migración **065**: cobros de la Agenda en el turno de Ventas, caja física, quién recibe con su contraseña). Sigue ag-2c (`docs/auditoria/agenda-2-cierre.md`).
   - **Ya decidido:**
     - **ag-4:** camino **A**. Ventas crea la cita sola al facturar un estudio a un paciente, con PACS, evaluación e
       insumos, como el POS. El POS también debe crear el estudio en PACS y la evaluación (hoy no lo hace).
