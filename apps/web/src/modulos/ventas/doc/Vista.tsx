@@ -71,6 +71,12 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
             <div className="vt-cobro__t"><b className="vt-num">− {api.dinero(n.total, d.moneda)}</b><small>{[n.numero, n.ncf, fd(n.fecha), n.motivo].filter(Boolean).join(' · ')}</small></div>
             <Icono n="chevron-right" /></Link>)}
         </section>}
+        {/* ag-4: la cita que creó (o cobró) esta factura, con su estudio en PACS y su evaluación */}
+        {d.tipo === 'factura' && d.cita_id && d.estado !== 'anulada' && <section className="ck-card ck-sec vt-sec" aria-label="Agenda">
+          <h2><Icono n="calendar-check" /> Agenda</h2>
+          <Link className="vt-cobro vt-cobro--enlace" to={`/agenda?cita=${d.cita_id}`}><span className="vt-cli__av"><Icono n="calendar-check" /></span>
+            <div className="vt-cobro__t"><b>Cita #{d.cita_id}</b><small>{d.paciente_atendido ? `Paciente atendido: ${d.paciente_atendido} · ` : ''}Sus estudios, PACS y evaluación se ven en el detalle de la cita</small></div>
+            <Icono n="chevron-right" /></Link></section>}
         {d.tipo === 'factura' && d.estado !== 'borrador' && <section className="ck-card ck-sec vt-sec" aria-label="Cobros">
           <h2><Icono n="hand-coins" /> Cobros</h2>
           {!d.cobros.length ? <p className="ck-hint">Todavía no tiene cobros.</p> : d.cobros.map((c) => {

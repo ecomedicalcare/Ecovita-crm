@@ -12,11 +12,16 @@ export const lineaVacia = (imps: Imp[]): LineaVenta => {
   return { item_id: null, descripcion: '', cantidad: 1, precio: 0, descuento_pct: 0, impuesto_id: p?.id ?? null, impuesto_tasa: p?.tasa ?? 0 };
 };
 
-export function Lineas({ lineas, onCambiar, impuestos, moneda }: { lineas: LineaVenta[]; onCambiar: (l: LineaVenta[]) => void; impuestos: Imp[]; moneda: string }) {
+/**
+ * ag-4 (camino A): una línea de un ítem que «se agenda» pide el médico del estudio. Con un paciente (o el «paciente atendido»
+ * de una empresa), al emitir se crea su cita en la Agenda con ese médico; sin paciente, solo cuenta para su producción.
+ */
+export function Lineas({ lineas, onCambiar, impuestos, moneda, medicos = [], conPaciente = false }: { lineas: LineaVenta[]; onCambiar: (l: LineaVenta[]) => void; impuestos: Imp[];
+  moneda: string; medicos?: { id: number; nombre: string }[]; conPaciente?: boolean }) {
   const poner = (i: number, c: Partial<LineaVenta>) => onCambiar(lineas.map((l, k) => (k === i ? { ...l, ...c } : l)));
   const deItem = (it: api.ItemCat): Partial<LineaVenta> => {
     const imp = impuestos.find((x) => x.tasa === it.itbis);
-    return { item_id: it.id, descripcion: it.nombre, precio: it.precio, impuesto_id: imp?.id ?? null, impuesto_tasa: it.itbis };
+    return { item_id: it.id, descripcion: it.nombre, precio: it.precio, impuesto_id: imp?.id ?? null, impuesto_tasa: it.itbis, cita: !!it.cita, medico_id: it.cita ? (medicos.length === 1 ? medicos[0]!.id : null) : null };
   };
   const n = (v: string) => (v === '' ? 0 : Number(v));
   return (
@@ -27,7 +32,7 @@ export function Lineas({ lineas, onCambiar, impuestos, moneda }: { lineas: Linea
         {lineas.map((l, i) => (
           <div key={i} className="vt-linea" role="listitem">
             <Autocompletar<api.ItemCat> className="ck-input" placeholder="Buscar en el catálogo o escribir" aria-label={`Descripción de la línea ${i + 1}`} texto={l.descripcion}
-              onTexto={(s) => poner(i, { descripcion: s, item_id: null })} buscar={(q) => api.catalogo(q).then((r) => r.items)} maxLength={300}
+              onTexto={(s) => poner(i, { descripcion: s, item_id: null, cita: false, medico_id: null })} buscar={(q) => api.catalogo(q).then((r) => r.items)} maxLength={300}
               pintar={(it) => <div className="ck-ac__t"><b>{it.nombre}</b><small>{[it.codigo, api.dinero(it.precio, moneda), it.itbis ? `ITBIS ${it.itbis}%` : 'Exento'].filter(Boolean).join(' · ')}</small></div>}
               elegir={(it) => it && poner(i, deItem(it))} />
             <label><span className="vt-linea__lbl">Cantidad</span><input className="ck-input" type="number" min="0.01" step="any" value={l.cantidad || ''} aria-label={`Cantidad de la línea ${i + 1}`}
@@ -43,6 +48,11 @@ export function Lineas({ lineas, onCambiar, impuestos, moneda }: { lineas: Linea
               {impuestos.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></label>
             <span className="vt-linea__tot"><span className="vt-linea__lbl">Total</span>{api.dinero(calcularLinea(l).total, moneda)}</span>
             <BotonIcono icono="trash-2" tono="danger" etiqueta={`Quitar la línea ${i + 1}`} disabled={lineas.length === 1} onClick={() => onCambiar(lineas.filter((_, k) => k !== i))} />
+            {l.cita && medicos.length > 0 && <div className="vt-linea__cita">
+              <label><span className="vt-linea__lbl is-ver">Médico del estudio</span><select className="ck-select" aria-label={`Médico del estudio de la línea ${i + 1}`} value={l.medico_id ?? ''}
+                onChange={(e) => poner(i, { medico_id: Number(e.target.value) || null })}><option value="">Elegir médico…</option>{medicos.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></label>
+              <small className="ck-hint"><Icono n="calendar-check" /> {conPaciente ? 'Al emitir se crea su cita en la Agenda, completada, con este médico.' : 'Sin paciente no se crea cita: solo cuenta en la producción del médico.'}</small>
+            </div>}
           </div>))}
       </div>
       <Boton variante="ghost" icono="plus" className="vt-mas" disabled={lineas.length >= 100} onClick={() => onCambiar([...lineas, lineaVacia(impuestos)])}>Agregar línea</Boton>
