@@ -37,15 +37,15 @@
 | H2 | Alta | Tres totales distintos para el mismo día (Agenda, Ventas y `resumen.ts`) | §4.4: una sola fuente (C63) | sí | pendiente |
 | H3 | Media | Anular cambia días pasados del reporte de la Agenda; el día de la devolución no la muestra | Contar por movimiento | sí | pendiente |
 | H4 | Media | Con el filtro de médico, cada médico recibe la cita entera | Prorrateo por estudio o línea | sí | pendiente |
-| H5 | Media | Un turno reabierto recibe cobros nuevos (C67) | Estado `revision`, que no cobra | no | pendiente |
-| H6 | Media | Turno olvidado o que pasa la medianoche; solo su dueño lo cierra (C66) | Aviso, bloqueo y cierre por un supervisor | sí | pendiente |
+| H5 | Media | Un turno reabierto recibe cobros nuevos (C67) | Estado `revision`, que no cobra | no | **arreglado** (064): reabrir y el reconteo pasan el turno a «revisión», que no recibe cobros; probado |
+| H6 | Media | Turno olvidado o que pasa la medianoche; solo su dueño lo cierra (C66) | Aviso, bloqueo y cierre por un supervisor | sí | **arreglado**: «Por revisar» lista los turnos de otros (y el propio de ayer); el supervisor los cuenta sin ver lo esperado y los cierra |
 | H7 | Media | La moneda extranjera se suma como pesos (C68) | Totales por moneda | no | pendiente |
-| H8 | Media | La zona horaria depende del `SET` de la sesión (falla con PgBouncer) | `AT TIME ZONE 'America/Santo_Domingo'` explícito | no | pendiente |
+| H8 | Media | La zona horaria depende del `SET` de la sesión (falla con PgBouncer) | `AT TIME ZONE 'America/Santo_Domingo'` explícito | no | **arreglado**: `AT TIME ZONE 'America/Santo_Domingo'` explícito en el cierre, el período anterior y «Por cobrar» |
 | H9 | Baja | El impreso de Ventas no trae devoluciones, reaperturas ni formato carta | §4.1 / §4.3 | sí | pendiente |
-| H10 | Baja | Con selección manual se imprime igual «VALIDADO» | «PARCIAL» y sin sello | sí | pendiente |
-| H11 | Baja | El pie del recibo dice «cobradas o completadas» | Corregir el texto | no | pendiente |
-| H12 | Baja | Imprimir el cierre no queda en la bitácora | `cierre_impreso` | no | pendiente |
-| H13 | Baja | La caja usa los permisos de facturar | Ver la decisión 4 | sí | pendiente |
+| H10 | Baja | Con selección manual se imprime igual «VALIDADO» | «PARCIAL» y sin sello | sí | **arreglado**: con selección manual sale «PARCIAL · n de N» y no el sello |
+| H11 | Baja | El pie del recibo dice «cobradas o completadas» | Corregir el texto | no | **arreglado**: el pie dice que cuenta lo cobrado, que lo completado sin cobrar va aparte y que lo facturado va en Ventas › Caja |
+| H12 | Baja | Imprimir el cierre no queda en la bitácora | `cierre_impreso` | no | **arreglado**: `cierre_impreso` deja en la bitácora el período, los filtros y si fue parcial |
+| H13 | Baja | La caja usa los permisos de facturar | Ver la decisión 4 | sí | **arreglado** (permiso propio): `puede_supervisar_caja` hereda de «Anular facturas» (`PERMISOS_ECOGNIA`). Falta sumarlo al catálogo del CRM PHP para darlo por usuario |
 | H14 | Info | Dos catálogos de métodos de pago, unidos por el nombre | `tipos_pago.metodo_cobro` | no | pendiente |
 | H15 | Info | El cierre automático imprime con turnos abiertos | «PRELIMINAR» y aviso | sí | pendiente |
 
@@ -93,3 +93,24 @@
 C63–C69 están en `tools/cuadre.sql` (bloque «ag-2»): el total del día con una sola fuente, los turnos del día, la cita
 cobrada fuera de turno, el turno de un día anterior, el turno reabierto con cobros, la moneda extranjera y el cierre
 fuera de la tolerancia.
+
+## ag-2a hecho (27-nov-2026)
+- **Migración 064:**
+  - estados `por_aprobar` y `revision`;
+  - `aprobada_por`/`aprobada_en`/`motivo_aprobacion` y `recibido_por`/`recibido_en`;
+  - `caja_chica_id`, con un turno abierto por caja;
+  - caja obligatoria por defecto.
+- **§4.8 Aprobación:**
+  - si la diferencia pasa la tolerancia, el turno queda por aprobar;
+  - un supervisor que no sea el cajero lo aprueba o pide un reconteo (pasa a revisión);
+  - el superadmin puede aprobar el suyo.
+- **H5, H6, H8, H10, H11, H12 y H13** arreglados (ver la tabla).
+- **Pantalla:** sección «Por revisar» en Ventas › Caja, con Aprobar, Reconteo, «Contar y cerrar» y «Cerrar turno» de otro;
+  el conteo del supervisor es ciego. Probado a 375 y 1280 px.
+- **Cuadre:** C64–C69.
+- **Siguiente (ag-2b):**
+  - §4.1: caja física y cobros de la Agenda en el turno (H1), y quién recibe con su sesión y contraseña;
+  - §4.3: devoluciones listadas;
+  - §4.6: gastos y depósitos;
+  - §4.4: producción por médico;
+  - §4.7: cierre ciego para el cajero.

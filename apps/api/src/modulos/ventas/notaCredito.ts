@@ -95,7 +95,7 @@ export async function emitirNotaCredito(q: Quien, i: Record<string, unknown>, p:
     if (devuelve > 0 && metodo === 'seguro') throw err('Una devolución no se hace por el seguro: elige efectivo, tarjeta, transferencia, cheque u otro.');
     if (devuelve > 0 && !METODOS_COBRO.some(([k2]) => k2 === metodo)) throw err('Elige cómo se le devuelve el dinero al cliente.');
     const caja = devuelve > 0 ? await sesionAbierta(q.uid, t) : null;
-    if (devuelve > 0 && !caja && (metodo === 'efectivo' || (await cfgBool('caja_obligatoria', false))))
+    if (devuelve > 0 && !caja && (metodo === 'efectivo' || (await cfgBool('caja_obligatoria', true))))
       throw err('Abre tu turno de caja (Ventas › Caja) para registrar la devolución.', 409, 'sin_caja');
     // NCF: E34 si la factura es e-CF o la facturación electrónica está activa; si no, B04
     const e34 = f.ncf.startsWith('E') || (await cfgTexto('ecf_modo', 'papel')) === 'electronico', codigo = e34 ? 'E34' : 'B04';

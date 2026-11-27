@@ -34,7 +34,7 @@ export async function totalAnterior(desde: string, hasta: string, metodo: number
   const h = sumarDias(desde, -1), d = sumarDias(desde, -largo);
   const r = await uno<{ t: number }>(`SELECT coalesce(sum(coalesce(c.monto_pagado, c.costo_final, 0)), 0)::float8 AS t FROM agenda.citas c
     WHERE c.deleted_at IS NULL AND c.estado <> 'cancelada' AND c.pagado_at IS NOT NULL ${SOLO_EN_VENTAS}
-      AND c.pagado_at >= :d::date AND c.pagado_at < (:h::date + 1)
+      AND (c.pagado_at AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN :d::date AND :h::date
       ${metodo > 0 ? 'AND c.metodo_pago_id = :m' : metodo === -1 ? 'AND c.metodo_pago_id IS NULL' : ''} ${medico > 0 ? 'AND (c.medico_id = :med OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :med AND x.deleted_at IS NULL))' : ''}`, { d, h, m: metodo, med: medico });
   return redondear2(Number(r?.t ?? 0)); // H15
 }
@@ -43,7 +43,7 @@ const POR_MEDICO = `AND (c.medico_id = :med OR EXISTS (SELECT 1 FROM agenda.cita
 /** flu-1 / H7: las citas completadas en el período que no se han cobrado. No suman al cierre: se muestran aparte. */
 export async function porCobrar(desde: string, hasta: string, medico: number) {
   const r = await uno<{ n: number; t: number }>(`SELECT count(*)::int AS n, coalesce(sum(coalesce(c.costo_final, 0)), 0)::float8 AS t FROM agenda.citas c
-    WHERE c.deleted_at IS NULL AND c.estado = 'completada' AND c.pagado_at IS NULL AND c.fecha >= :d::date AND c.fecha < (:h::date + 1)
+    WHERE c.deleted_at IS NULL AND c.estado = 'completada' AND c.pagado_at IS NULL AND (c.fecha AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN :d::date AND :h::date
       ${medico > 0 ? POR_MEDICO : ''}`, { d: desde, h: hasta, med: medico });
   return { n: Number(r?.n ?? 0), total: redondear2(Number(r?.t ?? 0)) };
 }

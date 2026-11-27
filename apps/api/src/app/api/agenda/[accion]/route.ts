@@ -9,7 +9,7 @@ import { estadoEspera, guardarEspera, listaEspera } from '@/modulos/agenda/esper
 import { eliminarCita, guardarCita, moverCita, restaurarCita } from '@/modulos/agenda/guardar';
 import { anularCobro, cobrar, corregirCobro, metodosPago } from '@/modulos/agenda/cobros';
 import { recibo, ticket } from '@/modulos/agenda/impresos';
-import { cierre } from '@/modulos/agenda/cierre';
+import { cierre, cierreImpreso } from '@/modulos/agenda/cierre';
 import { completarFacturas, porRevisar } from '@/modulos/agenda/porRevisar';
 import { autoCierre, guardarCierreAuto } from '@/modulos/agenda/cierreAuto';
 import { resumen } from '@/modulos/agenda/resumen';
@@ -80,6 +80,7 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     anular_cobro: () => anularCobro(q, i, p),
     corregir_cobro: () => corregirCobro(q, i, p),
     completar_facturas: () => completarFacturas(q, p),
+    cierre_impreso: () => cierreImpreso(q, i, p),
     recordatorio: () => recordatorioManual(q, i, p),
     sms_manual: () => smsManual(q, i, p),
     avisos_guardar: () => guardarAvisos(q, i, p),

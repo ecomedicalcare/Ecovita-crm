@@ -9,7 +9,14 @@ export { ALIAS_PERMISOS, CATALOGO_PERMISOS, GRUPOS_PERMISOS, HERENCIA_PERMISOS, 
 export type Permiso = (typeof PERMISOS)[number];
 
 /** Nombres que se pueden pedir: los del catálogo, los alias viejos y «Gestión de usuarios» (solo superadmin). */
-export type PermisoPedido = Permiso | 'puede_ver_configuracion' | 'puede_crear_reportes' | 'puede_editar_reportes' | 'puede_gestionar_usuarios';
+export type PermisoPedido = Permiso | 'puede_ver_configuracion' | 'puede_crear_reportes' | 'puede_editar_reportes' | 'puede_gestionar_usuarios' | 'puede_supervisar_caja';
+
+/**
+ * Permisos propios de Ecognia que todavía no están en el catálogo del CRM PHP: mientras no exista su columna, valen lo que
+ * vale el permiso del que heredan. ag-2 (Carlos, 27-nov): «Supervisar caja» (aprobar diferencias, cerrar el turno de otro,
+ * reabrir) hereda de «Anular facturas».
+ */
+export const PERMISOS_ECOGNIA: Record<string, string> = { puede_supervisar_caja: 'puede_anular_facturas' };
 
 /** Roles con acceso total, igual que esSuperAdmin() en el CRM. */
 export const ROLES_TOTALES = ['superadmin'] as const;
@@ -37,7 +44,9 @@ export function tienePermiso(permisos: readonly string[], rol: string | null | u
   if (esSuperAdmin(rol)) return true;
   if (pedido === 'puede_gestionar_usuarios') return false;
   const real = ALIAS_PERMISOS[pedido] ?? pedido;
-  return permisos.includes(real);
+  if (permisos.includes(real)) return true;
+  const padre = PERMISOS_ECOGNIA[real];
+  return !!padre && permisos.includes(padre);
 }
 
 /** ¿Tiene alguno? = tieneAlgunPermiso() del CRM. */

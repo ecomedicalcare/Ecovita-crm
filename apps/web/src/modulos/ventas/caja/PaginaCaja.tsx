@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { ModalCierre } from './ModalCierre';
+import { Pendientes } from './Pendientes';
 import '../ventas.css';
 import './caja.css';
 
@@ -19,6 +20,7 @@ const fh = (f: string) => new Date(f).toLocaleString('es-DO', { dateStyle: 'medi
 export default function PaginaCaja() {
   const { puede } = useAuth(), { datos: d, recargar } = useConsulta(api.claveCaja, api.caja, { mantener: true, cadaMs: 30_000 });
   const [fondo, setFondo] = useState(''), [notas, setNotas] = useState(''), [oc, setOc] = useState(false), [cerrar, setCerrar] = useState(false);
+  const [contar, setContar] = useState<{ id: number; numero: string; fondo: number } | null>(null);
   const abrir = async () => { setOc(true); try { toast('ok', (await api.abrirCaja(Number(fondo || d?.ajustes.fondo_sugerido || 0), notas)).mensaje); setNotas(''); recargar(); } catch (e) { toast('error', (e as Error).message); } finally { setOc(false); } };
   const reabrir = async (id: number, n: string) => {
     const r = await confirmar({ title: `¿Reabrir la caja ${n}?`, input: 'text', inputPlaceholder: 'Motivo (obligatorio)', confirmButtonText: 'Reabrir', inputValidator: (v) => (String(v ?? '').trim().length < 5 ? 'Escribe el motivo.' : null) });
@@ -57,7 +59,7 @@ export default function PaginaCaja() {
             })}
           </section>
         </>}
-        {d.abiertas.length > 0 && <p className="ck-hint">Otros turnos abiertos: {d.abiertas.map((x) => `${x.numero} (${x.usuario}, desde ${fh(x.abierta_en)})`).join(' · ')}</p>}
+        <Pendientes d={d} contar={setContar} recargar={recargar} />
         <section className="ck-card ck-lista" aria-label="Turnos cerrados">
           <div className="cj-hist__t"><Icono n="history" /> Turnos cerrados</div>
           {!d.historial.length ? <div className="ck-empty"><div className="ck-empty__t">Sin turnos cerrados todavía</div></div>
@@ -74,6 +76,7 @@ export default function PaginaCaja() {
         </section>
       </>}
       {cerrar && c && d && <ModalCierre c={c} ajustes={d.ajustes} onCerrar={(ok) => { setCerrar(false); if (ok) recargar(); }} />}
+      {contar && d && <ModalCierre c={contar} ajeno ajustes={d.ajustes} onCerrar={(ok) => { setContar(null); if (ok) recargar(); }} />}
     </div>
   );
 }
