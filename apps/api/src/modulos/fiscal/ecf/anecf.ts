@@ -5,6 +5,7 @@ import { ajustesEcf } from './estado';
 import { enviarAnecfDgii } from './dgii';
 import { firmarXml } from './firma';
 import { certificadoActual, olvidarToken, tokenDgii } from './token';
+import { trackPorEncf } from './envio';
 
 /**
  * ANECF (flu-2 / H2, fin-5c2): los e-NCF que nunca llegaron a la DGII y se anularon (una factura anulada antes de enviarse,
@@ -33,18 +34,28 @@ export const ANECF_INSERT = { cols: 'anecf_estado, anecf_proximo', vals: `CASE W
  * va al ANECF; si ya se envió (o se está enviando), no se anula: se corrige con una nota de crédito (E34).
  */
 export async function sacarDeCola(c: Cliente, docId: number): Promise<'sin_ecf' | 'sacado' | 'rechazado'> {
-  let x: { id: number; estado: string; enviado: boolean } | undefined;
+  type E = { id: number; estado: string; enviado: boolean; encf: string; ambiente: 'pruebas' | 'certificacion' | 'produccion'; intento: boolean; reciente: boolean };
+  let x: E | undefined;
   try {
-    x = await uno<{ id: number; estado: string; enviado: boolean }>(`SELECT id::int AS id, estado, (enviado_en IS NOT NULL OR track_id IS NOT NULL) AS enviado FROM finanzas.ecf_envios WHERE documento_id = :docId
-      FOR UPDATE NOWAIT`, { docId }, c);
+    x = await uno<E>(`SELECT id::int AS id, estado, encf, ambiente, (enviado_en IS NOT NULL OR track_id IS NOT NULL) AS enviado,
+        envio_intentado_en IS NOT NULL AS intento, coalesce(envio_intentado_en > now() - interval '5 minutes', false) AS reciente
+      FROM finanzas.ecf_envios WHERE documento_id = :docId FOR UPDATE NOWAIT`, { docId }, c);
   } catch (e) {
     if ((e as { code?: string }).code === '55P03') throw new HttpError(409, 'Este e-CF se está enviando a la DGII en este momento: espera unos segundos y vuelve a intentarlo.', 'ecf_enviando');
     throw e;
   }
   if (!x) return 'sin_ecf';
   if (x.estado === 'rechazado') return 'rechazado'; // la DGII no lo aceptó: no es un comprobante válido; su e-NCF va al ANECF
-  if (x.enviado || ['aceptado', 'aceptado_condicional', 'en_proceso'].includes(x.estado))
-    throw new HttpError(409, 'Este e-CF ya se envió a la DGII: no se puede anular. Corrígelo con una nota de crédito (E34).', 'ecf_enviado');
+  const ya = () => new HttpError(409, 'Este e-CF ya se envió a la DGII: no se puede anular. Corrígelo con una nota de crédito (E34).', 'ecf_enviado');
+  if (x.enviado || ['aceptado', 'aceptado_condicional', 'en_proceso'].includes(x.estado)) throw ya();
+  // Investigación DGII, punto 3: un intento de envío sin TrackId pudo llegar. Antes de anular se le pregunta a la DGII.
+  if (x.intento) {
+    if (x.reciente) throw new HttpError(409, 'Este e-CF se intentó enviar hace menos de 5 minutos: espera la respuesta de la DGII y vuelve a intentarlo.', 'ecf_enviando');
+    let llego: string | null;
+    try { llego = await trackPorEncf(c, x.id, x.encf, x.ambiente, await tokenDgii((await ajustesEcf()).urls.base, x.ambiente)); }
+    catch { throw new HttpError(409, 'No se pudo confirmar con la DGII si este e-CF llegó (sin conexión): vuelve a intentarlo en unos minutos.', 'ecf_sin_confirmar'); }
+    if (llego) throw ya();
+  }
   await ej(`UPDATE finanzas.ecf_envios SET estado = 'anulado', mensajes = '[{"codigo":"","valor":"Anulado antes de enviarse: su e-NCF va a la DGII en un ANECF."}]'::jsonb
     WHERE id = :id`, { id: x.id }, c);
   return 'sacado';

@@ -94,7 +94,7 @@ UNION ALL SELECT n.id, n.numero, n.total, NULL FROM ventas.documentos n LEFT JOI
 \echo C46 nota de credito sin asiento cuya factura si lo tiene (no aparece en Contabilizar pendientes si falla)
 SELECT n.id, n.numero, o.numero factura FROM ventas.documentos n JOIN ventas.documentos o ON o.id=n.documento_origen_id WHERE n.tipo='nota_credito' AND n.estado='emitida' AND n.asiento_id IS NULL AND o.asiento_id IS NOT NULL;
 \echo C47 e-NCF anulado cuyo ANECF no fue aceptado por la DGII (pendiente, con error o rechazado)
-SELECT id, desde_ncf, hasta_ncf, anecf_estado, anecf_intentos FROM finanzas.ncf_anulados WHERE deleted_at IS NULL AND upper(left(desde_ncf,1))='E' AND coalesce(anecf_estado,'pendiente')<>'aceptado';
+SELECT id, desde_ncf, hasta_ncf, anecf_estado, anecf_intentos FROM finanzas.ncf_anulados WHERE deleted_at IS NULL AND upper(left(desde_ncf,1))='E' AND anecf_estado IN ('pendiente','error','rechazado'); -- sin anecf_estado: rechazado con la secuencia utilizada (no va al ANECF)
 \echo C48 e-CF anulado antes de enviarse (sacado de la cola) sin su e-NCF en los anulados (no iria al ANECF)
 SELECT e.encf, d.numero FROM finanzas.ecf_envios e JOIN ventas.documentos d ON d.id=e.documento_id WHERE e.estado='anulado' AND NOT EXISTS (SELECT 1 FROM finanzas.ncf_anulados a WHERE a.desde_ncf=e.encf AND a.deleted_at IS NULL);
 \echo C49 nota de credito E34 rechazada por la DGII (acreditado, devolucion y asiento aplicados sin comprobante valido)

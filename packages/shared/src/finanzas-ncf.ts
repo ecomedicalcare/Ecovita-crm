@@ -46,4 +46,5 @@ export const ESTADO_SEC: Record<EstadoSecuencia, [string, string]> = {
 };
 
 /** Aviso de la campanita: una secuencia activa que se acaba o vence. */
-export interface AvisoNcf { id: number; serie: string; estado: 'agotada' | 'vencida' | 'por_agotarse' | 'por_vencer'; disponibles: number; vence: string | null }
+/** `ecf_sin_respuesta` (investigación DGII, punto 3): un e-CF lleva más de 48 h sin respuesta de la DGII (el límite es 72 h); `id` es el documento, `serie` su e-NCF y `disponibles` las horas. */
+export interface AvisoNcf { id: number; serie: string; estado: 'agotada' | 'vencida' | 'por_agotarse' | 'por_vencer' | 'ecf_sin_respuesta'; disponibles: number; vence: string | null }

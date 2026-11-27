@@ -207,3 +207,24 @@ La nota de crédito **total** de una factura de cita significa que el estudio no
 
 Probado: cita → nota total → pendiente, PACS cancelado, stock de vuelta → nuevo cobro y factura sin choque. Los puntos 1 a 3
 siguen esperando a Carlos.
+
+### Puntos 1 a 3 aprobados por Carlos y hechos (27-nov, migración 062)
+1. **ITBIS a más de 30 días:** cuenta nueva «ITBIS de notas de crédito a más de 30 días» (Configuraciones › Finanzas ›
+   Contabilidad, base 620199). Probado: Debe ingresos 1,000 + esa cuenta 180, Haber Clientes por cobrar 1,180. El modal
+   avisa con los días de la factura.
+2. **«Corregir y reenviar»** (en la sección de facturación electrónica de un documento rechazado):
+   - permite corregir el RNC y el nombre del cliente;
+   - toma un e-NCF nuevo del mismo tipo, firma y envía;
+   - el rechazado va a los anulados (608), y al ANECF solo si la DGII dijo que la secuencia no quedó utilizada
+     (`secuencia_utilizada`).
+
+   Probado con el simulador (rechazo → reenvío aceptado).
+3. **«Enviando»:**
+   - `envio_intentado_en` se guarda en su propia transacción antes del POST;
+   - si un intento se cortó, la cola le pregunta a la DGII por el e-NCF (TrackId por e-NCF) y sigue con ese TrackId sin
+     reenviar;
+   - «Anular» espera 5 minutos tras un intento y después consulta a la DGII: si ya llegó, pide nota de crédito.
+
+   Campanita: e-CF con más de 48 h sin respuesta. Probado con el simulador cortando la conexión (un solo envío).
+- **Arreglo:** el estado «anulado» del e-CF (de #183) faltaba en `ESTADO_ENVIO_ECF`, y la vista de esa factura fallaba.
+- Cuadre: C47 ya no marca los rechazados con la secuencia utilizada.

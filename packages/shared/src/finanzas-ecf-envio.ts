@@ -5,11 +5,12 @@ import type { AmbienteEcf } from './finanzas-ecf.js';
  * 2 Rechazado, 3 En proceso, 4 Aceptado condicional) más los propios de la cola: pendiente (firmado, por enviar) y error
  * (no se pudo conectar: se reintenta solo). Las facturas de consumo (E32) de menos de RD$250,000 van como resumen (RFCE).
  */
-export type EstadoEnvioEcf = 'pendiente' | 'en_proceso' | 'aceptado' | 'aceptado_condicional' | 'rechazado' | 'error';
+export type EstadoEnvioEcf = 'pendiente' | 'en_proceso' | 'aceptado' | 'aceptado_condicional' | 'rechazado' | 'error' | 'anulado';
 export const ESTADO_ENVIO_ECF: Record<EstadoEnvioEcf, [string, 'ok' | 'warn' | 'danger' | 'info', string]> = {
   pendiente: ['Por enviar a la DGII', 'info', 'clock'], en_proceso: ['En proceso en la DGII', 'info', 'loader'],
   aceptado: ['Aceptado por la DGII', 'ok', 'circle-check'], aceptado_condicional: ['Aceptado condicional', 'warn', 'circle-alert'],
   rechazado: ['Rechazado por la DGII', 'danger', 'circle-x'], error: ['Sin respuesta: se reintenta', 'warn', 'refresh-cw'],
+  anulado: ['Anulado antes de enviarse (ANECF)', 'info', 'ban'], // flu-2 / H2
 };
 export interface MensajeDgii { codigo: string; valor: string }
 export interface EnvioEcf {

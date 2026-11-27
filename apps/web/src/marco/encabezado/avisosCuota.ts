@@ -11,7 +11,8 @@ export const textoCuota = (a: AvisoCuota) => `${a.proveedor} se quedó sin cuota
 export const subCuota = (a: AvisoCuota) => (a.siguiente ? `Ahora envía ${a.siguiente} · ${a.motivo}` : `No hay otro proveedor activo: los ${NOMBRE_CANAL[a.canal]} no salen · ${a.motivo}`);
 
 /** fin-2: texto del aviso de una secuencia de comprobantes. */
-export const textoNcf = (a: AvisoNcf) => (a.estado === 'agotada' ? `Se agotaron los comprobantes ${a.serie}: no se pueden emitir facturas de ese tipo`
+export const textoNcf = (a: AvisoNcf) => (a.estado === 'ecf_sin_respuesta' ? `El e-CF ${a.serie} lleva ${a.disponibles} horas sin respuesta de la DGII (el límite es 72)`
+  : a.estado === 'agotada' ? `Se agotaron los comprobantes ${a.serie}: no se pueden emitir facturas de ese tipo`
   : a.estado === 'vencida' ? `La secuencia ${a.serie} está vencida: registra la nueva autorización de la DGII`
     : a.estado === 'por_agotarse' ? `Quedan ${a.disponibles.toLocaleString('es-DO')} comprobantes ${a.serie}` : `La secuencia ${a.serie} vence el ${a.vence ?? ''}`);
 
