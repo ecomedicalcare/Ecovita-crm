@@ -54,9 +54,7 @@ en reclamo a la ARS (cuenta por cobrar).
 **Permisos:** ver y administrar ARS con «Ver facturas» y «Facturar» (los del PHP). La autorización en la cita, con
 «Crear citas» / «Editar citas».
 
-## 4. Preguntas para Carlos
-1. ¿Una factura a la ARS **por paciente** o **una por lote** (mensual o por corte)? (Hasta fin-9c no se emite; solo cambia
-   cómo se guarda el reclamo.)
-2. Cuando la ARS paga menos (glosa), ¿la diferencia **se le cobra al paciente** o **la asume la clínica**? (Configurable
-   por ARS en fin-9d.)
-3. ¿Qué ARS se cargan de entrada? (Lista base de las ARS de RD, para editarla.)
+## 4. Decisiones de Carlos (27-nov)
+1. **A la ARS se le factura por lote** (por corte, p. ej. mensual) con el detalle de cada paciente: fin-9c.
+2. **Glosas: configurable por ARS**, se cobra al paciente o la asume la clínica (gasto por glosas): fin-9d.
+3. **Se carga la lista base de las ARS de RD** (nombre y si es pública o privada) para editarla.
