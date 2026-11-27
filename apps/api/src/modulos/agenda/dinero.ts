@@ -17,11 +17,13 @@ const EN = (col: string) => `(${col} AT TIME ZONE ${TZ})::date BETWEEN :d::date 
 // La cita no tiene una factura vigente con un cobro vigente: si la tiene, ese dinero ya cuenta en Ventas (D2)
 const SIN_VENTA = (cita: string) => `NOT EXISTS (SELECT 1 FROM ventas.documentos vd JOIN ventas.cobros vc ON vc.documento_id = vd.id AND vc.anulado_en IS NULL
   WHERE vd.cita_id = ${cita} AND vd.tipo = 'factura' AND vd.estado <> 'anulada' AND vd.deleted_at IS NULL)`;
+// ag-2e / H7: lo cobrado en otra moneda cuenta en pesos con la tasa de su factura
+const TASA = `coalesce((SELECT nullif(d0.tasa_cambio, 0) FROM ventas.documentos d0 WHERE d0.id = c.documento_id), 1)`;
 const BANCO = (tipo: string, id: string) => `CASE WHEN ${tipo} = 'banco' THEN ${id} END`;
 
 export const CTE_DINERO = `mv AS (
-    SELECT c.id * 10 + 1 AS id, c.documento_id AS doc, NULL::bigint AS cita, c.monto AS m, c.fecha AS en, c.metodo, NULL::text AS tp, NULL::bigint AS banco FROM ventas.cobros c WHERE ${EN('c.fecha')}
-    UNION ALL SELECT c.id * 10 + 2, c.documento_id, NULL, -c.monto, c.anulado_en, c.metodo, NULL, NULL FROM ventas.cobros c WHERE c.anulado_en IS NOT NULL AND ${EN('c.anulado_en')}
+    SELECT c.id * 10 + 1 AS id, c.documento_id AS doc, NULL::bigint AS cita, c.monto * ${TASA} AS m, c.fecha AS en, c.metodo, NULL::text AS tp, NULL::bigint AS banco FROM ventas.cobros c WHERE ${EN('c.fecha')}
+    UNION ALL SELECT c.id * 10 + 2, c.documento_id, NULL, -c.monto * ${TASA}, c.anulado_en, c.metodo, NULL, NULL FROM ventas.cobros c WHERE c.anulado_en IS NOT NULL AND ${EN('c.anulado_en')}
     UNION ALL SELECT p.id * 10 + 3, NULL, p.cita_id, p.monto, p.creado_en, p.metodo, tp.nombre, ${BANCO('p.cuenta_destino_tipo', 'p.banco_destino_id')}
       FROM agenda.cita_pagos p LEFT JOIN contabilidad.tipos_pago tp ON tp.id = p.metodo_pago_id WHERE p.deleted_at IS NULL AND ${EN('p.creado_en')} AND ${SIN_VENTA('p.cita_id')}
     UNION ALL SELECT p.id * 10 + 4, NULL, p.cita_id, -p.monto, p.anulado_en, p.metodo, tp.nombre, ${BANCO('p.cuenta_destino_tipo', 'p.banco_destino_id')}

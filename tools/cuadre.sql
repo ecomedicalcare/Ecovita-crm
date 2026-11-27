@@ -44,7 +44,7 @@ SELECT id, numero, estado, creado_en FROM ventas.documentos WHERE uuid_origen IS
 \echo C22 venta del POS de contado emitida y no cobrada del todo (las ventas a credito con 0 dias tambien salen: revisar a mano)
 SELECT d.id, d.numero, d.estado, d.total, d.pagado FROM ventas.documentos d WHERE d.uuid_origen IS NOT NULL AND d.tipo='factura' AND d.estado IN ('emitida','parcial') AND d.vence <= d.fecha;
 \echo C23 caja chica o banco: saldo distinto de la suma de sus movimientos (solo informativo: depende del saldo inicial)
-SELECT 'caja' t, k.id, k.saldo_actual, coalesce(sum(CASE WHEN m.tipo='ingreso' THEN m.monto ELSE -m.monto END),0) mov FROM contabilidad.caja_chica k LEFT JOIN contabilidad.caja_chica_movimientos m ON m.caja_chica_id=k.id AND m.deleted_at IS NULL WHERE k.deleted_at IS NULL GROUP BY k.id HAVING k.saldo_actual <> coalesce(sum(CASE WHEN m.tipo='ingreso' THEN m.monto ELSE -m.monto END),0);
+SELECT 'caja' t, k.id, k.saldo_actual, coalesce(sum(CASE WHEN m.tipo IN ('ingreso','reposicion') THEN m.monto ELSE -m.monto END),0) mov FROM contabilidad.caja_chica k LEFT JOIN contabilidad.caja_chica_movimientos m ON m.caja_chica_id=k.id AND m.deleted_at IS NULL WHERE k.deleted_at IS NULL GROUP BY k.id HAVING k.saldo_actual <> coalesce(sum(CASE WHEN m.tipo IN ('ingreso','reposicion') THEN m.monto ELSE -m.monto END),0);
 \echo C24 (informativa desde H7 y ag-4) cita completada sin cobrar: no suma al cierre, va a «Por cobrar» o se cobra en Ventas
 SELECT id, estado, costo_final FROM agenda.citas WHERE deleted_at IS NULL AND estado='completada' AND pagado_at IS NULL AND coalesce(costo_final,0)>0;
 -- flu-2 (anulaciones y reversos, docs/auditoria/flujo-2-anulaciones.md). C32 se quitó: con H5 ya no resta dos veces.
@@ -145,7 +145,7 @@ SELECT d, sum(monto) total, coalesce(sum(monto) FILTER (WHERE s IS NOT NULL), 0)
 SELECT id, numero, usuario_id, abierta_en FROM ventas.caja_sesiones WHERE estado = 'abierta' AND (abierta_en AT TIME ZONE 'America/Santo_Domingo')::date < (now() AT TIME ZONE 'America/Santo_Domingo')::date;
 \echo C66 turno en revision o reabierto que recibio cobros despues de reabrirse (H5: en revision no se cobra)
 SELECT s.numero, s.estado, c.numero, c.fecha, s.reabierta_en FROM ventas.caja_sesiones s JOIN ventas.cobros c ON c.caja_sesion_id = s.id WHERE s.reabierta_en IS NOT NULL AND c.fecha > s.reabierta_en AND s.estado <> 'abierta';
-\echo C67 cobro en moneda extranjera dentro de un turno (H7: el efectivo esperado no la convierte)
+\echo C67 (informativa desde ag-2e) cobro en moneda extranjera dentro de un turno: cuenta en pesos con su tasa y el efectivo va aparte
 SELECT c.numero, d.moneda, c.monto, s.numero FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id JOIN ventas.caja_sesiones s ON s.id = c.caja_sesion_id WHERE d.moneda <> 'DOP';
 \echo C68 turno cerrado fuera de lo tolerado sin aprobacion de un supervisor (§4.8)
 SELECT numero, diferencia, notas_cierre FROM ventas.caja_sesiones WHERE estado = 'cerrada' AND aprobada_por IS NULL AND cerrada_en > '2026-11-27' AND abs(diferencia) > coalesce((SELECT valor::numeric FROM sistema.configuracion WHERE clave = 'caja_diferencia_tolerada'), 100);

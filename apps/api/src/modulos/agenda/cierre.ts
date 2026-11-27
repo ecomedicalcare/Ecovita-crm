@@ -108,6 +108,9 @@ export async function cierre(q: Quien, g: URLSearchParams) {
     serie: serieTodo.map((s) => ({ ...s, total: r2(s.total) })),
     cobros: filas.map((r) => ({ id: Number(r.id), nombre: nombres ? String(r.nombre ?? '') : null, metodo: (r.metodo as string) || 'Sin método', banco: banco(r),
       monto: r2(Number(r.monto) || 0), f: String(r.ff), entra: !excluir.has(Number(r.id)), pac: pacDe(r) })),
+    // ag-2e / H15: con turnos de caja abiertos el cierre todavía puede cambiar: el impreso sale «PRELIMINAR»
+    abiertos: Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM ventas.caja_sesiones WHERE estado IN ('abierta', 'revision')
+      AND (abierta_en AT TIME ZONE 'America/Santo_Domingo')::date <= :h::date`, { h: hasta }))?.n ?? 0),
     porCobrar: await porCobrar(desde, hasta, medico), papel: await papel(), anterior: await totalAnterior(desde, hasta, metodo, medico), auto: await autoCierre(q),
   };
 }

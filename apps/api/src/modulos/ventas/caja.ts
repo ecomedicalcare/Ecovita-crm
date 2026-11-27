@@ -19,24 +19,36 @@ const SESION = `c.id::int AS id, c.numero, c.estado, coalesce((SELECT coalesce(n
 const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 
 async function totalesDe(id: number, t?: Parameters<typeof uno>[2]): Promise<TotalesCaja> {
-  const f = await sel<{ metodo: string; m: number; n: number }>(`SELECT metodo, sum(monto)::float AS m, count(*)::int AS n FROM ventas.cobros WHERE caja_sesion_id = :id
-    AND (anulado_en IS NULL OR anulado_caja_sesion_id IS DISTINCT FROM :id AND anulado_caja_sesion_id IS NOT NULL) GROUP BY metodo`, { id }, t); // flu-2 / H5: lo devuelto en otro turno sigue contando aquí
   const o: TotalesCaja = { efectivo: 0, tarjeta: 0, transferencia: 0, cheque: 0, seguro: 0, otro: 0, total: 0, cobros: 0 };
-  for (const x of f) { (o as unknown as Record<string, number>)[x.metodo] = r2(x.m); o.total = r2(o.total + x.m); o.cobros += x.n; }
+  // ag-2e / H7: lo cobrado en otra moneda cuenta en pesos con la tasa de su factura; el efectivo en otra moneda va aparte
+  // (`extranjero`): se cuenta en su moneda y no entra en lo esperado en pesos
+  const sumar = (x: { metodo: string; moneda: string; tasa: number; m: number }, signo: 1 | -1) => {
+    const pesos = r2(x.m * x.tasa) * signo;
+    if (x.moneda !== 'DOP' && x.metodo === 'efectivo') { o.extranjero = { ...o.extranjero, [x.moneda]: r2((o.extranjero?.[x.moneda] ?? 0) + x.m * signo) }; }
+    else (o as unknown as Record<string, number>)[x.metodo] = r2(((o as unknown as Record<string, number>)[x.metodo] ?? 0) + pesos);
+    o.total = r2(o.total + pesos);
+    return pesos;
+  };
+  const COB = `SELECT c.metodo, coalesce(d.moneda, 'DOP') AS moneda, coalesce(nullif(d.tasa_cambio, 0), 1)::float AS tasa, sum(c.monto)::float AS m, count(*)::int AS n
+    FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id`;
+  const f = await sel<{ metodo: string; moneda: string; tasa: number; m: number; n: number }>(`${COB} WHERE c.caja_sesion_id = :id
+    AND (c.anulado_en IS NULL OR c.anulado_caja_sesion_id IS DISTINCT FROM :id AND c.anulado_caja_sesion_id IS NOT NULL) GROUP BY 1, 2, 3`, { id }, t); // flu-2 / H5: lo devuelto en otro turno sigue contando aquí
+  for (const x of f) { sumar(x, 1); o.cobros += x.n; }
   // flu-2 / H3: la devolución de una nota de crédito ya restó en su método (cobro negativo); aquí se muestra como devolución
-  const nc = await uno<{ m: number }>(`SELECT coalesce(sum(-monto), 0)::float AS m FROM ventas.cobros WHERE caja_sesion_id = :id AND monto < 0 AND anulado_en IS NULL`, { id }, t);
+  const nc = await uno<{ m: number }>(`SELECT coalesce(sum(-c.monto * coalesce(nullif(d.tasa_cambio, 0), 1)), 0)::float AS m FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id
+    WHERE c.caja_sesion_id = :id AND c.monto < 0 AND c.anulado_en IS NULL`, { id }, t);
   if (nc?.m) o.devoluciones = r2((o.devoluciones ?? 0) + nc.m);
   // flu-1 / H8: lo anulado aquí de un turno ya cerrado sale de este turno (devolución), no cambia el turno cerrado
-  const dv = await sel<{ metodo: string; m: number }>(`SELECT metodo, sum(monto)::float AS m FROM ventas.cobros WHERE anulado_caja_sesion_id = :id AND caja_sesion_id IS DISTINCT FROM :id GROUP BY metodo`, { id }, t);
-  for (const x of dv) { const k = x.metodo as keyof TotalesCaja; (o as unknown as Record<string, number>)[k] = r2((o[k] ?? 0) - x.m); o.total = r2(o.total - x.m); o.devoluciones = r2((o.devoluciones ?? 0) + x.m); }
+  const dv = await sel<{ metodo: string; moneda: string; tasa: number; m: number }>(`${COB} WHERE c.anulado_caja_sesion_id = :id AND c.caja_sesion_id IS DISTINCT FROM :id GROUP BY 1, 2, 3`, { id }, t);
+  for (const x of dv) o.devoluciones = r2((o.devoluciones ?? 0) - sumar(x, -1));
   // ag-2b / H1: lo cobrado en la Agenda sin factura en este turno (lo que se facturó después cuenta en Ventas, no aquí)
   const ag = await sel<{ metodo: string; m: number; n: number }>(`SELECT coalesce(p.metodo, 'otro') AS metodo, sum(p.monto)::float AS m, count(*)::int AS n FROM agenda.cita_pagos p
     WHERE p.caja_sesion_id = :id AND p.deleted_at IS NULL AND (p.anulado_en IS NULL OR (p.anulado_caja_sesion_id IS NOT NULL AND p.anulado_caja_sesion_id <> :id)) AND ${SIN_VENTA}
     GROUP BY 1`, { id }, t);
-  for (const x of ag) { const k = x.metodo as keyof TotalesCaja; (o as unknown as Record<string, number>)[k] = r2((o[k] ?? 0) + x.m); o.total = r2(o.total + x.m); o.cobros += x.n; }
+  for (const x of ag) { sumar({ ...x, moneda: 'DOP', tasa: 1 }, 1); o.cobros += x.n; }
   const agDv = await sel<{ metodo: string; m: number }>(`SELECT coalesce(p.metodo, 'otro') AS metodo, sum(p.monto)::float AS m FROM agenda.cita_pagos p
     WHERE p.anulado_caja_sesion_id = :id AND p.caja_sesion_id IS DISTINCT FROM :id AND p.deleted_at IS NULL GROUP BY 1`, { id }, t);
-  for (const x of agDv) { const k = x.metodo as keyof TotalesCaja; (o as unknown as Record<string, number>)[k] = r2((o[k] ?? 0) - x.m); o.total = r2(o.total - x.m); o.devoluciones = r2((o.devoluciones ?? 0) + x.m); }
+  for (const x of agDv) o.devoluciones = r2((o.devoluciones ?? 0) - sumar({ ...x, moneda: 'DOP', tasa: 1 }, -1));
   // ag-2c §4.6: gastos, depósitos y reposiciones de la caja física durante el turno (no son cobros: solo cambian lo esperado)
   const cc = await uno<{ e: number; s: number }>(`SELECT coalesce(sum(monto) FILTER (WHERE ${SALIDA}), 0)::float AS s, coalesce(sum(monto) FILTER (WHERE NOT ${SALIDA}), 0)::float AS e
     FROM contabilidad.caja_chica_movimientos WHERE caja_sesion_id = :id AND deleted_at IS NULL AND origen IS DISTINCT FROM 'cobro'`, { id }, t); // el cobro ya es efectivo

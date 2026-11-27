@@ -119,6 +119,8 @@ ${c.n !== c.nTodos ? `<div class="rc-c rc-small rc-sel">Selección manual: ${c.n
       + (c.porCobrar?.n ? `<div class="rc-row rc-small"><span>Por cobrar (${c.porCobrar.n}, no suma)</span><span>${c.nombres || montos ? rd(c.porCobrar.total) : ''}</span></div>` : '');
     // ag-2 / H10: con selección manual el papel es PARCIAL y no lleva el sello «VALIDADO»
     if (c.n !== c.nTodos) h += `<div class="rc-c rc-tit">PARCIAL · ${c.n} de ${c.nTodos} cobros</div>`;
+    // ag-2e / H15: con turnos de caja abiertos todavía puede cambiar: PRELIMINAR y sin el sello
+    else if (c.abiertos) h += `<div class="rc-c rc-tit">PRELIMINAR · ${c.abiertos} ${c.abiertos === 1 ? 'turno de caja abierto' : 'turnos de caja abiertos'}</div>`;
     else if (sello) h += `<div class="rc-sello${sello === 'cae' ? ' is-cae' : ''}"><span class="rc-sello__s"><span class="rc-sello__ok">✓</span>VALIDADO</span>`
       + `<span class="rc-sello__f">${e(fecha)}${c.quien ? ` · ${e(c.quien)}` : ''}</span></div>`;
   }

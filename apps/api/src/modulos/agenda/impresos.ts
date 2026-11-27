@@ -25,7 +25,8 @@ export async function papel() {
 export async function recibo(q: Quien, id: number, p: Peticion) {
   exigir(puede(q, 'puede_ver_citas'));
   const c = await uno<Record<string, unknown>>(`SELECT c.*, ${fechaSql('c.fecha')} AS fecha_txt, ${fechaSql('coalesce(c.pagado_at, c.fecha)')} AS pago_txt,
-      tp.nombre AS metodo, cch.nombre AS caja, bk.nombre_banco AS banco, u.nombre AS cobro
+      tp.nombre AS metodo, cch.nombre AS caja, bk.nombre_banco AS banco, u.nombre AS cobro,
+      (SELECT coalesce(nullif(ud.nombre, ''), ud.usuario) FROM seguridad.usuarios ud WHERE ud.id = c.descuento_por) AS descuento_por_nombre
     FROM agenda.citas c LEFT JOIN contabilidad.tipos_pago tp ON tp.id = c.metodo_pago_id
     LEFT JOIN contabilidad.caja_chica cch ON c.cuenta_destino_tipo = 'caja' AND cch.id = c.caja_destino_id
     LEFT JOIN contabilidad.bancos bk ON c.cuenta_destino_tipo = 'banco' AND bk.id = c.banco_destino_id
@@ -42,7 +43,7 @@ export async function recibo(q: Quien, id: number, p: Peticion) {
   return {
     papel: await papel(), numero: `R-${String(id).padStart(6, '0')}`, pago: String(c.pago_txt), cita: String(c.fecha_txt),
     paciente: String(c.nombre ?? '').trim() || `${String(c.paciente_nombre ?? '')} ${String(c.paciente_apellido ?? '')}`.trim() || 'Paciente', documento: String(c.cedula_pasaporte ?? '').trim() || null, lineas, subtotal, total,
-    descuento: Math.max(0, Math.round((subtotal - total) * 100) / 100), motivoDescuento: (c.descuento_motivo as string) || null,
+    descuento: Math.max(0, Math.round((subtotal - total) * 100) / 100), motivoDescuento: (c.descuento_motivo as string) || null, descuentoPor: (c.descuento_por_nombre as string) || null,
     metodo: (c.metodo as string) ?? '—', cuenta: c.cuenta_destino_tipo === 'caja' ? String(c.caja ?? 'Caja') : String(c.banco ?? 'Banco'), cobro: (c.cobro as string) || null,
   };
 }

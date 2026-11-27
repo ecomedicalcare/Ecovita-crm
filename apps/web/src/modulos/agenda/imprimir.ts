@@ -72,7 +72,7 @@ export function imprimirRecibo(r: Recibo) {
     <div class="c t">RECIBO DE PAGO</div><div class="c s">${e(r.numero)} · ${e(fh(r.pago))}</div><hr class="hr">
     <div class="kv"><b>Paciente</b><span>${e(r.paciente)}</span>${r.documento ? `<b>Documento</b><span>${e(r.documento)}</span>` : ''}<b>Cita</b><span>${e(fh(r.cita))}</span></div>
     <hr class="hr">${lineas}<hr class="hr">
-    ${r.descuento > 0 ? `<div class="row"><span>Subtotal</span><span>${rd(r.subtotal)}</span></div><div class="row"><span>Descuento${r.motivoDescuento ? ` (${e(r.motivoDescuento)})` : ''}</span><span>-${rd(r.descuento)}</span></div>` : ''}
+    ${r.descuento > 0 ? `<div class="row"><span>Subtotal</span><span>${rd(r.subtotal)}</span></div><div class="row"><span>Descuento${r.motivoDescuento ? ` (${e(r.motivoDescuento)})` : ''}</span><span>-${rd(r.descuento)}</span></div>${r.descuentoPor ? `<div class="row xs"><span>Descuento aplicado por ${e(r.descuentoPor)}</span><span></span></div>` : ''}` : ''}
     <div class="row tot"><span>TOTAL PAGADO</span><span>${rd(r.total)}</span></div><hr class="hr">
     <div class="kv"><b>Método</b><span>${e(r.metodo)}</span><b>Cuenta</b><span>${e(r.cuenta)}</span>${r.cobro ? `<b>Cobró</b><span>${e(r.cobro)}</span>` : ''}</div>
     <div class="pie">Gracias por su visita.<br>Este recibo no es un comprobante fiscal.</div></div>`, r.papel.ancho);
