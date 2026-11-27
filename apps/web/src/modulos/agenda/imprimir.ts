@@ -1,3 +1,4 @@
+import { api } from '@/lib/api';
 import { urlCrm } from '@/lib/crm';
 import type { Cierre, Papel, Recibo, Ticket } from './api';
 import { documentoCierre, type OpcCierre } from './cierre/recibo';
@@ -90,4 +91,8 @@ export function imprimirTicket(t: Ticket) { imprimirHtml(`Turno ${t.turno}`, cue
 
 /** Recibo de cierre (agenda-cierre.php): el documento sale de cierre/recibo.ts con su tamaño de papel (ticket, media carta o carta). */
 /** Lo impreso es lo validado: sale con el sello «VALIDADO» bajo el TOTAL. */
-export const imprimirCierre = (c: Cierre, o: OpcCierre) => imprimirDoc(documentoCierre(c, o, false, false, 'quieto'));
+/** ag-2 / H12: imprimir el cierre queda en la bitácora (como en el PHP: logCitas('imprimir_cierre')). */
+export const imprimirCierre = (c: Cierre, o: OpcCierre) => {
+  imprimirDoc(documentoCierre(c, o, false, false, 'quieto'));
+  void api(`/api/agenda/cierre_impreso`, { method: 'POST', body: JSON.stringify({ p: c.p, desde: c.desde, hasta: c.hasta, n: c.n, todos: c.nTodos, filtros: c.filtros.join(' · ') }) }).catch(() => undefined);
+};

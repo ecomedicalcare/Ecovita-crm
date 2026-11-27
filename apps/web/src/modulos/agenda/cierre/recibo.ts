@@ -117,10 +117,12 @@ ${c.n !== c.nTodos ? `<div class="rc-c rc-small rc-sel">Selección manual: ${c.n
       + (c.nombres || montos ? `<div class="rc-row rc-total"><span>TOTAL</span><span>${rd(c.total)}</span></div>` : '')
       // flu-1 / H7: lo completado sin cobrar va aparte, no suma al total
       + (c.porCobrar?.n ? `<div class="rc-row rc-small"><span>Por cobrar (${c.porCobrar.n}, no suma)</span><span>${c.nombres || montos ? rd(c.porCobrar.total) : ''}</span></div>` : '');
-    if (sello) h += `<div class="rc-sello${sello === 'cae' ? ' is-cae' : ''}"><span class="rc-sello__s"><span class="rc-sello__ok">✓</span>VALIDADO</span>`
+    // ag-2 / H10: con selección manual el papel es PARCIAL y no lleva el sello «VALIDADO»
+    if (c.n !== c.nTodos) h += `<div class="rc-c rc-tit">PARCIAL · ${c.n} de ${c.nTodos} cobros</div>`;
+    else if (sello) h += `<div class="rc-sello${sello === 'cae' ? ' is-cae' : ''}"><span class="rc-sello__s"><span class="rc-sello__ok">✓</span>VALIDADO</span>`
       + `<span class="rc-sello__f">${e(fecha)}${c.quien ? ` · ${e(c.quien)}` : ''}</span></div>`;
   }
-  return `${h}<div class="rc-pie">Cuenta las citas cobradas o completadas (no canceladas).<br>Cierre informativo: no es un comprobante fiscal.</div>
+  return `${h}<div class="rc-pie">Cuenta lo cobrado; lo completado sin cobrar va aparte («Por cobrar»). Lo cobrado con factura va en el cierre de Ventas › Caja.<br>Cierre informativo: no es un comprobante fiscal.</div>
 <div class="rc-acc"><button type="button" data-accion="imprimir">Imprimir</button></div></div>`;
 }
 

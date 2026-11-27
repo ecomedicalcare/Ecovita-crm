@@ -108,13 +108,16 @@ export interface TotalesCaja { efectivo: number; tarjeta: number; transferencia:
   /** flu-1 / H8: cobros de turnos ya cerrados anulados en este turno (devoluciones); ya están restados de cada método. */
   devoluciones?: number }
 export interface SesionCaja {
-  id: number; numero: string; estado: 'abierta' | 'cerrada'; usuario: string; abierta_en: string; fondo: number; notas_apertura: string;
+  id: number; numero: string; estado: 'abierta' | 'por_aprobar' | 'revision' | 'cerrada'; usuario: string; abierta_en: string; fondo: number; notas_apertura: string;
   cerrada_en: string | null; esperado_efectivo: number | null; contado_efectivo: number | null; diferencia: number | null; totales: TotalesCaja | null;
   conteo: Record<string, number> | null; notas_cierre: string; reabierta: boolean;
+  /** ag-2: el cajero del turno (para no aprobar el propio) y la aprobación del supervisor (§4.8). */
+  usuario_id?: number; aprobado_por?: string; motivo_aprobacion?: string;
 }
 export interface CobroCaja { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; documento_id: number; documento: string; cliente: string; anulado: boolean; devolucion?: boolean }
 export interface EstadoCaja {
   mia: (SesionCaja & { vivo: TotalesCaja; esperado: number; cobros: CobroCaja[] }) | null;
   ajustes: { obligatoria: boolean; fondo_sugerido: number; tolerada: number; conteo: boolean };
-  historial: SesionCaja[]; abiertas: { numero: string; usuario: string; abierta_en: string }[]; puede_reabrir: boolean;
+  historial: SesionCaja[]; abiertas: { id: number; numero: string; usuario: string; abierta_en: string; de_ayer: boolean; fondo: number }[]; puede_reabrir: boolean;
+  /** ag-2: turnos que esperan al supervisor (por aprobar) o en revisión. */ pendientes?: SesionCaja[]; uid?: number; aprueba_propio?: boolean;
 }

@@ -21,7 +21,7 @@ export async function facturaDeCita(citaId: number) {
 /** Antes de cobrar la cita: si se va a facturar, que se pueda (permiso y turno de caja si es obligatorio). */
 export async function puedeFacturarCita(q: Quien) {
   if (!puede(q, 'puede_crear_facturas')) throw err('Para emitir la factura necesitas el permiso «Facturar» (puedes cobrar sin factura).', 403, 'sin_permiso');
-  if ((await cfgBool('caja_obligatoria', false)) && !(await sesionAbierta(q.uid))) throw err('Abre tu turno de caja antes de cobrar (Ventas › Caja), o cobra sin factura.', 409, 'sin_caja');
+  if ((await cfgBool('caja_obligatoria', true)) && !(await sesionAbierta(q.uid))) throw err('Abre tu turno de caja antes de cobrar (Ventas › Caja), o cobra sin factura.', 409, 'sin_caja');
 }
 
 export const metodoDe = (nombre: string): MetodoCobro => {

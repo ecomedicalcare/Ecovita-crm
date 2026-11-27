@@ -73,7 +73,7 @@ export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticio
   const credito = s(i.condicion) === 'credito', pagos = credito ? [] : pagosDe(i.pagos);
   if (!credito && !pagos.length) throw err('Indica cómo paga el cliente.');
   // Antes de emitir: si la caja es obligatoria y no hay turno, no se deja una factura emitida sin cobrar
-  if (!credito && !(await sesionAbierta(q.uid)) && (await cfgBool('caja_obligatoria', false))) throw err('Abre tu turno de caja antes de cobrar.', 409, 'sin_caja');
+  if (!credito && !(await sesionAbierta(q.uid)) && (await cfgBool('caja_obligatoria', true))) throw err('Abre tu turno de caja antes de cobrar.', 409, 'sin_caja');
   // pos-3 / plan de flujos P4: cada venta lleva su UUID; si ya llegó (doble toque, reintento por red), se devuelve la misma
   // H14: el UUID es obligatorio (sin él un doble envío crearía dos facturas)
   if (!UUID.test(s(i.uuid))) throw err('La venta no trae su identificador: recarga el punto de venta.');

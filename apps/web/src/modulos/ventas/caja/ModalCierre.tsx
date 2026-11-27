@@ -7,21 +7,23 @@ import * as api from '../api';
  * Cerrar el turno: contar el efectivo billete por billete (o escribir el total) y compararlo en vivo con lo esperado
  * (fondo + efectivo cobrado). Si la diferencia pasa de la tolerada, pide explicar qué pasó en las notas.
  */
-type Mia = NonNullable<EstadoCaja['mia']>;
-export function ModalCierre({ c, ajustes, onCerrar }: { c: Mia; ajustes: EstadoCaja['ajustes']; onCerrar: (ok: boolean) => void }) {
+/** ag-2: el turno propio (con lo esperado a la vista) o el de otra persona / en revisión (`ajeno`: el supervisor cuenta sin ver lo esperado). */
+type Turno = { id?: number; numero: string; fondo: number; esperado?: number; vivo?: { efectivo: number } };
+export function ModalCierre({ c, ajustes, onCerrar, ajeno = false }: { c: Turno; ajustes: EstadoCaja['ajustes']; onCerrar: (ok: boolean) => void; ajeno?: boolean }) {
   const [conteo, setConteo] = useState<Record<string, string>>({}), [total, setTotal] = useState(''), [notas, setNotas] = useState(''), [oc, setOc] = useState(false);
   const contado = useMemo(() => ajustes.conteo ? DENOMINACIONES.reduce((a, d) => a + d * (Number(conteo[d]) || 0), 0) : Number(total) || 0, [conteo, total, ajustes.conteo]);
-  const dif = Math.round((contado - c.esperado) * 100) / 100, fuera = Math.abs(dif) > ajustes.tolerada, falta = fuera && notas.trim().length < 5;
+  const ciego = ajeno || c.esperado == null, dif = ciego ? 0 : Math.round((contado - c.esperado!) * 100) / 100, fuera = Math.abs(dif) > ajustes.tolerada, falta = fuera && notas.trim().length < 5;
   const enviar = async () => {
     if (falta) return;
     setOc(true);
     try {
-      const r = await api.cerrarCaja(ajustes.conteo ? { conteo: Object.fromEntries(DENOMINACIONES.map((d) => [String(d), Number(conteo[d]) || 0])), notas } : { contado, notas });
+      const id = ajeno ? c.id : undefined;
+      const r = await api.cerrarCaja(ajustes.conteo ? { id, conteo: Object.fromEntries(DENOMINACIONES.map((d) => [String(d), Number(conteo[d]) || 0])), notas } : { id, contado, notas });
       toast('ok', r.mensaje); onCerrar(true);
     } catch (e) { toast('error', (e as Error).message); } finally { setOc(false); }
   };
   return (
-    <Modal abierto onCerrar={() => onCerrar(false)} titulo={`Cerrar caja ${c.numero}`} subtitulo="Cuenta el efectivo que hay en la caja" icono="lock" tamano="lg"
+    <Modal abierto onCerrar={() => onCerrar(false)} titulo={`${ajeno ? 'Contar y cerrar' : 'Cerrar caja'} ${c.numero}`} subtitulo="Cuenta el efectivo que hay en la caja" icono="lock" tamano="lg"
       onSubmit={(e) => { e.preventDefault(); void enviar(); }}
       pie={<><Boton variante="ghost" onClick={() => onCerrar(false)}>Cancelar</Boton><Boton variante="primary" icono="lock" ocupado={oc} disabled={oc || falta} onClick={() => void enviar()}>Cerrar el turno</Boton></>}>
       <div className="cj-cierre">
@@ -32,11 +34,12 @@ export function ModalCierre({ c, ajustes, onCerrar }: { c: Mia; ajustes: EstadoC
           : <label className="ck-field"><span className="ck-lbl">Efectivo contado</span><input className="ck-input" type="number" min={0} step="0.01" autoFocus value={total} onChange={(e) => setTotal(e.target.value)} /></label>}
         <dl className="cj-cuadre">
           <dt>Fondo inicial</dt><dd>{api.dinero(c.fondo)}</dd>
-          <dt>Efectivo cobrado</dt><dd>{api.dinero(c.vivo.efectivo)}</dd>
-          <dt><b>Esperado en caja</b></dt><dd><b>{api.dinero(c.esperado)}</b></dd>
+          {!ciego && <><dt>Efectivo cobrado</dt><dd>{api.dinero(c.vivo?.efectivo ?? 0)}</dd>
+          <dt><b>Esperado en caja</b></dt><dd><b>{api.dinero(c.esperado!)}</b></dd></>}
           <dt><b>Contado</b></dt><dd><b>{api.dinero(contado)}</b></dd>
-          <dt>Diferencia</dt><dd className={dif === 0 ? 'cj-ok' : fuera ? 'vt-mal' : 'cj-ojo'}>{dif === 0 ? 'Cuadra exacto' : `${dif > 0 ? 'Sobran' : 'Faltan'} ${api.dinero(Math.abs(dif))}`}</dd>
+          {!ciego && <><dt>Diferencia</dt><dd className={dif === 0 ? 'cj-ok' : fuera ? 'vt-mal' : 'cj-ojo'}>{dif === 0 ? 'Cuadra exacto' : `${dif > 0 ? 'Sobran' : 'Faltan'} ${api.dinero(Math.abs(dif))}`}</dd></>}
         </dl>
+        {ciego && <p className="ck-hint">Conteo sin ver lo esperado: la diferencia sale al cerrar. Si pasa de lo tolerado ({api.dinero(ajustes.tolerada)}), explica en las notas y queda por aprobar.</p>}
         <label className="ck-field cj-notas"><span className="ck-lbl">Notas del cierre{fuera ? ' (obligatorias: la diferencia pasa de lo tolerado)' : ''}</span>
           <textarea className="ck-textarea" rows={2} maxLength={500} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Observaciones del turno" /></label>
       </div>

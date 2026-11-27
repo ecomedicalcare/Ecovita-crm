@@ -45,7 +45,7 @@ export async function cobrarVenta(q: Quien, i: Record<string, unknown>, p: Petic
     // flu-1 / H9a: lo vendido sin conexión entra al turno del cajero que cubría la hora de la venta, no al abierto al subir
     const cubre = opc.sinConexion && opc.fecha ? await turnoQueCubre(t, q.uid, opc.fecha) : null;
     const caja = cubre ? cubre.id : opc.sinConexion && opc.fecha ? null : await sesionAbierta(q.uid, t);
-    if (!caja && !opc.sinConexion && (await cfgBool('caja_obligatoria', false))) throw err('Abre tu turno de caja antes de cobrar (Ventas › Caja).', 409, 'sin_caja');
+    if (!caja && !opc.sinConexion && (await cfgBool('caja_obligatoria', true))) throw err('Abre tu turno de caja antes de cobrar (Ventas › Caja).', 409, 'sin_caja');
     const numero = await siguienteNumero(t, 'recibo');
     const cid = (await uno<{ id: number }>(`INSERT INTO ventas.cobros (documento_id, numero, monto, metodo, referencia, caja_sesion_id, creado_por, fecha) VALUES (:id, :n, :m, :met, :ref, :caja, :u, coalesce(:fe::timestamptz, now()))
       RETURNING id::int AS id`, { id, n: numero, m: monto, met: metodo, ref: s(i.referencia).trim().slice(0, 80) || null, caja, u: q.uid, fe: opc.fecha ?? null }, t))!.id;

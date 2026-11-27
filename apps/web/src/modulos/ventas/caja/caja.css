@@ -15,3 +15,6 @@
 .cj-notas { grid-column: 1 / -1; }
 @media (max-width: 900px) { .cj-pulso { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cj-abrir__f { grid-template-columns: minmax(0, 1fr); } .cj-cierre { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 400px) { .cj-pulso, .cj-billetes { grid-template-columns: minmax(0, 1fr); } }
+/* ag-2: las etiquetas de estado no se estiran y las notas del cierre no se cortan (regla «nada cortado») */
+.cj-filas .ck-fila__t .ck-tag { align-self: flex-start; max-width: 100%; }
+.cj-filas .ck-fila__t small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }

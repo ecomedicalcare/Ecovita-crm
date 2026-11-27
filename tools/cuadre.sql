@@ -130,3 +130,24 @@ SELECT k.cita_id, k.documentos FROM inventario.consumos_cita k JOIN agenda.citas
 SELECT d.id, d.numero, d.estado FROM ventas.documentos d WHERE d.origen='pos' AND d.tipo='factura' AND d.cita_id IS NULL AND d.estado NOT IN ('borrador','anulada') AND d.deleted_at IS NULL AND EXISTS (SELECT 1 FROM ventas.lineas l LEFT JOIN finanzas.items i ON i.id=l.item_id WHERE l.documento_id=d.id AND coalesce(i.requiere_cita,false)) AND NOT EXISTS (SELECT 1 FROM ventas.documentos n WHERE n.documento_origen_id=d.id AND n.tipo='nota_credito' AND n.cita_id IS NOT NULL);
 \echo C63 una factura con mas de una cita (citas_venta_uq lo impide)
 SELECT venta_id, count(*) FROM agenda.citas WHERE venta_id IS NOT NULL AND deleted_at IS NULL GROUP BY 1 HAVING count(*)>1;
+-- ag-2 (cierre de caja, docs/auditoria/agenda-2-cierre.md)
+\echo C64 (informativa) total del dia con una sola fuente: Ventas por turnos + Agenda sin factura (fuera_de_turno debe ir a 0 con la caja obligatoria)
+WITH mov AS (
+  SELECT (c.fecha AT TIME ZONE 'America/Santo_Domingo')::date d, c.monto, c.caja_sesion_id s FROM ventas.cobros c
+   WHERE c.anulado_en IS NULL OR (c.anulado_caja_sesion_id IS NOT NULL AND c.anulado_caja_sesion_id IS DISTINCT FROM c.caja_sesion_id)
+  UNION ALL SELECT (c.anulado_en AT TIME ZONE 'America/Santo_Domingo')::date, -c.monto, c.anulado_caja_sesion_id FROM ventas.cobros c
+   WHERE c.anulado_caja_sesion_id IS NOT NULL AND c.anulado_caja_sesion_id IS DISTINCT FROM c.caja_sesion_id
+  UNION ALL SELECT (ci.pagado_at AT TIME ZONE 'America/Santo_Domingo')::date, coalesce(ci.monto_pagado, ci.costo_final, 0), NULL FROM agenda.citas ci
+   WHERE ci.deleted_at IS NULL AND ci.estado <> 'cancelada' AND ci.pagado_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ventas.documentos vd
+     JOIN ventas.cobros vc ON vc.documento_id = vd.id AND vc.anulado_en IS NULL WHERE vd.cita_id = ci.id AND vd.tipo = 'factura' AND vd.estado <> 'anulada' AND vd.deleted_at IS NULL))
+SELECT d, sum(monto) total, coalesce(sum(monto) FILTER (WHERE s IS NOT NULL), 0) en_turnos, coalesce(sum(monto) FILTER (WHERE s IS NULL), 0) fuera_de_turno FROM mov GROUP BY d ORDER BY d DESC LIMIT 7;
+\echo C65 turno abierto desde un dia anterior (H6: un supervisor lo cierra)
+SELECT id, numero, usuario_id, abierta_en FROM ventas.caja_sesiones WHERE estado = 'abierta' AND (abierta_en AT TIME ZONE 'America/Santo_Domingo')::date < (now() AT TIME ZONE 'America/Santo_Domingo')::date;
+\echo C66 turno en revision o reabierto que recibio cobros despues de reabrirse (H5: en revision no se cobra)
+SELECT s.numero, s.estado, c.numero, c.fecha, s.reabierta_en FROM ventas.caja_sesiones s JOIN ventas.cobros c ON c.caja_sesion_id = s.id WHERE s.reabierta_en IS NOT NULL AND c.fecha > s.reabierta_en AND s.estado <> 'abierta';
+\echo C67 cobro en moneda extranjera dentro de un turno (H7: el efectivo esperado no la convierte)
+SELECT c.numero, d.moneda, c.monto, s.numero FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id JOIN ventas.caja_sesiones s ON s.id = c.caja_sesion_id WHERE d.moneda <> 'DOP';
+\echo C68 turno cerrado fuera de lo tolerado sin aprobacion de un supervisor (§4.8)
+SELECT numero, diferencia, notas_cierre FROM ventas.caja_sesiones WHERE estado = 'cerrada' AND aprobada_por IS NULL AND cerrada_en > '2026-11-27' AND abs(diferencia) > coalesce((SELECT valor::numeric FROM sistema.configuracion WHERE clave = 'caja_diferencia_tolerada'), 100);
+\echo C69 turno aprobado por su propio cajero (salvo superadmin)
+SELECT s.numero, u.usuario FROM ventas.caja_sesiones s JOIN seguridad.usuarios u ON u.id = s.aprobada_por WHERE s.aprobada_por = s.usuario_id AND u.rol <> 'superadmin';
