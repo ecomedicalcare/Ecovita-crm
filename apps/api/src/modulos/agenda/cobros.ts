@@ -1,3 +1,4 @@
+import { dudaAntesDeCobrar, fichaAlCobrar } from './fichaCobro';
 import { textoInv } from '../inventario/consumo';
 import { sincronizarReclamo } from '../seguros/reclamos';
 import { realizarCita } from './realizar';
@@ -71,7 +72,11 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   if (turno?.caja && v.tipo === 'caja' && metodoDe(v.nombre) === 'efectivo') { v.caja = turno.caja; v.cuenta = turno.caja; }
   const completar = i.completar === true, facturar = i.facturar === true;
   if (facturar) await puedeFacturarCita(q); // fin-4c2: antes de cobrar, que la factura se pueda emitir
+  // ag-1b: la cita sin ficha la crea al cobrar; antes se pregunta por un posible duplicado
+  const duda = await dudaAntesDeCobrar(q, id, i);
+  if (duda) return { ok: false as const, duplicado: duda, msg: 'Este paciente parece ya estar registrado.' };
   const antes = completar ? String((await uno<{ e: string }>('SELECT estado AS e FROM agenda.citas WHERE id = :id', { id }))?.e ?? '') : '';
+  let ficha = null as Awaited<ReturnType<typeof fichaAlCobrar>>;
   const hecho = await tx(async (c) => {
     const r = await ej(`UPDATE agenda.citas SET metodo_pago_id = :m, cuenta_destino_tipo = :t, caja_destino_id = :cj, banco_destino_id = :bk,
           pagado_at = now(), pagado_por = :u, monto_pagado = costo_final, fecha_actualizacion = now()${completar ? `, estado = 'completada'` : ''}
@@ -84,6 +89,7 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
     if (r) await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, 'cobrar', :e, :t, now())`,
       { c: id, u: q.uid, e: completar ? 'completada' : null, t: `Cobro · ${v.nombre}` }, c);
     if (r) await registrarPagoCita(c, id, q.uid, v); // ag-2b / H1: el cobro entra al turno de quien cobra
+    if (r) ficha = await fichaAlCobrar(c, q, id, i); // ag-1b (Carlos): la ficha nace al cobrar
     if (r && completar) await sincronizarReclamo(c, id, q.uid); // fin-9a
     return r;
   });
@@ -107,7 +113,8 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   let factura: Awaited<ReturnType<typeof facturarCita>> | null = null, facturaError = '';
   if (facturar) try { factura = await facturarCita(q, id, v.nombre, p); } catch (e) { facturaError = (e as Error).message || 'No se pudo emitir la factura.'; }
   if (facturar) await marcarFactura(id, facturaError || null); // flu-1 / H4: queda «Por revisar» en la Agenda si falló
-  return { ok: true as const, msg: `Cobro registrado: ${rd(monto)} · ${v.nombre}${completar ? ' · cita completada' : ''}${factura ? ` · factura ${factura.numero} (NCF ${factura.ncf})` : ''}.${textoInv(inv)}`,
+  const fx = ficha ? (ficha.creada ? ` · ficha ${ficha.codigo} creada` : ' · vinculada a su ficha') : '';
+  return { ok: true as const, paciente_id: ficha?.pid ?? null, msg: `Cobro registrado: ${rd(monto)} · ${v.nombre}${completar ? ' · cita completada' : ''}${fx}${factura ? ` · factura ${factura.numero} (NCF ${factura.ncf})` : ''}.${textoInv(inv)}`,
     monto, asiento: res, inventario: inv, factura, factura_error: facturaError };
 }
 

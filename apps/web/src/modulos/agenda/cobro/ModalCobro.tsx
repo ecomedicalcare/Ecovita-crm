@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_METODOS, enviar, metodosPago, recibo, type RespCobro } from '../api';
 import { imprimirRecibo } from '../imprimir';
+import { preguntarDuplicado } from './duplicado';
 import { dinero } from '../util';
 import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
@@ -58,9 +59,13 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
     setOcupado(true);
     try {
       const datosPago = { id: c.id, metodo_pago_id: metodo, cuenta_destino_tipo: t, cuenta_destino_id: Number(id) };
-      const r = corregir
-        ? await enviar<RespCobro>('corregir_cobro', { ...datosPago, fecha, hora, motivo: motivo.trim() })
-        : await enviar<RespCobro>('cobrar', { ...datosPago, completar: !!pedido?.completar, facturar: conFactura && facturar });
+      const cobro = (extra = {}) => enviar<RespCobro>('cobrar', { ...datosPago, completar: !!pedido?.completar, facturar: conFactura && facturar, ...extra });
+      let r = corregir ? await enviar<RespCobro>('corregir_cobro', { ...datosPago, fecha, hora, motivo: motivo.trim() }) : await cobro();
+      if (!r.ok && r.duplicado) { // ag-1b: la ficha nace al cobrar; antes, ¿ya está registrado?
+        const x = await preguntarDuplicado(r.duplicado);
+        if (!x) return;
+        r = await cobro(x);
+      }
       onCerrar();
       const f = r.factura;
       toast('ok', r.msg, corregir ? {} : f ? { accion: { txt: 'Ver factura', fn: () => ir(`/ventas/${f.id}`) }, ms: 10_000 } : { accion: { txt: 'Imprimir recibo', fn: () => void verRecibo(c.id) }, ms: 10_000 });

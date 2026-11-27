@@ -110,7 +110,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
       nombre, paciente_nombre: nom, paciente_apellido: ape, email: nul(email), telefono, fecha: inicio, notas: nul(t(i.notas, 1000)), estudio: est.resumen,
       item_id: est.filas[0]!.item_id, costo_original: est.subtotal, descuento_tipo: dTipo, descuento_valor: dValor, descuento_motivo: nul(t(i.descuento_motivo, 150)),
       costo_final: final, cedula_pasaporte: nul(doc.valor), medico_id: medico, direccion: nul(t(i.direccion, 255)), paciente_id: pid,
-      fecha_nacimiento: nul(fn), sexo: ['M', 'F'].includes(String(i.sexo)) ? String(i.sexo) : null, nacionalidad: nul(t(i.nacionalidad, 60)),
+      fecha_nacimiento: nul(fn), sexo: ['M', 'F', 'Otro'].includes(String(i.sexo)) ? String(i.sexo) : null, nacionalidad: nul(t(i.nacionalidad, 60)),
       duracion_manual: manual, urgente: !!i.urgente,
       ars_id: ars, ars_afiliado: ars ? nul(t(i.ars_afiliado, 40)) : null, ars_autorizacion: ars ? nul(t(i.ars_autorizacion, 40)) : null, cobertura,
     };

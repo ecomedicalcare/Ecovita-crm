@@ -65,7 +65,8 @@ export interface MetodosPago {
 export const CLAVE_METODOS = `${B}metodos_pago`;
 export const metodosPago = () => api<MetodosPago>(CLAVE_METODOS);
 export interface Posteo { generado: boolean; asiento_id: number | null; periodo_ajustado: boolean; motivo: string | null; numero: string | null }
-export type RespCobro = { ok: true; msg: string; asiento?: Posteo | null; factura?: { id: number; numero: string; ncf: string } | null; factura_error?: string };
+/** ag-1b: `ok: false` con `duplicado` = antes de cobrar (y crear su ficha) hay que preguntar si ya está registrado. */
+export type RespCobro = { ok: boolean; duplicado?: import('@ecovita/shared').ResultadoDup; paciente_id?: number | null; msg: string; asiento?: Posteo | null; factura?: { id: number; numero: string; ncf: string } | null; factura_error?: string };
 export interface Papel { ancho: 58 | 80; conLogo: boolean; logo: string | null; clinica: string; rnc: string; direccion: string; telefono: string; especialidad: string }
 export interface Recibo {
   papel: Papel; numero: string; pago: string; cita: string; paciente: string; documento: string | null; lineas: { estudio: string; costo: number }[];

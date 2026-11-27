@@ -26,3 +26,13 @@
 .ag-seguro li > span { display: grid; min-width: 0; overflow-wrap: anywhere; } .ag-seguro li > span small { color: var(--ck-muted); font-size: .78rem; }
 .ag-seguro__v { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--ck-muted); } .ag-seguro__v .ck-input { width: 8rem; max-width: 100%; }
 .ag-seguro__tot { margin: .5rem 0 0; } .ag-seguro__tot b { color: var(--ck-txt, inherit); font-variant-numeric: tabular-nums; }
+/* ag-1b · aviso de duplicados y documento en el modal de la cita */
+.ag-dup { display: grid; gap: .5rem; margin-top: .7rem; padding: .7rem .85rem; border-radius: .9rem; background: color-mix(in srgb, #d97706 9%, transparent); border: 1px solid color-mix(in srgb, #d97706 28%, transparent); }
+.ag-dup__t { display: flex; align-items: center; gap: .4rem; font-size: .84rem; } .ag-dup__t .crm-ico { color: #d97706; flex: none; }
+.ag-dup__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.ag-dup__quien { display: grid; min-width: 0; flex: 1 1 12rem; } .ag-dup__quien small { color: var(--ck-muted); font-size: .74rem; overflow-wrap: anywhere; }
+.ag-dup__acc { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ag-doc { display: inline-flex; align-items: center; gap: .25rem; margin-top: .3rem; font-size: .72rem; font-weight: 600; }
+.ag-doc .crm-ico { width: 13px; height: 13px; } .ag-doc--ok { color: #059669; } .ag-doc--mal { color: #dc2626; } .ag-doc--info { color: var(--ck-muted); }
+.ag-edad { font-weight: 500; color: var(--ck-muted); font-size: .74rem; }
+.ag-form__lector { margin-left: auto; }

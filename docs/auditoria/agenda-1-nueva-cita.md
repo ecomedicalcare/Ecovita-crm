@@ -93,3 +93,24 @@ Modelo de datos propuesto por `auditor-flujos` (a revisar en cada ronda): `finan
   - mover a un hueco ocupado o a un feriado: rechazado;
   - horarios libres del médico sin el hueco de 12:00 a 14:00.
 - Cuadre: C72 (informativa: citas que se pisan) y C73 (doble envío, debe dar 0).
+
+## ag-1b · hecha (27-nov, sin migración)
+**Decisión de Carlos (27-nov):** la ficha del paciente se crea **solo al cobrar** la cita, no al agendar.
+- **Al agendar:**
+  - aviso de duplicados en vivo (paridad con el PHP): «Usar este paciente» vincula su ficha; «No es la misma persona» lo
+    descarta (el mismo documento no se puede descartar). Con el mismo documento, el servidor la vincula solo (como antes);
+  - «Leer cédula»: el lector de Pacientes (se descarga solo al abrirlo);
+  - chip del documento: «Cédula válida», «El dígito verificador no coincide» o «Pasaporte»; al salir se pone con guiones y
+    se sugiere la nacionalidad «Dominicana» (lista de nacionalidades al escribir);
+  - sexo «Otro» y la edad junto a «Nacimiento».
+- **Al cobrar en la Agenda** (`agenda/fichaCobro.ts`), si la cita no tiene ficha:
+  - con un posible duplicado por nombre, se pregunta: «Sí, usar este paciente» / «No, es otra persona» / «Volver»;
+  - si no, se crea la ficha (PAC-AAAA-NNNNN, mismo alta que Pacientes: `insertarFicha`, con candado y revisión del
+    documento) dentro de la transacción del cobro, con su seguro de la cita (fin-9a);
+  - sin el permiso «Crear pacientes», se cobra y queda sin ficha (como hoy).
+- **Probado por la API** con datos ficticios:
+  - cobrar una cita sin ficha la crea (sexo «Otro», con su seguro);
+  - otra cita con el mismo nombre: el cobro pregunta; con «usar este paciente» se vincula sin crear otra;
+  - «No es la misma persona»: se crea su ficha;
+  - cita nueva con la cédula de una ficha: se vincula sola al agendar.
+- **Queda (A7, POS):** una cita sin cobrar y sin ficha sigue sin aparecer en el POS por paciente.

@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import type { OpcionesAgenda } from '@ecovita/shared';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { NACIONALIDADES, type OpcionesAgenda } from '@ecovita/shared';
 import { Alternar, Autocompletar, Boton, BotonIcono, Icono } from '@/kit';
 import { useScrollSutil } from '@/kit/useScrollSutil';
 import { disponibilidad, pacientes, primerHueco, type PacienteCita, type Slot } from '../api';
 import { diaCorto, dinero, h12 } from '../util';
+import { AvisoDup } from './AvisoDup';
+// ag-1b: el lector de Pacientes (cámara + OCR) solo se descarga al abrirlo
+const ModalLector = lazy(() => import('../../pacientes/lector/ModalLector').then((m) => ({ default: m.ModalLector })));
 import { lineaVacia, neto, subtotal, total, type FormCita, type Poner } from './estado';
 import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
@@ -17,12 +20,44 @@ const pintarPac = (p: PacienteCita) => (<>
   <div className="ck-ac__t"><b>{p.nombre} {p.apellido}</b><small>{[p.codigo, p.documento, p.telefono].filter(Boolean).join(' · ')}{p.total_citas ? ` · ${p.total_citas} cita${p.total_citas === 1 ? '' : 's'}` : ''}</small></div>
 </>);
 
+/** ag-1b: cédula con su dígito verificador (como agCedulaValida del PHP) o pasaporte; y la edad por la fecha de nacimiento. */
+function cedulaValida(d: string) {
+  let suma = 0;
+  for (let k = 0; k < 10; k++) { const m = Number(d[k]) * (k % 2 === 0 ? 1 : 2); suma += m > 9 ? m - 9 : m; }
+  return (10 - (suma % 10)) % 10 === Number(d[10]);
+}
+function ChipDoc({ v }: { v: string }) {
+  const d = v.replace(/[\s.-]/g, '');
+  if (!d) return null;
+  if (/^\d{11}$/.test(d)) return cedulaValida(d) ? <small className="ag-doc ag-doc--ok"><Icono n="circle-check" />Cédula válida</small>
+    : <small className="ag-doc ag-doc--mal"><Icono n="triangle-alert" />El dígito verificador no coincide: revisa la cédula</small>;
+  return /^[A-Za-z0-9]{5,20}$/.test(d) ? <small className="ag-doc ag-doc--info"><Icono n="book-user" />Pasaporte</small> : null;
+}
+const edad = (fn: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fn)) return '';
+  const n = new Date(`${fn}T00:00:00`), h = new Date();
+  let y = h.getFullYear() - n.getFullYear();
+  if (h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate())) y--;
+  return y >= 0 && y < 130 ? `${y} año${y === 1 ? '' : 's'}` : '';
+};
+
 export function Paciente({ f, poner, elegir }: { f: FormCita; poner: Poner; elegir: (p: PacienteCita | null) => void }) {
+  // Cédula válida y sin nacionalidad: se sugiere «Dominicana» (se puede cambiar)
+  const [lector, setLector] = useState(false);
+  const leido = (l: import('@ecovita/shared').LecturaDoc) => {
+    const d = l.datos;
+    (['nombre', 'apellido', 'nacionalidad', 'direccion'] as const).forEach((k) => d[k] && poner(k, d[k]!));
+    if (d.cedula || d.pasaporte) poner('cedula_pasaporte', (d.cedula || d.pasaporte)!);
+    if (d.fechaNacimiento) poner('fecha_nacimiento', d.fechaNacimiento);
+    if (d.sexo) poner('sexo', d.sexo);
+  };
+  const alSalirDoc = () => { const d = f.cedula_pasaporte.replace(/[\s.-]/g, ''); if (/^\d{11}$/.test(d)) { poner('cedula_pasaporte', `${d.slice(0, 3)}-${d.slice(3, 10)}-${d.slice(10)}`); if (!f.nacionalidad) poner('nacionalidad', 'Dominicana'); } };
   const c = (k: 'nombre' | 'apellido' | 'telefono' | 'email' | 'cedula_pasaporte' | 'direccion' | 'nacionalidad' | 'fecha_nacimiento', extra: React.InputHTMLAttributes<HTMLInputElement> = {}) =>
     <input className="ck-input" id={`agC-${k}`} value={f[k]} onChange={(e) => poner(k, e.target.value)} {...extra} />;
   return (
     <section className="ag-form__sec">
-      <h3><Icono n="user-round" /> Paciente</h3>
+      <h3><Icono n="user-round" /> Paciente
+        {!f.paciente_id && <Boton tamano="sm" icono="scan-text" className="ag-form__lector" onClick={() => setLector(true)}>Leer cédula</Boton>}</h3>
       {f.paciente_id ? (
         <div className="ck-selected">
           <div className="ck-selected__t"><b>{f.nombre} {f.apellido}</b><small>{[f.cedula_pasaporte, f.telefono].filter(Boolean).join(' · ') || 'Ficha de paciente vinculada'}</small></div>
@@ -32,23 +67,26 @@ export function Paciente({ f, poner, elegir }: { f: FormCita; poner: Poner; eleg
         <div className="ck-search hc-acwrap">
           <Icono n="search" />
           <Autocompletar<PacienteCita> type="search" placeholder="Buscar paciente por nombre, cédula, código o teléfono…" aria-label="Buscar paciente" buscar={pacientes} pintar={pintarPac}
-            elegir={elegir} vacio={() => 'No está registrado: escribe sus datos abajo (la cita queda sin ficha hasta vincularla).'} />
+            elegir={elegir} vacio={() => 'No está registrado: escribe sus datos abajo (su ficha se crea al cobrar la cita).'} />
         </div>
       )}
       <div className="ck-grid ck-grid--3 ag-form__grid">
         <label className="ck-field"><span className="ck-label">Nombre <span className="req">*</span></span>{c('nombre', { maxLength: 100, readOnly: !!f.paciente_id, autoComplete: 'off' })}</label>
         <label className="ck-field"><span className="ck-label">Apellido <span className="req">*</span></span>{c('apellido', { maxLength: 150, readOnly: !!f.paciente_id, autoComplete: 'off' })}</label>
         <label className="ck-field"><span className="ck-label">Teléfono <span className="req">*</span></span>{c('telefono', { maxLength: 20, inputMode: 'tel', placeholder: '809-000-0000' })}</label>
-        <label className="ck-field"><span className="ck-label">Cédula o pasaporte</span>{c('cedula_pasaporte', { maxLength: 20 })}</label>
+        <label className="ck-field"><span className="ck-label">Cédula o pasaporte</span>{c('cedula_pasaporte', { maxLength: 20, onBlur: alSalirDoc })}<ChipDoc v={f.cedula_pasaporte} /></label>
         <label className="ck-field"><span className="ck-label">Correo</span>{c('email', { maxLength: 160, type: 'email', placeholder: 'Opcional' })}</label>
-        <label className="ck-field"><span className="ck-label">Nacimiento</span>{c('fecha_nacimiento', { type: 'date' })}</label>
+        <label className="ck-field"><span className="ck-label">Nacimiento {edad(f.fecha_nacimiento) && <span className="ag-edad">· {edad(f.fecha_nacimiento)}</span>}</span>{c('fecha_nacimiento', { type: 'date' })}</label>
       </div>
+      <AvisoDup f={f} elegir={elegir} />
+      {lector && <Suspense fallback={null}><ModalLector abierto tipoInicial="cedula" onCerrar={() => setLector(false)} onLeido={leido} /></Suspense>}
       <details className="ag-form__mas">
         <summary>Más datos del paciente</summary>
         <div className="ck-grid ck-grid--3 ag-form__grid">
           <label className="ck-field"><span className="ck-label">Sexo</span>
-            <select className="ck-select" value={f.sexo} onChange={(e) => poner('sexo', e.target.value)}><option value="">Sin indicar</option><option value="F">Femenino</option><option value="M">Masculino</option></select></label>
-          <label className="ck-field"><span className="ck-label">Nacionalidad</span>{c('nacionalidad', { maxLength: 60 })}</label>
+            <select className="ck-select" value={f.sexo} onChange={(e) => poner('sexo', e.target.value)}><option value="">Sin indicar</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="Otro">Otro</option></select></label>
+          <label className="ck-field"><span className="ck-label">Nacionalidad</span>{c('nacionalidad', { maxLength: 60, list: 'agC-nacs' })}
+            <datalist id="agC-nacs">{NACIONALIDADES.map((n) => <option key={n} value={n} />)}</datalist></label>
           <label className="ck-field"><span className="ck-label">Dirección</span>{c('direccion', { maxLength: 255 })}</label>
         </div>
       </details>
