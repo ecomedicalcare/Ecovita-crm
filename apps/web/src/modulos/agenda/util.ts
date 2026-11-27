@@ -79,7 +79,7 @@ export function solapes(citas: CitaAgenda[], minDur = 15): Map<number, { col: nu
 }
 export const porDia = (citas: CitaAgenda[]) => {
   const m = new Map<string, CitaAgenda[]>();
-  for (const c of citas) { const k = c.fecha.slice(0, 10); m.set(k, [...(m.get(k) ?? []), c]); }
+  for (const c of citas) { const k = c.fecha.slice(0, 10), l = m.get(k); if (l) l.push(c); else m.set(k, [c]); } // ag-6: sin copiar la lista en cada cita
   return m;
 };
 
