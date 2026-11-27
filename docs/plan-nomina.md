@@ -178,6 +178,49 @@ contada por movimiento y repartida por línea o estudio.
 - lo anulado se descuenta;
 - retenido = IR-17.
 
+## 4b · Recursos Humanos: comparación con Kontab y Gestión Negocio (Claro) — Carlos, 27-nov
+Carlos mandó los menús de Nómina de **Kontab** y de Recursos Humanos de **Gestión Negocio (Claro)**. Son referencia de
+funciones, nunca de diseño. **Todo lo de ellos está en el plan** y cada punto tiene su fase:
+
+| Función (Kontab / Claro) | Dónde va en Ecognia |
+|---|---|
+| Empleados · Empleado · Tipo de empleado · Departamento | nom-1 (ficha, tipos: fijo, temporal, por obra, médico asalariado u honorarios) |
+| Cambio de salario · Nivel salarial | nom-1: historial con vigencia y **escalas salariales** por cargo (nivel, mínimo y máximo) |
+| Dependiente · Parentesco | nom-1: dependientes con parentesco; los **adicionales del SFS** se descuentan al empleado (nom-3) |
+| Nivel académico | nom-1: formación, títulos y **exequátur**, colegiatura y certificaciones (ver más abajo) |
+| Beneficios · Bono · Bono de ley · Comisión | nom-2 (conceptos: beneficios fijos, bonos, comisiones) y nom-7 (bonificación de ley) |
+| Deducciones · Deducciones periódicas · Préstamo | nom-2 (descuentos únicos o periódicos; préstamos y avances con cuotas) |
+| Tanda | nom-2, **opcional**: ahorro en tanda entre empleados, como un descuento periódico y un pago por turno; solo si Carlos lo quiere |
+| Cálculo de nómina · Proceso nómina · Configuración nómina | nom-3 y nom-0 |
+| Gestión de envíos · Registro de pagos | nom-4 (volantes por correo o WhatsApp, en lote; archivo del banco y registro de cada pago) |
+| Autodeterminación · Reporte novedades TSS | nom-5 (archivo para el SUIR+ y novedades: ingreso, salida, cambio de salario, licencias) |
+| **Reporte DGT** | nom-5: **DGT-3** (planilla de personal fijo, cada año antes del 15 de enero, por el SIRLA) y **DGT-4** (cambios en esa planilla), del Ministerio de Trabajo |
+| Asistencia diaria · Marcas del reloj · Relojes biométricos · PINes del reloj · Ponche | pon-1 a pon-4 |
+| Horas extra | pon-4 → novedades con aprobación → nom-3 |
+| Vacaciones · Ausencia · Licencia · **Permiso** | nom-6 (también los permisos de horas o días, con o sin goce de sueldo) |
+| Días feriados · Calendario | pon-1 (los mismos feriados de la Agenda) y un calendario de RR. HH. (cumpleaños, aniversarios, vencimientos) |
+| Salario de Navidad | nom-7 (regalía pascual) |
+| Salida de empleado | nom-8 (liquidación y prestaciones) |
+| Solicitudes RR. HH. | **rrhh-1** (nuevo): autoservicio del empleado (carta de trabajo, constancia de salario, vacaciones, permisos, adelantos), con aprobación y la carta generada en PDF |
+| Reportes RR. HH. | nom-9 y el módulo Reportes (`plan-reportes.md`, grupo RR. HH.) |
+
+**Lo que un CRM médico necesita además** (ni Kontab ni Claro lo traen; va en **rrhh-1** y **rrhh-2**):
+- **Habilitación del personal de salud:** exequátur y número del Colegio Médico, colegiatura de enfermería y
+  certificaciones (BLS, ACLS, radioprotección), con **aviso antes de que venzan**. Un médico con el exequátur vencido no
+  se puede agendar sin advertencia.
+- **Salud del personal:** vacunas (hepatitis B, influenza…) y chequeos.
+- **Dosimetría** para el personal de rayos X: registro mensual de la dosis, con alerta si pasa del límite.
+- **Expediente del empleado:** contrato, cédula, títulos, certificados y amonestaciones, todo privado. Lleva contacto de
+  emergencia.
+- **Capacitaciones:** cursos con su fecha y su certificado.
+- *(Opcional, después)* evaluación del desempeño.
+
+**Fases nuevas del Bloque D:**
+| Fase | Qué se entrega |
+|---|---|
+| **rrhh-1** | Expediente y autoservicio: documentos, contactos de emergencia, solicitudes (cartas, constancias, permisos, adelantos) con aprobación, cartas en PDF, calendario de RR. HH. |
+| **rrhh-2** | Personal de salud: exequátur, colegiatura y certificaciones con vencimientos, vacunas, dosimetría, capacitaciones; avisos en el tablero y en la Agenda |
+
 ## 5 · Cómo encaja con lo que ya hay (sin duplicar)
 - **Usuarios y Médicos:** un empleado puede ser usuario, médico (`clinico.medicos`), las dos cosas o ninguna. Se
   enlaza; no se copian datos.
@@ -229,7 +272,7 @@ Salarios, préstamos y cuentas bancarias son datos sensibles: las cuentas van ci
 | **nom-2** | Conceptos y novedades; préstamos y avances con cuotas |
 | **nom-3** | Motor de cálculo: quincenal y mensual, TSS con topes, ISR proyectado, salario mínimo vigilado, vista previa con cada número explicado; flujo calculada → aprobada (por otra persona) |
 | **nom-4** | Volantes (PDF, correo, WhatsApp y portal) y pago (archivo del banco, cheque o efectivo), con asiento y Tesorería |
-| **nom-5** | Declaraciones: archivo y novedades de la TSS, IR-3 vía SUIR+, IR-13; avisos del calendario fiscal |
+| **nom-5** | Declaraciones: archivo y novedades de la TSS, IR-3 vía SUIR+, IR-13, **DGT-3 y DGT-4** del Ministerio de Trabajo (SIRLA); avisos del calendario fiscal |
 
 **Bloque B · Ponche:**
 | Fase | Qué se entrega |
@@ -255,7 +298,7 @@ Salarios, préstamos y cuentas bancarias son datos sensibles: las cuentas van ci
 | **nom-8** | Salidas: liquidación por renuncia, desahucio, despido o dimisión; carta y descargo; novedad de salida en la TSS |
 | **nom-9** | Reportes (costo por departamento, centro de costo y médico; provisiones), auditoría con `auditor-finanzas`, `auditor-seguridad`, `auditor-roles` y `auditor-responsive`; cuadre del bloque «N» |
 
-**Orden propuesto:** nom-0 → nom-1 → **hon-1 a hon-4** → nom-2 a nom-5 → pon-1 a pon-4 → nom-6 a nom-9. Los
+**Orden propuesto:** nom-0 → nom-1 → **hon-1 a hon-4** → nom-2 a nom-5 → pon-1 a pon-4 → nom-6 a nom-9 → rrhh-1 y rrhh-2. Los
 honorarios van antes porque la producción por médico ya existe y es lo que más dinero mueve en una clínica. Carlos
 decide el orden (§8).
 
@@ -300,7 +343,7 @@ Lo que mueve dinero se prueba con datos **ficticios** y el cuadre (`tools/cuadre
 - Pagos en dólares.
 - API directa con la TSS: no hay API pública; se genera el archivo para el SUIR+.
 - Reconocimiento facial propio (la foto es evidencia, no se compara sola).
-- Reclutamiento y evaluación del desempeño: sería otro módulo, «Recursos humanos».
+- Reclutamiento y selección (vacantes, candidatos): sería una fase aparte si Carlos la pide. La evaluación del desempeño queda como opcional en rrhh-2.
 
 ## Fuentes consultadas (27-nov-2026; se confirman en nom-0 con los documentos oficiales)
 - DGII, ISR: https://dgii.gov.do/cicloContribuyente/obligacionesTributarias/principalesImpuestos/Paginas/impuestoSobreRenta.aspx
@@ -313,3 +356,4 @@ Lo que mueve dinero se prueba con datos **ficticios** y el cuadre (`tools/cuadre
 - Liquidación de honorarios en software clínico: https://www.nubimed.com/blog/liquidacion-doctores-gestion-de-una-clinica/ · https://medinetapp.com/soluciones/honorarios-medicos · https://gestionclinicas.com/
 - Máquina de ponche (protocolo PUSH/ADMS de ZKTeco): https://cdn.tvc.mx/media/92189/General-Introduction-of-PUSH-SDK-Protocol.pdf · https://github.com/xeechaun/ZKTecoPushSDK
 - Ponche en línea con geolocalización (referencia de funciones): https://www.geovictoria.com/es-do/
+- Planilla de personal fijo DGT-3 (Ministerio de Trabajo): https://presidencia.gob.do/noticias/ministerio-de-trabajo-recuerda-empleadores-que-el-plazo-para-presentar-planilla-de · https://acento.com.do/economia/que-es-la-planilla-del-personal-fijo-dgt-3-que-exige-el-ministerio-de-trabajo-9605458.html

@@ -139,6 +139,8 @@ Credenciales de API por cliente: alcances (`invoices.sales:read/write`, `contact
 entorno Live/Test, IPs permitidas, vencimiento y registro de uso. La clave se muestra una sola vez y se guarda con hash.
 
 ## 8 · Reportes reestructurados
+> **Plan detallado por fases:** [`plan-reportes.md`](plan-reportes.md) (rep-1 … rep-7, propuesta del 27-nov-2026, con la comparación con Kontab).
+
 Una sola pantalla con grupos: **Comerciales** (ventas, compras, por cliente, por proveedor, productos y servicios, con
 KPIs, CSV e imprimir), **Inventario** (conciliación), **Contables** (mayor general, balance de comprobación, balance
 general, estado de resultados), **Fiscales** (enlace a Reportes DGII) y los **clínicos** del CRM actual.

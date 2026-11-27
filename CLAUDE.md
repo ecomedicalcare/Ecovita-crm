@@ -46,6 +46,8 @@
   Configuraciones › Finanzas nace con el módulo que la usa.
 - **Nómina, Ponche y Honorarios médicos:** el plan es `docs/plan-nomina.md` (nom, pon y hon; propuesta: se construye solo lo que Carlos apruebe;
   parámetros legales con vigencia, nunca en el código).
+- **Reportes (reestructurado):** `docs/plan-reportes.md` (rep-1 … rep-7: una pantalla con grupos; migra los reportes clínicos
+  del PHP y suma comerciales y conciliación de inventario; los contables se abren desde ahí, sin duplicarlos).
 - **Empresas / salud ocupacional:** el plan es `docs/plan-empresas.md` (propuesta; se construye solo lo que Carlos apruebe).
 - **taste-skill** (`.claude/skills/design-taste-frontend`, v2.5.1): en el CRM solo se usa su criterio de movimiento,
   microinteracciones y anti-«hecho por IA»; sus reglas de sitios de empresa son solo para páginas públicas. Manda el kit.
