@@ -1,0 +1,94 @@
+# Auditoría ag-2 · Cierre de caja (Agenda ↔ Ventas › Caja)
+
+> Ronda ag-2 de `docs/plan-auditoria-agenda.md` §4. La hizo el agente `auditor-finanzas` (solo lectura) el 27-nov-2026,
+> con datos ficticios.
+> **Decisión de Carlos:** manda el cierre de Ventas. El de la Agenda queda como reporte del día por médico y estudio, con
+> el mismo total.
+> - Consultas nuevas: **C63–C69** (las C51–C62 son de ag-4).
+> - En `ecodev` dan 0 o cuadran: 39,300 = CAJ-1 (35,350) + CAJ-2 (3,950), con la devolución H8 de 2,200. La base casi no
+>   las pone a prueba.
+
+## Estado actual
+- **Cierre de la Agenda** (`agenda/cierre.ts`, `cierreAuto.ts`, web `agenda/cierre/*`):
+  - Es solo un reporte: suma `citas.pagado_at` del período y excluye `SOLO_EN_VENTAS`. «Por cobrar» va aparte (H7).
+  - No ve las devoluciones H8, las notas de crédito ni los cierres H16. Una anulación borra `pagado_at` y la cita
+    desaparece del día en que se cobró.
+  - La zona horaria depende de un `SET` de la sesión.
+  - El cierre automático solo corre en el navegador. La impresión no queda en la bitácora.
+- **Ventas › Caja** (`ventas/caja.ts`, web `ventas/caja/*`):
+  - Turno por usuario, con fondo, conteo y diferencia (solo pide una nota si se pasa de la tolerancia).
+  - Reabrir guarda el cierre anterior (H16). `totalesDe` resta H8 e informa las devoluciones de las notas.
+  - El turno no tiene fecha. Un cobro puede entrar sin turno (caja no obligatoria) y la moneda no se convierte.
+  - No es ciego. El impreso es solo ticket, sin devoluciones ni reaperturas, y las firmas no llevan nombre.
+  - No sabe de gastos de caja chica ni de depósitos.
+- **Cobrar en la Agenda sin factura:** asienta en la caja chica o el banco, pero **no crea un cobro en ningún turno**.
+
+## Diferencias con el PHP
+- El PHP contaba las completadas sin cobro: ya está corregido (H7).
+- El filtro de médico del PHP era solo por la cita; hoy cuenta la cita entera para cada médico (H4).
+- El PHP guardaba la impresión en la bitácora; hoy no (H12).
+- El arqueo del PHP no sumaba el fondo: ya está corregido.
+- Ni el PHP ni hoy tienen firmas, cierre ciego ni aprobación.
+
+## Hallazgos
+| # | Sev. | Hallazgo | Arreglo | Visible | Estado |
+|---|---|---|---|---|---|
+| H1 | Alta | Lo cobrado en la Agenda sin factura no entra a ningún turno: el cajón tiene un sobrante falso (C65) | §4.1: `agenda.cita_pagos` con `caja_sesion_id`, sumado en `totalesDe` | sí | pendiente |
+| H2 | Alta | Tres totales distintos para el mismo día (Agenda, Ventas y `resumen.ts`) | §4.4: una sola fuente (C63) | sí | pendiente |
+| H3 | Media | Anular cambia días pasados del reporte de la Agenda; el día de la devolución no la muestra | Contar por movimiento | sí | pendiente |
+| H4 | Media | Con el filtro de médico, cada médico recibe la cita entera | Prorrateo por estudio o línea | sí | pendiente |
+| H5 | Media | Un turno reabierto recibe cobros nuevos (C67) | Estado `revision`, que no cobra | no | pendiente |
+| H6 | Media | Turno olvidado o que pasa la medianoche; solo su dueño lo cierra (C66) | Aviso, bloqueo y cierre por un supervisor | sí | pendiente |
+| H7 | Media | La moneda extranjera se suma como pesos (C68) | Totales por moneda | no | pendiente |
+| H8 | Media | La zona horaria depende del `SET` de la sesión (falla con PgBouncer) | `AT TIME ZONE 'America/Santo_Domingo'` explícito | no | pendiente |
+| H9 | Baja | El impreso de Ventas no trae devoluciones, reaperturas ni formato carta | §4.1 / §4.3 | sí | pendiente |
+| H10 | Baja | Con selección manual se imprime igual «VALIDADO» | «PARCIAL» y sin sello | sí | pendiente |
+| H11 | Baja | El pie del recibo dice «cobradas o completadas» | Corregir el texto | no | pendiente |
+| H12 | Baja | Imprimir el cierre no queda en la bitácora | `cierre_impreso` | no | pendiente |
+| H13 | Baja | La caja usa los permisos de facturar | Ver la decisión 4 | sí | pendiente |
+| H14 | Info | Dos catálogos de métodos de pago, unidos por el nombre | `tipos_pago.metodo_cobro` | no | pendiente |
+| H15 | Info | El cierre automático imprime con turnos abiertos | «PRELIMINAR» y aviso | sí | pendiente |
+
+## Diseño por punto (migración 064 y siguientes)
+- **§4.1 Por cajero y turno, con firmas.**
+  - El turno se abre sobre una caja física (`caja_chica_id`).
+  - Columnas `recibido_por`/`recibido_en` y estados `abierta`, `por_aprobar`, `cerrada` y `revision`.
+  - Los cobros de la Agenda van en `agenda.cita_pagos` con su turno.
+  - «Entregar» y «Recibir» los hacen personas distintas. Impreso en ticket y carta con nombres y firmas.
+- **§4.3 Devoluciones y notas:** lista en el turno y en el reporte; cada una en su día y su turno.
+- **§4.4 Producción por médico y estudio.**
+  - `lineas.medico_id` (se comparte con ag-4) y `cita_estudio_id`.
+  - El reporte de la Agenda sale de la fuente de C63, con prorrateo por línea y una fila «Sin médico»: Σ = total de
+    Ventas.
+- **§4.6 Gastos y depósitos.**
+  - `caja_chica_movimientos.caja_sesion_id`.
+  - Esperado = fondo + efectivo − devoluciones − gastos − depósitos.
+- **§4.7 Cierre ciego.**
+  - Opción `caja_cierre_ciego`: el servidor no envía el esperado.
+  - Se guarda el primer conteo y se permite un reconteo.
+- **§4.8 Aprobación.**
+  - Si la diferencia pasa la tolerancia, el turno queda `por_aprobar`.
+  - Aprueba un supervisor que no es el cajero, o pide reconteo.
+- **Orden de construcción:**
+  1. H8, H10, H11 y H12.
+  2. Estados y H5/H6.
+  3. §4.1 con H1.
+  4. §4.3.
+  5. §4.6.
+  6. §4.4.
+  7. §4.7 y §4.8.
+  8. H7 y H14.
+
+## Decisiones para Carlos
+1. ¿El efectivo de Ventas se asienta en la caja física del turno y mueve su saldo? (con el contador)
+2. ¿Un turno por caja física o caja compartida entre cajeros?
+3. ¿Encender `caja_obligatoria` por defecto?
+4. ¿Permiso nuevo `puede_supervisar_caja` (heredado de «Anular facturas») o usar «Anular facturas»?
+5. ¿Los montos por médico piden «Ver facturas»?
+6. ¿Se registra quién autorizó el descuento de la cita (`citas.descuento_por`)?
+7. Firma: ¿con la sesión y la contraseña, o dibujada (archivo privado)?
+
+## Consultas de cuadre
+C63–C69 están en `tools/cuadre.sql` (bloque «ag-2»): el total del día con una sola fuente, los turnos del día, la cita
+cobrada fuera de turno, el turno de un día anterior, el turno reabierto con cobros, la moneda extranjera y el cierre
+fuera de la tolerancia.
