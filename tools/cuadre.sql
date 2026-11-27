@@ -182,3 +182,6 @@ SELECT l.numero, l.monto, (SELECT coalesce(sum(r.monto), 0) FROM finanzas.ars_re
 WHERE l.estado <> 'anulado' AND l.monto <> (SELECT coalesce(sum(r.monto), 0) FROM finanzas.ars_reclamos r WHERE r.lote_id = l.id)
 UNION ALL SELECT 'reclamo ' || r.id, r.monto, NULL FROM finanzas.ars_reclamos r LEFT JOIN finanzas.ars_lotes l ON l.id = r.lote_id
 WHERE r.estado = 'reclamado' AND (l.id IS NULL OR l.estado = 'anulado');
+\echo C79 lote pagado donde lo cobrado más lo glosado no es el monto del lote, o glosa mayor que su reclamo: debe dar 0
+SELECT l.numero, l.monto, l.pagado, l.glosado FROM finanzas.ars_lotes l WHERE l.estado = 'pagado' AND abs(l.pagado + l.glosado - l.monto) > 0.009
+UNION ALL SELECT 'reclamo ' || r.id, r.monto, NULL, r.glosa FROM finanzas.ars_reclamos r WHERE r.glosa > r.monto;

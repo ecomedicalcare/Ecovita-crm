@@ -106,3 +106,16 @@ en reclamo a la ARS (cuenta por cobrar).
 - Probado por la API: lote de 2 reclamos (RD$ 3,100) → FAC con NCF B01, asiento CxC/ARS por cobrar; anular → reclamos de
   vuelta. Cuadre C78.
 - **Sigue fin-9d:** el cobro de la factura del lote (Ventas › cobrar, ya funciona) marca los reclamos «pagado»; glosas.
+
+## 8. fin-9d · hecha (27-nov, migración 075)
+- **«Registrar pago»** en cada lote emitido (Reclamaciones): por paciente, lo que la ARS no pagó (la **glosa**) y su motivo;
+  cómo pagó (transferencia, cheque u otro) y la referencia.
+- **Glosas → nota de crédito a la ARS** (Carlos, 27-nov): UNA nota (B04/E34) sobre la factura del lote por todo lo glosado,
+  línea por línea (estudio y monto); baja Clientes por cobrar y el ingreso.
+- **Lo que paga la ARS** se cobra a la factura del lote (Ventas › cobrar: su asiento y el turno).
+- Reclamos «pagado» (o «glosado» si la glosa es total) con su glosa y motivo; el lote queda «pagado» con lo cobrado y lo
+  glosado. Si la ARS está configurada para que **la glosa la pague el paciente**, a cada paciente se le emite su factura por
+  lo glosado (queda por cobrar en Ventas).
+- Probado por la API: lote de 3,100 con glosa de 300 → NC por 300 y cobro de 2,800 (factura pagada); glosa total con
+  «la paga el paciente» → NC por 1,600 y factura al paciente por 1,600. Cuadre C79.
+- **Queda (fin-9 completo):** antigüedad de las cuentas por cobrar por ARS en Tesorería y el envío del lote por correo.
