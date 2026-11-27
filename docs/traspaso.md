@@ -421,11 +421,28 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **ag-1a hecha y fusionada** (#196, migración **068**): choques con candado y clave, médico de cada estudio, horario y
     feriado al guardar, permiso «Agendar sobrecupo».
   - **fin-9a hecha y fusionada** (#197, migración **069**, `docs/plan-seguros-ars.md` §5).
-  - **ag-1b hecha** (rama `modulo/ag-1b`, sin migración): la ficha del paciente nace **al cobrar** (Carlos); aviso de
-    duplicados, lector de cédula, verificador, sexo «Otro», edad y nacionalidad en el modal. Falta mostrarle capturas a Carlos.
-  - **Sigue:** ag-1c → ag-1d (y fin-9b … fin-9d cuando Carlos diga).
+  - **ag-1b hecha y fusionada** (#198): la ficha del paciente nace **al cobrar** (Carlos); aviso de duplicados, lector de
+    cédula, verificador, sexo «Otro», edad y nacionalidad en el modal.
+  - **ag-1c hecha y fusionada** (#202, migraciones **070** y **071**): ausencias del médico, motivo junto a la hora, 3
+    opciones del primer hueco, salas y equipos (en el ítem) con choque por equipo.
+  - **ag-1d hecha y fusionada** (#203, migración **072**): citas repetidas; mover o cancelar «esta y las siguientes». **ag-1 cerrada.**
+  - **ag-3 hecha y fusionada** (#205): panel de la cita con factura, NCF, notas de crédito, clínico (PACS, evaluación,
+    insumos, alergias con permiso), línea de tiempo, historial en frases; títulos de los modales.
+  - **ag-5 y ag-6 hechas y fusionadas** (#206): roles y bitácora sin hallazgos graves (R1–R3 para Carlos); Lista paginada
+    y agrupar por día sin copias (2,000 citas ficticias). **Plan de la Agenda cerrado** (ag-1 … ag-6).
+  - **Seguros (ARS) hechos y fusionados:** fin-9b tarifario (#208, mig. 073), fin-9c lotes con su factura y NCF (#209,
+    mig. 074), fin-9d pago de la ARS y glosas con nota de crédito (#210, mig. 075). Ver `docs/plan-seguros-ars.md` §6–§8.
+  - **Sigue (lo elige Carlos):** antigüedad por ARS en Tesorería y envío del lote por correo (cierre de fin-9), tarifa por
+    plan, las propuestas R1–R3 de ag-5 o flu-3. Migraciones por la **075**. (y fin-9b … fin-9d cuando Carlos diga).
 
   La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
+- **Cuenta `claude/relaxed-keller-yc5vcs` · Vendedor, sucursal e impresos (Carlos, 27-nov):**
+  `docs/plan-facturacion-sucursales.md`.
+  - fac-1, fac-2 y fac-3 hechas (migración **076**): sucursales, tipos de vendedor y vendedores en Configuraciones ›
+    Finanzas; vendedor y sucursal en Ventas, POS y el cobro de la Agenda; el impreso e-CF como la DGII; el B01/B02 con
+    firmas y sello «Recibo pagado»; el QR con FechaFirma en `%20`.
+  - Esperando a Carlos: el arreglo de la pieza `Tarjeta` a 375 px.
+  - **Sigue:** rep-3 (conciliación de inventario).
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
   Nómina): `docs/plan-reportes.md`.
   - **Hecho:**

@@ -1,3 +1,4 @@
+import { extrasCita } from './detalleExtra';
 import type { AnioAgenda, DetalleCita, EventosAgenda, KpisAgenda, OpcionesAgenda } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { SQL_CITA, citaDe, duraciones, err, esFecha, estudiosDe, fechaSql, festivos, hoyRd, nombreMedico, puede, sumarDias, titulo, turnosDe, type Quien } from './comun';
@@ -22,8 +23,9 @@ export async function opciones(q: Quien): Promise<OpcionesAgenda> {
       dia_semana: Number(h.dia_semana), activo: !!h.activo, hora_inicio: (h.hi as string) ?? null, hora_fin: (h.hf as string) ?? null, pausa_inicio: (h.pi as string) ?? null,
       pausa_fin: (h.pf as string) ?? null, max_citas_dia: h.max_citas_dia == null ? null : Number(h.max_citas_dia) })),
     ars: await sel<{ id: number; nombre: string }>(`SELECT id::int AS id, nombre FROM finanzas.ars WHERE activa AND deleted_at IS NULL ORDER BY nombre`), // fin-9a
-    estudios: (await sel<Record<string, unknown>>(`SELECT id, nombre, duracion_minutos, precio FROM finanzas.items WHERE activo AND tipo_item = 'servicio' AND deleted_at IS NULL ORDER BY nombre`))
-      .map((e) => ({ id: Number(e.id), nombre: String(e.nombre), duracion_minutos: Number(e.duracion_minutos ?? 0) || d.duracion, precio: e.precio == null ? null : Number(e.precio) })),
+    estudios: (await sel<Record<string, unknown>>(`SELECT id, nombre, duracion_minutos, precio, recurso_id FROM finanzas.items WHERE activo AND tipo_item = 'servicio' AND deleted_at IS NULL ORDER BY nombre`))
+      .map((e) => ({ id: Number(e.id), nombre: String(e.nombre), duracion_minutos: Number(e.duracion_minutos ?? 0) || d.duracion, precio: e.precio == null ? null : Number(e.precio),
+        recurso_id: e.recurso_id == null ? null : Number(e.recurso_id) })), // ag-1c: su sala o equipo
     perm: {
       ver: puede(q, 'puede_ver_citas'), crear: puede(q, 'puede_crear_citas'), editar: puede(q, 'puede_editar_citas'), eliminar: puede(q, 'puede_eliminar_citas'),
       cambiarEstado: puede(q, 'puede_cambiar_estado'), anularCobro: puede(q, 'puede_anular_facturas'), sobrecupo: puede(q, 'puede_agendar_sobrecupo'), recordatorio: puede(q, 'puede_enviar_recordatorios'), configurar: puede(q, 'puede_configurar_sistema'),
@@ -58,7 +60,7 @@ export async function eventos(f: { vista: string; fecha: string; desde?: string 
   return { citas: filas.map((c) => citaDe(c, est.get(Number(c.id)) ?? [], d, tur, hoy)), festivos: fes, desde, hasta };
 }
 
-export async function cita(id: number): Promise<DetalleCita> {
+export async function cita(id: number, q?: Quien): Promise<DetalleCita> {
   const c = await uno<Record<string, unknown>>(`${SQL_CITA} WHERE c.id = :id AND ${V}`, { id });
   if (!c) throw err('Cita no encontrada.', 404, 'no_encontrado');
   const hoy = hoyRd();
@@ -78,6 +80,7 @@ export async function cita(id: number): Promise<DetalleCita> {
     cita: { ...base, direccion: (c.direccion as string) || null, fecha_nacimiento: fn, sexo: (c.sexo as string) || null, nacionalidad: (c.nacionalidad as string) || null, edad,
       pagado_por_nombre: (extra?.pagado_por as string) ?? null, asiento_numero: (extra?.asiento as string) ?? null, hc_id: extra?.hc_id ? Number(extra.hc_id) : null,
       paciente_codigo: (extra?.pcod as string) ?? null },
+    extras: q ? await extrasCita(q, id, Number(c.paciente_id) || null) : undefined, // ag-3
     logs, historial: hist.map((h) => ({ accion: String(h.accion ?? ''), estado_anterior: (h.estado_anterior as string) ?? null, estado_nuevo: (h.estado_nuevo as string) ?? null,
       comentario: (h.comentario as string) ?? null, fecha: String(h.fecha ?? ''), usuario: (h.usuario as string) ?? null })),
   };

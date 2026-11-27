@@ -133,6 +133,9 @@ export async function anularVenta(q: Quien, i: Record<string, unknown>, p: Petic
     await desasentar(t, 'documentos', id, q.uid, `factura ${d.numero} anulada${nota ? `: ${nota}` : ''}`);
     await ej(`UPDATE ventas.documentos SET estado = 'anulada', anulada_en = now(), anulada_por = :u, motivo_anulacion = :m WHERE id = :id`,
       { id, u: q.uid, m: [MOTIVOS_608.find(([k]) => k === motivo)?.[1], nota].filter(Boolean).join(' · ') || 'Anulada' }, t);
+    // fin-9c: anular la factura de un lote a la ARS devuelve sus reclamos a «por reclamar» y el lote queda anulado
+    await ej(`UPDATE finanzas.ars_reclamos SET estado = 'por_reclamar', lote_id = NULL WHERE lote_id IN (SELECT l.id FROM finanzas.ars_lotes l WHERE l.documento_id = :id) AND estado = 'reclamado'`, { id }, t);
+    await ej(`UPDATE finanzas.ars_lotes SET estado = 'anulado' WHERE documento_id = :id`, { id }, t);
     if (d.ncf && d.ncf_tipo_id) await ej(`INSERT INTO finanzas.ncf_anulados (ncf_tipo_id, secuencia_id, desde_ncf, hasta_ncf, cantidad, motivo, fecha, factura_id, nota, creado_por, ${ANECF_INSERT.cols})
       VALUES (:tipo, :sec, :ncf, :ncf, 1, :m, (now() AT TIME ZONE 'America/Santo_Domingo')::date, :id, :nota, :u, ${ANECF_INSERT.vals})`,
     { ncf_anecf: d.ncf, tipo: d.ncf_tipo_id, sec: d.secuencia_id, ncf: d.ncf, m: motivo, id, nota: `Factura ${d.numero}${nota ? ` · ${nota}` : ''}`, u: q.uid }, t);

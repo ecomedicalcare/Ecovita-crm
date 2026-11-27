@@ -1,4 +1,4 @@
--- 070 · fac-1 (docs/plan-facturacion-sucursales.md, Carlos 27-nov-2026): sucursales, tipos de vendedor (catálogo editable) y
+-- 076 · fac-1 (docs/plan-facturacion-sucursales.md, Carlos 27-nov-2026): sucursales, tipos de vendedor (catálogo editable) y
 -- vendedores. Cada factura guarda quién la vendió y en qué sucursal (con el nombre del momento, para el impreso). Una sola
 -- secuencia NCF para toda la empresa (decisión de Carlos): la sucursal no cambia el NCF. El vendedor se podrá enlazar con
 -- el empleado de Nómina (empleado_id) cuando exista. Idempotente.

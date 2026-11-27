@@ -30,6 +30,7 @@ export interface CitaAgenda {
   metodo_pago_nombre: string | null; cuenta_destino_nombre: string | null; asiento_id: number | null;
   /** fin-9a · Seguro (ARS): `costo_final` es lo que paga el paciente; `cobertura`, lo que cubre la ARS. */
   ars_id: number | null; ars_nombre: string | null; ars_afiliado: string | null; ars_autorizacion: string | null; cobertura: number;
+  /** ag-1d: la serie de citas repetidas y el número de esta. */ serie_id?: number | null; serie_n?: number | null;
   metodo_pago_id: number | null; cuenta_destino_tipo: 'caja' | 'banco' | null; caja_destino_id: number | null; banco_destino_id: number | null;
   pagado: boolean; pagado_at: string | null; monto_pagado: number | null; hora_llegada: string | null; hora_inicio_atencion: string | null;
   turno: string | null; llamados: number; duracion: number; duracion_manual: number | null; imagen_receta: string | null; mensaje_contacto: string | null;
@@ -42,13 +43,14 @@ export interface DetalleCita {
     pagado_por_nombre: string | null; asiento_numero: string | null; hc_id: number | null; paciente_codigo: string | null;
   };
   logs: { tipo: string; canal: string; fecha_envio: string; estado?: string | null; error?: string | null }[];
+  /** ag-3: factura, NCF, notas de crédito, sala o equipo, quién agendó y lo clínico. */ extras?: ExtrasCita;
   historial: { accion: string; estado_anterior: string | null; estado_nuevo: string | null; comentario: string | null; fecha: string; usuario: string | null }[];
 }
 export interface MedicoAgenda { id: number; nombre: string; apellido: string; sexo: string | null; especialidad: string | null; titulo: string; horario: { dia: number; inicio: string; fin: string }[] }
 export interface HorarioDia { dia_semana: number; activo: boolean; hora_inicio: string | null; hora_fin: string | null; pausa_inicio: string | null; pausa_fin: string | null; max_citas_dia: number | null }
 export interface OpcionesAgenda {
   hoy: string; duracion: number; slot: number; extraPorEstudio: number;
-  medicos: MedicoAgenda[]; horarios: HorarioDia[]; ars: { id: number; nombre: string }[]; estudios: { id: number; nombre: string; duracion_minutos: number; precio: number | null }[];
+  medicos: MedicoAgenda[]; horarios: HorarioDia[]; ars: { id: number; nombre: string }[]; estudios: { id: number; nombre: string; duracion_minutos: number; precio: number | null; recurso_id?: number | null }[];
   perm: { ver: boolean; crear: boolean; editar: boolean; eliminar: boolean; cambiarEstado: boolean; anularCobro: boolean; sobrecupo: boolean; recordatorio: boolean; configurar: boolean; hc: boolean; pacientes: boolean; tareas: boolean; corregirCobro: boolean };
   medico: { id: number } | null;
 }
@@ -81,4 +83,18 @@ export interface ResumenAgenda {
   estudios: { nombre: string; n: number; ingreso: number }[];
   estudio_frecuente: { nombre: string; n: number } | null;
   medico_top: { nombre: string; n: number; ingreso: number } | null;
+}
+
+/** ag-1c parte 2: una sala o un equipo que usan los estudios (el ítem dice cuál). */
+export interface RecursoAgenda { id: number; nombre: string; tipo: 'sala' | 'equipo'; notas: string; activo: boolean; items: number }
+
+/** ag-3 · lo que el panel de la cita trae de otros módulos (cada parte es null si no hay permiso para verla). */
+export interface ExtrasCita {
+  documentos: { id: number; tipo: 'factura' | 'nota_credito'; numero: string; ncf: string; estado: string; total: number }[] | null;
+  recursos: { estudio: string; recurso: string }[];
+  agendo: string | null;
+  pacs: { id: number; numero: string; estudio: string; estado: string }[] | null;
+  evaluacion: { id: number; codigo: string; estado: string } | null;
+  insumos: { documentos: string[]; faltantes: string[] } | null;
+  alergias: string[] | null;
 }

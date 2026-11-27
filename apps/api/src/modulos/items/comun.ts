@@ -25,7 +25,7 @@ export const COLS = `i.id::int, coalesce(i.numero_secuencial, 0)::int AS numero,
   coalesce(i.precio, 0)::float AS precio, coalesce(i.itbis_pct, 0)::float AS itbis_pct, coalesce(i.sku, '') AS sku, coalesce(i.codigo_barra, '') AS codigo_barra,
   coalesce(i.referencia, '') AS referencia, coalesce(i.marca, '') AS marca, coalesce(i.estatus, 'activo') AS estatus, i.imagen_path,
   coalesce(i.stock_actual, 0)::float AS stock_actual, coalesce(i.stock_minimo, 0)::float AS stock_minimo, coalesce(i.costo_promedio, 0)::float AS costo_promedio,
-  i.categoria_id::int, i.subcategoria_id::int, i.unidad_id::int, coalesce(i.duracion_minutos, 0)::int AS duracion_minutos, i.requiere_cita, i.actualizado_en,
+  i.categoria_id::int, i.subcategoria_id::int, i.unidad_id::int, coalesce(i.duracion_minutos, 0)::int AS duracion_minutos, i.requiere_cita, i.recurso_id::int, i.actualizado_en,
   coalesce(c.nombre, '') AS categoria, coalesce(sc.nombre, '') AS subcategoria, coalesce(u.nombre, '') AS unidad, coalesce(u.abreviatura, '') AS unidad_abrev,
   coalesce(u.es_inventariable, false) AS inventariable, i.deleted_at`;
 export const JOINS = `FROM finanzas.items i LEFT JOIN finanzas.item_categorias c ON c.id = i.categoria_id
@@ -76,7 +76,7 @@ export async function filaItem(r: Record<string, unknown>): Promise<ItemCat> {
     descripcion: s(r.descripcion), precio: n(r.precio), itbis_pct: n(r.itbis_pct), sku: s(r.sku), codigo_barra: s(r.codigo_barra), referencia: s(r.referencia), marca: s(r.marca),
     estatus: est, imagen: await imagenPara(r.imagen_path), stock_actual: n(r.stock_actual), stock_minimo: n(r.stock_minimo), costo_promedio: n(r.costo_promedio),
     categoria_id: r.categoria_id == null ? null : Number(r.categoria_id), subcategoria_id: r.subcategoria_id == null ? null : Number(r.subcategoria_id),
-    unidad_id: r.unidad_id == null ? null : Number(r.unidad_id), duracion_minutos: n(r.duracion_minutos), requiere_cita: !!r.requiere_cita,
+    unidad_id: r.unidad_id == null ? null : Number(r.unidad_id), duracion_minutos: n(r.duracion_minutos), requiere_cita: !!r.requiere_cita, recurso_id: r.recurso_id == null ? null : Number(r.recurso_id),
     actualizado_en: r.actualizado_en ? new Date(r.actualizado_en as string).toISOString() : null, categoria: s(r.categoria), subcategoria: s(r.subcategoria),
     unidad: s(r.unidad), unidad_abrev: s(r.unidad_abrev), inventariable: !!r.inventariable,
     ...(r.deleted_at ? { borrado_en: new Date(r.deleted_at as string).toISOString(), borrado_por: s(r.borrado_por), motivo: s(r.motivo) } : {}),

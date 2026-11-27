@@ -1,3 +1,4 @@
+import { Clinico, Documentos, LineaTiempo, frase } from './DetalleExtras';
 import { Link } from 'react-router-dom';
 import { Origen } from './Origen';
 import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
@@ -16,7 +17,7 @@ import '@/kit/estilos/modulos/historia.css';
  * Acciones: llegada / atención / deshacer / volver a llamar, confirmar, completar, no se presentó y cancelar.
  */
 export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confirmada' | 'completada' | 'no_show' | 'cancelada' | 'pendiente' | 'editar' | 'papelera'
-  | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket';
+  | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket' | 'serie_mover' | 'serie_cancelar';
 interface Props { base: CitaAgenda | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void }
 const wa = (t: string, n: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${n.split(' ')[0]}, le escribimos de la clínica sobre su cita.`)}`;
 
@@ -61,14 +62,20 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
               '-',
               c.estado !== 'no_show' && !c.pagado && { ico: 'ban', txt: 'No se presentó', fn: () => accion(c, 'no_show') },
               c.estado !== 'cancelada' && !c.pagado && { ico: 'circle-x', txt: 'Cancelar la cita', fn: () => accion(c, 'cancelada'), danger: true },
+              // ag-1d: la serie de citas repetidas
+              !!c.serie_id && activa && op.perm.editar && { ico: 'repeat', txt: 'Mover esta y las siguientes', fn: () => accion(c, 'serie_mover') },
+              !!c.serie_id && activa && !c.pagado && { ico: 'circle-x', txt: 'Cancelar esta y las siguientes', fn: () => accion(c, 'serie_cancelar'), danger: true },
               esHoy && !!c.hora_llegada && { ico: 'ticket', txt: 'Imprimir ticket de turno', fn: () => accion(c, 'ticket') },
               op.perm.eliminar && !c.pagado && { ico: 'trash-2', txt: 'Mandar a la papelera', fn: () => accion(c, 'papelera'), danger: true },
             ])}>Cambiar estado</Boton>
           </div>
         )}
+        <LineaTiempo c={c} />
         <dl className="ag-det__kv">
           <dt><Icono n="calendar" /> Fecha</dt><dd>{diaLargo(c.fecha)} · {c.hora ? h12(c.hora) : 'Sin hora'} <small>· {c.duracion} min{c.duracion_manual ? ' (ajustada)' : ''}</small></dd>
           {c.medico_nombre && <><dt><Icono n="stethoscope" /> Médico</dt><dd>{c.medico_nombre}</dd></>}
+          {!!d?.extras?.recursos.length && <><dt><Icono n="monitor" /> Sala o equipo</dt><dd>{[...new Set(d.extras.recursos.map((r) => r.recurso))].join(', ')}</dd></>}
+          {d?.extras?.agendo && <><dt><Icono n="user-round" /> Agendó</dt><dd>{d.extras.agendo}</dd></>}
           {c.hora_llegada && <><dt><Icono n="log-in" /> Llegada</dt><dd>{h12(c.hora_llegada.slice(11, 16))}{c.hora_inicio_atencion ? ` · atención ${h12(c.hora_inicio_atencion.slice(11, 16))}` : ` · esperando ${hace(c.hora_llegada).replace('hace ', '')}`}</dd></>}
         </dl>
         <section className="ag-det__sec">
@@ -76,6 +83,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
           {c.estudios.length ? (
             <ul className="ag-det__est">{c.estudios.map((e, i) => <li key={i}><b>{e.estudio}</b>{e.medico_nombre && <small>{e.medico_nombre}</small>}<span>{dinero(e.costo)}</span></li>)}</ul>
           ) : <p>{c.estudio ?? '—'}</p>}
+          {!!c.serie_id && <p className="ck-hint"><Icono n="repeat" /> Cita {c.serie_n ?? ''} de una serie repetida</p>}
           {c.costo_final != null && (
             <p className="ag-det__total">
               {c.descuento_valor ? <small>Original {dinero(c.costo_original)} · descuento {c.descuento_tipo === 'porcentaje' ? `${c.descuento_valor}%` : dinero(c.descuento_valor)}{c.descuento_motivo ? ` (${c.descuento_motivo})` : ''}</small> : null}
@@ -86,6 +94,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             </p>
           )}
           {pe && <Cobro c={c} op={op} accion={accion} />}
+          <Documentos x={d?.extras} />
           {d?.cita.pagado_por_nombre && <p className="ck-hint">Cobró {d.cita.pagado_por_nombre}{c.pagado_at ? ` · ${fechaHora(c.pagado_at)}` : ''}{d.cita.asiento_numero ? ` · asiento ${d.cita.asiento_numero}` : ''}</p>}
         </section>
         <section className="ag-det__sec">
@@ -116,11 +125,12 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             ? op.perm.pacientes && <Link className="hc-a" to={`/pacientes/${c.paciente_id}`}><Icono n="user-round" /> Ficha del paciente{d?.cita.paciente_codigo ? ` · ${d.cita.paciente_codigo}` : ''}</Link>
             : <p className="ck-hint"><Icono n="user-x" /> Sin ficha de paciente vinculada.</p>}
         </section>
+        <Clinico x={d?.extras} />
         {(c.notas || c.mensaje_contacto) && <section className="ag-det__sec"><h5><Icono n="sticky-note" /> Notas</h5>{c.notas && <p className="hc-pre">{c.notas}</p>}{c.mensaje_contacto && <p className="hc-pre ck-muted">{c.mensaje_contacto}</p>}</section>}
         {c.imagen_receta && <section className="ag-det__sec"><h5><Icono n="image" /> Receta adjunta</h5><a href={urlCrm(c.imagen_receta) ?? '#'} target="_blank" rel="noopener"><img className="ag-det__img" src={urlCrm(c.imagen_receta) ?? ''} alt="Receta adjunta" /></a></section>}
         {!!d?.historial.length && (
           <section className="ag-det__sec"><h5><Icono n="history" /> Historial</h5>
-            <ul className="ag-det__hist">{d.historial.map((h, i) => <li key={i}><b>{h.accion.replace(/_/g, ' ')}</b>{h.estado_nuevo ? ` → ${h.estado_nuevo.replace('_', '-')}` : ''}<small>{fechaHora(h.fecha)}{h.usuario ? ` · ${h.usuario}` : ''}</small></li>)}</ul>
+            <ul className="ag-det__hist">{d.historial.map((h, i) => <li key={i}><b>{frase(h.accion, h.estado_nuevo)}</b><small>{fechaHora(h.fecha)}{h.usuario ? ` · ${h.usuario}` : ''}</small></li>)}</ul>
           </section>
         )}
         {!!d?.logs.length && (

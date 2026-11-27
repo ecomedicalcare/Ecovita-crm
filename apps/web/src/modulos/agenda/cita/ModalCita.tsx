@@ -6,7 +6,9 @@ import { cita, enviar, type PacienteCita, type RespGuardar } from '../api';
 import { dinero, diaLargo, h12 } from '../util';
 import { cobertura, duracion, formDe, formVacio, pagaPaciente, total, type FormCita, type Poner } from './estado';
 import { Seguro } from './Seguro';
-import { Estudios, Horario, Paciente } from './Secciones';
+import { Horario, recursosDe } from './Horario';
+import { Repetir, type Regla } from './Repetir';
+import { Estudios, Paciente } from './Secciones';
 import '@/kit/estilos/modulos/agenda.css';
 
 /**
@@ -21,6 +23,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
   const [f, setF] = useState<FormCita>(formVacio);
   const [cargando, setCargando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const [regla, setRegla] = useState<Regla | null>(null); // ag-1d: citas repetidas (solo al crear)
   const sucio = useRef(false);
   const clave = useRef(''); // ag-1a / A1: una clave por cita nueva (si la misma petición llega dos veces, no se crea otra)
   const id = pedido?.id ?? 0;
@@ -30,6 +33,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
     if (!pedido) return;
     sucio.current = false;
     clave.current = nuevoUuid();
+    setRegla(null);
     setF(formVacio({ fecha: pedido.fecha ?? op.hoy, hora: pedido.hora ?? '', medico_id: pedido.medico ?? null, ...pedido.prefill }));
     if (pedido.id) {
       setCargando(true);
@@ -54,7 +58,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
     setOcupado(true);
     try {
       const r = await enviar<RespGuardar>('guardar', {
-        ...f, id: id || undefined, forzar, uuid: id ? undefined : clave.current, estudios: f.estudios.filter((e) => e.estudio.trim()).map((e) => ({ ...e, costo: Number(e.costo) || 0, cobertura: f.ars_id ? Number(e.cobertura) || 0 : 0 })),
+        ...f, id: id || undefined, forzar, uuid: id ? undefined : clave.current, repetir: id ? undefined : regla ?? undefined, estudios: f.estudios.filter((e) => e.estudio.trim()).map((e) => ({ ...e, costo: Number(e.costo) || 0, cobertura: f.ars_id ? Number(e.cobertura) || 0 : 0 })),
         duracion_manual: Number(f.duracion_manual) || null,
       });
       if (!r.ok) {
@@ -101,6 +105,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
           <Horario f={f} poner={poner} op={op} dur={dur} excluir={id} />
           <Estudios f={f} poner={poner} op={op} />
           <Seguro f={f} poner={poner} op={op} />
+          {!id && <Repetir f={f} dur={dur} recursos={recursosDe(f, op)} regla={regla} poner={(r) => { setRegla(r); sucio.current = true; }} />}
           <section className="ag-form__sec">
             <h3><Icono n="sticky-note" /> Notas y opciones</h3>
             <textarea className="ck-textarea" rows={2} maxLength={1000} placeholder="Indicaciones para recepción o el médico…" aria-label="Notas" value={f.notas} onChange={(e) => poner('notas', e.target.value)} />

@@ -6,6 +6,8 @@ import { autorInv, consumirCita, devolverCita } from '../inventario/consumo';
 import { candadoDia, conflicto, revisarHorario } from './disponibilidad';
 import { recordarSeguro } from '../seguros/ars';
 import { sincronizarReclamo } from '../seguros/reclamos';
+import { crearSerie, reglaDe } from './serie';
+import { exigeAutorizacion } from '../seguros/tarifas';
 
 /**
  * Crear y editar citas (apiCrearCita · apiEditarCita): paciente (vinculado o por documento), varios estudios con su
@@ -40,9 +42,10 @@ async function estudiosDe(i: In, c: Cliente) {
   }).filter((f) => f.estudio);
   if (!filas.length) throw err('Agrega al menos un estudio.');
   const d = await duraciones();
-  const durs = new Map((await sel<{ id: number; d: number }>('SELECT id, duracion_minutos AS d FROM finanzas.items WHERE id IN (:ids)', { ids: filas.map((f) => f.item_id ?? 0) }, c))
-    .map((x) => [Number(x.id), Number(x.d) || d.duracion]));
-  const conDur = filas.map((f) => ({ ...f, duracion_minutos: (f.item_id && durs.get(f.item_id)) || d.duracion }));
+  const its = await sel<{ id: number; d: number; r: number | null }>('SELECT id, duracion_minutos AS d, recurso_id::int AS r FROM finanzas.items WHERE id IN (:ids)', { ids: filas.map((f) => f.item_id ?? 0) }, c);
+  const durs = new Map(its.map((x) => [Number(x.id), Number(x.d) || d.duracion])), recs = new Map(its.map((x) => [Number(x.id), x.r ? Number(x.r) : null]));
+  // ag-1c parte 2: cada estudio usa la sala o el equipo de su ítem (Carlos: se define en el ítem)
+  const conDur = filas.map((f) => ({ ...f, duracion_minutos: (f.item_id && durs.get(f.item_id)) || d.duracion, recurso_id: (f.item_id && recs.get(f.item_id)) || null }));
   const total = Math.max(...conDur.map((f) => f.duracion_minutos)) + d.extra * (conDur.length - 1);
   return { filas: conDur, total, resumen: conDur[0]!.estudio + (conDur.length > 1 ? ` +${conDur.length - 1} más` : ''), subtotal: conDur.reduce((a, f) => a + f.costo, 0) };
 }
@@ -70,6 +73,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
 
   // ag-1a / A5: agendar en un horario ocupado, fuera de horario o en feriado (sobrecupo) pide su permiso
   if (i.forzar) exigir(puede(q, 'puede_agendar_sobrecupo'), 'No tienes permiso para agendar un sobrecupo (pide «Agendar sobrecupo»).');
+  const regla = id ? null : reglaDe(i.repetir); // ag-1d: citas repetidas (se valida antes de guardar)
   const uuid = !id && /^[0-9a-f-]{36}$/i.test(String(i.uuid ?? '')) ? String(i.uuid) : null;
   const r = await tx(async (c) => {
     await candadoDia(c, inicio); // ag-1a / A1: dos citas del mismo día se guardan de una en una
@@ -83,6 +87,9 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     const cobertura = Math.round(est.filas.reduce((a, f) => a + f.cobertura, 0) * 100) / 100, ars = cobertura > 0 ? Number(i.ars_id) || null : null;
     if (cobertura > 0 && !ars) throw err('Elige la ARS que cubre el estudio.', 422, 'validacion');
     if (ars && !(await uno('SELECT 1 AS x FROM finanzas.ars WHERE id = :a AND activa AND deleted_at IS NULL', { a: ars }, c))) throw err('Esa ARS no existe o está inactiva.');
+    // fin-9b: un estudio cuya tarifa pide autorización no se agenda con cobertura sin el número de autorización
+    const pide = ars && !t(i.ars_autorizacion, 40) ? await exigeAutorizacion(ars, est.filas.filter((f) => f.cobertura > 0).map((f) => f.item_id ?? 0), c) : [];
+    if (pide.length) throw err(`La ARS pide autorización para ${pide.join(', ')}: escribe el número de autorización.`, 422, 'validacion');
     const conDescuento = costoFinal(est.subtotal, dTipo, dValor);
     if (cobertura > conDescuento + 0.005) throw err('Lo que cubre la ARS no puede pasar del costo de la cita.', 422, 'validacion');
     const final = Math.round((conDescuento - cobertura) * 100) / 100;
@@ -90,7 +97,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
       throw err(`Esta cita ya está cobrada (RD$ ${Number(prev.costo_final).toFixed(2)}). Para cambiar estudios o descuento, primero anula el cobro.`, 409, 'cobrada');
     const manual = Number(i.duracion_manual) >= 5 && Number(i.duracion_manual) <= 480 && Number(i.duracion_manual) !== est.total ? Number(i.duracion_manual) : null;
     const meds = [medico, ...est.filas.map((f) => f.medico_id ?? medico)]; // ag-1a / A2: también el médico de cada estudio
-    const choque = await conflicto(inicio, manual ?? est.total, meds, id || null, c);
+    const choque = await conflicto(inicio, manual ?? est.total, meds, id || null, c, est.filas.map((f) => f.recurso_id ?? 0));
     if (choque && !i.forzar) return { choque };
     const fuera = i.forzar ? null : await revisarHorario(inicio, manual ?? est.total, meds); // ag-1a / A4
     if (fuera) return { fuera };
@@ -124,8 +131,8 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     await ej(`UPDATE agenda.cita_estudios SET deleted_at = now(), deleted_by = :u, motivo_borrado = 'Cita editada' WHERE cita_id = :c AND deleted_at IS NULL`, { c: cid, u: q.uid }, c);
     const d16 = await hayDescEstudio();
     for (const [k, f] of est.filas.entries())
-      await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, cobertura, medico_id, duracion_minutos, orden, creado_en${d16 ? ', costo_bruto, descuento_tipo, descuento_valor' : ''})
-          VALUES (:c, :item_id, :estudio, :costo, :cobertura, :m, :duracion_minutos, :o, now()${d16 ? ', :costo_bruto, :descuento_tipo, :descuento_valor' : ''})`,
+      await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, cobertura, medico_id, recurso_id, duracion_minutos, orden, creado_en${d16 ? ', costo_bruto, descuento_tipo, descuento_valor' : ''})
+          VALUES (:c, :item_id, :estudio, :costo, :cobertura, :m, :recurso_id, :duracion_minutos, :o, now()${d16 ? ', :costo_bruto, :descuento_tipo, :descuento_valor' : ''})`,
         { ...f, c: cid, m: f.medico_id ?? medico, o: k }, c);
     // Datos del paciente que le falten a su ficha (nacimiento, sexo, nacionalidad), como agDemoSincronizarPaciente
     if (pid) await ej(`UPDATE clinico.pacientes SET fecha_nacimiento = coalesce(fecha_nacimiento, :fn::date), sexo = coalesce(nullif(sexo,''), :sx),
@@ -140,15 +147,16 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
       { c: cid, u: q.uid, a: id ? 'editar' : 'crear', e1: (prev?.estado as string) ?? null, e2: id ? null : (i.confirmar ? 'confirmada' : 'pendiente'), t: `${inicio.slice(0, 16)} · ${est.resumen}` }, c);
     return { id: cid, pid, auto };
   });
-  if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: `Ya hay una cita en ese horario (${r.choque.nombre}, ${r.choque.fecha.slice(11)}).` };
+  if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: r.choque.recurso ? `${r.choque.recurso} ya está ocupado a esa hora (${r.choque.nombre}, ${r.choque.fecha.slice(11)}).` : `Ya hay una cita en ese horario (${r.choque.nombre}, ${r.choque.fecha.slice(11)}).` };
   if ('fuera' in r && r.fuera) return { ok: false as const, conflicto: true, fuera: true, msg: `${r.fuera}.` };
   if ('repetida' in r && r.repetida) return { ok: true as const, id: r.id, msg: 'La cita ya estaba agendada.' };
   const x = r as { id: number; pid: number | null; auto: boolean };
   await log(q, id ? 'editar_cita' : 'crear_cita', `Cita #${x.id} ${id ? 'editada' : 'creada'} para ${nombre} · ${inicio}`, p, x.id);
   // Confirmación al paciente (solo al crear y si se pidió): correo / WhatsApp marcados en el formulario, SMS según Configuración
   const av = id ? { hechos: [], fallos: [] } : await avisarCreacion(x.id, { email: i.enviar_email === true, whatsapp: i.enviar_whatsapp === true });
-  return { ok: true as const, id: x.id, paciente_id: x.pid, auto_vinculado: x.auto,
-    msg: id ? 'Cita actualizada.' : `Cita creada para ${nombre}${x.auto ? ' · vinculada a su ficha de paciente' : ''}.${av.hechos.length ? ` Confirmación enviada por ${av.hechos.join(', ')}.` : ''}${av.fallos.length ? ` No se pudo avisar por ${av.fallos.join(', ')}.` : ''}` };
+  const serie = regla ? await crearSerie(q, x.id, regla, p) : null;
+  return { ok: true as const, id: x.id, paciente_id: x.pid, auto_vinculado: x.auto, serie,
+    msg: id ? 'Cita actualizada.' : `Cita creada para ${nombre}${x.auto ? ' · vinculada a su ficha de paciente' : ''}.${av.hechos.length ? ` Confirmación enviada por ${av.hechos.join(', ')}.` : ''}${av.fallos.length ? ` No se pudo avisar por ${av.fallos.join(', ')}.` : ''}${serie ? ` Se repite ${serie.creadas} ${serie.creadas === 1 ? 'vez' : 'veces'} más${serie.omitidas.length ? ` (${serie.omitidas.length === 1 ? '1 fecha no se agendó' : `${serie.omitidas.length} fechas no se agendaron`}: ocupada o fuera de horario)` : ''}.` : ''}` };
 }
 
 /** Mover (reagendar) una cita, opcionalmente a otro médico (Por médico): sus estudios sin médico propio lo siguen. */
@@ -177,7 +185,8 @@ export async function moverCita(q: Quien, i: In, p: Peticion) {
     const propios = (await sel<{ m: number }>(`SELECT DISTINCT medico_id::int AS m FROM agenda.cita_estudios WHERE cita_id = :id AND deleted_at IS NULL AND medico_id IS NOT NULL
         AND medico_id <> :viejo`, { id, viejo: Number(x.medico_id) || 0 }, c)).map((y) => y.m);
     const meds = [med ?? (x.medico_id ? Number(x.medico_id) : null), ...propios];
-    const choque = await conflicto(inicio, dur, meds, id, c);
+    const recursos = (await sel<{ r: number }>('SELECT recurso_id::int AS r FROM agenda.cita_estudios WHERE cita_id = :id AND deleted_at IS NULL AND recurso_id IS NOT NULL', { id }, c)).map((y) => y.r);
+    const choque = await conflicto(inicio, dur, meds, id, c, recursos); // ag-1c: también su sala o equipo
     if (choque && !i.forzar) return { choque };
     const fuera = i.forzar ? null : await revisarHorario(inicio, dur, meds); // ag-1a / A4
     if (fuera) return { fuera };
@@ -189,7 +198,7 @@ export async function moverCita(q: Quien, i: In, p: Peticion) {
       { c: id, u: q.uid, t: `→ ${inicio.slice(0, 16)}${med ? ` · médico #${med}` : ''}${durNueva ? ` · ${durNueva} min` : ''}` }, c);
     return { nombre: String(x.nombre) };
   });
-  if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: `Ya hay una cita en ese horario (${r.choque.nombre}).` };
+  if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: r.choque.recurso ? `${r.choque.recurso} ya está ocupado a esa hora (${r.choque.nombre}).` : `Ya hay una cita en ese horario (${r.choque.nombre}).` };
   if ('fuera' in r && r.fuera) return { ok: false as const, conflicto: true, fuera: true, msg: `${r.fuera}.` };
   await log(q, 'mover_cita', `Cita #${id} reagendada a ${inicio}`, p, id);
   return { ok: true as const, msg: i.duracion != null && i.duracion !== '' && !i.solo_hora ? 'Duración actualizada.' : 'Cita reagendada.' };

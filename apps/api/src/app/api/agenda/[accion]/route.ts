@@ -1,4 +1,5 @@
 import { segurosDe } from '@/modulos/seguros/ars';
+import { coberturaSugerida } from '@/modulos/seguros/tarifas';
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
@@ -8,6 +9,7 @@ import { disponibilidad, huecos, primerHueco } from '@/modulos/agenda/disponibil
 import { pacientesCita } from '@/modulos/agenda/pacientes';
 import { estadoEspera, guardarEspera, listaEspera } from '@/modulos/agenda/espera';
 import { eliminarCita, guardarCita, moverCita, restaurarCita } from '@/modulos/agenda/guardar';
+import { accionSerie, previaSerie } from '@/modulos/agenda/serie';
 import { anularCobro, cobrar, corregirCobro, metodosPago } from '@/modulos/agenda/cobros';
 import { recibo, ticket } from '@/modulos/agenda/impresos';
 import { cierre, cierreImpreso } from '@/modulos/agenda/cierre';
@@ -25,6 +27,8 @@ import { esquema, guardarAvisos } from '@/modulos/agenda/avisos/programados';
 import { leerAjustes } from '@/modulos/agenda/avisos/ajustes';
 
 export const runtime = 'nodejs';
+/** ag-1c: salas y equipos de los estudios elegidos («1,4»). */
+const recs = (v: string | null) => (v ?? '').split(',').map(Number).filter((x) => Number.isInteger(x) && x > 0).slice(0, 20);
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 const dur = (v: string | null) => Math.max(5, Math.min(480, Number(v) || 30));
@@ -37,7 +41,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     opciones: () => opciones(q),
     eventos: () => eventos({ vista: s.get('vista') ?? 'month', fecha: s.get('fecha') ?? '', desde: s.get('desde'), hasta: s.get('hasta'), estado: s.get('estado') ?? '',
       origen: s.get('origen') ?? '', medico: Number(s.get('medico')) || 0, buscar: (s.get('buscar') ?? '').trim().slice(0, 80) }),
-    cita: () => cita(Number(s.get('id')) || 0),
+    cita: () => cita(Number(s.get('id')) || 0, q),
     kpis: () => kpis(),
     anio: () => anio(Number(s.get('year')) || 0),
     papelera_hoy: () => papeleraHoy(q),
@@ -47,12 +51,13 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     cierre_auto_estado: () => autoCierre(q),
     resumen: () => resumen(s.get('desde'), s.get('hasta'), Number(s.get('medico')) || 0),
     buscar: async () => ({ rows: await buscar(s.get('q') ?? '') }),
-    disponibilidad: () => disponibilidad(s.get('fecha') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null),
+    disponibilidad: () => disponibilidad(s.get('fecha') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null, recs(s.get('recursos'))),
     huecos: () => huecos(s.get('fecha') ?? '', Number(s.get('medico')) || null),
-    primer_hueco: () => primerHueco(s.get('desde') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null),
+    primer_hueco: () => primerHueco(s.get('desde') ?? '', dur(s.get('duracion')), Number(s.get('medico')) || null, Number(s.get('excluir')) || null, recs(s.get('recursos'))),
     lista_espera: async () => ({ rows: await listaEspera() }),
     pacientes: async () => ({ rows: await pacientesCita(s.get('q') ?? '', Number(s.get('id')) || 0) }),
     seguros: () => segurosDe(Number(s.get('paciente')) || 0), // fin-9a: los seguros del paciente para la cita
+    cobertura: () => coberturaSugerida(Number(s.get('ars')) || 0, recs(s.get('items'))), // fin-9b: tarifario de la ARS para llenar la cita
     metodos_pago: () => metodosPago(),
     recibo: () => recibo(q, Number(s.get('id')) || 0, peticionDe(req)),
     ticket: () => ticket(q, Number(s.get('id')) || 0),
@@ -76,6 +81,7 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     llamar: () => volverALlamar(q, i, p),
     guardar: () => guardarCita(q, i, p),
     mover: () => moverCita(q, i, p),
+    serie_previa: () => previaSerie(q, i), serie_accion: () => accionSerie(q, i, p), // ag-1d: citas repetidas
     eliminar: () => eliminarCita(q, i, p),
     restaurar: () => restaurarCita(q, i, p),
     espera_guardar: () => guardarEspera(q, i, p),

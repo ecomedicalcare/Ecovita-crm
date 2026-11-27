@@ -67,7 +67,7 @@ export function cuerpoCierre(c: Cierre, o: OpcCierre, sello: false | 'quieto' | 
   const [hh, mi] = [Number(ahora.slice(11, 13)), ahora.slice(14, 16)];
   const fecha = `${ahora.slice(8, 10)}/${ahora.slice(5, 7)}/${ahora.slice(0, 4)} ${String((hh % 12) || 12).padStart(2, '0')}:${mi} ${hh < 12 ? 'am' : 'pm'}`;
   const grupos = new Map<string, typeof filas>();
-  for (const r of filas) { const k = r.f.slice(0, c.p === 'anio' ? 7 : 10); grupos.set(k, [...(grupos.get(k) ?? []), r]); }
+  for (const r of filas) { const k = r.f.slice(0, c.p === 'anio' ? 7 : 10), g = grupos.get(k); if (g) g.push(r); else grupos.set(k, [r]); }
   const agrupar = (l: typeof filas) => {
     const o2 = new Map<string, { nombre: string; total: number; pacs: Set<number>; bancos: Map<string, { nombre: string; total: number; pacs: Set<number> }> }>();
     for (const r of l) {

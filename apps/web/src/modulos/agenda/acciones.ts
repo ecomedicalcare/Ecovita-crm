@@ -24,7 +24,7 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
     if (a === 'recibo') return void verRecibo(c.id);
     if (a === 'ticket') return imprimirTicket(await ticket(c.id));
     if (a === 'anular_cobro') {
-      const x = await confirmar({ title: '¿Anular el cobro?', icon: 'warning', input: 'text', inputPlaceholder: 'Motivo (obligatorio)', confirmButtonText: 'Anular cobro',
+      const x = await confirmar({ title: `¿Anular el cobro de ${c.nombre.split(/\s+/).slice(0, 2).join(' ')}?`, icon: 'warning', input: 'text', inputPlaceholder: 'Motivo (obligatorio)', confirmButtonText: 'Anular cobro',
         confirmButtonColor: '#dc2626', html: `<b>${esc(c.nombre)}</b> · ${dinero(c.monto_pagado ?? c.costo_final)}<br><small>El asiento se cancela y el dinero sale de la caja o el banco.</small>`,
         inputValidator: (v: string) => (String(v ?? '').trim().length < 4 ? 'Escribe el motivo (mínimo 4 caracteres).' : undefined) });
       if (!x.isConfirmed) return;
@@ -37,6 +37,24 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
       cerrar(); // antes de enviar: así el detalle no vuelve a pedir una cita que ya no está
       const r = await enviar('eliminar', { id: c.id, motivo: String(x.value ?? '') });
       return toast('ok', r.msg, { accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { id: c.id }).then((y) => toast('ok', y.msg)).catch(fallo) }, ms: 9000 });
+    }
+    // ag-1d: «esta y las siguientes» de una serie (solo las pendientes o confirmadas sin cobrar)
+    if (a === 'serie_cancelar') {
+      const x = await confirmar({ title: '¿Cancelar esta y las siguientes?', icon: 'warning', confirmButtonText: 'Cancelar las citas', confirmButtonColor: '#dc2626',
+        html: `<b>${esc(c.nombre)}</b><br><small>Se cancelan esta cita y las que siguen en la serie (las cobradas o con factura no se tocan).</small>` });
+      if (!x.isConfirmed) return;
+      cerrar();
+      return toast('ok', (await enviar('serie_accion', { id: c.id, accion: 'cancelar' })).msg);
+    }
+    if (a === 'serie_mover') {
+      const x = await confirmar({ title: 'Mover esta y las siguientes', icon: 'question', input: 'datetime-local', inputValue: c.fecha.slice(0, 16).replace(' ', 'T'), confirmButtonText: 'Mover',
+        html: '<small>Cada cita de la serie se corre los mismos días y queda a la nueva hora. Las que choquen o caigan fuera de horario no se mueven.</small>',
+        inputValidator: (v: string) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(v ?? '')) ? undefined : 'Elige la fecha y la hora.') });
+      if (!x.isConfirmed) return;
+      const v = String(x.value);
+      cerrar();
+      const r = await enviar<{ ok: true; msg: string; omitidas: string[] }>('serie_accion', { id: c.id, accion: 'mover', fecha: v.slice(0, 10), hora: v.slice(11, 16) });
+      return toast(r.omitidas.length ? 'warn' : 'ok', r.msg, { ms: r.omitidas.length ? 10_000 : 4000 });
     }
     if (a === 'llegada' || a === 'atencion' || a === 'deshacer') {
       const r = await enviar('flujo', { id: c.id, paso: a });

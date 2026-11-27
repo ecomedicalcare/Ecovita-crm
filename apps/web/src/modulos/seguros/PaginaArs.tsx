@@ -6,6 +6,8 @@ import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { FormArs } from './FormArs';
 import { ListaArs } from './Lista';
+import { Tarifario } from './Tarifario';
+import { Lotes } from './Lotes';
 import './seguros.css';
 
 /**
@@ -18,6 +20,8 @@ export default function PaginaArs() {
   const { puede } = useAuth(), editable = puede('puede_crear_facturas');
   const { datos: d, error, recargar } = useConsulta(api.claveLista, api.lista, { mantener: true });
   const [vista, setVista] = useState<Vista>('activas'), [q, setQ] = useState(''), [form, setForm] = useState<Partial<Ars> | null>(null);
+  const [tar, setTar] = useState<Ars | null>(null); // fin-9b: el tarifario abierto
+  const [lotesAb, setLotesAb] = useState(false); // fin-9c: reclamaciones por lote
   const filtro: Record<Vista, (a: Ars) => boolean> = { activas: (a) => a.activa, privadas: (a) => a.activa && !a.publica, publicas: (a) => a.activa && a.publica, inactivas: (a) => !a.activa };
   const items = useMemo(() => (d ?? []).filter(filtro[vista]).filter((a) => !q.trim() || `${a.nombre} ${a.rnc}`.toLowerCase().includes(q.trim().toLowerCase())), [d, vista, q]); // eslint-disable-line react-hooks/exhaustive-deps
   const cuenta = (v: Vista) => (d ?? []).filter(filtro[v]).length;
@@ -31,7 +35,8 @@ export default function PaginaArs() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="shield-plus" /></span> Seguros (ARS)</h1>
           <p className="ck-sub">Las ARS con las que trabaja la clínica y lo que cada una debe por las citas que cubrió.</p></div>
-        <div className="ck-actions">{editable && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva ARS</Boton>}</div>
+        <div className="ck-actions"><Boton icono="files" onClick={() => setLotesAb(true)}>Reclamaciones</Boton>
+          {editable && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva ARS</Boton>}</div>
       </header>
       <section className="ck-sec sg-pulso" aria-label="De un vistazo">
         {([['shield-plus', 'ARS activas', d ? nf(cuenta('activas')) : '—'], ['hand-coins', 'Por cobrar a las ARS', d ? `RD$ ${nf(total, 2)}` : '—'], ['triangle-alert', 'Activas sin RNC', d ? nf(sinRnc) : '—']] as const).map(([ic, t, n]) => (
@@ -48,8 +53,10 @@ export default function PaginaArs() {
           : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
             : !items.length ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="shield-plus" /></div><div className="ck-empty__t">{q ? 'Nada coincide con la búsqueda' : 'No hay ARS en esta vista'}</div>
               <div className="ck-empty__s">{q ? 'Prueba con otra palabra o con el RNC sin guiones.' : 'Agrega la ARS con «Nueva ARS».'}</div></div>
-              : <ListaArs items={items} editable={editable} abrir={setForm} alternar={(a) => void alternar(a)} />}
+              : <ListaArs items={items} editable={editable} abrir={setForm} alternar={(a) => void alternar(a)} tarifario={setTar} />}
       </section>
+      <Lotes abierto={lotesAb} ars={d ?? []} editable={editable} onCerrar={() => { setLotesAb(false); recargar(); }} />
+      <Tarifario ars={tar} editable={editable} onCerrar={() => setTar(null)} />
       <FormArs inicial={form} editable={editable} onCerrar={() => setForm(null)} onGuardado={() => { setForm(null); recargar(); }} />
     </div>
   );
