@@ -94,7 +94,9 @@ export interface PdfVenta {
   centro: { nombre: string; especialidad: string; direccion: string; telefono: string; whatsapp: string; email: string; rnc: string; logo: string | null; sello: string | null; sello_mm: number };
   cfg: { formato: 'carta' | 'media' | 'a5'; marca_agua: boolean; marca_alpha: number; logo: boolean; sello: boolean; pie: string; terminos: string;
     /** imp-1: ticket térmico (voucher) de 80 o 58 mm, con o sin logo. */
-    ticket_ancho: 58 | 80; ticket_logo: boolean };
+    ticket_ancho: 58 | 80; ticket_logo: boolean;
+    /** fac-2: modalidad B01/B02 (clásico con firmas y sello «Recibo pagado», o moderno) y si el vendedor sale impreso. */
+    modelo_b?: 'clasico' | 'moderno'; recibo_pagado?: boolean; firmas?: boolean; vendedor?: boolean };
   /** imp-1: vencimiento de la secuencia del NCF / e-NCF (sale en la representación impresa). */
   ncf_vence?: string | null;
   /** pos-3: ticket emitido sin conexión. «diferido» = modelo 3.2 de la DGII (no válido para fines fiscales; el e-CF llega

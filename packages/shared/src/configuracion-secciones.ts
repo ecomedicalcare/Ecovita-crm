@@ -116,6 +116,8 @@ export const ESQUEMAS_CFG = {
   facturacion: {
     fact_pdf_formato: x('carta', 6, ['carta', 'media', 'a5']), fact_pdf_marca_agua: b(true), fact_pdf_sello: b(true),
     fact_pdf_pie: x('Gracias por su confianza.', 200, undefined, true), fact_pdf_terminos: x('', 1000),
+    // fac-2: modalidad del impreso de los NCF de papel (B01/B02…): «clásico» con firmas y sello de recibo pagado, o «moderno»
+    fact_pdf_modelo_b: x('clasico', 10, ['clasico', 'moderno']), fact_pdf_recibo_pagado: b(true), fact_pdf_firmas: b(true),
     cot_validez_dias: n(15, 1, 120), agenda_factura_auto: b(true), fact_ticket_ancho: n(80, 58, 80, [58, 80]), fact_ticket_logo: b(true),
     fact_envio_asunto: x('{documento} {numero} — {centro}', 200, undefined, true),
     fact_envio_cuerpo: x('Hola {cliente}:\n\nLe compartimos su {documento} {numero} por {total}.{vence}\n\nPuede verla y descargarla aquí: {enlace}\n\nGracias por su confianza.\n{centro}\n{telefono_centro}', 4000, undefined, true),

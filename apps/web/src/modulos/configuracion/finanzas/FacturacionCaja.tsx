@@ -24,6 +24,12 @@ export function Facturacion() {
             onChange={(e) => s.poner('cot_validez_dias', Math.max(1, Math.min(120, Number(e.target.value) || 15)))} /><em>días</em></span></label>
           <Interruptor etiqueta="Marca de agua con el logo" checked={s.b<boolean>('fact_pdf_marca_agua')} onChange={(e) => s.poner('fact_pdf_marca_agua', e.target.checked)} />
           <Interruptor etiqueta="Sello de la clínica en el pie" checked={s.b<boolean>('fact_pdf_sello')} onChange={(e) => s.poner('fact_pdf_sello', e.target.checked)} />
+          <div className="ck-field cfg-full"><span className="ck-lbl">Comprobante de papel (B01, B02…)</span>
+            <Alternar etiqueta="Modalidad B01/B02" valor={s.b<string>('fact_pdf_modelo_b')} onCambiar={(v) => s.poner('fact_pdf_modelo_b', v)}
+              opciones={[{ valor: 'clasico', etiqueta: 'Con firmas y sello' }, { valor: 'moderno', etiqueta: 'Moderno' }]} />
+            <small className="cfg-hint">El e-CF (E31, E32…) siempre sale con la representación impresa de la DGII: QR abajo a la izquierda con el código de seguridad y la fecha de la firma digital.</small></div>
+          <Interruptor etiqueta="Sello digital «Recibo pagado» al cobrarla" disabled={s.b<string>('fact_pdf_modelo_b') === 'moderno'} checked={s.b<boolean>('fact_pdf_recibo_pagado')} onChange={(e) => s.poner('fact_pdf_recibo_pagado', e.target.checked)} />
+          <Interruptor etiqueta="Firma del vendedor, «Entregado por» y «Recibido por»" disabled={s.b<string>('fact_pdf_modelo_b') === 'moderno'} checked={s.b<boolean>('fact_pdf_firmas')} onChange={(e) => s.poner('fact_pdf_firmas', e.target.checked)} />
           {txt('fact_pdf_pie', 'Frase del pie')}
           {txt('fact_pdf_terminos', 'Términos y condiciones (debajo de las notas)', 3)}
           <div className="ck-field cfg-full"><span className="ck-lbl">Ticket térmico (voucher) · botón «Ticket» de la factura y del POS</span>
@@ -34,7 +40,8 @@ export function Facturacion() {
       </Tarjeta>
       <PreviaFactura base={(s.d?.extra as { pdf?: Pick<PdfVenta, 'centro' | 'cfg'> } | undefined)?.pdf} cfg={{ formato: s.b<PdfVenta['cfg']['formato']>('fact_pdf_formato'),
         marca_agua: s.b<boolean>('fact_pdf_marca_agua'), sello: s.b<boolean>('fact_pdf_sello'), pie: s.b<string>('fact_pdf_pie'), terminos: s.b<string>('fact_pdf_terminos'),
-        ticket_ancho: s.b<number>('fact_ticket_ancho') === 58 ? 58 : 80, ticket_logo: s.b<boolean>('fact_ticket_logo') }} /></div>
+        ticket_ancho: s.b<number>('fact_ticket_ancho') === 58 ? 58 : 80, ticket_logo: s.b<boolean>('fact_ticket_logo'),
+        modelo_b: s.b<string>('fact_pdf_modelo_b') === 'moderno' ? 'moderno' : 'clasico', recibo_pagado: s.b<boolean>('fact_pdf_recibo_pagado'), firmas: s.b<boolean>('fact_pdf_firmas') }} /></div>
       <Tarjeta id="cfgFactEnvio" icono="send" tinte="violet" titulo="Mensajes al enviarla" desc={<>Correo (con el PDF adjunto) y WhatsApp. Variables: <code>{VARS}</code></>}>
         <div className="cfg-hub-grid">{txt('fact_envio_asunto', 'Asunto del correo')}{txt('fact_envio_cuerpo', 'Cuerpo del correo', 7)}{txt('fact_envio_wa', 'Mensaje de WhatsApp', 4)}</div>
       </Tarjeta>

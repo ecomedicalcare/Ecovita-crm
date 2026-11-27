@@ -1,5 +1,6 @@
 import type { PdfVenta } from '@ecovita/shared';
 import { C, PAPEL, dmy, e, medidas } from '../../docmed/pdf/cuerpo';
+import { conSelloPagado, selloPagado } from './firmas';
 
 /**
  * Cuerpo de la factura (fin-4b): mismo lenguaje de la receta y la orden médica (cabecera en degradado suave, barra de
@@ -21,6 +22,7 @@ export function cuerpoFactura(p: PdfVenta, logo: string | null) {
   const nc = d.tipo === 'nota_credito', ref = nc ? d.notas_credito[0] : null;
   const titulo = nc ? `Nota de crédito${ecf ? ' electrónica' : ''}` : cot ? 'Cotización' : ecf ? `Factura de ${TIPO_NCF[d.ncf_tipo] ?? 'crédito fiscal'}` : d.ncf_tipo === 'B01' ? 'Factura de crédito fiscal' : 'Factura de consumo';
   const m = (n: number) => dinero(n, d.moneda), c = p.centro;
+  const vend = !cot && p.cfg.vendedor !== false && d.vendedor ? `${d.vendedor}${d.vendedor_tipo ? ` · ${d.vendedor_tipo}` : ''}` : '';
   const tarjeta = (t: string, filas: [string, string][]) => `<td style="width:49%;vertical-align:top;padding:${mm(3)} ${mm(3.5)};background:#f8fafc;border:0.6px solid #e2e8f0;border-radius:${mm(2.5)};">
 <div style="font-size:${pt(7)};font-weight:bold;letter-spacing:1.2px;color:${color};text-transform:uppercase;margin-bottom:${mm(1.5)};">${e(t)}</div>
 ${filas.filter(([, v]) => v).map(([l, v], i) => `<div style="font-size:${pt(i ? 8.5 : 10.5)};${i ? `color:#475569;` : `font-weight:bold;color:${C.txt};`}line-height:1.45;">${l ? `<span style="color:${C.mut};">${e(l)}</span> ` : ''}${e(v)}</div>`).join('')}</td>`;
@@ -44,6 +46,7 @@ ${logo ? `<td style="width:${mm(22)};padding:${mm(4)} ${mm(2)} ${mm(4)} ${mm(4)}
 <td style="padding:${mm(4)} ${mm(2)} ${mm(4)} ${logo ? mm(1) : mm(5)};vertical-align:middle;">
 <div style="font-size:${pt(16)};font-weight:bold;color:${C.azul};line-height:1.15;">${e(c.nombre)}</div>
 ${c.especialidad ? `<div style="font-size:${pt(9)};color:#1d4ed8;margin-top:2px;">${e(c.especialidad)}</div>` : ''}
+${d.sucursal ? `<div style="font-size:${pt(8.5)};color:${C.txt};margin-top:2px;">${e(d.sucursal)}${d.sucursal_direccion ? ` · ${e(d.sucursal_direccion)}` : ''}${d.sucursal_telefono ? ` · Tel. ${e(d.sucursal_telefono)}` : ''}</div>` : ''}
 <div style="font-size:${pt(8.5)};color:${C.mut};margin-top:2px;">${[c.rnc ? `RNC ${c.rnc}` : '', c.direccion].filter(Boolean).map(e).join('   |   ')}</div></td>
 <td style="width:${mm(62)};padding:${mm(4)} ${mm(4)} ${mm(4)} ${mm(2)};vertical-align:middle;text-align:right;">
 <table cellspacing="0" cellpadding="0" align="right" style="border-collapse:collapse;"><tr><td style="background:${color};color:#fff;padding:${mm(1.5)} ${mm(2.6)};font-size:${pt(7.5)};font-weight:bold;letter-spacing:.5px;text-transform:uppercase;text-align:center;border-radius:${mm(1)};">${e(titulo)}</td></tr></table>
@@ -54,9 +57,10 @@ ${p.ncf_vence && !cot && !['E32', 'E33', 'E34'].includes(d.ncf.slice(0, 3)) ? `<
 <div style="height:${mm(1.2)};margin:${mm(1.5)} 0 ${mm(3.5)};background:${color};background-image:linear-gradient(90deg,${color} 0%,#60a5fa 100%);border-radius:2px;"></div>
 ${d.estado === 'anulada' ? `<div style="margin:0 0 ${mm(3)};padding:${mm(2)} ${mm(3)};border:1.2px solid #fca5a5;background:#fef2f2;color:#b91c1c;font-size:${pt(10)};font-weight:bold;border-radius:${mm(2)};">&#9888; COMPROBANTE ANULADO${d.motivo_anulacion ? ` — ${e(d.motivo_anulacion)}` : ''}</div>` : ''}
 <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;margin:0 0 ${mm(4)};"><tr>
-${tarjeta(cot ? 'Cotizado a' : 'Facturado a', [['', d.cliente_nombre], [d.cliente_rnc ? (d.cliente_rnc.replace(/\D/g, '').length === 9 ? 'RNC Cliente' : 'Cédula Cliente') : '', d.cliente_rnc], ['', d.cliente_correo], ['', d.cliente_telefono]])}<td style="width:${mm(3)};"></td>
+${tarjeta(cot ? 'Cotizado a' : 'Facturado a', [[ecf ? 'Razón Social Cliente:' : '', d.cliente_nombre], [d.cliente_rnc ? (d.cliente_rnc.replace(/\D/g, '').length === 9 ? 'RNC Cliente' : 'Cédula Cliente') : '', d.cliente_rnc], ['', d.cliente_correo], ['', d.cliente_telefono]])}<td style="width:${mm(3)};"></td>
 ${tarjeta('Comprobante', [['', `${cot ? 'Emitida el' : 'Fecha Emisión:'} ${dmy(d.fecha)}`], [cot ? 'Válida hasta' : 'Pago', cot ? (d.vence ? dmy(d.vence) : '') : d.vence && d.vence !== d.fecha ? `Crédito, vence el ${dmy(d.vence)}` : 'Al contado'], ['Moneda', d.moneda === 'DOP' ? 'Peso dominicano (DOP)' : d.moneda],
-  [d.ncf && !ecf && d.ncf_tipo ? 'Tipo' : '', d.ncf && !ecf ? `${d.ncf_tipo} · ${TIPO_NCF[d.ncf_tipo] ?? ''}` : ''], [d.documento_origen ? (nc ? 'Modifica la factura' : 'Cotización') : '', d.documento_origen], [ref ? 'NCF modificado' : '', ref ? `${ref.ncf} (${dmy(ref.fecha)})` : '']])}</tr></table>
+  [d.ncf && !ecf && d.ncf_tipo ? 'Tipo' : '', d.ncf && !ecf ? `${d.ncf_tipo} · ${TIPO_NCF[d.ncf_tipo] ?? ''}` : ''], [d.documento_origen ? (nc ? 'Modifica la factura' : 'Cotización') : '', d.documento_origen], [ref ? 'NCF modificado' : '', ref ? `${ref.ncf} (${dmy(ref.fecha)})` : ''],
+  [vend ? 'Vendedor' : '', vend]])}</tr></table>
 <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
 <tr style="background:${color};">${th('#', 'left', mm(7))}${th('Descripción', 'left')}${th('Cant.', 'right', mm(13))}${th('Precio', 'right', mm(26))}${th('ITBIS', 'right', mm(22))}${th('Total', 'right', mm(28))}</tr>
 ${filas}</table>
@@ -68,5 +72,6 @@ ${p.cfg.terminos ? `<div style="margin-top:${mm(2.5)};font-size:${pt(7.5)};color
 <td style="padding:${mm(2.6)} ${mm(3.5)};font-size:${pt(8)};font-weight:bold;letter-spacing:1px;color:#dbeafe;text-transform:uppercase;">Total</td>
 <td style="padding:${mm(2.6)} ${mm(3.5)};text-align:right;font-size:${pt(14)};font-weight:bold;color:#fff;white-space:nowrap;">${m(t.total)}</td></tr></table>
 ${pagado ? `<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:${mm(1.5)};">${fila('Pagado', m(d.pagado))}${fila('Saldo pendiente', m(d.saldo), true)}</table>` : ''}
-${!cot && !nc && d.estado === 'pagada' && !(d.acreditado >= d.total - 0.005) ? `<div style="margin-top:${mm(2)};text-align:center;"><span style="display:inline-block;padding:${mm(1)} ${mm(3)};border:1.2px solid #059669;color:#059669;border-radius:${mm(5)};font-size:${pt(8)};font-weight:bold;letter-spacing:1.5px;">&#10003; PAGADA</span></div>` : ''}</td></tr></table>`;
+${conSelloPagado(p) && !(d.acreditado >= d.total - 0.005) ? selloPagado(p) : ''}
+${!conSelloPagado(p) && !cot && !nc && d.estado === 'pagada' && !(d.acreditado >= d.total - 0.005) ? `<div style="margin-top:${mm(2)};text-align:center;"><span style="display:inline-block;padding:${mm(1)} ${mm(3)};border:1.2px solid #059669;color:#059669;border-radius:${mm(5)};font-size:${pt(8)};font-weight:bold;letter-spacing:1.5px;">&#10003; PAGADA</span></div>` : ''}</td></tr></table>`;
 }
