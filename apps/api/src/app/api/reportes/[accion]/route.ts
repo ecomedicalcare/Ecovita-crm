@@ -1,0 +1,23 @@
+import { conAuth } from '@/lib/auth/guard';
+import { HttpError, json } from '@/lib/http';
+import { peticionDe } from '@/modulos/acceso/peticion';
+import { datosRep, excelRep, pdfRep } from '@/modulos/reportes/datos';
+
+export const runtime = 'nodejs';
+const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
+type P = { accion: string };
+
+/** GET /api/reportes/:accion — datos (pantalla) y excel (los mismos datos con membrete; queda en la bitácora). */
+export const GET = conAuth<P>('puede_ver_reportes', async (req, ctx, { accion }) => {
+  const s = new URL(req.url).searchParams, q = { uid: ctx.usuarioId, claims: ctx.claims };
+  if (accion === 'datos') return json(await datosRep(q, s), SIN_CACHE);
+  if (accion === 'excel') return json(await excelRep(q, s, peticionDe(req)), SIN_CACHE);
+  throw new HttpError(404, 'Acción no encontrada', 'no_encontrado');
+});
+
+/** POST /api/reportes/pdf — el PDF se imprime en la pantalla; aquí se registra en la bitácora. */
+export const POST = conAuth<P>('puede_ver_reportes', async (req, ctx, { accion }) => {
+  const q = { uid: ctx.usuarioId, claims: ctx.claims }, i = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  if (accion === 'pdf') return json(await pdfRep(q, i, peticionDe(req)));
+  throw new HttpError(404, 'Acción no encontrada', 'no_encontrado');
+});
