@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, PestanasGoo, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { CLAVE_METODOS, cierre, claveCierre, metodosPago, type Cierre, type FiltroCierre, type PeriodoCierre } from '../api';
+import { cierre, claveCierre, type Cierre, type FiltroCierre, type PeriodoCierre } from '../api';
 import { imprimirCierre } from '../imprimir';
 import { documentoCierre, guardarOpc, opcGuardadas } from './recibo';
 import { Previa } from './Previa';
@@ -45,7 +45,7 @@ function textoResumen(d: Cierre, montos: boolean) {
     l.push(d.nombres ? `• ${m.nombre} (${m.n}): ${dinero(m.total)}` : `• ${m.nombre}: ${pacTxt(m.pac)}${montos ? ` · ${dinero(m.total)}` : ''}`);
     for (const b of m.bancos) l.push(d.nombres ? `   - ${b.nombre} (${b.n}): ${dinero(b.total)}` : `   - ${b.nombre}: ${pacTxt(b.pac)}${montos ? ` · ${dinero(b.total)}` : ''}`);
   }
-  l.push(d.nombres ? `*Total: ${dinero(d.total)}* · ${d.n} ${d.n === 1 ? 'cita' : 'citas'}` : `*${pacTxt(d.pacientes)}* · ${d.n} ${d.n === 1 ? 'cita' : 'citas'}${montos ? ` · *Total: ${dinero(d.total)}*` : ''}`);
+  l.push(d.nombres ? `*Total: ${dinero(d.total)}* · ${d.n} ${d.n === 1 ? 'cobro' : 'cobros'}` : `*${pacTxt(d.pacientes)}* · ${d.n} ${d.n === 1 ? 'cobro' : 'cobros'}${montos ? ` · *Total: ${dinero(d.total)}*` : ''}`);
   return l.join('\n');
 }
 
@@ -58,7 +58,6 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
   const poner = (c: Partial<FiltroCierre>) => setF((a) => ({ ...a, excluir: [], ...c }));
   const clave = claveCierre(fmt.elegir ? f : { ...f, excluir: [] });
   const { datos, error, cargando } = useConsulta(clave, () => cierre(clave), { activa: abierto, mantener: true });
-  const mp = useConsulta(CLAVE_METODOS, metodosPago, { activa: abierto, frescoMs: 60_000 });
   const opc = { formato: fmt.formato, montos: fmt.montos, detalle: fmt.detalle };
   // Imprimir: precarga en el botón y el sello «VALIDADO» cae en su espacio bajo el TOTAL (Auténtico · Moxen); luego sale a la
   // impresora con el mismo sello
@@ -81,7 +80,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
 
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Recibo de cierre" icono="receipt-text" tamano="xl"
-      subtitulo="Cuánto se facturó: pacientes y métodos de pago"
+      subtitulo="Cuánto se cobró en la Agenda, Ventas y el POS"
       pie={<>
         <Boton variante="ghost" icono="copy" disabled={!datos} onClick={() => void copiar()}>Copiar resumen</Boton>
         <div className="ck-modal__foot-r"><Boton variante="ghost" icono="external-link" disabled={!datos} onClick={abrirAparte}>Abrir</Boton>
@@ -105,12 +104,12 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
           )}
           {error && !datos ? <p className="hc-err" role="alert">{error}</p> : !datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (<>
             <Kpis d={datos} montos={fmt.montos} />
-            {!datos.nTodos ? <Vacio icono="receipt" titulo="Sin cobros en este período" detalle="Aquí sale lo cobrado (o completado) en las fechas elegidas." /> : (<>
+            {!datos.nTodos ? <Vacio icono="receipt" titulo="Sin cobros en este período" detalle="Aquí sale lo cobrado en la Agenda, Ventas y el POS en las fechas elegidas." /> : (<>
               <Metodos d={datos} montos={fmt.montos} metodo={f.metodo} filtrar={(id) => poner({ metodo: id })} />
               <Serie d={datos} entrar={entrar} />
             </>)}
             {verMontos && <Produccion f={f} filtrar={(medico) => poner({ medico })} />}
-            <Filtros f={f} poner={poner} fmt={fmt} setFmt={setFmt} op={op} tipos={mp.datos?.tipos ?? []} />
+            <Filtros f={f} poner={poner} fmt={fmt} setFmt={setFmt} op={op} />
             {fmt.elegir && <Elegir d={datos} fuera={f.excluir} poner={(ids) => setF((a) => ({ ...a, excluir: ids }))} />}
             <Automatico auto={datos.auto} />
           </>)}

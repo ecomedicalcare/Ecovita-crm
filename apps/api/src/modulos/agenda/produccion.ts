@@ -2,6 +2,7 @@ import { redondear2 as r2, type ProduccionMedicos } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
 import { esFecha, exigir, hoyRd, nombreMedico, puede, type Quien } from './comun';
 import { periodo } from './cierre';
+import { CTE_DINERO } from './dinero';
 
 /**
  * ag-2d · §4.4 Producción por médico y estudio (decisiones de Carlos del 27-nov: manda Ventas; los montos por médico
@@ -11,34 +12,7 @@ import { periodo } from './cierre';
  * cita) según su monto (H4: con el filtro de médico ya no se le da la cita entera a cada médico). Lo que no tiene médico
  * va en «Sin médico». La suma de todas las filas es el total cobrado del período.
  */
-const TZ = `'America/Santo_Domingo'`;
-const EN = (col: string) => `(${col} AT TIME ZONE ${TZ})::date BETWEEN :d::date AND :h::date`;
-// La cita no tiene una factura vigente con un cobro vigente: si la tiene, ese dinero ya cuenta en Ventas (D2)
-const SIN_VENTA = (cita: string) => `NOT EXISTS (SELECT 1 FROM ventas.documentos vd JOIN ventas.cobros vc ON vc.documento_id = vd.id AND vc.anulado_en IS NULL
-  WHERE vd.cita_id = ${cita} AND vd.tipo = 'factura' AND vd.estado <> 'anulada' AND vd.deleted_at IS NULL)`;
-
-const SQL = `WITH mv AS (
-    SELECT c.documento_id AS doc, NULL::bigint AS cita, c.monto AS m FROM ventas.cobros c WHERE ${EN('c.fecha')}
-    UNION ALL SELECT c.documento_id, NULL, -c.monto FROM ventas.cobros c WHERE c.anulado_en IS NOT NULL AND ${EN('c.anulado_en')}
-    UNION ALL SELECT NULL, p.cita_id, p.monto FROM agenda.cita_pagos p WHERE p.deleted_at IS NULL AND ${EN('p.creado_en')} AND ${SIN_VENTA('p.cita_id')}
-    UNION ALL SELECT NULL, p.cita_id, -p.monto FROM agenda.cita_pagos p WHERE p.deleted_at IS NULL AND p.anulado_en IS NOT NULL AND ${EN('p.anulado_en')} AND ${SIN_VENTA('p.cita_id')}
-    -- cobros de la Agenda de antes de ag-2b (sin registro en cita_pagos)
-    UNION ALL SELECT NULL, ci.id, coalesce(ci.monto_pagado, ci.costo_final, 0) FROM agenda.citas ci WHERE ci.deleted_at IS NULL AND ci.estado <> 'cancelada'
-      AND ci.pagado_at IS NOT NULL AND ${EN('ci.pagado_at')} AND NOT EXISTS (SELECT 1 FROM agenda.cita_pagos p WHERE p.cita_id = ci.id) AND ${SIN_VENTA('ci.id')}
-  ),
-  lin AS (
-    SELECT l.documento_id AS doc, coalesce(l.medico_id, ci.medico_id) AS med, coalesce(nullif(l.descripcion, ''), 'Sin descripción') AS est,
-      coalesce(l.total / nullif(sum(l.total) OVER (PARTITION BY l.documento_id), 0), 1.0 / count(*) OVER (PARTITION BY l.documento_id)) AS w
-    FROM ventas.lineas l JOIN ventas.documentos d ON d.id = l.documento_id LEFT JOIN agenda.citas ci ON ci.id = d.cita_id
-    WHERE l.documento_id IN (SELECT doc FROM mv WHERE doc IS NOT NULL)
-  ),
-  est AS (
-    SELECT ce.cita_id AS cita, coalesce(ce.medico_id, ci.medico_id) AS med, coalesce(nullif(ce.estudio, ''), ci.estudio, 'Sin estudio') AS est,
-      coalesce(ce.costo / nullif(sum(ce.costo) OVER (PARTITION BY ce.cita_id), 0), 1.0 / count(*) OVER (PARTITION BY ce.cita_id)) AS w
-    FROM agenda.cita_estudios ce JOIN agenda.citas ci ON ci.id = ce.cita_id WHERE ce.deleted_at IS NULL AND ce.cita_id IN (SELECT cita FROM mv WHERE cita IS NOT NULL)
-    UNION ALL SELECT ci.id, ci.medico_id, coalesce(nullif(ci.estudio, ''), 'Sin estudio'), 1.0 FROM agenda.citas ci
-    WHERE ci.id IN (SELECT cita FROM mv WHERE cita IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM agenda.cita_estudios ce WHERE ce.cita_id = ci.id AND ce.deleted_at IS NULL)
-  ),
+const SQL = `WITH ${CTE_DINERO},
   partes AS (
     SELECT lin.med, lin.est, mv.m * lin.w AS m, mv.m > 0 AS cobro FROM mv JOIN lin ON lin.doc = mv.doc
     UNION ALL SELECT est.med, est.est, mv.m * est.w, mv.m > 0 FROM mv JOIN est ON est.cita = mv.cita
