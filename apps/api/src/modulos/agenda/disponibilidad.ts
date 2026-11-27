@@ -59,6 +59,10 @@ async function ventana(fecha: string, medico: number | null): Promise<Ventana> {
     const mh = await sel<{ i: string; f: string }>(`SELECT to_char(hora_inicio,'HH24:MI') AS i, to_char(hora_fin,'HH24:MI') AS f FROM clinico.medico_horarios
         WHERE medico_id = :m AND dia_semana = :d AND activo ORDER BY hora_inicio`, { m: medico, d: diaIso(fecha) });
     if (!mh.length) return { error: 'El médico no atiende ese día' };
+    // ag-1c: ausencia del médico (vacaciones, congreso…)
+    const au = await uno<{ motivo: string }>(`SELECT motivo FROM clinico.medico_ausencias WHERE medico_id = :m AND deleted_at IS NULL AND :f::date BETWEEN desde AND hasta
+        ORDER BY desde LIMIT 1`, { m: medico, f: fecha });
+    if (au) return { error: `El médico no atiende ese día (${au.motivo})` };
     tramos = mh.map((x) => [min(x.i), min(x.f)]);
     if (tramos[0]![0] > min(ini)) ini = mh[0]!.i;
     if (Math.max(...tramos.map((x) => x[1])) < min(fin)) fin = hm(Math.max(...tramos.map((x) => x[1])));

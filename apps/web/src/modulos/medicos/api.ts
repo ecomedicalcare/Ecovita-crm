@@ -64,3 +64,9 @@ export const enCrm = {
   evaluaciones: (q = '') => `/evaluacion_medica${q}`,
   firma: (id: number) => urlCrm(`medicos.php?id=${id}&tab=firma`)!,
 };
+/** ag-1c: ausencias del médico (días en que no atiende). */
+export const claveAusencias = (id: number) => `/api/medicos/${id}/ausencias`;
+export const ausencias = (id: number) => api<import('@ecovita/shared').AusenciaMedico[]>(claveAusencias(id), { cache: 'no-store' });
+export const agregarAusencia = (id: number, a: { desde: string; hasta: string; motivo: string }) =>
+  api<{ success: true; mensaje: string; citas: number }>(claveAusencias(id), json('POST', a));
+export const quitarAusencia = (id: number, ausencia: number) => api<{ success: true; mensaje: string }>(`${claveAusencias(id)}?ausencia=${ausencia}`, { method: 'DELETE' });

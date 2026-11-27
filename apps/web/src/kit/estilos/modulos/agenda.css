@@ -36,3 +36,5 @@
 .ag-doc .crm-ico { width: 13px; height: 13px; } .ag-doc--ok { color: #059669; } .ag-doc--mal { color: #dc2626; } .ag-doc--info { color: var(--ck-muted); }
 .ag-edad { font-weight: 500; color: var(--ck-muted); font-size: .74rem; }
 .ag-form__lector { margin-left: auto; }
+.ag-doc--aviso { color: #b45309; }
+.ag-otras { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .55rem; }
