@@ -9,6 +9,8 @@ import { Previa } from './Previa';
 import { dinero, sumar, sumarMes } from '../util';
 import { Automatico, Filtros, type Formato } from './Opciones';
 import { Elegir, Kpis, Metodos, Serie } from './Resumen';
+import { Produccion } from './Produccion';
+import { useAuth } from '@/auth/AuthContext';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { copiarTexto } from '@/lib/portapapeles';
 import '@/kit/estilos/modulos/agenda.css';
@@ -48,6 +50,7 @@ function textoResumen(d: Cierre, montos: boolean) {
 }
 
 export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
+  const verMontos = useAuth().puede('puede_ver_facturas'); // ag-2d: los montos por médico piden «Ver facturas»
   const [f, setF] = useState<FiltroCierre>(() => ({ p: 'dia', f: op.hoy, desde: op.hoy, hasta: op.hoy, metodo: 0, medico: 0, nombres: true, excluir: [] }));
   const [fmt, setFmtS] = useState<Formato>(() => ({ ...opcGuardadas(), elegir: false }));
   const setFmt = (c: Partial<Formato>) => setFmtS((a) => { const n = { ...a, ...c }; guardarOpc({ formato: n.formato, montos: n.montos, detalle: n.detalle }); return n; });
@@ -106,6 +109,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
               <Metodos d={datos} montos={fmt.montos} metodo={f.metodo} filtrar={(id) => poner({ metodo: id })} />
               <Serie d={datos} entrar={entrar} />
             </>)}
+            {verMontos && <Produccion f={f} filtrar={(medico) => poner({ medico })} />}
             <Filtros f={f} poner={poner} fmt={fmt} setFmt={setFmt} op={op} tipos={mp.datos?.tipos ?? []} />
             {fmt.elegir && <Elegir d={datos} fuera={f.excluir} poner={(ids) => setF((a) => ({ ...a, excluir: ids }))} />}
             <Automatico auto={datos.auto} />

@@ -34,9 +34,9 @@
 | # | Sev. | Hallazgo | Arreglo | Visible | Estado |
 |---|---|---|---|---|---|
 | H1 | Alta | Lo cobrado en la Agenda sin factura no entra a ningún turno: el cajón tiene un sobrante falso (C65) | §4.1: `agenda.cita_pagos` con `caja_sesion_id`, sumado en `totalesDe` | sí | **arreglado** (065, ag-2b) |
-| H2 | Alta | Tres totales distintos para el mismo día (Agenda, Ventas y `resumen.ts`) | §4.4: una sola fuente (C63) | sí | pendiente |
-| H3 | Media | Anular cambia días pasados del reporte de la Agenda; el día de la devolución no la muestra | Contar por movimiento | sí | pendiente |
-| H4 | Media | Con el filtro de médico, cada médico recibe la cita entera | Prorrateo por estudio o línea | sí | pendiente |
+| H2 | Alta | Tres totales distintos para el mismo día (Agenda, Ventas y `resumen.ts`) | §4.4: una sola fuente (C63) | sí | **arreglado** (ag-2d): la producción por médico sale de una sola fuente |
+| H3 | Media | Anular cambia días pasados del reporte de la Agenda; el día de la devolución no la muestra | Contar por movimiento | sí | **arreglado** (ag-2d) en la producción por médico: cuenta por movimiento |
+| H4 | Media | Con el filtro de médico, cada médico recibe la cita entera | Prorrateo por estudio o línea | sí | **arreglado** (ag-2d) en la producción por médico: prorrateo por línea o estudio |
 | H5 | Media | Un turno reabierto recibe cobros nuevos (C67) | Estado `revision`, que no cobra | no | **arreglado** (064): reabrir y el reconteo pasan el turno a «revisión», que no recibe cobros; probado |
 | H6 | Media | Turno olvidado o que pasa la medianoche; solo su dueño lo cierra (C66) | Aviso, bloqueo y cierre por un supervisor | sí | **arreglado**: «Por revisar» lista los turnos de otros (y el propio de ayer); el supervisor los cuenta sin ver lo esperado y los cierra |
 | H7 | Media | La moneda extranjera se suma como pesos (C68) | Totales por moneda | no | pendiente |
@@ -154,6 +154,25 @@ fuera de la tolerancia.
 - **Cuadre:** C70 (efectivo de un turno que no entró a su caja) y C71 (esperado guardado distinto de la fórmula). C60 ya
   no cuenta las citas canceladas.
 - Probado por la API y en pantalla (375 y 1280 px, claro y oscuro; cierre ciego con una cajera ficticia).
-- **Siguiente (ag-2d):**
-  - §4.4: reporte de producción por médico con el mismo total que Ventas (H2, H3, H4);
-  - H7 moneda, H14 métodos, H15 «PRELIMINAR», H9 impreso en carta y `descuento_por`.
+
+## ag-2d hecho (27-nov-2026)
+- **§4.4 Producción por médico y estudio:** bloque nuevo en el recibo de cierre de la Agenda (`/api/agenda/produccion`).
+  - **H2, una sola fuente:** suma los cobros de Ventas y del POS y lo cobrado en la Agenda sin factura cobrada en Ventas.
+    El total del día y del mes es igual al de C64.
+  - **H3, por movimiento:** el cobro cuenta el día que entró y su anulación resta el día que se anuló. Ya no cambia días
+    pasados.
+  - **H4, prorrateo:** cada cobro se reparte entre las líneas de su factura, o los estudios de su cita, según su monto.
+    Lo que no tiene médico va en «Sin médico».
+  - Solo lo ve quien tiene «Ver facturas» (decisión 5).
+  - Tocar un médico filtra el recibo por él.
+  - Sin migración.
+- El recibo de cierre en sí no cambia: sigue contando solo lo que no se cobró en Ventas (D2), y su filtro de médico sigue
+  dando la cita entera. Para los montos por médico manda el bloque nuevo. Unificar el recibo con esta fuente queda para
+  mostrárselo a Carlos.
+- Probado por la API y en pantalla (375 y 1280 px, claro y oscuro).
+- **Siguiente (ag-2e):**
+  - H7: totales por moneda;
+  - H14: un solo catálogo de métodos;
+  - H15: «PRELIMINAR» en el cierre automático con turnos abiertos;
+  - H9: impreso del turno en carta;
+  - `descuento_por`: quién autorizó el descuento.

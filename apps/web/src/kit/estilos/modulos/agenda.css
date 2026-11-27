@@ -14,3 +14,9 @@
 @import '../ecovita/agenda-13.css';
 @import '../ecovita/agenda-14.css';
 @import '../ecovita/agenda-15.css';
+/* ag-2d · Producción por médico en el recibo de cierre (mismas piezas que la barra por método) */
+.ag-cz__prod { margin-top: .4rem; }
+.ag-cz__prod-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .6rem; margin: 0 0 .5rem; font-size: .92rem; font-weight: 700; }
+.ag-cz__prod-t small { font-weight: 500; font-size: .75rem; color: var(--ck-muted); }
+.ag-cz__prod button:disabled { cursor: default; opacity: 1; }
+.ag-cz__prod .ag-cz__bancos b, .ag-cz__prod .ag-cz__leg b { white-space: nowrap; }
