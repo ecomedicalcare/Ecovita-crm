@@ -99,7 +99,8 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
 }
 
 export async function anularCobro(q: Quien, i: In, p: Peticion) {
-  exigir(puede(q, 'puede_cambiar_estado'), 'No tienes permiso para anular cobros.');
+  // flu-2 / H14 (Carlos): devolver dinero pide el mismo permiso que en Ventas («Anular facturas»)
+  exigir(puede(q, 'puede_anular_facturas'), 'No tienes permiso para anular cobros (pide «Anular facturas»).');
   const id = Number(i.id) || 0;
   const motivo = String(i.motivo ?? '').trim().slice(0, 150);
   if (!id) throw err('Cita no válida.');

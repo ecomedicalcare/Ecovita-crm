@@ -57,7 +57,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
               !!c.hora_llegada && activa && { ico: 'undo-2', txt: c.hora_inicio_atencion ? 'Deshacer «en atención»' : 'Deshacer «llegó»', fn: () => accion(c, 'deshacer') },
               c.estado === 'pendiente' && principal?.[0] !== 'confirmada' && { ico: 'circle-check', txt: 'Confirmar', fn: () => accion(c, 'confirmada') },
               c.estado !== 'completada' && principal?.[0] !== 'completada' && { ico: 'flag', txt: 'Completar', fn: () => accion(c, 'completada') },
-              ['cancelada', 'no_show', 'completada'].includes(c.estado) && { ico: 'rotate-ccw', txt: 'Volver a pendiente', fn: () => accion(c, 'pendiente') },
+              ['cancelada', 'no_show', 'completada'].includes(c.estado) && !(c.estado === 'completada' && c.pagado) && { ico: 'rotate-ccw', txt: 'Volver a pendiente', fn: () => accion(c, 'pendiente') },
               '-',
               c.estado !== 'no_show' && !c.pagado && { ico: 'ban', txt: 'No se presentó', fn: () => accion(c, 'no_show') },
               c.estado !== 'cancelada' && !c.pagado && { ico: 'circle-x', txt: 'Cancelar la cita', fn: () => accion(c, 'cancelada'), danger: true },
@@ -138,10 +138,10 @@ function Cobro({ c, op, accion }: { c: CitaAgenda; op: OpcionesAgenda; accion: (
   if (c.pagado) return (
     <div className="ag-det__cobro">
       <Boton variante="ghost" tamano="sm" icono="printer" onClick={() => accion(c, 'recibo')}>Recibo</Boton>
-      <Boton variante="ghost" tamano="sm" icono="chevron-down" onClick={(e) => abrirMenu(e.currentTarget, [
+      {(op.perm.anularCobro || (op.perm.corregirCobro && !!c.metodo_pago_id)) && <Boton variante="ghost" tamano="sm" icono="chevron-down" onClick={(e) => abrirMenu(e.currentTarget, [
         op.perm.corregirCobro && !!c.metodo_pago_id && { ico: 'pencil', txt: 'Corregir método, cuenta o fecha', fn: () => accion(c, 'corregir_cobro') },
-        { ico: 'undo-2', txt: 'Anular el cobro', fn: () => accion(c, 'anular_cobro'), danger: true },
-      ])}>Cobro</Boton>
+        op.perm.anularCobro && { ico: 'undo-2', txt: 'Anular el cobro', fn: () => accion(c, 'anular_cobro'), danger: true },
+      ])}>Cobro</Boton>}
     </div>
   );
   if (!(Number(c.costo_final) > 0) || ['cancelada', 'no_show'].includes(c.estado)) return null;

@@ -61,6 +61,11 @@ mismo criterio.
      confianza.
    - Si no cargan, como pasa en claude.ai/code en la nube, la IA **lee las skills directo del repo**:
      `ecovita-skills/plugins/<plugin>/skills/*/SKILL.md` (96 skills en 5 plugins) y las usa igual.
+   - **Para que carguen como skills de verdad en la nube** (probado 27-nov): enlazarlas a nivel de usuario y aparecen al
+     instante en la herramienta Skill, con sus agentes:
+     `for d in /home/user/ecovita-skills/plugins/*/skills/*/; do ln -sfn "$d" ~/.claude/skills/$(basename $d); done` y
+     `ln -sf /home/user/ecovita-skills/plugins/{ecovita,frontend}/agents/*.md ~/.claude/agents/` (antes, `mkdir -p` de
+     las dos carpetas). No toca ningún repo.
    - Para diseño, siempre Impeccable (`plugins/diseno`): `critique` + `audit` + `polish` antes de cerrar un módulo.
    - Además: `.claude/skills/design-taste-frontend`, solo para movimiento y microinteracciones.
    - A mano en la CLI: `/plugin marketplace add ecomedicalcare/ecovita-skills` y `/plugin install <nombre>@ecovita-skills`.
@@ -121,7 +126,16 @@ mismo criterio.
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (26-nov-2026)
+## 6. Dónde quedamos (27-nov-2026)
+
+> **27-nov:** Carlos decidió lo pendiente de flu-2 y quedó arreglado (rama `claude/dreamy-johnson-dxx31y`, sin migración):
+> - **H8:** un solo «Anular venta y cobros» (modal con los cobros que se revierten; todo en una transacción).
+> - **H12:** al anular la factura de una cita, también se anula su cobro.
+> - **H14:** anular un cobro en la Agenda pide «Anular facturas», igual que en Ventas.
+> - **H15a:** una cita cobrada no sale de «completada» sin anular antes el cobro.
+> - Decidido para la ronda **H2 + H3** (nota de crédito B04/E34 y ANECF): parcial o total, y «Devolver al inventario» en
+>   cada nota. Es lo siguiente; después, flu-3 (inventario).
+>
 
 > **26-nov (9):** traspaso con el **arranque de cada chat en la otra cuenta** (§4, #178). Además:
 > - **flu-2** (anulaciones y reversos) auditada. Arreglos:
@@ -368,7 +382,11 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Otra cuenta de Carlos** (desde el 26-nov): migra otros módulos en paralelo. Arranca con la §4 y anota aquí su rama y
   el módulo que toma. Dos cuentas nunca trabajan el mismo módulo a la vez.
+- **Cuenta `claude/dreamy-johnson-dxx31y` (27-nov):** toma **flu-2** (H8, H12, H14 y H15a hechos, ver «Dónde quedamos»)
+  y sigue con la ronda **H2 + H3** (nota de crédito, E34 y ANECF) con las decisiones de Carlos ya anotadas en
+  `docs/auditoria/flujo-2-anulaciones.md`. Después, flu-3. La otra cuenta no toca Ventas/anulaciones mientras tanto.
 - **Para la otra cuenta (Carlos, 26-nov): terminar flu-2 y hacer flu-3**, en este orden de importancia:
+  > Estado 27-nov: los puntos 2 y 3 ya están hechos (ver arriba); las tres preguntas del punto 1 ya tienen respuesta.
   1. **flu-2 · H2 + H3 (alta):** nota de crédito (B04/E34) y anulación de e-CF ante la DGII (ANECF). Hoy un e-CF anulado se
      sigue enviando a la DGII y no existe la nota de crédito.
      - **Antes de construir**, preguntarle a Carlos:

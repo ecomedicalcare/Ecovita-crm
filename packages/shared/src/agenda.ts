@@ -46,7 +46,7 @@ export interface HorarioDia { dia_semana: number; activo: boolean; hora_inicio: 
 export interface OpcionesAgenda {
   hoy: string; duracion: number; slot: number; extraPorEstudio: number;
   medicos: MedicoAgenda[]; horarios: HorarioDia[]; estudios: { id: number; nombre: string; duracion_minutos: number; precio: number | null }[];
-  perm: { ver: boolean; crear: boolean; editar: boolean; eliminar: boolean; cambiarEstado: boolean; recordatorio: boolean; configurar: boolean; hc: boolean; pacientes: boolean; tareas: boolean; corregirCobro: boolean };
+  perm: { ver: boolean; crear: boolean; editar: boolean; eliminar: boolean; cambiarEstado: boolean; anularCobro: boolean; recordatorio: boolean; configurar: boolean; hc: boolean; pacientes: boolean; tareas: boolean; corregirCobro: boolean };
   medico: { id: number } | null;
 }
 export interface KpisAgenda {
