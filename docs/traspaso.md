@@ -90,6 +90,7 @@ mismo criterio.
    | `auditor-roles` | Lo que ve cada rol |
    | `auditor-humo` | Consola, red y enlaces en todas las rutas |
    | `auditor-textos` | Textos y glosario |
+   | `auditor-latencia` | Cuello de botella: latencia de cada acción por evento de red (D5 de la auditoría final) |
 
    Los planes que los usan son `docs/plan-auditoria-agentes.md` y `docs/plan-auditoria-flujos.md`. Al cerrar un módulo, la
    IA pasa por lo menos `auditor-codigo`, `auditor-paridad` y `auditor-ui`.
