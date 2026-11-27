@@ -97,6 +97,8 @@ El módulo `facturacion` del CRM **no se migra**: se reemplaza por Ventas.
   compras, tesorería y nómina), periodos fiscales con cierre. Se migra la contabilidad actual del CRM y se amplía.
 
 ## 5 · Nómina
+> **Plan detallado por fases:** [`plan-nomina.md`](plan-nomina.md) (bloques Nómina, Ponche en línea con la máquina de ponche y Honorarios médicos por producción; propuesta del 27-nov-2026).
+
 Empleados (salario, AFP/SFS, ISR), vacaciones, asistencia diaria, relojes biométricos (marcas importadas, PIN por
 empleado), cálculo de nómina (TSS, ISR según escala vigente, regalía, horas extra), gestión de envíos (volantes por
 correo) y registro de pagos (archivo para el banco). Alimenta IR-3, IR-13 y TSS del calendario fiscal.
