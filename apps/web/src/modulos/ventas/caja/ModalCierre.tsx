@@ -11,14 +11,15 @@ import * as api from '../api';
 type Turno = { id?: number; numero: string; fondo: number; esperado?: number; vivo?: { efectivo: number } };
 export function ModalCierre({ c, ajustes, onCerrar, ajeno = false }: { c: Turno; ajustes: EstadoCaja['ajustes']; onCerrar: (ok: boolean) => void; ajeno?: boolean }) {
   const [conteo, setConteo] = useState<Record<string, string>>({}), [total, setTotal] = useState(''), [notas, setNotas] = useState(''), [oc, setOc] = useState(false);
+  const [rUser, setRUser] = useState(''), [rClave, setRClave] = useState('');
   const contado = useMemo(() => ajustes.conteo ? DENOMINACIONES.reduce((a, d) => a + d * (Number(conteo[d]) || 0), 0) : Number(total) || 0, [conteo, total, ajustes.conteo]);
   const ciego = ajeno || c.esperado == null, dif = ciego ? 0 : Math.round((contado - c.esperado!) * 100) / 100, fuera = Math.abs(dif) > ajustes.tolerada, falta = fuera && notas.trim().length < 5;
   const enviar = async () => {
     if (falta) return;
     setOc(true);
     try {
-      const id = ajeno ? c.id : undefined;
-      const r = await api.cerrarCaja(ajustes.conteo ? { id, conteo: Object.fromEntries(DENOMINACIONES.map((d) => [String(d), Number(conteo[d]) || 0])), notas } : { id, contado, notas });
+      const id = ajeno ? c.id : undefined, rec = rUser.trim() ? { recibe_usuario: rUser.trim(), recibe_clave: rClave } : {};
+      const r = await api.cerrarCaja(ajustes.conteo ? { id, conteo: Object.fromEntries(DENOMINACIONES.map((d) => [String(d), Number(conteo[d]) || 0])), notas, ...rec } : { id, contado, notas, ...rec });
       toast('ok', r.mensaje); onCerrar(true);
     } catch (e) { toast('error', (e as Error).message); } finally { setOc(false); }
   };
@@ -42,6 +43,11 @@ export function ModalCierre({ c, ajustes, onCerrar, ajeno = false }: { c: Turno;
         {ciego && <p className="ck-hint">Conteo sin ver lo esperado: la diferencia sale al cerrar. Si pasa de lo tolerado ({api.dinero(ajustes.tolerada)}), explica en las notas y queda por aprobar.</p>}
         <label className="ck-field cj-notas"><span className="ck-lbl">Notas del cierre{fuera ? ' (obligatorias: la diferencia pasa de lo tolerado)' : ''}</span>
           <textarea className="ck-textarea" rows={2} maxLength={500} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Observaciones del turno" /></label>
+        {/* ag-2b §4.1 (Carlos): quien recibe el dinero lo confirma con su usuario y contraseña; queda en el cierre y en el impreso */}
+        <fieldset className="cj-recibe"><legend className="ck-lbl">Recibe el dinero (opcional)</legend>
+          <input className="ck-input" autoComplete="off" maxLength={80} value={rUser} placeholder="Usuario de quien recibe" aria-label="Usuario de quien recibe" onChange={(e) => setRUser(e.target.value)} />
+          <input className="ck-input" type="password" autoComplete="off" maxLength={120} value={rClave} placeholder="Su contraseña" aria-label="Contraseña de quien recibe" onChange={(e) => setRClave(e.target.value)} />
+          <small className="ck-hint">No puede ser el mismo cajero.</small></fieldset>
       </div>
     </Modal>
   );

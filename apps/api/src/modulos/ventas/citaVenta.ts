@@ -29,7 +29,7 @@ export async function citaDeVenta(t: Cliente, docId: number, uid: number, o: Opc
   if (o.pos) await ej(`UPDATE ventas.documentos SET origen = 'pos' WHERE id = :id`, { id: docId }, t);
   const medico = Number(o.medico) || null;
   if (medico) await ej(`UPDATE ventas.lineas SET medico_id = coalesce(medico_id, :m) WHERE documento_id = :id`, { m: medico, id: docId }, t);
-  const ls = await sel<{ item: number | null; desc: string; neto: number; med: number | null; dur: number | null }>(`SELECT l.item_id::int AS item, l.descripcion AS desc,
+  const ls = await sel<LineaEstudio>(`SELECT l.item_id::int AS item, l.descripcion AS desc,
       (l.subtotal - l.descuento)::float AS neto, l.medico_id::int AS med, i.duracion_minutos AS dur
     FROM ventas.lineas l JOIN finanzas.items i ON i.id = l.item_id WHERE l.documento_id = :id AND i.requiere_cita ORDER BY l.orden`, { id: docId }, t);
 
@@ -44,6 +44,7 @@ export async function citaDeVenta(t: Cliente, docId: number, uid: number, o: Opc
       throw err('La cita elegida ya tiene una factura.', 409, 'cita_elegida');
     await ej(`UPDATE agenda.citas SET estado = 'completada', medico_id = coalesce(:med, medico_id), venta_id = :doc, fecha_actualizacion = now() WHERE id = :c`,
       { med: medico ?? ls[0]?.med ?? null, doc: docId, c: c.id }, t);
+    if (ls.length) await estudiosDeFactura(t, c.id, ls, medico); // ag-2b: la producción por médico sale de la factura (manda Ventas)
     return enlazar(t, docId, uid, c.id, c.pid ?? d.pid, false, `Cobrada en el POS · factura ${d.numero}`);
   }
 
@@ -58,10 +59,21 @@ export async function citaDeVenta(t: Cliente, docId: number, uid: number, o: Opc
     RETURNING id::int AS id`, { nombre: pac ? `${pac.n} ${pac.a}`.trim() : d.cliente || 'Consumidor final', pn: pac?.n ?? (d.cliente || 'Consumidor final'), pa: pac?.a ?? '',
     est: ls.map((l) => s(l.desc)).join(', ').slice(0, 250), item: ls[0]!.item, costo, mail: pac?.mail || d.correo || null, tel: pac?.tel || d.tel || null,
     ced: pac?.ced || d.rnc || null, med: ls[0]!.med ?? medico, pid: d.pid, en: d.en, origen, doc: docId, nota }, t))!.id;
+  await estudiosDeFactura(t, cid, ls, medico, false);
+  return enlazar(t, docId, uid, cid, d.pid, true, `Creada al ${o.pos ? 'vender en el POS' : 'facturar'} · factura ${d.numero}`);
+}
+
+type LineaEstudio = { item: number | null; desc: string; neto: number; med: number | null; dur: number | null };
+/** Los estudios de la cita = las líneas «Se agenda» de la factura, con su médico y su neto. En la cita elegida reemplaza los que tenía. */
+async function estudiosDeFactura(t: Cliente, cid: number, ls: LineaEstudio[], medico: number | null, reemplazar = true) {
+  if (reemplazar) {
+    await ej(`UPDATE agenda.cita_estudios SET deleted_at = now() WHERE cita_id = :c AND deleted_at IS NULL`, { c: cid }, t);
+    await ej(`UPDATE agenda.citas SET costo_final = :co, estudio = :e WHERE id = :c`,
+      { co: r2(ls.reduce((a, l) => a + l.neto, 0)), e: ls.map((l) => s(l.desc)).join(', ').slice(0, 250), c: cid }, t);
+  }
   for (const [k, l] of ls.entries())
     await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en) VALUES (:c, :i, :e, :co, :m, :du, :o, now())`,
       { c: cid, i: l.item, e: s(l.desc).slice(0, 250), co: r2(l.neto), m: l.med ?? medico, du: l.dur, o: k }, t);
-  return enlazar(t, docId, uid, cid, d.pid, true, `Creada al ${o.pos ? 'vender en el POS' : 'facturar'} · factura ${d.numero}`);
 }
 
 async function enlazar(t: Cliente, docId: number, uid: number, cid: number, pid: number | null, nueva: boolean, texto: string): Promise<CitaCreada> {

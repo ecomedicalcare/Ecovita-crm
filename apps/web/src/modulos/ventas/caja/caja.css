@@ -18,3 +18,7 @@
 /* ag-2: las etiquetas de estado no se estiran y las notas del cierre no se cortan (regla «nada cortado») */
 .cj-filas .ck-fila__t .ck-tag { align-self: flex-start; max-width: 100%; }
 .cj-filas .ck-fila__t small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+
+/* ag-2b: quien recibe el dinero */
+.cj-recibe { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .5rem; }
+.cj-recibe legend { margin-bottom: .35rem; } .cj-recibe .ck-hint { grid-column: 1 / -1; margin: 0; }

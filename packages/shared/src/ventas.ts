@@ -113,11 +113,12 @@ export interface SesionCaja {
   conteo: Record<string, number> | null; notas_cierre: string; reabierta: boolean;
   /** ag-2: el cajero del turno (para no aprobar el propio) y la aprobación del supervisor (§4.8). */
   usuario_id?: number; aprobado_por?: string; motivo_aprobacion?: string;
+  /** ag-2b §4.1: la caja física del turno y quién recibió el dinero al cerrar. */ caja?: string; recibido_por?: string;
 }
 export interface CobroCaja { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; documento_id: number; documento: string; cliente: string; anulado: boolean; devolucion?: boolean }
 export interface EstadoCaja {
   mia: (SesionCaja & { vivo: TotalesCaja; esperado: number; cobros: CobroCaja[] }) | null;
   ajustes: { obligatoria: boolean; fondo_sugerido: number; tolerada: number; conteo: boolean };
   historial: SesionCaja[]; abiertas: { id: number; numero: string; usuario: string; abierta_en: string; de_ayer: boolean; fondo: number }[]; puede_reabrir: boolean;
-  /** ag-2: turnos que esperan al supervisor (por aprobar) o en revisión. */ pendientes?: SesionCaja[]; uid?: number; aprueba_propio?: boolean;
+  /** ag-2: turnos que esperan al supervisor (por aprobar) o en revisión. */ pendientes?: SesionCaja[]; uid?: number; aprueba_propio?: boolean; cajas?: { id: number; nombre: string }[];
 }

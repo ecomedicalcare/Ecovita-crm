@@ -1,3 +1,4 @@
+import { anularPagoCita } from './pagosTurno';
 import { redondear2 } from '@ecovita/shared';
 import { ej, sel, uno, type Cliente } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
@@ -164,6 +165,7 @@ export async function revertirAsiento(c: Cliente, aid: number, motivo: string, u
  */
 export async function quitarCobroCita(c: Cliente, cita: Fila, motivo: string, uid: number) {
   await cancelarAsientoDeCita(c, cita, motivo, uid);
+  await anularPagoCita(c, Number(cita.id), uid); // ag-2b / H1: sale del turno (o devolución en el abierto)
   await ej(`UPDATE agenda.citas SET metodo_pago_id = NULL, cuenta_destino_tipo = NULL, caja_destino_id = NULL, banco_destino_id = NULL, asiento_id = NULL,
       pagado_at = NULL, pagado_por = NULL, monto_pagado = NULL, fecha_actualizacion = now() WHERE id = :id`, { id: cita.id }, c);
   await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, comentario, fecha_cambio) VALUES (:c, :u, 'anular_cobro', :t, now())`, { c: cita.id, u: uid, t: motivo }, c);

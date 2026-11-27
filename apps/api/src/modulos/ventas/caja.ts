@@ -13,7 +13,8 @@ import { err, exigir, puede, s, siguienteNumero, type Quien } from './comun';
 const SESION = `c.id::int AS id, c.numero, c.estado, coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = c.usuario_id), '') AS usuario,
   c.abierta_en::text AS abierta_en, c.fondo::float AS fondo, coalesce(c.notas_apertura, '') AS notas_apertura, c.cerrada_en::text AS cerrada_en, c.esperado_efectivo::float AS esperado_efectivo,
   c.contado_efectivo::float AS contado_efectivo, c.diferencia::float AS diferencia, c.totales, c.conteo, coalesce(c.notas_cierre, '') AS notas_cierre, c.reabierta_en IS NOT NULL AS reabierta,
-  c.usuario_id::int AS usuario_id, coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = c.aprobada_por), '') AS aprobado_por,
+  c.usuario_id::int AS usuario_id, coalesce((SELECT k.nombre FROM contabilidad.caja_chica k WHERE k.id = c.caja_chica_id), '') AS caja,
+  coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = c.recibido_por), '') AS recibido_por, coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = c.aprobada_por), '') AS aprobado_por,
   coalesce(c.motivo_aprobacion, '') AS motivo_aprobacion`;
 const r2 = redondear2; // redondeo único (packages/shared/src/ventas.ts)
 
@@ -28,12 +29,26 @@ async function totalesDe(id: number, t?: Parameters<typeof uno>[2]): Promise<Tot
   // flu-1 / H8: lo anulado aquí de un turno ya cerrado sale de este turno (devolución), no cambia el turno cerrado
   const dv = await sel<{ metodo: string; m: number }>(`SELECT metodo, sum(monto)::float AS m FROM ventas.cobros WHERE anulado_caja_sesion_id = :id AND caja_sesion_id IS DISTINCT FROM :id GROUP BY metodo`, { id }, t);
   for (const x of dv) { const k = x.metodo as keyof TotalesCaja; (o as unknown as Record<string, number>)[k] = r2((o[k] ?? 0) - x.m); o.total = r2(o.total - x.m); o.devoluciones = r2((o.devoluciones ?? 0) + x.m); }
+  // ag-2b / H1: lo cobrado en la Agenda sin factura en este turno (lo que se facturó después cuenta en Ventas, no aquí)
+  const ag = await sel<{ metodo: string; m: number; n: number }>(`SELECT coalesce(p.metodo, 'otro') AS metodo, sum(p.monto)::float AS m, count(*)::int AS n FROM agenda.cita_pagos p
+    WHERE p.caja_sesion_id = :id AND p.deleted_at IS NULL AND (p.anulado_en IS NULL OR (p.anulado_caja_sesion_id IS NOT NULL AND p.anulado_caja_sesion_id <> :id)) AND ${SIN_VENTA}
+    GROUP BY 1`, { id }, t);
+  for (const x of ag) { const k = x.metodo as keyof TotalesCaja; (o as unknown as Record<string, number>)[k] = r2((o[k] ?? 0) + x.m); o.total = r2(o.total + x.m); o.cobros += x.n; }
+  const agDv = await sel<{ metodo: string; m: number }>(`SELECT coalesce(p.metodo, 'otro') AS metodo, sum(p.monto)::float AS m FROM agenda.cita_pagos p
+    WHERE p.anulado_caja_sesion_id = :id AND p.caja_sesion_id IS DISTINCT FROM :id AND p.deleted_at IS NULL GROUP BY 1`, { id }, t);
+  for (const x of agDv) { const k = x.metodo as keyof TotalesCaja; (o as unknown as Record<string, number>)[k] = r2((o[k] ?? 0) - x.m); o.total = r2(o.total - x.m); o.devoluciones = r2((o.devoluciones ?? 0) + x.m); }
   return o;
 }
+/** La cita no tiene una factura vigente cobrada en un turno de Ventas (ahí ya cuenta; D2). */
+const SIN_VENTA = `NOT EXISTS (SELECT 1 FROM ventas.documentos vd JOIN ventas.cobros vc ON vc.documento_id = vd.id AND vc.anulado_en IS NULL AND vc.caja_sesion_id IS NOT NULL
+  WHERE vd.cita_id = p.cita_id AND vd.tipo = 'factura' AND vd.estado <> 'anulada' AND vd.deleted_at IS NULL)`;
 export { totalesDe };
 export async function sesionAbierta(uid: number, t?: Parameters<typeof uno>[2]) {
   return (await uno<{ id: number }>(`SELECT id::int AS id FROM ventas.caja_sesiones WHERE usuario_id = :uid AND estado = 'abierta'${t ? ' FOR SHARE' : ''}`, { uid }, t))?.id ?? null; // flu-2 / H6: el cierre espera a que termine el cobro
 }
+/** Las cajas físicas (Tesorería › Caja chica) donde se abre un turno. */
+export const cajasFisicas = (t?: Parameters<typeof uno>[2]) => sel<{ id: number; nombre: string }>(`SELECT id::int AS id, nombre FROM contabilidad.caja_chica
+  WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' ORDER BY nombre`, {}, t);
 const ajustes = async () => ({ obligatoria: await cfgBool('caja_obligatoria', true), fondo_sugerido: await cfgNum('caja_fondo_sugerido', 0, 0, 1e7),
   tolerada: await cfgNum('caja_diferencia_tolerada', 100, 0, 1e6), conteo: await cfgBool('caja_conteo_billetes', true) });
 
@@ -46,7 +61,11 @@ export async function estadoCaja(q: Quien): Promise<EstadoCaja> {
     const cobros = await sel<CobroCaja>(`SELECT c.id::int AS id, c.numero, c.fecha::text AS fecha, c.monto::float AS monto, c.metodo, coalesce(c.referencia, '') AS referencia,
         c.documento_id::int AS documento_id, coalesce(d.numero, '') AS documento, d.cliente_nombre AS cliente, c.anulado_en IS NOT NULL AS anulado,
         c.caja_sesion_id IS DISTINCT FROM :id AS devolucion
-      FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.caja_sesion_id = :id OR c.anulado_caja_sesion_id = :id ORDER BY coalesce(c.anulado_en, c.fecha) DESC LIMIT 200`, { id });
+      FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.caja_sesion_id = :id OR c.anulado_caja_sesion_id = :id
+      UNION ALL SELECT -p.id::int, 'AGENDA-' || p.cita_id, coalesce(p.anulado_en, p.creado_en)::text, p.monto::float, coalesce(p.metodo, 'otro'), '', 0, '',
+        coalesce(ci.nombre, ''), p.anulado_en IS NOT NULL, p.caja_sesion_id IS DISTINCT FROM :id
+      FROM agenda.cita_pagos p JOIN agenda.citas ci ON ci.id = p.cita_id WHERE (p.caja_sesion_id = :id OR p.anulado_caja_sesion_id = :id) AND p.deleted_at IS NULL AND ${SIN_VENTA}
+      ORDER BY 3 DESC LIMIT 200`, { id });
     mia = { ...s0, vivo, esperado: r2(s0.fondo + vivo.efectivo), cobros };
   }
   const historial = await sel<SesionCaja>(`SELECT ${SESION} FROM ventas.caja_sesiones c WHERE c.estado = 'cerrada' ${todo ? '' : 'AND c.usuario_id = :uid'} ORDER BY c.abierta_en DESC LIMIT 30`, { uid: q.uid });
@@ -56,16 +75,23 @@ export async function estadoCaja(q: Quien): Promise<EstadoCaja> {
   const abiertas = await sel<EstadoCaja['abiertas'][number]>(`SELECT c.id::int AS id, c.numero, coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = c.usuario_id), '') AS usuario,
     c.abierta_en::text AS abierta_en, (c.abierta_en AT TIME ZONE 'America/Santo_Domingo')::date < (now() AT TIME ZONE 'America/Santo_Domingo')::date AS de_ayer, c.fondo::float AS fondo
     FROM ventas.caja_sesiones c WHERE c.estado = 'abierta' AND (${todo ? 'c.usuario_id <> :uid' : 'c.usuario_id = :uid AND c.id IS DISTINCT FROM :mia'}) ORDER BY c.abierta_en`, { uid: q.uid, mia: id });
-  return { mia, ajustes: await ajustes(), historial, abiertas, pendientes, puede_reabrir: todo, uid: q.uid, aprueba_propio: q.claims.rol === 'superadmin' };
+  return { mia, ajustes: await ajustes(), historial, abiertas, pendientes, puede_reabrir: todo, uid: q.uid, aprueba_propio: q.claims.rol === 'superadmin', cajas: await cajasFisicas() };
 }
 
 export async function abrirCaja(q: Quien, i: Record<string, unknown>, p: Peticion) {
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para abrir caja.');
-  const fondo = r2(Math.max(0, Number(i.fondo) || 0)), notas = s(i.notas).trim().slice(0, 500);
+  const fondo = r2(Math.max(0, Number(i.fondo) || 0)), notas = s(i.notas).trim().slice(0, 500), caja = Number(i.caja_chica_id) || null;
   const r = await tx(async (t) => {
     if (await sesionAbierta(q.uid, t)) throw err('Ya tienes un turno de caja abierto.');
+    // ag-2b §4.1 (Carlos): el turno se abre sobre una caja física; una caja tiene un solo turno abierto
+    const hay = await cajasFisicas(t);
+    if (hay.length && !caja) throw err('Elige la caja física del turno.');
+    if (caja && !hay.some((x) => x.id === caja)) throw err('Esa caja no existe o está inactiva.');
+    if (caja && (await uno(`SELECT 1 AS x FROM ventas.caja_sesiones WHERE caja_chica_id = :c AND estado = 'abierta'`, { c: caja }, t)))
+      throw err('Esa caja ya tiene un turno abierto: ciérralo primero o elige otra caja.', 409, 'caja_ocupada');
     const numero = await siguienteNumero(t, 'caja');
-    await ej(`INSERT INTO ventas.caja_sesiones (numero, usuario_id, fondo, notas_apertura) VALUES (:numero, :u, :fondo, :notas)`, { numero, u: q.uid, fondo, notas: notas || null }, t);
+    await ej(`INSERT INTO ventas.caja_sesiones (numero, usuario_id, fondo, notas_apertura, caja_chica_id) VALUES (:numero, :u, :fondo, :notas, :caja)`,
+      { numero, u: q.uid, fondo, notas: notas || null, caja }, t);
     return numero;
   });
   await registrarLog(q.uid, 'caja_apertura', 'ventas', `Abrió la caja ${r} con un fondo de ${fondo.toFixed(2)}`, p);
