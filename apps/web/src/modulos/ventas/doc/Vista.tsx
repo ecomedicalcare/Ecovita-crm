@@ -81,7 +81,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
               {!c.anulado && !c.devolucion && puede('puede_anular_facturas') && <BotonIcono icono="undo-2" tono="danger" etiqueta={`Anular el cobro ${c.numero}`} onClick={() => anularCobro(c.id, c.numero)} />}</div>;
           })}
         </section>}
-        {d.ecf && <EcfEstado docId={d.id} e={d.ecf} recargar={recargar} />}
+        {d.ecf && <EcfEstado docId={d.id} e={d.ecf} recargar={recargar} cliente={{ rnc: d.cliente_rnc, nombre: d.cliente_nombre }} />}
       </div>
       <div className="vt-lateral">
       <Resumen t={d.totales} moneda={d.moneda} titulo={cot ? 'Cotización' : nc ? 'Nota de crédito' : 'Factura'} extra={d.tipo === 'factura' && d.estado !== 'anulada' && <>

@@ -12,6 +12,7 @@ type Modo = 'unidades' | 'monto';
 type Fila = { modo: Modo; valor: string; devolver: boolean };
 
 export function ModalNotaCredito({ d, onCerrar }: { d: DocVenta; onCerrar: (ok: boolean) => void }) {
+  const dias = Math.floor((Date.now() - Date.parse(`${d.fecha}T12:00:00-04:00`)) / 864e5);
   const vivas = d.acreditables.filter((l) => l.queda_monto > 0.004);
   const [filas, setFilas] = useState<Record<number, Fila>>(() => Object.fromEntries(vivas.map((l) => [l.id, { modo: 'unidades', valor: '', devolver: l.producto }])));
   const [motivo, setMotivo] = useState(''), [metodo, setMetodo] = useState<MetodoCobro>('efectivo'), [oc, setOc] = useState(false);
@@ -66,6 +67,8 @@ export function ModalNotaCredito({ d, onCerrar }: { d: DocVenta; onCerrar: (ok: 
           <Alternar etiqueta="Cómo se devuelve" valor={metodo} onCambiar={(v) => setMetodo(v as MetodoCobro)} className="vt-metodos"
             opciones={METODOS_COBRO.filter(([v]) => v !== 'seguro').map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} />
           {metodo === 'efectivo' && <span className="ck-hint">Sale de tu turno de caja abierto.</span>}</div>}
+        {dias > 30 && d.totales.impuestos > 0 && <p className="ck-hint vt-nc__cita">La factura tiene {dias} días: el ITBIS de esta nota <b>no rebaja</b> el ITBIS por
+          pagar a la DGII (va como gasto y al IT-1, casilla 43).</p>}
         {d.cita_id && total > 0 && total >= redondear2(d.total - d.acreditado) - 0.005 && <p className="ck-hint vt-nc__cita">Es la nota total de una cita: la cita vuelve
           a <b>pendiente</b> sin cobro, se cancela su estudio en PACS y vuelven sus insumos al inventario.</p>}
         {total > 0 && devuelve === 0 && <p className="ck-hint">No se devuelve dinero: la nota rebaja el saldo pendiente de la factura.</p>}

@@ -9,6 +9,7 @@
  *   GET  /{amb}/consultaresultado/api/Consultas/Estado?trackid=   → 1.ª vez «En Proceso», luego Aceptado o Rechazado
  *   POST /{amb}/recepcionfc/api/recepcion/ecf                     → RFCE: { codigo, estado, encf } al momento
  *   POST /{amb}/anulacionrangos/api/operaciones/anularrango       → ANECF (flu-2 / H2): { codigo, estado, mensajes } al momento
+ *   GET  /{amb}/consultatrackids/api/trackids/consulta?encf=     → [{ trackId, estado, fechaRecepcion }] de ese e-NCF ([] si no llegó)
  * Uso: node tools/simulador-dgii.mjs [puerto]   (RECHAZAR=1 rechaza todo, para probar ese camino)
  */
 import { execFileSync } from 'node:child_process';
@@ -53,6 +54,7 @@ createServer(async (req, res) => {
   if (!tokens.has(auth)) return json(res, 401, { error: 'Token inválido' });
   if (p.endsWith('/facturaselectronicas')) {
     const x = await (await xmlDe(req, cuerpo)).text(), r = revisar(x, 'ECF'), id = crypto.randomUUID();
+    if (process.env.CORTAR === '1') { tracks.set(id, { ...r, vistas: 0 }); req.socket.destroy(); return; } // simula que la DGII lo recibió y se cortó la conexión
     tracks.set(id, { ...r, vistas: 0 });
     return json(res, 200, { trackId: id, error: '', mensaje: [] });
   }
@@ -67,6 +69,10 @@ createServer(async (req, res) => {
   if (p.endsWith('/recepcionfc/api/recepcion/ecf')) {
     const x = await (await xmlDe(req, cuerpo)).text(), r = revisar(x, 'RFCE');
     return json(res, 200, r.m.length ? { codigo: 2, estado: 'Rechazado', encf: r.encf, secuenciaUtilizada: true, mensajes: r.m } : { codigo: 1, estado: 'Aceptado', encf: r.encf, secuenciaUtilizada: true, mensajes: [] });
+  }
+  if (p.endsWith('/consultatrackids/api/trackids/consulta')) {
+    const encf = u.searchParams.get('encf') ?? '';
+    return json(res, 200, [...tracks.entries()].filter(([, t]) => t.encf === encf).map(([trackId]) => ({ trackId, estado: 'En Proceso', fechaRecepcion: new Date().toISOString() })));
   }
   if (p.endsWith('/anulacionrangos/api/operaciones/anularrango')) {
     const x = await (await xmlDe(req, cuerpo)).text(), r = revisar(x, 'ANECF');

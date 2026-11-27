@@ -85,3 +85,17 @@ export async function enviarAnecfDgii(base: string, a: AmbienteEcf, token: strin
     signal: AbortSignal.timeout(T * 2), headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
   return respuesta(await leerJson(r, 'enviar el ANECF'));
 }
+
+/** TrackIds que la DGII tiene para un e-NCF (investigación DGII, punto 3): vacío = nunca llegó. El más reciente primero. */
+export async function consultarTrackIdsDgii(base: string, a: AmbienteEcf, token: string, rnc: string, encf: string): Promise<string[]> {
+  const r = await fetch(`${base.replace(/\/+$/, '')}/${rutaAmb(a)}/consultatrackids/api/trackids/consulta?rncemisor=${encodeURIComponent(rnc.replace(/\D/g, ''))}&encf=${encodeURIComponent(encf)}`,
+    { signal: AbortSignal.timeout(T), headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
+  if (r.status === 404) return [];
+  const t = await r.text();
+  if (r.status === 401) throw new Error('La DGII no aceptó el token (401): se pedirá uno nuevo.');
+  if (r.status >= 500 || r.status === 429) throw new Error(`La DGII no respondió bien (${r.status}) al consultar el e-NCF: se reintenta.`);
+  let j: unknown = [];
+  try { j = JSON.parse(t); } catch { throw new Error(`Respuesta inesperada de la DGII al consultar el e-NCF (${r.status}): ${corto(t)}`); }
+  const l = (Array.isArray(j) ? j : []) as Record<string, unknown>[];
+  return l.map((x) => ({ id: String(x.trackId ?? x.TrackId ?? ''), f: String(x.fechaRecepcion ?? x.FechaRecepcion ?? '') })).filter((x) => x.id).sort((p, q) => q.f.localeCompare(p.f)).map((x) => x.id);
+}

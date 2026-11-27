@@ -3,6 +3,7 @@ import { AMBIENTES_ECF, ESTADO_ENVIO_ECF, type EnvioEcf } from '@ecovita/shared'
 import { Boton, Icono, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import * as api from '../api';
+import { ModalReenviar } from './ModalReenviar';
 
 /**
  * El e-CF en la DGII (fin-5c1), dentro de la factura: estado (por enviar, en proceso, aceptado, condicional, rechazado o
@@ -11,9 +12,9 @@ import * as api from '../api';
  */
 const fh = (f: string | null) => (f ? new Date(f).toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
-export function EcfEstado({ docId, e, recargar }: { docId: number; e: EnvioEcf; recargar: () => void }) {
-  const { puede } = useAuth(), [oc, setOc] = useState(false), [t, tono, ic] = ESTADO_ENVIO_ECF[e.estado];
-  const msj = e.mensajes.filter((m) => m.valor.trim()), final = ['aceptado', 'aceptado_condicional', 'rechazado'].includes(e.estado), amb = AMBIENTES_ECF.find(([k]) => k === e.ambiente)?.[1] ?? e.ambiente;
+export function EcfEstado({ docId, e, recargar, cliente }: { docId: number; e: EnvioEcf; recargar: () => void; cliente: { rnc: string; nombre: string } }) {
+  const { puede } = useAuth(), [oc, setOc] = useState(false), [corregir, setCorregir] = useState(false), [t, tono, ic] = ESTADO_ENVIO_ECF[e.estado];
+  const msj = e.mensajes.filter((m) => m.valor.trim()), final = ['aceptado', 'aceptado_condicional', 'rechazado', 'anulado'].includes(e.estado), amb = AMBIENTES_ECF.find(([k]) => k === e.ambiente)?.[1] ?? e.ambiente;
   const enviar = async () => {
     setOc(true);
     try { const r = await api.enviarEcf(docId); toast(r.estado === 'rechazado' ? 'error' : r.estado === 'aceptado' ? 'ok' : 'info', r.mensaje); recargar(); }
@@ -31,11 +32,14 @@ export function EcfEstado({ docId, e, recargar }: { docId: number; e: EnvioEcf; 
         {(e.enviado_en || e.respondido_en) && <div><dt>{e.respondido_en ? 'Respondió' : 'Enviado'}</dt><dd>{fh(e.respondido_en ?? e.enviado_en)}{e.intentos > 1 && ` · ${e.intentos} intentos`}</dd></div>}
       </dl>
       {msj.length > 0 && <ul className={`vt-ecf__msj is-${tono}`}>{msj.map((m, i) => <li key={i}>{m.codigo && <b>{m.codigo}</b>} {m.valor}</li>)}</ul>}
-      {e.estado === 'rechazado' && <p className="ck-hint"><Icono n="info" /> Un e-CF rechazado no se corrige: anula esta factura (su e-NCF va al 608) y emite una nueva con los datos correctos.</p>}
+      {e.estado === 'rechazado' && <p className="ck-hint"><Icono n="info" /> Un e-NCF rechazado no se vuelve a usar. «Corregir y reenviar» le da un e-NCF nuevo a este mismo
+        documento (con su cobro y su asiento) y lo envía otra vez; el rechazado queda anulado.</p>}
       <div className="vt-ecf__acc">
         {!final && puede('puede_crear_facturas') && <Boton variante="primary" tamano="sm" icono={e.track_id ? 'refresh-cw' : 'send'} ocupado={oc} onClick={() => void enviar()}>{e.track_id ? 'Consultar estado' : 'Enviar ahora'}</Boton>}
+        {e.estado === 'rechazado' && puede('puede_crear_facturas') && <Boton variante="primary" tamano="sm" icono="rotate-ccw" onClick={() => setCorregir(true)}>Corregir y reenviar</Boton>}
         <Boton variante="ghost" tamano="sm" icono="download" onClick={() => void api.bajarXmlEcf(docId, e.encf).catch((x: Error) => toast('error', x.message))}>XML firmado</Boton>
       </div>
+      {corregir && <ModalReenviar docId={docId} encf={e.encf} rnc={cliente.rnc} nombre={cliente.nombre} onCerrar={(ok) => { setCorregir(false); if (ok) recargar(); }} />}
     </section>
   );
 }

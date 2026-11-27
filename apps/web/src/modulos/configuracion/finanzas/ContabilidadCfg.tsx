@@ -33,6 +33,7 @@ export function ContabilidadCfg() {
           {sel('vta_cuenta_cxc_id', 'Clientes por cobrar', ex.cuentas, 'Elegir…', 'Activo: lo que deben los clientes')}
           {sel('vta_cuenta_ingresos_id', 'Ingresos por ventas', ex.cuentas, 'Elegir…', 'Si el ítem no tiene su «Cuenta de venta»')}
           {sel('vta_cuenta_itbis_id', 'ITBIS por pagar', ex.cuentas, 'Elegir…', 'Pasivo con la DGII (IT-1)')}
+          {sel('vta_cuenta_itbis_nc_id', 'ITBIS de notas de crédito a más de 30 días', ex.cuentas, 'Elegir…', 'Gasto: ese ITBIS ya no rebaja el de la DGII')}
           {sel('vta_cuenta_descuentos_id', 'Descuentos concedidos', ex.cuentas, 'Rebajan el ingreso', 'Vacío = el ingreso se registra ya con el descuento')}
           {sel('vta_cuenta_cobro_efectivo_id', 'Cobros en efectivo', ex.cuentas, 'Elegir…', 'La caja donde entra el efectivo de Ventas')}
           {sel('vta_cuenta_cobro_tarjeta_id', 'Cobros con tarjeta', ex.cuentas, 'Elegir…', 'Tarjetas por liquidar o el banco')}

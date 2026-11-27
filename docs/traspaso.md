@@ -17,7 +17,7 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 | Lenguaje | **TypeScript** en todo (Node ≥ 20.9) | monorepo npm workspaces |
 | Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. CSS propio del **kit** (sin Tailwind ni librerías de componentes) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
 | API (backend) | **Next.js 15** solo como API (route handlers `app/api/<modulo>/[accion]/route.ts`), JWT con `jose` (access en memoria + refresh en cookie httpOnly), `zod`, `nodemailer`, `bcryptjs` (hash compatible con PHP) | `apps/api/` · lógica en `apps/api/src/modulos/<clave>/` |
-| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **061**) · plan en `docs/postgres/plan.md` |
+| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **062**) · plan en `docs/postgres/plan.md` |
 | Compartido | Tipos, catálogos y reglas que usan la web y la API | `packages/shared/src/` (compilar con `npm run build -w packages/shared`) |
 | PDF / impresos | HTML en el navegador → hojas paginadas (iguales a los mPDF del CRM, tamaño de papel configurable) | en cada módulo (`pdf/`) |
 | Publicación | Un solo sitio **iisnode** en SmarterASP (IIS) sirve API y web; al fusionar a `main` se despliega solo | `docs/despliegue-smarterasp.md` · `tools/empaquetar-smarterasp.sh` |
@@ -128,6 +128,13 @@ mismo criterio.
 
 ## 6. Dónde quedamos (27-nov-2026)
 
+> **27-nov (4):** hechas las 3 propuestas de la DGII para la nota de crédito (migración **062**):
+> - el ITBIS a más de 30 días va a una cuenta de gasto;
+> - «Corregir y reenviar» un e-CF rechazado;
+> - el envío se marca «enviando» y se consulta a la DGII antes de reenviar o anular, con aviso a las 48 h.
+>
+> Además se arregló la vista de un e-CF «anulado».
+>
 > **27-nov (3):** fusionado **#183** (nota de crédito B04/E34 y ANECF, migración **061**). Decisión de Carlos: la nota
 > total de una factura de cita reabre la cita (pendiente, PACS cancelado e insumos de vuelta). Plan nuevo:
 > `docs/plan-auditoria-agenda.md` (#184), que **toma la otra cuenta**; Carlos eligió el camino **A** para facturar estudios
@@ -327,7 +334,7 @@ mismo criterio.
   Certificados, Vademécum), plantillas rápidas con colores y vista previa en documento · #113 Layout libre del collage.
   Ficha completa: `docs/modulos/pacs.md`. PACS **no usó migraciones** (rango 040–049 libre).
 - **Otra cuenta:** Notas de evolución completo (#101–#103), inventario-1 (#107, migración **034**).
-- Migraciones: van por la **061** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
+- Migraciones: van por la **062** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
@@ -417,14 +424,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - órdenes de compra → recepción.
 
   El informe va en `docs/auditoria/flujo-3-inventario.md`. La otra cuenta no toca Inventario mientras tanto.
-- **Esperan a Carlos (nota de crédito):** las 3 propuestas sacadas de la DGII (`docs/auditoria/flujo-2-anulaciones.md`,
-  «Investigación DGII»):
-  1. el ITBIS de una nota a más de 30 días, a una cuenta de gasto;
-  2. «Corregir y reenviar» una E34 rechazada;
-  3. marcar «enviando» el e-CF y consultar a la DGII antes de anular.
-
-  El 607/608 (fin-10) debe incluir las notas de crédito y los ANECF.
-- **Prueba local con e-CF:** certificado `.p12` ficticio hecho con `openssl` y `node tools/simulador-dgii.mjs 4500`.
+- **Nota de crédito y DGII:** completo. Las 3 propuestas de la investigación de la DGII se hicieron (migración **062**,
+  `docs/auditoria/flujo-2-anulaciones.md`). El 607/608 (fin-10) debe incluir las notas de crédito y los ANECF.
+- **Prueba local con e-CF:** certificado `.p12` ficticio hecho con `openssl` y `node tools/simulador-dgii.mjs 4500`
+  (`RECHAZAR=1` rechaza todo; `CORTAR=1` recibe el e-CF y corta la conexión).
   Configuración: `ecf_url_base` = `ecf_url_fc` = `http://localhost:4500`, `clinic_rnc` = 131000002 (RNC ficticio válido) y
   `ecf_modo` = electronico. La API guarda `sistema.configuracion` en caché: después de cambiarla por SQL hay que
   reiniciar `next dev`.

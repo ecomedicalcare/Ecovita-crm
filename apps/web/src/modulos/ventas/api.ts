@@ -19,6 +19,8 @@ export const cobrar = (f: Record<string, unknown>) => post<{ mensaje: string; re
 /** flu-2 / H3: nota de crédito (parcial o total) a una factura. */
 export const notaCredito = (i: { factura_id: number; motivo: string; metodo: string; lineas: { linea_id: number; cantidad?: number; monto?: number; devolver_inventario: boolean }[] }) =>
   post<{ id: number; numero: string; ncf: string; mensaje: string }>('nota_credito', i);
+/** Investigación DGII, punto 2: corregir y reenviar un e-CF rechazado (e-NCF nuevo). */
+export const reemitirEcf = (id: number, rnc: string, nombre: string) => post<{ mensaje: string; ncf: string }>('ecf_reemitir', { id, rnc, nombre });
 export const anularCobro = (cobro_id: number, motivo: string) => post<{ mensaje: string }>('anular_cobro', { cobro_id, motivo });
 export const anular = (id: number, motivo: string, nota: string, conCobros = false) => post<{ mensaje: string }>('anular', { id, motivo, nota, con_cobros: conCobros });
 export const dinero = (n: number, moneda = 'DOP') => `${moneda === 'DOP' ? 'RD$' : moneda} ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

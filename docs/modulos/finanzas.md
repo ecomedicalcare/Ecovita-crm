@@ -627,4 +627,8 @@ inventario»** (marcada en productos, desmarcada en servicios).
   envía y rechaza los e-NCF que ya están en la DGII. El envío del e-CF bloquea su fila (no se cruza con «Anular»).
 - Saldos con `total − acreditado − pagado` en Ventas, Tesorería, Contabilidad, Pacientes y estado de cuenta.
 - **Cuadre:** C43–C48 nuevas; C03 y C27 ajustadas. Simulador de la DGII con el ANECF.
-- **Pendiente:** el 607/608 (fin-10) debe incluir las notas de crédito con su NCF modificado y los ANECF.
+- **Investigación DGII (Carlos aprobó, migración 062):** ITBIS de notas a más de 30 días a una cuenta de gasto;
+  «Corregir y reenviar» un e-CF rechazado (e-NCF nuevo); envío en dos pasos («enviando» y consulta de TrackId por e-NCF
+  antes de reenviar o anular); aviso en la campanita a las 48 h sin respuesta.
+- **Pendiente:** el 607/608 (fin-10) debe incluir las notas de crédito con su NCF modificado y los ANECF; contingencia
+  (serie B) de fin-5c2.
