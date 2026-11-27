@@ -81,7 +81,11 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
           ORDER BY activo DESC, id LIMIT 1`, { k: doc.clave }, c);
       if (x) (pid = Number(x.id), (auto = true));
     }
+    // ag-2e (decisión 5): quién aplicó el descuento; si el descuento no cambió, se queda quien lo puso
+    const conDesc = (dTipo !== 'ninguno' && dValor > 0) || est.filas.some((f) => Number(f.descuento_valor) > 0);
+    const igual = prev && prev.descuento_tipo === dTipo && Number(prev.descuento_valor ?? 0) === dValor && Math.abs(Number(prev.costo_final ?? 0) - final) < 0.01;
     const v = {
+      descuento_por: conDesc ? (igual && prev.descuento_por ? Number(prev.descuento_por) : q.uid) : null,
       nombre, paciente_nombre: nom, paciente_apellido: ape, email: nul(email), telefono, fecha: inicio, notas: nul(t(i.notas, 1000)), estudio: est.resumen,
       item_id: est.filas[0]!.item_id, costo_original: est.subtotal, descuento_tipo: dTipo, descuento_valor: dValor, descuento_motivo: nul(t(i.descuento_motivo, 150)),
       costo_final: final, cedula_pasaporte: nul(doc.valor), medico_id: medico, direccion: nul(t(i.direccion, 255)), paciente_id: pid,

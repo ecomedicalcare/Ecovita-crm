@@ -39,6 +39,7 @@ export function Kpis({ d, montos }: { d: Cierre; montos: boolean }) {
         <span>Total cobrado</span><b>{d.nombres || montos ? <Cuenta v={d.total} fmt={dinero} /> : '—'}</b>
         <em>{d.n !== d.nTodos ? `Selección manual: ${d.n} de ${d.nTodos} cobros` : d.filtros.length ? `Solo ${d.filtros.join(' · ')}` : 'Lo cobrado en el período'}</em>
         {!!d.porCobrar?.n && <small className="ag-cz__porcobrar"><Icono n="clock" /> Por cobrar: {d.porCobrar.n} {d.porCobrar.n === 1 ? 'cita completada' : 'citas completadas'}{d.nombres || montos ? ` · ${dinero(d.porCobrar.total)}` : ''} (no suma al total)</small>}
+        {!!d.abiertos && <small className="ag-cz__porcobrar"><Icono n="lock-open" /> {d.abiertos === 1 ? 'Hay 1 turno de caja abierto' : `Hay ${d.abiertos} turnos de caja abiertos`}: el cierre sale «PRELIMINAR» hasta que se cierren</small>}
         {dif != null && <small className={dif >= 0 ? 'is-sube' : 'is-baja'}><Icono n={dif >= 0 ? 'trending-up' : 'trending-down'} /> {Math.abs(Math.round(dif))}% vs. el período anterior ({dinero(d.anterior)})</small>}
       </div>
       <div><span>Cobros</span><b><Cuenta v={d.n} fmt={(n) => String(Math.round(n))} /></b></div>

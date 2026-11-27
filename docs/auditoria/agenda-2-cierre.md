@@ -39,15 +39,15 @@
 | H4 | Media | Con el filtro de médico, cada médico recibe la cita entera | Prorrateo por estudio o línea | sí | **arreglado** (ag-2d) en la producción por médico: prorrateo por línea o estudio |
 | H5 | Media | Un turno reabierto recibe cobros nuevos (C67) | Estado `revision`, que no cobra | no | **arreglado** (064): reabrir y el reconteo pasan el turno a «revisión», que no recibe cobros; probado |
 | H6 | Media | Turno olvidado o que pasa la medianoche; solo su dueño lo cierra (C66) | Aviso, bloqueo y cierre por un supervisor | sí | **arreglado**: «Por revisar» lista los turnos de otros (y el propio de ayer); el supervisor los cuenta sin ver lo esperado y los cierra |
-| H7 | Media | La moneda extranjera se suma como pesos (C68) | Totales por moneda | no | pendiente |
+| H7 | Media | La moneda extranjera se suma como pesos (C68) | Totales por moneda | no | **arreglado** (ag-2e): en pesos con su tasa; el efectivo extranjero va aparte |
 | H8 | Media | La zona horaria depende del `SET` de la sesión (falla con PgBouncer) | `AT TIME ZONE 'America/Santo_Domingo'` explícito | no | **arreglado**: `AT TIME ZONE 'America/Santo_Domingo'` explícito en el cierre, el período anterior y «Por cobrar» |
-| H9 | Baja | El impreso de Ventas no trae devoluciones, reaperturas ni formato carta | §4.1 / §4.3 | sí | pendiente |
+| H9 | Baja | El impreso de Ventas no trae devoluciones, reaperturas ni formato carta | §4.1 / §4.3 | sí | **arreglado** (ag-2b y ag-2e): devoluciones, reapertura y carta |
 | H10 | Baja | Con selección manual se imprime igual «VALIDADO» | «PARCIAL» y sin sello | sí | **arreglado**: con selección manual sale «PARCIAL · n de N» y no el sello |
 | H11 | Baja | El pie del recibo dice «cobradas o completadas» | Corregir el texto | no | **arreglado**: el pie dice que cuenta lo cobrado, que lo completado sin cobrar va aparte y que lo facturado va en Ventas › Caja |
 | H12 | Baja | Imprimir el cierre no queda en la bitácora | `cierre_impreso` | no | **arreglado**: `cierre_impreso` deja en la bitácora el período, los filtros y si fue parcial |
 | H13 | Baja | La caja usa los permisos de facturar | Ver la decisión 4 | sí | **arreglado** (permiso propio): `puede_supervisar_caja` hereda de «Anular facturas» (`PERMISOS_ECOGNIA`). Falta sumarlo al catálogo del CRM PHP para darlo por usuario |
-| H14 | Info | Dos catálogos de métodos de pago, unidos por el nombre | `tipos_pago.metodo_cobro` | no | pendiente |
-| H15 | Info | El cierre automático imprime con turnos abiertos | «PRELIMINAR» y aviso | sí | pendiente |
+| H14 | Info | Dos catálogos de métodos de pago, unidos por el nombre | `tipos_pago.metodo_cobro` | no | **arreglado en los reportes** (ag-2d); unir los catálogos al cobrar queda para Configuraciones › Finanzas |
+| H15 | Info | El cierre automático imprime con turnos abiertos | «PRELIMINAR» y aviso | sí | **arreglado** (ag-2e): «PRELIMINAR» con turnos abiertos |
 
 ## Diseño por punto (migración 064 y siguientes)
 - **§4.1 Por cajero y turno, con firmas.**
@@ -178,9 +178,21 @@ fuera de la tolerancia.
   - el «Mejor día» ya no se corta en el celular.
   - Probado: el recibo, la producción y el filtro por médico dan el mismo total (día RD$ 2,681; mes RD$ 41,981).
 - Probado por la API y en pantalla (375 y 1280 px, claro y oscuro).
-- **Siguiente (ag-2e):**
-  - H7: totales por moneda;
-  - H14: un solo catálogo de métodos también al cobrar (en los reportes ya está, ag-2d);
-  - H15: «PRELIMINAR» en el cierre automático con turnos abiertos;
-  - H9: impreso del turno en carta;
-  - `descuento_por`: quién autorizó el descuento.
+
+## ag-2e hecho (27-nov-2026) · ag-2 completo
+- **Migración 067:** `citas.descuento_por`. Guarda quién aplicó el descuento de la cita o de un estudio; si el descuento
+  no cambia, se queda quien lo puso. Sale en el recibo de la cita (decisión 5).
+- **H7, moneda:**
+  - lo cobrado en otra moneda cuenta en pesos con la tasa de su factura: en los totales del turno, en el recibo y en la
+    producción;
+  - el efectivo en otra moneda va aparte (`extranjero`, «Efectivo en USD, cuéntalo aparte») y no entra en lo esperado en
+    pesos, ni en el saldo de la caja física.
+- **H15, PRELIMINAR:** con turnos de caja abiertos, el recibo de cierre (también el automático) sale «PRELIMINAR · n
+  turnos abiertos» sin el sello, y el panel lo avisa.
+- **H9, impreso del turno:** botón «Imprimir en carta» en cada turno cerrado. Incluye las devoluciones (ag-2b) y dice si
+  el turno se reabrió.
+- **H14:** en los reportes los métodos ya salen del catálogo único (ag-2d). Al cobrar en la Agenda se sigue eligiendo el
+  tipo de pago de Contabilidad, que `metodoDe` traduce a ese catálogo; unir los dos catálogos en Configuraciones queda
+  para cuando se rehaga Configuraciones › Finanzas.
+- **Cuadre:** C23 ya cuenta la reposición como entrada; C67 pasa a informativa.
+- Probado por la API: venta en USD, descuento con su autor y PRELIMINAR con un turno abierto.

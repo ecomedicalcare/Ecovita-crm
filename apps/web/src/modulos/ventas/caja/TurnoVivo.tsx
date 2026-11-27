@@ -19,9 +19,11 @@ export function TurnoVivo({ c }: { c: Mia }) {
       <div className="ck-card vt-kpi"><span><Icono n="list" /></span><small>Cobros del turno</small><b>{c.vivo.cobros}</b><em>Cierre ciego: lo esperado se ve al cerrar</em></div>
     </section>);
   const v = c.vivo, mueve = (v.entradas ?? 0) + (v.salidas ?? 0) > 0;
+  // ag-2e / H7: el efectivo en otra moneda no suma a los pesos: se muestra aparte
+  const extr = Object.entries(v.extranjero ?? {}).filter(([, m]) => m).map(([mon, m]) => `${mon} ${m.toLocaleString('es-DO', { minimumFractionDigits: 2 })}`).join(' · ');
   const kpis: [string, string, number, string][] = [
     ['wallet', 'Fondo inicial', c.fondo, ''],
-    ['banknote', 'Efectivo cobrado', v.efectivo, `${v.cobros} cobro${v.cobros === 1 ? '' : 's'} en total${v.devoluciones ? ` · −${api.dinero(v.devoluciones)} devuelto` : ''}`],
+    ['banknote', 'Efectivo cobrado', v.efectivo, `${v.cobros} cobro${v.cobros === 1 ? '' : 's'} en total${v.devoluciones ? ` · −${api.dinero(v.devoluciones)} devuelto` : ''}${extr ? ` · aparte: ${extr}` : ''}`],
     ['credit-card', 'Tarjeta', v.tarjeta, ''], ['landmark', 'Transferencia y cheque', v.transferencia + v.cheque, ''], ['shield-plus', 'Seguro y otros', v.seguro + v.otro, ''],
     ...(mueve ? [['arrow-left-right', 'Entradas y salidas de la caja', (v.entradas ?? 0) - (v.salidas ?? 0), `salió ${api.dinero(v.salidas ?? 0)}${v.entradas ? ` · entró ${api.dinero(v.entradas)}` : ''}`] as [string, string, number, string]] : []),
     ['archive', 'Esperado en caja', c.esperado ?? 0, mueve ? 'fondo + efectivo ± caja' : 'fondo + efectivo'],

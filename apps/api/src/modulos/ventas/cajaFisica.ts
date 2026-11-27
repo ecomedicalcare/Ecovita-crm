@@ -10,10 +10,11 @@ import { ej, uno, type Cliente } from '@/lib/pg';
  * - Queda enlazado al asiento del cobro (que, con caja física, va a la cuenta contable de esa caja).
  */
 export async function efectivoACaja(t: Cliente, cobroId: number, uid: number, anulado = false) {
-  const c = await uno<{ monto: number; metodo: string; sesion: number | null; numero: string; asiento: number | null; factura: string }>(`SELECT c.monto::float AS monto, c.metodo,
+  const c = await uno<{ monto: number; metodo: string; sesion: number | null; numero: string; asiento: number | null; factura: string; moneda: string }>(`SELECT c.monto::float AS monto, c.metodo,
       (CASE WHEN :an THEN coalesce(c.anulado_caja_sesion_id, c.caja_sesion_id) ELSE c.caja_sesion_id END)::int AS sesion, c.numero, c.asiento_id::int AS asiento,
-      coalesce(d.numero, '') AS factura FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.id = :id`, { id: cobroId, an: anulado }, t);
-  if (!c || c.metodo !== 'efectivo' || !c.sesion || !c.monto) return;
+      coalesce(d.numero, '') AS factura, coalesce(d.moneda, 'DOP') AS moneda FROM ventas.cobros c JOIN ventas.documentos d ON d.id = c.documento_id WHERE c.id = :id`, { id: cobroId, an: anulado }, t);
+  // ag-2e / H7: el efectivo en otra moneda se cuenta aparte; el saldo de la caja va en pesos
+  if (!c || c.metodo !== 'efectivo' || c.moneda !== 'DOP' || !c.sesion || !c.monto) return;
   const k = await uno<{ caja: number | null }>(`SELECT caja_chica_id::int AS caja FROM ventas.caja_sesiones WHERE id = :s`, { s: c.sesion }, t);
   if (!k?.caja) return;
   const delta = anulado ? -c.monto : c.monto;

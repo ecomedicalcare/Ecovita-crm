@@ -67,7 +67,7 @@ export type RespCobro = { ok: true; msg: string; asiento?: Posteo | null; factur
 export interface Papel { ancho: 58 | 80; conLogo: boolean; logo: string | null; clinica: string; rnc: string; direccion: string; telefono: string; especialidad: string }
 export interface Recibo {
   papel: Papel; numero: string; pago: string; cita: string; paciente: string; documento: string | null; lineas: { estudio: string; costo: number }[];
-  subtotal: number; total: number; descuento: number; motivoDescuento: string | null; metodo: string; cuenta: string; cobro: string | null;
+  subtotal: number; total: number; descuento: number; motivoDescuento: string | null; /** ag-2e: quién aplicó el descuento. */ descuentoPor?: string | null; metodo: string; cuenta: string; cobro: string | null;
 }
 export const recibo = (id: number) => api<Recibo>(`${B}recibo?id=${id}`);
 export interface Ticket { papel: Papel; turno: string; delante: number | null; nombre: string | null; estudio: string | null; medico: string | null; cita: string | null; llegada: string; mensaje: string; pie: string }
@@ -83,6 +83,7 @@ export interface Cierre {
   serie: { k: string; n: number; total: number }[];
   cobros: { id: number; nombre: string | null; metodo: string; banco: string; monto: number; f: string; entra: boolean; pac: number }[];
   papel: Papel; anterior: number; auto: AutoCierre;
+  /** ag-2e / H15: turnos de caja abiertos que pueden cambiar el cierre (el impreso sale «PRELIMINAR»). */ abiertos?: number;
 }
 export interface AutoCierre { activo: boolean; hora: string; montos: boolean; configurar: boolean }
 export const claveCierre = (x: FiltroCierre) =>

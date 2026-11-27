@@ -108,7 +108,9 @@ export interface TotalesCaja { efectivo: number; tarjeta: number; transferencia:
   /** flu-1 / H8: cobros de turnos ya cerrados anulados en este turno (devoluciones); ya están restados de cada método. */
   devoluciones?: number;
   /** ag-2c §4.6: lo que entró (reposición) y salió (gastos, depósitos) de la caja física durante el turno. */
-  entradas?: number; salidas?: number }
+  entradas?: number; salidas?: number;
+  /** ag-2e / H7: efectivo cobrado en otra moneda, en su moneda (no entra en lo esperado en pesos: se cuenta aparte). */
+  extranjero?: Record<string, number> }
 /** ag-2c §4.6: lo que debe haber en la caja = fondo + efectivo cobrado + entradas − salidas de la caja física. */
 export const esperadoCaja = (fondo: number, t: TotalesCaja) => redondear2(fondo + t.efectivo + (t.entradas ?? 0) - (t.salidas ?? 0));
 /** Movimiento de la caja física durante el turno (Tesorería › Caja chica): gasto, depósito, reposición… */

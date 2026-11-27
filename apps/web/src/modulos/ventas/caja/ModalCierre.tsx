@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { DENOMINACIONES, type EstadoCaja } from '@ecovita/shared';
 import { Boton, Modal, toast } from '@/kit';
 import * as api from '../api';
@@ -8,7 +8,7 @@ import * as api from '../api';
  * (fondo + efectivo cobrado + entradas − salidas de la caja). Si la diferencia pasa de la tolerada, pide explicar qué pasó en las notas.
  */
 /** ag-2: el turno propio (con lo esperado a la vista) o el de otra persona / en revisión (`ajeno`: el supervisor cuenta sin ver lo esperado). */
-type Turno = { id?: number; numero: string; fondo: number; esperado?: number | null; vivo?: { efectivo: number; entradas?: number; salidas?: number } };
+type Turno = { id?: number; numero: string; fondo: number; esperado?: number | null; vivo?: { efectivo: number; entradas?: number; salidas?: number; extranjero?: Record<string, number> } };
 export function ModalCierre({ c, ajustes, onCerrar, ajeno = false }: { c: Turno; ajustes: EstadoCaja['ajustes']; onCerrar: (ok: boolean) => void; ajeno?: boolean }) {
   const [conteo, setConteo] = useState<Record<string, string>>({}), [total, setTotal] = useState(''), [notas, setNotas] = useState(''), [oc, setOc] = useState(false);
   const [rUser, setRUser] = useState(''), [rClave, setRClave] = useState(''), [reconteo, setReconteo] = useState(false);
@@ -40,6 +40,7 @@ export function ModalCierre({ c, ajustes, onCerrar, ajeno = false }: { c: Turno;
           {!ciego && <><dt>Efectivo cobrado</dt><dd>{api.dinero(c.vivo?.efectivo ?? 0)}</dd>
           {!!c.vivo?.salidas && <><dt>Gastos y depósitos de la caja</dt><dd>−{api.dinero(c.vivo.salidas)}</dd></>}
           {!!c.vivo?.entradas && <><dt>Reposiciones de la caja</dt><dd>+{api.dinero(c.vivo.entradas)}</dd></>}
+          {Object.entries(c.vivo?.extranjero ?? {}).filter(([, m]) => m).map(([mon, m]) => <Fragment key={mon}><dt>Efectivo en {mon} (cuéntalo aparte)</dt><dd>{mon} {m.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</dd></Fragment>)}
           <dt><b>Esperado en caja</b></dt><dd><b>{api.dinero(c.esperado!)}</b></dd></>}
           <dt><b>Contado</b></dt><dd><b>{api.dinero(contado)}</b></dd>
           {!ciego && <><dt>Diferencia</dt><dd className={dif === 0 ? 'cj-ok' : fuera ? 'vt-mal' : 'cj-ojo'}>{dif === 0 ? 'Cuadra exacto' : `${dif > 0 ? 'Sobran' : 'Faltan'} ${api.dinero(Math.abs(dif))}`}</dd></>}
