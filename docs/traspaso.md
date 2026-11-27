@@ -425,8 +425,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     cédula, verificador, sexo «Otro», edad y nacionalidad en el modal.
   - **ag-1c hecha y fusionada** (#202, migraciones **070** y **071**): ausencias del médico, motivo junto a la hora, 3
     opciones del primer hueco, salas y equipos (en el ítem) con choque por equipo.
-  - **ag-1d hecha** (rama `modulo/ag-1d`, migración **072**): citas repetidas; mover o cancelar «esta y las siguientes».
-  - **Sigue:** cerrar ag-1 (PR de ag-1d) → ag-3 / ag-5 / ag-6 del plan de la Agenda, o fin-9b … fin-9d cuando Carlos diga. (y fin-9b … fin-9d cuando Carlos diga).
+  - **ag-1d hecha y fusionada** (#203, migración **072**): citas repetidas; mover o cancelar «esta y las siguientes». **ag-1 cerrada.**
+  - **Sigue (lo elige Carlos):** ag-3 / ag-5 / ag-6 del plan de la Agenda, o fin-9b … fin-9d (Seguros). Migraciones van por la **072**. (y fin-9b … fin-9d cuando Carlos diga).
 
   La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
