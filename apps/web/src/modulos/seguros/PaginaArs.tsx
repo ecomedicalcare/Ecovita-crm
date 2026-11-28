@@ -8,6 +8,7 @@ import { FormArs } from './FormArs';
 import { ListaArs } from './Lista';
 import { Tarifario } from './Tarifario';
 import { Lotes } from './Lotes';
+import { Antiguedad } from './Antiguedad';
 import './seguros.css';
 
 /**
@@ -21,7 +22,7 @@ export default function PaginaArs() {
   const { datos: d, error, recargar } = useConsulta(api.claveLista, api.lista, { mantener: true });
   const [vista, setVista] = useState<Vista>('activas'), [q, setQ] = useState(''), [form, setForm] = useState<Partial<Ars> | null>(null);
   const [tar, setTar] = useState<Ars | null>(null); // fin-9b: el tarifario abierto
-  const [lotesAb, setLotesAb] = useState(false); // fin-9c: reclamaciones por lote
+  const [lotesAb, setLotesAb] = useState(false), [antAb, setAntAb] = useState(false); // fin-9c: reclamaciones por lote · fin-9e: antigüedad
   const filtro: Record<Vista, (a: Ars) => boolean> = { activas: (a) => a.activa, privadas: (a) => a.activa && !a.publica, publicas: (a) => a.activa && a.publica, inactivas: (a) => !a.activa };
   const items = useMemo(() => (d ?? []).filter(filtro[vista]).filter((a) => !q.trim() || `${a.nombre} ${a.rnc}`.toLowerCase().includes(q.trim().toLowerCase())), [d, vista, q]); // eslint-disable-line react-hooks/exhaustive-deps
   const cuenta = (v: Vista) => (d ?? []).filter(filtro[v]).length;
@@ -35,7 +36,7 @@ export default function PaginaArs() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="shield-plus" /></span> Seguros (ARS)</h1>
           <p className="ck-sub">Las ARS con las que trabaja la clínica y lo que cada una debe por las citas que cubrió.</p></div>
-        <div className="ck-actions"><Boton icono="files" onClick={() => setLotesAb(true)}>Reclamaciones</Boton>
+        <div className="ck-actions"><Boton icono="calendar-clock" onClick={() => setAntAb(true)}>Antigüedad</Boton><Boton icono="files" onClick={() => setLotesAb(true)}>Reclamaciones</Boton>
           {editable && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva ARS</Boton>}</div>
       </header>
       <section className="ck-sec sg-pulso" aria-label="De un vistazo">
@@ -56,6 +57,7 @@ export default function PaginaArs() {
               : <ListaArs items={items} editable={editable} abrir={setForm} alternar={(a) => void alternar(a)} tarifario={setTar} />}
       </section>
       <Lotes abierto={lotesAb} ars={d ?? []} editable={editable} onCerrar={() => { setLotesAb(false); recargar(); }} />
+      <Antiguedad abierto={antAb} onCerrar={() => setAntAb(false)} onLotes={() => { setAntAb(false); setLotesAb(true); }} />
       <Tarifario ars={tar} editable={editable} onCerrar={() => setTar(null)} />
       <FormArs inicial={form} editable={editable} onCerrar={() => setForm(null)} onGuardado={() => { setForm(null); recargar(); }} />
     </div>

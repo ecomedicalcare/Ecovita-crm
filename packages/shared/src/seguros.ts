@@ -10,7 +10,8 @@ export const ESTADO_RECLAMO: Record<EstadoReclamo, [string, 'info' | 'warn' | 'o
   por_reclamar: ['Por reclamar', 'info'], reclamado: ['Reclamado', 'warn'], pagado: ['Pagado', 'ok'], glosado: ['Glosado', 'danger'], anulado: ['Anulado', ''],
 };
 /** fin-9b: lo que cubre una ARS de un estudio (sin tipo = no tiene tarifa). */
-export interface TarifaArs { item_id: number; nombre: string; precio: number; tipo: 'porcentaje' | 'monto' | null; valor: number | null; requiere_autorizacion: boolean }
+export interface TarifaArs { item_id: number; nombre: string; precio: number; tipo: 'porcentaje' | 'monto' | null; valor: number | null; requiere_autorizacion: boolean;
+  /** fin-9e: en un plan, la tarifa general que vale mientras el plan no tenga la suya. */ general?: { tipo: 'porcentaje' | 'monto'; valor: number; requiere_autorizacion: boolean } | null }
 /** Cobertura de un estudio según su tarifa, sin pasar del precio. */
 export const cubreTarifa = (precio: number, t: { tipo: 'porcentaje' | 'monto' | null; valor: number | null }) =>
   !t.tipo || t.valor == null ? 0 : Math.min(precio, Math.round((t.tipo === 'porcentaje' ? (precio * t.valor) / 100 : t.valor) * 100) / 100);

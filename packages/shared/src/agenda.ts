@@ -29,7 +29,7 @@ export interface CitaAgenda {
   costo_final: number | null; cedula_pasaporte: string | null; medico_id: number | null; medico_nombre: string | null; paciente_id: number | null;
   metodo_pago_nombre: string | null; cuenta_destino_nombre: string | null; asiento_id: number | null;
   /** fin-9a · Seguro (ARS): `costo_final` es lo que paga el paciente; `cobertura`, lo que cubre la ARS. */
-  ars_id: number | null; ars_nombre: string | null; ars_afiliado: string | null; ars_autorizacion: string | null; cobertura: number;
+  ars_id: number | null; ars_nombre: string | null; ars_afiliado: string | null; ars_autorizacion: string | null; ars_plan: string | null; cobertura: number;
   /** ag-1d: la serie de citas repetidas y el número de esta. */ serie_id?: number | null; serie_n?: number | null;
   metodo_pago_id: number | null; cuenta_destino_tipo: 'caja' | 'banco' | null; caja_destino_id: number | null; banco_destino_id: number | null;
   pagado: boolean; pagado_at: string | null; monto_pagado: number | null; hora_llegada: string | null; hora_inicio_atencion: string | null;

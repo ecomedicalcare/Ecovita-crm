@@ -135,7 +135,17 @@ mismo criterio.
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (27-nov-2026)
+## 6. Dónde quedamos (28-nov-2026)
+
+> **28-nov · Agenda y Seguros terminados (pedido de Carlos: «termina seguro y agenda»):**
+> - **Agenda ag-5 R1–R3** (rama `modulo/ag-5r`, PR #221): «Pantalla TV» solo con «Cambiar estado» o «Configurar»; el ticket
+>   de turno queda en la bitácora; permiso propio **«Corregir cobros»** (`puede_corregir_cobros`, hereda de «Anular facturas»;
+>   el rol admin lo conserva). Arreglado el aviso «null está en la sala de espera».
+> - **Seguros fin-9e** (rama `modulo/fin-9e`, migración **077**): antigüedad por ARS (0–30/31–60/61–90/+90), envío del lote
+>   por correo (factura PDF + relación en el cuerpo y CSV) y tarifa por plan (tarifario y cita). Con esto fin-9 queda completo
+>   (`docs/plan-seguros-ars.md` §9).
+> - **Auditoría final D1–D5** (PR #220, solo documentos y agentes): `auditor-rendimiento` ampliado y nuevo `auditor-latencia`.
+> - Los tres PR esperan la aprobación de Carlos para fusionarse.
 
 > **27-nov (5) · cambio de cuenta:** Carlos sigue en la **otra cuenta** con el plan de la Agenda. Esta cuenta
 > (`relaxed-keller`) dejó todo fusionado en `main`:

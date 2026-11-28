@@ -41,8 +41,8 @@ export interface PacienteCita {
 /** fin-9a: los seguros del paciente (el principal primero). */
 export const seguros = (paciente: number) => api<import('@ecovita/shared').SeguroPaciente[]>(`${B}seguros?${qs({ paciente })}`);
 /** fin-9b: lo que cubre la ARS de cada estudio según su tarifario. */
-export const coberturaArs = (ars: number, items: string) =>
-  api<{ item_id: number; tipo: 'porcentaje' | 'monto'; valor: number; requiere_autorizacion: boolean }[]>(`${B}cobertura?${qs({ ars, items })}`);
+export const coberturaArs = (ars: number, items: string, plan = '') =>
+  api<{ item_id: number; tipo: 'porcentaje' | 'monto'; valor: number; requiere_autorizacion: boolean }[]>(`${B}cobertura?${qs({ ars, items, plan })}`);
 export const pacientes = (q: string, id = 0) => api<{ rows: PacienteCita[] }>(`${B}pacientes?${qs({ q, id })}`).then((r) => r.rows);
 export interface Slot { hora: string; disponible: boolean }
 /** ag-1c: `recursos` = las salas o equipos de los estudios elegidos («1,4»): un horario donde ya están ocupados no sale libre. */

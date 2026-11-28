@@ -88,7 +88,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     if (cobertura > 0 && !ars) throw err('Elige la ARS que cubre el estudio.', 422, 'validacion');
     if (ars && !(await uno('SELECT 1 AS x FROM finanzas.ars WHERE id = :a AND activa AND deleted_at IS NULL', { a: ars }, c))) throw err('Esa ARS no existe o está inactiva.');
     // fin-9b: un estudio cuya tarifa pide autorización no se agenda con cobertura sin el número de autorización
-    const pide = ars && !t(i.ars_autorizacion, 40) ? await exigeAutorizacion(ars, est.filas.filter((f) => f.cobertura > 0).map((f) => f.item_id ?? 0), c) : [];
+    const pide = ars && !t(i.ars_autorizacion, 40) ? await exigeAutorizacion(ars, est.filas.filter((f) => f.cobertura > 0).map((f) => f.item_id ?? 0), t(i.ars_plan, 60), c) : [];
     if (pide.length) throw err(`La ARS pide autorización para ${pide.join(', ')}: escribe el número de autorización.`, 422, 'validacion');
     const conDescuento = costoFinal(est.subtotal, dTipo, dValor);
     if (cobertura > conDescuento + 0.005) throw err('Lo que cubre la ARS no puede pasar del costo de la cita.', 422, 'validacion');
@@ -119,7 +119,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
       costo_final: final, cedula_pasaporte: nul(doc.valor), medico_id: medico, direccion: nul(t(i.direccion, 255)), paciente_id: pid,
       fecha_nacimiento: nul(fn), sexo: ['M', 'F', 'Otro'].includes(String(i.sexo)) ? String(i.sexo) : null, nacionalidad: nul(t(i.nacionalidad, 60)),
       duracion_manual: manual, urgente: !!i.urgente,
-      ars_id: ars, ars_afiliado: ars ? nul(t(i.ars_afiliado, 40)) : null, ars_autorizacion: ars ? nul(t(i.ars_autorizacion, 40)) : null, cobertura,
+      ars_id: ars, ars_afiliado: ars ? nul(t(i.ars_afiliado, 40)) : null, ars_autorizacion: ars ? nul(t(i.ars_autorizacion, 40)) : null, ars_plan: ars ? nul(t(i.ars_plan, 60)) : null, cobertura,
     };
     const cols = Object.keys(v);
     let cid = id;
@@ -138,7 +138,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     if (pid) await ej(`UPDATE clinico.pacientes SET fecha_nacimiento = coalesce(fecha_nacimiento, :fn::date), sexo = coalesce(nullif(sexo,''), :sx),
         nacionalidad = coalesce(nullif(nacionalidad,''), :na) WHERE id = :p`, { fn: v.fecha_nacimiento, sx: v.sexo, na: v.nacionalidad, p: pid }, c);
     // fin-9a: el paciente queda con ese seguro, y si la cita ya está completada su reclamo a la ARS se pone al día
-    if (pid && ars && v.ars_afiliado) await recordarSeguro(c, pid, ars, v.ars_afiliado, q.uid);
+    if (pid && ars && v.ars_afiliado) await recordarSeguro(c, pid, ars, v.ars_afiliado, q.uid, v.ars_plan);
     await sincronizarReclamo(c, cid, q.uid);
     if (!id && i.lista_espera)
       await ej(`INSERT INTO agenda.lista_espera (cita_id, paciente_id, nombre, telefono, email, estudio, medico_id, preferencia, estado, creado_por, creado_en)
