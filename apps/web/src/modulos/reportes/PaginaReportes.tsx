@@ -10,6 +10,7 @@ import { PanelCitas, PanelResumen } from './PanelCitas';
 import { PanelFinanzas, PanelMedicos, PanelPacientes } from './PanelOtros';
 import { PanelComercial } from './PanelComercial';
 import { PanelInventario } from './PanelInventario';
+import { PanelProduccion } from './PanelProduccion';
 import { rd } from './piezas';
 import '@/kit/estilos/modulos/reportes.css';
 
@@ -19,7 +20,7 @@ import '@/kit/estilos/modulos/reportes.css';
  * Citas, Pacientes, Médicos y Finanzas según los permisos; hallazgos; PDF con todas las pestañas en la vista de impresión.
  * Los números vienen de una sola llamada (la misma del Excel). Ingresos = lo cobrado (igual que el recibo de cierre).
  */
-const PANEL: Record<Exclude<TabRep, 'comercial' | 'inventario'>, (p: { d: DatosRep }) => ReactElement> = { resumen: PanelResumen, citas: PanelCitas, pacientes: PanelPacientes, medicos: PanelMedicos, finanzas: PanelFinanzas };
+const PANEL: Record<Exclude<TabRep, 'comercial' | 'inventario' | 'produccion'>, (p: { d: DatosRep }) => ReactElement> = { resumen: PanelResumen, citas: PanelCitas, pacientes: PanelPacientes, medicos: PanelMedicos, finanzas: PanelFinanzas };
 const dmy = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
 export default function PaginaReportes() {
@@ -30,7 +31,7 @@ export default function PaginaReportes() {
   const poner = (c: Record<string, string>) => { const n = new URLSearchParams(sp); for (const [k, v] of Object.entries(c)) { if (v) n.set(k, v); else n.delete(k); } setSp(n, { replace: true }); };
   const P = d?.permisos, verCom = puede('puede_ver_facturas') || puede('puede_ver_contabilidad');
   // rep-2: «Comerciales» con «Ver facturas» o «Ver contabilidad»; el resto, con el permiso de su bloque
-  const tabs = TABS_REP.filter(([k]) => k === 'resumen' || (k === 'comercial' ? verCom : k === 'inventario' ? puede('puede_ver_inventario') : !P || P[k as keyof typeof P]));
+  const tabs = TABS_REP.filter(([k]) => k === 'resumen' || (k === 'comercial' ? verCom : k === 'inventario' ? puede('puede_ver_inventario') : k === 'produccion' ? puede('puede_ver_facturas') || puede('puede_supervisar_caja') : !P || P[k as keyof typeof P]));
   const tab = (tabs.some(([k]) => k === sp.get('tab')) ? sp.get('tab') : 'resumen') as TabRep;
   const pulsoRef = useRef<HTMLElement>(null);
 
@@ -90,8 +91,8 @@ export default function PaginaReportes() {
       {error && <div className="ck-card rp-error" role="alert"><Icono n="triangle-alert" /><span>{error}</span><Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={recargar}>Reintentar</Boton></div>}
       <PestanasGoo etiqueta="Secciones del reporte" pestanas={tabs.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} activa={tab} onCambiar={(v) => poner({ tab: v })} />
       {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-        : imprimir ? tabs.map(([k, e]) => <section key={k} className="rp-panel rp-panel--imp"><h2 className="rp-imp-t">{e}</h2>{k === 'comercial' ? <PanelComercial f={f} /> : k === 'inventario' ? <PanelInventario /> : (() => { const Pn = PANEL[k]; return <Pn d={d} />; })()}</section>)
-          : <section className="rp-panel" role="tabpanel" aria-label={tabs.find(([k]) => k === tab)?.[1]}>{tab === 'comercial' ? <PanelComercial f={f} /> : tab === 'inventario' ? <PanelInventario /> : (() => { const Pn = PANEL[tab]; return <Pn d={d} />; })()}</section>}
+        : imprimir ? tabs.map(([k, e]) => <section key={k} className="rp-panel rp-panel--imp"><h2 className="rp-imp-t">{e}</h2>{k === 'comercial' ? <PanelComercial f={f} /> : k === 'inventario' ? <PanelInventario /> : k === 'produccion' ? <PanelProduccion f={f} /> : (() => { const Pn = PANEL[k]; return <Pn d={d} />; })()}</section>)
+          : <section className="rp-panel" role="tabpanel" aria-label={tabs.find(([k]) => k === tab)?.[1]}>{tab === 'comercial' ? <PanelComercial f={f} /> : tab === 'inventario' ? <PanelInventario /> : tab === 'produccion' ? <PanelProduccion f={f} /> : (() => { const Pn = PANEL[tab]; return <Pn d={d} />; })()}</section>}
     </div>
   );
 }

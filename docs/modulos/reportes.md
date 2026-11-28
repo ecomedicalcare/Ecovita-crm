@@ -94,3 +94,17 @@ en su línea.
   - al corte del 1-nov: almacén RD$25,509.99 contra contabilidad RD$25,000;
   - la compra posterior de RD$750 queda fuera del corte;
   - las capturas de 300 a 1280 px, en claro y oscuro, no se cortan.
+
+## rep-4 · Producción y caja (28-nov-2026)
+- **Pestaña «Producción y caja»** en `/reportes`, con fichas de vista en la URL (`?vista=`), el período de arriba y CSV en
+  la bitácora. API `GET /api/reportes/produccion`.
+  - **Producción por médico:** lo cobrado repartido por médico y estudio, con un gráfico de reparto. Pide «Ver facturas».
+  - **Margen por estudio:** cobrado menos los insumos según la receta del estudio en Inventario (costo promedio). Los
+    honorarios quedan en «—» hasta hon-1, y se avisa qué estudios no tienen receta. Pide «Ver facturas».
+  - **Cierres de caja:** cada turno con lo esperado, lo contado, la diferencia, «fuera de tolerancia» (Configuraciones ›
+    Caja), los reconteos y quién aprobó. Quien supervisa caja ve todos los turnos; el resto, solo los suyos.
+  - **Cobros por método:** los mismos movimientos del recibo de cierre, más lo cobrado en otra moneda (en pesos) y las
+    devoluciones (notas de crédito).
+- **Una sola fuente:** `agenda/dinero.ts`. **Probado con datos ficticios:** el total del mes es RD$41,981, igual que el
+  recibo de cierre de la Agenda, en Producción por médico, Margen y Cobros por método.
+- **Enlaces nuevos:** `/inventario?insumos=1` abre la receta de insumos y `/medicos/:id` abre la ficha del médico.

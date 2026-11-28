@@ -4,6 +4,7 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 import { datosRep, excelRep, pdfRep } from '@/modulos/reportes/datos';
 import { comercialRep, csvRep } from '@/modulos/reportes/comercialRep';
 import { conciliacionInv, csvConciliacion } from '@/modulos/reportes/inventario';
+import { csvProduccion, produccionRep } from '@/modulos/reportes/produccionRep';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -16,6 +17,7 @@ export const GET = conAuth<P>('puede_ver_reportes', async (req, ctx, { accion })
   if (accion === 'excel') return json(await excelRep(q, s, peticionDe(req)), SIN_CACHE);
   if (accion === 'comercial') return json(await comercialRep(q, s), SIN_CACHE); // rep-2
   if (accion === 'inventario') return json(await conciliacionInv(q, s), SIN_CACHE); // rep-3
+  if (accion === 'produccion') return json(await produccionRep(q, s), SIN_CACHE); // rep-4
   throw new HttpError(404, 'Acción no encontrada', 'no_encontrado');
 });
 
@@ -25,5 +27,6 @@ export const POST = conAuth<P>('puede_ver_reportes', async (req, ctx, { accion }
   if (accion === 'pdf') return json(await pdfRep(q, i, peticionDe(req)));
   if (accion === 'csv') return json(await csvRep(q, i, peticionDe(req)));
   if (accion === 'csv_inventario') return json(await csvConciliacion(q, i, peticionDe(req)));
+  if (accion === 'csv_produccion') return json(await csvProduccion(q, i, peticionDe(req)));
   throw new HttpError(404, 'Acción no encontrada', 'no_encontrado');
 });

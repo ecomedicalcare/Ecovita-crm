@@ -457,7 +457,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **Plan de editores, impresos, collages, firmas y escaneo** (`docs/plan-editores-impresos.md`) y 4 agentes nuevos en
     `.claude/agents/`. Esperando las decisiones de Carlos (§5); no se audita hasta que él lo diga.
   - **Plan de Soporte y Legal** (`docs/plan-soporte-legal.md`) y agente `asesor-legal`. Esperando las decisiones de Carlos (§5).
-  - **Sigue:** rep-4 (producción médica y caja), si Carlos no dice otra cosa.
+  - **rep-4 hecha** (Reportes › Producción y caja, sin migración).
+  - **Sigue:** rep-5 (contables y fiscales en la misma pantalla), si Carlos no dice otra cosa.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
   Nómina): `docs/plan-reportes.md`.
   - **Hecho:**
