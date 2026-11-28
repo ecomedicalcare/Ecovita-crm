@@ -1,6 +1,7 @@
-# Plan del Dashboard (panel principal) por fases — propuesta, 28-nov-2026
+# Plan del Dashboard (panel principal) por fases — aprobado, 28-nov-2026
 
-> **Propuesta para Carlos.** Se construye solo lo que apruebe, fase por fase (dash-0 … dash-8). Carlos (28-nov) lo pidió
+> **Aprobado por Carlos (28-nov-2026), con las 10 decisiones tal como se proponen (§6 y §6b-E).** Se construye fase por
+> fase (dash-0 … dash-8), en un chat nuevo. Carlos (28-nov) lo pidió
 > antes que flu-3 y fin-10. El Dashboard tiene que ir según el usuario y sus permisos, que se manejan en Gestionar usuario.
 > Además, toda gráfica 2D de barras o de cuadrícula del CRM tiene que tener su vista **3D**, con un mensaje emergente de
 > estado en la barra del día de más flujo y en el mapa de calor.
@@ -151,7 +152,7 @@ Los que **no** se usan, porque no sirven en un CRM: parallax, scroll infinito, z
 
 Después sigue **flu-3 · Inventario** y luego **fin-10**. **fin-11** se apoya en las piezas de dash-1 y dash-2.
 
-## 6 · Decisiones para Carlos (con la propuesta por defecto)
+## 6 · Decisiones de Carlos (28-nov: aprobadas todas como se proponen)
 1. **3D en SVG isométrico propio (Recomendado)** o three.js/WebGL.
    - SVG pesa poco, se ve igual en todo equipo, se imprime y se exporta.
    - WebGL da más efectos, pero pesa más de 150 KB y falla en equipos viejos.
@@ -231,7 +232,7 @@ Muchas cifras vienen de proveedores, así que las metas se dejan **configurables
   programado.
 - **dash-1** suma la prueba de daltonismo de las piezas del kit.
 
-### E · Decisiones extra para Carlos
+### E · Decisiones extra (aprobadas como se proponen)
 8. **Metas:** se configuran en Configuraciones › Clínica, por indicador (inasistencia, ocupación, tiempo de informe,
    ingreso del mes). *(propuesta)*
 9. **Modo privado:** apagado por defecto y a un toque *(propuesta)*, o encendido siempre en los equipos de recepción.

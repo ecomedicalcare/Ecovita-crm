@@ -138,10 +138,30 @@ mismo criterio.
 
 ## 6. Dónde quedamos (28-nov-2026)
 
-> **28-nov (2) · Plan del Dashboard** (`docs/plan-dashboard.md`, propuesta): Carlos lo quiere antes que flu-3. Es un panel
-> según el usuario y sus permisos, con la sección «Panel principal» en Gestionar usuario. **Regla nueva para todo el CRM:**
-> las gráficas de barras y de calor llevan su vista 3D y la burbuja de estado en el pico (`flujo-migracion.md` §1i).
-> Espera las decisiones del §6 para empezar dash-0.
+> **28-nov (2) · Dashboard: plan APROBADO; se empieza en un chat nuevo.** Es `docs/plan-dashboard.md` (PR #223). Carlos
+> aprobó las 10 decisiones tal como se proponen:
+> - 3D en SVG isométrico propio;
+> - las gráficas arrancan en 2D y recuerdan la elección;
+> - la burbuja del pico aparece fijada;
+> - la vista del panel es por rol, cambiable en Gestionar usuario;
+> - «Mi panel» con permiso propio;
+> - metas, en Configuraciones › Clínica;
+> - la frase de estado sale de reglas;
+> - modo privado apagado y a un toque;
+> - modo TV con un enlace que vence.
+>
+> **Regla nueva para todo el CRM:** las gráficas de barras y de calor llevan su vista 3D y la burbuja de estado
+> (`flujo-migracion.md` §1i).
+>
+> **Lo siguiente (chat nuevo): dash-0.**
+> - Leer el dashboard del PHP: `dashboard.php`, `dashboard-data.php`, `assets/js/dashboard.js` e
+>   `includes/dash-perfil.php`.
+> - Armar la ficha de paridad `docs/modulos/dashboard.md`.
+> - Hacer los bocetos para Carlos: vista general, Mi consulta, burbuja, 2D/3D, mapa de calor 3D y «Panel principal» en
+>   Gestionar usuario.
+>
+> Rama `modulo/dashboard`. Después, dash-1 (piezas del kit en `kit/graficas/`). flu-3 y fin-10 esperan a que termine el
+> Dashboard.
 >
 > **28-nov · Agenda y Seguros terminados (pedido de Carlos: «termina seguro y agenda»):**
 > - **Agenda ag-5 R1–R3** (rama `modulo/ag-5r`, PR #221): «Pantalla TV» solo con «Cambiar estado» o «Configurar»; el ticket
@@ -442,25 +462,13 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Cuenta `dreamy-johnson` (27-nov):** **ag-1 · modal «Nueva cita»**, informe en `docs/auditoria/agenda-1-nueva-cita.md`.
-  - **ag-1a hecha y fusionada** (#196, migración **068**): choques con candado y clave, médico de cada estudio, horario y
-    feriado al guardar, permiso «Agendar sobrecupo».
-  - **fin-9a hecha y fusionada** (#197, migración **069**, `docs/plan-seguros-ars.md` §5).
-  - **ag-1b hecha y fusionada** (#198): la ficha del paciente nace **al cobrar** (Carlos); aviso de duplicados, lector de
-    cédula, verificador, sexo «Otro», edad y nacionalidad en el modal.
-  - **ag-1c hecha y fusionada** (#202, migraciones **070** y **071**): ausencias del médico, motivo junto a la hora, 3
-    opciones del primer hueco, salas y equipos (en el ítem) con choque por equipo.
-  - **ag-1d hecha y fusionada** (#203, migración **072**): citas repetidas; mover o cancelar «esta y las siguientes». **ag-1 cerrada.**
-  - **ag-3 hecha y fusionada** (#205): panel de la cita con factura, NCF, notas de crédito, clínico (PACS, evaluación,
-    insumos, alergias con permiso), línea de tiempo, historial en frases; títulos de los modales.
-  - **ag-5 y ag-6 hechas y fusionadas** (#206): roles y bitácora sin hallazgos graves (R1–R3 para Carlos); Lista paginada
-    y agrupar por día sin copias (2,000 citas ficticias). **Plan de la Agenda cerrado** (ag-1 … ag-6).
-  - **Seguros (ARS) hechos y fusionados:** fin-9b tarifario (#208, mig. 073), fin-9c lotes con su factura y NCF (#209,
-    mig. 074), fin-9d pago de la ARS y glosas con nota de crédito (#210, mig. 075). Ver `docs/plan-seguros-ars.md` §6–§8.
-  - **Sigue (lo elige Carlos):** antigüedad por ARS en Tesorería y envío del lote por correo (cierre de fin-9), tarifa por
-    plan, las propuestas R1–R3 de ag-5 o flu-3. Migraciones por la **075**. (y fin-9b … fin-9d cuando Carlos diga).
-
-  La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
+- **Cuenta `dreamy-johnson` (28-nov):**
+  - **Agenda y Seguros cerrados:**
+    - plan de la Agenda ag-1 … ag-6 y R1–R3 (#221);
+    - Seguros fin-9a … fin-9e (#222, migraciones por la **077**);
+    - auditoría final D1–D5 (#220).
+  - **Sigue en un chat nuevo · Dashboard dash-0** (`docs/plan-dashboard.md`, aprobado con las 10 decisiones). Rama
+    `modulo/dashboard`. Luego flu-3 y fin-10.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Vendedor, sucursal e impresos (Carlos, 27-nov):**
   `docs/plan-facturacion-sucursales.md`.
   - fac-1, fac-2 y fac-3 hechas (migración **076**): sucursales, tipos de vendedor y vendedores en Configuraciones ›
