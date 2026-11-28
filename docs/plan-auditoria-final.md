@@ -42,6 +42,24 @@
 **Herramientas que se suman** para esta parte: Playwright con red y CPU lentas, Lighthouse CI con presupuestos, k6 o autocannon
 para carga, y el registro de errores de la web hacia `ALERTA_ERRORES_A`.
 
+## D · Rendimiento de punta a punta (Carlos, 27-nov-2026)
+
+> Pedido de Carlos: además de los fallos de carga (B), cinco causas de lentitud que se notan poco con 1 usuario y mucho con
+> 1,000. Lo audita `auditor-rendimiento` (D1–D4) y `auditor-latencia` (D5), siempre con datos **ficticios** y midiendo
+> antes de proponer. Cada arreglo se le muestra a Carlos antes de aplicarlo.
+
+| # | Problema | Qué es | Cómo se detecta | Cómo se previene en Ecognia | Hoy (27-nov) |
+|---|---|---|---|---|---|
+| D1 | **Interfaz que espera al servidor** | El usuario hace clic y la pantalla no cambia hasta que vuelve la respuesta (botón congelado, lista que tarda en reflejar el cambio) | Playwright con la red lenta (latencia 400 ms): tiempo entre el clic y el primer cambio visible en cada acción frecuente (marcar llegada, cambiar estado, guardar, cobrar, alternar); búsqueda de `await` antes de actualizar el estado en `apps/web` | **Actualización optimista** donde el riesgo es bajo (estados, interruptores, marcar, ordenar, borrar a la papelera) con «Deshacer» si el servidor falla; respuesta inmediata visible (botón `ocupado`, fila marcada) en lo que toca dinero o NCF, que **sí** debe esperar al servidor | Casi todo espera al servidor y luego recarga la lista; no hay actualizaciones optimistas |
+| D2 | **JSON sin comprimir** | Las respuestas viajan sin gzip/brotli y pesan de 5 a 10 veces más | Cabecera `Content-Encoding` y tamaño transferido vs. real de las 20 respuestas más pesadas en producción (no en `next dev`, que no comprime); bytes por fila de cada lista | Compresión del servidor encendida (Next `compress` y/o IIS `urlCompression`), listas con solo las columnas que se pintan, paginadas, sin campos repetidos | Next standalone comprime por defecto; la Agenda manda ~1,300 bytes por cita (2.4 MB el mes con 2,000 citas sin comprimir: ag-6) |
+| D3 | **HTML generado en cada visita** | El servidor arma el HTML de la página cada vez que alguien entra, en vez de servir un archivo ya hecho | Tiempo y cabeceras de `GET /` y de una ruta profunda (`/agenda`); ver si pasa por código del servidor (SSR) o es un archivo estático; `Cache-Control` de `index.html` y de `/assets/*` | La web es una SPA (Vite): `index.html` estático (sin caché, pesa poco) y los `assets` con nombre con hash y `Cache-Control: immutable` de un año; ninguna página de la API devuelve HTML armado por visita salvo los documentos públicos (QR, validación), que se revisan aparte | La web es estática (rewrite a `/index.html`); falta comprobar las cabeceras de caché en IIS |
+| D4 | **Escritura fila por fila** | Se insertan o actualizan filas en un bucle, una consulta por fila: con 1 usuario no se nota, con 1,000 multiplica la carga y alarga los candados | Búsqueda de `for (...) await ej('INSERT…')` / `UPDATE` en `apps/api`; conteo de consultas por petición (registro de consultas por solicitud) en las acciones más usadas | Inserciones en lote (`INSERT … SELECT unnest(...)` o un solo `INSERT … VALUES (…),(…)`), `UPDATE … WHERE id = ANY(:ids)`, todo en una transacción; las que deben ir una a una (con candado o reglas por fila) se dejan anotadas | Hay bucles fila por fila en: líneas de factura y de nota de crédito, `citaVenta`, asientos (`asientoEscribir`), medicamentos de recetas y consultas, horarios del médico, conciliación bancaria, PACS y envíos |
+| D5 | **Cuello de botella en una sola dependencia** | Una acción tarda y casi todo el tiempo se va en un solo paso (una consulta, una llamada a la DGII, al correo, a la IA, al PACS) | Latencia de ida y vuelta de cada acción, **desglosada por evento de red y por paso del servidor** (cabecera `Server-Timing`: base, servicio externo, render); si un paso se lleva ≥ 50 % del tiempo es el cuello de botella; p50 y p95 con carga | `Server-Timing` en las rutas críticas, tiempo máximo y reintento en los servicios externos, trabajos lentos (e-CF, correos, PDF grandes) en cola fuera de la petición, caché de lo que no cambia | Sin `Server-Timing`; los `[lenta]` de `lib/alerta.ts` solo avisan de la consulta lenta, no del reparto del tiempo |
+
+**Herramientas que se suman:** Playwright con la red lenta y el registro de tiempos por evento (`page.on('requestfinished')`,
+`request.timing()`), `Server-Timing` en la API, conteo de consultas por petición, `curl -w` con `--compressed` y
+autocannon/k6 con 50–1,000 conexiones simuladas.
+
 ## C · Entregable
-Un informe por punto (A1–A15 y B1–B6) con evidencia (captura, comando o línea de código), lo que se corrigió y lo que
+Un informe por punto (A1–A15, B1–B6 y D1–D5) con evidencia (captura, comando o línea de código), lo que se corrigió y lo que
 queda pendiente para el servidor (`docs/pendientes-produccion.md`).

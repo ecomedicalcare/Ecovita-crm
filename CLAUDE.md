@@ -80,3 +80,6 @@
   - Todo se adapta a Personalizar (paleta, vidrio, densidad, contenedor, claro y oscuro). El acento va con
     `var(--ck-acc)` o `usePaleta()`, nunca con un color fijo de módulo; solo se fijan los colores semánticos.
   - Los contenedores van con `ck-card` o `.ck-vidrio` (§1f).
+- **Gráficas 2D con su vista 3D (Carlos, 28-nov-2026):** toda gráfica de barras o mapa de calor del CRM lleva `Alternar`
+  **2D · 3D** y la **burbuja de estado** (fijada en el pico; al tocar, pasar o con teclado en las demás). Líneas y donas
+  siguen en 2D. Piezas del kit `kit/graficas/` y `docs/flujo-migracion.md` §1i.

@@ -6,10 +6,11 @@ export const claveLista = '/api/seguros/lista?todas=1';
 export const lista = () => api<Ars[]>(claveLista, { cache: 'no-store' });
 export const guardar = (f: Partial<Ars>) => api<{ id: number; mensaje: string }>('/api/seguros/guardar', { method: 'POST', body: JSON.stringify(f) });
 /** fin-9b: el tarifario de una ARS. */
-export const claveTarifas = (ars: number) => `/api/seguros/tarifas?ars=${ars}`;
-export const tarifas = (ars: number) => api<import('@ecovita/shared').TarifaArs[]>(claveTarifas(ars), { cache: 'no-store' });
-export const guardarTarifas = (ars_id: number, t: { item_id: number; tipo: string; valor: number; requiere_autorizacion: boolean }[]) =>
-  api<{ mensaje: string }>('/api/seguros/tarifas', { method: 'POST', body: JSON.stringify({ ars_id, tarifas: t }) });
+export const tarifas = (ars: number, plan = '') => api<import('@ecovita/shared').TarifaArs[]>(`/api/seguros/tarifas?ars=${ars}&plan=${encodeURIComponent(plan)}`, { cache: 'no-store' });
+/** fin-9e: los planes de la ARS (con tarifa propia o de sus afiliados). */
+export const planes = (ars: number) => api<string[]>(`/api/seguros/planes?ars=${ars}`, { cache: 'no-store' });
+export const guardarTarifas = (ars_id: number, plan: string, t: { item_id: number; tipo: string; valor: number; requiere_autorizacion: boolean }[]) =>
+  api<{ mensaje: string }>('/api/seguros/tarifas', { method: 'POST', body: JSON.stringify({ ars_id, plan, tarifas: t }) });
 /** fin-9c: lotes de reclamación a la ARS. */
 export const claveLotes = '/api/seguros/lotes';
 export const lotes = () => api<import('@ecovita/shared').LoteArs[]>(claveLotes, { cache: 'no-store' });
@@ -21,3 +22,9 @@ export const crearLote = (ars_id: number, desde: string, hasta: string) =>
 /** fin-9d: la ARS paga el lote (lo glosado va en una nota de crédito). */
 export const pagarLote = (lote_id: number, metodo: string, referencia: string, glosas: { reclamo_id: number; monto: number; motivo: string }[]) =>
   api<{ mensaje: string }>('/api/seguros/lote_pago', { method: 'POST', body: JSON.stringify({ lote_id, metodo, referencia, glosas }) });
+/** fin-9e: antigüedad de lo que debe cada ARS y envío del lote por correo (factura en PDF + relación). */
+export type TramoArs = { ars_id: number; ars: string; por_reclamar: number; reclamado: number; t0: number; t30: number; t60: number; t90: number; total: number };
+export const claveAntiguedad = '/api/seguros/antiguedad';
+export const antiguedad = () => api<TramoArs[]>(claveAntiguedad, { cache: 'no-store' });
+export const enviarLote = (lote_id: number, destino: string, pdf: string | null) =>
+  api<{ mensaje: string }>('/api/seguros/lote_envio', { method: 'POST', body: JSON.stringify({ lote_id, destino, pdf }) });

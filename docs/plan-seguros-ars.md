@@ -118,4 +118,18 @@ en reclamo a la ARS (cuenta por cobrar).
   lo glosado (queda por cobrar en Ventas).
 - Probado por la API: lote de 3,100 con glosa de 300 → NC por 300 y cobro de 2,800 (factura pagada); glosa total con
   «la paga el paciente» → NC por 1,600 y factura al paciente por 1,600. Cuadre C79.
-- **Queda (fin-9 completo):** antigüedad de las cuentas por cobrar por ARS en Tesorería y el envío del lote por correo.
+- **Queda (fin-9 completo):** antigüedad de las cuentas por cobrar por ARS y el envío del lote por correo (hechos en fin-9e, §9).
+
+## 9. fin-9e · hecha (28-nov, migración 077) — cierre de Seguros
+- **Antigüedad por ARS** (botón «Antigüedad» en Seguros): lo que debe cada ARS en tramos de 0–30, 31–60, 61–90 y más de 90
+  días. Suma los reclamos aún sin reclamar (por la fecha del servicio) y los lotes emitidos o enviados sin pagar (por la fecha
+  del lote, menos lo pagado y glosado). Más de 90 días sale en rojo.
+- **Envío del lote por correo** (Carlos, 28-nov: «Factura + relación»): «Enviar» en cada lote emitido pide el correo (trae
+  el de la ARS) y manda la factura en PDF y la relación por paciente en el cuerpo y como CSV adjunto. Queda en
+  `ventas.envios` y en la bitácora (`enviar_lote_ars`); el lote pasa a «enviado» y el botón cambia a «Reenviar». Mismo
+  límite de 30 correos por hora que las facturas.
+- **Tarifa por plan:** el tarifario tiene «Plan»: «General» vale para todos; un plan (Básico, Platino…) puede tener su
+  propia tarifa, que manda para sus afiliados; lo que no tiene tarifa propia usa la general (se ve debajo). La cita tiene el
+  campo «Plan» (viene del seguro del paciente y se guarda en él): con él llena la cobertura y pide la autorización.
+- Probado por la API: antigüedad de ARS GMA (RD$ 3,200 en 0–30); lote enviado a un buzón de prueba con la relación CSV y su
+  fila en la bitácora; general 80 % / Platino 100 % / plan sin tarifa propia → 80 %.

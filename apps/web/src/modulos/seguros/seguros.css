@@ -27,3 +27,16 @@
 .sg-glosa { display: flex; flex-wrap: wrap; gap: .35rem; flex: 1 1 12rem; } .sg-glosa .ck-input { flex: 1 1 7rem; min-width: 0; }
 .sg-pago__tot { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0; font-size: .86rem; }
 .sg-pago__acc { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+/* fin-9e · antigüedad por ARS */
+.sg-ant__tot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .5rem; }
+.sg-ant__k { display: grid; gap: .1rem; padding: .6rem .8rem; } .sg-ant__k small { color: var(--ck-muted); font-size: .72rem; } .sg-ant__k b { font-size: 1.05rem; overflow-wrap: anywhere; }
+.sg-ant__k.is-alerta b, .sg-ant__alerta dd { color: var(--ck-danger); }
+.sg-ant { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; } .sg-ant li { display: grid; gap: .6rem; padding: .8rem .9rem; }
+.sg-ant__cab { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; } .sg-ant__n { display: grid; flex: 1 1 10rem; min-width: 0; }
+.sg-ant__n small { color: var(--ck-muted); font-size: .72rem; overflow-wrap: anywhere; } .sg-ant__tot1 { font-size: 1.05rem; }
+.sg-ant__tramos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .4rem; margin: 0; }
+.sg-ant__tramos div { padding: .4rem .6rem; border-radius: .7rem; background: color-mix(in srgb, var(--ck-acc) 6%, transparent); }
+.sg-ant__tramos dt { font-size: .7rem; color: var(--ck-muted); } .sg-ant__tramos dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+/* fin-9e · plan del tarifario */
+.sg-tar__plan { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .8rem; margin-bottom: .7rem; } .sg-tar__plan > .ck-field { flex: 0 1 16rem; min-width: 0; }
+.sg-tar__nuevo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; flex: 1 1 14rem; } .sg-tar__nuevo .ck-field { flex: 1 1 10rem; min-width: 0; }

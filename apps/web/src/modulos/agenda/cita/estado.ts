@@ -12,7 +12,7 @@ export interface FormCita {
   notas: string; urgente: boolean; confirmar: boolean; lista_espera: boolean; duracion_manual: string;
   /** Solo al crear: confirmación al paciente por correo / WhatsApp. */
   enviar_email: boolean; enviar_whatsapp: boolean;
-  /** fin-9a · Seguro (ARS) */ ars_id: number | null; ars_afiliado: string; ars_autorizacion: string;
+  /** fin-9a · Seguro (ARS) */ ars_id: number | null; ars_afiliado: string; ars_autorizacion: string; /** fin-9e */ ars_plan: string;
 }
 export const lineaVacia = (): Linea => ({ item_id: null, estudio: '', costo: '', medico_id: null, descuento_tipo: 'ninguno', descuento_valor: '', cobertura: '' });
 const aplica = (s: number, tipo: string, v: number) => Math.round((tipo === 'porcentaje' ? s * (1 - Math.min(100, v) / 100) : tipo === 'monto' ? Math.max(0, s - v) : s) * 100) / 100;
@@ -21,7 +21,7 @@ export const neto = (e: Linea) => aplica(Number(e.costo) || 0, e.descuento_tipo,
 export const formVacio = (o: Partial<FormCita> = {}): FormCita => ({
   paciente_id: null, nombre: '', apellido: '', telefono: '', email: '', cedula_pasaporte: '', direccion: '', fecha_nacimiento: '', sexo: '', nacionalidad: '',
   fecha: '', hora: '', medico_id: null, estudios: [lineaVacia()], descuento_tipo: 'ninguno', descuento_valor: '', descuento_motivo: '',
-  notas: '', urgente: false, confirmar: false, lista_espera: false, duracion_manual: '', enviar_email: true, enviar_whatsapp: false, ars_id: null, ars_afiliado: '', ars_autorizacion: '', ...o,
+  notas: '', urgente: false, confirmar: false, lista_espera: false, duracion_manual: '', enviar_email: true, enviar_whatsapp: false, ars_id: null, ars_afiliado: '', ars_autorizacion: '', ars_plan: '', ...o,
 });
 /** Separa «Nombre Apellido1 Apellido2» como el CRM (agSepararNombre): 3 palabras = 1 nombre + 2 apellidos; 4+ = 2 + resto. */
 export function separar(completo: string): [string, string] {
@@ -44,7 +44,7 @@ export function formDe(d: DetalleCita): FormCita {
     descuento_tipo: (['porcentaje', 'monto'].includes(String(c.descuento_tipo)) ? c.descuento_tipo : 'ninguno') as FormCita['descuento_tipo'],
     descuento_valor: c.descuento_valor ? String(c.descuento_valor) : '', descuento_motivo: c.descuento_motivo ?? '', notas: c.notas ?? '', urgente: c.urgente,
     duracion_manual: c.duracion_manual ? String(c.duracion_manual) : '',
-    ars_id: c.ars_id, ars_afiliado: c.ars_afiliado ?? '', ars_autorizacion: c.ars_autorizacion ?? '',
+    ars_id: c.ars_id, ars_afiliado: c.ars_afiliado ?? '', ars_autorizacion: c.ars_autorizacion ?? '', ars_plan: c.ars_plan ?? '',
   });
 }
 export const subtotal = (f: FormCita) => f.estudios.reduce((a, e) => a + neto(e), 0);

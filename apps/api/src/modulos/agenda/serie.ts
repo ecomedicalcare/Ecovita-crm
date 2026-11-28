@@ -12,7 +12,7 @@ type In = Record<string, unknown>;
 export type Regla = { cada: number; unidad: 'dias' | 'semanas'; veces: number | null; hasta: string | null };
 const CITA = `nombre, paciente_nombre, paciente_apellido, estudio, item_id, costo_original, descuento_tipo, descuento_valor, descuento_motivo, costo_final, email, telefono,
   cedula_pasaporte, direccion, medico_id, paciente_id, notas, origen, fecha_nacimiento, sexo, nacionalidad, duracion_manual, urgente, descuento_por, ars_id, ars_afiliado,
-  ars_autorizacion, cobertura, serie_id`;
+  ars_autorizacion, ars_plan, cobertura, serie_id`;
 const EST = 'item_id, estudio, costo, medico_id, duracion_minutos, orden, costo_bruto, descuento_tipo, descuento_valor, cobertura, recurso_id';
 const MAX = 52;
 
