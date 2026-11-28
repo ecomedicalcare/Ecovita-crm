@@ -531,8 +531,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **dash-8 hecho (28-nov):** auditorías en `docs/auditoria/dashboard-{codigo,paridad,ui,accesibilidad}.md` y sus arreglos;
     Explorar completo, «Tus módulos» con tendencia, e-CF en el panel, accesibilidad del kit (modal, contraste, menú),
     burbuja emergente en todos los módulos, gráficas de Nota de evolución. Decisiones de Carlos en la ficha.
-    - Pendiente de aprobar (UI baja/media, `dashboard-ui.md`): Dock con nombres en táctil (#5), cabecera fija con vidrio
-      (#8), «Ver como» con PestanasGoo (#9), cajas dentro de cajas (#13), logo blanco en la TV.
+    - Aprobado y hecho (dash-8b): Dock con nombres en táctil (#5), detalles a la vista (#7), cabecera fija con vidrio solo
+      en escritorio y que se desplaza en celular y tablet (#8, Carlos), «Ver como» con PestanasGoo (#9), sin cajas dentro
+      de cajas (#13), número de orden en Mi panel (#14), logo según el tema en la TV y la regla de la burbuja en CLAUDE.md.
     - Hecho en el mismo PR: scroll del sidebar (marcas que estiraban el área) y «Maestros» como título de sección.
     - **Rondas aprobadas por Carlos (28-nov), cada una en su chat:**
       - `cfg-maestros`: sección «Maestros» en el Centro de configuración. Contactos: NCF y condición de pago por

@@ -19,7 +19,7 @@ const HORA = (h: number) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`;
 export default function PaginaPanelTv() {
   const [sp] = useSearchParams(), t = sp.get('t');
   const [d, setD] = useState<DatosDash | null>(null), [error, setError] = useState(''), [i, setI] = useState(0), [pausa, setPausa] = useState(false);
-  useEffect(() => void telonAbrir('.dtv-marca img'), []);
+  useEffect(() => void telonAbrir('.dtv-marca'), []);
   useEffect(() => {
     const pedir = () => (t ? fetch(`/api/dashboard/tv?t=${encodeURIComponent(t)}`, { cache: 'no-store' }).then(async (r) => {
       const j = await r.json().catch(() => null) as (DatosDash & { error?: string }) | null;
@@ -54,7 +54,7 @@ export default function PaginaPanelTv() {
   return (
     <div className="dtv">
       <header className="dtv-cab">
-        <span className="dtv-marca"><img src={MARCA.logo} alt="" /></span>
+        <span className="dtv-marca"><img className="is-claro" src={MARCA.logo} alt="" /><img className="is-oscuro" src={MARCA.logoBlanco} alt="" /></span>
         <h1>Panel del día</h1>
         <span className="dtv-hora">{new Date().toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         <span className="dtv-pausa" role="status">{pausa && <><Icono n="pause" />En pausa</>}</span>

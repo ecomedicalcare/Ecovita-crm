@@ -63,7 +63,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
         )}
         <ModalTv abierto={tv} onCerrar={() => setTv(false)} />
         <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />
-        {d.diagnostico && <p className="dsh-diag" title={d.diagnostico.join('\n')}>{d.diagnostico.length} dato(s) no disponible(s) · {d.diagnostico.join(' · ')}</p>}
+        {d.diagnostico && <details className="dsh-diag"><summary>{d.diagnostico.length} dato(s) no disponible(s)</summary><ul>{d.diagnostico.map((x) => <li key={x}>{x}</li>)}</ul></details>}
       </div>
       </ReintentarCtx.Provider>
     </div>

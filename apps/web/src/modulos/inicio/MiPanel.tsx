@@ -46,7 +46,7 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
         <ul className="dsh-pu__lista">
           {orden.map((s, i) => (
             <li key={s} className={m.ocultas.includes(s) ? 'is-no' : 'is-si'}>
-              <Icono n="grip-vertical" /><span>{nombre(s)}</span>
+              <b className="dsh-mp__n" aria-hidden="true">{i + 1}</b><span>{nombre(s)}</span>
               <em className="dsh-mp__acc">
                 <BotonIcono icono="chevron-up" etiqueta={`Subir ${nombre(s)}`} data-mover={`${s}:subir`} disabled={i === 0} onClick={() => mover(i, -1)} />
                 <BotonIcono icono="chevron-down" etiqueta={`Bajar ${nombre(s)}`} data-mover={`${s}:bajar`} disabled={i === orden.length - 1} onClick={() => mover(i, 1)} />

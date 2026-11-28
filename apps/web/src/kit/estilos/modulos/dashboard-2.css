@@ -122,7 +122,7 @@
 :root:not([data-theme="dark"]) .ck-graf__rot.is-meta { fill: color-mix(in srgb, var(--ck-ok) 62%, var(--ck-text)); }
 .dtv-pausa:empty { padding: 0; background: none; }
 /* La cabecera fija del panel no tapa el foco al recorrer con Tab (WCAG 2.4.11) */
-html:has(.dsh-pagina) { scroll-padding-top: 11rem; }
+@media (min-width: 1025px) { html:has(.dsh-pagina) { scroll-padding-top: 11rem; } }
 .dsh-hoy__cifras em { font-style: normal; font-weight: 700; } .dsh-hoy__cifras em.is-up { color: var(--ck-ok); } .dsh-hoy__cifras em.is-down { color: var(--ck-danger); }
 .dsh-hoy__proy { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .78rem; color: var(--ck-muted); }
 .dsh-hoy__proy .crm-ico { width: .9rem; height: .9rem; flex: none; }
@@ -146,4 +146,11 @@ html:has(.dsh-pagina) { scroll-padding-top: 11rem; }
 .dsh-ecf__pie b { color: var(--ck-text); font-variant-numeric: tabular-nums; } .dsh-ecf__pie .is-warn { color: color-mix(in srgb, var(--ck-warn) 58%, var(--ck-text)); }
 .dsh-hoy__cifras em { display: block; }
 /* En el celular la cabecera del panel no queda fija: ocupaba casi media pantalla y tapaba el contenido */
-@media (max-width: 640px) { .dsh-cab { position: static; } html:has(.dsh-pagina) { scroll-padding-top: 4.5rem; } }
+@media (max-width: 1024px) { html:has(.dsh-pagina) { scroll-padding-top: 4.5rem; } }
+/* UI #7 (aprobado): lo que solo salía al pasar el mouse queda a la vista */
+.dsh-urg > span { display: grid; text-align: left; line-height: 1.25; } .dsh-urg > span small { font-size: .7rem; font-weight: 500; color: var(--ck-muted); }
+.dsh-lema { font-size: .76rem; color: var(--ck-muted); }
+.dsh-diag summary { cursor: pointer; font-weight: 700; } .dsh-diag ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+.dsh-urg { white-space: normal; max-width: 100%; }
+/* Mi panel: el número de orden en vez de un asa que no se arrastra (UI #14) */
+.dsh-mp__n { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; font-size: .72rem; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
