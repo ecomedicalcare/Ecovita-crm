@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import type { DiaMedico, Medico, OpcionesMedicos } from '@ecovita/shared';
 import { BotonEnlace, Icono, Vacio, aplicarTemaChart, conAlfa, fecha, hace, nf, parseDT, usePaleta } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta } from '@/lib/consulta';
 import { claveDia, dia, enCrm } from '../api';
 import { Cabeza, Caja, EstadoCita, Vacia, fechaLarga, hora, hoyIso, may } from '../piezas';
@@ -13,21 +14,20 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 aplicarTemaChart(Chart as never);
 
 function Barras({ serie }: { serie: DiaMedico['serie'] }) {
-  const ref = useRef<HTMLCanvasElement>(null);
   const P = usePaleta();
-  useEffect(() => {
-    if (!ref.current) return;
-    const g = new Chart(ref.current, {
+  // dash-7 (§1i): la misma configuración de antes, dibujada con 2D · 3D y burbuja
+  const cfg = useCallback(() => {
+
+    return {
       type: 'bar',
       data: {
         labels: serie.map((x) => may(new Date(`${x.m}-01T00:00:00`).toLocaleDateString('es-DO', { month: 'short' }).replace('.', ''))),
         datasets: [{ label: 'Consultas', data: serie.map((x) => x.n), backgroundColor: String(conAlfa(P.acc, 0.55)), hoverBackgroundColor: P.acc, borderRadius: 8, maxBarThickness: 26 }],
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 } } } },
-    });
-    return () => g.destroy();
+    };
   }, [serie, P]);
-  return <div className="md-chart"><canvas ref={ref} aria-label="Consultas por mes" /></div>;
+  return <div className="md-chart"><GraficaBarras cfg={cfg} clave="md:consultas" etiqueta="Consultas por mes" /></div>;
 }
 
 function Cita({ c, op }: { c: DiaMedico['citas'][number]; op: OpcionesMedicos }) {

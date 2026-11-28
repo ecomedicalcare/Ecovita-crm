@@ -10,6 +10,7 @@ import type { PedidoCita } from './cita/ModalCita';
  *   ?cita=ID                      → abre el detalle de esa cita (y su día)
  *   ?nueva=1&fecha=&hora=         → «Nueva cita» a esa fecha y hora
  *   ?paciente_id=ID[&fecha=]      → «Nueva cita» con el paciente ya puesto
+ *   ?dia=AAAA-MM-DD               → abre ese día (la burbuja del Dashboard: «Ver las citas de ese día»)
  * Se leen una vez (cuando ya cargaron las opciones) y se quitan de la dirección.
  */
 export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda) => void, nueva: (p: PedidoCita) => void, irFecha: (f: string) => void) {
@@ -19,9 +20,11 @@ export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda
     const cita = Number(sp.get('cita')) || 0, pid = Number(sp.get('paciente_id')) || 0, n = sp.get('nueva');
     const fecha = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('fecha') ?? '') ? sp.get('fecha')! : undefined;
     const hora = /^\d{2}:\d{2}$/.test(sp.get('hora') ?? '') ? sp.get('hora')! : undefined;
-    if (!cita && !pid && !n) return;
-    ['cita', 'paciente_id', 'nueva', 'fecha', 'hora'].forEach((k) => sp.delete(k));
+    const dia = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('dia') ?? '') ? sp.get('dia')! : '';
+    if (!cita && !pid && !n && !dia) return;
+    ['cita', 'paciente_id', 'nueva', 'fecha', 'hora', 'dia'].forEach((k) => sp.delete(k));
     setSp(sp, { replace: true });
+    if (dia && !cita && !pid && !n) return void irFecha(dia);
     if (cita) {
       void api.cita(cita).then((d) => { irFecha(d.cita.fecha.slice(0, 10)); abrir(d.cita); }).catch(() => toast('error', 'Esa cita no existe o fue eliminada.'));
       return;

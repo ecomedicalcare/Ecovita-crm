@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, Tooltip } from 'chart.js';
 import { Bandera, Boton, Icono, Modal, REDUCIDO, aplicarTemaChart, chartTxt, nf } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 import { api } from '@/lib/api';
 import { qs } from './api';
 import { TIPOS } from './util';
@@ -62,16 +63,14 @@ export function ModalDashboard({ abierto, onCerrar }: { abierto: boolean; onCerr
 }
 
 function Barras({ d }: { d: Stats }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (!ref.current) return;
+  // dash-7 (§1i): la misma configuración de antes, dibujada con 2D · 3D y burbuja
+  const cfg = useCallback(() => {
     const tc = chartTxt();
-    const g = new Chart(ref.current, { type: 'bar', data: { labels: d.por_mes.map((r) => r.ym), datasets: [{ label: 'Certificados emitidos', data: d.por_mes.map((r) => r.n), backgroundColor: '#0284c7', borderRadius: 6, maxBarThickness: 28, crmGradient: true } as never] },
+    return { type: 'bar', data: { labels: d.por_mes.map((r) => r.ym), datasets: [{ label: 'Certificados emitidos', data: d.por_mes.map((r) => r.n), backgroundColor: '#0284c7', borderRadius: 6, maxBarThickness: 28, crmGradient: true } as never] },
       options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 }, plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { precision: 0, color: tc } }, x: { ticks: { color: tc, font: { size: 9 } }, grid: { display: false } } } } });
-    return () => g.destroy();
+        scales: { y: { beginAtZero: true, ticks: { precision: 0, color: tc } }, x: { ticks: { color: tc, font: { size: 9 } }, grid: { display: false } } } } };
   }, [d]);
-  return <canvas ref={ref} aria-label="Emitidos por mes" />;
+  return <GraficaBarras cfg={cfg} clave="cx:mes" etiqueta="Emitidos por mes" />;
 }
 function Dona({ d }: { d: Stats }) {
   const ref = useRef<HTMLCanvasElement>(null);

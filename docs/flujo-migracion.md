@@ -150,6 +150,15 @@ valen para **todo el CRM**, no solo para el marco. Cada módulo que se migre:
   movimiento con «reducir movimiento».
 - El 3D es SVG isométrico del kit (`Grafica3D`, `MapaCalor`), cargado solo al elegirlo. `npm run auditar-kit` marca ✗ una
   gráfica de barras o de calor sin 3D o sin burbuja.
+- **Piezas (dash-1, en `apps/web/src/kit/graficas/`, demostración en `/kit` › «Gráficas 2D · 3D»):**
+  - `TarjetaGrafica` (tarjeta con `ConmutadorVista` 2D · 3D y Girar; recuerda la vista con `useVista3D(clave)`, la clave
+    lleva el id del usuario);
+  - `BarrasEstado` (barras con fantasma del período anterior, promedio, meta, días con nota, «Repetir el período»);
+  - `MapaCalor` (filas × columnas; en 3D la altura también dice el valor);
+  - `BurbujaEstado` (se usa sola donde haga falta);
+  - `Grafica` (Chart.js) para líneas y donas: se importa de `@/kit/graficas/Grafica`, nunca del índice.
+  El 3D (`Barras3D`, `Calor3D`) se carga solo al elegirlo y pesa menos de 1 KB gzip cada uno. Estilos en
+  `kit/estilos/20-graficas.css`.
 - Detalle y fases en `docs/plan-dashboard.md` §2.
 
 ## 2 · Reglas para que sea mantenible

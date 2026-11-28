@@ -9,6 +9,7 @@ import { Kpis } from './Kpis';
 import { ListaUsuarios } from './ListaUsuarios';
 import { ModalTemporal } from './ModalTemporal';
 import { ModalPermisos } from './ModalPermisos';
+import { ModalPanel } from './ModalPanel';
 import { ModalUsuario } from './ModalUsuario';
 import { Plantillas } from './Plantillas';
 import { Solicitudes } from './Solicitudes';
@@ -31,6 +32,7 @@ export function PaginaUsuarios() {
   const abrirId = Number(params.get('permisos')) || 0;
   const [permisos, setPermisos] = useState<{ id: number; nombre: string } | null>(abrirId ? { id: abrirId, nombre: '' } : null);
   const cerrarPermisos = useCallback(() => setPermisos(null), []);
+  const [panel, setPanel] = useState<{ id: number; nombre: string } | null>(null);
   const refrescar = useCallback(() => invalidar('/api/usuarios'), []);
 
   const hacer = useCallback(
@@ -106,7 +108,7 @@ export function PaginaUsuarios() {
         paneles={{
           usuarios: (
             <ListaUsuarios d={d} error={error} f={f} setF={setF} recargar={recargar} hacer={(u, a) => void hacer(u, a)}
-              editar={(u) => setModal({ abierto: true, editando: u })} temporal={setTemporal} permisos={(u) => setPermisos({ id: u.id, nombre: u.nombre || u.username })} papelera={moverPapelera} />
+              editar={(u) => setModal({ abierto: true, editando: u })} temporal={setTemporal} permisos={(u) => setPermisos({ id: u.id, nombre: u.nombre || u.username })} panel={(u) => setPanel({ id: u.id, nombre: u.nombre || u.username })} papelera={moverPapelera} />
           ),
           solicitudes: <Solicitudes registroPublico={d?.registroPublico ?? true} />,
           plantillas: <Plantillas porRol={s?.porRol ?? {}} />,
@@ -115,6 +117,7 @@ export function PaginaUsuarios() {
 
       <ModalUsuario abierto={modal.abierto} editando={modal.editando} requisitos={d?.requisitos ?? {}} onCerrar={() => setModal({ abierto: false, editando: null })} onListo={(m, n) => void alGuardar(m, n)} />
       <ModalPermisos u={permisos} onCerrar={cerrarPermisos} />
+      <ModalPanel u={panel} onCerrar={() => setPanel(null)} />
       <ModalTemporal u={temporal} requisitos={d?.requisitos ?? {}} onCerrar={() => setTemporal(null)}
         onListo={(m) => { setTemporal(null); toast('ok', m); refrescar(); }} />
     </div>

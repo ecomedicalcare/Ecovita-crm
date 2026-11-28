@@ -175,3 +175,9 @@ Falta hacer en el servidor (solo Carlos):
   2. cortar la red, recargar y vender;
   3. volver y entrar para subir;
   4. revisar el e-CF diferido enviado a la DGII, los asientos de la factura y del cobro, el turno y el cuadre.
+
+## Dashboard (dash-2 … dash-5, 28-nov-2026)
+- [ ] Aplicar la migración **078** (`seguridad.usuario_panel`: la vista del panel que fija Gestionar usuario, si puede
+  personalizar y su «Mi panel»). Sin ella, el panel funciona con la vista automática por rol.
+- [ ] Ligar cada médico con su usuario (`clinico.medicos.usuario_id`, en la ficha del médico) para que «Mi consulta» muestre
+  sus citas («Mías · Todas»).

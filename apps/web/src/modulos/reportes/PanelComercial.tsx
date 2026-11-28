@@ -7,6 +7,8 @@ import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { guardar } from '../docmed/pdf/bytes';
 import { Grafica } from './Grafica';
+import { GraficaBarras } from '@/kit/graficas';
+const rdLocal = (v: number) => `RD$ ${v.toLocaleString('es-DO', { maximumFractionDigits: 0 })}`;
 import { Kpi, Leyenda, corto, etqFecha, rd } from './piezas';
 import { TablaAntiguedad, TablaComercial, columnas } from './TablaComercial';
 import type { FiltroRep } from './api';
@@ -62,7 +64,7 @@ export function PanelComercial({ f }: { f: FiltroRep }) {
       {KPIS[v] && <div className="rp-kpis">{KPIS[v]!.map(([k, t, i]) => <Kpi key={k} etiqueta={t} icono={i} k={d.kpis[k]} />)}</div>}
       {d.serie && d.serie.length > 0 && <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="chart-column" /> {v === 'ventas' ? 'Facturado y notas de crédito' : 'Comprado y pagado'}</h2>
         <span className="rp-card__hint">{d.rango.etiqueta}</span></header>
-        <Grafica cfg={graf} alto={240} etiqueta={v === 'ventas' ? 'Facturado y notas de crédito por fecha' : 'Comprado y pagado por fecha'} />
+        <GraficaBarras cfg={graf} clave="rep:comercial" etiqueta={v === 'ventas' ? 'Facturado y notas de crédito por fecha' : 'Comprado y pagado por fecha'} formato={rdLocal} />
         <Leyenda items={[[pal[0]!, v === 'ventas' ? 'Facturado' : 'Comprado'], [pal[3] ?? pal[1]!, v === 'ventas' ? 'Notas de crédito' : 'Pagado']]} /></article>}
       {d.antiguedad ? <>
         {d.antiguedad.cxc && <TablaAntiguedad titulo="Cuentas por cobrar" cuenta="Cliente" x={d.antiguedad.cxc} />}

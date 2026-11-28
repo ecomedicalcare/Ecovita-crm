@@ -16,7 +16,7 @@ import { ajustesPdf } from '../ventas/pdf';
  * Secciones de ajustes «sencillos» (ESQUEMAS_CFG): leer con sus valores por defecto y guardar validando como
  * configuracion-actions.php (guardar_hc, guardar_notaevolucion…). Las reglas propias de cada sección van en ESPECIAL.
  */
-const TITULO: Record<TabEsquema, string> = { sucursales: 'Sucursales y vendedores', hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales',
+const TITULO: Record<TabEsquema, string> = { metas: 'Metas del panel', sucursales: 'Sucursales y vendedores', hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales',
   inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones', perfil_tributario: 'Perfil tributario', comprobantes: 'Comprobantes', facturacion_electronica: 'Facturación electrónica', facturacion: 'Facturación', caja: 'Caja', compras: 'Compras', contabilidad: 'Contabilidad' };
 const esTab = (t: string): t is TabEsquema => t in ESQUEMAS_CFG;
 

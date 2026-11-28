@@ -11,6 +11,7 @@ import { Evaluaciones } from './secciones/Evaluaciones';
 import { Legales } from './secciones/Legales';
 import { HistoriaClinica } from './secciones/HistoriaClinica';
 import { Inventario } from './secciones/Inventario';
+import { Metas } from './secciones/Metas';
 import { Medicos } from './secciones/Medicos';
 import { Pacs } from './secciones/Pacs';
 import { Seguridad } from './secciones/Seguridad';
@@ -74,6 +75,7 @@ export default function PaginaArea() {
                       : s.tab === 'legales' ? <Legales />
                         : s.tab === 'pacs' ? <Pacs />
                           : s.tab === 'inventario' ? <Inventario />
+                          : s.tab === 'metas' ? <Metas />
                             : s.tab === 'especialidades' ? <Medicos />
                               : s.tab === 'seguridad' ? <Seguridad />
                                 : s.tab === 'permisos' ? <Permisos />

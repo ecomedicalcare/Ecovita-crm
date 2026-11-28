@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, Tooltip, type ChartConfiguration } from 'chart.js';
 import type { StatsDl } from '@ecovita/shared';
 import { Alternar, Icono, REDUCIDO, aplicarTemaChart, chartTxt, FalloLinea } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta } from '@/lib/consulta';
 import { claveStats, stats } from './api';
 
@@ -10,7 +11,12 @@ aplicarTemaChart(Chart as never);
 
 /** DocStats.graficas (documentos_legales.js): plegable; por período (barras apiladas por estado), por tipo, procedimientos y médicos. */
 const PAL = ['#6366f1', '#0d9488', '#f59e0b', '#ec4899', '#0ea5e9', '#84cc16', '#a855f7', '#f97316'];
+/** dash-7 (§1i): las barras van con 2D · 3D y burbuja; líneas y donas siguen en Chart.js. */
 function Grafica({ cfg, etiqueta }: { cfg: () => ChartConfiguration; etiqueta: string }) {
+  if (cfg().type === 'bar') return <GraficaBarras cfg={cfg} clave={`ml:${etiqueta}`} etiqueta={etiqueta} />;
+  return <GraficaCanvas cfg={cfg} etiqueta={etiqueta} />;
+}
+function GraficaCanvas({ cfg, etiqueta }: { cfg: () => ChartConfiguration; etiqueta: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [tema, setTema] = useState(document.documentElement.getAttribute('data-theme'));
   useEffect(() => { const o = new MutationObserver(() => setTema(document.documentElement.getAttribute('data-theme'))); o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); return () => o.disconnect(); }, []);

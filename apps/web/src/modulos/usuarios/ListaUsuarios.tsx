@@ -20,6 +20,7 @@ interface Props {
   editar: (u: Fila) => void;
   temporal: (u: Fila) => void;
   permisos: (u: Fila) => void;
+  panel: (u: Fila) => void;
   papelera: (u: Fila) => Promise<void>;
 }
 const ESTADOS: [string, string, string, string][] = [
@@ -27,7 +28,7 @@ const ESTADOS: [string, string, string, string][] = [
 ];
 const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-menu:not([hidden]), .swal2-container');
 
-export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temporal, permisos, papelera }: Props) {
+export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temporal, permisos, panel, papelera }: Props) {
   const [q, setQ] = useState(f.q);
   const ultima = useRef(Date.now());
   const buscador = useRef<HTMLInputElement>(null);
@@ -98,7 +99,7 @@ export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temp
                     <span role="columnheader">Usuario</span><span role="columnheader">Rol</span><span role="columnheader">Seguridad</span>
                     <span role="columnheader">Actividad</span><span role="columnheader">Estado</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
                   </div>
-                  {lista.map((u, i) => <FilaUsuario key={u.id} u={u} i={i} yo={d.yo} hacer={hacer} editar={editar} temporal={temporal} permisos={permisos} papelera={papelera} />)}
+                  {lista.map((u, i) => <FilaUsuario key={u.id} u={u} i={i} yo={d.yo} hacer={hacer} editar={editar} temporal={temporal} permisos={permisos} panel={panel} papelera={papelera} />)}
                 </div></div>
               )}
         <div className="ck-pager">

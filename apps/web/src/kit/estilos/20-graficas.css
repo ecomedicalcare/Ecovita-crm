@@ -1,0 +1,146 @@
+/* Gráficas del kit (dash-1 · §1i): BarrasEstado y MapaCalor en 2D y 3D, y la burbuja de estado.
+   El 3D es SVG isométrico: frente = acento, lado más oscuro y tapa más clara con color-mix, así sirve con cualquier
+   paleta de Personalizar, en claro y oscuro. La burbuja es oscura de alto contraste en los dos temas. */
+.ck-chart { position: relative; width: 100%; min-width: 0; }
+.ck-conm { display: inline-flex; align-items: center; gap: .4rem; }
+.ck-barras, .ck-calor, .ck-calor3d { position: relative; min-width: 0; }
+.ck-graf__svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.ck-calor3d .ck-graf__svg { width: auto; max-width: 100%; }
+.ck-graf__svg:focus-visible, .ck-calor:focus-visible, .ck-calor3d:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 4px; border-radius: 8px; }
+.ck-graf__guia { stroke: var(--ck-line); stroke-width: 1; }
+.is-3d .ck-graf__guia { opacity: .5; }
+.ck-graf__eje { font-size: 10.5px; font-weight: 600; fill: var(--ck-muted); }
+.ck-graf__piso { fill: var(--ck-soft); stroke: var(--ck-line); }
+.ck-graf__hit { fill: transparent; cursor: pointer; }
+.ck-graf__prom { stroke: var(--ck-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.ck-graf__meta { stroke: var(--ck-ok); stroke-width: 1.4; stroke-dasharray: 6 4; }
+.ck-graf__rot { font-size: 10.5px; font-weight: 700; fill: var(--ck-muted); paint-order: stroke; stroke: var(--ck-card); stroke-width: 4px; stroke-linejoin: round; } .ck-graf__rot.is-meta { fill: var(--ck-ok); }
+.ck-sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Barras 2D */
+.ck-barra__fantasma { fill: color-mix(in srgb, var(--ck-muted) 22%, transparent); }
+.ck-barra__r { fill: color-mix(in srgb, var(--ck-acc) 72%, var(--ck-card)); transition: fill .18s var(--ck-ease); }
+.ck-barra.is-pico .ck-barra__r, .ck-barra.is-on .ck-barra__r { fill: var(--ck-acc); }
+.ck-barra__nota { fill: var(--ck-card); stroke: var(--ck-warn); stroke-width: 2.2; }
+.ck-barras__rep { position: absolute; right: 0; top: 0; width: 32px; height: 32px; opacity: .75; }
+.ck-barras__rep:hover, .ck-barras__rep:focus-visible { opacity: 1; }
+.is-crece .ck-barra :is(.ck-barra__r, .ck-prisma) { transform-box: fill-box; transform-origin: 50% 100%;
+  animation: ckCrece .5s var(--ck-ease) both; animation-delay: calc(var(--k, 0) * 45ms); }
+@keyframes ckCrece { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Barras 3D (columnas isométricas) */
+.ck-prisma__frente { fill: color-mix(in srgb, var(--ck-acc) 78%, var(--ck-card)); }
+.ck-prisma__lado { fill: color-mix(in srgb, var(--ck-acc) 62%, #0b1220); }
+.ck-prisma__tapa { fill: color-mix(in srgb, var(--ck-acc) 55%, #fff); }
+:is(.ck-barra.is-pico, .ck-barra.is-on) .ck-prisma:not(.is-fantasma) .ck-prisma__frente { fill: var(--ck-acc); }
+.ck-prisma.is-fantasma > * { fill: color-mix(in srgb, var(--ck-muted) 26%, transparent); }
+.ck-prisma.is-fantasma .ck-prisma__tapa { fill: color-mix(in srgb, var(--ck-muted) 40%, transparent); }
+
+/* Burbuja de estado */
+.ck-burb { position: absolute; z-index: 3; width: min(17rem, 78vw); padding: .7rem .8rem .75rem; border-radius: 14px;
+  color: #f8fafc; background: #0f172a; border: 1px solid rgba(255,255,255,.08); text-align: left;
+  box-shadow: 0 12px 28px -8px rgba(2,6,23,.45), 0 2px 6px rgba(2,6,23,.25);
+  transform: translate(-50%, calc(-100% - 12px)); animation: ckBurb .22s var(--ck-ease) both; }
+.ck-burb::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; margin-left: -6px;
+  background: inherit; transform: rotate(45deg); border-radius: 2px; }
+.ck-burb.is-der { transform: translate(calc(-100% + 22px), calc(-100% - 12px)); } .ck-burb.is-der::after { left: calc(100% - 22px); }
+.ck-burb.is-izq { transform: translate(-22px, calc(-100% - 12px)); } .ck-burb.is-izq::after { left: 22px; }
+.ck-burb.is-abajo { transform: translate(-50%, 12px); } .ck-burb.is-abajo::after { top: -6px; bottom: auto; }
+.ck-burb.is-abajo.is-der { transform: translate(calc(-100% + 22px), 12px); } .ck-burb.is-abajo.is-izq { transform: translate(-22px, 12px); }
+/* Sin lugar arriba ni abajo: al lado de la barra, sin taparla */
+.ck-burb.is-fija { transform: translate(18px, 0); } .ck-burb.is-fija.is-lado-izq { transform: translate(calc(-100% - 18px), 0); }
+.ck-burb.is-debajo { position: relative; width: auto; margin-top: .6rem; transform: none; }
+:is(.ck-burb.is-fija, .ck-burb.is-debajo)::after { display: none; }
+[data-theme="dark"] .ck-burb { background: #020617; border-color: rgba(255,255,255,.14); }
+@keyframes ckBurb { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+.ck-burb__cab { display: flex; align-items: center; gap: .45rem; }
+.ck-burb__etq { font-size: .74rem; font-weight: 700; color: #cbd5e1; }
+.ck-burb__pico { display: inline-flex; align-items: center; gap: .2rem; padding: .08rem .45rem; border-radius: 99px;
+  font-size: .68rem; font-weight: 800; color: #fff; background: var(--ck-acc); }
+.ck-burb__pico .crm-ico { width: .75rem; height: .75rem; }
+.ck-burb__x { display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -4px -4px auto; border: 0; border-radius: 8px;
+  color: #cbd5e1; background: transparent; cursor: pointer; }
+.ck-burb__x .crm-ico { width: .9rem; height: .9rem; }
+.ck-burb :is(.ck-burb__x, .ck-burb__acc):focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.ck-burb__val { display: grid; gap: .1rem; margin: .3rem 0 .45rem; }
+.ck-burb__val b { font-size: 1.35rem; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.ck-burb__val span { font-size: .74rem; line-height: 1.35; color: #cbd5e1; }
+.ck-burb__nota { display: flex; gap: .35rem; margin: 0 0 .5rem; padding: .4rem .5rem; border-radius: 8px; font-size: .72rem; line-height: 1.4;
+  color: #fde68a; background: rgba(217,119,6,.16); }
+.ck-burb__nota .crm-ico { flex: none; width: .85rem; height: .85rem; margin-top: .1rem; }
+.ck-burb__des { display: grid; gap: .28rem; margin: 0 0 .55rem; padding: 0; list-style: none; }
+.ck-burb__des li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) 1.8rem; align-items: center; gap: .45rem; font-size: .74rem; color: #e2e8f0; }
+.ck-burb__des span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-burb__des i { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--ck-acc) calc(var(--w) * 100%), rgba(255,255,255,.1) 0); }
+.ck-burb__des b { text-align: right; font-variant-numeric: tabular-nums; }
+.ck-burb__pie { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-top: .5rem; border-top: 1px solid rgba(255,255,255,.1); }
+.ck-burb__acc { display: inline-flex; align-items: center; gap: .3rem; min-height: 32px; margin-left: auto; padding: .2rem .55rem; border: 0; border-radius: 8px;
+  font: inherit; font-size: .74rem; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); cursor: pointer; }
+.ck-burb__acc .crm-ico { width: .8rem; height: .8rem; }
+
+/* Mapa de calor 2D y 3D */
+.ck-calor { display: grid; gap: 4px; max-width: 54rem; }
+.ck-calor__fila { display: grid; grid-template-columns: 2.6rem repeat(var(--cols, 12), minmax(0, 1fr)); gap: 4px; align-items: center; }
+.ck-calor__fila > span:first-child, .ck-calor__fila.is-cab > span { font-size: .7rem; font-weight: 700; color: var(--ck-muted); }
+.ck-calor__fila.is-cab > span { text-align: center; white-space: nowrap; }
+.ck-celda { height: clamp(18px, 4vw, 30px); border-radius: 5px; cursor: pointer; transition: transform .15s var(--ck-ease);
+  background: color-mix(in srgb, var(--ck-acc) calc(12% + var(--i) * 88%), var(--ck-card)); }
+.ck-celda.is-cero { background: var(--ck-soft); }
+.ck-celda.is-on { outline: 2px solid var(--ck-text); outline-offset: 1px; transform: scale(1.06); }
+.ck-calor3d .ck-graf__svg { margin-inline: auto; }
+.ck-calor3d__carga { aspect-ratio: 2 / 1; max-width: 38rem; margin-inline: auto; border-radius: 12px; background: var(--ck-soft); }
+.ck-iso { cursor: pointer; }
+.ck-iso__tapa { fill: color-mix(in srgb, var(--ck-acc) calc(18% + var(--i) * 82%), var(--ck-card)); stroke: var(--ck-card); stroke-width: .6; }
+.ck-iso__izq { fill: color-mix(in srgb, var(--ck-acc) calc(10% + var(--i) * 70%), #0b1220 30%); }
+.ck-iso__der { fill: color-mix(in srgb, var(--ck-acc) calc(10% + var(--i) * 60%), #0b1220 45%); }
+.ck-iso.is-cero .ck-iso__tapa { fill: var(--ck-soft); stroke: var(--ck-line); }
+.ck-iso.is-on .ck-iso__tapa { stroke: var(--ck-text); stroke-width: 1.6; }
+.ck-calor__ley { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: .6rem; font-size: .7rem; color: var(--ck-muted); }
+.ck-calor__ley i { width: 16px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--ck-acc) calc(12% + var(--i) * 88%), var(--ck-card)); }
+
+@media (prefers-reduced-motion: reduce) { .ck-burb, .is-crece .ck-barra :is(.ck-barra__r, .ck-prisma) { animation: none; } .ck-celda { transition: none; } }
+:root[data-motion="off"] :is(.ck-burb, .is-crece .ck-barra .ck-barra__r, .is-crece .ck-barra .ck-prisma) { animation: none; }
+
+/* Tarjeta de gráfica (TarjetaGrafica) */
+.ck-grafcard { display: grid; gap: .75rem; padding: 1rem 1.1rem 1.1rem; min-width: 0; }
+.ck-grafcard__cab { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; min-width: 0; }
+.ck-grafcard__ico { display: grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 12px;
+  color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.ck-grafcard__ico .crm-ico { width: 1.1rem; height: 1.1rem; }
+.ck-grafcard__tit { flex: 1 1 10rem; min-width: 0; }
+.ck-grafcard__tit h3 { margin: 0; font-size: .98rem; font-weight: 800; color: var(--ck-text); }
+.ck-grafcard__tit p { margin: .1rem 0 0; font-size: .78rem; color: var(--ck-muted); }
+.ck-grafcard__her { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+
+/* Línea (2D) y «Ver como tabla» del menú ⋯ de la gráfica */
+.ck-linea { fill: none; stroke: var(--ck-acc); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.ck-linea__prev { fill: none; stroke: var(--ck-muted); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: .7; }
+.ck-linea__p { fill: var(--ck-card); stroke: var(--ck-acc); stroke-width: 2; }
+.ck-graf__tabla { max-height: 320px; overflow: auto; border: 1px solid var(--ck-line); border-radius: 12px; scrollbar-width: thin; }
+.ck-graf__tabla table { width: 100%; border-collapse: collapse; font-size: .82rem; color: var(--ck-text); }
+.ck-graf__tabla th, .ck-graf__tabla td { padding: .45rem .7rem; text-align: right; border-bottom: 1px solid var(--ck-line); font-variant-numeric: tabular-nums; }
+.ck-graf__tabla th:first-child, .ck-graf__tabla td:first-child { text-align: left; }
+.ck-graf__tabla thead th { position: sticky; top: 0; background: var(--ck-card); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ck-muted); }
+
+/* Anotaciones del día (feriados, ausencias): marca bajo la barra y línea azul en la burbuja */
+.ck-barra__marca { fill: var(--ck-info); }
+.ck-burb__nota.is-anot { color: #bfdbfe; background: rgba(37,99,235,.2); }
+
+/* dash-7: GraficaBarras (adaptador de las barras de Chart.js) y barras horizontales de BarrasSeries */
+.ck-grafbarras { position: relative; display: grid; gap: .4rem; min-width: 0; }
+.ck-grafbarras__her { display: flex; justify-content: flex-end; }
+.ck-grafbarras .ck-alt { transform: scale(.92); transform-origin: right center; }
+.ck-hbarras { position: relative; display: grid; gap: .4rem; min-width: 0; }
+.ck-hbarras:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 4px; border-radius: 8px; }
+.ck-hbarras__f { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .15rem .3rem;
+  border-radius: 8px; font-size: .8rem; color: var(--ck-text); cursor: pointer; }
+.ck-hbarras__f.is-on { background: var(--ck-soft); }
+.ck-hbarras__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-hbarras__p { display: flex; gap: 3px; flex-direction: column; min-width: 0; }
+.ck-hbarras__p.is-apilada { flex-direction: row; gap: 0; height: 12px; border-radius: 6px; overflow: hidden; background: var(--ck-soft); }
+.ck-hbarras__p i { display: block; height: 10px; width: calc(var(--w) * 100%); border-radius: 5px; }
+.ck-hbarras__p.is-apilada i { height: 100%; border-radius: 0; }
+.ck-hbarras__f > b { font-variant-numeric: tabular-nums; font-size: .78rem; }
+.ck-graf__rot.is-escala { font-weight: 600; opacity: .85; }
+.ck-celda { display: grid; place-items: center; font-size: .68rem; font-weight: 700; color: var(--ck-text); font-variant-numeric: tabular-nums; }
+.ck-celda.is-fuerte { color: #fff; }

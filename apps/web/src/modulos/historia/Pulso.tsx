@@ -1,7 +1,8 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useCallback } from 'react';
 import { BarController, BarElement, CategoryScale, Chart, Filler, LinearScale, LineController, LineElement, PointElement, Tooltip, type ChartConfiguration } from 'chart.js';
 import type { CitaHoyHc, ResumenHc } from '@ecovita/shared';
 import { Boton, BotonEnlace, Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, corta, nf, parseDT, usePaleta } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 import { enCrm } from './api';
 import { hora } from './util';
 import '@/kit/estilos/modulos/historia.css';
@@ -11,28 +12,24 @@ aplicarTemaChart(Chart as never);
 
 /** Pulso clínico (consultas de hoy, hechos, 30 días, diagnósticos de 90 días) y «Atención de hoy» (citas de la Agenda). */
 const Grafica = memo(function Grafica({ serie, conMias }: { serie: ResumenHc['serie']; conMias: boolean }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const g = useRef<Chart | null>(null);
   const pal = usePaleta();
-  useEffect(() => {
-    if (!ref.current) return;
+  // dash-7 (§1i): la misma configuración de antes, dibujada con 2D · 3D y burbuja
+  const cfg = useCallback(() => {
     const ds: ChartConfiguration['data']['datasets'] = [
       { type: 'bar', label: 'Consultas', data: serie.map((x) => x.t), backgroundColor: pal.tinte.replace(/[\d.]+\)$/, '.55)'), hoverBackgroundColor: pal.acc, borderRadius: 6, maxBarThickness: 16 },
     ];
     if (conMias) ds.push({ type: 'line', label: 'Tuyas', data: serie.map((x) => x.m), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.12)', tension: 0.35, pointRadius: 0, pointHoverRadius: 4, borderWidth: 2, fill: true });
     const tc = chartTxt();
-    g.current?.destroy();
-    g.current = new Chart(ref.current, {
+    return {
       type: 'bar', data: { labels: serie.map((x) => corta(x.d)), datasets: ds },
       options: {
         responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 },
         plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
         scales: { x: { grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8, font: { size: 10 } } }, y: { beginAtZero: true, ticks: { color: tc, precision: 0, font: { size: 10 } }, grid: { color: 'rgba(100,116,139,.12)' } } },
       },
-    });
-    return () => { g.current?.destroy(); g.current = null; };
+    };
   }, [serie, conMias, pal]);
-  return <canvas ref={ref} aria-label="Consultas por día" />;
+  return <GraficaBarras cfg={cfg} clave="hc:pulso" etiqueta="Consultas por día" />;
 });
 
 export function Pulso({ d, medico }: { d: ResumenHc | undefined; medico: boolean }) {

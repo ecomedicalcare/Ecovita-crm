@@ -69,6 +69,11 @@ export const ESQUEMAS_CFG = {
     dl_correo_mensaje: x('Le enviamos adjunto su documento «{documento}» en formato PDF.\nGuárdelo en un lugar seguro: contiene información personal y de salud.', 1500, undefined, true),
     dl_pend_dias: n(3, 1, 60),
   },
+  /** Metas del panel principal (Dashboard dash-6, decisión 8 de Carlos): 0 = sin meta. Se ven como línea punteada y bullet chart. */
+  metas: {
+    dash_meta_citas_dia: n(0, 0, 2000), dash_meta_inasistencia: n(0, 0, 100), dash_meta_ingreso_mes: n(0, 0, 999_999_999),
+    dash_meta_ocupacion: n(0, 0, 100), dash_meta_informe_horas: n(0, 0, 720),
+  },
   inventario: {
     inv_dias_por_vencer: n(60, 7, 365), inv_factor_por_reponer: x('1.5', 5), inv_areas: { t: 'json', d: AREAS_INV0 }, inv_unidades: { t: 'json', d: UNIDADES_INV0 },
   },

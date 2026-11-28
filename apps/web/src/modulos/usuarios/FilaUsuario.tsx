@@ -17,6 +17,8 @@ interface Props {
   editar: (u: Fila) => void;
   temporal: (u: Fila) => void;
   permisos: (u: Fila) => void;
+  /** Gestionar usuario › «Panel principal» (Dashboard dash-5). */
+  panel: (u: Fila) => void;
   papelera: (u: Fila) => Promise<void>;
 }
 
@@ -24,7 +26,7 @@ const Sg = ({ c, ico, t }: { c: string; ico: string; t: string }) => (
   <span className={`eco-gu-sg is-${c}`} title={t} aria-label={t}><Icono n={ico} /></span>
 );
 
-export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, papelera }: Props) {
+export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, panel, papelera }: Props) {
   const navegar = useNavigate();
   const r = rolInfo(u.rol);
   const esYo = u.id === yo;
@@ -36,6 +38,7 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, papel
     abrirMenu(btn, [
       { txt: 'Enviar enlace para restablecer', ico: 'send', fn: pide('¿Enviarle un enlace?', `Llegará a ${u.email}. Elegirá su propia contraseña (vence en 2 horas).`, { accion: 'enviar_enlace' }) },
       { txt: 'Asignar contraseña temporal', ico: 'key-square', fn: () => temporal(u) },
+      !esYo && { txt: 'Panel principal (Dashboard)', ico: 'layout-dashboard', fn: () => panel(u) },
       { txt: 'Pedirle una contraseña nueva', ico: 'repeat', fn: pide('¿Pedirle una contraseña nueva?', 'Tendrá que cambiarla en su próxima acción.', { accion: 'forzar_cambio' }) },
       u.invitacionPendiente && { txt: 'Reenviar invitación', ico: 'mail-plus', fn: () => hacer(u, { accion: 'reenviar_invitacion' }) },
       u.bloqueado && { txt: 'Desbloquear cuenta', ico: 'lock-open', fn: () => hacer(u, { accion: 'desbloquear' }) },

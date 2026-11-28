@@ -1,4 +1,4 @@
-import type { AccionUsuario, ListaUsuarios, NuevoUsuario, PermisosResumen, PlantillasRoles, RespuestaAlta, RespuestaPerfil, RespuestaPlantilla } from '@ecovita/shared';
+import type { AccionUsuario, PanelUsuarioDash, PerfilDash, ListaUsuarios, NuevoUsuario, PermisosResumen, PlantillasRoles, RespuestaAlta, RespuestaPerfil, RespuestaPlantilla } from '@ecovita/shared';
 import { api } from '@/lib/api';
 
 /** Llamadas de Gestión de usuarios (/api/usuarios…, solo superadministrador). */
@@ -37,3 +37,7 @@ export const FILTROS_SOLICITUDES: FiltrosLista & { vista: string } = { q: '', ro
 export const solicitud = (id: number, d: { accion: 'aprobar'; rol: string } | { accion: 'rechazar'; avisar: boolean }) =>
   api<RespuestaPerfil>(`/api/usuarios/${id}/solicitud`, { method: 'POST', body: JSON.stringify(d) });
 export const moverPapelera = (id: number, motivo: string) => api<RespuestaPerfil>(`/api/usuarios/${id}/papelera`, { method: 'POST', body: JSON.stringify({ motivo }) });
+/** Gestionar usuario › «Panel principal» (Dashboard dash-5). */
+export const panel = (id: number) => api<PanelUsuarioDash>(`/api/usuarios/${id}/panel`, { cache: 'no-store' });
+export const guardarPanel = (id: number, d: { vista: PerfilDash | null; personalizar: boolean } | { restablecer: true }) =>
+  api<PanelUsuarioDash>(`/api/usuarios/${id}/panel`, { method: 'PUT', body: JSON.stringify(d) });

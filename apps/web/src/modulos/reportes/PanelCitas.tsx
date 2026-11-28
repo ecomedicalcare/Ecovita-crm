@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import type { DatosRep } from '@ecovita/shared';
 import { Icono, conAlfa, nf, usePaleta } from '@/kit';
 import { Grafica } from './Grafica';
+import { GraficaBarras } from '@/kit/graficas';
 import { Barras, C, Calor, DIAS, Embudo, Kpi, Leyenda, Tarjeta, Vacio, etqFecha } from './piezas';
 
 /** Pestañas Resumen y Citas (reportes.js › PINTAR.resumen / PINTAR.citas y sus gráficas, mismo contenido). */
@@ -53,7 +54,7 @@ export function PanelCitas({ d }: { d: DatosRep }) {
     <div className="rp-kpis"><Kpi etiqueta="Citas agendadas" icono="calendar-days" k={K.citas} /><Kpi etiqueta="Atendidas" icono="circle-check-big" k={K.completadas} />
       <Kpi etiqueta="Asistencia" icono="activity" k={K.asistencia} /><Kpi etiqueta="Cancelación" icono="calendar-x" k={K.cancelacion} /></div>
     <div className="rp-grid">
-      <Tarjeta titulo="Citas por estado" icono="chart-column-stacked" hint={d.rango.etiqueta} span={8}><Grafica cfg={apil} alto={280} etiqueta="Citas por estado en el período" /><Leyenda items={ESTADOS.map(([col, t]) => [C[col], t])} /></Tarjeta>
+      <Tarjeta titulo="Citas por estado" icono="chart-column-stacked" hint={d.rango.etiqueta} span={8}><GraficaBarras cfg={apil} clave="rep:citas-estado" etiqueta="Citas por estado en el período" formato={(v) => `${nf(v)} citas`} /><Leyenda items={ESTADOS.map(([col, t]) => [C[col], t])} /></Tarjeta>
       <Tarjeta titulo="Por día de la semana" icono="calendar-range" span={4}><Grafica cfg={dia} alto={240} etiqueta="Citas por día de la semana" />
         <Leyenda items={DIAS.map((t, i) => [pal[i]!, t, c.dia_semana[i] ?? 0])} /></Tarjeta>
       <Tarjeta titulo="Estudios más pedidos" icono="microscope" span={6}>

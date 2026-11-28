@@ -1,7 +1,8 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useCallback } from 'react';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { MODALIDADES_PACS, MODALIDAD_PACS, type PulsoPacs } from '@ecovita/shared';
 import { Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, corta, fecha, nf, usePaleta } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 aplicarTemaChart(Chart as never);
@@ -11,22 +12,20 @@ aplicarTemaChart(Chart as never);
  * apiladas), flujo de trabajo por estado, vigencia de los informes firmados y radiólogos (90 días). Cada cifra filtra.
  */
 const Grafica = memo(function Grafica({ serie }: { serie: PulsoPacs['serie'] }) {
-  const ref = useRef<HTMLCanvasElement>(null), g = useRef<Chart | null>(null), pal = usePaleta();
-  useEffect(() => {
-    if (!ref.current) return;
+  const pal = usePaleta();
+  // dash-7 (§1i): la misma configuración de antes, dibujada con 2D · 3D y burbuja
+  const cfg = useCallback(() => {
     const tc = chartTxt();
-    g.current?.destroy();
-    g.current = new Chart(ref.current, {
+    return {
       type: 'bar',
       data: { labels: serie.map((x) => corta(x.d)), datasets: MODALIDADES_PACS.map((m) => ({ label: m, data: serie.map((x) => x[m]), backgroundColor: MODALIDAD_PACS[m].color, borderRadius: 4, maxBarThickness: 14, stack: 's' })) },
       options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 },
-        plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, filter: (it) => Number(it.raw) > 0 } },
+        plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, filter: (it: { raw: unknown }) => Number(it.raw) > 0 } },
         scales: { x: { stacked: true, grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8, font: { size: 10 } } },
           y: { stacked: true, beginAtZero: true, ticks: { color: tc, precision: 0, font: { size: 10 } }, grid: { color: 'rgba(100,116,139,.12)' } } } },
-    });
-    return () => { g.current?.destroy(); g.current = null; };
+    };
   }, [serie, pal]);
-  return <canvas ref={ref} aria-label="Estudios por día y modalidad, últimos 30 días" />;
+  return <GraficaBarras cfg={cfg} clave="px:pulso" etiqueta="Estudios por día y modalidad, últimos 30 días" />;
 });
 
 const FLUJO = [['solicitado', 'Solicitados', '#2563eb'], ['en_proceso', 'En proceso', '#d97706'], ['completado', 'Por informar', '#7c3aed'], ['informado', 'Informados', '#059669'], ['entregado', 'Entregados', '#0f766e']] as const;

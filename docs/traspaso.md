@@ -480,6 +480,57 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Cuenta `stoic-ritchie` · Dashboard (28-nov):** rama `claude/stoic-ritchie-boau0v`.
+  - **dash-0 hecho:** ficha `docs/modulos/dashboard.md` y bocetos con piezas reales del kit y datos ficticios en `/kit` ›
+    «Boceto · Dashboard» (`modulos/kit/boceto-dash/`, prefijo CSS `bd-`): Vista general, Mi consulta, burbuja, barras
+    2D/3D, mapa de calor 2D/3D y Gestionar usuario › Panel principal. Capturas con
+    `capturar.cjs` (Playwright, sirve `apps/web/dist` y simula la API con un superadmin ficticio).
+  - Carlos (28-nov): «cuando termines puedes proceder con la creación» → se siguió con la construcción.
+  - **dash-1 hecho:** `kit/graficas/` (`TarjetaGrafica`, `BarrasEstado`, `MapaCalor`, `BurbujaEstado`, `ConmutadorVista`,
+    `useVista3D`; `Grafica` de Chart.js subió de Reportes), estilos `20-graficas.css`, muestra en `/kit` › «Gráficas 2D · 3D»
+    y criterio «Gráficas 3D» en `npm run auditar-kit` (los ✗ que marca son la lista de dash-7). El boceto ya usa estas piezas.
+  - **dash-2 hecho:** `GET /api/dashboard/datos?rango=&desde=&hasta=&vista=` (`api/modulos/tablero/`, tipos en
+    `shared/src/dashboard.ts`).
+    - Cada bloque (Agenda, Dinero, Módulos) solo con su permiso (`PERMISOS_BLOQUE_DASH`).
+    - Los bloques van en paralelo, con tope de 8 s y caché de 60 s (10 min si el período ya cerró). Si uno falla, sale
+      `{ ok: false }` y los demás se ven. Server-Timing por bloque.
+    - Reusa `bloqueCitas` y `bloqueFinanzas` de Reportes: misma cifra en los dos lados.
+    - Lo nuevo: puntos de la gráfica con barra fantasma, desglose y médicos para la burbuja, días fuera de lo normal
+      (más de 2 desviaciones contra las 12 semanas previas), hoy y próximas 8, inasistencia, cobrado hoy contra ayer,
+      disponible y proyectado, los KPIs de los 10 módulos del PHP (una consulta agregada por módulo) y las alertas.
+    - Permisos nuevos en `PERMISOS_ECOGNIA`: `puede_dashboard_ver_como` (hereda de «Configurar sistema») y
+      `puede_personalizar_dashboard` (hereda de «Ver dashboard»).
+    - Probado con usuarios simulados por rol (superadmin, recepción, médico, contabilidad, sin permisos): cada uno recibe
+      solo lo suyo. Script de prueba con esbuild y datos ficticios, fuera del repo.
+  - **dash-3 hecho (primera versión):** la pantalla `/` (`modulos/inicio/`, hoja `kit/estilos/modulos/dashboard*.css`,
+    prefijo `dsh-`).
+    - Cabecera fija: saludo, perfil, período (PestanasGoo; «Más» con mes anterior, trimestre y personalizado), modo privado,
+      Nueva cita, menú ⋯ (actualizar, CSV con bitácora en `POST /api/dashboard/exportar`, imprimir) y «Ver como».
+    - Frase de estado por reglas, lo urgente (las alertas), accesos del perfil (Dock), pulso, citas por día
+      (`BarrasEstado`) + Hoy, mapa de calor (`MapaCalor`), Explorar y Tus módulos con su detalle.
+    - El orden de las secciones sale del perfil. Sin «Ver dashboard» se ve solo el saludo y los accesos.
+    - Esqueleto, fallo por bloque con «Reintentar» y aviso «No hay información».
+    - Se retiró el boceto de `/kit`.
+    - La Agenda acepta `?dia=AAAA-MM-DD` (el botón de la burbuja).
+    - Probado con la respuesta real de la API (base local, datos ficticios) servida a la web compilada: superadmin,
+      recepción y sin permisos, en 375/768/1280, claro y oscuro. Nada se sale y no hay errores de consola.
+      `auditar-kit`: inicio 100 %.
+  - **dash-3 · paridad y módulos de Ecognia** (Carlos, 28-nov: «el dashboard debe estar conectado a los módulos de
+    Ecognia, por ejemplo ARS, contabilidad, inventario, PACS, evaluación médica, historia clínica»):
+    - «Tus módulos» suma ARS, Ventas, Compras, Inventario, Contabilidad, Historia clínica y Tareas
+      (`api/modulos/tablero/conectados.ts`), cada uno con el permiso con el que se entra al módulo. Cuando el módulo ya
+      tiene su resumen, se usa ese mismo: `antiguedad` de ARS, `resumenInv`, `resumenCtb` y el resumen de Tareas.
+    - Sus avisos entran a «Lo urgente»: insumos agotados, bajo el mínimo y vencidos; ARS con más de 90 días; facturas
+      vencidas de clientes y de proveedores; consultas sin cerrar; tareas vencidas.
+    - Gráficas: menú ⋯ de cada una (barras o líneas, ver como tabla, ampliar, descargar imagen). La principal alterna
+      «Citas · Dinero» (el flujo de efectivo del PHP; el perfil Finanzas arranca en Dinero). Lectura rápida del mapa de
+      calor.
+    - En tablet y escritorio, «Tus módulos» es una cuadrícula.
+
+    - dash-6 (resto): alertas por umbral (necesitan el Communication Hub) y envío programado (necesita el motor de rep-7).
+    - dash-8: agentes de cierre.
+    - Pendientes de dash-3: «Hay datos nuevos · Congelar», la lectura rápida del mapa de calor, el bullet chart con la meta
+      (espera las metas de Configuraciones › Clínica) y la vista sin conexión con la última foto.
 - **Cuenta `dreamy-johnson` (28-nov):**
   - **Agenda y Seguros cerrados:**
     - plan de la Agenda ag-1 … ag-6 y R1–R3 (#221);

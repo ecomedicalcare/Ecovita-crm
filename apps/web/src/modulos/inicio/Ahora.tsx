@@ -1,0 +1,77 @@
+import { useNavigate } from 'react-router-dom';
+import { PERFILES_DASH, type DatosDash, type PermisoPedido } from '@ecovita/shared';
+import { Boton, Dock, Icono, nf } from '@/kit';
+import { useAuth } from '@/auth/AuthContext';
+import { moduloPorClave, rutaDe } from '@/marco/catalogo';
+import { oculto } from './usePanel';
+
+/**
+ * Capa «Ahora» (plan §1 y §6b-C):
+ * - la frase de estado sigue «¿Qué cambió? → ¿Por qué? → ¿Qué hago?» y sale de reglas fijas (Eco IA la redactará después
+ *   con los mismos permisos); siempre trae una acción;
+ * - la cola de lo urgente son las alertas del PHP, cada una abre el lugar exacto;
+ * - los accesos rápidos del perfil, solo los que el usuario puede abrir (dashAccesos del PHP; con menos de 2, no salen).
+ */
+export function fraseEstado(d: DatosDash, privado: boolean): { cambio: string; porque: string; accion: string; url: string } | null {
+  const ag = d.agenda?.ok ? d.agenda.d : null, fi = d.finanzas?.ok ? d.finanzas.d : null;
+  const px = d.modulos?.ok ? d.modulos.d.find((m) => m.id === 'pacs') : undefined;
+  const sinInforme = px?.kpis.find((k) => k.id === 'sin_informe')?.v ?? 0;
+  const partes: string[] = [];
+  if (ag) partes.push(`Hoy hay ${nf(ag.hoy.total)} ${ag.hoy.total === 1 ? 'cita' : 'citas'} y ${nf(ag.hoy.por_atender)} por atender.`);
+  if (fi) partes.push(`Llevas ${oculto(privado, `RD$ ${nf(fi.hoy.v, 0)}`)} cobrados hoy${fi.hoy.delta !== null ? ` (${fi.hoy.delta >= 0 ? '+' : ''}${nf(fi.hoy.delta, 0)} % contra ayer)` : ''}.`);
+  if (!partes.length && sinInforme) partes.push(`${nf(sinInforme)} estudios de PACS esperan su informe.`);
+  if (!partes.length) return null;
+  let porque = '', accion = 'Abrir la agenda', url = '/agenda';
+  const fuera = ag?.puntos.find((p) => p.k === d.rango.hoy && p.fuera);
+  if (fuera) porque = fuera.fuera ?? '';
+  else if (ag && ag.inasistencia.delta !== null && Math.abs(ag.inasistencia.delta) >= 3) {
+    porque = `La inasistencia ${ag.inasistencia.delta > 0 ? 'subió' : 'bajó'} ${nf(Math.abs(ag.inasistencia.delta), 1)} puntos frente al período anterior (${nf(ag.inasistencia.v, 1)} %).`;
+    if (ag.inasistencia.delta > 0) accion = 'Revisar los recordatorios';
+  } else if (d.alertas[0]) porque = `${d.alertas[0].titulo}: ${d.alertas[0].valor}.`;
+  if (d.alertas[0] && !fuera) { accion = `Ver: ${d.alertas[0].titulo.toLowerCase()}`; url = d.alertas[0].url; }
+  if (d.perfil.id === 'medico' && sinInforme) { accion = 'Ir a los informes de PACS'; url = '/pacs'; }
+  return { cambio: partes.join(' '), porque, accion, url };
+}
+
+export function FraseEstado({ d, privado }: { d: DatosDash; privado: boolean }) {
+  const ir = useNavigate(), f = fraseEstado(d, privado);
+  if (!f) return null;
+  return (
+    <section className="dsh-frase" aria-label="Resumen de ahora">
+      <span className="dsh-frase__ico" aria-hidden="true"><Icono n="sparkles" /></span>
+      <p><b>{f.cambio}</b>{f.porque && <> <span>{f.porque}</span></>}</p>
+      <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir(f.url)}>{f.accion}</Boton>
+    </section>
+  );
+}
+
+const TONO = { danger: 'danger', warning: 'warn', info: 'info' } as const;
+export function ColaUrgente({ d }: { d: DatosDash }) {
+  const ir = useNavigate();
+  if (!d.alertas.length) return null;
+  return (
+    <section className="dsh-cola" aria-label="Lo urgente">
+      <h2 className="dsh-sec__t"><Icono n="bell" />Lo urgente <small>{d.alertas.length}</small></h2>
+      <ul className="dsh-cola__lista">
+        {d.alertas.map((a) => (
+          <li key={a.titulo}>
+            <button type="button" className={`dsh-urg is-${TONO[a.nivel]}`} onClick={() => ir(a.url)} title={a.detalle}>
+              <Icono n={a.icono} /><b>{a.valor}</b><span>{a.titulo}</span><Icono n="arrow-right" className="dsh-urg__ir" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function Accesos({ d }: { d: DatosDash }) {
+  const { puede } = useAuth(), ir = useNavigate();
+  const lista = PERFILES_DASH[d.perfil.id].accesos.map((k) => moduloPorClave.get(k)).filter((m): m is NonNullable<typeof m> => {
+    if (!m || m.soon || !m.u) return false;
+    const p = m.p;
+    return !p || (Array.isArray(p) ? p : [p]).some((x) => puede(x as PermisoPedido));
+  });
+  if (lista.length < 2) return null;
+  return <Dock etiqueta="Accesos rápidos" accesos={lista.map((m) => ({ id: m.k, icono: m.i, etiqueta: m.l, onClick: () => ir(rutaDe(m)) }))} />;
+}
