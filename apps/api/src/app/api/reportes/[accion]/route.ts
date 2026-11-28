@@ -5,6 +5,7 @@ import { datosRep, excelRep, pdfRep } from '@/modulos/reportes/datos';
 import { comercialRep, csvRep } from '@/modulos/reportes/comercialRep';
 import { conciliacionInv, csvConciliacion } from '@/modulos/reportes/inventario';
 import { csvProduccion, produccionRep } from '@/modulos/reportes/produccionRep';
+import { contablesRep } from '@/modulos/reportes/contables';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -18,6 +19,7 @@ export const GET = conAuth<P>('puede_ver_reportes', async (req, ctx, { accion })
   if (accion === 'comercial') return json(await comercialRep(q, s), SIN_CACHE); // rep-2
   if (accion === 'inventario') return json(await conciliacionInv(q, s), SIN_CACHE); // rep-3
   if (accion === 'produccion') return json(await produccionRep(q, s), SIN_CACHE); // rep-4
+  if (accion === 'contables') return json(await contablesRep(q, s), SIN_CACHE); // rep-5
   throw new HttpError(404, 'Acción no encontrada', 'no_encontrado');
 });
 

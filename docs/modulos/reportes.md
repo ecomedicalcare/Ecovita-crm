@@ -108,3 +108,16 @@ en su línea.
 - **Una sola fuente:** `agenda/dinero.ts`. **Probado con datos ficticios:** el total del mes es RD$41,981, igual que el
   recibo de cierre de la Agenda, en Producción por médico, Margen y Cobros por método.
 - **Enlaces nuevos:** `/inventario?insumos=1` abre la receta de insumos y `/medicos/:id` abre la ficha del médico.
+
+## rep-5 · Contables y fiscales (28-nov-2026)
+- **Pestaña «Contables y fiscales»** en `/reportes`. Pide «Ver contabilidad». API `GET /api/reportes/contables`.
+- **Resumen comparado con el período anterior**, hecho con los **mismos** reportes de Contabilidad (no calcula nada
+  propio): ingresos, costos y gastos, utilidad, margen, ITBIS a pagar y flujo neto. Debajo, una gráfica mensual y una
+  tarjeta de balance y efectivo (si cuadra, el efectivo al final y el ITBIS).
+- **Reportes contables** (Resultados, Balance comparado, Balanza, Flujo, ITBIS, Centros de costo, Mayor y Libro diario):
+  se abren en Contabilidad con el mismo período, sin copiarlos.
+- **Reportes fiscales:** el 606 (Compras), el ITBIS y el 608 (anulados en Configuraciones › Comprobantes) se abren. El 607,
+  609, IT-1, IR-17, IR-3 y el calendario fiscal se marcan «fin-10» hasta que existan.
+- **Arreglo en Contabilidad › Reportes › ITBIS:** daba error 500 en cuanto había facturas de compra, porque restaba
+  `itbis_costo`, que es un sí/no, como si fuera un monto. Ahora, si el ITBIS va al costo, no se adelanta (igual que el
+  606).
