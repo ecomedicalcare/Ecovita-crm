@@ -19,7 +19,7 @@
 .ck-sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Barras 2D */
-.ck-barra__fantasma { fill: color-mix(in srgb, var(--ck-muted) 22%, transparent); stroke: color-mix(in srgb, var(--ck-muted) 70%, transparent); stroke-width: 1; stroke-dasharray: 3 2; } /* WCAG 1.4.11 */
+.ck-barra__fantasma { fill: color-mix(in srgb, var(--ck-muted) 22%, transparent); stroke: color-mix(in srgb, var(--ck-muted) 45%, transparent); stroke-width: 1; } /* contorno sutil (WCAG 1.4.11) */
 .ck-barra__r { fill: color-mix(in srgb, var(--ck-acc) 86%, var(--ck-card)); transition: fill .18s var(--ck-ease); }
 .ck-barra.is-pico .ck-barra__r, .ck-barra.is-on .ck-barra__r { fill: var(--ck-acc); }
 .ck-barra__nota { fill: var(--ck-card); stroke: var(--ck-warn); stroke-width: 2.2; }

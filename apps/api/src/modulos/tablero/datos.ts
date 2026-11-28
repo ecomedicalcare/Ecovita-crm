@@ -9,6 +9,10 @@ import { bloque, enCache, ttl } from './cache';
 import { bloqueFinanzasDash } from './finanzas';
 import { CONECTADOS, POR_USUARIO, conectadosDash } from './conectados';
 import { modulosDash } from './modulos';
+import { alertasEcf } from './alertas';
+import { bloqueEcf } from './ecf';
+
+const GRAV = { danger: 0, warning: 1, info: 2 } as const;
 
 /**
  * dash-2 · Datos del Dashboard (dashboard-data.php), una sola petición:
@@ -30,7 +34,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
   const perfil = verComo && esPerfilDash(pedido) ? pedido : propio;
 
   const P = {
-    agenda: tiene(PERMISOS_BLOQUE_DASH.agenda), finanzas: tiene(PERMISOS_BLOQUE_DASH.finanzas),
+    agenda: tiene(PERMISOS_BLOQUE_DASH.agenda), finanzas: tiene(PERMISOS_BLOQUE_DASH.finanzas), ecf: tiene(PERMISOS_BLOQUE_DASH.ecf),
     graficos: puede(q, 'puede_ver_graficos'), estadisticas: puede(q, 'puede_ver_estadisticas'),
     modulos: MODULOS.filter((m) => tiene(PERMISOS_BLOQUE_DASH[m])),
   };
@@ -44,7 +48,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
     const k: DatosRep['kpis'] = {}, h: Hallazgo[] = [];
     return { d: await fn(k, h), k, h };
   }));
-  const [agenda, finanzas, modulos] = await Promise.all([
+  const [agenda, finanzas, modulos, ecf] = await Promise.all([
     P.agenda ? conKpis('agenda', (k, h) => bloqueAgendaDash(R, keys, k, h)) : null,
     P.finanzas ? conKpis('finanzas', (k, h) => bloqueFinanzasDash(R, keys, k, h)) : null,
     P.modulos.length ? bloque(async () => {
@@ -67,6 +71,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
       const todos = [...a, ...b, ...c];
       return P.modulos.map((id) => todos.find((m) => m.id === id)!).filter(Boolean);
     }) : null,
+    P.ecf ? bloque(() => enCache(`ecf:${base}`, 60_000, () => bloqueEcf(R))) : null,
   ]);
   const solo = <T>(b: BloqueDash<{ d: T }> | null): BloqueDash<T> | null => (b === null ? null : b.ok ? { ok: true, d: b.d.d, ms: b.ms } : b);
   let ag = solo(agenda);
@@ -79,7 +84,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
     try { ag = { ...ag, d: { ...ag.d, ...(await hoyDeMedico(R, medico)) } }; } catch (e) { console.error('[dashboard] mías', e); fallas.push('Mis citas: no se pudo calcular'); }
   }
   const [alertas, miP, metas] = await Promise.all([
-    alertasDash(ag?.ok ? ag.d : null, modulos?.ok ? modulos.d : [], P.finanzas).catch(() => []),
+    alertasDash(ag?.ok ? ag.d : null, modulos?.ok ? modulos.d : [], P.finanzas).then((a) => [...alertasEcf(ecf?.ok ? ecf.d : null), ...a].sort((x, y) => GRAV[x.nivel] - GRAV[y.nivel])).catch(() => []),
     miPanel(q.uid, puede(q, 'puede_personalizar_dashboard')), metasDash(),
   ]);
   const datos: DatosDash = {
@@ -88,16 +93,16 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
     permisos: P,
     kpis: { ...(agenda?.ok ? agenda.d.k : {}), ...(finanzas?.ok ? finanzas.d.k : {}) },
     hallazgos: [...(agenda?.ok ? agenda.d.h : []), ...(finanzas?.ok ? finanzas.d.h : [])],
-    agenda: ag, finanzas: fi, modulos, alertas, mios: { disponible: !!medico, activo: mios },
+    agenda: ag, finanzas: fi, modulos, ecf, alertas, mios: { disponible: !!medico, activo: mios },
     mi_panel: miP, metas,
   };
   if (esSuperAdmin(q.claims.rol)) {
     const diag = [...fallas];
-    for (const [n, b] of [['Agenda', agenda], ['Dinero', finanzas], ['Módulos', modulos]] as const) if (b && !b.ok) diag.push(`${n}: ${b.error}`);
+    for (const [n, b] of [['Agenda', agenda], ['Dinero', finanzas], ['Módulos', modulos], ['e-CF', ecf]] as const) if (b && !b.ok) diag.push(`${n}: ${b.error}`);
     if (diag.length) datos.diagnostico = diag;
   }
   const tiempos: Record<string, number> = {};
-  for (const [n, b] of [['agenda', agenda], ['finanzas', finanzas], ['modulos', modulos]] as const) if (b) tiempos[n] = b.ms;
+  for (const [n, b] of [['agenda', agenda], ['finanzas', finanzas], ['modulos', modulos], ['ecf', ecf]] as const) if (b) tiempos[n] = b.ms;
   return { datos, tiempos };
 }
 

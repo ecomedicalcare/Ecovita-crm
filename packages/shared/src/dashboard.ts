@@ -8,7 +8,7 @@ import type { CitasRep, FinanzasRep, Hallazgo, KpiClave, KpiRep, RangoInfo } fro
 import type { PermisoPedido } from './permisos.js';
 
 export type PerfilDash = 'general' | 'medico' | 'contabilidad' | 'recepcion' | 'enfermeria';
-export type SeccionDash = 'pulso' | 'principal' | 'calor' | 'explora' | 'modulos';
+export type SeccionDash = 'pulso' | 'ecf' | 'principal' | 'calor' | 'explora' | 'modulos';
 /** Los 10 del PHP más los módulos propios de Ecognia (Carlos, 28-nov: el panel conectado a todos los módulos). */
 export type ModuloDashId = 'pacientes' | 'medicos' | 'empresas' | 'evaluacion' | 'notas' | 'documentos' | 'items' | 'certificados' | 'pacs' | 'recetas'
   | 'ars' | 'ventas' | 'compras' | 'inventario' | 'contabilidad' | 'historia' | 'tareas';
@@ -17,19 +17,19 @@ export interface PerfilDef { nombre: string; lema: string; icono: string; acceso
 export const PERFILES_DASH: Record<PerfilDash, PerfilDef> = {
   general: { nombre: 'Vista general', lema: 'Todo el centro de un vistazo', icono: 'layout-dashboard',
     accesos: ['agenda', 'pacientes', 'pacs', 'certificados', 'finanzas', 'reportes', 'usuarios', 'configuracion'],
-    secciones: ['pulso', 'principal', 'calor', 'explora', 'modulos'], modulos: [] },
+    secciones: ['pulso', 'ecf', 'principal', 'calor', 'explora', 'modulos'], modulos: [] },
   medico: { nombre: 'Mi consulta', lema: 'Tus pacientes, estudios e informes del día', icono: 'stethoscope',
     accesos: ['agenda', 'pacientes', 'historia_clinica', 'notas_evolucion', 'pacs', 'indicaciones', 'certificados', 'evaluacion_medica'],
-    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora'], modulos: ['pacs', 'historia', 'notas', 'evaluacion', 'certificados', 'recetas', 'tareas', 'pacientes'] },
+    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora', 'ecf'], modulos: ['pacs', 'historia', 'notas', 'evaluacion', 'certificados', 'recetas', 'tareas', 'pacientes'] },
   contabilidad: { nombre: 'Finanzas', lema: 'Cobros, gastos y flujo de efectivo', icono: 'chart-pie',
     accesos: ['finanzas', 'contabilidad', 'gasto_express', 'facturacion', 'reportes', 'item', 'inventario', 'agenda'],
-    secciones: ['pulso', 'principal', 'explora', 'modulos', 'calor'], modulos: ['contabilidad', 'ventas', 'ars', 'compras', 'inventario', 'items', 'empresas', 'medicos'] },
+    secciones: ['pulso', 'ecf', 'principal', 'explora', 'modulos', 'calor'], modulos: ['contabilidad', 'ventas', 'ars', 'compras', 'inventario', 'items', 'empresas', 'medicos'] },
   recepcion: { nombre: 'Recepción', lema: 'Agenda del día, llegadas y pacientes', icono: 'bell',
     accesos: ['agenda', 'tareas', 'pacientes', 'certificados', 'documentos_legales', 'facturacion', 'empresas', 'gasto_express'],
-    secciones: ['principal', 'calor', 'pulso', 'modulos', 'explora'], modulos: ['tareas', 'pacientes', 'ars', 'ventas', 'certificados', 'documentos', 'empresas'] },
+    secciones: ['principal', 'ecf', 'calor', 'pulso', 'modulos', 'explora'], modulos: ['tareas', 'pacientes', 'ars', 'ventas', 'certificados', 'documentos', 'empresas'] },
   enfermeria: { nombre: 'Enfermería', lema: 'Pacientes de hoy, evaluaciones y notas', icono: 'heart-pulse',
     accesos: ['agenda', 'pacientes', 'evaluacion_medica', 'notas_evolucion', 'indicaciones', 'pacs', 'tareas', 'vademecum'],
-    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora'], modulos: ['evaluacion', 'notas', 'historia', 'inventario', 'tareas', 'pacientes', 'pacs'] },
+    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora', 'ecf'], modulos: ['evaluacion', 'notas', 'historia', 'inventario', 'tareas', 'pacientes', 'pacs'] },
 };
 
 /** Rol → perfil (dashPerfilDeRol). Un rol nuevo o desconocido cae en la vista general. */
@@ -42,8 +42,9 @@ export const esPerfilDash = (v: unknown): v is PerfilDash => typeof v === 'strin
  * Permiso de cada bloque. Es el «o» de dashboard-data.php más lo del plan §3 (Finanzas también con «Ver finanzas»).
  * El superadmin ve todo.
  */
-export const PERMISOS_BLOQUE_DASH: Record<'agenda' | 'finanzas' | ModuloDashId, PermisoPedido[]> = {
+export const PERMISOS_BLOQUE_DASH: Record<'agenda' | 'finanzas' | 'ecf' | ModuloDashId, PermisoPedido[]> = {
   agenda: ['puede_ver_citas'],
+  ecf: ['puede_ver_facturas', 'puede_ver_contabilidad'],
   finanzas: ['puede_ver_finanzas', 'puede_ver_contabilidad', 'puede_ver_reportes'],
   pacientes: ['puede_ver_pacientes'], medicos: ['puede_ver_medicos'], empresas: ['puede_ver_empresas'],
   evaluacion: ['puede_ver_evaluaciones'], notas: ['puede_ver_evaluaciones', 'puede_ver_historia_clinica'],
@@ -105,12 +106,14 @@ export interface DatosDash {
   rango: RangoInfo;
   keys: string[];
   perfil: { id: PerfilDash; propio: PerfilDash; ver_como: boolean };
-  permisos: { agenda: boolean; finanzas: boolean; graficos: boolean; estadisticas: boolean; modulos: ModuloDashId[] };
+  permisos: { agenda: boolean; finanzas: boolean; ecf: boolean; graficos: boolean; estadisticas: boolean; modulos: ModuloDashId[] };
   kpis: Partial<Record<KpiClave, KpiRep>>;
   hallazgos: Hallazgo[];
   agenda: BloqueDash<AgendaDash> | null;
   finanzas: BloqueDash<FinanzasDash> | null;
   modulos: BloqueDash<ModuloDash[]> | null;
+  /** e-CF ante la DGII (con «Ver facturas»). */
+  ecf: BloqueDash<EcfDash> | null;
   alertas: AlertaDash[];
   /** «Mi consulta»: si el usuario es médico, Hoy y las próximas citas pueden ser solo las suyas (dash-4). */
   mios: { disponible: boolean; activo: boolean };
@@ -127,12 +130,18 @@ export interface PanelUsuarioDash { rol: string; automatica: PerfilDash; vista: 
 
 /** «Mi panel» (dash-6): orden de las secciones, lo que se oculta (secciones o módulos) y los módulos fijados primero. */
 export interface MiPanelDash { orden: SeccionDash[]; ocultas: string[]; fijados: ModuloDashId[] }
-export const SECCIONES_DASH: [SeccionDash, string][] = [['pulso', 'Pulso (indicadores)'], ['principal', 'Gráfica principal y Hoy'], ['calor', 'Mapa de calor'],
+export const SECCIONES_DASH: [SeccionDash, string][] = [['pulso', 'Pulso (indicadores)'], ['ecf', 'Facturación electrónica (e-CF)'], ['principal', 'Gráfica principal y Hoy'], ['calor', 'Mapa de calor'],
   ['explora', 'Explorar'], ['modulos', 'Tus módulos']];
 export function sanearMiPanel(x: unknown): MiPanelDash {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>, lista = (v: unknown) => (Array.isArray(v) ? v.filter((s) => typeof s === 'string').slice(0, 40) as string[] : []);
   const secs = SECCIONES_DASH.map(([k]) => k), orden = lista(o.orden).filter((s): s is SeccionDash => secs.includes(s as SeccionDash));
   return { orden: [...new Set(orden)], ocultas: [...new Set(lista(o.ocultas))], fijados: [...new Set(lista(o.fijados))] as ModuloDashId[] };
+}
+
+export interface EcfDash {
+  modo: 'papel' | 'electronico'; ambiente: 'pruebas' | 'certificacion' | 'produccion';
+  aceptados: number; condicionales: number; monto_aceptado: number; rechazados: number; rechazados_total: number;
+  esperando: number; cola: number; con_error: number; atrasados: number; sin_enviar: number; anecf: number;
 }
 
 export interface MetasDash { citas_dia: number | null; inasistencia: number | null; ingreso_mes: number | null; ocupacion: number | null; informe_horas: number | null }

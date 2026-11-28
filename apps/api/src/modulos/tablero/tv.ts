@@ -50,7 +50,7 @@ export async function datosTv(): Promise<DatosDash> {
     'puede_ver_evaluaciones', 'puede_ver_historia_clinica', 'puede_ver_inventario', 'puede_ver_pacientes'].includes(x));
   const { datos: d } = await datosDash({ uid: 0, claims: { rol: 'tv', permisos } } as never, new URLSearchParams('rango=30d&vista=general'));
   if (d.agenda?.ok) d.agenda = { ...d.agenda, d: { ...d.agenda.d, proximas: [], riesgo: [] } };
-  d.finanzas = null;
+  d.finanzas = null; d.ecf = null;
   if (d.modulos?.ok) d.modulos = { ...d.modulos, d: d.modulos.d.filter((m) => MODULOS_TV.includes(m.id)).map((m) => ({ ...m, kpis: m.kpis.filter((k) => k.fmt !== 'money') })) };
   d.kpis = Object.fromEntries(Object.entries(d.kpis).filter(([, k]) => k.fmt !== 'money'));
   d.hallazgos = []; delete d.diagnostico;

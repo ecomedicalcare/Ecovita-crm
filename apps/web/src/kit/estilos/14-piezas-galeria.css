@@ -68,3 +68,8 @@
 
 html[data-motion="off"] .ck-beam.is-on::before, html[data-motion="off"] .ck-dock__b { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) { .ck-beam.is-on::before { animation: none; } .ck-dock__b, .ck-acord__fl { transition: none; } }
+/* KpiChispa con enlace (abre su módulo) y línea chica */
+.ck-kpic__s { font-size: .72rem; color: var(--ck-muted); }
+button.ck-kpic { font: inherit; text-align: left; color: inherit; cursor: pointer; transition: border-color .18s var(--ck-ease), transform .18s var(--ck-ease); }
+button.ck-kpic:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { button.ck-kpic:hover { border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); transform: translateY(-1px); } }

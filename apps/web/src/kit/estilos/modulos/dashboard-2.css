@@ -123,3 +123,27 @@
 .dtv-pausa:empty { padding: 0; background: none; }
 /* La cabecera fija del panel no tapa el foco al recorrer con Tab (WCAG 2.4.11) */
 html:has(.dsh-pagina) { scroll-padding-top: 11rem; }
+.dsh-hoy__cifras em { font-style: normal; font-weight: 700; } .dsh-hoy__cifras em.is-up { color: var(--ck-ok); } .dsh-hoy__cifras em.is-down { color: var(--ck-danger); }
+.dsh-hoy__proy { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .78rem; color: var(--ck-muted); }
+.dsh-hoy__proy .crm-ico { width: .9rem; height: .9rem; flex: none; }
+/* Flujo de efectivo: totales en una fila (sin cajas) y el interruptor de neto acumulado */
+.dsh-flujo__tot { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; margin: 0; padding: 0; list-style: none; font-size: .8rem; }
+.dsh-flujo__tot li { display: grid; } .dsh-flujo__tot span { color: var(--ck-muted); font-size: .72rem; } .dsh-flujo__tot b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsh-flujo__tot .is-mas b { color: var(--ck-ok); } .dsh-flujo__tot .is-menos b { color: var(--ck-danger); }
+.dsh-flujo__acum { margin-left: auto; }
+/* Facturación electrónica (e-CF): 5 cifras en una fila que se acomoda, sin cajas dentro de la tarjeta */
+.dsh-ecf { display: grid; gap: .8rem; padding: 1rem 1.1rem; }
+.dsh-ecf__aviso { display: flex; align-items: flex-start; gap: .45rem; margin: 0; padding: .55rem .7rem; border-radius: 10px; font-size: .8rem;
+  color: color-mix(in srgb, var(--ck-warn) 58%, var(--ck-text)); background: color-mix(in srgb, var(--ck-warn) 12%, transparent); }
+.dsh-ecf__aviso .crm-ico { flex: none; width: 1rem; height: 1rem; margin-top: .1rem; }
+.dsh-ecf__cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .2rem; margin: 0; padding: 0; list-style: none; }
+.dsh-ecf__cifras li { --k: var(--ck-muted); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 .5rem; padding: .35rem .6rem; border-inline-start: 3px solid var(--k); }
+.dsh-ecf__cifras li .crm-ico { grid-row: span 2; width: 1.1rem; height: 1.1rem; color: var(--k); }
+.dsh-ecf__cifras b { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.dsh-ecf__cifras span { font-size: .74rem; color: var(--ck-muted); }
+.dsh-ecf__cifras .is-ok { --k: var(--ck-ok); } .dsh-ecf__cifras .is-info { --k: var(--ck-info); } .dsh-ecf__cifras .is-warn { --k: var(--ck-warn); } .dsh-ecf__cifras .is-danger { --k: var(--ck-danger); }
+.dsh-ecf__pie { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0; font-size: .78rem; color: var(--ck-muted); }
+.dsh-ecf__pie b { color: var(--ck-text); font-variant-numeric: tabular-nums; } .dsh-ecf__pie .is-warn { color: color-mix(in srgb, var(--ck-warn) 58%, var(--ck-text)); }
+.dsh-hoy__cifras em { display: block; }
+/* En el celular la cabecera del panel no queda fija: ocupaba casi media pantalla y tapaba el contenido */
+@media (max-width: 640px) { .dsh-cab { position: static; } html:has(.dsh-pagina) { scroll-padding-top: 4.5rem; } }

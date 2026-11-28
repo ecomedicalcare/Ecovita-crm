@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import type { AgendaDash, DatosDash, KpiRep } from '@ecovita/shared';
-import { Alternar, Icono, KpiChispa, nf } from '@/kit';
+import { Alternar, Boton, Icono, KpiChispa, nf } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { FalloBloque } from './Estados';
 import { GraficaCalor, GraficaPrincipal } from './Graficas';
@@ -11,14 +11,35 @@ import { oculto } from './usePanel';
  * Sin «Ver gráficos» solo se ven los KPIs (plan §3). Las gráficas de barras y de calor llevan 2D · 3D y burbuja (§1i).
  */
 const valor = (k: KpiRep, privado: boolean) => k.fmt === 'money' ? oculto(privado, `RD$ ${nf(k.v, 0)}`) : k.fmt === 'pct' ? `${nf(k.v, 1)} %` : nf(k.v);
+const ESTADO: Record<string, string> = { pendiente: 'Pendiente', confirmada: 'Confirmada', 'en-sala': 'En sala', en_sala: 'En sala', en_atencion: 'En atención', completada: 'Completada', cancelada: 'Cancelada', no_show: 'No asistió' };
 const cambio = (k: KpiRep) => (k.delta === null ? undefined : k.inv ? -k.delta : k.delta);
 
+type ItemPulso = { t: string; k: KpiRep; i: string; sub?: string; url: string; pts?: boolean };
+
 export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
-  const K = d.kpis, lista: [string, KpiRep | undefined, string][] = [
-    ['Ingresos', K.ingresos, 'coins'], ['Flujo neto', K.utilidad, 'scale'], ['Citas', K.citas, 'calendar-days'],
-    ['Asistencia', K.asistencia, 'badge-check'], ['Ticket promedio', K.ticket, 'banknote'], ['Pacientes atendidos', K.atendidos, 'users'],
+  const ir = useNavigate(), { puede } = useAuth();
+  const K = d.kpis, fi = d.finanzas?.ok ? d.finanzas.d : null, ag = d.agenda?.ok ? d.agenda.d : null;
+  const dinero = puede('puede_ver_finanzas') ? '/finanzas' : '/reportes', $ = (v: number) => oculto(privado, `RD$ ${nf(v, 0)}`);
+  // Asistencia como el PHP: completadas / (completadas + no asistió); su variación en puntos (dashboard-data.php:352)
+  const asis = (e?: { completada: number; no_show: number }) => (e && e.completada + e.no_show > 0 ? Math.round((e.completada / (e.completada + e.no_show)) * 1000) / 10 : null);
+  const aV = asis(ag?.citas.estados), aP = asis(ag?.citas.estados_prev);
+  const web = ag?.citas.origen.find((o) => o.k === 'web')?.n ?? 0, cobros = fi?.metodos.reduce((x, m) => x + m.n, 0) ?? 0;
+  const lista: (ItemPulso | null)[] = [
+    K.ingresos ? { t: 'Ingresos', k: K.ingresos, i: 'coins', url: dinero, sub: `${nf(cobros)} cobros${fi?.descuentos ? ` · descuentos ${$(fi.descuentos)}` : ''}` } : null,
+    K.utilidad ? { t: 'Flujo neto', k: K.utilidad, i: 'scale', url: dinero, sub: K.gastos ? `Egresos ${$(K.gastos.v)}` : undefined } : null,
+    K.citas ? { t: 'Citas', k: K.citas, i: 'calendar-days', url: '/agenda', sub: K.citas.v ? `${nf(web)} por la web (${nf((web / K.citas.v) * 100, 0)} %)` : undefined } : null,
+    aV !== null ? { t: 'Asistencia', k: { v: aV, prev: aP, delta: aP === null ? null : Math.round((aV - aP) * 10) / 10, serie: K.asistencia?.serie ?? null, fmt: 'pct', inv: false },
+      i: 'badge-check', url: '/agenda', pts: true, sub: ag ? `Inasistencia ${nf(ag.inasistencia.v, 1)} %` : undefined } : null,
   ];
-  const ver = lista.filter((x): x is [string, KpiRep, string] => !!x[1]).slice(0, 4);
+  // Relleno si faltan: Disponible → Ticket → el primer KPI de un módulo (dashboard.js › renderPulso)
+  const relleno: (ItemPulso | null)[] = [
+    fi?.disponible ? { t: 'Disponible', k: { v: fi.disponible.total, prev: null, delta: null, serie: null, fmt: 'money', inv: false }, i: 'landmark', url: '/contabilidad',
+      sub: `Cajas ${$(fi.disponible.cajas)} · bancos ${$(fi.disponible.bancos)}` } : null,
+    K.ticket ? { t: 'Ticket promedio', k: K.ticket, i: 'banknote', url: '/reportes' } : null,
+    ...(d.modulos?.ok ? d.modulos.d.flatMap((m) => m.kpis.slice(0, 1).filter((x) => x.v !== null).map((x): ItemPulso =>
+      ({ t: `${m.titulo} · ${x.label}`, k: { v: x.v!, prev: null, delta: x.delta, serie: m.serie, fmt: x.fmt === 'dec' ? 'num' : x.fmt, inv: false }, i: m.icono, url: x.url ?? m.url }))) : []),
+  ];
+  const ver = [...lista, ...relleno].filter((x): x is ItemPulso => !!x).slice(0, 4);
   // Bullet chart (Stephen Few) para los indicadores con meta (Configuraciones › Metas del panel)
   const inas = d.agenda?.ok ? d.agenda.d.inasistencia.v : null, ing = K.ingresos?.v ?? null;
   const balas = [
@@ -29,8 +50,8 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   if (!ver.length && !balas.length) return null;
   return (
     <section className="dsh-pulso" aria-label="Pulso del período">
-      {ver.map(([t, k, i]) => <KpiChispa key={t} etiqueta={t} valor={valor(k, privado)} serie={d.permisos.graficos ? k.serie ?? [] : []} cambio={cambio(k)}
-        sufijoCambio={k.fmt === 'pct' ? ' pts' : ''} icono={i} />)}
+      {ver.map((x) => <KpiChispa key={x.t} etiqueta={x.t} valor={valor(x.k, privado)} serie={d.permisos.graficos ? x.k.serie ?? [] : []} cambio={cambio(x.k)}
+        unidad={x.pts ? ' pts' : '%'} icono={x.i} sub={x.sub} onClick={() => ir(x.url)} ayuda={`Abrir ${x.t}`} />)}
       {balas}
     </section>
   );
@@ -57,12 +78,15 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
         <div className="dsh-tarjeta__tit"><h3>{d.mios.activo ? 'Mi día' : 'Hoy'}</h3><p>{d.mios.activo ? 'Tus citas' : 'Próximas citas'} · toca una para abrirla</p></div>
         {d.mios.disponible && <Alternar etiqueta="De quién son las citas" valor={d.mios.activo ? 'mias' : 'todas'} onCambiar={(v) => onMios(v === 'mias')}
           opciones={[{ valor: 'mias', etiqueta: 'Mías' }, { valor: 'todas', etiqueta: 'Todas' }]} />}
+        {puede('puede_ver_citas') && <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir('/agenda')}>Agenda</Boton>}
       </header>
       <div className="dsh-hoy__cifras">
         <div><b>{nf(a.hoy.total)}</b><span>citas hoy</span></div>
         <div><b>{nf(a.hoy.por_atender)}</b><span>por atender</span></div>
-        {fi && <div><b>{oculto(privado, `RD$ ${nf(fi.hoy.v, 0)}`)}</b><span>cobrado hoy</span></div>}
+        {fi && <div><b>{oculto(privado, `RD$ ${nf(fi.hoy.v, 0)}`)}</b><span>cobrado hoy{fi.hoy.delta !== null && !privado &&
+          <em className={fi.hoy.delta >= 0 ? 'is-up' : 'is-down'}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % vs. ayer</em>}</span></div>}
       </div>
+      {fi && fi.proyectado.n > 0 && <p className="dsh-hoy__proy"><Icono n="calendar-clock" />Próximos 30 días: {nf(fi.proyectado.n)} citas agendadas por {oculto(privado, `RD$ ${nf(fi.proyectado.t, 0)}`)}</p>}
       {a.proximas.length ? (
         <ol className="dsh-hoy__lista">
           {a.proximas.map((c) => {
@@ -72,7 +96,7 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
                 <button type="button" className="dsh-cita" disabled={!puede('puede_ver_citas')} onClick={() => ir(`/agenda?cita=${c.id}`)}>
                   <b>{f.toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' })}<small>{esHoy ? 'hoy' : f.toLocaleDateString('es-DO', { day: 'numeric', month: 'short' })}</small></b>
                   <span className="dsh-cita__t"><strong>{oculto(privado, c.paciente, 'nombre')}</strong><small>{c.estudio}</small></span>
-                  <span className={`dsh-est is-${c.estado}`}>{c.estado}</span>
+                  <span className={`dsh-est is-${c.estado}`}>{ESTADO[c.estado] ?? c.estado.replace(/[-_]/g, ' ')}</span>
                 </button>
               </li>
             );
