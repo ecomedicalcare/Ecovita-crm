@@ -4,7 +4,7 @@ Migración del CRM ECOMEDICC (PHP + MySQL) a JavaScript/TypeScript.
 
 | Parte | Tecnología | Carpeta |
 |---|---|---|
-| Web (SPA) | React 19 · TypeScript · Vite 6 · React Router 7 · kit CSS propio (sin Tailwind) | `apps/web` |
+| Web (SPA) | React 19 · TypeScript · Vite 6 · React Router 7 · kit CSS propio + Tailwind 4 (maquetación) | `apps/web` |
 | API | Next.js 15 (solo Route Handlers en `/api`) · PostgreSQL (`lib/pg.ts`) · JWT (`jose`) | `apps/api` |
 | Tipos y validaciones compartidas | TypeScript · Zod | `packages/shared` |
 

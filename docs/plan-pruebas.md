@@ -71,5 +71,5 @@ sin sesión, entradas inválidas, red lenta, base vacía y credenciales errónea
 - No hay pruebas unitarias de los servicios críticos (cálculos de facturación, ITBIS, nómina, NCF, permisos).
 - Los recorridos de §4 son scripts sueltos del agente `auditor-pruebas`, no una suite en el CI.
 - Propuesta: añadir **Vitest** para `packages/shared` y los cálculos de los servicios, y **Playwright** con `--trace off` para
-  los flujos de §4, corriendo contra una base de datos ficticia en el CI. Requiere aprobación de Carlos antes de
-  agregarse (ver [`decisiones.md`](decisiones.md) para registrar el ADR).
+  los flujos de §4, corriendo contra una base de datos ficticia en el CI. **Aprobado** (ADR-017 en
+  [`decisiones.md`](decisiones.md)); falta implementarlo en las rondas `pruebas-1` y `pruebas-2`.

@@ -12,7 +12,7 @@ crearon los documentos que faltaban. Si algo cambia, se edita en su archivo úni
 | ¿Cómo debe programar la IA? | `REGLAS.md` | [`../CLAUDE.md`](../CLAUDE.md) (manda) y [`flujo-migracion.md`](flujo-migracion.md) §2 | Existe |
 | ¿Qué sigue? | `TAREAS.md` | [`modulos/README.md`](modulos/README.md) (por módulo) y [`planes.md`](planes.md) (por tema) | Existe |
 | ¿Por qué se decidió así? | `DECISIONES.md` | [`decisiones.md`](decisiones.md) | **Nuevo** |
-| ¿En qué estado está todo? | `MEMORIA.md` | [`traspaso.md`](traspaso.md) §6 «Dónde quedamos» y «En curso» | Existe (largo) |
+| ¿En qué estado está todo? | `MEMORIA.md` | [`memoria.md`](memoria.md) (dónde quedamos) y [`en-curso.md`](en-curso.md) (lo abierto) | Existe |
 | ¿Cómo sabemos que funciona? | `PLAN_DE_PRUEBA.md` | [`plan-pruebas.md`](plan-pruebas.md) | **Nuevo** |
 | ¿Cómo lo protegemos? | `SEGURIDAD.md` | [`seguridad.md`](seguridad.md) y [`plan-auditoria-final.md`](plan-auditoria-final.md) | Existe |
 | ¿Cómo se trabaja cada ronda? | Bucle del profesional | [`ciclo-de-trabajo.md`](ciclo-de-trabajo.md) | **Nuevo** |
@@ -24,13 +24,14 @@ crearon los documentos que faltaban. Si algo cambia, se edita en su archivo úni
 1. [`prd.md`](prd.md): el qué y el por qué (5 min).
 2. [`arquitectura.md`](arquitectura.md): el cómo y las reglas de capas (10 min).
 3. [`../CLAUDE.md`](../CLAUDE.md): las reglas de Carlos que mandan.
-4. [`traspaso.md`](traspaso.md) §4 (arranque) y §6 (estado).
+4. [`traspaso.md`](traspaso.md) §4 (arranque), [`memoria.md`](memoria.md) (estado) y [`en-curso.md`](en-curso.md).
 5. [`modulos/<clave>.md`](modulos/) y [`planes.md`](planes.md) del tema en que vas a trabajar.
 
 ## Quién actualiza qué (para que no se pudra)
 | Documento | Se actualiza cuando… |
 |---|---|
-| `traspaso.md` §6 y «En curso» | cierras cada ronda (regla de CLAUDE.md) |
+| `memoria.md` | cierras cada ronda (regla de CLAUDE.md) |
+| `en-curso.md` | cada push, y se vacía al cerrar la ronda |
 | `modulos/<clave>.md` y `modulos/README.md` | terminas o avanzas un módulo |
 | `decisiones.md` | tomas una decisión que no debe reabrirse (se añade un ADR nuevo; nunca se borra uno viejo) |
 | `arquitectura.md` | cambia una capa, una carpeta o una regla |

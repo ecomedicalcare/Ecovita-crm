@@ -7,7 +7,7 @@
 | Capa | Tecnología | Carpeta |
 |---|---|---|
 | Lenguaje | TypeScript en todo (Node ≥ 20.9), monorepo con npm workspaces | raíz |
-| Web | React 19 + Vite 6 + React Router 7 (SPA). CSS propio del **kit**; sin Tailwind ni librerías de componentes | `apps/web` |
+| Web | React 19 + Vite 6 + React Router 7 (SPA). **Kit CSS propio** (piezas y tokens `--ck-*`) + **Tailwind 4** para utilidades de maquetación; sin librerías de componentes (MUI, shadcn…) | `apps/web` |
 | API | Next.js 15 **solo como API** (route handlers), JWT con `jose`, `zod`, `nodemailer`, `bcryptjs` | `apps/api` |
 | Base de datos | PostgreSQL con esquemas por área, consultas con `sel`/`uno`/`ej`/`tx` | `sql/pg/NNN-*.sql` |
 | Compartido | Tipos, catálogos y esquemas Zod que usan web y API | `packages/shared` |
@@ -61,7 +61,7 @@ tools/                                   verificaciones, extractores del PHP, QA
 6. **Esquema**: un esquema por área; `id bigint identity`, `legacy_id`, `timestamptz`, borrado lógico con `deleted_at`
    (las listas lo excluyen), auditoría única en `sistema.auditoria`. Detalle: [`postgres/plan.md`](postgres/plan.md).
 7. **PgBouncer**: nada de sentencias preparadas con nombre ni estado de sesión; el esquema siempre escrito en la consulta.
-8. **Todo estilo sale del kit.** Si falta una pieza, se agrega al kit primero y luego se usa. El acento va con
+8. **Todo estilo sale del kit.** Tailwind solo para maquetación (flex, grid, espacios) y con colores enlazados a `--ck-*`; nunca un color fijo ni una pieza visual nueva suelta. Si falta una pieza, se agrega al kit primero y luego se usa. El acento va con
    `var(--ck-acc)` o `usePaleta()`, nunca con un color fijo.
 9. **Máximo 300 líneas por archivo** (TS, TSX, CSS); se divide por responsabilidad: una pantalla grande → carpeta de
    componentes, estado → hook, módulo con secciones → una subcarpeta por sección.

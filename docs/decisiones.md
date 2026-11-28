@@ -1,7 +1,7 @@
 # Decisiones de arquitectura (ADR)
 
 Decisiones **permanentes**: no se reabren sin motivo nuevo. Para cambiar una, se agrega un ADR nuevo que diga que
-reemplaza al anterior; el viejo no se borra. El estado actual del proyecto va en [`traspaso.md`](traspaso.md) §6, no aquí.
+reemplaza al anterior; el viejo no se borra. El estado actual del proyecto va en [`memoria.md`](memoria.md), no aquí.
 
 Formato: **Decisión · Razón · Consecuencia · Fuente.** Las fechas y autores salen de los documentos de origen.
 
@@ -29,11 +29,11 @@ Formato: **Decisión · Razón · Consecuencia · Fuente.** Las fechas y autores
 - **Consecuencia:** la guía genérica de vibe coding propone Next.js de punta a punta; aquí **no** se aplica.
 - **Fuente:** [`traspaso.md`](traspaso.md) §2, [`despliegue-smarterasp.md`](despliegue-smarterasp.md).
 
-### ADR-005 · Kit CSS propio, sin Tailwind ni librerías de componentes
-- **Decisión:** toda la interfaz sale de `apps/web/src/kit/`; cada pieza se ve igual en todos los módulos y solo cambia el
+### ADR-005 · Kit CSS propio como base visual; Tailwind solo para maquetación
+- **Decisión:** toda pieza visual sale de `apps/web/src/kit/` (~1 700 líneas de CSS en 20+ archivos); cada pieza se ve igual en todos los módulos y solo cambia el
   acento. Pestañas `PestanasGoo`, botones `ck-btn`, tablas `.ck-lista`.
 - **Razón:** conservar la línea gráfica del CRM y que **Personalizar** (paleta, vidrio, densidad, claro/oscuro) funcione en todo.
-- **Consecuencia:** el `README.md` antiguo mencionaba Tailwind; ya no aplica.
+- **Consecuencia:** Tailwind 4 sigue instalado y se usa para utilidades de maquetación, con sus colores enlazados a las variables `--ck-*` (`index.css`); el CSS del kit va en su propia capa. No se usan librerías de componentes. *(Corrección: una versión anterior de este documento decía «sin Tailwind»; era inexacta.)*
 - **Fuente:** [`flujo-migracion.md`](flujo-migracion.md) §1b–1h (Carlos).
 
 ### ADR-006 · Base de datos: PostgreSQL ordenada, «camino A»
@@ -87,6 +87,14 @@ Formato: **Decisión · Razón · Consecuencia · Fuente.** Las fechas y autores
 ### ADR-016 · Eco IA y Communication Hub, al final
 - **Decisión:** se construyen después de terminar la migración.
 - **Fuente:** [`planes.md`](planes.md).
+
+### ADR-017 · Pruebas automáticas: Vitest y Playwright en el CI
+- **Decisión (aprobada por Carlos en la sesión del 28-nov-2026):** añadir **Vitest** para `packages/shared` y los cálculos
+  de los servicios (ITBIS, totales, NCF, nómina, permisos) y **Playwright** (`--trace off`) para los flujos críticos de
+  [`plan-pruebas.md`](plan-pruebas.md) §4, contra una base de datos **ficticia** en el CI.
+- **Razón:** hoy el CI solo verifica de forma estática; los errores de cálculo o de flujo se descubren a mano.
+- **Consecuencia:** nueva ronda `pruebas-1` (Vitest) y `pruebas-2` (Playwright); el check «revisar» las incluirá cuando estén estables.
+- **Estado:** aprobada, **sin implementar**.
 
 ---
 ## Plantilla para un ADR nuevo

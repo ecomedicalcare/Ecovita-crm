@@ -14,7 +14,7 @@ plantillas para pedirle cosas a la IA sin que se desvíe.
 6 REVISAR     agentes auditor-* que apliquen + Impeccable (critique · audit · polish)
 7 CORREGIR    solo lo aprobado por Carlos
 8 COMMIT/PR   rama de trabajo, commit en español, PR hacia main con auto-merge
-9 DOCUMENTAR  ficha del módulo, modulos/README.md, «Dónde quedamos» de traspaso.md, decisiones.md si hubo ADR
+9 DOCUMENTAR  ficha del módulo, modulos/README.md, `memoria.md`, vaciar `en-curso.md`, decisiones.md si hubo ADR
 ```
 Luego: chat nuevo para la siguiente ronda ([`traspaso.md`](traspaso.md) §4.3).
 

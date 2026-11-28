@@ -3,9 +3,9 @@
 ## Arranque y proceso
 - **Sesión nueva u otra cuenta: lee primero `docs/traspaso.md`.** Ahí está qué es el proyecto, con qué está hecho, dónde
   quedamos y cómo configurar Claude Code. Al empezar cada chat haz su **arranque (§4)**: los 3 repos, las skills, los
-  agentes de IA y los conectores. Coordina con la otra cuenta en «En curso».
-- Al cerrar cada ronda, actualiza «Dónde quedamos» del traspaso. Mientras trabajas, haz commit y push seguido y mantén
-  «En curso»: el límite de uso puede cortar la sesión, y solo sobrevive lo que está en GitHub.
+  agentes de IA y los conectores. Coordina con la otra cuenta en `docs/en-curso.md`.
+- Al cerrar cada ronda, actualiza «Dónde quedamos» en `docs/memoria.md`. Mientras trabajas, haz commit y push seguido y mantén
+  `docs/en-curso.md`: el límite de uso puede cortar la sesión, y solo sobrevive lo que está en GitHub.
 - **Ahorro de tokens (Carlos, 28-nov-2026): sigue `docs/traspaso.md` §4.3.** Un chat nuevo por ronda, PR con fusión
   automática, pocas capturas y decisiones agrupadas.
 - **Planes por tema:** `docs/planes.md`. Cada línea es una regla vigente; lee el plan del tema antes de trabajar en él.
