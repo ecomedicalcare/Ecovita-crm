@@ -26,29 +26,29 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | agenda | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 83% |
 | certificacion | — | ✓ | — | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
-| certificados | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | 85% |
+| certificados | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
 | compras | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | configuracion | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | — | 75% |
 | contabilidad | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | contactos | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | docmed | ⚠ | ✓ | — | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | 73% |
 | empresas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 82% |
-| evaluaciones | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | 77% |
+| evaluaciones | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
 | gastoexpress | — | ✓ | — | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
-| historia | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | 77% |
+| historia | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
 | inicio | ✓ | ✓ | — | — | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
-| inventario | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | 92% |
+| inventario | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | items | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
-| medicolegal | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✗ | 69% |
-| medicos | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | 75% |
-| notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✗ | 67% |
-| pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | 77% |
-| pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | 92% |
+| medicolegal | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | 77% |
+| medicos | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
+| notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
+| pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
+| pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 90% |
 | plantillas | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 90% |
 | pos | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
-| reporte-salud | — | ✓ | ⚠ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | 82% |
-| reportes | ✓ | ✓ | ✓ | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✗ | 89% |
+| reporte-salud | — | ✓ | ⚠ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 91% |
+| reportes | ✓ | ✓ | ✓ | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | seguros | ✓ | ✓ | ✓ | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | tareas | ⚠ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 80% |
 | tesoreria | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
@@ -90,7 +90,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 19 variables del kit · 0 reglas de oscuro
 - — **Gráficas 3D**
 
-### certificados — 85%
+### certificados — 92%
 
 - ✓ **Pestañas**: 3 PestanasGoo
 - ✓ **Botones**: 53 del kit · 24 <button> propios
@@ -104,7 +104,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 16
 - ✓ **Íconos**: 99 Icono · 3 <svg> propios
 - ✓ **Oscuro**: 172 variables del kit · 56 reglas de oscuro
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en certificados/ModalDashboard.tsx
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### compras — 100%
 
@@ -202,7 +202,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 87 variables del kit · 6 reglas de oscuro
 - — **Gráficas 3D**
 
-### evaluaciones — 77%
+### evaluaciones — 85%
 
 - ✓ **Pestañas**: 1 PestanasGoo
 - ✓ **Botones**: 124 del kit · 39 <button> propios
@@ -216,7 +216,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 35
 - ✓ **Íconos**: 169 Icono · 1 <svg> propios
 - ✓ **Oscuro**: 378 variables del kit · 33 reglas de oscuro
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en evaluaciones/Pulso.tsx
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### gastoexpress — 100%
 
@@ -234,7 +234,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 53 variables del kit · 2 reglas de oscuro
 - — **Gráficas 3D**
 
-### historia — 77%
+### historia — 85%
 
 - ⚠ **Pestañas**: también hay pestañas propias: historia/PaginaHistoria.tsx
 - ✓ **Botones**: 80 del kit · 20 <button> propios
@@ -248,7 +248,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 11
 - ✓ **Íconos**: 126 Icono · 0 <svg> propios
 - ✓ **Oscuro**: 196 variables del kit · 13 reglas de oscuro
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en historia/Pulso.tsx
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### inicio — 100%
 
@@ -266,7 +266,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 4 con 2D · 3D
 
-### inventario — 92%
+### inventario — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
 - ✓ **Botones**: 83 del kit · 12 <button> propios
@@ -275,12 +275,12 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 78 usos
 - ✓ **Apilado**: 1 página(s)
 - ✓ **Scroll**: 3 hoja(s) con scroll cuidado
-- ✓ **Colores**: 20 usos del acento · 101 colores fijos en TSX
+- ✓ **Colores**: 19 usos del acento · 101 colores fijos en TSX
 - ✓ **Responsive**: 1 @container · 19 @media
 - ✓ **Estados**: 38
 - ✓ **Íconos**: 68 Icono · 0 <svg> propios
 - ✓ **Oscuro**: 112 variables del kit · 5 reglas de oscuro
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en inventario/Pulso.tsx
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### items — 100%
 
@@ -298,7 +298,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 123 variables del kit · 0 reglas de oscuro
 - — **Gráficas 3D**
 
-### medicolegal — 69%
+### medicolegal — 77%
 
 - ✓ **Pestañas**: 1 PestanasGoo
 - ✓ **Botones**: 51 del kit · 45 <button> propios
@@ -312,9 +312,9 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 29
 - ⚠ **Íconos**: 118 Icono · 11 <svg> propios
 - ✓ **Oscuro**: 308 variables del kit · 61 reglas de oscuro
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en medicolegal/Analisis.tsx
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
-### medicos — 75%
+### medicos — 83%
 
 - ✓ **Pestañas**: 2 PestanasGoo
 - ✓ **Botones**: 42 del kit · 6 <button> propios
@@ -328,9 +328,9 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 22
 - ✓ **Íconos**: 57 Icono · 0 <svg> propios
 - ✓ **Oscuro**: 81 variables del kit · 6 reglas de oscuro
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en medicos/ficha/Hoy.tsx
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
-### notas — 67%
+### notas — 75%
 
 - — **Pestañas**
 - ✓ **Botones**: 49 del kit · 20 <button> propios
@@ -339,14 +339,14 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 40 usos
 - ✓ **Apilado**: 3 página(s)
 - ⚠ **Scroll**: barra nativa posible en notas-2.css
-- ✓ **Colores**: 30 usos del acento · 24 colores fijos en TSX
+- ✓ **Colores**: 31 usos del acento · 24 colores fijos en TSX
 - ✓ **Responsive**: 1 @container · 18 @media
 - ✓ **Estados**: 26
 - ✓ **Íconos**: 77 Icono · 1 <svg> propios
 - ⚠ **Oscuro**: 50 colores fijos y sin reglas de oscuro
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en notas/Analisis.tsx
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
-### pacientes — 77%
+### pacientes — 85%
 
 - ✓ **Pestañas**: 1 PestanasGoo
 - ✓ **Botones**: 67 del kit · 25 <button> propios
@@ -360,9 +360,9 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 13
 - ✓ **Íconos**: 151 Icono · 2 <svg> propios
 - ✓ **Oscuro**: 461 variables del kit · 42 reglas de oscuro
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en pacientes/Analisis.tsx
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
-### pacs — 92%
+### pacs — 100%
 
 - ✓ **Pestañas**: 2 PestanasGoo
 - ✓ **Botones**: 155 del kit · 79 <button> propios
@@ -376,7 +376,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 76
 - ✓ **Íconos**: 241 Icono · 2 <svg> propios
 - ✓ **Oscuro**: 399 variables del kit · 9 reglas de oscuro
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en pacs/lista/Estadisticas.tsx, pacs/lista/Pulso.tsx
+- ✓ **Gráficas 3D**: 2 con 2D · 3D
 
 ### perfil — 90%
 
@@ -426,7 +426,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 98 variables del kit · 1 reglas de oscuro
 - — **Gráficas 3D**
 
-### reporte-salud — 82%
+### reporte-salud — 91%
 
 - — **Pestañas**
 - ✓ **Botones**: 30 del kit · 16 <button> propios
@@ -440,9 +440,9 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 15
 - ✓ **Íconos**: 58 Icono · 0 <svg> propios
 - ✓ **Oscuro**: 75 variables del kit · 0 reglas de oscuro
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en reporte-salud/graficas.ts
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
-### reportes — 89%
+### reportes — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
 - ✓ **Botones**: 30 del kit · 5 <button> propios
@@ -456,7 +456,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 19
 - ✓ **Íconos**: 57 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
-- ✗ **Gráficas 3D**: barras o calor sin vista 3D en reportes/PanelCitas.tsx, reportes/PanelComercial.tsx, reportes/PanelContables.tsx
+- ✓ **Gráficas 3D**: 8 con 2D · 3D
 
 ### seguros — 100%
 

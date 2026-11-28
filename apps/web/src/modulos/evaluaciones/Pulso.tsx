@@ -1,7 +1,8 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useCallback } from 'react';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import type { PulsoEval } from '@ecovita/shared';
 import { Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, corta, nf, usePaleta } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 aplicarTemaChart(Chart as never);
@@ -12,14 +13,11 @@ aplicarTemaChart(Chart as never);
  */
 const AMBAR = '#f59e0b';
 const Grafica = memo(function Grafica({ serie }: { serie: PulsoEval['serie'] }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const g = useRef<Chart | null>(null);
   const pal = usePaleta();
-  useEffect(() => {
-    if (!ref.current) return;
+  // dash-7 (§1i): la misma configuración de antes, dibujada con 2D · 3D y burbuja
+  const cfg = useCallback(() => {
     const tc = chartTxt();
-    g.current?.destroy();
-    g.current = new Chart(ref.current, {
+    return {
       type: 'bar',
       data: { labels: serie.map((x) => corta(x.d)), datasets: [
         { label: 'Finalizadas', data: serie.map((x) => x.f), backgroundColor: pal.acc, borderRadius: 5, maxBarThickness: 16, stack: 's' },
@@ -31,10 +29,9 @@ const Grafica = memo(function Grafica({ serie }: { serie: PulsoEval['serie'] }) 
         scales: { x: { stacked: true, grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8, font: { size: 10 } } },
           y: { stacked: true, beginAtZero: true, ticks: { color: tc, precision: 0, font: { size: 10 } }, grid: { color: 'rgba(100,116,139,.12)' } } },
       },
-    });
-    return () => { g.current?.destroy(); g.current = null; };
+    };
   }, [serie, pal]);
-  return <canvas ref={ref} aria-label="Evaluaciones por día, últimos 30 días" />;
+  return <GraficaBarras cfg={cfg} clave="ev:pulso" etiqueta="Evaluaciones por día, últimos 30 días" />;
 });
 
 const SEG = [['vigente', 'Vigentes', '#059669', ''], ['por_vencer', 'Por vencer', '#d97706', 'por_vencer'], ['vencida', 'Vencidas', '#dc2626', 'vencida'], ['sin', 'Sin vigencia', '#94a3b8', '']] as const;

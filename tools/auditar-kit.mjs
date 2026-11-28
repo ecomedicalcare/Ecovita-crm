@@ -93,8 +93,9 @@ const CRITERIOS = [
   }],
   // Regla de Carlos (28-nov-2026, §1i): barras y mapas de calor con 2D · 3D y burbuja de estado (kit/graficas).
   ['Gráficas 3D', 'Barras y mapas de calor con BarrasEstado / MapaCalor (2D · 3D y burbuja)', ({ tsx }) => {
-    const kit = cuenta(tsx, /<(?:BarrasEstado|MapaCalor)\b/g);
-    const propias = donde(tsx, /type:\s*'bar'|indexAxis:\s*'y'|className="[^"]*(?:calor|heat)[^"]*"/i);
+    const kit = cuenta(tsx, /<(?:BarrasEstado|BarrasSeries|GraficaBarras|MapaCalor)\b/g);
+    // Una configuración de barras que se le pasa a GraficaBarras ya cumple (dash-7: el adaptador la dibuja en 2D · 3D)
+    const propias = donde(tsx.filter((x) => !/<(?:GraficaBarras|BarrasSeries)\b/.test(x.t) && !(kit > 0 && x.f.endsWith('.ts'))), /type:\s*'bar'|indexAxis:\s*'y'|className="[^"]*(?:calor|heat)[^"]*"/i, 9);
     if (!kit && !propias.length) return ['na', ''];
     return propias.length ? ['falla', `barras o calor sin vista 3D en ${propias.join(', ')}`] : ['ok', `${kit} con 2D · 3D`];
   }],

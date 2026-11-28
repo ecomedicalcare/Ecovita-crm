@@ -1,7 +1,8 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState, useCallback } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Filler, Legend, LineController, LineElement, LinearScale, PointElement, Tooltip, type ChartConfiguration } from 'chart.js';
 import { EVOLUCIONES, type PeriodoNotas, type StatsNotas } from '@ecovita/shared';
 import { Alternar, Icono, REDUCIDO, aplicarTemaChart, chartTxt, nf, usePaleta } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 
 Chart.register(LineController, LineElement, PointElement, Filler, BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
 aplicarTemaChart(Chart as never);
@@ -14,7 +15,13 @@ aplicarTemaChart(Chart as never);
 const VERDE = EVOLUCIONES.mejora.color, AMBAR = EVOLUCIONES.estable.color, ROJO = EVOLUCIONES.empeora.color;
 type Cfg = (tc: string, acc: string) => ChartConfiguration;
 
+/** dash-7 (§1i): las barras van con 2D · 3D y burbuja; líneas y donas siguen en Chart.js. */
 const Lienzo = memo(function Lienzo({ cfg, etiqueta }: { cfg: Cfg; etiqueta: string }) {
+  const pal = usePaleta(), fija = useCallback(() => cfg(chartTxt(), pal.acc), [cfg, pal]);
+  if (fija().type === 'bar') return <GraficaBarras cfg={fija} clave={`ne:${etiqueta}`} etiqueta={etiqueta} />;
+  return <LienzoCanvas cfg={cfg} etiqueta={etiqueta} />;
+});
+const LienzoCanvas = memo(function LienzoCanvas({ cfg, etiqueta }: { cfg: Cfg; etiqueta: string }) {
   const ref = useRef<HTMLCanvasElement>(null), pal = usePaleta();
   const [tema, setTema] = useState(document.documentElement.getAttribute('data-theme'));
   useEffect(() => { const o = new MutationObserver(() => setTema(document.documentElement.getAttribute('data-theme'))); o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); return () => o.disconnect(); }, []);

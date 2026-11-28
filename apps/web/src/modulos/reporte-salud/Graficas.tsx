@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, Tooltip } from 'chart.js';
 import type { DatosRs } from '@ecovita/shared';
 import { Icono, REDUCIDO, aplicarTemaChart, chartTxt } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 import { graficasRs, type GraficaRs } from './graficas';
 import { contador } from './cuenta';
 
@@ -9,7 +10,13 @@ Chart.register(BarController, BarElement, DoughnutController, ArcElement, Catego
 aplicarTemaChart(Chart as never);
 
 /** «Análisis gráfico»: las 8 tarjetas con su gráfica y «Ver datos» (tabla accesible, M12). Se redibujan al cambiar el tema. */
+/** dash-7 (§1i): las barras van con 2D · 3D y burbuja; las demás siguen en Chart.js. */
 function Lienzo({ g }: { g: GraficaRs }) {
+  const fija = useCallback(() => g.cfg(chartTxt(), 'rgba(100,116,139,.12)', false), [g]);
+  if (fija()?.type === 'bar') return <GraficaBarras cfg={fija} clave={`rs:${g.id}`} etiqueta={g.titulo} />;
+  return <LienzoCanvas g={g} />;
+}
+function LienzoCanvas({ g }: { g: GraficaRs }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [tema, setTema] = useState(document.documentElement.getAttribute('data-theme'));
   useEffect(() => { const o = new MutationObserver(() => setTema(document.documentElement.getAttribute('data-theme'))); o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); return () => o.disconnect(); }, []);

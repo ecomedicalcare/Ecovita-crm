@@ -1,35 +1,20 @@
-import { memo, useEffect, useRef } from 'react';
-import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
+import { memo, useCallback } from 'react';
 import type { ResumenInv, VistaInv } from '@ecovita/shared';
 import { Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, corta, nf, usePaleta } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 import { rd, rdCorto } from './util';
 
-Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
-aplicarTemaChart(Chart as never);
 
 /**
  * Pulso del inventario (inventario.php · ivSecPulso): valor de lo que hay, entradas contra salidas en valor (30 días),
  * salud del stock por estado y consumo por área. Cada cifra lleva a su vista.
  */
+/** Entradas contra salidas en valor (30 días), con 2D · 3D y burbuja (dash-7 · §1i). */
 const Grafica = memo(function Grafica({ serie }: { serie: ResumenInv['serie'] }) {
-  const ref = useRef<HTMLCanvasElement>(null), g = useRef<Chart | null>(null), pal = usePaleta();
-  useEffect(() => {
-    if (!ref.current) return;
-    const tc = chartTxt();
-    g.current?.destroy();
-    g.current = new Chart(ref.current, {
-      type: 'bar',
-      data: { labels: serie.map((x) => corta(x.d)), datasets: [
-        { label: 'Entradas', data: serie.map((x) => x.e), backgroundColor: '#059669', borderRadius: 4, maxBarThickness: 12 },
-        { label: 'Salidas', data: serie.map((x) => x.s), backgroundColor: '#ea580c', borderRadius: 4, maxBarThickness: 12 }] },
-      options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 },
-        plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, callbacks: { label: (it) => `${it.dataset.label}: ${rd(Number(it.raw))}` } } },
-        scales: { x: { grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8, font: { size: 10 } } },
-          y: { beginAtZero: true, ticks: { color: tc, font: { size: 10 }, callback: (v) => rdCorto(Number(v)).replace('RD$ ', '') }, grid: { color: 'rgba(100,116,139,.12)' } } } },
-    });
-    return () => { g.current?.destroy(); g.current = null; };
-  }, [serie, pal]);
-  return <canvas ref={ref} aria-label="Valor de entradas y salidas por día, últimos 30 días" />;
+  const cfg = useCallback(() => ({ type: 'bar', data: { labels: serie.map((x) => corta(x.d)), datasets: [
+    { label: 'Entradas', data: serie.map((x) => x.e), backgroundColor: '#059669' },
+    { label: 'Salidas', data: serie.map((x) => x.s), backgroundColor: '#ea580c' }] } }), [serie]);
+  return <GraficaBarras cfg={cfg} clave="inv:pulso" etiqueta="Valor de entradas y salidas por día, últimos 30 días" formato={rd} etiquetaPico="Día pico" />;
 });
 
 const SALUD = [['agotados', 'Agotados', '#dc2626', 'agotados'], ['criticos', 'Bajo mínimo', '#ea580c', 'reponer'], ['bajos', 'Por reponer', '#d97706', 'reponer'],

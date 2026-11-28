@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { ESTADOS_PACS, ESTADO_PACS, MODALIDAD_PACS, type EstadisticasPacs } from '@ecovita/shared';
 import { Boton, Icono, Modal, REDUCIDO, chartTxt, nf, usePaleta } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 
@@ -18,17 +19,16 @@ function Barras({ items }: { items: [string, number, string][] }) {
 }
 
 function Tendencia({ t }: { t: EstadisticasPacs['tendencia'] }) {
-  const ref = useRef<HTMLCanvasElement>(null), pal = usePaleta();
-  useEffect(() => {
-    if (!ref.current) return;
+  const pal = usePaleta();
+  // dash-7 (§1i): la misma configuración de antes, dibujada con 2D · 3D y burbuja
+  const cfg = useCallback(() => {
     const tc = chartTxt();
-    const g = new Chart(ref.current, { type: 'bar', data: { labels: t.map((x) => `${MES[Number(x.mes.slice(5)) - 1]} ${x.mes.slice(2, 4)}`),
+    return { type: 'bar', data: { labels: t.map((x) => `${MES[Number(x.mes.slice(5)) - 1]} ${x.mes.slice(2, 4)}`),
       datasets: [{ data: t.map((x) => x.n), backgroundColor: pal.acc, borderRadius: 6, maxBarThickness: 34 }] },
     options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 600 }, plugins: { legend: { display: false } },
-      scales: { x: { grid: { display: false }, ticks: { color: tc } }, y: { beginAtZero: true, ticks: { precision: 0, color: tc }, grid: { color: 'rgba(100,116,139,.12)' } } } } });
-    return () => g.destroy();
+      scales: { x: { grid: { display: false }, ticks: { color: tc } }, y: { beginAtZero: true, ticks: { precision: 0, color: tc }, grid: { color: 'rgba(100,116,139,.12)' } } } } };
   }, [t, pal]);
-  return <div className="px-stat__chart"><canvas ref={ref} aria-label="Estudios por mes, últimos 6 meses" /></div>;
+  return <div className="px-stat__chart"><GraficaBarras cfg={cfg} clave="px:tendencia" etiqueta="Estudios por mes, últimos 6 meses" /></div>;
 }
 
 export function Estadisticas({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {

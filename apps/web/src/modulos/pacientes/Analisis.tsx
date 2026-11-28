@@ -1,7 +1,8 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useCallback } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip, type ChartConfiguration } from 'chart.js';
 import type { StatsPacientes } from '@ecovita/shared';
 import { Alternar, Icono, Vacio, aplicarTemaChart, usePaleta } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
 
 /**
  * Análisis (pacientes.php › 2): altas por periodo con el total acumulado (12 semanas, 6 o 12 meses), pirámide de edad y
@@ -13,7 +14,13 @@ aplicarTemaChart(Chart as never);
 const C = { azul: '#3b82f6', rosa: '#ec4899', gris: '#94a3b8', ambar: '#d97706', morado: '#7c3aed', verde: '#059669' };
 const suma = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
+/** dash-7 (§1i): las barras van con 2D · 3D y burbuja; las demás siguen en Chart.js. */
 function Grafica({ cfg, vacia, etiqueta }: { cfg: ChartConfiguration; vacia: boolean; etiqueta: string }) {
+  const fija = useCallback(() => cfg, [cfg]);
+  if (!vacia && cfg.type === 'bar') return <GraficaBarras cfg={fija} clave={`pa:${etiqueta}`} etiqueta={etiqueta} />;
+  return <GraficaCanvas cfg={cfg} vacia={vacia} etiqueta={etiqueta} />;
+}
+function GraficaCanvas({ cfg, vacia, etiqueta }: { cfg: ChartConfiguration; vacia: boolean; etiqueta: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const g = useRef<Chart | null>(null);
   useEffect(() => {
