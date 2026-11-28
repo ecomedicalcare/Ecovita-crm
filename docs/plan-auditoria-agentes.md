@@ -57,6 +57,7 @@
 | auditor-collage | Collages de PACS: celdas iguales, proporción, calidad real (ppp), márgenes; pantalla = lámina = PDF (puede editar lo aprobado) | opt-3 | imágenes de prueba, pica |
 | auditor-firmas | Pads de firma: nitidez, táctil, validación, guardado, impreso, evidencia, privacidad (puede editar lo aprobado) | opt-4 | `signature_pad`, Ley 126-02 |
 | auditor-escaneo | Cédula y pasaporte, comprobantes, código de barras, subida de PACS: perspectiva, luz, OCR, peso, privacidad (puede editar lo aprobado) | opt-5 | fotos ficticias, Scanic o jscanify |
+| asesor-legal | Marco legal dominicano con fuentes, mapa de datos del CRM y borradores de las políticas (escribe solo en `docs/legal/`; no es asesoría legal) | `docs/plan-soporte-legal.md` sl-0, sl-2 | WebSearch, leyes oficiales, `privacidad.php` |
 | auditor-estados | Skeleton, carga infinita, error, vacío, sin conexión, FOUC, avisos, foco | Etapa 3d | Playwright con la red simulada · `browser-qa`, `ask-sonner`, `auditoria-carga.md` |
 | auditor-accesibilidad | WCAG 2.2 AA: teclado, foco, lectores, contraste, objetivos táctiles, movimiento reducido | Etapa 3 | `ecovita` (`accessibility`, `frontend-a11y`) |
 | auditor-textos | Ortografía, glosario, verbos, errores, formato es-DO, inglés a la vista | Etapa 3e | `ux-copy` (`ecovita-frontend`) |

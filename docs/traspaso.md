@@ -95,6 +95,8 @@ mismo criterio.
    | `auditor-firmas` | Pads de firma: nitidez, táctil, impreso, evidencia, privacidad |
    | `auditor-escaneo` | Cédula, comprobantes, código de barras, subida de PACS: perspectiva, luz, OCR |
 
+   | `asesor-legal` | Leyes dominicanas con fuente, mapa de datos y borradores de las políticas (`docs/plan-soporte-legal.md`) |
+
    Los 4 últimos (28-nov) también pueden **editar**, pero solo lo que Carlos apruebe: primero auditan solo leyendo y
    dejan su informe en `docs/auditoria/`. No se ponen a auditar hasta que Carlos lo diga.
 
@@ -454,6 +456,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - rep-3 fusionada (#214).
   - **Plan de editores, impresos, collages, firmas y escaneo** (`docs/plan-editores-impresos.md`) y 4 agentes nuevos en
     `.claude/agents/`. Esperando las decisiones de Carlos (§5); no se audita hasta que él lo diga.
+  - **Plan de Soporte y Legal** (`docs/plan-soporte-legal.md`) y agente `asesor-legal`. Esperando las decisiones de Carlos (§5).
   - **Sigue:** rep-4 (producción médica y caja), si Carlos no dice otra cosa.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
   Nómina): `docs/plan-reportes.md`.
