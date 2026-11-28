@@ -49,6 +49,24 @@ mismo criterio.
 > `ecomedicalcare/Ecovita-crm`, `ecomedicalcare/carcopilator` y `ecomedicalcare/ecovita-skills`, carga las skills y los
 > agentes de IA, revisa los PR abiertos y las ramas `claude/*` de la otra cuenta, y continúa con: **[módulo o tarea]**.
 
+### 4.3 Ahorro de tokens (Carlos, 28-nov-2026)
+El costo grande es **releer el chat entero en cada mensaje**: un chat largo (como el del 27–28-nov, con unos 756 millones de
+tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
+1. **Un chat nuevo por ronda.** Se empieza con el mensaje de §4.1. Al cerrar la ronda se actualiza este traspaso y se
+   pasa a otro chat.
+2. **PR con fusión automática.** Al abrir un PR, se activa «fusionar al pasar las pruebas» (`enable_pr_auto_merge`,
+   squash) y **no** se queda vigilando el CI turno por turno. Solo se vuelve si el CI falla. Requiere que el repo tenga
+   activado «Allow auto-merge» (GitHub › Settings › General); hasta entonces se vigila como antes.
+3. **Modelo según la tarea.** Documentación, traspasos, PR chicos y vigilar el CI: Sonnet. Módulos, cálculos, seguridad y
+   decisiones de arquitectura: Opus.
+4. **Pocas capturas.** La revisión responsive se hace con el script (`tools/qa-responsive.cjs` o uno en el scratchpad) y
+   se mira solo 1 o 2 capturas: escritorio y celular. Las demás se guardan sin abrirlas.
+5. **Decisiones agrupadas.** Se le pregunta a Carlos todo junto, una sola vez por ronda.
+6. **Agentes solo para leer mucho** (auditorías, investigación, buscar en todo el repo): lo que leen no entra en el
+   chat. Para construir no ahorran, porque arrancan de cero.
+7. **Lecturas cortas.** Se usa `grep`, `sed -n` o `head` en vez de leer archivos enteros, y no se relee lo que ya se
+   leyó. `CLAUDE.md` es corto; los planes están en `docs/planes.md` y se abren solo cuando la ronda toca ese tema.
+
 ### 4.2 Lo que hace la IA al empezar (checklist)
 1. **Repos:** los 3 tienen que estar en la sesión. Si falta alguno, la IA lo conecta sola con `add_repo` y lo clona en
    `/home/user/<repo>`:
