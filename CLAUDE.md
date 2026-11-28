@@ -50,6 +50,11 @@
   una sola secuencia NCF para toda la empresa; el e-CF con la representación impresa de la DGII).
 - **Reportes (reestructurado):** `docs/plan-reportes.md` (rep-1 … rep-7: una pantalla con grupos; migra los reportes clínicos
   del PHP y suma comerciales y conciliación de inventario; los contables se abren desde ahí, sin duplicarlos).
+- **Dashboard según el usuario (Carlos, 28-nov-2026):** `docs/plan-dashboard.md` (dash-0 … dash-8: perfiles por rol, cada
+  tarjeta con su permiso, sección «Panel principal» en Gestionar usuario; va antes de flu-3 y fin-10).
+- **Gráficas 2D con su vista 3D (Carlos, 28-nov-2026):** toda gráfica de barras o mapa de calor del CRM lleva `Alternar`
+  **2D · 3D** y la **burbuja de estado** (fijada en el pico; al tocar, pasar o con teclado en las demás). Líneas y donas
+  siguen en 2D. Piezas del kit `kit/graficas/` y `docs/flujo-migracion.md` §1i.
 - **Empresas / salud ocupacional:** el plan es `docs/plan-empresas.md` (propuesta; se construye solo lo que Carlos apruebe).
 - **taste-skill** (`.claude/skills/design-taste-frontend`, v2.5.1): en el CRM solo se usa su criterio de movimiento,
   microinteracciones y anti-«hecho por IA»; sus reglas de sitios de empresa son solo para páginas públicas. Manda el kit.
