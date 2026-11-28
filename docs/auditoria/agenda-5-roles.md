@@ -28,3 +28,12 @@ bitácora, salvo `serie_previa`, que solo lee (vista previa de citas repetidas).
 | R1 | «Pantalla TV» aparece a quien no puede ni compartirla ni llamar turnos | Ocultarla sin «Cambiar estado» ni «Configurar el sistema» |
 | R2 | El ticket de turno no queda en la bitácora (el recibo sí) | Registrar la impresión del ticket |
 | R3 | «Corregir el cobro» se decide por el rol (admin/superadmin) y no por un permiso | Dejarlo así (paridad con el PHP) o crear un permiso de Ecognia |
+
+## Arreglos aplicados (28-nov-2026, aprobados por Carlos)
+
+- **R1:** «Pantalla TV» solo se muestra a quien puede «Cambiar estado» o «Configurar el sistema».
+- **R2:** imprimir el ticket de turno queda en la bitácora (`imprimir_ticket`, con el turno y la cita), igual que el recibo.
+- **R3:** permiso propio de Ecognia `puede_corregir_cobros` («Corregir cobros»). Mientras el catálogo del PHP no tenga su
+  columna, lo tiene quien puede «Anular facturas»; el rol admin lo conserva como antes y el superadmin siempre.
+- De paso: el aviso «… está en la sala de espera» decía «null» cuando la cita no tenía el nombre completo; ahora usa el
+  nombre y apellido del paciente.

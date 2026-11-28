@@ -60,7 +60,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     cobertura: () => coberturaSugerida(Number(s.get('ars')) || 0, recs(s.get('items'))), // fin-9b: tarifario de la ARS para llenar la cita
     metodos_pago: () => metodosPago(),
     recibo: () => recibo(q, Number(s.get('id')) || 0, peticionDe(req)),
-    ticket: () => ticket(q, Number(s.get('id')) || 0),
+    ticket: () => ticket(q, Number(s.get('id')) || 0, peticionDe(req)),
     cierre: () => cierre(q, s),
     produccion: () => produccion(q, s),
     por_revisar: () => porRevisar(q),
