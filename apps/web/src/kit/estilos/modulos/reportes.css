@@ -110,3 +110,44 @@
   .rp-filas .ck-fila:not(.is-cab) > .ck-fila__t:first-child > .ck-fila__lbl { display: none; }
   .rp-filas .ck-fila:not(.is-cab) > .ck-fila__acts:has(.rp-vacio-acc) { display: none; }
 }
+/* rep-3 · Inventario: corte, conciliación, avisos, almacenes y los demás reportes */
+.rp-corte { display: inline-flex; align-items: center; gap: .55rem; flex-wrap: wrap; } .rp-corte .ck-input { width: auto; min-width: 0; max-width: 100%; }
+.rp-conc { display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; min-width: 0; border: 1px solid var(--ck-line); }
+.rp-conc > .crm-ico { flex: none; width: 1.5rem; height: 1.5rem; color: var(--ck-muted); }
+.rp-conc > span { display: flex; flex-direction: column; min-width: 0; } .rp-conc small { font-size: .72rem; font-weight: 700; color: var(--ck-muted); text-transform: uppercase; letter-spacing: .05em; }
+.rp-conc b { font-size: clamp(1.05rem, 2.4vw, 1.35rem); font-variant-numeric: tabular-nums; white-space: nowrap; } .rp-conc em { font-style: normal; font-size: .74rem; color: var(--ck-muted); }
+.rp-conc.is-ok { border-color: color-mix(in srgb, #059669 40%, var(--ck-line)); } .rp-conc.is-ok > .crm-ico, .rp-conc.is-ok b { color: #059669; }
+.rp-conc.is-mal { border-color: color-mix(in srgb, #d97706 45%, var(--ck-line)); } .rp-conc.is-mal > .crm-ico, .rp-conc.is-mal b { color: #d97706; }
+.rp-avisos { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.rp-avisos li { display: flex; align-items: flex-start; gap: .5rem; padding: .55rem .8rem; border-radius: .8rem; background: var(--ck-soft); font-size: .8rem; color: var(--ck-text); }
+.rp-avisos li.is-warn .crm-ico { color: #d97706; } .rp-avisos .crm-ico { flex: none; margin-top: .1rem; color: var(--ck-acc); }
+.rp-alms { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.rp-alms li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .6rem .8rem; border-radius: .8rem; background: var(--ck-soft); min-width: 0; }
+.rp-alms span { display: flex; flex-direction: column; min-width: 0; font-weight: 600; font-size: .84rem; overflow-wrap: anywhere; } .rp-alms small { font-size: .72rem; font-weight: 400; color: var(--ck-muted); }
+.rp-alms b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-otros { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.rp-otro { display: flex; align-items: center; gap: .7rem; padding: .7rem .8rem; border-radius: .9rem; background: var(--ck-soft); color: var(--ck-text); text-decoration: none; min-width: 0;
+  border: 1px solid transparent; transition: border-color .2s, background .2s, transform .2s; }
+.rp-otro > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; } .rp-otro b { font-size: .84rem; } .rp-otro small { font-size: .72rem; color: var(--ck-muted); }
+.rp-otro__ico { flex: none; width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: .65rem; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, var(--ck-card)); }
+.rp-otro:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+@media (hover: hover) { .rp-otro:hover { border-color: color-mix(in srgb, var(--ck-acc) 35%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-soft)); transform: translateY(-1px); } }
+.rp-neg { color: #dc2626; }
+.ck-chips .ck-chip .ck-code { font-size: .7rem; }
+.rp-kpis.rp-kpis--conc { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.rp-ctas { display: grid; gap: .45rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.rp-cta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .65rem; padding: .6rem .75rem; border-radius: .85rem; border: 1px solid var(--ck-line); background: var(--ck-soft);
+  color: var(--ck-text); font: inherit; text-align: left; cursor: pointer; min-width: 0; transition: border-color .2s, background .2s; }
+.rp-cta > .crm-ico { flex: none; color: var(--ck-muted); }
+.rp-cta > span { flex: 1 1 9rem; min-width: 0; display: flex; flex-direction: column; gap: .1rem; } .rp-cta b { font-size: .84rem; overflow-wrap: anywhere; }
+.rp-cta small { align-self: flex-start; font-size: .68rem; } .rp-cta em { margin-left: auto; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-cta.is-on { border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 8%, var(--ck-soft)); } .rp-cta.is-on > .crm-ico { color: var(--ck-acc); }
+.rp-cta:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.rp-filas .ck-fila:not(.is-cab) > .ck-fila__t.rp-num > :last-child { white-space: nowrap; }
+/* rep-4 · Producción y caja */
+.rp-dos { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.rp-kpi-mal .ck-kpic__v { color: #dc2626; }
+.rp-filas .ck-fila__t b small { display: block; font-weight: 400; }
+/* rep-5 · Contables y fiscales */
+.rp-otro.is-off { opacity: .6; cursor: default; } .rp-otro.is-off .ck-tag { flex: none; }
+.rp-alms li.is-ok b, .rp-alms li.is-ok span { color: #059669; } .rp-alms li.is-mal b, .rp-alms li.is-mal span { color: #dc2626; }

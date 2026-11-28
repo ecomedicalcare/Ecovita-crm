@@ -4,6 +4,12 @@
 .cfg-card__head { display: flex; align-items: center; gap: .8rem; padding: 1rem 1.4rem; border-bottom: 1px solid var(--ck-line); }
 .cfg-card__ico { flex: 0 0 auto; width: 2.4rem; height: 2.4rem; border-radius: .65rem; display: grid; place-items: center; color: var(--t); background: color-mix(in srgb, var(--t) 13%, var(--ck-card)); }
 .cfg-card__tit { flex: 1 1 auto; min-width: 0; }
+/* Botón a la derecha del título (Nueva secuencia, Nuevo vendedor…): si no cabe junto al texto, baja a su propia línea y el
+   texto usa todo el ancho (Carlos, 27-nov-2026: la descripción quedaba en una columna de una palabra). */
+.cfg-card__head { flex-wrap: wrap; row-gap: .7rem; }
+.cfg-card__head > .cfg-card__tit { flex: 1 1 17rem; }
+.cfg-card__head > .cfg-card__tit ~ * { flex: 0 0 auto; max-width: 100%; margin-left: auto; }
+@media (max-width: 560px) { .cfg-card__head > .cfg-card__tit ~ .ck-btn { flex: 1 1 100%; justify-content: center; } }
 .cfg-card__tit h3 { margin: 0; font-size: 1rem; }
 .cfg-card__tit p { margin: .15rem 0 0; font-size: .8rem; color: var(--ck-muted); }
 .cfg-card__body { padding: 1.2rem 1.4rem; display: flex; flex-direction: column; gap: 1rem; }

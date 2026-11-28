@@ -53,6 +53,11 @@
 | auditor-ui | Kit, piezas iguales en todo el CRM, colores del acento, Personalizar, cajas dentro de cajas | Etapa 3 | `auditar-kit`, Impeccable (`ecovita-diseno`), `ecovita-uiux` |
 | auditor-responsive | Matriz de anchos × menú × tema × Personalizar × zoom: texto superpuesto o cortado, scroll, tablas, botones | Etapa 3b y revisión final | `qa-responsive.cjs`, `qa-saltos.cjs`, Impeccable `audit` |
 | auditor-impresos | Todos los documentos y vistas previas: dibujo a la primera, papel, saltos de página, logo, firma y QR, igual al PHP | Etapa 3c, por módulo | `page.pdf`, comparación de imágenes, `healthcare-emr-patterns`, `plan-impresoras.md` |
+| auditor-editor-pdf | Quill → PDF: espacios, líneas en blanco, interlineado, listas, sangrías, cuadros; editor = vista previa = PDF (puede editar lo aprobado) | `docs/plan-editores-impresos.md` opt-1/opt-2 | texto de prueba, `pixelmatch`, `htmlPdf.ts` |
+| auditor-collage | Collages de PACS: celdas iguales, proporción, calidad real (ppp), márgenes; pantalla = lámina = PDF (puede editar lo aprobado) | opt-3 | imágenes de prueba, pica |
+| auditor-firmas | Pads de firma: nitidez, táctil, validación, guardado, impreso, evidencia, privacidad (puede editar lo aprobado) | opt-4 | `signature_pad`, Ley 126-02 |
+| auditor-escaneo | Cédula y pasaporte, comprobantes, código de barras, subida de PACS: perspectiva, luz, OCR, peso, privacidad (puede editar lo aprobado) | opt-5 | fotos ficticias, Scanic o jscanify |
+| asesor-legal | Marco legal dominicano con fuentes, mapa de datos del CRM y borradores de las políticas (escribe solo en `docs/legal/`; no es asesoría legal) | `docs/plan-soporte-legal.md` sl-0, sl-2 | WebSearch, leyes oficiales, `privacidad.php` |
 | auditor-estados | Skeleton, carga infinita, error, vacío, sin conexión, FOUC, avisos, foco | Etapa 3d | Playwright con la red simulada · `browser-qa`, `ask-sonner`, `auditoria-carga.md` |
 | auditor-accesibilidad | WCAG 2.2 AA: teclado, foco, lectores, contraste, objetivos táctiles, movimiento reducido | Etapa 3 | `ecovita` (`accessibility`, `frontend-a11y`) |
 | auditor-textos | Ortografía, glosario, verbos, errores, formato es-DO, inglés a la vista | Etapa 3e | `ux-copy` (`ecovita-frontend`) |

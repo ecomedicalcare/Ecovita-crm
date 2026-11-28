@@ -1,8 +1,9 @@
 import qrcode from 'qrcode-generator';
-import { urlTimbreEcf, type PdfVenta } from '@ecovita/shared';
+import { fechaFirmaEcf, urlTimbreEcf, type PdfVenta } from '@ecovita/shared';
 import { urlCrm } from '@/lib/crm';
 import { C, PAPEL, dmy, e, medidas } from '../../docmed/pdf/cuerpo';
 import { COLOR, cuerpoFactura } from './cuerpo';
+import { firmas } from './firmas';
 
 /**
  * Hoja imprimible de la factura (fin-4b) = la misma hoja de la receta: barra con «Imprimir», papel del tamaño
@@ -22,15 +23,26 @@ function pie(p: PdfVenta, k: number) {
   const { pt, mm } = medidas(k), d = p.doc, color = COLOR[d.tipo] ?? COLOR.factura, c = p.centro;
   const sello = p.cfg.sello && c.sello ? urlCrm(c.sello) : null;
   const q = qrcode(0, 'M'); q.addData(urlQr(p)); q.make();
-  const qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace('<svg ', `<svg style="width:${mm(22)};height:${mm(22)};display:inline-block" `);
-  const ecf = p.codigo_seguridad ? `<div style="font-size:${pt(7.5)};color:${C.txt};margin-top:${mm(1)};">Código de seguridad: <b style="font-family:'DejaVu Sans Mono',monospace;">${e(p.codigo_seguridad)}</b></div>
-${p.fecha_firma ? `<div style="font-size:${pt(7.5)};color:${C.txt};">Fecha de firma digital: <b>${e(p.ecf?.fecha_firma || new Date(p.fecha_firma).toLocaleString('es-DO', { hour12: false }))}</b></div>` : ''}` : '';
+  const qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace('<svg ', `<svg style="width:${mm(22)};height:${mm(22)};display:block" `);
   const ahora = new Date().toLocaleString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '');
-  return `<table width="100%" cellspacing="0" cellpadding="0"><tr>
-<td style="vertical-align:bottom;padding-right:${mm(3)};"><div style="font-size:${pt(10)};font-weight:bold;color:${C.azul};">${e(p.cfg.pie)}</div>
-<div style="font-size:${pt(7.5)};color:${C.mut};margin-top:${mm(1)};line-height:1.45;">${d.tipo === 'cotizacion' ? 'Esta cotización no es un comprobante fiscal.' : 'Comprobante fiscal emitido conforme a la normativa de la DGII.'}<br>Escanee el código para verificar su autenticidad.</div>${ecf}</td>
-<td style="width:${sello ? mm(c.sello_mm + 4) : mm(2)};vertical-align:bottom;text-align:center;">${sello ? `<img src="${e(sello)}" style="width:${mm(c.sello_mm)};height:${mm(c.sello_mm)};border-radius:50%;" alt="Sello">` : ''}</td>
-<td style="width:${mm(30)};vertical-align:bottom;text-align:center;">${qr}<div style="font-size:${pt(6.5)};color:${C.mut};">${p.codigo_seguridad ? 'Consulta en la DGII' : 'Escanee para validar'}</div></td></tr></table>
+  const leyenda = `<div style="font-size:${pt(10)};font-weight:bold;color:${C.azul};">${e(p.cfg.pie)}</div>`;
+  const selloTd = `<td style="width:${sello ? mm(c.sello_mm + 4) : mm(2)};vertical-align:bottom;text-align:center;">${sello ? `<img src="${e(sello)}" style="width:${mm(c.sello_mm)};height:${mm(c.sello_mm)};border-radius:50%;" alt="Sello">` : ''}</td>`;
+  // fac-2 · e-CF: representación impresa como el modelo de la DGII: el QR abajo a la izquierda y, justo debajo, el código
+  // de seguridad (6 caracteres del hash de la firma) y la fecha y hora de la firma digital (dd-MM-yyyy HH:mm:ss)
+  const ri = !!p.codigo_seguridad && d.ncf.startsWith('E') && !!p.ecf;
+  const firma = p.ecf?.fecha_firma || (p.fecha_firma ? fechaFirmaEcf(new Date(p.fecha_firma)) : '');
+  const arriba = ri ? `<table width="100%" cellspacing="0" cellpadding="0"><tr>
+<td style="width:${mm(48)};vertical-align:bottom;">${qr}
+<div style="font-size:${pt(7.5)};color:${C.txt};margin-top:${mm(1.2)};white-space:nowrap;">Código de Seguridad: <b style="font-family:'DejaVu Sans Mono',monospace;">${e(p.codigo_seguridad)}</b></div>
+${firma ? `<div style="font-size:${pt(7.5)};color:${C.txt};white-space:nowrap;">Fecha de Firma Digital: <b>${e(firma)}</b></div>` : ''}</td>
+<td style="vertical-align:bottom;padding:0 ${mm(3)};">${leyenda}<div style="font-size:${pt(7.5)};color:${C.mut};margin-top:${mm(1)};line-height:1.45;">Comprobante Fiscal Electrónico (e-CF) emitido conforme a la Ley 32-23 y a la normativa de la DGII.<br>Escanee el código QR para consultar su validez en la DGII.</div></td>
+${selloTd}</tr></table>`
+    : `<table width="100%" cellspacing="0" cellpadding="0"><tr>
+<td style="vertical-align:bottom;padding-right:${mm(3)};">${leyenda}
+<div style="font-size:${pt(7.5)};color:${C.mut};margin-top:${mm(1)};line-height:1.45;">${d.tipo === 'cotizacion' ? 'Esta cotización no es un comprobante fiscal.' : 'Comprobante fiscal emitido conforme a la normativa de la DGII.'}<br>Escanee el código para verificar su autenticidad.</div></td>
+${selloTd}
+<td style="width:${mm(30)};vertical-align:bottom;text-align:center;"><div style="display:inline-block;">${qr}</div><div style="font-size:${pt(6.5)};color:${C.mut};">Escanee para validar</div></td></tr></table>`;
+  return `${arriba}
 <table width="100%" cellspacing="0" cellpadding="0" style="margin-top:${mm(3)};background:#f1f5fb;border-top:1.5px solid ${color};"><tr>
 <td style="padding:${mm(1.8)} ${mm(3)};font-size:${pt(7.5)};color:#334155;line-height:1.5;"><b style="color:${C.azul};">${e(c.nombre)}</b>${c.rnc ? ` · RNC ${e(c.rnc)}` : ''}<br>${e(c.direccion)}</td>
 <td style="padding:${mm(1.8)} ${mm(3)};font-size:${pt(7.5)};color:#334155;line-height:1.5;text-align:right;">${c.telefono ? `Tel. ${e(c.telefono)}` : ''}${c.whatsapp ? ` · WhatsApp ${e(c.whatsapp)}` : ''}<br>${e(c.email)}</td></tr></table>
@@ -54,5 +66,5 @@ export function documentoFactura(p: PdfVenta, publico = false) {
 </style></head><body>
 <div class="bar"><button type="button" class="pri" data-accion="imprimir">Imprimir</button><button type="button" data-accion="imprimir">Guardar como PDF</button>${publico ? '' : '<button type="button" data-accion="cerrar">Cerrar</button>'}</div>
 <div class="hoja">${logo && p.cfg.marca_agua ? `<img class="agua" src="${e(logo)}" alt="" style="width:${Math.round(120 * k)}mm;opacity:${p.cfg.marca_alpha}">` : ''}
-${d.estado === 'anulada' ? '<div class="anulada">ANULADA</div>' : ''}<div class="cuerpo">${cuerpoFactura(p, logo)}</div><div class="pie">${pie(p, k)}</div></div></body></html>`;
+${d.estado === 'anulada' ? '<div class="anulada">ANULADA</div>' : ''}<div class="cuerpo">${cuerpoFactura(p, logo)}${firmas(p)}</div><div class="pie">${pie(p, k)}</div></div></body></html>`;
 }

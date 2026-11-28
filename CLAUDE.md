@@ -46,6 +46,8 @@
   Configuraciones › Finanzas nace con el módulo que la usa.
 - **Nómina, Ponche y Honorarios médicos:** el plan es `docs/plan-nomina.md` (nom, pon y hon; propuesta: se construye solo lo que Carlos apruebe;
   parámetros legales con vigencia, nunca en el código).
+- **Vendedor, sucursal e impresos B01/B02 y e-CF (Carlos, 27-nov-2026):** `docs/plan-facturacion-sucursales.md` (fac-1 … fac-3;
+  una sola secuencia NCF para toda la empresa; el e-CF con la representación impresa de la DGII).
 - **Reportes (reestructurado):** `docs/plan-reportes.md` (rep-1 … rep-7: una pantalla con grupos; migra los reportes clínicos
   del PHP y suma comerciales y conciliación de inventario; los contables se abren desde ahí, sin duplicarlos).
 - **Empresas / salud ocupacional:** el plan es `docs/plan-empresas.md` (propuesta; se construye solo lo que Carlos apruebe).
@@ -99,6 +101,13 @@
 - **Auditoría con agentes de IA (Carlos, 26-nov-2026):** mientras sigue la migración, los agentes `auditor-*` de
   `.claude/agents/` auditan todo el CRM por etapas según `docs/plan-auditoria-agentes.md` (solo leen; lo migrado se le muestra a
   Carlos antes de cambiarlo). Hallazgos en `docs/auditoria/`.
+- **Editores, impresos, collages, firmas y escaneo (Carlos, 28-nov-2026):** plan de optimización en
+  `docs/plan-editores-impresos.md` (opt-1 … opt-6) con 4 agentes especializados (`auditor-editor-pdf`, `auditor-collage`,
+  `auditor-firmas`, `auditor-escaneo`). Primero auditan solo leyendo; editan solo lo que Carlos aprueba. No se ponen a auditar
+  hasta que él lo diga.
+- **Soporte y Legal (Carlos, 28-nov-2026):** `docs/plan-soporte-legal.md` (sl-0 … sl-6: Centro de ayuda optimizado y
+  páginas legales con versiones, aceptación, derechos ARCO y conservación). El agente `asesor-legal` investiga las leyes
+  dominicanas con su fuente y redacta los borradores en `docs/legal/`; nada se publica sin la revisión de un abogado.
 - **Auditoría del flujo lógico (Carlos, 26-nov-2026):** Agenda, POS, Finanzas y el resto deben encajar sin duplicidad
   (cobros dobles, facturas repetidas, asientos de más o de menos); el POS agenda sola la cita con su fecha y hora exactas.
   Se audita por rondas flu-N con el agente `auditor-flujos` según `docs/plan-auditoria-flujos.md`, tras los arreglos de las

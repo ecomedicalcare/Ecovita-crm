@@ -91,6 +91,15 @@ mismo criterio.
    | `auditor-humo` | Consola, red y enlaces en todas las rutas |
    | `auditor-textos` | Textos y glosario |
    | `auditor-latencia` | Cuello de botella: latencia de cada acción por evento de red (D5 de la auditoría final) |
+   | `auditor-editor-pdf` | Quill → PDF: lo escrito sale igual en el PDF (espacios, líneas, listas, cuadros) · `docs/plan-editores-impresos.md` |
+   | `auditor-collage` | Collages de PACS: casillas iguales, calidad real, pantalla = PDF = papel |
+   | `auditor-firmas` | Pads de firma: nitidez, táctil, impreso, evidencia, privacidad |
+   | `auditor-escaneo` | Cédula, comprobantes, código de barras, subida de PACS: perspectiva, luz, OCR |
+
+   | `asesor-legal` | Leyes dominicanas con fuente, mapa de datos y borradores de las políticas (`docs/plan-soporte-legal.md`) |
+
+   Los 4 últimos (28-nov) también pueden **editar**, pero solo lo que Carlos apruebe: primero auditan solo leyendo y
+   dejan su informe en `docs/auditoria/`. No se ponen a auditar hasta que Carlos lo diga.
 
    Los planes que los usan son `docs/plan-auditoria-agentes.md` y `docs/plan-auditoria-flujos.md`. Al cerrar un módulo, la
    IA pasa por lo menos `auditor-codigo`, `auditor-paridad` y `auditor-ui`.
@@ -437,6 +446,21 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     plan, las propuestas R1–R3 de ag-5 o flu-3. Migraciones por la **075**. (y fin-9b … fin-9d cuando Carlos diga).
 
   La otra cuenta está con el plan de Nómina (#195): no toca la Agenda mientras tanto.
+- **Cuenta `claude/relaxed-keller-yc5vcs` · Vendedor, sucursal e impresos (Carlos, 27-nov):**
+  `docs/plan-facturacion-sucursales.md`.
+  - fac-1, fac-2 y fac-3 hechas (migración **076**): sucursales, tipos de vendedor y vendedores en Configuraciones ›
+    Finanzas; vendedor y sucursal en Ventas, POS y el cobro de la Agenda; el impreso e-CF como la DGII; el B01/B02 con
+    firmas y sello «Recibo pagado»; el QR con FechaFirma en `%20`.
+  - Esperando a Carlos: el arreglo de la pieza `Tarjeta` a 375 px.
+  - Configuraciones acomodado en cada resolución (#213, aprobado por Carlos).
+  - **rep-3 hecha** (Reportes › Inventario: conciliación almacén contra contabilidad, sin migración).
+  - rep-3 fusionada (#214).
+  - **Plan de editores, impresos, collages, firmas y escaneo** (`docs/plan-editores-impresos.md`) y 4 agentes nuevos en
+    `.claude/agents/`. Esperando las decisiones de Carlos (§5); no se audita hasta que él lo diga.
+  - **Plan de Soporte y Legal** (`docs/plan-soporte-legal.md`) y agente `asesor-legal`. Esperando las decisiones de Carlos (§5).
+  - **rep-4 hecha** (Reportes › Producción y caja, sin migración).
+  - **rep-5 hecha** (Reportes › Contables y fiscales; arreglado el error 500 del reporte ITBIS de Contabilidad).
+  - **Sigue:** rep-6 (ARS y RR. HH., cuando existan) y rep-7 (envío programado), según diga Carlos.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
   Nómina): `docs/plan-reportes.md`.
   - **Hecho:**

@@ -68,3 +68,37 @@
 .cfg-fact-previa__alt { display: flex; flex-wrap: wrap; gap: .4rem; }
 .cfg-fact-previa__ticket { display: grid; justify-items: center; padding: 1rem .5rem; border-radius: 1rem; background: color-mix(in srgb, var(--ck-text) 5%, transparent); overflow-x: auto; scrollbar-width: thin; }
 .cfg-fact-previa__ticket iframe { border: 0; background: #fff; border-radius: 4px; box-shadow: 0 18px 40px -22px rgba(15, 23, 42, .5); max-width: 100%; }
+/* fac-1: Sucursales y vendedores */
+.cfg-suc-filas .ck-fila, .cfg-ven-filas .ck-fila { --cols: minmax(14rem, 2.2fr) minmax(8rem, 1.1fr) minmax(9rem, 1.2fr) minmax(5rem, .5fr) minmax(6rem, .6fr) 7.5rem; }
+.cfg-suc-filas .ck-fila.is-off, .cfg-ven-filas .ck-fila.is-off { opacity: .62; }
+.cfg-tipos-ven { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.cfg-tipos-ven li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; padding: .55rem .7rem; border-radius: .85rem; background: var(--ck-soft); min-width: 0; }
+.cfg-tipos-ven li:not(.is-on) { opacity: .62; }
+.cfg-tipos-ven li > span { flex: 1 1 8rem; min-width: 0; display: flex; flex-direction: column; }
+.cfg-tipos-ven b { font-size: .82rem; overflow-wrap: anywhere; } .cfg-tipos-ven small { font-size: .7rem; color: var(--ck-muted); }
+.cfg-suc-aj { gap: .6rem; }
+/* Listas de Configuraciones en tarjetas (celular y tablet, Carlos 27-nov-2026): el nombre arriba, los datos en una
+   cuadrícula de recuadros con su etiqueta (2 o 3 por fila según el ancho) y las acciones abajo; nada queda en una columna
+   angosta ni se corta. */
+@container ckfilas (max-width: 56rem) {
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .5rem; padding: .8rem; }
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__main, .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 1 / -1; grid-row: auto; }
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__main { margin-bottom: .1rem; }
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__t { grid-column: auto; padding: .45rem .6rem; border-radius: .7rem; background: var(--ck-soft); align-self: stretch; justify-content: flex-start; }
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__t .ck-fila__lbl { display: block; margin: 0 0 .15rem; }
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__t > .ck-tag, .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__t > .ck-code { align-self: flex-start; max-width: 100%; }
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__t b, .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__t small { white-space: normal; overflow-wrap: anywhere; }
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__acts { justify-content: flex-end; flex-wrap: wrap; }
+  .cfg-ncf-filas .cfg-ncf-barra { max-width: none; }
+}
+/* Celular: cada dato en una línea, la etiqueta a la izquierda y el valor a la derecha (menos alto, mejor alineado) */
+@container ckfilas (max-width: 26rem) {
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__t { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .7rem; align-items: center; }
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__t > * { grid-column: 2; justify-self: end; text-align: right; }
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__t > .ck-fila__lbl { grid-column: 1; grid-row: 1 / span 3; justify-self: start; text-align: left; margin: 0; }
+  .cfg-card .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__t > .cfg-ncf-barra { justify-self: stretch; }
+}
+.cfg-ncf-filas .ck-rec__sub .ck-code, .cfg-ncf-filas .ck-fila__t .ck-code { overflow-wrap: anywhere; white-space: normal; }
+.cfg-ncf-tipos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.cfg-ncf-tipos li > :last-child { flex: none; }
+.cfg-ncf-tipos li b, .cfg-ncf-tipos li small { overflow-wrap: anywhere; }

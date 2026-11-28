@@ -110,6 +110,9 @@ export async function emitirNotaCredito(q: Quien, i: Record<string, unknown>, p:
         :subtotal, :descuento, :impuestos, :total, :motivo, 'manual', :fid, :cod, now(), :u, :u) RETURNING id::int AS id`,
     { numero, ncf: ncf.ncf, tipo: tipoId, sec: ncf.secuenciaId || null, contacto: f.contacto_id, paciente: f.paciente_id, nombre: f.cliente_nombre, rnc: f.cliente_rnc, correo: f.cliente_correo,
       tel: f.cliente_telefono, moneda: f.moneda, tasa: f.tasa_cambio, ...totales, total: monto, motivo, fid, cod: todo && f.acreditado === 0 ? 1 : 3, u: q.uid }, t))!.id;
+    // fac-1: la nota de crédito queda en la sucursal y con el vendedor de su factura (los reportes por vendedor restan bien)
+    await ej(`UPDATE ventas.documentos n SET vendedor_id = f.vendedor_id, vendedor_nombre = f.vendedor_nombre, vendedor_tipo = f.vendedor_tipo, sucursal_id = f.sucursal_id,
+      sucursal_nombre = f.sucursal_nombre FROM ventas.documentos f WHERE f.id = :fid AND n.id = :nid`, { fid, nid }, t);
     for (const [o, l] of lineas.entries())
       await ej(`INSERT INTO ventas.lineas (documento_id, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total,
           linea_origen_id, devolver_inventario, por_monto) VALUES (:d, :o, :item, :desc, :cant, :precio, :dp, :imp, :tasa, :sub, :des, :iva, :tot, :lo, :dev, :pm)`,

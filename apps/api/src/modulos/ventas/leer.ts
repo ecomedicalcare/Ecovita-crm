@@ -71,8 +71,10 @@ export async function leerDoc(id: number): Promise<DocVenta> {
       coalesce(d.motivo_anulacion, '') AS motivo_anulacion, coalesce((SELECT o.numero FROM ventas.documentos o WHERE o.id = d.documento_origen_id), '') AS documento_origen,
       d.acreditado::float AS acreditado, d.documento_origen_id::int AS documento_origen_id, d.codigo_modificacion::int AS codigo_modificacion, d.cita_id::int AS cita_id, d.paciente_atendido_id::int AS paciente_atendido_id,
       coalesce((SELECT btrim(p.nombre || ' ' || coalesce(p.apellido, '')) FROM clinico.pacientes p WHERE p.id = d.paciente_atendido_id), '') AS paciente_atendido,
-      coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = coalesce(d.emitida_por, d.creado_por)), '') AS por, coalesce(d.token, '') AS token
-    FROM ventas.documentos d WHERE d.id = :id AND d.deleted_at IS NULL`, { id });
+      coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = coalesce(d.emitida_por, d.creado_por)), '') AS por, coalesce(d.token, '') AS token,
+      d.vendedor_id::int AS vendedor_id, coalesce(d.vendedor_nombre, '') AS vendedor, coalesce(d.vendedor_tipo, '') AS vendedor_tipo, d.sucursal_id::int AS sucursal_id,
+      coalesce(d.sucursal_nombre, '') AS sucursal, coalesce(su.direccion, '') AS sucursal_direccion, coalesce(su.telefono, '') AS sucursal_telefono
+    FROM ventas.documentos d LEFT JOIN finanzas.sucursales su ON su.id = d.sucursal_id WHERE d.id = :id AND d.deleted_at IS NULL`, { id });
   if (!d) throw err('Ese documento ya no existe.', 404, 'no_encontrado');
   const ls = await sel<{ item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number;
     medico_id: number | null; cita: boolean }>(`SELECT item_id::int AS item_id,

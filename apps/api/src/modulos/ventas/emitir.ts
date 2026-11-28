@@ -91,7 +91,8 @@ export async function convertirCotizacion(q: Quien, id: number, p: Peticion) {
         impuestos, total, id, :u FROM ventas.documentos WHERE id = :id RETURNING id::int AS id`, { id, u: q.uid }, t))!.id;
     await ej(`INSERT INTO ventas.lineas (documento_id, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total, medico_id)
       SELECT :f, orden, item_id, descripcion, cantidad, precio, descuento_pct, impuesto_id, impuesto_tasa, subtotal, descuento, impuesto, total, medico_id FROM ventas.lineas WHERE documento_id = :id`, { f, id }, t);
-    await ej(`UPDATE ventas.documentos SET paciente_atendido_id = (SELECT paciente_atendido_id FROM ventas.documentos WHERE id = :id) WHERE id = :f`, { f, id }, t);
+    await ej(`UPDATE ventas.documentos f SET paciente_atendido_id = c.paciente_atendido_id, vendedor_id = c.vendedor_id, vendedor_nombre = c.vendedor_nombre,
+      vendedor_tipo = c.vendedor_tipo, sucursal_id = c.sucursal_id, sucursal_nombre = c.sucursal_nombre FROM ventas.documentos c WHERE c.id = :id AND f.id = :f`, { f, id }, t);
     await ej(`UPDATE ventas.documentos SET estado = 'aceptada' WHERE id = :id`, { id }, t);
     return f;
   });

@@ -51,7 +51,7 @@ export async function itbis(q: Quien, sp: URLSearchParams): Promise<Itbis & { de
   const [d, h] = rango(sp);
   const rows = await sel<MesItbis>(`WITH v AS (SELECT to_char(fecha, 'YYYY-MM') AS mes, sum(impuestos) AS facturado, sum(subtotal - descuento) AS ventas FROM ventas.documentos
         WHERE deleted_at IS NULL AND tipo = 'factura' AND estado NOT IN ('borrador', 'anulada') AND fecha BETWEEN :d AND :h GROUP BY 1),
-      c AS (SELECT to_char(fecha, 'YYYY-MM') AS mes, sum(itbis - coalesce(itbis_costo, 0)) AS adel, sum(servicios + bienes) AS base, sum(coalesce(itbis_retenido, 0)) AS ret FROM compras.facturas
+      c AS (SELECT to_char(fecha, 'YYYY-MM') AS mes, sum(CASE WHEN coalesce(itbis_costo, false) THEN 0 ELSE itbis END) AS adel, sum(servicios + bienes) AS base, sum(coalesce(itbis_retenido, 0)) AS ret FROM compras.facturas
         WHERE deleted_at IS NULL AND estado <> 'anulada' AND fecha BETWEEN :d AND :h GROUP BY 1),
       g AS (SELECT to_char(fecha, 'YYYY-MM') AS mes, sum(itbis_monto) FILTER (WHERE ${NCF_OK}) AS adel, sum(monto) FILTER (WHERE ${NCF_OK}) AS base,
           sum(itbis_monto) FILTER (WHERE NOT ${NCF_OK} OR ncf IS NULL) AS sin FROM contabilidad.gastos

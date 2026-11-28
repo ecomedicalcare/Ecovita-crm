@@ -63,6 +63,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('impuestos', 'impuestos', 'Impuestos', 'percent', '#0d9488', 'ITBIS, propina, ISC y retenciones, con los predeterminados de ventas y compras', { migrada: true }),
     S('comprobantes', 'comprobantes', 'Comprobantes', 'receipt-text', '#2563eb', 'Secuencias NCF y e-NCF autorizadas, anulados (608) y numeración interna', { migrada: true }),
     S('facturacion', 'facturacion', 'Facturación', 'receipt', '#0891b2', 'PDF de la factura, validez de las cotizaciones y mensajes al enviarlas', { migrada: true }),
+    S('sucursales', 'sucursales', 'Sucursales y vendedores', 'building-2', '#0e7490', 'Sucursales donde se factura, tipos de vendedor y quién vende en cada una', { migrada: true }),
     S('caja', 'caja', 'Caja', 'banknote', '#ca8a04', 'Turno obligatorio para cobrar, fondo sugerido, arqueo y diferencia tolerada', { migrada: true }),
     S('compras', 'compras', 'Compras', 'shopping-cart', '#ea580c', 'Cuentas del asiento de las facturas de proveedor, retenciones y predeterminados del 606', { migrada: true }),
     S('ecf', 'facturacion_electronica', 'Facturación electrónica', 'shield-check', '#7c3aed', 'Asistente para configurar el e-CF (directo DGII o proveedor), verificarlo y activarlo', { migrada: true }),

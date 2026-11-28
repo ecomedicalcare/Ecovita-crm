@@ -35,8 +35,8 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | 7 | Papelera (`papelera`) | 23 | 32 | ⬜ | — |
 | 7 | Ver logs (`ver_logs`) | 5 | 22 | ⬜ | — |
 | 7 | Dashboard (`dashboard`) | 4 | 5 | ⬜ (hoy solo un saludo) | — |
-| 7 | Centro de ayuda (`ayuda`) | 1 | — | ⬜ | — |
-| 7 | Privacidad y términos (`privacidad`) | 1 | — | ⬜ | — |
+| 7 | Centro de ayuda (`ayuda`) | 1 | — | ⬜ plan sl-1 (`docs/plan-soporte-legal.md`): ayuda con búsqueda, preguntas editables, atajos reales, novedades y contacto con ticket | — |
+| 7 | Privacidad y términos (`privacidad`) | 1 | — | ⬜ plan sl-0, sl-2 … sl-6 (`docs/plan-soporte-legal.md`): marco legal, políticas con versiones, aceptación, derechos ARCO y conservación; agente `asesor-legal` | — |
 | 7 | Compatibilidad PHP (`compatibilidad_php`) | 5 | 5 | 🔁 al final, rehecho como «Diagnóstico del sistema» de Ecovita ([plan](../plan-modulos-nuevos.md)) | — |
 | 8 | Eco IA + Guía (`eco`) | 45 | 16 | ⬜ | — |
 | 9 | Crons (`cron-*.php`) | 7 | — | ⬜ | — |

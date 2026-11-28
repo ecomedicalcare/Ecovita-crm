@@ -99,6 +99,12 @@ export const accionNcf = (id: number, accion: 'alternar' | 'eliminar') => postNc
 export const tipoNcf = (id: number, activo: boolean) => postNcf<{ mensaje: string }>('ncf_tipo', { id, activo });
 export const anularNcf = (f: Record<string, unknown>) => postNcf<{ mensaje: string }>('ncf_anular', f);
 
+/** fac-1: sucursales, tipos de vendedor y vendedores. */
+export const CLAVE_SUCURSALES = '/api/configuracion/sucursales';
+export const sucursales = () => api<import('@ecovita/shared').DatosSucursales>(CLAVE_SUCURSALES, { cache: 'no-store' });
+export const guardarSuc = (que: 'sucursal' | 'tipo_vendedor' | 'vendedor', f: Record<string, unknown>) => postNcf<{ mensaje: string }>(`${que}_guardar`, f);
+export const accionSuc = (que: 'sucursal' | 'tipo' | 'vendedor', id: number, accion: 'alternar' | 'eliminar') => postNcf<{ mensaje: string }>('sucursales_accion', { que, id, accion });
+
 // ── Salas y equipos (ag-1c parte 2) ──
 export const CLAVE_RECURSOS = '/api/configuracion/recursos';
 export const recursos = () => api<import('@ecovita/shared').RecursoAgenda[]>(CLAVE_RECURSOS, { cache: 'no-store' });

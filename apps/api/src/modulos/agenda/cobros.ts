@@ -111,7 +111,7 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   await log(q, 'cobrar_cita', `Cita #${id} cobrada: ${rd(monto)} · ${v.nombre} · ${v.tipo} #${v.cuenta}${res.generado ? ` · asiento ${res.numero ?? `#${String(res.asiento_id)}`}` : ' · sin asiento'}`, p, id);
   // fin-4c2: la factura con su NCF y el cobro en la caja; si algo falla, el cobro de la cita queda y se dice por qué
   let factura: Awaited<ReturnType<typeof facturarCita>> | null = null, facturaError = '';
-  if (facturar) try { factura = await facturarCita(q, id, v.nombre, p); } catch (e) { facturaError = (e as Error).message || 'No se pudo emitir la factura.'; }
+  if (facturar) try { factura = await facturarCita(q, id, v.nombre, p, { vendedor_id: i.vendedor_id, sucursal_id: i.sucursal_id }); } catch (e) { facturaError = (e as Error).message || 'No se pudo emitir la factura.'; }
   if (facturar) await marcarFactura(id, facturaError || null); // flu-1 / H4: queda «Por revisar» en la Agenda si falló
   const fx = ficha ? (ficha.creada ? ` · ficha ${ficha.codigo} creada` : ' · vinculada a su ficha') : '';
   return { ok: true as const, paciente_id: ficha?.pid ?? null, msg: `Cobro registrado: ${rd(monto)} · ${v.nombre}${completar ? ' · cita completada' : ''}${fx}${factura ? ` · factura ${factura.numero} (NCF ${factura.ncf})` : ''}.${textoInv(inv)}`,
