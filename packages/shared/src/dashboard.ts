@@ -9,7 +9,9 @@ import type { PermisoPedido } from './permisos.js';
 
 export type PerfilDash = 'general' | 'medico' | 'contabilidad' | 'recepcion' | 'enfermeria';
 export type SeccionDash = 'pulso' | 'principal' | 'calor' | 'explora' | 'modulos';
-export type ModuloDashId = 'pacientes' | 'medicos' | 'empresas' | 'evaluacion' | 'notas' | 'documentos' | 'items' | 'certificados' | 'pacs' | 'recetas';
+/** Los 10 del PHP más los módulos propios de Ecognia (Carlos, 28-nov: el panel conectado a todos los módulos). */
+export type ModuloDashId = 'pacientes' | 'medicos' | 'empresas' | 'evaluacion' | 'notas' | 'documentos' | 'items' | 'certificados' | 'pacs' | 'recetas'
+  | 'ars' | 'ventas' | 'compras' | 'inventario' | 'contabilidad' | 'historia' | 'tareas';
 
 export interface PerfilDef { nombre: string; lema: string; icono: string; accesos: string[]; secciones: SeccionDash[]; modulos: ModuloDashId[] }
 export const PERFILES_DASH: Record<PerfilDash, PerfilDef> = {
@@ -18,16 +20,16 @@ export const PERFILES_DASH: Record<PerfilDash, PerfilDef> = {
     secciones: ['pulso', 'principal', 'calor', 'explora', 'modulos'], modulos: [] },
   medico: { nombre: 'Mi consulta', lema: 'Tus pacientes, estudios e informes del día', icono: 'stethoscope',
     accesos: ['agenda', 'pacientes', 'historia_clinica', 'notas_evolucion', 'pacs', 'indicaciones', 'certificados', 'evaluacion_medica'],
-    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora'], modulos: ['pacs', 'notas', 'evaluacion', 'certificados', 'recetas', 'pacientes'] },
+    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora'], modulos: ['pacs', 'historia', 'notas', 'evaluacion', 'certificados', 'recetas', 'tareas', 'pacientes'] },
   contabilidad: { nombre: 'Finanzas', lema: 'Cobros, gastos y flujo de efectivo', icono: 'chart-pie',
     accesos: ['finanzas', 'contabilidad', 'gasto_express', 'facturacion', 'reportes', 'item', 'inventario', 'agenda'],
-    secciones: ['pulso', 'principal', 'explora', 'modulos', 'calor'], modulos: ['items', 'empresas', 'medicos'] },
+    secciones: ['pulso', 'principal', 'explora', 'modulos', 'calor'], modulos: ['contabilidad', 'ventas', 'ars', 'compras', 'inventario', 'items', 'empresas', 'medicos'] },
   recepcion: { nombre: 'Recepción', lema: 'Agenda del día, llegadas y pacientes', icono: 'bell',
     accesos: ['agenda', 'tareas', 'pacientes', 'certificados', 'documentos_legales', 'facturacion', 'empresas', 'gasto_express'],
-    secciones: ['principal', 'calor', 'pulso', 'modulos', 'explora'], modulos: ['pacientes', 'certificados', 'documentos', 'empresas'] },
+    secciones: ['principal', 'calor', 'pulso', 'modulos', 'explora'], modulos: ['tareas', 'pacientes', 'ars', 'ventas', 'certificados', 'documentos', 'empresas'] },
   enfermeria: { nombre: 'Enfermería', lema: 'Pacientes de hoy, evaluaciones y notas', icono: 'heart-pulse',
     accesos: ['agenda', 'pacientes', 'evaluacion_medica', 'notas_evolucion', 'indicaciones', 'pacs', 'tareas', 'vademecum'],
-    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora'], modulos: ['evaluacion', 'notas', 'pacientes', 'pacs'] },
+    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora'], modulos: ['evaluacion', 'notas', 'historia', 'inventario', 'tareas', 'pacientes', 'pacs'] },
 };
 
 /** Rol → perfil (dashPerfilDeRol). Un rol nuevo o desconocido cae en la vista general. */
@@ -47,6 +49,9 @@ export const PERMISOS_BLOQUE_DASH: Record<'agenda' | 'finanzas' | ModuloDashId, 
   evaluacion: ['puede_ver_evaluaciones'], notas: ['puede_ver_evaluaciones', 'puede_ver_historia_clinica'],
   documentos: ['puede_ver_documentos_legales'], items: ['puede_ver_items'], certificados: ['puede_ver_certificados'],
   pacs: ['puede_ver_pacs'], recetas: ['puede_ver_indicaciones', 'puede_ver_medicos'],
+  // Módulos de Ecognia: el mismo permiso con el que se entra a cada uno (apps/web/src/modulos/registro.ts)
+  ars: ['puede_ver_facturas'], ventas: ['puede_ver_facturas'], compras: ['puede_ver_contabilidad'], inventario: ['puede_ver_inventario'],
+  contabilidad: ['puede_ver_contabilidad'], historia: ['puede_ver_historia_clinica'], tareas: ['puede_ver_tareas'],
 };
 
 /** Un bloque: o trae sus datos, o el motivo por el que falló (la pantalla muestra «Reintentar» solo en ese). */

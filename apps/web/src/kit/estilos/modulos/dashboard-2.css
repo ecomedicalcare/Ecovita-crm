@@ -72,3 +72,25 @@
 @media (prefers-reduced-motion: reduce) { .dsh-esq__b { animation: none; } }
 @media print { .dsh-cab__acc, .dsh-vercomo, .ck-dock, .ck-conm, .ck-barras__rep { display: none !important; } .dsh-cab { position: static; } }
 .dsh-cita > b { white-space: nowrap; }
+
+/* Mapa de calor con su lectura rápida al lado (se apila en pantallas angostas) */
+.dsh-graf { min-width: 0; }
+.dsh-graf > .ck-grafcard { height: 100%; align-content: start; }
+.dsh-mapawrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); gap: .9rem; align-items: stretch; }
+@media (max-width: 1100px) { .dsh-mapawrap { grid-template-columns: minmax(0, 1fr); } }
+.dsh-lectura { display: grid; align-content: start; gap: .7rem; padding: 1rem 1.1rem; min-width: 0; }
+.dsh-lectura h3 { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .95rem; font-weight: 800; color: var(--ck-text); }
+.dsh-lectura h3 .crm-ico { width: 1rem; height: 1rem; color: var(--ck-acc); }
+.dsh-lectura ul { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.dsh-lectura li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .6rem; align-items: center; }
+.dsh-lectura li > .crm-ico { width: 2rem; height: 2rem; padding: .45rem; border-radius: 10px; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.dsh-lectura li span { display: grid; min-width: 0; }
+.dsh-lectura small { font-size: .72rem; color: var(--ck-muted); } .dsh-lectura b { font-size: .95rem; color: var(--ck-text); }
+.dsh-lectura b.is-cap { text-transform: capitalize; }
+.dsh-lectura em { font-style: normal; font-size: .74rem; color: var(--ck-muted); }
+
+/* Tus módulos: con los 17 módulos de Ecognia, en tablet y escritorio es una cuadrícula (todo a la vista); en celular, fila deslizable */
+@media (min-width: 700px) {
+  .dsh-mods__fila { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); overflow: visible; scroll-snap-type: none; }
+}
+.dsh-mod__v { flex-wrap: wrap; row-gap: 0; } .dsh-mod__v b { white-space: nowrap; }

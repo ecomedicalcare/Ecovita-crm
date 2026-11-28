@@ -66,10 +66,12 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
   - alertas como «Lo urgente»;
   - esqueleto, fallo por bloque, «No hay información» y diagnóstico para el superadmin;
   - modo privado.
-- **Falta para paridad completa:**
-  - lectura rápida del mapa de calor (día y hora pico, hora tranquila, mañana frente a tarde);
-  - tipo barras / líneas y «Ver como tabla» o «Descargar imagen» en el menú de cada gráfica;
-  - serie de ingresos y egresos (flujo de efectivo) como gráfica principal del perfil Finanzas.
+- **Hecho después (28-nov):**
+  - lectura rápida del mapa de calor;
+  - menú ⋯ de cada gráfica (barras o líneas, ver como tabla, ampliar, descargar imagen);
+  - flujo de efectivo (Citas · Dinero).
+- **Módulos de Ecognia conectados** (no estaban en el PHP): ARS, Ventas, Compras, Inventario, Contabilidad, Historia
+  clínica y Tareas, con sus avisos en «Lo urgente».
   Se marca cada casilla de abajo cuando se compruebe contra el PHP con los mismos datos.
 
 ## Lista de paridad

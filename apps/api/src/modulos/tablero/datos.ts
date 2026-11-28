@@ -5,6 +5,7 @@ import { bloqueAgendaDash } from './agenda';
 import { alertasDash } from './alertas';
 import { bloque, enCache, ttl } from './cache';
 import { bloqueFinanzasDash } from './finanzas';
+import { CONECTADOS, POR_USUARIO, conectadosDash } from './conectados';
 import { modulosDash } from './modulos';
 
 /**
@@ -15,7 +16,8 @@ import { modulosDash } from './modulos';
  * - el perfil (orden y foco) sale del rol o de «Ver como» (`puede_dashboard_ver_como`); nunca cambia los datos;
  * - devuelve los tiempos de cada bloque para el encabezado Server-Timing (auditoría final D5).
  */
-const MODULOS: ModuloDashId[] = ['pacientes', 'medicos', 'empresas', 'evaluacion', 'notas', 'documentos', 'items', 'certificados', 'pacs', 'recetas'];
+const MODULOS: ModuloDashId[] = ['pacientes', 'medicos', 'empresas', 'evaluacion', 'notas', 'documentos', 'items', 'certificados', 'pacs', 'recetas',
+  'ars', 'ventas', 'compras', 'inventario', 'contabilidad', 'historia', 'tareas'];
 
 export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: DatosDash; tiempos: Record<string, number> }> {
   const tiene = (ps: readonly string[]) => ps.some((p) => puede(q, p as never));
@@ -42,7 +44,18 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
   const [agenda, finanzas, modulos] = await Promise.all([
     P.agenda ? conKpis('agenda', (k, h) => bloqueAgendaDash(R, keys, k, h)) : null,
     P.finanzas ? conKpis('finanzas', (k, h) => bloqueFinanzasDash(R, keys, k, h)) : null,
-    P.modulos.length ? bloque(() => enCache(`modulos:${base}:${P.modulos.join(',')}`, ms, () => modulosDash(R, P.modulos, fallas))) : null,
+    P.modulos.length ? bloque(async () => {
+      // Los del PHP y los compartidos de Ecognia van al caché; Tareas y Contabilidad son de cada usuario
+      const php = P.modulos.filter((m) => !CONECTADOS[m]), comp = P.modulos.filter((m) => CONECTADOS[m] && !POR_USUARIO.includes(m));
+      const suyos = P.modulos.filter((m) => POR_USUARIO.includes(m));
+      const [a, b, c] = await Promise.all([
+        php.length ? enCache(`modulos:${base}:${php.join(',')}`, ms, () => modulosDash(R, php, fallas)) : [],
+        comp.length ? enCache(`conectados:${base}:${comp.join(',')}`, ms, () => conectadosDash(R, q, comp, fallas)) : [],
+        suyos.length ? conectadosDash(R, q, suyos, fallas) : [],
+      ]);
+      const todos = [...a, ...b, ...c];
+      return P.modulos.map((id) => todos.find((m) => m.id === id)!).filter(Boolean);
+    }) : null,
   ]);
   const solo = <T>(b: BloqueDash<{ d: T }> | null): BloqueDash<T> | null => (b === null ? null : b.ok ? { ok: true, d: b.d.d, ms: b.ms } : b);
   const ag = solo(agenda), fi = solo(finanzas);

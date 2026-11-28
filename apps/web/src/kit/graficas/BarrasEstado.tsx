@@ -33,13 +33,17 @@ interface Props {
   etiquetaPico?: string;
   accion?: (p: PuntoBarra) => DatosBurbuja['accion'];
   angostoMax?: number;
+  /** 2D como línea (el «Líneas» del PHP); en 3D siempre son columnas. */
+  linea?: boolean;
+  /** «Ver como tabla» (menú ⋯ de la gráfica): la tabla a la vista en lugar del dibujo. */
+  tabla?: boolean;
 }
 
 const Columnas3D = lazy(() => import('./Barras3D'));
 export const GEO = { ALTO: 220, PISO: 248, SLOT: 26, ANCHO: 16, DX: 9, DY: 6 };
 const nf = (v: number) => v.toLocaleString('es-DO', { maximumFractionDigits: 1 });
 
-export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato = nf, etiqueta, etiquetaPico = 'Pico', accion, angostoMax = 14 }: Props) {
+export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato = nf, etiqueta, etiquetaPico = 'Pico', accion, angostoMax = 14, linea = false, tabla = false }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const [ancho, setAncho] = useState(0);
   useEffect(() => {
@@ -89,12 +93,27 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
     accion: accion?.(p),
   });
 
+  const filasTabla = todos.map((x) => <tr key={x.clave}><td>{x.etiqueta}</td><td>{formato(x.valor)}</td><td>{x.previo != null ? formato(x.previo) : '—'}</td></tr>);
+  if (tabla) {
+    return (
+      <div ref={caja} className="ck-graf__tabla">
+        <table><caption className="ck-sr">{etiqueta}</caption>
+          <thead><tr><th>Período</th><th>Valor</th><th>Período anterior</th></tr></thead><tbody>{filasTabla}</tbody></table>
+      </div>
+    );
+  }
   return (
     <div ref={caja} className={`ck-barras ${tres ? 'is-3d' : ''}`}>
       <svg viewBox={`0 0 ${W} ${H}`} className="ck-graf__svg" role="group" tabIndex={0} onKeyDown={tecla}
         aria-label={`${etiqueta}. Flechas para recorrer, Enter para ver el detalle, Esc para cerrar.`}>
         {tres && <path className="ck-graf__piso" d={`M8 ${PISO} L${W - 8} ${PISO} L${W - 8 + DX} ${PISO - DY} L${8 + DX} ${PISO - DY} Z`} />}
         {[0.25, 0.5, 0.75, 1].map((f) => <line key={f} className="ck-graf__guia" x1="8" x2={W - 8} y1={PISO - ALTO * f} y2={PISO - ALTO * f} />)}
+        {linea && !tres && (
+          <>
+            {datos.some((x) => x.previo != null) && <path className="ck-linea__prev" d={datos.map((x, i) => `${i ? 'L' : 'M'}${xb(i) + ANCHO / 2} ${PISO - alto(x.previo ?? 0)}`).join(' ')} />}
+            <path className="ck-linea" d={datos.map((x, i) => `${i ? 'L' : 'M'}${xb(i) + ANCHO / 2} ${PISO - alto(x.valor)}`).join(' ')} />
+          </>
+        )}
         <g key={ronda} className={ronda ? 'is-crece' : ''}>
           {datos.map((x, i) => {
             const h = alto(x.valor), hp = alto(x.previo ?? 0), bx = xb(i);
@@ -103,6 +122,8 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
                 onPointerEnter={() => setAct(i)} onClick={() => setAct(i)}>
                 {tres ? (
                   <Suspense fallback={null}><Columnas3D x={bx} piso={PISO} h={h} hp={hp} giro={giro} w={ANCHO} dx={DX} dy={DY} /></Suspense>
+                ) : linea ? (
+                  <circle className="ck-linea__p" cx={bx + ANCHO / 2} cy={PISO - h} r={act === i || i === pico ? 4.5 : 3} />
                 ) : (
                   <>
                     {hp > 0 && <rect className="ck-barra__fantasma" x={bx - 3} y={PISO - hp} width={ANCHO + 6} height={hp} rx={Math.min(5, ANCHO / 3)} />}
@@ -133,7 +154,7 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
       <div className="ck-sr"><table>
         <caption>{etiqueta}</caption>
         <thead><tr><th>Período</th><th>Valor</th><th>Período anterior</th></tr></thead>
-        <tbody>{todos.map((x) => <tr key={x.clave}><td>{x.etiqueta}</td><td>{formato(x.valor)}</td><td>{x.previo != null ? formato(x.previo) : '—'}</td></tr>)}</tbody>
+        <tbody>{filasTabla}</tbody>
       </table></div>
     </div>
   );

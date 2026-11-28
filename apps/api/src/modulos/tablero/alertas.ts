@@ -35,6 +35,24 @@ export async function alertasDash(agenda: AgendaDash | null, modulos: ModuloDash
   if (kv(px, 'sin_informe') > 0) push('warning', 'file-text', 'Estudios completados sin informe', kv(px, 'sin_informe'), 'Falta redactar y firmar el informe', '/pacs');
   if (kv(px, 'vencidos') > 0) push('info', 'timer', 'Informes de PACS con más de 6 meses', kv(px, 'vencidos'), 'Vigencia vencida', '/pacs');
 
+  // Módulos de Ecognia (Carlos, 28-nov): cada aviso abre su módulo
+  const inv = mod('inventario');
+  if (kv(inv, 'agotados') > 0) push('danger', 'ban', 'Insumos agotados', kv(inv, 'agotados'), 'Sin existencia en el inventario médico', '/inventario');
+  if (kv(inv, 'criticos') > 0) push('danger', 'package', 'Insumos bajo el mínimo', kv(inv, 'criticos'), 'Reponer antes de que falten para un estudio', '/inventario');
+  if (kv(inv, 'vencidos') > 0) push('danger', 'timer', 'Insumos vencidos con existencia', kv(inv, 'vencidos'), 'Retíralos del inventario', '/inventario');
+  if (kv(inv, 'por_vencer') > 0) push('warning', 'clock', 'Insumos por vencer', kv(inv, 'por_vencer'), 'Úsalos primero (FEFO)', '/inventario');
+  const ars = mod('ars');
+  if (kv(ars, 't90') > 0) push('danger', 'shield-alert', 'ARS con más de 90 días sin pagar', `RD$ ${nf(kv(ars, 't90'))}`, 'Revisa la antigüedad por ARS', '/ars');
+  if (kv(ars, 'pendientes') > 0) push('info', 'file-clock', 'Servicios de ARS por reclamar', kv(ars, 'pendientes'), 'Arma el lote del período', '/ars');
+  const ve = mod('ventas');
+  if (kv(ve, 'vencidas') > 0) push('warning', 'receipt', 'Facturas vencidas por cobrar', kv(ve, 'vencidas'), 'Clientes con el plazo de crédito vencido', '/ventas');
+  const co = mod('compras');
+  if (kv(co, 'vencidas') > 0) push('warning', 'shopping-cart', 'Facturas de proveedores vencidas', kv(co, 'vencidas'), 'Pagos a proveedores atrasados', '/compras');
+  const hc = mod('historia');
+  if (kv(hc, 'abiertas') > 0) push('warning', 'lock-open', 'Consultas sin cerrar', kv(hc, 'abiertas'), 'Consultas de días anteriores abiertas en Historia clínica', '/historia-clinica');
+  const ta = mod('tareas');
+  if (kv(ta, 'vencidas') > 0) push('warning', 'list-checks', 'Tareas vencidas', kv(ta, 'vencidas'), 'Tareas a tu cargo con la fecha pasada', '/tareas');
+
   if (finanzas) {
     const c = await uno<{ b: number; s: number }>(`SELECT
       (SELECT count(*)::int FROM contabilidad.asientos WHERE deleted_at IS NULL AND estado = 'borrador') AS b,

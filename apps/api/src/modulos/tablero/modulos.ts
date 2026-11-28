@@ -19,7 +19,7 @@ const n = (f: Fila, k: string) => (f[k] == null ? null : Number(f[k]));
 const k = (id: string, label: string, v: number | null, icono: string, tono: string, fmt: KpiModulo['fmt'] = 'num', prev?: number | null, url?: string): KpiModulo =>
   ({ id, label, v, icono, tono, fmt, delta: prev === undefined ? null : delta(v, prev ?? null), url });
 
-const DEFS: Record<ModuloDashId, Def> = {
+const DEFS: Partial<Record<ModuloDashId, Def>> = {
   pacientes: { titulo: 'Pacientes', icono: 'users', url: '/pacientes', tono: 'blue',
     sql: `SELECT count(*) FILTER (WHERE activo) AS act, count(*) FILTER (WHERE activo AND ${PER('creado_en')}) AS nue,
       count(*) FILTER (WHERE activo AND ${PRV('creado_en')}) AS nue_p, count(*) FILTER (WHERE activo AND creado_en >= now() - interval '7 days') AS sem,
@@ -108,7 +108,7 @@ const DEFS: Record<ModuloDashId, Def> = {
 export async function modulosDash(R: RangoInfo, ids: ModuloDashId[], fallas: string[]): Promise<ModuloDash[]> {
   const p = { d: R.desde, h: R.hasta_calc, pd: R.prev_desde, ph: R.prev_hasta, hoy: R.hoy };
   return Promise.all(ids.map(async (id) => {
-    const d = DEFS[id];
+    const d = DEFS[id]!;
     let kpis: KpiModulo[] = [];
     try {
       // count() llega como bigint (texto): se pasa a número aquí

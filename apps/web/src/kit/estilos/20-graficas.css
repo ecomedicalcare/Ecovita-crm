@@ -111,3 +111,13 @@
 .ck-grafcard__tit h3 { margin: 0; font-size: .98rem; font-weight: 800; color: var(--ck-text); }
 .ck-grafcard__tit p { margin: .1rem 0 0; font-size: .78rem; color: var(--ck-muted); }
 .ck-grafcard__her { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+
+/* Línea (2D) y «Ver como tabla» del menú ⋯ de la gráfica */
+.ck-linea { fill: none; stroke: var(--ck-acc); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.ck-linea__prev { fill: none; stroke: var(--ck-muted); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: .7; }
+.ck-linea__p { fill: var(--ck-card); stroke: var(--ck-acc); stroke-width: 2; }
+.ck-graf__tabla { max-height: 320px; overflow: auto; border: 1px solid var(--ck-line); border-radius: 12px; scrollbar-width: thin; }
+.ck-graf__tabla table { width: 100%; border-collapse: collapse; font-size: .82rem; color: var(--ck-text); }
+.ck-graf__tabla th, .ck-graf__tabla td { padding: .45rem .7rem; text-align: right; border-bottom: 1px solid var(--ck-line); font-variant-numeric: tabular-nums; }
+.ck-graf__tabla th:first-child, .ck-graf__tabla td:first-child { text-align: left; }
+.ck-graf__tabla thead th { position: sticky; top: 0; background: var(--ck-card); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ck-muted); }

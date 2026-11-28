@@ -9,3 +9,4 @@ export { BurbujaEstado, type DatosBurbuja } from './BurbujaEstado';
 export { ConmutadorVista } from './ConmutadorVista';
 export { useVista3D, type Vista } from './useVista3D';
 export { TarjetaGrafica } from './TarjetaGrafica';
+export { descargarImagen } from './imagen';

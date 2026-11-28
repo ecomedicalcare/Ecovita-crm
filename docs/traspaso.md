@@ -497,7 +497,18 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     - Probado con la respuesta real de la API (base local, datos ficticios) servida a la web compilada: superadmin,
       recepción y sin permisos, en 375/768/1280, claro y oscuro. Nada se sale y no hay errores de consola.
       `auditar-kit`: inicio 100 %.
-  - **Falta del plan para cerrar el Dashboard:**
+  - **dash-3 · paridad y módulos de Ecognia** (Carlos, 28-nov: «el dashboard debe estar conectado a los módulos de
+    Ecognia, por ejemplo ARS, contabilidad, inventario, PACS, evaluación médica, historia clínica»):
+    - «Tus módulos» suma ARS, Ventas, Compras, Inventario, Contabilidad, Historia clínica y Tareas
+      (`api/modulos/tablero/conectados.ts`), cada uno con el permiso con el que se entra al módulo. Cuando el módulo ya
+      tiene su resumen, se usa ese mismo: `antiguedad` de ARS, `resumenInv`, `resumenCtb` y el resumen de Tareas.
+    - Sus avisos entran a «Lo urgente»: insumos agotados, bajo el mínimo y vencidos; ARS con más de 90 días; facturas
+      vencidas de clientes y de proveedores; consultas sin cerrar; tareas vencidas.
+    - Gráficas: menú ⋯ de cada una (barras o líneas, ver como tabla, ampliar, descargar imagen). La principal alterna
+      «Citas · Dinero» (el flujo de efectivo del PHP; el perfil Finanzas arranca en Dinero). Lectura rápida del mapa de
+      calor.
+    - En tablet y escritorio, «Tus módulos» es una cuadrícula.
+
     - dash-4: perfiles afinados y la vista «Mi consulta» con los datos del médico.
     - dash-5: Gestionar usuario › Panel principal.
     - dash-6: Mi panel, meta, instantánea, modo TV.

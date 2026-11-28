@@ -253,16 +253,16 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### inicio — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 10 del kit · 4 <button> propios
+- ✓ **Botones**: 11 del kit · 4 <button> propios
 - — **Listas**
 - — **Paginación**
-- ✓ **Modales**: 1 usos
+- ✓ **Modales**: 2 usos
 - ✓ **Apilado**: 1 página(s)
 - — **Scroll**
 - ✓ **Colores**: 0 usos del acento · 0 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 1
-- ✓ **Íconos**: 16 Icono · 0 <svg> propios
+- ✓ **Íconos**: 19 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 2 con 2D · 3D
 

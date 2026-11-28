@@ -68,7 +68,7 @@
 
 /* ── Principal: gráfica + Hoy ───────────────────────────────────────────────── */
 .dsh-principal { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: .9rem; align-items: stretch; }
-.dsh-principal > .ck-grafcard { align-content: start; }
+.dsh-principal > .dsh-graf > .ck-grafcard { align-content: start; }
 @media (max-width: 1100px) { .dsh-principal { grid-template-columns: minmax(0, 1fr); } }
 .dsh-tarjeta, .dsh-hoy { display: grid; gap: .75rem; padding: 1rem 1.1rem 1.1rem; min-width: 0; }
 .dsh-tarjeta__cab { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; min-width: 0; }

@@ -73,7 +73,7 @@ export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
           return (
             <button key={x.id} type="button" className="ck-card dsh-mod" aria-label={`Ver el detalle de ${x.titulo}`} onClick={() => setAbierto(x)}>
               <span className="dsh-mod__cab"><Icono n={x.icono} /><b>{x.titulo}</b><Icono n="arrow-right" /></span>
-              {k0 && <span className="dsh-mod__v"><b>{fmt(k0, privado)}</b><small>{k0.label}</small></span>}
+              {k0 && <span className="dsh-mod__v"><b>{k0.fmt === 'money' && k0.v !== null ? oculto(privado, `RD$ ${nf(k0.v, 0)}`) : fmt(k0, privado)}</b><small>{k0.label}</small></span>}
               <span className="dsh-mod__resto">{resto.slice(0, 3).map((k) => <span key={k.id}>{k.label}<b>{fmt(k, privado)}</b></span>)}</span>
             </button>
           );
