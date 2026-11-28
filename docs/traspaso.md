@@ -3,6 +3,8 @@
 Este archivo es la **memoria del proyecto**: qué es, con qué está hecho, dónde quedamos y cómo seguir. Se actualiza al
 cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están en [`../CLAUDE.md`](../CLAUDE.md) y mandan.
 
+> **Mapa de toda la documentación:** [`indice.md`](indice.md) (PRD, arquitectura, decisiones, plan de pruebas y ciclo de trabajo).
+
 ## 1. Qué es
 - **CRM ECOMEDICC** (clínica en República Dominicana): hoy en producción en **PHP + MySQL** (repo
   `ecomedicalcare/carcopilator`, se entrega por zip/FTP; `MAPA-CRM.md` dice qué archivos, tablas y permisos tiene cada módulo).
