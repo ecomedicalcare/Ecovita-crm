@@ -10,7 +10,8 @@ import type { Vista } from './useVista3D';
  * - 3D: las mismas barras como columnas isométricas (Barras3D, cargado solo al elegir 3D). `giro` cambia el lado visible.
  * La burbuja arranca fijada en la barra mayor (chip «Pico») y se puede cerrar; flechas la mueven, Enter la abre, Esc la
  * cierra; pasar o tocar también. «Repetir el período» hace crecer las barras en orden (quieto con «reducir movimiento»).
- * Lleva una tabla equivalente oculta para lectores de pantalla. En < 560 px muestra las últimas `angostoMax` barras.
+ * Lleva una tabla equivalente oculta para lectores de pantalla. Si no caben todas las barras a escala (22 px cada una),
+ * muestra las últimas que caben (como mínimo 7, y nunca más de `angostoMax` en < 560 px); la tabla las trae todas.
  */
 export interface PuntoBarra {
   clave: string;
@@ -47,7 +48,8 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
     return () => ro.disconnect();
   }, []);
   const angosto = ancho > 0 && ancho < 560;
-  const datos = angosto ? todos.slice(-angostoMax) : todos;
+  const caben = ancho > 0 ? Math.max(7, Math.floor((ancho - 24) / 22)) : todos.length;
+  const datos = todos.slice(-Math.min(caben, angosto ? angostoMax : caben));
   // Se dibuja a escala 1:1 con el ancho real de la caja: los textos no crecen ni se encogen con la pantalla.
   const { ALTO, PISO } = GEO;
   const W = Math.max(datos.length * GEO.SLOT + 24, ancho || 0);

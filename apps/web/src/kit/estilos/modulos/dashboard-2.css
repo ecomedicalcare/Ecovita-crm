@@ -1,0 +1,74 @@
+/* Dashboard (dash-3) · parte 2: Explorar, Tus módulos y la sección «Panel principal» de Gestionar usuario (dash-5). */
+/* ── Explorar y Tus módulos ─────────────────────────────────────────────────── */
+.dsh-explora__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+.dsh-mini { display: grid; align-content: start; gap: .6rem; padding: .95rem 1rem; min-width: 0; }
+.dsh-mini h3 { margin: 0; font-size: .9rem; font-weight: 800; color: var(--ck-text); }
+.dsh-mini__n { font-size: .72rem; color: var(--ck-muted); }
+.dsh-hbar { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.dsh-hbar li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.6rem; align-items: center; gap: .5rem; font-size: .8rem; color: var(--ck-text); }
+.dsh-hbar li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-hbar i { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--ck-acc) calc(var(--w) * 100%), var(--ck-soft) 0); }
+.dsh-hbar b { text-align: right; font-variant-numeric: tabular-nums; }
+.dsh-cascada { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; font-size: .82rem; }
+.dsh-cascada li { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem .55rem; border-radius: 8px; background: var(--ck-soft); color: var(--ck-text); }
+.dsh-cascada b { font-variant-numeric: tabular-nums; }
+.dsh-cascada .is-mas b { color: var(--ck-ok); } .dsh-cascada .is-menos b { color: var(--ck-danger); }
+.dsh-cascada .is-total { font-weight: 800; background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.dsh-mods__fila { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14rem, 1fr); gap: .8rem; overflow-x: auto; padding: 2px 2px 6px;
+  scroll-snap-type: x mandatory; scrollbar-width: none; }
+.dsh-mods__fila::-webkit-scrollbar { display: none; }
+.dsh-mod { display: grid; align-content: start; gap: .5rem; padding: .9rem 1rem; font: inherit; text-align: left; color: var(--ck-text); cursor: pointer; scroll-snap-align: start; }
+.dsh-mod:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+.dsh-mod__cab { display: flex; align-items: center; gap: .45rem; font-size: .86rem; }
+.dsh-mod__cab .crm-ico { width: 1rem; height: 1rem; color: var(--ck-acc); } .dsh-mod__cab .crm-ico:last-child { margin-left: auto; color: var(--ck-muted); }
+.dsh-mod__v { display: flex; align-items: baseline; gap: .45rem; } .dsh-mod__v b { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dsh-mod__v small, .dsh-mod__resto { font-size: .76rem; color: var(--ck-muted); }
+.dsh-mod__resto { display: grid; gap: .2rem; } .dsh-mod__resto span { display: flex; justify-content: space-between; gap: .5rem; }
+.dsh-mod__resto b { color: var(--ck-text); font-variant-numeric: tabular-nums; }
+
+/* ── Gestionar usuario › Panel principal ────────────────────────────────────── */
+.dsh-pu { display: grid; gap: .7rem; max-width: 46rem; }
+.dsh-pu__quien { display: block; margin: 0; font-size: .84rem; color: var(--ck-muted); }
+.dsh-pu__quien .crm-ico { width: 1rem; height: 1rem; vertical-align: -.15em; margin-right: .3rem; }
+.dsh-pu__sec { display: grid; gap: 1rem; padding: 1rem 1.1rem 1.15rem; }
+.dsh-pu__lista { display: grid; gap: .3rem; margin: .45rem 0 .4rem; padding: 0; list-style: none; }
+.dsh-pu__lista li { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) auto; align-items: center; gap: .55rem; min-height: 40px; padding: .35rem .6rem;
+  border-radius: 10px; font-size: .84rem; color: var(--ck-text); background: var(--ck-soft); }
+.dsh-pu__lista li > .crm-ico { width: 1rem; height: 1rem; color: var(--ck-acc); }
+.dsh-pu__lista em { display: inline-flex; align-items: center; gap: .25rem; font-style: normal; font-size: .74rem; font-weight: 700; color: var(--ck-ok); text-align: right; }
+.dsh-pu__lista em .crm-ico { width: .85rem; height: .85rem; }
+.dsh-pu__lista li.is-no { color: var(--ck-muted); } .dsh-pu__lista li.is-no > .crm-ico { color: var(--ck-muted); }
+.dsh-pu__lista li.is-no em { color: var(--ck-warn); }
+.dsh-pu__nota { display: block; font-size: .74rem; color: var(--ck-muted); max-width: 70ch; }
+.dsh-pu__pie { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; } .dsh-pu__pie small { font-size: .74rem; color: var(--ck-muted); }
+@media (max-width: 420px) { .dsh-pu__lista li { grid-template-columns: 1.2rem minmax(0, 1fr); } .dsh-pu__lista em { grid-column: 2; justify-self: start; } }
+
+/* Página real (dash-3): estados, fallos por bloque, sin información, detalle de módulo y diagnóstico */
+.dsh-pagina { display: grid; gap: .4rem; min-width: 0; align-content: start; }
+.dsh-custom { display: flex; align-items: flex-end; gap: .5rem; flex-wrap: wrap; }
+.dsh-custom .ck-field { margin: 0; }
+.dsh-vacio { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .82rem; color: var(--ck-muted); }
+.dsh-vacio .crm-ico { width: 1rem; height: 1rem; }
+.dsh-cita > b { display: grid; line-height: 1.15; } .dsh-cita > b small { font-size: .68rem; font-weight: 600; color: var(--ck-muted); }
+.dsh-cita:disabled { cursor: default; }
+.dsh-est { text-transform: capitalize; }
+.dsh-fallo { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; padding: .9rem 1rem; color: var(--ck-text); }
+.dsh-fallo > .crm-ico { width: 1.2rem; height: 1.2rem; color: var(--ck-warn); }
+.dsh-fallo div { display: grid; flex: 1 1 12rem; } .dsh-fallo small { color: var(--ck-muted); font-size: .78rem; }
+.dsh-sininfo { display: grid; justify-items: center; gap: .4rem; padding: 2rem 1rem; text-align: center; color: var(--ck-muted); }
+.dsh-sininfo .crm-ico { width: 2rem; height: 2rem; color: var(--ck-acc); }
+.dsh-sininfo h3 { margin: 0; color: var(--ck-text); } .dsh-sininfo p { margin: 0; max-width: 46ch; }
+.dsh-modkpis { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.dsh-modkpis li { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) auto auto; align-items: center; gap: .55rem; padding: .5rem .65rem;
+  border-radius: 10px; background: var(--ck-soft); font-size: .86rem; color: var(--ck-text); }
+.dsh-modkpis li > .crm-ico { width: 1rem; height: 1rem; color: var(--ck-acc); }
+.dsh-modkpis b { font-variant-numeric: tabular-nums; }
+.dsh-modkpis small { font-size: .72rem; font-weight: 700; } .dsh-modkpis .is-up { color: var(--ck-ok); } .dsh-modkpis .is-down { color: var(--ck-danger); }
+.dsh-diag { margin: .4rem 0 0; font-size: .74rem; color: var(--ck-muted); }
+.dsh-esq__b { border-radius: var(--ck-r); background: linear-gradient(90deg, var(--ck-soft) 25%, color-mix(in srgb, var(--ck-soft) 60%, var(--ck-card)) 50%, var(--ck-soft) 75%);
+  background-size: 200% 100%; animation: dshBrillo 1.4s ease-in-out infinite; }
+.dsh-esq__b.is-frase { height: 64px; } .dsh-esq__b.is-kpi { height: 92px; } .dsh-esq__b.is-graf { height: 300px; } .dsh-esq__b.is-cab { display: none; }
+@keyframes dshBrillo { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .dsh-esq__b { animation: none; } }
+@media print { .dsh-cab__acc, .dsh-vercomo, .ck-dock, .ck-conm, .ck-barras__rep { display: none !important; } .dsh-cab { position: static; } }
+.dsh-cita > b { white-space: nowrap; }

@@ -484,7 +484,27 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
       `puede_personalizar_dashboard` (hereda de «Ver dashboard»).
     - Probado con usuarios simulados por rol (superadmin, recepción, médico, contabilidad, sin permisos): cada uno recibe
       solo lo suyo. Script de prueba con esbuild y datos ficticios, fuera del repo.
-  - **Sigue dash-3:** la pantalla `/` (`modulos/inicio/`) con estos datos y las piezas de `kit/graficas/`.
+  - **dash-3 hecho (primera versión):** la pantalla `/` (`modulos/inicio/`, hoja `kit/estilos/modulos/dashboard*.css`,
+    prefijo `dsh-`).
+    - Cabecera fija: saludo, perfil, período (PestanasGoo; «Más» con mes anterior, trimestre y personalizado), modo privado,
+      Nueva cita, menú ⋯ (actualizar, CSV con bitácora en `POST /api/dashboard/exportar`, imprimir) y «Ver como».
+    - Frase de estado por reglas, lo urgente (las alertas), accesos del perfil (Dock), pulso, citas por día
+      (`BarrasEstado`) + Hoy, mapa de calor (`MapaCalor`), Explorar y Tus módulos con su detalle.
+    - El orden de las secciones sale del perfil. Sin «Ver dashboard» se ve solo el saludo y los accesos.
+    - Esqueleto, fallo por bloque con «Reintentar» y aviso «No hay información».
+    - Se retiró el boceto de `/kit`.
+    - La Agenda acepta `?dia=AAAA-MM-DD` (el botón de la burbuja).
+    - Probado con la respuesta real de la API (base local, datos ficticios) servida a la web compilada: superadmin,
+      recepción y sin permisos, en 375/768/1280, claro y oscuro. Nada se sale y no hay errores de consola.
+      `auditar-kit`: inicio 100 %.
+  - **Falta del plan para cerrar el Dashboard:**
+    - dash-4: perfiles afinados y la vista «Mi consulta» con los datos del médico.
+    - dash-5: Gestionar usuario › Panel principal.
+    - dash-6: Mi panel, meta, instantánea, modo TV.
+    - dash-7: 3D en el resto del CRM.
+    - dash-8: agentes de cierre.
+    - Pendientes de dash-3: «Hay datos nuevos · Congelar», la lectura rápida del mapa de calor, el bullet chart con la meta
+      (espera las metas de Configuraciones › Clínica) y la vista sin conexión con la última foto.
 - **Cuenta `dreamy-johnson` (28-nov):**
   - **Agenda y Seguros cerrados:**
     - plan de la Agenda ag-1 … ag-6 y R1–R3 (#221);

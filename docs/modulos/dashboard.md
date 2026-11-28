@@ -34,7 +34,7 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
 | Bloques de datos (reusan `bloqueCitas`/`bloqueFinanzas` de Reportes; fin-11 los usará) | `apps/api/src/modulos/tablero/` (dash-2 ✓) |
 | Endpoint | `GET /api/dashboard/datos?rango=&desde=&hasta=&vista=` (dash-2 ✓) |
 | Piezas del kit | `apps/web/src/kit/graficas/`: `TarjetaGrafica`, `BarrasEstado`, `MapaCalor`, `BurbujaEstado`, `Grafica` (dash-1 ✓) |
-| Pantalla | `apps/web/src/modulos/inicio/` → `/` (dash-3) |
+| Pantalla | `apps/web/src/modulos/inicio/` → `/` (dash-3 ✓ primera versión; hoja `kit/estilos/modulos/dashboard*.css`) |
 | Gestionar usuario › Panel principal | `apps/web/src/modulos/usuarios/` (dash-5) |
 
 ## Reestructuración (qué cambia de lugar o de orden)
@@ -47,6 +47,30 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
 - **Período** con `PestanasGoo` (como el PHP); «Más» con mes anterior, trimestre y personalizado.
 - **Ver como** pasa a ser el permiso `puede_dashboard_ver_como` (hereda de `puede_configurar_sistema`) en vez de «superadmin o admin».
 - **Auto-actualizar cada 2 min** → «Hay datos nuevos · Actualizar» sin mover la pantalla, y «Congelar» (plan §6b-C).
+
+## Avance (28-nov-2026)
+- **Hecho (dash-3):**
+  - saludo y perfil;
+  - rangos con «Más» y personalizado;
+  - Nueva cita (abre la Agenda con `?nueva=1`) y las próximas citas (abren `?cita=ID`);
+  - menú ⋯: actualizar, CSV con BOM y bitácora, imprimir;
+  - auto-actualizar cada 2 min;
+  - «Ver como» con su permiso;
+  - accesos del perfil (solo los que puede abrir, con 2 o más);
+  - pulso;
+  - citas por día con 2D · 3D, burbuja, fantasma, días fuera de lo normal y «Ver las citas de ese día»;
+  - Hoy;
+  - mapa de calor 2D · 3D;
+  - Explorar: métodos, servicios, gastos, estudios, canal y disponible;
+  - Tus módulos con detalle;
+  - alertas como «Lo urgente»;
+  - esqueleto, fallo por bloque, «No hay información» y diagnóstico para el superadmin;
+  - modo privado.
+- **Falta para paridad completa:**
+  - lectura rápida del mapa de calor (día y hora pico, hora tranquila, mañana frente a tarde);
+  - tipo barras / líneas y «Ver como tabla» o «Descargar imagen» en el menú de cada gráfica;
+  - serie de ingresos y egresos (flujo de efectivo) como gráfica principal del perfil Finanzas.
+  Se marca cada casilla de abajo cuando se compruebe contra el PHP con los mismos datos.
 
 ## Lista de paridad
 

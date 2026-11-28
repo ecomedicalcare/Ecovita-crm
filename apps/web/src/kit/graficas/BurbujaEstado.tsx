@@ -6,8 +6,8 @@ import { GrupoAvatares } from '../piezas-movimiento';
  * Burbuja de estado (regla de Carlos, 28-nov-2026 · docs/flujo-migracion.md §1i): tarjeta flotante oscura de alto contraste,
  * igual en claro y en oscuro, sobre la barra o celda elegida. Lleva la etiqueta, el valor, la comparación, el chip «Pico»
  * (acento del módulo), una nota opcional (día fuera de lo normal), el desglose de los 4 mayores, quiénes participaron y
- * una acción «Ver detalle». Se coloca arriba si cabe, si no debajo, y si tampoco, pegada arriba; en una gráfica angosta
- * (< 560 px) se acomoda debajo de la gráfica en vez de flotar. `x` e `y` en % de la caja de la gráfica.
+ * una acción «Ver detalle». Flota arriba de la barra si cabe, si no abajo; si no cabe flotando o la gráfica es angosta
+ * (< 560 px), se acomoda debajo de la gráfica, dentro de su tarjeta (nunca tapa otra tarjeta). `x` e `y` en % de la caja de la gráfica.
  */
 export interface DatosBurbuja {
   etiqueta: string;
@@ -31,7 +31,7 @@ export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: numbe
     if (caja.clientWidth < 560) setPos({ clase: 'is-debajo', top: 'auto' });
     else if (py >= h) setPos({ clase: '', top: `${y}%` });
     else if (H - py >= h) setPos({ clase: 'is-abajo', top: `${y}%` });
-    else setPos({ clase: 'is-fija', top: '0px' });
+    else setPos({ clase: 'is-debajo', top: 'auto' }); // no cabe flotando: va debajo de la gráfica, dentro de su tarjeta
   }, [x, y, d.etiqueta]);
 
   const desglose = (d.desglose ?? []).slice(0, 4);

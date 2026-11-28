@@ -8,7 +8,6 @@ import { MuestraGaleria } from './MuestraGaleria';
 import { MuestraAccion } from './MuestraAccion';
 import { MuestraMovimiento } from './MuestraMovimiento';
 import { MuestraGraficas } from './MuestraGraficas';
-import { BocetoDashboard } from './boceto-dash/BocetoDashboard';
 
 /**
  * Muestra del kit visual (solo superadmin): todas las piezas de crm-kit en una página, para comparar
@@ -51,7 +50,6 @@ export function PaginaKit() {
             { valor: 'accion', etiqueta: 'Acción y validación', icono: 'badge-check', color: '#059669' },
             { valor: 'movimiento', etiqueta: 'Movimiento', icono: 'wand-sparkles', color: '#db2777' },
             { valor: 'graficas', etiqueta: 'Gráficas 2D · 3D', icono: 'chart-column', color: '#7c3aed' },
-            { valor: 'dashboard', etiqueta: 'Boceto · Dashboard', icono: 'layout-dashboard', color: '#1a66d6' },
           ]}
           paneles={{
             botones: <MuestraBotones />,
@@ -62,7 +60,6 @@ export function PaginaKit() {
             accion: <MuestraAccion />,
             movimiento: <MuestraMovimiento />,
             graficas: <MuestraGraficas />,
-            dashboard: <BocetoDashboard />,
           }}
         />
       </div>
