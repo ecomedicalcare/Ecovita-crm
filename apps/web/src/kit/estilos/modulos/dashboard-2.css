@@ -115,3 +115,11 @@
 .dsh-riesgo h4 .crm-ico { width: .95rem; height: .95rem; color: var(--ck-warn); } .dsh-riesgo h4 small { font-weight: 600; color: var(--ck-muted); }
 .dsh-riesgo ul { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
 .dsh-est.is-alto { color: var(--ck-danger); background: color-mix(in srgb, var(--ck-danger) 12%, transparent); }
+
+/* dash-8 · accesibilidad (WCAG 1.4.3): en claro, los textos verdes y ámbar se oscurecen hacia el texto (como 08-impecable §1) */
+:root:not([data-theme="dark"]) :is(.dsh-pu__lista li.is-si em, .dsh-modkpis .is-up, .dsh-est.is-en-sala, .ck-kpic__c.is-up) { color: color-mix(in srgb, var(--ck-ok) 62%, var(--ck-text)); }
+:root:not([data-theme="dark"]) :is(.dsh-pu__lista li.is-no em, .dsh-est.is-pendiente, .dtv-pausa, .dtv-urg .is-warning b) { color: color-mix(in srgb, var(--ck-warn) 58%, var(--ck-text)); }
+:root:not([data-theme="dark"]) .ck-graf__rot.is-meta { fill: color-mix(in srgb, var(--ck-ok) 62%, var(--ck-text)); }
+.dtv-pausa:empty { padding: 0; background: none; }
+/* La cabecera fija del panel no tapa el foco al recorrer con Tab (WCAG 2.4.11) */
+html:has(.dsh-pagina) { scroll-padding-top: 11rem; }

@@ -46,8 +46,12 @@ export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: numbe
     const graf = ancla.current?.parentElement, b = ref.current;
     graf?.addEventListener('pointerleave', salir); graf?.addEventListener('pointerenter', quedar);
     b?.addEventListener('pointerleave', salir); b?.addEventListener('pointerenter', quedar);
+    // Esc la cierra aunque se haya abierto con el mouse (WCAG 1.4.13); marca el evento para que no cierre también un modal
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); mia(); } };
+    document.addEventListener('keydown', esc, true);
     document.addEventListener('pointerdown', fuera);
     return () => {
+      document.removeEventListener('keydown', esc, true);
       window.clearTimeout(reloj);
       graf?.removeEventListener('pointerleave', salir); graf?.removeEventListener('pointerenter', quedar);
       b?.removeEventListener('pointerleave', salir); b?.removeEventListener('pointerenter', quedar);
@@ -80,12 +84,16 @@ export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: numbe
   const desglose = (d.desglose ?? []).slice(0, 4);
   const max = Math.max(1, ...desglose.map((r) => r.v));
   const burbuja = (
-    <div ref={ref} className={`ck-burb ${pos?.abajo ? 'is-abajo' : ''}`} role="status" aria-live="polite"
+    <div ref={ref} className={`ck-burb ${pos?.abajo ? 'is-abajo' : ''}`}
       style={{ left: pos?.left ?? -9999, top: pos?.top ?? 0, ['--flecha' as string]: `${pos?.flecha ?? 0}px`, visibility: pos && !pos.fuera ? undefined : 'hidden' }}>
       <div className="ck-burb__cab">
         <span className="ck-burb__etq">{d.etiqueta}</span>
         {d.pico && <span className="ck-burb__pico"><Icono n="flame" /> {typeof d.pico === 'string' ? d.pico : 'Pico'}</span>}
-        {onCerrar && <button type="button" className="ck-burb__x" aria-label="Cerrar la burbuja" onClick={onCerrar}><Icono n="x" /></button>}
+        {onCerrar && <button type="button" className="ck-burb__x" aria-label="Cerrar la burbuja" onClick={() => {
+          // Al cerrar con la ×, el foco vuelve a la gráfica (no se pierde en la página · WCAG 2.4.3)
+          ancla.current?.parentElement?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
+          onCerrar();
+        }}><Icono n="x" /></button>}
       </div>
       <div className="ck-burb__val">
         <b>{d.valor}</b>
@@ -108,5 +116,6 @@ export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: numbe
       )}
     </div>
   );
-  return <><span ref={ancla} hidden />{createPortal(burbuja, document.body)}</>;
+  // Lector de pantalla: un aviso corto (no toda la burbuja) cada vez que cambia la barra elegida
+  return <><span ref={ancla} className="ck-sr" role="status">{`${d.etiqueta}: ${d.valor}${d.pico ? `, ${typeof d.pico === 'string' ? d.pico.toLowerCase() : 'pico'}` : ''}`}</span>{createPortal(burbuja, document.body)}</>;
 }

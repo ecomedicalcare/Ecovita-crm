@@ -18,7 +18,15 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (abierto) setM(d.mi_panel); }, [abierto]);
   const base = PERFILES_DASH[d.perfil.id].secciones, orden = [...m.orden.filter((s) => base.includes(s)), ...base.filter((s) => !m.orden.includes(s))];
-  const mover = (i: number, a: number) => { const o = [...orden]; [o[i], o[i + a]] = [o[i + a]!, o[i]!]; setM({ ...m, orden: o }); };
+  const [aviso, setAviso] = useState('');
+  const nombre = (s: string) => SECCIONES_DASH.find(([k]) => k === s)?.[1] ?? s;
+  const mover = (i: number, a: number) => {
+    const o = [...orden], s = o[i]!; [o[i], o[i + a]] = [o[i + a]!, o[i]!]; setM({ ...m, orden: o });
+    // Se anuncia la nueva posición y, si el botón usado queda deshabilitado (primero o último), el foco pasa al otro
+    setAviso(`${nombre(s)}, posición ${i + a + 1} de ${o.length}`);
+    const j = i + a, dir = j === 0 ? 'bajar' : j === o.length - 1 ? 'subir' : a < 0 ? 'subir' : 'bajar';
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-mover="${s}:${dir}"]`)?.focus());
+  };
   const ver = (k: string, si: boolean) => setM({ ...m, ocultas: si ? m.ocultas.filter((x) => x !== k) : [...m.ocultas, k] });
   const mods = d.modulos?.ok ? d.modulos.d : [];
   const guardar = async (t: MiPanelDash, msg: string) => {
@@ -34,14 +42,15 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
       </>}>
       <div className="ck-apilado">
         <span className="ck-label">Secciones</span>
+        <span className="ck-sr" role="status">{aviso}</span>
         <ul className="dsh-pu__lista">
           {orden.map((s, i) => (
             <li key={s} className={m.ocultas.includes(s) ? 'is-no' : 'is-si'}>
-              <Icono n="grip-vertical" /><span>{SECCIONES_DASH.find(([k]) => k === s)?.[1]}</span>
+              <Icono n="grip-vertical" /><span>{nombre(s)}</span>
               <em className="dsh-mp__acc">
-                <BotonIcono icono="chevron-up" etiqueta="Subir" disabled={i === 0} onClick={() => mover(i, -1)} />
-                <BotonIcono icono="chevron-down" etiqueta="Bajar" disabled={i === orden.length - 1} onClick={() => mover(i, 1)} />
-                <Interruptor aria-label="Mostrar" checked={!m.ocultas.includes(s)} onChange={(e) => ver(s, e.target.checked)} />
+                <BotonIcono icono="chevron-up" etiqueta={`Subir ${nombre(s)}`} data-mover={`${s}:subir`} disabled={i === 0} onClick={() => mover(i, -1)} />
+                <BotonIcono icono="chevron-down" etiqueta={`Bajar ${nombre(s)}`} data-mover={`${s}:bajar`} disabled={i === orden.length - 1} onClick={() => mover(i, 1)} />
+                <Interruptor aria-label={`Mostrar ${nombre(s)}`} checked={!m.ocultas.includes(s)} onChange={(e) => ver(s, e.target.checked)} />
               </em>
             </li>
           ))}
@@ -55,9 +64,9 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
                 <li key={x.id} className={m.ocultas.includes(x.id) ? 'is-no' : 'is-si'}>
                   <Icono n={x.icono} /><span>{x.titulo}</span>
                   <em className="dsh-mp__acc">
-                    <BotonIcono icono="pin" className={fijo ? 'is-on' : ''} etiqueta={fijo ? 'Quitar de fijados' : 'Fijar primero'} aria-pressed={fijo}
+                    <BotonIcono icono="pin" className={fijo ? 'is-on' : ''} etiqueta={fijo ? `Quitar ${x.titulo} de fijados` : `Fijar ${x.titulo} primero`} aria-pressed={fijo}
                       onClick={() => setM({ ...m, fijados: fijo ? m.fijados.filter((y) => y !== x.id) : [...m.fijados, x.id] })} />
-                    <Interruptor aria-label="Mostrar" checked={!m.ocultas.includes(x.id)} onChange={(e) => ver(x.id, e.target.checked)} />
+                    <Interruptor aria-label={`Mostrar ${x.titulo}`} checked={!m.ocultas.includes(x.id)} onChange={(e) => ver(x.id, e.target.checked)} />
                   </em>
                 </li>
               );
