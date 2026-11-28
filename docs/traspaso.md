@@ -444,6 +444,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - Esperando a Carlos: el arreglo de la pieza `Tarjeta` a 375 px.
   - Configuraciones acomodado en cada resolución (#213, aprobado por Carlos).
   - **rep-3 hecha** (Reportes › Inventario: conciliación almacén contra contabilidad, sin migración).
+  - rep-3 fusionada (#214).
+  - **Plan de editores, impresos, collages, firmas y escaneo** (`docs/plan-editores-impresos.md`) y 4 agentes nuevos en
+    `.claude/agents/`. Esperando las decisiones de Carlos (§5); no se audita hasta que él lo diga.
   - **Sigue:** rep-4 (producción médica y caja), si Carlos no dice otra cosa.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
   Nómina): `docs/plan-reportes.md`.
