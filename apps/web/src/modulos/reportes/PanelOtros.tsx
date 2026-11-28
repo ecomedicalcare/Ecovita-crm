@@ -2,6 +2,8 @@ import { useCallback } from 'react';
 import type { DatosRep } from '@ecovita/shared';
 import { iniciales, nf, usePaleta } from '@/kit';
 import { Grafica } from './Grafica';
+import { GraficaBarras } from '@/kit/graficas';
+const rdLocal = (v: number) => `RD$ ${v.toLocaleString('es-DO', { maximumFractionDigits: 0 })}`;
 import { Barras, C, Kpi, Leyenda, Tarjeta, Vacio, corto, etqFecha, rd } from './piezas';
 
 /** Pestañas Pacientes, Médicos y Finanzas (reportes.js › PINTAR y GRAF, mismo contenido; Finanzas con la fuente única). */
@@ -30,10 +32,10 @@ export function PanelPacientes({ d }: { d: DatosRep }) {
         nota={`${r.recurrentes} de ${tot} pacientes atendidos`} />}
     </div>
     <div className="rp-grid">
-      <Tarjeta titulo="Pacientes nuevos" icono="user-plus" hint={d.rango.etiqueta} span={8}><Grafica cfg={nue} etiqueta="Pacientes nuevos en el período" /></Tarjeta>
+      <Tarjeta titulo="Pacientes nuevos" icono="user-plus" hint={d.rango.etiqueta} span={8}><GraficaBarras cfg={nue} clave="rep:nuevos" etiqueta="Pacientes nuevos en el período" /></Tarjeta>
       <Tarjeta titulo="Primera vez y recurrentes" icono="repeat" span={4}>{r && tot ? <><Grafica cfg={rec} alto={170} etiqueta="Primera vez contra recurrentes" />
         <Leyenda items={[['#06b6d4', 'Primera vez', r.nuevos], ['#14b8a6', 'Ya habían venido', r.recurrentes]]} /></> : <p className="rp-vacio">Sin pacientes atendidos en el período.</p>}</Tarjeta>
-      <Tarjeta titulo="Por edad" icono="cake" hint="pacientes activos" span={7}><Grafica cfg={edad} etiqueta="Pacientes por edad" /></Tarjeta>
+      <Tarjeta titulo="Por edad" icono="cake" hint="pacientes activos" span={7}><GraficaBarras cfg={edad} clave="rep:edad" etiqueta="Pacientes por edad" /></Tarjeta>
       <Tarjeta titulo="Por sexo" icono="venus-and-mars" span={5}><Grafica cfg={sexo} alto={190} etiqueta="Pacientes por sexo" />
         <Leyenda items={Object.entries(p.sexo).map(([k, v], i) => [SEXO[i]!, k, v])} /></Tarjeta>
     </div>
@@ -63,7 +65,7 @@ export function PanelMedicos({ d }: { d: DatosRep }) {
       {!!m.sin_medico && <p className="rp-nota">{nf(m.sin_medico)} cita(s) del período sin médico asignado.</p>}
       {F && <p className="rp-nota">«Cobrado» es la producción de cada médico: lo cobrado repartido por estudio, igual que el recibo de cierre.</p>}
     </Tarjeta>
-    <Tarjeta titulo="Citas y atendidas por médico" icono="chart-bar" span={6}><Grafica cfg={bar} alto={Math.max(260, m.lista.length * 44 + 60)} etiqueta="Citas y atendidas por médico" />
+    <Tarjeta titulo="Citas y atendidas por médico" icono="chart-bar" span={6}><GraficaBarras cfg={bar} clave="rep:medicos" etiqueta="Citas y atendidas por médico" />
       <Leyenda items={[[C.conf, 'Citas'], [C.comp, 'Atendidas']]} /></Tarjeta>
   </div>;
 }
@@ -87,7 +89,7 @@ export function PanelFinanzas({ d }: { d: DatosRep }) {
       <Kpi etiqueta="Gastos" icono="receipt" k={K.gastos} nota="Contabilidad › Gastos" /><Kpi etiqueta="Utilidad" icono="piggy-bank" k={K.utilidad} />
       <Kpi etiqueta="Ticket promedio" icono="ticket" k={K.ticket} nota="Por cobro" /></div>
     <div className="rp-grid">
-      <Tarjeta titulo="Ingresos contra gastos" icono="chart-candlestick" hint={d.rango.etiqueta} span={8}><Grafica cfg={flujo} alto={280} etiqueta="Ingresos, gastos y utilidad del período" />
+      <Tarjeta titulo="Ingresos contra gastos" icono="chart-candlestick" hint={d.rango.etiqueta} span={8}><GraficaBarras cfg={flujo} clave="rep:flujo" etiqueta="Ingresos, gastos y utilidad del período" formato={rdLocal} />
         <Leyenda items={[[C.ing, 'Ingresos'], [C.gas, 'Gastos'], [C.neto, 'Utilidad']]} /></Tarjeta>
       <Tarjeta titulo="Salud del período" icono="heart-pulse" span={4}>
         <div className="rp-stats">

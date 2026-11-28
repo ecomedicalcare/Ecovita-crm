@@ -10,3 +10,5 @@ export { ConmutadorVista } from './ConmutadorVista';
 export { useVista3D, type Vista } from './useVista3D';
 export { TarjetaGrafica } from './TarjetaGrafica';
 export { descargarImagen } from './imagen';
+export { BarrasSeries, type SerieBarras } from './BarrasSeries';
+export { GraficaBarras } from './GraficaBarras';

@@ -1,3 +1,4 @@
+import { ConmutadorVista, MapaCalor, useVista3D } from '@/kit/graficas';
 import type { ReactNode } from 'react';
 import type { KpiRep } from '@ecovita/shared';
 import { Icono, KpiChispa, nf } from '@/kit';
@@ -61,18 +62,17 @@ export function Embudo({ filas }: { filas: { k: string; n: number }[] }) {
   );
 }
 
+/** Mapa de calor día × hora con 2D · 3D y burbuja (dash-7 · §1i). La cifra de cada celda está en la burbuja y en la tabla. */
 export function Calor({ h }: { h: { m: number[][]; hmin: number; hmax: number } }) {
-  const max = Math.max(1, ...h.m.flat());
+  const [vista, setVista, giro, girar] = useVista3D('rep:calor');
   if (!h.m.flat().some((n) => n > 0)) return <p className="rp-vacio">Sin citas en este período.</p>;
   const horas = Array.from({ length: h.hmax - h.hmin + 1 }, (_, i) => h.hmin + i);
   return (
-    <div className="rp-calor" role="table" aria-label="Citas por día y hora" style={{ ['--cols' as string]: horas.length }}>
-      <div className="rp-calor__f" role="row"><span />{horas.map((x) => <span key={x} className="rp-calor__l" role="columnheader">{x % 12 || 12}{x < 12 ? 'a' : 'p'}</span>)}</div>
-      {h.m.map((fila, d) => (
-        <div key={d} className="rp-calor__f" role="row"><span className="rp-calor__l" role="rowheader">{DIAS[d]}</span>
-          {horas.map((x) => { const n = fila[x] ?? 0; return <span key={x} role="cell" className="rp-calor__c" title={`${DIAS[d]} ${x}:00 · ${n} cita(s)`}
-            style={{ ['--a' as string]: n ? Math.max(0.14, n / max) : 0 }}>{n || ''}</span>; })}
-        </div>))}
+    <div className="ck-grafbarras">
+      <div className="ck-grafbarras__her"><ConmutadorVista vista={vista} onVista={setVista} onGirar={girar} /></div>
+      <MapaCalor cifras vista={vista} giro={giro} etiqueta="Citas por día y hora" etiquetaPico="Hora pico" formato={(n) => `${n} ${n === 1 ? 'cita' : 'citas'}`}
+        filas={DIAS} columnas={horas.map((x) => `${x % 12 || 12} ${x < 12 ? 'a. m.' : 'p. m.'}`)} ejeColumnas={horas.map((x) => `${x % 12 || 12}${x < 12 ? 'a' : 'p'}`)}
+        valores={h.m.map((fila) => horas.map((x) => fila[x] ?? 0))} />
     </div>
   );
 }

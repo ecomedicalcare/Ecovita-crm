@@ -7,6 +7,8 @@ import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import type { FiltroRep } from './api';
 import { Grafica } from './Grafica';
+import { GraficaBarras } from '@/kit/graficas';
+const rdLocal = (v: number) => `RD$ ${v.toLocaleString('es-DO', { maximumFractionDigits: 0 })}`;
 import { Kpi, Leyenda, corto, rd } from './piezas';
 
 /**
@@ -40,7 +42,7 @@ export function PanelContables({ f }: { f: FiltroRep }) {
       <div className="rp-kpis rp-kpis--conc">{d.kpis.map((x) => <Kpi key={x.k} etiqueta={x.t} icono={x.icono} k={aKpi(x)} />)}</div>
       <div className="rp-dos">
         {d.serie.length > 0 && <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="chart-column" /> Ingresos y egresos por mes</h2><span className="rp-card__hint">{d.etiqueta}</span></header>
-          <Grafica cfg={graf} alto={220} etiqueta="Ingresos y egresos por mes" />
+          <GraficaBarras cfg={graf} clave="rep:contables" etiqueta="Ingresos y egresos por mes" formato={rdLocal} />
           <Leyenda items={[[pal[0]!, 'Ingresos'], [pal[3] ?? pal[1]!, 'Costos y gastos']]} /></article>}
         <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="scale" /> Balance y efectivo</h2><span className="rp-card__hint">Al {d.hasta_calc.split('-').reverse().join('/')}</span></header>
           <ul className="rp-alms">

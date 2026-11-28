@@ -24,6 +24,8 @@ export interface PropsCalor {
   pasoColumnas?: number;
   etiquetaPico?: string;
   detalle?: (f: number, c: number) => Partial<DatosBurbuja>;
+  /** En 2D, la cifra dentro de cada celda (como el mapa de Reportes del PHP). */
+  cifras?: boolean;
 }
 
 const Calor3D = lazy(() => import('./Calor3D'));
@@ -93,9 +95,9 @@ export function MapaCalor(p: PropsCalor) {
         <div key={filas[f]} className="ck-calor__fila" style={{ ['--cols' as string]: columnas.length } as CSSProperties}>
           <span aria-hidden="true">{filas[f]}</span>
           {fila.map((v, c) => (
-            <span key={c} aria-hidden="true" className={`ck-celda ${v ? '' : 'is-cero'} ${act?.[0] === f && act?.[1] === c ? 'is-on' : ''}`}
+            <span key={c} aria-hidden="true" className={`ck-celda ${v ? '' : 'is-cero'} ${act?.[0] === f && act?.[1] === c ? 'is-on' : ''} ${v / max > 0.55 ? 'is-fuerte' : ''}`}
               style={{ ['--i' as string]: (v / max).toFixed(2) } as CSSProperties}
-              onPointerEnter={() => setAct([f, c])} onClick={() => setAct([f, c])} />
+              onPointerEnter={() => setAct([f, c])} onClick={() => setAct([f, c])}>{p.cifras && v ? v : null}</span>
           ))}
         </div>
       ))}

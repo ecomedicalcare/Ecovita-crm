@@ -125,3 +125,22 @@
 /* Anotaciones del día (feriados, ausencias): marca bajo la barra y línea azul en la burbuja */
 .ck-barra__marca { fill: var(--ck-info); }
 .ck-burb__nota.is-anot { color: #bfdbfe; background: rgba(37,99,235,.2); }
+
+/* dash-7: GraficaBarras (adaptador de las barras de Chart.js) y barras horizontales de BarrasSeries */
+.ck-grafbarras { position: relative; display: grid; gap: .4rem; min-width: 0; }
+.ck-grafbarras__her { display: flex; justify-content: flex-end; }
+.ck-grafbarras .ck-alt { transform: scale(.92); transform-origin: right center; }
+.ck-hbarras { position: relative; display: grid; gap: .4rem; min-width: 0; }
+.ck-hbarras:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 4px; border-radius: 8px; }
+.ck-hbarras__f { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .15rem .3rem;
+  border-radius: 8px; font-size: .8rem; color: var(--ck-text); cursor: pointer; }
+.ck-hbarras__f.is-on { background: var(--ck-soft); }
+.ck-hbarras__l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-hbarras__p { display: flex; gap: 3px; flex-direction: column; min-width: 0; }
+.ck-hbarras__p.is-apilada { flex-direction: row; gap: 0; height: 12px; border-radius: 6px; overflow: hidden; background: var(--ck-soft); }
+.ck-hbarras__p i { display: block; height: 10px; width: calc(var(--w) * 100%); border-radius: 5px; }
+.ck-hbarras__p.is-apilada i { height: 100%; border-radius: 0; }
+.ck-hbarras__f > b { font-variant-numeric: tabular-nums; font-size: .78rem; }
+.ck-graf__rot.is-escala { font-weight: 600; opacity: .85; }
+.ck-celda { display: grid; place-items: center; font-size: .68rem; font-weight: 700; color: var(--ck-text); font-variant-numeric: tabular-nums; }
+.ck-celda.is-fuerte { color: #fff; }
