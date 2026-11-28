@@ -458,7 +458,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     `.claude/agents/`. Esperando las decisiones de Carlos (§5); no se audita hasta que él lo diga.
   - **Plan de Soporte y Legal** (`docs/plan-soporte-legal.md`) y agente `asesor-legal`. Esperando las decisiones de Carlos (§5).
   - **rep-4 hecha** (Reportes › Producción y caja, sin migración).
-  - **Sigue:** rep-5 (contables y fiscales en la misma pantalla), si Carlos no dice otra cosa.
+  - **rep-5 hecha** (Reportes › Contables y fiscales; arreglado el error 500 del reporte ITBIS de Contabilidad).
+  - **Sigue:** rep-6 (ARS y RR. HH., cuando existan) y rep-7 (envío programado), según diga Carlos.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
   Nómina): `docs/plan-reportes.md`.
   - **Hecho:**

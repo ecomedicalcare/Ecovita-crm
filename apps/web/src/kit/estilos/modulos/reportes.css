@@ -148,3 +148,6 @@
 .rp-dos { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .rp-kpi-mal .ck-kpic__v { color: #dc2626; }
 .rp-filas .ck-fila__t b small { display: block; font-weight: 400; }
+/* rep-5 · Contables y fiscales */
+.rp-otro.is-off { opacity: .6; cursor: default; } .rp-otro.is-off .ck-tag { flex: none; }
+.rp-alms li.is-ok b, .rp-alms li.is-ok span { color: #059669; } .rp-alms li.is-mal b, .rp-alms li.is-mal span { color: #dc2626; }

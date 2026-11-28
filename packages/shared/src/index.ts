@@ -88,3 +88,4 @@ export * from './reportes.js';
 export * from './reportes-comercial.js';
 export * from './reportes-inventario.js';
 export * from './reportes-produccion.js';
+export * from './reportes-contables.js';
