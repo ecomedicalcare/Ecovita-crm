@@ -1,3 +1,4 @@
+import { puedeCorregir } from './cobros';
 import { extrasCita } from './detalleExtra';
 import type { AnioAgenda, DetalleCita, EventosAgenda, KpisAgenda, OpcionesAgenda } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
@@ -29,7 +30,7 @@ export async function opciones(q: Quien): Promise<OpcionesAgenda> {
     perm: {
       ver: puede(q, 'puede_ver_citas'), crear: puede(q, 'puede_crear_citas'), editar: puede(q, 'puede_editar_citas'), eliminar: puede(q, 'puede_eliminar_citas'),
       cambiarEstado: puede(q, 'puede_cambiar_estado'), anularCobro: puede(q, 'puede_anular_facturas'), sobrecupo: puede(q, 'puede_agendar_sobrecupo'), recordatorio: puede(q, 'puede_enviar_recordatorios'), configurar: puede(q, 'puede_configurar_sistema'),
-      hc: puede(q, 'puede_ver_historia_clinica'), pacientes: puede(q, 'puede_ver_pacientes'), tareas: puede(q, 'puede_ver_tareas'), corregirCobro: q.claims.rol === 'superadmin' || q.claims.rol === 'admin',
+      hc: puede(q, 'puede_ver_historia_clinica'), pacientes: puede(q, 'puede_ver_pacientes'), tareas: puede(q, 'puede_ver_tareas'), corregirCobro: puedeCorregir(q),
     },
     medico: yo ? { id: Number(yo.id) } : null,
   };

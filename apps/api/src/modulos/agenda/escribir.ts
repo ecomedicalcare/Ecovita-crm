@@ -86,7 +86,7 @@ export async function flujo(q: Quien, i: In, p: Peticion) {
   const hoy = hoyRd();
   const por = await porQuien(q.uid);
   const r = await tx(async (c) => {
-    const x = await uno<Record<string, unknown>>(`SELECT id, nombre, estado, fecha::date::text AS dia, hora_llegada, hora_inicio_atencion FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c);
+    const x = await uno<Record<string, unknown>>(`SELECT id, coalesce(nullif(trim(nombre), ''), nullif(trim(concat_ws(' ', paciente_nombre, paciente_apellido)), ''), 'El paciente') AS nombre, estado, fecha::date::text AS dia, hora_llegada, hora_inicio_atencion FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c);
     if (!x) throw err('Cita no encontrada.', 404, 'no_encontrado');
     if (['completada', 'cancelada', 'no_show'].includes(String(x.estado)) && paso !== 'deshacer') throw err(`La cita ya está ${String(x.estado).replace('_', '-')}.`, 409, 'estado');
     let msg: string;

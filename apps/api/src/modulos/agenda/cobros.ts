@@ -20,7 +20,8 @@ import { registrarPagoCita, turnoDe } from './pagosTurno';
  */
 type In = Record<string, unknown>;
 const rd = (n: number) => `RD$ ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const puedeCorregir = (q: Quien) => q.claims.rol === 'superadmin' || q.claims.rol === 'admin';
+/** ag-5 R3: permiso propio «Corregir cobros»; el rol admin lo conserva como antes. */
+export const puedeCorregir = (q: Quien) => q.claims.rol === 'admin' || puede(q, 'puede_corregir_cobros');
 
 /** Métodos de pago, cajas y bancos activos (metodos_pago). */
 export async function metodosPago() {
@@ -144,7 +145,7 @@ export async function anularCobro(q: Quien, i: In, p: Peticion) {
 
 /** Corregir método, cuenta y fecha de un cobro (solo administradores). Con la misma cuenta, el asiento no cambia. */
 export async function corregirCobro(q: Quien, i: In, p: Peticion) {
-  exigir(puedeCorregir(q), 'Solo un administrador puede corregir cobros.');
+  exigir(puedeCorregir(q), 'No tienes permiso para corregir cobros.');
   const id = Number(i.id) || 0;
   const motivo = String(i.motivo ?? '').trim().slice(0, 150);
   const fecha = String(i.fecha ?? '').trim();

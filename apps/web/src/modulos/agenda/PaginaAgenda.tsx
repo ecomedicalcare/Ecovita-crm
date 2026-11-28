@@ -165,7 +165,7 @@ export function PaginaAgenda() {
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
           <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(periodoDe(vista), vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
           <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>
-          <Boton variante="ghost" tamano="sm" icono="monitor" onClick={() => setTvAb(true)}>Pantalla TV</Boton>
+          {(op?.perm.cambiarEstado || op?.perm.configurar) && <Boton variante="ghost" tamano="sm" icono="monitor" onClick={() => setTvAb(true)}>Pantalla TV</Boton>}{/* ag-5 R1 */}
         </nav>
         <div className="ag-herr__g ag-herr__vista">
           <ResumenVista vista={vista} fecha={vista === 'sala' ? hoy : fe} desde={ev.datos?.desde} hasta={ev.datos?.hasta} medico={f.medico} />

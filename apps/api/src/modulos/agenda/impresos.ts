@@ -51,7 +51,7 @@ export async function recibo(q: Quien, id: number, p: Peticion) {
 const cap = (s: string) => s.toLocaleLowerCase('es').replace(/(^|\s)\p{L}/gu, (m) => m.toLocaleUpperCase('es'));
 const primera = (s: unknown) => String(s ?? '').trim().split(/\s+/)[0] ?? '';
 
-export async function ticket(q: Quien, id: number) {
+export async function ticket(q: Quien, id: number, p: Peticion) {
   exigir(puede(q, 'puede_ver_citas'));
   const c = await uno<Record<string, unknown>>(`SELECT c.*, to_char(c.fecha, 'YYYY-MM-DD') AS dia, to_char(c.fecha, 'HH24:MI') AS hora, ${fechaSql('c.hora_llegada')} AS llegada,
       m.nombre AS mn, m.apellido AS ma, m.sexo AS ms, t.turno
@@ -62,6 +62,7 @@ export async function ticket(q: Quien, id: number) {
   if (c.dia !== hoyRd()) throw err('El ticket de turno es solo para las citas de hoy.', 409, 'no_hoy');
   if (!c.llegada || !c.turno) throw err('Primero marca la llegada del paciente: ahí se le asigna el turno.', 409, 'sin_llegada');
   const turno = Number(c.turno);
+  await log(q, 'imprimir_ticket', `Ticket de turno T-${String(turno).padStart(2, '0')} de la cita #${id} impreso`, p, id); // ag-5 R2
   const delante = c.hora_inicio_atencion ? null : Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas x JOIN agenda.sala_turnos t ON t.cita_id = x.id AND t.fecha = :f
       WHERE x.deleted_at IS NULL AND x.estado IN ('pendiente', 'confirmada') AND x.hora_llegada IS NOT NULL AND x.hora_inicio_atencion IS NULL AND x.id <> :id AND t.turno < :t`,
   { f: hoyRd(), id, t: turno }))?.n ?? 0);
