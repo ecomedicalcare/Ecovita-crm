@@ -46,7 +46,7 @@ export default function PaginaInventario() {
   const [sp, setSp] = useSearchParams(), f = deUrl(sp), page = Number(sp.get('p')) || 1, kid = Number(sp.get('id')) || null;
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
   const [art, setArt] = useState<PedidoArt | null>(sp.has('nuevo') ? {} : null), [mov, setMov] = useState<api.PedidoMov | null>(sp.get('mov') === 'entrada' || sp.get('mov') === 'salida' ? { tipo: sp.get('mov') as 'entrada' } : null);
-  const [ins, setIns] = useState(false), [oc, setOc] = useState<PedidoOC | null>(null), [rec, setRec] = useState<OrdenCompraDet | null>(null), [provs, setProvs] = useState(false), ocId = Number(sp.get('oc')) || null;
+  const [ins, setIns] = useState(() => sp.get('insumos') === '1'), [oc, setOc] = useState<PedidoOC | null>(null), [rec, setRec] = useState<OrdenCompraDet | null>(null), [provs, setProvs] = useState(false), ocId = Number(sp.get('oc')) || null;
   const [conteo, setConteo] = useState(false), [cat, setCat] = useState(false), [rep, setRep] = useState<PedidoRep | null>(() => (REP_URL.includes(sp.get('reporte') ?? '') ? { tipo: sp.get('reporte') as PedidoRep['tipo'] } : null)), [alms, setAlms] = useState(false);
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true, cadaMs: 30_000 });

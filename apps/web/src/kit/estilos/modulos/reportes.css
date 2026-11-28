@@ -144,3 +144,7 @@
 .rp-cta.is-on { border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); background: color-mix(in srgb, var(--ck-acc) 8%, var(--ck-soft)); } .rp-cta.is-on > .crm-ico { color: var(--ck-acc); }
 .rp-cta:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 .rp-filas .ck-fila:not(.is-cab) > .ck-fila__t.rp-num > :last-child { white-space: nowrap; }
+/* rep-4 · Producción y caja */
+.rp-dos { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.rp-kpi-mal .ck-kpic__v { color: #dc2626; }
+.rp-filas .ck-fila__t b small { display: block; font-weight: 400; }
