@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Ars, LoteArs } from '@ecovita/shared';
-import { Boton, Icono, Panel, nf, toast } from '@/kit';
+import { Boton, Icono, Panel, confirmar, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { PagoLote } from './PagoLote';
@@ -26,6 +26,18 @@ export function Lotes({ abierto, ars, editable, onCerrar }: { abierto: boolean; 
     try { toast('ok', (await api.crearLote(n.ars, n.desde, n.hasta)).mensaje, { ms: 8000 }); setN(null); recargar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const abrirLote = async (l: LoteArs, pagar = false) => { try { setVer({ lote: l, filas: await api.detalleLote({ lote: l.id }), pagar }); } catch (e) { toast('error', (e as Error).message); } };
+  // fin-9e: la factura en PDF y la relación por paciente al correo de la ARS (Carlos, 28-nov); el lote pasa a «enviado»
+  const enviar = async (l: LoteArs) => {
+    const r = await confirmar({ title: `¿Enviar la reclamación ${l.numero}?`, text: `A ${l.ars}, con la factura ${l.factura} en PDF y la relación de los ${l.reclamos} paciente(s).`, icon: 'question',
+      input: 'email', inputLabel: 'Correo de la ARS', inputValue: ars.find((a) => a.id === l.ars_id)?.correo ?? '', inputPlaceholder: 'reclamaciones@ars.com.do', confirmButtonText: 'Enviar',
+      inputValidator: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v ?? '').trim()) ? null : 'Escribe un correo válido.') });
+    if (!r.isConfirmed) return;
+    setOcupado(true);
+    try {
+      const pdf = l.documento_id ? await (await import('../ventas/api')).pdfBase64(l.documento_id).catch(() => null) : null;
+      toast('ok', (await api.enviarLote(l.id, String(r.value).trim(), pdf)).mensaje, { ms: 8000 }); recargar();
+    } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+  };
   const total = (prev ?? []).reduce((s, f) => s + f.monto, 0);
   const tabla = (fs: api.FilaLote[]) => (
     <ul className="sg-rel">{fs.map((f) => <li key={f.id}><span><b>{f.paciente}</b><small>{f.fecha} · {f.estudio}{f.autorizacion ? ` · aut. ${f.autorizacion}` : ''}{f.afiliado ? ` · afiliado ${f.afiliado}` : ''}</small></span>
@@ -58,6 +70,7 @@ export function Lotes({ abierto, ars, editable, onCerrar }: { abierto: boolean; 
             <span><b>{l.numero} · {l.ars}</b><small>{l.desde} — {l.hasta} · {l.reclamos} reclamo(s) · {l.factura}{l.ncf ? ` · NCF ${l.ncf}` : ''}</small></span>
             <b className="sg-monto">RD$ {nf(l.monto, 2)}</b><span className={`ck-tag ck-tag--${ESTADO[l.estado][1]}`}>{ESTADO[l.estado][0]}</span>
             <Boton tamano="sm" icono="list" onClick={() => void abrirLote(l)}>Relación</Boton>
+            {editable && ['emitido', 'enviado'].includes(l.estado) && <Boton tamano="sm" icono="send" disabled={ocupado} onClick={() => void enviar(l)}>{l.estado === 'enviado' ? 'Reenviar' : 'Enviar'}</Boton>}
             {editable && ['emitido', 'enviado'].includes(l.estado) && <Boton tamano="sm" variante="soft" icono="hand-coins" onClick={() => void abrirLote(l, true)}>Registrar pago</Boton>}
             {l.documento_id && <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/ventas/${l.documento_id}`}>Factura</Link>}
           </li>))}</ul>)}

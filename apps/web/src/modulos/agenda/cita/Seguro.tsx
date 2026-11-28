@@ -16,17 +16,18 @@ export function Seguro({ f, poner, op }: { f: FormCita; poner: Poner; op: Opcion
     let vivo = true;
     void seguros(f.paciente_id).then((l) => {
       const s = l[0];
-      if (vivo && s && !f.ars_id) { poner('ars_id', s.ars_id); poner('ars_afiliado', s.afiliado); }
+      if (vivo && s && !f.ars_id) { poner('ars_id', s.ars_id); poner('ars_afiliado', s.afiliado); poner('ars_plan', s.plan ?? ''); }
     }).catch(() => undefined);
     return () => { vivo = false; };
   }, [f.paciente_id]); // eslint-disable-line react-hooks/exhaustive-deps
-  // fin-9b: con la ARS y los estudios elegidos, la cobertura se llena sola con su tarifario (solo donde está vacía)
+  // fin-9b: con la ARS y los estudios elegidos, la cobertura se llena sola con su tarifario (solo donde está vacía);
+  // fin-9e: con la tarifa del plan del afiliado si la tiene
   const [pide, setPide] = useState<string[]>([]);
   const items = f.estudios.map((e) => e.item_id ?? 0).filter(Boolean).join(',');
   useEffect(() => {
     if (!f.ars_id || !items) return setPide([]);
     let vivo = true;
-    void coberturaArs(f.ars_id, items).then((ts) => {
+    void coberturaArs(f.ars_id, items, f.ars_plan.trim()).then((ts) => {
       if (!vivo) return;
       const por = new Map(ts.map((t) => [t.item_id, t]));
       setPide(f.estudios.filter((e) => e.item_id && por.get(e.item_id)?.requiere_autorizacion).map((e) => e.estudio));
@@ -34,13 +35,13 @@ export function Seguro({ f, poner, op }: { f: FormCita; poner: Poner; op: Opcion
         poner('estudios', f.estudios.map((e) => { const t = e.item_id ? por.get(e.item_id) : undefined; return t && !e.cobertura ? { ...e, cobertura: String(cubreTarifa(neto(e), t)) } : e; }));
     }).catch(() => undefined);
     return () => { vivo = false; };
-  }, [f.ars_id, items]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [f.ars_id, items, f.ars_plan]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (i: number, v: string) => poner('estudios', f.estudios.map((e, k) => (k === i ? { ...e, cobertura: v } : e)));
   const cubre = cobertura(f), lineas = f.estudios.filter((e) => e.estudio.trim());
   return (
     <section className="ag-form__sec">
       <h3><Icono n="shield-plus" /> Seguro (ARS)</h3>
-      <div className="ck-grid ck-grid--3 ag-form__grid">
+      <div className={`ck-grid ${f.ars_id ? "ck-grid--4" : "ck-grid--3"} ag-form__grid`}>
         <label className="ck-field"><span className="ck-label">ARS</span>
           <select className="ck-select" value={f.ars_id ?? ''} onChange={(e) => poner('ars_id', Number(e.target.value) || null)}>
             <option value="">Sin seguro (paga el paciente)</option>{op.ars.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
@@ -48,6 +49,8 @@ export function Seguro({ f, poner, op }: { f: FormCita; poner: Poner; op: Opcion
         {f.ars_id && <>
           <label className="ck-field"><span className="ck-label">Número de afiliado</span>
             <input className="ck-input" maxLength={40} value={f.ars_afiliado} onChange={(e) => poner('ars_afiliado', e.target.value)} /></label>
+          <label className="ck-field"><span className="ck-label">Plan</span>
+            <input className="ck-input" maxLength={60} placeholder="Básico, Platino…" value={f.ars_plan} onChange={(e) => poner('ars_plan', e.target.value)} /></label>
           <label className="ck-field"><span className="ck-label">Autorización</span>
             <input className="ck-input" maxLength={40} placeholder="Número que da la ARS" value={f.ars_autorizacion} onChange={(e) => poner('ars_autorizacion', e.target.value)} /></label>
         </>}

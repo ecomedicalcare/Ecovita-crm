@@ -40,8 +40,8 @@ export async function fichaAlCobrar(c: Cliente, q: Quien, id: number, i: In): Pr
   if (!x || x.pid) return null;
   const poner = async (pid: number) => { // y su seguro (fin-9a), si la cita lo trae
     await ej('UPDATE agenda.citas SET paciente_id = :p WHERE id = :id AND paciente_id IS NULL', { p: pid, id }, c);
-    const s = await uno<{ ars: number; af: string }>('SELECT ars_id::int AS ars, ars_afiliado AS af FROM agenda.citas WHERE id = :id AND ars_id IS NOT NULL AND ars_afiliado IS NOT NULL', { id }, c);
-    if (s) await recordarSeguro(c, pid, s.ars, s.af, q.uid);
+    const s = await uno<{ ars: number; af: string; pl: string | null }>('SELECT ars_id::int AS ars, ars_afiliado AS af, ars_plan AS pl FROM agenda.citas WHERE id = :id AND ars_id IS NOT NULL AND ars_afiliado IS NOT NULL', { id }, c);
+    if (s) await recordarSeguro(c, pid, s.ars, s.af, q.uid, s.pl);
   };
   const usar = Number(i.usar_paciente_id) || 0;
   if (usar && (await uno('SELECT 1 AS x FROM clinico.pacientes WHERE id = :p AND deleted_at IS NULL', { p: usar }, c))) { await poner(usar); return { pid: usar, creada: false }; }

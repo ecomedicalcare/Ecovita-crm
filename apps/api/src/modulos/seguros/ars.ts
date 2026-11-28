@@ -50,9 +50,10 @@ export async function segurosDe(pacienteId: number, c?: Cliente): Promise<Seguro
 }
 
 /** Al agendar con ARS y afiliado, el paciente queda con ese seguro (el primero que tenga es el principal). */
-export async function recordarSeguro(c: Cliente, pacienteId: number, arsId: number, afiliado: string, uid: number) {
+export async function recordarSeguro(c: Cliente, pacienteId: number, arsId: number, afiliado: string, uid: number, plan: string | null = null) {
   if (!pacienteId || !arsId || !afiliado) return;
-  await ej(`INSERT INTO clinico.paciente_seguros (paciente_id, ars_id, numero_afiliado, principal, creado_por)
-      VALUES (:p, :a, :n, NOT EXISTS (SELECT 1 FROM clinico.paciente_seguros WHERE paciente_id = :p AND deleted_at IS NULL), :u)
-    ON CONFLICT (paciente_id, ars_id) WHERE deleted_at IS NULL DO UPDATE SET numero_afiliado = EXCLUDED.numero_afiliado`, { p: pacienteId, a: arsId, n: afiliado, u: uid }, c);
+  await ej(`INSERT INTO clinico.paciente_seguros (paciente_id, ars_id, numero_afiliado, plan, principal, creado_por)
+      VALUES (:p, :a, :n, :pl, NOT EXISTS (SELECT 1 FROM clinico.paciente_seguros WHERE paciente_id = :p AND deleted_at IS NULL), :u)
+    ON CONFLICT (paciente_id, ars_id) WHERE deleted_at IS NULL DO UPDATE SET numero_afiliado = EXCLUDED.numero_afiliado, plan = coalesce(EXCLUDED.plan, paciente_seguros.plan)`,
+  { p: pacienteId, a: arsId, n: afiliado, pl: plan || null, u: uid }, c);
 }
