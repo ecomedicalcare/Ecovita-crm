@@ -19,11 +19,19 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
     ['Asistencia', K.asistencia, 'badge-check'], ['Ticket promedio', K.ticket, 'banknote'], ['Pacientes atendidos', K.atendidos, 'users'],
   ];
   const ver = lista.filter((x): x is [string, KpiRep, string] => !!x[1]).slice(0, 4);
-  if (!ver.length) return null;
+  // Bullet chart (Stephen Few) para los indicadores con meta (Configuraciones › Metas del panel)
+  const inas = d.agenda?.ok ? d.agenda.d.inasistencia.v : null, ing = K.ingresos?.v ?? null;
+  const balas = [
+    d.metas.inasistencia && inas !== null && <Bala key="i" titulo="Inasistencia" valor={inas} meta={d.metas.inasistencia} max={Math.max(d.metas.inasistencia * 3, inas * 1.2)} unidad="%" menosEsMejor />,
+    d.metas.ingreso_mes && ing !== null && d.rango.id === 'mes' && <Bala key="m" titulo="Ingreso del mes" valor={ing} meta={d.metas.ingreso_mes} max={Math.max(d.metas.ingreso_mes * 1.2, ing)}
+      unidad="RD$" privado={privado} />,
+  ].filter(Boolean);
+  if (!ver.length && !balas.length) return null;
   return (
     <section className="dsh-pulso" aria-label="Pulso del período">
       {ver.map(([t, k, i]) => <KpiChispa key={t} etiqueta={t} valor={valor(k, privado)} serie={d.permisos.graficos ? k.serie ?? [] : []} cambio={cambio(k)}
         sufijoCambio={k.fmt === 'pct' ? ' pts' : ''} icono={i} />)}
+      {balas}
     </section>
   );
 }
@@ -71,6 +79,22 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
           })}
         </ol>
       ) : <p className="dsh-vacio"><Icono n="calendar-check" />No hay citas próximas por atender.</p>}
+      {!!a.riesgo.length && (
+        <div className="dsh-riesgo">
+          <h4><Icono n="phone" />Mañana: llamar primero <small>riesgo de no venir</small></h4>
+          <ul>
+            {a.riesgo.map((r) => (
+              <li key={r.id}>
+                <button type="button" className="dsh-cita" onClick={() => ir(`/agenda?cita=${r.id}`)}>
+                  <b>{new Date(r.fecha).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' })}</b>
+                  <span className="dsh-cita__t"><strong>{oculto(privado, r.paciente, 'nombre')}</strong><small>{r.motivo}</small></span>
+                  <span className={`dsh-est is-${r.nivel === 'alto' ? 'alto' : 'pendiente'}`}>{r.nivel === 'alto' ? 'Alto' : 'Medio'}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </article>
   );
 }
@@ -78,4 +102,26 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
 export function Calor({ d, uid }: { d: DatosDash; uid: number }) {
   if (d.agenda && !d.agenda.ok) return <FalloBloque titulo="Mapa de calor" error={d.agenda.error} />;
   return d.permisos.graficos ? <GraficaCalor d={d} uid={uid} /> : null;
+}
+
+/** Bullet chart: la barra del valor, la meta como marca y los rangos bueno / regular detrás; dice cuánto falta. */
+function Bala({ titulo, valor, meta, max, unidad, menosEsMejor, privado = false }: { titulo: string; valor: number; meta: number; max: number; unidad: string; menosEsMejor?: boolean; privado?: boolean }) {
+  const pct = (x: number) => `${Math.min(100, (x / max) * 100)}%`, ok = menosEsMejor ? valor <= meta : valor >= meta;
+  const fmtv = (x: number) => (unidad === 'RD$' ? oculto(privado, `RD$ ${nf(x, 0)}`) : `${nf(x, 1)} ${unidad}`);
+  const dif = menosEsMejor ? valor - meta : meta - valor;
+  return (
+    <div className="ck-kpic dsh-bala">
+      <div className="ck-kpic__t">
+        <span className="ck-kpic__l"><Icono n="target" />{titulo}</span>
+        <b className="ck-kpic__v">{fmtv(valor)}</b>
+        <small className={`ck-kpic__c ${ok ? 'is-up' : 'is-down'}`}>{ok ? 'Meta cumplida' : menosEsMejor ? `${nf(dif, 1)} pts sobre la meta` : `Faltan ${fmtv(dif)}`}</small>
+      </div>
+      <div className="dsh-bala__pista" role="img" aria-label={`${titulo}: ${fmtv(valor)}; meta ${fmtv(meta)}`}>
+        <i className={menosEsMejor ? 'is-bueno' : 'is-regular'} style={{ width: pct(meta) }} />
+        <b style={{ width: pct(valor) }} />
+        <em style={{ left: pct(meta) }} />
+      </div>
+      <small className="dsh-bala__pie"><span>0</span><span>Meta {fmtv(meta)}</span></small>
+    </div>
+  );
 }

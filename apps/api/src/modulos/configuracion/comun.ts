@@ -22,6 +22,8 @@ export function cfgPuede(q: Quien, tab: string): boolean {
   // Bitácora = «Ver logs» del CRM: la ve quien tenga «Ver el registro de actividad»
   if (tab === 'bitacora') return tiene(q, 'puede_ver_logs');
   if (!tiene(q, 'puede_configurar_sistema')) return false;
+  // Metas del panel (Dashboard dash-6): con «Configurar sistema», sin permiso propio
+  if (tab === 'metas') return true;
   if (tab === 'contabilidad' && !tiene(q, 'puede_ver_contabilidad')) return false;
   // Finanzas › Perfil tributario e Impuestos (fin-1): mismo permiso que Contabilidad hasta que haya permisos fiscales propios
   if (tab === 'perfil_tributario' || tab === 'impuestos' || tab === 'comprobantes' || tab === 'facturacion_electronica' || tab === 'facturacion' || tab === 'sucursales' || tab === 'caja' || tab === 'compras' || tab === 'contabilidad') return tiene(q, 'puede_cfg_contabilidad');

@@ -38,6 +38,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('datos', 'clinica', 'Datos y logos', 'id-card', '#0891b2', 'Identidad, logos del menú, contacto y redes', { migrada: true }),
     S('firma', 'clinica', 'Firma y sello', 'stamp', '#0891b2', 'Director médico, logo del PDF, sello y así se ve en el PDF', { migrada: true }),
     S('horarios', 'horarios', 'Horarios y feriados', 'calendar-clock', '#2563eb', 'Horario de atención, agendamiento, pantalla de turnos y feriados', { migrada: true }),
+    S('metas', 'metas', 'Metas del panel', 'target', '#7c3aed', 'Citas por día, inasistencia, ingreso del mes, ocupación y tiempo de informe', { migrada: true }),
   ] },
   { clave: 'documentos', k: 'cfg_documentos', titulo: 'Documentos clínicos', icono: 'files', color: '#16a34a', desc: 'Cada documento con su pestaña y su vista del CRM', secciones: [
     S('hc', 'hc', 'Historia Clínica', 'folder-heart', '#db2777', 'Expediente, signos vitales, autoguardado y PDF', { migrada: true }),

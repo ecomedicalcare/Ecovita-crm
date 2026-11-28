@@ -125,7 +125,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### configuracion — 75%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 113 del kit · 43 <button> propios
+- ✓ **Botones**: 116 del kit · 43 <button> propios
 - ⚠ **Listas**: 14 listas del kit y 2 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 83 usos
@@ -134,7 +134,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Colores**: 34 usos del acento · 46 colores fijos en TSX
 - ✓ **Responsive**: 2 @container · 34 @media
 - ✓ **Estados**: 35
-- ⚠ **Íconos**: 217 Icono · 7 <svg> propios
+- ⚠ **Íconos**: 219 Icono · 7 <svg> propios
 - ⚠ **Oscuro**: 264 colores fijos y sin reglas de oscuro
 - — **Gráficas 3D**
 
@@ -253,7 +253,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### inicio — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 16 del kit · 4 <button> propios
+- ✓ **Botones**: 16 del kit · 5 <button> propios
 - — **Listas**
 - — **Paginación**
 - ✓ **Modales**: 5 usos
@@ -262,7 +262,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Colores**: 0 usos del acento · 0 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 1
-- ✓ **Íconos**: 21 Icono · 0 <svg> propios
+- ✓ **Íconos**: 23 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 2 con 2D · 3D
 

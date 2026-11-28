@@ -53,7 +53,7 @@ export function GraficaPrincipal({ d, uid, privado }: { d: DatosDash; uid: numbe
       const ing = fi.serie.ingresos[i] ?? 0, gas = fi.serie.gastos[i] ?? 0;
       return { clave: k, etiqueta: etq(k, agr), valor: ing, desglose: privado ? [] : [{ n: 'Ingresos', v: ing }, { n: 'Egresos', v: gas }, { n: 'Neto', v: fi.serie.neto[i] ?? 0 }] };
     })
-    : (ag?.puntos ?? []).map((p) => ({ clave: p.k, etiqueta: etq(p.k, agr), valor: p.v, previo: p.previo ?? undefined, nota: p.fuera ?? undefined, desglose: p.desglose, personas: p.medicos }));
+    : (ag?.puntos ?? []).map((p) => ({ clave: p.k, etiqueta: etq(p.k, agr), valor: p.v, previo: p.previo ?? undefined, nota: p.fuera ?? undefined, anotacion: p.anotaciones.join(' · ') || undefined, desglose: p.desglose, personas: p.medicos }));
   const ambos = !!ag && !!fi;
   const extra = ambos ? <Alternar etiqueta="Qué mostrar" valor={que} onCambiar={(v) => setQue(v as 'citas' | 'dinero')}
     opciones={[{ valor: 'citas', etiqueta: 'Citas' }, { valor: 'dinero', etiqueta: 'Dinero' }]} /> : undefined;
@@ -62,7 +62,8 @@ export function GraficaPrincipal({ d, uid, privado }: { d: DatosDash; uid: numbe
       titulo={dinero ? 'Flujo de efectivo' : `Citas por ${agr === 'dia' ? 'día' : agr}`}
       sub={dinero ? `${d.rango.etiqueta} · cobros de Agenda, Ventas y POS frente a gastos` : `${d.rango.etiqueta} · la barra clara detrás es el período anterior`}>
       {(vista, giro, op) => (
-        <BarrasEstado vista={vista} giro={giro} linea={op.linea} tabla={op.tabla} datos={puntos} etiqueta={dinero ? 'Ingresos del período' : 'Citas del período'}
+        <BarrasEstado vista={vista} giro={giro} linea={op.linea} tabla={op.tabla} datos={puntos}
+          meta={!dinero && agr === 'dia' ? d.metas.citas_dia ?? undefined : undefined} etiqueta={dinero ? 'Ingresos del período' : 'Citas del período'}
           etiquetaPico={agr === 'dia' ? 'Día pico' : 'Pico'}
           formato={(v) => (dinero ? oculto(privado, `RD$ ${nf(v, 0)}`) : `${nf(v)} ${v === 1 ? 'cita' : 'citas'}`)}
           accion={!dinero && agr === 'dia' ? (p) => ({ texto: 'Ver las citas de ese día', onClick: () => ir(`/agenda?dia=${p.clave}`) }) : undefined} />

@@ -121,3 +121,7 @@
 .ck-graf__tabla th, .ck-graf__tabla td { padding: .45rem .7rem; text-align: right; border-bottom: 1px solid var(--ck-line); font-variant-numeric: tabular-nums; }
 .ck-graf__tabla th:first-child, .ck-graf__tabla td:first-child { text-align: left; }
 .ck-graf__tabla thead th { position: sticky; top: 0; background: var(--ck-card); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ck-muted); }
+
+/* Anotaciones del día (feriados, ausencias): marca bajo la barra y línea azul en la burbuja */
+.ck-barra__marca { fill: var(--ck-info); }
+.ck-burb__nota.is-anot { color: #bfdbfe; background: rgba(37,99,235,.2); }

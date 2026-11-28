@@ -19,6 +19,8 @@ export interface PuntoBarra {
   valor: number;
   previo?: number;
   nota?: string;
+  /** Anotación del día (feriado, ausencia, campaña): marca bajo la barra y una línea en la burbuja. */
+  anotacion?: string;
   desglose?: { n: string; v: number }[];
   personas?: string[];
 }
@@ -84,10 +86,12 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
     etiqueta: p.etiqueta,
     valor: formato(p.valor),
     comparacion: [`${nf(p.valor / (prom || 1))}× el promedio`,
-      p.previo ? `${p.valor >= p.previo ? '+' : ''}${Math.round(((p.valor - p.previo) / p.previo) * 100)} % contra el período anterior` : '']
+      p.previo ? `${p.valor >= p.previo ? '+' : ''}${Math.round(((p.valor - p.previo) / p.previo) * 100)} % contra el período anterior` : '',
+      meta != null ? (p.valor >= meta ? 'meta cumplida' : `faltan ${formato(meta - p.valor)} para la meta`) : '']
       .filter(Boolean).join(' · '),
     pico: i === pico && etiquetaPico,
     nota: p.nota,
+    anotacion: p.anotacion,
     desglose: p.desglose,
     personas: p.personas,
     accion: accion?.(p),
@@ -131,6 +135,7 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
                   </>
                 )}
                 {x.nota && <circle className="ck-barra__nota" cx={bx + ANCHO / 2 + (tres ? DX / 2 : 0)} cy={PISO - h - (tres ? DY : 0) - 9} r="3.5" />}
+                {x.anotacion && <path className="ck-barra__marca" d={`M${bx + ANCHO / 2 - 4} ${PISO + 7} l4 -5 l4 5 Z`}><title>{x.anotacion}</title></path>}
                 {i % paso === 0 && <text className="ck-graf__eje" x={bx + ANCHO / 2} y={PISO + 18} textAnchor="middle">{x.etiqueta}</text>}
                 <rect className="ck-graf__hit" x={bx - (SLOT - ANCHO) / 2} y="0" width={SLOT} height={PISO} />
               </g>

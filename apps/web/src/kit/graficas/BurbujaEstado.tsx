@@ -16,6 +16,7 @@ export interface DatosBurbuja {
   /** true → «Pico»; un texto → ese texto en el chip («Día pico», «Hora pico»). */
   pico?: boolean | string;
   nota?: string;
+  anotacion?: string;
   desglose?: { n: string; v: number }[];
   personas?: string[];
   accion?: { texto: string; onClick: () => void };
@@ -50,6 +51,7 @@ export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: numbe
         {d.comparacion && <span>{d.comparacion}</span>}
       </div>
       {d.nota && <p className="ck-burb__nota"><Icono n="sparkles" /> {d.nota}</p>}
+      {d.anotacion && <p className="ck-burb__nota is-anot"><Icono n="calendar" /> {d.anotacion}</p>}
       {!!desglose.length && (
         <ul className="ck-burb__des">
           {desglose.map((r) => (

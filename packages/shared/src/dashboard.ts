@@ -63,12 +63,18 @@ export interface PuntoDash {
   /** Explicación si se sale de lo normal (más de 2 desviaciones del promedio de ese día de la semana). */
   fuera: string | null;
   desglose: { n: string; v: number }[]; medicos: string[];
+  /** Feriados y ausencias de médicos de ese día (dash-6): marcas en la gráfica. */
+  anotaciones: string[];
 }
+/** Cita de mañana con riesgo de no venir (dash-6): para llamar primero. */
+export interface RiesgoDash { id: number; fecha: string; paciente: string; estudio: string; nivel: 'alto' | 'medio'; motivo: string }
 export interface ProximaDash { id: number; fecha: string; paciente: string; estudio: string; estado: string }
 export interface AgendaDash {
   citas: CitasRep;
   hoy: { total: number; por_atender: number; desglose: Record<string, number> };
   proximas: ProximaDash[];
+  /** Citas de mañana con riesgo de inasistencia (solo las del médico en «Mías»). */
+  riesgo: RiesgoDash[];
   puntos: PuntoDash[];
   /** Clave del punto mayor (la burbuja arranca ahí). */
   pico: string | null;
@@ -99,6 +105,8 @@ export interface DatosDash {
   mios: { disponible: boolean; activo: boolean };
   /** «Mi panel» del usuario y si puede cambiarlo (permiso + lo que fijó Gestionar usuario). */
   mi_panel: MiPanelDash & { puede: boolean };
+  /** Metas de Configuraciones › Mi empresa › Metas del panel (null = sin meta). */
+  metas: MetasDash;
   /** Solo el superadmin: qué bloques fallaron y por qué. */
   diagnostico?: string[];
 }
@@ -115,3 +123,5 @@ export function sanearMiPanel(x: unknown): MiPanelDash {
   const secs = SECCIONES_DASH.map(([k]) => k), orden = lista(o.orden).filter((s): s is SeccionDash => secs.includes(s as SeccionDash));
   return { orden: [...new Set(orden)], ocultas: [...new Set(lista(o.ocultas))], fijados: [...new Set(lista(o.fijados))] as ModuloDashId[] };
 }
+
+export interface MetasDash { citas_dia: number | null; inasistencia: number | null; ingreso_mes: number | null; ocupacion: number | null; informe_horas: number | null }

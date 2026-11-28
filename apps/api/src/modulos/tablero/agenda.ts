@@ -2,6 +2,7 @@ import type { AgendaDash, DatosRep, Hallazgo, ProximaDash, PuntoDash, RangoInfo 
 import { sel } from '@/lib/pg';
 import { bloqueCitas } from '../reportes/citas';
 import { claveSql, clavesSerie, diaSql, serieDe } from '../reportes/rango';
+import { anotacionesDash, riesgoManana } from './extras';
 
 /**
  * Bloque Agenda del Dashboard (dashboard-data.php › AGENDA). Los números del período son los de Reportes (`bloqueCitas`):
@@ -21,6 +22,7 @@ export async function bloqueAgendaDash(R: RangoInfo, keys: string[], kpis: Datos
   const citas = await bloqueCitas(R, keys, kpis, hallazgos);
   const p = { d: R.desde, h: R.hasta_calc, pd: R.prev_desde, ph: R.prev_hasta, hoy: R.hoy };
   const k = claveSql('c.fecha', R.agrupar);
+  const [notas, riesgo] = await Promise.all([anotacionesDash(R), riesgoManana(R.hoy, null)]);
   const [hoyF, prox, prevF, desF, medF, base] = await Promise.all([
     sel<{ k: string; n: number }>(`SELECT c.estado AS k, count(*)::int AS n FROM agenda.citas c WHERE ${VIVA} AND ${diaSql('c.fecha')} = :hoy::date GROUP BY 1`, p),
     sel<ProximaDash>(`SELECT c.id, c.fecha::text AS fecha, coalesce(nullif(trim(c.nombre), ''), trim(concat_ws(' ', c.paciente_nombre, c.paciente_apellido)), '—') AS paciente,
@@ -67,7 +69,7 @@ export async function bloqueAgendaDash(R: RangoInfo, keys: string[], kpis: Datos
         fuera = `${v > n.m ? 'Más' : 'Menos'} citas que un ${DIAS[dow]} normal (promedio ${r1(n.m).toLocaleString('es-DO')} en las últimas 12 semanas).`;
       }
     }
-    return { k: key, v, previo: prevSerie[i] ?? null, fuera, desglose: top(desF, key, 4).map(({ n, v: x }) => ({ n, v: x })), medicos: top(medF, key, 3).map((m) => m.n) };
+    return { k: key, v, previo: prevSerie[i] ?? null, fuera, desglose: top(desF, key, 4).map(({ n, v: x }) => ({ n, v: x })), medicos: top(medF, key, 3).map((m) => m.n), anotaciones: notas[key] ?? [] };
   });
   const pico = puntos.reduce<PuntoDash | null>((a, x) => (x.v > (a?.v ?? 0) ? x : a), null);
 
@@ -80,6 +82,7 @@ export async function bloqueAgendaDash(R: RangoInfo, keys: string[], kpis: Datos
     citas,
     hoy: { total, por_atender: (desglose.pendiente ?? 0) + (desglose.confirmada ?? 0), desglose },
     proximas: prox,
+    riesgo,
     puntos,
     pico: pico?.k ?? null,
     inasistencia: { v: iA, prev: iB, delta: iB === null ? null : r1(iA - iB) },
@@ -91,7 +94,7 @@ export async function medicoDeUsuario(uid: number): Promise<number | null> {
   const r = await sel<{ id: number }>('SELECT id FROM clinico.medicos WHERE usuario_id = :u AND deleted_at IS NULL AND activo LIMIT 1', { u: uid }).catch(() => []);
   return r[0] ? Number(r[0].id) : null;
 }
-export async function hoyDeMedico(R: RangoInfo, medico: number): Promise<Pick<AgendaDash, 'hoy' | 'proximas'>> {
+export async function hoyDeMedico(R: RangoInfo, medico: number): Promise<Pick<AgendaDash, 'hoy' | 'proximas' | 'riesgo'>> {
   const p = { hoy: R.hoy, m: medico };
   const [hoyF, prox] = await Promise.all([
     sel<{ k: string; n: number }>(`SELECT c.estado AS k, count(*)::int AS n FROM agenda.citas c WHERE ${VIVA} AND c.medico_id = :m AND ${diaSql('c.fecha')} = :hoy::date GROUP BY 1`, p),
@@ -101,5 +104,6 @@ export async function hoyDeMedico(R: RangoInfo, medico: number): Promise<Pick<Ag
   ]);
   const desglose: Record<string, number> = {};
   for (const r of hoyF) desglose[r.k] = r.n;
-  return { hoy: { total: hoyF.reduce((s, r) => s + r.n, 0), por_atender: (desglose.pendiente ?? 0) + (desglose.confirmada ?? 0), desglose }, proximas: prox };
+  return { hoy: { total: hoyF.reduce((s, r) => s + r.n, 0), por_atender: (desglose.pendiente ?? 0) + (desglose.confirmada ?? 0), desglose }, proximas: prox,
+    riesgo: await riesgoManana(R.hoy, medico) };
 }

@@ -97,3 +97,10 @@
 .dsh-mp__acc { display: inline-flex; align-items: center; gap: .3rem; }
 .dsh-mp__acc .ck-iconbtn { width: 32px; height: 32px; }
 .dsh-mp__acc .ck-iconbtn.is-on { color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 14%, transparent); }
+
+/* Mañana: llamar primero (riesgo de inasistencia, dash-6) */
+.dsh-riesgo { display: grid; gap: .35rem; padding-top: .6rem; border-top: 1px solid var(--ck-line); }
+.dsh-riesgo h4 { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: 0; font-size: .86rem; font-weight: 800; color: var(--ck-text); }
+.dsh-riesgo h4 .crm-ico { width: .95rem; height: .95rem; color: var(--ck-warn); } .dsh-riesgo h4 small { font-weight: 600; color: var(--ck-muted); }
+.dsh-riesgo ul { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
+.dsh-est.is-alto { color: var(--ck-danger); background: color-mix(in srgb, var(--ck-danger) 12%, transparent); }

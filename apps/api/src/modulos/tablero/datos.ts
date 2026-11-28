@@ -3,6 +3,7 @@ import { puede, type Quien } from '../agenda/comun';
 import { clavesSerie, rangoRep } from '../reportes/rango';
 import { bloqueAgendaDash, hoyDeMedico, medicoDeUsuario } from './agenda';
 import { miPanel, vistaDe } from './panel';
+import { cfgNum } from '../acceso/config';
 import { alertasDash } from './alertas';
 import { bloque, enCache, ttl } from './cache';
 import { bloqueFinanzasDash } from './finanzas';
@@ -75,6 +76,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
     hallazgos: [...(agenda?.ok ? agenda.d.h : []), ...(finanzas?.ok ? finanzas.d.h : [])],
     agenda: ag, finanzas: fi, modulos, alertas, mios: { disponible: !!medico, activo: mios },
     mi_panel: await miPanel(q.uid, puede(q, 'puede_personalizar_dashboard')),
+    metas: await metasDash(),
   };
   if (esSuperAdmin(q.claims.rol)) {
     const diag = [...fallas];
@@ -84,4 +86,11 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
   const tiempos: Record<string, number> = {};
   for (const [n, b] of [['agenda', agenda], ['finanzas', finanzas], ['modulos', modulos]] as const) if (b) tiempos[n] = b.ms;
   return { datos, tiempos };
+}
+
+/** Metas del panel (Configuraciones › Mi empresa › Metas del panel): 0 = sin meta. */
+async function metasDash(): Promise<DatosDash['metas']> {
+  const m = async (k: string, max: number) => (await cfgNum(k, 0, 0, max).catch(() => 0)) || null;
+  return { citas_dia: await m('dash_meta_citas_dia', 2000), inasistencia: await m('dash_meta_inasistencia', 100), ingreso_mes: await m('dash_meta_ingreso_mes', 999_999_999),
+    ocupacion: await m('dash_meta_ocupacion', 100), informe_horas: await m('dash_meta_informe_horas', 720) };
 }
