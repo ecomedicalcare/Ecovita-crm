@@ -32,7 +32,6 @@
 .rp-card__head h2 { margin: 0; font-size: .95rem; font-weight: 700; display: inline-flex; align-items: center; gap: .45rem; }
 .rp-card__head h2 .crm-ico { color: var(--ck-acc); }
 .rp-card__hint { font-size: .72rem; color: var(--ck-muted); }
-.rp-chart { position: relative; width: 100%; min-width: 0; }
 .rp-dona { position: relative; }
 .rp-dona__c { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; text-align: center; }
 .rp-dona__c b { display: block; font-size: 1.4rem; } .rp-dona__c span { font-size: .72rem; color: var(--ck-muted); }

@@ -91,6 +91,13 @@ const CRITERIOS = [
     const fijos = cuenta(css, /#[0-9a-fA-F]{3,6}\b/g), osc = cuenta(css, /data-theme="dark"|prefers-color-scheme/g), vars = cuenta(css, /var\(--ck-/g);
     return fijos > 40 && !osc ? ['aviso', `${fijos} colores fijos y sin reglas de oscuro`] : ['ok', `${vars} variables del kit · ${osc} reglas de oscuro`];
   }],
+  // Regla de Carlos (28-nov-2026, §1i): barras y mapas de calor con 2D · 3D y burbuja de estado (kit/graficas).
+  ['Gráficas 3D', 'Barras y mapas de calor con BarrasEstado / MapaCalor (2D · 3D y burbuja)', ({ tsx }) => {
+    const kit = cuenta(tsx, /<(?:BarrasEstado|MapaCalor)\b/g);
+    const propias = donde(tsx, /type:\s*'bar'|indexAxis:\s*'y'|className="[^"]*(?:calor|heat)[^"]*"/i);
+    if (!kit && !propias.length) return ['na', ''];
+    return propias.length ? ['falla', `barras o calor sin vista 3D en ${propias.join(', ')}`] : ['ok', `${kit} con 2D · 3D`];
+  }],
 ];
 
 const ICONO = { ok: '✓', aviso: '⚠', falla: '✗', na: '—' };

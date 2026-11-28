@@ -7,6 +7,7 @@ import { MuestraTabla } from './MuestraTabla';
 import { MuestraGaleria } from './MuestraGaleria';
 import { MuestraAccion } from './MuestraAccion';
 import { MuestraMovimiento } from './MuestraMovimiento';
+import { MuestraGraficas } from './MuestraGraficas';
 import { BocetoDashboard } from './boceto-dash/BocetoDashboard';
 
 /**
@@ -49,6 +50,7 @@ export function PaginaKit() {
             { valor: 'galeria', etiqueta: 'Piezas nuevas', icono: 'layout-grid', color: '#0284c7' },
             { valor: 'accion', etiqueta: 'Acción y validación', icono: 'badge-check', color: '#059669' },
             { valor: 'movimiento', etiqueta: 'Movimiento', icono: 'wand-sparkles', color: '#db2777' },
+            { valor: 'graficas', etiqueta: 'Gráficas 2D · 3D', icono: 'chart-column', color: '#7c3aed' },
             { valor: 'dashboard', etiqueta: 'Boceto · Dashboard', icono: 'layout-dashboard', color: '#1a66d6' },
           ]}
           paneles={{
@@ -59,6 +61,7 @@ export function PaginaKit() {
             galeria: <MuestraGaleria />,
             accion: <MuestraAccion />,
             movimiento: <MuestraMovimiento />,
+            graficas: <MuestraGraficas />,
             dashboard: <BocetoDashboard />,
           }}
         />

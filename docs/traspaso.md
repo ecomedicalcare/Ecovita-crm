@@ -467,7 +467,11 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     «Boceto · Dashboard» (`modulos/kit/boceto-dash/`, prefijo CSS `bd-`): Vista general, Mi consulta, burbuja, barras
     2D/3D, mapa de calor 2D/3D y Gestionar usuario › Panel principal. Capturas con
     `capturar.cjs` (Playwright, sirve `apps/web/dist` y simula la API con un superadmin ficticio).
-  - Carlos (28-nov): «cuando termines puedes proceder con la creación» → **sigue dash-1** (`kit/graficas/`).
+  - Carlos (28-nov): «cuando termines puedes proceder con la creación» → se siguió con la construcción.
+  - **dash-1 hecho:** `kit/graficas/` (`TarjetaGrafica`, `BarrasEstado`, `MapaCalor`, `BurbujaEstado`, `ConmutadorVista`,
+    `useVista3D`; `Grafica` de Chart.js subió de Reportes), estilos `20-graficas.css`, muestra en `/kit` › «Gráficas 2D · 3D»
+    y criterio «Gráficas 3D» en `npm run auditar-kit` (los ✗ que marca son la lista de dash-7). El boceto ya usa estas piezas.
+  - **Sigue dash-2** (API `/api/dashboard/datos` en `api/modulos/tablero/`, bloques por permiso).
 - **Cuenta `dreamy-johnson` (28-nov):**
   - **Agenda y Seguros cerrados:**
     - plan de la Agenda ag-1 … ag-6 y R1–R3 (#221);

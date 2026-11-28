@@ -1,11 +1,10 @@
-import { Icono, KpiChispa } from '@/kit';
-import { Barras } from './Barras';
-import { Calor } from './Calor';
-import { DIAS_BOCETO, PROXIMAS } from './datos';
-import { TarjetaGrafica } from './TarjetaGrafica';
+import { BotonIcono, Icono, KpiChispa } from '@/kit';
+import { BarrasEstado, MapaCalor, TarjetaGrafica } from '@/kit/graficas';
+import { CALOR, DIAS_BOCETO, DIAS_CALOR, HORAS_CALOR, PROXIMAS } from './datos';
 
 /** Capa «Cómo vamos» (plan §1): pulso, gráfica principal + Hoy y el mapa de calor. Montos con •••• en modo privado. */
 const serie = DIAS_BOCETO.map((d) => d.v);
+const hora = (h: number) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`;
 const m = (txt: string, privado: boolean) => (privado ? 'RD$ ••••' : txt);
 
 export function Pulso({ perfil, privado }: { perfil: string; privado: boolean }) {
@@ -53,9 +52,13 @@ export function Principal({ perfil, privado }: { perfil: string; privado: boolea
   const medico = perfil === 'medico';
   return (
     <div className="bd-principal">
-      <TarjetaGrafica titulo={medico ? 'Mis citas por día' : 'Citas por día'} icono="chart-column"
+      <TarjetaGrafica acciones={<BotonIcono icono="ellipsis" etiqueta="Más opciones de la gráfica" />} clave="boceto:citas" titulo={medico ? 'Mis citas por día' : 'Citas por día'} icono="chart-column"
         sub="Noviembre · la barra clara detrás es octubre">
-        {(modo, giro) => <Barras dias={DIAS_BOCETO} modo={modo} giro={giro} meta={24} />}
+        {(vista, giro) => (
+          <BarrasEstado vista={vista} giro={giro} meta={24} etiqueta="Citas por día" etiquetaPico="Día pico" formato={(v) => `${v} citas`}
+            accion={() => ({ texto: 'Ver las citas de ese día', onClick: () => undefined })}
+            datos={DIAS_BOCETO.map((d) => ({ clave: d.k, etiqueta: d.etq, valor: d.v, previo: d.prev, nota: d.fuera, desglose: d.desglose, personas: d.equipo }))} />
+        )}
       </TarjetaGrafica>
       <Hoy medico={medico} privado={privado} />
     </div>
@@ -92,8 +95,16 @@ function Hoy({ medico, privado }: { medico: boolean; privado: boolean }) {
 
 export function TarjetaCalor() {
   return (
-    <TarjetaGrafica titulo="Mapa de calor de la agenda" icono="flame" sub="Qué días y horas se llena · noviembre">
-      {(modo, giro) => <Calor modo={modo} giro={giro} />}
+    <TarjetaGrafica acciones={<BotonIcono icono="ellipsis" etiqueta="Más opciones de la gráfica" />} clave="boceto:calor" titulo="Mapa de calor de la agenda" icono="flame" sub="Qué días y horas se llena · noviembre">
+      {(vista, giro) => (
+        <MapaCalor vista={vista} giro={giro} etiqueta="Citas por día y hora" etiquetaPico="Hora pico" formato={(v) => `${v} citas`}
+          filas={DIAS_CALOR} columnas={HORAS_CALOR.map(hora)} ejeColumnas={HORAS_CALOR.map((h) => `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`)} valores={CALOR}
+          detalle={(f, c) => {
+            const v = CALOR[f]?.[c] ?? 0;
+            return { desglose: [{ n: 'Sonografía', v: Math.ceil(v * 0.45) }, { n: 'Doppler', v: Math.ceil(v * 0.3) }, { n: 'EKG', v: Math.floor(v * 0.25) }],
+              accion: { texto: 'Ver la agenda de ese bloque', onClick: () => undefined } };
+          }} />
+      )}
     </TarjetaGrafica>
   );
 }
