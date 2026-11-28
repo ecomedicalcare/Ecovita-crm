@@ -2,7 +2,7 @@ import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, esPerfilDash, perfilDeRol, esSuper
 import { puede, type Quien } from '../agenda/comun';
 import { clavesSerie, rangoRep } from '../reportes/rango';
 import { bloqueAgendaDash, hoyDeMedico, medicoDeUsuario } from './agenda';
-import { vistaDe } from './panel';
+import { miPanel, vistaDe } from './panel';
 import { alertasDash } from './alertas';
 import { bloque, enCache, ttl } from './cache';
 import { bloqueFinanzasDash } from './finanzas';
@@ -74,6 +74,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
     kpis: { ...(agenda?.ok ? agenda.d.k : {}), ...(finanzas?.ok ? finanzas.d.k : {}) },
     hallazgos: [...(agenda?.ok ? agenda.d.h : []), ...(finanzas?.ok ? finanzas.d.h : [])],
     agenda: ag, finanzas: fi, modulos, alertas, mios: { disponible: !!medico, activo: mios },
+    mi_panel: await miPanel(q.uid, puede(q, 'puede_personalizar_dashboard')),
   };
   if (esSuperAdmin(q.claims.rol)) {
     const diag = [...fallas];

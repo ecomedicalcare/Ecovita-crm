@@ -97,9 +97,21 @@ export interface DatosDash {
   alertas: AlertaDash[];
   /** «Mi consulta»: si el usuario es médico, Hoy y las próximas citas pueden ser solo las suyas (dash-4). */
   mios: { disponible: boolean; activo: boolean };
+  /** «Mi panel» del usuario y si puede cambiarlo (permiso + lo que fijó Gestionar usuario). */
+  mi_panel: MiPanelDash & { puede: boolean };
   /** Solo el superadmin: qué bloques fallaron y por qué. */
   diagnostico?: string[];
 }
 
 /** Gestionar usuario › «Panel principal» (dash-5): vista fijada (null = automática por el rol) y sus permisos para la vista previa. */
 export interface PanelUsuarioDash { rol: string; automatica: PerfilDash; vista: PerfilDash | null; personalizar: boolean; permisos: string[] }
+
+/** «Mi panel» (dash-6): orden de las secciones, lo que se oculta (secciones o módulos) y los módulos fijados primero. */
+export interface MiPanelDash { orden: SeccionDash[]; ocultas: string[]; fijados: ModuloDashId[] }
+export const SECCIONES_DASH: [SeccionDash, string][] = [['pulso', 'Pulso (indicadores)'], ['principal', 'Gráfica principal y Hoy'], ['calor', 'Mapa de calor'],
+  ['explora', 'Explorar'], ['modulos', 'Tus módulos']];
+export function sanearMiPanel(x: unknown): MiPanelDash {
+  const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>, lista = (v: unknown) => (Array.isArray(v) ? v.filter((s) => typeof s === 'string').slice(0, 40) as string[] : []);
+  const secs = SECCIONES_DASH.map(([k]) => k), orden = lista(o.orden).filter((s): s is SeccionDash => secs.includes(s as SeccionDash));
+  return { orden: [...new Set(orden)], ocultas: [...new Set(lista(o.ocultas))], fijados: [...new Set(lista(o.fijados))] as ModuloDashId[] };
+}

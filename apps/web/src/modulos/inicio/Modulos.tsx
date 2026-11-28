@@ -68,7 +68,8 @@ export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
     <section className="dsh-mods" aria-label="Tus módulos">
       <h2 className="dsh-sec__t"><Icono n="layout-grid" />Tus módulos</h2>
       <div className="dsh-mods__fila">
-        {m.d.filter((x) => x.kpis.length).map((x) => {
+        {m.d.filter((x) => x.kpis.length && !d.mi_panel.ocultas.includes(x.id))
+          .sort((a, b) => Number(d.mi_panel.fijados.includes(b.id)) - Number(d.mi_panel.fijados.includes(a.id))).map((x) => {
           const [k0, ...resto] = x.kpis;
           return (
             <button key={x.id} type="button" className="ck-card dsh-mod" aria-label={`Ver el detalle de ${x.titulo}`} onClick={() => setAbierto(x)}>

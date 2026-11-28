@@ -1,4 +1,4 @@
-import { PERFILES_DASH, esPerfilDash, perfilDeRol, type PanelUsuarioDash, type PerfilDash } from '@ecovita/shared';
+import { PERFILES_DASH, esPerfilDash, perfilDeRol, sanearMiPanel, type MiPanelDash, type PanelUsuarioDash, type PerfilDash } from '@ecovita/shared';
 import { ej, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
@@ -43,4 +43,18 @@ export async function guardarPanelDe(actor: number, id: number, i: { vista?: unk
   await registrarLog(actor, 'dashboard_vista', 'usuarios', `Cambió el panel principal del usuario #${id}: vista ${vista ? PERFILES_DASH[vista].nombre : 'automática según su rol'}, ${personalizar ? 'puede' : 'no puede'} personalizar`, p,
     { referencia: id, antes: antes ? { vista: antes.vista, personalizar: antes.personalizar } : null, nuevos: { vista, personalizar } });
   return leerPanelDe(id);
+}
+
+/** «Mi panel» del usuario (dash-6): lo puede cambiar con su permiso y si Gestionar usuario no se lo quitó. */
+export async function miPanel(uid: number, permiso: boolean): Promise<MiPanelDash & { puede: boolean }> {
+  const f = await filaPanel(uid);
+  return { ...sanearMiPanel(f?.tarjetas), puede: permiso && (f?.personalizar ?? true) };
+}
+export async function guardarMiPanel(uid: number, permiso: boolean, entrada: unknown) {
+  const actual = await miPanel(uid, permiso);
+  if (!actual.puede) return { ok: false as const, error: 'No puedes personalizar tu panel.' };
+  const t = sanearMiPanel(entrada);
+  await ej(`INSERT INTO seguridad.usuario_panel (usuario_id, tarjetas, actualizado_por) VALUES (:u, :t::jsonb, :u)
+    ON CONFLICT (usuario_id) DO UPDATE SET tarjetas = EXCLUDED.tarjetas, actualizado_por = EXCLUDED.actualizado_por, actualizado_en = now()`, { u: uid, t: JSON.stringify(t) });
+  return { ok: true as const, mi_panel: { ...t, puede: true } };
 }

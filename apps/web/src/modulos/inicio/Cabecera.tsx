@@ -14,9 +14,9 @@ const PRINCIPALES: RangoRep[] = ['hoy', '7d', '30d', 'mes', 'anio'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-export function Cabecera({ d, f, setF, privado, onPrivado, actualizando, onActualizar, onCsv }: {
+export function Cabecera({ d, f, setF, privado, onPrivado, actualizando, onActualizar, onCsv, onPersonalizar }: {
   d: DatosDash | undefined; f: FiltroPanel; setF: (f: FiltroPanel) => void; privado: boolean; onPrivado: () => void;
-  actualizando: boolean; onActualizar: () => void; onCsv: () => void;
+  actualizando: boolean; onActualizar: () => void; onCsv: () => void; onPersonalizar: () => void;
 }) {
   const { usuario, puede } = useAuth();
   const ir = useNavigate();
@@ -36,6 +36,8 @@ export function Cabecera({ d, f, setF, privado, onPrivado, actualizando, onActua
     '-',
     { txt: 'Exportar CSV', ico: 'download', fn: onCsv },
     { txt: 'Imprimir', ico: 'printer', fn: () => window.print() },
+    d?.mi_panel.puede && '-',
+    d?.mi_panel.puede && { txt: 'Personalizar mi panel', ico: 'sliders-horizontal', fn: onPersonalizar },
   ]);
 
   return (

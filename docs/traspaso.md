@@ -509,7 +509,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
       calor.
     - En tablet y escritorio, «Tus módulos» es una cuadrícula.
 
-    - dash-6: Mi panel, meta, instantánea, modo TV.
+    - dash-6 (resto): meta del período (con las metas en Configuraciones › Clínica), instantánea para compartir, modo
+      reunión o TV, alertas por umbral, riesgo de inasistencia, anotaciones y envío programado.
     - dash-7: 3D en el resto del CRM.
     - dash-8: agentes de cierre.
     - Pendientes de dash-3: «Hay datos nuevos · Congelar», la lectura rápida del mapa de calor, el bullet chart con la meta

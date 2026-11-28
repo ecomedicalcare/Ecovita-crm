@@ -94,3 +94,6 @@
   .dsh-mods__fila { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); overflow: visible; scroll-snap-type: none; }
 }
 .dsh-mod__v { flex-wrap: wrap; row-gap: 0; } .dsh-mod__v b { white-space: nowrap; }
+.dsh-mp__acc { display: inline-flex; align-items: center; gap: .3rem; }
+.dsh-mp__acc .ck-iconbtn { width: 32px; height: 32px; }
+.dsh-mp__acc .ck-iconbtn.is-on { color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 14%, transparent); }

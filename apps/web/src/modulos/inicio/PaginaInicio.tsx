@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { PERFILES_DASH, perfilDeRol, type DatosDash, type SeccionDash } from '@ecovita/shared';
+import { useState, type ReactNode } from 'react';
+import { perfilDeRol, type DatosDash, type SeccionDash } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Accesos, ColaUrgente, FraseEstado } from './Ahora';
 import { Cabecera } from './Cabecera';
@@ -7,6 +7,7 @@ import { Calor, Principal, Pulso } from './Cuerpo';
 import { exportarCsv } from './csv';
 import { Esqueleto, FalloBloque, SinInformacion } from './Estados';
 import { Explorar, TusModulos } from './Modulos';
+import { ModalMiPanel, ordenDe } from './MiPanel';
 import { usePanel } from './usePanel';
 import '@/kit/estilos/modulos/dashboard.css';
 import '@/kit/estilos/modulos/dashboard-2.css';
@@ -25,9 +26,10 @@ export function PaginaInicio() {
 
 function Panel({ uid }: { uid: number }) {
   const { f, setF, privado, alternarPrivado, datos: d, error, cargando, actualizando, recargar } = usePanel();
+  const [personalizar, setPersonalizar] = useState(false);
   const cab = (
     <Cabecera d={d} f={f} setF={setF} privado={privado} onPrivado={alternarPrivado} actualizando={actualizando}
-      onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} />
+      onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)} />
   );
   if (cargando) return <div className="ck-page dsh-pagina">{cab}<Esqueleto /></div>;
   if (!d) return <div className="ck-page dsh-pagina">{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión.'} onReintentar={() => void recargar()} /></div>;
@@ -49,9 +51,10 @@ function Panel({ uid }: { uid: number }) {
             <FraseEstado d={d} privado={privado} />
             <ColaUrgente d={d} />
             <Accesos d={d} />
-            {PERFILES_DASH[d.perfil.id].secciones.map((k) => <div key={k} className="dsh-bloque">{sec[k]}</div>)}
+            {ordenDe(d).map((k) => <div key={k} className="dsh-bloque">{sec[k]}</div>)}
           </>
         )}
+        <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />
         {d.diagnostico && <p className="dsh-diag" title={d.diagnostico.join('\n')}>{d.diagnostico.length} dato(s) no disponible(s) · {d.diagnostico.join(' · ')}</p>}
       </div>
     </div>
