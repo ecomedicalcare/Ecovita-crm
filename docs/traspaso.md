@@ -533,8 +533,20 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     burbuja emergente en todos los módulos, gráficas de Nota de evolución. Decisiones de Carlos en la ficha.
     - Pendiente de aprobar (UI baja/media, `dashboard-ui.md`): Dock con nombres en táctil (#5), cabecera fija con vidrio
       (#8), «Ver como» con PestanasGoo (#9), cajas dentro de cajas (#13), logo blanco en la TV.
-    - Siguen (pedidos de Carlos): scroll del sidebar, «Maestros» como título con subtítulos y su configuración,
-      Configuración › Documentos › Indicación médica (receta, órdenes, referimiento, vademécum).
+    - Hecho en el mismo PR: scroll del sidebar (marcas que estiraban el área) y «Maestros» como título de sección.
+    - **Rondas aprobadas por Carlos (28-nov), cada una en su chat:**
+      - `cfg-maestros`: sección «Maestros» en el Centro de configuración. Contactos: NCF y condición de pago por
+        defecto, días de crédito, validar RNC con el padrón DGII, avisar duplicados. Ítems: ITBIS por defecto,
+        numeración y unidades. Inventario ya tiene la suya: se enlaza.
+      - `cfg-indicaciones`: Configuración › Documentos clínicos › Indicación médica con lógica propia (hoy solo
+        enlaza a Plantillas): **Receta** (papel, encabezado y firma, vigencia, QR de `validar-receta`, pie, diagnóstico,
+        numeración), **Órdenes** (lab e imágenes: papel, estudios frecuentes, diagnóstico o justificación, prioridad,
+        QR), **Referimiento** (especialidades y centros, motivo obligatorio, plantilla, papel y firma) y
+        **Vademécum** (quién agrega o importa, fuentes, alertas de alergias e interacciones, presentación por defecto).
+        Leer antes el PHP (`configuracion.php`, `vademecum*.php`, `validar-receta.php`) y lo que ya existe en
+        `modulos/plantillas` y `modulos/vademecum`.
+    - Validar con Carlos los 4 puntos del PDF de arquitectura (pruebas automáticas, kit propio, Next solo API por
+      IIS, convivencia con el PHP).
     - Pendientes de dash-3: «Hay datos nuevos · Congelar», la lectura rápida del mapa de calor, el bullet chart con la meta
       (espera las metas de Configuraciones › Clínica) y la vista sin conexión con la última foto.
 - **Cuenta `dreamy-johnson` (28-nov):**
