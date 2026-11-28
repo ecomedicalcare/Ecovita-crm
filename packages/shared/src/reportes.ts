@@ -5,9 +5,9 @@
 export type RangoRep = 'hoy' | '7d' | '30d' | 'mes' | 'mes_ant' | 'trim' | 'anio' | 'custom';
 export const RANGOS_REP: [RangoRep, string][] = [['hoy', 'Hoy'], ['7d', '7 días'], ['30d', '30 días'], ['mes', 'Este mes'], ['mes_ant', 'Mes anterior'],
   ['trim', 'Trimestre'], ['anio', 'Año'], ['custom', 'Personalizado']];
-export type TabRep = 'resumen' | 'citas' | 'pacientes' | 'medicos' | 'finanzas' | 'comercial';
+export type TabRep = 'resumen' | 'citas' | 'pacientes' | 'medicos' | 'finanzas' | 'comercial' | 'inventario';
 export const TABS_REP: [TabRep, string, string][] = [['resumen', 'Resumen', 'layout-grid'], ['citas', 'Citas', 'calendar-check'], ['pacientes', 'Pacientes', 'users'],
-  ['medicos', 'Médicos', 'stethoscope'], ['finanzas', 'Finanzas', 'wallet'], ['comercial', 'Comerciales', 'briefcase']];
+  ['medicos', 'Médicos', 'stethoscope'], ['finanzas', 'Finanzas', 'wallet'], ['comercial', 'Comerciales', 'briefcase'], ['inventario', 'Inventario', 'warehouse']];
 
 export interface RangoInfo {
   id: RangoRep; desde: string; hasta: string; /** Los totales llegan solo hasta hoy. */ hasta_calc: string; prev_desde: string; prev_hasta: string;
