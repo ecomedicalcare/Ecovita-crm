@@ -138,6 +138,11 @@ mismo criterio.
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **28-nov (2) · Plan del Dashboard** (`docs/plan-dashboard.md`, propuesta): Carlos lo quiere antes que flu-3. Es un panel
+> según el usuario y sus permisos, con la sección «Panel principal» en Gestionar usuario. **Regla nueva para todo el CRM:**
+> las gráficas de barras y de calor llevan su vista 3D y la burbuja de estado en el pico (`flujo-migracion.md` §1i).
+> Espera las decisiones del §6 para empezar dash-0.
+>
 > **28-nov · Agenda y Seguros terminados (pedido de Carlos: «termina seguro y agenda»):**
 > - **Agenda ag-5 R1–R3** (rama `modulo/ag-5r`, PR #221): «Pantalla TV» solo con «Cambiar estado» o «Configurar»; el ticket
 >   de turno queda en la bitácora; permiso propio **«Corregir cobros»** (`puede_corregir_cobros`, hereda de «Anular facturas»;

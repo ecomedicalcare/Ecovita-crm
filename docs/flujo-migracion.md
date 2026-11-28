@@ -137,6 +137,21 @@ valen para **todo el CRM**, no solo para el marco. Cada módulo que se migre:
 - **Paleta del CRM antiguo:** el verde azulado con el que se migraron los módulos es la paleta **«Clínica»** en Personalizar.
 - Se prueba al menos con dos paletas, vidrio encendido/apagado, densidad compacta/amplia y encajado.
 
+## 1i · Gráficas 2D con su vista 3D y burbuja de estado (regla de Carlos, 28-nov-2026)
+- Toda gráfica de **barras** (verticales, horizontales o apiladas) y todo **mapa de calor** o cuadrícula lleva dentro
+  de su tarjeta un `Alternar` **2D · 3D**. Arranca en 2D y recuerda la elección de cada usuario.
+- **No aplica** a líneas, donas, áreas polares ni tortas: un 3D deforma las proporciones.
+- **Burbuja de estado** (`BurbujaEstado`):
+  - fijada en la barra o celda **mayor** con el chip «Pico»;
+  - en las demás sale al tocar, al pasar o con el foco;
+  - lleva la etiqueta, el valor, la comparación (× promedio o % contra el período anterior), el desglose opcional y
+    «Ver detalle».
+- Teclado (flechas, Enter, Esc), tabla equivalente para lectores de pantalla, nada que dependa del mouse y sin
+  movimiento con «reducir movimiento».
+- El 3D es SVG isométrico del kit (`Grafica3D`, `MapaCalor`), cargado solo al elegirlo. `npm run auditar-kit` marca ✗ una
+  gráfica de barras o de calor sin 3D o sin burbuja.
+- Detalle y fases en `docs/plan-dashboard.md` §2.
+
 ## 2 · Reglas para que sea mantenible
 
 1. **Máximo 300 líneas por archivo** (TypeScript, TSX y CSS). Lo revisa `npm run limite-lineas` y el PR queda en rojo si
