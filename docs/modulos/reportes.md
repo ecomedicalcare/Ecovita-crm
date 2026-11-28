@@ -76,3 +76,21 @@ en su línea.
 - Con 2 compras ficticias, lo que se debe sale en el tramo correcto: RD$ 6,800 vencidos de 1 a 30 días y RD$ 4,104
   corrientes.
 - Capturas a 375 y 1280 px.
+
+## rep-3 · Inventario (28-nov-2026)
+- **Pestaña Inventario** en `/reportes` (pide «Ver inventario»). Corte por fecha (`?corte=`, hasta hoy) y CSV en la bitácora.
+- **Conciliación de inventario** (como Kontab), API `GET /api/reportes/inventario`:
+  - **valor del almacén al corte (kardex):** existencia × costo promedio de hoy, menos lo que entró o salió después del
+    corte a su costo. Las transferencias entre almacenes no cambian el total. Un artículo sin existencia vale 0.
+  - **saldo contable al corte:** saldo de apertura más los asientos confirmados de las cuentas de inventario elegidas.
+    Por defecto son las de activo que se llaman «inventario»; se cambian con un clic (`?cuentas=`). Pide «Ver contabilidad»;
+    sin él, solo se ve el lado del almacén.
+  - **diferencia:** «Cuadra» si es menor de RD$1.
+  - **avisos que explican la diferencia:** artículos sin costo, existencias negativas y movimientos posteriores al corte.
+  - **detalle:** por almacén y por artículo, con el botón «Kardex».
+- **Más reportes del inventario:** lotes por vencer, valorizado, consumo, reposición, movimientos y hoja de conteo. Se
+  abren en Inventario ya elegidos (`/inventario?reporte=…`): no se copian.
+- **Probado con datos ficticios:**
+  - al corte del 1-nov: almacén RD$25,509.99 contra contabilidad RD$25,000;
+  - la compra posterior de RD$750 queda fuera del corte;
+  - las capturas de 300 a 1280 px, en claro y oscuro, no se cortan.

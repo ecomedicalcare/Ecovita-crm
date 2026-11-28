@@ -14,6 +14,8 @@ import { ModalCatalogo } from './ModalCatalogo';
 import { ModalConteo } from './ModalConteo';
 import { ModalMov } from './ModalMov';
 import { ModalReportes, type PedidoRep } from './ModalReportes';
+/** rep-3: Reportes › Inventario abre aquí un reporte ya elegido (?reporte=vencimientos…). */
+const REP_URL = ['existencias', 'reposicion', 'movimientos', 'consumo', 'vencimientos', 'conteo'];
 import { PulsoInv } from './Pulso';
 import { TablaArt, type AccionesArt } from './TablaArt';
 import { TablaMovs } from './TablaMovs';
@@ -45,7 +47,7 @@ export default function PaginaInventario() {
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
   const [art, setArt] = useState<PedidoArt | null>(sp.has('nuevo') ? {} : null), [mov, setMov] = useState<api.PedidoMov | null>(sp.get('mov') === 'entrada' || sp.get('mov') === 'salida' ? { tipo: sp.get('mov') as 'entrada' } : null);
   const [ins, setIns] = useState(false), [oc, setOc] = useState<PedidoOC | null>(null), [rec, setRec] = useState<OrdenCompraDet | null>(null), [provs, setProvs] = useState(false), ocId = Number(sp.get('oc')) || null;
-  const [conteo, setConteo] = useState(false), [cat, setCat] = useState(false), [rep, setRep] = useState<PedidoRep | null>(null), [alms, setAlms] = useState(false);
+  const [conteo, setConteo] = useState(false), [cat, setCat] = useState(false), [rep, setRep] = useState<PedidoRep | null>(() => (REP_URL.includes(sp.get('reporte') ?? '') ? { tipo: sp.get('reporte') as PedidoRep['tipo'] } : null)), [alms, setAlms] = useState(false);
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true, cadaMs: 30_000 });
   const kv = api.claveVistas(f), { datos: cuenta } = useConsulta(kv, () => api.vistas(kv), { mantener: true, cadaMs: 30_000 });

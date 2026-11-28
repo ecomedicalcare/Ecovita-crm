@@ -442,7 +442,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     Finanzas; vendedor y sucursal en Ventas, POS y el cobro de la Agenda; el impreso e-CF como la DGII; el B01/B02 con
     firmas y sello «Recibo pagado»; el QR con FechaFirma en `%20`.
   - Esperando a Carlos: el arreglo de la pieza `Tarjeta` a 375 px.
-  - **Sigue:** rep-3 (conciliación de inventario).
+  - Configuraciones acomodado en cada resolución (#213, aprobado por Carlos).
+  - **rep-3 hecha** (Reportes › Inventario: conciliación almacén contra contabilidad, sin migración).
+  - **Sigue:** rep-4 (producción médica y caja), si Carlos no dice otra cosa.
 - **Cuenta `claude/relaxed-keller-yc5vcs` · Reportes reestructurado** (Carlos, 27-nov: «sigue» con Reportes primero; después
   Nómina): `docs/plan-reportes.md`.
   - **Hecho:**
