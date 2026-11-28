@@ -52,7 +52,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
         <div className="dsh-cab__id">
           <h1 className="dsh-cab__hola">{saludo}, {nombre}</h1>
           <p className="dsh-cab__meta">
-            <span className="dsh-perfil" title={perfil.lema}><Icono n={perfil.icono} />{perfil.nombre}</span>
+            <span className="dsh-perfil"><Icono n={perfil.icono} />{perfil.nombre}</span><span className="dsh-lema">{perfil.lema}</span>
             <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]}{d ? ` · ${d.rango.etiqueta}` : ''}</span>
             {d && <IndicadorVivo apagado={actualizando}>{actualizando ? 'Actualizando…' : <Hace iso={d.generado} />}</IndicadorVivo>}
           </p>
@@ -81,14 +81,8 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
       {d?.perfil.ver_como && (
         <nav className="dsh-vercomo" aria-label="Ver el panel como otro perfil">
           <span className="dsh-vercomo__l"><Icono n="eye" />Ver como</span>
-          <div className="dsh-vercomo__lista">
-            {(Object.keys(PERFILES_DASH) as PerfilDash[]).map((k) => (
-              <button key={k} type="button" className={`ck-btn ck-btn--ghost ck-btn--sm ${k === d.perfil.id ? 'is-on' : ''}`} aria-pressed={k === d.perfil.id}
-                onClick={() => setF({ ...f, vista: k === d.perfil.propio ? '' : k })}>
-                <Icono n={PERFILES_DASH[k].icono} />{PERFILES_DASH[k].nombre}
-              </button>
-            ))}
-          </div>
+          <PestanasGoo etiqueta="Ver el panel como" activa={d.perfil.id} className="dsh-vercomo__lista" onCambiar={(k) => setF({ ...f, vista: k === d.perfil.propio ? '' : k as PerfilDash })}
+            pestanas={(Object.keys(PERFILES_DASH) as PerfilDash[]).map((k) => ({ valor: k, etiqueta: PERFILES_DASH[k].nombre, icono: PERFILES_DASH[k].icono }))} />
           <small className="dsh-vercomo__n">Solo cambia el orden y el foco; los datos siguen siendo los tuyos.</small>
         </nav>
       )}

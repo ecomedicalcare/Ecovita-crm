@@ -55,8 +55,8 @@ export function ColaUrgente({ d }: { d: DatosDash }) {
       <ul className="dsh-cola__lista">
         {d.alertas.map((a) => (
           <li key={a.titulo}>
-            <button type="button" className={`dsh-urg is-${TONO[a.nivel]}`} onClick={() => ir(a.url)} title={a.detalle}>
-              <Icono n={a.icono} /><b>{a.valor}</b><span>{a.titulo}</span><Icono n="arrow-right" className="dsh-urg__ir" />
+            <button type="button" className={`dsh-urg is-${TONO[a.nivel]}`} onClick={() => ir(a.url)}>
+              <Icono n={a.icono} /><b>{a.valor}</b><span>{a.titulo}{a.detalle && <small>{a.detalle}</small>}</span><Icono n="arrow-right" className="dsh-urg__ir" />
             </button>
           </li>
         ))}
