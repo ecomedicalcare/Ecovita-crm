@@ -164,6 +164,79 @@ Después sigue **flu-3 · Inventario** y luego **fin-10**. **fin-11** se apoya e
 7. **Frase de estado:** reglas fijas ahora *(propuesta)*; Eco IA la redacta cuando exista
    (`plan-asistente-ia.md`), con los mismos permisos.
 
+## 6b · Investigación (28-nov): lo que falta y se puede sumar
+Fuentes revisadas:
+- guías de KPIs de clínicas (AAFP, ModMed, Practice Fusion, OmniMD, Databox);
+- dashboards de radiología (RSNA, Diagnostic Imaging);
+- diseño de dashboards (Smashing Magazine, Storytelling with Data, Stephen Few con el *bullet chart*, Tufte con las
+  *sparklines*);
+- centros de mando hospitalarios (Oracle Health).
+
+Muchas cifras vienen de proveedores, así que las metas se dejan **configurables**, nunca fijas en el código.
+
+### A · Indicadores que le faltan (todos salen de datos que Ecognia ya guarda)
+| Indicador | Qué mide | De dónde sale | Fase |
+|---|---|---|---|
+| **Inasistencia (no-show)** por día, médico y estudio, con meta | Las guías la quieren baja (AAFP sugiere ≤ 5 %; otras fuentes ponen la alerta en 15 %). Verla por día, médico o estudio muestra el patrón. | `agenda.citas` (estado `no_show`) | dash-2 |
+| **Riesgo de inasistencia de cada cita de mañana** | Marca las citas con más riesgo (historial del paciente, día, hora, anticipación) para llamarlas o enviarles un recordatorio extra. Regla simple primero; Eco la afina después. | citas + recordatorios | dash-6 |
+| **Espera en sala** (llegada → atención) y **duración real contra la programada** | Dónde se atrasa el día y qué estudio dura más de lo previsto. | `hora_llegada`, `hora_inicio_atencion`, fin | dash-2 |
+| **Primer hueco disponible** por médico y estudio (el «tercer hueco» de la literatura) | Cuántos días espera alguien que pide cita hoy: las esperas largas suben la inasistencia. | `primerHueco` (Agenda) | dash-2 |
+| **Ocupación** de la agenda, de cada médico y de cada **sala o equipo** | Porcentaje de horas usadas contra las disponibles, para saber si sobra o falta capacidad. | horarios, ausencias, `agenda.recursos` (ag-1c) | dash-2 |
+| **Tiempo de informe de PACS** (estudio → informe firmado) y pendientes por radiólogo con semáforo | En radiología, ver este tiempo en un dashboard lo bajó entre 10 % y 13 % (RSNA). | `pacs` estudios e informes | dash-2 |
+| **Ciclo del dinero:** días en cuentas por cobrar, cobro neto, **glosas por ARS** (%) y antigüedad | Salud de lo que se factura y de lo que se cobra. | Ventas, fin-9 (lotes, glosas, antigüedad) | dash-2 |
+| **Pacientes nuevos y recurrentes**, y origen (web, referido, POS) | De dónde llegan los pacientes y si vuelven. | pacientes, `citas.origen` | dash-2 |
+| **Inventario crítico** (agotado, bajo mínimo, por vencer) en la cola de lo urgente | Que no falte un insumo para un estudio de mañana. | Inventario | dash-3 |
+
+### B · Formas de mostrar que faltan
+- **Bullet chart** (Stephen Few) para todo KPI con meta. Es una barra con la meta y los rangos bueno, regular y malo.
+  Ocupa menos que un velocímetro y se lee mejor.
+- **Sparkline** (Tufte) en cada KPI para ver la tendencia. Solo muestra el rumbo; para comparar se usa la barra.
+- **Cascada «¿Qué cambió?»:** explica por qué subió o bajó el ingreso contra el período anterior (más citas, ticket
+  mayor, más descuentos, glosas). Responde la pregunta que hace un dueño.
+- **Proyección del mes:** la línea punteada hasta fin de mes con su banda (el rango probable), con el ritmo actual y el
+  del mismo mes del año anterior.
+- **Comparar con el mismo período del año anterior**, además del período anterior, para la temporada.
+
+### C · Experiencia (UX) que falta
+- **La frase de estado sigue la secuencia «¿Qué cambió? → ¿Por qué? → ¿Qué hago?»** (DataCamp, Storytelling with Data).
+  Ejemplo: «Hoy hay 30 % más inasistencias que un martes normal: 4 de las 6 son de primera vez. Envía el recordatorio
+  de mañana más temprano.» Siempre trae una acción.
+- **Anotaciones en la gráfica:** feriados, cierres, campañas y cambios de precio salen como marcas en la línea de tiempo.
+  Las escribe el usuario o salen solas (feriados, ausencias de médicos), para que nadie lea un bajón como un problema.
+- **Datos en vivo sin saltos** (Smashing Magazine, *real-time dashboards*):
+  - lo nuevo no mueve la pantalla, sale un aviso «Hay datos nuevos · Actualizar»;
+  - en la tarjeta del día hay una «microhistoria» de las últimas horas y un botón **Congelar** para leer con calma.
+- **Alertas por umbral:** cada usuario elige qué le avisa (inasistencia sobre la meta, PACS con más de 48 h sin informe,
+  caja descuadrada). Llegan a la campana y a su correo o WhatsApp según el Communication Hub, siempre con su permiso.
+- **Pocos KPIs por perfil:** las guías recomiendan entre 6 y 8. El resto va en «Explorar» o en «Mi panel».
+- **Modo privado:** un toque oculta los montos y nombres (••••) cuando hay pacientes cerca de la pantalla de recepción.
+  Se recuerda por equipo.
+- **Modo reunión o TV:**
+  - la pantalla del «huddle» diario (la reunión corta del equipo) con 3 o 4 tarjetas grandes que rotan solas;
+  - sin nombres de pacientes, con letra grande y en claro u oscuro;
+  - se abre con un enlace de solo lectura que vence, como la Pantalla TV de la Agenda.
+- **Daltonismo:** el 3D y el mapa de calor usan, además del color, la altura y una trama. Las paletas se prueban en
+  deuteranopia y protanopia.
+- **Sin conexión:** si se cae la red se ve la última foto con «Sin conexión · datos de las 10:42», nunca una pantalla
+  vacía.
+- **Sucursal:** filtro por sucursal o «todas», cuando exista fac-1.
+- **Envío programado:** el resumen del panel por correo cada mañana o cada lunes, con el mismo motor que rep-7.
+
+### D · Cómo entra en las fases
+- **dash-2** suma los indicadores de la tabla A, salvo el riesgo de inasistencia, más la proyección, la comparación con
+  el año anterior y los datos de la cascada.
+- **dash-3** suma la frase «qué cambió → por qué → qué hago», el bullet chart, las sparklines, la cascada, el inventario
+  crítico en la cola, datos en vivo sin saltos (aviso y Congelar), el modo privado y la vista sin conexión.
+- **dash-6** suma el riesgo de inasistencia, las anotaciones, las alertas por umbral, el modo reunión o TV y el envío
+  programado.
+- **dash-1** suma la prueba de daltonismo de las piezas del kit.
+
+### E · Decisiones extra para Carlos
+8. **Metas:** se configuran en Configuraciones › Clínica, por indicador (inasistencia, ocupación, tiempo de informe,
+   ingreso del mes). *(propuesta)*
+9. **Modo privado:** apagado por defecto y a un toque *(propuesta)*, o encendido siempre en los equipos de recepción.
+10. **Modo reunión o TV:** con enlace de solo lectura que vence *(propuesta)*, o solo con sesión iniciada.
+
 ## 7 · Qué hace que el Dashboard esté «migrado»
 - Paridad con el PHP: perfiles, Ver como, rangos, secciones, alertas, CSV y diagnóstico.
 - Cada tarjeta respeta su permiso, en la API y en la pantalla.
