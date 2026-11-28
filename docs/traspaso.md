@@ -471,7 +471,20 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **dash-1 hecho:** `kit/graficas/` (`TarjetaGrafica`, `BarrasEstado`, `MapaCalor`, `BurbujaEstado`, `ConmutadorVista`,
     `useVista3D`; `Grafica` de Chart.js subió de Reportes), estilos `20-graficas.css`, muestra en `/kit` › «Gráficas 2D · 3D»
     y criterio «Gráficas 3D» en `npm run auditar-kit` (los ✗ que marca son la lista de dash-7). El boceto ya usa estas piezas.
-  - **Sigue dash-2** (API `/api/dashboard/datos` en `api/modulos/tablero/`, bloques por permiso).
+  - **dash-2 hecho:** `GET /api/dashboard/datos?rango=&desde=&hasta=&vista=` (`api/modulos/tablero/`, tipos en
+    `shared/src/dashboard.ts`).
+    - Cada bloque (Agenda, Dinero, Módulos) solo con su permiso (`PERMISOS_BLOQUE_DASH`).
+    - Los bloques van en paralelo, con tope de 8 s y caché de 60 s (10 min si el período ya cerró). Si uno falla, sale
+      `{ ok: false }` y los demás se ven. Server-Timing por bloque.
+    - Reusa `bloqueCitas` y `bloqueFinanzas` de Reportes: misma cifra en los dos lados.
+    - Lo nuevo: puntos de la gráfica con barra fantasma, desglose y médicos para la burbuja, días fuera de lo normal
+      (más de 2 desviaciones contra las 12 semanas previas), hoy y próximas 8, inasistencia, cobrado hoy contra ayer,
+      disponible y proyectado, los KPIs de los 10 módulos del PHP (una consulta agregada por módulo) y las alertas.
+    - Permisos nuevos en `PERMISOS_ECOGNIA`: `puede_dashboard_ver_como` (hereda de «Configurar sistema») y
+      `puede_personalizar_dashboard` (hereda de «Ver dashboard»).
+    - Probado con usuarios simulados por rol (superadmin, recepción, médico, contabilidad, sin permisos): cada uno recibe
+      solo lo suyo. Script de prueba con esbuild y datos ficticios, fuera del repo.
+  - **Sigue dash-3:** la pantalla `/` (`modulos/inicio/`) con estos datos y las piezas de `kit/graficas/`.
 - **Cuenta `dreamy-johnson` (28-nov):**
   - **Agenda y Seguros cerrados:**
     - plan de la Agenda ag-1 … ag-6 y R1–R3 (#221);

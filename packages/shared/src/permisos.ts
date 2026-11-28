@@ -9,7 +9,8 @@ export { ALIAS_PERMISOS, CATALOGO_PERMISOS, GRUPOS_PERMISOS, HERENCIA_PERMISOS, 
 export type Permiso = (typeof PERMISOS)[number];
 
 /** Nombres que se pueden pedir: los del catálogo, los alias viejos y «Gestión de usuarios» (solo superadmin). */
-export type PermisoPedido = Permiso | 'puede_ver_configuracion' | 'puede_crear_reportes' | 'puede_editar_reportes' | 'puede_gestionar_usuarios' | 'puede_supervisar_caja' | 'puede_agendar_sobrecupo' | 'puede_corregir_cobros';
+export type PermisoPedido = Permiso | 'puede_ver_configuracion' | 'puede_crear_reportes' | 'puede_editar_reportes' | 'puede_gestionar_usuarios' | 'puede_supervisar_caja' | 'puede_agendar_sobrecupo' | 'puede_corregir_cobros'
+  | 'puede_dashboard_ver_como' | 'puede_personalizar_dashboard';
 
 /**
  * Permisos propios de Ecognia que todavía no están en el catálogo del CRM PHP: mientras no exista su columna, valen lo que
@@ -18,7 +19,9 @@ export type PermisoPedido = Permiso | 'puede_ver_configuracion' | 'puede_crear_r
  * horario o en un feriado) hereda de «Modificar la hora». ag-5 R3 (Carlos, 28-nov): «Corregir cobros» (cambiar método, monto o
  * cuenta de un cobro ya hecho) hereda de «Anular facturas»; el rol admin lo conserva como hasta ahora.
  */
-export const PERMISOS_ECOGNIA: Record<string, string> = { puede_supervisar_caja: 'puede_anular_facturas', puede_agendar_sobrecupo: 'puede_modificar_hora', puede_corregir_cobros: 'puede_anular_facturas' };
+export const PERMISOS_ECOGNIA: Record<string, string> = { puede_supervisar_caja: 'puede_anular_facturas', puede_agendar_sobrecupo: 'puede_modificar_hora', puede_corregir_cobros: 'puede_anular_facturas',
+  // dash-2 (plan del Dashboard §3, aprobado 28-nov): «Ver como» otro perfil y «Personalizar su panel».
+  puede_dashboard_ver_como: 'puede_configurar_sistema', puede_personalizar_dashboard: 'puede_ver_dashboard' };
 
 /** Roles con acceso total, igual que esSuperAdmin() en el CRM. */
 export const ROLES_TOTALES = ['superadmin'] as const;

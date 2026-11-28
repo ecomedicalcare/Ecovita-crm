@@ -1,0 +1,95 @@
+/**
+ * Dashboard (docs/plan-dashboard.md · ficha docs/modulos/dashboard.md). dash-2: la API `/api/dashboard/datos` devuelve solo
+ * los bloques que el usuario puede ver (como dashboard-data.php), cada uno con su estado para que, si uno falla, los demás
+ * se vean igual. Los perfiles salen de includes/dash-perfil.php: el perfil solo cambia el ORDEN y el foco; qué datos ve
+ * cada usuario lo deciden sus permisos, nunca el rol.
+ */
+import type { CitasRep, FinanzasRep, Hallazgo, KpiClave, KpiRep, RangoInfo } from './reportes.js';
+import type { PermisoPedido } from './permisos.js';
+
+export type PerfilDash = 'general' | 'medico' | 'contabilidad' | 'recepcion' | 'enfermeria';
+export type SeccionDash = 'pulso' | 'principal' | 'calor' | 'explora' | 'modulos';
+export type ModuloDashId = 'pacientes' | 'medicos' | 'empresas' | 'evaluacion' | 'notas' | 'documentos' | 'items' | 'certificados' | 'pacs' | 'recetas';
+
+export interface PerfilDef { nombre: string; lema: string; icono: string; accesos: string[]; secciones: SeccionDash[]; modulos: ModuloDashId[] }
+export const PERFILES_DASH: Record<PerfilDash, PerfilDef> = {
+  general: { nombre: 'Vista general', lema: 'Todo el centro de un vistazo', icono: 'layout-dashboard',
+    accesos: ['agenda', 'pacientes', 'pacs', 'certificados', 'finanzas', 'reportes', 'usuarios', 'configuracion'],
+    secciones: ['pulso', 'principal', 'calor', 'explora', 'modulos'], modulos: [] },
+  medico: { nombre: 'Mi consulta', lema: 'Tus pacientes, estudios e informes del día', icono: 'stethoscope',
+    accesos: ['agenda', 'pacientes', 'historia_clinica', 'notas_evolucion', 'pacs', 'indicaciones', 'certificados', 'evaluacion_medica'],
+    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora'], modulos: ['pacs', 'notas', 'evaluacion', 'certificados', 'recetas', 'pacientes'] },
+  contabilidad: { nombre: 'Finanzas', lema: 'Cobros, gastos y flujo de efectivo', icono: 'chart-pie',
+    accesos: ['finanzas', 'contabilidad', 'gasto_express', 'facturacion', 'reportes', 'item', 'inventario', 'agenda'],
+    secciones: ['pulso', 'principal', 'explora', 'modulos', 'calor'], modulos: ['items', 'empresas', 'medicos'] },
+  recepcion: { nombre: 'Recepción', lema: 'Agenda del día, llegadas y pacientes', icono: 'bell',
+    accesos: ['agenda', 'tareas', 'pacientes', 'certificados', 'documentos_legales', 'facturacion', 'empresas', 'gasto_express'],
+    secciones: ['principal', 'calor', 'pulso', 'modulos', 'explora'], modulos: ['pacientes', 'certificados', 'documentos', 'empresas'] },
+  enfermeria: { nombre: 'Enfermería', lema: 'Pacientes de hoy, evaluaciones y notas', icono: 'heart-pulse',
+    accesos: ['agenda', 'pacientes', 'evaluacion_medica', 'notas_evolucion', 'indicaciones', 'pacs', 'tareas', 'vademecum'],
+    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora'], modulos: ['evaluacion', 'notas', 'pacientes', 'pacs'] },
+};
+
+/** Rol → perfil (dashPerfilDeRol). Un rol nuevo o desconocido cae en la vista general. */
+export const perfilDeRol = (rol: string | null | undefined): PerfilDash =>
+  (({ superadmin: 'general', admin: 'general', medico: 'medico', contabilidad: 'contabilidad', asistente: 'recepcion', enfermera: 'enfermeria' } as
+    Record<string, PerfilDash>)[String(rol ?? '').trim().toLowerCase()] ?? 'general');
+export const esPerfilDash = (v: unknown): v is PerfilDash => typeof v === 'string' && v in PERFILES_DASH;
+
+/**
+ * Permiso de cada bloque. Es el «o» de dashboard-data.php más lo del plan §3 (Finanzas también con «Ver finanzas»).
+ * El superadmin ve todo.
+ */
+export const PERMISOS_BLOQUE_DASH: Record<'agenda' | 'finanzas' | ModuloDashId, PermisoPedido[]> = {
+  agenda: ['puede_ver_citas'],
+  finanzas: ['puede_ver_finanzas', 'puede_ver_contabilidad', 'puede_ver_reportes'],
+  pacientes: ['puede_ver_pacientes'], medicos: ['puede_ver_medicos'], empresas: ['puede_ver_empresas'],
+  evaluacion: ['puede_ver_evaluaciones'], notas: ['puede_ver_evaluaciones', 'puede_ver_historia_clinica'],
+  documentos: ['puede_ver_documentos_legales'], items: ['puede_ver_items'], certificados: ['puede_ver_certificados'],
+  pacs: ['puede_ver_pacs'], recetas: ['puede_ver_indicaciones', 'puede_ver_medicos'],
+};
+
+/** Un bloque: o trae sus datos, o el motivo por el que falló (la pantalla muestra «Reintentar» solo en ese). */
+export type BloqueDash<T> = { ok: true; d: T; ms: number } | { ok: false; error: string; ms: number };
+
+/** Un día (o semana, o mes) de la gráfica principal, listo para BarrasEstado y su burbuja. */
+export interface PuntoDash {
+  k: string; v: number; previo: number | null;
+  /** Explicación si se sale de lo normal (más de 2 desviaciones del promedio de ese día de la semana). */
+  fuera: string | null;
+  desglose: { n: string; v: number }[]; medicos: string[];
+}
+export interface ProximaDash { id: number; fecha: string; paciente: string; estudio: string; estado: string }
+export interface AgendaDash {
+  citas: CitasRep;
+  hoy: { total: number; por_atender: number; desglose: Record<string, number> };
+  proximas: ProximaDash[];
+  puntos: PuntoDash[];
+  /** Clave del punto mayor (la burbuja arranca ahí). */
+  pico: string | null;
+  inasistencia: { v: number; prev: number | null; delta: number | null };
+}
+export interface FinanzasDash extends FinanzasRep {
+  hoy: { v: number; ayer: number; delta: number | null };
+  disponible: { total: number; cajas: number; bancos: number } | null;
+  proyectado: { t: number; n: number };
+}
+export interface KpiModulo { id: string; label: string; v: number | null; icono: string; tono: string; fmt: 'num' | 'dec' | 'pct' | 'money'; delta: number | null; url?: string }
+export interface ModuloDash { id: ModuloDashId; titulo: string; icono: string; url: string; tono: string; kpis: KpiModulo[]; serie: number[] | null; dist: { k: string; n: number }[] | null }
+export interface AlertaDash { nivel: 'danger' | 'warning' | 'info'; icono: string; titulo: string; valor: string; detalle: string; url: string }
+
+export interface DatosDash {
+  generado: string;
+  rango: RangoInfo;
+  keys: string[];
+  perfil: { id: PerfilDash; propio: PerfilDash; ver_como: boolean };
+  permisos: { agenda: boolean; finanzas: boolean; graficos: boolean; estadisticas: boolean; modulos: ModuloDashId[] };
+  kpis: Partial<Record<KpiClave, KpiRep>>;
+  hallazgos: Hallazgo[];
+  agenda: BloqueDash<AgendaDash> | null;
+  finanzas: BloqueDash<FinanzasDash> | null;
+  modulos: BloqueDash<ModuloDash[]> | null;
+  alertas: AlertaDash[];
+  /** Solo el superadmin: qué bloques fallaron y por qué. */
+  diagnostico?: string[];
+}

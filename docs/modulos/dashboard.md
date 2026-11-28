@@ -30,10 +30,10 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
 ## Destino en Ecognia
 | Parte | Archivo(s) |
 |---|---|
-| Tipos y Zod | `packages/shared/src/dashboard.ts` (dash-2) |
-| Bloques de datos (compartidos con fin-11 y Reportes) | `apps/api/src/modulos/tablero/` (dash-2) |
-| Endpoint | `GET /api/dashboard/datos?rango=&desde=&hasta=&comparar=` (dash-2) |
-| Piezas del kit | `apps/web/src/kit/graficas/`: `Grafica`, `Grafica3D`, `MapaCalor`, `BurbujaEstado` (dash-1) |
+| Tipos, perfiles y permisos por bloque | `packages/shared/src/dashboard.ts` (dash-2 ✓) |
+| Bloques de datos (reusan `bloqueCitas`/`bloqueFinanzas` de Reportes; fin-11 los usará) | `apps/api/src/modulos/tablero/` (dash-2 ✓) |
+| Endpoint | `GET /api/dashboard/datos?rango=&desde=&hasta=&vista=` (dash-2 ✓) |
+| Piezas del kit | `apps/web/src/kit/graficas/`: `TarjetaGrafica`, `BarrasEstado`, `MapaCalor`, `BurbujaEstado`, `Grafica` (dash-1 ✓) |
 | Pantalla | `apps/web/src/modulos/inicio/` → `/` (dash-3) |
 | Gestionar usuario › Panel principal | `apps/web/src/modulos/usuarios/` (dash-5) |
 
@@ -122,5 +122,7 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
   (`puede_ver_contabilidad` o `puede_ver_reportes` también lo abren).
 
 ## Notas para soporte
+- La bitácora: el PHP anotaba cada visita (`ver_dashboard`); Ecognia no, para no llenarla. Sí anota exportar, compartir y
+  los cambios del panel de otro usuario (dash-3, dash-5).
 - Datos de los bocetos: `boceto-dash/datos.ts`, inventados (sin pacientes). Prefijo CSS del boceto: `bd-`.
 - El 3D es SVG isométrico propio (sin WebGL): frente = acento, lado más oscuro y tapa más clara con `color-mix`.
