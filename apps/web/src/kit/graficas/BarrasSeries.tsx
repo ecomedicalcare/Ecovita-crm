@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useAncho } from './useAncho';
+import { lazy, Suspense, useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { BurbujaEstado, type DatosBurbuja } from './BurbujaEstado';
 import type { Vista } from './useVista3D';
 
@@ -29,27 +30,21 @@ const nf = (v: number) => v.toLocaleString('es-DO', { maximumFractionDigits: 1 }
 const escala = (v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('es-DO', { maximumFractionDigits: Math.abs(v) >= 10_000 ? 0 : 1 })}k` : nf(Math.round(v * 10) / 10));
 
 export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado = false, horizontal = false, etiqueta, formato = nf, etiquetaPico = 'Pico', accion }: Props) {
-  const caja = useRef<HTMLDivElement>(null);
-  const [ancho, setAncho] = useState(0);
-  useEffect(() => {
-    const ro = new ResizeObserver(([e]) => setAncho(Math.round(e?.contentRect.width ?? 0)));
-    if (caja.current) ro.observe(caja.current);
-    return () => ro.disconnect();
-  }, []);
+  const [caja, ancho] = useAncho<HTMLDivElement>();
   const barras = series.filter((s) => s.tipo !== 'linea'), lineas = series.filter((s) => s.tipo === 'linea');
   const color = (s: SerieBarras, i: number) => s.color ?? PAL[i % PAL.length]!;
   // Apiladas: el total de la categoría; agrupadas: la primera serie (las demás van en el desglose de la burbuja)
   const total = (i: number) => (apilado ? barras.reduce((a, s) => a + (s.valores[i] ?? 0), 0) : barras[0]?.valores[i] ?? 0);
-  const n = etiquetas.length, pico = etiquetas.reduce((m, _, i) => (total(i) > total(m) ? i : m), 0);
-  const [act, setAct] = useState<number | null>(pico);
-  useEffect(() => setAct(pico), [pico, n]);
+  const n = etiquetas.length, pico0 = etiquetas.reduce((m, _, i) => (total(i) > total(m) ? i : m), 0), pico = total(pico0) > 0 ? pico0 : -1;
+  const [act, setAct] = useState<number | null>(pico >= 0 ? pico : null);
+  useEffect(() => setAct(pico >= 0 ? pico : null), [pico, n]);
   const tres = vista === '3d';
 
   const tecla = (e: KeyboardEvent) => {
     const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (d) { e.preventDefault(); setAct((a) => Math.min(n - 1, Math.max(0, (a ?? pico) + d))); }
-    else if (e.key === 'Escape') setAct(null);
-    else if (e.key === 'Enter') setAct((a) => a ?? pico);
+    if (d) { e.preventDefault(); setAct((a) => Math.min(n - 1, Math.max(0, (a ?? pico0) + d))); }
+    else if (e.key === 'Escape' && act !== null) { e.preventDefault(); setAct(null); }
+    else if (e.key === 'Enter') setAct((a) => a ?? pico0);
   };
   const conTotal = etiquetas.map((_, i) => total(i)).filter((v) => v > 0), prom = conTotal.reduce((a, b) => a + b, 0) / Math.max(1, conTotal.length);
   const datosBurbuja = (i: number): DatosBurbuja => ({

@@ -14,7 +14,9 @@ export const ordenDe = (d: DatosDash): SeccionDash[] => {
 
 export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDash; abierto: boolean; onCerrar: () => void; onGuardado: () => void }) {
   const [m, setM] = useState<MiPanelDash>(d.mi_panel), [ocupado, setOcupado] = useState(false);
-  useEffect(() => { if (abierto) setM(d.mi_panel); }, [abierto, d.mi_panel]);
+  // Solo al abrir: el refresco de cada 2 min no borra lo que se está ordenando sin guardar
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (abierto) setM(d.mi_panel); }, [abierto]);
   const base = PERFILES_DASH[d.perfil.id].secciones, orden = [...m.orden.filter((s) => base.includes(s)), ...base.filter((s) => !m.orden.includes(s))];
   const mover = (i: number, a: number) => { const o = [...orden]; [o[i], o[i + a]] = [o[i + a]!, o[i]!]; setM({ ...m, orden: o }); };
   const ver = (k: string, si: boolean) => setM({ ...m, ocultas: si ? m.ocultas.filter((x) => x !== k) : [...m.ocultas, k] });

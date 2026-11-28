@@ -1,4 +1,4 @@
-import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, esPerfilDash, perfilDeRol, esSuperAdmin, type BloqueDash, type DatosDash, type DatosRep, type Hallazgo, type ModuloDashId } from '@ecovita/shared';
+import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, esPerfilDash, perfilDeRol, esSuperAdmin, type BloqueDash, type DatosDash, type DatosRep, type Hallazgo, type ModuloDash, type ModuloDashId } from '@ecovita/shared';
 import { puede, type Quien } from '../agenda/comun';
 import { clavesSerie, rangoRep } from '../reportes/rango';
 import { bloqueAgendaDash, hoyDeMedico, medicoDeUsuario } from './agenda';
@@ -51,9 +51,17 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
       // Los del PHP y los compartidos de Ecognia van al caché; Tareas y Contabilidad son de cada usuario
       const php = P.modulos.filter((m) => !CONECTADOS[m]), comp = P.modulos.filter((m) => CONECTADOS[m] && !POR_USUARIO.includes(m));
       const suyos = P.modulos.filter((m) => POR_USUARIO.includes(m));
+      // Los KPIs de los módulos son en vivo (pendientes, stock, vencidas): 60 s aunque el período haya cerrado.
+      // Lo que falló no se guarda y su falla llega al diagnóstico en cada petición.
+      const sinFallas = async (clave: string, fn: (f: string[]) => Promise<ModuloDash[]>) => {
+        const f: string[] = [];
+        const v = await enCache(clave, 60_000, () => fn(f), () => f.length === 0);
+        fallas.push(...f);
+        return v;
+      };
       const [a, b, c] = await Promise.all([
-        php.length ? enCache(`modulos:${base}:${php.join(',')}`, ms, () => modulosDash(R, php, fallas)) : [],
-        comp.length ? enCache(`conectados:${base}:${comp.join(',')}`, ms, () => conectadosDash(R, q, comp, fallas)) : [],
+        php.length ? sinFallas(`modulos:${base}:${P.agenda ? 'a' : 'x'}:${php.join(',')}`, (f) => modulosDash(R, php, f, P.agenda)) : [],
+        comp.length ? sinFallas(`conectados:${base}:${comp.join(',')}`, (f) => conectadosDash(R, q, comp, f)) : [],
         suyos.length ? conectadosDash(R, q, suyos, fallas) : [],
       ]);
       const todos = [...a, ...b, ...c];
@@ -66,8 +74,14 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
   // «Mi consulta» (dash-4): un médico ve primero SUS citas de hoy y próximas; con «Todas» (mios=0), las de la clínica
   const medico = P.agenda && perfil === 'medico' ? await medicoDeUsuario(q.uid) : null;
   const mios = !!medico && g.get('mios') !== '0';
-  if (ag?.ok && medico && mios) ag = { ...ag, d: { ...ag.d, ...(await hoyDeMedico(R, medico)) } };
-  const alertas = await alertasDash(ag?.ok ? ag.d : null, modulos?.ok ? modulos.d : [], P.finanzas).catch(() => []);
+  if (ag?.ok && medico && mios) {
+    // Si falla «Mías», se queda la agenda de toda la clínica: el panel no cae por esto
+    try { ag = { ...ag, d: { ...ag.d, ...(await hoyDeMedico(R, medico)) } }; } catch (e) { console.error('[dashboard] mías', e); fallas.push('Mis citas: no se pudo calcular'); }
+  }
+  const [alertas, miP, metas] = await Promise.all([
+    alertasDash(ag?.ok ? ag.d : null, modulos?.ok ? modulos.d : [], P.finanzas).catch(() => []),
+    miPanel(q.uid, puede(q, 'puede_personalizar_dashboard')), metasDash(),
+  ]);
   const datos: DatosDash = {
     generado: new Date().toISOString(), rango: R, keys,
     perfil: { id: perfil, propio, ver_como: verComo },
@@ -75,8 +89,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
     kpis: { ...(agenda?.ok ? agenda.d.k : {}), ...(finanzas?.ok ? finanzas.d.k : {}) },
     hallazgos: [...(agenda?.ok ? agenda.d.h : []), ...(finanzas?.ok ? finanzas.d.h : [])],
     agenda: ag, finanzas: fi, modulos, alertas, mios: { disponible: !!medico, activo: mios },
-    mi_panel: await miPanel(q.uid, puede(q, 'puede_personalizar_dashboard')),
-    metas: await metasDash(),
+    mi_panel: miP, metas,
   };
   if (esSuperAdmin(q.claims.rol)) {
     const diag = [...fallas];
@@ -91,6 +104,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
 /** Metas del panel (Configuraciones › Mi empresa › Metas del panel): 0 = sin meta. */
 async function metasDash(): Promise<DatosDash['metas']> {
   const m = async (k: string, max: number) => (await cfgNum(k, 0, 0, max).catch(() => 0)) || null;
-  return { citas_dia: await m('dash_meta_citas_dia', 2000), inasistencia: await m('dash_meta_inasistencia', 100), ingreso_mes: await m('dash_meta_ingreso_mes', 999_999_999),
-    ocupacion: await m('dash_meta_ocupacion', 100), informe_horas: await m('dash_meta_informe_horas', 720) };
+  const [citas_dia, inasistencia, ingreso_mes, ocupacion, informe_horas] = await Promise.all([m('dash_meta_citas_dia', 2000),
+    m('dash_meta_inasistencia', 100), m('dash_meta_ingreso_mes', 999_999_999), m('dash_meta_ocupacion', 100), m('dash_meta_informe_horas', 720)]);
+  return { citas_dia, inasistencia, ingreso_mes, ocupacion, informe_horas };
 }

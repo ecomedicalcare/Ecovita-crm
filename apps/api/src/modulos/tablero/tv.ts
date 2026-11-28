@@ -54,5 +54,6 @@ export async function datosTv(): Promise<DatosDash> {
   if (d.modulos?.ok) d.modulos = { ...d.modulos, d: d.modulos.d.filter((m) => MODULOS_TV.includes(m.id)).map((m) => ({ ...m, kpis: m.kpis.filter((k) => k.fmt !== 'money') })) };
   d.kpis = Object.fromEntries(Object.entries(d.kpis).filter(([, k]) => k.fmt !== 'money'));
   d.hallazgos = []; delete d.diagnostico;
+  d.metas = { ...d.metas, ingreso_mes: null };
   return d;
 }

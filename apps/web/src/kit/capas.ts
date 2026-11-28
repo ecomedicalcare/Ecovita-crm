@@ -11,7 +11,8 @@ const pila: Capa[] = [];
 
 if (typeof document !== 'undefined') {
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !pila.length) return;
+    // Una pieza que ya usó el Esc (la burbuja de una gráfica) lo marca con preventDefault y no cierra el modal
+    if (e.key !== 'Escape' || !pila.length || e.defaultPrevented) return;
     if (document.querySelector('.swal2-container')) return;
     e.preventDefault();
     pila[pila.length - 1]!.cerrar();

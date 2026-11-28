@@ -1,4 +1,8 @@
+import { createContext, useContext } from 'react';
 import { Boton, Icono, Vacio } from '@/kit';
+
+/** «Reintentar» de cada bloque: vuelve a pedir el panel (la API no guarda en caché lo que falló). */
+export const ReintentarCtx = createContext<(() => void) | null>(null);
 
 /**
  * Estados del panel (auditoría final: nada de carga infinita ni saltos):
@@ -17,7 +21,8 @@ export function Esqueleto() {
   );
 }
 
-export function FalloBloque({ titulo, error, onReintentar }: { titulo: string; error: string; onReintentar?: () => void }) {
+export function FalloBloque({ titulo, error, onReintentar: propio }: { titulo: string; error: string; onReintentar?: () => void }) {
+  const ctx = useContext(ReintentarCtx), onReintentar = propio ?? ctx;
   return (
     <article className="ck-card dsh-fallo" role="alert">
       <Icono n="triangle-alert" />

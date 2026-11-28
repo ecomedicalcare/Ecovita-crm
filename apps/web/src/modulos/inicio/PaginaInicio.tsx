@@ -7,7 +7,7 @@ import { Calor, Principal, Pulso } from './Cuerpo';
 import { exportarCsv } from './csv';
 import { compartirInstantanea } from './instantanea';
 import { ModalTv } from './tv/ModalTv';
-import { Esqueleto, FalloBloque, SinInformacion } from './Estados';
+import { Esqueleto, FalloBloque, ReintentarCtx, SinInformacion } from './Estados';
 import { Explorar, TusModulos } from './Modulos';
 import { ModalMiPanel, ordenDe } from './MiPanel';
 import { usePanel } from './usePanel';
@@ -48,6 +48,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
   return (
     <div className="ck-page dsh-pagina">
       {cab}
+      <ReintentarCtx.Provider value={() => void recargar()}>
       <div className="dsh-panel ck-apilado">
         {nada ? <SinInformacion /> : (
           <>
@@ -61,6 +62,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
         <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />
         {d.diagnostico && <p className="dsh-diag" title={d.diagnostico.join('\n')}>{d.diagnostico.length} dato(s) no disponible(s) · {d.diagnostico.join(' · ')}</p>}
       </div>
+      </ReintentarCtx.Provider>
     </div>
   );
 }
