@@ -90,6 +90,7 @@ mismo criterio.
    | `auditor-roles` | Lo que ve cada rol |
    | `auditor-humo` | Consola, red y enlaces en todas las rutas |
    | `auditor-textos` | Textos y glosario |
+   | `auditor-latencia` | Cuello de botella: latencia de cada acción por evento de red (D5 de la auditoría final) |
    | `auditor-editor-pdf` | Quill → PDF: lo escrito sale igual en el PDF (espacios, líneas, listas, cuadros) · `docs/plan-editores-impresos.md` |
    | `auditor-collage` | Collages de PACS: casillas iguales, calidad real, pantalla = PDF = papel |
    | `auditor-firmas` | Pads de firma: nitidez, táctil, impreso, evidencia, privacidad |

@@ -115,8 +115,10 @@
 - **Auditoría de la Agenda (Carlos, 27-nov-2026):** modal Nueva cita, cierre de caja, estilo y parámetros de los modales
   y del panel lateral, y el flujo «paciente → factura sin cita», por rondas ag-1 … ag-6 según `docs/plan-auditoria-agenda.md`
   (lo ya migrado se le muestra a Carlos antes de cambiarlo).
-- **Auditoría final (al terminar la migración):** `docs/plan-auditoria-final.md` (los 15 puntos de seguridad y los fallos
-  de carga: parcial, timeout, render-blocking, carga infinita, hidratación, FOUC).
+- **Auditoría final (al terminar la migración):** `docs/plan-auditoria-final.md` (los 15 puntos de seguridad, los fallos
+  de carga: parcial, timeout, render-blocking, carga infinita, hidratación, FOUC; y el rendimiento de punta a punta D1–D5:
+  espera al servidor, JSON sin comprimir, HTML por visita, escritura fila por fila y cuello de botella, con
+  `auditor-rendimiento` y `auditor-latencia`).
   Junto con ella, la **auditoría del CRM completo por capas** (`docs/plan-auditoria-crm-completo.md`: 13 capas y 7 agentes
   nuevos, empezando por `auditor-funcional`).
 - **Pendientes de producción:** el `.env` del servidor se configura al final; lo que falta poner y comprobar (APP_URL del QR,
