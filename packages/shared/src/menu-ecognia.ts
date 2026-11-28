@@ -119,14 +119,16 @@ const SUBS_FIN: SubmenuMenu[] = [
   { sub: 'compras-menu', l: 'Compras y gastos', i: 'shopping-cart', p: ['puede_ver_contabilidad', 'puede_usar_gasto_express'], items: ['compras', 'gasto_express'] },
   { sub: 'maestros-menu', l: 'Maestros', i: 'library', p: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad', 'puede_ver_items'], items: ['contactos', 'item', 'inventario'] },
 ];
-const FINANZAS: (string | SubmenuMenu)[] = ['finanzas', 'facturacion', 'certificacion_ecf', SUBS_FIN[0]!, 'tesoreria', 'contabilidad', 'reportes', SUBS_FIN[1]!, 'ars'];
+const FINANZAS: (string | SubmenuMenu)[] = ['finanzas', 'facturacion', 'certificacion_ecf', SUBS_FIN[0]!, 'tesoreria', 'contabilidad', 'reportes', 'ars'];
+/** Maestros (Carlos, 28-nov-2026): título de sección propio, con Contactos, Ítems e Inventario como sus ítems. */
+const MAESTROS = SUBS_FIN[1]!.items;
 
 export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as unknown as readonly SeccionMenu[]).flatMap((s) => {
   if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion')] }];
   if (s.t === 'Finanzas') {
     // fin-8 (Carlos, 25-nov-2026): en el orden en que se mueve el dinero; lo que el CRM agregue después sale al final
     const dentro = new Set([...FINANZAS.map(clave), ...SUBS_FIN.flatMap((x) => x.items), 'contabilidad-menu', 'cxc', 'cxp']);
-    return [{ ...s, items: [...FINANZAS, ...s.items.filter((it) => !dentro.has(clave(it)))] }];
+    return [{ ...s, items: [...FINANZAS, ...s.items.filter((it) => !dentro.has(clave(it)))] }, { t: 'Maestros', ocultar: s.ocultar, items: MAESTROS }];
   }
   if (s.t !== 'Módulos clínicos') return [s];
   const porClave = new Map(s.items.map((it) => [clave(it), it]));
