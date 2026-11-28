@@ -90,6 +90,13 @@ mismo criterio.
    | `auditor-roles` | Lo que ve cada rol |
    | `auditor-humo` | Consola, red y enlaces en todas las rutas |
    | `auditor-textos` | Textos y glosario |
+   | `auditor-editor-pdf` | Quill → PDF: lo escrito sale igual en el PDF (espacios, líneas, listas, cuadros) · `docs/plan-editores-impresos.md` |
+   | `auditor-collage` | Collages de PACS: casillas iguales, calidad real, pantalla = PDF = papel |
+   | `auditor-firmas` | Pads de firma: nitidez, táctil, impreso, evidencia, privacidad |
+   | `auditor-escaneo` | Cédula, comprobantes, código de barras, subida de PACS: perspectiva, luz, OCR |
+
+   Los 4 últimos (28-nov) también pueden **editar**, pero solo lo que Carlos apruebe: primero auditan solo leyendo y
+   dejan su informe en `docs/auditoria/`. No se ponen a auditar hasta que Carlos lo diga.
 
    Los planes que los usan son `docs/plan-auditoria-agentes.md` y `docs/plan-auditoria-flujos.md`. Al cerrar un módulo, la
    IA pasa por lo menos `auditor-codigo`, `auditor-paridad` y `auditor-ui`.
