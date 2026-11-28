@@ -462,6 +462,12 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Cuenta `stoic-ritchie` · Dashboard (28-nov):** rama `claude/stoic-ritchie-boau0v`.
+  - **dash-0 hecho:** ficha `docs/modulos/dashboard.md` y bocetos con piezas reales del kit y datos ficticios en `/kit` ›
+    «Boceto · Dashboard» (`modulos/kit/boceto-dash/`, prefijo CSS `bd-`): Vista general, Mi consulta, burbuja, barras
+    2D/3D, mapa de calor 2D/3D y Gestionar usuario › Panel principal. Capturas con
+    `capturar.cjs` (Playwright, sirve `apps/web/dist` y simula la API con un superadmin ficticio).
+  - Carlos (28-nov): «cuando termines puedes proceder con la creación» → **sigue dash-1** (`kit/graficas/`).
 - **Cuenta `dreamy-johnson` (28-nov):**
   - **Agenda y Seguros cerrados:**
     - plan de la Agenda ag-1 … ag-6 y R1–R3 (#221);

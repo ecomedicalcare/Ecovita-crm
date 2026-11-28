@@ -1,0 +1,102 @@
+/* Boceto del Dashboard (dash-0) · parte 1: estructura, cabecera, Ahora, pulso y Hoy.
+   Prefijo bd-. Todo con los tokens del kit (--ck-acc, --ck-card, --ck-line…): se adapta a Personalizar y al tema.
+   En dash-1 y dash-3 lo que sirva pasa a kit/graficas/ y a la hoja del módulo. */
+.bd-boceto { display: grid; gap: 1rem; min-width: 0; }
+.bd-aviso { margin: 0; font-size: .8rem; color: var(--ck-muted); }
+.bd-panel { display: grid; gap: 1.1rem; min-width: 0; padding-top: .4rem; }
+.bd-bloque, .bd-panel > *, .bd-boceto > * { min-width: 0; max-width: 100%; }
+.bd-sec__t { display: flex; align-items: center; gap: .45rem; margin: 0 0 .6rem; font-size: .95rem; font-weight: 800; color: var(--ck-text); }
+.bd-sec__t .crm-ico { width: 1.05rem; height: 1.05rem; color: var(--ck-acc); }
+.bd-sec__t small { min-width: 1.4rem; padding: .05rem .45rem; border-radius: 99px; font-size: .72rem; text-align: center;
+  color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+
+/* ── Cabecera fija ──────────────────────────────────────────────────────────── */
+.bd-cab { position: sticky; top: 0; z-index: 5; display: grid; gap: .65rem; padding: .75rem 0 .8rem;
+  background: linear-gradient(180deg, var(--ck-bg, var(--ck-card)) 82%, transparent); }
+.bd-cab__fila { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; min-width: 0; }
+.bd-cab__fila.is-filtros { justify-content: space-between; row-gap: .5rem; }
+.bd-cab__id { flex: 1 1 16rem; min-width: 0; }
+.bd-cab__hola { margin: 0; font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); font-weight: 800; letter-spacing: -.02em; color: var(--ck-text); text-wrap: balance; }
+.bd-cab__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin: .25rem 0 0; font-size: .8rem; color: var(--ck-muted); }
+.bd-cab__acc { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.bd-perfil { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; border-radius: 99px; font-weight: 700;
+  color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.bd-perfil .crm-ico { width: .9rem; height: .9rem; }
+.bd-rangos { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.bd-vercomo { display: flex; align-items: center; gap: .5rem .7rem; flex-wrap: wrap; min-width: 0; }
+.bd-vercomo__l { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 700; color: var(--ck-muted); }
+.bd-vercomo__l .crm-ico { width: .95rem; height: .95rem; }
+.bd-vercomo__lista { display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none; min-width: 0; max-width: 100%; padding: 2px; }
+.bd-vercomo__lista::-webkit-scrollbar { display: none; }
+.bd-vercomo__lista .ck-btn { flex: none; white-space: nowrap; }
+.bd-vercomo__lista .ck-btn.is-on { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 45%, transparent);
+  background: color-mix(in srgb, var(--ck-acc) 10%, transparent); }
+.bd-vercomo__n { flex-basis: 100%; font-size: .74rem; color: var(--ck-muted); }
+
+/* ── Ahora: frase de estado, lo urgente, accesos ────────────────────────────── */
+.bd-frase { display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; padding: .85rem 1rem; border-radius: var(--ck-r);
+  background: color-mix(in srgb, var(--ck-acc) 8%, var(--ck-card)); border: 1px solid color-mix(in srgb, var(--ck-acc) 22%, var(--ck-line)); }
+.bd-frase p { flex: 1 1 18rem; margin: 0; font-size: .92rem; line-height: 1.5; color: var(--ck-text); max-width: 75ch; }
+.bd-frase p span { color: var(--ck-muted); }
+.bd-frase__ico { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border-radius: 12px; color: #fff; background: var(--ck-acc); }
+.bd-frase__ico .crm-ico { width: 1.05rem; height: 1.05rem; }
+.bd-cola__lista { display: flex; gap: .5rem; margin: 0; padding: 2px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.bd-cola__lista::-webkit-scrollbar { display: none; }
+.bd-cola__lista li { flex: none; scroll-snap-align: start; }
+.bd-urg { --t: var(--ck-info); display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .45rem .8rem; border-radius: 14px;
+  font: inherit; font-size: .84rem; color: var(--ck-text); cursor: pointer; white-space: nowrap;
+  background: var(--ck-card); border: 1px solid color-mix(in srgb, var(--t) 30%, var(--ck-line));
+  transition: transform .18s var(--ck-ease), box-shadow .18s var(--ck-ease); }
+.bd-urg.is-warn { --t: var(--ck-warn); } .bd-urg.is-danger { --t: var(--ck-danger); }
+.bd-urg > .crm-ico:first-child { width: 1rem; height: 1rem; color: var(--t); }
+.bd-urg b { font-variant-numeric: tabular-nums; color: var(--t); }
+.bd-urg__ir { width: .9rem; height: .9rem; color: var(--ck-muted); }
+.bd-urg:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
+@media (hover: hover) { .bd-urg:hover { transform: translateY(-1px); box-shadow: var(--ck-sh); } }
+.bd-panel > .ck-dock { justify-self: start; }
+
+/* ── Pulso (KPIs) y bullet chart ────────────────────────────────────────────── */
+.bd-pulso { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); gap: .75rem; }
+.bd-pulso > .ck-kpic { container-type: inline-size; }
+.bd-bala { grid-template-columns: minmax(0, 1fr); }
+.bd-bala__pista { position: relative; height: 14px; border-radius: 7px; overflow: hidden; background: color-mix(in srgb, var(--ck-danger) 16%, var(--ck-soft)); }
+.bd-bala__pista i { position: absolute; top: 0; bottom: 0; left: 0; }
+.bd-bala__pista i.is-bueno { background: color-mix(in srgb, var(--ck-ok) 22%, var(--ck-soft)); }
+.bd-bala__pista i.is-regular { background: color-mix(in srgb, var(--ck-warn) 22%, var(--ck-soft)); }
+.bd-bala__pista b { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 3px; background: var(--ck-text); }
+.bd-bala__pista em { position: absolute; top: 1px; bottom: 1px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ck-acc); }
+.bd-bala__pie { display: flex; justify-content: space-between; font-size: .7rem; color: var(--ck-muted); }
+
+/* ── Principal: gráfica + Hoy ───────────────────────────────────────────────── */
+.bd-principal { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: .9rem; align-items: start; }
+@media (max-width: 1100px) { .bd-principal { grid-template-columns: minmax(0, 1fr); } }
+.bd-tarjeta, .bd-hoy { display: grid; gap: .75rem; padding: 1rem 1.1rem 1.1rem; min-width: 0; }
+.bd-tarjeta__cab { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; min-width: 0; }
+.bd-tarjeta__ico { display: grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 12px;
+  color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.bd-tarjeta__ico .crm-ico { width: 1.1rem; height: 1.1rem; }
+.bd-tarjeta__tit { flex: 1 1 10rem; min-width: 0; }
+.bd-tarjeta__tit h3 { margin: 0; font-size: .98rem; font-weight: 800; color: var(--ck-text); }
+.bd-tarjeta__tit p { margin: .1rem 0 0; font-size: .78rem; color: var(--ck-muted); }
+.bd-tarjeta__her { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.bd-hoy__cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.bd-hoy__cifras div { display: grid; gap: .1rem; padding: .55rem .65rem; border-radius: 12px; background: var(--ck-soft); min-width: 0; }
+.bd-hoy__cifras b { font-size: 1.15rem; font-weight: 800; color: var(--ck-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bd-hoy__cifras span { font-size: .72rem; color: var(--ck-muted); }
+.bd-hoy__lista { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.bd-cita { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; width: 100%; min-height: 48px;
+  padding: .45rem .55rem; border: 0; border-radius: 12px; font: inherit; text-align: left; color: var(--ck-text); background: transparent; cursor: pointer; }
+.bd-cita > b { font-size: .86rem; font-variant-numeric: tabular-nums; }
+.bd-cita__t { display: grid; min-width: 0; }
+.bd-cita__t strong, .bd-cita__t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-cita__t strong { font-size: .86rem; } .bd-cita__t small { font-size: .74rem; color: var(--ck-muted); }
+.bd-cita:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 1px; }
+@media (hover: hover) { .bd-cita:hover { background: var(--ck-soft); } }
+.bd-est { padding: .12rem .5rem; border-radius: 99px; font-size: .7rem; font-weight: 700; color: var(--ck-info);
+  background: color-mix(in srgb, var(--ck-info) 12%, transparent); }
+.bd-est.is-pendiente { color: var(--ck-warn); background: color-mix(in srgb, var(--ck-warn) 12%, transparent); }
+.bd-est.is-en-sala { color: var(--ck-ok); background: color-mix(in srgb, var(--ck-ok) 12%, transparent); }
+@media (max-width: 420px) {
+  .bd-hoy__cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bd-cita { grid-template-columns: 2.8rem minmax(0, 1fr); } .bd-est { grid-column: 2; justify-self: start; }
+}

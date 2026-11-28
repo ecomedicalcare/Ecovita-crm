@@ -34,7 +34,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | 7 | Configuración (`configuracion`) | 18 | 43 | 🟨 config-1 ✅ (6 áreas en el menú, centro con buscador, puesta a punto y deshacer; Mi empresa › Datos y logos / Firma y sello = pestaña Clínica; imágenes propias en todos los PDF) · config-2 ✅ (Horarios y feriados: semana en barras, agendamiento, feriados con oficiales; pantalla de turnos) · config-3a/3b ✅ (Historia Clínica, Nota de Evolución, Certificados) · config-3c ✅ (Evaluación médica, Documentos legales) · siguiente config-4 (Servicios y operación) · Finanzas: fin-1 ✅ (Perfil tributario e Impuestos) · fin-2 ✅ (Comprobantes) · Inteligencia en espera | [configuracion.md](configuracion.md) |
 | 7 | Papelera (`papelera`) | 23 | 32 | ⬜ | — |
 | 7 | Ver logs (`ver_logs`) | 5 | 22 | ⬜ | — |
-| 7 | Dashboard (`dashboard`) | 4 | 5 | ⬜ (hoy solo un saludo; plan por fases en `docs/plan-dashboard.md`) | — |
+| 7 | Dashboard (`dashboard`) | 4 | 5 | 🟨 dash-0 (ficha de paridad y bocetos en `/kit` › «Boceto · Dashboard»); sigue dash-1 (piezas `kit/graficas/`). Plan en `docs/plan-dashboard.md` | [dashboard.md](dashboard.md) |
 | 7 | Centro de ayuda (`ayuda`) | 1 | — | ⬜ plan sl-1 (`docs/plan-soporte-legal.md`): ayuda con búsqueda, preguntas editables, atajos reales, novedades y contacto con ticket | — |
 | 7 | Privacidad y términos (`privacidad`) | 1 | — | ⬜ plan sl-0, sl-2 … sl-6 (`docs/plan-soporte-legal.md`): marco legal, políticas con versiones, aceptación, derechos ARCO y conservación; agente `asesor-legal` | — |
 | 7 | Compatibilidad PHP (`compatibilidad_php`) | 5 | 5 | 🔁 al final, rehecho como «Diagnóstico del sistema» de Ecovita ([plan](../plan-modulos-nuevos.md)) | — |
