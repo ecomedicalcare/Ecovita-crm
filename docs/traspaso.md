@@ -509,8 +509,6 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
       calor.
     - En tablet y escritorio, «Tus módulos» es una cuadrícula.
 
-    - dash-4: perfiles afinados y la vista «Mi consulta» con los datos del médico.
-    - dash-5: Gestionar usuario › Panel principal.
     - dash-6: Mi panel, meta, instantánea, modo TV.
     - dash-7: 3D en el resto del CRM.
     - dash-8: agentes de cierre.

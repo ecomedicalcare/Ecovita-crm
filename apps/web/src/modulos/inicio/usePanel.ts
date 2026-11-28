@@ -9,7 +9,7 @@ import { useConsulta, useVista } from '@/lib/consulta';
  * consulta a /api/dashboard/datos. Mientras llega el período nuevo se sigue viendo el anterior (sin parpadeo) y se
  * refresca solo cada 2 minutos si la pestaña está visible, igual que «Auto-actualizar» del PHP.
  */
-export interface FiltroPanel { rango: RangoRep; desde: string; hasta: string; vista: PerfilDash | '' }
+export interface FiltroPanel { rango: RangoRep; desde: string; hasta: string; vista: PerfilDash | ''; /** '0' = «Todas» en Mi consulta. */ mios?: '' | '0' }
 const CLAVE_PRIVADO = 'ecognia:dash:privado';
 const leerPrivado = () => { try { return localStorage.getItem(CLAVE_PRIVADO) === '1'; } catch { return false; } };
 
@@ -19,6 +19,7 @@ export function usePanel() {
   const qs = new URLSearchParams({ rango: f.rango });
   if (f.rango === 'custom') { qs.set('desde', f.desde); qs.set('hasta', f.hasta); }
   if (f.vista) qs.set('vista', f.vista);
+  if (f.mios === '0') qs.set('mios', '0');
   const clave = `/api/dashboard/datos?${qs}`;
   const q = useConsulta<DatosDash>(clave, () => api<DatosDash>(clave, { cache: 'no-store' }), { mantener: true, cadaMs: 120_000, frescoMs: 30_000 });
   const alternarPrivado = useCallback(() => setPrivado((p) => {

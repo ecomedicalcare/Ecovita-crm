@@ -35,7 +35,7 @@ function Panel({ uid }: { uid: number }) {
   const nada = !d.agenda && !d.finanzas && !d.modulos;
   const sec: Record<SeccionDash, ReactNode> = {
     pulso: <Pulso d={d} privado={privado} />,
-    principal: <Principal d={d} privado={privado} uid={uid} />,
+    principal: <Principal d={d} privado={privado} uid={uid} onMios={(m) => setF({ ...f, mios: m ? '' : '0' })} />,
     calor: <Calor d={d} uid={uid} />,
     explora: <Explorar d={d} privado={privado} />,
     modulos: <TusModulos d={d} privado={privado} />,

@@ -95,6 +95,11 @@ export interface DatosDash {
   finanzas: BloqueDash<FinanzasDash> | null;
   modulos: BloqueDash<ModuloDash[]> | null;
   alertas: AlertaDash[];
+  /** «Mi consulta»: si el usuario es médico, Hoy y las próximas citas pueden ser solo las suyas (dash-4). */
+  mios: { disponible: boolean; activo: boolean };
   /** Solo el superadmin: qué bloques fallaron y por qué. */
   diagnostico?: string[];
 }
+
+/** Gestionar usuario › «Panel principal» (dash-5): vista fijada (null = automática por el rol) y sus permisos para la vista previa. */
+export interface PanelUsuarioDash { rol: string; automatica: PerfilDash; vista: PerfilDash | null; personalizar: boolean; permisos: string[] }

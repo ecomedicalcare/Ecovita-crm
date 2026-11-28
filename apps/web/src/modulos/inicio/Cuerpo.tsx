@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import type { AgendaDash, DatosDash, KpiRep } from '@ecovita/shared';
-import { Icono, KpiChispa, nf } from '@/kit';
+import { Alternar, Icono, KpiChispa, nf } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { FalloBloque } from './Estados';
 import { GraficaCalor, GraficaPrincipal } from './Graficas';
@@ -28,25 +28,27 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   );
 }
 
-export function Principal({ d, privado, uid }: { d: DatosDash; privado: boolean; uid: number }) {
+export function Principal({ d, privado, uid, onMios }: { d: DatosDash; privado: boolean; uid: number; onMios: (mias: boolean) => void }) {
   const ag = d.agenda;
   if (!ag && !d.finanzas) return null;
   return (
     <div className="dsh-principal">
       {ag && !ag.ok ? <FalloBloque titulo="Citas por día" error={ag.error} /> : d.permisos.graficos && <GraficaPrincipal d={d} uid={uid} privado={privado} />}
-      {ag?.ok && <Hoy a={ag.d} d={d} privado={privado} />}
+      {ag?.ok && <Hoy a={ag.d} d={d} privado={privado} onMios={onMios} />}
     </div>
   );
 }
 
-function Hoy({ a, d, privado }: { a: AgendaDash; d: DatosDash; privado: boolean }) {
+function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: boolean; onMios: (mias: boolean) => void }) {
   const ir = useNavigate(), { puede } = useAuth();
   const fi = d.finanzas?.ok ? d.finanzas.d : null;
   return (
     <article className="ck-card dsh-hoy">
       <header className="dsh-tarjeta__cab">
         <span className="dsh-tarjeta__ico"><Icono n="sun" /></span>
-        <div className="dsh-tarjeta__tit"><h3>Hoy</h3><p>Próximas citas · toca una para abrirla</p></div>
+        <div className="dsh-tarjeta__tit"><h3>{d.mios.activo ? 'Mi día' : 'Hoy'}</h3><p>{d.mios.activo ? 'Tus citas' : 'Próximas citas'} · toca una para abrirla</p></div>
+        {d.mios.disponible && <Alternar etiqueta="De quién son las citas" valor={d.mios.activo ? 'mias' : 'todas'} onCambiar={(v) => onMios(v === 'mias')}
+          opciones={[{ valor: 'mias', etiqueta: 'Mías' }, { valor: 'todas', etiqueta: 'Todas' }]} />}
       </header>
       <div className="dsh-hoy__cifras">
         <div><b>{nf(a.hoy.total)}</b><span>citas hoy</span></div>

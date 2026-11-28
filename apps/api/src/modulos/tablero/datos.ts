@@ -1,7 +1,8 @@
 import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, esPerfilDash, perfilDeRol, esSuperAdmin, type BloqueDash, type DatosDash, type DatosRep, type Hallazgo, type ModuloDashId } from '@ecovita/shared';
 import { puede, type Quien } from '../agenda/comun';
 import { clavesSerie, rangoRep } from '../reportes/rango';
-import { bloqueAgendaDash } from './agenda';
+import { bloqueAgendaDash, hoyDeMedico, medicoDeUsuario } from './agenda';
+import { vistaDe } from './panel';
 import { alertasDash } from './alertas';
 import { bloque, enCache, ttl } from './cache';
 import { bloqueFinanzasDash } from './finanzas';
@@ -22,7 +23,8 @@ const MODULOS: ModuloDashId[] = ['pacientes', 'medicos', 'empresas', 'evaluacion
 export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: DatosDash; tiempos: Record<string, number> }> {
   const tiene = (ps: readonly string[]) => ps.some((p) => puede(q, p as never));
   const R = rangoRep(g.get('rango'), g.get('desde'), g.get('hasta')), keys = clavesSerie(R.desde, R.hasta_calc, R.agrupar);
-  const propio = perfilDeRol(q.claims.rol), verComo = puede(q, 'puede_dashboard_ver_como');
+  // La vista que Gestionar usuario le fijó manda sobre la de su rol (dash-5)
+  const propio = (await vistaDe(q.uid)) ?? perfilDeRol(q.claims.rol), verComo = puede(q, 'puede_dashboard_ver_como');
   const pedido = g.get('vista');
   const perfil = verComo && esPerfilDash(pedido) ? pedido : propio;
 
@@ -58,7 +60,12 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
     }) : null,
   ]);
   const solo = <T>(b: BloqueDash<{ d: T }> | null): BloqueDash<T> | null => (b === null ? null : b.ok ? { ok: true, d: b.d.d, ms: b.ms } : b);
-  const ag = solo(agenda), fi = solo(finanzas);
+  let ag = solo(agenda);
+  const fi = solo(finanzas);
+  // «Mi consulta» (dash-4): un médico ve primero SUS citas de hoy y próximas; con «Todas» (mios=0), las de la clínica
+  const medico = P.agenda && perfil === 'medico' ? await medicoDeUsuario(q.uid) : null;
+  const mios = !!medico && g.get('mios') !== '0';
+  if (ag?.ok && medico && mios) ag = { ...ag, d: { ...ag.d, ...(await hoyDeMedico(R, medico)) } };
   const alertas = await alertasDash(ag?.ok ? ag.d : null, modulos?.ok ? modulos.d : [], P.finanzas).catch(() => []);
   const datos: DatosDash = {
     generado: new Date().toISOString(), rango: R, keys,
@@ -66,7 +73,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
     permisos: P,
     kpis: { ...(agenda?.ok ? agenda.d.k : {}), ...(finanzas?.ok ? finanzas.d.k : {}) },
     hallazgos: [...(agenda?.ok ? agenda.d.h : []), ...(finanzas?.ok ? finanzas.d.h : [])],
-    agenda: ag, finanzas: fi, modulos, alertas,
+    agenda: ag, finanzas: fi, modulos, alertas, mios: { disponible: !!medico, activo: mios },
   };
   if (esSuperAdmin(q.claims.rol)) {
     const diag = [...fallas];

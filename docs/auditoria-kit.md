@@ -509,16 +509,16 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### usuarios — 80%
 
 - ⚠ **Pestañas**: también hay pestañas propias: usuarios/Plantillas.tsx
-- ✓ **Botones**: 23 del kit · 3 <button> propios
+- ✓ **Botones**: 25 del kit · 3 <button> propios
 - ✓ **Listas**: 2 listas del kit
 - — **Paginación**
-- ✓ **Modales**: 38 usos
+- ✓ **Modales**: 42 usos
 - ⚠ **Apilado**: sin ck-apilado: usuarios/PaginaUsuarios.tsx
 - — **Scroll**
 - ✓ **Colores**: 13 usos del acento · 12 colores fijos en TSX
 - ✓ **Responsive**: 0 @container · 6 @media
 - ✓ **Estados**: 12
-- ✓ **Íconos**: 27 Icono · 1 <svg> propios
+- ✓ **Íconos**: 30 Icono · 1 <svg> propios
 - ✓ **Oscuro**: 53 variables del kit · 4 reglas de oscuro
 - — **Gráficas 3D**
 
