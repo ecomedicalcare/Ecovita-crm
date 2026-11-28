@@ -10,6 +10,7 @@
 .ck-graf__guia { stroke: var(--ck-line); stroke-width: 1; }
 .is-3d .ck-graf__guia { opacity: .5; }
 .ck-graf__eje { font-size: 10.5px; font-weight: 600; fill: var(--ck-muted); }
+.ck-graf__eje.is-halo { paint-order: stroke; stroke: var(--ck-card); stroke-width: 4px; stroke-linejoin: round; }
 .ck-graf__piso { fill: var(--ck-soft); stroke: var(--ck-line); }
 .ck-graf__hit { fill: transparent; cursor: pointer; }
 .ck-graf__prom { stroke: var(--ck-muted); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -37,20 +38,13 @@
 .ck-prisma.is-fantasma .ck-prisma__tapa { fill: color-mix(in srgb, var(--ck-muted) 40%, transparent); }
 
 /* Burbuja de estado */
-.ck-burb { position: absolute; z-index: 3; width: min(17rem, 78vw); padding: .7rem .8rem .75rem; border-radius: 14px;
+.ck-burb { position: fixed; z-index: 9800; /* sobre el modal (9700), bajo los avisos (10100) */ width: min(17rem, calc(100vw - 16px)); padding: .7rem .8rem .75rem; border-radius: 14px;
   color: #f8fafc; background: #0f172a; border: 1px solid rgba(255,255,255,.08); text-align: left;
-  box-shadow: 0 12px 28px -8px rgba(2,6,23,.45), 0 2px 6px rgba(2,6,23,.25);
-  transform: translate(-50%, calc(-100% - 12px)); animation: ckBurb .22s var(--ck-ease) both; }
-.ck-burb::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; margin-left: -6px;
+  box-shadow: 0 12px 28px -8px rgba(2,6,23,.45), 0 2px 6px rgba(2,6,23,.25); animation: ckBurb .22s var(--ck-ease) both; }
+/* Flecha hacia la barra (--flecha: px desde el borde izquierdo de la burbuja) */
+.ck-burb::after { content: ''; position: absolute; left: var(--flecha, 50%); bottom: -6px; width: 12px; height: 12px; margin-left: -6px;
   background: inherit; transform: rotate(45deg); border-radius: 2px; }
-.ck-burb.is-der { transform: translate(calc(-100% + 22px), calc(-100% - 12px)); } .ck-burb.is-der::after { left: calc(100% - 22px); }
-.ck-burb.is-izq { transform: translate(-22px, calc(-100% - 12px)); } .ck-burb.is-izq::after { left: 22px; }
-.ck-burb.is-abajo { transform: translate(-50%, 12px); } .ck-burb.is-abajo::after { top: -6px; bottom: auto; }
-.ck-burb.is-abajo.is-der { transform: translate(calc(-100% + 22px), 12px); } .ck-burb.is-abajo.is-izq { transform: translate(-22px, 12px); }
-/* Sin lugar arriba ni abajo: al lado de la barra, sin taparla */
-.ck-burb.is-fija { transform: translate(18px, 0); } .ck-burb.is-fija.is-lado-izq { transform: translate(calc(-100% - 18px), 0); }
-.ck-burb.is-debajo { position: relative; width: auto; margin-top: .6rem; transform: none; }
-:is(.ck-burb.is-fija, .ck-burb.is-debajo)::after { display: none; }
+.ck-burb.is-abajo::after { top: -6px; bottom: auto; }
 [data-theme="dark"] .ck-burb { background: #020617; border-color: rgba(255,255,255,.14); }
 @keyframes ckBurb { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
 .ck-burb__cab { display: flex; align-items: center; gap: .45rem; }
@@ -129,7 +123,8 @@
 /* dash-7: GraficaBarras (adaptador de las barras de Chart.js) y barras horizontales de BarrasSeries */
 .ck-grafbarras { position: relative; display: grid; gap: .4rem; min-width: 0; }
 .ck-grafbarras__her { display: flex; justify-content: flex-end; }
-.ck-grafbarras .ck-alt { transform: scale(.92); transform-origin: right center; }
+/* Una caja de alto fijo (hecha para un canvas de Chart.js) crece con las barras del kit: nada se sale ni se corta */
+:where(*):has(> .ck-grafbarras) { height: auto !important; max-height: none !important; }
 .ck-hbarras { position: relative; display: grid; gap: .4rem; min-width: 0; }
 .ck-hbarras:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 4px; border-radius: 8px; }
 .ck-hbarras__f { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .15rem .3rem;
@@ -144,3 +139,8 @@
 .ck-graf__rot.is-escala { font-weight: 600; opacity: .85; }
 .ck-celda { display: grid; place-items: center; font-size: .68rem; font-weight: 700; color: var(--ck-text); font-variant-numeric: tabular-nums; }
 .ck-celda.is-fuerte { color: #fff; }
+
+/* Leyenda de BarrasSeries (más de una serie) */
+.ck-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .9rem; margin: .35rem 0 0; padding: 0; list-style: none; font-size: .74rem; color: var(--ck-muted); }
+.ck-leyenda li { display: inline-flex; align-items: center; gap: .35rem; }
+.ck-leyenda i { width: 10px; height: 10px; border-radius: 3px; } .ck-leyenda i.is-linea { height: 3px; border-radius: 2px; }

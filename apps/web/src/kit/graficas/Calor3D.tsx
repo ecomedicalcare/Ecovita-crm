@@ -37,11 +37,11 @@ export default function Calor3D({ filas, columnas, valores, giro = false, max, a
         })}
         {filas.map((n, f) => {
           if (CH < 9 && f % 2) return null; // en pantallas angostas, una fila sí y una no (no se pisan)
-          const p = pos(f, -1.1); return <text key={n} className="ck-graf__eje" x={p.cx} y={p.cy + 4} textAnchor="middle">{n}</text>; })}
+          const p = pos(f, -1.7); return <text key={n} className="ck-graf__eje is-halo" x={p.cx} y={p.cy + 4} textAnchor="middle">{n}</text>; })}
         {columnas.map((n, c) => {
           if (c % pasoColumnas) return null;
-          const p = pos(nf + 0.2, c);
-          return <text key={n} className="ck-graf__eje" x={p.cx} y={p.cy + 4} textAnchor="middle">{n}</text>;
+          const p = pos(nf + 0.7, c);
+          return <text key={n} className="ck-graf__eje is-halo" x={p.cx} y={p.cy + 4} textAnchor="middle">{n}</text>;
         })}
       </svg>
       {a && burbuja((a.cx / W) * 100, ((a.cy - za - CH) / H) * 100)}

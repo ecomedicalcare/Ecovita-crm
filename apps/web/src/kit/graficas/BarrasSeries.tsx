@@ -62,6 +62,13 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
     </table></div>
   );
 
+  // Leyenda: con más de una serie, qué es cada color (como la de Chart.js que reemplaza)
+  const leyenda = series.length > 1 && (
+    <ul className="ck-leyenda" aria-hidden="true">
+      {series.map((s, j) => <li key={s.nombre}><i className={s.tipo === 'linea' ? 'is-linea' : ''} style={{ background: color(s, s.tipo === 'linea' ? barras.length + lineas.indexOf(s) : barras.indexOf(s)) }} />{s.nombre}</li>)}
+    </ul>
+  );
+
   // Horizontal en 2D: filas (la etiqueta a la izquierda, los segmentos a la derecha)
   if (horizontal && !tres) {
     const max = Math.max(1, ...etiquetas.map((_, i) => (apilado ? total(i) : Math.max(...barras.map((s) => s.valores[i] ?? 0)))));
@@ -77,6 +84,7 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
           </div>
         ))}
         {act != null && <BurbujaEstado d={datosBurbuja(act)} x={50} y={((act + 0.5) / n) * 100} onCerrar={() => setAct(null)} />}
+        {leyenda}
         {tabla}
       </div>
     );
@@ -126,6 +134,7 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
         ))}
       </svg>
       {act != null && <BurbujaEstado d={datosBurbuja(act)} x={((x0(act) + (AN * grupos) / 2) / W) * 100} y={(topAct / H) * 100} onCerrar={() => setAct(null)} />}
+      {leyenda}
       {tabla}
     </div>
   );
