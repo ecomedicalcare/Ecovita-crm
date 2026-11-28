@@ -1,61 +1,24 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { DatosDash, KpiModulo, ModuloDash } from '@ecovita/shared';
-import { Boton, Icono, Modal, money, nf } from '@/kit';
+import { Boton, BotonIcono, Icono, Modal, money, nf } from '@/kit';
+import { BarrasSeries, TarjetaGrafica } from '@/kit/graficas';
+import { etq } from './Graficas';
 import { FalloBloque } from './Estados';
 import { oculto } from './usePanel';
 
 /**
- * «Explorar» y «Tus módulos» (dashboard.js › renderExplora y renderModulos). Explorar: métodos de pago, servicios estrella
- * y gastos por concepto, a demanda (barras horizontales sencillas; su vista 3D llega con dash-7). Tus módulos: fila
- * deslizable con scroll snap (no gira sola), primero los del perfil; tocar una tarjeta abre su detalle con todos sus KPIs.
+ * «Tus módulos» (dashboard.js › renderModulos): cuadrícula (fila deslizable en el celular), primero los fijados. Cada
+ * tarjeta lleva su KPI principal, la mini tendencia del período y un enlace directo al módulo; tocarla abre el detalle
+ * con todos sus KPIs, la tendencia (2D · 3D) y su distribución. Explorar está en Explorar.tsx.
  */
 const fmt = (k: KpiModulo, privado: boolean) => k.v === null ? '—' : k.fmt === 'money' ? oculto(privado, money(k.v)) : k.fmt === 'pct' ? `${nf(k.v, 1)} %` : nf(k.v, k.fmt === 'dec' ? 1 : 0);
 
-function Barras({ titulo, filas, dinero, privado }: { titulo: string; filas: { k: string; t: number }[]; dinero: boolean; privado: boolean }) {
-  const max = Math.max(1, ...filas.map((f) => f.t));
-  if (!filas.length) return null; // una tarjeta vacía en «Explorar» no aporta
-  return (
-    <article className="ck-card dsh-mini">
-      <h3>{titulo}</h3>
-      {filas.length ? (
-        <ul className="dsh-hbar">
-          {filas.slice(0, 6).map((f) => (
-            <li key={f.k}><span title={f.k}>{f.k}</span><i style={{ ['--w' as string]: (f.t / max).toFixed(2) }} />
-              <b>{dinero ? oculto(privado, `RD$ ${nf(f.t, 0)}`) : nf(f.t)}</b></li>
-          ))}
-        </ul>
-      ) : <p className="dsh-vacio">Sin datos en el período.</p>}
-    </article>
-  );
-}
-
-export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
-  const fi = d.finanzas, ag = d.agenda?.ok ? d.agenda.d : null;
-  if (!fi && !ag) return null;
-  return (
-    <section className="dsh-explora" aria-label="Explorar">
-      <h2 className="dsh-sec__t"><Icono n="chart-pie" />Explorar</h2>
-      <div className="dsh-explora__grid">
-        {fi && !fi.ok && <FalloBloque titulo="Dinero" error={fi.error} />}
-        {fi?.ok && <Barras titulo="Métodos de pago" filas={fi.d.metodos} dinero privado={privado} />}
-        {fi?.ok && <Barras titulo="Servicios estrella" filas={fi.d.servicios} dinero privado={privado} />}
-        {fi?.ok && <Barras titulo="Gastos por concepto" filas={fi.d.por_concepto} dinero privado={privado} />}
-        {ag && <Barras titulo="Estudios más pedidos" filas={ag.citas.estudios.map((e) => ({ k: e.k, t: e.n }))} dinero={false} privado={privado} />}
-        {ag && <Barras titulo="Cómo agendan" filas={ag.citas.origen.map((o) => ({ k: o.k === 'web' ? 'Por la web' : o.k === 'admin' ? 'En la clínica' : o.k, t: o.n }))} dinero={false} privado={privado} />}
-        {fi?.ok && fi.d.disponible && (
-          <article className="ck-card dsh-mini">
-            <h3>Disponible en cuentas</h3>
-            <ul className="dsh-cascada">
-              <li><span>Cajas chicas</span><b>{oculto(privado, money(fi.d.disponible.cajas))}</b></li>
-              <li><span>Bancos</span><b>{oculto(privado, money(fi.d.disponible.bancos))}</b></li>
-              <li className="is-total"><span>Total</span><b>{oculto(privado, money(fi.d.disponible.total))}</b></li>
-            </ul>
-          </article>
-        )}
-      </div>
-    </section>
-  );
+/** Mini tendencia de la tarjeta (sin ejes: solo la forma del período). */
+function Chispa({ serie }: { serie: number[] }) {
+  const max = Math.max(1, ...serie), n = Math.max(1, serie.length - 1);
+  const pts = serie.map((v, i) => `${((i / n) * 100).toFixed(1)},${(28 - (v / max) * 26).toFixed(1)}`).join(' ');
+  return <svg className="dsh-mod__chispa" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} /></svg>;
 }
 
 export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
@@ -72,25 +35,48 @@ export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
           .sort((a, b) => Number(d.mi_panel.fijados.includes(b.id)) - Number(d.mi_panel.fijados.includes(a.id))).map((x) => {
           const [k0, ...resto] = x.kpis;
           return (
-            <button key={x.id} type="button" className="ck-card dsh-mod" aria-label={`Ver el detalle de ${x.titulo}`} onClick={() => setAbierto(x)}>
-              <span className="dsh-mod__cab"><Icono n={x.icono} /><b>{x.titulo}</b><Icono n="arrow-right" /></span>
-              {k0 && <span className="dsh-mod__v"><b>{k0.fmt === 'money' && k0.v !== null ? oculto(privado, `RD$ ${nf(k0.v, 0)}`) : fmt(k0, privado)}</b><small>{k0.label}</small></span>}
-              <span className="dsh-mod__resto">{resto.slice(0, 3).map((k) => <span key={k.id}>{k.label}<b>{fmt(k, privado)}</b></span>)}</span>
-            </button>
+            <div key={x.id} className="dsh-mod__caja">
+              <button type="button" className="ck-card dsh-mod" onClick={() => setAbierto(x)}>
+                <span className="dsh-mod__cab"><Icono n={x.icono} /><b>{x.titulo}</b></span>
+                {k0 && <span className="dsh-mod__v"><b>{fmt(k0, privado)}</b><small>{k0.label}</small></span>}
+                {x.serie && x.serie.some((v) => v > 0) && <Chispa serie={x.serie} />}
+                <span className="dsh-mod__resto">{resto.slice(0, 3).map((k) => <span key={k.id}>{k.label}<b>{fmt(k, privado)}</b></span>)}</span>
+              </button>
+              <BotonIcono icono="arrow-up-right" etiqueta={`Abrir ${x.titulo}`} className="dsh-mod__ir" onClick={() => ir(x.url)} />
+            </div>
           );
         })}
       </div>
-      <Modal abierto={!!abierto} onCerrar={() => setAbierto(null)} titulo={abierto?.titulo ?? ''} icono={abierto?.icono}
+      <Modal abierto={!!abierto} onCerrar={() => setAbierto(null)} titulo={abierto?.titulo ?? ''} icono={abierto?.icono} tamano="lg"
         pie={abierto && <Boton variante="primary" icono="arrow-right" onClick={() => ir(abierto.url)}>Abrir {abierto.titulo}</Boton>}>
-        {abierto && (
-          <ul className="dsh-modkpis">
-            {abierto.kpis.map((k) => (
-              <li key={k.id}><Icono n={k.icono} /><span>{k.label}</span><b>{fmt(k, privado)}</b>
-                {k.delta !== null && <small className={k.delta >= 0 ? 'is-up' : 'is-down'}>{k.delta >= 0 ? '+' : ''}{nf(k.delta, 1)} %</small>}</li>
-            ))}
-          </ul>
-        )}
+        {abierto && <Detalle m={abierto} d={d} privado={privado} />}
       </Modal>
     </section>
+  );
+}
+
+function Detalle({ m, d, privado }: { m: ModuloDash; d: DatosDash; privado: boolean }) {
+  const dists = ([[m.dist_t, m.dist], [m.dist2_t, m.dist2]] as const).filter((x): x is readonly [string | undefined, { k: string; n: number }[]] => !!x[1]?.length);
+  return (
+    <div className="ck-apilado">
+      <ul className="dsh-modkpis">
+        {m.kpis.map((k) => (
+          <li key={k.id}><Icono n={k.icono} /><span>{k.label}</span><b>{fmt(k, privado)}</b>
+            {k.delta !== null && <small className={k.delta >= 0 ? 'is-up' : 'is-down'}>{k.delta >= 0 ? '+' : ''}{nf(k.delta, 1)} %</small>}</li>
+        ))}
+      </ul>
+      {m.serie && m.serie.some((v) => v > 0) && (
+        <TarjetaGrafica clave={`dash:mod:${m.id}:t`} icono="chart-column" titulo="Tendencia" sub={d.rango.etiqueta}>
+          {(vista, giro) => <BarrasSeries vista={vista} giro={giro} etiqueta={`Tendencia de ${m.titulo}`} etiquetas={d.keys.map((k) => etq(k, d.rango.agrupar))}
+            series={[{ nombre: m.titulo, valores: m.serie! }]} />}
+        </TarjetaGrafica>
+      )}
+      {dists.map(([t, filas], i) => (
+        <TarjetaGrafica key={i} clave={`dash:mod:${m.id}:d${i}`} icono="chart-bar" titulo={t ?? 'Distribución'} sub={i ? 'Todos los registros' : d.rango.etiqueta}>
+          {(vista, giro) => <BarrasSeries horizontal vista={vista} giro={giro} etiqueta={`${m.titulo}: ${t ?? 'distribución'}`}
+            etiquetas={filas.map((f) => f.k.charAt(0).toUpperCase() + f.k.slice(1).replace(/_/g, ' '))} series={[{ nombre: 'Cantidad', valores: filas.map((f) => f.n) }]} etiquetaPico="El mayor" />}
+        </TarjetaGrafica>
+      ))}
+    </div>
   );
 }

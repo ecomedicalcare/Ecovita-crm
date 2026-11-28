@@ -80,13 +80,24 @@ export interface AgendaDash {
   pico: string | null;
   inasistencia: { v: number; prev: number | null; delta: number | null };
 }
+/** Explorar (dash-8, paridad con dashboard.js › renderExplora): ingresos por médico, origen, cuentas y movimientos. */
+export interface ExploraDash {
+  medicos: { k: string; t: number; n: number }[];
+  origen: { k: string; t: number; n: number }[];
+  cuentas: { tipo: 'caja' | 'banco'; nombre: string; cuenta: string; saldo: number }[];
+  movimientos: { origen: string; tipo: string; t: number; n: number; entrada: boolean }[];
+  borradores: number;
+}
 export interface FinanzasDash extends FinanzasRep {
+  explora: ExploraDash | null;
   hoy: { v: number; ayer: number; delta: number | null };
   disponible: { total: number; cajas: number; bancos: number } | null;
   proyectado: { t: number; n: number };
 }
 export interface KpiModulo { id: string; label: string; v: number | null; icono: string; tono: string; fmt: 'num' | 'dec' | 'pct' | 'money'; delta: number | null; url?: string }
-export interface ModuloDash { id: ModuloDashId; titulo: string; icono: string; url: string; tono: string; kpis: KpiModulo[]; serie: number[] | null; dist: { k: string; n: number }[] | null }
+export interface ModuloDash { id: ModuloDashId; titulo: string; icono: string; url: string; tono: string; kpis: KpiModulo[]; serie: number[] | null; dist: { k: string; n: number }[] | null;
+  /** Título de cada distribución y una segunda (PACS: modalidad y estado). */
+  dist_t?: string; dist2?: { k: string; n: number }[] | null; dist2_t?: string }
 export interface AlertaDash { nivel: 'danger' | 'warning' | 'info'; icono: string; titulo: string; valor: string; detalle: string; url: string }
 
 export interface DatosDash {

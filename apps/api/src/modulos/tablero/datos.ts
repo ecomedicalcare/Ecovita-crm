@@ -60,7 +60,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
         return v;
       };
       const [a, b, c] = await Promise.all([
-        php.length ? sinFallas(`modulos:${base}:${P.agenda ? 'a' : 'x'}:${php.join(',')}`, (f) => modulosDash(R, php, f, P.agenda)) : [],
+        php.length ? sinFallas(`modulos:${base}:${P.agenda ? 'a' : 'x'}:${php.join(',')}`, (f) => modulosDash(R, php, f, P.agenda, keys)) : [],
         comp.length ? sinFallas(`conectados:${base}:${comp.join(',')}`, (f) => conectadosDash(R, q, comp, f)) : [],
         suyos.length ? conectadosDash(R, q, suyos, fallas) : [],
       ]);

@@ -12,7 +12,7 @@ import { oculto } from './usePanel';
  */
 type Hijo = (vista: Vista, giro: boolean, op: { linea: boolean; tabla: boolean }) => ReactNode;
 
-function GraficaPanel({ clave, titulo, sub, icono, conLinea, extra, children }: {
+export function GraficaPanel({ clave, titulo, sub, icono, conLinea, extra, children }: {
   clave: string; titulo: string; sub: string; icono: string; conLinea?: boolean; extra?: ReactNode; children: Hijo;
 }) {
   const [linea, setLinea] = useState(false), [tabla, setTabla] = useState(false), [grande, setGrande] = useState(false);
@@ -37,7 +37,7 @@ function GraficaPanel({ clave, titulo, sub, icono, conLinea, extra, children }: 
 }
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-const etq = (k: string, agr: string) => {
+export const etq = (k: string, agr: string) => {
   const f = new Date(`${k}T12:00:00Z`);
   return agr === 'mes' ? `${MESES[f.getUTCMonth()]} ${f.getUTCFullYear()}` : agr === 'semana' ? `sem. ${f.getUTCDate()} ${MESES[f.getUTCMonth()]}` : `${DIAS[f.getUTCDay()]} ${f.getUTCDate()}`;
 };

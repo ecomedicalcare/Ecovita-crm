@@ -36,8 +36,8 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
   // Apiladas: el total de la categoría; agrupadas: la primera serie (las demás van en el desglose de la burbuja)
   const total = (i: number) => (apilado ? barras.reduce((a, s) => a + (s.valores[i] ?? 0), 0) : barras[0]?.valores[i] ?? 0);
   const n = etiquetas.length, pico0 = etiquetas.reduce((m, _, i) => (total(i) > total(m) ? i : m), 0), pico = total(pico0) > 0 ? pico0 : -1;
-  const [act, setAct] = useState<number | null>(pico >= 0 ? pico : null);
-  useEffect(() => setAct(pico >= 0 ? pico : null), [pico, n]);
+  const [act, setAct] = useState<number | null>(null);
+  useEffect(() => setAct(null), [pico, n]);
   const tres = vista === '3d';
 
   const tecla = (e: KeyboardEvent) => {

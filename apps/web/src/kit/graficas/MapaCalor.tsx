@@ -36,7 +36,7 @@ export function MapaCalor(p: PropsCalor) {
   const todos = valores.flat(), max = Math.max(1, ...todos);
   const pf = Math.max(0, valores.findIndex((f) => f.includes(max))), pc = Math.max(0, valores[pf]?.indexOf(max) ?? 0);
   const hay = todos.some((v) => v > 0);
-  const [act, setAct] = useState<[number, number] | null>(hay ? [pf, pc] : null);
+  const [act, setAct] = useState<[number, number] | null>(null);
   const caja = useRef<HTMLDivElement>(null);
   const [ancho, setAncho] = useState(0);
   useEffect(() => {
@@ -44,7 +44,7 @@ export function MapaCalor(p: PropsCalor) {
     if (caja.current) ro.observe(caja.current);
     return () => ro.disconnect();
   }, [vista]);
-  useEffect(() => setAct(hay ? [pf, pc] : null), [pf, pc, hay]);
+  useEffect(() => setAct(null), [pf, pc, hay]);
   const con = todos.filter(Boolean), prom = con.reduce((s, x) => s + x, 0) / Math.max(1, con.length);
 
   const tecla = (e: KeyboardEvent) => {

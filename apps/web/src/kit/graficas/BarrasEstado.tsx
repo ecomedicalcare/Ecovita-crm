@@ -9,7 +9,7 @@ import type { Vista } from './useVista3D';
  * - 2D: barras redondeadas; detrás, la barra fantasma del período anterior; el promedio y la meta punteados; un punto en
  *   los días con `nota` (fuera de lo normal).
  * - 3D: las mismas barras como columnas isométricas (Barras3D, cargado solo al elegir 3D). `giro` cambia el lado visible.
- * La burbuja arranca fijada en la barra mayor (chip «Pico») y se puede cerrar; flechas la mueven, Enter la abre, Esc la
+ * La barra mayor queda marcada (chip «Pico» en la burbuja); la burbuja se abre al pasar, tocar o con el teclado; flechas la mueven, Enter la abre, Esc la
  * cierra; pasar o tocar también. «Repetir el período» hace crecer las barras en orden (quieto con «reducir movimiento»).
  * Lleva una tabla equivalente oculta para lectores de pantalla. Si no caben todas las barras a escala (22 px cada una),
  * muestra las últimas que caben (como mínimo 7, y nunca más de `angostoMax` en < 560 px); la tabla las trae todas.
@@ -60,9 +60,9 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
   const max = Math.max(1, ...datos.map((d) => Math.max(d.valor, d.previo ?? 0)), meta ?? 0);
   // Sin ningún valor (todo en 0) no hay pico: ni chip ni burbuja abierta
   const pico0 = datos.reduce((m, d, i) => (d.valor > (datos[m]?.valor ?? 0) ? i : m), 0), pico = (datos[pico0]?.valor ?? 0) > 0 ? pico0 : -1;
-  const [act, setAct] = useState<number | null>(pico >= 0 ? pico : null);
+  const [act, setAct] = useState<number | null>(null);
   const [ronda, setRonda] = useState(0);
-  useEffect(() => setAct(pico >= 0 ? pico : null), [pico, datos.length]);
+  useEffect(() => setAct(null), [pico, datos.length]);
   const con = datos.filter((d) => d.valor > 0);
   const prom = con.reduce((s, d) => s + d.valor, 0) / Math.max(1, con.length);
   const H = PISO + 30, tres = vista === '3d';

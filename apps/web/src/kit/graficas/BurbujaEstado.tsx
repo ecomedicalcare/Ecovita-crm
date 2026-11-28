@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icono } from '../Icono';
 import { GrupoAvatares } from '../piezas-movimiento';
@@ -7,8 +7,9 @@ import { GrupoAvatares } from '../piezas-movimiento';
  * Burbuja de estado (regla de Carlos, 28-nov-2026 · docs/flujo-migracion.md §1i): tarjeta flotante oscura de alto contraste,
  * igual en claro y en oscuro, sobre la barra o celda elegida. Lleva la etiqueta, el valor, la comparación, el chip «Pico»
  * (acento del módulo), una nota opcional (día fuera de lo normal), el desglose de los 4 mayores, quiénes participaron y
- * una acción «Ver detalle». Es una mini ventana emergente: flota arriba de la barra (o abajo si no cabe) y nunca se mete
- * dentro de la tarjeta. `x` e `y` en % de la caja de la gráfica (el padre del ancla).
+ * una acción «Ver detalle». Es una mini ventana emergente (Carlos, 28-nov): se abre al pasar, tocar o con el teclado (el pico
+ * queda marcado en la barra), flota arriba de la barra (o abajo si no cabe), nunca se mete dentro de la tarjeta, hay una
+ * sola abierta a la vez y se cierra al tocar fuera, con Esc o con la ×. `x` e `y` en % de la caja de la gráfica (el padre del ancla).
  */
 export interface DatosBurbuja {
   etiqueta: string;
@@ -23,8 +24,37 @@ export interface DatosBurbuja {
   accion?: { texto: string; onClick: () => void };
 }
 
+/** Solo una burbuja abierta a la vez en toda la pantalla: al abrir otra, la anterior se cierra. */
+let cerrarAbierta: (() => void) | null = null;
+
 export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: number; y: number; onCerrar?: () => void }) {
-  const ref = useRef<HTMLDivElement>(null), ancla = useRef<HTMLSpanElement>(null);
+  const ref = useRef<HTMLDivElement>(null), ancla = useRef<HTMLSpanElement>(null), cerrar = useRef(onCerrar);
+  cerrar.current = onCerrar;
+  useEffect(() => {
+    const mia = () => cerrar.current?.();
+    if (cerrarAbierta && cerrarAbierta !== mia) cerrarAbierta();
+    cerrarAbierta = mia;
+    // Tocar fuera de la burbuja y de su gráfica la cierra (como una ventana emergente)
+    const fuera = (e: PointerEvent) => {
+      const t = e.target as Node, graf = ancla.current?.parentElement;
+      if (!ref.current?.contains(t) && !graf?.contains(t)) mia();
+    };
+    // Con el mouse: al salir de la gráfica se cierra sola, salvo que el mouse pase a la burbuja (para tocar su acción)
+    let reloj = 0;
+    const salir = (e: PointerEvent) => { if (e.pointerType === 'mouse') reloj = window.setTimeout(mia, 350); };
+    const quedar = () => window.clearTimeout(reloj);
+    const graf = ancla.current?.parentElement, b = ref.current;
+    graf?.addEventListener('pointerleave', salir); graf?.addEventListener('pointerenter', quedar);
+    b?.addEventListener('pointerleave', salir); b?.addEventListener('pointerenter', quedar);
+    document.addEventListener('pointerdown', fuera);
+    return () => {
+      window.clearTimeout(reloj);
+      graf?.removeEventListener('pointerleave', salir); graf?.removeEventListener('pointerenter', quedar);
+      b?.removeEventListener('pointerleave', salir); b?.removeEventListener('pointerenter', quedar);
+      document.removeEventListener('pointerdown', fuera);
+      if (cerrarAbierta === mia) cerrarAbierta = null;
+    };
+  }, []);
   const [pos, setPos] = useState<{ left: number; top: number; abajo: boolean; flecha: number; fuera: boolean } | null>(null);
   // Mini ventana emergente (Carlos, 28-nov): flota sobre la página junto a la barra, nunca empuja ni se mete en la tarjeta.
   // Va en un portal a <body> con posición fija; arriba de la barra si cabe en la pantalla, si no abajo; siempre dentro

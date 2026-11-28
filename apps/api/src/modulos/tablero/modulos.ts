@@ -1,3 +1,4 @@
+import { tendencia } from './tendencias';
 import type { KpiModulo, ModuloDash, ModuloDashId, RangoInfo } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 import { delta } from '../reportes/rango';
@@ -111,11 +112,13 @@ const DEFS: Partial<Record<ModuloDashId, Def>> = {
 
 /** Los módulos pedidos, en paralelo; uno que falle sale sin KPIs (null) y no tumba a los demás. */
 /** `agenda`: si el usuario ve la Agenda. Sin ella, Médicos no muestra citas (como dashboard-data.php). */
-export async function modulosDash(R: RangoInfo, ids: ModuloDashId[], fallas: string[], agenda = true): Promise<ModuloDash[]> {
+export async function modulosDash(R: RangoInfo, ids: ModuloDashId[], fallas: string[], agenda = true, keys: string[] = []): Promise<ModuloDash[]> {
   const p = { d: R.desde, h: R.hasta_calc, pd: R.prev_desde, ph: R.prev_hasta, hoy: R.hoy };
   return Promise.all(ids.map(async (id) => {
     const d = DEFS[id]!;
     let kpis: KpiModulo[] = [];
+    // La tendencia y la distribución son un extra: si fallan, la tarjeta sale igual con sus KPIs
+    const tend = tendencia(id, R, keys, agenda).catch((e) => { console.error(`[dashboard] tendencia ${id}`, e); return { serie: null, dist: null }; });
     try {
       // count() llega como bigint (texto): se pasa a número aquí
       const f = (await uno<Record<string, unknown>>(d.sql, p)) ?? {};
@@ -125,6 +128,6 @@ export async function modulosDash(R: RangoInfo, ids: ModuloDashId[], fallas: str
       console.error(`[dashboard] módulo ${id}`, e);
       fallas.push(`${d.titulo}: no se pudo calcular`);
     }
-    return { id, titulo: d.titulo, icono: d.icono, url: d.url, tono: d.tono, kpis, serie: null, dist: null };
+    return { id, titulo: d.titulo, icono: d.icono, url: d.url, tono: d.tono, kpis, ...(await tend) };
   }));
 }
