@@ -528,7 +528,13 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     - En tablet y escritorio, «Tus módulos» es una cuadrícula.
 
     - dash-6 (resto): alertas por umbral (necesitan el Communication Hub) y envío programado (necesita el motor de rep-7).
-    - dash-8: agentes de cierre.
+  - **dash-8 hecho (28-nov):** auditorías en `docs/auditoria/dashboard-{codigo,paridad,ui,accesibilidad}.md` y sus arreglos;
+    Explorar completo, «Tus módulos» con tendencia, e-CF en el panel, accesibilidad del kit (modal, contraste, menú),
+    burbuja emergente en todos los módulos, gráficas de Nota de evolución. Decisiones de Carlos en la ficha.
+    - Pendiente de aprobar (UI baja/media, `dashboard-ui.md`): Dock con nombres en táctil (#5), cabecera fija con vidrio
+      (#8), «Ver como» con PestanasGoo (#9), cajas dentro de cajas (#13), logo blanco en la TV.
+    - Siguen (pedidos de Carlos): scroll del sidebar, «Maestros» como título con subtítulos y su configuración,
+      Configuración › Documentos › Indicación médica (receta, órdenes, referimiento, vademécum).
     - Pendientes de dash-3: «Hay datos nuevos · Congelar», la lectura rápida del mapa de calor, el bullet chart con la meta
       (espera las metas de Configuraciones › Clínica) y la vista sin conexión con la última foto.
 - **Cuenta `dreamy-johnson` (28-nov):**

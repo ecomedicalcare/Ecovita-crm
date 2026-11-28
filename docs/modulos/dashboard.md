@@ -74,6 +74,12 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
   clínica y Tareas, con sus avisos en «Lo urgente».
   Se marca cada casilla de abajo cuando se compruebe contra el PHP con los mismos datos.
 
+- **dash-8 (cierre):** auditorías de código, paridad, interfaz y accesibilidad en `docs/auditoria/dashboard-*.md`, con
+  sus arreglos: Explorar completo (filtro por área, 2D · 3D, ingresos por médico, origen, cuentas y saldos, movimientos,
+  citas por estado y su dona), «Tus módulos» con tendencia y distribución, Pulso y flujo de efectivo como el PHP, CSV
+  legible, **Facturación electrónica (e-CF)** (pedido de Carlos), accesibilidad WCAG 2.2 AA del kit (modal, contraste
+  sobre el acento, burbuja, menú) y la burbuja emergente para todos los módulos.
+
 ## Lista de paridad
 
 ### Pantalla (`dashboard.php` + `dashboard.js`)
@@ -146,6 +152,18 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
 - «Ver como» con permiso propio en vez de por rol (mismo efecto: superadmin y admin lo tienen).
 - Finanzas: el permiso del bloque de dinero pasa a `puede_ver_finanzas` (plan §3); se conserva el «o» del PHP mientras convivan
   (`puede_ver_contabilidad` o `puede_ver_reportes` también lo abren).
+- Aprobadas por Carlos en dash-8 (28-nov), quedan como en Ecognia:
+  - «Nueva cita» y tocar una próxima cita llevan a la Agenda (el PHP abría un modal dentro del panel).
+  - Sin «Ver dashboard» se ve una bienvenida con accesos (el PHP mandaba a la Agenda).
+  - Las gráficas se ocultan sin «Ver gráficos» (el PHP no tenía ese permiso aparte).
+  - Período personalizado de hasta 1,100 días y comparación con el mes anterior, igual que Reportes (el PHP: 800 días y
+    los mismos días justo antes).
+- Burbuja de estado como mini ventana emergente (Carlos, dash-8): se abre al pasar, tocar o con el teclado; el pico queda
+  marcado en la barra (ya no arranca abierta: con la burbuja flotante, varias abiertas tapaban el panel).
+- «Hay datos nuevos · Congelar» de la ficha quedó como el PHP: menú ⋯ «Auto-actualizar» (recordado) y sin refrescar
+  mientras hay un modal abierto.
+- Errores del PHP corregidos: «Firmados» de Documentos ya no cuenta revocados (R40b); Médicos no muestra citas sin
+  permiso de Agenda; PACS pendientes con los estados reales; notas por su fecha; stock bajo solo de ítems activos.
 
 ## Notas para soporte
 - La bitácora: el PHP anotaba cada visita (`ver_dashboard`); Ecognia no, para no llenarla. Sí anota exportar, compartir y
