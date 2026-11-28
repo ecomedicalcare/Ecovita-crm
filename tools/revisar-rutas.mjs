@@ -9,7 +9,7 @@ const RAIZ = new URL('../apps/api/src/app/api/', import.meta.url).pathname;
 const PUBLICAS = new Set([
   'auth/login', 'auth/2fa', 'auth/acceso', 'auth/registro', 'auth/recuperar', 'auth/restablecer', 'auth/verificar-correo',
   'auth/refresh', 'auth/logout', 'publico/certificado', 'publico/evaluacion', 'publico/cita', 'publico/indicacion', 'publico/medico-legal', 'publico/reporte-salud', 'publico/pacs', 'publico/factura',
-  'cron/agenda', 'cron/padron', 'health', 'tv',
+  'cron/agenda', 'cron/padron', 'health', 'tv', 'dashboard/tv',
 ]);
 const GUARDAS = /\b(conAuth|rutaPerfil|rutaAdmin|soloSuperadmin)\s*[(<]/;
 

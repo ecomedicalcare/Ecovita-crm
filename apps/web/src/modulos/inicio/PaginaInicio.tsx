@@ -5,6 +5,8 @@ import { Accesos, ColaUrgente, FraseEstado } from './Ahora';
 import { Cabecera } from './Cabecera';
 import { Calor, Principal, Pulso } from './Cuerpo';
 import { exportarCsv } from './csv';
+import { compartirInstantanea } from './instantanea';
+import { ModalTv } from './tv/ModalTv';
 import { Esqueleto, FalloBloque, SinInformacion } from './Estados';
 import { Explorar, TusModulos } from './Modulos';
 import { ModalMiPanel, ordenDe } from './MiPanel';
@@ -21,15 +23,16 @@ import '@/kit/estilos/modulos/dashboard-2.css';
 export function PaginaInicio() {
   const { usuario, puede } = useAuth();
   if (!puede('puede_ver_dashboard')) return <Bienvenida nombre={usuario?.nombreCompleto ?? ''} rol={usuario?.rol ?? ''} />;
-  return <Panel uid={usuario?.id ?? 0} />;
+  return <Panel uid={usuario?.id ?? 0} nombreUsuario={usuario?.nombreCompleto ?? ''} />;
 }
 
-function Panel({ uid }: { uid: number }) {
+function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
   const { f, setF, privado, alternarPrivado, datos: d, error, cargando, actualizando, recargar } = usePanel();
-  const [personalizar, setPersonalizar] = useState(false);
+  const [personalizar, setPersonalizar] = useState(false), [tv, setTv] = useState(false);
   const cab = (
     <Cabecera d={d} f={f} setF={setF} privado={privado} onPrivado={alternarPrivado} actualizando={actualizando}
-      onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)} />
+      onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)}
+      onInstantanea={() => d && void compartirInstantanea(d, nombreUsuario)} onTv={() => setTv(true)} />
   );
   if (cargando) return <div className="ck-page dsh-pagina">{cab}<Esqueleto /></div>;
   if (!d) return <div className="ck-page dsh-pagina">{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión.'} onReintentar={() => void recargar()} /></div>;
@@ -54,6 +57,7 @@ function Panel({ uid }: { uid: number }) {
             {ordenDe(d).map((k) => <div key={k} className="dsh-bloque">{sec[k]}</div>)}
           </>
         )}
+        <ModalTv abierto={tv} onCerrar={() => setTv(false)} />
         <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />
         {d.diagnostico && <p className="dsh-diag" title={d.diagnostico.join('\n')}>{d.diagnostico.length} dato(s) no disponible(s) · {d.diagnostico.join(' · ')}</p>}
       </div>

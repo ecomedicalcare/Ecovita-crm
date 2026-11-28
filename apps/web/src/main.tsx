@@ -23,6 +23,8 @@ import './index.css';
 
 /** Pantalla de turnos de la sala: fuera del marco y sin sesión con el enlace (/tv?t=…). */
 const PaginaTv = lazy(() => import('@/modulos/agenda/tv/PaginaTv'));
+/** Panel principal en modo reunión o TV (dash-6): fuera del marco; con ?t= sin sesión mientras el enlace no venza. */
+const PaginaPanelTv = lazy(() => import('@/modulos/inicio/tv/PaginaPanelTv'));
 /** Validación pública del QR de recetas y órdenes (validar-indicacion.php). */
 const PaginaValidar = lazy(() => import('@/modulos/docmed/validar/PaginaValidar'));
 /** Validación pública del QR o código corto de los certificados (validar-certificado.php). */
@@ -56,6 +58,7 @@ createRoot(document.getElementById('root')!).render(
         <Routes>
           <Route path="/login" element={<PaginaLogin />} />
           <Route path="/tv" element={<Suspense fallback={null}><PaginaTv /></Suspense>} />
+          <Route path="/panel-tv" element={<Suspense fallback={null}><PaginaPanelTv /></Suspense>} />
           <Route path="/pos" element={<Suspense fallback={null}><PaginaPos /></Suspense>} />
           <Route path="/validar/indicacion" element={<Suspense fallback={null}><PaginaValidar /></Suspense>} />
           <Route path="/validar/certificado" element={<Suspense fallback={null}><PaginaValidarCert /></Suspense>} />

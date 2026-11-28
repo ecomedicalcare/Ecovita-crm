@@ -14,9 +14,9 @@ const PRINCIPALES: RangoRep[] = ['hoy', '7d', '30d', 'mes', 'anio'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-export function Cabecera({ d, f, setF, privado, onPrivado, actualizando, onActualizar, onCsv, onPersonalizar }: {
+export function Cabecera({ d, f, setF, privado, onPrivado, actualizando, onActualizar, onCsv, onPersonalizar, onInstantanea, onTv }: {
   d: DatosDash | undefined; f: FiltroPanel; setF: (f: FiltroPanel) => void; privado: boolean; onPrivado: () => void;
-  actualizando: boolean; onActualizar: () => void; onCsv: () => void; onPersonalizar: () => void;
+  actualizando: boolean; onActualizar: () => void; onCsv: () => void; onPersonalizar: () => void; onInstantanea: () => void; onTv: () => void;
 }) {
   const { usuario, puede } = useAuth();
   const ir = useNavigate();
@@ -34,8 +34,12 @@ export function Cabecera({ d, f, setF, privado, onPrivado, actualizando, onActua
   const menu = (e: MouseEvent<HTMLElement>) => abrirMenu(e.currentTarget, [
     { txt: 'Actualizar ahora', ico: 'refresh-cw', fn: onActualizar },
     '-',
+    { txt: 'Compartir instantánea', ico: 'camera', fn: onInstantanea },
     { txt: 'Exportar CSV', ico: 'download', fn: onCsv },
     { txt: 'Imprimir', ico: 'printer', fn: () => window.print() },
+    '-',
+    { txt: 'Modo reunión (pantalla completa)', ico: 'maximize-2', fn: () => window.open('/panel-tv', '_blank', 'noopener') },
+    puede('puede_configurar_sistema') && { txt: 'Enlace para TV…', ico: 'monitor', fn: onTv },
     d?.mi_panel.puede && '-',
     d?.mi_panel.puede && { txt: 'Personalizar mi panel', ico: 'sliders-horizontal', fn: onPersonalizar },
   ]);

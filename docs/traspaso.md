@@ -509,8 +509,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
       calor.
     - En tablet y escritorio, «Tus módulos» es una cuadrícula.
 
-    - dash-6 (resto): instantánea para compartir, modo reunión o TV, alertas por umbral (necesitan el Communication
-      Hub) y envío programado (necesita el motor de rep-7).
+    - dash-6 (resto): alertas por umbral (necesitan el Communication Hub) y envío programado (necesita el motor de rep-7).
     - dash-7: 3D en el resto del CRM.
     - dash-8: agentes de cierre.
     - Pendientes de dash-3: «Hay datos nuevos · Congelar», la lectura rápida del mapa de calor, el bullet chart con la meta

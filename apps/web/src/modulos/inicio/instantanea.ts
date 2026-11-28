@@ -1,0 +1,40 @@
+import type { DatosDash } from '@ecovita/shared';
+import { toast } from '@/kit';
+import { api } from '@/lib/api';
+
+/**
+ * «Compartir instantánea» (dash-6, plan §1): el panel tal como se ve, como imagen PNG con una franja con la fecha, el
+ * período y quién la sacó. En el celular abre «Compartir» (WhatsApp, correo…); si no se puede, se descarga. Las librerías
+ * se cargan solo al usarla. Respeta el modo privado (se captura lo que se ve). Queda en la bitácora.
+ */
+export async function compartirInstantanea(d: DatosDash, usuario: string) {
+  const el = document.querySelector<HTMLElement>('.dsh-panel');
+  if (!el) return;
+  toast('info', 'Preparando la instantánea…');
+  const { default: html2canvas } = await import('html2canvas-pro');
+  const fondo = getComputedStyle(document.body).backgroundColor || '#fff';
+  const lienzo = await html2canvas(el, { backgroundColor: fondo, scale: Math.min(2, window.devicePixelRatio || 1), useCORS: true, logging: false,
+    ignoreElements: (x) => x.classList?.contains('ck-barras__rep') || x.classList?.contains('ck-iconbtn') });
+  const franja = 56, c = document.createElement('canvas');
+  c.width = lienzo.width; c.height = lienzo.height + franja * 2;
+  const g = c.getContext('2d');
+  if (!g) return;
+  g.fillStyle = fondo; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(lienzo, 0, franja * 2);
+  g.fillStyle = getComputedStyle(document.body).color || '#0f172a';
+  g.font = `600 ${Math.round(franja * 0.62)}px system-ui, sans-serif`;
+  const ahora = new Date().toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' });
+  g.fillText(`Ecognia · Panel principal · ${d.rango.etiqueta}`, 24, franja * 0.95);
+  g.font = `${Math.round(franja * 0.48)}px system-ui, sans-serif`;
+  g.fillText(`${ahora} · ${usuario}`, 24, franja * 1.7);
+  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'));
+  if (!blob) return toast('error', 'No se pudo crear la imagen.');
+  const nombre = `panel-${d.rango.desde}_${d.rango.hasta}.png`, archivo = new File([blob], nombre, { type: 'image/png' });
+  void api('/api/dashboard/exportar', { method: 'POST', body: JSON.stringify({ desde: d.rango.desde, hasta: d.rango.hasta, tipo: 'instantanea' }) }).catch(() => undefined);
+  if (navigator.canShare?.({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo], title: 'Panel principal' }); return; } catch { /* lo canceló o no se pudo: se descarga */ }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}

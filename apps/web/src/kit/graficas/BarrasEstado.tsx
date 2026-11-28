@@ -39,13 +39,15 @@ interface Props {
   linea?: boolean;
   /** «Ver como tabla» (menú ⋯ de la gráfica): la tabla a la vista en lugar del dibujo. */
   tabla?: boolean;
+  /** Alto de las barras en px (220 por defecto); la TV del panel usa más. */
+  alto?: number;
 }
 
 const Columnas3D = lazy(() => import('./Barras3D'));
 export const GEO = { ALTO: 220, PISO: 248, SLOT: 26, ANCHO: 16, DX: 9, DY: 6 };
 const nf = (v: number) => v.toLocaleString('es-DO', { maximumFractionDigits: 1 });
 
-export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato = nf, etiqueta, etiquetaPico = 'Pico', accion, angostoMax = 14, linea = false, tabla = false }: Props) {
+export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato = nf, etiqueta, etiquetaPico = 'Pico', accion, angostoMax = 14, linea = false, tabla = false, alto: altoBarras = GEO.ALTO }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const [ancho, setAncho] = useState(0);
   useEffect(() => {
@@ -57,7 +59,7 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
   const caben = ancho > 0 ? Math.max(7, Math.floor((ancho - 24) / 22)) : todos.length;
   const datos = todos.slice(-Math.min(caben, angosto ? angostoMax : caben));
   // Se dibuja a escala 1:1 con el ancho real de la caja: los textos no crecen ni se encogen con la pantalla.
-  const { ALTO, PISO } = GEO;
+  const ALTO = altoBarras, PISO = ALTO + (GEO.PISO - GEO.ALTO);
   const W = Math.max(datos.length * GEO.SLOT + 24, ancho || 0);
   const SLOT = (W - 24) / Math.max(1, datos.length), ANCHO = Math.min(30, SLOT * 0.62), DX = ANCHO * 0.56, DY = ANCHO * 0.37;
   const max = Math.max(1, ...datos.map((d) => Math.max(d.valor, d.previo ?? 0)), meta ?? 0);
