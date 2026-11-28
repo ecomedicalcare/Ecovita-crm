@@ -17,7 +17,7 @@ cerrar cada ronda (archivo `memoria.md`). Las reglas de trabajo están en [`../C
 | Capa | Tecnología | Dónde |
 |---|---|---|
 | Lenguaje | **TypeScript** en todo (Node ≥ 20.9) | monorepo npm workspaces |
-| Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. CSS propio del **kit** (sin Tailwind ni librerías de componentes) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
+| Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. **kit** CSS propio + Tailwind 4 solo para maquetación (sin librerías de componentes) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
 | API (backend) | **Next.js 15** solo como API (route handlers `app/api/<modulo>/[accion]/route.ts`), JWT con `jose` (access en memoria + refresh en cookie httpOnly), `zod`, `nodemailer`, `bcryptjs` (hash compatible con PHP) | `apps/api/` · lógica en `apps/api/src/modulos/<clave>/` |
 | Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **068**) · plan en `docs/postgres/plan.md` |
 | Compartido | Tipos, catálogos y reglas que usan la web y la API | `packages/shared/src/` (compilar con `npm run build -w packages/shared`) |
