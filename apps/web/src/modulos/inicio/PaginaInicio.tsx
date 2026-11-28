@@ -7,8 +7,10 @@ import { Calor, Principal, Pulso } from './Cuerpo';
 import { exportarCsv } from './csv';
 import { compartirInstantanea } from './instantanea';
 import { ModalTv } from './tv/ModalTv';
-import { Esqueleto, FalloBloque, SinInformacion } from './Estados';
-import { Explorar, TusModulos } from './Modulos';
+import { Esqueleto, FalloBloque, ReintentarCtx, SinInformacion } from './Estados';
+import { Explorar } from './Explorar';
+import { TusModulos } from './Modulos';
+import { BloqueEcf } from './Ecf';
 import { ModalMiPanel, ordenDe } from './MiPanel';
 import { usePanel } from './usePanel';
 import '@/kit/estilos/modulos/dashboard.css';
@@ -27,19 +29,20 @@ export function PaginaInicio() {
 }
 
 function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
-  const { f, setF, privado, alternarPrivado, datos: d, error, cargando, actualizando, recargar } = usePanel();
+  const { f, setF, privado, alternarPrivado, auto, alternarAuto, datos: d, error, cargando, actualizando, recargar } = usePanel();
   const [personalizar, setPersonalizar] = useState(false), [tv, setTv] = useState(false);
   const cab = (
-    <Cabecera d={d} f={f} setF={setF} privado={privado} onPrivado={alternarPrivado} actualizando={actualizando}
+    <Cabecera d={d} f={f} setF={setF} privado={privado} onPrivado={alternarPrivado} auto={auto} onAuto={alternarAuto} actualizando={actualizando}
       onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)}
       onInstantanea={() => d && void compartirInstantanea(d, nombreUsuario)} onTv={() => setTv(true)} />
   );
   if (cargando) return <div className="ck-page dsh-pagina">{cab}<Esqueleto /></div>;
   if (!d) return <div className="ck-page dsh-pagina">{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión.'} onReintentar={() => void recargar()} /></div>;
 
-  const nada = !d.agenda && !d.finanzas && !d.modulos;
+  const nada = !d.agenda && !d.finanzas && !d.modulos && !d.ecf;
   const sec: Record<SeccionDash, ReactNode> = {
     pulso: <Pulso d={d} privado={privado} />,
+    ecf: <BloqueEcf d={d} privado={privado} />,
     principal: <Principal d={d} privado={privado} uid={uid} onMios={(m) => setF({ ...f, mios: m ? '' : '0' })} />,
     calor: <Calor d={d} uid={uid} />,
     explora: <Explorar d={d} privado={privado} />,
@@ -48,6 +51,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
   return (
     <div className="ck-page dsh-pagina">
       {cab}
+      <ReintentarCtx.Provider value={() => void recargar()}>
       <div className="dsh-panel ck-apilado">
         {nada ? <SinInformacion /> : (
           <>
@@ -61,6 +65,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
         <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />
         {d.diagnostico && <p className="dsh-diag" title={d.diagnostico.join('\n')}>{d.diagnostico.length} dato(s) no disponible(s) · {d.diagnostico.join(' · ')}</p>}
       </div>
+      </ReintentarCtx.Provider>
     </div>
   );
 }

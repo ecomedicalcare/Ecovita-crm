@@ -1,3 +1,4 @@
+import { tendencia } from './tendencias';
 import type { KpiModulo, ModuloDash, ModuloDashId, RangoInfo } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 import { delta } from '../reportes/rango';
@@ -18,6 +19,11 @@ const PRV = (c: string) => `${DIA(c)} BETWEEN :pd::date AND :ph::date`;
 const n = (f: Fila, k: string) => (f[k] == null ? null : Number(f[k]));
 const k = (id: string, label: string, v: number | null, icono: string, tono: string, fmt: KpiModulo['fmt'] = 'num', prev?: number | null, url?: string): KpiModulo =>
   ({ id, label, v, icono, tono, fmt, delta: prev === undefined ? null : delta(v, prev ?? null), url });
+
+/** Firmado y vigente: los revocados van aparte (corrección R40b del PHP). */
+const FIR = `estado = 'firmado' AND revocado_at IS NULL`;
+/** Fecha de la nota (la de la consulta); si no se puso, la de creación. */
+const FNOTA = `coalesce(fecha_nota, ${DIA('creado_en')})`;
 
 const DEFS: Partial<Record<ModuloDashId, Def>> = {
   pacientes: { titulo: 'Pacientes', icono: 'users', url: '/pacientes', tono: 'blue',
@@ -53,15 +59,15 @@ const DEFS: Partial<Record<ModuloDashId, Def>> = {
       k('finalizadas', 'Finalizadas (período)', n(f, 'fin'), 'circle-check', 'green'), k('borradores', 'Borradores', n(f, 'bor'), 'file-text', 'amber'),
       k('sin_nota', 'Finalizadas sin nota de evolución', n(f, 'sin_nota'), 'notebook', 'red'), k('total', 'Total de registros', n(f, 'tot'), 'chart-column', 'purple')] },
   notas: { titulo: 'Nota de evolución', icono: 'file-pen-line', url: '/notas-evolucion', tono: 'teal',
-    sql: `SELECT count(*) FILTER (WHERE ${HOY('creado_en')}) AS hoy, count(*) FILTER (WHERE ${PER('creado_en')}) AS per,
-      count(*) FILTER (WHERE ${PRV('creado_en')}) AS per_p, count(*) FILTER (WHERE estado = 'borrador') AS bor,
-      count(DISTINCT medico_usuario_id) FILTER (WHERE ${PER('creado_en')}) AS med, count(*) AS tot FROM clinico.notas_evolucion WHERE deleted_at IS NULL`,
+    sql: `SELECT count(*) FILTER (WHERE ${FNOTA} = :hoy::date) AS hoy, count(*) FILTER (WHERE ${FNOTA} BETWEEN :d::date AND :h::date) AS per,
+      count(*) FILTER (WHERE ${FNOTA} BETWEEN :pd::date AND :ph::date) AS per_p, count(*) FILTER (WHERE estado = 'borrador') AS bor,
+      count(DISTINCT medico_usuario_id) FILTER (WHERE ${FNOTA} BETWEEN :d::date AND :h::date) AS med, count(*) AS tot FROM clinico.notas_evolucion WHERE deleted_at IS NULL`,
     kpis: (f) => [k('hoy', 'Hoy', n(f, 'hoy'), 'calendar-check', 'cyan'), k('periodo', 'En el período', n(f, 'per'), 'file-text', 'blue', 'num', n(f, 'per_p')),
       k('borradores', 'Borradores', n(f, 'bor'), 'pencil', 'amber'), k('medicos', 'Médicos que redactaron', n(f, 'med'), 'stethoscope', 'teal'),
       k('total', 'Total de notas', n(f, 'tot'), 'chart-column', 'purple')] },
   documentos: { titulo: 'Documentos médico-legales', icono: 'scroll-text', url: '/medico-legales', tono: 'purple',
-    sql: `SELECT count(*) FILTER (WHERE estado <> 'anulado' AND ${HOY('fecha_firma')}) AS hoy, count(*) FILTER (WHERE estado <> 'anulado' AND ${PER('fecha_firma')}) AS per,
-      count(*) FILTER (WHERE estado <> 'anulado' AND ${PRV('fecha_firma')}) AS per_p, count(*) FILTER (WHERE estado = 'pendiente') AS pen,
+    sql: `SELECT count(*) FILTER (WHERE ${FIR} AND ${HOY('fecha_firma')}) AS hoy, count(*) FILTER (WHERE ${FIR} AND ${PER('fecha_firma')}) AS per,
+      count(*) FILTER (WHERE ${FIR} AND ${PRV('fecha_firma')}) AS per_p, count(*) FILTER (WHERE estado = 'pendiente') AS pen,
       count(*) FILTER (WHERE ${PER('revocado_at')}) AS rev, count(*) FILTER (WHERE ${PER('anulado_at')}) AS anu,
       (SELECT count(*) FROM documentos.medico_legal_plantillas WHERE deleted_at IS NULL AND activo) AS pla FROM documentos.medico_legales WHERE deleted_at IS NULL`,
     kpis: (f) => [k('hoy', 'Firmados hoy', n(f, 'hoy'), 'calendar-check', 'cyan'), k('periodo', 'Firmados en el período', n(f, 'per'), 'circle-check', 'green', 'num', n(f, 'per_p')),
@@ -70,7 +76,7 @@ const DEFS: Partial<Record<ModuloDashId, Def>> = {
   items: { titulo: 'Ítems (catálogo)', icono: 'package', url: '/item', tono: 'green',
     sql: `SELECT count(*) AS tot, count(*) FILTER (WHERE tipo_item = 'servicio') AS ser, count(*) FILTER (WHERE tipo_item = 'producto') AS pro,
       count(*) FILTER (WHERE NOT coalesce(activo, true) OR coalesce(estatus, 'activo') <> 'activo') AS ina,
-      count(*) FILTER (WHERE tipo_item = 'producto' AND coalesce(stock_minimo, 0) > 0 AND coalesce(stock_actual, 0) <= stock_minimo) AS stk
+      count(*) FILTER (WHERE tipo_item = 'producto' AND coalesce(activo, true) AND coalesce(stock_minimo, 0) > 0 AND coalesce(stock_actual, 0) <= stock_minimo) AS stk
       FROM finanzas.items WHERE deleted_at IS NULL`,
     kpis: (f) => [k('total', 'Ítems en catálogo', n(f, 'tot'), 'package', 'blue'), k('servicios', 'Servicios', n(f, 'ser'), 'microscope', 'cyan'),
       k('productos', 'Productos', n(f, 'pro'), 'package', 'green'), k('inactivos', 'Inactivos', n(f, 'ina'), 'ban', 'amber'), k('stock', 'Con stock bajo', n(f, 'stk'), 'triangle-alert', 'red')] },
@@ -85,7 +91,7 @@ const DEFS: Partial<Record<ModuloDashId, Def>> = {
       k('vencidos', 'Vencidos', n(f, 'ven'), 'timer', 'red'), k('anulados', 'Anulados (período)', n(f, 'anu'), 'ban', 'purple')] },
   pacs: { titulo: 'PACS · imágenes médicas', icono: 'monitor', url: '/pacs', tono: 'blue',
     sql: `SELECT count(*) FILTER (WHERE ${HOY('e.fecha_solicitud')}) AS hoy, count(*) FILTER (WHERE ${PER('e.fecha_solicitud')}) AS per,
-      count(*) FILTER (WHERE ${PRV('e.fecha_solicitud')}) AS per_p, count(*) FILTER (WHERE e.estado IN ('pendiente', 'en_proceso')) AS pen,
+      count(*) FILTER (WHERE ${PRV('e.fecha_solicitud')}) AS per_p, count(*) FILTER (WHERE e.estado IN ('solicitado', 'en_proceso', 'completado')) AS pen,
       count(*) FILTER (WHERE e.estado = 'completado' AND NOT EXISTS (SELECT 1 FROM pacs.informes i WHERE i.estudio_id = e.id AND i.deleted_at IS NULL AND i.estado_informe = 'final')) AS sin,
       count(*) FILTER (WHERE e.urgente AND e.estado NOT IN ('entregado', 'cancelado', 'informado')) AS urg,
       count(*) FILTER (WHERE e.estado IN ('informado', 'entregado') AND e.fecha_informe < now() - interval '6 months') AS ven
@@ -105,19 +111,23 @@ const DEFS: Partial<Record<ModuloDashId, Def>> = {
 };
 
 /** Los módulos pedidos, en paralelo; uno que falle sale sin KPIs (null) y no tumba a los demás. */
-export async function modulosDash(R: RangoInfo, ids: ModuloDashId[], fallas: string[]): Promise<ModuloDash[]> {
+/** `agenda`: si el usuario ve la Agenda. Sin ella, Médicos no muestra citas (como dashboard-data.php). */
+export async function modulosDash(R: RangoInfo, ids: ModuloDashId[], fallas: string[], agenda = true, keys: string[] = []): Promise<ModuloDash[]> {
   const p = { d: R.desde, h: R.hasta_calc, pd: R.prev_desde, ph: R.prev_hasta, hoy: R.hoy };
   return Promise.all(ids.map(async (id) => {
     const d = DEFS[id]!;
     let kpis: KpiModulo[] = [];
+    // La tendencia y la distribución son un extra: si fallan, la tarjeta sale igual con sus KPIs
+    const tend = tendencia(id, R, keys, agenda).catch((e) => { console.error(`[dashboard] tendencia ${id}`, e); return { serie: null, dist: null }; });
     try {
       // count() llega como bigint (texto): se pasa a número aquí
       const f = (await uno<Record<string, unknown>>(d.sql, p)) ?? {};
       kpis = d.kpis(Object.fromEntries(Object.entries(f).map(([c, v]) => [c, v === null ? null : Number(v)])));
+      if (id === 'medicos' && !agenda) kpis = kpis.filter((x) => x.id === 'activos');
     } catch (e) {
       console.error(`[dashboard] módulo ${id}`, e);
       fallas.push(`${d.titulo}: no se pudo calcular`);
     }
-    return { id, titulo: d.titulo, icono: d.icono, url: d.url, tono: d.tono, kpis, serie: null, dist: null };
+    return { id, titulo: d.titulo, icono: d.icono, url: d.url, tono: d.tono, kpis, ...(await tend) };
   }));
 }

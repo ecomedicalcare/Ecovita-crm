@@ -1,7 +1,10 @@
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useCapa, useTransicionCapa } from './capas';
 import { Icono } from './Icono';
+
+const ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+let abiertos = 0;
 
 /**
  * Modal del kit = CK.Modal(id) del CRM. Mismo HTML (.ck-modal-ov > .ck-modal > head/body/foot) y mismo comportamiento:
@@ -30,6 +33,26 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
   const [montado, visible] = useTransicionCapa(abierto);
   const fuera = useRef(false);
   const hoja = useRef<HTMLDivElement>(null), arrastre = useRef<{ y: number; dy: number } | null>(null);
+  const idTitulo = useId();
+  // Accesibilidad (WCAG 2.4.3 · 2.1.2): al abrir, el foco entra al diálogo (sin abrir el teclado del celular en un campo;
+  // si una pieza ya puso el foco adentro con autoFocus, se respeta) y la página de atrás queda inerte.
+  useEffect(() => {
+    if (!visible || !hoja.current) return;
+    const h = hoja.current;
+    if (!h.contains(document.activeElement)) h.focus({ preventScroll: true });
+    const raiz = document.getElementById('root');
+    abiertos++; raiz?.setAttribute('inert', '');
+    return () => { if (--abiertos <= 0) { abiertos = 0; raiz?.removeAttribute('inert'); } };
+  }, [visible]);
+  // Tab y Shift+Tab dan la vuelta dentro del modal (no se escapan a la página de atrás)
+  const atrapar = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab' || !hoja.current) return;
+    const xs = [...hoja.current.querySelectorAll<HTMLElement>(ENFOCABLES)].filter((x) => x.offsetParent !== null);
+    if (!xs.length) { e.preventDefault(); return; }
+    const a = xs[0]!, z = xs[xs.length - 1]!;
+    if (e.shiftKey && (document.activeElement === a || document.activeElement === hoja.current)) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  };
   const esHoja = () => window.matchMedia?.('(max-width: 700px)').matches;
   const bajar = (e: React.PointerEvent) => {
     if (!esHoja() || (e.target as HTMLElement).closest('button, a, input, select, textarea')) return;
@@ -78,7 +101,8 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
         if (e.target === e.currentTarget && fuera.current) void intentarCerrar();
       }}
     >
-      <div ref={hoja} className={`ck-modal ${tamano ? `ck-modal--${tamano}` : ''}`} role="dialog" aria-modal="true">
+      <div ref={hoja} className={`ck-modal ${tamano ? `ck-modal--${tamano}` : ''}`} role="dialog" aria-modal="true"
+        aria-labelledby={idTitulo} tabIndex={-1} onKeyDown={atrapar}>
         <span className="ck-modal__asa" aria-hidden="true" />
         <div className="ck-modal__head" onPointerDown={bajar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
           <div className="ck-modal__title">
@@ -88,7 +112,7 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
               </span>
             )}
             <div>
-              <span>{titulo}</span>
+              <span id={idTitulo}>{titulo}</span>
               {subtitulo && <p className="ck-modal__sub">{subtitulo}</p>}
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import { Icono } from './Icono';
 
 /**
@@ -12,8 +12,10 @@ export function BordeVivo({ children, activo = true, tono, className = '' }: { c
 }
 
 /** KPI con mini gráfica (shadcn Charts · Tremor): el número, su cambio y la tendencia en una línea. */
-export function KpiChispa({ etiqueta, valor, serie, cambio, sufijoCambio = '', icono, tono }:
-  { etiqueta: string; valor: ReactNode; serie: number[]; cambio?: number; sufijoCambio?: string; icono?: string; tono?: string }) {
+export function KpiChispa({ etiqueta, valor, serie, cambio, sufijoCambio = '', unidad = '%', icono, tono, sub, onClick, ayuda }:
+  { etiqueta: string; valor: ReactNode; serie: number[]; cambio?: number; sufijoCambio?: string; /** «%» (variación relativa) o « pts» (puntos). */ unidad?: string; icono?: string; tono?: string;
+    /** Línea chica debajo del cambio («12 citas cobradas»). */ sub?: ReactNode;
+    /** Si se da, toda la tarjeta es un botón (abre su módulo); `ayuda` es su nombre accesible extra («Abrir Agenda»). */ onClick?: () => void; ayuda?: string }) {
   const id = useId().replace(/:/g, ''), W = 120, H = 40;
   const min = Math.min(...serie), max = Math.max(...serie), rango = max - min || 1;
   const pts = serie.map((v, i) => [serie.length > 1 ? (i / (serie.length - 1)) * W : W, H - 3 - ((v - min) / rango) * (H - 8)] as const);
@@ -21,11 +23,12 @@ export function KpiChispa({ etiqueta, valor, serie, cambio, sufijoCambio = '', i
   const ult = pts[pts.length - 1];
   const sube = (cambio ?? 0) >= 0;
   return (
-    <div className="ck-kpic" style={tono ? { ['--kpic' as string]: tono } : undefined}>
+    <Caja className={`ck-kpic${onClick ? ' is-link' : ''}`} style={tono ? { ['--kpic' as string]: tono } : undefined} onClick={onClick} ayuda={ayuda}>
       <div className="ck-kpic__t">
         <span className="ck-kpic__l">{icono && <Icono n={icono} />}{etiqueta}</span>
         <b className="ck-kpic__v">{valor}</b>
-        {cambio !== undefined && <small className={`ck-kpic__c ${sube ? 'is-up' : 'is-down'}`}><Icono n={sube ? 'trending-up' : 'trending-down'} /> {sube ? '+' : ''}{cambio}%{sufijoCambio}</small>}
+        {cambio !== undefined && <small className={`ck-kpic__c ${sube ? 'is-up' : 'is-down'}`}><Icono n={sube ? 'trending-up' : 'trending-down'} /> {sube ? '+' : ''}{cambio}{unidad}{sufijoCambio}</small>}
+        {sub && <small className="ck-kpic__s">{sub}</small>}
       </div>
       {serie.length > 1 && <svg className="ck-kpic__g" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id={`kp${id}`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity=".28" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs>
@@ -33,8 +36,14 @@ export function KpiChispa({ etiqueta, valor, serie, cambio, sufijoCambio = '', i
         <path d={linea} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
         {ult && <circle cx={ult[0]} cy={ult[1]} r="3" fill="currentColor" />}
       </svg>}
-    </div>
+    </Caja>
   );
+}
+
+function Caja({ className, style, onClick, ayuda, children }: { className: string; style?: CSSProperties; onClick?: () => void; ayuda?: string; children: ReactNode }) {
+  return onClick
+    ? <button type="button" className={className} style={style} onClick={onClick} title={ayuda}>{children}</button>
+    : <div className={className} style={style}>{children}</div>;
 }
 
 /** Línea de tiempo (shadcn · Origin UI): eventos en orden, con hora, autor y un punto del tono de cada evento. */

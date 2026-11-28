@@ -21,7 +21,8 @@ export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: un
       n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) .crm-submenu.open .crm-submenu-item.active') ??
       n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) > .crm-nav-item.active');
     if (!act || !act.offsetParent) {
-      ind.style.opacity = '0';
+      // Oculta y arriba: una marca absoluta en una posición vieja estira el área de scroll del menú
+      Object.assign(ind.style, { opacity: '0', top: '0px', height: '0px' });
       return;
     }
     const nr = n.getBoundingClientRect();
@@ -53,7 +54,24 @@ export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: un
     };
     window.addEventListener('resize', alRedimensionar);
     const sb = n.closest('.crm-sidebar');
-    const alTransicion = (e: Event) => e.target === sb && actualizar();
+    // Al abrir o colapsar el menú cambia el alto de la lista: la píldora del mouse vuelve arriba (si se queda donde
+    // estaba con el menú colapsado, estira el scroll y el menú se ve corrido hasta pasar el mouse) y el scroll se
+    // ajusta al nuevo alto.
+    const reubicar = () => {
+      const p = pildora.current;
+      if (p) Object.assign(p.style, { opacity: '0', top: '0px', height: '0px' });
+      actualizar();
+      const max = Math.max(0, n.scrollHeight - n.clientHeight);
+      if (n.scrollTop > max) n.scrollTop = max;
+    };
+    const alTransicion = (e: Event) => e.target === sb && reubicar();
+    // Solo cuando cambia de colapsado a abierto (o al revés), no con cualquier clase del menú
+    let colapsado = sb?.classList.contains('collapsed');
+    const obs = sb ? new MutationObserver(() => {
+      const c = sb.classList.contains('collapsed');
+      if (c !== colapsado) { colapsado = c; requestAnimationFrame(reubicar); }
+    }) : null;
+    if (sb) obs!.observe(sb, { attributes: true, attributeFilter: ['class'] });
     sb?.addEventListener('transitionend', alTransicion);
 
     const act = n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) .active');
@@ -78,7 +96,7 @@ export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: un
       const el = (e.target as Element).closest<HTMLElement>(SEL_ITEM);
       if (el?.matches(':focus-visible')) mover(el);
     };
-    const apagar = () => p && (p.style.opacity = '0');
+    const apagar = () => p && Object.assign(p.style, { opacity: '0', top: '0px', height: '0px' });
     n.addEventListener('mouseover', over);
     n.addEventListener('focusin', foco);
     n.addEventListener('mouseleave', apagar);
@@ -87,6 +105,7 @@ export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: un
       window.removeEventListener('resize', alRedimensionar);
       window.clearTimeout(t);
       sb?.removeEventListener('transitionend', alTransicion);
+      obs?.disconnect();
       n.removeEventListener('mouseover', over);
       n.removeEventListener('focusin', foco);
       n.removeEventListener('mouseleave', apagar);

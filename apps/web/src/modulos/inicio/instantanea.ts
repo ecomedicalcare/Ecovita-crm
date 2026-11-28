@@ -11,10 +11,16 @@ export async function compartirInstantanea(d: DatosDash, usuario: string) {
   const el = document.querySelector<HTMLElement>('.dsh-panel');
   if (!el) return;
   toast('info', 'Preparando la instantánea…');
-  const { default: html2canvas } = await import('html2canvas-pro');
   const fondo = getComputedStyle(document.body).backgroundColor || '#fff';
-  const lienzo = await html2canvas(el, { backgroundColor: fondo, scale: Math.min(2, window.devicePixelRatio || 1), useCORS: true, logging: false,
-    ignoreElements: (x) => x.classList?.contains('ck-barras__rep') || x.classList?.contains('ck-iconbtn') });
+  let lienzo: HTMLCanvasElement;
+  try {
+    const { default: html2canvas } = await import('html2canvas-pro');
+    lienzo = await html2canvas(el, { backgroundColor: fondo, scale: Math.min(2, window.devicePixelRatio || 1), useCORS: true, logging: false,
+      ignoreElements: (x) => x.classList?.contains('ck-barras__rep') || x.classList?.contains('ck-iconbtn') });
+  } catch (e) {
+    console.error('[dashboard] instantánea', e);
+    return toast('error', 'No se pudo preparar la instantánea. Revisa la conexión e inténtalo de nuevo.');
+  }
   const franja = 56, c = document.createElement('canvas');
   c.width = lienzo.width; c.height = lienzo.height + franja * 2;
   const g = c.getContext('2d');
@@ -32,7 +38,10 @@ export async function compartirInstantanea(d: DatosDash, usuario: string) {
   const nombre = `panel-${d.rango.desde}_${d.rango.hasta}.png`, archivo = new File([blob], nombre, { type: 'image/png' });
   void api('/api/dashboard/exportar', { method: 'POST', body: JSON.stringify({ desde: d.rango.desde, hasta: d.rango.hasta, tipo: 'instantanea' }) }).catch(() => undefined);
   if (navigator.canShare?.({ files: [archivo] })) {
-    try { await navigator.share({ files: [archivo], title: 'Panel principal' }); return; } catch { /* lo canceló o no se pudo: se descarga */ }
+    try { await navigator.share({ files: [archivo], title: 'Panel principal' }); return; } catch (e) {
+      // Si la persona canceló «Compartir», no se descarga nada; si falló, se descarga
+      if ((e as Error)?.name === 'AbortError') return;
+    }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = nombre; a.click();

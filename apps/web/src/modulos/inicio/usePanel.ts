@@ -10,23 +10,29 @@ import { useConsulta, useVista } from '@/lib/consulta';
  * refresca solo cada 2 minutos si la pestaña está visible, igual que «Auto-actualizar» del PHP.
  */
 export interface FiltroPanel { rango: RangoRep; desde: string; hasta: string; vista: PerfilDash | ''; /** '0' = «Todas» en Mi consulta. */ mios?: '' | '0' }
-const CLAVE_PRIVADO = 'ecognia:dash:privado';
+const CLAVE_PRIVADO = 'ecognia:dash:privado', CLAVE_AUTO = 'ecognia:dash:auto';
 const leerPrivado = () => { try { return localStorage.getItem(CLAVE_PRIVADO) === '1'; } catch { return false; } };
+/** «Auto-actualizar» del menú ⋯ (dashboard.js): encendido por defecto, se recuerda en el equipo. */
+const leerAuto = () => { try { return localStorage.getItem(CLAVE_AUTO) !== '0'; } catch { return true; } };
 
 export function usePanel() {
   const [f, setF] = useVista<FiltroPanel>('dashboard', { rango: 'mes', desde: '', hasta: '', vista: '' });
-  const [privado, setPrivado] = useState(leerPrivado);
+  const [privado, setPrivado] = useState(leerPrivado), [auto, setAuto] = useState(leerAuto);
   const qs = new URLSearchParams({ rango: f.rango });
   if (f.rango === 'custom') { qs.set('desde', f.desde); qs.set('hasta', f.hasta); }
   if (f.vista) qs.set('vista', f.vista);
   if (f.mios === '0') qs.set('mios', '0');
   const clave = `/api/dashboard/datos?${qs}`;
-  const q = useConsulta<DatosDash>(clave, () => api<DatosDash>(clave, { cache: 'no-store' }), { mantener: true, cadaMs: 120_000, frescoMs: 30_000 });
+  const q = useConsulta<DatosDash>(clave, () => api<DatosDash>(clave, { cache: 'no-store' }), { mantener: true, cadaMs: auto ? 120_000 : undefined, frescoMs: 30_000 });
   const alternarPrivado = useCallback(() => setPrivado((p) => {
     try { localStorage.setItem(CLAVE_PRIVADO, p ? '0' : '1'); } catch { /* sin almacenamiento: solo en esta pantalla */ }
     return !p;
   }), []);
-  return { f, setF, privado, alternarPrivado, ...q };
+  const alternarAuto = useCallback(() => setAuto((a) => {
+    try { localStorage.setItem(CLAVE_AUTO, a ? '0' : '1'); } catch { /* sin almacenamiento */ }
+    return !a;
+  }), []);
+  return { f, setF, privado, alternarPrivado, auto, alternarAuto, ...q };
 }
 
 /** Montos y nombres ocultos con el modo privado (para la pantalla de recepción con pacientes cerca). */

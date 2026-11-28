@@ -61,6 +61,7 @@
 }
 [data-theme="dark"] .ck-modal { box-shadow: 0 40px 90px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.04); }
 .ck-modal-ov.is-open .ck-modal { transform: none; }
+.ck-modal:focus { outline: none; } .ck-modal:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: -2px; }
 .ck-modal--sm { width: min(520px, 100%); } .ck-modal--lg { width: min(1040px, 100%); } .ck-modal--xl { width: min(1200px, 100%); }
 .ck-modal__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.35rem; border-bottom: 1px solid var(--ck-line); border-radius: 30px 24px 0 0; background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 13%, transparent), transparent 70%); }
 .ck-modal__title { display: flex; align-items: center; gap: .65rem; margin: 0; font-size: 1.12rem; font-weight: 800; }
@@ -146,7 +147,7 @@
 /* Alternar (.ck-alt): 2–3 opciones en una pastilla compacta con indicador deslizante (ver kit/Alternar.tsx) */
 .ck-alt { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 12px; background: var(--ck-soft); border: 1px solid var(--ck-line); box-shadow: var(--ck-hi); isolation: isolate; max-width: 100%; }
 /* Estilo del selector «Por paciente | Por estudio» del CRM (pedido de Carlos 21-nov-2026): la opción elegida se llena con el acento */
-.ck-alt__ind { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; border-radius: 9px; background: var(--ck-acc); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--ck-acc) 70%, transparent); transition: transform .35s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)), width .35s var(--ck-ease); }
+.ck-alt__ind { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; border-radius: 9px; background: var(--ck-acc); /* texto blanco legible (WCAG 1.4.3) con cualquier acento de Personalizar: el fondo nunca pasa de luminosidad media */ background: color-mix(in srgb, var(--ck-acc) 72%, #000); background: oklch(from var(--ck-acc) min(l, .52) c h); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--ck-acc) 70%, transparent); transition: transform .35s var(--ck-spring, cubic-bezier(.34, 1.56, .64, 1)), width .35s var(--ck-ease); }
 .ck-alt button { display: inline-flex; align-items: center; gap: .35rem; min-height: 32px; padding: 0 .75rem; border: 0; border-radius: 9px; background: none; color: var(--ck-muted); font: inherit; font-weight: 700; font-size: .78rem; line-height: 1; white-space: nowrap; cursor: pointer; transition: color .16s var(--ck-ease); }
 .ck-alt button.is-active { color: #fff; }
 .ck-alt button:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 1px; }

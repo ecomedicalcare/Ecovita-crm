@@ -14,7 +14,7 @@ export async function anotacionesDash(R: RangoInfo): Promise<Record<string, stri
   if (R.agrupar !== 'dia') return {};
   const p = { d: R.desde, h: R.hasta };
   const [fer, aus] = await Promise.all([
-    sel<{ f: string; n: string; c: string | null }>(`SELECT fecha::text AS f, nombre AS n, to_char(hora_cierre, 'HH12:MI a. m.') AS c FROM sistema.dias_festivos
+    sel<{ f: string; n: string; c: string | null }>(`SELECT fecha::text AS f, nombre AS n, to_char(hora_cierre, 'HH12:MI AM') AS c FROM sistema.dias_festivos
       WHERE activo AND deleted_at IS NULL AND fecha BETWEEN :d::date AND :h::date`, p),
     sel<{ f: string; n: string; m: string | null }>(`SELECT g::date::text AS f, trim(concat_ws(' ', m.nombre, m.apellido)) AS n, a.motivo AS m
       FROM clinico.medico_ausencias a JOIN clinico.medicos m ON m.id = a.medico_id
@@ -35,7 +35,7 @@ export async function riesgoManana(hoy: string, medico: number | null): Promise<
         coalesce(nullif(trim(c.nombre), ''), trim(concat_ws(' ', c.paciente_nombre, c.paciente_apellido)), '—') AS paciente, coalesce(nullif(trim(c.estudio), ''), '—') AS estudio
       FROM agenda.citas c WHERE c.deleted_at IS NULL AND c.estado IN ('pendiente', 'confirmada')
         AND (c.fecha AT TIME ZONE 'America/Santo_Domingo')::date = :hoy::date + 1 AND (:m::bigint IS NULL OR c.medico_id = :m))
-    SELECT man.id, man.fecha::text AS fecha, man.paciente, man.estudio, man.estado, man.origen,
+    SELECT man.id, to_char(man.fecha AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD"T"HH24:MI:SS') AS fecha, man.paciente, man.estudio, man.estado, man.origen,
       count(h.id)::int AS previas, count(h.id) FILTER (WHERE h.estado IN ('no_show', 'cancelada'))::int AS faltas
     FROM man LEFT JOIN agenda.citas h ON h.deleted_at IS NULL AND ${PID('h.')} = man.pid AND h.fecha < now() AND h.id <> man.id
     GROUP BY man.id, man.fecha, man.paciente, man.estudio, man.estado, man.origen`, { hoy, m: medico });

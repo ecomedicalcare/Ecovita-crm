@@ -100,7 +100,7 @@ export function limpiarConsultas() {
 interface Opciones {
   /** Tiempo durante el cual el dato se considera al día y no se vuelve a pedir al entrar (15 s por defecto). */
   frescoMs?: number;
-  /** Vuelve a pedirlo cada tantos ms mientras la pantalla está abierta y visible. */
+  /** Vuelve a pedirlo cada tantos ms mientras la pantalla está abierta y visible (y no hay un modal abierto). */
   cadaMs?: number;
   /** false = todavía no pedir (falta un dato del que depende). */
   activa?: boolean;
@@ -137,7 +137,8 @@ export function useConsulta<T>(clave: string, pedir: Pedir<T>, o: Opciones = {})
     revalidadores.set(clave, set);
     const re = () => void recargar();
     set.add(re);
-    const id = cadaMs ? window.setInterval(() => !document.hidden && void recargar(), cadaMs) : 0;
+    // No refresca con un modal abierto (no cambia lo que la persona está mirando o editando), como el PHP
+    const id = cadaMs ? window.setInterval(() => !document.hidden && !document.querySelector('.ck-modal-ov') && void recargar(), cadaMs) : 0;
     return () => {
       set.delete(re);
       if (!set.size) revalidadores.delete(clave);

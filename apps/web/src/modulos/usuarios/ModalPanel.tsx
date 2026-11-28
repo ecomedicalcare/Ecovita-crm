@@ -39,7 +39,7 @@ export function ModalPanel({ u, onCerrar }: { u: { id: number; nombre: string } 
   return (
     <Modal abierto={!!u} onCerrar={onCerrar} titulo="Panel principal" subtitulo={u?.nombre ? `Qué ve ${u.nombre} al entrar a Ecognia` : undefined} icono="layout-dashboard"
       pie={<Boton variante="primary" icono="check" disabled={!d || ocupado} onClick={() => void guardar({ vista: vista || null, personalizar }, 'Panel guardado.')}>Guardar</Boton>}>
-      {!d ? <p className="ck-sub">Cargando…</p> : (
+      {!d ? <p className="ck-sub" role="status">Cargando…</p> : (
         <div className="dsh-pu__cuerpo ck-apilado">
           <label className="ck-field">
             <span className="ck-label">Vista del panel</span>

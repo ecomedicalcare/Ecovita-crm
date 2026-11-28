@@ -25,7 +25,7 @@ export async function bloqueAgendaDash(R: RangoInfo, keys: string[], kpis: Datos
   const [notas, riesgo] = await Promise.all([anotacionesDash(R), riesgoManana(R.hoy, null)]);
   const [hoyF, prox, prevF, desF, medF, base] = await Promise.all([
     sel<{ k: string; n: number }>(`SELECT c.estado AS k, count(*)::int AS n FROM agenda.citas c WHERE ${VIVA} AND ${diaSql('c.fecha')} = :hoy::date GROUP BY 1`, p),
-    sel<ProximaDash>(`SELECT c.id, c.fecha::text AS fecha, coalesce(nullif(trim(c.nombre), ''), trim(concat_ws(' ', c.paciente_nombre, c.paciente_apellido)), '—') AS paciente,
+    sel<ProximaDash>(`SELECT c.id, to_char(c.fecha AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD"T"HH24:MI:SS') AS fecha, coalesce(nullif(trim(c.nombre), ''), trim(concat_ws(' ', c.paciente_nombre, c.paciente_apellido)), '—') AS paciente,
         coalesce(nullif(trim(c.estudio), ''), '—') AS estudio, c.estado FROM agenda.citas c
       WHERE ${VIVA} AND c.fecha >= now() AND c.estado IN ('pendiente', 'confirmada') ORDER BY c.fecha LIMIT 8`, {}),
     sel<{ k: string; t: number }>(`SELECT ${k} AS k, count(*)::int AS t FROM agenda.citas c WHERE ${VIVA} AND ${EN('pd', 'ph')} GROUP BY 1`, p),
@@ -98,7 +98,7 @@ export async function hoyDeMedico(R: RangoInfo, medico: number): Promise<Pick<Ag
   const p = { hoy: R.hoy, m: medico };
   const [hoyF, prox] = await Promise.all([
     sel<{ k: string; n: number }>(`SELECT c.estado AS k, count(*)::int AS n FROM agenda.citas c WHERE ${VIVA} AND c.medico_id = :m AND ${diaSql('c.fecha')} = :hoy::date GROUP BY 1`, p),
-    sel<ProximaDash>(`SELECT c.id, c.fecha::text AS fecha, coalesce(nullif(trim(c.nombre), ''), trim(concat_ws(' ', c.paciente_nombre, c.paciente_apellido)), '—') AS paciente,
+    sel<ProximaDash>(`SELECT c.id, to_char(c.fecha AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD"T"HH24:MI:SS') AS fecha, coalesce(nullif(trim(c.nombre), ''), trim(concat_ws(' ', c.paciente_nombre, c.paciente_apellido)), '—') AS paciente,
         coalesce(nullif(trim(c.estudio), ''), '—') AS estudio, c.estado FROM agenda.citas c
       WHERE ${VIVA} AND c.medico_id = :m AND c.fecha >= now() AND c.estado IN ('pendiente', 'confirmada') ORDER BY c.fecha LIMIT 8`, p),
   ]);

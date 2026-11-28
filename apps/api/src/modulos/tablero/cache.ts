@@ -8,17 +8,27 @@ import type { BloqueDash } from '@ecovita/shared';
  * Es memoria del proceso: con varias instancias cada una guarda la suya, lo que basta para 60 s.
  */
 const guardado = new Map<string, { hasta: number; v: unknown }>();
+/** Peticiones en vuelo: varias pantallas a la vez comparten un mismo cálculo. */
+const enVuelo = new Map<string, Promise<unknown>>();
 const MAX = 300;
 
 export function ttl(hastaCalc: string, hoy: string) { return hastaCalc >= hoy ? 60_000 : 600_000; }
 
-export async function enCache<T>(clave: string, ms: number, fn: () => Promise<T>): Promise<T> {
+/** `guardar` decide si el resultado entra al caché (un módulo que falló no se guarda: se reintenta en la próxima). */
+export async function enCache<T>(clave: string, ms: number, fn: () => Promise<T>, guardar: (v: T) => boolean = () => true): Promise<T> {
   const g = guardado.get(clave);
   if (g && g.hasta > Date.now()) return g.v as T;
-  const v = await fn();
-  if (guardado.size >= MAX) guardado.delete(guardado.keys().next().value as string);
-  guardado.set(clave, { hasta: Date.now() + ms, v });
-  return v;
+  const vuelo = enVuelo.get(clave);
+  if (vuelo) return vuelo as Promise<T>;
+  const p = fn().then((v) => {
+    if (guardar(v)) {
+      if (guardado.size >= MAX) guardado.delete(guardado.keys().next().value as string);
+      guardado.set(clave, { hasta: Date.now() + ms, v });
+    }
+    return v;
+  }).finally(() => enVuelo.delete(clave));
+  enVuelo.set(clave, p);
+  return p;
 }
 
 /** Corre un bloque con su tope; nunca lanza: devuelve el bloque listo o el error (y cuánto tardó, para Server-Timing). */

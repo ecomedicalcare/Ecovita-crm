@@ -24,6 +24,13 @@ function interno(e: React.MouseEvent, href: string, target?: string) {
 
 export function MenuContextual() {
   const [estado, setEstado] = useState<{ btn: HTMLElement; items: Exclude<ItemMenu, null | false | undefined>[] } | null>(null);
+  // El botón que abre el menú dice que abre uno y si está abierto (WCAG 4.1.2)
+  useEffect(() => {
+    if (!estado) return;
+    const b = estado.btn;
+    b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'true');
+    return () => b.setAttribute('aria-expanded', 'false');
+  }, [estado]);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -92,7 +99,10 @@ export function MenuContextual() {
             {it.ico && <Icono n={it.ico} />} {it.txt}
           </a>
         ) : (
-          <button key={i} type="button" className={it.danger ? 'is-danger' : ''} role="menuitem" onClick={() => (setEstado(null), it.fn?.())}>
+          <button key={i} type="button" className={it.danger ? 'is-danger' : ''} role="menuitem" onClick={() => {
+            // El foco vuelve al botón que abrió el menú ANTES de la acción: si abre un modal, al cerrarlo vuelve ahí (WCAG 2.4.3)
+            const btn = estado.btn; setEstado(null); btn.focus({ preventScroll: true }); it.fn?.();
+          }}>
             {it.ico && <Icono n={it.ico} />} {it.txt}
           </button>
         ),

@@ -1,4 +1,4 @@
-import type { AgendaDash, AlertaDash, ModuloDash } from '@ecovita/shared';
+import type { AgendaDash, AlertaDash, EcfDash, ModuloDash } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 
 /**
@@ -62,4 +62,15 @@ export async function alertasDash(agenda: AgendaDash | null, modulos: ModuloDash
   }
   const orden = { danger: 0, warning: 1, info: 2 };
   return a.sort((x, y) => orden[x.nivel] - orden[y.nivel]);
+}
+
+/** Avisos de facturación electrónica para «Lo urgente» (lo rechazado primero). */
+export function alertasEcf(e: EcfDash | null): AlertaDash[] {
+  if (!e) return [];
+  const a: AlertaDash[] = [];
+  if (e.rechazados_total) a.push({ nivel: 'danger', icono: 'file-x', titulo: 'e-CF rechazados por la DGII', valor: String(e.rechazados_total), detalle: 'Corrígelos y vuelve a emitirlos', url: '/ventas' });
+  if (e.atrasados) a.push({ nivel: 'warning', icono: 'clock', titulo: 'e-CF sin respuesta de la DGII', valor: String(e.atrasados), detalle: 'En cola o esperando hace más de 24 horas', url: '/ventas' });
+  if (e.sin_enviar) a.push({ nivel: 'warning', icono: 'send', titulo: 'Facturas con e-NCF sin enviar', valor: String(e.sin_enviar), detalle: 'Todavía no se generó su e-CF', url: '/ventas' });
+  if (e.anecf) a.push({ nivel: 'info', icono: 'ban', titulo: 'Anulaciones de e-NCF (ANECF) por enviar', valor: String(e.anecf), detalle: 'Se reintentan solas', url: '/ventas' });
+  return a;
 }

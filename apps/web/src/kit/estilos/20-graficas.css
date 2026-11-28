@@ -10,6 +10,7 @@
 .ck-graf__guia { stroke: var(--ck-line); stroke-width: 1; }
 .is-3d .ck-graf__guia { opacity: .5; }
 .ck-graf__eje { font-size: 10.5px; font-weight: 600; fill: var(--ck-muted); }
+.ck-graf__eje.is-halo { paint-order: stroke; stroke: var(--ck-card); stroke-width: 4px; stroke-linejoin: round; }
 .ck-graf__piso { fill: var(--ck-soft); stroke: var(--ck-line); }
 .ck-graf__hit { fill: transparent; cursor: pointer; }
 .ck-graf__prom { stroke: var(--ck-muted); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -18,8 +19,8 @@
 .ck-sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Barras 2D */
-.ck-barra__fantasma { fill: color-mix(in srgb, var(--ck-muted) 22%, transparent); }
-.ck-barra__r { fill: color-mix(in srgb, var(--ck-acc) 72%, var(--ck-card)); transition: fill .18s var(--ck-ease); }
+.ck-barra__fantasma { fill: color-mix(in srgb, var(--ck-muted) 22%, transparent); stroke: color-mix(in srgb, var(--ck-muted) 45%, transparent); stroke-width: 1; } /* contorno sutil (WCAG 1.4.11) */
+.ck-barra__r { fill: color-mix(in srgb, var(--ck-acc) 86%, var(--ck-card)); transition: fill .18s var(--ck-ease); }
 .ck-barra.is-pico .ck-barra__r, .ck-barra.is-on .ck-barra__r { fill: var(--ck-acc); }
 .ck-barra__nota { fill: var(--ck-card); stroke: var(--ck-warn); stroke-width: 2.2; }
 .ck-barras__rep { position: absolute; right: 0; top: 0; width: 32px; height: 32px; opacity: .75; }
@@ -37,26 +38,19 @@
 .ck-prisma.is-fantasma .ck-prisma__tapa { fill: color-mix(in srgb, var(--ck-muted) 40%, transparent); }
 
 /* Burbuja de estado */
-.ck-burb { position: absolute; z-index: 3; width: min(17rem, 78vw); padding: .7rem .8rem .75rem; border-radius: 14px;
+.ck-burb { position: fixed; z-index: 9800; /* sobre el modal (9700), bajo los avisos (10100) */ width: min(17rem, calc(100vw - 16px)); padding: .7rem .8rem .75rem; border-radius: 14px;
   color: #f8fafc; background: #0f172a; border: 1px solid rgba(255,255,255,.08); text-align: left;
-  box-shadow: 0 12px 28px -8px rgba(2,6,23,.45), 0 2px 6px rgba(2,6,23,.25);
-  transform: translate(-50%, calc(-100% - 12px)); animation: ckBurb .22s var(--ck-ease) both; }
-.ck-burb::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; margin-left: -6px;
+  box-shadow: 0 12px 28px -8px rgba(2,6,23,.45), 0 2px 6px rgba(2,6,23,.25); animation: ckBurb .22s var(--ck-ease) both; }
+/* Flecha hacia la barra (--flecha: px desde el borde izquierdo de la burbuja) */
+.ck-burb::after { content: ''; position: absolute; left: var(--flecha, 50%); bottom: -6px; width: 12px; height: 12px; margin-left: -6px;
   background: inherit; transform: rotate(45deg); border-radius: 2px; }
-.ck-burb.is-der { transform: translate(calc(-100% + 22px), calc(-100% - 12px)); } .ck-burb.is-der::after { left: calc(100% - 22px); }
-.ck-burb.is-izq { transform: translate(-22px, calc(-100% - 12px)); } .ck-burb.is-izq::after { left: 22px; }
-.ck-burb.is-abajo { transform: translate(-50%, 12px); } .ck-burb.is-abajo::after { top: -6px; bottom: auto; }
-.ck-burb.is-abajo.is-der { transform: translate(calc(-100% + 22px), 12px); } .ck-burb.is-abajo.is-izq { transform: translate(-22px, 12px); }
-/* Sin lugar arriba ni abajo: al lado de la barra, sin taparla */
-.ck-burb.is-fija { transform: translate(18px, 0); } .ck-burb.is-fija.is-lado-izq { transform: translate(calc(-100% - 18px), 0); }
-.ck-burb.is-debajo { position: relative; width: auto; margin-top: .6rem; transform: none; }
-:is(.ck-burb.is-fija, .ck-burb.is-debajo)::after { display: none; }
+.ck-burb.is-abajo::after { top: -6px; bottom: auto; }
 [data-theme="dark"] .ck-burb { background: #020617; border-color: rgba(255,255,255,.14); }
 @keyframes ckBurb { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
 .ck-burb__cab { display: flex; align-items: center; gap: .45rem; }
 .ck-burb__etq { font-size: .74rem; font-weight: 700; color: #cbd5e1; }
 .ck-burb__pico { display: inline-flex; align-items: center; gap: .2rem; padding: .08rem .45rem; border-radius: 99px;
-  font-size: .68rem; font-weight: 800; color: #fff; background: var(--ck-acc); }
+  font-size: .68rem; font-weight: 800; color: #fff; background: color-mix(in srgb, var(--ck-acc) 72%, #000); background: oklch(from var(--ck-acc) min(l, .52) c h); }
 .ck-burb__pico .crm-ico { width: .75rem; height: .75rem; }
 .ck-burb__x { display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -4px -4px auto; border: 0; border-radius: 8px;
   color: #cbd5e1; background: transparent; cursor: pointer; }
@@ -85,7 +79,7 @@
 .ck-calor__fila.is-cab > span { text-align: center; white-space: nowrap; }
 .ck-celda { height: clamp(18px, 4vw, 30px); border-radius: 5px; cursor: pointer; transition: transform .15s var(--ck-ease);
   background: color-mix(in srgb, var(--ck-acc) calc(12% + var(--i) * 88%), var(--ck-card)); }
-.ck-celda.is-cero { background: var(--ck-soft); }
+.ck-celda.is-cero { background: var(--ck-soft); box-shadow: inset 0 0 0 1px var(--ck-line); }
 .ck-celda.is-on { outline: 2px solid var(--ck-text); outline-offset: 1px; transform: scale(1.06); }
 .ck-calor3d .ck-graf__svg { margin-inline: auto; }
 .ck-calor3d__carga { aspect-ratio: 2 / 1; max-width: 38rem; margin-inline: auto; border-radius: 12px; background: var(--ck-soft); }
@@ -129,7 +123,8 @@
 /* dash-7: GraficaBarras (adaptador de las barras de Chart.js) y barras horizontales de BarrasSeries */
 .ck-grafbarras { position: relative; display: grid; gap: .4rem; min-width: 0; }
 .ck-grafbarras__her { display: flex; justify-content: flex-end; }
-.ck-grafbarras .ck-alt { transform: scale(.92); transform-origin: right center; }
+/* Una caja de alto fijo (hecha para un canvas de Chart.js) crece con las barras del kit: nada se sale ni se corta */
+:where(*):has(> .ck-grafbarras) { height: auto !important; max-height: none !important; }
 .ck-hbarras { position: relative; display: grid; gap: .4rem; min-width: 0; }
 .ck-hbarras:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 4px; border-radius: 8px; }
 .ck-hbarras__f { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .15rem .3rem;
@@ -141,6 +136,12 @@
 .ck-hbarras__p i { display: block; height: 10px; width: calc(var(--w) * 100%); border-radius: 5px; }
 .ck-hbarras__p.is-apilada i { height: 100%; border-radius: 0; }
 .ck-hbarras__f > b { font-variant-numeric: tabular-nums; font-size: .78rem; }
-.ck-graf__rot.is-escala { font-weight: 600; opacity: .85; }
+.ck-graf__rot.is-escala { font-weight: 600; }
 .ck-celda { display: grid; place-items: center; font-size: .68rem; font-weight: 700; color: var(--ck-text); font-variant-numeric: tabular-nums; }
-.ck-celda.is-fuerte { color: #fff; }
+/* Blanco solo en oscuro: en claro el texto oscuro se lee mejor sobre las celdas fuertes (WCAG 1.4.3) */
+[data-theme="dark"] .ck-celda.is-fuerte { color: #fff; }
+
+/* Leyenda de BarrasSeries (más de una serie) */
+.ck-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .9rem; margin: .35rem 0 0; padding: 0; list-style: none; font-size: .74rem; color: var(--ck-muted); }
+.ck-leyenda li { display: inline-flex; align-items: center; gap: .35rem; }
+.ck-leyenda i { width: 10px; height: 10px; border-radius: 3px; } .ck-leyenda i.is-linea { height: 3px; border-radius: 2px; }

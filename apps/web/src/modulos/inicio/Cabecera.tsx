@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PERFILES_DASH, RANGOS_REP, type DatosDash, type PerfilDash, type RangoRep } from '@ecovita/shared';
 import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo } from '@/kit';
@@ -14,8 +14,8 @@ const PRINCIPALES: RangoRep[] = ['hoy', '7d', '30d', 'mes', 'anio'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-export function Cabecera({ d, f, setF, privado, onPrivado, actualizando, onActualizar, onCsv, onPersonalizar, onInstantanea, onTv }: {
-  d: DatosDash | undefined; f: FiltroPanel; setF: (f: FiltroPanel) => void; privado: boolean; onPrivado: () => void;
+export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actualizando, onActualizar, onCsv, onPersonalizar, onInstantanea, onTv }: {
+  d: DatosDash | undefined; f: FiltroPanel; setF: (f: FiltroPanel) => void; privado: boolean; onPrivado: () => void; auto: boolean; onAuto: () => void;
   actualizando: boolean; onActualizar: () => void; onCsv: () => void; onPersonalizar: () => void; onInstantanea: () => void; onTv: () => void;
 }) {
   const { usuario, puede } = useAuth();
@@ -33,6 +33,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, actualizando, onActua
   })));
   const menu = (e: MouseEvent<HTMLElement>) => abrirMenu(e.currentTarget, [
     { txt: 'Actualizar ahora', ico: 'refresh-cw', fn: onActualizar },
+    { txt: auto ? 'Auto-actualizar: activado' : 'Auto-actualizar: desactivado', ico: auto ? 'refresh-cw' : 'pause', fn: onAuto },
     '-',
     { txt: 'Compartir instantánea', ico: 'camera', fn: onInstantanea },
     { txt: 'Exportar CSV', ico: 'download', fn: onCsv },
@@ -53,7 +54,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, actualizando, onActua
           <p className="dsh-cab__meta">
             <span className="dsh-perfil" title={perfil.lema}><Icono n={perfil.icono} />{perfil.nombre}</span>
             <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]}{d ? ` · ${d.rango.etiqueta}` : ''}</span>
-            {d && <IndicadorVivo apagado={actualizando}>{actualizando ? 'Actualizando…' : `Actualizado ${new Date(d.generado).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' })}`}</IndicadorVivo>}
+            {d && <IndicadorVivo apagado={actualizando}>{actualizando ? 'Actualizando…' : <Hace iso={d.generado} />}</IndicadorVivo>}
           </p>
         </div>
         <div className="dsh-cab__acc">
@@ -93,4 +94,12 @@ export function Cabecera({ d, f, setF, privado, onPrivado, actualizando, onActua
       )}
     </div>
   );
+}
+
+/** «Actualizado ahora / hace N s / hace N min» (dashboard.js), se refresca cada 15 s. */
+function Hace({ iso }: { iso: string }) {
+  const [, tic] = useState(0);
+  useEffect(() => { const id = window.setInterval(() => tic((x) => x + 1), 15_000); return () => window.clearInterval(id); }, []);
+  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  return <>{s < 10 ? 'Actualizado ahora' : s < 60 ? `Actualizado hace ${s} s` : `Actualizado hace ${Math.round(s / 60)} min`}</>;
 }

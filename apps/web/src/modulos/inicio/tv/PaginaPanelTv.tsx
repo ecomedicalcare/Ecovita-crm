@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { DatosDash } from '@ecovita/shared';
-import { Icono, nf } from '@/kit';
+import { Boton, Icono, nf } from '@/kit';
 import { BarrasEstado, MapaCalor } from '@/kit/graficas';
 import { api } from '@/lib/api';
 import { telonAbrir } from '@/lib/telon';
@@ -22,7 +22,11 @@ export default function PaginaPanelTv() {
   useEffect(() => void telonAbrir('.dtv-marca img'), []);
   useEffect(() => {
     const pedir = () => (t ? fetch(`/api/dashboard/tv?t=${encodeURIComponent(t)}`, { cache: 'no-store' }).then(async (r) => {
-      const j = await r.json(); if (!r.ok) throw new Error(j?.error ?? 'No se pudo cargar.'); return j as DatosDash;
+      const j = await r.json().catch(() => null) as (DatosDash & { error?: string }) | null;
+      // Enlace quitado o vencido: se dejan de mostrar los datos (no se queda la última foto en la TV)
+      if (r.status === 401 || r.status === 403) { setD(null); throw new Error(j?.error ?? 'Este enlace ya no está vigente.'); }
+      if (!r.ok || !j) throw new Error(j?.error ?? 'No se pudo cargar.');
+      return j as DatosDash;
     }) : api<DatosDash>('/api/dashboard/tv', { cache: 'no-store' })).then((x) => { setD(x); setError(''); }).catch((e: Error) => setError(e.message || 'Sin conexión.'));
     void pedir();
     const id = window.setInterval(() => !document.hidden && void pedir(), 120_000);
@@ -30,23 +34,31 @@ export default function PaginaPanelTv() {
   }, [t]);
   const tarjetas = d ? tarjetasDe(d) : [];
   useEffect(() => {
-    if (pausa || tarjetas.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Sin rotación con «reducir movimiento» del sistema o de Personalizar (data-motion="off")
+    if (pausa || tarjetas.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off') return;
     const id = window.setInterval(() => setI((x) => (x + 1) % tarjetas.length), 15_000);
     return () => window.clearInterval(id);
   }, [pausa, tarjetas.length]);
   useEffect(() => {
-    const tecla = (e: KeyboardEvent) => { if (e.key === ' ') { e.preventDefault(); setPausa((p) => !p); } if (e.key === 'ArrowRight') setI((x) => x + 1); if (e.key === 'ArrowLeft') setI((x) => Math.max(0, x - 1)); };
+    const tecla = (e: KeyboardEvent) => {
+      // Las flechas dentro de una gráfica recorren sus barras: no cambian de tarjeta
+      if (e.defaultPrevented || (e.target instanceof Element && e.target.closest('.ck-barras, .ck-calor, .ck-grafbarras, button'))) return;
+      if (e.key === ' ') { e.preventDefault(); setPausa((p) => !p); }
+      if (e.key === 'ArrowRight') setI((x) => x + 1);
+      if (e.key === 'ArrowLeft') setI((x) => x + 1000 - 1);
+    };
     document.addEventListener('keydown', tecla);
     return () => document.removeEventListener('keydown', tecla);
   }, []);
   const actual = tarjetas.length ? tarjetas[i % tarjetas.length]! : null;
   return (
-    <div className="dtv" onClick={() => setPausa((p) => !p)}>
+    <div className="dtv">
       <header className="dtv-cab">
         <span className="dtv-marca"><img src={MARCA.logo} alt="" /></span>
         <h1>Panel del día</h1>
         <span className="dtv-hora">{new Date().toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-        {pausa && <span className="dtv-pausa"><Icono n="pause" />En pausa</span>}
+        <span className="dtv-pausa" role="status">{pausa && <><Icono n="pause" />En pausa</>}</span>
+        {tarjetas.length > 1 && <Boton variante="ghost" icono={pausa ? 'play' : 'pause'} aria-pressed={pausa} onClick={() => setPausa((p) => !p)}>{pausa ? 'Reanudar' : 'Pausar'}</Boton>}
       </header>
       {error && !d ? <p className="dtv-error"><Icono n="triangle-alert" />{error}</p> : !actual ? <p className="dtv-error">Cargando…</p> : (
         <main className="dtv-tarjeta" key={actual.k}>
@@ -54,7 +66,7 @@ export default function PaginaPanelTv() {
           {actual.cuerpo}
         </main>
       )}
-      <nav className="dtv-puntos" aria-label="Tarjetas">{tarjetas.map((x, j) => <i key={x.k} className={j === i % tarjetas.length ? 'is-on' : ''} />)}</nav>
+      <div className="dtv-puntos" aria-hidden="true">{tarjetas.map((x, j) => <i key={x.k} className={j === i % tarjetas.length ? 'is-on' : ''} />)}</div>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { DatosDash } from '@ecovita/shared';
+import type { DatosDash, FinanzasDash } from '@ecovita/shared';
 import { abrirMenu, Alternar, BotonIcono, Icono, Modal, nf } from '@/kit';
-import { BarrasEstado, MapaCalor, TarjetaGrafica, descargarImagen, type PuntoBarra, type Vista } from '@/kit/graficas';
+import { BarrasEstado, BarrasSeries, MapaCalor, TarjetaGrafica, descargarImagen, type PuntoBarra, type Vista } from '@/kit/graficas';
 import { oculto } from './usePanel';
 
 /**
@@ -12,7 +12,7 @@ import { oculto } from './usePanel';
  */
 type Hijo = (vista: Vista, giro: boolean, op: { linea: boolean; tabla: boolean }) => ReactNode;
 
-function GraficaPanel({ clave, titulo, sub, icono, conLinea, extra, children }: {
+export function GraficaPanel({ clave, titulo, sub, icono, conLinea, extra, children }: {
   clave: string; titulo: string; sub: string; icono: string; conLinea?: boolean; extra?: ReactNode; children: Hijo;
 }) {
   const [linea, setLinea] = useState(false), [tabla, setTabla] = useState(false), [grande, setGrande] = useState(false);
@@ -37,7 +37,7 @@ function GraficaPanel({ clave, titulo, sub, icono, conLinea, extra, children }: 
 }
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-const etq = (k: string, agr: string) => {
+export const etq = (k: string, agr: string) => {
   const f = new Date(`${k}T12:00:00Z`);
   return agr === 'mes' ? `${MESES[f.getUTCMonth()]} ${f.getUTCFullYear()}` : agr === 'semana' ? `sem. ${f.getUTCDate()} ${MESES[f.getUTCMonth()]}` : `${DIAS[f.getUTCDay()]} ${f.getUTCDate()}`;
 };
@@ -61,7 +61,9 @@ export function GraficaPrincipal({ d, uid, privado }: { d: DatosDash; uid: numbe
     <GraficaPanel clave={`dash:${uid}:${dinero ? 'flujo' : 'citas'}`} conLinea extra={extra} icono={dinero ? 'activity' : 'chart-column'}
       titulo={dinero ? 'Flujo de efectivo' : `Citas por ${agr === 'dia' ? 'día' : agr}`}
       sub={dinero ? `${d.rango.etiqueta} · cobros de Agenda, Ventas y POS frente a gastos` : `${d.rango.etiqueta} · la barra clara detrás es el período anterior`}>
-      {(vista, giro, op) => (
+      {(vista, giro, op) => dinero && fi ? (
+        <FlujoEfectivo d={d} fi={fi} vista={vista} giro={giro} privado={privado} />
+      ) : (
         <BarrasEstado vista={vista} giro={giro} linea={op.linea} tabla={op.tabla} datos={puntos}
           meta={!dinero && agr === 'dia' ? d.metas.citas_dia ?? undefined : undefined} etiqueta={dinero ? 'Ingresos del período' : 'Citas del período'}
           etiquetaPico={agr === 'dia' ? 'Día pico' : 'Pico'}
@@ -72,6 +74,29 @@ export function GraficaPrincipal({ d, uid, privado }: { d: DatosDash; uid: numbe
   );
 }
 
+/** Flujo de efectivo (dashboard.js › renderPrincipal): ingresos y egresos por período, totales y, a pedido, el neto acumulado. */
+function FlujoEfectivo({ d, fi, vista, giro, privado }: { d: DatosDash; fi: FinanzasDash; vista: Vista; giro: boolean; privado: boolean }) {
+  const [acum, setAcum] = useState(false);
+  const suma = (xs: number[]) => xs.reduce((a, b) => a + b, 0), $ = (v: number) => oculto(privado, `RD$ ${nf(v, 0)}`);
+  let corre = 0;
+  const acumulado = fi.serie.neto.map((v) => (corre += v));
+  const ti = suma(fi.serie.ingresos), te = suma(fi.serie.gastos);
+  return (
+    <div className="ck-apilado dsh-flujo">
+      <ul className="dsh-flujo__tot">
+        <li><span>Ingresos</span><b>{$(ti)}</b></li><li><span>Egresos</span><b>{$(te)}</b></li>
+        <li className={ti - te >= 0 ? 'is-mas' : 'is-menos'}><span>Neto</span><b>{$(ti - te)}</b></li>
+        <li className="dsh-flujo__acum"><Alternar etiqueta="Neto acumulado" valor={acum ? 'si' : 'no'} onCambiar={(v) => setAcum(v === 'si')}
+          opciones={[{ valor: 'no', etiqueta: 'Por período' }, { valor: 'si', etiqueta: 'Neto acumulado' }]} /></li>
+      </ul>
+      <BarrasSeries vista={vista} giro={giro} etiqueta="Flujo de efectivo" etiquetas={d.keys.map((k) => etq(k, d.rango.agrupar))}
+        series={[{ nombre: 'Ingresos', valores: fi.serie.ingresos, color: 'var(--ck-ok)' }, { nombre: 'Egresos', valores: fi.serie.gastos, color: 'var(--ck-danger)' },
+          ...(acum ? [{ nombre: 'Neto acumulado', valores: acumulado, tipo: 'linea' as const, color: 'var(--ck-acc)' }] : [])]}
+        formato={(v) => $(v)} etiquetaPico="Período con más ingresos" />
+    </div>
+  );
+}
+
 const HORA = (h: number) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`;
 const DIAS_L = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], DIAS_N = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
@@ -79,6 +104,9 @@ export function GraficaCalor({ d, uid }: { d: DatosDash; uid: number }) {
   const ir = useNavigate();
   if (!d.agenda?.ok) return null;
   const { m, hmin, hmax } = d.agenda.d.citas.heat, horas = Array.from({ length: hmax - hmin + 1 }, (_, i) => hmin + i);
+  // Cuántos lunes, martes… tiene el período (fila 0 = lunes)
+  const veces = [0, 0, 0, 0, 0, 0, 0];
+  for (let t = new Date(`${d.rango.desde}T12:00:00Z`), fin = new Date(`${d.rango.hasta_calc}T12:00:00Z`); t <= fin; t.setUTCDate(t.getUTCDate() + 1)) veces[(t.getUTCDay() + 6) % 7]!++;
   return (
     <div className="dsh-mapawrap">
       <GraficaPanel clave={`dash:${uid}:calor`} titulo="Mapa de calor de la agenda" icono="flame" sub={`Qué días y horas se llena · ${d.rango.etiqueta} · sin canceladas`}>
@@ -86,7 +114,12 @@ export function GraficaCalor({ d, uid }: { d: DatosDash; uid: number }) {
           <MapaCalor vista={vista} giro={giro} etiqueta="Citas por día de la semana y hora" etiquetaPico="Hora pico" formato={(v) => `${nf(v)} ${v === 1 ? 'cita' : 'citas'}`}
             filas={DIAS_L} columnas={horas.map(HORA)} ejeColumnas={horas.map((h) => `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`)}
             valores={m.map((fila) => horas.map((h) => fila[h] ?? 0))}
-            detalle={() => ({ accion: { texto: 'Abrir la agenda', onClick: () => ir('/agenda') } })} />
+            detalle={(f, c) => {
+              // Como el PHP: promedio por cada lunes, martes… del período y el total de ese día de la semana
+              const n = veces[f] || 1, v = m[f]?.[horas[c]!] ?? 0, tot = (m[f] ?? []).reduce((a, x) => a + (x ?? 0), 0);
+              return { comparacion: `${nf(v / n, 1)} por ${DIAS_N[f]} en promedio (${n} ${DIAS_N[f]}${n === 1 ? '' : 's'} en el período)`,
+                nota: `Todo el ${DIAS_N[f]}: ${nf(tot)} citas`, accion: { texto: 'Abrir la agenda', onClick: () => ir('/agenda') } };
+            }} />
         )}
       </GraficaPanel>
       <Lectura m={m} rangoHoy={d.rango.id === 'hoy'} />

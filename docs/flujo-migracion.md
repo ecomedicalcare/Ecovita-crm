@@ -141,9 +141,11 @@ valen para **todo el CRM**, no solo para el marco. Cada módulo que se migre:
 - Toda gráfica de **barras** (verticales, horizontales o apiladas) y todo **mapa de calor** o cuadrícula lleva dentro
   de su tarjeta un `Alternar` **2D · 3D**. Arranca en 2D y recuerda la elección de cada usuario.
 - **No aplica** a líneas, donas, áreas polares ni tortas: un 3D deforma las proporciones.
-- **Burbuja de estado** (`BurbujaEstado`):
-  - fijada en la barra o celda **mayor** con el chip «Pico»;
-  - en las demás sale al tocar, al pasar o con el foco;
+- **Burbuja de estado** (`BurbujaEstado`) — mini ventana emergente (Carlos, 28-nov-2026, dash-8):
+  - la barra o celda **mayor** queda marcada y su burbuja lleva el chip «Pico»;
+  - sale al tocar, al pasar o con el foco; flota sobre la página junto a la barra (arriba, o abajo si no cabe), nunca
+    se mete dentro de la tarjeta ni la empuja;
+  - una sola abierta a la vez; se cierra al tocar fuera, con Esc, con la × o al sacar el mouse de la gráfica;
   - lleva la etiqueta, el valor, la comparación (× promedio o % contra el período anterior), el desglose opcional y
     «Ver detalle».
 - Teclado (flechas, Enter, Esc), tabla equivalente para lectores de pantalla, nada que dependa del mouse y sin

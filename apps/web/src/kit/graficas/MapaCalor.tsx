@@ -35,7 +35,8 @@ export function MapaCalor(p: PropsCalor) {
   const { filas, columnas, valores, vista, etiqueta, formato = (v) => String(v), pasoColumnas = 2, etiquetaPico = 'Pico' } = p;
   const todos = valores.flat(), max = Math.max(1, ...todos);
   const pf = Math.max(0, valores.findIndex((f) => f.includes(max))), pc = Math.max(0, valores[pf]?.indexOf(max) ?? 0);
-  const [act, setAct] = useState<[number, number] | null>([pf, pc]);
+  const hay = todos.some((v) => v > 0);
+  const [act, setAct] = useState<[number, number] | null>(null);
   const caja = useRef<HTMLDivElement>(null);
   const [ancho, setAncho] = useState(0);
   useEffect(() => {
@@ -43,7 +44,7 @@ export function MapaCalor(p: PropsCalor) {
     if (caja.current) ro.observe(caja.current);
     return () => ro.disconnect();
   }, [vista]);
-  useEffect(() => setAct([pf, pc]), [pf, pc]);
+  useEffect(() => setAct(null), [pf, pc, hay]);
   const con = todos.filter(Boolean), prom = con.reduce((s, x) => s + x, 0) / Math.max(1, con.length);
 
   const tecla = (e: KeyboardEvent) => {
@@ -55,7 +56,7 @@ export function MapaCalor(p: PropsCalor) {
         const [f, c] = a ?? [pf, pc];
         return [Math.min(filas.length - 1, Math.max(0, f + paso[0])), Math.min(columnas.length - 1, Math.max(0, c + paso[1]))];
       });
-    } else if (e.key === 'Escape') setAct(null);
+    } else if (e.key === 'Escape' && act !== null) { e.preventDefault(); setAct(null); }
     else if (e.key === 'Enter') setAct((a) => a ?? [pf, pc]);
   };
 
@@ -67,7 +68,7 @@ export function MapaCalor(p: PropsCalor) {
         etiqueta: `${filas[f]} · ${columnas[c]}`,
         valor: formato(v),
         comparacion: `${(v / (prom || 1)).toLocaleString('es-DO', { maximumFractionDigits: 1 })}× el promedio`,
-        pico: f === pf && c === pc && etiquetaPico,
+        pico: hay && f === pf && c === pc && etiquetaPico,
         ...p.detalle?.(f, c),
       }} />
     );
