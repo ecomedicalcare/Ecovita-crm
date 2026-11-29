@@ -156,6 +156,15 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **29-nov (2) · Lo que falta del PHP, validado con Carlos.**
+> - **Planes nuevos:** `plan-desvincular-crm.md` (des), `plan-papelera.md` (pap), `plan-acceso.md` (acc: passkeys, Google
+>   y Microsoft), `plan-centro-seguridad.md` (seg) y `plan-inteligencia.md` (int). Esperan las decisiones de cada uno (§ final).
+> - **No se migra** el Panel financiero (lo cubre el Dashboard). Eco queda para el final.
+> - **Arreglado:** el enlace de Evaluación médica (Notas › Estudios) ya no abre la página PHP: abre el archivo con su id real
+>   del CRM, y lo mismo en Adjuntos, que usaba el id de Ecognia. Se va del todo con des-2.
+> - **README de módulos al día:** Contabilidad y Gasto Express rehechos; Ver logs = Bitácora.
+> - **Orden recomendado:** des-0 a des-2 → int → pap → acc → seg, después de validar el Dashboard.
+
 > **29-nov · Plan de Email marketing (propuesta):** `docs/plan-email-marketing.md` (em-0 … em-8). Valida el prompt
 > «SaaS multi-tenant» contra Ecognia: sin `tenant_id` (una instalación por clínica), cola en PostgreSQL con BullMQ opcional
 > (SmarterASP), editor propio de bloques + GrapesJS con MJML, Amazon SES principal con Resend y Brevo configurables y baja con `GET` + `POST`.
