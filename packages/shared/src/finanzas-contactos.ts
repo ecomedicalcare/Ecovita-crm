@@ -13,7 +13,9 @@ export interface Contacto {
   persona_contacto: string; dias_credito: number; limite_credito: number; tipo_ncf: string; moneda: string; notas: string; activo: boolean;
   paciente_id: number | null; empresa_id: number | null; vinculo: string; articulos: number; ordenes: number;
 }
-export interface PaginaContactos { items: Contacto[]; total: number; page: number; pages: number; vistas: Record<VistaContactos, number>; empresasSinVincular: number }
+/** Configuración › Maestros › Contactos (cfg-maestros): lo que se propone al crear y las reglas al guardar. */
+export interface CfgContactos { ncf_con_rnc: string; ncf_sin_rnc: string; dias_credito: number; limite_credito: number; moneda: string; rnc_proveedor: boolean; padron: boolean; cedula_dudosa: boolean }
+export interface PaginaContactos { items: Contacto[]; total: number; page: number; pages: number; vistas: Record<VistaContactos, number>; empresasSinVincular: number; cfg: CfgContactos }
 
 const digitos = (v: string) => v.replace(/\D/g, '');
 

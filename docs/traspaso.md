@@ -536,7 +536,11 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
       de cajas (#13), número de orden en Mi panel (#14), logo según el tema en la TV y la regla de la burbuja en CLAUDE.md.
     - Hecho en el mismo PR: scroll del sidebar (marcas que estiraban el área) y «Maestros» como título de sección.
     - **Rondas aprobadas por Carlos (28-nov), cada una en su chat:**
-      - `cfg-maestros`: sección «Maestros» en el Centro de configuración. Contactos: NCF y condición de pago por
+      - `cfg-maestros` **hecho (29-nov)**: área «Maestros» en el Centro de configuración (Contactos nueva; Ítems e
+        Inventario se mudaron desde Servicios). Contactos: NCF por defecto con y sin RNC, crédito, límite y moneda
+        propuestos al crear, RNC obligatorio a proveedores, padrón DGII y cédulas viejas (`cto_*`, aplicados en
+        `maestros/contactosEscribir.ts` y el formulario). Ítems ya tenía su configuración (Clasificación y numeración).
+        Antes decía: sección «Maestros» en el Centro de configuración. Contactos: NCF y condición de pago por
         defecto, días de crédito, validar RNC con el padrón DGII, avisar duplicados. Ítems: ITBIS por defecto,
         numeración y unidades. Inventario ya tiene la suya: se enlaza.
       - `cfg-indicaciones`: Configuración › Documentos clínicos › Indicación médica con lógica propia (hoy solo

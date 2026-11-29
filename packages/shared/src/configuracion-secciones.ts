@@ -70,6 +70,12 @@ export const ESQUEMAS_CFG = {
     dl_pend_dias: n(3, 1, 60),
   },
   /** Metas del panel principal (Dashboard dash-6, decisión 8 de Carlos): 0 = sin meta. Se ven como línea punteada y bullet chart. */
+  /** Maestros › Contactos (cfg-maestros): lo que se propone al crear un contacto y las reglas al guardarlo. */
+  contactos: {
+    cto_ncf_con_rnc: x('B01', 3, ['B01', 'B02', 'B14', 'B15', 'E31', 'E32', 'E44', 'E45']), cto_ncf_sin_rnc: x('B02', 3, ['B02', 'E32']),
+    cto_dias_credito: n(0, 0, 365), cto_limite_credito: n(0, 0, 999_999_999), cto_moneda: x('DOP', 3, ['DOP', 'USD', 'EUR']),
+    cto_rnc_proveedor: b(false), cto_padron: b(true), cto_cedula_dudosa: b(true),
+  },
   metas: {
     dash_meta_citas_dia: n(0, 0, 2000), dash_meta_inasistencia: n(0, 0, 100), dash_meta_ingreso_mes: n(0, 0, 999_999_999),
     dash_meta_ocupacion: n(0, 0, 100), dash_meta_informe_horas: n(0, 0, 720),

@@ -48,11 +48,15 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('evaluaciones', 'evaluaciones', 'Evaluación Médica', 'heart-pulse', '#0d9488', 'Opciones de evaluaciones médicas', { migrada: true }),
     S('legales', 'legales', 'Documentos legales', 'file-signature', '#4f46e5', 'Firmantes, modo paciente, PDF y correo de los consentimientos', { migrada: true }),
   ] },
-  { clave: 'servicios', k: 'cfg_servicios', titulo: 'Servicios y operación', icono: 'stethoscope', color: '#0284c7', desc: 'PACS, Ítems, Inventario y Médicos', secciones: [
+  { clave: 'servicios', k: 'cfg_servicios', titulo: 'Servicios y operación', icono: 'stethoscope', color: '#0284c7', desc: 'PACS y Médicos', secciones: [
     S('pacs', 'pacs', 'PACS', 'monitor', '#0284c7', 'Flujo, vigencia, correo, firma y retención', { migrada: true }),
+    S('especialidades', 'especialidades', 'Médicos y especialidades', 'stethoscope', '#d97706', 'Catálogo de especialidades y ficha del médico', { migrada: true }),
+  ] },
+  // cfg-maestros (Carlos, 28-nov-2026): Maestros es su propia sección en el menú y aquí; Ítems e Inventario vienen de Servicios
+  { clave: 'maestros', k: 'cfg_maestros', titulo: 'Maestros', icono: 'library', color: '#0891b2', desc: 'Contactos, Ítems e Inventario', secciones: [
+    S('contactos', 'contactos', 'Contactos', 'contact', '#0891b2', 'Clientes y proveedores: NCF, crédito y moneda por defecto, RNC y padrón de la DGII', { migrada: true }),
     S('items', 'estudios', 'Ítems', 'package', '#0891b2', 'Clasificación, numeración y preferencias del catálogo', { enlace: { ruta: '/item?clasificacion=1', texto: 'Abrir Clasificación y numeración' } }),
     S('inventario', 'inventario', 'Inventario', 'warehouse', '#0f766e', 'Alertas de stock, vencimientos, áreas y unidades', { migrada: true }),
-    S('especialidades', 'especialidades', 'Médicos y especialidades', 'stethoscope', '#d97706', 'Catálogo de especialidades y ficha del médico', { migrada: true }),
   ] },
   { clave: 'seguridad', k: 'cfg_seguridad', titulo: 'Seguridad y accesos', icono: 'shield-half', color: '#dc2626', desc: 'Monitor, reglas de acceso, permisos por rol y bitácora', secciones: [
     S('seguridad', 'seguridad', 'Seguridad', 'shield-half', '#dc2626', 'Monitor en vivo y reglas de acceso para toda la organización', { migrada: true }),
