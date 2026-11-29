@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { Seccion } from '../pacientes/Seccion';
 import { Area } from './Area';
+import { ArchivosCrm } from './ArchivosCrm';
 import type { EstadoMigracion, ResultadoMapa } from './tipos';
 import '@/kit/estilos/modulos/migracion.css';
 
@@ -97,6 +98,7 @@ export function PaginaMigracion() {
       )}
 
       {d.conexion.ok && !pendientes && d.areas.map((a) => <Area key={a.clave} a={a} ocupado={ocupado} copiar={() => void copiar(a.clave)} />)}
+      {d.conexion.ok && !pendientes && <ArchivosCrm />}
     </div>
   );
 }
