@@ -157,8 +157,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 ## 6. Dónde quedamos (28-nov-2026)
 
 > **29-nov · Plan de Email marketing (propuesta):** `docs/plan-email-marketing.md` (em-0 … em-8). Valida el prompt
-> «SaaS multi-tenant» contra Ecognia: sin `tenant_id` (una instalación por clínica), cola en PostgreSQL en vez de BullMQ
-> (SmarterASP), editor propio de bloques con MJML, Amazon SES como proveedor recomendado y baja con `GET` + `POST`.
+> «SaaS multi-tenant» contra Ecognia: sin `tenant_id` (una instalación por clínica), cola en PostgreSQL con BullMQ opcional
+> (SmarterASP), editor propio de bloques + GrapesJS con MJML, Amazon SES principal con Resend y Brevo configurables y baja con `GET` + `POST`.
 > Carlos respondió las 13 decisiones (§8); marco legal en `docs/legal/marco-email-marketing.md` (la Ley
 > 310-14 obliga a poner «Publicidad» en el asunto). Empieza con em-0 después del Dashboard y de sl-4. No toca código.
 
