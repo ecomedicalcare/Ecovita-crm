@@ -1,4 +1,4 @@
-# Plan de Soporte y Legal (propuesta, 28-nov-2026)
+# Plan de Soporte y Legal (aprobado por Carlos el 29-nov-2026; avance en `docs/modulos/soporte-legal.md`)
 
 > **Propuesta para Carlos.** Se construye solo lo que apruebe, por rondas. Pedido (28-nov): poner en el plan de migración
 > **Soporte** (Centro de ayuda, Preguntas frecuentes, Atajos de teclado, Novedades, Contacto) y **Legal** (Política de

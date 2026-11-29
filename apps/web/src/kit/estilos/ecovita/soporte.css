@@ -1,0 +1,83 @@
+/* sl-1 y sl-3 · Centro de ayuda (/ayuda) y Centro legal (/privacidad, /legal). Prefijo sp-. Solo tokens del kit:
+   el acento sigue a Personalizar, en claro y oscuro; todo se ajusta de 240 a 1440 px sin salirse. */
+.sp-page { min-width: 0; }
+.sp-hero { display: flex; gap: 1rem; align-items: flex-start; padding: clamp(1rem, 3vw, 1.6rem); }
+.sp-hero__ico { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 14px; color: var(--ck-acc);
+  background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.sp-hero__ico svg { width: 1.5rem; height: 1.5rem; }
+.sp-hero > div { min-width: 0; flex: 1; }
+.sp-hero h1 { margin: 0 0 .25rem; font-size: clamp(1.15rem, 2.6vw, 1.5rem); color: var(--ck-text); overflow-wrap: anywhere; }
+.sp-hero p { margin: 0 0 .8rem; color: var(--ck-muted); }
+.sp-hero__q { max-width: 34rem; }
+.sp-h2 { margin: 0 0 .6rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted); }
+.sp-vacio { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; margin: 0; }
+
+.sp-mods { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.sp-mod { display: flex; gap: .75rem; align-items: flex-start; height: 100%; padding: .85rem 1rem; text-decoration: none; color: var(--ck-text);
+  transition: transform .2s var(--ck-ease), box-shadow .2s var(--ck-ease); }
+.sp-mod:hover, .sp-mod:focus-visible { transform: translateY(-2px); box-shadow: var(--ck-sh-hover); }
+.sp-mod__ico { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 10px; color: var(--ck-acc);
+  background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
+.sp-mod span:last-child { min-width: 0; }
+.sp-mod b { display: block; overflow-wrap: anywhere; }
+.sp-mod small { display: block; color: var(--ck-muted); line-height: 1.35; overflow-wrap: anywhere; }
+
+.sp-faq { padding: .3rem 0; }
+.sp-faq__it + .sp-faq__it { border-top: 1px solid var(--ck-line); }
+.sp-faq__it summary { display: flex; gap: .7rem; align-items: center; padding: .85rem 1rem; cursor: pointer; list-style: none; font-weight: 600; color: var(--ck-text); }
+.sp-faq__it summary::-webkit-details-marker { display: none; }
+.sp-faq__it summary > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sp-faq__it summary > svg { flex: none; transition: transform .2s var(--ck-ease); color: var(--ck-muted); }
+.sp-faq__it[open] summary > svg { transform: rotate(180deg); }
+.sp-faq__ico { flex: none; color: var(--ck-acc); display: inline-grid; }
+.sp-faq__a { margin: 0; padding: 0 1rem 1rem 3.1rem; color: var(--ck-muted); line-height: 1.55; overflow-wrap: anywhere; }
+
+.sp-keys { margin: 0; padding: .4rem 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); column-gap: 1.5rem; }
+.sp-key { display: flex; gap: .8rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--ck-line); min-width: 0; }
+.sp-key dt { flex: none; display: flex; gap: .25rem; flex-wrap: wrap; }
+.sp-key dd { margin: 0; color: var(--ck-text); min-width: 0; overflow-wrap: anywhere; }
+.sp-key kbd { min-width: 1.7rem; padding: .15rem .45rem; border-radius: 6px; border: 1px solid var(--ck-line); background: var(--ck-soft);
+  font: 600 .78rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; color: var(--ck-text); }
+
+.sp-nov { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.sp-nov__it { display: flex; gap: .8rem; padding: 1rem; }
+.sp-nov__ico { flex: none; color: var(--ck-acc); }
+.sp-nov__it > div { min-width: 0; }
+.sp-nov h3 { margin: 0; font-size: 1rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.sp-nov small { color: var(--ck-muted); }
+.sp-nov ul { margin: .5rem 0 0; padding-left: 1.1rem; color: var(--ck-text); line-height: 1.5; }
+
+.sp-contact { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.sp-contact__card { padding: 1rem 1.1rem; min-width: 0; }
+.sp-contact__card h3 { margin: 0 0 .6rem; display: flex; gap: .5rem; align-items: center; font-size: 1rem; overflow-wrap: anywhere; }
+.sp-contact__card p { color: var(--ck-muted); margin: 0 0 .6rem; }
+.sp-contact__list { list-style: none; margin: 0 0 .6rem; padding: 0; display: grid; gap: .45rem; }
+.sp-contact__list li { display: flex; gap: .5rem; align-items: flex-start; min-width: 0; }
+.sp-contact__list li > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.sp-contact__hint { font-size: .85rem; }
+.sp-contact__acts { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; margin-top: .6rem; }
+.sp-contact textarea { width: 100%; resize: vertical; }
+
+/* Centro legal (página pública, sin el marco del CRM) */
+.sp-legal { min-height: 100vh; background: var(--ck-bg, var(--ck-soft)); color: var(--ck-text); padding: clamp(.75rem, 3vw, 2rem) clamp(.75rem, 3vw, 2rem) 2.5rem; }
+.sp-legal__head, .sp-legal__main { max-width: 60rem; margin: 0 auto; }
+.sp-legal__head { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+.sp-legal__head > div { min-width: 0; flex: 1 1 14rem; }
+.sp-legal__head h1 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.7rem); overflow-wrap: anywhere; }
+.sp-legal__head p { margin: .3rem 0 0; color: var(--ck-muted); }
+.sp-legal__logo { max-height: 3.2rem; max-width: 9rem; object-fit: contain; }
+.sp-doc { padding: clamp(1rem, 3vw, 1.75rem); line-height: 1.6; min-width: 0; }
+.sp-doc h2 { margin: 0 0 .2rem; display: flex; gap: .5rem; align-items: center; color: var(--ck-text); font-size: clamp(1.05rem, 2.4vw, 1.3rem); }
+.sp-doc h2 svg { color: var(--ck-acc); flex: none; }
+.sp-doc h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; color: var(--ck-text); }
+.sp-doc p { margin: .5rem 0; overflow-wrap: anywhere; }
+.sp-doc__para { display: flex; gap: .4rem; align-items: center; color: var(--ck-muted); font-size: .85rem; }
+.sp-doc__lista { margin: .4rem 0; padding-left: 1.2rem; }
+.sp-doc__lista li { margin: .3rem 0; overflow-wrap: anywhere; }
+.sp-doc__tabla { margin: .6rem 0; }
+.sp-derechos { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin: .6rem 0; }
+.sp-derechos > div { display: grid; gap: .15rem; padding: .8rem; align-content: start; }
+.sp-derechos svg { color: var(--ck-acc); }
+.sp-derechos small { color: var(--ck-muted); line-height: 1.4; }
+.sp-legal__pie { text-align: center; margin: .5rem 0 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .sp-mod, .sp-faq__it summary > svg { transition: none; } }

@@ -8,7 +8,7 @@ import { join, relative } from 'node:path';
 const RAIZ = new URL('../apps/api/src/app/api/', import.meta.url).pathname;
 const PUBLICAS = new Set([
   'auth/login', 'auth/2fa', 'auth/acceso', 'auth/registro', 'auth/recuperar', 'auth/restablecer', 'auth/verificar-correo',
-  'auth/refresh', 'auth/logout', 'publico/certificado', 'publico/evaluacion', 'publico/cita', 'publico/indicacion', 'publico/medico-legal', 'publico/reporte-salud', 'publico/pacs', 'publico/factura', 'publico/logo',
+  'auth/refresh', 'auth/logout', 'publico/certificado', 'publico/evaluacion', 'publico/cita', 'publico/indicacion', 'publico/medico-legal', 'publico/reporte-salud', 'publico/pacs', 'publico/factura', 'publico/logo', 'publico/clinica',
   // des-2: el pase de imágenes (cookie httpOnly de la sesión) se verifica dentro de la ruta, con el permiso de cada carpeta
   'archivos/img',
   'cron/agenda', 'cron/padron', 'health', 'tv', 'dashboard/tv',

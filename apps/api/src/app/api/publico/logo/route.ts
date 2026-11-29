@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
  * fábrica), para las páginas públicas de validación por QR, que no tienen sesión. Cualquier otra ruta da 404: firmas,
  * sellos y fotos nunca salen por aquí (viajan incrustados en la respuesta de cada validación).
  */
-const DE_FABRICA = ['images/logoadmin.png', 'images/logo-blanco.png', 'images/logoinstitucional.png'];
+const DE_FABRICA = ['images/logoadmin.png', 'images/logo-blanco.png', 'images/logo-white.png', 'images/logoinstitucional.png'];
 
 export async function GET(req: Request) {
   try {
