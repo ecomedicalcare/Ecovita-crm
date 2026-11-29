@@ -91,6 +91,5 @@ actividad y quién la configuró.
 
 ## 5. Decisiones para Carlos
 - **N1 (respondida, 29-nov):** primero el **calendario**, **Zapier** y **Excel con todo lo facturado**.
-- **N3.** En el Excel de facturación, ¿la línea dice el estudio exacto o solo «Servicios médicos» o la categoría?
-  Recomendado: la categoría, por privacidad.
+- **N3 (respondida, 29-nov):** en el Excel de facturación la línea lleva **la categoría**, no el estudio.
 - **N2.** ¿La API pública arranca solo de lectura? Recomendado: sí.

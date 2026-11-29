@@ -72,4 +72,5 @@ Ningún proveedor da el saldo exacto de la misma forma, así que se combinan tre
   - **GPT:** US$10.
   - Con el aviso al 80 % y la pausa al 100 %. Eco tendrá su propio tope cuando llegue, para no comerse el de los informes.
 - **I3 (respondida, 29-nov):** **Claude es la principal.** Gemini de respaldo; GPT disponible por módulo.
-- **I4.** ¿Te sirven esos topes de fábrica (US$40 + 10 + 10 = US$60 al mes en total)?
+- **I4 (respondida, 29-nov):** sí a US$60 al mes, y el tope **se edita por cada IA** en su tarjeta (Configuraciones ›
+  Inteligencia), con historial en la bitácora.
