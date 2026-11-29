@@ -170,15 +170,25 @@ herramientas de Eco («crea una campaña», «¿cuántos correos enviamos?») co
 3. **Las dos colas**: PostgreSQL con el cron (de fábrica) y BullMQ con Redis cuando haya VPS. No chocan (§4).
 4. **Los dos editores**: el propio de bloques y GrapesJS (§6). Falta aprobar en em-0 que el panel de GrapesJS no sea
    idéntico al kit.
-5. **`novedades.ecomedicc.do`.** Carlos usa Outlook para el correo, pero eso no dice quién maneja el DNS. El DNS está donde
-   apuntan los «servidores de nombres» del dominio. Para saberlo: abrir `https://mxtoolbox.com/SuperTool.aspx`, escribir
-   `ecomedicc.do` y elegir «DNS Lookup» (o, en una terminal, `nslookup -type=NS ecomedicc.do`):
-   - si sale `*.cloudflare.com`, el DNS está en Cloudflare;
-   - si sale SmarterASP (`*.site4now.net` o parecido), está en el panel de SmarterASP;
-   - si sale `*.nic.do`, está en NIC.DO;
-   - si sale otro registrador, está en ese.
-   Ahí se pegan los registros que dé SES. El subdominio `novedades` tiene su propio SPF y DKIM, así que **no toca el correo
-   de Outlook**. Las respuestas y bajas se reenvían a un buzón de Outlook que Carlos elija (por ejemplo `info@ecomedicc.do`).
+5. **`novedades.ecomedicc.do`. El DNS está en SmarterASP** (panel › DNS del sitio; los servidores de nombres son
+   `ns*.site4now.net`; lo comprobó Carlos el 28-nov). Lo que hay hoy en `ecomedicc.do`:
+   - correo en **Microsoft 365 / Outlook** (MX, `autodiscover`, DKIM `selector1` y `selector2`);
+   - **Brevo** verificado (DKIM `brevo1` y `brevo2` y su código);
+   - un solo SPF (Outlook más otro `include`), que no se toca;
+   - **DMARC `p=reject`** con informes a `admin@`. Al no tener `sp=`, **el subdominio hereda `reject`**: un correo de
+     `novedades` sin DKIM alineado se rechaza. Por eso nada sale hasta que el dominio esté verificado en el proveedor;
+   - un registro `A` comodín (`*`), que no estorba: los registros que se agreguen para `novedades` mandan sobre él.
+
+   Lo que se agregará en em-3 (los valores exactos los da SES al registrar el dominio; se copian desde la tabla del Hub):
+   - 3 `CNAME` de DKIM: `<clave>._domainkey.novedades` → `<clave>.dkim.amazonses.com`;
+   - MAIL FROM propio `correo.novedades`: `MX 10 feedback-smtp.<región>.amazonses.com` y
+     `TXT "v=spf1 include:amazonses.com ~all"`. Va aparte del SPF raíz, que no gasta más consultas;
+   - `TXT _dmarc.novedades` con `p=reject` y los informes a `admin@` (lo mismo que hereda, pero explícito);
+   - para leer las respuestas como baja: `MX novedades` → la entrada de correo de SES (`inbound-smtp.<región>.amazonaws.com`);
+   - con Resend o Brevo, sus propios registros en el mismo subdominio (no chocan con los de SES).
+
+   El `Reply-To` apunta a `respuestas@novedades.ecomedicc.do`. El sistema lo lee (baja automática) y lo reenvía al buzón de
+   Outlook que Carlos elija. BIMI (el logo en la bandeja) queda para después: pide un certificado de marca de pago.
 6. **Pacientes de hoy:** no se les envía. Se les pide el permiso en la próxima visita y pueden **suscribirse solos** (QR,
    sitio web, portal, kiosco, invitación en el pie de los avisos) con doble confirmación, y darse de baja cuando quieran
    (em-2). *(«por médico de algo» se entendió como «por medio de algo».)*
