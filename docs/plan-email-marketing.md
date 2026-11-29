@@ -1,6 +1,7 @@
 # Plan de Email marketing (Communication Hub, parte A)
 
-> **Estado: propuesta (29-nov-2026).** No se construye nada hasta que Carlos responda las decisiones de la §8. Es la parte
+> **Estado: decisiones respondidas por Carlos (29-nov-2026, §8).** Se empieza con `em-0` después del Dashboard y de sl-4
+> (consentimiento). Marco legal investigado en [`legal/marco-email-marketing.md`](legal/marco-email-marketing.md). Es la parte
 > «A. Email marketing» de [`plan-communication-hub.md`](plan-communication-hub.md) y es un **módulo nuevo** (el CRM PHP no
 > tiene campañas), así que sigue [`plan-modulos-nuevos.md`](plan-modulos-nuevos.md), el kit y `docs/seguridad.md`.
 > Etapas `em-0` … `em-8`. Investigación de leyes y precios del 29-nov-2026: se vuelven a comprobar en `em-0`.
@@ -37,14 +38,14 @@ eventos del proveedor, página pública de baja y la API de un proveedor masivo.
 | **Multi-tenant con `tenant_id UUID` y RLS** | **Se cambia** | Ecognia es **una instalación por clínica**: no hay tabla `tenants`, los ids son `bigint` con `legacy_id` y nada en la base tiene `tenant_id`. Ponerlo solo en estas tablas no aísla nada y rompe la convención de `docs/postgres/plan.md`. Si Ecognia se vuelve SaaS para otras clínicas, es una decisión de **toda la base** (con su propio plan), no de un módulo (decisión 1) |
 | `SET LOCAL` dentro de `BEGIN … COMMIT` | Se acepta, sin RLS | `pg.ts` ya trabaja así. Sin tenants no hay contexto que fijar |
 | Tablas en inglés (`email_campaigns`…) | Se cambia | Esquema `comunicacion` (lo fija el plan del Hub), nombres en español, `timestamptz`, `deleted_at`, `bigint` |
-| **BullMQ + Redis** | **Se cambia por ahora** | SmarterASP (IIS + iisnode) no corre Redis ni un worker siempre encendido: iisnode recicla el proceso. Se usa una **cola en PostgreSQL** (`SKIP LOCKED`) que despacha `/api/cron/correo`, detrás de una interfaz `ColaEnvios`. El día que haya VPS (lo pide el Hub para Eco y las automatizaciones), se cambia a BullMQ sin tocar el resto (decisión 3) |
+| **BullMQ + Redis** | **Se aceptan los dos modos** (Carlos) | SmarterASP (IIS + iisnode) no corre Redis ni un worker siempre encendido. La tabla `envios` en PostgreSQL es siempre la cola oficial; el modo «cron» la despacha con `/api/cron/correo` y el modo «BullMQ» con un worker en un VPS. Se elige uno en Configuraciones (§4) |
 | `IEmailProvider` con Resend o SES | Se acepta | `ProveedorMasivo`: `registrarDominio`, `verificarDominio`, `enviarLote`, `verificarWebhook`, `traducirEvento`. Adaptador principal según la decisión 2 |
 | Handlebars o LiquidJS | Se cambia | Sintaxis `{variable}` del CRM, con los valores escapados. Si un día hacen falta condiciones, se usa LiquidJS, que no ejecuta código |
 | Baja con JWT por `GET` en 1 clic | **Se corrige** | Los antivirus del correo abren los enlaces y darían de baja a la gente sin que lo pidan. `GET` muestra la página con el botón «Darme de baja»; `POST` la registra. La baja en 1 clic del buzón va con las cabeceras `List-Unsubscribe` y `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058). El token es una firma HMAC con `jose`, sin el correo a la vista y sin vencimiento corto |
 | Inserción en lotes de 500–1000 | Se acepta | `INSERT … SELECT` por lotes, nunca fila por fila (punto D4 de la auditoría final) |
 | Webhook con firma | Se acepta | Además, **idempotente**: tabla de eventos con `UNIQUE (proveedor, evento_id)`. Un rebote duro o una queja van a supresión |
 | React + **Tailwind** | Se cambia | El CRM no usa Tailwind: kit, `PestanasGoo`, `.ck-lista`, `Modal`, claro y oscuro, Personalizar, 240–1440 px |
-| `react-email-editor` (Unlayer) | **No se recomienda** | Carga su editor desde los servidores de Unlayer (choca con la CSP), no sigue el kit ni el modo oscuro, y quitar su marca es de pago. Ver §6 |
+| `react-email-editor` (Unlayer) | **No se usa** | Carga su editor desde los servidores de Unlayer (choca con la CSP), no sigue el kit ni el modo oscuro, y quitar su marca es de pago. Se usan el editor propio y GrapesJS (§6) |
 | `segment_rules` libres | Se limita | Solo campos permitidos (§5). **Nada clínico** en campañas comerciales (plan del Hub, §4.F) |
 | Métricas de aperturas | Se acepta con aviso | Apple Mail precarga las imágenes y los antivirus hacen clic: la apertura se muestra como **estimada** |
 
@@ -56,39 +57,44 @@ eventos del proveedor, página pública de baja y la API de un proveedor masivo.
     `UNIQUE` por correo. Se consulta antes de cada lote.
   - `comunicacion.dominios_envio`: dominio, id en el proveedor, estado (`pendiente`, `verificado`, `fallido`), registros
     DNS (`jsonb`) y fecha de la última revisión.
-  - `comunicacion.plantillas_email`: nombre, asunto, preencabezado, bloques (`jsonb`), HTML y texto generados.
+  - `comunicacion.plantillas_email`: nombre, asunto, preencabezado, `formato` (`bloques` o `grapesjs`), diseño (`jsonb`),
+    MJML, HTML y texto generados.
+  - `comunicacion.suscripciones_pendientes`: autosuscripción con doble confirmación (correo, token, vence en 48 h, origen:
+    QR, sitio web, portal, kiosco o pie de los avisos).
   - `comunicacion.campanas`: remitente, dominio, plantilla, audiencia (reglas `jsonb` y foto del conteo), estado
     (`borrador`, `programada`, `enviando`, `pausada`, `completada`, `cancelada`), fecha programada, totales y quién la aprobó.
   - `comunicacion.envios`: un renglón por destinatario y campaña (`UNIQUE (campana_id, correo)`), estado, intentos, próximo
     intento, id del proveedor (`UNIQUE`) y fechas de entrega, apertura y clic. Es la cola.
   - `comunicacion.eventos_proveedor`: evento crudo para la idempotencia y la auditoría.
 - **API** `api/modulos/comunicacion/campanas/` (servicios) y rutas `app/api/campanas/[accion]` con `conAuth('puede_…')`.
-  Públicas solo dos: `/api/correo/baja` (página y `POST`, con límite de intentos) y `/api/webhooks/correo` (firma).
-- **Despacho:** al confirmar, la campaña congela su lista en `envios`. Cada minuto, `/api/cron/correo` toma un lote con
-  `SKIP LOCKED` según el ritmo del proveedor, el calentamiento y el horario permitido. Envía con la API por lotes del
-  proveedor, guarda el id y reintenta con espera creciente (1, 5, 30 min, 2 h y después falla). Se puede pausar, reanudar y
-  cancelar. Si el cron falla, nada se pierde: el lote vuelve a la cola.
+  Públicas solo cuatro: `/api/correo/baja` (página y `POST`), `/api/correo/suscribir` (formulario y confirmación), ambas con
+  límite de intentos y captcha, `/api/webhooks/correo` (firma) y la entrada de respuestas (cada respuesta es una baja, §5).
+- **Despacho:** al confirmar, la campaña congela su lista en `envios`. Un lote se toma con `SKIP LOCKED` según el ritmo del
+  proveedor, el calentamiento y el horario permitido. Se envía con la API por lotes del proveedor, se guarda el id y se
+  reintenta con espera creciente (1, 5, 30 min, 2 h y después falla). Se puede pausar, reanudar y cancelar. Si algo falla,
+  nada se pierde: el lote vuelve a la cola.
+- **Dos modos de cola, sin conflicto** (`ColaEnvios`, ajuste `correo_cola_modo`):
+  - **cron** (de fábrica, sirve en SmarterASP): `/api/cron/correo` cada minuto despacha un lote de máximo 25 s.
+  - **BullMQ** (cuando haya VPS con Redis): la API solo avisa «hay lote» y un worker Node con BullMQ despacha. BullMQ aporta
+    el ritmo fino, la concurrencia y el panel de trabajos.
+  - No chocan porque **los dos leen la misma tabla con `SKIP LOCKED`**: aunque un día corrieran a la vez, un renglón nunca
+    sale dos veces. Si Redis se cae, el cron sigue solo (el modo BullMQ deja el cron como respaldo). El costo: mantener y
+    probar dos caminos (en el CI con un Redis de prueba).
 - **Web** `apps/web/src/modulos/campanas/`, con `PestanasGoo`: Campañas · Plantillas · Audiencias · Bajas. Los dominios van
-  en Configuraciones › Communication Hub. Asistente de 4 pasos (remitente → audiencia → plantilla → revisar y programar,
+  en Configuraciones › Communication Hub, con el proveedor activo y el modo de la cola. Asistente de 4 pasos (remitente → audiencia → plantilla → revisar y programar,
   con envío de prueba). Métricas con `BarrasEstado` 2D · 3D y la tabla por contacto en `.ck-lista` con paginación.
 
 ## 5. Riesgos
-### Legales (los revisa `asesor-legal` y después un abogado; nada de esto es asesoría legal)
-1. **Consentimiento expreso y aparte** (Ley 172-13; sl-4): la casilla de «recibir promociones» no puede venir marcada ni
-   ir junto con el consentimiento clínico. Sin evidencia guardada no se envía.
-2. **Ser paciente de una clínica ya es un dato de salud.** Por eso no se segmenta por estudios, diagnósticos, médico tratante
-   ni «se hizo un Doppler». Campos permitidos: edad o rango, sexo, ciudad, fuente (paciente, cliente, empresa), fecha de
-   alta y consentimiento.
-3. **Pacientes de hoy sin consentimiento:** no entran. Pedirles permiso por correo ya es un correo comercial (decisión 6).
-4. **Oposición y baja:** inmediata, gratis, en 1 clic, sin pedir que inicie sesión, y vale para siempre. Se respeta en menos
-   de 48 h (exigencia de Gmail y Yahoo); aquí es al instante.
-5. **Transferencia internacional:** SES y Resend procesan en EE. UU. Va en el aviso de privacidad (sl-2). Al proveedor solo
-   le llegan el correo, el nombre y el contenido, nunca datos clínicos.
-6. **Identificación:** remitente con la razón social, la dirección y la forma de darse de baja en el pie, que no se puede
-   quitar. Una fuente (DLA Piper) dice que el asunto debe llevar «Publicidad»; **no está confirmado en el texto oficial**:
-   lo verifica el abogado (decisión 13).
-7. **Menores:** se excluyen siempre (`fecha_nacimiento` menor de 18 años o sin fecha).
-8. **Reforma de la Ley 172-13** anunciada en noviembre de 2026: el consentimiento guarda la versión del aviso.
+### Legales (detalle, artículos y fuentes en [`legal/marco-email-marketing.md`](legal/marco-email-marketing.md); lo revisa un abogado)
+1. **Ley 310-14 (antispam)**: «publicidad» en el asunto (art. 5), razón social, domicilio y correo en el pie, y una baja que
+   funcione. Enviar sin eso es **delito**: prisión de 6 meses a 5 años y multa de hasta 200 salarios mínimos (art. 10).
+   **Responder el correo cuenta como baja** (art. 7). La baja tiene que cortar antes de 5 días (art. 6); aquí es al instante.
+2. **Ley 172-13**: consentimiento libre, expreso y aparte (arts. 5.4 y 6.7); para pacientes, «expreso y por escrito» porque
+   es un dato de salud (art. 76). La baja de publicidad vale «en cualquier momento» (art. 71). Hay que avisar la transferencia
+   al proveedor de EE. UU. (art. 80).
+3. **Nada clínico** para segmentar ni en el contenido personalizado. Menores nunca (art. 79).
+4. **Ley 42-01**: los servicios médicos no piden permiso de Salud Pública; promocionar **medicamentos o productos** sí (art. 109).
+5. Reforma de la Ley 172-13 en curso: el consentimiento guarda la versión del texto.
 ### Entregabilidad
 1. **Subdominio aparte para marketing** (por ejemplo `novedades.ecomedicc.do`): si una campaña cae en spam, no arrastra los
    recordatorios de citas.
@@ -119,54 +125,69 @@ eventos del proveedor, página pública de baja y la API de un proveedor masivo.
 | **Resend** (alternativa) | Plan de correos por volumen, o plan de marketing por contactos (gratis hasta 1 000; US$40 con 5 000; US$80 con 10 000) | API muy simple, dominios por API, webhooks con firma, buen panel | Por contactos sale más caro. Sus «Broadcasts» piden subir los contactos a Resend: aquí se usaría su API de envío por lotes y los contactos se quedan en Ecognia |
 | **Brevo** (ya configurado como SMTP) | Gratis 300 al día; planes desde unos US$9 al mes | Ya está en el hub, con su cuota | Los planes baratos ponen su logo; su API de marketing también quiere los contactos en Brevo. Mejor como respaldo de los avisos que como motor de campañas |
 
-Recomiendo **SES como motor de campañas, en su propio subdominio**. Los avisos siguen como están (SMTP y Brevo con el cambio
-automático de hub-3). Si Carlos prefiere no abrir una cuenta de AWS, Resend con la misma interfaz.
+**Decidido (Carlos):** **SES es el principal**, y Resend y Brevo (por su API) quedan **configurables** con la misma interfaz
+`ProveedorMasivo`. Se elige el activo en Configuraciones › Communication Hub, con sus claves secretas y su «Probar». Cada uno
+con su propio dominio verificado y sus webhooks. Una campaña sale entera por un solo proveedor: si se cambia a mitad, lo que
+falta sigue por el nuevo. Los avisos de citas siguen como están (SMTP y Brevo con el cambio automático de hub-3).
 
 **Librerías:**
 - `@aws-sdk/client-sesv2` (o `resend`) para el envío por lotes y los dominios.
 - `mjml` para convertir los bloques en un HTML que se vea bien también en Outlook.
 - `html-to-text` para la versión de texto.
 - Se reutilizan `jose` (token de baja), `zod` (validación) y `sanitize-html` (limpieza).
-- **Editor:** uno propio de bloques con piezas del kit: encabezado con logo, texto con Quill (ya está), imagen, botón,
-  separador, 2 columnas y el pie legal fijo. Guarda JSON y el servidor genera el HTML con MJML. Así sigue el kit, el modo
-  oscuro y la CSP, y no depende de terceros.
-  - Alternativas, si Carlos quiere arrastrar y soltar libre: GrapesJS con `grapesjs-mjml` (BSD, se instala local, pero pesa
-    y trae su propia interfaz) o Unlayer (de pago para quitar su marca, y carga desde su servidor).
-- **Cola:** ninguna librería por ahora (PostgreSQL). Con VPS: `bullmq` + `ioredis`.
+- **Editor (decidido: los dos).** Se puede, y comparten todo lo de atrás: los dos terminan en MJML, el servidor genera el
+  HTML y lo limpia, y usan las mismas variables, el asunto «Publicidad:» y el pie legal fijo.
+  - **Propio de bloques** (de fábrica): piezas del kit (encabezado con logo, texto con Quill, imagen, botón, separador,
+    2 columnas y el pie). Rápido, en claro y oscuro, y sirve en el celular.
+  - **GrapesJS** (`grapesjs` + `grapesjs-mjml`, BSD, instalado en el proyecto, sin CDN): «Diseño libre» para arrastrar y
+    soltar. Se carga solo al abrirlo (no pesa en el resto del CRM). Su panel se pinta con los colores del kit y el modo
+    oscuro, pero **no será igual al kit** (excepción que Carlos aprueba en em-0). Es para escritorio; en celular se abre en
+    vista previa.
+  - Una plantilla de bloques se puede pasar a GrapesJS; **al revés no** (se duplica como diseño libre).
+  - Ojo con la CSP: el lienzo de GrapesJS usa un iframe con estilos en línea; se prueba en em-4 sin abrir la CSP del resto.
+- **Cola:** PostgreSQL (`SKIP LOCKED`) en los dos modos; para el modo BullMQ, `bullmq` + `ioredis` en el worker.
 - **Gráficas:** `kit/graficas/`. **Sin** Tailwind ni `react-email-editor`.
 
 ## 7. Etapas
 | Etapa | Contenido | Hecho cuando |
 |---|---|---|
-| **em-0** | Carlos responde la §8. `asesor-legal` revisa los artículos de la Ley 172-13 sobre consentimiento, oposición, publicidad y transferencias. Ficha de paridad `docs/modulos/campanas.md`. Bocetos en `/kit` (lista, asistente, editor, métricas, página de baja). Carlos abre la cuenta del proveedor | Carlos aprueba los bocetos y la ficha |
+| **em-0** | El abogado responde L1–L6 (`legal/marco-email-marketing.md` §3). Ficha `docs/modulos/campanas.md`. Bocetos en `/kit`: lista, asistente, los dos editores, métricas, páginas de baja y de suscripción. Carlos aprueba la excepción de GrapesJS, abre la cuenta de AWS y averigua quién maneja el DNS (§8.5) | Carlos aprueba los bocetos y la ficha |
 | **em-1** | Migración del esquema (§4) con índices y `deleted_at`. Permisos nuevos con su herencia: `puede_ver_campanas`, `puede_crear_campanas`, `puede_enviar_campanas`, `puede_gestionar_bajas`, `puede_exportar_campanas`; los dominios con `puede_cfg_notificaciones`. Menú y `registro.ts` | `npm run verificar` y `revisar-rutas` en verde |
-| **em-2** | Consentimiento y bajas: casilla aparte en Pacientes, Contactos y Empresas, con evidencia e historial; página pública de baja (`GET` muestra, `POST` registra) y preferencias; supresión manual y por CSV, con bitácora | Una baja impide cualquier envío comercial a ese correo |
-| **em-3** | `ProveedorMasivo` y su adaptador. Dominios de envío en el Hub: alta, tabla de registros DNS para copiar, «Verificar» y estado. Webhook con firma e idempotencia | Dominio verificado de verdad y un evento real recibido; nada simulado |
-| **em-4** | Plantillas: editor de bloques, variables `{nombre}`, `{centro}`…, vista previa en celular y escritorio, claro y oscuro, envío de prueba, duplicar y papelera | El correo de prueba llega igual a la vista previa en Gmail y Outlook |
-| **em-5** | Audiencias: constructor con los campos permitidos, conteo en vivo, exclusiones automáticas (sin consentimiento, suprimidos, menores, sin correo, duplicados) y exportación con bitácora | El conteo cuadra con la lista congelada |
-| **em-6** | Campañas y despacho: asistente, programar, confirmar escribiendo el total, cola en PostgreSQL, `/api/cron/correo`, calentamiento, horario permitido, reintentos, pausar, reanudar, cancelar y pausa sola por umbrales | Campaña real a 3 correos de prueba, con reintento y cancelación probados |
+| **em-2** | Consentimiento, suscripción y bajas. Casilla aparte en Pacientes, Contactos (clientes) y Empresas, con evidencia e historial. **Autosuscripción con doble confirmación**: formulario público, QR para recepción, enlace para el sitio web, el portal y el kiosco, y la invitación en el pie de los avisos. Página de baja (`GET` muestra, `POST` registra) y preferencias. Supresión manual y por CSV, con bitácora | Una baja impide cualquier envío comercial; una suscripción sin confirmar no cuenta |
+| **em-3** | `ProveedorMasivo` con los adaptadores **SES** (principal), **Resend** y **Brevo**, elegibles en el Hub. Dominios de envío: alta, tabla de registros DNS para copiar, «Verificar» y estado. Webhooks con firma e idempotencia. **Entrada de respuestas**: cada respuesta da de baja y se reenvía al buzón de Outlook | Dominio verificado de verdad y un evento real recibido con cada proveedor configurado; nada simulado |
+| **em-4** | Plantillas: editor de bloques y GrapesJS, variables `{nombre}`, `{centro}`…, prefijo «Publicidad:» y pie legal fijos, aviso si menciona medicamentos, vista previa en celular y escritorio, claro y oscuro, envío de prueba, duplicar y papelera | El correo de prueba llega igual a la vista previa en Gmail y Outlook, con los dos editores |
+| **em-5** | Audiencias: pacientes, clientes de Contactos y contactos de Empresas (sin médicos referidores). Constructor con los campos permitidos, conteo en vivo, exclusiones automáticas (sin consentimiento, suprimidos, menores, sin correo, duplicados, tope de 4 al mes) y exportación con bitácora | El conteo cuadra con la lista congelada |
+| **em-6** | Campañas y despacho: asistente, programar, confirmar escribiendo el total, cola en PostgreSQL con los **dos modos** (cron y BullMQ), calentamiento, horario de 8:00 a 19:00 de lunes a sábado, reintentos, pausar, reanudar, cancelar y pausa sola por umbrales | Campaña real a 3 correos de prueba en modo cron; el modo BullMQ probado con un Redis de prueba; reintento y cancelación probados |
 | **em-7** | Métricas: tarjetas (enviados, entregados %, aperturas estimadas %, clics %, rebotes, quejas, bajas), `BarrasEstado` 2D · 3D por día y tabla por contacto. Canal «Campañas» en el panel de envíos y en el Dashboard | Las cifras cuadran con los eventos del proveedor |
-| **em-8** | Cierre: auditores de seguridad, roles, UI, responsive, textos y rendimiento; Impeccable (`critique`, `audit`, `polish`); Playwright; `auditar-kit` sin ✗; ficha completa; pendientes de producción (DNS, cuenta, `CRON_SECRET`, sandbox) | Sin cabos sueltos (CLAUDE.md, regla del módulo completo) |
+| **em-8** | Cierre: auditores de seguridad, roles, UI, responsive, textos y rendimiento; Impeccable (`critique`, `audit`, `polish`); Playwright; `auditar-kit` sin ✗; ficha completa; pendientes de producción (DNS, cuenta de AWS y salida del sandbox, `CRON_SECRET`, y el VPS si se usa BullMQ) | Sin cabos sueltos (CLAUDE.md, regla del módulo completo) |
 
 Después (fuera de este plan): automatizaciones recurrentes (cumpleaños, seguimientos) con el motor del Hub, y las
 herramientas de Eco («crea una campaña», «¿cuántos correos enviamos?») con confirmación antes de cualquier envío masivo.
 
-## 8. Decisiones para Carlos (todas juntas)
-1. **¿Una instalación por clínica o SaaS para varias?** Recomiendo **una por clínica**, como hoy, sin `tenant_id`. Si quieres
-   vender Ecognia a otras clínicas, se hace un plan aparte para toda la base.
-2. **Proveedor:** **Amazon SES** (recomendado) · Resend · Brevo.
-3. **Cola:** **PostgreSQL con el cron cada minuto** (recomendado, funciona en SmarterASP) · BullMQ + Redis (pide un VPS).
-4. **Editor:** **propio de bloques con el kit y MJML** (recomendado) · GrapesJS · Unlayer.
-5. **Subdominio de envío** (por ejemplo `novedades.ecomedicc.do`) y quién toca el DNS de `ecomedicc.do`.
-6. **Pacientes de hoy sin consentimiento:** **no se les envía** (recomendado); se les pide en la próxima visita, en el
-   kiosco o en el portal. La otra opción, un único correo pidiendo permiso, solo con el visto bueno del abogado.
-7. **Fuentes de la audiencia:** pacientes, clientes de Contactos, contactos de Empresas, médicos referidores. ¿Cuáles?
-8. **Segmentación:** ¿bastan los campos administrativos de la §5? Recomiendo **nada clínico**, ni la última visita.
-9. **¿Quién envía?** Recomiendo un permiso propio, «Enviar campañas», y confirmar escribiendo el total. ¿Quieres además
-   que un segundo usuario la apruebe?
-10. **Seguimiento:** clics **sí**, aperturas **sí pero como «estimadas»** (recomendado) · apagado por privacidad.
-11. **Límites:** de 8:00 a 19:00 (hora de Santo Domingo), de lunes a sábado, y **máximo 4 correos de marketing por persona
-    al mes**. ¿Te sirven?
-12. **Orden:** recomiendo terminar el Dashboard y hacer antes sl-4 (consentimiento). El resto del Hub sigue al final.
-    ¿Adelantamos em-0 después del Dashboard?
-13. **Asunto con «Publicidad»:** ¿se lo confirmamos al abogado y, mientras tanto, lo ponemos?
+## 8. Decisiones de Carlos (29-nov-2026)
+1. **Una instalación por clínica**, sin `tenant_id`.
+2. **Amazon SES como principal**, con Resend y Brevo configurables (§6).
+3. **Las dos colas**: PostgreSQL con el cron (de fábrica) y BullMQ con Redis cuando haya VPS. No chocan (§4).
+4. **Los dos editores**: el propio de bloques y GrapesJS (§6). Falta aprobar en em-0 que el panel de GrapesJS no sea
+   idéntico al kit.
+5. **`novedades.ecomedicc.do`.** Carlos usa Outlook para el correo, pero eso no dice quién maneja el DNS. El DNS está donde
+   apuntan los «servidores de nombres» del dominio. Para saberlo: abrir `https://mxtoolbox.com/SuperTool.aspx`, escribir
+   `ecomedicc.do` y elegir «DNS Lookup» (o, en una terminal, `nslookup -type=NS ecomedicc.do`):
+   - si sale `*.cloudflare.com`, el DNS está en Cloudflare;
+   - si sale SmarterASP (`*.site4now.net` o parecido), está en el panel de SmarterASP;
+   - si sale `*.nic.do`, está en NIC.DO;
+   - si sale otro registrador, está en ese.
+   Ahí se pegan los registros que dé SES. El subdominio `novedades` tiene su propio SPF y DKIM, así que **no toca el correo
+   de Outlook**. Las respuestas y bajas se reenvían a un buzón de Outlook que Carlos elija (por ejemplo `info@ecomedicc.do`).
+6. **Pacientes de hoy:** no se les envía. Se les pide el permiso en la próxima visita y pueden **suscribirse solos** (QR,
+   sitio web, portal, kiosco, invitación en el pie de los avisos) con doble confirmación, y darse de baja cuando quieran
+   (em-2). *(«por médico de algo» se entendió como «por medio de algo».)*
+7. **Audiencia:** pacientes, clientes de Contactos y contactos de Empresas. **No** los médicos referidores.
+8. **Segmentación:** solo campos administrativos, nada clínico.
+9. **Envío:** el permiso propio «Enviar campañas», sin segundo aprobador.
+10. **Medición:** clics y aperturas, con las aperturas marcadas como «estimadas».
+11. **Límites:** de 8:00 a 19:00, de lunes a sábado, y máximo 4 correos de marketing por persona al mes.
+12. **Orden:** em-0 después del Dashboard y de sl-4.
+13. **«Publicidad» en el asunto:** investigado a fondo (`legal/marco-email-marketing.md`). Lo exige la **Ley 310-14, art.
+    5**, y saltárselo es delito (art. 10), así que va **siempre y sin opción de quitarlo**. Las preguntas que quedan para el
+    abogado son L1–L6 de ese archivo.
