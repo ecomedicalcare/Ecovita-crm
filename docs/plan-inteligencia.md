@@ -64,6 +64,12 @@ Ningún proveedor da el saldo exacto de la misma forma, así que se combinan tre
 
 ## 4. Decisiones para Carlos
 - **I1 (respondida, 29-nov):** se agrega una tercera IA. Recomendada: **GPT de OpenAI**.
-- **I2.** ¿Tope mensual de gasto en IA? ¿De cuánto, y por IA o en total?
-- **I3.** ¿Qué IA es la principal y cuál la de respaldo? Recomendado: Claude principal y Gemini de respaldo, y GPT para lo que
-  mejor haga en las pruebas.
+- **I2 (respondida, 29-nov):** **tope mensual por cada IA**, prudente, porque se usará para informes médicos y luego para
+  Eco. Topes de fábrica (editables, y se revisan con los precios del día en int-1):
+  - **Claude:** US$40 al mes. Un informe de PACS con sugerencia usa unos pocos miles de tokens, así que alcanza para
+    cientos de informes.
+  - **Gemini:** US$10, casi todo Gasto Express (tiene nivel gratis).
+  - **GPT:** US$10.
+  - Con el aviso al 80 % y la pausa al 100 %. Eco tendrá su propio tope cuando llegue, para no comerse el de los informes.
+- **I3 (respondida, 29-nov):** **Claude es la principal.** Gemini de respaldo; GPT disponible por módulo.
+- **I4.** ¿Te sirven esos topes de fábrica (US$40 + 10 + 10 = US$60 al mes en total)?
