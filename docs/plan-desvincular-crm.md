@@ -19,7 +19,7 @@
 - Ya existe la carpeta privada `ARCHIVOS_DIR` (`apps/api/src/lib/archivos.ts`, fuera de la web pública) para lo que se sube
   en Ecognia. Se ordena con un nombre propio y subcarpetas, **separada de `uploads/` del CRM**:
   ```
-  ecognia-archivos/            (ARCHIVOS_DIR, en la carpeta madre de Ecovita, fuera de la web)
+  Ecognia/                     (ARCHIVOS_DIR, en la carpeta madre de Ecovita, fuera de la web)
     clinica/   logos, firma y sello de la clínica
     usuarios/  fotos de perfil
     medicos/   foto, firma y sello
@@ -51,6 +51,7 @@
 | **des-4** | Prueba de corte: Ecognia con el dominio del CRM bloqueado (Playwright con la red cortada a `ecomedicc.do`), recorriendo todas las rutas con `auditor-humo` | Cero peticiones al CRM viejo |
 
 ## 5. Decisiones para Carlos
-- **D1.** ¿El nombre de la carpeta es `ecognia-archivos` (fuera de la web, en la carpeta madre de Ecovita en SmarterASP)?
+- **D1 (respondida, 29-nov):** la carpeta se llama **`Ecognia`** (fuera de la web, en la carpeta madre de Ecovita).
 - **D2.** ¿Copia por descarga directa desde el servidor (recomendado) o por un zip de `uploads/` subido por FTP?
-- **D3.** ¿Va **antes que la Papelera**? Recomendado: sí, des-0 a des-2 primero, porque desbloquea el corte.
+- **D3 (respondida, 29-nov):** va primero, en el orden des → int → pap → acc → seg. **des-0 hecho**: ficha
+  `docs/modulos/desvincular.md`.

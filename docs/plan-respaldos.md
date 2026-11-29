@@ -13,8 +13,8 @@
 | Capa | Qué | Quién la hace |
 |---|---|---|
 | **A · SmarterASP** | El respaldo del panel del hosting, si lo ofrece para PostgreSQL | Carlos lo revisa en el panel (§4) |
-| **B · Respaldo de Ecognia** | Un cron diario que exporta **todas las tablas** en un archivo comprimido y cifrado, y lo guarda en la carpeta privada (`ecognia-archivos/respaldos/`). Hace esto: 7 diarios, 4 semanales y 12 mensuales. Funciona sin instalar nada en el servidor | Ecognia, solo |
-| **C · Copia fuera del servidor** | La copia de la capa B (y los archivos de `ecognia-archivos/`) se sube cifrada a un almacenamiento externo: Google Drive o OneDrive de la clínica, o Backblaze B2 | Ecognia, solo (`plan-integraciones.md`, grupo Respaldos) |
+| **B · Respaldo de Ecognia** | Un cron diario que exporta **todas las tablas** en un archivo comprimido y cifrado, y lo guarda en la carpeta privada (`Ecognia/respaldos/`). Hace esto: 7 diarios, 4 semanales y 12 mensuales. Funciona sin instalar nada en el servidor | Ecognia, solo |
+| **C · Copia fuera del servidor** | La copia de la capa B (y los archivos de `Ecognia/`) se sube cifrada a un almacenamiento externo: Google Drive o OneDrive de la clínica, o Backblaze B2 | Ecognia, solo (`plan-integraciones.md`, grupo Respaldos) |
 
 ## 3. Restaurar
 - Pantalla en el Centro de seguridad: lista de respaldos (fecha, tamaño, dónde está, si se probó), «Descargar» (solo
