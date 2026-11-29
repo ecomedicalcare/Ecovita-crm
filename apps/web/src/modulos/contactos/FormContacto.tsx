@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { documentoFiscal, type Contacto } from '@ecovita/shared';
+import { documentoFiscal, type CfgContactos, type Contacto } from '@ecovita/shared';
 import { Alternar, Boton, Icono, Modal, toast } from '@/kit';
 import * as api from './api';
 import { DatoPadron } from './DatoPadron';
@@ -15,9 +15,13 @@ const VACIO: F = { tipo: 'cliente', persona: 'juridica', nombre: '', nombre_come
 const NCF: [string, string][] = [['', 'Según el cliente (Configuraciones)'], ['B01', 'B01 · Crédito fiscal (E31)'], ['B02', 'B02 · Consumo (E32)'], ['B14', 'B14 · Regímenes especiales (E44)'],
   ['B15', 'B15 · Gubernamental (E45)'], ['B16', 'B16 · Exportaciones (E46)']];
 
-export function FormContacto({ inicial, editable, onCerrar, onGuardado }: { inicial: Partial<Contacto> | null; editable: boolean; onCerrar: () => void; onGuardado: () => void }) {
+export function FormContacto({ inicial, cfg, editable, onCerrar, onGuardado }: { inicial: Partial<Contacto> | null; cfg?: CfgContactos; editable: boolean; onCerrar: () => void; onGuardado: () => void }) {
   const [f, setF] = useState<F>(VACIO), [ocupado, setOcupado] = useState(false), [dudosa, setDudosa] = useState(false);
-  useEffect(() => { if (inicial) { setF({ ...VACIO, ...inicial }); setDudosa(false); } }, [inicial]);
+  // Un contacto nuevo arranca con lo de Configuración › Maestros › Contactos (crédito, límite y moneda)
+  const base = cfg ? { ...VACIO, dias_credito: cfg.dias_credito, limite_credito: cfg.limite_credito, moneda: cfg.moneda } : VACIO;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (inicial) { setF({ ...(inicial.id ? VACIO : base), ...inicial }); setDudosa(false); } }, [inicial]);
+  const opNcf = NCF.map(([k, t]): [string, string] => (k || !cfg ? [k, t] : [k, `Automático: ${cfg.ncf_con_rnc} con RNC, ${cfg.ncf_sin_rnc} sin RNC`]));
   if (!inicial) return null;
   const poner = <K extends keyof F>(k: K, v: F[K]) => setF((x) => ({ ...x, [k]: v }));
   const doc = documentoFiscal(f.rnc);
@@ -46,7 +50,7 @@ export function FormContacto({ inicial, editable, onCerrar, onGuardado }: { inic
             onChange={(e) => { poner('rnc', e.target.value); setDudosa(false); }} onBlur={() => doc.ok && doc.formato && poner('rnc', doc.formato)} />
           {f.rnc && <small className={`ct-doc ${doc.ok ? 'ct-doc--ok' : 'ct-doc--mal'}`}><Icono n={doc.ok ? 'circle-check' : 'triangle-alert'} />
             {doc.ok ? `${doc.tipo === 'cedula' ? 'Cédula' : 'RNC'} válido` : doc.motivo}</small>}
-          {[9, 11].includes(f.rnc.replace(/\D/g, '').length) && <DatoPadron rnc={f.rnc} onUsar={editable ? (x) => setF((y) => ({ ...y, nombre: x.nombre, nombre_comercial: y.nombre_comercial || x.nombre_comercial })) : undefined} />}</label>
+          {cfg?.padron !== false && [9, 11].includes(f.rnc.replace(/\D/g, '').length) && <DatoPadron rnc={f.rnc} onUsar={editable ? (x) => setF((y) => ({ ...y, nombre: x.nombre, nombre_comercial: y.nombre_comercial || x.nombre_comercial })) : undefined} />}</label>
         {campo('persona_contacto', 'Persona de contacto')}
         {campo('telefono', 'Teléfono', '809-000-0000', 'tel')}
         {campo('correo', 'Correo', 'facturas@empresa.com', 'email')}
@@ -55,7 +59,7 @@ export function FormContacto({ inicial, editable, onCerrar, onGuardado }: { inic
       <h4 className="ct-sub"><Icono n="hand-coins" /> Condiciones</h4>
       <div className="cfg-hub-grid">
         <label className="ck-field"><span className="ck-lbl">Comprobante que se le emite</span><select className="ck-select" value={f.tipo_ncf} disabled={!editable} onChange={(e) => poner('tipo_ncf', e.target.value)}>
-          {NCF.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+          {opNcf.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
         <label className="ck-field"><span className="ck-lbl">Moneda</span><select className="ck-select" value={f.moneda} disabled={!editable} onChange={(e) => poner('moneda', e.target.value)}>
           {['DOP', 'USD', 'EUR'].map((m) => <option key={m}>{m}</option>)}</select></label>
         <label className="ck-field"><span className="ck-lbl">Días de crédito</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={0} max={365} value={f.dias_credito} disabled={!editable}

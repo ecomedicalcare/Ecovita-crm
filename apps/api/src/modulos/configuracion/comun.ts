@@ -24,6 +24,8 @@ export function cfgPuede(q: Quien, tab: string): boolean {
   if (!tiene(q, 'puede_configurar_sistema')) return false;
   // Metas del panel (Dashboard dash-6): con «Configurar sistema», sin permiso propio
   if (tab === 'metas') return true;
+  // Maestros › Contactos (cfg-maestros): el NCF y el crédito por defecto son fiscales, igual que Comprobantes
+  if (tab === 'contactos') return tiene(q, 'puede_cfg_contabilidad');
   if (tab === 'contabilidad' && !tiene(q, 'puede_ver_contabilidad')) return false;
   // Finanzas › Perfil tributario e Impuestos (fin-1): mismo permiso que Contabilidad hasta que haya permisos fiscales propios
   if (tab === 'perfil_tributario' || tab === 'impuestos' || tab === 'comprobantes' || tab === 'facturacion_electronica' || tab === 'facturacion' || tab === 'sucursales' || tab === 'caja' || tab === 'compras' || tab === 'contabilidad') return tiene(q, 'puede_cfg_contabilidad');

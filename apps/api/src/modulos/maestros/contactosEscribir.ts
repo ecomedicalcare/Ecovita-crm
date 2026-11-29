@@ -3,7 +3,7 @@ import { ej, sel, tx, uno } from '@/lib/pg';
 import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
-import { FILA, exigir, type Quien } from './contactos';
+import { FILA, cfgContactos, exigir, type Quien } from './contactos';
 
 /**
  * Escrituras de Contactos (fin-3): guardar con el RNC / cédula validados por su dígito verificador (un RNC malo no se
@@ -19,7 +19,10 @@ export async function guardarContacto(q: Quien, i: Record<string, unknown>, p: P
   const id = Number(i.id) || 0, nombre = tx1(i.nombre, 150);
   if (!nombre) throw err('Escribe el nombre o la razón social.');
   const tipo = ['cliente', 'proveedor', 'ambos'].includes(s(i.tipo)) ? s(i.tipo) : 'cliente', persona = s(i.persona) === 'fisica' ? 'fisica' : 'juridica';
-  const doc = documentoFiscal(s(i.rnc));
+  const doc = documentoFiscal(s(i.rnc)), cfg = await cfgContactos();
+  // Reglas de Configuración › Maestros › Contactos: RNC obligatorio a proveedores (para el 606) y cédulas viejas que no cuadran
+  if (cfg.rnc_proveedor && tipo !== 'cliente' && !doc.tipo) throw err('Escribe el RNC o la cédula del proveedor: la configuración lo pide para el reporte 606.');
+  if (!doc.ok && doc.tipo === 'cedula' && !cfg.cedula_dudosa) throw err(`${doc.motivo}. La configuración no acepta cédulas que no cuadran.`);
   if (!doc.ok && (doc.tipo !== 'cedula' || !i.forzar)) throw err(`${doc.motivo}.${doc.tipo === 'cedula' ? ' Si la cédula es correcta (algunas antiguas no cuadran), confírmala.' : ''}`, 400, doc.tipo === 'cedula' ? 'cedula_dudosa' : 'validacion');
   const correo = tx1(i.correo, 150);
   if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) throw err('El correo no es válido.');
@@ -32,7 +35,8 @@ export async function guardarContacto(q: Quien, i: Record<string, unknown>, p: P
   }
   const v = { tipo, persona, nombre, nc: tx1(i.nombre_comercial, 150), rnc, tel: tx1(i.telefono, 40), correo, dir: tx1(i.direccion, 300), pc: tx1(i.persona_contacto, 120),
     dias: Math.max(0, Math.min(365, Math.round(Number(i.dias_credito) || 0))), lim: Math.max(0, Math.min(1e11, Math.round((Number(i.limite_credito) || 0) * 100) / 100)),
-    ncf: /^[BE]\d{2}$/.test(s(i.tipo_ncf).toUpperCase()) ? s(i.tipo_ncf).toUpperCase() : null, moneda: ['DOP', 'USD', 'EUR'].includes(s(i.moneda)) ? s(i.moneda) : 'DOP',
+    // Sin NCF elegido, un cliente nuevo toma el de la configuración (con RNC: crédito fiscal; sin RNC: consumidor final)
+    ncf: /^[BE]\d{2}$/.test(s(i.tipo_ncf).toUpperCase()) ? s(i.tipo_ncf).toUpperCase() : !id && tipo !== 'proveedor' ? (doc.tipo === 'rnc' ? cfg.ncf_con_rnc : cfg.ncf_sin_rnc) : null, moneda: ['DOP', 'USD', 'EUR'].includes(s(i.moneda)) ? s(i.moneda) : cfg.moneda,
     notas: tx1(i.notas, 1000), activo: i.activo !== false, u: q.uid, id };
   const antes = id ? await uno(`SELECT ${FILA} FROM finanzas.contactos c WHERE c.id = :id AND c.deleted_at IS NULL`, { id }) : null;
   if (id && !antes) throw err('Ese contacto ya no existe.', 404, 'no_encontrado');

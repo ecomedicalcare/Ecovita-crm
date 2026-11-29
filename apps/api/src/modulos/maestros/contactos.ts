@@ -1,6 +1,7 @@
-import { tieneAlgunPermiso, type Contacto, type PaginaContactos, type PermisoPedido, type VistaContactos } from '@ecovita/shared';
+import { tieneAlgunPermiso, type CfgContactos, type Contacto, type PaginaContactos, type PermisoPedido, type VistaContactos } from '@ecovita/shared';
 import { num, sel } from '@/lib/pg';
 import { HttpError } from '@/lib/http';
+import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import type { AccessClaims } from '@ecovita/shared';
 
 /**
@@ -31,6 +32,14 @@ const DE_VISTA: Record<VistaContactos, string> = {
   todos: 'c.activo', clientes: `c.activo AND c.tipo IN ('cliente', 'ambos')`, proveedores: `c.activo AND c.tipo IN ('proveedor', 'ambos')`, inactivos: 'NOT c.activo',
 };
 
+/** Configuración › Maestros › Contactos (cfg-maestros). */
+export async function cfgContactos(): Promise<CfgContactos> {
+  const [ncf_con_rnc, ncf_sin_rnc, dias_credito, limite_credito, moneda, rnc_proveedor, padron, cedula_dudosa] = await Promise.all([
+    cfgTexto('cto_ncf_con_rnc', 'B01'), cfgTexto('cto_ncf_sin_rnc', 'B02'), cfgNum('cto_dias_credito', 0, 0, 365), cfgNum('cto_limite_credito', 0, 0, 999_999_999),
+    cfgTexto('cto_moneda', 'DOP'), cfgBool('cto_rnc_proveedor', false), cfgBool('cto_padron', true), cfgBool('cto_cedula_dudosa', true)]);
+  return { ncf_con_rnc, ncf_sin_rnc, dias_credito, limite_credito, moneda, rnc_proveedor, padron, cedula_dudosa };
+}
+
 export async function listarContactos(q: Quien, sp: URLSearchParams): Promise<PaginaContactos> {
   exigir(q);
   const v = (Object.keys(DE_VISTA) as VistaContactos[]).includes(sp.get('vista') as VistaContactos) ? sp.get('vista') as VistaContactos : 'todos';
@@ -45,5 +54,5 @@ export async function listarContactos(q: Quien, sp: URLSearchParams): Promise<Pa
   const vistas = Object.fromEntries(cuenta.map((x) => [x.k, x.n])) as Record<VistaContactos, number>;
   const empresasSinVincular = await num(`SELECT count(*) FROM ocupacional.empresas e WHERE e.deleted_at IS NULL
     AND NOT EXISTS (SELECT 1 FROM finanzas.contactos c WHERE c.empresa_id = e.id AND c.deleted_at IS NULL)`).catch(() => 0);
-  return { items, total, page, pages: Math.max(1, Math.ceil(total / POR_PAG)), vistas, empresasSinVincular };
+  return { items, total, page, pages: Math.max(1, Math.ceil(total / POR_PAG)), vistas, empresasSinVincular, cfg: await cfgContactos() };
 }

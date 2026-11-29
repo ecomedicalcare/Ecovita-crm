@@ -62,7 +62,7 @@ export default function PaginaContactos() {
               : <ListaContactos items={d.items} editable={editable} abrir={(c) => { setForm(c); urlSet({ id: c.id }); }} accion={(c, a) => void accion(c, a)} />}
         {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 25 + 1} hasta={(d.page - 1) * 25 + d.items.length} onIr={(p) => urlSet({ p })} />}
       </section>
-      <FormContacto inicial={form} editable={editable} onCerrar={cerrar} onGuardado={() => { cerrar(); recargar(); }} />
+      <FormContacto inicial={form} cfg={d?.cfg} editable={editable} onCerrar={cerrar} onGuardado={() => { cerrar(); recargar(); }} />
     </div>
   );
 }
