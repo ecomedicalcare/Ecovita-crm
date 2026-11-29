@@ -6,7 +6,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | Fase | Módulo (clave) | Archivos PHP/JS | Acciones | Estado | Ficha |
 |---|---|---|---|---|---|
 | 0 | Kit visual y *shell* | — | — | ✅ kit-1 · kit-2 · kit-3a (permisos y menú) · kit-3b (barra lateral) · kit-3c (header, pie, Personalizar) · experiencia (carga única, aparición, cuenta) | [kit.md](kit.md) |
-| 1 | Login, 2FA y seguridad (`login`) | 12 | — | 🟨 login-1 ✅ (login, solicitar acceso, 2FA, salir) · login-2 ✅ (contraseñas y correo); falta login-3 (Google) | [login.md](login.md) |
+| 1 | Login, 2FA y seguridad (`login`) | 12 | — | 🟨 login-1 ✅ (login, solicitar acceso, 2FA, salir) · login-2 ✅ (contraseñas y correo); falta login-3: llaves de acceso (huella / Face ID), Google y Microsoft (`docs/plan-acceso.md`) | [login.md](login.md) |
 | 1 | Mi perfil (`perfil`) | 2 | 22 | ✅ perfil-1 · perfil-2 · perfil-3 (perfil de otra persona con las acciones del superadmin) | [perfil.md](perfil.md) |
 | 1 | Usuarios (`usuarios`) | 8 | 24 | ✅ usuarios-1 · usuarios-2 · usuarios-3 (lista, permisos, plantillas, solicitudes y papelera); falta solo la foto de perfil | [usuarios.md](usuarios.md) |
 | 2 | Pacientes (`pacientes`) | 18 | 16 | ✅ pacientes-1 a 5 (lista igual al CRM, alta y edición, duplicados, búsqueda, ficha con sus 11 pestañas, carnet con QR, ZIP de historias clínicas y alta en 3 pasos con lectura local de cédula y pasaporte) | [pacientes.md](pacientes.md) |
@@ -27,21 +27,23 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 | 6 | Facturación (`facturacion`) | 4 | 8 | 🔁 no se migra: se rehace como Ventas con e-CF ([plan](../plan-modulos-nuevos.md)) | — |
 | 6 | Ítems (`item`) | 10 | 35 | 🟨 | Rondas completas (item-1, 2 y 3): falta que Carlos lo valide |
 | 6 | Inventario (`inventario`) | 9 | 20 | 🟨 inventario-1 ✅ (pulso, requiere atención, vistas, filtros, kardex, artículo, entrada/salida de varias líneas con escaneo y firmas, reverso al costo original, conteo protegido, catálogo sugerido, 6 reportes PDF + comprobante, CSV y Excel; numeración con candado); inventario-2 ✅ (lotes FEFO, almacenes y transferencias); inventario-3 ✅ (proveedores en Contactos, órdenes de compra con PDF y recepción parcial o total que crea la entrada); inventario-4 ✅ (insumos por estudio, consumo automático al completar la cita y devolución al reabrir, aviso de faltantes en la Agenda). Rondas completas: falta que Carlos lo valide | [inventario.md](inventario.md) |
-| 6 | Panel financiero (`finanzas`) | 4 | — | ⬜ | — |
-| 6 | Contabilidad (`contabilidad`) | 7 | 62 | ⬜ | — |
-| 6 | Gasto Express (`gasto_express`) | 5 | — | ⬜ | — |
+| 6 | Panel financiero (`finanzas`) | 4 | — | 🔁 no se migra (Carlos, 29-nov): lo cubre el Dashboard (bloque «Dinero», `puede_ver_finanzas`), Tesorería y los reportes de Contabilidad | — |
+| 6 | Contabilidad (`contabilidad`) | 7 | 62 | 🔁 rehecha en Finanzas: fin-8a (libro, plan de cuentas, mayor), fin-8b1 (períodos), fin-8b2 (reportes), fin-8c (asientos de Ventas y alertas); espera la validación de Carlos | [finanzas.md](finanzas.md) |
+| 6 | Gasto Express (`gasto_express`) | 5 | — | 🔁 rehecho en Finanzas: fin-7b2; espera la validación de Carlos | [finanzas.md](finanzas.md) |
 | 6 | Reportes (`reportes`) | 6 | — | 🟨 rep-1 (las 5 pestañas del CRM, pulso, períodos, hallazgos, Excel y PDF, con ingresos = lo cobrado); siguen rep-2 … rep-7 de `docs/plan-reportes.md`; espera la validación de Carlos | [reportes.md](reportes.md) |
 | 7 | Configuración (`configuracion`) | 18 | 43 | 🟨 config-1 ✅ (6 áreas en el menú, centro con buscador, puesta a punto y deshacer; Mi empresa › Datos y logos / Firma y sello = pestaña Clínica; imágenes propias en todos los PDF) · config-2 ✅ (Horarios y feriados: semana en barras, agendamiento, feriados con oficiales; pantalla de turnos) · config-3a/3b ✅ (Historia Clínica, Nota de Evolución, Certificados) · config-3c ✅ (Evaluación médica, Documentos legales) · siguiente config-4 (Servicios y operación) · Finanzas: fin-1 ✅ (Perfil tributario e Impuestos) · fin-2 ✅ (Comprobantes) · Inteligencia en espera | [configuracion.md](configuracion.md) |
-| 7 | Papelera (`papelera`) | 23 | 32 | ⬜ | — |
-| 7 | Ver logs (`ver_logs`) | 5 | 22 | ⬜ | — |
+| 7 | Papelera (`papelera`) | 23 | 32 | ⬜ desde cero: mini papelera de 24 h en cada módulo + Papelera general (`docs/plan-papelera.md`, pap-0 … pap-4) | — |
+| 7 | Ver logs (`ver_logs`) | 5 | 22 | ✅ como Bitácora en Configuraciones (`configuracion/bitacora.ts`, sobre `sistema.auditoria`; no se puede borrar, a propósito); espera la validación de Carlos | [configuracion.md](configuracion.md) |
 | 7 | Dashboard (`dashboard`) | 4 | 5 | 🟨 dash-0 (ficha y bocetos en `/kit` › «Boceto · Dashboard») dash-1 (piezas `kit/graficas/`), dash-2 (API por permiso) y dash-3 (pantalla `/` conectada a los módulos de Ecognia), dash-4 (Mi consulta), dash-5 (Panel principal en Gestionar usuario), dash-6 (Mi panel, metas, TV), dash-7 (2D · 3D en todos los módulos) y dash-8 (auditorías y arreglos, e-CF); espera la validación de Carlos. Pendiente bloqueado: alertas por umbral y envío programado. Plan en `docs/plan-dashboard.md` | [dashboard.md](dashboard.md) |
 | 7 | Centro de ayuda (`ayuda`) | 1 | — | ⬜ plan sl-1 (`docs/plan-soporte-legal.md`): ayuda con búsqueda, preguntas editables, atajos reales, novedades y contacto con ticket | — |
 | 7 | Privacidad y términos (`privacidad`) | 1 | — | ⬜ plan sl-0, sl-2 … sl-6 (`docs/plan-soporte-legal.md`): marco legal, políticas con versiones, aceptación, derechos ARCO y conservación; agente `asesor-legal` | — |
-| 7 | Compatibilidad PHP (`compatibilidad_php`) | 5 | 5 | 🔁 al final, rehecho como «Diagnóstico del sistema» de Ecovita ([plan](../plan-modulos-nuevos.md)) | — |
+| 7 | Compatibilidad PHP (`compatibilidad_php`) | 5 | 5 | 🔁 no aplica en Ecognia: se hace desde cero el **Centro de seguridad** (`docs/plan-centro-seguridad.md`, seg-0 … seg-5) | — |
 | 8 | Eco IA + Guía (`eco`) | 45 | 16 | ⬜ | — |
-| 9 | Crons (`cron-*.php`) | 7 | — | ⬜ | — |
+| 9 | Crons (`cron-*.php`) | 7 | — | 🟨 recordatorios de la Agenda y de PACS y resumen diario en `/api/cron/agenda`; la limpieza de papeleras va con pap-4 | — |
 
 ## Módulos nuevos (no existen en el CRM PHP)
 Ventas, Compras, Tesorería, Caja chica, Contabilidad ampliada, Fiscal (perfil tributario, NCF, e-CF, calendario, reportes DGII), Nómina, Maestros, Reportes reestructurados y API e integraciones: ver [`../plan-modulos-nuevos.md`](../plan-modulos-nuevos.md).
+
+**Sin depender del CRM viejo** (Carlos, 29-nov): archivos propios, imágenes sin `urlCrm()` y subir foto, firma y sello en Ecognia — `docs/plan-desvincular-crm.md` (des-0 … des-4). **Configuraciones › Inteligencia** (IA y APIs, sin Eco): `docs/plan-inteligencia.md` (int-1 … int-3).
 
 **Finanzas** (bloque nuevo, `docs/plan-finanzas.md`): fin-0 plan ✅ · fin-1 Perfil tributario e Impuestos ✅ · fin-2 Comprobantes NCF / e-NCF ✅ · fin-3 Contactos ✅ · siguiente fin-4 Ventas I (facturas, cobros y Caja) — [finanzas.md](finanzas.md)

@@ -9,7 +9,7 @@ export const CATEGORIAS_ARCHIVO: readonly [string, string, string][] = [
   ['audiometria', 'Audiometría', 'ear'], ['espirometria', 'Espirometría', 'wind'], ['laboratorio', 'Laboratorio', 'flask-conical'],
   ['rayos_x', 'Rayos X', 'bone'], ['otro', 'Otro estudio', 'file'],
 ];
-export interface ArchivoEval { id: number; nombre: string; ext: string; categoria: string; fecha: string | null; kb: number; origen: 'ecognia' | 'crm' }
+export interface ArchivoEval { id: number; nombre: string; ext: string; categoria: string; fecha: string | null; kb: number; origen: 'ecognia' | 'crm'; legacyId: number | null }
 export interface Extraido {
   categoria: string; fuente: 'local' | 'ia'; encontrados: number; aviso?: string;
   audio?: { od: Umbrales; oi: Umbrales };

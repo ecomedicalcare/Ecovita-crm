@@ -57,7 +57,7 @@ export function Adjuntos({ d, categoria, ro, aplicar }: { d: FormEval; categoria
         <li key={a.id} className="ev-adj__i">
           <span className="ev-adj__ico"><Icono n={ICO[a.ext] ?? 'file'} /></span>
           <span className="ev-adj__t"><b>{a.nombre}</b><small>{a.ext.toUpperCase()}{a.kb ? ` · ${kb(a.kb)}` : ''}{a.origen === 'crm' ? ' · en el CRM' : ''}</small></span>
-          {a.origen === 'crm' ? <a className="ck-btn ck-btn--ghost ck-btn--sm" href={urlCrm(`evaluacion-medica-actions.php?accion=ver_estudio_archivo&id=${a.id}&raw=1`)!} target="_blank" rel="noopener"><Icono n="external-link" /> Ver en el CRM</a> : <>
+          {a.origen === 'crm' ? <a className="ck-btn ck-btn--ghost ck-btn--sm" href={urlCrm(`evaluacion-medica-actions.php?accion=ver_estudio_archivo&id=${a.legacyId ?? a.id}&raw=1`)!} target="_blank" rel="noopener"><Icono n="external-link" /> Ver en el CRM</a> : <>
             <BotonIcono icono="eye" etiqueta="Ver reporte" onClick={() => setVer(a)} />
             {!ro && categoria !== 'otro' && <Boton variante="ghost" tamano="sm" icono="scan-text" ocupado={ocupado === a.id} onClick={() => void extraer(a, false)}>Extraer datos</Boton>}
             {!ro && ia?.lista && categoria !== 'otro' && <Boton variante="ghost" tamano="sm" icono="sparkles" disabled={ocupado === a.id} onClick={() => void extraer(a, true)}>Extraer con IA</Boton>}

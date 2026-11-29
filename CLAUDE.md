@@ -42,8 +42,8 @@
 
   `npm run revisar-rutas` lo revisa en el CI.
 - Nunca subas `.env`, claves, SQL con datos ni nada de pacientes. Para desarrollo, una base con datos ficticios.
-- Imágenes del CRM (logos, fotos): mientras convivan se muestran desde `https://ecomedicc.do` con `urlCrm()` de
-  `apps/web/src/lib/crm.ts`; no se copian.
+- **Nada depende del CRM viejo (Carlos, 29-nov-2026):** los archivos van a la carpeta propia de Ecognia
+  (`docs/plan-desvincular-crm.md`). `urlCrm()` es transitorio hasta des-2: no se agregan usos nuevos.
 
 ## Diseño (reglas de Carlos)
 - **Impecable:** la skill `ecovita-diseno@ecovita-skills` se consulta SIEMPRE al migrar un módulo (`critique` + `audit` +

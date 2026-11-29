@@ -17,7 +17,7 @@ export async function listar(evalId: number): Promise<ArchivoEval[]> {
       coalesce(categoria, 'otro') AS categoria, to_char(creado_en, 'YYYY-MM-DD HH24:MI:SS') AS fecha, coalesce(tamano_kb, 0)::int AS kb, legacy_id
     FROM clinico.evaluacion_archivos WHERE evaluacion_id = :id AND deleted_at IS NULL ORDER BY creado_en DESC, id DESC`, { id: evalId });
   return f.map((r) => ({ id: Number(r.id), nombre: s(r.nombre), ext: s(r.ext), categoria: s(r.categoria), fecha: (r.fecha as string) ?? null, kb: Number(r.kb) || 0,
-    origen: r.legacy_id == null ? 'ecognia' : 'crm' }));
+    origen: r.legacy_id == null ? 'ecognia' : 'crm', legacyId: r.legacy_id == null ? null : Number(r.legacy_id) }));
 }
 
 async function evaluacion(id: number) {
@@ -38,7 +38,7 @@ export async function subir(q: Quien, evalId: number, categoria: string, archivo
       tamano_kb, subido_por, creado_en) VALUES (:e, :p, :c, :n, :f, :r, :m, :x, :kb, :u, now()) RETURNING id::int`,
     { e: evalId, p: e.pid, c: cat, n: nombre, f: g.ruta.split('/').pop(), r: g.ruta, m: g.mime, x: g.ext, kb: Math.ceil(b.length / 1024), u: q.uid });
   await log(q, 'subir_estudio_eval', `Estudio «${nombre}» (${cat}) adjuntado a ${s(e.codigo)}`, p, evalId);
-  return { id: r!.id, nombre, ext: g.ext, categoria: cat, fecha: new Date().toISOString().slice(0, 19).replace('T', ' '), kb: Math.ceil(b.length / 1024), origen: 'ecognia' };
+  return { id: r!.id, nombre, ext: g.ext, categoria: cat, fecha: new Date().toISOString().slice(0, 19).replace('T', ' '), kb: Math.ceil(b.length / 1024), origen: 'ecognia', legacyId: null };
 }
 
 /** Fila de un archivo de Ecognia (los del CRM no se leen desde aquí). */
