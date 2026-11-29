@@ -12,3 +12,8 @@
 .mg-ult.is-ok svg { color: #059669; } .mg-ult.is-error svg { color: #dc2626; }
 .mg-tabla code { font-size: .78rem; }
 .mg-tabla td .ck-tag { margin: .1rem .25rem .1rem 0; }
+/* des-1 · Archivos del CRM: botones que pasan a varias líneas en celular y el número de los que no se copiaron */
+.mg-arch__acc { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+.mg-mal { color: #b45309; } [data-theme="dark"] .mg-mal { color: #fcd34d; }
+.mg-arch__nota { display: block; } .mg-arch__nota svg { vertical-align: -.15em; }
+.mg-arch__nota code { overflow-wrap: anywhere; word-break: break-all; }

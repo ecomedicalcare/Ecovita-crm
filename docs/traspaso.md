@@ -171,7 +171,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >   Respuestas: respaldos en **OneDrive**; integraciones primero **calendario (Outlook), Zapier y Excel con lo facturado**;
 >   **Claude principal** con **tope mensual por IA** (US$40 Claude, US$10 Gemini, US$10 GPT, **editable por IA**); Excel con la **categoría**.
 > - **des-0 hecho** (carpeta `Ecognia`): ficha `docs/modulos/desvincular.md` con las columnas, los ajustes y el código que
->   dependen del CRM. **Sigue des-1** (copia de archivos en `/migracion`), en un chat nuevo.
+>   dependen del CRM.
+> - **des-1 hecho** (migración **079**): `/migracion` › «Archivos del CRM» copia a `Ecognia/` desde `uploads/` subida por FTP
+>   a `Ecognia/_crm/` (lo clínico del PHP no se descarga por la web). No cambia las columnas todavía. Pasos del servidor en
+>   `pendientes-produccion.md`. **Sigue des-2** (pantallas leyendo de Ecognia, quitar `urlCrm()`).
 
 > **29-nov · Plan de Email marketing (propuesta):** `docs/plan-email-marketing.md` (em-0 … em-8). Valida el prompt
 > «SaaS multi-tenant» contra Ecognia: sin `tenant_id` (una instalación por clínica), cola en PostgreSQL con BullMQ opcional

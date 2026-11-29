@@ -47,8 +47,27 @@ La herramienta de des-1 distingue las dos.
 
 ## 4. Lista de paridad de la ronda
 - [x] des-0 · inventario de columnas, ajustes y código (este archivo); regla nueva en `CLAUDE.md`; carpeta `Ecognia`
-- [ ] des-1 · herramienta «Archivos» en `/migracion`: copiar del CRM, verificar tipo, tamaño y SHA-256, reescribir la ruta
-      a `ecognia:<subcarpeta>/…`, repetible, con informe (copiados, faltantes, repetidos)
+- [x] des-1 · `/migracion` › **Archivos del CRM** (29-nov):
+  - Copia los archivos de las 25 fuentes de §1–§2 (`api/modulos/migracion/archivos/`) a `Ecognia/<subcarpeta>/`.
+  - Dos fuentes:
+    - «Copiar desde la carpeta»: `uploads/` del CRM subida por FTP a `Ecognia/_crm/`; sirve para todo;
+    - «Descargar del CRM»: solo lo público; las carpetas clínicas del PHP están cerradas con `web.config`.
+  - Cada archivo se comprueba por su contenido (PDF, PNG, JPG, WEBP o GIF), su tamaño (hasta 50 MB) y su huella SHA-256.
+    El mismo archivo en la misma subcarpeta se copia una sola vez.
+  - Lo copiado queda en `sistema.archivos_copiados` (migración **079**) con `ruta_nueva = ecognia:<sub>/…`.
+    **La columna original no se toca**: la cambia des-2, cuando las pantallas ya lean de Ecognia.
+  - Por lotes de 20 s (cabe en iisnode), con avance, «Detener», «Reintentar faltantes» y «CSV de faltantes» (queda en la
+    bitácora). Solo superadmin.
+  - Las firmas guardadas como base64 ya viven en la base y no se cuentan. PACS arma la ruta como el PHP
+    (`pacs_archivo_rel`).
+  - **Probado** con PostgreSQL local y archivos ficticios:
+    - copiados, repetidos, faltantes y rechazados (un archivo que no es imagen);
+    - la segunda pasada no repite nada;
+    - «Reintentar» toma el faltante subido después;
+    - la columna original queda intacta;
+    - las filas de PACS subidas en Ecognia no se tocan;
+    - los botones probados en la pantalla.
+  - `qa-responsive`: todo se ajusta de 240 a 1440 px; en celular se ven solo las fuentes con archivos.
 - [ ] des-2 · `ImagenPrivada` en el kit y un endpoint de imágenes por permiso; se quitan `urlCrm()` y `CRM_PUBLICO_URL`
 - [ ] des-3 · subir y quitar foto, firma y sello en Usuarios, Mi perfil, Médicos y Mi empresa
 - [ ] des-4 · prueba con `ecomedicc.do` bloqueado: cero peticiones al CRM viejo

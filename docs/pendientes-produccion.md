@@ -71,6 +71,16 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
 - [ ] Inventario: aplicar la migración **034** (secuencias con candado, costo con 4 decimales, valores por defecto).
 - [ ] Inventario: aplicar la migración **035** (almacenes, lotes y transferencias). Después de copiar los datos del CRM desde /migracion, abrir Inventario una vez: los artículos con existencias pasan solos como un lote en el almacén central.
 
+## Archivos del CRM → carpeta `Ecognia` (des-1, 29-nov-2026)
+- [ ] `ARCHIVOS_DIR` en `.env.production` apuntando a la carpeta **`Ecognia`**, en la carpeta madre del sitio y **fuera de la web**
+      pública (nunca dentro de `wwwroot`).
+- [ ] Aplicar la migración **079** (`/migracion` › Esquema).
+- [ ] Copiar por FTP (o con el administrador de archivos de SmarterASP) la carpeta `uploads/` del CRM, **completa**, dentro
+      de `Ecognia/_crm/` (queda `Ecognia/_crm/uploads/…`). Si hay logos en `images/` del CRM, también: `Ecognia/_crm/images/`.
+- [ ] En `/migracion` › **Archivos del CRM**: «Copiar desde la carpeta» hasta que «Por copiar» quede en 0. Revisar el
+      «CSV de faltantes»: buscar cada uno en el servidor del CRM, subirlo a `_crm` y «Reintentar faltantes».
+- [ ] Al terminar des-2 (las pantallas ya leen de Ecognia), borrar `Ecognia/_crm/`: tiene datos clínicos y no hace falta más.
+
 ## 3 · Revisión final: ninguna conexión con el CRM PHP (al terminar TODAS las migraciones)
 Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por módulo, para que nada siga apuntando al CRM viejo.
 - [ ] **Botones y enlaces**: ningún `urlCrm(…)` que abra páginas `.php` (`grep -rn "\.php" apps/web/src`), ni enlaces del menú con `crm:`.
