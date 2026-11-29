@@ -168,6 +168,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >   (`plan-integraciones.md`). Inteligencia suma **GPT (OpenAI)** y «¿cuánto me queda?» de cada IA. Respaldos con
 >   `plan-respaldos.md` (Carlos no sabe cómo se hacen hoy). Alertas graves a `admin@ecomedicc.do`. Se explicó el flujo de
 >   entrada (`plan-acceso.md` §0).
+>   Respuestas: respaldos en **OneDrive**; integraciones primero **calendario (Outlook), Zapier y Excel con lo facturado**;
+>   **Claude principal** con **tope mensual por IA** (de fábrica US$40 Claude, US$10 Gemini, US$10 GPT, por confirmar).
 
 > **29-nov · Plan de Email marketing (propuesta):** `docs/plan-email-marketing.md` (em-0 … em-8). Valida el prompt
 > «SaaS multi-tenant» contra Ecognia: sin `tenant_id` (una instalación por clínica), cola en PostgreSQL con BullMQ opcional

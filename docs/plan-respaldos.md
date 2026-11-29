@@ -40,6 +40,7 @@
 | **res-3** | Pantalla en el Centro de seguridad, «Probar restauración» automática mensual y alertas |
 
 ## 6. Decisiones para Carlos
-- **R1.** ¿Dónde va la copia de fuera? Recomendado: **OneDrive de Microsoft 365**, porque la clínica ya lo paga. Otras
-  opciones: Google Drive o Backblaze B2 (unos US$6 por TB al mes).
+- **R1 (respondida, 29-nov):** la copia de fuera va en **OneDrive de Microsoft 365** (Carlos ya lo paga). Se sube con
+  Microsoft Graph, usando la misma aplicación de Microsoft que el inicio de sesión, el calendario y Excel
+  (`plan-integraciones.md` §1b), en una carpeta solo para Ecognia.
 - **R2.** ¿Cuántos respaldos guardar? Recomendado: 7 diarios, 4 semanales y 12 mensuales.
