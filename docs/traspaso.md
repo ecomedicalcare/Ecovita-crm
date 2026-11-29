@@ -164,6 +164,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >   del CRM, y lo mismo en Adjuntos, que usaba el id de Ecognia. Se va del todo con des-2.
 > - **README de módulos al día:** Contabilidad y Gasto Express rehechos; Ver logs = Bitácora.
 > - **Orden recomendado:** des-0 a des-2 → int → pap → acc → seg, después de validar el Dashboard.
+> - **Después (Carlos, 29-nov):** las API salen de Inteligencia a un área nueva, **API e Integraciones**
+>   (`plan-integraciones.md`). Inteligencia suma **GPT (OpenAI)** y «¿cuánto me queda?» de cada IA. Respaldos con
+>   `plan-respaldos.md` (Carlos no sabe cómo se hacen hoy). Alertas graves a `admin@ecomedicc.do`. Se explicó el flujo de
+>   entrada (`plan-acceso.md` §0).
 
 > **29-nov · Plan de Email marketing (propuesta):** `docs/plan-email-marketing.md` (em-0 … em-8). Valida el prompt
 > «SaaS multi-tenant» contra Ecognia: sin `tenant_id` (una instalación por clínica), cola en PostgreSQL con BullMQ opcional

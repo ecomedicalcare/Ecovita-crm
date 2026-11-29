@@ -25,7 +25,9 @@ igual que si estuviera en `CLAUDE.md`. Antes de trabajar en un tema, lee su plan
 | Papelera (29-nov) | `docs/plan-papelera.md` (pap-0 … pap-4), desde cero: mini papelera de 24 h en cada módulo, Papelera general después; lo clínico y lo fiscal no se borran solos |
 | Formas de entrar (29-nov) | `docs/plan-acceso.md` (acc-1 … acc-4): llaves de acceso (huella / Face ID / Windows Hello), Google y Microsoft; Apple opcional. Sin registro libre y sin JS de terceros |
 | Centro de seguridad (29-nov) | `docs/plan-centro-seguridad.md` (seg-0 … seg-5): reemplaza «Compatibilidad PHP» y «Diagnóstico del sistema». Solo lee y avisa; los incidentes piden confirmación |
-| Configuraciones › Inteligencia (29-nov) | `docs/plan-inteligencia.md` (int-1 … int-3): IA y APIs (Claude o Gemini, PACS, Gasto Express, Evaluaciones, Google Translate) con claves cifradas y consumo; Eco queda para el final |
+| Configuraciones › Inteligencia (29-nov) | `docs/plan-inteligencia.md` (int-1 … int-3): solo IA (Claude, Gemini y GPT, principal y respaldo, «cuánto me queda» de cada una); Eco queda para el final |
+| Configuraciones › API e Integraciones (29-nov) | `docs/plan-integraciones.md` (api-0 … api-5): área 7. Catálogo de integraciones, claves de API con alcances, webhooks salientes (sin datos clínicos) y entrantes. No duplica el Hub ni el e-CF |
+| Respaldos (29-nov) | `docs/plan-respaldos.md` (res-0 … res-3): 3-2-1, cifrados, cron diario de Ecognia, copia fuera del servidor y prueba mensual de restaurar |
 | Panel financiero del PHP | No se migra (Carlos, 29-nov): lo cubre el Dashboard |
 | Empresa al entrar (25-nov) | El usuario principal (superadmin dueño, no invitado) selecciona o crea la empresa al iniciar sesión (`/empresa`, datos de Mi empresa); los invitados no ven ese paso |
 | Escritorio sin internet | `docs/plan-escritorio-offline.md` (Mac desde High Sierra y Windows, nodo local y sincronización). No se construye hasta que Carlos lo apruebe |

@@ -54,6 +54,5 @@ Incidentes piden además `puede_configurar_sistema`, solo para superadmin.
 
 ## 7. Decisiones para Carlos
 - **S1.** ¿Se llama «Centro de seguridad» y va en Configuraciones › Sistema?
-- **S2.** ¿Las alertas graves llegan por correo a `admin@ecomedicc.do`?
-- **S3.** ¿Quién hace hoy los respaldos de la base en SmarterASP? Hace falta para mostrar su fecha y probar que se pueden
-  restaurar.
+- **S2 (respondida, 29-nov):** las alertas graves llegan por correo a `admin@ecomedicc.do`.
+- **S3 (respondida, 29-nov):** Carlos no sabe cómo se hacen hoy. Los hace Ecognia según `plan-respaldos.md`.

@@ -19,7 +19,8 @@ sub-menú, tarjetas y vista previa); las demás se unen en una sola vista.
 | 3 · Servicios y operación | **PACS** · **Ítems** · Inventario · Médicos y especialidades (todas CRM) |
 | 4 · Seguridad y accesos | Seguridad + Permisos unidas (solo superadmin) |
 | 5 · Finanzas | Contabilidad (CRM); luego e-CF / NCF y ARS |
-| 6 · Inteligencia | IA y APIs + Asistente Eco unidas |
+| 6 · Inteligencia | IA (Claude, Gemini y GPT, consumo y saldo) + Asistente Eco al final (`plan-inteligencia.md`) |
+| 7 · API e Integraciones | Catálogo de integraciones, claves de API, webhooks salientes y entrantes (`plan-integraciones.md`, Carlos 29-nov) |
 | **Communication Hub** (menú Comunicación) | Notificaciones y Correo SMTP se mudan aquí, a su pestaña «Configuración»: canales (WhatsApp, correo, SMS, pantalla TV y voz), cuándo se avisa, plantillas con `{preparacion}` y vista de WhatsApp |
 
 - El Hub completo (campañas, automatizaciones, panel) sigue siendo el último módulo (`plan-communication-hub.md`); ahora

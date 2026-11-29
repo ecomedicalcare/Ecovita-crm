@@ -3,6 +3,30 @@
 > **Estado: propuesta (29-nov-2026).** Carlos pidió hacer «Continuar con Google» y que se le recomienden otras formas,
 > pensando en Apple con la huella. Rondas `acc-1` … `acc-4`. Ficha: `docs/modulos/login.md`.
 
+## 0. Cómo se ve para quien entra (explicado para Carlos, 29-nov)
+La pantalla de entrada tendrá, debajo de usuario y contraseña:
+- **«Entrar con huella o Face ID»**
+- **«Continuar con Google»**
+- **«Continuar con Microsoft»**
+
+1. **Huella o Face ID (llave de acceso).**
+   - **La primera vez** se entra con usuario y contraseña, como hoy. Después, en *Mi perfil › Seguridad*, se toca
+     «Agregar llave de acceso»; el teléfono o la computadora pide la huella o la cara, y listo. La llave se guarda en ese
+     equipo (en el iPhone y la Mac, en el llavero de iCloud, así que sirve en todos los equipos de Apple de esa persona).
+   - **Las siguientes veces:** se toca «Entrar con huella o Face ID», se pone la huella o la cara y ya está dentro. No
+     escribe nada, ni la contraseña ni el código del 2FA.
+2. **Google o Microsoft.**
+   - Se toca el botón y se abre la página de Google o de Microsoft. La persona elige su cuenta (o ya la tiene abierta) y
+     vuelve sola a Ecognia, ya dentro.
+   - Funciona solo si en Ecognia **ya existe un usuario con ese mismo correo**. Si no existe, no entra: le sale «Solicitar
+     acceso», como hoy, y un administrador lo aprueba.
+   - A administradores y superadmin se les pide además el código del 2FA de Ecognia (decisión A3).
+3. **Usuario y contraseña + 2FA:** siguen igual. Ninguna forma nueva quita la anterior.
+
+**Lo que se hace una sola vez, por única vez y no lo ve el personal:** registrar Ecognia en Google y en Microsoft para
+obtener sus claves. Lo hace Carlos (o quien maneje esas cuentas) siguiendo una guía con capturas que se deja en acc-2 y
+acc-3, y las claves se pegan en *Configuraciones › API e Integraciones*.
+
 ## 1. Recomendación
 | Forma | Qué es | ¿Para Ecognia? |
 |---|---|---|
