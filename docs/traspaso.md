@@ -156,6 +156,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **29-nov · Plan de Email marketing (propuesta):** `docs/plan-email-marketing.md` (em-0 … em-8). Valida el prompt
+> «SaaS multi-tenant» contra Ecognia: sin `tenant_id` (una instalación por clínica), cola en PostgreSQL en vez de BullMQ
+> (SmarterASP), editor propio de bloques con MJML, Amazon SES como proveedor recomendado y baja con `GET` + `POST`. Espera
+> las 13 decisiones de su §8. No toca código.
+
 > **28-nov (2) · Dashboard: plan APROBADO; se empieza en un chat nuevo.** Es `docs/plan-dashboard.md` (PR #223). Carlos
 > aprobó las 10 decisiones tal como se proponen:
 > - 3D en SVG isométrico propio;
