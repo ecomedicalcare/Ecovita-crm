@@ -1,7 +1,7 @@
 import qrcode from 'qrcode-generator';
 import type { ReciboDoc } from '@ecovita/shared';
 import { api } from '@/lib/api';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { toast } from '@/kit';
 import { escribirDoc } from '@/lib/ventanaDoc';
 
@@ -18,7 +18,7 @@ export function reciboHtml(d: ReciboDoc, auto: boolean, demo = false) {
   const ancho = d.cfg.papel, g = ancho === 80, p = d.paciente, c = d.centro;
   const q = qrcode(0, 'M'); q.addData(d.qr); q.make();
   const qr = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
-  const logo = c.logo ? urlCrm(c.logo) : null, sello = c.sello ? urlCrm(c.sello) : null;
+  const logo = c.logo ? urlArchivo(c.logo) : null, sello = c.sello ? urlArchivo(c.sello) : null;
   const css = `@page { size: ${ancho}mm auto; margin: 0; } * { box-sizing: border-box; } html, body { margin: 0; padding: 0; background: #e5e7eb; }
 body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .tk { position: relative; width: ${ancho - (g ? 8 : 6)}mm; margin: 6mm auto; padding: 3mm 2mm 4mm; background: #fff; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,.15); overflow: hidden; }

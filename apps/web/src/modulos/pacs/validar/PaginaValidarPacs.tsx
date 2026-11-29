@@ -4,7 +4,7 @@ import { MODALIDAD_PACS, type ModalidadPacs, type ValidarPacs } from '@ecovita/s
 import { Icono } from '@/kit';
 import { api, ErrorApi } from '@/lib/api';
 import { telonAbrir } from '@/lib/telon';
-import { urlCrm } from '@/lib/crm';
+import { urlLogoPublico } from '@/lib/archivos';
 import { Imagenes } from './Imagenes';
 import '../../certificados/validar/validar.css';
 import './validar-pacs.css';
@@ -52,7 +52,7 @@ export default function PaginaValidarPacs() {
     <div className="vc-raiz">
       <main className="vc-wrap">
         <header className="vc-card vc-head">
-          {ce?.logo && <img src={urlCrm(ce.logo) ?? ''} alt={ce.nombre} className="vc-head__logo" />}
+          {ce?.logo && <img src={urlLogoPublico(ce.logo) ?? ''} alt={ce.nombre} className="vc-head__logo" />}
           <div className="vc-head__name">{ce?.nombre ?? 'Ecomedicc'}</div>
           <div className="vc-head__sub">{ce?.slogan || 'Sistema de verificación de informes radiológicos'}</div>
           {ce && <div className="vc-head__meta">{ce.rnc && <span>RNC {ce.rnc}</span>}{ce.telefono && <span><I n="phone" /> {ce.telefono}</span>}

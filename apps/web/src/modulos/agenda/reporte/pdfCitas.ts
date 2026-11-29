@@ -1,5 +1,5 @@
 import type { TDocumentDefinitions, Content } from 'pdfmake/interfaces';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 
 /**
  * «Exportar a PDF» de la Agenda = exportar-pdf.php: carta horizontal o vertical, logo, «Listado de Citas», filtros
@@ -38,7 +38,7 @@ export function celda(c: ColExport, r: Record<string, unknown>): string {
 async function logoDataUrl(ruta: string | null) {
   if (!ruta) return null;
   try {
-    const b = await (await fetch(urlCrm(ruta)!, { mode: 'cors' })).blob();
+    const b = await (await fetch(urlArchivo(ruta)!, { credentials: 'include' })).blob();
     return await new Promise<string>((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = mal; r.readAsDataURL(b); });
   } catch { return null; }
 }

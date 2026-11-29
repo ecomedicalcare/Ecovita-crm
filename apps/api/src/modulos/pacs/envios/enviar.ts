@@ -1,5 +1,6 @@
 import type { RespEnvioPacs } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
+import { copiaDe } from '../../migracion/archivos/fuentes';
 import { leerArchivo } from '@/lib/archivos';
 import { cfgTexto } from '../../acceso/config';
 import type { Peticion } from '../../acceso/registro';
@@ -51,9 +52,10 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
     const cols: Adjunto[] = [];
     if (i.collages === true) {
       for (const e of est) for (const c of e.collages) {
-        const a = await uno<F>('SELECT ruta_relativa, lower(coalesce(extension, \'\')) AS x FROM pacs.archivos WHERE id = :id', { id: c.id });
+        const a = await uno<F>('SELECT ruta_relativa, legacy_id, lower(coalesce(extension, \'\')) AS x FROM pacs.archivos WHERE id = :id', { id: c.id });
         if (!a || total + c.bytes > MAX_MB * 1048576) { sinCol = true; continue; }
-        const b = await leerArchivo(s(a.ruta_relativa)).catch(() => null);
+        const rel = a.legacy_id != null ? await copiaDe('pacs.archivos', 'ruta_relativa', c.id) : s(a.ruta_relativa); // del CRM: su copia (des-1)
+        const b = rel ? await leerArchivo(rel).catch(() => null) : null;
         if (!b) { avisos.push(`No se encontró el collage «${c.nombre}».`); continue; }
         total += b.length; cols.push({ filename: `${e.numero}_${c.nombre}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '_'), content: b, contentType: MIME[s(a.x)] ?? 'application/octet-stream' });
       }

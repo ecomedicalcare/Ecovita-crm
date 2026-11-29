@@ -1,6 +1,6 @@
 import qrcode from 'qrcode-generator';
 import { METODOS_COBRO, urlTimbreEcf, type PdfVenta } from '@ecovita/shared';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { urlValidarFactura } from './hoja';
 
 /**
@@ -44,7 +44,7 @@ const qrImg = (url: string) => { const q = qrcode(0, 'M'); q.addData(url); q.mak
 
 /** Encabezado del emisor (lo comparten factura, recibo y cierre de caja). */
 export function cabeceraTicket(c: PdfVenta['centro'], conLogo: boolean) {
-  const logo = conLogo && c.logo ? urlCrm(c.logo) : null;
+  const logo = conLogo && c.logo ? urlArchivo(c.logo) : null;
   return `<div class="c">${logo ? `<img class="logo" src="${e(logo)}" alt="">` : ''}<div class="emp">${e(c.nombre)}</div>
 ${c.rnc ? `<div>RNC: ${e(c.rnc)}</div>` : ''}${c.direccion ? `<div class="s">${e(c.direccion)}</div>` : ''}${c.telefono || c.whatsapp ? `<div class="s">Tel.: ${e([c.telefono, c.whatsapp].filter(Boolean).join(' · '))}</div>` : ''}</div>`;
 }

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Icono, money } from '@/kit';
-import { urlCrm } from '@/lib/crm';
 import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /** Piezas de la ficha (pac-components.php § 1): fechas, insignias de estado, vacío, cabecera, botón, fila y acción. */
@@ -50,11 +49,11 @@ export function Btn({ to, ico, txt, v, onClick }: { to?: string; ico: string; tx
   const cls = `pv-btn${v ? ` pv-btn--${v}` : ''}`;
   if (!to) return <button type="button" className={cls} onClick={onClick}><Icono n={ico} /> {txt}</button>;
   return to.startsWith('/') ? <Link to={to} className={cls}><Icono n={ico} /> {txt}</Link>
-    : <a href={urlCrm(to) ?? to} className={cls} target="_blank" rel="noopener"><Icono n={ico} /> {txt}</a>;
+    : <a href={to} className={cls} target="_blank" rel="noopener"><Icono n={ico} /> {txt}</a>;
 }
 export const Act = ({ to, ico, t, onClick }: { to?: string; ico: string; t: string; onClick?: () => void }) =>
   to?.startsWith('/') ? <Link to={to} className="pv-act" title={t} aria-label={t}><Icono n={ico} /></Link>
-    : to ? <a href={urlCrm(to) ?? to} className="pv-act" title={t} aria-label={t} target="_blank" rel="noopener"><Icono n={ico} /></a>
+    : to ? <a href={to} className="pv-act" title={t} aria-label={t} target="_blank" rel="noopener"><Icono n={ico} /></a>
     : <button type="button" className="pv-act" title={t} aria-label={t} onClick={onClick}><Icono n={ico} /></button>;
 
 export function Item({ ico, t, s, badge, acts, tono, i }: { ico: string; t: ReactNode; s?: ReactNode; badge?: ReactNode; acts?: ReactNode; tono?: string; i: number }) {

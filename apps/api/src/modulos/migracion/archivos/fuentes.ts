@@ -1,3 +1,5 @@
+import { uno } from '@/lib/pg';
+
 /**
  * des-1 · De dónde sale cada archivo del CRM viejo (docs/modulos/desvincular.md §1–§2) y a qué subcarpeta de la carpeta
  * propia de Ecognia va. Los nombres de tabla y columna son fijos (nunca vienen del navegador), así que se pueden poner en
@@ -38,7 +40,7 @@ export const FUENTES: Fuente[] = [
   F('gastos', 'Comprobantes de gastos', 'contabilidad.gastos', 'comprobante_path', 'finanzas'),
   F('caja_chica', 'Comprobantes de caja chica', 'contabilidad.caja_chica_movimientos', 'comprobante_path', 'finanzas'),
   F('conciliaciones', 'Estados de cuenta', 'contabilidad.conciliaciones', 'archivo', 'finanzas'),
-  F('items_imagen', 'Imágenes de ítems', 'finanzas.items', 'imagen_path', 'finanzas'),
+  F('items_imagen', 'Imágenes de ítems', 'finanzas.items', 'imagen_path', 'items'),
   F('inv_doc_resp', 'Firmas de inventario (documentos, responsable)', 'inventario.documentos', 'firma_responsable', 'inventario'),
   F('inv_doc_rec', 'Firmas de inventario (documentos, receptor)', 'inventario.documentos', 'firma_receptor', 'inventario'),
   F('inv_mov_resp', 'Firmas de inventario (movimientos, responsable)', 'inventario.movimientos', 'firma_responsable', 'inventario'),
@@ -73,4 +75,14 @@ export const pareceRuta = (r: string) => r.length < 400 && /^[\w./ ()áéíóú�
 export function candidatas(ruta: string): string[] {
   const r = ruta.replace(/\\/g, '/').replace(/^\/+/, '').replace(/^https?:\/\/[^/]+\//i, '');
   return [...new Set([r, r.startsWith('uploads/') || r.startsWith('images/') ? '' : `uploads/${r}`].filter(Boolean))];
+}
+
+/**
+ * des-2 · La copia de un archivo del CRM (ruta relativa en la carpeta de Ecognia, sin «ecognia:») o null si todavía no se
+ * copió. Para los módulos que sirven sus propios archivos con su permiso (estudios de evaluaciones, imágenes de PACS).
+ */
+export async function copiaDe(tabla: string, columna: string, filaId: number): Promise<string | null> {
+  const r = await uno<{ ruta_nueva: string }>(`SELECT ruta_nueva FROM sistema.archivos_copiados
+    WHERE tabla = :t AND columna = :c AND fila_id = :id AND estado = 'copiado' ORDER BY copiado_en DESC LIMIT 1`, { t: tabla, c: columna, id: filaId }).catch(() => null);
+  return r?.ruta_nueva?.startsWith('ecognia:') ? r.ruta_nueva.slice('ecognia:'.length) : null;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PrepFirmaDl } from '@ecovita/shared';
 import { Icono, REDUCIDO } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import type { EstadoFirma } from './estado';
 import type { ResFirma } from './guardar';
 import type { PasoK } from './Kiosco';
@@ -95,7 +95,7 @@ function Listo({ d, res, pila }: { d: PrepFirmaDl; res: ResFirma; pila: string }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <>
     <div className="dlf-k__sellado dls-host" ref={ref} aria-hidden="true"><div className="dlf-k__hojita"><i /><i /><i /><i className="is-c" /><span className="dlf-k__firmitas"><b /><b /><b /></span></div>
-      <div className="dlf-k__sello dls-sello is-espera" hidden={!d.clinica.sello.mostrar}>{d.clinica.sello.ruta ? <img src={urlCrm(d.clinica.sello.ruta) ?? ''} alt="" /> : <div className="dl-sello-vacio" />}</div>
+      <div className="dlf-k__sello dls-sello is-espera" hidden={!d.clinica.sello.mostrar}>{d.clinica.sello.ruta ? <img src={urlArchivo(d.clinica.sello.ruta) ?? ''} alt="" /> : <div className="dl-sello-vacio" />}</div>
       <div className="dlf-k__timbre" /></div>
     <h2>¡Listo! Gracias{pila && `, ${pila}`}</h2><p>Su documento quedó firmado y sellado.</p>
     <div className="dlf-k__codigo"><span>Código</span><b id="dlfKCodigo">{res.codigo || '—'}</b></div>

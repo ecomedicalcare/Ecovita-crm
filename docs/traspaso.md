@@ -174,7 +174,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >   dependen del CRM.
 > - **des-1 hecho** (migración **079**): `/migracion` › «Archivos del CRM» copia a `Ecognia/` desde `uploads/` subida por FTP
 >   a `Ecognia/_crm/` (lo clínico del PHP no se descarga por la web). No cambia las columnas todavía. Pasos del servidor en
->   `pendientes-produccion.md`. **Sigue des-2** (pantallas leyendo de Ecognia, quitar `urlCrm()`).
+>   `pendientes-produccion.md`.
+> - **des-2 hecho:** imágenes por `/api/archivos/img` (pase de imágenes en cookie, permiso por carpeta) y `/api/publico/logo`;
+>   `urlCrm()` eliminado; PACS y estudios del CRM desde su copia. Solo quedan páginas PHP en `lib/crm-pendiente.ts`.
+>   **Sigue des-3** (subir foto, firma y sello en Ecognia).
 
 > **29-nov · Plan de Email marketing (propuesta):** `docs/plan-email-marketing.md` (em-0 … em-8). Valida el prompt
 > «SaaS multi-tenant» contra Ecognia: sin `tenant_id` (una instalación por clínica), cola en PostgreSQL con BullMQ opcional

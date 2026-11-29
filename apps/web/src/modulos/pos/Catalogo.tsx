@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Icono, PestanasGoo, Vacio } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { fmt } from './Cifras';
 import type { ItemPos } from './api';
 
@@ -36,7 +36,7 @@ export function Catalogo({ items, categorias, enRecibo, onAgregar, onMantener }:
       {!vistos.length ? <Vacio icono="search-x" titulo="Nada coincide" detalle={q ? `No hay servicios con «${q}» en esta familia.` : 'Esta familia no tiene servicios activos.'} /> : (
         <ul className="pos-grid">
           {vistos.map((it) => {
-            const img = urlCrm(it.imagen), n = enRecibo.get(it.id) ?? 0;
+            const img = urlArchivo(it.imagen), n = enRecibo.get(it.id) ?? 0;
             return (
               <li key={it.id}><button type="button" className={`pos-card${n ? ' is-en' : ''}`} aria-label={`${it.nombre}, RD$ ${fmt(it.precio)}${n ? `, ${n} en el recibo` : ''}`}
                 onPointerDown={() => bajar(it)} onPointerUp={soltar} onPointerLeave={soltar} onPointerCancel={soltar}

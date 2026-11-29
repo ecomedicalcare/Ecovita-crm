@@ -1,30 +1,30 @@
 import type { PdfDoc } from '@ecovita/shared';
-import { apiBlob } from '@/lib/api';
-import { CRM_PUBLICO_URL } from '@/lib/crm';
 import { PAPEL } from './cuerpo';
 import { documentoHtml } from './hoja';
 
 /**
  * El PDF como archivo (para adjuntarlo al correo y para el ZIP), dibujado con el MISMO HTML de la hoja: cada hoja se
  * pinta en un lienzo a buena resolución y se pone en una página del tamaño del papel configurado (carta, media o A5).
- * Las imágenes del CRM (logo, firma, sellos) pasan por la API para poder dibujarlas. Las librerías se cargan al usarlo.
+ * Las imágenes (logo, firma, sellos; lib/archivos.ts, des-2) se incrustan antes como data: para que el lienzo las copie
+ * siempre. Las librerías se cargan al usarlo.
  */
 const cacheImg = new Map<string, Promise<string | null>>();
 
-function comoDataUrl(url: string, base: string): Promise<string | null> {
+function comoDataUrl(url: string): Promise<string | null> {
   if (!cacheImg.has(url)) {
-    const ruta = url.slice(CRM_PUBLICO_URL.length + 1);
-    cacheImg.set(url, apiBlob(`${base}?r=${encodeURIComponent(ruta)}`)
+    cacheImg.set(url, fetch(url, { credentials: 'include' })
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
       .then((b) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b); }))
       .catch(() => null));
   }
   return cacheImg.get(url)!;
 }
 
-/** Cambia las imágenes del CRM por su contenido (data:) para que el lienzo pueda copiarlas. */
-export async function incrustar(html: string, base: string) {
-  const urls = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]!).filter((u) => u.startsWith(`${CRM_PUBLICO_URL}/`)))];
-  const datos = await Promise.all(urls.map((u) => comoDataUrl(u, base)));
+/** Cambia las imágenes servidas por Ecognia por su contenido (data:) para que el lienzo pueda copiarlas. */
+export async function incrustar(html: string, _base?: string) {
+  const esImagen = (u: string) => /\/api\/(archivos\/img|publico\/logo)\?r=/.test(u.replace(/&amp;/g, '&'));
+  const urls = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]!).filter(esImagen))];
+  const datos = await Promise.all(urls.map((u) => comoDataUrl(u.replace(/&amp;/g, '&'))));
   return urls.reduce((h, u, i) => h.replaceAll(`src="${u}"`, datos[i] ? `src="${datos[i]}"` : 'src="" data-sin="1"'), html);
 }
 

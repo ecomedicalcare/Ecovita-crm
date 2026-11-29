@@ -66,3 +66,22 @@ export async function verificarRefresh(token: string): Promise<RefreshClaims> {
 }
 
 export const hashJti = (jti: string) => createHash('sha256').update(jti).digest('hex');
+
+/**
+ * des-2 · Pase de imágenes: va en una cookie httpOnly que solo viaja a /api/archivos, para que un <img> del mismo sitio
+ * pueda pedir fotos, logos, firmas y sellos sin el token (que vive en memoria). Audiencia propia: no sirve como token de
+ * acceso, y la API comprueba en cada uso que su sesión (familia) siga viva.
+ */
+export interface PaseImagen { sub: string; rol: string; fam: string }
+export async function firmarPaseImagen(p: PaseImagen): Promise<string> {
+  const e = env();
+  // Sin la lista de permisos (la cookie pasaría de 4 KB y el navegador la descartaría): se consultan en el servidor
+  return new SignJWT({ rol: p.rol, fam: p.fam })
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' }).setSubject(p.sub).setIssuer(e.JWT_ISSUER).setAudience('ecognia-img')
+    .setIssuedAt().setExpirationTime(`${e.JWT_REFRESH_TTL}s`).sign(clave(e.JWT_ACCESS_SECRET));
+}
+export async function verificarPaseImagen(token: string): Promise<PaseImagen> {
+  const e = env();
+  const { payload } = await jwtVerify(token, clave(e.JWT_ACCESS_SECRET), { issuer: e.JWT_ISSUER, audience: 'ecognia-img', algorithms: ['HS256'] });
+  return { sub: String(payload.sub ?? ''), rol: String(payload.rol ?? ''), fam: String(payload.fam ?? '') };
+}

@@ -1,7 +1,7 @@
 import type { FiltrosItem, ItemDet, OpcionesItems, PaginaItems, PulsoItems } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 
 /** Ítems (item-actions.php → /api/items/:accion). Los filtros viven en la URL. */
 export const B = '/api/items/';
@@ -27,4 +27,4 @@ export async function enviar<T = { msg: string }>(accion: string, datos: Record<
 }
 export const refrescar = () => { for (const k of ['listar', 'pulso', 'opciones', 'papelera', 'item', 'salud']) invalidar(`${B}${k}`); };
 /** Imagen del ítem: incrustada (Ecognia) o del CRM mientras convivan. */
-export const imgDe = (src: string | null) => (!src ? null : src.startsWith('data:') ? src : urlCrm(src));
+export const imgDe = (src: string | null) => (!src ? null : src.startsWith('data:') ? src : urlArchivo(src));

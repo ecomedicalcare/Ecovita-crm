@@ -79,7 +79,9 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
       de `Ecognia/_crm/` (queda `Ecognia/_crm/uploads/…`). Si hay logos en `images/` del CRM, también: `Ecognia/_crm/images/`.
 - [ ] En `/migracion` › **Archivos del CRM**: «Copiar desde la carpeta» hasta que «Por copiar» quede en 0. Revisar el
       «CSV de faltantes»: buscar cada uno en el servidor del CRM, subirlo a `_crm` y «Reintentar faltantes».
-- [ ] Al terminar des-2 (las pantallas ya leen de Ecognia), borrar `Ecognia/_crm/`: tiene datos clínicos y no hace falta más.
+- [ ] Cuando «Por copiar» quede en 0: dejar **vacío** `CRM_PUBLICO_URL` en `.env.production` (corta el último lazo: la API
+      ya no pide nada al CRM) y borrar `Ecognia/_crm/` (tiene datos clínicos y no hace falta más). Probar fotos, logos y PDF.
+- [ ] `VITE_CRM_PUBLICO_URL` solo lo usa `lib/crm-pendiente.ts` (páginas PHP aún sin versión); se quita en des-4.
 
 ## 3 · Revisión final: ninguna conexión con el CRM PHP (al terminar TODAS las migraciones)
 Pedido de Carlos: antes de apagar el CRM PHP, revisar todo Ecognia, módulo por módulo, para que nada siga apuntando al CRM viejo.

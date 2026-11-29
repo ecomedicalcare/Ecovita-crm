@@ -1,12 +1,12 @@
 import type { CentroDoc } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
-import { env } from '@/lib/env';
+import { comoDataUri } from '@/lib/imagenes';
 import { imgPara } from '../../docmed/archivo';
 
 /**
  * Datos del centro para el carnet y el membrete de los PDF = iv_pdf_ctx() + cfg_clinica() del CRM (mismas claves y
- * valores por defecto). El logo vive en el servidor del CRM: se descarga una vez (como máximo 600 KB, solo imágenes)
- * y se guarda en memoria 10 minutos para incrustarlo en el PDF. Si no se puede leer, el PDF sale sin logo.
+ * valores por defecto). El logo se lee una vez (como máximo 600 KB, solo imágenes) y se guarda en memoria
+ * 10 minutos para incrustarlo en el PDF. Si no se puede leer, el PDF sale sin logo.
  */
 const TTL_MS = 10 * 60 * 1000;
 const CLAVES = ['clinic_name', 'clinic_nombre_com', 'clinic_specialty', 'clinic_especialidad', 'clinic_address', 'clinic_phone', 'clinic_whatsapp',
@@ -17,18 +17,11 @@ export const olvidarCache = () => { cache = null; };
 
 const limpiar = (p: string) => p.replace(/\\/g, '/').replace(/^\/+/, '');
 
+/** El logo incrustado (máx. 600 KB), leído de la carpeta de Ecognia o de su copia de des-1 (lib/imagenes.ts). */
 async function logoComoData(ruta: string): Promise<string | null> {
   if (/^data:image\/(png|jpe?g|webp);base64,/.test(ruta)) return ruta.length > 800_000 ? null : ruta;
-  if (!ruta || ruta.includes('..') || /^[a-z]+:/i.test(ruta)) return null;
-  try {
-    const r = await fetch(`${env().CRM_PUBLICO_URL.replace(/\/$/, '')}/${ruta}`, { signal: AbortSignal.timeout(5000) });
-    const tipo = r.headers.get('content-type') ?? '';
-    if (!r.ok || !/^image\/(png|jpe?g)/.test(tipo)) return null;
-    const buf = Buffer.from(await r.arrayBuffer());
-    return buf.length > 600_000 ? null : `data:${tipo.split(';')[0]};base64,${buf.toString('base64')}`;
-  } catch {
-    return null;
-  }
+  const d = await comoDataUri(ruta);
+  return d && /^data:image\/(png|jpe?g|webp);/.test(d) && d.length <= 800_000 ? d : null;
 }
 
 export async function centroDoc(): Promise<CentroDoc> {

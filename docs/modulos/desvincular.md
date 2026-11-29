@@ -68,7 +68,35 @@ La herramienta de des-1 distingue las dos.
     - las filas de PACS subidas en Ecognia no se tocan;
     - los botones probados en la pantalla.
   - `qa-responsive`: todo se ajusta de 240 a 1440 px; en celular se ven solo las fuentes con archivos.
-- [ ] des-2 · `ImagenPrivada` en el kit y un endpoint de imágenes por permiso; se quitan `urlCrm()` y `CRM_PUBLICO_URL`
+- [x] des-2 · imágenes sin el CRM (29-nov):
+  - **API `lib/imagenes.ts`:** una sola puerta para logos, fotos, firmas, sellos, imágenes de ítems y la receta de la cita.
+    Lee `ecognia:<sub>/…`, las rutas viejas ya copiadas en des-1 y, solo en la transición, el CRM desde el servidor (si
+    `CRM_PUBLICO_URL` tiene valor).
+    - Las carpetas clínicas del CRM nunca salen por ahí.
+    - `docmed/archivo.ts` y sus más de 20 usos pasan por ella; el carnet ya no descarga del CRM.
+  - **`GET /api/archivos/img?r=`:** como un `<img>` no manda el token, la sesión llega en un **pase de imágenes**.
+    - Es una cookie httpOnly, SameSite=Strict, que solo viaja a `/api/archivos`, con audiencia propia (no sirve como
+      token) y solo usuario, rol y sesión (los permisos se consultan en el servidor, con caché de 60 s).
+    - Deja de valer al cerrar o revocar la sesión.
+    - Permiso por carpeta: `pacientes/` pide ver pacientes, citas, historia, evaluaciones, certificados o PACS; `agenda/`
+      pide ver citas.
+  - **`GET /api/publico/logo?r=`:** solo los logos configurados de la clínica, para las validaciones por QR. Firmas y
+    sellos siguen viajando incrustados.
+  - **Web:** `urlCrm()` y `lib/crm.ts` eliminados; 48 archivos usan `urlArchivo()` / `urlLogoPublico()`. Los PDF incrustan
+    las imágenes nuevas (`docmed/pdf/bytes.ts`).
+  - **Estudios de Evaluación e imágenes de PACS del CRM** se abren (y se envían) desde su copia (`copiaDe()`); sin copiar
+    se marcan «Por copiar». Ya no hay «Ver en el CRM».
+  - **CSP:** `connect-src` sin el dominio del CRM.
+  - **Quedan en `lib/crm-pendiente.ts`** solo las páginas PHP sin versión aquí: `papelera.php` (pap-2), firma del médico
+    (des-3), secciones de Configuración en espera y `PaginaPendiente`.
+  - **Probado** con la API real, la base local y `CRM_PUBLICO_URL` vacío:
+    - rutas viejas copiadas y propias: 200;
+    - carpeta clínica: 403; salir de la carpeta: 400; sin cookie: 401;
+    - usuario sin permiso de pacientes: 403 en la foto de un paciente y 200 en la de un usuario;
+    - tras cerrar sesión: 401;
+    - logo público configurado: 200; otra ruta: 404;
+    - imagen de PACS del CRM servida desde su copia;
+    - en el navegador, las fotos cargan y no hay ninguna petición a `ecomedicc.do`.
 - [ ] des-3 · subir y quitar foto, firma y sello en Usuarios, Mi perfil, Médicos y Mi empresa
 - [ ] des-4 · prueba con `ecomedicc.do` bloqueado: cero peticiones al CRM viejo
 

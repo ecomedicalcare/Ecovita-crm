@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Icono } from '@/kit';
 import { api } from '@/lib/api';
-import { urlCrm } from '@/lib/crm';
+import { urlLogoPublico } from '@/lib/archivos';
 import { telonAbrir } from '@/lib/telon';
 import '../../certificados/validar/validar.css';
 
@@ -26,7 +26,7 @@ export default function PaginaValidarRs() {
     api<ValidarRs>(`/api/publico/reporte-salud?token=${encodeURIComponent(token)}`, { cache: 'no-store' }).then(setR).catch((e: Error) => setErr(e.message || 'No se pudo validar el reporte.'));
   }, [token]);
   useEffect(() => { document.title = `Validación de reporte de salud — ${r?.centro.nombre ?? 'Ecomedicc'}`; }, [r]);
-  const ok = r?.estado === 'vigente', ce = r?.centro, logo = ce?.logo ? urlCrm(ce.logo) : null;
+  const ok = r?.estado === 'vigente', ce = r?.centro, logo = ce?.logo ? urlLogoPublico(ce.logo) : null;
   return (
     <div className="vc-raiz">
       <main className="vc-wrap">

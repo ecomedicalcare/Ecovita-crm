@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { enCrm, rutaCarnet, rutaHistoria } from '../api';
 import { edad } from '../form/util';
 import { Etiquetas } from './Etiquetas';
@@ -40,7 +40,7 @@ export function Hero({ d, puede }: Props) {
       )}
       <div className="pv-hero__main">
         <div className="pv-avatar is-in" style={{ ['--p' as string]: p.completitud }} title={`Expediente completo al ${p.completitud}%`}>
-          <span className="pv-avatar__img is-static">{p.foto && !rota ? <img src={urlCrm(p.foto) ?? undefined} alt={`Foto de ${p.nombre}`} onError={() => setRota(true)} /> : <span>{ini}</span>}</span>
+          <span className="pv-avatar__img is-static">{p.foto && !rota ? <img src={urlArchivo(p.foto) ?? undefined} alt={`Foto de ${p.nombre}`} onError={() => setRota(true)} /> : <span>{ini}</span>}</span>
           <b className="pv-avatar__pct">{p.completitud}%</b>
         </div>
         <div className="pv-hero__id">

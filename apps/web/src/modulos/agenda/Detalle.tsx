@@ -4,7 +4,7 @@ import { Origen } from './Origen';
 import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonEnlace, Icono, Panel, abrirMenu, fechaHora, hace, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { rutaHcPaciente } from '../historia/rutas';
 import { claveCita, cita, enviar } from './api';
 import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
@@ -127,7 +127,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
         </section>
         <Clinico x={d?.extras} />
         {(c.notas || c.mensaje_contacto) && <section className="ag-det__sec"><h5><Icono n="sticky-note" /> Notas</h5>{c.notas && <p className="hc-pre">{c.notas}</p>}{c.mensaje_contacto && <p className="hc-pre ck-muted">{c.mensaje_contacto}</p>}</section>}
-        {c.imagen_receta && <section className="ag-det__sec"><h5><Icono n="image" /> Receta adjunta</h5><a href={urlCrm(c.imagen_receta) ?? '#'} target="_blank" rel="noopener"><img className="ag-det__img" src={urlCrm(c.imagen_receta) ?? ''} alt="Receta adjunta" /></a></section>}
+        {c.imagen_receta && <section className="ag-det__sec"><h5><Icono n="image" /> Receta adjunta</h5><a href={urlArchivo(c.imagen_receta) ?? '#'} target="_blank" rel="noopener"><img className="ag-det__img" src={urlArchivo(c.imagen_receta) ?? ''} alt="Receta adjunta" /></a></section>}
         {!!d?.historial.length && (
           <section className="ag-det__sec"><h5><Icono n="history" /> Historial</h5>
             <ul className="ag-det__hist">{d.historial.map((h, i) => <li key={i}><b>{frase(h.accion, h.estado_nuevo)}</b><small>{fechaHora(h.fecha)}{h.usuario ? ` · ${h.usuario}` : ''}</small></li>)}</ul>

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import type { ValidarEval } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { api, ErrorApi } from '@/lib/api';
-import { urlCrm } from '@/lib/crm';
+import { urlLogoPublico } from '@/lib/archivos';
 import { telonAbrir } from '@/lib/telon';
 import '../../certificados/validar/validar.css';
 
@@ -32,7 +32,7 @@ export default function PaginaValidarEval() {
       .catch((x) => setErr({ msg: x instanceof ErrorApi ? x.message : 'No se pudo verificar la evaluación.', bloqueado: x instanceof ErrorApi && x.status === 429 }));
   }, [token]);
   useEffect(() => { document.title = `Validación de evaluación médica — ${e?.centro.nombre ?? 'Ecomedicc'}`; }, [e]);
-  const ce = e?.centro, logo = ce?.logo ? urlCrm(ce.logo) : null, [tono, ico, t, s] = EST[e?.estado ?? 'anulada'];
+  const ce = e?.centro, logo = ce?.logo ? urlLogoPublico(ce.logo) : null, [tono, ico, t, s] = EST[e?.estado ?? 'anulada'];
   return (
     <div className="vc-raiz">
       <main className="vc-wrap">

@@ -1,6 +1,6 @@
 import qrcode from 'qrcode-generator';
 import { fechaFirmaEcf, urlTimbreEcf, type PdfVenta } from '@ecovita/shared';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { C, PAPEL, dmy, e, medidas } from '../../docmed/pdf/cuerpo';
 import { COLOR, cuerpoFactura } from './cuerpo';
 import { firmas } from './firmas';
@@ -21,7 +21,7 @@ function urlQr(p: PdfVenta) {
 
 function pie(p: PdfVenta, k: number) {
   const { pt, mm } = medidas(k), d = p.doc, color = COLOR[d.tipo] ?? COLOR.factura, c = p.centro;
-  const sello = p.cfg.sello && c.sello ? urlCrm(c.sello) : null;
+  const sello = p.cfg.sello && c.sello ? urlArchivo(c.sello) : null;
   const q = qrcode(0, 'M'); q.addData(urlQr(p)); q.make();
   const qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace('<svg ', `<svg style="width:${mm(22)};height:${mm(22)};display:block" `);
   const ahora = new Date().toLocaleString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '');
@@ -52,7 +52,7 @@ ${selloTd}
 /** Documento completo listo para imprimir o «Guardar como PDF» (y para htmlABytes al adjuntarlo al correo). */
 export function documentoFactura(p: PdfVenta, publico = false) {
   const [[ancho, alto], k, margen] = PAPEL[p.cfg.formato], d = p.doc, color = COLOR[d.tipo] ?? COLOR.factura;
-  const logo = p.cfg.logo && p.centro.logo ? urlCrm(p.centro.logo) : null;
+  const logo = p.cfg.logo && p.centro.logo ? urlArchivo(p.centro.logo) : null;
   return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(d.numero)}${d.ncf ? ` · ${e(d.ncf)}` : ''}</title>
 <style>*{box-sizing:border-box} body{margin:0;background:#e5eaf2;font-family:'DejaVu Sans',Arial,Helvetica,sans-serif;color:#1e293b;}
 .bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid #dbe3ee}

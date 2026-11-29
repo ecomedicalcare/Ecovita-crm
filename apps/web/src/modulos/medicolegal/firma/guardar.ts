@@ -1,6 +1,6 @@
 import type { PrepFirmaDl } from '@ecovita/shared';
 import { confirmar } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { enviar } from '../api';
 import { verPdf } from '../pdf/archivo';
 import type { EstadoFirma } from './estado';
@@ -43,7 +43,7 @@ export async function desdePanel(d: PrepFirmaDl, e: EstadoFirma, ir: (id: number
     const r = await enviarFirma(d, e, { modo_firma: 'pad', lectura_seg: '', firma_paciente: e.firmaPac, nombre_paciente_firmado: nombre, puntos_confirmados: JSON.stringify(e.puntos),
       firmante_tipo: e.tipo, firmante_nombre: e.esRep ? rep.nombre : '', firmante_parentesco: e.esRep ? rep.par : '', firmante_cedula: e.esRep ? rep.ced : '' });
     const firmas = [e.esRep ? 'Representante' : 'Paciente', ...(t.nombre.trim() ? ['Testigo'] : []), e.medicoId ? 'Médico' : 'Dirección'];
-    await listo({ codigo: r.codigo, huella: r.hash || r.huella, sello: d.clinica.sello.mostrar && d.clinica.sello.ruta ? urlCrm(d.clinica.sello.ruta) ?? '' : '', clinica: d.clinica.nombre, firmas,
+    await listo({ codigo: r.codigo, huella: r.hash || r.huella, sello: d.clinica.sello.mostrar && d.clinica.sello.ruta ? urlArchivo(d.clinica.sello.ruta) ?? '' : '', clinica: d.clinica.nombre, firmas,
       sub: `${e.esRep ? `${esc(rep.nombre)} firmó en representación de <b>${esc(nombre)}</b>` : `<b>${esc(nombre)}</b> firmó`}. El texto quedó congelado y sellado con su huella.`,
       pdf: () => void verPdf(r.doc_id) });
     ir(r.doc_id);

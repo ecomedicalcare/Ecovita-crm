@@ -1,5 +1,5 @@
 import { Bandera, Icono } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { dmy, dmyHm } from '../util';
 import type { ValCert } from './tipos';
 
@@ -37,8 +37,8 @@ export function Tarjeta({ c }: { c: ValCert }) {
           {activo && c.fecha_inicio && <div><dt>Período</dt><dd>{dmy(c.fecha_inicio)} — {c.fecha_fin ? dmy(c.fecha_fin) : '…'}</dd></div>}
         </dl>
         {(c.medico.firma || c.medico.sello) && <div className="vc-firmas">
-          {c.medico.firma && <figure><span className="vc-firmas__papel"><img src={urlCrm(c.medico.firma)!} alt="Firma del médico" /></span><figcaption>Firma</figcaption></figure>}
-          {c.medico.sello && <figure className={`vc-sello${c.medico.sello_redondo ? ' vc-sello--redondo' : ''}`}><span className="vc-firmas__papel"><img src={urlCrm(c.medico.sello)!} alt="Sello del médico" /></span><figcaption>Sello</figcaption></figure>}
+          {c.medico.firma && <figure><span className="vc-firmas__papel"><img src={urlArchivo(c.medico.firma)!} alt="Firma del médico" /></span><figcaption>Firma</figcaption></figure>}
+          {c.medico.sello && <figure className={`vc-sello${c.medico.sello_redondo ? ' vc-sello--redondo' : ''}`}><span className="vc-firmas__papel"><img src={urlArchivo(c.medico.sello)!} alt="Sello del médico" /></span><figcaption>Sello</figcaption></figure>}
         </div>}
       </section>
       {activo && sv && (sv.ta_s || sv.fc || sv.peso) ? <section className="vc-sec"><h2 className="vc-sec__t"><I n="heart-pulse" /> Signos vitales registrados</h2>

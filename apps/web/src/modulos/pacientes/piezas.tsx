@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { FilaPaciente } from '@ecovita/shared';
 import { ETIQUETAS_PACIENTE } from '@ecovita/shared';
 import { Icono, abrirMenu, money } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { enCrm, rutaCarnet, rutaHistoria } from './api';
 
 /** Piezas compartidas por la fila y la tarjeta (pacientes_lista.js: avatar, alertas, HC, progreso, menú). */
@@ -26,7 +26,7 @@ export interface AccionesFila {
 /** Foto o iniciales; si la foto no carga, quedan las iniciales. */
 export function Cara({ p }: { p: FilaPaciente }) {
   const [rota, setRota] = useState(false);
-  return p.foto && !rota ? <img src={urlCrm(p.foto) ?? undefined} alt="" loading="lazy" onError={() => setRota(true)} /> : <span>{p.iniciales || '?'}</span>;
+  return p.foto && !rota ? <img src={urlArchivo(p.foto) ?? undefined} alt="" loading="lazy" onError={() => setRota(true)} /> : <span>{p.iniciales || '?'}</span>;
 }
 
 /** pm-av: avatar con el color del sexo y el anillo de completitud del expediente. */
