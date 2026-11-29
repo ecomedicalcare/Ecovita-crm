@@ -36,6 +36,8 @@ const PaginaValidarRs = lazy(() => import('@/modulos/reporte-salud/validar/Pagin
 /** Verificación pública del QR de los documentos médico-legales (documentos_legales_verificar.php). */
 const PaginaValidarDl = lazy(() => import('@/modulos/medicolegal/validar/PaginaValidarDl'));
 const PaginaValidarFactura = lazy(() => import('@/modulos/ventas/validar/PaginaValidarFactura'));
+/** Centro legal público (privacidad.php, sl-3): sin sesión. */
+const PaginaLegal = lazy(() => import('@/modulos/legal/PaginaLegal'));
 const PaginaPos = lazy(() => import('@/modulos/pos/offline/EntradaPos')); // pos-3: con sesión o, sin internet, con PIN
 
 iniciarTema(); // igual que theme-toggle.js del CRM, antes de pintar
@@ -67,6 +69,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/validar/reporte-salud" element={<Suspense fallback={null}><PaginaValidarRs /></Suspense>} />
           <Route path="/validar/medico-legal" element={<Suspense fallback={null}><PaginaValidarDl /></Suspense>} />
           <Route path="/validar/factura" element={<Suspense fallback={null}><PaginaValidarFactura /></Suspense>} />
+          <Route path="/privacidad" element={<Suspense fallback={null}><PaginaLegal /></Suspense>} />
+          <Route path="/legal" element={<Suspense fallback={null}><PaginaLegal /></Suspense>} />
           <Route path="/verificar-2fa" element={<PaginaVerificar2fa />} />
           <Route path="/recuperar-contrasena" element={<PaginaRecuperar />} />
           <Route path="/restablecer-contrasena" element={<PaginaRestablecer />} />

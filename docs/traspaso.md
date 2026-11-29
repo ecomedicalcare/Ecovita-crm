@@ -178,6 +178,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > - **des-2 hecho:** imágenes por `/api/archivos/img` (pase de imágenes en cookie, permiso por carpeta) y `/api/publico/logo`;
 >   `urlCrm()` eliminado; PACS y estudios del CRM desde su copia. Solo quedan páginas PHP en `lib/crm-pendiente.ts`.
 >   **Sigue des-3** (subir foto, firma y sello en Ecognia).
+> - **Soporte y Legal (Carlos: «procede»):** sl-1 `/ayuda` y sl-3 `/privacidad` y `/legal` (públicas, con versión) ya no abren
+>   el CRM. Ficha `docs/modulos/soporte-legal.md`. **sl-0 hecho:** `docs/legal/marco-legal.md` y `mapa-datos.md` (riesgos
+>   altos y decisiones para Carlos en la ficha).
 
 > **29-nov · Plan de Email marketing (propuesta):** `docs/plan-email-marketing.md` (em-0 … em-8). Valida el prompt
 > «SaaS multi-tenant» contra Ecognia: sin `tenant_id` (una instalación por clínica), cola en PostgreSQL con BullMQ opcional
