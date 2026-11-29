@@ -1,6 +1,6 @@
 import type { FichaMedicoPdf } from '@ecovita/shared';
 import { api } from '@/lib/api';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { activarDoc } from '@/lib/ventanaDoc';
 import { guardar, htmlABytes } from '../../docmed/pdf/bytes';
 import { CARTA, envolver } from '../../evaluaciones/pdf/hoja';
@@ -15,7 +15,7 @@ import { CSS_INV, fh, membrete, pieInv } from '../../inventario/pdf/membrete';
  */
 const DIAS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const A4: [number, number] = [210, 297];
-const src = (s: string | null | undefined) => (!s ? null : s.startsWith('data:') || /^https?:/.test(s) ? s : urlCrm(s));
+const src = (s: string | null | undefined) => (!s ? null : s.startsWith('data:') || /^https?:/.test(s) ? s : urlArchivo(s));
 const AZ = '#0a7afa';
 const CSS = `${CSS_INV}
 .mf-hero { width:100%; background:#f0f7ff; border:0.6pt solid #bfdbfe; border-radius:3mm; margin:2mm 0 4mm; } .mf-hero td { padding:3mm; vertical-align:middle; }

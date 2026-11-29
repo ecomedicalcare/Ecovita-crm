@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { BotonEnlace, Vacio } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { paginaCrmPendiente } from '@/lib/crm-pendiente';
 import { moduloDeRuta, pantallaCrm, puedeVer } from './catalogo';
 
 /**
@@ -24,7 +24,7 @@ export function PaginaPendiente() {
           detalle="Este módulo se está migrando a la plataforma nueva. Mientras tanto, ábrelo en el CRM: usa la misma información."
           extra={
             <div style={{ marginTop: '1rem' }}>
-              <BotonEnlace variante="primary" icono="external-link" href={urlCrm(pantallaCrm(m, search)) ?? undefined} target="_blank" rel="noopener">
+              <BotonEnlace variante="primary" icono="external-link" href={paginaCrmPendiente(pantallaCrm(m, search)) ?? undefined} target="_blank" rel="noopener">
                 Abrir {m.l} en el CRM
               </BotonEnlace>
             </div>

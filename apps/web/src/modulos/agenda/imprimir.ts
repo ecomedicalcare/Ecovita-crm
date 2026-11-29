@@ -1,5 +1,5 @@
 import { api } from '@/lib/api';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import type { Cierre, Papel, Recibo, Ticket } from './api';
 import { documentoCierre, type OpcCierre } from './cierre/recibo';
 export type { OpcCierre } from './cierre/recibo';
@@ -27,7 +27,7 @@ body{font:${carta ? '12px/1.45 system-ui,sans-serif' : '12px/1.35 "Courier New",
 .sub{padding-left:3mm;font-size:11px}`;
 
 function encabezado(p: Papel) {
-  const logo = p.conLogo && p.logo ? urlCrm(p.logo) : null;
+  const logo = p.conLogo && p.logo ? urlArchivo(p.logo) : null;
   return `<div class="c">${logo ? `<img class="logo" src="${e(logo)}" alt="">` : ''}<div class="cl">${e(p.clinica)}</div>
     ${p.rnc ? `<div class="s">RNC ${e(p.rnc)}</div>` : ''}${p.direccion ? `<div class="s">${e(p.direccion)}</div>` : ''}${p.telefono ? `<div class="s">Tel. ${e(p.telefono)}</div>` : ''}</div>`;
 }

@@ -3,7 +3,7 @@ import type {
   RespuestaPacientes, ResultadoDup, StatsPacientes, DatosFicha,
 } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
-import { urlCrm } from '@/lib/crm';
+import { paginaCrmPendiente } from '@/lib/crm-pendiente';
 import { rutaHcPaciente } from '../historia/rutas';
 
 /** Llamadas del módulo Pacientes (pacientes-actions.php). */
@@ -47,7 +47,7 @@ export const enCrm = {
   factura: (id: number) => `/ventas/nueva?paciente=${id}`,
   evaluacion: (id: number) => `/evaluacion_medica/nueva?paciente_id=${id}`,
   agendar: (id: number) => `/agenda?paciente_id=${id}`,
-  papelera: () => urlCrm('papelera.php?modulo=pacientes')!,
+  papelera: () => paginaCrmPendiente('papelera.php?modulo=pacientes')!,
 };
 
 /** Historia clínica del paciente (ya migrada): la abre, o con `nueva` la crea / inicia la consulta. */

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Medico } from '@ecovita/shared';
 import { BotonEnlace, Icono, toast } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { enCrm, refrescar, selloForma } from '../api';
 import { Cabeza } from '../piezas';
 import '@/kit/estilos/modulos/medicos.css';
@@ -13,7 +13,7 @@ import '@/kit/estilos/modulos/medicos.css';
 function Imagen({ ruta, alt, circular }: { ruta: string | null; alt: string; circular?: boolean }) {
   const [rota, setRota] = useState(false);
   if (!ruta || rota) return <div className="md-firma-ph">{rota ? 'No se pudo cargar la imagen' : `Sin ${alt.toLowerCase()} registrada`}</div>;
-  return <img src={`${urlCrm(ruta)}?v=${encodeURIComponent(ruta)}`} alt={alt} className={`md-firma-img${circular ? ' is-circ' : ''}`} onError={() => setRota(true)} />;
+  return <img src={/^data:/.test(ruta) ? ruta : `${urlArchivo(ruta)}&v=${encodeURIComponent(ruta)}`} alt={alt} className={`md-firma-img${circular ? ' is-circ' : ''}`} onError={() => setRota(true)} />;
 }
 
 export function Firma({ m }: { m: Medico }) {

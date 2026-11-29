@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icono } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { edad, esMenor, type Form } from './util';
 import '@/kit/estilos/modulos/pacientes-form.css';
 
@@ -49,7 +49,7 @@ export function Carnet({ f, codigo, foto, pct, texto, hecho, pasos }: Props) {
         <div className="pf-card__shine" aria-hidden="true" />
         <div className="pf-card__top"><span className="pf-card__brand"><Icono n="heart-pulse" /> Expediente</span><span className="pf-card__code">{codigo ?? 'PAC-NUEVO'}</span></div>
         <div className="pf-card__body">
-          <div className="pf-card__ava">{foto && !rota ? <img src={urlCrm(foto) ?? undefined} alt="" onError={() => setRota(true)} /> : <span>{ini}</span>}</div>
+          <div className="pf-card__ava">{foto && !rota ? <img src={urlArchivo(foto) ?? undefined} alt="" onError={() => setRota(true)} /> : <span>{ini}</span>}</div>
           <div className="pf-card__id">
             <b className="pf-card__name">{nombre || 'Nombre del paciente'}</b>
             <span className="pf-card__meta">{[e?.txt, SEXO[f.sexo], f.nacionalidad.trim()].filter(Boolean).join(' · ')}</span>

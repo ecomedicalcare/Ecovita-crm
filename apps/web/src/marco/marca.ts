@@ -1,4 +1,4 @@
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 
 /**
  * Marca del sistema: Ecognia (E cursiva con el punto de luz, degradado turquesa → índigo). Es la que se ve por defecto
@@ -20,7 +20,7 @@ export const MARCA = {
 
 /** Ruta del logo de la empresa (del CRM) o, si no subió uno, el archivo de la marca Ecognia. */
 export const logoO = (rutaEmpresa: string | null | undefined, porDefecto: string) =>
-  (rutaEmpresa ? urlCrm(rutaEmpresa) : null) ?? porDefecto;
+  (rutaEmpresa ? urlArchivo(rutaEmpresa) : null) ?? porDefecto;
 
 /** Título de la pestaña: «Pacientes · Ecognia» (como «Kontab — Sistema contable»). */
 export const tituloPestana = (pagina?: string | null) => (pagina ? `${pagina} · ${MARCA.nombre}` : MARCA.nombre);

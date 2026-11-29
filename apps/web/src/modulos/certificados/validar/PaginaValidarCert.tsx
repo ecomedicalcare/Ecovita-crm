@@ -4,7 +4,7 @@ import qrcode from 'qrcode-generator';
 import type { PdfCert } from '@ecovita/shared';
 import { Icono, toast } from '@/kit';
 import { api, ErrorApi } from '@/lib/api';
-import { urlCrm } from '@/lib/crm';
+import { urlLogoPublico } from '@/lib/archivos';
 import { telonAbrir } from '@/lib/telon';
 import { documentoCert, urlValidarCert } from '../pdf/hoja';
 import { dmy } from '../util';
@@ -44,7 +44,7 @@ export default function PaginaValidarCert() {
   useEffect(() => { if (c?.estado === 'activo' && sp.get('descargar') === '1') void pdf().then((d) => { escribirDoc(window, documentoCert([d])); }).catch((e: Error) => toast('error', `No se pudo abrir el PDF: ${e.message}`)); }, [c]); // eslint-disable-line react-hooks/exhaustive-deps
   const url = c ? urlValidarCert(c.token) : '';
   const qr = useMemo(() => { if (!url) return ''; const q = qrcode(0, 'H'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace(/fill="#000000"/g, 'fill="#1e293b"'); }, [url]);
-  const ce = c?.centro ?? centro, logo = ce?.logo ? urlCrm(ce.logo) : null;
+  const ce = c?.centro ?? centro, logo = ce?.logo ? urlLogoPublico(ce.logo) : null;
   const ahora = new Date(), dos = (n: number) => String(n).padStart(2, '0');
   return (
     <div className="vc-raiz">

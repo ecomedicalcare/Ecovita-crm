@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono, hace } from '@/kit';
-import { urlCrm } from '@/lib/crm';
 import { Cabecera, VacioPv, fechaLocal, fechaPv, mesAnio } from './piezas';
 import '@/kit/estilos/modulos/pacientes-ficha.css';
 
@@ -94,7 +93,7 @@ export function LineaVida({ d }: { d: DatosFicha }) {
             return (
               <div key={n} style={{ display: 'contents' }}>
                 {cabMes}
-                {x.u?.startsWith('/') ? <Link id={`pvLf${n}`} className={cls} to={x.u}>{cuerpo}</Link> : x.u ? <a id={`pvLf${n}`} className={cls} href={urlCrm(x.u) ?? x.u} target="_blank" rel="noopener">{cuerpo}</a> : <div id={`pvLf${n}`} className={cls}>{cuerpo}</div>}
+                {x.u?.startsWith('/') ? <Link id={`pvLf${n}`} className={cls} to={x.u}>{cuerpo}</Link> : x.u ? <a id={`pvLf${n}`} className={cls} href={x.u} target="_blank" rel="noopener">{cuerpo}</a> : <div id={`pvLf${n}`} className={cls}>{cuerpo}</div>}
               </div>
             );
           })}

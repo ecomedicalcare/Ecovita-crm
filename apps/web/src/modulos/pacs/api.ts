@@ -1,7 +1,7 @@
 import type { DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
+import { paginaCrmPendiente } from '@/lib/crm-pendiente';
 
 /** PACS (pacs-actions.php → /api/pacs/:accion). Las claves de caché salen de aquí para que la lista, el pulso y la historia se refresquen juntos. */
 const B = '/api/pacs/';
@@ -53,7 +53,7 @@ export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 
 export const rutas = {
   lista: '/pacs', nuevo: (pid?: number) => `/pacs/nuevo${pid ? `?paciente_id=${pid}` : ''}`,
   ver: (id: number, cmp?: number) => `/pacs/${id}${cmp ? `?cmp=${cmp}` : ''}`, informe: (id: number) => `/pacs/${id}/informe`,
-  plantillas: '/pacs/plantillas', plantillasDe: (m: string) => `/pacs/plantillas?modalidad=${encodeURIComponent(m)}`, papelera: urlCrm('papelera.php')!,
+  plantillas: '/pacs/plantillas', plantillasDe: (m: string) => `/pacs/plantillas?modalidad=${encodeURIComponent(m)}`, papelera: paginaCrmPendiente('papelera.php')!,
   plantilla: (id: number | 'nueva', o: { modalidad?: string; tipo?: string; dup?: number } = {}) => `/pacs/plantillas/${id}${id === 'nueva' ? `?${qs(o)}` : ''}`,
 };
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');

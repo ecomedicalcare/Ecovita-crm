@@ -1,6 +1,6 @@
 import qrcode from 'qrcode-generator';
 import type { PdfDoc } from '@ecovita/shared';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { C, PAPEL, cuerpoHtml, e, medidas } from './cuerpo';
 
 /**
@@ -16,11 +16,11 @@ function pieHtml(d: PdfDoc, k: number) {
   const color = d.T.color, medNombre = `${d.medico.sexo === 'F' ? 'Dra.' : 'Dr.'} ${d.medico.nombre}`.trim();
   const medLineas = [d.medico.especialidad, d.medico.subespecialidad].filter(Boolean);
   const medReg = [d.medico.exequatur ? `Exequátur ${d.medico.exequatur}` : '', d.medico.cmd ? `CMD ${d.medico.cmd}` : ''].filter(Boolean);
-  const firma = d.cfg.firma && d.medico.firma ? urlCrm(d.medico.firma) : null;
-  const sello = d.cfg.sello && d.medico.sello ? urlCrm(d.medico.sello) : null;
+  const firma = d.cfg.firma && d.medico.firma ? urlArchivo(d.medico.firma) : null;
+  const sello = d.cfg.sello && d.medico.sello ? urlArchivo(d.medico.sello) : null;
   const rect = d.medico.sello_forma === 'rectangular';
   const [sw, sh] = rect ? [d.cfg.sello_w, d.cfg.sello_h] : [d.cfg.sello_mm, d.cfg.sello_mm];
-  const selloC = d.centro.sello ? urlCrm(d.centro.sello) : null;
+  const selloC = d.centro.sello ? urlArchivo(d.centro.sello) : null;
   const q = qrcode(0, 'M'); q.addData(urlValidar(d.qr)); q.make();
   const qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace('<svg ', `<svg style="width:${mm(22)};height:${mm(22)};display:inline-block" `);
   const ahora = new Date().toLocaleString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '');
@@ -46,7 +46,7 @@ export function documentoHtml(docs: PdfDoc[], publico = false) {
   const [[ancho, alto], , margen] = PAPEL[d0.cfg.formato];
   const hojas = docs.map((d) => {
     const [, k] = PAPEL[d.cfg.formato];
-    const logo = d.cfg.logo && d.centro.logo ? urlCrm(d.centro.logo) : null;
+    const logo = d.cfg.logo && d.centro.logo ? urlArchivo(d.centro.logo) : null;
     return `<div class="hoja">${logo && d.cfg.marca_agua ? `<img class="agua" src="${e(logo)}" alt="" style="width:${Math.round(120 * k)}mm;opacity:${d.cfg.marca_alpha}">` : ''}
 ${d.estado === 'anulada' ? '<div class="anulada">ANULADA</div>' : ''}<div class="cuerpo">${cuerpoHtml(d, logo)}</div><div class="pie">${pieHtml(d, k)}</div></div>`;
   }).join('');

@@ -1,6 +1,6 @@
 import { SEVERIDADES, SIGNOS, TIPOS_CONSULTA, banderaSigno, type AlergiaHc, type ClaveSigno, type Signos } from '@ecovita/shared';
 import { Icono, iniciales, nf, parseDT } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import '@/kit/estilos/modulos/historia.css';
 
 /** Utilidades de la pantalla de Historia clínica (las de historia-clinica.js del CRM). */
@@ -60,7 +60,7 @@ export function Flecha({ a, b, dec }: { a: number | null | undefined; b: number 
 
 /** Avatar con foto (desde el CRM mientras convivan) o iniciales, del color del sexo. */
 export function Avatar({ p, grande }: { p: { nombre?: string | null; apellido?: string | null; sexo?: string | null; foto?: string | null }; grande?: boolean }) {
-  const foto = p.foto ? urlCrm(p.foto) : null;
+  const foto = p.foto ? urlArchivo(p.foto) : null;
   return (
     <span className={`hc-av${grande ? ' hc-av--lg' : ''}`} data-sexo={String(p.sexo ?? '').toUpperCase()}>
       {foto && <img src={foto} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />}

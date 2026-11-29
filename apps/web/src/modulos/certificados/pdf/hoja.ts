@@ -1,6 +1,6 @@
 import qrcode from 'qrcode-generator';
 import type { PdfCert } from '@ecovita/shared';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { CSS_MPDF } from './estilo';
 import { registrarTextos } from './otros';
 import { cedulaRD, diasRestantes, dmy, dmyHm, especialidad, etq, h, sinEmoji, textoCertificado } from './textos';
@@ -24,8 +24,8 @@ const F = 'font-family:Arial,Helvetica,sans-serif; font-size:11px; color:#1e3a8a
 
 function cuerpoHtml(c: PdfCert) {
   const i = c.idioma, p = c.paciente, { html, tablaPac, docValor } = textoCertificado(c);
-  const logo = c.centro.logo_mostrar ? urlCrm(c.centro.logo || 'images/logoadmin.png') : null;
-  const emp = c.empresa?.logo ? urlCrm(c.empresa.logo) : null;
+  const logo = c.centro.logo_mostrar ? urlArchivo(c.centro.logo || 'images/logoadmin.png') : null;
+  const emp = c.empresa?.logo ? urlArchivo(c.empresa.logo) : null;
   const dr = diasRestantes(c.fecha_vencimiento), nombre = `${p.nombre} ${p.apellido}`.trim();
   const fila = (lbl: string, val: string, alt: boolean, strong = false) => `<tr${alt ? ' class="alt"' : ''}><td class="lbl">${h(lbl)}</td><td>${strong ? `<strong>${val}</strong>` : val}</td></tr>`;
   const sv: [string, string][] = [];
@@ -65,7 +65,7 @@ ${tm > 0 ? `<div style="font-size:8px;color:#475569;margin-top:3px;">${h(etq('p_
 }
 
 function firmante(t: { nombre: string; apellido: string; sexo: string; especialidad: string; exequatur: string; cmd: string; firma: string | null }, c: PdfCert, extra = '', sub = '') {
-  const i = c.idioma, f = t.firma && c.cfg.firma ? urlCrm(t.firma) : null;
+  const i = c.idioma, f = t.firma && c.cfg.firma ? urlArchivo(t.firma) : null;
   return `${f ? `<img src="${h(f)}" style="height:${c.cfg.firma_h}mm; width:${c.cfg.firma_w}mm; object-fit:contain; margin-bottom:1px; display:block;" alt="Firma">` : '<div style="height:38px;"></div>'}
 <table cellspacing="0" cellpadding="0" style="width:65%; border-collapse:collapse; margin:1px 0 4px 0;"><tr><td style="border-bottom:1.2px solid #1e3a8a; font-size:1px; line-height:1px;">&nbsp;</td></tr></table>
 <div style="${F} font-weight:700;">${h(`${t.sexo === 'F' ? 'Dra.' : 'Dr.'} ${t.nombre} ${t.apellido}`.replace(/\s+/g, ' ').trim())}${extra}</div>
@@ -77,7 +77,7 @@ function pieHtml(c: PdfCert) {
   const i = c.idioma, m = c.medico, cf = c.cofirmante, nombre = `${c.paciente.nombre} ${c.paciente.apellido}`.trim();
   const rect = m.sello_forma === 'rectangular';
   const estSello = rect ? `width:${c.cfg.sello_w + 6}mm;height:${c.cfg.sello_h + 4}mm;object-fit:contain;` : `width:${c.cfg.sello_mm + 6}mm;height:${c.cfg.sello_mm + 6}mm;object-fit:contain;border-radius:50%;`;
-  const sello = m.sello && c.cfg.sello_medico ? urlCrm(m.sello) : null, selloC = c.centro.sello ? urlCrm(c.centro.sello) : null;
+  const sello = m.sello && c.cfg.sello_medico ? urlArchivo(m.sello) : null, selloC = c.centro.sello ? urlArchivo(c.centro.sello) : null;
   let qr = '';
   if (c.cfg.qr) { const q = qrcode(0, 'M'); q.addData(urlValidarCert(c.qr_token)); q.make(); qr = q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }).replace('<svg ', '<svg style="width:90px;height:90px;display:inline-block" '); }
   const ahora = new Date().toLocaleString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
@@ -89,7 +89,7 @@ function pieHtml(c: PdfCert) {
 <td style="width:26%; vertical-align:bottom; text-align:center; padding-top:4px; padding-bottom:10px;">${qr ? `${qr}<br><span style="font-family:Arial,Helvetica,sans-serif; font-size:9px; color:#64748b;">${h(etq('escanee_verificar', i))}</span>${c.codigo_corto ? `<br><span style="font-family:Arial,Helvetica,sans-serif; font-size:8px; color:#94a3b8; letter-spacing:1px;">${h(etq('codigo', i))} ${h(c.codigo_corto)}</span>` : ''}` : ''}</td></tr>
 ${cf ? `<tr><td colspan="4" style="padding-top:4px;border-top:1px dashed #cbd5e1;"><table style="width:100%; border-collapse:collapse;" cellspacing="0" cellpadding="0"><tr>
 <td style="width:46%; vertical-align:bottom; padding-right:8px; padding-bottom:6px; text-align:left;">${firmante({ ...cf, firma: cf.firma }, { ...c, cfg: { ...c.cfg, firma: true } }, ` <span style="font-weight:400;font-size:9px;color:#64748b">${h(etq('co_firmante', i))}</span>`)}</td>
-<td style="width:14%; vertical-align:bottom; text-align:left; padding:4px 14px 6px 4px;">${cf.sello ? `<img src="${h(urlCrm(cf.sello)!)}" style="${estSello}" alt="Sello co-firmante">` : ''}</td><td colspan="2"></td></tr></table></td></tr>` : ''}
+<td style="width:14%; vertical-align:bottom; text-align:left; padding:4px 14px 6px 4px;">${cf.sello ? `<img src="${h(urlArchivo(cf.sello)!)}" style="${estSello}" alt="Sello co-firmante">` : ''}</td><td colspan="2"></td></tr></table></td></tr>` : ''}
 <tr><td colspan="4" style="border-top:1.5px solid #0284c7; background:#f1f5fb; padding:6px 8px 4px 8px; font-family:Arial,Helvetica,sans-serif; font-size:10px; color:#334155; line-height:1.5;">
 <table style="width:100%; border-collapse:collapse;" cellspacing="0" cellpadding="0"><tr><td style="text-align:left;">
 ${c.cfg.pie && i === 'es' ? h(c.cfg.pie) : `<b style="color:#1e3a8a;">${h(c.centro.nombre)}</b> &mdash; ${h(c.centro.direccion)}`}<br>${h(etq('documento_generado', i))} ${dd}/${mm}/${yy} ${hr} &mdash; ${h(etq('confidencial', i))}</td>

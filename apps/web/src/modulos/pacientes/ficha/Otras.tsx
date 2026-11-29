@@ -3,7 +3,7 @@ import { SelloApostilla } from '../../certificados/SelloApostilla';
 import { Link } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono, toast } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import {  } from '@/lib/archivos';
 import { enCrm, rutaHistoria } from '../api';
 import { pdf as pdfHc } from '../../historia/api';
 import { Act, Badge, Btn, Cabecera, Item, VacioPv, diasA, fechaLocal, fechaPv, rd } from './piezas';

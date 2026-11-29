@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PrepFirmaDl } from '@ecovita/shared';
 import { Icono, REDUCIDO, toast } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { enviar } from '../api';
 import type { EstadoFirma } from './estado';
 import { enviarFirma, type ResFirma } from './guardar';
@@ -66,7 +66,7 @@ export function Kiosco({ d, e, cerrar, alFirmar }: { d: PrepFirmaDl; e: EstadoFi
   return createPortal(
     <div ref={raiz} className={`dlf-k is-in${paso === 'listo' ? ' is-listo' : ''}`} role="dialog" aria-modal="true" aria-labelledby="dlfKTitulo" style={{ ['--dlf-k-fs' as string]: fs, ['--ck-acc' as string]: '#4f46e5' }}>
       <header className="dlf-k__top">
-        <div className="dlf-k__marca"><img src={urlCrm(d.clinica.logo || 'images/logoinstitucional.png') ?? ''} alt="" /><span>{d.clinica.nombre}</span></div>
+        <div className="dlf-k__marca"><img src={urlArchivo(d.clinica.logo || 'images/logoinstitucional.png') ?? ''} alt="" /><span>{d.clinica.nombre}</span></div>
         <div className="dlf-k__tit"><b id="dlfKTitulo">{d.plantilla.nombre}</b><small>{d.paciente.nombre}</small></div>
         <div className="dlf-k__tools" role="toolbar" aria-label="Lectura">
           {!fsOn && 'requestFullscreen' in document.documentElement && <button type="button" className="dlf-k__fs" onClick={pantalla}><Icono n="maximize" /> Pantalla completa</button>}

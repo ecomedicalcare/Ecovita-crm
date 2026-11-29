@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 
 /** Iniciales: primera letra de las dos primeras palabras (con tildes bien), o «U». */
 export const inicialesDe = (nombre: string) =>
@@ -12,7 +12,7 @@ export function Burbuja({ nombre, foto, punto = true }: { nombre: string; foto: 
     <span className="eco-burbuja-wrap">
       <span className="eco-burbuja" aria-hidden="true">
         {inicialesDe(nombre)}
-        {foto && !rota && <img src={urlCrm(foto) ?? undefined} alt="" onError={() => setRota(true)} />}
+        {foto && !rota && <img src={urlArchivo(foto) ?? undefined} alt="" onError={() => setRota(true)} />}
       </span>
       {punto && <span className="eco-burbuja__punto" aria-hidden="true" />}
     </span>

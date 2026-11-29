@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import type { PrepFirmaDl } from '@ecovita/shared';
 import { Icono } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import type { EstadoFirma } from './estado';
 
 /** El papel (consentimiento_informado.php · ronda 40b): membrete con folio, ficha en dos cajas, cuerpo numerado y firmas en orden notarial. */
@@ -9,7 +9,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const dmy = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 const h12 = (f: string) => { const x = Number(f.slice(11, 13)); return `${String(x % 12 || 12).padStart(2, '0')}:${f.slice(14, 16)} ${x < 12 ? 'am' : 'pm'}`; };
 export const EST_LBL = { firmado: ['Firmado', 'circle-check', 'ok'], revocado: ['Revocado', 'undo-2', 'rev'], anulado: ['Anulado', 'ban', 'anu'], pendiente: ['Por firmar', 'hourglass', 'pend'], nuevo: ['Nuevo', 'file-signature', 'pend'] } as const;
-const Img = ({ r, alt = '', cls }: { r: string | null | undefined; alt?: string; cls?: string }) => { const u = r ? (r.startsWith('data:') ? r : urlCrm(r)) : null; return u ? <img src={u} alt={alt} className={cls} /> : null; };
+const Img = ({ r, alt = '', cls }: { r: string | null | undefined; alt?: string; cls?: string }) => { const u = r ? (r.startsWith('data:') ? r : urlArchivo(r)) : null; return u ? <img src={u} alt={alt} className={cls} /> : null; };
 
 export const Papel = forwardRef<HTMLElement, { d: PrepFirmaDl; e: EstadoFirma | null }>(function Papel({ d, e }, ref) {
   const doc = d.doc, ver = d.modo === 'ver', cl = d.clinica, pac = d.paciente, f = d.ahora;
@@ -79,7 +79,7 @@ export const Papel = forwardRef<HTMLElement, { d: PrepFirmaDl; e: EstadoFirma | 
           <div className="dlp-firma is-dir"><span className="dlp-firma__rol">{cl.director.cargo}</span><div className="dlp-firma__trazo"><Img r={cl.director.firma} /></div>
             <span className="dlp-firma__linea" /><b className="dlp-firma__nom">{cl.director.nombre || '—'}</b><small className="dlp-firma__sub">{cl.director.cmd && `CMD ${cl.director.cmd} · `}{cl.nombre}</small>
             {cl.sello.mostrar && <div className="dlp-sello dls-sello" id="dlpSello" aria-label="Sello de la clínica">
-              {cl.sello.ruta ? <img className="dl-sello-img" src={urlCrm(cl.sello.ruta) ?? ''} alt="Sello" style={{ width: `${cl.sello.mm}mm`, height: `${cl.sello.mm}mm` }} />
+              {cl.sello.ruta ? <img className="dl-sello-img" src={urlArchivo(cl.sello.ruta) ?? ''} alt="Sello" style={{ width: `${cl.sello.mm}mm`, height: `${cl.sello.mm}mm` }} />
                 : <div className="dl-sello-vacio" style={{ width: `${cl.sello.mm}mm`, height: `${cl.sello.mm}mm` }}>Sello</div>}</div>}</div>
         </div></div>
       </section>

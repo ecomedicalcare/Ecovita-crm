@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import type { CarnetPaciente, CentroDoc } from '@ecovita/shared';
 import { ETIQUETAS_PACIENTE } from '@ecovita/shared';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import '@/kit/estilos/modulos/pacientes-carnet.css';
 
 /**
@@ -25,14 +25,14 @@ function Qr({ url }: { url: string }) {
 
 function Ava({ foto, ini }: { foto: string | null; ini: string }) {
   const [rota, setRota] = useState(false);
-  return <div className="cnt-ava">{foto && !rota ? <img src={urlCrm(foto) ?? undefined} alt="" onError={() => setRota(true)} /> : ini}</div>;
+  return <div className="cnt-ava">{foto && !rota ? <img src={urlArchivo(foto) ?? undefined} alt="" onError={() => setRota(true)} /> : ini}</div>;
 }
 
 export function Carnet({ p, c, hoy }: { p: CarnetPaciente; c: CentroDoc; hoy: string }) {
   const nombre = `${p.nombre} ${p.apellido}`.trim();
   const ini = `${p.nombre.charAt(0)}${p.apellido.charAt(0)}`.toUpperCase();
   const doc = p.cedula ? ['Cédula', p.cedula] : p.pasaporte ? ['Pasaporte', p.pasaporte] : ['Documento', 'Sin documento'];
-  const logo = urlCrm(c.logoBlanco || c.logo);
+  const logo = urlArchivo(c.logoBlanco || c.logo);
   const tutor = p.esMenor && p.tutorNombre;
   const qr = `${window.location.origin}/pacientes/${p.id}`;
   return (

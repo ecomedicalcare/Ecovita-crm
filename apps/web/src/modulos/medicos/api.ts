@@ -4,7 +4,7 @@ import type {
 } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { urlCrm } from '@/lib/crm';
+import { paginaCrmPendiente } from '@/lib/crm-pendiente';
 import { rutaExp, rutaHc, rutaHcPaciente } from '../historia/rutas';
 
 /** Llamadas del módulo Médicos (medicos-actions.php). */
@@ -62,7 +62,7 @@ export const enCrm = {
   evaluacion: (id: number) => `/evaluacion_medica/${id}/editar`,
   nota: (evaluacionId: number) => `/notas-evolucion/evaluacion/${evaluacionId}`,
   evaluaciones: (q = '') => `/evaluacion_medica${q}`,
-  firma: (id: number) => urlCrm(`medicos.php?id=${id}&tab=firma`)!,
+  firma: (id: number) => paginaCrmPendiente(`medicos.php?id=${id}&tab=firma`)!,
 };
 /** ag-1c: ausencias del médico (días en que no atiende). */
 export const claveAusencias = (id: number) => `/api/medicos/${id}/ausencias`;

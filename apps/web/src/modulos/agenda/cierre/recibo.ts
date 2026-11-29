@@ -1,4 +1,4 @@
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import type { Cierre } from '../api';
 import '@/kit/estilos/modulos/agenda.css';
 
@@ -61,7 +61,7 @@ ${f === 'carta' ? '.rc-det { columns: 2; column-gap: 10mm; } .rc-det .rc-gb { br
 /** `sello`: el recibo validado al imprimir lleva el sello «VALIDADO» en su propio espacio, bajo el TOTAL (no tapa cifras). */
 export function cuerpoCierre(c: Cierre, o: OpcCierre, sello: false | 'quieto' | 'cae' = false) {
   const p = c.papel, montos = o.montos, filas = c.cobros.filter((x) => x.entra);
-  const logo = p.conLogo && p.logo ? urlCrm(p.logo) : null;
+  const logo = p.conLogo && p.logo ? urlArchivo(p.logo) : null;
   const numero = `C-${c.desde.replace(/-/g, '')}${c.p !== 'dia' ? `-${c.p[0]!.toUpperCase()}` : ''}`;
   const ahora = new Date(Date.now() - 4 * 3600_000).toISOString();
   const [hh, mi] = [Number(ahora.slice(11, 13)), ahora.slice(14, 16)];

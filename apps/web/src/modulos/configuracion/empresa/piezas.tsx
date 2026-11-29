@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import type { ImagenClinica } from '@ecovita/shared';
 import { AreaTexto, Boton, Entrada, Icono, confirmar, toast } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import * as api from '../api';
 import type { BorradorCl } from './useBorradorCl';
 
@@ -55,7 +55,7 @@ export function Medida({ b, k, etiqueta, min, max }: { b: BorradorCl; k: Num; et
 }
 
 /** src para <img>: data URI (subida en Ecognia) o la ruta del CRM. */
-export const srcImg = (r: string | null | undefined) => (!r ? null : r.startsWith('data:') ? r : urlCrm(r));
+export const srcImg = (r: string | null | undefined) => (!r ? null : r.startsWith('data:') ? r : urlArchivo(r));
 
 export function Imagen({ clave, src, onCambio, titulo, hint, oscuro, circulo, firma, vacio = 'hospital', extra }:
   { clave: ImagenClinica; src: string | null; onCambio: (src: string | null) => void; titulo?: string; hint: ReactNode; oscuro?: boolean; circulo?: boolean;

@@ -1,6 +1,6 @@
 import type { PdfDl } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { MARGEN, PAPEL, estilo } from './estilo';
 
 /**
@@ -12,7 +12,7 @@ const h = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.char
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const dmy = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 const hora = (f: string) => { const x = Number(f.slice(11, 13)); return `${String(x % 12 || 12).padStart(2, '0')}:${f.slice(14, 16)} ${x < 12 ? 'am' : 'pm'}`; };
-const img = (ruta: string | null | undefined, est: string) => { const u = ruta ? urlCrm(ruta) : null; return u ? `<img src="${h(u)}" style="${est}" alt="">` : ''; };
+const img = (ruta: string | null | undefined, est: string) => { const u = ruta ? urlArchivo(ruta) : null; return u ? `<img src="${h(u)}" style="${est}" alt="">` : ''; };
 const NADA = '<span style="color:#94a3b8;font-weight:normal">&mdash;</span>';
 const lbl = (t: string) => `<span style="font-size:6.3pt;color:#64748b;text-transform:uppercase;letter-spacing:.05em">${t}</span><br>`;
 const LINEA = '<div style="width:86%;margin:1px auto 3px;border-top:1.1pt solid #1e293b"></div>';

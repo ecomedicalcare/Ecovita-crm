@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { TIPOS_CONSULTA_HC } from '@ecovita/shared';
 import { Icono, parseDT } from '@/kit';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import '@/kit/estilos/modulos/medicos.css';
 
 /** Piezas del módulo Médicos (md-av, estados de cita, tipo de consulta, cabecera de cada pestaña). */
@@ -34,7 +34,7 @@ export function Avatar({ foto, nombre, sexo, tam = 'md' }: { foto: string | null
   const ini = nombre.replace(/^(Dra?\.)\s+/, '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
   return (
     <span className={`md-av md-av--${tam}`} data-sexo={String(sexo ?? '').toUpperCase()}>
-      {foto && !rota ? <img src={urlCrm(foto) ?? undefined} alt="" loading="lazy" onError={() => setRota(true)} /> : <span>{ini || '?'}</span>}
+      {foto && !rota ? <img src={urlArchivo(foto) ?? undefined} alt="" loading="lazy" onError={() => setRota(true)} /> : <span>{ini || '?'}</span>}
     </span>
   );
 }

@@ -5,9 +5,12 @@ import { PERMISOS, esSuperAdmin, resolverPermisos, type LoginResponse, type Paso
 import { pasosDe } from '@/modulos/acceso/pasos';
 import { crearSesion, revocarFamiliaPg, type Usuario } from './cuenta';
 import { env } from '../env';
-import { firmarAccess, firmarRefresh, hashJti } from './jwt';
+import { firmarAccess, firmarPaseImagen, firmarRefresh, hashJti } from './jwt';
 
 export const COOKIE_REFRESH = 'eco_rt';
+/** Pase de imágenes (des-2): solo viaja a /api/archivos. */
+export const COOKIE_IMG = 'eco_img';
+export const RUTA_IMG = '/api/archivos';
 
 /**
  * Permisos del usuario (superadmin = todos), como `cargarPermisos()` en PHP. En PostgreSQL cada permiso concedido es
@@ -69,6 +72,9 @@ export async function emitirSesion(
     path: '/api/auth',
     maxAge: e.JWT_REFRESH_TTL,
   });
+  (await cookies()).set(COOKIE_IMG, await firmarPaseImagen({ sub: String(user.id), rol: user.rol, fam: familia }), {
+    httpOnly: true, secure: e.COOKIE_SECURE, sameSite: 'strict', path: RUTA_IMG, maxAge: e.JWT_REFRESH_TTL,
+  });
 
   return { accessToken, expiraEn: e.JWT_ACCESS_TTL, usuario: usuarioSesion(user, permisos, pasos) };
 }
@@ -80,4 +86,5 @@ export async function revocarFamilia(familia: string) {
 
 export async function borrarCookieRefresh() {
   (await cookies()).delete({ name: COOKIE_REFRESH, path: '/api/auth' });
+  (await cookies()).delete({ name: COOKIE_IMG, path: RUTA_IMG });
 }

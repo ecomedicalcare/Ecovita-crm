@@ -1,7 +1,7 @@
 import type { CertFila, PaginaCert } from '@ecovita/shared';
 import { Bandera, Boton, BotonIcono, Icono } from '@/kit';
 import { infoIdioma } from './pdf/otros';
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { descargar, menuFila, ver, type AccCert } from './menus';
 import { SelloApostilla } from './SelloApostilla';
 import { ESTADOS, TIPOS, cedulaRD, dmy, hora12, iniciales, pctVig, textoVig, DIAS_POR_VENCER } from './util';
@@ -41,7 +41,7 @@ export function TablaCert({ d, sel, setSel, a, hayFiltro, quitarFiltros, nuevo }
 
 function Fila({ c, i, marcado, alternar, a }: { c: CertFila; i: number; marcado: boolean; alternar: () => void; a: AccCert }) {
   const t = TIPOS[c.tipo] ?? { corto: c.tipo, ico: 'file-text', color: '#64748b' }, p = c.paciente, e = ESTADOS[c.efectivo];
-  const doc = p.documento ? cedulaRD(p.documento) : '', dRest = c.dias_restantes, foto = urlCrm(p.foto);
+  const doc = p.documento ? cedulaRD(p.documento) : '', dRest = c.dias_restantes, foto = urlArchivo(p.foto);
   const ref = { id: c.id, numero: c.numero, estado: c.estado, qr_token: c.qr_token, paciente_id: p.id, renovable: c.renovable };
   return (
     <div role="row" className={`ck-fila is-click cx-fila cx-fila--${c.efectivo}${marcado ? ' is-sel' : ''}`} style={{ ['--i' as string]: i, ['--k' as string]: EDGE[c.efectivo] ?? t.color }}

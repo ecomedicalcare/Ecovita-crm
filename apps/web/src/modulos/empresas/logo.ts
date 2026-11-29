@@ -1,11 +1,11 @@
-import { urlCrm } from '@/lib/crm';
+import { urlArchivo } from '@/lib/archivos';
 import { api } from '@/lib/api';
 
 /**
  * Logo de la empresa (empresas-2): el subido a Ecognia llega incrustado (data URI); el del CRM, por su ruta mientras
  * convivan. Al subir, el navegador lo achica a 256 px (PNG) para que pese poco.
  */
-export const srcLogo = (l: string | null) => (!l ? null : l.startsWith('data:') ? l : urlCrm(l));
+export const srcLogo = (l: string | null) => (!l ? null : l.startsWith('data:') ? l : urlArchivo(l));
 
 async function achicar(f: File): Promise<string> {
   const bm = await createImageBitmap(f);
