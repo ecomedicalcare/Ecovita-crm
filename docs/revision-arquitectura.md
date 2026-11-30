@@ -45,3 +45,20 @@ repositorio real, para que lo que dice no se tome como cierto sin comprobarlo.
 | A4 | **Revisar el riesgo del hosting** (IIS + iisnode, un solo servidor): copias, reinicios, memoria para PDF y OCR, y si conviene un VPS más adelante | Afecta al Centro de seguridad (Redis, S4) y al motor del PDF (Chromium, opt-2) | `docs/pendientes-produccion.md` |
 
 Las acciones A1 y A2 se hacen en un chat nuevo, sin tocar módulos. La A3 la hace Carlos.
+
+## 4. Skills y plugins que recomienda el PDF (revisados contra lo instalado)
+| Recomendación | ¿Existe aquí? | Uso en Ecognia |
+|---|---|---|
+| TDD, verificación antes de cerrar, depuración sistemática | **Sí** (superpowers: `test-driven-development`, `verification-before-completion`, `systematic-debugging`; agent-protocols: `test`, `build`) | Para **A1**: Vitest primero en `calcularTotales`, `dinero.ts`, caja e ITBIS |
+| Revisión de código antes del PR | **Sí** (`code-review`, `superpowers:requesting-code-review`, `agent-protocols:review`) | En los PR con dinero, permisos o datos clínicos, no en los de documentación (ahorro de tokens) |
+| Claude Security (escaneo y modelo de amenazas) | **Sí** (`claude-security:claude-security`, `attack-surface-analysis`) | Antes de seg-6 … seg-9 y al cerrar módulos con archivos clínicos, firmas o e-CF. Complementa a `auditor-seguridad` |
+| Lentes `audit-as-*`, plugin de privacidad (`pia-generation`, `dsar-response`), plugin «lo que ve el usuario», `component-architecture`/`hooks`/`type-safety` | **No están instalados en esta sesión** (no verificados) | Lo mismo lo cubren los agentes `auditor-*`, `asesor-legal` (Ley 172-13), las skills de ecovita-skills y `ui-design-review`/`design:*` |
+| Diseño y accesibilidad (`design-system`, `design-review`, `accessibility-review`, `ui-review`) | **Sí** (`design:*`, `design-superpowers:*`, `ui-design-review:*`) | Mandan el kit e Impecable; se usan como segunda mirada |
+| Git: ramas, PR, worktrees | **Sí** (`superpowers:using-git-worktrees`, `finishing-a-development-branch`) | Ya se trabaja así: rama por ronda y PR |
+| Planes y decisiones (`writing-plans`, ADR, documentación) | **Sí** (`superpowers:writing-plans`, `agent-protocols:documentation-and-adrs`) | Para **A2** (`decisiones.md`) |
+| `claude-automation-recommender` (hooks, subagentes, MCP) | **Sí** (`claude-code-setup:claude-automation-recommender`) | Propuesta: un hook liviano antes del push (`limite-lineas` + `typecheck`). `verificar` completo es lento y tumba el servidor de desarrollo |
+| Legal (contratos, NDA, proveedores) | **Sí** (`legal:review-contract`, `triage-nda`, `vendor-check`) | Para vender Ecognia a otros centros: contrato, acuerdo de tratamiento de datos, junto con `asesor-legal` |
+
+**Conclusión:** el PDF acierta en la prioridad. Lo primero es **A1, las pruebas automáticas**, con las skills de TDD y
+verificación que ya están instaladas. Lo demás ya está cubierto por los agentes y las skills del proyecto. No hace falta
+instalar plugins nuevos.
