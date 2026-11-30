@@ -5,7 +5,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 LOG="${AUDIT_LOG:-${TMPDIR:-/tmp}/ecognia-auditoria}"; mkdir -p "$LOG"
-apagar() { pkill -f "node server.js" 2>/dev/null || true; pkill -f "vite preview --port 5173" 2>/dev/null || true; }
+# Apaga solo lo que levantó este script (PID guardados); nunca «pkill -f», que también mata a quien lo llama
+apagar() {
+  for f in "$LOG"/*.pid; do
+    [ -f "$f" ] || continue
+    p=$(cat "$f"); rm -f "$f"
+    # solo si ese PID encabeza su propia sesión (la que creó setsid) y no es la nuestra
+    if [ -n "$p" ] && [ "$(ps -o sid= -p "$p" 2>/dev/null | tr -d ' ')" = "$p" ] && [ "$p" != "$(ps -o sid= -p $$ | tr -d ' ')" ]; then kill -- -"$p" 2>/dev/null || true; fi
+  done
+  return 0
+}
 if [ "${1:-}" = "--apagar" ]; then apagar; echo "✓ Apagado"; exit 0; fi
 apagar
 source e2e/entorno.sh
@@ -14,8 +23,9 @@ export DB_HOST=127.0.0.1 DB_NAME=no_se_usa DB_USER=no_se_usa DB_PASSWORD='' COOK
   JWT_REFRESH_SECRET="${JWT_REFRESH_SECRET:-e2e-renovacion-ficticia-solo-para-pruebas-012345}" \
   CORS_ORIGINS=http://localhost:5173 APP_URL=http://localhost:5173
 [ "${SIN_BASE:-}" = "1" ] || bash e2e/preparar-base.sh
-(cd apps/api && nohup node server.js > "$LOG/api.log" 2>&1 &)
-(cd apps/web && nohup npx vite preview --port 5173 --strictPort > "$LOG/web.log" 2>&1 &)
+# Cada servidor en su propia sesión (setsid) y escribe su PID desde adentro: así --apagar mata su grupo y nada más
+(cd apps/api && LOG="$LOG" setsid sh -c 'echo $$ > "$LOG/api.pid"; exec node server.js' < /dev/null > "$LOG/api.log" 2>&1 &)
+(cd apps/web && LOG="$LOG" setsid sh -c 'echo $$ > "$LOG/web.pid"; exec npx vite preview --port 5173 --strictPort' < /dev/null > "$LOG/web.log" 2>&1 &)
 for i in $(seq 60); do curl -sf localhost:4000/api/health >/dev/null && curl -sf localhost:5173/login >/dev/null && break; sleep 1; done
 curl -sf localhost:4000/api/health >/dev/null || { echo "✗ La API no arrancó: $LOG/api.log"; exit 1; }
 [ "${SIN_BASE:-}" = "1" ] || node tools/auditoria/sembrar-demo.mjs
