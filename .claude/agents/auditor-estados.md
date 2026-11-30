@@ -45,3 +45,9 @@ Una tabla por pantalla con:
 - la propuesta.
 
 Lo visible se le **muestra a Carlos** antes.
+
+## Sistema «CRM moderno» (`docs/plan-auditores-crm-moderno.md`)
+Para el sistema «CRM moderno», **SKE** son los hallazgos de esqueleto y carga y **EST** los de vacío, error y avisos. Suma estos chequeos: el esqueleto aparece después de unos 150–200 ms y dura por lo menos 300 ms; `aria-busy` mientras carga; CLS < 0.1 (métrica `saltos` de `capturas.json`); el error ofrece «Reintentar» (métrica `reintentar`). Usa `ESTADOS=cargando,vacio,error` de `tools/auditoria/capturas.cjs`.
+- Formato único de hallazgos: `docs/auditoria/estandares/_formato.md` (ID `SKE-NNN`, severidad, esfuerzo
+  y evidencia), estándar `docs/auditoria/estandares/estados.md` y, al final, el bloque JSON que lee `auditor-orquestador`.
+- Entorno y capturas: `docs/auditoria/README.md` (`npm run auditoria:levantar`, `npm run auditoria:capturas`).

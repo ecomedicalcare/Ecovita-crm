@@ -55,3 +55,9 @@ Una tabla por pantalla con estas columnas:
 
 Lo ya migrado se le **muestra a Carlos** antes de cambiarlo. Agrupa los problemas que salen de una misma pieza del kit: se
 arreglan una vez en el kit.
+
+## Sistema «CRM moderno» (`docs/plan-auditores-crm-moderno.md`)
+Para el sistema «CRM moderno», tus hallazgos llevan el prefijo **RES**. Si te pasan `capturas.json`, usa la métrica `desborde` (px que la página se sale) de cada ancho (360–1920) antes de abrir imágenes.
+- Formato único de hallazgos: `docs/auditoria/estandares/_formato.md` (ID `RES-NNN`, severidad, esfuerzo
+  y evidencia), estándar `docs/auditoria/estandares/responsive.md` y, al final, el bloque JSON que lee `auditor-orquestador`.
+- Entorno y capturas: `docs/auditoria/README.md` (`npm run auditoria:levantar`, `npm run auditoria:capturas`).

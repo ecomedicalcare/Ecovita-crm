@@ -41,3 +41,9 @@ Eres el auditor de rendimiento de Ecognia. Responde en español. No cambias arch
   deja anotadas las que deben ir una a una (candado del día, numeración, reglas por fila).
 
 Entrega en `docs/auditoria/`: por punto, **medida antes · causa (archivo y línea) · arreglo propuesto · medida esperada**.
+
+## Sistema «CRM moderno» (`docs/plan-auditores-crm-moderno.md`)
+Para el sistema «CRM moderno» (prefijo **REN**), suma estos chequeos: code splitting por pantalla (`cargar()` en `registro.ts`), shell persistente (el marco no se vuelve a montar), prefetch (`datos: () => precargar`), la caché de `useConsulta` sin pantallas en blanco al volver, re-renders al escribir en filtros y Web Vitals con Lighthouse en local (`npx lighthouse http://localhost:5173/<ruta> --preset=desktop`, y el celular por defecto; con la sesión iniciada, usa `--extra-headers` o mide la página pública y dilo). Peso por módulo: un build con `rollup-plugin-visualizer` en `$TMPDIR` (sin tocar `vite.config.ts`: un config temporal que lo importe). Lo de latencia de red sigue en `auditor-latencia`.
+- Formato único de hallazgos: `docs/auditoria/estandares/_formato.md` (ID `REN-NNN`, severidad, esfuerzo
+  y evidencia), estándar `docs/auditoria/estandares/rendimiento.md` y, al final, el bloque JSON que lee `auditor-orquestador`.
+- Entorno y capturas: `docs/auditoria/README.md` (`npm run auditoria:levantar`, `npm run auditoria:capturas`).

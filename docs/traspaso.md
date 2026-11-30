@@ -116,6 +116,35 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
    | `asesor-legal` | Leyes dominicanas con fuente, mapa de datos y borradores de las políticas (`docs/plan-soporte-legal.md`) |
 
+   **Sistema «CRM moderno y limpio» (30-nov, `docs/plan-auditores-crm-moderno.md`)**: 15 auditores más y 5 ampliados
+   (`auditor-estados` SKE/EST, `auditor-rendimiento` REN, `auditor-textos` TXT, `auditor-accesibilidad` A11 con axe y
+   `auditor-responsive` RES). Todos usan el formato único y los estándares de `docs/auditoria/estandares/`.
+
+   | Agente | Para qué |
+   |---|---|
+   | `auditor-tokens-paleta` (TOK) | Colores sueltos, tokens, acento y contraste |
+   | `auditor-tipografia-jerarquia` (TIP) | Escala, h1 y jerarquía |
+   | `auditor-modo-oscuro` (OSC) | Oscuro sin fallos ni destello |
+   | `auditor-layout-espaciado` (LAY) | Orden, `ck-apilado` y escala de espacios |
+   | `auditor-componentes` (CMP) | Inventario y matriz de variantes × estados |
+   | `auditor-tablas-listados` (TAB) | `.ck-lista`, paginación y URL |
+   | `auditor-graficas` (GRA) | 2D·3D, burbuja y piezas del kit |
+   | `auditor-formularios-validacion` (FRM) | Validación, doble envío y foco |
+   | `auditor-patrones-crm` (CRM) | Ficha, vistas guardadas, Ctrl+K, lote y panel |
+   | `auditor-navegacion-ia` (NAV) | URL, atrás, menú y permisos |
+   | `auditor-privacidad-ui` (PRI) | Datos de pacientes en la URL, el almacenamiento, la consola o la IA |
+   | `auditor-microinteracciones-motion` (MOT) | Duraciones, easing y movimiento reducido |
+   | `auditor-seguridad-paciente` (SPA) | El paciente correcto, alergias y no mezclar expedientes |
+   | `auditor-consistencia-twenty` (TWN) | Patrones de Twenty que encajan con el kit |
+   | `auditor-orquestador` (ORQ) | Junta, quita duplicados, puntúa de 0 a 100 y propone tandas |
+
+   Comandos en `.claude/commands/`: `/auditar [rutas]`, `/auditar-area <agente> [rutas]` y `/corregir <ID>`. Entorno y
+   capturas con un comando: `docs/auditoria/README.md`.
+   **Siempre presentes:** los agentes y comandos viven en el repo (`.claude/agents/`, `.claude/commands/`) y Claude Code
+   los carga solo en cada conversación que se abre con Ecovita-crm. No se instalan. Si en un chat no aparecen, es que la
+   sesión se abrió fuera del repo: se abre de nuevo con el repo como carpeta de trabajo. Uno creado a mitad de un chat
+   aparece en el chat siguiente.
+
    Los 4 últimos (28-nov) también pueden **editar**, pero solo lo que Carlos apruebe: primero auditan solo leyendo y
    dejan su informe en `docs/auditoria/`. No se ponen a auditar hasta que Carlos lo diga.
 
@@ -155,6 +184,14 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
 ## 6. Dónde quedamos (28-nov-2026)
+
+> **30-nov (2) · Auditores «CRM moderno»: Fase 0 y agentes creados.**
+> - Fase 0: `docs/auditoria/DESCUBRIMIENTO.md`, 19 estándares y el formato único. Entorno y capturas con
+>   `npm run auditoria:levantar` y `auditoria:capturas`. Instalados, con permiso de Carlos: axe-core, Lighthouse y el
+>   visualizador del bundle.
+> - Agentes: 15 nuevos, 5 ampliados y los comandos `/auditar`, `/auditar-area` y `/corregir`.
+> - **Siguiente** (chat nuevo, donde ya cargan los agentes): `/auditar contactos` como piloto y el informe parcial a
+>   Carlos. Hallazgo ya visto en las capturas: el error de `/contactos` no ofrece «Reintentar» (EST).
 
 > **30-nov · A1: pruebas automáticas.** `npm run probar` (Vitest, menos de 1 s) y `npm run e2e:base && npm run e2e`
 > (Playwright, unos 15 s) corren en el check «revisar». Encontraron dos errores, ya corregidos: el redondeo de Compras
