@@ -156,6 +156,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **30-nov · A1: pruebas automáticas.** `npm run probar` (Vitest, menos de 1 s) y `npm run e2e:base && npm run e2e`
+> (Playwright, unos 15 s) corren en el check «revisar». Encontraron dos errores, ya corregidos: el redondeo de Compras
+> (1.005 → 1.00) y el conteo del cierre de caja, que la pantalla y la API calculaban distinto. Siguen test-2 … test-4
+> (`docs/plan-pruebas.md`) y A2.
+
 > **29-nov (2) · Lo que falta del PHP, validado con Carlos.**
 > - **Planes nuevos:** `plan-desvincular-crm.md` (des), `plan-papelera.md` (pap), `plan-acceso.md` (acc: passkeys, Google
 >   y Microsoft), `plan-centro-seguridad.md` (seg) y `plan-inteligencia.md` (int). Esperan las decisiones de cada uno (§ final).
@@ -514,7 +519,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Revisión de arquitectura (Carlos, 30-nov):** un PDF hecho por otra IA, revisado en `docs/revision-arquitectura.md`.
   Es correcto en lo general, pero cita documentos que no existen. Pendientes en orden:
-  - **A1:** pruebas automáticas mínimas del dinero y de 5 flujos;
+  - **A1 hecho (30-nov, rama `claude/practical-planck-fcuolj`):** Vitest (56 pruebas de dinero, caja, ITBIS y NCF) y
+    Playwright (5 flujos contra PostgreSQL ficticio y el simulador DGII) en el check «revisar». Ver `docs/plan-pruebas.md`;
   - **A2:** `arquitectura.md` y `decisiones.md` reales;
   - **A3 (Carlos):** proteger `main` con el check «revisar»;
   - **A4:** riesgo del hosting.

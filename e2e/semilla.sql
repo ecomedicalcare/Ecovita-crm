@@ -1,0 +1,23 @@
+-- A1 (docs/plan-pruebas.md): datos FICTICIOS para las pruebas de punta a punta. Nunca datos de pacientes reales.
+-- Se aplica sobre una base vacía con todas las migraciones de sql/pg. La clave del usuario la pone preparar-base.sh.
+INSERT INTO seguridad.usuarios (usuario, email, nombre, rol, password_hash, password_cambiado_en)
+VALUES ('e2e', 'e2e@ejemplo.test', 'Prueba Automática', 'superadmin', :'hash', now());
+-- Queda como invitado: no pasa por «Elegir empresa» (docs/traspaso.md §6.4)
+UPDATE seguridad.usuarios SET creado_por = id WHERE usuario = 'e2e';
+
+-- Secuencias de comprobantes ficticias: consumo (B02), crédito fiscal (B01) y sus electrónicos (E32, E31)
+INSERT INTO finanzas.ncf_secuencias (ncf_tipo_id, serie, desde, hasta, actual, vence_el, activo, alerta_agot, creado_en, actualizado_en)
+SELECT t.id, t.codigo, 1, 100000, 0, (current_date + 365), true, 10, now(), now() FROM finanzas.ncf_tipos t WHERE t.codigo IN ('B01', 'B02', 'E31', 'E32');
+
+-- Caja física y método de pago para cobrar citas (Agenda) y abrir el turno de caja (Ventas)
+INSERT INTO contabilidad.caja_chica (nombre, responsable_id, monto_fondo, saldo_actual, estatus)
+SELECT 'Caja de prueba', id, 1000, 0, 'activo' FROM seguridad.usuarios WHERE usuario = 'e2e';
+INSERT INTO contabilidad.tipos_pago (nombre, requiere_referencia, estatus, restringe_cuenta) VALUES ('Efectivo', false, 'activo', 'cualquiera');
+
+-- e-CF contra el simulador local de la DGII (tools/simulador-dgii.mjs en 127.0.0.1:4500), con un RNC ficticio válido
+INSERT INTO sistema.configuracion (clave, valor, tipo, categoria) VALUES
+  ('clinic_rnc', '101000007', 'string', 'clinica'), ('clinic_name', 'Clínica de Prueba E2E', 'string', 'clinica'),
+  ('ecf_conector', 'directo', 'string', 'facturacion_electronica'), ('ecf_ambiente', 'pruebas', 'string', 'facturacion_electronica'),
+  ('ecf_req_autorizacion', '1', 'bool', 'facturacion_electronica'), ('ecf_req_certificado', '1', 'bool', 'facturacion_electronica'),
+  ('ecf_url_base', 'http://127.0.0.1:4500', 'string', 'facturacion_electronica'), ('ecf_url_fc', 'http://127.0.0.1:4500', 'string', 'facturacion_electronica'),
+  ('ecf_url_estatus', 'http://127.0.0.1:4500/api/estatusservicios/obtenerestatus', 'string', 'facturacion_electronica');
