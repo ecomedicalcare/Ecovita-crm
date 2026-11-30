@@ -120,6 +120,10 @@ export interface TotalesCaja { efectivo: number; tarjeta: number; transferencia:
   extranjero?: Record<string, number> }
 /** ag-2c §4.6: lo que debe haber en la caja = fondo + efectivo cobrado + entradas − salidas de la caja física. */
 export const esperadoCaja = (fondo: number, t: TotalesCaja) => redondear2(fondo + t.efectivo + (t.entradas ?? 0) - (t.salidas ?? 0));
+/** Efectivo contado billete por billete (A1): solo denominaciones válidas, cantidades enteras y no negativas. Pantalla y API usan el mismo. */
+export const contarEfectivo = (conteo: Record<string, unknown>) => redondear2(DENOMINACIONES.reduce((a, d) => a + d * Math.max(0, Math.floor(Number(conteo[String(d)]) || 0)), 0));
+/** Diferencia del cierre: contado − esperado, a centavos (positiva = sobra, negativa = falta). */
+export const diferenciaCaja = (contado: number, esperado: number) => redondear2(contado - esperado);
 /** Movimiento de la caja física durante el turno (Tesorería › Caja chica): gasto, depósito, reposición… */
 export interface MovCaja { id: number; fecha: string; tipo: string; monto: number; salida: boolean; descripcion: string }
 export interface SesionCaja {

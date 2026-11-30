@@ -1,0 +1,43 @@
+/** A1: ayudas de las pruebas de punta a punta. Usuario y datos FICTICIOS (e2e/semilla.sql). */
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
+
+export const USUARIO = process.env.E2E_USUARIO ?? 'e2e';
+export const CLAVE = process.env.E2E_CLAVE ?? 'Clave-E2E-ficticia-1';
+/** Hoy en Santo Domingo (AAAA-MM-DD), como lo cuenta la API. */
+export const hoy = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
+
+/** Cliente de la API con la sesión del usuario de prueba (el token va en Authorization, como en la web). */
+export async function sesion(request: APIRequestContext) {
+  const r = await request.post('/api/auth/login', { data: { usuario: USUARIO, password: CLAVE } });
+  const d = await r.json();
+  expect(d.success, d.error).toBe(true);
+  const headers = { authorization: `Bearer ${d.accessToken}` };
+  const leer = async <T = any>(ruta: string): Promise<T> => {
+    const x = await request.get(`/api/${ruta}`, { headers });
+    expect(x.status(), `GET ${ruta}: ${await x.text()}`).toBe(200);
+    return x.json();
+  };
+  const enviar = async <T = any>(ruta: string, data: unknown = {}, estado = 200): Promise<T> => {
+    const x = await request.post(`/api/${ruta}`, { headers, data });
+    expect(x.status(), `POST ${ruta}: ${await x.text()}`).toBe(estado);
+    return x.json();
+  };
+  return { headers, leer, enviar };
+}
+export type Sesion = Awaited<ReturnType<typeof sesion>>;
+
+/** Abre el turno de caja del usuario de prueba en la caja física ficticia si no lo tiene. */
+export async function asegurarCaja(s: Sesion) {
+  const c = await s.leer('ventas/caja');
+  if (!c.mia) await s.enviar('ventas/caja_abrir', { fondo: 1000, caja_chica_id: c.cajas?.[0]?.id ?? 1 });
+  return (await s.leer('ventas/caja')).mia;
+}
+
+/** Entra por la pantalla de login, como una persona. */
+export async function entrar(page: Page) {
+  await page.goto('/login');
+  await page.locator('#auUser').fill(USUARIO);
+  await page.locator('#auPass').fill(CLAVE);
+  await page.locator('#auPass').press('Enter');
+  await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
+}

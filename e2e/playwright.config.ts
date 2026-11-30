@@ -1,0 +1,29 @@
+/**
+ * A1 (docs/plan-pruebas.md): pruebas de punta a punta de los 5 flujos críticos contra una base PostgreSQL FICTICIA.
+ * Antes: bash e2e/preparar-base.sh (la borra y la recrea) y npm run build. Correr: npm run e2e.
+ * Levanta la API compilada (4000), la web compilada con su proxy /api (5173) y el simulador de la DGII (4500).
+ */
+import { defineConfig } from '@playwright/test';
+
+const env = {
+  PGHOST: '127.0.0.1', PGPORT: '5432', PGUSER: 'eco', PGPASSWORD: 'eco', PGDATABASE: 'e2e',
+  DB_HOST: '127.0.0.1', DB_NAME: 'no_se_usa', DB_USER: 'no_se_usa', DB_PASSWORD: '',
+  JWT_ACCESS_SECRET: 'e2e-acceso-ficticio-solo-para-pruebas-0123456789', JWT_REFRESH_SECRET: 'e2e-renovacion-ficticia-solo-para-pruebas-012345',
+  COOKIE_SECURE: 'false', CORS_ORIGINS: 'http://localhost:5173', APP_URL: 'http://localhost:5173', NEXT_TELEMETRY_DISABLED: '1',
+};
+for (const [k, v] of Object.entries(env)) process.env[k] ??= v;
+const deEnv = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]!]));
+
+export default defineConfig({
+  testDir: './flujos',
+  // Los flujos comparten la base y el turno de caja del usuario de prueba: van en orden, de uno en uno
+  fullyParallel: false, workers: 1, retries: 0, timeout: 60_000,
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
+  use: { baseURL: 'http://localhost:5173', trace: 'off', screenshot: 'only-on-failure', locale: 'es-DO', timezoneId: 'America/Santo_Domingo' },
+  outputDir: '../test-results/e2e',
+  webServer: [
+    { command: 'node server.js', cwd: '../apps/api', url: 'http://localhost:4000/api/health', env: deEnv, timeout: 60_000, reuseExistingServer: !process.env.CI },
+    { command: 'npx vite preview --port 5173 --strictPort', cwd: '../apps/web', url: 'http://localhost:5173/login', timeout: 60_000, reuseExistingServer: !process.env.CI },
+    { command: 'node tools/simulador-dgii.mjs 4500', cwd: '..', url: 'http://127.0.0.1:4500/api/estatusservicios/obtenerestatus', timeout: 30_000, reuseExistingServer: !process.env.CI },
+  ],
+});

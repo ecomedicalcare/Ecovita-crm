@@ -11,7 +11,18 @@ permissions:
 jobs:
   revisar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    # A1 (docs/plan-pruebas.md): base PostgreSQL vacía para las pruebas de punta a punta, con datos FICTICIOS
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: eco
+          POSTGRES_PASSWORD: eco
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U eco" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
@@ -33,6 +44,9 @@ jobs:
         run: |
           npm audit --omit=dev --audit-level=high || echo "::warning::npm audit encontró avisos (ver docs/seguridad.md)"
 
+      - name: Pruebas de los cálculos (Vitest)
+        run: npm run probar
+
       - name: Tipos (TypeScript)
         run: npm run typecheck
 
@@ -46,3 +60,24 @@ jobs:
 
       - name: Presupuesto de peso de la carga inicial
         run: npm run presupuesto-peso
+
+      - name: Navegador y xmllint para las pruebas de punta a punta
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends libxml2-utils postgresql-client
+
+      - name: Base de prueba (migraciones + semilla ficticia)
+        run: npm run e2e:base
+
+      - name: Flujos críticos de punta a punta (Playwright)
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: npm run e2e
+
+      - name: Capturas de las pruebas que fallaron
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: e2e-fallos
+          path: test-results/e2e
+          retention-days: 7
