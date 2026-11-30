@@ -512,6 +512,12 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Revisión de arquitectura (Carlos, 30-nov):** un PDF hecho por otra IA, revisado en `docs/revision-arquitectura.md`.
+  Es correcto en lo general, pero cita documentos que no existen. Pendientes en orden:
+  - **A1:** pruebas automáticas mínimas del dinero y de 5 flujos;
+  - **A2:** `arquitectura.md` y `decisiones.md` reales;
+  - **A3 (Carlos):** proteger `main` con el check «revisar»;
+  - **A4:** riesgo del hosting.
 - **Cuenta `stoic-ritchie` · Dashboard (28-nov):** rama `claude/stoic-ritchie-boau0v`.
   - **dash-0 hecho:** ficha `docs/modulos/dashboard.md` y bocetos con piezas reales del kit y datos ficticios en `/kit` ›
     «Boceto · Dashboard» (`modulos/kit/boceto-dash/`, prefijo CSS `bd-`): Vista general, Mi consulta, burbuja, barras
