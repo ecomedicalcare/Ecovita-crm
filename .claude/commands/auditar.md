@@ -6,7 +6,7 @@ Corre el sistema de auditores «CRM moderno y limpio» (`docs/plan-auditores-crm
 hay argumentos, usa `contactos`. Responde en español. **No corrijas nada**: solo se reporta.
 
 1. **Entorno:** si `curl -sf localhost:5173/login` falla, corre `npm run build` (si no hay `apps/web/dist`) y
-   `npm run auditoria:levantar`. Todo con datos ficticios.
+   `npm run auditoria:levantar` **en segundo plano**, como dice `docs/auditoria/README.md` («Dentro de un chat»). Todo con datos ficticios.
 2. **Capturas, una sola vez:**
    `SALIDA=<scratchpad>/capturas AXE=1 node tools/auditoria/capturas.cjs <rutas>`.
 3. **Auditores**, por fase y en paralelo dentro de cada fase. A cada uno pásale el alcance, la carpeta de capturas y que

@@ -24,7 +24,15 @@ npm run build && npm run auditoria:levantar && npm run auditoria:capturas -- con
    con las métricas en `$TMPDIR/ecognia-capturas`, o en `SALIDA`. Con `AXE=1` suma axe-core.
    - Para recortar: `ANCHOS=360,1366 TEMAS=oscuro ESTADOS=normal,error`.
    - Las capturas **no se suben** al repo.
-4. `npm run auditoria:apagar` apaga la API y la web.
+4. `npm run auditoria:apagar` apaga la API y la web. Solo apaga lo que levantó el script, por los PID que guarda en
+   `$TMPDIR/ecognia-auditoria/`.
+
+**Dentro de un chat de Claude Code:** la herramienta de comandos espera a todos los procesos que se lanzaron, así que el
+script se lanza en segundo plano y se espera su «✓»:
+```bash
+setsid bash tools/auditoria/levantar.sh > /tmp/levantar.log 2>&1 < /dev/null &
+until grep -q "Ecognia en\|✗" /tmp/levantar.log; do sleep 2; done; tail -3 /tmp/levantar.log
+```
 
 Otras herramientas:
 - `npm run auditar-kit`: revisión estática del kit;
