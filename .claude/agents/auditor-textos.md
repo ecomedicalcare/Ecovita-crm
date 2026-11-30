@@ -27,3 +27,9 @@ Skills que usas:
 ## Entrega
 Una tabla con archivo:línea, texto actual, propuesto, regla y severidad. Agrega el glosario propuesto para
 `docs/guia-diseno-modulos.md`.
+
+## Sistema «CRM moderno» (`docs/plan-auditores-crm-moderno.md`)
+Para el sistema «CRM moderno», tus hallazgos llevan el prefijo **TXT** y siguen `docs/auditoria/estandares/textos.md`. Suma el UX writing: los mensajes de error dicen la causa y la salida, los estados vacíos invitan a la acción, y los botones de confirmación repiten el verbo de la acción («Eliminar contacto», no «Aceptar»).
+- Formato único de hallazgos: `docs/auditoria/estandares/_formato.md` (ID `TXT-NNN`, severidad, esfuerzo
+  y evidencia), estándar `docs/auditoria/estandares/textos.md` y, al final, el bloque JSON que lee `auditor-orquestador`.
+- Entorno y capturas: `docs/auditoria/README.md` (`npm run auditoria:levantar`, `npm run auditoria:capturas`).

@@ -3,7 +3,10 @@
 > Prompt maestro de Carlos. Crear agentes que auditen el CRM contra los CRM modernos (Linear, Attio, HubSpot, Notion y
 > **Twenty**, de código abierto: github.com/twentyhq/twenty), más un orquestador y comandos.
 >
-> **Estado:** plan registrado. La Fase 0 se hace en un **chat nuevo** (regla de ahorro, traspaso §4.3).
+> **Estado (30-nov):**
+> - **Fase 0 hecha:** `docs/auditoria/DESCUBRIMIENTO.md`, los estándares y las capturas (`docs/auditoria/README.md`).
+> - **Agentes y comandos creados:** todas las fases.
+> - **Falta:** el piloto `/auditar contactos` en un chat nuevo y el informe parcial a Carlos.
 >
 > Mandan `CLAUDE.md` y el kit: no se crea un segundo sistema. Donde ya hay un agente para lo mismo, se **amplía** en lugar de
 > duplicarlo.
