@@ -33,6 +33,9 @@ jobs:
         run: |
           npm audit --omit=dev --audit-level=high || echo "::warning::npm audit encontró avisos (ver docs/seguridad.md)"
 
+      - name: Pruebas de los cálculos (Vitest)
+        run: npm run probar
+
       - name: Tipos (TypeScript)
         run: npm run typecheck
 

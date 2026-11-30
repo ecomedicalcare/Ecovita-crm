@@ -1,4 +1,4 @@
-import { DENOMINACIONES, esperadoCaja, redondear2 as r2 } from '@ecovita/shared';
+import { DENOMINACIONES, contarEfectivo, diferenciaCaja, esperadoCaja, redondear2 as r2 } from '@ecovita/shared';
 import { ej, tx, uno } from '@/lib/pg';
 import { cfgBool, cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
@@ -26,7 +26,7 @@ export async function cerrarCaja(q: Quien, i: Record<string, unknown>, p: Petici
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para cerrar caja.');
   const id = Number(i.id) || 0, c0 = (i.conteo ?? null) as Record<string, unknown> | null, notas = s(i.notas).trim().slice(0, 500);
   const conteo = c0 ? Object.fromEntries(DENOMINACIONES.map((d) => [String(d), Math.max(0, Math.floor(Number(c0[String(d)]) || 0))]).filter(([, n]) => Number(n) > 0)) : null;
-  const contado = r2(conteo ? Object.entries(conteo).reduce((a, [d, n]) => a + Number(d) * Number(n), 0) : Math.max(0, Number(i.contado) || 0));
+  const contado = conteo ? contarEfectivo(conteo) : r2(Math.max(0, Number(i.contado) || 0));
   // ag-2b §4.1 (Carlos): quien recibe el dinero confirma con su usuario y su contraseña (no puede ser el cajero)
   let recibe: { id: number; nombre: string } | null = null;
   if (s(i.recibe_usuario).trim()) {
@@ -41,7 +41,7 @@ export async function cerrarCaja(q: Quien, i: Record<string, unknown>, p: Petici
     if (!c) throw err(id ? 'Ese turno no existe o ya no está abierto.' : 'No tienes un turno de caja abierto.');
     if (c.usuario_id !== q.uid) exigir(q, SUP, 'Solo un supervisor de caja cierra el turno de otra persona.');
     if (recibe && recibe.id === c.usuario_id) throw err('Quien recibe el dinero no puede ser el mismo cajero.', 400, 'recibe');
-    const tot = await totalesDe(c.id, t), esperado = esperadoCaja(c.fondo, tot), dif = r2(contado - esperado), tol = await cfgNum('caja_diferencia_tolerada', 100, 0, 1e6);
+    const tot = await totalesDe(c.id, t), esperado = esperadoCaja(c.fondo, tot), dif = diferenciaCaja(contado, esperado), tol = await cfgNum('caja_diferencia_tolerada', 100, 0, 1e6);
     // ag-2c §4.7: en el cierre ciego, si el primer conteo no cuadra, se guarda y se pide un reconteo (sin decir cuánto falta)
     const ciego = c.usuario_id === q.uid && !puede(q, SUP) && (await cfgBool('caja_cierre_ciego', false));
     if (ciego && Math.abs(dif) > tol && !c.reconteos) {

@@ -1,3 +1,5 @@
+import { redondear2 } from './ventas.js';
+
 /**
  * Compras (fin-7c1, docs/plan-finanzas.md): facturas de proveedor con sus datos del Formato 606 de la DGII, retenciones,
  * pagos parciales desde caja o banco y el reporte 606 (compras + gastos con NCF). Tipos compartidos API ↔ pantalla.
@@ -56,7 +58,7 @@ export interface Reporte606 { periodo: string; filas: Fila606[]; listos: number;
 
 /** Cálculo único de una factura de compra (pantalla y API usan el mismo). */
 export function calcularCompra(f: { servicios: number; bienes: number; itbis: number; ret_itbis_pct: number; ret_isr_pct: number; isc: number; otros: number; propina: number }) {
-  const r = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+  const r = (n: number) => redondear2(Number(n) || 0);
   const total = r(f.servicios + f.bienes + f.itbis + f.isc + f.otros + f.propina);
   const itbis_retenido = r((f.itbis * f.ret_itbis_pct) / 100), isr_retenido = r(((f.servicios + f.bienes) * f.ret_isr_pct) / 100);
   return { total, itbis_retenido, isr_retenido, a_pagar: r(total - itbis_retenido - isr_retenido) };

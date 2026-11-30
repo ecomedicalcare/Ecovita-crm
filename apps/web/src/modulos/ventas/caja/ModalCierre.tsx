@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react';
-import { DENOMINACIONES, type EstadoCaja } from '@ecovita/shared';
+import { DENOMINACIONES, contarEfectivo, diferenciaCaja, type EstadoCaja } from '@ecovita/shared';
 import { Boton, Modal, toast } from '@/kit';
 import * as api from '../api';
 
@@ -12,8 +12,8 @@ type Turno = { id?: number; numero: string; fondo: number; esperado?: number | n
 export function ModalCierre({ c, ajustes, onCerrar, ajeno = false }: { c: Turno; ajustes: EstadoCaja['ajustes']; onCerrar: (ok: boolean) => void; ajeno?: boolean }) {
   const [conteo, setConteo] = useState<Record<string, string>>({}), [total, setTotal] = useState(''), [notas, setNotas] = useState(''), [oc, setOc] = useState(false);
   const [rUser, setRUser] = useState(''), [rClave, setRClave] = useState(''), [reconteo, setReconteo] = useState(false);
-  const contado = useMemo(() => ajustes.conteo ? DENOMINACIONES.reduce((a, d) => a + d * (Number(conteo[d]) || 0), 0) : Number(total) || 0, [conteo, total, ajustes.conteo]);
-  const ciego = ajeno || c.esperado == null, dif = ciego ? 0 : Math.round((contado - c.esperado!) * 100) / 100, fuera = Math.abs(dif) > ajustes.tolerada, falta = fuera && notas.trim().length < 5;
+  const contado = useMemo(() => ajustes.conteo ? contarEfectivo(conteo) : Number(total) || 0, [conteo, total, ajustes.conteo]);
+  const ciego = ajeno || c.esperado == null, dif = ciego ? 0 : diferenciaCaja(contado, c.esperado!), fuera = Math.abs(dif) > ajustes.tolerada, falta = fuera && notas.trim().length < 5;
   const enviar = async () => {
     if (falta) return;
     setOc(true);
