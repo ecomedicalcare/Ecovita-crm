@@ -18,12 +18,12 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         // Suave: tinte del acento; el texto es el de lectura (R7: el acento no es texto).
         soft: 'border border-acc-400/40 bg-acc-100 text-foreground hover:bg-acc-400/30 animable:hover:-translate-y-px',
-        ok: 'bg-ok text-ok-foreground shadow-sm hover:bg-ok/90 animable:hover:-translate-y-px animable:active:scale-98',
+        ok: 'bg-ok-relleno text-primary-foreground shadow-sm hover:bg-ok-relleno/90 animable:hover:-translate-y-px animable:active:scale-98',
         aviso: 'border border-aviso/30 bg-aviso/10 text-foreground hover:bg-aviso/20',
         'destructive-outline':
           'border border-destructive/40 bg-transparent text-destructive-texto hover:border-destructive hover:bg-destructive/10',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
-        link: 'text-primary underline-offset-4 hover:underline',
+        link: 'text-primary underline-offset-4 hover:underline dark:text-primary-claro',
       },
       size: {
         default: 'h-9 px-4 py-2 has-[>svg]:px-3',

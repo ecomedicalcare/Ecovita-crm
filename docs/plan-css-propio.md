@@ -361,3 +361,19 @@ En cada PR:
 - El filtro SVG solo se pone si el efecto está activo (antes se quitaba con `!important` en el modo sin efecto).
 - Radio nuevo en los tokens: `rounded-3xl` (26 px) para barras grandes.
 - **Sigue A5:** `confirmar` sin SweetAlert.
+
+### Corrección (Carlos, 1-dic): letra clara sobre el acento, también en oscuro
+- Carlos vio letra negra en los botones en modo oscuro. Pasaba porque el texto se calculaba según el acento, y en oscuro
+  el acento es claro. Él pidió letra blanca, como hacen la mayoría de los CRM y el componente Fernly de 21st (rellenos
+  `--fy-700 → --fy-950` con letra `#f2f8f4` en los dos temas).
+- **Regla nueva (reemplaza el cálculo de §9):**
+  - todo relleno de acento usa un tono profundo del acento: `--color-primary` = el acento con luminosidad OKLCH limitada a
+    0.5;
+  - el degradado va de ese tono a otro más profundo (`--color-primary-hondo`, 0.36);
+  - la letra encima es siempre clara (`primary-foreground`).
+
+  Medido con 7 paletas en claro y oscuro: entre 5.05 y 11.2:1.
+- El verde de «Aprobar» sigue la misma regla (`ok-relleno`, letra clara).
+- El acento como texto (enlaces, punto del radio, ícono al pasar) usa en oscuro `primary-claro` (luminosidad 0.8 o más):
+  5.5 a 8.3:1.
+- Se borró `--color-primary-contra` (ya no hace falta).

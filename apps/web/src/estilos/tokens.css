@@ -34,19 +34,15 @@
   --color-input: var(--ck-line);
 
   /* ── Acento: solo en acciones e indicadores (R7). Nunca como color de texto de lectura. ── */
-  --color-primary: var(--ck-acc);
-  /* Texto sobre el acento: blanco o negro, el que más contraste dé (WCAG). `y` es la luminancia relativa del acento
-     (XYZ D65); por debajo de 0.179 gana el blanco, por encima el negro. Peor caso posible: 4.58:1. */
-  --color-primary-foreground: color(
-    from var(--ck-acc) xyz-d65 calc(clamp(0, (0.179 - y) * 10000, 1) * 0.9505) clamp(0, (0.179 - y) * 10000, 1)
-      calc(clamp(0, (0.179 - y) * 10000, 1) * 1.089)
-  );
-  /* Lo opuesto al texto sobre el acento (negro si el texto es blanco y al revés): el degradado del botón principal va
-     hacia este lado, así el contraste del texto solo mejora a lo largo del botón. */
-  --color-primary-contra: color(
-    from var(--ck-acc) xyz-d65 calc((1 - clamp(0, (0.179 - y) * 10000, 1)) * 0.9505)
-      calc(1 - clamp(0, (0.179 - y) * 10000, 1)) calc((1 - clamp(0, (0.179 - y) * 10000, 1)) * 1.089)
-  );
+  /* Relleno del acento (botón, pastilla, página activa, casilla marcada): siempre un tono profundo del acento, con
+     letra clara encima, en claro y en oscuro (como el componente Fernly y la mayoría de los CRM; Carlos, 1-dic-2026).
+     Se limita la luminosidad OKLCH a 0.5: con letra blanca el contraste queda en 6:1 o más con cualquier paleta. */
+  --color-primary: oklch(from var(--ck-acc) min(l, 0.5) c h);
+  --color-primary-foreground: oklch(0.985 0.005 160);
+  /* Fondo del degradado del botón: del relleno a un tono aún más profundo (Fernly: --fy-700 → --fy-950) */
+  --color-primary-hondo: oklch(from var(--ck-acc) min(l, 0.36) c h);
+  /* Acento usado como texto (enlaces): profundo en claro y claro en oscuro (dark:text-primary-claro), para que se lea */
+  --color-primary-claro: oklch(from var(--ck-acc) max(l, 0.8) min(c, 0.14) h);
   --color-ring: var(--ck-acc);
   /* «accent» de shadcn = fondo de hover/selección suave, no el acento de marca */
   --color-accent: color-mix(in oklab, var(--ck-acc) 10%, var(--ck-card));
@@ -70,10 +66,8 @@
       calc(clamp(0, (0.179 - y) * 10000, 1) * 1.089)
   );
   --color-ok: var(--ck-ok);
-  --color-ok-foreground: color(
-    from var(--ck-ok) xyz-d65 calc(clamp(0, (0.179 - y) * 10000, 1) * 0.9505) clamp(0, (0.179 - y) * 10000, 1)
-      calc(clamp(0, (0.179 - y) * 10000, 1) * 1.089)
-  );
+  /* Relleno verde (Aprobar): profundo con letra clara, como el acento */
+  --color-ok-relleno: oklch(from var(--ck-ok) min(l, 0.5) c h);
   --color-aviso: var(--ck-warn);
   --color-info: var(--ck-info);
 
@@ -165,13 +159,10 @@
   }
 }
 
-/* Degradado del botón principal (Carlos, 1-dic-2026): del acento hacia su tono de contraste. */
+/* Degradado del botón principal (Carlos, 1-dic-2026): del relleno del acento a un tono más profundo, siempre con
+   letra clara encima. */
 @utility bg-degradado {
-  background-image: linear-gradient(
-    135deg,
-    var(--ck-acc),
-    color-mix(in oklab, var(--ck-acc) 55%, --theme(--color-primary-contra))
-  );
+  background-image: linear-gradient(135deg, --theme(--color-primary), --theme(--color-primary-hondo));
 }
 
 /* Movimiento solo si nadie lo apagó: ni el sistema (prefers-reduced-motion) ni Personalizar (<html data-motion="off">).
