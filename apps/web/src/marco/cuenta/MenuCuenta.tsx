@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -14,6 +15,10 @@ import { abrirAtajos } from '../barra/Atajos';
  * y Cerrar sesión. Lo abren la burbuja del header y la fila del sidebar. Se cierra al tocar fuera, con Esc o al
  * elegir; ↑ ↓ recorren las opciones.
  */
+/** Opción del menú de la cuenta (estilos con Tailwind, fase B3). `eco-cuenta-menu__item` queda para las flechas. */
+const ITEM_CUENTA =
+  'eco-cuenta-menu__item flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-0 bg-transparent px-2.5 py-2.25 text-left text-sm leading-tight font-medium text-inherit no-underline outline-none transition-colors duration-150 hover:bg-primary/9 focus-visible:bg-primary/9 [&_svg]:size-4.25 [&_svg]:text-muted-foreground [&_svg]:transition-colors hover:[&_svg]:text-primary focus-visible:[&_svg]:text-primary dark:hover:[&_svg]:text-primary-claro';
+
 export type Lado = 'abajo' | 'derecha' | 'arriba';
 
 interface Props {
@@ -70,7 +75,7 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
   };
 
   const item = (ruta: string, icono: string, texto: string) => (
-    <Link to={ruta} className="eco-cuenta-menu__item" role="menuitem" onClick={() => cerrar(false)}>
+    <Link to={ruta} className={ITEM_CUENTA} role="menuitem" onClick={() => cerrar(false)}>
       <Icono n={icono} />
       <span>{texto}</span>
     </Link>
@@ -79,18 +84,18 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
   return createPortal(
     <div
       ref={caja}
-      className="eco-cuenta-menu"
+      className="eco-cuenta-menu fixed z-1200 w-68 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-97 slide-in-from-top-1 duration-200 motion-reduce:animate-none in-data-[motion=off]:animate-none [&>hr]:mx-1.5 [&>hr]:my-1 [&>hr]:h-px [&>hr]:border-0 [&>hr]:bg-border"
       role="menu"
       aria-label="Tu cuenta"
       onKeyDown={flechas}
-      style={pos ? { top: pos.top, left: pos.left, ['--origen' as string]: pos.origen } : { visibility: 'hidden', top: 0, left: 0 }}
+      style={pos ? { top: pos.top, left: pos.left, transformOrigin: pos.origen } : { visibility: 'hidden', top: 0, left: 0 }}
     >
-      <div className="eco-cuenta-menu__head">
-        <Burbuja nombre={nombre} foto={datos?.foto ?? ''} />
-        <div className="eco-cuenta-menu__quien">
-          <b>{nombre}</b>
-          <small>{datos?.pie.marca ?? usuario?.email}</small>
-          <span className="eco-cuenta-menu__rol">{etiquetaRol(usuario?.rol || 'usuario')}</span>
+      <div className="flex items-center gap-3 px-2.5 pt-2.5 pb-3">
+        <Burbuja nombre={nombre} foto={datos?.foto ?? ''} tamano="size-10.5 text-base" />
+        <div className="grid min-w-0 gap-0.75">
+          <b className="truncate text-sm">{nombre}</b>
+          <small className="truncate text-xs text-muted-foreground">{datos?.pie.marca ?? usuario?.email}</small>
+          <span className="justify-self-start rounded-full bg-primary/12 px-2 py-0.5 text-2xs font-bold tracking-wide text-primary uppercase dark:bg-primary-claro/15 dark:text-primary-claro">{etiquetaRol(usuario?.rol || 'usuario')}</span>
         </div>
       </div>
       <hr />
@@ -98,15 +103,15 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
       {puede('puede_configurar_sistema') && item(rutaDeClave('configuracion'), 'settings', 'Configuración')}
       {puede('puede_ver_logs') && puede('puede_ver_configuracion') && item('/configuracion/seguridad?s=bitacora', 'clipboard-list', 'Mis actividades')}
       {item('/ayuda', 'life-buoy', 'Centro de ayuda')}
-      <button type="button" className="eco-cuenta-menu__item" role="menuitem" onClick={() => { cerrar(false); abrirAtajos(); }}>
+      <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirAtajos(); }}>
         <Icono n="keyboard" />
         <span>Atajos de teclado</span>
-        <kbd className="eco-cuenta-menu__tecla">?</kbd>
+        <kbd className="ml-auto rounded-md border border-current/25 px-1.5 py-0.75 font-mono text-2xs font-semibold opacity-70">?</kbd>
       </button>
       <hr />
       <button
         type="button"
-        className="eco-cuenta-menu__item eco-cuenta-menu__item--salir"
+        className={cn(ITEM_CUENTA, 'text-destructive-texto hover:bg-destructive/9 focus-visible:bg-destructive/9 [&_svg]:text-current hover:[&_svg]:text-current focus-visible:[&_svg]:text-current')}
         role="menuitem"
         onClick={() => {
           cerrar(false);

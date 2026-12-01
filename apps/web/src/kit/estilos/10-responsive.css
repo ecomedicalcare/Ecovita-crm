@@ -47,5 +47,4 @@
 }
 /* La barra superior en menos de 300 px: sin reloj ni clima (el reloj del sistema ya está a la vista) y botones compactos */
 @media (max-width: 299.98px) {
-  .crm-header-actions .eco-cuenta-btn { width: 34px !important; height: 34px !important; min-width: 34px; }
 }

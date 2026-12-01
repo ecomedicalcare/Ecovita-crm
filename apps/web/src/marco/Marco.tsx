@@ -42,9 +42,9 @@ export function Marco() {
   return (
     <DatosMarcoCtx.Provider value={datos}>
       <ProveedorBarra>
-        <div className="crm-layout">
+        <div className="crm-layout relative flex min-h-screen">
           <BarraLateral />
-          <div className="crm-main-content">
+          <div className="crm-main-content flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-400 ease-suave motion-reduce:transition-none md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25 print:ml-0">
             <Encabezado />
             <main className="min-w-0 p-5">
               <Aparicion>

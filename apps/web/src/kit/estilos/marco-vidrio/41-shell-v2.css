@@ -160,8 +160,6 @@ html[data-shell="v2"][data-side="marino"] .crm-sidebar {
     --progress-bg: rgba(255, 255, 255, .08);
 }
 html[data-shell="v2"][data-side="marino"] .crm-sidebar .crm-sidebar-wrapper { background: linear-gradient(180deg, #1a2f4d, #0f1f33); }
-html[data-shell="v2"][data-side="marino"] .crm-sidebar .crm-sidebar-logo--light { display: none; }
-html[data-shell="v2"][data-side="marino"] .crm-sidebar .crm-sidebar-logo--dark { display: block; }
 html[data-shell="v2"][data-side="marino"] .crm-sidebar .crm-submenu-item.active { color: #93c5fd; background: rgba(96, 165, 250, .14); }
 html[data-shell="v2"][data-side="marino"] .crm-sidebar .crm-sidebar-empresa-rnc { color: #93c5fd; }
 html[data-shell="v2"][data-side="marino"] .crm-sidebar .badge-count--warn { background: rgba(245, 158, 11, .18); color: #fbbf24; }

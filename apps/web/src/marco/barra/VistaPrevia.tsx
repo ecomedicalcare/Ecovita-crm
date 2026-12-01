@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icono, IconoLucide } from '@/kit';
@@ -77,40 +78,51 @@ export function VistaPrevia({ previa, cerrar }: { previa: Previa | null; cerrar:
   return createPortal(
     <div
       id="crmModulePreview"
-      className={`crm-module-preview${abierta ? ' open' : ''}`}
+      className={cn(
+        'crm-module-preview group/previa fixed inset-0 z-1200 flex items-center justify-center bg-black/45 dark:bg-black/60 p-4 backdrop-blur-xs transition-opacity duration-200 motion-reduce:transition-none print:hidden',
+        abierta ? 'open visible opacity-100' : 'invisible opacity-0',
+      )}
       role="dialog"
       aria-modal="true"
       aria-labelledby="crmPreviewName"
       onClick={(e) => e.target === e.currentTarget && salir()}
     >
-      <div className="crm-module-preview-box" id="crmPreviewBox">
-        <div className="crm-preview-head">
-          <button type="button" className="crm-preview-close" id="crmPreviewClose" aria-label="Cerrar" ref={cerrarRef} onClick={salir}>
+      <div
+        className="crm-module-preview-box relative isolate max-h-[90vh] w-110 max-w-full translate-y-2.5 scale-98 overflow-y-auto rounded-3xl border border-border bg-card text-foreground shadow-lg transition-transform duration-200 ease-suave group-[.open]/previa:translate-y-0 group-[.open]/previa:scale-100 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:bg-radial-[340px_160px_at_0_0] before:from-primary/10 before:to-transparent max-md:max-h-[88vh] 2xl:w-120"
+        id="crmPreviewBox"
+      >
+        <div className="relative border-b border-border px-6.5 pt-6 pb-4">
+          <button
+            type="button"
+            className="crm-preview-close absolute top-3.5 right-3.5 grid size-8 cursor-pointer place-items-center rounded-lg border-0 bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground pointer-coarse:size-11 [&_svg]:size-4" id="crmPreviewClose" aria-label="Cerrar" ref={cerrarRef} onClick={salir}>
             <Icono n="x" />
           </button>
-          <div className="crm-preview-icon" id="crmPreviewIcon">
+          <div className="mb-3 grid size-13 place-items-center rounded-2xl bg-primary/11 text-primary dark:bg-primary-claro/14 dark:text-primary-claro [&_svg]:size-6.5" id="crmPreviewIcon">
             <IconoLucide n={previa.icono} className="icon" />
           </div>
           <div
-            className="crm-preview-phase-tag"
+            className="mb-2 inline-flex rounded-full border border-current/35 bg-current/12 px-2.25 py-0.75 text-2xs font-extrabold tracking-widest uppercase"
             id="crmPreviewPhaseTag"
-            style={{ ['--k' as string]: sinAcceso ? '#64748b' : (fc?.color ?? '#0073e6') }}
+            style={{ color: sinAcceso ? '#64748b' : (fc?.color ?? '#0073e6') }}
           >
             {sinAcceso ? 'Sin acceso' : (fc?.label ?? 'Próximamente')}
           </div>
-          <div className="crm-preview-name" id="crmPreviewName">{previa.nombre}</div>
-          <div className="crm-preview-module" id="crmPreviewModule">{sinAcceso ? 'Módulo disponible' : 'En desarrollo'}</div>
+          <div className="text-xl font-bold text-foreground" id="crmPreviewName">{previa.nombre}</div>
+          <div className="text-xs font-semibold text-muted-foreground uppercase" id="crmPreviewModule">{sinAcceso ? 'Módulo disponible' : 'En desarrollo'}</div>
         </div>
-        <div className="crm-preview-body">
-          <p className="crm-preview-desc" id="crmPreviewDesc">
+        <div className="px-6.5 pt-4 pb-6">
+          <p className="m-0 text-sm leading-relaxed text-muted-foreground" id="crmPreviewDesc">
             {sinAcceso
               ? 'Tu usuario no tiene permiso para abrir este módulo. Si lo necesitas, pídelo a un administrador (Usuarios → Permisos).'
               : (info?.desc ?? 'Este módulo está en el plan de desarrollo del CRM.')}
           </p>
-          <ul className="crm-preview-features" id="crmPreviewFeatures">
+          <ul
+            className="my-3 list-none p-0 empty:hidden [&>li]:relative [&>li]:border-b [&>li]:border-dashed [&>li]:border-border [&>li]:py-1.5 [&>li]:pl-4.5 [&>li]:text-sm [&>li]:before:absolute [&>li]:before:top-3 [&>li]:before:left-0 [&>li]:before:size-1.75 [&>li]:before:rounded-full [&>li]:before:bg-primary/55"
+            id="crmPreviewFeatures"
+          >
             {!sinAcceso && info?.features.map((f) => <li key={f}>{f}</li>)}
           </ul>
-          <div className="crm-preview-eta" id="crmPreviewEta">
+          <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground empty:hidden [&_svg]:size-4 [&_svg]:text-primary dark:[&_svg]:text-primary-claro" id="crmPreviewEta">
             {!sinAcceso && info?.eta && (
               <>
                 <Icono n="calendar-clock" /> Disponibilidad estimada: <strong>{info.eta}</strong>
@@ -119,7 +131,13 @@ export function VistaPrevia({ previa, cerrar }: { previa: Previa | null; cerrar:
           </div>
           <button
             type="button"
-            className={`crm-preview-notify-btn${avisado !== 'no' ? ' notified' : ''}`}
+            className={cn(
+              sinAcceso && 'hidden',
+              'flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.75 text-sm font-bold transition [&_svg]:size-4',
+              avisado !== 'no'
+                ? 'notified cursor-default border-ok/35 bg-ok/12 text-ok'
+                : 'border-transparent bg-degradado text-primary-foreground shadow-boton hover:brightness-106 animable:active:scale-98',
+            )}
             id="crmPreviewNotifyBtn"
             hidden={sinAcceso}
             disabled={avisado !== 'no'}

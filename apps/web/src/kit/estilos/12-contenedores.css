@@ -70,10 +70,6 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 }
 @media print { .ck-lista { overflow: visible; } }
 
-/* ── 4 · Espacio de la cuenta: la burbuja no toca el borde del sidebar ni el del header ───────────────────────────── */
-.crm-sidebar .eco-cuenta-fila { margin: 8px 0 10px; }
-.crm-sidebar.collapsed:not(.open) .eco-cuenta-fila { padding: 6px 0; }
-
 /* ── 5 · Corriente de fondo en modo claro: más tenue y limpia (en oscuro se queda igual) ─────────────────────────
    Paleta «Cielo»: azul cielo rgba(125,185,250), aguamarina rgba(0,170,180), azul lavanda rgba(170,200,255) y una banda
    diagonal azul. En claro se veían como una bruma gris azulada sobre todo: bajan a menos de la mitad. */

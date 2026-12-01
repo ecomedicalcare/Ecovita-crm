@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { cn } from '@/lib/utils';
+import { SEPARADOR } from './clases';
 import { useLocation } from 'react-router-dom';
 import type { ContadoresMenu } from '@ecovita/shared';
 import { useScrollSutil } from '@/kit/useScrollSutil';
@@ -137,15 +139,23 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
   const enSubmenu = (k: string) => SECCIONES.some((s) => s.items.some((it) => typeof it !== 'string' && it.items.includes(k)));
 
   return (
-    <nav ref={navRef} className="crm-nav has-hover-pill" aria-label="Navegación principal" onClick={alClic} onKeyDown={teclado}>
-      <span ref={pildora} className="crm-nav-hover" aria-hidden="true" />
-      <span ref={indicador} className="crm-nav-indicator" aria-hidden="true" />
+    <nav
+      ref={navRef}
+      className="crm-nav has-hover-pill relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pt-1.5 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Navegación principal" onClick={alClic} onKeyDown={teclado}>
+      {/* La píldora del hover la mueve JS (usePildoraIndicador): top, left, ancho, alto y opacidad */}
+      <span
+        ref={pildora}
+        className="crm-nav-hover pointer-events-none absolute z-0 rounded-full bg-barra-hover opacity-0 transition-[top,left,width,height,opacity] duration-300 ease-suave print:hidden"
+        aria-hidden="true"
+      />
+      {/* Indicador lateral: lo sigue moviendo JS, pero el vidrio del CRM lo dejó oculto (lo que se ve es la píldora) */}
+      <span ref={indicador} className="crm-nav-indicator hidden" aria-hidden="true" />
 
-      <div className="crm-favs" id="crmFavs" hidden={!favoritos.length}>
-        <div className="crm-nav-separator crm-nav-separator--fav" role="heading" aria-level={3}>
+      <div className="crm-favs mb-1" id="crmFavs" hidden={!favoritos.length}>
+        <div className={cn(SEPARADOR, 'crm-nav-separator--fav cursor-default text-aviso before:bg-aviso hover:text-aviso hover:before:bg-aviso')} role="heading" aria-level={3}>
           <span className="text">Favoritos</span>
         </div>
-        <div className="crm-nav-group crm-favs__list" id="crmFavsList">
+        <div className="crm-nav-group crm-favs__list relative" id="crmFavsList">
           {favoritos.map((m) => {
             const activo = esActivo(m, pathname);
             return (

@@ -1,15 +1,15 @@
 {
   "fecha": "2026-12-01",
   "totales": {
-    "hojas": 233,
-    "lineas": 22308,
-    "hex": 2936,
-    "important": 343,
-    "medias": 743,
-    "lineasPhp": 6712,
+    "hojas": 224,
+    "lineas": 20468,
+    "hex": 2801,
+    "important": 319,
+    "medias": 724,
+    "lineasPhp": 4999,
     "hojasEnModulos": 110,
-    "variablesUnicas": 642,
-    "clasesPisadas": 207,
+    "variablesUnicas": 650,
+    "clasesPisadas": 186,
     "estiloEnLinea": 577,
     "hexEnTsxModulos": 445,
     "claseArbitraria": 0
@@ -24,31 +24,31 @@
     },
     "php-global": {
       "hojas": 21,
-      "lineas": 3966,
+      "lineas": 3906,
       "hex": 109,
-      "important": 63,
-      "medias": 21
+      "important": 61,
+      "medias": 20
     },
     "php-marco": {
-      "hojas": 15,
-      "lineas": 2531,
-      "hex": 246,
-      "important": 31,
-      "medias": 31
+      "hojas": 7,
+      "lineas": 878,
+      "hex": 134,
+      "important": 11,
+      "medias": 15
     },
     "kit": {
       "hojas": 20,
-      "lineas": 1320,
+      "lineas": 1313,
       "hex": 166,
-      "important": 20,
+      "important": 18,
       "medias": 50
     },
     "ecovita": {
-      "hojas": 48,
-      "lineas": 4257,
-      "hex": 716,
+      "hojas": 47,
+      "lineas": 4137,
+      "hex": 693,
       "important": 74,
-      "medias": 186
+      "medias": 184
     },
     "kit-modulos": {
       "hojas": 15,
@@ -73,7 +73,7 @@
     },
     "nuevo": {
       "hojas": 4,
-      "lineas": 669,
+      "lineas": 706,
       "hex": 0,
       "important": 0,
       "medias": 5

@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { ContadoresMenu } from '@ecovita/shared';
@@ -77,12 +78,15 @@ export function Flyout({ datos, pathname, contadores, cerrar }: Props) {
   return createPortal(
     <div
       ref={ref}
-      className={`crm-sidebar-flyout${visible ? ' is-visible' : ''}`}
+      className={cn(
+        'crm-sidebar-flyout fixed z-9999 min-w-52.5 origin-top-left rounded-2xl border border-border/80 bg-popover/94 p-1.5 text-popover-foreground shadow-lg backdrop-blur-md backdrop-saturate-140 transition duration-200 ease-suave motion-reduce:transition-none print:hidden [&_.crm-submenu-item]:rounded-xl [&_.crm-submenu-item:hover]:bg-muted',
+        visible ? 'is-visible opacity-100' : 'pointer-events-none -translate-x-1.5 -translate-y-1 scale-98 opacity-0',
+      )}
       role="menu"
       style={pos ?? undefined}
       onKeyDown={teclado}
     >
-      <div className="crm-sidebar-flyout-title">{datos.titulo}</div>
+      <div className="crm-sidebar-flyout-title px-2.5 py-1.5 text-2xs font-bold tracking-widest text-primary uppercase dark:text-primary-claro">{datos.titulo}</div>
       {datos.items.map((m) => (
         <ItemEnlace key={m.k} m={m} sub activo={esActivo(m, pathname)} insignia={insigniaDe(m.k, contadores)} alNavegar={() => cerrar(false)} />
       ))}

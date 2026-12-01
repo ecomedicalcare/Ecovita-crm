@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
+import { cn } from '@/lib/utils';
 import { atajosDe } from '../catalogo';
 import { useBarra } from '../estado';
 import { useMarco } from '../useDatosMarco';
@@ -12,8 +13,8 @@ import { TooltipMenu } from './Tooltip';
 
 /**
  * Menú lateral = includes/sidebar.php (v5.0) + assets/js/sidebar.js + la parte del menú de crm-nav.js. Mismas clases e
- * IDs que el CRM, así el CSS copiado tal cual (sidebar.css, sidebar-responsive.css, shell-glass.css, shell-v2.css)
- * se ve igual. Celular: panel encima con capa oscura; se cierra con la capa, con Esc o deslizando a la izquierda.
+ * IDs que el CRM (ganchos de JS y de Personalizar); estilos con Tailwind (plan CSS propio, fase B3). `crm-sidebar-wrapper`
+ * queda como gancho del vidrio (fondo, borde, sombra y radio) hasta la fase B4. Celular: panel encima con capa oscura; se cierra con la capa, con Esc o deslizando a la izquierda.
  */
 export function BarraLateral() {
   const { usuario } = useAuth();
@@ -72,13 +73,18 @@ export function BarraLateral() {
     <>
       <aside
         ref={aside}
-        className={`crm-sidebar${pinned ? ' pinned' : ''}${collapsed ? ' collapsed' : ''}${open ? ' open' : ''}`}
+        className={cn(
+          'crm-sidebar peer/barra fixed inset-y-0 left-0 z-999 isolate flex w-70 flex-col pb-[env(safe-area-inset-bottom)] text-barra transition-[width,translate] duration-400 ease-suave motion-reduce:transition-none md:z-1000 md:w-65 md:translate-x-0 print:hidden',
+          pinned && 'pinned md:w-58 lg:w-61.5 xl:w-65 2xl:w-71.25',
+          collapsed && 'collapsed md:w-21',
+          open ? 'open' : 'max-md:-translate-x-full',
+        )}
         id="crmSidebar"
         role="navigation"
         aria-label="Menú principal"
         data-tour="menu"
       >
-        <div className="crm-sidebar-wrapper">
+        <div className="crm-sidebar-wrapper relative z-1 isolate my-3 mr-1.5 ml-3 flex min-h-0 flex-1 flex-col overflow-hidden max-md:m-2">
           <Marca clinica={datos?.clinica ?? null} abierto={!collapsed} />
           <Navegacion acceso={acceso} contadores={datos?.contadores ?? null} />
           <Atajos atajos={atajos} />
@@ -86,7 +92,15 @@ export function BarraLateral() {
         </div>
       </aside>
       <TooltipMenu aside={aside} activo={collapsed && !movil} version={barra.version} />
-      <div className={`crm-sidebar-overlay${open ? ' active' : ''}`} id="mobileOverlay" role="presentation" onClick={cerrar} />
+      <div
+        className={cn(
+          'crm-sidebar-overlay fixed inset-0 z-998 bg-black/50 backdrop-blur-xs transition-opacity duration-300 motion-reduce:transition-none print:hidden',
+          open ? 'active block opacity-100' : 'hidden opacity-0',
+        )}
+        id="mobileOverlay"
+        role="presentation"
+        onClick={cerrar}
+      />
     </>
   );
 }

@@ -5,7 +5,6 @@
 @import './01-variables.css';
 @import './02-variables-tema.css';
 @import './global/10-reset.css';
-@import './marco-base/index.css';
 @import './global/11-animations.css';
 @import './global/12-content-parte1.css';
 @import './global/12-content-parte2.css';
@@ -37,7 +36,6 @@
 @import './11-navegacion.css';
 @import './global/23-crm-fx.css';
 @import './ecovita/aparicion.css';
-@import './ecovita/cuenta.css';
 @import './ecovita/marca.css';
 @import './ecovita/perfil.css';
 @import './ecovita/perfil-2.css';
