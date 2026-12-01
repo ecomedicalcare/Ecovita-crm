@@ -30,7 +30,6 @@ html[data-theme="dark"] .eco-solo-oscuro { display: inline-block !important; }
 .au-brand__logo.eco-sin-caja img { width: 100%; height: 100%; }
 
 /* Pie: la E sola en oscuro, sin sombra de cuadro */
-html[data-theme="dark"] .eco-footer__logo.eco-solo-oscuro { border-radius: 0; box-shadow: none; }
 
 /* Roadmap en el pie: pastilla con la barra de cuatro tramos en pequeño */
 .eco-roadmap {
