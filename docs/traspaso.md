@@ -569,6 +569,13 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`), chat dedicado · rama `claude/fervent-bell-jgj9yd`:**
+  - **tw-0 hecho (1-dic):** `tools/auditoria/css-inventario.mjs` (`npm run css-inventario`, `--md`, `--base`, `--tope`),
+    línea base `docs/auditoria/css-base.json` e informe `docs/auditoria/css-base.md` (24 580 líneas, 496 `!important`,
+    380 de 588 clases del PHP sin uso aparente, 232 clases definidas en varias capas, orden de migración).
+  - Graphify se usa en la sesión con `--code-only` (local, nada sale a la API). El candado `--tope` aún **no** está en
+    el CI: es la decisión 5 de `css-base.md` §6.
+  - **Falta:** las 5 decisiones de Carlos (`css-base.md` §6). tw-1 va en otro chat.
 - **Revisión de arquitectura (Carlos, 30-nov):** un PDF hecho por otra IA, revisado en `docs/revision-arquitectura.md`.
   Es correcto en lo general, pero cita documentos que no existen. Pendientes en orden:
   - **A1 hecho (30-nov, rama `claude/practical-planck-fcuolj`):** Vitest (56 pruebas de dinero, caja, ITBIS y NCF) y

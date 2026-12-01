@@ -24,6 +24,8 @@
     "limite-lineas": "node tools/limite-lineas.mjs",
     "verificar": "npm run limite-lineas && npm run revisar-rutas && npm run probar && npm run typecheck && bash tools/escanear-secretos.sh && npm run build && npm run presupuesto-peso",
     "auditar-kit": "node tools/auditar-kit.mjs",
+    "css-inventario": "node tools/auditoria/css-inventario.mjs",
+    "css-tope": "node tools/auditoria/css-inventario.mjs --tope",
     "auditoria:levantar": "bash tools/auditoria/levantar.sh",
     "auditoria:capturas": "node tools/auditoria/capturas.cjs",
     "auditoria:apagar": "bash tools/auditoria/levantar.sh --apagar",
