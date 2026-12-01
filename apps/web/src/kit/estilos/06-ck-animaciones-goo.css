@@ -46,53 +46,10 @@ html[data-motion="off"] :is(.px-hero__tile, .cx-hero__tile, .vd-hero__ico) { ani
     .ck-seg { grid-auto-flow: row; grid-auto-columns: auto; }
 }
 
-/* ── 14 · RONDA 11 · PESTAÑAS «ELÁSTICAS» (gooey) ─────────────────
-   El mismo efecto de Pacientes › ver, empaquetado para cualquier módulo (CK.Goo en crm-kit.js).
-   La capa líquida (pastilla + gotas) lleva el filtro SVG; el texto vive FUERA de ella → nunca se ve borroso. */
-.ck-goo {
-    --goo-g: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 55%, #5eead4), var(--ck-acc) 55%, color-mix(in srgb, var(--ck-acc) 60%, #6366f1));
-    --goo-drop: var(--ck-acc);
-    position: relative; padding: 6px; border-radius: 26px;
-    background: color-mix(in srgb, var(--ck-card) 82%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
-    border: 1px solid var(--ck-line); box-shadow: var(--ck-sh, 0 14px 32px -18px rgba(15,23,42,.22)), var(--ck-hi, inset 0 1px 0 rgba(255,255,255,.75));
-    --crm-sh-bg: var(--ck-card); --crm-sh-t: 6px; --crm-sh-b: 6px; --crm-sh-x: 6px; --crm-sh-r: 20px; --crm-sh-w: 64px; --crm-sh-fg: var(--ck-muted); --crm-sh-line: var(--ck-line);
-    --crm-sh-btn: color-mix(in srgb, var(--ck-card) 86%, #fff 14%);
-}
-.ck-goo--sticky { position: sticky; top: 8px; z-index: 30; }
-.ck-goo__svg { position: absolute; width: 0; height: 0; overflow: hidden; }
-.ck-goo__tabs { position: relative; display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 2px; border-radius: 22px; }
-.ck-goo__tabs::-webkit-scrollbar { display: none; }
-.ck-goo__layer { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .35s; }
-.ck-goo.is-ready .ck-goo__layer { opacity: 1; }
-.ck-goo__pill { position: absolute; left: 0; top: 0; display: block; width: 0; height: 0; border-radius: 999px; background: var(--goo-g); will-change: transform, width, height; }
-.ck-goo__drop { position: absolute; left: 0; top: 0; display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--goo-drop); opacity: 0; transform: scale(0); will-change: transform, opacity; }
-.ck-goo__tab {
-    position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; gap: .5rem; padding: .72rem 1.05rem; border: 0; border-radius: 999px; background: transparent;
-    color: var(--ck-muted); font-weight: 700; font-size: .85rem; line-height: 1; font-family: inherit; white-space: nowrap; cursor: pointer; transition: color .3s var(--ck-ease), transform .2s var(--ck-ease);
-}
-@media (hover: hover) { .ck-goo__tab:hover { color: var(--ck-text); } }
-.ck-goo__tab:active { transform: scale(.96); }
-.ck-goo__tab:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
-.ck-goo__tab.is-active { color: var(--ck-acc); }
-.ck-goo.is-ready .ck-goo__tab.is-active { color: #fff; }
-.ck-goo__tab.is-active .crm-ico { animation: ckTabIco .6s var(--ck-ease); }
-.ck-goo__n { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: 99px; background: rgba(100,116,139,.16); font-size: .68rem; font-weight: 800; font-variant-numeric: tabular-nums; transition: background .3s, color .3s; }
-.ck-goo__n.has { background: color-mix(in srgb, var(--ck-acc) 16%, transparent); color: var(--ck-acc); }
-.ck-goo.is-ready .ck-goo__tab.is-active .ck-goo__n { background: rgba(255,255,255,.25); color: #fff; }
-.ck-goo__n:empty { display: none; }
-.ck-goo__dot { position: absolute; top: .38rem; right: .5rem; width: 8px; height: 8px; border-radius: 50%; background: #d97706; box-shadow: 0 0 0 2px var(--ck-card); }
-.ck-goo__dot[data-k="danger"] { background: #dc2626; }
-.ck-goo.is-plain .ck-goo__layer { filter: none !important; } .ck-goo.is-plain .ck-goo__drop { display: none; }
-.ck-goo.is-plain .ck-goo__pill { transition: transform .35s var(--ck-ease), width .35s var(--ck-ease), height .35s var(--ck-ease); }
-[data-theme="dark"] .ck-goo.is-ready .ck-goo__tab.is-active { color: #fff; }
-@media (max-width: 700px) { .ck-goo__tab { padding: .66rem .85rem; font-size: .8rem; } }
-/* Centradas mientras quepan (modales, barras cortas): con más pestañas se alinean al inicio y aparecen las flechas */
-.ck-goo--centro .ck-goo__tabs > .ck-goo__tab:first-of-type { margin-left: auto; }
-.ck-goo--centro .ck-goo__tabs > .ck-goo__tab:last-of-type { margin-right: auto; }
+/* ── 14 · Pestañas «elásticas» (gooey): su CSS pasó a components/ecognia/puente-kit-3.css (plan CSS propio, fase A4) */
 
 @media print { .ck-actions, .ck-filters, .ck-tabs-wrap, .ck-pager, .ck-tools, .ck-drawer, .ck-drawer-ov, .ck-modal-ov, .ck-toasts { display: none !important; } }
 @media (prefers-reduced-motion: reduce) {
     .ck-page *, .ck-page *::before, .ck-page *::after, .ck-drawer, .ck-drawer *, .ck-modal-ov, .ck-modal, .ck-toast { animation: none !important; transition-duration: .01ms !important; }
-    .ck-goo__drop { display: none; }   /* RONDA 11 */
     .ck-row, .ck-pulse { opacity: 1 !important; transform: none !important; }
 }

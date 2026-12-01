@@ -344,3 +344,20 @@ En cada PR:
   - **A4** `PestanasGoo` (efecto liquid con filtro SVG, 68 reglas).
   - **A5** `confirmar` sin SweetAlert. Sus 190 llamadas usan títulos, HTML, campos con validación y botón de rechazo. El
     CSS de SweetAlert se carga sin capa y por eso le gana a todo. Se rehace con Dialog de Radix y la misma firma.
+
+### A4 hecho (1-dic): `PestanasGoo`
+- `components/ecognia/puente-kit-3.css`:
+  - el aspecto de `.ck-goo*` con utilidades;
+  - la lógica del efecto liquid (`movimiento.ts`, filtro SVG, gotas) no cambia;
+  - se borraron sus reglas de `06` y `09`;
+  - el vidrio y el «hondo» de Personalizar siguen dando el fondo de la barra.
+- **Contraste arreglado (R7):** en oscuro, el texto blanco de la pestaña activa sobre la pastilla lila claro daba 2.72:1.
+  Ahora:
+  - la pastilla usa el degradado del botón principal;
+  - el texto es `primary-foreground` (7.72:1 en oscuro, 7.10:1 en claro);
+  - los contadores son texto de lectura sobre el tinte del acento.
+- La pastilla ya no mezcla el acento con turquesa e índigo: es el mismo degradado del botón, para que todo el CRM sea
+  coherente.
+- El filtro SVG solo se pone si el efecto está activo (antes se quitaba con `!important` en el modo sin efecto).
+- Radio nuevo en los tokens: `rounded-3xl` (26 px) para barras grandes.
+- **Sigue A5:** `confirmar` sin SweetAlert.

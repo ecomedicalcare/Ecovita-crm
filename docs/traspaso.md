@@ -585,7 +585,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     `components/ecognia/puente-kit.css` (los módulos escriben esas clases a mano).
   - **Fase A2 hecha:** CSS de `Modal` y `Panel` en el puente, con la misma lógica.
   - **Fase A3 hecha:** avisos, menú, `Alternar` y paginación en `puente-kit-2.css`; `Modal` y `Panel` devuelven el foco.
-    Sigue A4 (`PestanasGoo`) y A5 (`confirmar` sin SweetAlert), plan §11.
+  - **Fase A4 hecha:** `PestanasGoo` en `puente-kit-3.css`, con la pestaña activa legible en oscuro. Sigue A5
+    (`confirmar` sin SweetAlert), plan §11.
 - **Revisión de arquitectura (Carlos, 30-nov):** un PDF hecho por otra IA, revisado en `docs/revision-arquitectura.md`.
   Es correcto en lo general, pero cita documentos que no existen. Pendientes en orden:
   - **A1 hecho (30-nov, rama `claude/practical-planck-fcuolj`):** Vitest (56 pruebas de dinero, caja, ITBIS y NCF) y

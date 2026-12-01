@@ -65,8 +65,9 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
     const b = bar.current!;
     const drops = [...b.querySelectorAll<HTMLElement>('.ck-goo__drop')];
     mov.current = crearMovimiento({ bar: b, nav: nav.current!, layer: layer.current!, pill: pill.current!, drops });
+    // Sin efecto liquid (movimiento reducido o navegador sin filtros SVG): pastilla simple y sin filtro
     if (REDUCIDO || !CSS.supports('filter', `url(#${filtroId})`)) b.classList.add('is-plain');
-    layer.current!.style.filter = `url(#${filtroId})`;
+    else layer.current!.style.filter = `url(#${filtroId})`;
     const medir = () => mov.current?.posicionar(tabDe(previa.current));
     const ro = new ResizeObserver(medir);
     ro.observe(nav.current!);
