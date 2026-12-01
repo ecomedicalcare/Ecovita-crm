@@ -192,12 +192,6 @@
    CLASES UTILITARIAS DE ANIMACIÓN
    ======================================== */
 
-.animate-fadeIn      { animation: fadeIn 0.3s ease forwards; }
-.animate-slideIn     { animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-.animate-slideUp     { animation: slideUp 0.3s ease forwards; }
-.animate-shake       { animation: shake 0.4s ease forwards; }
-.animate-scaleIn     { animation: scaleIn 0.2s ease forwards; }
-
 /* ========================================
    RESPETO A prefers-reduced-motion
    ======================================== */

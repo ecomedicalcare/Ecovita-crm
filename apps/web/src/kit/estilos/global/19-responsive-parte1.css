@@ -25,26 +25,10 @@
 @media (max-width: 1024px) {
 
     /* Contenedor: ancho completo */
-    .crm-content-wrapper {
-        max-width: 100% !important;
-        padding: 0 15px;
-    }
-
 
     /* Gráfico: canvas más bajo */
-    .chart-container canvas {
-        max-height: 280px !important;
-        height: 280px !important;
-    }
 
     /* Editor + calendario: una columna, editor arriba */
-    .editor-calendar-container {
-        grid-template-columns: 1fr;
-        gap: 20px;
-    }
-
-    .editor-recordatorio { order: 1; }
-    .calendar-container  { order: 2; }
 
     /* Filtros y tabla: scroll horizontal */
     .filtros,
@@ -58,25 +42,7 @@
         min-width: 700px;
     }
 
-    .filtros .action-buttons-container {
-        justify-content: center;
-    }
-
-    .filtros .action-buttons-container .btn-action-modern {
-        font-size: 0.9rem;
-        padding: 8px 16px;
-    }
-
-    .filtros .export-dropdown {
-        left: auto;
-        right: 0;
-    }
-
     /* Modal: no exceder pantalla */
-    .modal-content {
-        max-width: 90%;
-        max-height: 90vh;
-    }
 }
 
 /* ========================================

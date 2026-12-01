@@ -5,19 +5,9 @@
     /* Base */
     .container { padding: 15px; }
 
-
     /* Stats: 2 columnas */
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
 
     /* Gráfico */
-    .chart-container { padding: 20px 15px; }
-
-    .chart-container canvas {
-        max-height: 250px !important;
-        height: 250px !important;
-    }
 
 /* ══════════════════════════════════════
    TABLA: modo "card" vertical  
@@ -88,36 +78,14 @@
     }
 
     /* Acciones: apilan verticalmente */
-    .citas-table-container .actions-container {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-    }
-
-    .citas-table-container .btn-action {
-        width: 100%;
-        text-align: center;
-        justify-content: center;
-    }
     
     /* IMPORTANTE: No afectar al grid del calendario */
-    .calendar-grid,
     .calendar-days {
         display: grid !important;
     }
 }
 
     /* Acciones: apilan verticalmente, ancho completo */
-    .actions-container {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .btn-action {
-        width: 100%;
-        text-align: center;
-        justify-content: center;
-    }
 
     /* Filtros */
     .filtros {
@@ -132,44 +100,10 @@
 
     .filtros > div { min-width: unset; }
 
-    .filtros-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-
-    .filtros .action-buttons-container {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .filtros .action-buttons-container .btn-action-modern {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .filtros .export-dropdown {
-        left: 0;
-        right: 0;
-        width: 100%;
-        max-width: 100%;
-    }
-
     /* Modal */
-    .modal-content {
-        max-width: 95%;
-        max-height: 95vh;
-    }
-
-    .modal-header { padding: 15px 20px; }
     .modal-body   { padding: 20px; }
 
-    .modal-estadisticas { max-width: 95%; }
-
     /* Editor y calendario compactos */
-    .editor-recordatorio,
-    .calendar-container {
-        padding: 15px;
-    }
 
     /* Calendario: celdas más pequeñas */
     .calendar-day {
@@ -177,23 +111,7 @@
         padding: 3px;
     }
 
-    .day-number       { font-size: 0.8rem; }
-    .appointment-dot  { height: 3px; }
-
-    .calendar-day-header {
-        font-size: 0.75rem;
-        padding: 8px 3px;
-    }
-
-    .calendar-legend { gap: 10px; }
-    .legend-item     { font-size: 0.75rem; }
-
     /* Avatares de pacientes más pequeños */
-    .patient-avatar {
-        width: 20px;
-        height: 20px;
-        font-size: 0.6rem;
-    }
 
     /* Tabla dentro del contenedor */
     .table-container {
@@ -219,14 +137,6 @@
 
 @media (max-width: 600px) {
 
-    .form-row          { grid-template-columns: 1fr; }
-    .stats-grid        { grid-template-columns: 1fr; }
-
-    .chart-container canvas {
-        max-height: 220px !important;
-        height: 220px !important;
-    }
-
     /* Filtros compactos */
     .filtros {
         padding: 12px;
@@ -234,13 +144,6 @@
     }
 
     .filtros h3 { font-size: 1.1rem; }
-
-    .filtros .action-buttons-container .btn-action-modern {
-        padding: 10px 15px;
-        font-size: 0.9rem;
-    }
-
-    .filtros .export-option { padding: 12px 15px; }
 
     /* Tabla */
     .citas-table-container table {

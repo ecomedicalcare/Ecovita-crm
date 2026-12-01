@@ -505,3 +505,17 @@ Personalizar, que le dan fondo, borde y sombra.
 - Capturas de antes y después a 1280 px con 8 variantes de Personalizar (claro, oscuro, Aurora en los dos temas,
   marino, sin vidrio en los dos temas, salvia), la cabecera pegada al bajar y los atajos: iguales salvo los arreglos.
 
+### B5 hecho (1-dic): limpieza de `global/`
+- `global/` son las hojas copiadas del CRM PHP (contenido, botones, formularios, ventanas, insignias, responsive…).
+  Lo vivo lo usan los módulos, así que se migra con cada módulo en la fase C (regla: no tocar módulos en la fase B).
+- Se quitó lo muerto con un script (`postcss`): cada selector cuyas clases no aparecen en ningún archivo de la web, la
+  API ni el paquete compartido. Cuenta como viva toda clase que empieza con un prefijo que el código arma
+  (`badge-${…}`, `is-${…}`…). También se borró `14-forms-parte2.css`, que quedó vacía.
+- Resultado: `global/` pasó de 3 906 a 1 881 líneas; el contador total, de 19 902 a 17 898. CSS inicial: 67 KB gzip.
+- Verificación: 27 pantallas de módulos (1280 px claro y 390 px oscuro), página completa, comparadas pixel a pixel
+  antes y después. Todas dentro del ruido de dos capturas iguales (≤ 0,36 %: la hora y los brillos animados).
+- **Fase B completa.** Quedan en las hojas viejas, para la fase C:
+  - lo vivo de `global/`;
+  - las variables de tema y paletas por `data-*` (`marco-vidrio/41`, `ecovita/paleta-*`, `tono-claro`);
+  - la corriente de fondo y las transiciones entre páginas.
+

@@ -2,45 +2,17 @@
 
 @media (max-width: 480px) {
 
-    .stats-grid { grid-template-columns: 1fr; }
-
     /* Papelera: ancho completo */
-    .trash-button {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .chart-container canvas {
-        max-height: 200px !important;
-        height: 200px !important;
-    }
 
     /* Modal: pantalla completa */
-    .modal-content {
-        max-width: 100%;
-        max-height: 100vh;
-        border-radius: 0;
-    }
-
-    .modal-header { padding: 12px 15px; }
     .modal-body   { padding: 15px; }
 
     /* Editor */
-    .editor-recordatorio textarea {
-        min-height: 120px;
-        font-size: 0.9rem;
-    }
 
     /* Calendario */
     .calendar-day {
         min-height: 45px;
         padding: 2px;
-    }
-
-    .patient-avatar {
-        width: 18px;
-        height: 18px;
-        font-size: 0.55rem;
     }
 
     /* Filtros */
@@ -50,13 +22,6 @@
     }
 
     .filtros h3 { font-size: 1.1rem; }
-
-    .filtros .action-buttons-container .btn-action-modern {
-        padding: 10px 15px;
-        font-size: 0.9rem;
-    }
-
-    .filtros .export-option { padding: 12px 15px; }
 
     /* Tabla */
     .table-container { padding: 12px; }
@@ -77,16 +42,6 @@
    MÓVIL MUY PEQUEÑO  (≤ 400px)
    ======================================== */
 
-@media (max-width: 400px) {
-
-    .chart-container canvas {
-        max-height: 180px !important;
-        height: 180px !important;
-    }
-
-    .stat-value            { font-size: 1.6rem; }
-}
-
 /* ========================================
    IMPRESIÓN
    ======================================== */
@@ -94,13 +49,9 @@
 @media print {
 
     /* Ocultar cromo, mostrar solo contenido */
-    .trash-button,
-    .actions-container,
-    .filtros .action-buttons-container,
     .modal-overlay {
         display: none !important;
     }
-
 
     /* Tabla en blanco y negro */
     table {
@@ -145,7 +96,6 @@
     }
 
     /* Footer impresión */
-    .page-footer,
     footer {
         margin-top: 40px;
         padding-top: 16px;
