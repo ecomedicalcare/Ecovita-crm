@@ -1,13 +1,17 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icono } from '@/kit';
 import { moduloPorClave, rutaDe, type ModuloCrm } from '../catalogo';
+import { cn } from '@/lib/utils';
 import { avisoHeader } from './avisoHeader';
+import { TECLA } from './clases';
+import { Resultados } from './Resultados';
 
 /**
  * Buscador / paleta de comandos del header = header-crm.php (Ronda 12): ignora acentos y mayúsculas, resalta lo
  * encontrado, muestra los recientes (localStorage «crm_modulos_recientes», la misma clave del CRM) y acciones rápidas.
  * Ctrl/⌘ + K siempre; «/» solo si la página no tiene su propio buscador. En celular se abre con la lupa.
+ * Estilos con Tailwind (fase B2): si la cabecera es angosta (@container) el buscador se esconde y la lupa lo abre encima.
  */
 export interface Accion {
   key: string;
@@ -17,7 +21,7 @@ export interface Accion {
   danger?: boolean;
   run: () => void;
 }
-type Opcion = { tipo: 'mod'; m: ModuloCrm } | { tipo: 'accion'; a: Accion };
+export type Opcion = { tipo: 'mod'; m: ModuloCrm } | { tipo: 'accion'; a: Accion };
 
 const LS = 'crm_modulos_recientes';
 const esMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -36,18 +40,6 @@ export function registrarReciente(clave: string) {
   } catch {
     /* sin almacenamiento: no hay recientes */
   }
-}
-
-function Marcado({ texto, q }: { texto: string; q: string }) {
-  const i = q ? norm(texto).indexOf(q) : -1;
-  if (i < 0) return <>{texto}</>;
-  return (
-    <>
-      {texto.slice(0, i)}
-      <mark>{texto.slice(i, i + q.length)}</mark>
-      {texto.slice(i + q.length)}
-    </>
-  );
 }
 
 interface Props {
@@ -176,16 +168,30 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
   const idDe = (o: Opcion) => `hsr-${o.tipo === 'mod' ? o.m.k : o.a.key}`;
   let n = -1;
   return (
-    <div className={`header-search-wrapper${abierto ? ' is-open' : ''}${abiertoMovil ? ' is-mobile-open' : ''}`} id="headerSearchWrapper" ref={envoltura}>
-      <div className="header-search-box" id="headerSearchBox">
-        <span className="header-search-icon">
+    <div
+      className={cn(
+        'header-search-wrapper relative max-w-115 min-w-0 shrink grow basis-85 @max-7xl:max-w-75 @max-7xl:basis-50',
+        abiertoMovil ? '@max-3xl:absolute @max-3xl:inset-x-3 @max-3xl:top-1/2 @max-3xl:z-5 @max-3xl:block @max-3xl:max-w-none @max-3xl:-translate-y-1/2' : '@max-3xl:hidden',
+        abierto && 'is-open',
+      )}
+      id="headerSearchWrapper"
+      ref={envoltura}
+    >
+      <div
+        className={cn(
+          'header-search-box flex items-center gap-2 rounded-full border border-border/95 bg-card py-2 pr-2.5 pl-3.5 shadow-control transition duration-200 focus-within:border-primary/45 focus-within:ring-4 focus-within:ring-ring/15 dark:border-transparent dark:bg-foreground/5 dark:shadow-none dark:focus-within:border-primary-claro/50',
+          abiertoMovil && '@max-3xl:border-primary @max-3xl:bg-card @max-3xl:shadow-lg dark:@max-3xl:bg-card',
+        )}
+        id="headerSearchBox"
+      >
+        <span className="header-search-icon inline-flex shrink-0 text-muted-foreground [&_svg]:size-4.25">
           <Icono n="search" />
         </span>
         <input
           ref={input}
           type="text"
           id="headerSearchInput"
-          className="header-search-input"
+          className="header-search-input min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground"
           placeholder="Buscar módulo o acción…"
           autoComplete="off"
           spellCheck={false}
@@ -202,72 +208,11 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
           onFocus={() => setAbierto(true)}
           onKeyDown={teclado}
         />
-        <kbd className="header-search-kbd" id="headerSearchKbd">{esMac ? '⌘ K' : 'Ctrl K'}</kbd>
+        <kbd className={cn(TECLA, 'header-search-kbd shrink-0 rounded-md bg-card px-1.75 py-0.5 font-bold @max-7xl:hidden', abierto && 'opacity-50')} id="headerSearchKbd">
+          {esMac ? '⌘ K' : 'Ctrl K'}
+        </kbd>
       </div>
-      <div className="header-search-results" id="headerSearchResults" style={{ display: abierto ? 'block' : 'none' }}>
-        <div className="hsr-list" id="hsrList" role="listbox" ref={lista}>
-          {!items.length && texto.trim() !== '' && (
-            <div className="hsr-empty">
-              <Icono n="search-x" />
-              <span>
-                Nada coincide con «<strong>{texto.trim()}</strong>»
-              </span>
-            </div>
-          )}
-          {secciones.map(([titulo, ops]) => (
-            <Fragment key={titulo}>
-              <div className="hsr-section-label">{titulo}</div>
-              {ops.map((o) => {
-                n += 1;
-                const i = n;
-                const soon = o.tipo === 'mod' && !!o.m.soon;
-                const label = o.tipo === 'mod' ? o.m.l : o.a.label;
-                return (
-                  <div
-                    key={idDe(o)}
-                    id={idDe(o)}
-                    className={`hsr-item${soon ? ' is-soon' : ''}${o.tipo === 'accion' && o.a.danger ? ' is-danger' : ''}${i === activo ? ' active' : ''}`}
-                    role="option"
-                    aria-selected={i === activo}
-                    tabIndex={-1}
-                    onClick={() => elegir(o)}
-                    onMouseMove={() => i !== activo && setActivo(i)}
-                  >
-                    <div className="hsr-icon">
-                      <Icono n={o.tipo === 'mod' ? o.m.i : o.a.icon} />
-                    </div>
-                    <div className="hsr-text">
-                      <div className="hsr-label">
-                        <Marcado texto={label} q={q} />
-                      </div>
-                      <div className="hsr-sub">{o.tipo === 'accion' ? 'Acción' : soon ? `En desarrollo · ${o.m.g}` : o.m.g}</div>
-                    </div>
-                    {soon ? (
-                      <span className="hsr-badge-soon">Próximamente</span>
-                    ) : o.tipo === 'mod' ? (
-                      <span className="hsr-go">
-                        <Icono n="corner-down-left" />
-                      </span>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </Fragment>
-          ))}
-        </div>
-        <div className="hsr-foot">
-          <span>
-            <kbd>↑</kbd>
-            <kbd>↓</kbd> moverse
-          </span>
-          <span>
-            <kbd>Enter</kbd> abrir
-          </span>
-          <span>
-            <kbd>Esc</kbd> cerrar
-          </span>
-        </div>
-      </div>
+      <Resultados abierto={abierto} movil={abiertoMovil} texto={texto} q={q} secciones={secciones} activo={activo} setActivo={setActivo} elegir={elegir} idDe={idDe} lista={lista} />
     </div>
   );
 }

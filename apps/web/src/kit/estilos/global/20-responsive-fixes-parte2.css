@@ -1,48 +1,5 @@
 /* Copia literal de assets/css/components/utilities/responsive-fixes.css (CRM PHP, repo carcopilator), parte 2 de 2. No editar reglas aquí sin cambiar también el origen. */
 
-@media (max-width: 768px) {
-    .crm-content-header {
-        padding: 12px 16px;
-    }
-    
-    .header-title-section h1 {
-        font-size: 1.2rem;
-    }
-    
-    /* Ocultar reloj en móviles pequeños */
-    .real-time-clock {
-        display: none;
-    }
-    
-    /* Hacer theme toggle más pequeño */
-    .theme-toggle {
-        padding: 8px;
-        font-size: 0.9rem;
-    }
-    
-    .theme-toggle #themeText {
-        display: none;
-    }
-}
-
-@media (max-width: 480px) {
-    .crm-content-header {
-        padding: 10px 12px;
-    }
-    
-    .header-title-section h1 {
-        font-size: 1.1rem;
-    }
-    
-    .header-title-section {
-        gap: 12px;
-    }
-    
-    .crm-header-actions {
-        gap: 8px;
-    }
-}
-
 /* ========================================
    SIDEBAR - RESPONSIVE MEJORADO
    ======================================== */

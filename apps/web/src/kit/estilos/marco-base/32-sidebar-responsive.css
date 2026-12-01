@@ -180,7 +180,7 @@
 @media (hover: none) and (pointer: coarse) {
     .crm-btn-create, .crm-submenu-item { min-height: 44px; }
     .crm-sidebar { --sidebar-item-height: 44px; }
-    .header-menu-toggle, .crm-preview-close { min-width: 44px; min-height: 44px; }
+    .crm-preview-close { min-width: 44px; min-height: 44px; }
     .crm-user-logout { width: 40px; height: 40px; }
 
     .crm-nav-item:active     { background: rgba(var(--sidebar-fg-rgb),0.1); transition: background 0.1s; }

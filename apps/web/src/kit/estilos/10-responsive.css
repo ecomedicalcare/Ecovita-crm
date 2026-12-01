@@ -47,8 +47,5 @@
 }
 /* La barra superior en menos de 300 px: sin reloj ni clima (el reloj del sistema ya está a la vista) y botones compactos */
 @media (max-width: 299.98px) {
-  .crm-content-header :is(.header-weather, .header-clock) { display: none !important; }
-  .crm-header-actions { gap: 4px !important; min-width: 0; }
-  .crm-header-actions :is(.crm-header-notif-btn, .eco-cuenta-btn) { width: 34px !important; height: 34px !important; min-width: 34px; }
-  .crm-content-header .header-page-id { min-width: 0; gap: 4px; }
+  .crm-header-actions .eco-cuenta-btn { width: 34px !important; height: 34px !important; min-width: 34px; }
 }

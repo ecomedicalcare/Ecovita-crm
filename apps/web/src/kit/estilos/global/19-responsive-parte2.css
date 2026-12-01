@@ -5,13 +5,6 @@
     /* Base */
     .container { padding: 15px; }
 
-    /* Header */
-    .header-actions-row { grid-template-columns: 1fr; }
-
-    .real-time-clock {
-        width: 100%;
-        max-width: none;
-    }
 
     /* Stats: 2 columnas */
     .stats-grid {

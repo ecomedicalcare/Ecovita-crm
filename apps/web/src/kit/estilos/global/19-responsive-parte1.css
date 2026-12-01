@@ -30,17 +30,6 @@
         padding: 0 15px;
     }
 
-    /* Header: papelera y reloj apilan */
-    .header-actions-row {
-        grid-template-columns: 1fr;
-        gap: 15px;
-    }
-
-    .real-time-clock {
-        justify-self: start;
-        width: 100%;
-        max-width: 400px;
-    }
 
     /* Gráfico: canvas más bajo */
     .chart-container canvas {

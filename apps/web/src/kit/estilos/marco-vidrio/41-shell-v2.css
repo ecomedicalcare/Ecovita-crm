@@ -180,10 +180,8 @@ html[data-shell="v2"][data-pal="marino"][data-theme="dark"] {
 
 /* ── 6 · Densidad, contenedor y efectos ───────────────────────────────────── */
 html[data-shell="v2"][data-density="compacta"] .crm-sidebar .crm-nav-item { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
-html[data-shell="v2"][data-density="compacta"] .crm-content-header { margin-bottom: 14px; padding-top: 8px; padding-bottom: 8px; }
 html[data-shell="v2"][data-density="compacta"] .ck-page { padding: 1.1rem 1.25rem 1.5rem; }
 html[data-shell="v2"][data-density="amplia"] .crm-sidebar .crm-nav-item { min-height: 46px; }
-html[data-shell="v2"][data-density="amplia"] .crm-content-header { margin-bottom: 32px; }
 html[data-shell="v2"][data-density="amplia"] .ck-page { padding: 2.25rem 2.75rem 2.75rem; }
 
 /* Lo fijo en pantalla (volver arriba, barras de guardar) no se encaja: con width 100% se estiraba a lo ancho */
@@ -204,9 +202,6 @@ html[data-shell="v2"][data-glass="off"][data-theme="dark"] .crm-sidebar-wrapper 
 html[data-shell="v2"][data-glass="off"][data-side="marino"] .crm-sidebar .crm-sidebar-wrapper { background: linear-gradient(180deg, #1a2f4d, #0f1f33); }
 
 /* ── 7 · Panel «Personalizar» (assets/js/crm-prefs.js) ────────────────────── */
-.crm-prefs-btn.crm-header-notif-btn { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), color .2s, background .2s; }
-.crm-prefs-btn.crm-header-notif-btn:hover { transform: scale(1.1); color: var(--eco-acc, #1a66d6); }
-.crm-prefs-btn[aria-expanded="true"] { color: var(--eco-acc, #1a66d6); background: var(--eco-tint, rgba(26, 102, 214, .12)); }
 
 .crm-prefs-scrim { position: fixed; inset: 0; z-index: 10040; background: rgba(9, 20, 40, .22); opacity: 0; pointer-events: none; transition: opacity .3s; }
 .crm-prefs-open .crm-prefs-scrim { opacity: 1; pointer-events: auto; }

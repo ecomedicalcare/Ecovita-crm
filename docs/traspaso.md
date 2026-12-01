@@ -587,7 +587,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **Fase A3 hecha:** avisos, menú, `Alternar` y paginación en `puente-kit-2.css`; `Modal` y `Panel` devuelven el foco.
   - **Fase A4 hecha:** `PestanasGoo` en `puente-kit-3.css`. Rellenos de acento profundos con letra clara (Carlos).
   - **Fase A5 hecha:** `confirmar` sin SweetAlert (`kit/confirmar/`, misma firma). **Fase A completa.**
-  - **Fase B (marco), plan §12:** B1 pie hecho. Sigue B2 cabecera, B3 menú lateral, B4 vidrio y Personalizar, B5 `global/`.
+  - **Fase B (marco), plan §12:** B1 pie y B2 cabecera hechos. Sigue B3 menú lateral, B4 vidrio y Personalizar, B5
+    `global/`.
 - **Revisión de arquitectura (Carlos, 30-nov):** un PDF hecho por otra IA, revisado en `docs/revision-arquitectura.md`.
   Es correcto en lo general, pero cita documentos que no existen. Pendientes en orden:
   - **A1 hecho (30-nov, rama `claude/practical-planck-fcuolj`):** Vitest (56 pruebas de dinero, caja, ITBIS y NCF) y
