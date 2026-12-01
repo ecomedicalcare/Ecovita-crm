@@ -38,7 +38,7 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
 | Gestionar usuario › Panel principal | `apps/web/src/modulos/usuarios/` (dash-5) |
 
 ## Reestructuración (qué cambia de lugar o de orden)
-- **Tres capas** (plan §1): Ahora (cabecera fija, frase de estado, lo urgente, accesos) → Cómo vamos (pulso, principal,
+- **Tres capas** (plan §1): Ahora (cabecera, que se desplaza con el contenido desde el 30-nov; frase de estado, lo urgente, accesos) → Cómo vamos (pulso, principal,
   calor, módulos) → Explorar. El orden de las secciones sigue saliendo del perfil, como `dash-perfil.php`.
 - El **mazo de avisos** de «Hoy» pasa a la **cola de lo urgente** (chips que abren el lugar exacto), arriba.
 - Los **chips del encabezado** (citas hoy, por atender, cobrado hoy, avisos) quedan en la tarjeta «Hoy» y en la frase.

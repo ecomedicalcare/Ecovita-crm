@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
 const esquema = z.object({
-  DB_HOST: z.string().min(1),
+  // MySQL del CRM PHP: solo lo lee /migracion (copia hasta el corte). Opcional: la API arranca sin él (des, 1-dic-2026)
+  DB_HOST: z.string().default(''),
   DB_PORT: z.coerce.number().int().default(3306),
-  DB_NAME: z.string().min(1),
-  DB_USER: z.string().min(1),
-  DB_PASSWORD: z.string(),
-  DB_POOL_MAX: z.coerce.number().int().min(1).default(5),
+  DB_NAME: z.string().default(''),
+  DB_USER: z.string().default(''),
+  DB_PASSWORD: z.string().default(''),
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET debe tener al menos 32 caracteres'),
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET debe tener al menos 32 caracteres'),
   JWT_ACCESS_TTL: z.coerce.number().int().default(900),

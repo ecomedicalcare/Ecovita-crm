@@ -96,7 +96,7 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
       <hr />
       {item('/perfil', 'user-round', 'Mi perfil')}
       {puede('puede_configurar_sistema') && item(rutaDeClave('configuracion'), 'settings', 'Configuración')}
-      {puede('puede_ver_logs') && item(rutaDeClave('ver_logs'), 'clipboard-list', 'Mis actividades')}
+      {puede('puede_ver_logs') && puede('puede_ver_configuracion') && item('/configuracion/seguridad?s=bitacora', 'clipboard-list', 'Mis actividades')}
       {item('/ayuda', 'life-buoy', 'Centro de ayuda')}
       <button type="button" className="eco-cuenta-menu__item" role="menuitem" onClick={() => { cerrar(false); abrirAtajos(); }}>
         <Icono n="keyboard" />

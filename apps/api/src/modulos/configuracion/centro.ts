@@ -19,8 +19,8 @@ export async function centroCfg(q: Quien): Promise<CentroCfg> {
     { clave: 'firma', texto: 'Firma del director', ok: await t('clinic_director_firma_path'), ruta: '/configuracion/empresa?s=firma', tab: 'clinica' },
     { clave: 'sello', texto: 'Sello de la clínica', ok: await t('clinic_sello_path'), ruta: '/configuracion/empresa?s=firma', tab: 'clinica' },
     { clave: 'horario', texto: 'Horario de atención', ok: horario, ruta: '/configuracion/empresa?s=horarios', tab: 'horarios' },
-    { clave: 'smtp', texto: 'Correo SMTP', ok: await t('smtp_host'), ruta: 'crm:smtp', tab: 'smtp' },
-    { clave: 'whatsapp', texto: 'WhatsApp conectado', ok: (await t('whatsapp_api_token')) && (await t('whatsapp_phone_number_id')), ruta: 'crm:notificaciones', tab: 'notificaciones' },
+    { clave: 'smtp', texto: 'Correo SMTP', ok: await t('smtp_host'), ruta: '/configuracion/hub?s=smtp', tab: 'smtp' },
+    { clave: 'whatsapp', texto: 'WhatsApp conectado', ok: (await t('whatsapp_api_token')) && (await t('whatsapp_phone_number_id')), ruta: '/configuracion/hub?s=notificaciones', tab: 'notificaciones' },
   ];
   return {
     puesta: puntos.filter((x) => cfgPuede(q, x.tab)).map(({ tab: _t, ...x }) => x),

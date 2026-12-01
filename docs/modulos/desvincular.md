@@ -104,3 +104,25 @@ La herramienta de des-1 distingue las dos.
 Los archivos clínicos del PHP pueden estar protegidos (no se descargan por la web, por ejemplo con un `.htaccess` que
 lo niega). En ese caso no sirve la descarga directa y la copia se hace con el **zip de `uploads/` por FTP** (decisión D2
 del plan). Se comprueba al empezar des-1 con un archivo de prueba.
+
+## 1-dic-2026 · Lo que Carlos decidió y ya se quitó
+- **No se migran:**
+  - **Ver logs**: oculto en el menú. «Mis actividades» y el pie de Notificaciones van a Configuración › Seguridad ›
+    Bitácora; más adelante, al Centro de seguridad.
+  - **Panel financiero**: oculto. El Dashboard y Reportes ya no enlazan a `/finanzas`.
+  - **Compatibilidad PHP**: oculto. Muere con el PHP; lo reemplaza el Centro de seguridad.
+- **Papelera vieja:** oculta en el menú, y ya no se abre `papelera.php` desde Pacientes, Evaluación médica ni PACS. Lo
+  borrado sigue en la base (`deleted_at`). La nueva se hace desde cero (`docs/plan-papelera.md`).
+- **Corregido:** la puesta en marcha del Centro de configuración abría el PHP para SMTP y Notificaciones (`crm:smtp`), que
+  ya están migrados (`centro.ts`).
+- **Corregido:** la validación pública del certificado (QR) enlazaba fijo a `ecomedicc.do`; ahora muestra solo el nombre
+  del centro.
+- **`DB_*` del MySQL viejo:** ahora son opcionales (`env.ts`). La API arranca sin ellos; solo `/migracion` los pide y avisa
+  si faltan.
+
+**Queda (necesita un módulo antes):**
+- des-3, la firma y el sello del médico (`medicos/api.ts:65`);
+- Configuración › Inteligencia (`Paneles.tsx:37`, plan-inteligencia);
+- el respaldo de imágenes desde el CRM (`imagenes.ts`, `CRM_PUBLICO_URL`) y los textos «sigue en el CRM» de PACS;
+- después: borrar `crm-pendiente.ts`, `PaginaPendiente`, `VITE_CRM_PUBLICO_URL` y `CRM_PUBLICO_URL`, y correr des-4;
+- **hasta el corte:** `/migracion` con `mysql2` y `tools/extraer-*.mjs`.

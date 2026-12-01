@@ -27,3 +27,17 @@ for (let i = 0; i < 36; i++) {
   if (st === 200) hechos++; else if (r.codigo === 'duplicado') ya++; else console.warn(`· ${nombre}: ${r.error}`);
 }
 console.log(`✓ ${hechos} contactos ficticios nuevos${ya ? ` (${ya} ya estaban)` : ''}`);
+
+// Citas ficticias de esta semana (Agenda): varias horas, estudios y precios; nombres y teléfonos inventados
+const dia = (n) => new Date(Date.now() - 4 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
+const ESTUDIOS = [['Consulta general', 2500], ['Sonografía abdominal', 3500], ['Electrocardiograma', 1800], ['Sonografía morfológica fetal', 4500]];
+const PACIENTES = ['Ana Prueba Uno', 'Luis Ficticio Dos', 'María Demo Tres', 'José Ejemplo Cuatro', 'Rosa Inventada Cinco', 'Pedro Muestra Seis'];
+let citas = 0;
+for (let i = 0; i < 18; i++) {
+  const [nombre, ...ap] = PACIENTES[i % PACIENTES.length].split(' '), [estudio, costo] = ESTUDIOS[i % ESTUDIOS.length];
+  const [st] = await post('agenda/guardar', { uuid: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, nombre, apellido: `${ap.join(' ')} ${i}`,
+    telefono: `809-555-${String(1000 + i).padStart(4, '0')}`, fecha: dia(i % 6), hora: `${String(8 + (i % 9)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`,
+    estudios: [{ estudio, costo }], forzar: true });
+  if (st === 200) citas++;
+}
+console.log(`✓ ${citas} citas ficticias (las repetidas se reconocen por su identificador)`);

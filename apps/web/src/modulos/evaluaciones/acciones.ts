@@ -9,7 +9,7 @@ import { pedirEnvio } from './envios/estado';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const ROJO = '#dc2626';
 const papeleraToast = (msg: string, papelera: boolean) =>
-  toast('ok', msg, papelera ? { accion: { txt: 'Ver papelera', fn: () => abrir(crm.papelera) } } : {});
+  toast('ok', msg); // la papelera nueva (plan-papelera.md) pondrá aquí «Ver papelera»
 
 export async function eliminarUno(e: { id: number; codigo: string }, papelera: boolean) {
   const r = await confirmar({ title: '¿Eliminar evaluación?', html: `La evaluación <b>${esc(e.codigo || `#${e.id}`)}</b> se enviará a la papelera. Podrás restaurarla desde allí.`,

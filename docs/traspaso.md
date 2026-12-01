@@ -185,6 +185,17 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **1-dic · Pedido de Carlos (5 puntos).**
+> - **Dashboard:** la cabecera ya no queda fija.
+> - **Dependencias del PHP quitadas:** Ver logs, Panel financiero, Compatibilidad PHP y la Papelera vieja; el error de
+>   `crm:smtp`, el QR del certificado y los `DB_*` opcionales (`docs/modulos/desvincular.md`).
+> - **Agenda auditada** (`docs/auditoria/agenda-7-estilo-oscuro.md`): 7 Importantes de layout y 2 de oscuro; falta el de
+>   color (TOK).
+> - **Plan del CSS:** Tailwind + shadcn y el componente de 21st analizado (`docs/plan-css-propio.md`). Arranca en un
+>   **chat nuevo con Graphify** (tw-0).
+> - **Tasa de cambio:** la validación es correcta (compra < venta); propuesta de etiquetas y de un selector de banco,
+>   esperando a Carlos.
+
 > **30-nov (2) · Auditores «CRM moderno»: Fase 0 y agentes creados.**
 > - Fase 0: `docs/auditoria/DESCUBRIMIENTO.md`, 19 estándares y el formato único. Entorno y capturas con
 >   `npm run auditoria:levantar` y `auditoria:capturas`. Instalados, con permiso de Carlos: axe-core, Lighthouse y el

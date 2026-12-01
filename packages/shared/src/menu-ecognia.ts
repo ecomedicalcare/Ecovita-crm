@@ -93,6 +93,9 @@ const CAMBIOS: Readonly<Record<string, Partial<ModuloMenu>>> = {
   vademecum: { g: GRUPO_DOCUMENTOS },
   documentos_legales: { g: GRUPO_DOCUMENTOS, u: 'medico-legales', crm: 'documentos_legales', act: ['documentos_legales', 'documentos-legales'] },
   indicaciones: { oculto: true },
+  // Carlos (30-nov-2026): no se migran. Ver logs pasa al Centro de seguridad (hoy: Configuración › Seguridad › Bitácora),
+  // el Panel financiero lo cubre el Dashboard, Compatibilidad PHP muere con el PHP y la Papelera se hace desde cero (plan-papelera.md)
+  finanzas: { oculto: true }, ver_logs: { oculto: true }, compatibilidad_php: { oculto: true }, papelera: { oculto: true },
   configuracion: { l: 'Centro de configuración' },
   // Ventas desde cero (fin-4, Carlos 24-nov-2026): reemplaza la Facturación del CRM, que no se migra
   // fin-8: Por cobrar y Por pagar viven en Tesorería; ya no son módulos «próximamente» aparte
@@ -119,7 +122,7 @@ const SUBS_FIN: SubmenuMenu[] = [
   { sub: 'compras-menu', l: 'Compras y gastos', i: 'shopping-cart', p: ['puede_ver_contabilidad', 'puede_usar_gasto_express'], items: ['compras', 'gasto_express'] },
   { sub: 'maestros-menu', l: 'Maestros', i: 'library', p: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad', 'puede_ver_items'], items: ['contactos', 'item', 'inventario'] },
 ];
-const FINANZAS: (string | SubmenuMenu)[] = ['finanzas', 'facturacion', 'certificacion_ecf', SUBS_FIN[0]!, 'tesoreria', 'contabilidad', 'reportes', 'ars'];
+const FINANZAS: (string | SubmenuMenu)[] = ['facturacion', 'certificacion_ecf', SUBS_FIN[0]!, 'tesoreria', 'contabilidad', 'reportes', 'ars'];
 /** Maestros (Carlos, 28-nov-2026): título de sección propio, con Contactos, Ítems e Inventario como sus ítems. */
 const MAESTROS = SUBS_FIN[1]!.items;
 

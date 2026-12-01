@@ -98,11 +98,6 @@ export function PaginaPacientes() {
           <p className="ck-sub">El corazón del CRM: cada expediente, su historia y lo que necesita atención hoy.</p>
         </div>
         <div className="ck-actions">
-          {puede.papelera && (
-            <a className="ck-btn ck-btn--ghost" href={api.enCrm.papelera()} target="_blank" rel="noopener">
-              <Icono n="trash-2" /> Papelera{op?.papelera ? <span className="eco-pac-badge">{nf(op.papelera)}</span> : null}
-            </a>
-          )}
           {puede.crear && <Link to="/pacientes/nuevo" className="ck-btn ck-btn--ghost"><Icono n="file-plus-2" /> Formulario completo</Link>}
           {puede.crear && <Boton variante="primary" icono="zap" onClick={() => setNuevo(true)}>Nuevo paciente</Boton>}
         </div>
