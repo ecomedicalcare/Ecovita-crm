@@ -1,0 +1,412 @@
+{
+  "fecha": "2026-12-01",
+  "totales": {
+    "hojas": 244,
+    "lineas": 24580,
+    "hex": 3289,
+    "important": 496,
+    "medias": 786,
+    "lineasPhp": 8770,
+    "hojasEnModulos": 110,
+    "variablesUnicas": 588,
+    "clasesPisadas": 232,
+    "estiloEnLinea": 577,
+    "hexEnTsxModulos": 444,
+    "claseArbitraria": 0
+  },
+  "porCapa": {
+    "php-variables": {
+      "hojas": 1,
+      "lineas": 215,
+      "hex": 55,
+      "important": 0,
+      "medias": 0
+    },
+    "php-global": {
+      "hojas": 23,
+      "lineas": 4560,
+      "hex": 171,
+      "important": 157,
+      "medias": 25
+    },
+    "php-marco": {
+      "hojas": 24,
+      "lineas": 3995,
+      "hex": 500,
+      "important": 83,
+      "medias": 61
+    },
+    "kit": {
+      "hojas": 20,
+      "lineas": 1526,
+      "hex": 201,
+      "important": 27,
+      "medias": 65
+    },
+    "ecovita": {
+      "hojas": 48,
+      "lineas": 4257,
+      "hex": 716,
+      "important": 74,
+      "medias": 186
+    },
+    "kit-modulos": {
+      "hojas": 15,
+      "lineas": 551,
+      "hex": 50,
+      "important": 2,
+      "medias": 19
+    },
+    "modulo": {
+      "hojas": 110,
+      "lineas": 9275,
+      "hex": 1569,
+      "important": 150,
+      "medias": 424
+    },
+    "otra": {
+      "hojas": 3,
+      "lineas": 201,
+      "hex": 27,
+      "important": 3,
+      "medias": 6
+    },
+    "nuevo": {
+      "hojas": 0,
+      "lineas": 0,
+      "hex": 0,
+      "important": 0,
+      "medias": 0
+    }
+  },
+  "hojasModulos": [
+    "modulos/agenda/tv/compartir.css",
+    "modulos/agenda/tv/tv-aviso.css",
+    "modulos/agenda/tv/tv.css",
+    "modulos/certificacion/certificacion.css",
+    "modulos/certificados/apostilla.css",
+    "modulos/certificados/certificados.css",
+    "modulos/certificados/modal/modal.css",
+    "modulos/certificados/plantillas/plantillas.css",
+    "modulos/certificados/validar/validar.css",
+    "modulos/compras/compras.css",
+    "modulos/configuracion/bitacora/bitacora.css",
+    "modulos/configuracion/configuracion.css",
+    "modulos/configuracion/empresa/empresa.css",
+    "modulos/configuracion/finanzas/ecf/ecf.css",
+    "modulos/configuracion/finanzas/finanzas.css",
+    "modulos/configuracion/horarios/horarios.css",
+    "modulos/configuracion/hub/hub.css",
+    "modulos/configuracion/hub/hub2.css",
+    "modulos/configuracion/hub/hub3.css",
+    "modulos/configuracion/secciones/certificados.css",
+    "modulos/configuracion/secciones/evaluaciones.css",
+    "modulos/configuracion/secciones/legales.css",
+    "modulos/configuracion/secciones/medicos.css",
+    "modulos/configuracion/secciones/pacs.css",
+    "modulos/configuracion/secciones/secciones.css",
+    "modulos/configuracion/secciones/seguridad.css",
+    "modulos/configuracion/turnos/turnos.css",
+    "modulos/contabilidad/contabilidad.css",
+    "modulos/contabilidad/periodos.css",
+    "modulos/contabilidad/reportes.css",
+    "modulos/contactos/contactos.css",
+    "modulos/docmed/docmed.css",
+    "modulos/docmed/emitir/emitir.css",
+    "modulos/docmed/envio/envio.css",
+    "modulos/docmed/validar/validar.css",
+    "modulos/docmed/visor/visor.css",
+    "modulos/evaluaciones/envios/envios.css",
+    "modulos/evaluaciones/evaluaciones.css",
+    "modulos/evaluaciones/form/form-2.css",
+    "modulos/evaluaciones/form/form-3.css",
+    "modulos/evaluaciones/form/form-4.css",
+    "modulos/evaluaciones/form/form-5.css",
+    "modulos/evaluaciones/form/form-6.css",
+    "modulos/evaluaciones/form/form.css",
+    "modulos/evaluaciones/historia/historia.css",
+    "modulos/gastoexpress/gastoexpress.css",
+    "modulos/inventario/compras/compras.css",
+    "modulos/inventario/inventario-2.css",
+    "modulos/inventario/inventario.css",
+    "modulos/items/arrastre/arrastre.css",
+    "modulos/items/clasif/clasif.css",
+    "modulos/items/items.css",
+    "modulos/items/masivos/masivos.css",
+    "modulos/login/estilos/50-login-parte1.css",
+    "modulos/login/estilos/50-login-parte2.css",
+    "modulos/login/estilos/60-empresa.css",
+    "modulos/login/estilos/90-fondo-corriente.css",
+    "modulos/medicolegal/firma/css/ci-1.css",
+    "modulos/medicolegal/firma/css/ci-2.css",
+    "modulos/medicolegal/firma/css/ci-3.css",
+    "modulos/medicolegal/firma/css/editor.css",
+    "modulos/medicolegal/firma/css/firma-1.css",
+    "modulos/medicolegal/firma/css/firma-2.css",
+    "modulos/medicolegal/firma/css/firma-3.css",
+    "modulos/medicolegal/firma/css/sello.css",
+    "modulos/medicolegal/medicolegal-2.css",
+    "modulos/medicolegal/medicolegal.css",
+    "modulos/medicolegal/plantillas/plantillas-1.css",
+    "modulos/medicolegal/plantillas/plantillas-2.css",
+    "modulos/medicolegal/validar/validar.css",
+    "modulos/notas/nota/nota.css",
+    "modulos/notas/notas-2.css",
+    "modulos/notas/notas.css",
+    "modulos/pacs/editor/editor.css",
+    "modulos/pacs/envio/envio.css",
+    "modulos/pacs/estudio/collage/collage.css",
+    "modulos/pacs/estudio/collage/libre/libre.css",
+    "modulos/pacs/estudio/estudio.css",
+    "modulos/pacs/estudio/visor/visor.css",
+    "modulos/pacs/estudio/zona-drop.css",
+    "modulos/pacs/historia/historia.css",
+    "modulos/pacs/ia/ia.css",
+    "modulos/pacs/informe/informe.css",
+    "modulos/pacs/nuevo/nuevo.css",
+    "modulos/pacs/pacs-pulso.css",
+    "modulos/pacs/pacs-tabla.css",
+    "modulos/pacs/pacs.css",
+    "modulos/pacs/plantillas/plantillas-2.css",
+    "modulos/pacs/plantillas/plantillas.css",
+    "modulos/pacs/plantillas/seg.css",
+    "modulos/pacs/retencion/retencion.css",
+    "modulos/pacs/validar/validar-pacs.css",
+    "modulos/plantillas/plantillas-2.css",
+    "modulos/plantillas/plantillas-3.css",
+    "modulos/plantillas/plantillas.css",
+    "modulos/pos/offline/offline.css",
+    "modulos/pos/pos.css",
+    "modulos/reporte-salud/reporte-salud.css",
+    "modulos/seguros/seguros.css",
+    "modulos/tareas/semana/semana-2.css",
+    "modulos/tareas/semana/semana-3.css",
+    "modulos/tareas/semana/semana-crm.css",
+    "modulos/tareas/semana/semana.css",
+    "modulos/tesoreria/conciliacion.css",
+    "modulos/tesoreria/tesoreria.css",
+    "modulos/vademecum/vademecum-2.css",
+    "modulos/vademecum/vademecum.css",
+    "modulos/ventas/caja/caja.css",
+    "modulos/ventas/ecf.css",
+    "modulos/ventas/ventas.css"
+  ],
+  "porModulo": {
+    "medicolegal": {
+      "hojas": 13,
+      "lineasCss": 2385,
+      "hex": 336,
+      "important": 45
+    },
+    "agenda": {
+      "hojas": 20,
+      "lineasCss": 1335,
+      "hex": 158,
+      "important": 30
+    },
+    "pacs": {
+      "hojas": 20,
+      "lineasCss": 1145,
+      "hex": 159,
+      "important": 23
+    },
+    "pacientes": {
+      "hojas": 13,
+      "lineasCss": 1088,
+      "hex": 250,
+      "important": 11
+    },
+    "configuracion": {
+      "hojas": 17,
+      "lineasCss": 997,
+      "hex": 264,
+      "important": 16
+    },
+    "evaluaciones": {
+      "hojas": 10,
+      "lineasCss": 910,
+      "hex": 179,
+      "important": 7
+    },
+    "certificados": {
+      "hojas": 5,
+      "lineasCss": 715,
+      "hex": 207,
+      "important": 9
+    },
+    "tareas": {
+      "hojas": 10,
+      "lineasCss": 668,
+      "hex": 84,
+      "important": 1
+    },
+    "historia": {
+      "hojas": 4,
+      "lineasCss": 514,
+      "hex": 89,
+      "important": 21
+    },
+    "login": {
+      "hojas": 4,
+      "lineasCss": 505,
+      "hex": 80,
+      "important": 3
+    },
+    "usuarios": {
+      "hojas": 4,
+      "lineasCss": 349,
+      "hex": 23,
+      "important": 1
+    },
+    "docmed": {
+      "hojas": 5,
+      "lineasCss": 296,
+      "hex": 78,
+      "important": 2
+    },
+    "reporte-salud": {
+      "hojas": 2,
+      "lineasCss": 294,
+      "hex": 40,
+      "important": 6
+    },
+    "inicio": {
+      "hojas": 3,
+      "lineasCss": 289,
+      "hex": 2,
+      "important": 1
+    },
+    "inventario": {
+      "hojas": 3,
+      "lineasCss": 262,
+      "hex": 34,
+      "important": 3
+    },
+    "contabilidad": {
+      "hojas": 5,
+      "lineasCss": 247,
+      "hex": 52,
+      "important": 17
+    },
+    "items": {
+      "hojas": 4,
+      "lineasCss": 245,
+      "hex": 31,
+      "important": 15
+    },
+    "ventas": {
+      "hojas": 5,
+      "lineasCss": 223,
+      "hex": 48,
+      "important": 7
+    },
+    "empresas": {
+      "hojas": 2,
+      "lineasCss": 213,
+      "hex": 17,
+      "important": 2
+    },
+    "medicos": {
+      "hojas": 3,
+      "lineasCss": 205,
+      "hex": 29,
+      "important": 0
+    },
+    "perfil": {
+      "hojas": 4,
+      "lineasCss": 205,
+      "hex": 24,
+      "important": 0
+    },
+    "plantillas": {
+      "hojas": 3,
+      "lineasCss": 197,
+      "hex": 30,
+      "important": 3
+    },
+    "notas": {
+      "hojas": 3,
+      "lineasCss": 195,
+      "hex": 50,
+      "important": 0
+    },
+    "pos": {
+      "hojas": 2,
+      "lineasCss": 171,
+      "hex": 3,
+      "important": 0
+    },
+    "vademecum": {
+      "hojas": 2,
+      "lineasCss": 168,
+      "hex": 17,
+      "important": 3
+    },
+    "reportes": {
+      "hojas": 1,
+      "lineasCss": 153,
+      "hex": 30,
+      "important": 1
+    },
+    "gastoexpress": {
+      "hojas": 1,
+      "lineasCss": 92,
+      "hex": 12,
+      "important": 3
+    },
+    "tesoreria": {
+      "hojas": 2,
+      "lineasCss": 92,
+      "hex": 18,
+      "important": 2
+    },
+    "compras": {
+      "hojas": 2,
+      "lineasCss": 91,
+      "hex": 11,
+      "important": 2
+    },
+    "certificacion": {
+      "hojas": 1,
+      "lineasCss": 43,
+      "hex": 10,
+      "important": 0
+    },
+    "seguros": {
+      "hojas": 1,
+      "lineasCss": 43,
+      "hex": 0,
+      "important": 0
+    },
+    "contactos": {
+      "hojas": 1,
+      "lineasCss": 40,
+      "hex": 13,
+      "important": 7
+    },
+    "migracion": {
+      "hojas": 2,
+      "lineasCss": 23,
+      "hex": 9,
+      "important": 0
+    },
+    "ayuda": {
+      "hojas": 1,
+      "lineasCss": 3,
+      "hex": 0,
+      "important": 0
+    },
+    "legal": {
+      "hojas": 1,
+      "lineasCss": 3,
+      "hex": 0,
+      "important": 0
+    },
+    "kit": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    }
+  }
+}
