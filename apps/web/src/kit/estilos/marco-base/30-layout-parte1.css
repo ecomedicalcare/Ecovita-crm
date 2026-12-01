@@ -169,12 +169,6 @@
    GRIDS
    ======================================== */
 
-/* Grid básico responsive */
-.grid {
-    display: grid;
-    gap: var(--spacing-lg);
-}
-
 /* Grid de 2 columnas */
 .grid-2 {
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -239,44 +233,4 @@
    ESPACIADO DE UTILIDAD
    ======================================== */
 
-/* Margins */
-.m-0 { margin: 0 !important; }
-.mt-0 { margin-top: 0 !important; }
-.mr-0 { margin-right: 0 !important; }
-.mb-0 { margin-bottom: 0 !important; }
-.ml-0 { margin-left: 0 !important; }
-
-.m-1 { margin: var(--spacing-xs) !important; }
-.mt-1 { margin-top: var(--spacing-xs) !important; }
-.mr-1 { margin-right: var(--spacing-xs) !important; }
-.mb-1 { margin-bottom: var(--spacing-xs) !important; }
-.ml-1 { margin-left: var(--spacing-xs) !important; }
-
-.m-2 { margin: var(--spacing-sm) !important; }
-.mt-2 { margin-top: var(--spacing-sm) !important; }
-.mr-2 { margin-right: var(--spacing-sm) !important; }
-.mb-2 { margin-bottom: var(--spacing-sm) !important; }
-.ml-2 { margin-left: var(--spacing-sm) !important; }
-
-.m-3 { margin: var(--spacing-md) !important; }
-.mt-3 { margin-top: var(--spacing-md) !important; }
-.mr-3 { margin-right: var(--spacing-md) !important; }
-.mb-3 { margin-bottom: var(--spacing-md) !important; }
-.ml-3 { margin-left: var(--spacing-md) !important; }
-
-.m-4 { margin: var(--spacing-lg) !important; }
-.mt-4 { margin-top: var(--spacing-lg) !important; }
-.mr-4 { margin-right: var(--spacing-lg) !important; }
-.mb-4 { margin-bottom: var(--spacing-lg) !important; }
-.ml-4 { margin-left: var(--spacing-lg) !important; }
-
-.m-5 { margin: var(--spacing-xl) !important; }
-.mt-5 { margin-top: var(--spacing-xl) !important; }
-.mr-5 { margin-right: var(--spacing-xl) !important; }
-.mb-5 { margin-bottom: var(--spacing-xl) !important; }
-.ml-5 { margin-left: var(--spacing-xl) !important; }
-
-/* Paddings */
-.p-0 { padding: 0 !important; }
-.pt-0 { padding-top: 0 !important; }
-.pr-0 { padding-right: 0 !important; }
+/* Las ayudas m-*, p-*, mt-*… del PHP se quitaron (plan CSS propio, tw-2): chocaban con las de Tailwind, con otra escala y !important. */

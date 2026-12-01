@@ -26,7 +26,7 @@
     "auditar-kit": "node tools/auditar-kit.mjs",
     "css-inventario": "node tools/auditoria/css-inventario.mjs",
     "css-tope": "node tools/auditoria/css-inventario.mjs --tope",
-    "lint-css": "eslint apps/web/src && prettier --check apps/web/src/components apps/web/src/estilos apps/web/src/lib/utils.ts",
+    "lint-css": "node tools/auditoria/css-choques.mjs && eslint apps/web/src && prettier --check apps/web/src/components apps/web/src/estilos apps/web/src/lib/utils.ts",
     "auditoria:levantar": "bash tools/auditoria/levantar.sh",
     "auditoria:capturas": "node tools/auditoria/capturas.cjs",
     "auditoria:apagar": "bash tools/auditoria/levantar.sh --apagar",

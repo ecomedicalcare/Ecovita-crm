@@ -575,7 +575,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     `npm run verificar`. Detalle en el plan §9.
   - Carlos aprobó las 5 decisiones (plan §8): fuente del CRM; el candado ya corre en el CI, así que **la otra cuenta ya no
     puede sumar CSS viejo, `!important`, colores fijos ni `style={{…}}`**.
-  - **Sigue tw-2:** primitivas de shadcn en `components/ui` y las 13 piezas más usadas del kit por dentro.
+  - **tw-2a hecho:** 19 primitivas en `components/ui`, `/kit` › «Primitivas nuevas» y 45 choques de nombres con el CSS del
+    PHP resueltos (candado `css-choques.mjs`). Detalle en el plan §10.
+  - **Sigue tw-2b:** las 13 piezas más usadas del kit por dentro con las primitivas. Antes, Carlos decide el estilo del
+    botón primario (plano o con degradado; plan §10).
 - **Revisión de arquitectura (Carlos, 30-nov):** un PDF hecho por otra IA, revisado en `docs/revision-arquitectura.md`.
   Es correcto en lo general, pero cita documentos que no existen. Pendientes en orden:
   - **A1 hecho (30-nov, rama `claude/practical-planck-fcuolj`):** Vitest (56 pruebas de dinero, caja, ITBIS y NCF) y

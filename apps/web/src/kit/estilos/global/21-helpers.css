@@ -106,13 +106,8 @@
    ======================================== */
 
 /* Texto */
-.text-center  { text-align: center !important; }
-.text-right   { text-align: right !important; }
-.text-left    { text-align: left !important; }
-.text-muted   { color: var(--gray-500) !important; }
 .text-danger  { color: var(--danger) !important; }
 .text-success { color: var(--success) !important; }
-.text-primary { color: var(--primary) !important; }
 
 /* Peso de fuente */
 .fw-bold   { font-weight: 700 !important; }
@@ -125,35 +120,8 @@
 .d-inline      { display: inline !important; }
 .d-inline-flex { display: inline-flex !important; }
 
-/* Márgenes */
-.mt-0  { margin-top: 0 !important; }
-.mt-1  { margin-top: var(--spacing-xs) !important; }
-.mt-2  { margin-top: var(--spacing-sm) !important; }
-.mt-3  { margin-top: var(--spacing-md) !important; }
-.mt-4  { margin-top: var(--spacing-lg) !important; }
-.mt-5  { margin-top: var(--spacing-xl) !important; }
-
-.mb-0  { margin-bottom: 0 !important; }
-.mb-1  { margin-bottom: var(--spacing-xs) !important; }
-.mb-2  { margin-bottom: var(--spacing-sm) !important; }
-.mb-3  { margin-bottom: var(--spacing-md) !important; }
-.mb-4  { margin-bottom: var(--spacing-lg) !important; }
-.mb-5  { margin-bottom: var(--spacing-xl) !important; }
-
-/* Anchos */
-.w-100 { width: 100% !important; }
-.w-auto { width: auto !important; }
-
-/* Overflow */
-.overflow-hidden { overflow: hidden !important; }
-.overflow-auto   { overflow: auto !important; }
-
 /* Alineación flex */
 .align-center   { align-items: center !important; }
-.justify-center { justify-content: center !important; }
-.gap-1          { gap: var(--spacing-xs) !important; }
-.gap-2          { gap: var(--spacing-sm) !important; }
-.gap-3          { gap: var(--spacing-md) !important; }
 
 /* Visualmente oculto pero accesible para screen readers */
 .sr-only {

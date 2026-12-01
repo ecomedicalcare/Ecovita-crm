@@ -1,7 +1,8 @@
 # Plan · CSS propio de Ecognia (pedido de Carlos, 30-nov-2026)
 
 > **Estado:** aprobado por Carlos (1-dic-2026, las 5 decisiones de §8). Rondas `tw-N`, cada una en su PR.
-> **Hecho:** tw-0 (PR #244: inventario y línea base) · tw-1 (tokens, `cn()`, `components.json`, candados en el CI).
+> **Hecho:** tw-0 (PR #244: inventario y línea base) · tw-1 (PR #245: tokens, `cn()`, `components.json`, candados) ·
+> tw-2a (19 primitivas en `components/ui`, muestra en `/kit`, choques de nombres con el CSS viejo resueltos).
 > **Decisión de Carlos (1-dic-2026):** se hace «como se debió hacer desde un principio»:
 > - **Tailwind CSS v4 + componentes React al estilo shadcn/ui** (`components/ui`), lo que asume el prompt de 21st (§5);
 > - nada de la mezcla de hojas sueltas sin lógica.
@@ -240,3 +241,33 @@ cumple estas, lo viejo sigue las de antes hasta migrarse.
 - **A tener en cuenta en tw-2:** con el teal por defecto (`#0d9488`), el texto legible sobre el acento es **negro**
   (blanco da 3.7:1 y no pasa AA). El `Button` primario de shadcn se verá con texto oscuro en esa paleta, o se usa
   `bg-acc-700` para conservar el texto blanco. Se le muestra a Carlos con capturas antes de decidir.
+
+## 10. tw-2a hecho (1-dic-2026)
+- **19 primitivas de shadcn** en `apps/web/src/components/ui` (CLI `shadcn add`, estilo `new-york`): Button, Badge,
+  Card, Dialog, Sheet, Tabs, Input, Textarea, Select, Checkbox, Switch, RadioGroup, Tooltip, Popover, DropdownMenu,
+  Table, Skeleton, Sonner y Command. Dependencias: `radix-ui`, `cmdk`, `sonner` y `tw-animate-css`.
+- **Ajustes a lo que trae la CLI:**
+  - los valores arbitrarios pasan a la escala (`ring-[3px]` → `ring-3`, `left-[50%]` → `inset-x-4 mx-auto`…);
+  - `sonner.tsx` usa el tema del CRM (`useTema`), no `next-themes`;
+  - se quitaron las dependencias que la CLI agregó por error (`cn`, `next-themes`);
+  - el borde y el anillo de las primitivas salen de los tokens, con una regla limitada a `[data-slot]` en la capa
+    `components`, para no tocar las hojas viejas.
+- **R3 afinada:** se prohíben los valores inventados (`bg-[#…]`, `p-[13px]`), las propiedades arbitrarias y las variables
+  sueltas `p-(--x)`, salvo las de Radix. Las variantes `data-[state=open]:` y `[&_svg]:` sí se permiten.
+- **Choque de nombres (hallazgo):** el CSS del PHP traía 45 clases con el mismo nombre que utilidades de Tailwind:
+  - ayudas al estilo Bootstrap (`m-*`, `p-*`, `mt-*`, `gap-*`, `text-center`, `w-100`…), casi todas con `!important` y
+    **otra escala**: `p-5` valía 30 px y `w-100` el 100 %;
+  - por eso le ganaban a cualquier utilidad, incluso a `sm:text-left`.
+
+  Ninguna se usaba en el código: se borraron (−96 líneas, −66 `!important`). `<main>` pasó de `p-4 md:p-6` a `p-5`
+  (20 px, igual que antes, porque `md:p-6` nunca se aplicaba). Candado nuevo: `tools/auditoria/css-choques.mjs` en
+  `npm run lint-css`.
+- **`/kit` › «Primitivas nuevas»:** cada pieza con sus variantes y estados, al lado de la del kit actual. Se carga solo
+  al abrir la pestaña (80 KB gzip aparte).
+- **Peso:** las utilidades de las primitivas suben el CSS inicial de 78 a 84 KB gzip (el tope es 90). Lo compensan los
+  borrados de tw-2b.
+- **Para decidir con Carlos (capturas de `/kit`):** las primitivas de shadcn son planas; el kit actual tiene degradado
+  y brillo en el botón primario. ¿Se lleva el degradado a la variante `default` de `Button` o se adopta el estilo plano?
+  Con el teal por defecto, el texto sobre el acento sale negro (ver §9).
+- **Sigue tw-2b:** las 13 piezas más usadas del kit (`Boton`, `Modal`, `Interruptor`…) por dentro con estas primitivas,
+  sin cambiar su API, y el borrado de las hojas del PHP que quedan sin uso.

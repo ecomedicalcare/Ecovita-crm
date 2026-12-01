@@ -11,7 +11,13 @@ const sinArbitrarios = [
   'error',
   {
     restrict: [
-      { pattern: '^.*\\[.*\\].*$', message: 'R3: sin valores arbitrarios; agrega el valor a estilos/tokens.css' },
+      // Valor inventado al final de la clase: `bg-[#fff]`, `p-[13px]`, `text-[0.8rem]/5`. Las variantes como
+      // `data-[state=open]:` o `[&_svg]:` sí se permiten: no inventan valores, eligen a qué elemento aplicar.
+      { pattern: '^.*-\\[[^\\]]+\\](/[\\w.]+)?$', message: 'R3: sin valores arbitrarios; agrega el valor a estilos/tokens.css' },
+      // Propiedad arbitraria: `[--x:1]`, `[mask:…]`.
+      { pattern: '^(.*:)?\\[[^\\]]+\\]$', message: 'R3: sin propiedades arbitrarias' },
+      // Variable fuera de los tokens: `p-(--algo)`. Solo se aceptan las que publica Radix en tiempo de ejecución.
+      { pattern: '^.*-\\((?!--radix-)[^)]+\\)$', message: 'R3: usa un token, no una variable suelta' },
     ],
   },
 ];

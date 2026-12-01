@@ -1,14 +1,5 @@
 /* Copia literal de assets/css/core/layout.css (CRM PHP, repo carcopilator), parte 2 de 2. No editar reglas aquí sin cambiar también el origen. */
 
-.pb-0 { padding-bottom: 0 !important; }
-.pl-0 { padding-left: 0 !important; }
-
-.p-1 { padding: var(--spacing-xs) !important; }
-.p-2 { padding: var(--spacing-sm) !important; }
-.p-3 { padding: var(--spacing-md) !important; }
-.p-4 { padding: var(--spacing-lg) !important; }
-.p-5 { padding: var(--spacing-xl) !important; }
-
 /* ========================================
    RESPONSIVE
    ======================================== */

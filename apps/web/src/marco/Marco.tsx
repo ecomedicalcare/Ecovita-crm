@@ -46,7 +46,7 @@ export function Marco() {
           <BarraLateral />
           <div className="crm-main-content">
             <Encabezado />
-            <main className="min-w-0 p-4 md:p-6">
+            <main className="min-w-0 p-5">
               <Aparicion>
                 <RedPantalla><Outlet /></RedPantalla>
               </Aparicion>
