@@ -11,6 +11,8 @@ import { MuestraGraficas } from './MuestraGraficas';
 
 // Las primitivas de shadcn (Radix) se cargan solo al abrir su pestaña.
 const MuestraPrimitivas = lazy(() => import('./primitivas/MuestraPrimitivas'));
+// Kit vs shadcn: los componentes de shadcn que aún no se usan, al lado de su pieza del kit (carga aparte).
+const MuestraComparar = lazy(() => import('./comparar/MuestraComparar'));
 
 /**
  * Muestra del kit visual (solo superadmin): todas las piezas de crm-kit en una página, para comparar
@@ -54,6 +56,7 @@ export function PaginaKit() {
             { valor: 'movimiento', etiqueta: 'Movimiento', icono: 'wand-sparkles', color: '#db2777' },
             { valor: 'graficas', etiqueta: 'Gráficas 2D · 3D', icono: 'chart-column', color: '#7c3aed' },
             { valor: 'primitivas', etiqueta: 'Primitivas nuevas', icono: 'shapes', color: 'var(--ck-acc)' },
+            { valor: 'comparar', etiqueta: 'Kit vs shadcn', icono: 'git-compare', color: 'var(--ck-acc)' },
           ]}
           paneles={{
             botones: <MuestraBotones />,
@@ -67,6 +70,11 @@ export function PaginaKit() {
             primitivas: (
               <Suspense fallback={null}>
                 <MuestraPrimitivas />
+              </Suspense>
+            ),
+            comparar: (
+              <Suspense fallback={null}>
+                <MuestraComparar />
               </Suspense>
             ),
           }}
