@@ -1,182 +1,27 @@
 /* Copia literal de assets/css/components/modals.css (CRM PHP, repo carcopilator), parte 2 de 2. No editar reglas aquí sin cambiar también el origen. */
-
-[data-theme="dark"] .imagen-info p {
-    color: var(--dark-text-secondary);
-}
-
-[data-theme="dark"] .mensaje-texto {
-    background: var(--dark-surface);
-    color: var(--dark-text);
-    border-left-color: var(--primary);
-}
 /* ========================================
    MODAL FOOTER
    ======================================== */
-
-.modal-footer {
-    padding: 20px 25px;
-    border-top: 1px solid var(--gray-200);
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    position: sticky;
-    bottom: 0;
-    background: inherit;
-    border-radius: 0 0 var(--border-radius-xl) var(--border-radius-xl);
-}
-
-[data-theme="dark"] .modal-footer {
-    border-top-color: var(--dark-border);
-}
 
 /* ========================================
    FORM SECTIONS EN MODAL
    ======================================== */
 
-.form-section {
-    margin-bottom: 24px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--gray-200);
-}
-
-.form-section:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-}
-
-.form-section h4 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--gray-700);
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.section-icon {
-    font-size: 1.3rem;
-}
-
-[data-theme="dark"] .form-section {
-    border-bottom-color: var(--dark-border);
-}
-
-[data-theme="dark"] .form-section h4 {
-    color: var(--dark-text);
-}
-
 /* ========================================
    FORM ROWS
    ======================================== */
-
-.form-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 16px;
-}
 
 /* ========================================
    CHECKBOX WRAPPER
    ======================================== */
 
-.checkbox-wrapper {
-    margin-bottom: 12px;
-}
-
-.checkbox-label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    user-select: none;
-}
-
-.checkbox-custom {
-    width: 18px;
-    height: 18px;
-    border: 2px solid var(--gray-400);
-    border-radius: 4px;
-    display: inline-block;
-    position: relative;
-    transition: all 0.2s ease;
-}
-
-.checkbox-label input[type="checkbox"] {
-    display: none;
-}
-
-.checkbox-label input[type="checkbox"]:checked + .checkbox-custom {
-    background: var(--primary);
-    border-color: var(--primary);
-}
-
-.checkbox-label input[type="checkbox"]:checked + .checkbox-custom::after {
-    content: '✓';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: white;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.checkbox-text {
-    color: var(--gray-700);
-    font-size: 0.95rem;
-}
-
-[data-theme="dark"] .checkbox-text {
-    color: var(--dark-text);
-}
-
 /* ========================================
    FILE UPLOAD
    ======================================== */
 
-.file-upload-wrapper {
-    margin-top: 8px;
-}
-
-.file-input {
-    display: none;
-}
-
-.file-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    background: var(--gray-100);
-    border: 2px dashed var(--gray-300);
-    border-radius: var(--border-radius-md);
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.file-label:hover {
-    background: var(--gray-200);
-    border-color: var(--primary);
-}
-
-.file-icon {
-    font-size: 1.2rem;
-}
-
 .file-text {
     color: var(--gray-600);
     font-size: 0.9rem;
-}
-
-[data-theme="dark"] .file-label {
-    background: var(--dark-surface);
-    border-color: var(--dark-border);
-}
-
-[data-theme="dark"] .file-label:hover {
-    background: var(--dark-hover);
 }
 
 /* ========================================

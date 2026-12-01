@@ -15,37 +15,7 @@
    HEADER - BOTÓN HAMBURGUESA
    ======================================== */
 
-.mobile-menu-toggle {
-    display: none;
-    background: transparent;
-    border: none;
-    font-size: 24px;
-    cursor: pointer;
-    padding: 8px;
-    color: var(--text-primary, #1f2937);
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    line-height: 1;
-    width: 40px;
-    height: 40px;
-    align-items: center;
-    justify-content: center;
-}
-
-.mobile-menu-toggle:hover {
-    background: rgba(0, 0, 0, 0.05);
-}
-
-.mobile-menu-toggle:active {
-    transform: scale(0.95);
-}
-
 /* Mostrar hamburguesa en tablets y móviles */
-@media (max-width: 1024px) {
-    .mobile-menu-toggle {
-        display: flex;
-    }
-}
 
 /* ========================================
    MODAL CREAR CITA - RESPONSIVE FIXES
@@ -73,19 +43,6 @@
 }
 
 /* Modal content responsive */
-.modal-content {
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    width: 100%;
-    max-width: 650px;
-    max-height: 90vh;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    animation: modalSlideIn 0.3s ease-out;
-    position: relative;
-}
 
 @keyframes modalSlideIn {
     from {
@@ -103,9 +60,6 @@
    ======================================== */
 
 @media (max-width: 1024px) and (min-width: 769px) {
-    .modal-content {
-        max-width: 90%;
-    }
     
     .modal-body {
         padding: 20px;
@@ -121,37 +75,11 @@
         padding: 10px;
     }
     
-    .modal-content {
-        max-width: 95%;
-        margin: 10px;
-    }
-    
-    .modal-header {
-        padding: 16px 20px;
-    }
-    
-    .modal-header h3 {
-        font-size: 1.1rem;
-    }
-    
     .modal-body {
         padding: 20px;
     }
     
-    .modal-footer {
-        flex-direction: column-reverse;
-        gap: 10px;
-    }
-    
-    .modal-footer .btn {
-        width: 100%;
-    }
-    
     /* Form responsive */
-    .form-row {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
 }
 
 /* ========================================
@@ -164,33 +92,8 @@
         align-items: flex-start;
     }
     
-    .modal-content {
-        max-width: 100%;
-        max-height: 100vh;
-        border-radius: 0;
-        margin: 0;
-        min-height: 100vh;
-    }
-    
     .modal-body {
         padding: 16px;
-    }
-    
-    .form-section {
-        margin-bottom: 20px;
-    }
-    
-    .form-section h4 {
-        font-size: 0.95rem;
-    }
-    
-    .form-group label {
-        font-size: 0.85rem;
-    }
-    
-    .form-control {
-        padding: 8px 10px;
-        font-size: 0.9rem;
     }
     
     /* Botones más grandes en móvil */
@@ -203,10 +106,4 @@
 /* ========================================
    PREVENIR SCROLL DEL BODY CUANDO MODAL ABIERTO
    ======================================== */
-
-body.modal-open {
-    overflow: hidden !important;
-    position: fixed;
-    width: 100%;
-}
 

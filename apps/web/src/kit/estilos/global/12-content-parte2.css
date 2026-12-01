@@ -1,242 +1,26 @@
 /* Copia literal de assets/css/components/content.css (CRM PHP, repo carcopilator), parte 2 de 4. No editar reglas aquí sin cambiar también el origen. */
 
-.btn-action-modern::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
-    transform: translate(-50%, -50%);
-    transition: width 0.6s, height 0.6s;
-    z-index: 0;
-}
-
-.btn-action-modern:active::before {
-    width: 300px;
-    height: 300px;
-}
-
 /* Contenido sobre el ripple */
-.btn-action-modern .icon,
-.btn-action-modern .text,
-.btn-action-modern .arrow {
-    position: relative;
-    z-index: 1;
-    pointer-events: none;
-}
 
 /* Variantes de color */
-.btn-action-modern.btn-clean {
-    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
-    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
-}
-
-.btn-action-modern.btn-clean:hover {
-    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.5);
-    transform: translateY(-2px);
-}
-
-.btn-action-modern.btn-delete-all {
-    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
-}
-
-.btn-action-modern.btn-delete-all:hover {
-    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.5);
-    transform: translateY(-2px);
-}
-
-.btn-action-modern.btn-export {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-}
-
-.btn-action-modern.btn-export:hover {
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
-    transform: translateY(-2px);
-}
 
 /* Flecha de export toggle */
-.btn-action-modern.btn-export .arrow {
-    transition: transform 0.3s;
-}
-
-.btn-action-modern.btn-export.active .arrow {
-    transform: rotate(180deg);
-}
 
 /* ========================================
    MENÚ DESPLEGABLE DE EXPORTACIÓN
    ======================================== */
 
-.export-button-container {
-    position: relative;
-    display: inline-block;
-}
-
-.export-dropdown {
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 0;
-    width: auto;
-    background: var(--white);
-    border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-xl);
-    overflow: hidden;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-20px) scale(0.95);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: var(--z-dropdown);
-    min-width: 250px;
-    max-width: 320px;
-}
-
-.export-dropdown.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
-}
-
 /* Arrowhead del dropdown */
-.export-dropdown::before {
-    content: '';
-    position: absolute;
-    top: -8px;
-    left: 50%;
-    transform: translateX(-50%) rotate(45deg);
-    width: 16px;
-    height: 16px;
-    background: var(--white);
-    border-radius: 2px;
-    box-shadow: -3px -3px 5px rgba(0, 0, 0, 0.05);
-    z-index: 1;
-}
 
 /* Opciones de exportación */
-.export-option {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 18px;
-    color: var(--gray-700);
-    text-decoration: none;
-    transition: all 0.2s ease;
-    border-bottom: 1px solid var(--gray-100);
-    position: relative;
-    overflow: hidden;
-}
-
-.export-option:last-child {
-    border-bottom: none;
-}
 
 /* Barra lateral al hover */
-.export-option::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 4px;
-    height: 100%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    transform: translateX(-100%);
-    transition: transform 0.25s ease;
-}
-
-.export-option:hover {
-    background: var(--gray-50);
-}
-
-.export-option:hover::before {
-    transform: translateX(0);
-}
-
-.export-option .icon {
-    font-size: 1.5rem;
-    transition: transform 0.2s;
-    flex-shrink: 0;
-}
-
-.export-option:hover .icon {
-    transform: scale(1.1);
-}
-
-.export-option .arrow-icon {
-    font-size: 1rem;
-    color: var(--gray-300);
-    margin-left: auto;
-    transition: all 0.2s;
-}
-
-.export-option:hover .arrow-icon {
-    color: var(--gray-500);
-}
 
 /* ========================================
    ALERTAS
    ======================================== */
 
-.alert-success {
-    background: #d4edda;
-    border-left: 4px solid var(--success);
-    padding: 12px 15px;
-    margin-bottom: 20px;
-    border-radius: var(--border-radius-sm);
-    color: #155724;
-    font-size: 0.9rem;
-}
-
-.alert-danger {
-    background: #f8d7da;
-    border-left: 4px solid var(--danger);
-    padding: 12px 15px;
-    margin-bottom: 20px;
-    border-radius: var(--border-radius-sm);
-    color: #721c24;
-    font-size: 0.9rem;
-}
-
-.alert-warning {
-    background: #fff3cd;
-    border-left: 4px solid var(--warning);
-    padding: 12px 15px;
-    margin-bottom: 20px;
-    border-radius: var(--border-radius-sm);
-    color: #856404;
-    font-size: 0.9rem;
-}
-
-.alert-info {
-    background: #d1ecf1;
-    border-left: 4px solid var(--info);
-    padding: 12px 15px;
-    margin-bottom: 20px;
-    border-radius: var(--border-radius-sm);
-    color: #0c5460;
-    font-size: 0.9rem;
-}
-
 /* Estado vacío */
-.empty-state {
-    background: var(--white);
-    padding: 40px 30px;
-    border-radius: var(--border-radius-lg);
-    text-align: center;
-    box-shadow: var(--shadow-sm);
-    color: var(--gray-500);
-    font-size: 1rem;
-}
-
-.empty-state .icon {
-    font-size: 3rem;
-    display: block;
-    margin-bottom: 12px;
-    opacity: 0.5;
-}
 
 /* ========================================
    NOTIFICACIONES (TOAST)
