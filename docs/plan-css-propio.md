@@ -441,3 +441,32 @@ Personalizar, que le dan fondo, borde y sombra.
 - Pendiente para B3: la burbuja de la cuenta en el menú lateral todavía usa el acento por defecto (en la cabecera ya
   sigue la paleta). `ecovita/cuenta.css` se migra con el menú lateral, porque lo comparten.
 
+### B3 hecho (1-dic): menú lateral
+- `marco/barra/` y `marco/cuenta/` con utilidades: contenedor y capa del celular, marca, ítems, títulos de grupo,
+  submenús, favoritos, contadores, fases, flyout, tooltip, vista previa de módulos, aviso de favoritos, fila y menú de
+  la cuenta. El margen del contenido sigue al menú con `peer` (`Marco.tsx`). Las clases que comparten los ítems están
+  en `barra/clases.ts`.
+- Estados como variantes:
+  - `md:in-[.collapsed]:` para el colapsado de escritorio (en el celular `.collapsed` es el cajón cerrado);
+  - `pointer-fine:` para el tamaño compacto con mouse;
+  - `in-data-[side=marino]:` para el menú marino de Personalizar.
+- Tokens nuevos:
+  - `barra-*`: color del texto, acento, hover, activo, línea, campo y borde del vidrio. Apuntan a las variables de la
+    paleta y del vidrio (`--sg-*`, `--sb-acc`, `--sidebar-fg-rgb`), así Personalizar sigue mandando;
+  - `shadow-item-activo` (claro y oscuro) y `shadow-burbuja`;
+  - `text-2xs` y `text-micro` para títulos de grupo, contadores y fases;
+  - `grid-cols-item*` para las columnas del ítem.
+- Se borró `marco-base/` (7 hojas, unas 1 600 líneas) y `ecovita/cuenta.css`. También las reglas del menú en
+  `marca.css`, `10`, `12`, `global/19-20` y la marca en el vidrio. El contador bajó de 22 308 a 20 468 líneas.
+- Ganchos que quedan hasta B4:
+  - `crm-sidebar-wrapper` (fondo, borde, sombra y radio del vidrio);
+  - `crm-nav-item`, `crm-submenu-item`, `active`, `badge-count`… (JS de la píldora, el teclado y el tooltip, y los
+    colores del menú de Personalizar).
+- Los atajos de teclado (`Atajos.tsx`) no se tocaron: todo su CSS vive en las hojas de vidrio y se migra en B4.
+- Cambios visibles:
+  - la burbuja de la cuenta y el menú de la cuenta siguen la paleta (antes, teal fijo en el menú lateral);
+  - el botón «Avisarme» de la vista previa usa el degradado del botón principal;
+  - el brillo pulsante del avatar de la empresa no se pasó (era un adorno; se puede volver a poner si Carlos lo pide).
+- Capturas de antes y después a 1280 px (colapsado, tooltip, fijado en claro y oscuro, flyout, favoritos y submenú,
+  vista previa, menú marino), a 900 px y a 390 px con el cajón abierto: mismas medidas; los ítems a menos de 3 px.
+

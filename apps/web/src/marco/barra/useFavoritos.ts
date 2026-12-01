@@ -16,15 +16,18 @@ const leer = (): string[] => {
   }
 };
 
-/** Aviso corto propio del menú (.crm-sidebar-aviso), como el aviso() de sidebar.js. */
+/** Aviso corto propio del menú, como el aviso() de sidebar.js (estilos con Tailwind, fase B3). */
+const AVISO =
+  'crm-sidebar-aviso fixed bottom-5.5 left-1/2 z-10000 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background shadow-burbuja transition duration-200 motion-reduce:transition-none dark:bg-card dark:text-foreground dark:ring-1 dark:ring-white/8';
+const FUERA = 'translate-y-2.5 opacity-0';
 function aviso(txt: string) {
   const t = document.createElement('div');
-  t.className = 'crm-sidebar-aviso';
+  t.className = `${AVISO} ${FUERA}`;
   t.textContent = txt;
   document.body.appendChild(t);
-  requestAnimationFrame(() => t.classList.add('is-on'));
+  requestAnimationFrame(() => (t.className = `${AVISO} translate-y-0 opacity-100`));
   window.setTimeout(() => {
-    t.classList.remove('is-on');
+    t.className = `${AVISO} ${FUERA}`;
     window.setTimeout(() => t.remove(), 300);
   }, 2600);
 }

@@ -48,33 +48,6 @@
 }
 
 /* ========================================
-   SIDEBAR OVERLAY PARA MÓVIL
-   ======================================== */
-
-.crm-sidebar-overlay,
-#sidebarOverlay,
-#mobileOverlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(2px);
-    z-index: 998;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-.crm-sidebar-overlay.active,
-#sidebarOverlay.active,
-#mobileOverlay.active {
-    display: block;
-    opacity: 1;
-}
-
-/* ========================================
    MODAL CREAR CITA - RESPONSIVE FIXES
    ======================================== */
 

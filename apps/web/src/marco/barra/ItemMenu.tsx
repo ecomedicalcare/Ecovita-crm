@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Icono, IconoLucide } from '@/kit';
 import { rutaDe, type ModuloCrm } from '../catalogo';
 import type { Insignia } from '../insignias';
+import { cn } from '@/lib/utils';
+import { CONTADOR, FASE, ITEM, ITEM_ACTIVO, SUBITEM, SUBITEM_ACTIVO } from './clases';
 
 /** Fases de los módulos que vienen en camino ($sbFase). */
 const FASES: Record<string, [string, string]> = { f1: ['F1', 'Fase 1'], f2: ['F2', 'Fase 2'], f3: ['F3', 'Fase 3'], f4: ['F4', 'Fase 4'] };
@@ -11,7 +13,19 @@ const FASES: Record<string, [string, string]> = { f1: ['F1', 'Fase 1'], f2: ['F2
 export function Contador({ b }: { b: Insignia | null }) {
   if (!b) return null;
   return (
-    <span className={`badge-count badge-count--${b[1]}`} title={b[2]}>
+    <span
+      className={cn(
+        `badge-count badge-count--${b[1]} inline-flex h-4.75 min-w-5 items-center justify-center justify-self-end rounded-full px-1.5 text-2xs font-bold tabular-nums transition-opacity duration-150 pointer-fine:h-4 pointer-fine:min-w-4.5 pointer-fine:px-1.25`,
+        CONTADOR[b[1]] ?? CONTADOR.muted,
+        // Colapsado: los urgentes quedan como un punto sobre el ícono; los demás se esconden
+        b[1] === 'danger' || b[1] === 'warn'
+          ? 'md:in-[.collapsed]:absolute md:in-[.collapsed]:top-1.5 md:in-[.collapsed]:left-1/2 md:in-[.collapsed]:ml-1.5 md:in-[.collapsed]:size-2.25 md:in-[.collapsed]:min-w-0 md:in-[.collapsed]:border-2 md:in-[.collapsed]:border-card md:in-[.collapsed]:p-0 md:in-[.collapsed]:text-transparent md:in-[.collapsed]:ring-0'
+          : 'md:in-[.collapsed]:hidden',
+        b[1] === 'warn' && 'md:in-[.collapsed]:bg-aviso',
+        'group-has-[.crm-fav-btn]/item:group-hover/item:not-in-[.collapsed]:opacity-0',
+      )}
+      title={b[2]}
+    >
       {b[0] > 99 ? '99+' : b[0]}
     </span>
   );
@@ -32,7 +46,7 @@ export function ItemDeshabilitado({ id, etiqueta, icono, fase, conLabel }: Props
   const [corto, largo] = fase ? (FASES[fase] ?? ['F2', 'Fase 2']) : ['', ''];
   return (
     <div
-      className={`crm-nav-item crm-nav-item-disabled${fase ? '' : ' is-locked'}`}
+      className={cn(ITEM, 'crm-nav-item-disabled cursor-pointer opacity-55 hover:opacity-80 hover:[&_.icon]:text-inherit', !fase && 'is-locked [&_.icon]:opacity-80')}
       role="button"
       tabIndex={0}
       aria-disabled="true"
@@ -44,9 +58,9 @@ export function ItemDeshabilitado({ id, etiqueta, icono, fase, conLabel }: Props
       <IconoLucide n={icono} className="icon" />
       <span className="text">{etiqueta}</span>
       {fase ? (
-        <span className={`badge-phase badge-${fase}`}>{corto}</span>
+        <span className={cn(`badge-phase badge-${fase} rounded-md border px-1.5 py-0.5 text-micro leading-none font-extrabold tracking-wide uppercase md:in-[.collapsed]:hidden`, FASE[fase])}>{corto}</span>
       ) : (
-        <span className="badge-soon">
+        <span className="badge-soon inline-grid place-items-center rounded-md border border-barra/14 bg-barra/5 px-1.25 py-0.75 text-barra/55 md:in-[.collapsed]:hidden [&_svg]:size-2.75">
           <IconoLucide n="lock" />
         </span>
       )}
@@ -68,8 +82,17 @@ interface PropsEnlace {
 
 /** Enlace a un módulo ($sbItem): <a class="crm-nav-item|crm-submenu-item" data-key data-tour="menu.<clave>">. */
 export function ItemEnlace({ m, sub, activo, insignia, estrella, claseCopia, alNavegar }: PropsEnlace) {
-  const base = claseCopia ?? (sub ? 'crm-submenu-item' : 'crm-nav-item');
-  const clase = `${base}${activo ? ' active' : ''}${estrella?.esFav && !claseCopia ? ' is-fav' : ''}`;
+  const copiaActiva = !!claseCopia?.includes('active');
+  const esSub = sub && !claseCopia;
+  const clase = cn(
+    claseCopia ?? (sub ? 'crm-submenu-item' : 'crm-nav-item'),
+    esSub ? SUBITEM : ITEM,
+    activo && (esSub ? SUBITEM_ACTIVO : ITEM_ACTIVO),
+    copiaActiva && ITEM_ACTIVO,
+    // Copia en «Favoritos»: ícono ámbar (blanco si es la página abierta)
+    claseCopia && (copiaActiva ? '[&_.icon]:text-barra-activo-texto' : '[&_.icon]:text-aviso'),
+    estrella?.esFav && !claseCopia && 'is-fav',
+  );
   const etiqueta = sub && m.ls ? m.ls : m.l;
   const alEstrella = (e: MouseEvent) => {
     e.preventDefault();
@@ -91,7 +114,17 @@ export function ItemEnlace({ m, sub, activo, insignia, estrella, claseCopia, alN
       <span className="text">{etiqueta}</span>
       <Contador b={insignia} />
       {estrella && (
-        <span className="crm-fav-btn" role="button" tabIndex={-1} aria-label={titulo} title={titulo} onClick={alEstrella}>
+        <span
+          className={cn(
+            'crm-fav-btn pointer-events-none absolute top-1/2 right-1.75 z-2 grid size-6.5 -translate-y-1/2 place-items-center rounded-lg text-barra/38 opacity-0 transition duration-150 group-hover/item:pointer-events-auto group-hover/item:opacity-100 group-focus-visible/item:opacity-100 hover:bg-aviso/14 hover:text-aviso md:in-[.collapsed]:hidden [&_svg]:size-3.75',
+            estrella.esFav && 'text-aviso max-md:pointer-events-auto max-md:opacity-90 [&_svg]:fill-current',
+          )}
+          role="button"
+          tabIndex={-1}
+          aria-label={titulo}
+          title={titulo}
+          onClick={alEstrella}
+        >
           <Icono n="star" />
         </span>
       )}

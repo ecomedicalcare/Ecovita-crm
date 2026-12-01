@@ -1,5 +1,6 @@
 import type { DatosClinica } from '@ecovita/shared';
 import { logoO, MARCA } from '../marca';
+import { cn } from '@/lib/utils';
 import { PuntoLuz } from './PuntoLuz';
 
 /**
@@ -21,28 +22,33 @@ export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | nul
   // La marca Ecognia es apaisada: cabe mejor más baja que el logo de una clínica
   const caja = propio ? { width: c.logoSidebarAncho, height: c.logoSidebarAlto } : { width: 132, height: 48 };
   const cajaCol = propio ? { width: c.logoColapsadoAncho, height: c.logoColapsadoAlto } : { width: 36, height: 36 };
+  const claro = 'crm-sidebar-logo crm-sidebar-logo--light block size-full object-contain object-left dark:hidden in-data-[side=marino]:hidden';
+  const oscuro = 'crm-sidebar-logo crm-sidebar-logo--dark hidden size-full object-contain object-left dark:block in-data-[side=marino]:block';
   return (
     <>
-      <div className={`crm-sidebar-header eco-marca${propio ? '' : ' eco-marca--ecognia'}`}>
-        <span className="crm-logo-box crm-logo-box--expanded" style={caja}>
-          <img src={logoO(c.logoSidebar, MARCA.logoSinPunto)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--light" />
-          <img src={logoO(c.logoSidebarBlanco, MARCA.logoBlancoSinPunto)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--dark" />
+      <div className={cn('crm-sidebar-header eco-marca flex flex-col items-stretch gap-0 border-b-0 px-4 pt-3.5 md:in-[.collapsed]:hidden', !propio && 'eco-marca--ecognia')}>
+        <span className={cn('crm-logo-box crm-logo-box--expanded relative flex max-w-full justify-start', propio ? 'mb-3 overflow-hidden' : 'mt-0.5 mb-2 overflow-visible')} style={caja}>
+          <img src={logoO(c.logoSidebar, MARCA.logoSinPunto)} alt={propio ? c.nombreCom : MARCA.nombre} className={claro} />
+          <img src={logoO(c.logoSidebarBlanco, MARCA.logoBlancoSinPunto)} alt={propio ? c.nombreCom : MARCA.nombre} className={oscuro} />
           {!propio && <PuntoLuz abierto={abierto} />}
         </span>
-        <div className="crm-sidebar-brand" title={c.nombreCom}>
-          <span className="crm-brand-avatar" aria-hidden="true">
-            <span className="crm-brand-avatar-letter">{inicial}</span>
+        <div className="crm-sidebar-brand flex w-full items-center gap-2.25 border-y border-barra-linea pt-2.5 pb-3" title={c.nombreCom}>
+          <span
+            className="crm-brand-avatar group/av relative grid size-7 shrink-0 place-items-center rounded-full border border-white/55 bg-radial-[circle_at_30%_25%] from-ok via-info to-info shadow-md animable:transition-transform animable:duration-300 animable:ease-rebote animable:hover:scale-106"
+            aria-hidden="true"
+          >
+            <span className="crm-brand-avatar-letter text-xs font-extrabold text-white animable:transition-transform animable:active:scale-118">{inicial}</span>
           </span>
-          <div className="crm-sidebar-brand-text">
-            <p className="crm-sidebar-empresa-nombre">{c.nombreCom}</p>
-            {c.rnc !== '' && <p className="crm-sidebar-empresa-rnc">RNC {c.rnc}</p>}
+          <div className="crm-sidebar-brand-text min-w-0 flex-1">
+            <p className="crm-sidebar-empresa-nombre m-0 truncate text-xs leading-tight font-bold tracking-tight text-barra">{c.nombreCom}</p>
+            {c.rnc !== '' && <p className="crm-sidebar-empresa-rnc m-0 mt-px text-2xs leading-normal font-bold tracking-wider text-barra-acento dark:text-primary-claro in-data-[side=marino]:text-primary-claro">RNC {c.rnc}</p>}
           </div>
         </div>
       </div>
-      <div className="crm-sidebar-collapsed">
-        <span className="crm-logo-box crm-logo-box--collapsed" style={cajaCol}>
-          <img src={logoO(c.logoColapsado, MARCA.letra)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--light" />
-          <img src={logoO(c.logoColapsadoBlanco, MARCA.letraOscuro)} alt={propio ? c.nombreCom : MARCA.nombre} className="crm-sidebar-logo crm-sidebar-logo--dark" />
+      <div className="crm-sidebar-collapsed hidden border-b border-barra-linea px-1.5 py-4 text-center md:in-[.collapsed]:block">
+        <span className="crm-logo-box crm-logo-box--collapsed mx-auto flex max-w-18 justify-center" style={cajaCol}>
+          <img src={logoO(c.logoColapsado, MARCA.letra)} alt={propio ? c.nombreCom : MARCA.nombre} className={claro} />
+          <img src={logoO(c.logoColapsadoBlanco, MARCA.letraOscuro)} alt={propio ? c.nombreCom : MARCA.nombre} className={oscuro} />
         </span>
       </div>
     </>

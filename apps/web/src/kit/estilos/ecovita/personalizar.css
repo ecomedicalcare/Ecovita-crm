@@ -6,9 +6,9 @@
    · densidad: var(--ck-dens) multiplica espacios de secciones, tablas y tarjetas.
    ═══════════════════════════════════════════════════════════════════════════════════════════════ */
 
-/* 1 · El acento de cada módulo sale de la paleta elegida. También el del marco (cabecera, pie, panel de avisos y aviso
-      corto de la cabecera), que vive fuera de .ck-page (plan CSS propio, fase B2). */
-html[data-shell="v2"] :is(.ck-page, .ck-modal, .ck-drawer, .crm-content-header, .eco-footer, .crm-notif-panel, .eco-aviso-cab) { --ck-acc: var(--eco-acc); --ck-acc2: var(--eco-acc2); }
+/* 1 · El acento de cada módulo sale de la paleta elegida. También el del marco (cabecera, pie, menú lateral y sus ventanas,
+      panel de avisos y aviso corto de la cabecera), que vive fuera de .ck-page (plan CSS propio, fase B2). */
+html[data-shell="v2"] :is(.ck-page, .ck-modal, .ck-drawer, .crm-content-header, .eco-footer, .crm-notif-panel, .eco-aviso-cab, .crm-sidebar, .eco-cuenta-menu, .crm-module-preview, .crm-sidebar-flyout) { --ck-acc: var(--eco-acc); --ck-acc2: var(--eco-acc2); }
 
 /* 2 · Paleta «Clínica» (el verde azulado con el que se migró Pacientes) */
 html[data-shell="v2"][data-pal="clinica"] {

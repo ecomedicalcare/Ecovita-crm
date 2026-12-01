@@ -94,18 +94,11 @@
 @media print {
 
     /* Ocultar cromo, mostrar solo contenido */
-    .crm-sidebar,
-    .crm-sidebar-overlay,
     .trash-button,
     .actions-container,
     .filtros .action-buttons-container,
     .modal-overlay {
         display: none !important;
-    }
-
-    .crm-main-content {
-        margin-left: 0 !important;
-        width: 100% !important;
     }
 
 

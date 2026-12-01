@@ -72,7 +72,11 @@ export function ProveedorBarra({ children }: { children: ReactNode }) {
   // body.crm-sidebar-abierto mientras el panel está abierto en celular (bloquea el scroll de atrás)
   useEffect(() => {
     document.body.classList.toggle('crm-sidebar-abierto', abierto && movil);
-    return () => document.body.classList.remove('crm-sidebar-abierto');
+    document.body.style.overflow = abierto && movil ? 'hidden' : '';
+    return () => {
+      document.body.classList.remove('crm-sidebar-abierto');
+      document.body.style.overflow = '';
+    };
   }, [abierto, movil]);
 
   const alternarPanel = useCallback(() => {

@@ -84,11 +84,29 @@
   --color-white: white;
   --color-black: black;
 
+  /* ── Menú lateral (plan CSS propio, fase B3): salen de la paleta y del vidrio de Personalizar, que los definen en
+     .crm-sidebar (claro, oscuro, «marino», Aurora…). Solo se usan dentro del menú. ── */
+  --color-barra: rgb(var(--sidebar-fg-rgb, 30 41 59));
+  --color-barra-acento: var(--sb-acc, var(--ck-acc));
+  --color-barra-hover: var(--sg-hov);
+  --color-barra-activo-1: var(--sg-act-1);
+  --color-barra-activo-2: var(--sg-act-2);
+  --color-barra-activo-borde: var(--sg-act-bd);
+  --color-barra-activo-texto: var(--sg-act-tx);
+  --color-barra-linea: var(--sg-sep);
+  --color-barra-campo: var(--sg-field);
+  --color-barra-vidrio-borde: var(--sg-bd);
+
   /* ── Tipografía: la del CRM (decisión de Carlos, 1-dic-2026) ── */
   --font-sans: var(--font-family-base);
   /* La de Tailwind tal cual: <code> y <pre> se ven igual que antes */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
+  /* Letras chicas del menú lateral (títulos de grupo, contadores y fases), más chicas que text-xs */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 1;
+  --text-micro: 0.5625rem;
+  --text-micro--line-height: 1;
   /* ── Radios (escala de shadcn sobre --radius) ── */
   --radius-xs: 0.25rem;
   --radius-sm: calc(var(--radius) - 4px);
@@ -110,6 +128,11 @@
   --shadow-boton-hover:
     0 14px 26px -10px color-mix(in oklab, var(--ck-acc) 85%, transparent),
     0 0 0 4px color-mix(in oklab, var(--ck-acc) 14%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  /* Ítem activo del menú lateral: brillo arriba y sombra azul suave (en oscuro, más honda) */
+  --shadow-item-activo: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 6px 18px rgb(30 100 220 / 0.16);
+  --shadow-item-activo-oscuro: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 6px 22px rgb(30 100 220 / 0.3);
+  /* Burbujas oscuras (tooltip y aviso del menú) */
+  --shadow-burbuja: 0 10px 24px -8px rgb(15 23 42 / 0.55);
   --shadow-peligro: 0 8px 16px -8px color-mix(in oklab, var(--ck-danger) 80%, transparent);
   --shadow-card: var(--ck-sh, 0 1px 2px rgb(15 23 42 / 0.05), 0 14px 32px -18px rgb(15 23 42 / 0.22));
   --shadow-card-hover: var(--ck-sh-hover, 0 2px 4px rgb(15 23 42 / 0.06), 0 22px 40px -18px rgb(15 23 42 / 0.3));
@@ -141,6 +164,20 @@
 /* Plantilla de dos columnas: contenido que se estira + acción a su medida (encabezado de Card). */
 @utility grid-cols-contenido-accion {
   grid-template-columns: 1fr auto;
+}
+
+/* Ítem del menú lateral (fase B3): caja del ícono + texto + contador (+ flecha del submenú). Táctil y con mouse. */
+@utility grid-cols-item {
+  grid-template-columns: 2.125rem minmax(0, 1fr) auto;
+}
+@utility grid-cols-item-fino {
+  grid-template-columns: 1.625rem minmax(0, 1fr) auto;
+}
+@utility grid-cols-item-padre {
+  grid-template-columns: 2.125rem minmax(0, 1fr) auto auto;
+}
+@utility grid-cols-item-padre-fino {
+  grid-template-columns: 1.625rem minmax(0, 1fr) auto auto;
 }
 
 /* Avisos de Sonner (components/ui/sonner.tsx): mismos colores que un popover. */
