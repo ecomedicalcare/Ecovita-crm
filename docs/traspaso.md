@@ -590,6 +590,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **Fase B (marco) hecha, plan §12:** B1 pie, B2 cabecera, B3 menú lateral, B4 vidrio y B5 limpieza de `global/`.
     Lo vivo de `global/` y de las hojas de vidrio y paletas (variables por `data-*`, corriente de fondo, transiciones) se
     migra con los módulos que lo usan (fase C). Sigue la **fase C**: Agenda, Dashboard y luego `docs/modulos/README.md`.
+  - **Carlos (1-dic): el aspecto del kit se queda** (las piezas de shadcn «se ven muy simples»). shadcn solo por dentro,
+    con el estilo del kit (plan §12, «Decisión de Carlos»). Comparación en `/kit` › «Kit vs shadcn».
 - **Revisión de arquitectura (Carlos, 30-nov):** un PDF hecho por otra IA, revisado en `docs/revision-arquitectura.md`.
   Es correcto en lo general, pero cita documentos que no existen. Pendientes en orden:
   - **A1 hecho (30-nov, rama `claude/practical-planck-fcuolj`):** Vitest (56 pruebas de dinero, caja, ITBIS y NCF) y

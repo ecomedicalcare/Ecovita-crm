@@ -519,3 +519,13 @@ Personalizar, que le dan fondo, borde y sombra.
   - las variables de tema y paletas por `data-*` (`marco-vidrio/41`, `ecovita/paleta-*`, `tono-claro`);
   - la corriente de fondo y las transiciones entre páginas.
 
+### Decisión de Carlos (1-dic): el aspecto del kit se queda
+- Carlos comparó en `/kit` › «Kit vs shadcn» cada pieza del kit con su equivalente de shadcn/ui: **las del kit son
+  mejores; las de shadcn se ven muy simples.**
+- Regla para la fase C:
+  - no se cambia una pieza del kit por el componente de shadcn tal cual;
+  - shadcn (Radix) solo se usa por dentro, por el teclado, el foco y la accesibilidad, siempre vestido con el aspecto del
+    kit (degradado, relieve, vidrio, efecto liquid), como ya se hizo con `Boton`, `Modal`, `PestanasGoo`…;
+  - lo que el kit no tiene (calendario, deslizador, migas de pan, tarjeta al pasar) se arma con la primitiva de shadcn
+    y el estilo del kit, y se agrega a `/kit` antes de usarlo en un módulo (R10).
+
