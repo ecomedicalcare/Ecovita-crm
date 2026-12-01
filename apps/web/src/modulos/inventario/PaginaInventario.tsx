@@ -69,7 +69,7 @@ export default function PaginaInventario() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const ae = document.activeElement as HTMLInputElement | null, escribiendo = ae?.isContentEditable || /TEXTAREA|SELECT/.test(ae?.tagName ?? '') || (ae?.tagName === 'INPUT' && !/checkbox|radio|button/.test(ae.type));
-      if (e.key === '/' && !escribiendo && !document.querySelector('.swal2-container, .ck-modal-ov.is-open, .ck-drawer.is-open')) { e.preventDefault(); document.getElementById('ivBuscar')?.focus(); }
+      if (e.key === '/' && !escribiendo && !document.querySelector('.ck-modal-ov, .ck-modal-ov.is-open, .ck-drawer.is-open')) { e.preventDefault(); document.getElementById('ivBuscar')?.focus(); }
     };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);

@@ -47,6 +47,25 @@ export function MuestraCapas() {
           >
             Confirmar
           </Boton>
+          <Boton
+            variante="ghost"
+            icono="pencil"
+            onClick={async () => {
+              const r = await confirmar({
+                title: 'Motivo de la anulación',
+                icon: 'question',
+                input: 'text',
+                inputLabel: 'Motivo',
+                inputPlaceholder: 'Escribe al menos 5 letras',
+                inputValidator: (v) => (v.trim().length < 5 ? 'Escribe al menos 5 letras.' : null),
+                confirmButtonText: 'Anular',
+                confirmButtonColor: '#dc2626',
+              });
+              if (r.isConfirmed) toast('ok', `Anulada: ${String(r.value)}`);
+            }}
+          >
+            Confirmar con campo
+          </Boton>
         </div>
       </section>
 

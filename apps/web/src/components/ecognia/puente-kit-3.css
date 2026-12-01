@@ -5,12 +5,8 @@
  * La pastilla, la pestaña activa y las gotas se mueven con transform desde JS.
  */
 .ck-goo {
-  /* La pastilla usa el mismo degradado que el botón principal y el texto activo se calcula para que se lea (R7) */
-  --goo-g: linear-gradient(
-    135deg,
-    var(--ck-acc),
-    color-mix(in oklab, var(--ck-acc) 55%, --theme(--color-primary-contra))
-  );
+  /* La pastilla usa el mismo degradado profundo que el botón principal, con letra clara (R7) */
+  --goo-g: linear-gradient(135deg, --theme(--color-primary), --theme(--color-primary-hondo));
   --goo-drop: var(--ck-acc);
   --crm-sh-bg: var(--ck-card);
   --crm-sh-t: 6px;

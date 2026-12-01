@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { SweetAlertOptions, SweetAlertResult } from 'sweetalert2';
 import { Icono } from './Icono';
 
 /**
@@ -104,20 +103,6 @@ export function Avisos() {
   );
 }
 
-/**
- * Diálogo de confirmación con el estilo del kit (SweetAlert2 11, igual que el CRM).
- * Por defecto: ícono de advertencia, botón Cancelar, foco en Cancelar y botones invertidos.
- */
-export async function confirmar(o: SweetAlertOptions): Promise<SweetAlertResult> {
-  // SweetAlert se descarga solo la primera vez que se pide una confirmación (no pesa en la carga inicial)
-  const [{ default: Swal }] = await Promise.all([import('sweetalert2'), import('sweetalert2/dist/sweetalert2.min.css')]);
-  return Swal.fire({
-    icon: 'warning',
-    showCancelButton: true,
-    cancelButtonText: 'Cancelar',
-    focusCancel: true,
-    reverseButtons: true,
-    customClass: { popup: 'ck-swal', confirmButton: 'ck-swal__ok', cancelButton: 'ck-swal__no' },
-    ...o,
-  });
-}
+/** Ventana de confirmación del kit (antes SweetAlert2): misma firma, ver kit/confirmar. */
+export { confirmar } from './confirmar/abrir';
+export type { OpcionesConfirmar, ResultadoConfirmar } from './confirmar/tipos';

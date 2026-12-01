@@ -50,8 +50,4 @@
 .ck-ac__empty { padding: .8rem; text-align: center; font-size: .8rem; color: var(--ck-muted); }
 
 /* ── 11 · AVISOS ─────────────────────────────────────────────── */
-.ck-swal { border-radius: 28px !important; }
-.ck-swal .swal2-title { font-weight: 800; font-size: 1.25rem; }
-.ck-swal__ok, .ck-swal__no { border-radius: 13px !important; font-weight: 700 !important; }
-.swal2-container { z-index: 10100 !important; }   /* por encima del panel lateral (9650) y del modal (9700) */
 

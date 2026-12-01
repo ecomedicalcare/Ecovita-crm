@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * Pila de capas abiertas (paneles y modales), igual que crm-kit.js:
- * - Esc cierra solo la de arriba (salvo que haya un SweetAlert abierto: ese maneja su propio Esc).
+ * - Esc cierra solo la de arriba (la ventana de confirmar también es una capa).
  * - Mientras haya alguna abierta, la página no se desplaza (overflow hidden en <html>).
  * - Al cerrar, el foco vuelve a donde estaba antes de abrir.
  */
@@ -13,7 +13,6 @@ if (typeof document !== 'undefined') {
   document.addEventListener('keydown', (e) => {
     // Una pieza que ya usó el Esc (la burbuja de una gráfica) lo marca con preventDefault y no cierra el modal
     if (e.key !== 'Escape' || !pila.length || e.defaultPrevented) return;
-    if (document.querySelector('.swal2-container')) return;
     e.preventDefault();
     pila[pila.length - 1]!.cerrar();
   });

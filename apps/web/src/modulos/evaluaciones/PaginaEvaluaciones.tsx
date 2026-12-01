@@ -56,7 +56,7 @@ export default function PaginaEvaluaciones() {
     const k = (e: KeyboardEvent) => {
       const ae = document.activeElement as HTMLInputElement | null;
       const escribiendo = ae?.isContentEditable || /TEXTAREA|SELECT/.test(ae?.tagName ?? '') || (ae?.tagName === 'INPUT' && !/checkbox|radio|button|submit/.test(ae.type));
-      if (e.key === '/' && !escribiendo && !document.querySelector('.swal2-container, .ck-modal')) { e.preventDefault(); document.getElementById('emBuscar')?.focus(); }
+      if (e.key === '/' && !escribiendo && !document.querySelector('.ck-modal-ov, .ck-modal')) { e.preventDefault(); document.getElementById('emBuscar')?.focus(); }
     };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);

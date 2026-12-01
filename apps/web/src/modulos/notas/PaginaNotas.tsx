@@ -56,7 +56,7 @@ export default function PaginaNotas() {
     const k = (e: KeyboardEvent) => {
       const ae = document.activeElement as HTMLInputElement | null;
       const escribiendo = ae?.isContentEditable || /TEXTAREA|SELECT/.test(ae?.tagName ?? '') || (ae?.tagName === 'INPUT' && !/checkbox|radio|button/.test(ae.type));
-      if (e.key === '/' && !escribiendo && !document.querySelector('.swal2-container, .ck-modal-ov.is-open')) { e.preventDefault(); document.getElementById('ntBuscar')?.focus(); }
+      if (e.key === '/' && !escribiendo && !document.querySelector('.ck-modal-ov, .ck-modal-ov.is-open')) { e.preventDefault(); document.getElementById('ntBuscar')?.focus(); }
     };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);

@@ -78,7 +78,7 @@ export async function copiar(url: string) {
   try { await copiarTexto(url); toast('ok', 'Enlace de verificación copiado.'); }
   // sin permiso del portapapeles: el enlace en un aviso del kit, seleccionable (antes, window.prompt nativo)
   catch { void confirmar({ title: 'Copia el enlace de verificación', input: 'text', inputValue: url, inputAttributes: { readonly: 'true', 'aria-label': 'Enlace de verificación' },
-    showCancelButton: false, confirmButtonText: 'Listo', didOpen: () => (document.querySelector('.swal2-input') as HTMLInputElement | null)?.select() }); }
+    showCancelButton: false, confirmButtonText: 'Listo', didOpen: (v) => v.querySelector('input')?.select() }); }
 }
 
 /** Correo: el navegador arma el PDF y la API lo envía adjunto (no se manda ningún enlace). */

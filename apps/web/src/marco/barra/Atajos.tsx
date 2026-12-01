@@ -106,7 +106,7 @@ export function Atajos({ atajos }: { atajos: Atajo[] }) {
       if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
       const a = document.activeElement as HTMLElement | null;
       if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
-      if (document.querySelector('.swal2-container, dialog[open], .modal.show, .ck-modal-ov.is-open')) return;
+      if (document.querySelector('.ck-modal-ov, dialog[open], .modal.show, .ck-modal-ov.is-open')) return;
       if (e.key === '?') {
         e.preventDefault();
         if (abierto) cerrar();
