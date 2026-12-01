@@ -1,0 +1,157 @@
+/*
+ * Puente del kit, parte 2 (plan CSS propio §11, fase A3): avisos, menú contextual, Alternar y paginación, con utilidades
+ * de Tailwind sobre los tokens. Mismas reglas que la parte 1 (capa crm, después del kit; se borra en la fase C).
+ * Las animaciones que mueve JS (pila de avisos, indicador de Alternar) siguen con transform.
+ */
+
+/* ── Avisos (toast): .ck-toasts > .ck-toast.ck-toast--<tipo> ── */
+.ck-toasts {
+  @apply pointer-events-none fixed right-4 bottom-4 z-10050 block w-90 max-sm:right-3 max-sm:left-3 max-sm:w-auto;
+  max-width: calc(100vw - 2rem);
+  height: var(--ck-toasts-h, 0);
+  transition: height 0.3s var(--ck-ease);
+}
+.ck-toast {
+  --t: var(--ck-info);
+  @apply pointer-events-auto absolute right-0 bottom-0 flex w-max max-w-full min-w-0 items-center gap-2.5 rounded-xl border border-l-4 border-border border-l-(--t) bg-popover py-2.5 pr-3 pl-3.5 text-sm font-semibold text-popover-foreground opacity-0 shadow-lg max-sm:left-0 max-sm:w-auto;
+  transform: translateY(14px) scale(0.96);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.25s,
+    transform 0.3s var(--ck-ease);
+}
+.ck-toasts .ck-toast.is-in {
+  @apply opacity-100;
+  transform: translateY(var(--ty, 0)) scale(var(--ts, 1));
+  transition:
+    opacity 0.25s,
+    transform 0.35s var(--ck-ease);
+}
+.ck-toast.is-out {
+  @apply opacity-0;
+  transform: translateX(20px);
+}
+.ck-toasts .ck-toast.is-oculto {
+  @apply pointer-events-none opacity-0;
+}
+.ck-toasts:not(.is-abierto) .ck-toast.is-in:not(:last-child) .ck-toast__msg {
+  @apply opacity-55;
+}
+.ck-toast--ok {
+  --t: var(--ck-ok);
+}
+.ck-toast--error {
+  --t: var(--ck-danger);
+}
+.ck-toast--info {
+  --t: var(--ck-info);
+}
+.ck-toast--live {
+  --t: var(--ck-acc);
+}
+.ck-toast--warn {
+  --t: var(--ck-warn);
+}
+.ck-toast__ico {
+  @apply inline-grid place-items-center text-(--t);
+}
+.ck-toast__msg {
+  @apply flex-1;
+}
+/* La acción del aviso: tinte del tipo y texto de lectura (R7: el color no es texto) */
+.ck-toast__btn {
+  @apply cursor-pointer rounded-full border-0 bg-(--t)/15 px-3 py-1.5 text-xs font-extrabold text-foreground hover:bg-(--t)/25;
+}
+.ck-toast__x {
+  @apply inline-grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-muted-foreground hover:bg-muted-foreground/15;
+}
+
+/* ── Menú contextual ⋯ (.ck-menu, lo coloca kit/Menu.tsx) ── */
+.ck-menu {
+  @apply fixed z-9800 min-w-55 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg;
+  animation: ckPop 0.18s var(--ck-ease);
+}
+.ck-menu[hidden] {
+  @apply hidden;
+}
+.ck-menu button,
+.ck-menu a {
+  @apply flex w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-3 py-2.5 text-left text-sm font-semibold text-popover-foreground no-underline outline-none hover:bg-accent focus-visible:bg-accent;
+}
+.ck-menu .is-danger {
+  @apply text-destructive-texto hover:bg-destructive/10 focus-visible:bg-destructive/10;
+}
+.ck-menu hr {
+  @apply mx-1 my-1.5 border-0 border-t border-border;
+}
+
+/* ── Alternar (2 o 3 opciones con indicador deslizante). Fondo, color de borde y sombra los pone el estilo «hondo» de
+   Personalizar (kit/estilos/12-contenedores.css), igual que en la barra de páginas. ── */
+.ck-alt {
+  @apply relative isolate inline-flex max-w-full items-center gap-0.5 rounded-lg border p-0.75;
+}
+.ck-alt__ind {
+  @apply absolute inset-y-0.75 left-0 -z-1 rounded-md bg-primary bg-degradado shadow-boton;
+  transition:
+    transform 0.35s var(--ck-spring),
+    width 0.35s var(--ck-ease);
+}
+.ck-alt button {
+  @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-3 text-xs leading-none font-bold whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8;
+}
+.ck-alt button.is-active {
+  @apply text-primary-foreground hover:text-primary-foreground;
+}
+html[data-motion='off'] .ck-alt__ind {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-alt__ind {
+    transition: none;
+  }
+}
+
+/* ── Paginación (.ck-pager con .ck-pager__info, __nav de .ck-pg y __jump) ── */
+.ck-pager {
+  @apply grid items-center gap-3 border-t border-border bg-linear-to-t from-muted to-transparent px-4.5 py-3.5 max-md:justify-items-center max-md:text-center;
+  grid-template-columns: 1fr auto 1fr;
+}
+@media (width < 48rem) {
+  .ck-pager {
+    grid-template-columns: 1fr;
+  }
+}
+.ck-pager__info {
+  @apply text-xs text-muted-foreground;
+}
+.ck-pager__info b {
+  @apply text-foreground tabular-nums;
+}
+.ck-pager__nav {
+  @apply m-0 inline-flex items-center justify-center gap-1 rounded-xl border p-1;
+}
+.ck-pager__nav:empty {
+  @apply hidden;
+}
+.ck-pager__jump {
+  @apply inline-flex items-center gap-1.5 justify-self-end text-xs font-bold text-muted-foreground max-md:justify-self-center;
+}
+.ck-pager__jump .ck-input {
+  @apply h-8.5 w-19 rounded-md px-2 text-center text-xs;
+}
+.ck-pg {
+  @apply inline-grid h-9 min-w-9 cursor-pointer place-items-center rounded-md border-0 bg-transparent px-2 text-xs leading-none font-bold text-foreground tabular-nums transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-35;
+}
+.ck-pg:not(:disabled, .is-active, .ck-pg--gap) {
+  @apply hover:bg-card hover:shadow-sm;
+}
+.ck-pg.is-active {
+  @apply bg-primary bg-degradado text-primary-foreground shadow-boton;
+  animation: ckPop 0.3s var(--ck-ease);
+}
+.ck-pg--gap {
+  @apply min-w-5.5 cursor-default text-muted-foreground;
+}
+.ck-pg--nav {
+  @apply text-muted-foreground;
+}

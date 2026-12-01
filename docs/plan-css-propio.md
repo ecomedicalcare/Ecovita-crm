@@ -326,3 +326,21 @@ En cada PR:
 - Peso: CSS inicial 86 KB gzip (tope 90). El puente suma mientras las hojas de los módulos siguen; baja en la fase C.
 - **Sigue A3:** avisos (`toast`, `confirmar`), menú (`abrirMenu`), `Alternar`, `PestanasGoo` y paginación, y el arreglo
   del foco al cerrar.
+
+### A3 hecho (1-dic): avisos, menú, `Alternar`, paginación y foco al cerrar
+- `components/ecognia/puente-kit-2.css`:
+  - `.ck-toast*` (pila de avisos), `.ck-menu`, `.ck-alt` y `.ck-pager`/`.ck-pg`, con utilidades sobre los tokens;
+  - se borraron sus reglas de `05`, `06`, `08` y `12`;
+  - la pila de avisos y el indicador de `Alternar` siguen con `transform`, que mueve JS;
+  - el fondo y el borde de `Alternar` y de la barra de páginas los sigue dando el estilo «hondo» de Personalizar.
+- Cambios visibles:
+  - el botón de acción del aviso («Ver») tiene texto de lectura sobre el tinte del tipo (antes, azul sobre azul claro);
+  - la página activa y la opción elegida de `Alternar` usan el degradado del botón principal;
+  - el aviso «en vivo» usa el acento.
+- **Arreglado:** `Modal` y `Panel` devuelven el foco al botón que los abrió (WCAG 2.4.3). En `Modal`, el foco vuelve
+  después de quitar el `inert` de la página; si hay una ventana encima de otra, vuelve a la de abajo. Probado con
+  Playwright en claro, oscuro y celular.
+- **Pendiente:**
+  - **A4** `PestanasGoo` (efecto liquid con filtro SVG, 68 reglas).
+  - **A5** `confirmar` sin SweetAlert. Sus 190 llamadas usan títulos, HTML, campos con validación y botón de rechazo. El
+    CSS de SweetAlert se carga sin capa y por eso le gana a todo. Se rehace con Dialog de Radix y la misma firma.

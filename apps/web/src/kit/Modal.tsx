@@ -34,6 +34,11 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
   const fuera = useRef(false);
   const hoja = useRef<HTMLDivElement>(null), arrastre = useRef<{ y: number; dy: number } | null>(null);
   const idTitulo = useId();
+  // WCAG 2.4.3: al cerrar, el foco vuelve a lo que lo tenía al abrir (el botón que abrió la ventana)
+  const previo = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (abierto) previo.current = document.activeElement as HTMLElement | null;
+  }, [abierto]);
   // Accesibilidad (WCAG 2.4.3 · 2.1.2): al abrir, el foco entra al diálogo (sin abrir el teclado del celular en un campo;
   // si una pieza ya puso el foco adentro con autoFocus, se respeta) y la página de atrás queda inerte.
   useEffect(() => {
@@ -42,7 +47,13 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
     if (!h.contains(document.activeElement)) h.focus({ preventScroll: true });
     const raiz = document.getElementById('root');
     abiertos++; raiz?.setAttribute('inert', '');
-    return () => { if (--abiertos <= 0) { abiertos = 0; raiz?.removeAttribute('inert'); } };
+    return () => {
+      if (--abiertos <= 0) { abiertos = 0; raiz?.removeAttribute('inert'); }
+      // Ya sin inert, el foco puede volver al botón que abrió la ventana
+      const p = previo.current;
+      previo.current = null;
+      if (p?.isConnected) p.focus({ preventScroll: true });
+    };
   }, [visible]);
   // Tab y Shift+Tab dan la vuelta dentro del modal (no se escapan a la página de atrás)
   const atrapar = (e: KeyboardEvent<HTMLDivElement>) => {
