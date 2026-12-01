@@ -16,6 +16,21 @@ import { TooltipMenu } from './Tooltip';
  * IDs que el CRM (ganchos de JS y de Personalizar); estilos con Tailwind (plan CSS propio, fase B3). `crm-sidebar-wrapper`
  * queda como gancho del vidrio (fondo, borde, sombra y radio) hasta la fase B4. Celular: panel encima con capa oscura; se cierra con la capa, con Esc o deslizando a la izquierda.
  */
+/**
+ * La isla de vidrio del menú (fase B4): degradado de las variables del vidrio, desenfoque, borde, brillo y sombra.
+ * Personalizar: «vidrio fuerte» (88 %), «sin vidrio» (fondo sólido; el marino conserva su azul), más contraste y menos
+ * transparencia del sistema. Su color propio de Personalizar (estilos.ts) sigue ganando con !important.
+ */
+const ISLA = cn(
+  'crm-sidebar-wrapper relative z-1 isolate my-3 mr-1.5 ml-3 flex min-h-0 flex-1 flex-col overflow-hidden',
+  'rounded-isla border border-barra-vidrio-borde bg-linear-to-b from-vidrio-1 to-vidrio-2 shadow-vidrio backdrop-blur-xl backdrop-saturate-160 transition-[border-radius,background-color,border-color] duration-400 ease-suave',
+  'md:in-[.collapsed]:rounded-isla-colapsada max-md:m-2 max-md:rounded-3xl',
+  'in-data-[glass=on]:from-vidrio-1/88 in-data-[glass=on]:to-vidrio-2/88',
+  'in-data-[side=marino]:from-marino-1 in-data-[side=marino]:to-marino-2',
+  'in-[[data-glass=off]:not([data-side=marino])]:bg-white in-[[data-glass=off]:not([data-side=marino])]:bg-none dark:in-[[data-glass=off]:not([data-side=marino])]:bg-card in-data-[glass=off]:backdrop-blur-none',
+  'contrast-more:border-2 contrast-more:border-current [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:bg-none [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none',
+);
+
 export function BarraLateral() {
   const { usuario } = useAuth();
   const barra = useBarra();
@@ -84,7 +99,7 @@ export function BarraLateral() {
         aria-label="Menú principal"
         data-tour="menu"
       >
-        <div className="crm-sidebar-wrapper relative z-1 isolate my-3 mr-1.5 ml-3 flex min-h-0 flex-1 flex-col overflow-hidden max-md:m-2">
+        <div className={ISLA}>
           <Marca clinica={datos?.clinica ?? null} abierto={!collapsed} />
           <Navegacion acceso={acceso} contadores={datos?.contadores ?? null} />
           <Atajos atajos={atajos} />

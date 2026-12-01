@@ -23,8 +23,8 @@ import { InterruptorTema } from './InterruptorTema';
  * paleta de comandos; clima y reloj; lupa (celular); notificaciones; Personalizar; interruptor de tema; menú de usuario.
  * Arriba del todo va integrado; al bajar toma vidrio esmerilado (html.crm-hdr-stuck, Ronda 61b).
  * Estilos con Tailwind (plan CSS propio, fase B2). Se adapta a su propio ancho (@container): con el menú fijado el
- * contenido es más angosto que la ventana. `crm-content-header` queda solo como gancho del vidrio, las paletas y la
- * densidad de Personalizar (fondo, borde, sombra y el vidrio al bajar) hasta la fase B4.
+ * contenido es más angosto que la ventana. Va integrada (solo una línea abajo) y al bajar toma vidrio esmerilado
+ * del color del fondo (fase B4). `crm-content-header` queda como gancho de las variables y de Personalizar.
  */
 export function Encabezado() {
   const { usuario, puede, salir } = useAuth();
@@ -116,10 +116,9 @@ export function Encabezado() {
 
   return (
     <header
-      className="crm-content-header @container sticky top-0 z-100 mb-6 flex flex-nowrap items-center justify-between gap-4 px-1 py-4 max-md:py-3 max-sm:py-2.5 in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 print:mb-4"
+      className="crm-content-header @container sticky top-0 z-100 mb-6 flex border-b border-border/80 transition-[background-color,box-shadow,border-radius,border-color] duration-300 in-[.crm-hdr-stuck]:rounded-b-2xl in-[.crm-hdr-stuck]:border-transparent in-[.crm-hdr-stuck]:bg-fondo-pagina/80 in-[.crm-hdr-stuck]:shadow-cabecera in-[.crm-hdr-stuck]:backdrop-blur-lg in-[.crm-hdr-stuck]:backdrop-saturate-150 dark:in-[.crm-hdr-stuck]:shadow-cabecera-oscuro in-[[data-glass=off].crm-hdr-stuck]:bg-fondo-pagina in-[[data-glass=off].crm-hdr-stuck]:backdrop-blur-none print:shadow-none flex-nowrap items-center justify-between gap-4 px-1 py-4 max-md:py-3 max-sm:py-2.5 in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 print:mb-4"
       id="crmHeader"
     >
-      <span className="crm-flow" aria-hidden="true" />
       <div className="header-title-section flex min-w-0 shrink items-center gap-4 @max-lg:grow @max-lg:gap-3">
         <div className="header-page-id flex min-w-0 items-center gap-2.5 xxs:gap-1">
           <button

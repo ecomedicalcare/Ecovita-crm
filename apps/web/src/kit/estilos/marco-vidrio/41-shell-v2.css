@@ -57,19 +57,6 @@ html[data-shell="v2"][data-theme="dark"] :is(.crm-sidebar, .crm-content-header, 
     --sg-act-tx: #ffffff;
 }
 
-/* Botón dominante: «Nueva cita» del menú y el del dashboard — degradado que se aclara al pasar el mouse */
-html[data-shell="v2"] .crm-sidebar .crm-btn-create,
-html[data-shell="v2"] .dash-btn--cta {
-    background: linear-gradient(135deg, var(--eco-g1), var(--eco-g2));
-    border-color: rgba(255, 255, 255, .3);
-    box-shadow: 0 10px 22px -10px var(--eco-glow), inset 0 1px 0 rgba(255, 255, 255, .3);
-}
-html[data-shell="v2"] .crm-sidebar .crm-btn-create:hover,
-html[data-shell="v2"] .dash-btn--cta:hover {
-    background: linear-gradient(135deg, var(--eco-g1h), var(--eco-g2h));
-    box-shadow: 0 14px 26px -10px var(--eco-glow), 0 0 0 4px var(--eco-tint), inset 0 1px 0 rgba(255, 255, 255, .3);
-}
-html[data-shell="v2"] .dash-btn--cta { color: #fff; }
 
 /* ── 2 · Corriente de fondo (detrás de todo, en bucle continuo) ───────────── */
 /* El fondo pasa de .crm-layout (opaco, tapaba cualquier efecto) al <body>; la corriente queda entre los dos. */
@@ -86,57 +73,17 @@ html[data-shell="v2"] .crm-bg-flow b { position: absolute; inset: -60%; will-cha
 html[data-shell="v2"] .crm-bg-flow b + b { animation-duration: 38s; animation-delay: -15s; opacity: .7; }
 @keyframes ecoLoop { 0% { transform: rotate(0deg) translateX(7%) rotate(0deg) scale(1); } 50% { transform: rotate(180deg) translateX(7%) rotate(-180deg) scale(1.1); } 100% { transform: rotate(360deg) translateX(7%) rotate(-360deg) scale(1); } }
 @keyframes ecoStream { from { transform: translate(-30%, -20%); } to { transform: translate(30%, 20%); } }
-/* la corriente vieja (dentro del vidrio del marco) se apaga: ahora fluye en el fondo */
-html[data-shell="v2"] .crm-sidebar-wrapper::before,
-html[data-shell="v2"] .crm-sidebar-wrapper::after,
-html[data-shell="v2"] .crm-flow { display: none; }
 
-/* ── 3 · Header y footer integrados (sin caja) ────────────────────────────── */
-html[data-shell="v2"] .crm-content-header,
-html[data-shell="v2"][data-theme="dark"] .crm-content-header {
-    background: transparent;
-    border: 0; border-radius: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--border-color, #e5e7eb) 80%, transparent);
-    box-shadow: none;
-    -webkit-backdrop-filter: none; backdrop-filter: none;
-    padding-left: 4px; padding-right: 4px;
-}
-html[data-shell="v2"] .crm-content-header::before { display: none; }
-/* Sigue fijo (sticky de responsive-fixes.css). Al bajar (crm-prefs.js pone html.crm-hdr-stuck) toma vidrio
-   esmerilado del color del fondo, para que el contenido que pasa por detrás no se lea a través. */
-html[data-shell="v2"] .crm-content-header { transition: background .25s ease, box-shadow .25s ease, border-radius .25s ease, border-color .25s ease; }
-html[data-shell="v2"].crm-hdr-stuck .crm-content-header {
-    background: color-mix(in srgb, var(--body-bg, #f5f7fa) 80%, transparent);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    backdrop-filter: blur(16px) saturate(150%);
-    border-bottom-color: transparent;
-    border-radius: 0 0 18px 18px;
-    box-shadow: 0 14px 28px -22px rgba(15, 23, 42, .45), inset 0 -1px 0 color-mix(in srgb, var(--border-color, #e5e7eb) 70%, transparent);
-}
-html[data-shell="v2"][data-theme="dark"].crm-hdr-stuck .crm-content-header { box-shadow: 0 14px 28px -20px rgba(0, 0, 0, .7), inset 0 -1px 0 rgba(255, 255, 255, .06); }
-html[data-shell="v2"][data-glass="off"].crm-hdr-stuck .crm-content-header { background: var(--body-bg, #f5f7fa); -webkit-backdrop-filter: none; backdrop-filter: none; }
-html[data-shell="v2"] .crm-navbar { left: 0; right: 0; }
-html[data-shell="v2"] .eco-footer,
-html[data-shell="v2"][data-theme="dark"] .eco-footer {
-    background: transparent;
-    border: 0; border-radius: 0;
-    border-top: 1px solid color-mix(in srgb, var(--border-color, #e5e7eb) 80%, transparent);
-    box-shadow: none;
-    -webkit-backdrop-filter: none; backdrop-filter: none;
-}
-html[data-shell="v2"] .eco-footer::before { display: none; }
 
 /* ── 4 · Vidrio esmerilado ligero en los contenedores ─────────────────────── */
 html[data-shell="v2"][data-glass="on"] { --glass-bg-strong: rgba(255, 255, 255, .78); }
 html[data-shell="v2"][data-glass="on"][data-theme="dark"] { --glass-bg-strong: rgba(30, 41, 59, .78); }
-html[data-shell="v2"][data-glass="on"] :is(.ck-card, .ck-tabs, .ck-goo, .dash-card, .dash-pulse, .dash-goo) {
+html[data-shell="v2"][data-glass="on"] :is(.ck-card, .ck-tabs, .ck-goo) {
     background: color-mix(in srgb, var(--ck-card, #ffffff) 80%, transparent);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
     backdrop-filter: blur(12px) saturate(140%);
 }
-html[data-shell="v2"][data-glass="on"] :is(.dash-card, .dash-pulse) { background: var(--glass-bg-strong); }
 /* la tarjeta de color del kit y las de número no se tocan: su degradado ya es opaco */
-html[data-shell="v2"][data-glass="on"] .crm-sidebar-wrapper { background: linear-gradient(180deg, color-mix(in srgb, var(--sg-glass) 88%, transparent), color-mix(in srgb, var(--sg-glass-2) 88%, transparent)); }
 
 /* ── 5 · Sidebar «Azul marino» (el del CRM en oscuro) y oscuro marino ─────── */
 html[data-shell="v2"][data-side="marino"] .crm-sidebar {
@@ -159,11 +106,6 @@ html[data-shell="v2"][data-side="marino"] .crm-sidebar {
     --sg-sep: rgba(255, 255, 255, .1);
     --progress-bg: rgba(255, 255, 255, .08);
 }
-html[data-shell="v2"][data-side="marino"] .crm-sidebar .crm-sidebar-wrapper { background: linear-gradient(180deg, #1a2f4d, #0f1f33); }
-html[data-shell="v2"][data-side="marino"] .crm-sidebar .crm-submenu-item.active { color: #93c5fd; background: rgba(96, 165, 250, .14); }
-html[data-shell="v2"][data-side="marino"] .crm-sidebar .crm-sidebar-empresa-rnc { color: #93c5fd; }
-html[data-shell="v2"][data-side="marino"] .crm-sidebar .badge-count--warn { background: rgba(245, 158, 11, .18); color: #fbbf24; }
-html[data-shell="v2"][data-side="marino"] .crm-sidebar .badge-count--info { background: rgba(96, 165, 250, .16); color: #93c5fd; }
 
 /* «Clásico marino» en oscuro: todo en la familia marina del CRM */
 html[data-shell="v2"][data-pal="marino"][data-theme="dark"] {
@@ -177,9 +119,7 @@ html[data-shell="v2"][data-pal="marino"][data-theme="dark"] {
 }
 
 /* ── 6 · Densidad, contenedor y efectos ───────────────────────────────────── */
-html[data-shell="v2"][data-density="compacta"] .crm-sidebar .crm-nav-item { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
 html[data-shell="v2"][data-density="compacta"] .ck-page { padding: 1.1rem 1.25rem 1.5rem; }
-html[data-shell="v2"][data-density="amplia"] .crm-sidebar .crm-nav-item { min-height: 46px; }
 html[data-shell="v2"][data-density="amplia"] .ck-page { padding: 2.25rem 2.75rem 2.75rem; }
 
 /* Lo fijo en pantalla (volver arriba, barras de guardar) no se encaja: con width 100% se estiraba a lo ancho */
@@ -191,78 +131,21 @@ html[data-shell="v2"][data-motion="off"] *,
 html[data-shell="v2"][data-motion="off"] *::before,
 html[data-shell="v2"][data-motion="off"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 
-html[data-shell="v2"][data-glass="off"] :is(.ck-card, .ck-tabs, .ck-goo, .dash-card, .dash-pulse, .dash-goo, .crm-sidebar-wrapper) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-shell="v2"][data-glass="off"] :is(.ck-card, .ck-tabs, .ck-goo) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-shell="v2"][data-glass="off"] :is(.ck-card, .ck-tabs, .ck-goo) { background: var(--ck-card, #fff); }
-html[data-shell="v2"][data-glass="off"] :is(.dash-card, .dash-pulse) { background: var(--white, #fff); }
-html[data-shell="v2"][data-glass="off"][data-theme="dark"] :is(.dash-card, .dash-pulse) { background: var(--dark-card, #1e293b); }
-html[data-shell="v2"][data-glass="off"] .crm-sidebar-wrapper { background: var(--white, #fff); }
-html[data-shell="v2"][data-glass="off"][data-theme="dark"] .crm-sidebar-wrapper { background: var(--dark-card, #1e293b); }
-html[data-shell="v2"][data-glass="off"][data-side="marino"] .crm-sidebar .crm-sidebar-wrapper { background: linear-gradient(180deg, #1a2f4d, #0f1f33); }
 
-/* ── 7 · Panel «Personalizar» (assets/js/crm-prefs.js) ────────────────────── */
-
-.crm-prefs-scrim { position: fixed; inset: 0; z-index: 10040; background: rgba(9, 20, 40, .22); opacity: 0; pointer-events: none; transition: opacity .3s; }
-.crm-prefs-open .crm-prefs-scrim { opacity: 1; pointer-events: auto; }
-.crm-prefs {
-    --pr-card: var(--white, #ffffff); --pr-tx: var(--text-primary, #0f1c2e); --pr-mu: var(--text-secondary, #56657a); --pr-line: var(--border-color, #e3eaf3);
-    position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 10045; width: min(370px, calc(100vw - 24px));
-    display: flex; flex-direction: column; border-radius: 24px; overflow: hidden;
-    background: var(--pr-card); color: var(--pr-tx); border: 1px solid var(--pr-line);
-    box-shadow: 0 30px 80px -20px rgba(9, 20, 40, .5);
-    transform: translateX(110%); visibility: hidden; transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s .45s;
-    font-family: inherit;
-}
-[data-theme="dark"] .crm-prefs { --pr-card: var(--dark-card, #1e293b); --pr-tx: var(--dark-text, #f1f5f9); --pr-mu: var(--dark-text-secondary, #94a3b8); --pr-line: var(--dark-border, rgba(255, 255, 255, .1)); }
-.crm-prefs-open .crm-prefs { transform: none; visibility: visible; transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
-.crm-prefs svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.crm-prefs__h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 18px 18px 12px; border-bottom: 1px solid var(--pr-line); }
-.crm-prefs__h b { display: block; font-size: 1.05rem; } .crm-prefs__h small { font-size: .78rem; color: var(--pr-mu); }
-.crm-prefs__x { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--pr-line); background: transparent; color: var(--pr-tx); cursor: pointer; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
-.crm-prefs__x:hover { transform: rotate(90deg) scale(1.05); }
-.crm-prefs__b { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 4px 18px 18px; overscroll-behavior: contain; }
-.crm-prefs__b::-webkit-scrollbar { display: none; }
-.crm-prefs h6 { margin: 16px 0 8px; font-size: .78rem; font-weight: 800; letter-spacing: .02em; color: var(--pr-tx); }
-.crm-prefs__g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.crm-prefs__g.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.crm-prefs__opt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 10px 6px; border-radius: 14px; border: 1px solid var(--pr-line); background: transparent; color: var(--pr-mu); font: inherit; font-size: .76rem; font-weight: 700; text-align: center; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
-.crm-prefs__opt:hover { color: var(--pr-tx); border-color: color-mix(in srgb, var(--eco-acc, #1a66d6) 45%, var(--pr-line)); }
-.crm-prefs__opt.is-on { color: var(--pr-tx); border: 2px solid var(--eco-acc, #1a66d6); padding: 9px 5px; background: var(--eco-tint, rgba(26, 102, 214, .12)); }
-.crm-prefs__opt:focus-visible, .crm-prefs__especial:focus-visible, .crm-prefs__x:focus-visible, .crm-prefs__f button:focus-visible { outline: 2px solid var(--eco-acc, #1a66d6); outline-offset: 2px; }
-.crm-prefs__opt .sw { display: flex; } .crm-prefs__opt .sw i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--pr-card); margin-left: -5px; } .crm-prefs__opt .sw i:first-child { margin-left: 0; }
-/* RONDA 62 · CORREGIDO — en oscuro los puntitos de «Azul marino» se perdían en el fondo: anillo claro */
-[data-theme="dark"] .crm-prefs__opt .sw i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .45); }
-.crm-prefs__opt em { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 1px 7px; border-radius: 99px; font-style: normal; font-size: .6rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: #fff; background: linear-gradient(135deg, #1a66d6, #0a7f89); }
-.crm-prefs__especial { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: 16px; text-align: left; border: 1px solid var(--pr-line); background: linear-gradient(120deg, #1a2f4d, #0f1f33); color: #fff; font: inherit; cursor: pointer; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s; }
-.crm-prefs__especial:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -14px #0f1f33; }
-.crm-prefs__especial.is-on { box-shadow: 0 0 0 2px #7fb4ff, 0 14px 26px -14px #0f1f33; }
-.crm-prefs__especial .mk { position: relative; flex: 0 0 auto; width: 40px; height: 52px; overflow: hidden; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: linear-gradient(180deg, #1a2f4d, #0f1f33); }
-.crm-prefs__especial .mk::after { content: ''; position: absolute; left: 6px; right: 6px; top: 8px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #7fb4ff, #5fd3d9); box-shadow: 0 10px 0 rgba(255, 255, 255, .25), 0 20px 0 rgba(255, 255, 255, .18), 0 30px 0 rgba(255, 255, 255, .12); }
-.crm-prefs__especial b { display: block; font-size: .82rem; } .crm-prefs__especial small { display: block; font-size: .72rem; color: rgba(255, 255, 255, .78); }
-.crm-prefs__sw { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--pr-line); font-size: .82rem; cursor: pointer; }
-.crm-prefs__sw small { display: block; font-size: .72rem; color: var(--pr-mu); }
-.crm-prefs__sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.crm-prefs__sw .t { position: relative; flex: 0 0 auto; width: 40px; height: 23px; border-radius: 99px; background: color-mix(in srgb, var(--pr-mu) 35%, transparent); transition: background .2s; }
-.crm-prefs__sw .t::after { content: ''; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .25); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
-.crm-prefs__sw input:checked + .t { background: linear-gradient(135deg, var(--eco-g1, #1a66d6), var(--eco-g2, #0a7f89)); }
-.crm-prefs__sw input:checked + .t::after { transform: translateX(17px); }
-.crm-prefs__sw input:focus-visible + .t { outline: 2px solid var(--eco-acc, #1a66d6); outline-offset: 2px; }
-.crm-prefs__f { padding: 12px 18px 16px; border-top: 1px solid var(--pr-line); }
-.crm-prefs__f button { width: 100%; height: 42px; border-radius: 12px; border: 1px solid var(--pr-line); background: transparent; color: var(--pr-tx); font: inherit; font-weight: 700; cursor: pointer; }
-.crm-prefs__f button:hover { border-color: var(--eco-acc, #1a66d6); color: var(--eco-acc, #1a66d6); }
 
 /* ── Accesibilidad y respaldos ─────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
     html[data-shell="v2"] .crm-bg-flow i, html[data-shell="v2"] .crm-bg-flow b { animation: none; }
-    .crm-prefs, .crm-prefs-scrim { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-    html[data-shell="v2"].crm-hdr-stuck .crm-content-header { background: var(--body-bg, #f5f7fa); -webkit-backdrop-filter: none; backdrop-filter: none; }
-    html[data-shell="v2"] :is(.ck-card, .ck-tabs, .ck-goo, .dash-card, .dash-pulse, .dash-goo) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--ck-card, #fff); }
+    html[data-shell="v2"] :is(.ck-card, .ck-tabs, .ck-goo) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--ck-card, #fff); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     html[data-shell="v2"] :is(.ck-card, .ck-tabs, .ck-goo) { background: var(--ck-card, #fff); }
 }
 @media print {
-    .crm-bg-flow, .crm-prefs, .crm-prefs-scrim { display: none !important; }
-    html[data-shell="v2"] :is(.ck-card, .ck-tabs, .ck-goo, .dash-card, .dash-pulse, .dash-goo) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .crm-bg-flow { display: none !important; }
+    html[data-shell="v2"] :is(.ck-card, .ck-tabs, .ck-goo) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

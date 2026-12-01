@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -28,21 +29,44 @@ function Panel({ atajos, abierto, cerrar }: { atajos: Atajo[]; abierto: boolean;
   const ctrl = esMac ? '⌘' : 'Ctrl';
   const fila = (teclas: string[], texto: string) => (
     <>
-      <dt>{teclas.map((t) => <kbd key={t}>{t}</kbd>)}</dt>
-      <dd>{texto}</dd>
+      <dt className="flex gap-0.75">
+        {teclas.map((t) => (
+          <kbd key={t} className={TECLA}>
+            {t}
+          </kbd>
+        ))}
+      </dt>
+      <dd className="m-0">{texto}</dd>
     </>
   );
   return createPortal(
-    <div className={`crm-atajos-ov${on ? ' is-on' : ''}`} onClick={(e) => e.target === e.currentTarget && cerrar()}>
-      <div className="crm-atajos" role="dialog" aria-modal="true" aria-labelledby="crmAtajosT" ref={caja}>
-        <button type="button" className="crm-atajos__x" aria-label="Cerrar" ref={x} onClick={cerrar}>
+    <div
+      className={cn(
+        'crm-atajos-ov fixed inset-0 z-4000 flex items-start justify-center px-4 pt-[12vh] pb-4 bg-black/30 transition-opacity duration-200 motion-reduce:transition-none print:hidden',
+        on ? 'is-on opacity-100' : 'opacity-0',
+      )}
+      onClick={(e) => e.target === e.currentTarget && cerrar()}>
+      <div
+        className={cn(
+          'crm-atajos relative flex max-h-[76vh] w-130 max-w-full flex-col overflow-hidden rounded-3xl border border-barra-vidrio-borde bg-linear-to-b from-vidrio-1 to-vidrio-2 p-0 text-foreground shadow-vidrio backdrop-blur-xl backdrop-saturate-170 transition-transform duration-200 ease-suave motion-reduce:transition-none in-data-[glass=off]:bg-card in-data-[glass=off]:bg-none in-data-[glass=off]:backdrop-blur-none [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:bg-none [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none',
+          on ? 'translate-y-0 scale-100' : '-translate-y-2.5 scale-97',
+        )}
+        role="dialog" aria-modal="true" aria-labelledby="crmAtajosT" ref={caja}>
+        <button
+          type="button"
+          className="crm-atajos__x absolute top-3 right-3 z-6 grid size-8 cursor-pointer place-items-center rounded-full border border-barra-vidrio-borde bg-barra-campo p-0 text-inherit animable:transition-transform animable:duration-300 animable:ease-rebote animable:hover:scale-110 [&_svg]:size-3.75" aria-label="Cerrar" ref={x} onClick={cerrar}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
-        <div className="crm-atajos__cuerpo" ref={cuerpo}>
-          <h2 id="crmAtajosT">Atajos de teclado</h2>
-          <p>Funcionan en cualquier módulo, menos cuando estás escribiendo en un campo.</p>
+        <div
+          className="crm-atajos__cuerpo relative overflow-y-auto overscroll-contain px-5 pt-4.5 pb-5 [&_dl]:m-0 [&_dl]:grid [&_dl]:grid-cols-tecla-texto [&_dl]:items-center [&_dl]:gap-x-3.5 [&_dl]:gap-y-1.75 [&_dl]:text-sm [&_h3]:mt-3.5 [&_h3]:mb-1.5 [&_h3]:text-2xs [&_h3]:font-bold [&_h3]:tracking-widest [&_h3]:uppercase [&_h3]:opacity-60"
+          ref={cuerpo}
+        >
+          <h2 id="crmAtajosT" className="m-0 mb-0.5 text-base font-bold">
+            Atajos de teclado
+          </h2>
+          <p className="m-0 mb-3 text-sm opacity-72">Funcionan en cualquier módulo, menos cuando estás escribiendo en un campo.</p>
           <h3>Generales</h3>
           <dl>
             {fila([ctrl, 'K'], 'Buscar un módulo o una acción')}
@@ -69,6 +93,9 @@ function Panel({ atajos, abierto, cerrar }: { atajos: Atajo[]; abierto: boolean;
 }
 
 /** Abre la lista de atajos desde cualquier parte (menú de la cuenta, buscador). */
+/** Tecla dibujada del panel de atajos (fase B4): borde del vidrio, más grueso abajo. */
+const TECLA = 'rounded-md border border-b-2 border-barra-vidrio-borde bg-barra-campo px-1.5 py-px font-mono text-2xs font-semibold whitespace-nowrap';
+
 export const abrirAtajos = () => window.dispatchEvent(new Event('eco:atajos'));
 
 /** Panel + teclas globales (el botón salió del menú lateral: ahora se abre desde el menú de la cuenta, el buscador o «?»). */
