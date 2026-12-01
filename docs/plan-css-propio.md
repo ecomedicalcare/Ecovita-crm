@@ -135,17 +135,73 @@ con datos de ejemplo en inglés y su propio CSS en un `<style>`.
   - el archivo de 1 700 líneas, que se parte en componentes de 300 líneas o menos;
   - el «Magnetic» que sigue al puntero (solo con mouse; en táctil no se nota y no debe depender de él).
 
-## 6. Arranque en el chat nuevo (tw-0)
-1. Mensaje de §4.1 del traspaso, con la tarea «tw-0 del plan CSS propio».
-2. Instalar **Graphify** en la sesión, **no en el repo** (traspaso §7): manda documentos a la API, así que nunca se apunta a
-   carpetas con datos de pacientes.
-3. Con el grafo:
-   - qué componentes y hojas usa cada módulo;
-   - qué selectores del PHP siguen vivos;
-   - el orden de migración por dependencias.
-4. Entregar `docs/auditoria/css-base.md` y las decisiones de §7 en un solo mensaje a Carlos.
+## 6. Reglas de mantenibilidad (Carlos, 1-dic-2026): **obligatorias desde tw-1**
+Así se evita volver a las 24 000 líneas sueltas. Cada regla tiene su candado automático: si un PR la rompe, queda en rojo.
 
-## 7. Decisiones para Carlos
+| # | Regla | Candado |
+|---|---|---|
+| R1 | **Un solo origen de valores.** Colores, espacios, radios, sombras, tamaños de letra, duraciones y cortes se declaran una sola vez en el bloque `@theme` (tokens). Modo oscuro y Personalizar solo cambian esos valores. Los juegos viejos (las variables del PHP, `--eco-*` y `--ck-*`) se fusionan en uno y se borran | `css-inventario` cuenta las variables fuera de `@theme`: solo puede bajar |
+| R2 | **Tailwind recortado.** Se quitan su paleta y escalas por defecto: solo existen nuestros tokens. `text-blue-500` no compila | Configuración de `@theme` con `--color-*: initial` y las demás escalas reiniciadas |
+| R3 | **Sin valores inventados.** Prohibido `bg-[#…]`, `p-[13px]` y `style={{ color… }}` en `modulos/`. Si falta un valor, se agrega a los tokens con una razón | ESLint con `eslint-plugin-better-tailwindcss` (clases desconocidas y clases restringidas con patrón `\[.*\]`; el nombre exacto de cada regla se confirma en su README en tw-1) en el check «revisar» |
+| R4 | **Las pantallas no dan estilo: usan piezas.** Botón, Tarjeta, Pestañas, Tabla, Ventana… viven en `components/ui` y `components/ecognia`, con sus variantes en un solo archivo (CVA: `variante`, `tamano`). Un módulo solo decide el acomodo (grid, orden y espacios de la escala) | Revisión de código y `auditor-componentes`; un `<button className=…>` suelto en `modulos/` es hallazgo |
+| R5 | **Cero CSS nuevo en módulos** y cero `!important`. Solo hay CSS en tokens, base, `@keyframes` y lo que Tailwind no expresa (el goo SVG), dentro de `components/` | `css-inventario --tope`: sin `.css` nuevos en `modulos/`, y el número de `!important` solo baja |
+| R6 | **El contador solo baja (ratchet).** `docs/auditoria/css-base.json` guarda líneas de CSS viejo, colores fijos, `!important` y hojas por módulo. Ningún PR puede subirlos; cada módulo migrado borra sus hojas en el mismo PR | Paso del CI que compara con la línea base |
+| R7 | **El acento no es texto.** Va solo en acciones e indicadores. El texto sobre el acento usa `--primary-foreground`, calculado para que se lea siempre. El texto de lectura es `foreground` o `muted-foreground` | `auditor-tokens-paleta` (contraste ≥ 4.5:1 en claro y oscuro con todas las paletas) en `/auditar` |
+| R8 | **Clases en un mismo orden** y `cn()` (`clsx` + `tailwind-merge`) para combinarlas | `prettier-plugin-tailwindcss` |
+| R9 | **Nada visual cambia sin capturas.** Cada PR de tw-N compara capturas antes y después (360–1920 px, claro y oscuro) y se muestra a Carlos | `tools/auditoria/capturas.cjs` y pruebas visuales de Playwright (`toHaveScreenshot`) de `/kit` |
+| R10 | **`/kit` es el catálogo vivo:** cada pieza con todas sus variantes y estados. Una pieza que no está en `/kit` no se usa | `auditar-kit` en modo estricto |
+
+Estas reglas reemplazan, al cerrar tw-fin, las de «Diseño unificado» de `CLAUDE.md`. Mientras tanto conviven: lo nuevo
+cumple estas, lo viejo sigue las de antes hasta migrarse.
+
+## 7. Cómo empezar el chat nuevo (solo para esta migración)
+### 7.1 Mensaje para pegar
+> Lee `docs/traspaso.md` (§4.2 y §4.3) y `docs/plan-css-propio.md` completo de `ecomedicalcare/Ecovita-crm` (rama
+> `main`). Este chat es **solo** para la migración del CSS a Tailwind + shadcn. Haz el arranque de §7 del plan: conecta
+> los 3 repos, carga las skills y agentes, instala las herramientas de §7.3 y empieza **tw-0**. No toques otros módulos.
+
+### 7.2 Lo que ya viene con el repo (no se instala)
+- **Agentes** (`.claude/agents/`): `auditor-tokens-paleta`, `auditor-componentes`, `auditor-layout-espaciado`,
+  `auditor-modo-oscuro`, `auditor-tipografia-jerarquia`, `auditor-responsive`, `auditor-accesibilidad`,
+  `auditor-microinteracciones-motion`, `auditor-ui`, `auditor-estados`, `auditor-rendimiento` y `auditor-orquestador`.
+- **Comandos:** `/auditar`, `/auditar-area` y `/corregir`.
+- **Entorno:** `npm run auditoria:levantar` y `npm run auditoria:capturas` (`docs/auditoria/README.md`).
+- **Skills del proyecto** (repo `ecomedicalcare/ecovita-skills`, se enlazan como dice el traspaso §4.2): `ecovita-diseno`
+  (Impecable: `critique`, `audit`, `polish`), `ecovita-frontend` y `ecovita-uiux`.
+
+### 7.3 Herramientas a instalar
+| Qué | Para qué | Dónde |
+|---|---|---|
+| **Graphify** (github.com/safishamsi/graphify) | Grafo del código: qué módulo usa qué hoja, pieza y clase; el orden de migración por dependencias | En la **sesión**, no en el repo (traspaso §7). Manda los documentos a la API de Anthropic: nunca apuntarlo a carpetas con datos de pacientes |
+| **shadcn CLI** (`npx shadcn@latest init` en `apps/web`) | `components.json`, `components/ui`, `lib/utils.ts` (`cn`) y las primitivas una por una (`npx shadcn add button dialog tabs…`) | Dependencia de desarrollo del repo, tw-1 |
+| **MCP de shadcn** (si está disponible: `npx shadcn@latest mcp`) | Que la IA busque e instale primitivas del registro de shadcn sin adivinar | Configuración de la sesión; se verifica que exista antes de usarlo |
+| `clsx`, `tailwind-merge`, `class-variance-authority` | `cn()` y variantes de cada pieza (R4, R8) | Dependencias de `apps/web`, tw-1 |
+| `lucide-react` | Íconos; reemplaza el diccionario propio (los nombres ya son de Lucide) | tw-1 / tw-3 |
+| `motion` | Pastillas que se deslizan, contadores, entrada de tarjetas y kanban; con `reducedMotion="user"` | tw-1, cargado por pantalla |
+| `eslint-plugin-better-tailwindcss` | Candado R3 (compatible con Tailwind v4) | Desarrollo + CI |
+| `prettier-plugin-tailwindcss` | Candado R8 | Desarrollo |
+| Ya instalados | `@axe-core/playwright`, `lighthouse`, `rollup-plugin-visualizer`, Playwright | — |
+
+### 7.4 Skills y fuentes de apoyo que ya están en la cuenta
+- **21st (MCP `21st`):** busca componentes de React + Tailwind y logotipos (`search`, `get_component`, `get_inspiration`).
+  Sirve para traer referencias como la del prompt; **se adaptan a los tokens y a las piezas, nunca se pegan tal cual**.
+- **Diseño:** `frontend-design`, `ui-design-review` (`review`, `polish`, `compare`), `ui-ux-behaves` (tablas, formularios,
+  diálogos, pestañas), `vectorlab-ux-skills` (espaciado, tipografía, superficies, movimiento), `dashboard-design` (para
+  tw-5) y `design-taste-frontend` (solo movimiento y microinteracciones).
+- **Proceso:** `superpowers:writing-plans` y `executing-plans`, `test-driven-development`,
+  `verification-before-completion` y `code-review` en cada PR de pieza del kit.
+- **Referencias para leer, no instalar:** la documentación de shadcn/ui y de Radix, y `twentyhq/twenty` (patrones de CRM,
+  con `auditor-consistencia-twenty`).
+
+### 7.5 Orden del primer chat (tw-0)
+1. Arranque de §7.1–7.3. Graphify mapea `apps/web/src`.
+2. `tools/auditoria/css-inventario.mjs` y la línea base `docs/auditoria/css-base.json` (R6).
+3. Informe `docs/auditoria/css-base.md`: qué hojas usa cada módulo, qué selectores del PHP siguen vivos, el orden de
+   migración y el peso de cada módulo.
+4. Le pregunta a Carlos, todo junto, las decisiones de §8.
+5. PR de tw-0. tw-1 empieza en otro chat (regla de ahorro, traspaso §4.3).
+
+## 8. Decisiones para Carlos
 1. Confirmar shadcn/ui (Radix) como base de las primitivas, en lugar de seguir con el kit propio.
 2. La regla «el acento solo en acciones e indicadores, nunca en texto de lectura».
 3. La fuente: ¿la actual del CRM, o Plus Jakarta Sans como en el componente de 21st?
