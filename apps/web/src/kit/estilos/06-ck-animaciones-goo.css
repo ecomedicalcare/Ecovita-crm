@@ -41,16 +41,11 @@ html[data-motion="off"] :is(.px-hero__tile, .cx-hero__tile, .vd-hero__ico) { ani
     .ck-field > .ck-select, .ck-field > .ck-date { flex: 0 0 auto; }
     .ck-chips { overflow-x: auto; flex-wrap: nowrap; width: 100%; padding-bottom: .2rem; scrollbar-width: none; } .ck-chips::-webkit-scrollbar { display: none; } .ck-chip { flex-shrink: 0; }
     .ck-pager { grid-template-columns: 1fr; justify-items: center; text-align: center; } .ck-pager__jump { justify-self: center; }
-    .ck-drawer { border-radius: 26px 0 0 26px; } .ck-kvgrid { grid-template-columns: 1fr; }
+    .ck-kvgrid { grid-template-columns: 1fr; }
     .ck-toasts { left: .75rem; right: .75rem; width: auto; align-items: stretch; } .ck-toast { max-width: none; }
-    .ck-modal-ov { padding: 0; align-items: flex-end; }
-    .ck-modal, .ck-modal--sm, .ck-modal--lg, .ck-modal--xl { width: 100%; max-height: 94vh; border-radius: 26px 26px 0 0; }
-    .ck-modal__head { border-radius: 26px 26px 0 0; } .ck-modal__foot { border-radius: 0; }
-    .ck-modal__body { padding: 1rem; }
     .ck-grid, .ck-grid--3, .ck-grid--4 { grid-template-columns: 1fr; } .ck-grid--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ck-span-2 { grid-column: auto; }
     .ck-seg { grid-auto-flow: row; grid-auto-columns: auto; }
-    .ck-modal__foot .ck-btn { flex: 1 1 auto; }
 }
 
 /* ── 14 · RONDA 11 · PESTAÑAS «ELÁSTICAS» (gooey) ─────────────────

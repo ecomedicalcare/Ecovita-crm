@@ -75,3 +75,138 @@
 .ck-iconbtn--danger {
   @apply hover:border-destructive hover:bg-destructive/10 hover:text-destructive-texto;
 }
+
+/* ── Ventana (Modal: .ck-modal-ov > .ck-modal > __head / __body / __foot) ── */
+.ck-modal-ov {
+  @apply fixed inset-0 z-9700 flex items-center justify-center bg-black/55 p-5 opacity-0 backdrop-blur-sm transition-opacity duration-300 max-md:items-end max-md:p-0;
+}
+.ck-modal-ov[hidden] {
+  @apply hidden;
+}
+.ck-modal-ov.is-open {
+  @apply opacity-100;
+}
+/* Entrada con transform (no translate/scale): el arrastre de la hoja del celular mueve el transform en línea. */
+.ck-modal {
+  @apply relative flex w-full max-w-205 flex-col rounded-2xl border border-border bg-card text-card-foreground shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:max-w-none max-md:rounded-t-2xl max-md:rounded-b-none;
+  max-height: min(92vh, 980px);
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.35s var(--ck-spring);
+}
+.ck-modal-ov.is-open .ck-modal {
+  transform: none;
+}
+.ck-modal--sm {
+  @apply max-w-130;
+}
+.ck-modal--lg {
+  @apply max-w-260;
+}
+.ck-modal--xl {
+  @apply max-w-300;
+}
+.ck-modal__head {
+  @apply flex items-center justify-between gap-4 rounded-t-2xl border-b border-border bg-linear-to-br from-primary/12 to-transparent to-70% px-5 py-4 max-md:touch-none dark:from-muted dark:to-transparent;
+}
+.ck-modal__title {
+  @apply m-0 flex items-center gap-2.5 text-lg font-extrabold;
+}
+.ck-modal__title .ck-title__ico {
+  @apply size-9 text-base;
+}
+.ck-modal__sub {
+  @apply mt-0.5 text-xs font-medium text-muted-foreground;
+}
+.ck-modal__body {
+  @apply flex-1 overflow-y-auto overscroll-contain px-5 py-4 max-md:p-4;
+}
+.ck-modal__foot {
+  @apply flex flex-wrap items-center justify-between gap-2.5 rounded-b-2xl border-t border-border bg-linear-to-t from-muted to-transparent px-5 py-3.5 max-md:rounded-none;
+}
+.ck-modal__foot-r {
+  @apply ml-auto flex flex-wrap gap-2;
+}
+/* Asa de la hoja del celular (estilo Vaul): se arrastra hacia abajo desde la cabecera para cerrar */
+.ck-modal__asa {
+  @apply absolute top-2 left-1/2 z-3 hidden h-1 w-9.5 -translate-x-1/2 rounded-full bg-border max-md:block;
+}
+@media (width < 48rem) {
+  .ck-modal-ov .ck-modal {
+    transform: translateY(100%);
+    transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .ck-modal-ov.is-open .ck-modal {
+    transform: none;
+  }
+  .ck-modal {
+    max-height: 94vh;
+  }
+  .ck-modal.is-arrastre {
+    transition: none;
+  }
+  .ck-modal__foot .ck-btn {
+    @apply flex-auto;
+  }
+}
+
+/* ── Panel lateral (Panel: .ck-drawer-ov + aside.ck-drawer > __head / __body / __foot) ── */
+.ck-drawer-ov {
+  @apply fixed inset-0 z-9600 bg-black/45 opacity-0 backdrop-blur-xs transition-opacity duration-300;
+}
+.ck-drawer-ov[hidden] {
+  @apply hidden;
+}
+.ck-drawer-ov.is-open {
+  @apply opacity-100;
+}
+.ck-drawer {
+  --k: var(--ck-acc);
+  @apply invisible fixed inset-y-0 right-0 z-9650 flex w-full max-w-150 flex-col rounded-l-2xl border-l border-border bg-card text-card-foreground shadow-lg;
+  transform: translateX(105%);
+  transition: transform 0.38s var(--ck-ease);
+}
+.ck-drawer.is-open {
+  @apply visible;
+  transform: none;
+}
+.ck-drawer--wide {
+  @apply max-w-190;
+}
+.ck-drawer__head {
+  @apply flex items-start justify-between gap-4 rounded-tl-2xl border-b border-border bg-linear-to-br from-primary/15 to-transparent px-5 py-4 dark:from-muted dark:to-transparent;
+}
+.ck-drawer__kicker {
+  @apply inline-flex items-center gap-2 text-xs font-extrabold tracking-wider text-muted-foreground uppercase;
+}
+.ck-drawer__name {
+  @apply mt-1.5 text-xl leading-tight font-extrabold wrap-anywhere;
+}
+.ck-drawer__meta {
+  @apply mt-1 flex flex-wrap gap-x-3.5 gap-y-1.5 text-xs text-muted-foreground;
+}
+.ck-drawer__meta > span {
+  @apply inline-flex items-center gap-1.5;
+}
+.ck-drawer__body {
+  @apply flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-5 py-4;
+}
+.ck-drawer__body > * {
+  @apply shrink-0;
+}
+.ck-drawer__body section,
+.ck-box {
+  @apply rounded-2xl border border-border bg-background px-4 py-3.5;
+}
+.ck-drawer__body h4,
+.ck-box h4 {
+  @apply m-0 mb-2.5 flex items-center gap-2 text-xs font-extrabold tracking-widest text-muted-foreground uppercase;
+}
+.ck-drawer__foot {
+  @apply flex flex-wrap gap-2 border-t border-border px-5 pt-3.5 pb-4 dark:bg-linear-to-t dark:from-muted dark:to-transparent;
+}
+.ck-drawer__foot .ck-btn {
+  @apply flex-auto;
+}
+.ck-drawer__foot[hidden] {
+  @apply hidden;
+}

@@ -582,7 +582,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **Carlos (1-dic): migración total desde cero a Tailwind + shadcn** (plan §11): fases A kit → B marco → C módulos →
     D cierre, borrando cada hoja vieja en el mismo PR.
   - **Fase A1 hecha:** campos, etiqueta, interruptor y botón de ícono rehechos en el puente
-    `components/ecognia/puente-kit.css` (los módulos escriben esas clases a mano). Sigue A2: `Modal` y `Panel`.
+    `components/ecognia/puente-kit.css` (los módulos escriben esas clases a mano).
+  - **Fase A2 hecha:** CSS de `Modal` y `Panel` en el puente, con la misma lógica. Sigue A3: avisos, menú, `Alternar`,
+    `PestanasGoo`, paginación y el foco al cerrar la ventana (plan §11).
 - **Revisión de arquitectura (Carlos, 30-nov):** un PDF hecho por otra IA, revisado en `docs/revision-arquitectura.md`.
   Es correcto en lo general, pero cita documentos que no existen. Pendientes en orden:
   - **A1 hecho (30-nov, rama `claude/practical-planck-fcuolj`):** Vitest (56 pruebas de dinero, caja, ITBIS y NCF) y
