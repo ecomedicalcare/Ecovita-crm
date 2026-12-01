@@ -192,9 +192,6 @@
    CLASES UTILITARIAS DE ANIMACIÓN
    ======================================== */
 
-.animate-pulse       { animation: pulse 2s infinite; }
-.animate-spin        { animation: spin 1s linear infinite; }
-.animate-bounce      { animation: bounce 2s infinite; }
 .animate-fadeIn      { animation: fadeIn 0.3s ease forwards; }
 .animate-slideIn     { animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
 .animate-slideUp     { animation: slideUp 0.3s ease forwards; }
@@ -212,12 +209,6 @@
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
-    }
-
-    .animate-pulse,
-    .animate-spin,
-    .animate-bounce {
-        animation: none !important;
     }
 
     .notification {
