@@ -1,0 +1,77 @@
+/*
+ * Puente del kit (plan CSS propio §11, fase A). Los módulos escriben estas clases a mano (`ck-input` 560 veces,
+ * `ck-field` 640…), así que se redefinen aquí con utilidades de Tailwind sobre los tokens, con el mismo aspecto que las
+ * primitivas de components/ui. Sus definiciones viejas se borraron de kit/estilos.
+ *
+ * Va en la capa crm, después del kit: los ajustes de acomodo de cada módulo (`.ck-search .ck-input { padding… }`) siguen
+ * ganando por especificidad. Se borra pieza por pieza cuando los módulos usen los componentes (fase C).
+ */
+
+/* ── Campos de texto, lista y área ── */
+.ck-input,
+.ck-select,
+.ck-textarea {
+  @apply w-full min-w-0 rounded-md border border-input bg-card px-3 py-2 text-sm font-medium text-foreground shadow-xs transition outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-3 focus:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20;
+}
+.ck-input:read-only {
+  @apply cursor-not-allowed opacity-75;
+}
+:is(.ck-input, .ck-select, .ck-textarea).is-invalid {
+  @apply border-destructive ring-3 ring-destructive/20;
+}
+.ck-textarea {
+  @apply min-h-30 resize-y leading-relaxed;
+}
+.ck-select {
+  @apply w-auto min-w-40 cursor-pointer;
+}
+
+/* ── Campo y etiqueta ── */
+.ck-field {
+  @apply relative flex min-w-0 flex-col gap-1.5;
+}
+.ck-label {
+  @apply flex items-center gap-1.5 text-xs font-bold tracking-wide text-foreground;
+}
+.ck-label .req {
+  @apply text-destructive-texto;
+}
+
+/* ── Interruptor (<label class="ck-switch"><input type="checkbox"><span class="ck-switch__track"/>…) ── */
+.ck-switch {
+  @apply relative inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold select-none;
+}
+.ck-switch input {
+  @apply sr-only;
+}
+.ck-switch__track {
+  @apply relative h-5 w-9 shrink-0 rounded-full bg-muted-foreground/35 transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform;
+}
+.ck-switch input:checked + .ck-switch__track {
+  @apply bg-primary;
+}
+/* Con transform (no con la utilidad translate-x, que usa la propiedad translate): varios módulos ajustan este
+   desplazamiento con su propio transform y, si fueran propiedades distintas, se sumarían. */
+.ck-switch input:checked + .ck-switch__track::after {
+  transform: translateX(1rem);
+}
+.ck-switch input:focus-visible + .ck-switch__track {
+  @apply ring-3 ring-ring/50;
+}
+.ck-switch input:disabled + .ck-switch__track {
+  @apply opacity-50;
+}
+
+/* ── Botón de solo ícono ── */
+.ck-iconbtn {
+  @apply inline-grid size-8.5 shrink-0 cursor-pointer place-items-center rounded-md border border-border bg-card p-0 text-base text-muted-foreground no-underline shadow-xs transition outline-none hover:border-primary hover:bg-accent hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 animable:hover:-translate-y-px;
+}
+.ck-iconbtn--ok {
+  @apply hover:border-ok hover:bg-ok/10 hover:text-ok;
+}
+.ck-iconbtn--warn {
+  @apply hover:border-aviso hover:bg-aviso/10 hover:text-aviso;
+}
+.ck-iconbtn--danger {
+  @apply hover:border-destructive hover:bg-destructive/10 hover:text-destructive-texto;
+}

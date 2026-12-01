@@ -298,3 +298,15 @@ En cada PR:
 - capturas de antes y después (360 y 1280 px, claro y oscuro) para Carlos;
 - `npm run verificar` con el contador de CSS viejo bajando;
 - la pieza nueva se agrega a `/kit`.
+
+### A1 hecho (1-dic): campos, interruptor y botón de ícono
+- **Hallazgo:** los módulos escriben las clases del kit a mano (`ck-field` 644 veces, `ck-input` 562, `ck-label` 382,
+  `ck-select` 226, `ck-textarea` 65, `ck-iconbtn` 36, `ck-switch` 6). Rehacer solo los componentes no alcanza.
+- **Puente** `components/ecognia/puente-kit.css` (capa crm, después del kit): esas clases redefinidas con `@apply` sobre
+  los tokens, con el aspecto de las primitivas de shadcn. Sus reglas base viejas se borraron de `03`, `04` y `05`. Los
+  ajustes de cada módulo (`.ck-search .ck-input`, `.emp-sw .ck-switch__track`…) siguen ganando por especificidad.
+- **Cuidado aprendido:** la perilla del interruptor y el levantarse de `.ck-btn` usan `transform`; las utilidades de
+  Tailwind usan las propiedades `translate` y `scale`, y las dos se suman. En el puente se usa `transform`; en
+  `clasesBoton` se anula el movimiento de Tailwind.
+- Capturas de antes y después: equivalentes. El interruptor queda algo más compacto y el texto pasa a dos líneas a 360 px.
+- **Sigue A2:** `Modal` y `Panel` sobre Dialog y Sheet de Radix (foco atrapado y Escape), con la misma API.

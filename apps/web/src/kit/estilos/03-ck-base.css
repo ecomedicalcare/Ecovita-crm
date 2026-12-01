@@ -90,14 +90,6 @@
 .ck-btn.is-busy { opacity: .6; pointer-events: none; }
 .ck-btn[disabled] { opacity: .45; pointer-events: none; }
 
-.ck-iconbtn {
-    display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--ck-line); background: var(--ck-card);
-    color: var(--ck-muted); cursor: pointer; font-size: .95rem; padding: 0; text-decoration: none; transition: all .2s var(--ck-ease); flex-shrink: 0;
-}
-@media (hover: hover) { .ck-iconbtn:hover { transform: translateY(-1px); color: var(--ck-acc); border-color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 8%, transparent); } }
-@media (hover: hover) { .ck-iconbtn--ok:hover { color: #059669; border-color: #059669; background: rgba(5,150,105,.10); } }
-@media (hover: hover) { .ck-iconbtn--warn:hover { color: #d97706; border-color: #d97706; background: rgba(217,119,6,.10); } }
-@media (hover: hover) { .ck-iconbtn--danger:hover { color: #dc2626; border-color: #dc2626; background: rgba(220,38,38,.08); } }
 
 .ck-sec { margin-bottom: 1.5rem; scroll-margin-top: 80px; }
 .ck-sec__head { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin: 0 0 .8rem .1rem; }
