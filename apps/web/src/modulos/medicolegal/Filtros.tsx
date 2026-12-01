@@ -29,7 +29,7 @@ export function Filtros({ f, poner, op }: { f: FiltrosDl; poner: Poner; op: Opci
   useEffect(() => { setQ(f.q); }, [f.q]);
   useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 320); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName ?? '') && !document.querySelector('.ck-drawer.is-open, .swal2-container, .ck-modal')) { e.preventDefault(); document.getElementById('dlgQ')?.focus(); } };
+    const k = (e: KeyboardEvent) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName ?? '') && !document.querySelector('.ck-drawer.is-open, .ck-modal-ov, .ck-modal')) { e.preventDefault(); document.getElementById('dlgQ')?.focus(); } };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
   const tipoN = op.plantillasFiltro.find((t) => String(t.id) === f.tipo)?.nombre ?? f.tipo;

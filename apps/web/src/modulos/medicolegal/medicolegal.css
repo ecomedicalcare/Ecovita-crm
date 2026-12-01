@@ -1,6 +1,6 @@
 /* Documentos médico-legales · bandeja (documentos_legales_bandeja.css del CRM, prefijo .dlg-). Las pestañas son PestanasGoo del kit. */
 /* ── 1 · Tokens ─────────────────────────────────────────────── */
-.dlg-page, .dlg-drawer, .dlg-nv, .dlg-bulk, .ck-swal {
+.dlg-page, .dlg-drawer, .dlg-nv, .dlg-bulk, .ck-modal {
     --dlg-ok: #059669;  --dlg-ok-bg: #ecfdf5;
     --dlg-pend: #b45309; --dlg-pend-bg: #fffbeb;
     --dlg-rev: #6d28d9; --dlg-rev-bg: #f5f3ff;

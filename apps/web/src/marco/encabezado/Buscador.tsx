@@ -134,7 +134,7 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
     const tecla = (e: globalThis.KeyboardEvent) => {
       const a = document.activeElement as HTMLElement | null;
       const enCampo = !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
-      const slash = e.key === '/' && !enCampo && !e.ctrlKey && !e.metaKey && !document.querySelector('.ck-search input, [data-hotkey-slash]') && !document.querySelector('.swal2-container');
+      const slash = e.key === '/' && !enCampo && !e.ctrlKey && !e.metaKey && !document.querySelector('.ck-search input, [data-hotkey-slash]') && !document.querySelector('.ck-modal-ov');
       if (((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) || slash) {
         e.preventDefault();
         if (envoltura.current && getComputedStyle(envoltura.current).display === 'none') setAbiertoMovil(true);

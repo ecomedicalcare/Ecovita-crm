@@ -112,7 +112,7 @@ export function PaginaAgenda() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .swal2-container')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .ck-modal-ov')) return;
       const n = Number(e.key);
       if (n >= 1 && n <= 7) cambiarVista(VISTAS[n - 1]![0]);
       else if (e.key === 'ArrowLeft' && vista !== 'sala') setFecha(mover(vista, fe, -1));

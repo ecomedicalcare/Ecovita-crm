@@ -39,7 +39,7 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
     if (!r) return;
     const fuera = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
-      if (!caja.current?.contains(t) && !t.closest('.ag-bloque, .ag-chip, .swal2-container, .ck-menu, .ck-modal-ov, .ck-drawer')) onCerrar();
+      if (!caja.current?.contains(t) && !t.closest('.ag-bloque, .ag-chip, .ck-modal-ov, .ck-menu, .ck-modal-ov, .ck-drawer')) onCerrar();
     };
     document.addEventListener('pointerdown', fuera, true);
     return () => document.removeEventListener('pointerdown', fuera, true);

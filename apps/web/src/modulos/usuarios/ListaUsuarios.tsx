@@ -26,7 +26,7 @@ interface Props {
 const ESTADOS: [string, string, string, string][] = [
   ['', 'Todos', '', 'var(--ck-acc)'], ['1', 'Activos', 'circle-check', '#059669'], ['0', 'Inactivos', 'circle-pause', '#64748b'], ['bloqueado', 'Bloqueados', 'lock-keyhole', '#dc2626'],
 ];
-const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-menu:not([hidden]), .swal2-container');
+const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-menu:not([hidden]), .ck-modal-ov');
 
 export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temporal, permisos, panel, papelera }: Props) {
   const [q, setQ] = useState(f.q);

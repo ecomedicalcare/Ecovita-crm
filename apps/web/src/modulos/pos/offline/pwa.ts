@@ -1,9 +1,9 @@
 /**
  * El POS como app instalable (pos-3): cambia el manifest de la página al del POS (se instala abriendo /pos) y registra el
  * service worker que lo deja abrir sin internet. Antes de pasarle al worker lo ya cargado, se cargan las piezas que el POS
- * pide solo al usarlas (los diálogos de confirmación): si no, sin red esa pieza no estaría guardada.
+ * pide solo al usarlas. Hoy no queda ninguna: la ventana de confirmar es parte del kit (antes era SweetAlert, diferido).
  */
-const piezasDiferidas = () => Promise.allSettled([import('sweetalert2'), import('sweetalert2/dist/sweetalert2.min.css')]);
+const piezasDiferidas = () => Promise.resolve();
 
 export function prepararPwa() {
   const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]'), antes = link?.getAttribute('href') ?? null;

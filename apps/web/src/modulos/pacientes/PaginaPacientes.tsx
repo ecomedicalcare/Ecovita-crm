@@ -20,7 +20,7 @@ import { ModalNuevoPaciente } from './form/ModalNuevoPaciente';
  * carnet y el PDF masivo siguen en el CRM hasta pacientes-2/3/4. Ficha de paridad: docs/modulos/pacientes.md.
  */
 const esc = (s: string) => s.replace(/[<>&"]/g, '');
-const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .ck-menu:not([hidden]), .swal2-container');
+const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .ck-menu:not([hidden]), .ck-modal-ov');
 
 export function PaginaPacientes() {
   const { puede: tiene } = useAuth();

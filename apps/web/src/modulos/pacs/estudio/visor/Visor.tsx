@@ -29,7 +29,7 @@ export function Visor({ estudioId, archivos, puedeEliminar, cmpInicial, onElimin
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = document.activeElement as HTMLElement | null;
-      if (t?.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t?.tagName ?? '') || document.querySelector('.ck-modal, .ck-drawer, .swal2-container')) return;
+      if (t?.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t?.tagName ?? '') || document.querySelector('.ck-modal, .ck-drawer, .ck-modal-ov')) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); setIdx((i) => Math.max(0, i - 1)); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); setIdx((i) => Math.min(archivos.length - 1, i + 1)); }
       else if (e.key === '+' || e.key === '=') v()?.zoomA((v()?.e.zoom ?? 1) * 1.25);

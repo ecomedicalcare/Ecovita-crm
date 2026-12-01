@@ -377,3 +377,25 @@ En cada PR:
 - El acento como texto (enlaces, punto del radio, ícono al pasar) usa en oscuro `primary-claro` (luminosidad 0.8 o más):
   5.5 a 8.3:1.
 - Se borró `--color-primary-contra` (ya no hace falta).
+
+### A5 hecho (1-dic): `confirmar` sin SweetAlert
+- `kit/confirmar/` (`tipos.ts`, `Confirmacion.tsx`, `abrir.tsx`): la misma firma y el mismo resultado que SweetAlert2
+  (`isConfirmed`, `isDenied`, `isDismissed`, `value`), así que ninguna de las 190 llamadas cambió. Está armada sobre el
+  `Modal` del kit: foco atrapado, Escape, capas, hoja en el celular y foco devuelto al botón que la abrió.
+- Cubre lo que usan los módulos:
+  - ícono, texto y HTML;
+  - campo de texto, área, número, correo, teléfono, fecha, fecha y hora, lista y casilla, con `inputValidator` (el error
+    queda bajo el campo y bloquea);
+  - botón de rechazo (`showDenyButton`), `preConfirm`, `didOpen` (recibe la ventana) y cierre por tiempo (`timer`);
+  - el color del botón (`confirmButtonColor`) pasa a la variante del kit: rojo → Eliminar, verde → Aprobar.
+- Se borraron:
+  - las hojas `global/18-sweetalert-*` (452 líneas);
+  - las reglas `.ck-swal` y `.swal2-container`;
+  - la dependencia `sweetalert2`;
+  - la precarga del POS;
+  - el «si hay un SweetAlert abierto» de `capas.ts`.
+
+  Los módulos que detectaban la ventana por `.swal2-container` ahora miran `.ck-modal-ov`.
+- Probado con Playwright (claro, oscuro, celular): foco inicial en Cancelar, Escape cierra, la validación bloquea con su
+  mensaje, se devuelve el valor y el foco vuelve al botón.
+- **Fase A completa.** Sigue la fase B (marco: menú lateral, cabecera, pie, vidrio y Personalizar).

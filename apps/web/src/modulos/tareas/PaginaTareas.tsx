@@ -68,7 +68,7 @@ export function PaginaTareas() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .swal2-container')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .ck-modal-ov')) return;
       if (e.key.toLowerCase() === 'n') { e.preventDefault(); nueva(); } else if (e.key.toLowerCase() === 't') { e.preventDefault(); motor?.hoy(); }
     };
     document.addEventListener('keydown', k);

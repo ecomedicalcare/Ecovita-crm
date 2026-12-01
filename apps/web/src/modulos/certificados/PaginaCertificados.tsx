@@ -38,7 +38,7 @@ export default function PaginaCertificados() {
 
   useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 650); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // «/» enfoca la búsqueda (como el CRM)
-    const k = (e: KeyboardEvent) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName ?? '') && !document.querySelector('.swal2-container, .ck-modal')) { e.preventDefault(); const i = document.getElementById('cxBuscar') as HTMLInputElement | null; i?.focus(); i?.select(); } };
+    const k = (e: KeyboardEvent) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName ?? '') && !document.querySelector('.ck-modal-ov, .ck-modal')) { e.preventDefault(); const i = document.getElementById('cxBuscar') as HTMLInputElement | null; i?.focus(); i?.select(); } };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
   useEffect(() => { // Enlaces directos: ?nuevo=1&pid=…, ?editar=id, ?renovar=id (Historia clínica, ficha del paciente)

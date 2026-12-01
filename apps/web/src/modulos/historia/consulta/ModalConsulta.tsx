@@ -108,7 +108,7 @@ export function ModalConsulta({ pedido, d, op, onCerrar, alCerrar }: Props) {
       if (sucio.current && (x.motivo.trim() || x.dx.trim())) void guardar(false, true);
     }, op.opc.autosave_seg * 1000);
     const k = (e: KeyboardEvent) => {
-      if (document.querySelector('.swal2-container') || !(e.ctrlKey || e.metaKey)) return;
+      if (document.querySelector('.ck-modal-ov') || !(e.ctrlKey || e.metaKey)) return;
       if (e.key.toLowerCase() === 's') { e.preventDefault(); void guardar(false); }
       if (e.key === 'Enter') { e.preventDefault(); void guardar(true); }
     };
