@@ -53,7 +53,7 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
     if (e.shiftKey && (document.activeElement === a || document.activeElement === hoja.current)) { e.preventDefault(); z.focus(); }
     else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
   };
-  const esHoja = () => window.matchMedia?.('(max-width: 700px)').matches;
+  const esHoja = () => window.matchMedia?.('(width < 48rem)').matches; // mismo corte que la hoja en el puente (max-md)
   const bajar = (e: React.PointerEvent) => {
     if (!esHoja() || (e.target as HTMLElement).closest('button, a, input, select, textarea')) return;
     arrastre.current = { y: e.clientY, dy: 0 };

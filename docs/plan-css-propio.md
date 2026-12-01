@@ -310,3 +310,19 @@ En cada PR:
   `clasesBoton` se anula el movimiento de Tailwind.
 - Capturas de antes y después: equivalentes. El interruptor queda algo más compacto y el texto pasa a dos líneas a 360 px.
 - **Sigue A2:** `Modal` y `Panel` sobre Dialog y Sheet de Radix (foco atrapado y Escape), con la misma API.
+
+### A2 hecho (1-dic): ventana (`Modal`) y panel lateral (`Panel`)
+- Su lógica se conserva: foco atrapado, fondo inerte, Escape y capas anidadas (`useCapa`), `antesDeCerrar`, hoja deslizable
+  en el celular. Ya era accesible; cambiarla por Radix arriesgaba eso sin ganar nada.
+- Su CSS (`.ck-modal*`, `.ck-drawer*`, `.ck-box`) pasa al puente con utilidades. Se borraron sus reglas de `05`, `06`
+  (celular), `12` (atenuación en oscuro) y `15` (hoja con asa).
+- Cambios visibles:
+  - radios iguales (`rounded-2xl`) en vez de 30/24 px alternados;
+  - fondo de atrás algo más oscuro y difuminado;
+  - el antetítulo del panel pasa del acento al gris de lectura (R7).
+- La hoja del celular pasa de 700 px a `md` (768 px), el corte de la escala; `Modal.tsx` usa el mismo corte para el arrastre.
+- **Fallo que ya existía (no se arregla aquí):** al cerrar la ventana con Escape, el foco vuelve a la página y no al
+  botón que la abrió. Va en A3.
+- Peso: CSS inicial 86 KB gzip (tope 90). El puente suma mientras las hojas de los módulos siguen; baja en la fase C.
+- **Sigue A3:** avisos (`toast`, `confirmar`), menú (`abrirMenu`), `Alternar`, `PestanasGoo` y paginación, y el arreglo
+  del foco al cerrar.
