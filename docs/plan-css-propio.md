@@ -1,6 +1,7 @@
 # Plan · CSS propio de Ecognia (pedido de Carlos, 30-nov-2026)
 
-> **Estado:** propuesta. Se construye solo lo que Carlos apruebe, por rondas `css-N`, cada una en su PR.
+> **Estado:** aprobado por Carlos (1-dic-2026, las 5 decisiones de §8). Rondas `tw-N`, cada una en su PR.
+> **Hecho:** tw-0 (PR #244: inventario y línea base) · tw-1 (tokens, `cn()`, `components.json`, candados en el CI).
 > **Decisión de Carlos (1-dic-2026):** se hace «como se debió hacer desde un principio»:
 > - **Tailwind CSS v4 + componentes React al estilo shadcn/ui** (`components/ui`), lo que asume el prompt de 21st (§5);
 > - nada de la mezcla de hojas sueltas sin lógica.
@@ -201,8 +202,41 @@ cumple estas, lo viejo sigue las de antes hasta migrarse.
 4. Le pregunta a Carlos, todo junto, las decisiones de §8.
 5. PR de tw-0. tw-1 empieza en otro chat (regla de ahorro, traspaso §4.3).
 
-## 8. Decisiones para Carlos
-1. Confirmar shadcn/ui (Radix) como base de las primitivas, en lugar de seguir con el kit propio.
-2. La regla «el acento solo en acciones e indicadores, nunca en texto de lectura».
-3. La fuente: ¿la actual del CRM, o Plus Jakarta Sans como en el componente de 21st?
-4. El orden: tw-0 → tw-1 → tw-2 → tw-3 → **Agenda (tw-4)** → **Dashboard (tw-5)** → el resto.
+## 8. Decisiones de Carlos (1-dic-2026: «sí a las 5»)
+1. **shadcn/ui (Radix)** es la base de las primitivas, en lugar de seguir con el kit propio.
+2. **El acento solo en acciones e indicadores**, nunca en texto de lectura (R7).
+3. **Fuente:** la actual del CRM (`--font-family-base`). Cambiarla después es un solo token (`--font-sans`).
+4. **Orden** (`docs/auditoria/css-base.md` §4): tw-1 → tw-2 (primitivas y las 13 piezas más usadas del kit por dentro,
+   con la misma API) → tw-2b (borrar las hojas del PHP sin uso) → tw-3 (piezas propias e íconos) → marco → **Agenda
+   (tw-4)** → **Dashboard (tw-5)** → el resto.
+5. **Candado en el CI desde ya:** `npm run css-tope` y `npm run lint-css` corren en el check «revisar» y en
+   `npm run verificar`. Desde el 1-dic ningún PR puede sumar CSS viejo, `!important`, colores fijos ni `style={{…}}`.
+
+## 9. tw-1 hecho (1-dic-2026)
+- **Tokens** en `apps/web/src/estilos/tokens.css` (`@theme inline`, ligados a `--ck-*`):
+  - nombres de shadcn: `background`, `foreground`, `card`, `popover`, `muted`, `secondary`, `border`, `input`, `ring`,
+    `primary`, `accent`, `destructive`, más `ok`, `aviso` e `info`;
+  - escala del acento `acc-950`, `800`, `700`, `600`, `400`, `100` con `color-mix` (las claras se mezclan con la
+    tarjeta, así que en oscuro quedan oscuras);
+  - `primary-foreground` y `destructive-foreground` calculados con la luminancia WCAG (canal `y` de XYZ): blanco o negro,
+    el que más contraste dé. Probado en Chromium con las 6 paletas en claro y oscuro: el botón primario queda entre
+    5.4 y 11.7:1. Requiere sintaxis de color relativa (Chrome 119, Safari 16.4, Firefox 128);
+  - radios de shadcn sobre `--radius`, sombras `card` y `card-hover` del kit, `ease-suave` y `ease-rebote`;
+  - cortes `xs` (360), `sm`, `md`, `lg`, `xl`, `2xl` y la variante `xxs:` (< 300 px).
+- **R2:** sin la paleta, la serif, las sombras, los radios ni los cortes por defecto de Tailwind (`text-blue-500` da
+  error).
+- `components.json` (estilo `new-york`, alias `@/components/ui`, `@/lib/utils`), `lib/utils.ts` (`cn`) y
+  `components/ecognia/Movimiento.tsx` (`MotionConfig` con `reducedMotion` y `data-motion` de Personalizar).
+- Dependencias: `clsx`, `tailwind-merge`, `class-variance-authority`, `lucide-react` y `motion` en `apps/web`. En
+  desarrollo: `eslint`, `typescript-eslint`, `eslint-plugin-better-tailwindcss`, `eslint-plugin-react-hooks`,
+  `eslint-plugin-jsx-a11y`, `prettier` y `prettier-plugin-tailwindcss`.
+- **Candados (R3, R8):** `eslint.config.mjs` aplica `better-tailwindcss/no-restricted-classes` (patrón `\[.*\]`) en
+  `modulos/` y `components/`, y además `no-unknown-classes`, `no-duplicate-classes` y `no-conflicting-classes` en
+  `components/`. Prettier con el plugin de Tailwind revisa `components/`, `estilos/` y `lib/utils.ts`.
+- **Sin cambios visibles:** el CSS compilado de la capa del CRM es idéntico byte a byte. Solo se agregan reglas que
+  ningún elemento usa todavía.
+- **Red:** el registro de shadcn (`ui.shadcn.com`) estaba bloqueado. Ahora hay un entorno personal «Ecognia» que lo
+  permite, y el MCP de shadcn está registrado en la sesión (`claude mcp add -s user shadcn -- npx -y shadcn@latest mcp`).
+- **A tener en cuenta en tw-2:** con el teal por defecto (`#0d9488`), el texto legible sobre el acento es **negro**
+  (blanco da 3.7:1 y no pasa AA). El `Button` primario de shadcn se verá con texto oscuro en esa paleta, o se usa
+  `bg-acc-700` para conservar el texto blanco. Se le muestra a Carlos con capturas antes de decidir.

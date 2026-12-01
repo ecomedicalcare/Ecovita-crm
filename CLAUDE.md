@@ -47,6 +47,10 @@
   `lib/imagenes.ts`. Las páginas PHP que aún no tienen versión aquí están solo en `lib/crm-pendiente.ts`: no se agregan.
 
 ## Diseño (reglas de Carlos)
+- **CSS propio (Carlos, 1-dic-2026):** se migra a Tailwind v4 + shadcn/ui (`docs/plan-css-propio.md`). Lo nuevo cumple las
+  reglas R1–R10 del plan §6: tokens solo en `apps/web/src/estilos/tokens.css`, primitivas en `components/ui` y
+  `components/ecognia`, sin valores arbitrarios, cero CSS nuevo en `modulos/` y el contador de CSS viejo solo baja
+  (`npm run css-tope` y `npm run lint-css` en el CI). Lo viejo sigue las reglas de abajo hasta migrarse.
 - **Impecable:** la skill `ecovita-diseno@ecovita-skills` se consulta SIEMPRE al migrar un módulo (`critique` + `audit` +
   `polish` antes de cerrarlo) y para revisar lo ya migrado. En lo ya migrado, **primero se le muestra a Carlos** cada
   cambio: qué se ve hoy, qué cambiaría y por qué. Solo se aplica lo que apruebe. Mandan el kit y estas reglas. Proceso:

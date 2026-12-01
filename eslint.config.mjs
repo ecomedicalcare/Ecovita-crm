@@ -1,0 +1,50 @@
+// ESLint solo para los candados del plan CSS propio (docs/plan-css-propio.md §6, R3 y R4). No revisa el estilo del
+// código: eso sigue en manos de TypeScript. Se corre con `npm run lint-css` (parte de `npm run verificar`).
+import tseslint from 'typescript-eslint';
+import tailwind from 'eslint-plugin-better-tailwindcss';
+import reactHooks from 'eslint-plugin-react-hooks';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+
+const ajustes = { 'better-tailwindcss': { entryPoint: 'apps/web/src/index.css' } };
+// R3: sin valores inventados (`bg-[#…]`, `p-[13px]`). Si falta un valor, se agrega a los tokens con una razón.
+const sinArbitrarios = [
+  'error',
+  {
+    restrict: [
+      { pattern: '^.*\\[.*\\].*$', message: 'R3: sin valores arbitrarios; agrega el valor a estilos/tokens.css' },
+    ],
+  },
+];
+
+export default [
+  { ignores: ['**/dist/**', '**/node_modules/**', '**/.next/**'] },
+  {
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
+    // react-hooks, @typescript-eslint y jsx-a11y solo se registran para que los comentarios `eslint-disable` que ya hay en el código sean válidos.
+    plugins: {
+      'better-tailwindcss': tailwind,
+      'react-hooks': reactHooks,
+      '@typescript-eslint': tseslint.plugin,
+      'jsx-a11y': jsxA11y,
+    },
+    settings: ajustes,
+    rules: {},
+  },
+  // Lo nuevo (components/ y cn): solo clases que existan en nuestros tokens, sin arbitrarios ni duplicadas.
+  {
+    files: ['apps/web/src/components/**/*.{ts,tsx}', 'apps/web/src/lib/utils.ts'],
+    rules: {
+      'better-tailwindcss/no-unknown-classes': 'error',
+      'better-tailwindcss/no-restricted-classes': sinArbitrarios,
+      'better-tailwindcss/no-duplicate-classes': 'error',
+      'better-tailwindcss/no-conflicting-classes': 'error',
+    },
+  },
+  // Los módulos todavía usan las clases del kit viejo (ck-*): solo se prohíben los valores arbitrarios.
+  {
+    files: ['apps/web/src/modulos/**/*.{ts,tsx}'],
+    rules: { 'better-tailwindcss/no-restricted-classes': sinArbitrarios },
+  },
+];

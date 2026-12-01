@@ -1,0 +1,110 @@
+/*
+ * Tokens de Ecognia para Tailwind + shadcn (docs/plan-css-propio.md §2 y R1/R2/R7, ronda tw-1).
+ *
+ * Un solo origen: cada token apunta a una variable del kit (--ck-*), así el oscuro ([data-theme=dark]) y
+ * Personalizar (data-pal, que cambia --ck-acc) solo cambian variables y todo `bg-card`, `text-foreground`,
+ * `bg-primary`… se adapta solo. `@theme inline` deja la expresión en cada utilidad: el acento se resuelve en el
+ * elemento, de modo que el acento propio de un módulo (.ck-page { --ck-acc }) también llega a sus piezas.
+ *
+ * R2 · Tailwind recortado: sin la paleta, la fuente serif, las sombras, los radios ni los cortes por defecto.
+ * `text-blue-500` no compila. Se conservan sus escalas de espaciado (4 px) y de tamaños de letra (§2.6).
+ */
+@theme inline {
+  --color-*: initial;
+  --font-serif: initial;
+  --shadow-*: initial;
+  --radius-*: initial;
+  --breakpoint-*: initial;
+
+  /* ── Superficies y texto (shadcn) ── */
+  --color-background: var(--ck-bg);
+  --color-foreground: var(--ck-text);
+  --color-card: var(--ck-card);
+  --color-card-foreground: var(--ck-text);
+  --color-popover: var(--ck-card);
+  --color-popover-foreground: var(--ck-text);
+  --color-muted: var(--ck-soft);
+  --color-muted-foreground: var(--ck-muted);
+  --color-secondary: var(--ck-soft);
+  --color-secondary-foreground: var(--ck-text);
+  --color-border: var(--ck-line);
+  --color-input: var(--ck-line);
+
+  /* ── Acento: solo en acciones e indicadores (R7). Nunca como color de texto de lectura. ── */
+  --color-primary: var(--ck-acc);
+  /* Texto sobre el acento: blanco o negro, el que más contraste dé (WCAG). `y` es la luminancia relativa del acento
+     (XYZ D65); por debajo de 0.179 gana el blanco, por encima el negro. Peor caso posible: 4.58:1. */
+  --color-primary-foreground: color(
+    from var(--ck-acc) xyz-d65 calc(clamp(0, (0.179 - y) * 10000, 1) * 0.9505) clamp(0, (0.179 - y) * 10000, 1)
+      calc(clamp(0, (0.179 - y) * 10000, 1) * 1.089)
+  );
+  --color-ring: var(--ck-acc);
+  /* «accent» de shadcn = fondo de hover/selección suave, no el acento de marca */
+  --color-accent: color-mix(in oklab, var(--ck-acc) 10%, var(--ck-card));
+  --color-accent-foreground: var(--ck-text);
+
+  /* Escala del acento derivada de uno solo (como el componente de 21st). Las claras se mezclan con la tarjeta:
+     en oscuro quedan oscuras, no blancas. */
+  --color-acc-950: color-mix(in oklab, var(--ck-acc) 35%, black);
+  --color-acc-800: color-mix(in oklab, var(--ck-acc) 60%, black);
+  --color-acc-700: color-mix(in oklab, var(--ck-acc) 78%, black);
+  --color-acc-600: color-mix(in oklab, var(--ck-acc) 90%, black);
+  --color-acc-400: color-mix(in oklab, var(--ck-acc) 70%, var(--ck-card));
+  --color-acc-100: color-mix(in oklab, var(--ck-acc) 14%, var(--ck-card));
+
+  /* ── Semánticos (fijos; no cambian con la paleta) ── */
+  --color-destructive: var(--ck-danger);
+  --color-destructive-foreground: color(
+    from var(--ck-danger) xyz-d65 calc(clamp(0, (0.179 - y) * 10000, 1) * 0.9505) clamp(0, (0.179 - y) * 10000, 1)
+      calc(clamp(0, (0.179 - y) * 10000, 1) * 1.089)
+  );
+  --color-ok: var(--ck-ok);
+  --color-aviso: var(--ck-warn);
+  --color-info: var(--ck-info);
+
+  /* ── Nombres anteriores (ya en uso: RequireAuth) ── */
+  --color-marca: var(--ck-acc);
+  --color-marca-suave: color-mix(in oklab, var(--ck-acc) 12%, transparent);
+  --color-fondo: var(--ck-bg);
+  --color-superficie: var(--ck-card);
+  --color-suave: var(--ck-soft);
+  --color-borde: var(--ck-line);
+  --color-texto: var(--ck-text);
+  --color-texto-suave: var(--ck-muted);
+
+  --color-white: white;
+  --color-black: black;
+
+  /* ── Tipografía: la del CRM (decisión de Carlos, 1-dic-2026) ── */
+  --font-sans: var(--font-family-base);
+  /* La de Tailwind tal cual: <code> y <pre> se ven igual que antes */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+  /* ── Radios (escala de shadcn sobre --radius) ── */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: var(--ck-r, 18px);
+
+  /* ── Sombras del kit (cambian solas en oscuro dentro de .ck-page) ── */
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-card: var(--ck-sh, 0 1px 2px rgb(15 23 42 / 0.05), 0 14px 32px -18px rgb(15 23 42 / 0.22));
+  --shadow-card-hover: var(--ck-sh-hover, 0 2px 4px rgb(15 23 42 / 0.06), 0 22px 40px -18px rgb(15 23 42 / 0.3));
+
+  /* ── Movimiento ── */
+  --ease-suave: var(--ck-ease);
+  --ease-rebote: var(--ck-spring);
+
+  /* ── Cortes (§2.6): xs para celulares de 360 px; xxs (< 300 px) es una variante aparte en index.css ── */
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}
+
+:root {
+  --radius: 0.75rem;
+}
