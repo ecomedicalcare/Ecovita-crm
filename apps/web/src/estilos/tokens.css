@@ -41,6 +41,12 @@
     from var(--ck-acc) xyz-d65 calc(clamp(0, (0.179 - y) * 10000, 1) * 0.9505) clamp(0, (0.179 - y) * 10000, 1)
       calc(clamp(0, (0.179 - y) * 10000, 1) * 1.089)
   );
+  /* Lo opuesto al texto sobre el acento (negro si el texto es blanco y al revés): el degradado del botón principal va
+     hacia este lado, así el contraste del texto solo mejora a lo largo del botón. */
+  --color-primary-contra: color(
+    from var(--ck-acc) xyz-d65 calc((1 - clamp(0, (0.179 - y) * 10000, 1)) * 0.9505)
+      calc(1 - clamp(0, (0.179 - y) * 10000, 1)) calc((1 - clamp(0, (0.179 - y) * 10000, 1)) * 1.089)
+  );
   --color-ring: var(--ck-acc);
   /* «accent» de shadcn = fondo de hover/selección suave, no el acento de marca */
   --color-accent: color-mix(in oklab, var(--ck-acc) 10%, var(--ck-card));
@@ -57,11 +63,17 @@
 
   /* ── Semánticos (fijos; no cambian con la paleta) ── */
   --color-destructive: var(--ck-danger);
+  /* Rojo para texto (Anular): en oscuro se aclara para que se lea sobre la tarjeta. */
+  --color-destructive-texto: var(--peligro-texto);
   --color-destructive-foreground: color(
     from var(--ck-danger) xyz-d65 calc(clamp(0, (0.179 - y) * 10000, 1) * 0.9505) clamp(0, (0.179 - y) * 10000, 1)
       calc(clamp(0, (0.179 - y) * 10000, 1) * 1.089)
   );
   --color-ok: var(--ck-ok);
+  --color-ok-foreground: color(
+    from var(--ck-ok) xyz-d65 calc(clamp(0, (0.179 - y) * 10000, 1) * 0.9505) clamp(0, (0.179 - y) * 10000, 1)
+      calc(clamp(0, (0.179 - y) * 10000, 1) * 1.089)
+  );
   --color-aviso: var(--ck-warn);
   --color-info: var(--ck-info);
 
@@ -96,6 +108,13 @@
   --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
   --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.12), 0 2px 4px -2px rgb(15 23 42 / 0.08);
   --shadow-lg: 0 18px 40px -12px rgb(15 23 42 / 0.28), 0 4px 10px -4px rgb(15 23 42 / 0.1);
+  /* Botón principal en 3D: sombra del color del acento y brillo arriba; al pasar, se levanta y la sombra crece. */
+  --shadow-boton:
+    0 10px 20px -9px color-mix(in oklab, var(--ck-acc) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  --shadow-boton-hover:
+    0 14px 26px -10px color-mix(in oklab, var(--ck-acc) 85%, transparent),
+    0 0 0 4px color-mix(in oklab, var(--ck-acc) 14%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  --shadow-peligro: 0 8px 16px -8px color-mix(in oklab, var(--ck-danger) 80%, transparent);
   --shadow-card: var(--ck-sh, 0 1px 2px rgb(15 23 42 / 0.05), 0 14px 32px -18px rgb(15 23 42 / 0.22));
   --shadow-card-hover: var(--ck-sh-hover, 0 2px 4px rgb(15 23 42 / 0.06), 0 22px 40px -18px rgb(15 23 42 / 0.3));
 
@@ -114,6 +133,10 @@
 
 :root {
   --radius: 0.75rem;
+  --peligro-texto: var(--ck-danger);
+}
+[data-theme='dark'] {
+  --peligro-texto: color-mix(in oklab, var(--ck-danger) 55%, white);
 }
 
 /* Plantilla de dos columnas: contenido que se estira + acción a su medida (encabezado de Card). */
@@ -137,5 +160,24 @@
   [data-slot] * {
     border-color: var(--ck-line);
     outline-color: color-mix(in oklab, var(--ck-acc) 50%, transparent);
+  }
+}
+
+/* Degradado del botón principal (Carlos, 1-dic-2026): del acento hacia su tono de contraste. */
+@utility bg-degradado {
+  background-image: linear-gradient(
+    135deg,
+    var(--ck-acc),
+    color-mix(in oklab, var(--ck-acc) 55%, --theme(--color-primary-contra))
+  );
+}
+
+/* Movimiento solo si nadie lo apagó: ni el sistema (prefers-reduced-motion) ni Personalizar (<html data-motion="off">).
+   Uso: animable:hover:-translate-y-px. */
+@custom-variant animable {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(html:not([data-motion='off']) *) {
+      @slot;
+    }
   }
 }

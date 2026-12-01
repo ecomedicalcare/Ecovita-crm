@@ -577,8 +577,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     puede sumar CSS viejo, `!important`, colores fijos ni `style={{…}}`**.
   - **tw-2a hecho:** 19 primitivas en `components/ui`, `/kit` › «Primitivas nuevas» y 45 choques de nombres con el CSS del
     PHP resueltos (candado `css-choques.mjs`). Detalle en el plan §10.
-  - **Sigue tw-2b:** las 13 piezas más usadas del kit por dentro con las primitivas. Antes, Carlos decide el estilo del
-    botón primario (plano o con degradado; plan §10).
+  - **tw-2b-1 hecho:** botón principal con degradado y relieve 3D (decisión de Carlos); `Boton`, `BotonEnlace` y
+    `clasesBoton` del kit por dentro con el `Button` de shadcn, misma API.
+  - **Carlos (1-dic): migración total desde cero a Tailwind + shadcn** (plan §11): fases A kit → B marco → C módulos →
+    D cierre, borrando cada hoja vieja en el mismo PR.
 - **Revisión de arquitectura (Carlos, 30-nov):** un PDF hecho por otra IA, revisado en `docs/revision-arquitectura.md`.
   Es correcto en lo general, pero cita documentos que no existen. Pendientes en orden:
   - **A1 hecho (30-nov, rama `claude/practical-planck-fcuolj`):** Vitest (56 pruebas de dinero, caja, ITBIS y NCF) y
