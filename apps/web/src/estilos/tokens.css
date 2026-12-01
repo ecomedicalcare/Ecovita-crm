@@ -41,6 +41,12 @@
   --color-primary-foreground: oklch(0.985 0.005 160);
   /* Fondo del degradado del botón: del relleno a un tono aún más profundo (Fernly: --fy-700 → --fy-950) */
   --color-primary-hondo: oklch(from var(--ck-acc) min(l, 0.36) c h);
+  /* Degradado combinado de la paleta (Carlos, 1-dic-2026): los dos colores de cada paleta base (--eco-acc → --eco-acc2,
+     el mismo par del ícono de Agenda y del botón «Listo» de Personalizar). Domina en los botones principales, la pestaña
+     activa, la opción elegida, la página activa y la burbuja de la cuenta. Luminosidad limitada a 0.5 para que la letra
+     clara se lea siempre, también en oscuro (donde la paleta usa tonos claros). */
+  --color-grad-1: oklch(from var(--eco-acc, var(--ck-acc)) min(l, 0.5) c h);
+  --color-grad-2: oklch(from var(--eco-acc2, var(--ck-acc2, var(--ck-acc))) min(l, 0.5) c h);
   /* Acento usado como texto (enlaces): profundo en claro y claro en oscuro (dark:text-primary-claro), para que se lea */
   --color-primary-claro: oklch(from var(--ck-acc) max(l, 0.8) min(c, 0.14) h);
   --color-ring: var(--ck-acc);
@@ -106,6 +112,8 @@
   /* Menú «Azul marino» de Personalizar: degradado sólido (el del CRM en oscuro) */
   --color-marino-1: #1a2f4d;
   --color-marino-2: #0f1f33;
+  /* Efecto «hondo» (cóncavo) de las barras de pestañas, filtros y paginación; claro y oscuro propios, no de la paleta */
+  --color-hondo: var(--ck-hondo-bg);
   /* Fondo de la página (el de la cabecera pegada al bajar) */
   --color-fondo-pagina: var(--body-bg, var(--ck-bg));
 
@@ -152,6 +160,8 @@
   --shadow-cabecera:
     0 14px 28px -22px rgb(15 23 42 / 0.45), inset 0 -1px 0 color-mix(in oklab, var(--ck-line) 70%, transparent);
   --shadow-cabecera-oscuro: 0 14px 28px -20px rgb(0 0 0 / 0.7), inset 0 -1px 0 rgb(255 255 255 / 0.06);
+  /* Sombra interior del efecto «hondo» (cóncavo) */
+  --shadow-hondo: var(--ck-hondo-sh);
   /* Barra de progreso de la navegación (brillo azul) */
   --shadow-progreso: 0 0 10px rgb(59 139 255 / 0.7);
   /* Burbujas oscuras (tooltip y aviso del menú) */
@@ -239,10 +249,10 @@
   }
 }
 
-/* Degradado del botón principal (Carlos, 1-dic-2026): del relleno del acento a un tono más profundo, siempre con
-   letra clara encima. */
+/* Degradado del botón principal (Carlos, 1-dic-2026): la mezcla de los dos colores de la paleta, siempre con letra
+   clara encima. */
 @utility bg-degradado {
-  background-image: linear-gradient(135deg, --theme(--color-primary), --theme(--color-primary-hondo));
+  background-image: linear-gradient(135deg, --theme(--color-grad-1), --theme(--color-grad-2));
 }
 
 /* Movimiento solo si nadie lo apagó: ni el sistema (prefers-reduced-motion) ni Personalizar (<html data-motion="off">).

@@ -8,7 +8,7 @@
     "medias": 712,
     "lineasPhp": 2455,
     "hojasEnModulos": 110,
-    "variablesUnicas": 658,
+    "variablesUnicas": 662,
     "clasesPisadas": 170,
     "estiloEnLinea": 577,
     "hexEnTsxModulos": 445,
@@ -73,7 +73,7 @@
     },
     "nuevo": {
       "hojas": 4,
-      "lineas": 746,
+      "lineas": 765,
       "hex": 4,
       "important": 0,
       "medias": 5
