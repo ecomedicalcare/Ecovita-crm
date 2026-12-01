@@ -128,7 +128,7 @@ style={{…}}: 577 · hex en .tsx: 444 · clases arbitrarias de Tailwind (x-[…
 - **Todavía no está en el CI**: la otra cuenta sigue migrando módulos con el sistema actual y el candado le pondría los
   PR en rojo. Ver la decisión 5 en §6.
 
-## 6. Decisiones para Carlos (todas juntas)
+## 6. Decisiones para Carlos (respondidas el 1-dic-2026: sí a las 5; ver `docs/plan-css-propio.md` §8)
 1. ¿Se confirma **shadcn/ui (Radix)** como base de las primitivas, en lugar de seguir con el kit propio?
 2. ¿Se aprueba la regla **«el acento solo en acciones e indicadores, nunca en texto de lectura»** (R7)?
 3. **Fuente:** ¿la actual del CRM o Plus Jakarta Sans (la del componente de 21st)?
