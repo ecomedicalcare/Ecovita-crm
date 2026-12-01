@@ -189,6 +189,18 @@
   grid-template-columns: 1fr auto;
 }
 
+/* Ventana de confirmación de shadcn (alert-dialog): cabecera + cuerpo, o con imagen arriba. */
+@utility grid-rows-cabecera {
+  grid-template-rows: auto 1fr;
+}
+@utility grid-rows-cabecera-media {
+  grid-template-rows: auto auto 1fr;
+}
+/* El mismo radio que el contenedor (área con scroll de shadcn). */
+@utility rounded-heredado {
+  border-radius: inherit;
+}
+
 /* Lista de atajos: la tecla a su medida + la descripción que se estira (fase B4). */
 @utility grid-cols-tecla-texto {
   grid-template-columns: auto 1fr;
