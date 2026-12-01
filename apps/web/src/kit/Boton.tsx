@@ -36,6 +36,8 @@ const VARIANTE = {
 export const clasesBoton = (variante: VarianteBoton = 'ghost', tamano?: 'sm' | 'lg', ocupado?: boolean) =>
   cn(
     buttonVariants({ variant: VARIANTE[variante], size: tamano ?? 'default' }),
+    // El levantarse y hundirse ya lo da .ck-btn (con transform); el de Tailwind (con translate/scale) se sumaría.
+    'animable:hover:translate-y-0 animable:active:scale-100',
     'ck-btn',
     `ck-btn--${variante}`,
     tamano && `ck-btn--${tamano}`,

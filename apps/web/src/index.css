@@ -6,6 +6,8 @@
 @layer theme, base, crm, components, utilities;
 @import 'tailwindcss';
 @import './kit/estilos/index.css' layer(crm);
+/* Puente del kit: clases ck-* rehechas con Tailwind (plan CSS propio §11, fase A). */
+@import './components/ecognia/puente-kit.css' layer(crm);
 /* Tokens de Tailwind + shadcn ligados a --ck-* (plan CSS propio, tw-1). Ver estilos/tokens.css. */
 @import './estilos/tokens.css';
 
