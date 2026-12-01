@@ -47,8 +47,7 @@ export default function PaginaReportes() {
   const excel = async () => { try { await excelReportes(await api.excel(f)); toast('ok', 'Excel generado.'); } catch (e) { toast('error', (e as Error).message); } };
   const menu = (el: HTMLElement) => abrirMenu(el, [P?.excel && { txt: 'Exportar Excel', ico: 'file-spreadsheet', fn: () => void excel() }, P?.pdf && { txt: 'Exportar PDF', ico: 'file-down', fn: pdf },
     { txt: 'Actualizar datos', ico: 'refresh-cw', fn: recargar }, { txt: 'Imprimir esta pestaña', ico: 'printer', fn: () => window.print() },
-    puede('puede_ver_contabilidad') && '-', puede('puede_ver_contabilidad') && { txt: 'Panel financiero', ico: 'chart-pie', href: '/finanzas' },
-    puede('puede_ver_contabilidad') && { txt: 'Contabilidad', ico: 'calculator', href: '/contabilidad' }]);
+    puede('puede_ver_contabilidad') && '-', puede('puede_ver_contabilidad') && { txt: 'Contabilidad', ico: 'calculator', href: '/contabilidad' }]);
   const K = d?.kpis, pulso: [string, string, string, TabRep, number | undefined, boolean][] = [
     ['citas', 'calendar-days', 'Citas agendadas', 'citas', K?.citas?.v, false], ['completadas', 'circle-check-big', 'Pacientes atendidos', 'citas', K?.completadas?.v, false],
     P?.finanzas ? ['ingresos', 'hand-coins', 'Ingresos cobrados', 'finanzas', K?.ingresos?.v, true] : ['asistencia', 'activity', 'Asistencia', 'citas', K?.asistencia?.v, false],

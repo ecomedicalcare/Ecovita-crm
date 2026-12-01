@@ -38,7 +38,7 @@ export async function eliminarEstudios(ids: number[], titulo?: string) {
   if (!r.isConfirmed) return false;
   try {
     const d = await enviar<{ msg: string }>('eliminar', { ids });
-    toast('ok', d.msg, { accion: { txt: 'Ver papelera', fn: () => abrir(rutas.papelera) } });
+    toast('ok', d.msg);
     return true;
   } catch (x) { toast('error', (x as Error).message); return false; }
 }

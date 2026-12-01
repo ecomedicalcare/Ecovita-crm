@@ -87,7 +87,7 @@ export default function PaginaValidarCert() {
         </>}
         <footer className="vc-foot">
           <p>Verificado el {dos(ahora.getDate())}/{dos(ahora.getMonth() + 1)}/{ahora.getFullYear()} a las {dos(ahora.getHours() % 12 || 12)}:{dos(ahora.getMinutes())}:{dos(ahora.getSeconds())} {ahora.getHours() < 12 ? 'AM' : 'PM'}</p>
-          <p>Verificación provista por <strong><a href="https://ecomedicc.do" target="_blank" rel="noopener noreferrer">{ce?.nombre ?? 'Ecomedicc'}</a></strong> · Sistema de Gestión Médica — República Dominicana</p>
+          <p>Verificación provista por <strong>{ce?.nombre || 'el centro médico'}</strong> · Sistema de Gestión Médica — República Dominicana</p>
           {ce?.telefono && <p>Para consultas sobre este certificado contacta directamente al centro médico: {ce.telefono}</p>}
         </footer>
       </main>

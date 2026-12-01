@@ -9,14 +9,9 @@
 .dsh-sec__t small { min-width: 1.4rem; padding: .05rem .45rem; border-radius: 99px; font-size: .72rem; text-align: center;
   color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
 
-/* ── Cabecera fija ──────────────────────────────────────────────────────────── */
+/* ── Cabecera ───────────────────────────────────────────────────────────────── */
+/* Se desplaza con el contenido en todos los tamaños (Carlos, 30-nov: deja sin efecto la cabecera fija de UI #8). */
 .dsh-cab { position: relative; display: grid; gap: .65rem; padding: .75rem 0 .8rem; }
-/* Escritorio (≥ 1025 px): la cabecera queda fija con vidrio (UI #8, aprobado por Carlos). En celular y tablet todo se
-   desplaza junto: nada queda pegado arriba ni se monta sobre el contenido. */
-@media (min-width: 1025px) {
-  .dsh-cab { position: sticky; top: 0; z-index: 5; margin-inline: -.75rem; padding-inline: .75rem; border-radius: 0 0 var(--ck-r, 18px) var(--ck-r, 18px);
-    background: color-mix(in srgb, var(--ck-bg, var(--ck-card)) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
-}
 .dsh-cab__fila { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; min-width: 0; }
 .dsh-cab__fila.is-filtros { justify-content: space-between; row-gap: .5rem; }
 .dsh-cab__id { flex: 1 1 16rem; min-width: 0; }

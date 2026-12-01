@@ -28,6 +28,8 @@ interface Notif {
 }
 
 const ruta = rutaDeClave;
+/** «Ver logs» no se migra (Carlos, 30-nov): la actividad completa está en Configuración › Seguridad › Bitácora. */
+const BITACORA = '/configuracion/seguridad?s=bitacora';
 const s = (x: number, uno: string, varios: string) => (x === 1 ? uno : varios);
 
 type AvisoPos = NonNullable<DatosMarco['avisosPos']>[number];
@@ -206,7 +208,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
         </div>
         {verLogs && (
           <div className="crm-notif-panel-footer">
-            <a href={ruta('ver_logs')} className="crm-notif-footer-link" onClick={(e) => { e.preventDefault(); setAbierto(false); navegar(ruta('ver_logs')); }}>
+            <a href={BITACORA} className="crm-notif-footer-link" onClick={(e) => { e.preventDefault(); setAbierto(false); navegar(BITACORA); }}>
               Ver toda la actividad <Icono n="arrow-right" />
             </a>
           </div>

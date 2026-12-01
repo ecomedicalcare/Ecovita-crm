@@ -19,7 +19,7 @@ type ItemPulso = { t: string; k: KpiRep; i: string; sub?: string; url: string; p
 export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   const ir = useNavigate(), { puede } = useAuth();
   const K = d.kpis, fi = d.finanzas?.ok ? d.finanzas.d : null, ag = d.agenda?.ok ? d.agenda.d : null;
-  const dinero = puede('puede_ver_finanzas') ? '/finanzas' : '/reportes', $ = (v: number) => oculto(privado, `RD$ ${nf(v, 0)}`);
+  const dinero = '/reportes', $ = (v: number) => oculto(privado, `RD$ ${nf(v, 0)}`);
   // Asistencia como el PHP: completadas / (completadas + no asistió); su variación en puntos (dashboard-data.php:352)
   const asis = (e?: { completada: number; no_show: number }) => (e && e.completada + e.no_show > 0 ? Math.round((e.completada / (e.completada + e.no_show)) * 1000) / 10 : null);
   const aV = asis(ag?.citas.estados), aP = asis(ag?.citas.estados_prev);

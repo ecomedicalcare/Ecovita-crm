@@ -3,7 +3,6 @@ import type {
   RespuestaPacientes, ResultadoDup, StatsPacientes, DatosFicha,
 } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
-import { paginaCrmPendiente } from '@/lib/crm-pendiente';
 import { rutaHcPaciente } from '../historia/rutas';
 
 /** Llamadas del módulo Pacientes (pacientes-actions.php). */
@@ -39,15 +38,14 @@ export const etiquetas = (id: number, lista: string[]) => api<RespuestaPacientes
 export const vincularCita = (citaId: number, pacienteId: number) => api<RespuestaPacientes>('/api/pacientes/vincular-cita', { method: 'POST', body: JSON.stringify({ citaId, pacienteId }) });
 
 /**
- * Accesos del paciente a otros módulos. Todos ya están en Ecognia (auditoría etapa 0 H1); solo la papelera general sigue
- * en el CRM hasta que se migre (H8).
+ * Accesos del paciente a otros módulos, todos en Ecognia (auditoría etapa 0 H1). La papelera vieja del CRM ya no se
+ * abre: la nueva se hace desde cero (docs/plan-papelera.md).
  */
 export const enCrm = {
   certificado: (id: number) => `/certificados?nuevo=1&pid=${id}`,
   factura: (id: number) => `/ventas/nueva?paciente=${id}`,
   evaluacion: (id: number) => `/evaluacion_medica/nueva?paciente_id=${id}`,
   agendar: (id: number) => `/agenda?paciente_id=${id}`,
-  papelera: () => paginaCrmPendiente('papelera.php?modulo=pacientes')!,
 };
 
 /** Historia clínica del paciente (ya migrada): la abre, o con `nueva` la crea / inicia la consulta. */

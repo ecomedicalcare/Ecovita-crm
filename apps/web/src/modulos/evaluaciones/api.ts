@@ -1,7 +1,6 @@
 import type { LineaTiempoEval, OpcionesEval, PacienteBuscaEval, PaginaEval, PulsoEval } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { paginaCrmPendiente } from '@/lib/crm-pendiente';
 
 /** Evaluación médica (evaluacion_medica_actions.php → /api/evaluaciones/:accion). */
 const B = '/api/evaluaciones/';
@@ -42,6 +41,5 @@ export const crm = {
   editar: (id: number) => `/evaluacion_medica/${id}/editar`,
   nueva: (pid: number) => `/evaluacion_medica/nueva?paciente_id=${pid}`,
   notas: (id: number, nota?: number) => (nota ? `/notas-evolucion/${nota}` : `/notas-evolucion/evaluacion/${id}`),
-  papelera: paginaCrmPendiente('papelera.php')!,
 };
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');

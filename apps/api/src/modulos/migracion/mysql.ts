@@ -9,6 +9,7 @@ let pool: mysql.Pool | null = null;
 function conexion(): mysql.Pool {
   if (!pool) {
     const e = env();
+    if (!e.DB_HOST || !e.DB_NAME || !e.DB_USER) throw new Error('Falta la conexión al MySQL del CRM (DB_HOST, DB_NAME y DB_USER en el .env): solo hace falta para copiar datos desde /migracion.');
     pool = mysql.createPool({ host: e.DB_HOST, port: e.DB_PORT, database: e.DB_NAME, user: e.DB_USER, password: e.DB_PASSWORD, dateStrings: true, connectionLimit: 2, charset: 'utf8mb4' });
     pool.on('connection', (c) => {
       (c as unknown as { query: (s: string) => void }).query('SET SESSION TRANSACTION READ ONLY');
