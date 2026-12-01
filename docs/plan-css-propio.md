@@ -399,3 +399,19 @@ En cada PR:
 - Probado con Playwright (claro, oscuro, celular): foco inicial en Cancelar, Escape cierra, la validación bloquea con su
   mensaje, se devuelve el valor y el foco vuelve al botón.
 - **Fase A completa.** Sigue la fase B (marco: menú lateral, cabecera, pie, vidrio y Personalizar).
+
+## 12. Fase B · marco (desde el 1-dic-2026)
+Rondas: **B1** pie · **B2** cabecera · **B3** menú lateral · **B4** vidrio y Personalizar · **B5** lo que quede en
+`global/`. El marco son componentes propios (`apps/web/src/marco/`), así que se rehace con utilidades de Tailwind en el
+TSX (R4), sin puente; la hoja vieja se borra entera. Mientras no llegue B4, el contenedor de cada pieza conserva su clase
+(`eco-footer`, `crm-content-header`, `crm-sidebar`) solo como gancho del vidrio, las paletas y el tono claro de
+Personalizar, que le dan fondo, borde y sombra.
+
+### B1 hecho (1-dic): pie
+- `marco/Pie.tsx` con utilidades: marca, chips (versión, Roadmap, «En línea» con pulso `motion-safe:animate-ping`),
+  enlaces de Sistema, Soporte y Legal, barra inferior y «volver arriba».
+- Se borró `marco-footer/34-footer.css` (190 líneas, con `.eco-toast`, que no se usaba). También la regla de `marca.css`
+  del logo viejo.
+- R7: el subtítulo «CRM clínico» usa el acento profundo (en oscuro, el claro); el chip «En línea» lleva texto de lectura.
+- Capturas de antes y después a 1280 px (claro y oscuro) y 390 px: mismo contenido, con la escala de Tailwind
+  (textos de 14 px en vez de 13.3 px); en el celular, una columna como antes.
