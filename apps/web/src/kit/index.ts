@@ -22,6 +22,9 @@ export { IconoEmoji, IconoLucide, emojiANombre, existeIcono, htmlIcono } from '.
 export { Ilustracion, GrupoGlow, hidratarIconos, useHidratarIconos } from './modernos';
 export { aplicarTemaChart, colores as coloresChart, conAlfa } from './temaChart';
 export { Entrada, AreaTexto } from './campos';
+// Piezas sobre shadcn con el aspecto del kit (Carlos, 1-dic-2026). El calendario va aparte: @/components/ecognia/Calendario
+export { Texto, Area, Lista, type OpcionLista } from '@/components/ecognia/Campos';
+export { TarjetaFlotante, Deslizador } from '@/components/ecognia/Flotantes';
 export { Alternar, type OpcionAlt } from './Alternar';
 export { usePaleta, type Paleta } from './usePaleta';
 export { alternarTemaGota } from './temaGota';

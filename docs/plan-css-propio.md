@@ -529,3 +529,24 @@ Personalizar, que le dan fondo, borde y sombra.
   - lo que el kit no tiene (calendario, deslizador, migas de pan, tarjeta al pasar) se arma con la primitiva de shadcn
     y el estilo del kit, y se agrega a `/kit` antes de usarlo en un módulo (R10).
 
+### Pedidos de Carlos (1-dic): degradado de la paleta, pestañas, interruptor, empresa y piezas nuevas
+- **Degradado combinado de la paleta.** Cada paleta base tiene su par (`--eco-acc → --eco-acc2`, el del ícono de Agenda y
+  el botón «Listo»). Ahora domina en todo lo que usaba el relleno del acento:
+  - botón principal, pestaña activa (`PestanasGoo`), `Alternar` y página activa;
+  - burbuja de la cuenta y caja de la empresa.
+
+  Tokens `grad-1` y `grad-2` (luminosidad limitada a 0.5). Contraste de la letra blanca medido en las 8 paletas, en
+  claro y en oscuro: 5.05 a 7.92:1.
+- **Ícono de la pestaña activa:** toma el color de la letra (claro sobre la pastilla). Antes llevaba el color de la
+  pestaña en línea y se perdía si se parecía al de la paleta. Se conserva la animación.
+- **Interruptor de tema:** fondo «hondo» (cóncavo, como la barra de pestañas): gris en claro y su oscuro propio en
+  oscuro, nunca el color de la paleta. Tokens `hondo` y `shadow-hondo`.
+- **Empresa en el menú:** tarjeta rectangular con borde sutil y degradado suave, que se levanta al pasar. La inicial va
+  en un cuadro redondeado con el degradado de la paleta.
+- **Piezas nuevas del kit** (shadcn por dentro, aspecto del kit por fuera), en `/kit` › «Kit vs shadcn» › «Nuevas en el
+  kit»:
+  - `Texto`, `Area` y `Lista` (lista propia con teclado), con etiqueta, ayuda y error;
+  - `TarjetaFlotante` (vidrio con franja del degradado) y `Deslizador` (carril hondo, tramo con degradado);
+  - todas desde `@/kit`; el `Calendario` (en español, día elegido con degradado) se importa directo de
+    `@/components/ecognia/Calendario` para no cargar react-day-picker al inicio.
+

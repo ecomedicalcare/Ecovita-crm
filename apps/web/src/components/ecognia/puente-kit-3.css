@@ -6,7 +6,7 @@
  */
 .ck-goo {
   /* La pastilla usa el mismo degradado profundo que el botón principal, con letra clara (R7) */
-  --goo-g: linear-gradient(135deg, --theme(--color-primary), --theme(--color-primary-hondo));
+  --goo-g: linear-gradient(135deg, --theme(--color-grad-1), --theme(--color-grad-2));
   --goo-drop: var(--ck-acc);
   --crm-sh-bg: var(--ck-card);
   --crm-sh-t: 6px;
@@ -65,6 +65,15 @@
 }
 .ck-goo__tab.is-active .crm-ico {
   animation: ckTabIco 0.6s var(--ck-ease);
+}
+/* El ícono lleva el color de su pestaña (--tc) y en la activa toma el de la letra (claro sobre la pastilla), para que
+   no se pierda cuando el color de la pestaña y el de la paleta se parecen (Carlos, 1-dic-2026). */
+.ck-goo__tab .crm-ico {
+  color: var(--tc, currentColor);
+  transition: color 0.3s var(--ck-ease);
+}
+.ck-goo.is-ready .ck-goo__tab.is-active .crm-ico {
+  color: currentColor;
 }
 .ck-goo__n {
   @apply inline-grid h-5.5 min-w-5.5 place-items-center rounded-full bg-muted-foreground/15 px-1.5 font-extrabold tabular-nums transition-colors;

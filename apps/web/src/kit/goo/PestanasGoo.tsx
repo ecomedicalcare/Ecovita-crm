@@ -183,7 +183,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
                 style={p.color ? ({ '--tc': p.color } as CSSProperties) : undefined}
                 onClick={() => elegir(p.valor)}
               >
-                {p.icono && <Icono n={p.icono} style={p.color ? { color: p.color } : undefined} />}
+                {p.icono && <Icono n={p.icono} />}
                 {p.bandera && <Bandera pais={p.bandera} />}
                 <span>{p.etiqueta}</span>
                 <span className={`ck-goo__n ${Number(n) > 0 ? 'has' : ''}`}>{n != null && n !== 0 ? n : ''}</span>

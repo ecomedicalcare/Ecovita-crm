@@ -1,6 +1,7 @@
 import { Movimiento } from '@/components/ecognia/Movimiento';
 import { Controles } from './Controles';
 import { Datos } from './Datos';
+import { Elegidas } from './Elegidas';
 import { Fechas } from './Fechas';
 import { Ventanas } from './Ventanas';
 
@@ -13,6 +14,9 @@ export default function MuestraComparar() {
   return (
     <Movimiento>
       <div className="mt-4 grid gap-4">
+        <h2 className="m-0 text-base font-bold">Nuevas en el kit</h2>
+        <Elegidas />
+        <h2 className="m-0 mt-4 text-base font-bold">shadcn tal cual, al lado del kit</h2>
         <Ventanas />
         <Controles />
         <Datos />

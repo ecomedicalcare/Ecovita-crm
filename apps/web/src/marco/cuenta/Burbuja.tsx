@@ -13,7 +13,7 @@ export function Burbuja({ nombre, foto, punto = true, tamano = 'size-9 text-sm' 
     <span className="eco-burbuja-wrap relative inline-grid">
       <span
         className={cn(
-          'eco-burbuja relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-linear-135 from-primary to-acc-800 leading-none font-bold tracking-wide text-primary-foreground shadow-md ring-2 ring-card',
+          'eco-burbuja relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-primary bg-degradado leading-none font-bold tracking-wide text-primary-foreground shadow-md ring-2 ring-card',
           tamano,
         )}
         aria-hidden="true"
