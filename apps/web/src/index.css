@@ -9,6 +9,7 @@
 /* Puente del kit: clases ck-* rehechas con Tailwind (plan CSS propio §11, fase A). */
 @import './components/ecognia/puente-kit.css' layer(crm);
 @import './components/ecognia/puente-kit-2.css' layer(crm);
+@import './components/ecognia/puente-kit-3.css' layer(crm);
 /* Tokens de Tailwind + shadcn ligados a --ck-* (plan CSS propio, tw-1). Ver estilos/tokens.css. */
 @import './estilos/tokens.css';
 

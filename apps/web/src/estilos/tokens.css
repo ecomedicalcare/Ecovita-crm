@@ -102,6 +102,8 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: var(--ck-r, 18px);
+  /* Barras grandes (pestañas liquid) */
+  --radius-3xl: calc(var(--ck-r, 18px) + 8px);
 
   /* ── Sombras del kit (cambian solas en oscuro dentro de .ck-page) ── */
   --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);

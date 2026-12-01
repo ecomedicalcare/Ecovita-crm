@@ -1,0 +1,121 @@
+/*
+ * Puente del kit, parte 3 (plan CSS propio §11, fase A4): PestanasGoo (kit/goo). La lógica del efecto liquid
+ * (movimiento.ts, filtro SVG, gotas) no cambia; aquí va su aspecto con utilidades sobre los tokens. El vidrio y el
+ * «hondo» de Personalizar (marco-vidrio/41-shell-v2.css, 12-contenedores.css) siguen dando el fondo de la barra.
+ * La pastilla, la pestaña activa y las gotas se mueven con transform desde JS.
+ */
+.ck-goo {
+  /* La pastilla usa el mismo degradado que el botón principal y el texto activo se calcula para que se lea (R7) */
+  --goo-g: linear-gradient(
+    135deg,
+    var(--ck-acc),
+    color-mix(in oklab, var(--ck-acc) 55%, --theme(--color-primary-contra))
+  );
+  --goo-drop: var(--ck-acc);
+  --crm-sh-bg: var(--ck-card);
+  --crm-sh-t: 6px;
+  --crm-sh-b: 6px;
+  --crm-sh-x: 6px;
+  --crm-sh-r: 20px;
+  --crm-sh-w: 64px;
+  --crm-sh-fg: var(--ck-muted);
+  --crm-sh-line: var(--ck-line);
+  --crm-sh-btn: color-mix(in oklab, var(--ck-card) 86%, white 14%);
+  @apply relative rounded-3xl border border-border bg-card/80 p-1.5 shadow-card backdrop-blur-lg backdrop-saturate-140;
+}
+.ck-goo--sticky {
+  @apply sticky top-2 z-30;
+}
+.ck-goo__svg {
+  @apply absolute size-0 overflow-hidden;
+}
+.ck-goo__tabs {
+  @apply relative flex items-center gap-0.5 overflow-x-auto rounded-3xl p-0.5;
+  scrollbar-width: none;
+}
+.ck-goo__tabs::-webkit-scrollbar {
+  display: none;
+}
+.ck-goo__layer {
+  @apply pointer-events-none absolute top-0 left-0 z-0 opacity-0 transition-opacity duration-350;
+}
+.ck-goo.is-ready .ck-goo__layer {
+  @apply opacity-100;
+}
+.ck-goo__pill {
+  @apply absolute top-0 left-0 block size-0 rounded-full shadow-boton will-change-transform;
+  background: var(--goo-g);
+}
+.ck-goo__drop {
+  @apply absolute top-0 left-0 block size-4.5 rounded-full opacity-0 will-change-transform;
+  background: var(--goo-drop);
+  transform: scale(0);
+}
+/* Texto centrado y pestañas repartidas a lo ancho (como la Agenda); si no caben, aparecen las flechas */
+.ck-goo__tab {
+  @apply relative z-1 inline-flex flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-transparent px-4 py-3 text-sm leading-none font-bold whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3.5 max-md:py-2.5 max-md:text-xs;
+  transition:
+    color 0.3s var(--ck-ease),
+    transform 0.2s var(--ck-ease);
+}
+.ck-goo__tab:active {
+  transform: scale(0.96);
+}
+.ck-goo__tab.is-active {
+  @apply text-foreground;
+}
+.ck-goo.is-ready .ck-goo__tab.is-active {
+  @apply text-primary-foreground hover:text-primary-foreground;
+}
+.ck-goo__tab.is-active .crm-ico {
+  animation: ckTabIco 0.6s var(--ck-ease);
+}
+.ck-goo__n {
+  @apply inline-grid h-5.5 min-w-5.5 place-items-center rounded-full bg-muted-foreground/15 px-1.5 font-extrabold tabular-nums transition-colors;
+  font-size: 0.68rem;
+}
+.ck-goo__n.has {
+  @apply bg-primary/15 text-foreground;
+}
+.ck-goo.is-ready .ck-goo__tab.is-active .ck-goo__n {
+  @apply bg-primary-foreground/25 text-primary-foreground;
+}
+.ck-goo__n:empty {
+  @apply hidden;
+}
+/* Punto de aviso pegado al texto de la pestaña */
+.ck-goo__dot {
+  @apply relative -top-2 -ml-1.5 size-2 shrink-0 rounded-full bg-aviso ring-2 ring-card;
+}
+.ck-goo__dot[data-k='danger'] {
+  @apply bg-destructive;
+}
+/* Sin efecto liquid (movimiento reducido o equipo lento): pastilla que se desliza, sin filtro ni gotas */
+.ck-goo.is-plain .ck-goo__drop {
+  @apply hidden;
+}
+.ck-goo.is-plain .ck-goo__pill {
+  transition:
+    transform 0.35s var(--ck-ease),
+    width 0.35s var(--ck-ease),
+    height 0.35s var(--ck-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-goo__drop {
+    @apply hidden;
+  }
+}
+/* Centradas mientras quepan (modales, barras cortas) */
+.ck-goo--centro .ck-goo__tabs > .ck-goo__tab:first-of-type {
+  @apply ml-auto;
+}
+.ck-goo--centro .ck-goo__tabs > .ck-goo__tab:last-of-type {
+  @apply mr-auto;
+}
+/* Con 2 o 3 pestañas la barra se ajusta a su contenido */
+.ck-goo.is-pocas {
+  @apply w-fit max-w-full max-sm:w-auto;
+}
+.ck-goo.is-pocas .ck-goo__tab {
+  @apply min-w-34 shrink-0 grow basis-auto max-sm:min-w-0;
+}
