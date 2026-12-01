@@ -7,7 +7,7 @@
 
 /* 2 · Toque en pantallas táctiles: los controles pequeños llegan a 40 px (en escritorio no cambia nada) */
 @media (pointer: coarse) {
-  .ck-chip, .ck-alt button, .ck-seg__btn { min-height: 40px; }
+  .ck-chip, .ck-seg__btn { min-height: 40px; }
   .ck-iconbtn { min-width: 40px; min-height: 40px; }
   .crm-sh__b { width: 36px; height: 36px; position: relative; }
   .crm-sh__b::after { content: ''; position: absolute; inset: -4px; } /* área de toque de 44 px sin agrandar el dibujo */

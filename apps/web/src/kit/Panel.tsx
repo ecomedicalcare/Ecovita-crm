@@ -27,6 +27,11 @@ export function Panel({ abierto, onCerrar, antetitulo, iconoAntetitulo, nombre, 
   const [montado, visible] = useTransicionCapa(abierto);
   const ref = useRef<HTMLElement>(null);
   useCapa(abierto, onCerrar);
+  // WCAG 2.4.3: al cerrar, el foco vuelve a lo que lo tenía al abrir
+  const previo = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (abierto) previo.current = document.activeElement as HTMLElement | null;
+  }, [abierto]);
 
   useEffect(() => {
     if (!visible) return;
@@ -34,7 +39,12 @@ export function Panel({ abierto, onCerrar, antetitulo, iconoAntetitulo, nombre, 
       const f = ref.current?.querySelector<HTMLElement>('[data-autofocus]') ?? ref.current?.querySelector<HTMLElement>('.ck-iconbtn');
       f?.focus({ preventScroll: true });
     }, 60);
-    return () => window.clearTimeout(t);
+    return () => {
+      window.clearTimeout(t);
+      const p = previo.current;
+      previo.current = null;
+      if (p?.isConnected) p.focus({ preventScroll: true });
+    };
   }, [visible]);
 
   if (!montado) return null;

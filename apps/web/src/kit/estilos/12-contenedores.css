@@ -31,7 +31,6 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 :is(.ck-card[role="search"], .ck-filters) :is(.ck-input, .ck-select, .ck-textarea),
 :is(.ck-card[role="search"], .ck-filters) .ck-search .ck-input { background: var(--ck-card); }
 .ck-card[role="search"] :is(.ck-input, .ck-select):focus { background: var(--ck-card); }
-.ck-pager__nav .ck-pg:not(.is-active):not(:disabled):not(.ck-pg--gap) { color: var(--ck-text); }
 
 /* ── 2 · Tabla con el aspecto del CRM (ck-tablecard) ─────────────────────────────────────────── */
 .ck-lista { padding: 0; gap: 0; overflow: hidden; border-radius: 22px; container: cklista / inline-size; }
