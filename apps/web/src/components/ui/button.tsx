@@ -4,16 +4,24 @@ import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-semibold whitespace-nowrap transition outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 xxs:h-auto xxs:py-2 xxs:whitespace-normal [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        // Principal: degradado del acento con relieve (sombra del color del acento que crece al pasar).
+        default:
+          'bg-primary bg-degradado text-primary-foreground shadow-boton hover:shadow-boton-hover animable:hover:-translate-y-px animable:active:scale-98',
         destructive:
-          'bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40',
+          'bg-destructive text-destructive-foreground shadow-peligro hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 animable:hover:-translate-y-px animable:active:scale-98',
         outline:
-          'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+          'border border-border bg-card shadow-xs hover:border-primary hover:bg-accent hover:text-accent-foreground animable:hover:-translate-y-px animable:active:scale-98',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        // Suave: tinte del acento; el texto es el de lectura (R7: el acento no es texto).
+        soft: 'border border-acc-400/40 bg-acc-100 text-foreground hover:bg-acc-400/30 animable:hover:-translate-y-px',
+        ok: 'bg-ok text-ok-foreground shadow-sm hover:bg-ok/90 animable:hover:-translate-y-px animable:active:scale-98',
+        aviso: 'border border-aviso/30 bg-aviso/10 text-foreground hover:bg-aviso/20',
+        'destructive-outline':
+          'border border-destructive/40 bg-transparent text-destructive-texto hover:border-destructive hover:bg-destructive/10',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         link: 'text-primary underline-offset-4 hover:underline',
       },

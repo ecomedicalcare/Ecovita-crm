@@ -2,7 +2,8 @@
 
 > **Estado:** aprobado por Carlos (1-dic-2026, las 5 decisiones de §8). Rondas `tw-N`, cada una en su PR.
 > **Hecho:** tw-0 (PR #244: inventario y línea base) · tw-1 (PR #245: tokens, `cn()`, `components.json`, candados) ·
-> tw-2a (19 primitivas en `components/ui`, muestra en `/kit`, choques de nombres con el CSS viejo resueltos).
+> tw-2a (PR #246: 19 primitivas, muestra en `/kit`, choques de nombres resueltos) · tw-2b-1 (botón con degradado 3D;
+> `Boton` del kit por dentro con `Button`). **Desde el 1-dic: migración total desde cero (§11).**
 > **Decisión de Carlos (1-dic-2026):** se hace «como se debió hacer desde un principio»:
 > - **Tailwind CSS v4 + componentes React al estilo shadcn/ui** (`components/ui`), lo que asume el prompt de 21st (§5);
 > - nada de la mezcla de hojas sueltas sin lógica.
@@ -271,3 +272,29 @@ cumple estas, lo viejo sigue las de antes hasta migrarse.
   Con el teal por defecto, el texto sobre el acento sale negro (ver §9).
 - **Sigue tw-2b:** las 13 piezas más usadas del kit (`Boton`, `Modal`, `Interruptor`…) por dentro con estas primitivas,
   sin cambiar su API, y el borrado de las hojas del PHP que quedan sin uso.
+
+## 11. Migración total desde cero (Carlos, 1-dic-2026)
+> «Acopla Tailwind y shadcn en todo lo que se usa y se requiere; si amerita reestructurar todas las clases, hazlo de cero
+> como se debe para que todo se alinee correctamente.»
+
+**Decisión:** no se adapta el CSS viejo; cada pieza y cada pantalla se rehace con Tailwind + shadcn sobre los tokens, y su
+hoja vieja se borra en el mismo PR. Se conservan las funciones, los textos, los permisos y la API de las piezas del kit
+(`@/kit` sigue exportando `Boton`, `Modal`…), para no romper los módulos mientras se migran.
+
+**Botón principal (Carlos):** degradado y relieve 3D al pasar. Va del acento hacia su tono de contraste (`bg-degradado`),
+con sombra del color del acento que crece (`shadow-boton` → `shadow-boton-hover`), se levanta 1 px y se hunde al
+pulsar (`animable:`, que respeta «reducir movimiento» del sistema y de Personalizar). Contraste medido en Chromium: en
+todas las paletas, el texto se lee en los dos extremos del degradado (mínimo 5.6:1 con el teal).
+
+### Fases
+| Fase | Qué | Se borra al cerrar |
+|---|---|---|
+| **A · Kit** | Cada pieza de `kit/*.tsx` por dentro con Tailwind + primitivas: botones (hecho), íconos de botón, interruptor, campos, `Modal`, `Panel`, menú, avisos, `Alternar`, `PestanasGoo` (Tabs + goo), paginación, lista `.ck-lista`, tarjetas, vacío, carga, gráficas | `kit/estilos/03…20` según se vacíen |
+| **B · Marco** | Menú lateral, cabecera, pie, vidrio, Personalizar y la barra del celular | `kit/estilos/global/`, `marco-*`, `01-variables` |
+| **C · Módulos** | Cada pantalla se rearma en su TSX con utilidades y piezas; ninguna hoja propia. Orden: Agenda, Dashboard y luego `docs/modulos/README.md` | `modulos/<clave>/*.css`, `kit/estilos/modulos/<clave>.css`, `ecovita/<clave>*.css` |
+| **D · Cierre** | `tw-fin` (§3) | Lo que quede del CSS viejo |
+
+En cada PR:
+- capturas de antes y después (360 y 1280 px, claro y oscuro) para Carlos;
+- `npm run verificar` con el contador de CSS viejo bajando;
+- la pieza nueva se agrega a `/kit`.

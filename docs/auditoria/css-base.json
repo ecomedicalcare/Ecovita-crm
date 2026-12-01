@@ -5,10 +5,10 @@
     "lineas": 24472,
     "hex": 3287,
     "important": 430,
-    "medias": 787,
+    "medias": 788,
     "lineasPhp": 8674,
     "hojasEnModulos": 110,
-    "variablesUnicas": 635,
+    "variablesUnicas": 642,
     "clasesPisadas": 220,
     "estiloEnLinea": 577,
     "hexEnTsxModulos": 444,
@@ -73,10 +73,10 @@
     },
     "nuevo": {
       "hojas": 1,
-      "lineas": 142,
+      "lineas": 184,
       "hex": 0,
       "important": 0,
-      "medias": 0
+      "medias": 1
     }
   },
   "hojasModulos": [
