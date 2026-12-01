@@ -415,3 +415,29 @@ Personalizar, que le dan fondo, borde y sombra.
 - R7: el subtítulo «CRM clínico» usa el acento profundo (en oscuro, el claro); el chip «En línea» lleva texto de lectura.
 - Capturas de antes y después a 1280 px (claro y oscuro) y 390 px: mismo contenido, con la escala de Tailwind
   (textos de 14 px en vez de 13.3 px); en el celular, una columna como antes.
+
+### B2 hecho (1-dic): cabecera
+- `marco/encabezado/` con utilidades:
+  - fijar menú, título del área con su punto que late, buscador y sus resultados (`Resultados.tsx`, aparte para no
+    pasar de 300 líneas);
+  - clima y reloj, campana con su panel, Personalizar, interruptor de tema (`InterruptorTema.tsx`) y aviso corto;
+  - las clases que comparten sus botones y ventanas están en `encabezado/clases.ts`.
+- La cabecera es un `@container`: se adapta a su propio ancho, como antes (con el menú fijado es más angosta que la
+  ventana). La densidad de Personalizar va con `in-data-[density=…]:`.
+- Se borró `marco-header/` (6 hojas, 1 178 líneas). También sus reglas en `10`, `12`, `global/19`, `global/20`, `32` y
+  en el vidrio (el botón de fijar menú, la densidad y el botón de Personalizar). El contador bajó de 23 635 a 22 308
+  líneas.
+- Ganchos que quedan hasta B4: `crm-content-header` (vidrio, paletas y el vidrio al bajar), y `crm-header-notif-btn`,
+  `header-search-box`, `hdr-ambient`, `theme-toggle`… (los colores de cabecera de Personalizar, `personalizar/estilos.ts`).
+- **Arreglado:** el marco no seguía la paleta de Personalizar. La cabecera, el pie, el panel de avisos y el aviso corto
+  usaban el acento por defecto (teal) en vez del de la paleta (por ejemplo, el violeta de Aurora), porque la paleta solo
+  llegaba a `.ck-page`. Ahora llega también al marco (`ecovita/personalizar.css`). El panel de avisos y sus pestañas ya
+  no salen en teal.
+- R7: los íconos de los avisos y el punto de «sin leer» llevan el color del tipo; el texto siempre es de lectura. El
+  interruptor de tema en oscuro tiene fondo propio (antes quedaba transparente).
+- Token nuevo: `shadow-control` (botones de la cabecera y buscador).
+- Capturas de antes y después a 1280 px (claro y oscuro) y 390 px, con el buscador, el panel de avisos y el menú de la
+  cuenta abiertos: mismo contenido y medidas (diferencias de 1 a 9 px por la escala de Tailwind).
+- Pendiente para B3: la burbuja de la cuenta en el menú lateral todavía usa el acento por defecto (en la cabecera ya
+  sigue la paleta). `ecovita/cuenta.css` se migra con el menú lateral, porque lo comparten.
+

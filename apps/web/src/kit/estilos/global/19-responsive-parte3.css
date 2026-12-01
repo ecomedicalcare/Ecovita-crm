@@ -84,7 +84,6 @@
         height: 180px !important;
     }
 
-    .crm-content-header h1 { font-size: 1.4rem; }
     .stat-value            { font-size: 1.6rem; }
 }
 
@@ -97,9 +96,7 @@
     /* Ocultar cromo, mostrar solo contenido */
     .crm-sidebar,
     .crm-sidebar-overlay,
-    .theme-toggle,
     .trash-button,
-    .real-time-clock,
     .actions-container,
     .filtros .action-buttons-container,
     .modal-overlay {
@@ -111,11 +108,6 @@
         width: 100% !important;
     }
 
-    .crm-content-header {
-        box-shadow: none;
-        border-bottom: 1px solid var(--gray-300);
-        margin-bottom: 16px;
-    }
 
     /* Tabla en blanco y negro */
     table {

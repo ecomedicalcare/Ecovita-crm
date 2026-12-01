@@ -14,11 +14,17 @@ import { Notificaciones } from './Notificaciones';
 import { tituloPestana } from '../marca';
 import { abrirAtajos } from '../barra/Atajos';
 import { Personalizar } from './Personalizar';
+import { cn } from '@/lib/utils';
+import { BOTON_CAB } from './clases';
+import { InterruptorTema } from './InterruptorTema';
 
 /**
  * Header del CRM = includes/header-crm.php (v6.0): fijar menú (#sidebarPin) + breadcrumb (grupo) y título; buscador /
  * paleta de comandos; clima y reloj; lupa (celular); notificaciones; Personalizar; interruptor de tema; menú de usuario.
  * Arriba del todo va integrado; al bajar toma vidrio esmerilado (html.crm-hdr-stuck, Ronda 61b).
+ * Estilos con Tailwind (plan CSS propio, fase B2). Se adapta a su propio ancho (@container): con el menú fijado el
+ * contenido es más angosto que la ventana. `crm-content-header` queda solo como gancho del vidrio, las paletas y la
+ * densidad de Personalizar (fondo, borde, sombra y el vidrio al bajar) hasta la fase B4.
  */
 export function Encabezado() {
   const { usuario, puede, salir } = useAuth();
@@ -109,26 +115,46 @@ export function Encabezado() {
   );
 
   return (
-    <header className="crm-content-header" id="crmHeader">
+    <header
+      className="crm-content-header @container sticky top-0 z-100 mb-6 flex flex-nowrap items-center justify-between gap-4 px-1 py-4 max-md:py-3 max-sm:py-2.5 in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 print:mb-4"
+      id="crmHeader"
+    >
       <span className="crm-flow" aria-hidden="true" />
-      <div className="header-title-section">
-        <div className="header-page-id">
-          <button className={`header-menu-toggle${fijo ? ' is-pinned' : ''}`} id="sidebarPin" title="Fijar menú" aria-label="Fijar/desfijar menú lateral" aria-pressed={fijo} type="button" onClick={alternarFijado}>
+      <div className="header-title-section flex min-w-0 shrink items-center gap-4 @max-lg:grow @max-lg:gap-3">
+        <div className="header-page-id flex min-w-0 items-center gap-2.5 xxs:gap-1">
+          <button
+            className={cn(
+              BOTON_CAB,
+              'header-menu-toggle max-sm:size-8 aria-pressed:border-primary/45 aria-pressed:bg-accent aria-pressed:text-primary dark:aria-pressed:border-primary-claro/40 dark:aria-pressed:text-primary-claro animable:transition-transform animable:hover:scale-110 animable:active:scale-95 [&_svg]:transition-transform [&_svg]:duration-300 aria-pressed:[&_svg]:-scale-x-100',
+            )}
+            id="sidebarPin"
+            title="Fijar menú"
+            aria-label="Fijar/desfijar menú lateral"
+            aria-pressed={fijo}
+            type="button"
+            onClick={alternarFijado}
+          >
             <IconoLucide n="panel-left" className="crm-ico" />
           </button>
           {/* Solo el área (Inicio, Operaciones, Módulos clínicos…): el título del módulo ya está en su página (Carlos, 19-nov) */}
-          <div className="header-page-texts">
-            <p className="header-page-title"><span className="header-page-dot" aria-hidden="true" />{actual ? actual.g : 'Ecognia'}</p>
+          <div className="header-page-texts flex min-w-0 flex-col">
+            <p className="header-page-title m-0 truncate text-xl leading-tight font-extrabold tracking-tight text-foreground @max-lg:line-clamp-2 @max-lg:text-sm @max-lg:whitespace-normal">
+              <span
+                className="header-page-dot relative mx-2 inline-block size-1.75 rounded-full bg-primary align-middle ring-3 ring-primary/20 after:absolute after:inset-0 after:rounded-full after:bg-inherit after:content-[''] animable:after:animate-ping dark:bg-primary-claro dark:ring-primary-claro/20"
+                aria-hidden="true"
+              />
+              {actual ? actual.g : 'Ecognia'}
+            </p>
           </div>
         </div>
       </div>
 
       <Buscador modulos={modulos} acciones={acciones} actual={actual?.k ?? ''} abiertoMovil={buscadorMovil} setAbiertoMovil={setBuscadorMovil} />
 
-      <div className="crm-header-actions">
+      <div className="crm-header-actions flex shrink-0 flex-nowrap items-center gap-3 max-sm:gap-2 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
         <Ambiente />
         <button
-          className="crm-header-notif-btn hdr-search-btn"
+          className={cn(BOTON_CAB, 'crm-header-notif-btn hdr-search-btn hidden @max-3xl:grid')}
           id="hdrSearchBtn"
           type="button"
           title="Buscar"
@@ -142,13 +168,7 @@ export function Encabezado() {
         </button>
         <Notificaciones contadores={datos?.contadores ?? null} verLogs={puede('puede_ver_logs')} cuota={datos?.avisosCuota} ncf={datos?.avisosNcf} avisosPos={datos?.avisosPos} />
         <Personalizar />
-        <button onClick={(e) => alternarTemaGota(e.currentTarget)} className="theme-toggle" role="switch" aria-checked={tema === 'dark'} title="Cambiar tema" aria-label="Cambiar tema" type="button">
-          <span className="theme-knob">
-            <span className="theme-icon hdr-sr">{tema === 'dark' ? '☀️' : '🌙'}</span>
-            <IconoLucide n="sun" className="crm-ico hdr-ico-sun" />
-            <IconoLucide n="moon" className="crm-ico hdr-ico-moon" />
-          </span>
-        </button>
+        <InterruptorTema oscuro={tema === 'dark'} />
         <BotonCuenta />
       </div>
     </header>

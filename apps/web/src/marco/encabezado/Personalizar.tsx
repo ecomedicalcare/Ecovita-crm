@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Icono } from '@/kit';
+import { cn } from '@/lib/utils';
+import { BOTON_CAB } from './clases';
 import { ModalPersonalizar } from '../personalizar/ModalPersonalizar';
 import { usePreferencias } from './usePreferencias';
 
@@ -12,7 +14,7 @@ export function Personalizar() {
   const [abierto, setAbierto] = useState(false);
   return (
     <>
-      <button className="crm-header-notif-btn crm-prefs-btn" id="crmPrefsBtn" type="button" title="Personalizar apariencia" aria-label="Personalizar la apariencia del CRM"
+      <button className={cn(BOTON_CAB, 'crm-header-notif-btn crm-prefs-btn animable:transition animable:duration-300 animable:ease-rebote animable:hover:scale-110 aria-expanded:bg-accent aria-expanded:text-primary dark:aria-expanded:text-primary-claro')} id="crmPrefsBtn" type="button" title="Personalizar apariencia" aria-label="Personalizar la apariencia del CRM"
         aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}>
         <Icono n="palette" />
       </button>

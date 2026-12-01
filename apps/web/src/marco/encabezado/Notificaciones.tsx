@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import type { AvisoCuota, AvisoNcf, ContadoresMenu, DatosMarco } from '@ecovita/shared';
 import { Icono, PestanasGoo, useMecer } from '@/kit';
+import { cn } from '@/lib/utils';
 import { rutaDeClave } from '../catalogo';
+import { BOTON_CAB, VENTANA_CAB } from './clases';
 import { rutaCuota, subCuota, textoCuota, textoNcf, useAvisosCuota } from './avisosCuota';
 
 /**
@@ -98,6 +100,15 @@ const PESTANAS = [
   { valor: 'sistema', etiqueta: 'Sistema' },
 ];
 
+/** Color de cada tipo de aviso (ícono, punto de «sin leer» y tinte): el texto siempre es de lectura (R7). */
+const TONO: Record<Notif['tono'], string> = {
+  info: 'text-primary dark:text-primary-claro',
+  danger: 'text-destructive-texto',
+  warn: 'text-aviso',
+  ok: 'text-ok',
+  muted: 'text-muted-foreground',
+};
+
 export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: { contadores: ContadoresMenu | null; verLogs: boolean; cuota?: AvisoCuota[]; ncf?: AvisoNcf[]; avisosPos?: AvisoPos[] }) {
   const [abierto, setAbierto] = useState(false);
   const [tab, setTab] = useState('todas');
@@ -148,7 +159,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
     <>
       <button
         ref={btn}
-        className={`crm-header-notif-btn${noLeidas > 0 ? ' has-unread' : ''}`}
+        className={cn(BOTON_CAB, 'crm-header-notif-btn', noLeidas > 0 && 'has-unread')}
         id="crmNotifBtn"
         title="Notificaciones"
         aria-label="Ver notificaciones"
@@ -161,54 +172,94 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
         }}
       >
         <span className={mece} style={{ display: 'inline-flex' }}><Icono n="bell" /></span>
-        <span className="crm-notif-badge" id="crmNotifBadge" aria-live="polite" style={{ display: noLeidas > 0 ? 'flex' : 'none' }}>
+        <span
+          className={cn(
+            'crm-notif-badge absolute top-1 right-1 h-4 min-w-4 items-center justify-center rounded-full border-2 border-card bg-destructive px-0.75 text-xs leading-none font-bold text-destructive-foreground',
+            noLeidas > 0 ? 'flex' : 'hidden',
+          )}
+          id="crmNotifBadge"
+          aria-live="polite"
+        >
           {badge}
         </span>
       </button>
       {createPortal(
-      <div ref={panel} className="crm-notif-panel" id="crmNotifPanel" role="dialog" aria-label="Notificaciones" aria-modal="false" style={{ display: abierto ? 'flex' : 'none', ...pos, left: pos.right !== undefined ? 'auto' : undefined }}>
-        <div className="crm-notif-panel-head">
-          <div className="crm-notif-panel-title">
-            <span className="crm-notif-panel-icon">
+      <div
+        ref={panel}
+        className={cn(
+          VENTANA_CAB,
+          'crm-notif-panel fixed top-16 right-4 z-2000 w-97.5 flex-col overflow-hidden rounded-2xl max-md:inset-x-2 max-md:top-15 max-md:w-auto max-md:max-w-none',
+          abierto ? 'flex' : 'hidden',
+        )}
+        id="crmNotifPanel"
+        role="dialog"
+        aria-label="Notificaciones"
+        aria-modal="false"
+        style={{ ...pos, left: pos.right !== undefined ? 'auto' : undefined }}
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-border px-4 pt-3.5 pb-2.5">
+          <div className="flex items-center gap-1.75">
+            <span className="inline-flex text-primary dark:text-primary-claro [&_svg]:size-4.5">
               <Icono n="bell" />
             </span>
-            <h4>Notificaciones</h4>
-            <span className="crm-notif-count-label" id="crmNotifCountLabel" style={{ display: noLeidas > 0 ? 'inline-flex' : 'none' }}>
+            <h4 className="m-0 text-base font-bold text-foreground">Notificaciones</h4>
+            <span
+              className={cn('min-w-5 justify-center rounded-full bg-primary px-1.75 py-0.5 text-xs font-bold text-primary-foreground', noLeidas > 0 ? 'inline-flex' : 'hidden')}
+              id="crmNotifCountLabel"
+            >
               {noLeidas}
             </span>
           </div>
-          <button className="crm-notif-mark-all" id="crmNotifMarkAll" type="button" onClick={() => marcar(todas.map((x) => x.id))}>
+          <button
+            className="shrink-0 cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-xs font-semibold whitespace-nowrap text-primary transition-colors duration-150 hover:bg-accent dark:text-primary-claro"
+            id="crmNotifMarkAll"
+            type="button" onClick={() => marcar(todas.map((x) => x.id))}>
             Marcar todas como leídas
           </button>
         </div>
-        <div className="crm-notif-tabs">
+        <div className="border-b border-border px-2.5 py-2">
           <PestanasGoo pestanas={PESTANAS} activa={tab} onCambiar={setTab} etiqueta="Tipo de notificación" />
         </div>
-        <div className="crm-notif-list" id="crmNotifList">
+        <div className="max-h-90 overflow-y-auto py-1" id="crmNotifList">
           {!filtradas.length ? (
-            <div className="crm-notif-empty">
-              <span className="crm-notif-empty-icon">
+            <div className="px-4 py-10 text-center text-sm text-muted-foreground">
+              <span className="mb-2 flex justify-center opacity-50 [&_svg]:size-7.5">
                 <Icono n="bell-off" />
               </span>
               Sin notificaciones en esta categoría
             </div>
           ) : (
             filtradas.map((x) => (
-              <div key={x.id} className={`crm-notif-item${x.leida ? '' : ' unread'}`} data-id={x.id} data-tono={x.tono} role="button" tabIndex={0} onClick={() => ir(x)} onKeyDown={(e) => e.key === 'Enter' && ir(x)}>
-                <div className="crm-notif-item-icon">
+              <div
+                key={x.id}
+                className={cn(
+                  'crm-notif-item relative mx-1.5 my-0.5 flex cursor-pointer gap-2.5 rounded-xl py-2.5 pr-3 pl-4 transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:py-3.25',
+                  TONO[x.tono],
+                  !x.leida && 'unread bg-current/6 before:absolute before:top-1/2 before:left-1.25 before:size-1.5 before:-translate-y-1/2 before:rounded-full before:bg-current',
+                )}
+                data-id={x.id}
+                data-tono={x.tono}
+                role="button"
+                tabIndex={0}
+                onClick={() => ir(x)}
+                onKeyDown={(e) => e.key === 'Enter' && ir(x)}
+              >
+                <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-current/12 dark:bg-current/18 [&_svg]:size-4.5">
                   <Icono n={x.icono} />
                 </div>
-                <div className="crm-notif-item-body">
-                  <div className="crm-notif-item-text">{x.texto}</div>
-                  <div className="crm-notif-item-sub">{`${x.sub} · ${hace(x.ts)}`}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm leading-snug text-foreground">{x.texto}</div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">{`${x.sub} · ${hace(x.ts)}`}</div>
                 </div>
               </div>
             ))
           )}
         </div>
         {verLogs && (
-          <div className="crm-notif-panel-footer">
-            <a href={BITACORA} className="crm-notif-footer-link" onClick={(e) => { e.preventDefault(); setAbierto(false); navegar(BITACORA); }}>
+          <div className="border-t border-border px-4 py-2.5 text-center">
+            <a
+              href={BITACORA}
+              className="inline-flex items-center gap-1.25 text-xs font-semibold text-primary no-underline hover:underline dark:text-primary-claro [&_svg]:size-3.5" onClick={(e) => { e.preventDefault(); setAbierto(false); navegar(BITACORA); }}>
               Ver toda la actividad <Icono n="arrow-right" />
             </a>
           </div>
