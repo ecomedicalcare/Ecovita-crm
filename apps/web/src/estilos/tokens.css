@@ -96,6 +96,18 @@
   --color-barra-linea: var(--sg-sep);
   --color-barra-campo: var(--sg-field);
   --color-barra-vidrio-borde: var(--sg-bd);
+  /* Vidrio del marco (fase B4): degradado de la isla del menú y de los atajos; claro, oscuro, paletas y «marino» lo
+     cambian por variables (--sg-*). */
+  --color-vidrio-1: var(--sg-glass);
+  --color-vidrio-2: var(--sg-glass-2);
+  /* Barra de progreso de la navegación: del verde vivo al azul de la paleta */
+  --color-progreso-1: var(--sg-live, #00d4a8);
+  --color-progreso-2: var(--sg-f1, #3b8bff);
+  /* Menú «Azul marino» de Personalizar: degradado sólido (el del CRM en oscuro) */
+  --color-marino-1: #1a2f4d;
+  --color-marino-2: #0f1f33;
+  /* Fondo de la página (el de la cabecera pegada al bajar) */
+  --color-fondo-pagina: var(--body-bg, var(--ck-bg));
 
   /* ── Tipografía: la del CRM (decisión de Carlos, 1-dic-2026) ── */
   --font-sans: var(--font-family-base);
@@ -116,6 +128,9 @@
   --radius-2xl: var(--ck-r, 18px);
   /* Barras grandes (pestañas liquid) */
   --radius-3xl: calc(var(--ck-r, 18px) + 8px);
+  /* Isla del menú lateral: abierta y colapsada (más redonda) */
+  --radius-isla: 1.75rem;
+  --radius-isla-colapsada: 2.125rem;
 
   /* ── Sombras del kit (cambian solas en oscuro dentro de .ck-page) ── */
   --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
@@ -131,6 +146,14 @@
   /* Ítem activo del menú lateral: brillo arriba y sombra azul suave (en oscuro, más honda) */
   --shadow-item-activo: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 6px 18px rgb(30 100 220 / 0.16);
   --shadow-item-activo-oscuro: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 6px 22px rgb(30 100 220 / 0.3);
+  /* Isla de vidrio del menú y de los atajos: sombra del vidrio + brillo arriba + filo */
+  --shadow-vidrio: var(--sg-shadow), inset 0 1px 0 var(--sg-hi), inset 0 0 0 1px var(--sg-edge);
+  /* Cabecera pegada al bajar: sombra corta y una línea abajo (claro y oscuro) */
+  --shadow-cabecera:
+    0 14px 28px -22px rgb(15 23 42 / 0.45), inset 0 -1px 0 color-mix(in oklab, var(--ck-line) 70%, transparent);
+  --shadow-cabecera-oscuro: 0 14px 28px -20px rgb(0 0 0 / 0.7), inset 0 -1px 0 rgb(255 255 255 / 0.06);
+  /* Barra de progreso de la navegación (brillo azul) */
+  --shadow-progreso: 0 0 10px rgb(59 139 255 / 0.7);
   /* Burbujas oscuras (tooltip y aviso del menú) */
   --shadow-burbuja: 0 10px 24px -8px rgb(15 23 42 / 0.55);
   --shadow-peligro: 0 8px 16px -8px color-mix(in oklab, var(--ck-danger) 80%, transparent);
@@ -164,6 +187,11 @@
 /* Plantilla de dos columnas: contenido que se estira + acción a su medida (encabezado de Card). */
 @utility grid-cols-contenido-accion {
   grid-template-columns: 1fr auto;
+}
+
+/* Lista de atajos: la tecla a su medida + la descripción que se estira (fase B4). */
+@utility grid-cols-tecla-texto {
+  grid-template-columns: auto 1fr;
 }
 
 /* Ítem del menú lateral (fase B3): caja del ícono + texto + contador (+ flecha del submenú). Táctil y con mouse. */

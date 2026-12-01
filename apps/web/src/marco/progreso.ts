@@ -13,9 +13,12 @@ let itemNav: HTMLElement | null = null;
 function crearBarra() {
   if (barra?.isConnected) return barra;
   barra = document.createElement('div');
-  barra.className = 'crm-navbar';
+  // Estilos con Tailwind (plan CSS propio, fase B4); `crm-navbar` queda como gancho de las variables del vidrio
+  barra.className =
+    'crm-navbar pointer-events-none absolute inset-x-0 -bottom-px z-5 h-0.75 overflow-hidden rounded-xs opacity-0 transition-opacity duration-300 [&.is-on]:opacity-100 [&.is-top]:fixed [&.is-top]:top-0 [&.is-top]:bottom-auto [&.is-top]:z-3000 [&.is-top]:rounded-none print:hidden';
   barra.setAttribute('aria-hidden', 'true');
   relleno = document.createElement('i');
+  relleno.className = 'block h-full w-0 rounded-xs bg-linear-to-r from-progreso-1 to-progreso-2 shadow-progreso transition-[width] duration-200';
   barra.appendChild(relleno);
   const hdr = document.querySelector('.crm-content-header');
   if (hdr) hdr.appendChild(barra);

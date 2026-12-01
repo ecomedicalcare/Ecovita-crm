@@ -470,3 +470,38 @@ Personalizar, que le dan fondo, borde y sombra.
 - Capturas de antes y después a 1280 px (colapsado, tooltip, fijado en claro y oscuro, flyout, favoritos y submenú,
   vista previa, menú marino), a 900 px y a 390 px con el cajón abierto: mismas medidas; los ítems a menos de 3 px.
 
+### B4 hecho (1-dic): vidrio del marco y atajos
+- Aspecto pasado a los componentes:
+  - la isla del menú (`BarraLateral.tsx`): degradado, desenfoque, borde, brillo y sombra; «vidrio fuerte», «sin
+    vidrio», marino, más contraste y menos transparencia del sistema;
+  - la línea de la cabecera y su vidrio al bajar (`in-[.crm-hdr-stuck]:`), y la línea del pie;
+  - la barra de progreso (`progreso.ts`) y el relleno del ítem que se está abriendo (`is-navegando`);
+  - el panel de atajos (`Atajos.tsx`).
+- Tokens nuevos: `vidrio-1/2`, `progreso-1/2`, `marino-1/2`, `fondo-pagina`, `shadow-vidrio`, `shadow-cabecera` (y
+  oscuro), `shadow-progreso`, `rounded-isla` (y colapsada), `grid-cols-tecla-texto`. Leen las variables del vidrio
+  (`--sg-*`), así las paletas y el modo oscuro siguen mandando.
+- Se borró:
+  - `40-shell-glass-parte3.css`;
+  - de `parte1`, todo menos las variables;
+  - de `parte2`, todo menos transiciones, carga sin animar y scroll sutil;
+  - de `41-shell-v2`, cabecera y pie integrados, isla, densidad del menú y reglas muertas (`crm-btn-create`,
+    `dash-*`, el panel viejo `crm-prefs*`);
+  - lo muerto de `personalizar.css`, `paleta-aurora.css` y `12-contenedores.css`.
+
+  El contador bajó de 20 468 a 19 902 líneas.
+- **Arreglado:**
+  - los íconos del menú crecían dos veces al pasar el mouse (la regla vieja con `transform` se sumaba a `scale`);
+  - la densidad de Personalizar agrandaba los ítems con mouse: ahora solo cambia en táctil, como en el CRM;
+  - el interruptor de tema en oscuro con Aurora pintaba su degradado viejo encima;
+  - **menú marino con Aurora:** el ítem activo y el acento eran violeta oscuro sobre azul marino y no se leían.
+    Ahora van en violeta claro con letra blanca.
+- Siguen en las hojas, para B5:
+  - variables de tema y paletas por `data-*` (`--sg-*`, `--eco-*`, marino, corriente);
+  - corriente de fondo, fondo del `body`, transiciones entre páginas, `crm-sin-anim`, `data-motion=off`,
+    contenedor encajado;
+  - vidrio de los contenedores de los módulos y `layout-guard`.
+- `personalizar/estilos.ts` (colores propios del menú y la cabecera) no cambió: sigue usando los ganchos, que se
+  conservan.
+- Capturas de antes y después a 1280 px con 8 variantes de Personalizar (claro, oscuro, Aurora en los dos temas,
+  marino, sin vidrio en los dos temas, salvia), la cabecera pegada al bajar y los atajos: iguales salvo los arreglos.
+

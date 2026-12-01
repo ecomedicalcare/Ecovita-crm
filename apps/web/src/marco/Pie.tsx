@@ -12,8 +12,8 @@ import { useMarco } from './useDatosMarco';
  * Pie global = includes/footer.php (v6.0): marca real de la clínica (logo, nombre, eslogan, RNC, teléfono, correo),
  * versión del CRM y «En línea»; enlaces Sistema (según permisos) / Soporte / Legal; barra inferior con © , contacto,
  * pista del buscador (Ctrl/⌘ K) y cerrar sesión; botón «volver arriba» (aparece pasados 600 px).
- * Estilos con Tailwind (plan CSS propio, fase B1). `eco-footer` queda solo como gancho del vidrio de Personalizar
- * (fondo, borde y sombra del marco, kit/estilos/marco-vidrio) hasta la fase B4.
+ * Estilos con Tailwind (plan CSS propio, fase B1). `eco-footer` queda como gancho de las variables del marco
+ * y de Personalizar; la línea de arriba va aquí desde la fase B4.
  */
 const CRM_VERSION = 'v3.0';
 const SISTEMA = ['dashboard', 'agenda', 'pacientes', 'medicos', 'certificados', 'pacs'];
@@ -96,10 +96,9 @@ export function Pie() {
   return (
     <>
       <footer
-        className="eco-footer relative isolate mt-12 mb-5 overflow-hidden rounded-3xl text-muted-foreground max-md:mt-8 max-md:mb-4 max-md:rounded-2xl print:hidden"
+        className="eco-footer relative isolate mt-12 mb-5 overflow-hidden rounded-3xl border-t border-border/80 text-muted-foreground max-md:mt-8 max-md:mb-4 max-md:rounded-2xl print:hidden"
         role="contentinfo"
       >
-        <span className="crm-flow" aria-hidden="true" />
         <div className="mx-auto flex max-w-350 flex-wrap items-start gap-12 px-8 pt-9 pb-6.5 max-md:flex-col max-md:gap-7 max-md:px-5 max-md:pt-6.5 max-md:pb-5">
           <div className="min-w-55 shrink grow-0 basis-70 max-md:min-w-0 max-md:basis-auto">
             <div className="mb-3.5 flex items-center gap-3">
