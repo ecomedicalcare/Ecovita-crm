@@ -1,3 +1,4 @@
+import { DET } from './clasesDetalle';
 import { ESTADO } from './vistas/clasesLista';
 import { Clinico, Documentos, LineaTiempo, frase } from './DetalleExtras';
 import { Link } from 'react-router-dom';
@@ -50,9 +51,9 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
         {op.perm.editar && ['pendiente', 'confirmada'].includes(c.estado) && <Boton variante="ghost" icono="calendar-clock" onClick={() => accion(c, 'editar')}>Editar o reagendar</Boton>}
         {op.perm.hc && c.paciente_id && <BotonEnlace variante="primary" icono="stethoscope" href={rutaHcPaciente(c.paciente_id, { nueva: activa, cita: activa ? c.id : null })}>{activa ? 'Atender' : 'Historia clínica'}</BotonEnlace>}
       </>}>
-      <div className="ag-det">
+      <div className={DET.raiz}>
         {pe && (
-          <div className="ag-det__acts">
+          <div className={DET.acciones}>
             {principal && btn(principal[0], principal[1], principal[2], 'primary')}
             {esHoy && c.hora_inicio_atencion && activa && btn('llamar', `Volver a llamar${c.llamados > 1 ? ` (${c.llamados})` : ''}`, 'bell-ring')}
             <Boton variante="ghost" tamano="sm" icono="chevron-down" onClick={(e) => abrirMenu(e.currentTarget, [
@@ -72,21 +73,21 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
           </div>
         )}
         <LineaTiempo c={c} />
-        <dl className="ag-det__kv">
+        <dl className={DET.datos}>
           <dt><Icono n="calendar" /> Fecha</dt><dd>{diaLargo(c.fecha)} · {c.hora ? h12(c.hora) : 'Sin hora'} <small>· {c.duracion} min{c.duracion_manual ? ' (ajustada)' : ''}</small></dd>
           {c.medico_nombre && <><dt><Icono n="stethoscope" /> Médico</dt><dd>{c.medico_nombre}</dd></>}
           {!!d?.extras?.recursos.length && <><dt><Icono n="monitor" /> Sala o equipo</dt><dd>{[...new Set(d.extras.recursos.map((r) => r.recurso))].join(', ')}</dd></>}
           {d?.extras?.agendo && <><dt><Icono n="user-round" /> Agendó</dt><dd>{d.extras.agendo}</dd></>}
           {c.hora_llegada && <><dt><Icono n="log-in" /> Llegada</dt><dd>{h12(c.hora_llegada.slice(11, 16))}{c.hora_inicio_atencion ? ` · atención ${h12(c.hora_inicio_atencion.slice(11, 16))}` : ` · esperando ${hace(c.hora_llegada).replace('hace ', '')}`}</dd></>}
         </dl>
-        <section className="ag-det__sec">
+        <section className={DET.seccion}>
           <h5><Icono n="clipboard-list" /> Estudios</h5>
           {c.estudios.length ? (
-            <ul className="ag-det__est">{c.estudios.map((e, i) => <li key={i}><b>{e.estudio}</b>{e.medico_nombre && <small>{e.medico_nombre}</small>}<span>{dinero(e.costo)}</span></li>)}</ul>
+            <ul className={DET.estudios}>{c.estudios.map((e, i) => <li key={i}><b>{e.estudio}</b>{e.medico_nombre && <small>{e.medico_nombre}</small>}<span>{dinero(e.costo)}</span></li>)}</ul>
           ) : <p>{c.estudio ?? '—'}</p>}
           {!!c.serie_id && <p className="ck-hint"><Icono n="repeat" /> Cita {c.serie_n ?? ''} de una serie repetida</p>}
           {c.costo_final != null && (
-            <p className="ag-det__total">
+            <p className={DET.total}>
               {c.descuento_valor ? <small>Original {dinero(c.costo_original)} · descuento {c.descuento_tipo === 'porcentaje' ? `${c.descuento_valor}%` : dinero(c.descuento_valor)}{c.descuento_motivo ? ` (${c.descuento_motivo})` : ''}</small> : null}
               {c.cobertura > 0 && <small>{c.ars_nombre ?? 'ARS'} cubre {dinero(c.cobertura)}{c.ars_autorizacion ? ` · autorización ${c.ars_autorizacion}` : ''}{c.ars_afiliado ? ` · afiliado ${c.ars_afiliado}` : ''}</small>}
               <b>{c.cobertura > 0 ? 'Paga el paciente' : 'Total'} {dinero(c.costo_final)}</b>
@@ -98,9 +99,9 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
           <Documentos x={d?.extras} />
           {d?.cita.pagado_por_nombre && <p className="ck-hint">Cobró {d.cita.pagado_por_nombre}{c.pagado_at ? ` · ${fechaHora(c.pagado_at)}` : ''}{d.cita.asiento_numero ? ` · asiento ${d.cita.asiento_numero}` : ''}</p>}
         </section>
-        <section className="ag-det__sec">
+        <section className={DET.seccion}>
           <h5><Icono n="user-round" /> Paciente</h5>
-          <div className="ag-det__contacto">
+          <div className={DET.contacto}>
             {c.telefono && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={`tel:${c.telefono}`}><Icono n="phone" /> {c.telefono}</a>}
             {c.telefono && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={wa(c.telefono, c.nombre)} target="_blank" rel="noopener"><Icono n="message-circle" /> WhatsApp</a>}
             {c.email && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={`mailto:${c.email}`}><Icono n="mail" /> Correo</a>}
@@ -116,7 +117,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
               ])}>Avisar</Boton>
             )}
           </div>
-          <p className="ag-det__pac">
+          <p className={DET.paciente}>
             {c.cedula_pasaporte && <span><Icono n="id-card" /> {c.cedula_pasaporte}</span>}
             {d?.cita.edad != null && <span><Icono n="cake" /> {d.cita.edad} años</span>}
             {d?.cita.sexo && <span>{d.cita.sexo === 'F' ? 'Femenino' : d.cita.sexo === 'M' ? 'Masculino' : d.cita.sexo}</span>}
@@ -127,16 +128,16 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             : <p className="ck-hint"><Icono n="user-x" /> Sin ficha de paciente vinculada.</p>}
         </section>
         <Clinico x={d?.extras} />
-        {(c.notas || c.mensaje_contacto) && <section className="ag-det__sec"><h5><Icono n="sticky-note" /> Notas</h5>{c.notas && <p className="hc-pre">{c.notas}</p>}{c.mensaje_contacto && <p className="hc-pre ck-muted">{c.mensaje_contacto}</p>}</section>}
-        {c.imagen_receta && <section className="ag-det__sec"><h5><Icono n="image" /> Receta adjunta</h5><a href={urlArchivo(c.imagen_receta) ?? '#'} target="_blank" rel="noopener"><img className="ag-det__img" src={urlArchivo(c.imagen_receta) ?? ''} alt="Receta adjunta" /></a></section>}
+        {(c.notas || c.mensaje_contacto) && <section className={DET.seccion}><h5><Icono n="sticky-note" /> Notas</h5>{c.notas && <p className="hc-pre">{c.notas}</p>}{c.mensaje_contacto && <p className="hc-pre ck-muted">{c.mensaje_contacto}</p>}</section>}
+        {c.imagen_receta && <section className={DET.seccion}><h5><Icono n="image" /> Receta adjunta</h5><a href={urlArchivo(c.imagen_receta) ?? '#'} target="_blank" rel="noopener"><img className={DET.imagen} src={urlArchivo(c.imagen_receta) ?? ''} alt="Receta adjunta" /></a></section>}
         {!!d?.historial.length && (
-          <section className="ag-det__sec"><h5><Icono n="history" /> Historial</h5>
-            <ul className="ag-det__hist">{d.historial.map((h, i) => <li key={i}><b>{frase(h.accion, h.estado_nuevo)}</b><small>{fechaHora(h.fecha)}{h.usuario ? ` · ${h.usuario}` : ''}</small></li>)}</ul>
+          <section className={DET.seccion}><h5><Icono n="history" /> Historial</h5>
+            <ul className={DET.historial}>{d.historial.map((h, i) => <li key={i}><b>{frase(h.accion, h.estado_nuevo)}</b><small>{fechaHora(h.fecha)}{h.usuario ? ` · ${h.usuario}` : ''}</small></li>)}</ul>
           </section>
         )}
         {!!d?.logs.length && (
-          <section className="ag-det__sec"><h5><Icono n="send" /> Notificaciones</h5>
-            <ul className="ag-det__hist">{d.logs.map((l, i) => <li key={i} className={l.estado === 'fallido' ? 'is-fallo' : ''} title={l.error ?? undefined}><b>{l.tipo.replace(/_/g, ' ')}</b> · {l.canal}{l.estado === 'fallido' ? ' · no llegó' : ''}<small>{fechaHora(l.fecha_envio)}</small></li>)}</ul>
+          <section className={DET.seccion}><h5><Icono n="send" /> Notificaciones</h5>
+            <ul className={DET.historial}>{d.logs.map((l, i) => <li key={i} className={l.estado === 'fallido' ? DET.fallo : undefined} title={l.error ?? undefined}><b>{l.tipo.replace(/_/g, ' ')}</b> · {l.canal}{l.estado === 'fallido' ? ' · no llegó' : ''}<small>{fechaHora(l.fecha_envio)}</small></li>)}</ul>
           </section>
         )}
         <p className="ck-hint">Registrada {c.fecha_registro ? fechaHora(c.fecha_registro) : '—'}{c.ultimo_recordatorio ? ` · último recordatorio ${hace(c.ultimo_recordatorio)}` : ''}</p>
@@ -148,7 +149,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
 /** Acciones del cobro: cobrar (si tiene costo y no está cobrada) o recibo, corregir (administradores) y anular. */
 function Cobro({ c, op, accion }: { c: CitaAgenda; op: OpcionesAgenda; accion: (c: CitaAgenda, a: AccionCita) => void }) {
   if (c.pagado) return (
-    <div className="ag-det__cobro">
+    <div className={DET.cobro}>
       <Boton variante="ghost" tamano="sm" icono="printer" onClick={() => accion(c, 'recibo')}>Recibo</Boton>
       {(op.perm.anularCobro || (op.perm.corregirCobro && !!c.metodo_pago_id)) && <Boton variante="ghost" tamano="sm" icono="chevron-down" onClick={(e) => abrirMenu(e.currentTarget, [
         op.perm.corregirCobro && !!c.metodo_pago_id && { ico: 'pencil', txt: 'Corregir método, cuenta o fecha', fn: () => accion(c, 'corregir_cobro') },
@@ -157,5 +158,5 @@ function Cobro({ c, op, accion }: { c: CitaAgenda; op: OpcionesAgenda; accion: (
     </div>
   );
   if (!(Number(c.costo_final) > 0) || ['cancelada', 'no_show'].includes(c.estado)) return null;
-  return <div className="ag-det__cobro"><Boton variante="soft" tamano="sm" icono="banknote" onClick={() => accion(c, 'cobrar')}>Cobrar {dinero(c.costo_final)}</Boton></div>;
+  return <div className={DET.cobro}><Boton variante="soft" tamano="sm" icono="banknote" onClick={() => accion(c, 'cobrar')}>Cobrar {dinero(c.costo_final)}</Boton></div>;
 }

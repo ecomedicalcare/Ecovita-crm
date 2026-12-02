@@ -644,3 +644,16 @@ En C-ag2a:
   capa propia); ahora se ve.
 - Ojo: el CSS inicial va en 82 KB gzip (tope 90). Las utilidades de la Agenda van en el CSS global; si se acerca al tope,
   pasar los `tokens-agenda*.css` a la hoja del módulo.
+
+### C-ag4b hecho (2-dic): resumen de la vista, tarjeta rápida y detalle de la cita
+- Tailwind en `ResumenVista.tsx`, `Tarjeta.tsx`, `Detalle.tsx`, `DetalleExtras.tsx` y `Origen.tsx`, con
+  `clasesResumen.ts`, `clasesTarjeta.ts` y `clasesDetalle.ts`. Se quitaron 120 reglas y 6 animaciones. Mismo método de
+  estilos calculados antes/después.
+- Tokens nuevos en `tokens-agenda.css`: `text-dato` (0.84rem) y `text-monto` (0.95rem), los tamaños de datos de la
+  Agenda; `bg-acento` (el acento sin oscurecer, para barras dentro de paneles con su propio acento) y `text-web`.
+- Pedido de Carlos: «Resumen» abierto y «Más filtros» con filtros activos se ven presionados (gris cóncavo, `HUNDIDO`),
+  sin el tinte de la paleta.
+- R7: el monto de «Promedio por cita» y el ícono de los documentos pasan al color de lectura.
+- Corrección: en el detalle, las rayas entre secciones y entre estudios no se veían porque usaban `--ag-line`, que no
+  existe en el panel lateral (va fuera de `.ag-page`); ahora se ven. El chip «Admin» de la tarjeta ya no sale doble.
+- El zafacón pasa a C-ag4c con el arrastre (el JS le cambia clases mientras se arrastra).

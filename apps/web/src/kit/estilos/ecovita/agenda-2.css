@@ -5,27 +5,9 @@
 /* Sala de espera */
 
 /* Detalle de la cita */
-.ag-det { display: flex; flex-direction: column; gap: 1rem; }
-.ag-det__acts { display: flex; flex-wrap: wrap; gap: .4rem; padding-bottom: .9rem; border-bottom: 1px solid var(--ag-line); }
-.ag-det__kv { display: grid; grid-template-columns: max-content 1fr; gap: .4rem .8rem; margin: 0; font-size: .86rem; }
-.ag-det__kv dt { display: inline-flex; align-items: center; gap: .35rem; color: var(--ck-muted); font-size: .76rem; }
-.ag-det__kv dd { margin: 0; }
-.ag-det__sec h5 { margin: 0 0 .4rem; display: flex; align-items: center; gap: .35rem; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ck-muted); }
-.ag-det__sec p { margin: .2rem 0; font-size: .86rem; }
-.ag-det__est { list-style: none; margin: 0; padding: 0; } .ag-det__est li { display: grid; grid-template-columns: 1fr auto; gap: 0 .6rem; padding: .35rem 0; border-bottom: 1px dashed var(--ag-line); font-size: .86rem; }
-.ag-det__est small { grid-column: 1; color: var(--ck-muted); font-size: .74rem; } .ag-det__est span { grid-row: 1; grid-column: 2; font-variant-numeric: tabular-nums; }
-.ag-det__total { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; }
-.ag-det__total small { flex-basis: 100%; color: var(--ck-muted); }
-.ag-det__contacto { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .4rem; }
-.ag-det__pac { display: flex; flex-wrap: wrap; gap: .3rem .8rem; color: var(--ck-muted); } .ag-det__pac span { display: inline-flex; align-items: center; gap: .25rem; }
-.ag-det__img { max-width: 100%; border-radius: 10px; outline: 1px solid rgba(0,0,0,.1); outline-offset: -1px; }
-.ag-det__hist { list-style: none; margin: 0; padding: 0; font-size: .8rem; } .ag-det__hist li { display: flex; flex-wrap: wrap; gap: .1rem .4rem; padding: .25rem 0; }
-.ag-det__hist small { color: var(--ck-muted); margin-left: auto; }
 
 /* Teléfono y tablet */
 /* Sin cajas dentro del panel: las secciones del detalle solo se separan con aire y una línea */
-.ag-det .ag-det__sec { background: none; border: 0; box-shadow: none; padding: 0 0 .9rem; border-radius: 0; border-bottom: 1px solid var(--ag-line); }
-.ag-det .ag-det__sec:last-of-type { border-bottom: 0; }
 /* Lista de espera */
 .ag-esp { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ag-esp__i { display: flex; align-items: center; gap: .6rem; padding: .7rem 0; border-bottom: 1px solid var(--ag-line); }

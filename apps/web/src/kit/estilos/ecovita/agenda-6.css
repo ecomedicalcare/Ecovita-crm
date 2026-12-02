@@ -20,7 +20,6 @@
 .ag-avi__canales { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .ag-avi__canales li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .2rem .6rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--ck-line); }
 .ag-avi__canales small { grid-column: 2 / -1; font-size: .76rem; color: var(--ck-muted); }
-.ag-det__hist li.is-fallo b { color: #dc2626; }
 @media (max-width: 640px) {
   .ag-avi__fila { grid-template-columns: 6.5rem minmax(0, 1fr) auto; }
   .ag-avi__fila > .ck-select { grid-column: 1 / 3; }

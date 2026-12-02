@@ -1,3 +1,4 @@
+import { TAR } from './clasesTarjeta';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Origen } from './Origen';
 import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
@@ -70,47 +71,47 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
   const cobrable = pe && !c.pagado && Number(c.costo_final) > 0 && !['cancelada', 'no_show'].includes(c.estado);
 
   return (
-    <div ref={caja} className="ag-tar" role="dialog" aria-modal="false" aria-label={`Cita de ${c.nombre}`} style={{ ['--k' as string]: colorDe(c), left: pos?.x, top: pos?.y, visibility: pos ? 'visible' : 'hidden' }}>
-      <header className="ag-tar__cab" onPointerDown={agarrar}>
-        <span className="ag-tar__asa" aria-hidden="true"><Icono n="grip-vertical" className="rotate-90" /></span>
-        <div className="ag-tar__quien">
-          <span className="ag-tar__av" aria-hidden="true">{(c.nombre.trim()[0] ?? '?').toUpperCase()}</span>
+    <div ref={caja} className={TAR.raiz} role="dialog" aria-modal="false" aria-label={`Cita de ${c.nombre}`} style={{ ['--k' as string]: colorDe(c), left: pos?.x, top: pos?.y, visibility: pos ? 'visible' : 'hidden' }}>
+      <header className={TAR.cabeza} onPointerDown={agarrar}>
+        <span className={TAR.asa} aria-hidden="true"><Icono n="grip-vertical" className="rotate-90" /></span>
+        <div className={TAR.quien}>
+          <span className={TAR.avatar} aria-hidden="true">{(c.nombre.trim()[0] ?? '?').toUpperCase()}</span>
           <b>{c.nombre || 'Sin nombre'}</b>
         </div>
-        <div className="ag-tar__chips">
+        <div className={TAR.chips}>
           <span>{nombreEstado(c)}{c.turno ? ` · ${c.turno}` : ''}</span>
-          {c.urgente && <span className="is-urg">Urgente</span>}
+          {c.urgente && <span className={TAR.urgente}>Urgente</span>}
           <Origen c={c} />
         </div>
-        <BotonIcono icono="x" etiqueta="Cerrar" className="ag-tar__x" onClick={onCerrar} />
+        <BotonIcono icono="x" etiqueta="Cerrar" className={TAR.cerrar} onClick={onCerrar} />
       </header>
-      <div className="ag-tar__cuerpo">
+      <div className={TAR.cuerpo}>
         {paso && (
-          <div className="ag-tar__paso">
+          <div className={TAR.paso}>
             <span><Icono n={paso[3]} /> {paso[1]}</span>
             <Boton variante="primary" tamano="sm" icono={paso[3]} onClick={() => hacer(paso[0])}>{paso[2]}</Boton>
           </div>
         )}
-        <p className="ag-tar__cuando"><Icono n="calendar" /><span>{diaLargo(c.fecha)} · {c.hora ? h12(c.hora) : 'Sin hora'} <small>· {c.duracion} min</small></span></p>
-        {c.medico_nombre && <p className="ag-tar__cuando"><Icono n="stethoscope" /><span>{c.medico_nombre}</span></p>}
-        <ul className="ag-tar__est">
+        <p className={TAR.cuando}><Icono n="calendar" /><span>{diaLargo(c.fecha)} · {c.hora ? h12(c.hora) : 'Sin hora'} <small>· {c.duracion} min</small></span></p>
+        {c.medico_nombre && <p className={TAR.cuando}><Icono n="stethoscope" /><span>{c.medico_nombre}</span></p>}
+        <ul className={TAR.estudios}>
           {(c.estudios.length ? c.estudios : [{ estudio: c.estudio ?? '—', costo: c.costo_final ?? 0 }]).map((e, i) => <li key={i}><span>{e.estudio}</span><b>{dinero(e.costo)}</b></li>)}
         </ul>
-        <div className="ag-tar__cobro">
+        <div className={TAR.cobro}>
           <span>Total <b>{dinero(c.costo_final ?? 0)}</b></span>
           {c.pagado ? <span className="ck-tag ck-tag--ok"><Icono n="badge-check" /> Cobrada</span> : Number(c.costo_final) > 0 ? <span className="ck-tag ck-tag--warn">Sin cobrar</span> : null}
           {cobrable && <Boton variante="soft" tamano="sm" icono="banknote" onClick={() => hacer('cobrar')}>Cobrar</Boton>}
           {c.pagado && <Boton variante="ghost" tamano="sm" icono="printer" onClick={() => hacer('recibo')}>Recibo</Boton>}
         </div>
         {c.telefono && (
-          <div className="ag-tar__contacto">
+          <div className={TAR.contacto}>
             <a className="ck-btn ck-btn--ghost ck-btn--sm" href={`tel:${c.telefono}`}><Icono n="phone" /> {c.telefono}</a>
-            <a className="ck-btn ck-btn--ghost ck-btn--sm ag-tar__wa" href={wa(c.telefono)} target="_blank" rel="noopener"><Icono n="message-circle" /> WhatsApp</a>
+            <a className={`ck-btn ck-btn--ghost ck-btn--sm ${TAR.whatsapp}`} href={wa(c.telefono)} target="_blank" rel="noopener"><Icono n="message-circle" /> WhatsApp</a>
           </div>
         )}
-        {c.notas && <p className="ag-tar__nota"><Icono n="sticky-note" /> {c.notas}</p>}
+        {c.notas && <p className={TAR.nota}><Icono n="sticky-note" /> {c.notas}</p>}
       </div>
-      <footer className="ag-tar__pie">
+      <footer className={TAR.pie}>
         {op.perm.editar && activa && <Boton variante="ghost" tamano="sm" icono="pencil" onClick={() => hacer('editar')}>Editar</Boton>}
         {op.perm.hc && c.paciente_id && esHoy && activa && <BotonEnlace variante="ghost" tamano="sm" icono="stethoscope" href={rutaHcPaciente(c.paciente_id, { nueva: true, cita: c.id })}>Atender</BotonEnlace>}
         <Boton variante="soft" tamano="sm" icono="panel-right" onClick={() => { onCerrar(); detalle(c); }}>Ver detalle completo</Boton>

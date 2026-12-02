@@ -1,3 +1,4 @@
+import { AVANCE, DET, DOCS } from './clasesDetalle';
 import type { CitaAgenda, ExtrasCita } from '@ecovita/shared';
 import { Link } from 'react-router-dom';
 import { Icono } from '@/kit';
@@ -14,8 +15,8 @@ export function LineaTiempo({ c }: { c: CitaAgenda }) {
   if (['cancelada', 'no_show'].includes(c.estado)) return null;
   const hecho = c.estado === 'completada' ? 4 : c.hora_inicio_atencion ? 3 : c.hora_llegada ? 2 : c.estado === 'confirmada' ? 1 : 0;
   return (
-    <ol className="ag-tl" aria-label="Avance de la cita">
-      {PASOS.map(([k, t], i) => <li key={k} className={i <= hecho ? 'is-on' : ''} aria-current={i === hecho ? 'step' : undefined}><i aria-hidden="true" /><span>{t}</span></li>)}
+    <ol className={AVANCE.raiz} aria-label="Avance de la cita">
+      {PASOS.map(([k, t], i) => <li key={k} className={AVANCE.paso(i <= hecho)} aria-current={i === hecho ? 'step' : undefined}><i aria-hidden="true" /><span>{t}</span></li>)}
     </ol>
   );
 }
@@ -23,7 +24,7 @@ export function LineaTiempo({ c }: { c: CitaAgenda }) {
 export function Documentos({ x }: { x: ExtrasCita | undefined }) {
   if (!x?.documentos?.length) return null;
   return (
-    <ul className="ag-docs">
+    <ul className={DOCS}>
       {x.documentos.map((d) => (
         <li key={d.id} className={d.estado === 'anulada' ? 'is-off' : ''}>
           <Icono n={d.tipo === 'factura' ? 'file-text' : 'file-x'} />
@@ -39,9 +40,9 @@ export function Clinico({ x }: { x: ExtrasCita | undefined }) {
   const hay = !!(x.pacs?.length || x.evaluacion || x.insumos || x.alergias?.length);
   if (!hay) return null;
   return (
-    <section className="ag-det__sec"><h5><Icono n="stethoscope" /> Clínico</h5>
+    <section className={DET.seccion}><h5><Icono n="stethoscope" /> Clínico</h5>
       {!!x.alergias?.length && <p className="ag-alerta" role="note"><Icono n="triangle-alert" /> Alergias: {x.alergias.join(', ')}</p>}
-      <ul className="ag-docs">
+      <ul className={DOCS}>
         {x.pacs?.map((p) => <li key={p.id}><Icono n="scan-line" /><span><b>PACS {p.numero}</b><small>{p.estudio || 'Estudio'} · {p.estado || 'solicitado'}</small></span>
           <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/pacs/${p.id}`}>Ver</Link></li>)}
         {x.evaluacion && <li><Icono n="clipboard-check" /><span><b>Evaluación {x.evaluacion.codigo}</b><small>{x.evaluacion.estado}</small></span>
