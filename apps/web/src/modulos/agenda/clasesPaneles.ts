@@ -24,28 +24,13 @@ export const AVI = {
 };
 
 export const ESP = {
-  form: 'mb-2.5 flex flex-col gap-2 border-b border-border/80 pb-3.5',
+  form: 'mb-2.5 flex flex-col gap-3 border-b border-border/80 pb-3.5',
   acciones: 'flex justify-end gap-1.5',
   lista: 'm-0 flex list-none flex-col p-0',
   item: 'flex items-center gap-2.5 border-b border-border/80 py-3',
   texto: 'flex min-w-0 flex-1 flex-col gap-0.5 [&_small]:text-xs [&_small]:text-muted-foreground',
   contactado: 'text-xs font-semibold text-info',
   botones: 'flex items-center gap-1',
-};
-
-export const EXP = {
-  raiz: 'flex flex-col gap-4',
-  seccion:
-    'flex flex-col gap-2 [&+&]:border-t [&+&]:border-border [&+&]:pt-4 [&_h4]:m-0 [&_h4]:flex [&_h4]:items-center [&_h4]:gap-1.5 [&_h4]:text-sm [&_h4_svg]:size-4 [&_h4_svg]:text-muted-foreground',
-  rango: 'grid grid-cols-2 gap-2.5 [&_.ck-label]:grid [&_.ck-label]:gap-1',
-  columnas: 'grid grid-cols-columnas-export gap-1.5',
-  columna: (on: boolean) =>
-    cn(
-      'flex cursor-pointer items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-dato transition-colors [&_input]:accent-primary',
-      on && 'border-primary bg-muted font-semibold',
-    ),
-  fila: 'flex flex-wrap items-center justify-between gap-2.5',
-  acciones: 'flex flex-wrap justify-end gap-2',
 };
 
 /** Aviso ámbar bajo la cabecera (insumos que faltan, facturas por revisar). */

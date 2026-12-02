@@ -229,8 +229,3 @@
     stroke-linejoin: round;
   }
 }
-
-/* ── Paneles: exportar (clasesPaneles.ts) ── */
-@utility grid-cols-columnas-export {
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-}

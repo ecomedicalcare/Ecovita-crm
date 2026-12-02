@@ -42,7 +42,10 @@ export function CampoFecha({
   nacimiento,
   min,
   max,
+  'aria-label': nombre,
 }: Marco & {
+  /** Nombre para el lector de pantalla cuando no lleva etiqueta visible. */
+  'aria-label'?: string;
   valor: string;
   onCambiar: (v: string) => void;
   placeholder?: string;
@@ -72,6 +75,7 @@ export function CampoFecha({
           id={i}
           aria-invalid={error ? true : undefined}
           aria-describedby={descrita(i, m)}
+          aria-label={nombre && `${nombre}: ${valor ? fechaLegible(valor) : placeholder}`}
           className={cn(DISPARADOR, BORDE, FOCO)}
         >
           <span className={cn('truncate first-letter:uppercase', !valor && 'text-muted-foreground')}>
@@ -129,7 +133,9 @@ export function CampoHora({
   paso = 5,
   libres,
   placeholder = 'Elige la hora',
+  deshabilitado,
 }: Marco & {
+  deshabilitado?: boolean;
   valor: string;
   onCambiar: (v: string) => void;
   /** Minutos entre opciones (el intervalo de la agenda). */
@@ -153,7 +159,8 @@ export function CampoHora({
           id={i}
           aria-invalid={error ? true : undefined}
           aria-describedby={descrita(i, m)}
-          className={cn(DISPARADOR, BORDE, FOCO)}
+          disabled={deshabilitado}
+          className={cn(DISPARADOR, BORDE, FOCO, 'disabled:cursor-not-allowed disabled:opacity-50')}
         >
           <span className={cn('truncate tabular-nums', !valor && 'text-muted-foreground')}>
             {valor ? hora12(valor) : placeholder}
