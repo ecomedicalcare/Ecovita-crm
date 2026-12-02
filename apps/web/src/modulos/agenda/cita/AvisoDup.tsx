@@ -1,3 +1,4 @@
+import { DUP } from './clases';
 import { useEffect, useState } from 'react';
 import type { CoincidenciaDup } from '@ecovita/shared';
 import { Boton, Icono } from '@/kit';
@@ -28,13 +29,13 @@ export function AvisoDup({ f, elegir }: { f: FormCita; elegir: (p: PacienteCita)
   const porDoc = ver.find((c) => c.motivo === 'documento'), fuerte = ver.some((c) => c.nivel === 'fuerte');
   const usar = async (c: CoincidenciaDup) => { const [p] = await pacientes('', c.id); if (p) elegir(p); };
   return (
-    <div className="ag-dup" role="status">
-      <b className="ag-dup__t"><Icono n="triangle-alert" />{porDoc ? `Ya existe un paciente con ${porDoc.pasaporte && !porDoc.cedula ? 'ese pasaporte' : 'esa cédula'}`
+    <div className={DUP.raiz} role="status">
+      <b className={DUP.titulo}><Icono n="triangle-alert" />{porDoc ? `Ya existe un paciente con ${porDoc.pasaporte && !porDoc.cedula ? 'ese pasaporte' : 'esa cédula'}`
         : fuerte ? 'Este paciente ya parece estar registrado' : 'Posible paciente ya registrado (mismo nombre y apellido)'}</b>
       {ver.map((c) => (
-        <div key={c.id} className="ag-dup__item">
-          <span className="ag-dup__quien"><b>{c.nombreCompleto}</b><small>{[c.razon, c.codigo, c.cedula || c.pasaporte, c.telefono].filter(Boolean).join(' · ')}</small></span>
-          <span className="ag-dup__acc">
+        <div key={c.id} className={DUP.item}>
+          <span className={DUP.quien}><b>{c.nombreCompleto}</b><small>{[c.razon, c.codigo, c.cedula || c.pasaporte, c.telefono].filter(Boolean).join(' · ')}</small></span>
+          <span className={DUP.acciones}>
             <Boton variante="primary" tamano="sm" icono="user-check" onClick={() => void usar(c)}>Usar este paciente</Boton>
             {c.motivo !== 'documento' && <Boton variante="ghost" tamano="sm" onClick={() => setFuera((s) => new Set(s).add(c.id))}>No es la misma persona</Boton>}
           </span>

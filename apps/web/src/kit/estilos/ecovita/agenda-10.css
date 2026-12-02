@@ -33,24 +33,4 @@
 @media (prefers-reduced-motion: reduce) { .ag-cz__papel { animation: none; } }
 
 /* 8 · editar cita: los horarios del día con scroll sutil (sin barra nativa, bordes que se desvanecen) */
-.ag-slots__caja { position: relative; }
-.ag-slots__lista { scrollbar-width: none; padding: 4px 2px; }
-.ag-slots__lista::-webkit-scrollbar { display: none; }
-.ag-slot { transition: background-color .15s, color .15s, box-shadow .15s, transform .2s cubic-bezier(.34, 1.56, .64, 1); }
-@media (hover: hover) { .ag-slot:not(:disabled):not(.is-on):hover { transform: translateY(-1px); } }
-.ag-slot:active:not(:disabled) { transform: scale(.95); }
 /* 9 · descuento por estudio */
-.ag-linea { grid-template-columns: minmax(0, 1fr) 7.5rem auto minmax(0, 13rem) auto; }
-.ag-linea__desc { grid-column: 1 / -1; }
-@media (max-width: 640px) { .ag-linea { grid-template-columns: minmax(0, 1fr) 6rem auto auto; } .ag-linea__med { grid-column: 1 / -1; grid-row: 2; } }
-.ag-linea__desc-btn.is-on { color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
-.ag-linea__desc { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .1rem 0 .3rem; padding: .45rem .6rem; border-radius: 12px;
-  background: color-mix(in srgb, var(--ck-acc) 6%, transparent); border: 1px dashed color-mix(in srgb, var(--ck-acc) 35%, transparent); font-size: .8rem; color: var(--ck-muted);
-  animation: agListaEntra .3s cubic-bezier(.22, 1, .36, 1); }
-.ag-linea__desc > svg { color: var(--ck-acc); width: 1rem; height: 1rem; }
-.ag-linea__desc .ck-input { width: 6.5rem; flex: none; height: 2rem; }
-.ag-linea__tipo { display: inline-flex; padding: 2px; border-radius: 99px; background: color-mix(in srgb, var(--ck-text) 7%, transparent); }
-.ag-linea__tipo button { border: 0; background: none; padding: .2rem .6rem; border-radius: 99px; font: inherit; font-size: .76rem; font-weight: 700; color: var(--ck-muted); cursor: pointer; transition: background-color .15s, color .15s; }
-.ag-linea__tipo button[aria-checked="true"] { background: var(--ck-card); color: var(--ck-acc); box-shadow: 0 1px 3px rgba(15, 23, 42, .15); }
-.ag-linea__neto { margin-left: auto; display: inline-flex; align-items: baseline; gap: .4rem; color: var(--ck-text); font-variant-numeric: tabular-nums; }
-.ag-linea__neto small { text-decoration: line-through; color: var(--ck-muted); font-weight: 500; }

@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { FORM, horario } from '../cita/clases';
 import { useEffect, useMemo, useState } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
 import { useNavigate } from 'react-router-dom';
@@ -101,7 +103,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
               <legend>Método de pago</legend>
               <div className="ag-cobro__met" role="radiogroup" aria-label="Método de pago">
                 {datos.tipos.map((t) => (
-                  <button key={t.id} type="button" role="radio" aria-checked={metodo === t.id} className={`ag-slot${metodo === t.id ? ' is-on' : ''}`} onClick={() => setMetodo(t.id)}>{t.nombre}</button>
+                  <button key={t.id} type="button" role="radio" aria-checked={metodo === t.id} className={horario(metodo === t.id, true)} onClick={() => setMetodo(t.id)}>{t.nombre}</button>
                 ))}
               </div>
               {!datos.tipos.length && <p className="ck-hint">No hay métodos de pago: créalos en Contabilidad → Tipos de pago.</p>}
@@ -113,7 +115,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
               </select>
             </label>
             {corregir && (<>
-              <div className="ck-grid ag-form__grid">
+              <div className={cn('ck-grid', FORM.campos)}>
                 <label className="ck-field"><span className="ck-label">Fecha del cobro</span><input type="date" className="ck-input" max={hoyRd()} value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
                 <label className="ck-field"><span className="ck-label">Hora</span><input type="time" className="ck-input" value={hora} onChange={(e) => setHora(e.target.value)} /></label>
               </div>
@@ -122,7 +124,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
               <p className="ck-hint"><Icono n="info" /> Si cambia la cuenta, el asiento anterior se cancela y se crea uno nuevo; con la misma cuenta, el asiento no cambia.</p>
             </>)}
             {!corregir && conFactura && <Interruptor etiqueta="Emitir la factura con su NCF (y el cobro en mi turno de caja)" checked={facturar} onChange={(e) => setFacturar(e.target.checked)} />}
-            {!corregir && conFactura && facturar && <div className="ck-grid ag-form__grid"><CamposVendedor o={opc} ids="ag-cobro" valor={vend} onCambiar={setVend} /></div>}
+            {!corregir && conFactura && facturar && <div className={cn('ck-grid', FORM.campos)}><CamposVendedor o={opc} ids="ag-cobro" valor={vend} onCambiar={setVend} /></div>}
             {!corregir && <p className="ck-hint"><Icono n="book-open" /> Se registra el asiento contable y el ingreso en la caja o el banco.</p>}
           </>)}
         </div>
