@@ -2,6 +2,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 import { Link } from 'react-router-dom';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { Spinner } from '@/components/ui/spinner';
 import { Icono } from './Icono';
 
 /**
@@ -20,8 +21,13 @@ interface PropsBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
   icono?: string;
   /** Equivale a `.is-busy` (semitransparente y sin clics mientras guarda). */
   ocupado?: boolean;
+  /** Botón que abre algo o se enciende (Resumen, Filtros): gris hundido mientras está activo (aria-pressed). */
+  presionado?: boolean;
   children?: ReactNode;
 }
+
+/** Gris cóncavo: el «presionado» común de todo el CRM, sin color de la paleta. */
+export const PRESIONADO = 'border-border/60 bg-hondo shadow-hondo hover:bg-hondo';
 
 const VARIANTE = {
   primary: 'default',
@@ -44,16 +50,27 @@ export const clasesBoton = (variante: VarianteBoton = 'ghost', tamano?: 'sm' | '
     ocupado && 'is-busy pointer-events-none opacity-60',
   );
 
-export function Boton({ variante, tamano, icono, ocupado, className = '', children, type = 'button', ...resto }: PropsBoton) {
+export function Boton({
+  variante,
+  tamano,
+  icono,
+  ocupado,
+  presionado,
+  className = '',
+  children,
+  type = 'button',
+  ...resto
+}: PropsBoton) {
   return (
     <button
       type={type}
       data-slot="button"
-      className={cn(clasesBoton(variante, tamano, ocupado), className)}
+      className={cn(clasesBoton(variante, tamano, ocupado), presionado && PRESIONADO, className)}
       aria-busy={ocupado || undefined}
+      aria-pressed={presionado ?? undefined}
       {...resto}
     >
-      {icono && <Icono n={icono} />}
+      {ocupado ? <Spinner aria-label="Procesando" /> : icono && <Icono n={icono} />}
       {children}
     </button>
   );

@@ -76,6 +76,10 @@
   --color-ok-relleno: oklch(from var(--ck-ok) min(l, 0.5) c h);
   --color-aviso: var(--ck-warn);
   --color-info: var(--ck-info);
+  /* Semánticos como texto (criterios de homogeneidad §2.4): 4.5:1 sobre la tarjeta en claro y en oscuro */
+  --color-ok-texto: var(--ok-texto);
+  --color-aviso-texto: var(--aviso-texto);
+  --color-info-texto: var(--info-texto);
 
   /* ── Nombres anteriores (ya en uso: RequireAuth) ── */
   --color-marca: var(--ck-acc);
@@ -189,9 +193,15 @@
 :root {
   --radius: 0.75rem;
   --peligro-texto: var(--ck-danger);
+  --ok-texto: color-mix(in oklab, var(--ck-ok) 80%, black);
+  --aviso-texto: color-mix(in oklab, var(--ck-warn) 70%, black);
+  --info-texto: var(--ck-info);
 }
 [data-theme='dark'] {
   --peligro-texto: color-mix(in oklab, var(--ck-danger) 55%, white);
+  --ok-texto: color-mix(in oklab, var(--ck-ok) 55%, white);
+  --aviso-texto: color-mix(in oklab, var(--ck-warn) 60%, white);
+  --info-texto: color-mix(in oklab, var(--ck-info) 50%, white);
 }
 
 /* Plantilla de dos columnas: contenido que se estira + acción a su medida (encabezado de Card). */

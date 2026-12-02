@@ -1,0 +1,21 @@
+import { Movimiento } from '@/components/ecognia/Movimiento';
+import { Contenido } from './Contenido';
+import { Eleccion } from './Eleccion';
+import { Insignias } from './Insignias';
+
+/**
+ * Piezas comunes (docs/criterios-homogeneidad.md §4, paso 2): una sola pieza por papel para todo el CRM, con sus
+ * estados (normal, hover, foco, elegido, deshabilitado, ocupado, error) en claro y oscuro. Ningún módulo las usa
+ * todavía: esperan la aprobación de Carlos.
+ */
+export default function MuestraComunes() {
+  return (
+    <Movimiento>
+      <div className="mt-4 grid gap-4">
+        <Insignias />
+        <Eleccion />
+        <Contenido />
+      </div>
+    </Movimiento>
+  );
+}

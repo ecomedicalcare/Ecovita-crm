@@ -13,6 +13,8 @@ import { MuestraGraficas } from './MuestraGraficas';
 const MuestraPrimitivas = lazy(() => import('./primitivas/MuestraPrimitivas'));
 // Kit vs shadcn: los componentes de shadcn que aún no se usan, al lado de su pieza del kit (carga aparte).
 const MuestraComparar = lazy(() => import('./comparar/MuestraComparar'));
+// Piezas comunes del CRM (criterios de homogeneidad), en revisión con Carlos.
+const MuestraComunes = lazy(() => import('./comunes/MuestraComunes'));
 
 /**
  * Muestra del kit visual (solo superadmin): todas las piezas de crm-kit en una página, para comparar
@@ -33,7 +35,9 @@ export function PaginaKit() {
               </span>
               Kit visual
             </h1>
-            <p className="ck-sub">Piezas de crm-kit pasadas a React con el mismo HTML y CSS que el CRM. Solo para revisión.</p>
+            <p className="ck-sub">
+              Piezas de crm-kit pasadas a React con el mismo HTML y CSS que el CRM. Solo para revisión.
+            </p>
           </div>
           <div className="ck-actions">
             <Boton variante="ghost" icono={tema === 'dark' ? 'sun' : 'moon'} onClick={alternar}>
@@ -57,6 +61,7 @@ export function PaginaKit() {
             { valor: 'graficas', etiqueta: 'Gráficas 2D · 3D', icono: 'chart-column', color: '#7c3aed' },
             { valor: 'primitivas', etiqueta: 'Primitivas nuevas', icono: 'shapes', color: 'var(--ck-acc)' },
             { valor: 'comparar', etiqueta: 'Kit vs shadcn', icono: 'git-compare', color: 'var(--ck-acc)' },
+            { valor: 'comunes', etiqueta: 'Piezas comunes', icono: 'shapes', color: 'var(--ck-acc)' },
           ]}
           paneles={{
             botones: <MuestraBotones />,
@@ -75,6 +80,11 @@ export function PaginaKit() {
             comparar: (
               <Suspense fallback={null}>
                 <MuestraComparar />
+              </Suspense>
+            ),
+            comunes: (
+              <Suspense fallback={null}>
+                <MuestraComunes />
               </Suspense>
             ),
           }}

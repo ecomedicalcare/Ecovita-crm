@@ -694,3 +694,12 @@ En C-ag2a:
 - Los contenedores neutros que tomaban un tinte de la paleta pasan a `bg-muted` (15 lugares), y los fondos al pasar a
   `hover:bg-muted`. La columna de hoy y el mes en curso quedan neutros, con solo su raya de acento.
 - Global: `--color-accent` (el hover de las piezas shadcn) es `var(--ck-soft)`, gris en todo el CRM.
+
+### Paso 2 de homogeneidad (2-dic): piezas comunes del kit, en revisión con Carlos
+- Nuevas en `components/ecognia`: `Estado`, `Contador`, `CajaIcono`, `BotonMas` (`Insignias.tsx`); `Chip`, `Opcion`,
+  `GrupoOpciones`, `Casilla` (`Chips.tsx`); `Dato`, `SeccionPanel`, `Pares`, `Aviso`, `NotaCampo` (`Bloques.tsx`);
+  `TarjetaTono` (4 densidades). Tonos comunes en `tonos.ts`. `Boton` gana `presionado` (gris hundido, `aria-pressed`) y
+  `ocupado` con `Spinner`.
+- Tokens `ok-texto`, `aviso-texto`, `info-texto` con valor propio en claro y oscuro.
+- Se ven en `/kit` › «Piezas comunes» con sus estados. Ningún módulo las usa todavía: tras la aprobación de Carlos, la
+  Agenda pasa a usarlas.
