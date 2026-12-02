@@ -533,7 +533,7 @@ Personalizar, que le dan fondo, borde y sombra.
 - **Degradado combinado de la paleta.** Cada paleta base tiene su par (`--eco-acc → --eco-acc2`, el del ícono de Agenda y
   el botón «Listo»). Ahora domina en todo lo que usaba el relleno del acento:
   - botón principal, pestaña activa (`PestanasGoo`), `Alternar` y página activa;
-  - burbuja de la cuenta y caja de la empresa.
+  - burbuja de la cuenta.
 
   Tokens `grad-1` y `grad-2` (luminosidad limitada a 0.5). Contraste de la letra blanca medido en las 8 paletas, en
   claro y en oscuro: 5.05 a 7.92:1.
@@ -541,8 +541,8 @@ Personalizar, que le dan fondo, borde y sombra.
   pestaña en línea y se perdía si se parecía al de la paleta. Se conserva la animación.
 - **Interruptor de tema:** fondo «hondo» (cóncavo, como la barra de pestañas): gris en claro y su oscuro propio en
   oscuro, nunca el color de la paleta. Tokens `hondo` y `shadow-hondo`.
-- **Empresa en el menú:** tarjeta rectangular con borde sutil y degradado suave, que se levanta al pasar. La inicial va
-  en un cuadro redondeado con el degradado de la paleta.
+- **Empresa en el menú:** se probó como tarjeta rectangular, pero no era lo que Carlos pedía; volvió a como estaba
+  (fila con líneas arriba y abajo e inicial en círculo). La burbuja de la cuenta sí sigue con el degradado de la paleta.
 - **Piezas nuevas del kit** (shadcn por dentro, aspecto del kit por fuera), en `/kit` › «Kit vs shadcn» › «Nuevas en el
   kit»:
   - `Texto`, `Area` y `Lista` (lista propia con teclado), con etiqueta, ayuda y error;
