@@ -43,7 +43,7 @@ export function ResumenVista({ vista, fecha, desde, hasta, medico }: Props) {
   const inas = pe && cerradas ? Math.round(((pe.cancelada + pe.no_show) / cerradas) * 1000) / 10 : null;
   const top = r?.estudios[0];
   return (
-    <div className="ag-pop ag-rv-caja" ref={caja}>
+    <div className="ag-pop ag-rv-caja relative" ref={caja}>
       <Boton variante={ab ? 'soft' : 'ghost'} icono="sparkles" aria-expanded={ab} aria-haspopup="dialog" onClick={() => setAb(!ab)}>Resumen</Boton>
       {ab && createPortal(
         <div className="ag-rv" ref={panel} role="dialog" aria-label="Resumen de la vista">

@@ -565,3 +565,17 @@ Personalizar, que le dan fondo, borde y sombra.
 - Quedan **137 reglas** con el acento como texto en 30 hojas de módulos (`kit/estilos/ecovita/*`). Se corrigen con cada
   módulo en la fase C (regla: no se toca un módulo fuera de su ronda).
 
+
+### C-ag1 hecho (2-dic): Agenda, cabecera y barras
+Fase C empieza por la Agenda, en cuatro tandas: C-ag1 (cabecera, indicadores, herramientas, pestañas de vista, barra del
+calendario y totales), C-ag2 (vistas Día a Sala), C-ag3 (ModalCita) y C-ag4 (cobro, cierre, espera, avisos, tareas, TV,
+reporte). En C-ag1:
+- Tailwind directo en `PaginaAgenda.tsx`, `Cabecera.tsx` y `TotalesDia.tsx`; las clases compartidas van en
+  `modulos/agenda/clases.ts` (`KPI`, `GRUPO`, `SEPARADOR`, `PANEL_FLOTA`). Se quitaron 103 reglas de las hojas de la Agenda.
+- R7: los atajos (Lista de espera, Cierre de caja, Avisos, Pantalla TV), el ícono de la fecha, los íconos de los
+  indicadores y la impresora dejan el color de la paleta y pasan al color de lectura. El contador de filtros va con el
+  degradado de la paleta; «Con retraso» usa el color de aviso.
+- El panel de Filtros sigue flotando junto al botón y en el celular baja como hoja (`usePopCentro`).
+- Corrección: la cabecera heredaba `flex-wrap` del kit y en 390 px se salía 36 px; ahora `flex-nowrap`.
+- R7 (pedido de Carlos): el encabezado de hoy en Día y Semana y el título de hoy en Lista dejan el color de la paleta; hoy se marca con una raya de la paleta debajo.
+- Se dejan `.ag-cal` (la leyenda `data-lg` la usa hasta C-ag2) y `.ag-page` (variables del módulo).

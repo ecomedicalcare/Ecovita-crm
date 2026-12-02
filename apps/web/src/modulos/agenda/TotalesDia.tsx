@@ -1,6 +1,10 @@
 import { ESTADOS_VISIBLES, type CitaAgenda } from '@ecovita/shared';
 import { dinero, vis } from './util';
-import '@/kit/estilos/modulos/agenda.css';
+import { cn } from '@/lib/utils';
+
+/** Monto del encabezado (Facturado, Total general). */
+const MONTO =
+  'flex flex-col items-end leading-tight max-sm:items-start [&>small]:text-2xs [&>small]:font-extrabold [&>small]:tracking-wider [&>small]:text-muted-foreground [&>small]:uppercase [&>b]:text-base [&>b]:text-foreground [&>b]:tabular-nums';
 
 /**
  * Totales del período en la esquina derecha del encabezado de Día, Semana, Mes y Lista (pedido de Carlos): lo facturado
@@ -20,12 +24,12 @@ export function TotalesDia({ citas, desde, hasta, etiqueta = 'del día', general
     ['inasistencias', cuenta('no_show'), ESTADOS_VISIBLES.no_show[1]],
   ];
   return (
-    <div className="ag-tot" aria-label={`Totales ${etiqueta}`}>
-      {general && <span className="ag-tot__monto" title="Lo que suman las citas filtradas (sin canceladas ni inasistencias)"><small>Total general</small>
+    <div className="ag-tot ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3.5 gap-y-1 max-sm:ml-0 max-sm:basis-full max-sm:justify-between max-sm:border-t max-sm:border-dashed max-sm:border-border max-sm:pt-2 print:hidden" aria-label={`Totales ${etiqueta}`}>
+      {general && <span className={MONTO} title="Lo que suman las citas filtradas (sin canceladas ni inasistencias)"><small>Total general</small>
         <b>{dinero(dia.filter((c) => !['cancelada', 'no_show'].includes(vis(c))).reduce((t, c) => t + Number(c.costo_final ?? 0), 0))}</b></span>}
-      <span className="ag-tot__monto" title="Total facturado de las citas cobradas"><small>Facturado</small><b>{dinero(total)}</b></span>
-      <ul className="ag-tot__l">{datos.map(([t, n, c]) => (
-        <li key={t} className={n ? '' : 'is-cero'} style={{ ['--k' as string]: c }}><i aria-hidden="true" /><b>{n}</b> {t}</li>))}</ul>
+      <span className={MONTO} title="Total facturado de las citas cobradas"><small>Facturado</small><b>{dinero(total)}</b></span>
+      <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-0.5 p-0 text-xs text-muted-foreground [&_b]:text-foreground [&_b]:tabular-nums">{datos.map(([t, n, c]) => (
+        <li key={t} className={cn('inline-flex items-center gap-1 whitespace-nowrap', !n && 'opacity-55')}><i aria-hidden="true" className="size-1.75 rounded-full" style={{ backgroundColor: c }} /><b>{n}</b> {t}</li>))}</ul>
     </div>
   );
 }
