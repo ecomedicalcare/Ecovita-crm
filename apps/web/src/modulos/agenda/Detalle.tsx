@@ -1,3 +1,4 @@
+import { ESTADO } from './vistas/clasesLista';
 import { Clinico, Documentos, LineaTiempo, frase } from './DetalleExtras';
 import { Link } from 'react-router-dom';
 import { Origen } from './Origen';
@@ -44,7 +45,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
     <Boton variante={variante} tamano="sm" icono={ico} onClick={() => accion(c, a)}>{t}</Boton>;
   return (
     <Panel abierto={!!base} onCerrar={onCerrar} antetitulo={`Cita #${c.id}`} iconoAntetitulo="calendar-check" nombre={c.nombre}
-      meta={<><span className="ag-estado" style={{ ['--k' as string]: colorDe(c) }}>{nombreEstado(c)}{c.turno ? ` · ${c.turno}` : ''}</span> <Origen c={c} /></>} acento={colorDe(c)}
+      meta={<><span className={ESTADO} style={{ ['--k' as string]: colorDe(c) }}>{nombreEstado(c)}{c.turno ? ` · ${c.turno}` : ''}</span> <Origen c={c} /></>} acento={colorDe(c)}
       pie={<>
         {op.perm.editar && ['pendiente', 'confirmada'].includes(c.estado) && <Boton variante="ghost" icono="calendar-clock" onClick={() => accion(c, 'editar')}>Editar o reagendar</Boton>}
         {op.perm.hc && c.paciente_id && <BotonEnlace variante="primary" icono="stethoscope" href={rutaHcPaciente(c.paciente_id, { nueva: activa, cita: activa ? c.id : null })}>{activa ? 'Atender' : 'Historia clínica'}</BotonEnlace>}

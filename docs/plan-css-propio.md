@@ -607,3 +607,13 @@ En C-ag2a:
 - Pedidos de Carlos en la misma ronda: ventana con las citas del día (Semana, Mes, Año), pastilla «+N» cuando no caben
   las citas en los carriles (prueba con 60 citas ficticias en un día) e impresora junto a «Facturado» en el celular. Ver
   `docs/modulos/agenda.md`.
+
+### C-ag2c hecho (2-dic): Lista, filtros de la lista y Sala
+- Tailwind en `vistas/Lista.tsx` (Lista y Sala), `vistas/ListaFiltros.tsx` y la pastilla de estado de `Detalle.tsx`;
+  clases en `vistas/clasesLista.ts` (`ESTADO`, `LISTA`, `FILTROS`, `SALA`). Se quitaron 79 reglas.
+- R7: el chip activo (fechas rápidas y estados), su número, las fichas de filtros aplicados y la impresora de
+  «Atendidas» dejan el color de la paleta en el texto; el activo se marca con borde y fondo de la paleta. «Limpiar» va en
+  el rojo de texto (`text-destructive-texto`). El contador de «Más filtros» usa el degradado de la paleta.
+- Corrección: en el celular, la hora de la fila («11:00 a. m.») ya no se parte en dos líneas.
+- Con esto quedan migradas las 7 vistas de la Agenda. Siguen: la leyenda y el pie (`ag-lg`, `ag-pie`, `ag-cal`), el
+  ModalCita (C-ag3) y cobro, cierre, lista de espera, avisos, tareas, TV, reporte y el clon del arrastre (C-ag4).
