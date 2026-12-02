@@ -1,12 +1,6 @@
 /* Agenda · bloques (burbuja del médico, detalle en Día, se levantan al pasar), festivos / no laborables, pie y zafacón */
-.ag-chip { transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s, background-color .15s; }
-@media (hover: hover) { .ag-chip:hover { transform: translateY(-1px); box-shadow: 0 8px 16px -10px rgba(15, 23, 42, .45); } }
-.ag-chip .ag-med { position: static; margin-left: auto; }
-.ag-chip .ag-med i { width: 14px; height: 14px; font-size: .5rem; box-shadow: 0 0 0 1.5px var(--ck-card); }
 /* Día: el bloque con todo (como ag-day-event del CRM) */
 /* festivos y no laborables */
-.ag-mes__dia.is-nolab { background: repeating-linear-gradient(-45deg, transparent 0 7px, color-mix(in srgb, #94a3b8 10%, transparent) 7px 8px); }
-.ag-mes__dia.is-festivo { background: color-mix(in srgb, #8b5cf6 7%, transparent); }
 /* pie interactivo (resaltar por estado) */
 .ag-lg { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: .6rem .9rem; border-top: 1px solid var(--ck-line); font-size: .74rem; }
 .ag-lg__cap { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; color: var(--ck-muted); } .ag-lg__cap b { color: var(--ck-text); font-weight: 800; }

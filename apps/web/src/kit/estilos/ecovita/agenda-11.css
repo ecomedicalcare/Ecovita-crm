@@ -22,7 +22,6 @@
 .ag-origen svg { width: .72rem; height: .72rem; }
 .ag-origen.is-web { color: #6366f1; background: color-mix(in srgb, #6366f1 14%, transparent); }
 :root[data-theme='dark'] .ag-origen.is-web { color: #a5b4fc; }
-.ag-chip .ag-origen { padding: 0 .2rem; margin-left: .15rem; }
 
 /* 5 · impresoras del cierre (barra del calendario y «Atendidas» de la Sala) */
 .ag-sala__impr { margin-left: .2rem; width: 1.8rem; height: 1.8rem; color: var(--ck-acc); }

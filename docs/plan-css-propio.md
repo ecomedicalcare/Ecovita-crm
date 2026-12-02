@@ -593,3 +593,17 @@ En C-ag2a:
 - Corrección: en el celular la hora de la columna de horas («10 a. m.») se partía en dos líneas.
 - Se quedan como ganchos `ag-rej__col`, `ag-rej__col-h`, `ag-rej__cuerpo`, `ag-bloque` y `ag-arr-fant` (los usa el
   arrastre) y `is-festivo`/`is-nolab` (la leyenda). El clon, el globo y el destino del arrastre van en C-ag4.
+
+### C-ag2b hecho (2-dic): Mes y Año
+- Tailwind en `vistas/Mes.tsx`, `vistas/Anio.tsx` y `vistas/ResumenAnio.tsx`; clases en `vistas/clases.ts` (`MES`) y
+  `vistas/clasesAnio.ts` (`ANIO`, `RES`, `DONA`). Se quitaron 106 reglas y sus 4 animaciones pasaron a
+  `estilos/tokens-agenda.css` (`inclinable`, `mes-actual`, `animate-mes`, `animate-anio`, `animate-late`, `animate-dona`).
+- El destino del arrastre en el Mes (`is-destino`) y la cita que se mueve (`ag-arr-hueco`) los pone el JS: se pintan con
+  variantes `[&.is-destino]:` y `[&.ag-arr-hueco]:` en la misma clase.
+- R7: en el Año, el número del año, el nombre del mes en curso, «Este mes», el día al pasar el puntero y los íconos del
+  resumen dejan el color de la paleta; el mes en curso se marca con un subrayado de la paleta, y «Este mes» con su punto.
+  En el Mes, «+N más» pasa al color tenue.
+- Siguen las reglas de la leyenda (`ag-cal`) y de los chips de tareas en el Mes (`ag-tchip`, ronda C-ag4).
+- Pedidos de Carlos en la misma ronda: ventana con las citas del día (Semana, Mes, Año), pastilla «+N» cuando no caben
+  las citas en los carriles (prueba con 60 citas ficticias en un día) e impresora junto a «Facturado» en el celular. Ver
+  `docs/modulos/agenda.md`.

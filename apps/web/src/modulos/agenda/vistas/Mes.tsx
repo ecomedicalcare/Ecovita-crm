@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { MES } from './clases';
 import type { CitaAgenda, HorarioDia } from '@ecovita/shared';
 import { Origen } from '../Origen';
 import { Icono } from '@/kit';
@@ -24,28 +26,28 @@ export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDi
   for (let d = desde; d <= hasta; d = sumar(d, 1)) dias.push(d);
   const por = porDia(citas);
   return (
-    <div className="ag-mes" role="grid" aria-label={mesLargo(fecha)}>
-      {NOMBRES_DIA.map((n) => <div key={n} className="ag-mes__dow" role="columnheader">{n}</div>)}
+    <div className={MES.raiz} role="grid" aria-label={mesLargo(fecha)}>
+      {NOMBRES_DIA.map((n) => <div key={n} className={MES.semana} role="columnheader">{n}</div>)}
       {dias.map((d, i) => {
         const ls = por.get(d) ?? [];
         const fuera = d.slice(0, 7) !== fecha.slice(0, 7);
         const fest = festivos[d], nolab = !fest && !horarioDe(d, horarios).laborable;
         return (
           <div key={d} role="gridcell" data-dia={d} style={{ ['--i' as string]: i }}
-            className={`ag-mes__dia${fuera ? ' is-fuera' : ''}${d === hoy ? ' is-hoy' : ''}${fest ? ' is-festivo' : ''}${nolab ? ' is-nolab' : ''}${diaIso(d) === 7 ? ' is-domingo' : ''}`} title={nolab ? 'Día no laborable' : undefined}>
-            <button type="button" className="ag-mes__num" onClick={() => irDia(d)} aria-label={`Ver el día ${d}`}>
-              <b>{Number(d.slice(8))}</b>{ls.length > 0 && <span className="ag-mes__n">{ls.length}</span>}
+            className={cn(MES.dia({ fuera, domingo: diaIso(d) === 7, festivo: !!fest, nolab }), fest && 'is-festivo', nolab && 'is-nolab')} title={nolab ? 'Día no laborable' : undefined}>
+            <button type="button" className={MES.numero(d === hoy, fuera)} onClick={() => irDia(d)} aria-label={`Ver las citas del ${d}`}>
+              <b>{Number(d.slice(8))}</b>{ls.length > 0 && <span className={MES.cuantas}>{ls.length}</span>}
             </button>
-            {fest && <span className="ag-mes__fest" title={fest}><Icono n="party-popper" /> {fest}</span>}
-            {tareas && <div className="ag-mes__tareas">{tareas(d, ls.length >= 3 ? 1 : 2)}</div>}
-            <div className="ag-mes__citas">
+            {fest && <span className={MES.festivo} title={fest}><Icono n="party-popper" /> {fest}</span>}
+            {tareas && <div className={MES.tareas}>{tareas(d, ls.length >= 3 ? 1 : 2)}</div>}
+            <div className={MES.citas}>
               {ls.slice(0, MAX).map((c) => (
-                <button key={c.id} type="button" className={`ag-chip${movible(c) ? ' is-movible' : ''}`} data-vis={vis(c)} data-cita={c.id} style={{ ['--k' as string]: colorDe(c) }}
+                <button key={c.id} type="button" className={MES.chip(movible(c))} data-vis={vis(c)} data-cita={c.id} style={{ ['--k' as string]: colorDe(c) }}
                   onPointerDown={movible(c) ? (e) => arr.empezar(e, c) : undefined} onClick={(e) => { if (!arr.recienArrastro()) abrir(c, e.currentTarget); }} title={`${h12(c.hora)} · ${c.nombre} · ${nombreEstado(c)}`}>
-                  <span className="ag-chip__h">{c.hora ? h12(c.hora).replace(' a. m.', 'a').replace(' p. m.', 'p') : '—'}</span><span className="ag-chip__n">{c.nombre}</span>{c.origen === 'web' && <Origen c={c} corto />}<Burbujas c={c} marcas={marcas} />
+                  <span className={MES.chipHora}>{c.hora ? h12(c.hora).replace(' a. m.', 'a').replace(' p. m.', 'p') : '—'}</span><span className={MES.chipNombre}>{c.nombre}</span>{c.origen === 'web' && <Origen c={c} corto />}<Burbujas c={c} marcas={marcas} />
                 </button>
               ))}
-              {ls.length > MAX && <button type="button" className="ag-mes__mas" onClick={() => irDia(d)}>+{ls.length - MAX} más</button>}
+              {ls.length > MAX && <button type="button" className={MES.mas} onClick={() => irDia(d)}>+{ls.length - MAX} más</button>}
             </div>
           </div>
         );

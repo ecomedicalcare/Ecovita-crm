@@ -72,7 +72,7 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
   return (
     <div ref={caja} className="ag-tar" role="dialog" aria-modal="false" aria-label={`Cita de ${c.nombre}`} style={{ ['--k' as string]: colorDe(c), left: pos?.x, top: pos?.y, visibility: pos ? 'visible' : 'hidden' }}>
       <header className="ag-tar__cab" onPointerDown={agarrar}>
-        <span className="ag-tar__asa" aria-hidden="true"><Icono n="grip-vertical" style={{ rotate: "90deg" }} /></span>
+        <span className="ag-tar__asa" aria-hidden="true"><Icono n="grip-vertical" className="rotate-90" /></span>
         <div className="ag-tar__quien">
           <span className="ag-tar__av" aria-hidden="true">{(c.nombre.trim()[0] ?? '?').toUpperCase()}</span>
           <b>{c.nombre || 'Sin nombre'}</b>

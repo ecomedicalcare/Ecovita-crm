@@ -32,8 +32,6 @@
 /* Día y Semana: fila «Tareas» bajo la cabecera, con la misma rejilla que los días */
 
 /* Mes: 1 o 2 tareas sobre las citas del día */
-.ag-mes__tareas { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ag-mes__tareas:empty { display: none; }
 
 /* Lista: bloque plegable «Tareas del período» */
 .ag-tper { margin: 0 0 .75rem; padding: .55rem .75rem; border: 1px solid var(--ck-line); border-radius: 16px; background: var(--ck-card); }
@@ -44,11 +42,10 @@
 .ag-tper .ag-tchip { font-size: .74rem; padding: .3rem .5rem .3rem .3rem; }
 
 @media (max-width: 700px) {
-  .ag-mes__tareas { flex-direction: row; flex-wrap: wrap; gap: 3px; }
   .ag-mes__tareas .ag-tchip { padding: 0; border: 0; background: none; }
   .ag-mes__tareas .ag-tchip__t, .ag-mes__tareas .ag-tchip__cat { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ag-tchip, .ag-tchip__chk, .ag-tchip__chk svg { transition: none; } }
-@media print { .ag-mes__tareas, .ag-tper { display: none !important; } }
+@media print { .ag-tper { display: none !important; } }
 
 /* Cabecera (Carlos, 22-nov-2026): KPIs en contenedor blanco sutil con degradado atenuado; la fecha junto al título, limpia */

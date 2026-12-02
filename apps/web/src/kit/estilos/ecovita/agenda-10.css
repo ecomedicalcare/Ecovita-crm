@@ -24,9 +24,6 @@
 @keyframes agSitio { from { opacity: 0; } }
 
 /* 5 · arrastre en Mes */
-.ag-chip.is-movible { cursor: grab; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
-.ag-chip.ag-arr-hueco { opacity: .35; outline: 1.5px dashed var(--k); outline-offset: 1px; }
-.ag-mes__dia.is-destino { background: color-mix(in srgb, var(--ck-acc) 12%, transparent) !important; box-shadow: inset 0 0 0 2px var(--ck-acc); border-radius: 10px; transition: background-color .15s, box-shadow .15s; }
 
 /* 6 · la impresora junto al nombre del médico (vista Médicos) */
 
