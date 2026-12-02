@@ -230,10 +230,7 @@
   }
 }
 
-/* ── Paneles: cobro y exportar (clasesPaneles.ts) ── */
-@utility grid-cols-metodos-pago {
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-}
+/* ── Paneles: exportar (clasesPaneles.ts) ── */
 @utility grid-cols-columnas-export {
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
 }
