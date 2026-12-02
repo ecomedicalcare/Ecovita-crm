@@ -681,3 +681,9 @@ En C-ag2a:
   junta las utilidades de todos los módulos en el CSS global. Antes de seguir, propuesta a Carlos: separar el CSS de
   Tailwind por módulo (una entrada aparte para la Agenda con `@source` propio, y `@source not` en la global), o subir el
   tope con un motivo escrito.
+- **Pedido de Carlos (2-dic): las tareas en neutro.** El chip de prioridad normal ya no lleva el color de la paleta
+  (borde, fondo y casilla en gris); la fila «Tareas» de Día y Semana tampoco. Alta sigue en rojo.
+- **Corrección general en `lib/utils.ts`:** `tailwind-merge` no conocía los tamaños propios (`text-2xs`, `text-micro`,
+  `text-dato`, `text-monto`, `text-chip`, `text-anio`) ni las sombras propias: los tomaba por colores y `cn()` borraba
+  la clase que chocaba (p. ej. `text-chip` frente a `text-foreground`, o la letra blanca de las burbujas del médico).
+  Ahora están declarados; al crear un tamaño o sombra nuevos, agregarlos ahí.

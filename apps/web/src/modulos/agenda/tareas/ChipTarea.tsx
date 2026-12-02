@@ -35,7 +35,7 @@ export function TareasDia({ ta, fecha, max }: { ta: TareasAgenda; fecha: string;
   return (
     <>
       {ver.map((t) => <ChipTarea key={t.id} t={t} ta={ta} />)}
-      {l.length > ver.length && <button type="button" className="cursor-pointer self-start rounded-md border-0 bg-transparent px-1 text-2xs font-bold text-muted-foreground hover:bg-primary/12 hover:text-foreground" onClick={ta.abrir}>+{l.length - ver.length} tarea{l.length - ver.length === 1 ? '' : 's'}</button>}
+      {l.length > ver.length && <button type="button" className="cursor-pointer self-start rounded-md border-0 bg-transparent px-1 text-2xs font-bold text-muted-foreground hover:bg-muted hover:text-foreground" onClick={ta.abrir}>+{l.length - ver.length} tarea{l.length - ver.length === 1 ? '' : 's'}</button>}
     </>
   );
 }

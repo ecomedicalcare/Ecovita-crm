@@ -4,7 +4,8 @@
 /* Chip de una tarea: borde punteado y fondo del color de su prioridad (--tc). La hora o fecha va en el color de lectura,
    salvo prioridad alta (rojo) o baja (tenue) (R7). Ganchos: ag-tchip, ag-tchip__t, ag-tchip__cat, ag-tper, ag-mes__tareas. */
 @utility chip-tarea {
-  --tc: var(--ck-acc);
+  /* Neutro (Carlos, 2-dic-2026): la tarea normal no lleva el color de la paleta; alta en rojo, baja tenue */
+  --tc: var(--ck-muted);
   border: 1px dashed color-mix(in srgb, var(--tc) 45%, transparent);
   background: color-mix(in srgb, var(--ck-card) 88%, var(--tc) 12%);
   transition:
