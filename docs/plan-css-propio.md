@@ -577,4 +577,5 @@ reporte). En C-ag1:
   degradado de la paleta; «Con retraso» usa el color de aviso.
 - El panel de Filtros sigue flotando junto al botón y en el celular baja como hoja (`usePopCentro`).
 - Corrección: la cabecera heredaba `flex-wrap` del kit y en 390 px se salía 36 px; ahora `flex-nowrap`.
+- R7 (pedido de Carlos): el encabezado de hoy en Día y Semana y el título de hoy en Lista dejan el color de la paleta; hoy se marca con una raya de la paleta debajo.
 - Se dejan `.ag-cal` (la leyenda `data-lg` la usa hasta C-ag2) y `.ag-page` (variables del módulo).
