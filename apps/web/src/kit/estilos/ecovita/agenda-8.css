@@ -5,5 +5,3 @@
 /* el calendario resalta lo que señala el pie */
 /* el zafacón: pequeño siempre a mano; grande mientras se arrastra una cita */
 /* el aviso de tareas sube para no tapar el zafacón */
-.tar-aviso.tar-aviso, .tar-aviso-pill.tar-aviso-pill { bottom: 4.9rem; }
-html.ag-arr-agarra :is(.tar-aviso, .tar-aviso-pill) { opacity: 0; pointer-events: none; transition: opacity .2s; }

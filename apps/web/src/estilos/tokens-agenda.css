@@ -19,6 +19,9 @@
   /* Letra de los datos de la Agenda (0.84rem, entre text-xs y text-sm) */
   --text-dato: 0.84rem;
   --text-dato--line-height: 1.5;
+  /* Chips pequeños (tareas en el calendario) */
+  --text-chip: 0.68rem;
+  --text-chip--line-height: 1.25;
   /* Monto destacado dentro de una línea de datos (0.95rem) */
   --text-monto: 0.95rem;
   --text-monto--line-height: 1.5;

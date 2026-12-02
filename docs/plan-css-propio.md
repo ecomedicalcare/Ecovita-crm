@@ -669,3 +669,15 @@ En C-ag2a:
   alerta de alergias, con `clasesPaneles.ts`. R7: los íconos de las secciones de Exportar pasan al color tenue.
 - Se quitaron 115 reglas (17 080 → 16 957 líneas) y 4 animaciones; `ag-mando` no se usaba.
 - Sigue C-ag4d: tareas de la Agenda (`ag-tchip`, `ag-tper`, `tar-aviso`) y la pantalla TV (`tv/*.css`).
+
+### C-ag4d hecho (2-dic): tareas dentro de la Agenda
+- Chip de tarea, «+N tareas» y «Tareas del período» en Tailwind (`tareas/ChipTarea.tsx`), con las utilidades
+  `chip-tarea` y `casilla-tarea` de `estilos/tokens-agenda-tareas.css` (color por prioridad en --tc). Token `text-chip`.
+- El aviso de tareas (módulo Tareas) se sube sobre el zafacón y se oculta al arrastrar desde la Agenda, con un envoltorio
+  `contents` y variantes; no se tocó el módulo Tareas. Se quitaron 33 reglas.
+- R7: la hora de las tareas de prioridad normal, «+N tareas» y el ícono de «Tareas del período» pasan al color de lectura
+  o tenue; prioridad alta sigue en rojo y baja en tenue.
+- **Pendiente: la pantalla TV (`tv/*.css`, 166 líneas) no se migró.** El CSS inicial va en 87 KB gzip de 90: Tailwind
+  junta las utilidades de todos los módulos en el CSS global. Antes de seguir, propuesta a Carlos: separar el CSS de
+  Tailwind por módulo (una entrada aparte para la Agenda con `@source` propio, y `@source not` en la global), o subir el
+  tope con un motivo escrito.

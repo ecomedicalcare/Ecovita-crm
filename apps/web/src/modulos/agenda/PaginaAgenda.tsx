@@ -211,7 +211,7 @@ export function PaginaAgenda() {
       <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
       {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
       {op?.perm.eliminar && <Zafacon />}
-      {op?.perm.tareas && <AvisoTareas />}
+      {op?.perm.tareas && <div className="contents [&_.tar-aviso]:bottom-19.5! [&_.tar-aviso-pill]:bottom-19.5! [.ag-arr-agarra_&_.tar-aviso]:pointer-events-none [.ag-arr-agarra_&_.tar-aviso]:opacity-0 [.ag-arr-agarra_&_.tar-aviso-pill]:pointer-events-none [.ag-arr-agarra_&_.tar-aviso-pill]:opacity-0"><AvisoTareas /></div>}
       <ModalExportar abierto={expAb} onCerrar={() => setExpAb(false)} f={f} op={op} vista={VISTAS.find((x) => x[0] === vista)?.[1] ?? ''}
         desde={vista === 'sala' ? hoy : ev.datos?.desde ?? fe} hasta={vista === 'sala' ? hoy : ev.datos?.hasta ?? fe} />
       <CompartirTv abierto={tvAb} onCerrar={() => setTvAb(false)} puedeLlamar={!!op && (op.perm.cambiarEstado || op.perm.configurar)} />
