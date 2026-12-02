@@ -6,6 +6,7 @@ import { telonAbrir } from '@/lib/telon';
 import { textoAudio } from './audio';
 import { Activar, Aviso, Fila, Reloj } from './Piezas';
 import { useSala } from './useSala';
+import '@/estilos/modulo-agenda.css';
 import './tv.css';
 import './tv-aviso.css';
 

@@ -5,24 +5,15 @@
  */
 @layer theme, base, crm, components, utilities;
 @import 'tailwindcss';
+/* La Agenda lleva su propio CSS (estilos/modulo-agenda.css, se carga con su página): no se busca aquí. */
+@source not './modulos/agenda';
 @import './kit/estilos/index.css' layer(crm);
 /* Puente del kit: clases ck-* rehechas con Tailwind (plan CSS propio §11, fase A). */
 @import './components/ecognia/puente-kit.css' layer(crm);
 @import './components/ecognia/puente-kit-2.css' layer(crm);
 @import './components/ecognia/puente-kit-3.css' layer(crm);
-/* Tokens de Tailwind + shadcn ligados a --ck-* (plan CSS propio, tw-1). Ver estilos/tokens.css. */
-@import './estilos/tokens.css';
-@import './estilos/tokens-agenda.css';
-@import './estilos/tokens-agenda-anio.css';
-@import './estilos/tokens-agenda-cierre.css';
-@import './estilos/tokens-agenda-arrastre.css';
-@import './estilos/tokens-agenda-tareas.css';
-
-/* Modo oscuro igual que el CRM PHP: <html data-theme="dark"> (lo maneja kit/tema.ts). */
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
-
-/* Equipos de menos de 300 px (CLAUDE.md pide 240 px): xxs:… solo aplica por debajo de 300 px. */
-@custom-variant xxs (@media (width < 300px));
+/* Tokens, utilidades propias y variantes (dark, xxs): compartidos con el CSS de cada módulo. */
+@import './estilos/referencia.css';
 
 body {
   color: var(--ck-text);
