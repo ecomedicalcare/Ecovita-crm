@@ -629,3 +629,18 @@ En C-ag2a:
   reglas. Las utilidades del Año pasaron a `estilos/tokens-agenda-anio.css` (límite de 300 líneas).
 - R7: el total de cada sección («30 min»), «Más datos del paciente», el botón de descuento activo y el tipo de descuento
   elegido pasan al color de lectura; el horario elegido usa el degradado de la paleta.
+
+### C-ag4a hecho (2-dic): recibo de cierre de caja
+- Tailwind en `cierre/PanelCierre.tsx`, `Resumen.tsx`, `Produccion.tsx`, `Opciones.tsx` y `Previa.tsx`, con las clases
+  de `cierre/clases.ts`; las piezas complejas (papel dentado, mesa rayada, flecha del desplegable, barras y entradas)
+  son utilidades de `estilos/tokens-agenda-cierre.css`. Se quitaron 150 reglas y 5 animaciones.
+- Método: se guardaron los estilos calculados de cada elemento antes y después (1280 claro y oscuro, 390; Día y Semana
+  con «Elegir pacientes») y se compararon propiedad por propiedad. Quedan solo redondeos de la escala (p. ej. 13,44 →
+  14 px) y los cambios de R7.
+- Aprendizaje: en una variante `[&_.clase]` Tailwind convierte cada `_` en espacio, también los de `__elemento`. Para
+  apuntar a piezas del kit con `__` se usa otro gancho (p. ej. `[&_[role=tab]]`). Se corrigió en `PaginaAgenda.tsx`.
+- R7: el total cobrado, «Hoy», el formato elegido y «Todos / Ninguno» pasan al color de lectura.
+- Corrección: la barrita proporcional de cada banco o estudio quedaba escondida detrás del fondo (`z-index: -1` sin
+  capa propia); ahora se ve.
+- Ojo: el CSS inicial va en 82 KB gzip (tope 90). Las utilidades de la Agenda van en el CSS global; si se acerca al tope,
+  pasar los `tokens-agenda*.css` a la hoja del módulo.

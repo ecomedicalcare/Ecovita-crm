@@ -1,3 +1,4 @@
+import { PREV } from './clases';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Icono } from '@/kit';
 import { PAPEL_MM, type FormatoCierre } from './recibo';
@@ -26,9 +27,9 @@ export function Previa({ doc, formato, anchoTicket, clave, sellado }: { doc: str
   }, [px]);
   useEffect(() => () => obs.current?.disconnect(), []);
   return (
-    <div className="ag-cz__prev" ref={caja}>
-      <p className="ag-cz__prev-t"><Icono n="eye" /> Vista previa · {formato === 'carta' ? 'carta (8½ × 11)' : formato === 'media' ? 'media carta (5½ × 8½)' : `ticket ${anchoTicket} mm`}</p>
-      <div className={`ag-cz__papel is-${formato}${sellado ? ' is-sellado' : ''}`} key={clave + formato}
+    <div className={PREV.raiz} ref={caja}>
+      <p className={PREV.titulo}><Icono n="eye" /> Vista previa · {formato === 'carta' ? 'carta (8½ × 11)' : formato === 'media' ? 'media carta (5½ × 8½)' : `ticket ${anchoTicket} mm`}</p>
+      <div className={PREV.papel(formato, sellado)} key={clave + formato}
         style={{ ['--papel' as string]: formato === 'ticket' ? `calc(${mm}mm + 12px)` : `${mm}mm`, ['--esc' as string]: esc, ['--alto' as string]: formato === 'ticket' ? 'auto' : `${formato === 'carta' ? 279.4 : 215.9}mm` }}>
         {doc ? <iframe title="Vista previa del recibo de cierre" srcDoc={doc}
           onLoad={(e) => { if (sellado) e.currentTarget.contentDocument?.querySelector('.rc-sello')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }} />

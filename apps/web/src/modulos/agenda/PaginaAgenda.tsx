@@ -177,7 +177,7 @@ export function PaginaAgenda() {
         </div>
         <div className={cn(GRUPO, SEPARADOR, 'flex-1 basis-88 max-w-136 max-lg:basis-full max-lg:max-w-none @max-2xl:max-w-none')}><Filtros f={f} poner={poner} op={op} /></div>
       </div>
-      <PestanasGoo className="relative z-1 mb-3.5 print:hidden [&_.ck-goo__tab]:flex-1 [&_.ck-goo__tab]:justify-center [&_.ck-goo__tabs]:w-full" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
+      <PestanasGoo className="relative z-1 mb-3.5 print:hidden" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
         activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
       <section className="ag-cal leyenda relative z-1 overflow-hidden rounded-2xl border border-border bg-card print:overflow-visible print:border-border print:bg-white print:shadow-none" data-lg={foco ?? fijo ?? undefined} aria-busy={ev.actualizando}>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-3.5 py-3">

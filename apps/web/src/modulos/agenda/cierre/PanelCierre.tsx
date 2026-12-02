@@ -1,3 +1,4 @@
+import { CZ } from './clases';
 import { useEffect, useMemo, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, PestanasGoo, Vacio, toast } from '@/kit';
@@ -84,21 +85,21 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
       pie={<>
         <Boton variante="ghost" icono="copy" disabled={!datos} onClick={() => void copiar()}>Copiar resumen</Boton>
         <div className="ck-modal__foot-r"><Boton variante="ghost" icono="external-link" disabled={!datos} onClick={abrirAparte}>Abrir</Boton>
-        <Boton variante="primary" icono={imprimiendo ? 'stamp' : 'printer'} className={`ag-cz-impr${imprimiendo ? ' is-cargando' : ''}`} disabled={!datos} onClick={imprimir}>{imprimiendo ? 'Validando…' : 'Imprimir'}</Boton></div>
+        <Boton variante="primary" icono={imprimiendo ? 'stamp' : 'printer'} className={CZ.imprimir(imprimiendo)} disabled={!datos} onClick={imprimir}>{imprimiendo ? 'Validando…' : 'Imprimir'}</Boton></div>
       </>}>
-      <div className={`ag-cz${cargando ? ' is-cargando' : ''}`}>
-        <div className="ag-cz__ctl">
-          <PestanasGoo className="ag-cz__per" etiqueta="Período" pestanas={PERIODOS} activa={f.p} onCambiar={(v) => poner({ p: v as PeriodoCierre })} />
+      <div className={CZ.raiz(!!cargando)}>
+        <div className={CZ.control}>
+          <PestanasGoo className={CZ.periodo} etiqueta="Período" pestanas={PERIODOS} activa={f.p} onCambiar={(v) => poner({ p: v as PeriodoCierre })} />
           {f.p === 'rango' ? (
-            <div className="ag-cz__rango">
+            <div className={CZ.rango}>
               <label className="ck-label">Desde<input type="date" className="ck-input" value={f.desde} max={op.hoy} onChange={(e) => poner({ desde: e.target.value })} /></label>
               <label className="ck-label">Hasta<input type="date" className="ck-input" value={f.hasta} max={op.hoy} onChange={(e) => poner({ hasta: e.target.value })} /></label>
             </div>
           ) : (
-            <div className="ag-cz__nav">
+            <div className={CZ.nav}>
               <BotonIcono icono="chevron-left" etiqueta="Período anterior" onClick={() => poner({ f: moverF(f.p, f.f, -1) })} />
-              <div className="ag-cz__lbl"><b key={datos?.etiqueta}>{datos?.etiqueta ?? '…'}</b>
-                <button type="button" className="ag-cz__hoy" disabled={f.f === op.hoy} onClick={() => poner({ f: op.hoy })}>Hoy</button></div>
+              <div className={CZ.etiqueta}><b key={datos?.etiqueta}>{datos?.etiqueta ?? '…'}</b>
+                <button type="button" className={CZ.hoy} disabled={f.f === op.hoy} onClick={() => poner({ f: op.hoy })}>Hoy</button></div>
               <BotonIcono icono="chevron-right" etiqueta="Período siguiente" onClick={() => poner({ f: moverF(f.p, f.f, 1) })} />
             </div>
           )}

@@ -1,74 +1,19 @@
 /* Agenda · Recibo de cierre en modal emergente, con los estilos de agenda-cierre.css del CRM (Carlos, 20-nov-2026):
    controles a la izquierda y la vista previa del papel a la derecha con su espacio (sin scroll horizontal), el selector
    Ticket / Media carta / Carta dentro de su caja y «Elegir pacientes» con cada cobro en su contenedor. */
-.ck-modal__body:has(> .ag-cz) { overflow-x: hidden; }
-.ag-cz { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.25rem; }
-@media (max-width: 860px) { .ag-cz { grid-template-columns: minmax(0, 1fr); } .ag-cz__prev { position: static; } }
-.ag-cz__kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ag-cz__kpis > .ag-cz__total { grid-column: 1 / -1; }
-.ag-cz__mas { border: 1px dashed var(--ck-line); background: none; }
-.ag-cz__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 520px) { .ag-cz__grid { grid-template-columns: minmax(0, 1fr); } .ag-cz__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Formato (.ag-cz__fmt del CRM) */
-.ag-cz__fmt { grid-column: 1 / -1; justify-self: start; display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%; padding: 3px; border-radius: 12px;
-  background: var(--ck-soft); border: 1px solid var(--ck-line); }
-.ag-cz__fmt button { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .7rem; border: 0; border-radius: 9px; background: transparent; color: var(--ck-muted);
-  font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
-.ag-cz__fmt button svg { width: 1em; height: 1em; }
-.ag-cz__fmt button[aria-checked="true"] { background: var(--ck-card); color: var(--ck-acc); box-shadow: 0 2px 6px -3px rgba(15, 23, 42, .35); }
-.ag-cz__fmt button:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 1px; }
 
 /* Elegir pacientes (.ag-cz__sel* del CRM) */
-.ag-cz__sel { padding: .55rem; border-radius: 14px; background: var(--ck-soft); border: 1px solid var(--ck-line); min-width: 0; }
-.ag-cz__sel-head { flex-wrap: wrap; padding: 0 .15rem; }
-.ag-cz__sel-cta { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; color: var(--ck-muted); }
-.ag-cz__sel-cta b { color: var(--ck-text); font-variant-numeric: tabular-nums; } .ag-cz__sel-cta svg { color: var(--ck-acc); }
-.ag-cz__sel-acc { display: inline-flex; gap: 3px; padding: 3px; border-radius: 10px; background: var(--ck-card); border: 1px solid var(--ck-line); }
-.ag-cz__sel-acc button { padding: .25rem .6rem; border: 0; border-radius: 7px; background: transparent; color: var(--ck-acc); font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; }
-@media (hover: hover) { .ag-cz__sel-acc button:hover { background: color-mix(in srgb, var(--ck-acc) 12%, transparent); } }
-.ag-cz__sel-lista { display: grid; gap: .3rem; padding-right: .1rem; max-height: 16.5rem; overscroll-behavior: contain; }
-.ag-cz__sel-it label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem; padding: .45rem .6rem; border: 1px solid var(--ck-line);
-  border-radius: 11px; background: var(--ck-card); cursor: pointer; transition: opacity .2s, border-color .2s, transform .15s; }
-.ag-cz__sel-it input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--ck-acc); cursor: pointer; }
-.ag-cz__sel-n { font-size: .82rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-cz__sel-t small { display: flex; align-items: center; gap: .25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-cz__sel-t small svg { width: .85rem; height: .85rem; flex: none; }
-.ag-cz__sel-r b { font-size: .8rem; white-space: nowrap; } .ag-cz__sel-r time { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ag-cz__sel-it.is-fuera label { opacity: .5; border-style: dashed; } .ag-cz__sel-it.is-fuera .ag-cz__sel-r b { text-decoration: line-through; }
-.ag-cz__sel-lista li.is-fuera { opacity: 1; } .ag-cz__sel-lista li.is-fuera .ag-cz__sel-t span { text-decoration: none; }
-.ag-cz__sel-it label:has(input:checked) { border-color: color-mix(in srgb, var(--ck-acc) 35%, var(--ck-line)); }
-@media (hover: hover) { .ag-cz__sel-it label:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--ck-acc) 55%, var(--ck-line)); } }
-.ag-cz__sel-nota { margin: 0; padding: 0 .15rem; font-size: .7rem; }
 
-/* Vista previa: el papel que sale de la impresora, con su espacio */
-.ag-cz__prev { position: sticky; top: 0; align-items: center; padding: .9rem .5rem 1rem; border-radius: 18px; overflow: hidden;
-  background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--ck-line) 45%, transparent) 10px 11px), var(--ck-soft); }
-.ag-cz__prev-t { align-self: flex-start; }
-@media (prefers-reduced-motion: reduce) { .ag-cz__sel-it label, .ag-cz__fmt button { transition: none; } } /* la etiqueta pasa a otra línea en angosto (Inasistencia del mes) */
+/* Vista previa: el papel que sale de la impresora, con su espacio */ /* la etiqueta pasa a otra línea en angosto (Inasistencia del mes) */
 
 /* El recibo de la vista previa: borde de abajo perforado como el CRM y Auténtico (máscara: el papel recortado ya no lo
    pierde) y la sombra con drop-shadow para que siga el corte */
-.ag-cz__papel { box-shadow: none; border-radius: 4px 4px 0 0; padding-bottom: 7px; background: #fff;
-  filter: drop-shadow(0 18px 22px rgba(15, 23, 42, .35)) drop-shadow(0 2px 4px rgba(15, 23, 42, .18));
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x;
-          mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x; }
-.ag-cz__papel::after { display: none; }
-[data-theme="dark"] .ag-cz__papel { box-shadow: none; filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .7)) drop-shadow(0 2px 4px rgba(0, 0, 0, .4)); }
-.ag-cz__papel iframe { height: calc((100% - 7px) / var(--esc, 1)); }
 
 /* El sello «VALIDADO» va dentro del recibo (recibo.ts · .rc-sello, bajo el TOTAL); aquí solo la hoja se asienta al caer */
-.ag-cz__papel.is-sellado { animation: agCzAsienta .36s .17s ease-out; }
-@keyframes agCzAsienta { 35% { translate: 0 4px; } }
 
 /* «Imprimir»: la precarga se llena mientras cae el sello, y después sale a la impresora */
-.ag-cz-impr { position: relative; overflow: hidden; isolation: isolate; }
-.ag-cz-impr.is-cargando::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(255, 255, 255, .22); transform: scaleX(0); transform-origin: left;
-  animation: agCzCarga 1.1s cubic-bezier(.4, 0, .2, 1) forwards; }
-@keyframes agCzCarga { to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .ag-cz__papel.is-sellado, .ag-cz-impr.is-cargando::before { animation: none; }
-}
 
 /* Aviso de insumos que faltan para los estudios del día (inventario-4 · AvisoInsumos.tsx) */
 .ag-insumos { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; margin-top: .6rem; padding: .6rem .8rem; border-radius: 14px;
@@ -78,4 +23,3 @@
 .ag-insumos__t b { font-size: .84rem; } .ag-insumos__t span { color: var(--ck-muted); overflow-wrap: anywhere; }
 [data-theme="dark"] .ag-insumos__ico { color: #fbbf24; }
 /* ag-2d: nada cortado (regla de Carlos del 25-nov): el «Mejor día» baja de línea en vez de cortarse */
-.ag-cz__kpis > div > b { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }

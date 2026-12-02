@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { MET } from './clases';
 import { Icono } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveProduccion, produccion, type FiltroCierre } from '../api';
@@ -14,20 +16,20 @@ export function Produccion({ f, filtrar }: { f: FiltroCierre; filtrar: (medico: 
   const k = claveProduccion(f), { datos: d } = useConsulta(k, () => produccion(k), { mantener: true });
   if (!d) return null;
   return (
-    <section className="ag-cz__met ag-cz__prod" aria-label="Producción por médico">
-      <h3 className="ag-cz__prod-t"><Icono n="stethoscope" /> Producción por médico <small>Ventas y Agenda · {dinero(d.total)}</small></h3>
-      <div className="ag-cz__stack" aria-hidden="true">
+    <section className={cn(MET.raiz, MET.produccion)} aria-label="Producción por médico">
+      <h3 className={MET.produccionTitulo}><Icono n="stethoscope" /> Producción por médico <small>Ventas y Agenda · {dinero(d.total)}</small></h3>
+      <div className={MET.barra} aria-hidden="true">
         {d.total ? d.medicos.map((m, i) => <i key={m.id ?? 0} style={{ flexGrow: Math.max(0, m.total), ['--c' as string]: PALETA[i % PALETA.length], ['--i' as string]: i }} />) : <i className="is-vacio" />}
       </div>
-      <ul className="ag-cz__leg">
-        {!d.medicos.length && <li className="ag-cz__vacio"><Icono n="stethoscope" /> Nada cobrado en este período</li>}
+      <ul className={MET.leyenda}>
+        {!d.medicos.length && <li className={MET.vacio}><Icono n="stethoscope" /> Nada cobrado en este período</li>}
         {d.medicos.map((m, i) => (
           <li key={m.id ?? 0}>
             <button type="button" style={{ ['--c' as string]: PALETA[i % PALETA.length] }} aria-pressed={!!m.id && f.medico === m.id} disabled={!m.id}
               title={m.id ? `Ver el recibo solo de ${m.nombre}` : 'Lo cobrado sin médico asignado'} onClick={() => m.id && filtrar(f.medico === m.id ? 0 : m.id)}>
               <i /><span>{m.nombre}</span><b>{dinero(m.total)}</b><em>{m.n} · {d.total ? Math.round((m.total * 100) / d.total) : 0}%</em>
             </button>
-            <ul className="ag-cz__bancos" aria-label={`Estudios de ${m.nombre}`}>
+            <ul className={MET.partes} aria-label={`Estudios de ${m.nombre}`}>
               {m.estudios.map((e) => <li key={e.nombre} style={{ ['--w' as string]: m.total ? Math.max(0, e.total / m.total).toFixed(3) : 0 }}>
                 <span><Icono n="clipboard-list" /> {e.nombre} <small>({e.n})</small></span><b>{dinero(e.total)}</b><i /></li>)}
             </ul>
