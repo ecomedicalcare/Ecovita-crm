@@ -40,22 +40,7 @@
 }
 
 /* Bloques: se levantan al pasar; el sitio de donde salió la cita queda punteado; la recién soltada, resaltada */
-@media (hover: hover) { .ag-bloque.is-movible:hover { transform: translateY(-1px); } }
-.ag-bloque.ag-arr-hueco { opacity: .38; z-index: 1; pointer-events: none; outline: 2px dashed var(--k); outline-offset: -2px; box-shadow: none; filter: saturate(.5); }
-.ag-bloque.ag-arr-provisional { z-index: 5; box-shadow: 0 0 0 2px color-mix(in srgb, var(--ck-acc) 55%, transparent), 0 8px 18px -10px rgba(15,23,42,.4); animation: agArrLate 1s ease-in-out infinite; }
-@keyframes agArrLate { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ck-acc) 30%, transparent), 0 8px 18px -10px rgba(15,23,42,.4); } }
-.ag-arr-asa { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; cursor: ns-resize; touch-action: none; }
-.ag-arr-asa::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 22px; height: 3px; margin-left: -11px; border-radius: 3px; background: currentColor; opacity: 0; transition: opacity .15s; }
-@media (hover: hover) { .ag-bloque:hover > .ag-arr-asa::after { opacity: .35; } }
-@media (pointer: coarse) { .ag-arr-asa { height: 12px; } .ag-arr-asa::after { opacity: .3; } .ag-bloque { -webkit-touch-callout: none; user-select: none; } }
-.ag-bloque.is-dur-manual > .ag-arr-asa::after { opacity: .45; }
 /* Fantasma: dónde va a quedar */
-.ag-arr-fant { position: absolute; left: 3px; right: 3px; z-index: 3; pointer-events: none; border-radius: 8px; border: 2px dashed var(--ck-acc); padding: 3px 7px;
-  font-style: normal; font-size: .66rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--ck-acc) 80%, var(--ck-text));
-  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 15%, transparent) 0 6px, color-mix(in srgb, var(--ck-acc) 5%, transparent) 6px 12px);
-  transition: top .12s ease, height .12s ease; }
-.ag-arr-fant.is-bloq { border-color: #ef4444; color: #ef4444; background: repeating-linear-gradient(135deg, rgba(239,68,68,.14) 0 6px, transparent 6px 12px); }
 /* El clon en la mano */
 .ag-arr-clon { position: fixed !important; z-index: 5601; pointer-events: none; margin: 0; transform-origin: 30% 20%;
   box-shadow: 0 22px 40px -14px rgba(15,23,42,.5), 0 0 0 1px color-mix(in srgb, var(--k) 35%, transparent) !important;
@@ -81,7 +66,7 @@ html:is(.ag-arr-agarra, .ag-arr-estira, .ag-arr-crea) body { user-select: none; 
 @keyframes agArrAnillo { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.18); } }
 @keyframes agArrChispa { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(-34px) scale(.4); } }
 @media (prefers-reduced-motion: reduce) {
-  .ag-tar, .ag-bloque.ag-arr-provisional { animation: none; }
-  .ag-arr-clon, .ag-arr-clon.is-aterriza, .ag-arr-fant { transition: none; }
+  .ag-tar { animation: none; }
+  .ag-arr-clon, .ag-arr-clon.is-aterriza { transition: none; }
   .ag-arr-clon.is-alzada { scale: 1; }
 }

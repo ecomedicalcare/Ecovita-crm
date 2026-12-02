@@ -12,6 +12,7 @@
 @import './components/ecognia/puente-kit-3.css' layer(crm);
 /* Tokens de Tailwind + shadcn ligados a --ck-* (plan CSS propio, tw-1). Ver estilos/tokens.css. */
 @import './estilos/tokens.css';
+@import './estilos/tokens-agenda.css';
 
 /* Modo oscuro igual que el CRM PHP: <html data-theme="dark"> (lo maneja kit/tema.ts). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

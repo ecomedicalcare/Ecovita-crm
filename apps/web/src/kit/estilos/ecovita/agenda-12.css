@@ -5,7 +5,5 @@
    horizontal (entre el buscador y los botones, y entre los grupos) y los atajos quedan en una cuadrícula pareja. */
 
 /* 2 · Calendario más alto: se ven más citas a la vez (antes 70 % de la pantalla y 760 px como máximo) */
-.ag-rej__cuerpo { max-height: min(calc(100vh - 12rem), 1080px); min-height: 26rem; }
-@media (max-width: 640px) { .ag-rej__cuerpo { max-height: calc(100vh - 9rem); min-height: 22rem; } }
 
 /* 3 · Totales del día, a la derecha del encabezado de la vista Día: el monto destacado y los conteos en una línea sutil */

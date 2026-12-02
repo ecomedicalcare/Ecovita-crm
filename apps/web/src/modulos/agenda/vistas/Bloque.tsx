@@ -2,6 +2,7 @@ import type { CitaAgenda, MedicoAgenda } from '@ecovita/shared';
 import { Origen } from '../Origen';
 import { Icono } from '@/kit';
 import { colorDe, dinero, estudiosTxt, h12, nombreEstado, vis } from '../util';
+import { CITA, burbujas, cita } from './clasesCita';
 import '@/kit/estilos/modulos/agenda.css';
 
 /**
@@ -20,32 +21,32 @@ export function medicosDe(c: CitaAgenda, marcas?: Map<number, MarcaMedico>) {
   const ids = [...new Set([c.medico_id, ...c.estudios.map((e) => e.medico_id)].filter((x): x is number => !!x))];
   return ids.map((id) => marcas?.get(id)).filter((x): x is MarcaMedico => !!x);
 }
-export function Burbujas({ c, marcas }: { c: CitaAgenda; marcas?: Map<number, MarcaMedico> }) {
+export function Burbujas({ c, marcas, donde = 'chip' }: { c: CitaAgenda; marcas?: Map<number, MarcaMedico>; donde?: 'detalle' | 'compacta' | 'chip' }) {
   const ms = medicosDe(c, marcas);
   if (!ms.length) return null;
-  return <span className="ag-med">{ms.slice(0, 3).map((m) => <i key={m.nombre} style={{ ['--m' as string]: m.color }} title={m.nombre}>{m.ini}</i>)}</span>;
+  return <span className={burbujas(donde)}>{ms.slice(0, 3).map((m) => <i key={m.nombre} style={{ backgroundColor: m.color }} title={m.nombre}>{m.ini}</i>)}</span>;
 }
 
 interface Props {
   c: CitaAgenda; abrir: (c: CitaAgenda, el?: HTMLElement) => void; estilo?: React.CSSProperties; plano?: boolean; corto?: boolean; detalle?: boolean;
-  arrastrable?: boolean; estado?: string; agarrar?: (e: React.PointerEvent, modo: 'mover' | 'estirar') => void; marcas?: Map<number, MarcaMedico>;
+  arrastrable?: boolean; estado?: 'hueco' | 'provisional'; agarrar?: (e: React.PointerEvent, modo: 'mover' | 'estirar') => void; marcas?: Map<number, MarcaMedico>;
 }
-export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, estado = '', agarrar, marcas }: Props) {
+export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, estado, agarrar, marcas }: Props) {
   const meds = medicosDe(c, marcas);
   return (
     <button type="button" onPointerDown={arrastrable ? (e) => agarrar?.(e, 'mover') : undefined} data-vis={vis(c)} data-cita={c.id}
-      className={`ag-bloque${estado}${c.duracion_manual ? ' is-dur-manual' : ''}${arrastrable ? ' is-movible' : ''}${plano ? ' is-plano' : ''}${corto ? ' is-corto' : ''}${detalle ? ' is-det' : ''}${c.urgente ? ' is-urgente' : ''}`}
+      className={cita({ plano, corto, detalle, urgente: !!c.urgente, movible: arrastrable, estado })}
       style={{ ...estilo, ['--k' as string]: colorDe(c) }} onClick={(e) => abrir(c, e.currentTarget)}
       title={`${h12(c.hora)} · ${c.nombre} · ${estudiosTxt(c)} · ${nombreEstado(c)}${meds.length ? ` · ${meds.map((m) => m.nombre).join(', ')}` : ''}`}>
-      {detalle && <Burbujas c={c} marcas={marcas} />}
+      {detalle && <Burbujas c={c} marcas={marcas} donde="detalle" />}
       {detalle ? (
         <>
-          <span className="ag-bloque__l1"><b className="ag-bloque__h">{c.hora ? h12(c.hora) : 'Sin hora'}</b><span className="ag-bloque__sep"> — </span>
-            <b className="ag-bloque__n">{c.urgente && <Icono n="siren" />}{c.nombre}</b>{c.turno && <em className="ag-bloque__t">{c.turno}</em>}<small>· {c.duracion} min</small></span>
-          <span className="ag-bloque__e">{estudiosTxt(c)}{c.costo_final != null && c.costo_final > 0 ? ` · ${dinero(c.costo_final)}` : ''}</span>
-          <span className="ag-bloque__m">
+          <span className={CITA.linea1}><b className={CITA.horaDet}>{c.hora ? h12(c.hora) : 'Sin hora'}</b><span className={CITA.separador}> — </span>
+            <b className={CITA.nombreDet}>{c.urgente && <Icono n="siren" />}{c.nombre}</b>{c.turno && <em className={CITA.turnoDet}>{c.turno}</em>}<small>· {c.duracion} min</small></span>
+          <span className={CITA.estudio(false, true)}>{estudiosTxt(c)}{c.costo_final != null && c.costo_final > 0 ? ` · ${dinero(c.costo_final)}` : ''}</span>
+          <span className={CITA.datos}>
             {meds.length > 0 && <span><Icono n="stethoscope" /> {meds.map((m) => m.nombre).join(', ')}</span>}
-            {c.pagado ? <span className="is-pagado"><Icono n="wallet" /> {c.metodo_pago_nombre ?? 'Cobrada'}</span> : c.costo_final ? <span className="is-pend"><Icono n="hourglass" /> Por cobrar</span> : null}
+            {c.pagado ? <span className={CITA.pagado}><Icono n="wallet" /> {c.metodo_pago_nombre ?? 'Cobrada'}</span> : c.costo_final ? <span className={CITA.pendiente}><Icono n="hourglass" /> Por cobrar</span> : null}
             <Origen c={c} />
             {c.estado === 'completada' && c.asiento_id && <span><Icono n="notebook" /> Asiento #{c.asiento_id}</span>}
           </span>
@@ -53,12 +54,12 @@ export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, e
       ) : (
         <>
           {/* compacto: la hora y la burbuja del médico van en la misma línea (no tapan el nombre); lo demás se oculta si no cabe */}
-          <span className="ag-bloque__h"><span className="ag-bloque__hh">{c.hora ? h12(c.hora) : 'Sin hora'}</span>{c.turno && <em>{c.turno}</em>}<Burbujas c={c} marcas={marcas} /></span>
-          <b className="ag-bloque__n">{c.urgente && <Icono n="siren" />}{c.nombre}</b>
-          <span className="ag-bloque__e">{estudiosTxt(c)}</span>
+          <span className={CITA.hora}><span className={CITA.horaTexto}>{c.hora ? h12(c.hora) : 'Sin hora'}</span>{c.turno && <em className={CITA.turno}>{c.turno}</em>}<Burbujas c={c} marcas={marcas} donde="compacta" /></span>
+          <b className={CITA.nombre(corto)}>{c.urgente && <Icono n="siren" />}{c.nombre}</b>
+          <span className={CITA.estudio(corto)}>{estudiosTxt(c)}</span>
         </>
       )}
-      {arrastrable && !plano && <span className="ag-arr-asa" aria-hidden="true" title="Arrastra para cambiar la duración" onPointerDown={(e) => agarrar?.(e, 'estirar')} onClick={(e) => e.stopPropagation()} />}
+      {arrastrable && !plano && <span className={CITA.asa(!!c.duracion_manual)} aria-hidden="true" title="Arrastra para cambiar la duración" onPointerDown={(e) => agarrar?.(e, 'estirar')} onClick={(e) => e.stopPropagation()} />}
     </button>
   );
 }

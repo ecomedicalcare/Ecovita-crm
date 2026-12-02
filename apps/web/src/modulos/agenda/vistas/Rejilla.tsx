@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { REJ } from './clases';
 import { useEffect, useRef, useState } from 'react';
 import { useArrastre } from './arrastre';
 import type { CitaAgenda } from '@ecovita/shared';
@@ -78,51 +80,51 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
   };
   const editable = (c: CitaAgenda) => !!mover && ['pendiente', 'confirmada'].includes(c.estado) && !c.hora_inicio_atencion;
   return (
-    <div className={`ag-rej ${clase}`} style={{ ['--cols' as string]: columnas.length, ['--px' as string]: `${PX}px` }}>
-      <div className="ag-rej__cab">
+    <div className={cn(REJ.raiz, clase)} style={{ ['--cols' as string]: columnas.length, ['--px' as string]: `${PX}px` }}>
+      <div className={REJ.fila}>
         <span />
-        {columnas.map((c) => <div key={c.clave} data-col={c.clave} className={`ag-rej__col-h${c.esHoy ? ' is-hoy' : ''}${c.inactiva ? ' is-off' : ''}${c.marca ? ` is-${c.marca}` : ''}`}>{c.titulo}{c.sub && <small>{c.sub}</small>}{!c.sub && c.marca === 'nolab' && <small>No laborable</small>}</div>)}
+        {columnas.map((c) => <div key={c.clave} data-col={c.clave} className={cn(REJ.colH(c.esHoy, c.inactiva, c.marca === 'festivo'), c.marca && `is-${c.marca}`)}>{c.titulo}{c.sub && <small>{c.sub}</small>}{!c.sub && c.marca === 'nolab' && <small>No laborable</small>}</div>)}
       </div>
       {tareas?.hay && (
-        <div className={`ag-rej__tareas${columnas.length === 1 ? ' is-dia' : ''}`}>
-          <span className="ag-rej__gut"><Icono n="list-checks" />Tareas</span>
+        <div className={REJ.tareas(columnas.length === 1)}>
+          <span className={REJ.gutTareas}><Icono n="list-checks" />Tareas</span>
           {columnas.map((c) => <div key={c.clave}>{tareas.dia(c.fecha)}</div>)}
         </div>
       )}
       {sinHora && (
-        <div className="ag-rej__sinhora">
-          <span className="ag-rej__gut">Sin hora</span>
+        <div className={cn(REJ.fila, REJ.sinHora)}>
+          <span className={REJ.gut}>Sin hora</span>
           {columnas.map((c) => <div key={c.clave}>{c.citas.filter((x) => !x.hora).map((x) => <Bloque key={x.id} c={x} abrir={abrir} plano marcas={marcas} />)}</div>)}
         </div>
       )}
-      <div className="ag-rej__cuerpo" ref={caja}>
-        <div className="ag-rej__horas" style={{ height: horas.length * PX }}>
+      <div className={REJ.cuerpo} ref={caja}>
+        <div className={REJ.horas} style={{ height: horas.length * PX }}>
           {horas.map((h) => <span key={h} style={{ top: y(h) }}>{h12(hhmm(h)).replace(':00', '')}</span>)}
-          {sitio && !arr.fant && <b className="ag-rej__hhint" aria-hidden="true" style={{ top: y(sitio.min) }}>{h12(hhmm(sitio.min))}</b>}
+          {sitio && !arr.fant && <b className={REJ.pista} aria-hidden="true" style={{ top: y(sitio.min) }}>{h12(hhmm(sitio.min))}</b>}
         </div>
         {columnas.map((col) => {
           const lay = solapes(col.citas, detalle ? 45 : 15);
           const r: [number, number] | null = col.rango ? [minutos(col.rango[0]), minutos(col.rango[1])] : null;
           return (
-            <div key={col.clave} data-col={col.clave} className={`ag-rej__col${col.inactiva ? ' is-off' : ''}${col.marca ? ` is-${col.marca}` : ''}${col.esHoy ? ' is-hoy' : ''}${crear ? ' is-creable' : ''}`} style={{ height: horas.length * PX }}
+            <div key={col.clave} data-col={col.clave} className={cn(REJ.col({ off: col.inactiva, festivo: col.marca === 'festivo', hoy: col.esHoy, creable: !!crear }), col.marca && `is-${col.marca}`)} style={{ height: horas.length * PX }}
               title={crear ? 'Clic en un espacio libre para agendar (o arrastra para marcar el rango)' : undefined}
               onPointerMove={(e) => hueco(e, col)} onPointerLeave={() => setSitio(null)}
               onPointerDown={(e) => { setSitio(null); if (crear && !(e.target as HTMLElement).closest('.ag-bloque')) arr.empezar(e, 'crear', null, col, arr.minDe(e.clientY, e.currentTarget.getBoundingClientRect().top)); }}
               onClick={(e) => { if (crear && !arr.recienArrastro() && !(e.target as HTMLElement).closest('.ag-bloque')) crear(col.fecha, hhmm(arr.minDe(e.clientY, e.currentTarget.getBoundingClientRect().top)), col.medico ?? null); }}>
-              {sitio?.col === col.clave && !arr.fant && <i className={`ag-sitio${sitio.compacto ? ' is-compacto' : ''}`} aria-hidden="true"
+              {sitio?.col === col.clave && !arr.fant && <i className={REJ.sitio(sitio.compacto)} aria-hidden="true"
                 style={{ top: y(sitio.min) + 1, height: Math.max(18, (slot / 60) * PX - 2), ...(sitio.izq && !sitio.compacto ? { left: sitio.izq + 4 } : {}) }}>+ {h12(hhmm(sitio.min))}</i>}
-              {arr.fant?.col === col.clave && <i className={`ag-arr-fant${arr.fant.bloq ? ' is-bloq' : ''}`} style={{ top: y(arr.fant.min), height: Math.max(14, (arr.fant.dur / 60) * PX - 2) }}>{arr.fant.txt}</i>}
-              {horas.map((h) => <i key={h} className="ag-rej__linea" style={{ top: y(h) }} />)}
-              {r && r[0] > ini && <i className="ag-rej__fuera" style={{ top: 0, height: y(r[0]) }} />}
-              {r && r[1] < finM && <i className="ag-rej__fuera" style={{ top: y(r[1]), height: y(finM) - y(r[1]) }} />}
-              {col.pausa && <i className="ag-rej__fuera is-pausa" style={{ top: y(minutos(col.pausa[0])), height: y(minutos(col.pausa[1])) - y(minutos(col.pausa[0])) }} title="Pausa" />}
-              {col.esHoy && ahora >= ini && ahora <= finM && <i className="ag-rej__ahora" style={{ top: y(ahora) }} />}
+              {arr.fant?.col === col.clave && <i className={REJ.fant(arr.fant.bloq)} style={{ top: y(arr.fant.min), height: Math.max(14, (arr.fant.dur / 60) * PX - 2) }}>{arr.fant.txt}</i>}
+              {horas.map((h) => <i key={h} className={REJ.linea} style={{ top: y(h) }} />)}
+              {r && r[0] > ini && <i className={REJ.fuera} style={{ top: 0, height: y(r[0]) }} />}
+              {r && r[1] < finM && <i className={REJ.fuera} style={{ top: y(r[1]), height: y(finM) - y(r[1]) }} />}
+              {col.pausa && <i className={REJ.pausa} style={{ top: y(minutos(col.pausa[0])), height: y(minutos(col.pausa[1])) - y(minutos(col.pausa[0])) }} title="Pausa" />}
+              {col.esHoy && ahora >= ini && ahora <= finM && <i className={REJ.ahora} style={{ top: y(ahora) }} />}
               {col.citas.filter((c) => c.hora).map((c) => {
                 const l = lay.get(c.id) ?? { col: 0, cols: 1 };
                 const top = y(minutos(c.hora!));
                 const alto = Math.max(detalle ? 70 : 22, (Math.max(15, c.duracion) / 60) * PX - 2);
                 return <Bloque key={c.id} c={c} abrir={(x, el) => { if (!arr.recienArrastro()) abrir(x, el); }} corto={alto < 46} detalle={detalle && l.cols < 4} marcas={marcas} arrastrable={editable(c)}
-                  estado={arr.hueco === c.id ? ' ag-arr-hueco' : arr.provisional === c.id ? ' ag-arr-provisional' : ''}
+                  estado={arr.hueco === c.id ? 'hueco' : arr.provisional === c.id ? 'provisional' : undefined}
                   agarrar={(e, modo) => arr.empezar(e, modo, c, col, minutos(c.hora!))} estilo={carril(top, alto, l)} />;
               })}
             </div>

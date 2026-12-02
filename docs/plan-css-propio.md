@@ -579,3 +579,17 @@ reporte). En C-ag1:
 - Corrección: la cabecera heredaba `flex-wrap` del kit y en 390 px se salía 36 px; ahora `flex-nowrap`.
 - R7 (pedido de Carlos): el encabezado de hoy en Día y Semana y el título de hoy en Lista dejan el color de la paleta; hoy se marca con una raya de la paleta debajo.
 - Se dejan `.ag-cal` (la leyenda `data-lg` la usa hasta C-ag2) y `.ag-page` (variables del módulo).
+
+### C-ag2a hecho (2-dic): rejilla de Día, Semana y Médicos
+C-ag2 se divide en tres PR: C-ag2a (rejilla y citas), C-ag2b (Mes y Año) y C-ag2c (Lista, Sala y filtros de la lista).
+En C-ag2a:
+- Tailwind en `vistas/Rejilla.tsx`, `vistas/Bloque.tsx` y `columnas.ts`; clases en `vistas/clases.ts` y `vistas/clasesCita.ts`.
+  Se quitaron 113 reglas.
+- `estilos/tokens-agenda.css` (aparte para no pasar de 300 líneas): color de la cita (`bg-k`, `border-k`), anchos de
+  la cita para sus consultas de contenedor (`@max-cita-s/m/l`), rejilla (`grid-cols-rejilla`, `max-h-rejilla`), rayados
+  (no laborable, festivo, pausa, fuera de horario, fantasma) y `scroll-fino`.
+- Las burbujas del médico reciben dónde van (`detalle`, `compacta`, `chip`) en vez de depender del contenedor.
+- R7: la pista de la hora y el «+ hora» del hueco ya no pintan texto con el acento; la tarea del día lleva su ícono neutro.
+- Corrección: en el celular la hora de la columna de horas («10 a. m.») se partía en dos líneas.
+- Se quedan como ganchos `ag-rej__col`, `ag-rej__col-h`, `ag-rej__cuerpo`, `ag-bloque` y `ag-arr-fant` (los usa el
+  arrastre) y `is-festivo`/`is-nolab` (la leyenda). El clon, el globo y el destino del arrastre van en C-ag4.
