@@ -3,6 +3,7 @@
  * R7: el acento queda en rellenos, bordes e indicadores; el texto va en el color de lectura.
  */
 import { cn } from '@/lib/utils';
+import { claseTono } from '@/components/ecognia/TarjetaTono';
 
 /** Pastilla de estado de una cita (también en el detalle): su color en --k. */
 export const ESTADO =
@@ -18,7 +19,7 @@ export const LISTA = {
       hoy && '[&_h4]:underline [&_h4]:decoration-primary [&_h4]:decoration-2 [&_h4]:underline-offset-4',
     ),
   filas: 'm-0 flex list-none flex-col gap-2 p-0 [&>li]:animate-entra motion-reduce:[&>li]:animate-none',
-  fila: `ag-fila grid w-full cursor-pointer grid-cols-fila items-center gap-3 rounded-2xl border border-l-4 border-border border-l-k bg-card px-2.75 py-2.25 text-left text-foreground shadow-xs transition duration-200 ease-rebote hover:-translate-y-0.5 hover:border-k/40 hover:shadow-mes-alzado active:scale-99 max-sm:grid-cols-fila-movil ${ENFOQUE}`,
+  fila: cn(claseTono('fila', true), 'ag-fila grid w-full grid-cols-fila gap-3 text-base shadow-xs max-sm:grid-cols-fila-movil'),
   hora: 'text-sm font-bold whitespace-nowrap tabular-nums max-sm:text-xs',
   texto: 'flex min-w-0 flex-col [&_b]:truncate [&_small]:truncate [&_small]:text-xs [&_small]:text-muted-foreground',
   monto: 'flex flex-col items-end text-xs tabular-nums max-sm:hidden [&_small]:text-xs [&_small]:text-muted-foreground',
@@ -52,7 +53,7 @@ export const SALA = {
   cuenta: 'ml-auto text-xs text-foreground',
   imprimir: 'ml-1 size-7',
   vacio: 'm-0 text-xs text-muted-foreground',
-  tarjeta: 'flex flex-col gap-2 rounded-xl border border-l-3 border-border/80 border-l-k bg-card p-2.5 animate-entra-lenta motion-reduce:animate-none [&_.ck-btn]:self-start',
+  tarjeta: cn(claseTono('tarjeta'), 'animate-entra-lenta motion-reduce:animate-none [&_.ck-btn]:self-start'),
   boton: `flex cursor-pointer flex-col gap-0.5 border-0 bg-transparent p-0 text-left text-foreground [&_small]:text-xs [&_small]:text-muted-foreground ${ENFOQUE}`,
   turno: 'self-start rounded-md bg-k-relleno px-1.5 py-px text-xs font-extrabold text-primary-foreground tabular-nums',
   espera: 'inline-flex items-center gap-1',

@@ -8,7 +8,7 @@ import { FOCO } from './tonos';
  * - `chip`: una línea, para el mes o una lista apretada;
  * - `fila`: una fila de lista;
  * - `tarjeta`: tarjeta con título, meta y contenido;
- * - `bloque`: el bloque del calendario (Día y Semana), con un tinte suave del color.
+ * - `bloque`: el bloque del calendario (Día, Semana y Médicos), con un tinte suave y opaco del color.
  * La franja y el tinte salen del color; la letra queda neutra (R7, criterios §2.5).
  * Si se puede tocar, se levanta al pasar el mouse con la sombra y el borde del color (Carlos, 2-dic-2026), como las
  * citas del CRM. Solo con mouse (hover) y si el movimiento no está apagado (animable).
@@ -19,15 +19,29 @@ const DENSIDAD: Record<Densidad, string> = {
   chip: 'gap-1.5 rounded-lg border-l-3 px-2 py-0.5 text-xs',
   fila: 'flex-wrap gap-x-3 gap-y-1 rounded-xl border border-l-4 px-3 py-2 text-sm',
   tarjeta: 'flex-col items-stretch gap-1.5 rounded-2xl border border-l-4 p-3 text-sm shadow-xs',
-  bloque: 'flex-col items-stretch gap-0.5 rounded-lg border-l-3 bg-k/10 px-2 py-1 text-xs',
+  bloque: 'flex-col items-stretch gap-px rounded-lg border-l-3 bg-k-suave px-1.5 py-1 text-xs shadow-cita',
 };
 
 const LEVANTA: Record<Densidad, string> = {
   chip: 'animable:hover:-translate-y-px hover:bg-k/18 hover:shadow-md',
   fila: 'animable:hover:-translate-y-0.5 hover:border-k/40 hover:shadow-card-hover animable:active:scale-99',
   tarjeta: 'animable:hover:-translate-y-0.5 hover:border-k/40 hover:shadow-card-hover animable:active:scale-99',
-  bloque: 'animable:hover:-translate-y-0.5 hover:bg-k/18 hover:shadow-md',
+  bloque: 'animable:hover:-translate-y-0.5 hover:z-4 hover:shadow-cita-alzada',
 };
+
+/**
+ * La receta de la tarjeta (franja, medidas y efecto al pasar el mouse) para piezas que arman su propio contenido, como
+ * las citas de la Agenda: así todas miden igual. Necesita el color en --k.
+ */
+export function claseTono(densidad: Densidad, interactiva = false) {
+  return cn(
+    'flex min-w-0 items-center border-border border-l-k text-left text-foreground',
+    densidad !== 'bloque' && densidad !== 'chip' && 'bg-card',
+    densidad === 'chip' && 'bg-muted',
+    DENSIDAD[densidad],
+    interactiva && cn('cursor-pointer transition duration-200 ease-rebote', LEVANTA[densidad], FOCO),
+  );
+}
 
 export function TarjetaTono({
   color,
@@ -54,14 +68,7 @@ export function TarjetaTono({
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       style={{ ['--k' as string]: color } as CSSProperties}
-      className={cn(
-        'flex min-w-0 items-center border-border border-l-k text-left text-foreground',
-        densidad !== 'bloque' && densidad !== 'chip' && 'bg-card',
-        densidad === 'chip' && 'bg-muted',
-        DENSIDAD[densidad],
-        onClick && cn('cursor-pointer transition duration-200 ease-rebote', LEVANTA[densidad], FOCO),
-        className,
-      )}
+      className={cn(claseTono(densidad, !!onClick), className)}
       {...resto}
     >
       <span className={cn('flex min-w-0 items-baseline gap-2', densidad !== 'tarjeta' && 'flex-1')}>

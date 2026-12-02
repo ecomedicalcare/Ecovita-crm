@@ -3,6 +3,7 @@
  * El color de la cita llega en --k (bg-k, border-k…); la cita compacta se ajusta a su ancho con @container.
  */
 import { cn } from '@/lib/utils';
+import { claseTono } from '@/components/ecognia/TarjetaTono';
 
 export interface OpcCita {
   plano?: boolean; corto?: boolean; detalle?: boolean; urgente?: boolean; movible?: boolean; estado?: 'hueco' | 'provisional';
@@ -10,7 +11,8 @@ export interface OpcCita {
 
 export const cita = (o: OpcCita) =>
   cn(
-    'ag-bloque group/cita absolute z-2 flex cursor-pointer flex-col gap-px overflow-hidden rounded-lg border-0 border-l-3 border-k bg-k-suave px-1.5 py-1 text-left text-foreground shadow-cita transition duration-150 hover:z-4 hover:-translate-y-0.5 hover:shadow-cita-alzada focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:select-none',
+    claseTono('bloque', true),
+    'ag-bloque group/cita absolute z-2 overflow-hidden pointer-coarse:select-none',
     !o.detalle && '@container',
     o.plano && 'static',
     o.urgente && 'ring-1 ring-destructive ring-inset',
