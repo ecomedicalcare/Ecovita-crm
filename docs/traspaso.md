@@ -185,6 +185,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **2-dic (2) · «Nueva cita» rehecha (PR #277, sin fusionar hasta que Carlos la vea):** Carlos eligió la propuesta B.
+> Izquierda: paciente, estudios y opciones (seguro, repetir y notas y avisos, cada una en su tarjeta plegable con lo
+> elegido a la vista). Derecha, fija: «Cuándo» completo (médico, fecha, hora en 12 h, primer hueco libre con sus otras
+> opciones, horarios libres por mañana y tarde) y el resumen (paciente, fecha y hora en una línea, médico, estudios,
+> total). Fecha y hora del kit (`CamposTiempo`) aprobadas. Los desplegables de Radix se dibujan dentro del modal
+> (`kit/contenedorFlotante.ts`) y su Esc ya no cierra la ventana.
+
 > **2-dic · Paso 2 de homogeneidad:** Carlos aprobó las piezas comunes del kit (#274, fusionado con el CSS propio de
 > la Agenda y la TV). Paso 2b en curso: la Agenda usa `TarjetaTono`/`claseTono` en todas sus citas. Sigue: pasar el
 > resto de la Agenda a `Estado`, `Chip`, `Opcion`, `Dato`, `SeccionPanel` y `Aviso`.

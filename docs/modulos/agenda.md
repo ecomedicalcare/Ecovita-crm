@@ -293,3 +293,11 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
   pastilla «+N» en la franja libre de la derecha, que abre la ventana del día (`vistas/pila.ts`). El Mes ya mostraba 3 y
   «+N más». Antes, con 60 citas, la columna de la Semana quedaba en tiras ilegibles de una letra.
 - **Impresora del cierre:** en el celular va en la misma línea que «Facturado», a la derecha (Día, Semana y Mes).
+- **Ventana «Nueva cita» (2-dic, propuesta B de Carlos):** dos columnas. A la izquierda paciente, estudios y opciones
+  (seguro, repetir y notas y avisos, cada una plegable y con su estado a la vista). A la derecha, fija al desplazar,
+  «Cuándo» (médico, fecha, hora en 12 h, «Primer hueco libre» con sus otras opciones y los horarios libres por mañana
+  y tarde) y el resumen con el paciente y la fecha y hora en una sola línea. En el celular baja en orden paciente,
+  cuándo, estudios, opciones. Se conservan todas las funciones: duplicados, lector de cédula, cédula válida, seguro con
+  cobertura y autorización, repetir con «Ver fechas», sobrecupo con permiso, lista de espera, Ctrl+Enter, doble envío
+  y modo editar. **Error corregido:** los calendarios y listas de shadcn se abrían detrás de los modales del kit
+  (z-50 frente a z-9700) y su Esc cerraba también la ventana.

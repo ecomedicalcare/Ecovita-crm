@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
  * una sola pieza (aria-invalid y aria-describedby solos). Por fuera, el aspecto del kit: borde que toma el acento al
  * pasar y anillo de la paleta al enfocar.
  */
-interface Marco {
+export interface Marco {
   etiqueta?: ReactNode;
   ayuda?: ReactNode;
   error?: string | null;
@@ -18,9 +18,9 @@ interface Marco {
   className?: string;
 }
 
-const BORDE = 'hover:border-primary/40 dark:hover:border-primary-claro/40';
+export const BORDE = 'hover:border-primary/40 dark:hover:border-primary-claro/40';
 
-function Envoltura({
+export function Envoltura({
   id,
   etiqueta,
   ayuda,
@@ -30,7 +30,7 @@ function Envoltura({
   children,
 }: Marco & { id: string; children: ReactNode }) {
   return (
-    <Field data-invalid={error ? true : undefined} className={cn('gap-1.5', className)}>
+    <Field data-invalid={error ? true : undefined} className={cn('min-w-0 gap-1.5', className)}>
       {etiqueta && (
         <FieldLabel htmlFor={id} className="text-xs font-bold tracking-wide">
           {etiqueta}
@@ -44,7 +44,7 @@ function Envoltura({
   );
 }
 
-const descrita = (id: string, m: Marco) => (m.error ? `${id}-error` : m.ayuda ? `${id}-ayuda` : undefined);
+export const descrita = (id: string, m: Marco) => (m.error ? `${id}-error` : m.ayuda ? `${id}-ayuda` : undefined);
 
 /** Campo de texto (Input de shadcn con etiqueta, ayuda y error). */
 export function Texto({
@@ -118,7 +118,10 @@ export function Lista({
   onCambiar,
   placeholder = 'Elige una opción',
   deshabilitada,
+  'aria-label': nombre,
 }: Marco & {
+  /** Nombre para el lector de pantalla cuando no lleva etiqueta visible. */
+  'aria-label'?: string;
   opciones: OpcionLista[];
   valor?: string;
   onCambiar: (v: string) => void;
@@ -134,7 +137,8 @@ export function Lista({
           id={i}
           aria-invalid={error ? true : undefined}
           aria-describedby={descrita(i, m)}
-          className={cn('w-full', BORDE)}
+          aria-label={nombre}
+          className={cn('w-full min-w-0', BORDE)}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>

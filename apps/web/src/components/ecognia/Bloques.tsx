@@ -70,7 +70,12 @@ export function SeccionPanel({
   children: ReactNode;
 }) {
   return (
-    <section className={cn('grid gap-3 border-t border-border pt-4 first:border-t-0 first:pt-0', className)}>
+    <section
+      className={cn(
+        'grid min-w-0 grid-cols-1 gap-3 border-t border-border pt-4 first:border-t-0 first:pt-0',
+        className,
+      )}
+    >
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <h3 className="m-0 flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground">
           {icono && <Icono n={icono} />}
