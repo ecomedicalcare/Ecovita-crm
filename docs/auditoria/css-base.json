@@ -228,6 +228,12 @@
       "hex": 207,
       "important": 9
     },
+    "agenda": {
+      "hojas": 20,
+      "lineasCss": 642,
+      "hex": 72,
+      "important": 20
+    },
     "tareas": {
       "hojas": 10,
       "lineasCss": 628,
