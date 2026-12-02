@@ -38,9 +38,12 @@
 .ck-goo.is-ready .ck-goo__layer {
   @apply opacity-100;
 }
+/* Sin la sombra del botón: dentro del filtro liquid la sombra se vuelve una franja sólida bajo la pastilla y la capa la
+   corta recta abajo (Carlos, 2-dic-2026). Queda solo el brillo de arriba. */
 .ck-goo__pill {
-  @apply absolute top-0 left-0 block size-0 rounded-full shadow-boton will-change-transform;
+  @apply absolute top-0 left-0 block size-0 rounded-full will-change-transform;
   background: var(--goo-g);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
 }
 .ck-goo__drop {
   @apply absolute top-0 left-0 block size-4.5 rounded-full opacity-0 will-change-transform;
