@@ -54,6 +54,7 @@ export function useArrastreMes(o: Opc) {
   const soltar = async (cancelar: boolean) => {
     const s = g.current; if (!s) return;
     const { c, clon, dest, zafa, activo } = s;
+    if (activo) ultimo.current = Date.now(); // el clic al soltar no abre la cita
     limpiar();
     if (!activo || !clon) return;
     if (!cancelar && zafa) { const fin = () => { clon.remove(); opc.current.papelera?.(c); }; if (quieto()) return fin();

@@ -162,6 +162,8 @@ export function useArrastre(o: Opc) {
     const clon = s.clon;
     const fantEl = document.querySelector<HTMLElement>('.ag-arr-fant');
     const destino = fantEl?.getBoundingClientRect();
+    // El clic que el navegador manda al soltar no debe abrir «Nueva cita» ni la cita: cuenta desde que termina el gesto
+    if (s.activo) ultimoArrastre.current = Date.now();
     limpiar();
     if (!s.activo) return;
     if (s.zafa && c && clon && !cancelar) { // cae dentro del zafacón
