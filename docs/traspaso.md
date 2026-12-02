@@ -185,6 +185,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **2-dic (3) · Agenda, fase C completa:** #277 (Nueva cita B), #278 (Cobrar) y #279 (filtros de la Lista, cierre de caja,
+> exportar y lista de espera) fusionados con la aprobación de Carlos. La página usa `ck-apilado` y la auditoría del kit de
+> la Agenda da 100 %. `tools/auditar-kit.mjs` ya no cuenta los impresos `imprimir*.ts` como tablas y sí cuenta las
+> utilidades `*-primary` de Tailwind como uso del acento. Los 27 colores fijos son semánticos (estado, peligro, médico,
+> gráficas). Pendiente: cita con estudios de varios médicos (2 propuestas en `docs/modulos/agenda.md`, decide Carlos),
+> la revisión impecable final y la validación de Carlos.
+
 > **2-dic (2) · «Nueva cita» rehecha (PR #277, sin fusionar hasta que Carlos la vea):** Carlos eligió la propuesta B.
 > Izquierda: paciente, estudios y opciones (seguro, repetir y notas y avisos, cada una en su tarjeta plegable con lo
 > elegido a la vista). Derecha, fija: «Cuándo» completo (médico, fecha, hora en 12 h, primer hueco libre con sus otras
