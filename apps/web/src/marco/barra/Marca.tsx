@@ -41,7 +41,7 @@ export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | nul
           </span>
           <div className="crm-sidebar-brand-text min-w-0 flex-1">
             <p className="crm-sidebar-empresa-nombre m-0 truncate text-xs leading-tight font-bold tracking-tight text-barra">{c.nombreCom}</p>
-            {c.rnc !== '' && <p className="crm-sidebar-empresa-rnc m-0 mt-px text-2xs leading-normal font-bold tracking-wider text-barra-acento dark:text-primary-claro in-data-[side=marino]:text-primary-claro">RNC {c.rnc}</p>}
+            {c.rnc !== '' && <p className="crm-sidebar-empresa-rnc m-0 mt-px text-2xs leading-normal font-bold tracking-wider text-barra/60  ">RNC {c.rnc}</p>}
           </div>
         </div>
       </div>

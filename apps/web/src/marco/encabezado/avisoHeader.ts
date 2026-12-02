@@ -10,7 +10,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 export function avisoHeader(icono: string, texto: string, opciones: { resaltado?: string; tono?: 'warn' } = {}) {
   const t = document.createElement('div');
-  t.className = `${AVISO} ${opciones.tono === 'warn' ? '[&_svg]:text-aviso' : '[&_svg]:text-primary dark:[&_svg]:text-primary-claro'}`;
+  t.className = `${AVISO} ${opciones.tono === 'warn' ? '[&_svg]:text-aviso' : '[&_svg]:text-info '}`;
   t.innerHTML = `${htmlIcono(icono)} ${opciones.resaltado ? `<strong>${esc(opciones.resaltado)}</strong> ` : ''}${esc(texto)}`;
   document.body.appendChild(t);
   window.setTimeout(() => {

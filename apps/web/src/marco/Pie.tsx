@@ -49,7 +49,7 @@ function VolverArriba() {
       title="Volver arriba"
       onClick={() => window.scrollTo({ top: 0, behavior: REDUCIDO ? 'auto' : 'smooth' })}
       className={cn(
-        'fixed right-5 bottom-5 z-900 grid size-11 cursor-pointer place-items-center rounded-2xl border border-border bg-card/90 text-muted-foreground shadow-lg backdrop-blur-md transition duration-300 hover:text-primary max-sm:right-3.5 max-sm:bottom-3.5 dark:hover:text-primary-claro print:hidden [&_.crm-ico]:size-5',
+        'fixed right-5 bottom-5 z-900 grid size-11 cursor-pointer place-items-center rounded-2xl border border-border bg-card/90 text-muted-foreground shadow-lg backdrop-blur-md transition duration-300 hover:text-foreground max-sm:right-3.5 max-sm:bottom-3.5  print:hidden [&_.crm-ico]:size-5',
         on ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-3.5 scale-90 opacity-0',
       )}
     >
@@ -120,7 +120,7 @@ export function Pie() {
               )}
               <div>
                 <span className="block text-lg leading-tight font-bold tracking-tight text-foreground">{marca}</span>
-                <span className="block text-xs font-bold tracking-widest text-primary uppercase dark:text-primary-claro">
+                <span className="block text-xs font-bold tracking-widest text-muted-foreground uppercase ">
                   CRM clínico
                 </span>
               </div>

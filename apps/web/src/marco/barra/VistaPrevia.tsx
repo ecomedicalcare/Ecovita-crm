@@ -97,7 +97,7 @@ export function VistaPrevia({ previa, cerrar }: { previa: Previa | null; cerrar:
             className="crm-preview-close absolute top-3.5 right-3.5 grid size-8 cursor-pointer place-items-center rounded-lg border-0 bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground pointer-coarse:size-11 [&_svg]:size-4" id="crmPreviewClose" aria-label="Cerrar" ref={cerrarRef} onClick={salir}>
             <Icono n="x" />
           </button>
-          <div className="mb-3 grid size-13 place-items-center rounded-2xl bg-primary/11 text-primary dark:bg-primary-claro/14 dark:text-primary-claro [&_svg]:size-6.5" id="crmPreviewIcon">
+          <div className="mb-3 grid size-13 place-items-center rounded-2xl bg-primary/11 text-foreground dark:bg-primary-claro/14  [&_svg]:size-6.5" id="crmPreviewIcon">
             <IconoLucide n={previa.icono} className="icon" />
           </div>
           <div
@@ -122,7 +122,7 @@ export function VistaPrevia({ previa, cerrar }: { previa: Previa | null; cerrar:
           >
             {!sinAcceso && info?.features.map((f) => <li key={f}>{f}</li>)}
           </ul>
-          <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground empty:hidden [&_svg]:size-4 [&_svg]:text-primary dark:[&_svg]:text-primary-claro" id="crmPreviewEta">
+          <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground empty:hidden [&_svg]:size-4 [&_svg]:text-muted-foreground " id="crmPreviewEta">
             {!sinAcceso && info?.eta && (
               <>
                 <Icono n="calendar-clock" /> Disponibilidad estimada: <strong>{info.eta}</strong>

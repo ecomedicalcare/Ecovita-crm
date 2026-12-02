@@ -17,7 +17,7 @@ import { abrirAtajos } from '../barra/Atajos';
  */
 /** Opción del menú de la cuenta (estilos con Tailwind, fase B3). `eco-cuenta-menu__item` queda para las flechas. */
 const ITEM_CUENTA =
-  'eco-cuenta-menu__item flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-0 bg-transparent px-2.5 py-2.25 text-left text-sm leading-tight font-medium text-inherit no-underline outline-none transition-colors duration-150 hover:bg-primary/9 focus-visible:bg-primary/9 [&_svg]:size-4.25 [&_svg]:text-muted-foreground [&_svg]:transition-colors hover:[&_svg]:text-primary focus-visible:[&_svg]:text-primary dark:hover:[&_svg]:text-primary-claro';
+  'eco-cuenta-menu__item flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-0 bg-transparent px-2.5 py-2.25 text-left text-sm leading-tight font-medium text-inherit no-underline outline-none transition-colors duration-150 hover:bg-primary/9 focus-visible:bg-primary/9 [&_svg]:size-4.25 [&_svg]:text-muted-foreground [&_svg]:transition-colors hover:[&_svg]:text-foreground focus-visible:[&_svg]:text-foreground ';
 
 export type Lado = 'abajo' | 'derecha' | 'arriba';
 
@@ -95,7 +95,7 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
         <div className="grid min-w-0 gap-0.75">
           <b className="truncate text-sm">{nombre}</b>
           <small className="truncate text-xs text-muted-foreground">{datos?.pie.marca ?? usuario?.email}</small>
-          <span className="justify-self-start rounded-full bg-primary/12 px-2 py-0.5 text-2xs font-bold tracking-wide text-primary uppercase dark:bg-primary-claro/15 dark:text-primary-claro">{etiquetaRol(usuario?.rol || 'usuario')}</span>
+          <span className="justify-self-start rounded-full bg-primary/12 px-2 py-0.5 text-2xs font-bold tracking-wide text-foreground uppercase dark:bg-primary-claro/15 ">{etiquetaRol(usuario?.rol || 'usuario')}</span>
         </div>
       </div>
       <hr />

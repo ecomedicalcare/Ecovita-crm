@@ -124,7 +124,7 @@ export function Encabezado() {
           <button
             className={cn(
               BOTON_CAB,
-              'header-menu-toggle max-sm:size-8 aria-pressed:border-primary/45 aria-pressed:bg-accent aria-pressed:text-primary dark:aria-pressed:border-primary-claro/40 dark:aria-pressed:text-primary-claro animable:transition-transform animable:hover:scale-110 animable:active:scale-95 [&_svg]:transition-transform [&_svg]:duration-300 aria-pressed:[&_svg]:-scale-x-100',
+              'header-menu-toggle max-sm:size-8 aria-pressed:border-primary/45 aria-pressed:bg-accent aria-pressed:text-foreground dark:aria-pressed:border-primary-claro/40  animable:transition-transform animable:hover:scale-110 animable:active:scale-95 [&_svg]:transition-transform [&_svg]:duration-300 aria-pressed:[&_svg]:-scale-x-100',
             )}
             id="sidebarPin"
             title="Fijar menú"

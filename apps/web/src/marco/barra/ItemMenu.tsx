@@ -90,7 +90,7 @@ export function ItemEnlace({ m, sub, activo, insignia, estrella, claseCopia, alN
     activo && (esSub ? SUBITEM_ACTIVO : ITEM_ACTIVO),
     copiaActiva && ITEM_ACTIVO,
     // Copia en «Favoritos»: ícono ámbar (blanco si es la página abierta)
-    claseCopia && (copiaActiva ? '[&_.icon]:text-barra-activo-texto' : '[&_.icon]:text-aviso'),
+    claseCopia && (copiaActiva ? '[&_.icon]:text-barra' : '[&_.icon]:text-aviso'),
     estrella?.esFav && !claseCopia && 'is-fav',
   );
   const etiqueta = sub && m.ls ? m.ls : m.l;

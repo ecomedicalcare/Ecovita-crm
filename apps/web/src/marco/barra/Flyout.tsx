@@ -86,7 +86,7 @@ export function Flyout({ datos, pathname, contadores, cerrar }: Props) {
       style={pos ?? undefined}
       onKeyDown={teclado}
     >
-      <div className="crm-sidebar-flyout-title px-2.5 py-1.5 text-2xs font-bold tracking-widest text-primary uppercase dark:text-primary-claro">{datos.titulo}</div>
+      <div className="crm-sidebar-flyout-title px-2.5 py-1.5 text-2xs font-bold tracking-widest text-muted-foreground uppercase ">{datos.titulo}</div>
       {datos.items.map((m) => (
         <ItemEnlace key={m.k} m={m} sub activo={esActivo(m, pathname)} insignia={insigniaDe(m.k, contadores)} alNavegar={() => cerrar(false)} />
       ))}

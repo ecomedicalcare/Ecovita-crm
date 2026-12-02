@@ -7,6 +7,6 @@
 .ck-fallo-linea svg { width: 0.95rem; height: 0.95rem; color: var(--ck-danger, #dc2626); flex: none; }
 .ck-fallo-linea .ck-enlace {
   background: none; border: 0; padding: 0.15rem 0.1rem; font: inherit; font-weight: 600;
-  color: var(--ck-acc); cursor: pointer; border-radius: 6px; text-decoration: underline; text-underline-offset: 2px;
+  color: var(--ck-text); cursor: pointer; border-radius: 6px; text-decoration: underline; text-underline-offset: 2px;
 }
 .ck-fallo-linea .ck-enlace:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
