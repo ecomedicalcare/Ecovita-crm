@@ -4,6 +4,7 @@
  * arrastre (arrastre.ts) y la leyenda (data-lg). Utilidades propias en estilos/tokens-agenda.css.
  */
 import { cn } from '@/lib/utils';
+import { claseTono } from '@/components/ecognia/TarjetaTono';
 
 
 export const REJ = {
@@ -88,7 +89,8 @@ export const MES = {
   citas: 'flex min-w-0 flex-col gap-0.75',
   chip: (movible: boolean) =>
     cn(
-      'ag-chip flex min-w-0 cursor-pointer items-center gap-1 rounded-md border-0 border-l-3 border-k bg-k/10 px-1.5 py-0.5 text-left text-xs leading-normal text-foreground transition duration-200 ease-rebote hover:-translate-y-px hover:bg-k/18 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-sm:px-1 max-sm:text-2xs [&_.ag-origen]:ml-0.5 [&_.ag-origen]:px-0.5 [&.ag-arr-hueco]:opacity-35 [&.ag-arr-hueco]:outline-1 [&.ag-arr-hueco]:outline-offset-1 [&.ag-arr-hueco]:outline-k [&.ag-arr-hueco]:outline-dashed',
+      claseTono('chip', true),
+      'ag-chip leading-normal max-sm:px-1 max-sm:text-2xs [&_.ag-origen]:ml-0.5 [&_.ag-origen]:px-0.5 [&.ag-arr-hueco]:opacity-35 [&.ag-arr-hueco]:outline-1 [&.ag-arr-hueco]:outline-offset-1 [&.ag-arr-hueco]:outline-k [&.ag-arr-hueco]:outline-dashed',
       movible && 'cursor-grab touch-pan-y select-none',
     ),
   chipHora: 'shrink-0 font-bold text-k-tinta tabular-nums max-sm:hidden',

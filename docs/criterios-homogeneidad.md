@@ -49,18 +49,18 @@ kit, se muestra en `/kit` con todos sus estados y luego se usa (R4, R10). Si una
 
 | Papel | Pieza | Estado hoy |
 |---|---|---|
-| Acción | `Boton` (primario, secundario, fantasma), con `presionado` y `ocupado` (con `Spinner`) | `presionado` (gris hundido) y `ocupado` (con `Spinner`) hechos, en revisión. Falta: `ghost` sale con borde (CRM-011) |
-| Pastilla de estado, origen, etiqueta | `<Estado tono color? punto? icono?>` | Hecha, en revisión (`components/ecognia/Insignias.tsx`) |
-| Filtro o leyenda que se enciende, ficha que se quita | `<Chip seleccionado? contador? color? onQuitar?>` | Hecha, en revisión (`components/ecognia/Chips.tsx`) |
-| Opción elegible en rejilla (horarios, métodos de pago, columnas) | `<Opcion>` dentro de `<GrupoOpciones>` | Hecha, en revisión (`Chips.tsx`) |
+| Acción | `Boton` (primario, secundario, fantasma), con `presionado` y `ocupado` (con `Spinner`) | `presionado` (gris hundido) y `ocupado` (con `Spinner`) aprobados por Carlos (2-dic-2026). Falta: `ghost` sale con borde (CRM-011) |
+| Pastilla de estado, origen, etiqueta | `<Estado tono color? punto? icono?>` | Aprobada por Carlos (2-dic-2026) (`components/ecognia/Insignias.tsx`) |
+| Filtro o leyenda que se enciende, ficha que se quita | `<Chip seleccionado? contador? color? onQuitar?>` | Aprobada por Carlos (2-dic-2026) (`components/ecognia/Chips.tsx`) |
+| Opción elegible en rejilla (horarios, métodos de pago, columnas) | `<Opcion>` dentro de `<GrupoOpciones>` | Aprobada por Carlos (2-dic-2026) (`Chips.tsx`) |
 | 2 o 3 opciones | `Alternar` | Existe. Hay 3 segmentados hechos a mano que deben pasar |
 | 3 o más secciones | `PestanasGoo` | Existe y se usa bien |
-| Indicador o cifra | `<Dato>` | Hecha, en revisión (`components/ecognia/Bloques.tsx`) |
-| Sección de panel, drawer o modal | `<SeccionPanel titulo icono? extra?>` | Hecha, en revisión (`Bloques.tsx`) |
-| Aviso en pantalla y nota bajo un campo | `<Aviso tono>` y `<NotaCampo tono>` | Hechas, en revisión (`Bloques.tsx`) |
-| Lista de pares clave-valor | `<Pares>` | Hecha, en revisión (`Bloques.tsx`) |
-| Tarjeta con franja de color (cita) | `<TarjetaTono densidad="chip,fila,tarjeta,bloque">` | Hecha, en revisión (`components/ecognia/TarjetaTono.tsx`) |
-| «+N» | `<BotonMas>` | Hecha, en revisión (`Insignias.tsx`) |
+| Indicador o cifra | `<Dato>` | Aprobada por Carlos (2-dic-2026) (`components/ecognia/Bloques.tsx`) |
+| Sección de panel, drawer o modal | `<SeccionPanel titulo icono? extra?>` | Aprobada por Carlos (2-dic-2026) (`Bloques.tsx`) |
+| Aviso en pantalla y nota bajo un campo | `<Aviso tono>` y `<NotaCampo tono>` | Aprobadas por Carlos (2-dic-2026) (`Bloques.tsx`) |
+| Lista de pares clave-valor | `<Pares>` | Aprobada por Carlos (2-dic-2026) (`Bloques.tsx`) |
+| Tarjeta con franja de color (cita) | `<TarjetaTono densidad="chip,fila,tarjeta,bloque">` | Aprobada por Carlos (2-dic-2026) (`components/ecognia/TarjetaTono.tsx`, `claseTono`). Se levanta al pasar el mouse. **Agenda ya la usa** en el bloque (Día, Semana, Médicos), el chip del Mes, la fila de la Lista y las tarjetas del día y de las columnas |
+| «+N» | `<BotonMas>` | Aprobada por Carlos (2-dic-2026) (`Insignias.tsx`) |
 | Contador | `<Contador tono>` | Hecha, en revisión (`Insignias.tsx`) |
 | Caja de ícono | `<CajaIcono tamano tono>` | Hecha, en revisión (`Insignias.tsx`) |
 | Casilla | `Casilla` (el `Checkbox` de shadcn con etiqueta y ayuda) | Hecha, en revisión (`Chips.tsx`) |

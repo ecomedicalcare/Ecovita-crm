@@ -185,6 +185,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **2-dic · Paso 2 de homogeneidad:** Carlos aprobó las piezas comunes del kit (#274, fusionado con el CSS propio de
+> la Agenda y la TV). Paso 2b en curso: la Agenda usa `TarjetaTono`/`claseTono` en todas sus citas. Sigue: pasar el
+> resto de la Agenda a `Estado`, `Chip`, `Opcion`, `Dato`, `SeccionPanel` y `Aviso`.
+
 > **1-dic (2) · Migración del CSS a Tailwind + shadcn:** reglas de mantenibilidad R1–R10 en `docs/plan-css-propio.md` §6.
 > Se hace en **un chat dedicado**, que arranca con el mensaje de §7.1 de ese plan (repos, agentes, skills, Graphify y
 > herramientas a instalar).

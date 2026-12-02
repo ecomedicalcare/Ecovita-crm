@@ -2,6 +2,7 @@ import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, Icono, Modal, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
+import { claseTono } from '@/components/ecognia/TarjetaTono';
 import * as api from './api';
 import { TotalesDia } from './TotalesDia';
 import { medicosDe, type MarcaMedico } from './vistas/Bloque';
@@ -17,8 +18,8 @@ interface Props {
   onCerrar: () => void; abrirCita: (c: CitaAgenda) => void; irDia: (f: string) => void;
 }
 
-const TARJETA =
-  'flex min-w-0 cursor-pointer flex-col gap-1 rounded-xl border border-l-3 border-border border-l-k bg-card p-3 text-left text-foreground shadow-xs transition duration-200 ease-rebote hover:-translate-y-px hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+/** La tarjeta de la cita es la del kit (TarjetaTono, densidad «tarjeta»). */
+const TARJETA = claseTono('tarjeta', true);
 
 export function DiaCitas({ fecha, filtros, marcas, onCerrar, abrirCita, irDia }: Props) {
   const f = fecha ?? '';
