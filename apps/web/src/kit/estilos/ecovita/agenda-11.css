@@ -52,6 +52,6 @@
 /* Imprimir la vista actual: solo el calendario (sin barras, menú ni avisos), como agenda.css del CRM */
 @media print {
   .ag-zafa, .tar-aviso, .ag-tar, .ck-drawer, .ck-modal-ov, .ag-pie__acc { display: none !important; }
-  .ag-page, .ag-cal { overflow: visible !important; box-shadow: none !important; border-color: #cbd5e1 !important; background: #fff !important; }
+  .ag-page { overflow: visible !important; box-shadow: none !important; border-color: #cbd5e1 !important; background: #fff !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

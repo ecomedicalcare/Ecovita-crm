@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { FORM, HORAS, horario, nota } from './clases';
 import { useEffect, useRef, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, Icono } from '@/kit';
@@ -47,25 +49,25 @@ export function Horario({ f, poner, op, dur, excluir }: { f: FormCita; poner: Po
   };
   const m = motivo(f, slots, msg);
   return (
-    <section className="ag-form__sec">
+    <section className={FORM.seccion}>
       <h3><Icono n="calendar-clock" /> Cuándo <small>{dur} min</small></h3>
-      <div className="ck-grid ck-grid--3 ag-form__grid">
+      <div className={cn('ck-grid ck-grid--3', FORM.campos)}>
         <label className="ck-field"><span className="ck-label">Fecha <span className="req">*</span></span><input type="date" className="ck-input" value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></label>
         <label className="ck-field"><span className="ck-label">Hora <span className="req">*</span></span><input type="time" className="ck-input" step={300} value={f.hora} onChange={(e) => poner('hora', e.target.value)} />
-          {m && <small className={`ag-doc ag-doc--${m.tono === 'ok' ? 'ok' : 'aviso'}`} role="status"><Icono n={m.tono === 'ok' ? 'circle-check' : 'triangle-alert'} />{m.txt}</small>}</label>
+          {m && <small className={nota(m.tono === 'ok' ? 'ok' : 'aviso')} role="status"><Icono n={m.tono === 'ok' ? 'circle-check' : 'triangle-alert'} />{m.txt}</small>}</label>
         <label className="ck-field"><span className="ck-label">Médico</span>
           <select className="ck-select" value={f.medico_id ?? ''} onChange={(e) => poner('medico_id', Number(e.target.value) || null)}>
             <option value="">Sin asignar</option>{op.medicos.map((x) => <option key={x.id} value={x.id}>{x.titulo} {x.nombre} {x.apellido}{x.especialidad ? ` · ${x.especialidad}` : ''}</option>)}
           </select></label>
       </div>
-      <div className="ag-slots">
+      <div className={HORAS.fila}>
         <Boton variante="soft" tamano="sm" icono="sparkles" ocupado={buscando} onClick={() => void primero()}>Primer hueco libre</Boton>
         {f.fecha && slots && slots.length > 0 && <span className="ck-hint">{diaCorto(f.fecha)} · {slots.filter((s) => s.disponible).length} horarios libres</span>}
       </div>
       {otras.length > 0 && (
-        <div className="ag-otras" role="group" aria-label="Otras opciones">
+        <div className={HORAS.otras} role="group" aria-label="Otras opciones">
           <span className="ck-hint">Otras opciones:</span>
-          {otras.map((o) => <button key={`${o.fecha}${o.hora}`} type="button" className={`ag-slot${f.fecha === o.fecha && f.hora === o.hora ? ' is-on' : ''}`} onClick={() => ir(o)}>{diaCorto(o.fecha)} · {h12(o.hora)}</button>)}
+          {otras.map((o) => <button key={`${o.fecha}${o.hora}`} type="button" className={horario(f.fecha === o.fecha && f.hora === o.hora)} onClick={() => ir(o)}>{diaCorto(o.fecha)} · {h12(o.hora)}</button>)}
         </div>)}
       {slots && slots.length > 0 && <ListaSlots slots={slots} hora={f.hora} poner={(h) => poner('hora', h)} />}
     </section>
@@ -78,11 +80,11 @@ function ListaSlots({ slots, hora, poner }: { slots: Slot[]; hora: string; poner
   useScrollSutil(lista, caja, [slots.length]);
   useEffect(() => { lista.current?.querySelector<HTMLElement>('.ag-slot.is-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [hora, slots.length]);
   return (
-    <div className="ag-slots__caja" ref={caja}>
-      <div className="ag-slots__lista" ref={lista} role="listbox" aria-label="Horarios del día">
+    <div className={HORAS.caja} ref={caja}>
+      <div className={HORAS.lista} ref={lista} role="listbox" aria-label="Horarios del día">
         {slots.map((s) => (
           <button key={s.hora} type="button" role="option" aria-selected={hora === s.hora} disabled={!s.disponible}
-            className={`ag-slot${hora === s.hora ? ' is-on' : ''}`} onClick={() => poner(s.hora)}>{h12(s.hora)}</button>
+            className={horario(hora === s.hora)} onClick={() => poner(s.hora)}>{h12(s.hora)}</button>
         ))}
       </div>
     </div>

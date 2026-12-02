@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { FORM, LINEA, TOTAL, nota } from './clases';
 import { lazy, Suspense, useState } from 'react';
 import { NACIONALIDADES, type OpcionesAgenda } from '@ecovita/shared';
 import { Alternar, Autocompletar, Boton, BotonIcono, Icono } from '@/kit';
@@ -29,9 +31,9 @@ function cedulaValida(d: string) {
 function ChipDoc({ v }: { v: string }) {
   const d = v.replace(/[\s.-]/g, '');
   if (!d) return null;
-  if (/^\d{11}$/.test(d)) return cedulaValida(d) ? <small className="ag-doc ag-doc--ok"><Icono n="circle-check" />Cédula válida</small>
-    : <small className="ag-doc ag-doc--mal"><Icono n="triangle-alert" />El dígito verificador no coincide: revisa la cédula</small>;
-  return /^[A-Za-z0-9]{5,20}$/.test(d) ? <small className="ag-doc ag-doc--info"><Icono n="book-user" />Pasaporte</small> : null;
+  if (/^\d{11}$/.test(d)) return cedulaValida(d) ? <small className={nota('ok')}><Icono n="circle-check" />Cédula válida</small>
+    : <small className={nota('mal')}><Icono n="triangle-alert" />El dígito verificador no coincide: revisa la cédula</small>;
+  return /^[A-Za-z0-9]{5,20}$/.test(d) ? <small className={nota('info')}><Icono n="book-user" />Pasaporte</small> : null;
 }
 const edad = (fn: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fn)) return '';
@@ -55,9 +57,9 @@ export function Paciente({ f, poner, elegir }: { f: FormCita; poner: Poner; eleg
   const c = (k: 'nombre' | 'apellido' | 'telefono' | 'email' | 'cedula_pasaporte' | 'direccion' | 'nacionalidad' | 'fecha_nacimiento', extra: React.InputHTMLAttributes<HTMLInputElement> = {}) =>
     <input className="ck-input" id={`agC-${k}`} value={f[k]} onChange={(e) => poner(k, e.target.value)} {...extra} />;
   return (
-    <section className="ag-form__sec">
+    <section className={FORM.seccion}>
       <h3><Icono n="user-round" /> Paciente
-        {!f.paciente_id && <Boton tamano="sm" icono="scan-text" className="ag-form__lector" onClick={() => setLector(true)}>Leer cédula</Boton>}</h3>
+        {!f.paciente_id && <Boton tamano="sm" icono="scan-text" className={FORM.lector} onClick={() => setLector(true)}>Leer cédula</Boton>}</h3>
       {f.paciente_id ? (
         <div className="ck-selected">
           <div className="ck-selected__t"><b>{f.nombre} {f.apellido}</b><small>{[f.cedula_pasaporte, f.telefono].filter(Boolean).join(' · ') || 'Ficha de paciente vinculada'}</small></div>
@@ -70,19 +72,19 @@ export function Paciente({ f, poner, elegir }: { f: FormCita; poner: Poner; eleg
             elegir={elegir} vacio={() => 'No está registrado: escribe sus datos abajo (su ficha se crea al cobrar la cita).'} />
         </div>
       )}
-      <div className="ck-grid ck-grid--3 ag-form__grid">
+      <div className={cn('ck-grid ck-grid--3', FORM.campos)}>
         <label className="ck-field"><span className="ck-label">Nombre <span className="req">*</span></span>{c('nombre', { maxLength: 100, readOnly: !!f.paciente_id, autoComplete: 'off' })}</label>
         <label className="ck-field"><span className="ck-label">Apellido <span className="req">*</span></span>{c('apellido', { maxLength: 150, readOnly: !!f.paciente_id, autoComplete: 'off' })}</label>
         <label className="ck-field"><span className="ck-label">Teléfono <span className="req">*</span></span>{c('telefono', { maxLength: 20, inputMode: 'tel', placeholder: '809-000-0000' })}</label>
         <label className="ck-field"><span className="ck-label">Cédula o pasaporte</span>{c('cedula_pasaporte', { maxLength: 20, onBlur: alSalirDoc })}<ChipDoc v={f.cedula_pasaporte} /></label>
         <label className="ck-field"><span className="ck-label">Correo</span>{c('email', { maxLength: 160, type: 'email', placeholder: 'Opcional' })}</label>
-        <label className="ck-field"><span className="ck-label">Nacimiento {edad(f.fecha_nacimiento) && <span className="ag-edad">· {edad(f.fecha_nacimiento)}</span>}</span>{c('fecha_nacimiento', { type: 'date' })}</label>
+        <label className="ck-field"><span className="ck-label">Nacimiento {edad(f.fecha_nacimiento) && <span className={FORM.edad}>· {edad(f.fecha_nacimiento)}</span>}</span>{c('fecha_nacimiento', { type: 'date' })}</label>
       </div>
       <AvisoDup f={f} elegir={elegir} />
       {lector && <Suspense fallback={null}><ModalLector abierto tipoInicial="cedula" onCerrar={() => setLector(false)} onLeido={leido} /></Suspense>}
-      <details className="ag-form__mas">
-        <summary>Más datos del paciente</summary>
-        <div className="ck-grid ck-grid--3 ag-form__grid">
+      <details className={FORM.mas}>
+        <summary><span className="group-open/mas:hidden">+ </span><span className="hidden group-open/mas:inline">− </span>Más datos del paciente</summary>
+        <div className={cn('ck-grid ck-grid--3', FORM.campos)}>
           <label className="ck-field"><span className="ck-label">Sexo</span>
             <select className="ck-select" value={f.sexo} onChange={(e) => poner('sexo', e.target.value)}><option value="">Sin indicar</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="Otro">Otro</option></select></label>
           <label className="ck-field"><span className="ck-label">Nacionalidad</span>{c('nacionalidad', { maxLength: 60, list: 'agC-nacs' })}
@@ -97,45 +99,45 @@ export function Paciente({ f, poner, elegir }: { f: FormCita; poner: Poner; eleg
 export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: OpcionesAgenda }) {
   const set = (i: number, c: Partial<FormCita['estudios'][number]>) => poner('estudios', f.estudios.map((e, k) => (k === i ? { ...e, ...c } : e)));
   return (
-    <section className="ag-form__sec">
+    <section className={FORM.seccion}>
       <h3><Icono n="clipboard-list" /> Estudios</h3>
       <datalist id="agEstudiosList">{op.estudios.map((e) => <option key={e.id} value={e.nombre} />)}</datalist>
       {f.estudios.map((e, i) => (
-        <div key={i} className="ag-linea">
+        <div key={i} className={LINEA.fila}>
           <input className="ck-input" list="agEstudiosList" placeholder="Estudio o servicio" aria-label="Estudio" value={e.estudio} onChange={(x) => {
             const it = op.estudios.find((o) => o.nombre === x.target.value);
             set(i, { estudio: x.target.value, item_id: it?.id ?? null, ...(it && it.precio != null && !e.costo ? { costo: String(it.precio) } : {}) });
           }} />
-          <input className="ck-input ag-linea__costo" inputMode="decimal" placeholder="0.00" aria-label="Costo" value={e.costo} onChange={(x) => set(i, { costo: x.target.value.replace(/[^\d.]/g, '') })} />
+          <input className={cn('ck-input', LINEA.costo)} inputMode="decimal" placeholder="0.00" aria-label="Costo" value={e.costo} onChange={(x) => set(i, { costo: x.target.value.replace(/[^\d.]/g, '') })} />
           <BotonIcono icono="percent" etiqueta={e.descuento_tipo === 'ninguno' ? 'Descuento solo para este estudio' : 'Quitar el descuento de este estudio'}
-            className={`ag-linea__desc-btn${e.descuento_tipo !== 'ninguno' ? ' is-on' : ''}`} aria-pressed={e.descuento_tipo !== 'ninguno'}
+            className={LINEA.descuentoBoton(e.descuento_tipo !== 'ninguno')} aria-pressed={e.descuento_tipo !== 'ninguno'}
             onClick={() => set(i, e.descuento_tipo === 'ninguno' ? { descuento_tipo: 'porcentaje' } : { descuento_tipo: 'ninguno', descuento_valor: '' })} />
-          <select className="ck-select ag-linea__med" aria-label="Médico de este estudio" value={e.medico_id ?? ''} onChange={(x) => set(i, { medico_id: Number(x.target.value) || null })}>
+          <select className={cn('ck-select', LINEA.medico)} aria-label="Médico de este estudio" value={e.medico_id ?? ''} onChange={(x) => set(i, { medico_id: Number(x.target.value) || null })}>
             <option value="">Médico de la cita</option>{op.medicos.map((m) => <option key={m.id} value={m.id}>{m.titulo} {m.nombre} {m.apellido}</option>)}
           </select>
           <BotonIcono icono="x" etiqueta="Quitar este estudio" disabled={f.estudios.length === 1} onClick={() => poner('estudios', f.estudios.filter((_, k) => k !== i))} />
           {e.descuento_tipo !== 'ninguno' && (
-            <div className="ag-linea__desc">
+            <div className={LINEA.descuento}>
               <Icono n="tag" /><span>Descuento de este estudio</span>
-              <span className="ag-linea__tipo" role="radiogroup" aria-label="Tipo de descuento">
+              <span className={LINEA.tipo} role="radiogroup" aria-label="Tipo de descuento">
                 {(['porcentaje', 'monto'] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={e.descuento_tipo === k} onClick={() => set(i, { descuento_tipo: k })}>{k === 'porcentaje' ? '%' : 'RD$'}</button>)}
               </span>
               <input className="ck-input" inputMode="decimal" aria-label="Valor del descuento de este estudio" placeholder={e.descuento_tipo === 'porcentaje' ? '10' : '500'} value={e.descuento_valor}
                 onChange={(x) => set(i, { descuento_valor: x.target.value.replace(/[^\d.]/g, '') })} />
-              <b className="ag-linea__neto">{e.costo ? <><small>{dinero(Number(e.costo) || 0)}</small>{dinero(neto(e))}</> : '—'}</b>
+              <b className={LINEA.neto}>{e.costo ? <><small>{dinero(Number(e.costo) || 0)}</small>{dinero(neto(e))}</> : '—'}</b>
             </div>
           )}
         </div>
       ))}
       <Boton variante="ghost" tamano="sm" icono="plus" onClick={() => poner('estudios', [...f.estudios, lineaVacia()])}>Agregar estudio</Boton>
-      <div className="ag-total">
+      <div className={TOTAL.fila}>
         <Alternar etiqueta="Descuento de la cita" valor={f.descuento_tipo} onCambiar={(v) => poner('descuento_tipo', v as FormCita['descuento_tipo'])}
           opciones={[{ valor: 'ninguno', etiqueta: 'Sin descuento' }, { valor: 'porcentaje', etiqueta: '%' }, { valor: 'monto', etiqueta: 'RD$' }]} />
         {f.descuento_tipo !== 'ninguno' && <>
-          <input className="ck-input ag-total__v" inputMode="decimal" aria-label="Valor del descuento" placeholder={f.descuento_tipo === 'porcentaje' ? '10' : '500'} value={f.descuento_valor} onChange={(x) => poner('descuento_valor', x.target.value.replace(/[^\d.]/g, ''))} />
+          <input className={cn('ck-input', TOTAL.valor)} inputMode="decimal" aria-label="Valor del descuento" placeholder={f.descuento_tipo === 'porcentaje' ? '10' : '500'} value={f.descuento_valor} onChange={(x) => poner('descuento_valor', x.target.value.replace(/[^\d.]/g, ''))} />
           <input className="ck-input" aria-label="Motivo del descuento" placeholder="Motivo (opcional)" maxLength={150} value={f.descuento_motivo} onChange={(x) => poner('descuento_motivo', x.target.value)} />
         </>}
-        <span className="ag-total__n">{f.descuento_tipo !== 'ninguno' && <small>{dinero(subtotal(f))}</small>}<b>{dinero(total(f))}</b></span>
+        <span className={TOTAL.neto}>{f.descuento_tipo !== 'ninguno' && <small>{dinero(subtotal(f))}</small>}<b>{dinero(total(f))}</b></span>
       </div>
     </section>
   );

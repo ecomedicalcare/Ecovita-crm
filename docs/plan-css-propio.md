@@ -617,3 +617,15 @@ En C-ag2a:
 - Corrección: en el celular, la hora de la fila («11:00 a. m.») ya no se parte en dos líneas.
 - Con esto quedan migradas las 7 vistas de la Agenda. Siguen: la leyenda y el pie (`ag-lg`, `ag-pie`, `ag-cal`), el
   ModalCita (C-ag3) y cobro, cierre, lista de espera, avisos, tareas, TV, reporte y el clon del arrastre (C-ag4).
+
+### Leyenda y pie (C-ag2) y C-ag3 hechos (2-dic): la ventana de cita
+- **Leyenda y pie:** `Pie.tsx` y el marco del calendario (`.ag-cal`) en Tailwind. El resaltado al tocar un estado
+  (apaga las demás citas, marca las de ese estado con su color, y los días festivos o no laborables) es la utilidad
+  `leyenda` de `estilos/tokens-agenda.css`. Se quitaron 38 reglas. Corrección propia: el selector que apaga las citas
+  usa `:where()` para que el resaltado siempre le gane.
+- **C-ag3, ventana de cita:** `cita/ModalCita.tsx`, `Secciones.tsx`, `Horario.tsx`, `Repetir.tsx`, `Seguro.tsx` y
+  `AvisoDup.tsx`, más los métodos de pago y los campos del cobro (`cobro/ModalCobro.tsx`), con las clases de
+  `cita/clases.ts` (`FORM`, `LINEA`, `TOTAL`, `HORAS`, `SEGURO`, `DUP`, `REPETIR`, `horario()`, `nota()`). Se quitaron 94
+  reglas. Las utilidades del Año pasaron a `estilos/tokens-agenda-anio.css` (límite de 300 líneas).
+- R7: el total de cada sección («30 min»), «Más datos del paciente», el botón de descuento activo y el tipo de descuento
+  elegido pasan al color de lectura; el horario elegido usa el degradado de la paleta.

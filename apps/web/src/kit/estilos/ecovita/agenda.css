@@ -10,6 +10,5 @@
 .ag-mando > .ck-goo { flex: 1 1 520px; min-width: 0; margin: 0; }
 
 /* Contenedor del calendario */
-.ag-cal { border-radius: 20px; background: var(--ck-card); border: 1px solid var(--ck-line); overflow: hidden; }
 
 /* Mes */

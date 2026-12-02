@@ -1,3 +1,4 @@
+import { FORM } from './clases';
 import { useEffect, useRef, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, Icono, Interruptor, Modal, confirmar, toast } from '@/kit';
@@ -93,29 +94,29 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
       titulo={id ? 'Editar cita' : 'Nueva cita'} subtitulo={f.fecha && f.hora ? `${diaLargo(f.fecha)} · ${h12(f.hora)}` : 'Paciente, cuándo y qué estudios'}
       onSubmit={(e) => { e.preventDefault(); void guardar(); }}
       pie={<>
-        <span className="ag-form__pie"><Icono n="receipt" /> {cobertura(f) > 0 ? <>Paga el paciente <b>{dinero(pagaPaciente(f))}</b></> : <>Total <b>{dinero(total(f))}</b></>}</span>
+        <span className={FORM.pie}><Icono n="receipt" /> {cobertura(f) > 0 ? <>Paga el paciente <b>{dinero(pagaPaciente(f))}</b></> : <>Total <b>{dinero(total(f))}</b></>}</span>
         <div className="ck-modal__foot-r">
           <Boton onClick={onCerrar}>Cancelar</Boton>
           <Boton variante="primary" icono="check" ocupado={ocupado} disabled={cargando} onClick={() => void guardar()}>{id ? 'Guardar cambios' : 'Agendar cita'}</Boton>
         </div>
       </>}>
       {cargando ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (
-        <div className="ag-form">
+        <div className={FORM.raiz}>
           <Paciente f={f} poner={poner} elegir={elegir} />
           <Horario f={f} poner={poner} op={op} dur={dur} excluir={id} />
           <Estudios f={f} poner={poner} op={op} />
           <Seguro f={f} poner={poner} op={op} />
           {!id && <Repetir f={f} dur={dur} recursos={recursosDe(f, op)} regla={regla} poner={(r) => { setRegla(r); sucio.current = true; }} />}
-          <section className="ag-form__sec">
+          <section className={FORM.seccion}>
             <h3><Icono n="sticky-note" /> Notas y opciones</h3>
             <textarea className="ck-textarea" rows={2} maxLength={1000} placeholder="Indicaciones para recepción o el médico…" aria-label="Notas" value={f.notas} onChange={(e) => poner('notas', e.target.value)} />
-            <div className="ag-form__ops">
+            <div className={FORM.opciones}>
               {!id && <Interruptor etiqueta="Confirmada" checked={f.confirmar} onChange={(e) => poner('confirmar', e.target.checked)} />}
               <Interruptor etiqueta="Urgente" checked={f.urgente} onChange={(e) => poner('urgente', e.target.checked)} />
               {!id && <Interruptor etiqueta="Avisarle si se libera antes (lista de espera)" checked={f.lista_espera} onChange={(e) => poner('lista_espera', e.target.checked)} />}
               {!id && <Interruptor etiqueta="Confirmación por correo" checked={f.enviar_email && !!f.email.trim()} disabled={!f.email.trim()} onChange={(e) => poner('enviar_email', e.target.checked)} />}
               {!id && <Interruptor etiqueta="Confirmación por WhatsApp" checked={f.enviar_whatsapp} onChange={(e) => poner('enviar_whatsapp', e.target.checked)} />}
-              <label className="ag-form__dur">Duración <input className="ck-input" inputMode="numeric" placeholder={String(dur)} aria-label="Duración en minutos" value={f.duracion_manual}
+              <label className={FORM.duracion}>Duración <input className="ck-input" inputMode="numeric" placeholder={String(dur)} aria-label="Duración en minutos" value={f.duracion_manual}
                 onChange={(e) => poner('duracion_manual', e.target.value.replace(/\D/g, '').slice(0, 3))} /> min</label>
             </div>
           </section>

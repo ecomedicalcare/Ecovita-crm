@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { FORM, SEGURO, nota } from './clases';
 import { useEffect, useState } from 'react';
 import { cubreTarifa, type OpcionesAgenda } from '@ecovita/shared';
 import { Icono } from '@/kit';
@@ -39,9 +41,9 @@ export function Seguro({ f, poner, op }: { f: FormCita; poner: Poner; op: Opcion
   const set = (i: number, v: string) => poner('estudios', f.estudios.map((e, k) => (k === i ? { ...e, cobertura: v } : e)));
   const cubre = cobertura(f), lineas = f.estudios.filter((e) => e.estudio.trim());
   return (
-    <section className="ag-form__sec">
+    <section className={FORM.seccion}>
       <h3><Icono n="shield-plus" /> Seguro (ARS)</h3>
-      <div className={`ck-grid ${f.ars_id ? "ck-grid--4" : "ck-grid--3"} ag-form__grid`}>
+      <div className={cn('ck-grid', f.ars_id ? 'ck-grid--4' : 'ck-grid--3', FORM.campos)}>
         <label className="ck-field"><span className="ck-label">ARS</span>
           <select className="ck-select" value={f.ars_id ?? ''} onChange={(e) => poner('ars_id', Number(e.target.value) || null)}>
             <option value="">Sin seguro (paga el paciente)</option>{op.ars.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
@@ -56,13 +58,13 @@ export function Seguro({ f, poner, op }: { f: FormCita; poner: Poner; op: Opcion
         </>}
       </div>
       {f.ars_id && lineas.length > 0 && <>
-        <ul className="ag-seguro">{f.estudios.map((e, i) => e.estudio.trim() && (
+        <ul className={SEGURO.lista}>{f.estudios.map((e, i) => e.estudio.trim() && (
           <li key={i}><span>{e.estudio}<small>{dinero(neto(e))}</small></span>
-            <label className="ag-seguro__v">Cubre la ARS <input className="ck-input" inputMode="decimal" placeholder="0.00" aria-label={`Lo que cubre la ARS de ${e.estudio}`}
+            <label className={SEGURO.valor}>Cubre la ARS <input className="ck-input" inputMode="decimal" placeholder="0.00" aria-label={`Lo que cubre la ARS de ${e.estudio}`}
               value={e.cobertura} onChange={(x) => set(i, x.target.value.replace(/[^\d.]/g, ''))} /></label>
           </li>))}</ul>
-        {pide.length > 0 && !f.ars_autorizacion.trim() && <p className="ag-doc ag-doc--aviso" role="status"><Icono n="triangle-alert" />La ARS pide autorización para {pide.join(', ')}: escribe el número antes de agendar.</p>}
-        <p className="ck-hint ag-seguro__tot">Cubre la ARS <b>{dinero(cubre)}</b> · Paga el paciente <b>{dinero(pagaPaciente(f))}</b></p>
+        {pide.length > 0 && !f.ars_autorizacion.trim() && <p className={nota('aviso')} role="status"><Icono n="triangle-alert" />La ARS pide autorización para {pide.join(', ')}: escribe el número antes de agendar.</p>}
+        <p className={cn('ck-hint', SEGURO.total)}>Cubre la ARS <b>{dinero(cubre)}</b> · Paga el paciente <b>{dinero(pagaPaciente(f))}</b></p>
       </>}
     </section>
   );

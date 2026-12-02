@@ -2,39 +2,7 @@
 /* Día: el bloque con todo (como ag-day-event del CRM) */
 /* festivos y no laborables */
 /* pie interactivo (resaltar por estado) */
-.ag-lg { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: .6rem .9rem; border-top: 1px solid var(--ck-line); font-size: .74rem; }
-.ag-lg__cap { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; color: var(--ck-muted); } .ag-lg__cap b { color: var(--ck-text); font-weight: 800; }
-.ag-lg__live { position: relative; width: .5rem; height: .5rem; border-radius: 50%; background: #10b981; }
-.ag-lg__live::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #10b981; animation: agOnda 2s ease-out infinite; }
-.ag-lg__live.is-carga { background: #f59e0b; } .ag-lg__live.is-carga::after { border-color: #f59e0b; }
-@keyframes agOnda { from { opacity: .7; transform: scale(.6); } to { opacity: 0; transform: scale(1.8); } }
-.ag-lg__bar { flex: 1 1 8rem; display: flex; gap: 2px; height: .45rem; min-width: 6rem; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--ck-text) 7%, transparent); }
-.ag-lg__bar i { flex: 1 1 0; min-width: 3px; background: var(--c); cursor: pointer; transition: opacity .18s, flex-grow .45s cubic-bezier(.22, 1, .36, 1); }
-.ag-lg.has-foco .ag-lg__bar i:not(.is-sel) { opacity: .25; }
-.ag-lg__grp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .1rem; }
-.ag-lg__grp--dia { margin-left: auto; }
-.ag-lg__chip { display: inline-flex; align-items: center; gap: .3rem; height: 1.6rem; padding: 0 .5rem; border: 1px solid transparent; border-radius: 99px; background: none; font: inherit;
-  font-weight: 700; color: var(--ck-text); cursor: pointer; transition: background-color .15s, border-color .15s, opacity .15s, transform .2s cubic-bezier(.34, 1.56, .64, 1); }
-.ag-lg__chip b { color: var(--ck-muted); font-variant-numeric: tabular-nums; }
-.ag-lg__dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--c); }
-@media (hover: hover) { .ag-lg__chip:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 11%, transparent); } }
-.ag-lg__chip:active { transform: scale(.95); }
-.ag-lg__chip:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
-.ag-lg__chip[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 16%, transparent); border-color: color-mix(in srgb, var(--c) 55%, transparent); }
-.ag-lg__chip.is-cero { color: var(--ck-muted); font-weight: 600; } .ag-lg__chip.is-cero b { font-weight: 600; opacity: .7; }
-.ag-lg.has-fijo .ag-lg__chip:not([aria-pressed="true"]) { opacity: .6; }
-.ag-lg__sw { font-weight: 600; color: var(--ck-muted); }
-.ag-lg__sw-m { width: .8rem; height: .8rem; border-radius: 3px; }
-.ag-lg__sw-m.is-fes { background: repeating-linear-gradient(-45deg, #8b5cf6 0 2px, color-mix(in srgb, #8b5cf6 25%, transparent) 2px 4px); }
-.ag-lg__sw-m.is-nol { background: repeating-linear-gradient(-45deg, #94a3b8 0 2px, transparent 2px 4px); border: 1px solid #94a3b8; }
 /* el calendario resalta lo que señala el pie */
-.ag-cal.has-lg :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis] { transition: opacity .18s, transform .18s, outline-color .18s; }
-.ag-cal.has-lg:not([data-lg="festivo"]):not([data-lg="nolab"]) :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis] { opacity: .22; }
-.ag-cal[data-lg="pendiente"] [data-vis="pendiente"], .ag-cal[data-lg="confirmada"] [data-vis="confirmada"], .ag-cal[data-lg="en-sala"] [data-vis="en-sala"],
-.ag-cal[data-lg="en-atencion"] [data-vis="en-atencion"], .ag-cal[data-lg="completada"] [data-vis="completada"], .ag-cal[data-lg="cancelada"] [data-vis="cancelada"],
-.ag-cal[data-lg="no_show"] [data-vis="no_show"] { opacity: 1 !important; outline: 2px solid var(--k); outline-offset: 1px; z-index: 3; }
-.ag-cal[data-lg="festivo"] :is(.ag-mes__dia.is-festivo, .ag-rej__col.is-festivo, .ag-rej__col-h.is-festivo) { outline: 2px dashed #8b5cf6; outline-offset: -3px; }
-.ag-cal[data-lg="nolab"] :is(.ag-mes__dia.is-nolab, .ag-rej__col.is-nolab, .ag-rej__col-h.is-nolab) { outline: 2px dashed #94a3b8; outline-offset: -3px; }
 /* el zafacón: pequeño siempre a mano; grande mientras se arrastra una cita */
 .ag-zafa-caja { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 5500; }
 .ag-zafa { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, #ef4444 55%, transparent);
@@ -66,5 +34,5 @@ html.ag-arr-zafa .ag-zafa { width: 3.6rem; height: 3.6rem; animation: agZafaSale
 /* el aviso de tareas sube para no tapar el zafacón */
 .tar-aviso.tar-aviso, .tar-aviso-pill.tar-aviso-pill { bottom: 4.9rem; }
 html.ag-arr-agarra :is(.tar-aviso, .tar-aviso-pill) { opacity: 0; pointer-events: none; transition: opacity .2s; }
-@media (max-width: 700px) { .ag-zafa-caja { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); } .ag-lg__grp--dia { margin-left: 0; } .ag-lg__chip span { display: none; } .ag-lg__sw span { display: inline; } }
-@media (prefers-reduced-motion: reduce) { .ag-lg__live::after, html.ag-arr-zafa .ag-zafa, .ag-zafa-pop, .ag-zafa-pop li { animation: none; } }
+@media (max-width: 700px) { .ag-zafa-caja { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { html.ag-arr-zafa .ag-zafa, .ag-zafa-pop, .ag-zafa-pop li { animation: none; } }
