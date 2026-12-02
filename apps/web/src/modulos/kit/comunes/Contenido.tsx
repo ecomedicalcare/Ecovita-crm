@@ -90,8 +90,14 @@ export function Contenido() {
         nueva={
           <>
             <Fila>
-              <TarjetaTono densidad="chip" color="var(--ck-info)" titulo="Ana Prueba" meta="8:00" />
-              <TarjetaTono densidad="chip" color="var(--ck-warn)" titulo="Luis Ficticio" meta="9:30" />
+              <TarjetaTono densidad="chip" color="var(--ck-info)" titulo="Ana Prueba" meta="8:00" onClick={() => {}} />
+              <TarjetaTono
+                densidad="chip"
+                color="var(--ck-warn)"
+                titulo="Luis Ficticio"
+                meta="9:30"
+                onClick={() => {}}
+              />
             </Fila>
             <TarjetaTono
               densidad="fila"
@@ -106,6 +112,7 @@ export function Contenido() {
               color="var(--ck-warn)"
               titulo="Luis Ficticio Dos"
               meta="Miércoles 2 dic · 9:30 a. m. · 30 min"
+              onClick={() => {}}
             >
               Consulta general · RD$ 2,500.00
             </TarjetaTono>

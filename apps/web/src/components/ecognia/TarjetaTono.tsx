@@ -10,6 +10,8 @@ import { FOCO } from './tonos';
  * - `tarjeta`: tarjeta con título, meta y contenido;
  * - `bloque`: el bloque del calendario (Día y Semana), con un tinte suave del color.
  * La franja y el tinte salen del color; la letra queda neutra (R7, criterios §2.5).
+ * Si se puede tocar, se levanta al pasar el mouse con la sombra y el borde del color (Carlos, 2-dic-2026), como las
+ * citas del CRM. Solo con mouse (hover) y si el movimiento no está apagado (animable).
  */
 type Densidad = 'chip' | 'fila' | 'tarjeta' | 'bloque';
 
@@ -18,6 +20,13 @@ const DENSIDAD: Record<Densidad, string> = {
   fila: 'flex-wrap gap-x-3 gap-y-1 rounded-xl border border-l-4 px-3 py-2 text-sm',
   tarjeta: 'flex-col items-stretch gap-1.5 rounded-2xl border border-l-4 p-3 text-sm shadow-xs',
   bloque: 'flex-col items-stretch gap-0.5 rounded-lg border-l-3 bg-k/10 px-2 py-1 text-xs',
+};
+
+const LEVANTA: Record<Densidad, string> = {
+  chip: 'animable:hover:-translate-y-px hover:bg-k/18 hover:shadow-md',
+  fila: 'animable:hover:-translate-y-0.5 hover:border-k/40 hover:shadow-card-hover animable:active:scale-99',
+  tarjeta: 'animable:hover:-translate-y-0.5 hover:border-k/40 hover:shadow-card-hover animable:active:scale-99',
+  bloque: 'animable:hover:-translate-y-0.5 hover:bg-k/18 hover:shadow-md',
 };
 
 export function TarjetaTono({
@@ -50,7 +59,7 @@ export function TarjetaTono({
         densidad !== 'bloque' && densidad !== 'chip' && 'bg-card',
         densidad === 'chip' && 'bg-muted',
         DENSIDAD[densidad],
-        onClick && cn('cursor-pointer transition-colors hover:bg-muted', FOCO),
+        onClick && cn('cursor-pointer transition duration-200 ease-rebote', LEVANTA[densidad], FOCO),
         className,
       )}
       {...resto}
