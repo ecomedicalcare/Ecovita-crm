@@ -2,13 +2,13 @@
   "fecha": "2026-12-02",
   "totales": {
     "hojas": 222,
-    "lineas": 17201,
-    "hex": 2579,
-    "important": 284,
-    "medias": 675,
+    "lineas": 17080,
+    "hex": 2564,
+    "important": 281,
+    "medias": 674,
     "lineasPhp": 2455,
     "hojasEnModulos": 110,
-    "variablesUnicas": 667,
+    "variablesUnicas": 674,
     "clasesPisadas": 163,
     "estiloEnLinea": 576,
     "hexEnTsxModulos": 445,
@@ -45,15 +45,15 @@
     },
     "ecovita": {
       "hojas": 47,
-      "lineas": 3445,
-      "hex": 617,
-      "important": 64,
-      "medias": 139
+      "lineas": 3333,
+      "hex": 603,
+      "important": 59,
+      "medias": 136
     },
     "kit-modulos": {
       "hojas": 15,
-      "lineas": 520,
-      "hex": 36,
+      "lineas": 511,
+      "hex": 35,
       "important": 2,
       "medias": 19
     },
@@ -73,10 +73,10 @@
     },
     "nuevo": {
       "hojas": 7,
-      "lineas": 1233,
-      "hex": 25,
-      "important": 0,
-      "medias": 12
+      "lineas": 1328,
+      "hex": 28,
+      "important": 2,
+      "medias": 14
     }
   },
   "hojasModulos": [
@@ -228,17 +228,17 @@
       "hex": 207,
       "important": 9
     },
-    "agenda": {
-      "hojas": 20,
-      "lineasCss": 642,
-      "hex": 72,
-      "important": 20
-    },
     "tareas": {
       "hojas": 10,
-      "lineasCss": 637,
-      "hex": 70,
+      "lineasCss": 628,
+      "hex": 69,
       "important": 1
+    },
+    "agenda": {
+      "hojas": 20,
+      "lineasCss": 521,
+      "hex": 57,
+      "important": 15
     },
     "historia": {
       "hojas": 4,

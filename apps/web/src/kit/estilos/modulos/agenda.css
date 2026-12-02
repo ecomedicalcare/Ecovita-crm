@@ -19,14 +19,5 @@
 /* ag-1b · aviso de duplicados y documento en el modal de la cita */
 /* ag-1d · repetir la cita */
 /* ag-3 · panel de la cita: línea de tiempo, documentos y clínico */
-.ag-tl { list-style: none; margin: .2rem 0 .6rem; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .2rem; }
-.ag-tl li { display: grid; justify-items: center; gap: .25rem; text-align: center; font-size: .66rem; color: var(--ck-muted); min-width: 0; }
-.ag-tl li span { overflow-wrap: anywhere; line-height: 1.15; }
-.ag-tl i { width: 100%; height: .3rem; border-radius: 999px; background: color-mix(in srgb, var(--ck-muted) 22%, transparent); }
-.ag-tl li.is-on { color: var(--ck-text, inherit); font-weight: 600; } .ag-tl li.is-on i { background: var(--ck-acc); }
-.ag-docs { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .35rem; }
-.ag-docs li { display: flex; align-items: center; gap: .55rem; padding: .4rem .55rem; border-radius: .75rem; background: color-mix(in srgb, var(--ck-acc) 6%, transparent); }
-.ag-docs li > .crm-ico { color: var(--ck-acc); flex: none; } .ag-docs li.is-off { opacity: .55; } .ag-docs li.is-mal > .crm-ico { color: #d97706; }
-.ag-docs li span { display: grid; flex: 1; min-width: 0; font-size: .82rem; } .ag-docs li small { color: var(--ck-muted); font-size: .72rem; overflow-wrap: anywhere; }
 .ag-alerta { display: flex; align-items: center; gap: .4rem; padding: .45rem .6rem; border-radius: .75rem; font-size: .8rem; font-weight: 600; color: #b91c1c; background: color-mix(in srgb, #dc2626 10%, transparent); }
 [data-theme="dark"] .ag-alerta { color: #fca5a5; }

@@ -1,3 +1,4 @@
+import { HUNDIDO } from '../clasesResumen';
 import { cn } from '@/lib/utils';
 import { FILTROS } from './clasesLista';
 import { useState } from 'react';
@@ -49,7 +50,7 @@ export function ListaFiltros({ citas, f, poner, hoy, desde, hasta, rango, imprim
           <input type="date" className="ck-input" aria-label="Hasta" value={hasta} min={desde} onChange={(e) => e.target.value && rango(desde, e.target.value)} />
         </div>
         <span className={FILTROS.derecha}><span className="ck-hint">{n} de {citas.length} cita{citas.length === 1 ? '' : 's'}</span>
-          <Boton variante={mas || nSel ? 'soft' : 'ghost'} tamano="sm" icono="sliders-horizontal" aria-expanded={mas} aria-controls="agLfMas" onClick={() => setMas((v) => !v)}>
+          <Boton variante="ghost" className={mas || nSel ? HUNDIDO : undefined} tamano="sm" icono="sliders-horizontal" aria-expanded={mas} aria-controls="agLfMas" onClick={() => setMas((v) => !v)}>
             Más filtros{nSel > 0 && <span className={FILTROS.cuenta}>{nSel}</span>}</Boton>
           <Boton variante="ghost" tamano="sm" icono="printer" disabled={!n} onClick={imprimir}>Imprimir lista</Boton></span>
       </div>

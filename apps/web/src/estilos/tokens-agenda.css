@@ -8,9 +8,20 @@
 @theme inline {
   /* Color de la cita: bg-k, border-k, outline-k, bg-k/10… */
   --color-k: var(--k);
+  /* El acento tal cual (sin oscurecer como primary): barras e indicadores dentro de paneles con su propio acento */
+  --color-acento: var(--ck-acc);
   /* Color de un estado en la leyenda del pie: bg-c, border-c/55… */
   --color-c: var(--c);
   --color-festivo: #7c3aed;
+  /* Citas que llegaron por la página web (pastilla de origen) */
+  --color-web: #6366f1;
+  --color-web-claro: #a5b4fc;
+  /* Letra de los datos de la Agenda (0.84rem, entre text-xs y text-sm) */
+  --text-dato: 0.84rem;
+  --text-dato--line-height: 1.5;
+  /* Monto destacado dentro de una línea de datos (0.95rem) */
+  --text-monto: 0.95rem;
+  --text-monto--line-height: 1.5;
   /* Anchos de una cita para sus consultas de contenedor (@max-cita-s: …) */
   --container-cita-s: 4rem;
   --container-cita-m: 6rem;

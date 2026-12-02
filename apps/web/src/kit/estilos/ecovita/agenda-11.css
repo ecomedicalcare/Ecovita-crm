@@ -4,24 +4,10 @@
 /* 1 · barra: un solo contenedor, grupos separados por una línea fina; lo que no cabe baja alineado a la derecha */
 
 /* 2 · emergentes: capa propia sobre el menú lateral, sólidos (sin vidrio) y colocados hacia el centro (kit/popCentro) */
-.ag-rv { position: fixed; z-index: 1200; right: auto; background: var(--ck-card); border: 1px solid var(--ck-line);
-  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 28px 64px -26px rgba(15, 23, 42, .6), 0 2px 8px rgba(15, 23, 42, .08); }
-.ag-rv { width: min(46rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; scrollbar-width: none; animation-name: agRvEntra6b; }
-.ag-rv::-webkit-scrollbar { display: none; }
-@keyframes agRvEntra6b { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
-.ag-rv.is-hoja { left: 12px !important; right: 12px; top: auto !important; bottom: 12px; width: auto; max-height: 80vh; transform-origin: bottom center; }
-.ag-rv__c, .ag-rv__giro { transform: none; }
-.ag-rv__orig { display: inline-flex; align-items: center; gap: .3rem; margin-top: .35rem; color: var(--ck-muted); }
-.ag-rv__orig svg { width: .85rem; height: .85rem; }
 
 /* 3 · KPIs de la franja: fichas sutiles con su ícono, sin cajas pesadas */
 
 /* 4 · origen de la cita (origenBadge del CRM) */
-.ag-origen { display: inline-flex; align-items: center; gap: .2rem; padding: .05rem .4rem; border-radius: 999px; font-size: .66rem; font-weight: 700;
-  vertical-align: middle; letter-spacing: .02em; color: var(--ck-muted); background: color-mix(in srgb, var(--ck-muted) 12%, transparent); }
-.ag-origen svg { width: .72rem; height: .72rem; }
-.ag-origen.is-web { color: #6366f1; background: color-mix(in srgb, #6366f1 14%, transparent); }
-:root[data-theme='dark'] .ag-origen.is-web { color: #a5b4fc; }
 
 /* 5 · impresoras del cierre (barra del calendario y «Atendidas» de la Sala) */
 
@@ -44,7 +30,7 @@
 
 /* Imprimir la vista actual: solo el calendario (sin barras, menú ni avisos), como agenda.css del CRM */
 @media print {
-  .ag-zafa, .tar-aviso, .ag-tar, .ck-drawer, .ck-modal-ov, .ag-pie__acc { display: none !important; }
+  .ag-zafa, .tar-aviso, .ck-drawer, .ck-modal-ov, .ag-pie__acc { display: none !important; }
   .ag-page { overflow: visible !important; box-shadow: none !important; border-color: #cbd5e1 !important; background: #fff !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

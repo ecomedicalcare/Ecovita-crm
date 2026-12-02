@@ -1,42 +1,7 @@
 /* Agenda · franja de herramientas + vistas a todo el ancho (dos secciones, como el CRM), tarjeta flotante y arrastre. */
 
 /* Tarjeta flotante de la cita */
-.ag-tar { position: fixed; z-index: 1200; width: 360px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; overflow: hidden; border-radius: 20px;
-  background: var(--ck-card); color: var(--ck-text); border: 1px solid var(--ck-line); box-shadow: 0 28px 60px -22px rgba(15,23,42,.5), 0 2px 6px rgba(15,23,42,.08);
-  animation: agTarEntra .22s cubic-bezier(.22, 1, .36, 1); }
-.ag-tar.is-moviendo { box-shadow: 0 36px 70px -20px rgba(15,23,42,.6); user-select: none; }
-@keyframes agTarEntra { from { opacity: 0; transform: translateY(6px) scale(.97); } }
-.ag-tar__cab { position: relative; display: grid; gap: .45rem; padding: .65rem 2.6rem .8rem 1rem; color: #fff; cursor: grab; touch-action: none;
-  background: linear-gradient(135deg, var(--k), color-mix(in srgb, var(--k) 55%, #0f172a)); }
-.ag-tar.is-moviendo .ag-tar__cab { cursor: grabbing; }
-.ag-tar__asa { display: flex; justify-content: center; opacity: .6; margin-top: -.25rem; }
-.ag-tar__quien { display: flex; align-items: center; gap: .6rem; min-width: 0; }
-.ag-tar__quien b { font-size: 1.05rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-tar__av { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; font-weight: 800; background: rgba(255,255,255,.22); }
-.ag-tar__chips { display: flex; flex-wrap: wrap; gap: .3rem; }
-.ag-tar__chips span { font-size: .7rem; font-weight: 700; padding: .15rem .55rem; border-radius: 99px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35); }
-.ag-tar__chips .is-urg { background: #ef4444; border-color: #ef4444; }
-.ag-tar__x { position: absolute; right: .55rem; top: .55rem; color: #fff; background: rgba(255,255,255,.16); }
-.ag-tar__cuerpo { display: flex; flex-direction: column; gap: .55rem; padding: .85rem 1rem; overflow-y: auto; scrollbar-width: thin; }
-.ag-tar__paso { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .55rem .6rem .55rem .8rem; border-radius: 14px;
-  background: color-mix(in srgb, var(--ck-acc) 9%, transparent); font-size: .84rem; font-weight: 600; }
-.ag-tar__paso > span { display: inline-flex; align-items: center; gap: .4rem; }
-.ag-tar__cuando { margin: 0; display: grid; grid-template-columns: auto 1fr; align-items: start; gap: .45rem; font-size: .84rem; line-height: 1.35; }
-.ag-tar__cuando small { color: var(--ck-muted); }
-.ag-tar__est { list-style: none; margin: .1rem 0 0; padding: .5rem 0 0; border-top: 1px solid var(--ck-line); display: grid; gap: .25rem; font-size: .84rem; }
-.ag-tar__est li { display: flex; justify-content: space-between; gap: .6rem; }
-.ag-tar__est b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ag-tar__cobro { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; font-size: .84rem; }
-.ag-tar__cobro > span:first-child b { font-size: .95rem; font-variant-numeric: tabular-nums; }
-.ag-tar__cobro .ck-btn { margin-left: auto; }
-.ag-tar__contacto { display: flex; flex-wrap: wrap; gap: .35rem; }
-.ag-tar__wa { color: #16a34a; }
-.ag-tar__nota { margin: 0; display: flex; gap: .4rem; font-size: .8rem; color: var(--ck-muted); }
-.ag-tar__pie { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; padding: .7rem 1rem; border-top: 1px solid var(--ck-line); }
 @media (max-width: 640px) {
-  .ag-tar { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-height: 82vh; border-radius: 22px 22px 0 0; animation-name: agTarSube; }
-  .ag-tar__cab { cursor: default; }
-  @keyframes agTarSube { from { transform: translateY(40%); opacity: 0; } }
 }
 
 /* Bloques: se levantan al pasar; el sitio de donde salió la cita queda punteado; la recién soltada, resaltada */
@@ -66,7 +31,6 @@ html:is(.ag-arr-agarra, .ag-arr-estira, .ag-arr-crea) body { user-select: none; 
 @keyframes agArrAnillo { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.18); } }
 @keyframes agArrChispa { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(-34px) scale(.4); } }
 @media (prefers-reduced-motion: reduce) {
-  .ag-tar { animation: none; }
   .ag-arr-clon, .ag-arr-clon.is-aterriza { transition: none; }
   .ag-arr-clon.is-alzada { scale: 1; }
 }
