@@ -1,0 +1,242 @@
+/*
+ * Pantalla de turnos (/tv): la fila de cada paciente, el aviso grande del llamado y «activar sonido». Sigue
+ * tokens-agenda-tv.css (colores bg-tv-*, --c de la sección).
+ */
+
+/* Fila de un paciente: entra escalonada (--i); en «Pasando ahora» toma el color de la sección */
+@utility fila-tv {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.4vw;
+  padding: 1vw 1.4vw;
+  border-radius: clamp(0.9rem, 1.4vw, 1.6rem);
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 0.05);
+  min-width: 0;
+  animation: tv-entra 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+@utility fila-tv-atencion {
+  background: color-mix(in srgb, var(--c) 13%, transparent);
+  border-color: color-mix(in srgb, var(--c) 34%, transparent);
+}
+/* La que acaban de llamar: más fuerte y con el nombre más grande */
+@utility fila-tv-reciente {
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--c) 38%, transparent),
+    color-mix(in srgb, var(--c) 16%, transparent)
+  );
+  border-color: var(--c);
+  box-shadow:
+    0 0 0 0.22em color-mix(in srgb, var(--c) 22%, transparent),
+    0 1vw 3vw -1vw color-mix(in srgb, var(--c) 60%, transparent);
+}
+@utility animate-tv-pop {
+  animation: tv-pop 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 1;
+}
+@utility turno-tv {
+  min-width: 3.3em;
+  padding: 0.18em 0.55em;
+  border-radius: 0.7em;
+  font-size: clamp(1.1rem, 2.2vw, 2.6rem);
+  background: color-mix(in srgb, var(--c) 26%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent);
+}
+@utility text-tv-nombre {
+  font-size: clamp(1.4rem, 3vw, 3.4rem);
+  line-height: 1.1;
+  transition: font-size 0.4s;
+}
+@utility text-tv-nombre-grande {
+  font-size: clamp(1.8rem, 3.8vw, 4.4rem);
+  line-height: 1.1;
+}
+@utility text-tv-detalle {
+  font-size: clamp(0.95rem, 1.6vw, 1.8rem);
+}
+@utility text-tv-min {
+  font-size: clamp(0.9rem, 1.4vw, 1.6rem);
+}
+@utility pulso-tv {
+  position: absolute;
+  right: 1.4vw;
+  top: 50%;
+  width: 1vw;
+  min-width: 0.7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--c);
+  translate: 0 -50%;
+  animation: tv-latido 1.4s ease-out infinite;
+}
+/* Punto del pie (en vivo, sonido) con su brillo */
+@utility luz-tv {
+  width: 0.65em;
+  height: 0.65em;
+  border-radius: 50%;
+  background: var(--luz, var(--color-tv-ok));
+  box-shadow: 0 0 0.8em var(--luz, var(--color-tv-ok));
+}
+
+@utility luz-tv-aviso {
+  --luz: var(--color-tv-aviso);
+}
+
+/* Aviso grande del llamado: cubre la pantalla con ondas y el turno gigante */
+@utility aviso-tv {
+  background:
+    radial-gradient(60rem 40rem at 50% 35%, color-mix(in srgb, var(--color-tv-vio) 55%, transparent), transparent 70%),
+    rgb(5 8 18 / 0.95);
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s;
+  &:not(.is-ver) {
+    opacity: 0;
+    visibility: hidden;
+  }
+  & .aviso-tv__onda {
+    position: absolute;
+    width: 30vmin;
+    height: 30vmin;
+    margin: -15vmin;
+    border-radius: 50%;
+    border: 0.4vmin solid color-mix(in srgb, var(--color-tv-vio) 70%, #fff);
+    opacity: 0;
+  }
+  &.is-ver .aviso-tv__onda {
+    animation: tv-onda 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  }
+  &.is-ver .aviso-tv__onda:nth-child(2) {
+    animation-delay: 0.8s;
+  }
+  &.is-ver .aviso-tv__onda:nth-child(3) {
+    animation-delay: 1.6s;
+  }
+  &.is-ver .aviso-tv__caja > * {
+    animation: tv-sube 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  &.is-ver .aviso-tv__caja > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  &.is-ver .aviso-tv__caja > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  &.is-ver .aviso-tv__caja > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  &.is-ver .aviso-tv__caja > :nth-child(5) {
+    animation-delay: 0.32s;
+  }
+  &.is-ver .aviso-tv__tn {
+    animation:
+      tv-sube 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both,
+      tv-crece 1.2s ease-in-out 0.8s 3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &.is-ver .aviso-tv__onda,
+    &.is-ver .aviso-tv__caja > *,
+    &.is-ver .aviso-tv__tn {
+      animation: none;
+    }
+  }
+}
+@utility text-tv-etiqueta {
+  font-size: clamp(1.2rem, 2.6vw, 3rem);
+  letter-spacing: 0.35em;
+}
+@utility text-tv-turno {
+  font-size: clamp(5rem, 17vw, 20rem);
+  line-height: 0.9;
+  text-shadow: 0 0.05em 0.35em color-mix(in srgb, var(--color-tv-vio) 75%, transparent);
+}
+@utility text-tv-prueba {
+  font-size: clamp(3rem, 9vw, 10rem);
+  filter: drop-shadow(0 0.1em 0.4em color-mix(in srgb, var(--color-tv-vio) 70%, transparent));
+}
+@utility text-tv-llamado {
+  font-size: clamp(2.2rem, 6vw, 7.5rem);
+  line-height: 1.05;
+}
+@utility text-tv-destino {
+  font-size: clamp(1.3rem, 3vw, 3.6rem);
+}
+@utility text-tv-estudio {
+  font-size: clamp(1rem, 2vw, 2.4rem);
+}
+@utility mt-tv-detalle {
+  margin-top: 0.15em;
+}
+@utility min-tv-cifra {
+  font-size: 1.3em;
+}
+@utility top-tv-ondas {
+  top: 42%;
+}
+@utility max-w-tv {
+  max-width: 92vw;
+}
+@utility max-w-tv-caja {
+  max-width: 90vw;
+}
+@utility p-tv-omitir {
+  padding: 0.3em 0.8em;
+}
+@utility gap-tv-aviso {
+  gap: 1.4vw;
+}
+@utility p-tv-aviso {
+  padding: 4vw;
+}
+
+/* «Activar sonido»: velo, caja y botón con degradado violeta → acento */
+@utility velo-tv {
+  background: rgb(5 8 18 / 0.78);
+  backdrop-filter: blur(6px);
+  animation: tv-aparece 0.35s ease both;
+}
+@utility caja-tv {
+  padding: 3vw 4vw;
+  background: rgb(17 24 42 / 0.9);
+  border: 1px solid rgb(148 163 184 / 0.2);
+  box-shadow: 0 2rem 5rem -2rem rgb(0 0 0 / 0.8);
+}
+@utility text-tv-campana {
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  transform-origin: 50% 10%;
+  animation: tv-campana 2.2s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility text-tv-pregunta {
+  font-size: clamp(1.4rem, 3vw, 3rem);
+}
+@utility text-tv-ayuda {
+  font-size: clamp(1rem, 1.6vw, 1.7rem);
+}
+@utility boton-tv {
+  font-size: clamp(1.1rem, 2vw, 2rem);
+  padding: 0.7em 1.6em;
+  background: linear-gradient(135deg, var(--color-tv-vio), var(--color-tv-acento));
+  box-shadow: 0 0.8em 2em -0.8em var(--color-tv-vio);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  &:focus-visible {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 1em 2.4em -0.8em var(--color-tv-vio);
+    outline: 4px solid #fff;
+    outline-offset: 4px;
+  }
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 1em 2.4em -0.8em var(--color-tv-vio);
+    }
+  }
+}
+@utility text-tv-omitir {
+  font-size: clamp(0.9rem, 1.3vw, 1.3rem);
+}

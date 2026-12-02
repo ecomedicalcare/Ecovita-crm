@@ -9,6 +9,9 @@
 @import './tokens-agenda-cierre.css';
 @import './tokens-agenda-arrastre.css';
 @import './tokens-agenda-tareas.css';
+@import './tokens-agenda-tv.css';
+@import './tokens-agenda-tv-fila.css';
+@import './tokens-agenda-tv-anim.css';
 
 /* Modo oscuro igual que el CRM PHP: <html data-theme="dark"> (lo maneja kit/tema.ts). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

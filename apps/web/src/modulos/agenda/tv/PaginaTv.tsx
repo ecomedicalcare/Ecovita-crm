@@ -6,9 +6,9 @@ import { telonAbrir } from '@/lib/telon';
 import { textoAudio } from './audio';
 import { Activar, Aviso, Fila, Reloj } from './Piezas';
 import { useSala } from './useSala';
+import { cn } from '@/lib/utils';
 import '@/estilos/modulo-agenda.css';
-import './tv.css';
-import './tv-aviso.css';
+import { TV } from './clases';
 
 /**
  * Pantalla de turnos de la sala de espera (agenda-tv.php). Con /tv?t=<clave> no pide iniciar sesión (TV / tablet);
@@ -54,50 +54,50 @@ export default function PaginaTv() {
   const previos = antes.current;
   useEffect(() => { if (d) antes.current = d.atencion.map((x) => x.id); }, [d]);
 
-  if (error && !d) return <div className="tv tv--error"><div className="tv-error"><b>Pantalla sin acceso</b><span>{error}</span></div></div>;
+  if (error && !d) return <div className={TV.error}><div className={TV.errorCaja}><b>Pantalla sin acceso</b><span>{error}</span></div></div>;
   const cerrado = !!d?.cerrado && !d.atencion.length && !d.espera.length;
 
   return (
-    <div className={`tv${sinCursor ? ' is-sin-cursor' : ''}${cerrado ? ' is-cerrado' : ''}`}>
-      <span className="tv-fondo" aria-hidden="true"><i /><i /><i /></span>
-      <header className="tv-cab">
-        <div className="tv-cab__izq">
-          <div className="tv-marca">
+    <div className={TV.raiz(sinCursor)}>
+      <span className={TV.fondo} aria-hidden="true"><i /><i /><i /></span>
+      <header className={cn(TV.cab, TV.apagado(cerrado))}>
+        <div className="min-w-0">
+          <div className={TV.marca}>
             <MarcaTv />
-            {d?.verNombre && <b>{d.clinica}</b>}
+            {d?.verNombre && <b className={TV.marcaNombre}>{d.clinica}</b>}
           </div>
-          <h1>{o?.titulo ?? 'Turnos'}</h1>
-          {o?.mensaje && <p>{o.mensaje}</p>}
+          <h1 className={TV.titulo}>{o?.titulo ?? 'Turnos'}</h1>
+          {o?.mensaje && <p className={TV.mensaje}>{o.mensaje}</p>}
         </div>
         <Reloj />
       </header>
-      <main className="tv-main">
-        <section className="tv-sec tv-sec--atencion">
-          <h2><i /> Pasando ahora</h2>
-          {!d ? <p className="tv-vacio">Cargando…</p> : !d.atencion.length ? <p className="tv-vacio">—</p> : (
-            <ul className="tv-lista">
+      <main className={cn(TV.main, TV.apagado(cerrado))}>
+        <section className={TV.sec(true)}>
+          <h2 className={TV.h2}><i className={TV.punto} /> Pasando ahora</h2>
+          {!d ? <p className={TV.vacio}>Cargando…</p> : !d.atencion.length ? <p className={TV.vacio}>—</p> : (
+            <ul className={TV.lista}>
               {d.atencion.map((it, i) => <Fila key={it.id} it={it} o={o!} atencion i={i} reciente={(it.seg ?? 99) < 25 || it.id === aviso?.id} nuevo={!!previos && !previos.includes(it.id)} />)}
             </ul>
           )}
         </section>
-        <section className="tv-sec tv-sec--espera">
-          <h2><i /> En espera {!!d?.espera.length && <em>{d.espera.length}</em>}</h2>
-          {!d ? null : !d.espera.length ? <p className="tv-vacio">No hay pacientes esperando</p> : (
-            <ul className="tv-lista">
+        <section className={TV.sec(false)}>
+          <h2 className={TV.h2}><i className={TV.punto} /> En espera {!!d?.espera.length && <em className={TV.contador}>{d.espera.length}</em>}</h2>
+          {!d ? null : !d.espera.length ? <p className={TV.vacio}>No hay pacientes esperando</p> : (
+            <ul className={TV.lista}>
               {d.espera.slice(0, MAX_ESPERA).map((it, i) => <Fila key={it.id} it={it} o={o!} atencion={false} i={i} reciente={false} nuevo={false} />)}
             </ul>
           )}
-          {d && d.espera.length > MAX_ESPERA && <p className="tv-mas">+ {d.espera.length - MAX_ESPERA} más en espera</p>}
+          {d && d.espera.length > MAX_ESPERA && <p className={TV.mas}>+ {d.espera.length - MAX_ESPERA} más en espera</p>}
         </section>
       </main>
-      <footer className="tv-pie">
-        <span className={`tv-pie__estado${enVivo.ok ? '' : ' is-off'}`}><i />
+      <footer className={cn(TV.pie, TV.apagado(cerrado))}>
+        <span><i className={cn(TV.luz, !enVivo.ok && 'luz-tv-aviso')} />
           {enVivo.ok ? `En vivo · ${enVivo.hora.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : 'Sin conexión, reintentando…'}
         </span>
-        {quiereAudio && <span className={`tv-pie__audio${audioOk ? ' is-on' : ''}`}><i />{textoAudio(o!, audioOk)}</span>}
+        {quiereAudio && <span><i className={cn(TV.luz, !audioOk && 'bg-tv-apagado shadow-none')} />{textoAudio(o!, audioOk)}</span>}
         <span>{d?.proximas ? `${d.proximas} ${d.proximas === 1 ? 'cita más hoy' : 'citas más hoy'}` : ''}</span>
       </footer>
-      {cerrado && <div className="tv-cerrado"><b>Cerrado</b><span>{d?.cerrado?.abre ? `Abrimos ${d.cerrado.abre}` : 'Gracias por su visita'}</span></div>}
+      {cerrado && <div className={TV.cerrado}><b>Cerrado</b><span className={TV.cerradoAbre}>{d?.cerrado?.abre ? `Abrimos ${d.cerrado.abre}` : 'Gracias por su visita'}</span></div>}
       <Aviso it={aviso} o={o} />
       {quiereAudio && !audioOk && !omitido && <Activar alActivar={activarAudio} alOmitir={() => setOmitido(true)} />}
     </div>
@@ -112,8 +112,8 @@ function MarcaTv() {
   const [vuelta, setVuelta] = useState(0);
   useEffect(() => { const t = window.setInterval(() => setVuelta((v) => v + 1), 25_000); return () => window.clearInterval(t); }, []);
   return (
-    <span className="tv-eco" role="img" aria-label={MARCA.nombre}>
-      <img src={MARCA.logoBlancoSinPunto} alt="" />
+    <span className="marca-tv" role="img" aria-label={MARCA.nombre}>
+      <img className="block size-full object-contain" src={MARCA.logoBlancoSinPunto} alt="" />
       <PuntoLuz key={vuelta} abierto />
     </span>
   );

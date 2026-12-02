@@ -677,7 +677,7 @@ En C-ag2a:
   `contents` y variantes; no se tocó el módulo Tareas. Se quitaron 33 reglas.
 - R7: la hora de las tareas de prioridad normal, «+N tareas» y el ícono de «Tareas del período» pasan al color de lectura
   o tenue; prioridad alta sigue en rojo y baja en tenue.
-- **Pendiente: la pantalla TV (`tv/*.css`, 166 líneas) no se migró.** El CSS inicial va en 87 KB gzip de 90: Tailwind
+- ~~Pendiente: la pantalla TV~~ (hecha en C-ag6, abajo). El CSS inicial va en 87 KB gzip de 90: Tailwind
   junta las utilidades de todos los módulos en el CSS global. Antes de seguir, propuesta a Carlos: separar el CSS de
   Tailwind por módulo (una entrada aparte para la Agenda con `@source` propio, y `@source not` en la global), o subir el
   tope con un motivo escrito.
@@ -703,3 +703,19 @@ En C-ag2a:
 - Tokens `ok-texto`, `aviso-texto`, `info-texto` con valor propio en claro y oscuro.
 - Se ven en `/kit` › «Piezas comunes» con sus estados. Ningún módulo las usa todavía: tras la aprobación de Carlos, la
   Agenda pasa a usarlas.
+
+### C-ag6 hecho (2-dic): CSS propio de la Agenda y pantalla TV (Carlos eligió la opción 1)
+- **CSS por módulo.** `index.css` no busca clases en `modulos/agenda` (`@source not`). La Agenda y la TV cargan
+  `estilos/modulo-agenda.css` con su página. Tokens, `@utility` y variantes comunes pasan a `estilos/referencia.css`,
+  que importan la hoja global y la del módulo (esta por `@reference`, sin repetir nada).
+- **Ojo (para los próximos módulos):** la hoja del módulo lleva el juego COMPLETO de utilidades (todo `src/`), no solo
+  las del módulo. Con solo las del módulo, las clases repetidas entre las dos hojas se pisan por orden de carga: el
+  marco cambió de tamaño (p. ej. `text-xs` del módulo le ganaba a `md:text-sm` de la global). Con el juego completo y
+  ordenado, cada elemento resuelve igual que con una sola hoja (capturas de las 7 vistas idénticas).
+- **Peso:** CSS inicial 86 → 73 KB gzip. La Agenda descarga además 39 KB gzip la primera vez (en caché luego).
+- **Pantalla TV** (`tv.css`, `tv-aviso.css`, `compartir.css`: 166 líneas fuera). Pantalla de pared, siempre oscura y con
+  letra en vw: colores como tokens `tv-*` y tamaños fluidos y efectos como utilidades en `estilos/tokens-agenda-tv.css`,
+  `-tv-fila.css` y `-tv-anim.css`; variante `max-tv:` (800 px). Clases en `tv/clases.ts`. La ventana «Pantalla para la
+  sala» queda con el kit, con la nota y los pasos en neutro (R7). Tamaños `text-tv-*` declarados en `lib/utils.ts`.
+- Probado con datos ficticios: pacientes en espera, aviso grande del llamado («Probar sonido»), «Activar sonido», enlace
+  con QR, a 1920, 1280 y 390 px.

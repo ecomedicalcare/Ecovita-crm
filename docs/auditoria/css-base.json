@@ -1,14 +1,14 @@
 {
   "fecha": "2026-12-02",
   "totales": {
-    "hojas": 222,
-    "lineas": 16914,
-    "hex": 2532,
+    "hojas": 219,
+    "lineas": 16736,
+    "hex": 2509,
     "important": 278,
     "medias": 670,
     "lineasPhp": 2455,
-    "hojasEnModulos": 110,
-    "variablesUnicas": 676,
+    "hojasEnModulos": 107,
+    "variablesUnicas": 690,
     "clasesPisadas": 163,
     "estiloEnLinea": 576,
     "hexEnTsxModulos": 445,
@@ -58,31 +58,28 @@
       "medias": 19
     },
     "modulo": {
-      "hojas": 110,
-      "lineas": 9275,
-      "hex": 1569,
-      "important": 150,
-      "medias": 424
+      "hojas": 107,
+      "lineas": 9106,
+      "hex": 1546,
+      "important": 148,
+      "medias": 417
     },
     "otra": {
       "hojas": 3,
-      "lineas": 198,
+      "lineas": 189,
       "hex": 25,
       "important": 3,
-      "medias": 7
+      "medias": 6
     },
     "nuevo": {
-      "hojas": 9,
-      "lineas": 1657,
-      "hex": 38,
-      "important": 7,
-      "medias": 22
+      "hojas": 14,
+      "lineas": 2269,
+      "hex": 55,
+      "important": 9,
+      "medias": 30
     }
   },
   "hojasModulos": [
-    "modulos/agenda/tv/compartir.css",
-    "modulos/agenda/tv/tv-aviso.css",
-    "modulos/agenda/tv/tv.css",
     "modulos/certificacion/certificacion.css",
     "modulos/certificados/apostilla.css",
     "modulos/certificados/certificados.css",
@@ -246,12 +243,6 @@
       "hex": 80,
       "important": 3
     },
-    "agenda": {
-      "hojas": 20,
-      "lineasCss": 353,
-      "hex": 25,
-      "important": 7
-    },
     "usuarios": {
       "hojas": 4,
       "lineasCss": 349,
@@ -317,6 +308,12 @@
       "lineasCss": 205,
       "hex": 24,
       "important": 0
+    },
+    "agenda": {
+      "hojas": 18,
+      "lineasCss": 200,
+      "hex": 2,
+      "important": 5
     },
     "plantillas": {
       "hojas": 3,
