@@ -18,7 +18,7 @@ export const REJ = {
     ),
   tareas: (dia: boolean) =>
     cn(
-      `grid grid-cols-rejilla border-b border-border/80 bg-primary/4 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.75 [&>div]:border-l [&>div]:border-border/80 [&>div]:px-1 [&>div]:py-1.25`,
+      `grid grid-cols-rejilla border-b border-border/80 bg-muted/50 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.75 [&>div]:border-l [&>div]:border-border/80 [&>div]:px-1 [&>div]:py-1.25`,
       dia &&
         '[&_.ag-tchip]:max-w-80 [&_.ag-tchip]:py-1 [&_.ag-tchip]:pr-2 [&_.ag-tchip]:pl-1.25 [&_.ag-tchip]:text-xs [&>div]:flex-row [&>div]:flex-wrap [&>div]:items-center [&>div]:gap-1.5 [&>div]:px-2.5 [&>div]:py-2',
     ),

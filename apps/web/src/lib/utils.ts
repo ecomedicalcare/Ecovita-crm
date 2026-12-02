@@ -2,12 +2,28 @@ import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
 // Clases propias de estilos/tokens.css que tailwind-merge debe conocer para no borrar la que no corresponde:
-// `bg-degradado` es una imagen de fondo (convive con `bg-primary`, que es el color) y `shadow-boton…` son sombras.
+// `bg-degradado` es una imagen de fondo (convive con `bg-primary`, que es el color), `shadow-…` son sombras y
+// `text-2xs`, `text-dato`… son tamaños de letra.
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       'bg-image': ['bg-degradado'],
-      shadow: ['shadow-boton', 'shadow-boton-hover', 'shadow-peligro', 'shadow-card', 'shadow-card-hover'],
+      shadow: [
+        'shadow-boton',
+        'shadow-boton-hover',
+        'shadow-peligro',
+        'shadow-card',
+        'shadow-card-hover',
+        'shadow-cita',
+        'shadow-cita-alzada',
+        'shadow-hoy',
+        'shadow-mes',
+        'shadow-mes-alzado',
+        'shadow-hondo',
+        'shadow-control',
+      ],
+      // Tamaños de letra propios (tokens.css y tokens-agenda.css): sin esto se toman por colores y `text-foreground` los borra
+      'font-size': [{ text: ['2xs', 'micro', 'dato', 'monto', 'chip', 'anio'] }],
     },
   },
 });
