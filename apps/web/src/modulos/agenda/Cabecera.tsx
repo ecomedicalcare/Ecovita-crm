@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CitaAgenda, KpisAgenda, OpcionesAgenda } from '@ecovita/shared';
-import { Boton, Icono, nf, usePopCentro } from '@/kit';
+import { Boton, Icono, nf, useMedia, usePopCentro } from '@/kit';
 import type { FiltrosAgenda } from './api';
 import { dinero, h12 } from './util';
 import { cn } from '@/lib/utils';
@@ -13,7 +13,7 @@ import '@/kit/estilos/modulos/agenda.css';
  * promedio, estudio más pedido). Sustituye al «Pulso», al popover «Resumen del mes» y al panel lateral «Hoy» del CRM.
  */
 export function Franja({ k, sigue }: { k: KpisAgenda | undefined; sigue: CitaAgenda | null }) {
-  const franja = 'ag-franja mt-2 flex min-h-6 flex-wrap items-center gap-2 text-sm text-muted-foreground print:hidden';
+  const franja = 'ag-franja mt-2 flex min-h-6 flex-wrap items-center gap-2 max-md:items-stretch text-sm text-muted-foreground print:hidden';
   if (!k) return <div className={franja} aria-busy="true" />;
   const retraso = !!sigue && tarde(sigue);
   return (
@@ -56,9 +56,14 @@ export function Filtros({ f, poner, op }: { f: FiltrosAgenda; poner: (c: Partial
     return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', esc); };
   }, [abierto]);
   const n = [f.estado, f.origen, f.medico].filter(Boolean).length;
+  // El texto de ayuda largo se cortaba (revisión impecable, 2-dic): va donde el buscador tiene su propia fila (tablet y
+  // escritorio mediano) o en pantallas muy grandes; en el celular y con la barra en una fila, «Buscar paciente…»
+  const medio = useMedia('(48rem <= width < 88rem)');
+  const grande = useMedia('(width >= 96rem)');
+  const largo = medio || grande;
   return (
-    <div className="ag-busca flex max-w-130 min-w-0 flex-1 basis-80 items-center gap-2 max-lg:max-w-none [&>.ck-search]:min-w-0 [&>.ck-search]:flex-1">
-      <div className="ck-search"><Icono n="search" /><input type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar paciente, teléfono, cédula o estudio…" aria-label="Buscar citas" /></div>
+    <div className="ag-busca flex min-w-0 flex-1 basis-80 items-center gap-2 [&>.ck-search]:min-w-0 [&>.ck-search]:flex-1 @7xl:[&>.ck-search]:min-w-56">
+      <div className="ck-search"><Icono n="search" /><input type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={largo ? 'Buscar paciente, teléfono, cédula o estudio…' : 'Buscar paciente…'} aria-label="Buscar citas por paciente, teléfono, cédula o estudio" /></div>
       <div className="ag-pop relative" ref={caja}>
         <Boton variante={n ? 'soft' : 'ghost'} icono="sliders-horizontal" aria-expanded={abierto} aria-haspopup="dialog" onClick={() => setAbierto(!abierto)}>
           Filtros{n ? <span className="ml-1.5 inline-grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary bg-degradado px-1 text-2xs font-bold text-primary-foreground">{n}</span> : null}

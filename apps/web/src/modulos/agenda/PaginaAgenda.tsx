@@ -164,9 +164,10 @@ export function PaginaAgenda() {
         <AvisoInsumos fecha={vista === 'sala' ? hoy : fe} />
         <AvisoFacturas />
       </header>
-      {/* Dos franjas como el CRM: herramientas y búsqueda arriba; las vistas a todo el ancho debajo */}
-      <div className="ag-herr @container relative z-45 flex flex-wrap items-center justify-end gap-y-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-sm print:hidden" ref={barra}>
-        <nav className={cn(GRUPO, 'flex-initial @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_.ck-btn]:font-semibold max-sm:[&_.ck-btn]:text-xs @max-2xl:[&_.ck-btn]:min-w-0 @max-2xl:[&_.ck-btn]:justify-center @max-2xl:[&_.ck-btn]:truncate')} aria-label="Herramientas de la agenda">
+      {/* Revisión impecable (Carlos, 2-dic): el buscador va primero y ocupa el espacio libre (su fila
+          en pantallas medianas; una sola fila en las grandes); en el celular, herramientas → resumen → buscador. Las vistas van a todo el ancho debajo. */}
+      <div className="ag-herr @container relative z-45 flex flex-wrap items-center justify-between gap-y-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-sm print:hidden" ref={barra}>
+        <nav className={cn(GRUPO, 'flex-initial @2xl:pl-0 @7xl:pl-3 @7xl:before:absolute @7xl:before:inset-y-1.5 @7xl:before:left-0 @7xl:before:w-px @7xl:before:bg-border @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_.ck-btn]:font-semibold max-sm:[&_.ck-btn]:text-xs @max-2xl:[&_.ck-btn]:min-w-0 @max-2xl:[&_.ck-btn]:justify-center @max-2xl:[&_.ck-btn]:truncate')} aria-label="Herramientas de la agenda">
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
           <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(periodoDe(vista), vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
           <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>
@@ -176,7 +177,7 @@ export function PaginaAgenda() {
           <ResumenVista vista={vista} fecha={vista === 'sala' ? hoy : fe} desde={ev.datos?.desde} hasta={ev.datos?.hasta} medico={f.medico} />
           <BotonIcono icono="ellipsis" etiqueta="Más herramientas" onClick={(e) => mas(e.currentTarget)} />
         </div>
-        <div className={cn(GRUPO, SEPARADOR, 'flex-1 basis-88 max-w-136 max-lg:basis-full max-lg:max-w-none @max-2xl:max-w-none')}><Filtros f={f} poner={poner} op={op} /></div>
+        <div className={cn(GRUPO, SEPARADOR, 'flex-1 basis-72 @2xl:order-first @2xl:basis-full @2xl:pl-0 @2xl:before:hidden @7xl:basis-72 @max-2xl:max-w-none')}><Filtros f={f} poner={poner} op={op} /></div>
       </div>
       <PestanasGoo className="relative z-1 print:hidden" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
         activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />

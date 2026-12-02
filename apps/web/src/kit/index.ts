@@ -36,3 +36,4 @@ export { BotonEnviar, GrupoAvatares, TextoEscribe, confeti, useFlip, useMecer, v
 export { BarraViva, BotonAvance, BotonMantener, CampoValidado, FlujoPaciente, FuerzaClave, IndicadorVivo, InsigniaVerificado, SelloValidado, validar, type ResultadoValidacion } from './piezas-accion';
 export { PulsoDinero } from './PulsoDinero';
 export { EstadoCarga, FalloLinea, type EstadoConsulta } from './EstadoCarga';
+export { useAngosto, useMedia } from './useMedia';

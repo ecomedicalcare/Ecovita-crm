@@ -315,3 +315,5 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
   2. Los estudios de médicos distintos van uno detrás del otro, para que cada médico quede ocupado solo en su tramo.
      Toca la disponibilidad y el dibujo de la cita.
 
+## Revisión impecable final (2-dic-2026)
+Aprobada por Carlos (1–6) y aplicada; detalle en `docs/revision-impecable.md` › «Agenda · revisión final de la fase C».

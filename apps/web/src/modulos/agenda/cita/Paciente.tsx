@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { NACIONALIDADES, type LecturaDoc } from '@ecovita/shared';
-import { Autocompletar, Boton, BotonIcono, Icono } from '@/kit';
+import { Autocompletar, Boton, BotonIcono, Icono, useAngosto } from '@/kit';
 import { Lista, Texto } from '@/components/ecognia/Campos';
 import { CampoFecha } from '@/components/ecognia/CamposTiempo';
 import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
@@ -81,6 +81,7 @@ export function Paciente({
 }) {
   const [lector, setLector] = useState(false);
   const [mas, setMas] = useState(false);
+  const angosto = useAngosto();
   const leido = (l: LecturaDoc) => {
     const d = l.datos;
     (['nombre', 'apellido', 'nacionalidad', 'direccion'] as const).forEach((k) => d[k] && poner(k, d[k]!));
@@ -129,8 +130,8 @@ export function Paciente({
           <Icono n="search" />
           <Autocompletar<PacienteCita>
             type="search"
-            placeholder="Buscar paciente por nombre, cédula, código o teléfono…"
-            aria-label="Buscar paciente"
+            placeholder={angosto ? 'Buscar paciente…' : 'Buscar paciente por nombre, cédula, código o teléfono…'}
+            aria-label="Buscar paciente por nombre, cédula, código o teléfono"
             buscar={pacientes}
             pintar={pintarPac}
             elegir={elegir}
@@ -181,7 +182,7 @@ export function Paciente({
         type="button"
         aria-expanded={mas}
         onClick={() => setMas((x) => !x)}
-        className="inline-flex cursor-pointer items-center gap-1 self-start rounded-md text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="inline-flex cursor-pointer items-center gap-1 self-start rounded-md text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-10"
       >
         <Icono n={mas ? 'minus' : 'plus'} className="size-3.5" />
         {mas ? 'Menos datos' : 'Sexo, nacionalidad y dirección'}
