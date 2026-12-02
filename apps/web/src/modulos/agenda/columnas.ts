@@ -1,5 +1,6 @@
 import { COL_TITULO } from './vistas/clases';
 import { createElement } from 'react';
+import { BotonIcono } from '@/kit/Boton';
 import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
 import type { Columna } from './vistas/Rejilla';
 import { NOMBRES_DIA, diaCorto, diaIso, horarioDe, lunes, porDia, sumar } from './util';
@@ -25,10 +26,8 @@ export function columnasDe(vista: string, fe: string, hoy: string, citas: CitaAg
       return {
         clave: String(m.id), fecha: fe, medico: m.id,
         titulo: createElement('span', { className: COL_TITULO.medico }, createElement('span', null, `${m.titulo} ${m.nombre} ${m.apellido}`),
-          imprimir ? createElement('button', { type: 'button', className: COL_TITULO.imprimir, title: `Imprimir el cierre de caja de ${m.titulo} ${m.nombre} ${m.apellido} (este día)`,
-            'aria-label': `Imprimir el cierre de caja de ${m.titulo} ${m.nombre} ${m.apellido}`, onClick: (e: { stopPropagation: () => void }) => { e.stopPropagation(); imprimir(m.id); } },
-            createElement('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, createElement('path', { d: 'M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2' }),
-              createElement('path', { d: 'M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6' }), createElement('rect', { x: 6, y: 14, width: 12, height: 8, rx: 1 }))) : null), sub: m.especialidad ?? undefined, esHoy: fe === hoy, citas: citas.filter((c) => deMed(c, m.id)),
+          imprimir ? createElement(BotonIcono, { className: COL_TITULO.imprimir, icono: 'printer', etiqueta: `Imprimir el cierre de caja de ${m.titulo} ${m.nombre} ${m.apellido} (este día)`,
+            onClick: (e: { stopPropagation: () => void }) => { e.stopPropagation(); imprimir(m.id); } }) : null), sub: m.especialidad ?? undefined, esHoy: fe === hoy, citas: citas.filter((c) => deMed(c, m.id)),
         inactiva: !hm.length, rango: hm.length ? [hm.map((x) => x.inicio).sort()[0]!, hm.map((x) => x.fin).sort().slice(-1)[0]!] : undefined,
       };
     });
