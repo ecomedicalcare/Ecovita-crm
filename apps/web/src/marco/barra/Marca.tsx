@@ -32,12 +32,12 @@ export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | nul
           <img src={logoO(c.logoSidebarBlanco, MARCA.logoBlancoSinPunto)} alt={propio ? c.nombreCom : MARCA.nombre} className={oscuro} />
           {!propio && <PuntoLuz abierto={abierto} />}
         </span>
-        <div className="crm-sidebar-brand group/emp flex w-full cursor-default items-center gap-2.5 rounded-xl border border-barra-vidrio-borde bg-linear-to-br from-barra-campo to-barra-hover px-2.5 py-2 shadow-xs transition duration-300 ease-suave hover:border-barra-activo-borde hover:shadow-md animable:hover:-translate-y-0.5" title={c.nombreCom}>
+        <div className="crm-sidebar-brand flex w-full items-center gap-2.25 border-y border-barra-linea pt-2.5 pb-3" title={c.nombreCom}>
           <span
-            className="crm-brand-avatar relative grid size-7.5 shrink-0 place-items-center rounded-lg bg-primary bg-degradado shadow-boton ring-1 ring-white/30 animable:transition-transform animable:duration-300 animable:ease-rebote animable:group-hover/emp:scale-106"
+            className="crm-brand-avatar group/av relative grid size-7 shrink-0 place-items-center rounded-full border border-white/55 bg-radial-[circle_at_30%_25%] from-ok via-info to-info shadow-md animable:transition-transform animable:duration-300 animable:ease-rebote animable:hover:scale-106"
             aria-hidden="true"
           >
-            <span className="crm-brand-avatar-letter text-xs font-extrabold text-primary-foreground animable:transition-transform animable:active:scale-118">{inicial}</span>
+            <span className="crm-brand-avatar-letter text-xs font-extrabold text-white animable:transition-transform animable:active:scale-118">{inicial}</span>
           </span>
           <div className="crm-sidebar-brand-text min-w-0 flex-1">
             <p className="crm-sidebar-empresa-nombre m-0 truncate text-xs leading-tight font-bold tracking-tight text-barra">{c.nombreCom}</p>
