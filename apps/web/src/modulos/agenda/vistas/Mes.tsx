@@ -35,7 +35,7 @@ export function Mes({ fecha, hoy, citas, festivos, horarios, marcas, abrir, irDi
         return (
           <div key={d} role="gridcell" data-dia={d} style={{ ['--i' as string]: i }}
             className={cn(MES.dia({ fuera, domingo: diaIso(d) === 7, festivo: !!fest, nolab }), fest && 'is-festivo', nolab && 'is-nolab')} title={nolab ? 'Día no laborable' : undefined}>
-            <button type="button" className={MES.numero(d === hoy, fuera)} onClick={() => irDia(d)} aria-label={`Ver el día ${d}`}>
+            <button type="button" className={MES.numero(d === hoy, fuera)} onClick={() => irDia(d)} aria-label={`Ver las citas del ${d}`}>
               <b>{Number(d.slice(8))}</b>{ls.length > 0 && <span className={MES.cuantas}>{ls.length}</span>}
             </button>
             {fest && <span className={MES.festivo} title={fest}><Icono n="party-popper" /> {fest}</span>}

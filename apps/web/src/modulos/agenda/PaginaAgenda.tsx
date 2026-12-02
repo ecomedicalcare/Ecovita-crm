@@ -20,6 +20,7 @@ import { PanelCierre } from './cierre/PanelCierre';
 import { imprimirCierreDirecto, useCierreAuto } from './cierre/auto';
 import { ResumenVista } from './ResumenVista';
 import { TotalesDia } from './TotalesDia';
+import { DiaCitas } from './DiaCitas';
 import { exportarAnual } from './reporte/exportar';
 import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
@@ -107,6 +108,7 @@ export function PaginaAgenda() {
   }), [navegar]);
   const cambiarVista = useCallback((v: string) => { setVista(v); setFoco(null); setFijo(null); }, [setVista]);
   const irDia = (d: string) => { setFecha(d); cambiarVista('day'); };
+  const [diaVer, setDiaVer] = useState<string | null>(null); // ventana con las citas del día (Semana, Mes, Año)
   /** Arrastrar una cita en la rejilla: nueva hora (y médico en «Médicos»); si choca, pregunta. */
   const arrastrar = useCallback((c: CitaAgenda, d: string, h: string, m: number | null, dur?: number) => moverCita(c, d, h, m, { duracion: dur, sobrecupo: !!op?.perm.sobrecupo }), [op]);
 
@@ -136,20 +138,20 @@ export function PaginaAgenda() {
 
   const cuerpo = () => {
     if (!op) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
-    if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} horarios={op.horarios} marcas={marcas} abrir={verRapida} irDia={irDia}
+    if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} horarios={op.horarios} marcas={marcas} abrir={verRapida} irDia={setDiaVer}
       mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} tareas={ta ? (d, n) => <TareasDia ta={ta} fecha={d} max={n} /> : undefined} />;
-    if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} r={resAnio.datos} horarios={op.horarios} irDia={irDia} irMes={(m) => { setFecha(m); cambiarVista('month'); }} cambiarAnio={(dir) => setFecha(mover('year', fe, dir))} />;
+    if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} r={resAnio.datos} horarios={op.horarios} irDia={setDiaVer} irMes={(m) => { setFecha(m); cambiarVista('month'); }} cambiarAnio={(dir) => setFecha(mover('year', fe, dir))} />;
     if (vista === 'list') return <>{ta && <TareasPeriodo ta={ta} />}<Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} alFiltrar={setFiltradas} centro="Agenda" /></>;
     if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} imprimir={imprimirVista} />;
     const h = horarioDe(fe, op.horarios);
-    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, irDia, imprimirMedico)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`}
+    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, setDiaVer, imprimirMedico)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`} verDia={setDiaVer}
       crear={op.perm.crear ? (d, h, m, dur) => setNueva({ fecha: d, hora: h, medico: m, prefill: dur ? { duracion_manual: String(dur) } : undefined }) : undefined}
       mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} marcas={marcas} detalle={vista === 'day' || vista === 'medicos'}
       tareas={ta && (vista === 'day' || vista === 'week') ? { hay: ta.todas.length > 0, dia: (d) => <TareasDia ta={ta} fecha={d} max={vista === 'week' ? 3 : undefined} /> } : undefined} />;
   };
 
   return (
-    <div className="ck-page ag-page" style={{ padding: 0, minHeight: 0 }}>
+    <div className="ck-page ag-page min-h-0 p-0">
       {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea (como agenda.php); los KPIs debajo */}
       <header className="ck-header ag-cabeza flex-col flex-nowrap items-stretch gap-1">
         <div className="flex min-w-0 flex-nowrap items-center gap-x-3.5 gap-y-1.5 [&>.ck-title]:m-0 [&>.ck-title]:flex-none">
@@ -190,14 +192,15 @@ export function PaginaAgenda() {
           {vista === 'list' && filtradas && <TotalesDia citas={filtradas} desde="0000-00-00" hasta="9999-12-31" etiqueta="de la lista" general />}
           {(vista === 'day' || vista === 'week' || vista === 'month') && (() => {
             const [d, h] = vista === 'day' ? [fe, fe] : vista === 'month' ? [`${fe.slice(0, 7)}-01`, `${fe.slice(0, 7)}-31`] : [ev.datos?.desde ?? fe, ev.datos?.hasta ?? fe];
-            return <TotalesDia citas={ev.datos?.citas ?? []} desde={d} hasta={h} etiqueta={vista === 'day' ? 'del día' : vista === 'week' ? 'de la semana' : 'del mes'} />;
+            const impr = <BotonIcono className="print:hidden" icono="printer" etiqueta={`Imprimir el cierre de caja de ${vista === 'day' ? 'este día' : vista === 'week' ? 'esta semana' : 'este mes'}`} onClick={imprimirVista} />;
+            return <TotalesDia citas={ev.datos?.citas ?? []} desde={d} hasta={h} etiqueta={vista === 'day' ? 'del día' : vista === 'week' ? 'de la semana' : 'del mes'} accion={impr} />;
           })()}
-          {['day', 'week', 'month'].includes(vista) && <BotonIcono className="ml-1 print:hidden" icono="printer" etiqueta={`Imprimir el cierre de caja de ${vista === 'day' ? 'este día' : vista === 'week' ? 'esta semana' : 'este mes'}`} onClick={imprimirVista} />}
         </div>
         {ev.error && !ev.datos ? <p className="hc-err" role="alert">{ev.error}</p> : cuerpo()}
         {vista !== 'year' && <Pie citas={citas} festivos={Object.keys(fest).length} foco={foco} fijo={fijo} setFoco={setFoco} setFijo={setFijo} cargando={ev.actualizando} />}
       </section>
       {op && <Tarjeta r={rapida && { ...rapida, c: ev.datos?.citas.find((x) => x.id === rapida.c.id) ?? rapida.c }} op={op} hoy={hoy} onCerrar={cerrarRapida} accion={accion} detalle={setSel} />}
+      {op && <DiaCitas fecha={diaVer} filtros={f} marcas={marcas} onCerrar={() => setDiaVer(null)} abrirCita={setSel} irDia={irDia} />}
       {op && <Detalle base={sel} op={op} hoy={hoy} onCerrar={() => setSel(null)} accion={accion} />}
       {op && <ListaEspera abierto={espera} op={op} onCerrar={() => setEspera(false)} agendar={(e) => {
         const [n, a] = separar(e.nombre);

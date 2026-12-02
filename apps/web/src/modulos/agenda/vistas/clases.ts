@@ -41,6 +41,8 @@ export const REJ = {
       o.creable && 'cursor-copy',
     ),
   linea: `absolute inset-x-0 h-px bg-border/80`,
+  /* «+N»: las citas que no caben en los carriles de la columna; abre la ventana del día */
+  mas: 'ag-bloque absolute z-2 flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-primary/50 bg-card/90 px-1 text-2xs font-bold text-foreground tabular-nums shadow-xs transition hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
   fuera: 'pointer-events-none absolute inset-x-0 bg-fuera',
   pausa: 'pointer-events-none absolute inset-x-0 bg-rayado-pausa',
   ahora:

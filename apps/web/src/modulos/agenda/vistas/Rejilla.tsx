@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import { REJ } from './clases';
-import { useEffect, useRef, useState } from 'react';
+import { anchoColumna, apilar, carrilesQueCaben } from './pila';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useArrastre } from './arrastre';
 import type { CitaAgenda } from '@ecovita/shared';
 import { Icono } from '@/kit';
@@ -24,6 +25,8 @@ interface Props {
   marcas?: Map<number, MarcaMedico>;
   /** Día: filas más altas y el bloque con costo, método de pago, médico y origen (como el CRM). */
   detalle?: boolean;
+  /** Abre la ventana con todas las citas del día (pastilla «+N» cuando no caben). */
+  verDia?: (fecha: string) => void;
   /** Fila «Tareas» bajo la cabecera (Día y Semana, como agenda-tareas.js): los chips de cada día; null si no hay. */
   tareas?: { hay: boolean; dia: (fecha: string) => React.ReactNode };
 }
@@ -41,7 +44,7 @@ const carril = (top: number, alto: number, l: { col: number; cols: number }): Re
   return { top, height: alto, left: `calc(${ancho} * ${l.col} + 2px)`, width: `calc(${ancho} - 4px)` };
 };
 
-export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear, mover, papelera, marcas, detalle, tareas }: Props) {
+export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear, mover, papelera, marcas, detalle, tareas, verDia }: Props) {
   const PX = detalle ? 96 : 64; // alto de una hora
   // Rango visible: el horario, ampliado si hay citas antes o después
   const todas = columnas.flatMap((c) => c.citas).filter((c) => c.hora);
@@ -53,6 +56,14 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
   const [ahora, setAhora] = useState(() => minutosRd());
   useEffect(() => { const t = window.setInterval(() => setAhora(minutosRd()), 60_000); return () => window.clearInterval(t); }, []);
   const caja = useRef<HTMLDivElement>(null);
+  const [ancho, setAncho] = useState(0); // ancho del cuerpo: cuántos carriles caben (pila.ts)
+  useLayoutEffect(() => {
+    const el = caja.current; if (!el) return;
+    setAncho(el.clientWidth);
+    const ro = new ResizeObserver(() => setAncho(el.clientWidth)); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const maxL = carrilesQueCaben(ancho, columnas.length, detalle);
   // Al abrir, se desplaza a la hora actual (o al inicio del horario)
   useEffect(() => {
     const el = caja.current;
@@ -104,6 +115,7 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
         </div>
         {columnas.map((col) => {
           const lay = solapes(col.citas, detalle ? 45 : 15);
+          const pila = apilar(col.citas, lay, maxL, slot);
           const r: [number, number] | null = col.rango ? [minutos(col.rango[0]), minutos(col.rango[1])] : null;
           return (
             <div key={col.clave} data-col={col.clave} className={cn(REJ.col({ off: col.inactiva, festivo: col.marca === 'festivo', hoy: col.esHoy, creable: !!crear }), col.marca && `is-${col.marca}`)} style={{ height: horas.length * PX }}
@@ -119,11 +131,14 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
               {r && r[1] < finM && <i className={REJ.fuera} style={{ top: y(r[1]), height: y(finM) - y(r[1]) }} />}
               {col.pausa && <i className={REJ.pausa} style={{ top: y(minutos(col.pausa[0])), height: y(minutos(col.pausa[1])) - y(minutos(col.pausa[0])) }} title="Pausa" />}
               {col.esHoy && ahora >= ini && ahora <= finM && <i className={REJ.ahora} style={{ top: y(ahora) }} />}
-              {col.citas.filter((c) => c.hora).map((c) => {
-                const l = lay.get(c.id) ?? { col: 0, cols: 1 };
+              {pila.mas.map((m) => (
+                <button key={`mas${m.min}`} type="button" className={REJ.mas} style={{ top: y(m.min), height: Math.max(14, (slot / 60) * PX - 2), right: 2, width: `calc(${LIBRE} - 4px)` }} title={`${m.n} cita${m.n === 1 ? '' : 's'} más a esta hora: ver todas las del día`}
+                  onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); verDia?.(col.fecha); }}>+{m.n}</button>
+              ))}
+              {pila.visibles.map(({ c, l }) => {
                 const top = y(minutos(c.hora!));
                 const alto = Math.max(detalle ? 70 : 22, (Math.max(15, c.duracion) / 60) * PX - 2);
-                return <Bloque key={c.id} c={c} abrir={(x, el) => { if (!arr.recienArrastro()) abrir(x, el); }} corto={alto < 46} detalle={detalle && l.cols < 4} marcas={marcas} arrastrable={editable(c)}
+                return <Bloque key={c.id} c={c} abrir={(x, el) => { if (!arr.recienArrastro()) abrir(x, el); }} corto={alto < 46} detalle={detalle && anchoColumna(ancho, columnas.length) / l.cols >= 220} marcas={marcas} arrastrable={editable(c)}
                   estado={arr.hueco === c.id ? 'hueco' : arr.provisional === c.id ? 'provisional' : undefined}
                   agarrar={(e, modo) => arr.empezar(e, modo, c, col, minutos(c.hora!))} estilo={carril(top, alto, l)} />;
               })}

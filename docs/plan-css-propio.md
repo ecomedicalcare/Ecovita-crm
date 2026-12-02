@@ -604,3 +604,6 @@ En C-ag2a:
   resumen dejan el color de la paleta; el mes en curso se marca con un subrayado de la paleta, y «Este mes» con su punto.
   En el Mes, «+N más» pasa al color tenue.
 - Siguen las reglas de la leyenda (`ag-cal`) y de los chips de tareas en el Mes (`ag-tchip`, ronda C-ag4).
+- Pedidos de Carlos en la misma ronda: ventana con las citas del día (Semana, Mes, Año), pastilla «+N» cuando no caben
+  las citas en los carriles (prueba con 60 citas ficticias en un día) e impresora junto a «Facturado» en el celular. Ver
+  `docs/modulos/agenda.md`.

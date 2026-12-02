@@ -283,3 +283,12 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - **Cabecera:** KPIs en blanco sutil con degradado atenuado; la fecha junto al título sin contenedor; se quitó «Promedio por cita».
 - **Reporte anual offline:** reparado (la pestaña quedaba «cargando» por la CSP; ver `apps/api/next.config.ts`). Corregido
   también el nombre del paciente, que salía con el del médico (no se replica: era un choque de columnas en la consulta).
+- **Citas del día en ventana (Carlos, 2-dic-2026):** en Semana (encabezado del día), Mes (número del día y «+N más») y Año
+  (cada día) se abre una ventana con todas las citas del día en tarjetas: hora, estado, paciente, estudios, médico, monto y
+  si se cobró; arriba el total general, lo facturado y el conteo por estado. Tocar una tarjeta abre su detalle; «Abrir el
+  día» lleva a la vista Día (lo que antes hacía el clic). Respeta los filtros de la Agenda (`DiaCitas.tsx`).
+- **Muchas citas a la vez (prueba con 60 en un día):** los carriles de Día, Semana y Médicos se calculan con el ancho real
+  de la columna (unos 72 px por cita; 220 px para el modo con detalle). Las que no caben se juntan por franja en una
+  pastilla «+N» en la franja libre de la derecha, que abre la ventana del día (`vistas/pila.ts`). El Mes ya mostraba 3 y
+  «+N más». Antes, con 60 citas, la columna de la Semana quedaba en tiras ilegibles de una letra.
+- **Impresora del cierre:** en el celular va en la misma línea que «Facturado», a la derecha (Día, Semana y Mes).
