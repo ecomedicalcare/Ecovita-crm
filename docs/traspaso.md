@@ -296,7 +296,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >
 > Detalle y decisiones en `docs/auditoria/flujo-4-sin-cita.md` y `docs/auditoria/agenda-2-cierre.md`.
 > **Sigue ag-1** (ver «En curso»).
-> **CSS fase C (2-dic):** C-ag1 a C-ag4b fusionados; C-ag4c (arrastre, zafacón y paneles) en PR esperando a Carlos; sigue C-ag4d (tareas y pantalla TV), la última de la Agenda.
+> **CSS fase C (2-dic):** C-ag1 a C-ag4c fusionados; C-ag4d (tareas) en PR esperando a Carlos. Falta la pantalla TV: antes, decidir con Carlos cómo separar el CSS por módulo (CSS inicial 87 de 90 KB).
 
 > **27-nov (4):** hechas las 3 propuestas de la DGII para la nota de crédito (migración **062**):
 > - el ITBIS a más de 30 días va a una cuenta de gasto;

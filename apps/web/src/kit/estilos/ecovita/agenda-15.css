@@ -1,51 +1,9 @@
 /* Tareas en la Agenda (agenda-tareas.js del CRM, 22-nov-2026): chips con círculo para completar, en Día, Semana, Mes y Lista */
-.ag-tchip {
-  --_tc: var(--ck-acc);
-  display: flex; align-items: center; gap: .3rem; min-width: 0; padding: .16rem .38rem .16rem .22rem;
-  border: 1px dashed color-mix(in srgb, var(--_tc) 45%, transparent); border-radius: 8px;
-  background: color-mix(in srgb, var(--ck-card) 88%, var(--_tc) 12%);
-  font-size: .68rem; line-height: 1.25; color: var(--ck-text); cursor: pointer;
-  transition: background .18s var(--ck-ease), opacity .25s var(--ck-ease), transform .18s var(--ck-ease);
-}
-.ag-tchip.p-alta { --_tc: #dc2626; } .ag-tchip.p-baja { --_tc: var(--ck-muted); }
-@media (hover: hover) { .ag-tchip:hover { background: color-mix(in srgb, var(--ck-card) 78%, var(--_tc) 22%); } }
-.ag-tchip:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 1px; }
-.ag-tchip__t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-tchip__t b { font-weight: 800; color: var(--_tc); }
-.ag-tchip__cat { display: inline-flex; color: var(--ck-muted); } .ag-tchip__cat .crm-ico { width: .8rem; height: .8rem; }
-.ag-tchip.is-hecha { opacity: .62; border-style: solid; }
-.ag-tchip.is-hecha .ag-tchip__t { text-decoration: line-through; color: var(--ck-muted); }
-.ag-tchip__chk {
-  flex: 0 0 auto; display: inline-grid; place-items: center; width: 1rem; height: 1rem; padding: 0;
-  border: 1.6px solid var(--_tc); border-radius: 50%; background: var(--ck-card); color: #fff; cursor: pointer;
-  transition: background .18s var(--ck-ease), border-color .18s, transform .2s cubic-bezier(.34, 1.56, .64, 1);
-}
-.ag-tchip__chk svg { width: .66rem; height: .66rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.4); transition: opacity .15s, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
-@media (hover: hover) { .ag-tchip__chk:hover { background: color-mix(in srgb, var(--_tc) 18%, var(--ck-card)); } }
-.ag-tchip__chk:active { transform: scale(.82); }
-.ag-tchip__chk:disabled { opacity: .5; cursor: not-allowed; }
-.ag-tchip.is-hecha .ag-tchip__chk { background: #059669; border-color: #059669; }
-.ag-tchip.is-hecha .ag-tchip__chk svg { opacity: 1; transform: none; }
-.ag-tmas { align-self: flex-start; border: 0; background: none; padding: 0 .3rem; font: inherit; font-size: .66rem; font-weight: 700; color: var(--ck-acc); cursor: pointer; border-radius: 6px; }
-@media (hover: hover) { .ag-tmas:hover { background: color-mix(in srgb, var(--ck-acc) 12%, transparent); } }
 
 /* Día y Semana: fila «Tareas» bajo la cabecera, con la misma rejilla que los días */
 
 /* Mes: 1 o 2 tareas sobre las citas del día */
 
 /* Lista: bloque plegable «Tareas del período» */
-.ag-tper { margin: 0 0 .75rem; padding: .55rem .75rem; border: 1px solid var(--ck-line); border-radius: 16px; background: var(--ck-card); }
-.ag-tper summary { display: flex; align-items: center; gap: .45rem; cursor: pointer; font-size: .85rem; font-weight: 800; color: var(--ck-text); list-style: none; }
-.ag-tper summary::-webkit-details-marker { display: none; }
-.ag-tper summary .crm-ico { color: var(--ck-acc); }
-.ag-tper__cuerpo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .35rem; margin-top: .55rem; }
-.ag-tper .ag-tchip { font-size: .74rem; padding: .3rem .5rem .3rem .3rem; }
-
-@media (max-width: 700px) {
-  .ag-mes__tareas .ag-tchip { padding: 0; border: 0; background: none; }
-  .ag-mes__tareas .ag-tchip__t, .ag-mes__tareas .ag-tchip__cat { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { .ag-tchip, .ag-tchip__chk, .ag-tchip__chk svg { transition: none; } }
-@media print { .ag-tper { display: none !important; } }
 
 /* Cabecera (Carlos, 22-nov-2026): KPIs en contenedor blanco sutil con degradado atenuado; la fecha junto al título, limpia */
