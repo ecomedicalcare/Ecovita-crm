@@ -51,7 +51,7 @@
   --color-primary-claro: oklch(from var(--ck-acc) max(l, 0.8) min(c, 0.14) h);
   --color-ring: var(--ck-acc);
   /* «accent» de shadcn = fondo de hover/selección suave, no el acento de marca */
-  --color-accent: color-mix(in oklab, var(--ck-acc) 10%, var(--ck-card));
+  --color-accent: var(--ck-soft);
   --color-accent-foreground: var(--ck-text);
 
   /* Escala del acento derivada de uno solo (como el componente de 21st). Las claras se mezclan con la tarjeta:

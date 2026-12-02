@@ -31,8 +31,8 @@ export const FILTROS = {
   rapidos: 'inline-flex flex-wrap gap-1',
   chip: (on: boolean) =>
     cn(
-      `inline-flex min-h-8.5 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-bold text-muted-foreground transition hover:border-primary/30 hover:text-foreground [&_b]:text-foreground [&_b]:tabular-nums ${ENFOQUE}`,
-      on && 'border-primary/45 bg-primary/10 text-foreground hover:border-primary/45',
+      `inline-flex min-h-8.5 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-bold text-muted-foreground transition hover:border-border hover:bg-muted hover:text-foreground [&_b]:text-foreground [&_b]:tabular-nums ${ENFOQUE}`,
+      on && 'border-primary bg-muted text-foreground hover:border-primary',
     ),
   rango:
     'inline-flex min-w-0 items-center gap-1 rounded-xl border border-border bg-muted p-0.5 focus-within:border-primary max-xs:flex-1 max-xs:basis-full [&_.ck-input]:w-auto [&_.ck-input]:min-w-0 [&_.ck-input]:border-0 [&_.ck-input]:bg-transparent [&_.ck-input]:px-2 [&_.ck-input]:py-1.5 [&_.ck-input]:shadow-none max-xs:[&_.ck-input]:flex-1 [&>span]:font-bold [&>span]:text-muted-foreground',
@@ -41,7 +41,7 @@ export const FILTROS = {
   estados: 'flex min-w-0 flex-nowrap items-center gap-x-2.5 gap-y-2 overflow-x-auto pb-0.5 scroll-oculto',
   mas: 'grid grid-cols-filtros gap-x-3 gap-y-2.5 border-t border-dashed border-border pt-3 animate-in fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none [&_.ck-field]:m-0 [&_.ck-field]:min-w-0 [&_.ck-select]:w-full',
   fichas: 'flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2',
-  ficha: `inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-primary/12 px-2.5 py-1 text-xs font-bold text-foreground [&_svg]:size-3.5 ${ENFOQUE}`,
+  ficha: `inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-muted px-2.5 py-1 text-xs font-bold text-foreground [&_svg]:size-3.5 ${ENFOQUE}`,
   limpiar: `inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent px-1 py-1 text-xs font-extrabold text-destructive-texto ${ENFOQUE}`,
 };
 
@@ -54,6 +54,6 @@ export const SALA = {
   vacio: 'm-0 text-xs text-muted-foreground',
   tarjeta: 'flex flex-col gap-2 rounded-xl border border-l-3 border-border/80 border-l-k bg-card p-2.5 animate-entra-lenta motion-reduce:animate-none [&_.ck-btn]:self-start',
   boton: `flex cursor-pointer flex-col gap-0.5 border-0 bg-transparent p-0 text-left text-foreground [&_small]:text-xs [&_small]:text-muted-foreground ${ENFOQUE}`,
-  turno: 'self-start rounded-md bg-k px-1.5 py-px text-xs font-extrabold text-white tabular-nums',
+  turno: 'self-start rounded-md bg-k-relleno px-1.5 py-px text-xs font-extrabold text-primary-foreground tabular-nums',
   espera: 'inline-flex items-center gap-1',
 };

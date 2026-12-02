@@ -16,17 +16,17 @@ export const ANIO = {
   meses: 'grid grid-cols-meses gap-4 perspective-distant',
   mes: (actual: boolean) =>
     cn(
-      'relative flex min-w-0 flex-col rounded-2xl border border-border bg-card p-3 shadow-mes transform-3d inclinable hover:border-primary/35 hover:shadow-mes-alzado animable:animate-mes',
-      actual && 'mes-actual border-primary/55 hover:shadow-none',
+      'relative flex min-w-0 flex-col rounded-2xl border border-border bg-card p-3 shadow-mes transform-3d inclinable hover:border-border hover:shadow-mes-alzado animable:animate-mes',
+      actual && 'mes-actual',
     ),
   mesTitulo: (actual: boolean) =>
     cn(
-      'mb-2 flex translate-z-4.5 cursor-pointer flex-wrap items-center justify-center gap-1.5 rounded-lg border-0 bg-transparent px-1 py-0.5 font-extrabold text-foreground capitalize transition-colors hover:bg-primary/12',
+      'mb-2 flex translate-z-4.5 cursor-pointer flex-wrap items-center justify-center gap-1.5 rounded-lg border-0 bg-transparent px-1 py-0.5 font-extrabold text-foreground capitalize transition-colors hover:bg-muted',
       actual && 'underline decoration-primary decoration-2 underline-offset-4',
     ),
   cuenta: 'rounded-full bg-foreground/7 px-2 py-px text-2xs text-muted-foreground',
   esteMes:
-    'inline-flex items-center gap-1 rounded-full border border-primary/38 bg-primary/12 px-2 py-px text-2xs font-bold text-foreground normal-case before:size-1.5 before:rounded-full before:bg-primary animable:before:animate-late',
+    'inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-px text-2xs font-bold text-foreground normal-case before:size-1.5 before:rounded-full before:bg-primary animable:before:animate-late',
   dias: 'grid flex-1 translate-z-2.5 auto-rows-dia grid-cols-7 gap-0.5 [&>i]:self-end [&>i]:text-center [&>i]:text-2xs [&>i]:font-bold [&>i]:text-muted-foreground [&>i]:not-italic',
   dia: (o: { hoy: boolean; citas: boolean; festivo: boolean; nolab: boolean }) =>
     cn(
@@ -54,7 +54,7 @@ export const RES = {
     'm-0 grid list-none gap-1 border-t border-border p-0 pt-2 [&_li]:flex [&_li]:justify-between [&_li]:gap-2 [&_li]:text-xs [&_li]:text-muted-foreground [&_li>span]:inline-flex [&_li>span]:items-center [&_li>span]:gap-1 [&_b]:text-foreground [&_b]:tabular-nums',
   pendiente: 'text-aviso! [&_b]:text-aviso!',
   top: 'grid gap-2 [&>div]:flex [&>div]:items-center [&>div]:gap-2.5 [&_p]:m-0 [&_p]:flex [&_p]:min-w-0 [&_p]:flex-1 [&_p]:flex-col [&_p_b]:truncate [&_p_b]:text-sm [&_p_small]:text-xs [&_p_small]:text-muted-foreground [&_em]:text-sm [&_em]:font-extrabold [&_em]:not-italic [&_em]:tabular-nums',
-  icono: 'grid size-8 flex-none place-items-center rounded-xl bg-primary/12 text-foreground',
+  icono: 'grid size-8 flex-none place-items-center rounded-xl bg-muted text-foreground',
 };
 
 export const DONA = {

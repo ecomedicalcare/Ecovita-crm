@@ -17,13 +17,13 @@ export const CZ = {
   rango: 'grid grid-cols-2 gap-2.5',
   nav: 'flex items-center gap-2',
   etiqueta: 'flex min-w-0 flex-1 items-center justify-center gap-2.5 [&_b]:text-center [&_b]:text-base [&_b]:font-extrabold animable:[&_b]:animate-etiqueta',
-  hoy: 'cursor-pointer rounded-full border-0 bg-primary/12 px-2.5 py-0.75 text-xs font-bold text-foreground disabled:cursor-default disabled:opacity-45',
+  hoy: 'cursor-pointer rounded-full border-0 bg-muted px-2.5 py-0.75 text-xs font-bold text-foreground disabled:cursor-default disabled:opacity-45',
   imprimir: (cargando: boolean) => cn('relative isolate overflow-hidden', cargando && 'cargando-franja motion-reduce:before:animate-none'),
 };
 
 export const KPIS = {
   raiz: 'cz-dato grid grid-cols-kpis gap-2.5 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.5 [&>div]:rounded-xl [&>div]:bg-foreground/4 [&>div]:px-3 [&>div]:py-2.75 [&_span]:text-xs [&_span]:font-bold [&_span]:tracking-wide [&_span]:text-muted-foreground [&_span]:uppercase [&>div>b]:overflow-hidden [&>div>b]:text-lg [&>div>b]:font-extrabold [&>div>b]:wrap-anywhere [&>div>b]:tabular-nums',
-  total: 'col-span-full bg-transparent! bg-linear-150 from-primary/16 to-primary/4 [&>b]:text-2xl! [&>b]:text-foreground [&_em]:text-xs [&_em]:text-muted-foreground [&_em]:not-italic [&_small]:inline-flex [&_small]:items-center [&_small]:gap-1 [&_small]:text-xs [&_small]:font-bold',
+  total: 'col-span-full bg-muted! [&>b]:text-2xl! [&>b]:text-foreground [&_em]:text-xs [&_em]:text-muted-foreground [&_em]:not-italic [&_small]:inline-flex [&_small]:items-center [&_small]:gap-1 [&_small]:text-xs [&_small]:font-bold',
   sube: 'text-ok',
   baja: 'text-destructive-texto',
   porCobrar: 'block! text-aviso [&_.crm-ico]:mr-1 [&_.crm-ico]:align-text-bottom',
@@ -36,7 +36,7 @@ export const MET = {
   produccionTitulo: 'm-0 mb-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5 text-sm font-bold [&_small]:text-xs [&_small]:font-medium [&_small]:text-muted-foreground',
   barra: 'flex h-2.75 gap-0.5 overflow-hidden rounded-full bg-foreground/7 [&>i]:flex-1 [&>i]:basis-0 [&>i]:bg-c animable:[&>i]:animate-crece [&>i.is-vacio]:bg-transparent',
   leyenda: `m-0 grid min-w-0 max-w-full list-none gap-1 p-0 [&>li>button]:grid [&>li>button]:w-full [&>li>button]:grid-cols-metodo [&>li>button]:cursor-pointer [&>li>button]:items-center [&>li>button]:gap-2.25 [&>li>button]:rounded-md [&>li>button]:border [&>li>button]:border-transparent [&>li>button]:bg-transparent [&>li>button]:px-2.25 [&>li>button]:py-1.75 [&>li>button]:text-left [&>li>button]:text-sm [&>li>button]:text-foreground [&>li>button]:transition [&>li>button]:duration-200 [&>li>button]:ease-rebote [&>li>button:hover]:bg-c/10 [&>li>button:active]:scale-98 [&>li>button[aria-pressed=true]]:border-c/50 [&>li>button[aria-pressed=true]]:bg-c/14 [&>li>button>i]:size-2.5 [&>li>button>i]:rounded-xs [&>li>button>i]:bg-c [&>li>button_em]:text-right [&>li>button_em]:text-xs [&>li>button_em]:text-muted-foreground [&>li>button_em]:not-italic max-sm:[&>li>button_em]:hidden`,
-  partes: 'm-0 mb-1 ml-7 grid list-none gap-1 p-0 [&_li]:relative [&_li]:isolate [&_li]:flex [&_li]:justify-between [&_li]:gap-2 [&_li]:overflow-hidden [&_li]:rounded-md [&_li]:px-1.5 [&_li]:py-0.5 [&_li]:text-xs [&_li]:text-muted-foreground [&_li>span]:inline-flex [&_li>span]:items-center [&_li>span]:gap-1 [&_li>i]:absolute [&_li>i]:inset-y-0 [&_li>i]:left-0 [&_li>i]:-z-1 [&_li>i]:w-parte [&_li>i]:bg-primary/8',
+  partes: 'm-0 mb-1 ml-7 grid list-none gap-1 p-0 [&_li]:relative [&_li]:isolate [&_li]:flex [&_li]:justify-between [&_li]:gap-2 [&_li]:overflow-hidden [&_li]:rounded-md [&_li]:px-1.5 [&_li]:py-0.5 [&_li]:text-xs [&_li]:text-muted-foreground [&_li>span]:inline-flex [&_li>span]:items-center [&_li>span]:gap-1 [&_li>i]:absolute [&_li>i]:inset-y-0 [&_li>i]:left-0 [&_li>i]:-z-1 [&_li>i]:w-parte [&_li>i]:bg-muted',
   vacio: 'flex items-center gap-1.5 p-2.5 text-sm text-muted-foreground',
 };
 
@@ -65,7 +65,7 @@ export const SEL = {
   raiz: 'flex min-w-0 flex-col gap-1.5 rounded-xl border border-border bg-muted p-2.25',
   cabeza: 'flex flex-wrap items-center justify-between gap-2 px-0.5 text-sm',
   cuenta: 'inline-flex items-center gap-1.5 text-xs text-muted-foreground [&_b]:text-foreground [&_b]:tabular-nums',
-  acciones: 'inline-flex gap-0.75 rounded-md border border-border bg-card p-0.75 [&_button]:cursor-pointer [&_button]:rounded-sm [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-2.5 [&_button]:py-1 [&_button]:text-xs [&_button]:font-bold [&_button]:text-foreground [&_button:hover]:bg-primary/12',
+  acciones: 'inline-flex gap-0.75 rounded-md border border-border bg-card p-0.75 [&_button]:cursor-pointer [&_button]:rounded-sm [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-2.5 [&_button]:py-1 [&_button]:text-xs [&_button]:font-bold [&_button]:text-foreground [&_button:hover]:bg-muted',
   lista: 'm-0 grid max-h-66 list-none gap-1 overflow-auto overscroll-contain p-0 pr-0.5 scroll-oculto mascara-bordes [&>li]:animate-fila motion-reduce:[&>li]:animate-none',
   item: (dentro: boolean) =>
     cn(

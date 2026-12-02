@@ -108,15 +108,14 @@ seleccionado · deshabilitado · cargando · error**. Reglas comunes:
 
 ## 8. Pendientes de la Agenda (de la auditoría)
 
-**Críticos (contraste)**
-- **TOK-01:** letra blanca sobre el color del estado (turno, cabecera de la tarjeta): 2.1 a 2.6:1.
-- **TOK-02:** inicial blanca sobre el color de algunos médicos: hasta 1.9:1.
-
-**Neutros con tinte de paleta** (contra el pedido de Carlos)
-- Cajas de ícono de los indicadores, «Promedio por cita», caras del Resumen, caja de descuento.
-- Total cobrado, documentos del detalle, resumen diario de avisos.
-- «Hoy» del cierre, fichas y chips de filtro, columnas de Exportar, fondos al pasar.
-- Columna de hoy y mes en curso (estos dos, a decidir).
+**Hecho (paso 1, 2-dic, aprobado por Carlos)**
+- TOK-01 y TOK-02: el turno, la cabecera de la tarjeta y la burbuja del médico usan `bg-k-relleno` y `bg-m-relleno`
+  (luminosidad limitada a 0.48) con `text-primary-foreground`.
+- Los neutros con tinte de paleta pasan a `bg-muted`: cajas de ícono, «Promedio por cita», caras del Resumen, descuento,
+  total cobrado, documentos, resumen de avisos, «Hoy» del cierre, fichas y chips de filtro, columnas de Exportar y fondos
+  al pasar.
+- La columna de hoy queda neutra (solo su raya) y el mes en curso también, con solo la raya de la paleta arriba.
+- `--color-accent` (el hover de shadcn) es `var(--ck-soft)` en todo el CRM: gris, sin tinte.
 
 **Importantes**
 - `text-k-tinta` a 3.5–3.9:1.
