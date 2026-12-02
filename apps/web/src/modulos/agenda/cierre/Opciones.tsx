@@ -1,3 +1,4 @@
+import { MAS } from './clases';
 import { METODOS_COBRO } from '@ecovita/shared';
 import { useEffect, useState } from 'react';
 import type { FormatoCierre } from './recibo';
@@ -13,9 +14,9 @@ interface Props { f: FiltroCierre; poner: (c: Partial<FiltroCierre>) => void; fm
 
 export function Filtros({ f, poner, fmt, setFmt, op }: Props) {
   return (
-    <details className="ag-cz__mas" open>
-      <summary><Icono n="filter" /> Filtros y formato</summary>
-      <div className="ag-cz__grid">
+    <details className={MAS.raiz} open>
+      <summary className={MAS.titulo}><Icono n="filter" /> Filtros y formato</summary>
+      <div className={MAS.campos}>
         <label className="ck-label">Método de pago
           <select className="ck-select" value={f.metodo} onChange={(e) => poner({ metodo: Number(e.target.value) })}>
             <option value={0}>Todos</option>{METODOS_COBRO.map(([k, n], i) => <option key={k} value={i + 1}>{n}</option>)}
@@ -31,7 +32,7 @@ export function Filtros({ f, poner, fmt, setFmt, op }: Props) {
         {!f.nombres && <p className="ck-hint"><Icono n="eye-off" /> Sin nombres: el recibo dice cuántos pacientes pagaron con cada método y banco.</p>}
         <Interruptor etiqueta="Elegir pacientes" checked={fmt.elegir} onChange={(e) => setFmt({ elegir: e.target.checked })} />
         {/* El selector de formato del CRM (.ag-cz__fmt): pastillas dentro de su caja, nunca se sale */}
-        <div className="ag-cz__fmt" role="radiogroup" aria-label="Formato de impresión">
+        <div className={MAS.formato} role="radiogroup" aria-label="Formato de impresión">
           {([['ticket', 'Ticket', 'receipt'], ['media', 'Media carta', 'file'], ['carta', 'Carta', 'file-text']] as const).map(([v, l, ico]) => (
             <button key={v} type="button" role="radio" aria-checked={fmt.formato === v} onClick={() => setFmt({ formato: v as FormatoCierre })}><Icono n={ico} /> {l}</button>))}
         </div>
@@ -54,11 +55,11 @@ export function Automatico({ auto }: { auto: AutoCierre }) {
     } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo guardar.'); } finally { setOcupado(false); }
   };
   return (
-    <details className="ag-cz__mas">
-      <summary><Icono n="alarm-clock" /> Cierre automático <span className={`ag-cz__estado${auto.activo && caja ? ' is-on' : ''}`}>
+    <details className={MAS.raiz}>
+      <summary className={MAS.titulo}><Icono n="alarm-clock" /> Cierre automático <span className={MAS.estado(!!auto.activo && caja)}>
         {auto.activo ? (caja ? `· ${auto.hora} en este equipo` : `· ${auto.hora} (este equipo no imprime)`) : '· apagado'}</span></summary>
       <p className="ck-hint">A la hora indicada se imprime solo el cierre del día, una vez, en los equipos marcados como caja (con la Agenda abierta).</p>
-      <div className="ag-cz__grid">
+      <div className={MAS.campos}>
         <Interruptor etiqueta="Activo" checked={a.activo} disabled={!a.configurar} onChange={(e) => setA({ ...a, activo: e.target.checked })} />
         <label className="ck-label">Hora<input type="time" step={300} className="ck-input" value={a.hora} disabled={!a.configurar} onChange={(e) => setA({ ...a, hora: e.target.value })} /></label>
         <Interruptor etiqueta="Con monto por paciente" checked={a.montos} disabled={!a.configurar} onChange={(e) => setA({ ...a, montos: e.target.checked })} />

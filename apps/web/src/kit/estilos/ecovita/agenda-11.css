@@ -26,14 +26,7 @@
 /* 5 · impresoras del cierre (barra del calendario y «Atendidas» de la Sala) */
 
 /* agenda-6c · vista previa del cierre al tamaño real del papel (ticket 58/80 mm, media carta, carta), escalada para caber */
-.ag-cz__papel, .ag-cz__papel.is-carta { width: calc(var(--papel) * var(--esc, 1)); max-width: 100%; height: min(64vh, 660px); overflow: hidden; }
-.ag-cz__papel.is-media, .ag-cz__papel.is-carta { height: min(calc(var(--alto) * var(--esc, 1)), 72vh); }
-.ag-cz__papel iframe { width: var(--papel); height: calc(100% / var(--esc, 1)); transform: scale(var(--esc, 1)); transform-origin: 0 0; }
-.ag-cz__papel.is-media iframe, .ag-cz__papel.is-carta iframe { padding: 0; }
 /* pestañas del período del cierre: el texto siempre centrado */
-.ag-cz__per .ck-goo__tab { justify-content: center; text-align: center; flex: 1 0 auto; }
-.ag-cz__per .ck-goo__tab > * { justify-content: center; }
-.ag-cz__per .ck-goo__tab span { text-align: center; }
 
 /* agenda-6c · encabezado: título, fecha de hoy y «Nueva cita» SIEMPRE en una línea (como agenda.php); los KPIs debajo */
 

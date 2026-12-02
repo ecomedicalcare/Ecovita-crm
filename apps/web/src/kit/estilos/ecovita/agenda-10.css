@@ -5,17 +5,6 @@
 .ag-rv { z-index: 60; }
 
 /* 2 · el recibo de cierre: papel blanco con el borde de abajo «arrancado», sobre un fondo rayado (agenda-cierre.css del CRM) */
-.ag-cz__papel { position: relative; width: min(330px, 100%); height: min(62vh, 640px); margin: .35rem auto .7rem; background: #fff; border-radius: 4px 4px 0 0;
-  box-shadow: 0 18px 40px -22px rgba(15, 23, 42, .55), 0 0 0 1px rgba(15, 23, 42, .06); --dent: radial-gradient(circle at 6px 0, transparent 5px, #fff 5.5px);
-  animation: agCzPapel .55s cubic-bezier(.22, 1, .36, 1); }
-.ag-cz__papel::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: var(--dent) 0 0 / 12px 6px repeat-x; }
-.ag-cz__papel.is-carta { width: 100%; }
-.ag-cz__papel iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
-.ag-cz__prev { padding: .8rem .6rem 1rem; border-radius: 18px; overflow: hidden;
-  background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--ck-line) 45%, transparent) 10px 11px), color-mix(in srgb, var(--ck-text) 4%, var(--ck-card)); }
-[data-theme="dark"] .ag-cz__papel { box-shadow: 0 22px 44px -20px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .06); }
-.ag-cz, .ag-cz__ctl, .ag-cz__met, .ag-cz__leg { min-width: 0; max-width: 100%; }
-.ck-drawer.ag-cz-panel .ck-drawer__body { overflow-x: hidden; }
 
 /* 3 · bloques compactos (Semana): hora y burbuja en una línea; con poco ancho solo lo esencial */
 
@@ -30,7 +19,6 @@
 @keyframes agListaEntra { from { opacity: 0; transform: translateY(6px); } }
 /* La pista sin espacio al lado de las citas: pastilla compacta encima, a la derecha (la hora siempre se ve) */
 /* La hora del puntero en la columna de horas (como los calendarios profesionales) */
-@media (prefers-reduced-motion: reduce) { .ag-cz__papel { animation: none; } }
 
 /* 8 · editar cita: los horarios del día con scroll sutil (sin barra nativa, bordes que se desvanecen) */
 /* 9 · descuento por estudio */

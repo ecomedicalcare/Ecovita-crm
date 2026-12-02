@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { KPIS, MET, SEL, SERIE } from './clases';
 import { useEffect, useRef, useState } from 'react';
 import type { Cierre } from '../api';
 import { Icono } from '@/kit';
@@ -34,13 +36,13 @@ export function Kpis({ d, montos }: { d: Cierre; montos: boolean }) {
   const dif = d.anterior ? ((d.total - d.anterior) / d.anterior) * 100 : null;
   const k = d.mejor?.k, fm = k ? new Date(`${k.length === 7 ? `${k}-01` : k}T00:00:00Z`) : null;
   return (
-    <div className="ag-cz__kpis" aria-live="polite">
-      <div className="ag-cz__total">
+    <div className={KPIS.raiz} aria-live="polite">
+      <div className={KPIS.total}>
         <span>Total cobrado</span><b>{d.nombres || montos ? <Cuenta v={d.total} fmt={dinero} /> : '—'}</b>
         <em>{d.n !== d.nTodos ? `Selección manual: ${d.n} de ${d.nTodos} cobros` : d.filtros.length ? `Solo ${d.filtros.join(' · ')}` : 'Lo cobrado en el período'}</em>
-        {!!d.porCobrar?.n && <small className="ag-cz__porcobrar"><Icono n="clock" /> Por cobrar: {d.porCobrar.n} {d.porCobrar.n === 1 ? 'cita completada' : 'citas completadas'}{d.nombres || montos ? ` · ${dinero(d.porCobrar.total)}` : ''} (no suma al total)</small>}
-        {!!d.abiertos && <small className="ag-cz__porcobrar"><Icono n="lock-open" /> {d.abiertos === 1 ? 'Hay 1 turno de caja abierto' : `Hay ${d.abiertos} turnos de caja abiertos`}: el cierre sale «PRELIMINAR» hasta que se cierren</small>}
-        {dif != null && <small className={dif >= 0 ? 'is-sube' : 'is-baja'}><Icono n={dif >= 0 ? 'trending-up' : 'trending-down'} /> {Math.abs(Math.round(dif))}% vs. el período anterior ({dinero(d.anterior)})</small>}
+        {!!d.porCobrar?.n && <small className={KPIS.porCobrar}><Icono n="clock" /> Por cobrar: {d.porCobrar.n} {d.porCobrar.n === 1 ? 'cita completada' : 'citas completadas'}{d.nombres || montos ? ` · ${dinero(d.porCobrar.total)}` : ''} (no suma al total)</small>}
+        {!!d.abiertos && <small className={KPIS.porCobrar}><Icono n="lock-open" /> {d.abiertos === 1 ? 'Hay 1 turno de caja abierto' : `Hay ${d.abiertos} turnos de caja abiertos`}: el cierre sale «PRELIMINAR» hasta que se cierren</small>}
+        {dif != null && <small className={dif >= 0 ? KPIS.sube : KPIS.baja}><Icono n={dif >= 0 ? 'trending-up' : 'trending-down'} /> {Math.abs(Math.round(dif))}% vs. el período anterior ({dinero(d.anterior)})</small>}
       </div>
       <div><span>Cobros</span><b><Cuenta v={d.n} fmt={(n) => String(Math.round(n))} /></b></div>
       <div><span>Pacientes</span><b><Cuenta v={d.pacientes} fmt={(n) => String(Math.round(n))} /></b></div>
@@ -53,12 +55,12 @@ export function Metodos({ d, montos, metodo, filtrar }: { d: Cierre; montos: boo
   const conRd = d.nombres || montos;
   const pac = (n: number) => `${n} paciente${n === 1 ? '' : 's'}`;
   return (
-    <div className="ag-cz__met">
-      <div className="ag-cz__stack" aria-hidden="true">
+    <div className={MET.raiz}>
+      <div className={MET.barra} aria-hidden="true">
         {d.total ? d.metodos.map((m, i) => <i key={m.nombre} style={{ flexGrow: m.total, ['--c' as string]: PALETA[i % PALETA.length], ['--i' as string]: i }} />) : <i className="is-vacio" />}
       </div>
-      <ul className="ag-cz__leg">
-        {!d.metodos.length && <li className="ag-cz__vacio"><Icono n="receipt" /> Nada facturado en este período</li>}
+      <ul className={MET.leyenda}>
+        {!d.metodos.length && <li className={MET.vacio}><Icono n="receipt" /> Nada facturado en este período</li>}
         {d.metodos.map((m, i) => (
           <li key={m.nombre}>
             <button type="button" style={{ ['--c' as string]: PALETA[i % PALETA.length] }} aria-pressed={metodo === m.id} title={`Ver solo ${m.nombre}`} onClick={() => filtrar(metodo === m.id ? 0 : m.id)}>
@@ -66,7 +68,7 @@ export function Metodos({ d, montos, metodo, filtrar }: { d: Cierre; montos: boo
               <em>{d.nombres ? `${m.n} · ` : conRd ? `${pac(m.pac)} · ` : ''}{d.total ? Math.round((m.total * 100) / d.total) : 0}%</em>
             </button>
             {m.bancos.length > 0 && (
-              <ul className="ag-cz__bancos" aria-label={`Bancos de ${m.nombre}`}>
+              <ul className={MET.partes} aria-label={`Bancos de ${m.nombre}`}>
                 {m.bancos.map((b) => <li key={b.nombre} style={{ ['--w' as string]: m.total ? (b.total / m.total).toFixed(3) : 0 }}><span><Icono n="landmark" /> {b.nombre} <small>({d.nombres ? b.n : pac(b.pac)})</small></span>{conRd && <b>{dinero(b.total)}</b>}<i /></li>)}
               </ul>
             )}
@@ -81,12 +83,12 @@ export function Serie({ d, entrar }: { d: Cierre; entrar: (k: string) => void })
   if (d.serie.length < 2) return null;
   const max = Math.max(1, ...d.serie.map((s) => s.total));
   return (
-    <div className={`ag-cz__serie${d.serie.length > 14 ? ' is-denso' : ''}`} aria-label="Facturado por día o por mes">
+    <div className={SERIE.raiz(d.serie.length > 14)} aria-label="Facturado por día o por mes">
       {d.serie.map((s, i) => {
         const f = new Date(`${s.k.length === 7 ? `${s.k}-01` : s.k}T00:00:00Z`);
         const etq = d.porMes ? MES[f.getUTCMonth()] : d.serie.length <= 7 ? `${DIA[f.getUTCDay()]} ${f.getUTCDate()}` : String(f.getUTCDate());
         const tit = `${d.porMes ? `${MES[f.getUTCMonth()]} ${f.getUTCFullYear()}` : f.toLocaleDateString('es-DO', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' })}: ${dinero(s.total)} (${s.n} ${s.n === 1 ? 'cita' : 'citas'})`;
-        return <button key={s.k} type="button" className={`ag-cz__col${s.total ? '' : ' is-cero'}`} title={tit} aria-label={tit} onClick={() => entrar(s.k)} style={{ ['--i' as string]: Math.min(i, 24) }}>
+        return <button key={s.k} type="button" className={SERIE.dia(!s.total)} title={tit} aria-label={tit} onClick={() => entrar(s.k)} style={{ ['--i' as string]: Math.min(i, 24) }}>
           <i style={{ ['--h' as string]: (s.total / max).toFixed(3) }} /><span>{etq}</span></button>;
       })}
     </div>
@@ -97,24 +99,24 @@ export function Elegir({ d, fuera, poner }: { d: Cierre; fuera: number[]; poner:
   const y = d.cobros.length, x = d.cobros.filter((c) => !fuera.includes(c.id)).length;
   const alternar = (id: number) => poner(fuera.includes(id) ? fuera.filter((v) => v !== id) : [...fuera, id]);
   return (
-    <div className="ag-cz__sel">
-      <div className="ag-cz__sel-head">
-        <span className="ag-cz__sel-cta"><Icono n="list-checks" /> <b>{y ? `${x} de ${y}` : '0'}</b> {y === 1 ? 'cobro' : 'cobros'}</span>
-        <span className="ag-cz__sel-acc" role="group" aria-label="Marcar"><button type="button" onClick={() => poner([])}>Todos</button><button type="button" onClick={() => poner(d.cobros.map((c) => c.id))}>Ninguno</button></span>
+    <div className={SEL.raiz}>
+      <div className={SEL.cabeza}>
+        <span className={SEL.cuenta}><Icono n="list-checks" /> <b>{y ? `${x} de ${y}` : '0'}</b> {y === 1 ? 'cobro' : 'cobros'}</span>
+        <span className={SEL.acciones} role="group" aria-label="Marcar"><button type="button" onClick={() => poner([])}>Todos</button><button type="button" onClick={() => poner(d.cobros.map((c) => c.id))}>Ninguno</button></span>
       </div>
-      <ul className="ag-cz__sel-lista" role="group" aria-label="Cobros del período">
+      <ul className={SEL.lista} role="group" aria-label="Cobros del período">
         {d.cobros.map((c, i) => {
           const dentro = !fuera.includes(c.id);
           return (
-            <li key={c.id} className={`ag-cz__sel-it${dentro ? '' : ' is-fuera'}`} style={{ ['--i' as string]: Math.min(i, 12) }}><label>
+            <li key={c.id} className={SEL.item(dentro)} style={{ ['--i' as string]: Math.min(i, 12) }}><label>
               <input type="checkbox" checked={dentro} onChange={() => alternar(c.id)} />
-              <span className="ag-cz__sel-t"><span className="ag-cz__sel-n">{c.nombre ?? `Paciente ${i + 1}`}</span><small><Icono n="wallet" /> {c.metodo}{c.banco ? ` · ${c.banco}` : ''}{c.monto < 0 ? ' · Anulación o devolución' : ''}</small></span>
-              <span className="ag-cz__sel-r"><b>{dinero(c.monto)}</b><time>{d.p !== 'dia' ? `${c.f.slice(8, 10)}/${c.f.slice(5, 7)} · ` : ''}{h12(c.f.slice(11, 16))}</time></span>
+              <span className={SEL.texto}><span className={SEL.nombre}>{c.nombre ?? `Paciente ${i + 1}`}</span><small><Icono n="wallet" /> {c.metodo}{c.banco ? ` · ${c.banco}` : ''}{c.monto < 0 ? ' · Anulación o devolución' : ''}</small></span>
+              <span className={SEL.monto}><b>{dinero(c.monto)}</b><time>{d.p !== 'dia' ? `${c.f.slice(8, 10)}/${c.f.slice(5, 7)} · ` : ''}{h12(c.f.slice(11, 16))}</time></span>
             </label></li>
           );
         })}
       </ul>
-      <p className="ck-hint ag-cz__sel-nota">Lo que desmarques sale del total, del ticket, de la carta y de la impresión. No cambia nada en la cita, la factura ni Contabilidad.</p>
+      <p className={cn('ck-hint', SEL.nota)}>Lo que desmarques sale del total, del ticket, de la carta y de la impresión. No cambia nada en la cita, la factura ni Contabilidad.</p>
     </div>
   );
 }

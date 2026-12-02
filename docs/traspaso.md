@@ -296,7 +296,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >
 > Detalle y decisiones en `docs/auditoria/flujo-4-sin-cita.md` y `docs/auditoria/agenda-2-cierre.md`.
 > **Sigue ag-1** (ver «En curso»).
-> **CSS fase C (2-dic):** C-ag1 y C-ag2 (las 7 vistas) fusionados; leyenda y pie + C-ag3 (ventana de cita) en PR esperando a Carlos; sigue C-ag4 (cobro, cierre, espera, avisos, tareas, TV, reporte y el clon del arrastre).
+> **CSS fase C (2-dic):** C-ag1, C-ag2 y C-ag3 fusionados; C-ag4a (cierre de caja) en PR esperando a Carlos; siguen C-ag4b (resumen, tarjeta rápida, detalle, zafacón) y C-ag4c (avisos, tareas, espera, cobro, exportar, insumos, arrastre, TV).
 
 > **27-nov (4):** hechas las 3 propuestas de la DGII para la nota de crédito (migración **062**):
 > - el ITBIS a más de 30 días va a una cuenta de gasto;
