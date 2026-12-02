@@ -301,3 +301,17 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
   cobertura y autorización, repetir con «Ver fechas», sobrecupo con permiso, lista de espera, Ctrl+Enter, doble envío
   y modo editar. **Error corregido:** los calendarios y listas de shadcn se abrían detrás de los modales del kit
   (z-50 frente a z-9700) y su Esc cerraba también la ventana.
+- **Ventana «Cobrar» y «Corregir el cobro» (2-dic):** piezas del kit. Arriba el total en grande con los estudios y lo que
+  cubre la ARS. Debajo, el método de pago en opciones con su ícono, la cuenta en la lista del kit y la factura con su
+  interruptor, vendedor y sucursal. Al corregir: fecha (no deja una futura) y hora en 12 h del kit, y el motivo. Se
+  conservan todas las funciones: el aviso de paciente duplicado al cobrar, el turno de caja obligatorio, la factura con
+  NCF, el recibo, y los avisos del asiento y de la factura.
+
+## Pendientes (Carlos, 2-dic-2026)
+- [ ] **Cita con estudios de varios médicos.** Hoy es una sola cita, con un cobro y su lista de estudios (cada uno con su
+  médico). Sale en la columna de cada médico de la pestaña Médicos, y el cierre de caja reparte el dinero por médico.
+  Propuestas en espera:
+  1. En la columna de cada médico, la tarjeta muestra solo su estudio, con «+N» si la cita tiene más.
+  2. Los estudios de médicos distintos van uno detrás del otro, para que cada médico quede ocupado solo en su tramo.
+     Toca la disponibilidad y el dibujo de la cita.
+

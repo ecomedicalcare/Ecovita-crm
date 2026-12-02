@@ -40,11 +40,27 @@ export function CampoFecha({
   onCambiar,
   placeholder = 'Elige la fecha',
   nacimiento,
-}: Marco & { valor: string; onCambiar: (v: string) => void; placeholder?: string; nacimiento?: boolean }) {
+  min,
+  max,
+}: Marco & {
+  valor: string;
+  onCambiar: (v: string) => void;
+  placeholder?: string;
+  nacimiento?: boolean;
+  /** Primer y último día que se pueden elegir (AAAA-MM-DD). */
+  min?: string;
+  max?: string;
+}) {
   const i = useId();
   const [abierto, setAbierto] = useState(false);
   const m = { etiqueta, ayuda, error, obligatorio };
   const hoy = new Date();
+  const hasta = nacimiento ? hoy : aFecha(max ?? '');
+  const desde = aFecha(min ?? '');
+  const fuera = [hasta && { after: hasta }, desde && { before: desde }].filter((x) => !!x) as {
+    after?: Date;
+    before?: Date;
+  }[];
   const poner = (v: string) => {
     onCambiar(v);
     setAbierto(false);
@@ -71,11 +87,13 @@ export function CampoFecha({
             captionLayout={nacimiento ? 'dropdown' : 'label'}
             startMonth={nacimiento ? new Date(1920, 0) : undefined}
             endMonth={nacimiento ? hoy : undefined}
-            disabled={nacimiento ? { after: hoy } : undefined}
+            disabled={fuera.length ? (fuera as never) : undefined}
           />
           <div className="flex justify-between border-t border-border px-3 py-2">
             <BotonTexto onClick={() => poner('')}>Borrar</BotonTexto>
-            {!nacimiento && <BotonTexto onClick={() => poner(aTexto(hoy))}>Hoy</BotonTexto>}
+            {!nacimiento && (!max || aTexto(hoy) <= max) && (!min || aTexto(hoy) >= min) && (
+              <BotonTexto onClick={() => poner(aTexto(hoy))}>Hoy</BotonTexto>
+            )}
           </div>
         </PopoverContent>
       </Popover>

@@ -104,7 +104,13 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
             ]}
           />
           {r.hasta !== null ? (
-            <CampoFecha etiqueta="Hasta" className="w-44" valor={r.hasta} onCambiar={(v) => set({ hasta: v })} />
+            <CampoFecha
+              etiqueta="Hasta"
+              className="w-44"
+              min={f.fecha}
+              valor={r.hasta}
+              onCambiar={(v) => set({ hasta: v })}
+            />
           ) : (
             <Texto
               etiqueta="Veces (con esta)"
