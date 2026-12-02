@@ -8,6 +8,8 @@
 @theme inline {
   /* Color de la cita: bg-k, border-k, outline-k, bg-k/10… */
   --color-k: var(--k);
+  /* Color de un estado en la leyenda del pie: bg-c, border-c/55… */
+  --color-c: var(--c);
   --color-festivo: #7c3aed;
   /* Anchos de una cita para sus consultas de contenedor (@max-cita-s: …) */
   --container-cita-s: 4rem;
@@ -228,5 +230,61 @@
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* ── Leyenda del calendario (Pie.tsx) ── */
+/* En el contenedor del calendario: data-lg dice qué estado (o festivo / no laborable) se resalta; las citas de otros
+   estados se apagan y las del estado elegido se marcan con su color (--k). */
+@utility leyenda {
+  & :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis] {
+    transition:
+      opacity 0.18s,
+      transform 0.18s,
+      outline-color 0.18s;
+  }
+  &[data-lg]:where(:not([data-lg='festivo'], [data-lg='nolab'])) :where(.ag-bloque, .ag-chip, .ag-fila)[data-vis] {
+    opacity: 0.22;
+  }
+  &[data-lg='pendiente'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='pendiente'],
+  &[data-lg='confirmada'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='confirmada'],
+  &[data-lg='en-sala'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='en-sala'],
+  &[data-lg='en-atencion'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='en-atencion'],
+  &[data-lg='completada'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='completada'],
+  &[data-lg='cancelada'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='cancelada'],
+  &[data-lg='no_show'] :is(.ag-bloque, .ag-chip, .ag-fila)[data-vis='no_show'] {
+    opacity: 1;
+    outline: 2px solid var(--k);
+    outline-offset: 1px;
+    z-index: 3;
+  }
+  &[data-lg='festivo'] .is-festivo {
+    outline: 2px dashed #8b5cf6;
+    outline-offset: -3px;
+  }
+  &[data-lg='nolab'] .is-nolab {
+    outline: 2px dashed #94a3b8;
+    outline-offset: -3px;
+  }
+}
+@utility muestra-festivo {
+  background: repeating-linear-gradient(-45deg, #8b5cf6 0 2px, color-mix(in srgb, #8b5cf6 25%, transparent) 2px 4px);
+}
+@utility muestra-nolab {
+  background: repeating-linear-gradient(-45deg, #94a3b8 0 2px, transparent 2px 4px);
+  border: 1px solid #94a3b8;
+}
+/* Punto «en vivo»: una onda que sale y se desvanece. */
+@utility animate-onda {
+  animation: agOnda 2s ease-out infinite;
+}
+@keyframes agOnda {
+  from {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
   }
 }

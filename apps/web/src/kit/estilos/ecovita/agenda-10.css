@@ -2,7 +2,6 @@
    compactos ordenados, el hueco con la hora al pasar el puntero, arrastre en Mes, impresora por médico y Lista en tarjetas */
 
 /* 1 · la barra de herramientas va por encima de las pestañas y del calendario: sus emergentes (Filtros, Resumen) no se tapan */
-.ag-cal { position: relative; z-index: 1; }
 .ag-rv { z-index: 60; }
 
 /* 2 · el recibo de cierre: papel blanco con el borde de abajo «arrancado», sobre un fondo rayado (agenda-cierre.css del CRM) */
