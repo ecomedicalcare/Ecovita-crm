@@ -1,36 +1,9 @@
 /* Agenda · franja de herramientas + vistas a todo el ancho (dos secciones, como el CRM), tarjeta flotante y arrastre. */
 
 /* Tarjeta flotante de la cita */
-@media (max-width: 640px) {
-}
 
 /* Bloques: se levantan al pasar; el sitio de donde salió la cita queda punteado; la recién soltada, resaltada */
 /* Fantasma: dónde va a quedar */
 /* El clon en la mano */
-.ag-arr-clon { position: fixed !important; z-index: 5601; pointer-events: none; margin: 0; transform-origin: 30% 20%;
-  box-shadow: 0 22px 40px -14px rgba(15,23,42,.5), 0 0 0 1px color-mix(in srgb, var(--k) 35%, transparent) !important;
-  transition: scale .3s cubic-bezier(.34, 1.56, .64, 1), rotate .12s linear, box-shadow .3s; background-color: var(--ck-card) !important; }
-.ag-arr-clon.is-alzada { scale: 1.035; }
-.ag-arr-clon.is-aterriza { scale: 1; transition: left .32s cubic-bezier(.34, 1.56, .64, 1), top .32s cubic-bezier(.34, 1.56, .64, 1), width .3s, height .3s, scale .32s, rotate .32s, box-shadow .4s; box-shadow: 0 1px 2px rgba(15,23,42,.08) !important; }
-.ag-arr-clon .ag-arr-asa { display: none; }
-html.ag-arr-agarra, html.ag-arr-agarra * { cursor: grabbing !important; }
-html.ag-arr-estira, html.ag-arr-estira * { cursor: ns-resize !important; }
-html.ag-arr-crea, html.ag-arr-crea * { cursor: crosshair !important; }
-html:is(.ag-arr-agarra, .ag-arr-estira, .ag-arr-crea) body { user-select: none; -webkit-user-select: none; }
 /* Globo con día y hora */
-.ag-arr-globo { position: fixed; z-index: 5650; pointer-events: none; padding: 5px 9px; border-radius: 8px; white-space: nowrap; font-size: .72rem; font-weight: 650;
-  background: #0f172a; color: #f8fafc; box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); translate: -50% calc(-100% - 10px); font-variant-numeric: tabular-nums; }
-.ag-arr-globo::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; background: inherit; rotate: 45deg; translate: -50% 0; }
-.ag-arr-globo.is-bloq { background: #ef4444; color: #fff; }
-.ag-arr-globo[hidden] { display: none; }
-[data-theme="dark"] .ag-arr-globo:not(.is-bloq) { background: #f1f5f9; color: #0f172a; }
 /* Destello al soltar */
-.ag-arr-dest { position: fixed; z-index: 5640; pointer-events: none; }
-.ag-arr-dest__anillo { position: absolute; inset: 0; border-radius: 10px; border: 2px solid var(--c, var(--ck-acc)); animation: agArrAnillo .55s ease-out forwards; }
-.ag-arr-dest__chispa { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--c, var(--ck-acc)); animation: agArrChispa .55s ease-out forwards; }
-@keyframes agArrAnillo { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.18); } }
-@keyframes agArrChispa { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(-34px) scale(.4); } }
-@media (prefers-reduced-motion: reduce) {
-  .ag-arr-clon, .ag-arr-clon.is-aterriza { transition: none; }
-  .ag-arr-clon.is-alzada { scale: 1; }
-}

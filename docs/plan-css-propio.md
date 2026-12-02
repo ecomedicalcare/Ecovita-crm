@@ -657,3 +657,15 @@ En C-ag2a:
 - Corrección: en el detalle, las rayas entre secciones y entre estudios no se veían porque usaban `--ag-line`, que no
   existe en el panel lateral (va fuera de `.ag-page`); ahora se ven. El chip «Admin» de la tarjeta ya no sale doble.
 - El zafacón pasa a C-ag4c con el arrastre (el JS le cambia clases mientras se arrastra).
+
+### C-ag4c hecho (2-dic): arrastre, zafacón y paneles
+- **Arrastre y zafacón:** el JS (`vistas/arrastre.ts`, `arrastreMes.ts`) crea el clon, el globo y el destello. Ahora les
+  pone utilidades (`arr-clon`, `arr-globo`, `arr-destello`, `arr-anillo`, `arr-chispa`) y en `<html>` agrega
+  `arrastre-html` junto a sus marcas de estado. Las clases de estado (is-alzada, is-blanco, ag-arr-zafa…) solo marcan.
+  Todo en `estilos/tokens-agenda-arrastre.css`. Zafacón en Tailwind (`Zafacon.tsx`).
+- Errores encontrados al probar el arrastre en vivo (Playwright con el ratón): el clon conservaba el `z-2` de la cita y
+  quedaba detrás del zafacón, y el zafacón no crecía al arrastrar. Se arreglaron con especificidad, sin `!important`.
+- **Paneles:** avisos y recordatorios, lista de espera, cobro, exportar, aviso de insumos o facturas por revisar y
+  alerta de alergias, con `clasesPaneles.ts`. R7: los íconos de las secciones de Exportar pasan al color tenue.
+- Se quitaron 115 reglas (17 080 → 16 957 líneas) y 4 animaciones; `ag-mando` no se usaba.
+- Sigue C-ag4d: tareas de la Agenda (`ag-tchip`, `ag-tper`, `tar-aviso`) y la pantalla TV (`tv/*.css`).

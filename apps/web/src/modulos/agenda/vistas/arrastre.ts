@@ -57,7 +57,7 @@ export function useArrastre(o: Opc) {
     const s = st.current;
     window.clearTimeout(s?.timer);
     s?.globo?.remove();
-    document.documentElement.classList.remove('ag-arr-agarra', 'ag-arr-estira', 'ag-arr-crea', 'ag-arr-zafa');
+    document.documentElement.classList.remove('arrastre-html', 'ag-arr-agarra', 'ag-arr-estira', 'ag-arr-crea', 'ag-arr-zafa');
     document.querySelector('.ag-zafa')?.classList.remove('is-blanco');
     st.current = null;
     setFant(null);
@@ -66,10 +66,10 @@ export function useArrastre(o: Opc) {
   const destello = (r: DOMRect, color: string) => {
     if (quieto()) return;
     const d = document.createElement('div');
-    d.className = 'ag-arr-dest';
+    d.className = 'arr-destello';
     Object.assign(d.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
     d.style.setProperty('--c', color);
-    d.innerHTML = `<i class="ag-arr-dest__anillo"></i>${Array.from({ length: 6 }, (_, i) => `<i class="ag-arr-dest__chispa" style="--a:${i * 60}deg"></i>`).join('')}`;
+    d.innerHTML = `<i class="arr-anillo"></i>${Array.from({ length: 6 }, (_, i) => `<i class="arr-chispa" style="--a:${i * 60}deg"></i>`).join('')}`;
     document.body.appendChild(d);
     window.setTimeout(() => d.remove(), 700);
   };
@@ -77,15 +77,15 @@ export function useArrastre(o: Opc) {
   const activar = (s: Estado) => {
     s.activo = true;
     ultimoArrastre.current = Date.now();
-    document.documentElement.classList.add(s.modo === 'mover' ? 'ag-arr-agarra' : s.modo === 'estirar' ? 'ag-arr-estira' : 'ag-arr-crea');
+    document.documentElement.classList.add('arrastre-html', s.modo === 'mover' ? 'ag-arr-agarra' : s.modo === 'estirar' ? 'ag-arr-estira' : 'ag-arr-crea');
     if (s.tactil) navigator.vibrate?.(12);
     s.globo = document.createElement('div');
-    s.globo.className = 'ag-arr-globo';
+    s.globo.className = 'arr-globo';
     document.body.appendChild(s.globo);
     if (s.modo === 'mover' && s.el && s.c) {
       const r = s.el.getBoundingClientRect();
       const k = s.el.cloneNode(true) as HTMLElement;
-      k.classList.add('ag-arr-clon');
+      k.classList.add('ag-arr-clon', 'arr-clon');
       k.removeAttribute('id');
       // En el Día la columna es muy ancha: en la mano va una tarjeta de tamaño normal, tomada desde donde se agarró
       const w = Math.min(r.width, 280);

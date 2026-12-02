@@ -1,3 +1,4 @@
+import { EXP } from '../clasesPaneles';
 import { useEffect, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Alternar, Boton, Icono, Modal, toast } from '@/kit';
@@ -46,24 +47,24 @@ export function ModalExportar({ abierto, onCerrar, f, desde, hasta, vista, op }:
   };
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Exportar o imprimir" subtitulo="Las citas del rango con los filtros activos del calendario" icono="download" tamano="lg">
-      <div className="ag-exp">
-        <section className="ag-exp__sec">
+      <div className={EXP.raiz}>
+        <section className={EXP.seccion}>
           <h4><Icono n="calendar-range" /> Rango de fechas</h4>
-          <div className="ag-exp__rango"><label className="ck-label">Desde<input type="date" className="ck-input" value={d} onChange={(e) => setD(e.target.value)} /></label>
+          <div className={EXP.rango}><label className="ck-label">Desde<input type="date" className="ck-input" value={d} onChange={(e) => setD(e.target.value)} /></label>
             <label className="ck-label">Hasta<input type="date" className="ck-input" value={h} min={d} onChange={(e) => setH(e.target.value)} /></label></div>
           <p className="ck-hint">{filtros.length > 2 ? `Filtros activos: ${filtros.slice(0, -2).join(' · ')}` : 'Sin filtros: salen todas las citas del rango.'}</p>
         </section>
-        <section className="ag-exp__sec">
+        <section className={EXP.seccion}>
           <h4><Icono n="table" /> Columnas a incluir</h4>
-          <div className="ag-exp__cols">{COLUMNAS.map(([k, l]) => <label key={k} className={`ag-exp__col${cols.includes(k) ? ' is-on' : ''}`}><input type="checkbox" checked={cols.includes(k)} onChange={() => poner(k)} /> {l}</label>)}</div>
-          <div className="ag-exp__fila"><Alternar etiqueta="Orientación del PDF" valor={horiz ? 'h' : 'v'} onCambiar={(v) => setHoriz(v === 'h')} opciones={[{ valor: 'h', etiqueta: 'Horizontal' }, { valor: 'v', etiqueta: 'Vertical' }]} />
-            <span className="ag-exp__acts">
+          <div className={EXP.columnas}>{COLUMNAS.map(([k, l]) => <label key={k} className={EXP.columna(cols.includes(k))}><input type="checkbox" checked={cols.includes(k)} onChange={() => poner(k)} /> {l}</label>)}</div>
+          <div className={EXP.fila}><Alternar etiqueta="Orientación del PDF" valor={horiz ? 'h' : 'v'} onCambiar={(v) => setHoriz(v === 'h')} opciones={[{ valor: 'h', etiqueta: 'Horizontal' }, { valor: 'v', etiqueta: 'Vertical' }]} />
+            <span className={EXP.acciones}>
               <Boton variante="primary" icono="file-text" ocupado={ocupado === 'pdf'} onClick={() => void exportar('pdf')}>Exportar a PDF</Boton>
               <Boton variante="soft" icono="sheet" ocupado={ocupado === 'csv'} onClick={() => void exportar('csv')}>Excel (CSV)</Boton></span></div>
         </section>
-        <section className="ag-exp__sec">
+        <section className={EXP.seccion}>
           <h4><Icono n="printer" /> Imprimir vista actual ({vista})</h4>
-          <div className="ag-exp__acts"><Boton variante="ghost" icono="file-text" onClick={() => imprimirVista('portrait')}>Vertical</Boton>
+          <div className={EXP.acciones}><Boton variante="ghost" icono="file-text" onClick={() => imprimirVista('portrait')}>Vertical</Boton>
             <Boton variante="ghost" icono="file-text" className="is-h" onClick={() => imprimirVista('landscape')}>Horizontal</Boton></div>
           <p className="ck-hint">Imprime la vista Día, Semana, Mes, Año, Lista o Sala que tengas abierta ahora mismo.</p>
         </section>

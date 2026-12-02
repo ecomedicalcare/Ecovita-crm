@@ -22,16 +22,16 @@ export function useArrastreMes(o: Opc) {
     window.clearTimeout(s.timer); s.globo?.remove(); marca(null);
     s.el.classList.remove('ag-arr-hueco');
     document.querySelector('.ag-zafa')?.classList.remove('is-blanco');
-    document.documentElement.classList.remove('ag-arr-agarra', 'ag-arr-zafa');
+    document.documentElement.classList.remove('arrastre-html', 'ag-arr-agarra', 'ag-arr-zafa');
   };
   const activar = (s: G) => {
     s.activo = true; ultimo.current = Date.now();
     const r = s.el.getBoundingClientRect(), k = s.el.cloneNode(true) as HTMLElement;
-    k.classList.add('ag-arr-clon'); Object.assign(k.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${Math.max(150, r.width)}px`, height: `${r.height}px` });
+    k.classList.add('ag-arr-clon', 'arr-clon'); Object.assign(k.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${Math.max(150, r.width)}px`, height: `${r.height}px` });
     document.body.appendChild(k); requestAnimationFrame(() => k.classList.add('is-alzada'));
     s.clon = k; s.el.classList.add('ag-arr-hueco');
-    s.globo = document.createElement('div'); s.globo.className = 'ag-arr-globo'; s.globo.hidden = true; document.body.appendChild(s.globo);
-    document.documentElement.classList.add('ag-arr-agarra');
+    s.globo = document.createElement('div'); s.globo.className = 'arr-globo'; s.globo.hidden = true; document.body.appendChild(s.globo);
+    document.documentElement.classList.add('arrastre-html', 'ag-arr-agarra');
     if (opc.current.papelera) document.documentElement.classList.add('ag-arr-zafa');
     navigator.vibrate?.(10);
   };

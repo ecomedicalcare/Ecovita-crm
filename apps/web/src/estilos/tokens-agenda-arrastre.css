@@ -1,0 +1,239 @@
+/*
+ * Arrastre de citas y zafacón de la Agenda (plan CSS propio, fase C, ronda C-ag4c). El JS (vistas/arrastre.ts y
+ * arrastreMes.ts) crea el clon, el globo y el destello, y marca el estado con clases (is-alzada, is-aterriza, is-zafa,
+ * is-bloq, is-blanco; en <html>: ag-arr-agarra, ag-arr-estira, ag-arr-crea, ag-arr-zafa). Esas clases solo marcan: el
+ * estilo vive en estas utilidades. --k: color de la cita · --c: color del destello · --a: ángulo de cada chispa.
+ */
+
+/* En <html> mientras se arrastra: el cursor del gesto en toda la página y sin seleccionar texto. */
+@utility arrastre-html {
+  &.ag-arr-agarra,
+  &.ag-arr-agarra * {
+    cursor: grabbing !important;
+  }
+  &.ag-arr-estira,
+  &.ag-arr-estira * {
+    cursor: ns-resize !important;
+  }
+  &.ag-arr-crea,
+  &.ag-arr-crea * {
+    cursor: crosshair !important;
+  }
+  &:is(.ag-arr-agarra, .ag-arr-estira, .ag-arr-crea) body {
+    user-select: none;
+  }
+}
+
+/* La cita en la mano: se levanta, al soltar aterriza en su sitio; sobre el zafacón se apaga. */
+@utility arr-clon {
+  /* .arr-clon.ag-arr-clon pesa más que las clases que el clon conserva de la cita (absolute, z-2, su fondo) */
+  &.ag-arr-clon {
+    position: fixed;
+    z-index: 5601;
+    background-color: var(--ck-card);
+  }
+  pointer-events: none;
+  margin: 0;
+  transform-origin: 30% 20%;
+  box-shadow:
+    0 22px 40px -14px rgb(15 23 42 / 0.5),
+    0 0 0 1px color-mix(in srgb, var(--k) 35%, transparent) !important;
+  transition:
+    scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    rotate 0.12s linear,
+    box-shadow 0.3s;
+  & .ag-arr-asa {
+    display: none;
+  }
+  &.is-alzada {
+    scale: 1.035;
+  }
+  &.is-aterriza {
+    scale: 1;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.08) !important;
+    transition:
+      left 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+      top 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+      width 0.3s,
+      height 0.3s,
+      scale 0.32s,
+      rotate 0.32s,
+      box-shadow 0.4s;
+  }
+  &.is-zafa {
+    opacity: 0.75;
+    filter: saturate(0.6);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &.ag-arr-clon {
+      transition: none;
+    }
+    &.is-alzada {
+      scale: 1;
+    }
+  }
+}
+
+/* Globo con la nueva hora (rojo si el hueco está ocupado o va a la papelera). */
+@utility arr-globo {
+  position: fixed;
+  z-index: 5650;
+  pointer-events: none;
+  padding: 5px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  background: #0f172a;
+  color: #f8fafc;
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.45);
+  translate: -50% calc(-100% - 10px);
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 8px;
+    height: 8px;
+    background: inherit;
+    rotate: 45deg;
+    translate: -50% 0;
+  }
+  &:where([data-theme='dark'] *):not(.is-bloq) {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  &.is-bloq {
+    background: #ef4444;
+    color: #fff;
+  }
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* Destello donde cae la cita: un anillo que se abre y seis chispas. */
+@utility arr-destello {
+  position: fixed;
+  z-index: 5640;
+  pointer-events: none;
+}
+@utility arr-anillo {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  border: 2px solid var(--c, var(--ck-acc));
+  animation: agArrAnillo 0.55s ease-out forwards;
+}
+@utility arr-chispa {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: var(--c, var(--ck-acc));
+  animation: agArrChispa 0.55s ease-out forwards;
+}
+@keyframes agArrAnillo {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+@keyframes agArrChispa {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-34px) scale(0.4);
+  }
+}
+
+/* Zafacón: botón redondo rojo; mientras se arrastra crece (html.ag-arr-zafa) y se pinta de rojo al pasar encima (is-blanco). */
+@utility zafacon {
+  box-shadow: 0 10px 24px -12px rgb(15 23 42 / 0.55);
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.3s,
+    height 0.3s,
+    background-color 0.15s,
+    color 0.15s,
+    opacity 0.2s;
+  html.ag-arr-zafa & {
+    width: 3.6rem;
+    height: 3.6rem;
+    animation: agZafaSale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+@utility animate-zafa-pop {
+  transform-origin: bottom right;
+  animation: agZafaPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes agZafaSale {
+  from {
+    transform: scale(0.7);
+  }
+}
+@keyframes agZafaPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+@utility zafa-caja {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 5500;
+  @media (width < 43.75rem) {
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+}
+@utility tam-zafa-pop {
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: min(26rem, 70vh);
+}
+/* Tapa del zafacón (svg): gira sobre su bisagra al pasar o al soltar una cita encima. */
+@utility tapa-zafa {
+  transform-origin: 5px 6px;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  .is-blanco > svg > & {
+    transform: rotate(-28deg);
+  }
+  @media (hover: hover) {
+    :hover > svg > & {
+      transform: rotate(-28deg);
+    }
+  }
+  & rect {
+    fill: currentColor;
+  }
+  & path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* ── Paneles: cobro y exportar (clasesPaneles.ts) ── */
+@utility grid-cols-metodos-pago {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+@utility grid-cols-columnas-export {
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}

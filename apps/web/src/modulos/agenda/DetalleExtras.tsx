@@ -1,3 +1,4 @@
+import { ALERTA } from './clasesPaneles';
 import { AVANCE, DET, DOCS } from './clasesDetalle';
 import type { CitaAgenda, ExtrasCita } from '@ecovita/shared';
 import { Link } from 'react-router-dom';
@@ -41,7 +42,7 @@ export function Clinico({ x }: { x: ExtrasCita | undefined }) {
   if (!hay) return null;
   return (
     <section className={DET.seccion}><h5><Icono n="stethoscope" /> Clínico</h5>
-      {!!x.alergias?.length && <p className="ag-alerta" role="note"><Icono n="triangle-alert" /> Alergias: {x.alergias.join(', ')}</p>}
+      {!!x.alergias?.length && <p className={ALERTA} role="note"><Icono n="triangle-alert" /> Alergias: {x.alergias.join(', ')}</p>}
       <ul className={DOCS}>
         {x.pacs?.map((p) => <li key={p.id}><Icono n="scan-line" /><span><b>PACS {p.numero}</b><small>{p.estudio || 'Estudio'} · {p.estado || 'solicitado'}</small></span>
           <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/pacs/${p.id}`}>Ver</Link></li>)}
