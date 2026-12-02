@@ -4,34 +4,13 @@
 .ag-page b, .ag-page small { font-variant-numeric: tabular-nums; }
 
 /* Cabecera y franja de hoy */
-.ag-cabeza { align-items: flex-end; }
-.ag-franja { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; margin-top: .35rem; min-height: 1.6rem; font-size: .84rem; color: var(--ck-muted); }
-.ag-franja__hoy b { font-size: 1.05rem; color: var(--ck-text); }
-.ag-franja__sep { width: 1px; height: 1rem; background: var(--ck-line); }
-.ag-franja__sig { display: inline-flex; align-items: center; gap: .3rem; color: var(--ck-text); }
-.ag-franja__sig b { color: var(--ck-acc); }
-.ag-franja__sig.is-vacio { color: var(--ck-muted); }
-.ag-franja__mes { display: inline-flex; gap: 1rem; margin-left: auto; }
-.ag-franja__mes span { display: inline-flex; flex-direction: column; line-height: 1.15; }
-.ag-franja__mes small { font-size: .66rem; text-transform: uppercase; letter-spacing: .04em; }
-.ag-franja__mes b { color: var(--ck-text); font-size: .86rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Barra de mando: vistas + buscador + filtros */
 .ag-mando { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 1rem 0 .7rem; }
 .ag-mando > .ck-goo { flex: 1 1 520px; min-width: 0; margin: 0; }
-.ag-busca { display: flex; align-items: center; gap: .5rem; flex: 1 1 320px; max-width: 520px; }
-.ag-busca .ck-search { flex: 1; min-width: 0; }
-.ag-pop { position: relative; }
-.ag-pop__n { display: inline-grid; place-items: center; min-width: 1.15rem; height: 1.15rem; margin-left: .35rem; border-radius: 99px; font-size: .68rem; background: var(--ck-acc); color: #fff; }
-.ag-pop__panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: .6rem; width: min(300px, 86vw); padding: .9rem; border-radius: 16px;
-  background: var(--ck-card); border: 1px solid var(--ck-line); box-shadow: 0 18px 40px -18px rgba(15,23,42,.35); animation: ckRise .18s var(--ck-ease) both; }
-.ag-pop__panel .ck-label { display: grid; gap: .3rem; font-size: .74rem; }
 
 /* Contenedor del calendario */
 .ag-cal { border-radius: 20px; background: var(--ck-card); border: 1px solid var(--ck-line); overflow: hidden; }
-.ag-cal__bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; padding: .7rem .9rem; border-bottom: 1px solid var(--ag-line); }
-.ag-cal__nav { display: flex; align-items: center; gap: .25rem; }
-.ag-cal__per { margin: 0; font-size: 1.05rem; font-weight: 800; text-wrap: balance; }
 .ag-estado { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; border-radius: 99px; font-size: .7rem; font-weight: 700; white-space: nowrap;
   color: color-mix(in srgb, var(--k) 75%, var(--ck-text)); background: color-mix(in srgb, var(--k) 13%, transparent); }
 .ag-estado::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: var(--k); }
@@ -57,5 +36,3 @@
 .ag-chip__h { flex-shrink: 0; font-weight: 700; color: color-mix(in srgb, var(--k) 70%, var(--ck-text)); font-variant-numeric: tabular-nums; }
 .ag-chip__n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ag-mes__mas { align-self: flex-start; border: 0; background: none; padding: .1rem .3rem; font: inherit; font-size: .7rem; font-weight: 700; color: var(--ck-acc); cursor: pointer; }
-
-.ag-franja__sig.is-tarde, .ag-franja__sig.is-tarde b { color: #b45309; }

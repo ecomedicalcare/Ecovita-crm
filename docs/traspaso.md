@@ -296,6 +296,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >
 > Detalle y decisiones en `docs/auditoria/flujo-4-sin-cita.md` y `docs/auditoria/agenda-2-cierre.md`.
 > **Sigue ag-1** (ver «En curso»).
+> **CSS fase C (2-dic):** C-ag1 de la Agenda en PR, esperando que Carlos lo apruebe; sigue C-ag2 (vistas).
 
 > **27-nov (4):** hechas las 3 propuestas de la DGII para la nota de crédito (migración **062**):
 > - el ITBIS a más de 30 días va a una cuenta de gasto;

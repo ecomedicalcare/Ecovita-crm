@@ -59,12 +59,3 @@
 @media print { .ag-rej__tareas, .ag-mes__tareas, .ag-tper { display: none !important; } }
 
 /* Cabecera (Carlos, 22-nov-2026): KPIs en contenedor blanco sutil con degradado atenuado; la fecha junto al título, limpia */
-.ag-kpi {
-  background: linear-gradient(160deg, color-mix(in srgb, #fff 92%, var(--ck-acc) 8%), color-mix(in srgb, #fff 55%, transparent));
-  border: 1px solid color-mix(in srgb, #fff 40%, var(--ck-line)); box-shadow: 0 6px 18px -14px rgba(15, 23, 42, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
-}
-[data-theme="dark"] .ag-kpi {
-  background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .015));
-  border-color: rgba(255, 255, 255, .08); box-shadow: 0 6px 18px -14px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .05);
-}
-.ag-cabeza__fecha { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }

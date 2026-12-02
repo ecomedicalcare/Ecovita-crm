@@ -84,8 +84,6 @@
 
 /* Teléfono y tablet */
 @media (max-width: 900px) {
-  .ag-franja__mes { margin-left: 0; width: 100%; }
-  .ag-busca { max-width: none; }
   .ag-sala { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ag-sala__col:nth-child(3) { border-left: 0; }
   .ag-sala__col:nth-child(n+3) { border-top: 1px solid var(--ag-line); }
@@ -97,7 +95,7 @@
   .ag-rej { --gut: 44px; }
 }
 @media (hover: none) { .ag-chip:hover, .ag-fila:hover, .ag-bloque:hover { background: revert-layer; box-shadow: none; } }
-@media (prefers-reduced-motion: reduce) { .ag-sala__c, .ag-pop__panel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ag-sala__c { animation: none; } }
 .ag-bloque.is-corto { flex-direction: row; align-items: center; gap: .4rem; padding-block: 0; }
 .ag-bloque.is-corto .ag-bloque__e { display: none; }
 .ag-bloque.is-corto .ag-bloque__n { min-width: 0; }

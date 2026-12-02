@@ -1,12 +1,4 @@
 /* Agenda · franja de herramientas + vistas a todo el ancho (dos secciones, como el CRM), tarjeta flotante y arrastre. */
-.ag-herr { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 1rem 0 .7rem; padding: .55rem .7rem; border-radius: 18px; }
-.ag-herr__atajos { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .3rem; flex: 1 1 auto; min-width: 0; }
-.ag-herr__atajos .ck-btn { color: var(--ck-acc); font-weight: 650; }
-.ag-herr .ag-busca { flex: 0 1 460px; }
-.ag-vistas { margin: 0 0 .9rem; }
-.ag-vistas .ck-goo__tabs { width: 100%; }
-.ag-vistas .ck-goo__tab { flex: 1 1 0; justify-content: center; }
-@media (max-width: 900px) { .ag-herr .ag-busca { flex: 1 1 100%; max-width: none; } }
 
 /* Tarjeta flotante de la cita */
 .ag-tar { position: fixed; z-index: 1200; width: 360px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; overflow: hidden; border-radius: 20px;

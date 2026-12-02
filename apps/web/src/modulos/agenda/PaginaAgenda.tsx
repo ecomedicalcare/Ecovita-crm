@@ -26,6 +26,8 @@ import { AvisoTareas } from '../tareas/AvisoTareas';
 import { useTareasAgenda } from './tareas/useTareasAgenda';
 import { TareasDia, TareasPeriodo } from './tareas/ChipTarea';
 import { columnasDe } from './columnas';
+import { GRUPO, SEPARADOR } from './clases';
+import { cn } from '@/lib/utils';
 import { periodoDe, useFilasBarra } from './barra';
 import { useEnlaces } from './enlaces';
 import { AvisoInsumos } from './AvisoInsumos';
@@ -149,48 +151,48 @@ export function PaginaAgenda() {
   return (
     <div className="ck-page ag-page" style={{ padding: 0, minHeight: 0 }}>
       {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea (como agenda.php); los KPIs debajo */}
-      <header className="ck-header ag-cabeza">
-        <div className="ag-cabeza__linea">
+      <header className="ck-header ag-cabeza flex-col flex-nowrap items-stretch gap-1">
+        <div className="flex min-w-0 flex-nowrap items-center gap-x-3.5 gap-y-1.5 [&>.ck-title]:m-0 [&>.ck-title]:flex-none">
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="calendar" /></span> Agenda</h1>
-          <span className="ag-cabeza__fecha"><Icono n="calendar-days" /> {fechaLargaHoy(hoy)}</span>
-          {op?.perm.crear && <Boton variante="primary" className="ag-cabeza__nueva" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>}
+          <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-sm font-semibold text-muted-foreground max-sm:hidden [&_svg]:size-3.75 [&_svg]:flex-none"><Icono n="calendar-days" /> {fechaLargaHoy(hoy)}</span>
+          {op?.perm.crear && <Boton variante="primary" className="ml-auto flex-none print:hidden" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>}
         </div>
         <Franja k={k} sigue={k?.sigue ?? null} />
         <AvisoInsumos fecha={vista === 'sala' ? hoy : fe} />
         <AvisoFacturas />
       </header>
       {/* Dos franjas como el CRM: herramientas y búsqueda arriba; las vistas a todo el ancho debajo */}
-      <div className="ag-herr" ref={barra}>
-        <nav className="ag-herr__g ag-herr__atajos" aria-label="Herramientas de la agenda">
+      <div className="ag-herr @container relative z-45 mt-4 mb-3 flex flex-wrap items-center justify-end gap-y-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-sm print:hidden" ref={barra}>
+        <nav className={cn(GRUPO, 'flex-initial @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_.ck-btn]:font-semibold max-sm:[&_.ck-btn]:text-xs @max-2xl:[&_.ck-btn]:min-w-0 @max-2xl:[&_.ck-btn]:justify-center @max-2xl:[&_.ck-btn]:truncate')} aria-label="Herramientas de la agenda">
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
           <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(periodoDe(vista), vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
           <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>
           {(op?.perm.cambiarEstado || op?.perm.configurar) && <Boton variante="ghost" tamano="sm" icono="monitor" onClick={() => setTvAb(true)}>Pantalla TV</Boton>}{/* ag-5 R1 */}
         </nav>
-        <div className="ag-herr__g ag-herr__vista">
+        <div className={cn(GRUPO, SEPARADOR, '@max-2xl:justify-between')}>
           <ResumenVista vista={vista} fecha={vista === 'sala' ? hoy : fe} desde={ev.datos?.desde} hasta={ev.datos?.hasta} medico={f.medico} />
           <BotonIcono icono="ellipsis" etiqueta="Más herramientas" onClick={(e) => mas(e.currentTarget)} />
         </div>
-        <div className="ag-herr__g ag-herr__busca"><Filtros f={f} poner={poner} op={op} /></div>
+        <div className={cn(GRUPO, SEPARADOR, 'flex-1 basis-88 max-w-136 max-lg:basis-full max-lg:max-w-none @max-2xl:max-w-none')}><Filtros f={f} poner={poner} op={op} /></div>
       </div>
-      <PestanasGoo className="ag-vistas" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
+      <PestanasGoo className="relative z-1 mb-3.5 print:hidden [&_.ck-goo__tab]:flex-1 [&_.ck-goo__tab]:justify-center [&_.ck-goo__tabs]:w-full" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
         activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
       <section className={`ag-cal${foco ?? fijo ? ' has-lg' : ''}`} data-lg={foco ?? fijo ?? undefined} aria-busy={ev.actualizando}>
-        <div className="ag-cal__bar">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-3.5 py-3">
           {vista !== 'sala' && (
-            <div className="ag-cal__nav">
+            <div className="flex items-center gap-1 print:hidden">
               <BotonIcono icono="chevron-left" etiqueta="Período anterior (←)" onClick={() => setFecha(mover(vista, fe, -1))} />
               <Boton variante="ghost" tamano="sm" disabled={vista === 'list' ? rango[0] === hoy && rango[1] === hoy : fe === hoy} onClick={() => (vista === 'list' ? setRango([hoy, hoy]) : setFecha(hoy))}>Hoy</Boton>
               <BotonIcono icono="chevron-right" etiqueta="Período siguiente (→)" onClick={() => setFecha(mover(vista, fe, 1))} />
             </div>
           )}
-          <h2 className="ag-cal__per" aria-live="polite" hidden={vista === 'year'}>{vista === 'sala' ? `Sala de espera · ${diaCorto(hoy)}` : etiquetaPeriodo(vista, fe, ev.datos?.desde, ev.datos?.hasta)}</h2>
+          <h2 className="m-0 text-lg font-extrabold text-balance" aria-live="polite" hidden={vista === 'year'}>{vista === 'sala' ? `Sala de espera · ${diaCorto(hoy)}` : etiquetaPeriodo(vista, fe, ev.datos?.desde, ev.datos?.hasta)}</h2>
           {vista === 'list' && filtradas && <TotalesDia citas={filtradas} desde="0000-00-00" hasta="9999-12-31" etiqueta="de la lista" general />}
           {(vista === 'day' || vista === 'week' || vista === 'month') && (() => {
             const [d, h] = vista === 'day' ? [fe, fe] : vista === 'month' ? [`${fe.slice(0, 7)}-01`, `${fe.slice(0, 7)}-31`] : [ev.datos?.desde ?? fe, ev.datos?.hasta ?? fe];
             return <TotalesDia citas={ev.datos?.citas ?? []} desde={d} hasta={h} etiqueta={vista === 'day' ? 'del día' : vista === 'week' ? 'de la semana' : 'del mes'} />;
           })()}
-          {['day', 'week', 'month'].includes(vista) && <BotonIcono className="ag-cal__impr" icono="printer" etiqueta={`Imprimir el cierre de caja de ${vista === 'day' ? 'este día' : vista === 'week' ? 'esta semana' : 'este mes'}`} onClick={imprimirVista} />}
+          {['day', 'week', 'month'].includes(vista) && <BotonIcono className="ml-1 print:hidden" icono="printer" etiqueta={`Imprimir el cierre de caja de ${vista === 'day' ? 'este día' : vista === 'week' ? 'esta semana' : 'este mes'}`} onClick={imprimirVista} />}
         </div>
         {ev.error && !ev.datos ? <p className="hc-err" role="alert">{ev.error}</p> : cuerpo()}
         {vista !== 'year' && <Pie citas={citas} festivos={Object.keys(fest).length} foco={foco} fijo={fijo} setFoco={setFoco} setFijo={setFijo} cargando={ev.actualizando} />}

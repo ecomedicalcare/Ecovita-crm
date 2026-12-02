@@ -45,8 +45,7 @@
 .ag-cz__prev { position: sticky; top: 0; align-items: center; padding: .9rem .5rem 1rem; border-radius: 18px; overflow: hidden;
   background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--ck-line) 45%, transparent) 10px 11px), var(--ck-soft); }
 .ag-cz__prev-t { align-self: flex-start; }
-@media (prefers-reduced-motion: reduce) { .ag-cz__sel-it label, .ag-cz__fmt button { transition: none; } }
-.ag-kpi > span small { white-space: normal; overflow-wrap: anywhere; } /* la etiqueta pasa a otra línea en angosto (Inasistencia del mes) */
+@media (prefers-reduced-motion: reduce) { .ag-cz__sel-it label, .ag-cz__fmt button { transition: none; } } /* la etiqueta pasa a otra línea en angosto (Inasistencia del mes) */
 
 /* El recibo de la vista previa: borde de abajo perforado como el CRM y Auténtico (máscara: el papel recortado ya no lo
    pierde) y la sombra con drop-shadow para que siga el corte */
