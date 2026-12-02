@@ -13,11 +13,9 @@
 @import '../ecovita/agenda-12.css';
 @import '../ecovita/agenda-13.css';
 @import '../ecovita/agenda-14.css';
-@import '../ecovita/agenda-15.css';
+@import '../ecovita/agenda-15.css'
 /* ag-2d · Producción por médico en el recibo de cierre (mismas piezas que la barra por método) */
 /* fin-9a · Seguro (ARS) en el modal de la cita */
 /* ag-1b · aviso de duplicados y documento en el modal de la cita */
 /* ag-1d · repetir la cita */
 /* ag-3 · panel de la cita: línea de tiempo, documentos y clínico */
-.ag-alerta { display: flex; align-items: center; gap: .4rem; padding: .45rem .6rem; border-radius: .75rem; font-size: .8rem; font-weight: 600; color: #b91c1c; background: color-mix(in srgb, #dc2626 10%, transparent); }
-[data-theme="dark"] .ag-alerta { color: #fca5a5; }

@@ -1,3 +1,4 @@
+import { COBRO } from '../clasesPaneles';
 import { cn } from '@/lib/utils';
 import { FORM, horario } from '../cita/clases';
 import { useEffect, useMemo, useState } from 'react';
@@ -95,13 +96,13 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
         <Boton variante="primary" icono="check" ocupado={ocupado} disabled={!datos} onClick={() => void guardar()}>{corregir ? 'Guardar corrección' : `Cobrar ${dinero(c?.costo_final ?? 0)}`}</Boton>
       </div>}>
       {c && (
-        <div className="ag-cobro">
-          <p className="ag-cobro__monto"><small>{corregir ? 'Monto cobrado' : 'Total a cobrar'}</small><b>{dinero(corregir ? c.monto_pagado ?? c.costo_final ?? 0 : c.costo_final ?? 0)}</b>
+        <div className={COBRO.raiz}>
+          <p className={COBRO.monto}><small>{corregir ? 'Monto cobrado' : 'Total a cobrar'}</small><b>{dinero(corregir ? c.monto_pagado ?? c.costo_final ?? 0 : c.costo_final ?? 0)}</b>
             <span>{c.estudios.map((x) => x.estudio).join(' · ') || c.estudio}</span></p>
           {error && !datos ? <p className="hc-err" role="alert">{error}</p> : !datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : (<>
-            <fieldset className="ag-cobro__sec">
+            <fieldset className={COBRO.seccion}>
               <legend>Método de pago</legend>
-              <div className="ag-cobro__met" role="radiogroup" aria-label="Método de pago">
+              <div className={COBRO.metodos} role="radiogroup" aria-label="Método de pago">
                 {datos.tipos.map((t) => (
                   <button key={t.id} type="button" role="radio" aria-checked={metodo === t.id} className={horario(metodo === t.id, true)} onClick={() => setMetodo(t.id)}>{t.nombre}</button>
                 ))}

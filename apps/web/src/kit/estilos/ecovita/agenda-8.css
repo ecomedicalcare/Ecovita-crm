@@ -4,35 +4,6 @@
 /* pie interactivo (resaltar por estado) */
 /* el calendario resalta lo que señala el pie */
 /* el zafacón: pequeño siempre a mano; grande mientras se arrastra una cita */
-.ag-zafa-caja { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 5500; }
-.ag-zafa { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, #ef4444 55%, transparent);
-  background: var(--ck-card); color: #ef4444; cursor: pointer; box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .55);
-  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), width .3s, height .3s, background-color .15s, color .15s, opacity .2s; }
-.ag-zafa svg { width: 55%; height: 55%; overflow: visible; }
-.ag-zafa__cuerpo, .ag-zafa__tapa rect { fill: currentColor; } .ag-zafa__raya { fill: color-mix(in srgb, #fff 55%, transparent); }
-.ag-zafa__tapa path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.ag-zafa__tapa { transform-origin: 5px 6px; transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
-@media (hover: hover) { .ag-zafa:hover .ag-zafa__tapa { transform: rotate(-28deg); } .ag-zafa:hover { transform: scale(1.06); } }
-.ag-zafa:active { transform: scale(.94); }
-.ag-zafa:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 3px; }
-.ag-zafa__n { position: absolute; top: -4px; right: -4px; min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; border-radius: 99px; background: #ef4444; color: #fff; font-size: .64rem; font-weight: 800; display: grid; place-items: center; }
-html.ag-arr-zafa .ag-zafa { width: 3.6rem; height: 3.6rem; animation: agZafaSale .35s cubic-bezier(.34, 1.56, .64, 1); }
-@keyframes agZafaSale { from { transform: scale(.7); } }
-.ag-zafa.is-blanco { background: #ef4444; color: #fff; transform: scale(1.15); }
-.ag-zafa.is-blanco .ag-zafa__tapa { transform: rotate(-28deg); }
-.ag-arr-clon.is-zafa { opacity: .75; filter: saturate(.6); }
-.ag-zafa-pop { position: absolute; right: 0; bottom: calc(100% + .6rem); width: min(22rem, calc(100vw - 2rem)); max-height: min(26rem, 70vh); overflow: auto; scrollbar-width: none; padding: .8rem;
-  border-radius: 16px; box-shadow: 0 24px 48px -18px rgba(15, 23, 42, .45); animation: agZafaPop .3s cubic-bezier(.22, 1, .36, 1); transform-origin: bottom right; }
-@keyframes agZafaPop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
-.ag-zafa-pop header { display: flex; flex-direction: column; margin-bottom: .4rem; } .ag-zafa-pop header small { color: var(--ck-muted); font-size: .74rem; }
-.ag-zafa-pop ul { list-style: none; margin: 0; padding: 0; }
-.ag-zafa-pop li { display: flex; align-items: center; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid var(--ck-line); animation: agZafaPop .3s both; }
-.ag-zafa-pop li p { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; }
-.ag-zafa-pop li b { font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-zafa-pop li small { font-size: .72rem; color: var(--ck-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-zafa-pop__por { opacity: .8; }
 /* el aviso de tareas sube para no tapar el zafacón */
 .tar-aviso.tar-aviso, .tar-aviso-pill.tar-aviso-pill { bottom: 4.9rem; }
 html.ag-arr-agarra :is(.tar-aviso, .tar-aviso-pill) { opacity: 0; pointer-events: none; transition: opacity .2s; }
-@media (max-width: 700px) { .ag-zafa-caja { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); } }
-@media (prefers-reduced-motion: reduce) { html.ag-arr-zafa .ag-zafa, .ag-zafa-pop, .ag-zafa-pop li { animation: none; } }

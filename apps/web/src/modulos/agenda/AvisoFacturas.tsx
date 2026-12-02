@@ -1,3 +1,4 @@
+import { AVISO } from './clasesPaneles';
 import { useState } from 'react';
 import { useAuth } from '@/auth/AuthContext';
 import { Boton, Icono, toast } from '@/kit';
@@ -28,9 +29,9 @@ export function AvisoFacturas() {
     } catch (e) { toast('error', (e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <div className="ag-insumos ag-porrevisar" role="status">
-      <span className="ag-insumos__ico"><Icono n="receipt-text" /></span>
-      <div className="ag-insumos__t"><b>Por revisar: {l.length} {l.length === 1 ? 'cita cobrada con la factura a medias' : 'citas cobradas con la factura a medias'}</b>
+    <div className={AVISO.raiz} role="status">
+      <span className={AVISO.icono}><Icono n="receipt-text" /></span>
+      <div className={AVISO.texto}><b>Por revisar: {l.length} {l.length === 1 ? 'cita cobrada con la factura a medias' : 'citas cobradas con la factura a medias'}</b>
         <span>{l.slice(0, 3).map((x) => `#${x.id} ${x.nombre} (${dinero(x.monto)}): ${x.motivo}`).join(' · ')}{l.length > 3 ? ` · y ${l.length - 3} más` : ''}</span></div>
       <Boton variante="ghost" tamano="sm" icono="refresh-cw" ocupado={busy} onClick={() => void completar()}>Completar facturas</Boton>
     </div>
