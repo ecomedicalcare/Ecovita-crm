@@ -19,7 +19,10 @@ export const LISTA = {
       hoy && '[&_h4]:underline [&_h4]:decoration-primary [&_h4]:decoration-2 [&_h4]:underline-offset-4',
     ),
   filas: 'm-0 flex list-none flex-col gap-2 p-0 [&>li]:animate-entra motion-reduce:[&>li]:animate-none',
-  fila: cn(claseTono('fila', true), 'ag-fila grid w-full grid-cols-fila gap-3 text-base shadow-xs max-sm:grid-cols-fila-movil'),
+  fila: cn(
+    claseTono('fila', true),
+    'ag-fila grid w-full grid-cols-fila gap-3 text-base shadow-xs max-sm:grid-cols-fila-movil',
+  ),
   hora: 'text-sm font-bold whitespace-nowrap tabular-nums max-sm:text-xs',
   texto: 'flex min-w-0 flex-col [&_b]:truncate [&_small]:truncate [&_small]:text-xs [&_small]:text-muted-foreground',
   monto: 'flex flex-col items-end text-xs tabular-nums max-sm:hidden [&_small]:text-xs [&_small]:text-muted-foreground',
@@ -30,20 +33,10 @@ export const FILTROS = {
   raiz: 'mb-1.5 flex flex-col gap-2.5 border-b border-dashed border-border pb-3',
   fila: 'flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2',
   rapidos: 'inline-flex flex-wrap gap-1',
-  chip: (on: boolean) =>
-    cn(
-      `inline-flex min-h-8.5 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-bold text-muted-foreground transition hover:border-border hover:bg-muted hover:text-foreground [&_b]:text-foreground [&_b]:tabular-nums ${ENFOQUE}`,
-      on && 'border-primary bg-muted text-foreground hover:border-primary',
-    ),
-  rango:
-    'inline-flex min-w-0 items-center gap-1 rounded-xl border border-border bg-muted p-0.5 focus-within:border-primary max-xs:flex-1 max-xs:basis-full [&_.ck-input]:w-auto [&_.ck-input]:min-w-0 [&_.ck-input]:border-0 [&_.ck-input]:bg-transparent [&_.ck-input]:px-2 [&_.ck-input]:py-1.5 [&_.ck-input]:shadow-none max-xs:[&_.ck-input]:flex-1 [&>span]:font-bold [&>span]:text-muted-foreground',
   derecha: 'ml-auto inline-flex flex-wrap items-center gap-2 max-xs:ml-0 max-xs:w-full max-xs:justify-between',
-  cuenta: 'ml-1 inline-grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary bg-degradado px-1 text-2xs font-extrabold text-primary-foreground',
-  estados: 'flex min-w-0 flex-nowrap items-center gap-x-2.5 gap-y-2 overflow-x-auto pb-0.5 scroll-oculto',
-  mas: 'grid grid-cols-filtros gap-x-3 gap-y-2.5 border-t border-dashed border-border pt-3 animate-in fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none [&_.ck-field]:m-0 [&_.ck-field]:min-w-0 [&_.ck-select]:w-full',
-  fichas: 'flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2',
-  ficha: `inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-muted px-2.5 py-1 text-xs font-bold text-foreground [&_svg]:size-3.5 ${ENFOQUE}`,
-  limpiar: `inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent px-1 py-1 text-xs font-extrabold text-destructive-texto ${ENFOQUE}`,
+  estados: 'flex min-w-0 flex-nowrap items-center gap-x-2 overflow-x-auto pb-0.5 scroll-oculto',
+  mas: 'grid grid-cols-filtros gap-x-3 gap-y-2.5 border-t border-dashed border-border pt-3 animate-in fade-in-0 slide-in-from-bottom-1 motion-reduce:animate-none',
+  fichas: 'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2',
 };
 
 export const SALA = {

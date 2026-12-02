@@ -3,39 +3,84 @@ import { METODOS_COBRO } from '@ecovita/shared';
 import { useEffect, useState } from 'react';
 import type { FormatoCierre } from './recibo';
 import type { OpcionesAgenda } from '@ecovita/shared';
-import { Boton, Icono, Interruptor, toast } from '@/kit';
+import { Alternar, Boton, Icono, toast } from '@/kit';
+import { Lista } from '@/components/ecognia/Campos';
+import { CampoHora } from '@/components/ecognia/CamposTiempo';
+import { NotaCampo } from '@/components/ecognia/Bloques';
+import { Opcional } from '../cita/Opcional';
 import { enviar, type AutoCierre, type FiltroCierre } from '../api';
 import { esCaja, ponerCaja } from './auto';
 import '@/kit/estilos/modulos/agenda.css';
 
 /** «Filtros y formato» y «Cierre automático» del recibo de cierre (agenda-cierre.js), plegables como en el CRM. */
-export interface Formato { montos: boolean; detalle: boolean; formato: FormatoCierre; elegir: boolean }
-interface Props { f: FiltroCierre; poner: (c: Partial<FiltroCierre>) => void; fmt: Formato; setFmt: (c: Partial<Formato>) => void; op: OpcionesAgenda }
+export interface Formato {
+  montos: boolean;
+  detalle: boolean;
+  formato: FormatoCierre;
+  elegir: boolean;
+}
+interface Props {
+  f: FiltroCierre;
+  poner: (c: Partial<FiltroCierre>) => void;
+  fmt: Formato;
+  setFmt: (c: Partial<Formato>) => void;
+  op: OpcionesAgenda;
+}
 
 export function Filtros({ f, poner, fmt, setFmt, op }: Props) {
   return (
     <details className={MAS.raiz} open>
-      <summary className={MAS.titulo}><Icono n="filter" /> Filtros y formato</summary>
+      <summary className={MAS.titulo}>
+        <Icono n="filter" /> Filtros y formato
+      </summary>
       <div className={MAS.campos}>
-        <label className="ck-label">Método de pago
-          <select className="ck-select" value={f.metodo} onChange={(e) => poner({ metodo: Number(e.target.value) })}>
-            <option value={0}>Todos</option>{METODOS_COBRO.map(([k, n], i) => <option key={k} value={i + 1}>{n}</option>)}
-          </select></label>
-        <label className="ck-label">Médico
-          <select className="ck-select" value={f.medico} onChange={(e) => poner({ medico: Number(e.target.value) })}>
-            <option value={0}>Todos</option>{op.medicos.map((m) => <option key={m.id} value={m.id}>{m.titulo} {m.nombre} {m.apellido}</option>)}
-          </select></label>
-        <Interruptor etiqueta="Monto de cada paciente" checked={fmt.montos} onChange={(e) => setFmt({ montos: e.target.checked })} />
-        <Interruptor etiqueta={f.nombres ? 'Lista de pacientes' : f.p === 'anio' ? 'Desglose por mes' : 'Desglose por día'} checked={fmt.detalle}
-          disabled={!f.nombres && f.p === 'dia'} onChange={(e) => setFmt({ detalle: e.target.checked })} />
-        <Interruptor etiqueta="Nombres de pacientes" checked={f.nombres} onChange={(e) => poner({ nombres: e.target.checked })} />
-        {!f.nombres && <p className="ck-hint"><Icono n="eye-off" /> Sin nombres: el recibo dice cuántos pacientes pagaron con cada método y banco.</p>}
-        <Interruptor etiqueta="Elegir pacientes" checked={fmt.elegir} onChange={(e) => setFmt({ elegir: e.target.checked })} />
-        {/* El selector de formato del CRM (.ag-cz__fmt): pastillas dentro de su caja, nunca se sale */}
-        <div className={MAS.formato} role="radiogroup" aria-label="Formato de impresión">
-          {([['ticket', 'Ticket', 'receipt'], ['media', 'Media carta', 'file'], ['carta', 'Carta', 'file-text']] as const).map(([v, l, ico]) => (
-            <button key={v} type="button" role="radio" aria-checked={fmt.formato === v} onClick={() => setFmt({ formato: v as FormatoCierre })}><Icono n={ico} /> {l}</button>))}
+        <Lista
+          etiqueta="Método de pago"
+          opciones={[
+            { valor: '0', etiqueta: 'Todos' },
+            ...METODOS_COBRO.map(([k, n], i) => ({ valor: String(i + 1), etiqueta: n })),
+          ]}
+          valor={String(f.metodo)}
+          onCambiar={(v) => poner({ metodo: Number(v) })}
+        />
+        <Lista
+          etiqueta="Médico"
+          opciones={[
+            { valor: '0', etiqueta: 'Todos' },
+            ...op.medicos.map((m) => ({ valor: String(m.id), etiqueta: `${m.titulo} ${m.nombre} ${m.apellido}` })),
+          ]}
+          valor={String(f.medico)}
+          onCambiar={(v) => poner({ medico: Number(v) })}
+        />
+        <div className="col-span-full flex flex-col divide-y divide-border">
+          <Opcional etiqueta="Monto de cada paciente" marcado={fmt.montos} onCambiar={(v) => setFmt({ montos: v })} />
+          <Opcional
+            etiqueta={f.nombres ? 'Lista de pacientes' : f.p === 'anio' ? 'Desglose por mes' : 'Desglose por día'}
+            marcado={fmt.detalle}
+            deshabilitado={!f.nombres && f.p === 'dia'}
+            onCambiar={(v) => setFmt({ detalle: v })}
+          />
+          <Opcional
+            etiqueta="Nombres de pacientes"
+            detalle={
+              f.nombres ? undefined : 'Sin nombres: el recibo dice cuántos pacientes pagaron con cada método y banco.'
+            }
+            marcado={f.nombres}
+            onCambiar={(v) => poner({ nombres: v })}
+          />
+          <Opcional etiqueta="Elegir pacientes" marcado={fmt.elegir} onCambiar={(v) => setFmt({ elegir: v })} />
         </div>
+        <Alternar
+          className="col-span-full justify-self-start"
+          etiqueta="Formato de impresión"
+          valor={fmt.formato}
+          onCambiar={(v) => setFmt({ formato: v as FormatoCierre })}
+          opciones={[
+            { valor: 'ticket', etiqueta: 'Ticket', icono: 'receipt' },
+            { valor: 'media', etiqueta: 'Media carta', icono: 'file' },
+            { valor: 'carta', etiqueta: 'Carta', icono: 'file-text' },
+          ]}
+        />
       </div>
     </details>
   );
@@ -49,24 +94,75 @@ export function Automatico({ auto }: { auto: AutoCierre }) {
   const guardar = async () => {
     setOcupado(true);
     try {
-      const r = await enviar<{ ok: true; msg: string; auto: AutoCierre }>('cierre_auto', { activo: a.activo, hora: a.hora, montos: a.montos });
-      if (r.auto.activo && !caja) { ponerCaja(true); setCaja(true); }
+      const r = await enviar<{ ok: true; msg: string; auto: AutoCierre }>('cierre_auto', {
+        activo: a.activo,
+        hora: a.hora,
+        montos: a.montos,
+      });
+      if (r.auto.activo && !caja) {
+        ponerCaja(true);
+        setCaja(true);
+      }
       toast('ok', r.msg);
-    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo guardar.'); } finally { setOcupado(false); }
+    } catch (e) {
+      toast('error', e instanceof Error ? e.message : 'No se pudo guardar.');
+    } finally {
+      setOcupado(false);
+    }
   };
   return (
     <details className={MAS.raiz}>
-      <summary className={MAS.titulo}><Icono n="alarm-clock" /> Cierre automático <span className={MAS.estado(!!auto.activo && caja)}>
-        {auto.activo ? (caja ? `· ${auto.hora} en este equipo` : `· ${auto.hora} (este equipo no imprime)`) : '· apagado'}</span></summary>
-      <p className="ck-hint">A la hora indicada se imprime solo el cierre del día, una vez, en los equipos marcados como caja (con la Agenda abierta).</p>
+      <summary className={MAS.titulo}>
+        <Icono n="alarm-clock" /> Cierre automático{' '}
+        <span className={MAS.estado(!!auto.activo && caja)}>
+          {auto.activo
+            ? caja
+              ? `· ${auto.hora} en este equipo`
+              : `· ${auto.hora} (este equipo no imprime)`
+            : '· apagado'}
+        </span>
+      </summary>
+      <NotaCampo className="pt-2">
+        A la hora indicada se imprime solo el cierre del día, una vez, en los equipos marcados como caja (con la Agenda
+        abierta).
+      </NotaCampo>
       <div className={MAS.campos}>
-        <Interruptor etiqueta="Activo" checked={a.activo} disabled={!a.configurar} onChange={(e) => setA({ ...a, activo: e.target.checked })} />
-        <label className="ck-label">Hora<input type="time" step={300} className="ck-input" value={a.hora} disabled={!a.configurar} onChange={(e) => setA({ ...a, hora: e.target.value })} /></label>
-        <Interruptor etiqueta="Con monto por paciente" checked={a.montos} disabled={!a.configurar} onChange={(e) => setA({ ...a, montos: e.target.checked })} />
-        <Interruptor etiqueta="Este equipo es la caja" checked={caja} onChange={(e) => { ponerCaja(e.target.checked); setCaja(e.target.checked); }} />
+        <CampoHora
+          etiqueta="Hora"
+          deshabilitado={!a.configurar}
+          valor={a.hora}
+          onCambiar={(v) => setA({ ...a, hora: v })}
+        />
+        <div className="col-span-full flex flex-col divide-y divide-border">
+          <Opcional
+            etiqueta="Activo"
+            marcado={a.activo}
+            deshabilitado={!a.configurar}
+            onCambiar={(v) => setA({ ...a, activo: v })}
+          />
+          <Opcional
+            etiqueta="Con monto por paciente"
+            marcado={a.montos}
+            deshabilitado={!a.configurar}
+            onCambiar={(v) => setA({ ...a, montos: v })}
+          />
+          <Opcional
+            etiqueta="Este equipo es la caja"
+            marcado={caja}
+            onCambiar={(v) => {
+              ponerCaja(v);
+              setCaja(v);
+            }}
+          />
+        </div>
       </div>
-      {a.configurar ? <Boton tamano="sm" icono="check" disabled={ocupado} onClick={() => void guardar()}>Guardar</Boton>
-        : <p className="ck-hint">Para cambiar la hora hace falta el permiso «Configurar el sistema».</p>}
+      {a.configurar ? (
+        <Boton tamano="sm" icono="check" disabled={ocupado} onClick={() => void guardar()}>
+          Guardar
+        </Boton>
+      ) : (
+        <NotaCampo>Para cambiar la hora hace falta el permiso «Configurar el sistema».</NotaCampo>
+      )}
     </details>
   );
 }
