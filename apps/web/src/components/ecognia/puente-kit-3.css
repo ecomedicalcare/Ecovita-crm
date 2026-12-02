@@ -66,10 +66,10 @@
 .ck-goo__tab.is-active .crm-ico {
   animation: ckTabIco 0.6s var(--ck-ease);
 }
-/* El ícono lleva el color de su pestaña (--tc) y en la activa toma el de la letra (claro sobre la pastilla), para que
-   no se pierda cuando el color de la pestaña y el de la paleta se parecen (Carlos, 1-dic-2026). */
+/* El ícono sigue el color de la letra: gris en las pestañas sin elegir y claro sobre la pastilla en la activa. El acento
+   de la paleta no pinta íconos ni texto (R7; Carlos, 2-dic-2026). */
 .ck-goo__tab .crm-ico {
-  color: var(--tc, currentColor);
+  color: currentColor;
   transition: color 0.3s var(--ck-ease);
 }
 .ck-goo.is-ready .ck-goo__tab.is-active .crm-ico {

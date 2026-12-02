@@ -20,7 +20,7 @@ const SEL = '.crm-nav-item, .crm-btn-create';
 const TONO_TIP: Record<string, string> = {
   danger: '[&>span]:text-destructive-texto dark:[&>span]:text-destructive-texto',
   warn: '[&>span]:text-aviso',
-  info: '[&>span]:text-primary-claro',
+  info: '',
 };
 
 export function TooltipMenu({ aside, activo, version }: { aside: RefObject<HTMLElement | null>; activo: boolean; version: number }) {

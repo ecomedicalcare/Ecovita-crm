@@ -73,8 +73,8 @@
 .ck-btn--primary { color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 72%, #fff), var(--ck-acc)); box-shadow: 0 10px 20px -9px color-mix(in srgb, var(--ck-acc) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.3); }
 @media (hover: hover) { .ck-btn--primary:hover { box-shadow: 0 14px 24px -10px color-mix(in srgb, var(--ck-acc) 85%, transparent), inset 0 1px 0 rgba(255,255,255,.3); } }
 .ck-btn--ghost { background: var(--ck-card); border-color: var(--ck-line); box-shadow: var(--ck-hi); }
-@media (hover: hover) { .ck-btn--ghost:hover { border-color: var(--ck-acc); color: var(--ck-acc); } }
-.ck-btn--soft { color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 11%, transparent); border-color: color-mix(in srgb, var(--ck-acc) 24%, transparent); }
+@media (hover: hover) { .ck-btn--ghost:hover { border-color: var(--ck-acc); color: var(--ck-text); } }
+.ck-btn--soft { color: var(--ck-text); background: color-mix(in srgb, var(--ck-acc) 11%, transparent); border-color: color-mix(in srgb, var(--ck-acc) 24%, transparent); }
 @media (hover: hover) { .ck-btn--soft:hover { background: color-mix(in srgb, var(--ck-acc) 18%, transparent); } }
 .ck-btn--ok { color: #fff; background: linear-gradient(135deg, #34d399, #059669); box-shadow: 0 10px 20px -9px rgba(5,150,105,.8), inset 0 1px 0 rgba(255,255,255,.3); }
 .ck-btn--warn { color: #b45309; background: rgba(217,119,6,.10); border-color: rgba(217,119,6,.28); }
@@ -94,7 +94,7 @@
 .ck-sec { margin-bottom: 1.5rem; scroll-margin-top: 80px; }
 .ck-sec__head { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin: 0 0 .8rem .1rem; }
 .ck-sec__head h2 { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--ck-muted); }
-.ck-sec__ico { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 13%, transparent); }
+.ck-sec__ico { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%; color: var(--ck-text); background: color-mix(in srgb, var(--ck-acc) 13%, transparent); }
 .ck-sec__head .ck-live, .ck-sec__head .ck-sec__end { margin-left: auto; }
 .ck-card { position: relative; background: var(--ck-card); border: 1px solid var(--ck-line); border-radius: var(--ck-r); box-shadow: var(--ck-sh), var(--ck-hi); }
 

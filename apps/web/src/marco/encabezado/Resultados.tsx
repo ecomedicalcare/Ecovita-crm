@@ -78,7 +78,7 @@ export function Resultados({ abierto, movil, texto, q, secciones, activo, setAct
                   <div
                     className={cn(
                       'grid size-8.5 shrink-0 place-items-center rounded-lg bg-muted transition-colors duration-150 [&_svg]:size-4.25',
-                      peligro ? 'text-destructive-texto' : 'text-primary dark:text-primary-claro',
+                      peligro ? 'text-destructive-texto' : 'text-muted-foreground ',
                       activa && (peligro ? 'bg-destructive text-destructive-foreground' : 'bg-primary text-primary-foreground dark:text-primary-foreground'),
                     )}
                   >

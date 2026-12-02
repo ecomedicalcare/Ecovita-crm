@@ -550,3 +550,18 @@ Personalizar, que le dan fondo, borde y sombra.
   - todas desde `@/kit`; el `Calendario` (en español, día elegido con degradado) se importa directo de
     `@/components/ecognia/Calendario` para no cargar react-day-picker al inicio.
 
+### Auditoría del acento como texto (Carlos, 2-dic): marco y kit
+- Carlos vio texto e íconos con el color de la paleta en el menú, el pie y las pestañas. Rompe R7: **el acento no es
+  texto**. Arreglado en el marco y en las piezas base del kit:
+  - **menú lateral:** ítem activo, padre activo, submenú activo, RNC, contadores, fase F2, íconos al pasar y copia en
+    Favoritos usan el color de lectura. El acento queda en el relleno, el borde y el punto del activo;
+  - **pie:** «CRM clínico» en gris y enlaces que se oscurecen al pasar;
+  - **cabecera y paneles:**
+    - botones redondos, fijar menú, Personalizar, íconos del buscador, del aviso y de los avisos «info»;
+    - «Marcar todas», «Ver toda la actividad», título del flyout, menú de la cuenta y vista previa;
+  - **pestañas (`PestanasGoo`):** el ícono sigue el color de la letra; ya no usa el de la paleta;
+  - **kit (`kit/estilos`):** botón fantasma al pasar, botón suave, ícono de sección, pestañas viejas, contador de lote,
+    avatares, flujo, pulso de dinero, enlace de error y burbuja de gráficas.
+- Quedan **137 reglas** con el acento como texto en 30 hojas de módulos (`kit/estilos/ecovita/*`). Se corrigen con cada
+  módulo en la fase C (regla: no se toca un módulo fuera de su ronda).
+

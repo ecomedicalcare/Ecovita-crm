@@ -2,7 +2,7 @@
 /* Grupo de avatares */
 .ck-avs { display: inline-flex; align-items: center; }
 .ck-avs__i { width: var(--av); height: var(--av); margin-left: calc(var(--av) * -.3); display: grid; place-items: center; overflow: hidden; border-radius: 50%;
-  border: 2px solid var(--ck-card); background: color-mix(in srgb, var(--ck-acc) 16%, var(--ck-card)); color: var(--ck-acc); font-size: calc(var(--av) * .32); font-weight: 800; letter-spacing: -.02em;
+  border: 2px solid var(--ck-card); background: color-mix(in srgb, var(--ck-acc) 16%, var(--ck-card)); color: var(--ck-text); font-size: calc(var(--av) * .32); font-weight: 800; letter-spacing: -.02em;
   box-shadow: 0 2px 6px -2px rgba(15, 23, 42, .25); transition: transform .2s var(--ck-ease, ease); animation: ckAvEntra .35s var(--ck-ease, ease) both; animation-delay: calc(var(--i, 0) * 50ms); }
 .ck-avs__i:first-child { margin-left: 0; } .ck-avs__i img { width: 100%; height: 100%; object-fit: cover; }
 .ck-avs__i.is-mas { background: var(--ck-soft); color: var(--ck-muted); }

@@ -102,7 +102,7 @@ const PESTANAS = [
 
 /** Color de cada tipo de aviso (ícono, punto de «sin leer» y tinte): el texto siempre es de lectura (R7). */
 const TONO: Record<Notif['tono'], string> = {
-  info: 'text-primary dark:text-primary-claro',
+  info: 'text-info ',
   danger: 'text-destructive-texto',
   warn: 'text-aviso',
   ok: 'text-ok',
@@ -199,7 +199,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
       >
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 pt-3.5 pb-2.5">
           <div className="flex items-center gap-1.75">
-            <span className="inline-flex text-primary dark:text-primary-claro [&_svg]:size-4.5">
+            <span className="inline-flex text-foreground  [&_svg]:size-4.5">
               <Icono n="bell" />
             </span>
             <h4 className="m-0 text-base font-bold text-foreground">Notificaciones</h4>
@@ -211,7 +211,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
             </span>
           </div>
           <button
-            className="shrink-0 cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-xs font-semibold whitespace-nowrap text-primary transition-colors duration-150 hover:bg-accent dark:text-primary-claro"
+            className="shrink-0 cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-xs font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:bg-accent "
             id="crmNotifMarkAll"
             type="button" onClick={() => marcar(todas.map((x) => x.id))}>
             Marcar todas como leídas
@@ -259,7 +259,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
           <div className="border-t border-border px-4 py-2.5 text-center">
             <a
               href={BITACORA}
-              className="inline-flex items-center gap-1.25 text-xs font-semibold text-primary no-underline hover:underline dark:text-primary-claro [&_svg]:size-3.5" onClick={(e) => { e.preventDefault(); setAbierto(false); navegar(BITACORA); }}>
+              className="inline-flex items-center gap-1.25 text-xs font-semibold text-foreground no-underline hover:underline  [&_svg]:size-3.5" onClick={(e) => { e.preventDefault(); setAbierto(false); navegar(BITACORA); }}>
               Ver toda la actividad <Icono n="arrow-right" />
             </a>
           </div>

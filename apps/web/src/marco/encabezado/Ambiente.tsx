@@ -18,7 +18,7 @@ const COLOR_CLIMA: Record<string, string> = {
   nube: 'text-muted-foreground',
   niebla: 'text-muted-foreground',
   lluvia: 'text-info',
-  tormenta: 'text-primary dark:text-primary-claro',
+  tormenta: 'text-info ',
   nieve: 'text-info',
 };
 

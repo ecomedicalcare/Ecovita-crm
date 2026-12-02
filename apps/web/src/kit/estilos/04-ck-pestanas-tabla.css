@@ -18,7 +18,7 @@
     --tc: var(--ck-acc); position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .5rem; flex-shrink: 0; padding: .62rem .95rem; border: 0; border-radius: 15px;
     background: transparent; color: var(--ck-muted); font-family: inherit; font-weight: 700; font-size: .83rem; line-height: 1; cursor: pointer; white-space: nowrap; transition: color .25s, background .2s;
 }
-.ck-tab .crm-ico { color: var(--tc); transition: color .25s, transform .35s var(--ck-spring); }
+.ck-tab .crm-ico { color: var(--ck-text); transition: color .25s, transform .35s var(--ck-spring); }
 @media (hover: hover) { .ck-tab:hover:not(.is-active) { color: var(--ck-text); background: color-mix(in srgb, var(--tc) 9%, transparent); } }
 @media (hover: hover) { .ck-tab:hover .crm-ico { transform: scale(1.18) rotate(-6deg); } }
 .ck-tab.is-active { color: #fff; }
@@ -27,7 +27,7 @@
 .ck-tab.is-active .crm-ico { color: #fff; animation: ckTabIco .45s var(--ck-spring); }
 .ck-tab__n {
     display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .4rem; border-radius: 99px; font-size: .68rem; font-weight: 800; font-variant-numeric: tabular-nums;
-    color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, transparent); transition: background .25s, color .25s;
+    color: var(--ck-text); background: color-mix(in srgb, var(--tc) 14%, transparent); transition: background .25s, color .25s;
 }
 .ck-tab.is-active .ck-tab__n { color: #fff; background: rgba(255,255,255,.25); }
 .ck-tab__n.is-zero { opacity: .45; }
@@ -69,7 +69,7 @@
 .ck-check-all input, .ck-chk { width: 17px; height: 17px; accent-color: var(--ck-acc); cursor: pointer; }
 .ck-bulk { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; animation: ckPop .25s var(--ck-ease); }
 .ck-bulk[hidden] { display: none; }
-.ck-bulk__count { padding: .3rem .75rem; border-radius: 99px; background: color-mix(in srgb, var(--ck-acc) 13%, transparent); color: var(--ck-acc); font-size: .76rem; font-weight: 800; }
+.ck-bulk__count { padding: .3rem .75rem; border-radius: 99px; background: color-mix(in srgb, var(--ck-acc) 13%, transparent); color: var(--ck-text); font-size: .76rem; font-weight: 800; }
 .ck-mini-note { display: inline-flex; align-items: center; gap: .4rem; font-size: .74rem; font-weight: 700; color: var(--ck-muted); }
 
 .ck-tablewrap { overflow-x: auto; transition: opacity .2s; }
