@@ -62,8 +62,7 @@ export const REJ = {
 export const COL_TITULO = {
   dia: 'cursor-pointer border-0 bg-transparent p-0 text-inherit [&_b]:text-base',
   medico: 'flex min-w-0 items-center gap-1.5 [&>span]:min-w-0 [&>span]:truncate',
-  imprimir:
-    'grid size-6.5 flex-none cursor-pointer place-items-center rounded-lg border border-border bg-card p-0 text-muted-foreground transition duration-200 ease-rebote hover:-translate-y-px hover:border-primary/45 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-92 [&_svg]:size-3.75',
+  imprimir: 'flex-none',
 };
 
 /** Vista Mes (ronda C-ag2b). ag-mes__dia y ag-chip quedan como ganchos del arrastre (arrastreMes.ts) y la leyenda. */

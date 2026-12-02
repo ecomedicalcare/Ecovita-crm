@@ -2,7 +2,7 @@
 
 **Pedido de Carlos (2-dic-2026):** todo el CRM debe verse y comportarse igual en cada módulo, como los CRM modernos
 (Linear, Attio, HubSpot, Twenty, Atomic CRM). Salen de la auditoría de la Agenda con tres agentes:
-`auditor-tokens-paleta` (TOK), `auditor-patrones-crm` (CRM) y `auditor-componentes` (CMP). Mandan CLAUDE.md y
+`auditor-tokens-paleta` (TOK), `auditor-patrones-crm` (CRM) y `auditor-componentes` (CMP). Las piezas de la §4 se ven en `/kit` › «Piezas comunes». Mandan CLAUDE.md y
 `docs/plan-css-propio.md` (R1–R10); este documento los concreta. Cada módulo que se migre los cumple antes de cerrarse.
 
 ## 1. Principio
@@ -49,21 +49,21 @@ kit, se muestra en `/kit` con todos sus estados y luego se usa (R4, R10). Si una
 
 | Papel | Pieza | Estado hoy |
 |---|---|---|
-| Acción | `Boton` (primario, secundario, fantasma), con `presionado` y `ocupado` (con `Spinner`) | Falta `presionado`, `ocupado` sin spinner y `ghost` sale con borde (CRM-011) |
-| Pastilla de estado, origen, etiqueta | `<Estado tono color? punto?>` | **Crear.** Hoy hay 5 recetas más `.ck-tag` |
-| Filtro o leyenda que se enciende, ficha que se quita | `<Chip seleccionado? contador? quitable?>` | **Crear** (el `.ck-chip` viejo no tiene componente) |
-| Opción elegible en rejilla (horarios, métodos de pago, columnas) | `<Opcion>` dentro de `<GrupoOpciones>` | **Crear.** Hoy hay 4 aspectos de «seleccionado» |
+| Acción | `Boton` (primario, secundario, fantasma), con `presionado` y `ocupado` (con `Spinner`) | `presionado` (gris hundido) y `ocupado` (con `Spinner`) hechos, en revisión. Falta: `ghost` sale con borde (CRM-011) |
+| Pastilla de estado, origen, etiqueta | `<Estado tono color? punto? icono?>` | Hecha, en revisión (`components/ecognia/Insignias.tsx`) |
+| Filtro o leyenda que se enciende, ficha que se quita | `<Chip seleccionado? contador? color? onQuitar?>` | Hecha, en revisión (`components/ecognia/Chips.tsx`) |
+| Opción elegible en rejilla (horarios, métodos de pago, columnas) | `<Opcion>` dentro de `<GrupoOpciones>` | Hecha, en revisión (`Chips.tsx`) |
 | 2 o 3 opciones | `Alternar` | Existe. Hay 3 segmentados hechos a mano que deben pasar |
 | 3 o más secciones | `PestanasGoo` | Existe y se usa bien |
-| Indicador o cifra | `<Dato>` (extiende `KpiChispa`) | **Crear.** Hoy hay 3 recetas |
-| Sección de panel, drawer o modal | `<SeccionPanel titulo icono? extra?>` | **Crear.** Hoy hay 5 recetas, que anulan el kit con `!` |
-| Aviso en pantalla y nota bajo un campo | `<Aviso tono>` y `<NotaCampo tono>` | **Crear.** Hoy hay 5 recetas |
-| Lista de pares clave-valor | `<Pares>` | **Crear.** Hoy hay 6 recetas |
-| Tarjeta con franja de color (cita) | `<TarjetaTono densidad="chip,fila,tarjeta,bloque">` | **Crear.** Hoy hay 5 variantes de la cita |
-| «+N» | `<BotonMas>` | **Crear.** Hoy hay 3 estilos |
-| Contador | `<Contador tono>` | **Crear** |
-| Caja de ícono | `<CajaIcono tamano tono>` | **Crear.** Hoy hay 4 recetas |
-| Casilla | `Casilla` (el `Checkbox` de shadcn con el aspecto del kit) | Exportar en el kit |
+| Indicador o cifra | `<Dato>` | Hecha, en revisión (`components/ecognia/Bloques.tsx`) |
+| Sección de panel, drawer o modal | `<SeccionPanel titulo icono? extra?>` | Hecha, en revisión (`Bloques.tsx`) |
+| Aviso en pantalla y nota bajo un campo | `<Aviso tono>` y `<NotaCampo tono>` | Hechas, en revisión (`Bloques.tsx`) |
+| Lista de pares clave-valor | `<Pares>` | Hecha, en revisión (`Bloques.tsx`) |
+| Tarjeta con franja de color (cita) | `<TarjetaTono densidad="chip,fila,tarjeta,bloque">` | Hecha, en revisión (`components/ecognia/TarjetaTono.tsx`) |
+| «+N» | `<BotonMas>` | Hecha, en revisión (`Insignias.tsx`) |
+| Contador | `<Contador tono>` | Hecha, en revisión (`Insignias.tsx`) |
+| Caja de ícono | `<CajaIcono tamano tono>` | Hecha, en revisión (`Insignias.tsx`) |
+| Casilla | `Casilla` (el `Checkbox` de shadcn con etiqueta y ayuda) | Hecha, en revisión (`Chips.tsx`) |
 | Campos | `Texto`, `Lista`, `Area` | Existen; la Agenda aún usa 48 `ck-input` y 14 `ck-select` crudos |
 | Flotante (vista rápida, filtros, resumen) | `TarjetaFlotante` (Popover de Radix; hoja en el celular) | Existe; la Agenda tiene 3 propios |
 | Desplegable | `Acordeon` | Existe; la Agenda tiene 4 `<details>` |
@@ -119,7 +119,7 @@ seleccionado · deshabilitado · cargando · error**. Reglas comunes:
 
 **Importantes**
 - `text-k-tinta` a 3.5–3.9:1.
-- Faltan los tokens `ok-texto`, `aviso-texto` e `info-texto`.
+- ~~Faltan los tokens `ok-texto`, `aviso-texto` e `info-texto`~~ (hechos en el paso 2).
 - El festivo con dos valores y sin variante oscura.
 - 3 segmentados hechos a mano.
 - 5 variantes de la tarjeta de cita.

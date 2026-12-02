@@ -1,0 +1,249 @@
+/*
+ * Pantalla de turnos de la sala (/tv, plan CSS propio C-ag6). Es una pantalla de pared: siempre oscura y con la letra
+ * en vw para leerse desde lejos. Sus colores van como tokens (bg-tv-fondo, text-tv-tenue…) y sus tamaños fluidos y
+ * efectos como utilidades; el componente solo acomoda. --c es el color de cada sección (lo pone tv-sec / tv-sec-atencion).
+ */
+@theme inline {
+  --color-tv-fondo: #070b16;
+  --color-tv-tarjeta: rgb(17 24 42 / 0.72);
+  --color-tv-linea: rgb(148 163 184 / 0.14);
+  --color-tv-texto: #eef2f8;
+  --color-tv-tenue: #94a3b8;
+  --color-tv-acento: var(--ck-acc, #3b82f6);
+  --color-tv-vio: #8b5cf6;
+  --color-tv-ok: #22c55e;
+  --color-tv-aviso: #f59e0b;
+  --color-tv-apagado: #64748b;
+  --color-tv-lila: #c4b5fd;
+  --color-tv-lila-claro: #e9d5ff;
+  --color-tv-acento-claro: color-mix(in srgb, var(--ck-acc, #3b82f6) 55%, #fff);
+}
+
+/* La TV en pantallas angostas (vista previa en el celular): una columna y el reloj arriba */
+@custom-variant max-tv (@media (max-width: 800px));
+
+/* Raíz: pantalla completa, oscura, sin barras. En pantallas angostas (vista previa) se desplaza. */
+@utility pantalla-tv {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color-scheme: dark;
+  background: var(--color-tv-fondo);
+  color: var(--color-tv-texto);
+  font-family: var(--ck-font, 'Inter', system-ui, sans-serif);
+  @media (max-width: 800px) {
+    position: absolute;
+    overflow-y: auto;
+    min-height: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & *,
+    & *::before {
+      animation: none !important;
+    }
+  }
+}
+@utility sin-cursor {
+  &,
+  & * {
+    cursor: none !important;
+  }
+}
+/* Las tres luces que derivan en el fondo */
+@utility fondo-tv {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  & > i {
+    position: absolute;
+    width: 60vw;
+    height: 60vw;
+    border-radius: 50%;
+    filter: blur(9vw);
+    opacity: 0.32;
+    animation: tv-deriva 38s ease-in-out infinite alternate;
+  }
+  & > i:nth-child(1) {
+    background: var(--color-tv-acento);
+    left: -18vw;
+    top: -30vw;
+  }
+  & > i:nth-child(2) {
+    background: var(--color-tv-vio);
+    right: -22vw;
+    top: 10vh;
+    animation-duration: 46s;
+    opacity: 0.22;
+  }
+  & > i:nth-child(3) {
+    background: #0ea5e9;
+    left: 30vw;
+    bottom: -40vw;
+    animation-duration: 52s;
+    opacity: 0.14;
+  }
+}
+/* Cuando está cerrado, la pantalla queda tenue detrás del cartel */
+@utility tv-apagado {
+  opacity: 0.16;
+  filter: saturate(0.4);
+  transition:
+    opacity 1.2s,
+    filter 1.2s;
+}
+
+/* Espacios y radios fluidos */
+@utility p-tv-cab {
+  padding: 2vw 3vw 0.8vw;
+}
+@utility p-tv-main {
+  padding: 1vw 3vw 1.2vw;
+}
+@utility p-tv-pie {
+  padding: 0 3vw 1.4vw;
+}
+@utility gap-tv {
+  gap: 1.8vw;
+}
+@utility grid-cols-tv {
+  grid-template-columns: 1.15fr 1fr;
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Letra fluida (de menor a mayor) */
+@utility text-tv-pie {
+  font-size: clamp(0.8rem, 1.1vw, 1.2rem);
+}
+@utility text-tv-sub {
+  font-size: clamp(0.9rem, 1.4vw, 1.5rem);
+}
+@utility text-tv-fecha {
+  font-size: clamp(0.9rem, 1.3vw, 1.4rem);
+}
+@utility text-tv-vacio {
+  font-size: clamp(1rem, 1.7vw, 1.9rem);
+}
+@utility text-tv-marca {
+  font-size: clamp(1.1rem, 2vw, 2.2rem);
+}
+@utility text-tv-titulo {
+  font-size: clamp(1.8rem, 4vw, 4.6rem);
+  line-height: 1.02;
+}
+@utility text-tv-reloj {
+  font-size: clamp(2rem, 5.2vw, 5.8rem);
+  line-height: 1;
+}
+
+/* Marca Ecognia con su punto de luz (proporción del logo 159 × 46 para que el punto caiga en la «i») */
+@utility marca-tv {
+  position: relative;
+  display: block;
+  height: clamp(2.4rem, 5vw, 5.6rem);
+  aspect-ratio: 159 / 46;
+  & .eco-luz__punto {
+    box-shadow: 0 0 0.6vw 0.2vw rgba(125, 211, 252, 0.75);
+  }
+}
+/* Título con degradado del blanco al acento */
+@utility titulo-tv {
+  background: linear-gradient(100deg, #fff 30%, color-mix(in srgb, var(--color-tv-acento) 55%, #fff));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility parpadeo-tv {
+  animation: tv-parpadeo 2s steps(1) infinite;
+}
+
+/* Tarjeta de cada sección (--c: acento; Pasando ahora: violeta) */
+@utility tv-sec {
+  --c: var(--color-tv-acento);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9vw;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 1.8vw;
+  border-radius: clamp(1.2rem, 2vw, 2.2rem);
+  background: var(--color-tv-tarjeta);
+  border: 1px solid var(--color-tv-linea);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow:
+    0 1.5vw 4vw -2vw rgb(0 0 0 / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+@utility tv-sec-atencion {
+  --c: var(--color-tv-vio);
+}
+@utility text-tv-h2 {
+  font-size: clamp(1.1rem, 2vw, 2.2rem);
+}
+/* Punto con halo del color de la sección */
+@utility punto-tv {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    0 0 0 0.28em color-mix(in srgb, var(--c) 22%, transparent),
+    0 0 1.2em var(--c);
+}
+@utility contador-tv {
+  padding: 0.15em 0.7em;
+  font-size: 0.7em;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: color-mix(in srgb, var(--c) 45%, #fff);
+}
+@utility gap-tv-lista {
+  gap: 0.8vw;
+}
+
+/* Medidas fluidas sueltas de la cabecera, el pie y el cartel de cerrado */
+@utility marca-tv-fila {
+  margin-bottom: 0.5vw;
+  gap: 1.2vw;
+}
+@utility mt-tv-sub {
+  margin-top: 0.4vw;
+}
+@utility mb-tv-h2 {
+  margin-bottom: 0.3vw;
+}
+@utility ampm-tv {
+  margin-left: 0.35em;
+  font-size: 0.32em;
+}
+@utility gap-tv-pie {
+  gap: 0.55em;
+}
+@utility text-tv-cerrado {
+  font-size: 9vmin;
+}
+@utility text-tv-abre {
+  font-size: 3.4vmin;
+}
+@utility gap-tv-cerrado {
+  gap: 1vh;
+}
+
+@keyframes tv-deriva {
+  to {
+    transform: translate3d(6vw, 4vw, 0) scale(1.08);
+  }
+}
+@keyframes tv-parpadeo {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* Ventana «Pantalla para la sala»: el QR a su medida y el enlace al lado */
+@utility grid-cols-qr {
+  grid-template-columns: auto minmax(0, 1fr);
+}

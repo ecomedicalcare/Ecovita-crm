@@ -1,0 +1,20 @@
+/*
+ * Lo que comparten el CSS global (index.css) y el CSS propio de cada módulo (estilos/modulo-*.css): tokens de @theme,
+ * utilidades propias (@utility) y variantes. No emite nada por sí solo salvo las capas y keyframes de los tokens.
+ */
+/* Tokens de Tailwind + shadcn ligados a --ck-* (plan CSS propio, tw-1). Ver estilos/tokens.css. */
+@import './tokens.css';
+@import './tokens-agenda.css';
+@import './tokens-agenda-anio.css';
+@import './tokens-agenda-cierre.css';
+@import './tokens-agenda-arrastre.css';
+@import './tokens-agenda-tareas.css';
+@import './tokens-agenda-tv.css';
+@import './tokens-agenda-tv-fila.css';
+@import './tokens-agenda-tv-anim.css';
+
+/* Modo oscuro igual que el CRM PHP: <html data-theme="dark"> (lo maneja kit/tema.ts). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Equipos de menos de 300 px (CLAUDE.md pide 240 px): xxs:… solo aplica por debajo de 300 px. */
+@custom-variant xxs (@media (width < 300px));

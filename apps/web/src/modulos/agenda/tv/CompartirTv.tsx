@@ -4,7 +4,7 @@ import type { EnlaceTv } from '@ecovita/shared';
 import { Boton, BotonEnlace, Icono, Modal, confirmar, toast } from '@/kit';
 import { ErrorApi } from '@/lib/api';
 import { crearEnlaceTv, enlaceTv, llamadoPrueba, urlTv } from '../api';
-import './compartir.css';
+import { COMP } from './clases';
 import { copiarTexto } from '@/lib/portapapeles';
 import '@/kit/estilos/modulos/agenda.css';
 
@@ -44,46 +44,46 @@ export function CompartirTv({ abierto, onCerrar, puedeLlamar }: { abierto: boole
 
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Pantalla para la sala" subtitulo="Turnos en el TV o la tablet de la sala de espera" icono="monitor" tamano={url ? 'lg' : undefined}>
-      {!e ? <p className="ag-tvc__txt">Cargando…</p> : !e.compartir ? (
-        <div className="ag-tvc">
-          <p className="ag-tvc__txt">Se abre con tu sesión en este equipo. Para llevarla a un TV o una tablet sin iniciar sesión hace falta el enlace de la pantalla, que comparte quien administra el sistema.</p>
-          <div className="ag-tvc__acc"><BotonEnlace variante="primary" icono="monitor" href={urlTv()} target="_blank" rel="noopener">Abrir aquí</BotonEnlace></div>
+      {!e ? <p className={COMP.txt}>Cargando…</p> : !e.compartir ? (
+        <div className={COMP.raiz}>
+          <p className={COMP.txt}>Se abre con tu sesión en este equipo. Para llevarla a un TV o una tablet sin iniciar sesión hace falta el enlace de la pantalla, que comparte quien administra el sistema.</p>
+          <div className={COMP.acc}><BotonEnlace variante="primary" icono="monitor" href={urlTv()} target="_blank" rel="noopener">Abrir aquí</BotonEnlace></div>
         </div>
       ) : !url ? (
-        <div className="ag-tvc">
-          <p className="ag-tvc__txt">Todavía no hay un enlace para la pantalla. Créalo y podrás enviarlo por correo o WhatsApp, o escanear el código QR desde la tablet.</p>
-          <div className="ag-tvc__acc">
+        <div className={COMP.raiz}>
+          <p className={COMP.txt}>Todavía no hay un enlace para la pantalla. Créalo y podrás enviarlo por correo o WhatsApp, o escanear el código QR desde la tablet.</p>
+          <div className={COMP.acc}>
             <Boton variante="primary" icono="link" ocupado={ocupado} onClick={() => void crear(false)}>Crear enlace</Boton>
             <BotonEnlace variante="ghost" icono="monitor" href={urlTv()} target="_blank" rel="noopener">Ver con mi sesión</BotonEnlace>
           </div>
         </div>
       ) : (
-        <div className="ag-tvc">
-          <div className="ag-tvc__fila">
-            <figure className="ag-tvc__qr">
-              <span dangerouslySetInnerHTML={{ __html: qr }} role="img" aria-label="Código QR del enlace de la pantalla" />
-              <figcaption>Escanéalo con la tablet o el celular</figcaption>
+        <div className={COMP.raiz}>
+          <div className={COMP.fila}>
+            <figure className={COMP.qr}>
+              <span className={COMP.qrImagen} dangerouslySetInnerHTML={{ __html: qr }} role="img" aria-label="Código QR del enlace de la pantalla" />
+              <figcaption className={COMP.qrPie}>Escanéalo con la tablet o el celular</figcaption>
             </figure>
-            <div className="ag-tvc__col">
-              <label className="ag-tvc__lbl" htmlFor="agTvUrl">Enlace de la pantalla (no pide iniciar sesión)</label>
-              <div className="ag-tvc__url">
+            <div className={COMP.col}>
+              <label className={COMP.etiqueta} htmlFor="agTvUrl">Enlace de la pantalla (no pide iniciar sesión)</label>
+              <div className={COMP.url}>
                 <input id="agTvUrl" className="ck-input" value={url} readOnly spellCheck={false} onFocus={(x) => x.target.select()} />
                 <Boton variante="primary" tamano="sm" icono={copiado ? 'check' : 'copy'} onClick={() => void copiar()}>{copiado ? 'Copiado' : 'Copiar'}</Boton>
               </div>
-              <div className="ag-tvc__acc">
+              <div className={COMP.acc}>
                 <BotonEnlace variante="ghost" tamano="sm" icono="external-link" href={url} target="_blank" rel="noopener">Abrir</BotonEnlace>
                 <BotonEnlace variante="ghost" tamano="sm" icono="mail" href={`mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(`${texto}\r\n\r\n${url}`)}`}>Correo</BotonEnlace>
                 <BotonEnlace variante="ghost" tamano="sm" icono="message-circle" href={`https://wa.me/?text=${encodeURIComponent(`${texto}\n${url}`)}`} target="_blank" rel="noopener">WhatsApp</BotonEnlace>
                 {typeof navigator.share === 'function' && <Boton variante="ghost" tamano="sm" icono="send" onClick={() => void navigator.share({ title: asunto, text: texto, url }).catch(() => undefined)}>Compartir</Boton>}
                 {puedeLlamar && <Boton variante="ghost" tamano="sm" icono="bell" onClick={() => void prueba()}>Probar sonido</Boton>}
               </div>
-              <ul className="ag-tvc__pasos">
+              <ul className={COMP.pasos}>
                 <li><Icono n="monitor-smartphone" /> En el TV, la tablet o la PC: abre el navegador y entra al enlace (o ábrelo desde el correo).</li>
                 <li><Icono n="maximize" /> Doble toque para pantalla completa; un toque o «OK» en el control activa la voz.</li>
               </ul>
             </div>
           </div>
-          <p className="ag-tvc__nota"><Icono n="shield" />
+          <p className={COMP.nota}><Icono n="shield" />
             <span>Quien tenga el enlace ve la pantalla de turnos (solo lo que se configuró mostrar). Si se compartió con quien no debía, cámbialo: el anterior deja de funcionar.</span>
             <Boton variante="ghost" tamano="sm" icono="refresh-cw" ocupado={ocupado} onClick={() => void crear(true)}>Cambiar enlace</Boton>
           </p>

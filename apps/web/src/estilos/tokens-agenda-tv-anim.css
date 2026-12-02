@@ -1,0 +1,70 @@
+/* Animaciones de la pantalla de turnos (/tv): las usan las utilidades de tokens-agenda-tv-fila.css. */
+@keyframes tv-entra {
+  from {
+    opacity: 0;
+    transform: translateY(0.8vw) scale(0.985);
+  }
+}
+@keyframes tv-pop {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.3;
+  }
+  40% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes tv-latido {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 1.4vw transparent;
+  }
+}
+@keyframes tv-onda {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(3.6);
+    opacity: 0;
+  }
+}
+@keyframes tv-sube {
+  from {
+    opacity: 0;
+    transform: translateY(2vw) scale(0.97);
+    filter: blur(6px);
+  }
+}
+@keyframes tv-crece {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes tv-aparece {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tv-campana {
+  0%,
+  60%,
+  100% {
+    rotate: 0deg;
+  }
+  10%,
+  30% {
+    rotate: 14deg;
+  }
+  20%,
+  40% {
+    rotate: -12deg;
+  }
+}

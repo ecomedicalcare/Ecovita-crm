@@ -7,8 +7,11 @@ export function Bloque({
   nota,
   nueva,
   vieja,
+  origen = 'components/ui',
 }: {
   titulo: string;
+  /** Carpeta de la pieza nueva (se muestra en la etiqueta). */
+  origen?: string;
   nota?: string;
   nueva: ReactNode;
   vieja?: ReactNode;
@@ -21,7 +24,7 @@ export function Bloque({
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Nueva · components/ui</p>
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Nueva · {origen}</p>
           {nueva}
         </div>
         {vieja && (

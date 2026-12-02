@@ -1,0 +1,185 @@
+import { useId, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { cn } from '@/lib/utils';
+import { Icono } from '@/kit/Icono';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Contador } from './Insignias';
+import { APAGADO, FOCO } from './tonos';
+
+/**
+ * Piezas para elegir (criterios de homogeneidad §4). «Seleccionado» tiene una sola receta en todo el CRM:
+ * borde del acento y fondo gris (`border-primary bg-muted`), con la letra neutra.
+ * - `Chip`: filtro o leyenda que se enciende, o ficha de un filtro aplicado que se quita.
+ * - `Opcion` dentro de `GrupoOpciones`: opción elegible en rejilla (horarios, métodos de pago, columnas).
+ * - `Casilla`: el Checkbox de shadcn con su etiqueta.
+ */
+const ELEGIDO = 'border-primary bg-muted text-foreground';
+
+export function Chip({
+  seleccionado,
+  contador,
+  color,
+  icono,
+  onQuitar,
+  className,
+  children,
+  ...resto
+}: {
+  seleccionado?: boolean;
+  contador?: number;
+  /** Punto de color (leyenda de estados, médicos). */
+  color?: string;
+  icono?: string;
+  /** Si se da, el chip es una ficha de filtro aplicado con su botón para quitarla. */
+  onQuitar?: () => void;
+  children: ReactNode;
+} & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const forma =
+    'inline-flex h-8 max-w-full min-w-0 flex-none items-center gap-1.5 rounded-full border text-xs font-medium transition-colors';
+  const punto = color && (
+    <i
+      aria-hidden
+      style={{ ['--k' as string]: color } as CSSProperties}
+      className="size-2 flex-none rounded-full bg-k"
+    />
+  );
+  if (onQuitar)
+    return (
+      <span className={cn(forma, 'border-border bg-muted pr-1 pl-3 text-foreground', className)}>
+        {punto}
+        <span className="truncate">{children}</span>
+        <button
+          type="button"
+          aria-label={`Quitar filtro: ${typeof children === 'string' ? children : ''}`.trim()}
+          onClick={onQuitar}
+          className={cn(
+            'grid size-6 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground [&_svg]:size-3.5',
+            FOCO,
+          )}
+        >
+          <Icono n="x" />
+        </button>
+      </span>
+    );
+  return (
+    <button
+      type="button"
+      aria-pressed={seleccionado ?? undefined}
+      className={cn(
+        forma,
+        'cursor-pointer px-3 [&>svg]:size-3.5',
+        seleccionado ? ELEGIDO : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
+        FOCO,
+        APAGADO,
+        className,
+      )}
+      {...resto}
+    >
+      {punto}
+      {icono && <Icono n={icono} />}
+      <span className="truncate">{children}</span>
+      {contador != null && <Contador>{contador}</Contador>}
+    </button>
+  );
+}
+
+const COLUMNAS = { 2: 'grid-cols-2', 3: 'grid-cols-2 sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' };
+
+export function GrupoOpciones({
+  etiqueta,
+  multiple,
+  columnas = 3,
+  className,
+  children,
+}: {
+  etiqueta: string;
+  /** Varias a la vez (casillas) en lugar de una sola (radio). */
+  multiple?: boolean;
+  columnas?: keyof typeof COLUMNAS;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role={multiple ? 'group' : 'radiogroup'}
+      aria-label={etiqueta}
+      className={cn('grid gap-2', COLUMNAS[columnas], className)}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function Opcion({
+  seleccionado,
+  multiple,
+  icono,
+  detalle,
+  className,
+  children,
+  ...resto
+}: {
+  seleccionado: boolean;
+  multiple?: boolean;
+  icono?: string;
+  detalle?: ReactNode;
+  children: ReactNode;
+} & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      role={multiple ? 'checkbox' : 'radio'}
+      aria-checked={seleccionado}
+      className={cn(
+        'flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-colors [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground',
+        seleccionado
+          ? cn(ELEGIDO, 'font-semibold inset-ring-1 inset-ring-primary')
+          : 'border-border bg-card text-foreground hover:bg-muted',
+        FOCO,
+        APAGADO,
+        className,
+      )}
+      {...resto}
+    >
+      {icono && <Icono n={icono} />}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="break-words">{children}</span>
+        {detalle && <span className="text-xs font-normal text-muted-foreground tabular-nums">{detalle}</span>}
+      </span>
+      {seleccionado && (
+        <span
+          aria-hidden
+          className="grid size-4 flex-none place-items-center rounded-full bg-primary text-primary-foreground [&_svg]:size-3"
+        >
+          <Icono n="check" />
+        </span>
+      )}
+    </button>
+  );
+}
+
+export function Casilla({
+  etiqueta,
+  ayuda,
+  className,
+  id,
+  ...resto
+}: { etiqueta: ReactNode; ayuda?: ReactNode } & ComponentProps<typeof Checkbox>) {
+  const auto = useId();
+  const i = id ?? auto;
+  return (
+    <div className={cn('flex items-start gap-2.5', className)}>
+      <Checkbox id={i} className="mt-0.5" aria-describedby={ayuda ? `${i}-ayuda` : undefined} {...resto} />
+      <div className="grid gap-0.5">
+        <Label htmlFor={i} className="text-sm font-medium">
+          {etiqueta}
+        </Label>
+        {ayuda && (
+          <p id={`${i}-ayuda`} className="text-xs text-muted-foreground">
+            {ayuda}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

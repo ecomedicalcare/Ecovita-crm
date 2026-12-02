@@ -41,6 +41,7 @@ import { Lista, Sala } from './vistas/Lista';
 import { Rejilla } from './vistas/Rejilla';
 import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
+import '@/estilos/modulo-agenda.css';
 
 /**
  * Agenda = agenda.php, rediseñada a todo el ancho (sin panel lateral): franja de hoy, una barra de mando (vistas,

@@ -1,0 +1,15 @@
+/*
+ * CSS propio de la Agenda (plan CSS propio, C-ag6; Carlos, 2-dic-2026). index.css no busca clases en modulos/agenda
+ * (`@source not`), así que el CSS inicial no carga las utilidades de la Agenda; este archivo se carga con su página
+ * y la pantalla TV.
+ *
+ * Lleva TODAS las utilidades (de todo src/, Agenda incluida), no solo las de la Agenda: dos hojas con utilidades
+ * repetidas se pisan por orden de carga, y una clase de la Agenda que también usa el marco (p. ej. text-xs) le ganaría
+ * a una variante que solo está en la global (md:text-sm). Con el juego completo y ordenado aquí, cada elemento
+ * resuelve igual que con una sola hoja.
+ *
+ * Tokens, utilidades propias (@utility) y variantes salen de referencia.css, sin repetirlos.
+ */
+@reference 'tailwindcss';
+@reference './referencia.css';
+@import 'tailwindcss/utilities.css' layer(utilities) source('../');

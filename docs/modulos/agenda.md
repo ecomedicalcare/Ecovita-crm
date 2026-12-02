@@ -191,6 +191,7 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [ ] Horario hasta las 8 p. m., feriados y domingos: se configuran al migrar Configuraciones.
 
 ## agenda-4b — Pantalla TV de la sala (agenda-tv.php + agenda-tv-compartir.js)
+- [x] Estilo en Tailwind (C-ag6, 2-dic): sin hojas propias; tokens y utilidades en `estilos/tokens-agenda-tv*.css`.
 - [x] `/tv?t=<clave>` sin iniciar sesión (TV / tablet); `/tv` sin clave = vista previa con sesión y «Ver citas». Clave mala → aviso, nunca datos.
 - [x] API `GET /api/tv`: solo lo que se configuró mostrar (iniciales / nombre y apellido / completo, estudio, médico, turno). Nunca teléfono, cédula ni correo.
 - [x] Pasando ahora (el llamado más reciente primero, resaltado) y En espera por orden de LLEGADA con minutos de espera, máximo 8 + «N más», citas que faltan hoy.
