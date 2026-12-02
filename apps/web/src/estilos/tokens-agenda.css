@@ -8,6 +8,10 @@
 @theme inline {
   /* Color de la cita: bg-k, border-k, outline-k, bg-k/10… */
   --color-k: var(--k);
+  /* Relleno con letra clara encima (turno, cabecera): el color de la cita con la luminosidad limitada, para 4.5:1 */
+  --color-k-relleno: oklch(from var(--k) min(l, 0.48) c h);
+  /* Igual para la burbuja del médico (--m lo pone el componente) */
+  --color-m-relleno: oklch(from var(--m) min(l, 0.48) c h);
   /* El acento tal cual (sin oscurecer como primary): barras e indicadores dentro de paneles con su propio acento */
   --color-acento: var(--ck-acc);
   /* Color de un estado en la leyenda del pie: bg-c, border-c/55… */

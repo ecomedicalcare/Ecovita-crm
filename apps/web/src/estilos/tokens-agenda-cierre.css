@@ -167,11 +167,11 @@
     0 2px 8px rgb(15 23 42 / 0.08);
 }
 @utility cara-tarjeta {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--ck-acc) 9%, var(--ck-card)), var(--ck-card) 70%);
+  background: var(--ck-card);
   box-shadow: 0 10px 24px -18px rgb(15 23 42 / 0.5);
 }
 @utility cara-reverso {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--ck-acc) 18%, var(--ck-card)), var(--ck-card));
+  background: var(--ck-soft);
   box-shadow: 0 10px 24px -18px rgb(15 23 42 / 0.5);
 }
 @utility animate-panel {
@@ -229,7 +229,7 @@
 }
 /* Cabecera con el color del estado de la cita (--k) que se oscurece hacia la esquina. */
 @utility cabeza-estado {
-  background: linear-gradient(135deg, var(--k), color-mix(in srgb, var(--k) 55%, #0f172a));
+  background: linear-gradient(135deg, oklch(from var(--k) min(l, 0.48) c h), color-mix(in srgb, var(--k) 55%, #0f172a));
 }
 @keyframes agTarEntra {
   from {

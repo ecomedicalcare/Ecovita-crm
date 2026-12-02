@@ -50,9 +50,9 @@ export const LINEA = {
   fila: 'grid grid-cols-linea items-center gap-2',
   costo: 'text-right tabular-nums',
   medico: 'max-sm:col-span-full max-sm:row-start-2',
-  descuentoBoton: (on: boolean) => cn(on && 'bg-primary/12 text-foreground'),
+  descuentoBoton: (on: boolean) => cn(on && 'bg-muted text-foreground'),
   descuento:
-    'col-span-full mt-0.5 mb-1 flex flex-wrap items-center gap-2 rounded-xl text-xs border border-dashed border-primary/30 bg-primary/6 px-2.5 py-2 [&>svg]:size-4 [&>svg]:text-muted-foreground [&_.ck-input]:h-8 [&_.ck-input]:w-26 [&_.ck-input]:flex-none',
+    'col-span-full mt-0.5 mb-1 flex flex-wrap items-center gap-2 rounded-xl text-xs border border-dashed border-border bg-muted/60 px-2.5 py-2 [&>svg]:size-4 [&>svg]:text-muted-foreground [&_.ck-input]:h-8 [&_.ck-input]:w-26 [&_.ck-input]:flex-none',
   tipo: 'inline-flex rounded-full bg-foreground/7 p-0.5 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-2.5 [&_button]:py-1 [&_button]:text-xs [&_button]:font-bold [&_button]:text-muted-foreground [&_button]:transition-colors [&_button[aria-checked=true]]:bg-card [&_button[aria-checked=true]]:text-foreground [&_button[aria-checked=true]]:shadow-xs',
   neto: 'ml-auto inline-flex items-baseline gap-1.5 text-foreground tabular-nums [&_small]:font-medium [&_small]:text-muted-foreground [&_small]:line-through',
 };

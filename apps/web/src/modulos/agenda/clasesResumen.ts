@@ -28,7 +28,7 @@ export const RV = {
   pendiente: 'text-aviso! [&_b]:text-aviso!',
   estados: 'mt-1 grid grid-cols-3 gap-1.5 [&>span]:flex [&>span]:flex-col [&>span]:items-center [&>span]:gap-0.5 [&>span]:rounded-lg [&>span]:px-1 [&>span]:py-2 [&>span]:text-xs [&>span]:text-muted-foreground [&_b]:text-xl [&_b]:leading-normal [&_b]:font-extrabold',
   origen: 'mt-1.5 inline-flex items-center gap-1 text-muted-foreground [&_svg]:size-3.5',
-  promedio: 'mt-auto flex items-baseline justify-between rounded-md bg-primary/10 px-2.5 py-2 text-xs leading-normal [&_b]:text-base [&_b]:text-foreground',
+  promedio: 'mt-auto flex items-baseline justify-between rounded-md bg-muted px-2.5 py-2 text-xs leading-normal [&_b]:text-base [&_b]:text-foreground',
 };
 
 /** Cada estado en «Citas», con su color semántico (no cambia con la paleta). */

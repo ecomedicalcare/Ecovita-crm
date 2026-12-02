@@ -37,12 +37,11 @@ export const REJ = {
       `ag-rej__col relative min-w-0 border-l border-border/80`,
       o.off && 'bg-rayado-off',
       o.festivo && 'bg-rayado-festivo',
-      o.hoy && !o.off && !o.festivo && 'bg-primary/3',
       o.creable && 'cursor-copy',
     ),
   linea: `absolute inset-x-0 h-px bg-border/80`,
   /* «+N»: las citas que no caben en los carriles de la columna; abre la ventana del día */
-  mas: 'ag-bloque absolute z-2 flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-primary/50 bg-card/90 px-1 text-2xs font-bold text-foreground tabular-nums shadow-xs transition hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+  mas: 'ag-bloque absolute z-2 flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-border bg-card/90 px-1 text-2xs font-bold text-foreground tabular-nums shadow-xs transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
   fuera: 'pointer-events-none absolute inset-x-0 bg-fuera',
   pausa: 'pointer-events-none absolute inset-x-0 bg-rayado-pausa',
   ahora:
@@ -79,7 +78,7 @@ export const MES = {
     ),
   numero: (hoy: boolean, fuera: boolean) =>
     cn(
-      'flex cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-1 py-0.5 text-foreground hover:bg-primary/6 [&_b]:text-sm',
+      'flex cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-1 py-0.5 text-foreground hover:bg-muted [&_b]:text-sm',
       hoy && '[&_b]:inline-grid [&_b]:size-6.5 [&_b]:place-items-center [&_b]:rounded-full [&_b]:bg-primary [&_b]:bg-degradado [&_b]:text-primary-foreground',
       fuera && '[&_b]:opacity-45',
     ),

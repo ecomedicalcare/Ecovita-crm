@@ -24,7 +24,7 @@ export const cita = (o: OpcCita) =>
 export const CITA = {
   hora: 'flex min-w-0 shrink-0 items-center gap-1 text-2xs leading-tight font-bold whitespace-nowrap text-k-tinta',
   horaTexto: 'min-w-0 truncate @max-cita-m:text-micro @max-cita-s:hidden',
-  turno: 'rounded-sm bg-k px-1 text-white not-italic @max-cita-l:hidden',
+  turno: 'rounded-sm bg-k-relleno px-1 text-primary-foreground not-italic @max-cita-l:hidden',
   nombre: (corto?: boolean) =>
     cn('flex items-center gap-0.5 truncate text-xs leading-tight @max-cita-m:text-2xs', corto && 'min-w-0'),
   estudio: (corto?: boolean, detalle?: boolean) =>
@@ -38,7 +38,7 @@ export const CITA = {
   horaDet: 'text-foreground',
   nombreDet: 'flex items-center gap-0.5 text-k-tinta',
   separador: 'text-muted-foreground',
-  turnoDet: 'ml-1.5 rounded-sm bg-k px-1 text-2xs font-bold text-white not-italic',
+  turnoDet: 'ml-1.5 rounded-sm bg-k-relleno px-1 text-2xs font-bold text-primary-foreground not-italic',
   datos:
     'flex max-h-4.5 min-w-0 flex-wrap gap-x-3 gap-y-0.5 overflow-hidden pr-5.5 text-2xs leading-tight text-muted-foreground [&_span]:inline-flex [&_span]:items-center [&_span]:gap-1 [&_span]:whitespace-nowrap [&_svg]:size-3',
   pagado: 'font-semibold text-ok',
@@ -54,7 +54,7 @@ export const CITA = {
 /** Burbujas con la inicial de cada médico: arriba a la derecha (Día), en la línea de la hora (compacta) o en el chip del Mes. */
 export const burbujas = (donde: 'detalle' | 'compacta' | 'chip') =>
   cn(
-    'ag-med inline-flex flex-row-reverse [&>i]:grid [&>i]:place-items-center [&>i]:rounded-full [&>i]:font-extrabold [&>i]:text-white [&>i]:not-italic',
+    'ag-med inline-flex flex-row-reverse [&>i]:grid [&>i]:place-items-center [&>i]:rounded-full [&>i]:bg-m-relleno [&>i]:font-extrabold [&>i]:text-primary-foreground [&>i]:not-italic',
     donde === 'detalle' && 'absolute top-1 right-1 [&>i]:-ml-1.25 [&>i]:size-4.5 [&>i]:text-2xs [&>i]:ring-2 [&>i]:ring-card',
     donde === 'compacta' &&
       'static ml-auto flex-none [&>i]:-ml-1 [&>i]:size-3.75 [&>i]:text-micro [&>i]:ring-2 [&>i]:ring-card @max-cita-m:[&>i:not(:first-child)]:hidden',

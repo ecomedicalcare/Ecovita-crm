@@ -37,19 +37,15 @@
 @utility shadow-mes-alzado {
   box-shadow: 0 22px 40px -22px rgb(15 23 42 / 0.5);
 }
-/* Mes en curso: tinte y halo del acento, con su raya de acento a verde arriba. */
+/* Mes en curso: neutro, solo con su raya de acento arriba (criterios de homogeneidad §2). */
 @utility mes-actual {
-  background: linear-gradient(165deg, color-mix(in srgb, var(--ck-acc) 11%, var(--ck-card)), var(--ck-card) 62%);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--ck-acc) 12%, transparent),
-    0 14px 30px -16px color-mix(in srgb, var(--ck-acc) 60%, transparent);
   &::before {
     content: '';
     position: absolute;
     inset: -1px -1px auto;
     height: 3px;
     border-radius: 1rem 1rem 0 0;
-    background: linear-gradient(90deg, var(--ck-acc), #10b981);
+    background: var(--ck-acc);
   }
 }
 @utility bg-rayado-dia {

@@ -687,3 +687,10 @@ En C-ag2a:
   `text-dato`, `text-monto`, `text-chip`, `text-anio`) ni las sombras propias: los tomaba por colores y `cn()` borraba
   la clase que chocaba (p. ej. `text-chip` frente a `text-foreground`, o la letra blanca de las burbujas del médico).
   Ahora están declarados; al crear un tamaño o sombra nuevos, agregarlos ahí.
+
+### C-ag5 hecho (2-dic): contraste y neutros de la Agenda (paso 1 de `docs/criterios-homogeneidad.md`)
+- Tokens `k-relleno` y `m-relleno` (`estilos/tokens-agenda.css`): el color de la cita o del médico con la luminosidad
+  limitada a 0.48, para la letra clara encima (turno, cabecera de la tarjeta, burbuja del médico): 4.5:1 o más.
+- Los contenedores neutros que tomaban un tinte de la paleta pasan a `bg-muted` (15 lugares), y los fondos al pasar a
+  `hover:bg-muted`. La columna de hoy y el mes en curso quedan neutros, con solo su raya de acento.
+- Global: `--color-accent` (el hover de las piezas shadcn) es `var(--ck-soft)`, gris en todo el CRM.

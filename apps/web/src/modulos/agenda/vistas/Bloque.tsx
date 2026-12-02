@@ -24,7 +24,7 @@ export function medicosDe(c: CitaAgenda, marcas?: Map<number, MarcaMedico>) {
 export function Burbujas({ c, marcas, donde = 'chip' }: { c: CitaAgenda; marcas?: Map<number, MarcaMedico>; donde?: 'detalle' | 'compacta' | 'chip' }) {
   const ms = medicosDe(c, marcas);
   if (!ms.length) return null;
-  return <span className={burbujas(donde)}>{ms.slice(0, 3).map((m) => <i key={m.nombre} style={{ backgroundColor: m.color }} title={m.nombre}>{m.ini}</i>)}</span>;
+  return <span className={burbujas(donde)}>{ms.slice(0, 3).map((m) => <i key={m.nombre} style={{ ['--m' as string]: m.color }} title={m.nombre}>{m.ini}</i>)}</span>;
 }
 
 interface Props {
