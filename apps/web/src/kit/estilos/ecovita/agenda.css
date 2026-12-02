@@ -16,23 +16,3 @@
 .ag-estado::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: var(--k); }
 
 /* Mes */
-.ag-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.ag-mes__dow { padding: .45rem .6rem; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--ck-muted); border-bottom: 1px solid var(--ag-line); }
-.ag-mes__dia { min-height: 118px; padding: .35rem .4rem .5rem; border-right: 1px solid var(--ag-line); border-bottom: 1px solid var(--ag-line); display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
-.ag-mes__dia:nth-child(7n) { border-right: 0; }
-.ag-mes__dia.is-fuera { background: color-mix(in srgb, var(--ck-soft) 60%, transparent); }
-.ag-mes__dia.is-fuera .ag-mes__num b { opacity: .45; }
-.ag-mes__dia.is-domingo, .ag-mes__dia.is-festivo { background: color-mix(in srgb, #94a3b8 7%, transparent); }
-.ag-mes__num { display: flex; align-items: center; justify-content: space-between; padding: .15rem .25rem; border: 0; background: none; border-radius: 8px; font: inherit; cursor: pointer; color: var(--ck-text); }
-.ag-mes__num:hover { background: var(--ag-soft); }
-.ag-mes__num b { font-size: .86rem; }
-.ag-mes__dia.is-hoy .ag-mes__num b { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ck-acc); color: #fff; }
-.ag-mes__n { font-size: .66rem; color: var(--ck-muted); }
-.ag-mes__fest { font-size: .66rem; color: #b45309; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-mes__citas { display: flex; flex-direction: column; gap: .18rem; min-width: 0; }
-.ag-chip { display: flex; align-items: center; gap: .3rem; min-width: 0; padding: .14rem .4rem; border: 0; border-left: 3px solid var(--k); border-radius: 6px; font: inherit; font-size: .72rem; text-align: left; cursor: pointer;
-  background: color-mix(in srgb, var(--k) 10%, transparent); color: var(--ck-text); transition-property: background-color, transform; transition-duration: .15s; }
-.ag-chip:hover { background: color-mix(in srgb, var(--k) 18%, transparent); }
-.ag-chip__h { flex-shrink: 0; font-weight: 700; color: color-mix(in srgb, var(--k) 70%, var(--ck-text)); font-variant-numeric: tabular-nums; }
-.ag-chip__n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-mes__mas { align-self: flex-start; border: 0; background: none; padding: .1rem .3rem; font: inherit; font-size: .7rem; font-weight: 700; color: var(--ck-acc); cursor: pointer; }

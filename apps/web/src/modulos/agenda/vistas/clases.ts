@@ -64,3 +64,34 @@ export const COL_TITULO = {
   imprimir:
     'grid size-6.5 flex-none cursor-pointer place-items-center rounded-lg border border-border bg-card p-0 text-muted-foreground transition duration-200 ease-rebote hover:-translate-y-px hover:border-primary/45 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-92 [&_svg]:size-3.75',
 };
+
+/** Vista Mes (ronda C-ag2b). ag-mes__dia y ag-chip quedan como ganchos del arrastre (arrastreMes.ts) y la leyenda. */
+export const MES = {
+  raiz: 'grid grid-cols-7',
+  semana:
+    'border-b border-border/80 px-2.5 py-2 text-xs font-extrabold tracking-wider text-muted-foreground uppercase',
+  dia: (o: { fuera: boolean; domingo: boolean; festivo: boolean; nolab: boolean }) =>
+    cn(
+      'ag-mes__dia flex min-h-29.5 min-w-0 flex-col gap-1 border-r border-b border-border/80 px-1.5 pt-1.5 pb-2 transition-colors max-sm:min-h-16 max-sm:p-1 [&:nth-child(7n)]:border-r-0 [&.is-destino]:rounded-lg [&.is-destino]:bg-primary/12 [&.is-destino]:inset-ring-2 [&.is-destino]:inset-ring-primary',
+      o.nolab ? 'bg-rayado-off' : o.festivo ? 'bg-festivo/7' : o.domingo ? 'bg-fuera' : o.fuera && 'bg-muted/60',
+    ),
+  numero: (hoy: boolean, fuera: boolean) =>
+    cn(
+      'flex cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-1 py-0.5 text-foreground hover:bg-primary/6 [&_b]:text-sm',
+      hoy && '[&_b]:inline-grid [&_b]:size-6.5 [&_b]:place-items-center [&_b]:rounded-full [&_b]:bg-primary [&_b]:bg-degradado [&_b]:text-primary-foreground',
+      fuera && '[&_b]:opacity-45',
+    ),
+  cuantas: 'text-2xs text-muted-foreground',
+  festivo: 'truncate text-2xs text-aviso',
+  tareas:
+    'ag-mes__tareas flex min-w-0 flex-col gap-0.5 empty:hidden max-md:flex-row max-md:flex-wrap max-md:gap-0.75 print:hidden',
+  citas: 'flex min-w-0 flex-col gap-0.75',
+  chip: (movible: boolean) =>
+    cn(
+      'ag-chip flex min-w-0 cursor-pointer items-center gap-1 rounded-md border-0 border-l-3 border-k bg-k/10 px-1.5 py-0.5 text-left text-xs leading-normal text-foreground transition duration-200 ease-rebote hover:-translate-y-px hover:bg-k/18 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-sm:px-1 max-sm:text-2xs [&_.ag-origen]:ml-0.5 [&_.ag-origen]:px-0.5 [&.ag-arr-hueco]:opacity-35 [&.ag-arr-hueco]:outline-1 [&.ag-arr-hueco]:outline-offset-1 [&.ag-arr-hueco]:outline-k [&.ag-arr-hueco]:outline-dashed',
+      movible && 'cursor-grab touch-pan-y select-none',
+    ),
+  chipHora: 'shrink-0 font-bold text-k-tinta tabular-nums max-sm:hidden',
+  chipNombre: 'min-w-0 truncate',
+  mas: 'cursor-pointer self-start border-0 bg-transparent px-1 py-0.5 text-2xs font-bold text-muted-foreground hover:text-foreground',
+};
