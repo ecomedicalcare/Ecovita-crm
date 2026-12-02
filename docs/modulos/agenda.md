@@ -34,7 +34,7 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 | 7 vistas (Día, Semana, Mes, Año, Lista, Médicos, Sala) | **Conservar** | Pestañas del kit (`PestanasGoo`), ?vista= en la dirección y atajos 1–7 |
 | Buscador | **Conservar** | Siempre visible (atajo /) |
 | Filtros (estado, densidad, quitar) | **Optimizar** | Estado, médico y origen en un solo botón «Filtros» con el número de activos. **Densidad: eliminado** (el diseño ya es compacto y responde al tamaño) |
-| Exportar (CSV por rango, imprimir vista), Dashboard, Reporte anual, Recordatorios automáticos, Cierre de caja, Pantalla TV, Tareas, «Más» | **Optimizar** | Uso ocasional: todo en el menú «⋯ Más». Mientras llegan sus rondas (agenda-3/4) abren el CRM |
+| Exportar (CSV por rango, imprimir vista), Dashboard, Reporte anual, Recordatorios automáticos, Cierre de caja, Pantalla TV, Tareas, «Más» | **Optimizar** | Uso ocasional: todo en el menú «⋯ Más». Todo migrado: ninguno abre el CRM |
 | Dos botones «Nueva tarea» en la cabecera | **Eliminar (duplicado)** | Tareas desde «Más» |
 | Menú contextual del clic derecho (ver, editar, confirmar, completar, cancelar, recordatorio, papelera) | **Eliminar (duplicado)** | Todo vive en el detalle; el clic derecho no existe en táctil |
 | Zona «suelta aquí para eliminar» al arrastrar | **Eliminar** | Borrar por accidente al arrastrar es peligroso; la papelera queda como acción explícita (agenda-2) |
@@ -90,7 +90,7 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [x] Ticket de turno (T-05, personas delante, mensaje y pie de Configuraciones) desde el detalle de la cita
 - [x] Cierre de caja: día, semana, mes, año o rango (hasta 366 días), por método y banco, filtros de método y médico, sin nombres
   (conteo de pacientes), elegir qué cobros entran, serie por día o mes, impreso en ticket o en carta
-- [ ] Cierre automático a una hora (configuración + envío): llega con las tareas programadas de agenda-4
+- [x] Cierre automático a una hora (configuración + envío): hecho en agenda-5b
 
 
 ## Lista de paridad (ronda agenda-4a · avisos al paciente)
@@ -105,7 +105,7 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
   administrador) por la ruta `POST /api/cron/agenda` con `X-Cron-Key` = `CRON_SECRET` del .env (sin clave, la ruta no existe)
 - [x] **Interruptor «Envíos automáticos de Ecognia» APAGADO hasta el corte** (decisión de Carlos): mientras el CRM PHP siga en
   uso, sus tareas programadas envían. Los avisos ligados a una acción hecha en Ecognia sí salen (el CRM no los repite)
-- [ ] Resumen diario al administrador y cierre de caja automático: agenda-4c
+- [x] Resumen diario al administrador y cierre de caja automático: agenda-4c y agenda-5b
 - [x] Tareas → módulo propio ([tareas.md](tareas.md)); «⋯ Más › Tareas» y el aviso de tareas ya están en Ecognia
 - [x] agenda-4b: pantalla TV de la sala · [x] agenda-4c: estudios PACS al completar, resumen diario (el cierre automático se hizo en agenda-5b)
 
@@ -115,7 +115,7 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
    cada 30 min con el encabezado `X-Cron-Key`.
 3. Agenda › Avisos y recordatorios › encender «Envíos automáticos de Ecognia».
 
-- [ ] agenda-4: pantalla TV, recordatorios (correo / SMS / WhatsApp) y correos de cancelación / no-show / agradecimiento, estudios PACS automáticos al completar, Tareas
+- [x] agenda-4: pantalla TV, recordatorios (correo / SMS / WhatsApp) y correos de cancelación / no-show / agradecimiento, estudios PACS automáticos al completar, Tareas
 
 ## Cambios respecto del CRM
 - Sin panel lateral; agenda a todo el ancho. Menos botones visibles; ninguno decorativo.
@@ -188,7 +188,7 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 - [x] Hueco «+ 10:15 a. m.» al pasar el puntero (Día, Semana, Médicos) y rebote al soltar una cita (como Semana de Moxen).
 - [x] Lista: cada paciente en su tarjeta. Header: sin botón de cita; en celular el reloj y el clima van en un emergente.
 - [x] Editar cita: horarios con scroll sutil y descuento por estudio (migración 016; el descuento de la cita va sobre la suma).
-- [ ] Horario hasta las 8 p. m., feriados y domingos: se configuran al migrar Configuraciones.
+- [x] Horario hasta las 8 p. m., feriados y domingos: se configuran en Configuración › Horarios y feriados (config-2) y la disponibilidad los respeta.
 
 ## agenda-4b — Pantalla TV de la sala (agenda-tv.php + agenda-tv-compartir.js)
 - [x] Estilo en Tailwind (C-ag6, 2-dic): sin hojas propias; tokens y utilidades en `estilos/tokens-agenda-tv*.css`.

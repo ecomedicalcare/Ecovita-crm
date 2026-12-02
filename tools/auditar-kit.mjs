@@ -39,7 +39,7 @@ const CRITERIOS = [
   }],
   ['Listas', 'Tabla = .ck-lista + .ck-filas (la de Órdenes), con «Acciones»', ({ tsx }) => {
     // los impresos (pdf/) y los editores de documentos (editor/) arman su HTML con <table>: no cuentan. La tabla vieja del kit (.ck-table) sí.
-    const vista = tsx.filter((x) => !/[\\/](pdf|editor)[\\/]/.test(x.f));
+    const vista = tsx.filter((x) => !/[\\/](pdf|editor)[\\/]|[\\/]imprimir\w*\.tsx?$/.test(x.f));
     const viejas = donde(vista, /<table className="ck-table/), otras = cuenta(vista, /<table(?! className="ck-table)\b/g), filas = cuenta(vista, /ck-filas\b/g);
     if (!viejas.length && !otras && !filas) return ['na', ''];
     if (viejas.length) return ['falla', `tabla vieja (.ck-table) en ${viejas.join(', ')}`];
@@ -70,7 +70,7 @@ const CRITERIOS = [
     return sin.length && !sutil ? ['aviso', `barra nativa posible en ${sin.slice(0, 3).join(', ')}`] : ['ok', `${ov.length} hoja(s) con scroll cuidado`];
   }],
   ['Colores', 'Acento con var(--ck-acc) / usePaleta; colores fijos solo semánticos', ({ tsx, css }) => {
-    const acc = cuenta([...tsx, ...css], /--ck-acc|usePaleta/g), fijos = cuenta(tsx, /['"]#[0-9a-fA-F]{6}['"]/g);
+    const acc = cuenta([...tsx, ...css], /--ck-acc|usePaleta|\b(?:bg|text|border|ring|outline|from|to|fill|stroke|accent)-primary\b/g), fijos = cuenta(tsx, /['"]#[0-9a-fA-F]{6}['"]/g);
     return [fijos > 25 && acc < 5 ? 'aviso' : 'ok', `${acc} usos del acento · ${fijos} colores fijos en TSX`];
   }],
   ['Responsive', 'Se ajusta solo: @container o @media en sus hojas (§1g)', ({ css }) => {

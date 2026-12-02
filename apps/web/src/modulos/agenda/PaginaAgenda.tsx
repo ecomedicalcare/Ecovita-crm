@@ -152,7 +152,7 @@ export function PaginaAgenda() {
   };
 
   return (
-    <div className="ck-page ag-page min-h-0 p-0">
+    <div className="ck-page ag-page ck-apilado min-h-0 p-0">
       {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea (como agenda.php); los KPIs debajo */}
       <header className="ck-header ag-cabeza flex-col flex-nowrap items-stretch gap-1">
         <div className="flex min-w-0 flex-nowrap items-center gap-x-3.5 gap-y-1.5 [&>.ck-title]:m-0 [&>.ck-title]:flex-none">
@@ -165,7 +165,7 @@ export function PaginaAgenda() {
         <AvisoFacturas />
       </header>
       {/* Dos franjas como el CRM: herramientas y búsqueda arriba; las vistas a todo el ancho debajo */}
-      <div className="ag-herr @container relative z-45 mt-4 mb-3 flex flex-wrap items-center justify-end gap-y-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-sm print:hidden" ref={barra}>
+      <div className="ag-herr @container relative z-45 flex flex-wrap items-center justify-end gap-y-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-sm print:hidden" ref={barra}>
         <nav className={cn(GRUPO, 'flex-initial @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_.ck-btn]:font-semibold max-sm:[&_.ck-btn]:text-xs @max-2xl:[&_.ck-btn]:min-w-0 @max-2xl:[&_.ck-btn]:justify-center @max-2xl:[&_.ck-btn]:truncate')} aria-label="Herramientas de la agenda">
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
           <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(periodoDe(vista), vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
@@ -178,7 +178,7 @@ export function PaginaAgenda() {
         </div>
         <div className={cn(GRUPO, SEPARADOR, 'flex-1 basis-88 max-w-136 max-lg:basis-full max-lg:max-w-none @max-2xl:max-w-none')}><Filtros f={f} poner={poner} op={op} /></div>
       </div>
-      <PestanasGoo className="relative z-1 mb-3.5 print:hidden" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
+      <PestanasGoo className="relative z-1 print:hidden" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
         activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
       <section className="ag-cal leyenda relative z-1 overflow-hidden rounded-2xl border border-border bg-card print:overflow-visible print:border-border print:bg-white print:shadow-none" data-lg={foco ?? fijo ?? undefined} aria-busy={ev.actualizando}>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-3.5 py-3">
