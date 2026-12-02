@@ -1,9 +1,11 @@
-import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useCapa, useTransicionCapa } from './capas';
 import { Icono } from './Icono';
+import { ContenedorFlotante } from './contenedorFlotante';
 
-const ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const ENFOCABLES =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 let abiertos = 0;
 
 /**
@@ -29,11 +31,26 @@ interface Props {
   children: ReactNode;
 }
 
-export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, icono, tamano, acento, pie, onSubmit, children }: Props) {
+export function Modal({
+  abierto,
+  onCerrar,
+  antesDeCerrar,
+  titulo,
+  subtitulo,
+  icono,
+  tamano,
+  acento,
+  pie,
+  onSubmit,
+  children,
+}: Props) {
   const [montado, visible] = useTransicionCapa(abierto);
   const fuera = useRef(false);
-  const hoja = useRef<HTMLDivElement>(null), arrastre = useRef<{ y: number; dy: number } | null>(null);
+  const hoja = useRef<HTMLDivElement>(null),
+    arrastre = useRef<{ y: number; dy: number } | null>(null);
   const idTitulo = useId();
+  // Los desplegables de Radix se dibujan dentro del diálogo (ver contenedorFlotante.ts)
+  const [caja, setCaja] = useState<HTMLDivElement | null>(null);
   // WCAG 2.4.3: al cerrar, el foco vuelve a lo que lo tenía al abrir (el botón que abrió la ventana)
   const previo = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -46,9 +63,13 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
     const h = hoja.current;
     if (!h.contains(document.activeElement)) h.focus({ preventScroll: true });
     const raiz = document.getElementById('root');
-    abiertos++; raiz?.setAttribute('inert', '');
+    abiertos++;
+    raiz?.setAttribute('inert', '');
     return () => {
-      if (--abiertos <= 0) { abiertos = 0; raiz?.removeAttribute('inert'); }
+      if (--abiertos <= 0) {
+        abiertos = 0;
+        raiz?.removeAttribute('inert');
+      }
       // Ya sin inert, el foco puede volver al botón que abrió la ventana
       const p = previo.current;
       previo.current = null;
@@ -59,10 +80,19 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
   const atrapar = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Tab' || !hoja.current) return;
     const xs = [...hoja.current.querySelectorAll<HTMLElement>(ENFOCABLES)].filter((x) => x.offsetParent !== null);
-    if (!xs.length) { e.preventDefault(); return; }
-    const a = xs[0]!, z = xs[xs.length - 1]!;
-    if (e.shiftKey && (document.activeElement === a || document.activeElement === hoja.current)) { e.preventDefault(); z.focus(); }
-    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    if (!xs.length) {
+      e.preventDefault();
+      return;
+    }
+    const a = xs[0]!,
+      z = xs[xs.length - 1]!;
+    if (e.shiftKey && (document.activeElement === a || document.activeElement === hoja.current)) {
+      e.preventDefault();
+      z.focus();
+    } else if (!e.shiftKey && document.activeElement === z) {
+      e.preventDefault();
+      a.focus();
+    }
   };
   const esHoja = () => window.matchMedia?.('(width < 48rem)').matches; // mismo corte que la hoja en el puente (max-md)
   const bajar = (e: React.PointerEvent) => {
@@ -72,13 +102,15 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
     hoja.current?.classList.add('is-arrastre');
   };
   const mover = (e: React.PointerEvent) => {
-    const a = arrastre.current, h = hoja.current;
+    const a = arrastre.current,
+      h = hoja.current;
     if (!a || !h) return;
     a.dy = Math.max(0, e.clientY - a.y);
     h.style.transform = `translateY(${a.dy}px)`;
   };
   const soltar = () => {
-    const a = arrastre.current, h = hoja.current;
+    const a = arrastre.current,
+      h = hoja.current;
     arrastre.current = null;
     if (!a || !h) return;
     h.classList.remove('is-arrastre');
@@ -112,10 +144,26 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
         if (e.target === e.currentTarget && fuera.current) void intentarCerrar();
       }}
     >
-      <div ref={hoja} className={`ck-modal ${tamano ? `ck-modal--${tamano}` : ''}`} role="dialog" aria-modal="true"
-        aria-labelledby={idTitulo} tabIndex={-1} onKeyDown={atrapar}>
+      <div
+        ref={(n) => {
+          hoja.current = n;
+          setCaja(n);
+        }}
+        className={`ck-modal ${tamano ? `ck-modal--${tamano}` : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={idTitulo}
+        tabIndex={-1}
+        onKeyDown={atrapar}
+      >
         <span className="ck-modal__asa" aria-hidden="true" />
-        <div className="ck-modal__head" onPointerDown={bajar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
+        <div
+          className="ck-modal__head"
+          onPointerDown={bajar}
+          onPointerMove={mover}
+          onPointerUp={soltar}
+          onPointerCancel={soltar}
+        >
           <div className="ck-modal__title">
             {icono && (
               <span className="ck-title__ico">
@@ -131,8 +179,10 @@ export function Modal({ abierto, onCerrar, antesDeCerrar, titulo, subtitulo, ico
             <Icono n="x" />
           </button>
         </div>
-        {cuerpo}
-        {pie && <div className="ck-modal__foot">{pie}</div>}
+        <ContenedorFlotante.Provider value={caja}>
+          {cuerpo}
+          {pie && <div className="ck-modal__foot">{pie}</div>}
+        </ContenedorFlotante.Provider>
       </div>
     </div>,
     document.body,

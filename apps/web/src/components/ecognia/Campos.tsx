@@ -118,7 +118,10 @@ export function Lista({
   onCambiar,
   placeholder = 'Elige una opción',
   deshabilitada,
+  'aria-label': nombre,
 }: Marco & {
+  /** Nombre para el lector de pantalla cuando no lleva etiqueta visible. */
+  'aria-label'?: string;
   opciones: OpcionLista[];
   valor?: string;
   onCambiar: (v: string) => void;
@@ -134,6 +137,7 @@ export function Lista({
           id={i}
           aria-invalid={error ? true : undefined}
           aria-describedby={descrita(i, m)}
+          aria-label={nombre}
           className={cn('w-full min-w-0', BORDE)}
         >
           <SelectValue placeholder={placeholder} />

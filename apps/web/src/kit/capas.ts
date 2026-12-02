@@ -13,6 +13,8 @@ if (typeof document !== 'undefined') {
   document.addEventListener('keydown', (e) => {
     // Una pieza que ya usó el Esc (la burbuja de una gráfica) lo marca con preventDefault y no cierra el modal
     if (e.key !== 'Escape' || !pila.length || e.defaultPrevented) return;
+    // Un calendario, hora o lista abierta (Radix) usa el Esc para cerrarse ella sola: la ventana de abajo sigue abierta
+    if (document.querySelector('[data-radix-popper-content-wrapper]')) return;
     e.preventDefault();
     pila[pila.length - 1]!.cerrar();
   });

@@ -1,91 +1,223 @@
-import { cn } from '@/lib/utils';
-import { FORM, HORAS, horario, nota } from './clases';
 import { useEffect, useRef, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
-import { Boton, Icono } from '@/kit';
+import { cn } from '@/lib/utils';
+import { Boton } from '@/kit';
 import { useScrollSutil } from '@/kit/useScrollSutil';
+import { Lista } from '@/components/ecognia/Campos';
+import { CampoFecha, CampoHora } from '@/components/ecognia/CamposTiempo';
+import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { disponibilidad, primerHueco, type Slot } from '../api';
 import { diaCorto, h12 } from '../util';
+import { horario } from './clases';
 import type { FormCita, Poner } from './estado';
 
 /**
- * «Cuándo» de la cita: fecha, hora y médico, los horarios libres del día y «Primer hueco libre». ag-1c (paridad con el PHP):
- * junto a la hora sale su motivo («Horario disponible», «ocupado», «fuera de horario», feriado o ausencia del médico) y el
- * primer hueco ofrece dos opciones más (otra del mismo día y la de otro día).
+ * «Cuándo» de la cita (columna derecha de la ventana, propuesta B aprobada por Carlos el 2-dic-2026): médico, fecha y hora
+ * (campos del kit, hora en 12 h), el motivo de la hora elegida, «Primer hueco libre» con sus otras opciones y los horarios
+ * libres del día por mañana y tarde. ag-1c (paridad con el PHP): el motivo dice «Horario disponible», ocupado, fuera de
+ * horario, feriado o ausencia del médico; el primer hueco ofrece otra hora del mismo día y la de otro día.
  */
 type Opcion = { fecha: string; hora: string };
 /** ag-1c: las salas o equipos de los estudios elegidos (los pone el ítem), como «1,4». */
 export const recursosDe = (f: FormCita, op: OpcionesAgenda) =>
-  [...new Set(f.estudios.map((e) => op.estudios.find((o) => o.id === e.item_id)?.recurso_id).filter((x): x is number => !!x))].sort().join(',');
+  [
+    ...new Set(
+      f.estudios.map((e) => op.estudios.find((o) => o.id === e.item_id)?.recurso_id).filter((x): x is number => !!x),
+    ),
+  ]
+    .sort()
+    .join(',');
 
-function motivo(f: FormCita, slots: Slot[] | null, msg: string): { tono: 'ok' | 'warn'; txt: string } | null {
+function motivo(f: FormCita, slots: Slot[] | null, msg: string): { tono: 'ok' | 'aviso'; txt: string } | null {
   if (!f.fecha || !slots) return null;
-  if (!slots.length) return msg ? { tono: 'warn', txt: msg } : null;
+  if (!slots.length) return msg ? { tono: 'aviso', txt: msg } : null;
   if (!f.hora) return null;
   const s = slots.find((x) => x.hora === f.hora);
   if (s?.disponible) return { tono: 'ok', txt: 'Horario disponible' };
-  if (s) return { tono: 'warn', txt: 'Ese horario ya está ocupado (el médico, la sala o el equipo)' };
-  return { tono: 'warn', txt: f.medico_id ? 'Fuera del horario de atención o del médico' : 'Fuera del horario de atención' };
+  if (s) return { tono: 'aviso', txt: 'Ese horario ya está ocupado (el médico, la sala o el equipo)' };
+  return {
+    tono: 'aviso',
+    txt: f.medico_id ? 'Fuera del horario de atención o del médico' : 'Fuera del horario de atención',
+  };
 }
 
-export function Horario({ f, poner, op, dur, excluir }: { f: FormCita; poner: Poner; op: OpcionesAgenda; dur: number; excluir: number }) {
-  const [slots, setSlots] = useState<Slot[] | null>(null), [msg, setMsg] = useState(''), [buscando, setBuscando] = useState(false);
+interface Props {
+  f: FormCita;
+  poner: Poner;
+  op: OpcionesAgenda;
+  dur: number;
+  excluir: number;
+}
+
+export function Horario({ f, poner, op, dur, excluir }: Props) {
+  const [slots, setSlots] = useState<Slot[] | null>(null);
+  const [msg, setMsg] = useState('');
+  const [buscando, setBuscando] = useState(false);
   const [otras, setOtras] = useState<Opcion[]>([]);
   const recs = recursosDe(f, op);
   useEffect(() => {
     if (!f.fecha) return setSlots(null);
     let vivo = true;
-    void disponibilidad(f.fecha, dur, f.medico_id ?? 0, excluir, recs).then((r) => { if (vivo) { setSlots(r.slots); setMsg(r.mensaje); } }).catch(() => vivo && setSlots(null));
-    return () => { vivo = false; };
+    void disponibilidad(f.fecha, dur, f.medico_id ?? 0, excluir, recs)
+      .then((r) => {
+        if (vivo) {
+          setSlots(r.slots);
+          setMsg(r.mensaje);
+        }
+      })
+      .catch(() => vivo && setSlots(null));
+    return () => {
+      vivo = false;
+    };
   }, [f.fecha, f.medico_id, dur, excluir, recs]);
   useEffect(() => setOtras([]), [f.medico_id, dur, recs]); // otro médico u otra duración: las opciones viejas ya no sirven
-  const ir = (o: Opcion) => { poner('fecha', o.fecha); poner('hora', o.hora); };
+  const ir = (o: Opcion) => {
+    poner('fecha', o.fecha);
+    poner('hora', o.hora);
+  };
   const primero = async () => {
     setBuscando(true);
     try {
       const r = await primerHueco(f.fecha || op.hoy, dur, f.medico_id ?? 0, excluir, recs);
-      if (r.encontrado && r.primero) { ir(r.primero); setOtras(r.opciones ?? []); } else { setOtras([]); setMsg(r.mensaje ?? 'Sin horarios libres.'); }
-    } finally { setBuscando(false); }
+      if (r.encontrado && r.primero) {
+        ir(r.primero);
+        setOtras(r.opciones ?? []);
+      } else {
+        setOtras([]);
+        setMsg(r.mensaje ?? 'Sin horarios libres.');
+      }
+    } finally {
+      setBuscando(false);
+    }
   };
   const m = motivo(f, slots, msg);
+  const medicos = [
+    { valor: '0', etiqueta: 'Sin asignar' },
+    ...op.medicos.map((x) => ({
+      valor: String(x.id),
+      etiqueta: `${x.titulo} ${x.nombre} ${x.apellido}${x.especialidad ? ` · ${x.especialidad}` : ''}`,
+    })),
+  ];
   return (
-    <section className={FORM.seccion}>
-      <h3><Icono n="calendar-clock" /> Cuándo <small>{dur} min</small></h3>
-      <div className={cn('ck-grid ck-grid--3', FORM.campos)}>
-        <label className="ck-field"><span className="ck-label">Fecha <span className="req">*</span></span><input type="date" className="ck-input" value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></label>
-        <label className="ck-field"><span className="ck-label">Hora <span className="req">*</span></span><input type="time" className="ck-input" step={300} value={f.hora} onChange={(e) => poner('hora', e.target.value)} />
-          {m && <small className={nota(m.tono === 'ok' ? 'ok' : 'aviso')} role="status"><Icono n={m.tono === 'ok' ? 'circle-check' : 'triangle-alert'} />{m.txt}</small>}</label>
-        <label className="ck-field"><span className="ck-label">Médico</span>
-          <select className="ck-select" value={f.medico_id ?? ''} onChange={(e) => poner('medico_id', Number(e.target.value) || null)}>
-            <option value="">Sin asignar</option>{op.medicos.map((x) => <option key={x.id} value={x.id}>{x.titulo} {x.nombre} {x.apellido}{x.especialidad ? ` · ${x.especialidad}` : ''}</option>)}
-          </select></label>
+    <SeccionPanel titulo="Cuándo" icono="calendar-clock" extra={<Duracion f={f} poner={poner} dur={dur} />}>
+      <Lista
+        etiqueta="Médico"
+        opciones={medicos}
+        valor={String(f.medico_id ?? 0)}
+        onCambiar={(v) => poner('medico_id', Number(v) || null)}
+      />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <CampoFecha etiqueta="Fecha" obligatorio valor={f.fecha} onCambiar={(v) => poner('fecha', v)} />
+        <CampoHora etiqueta="Hora" obligatorio valor={f.hora} onCambiar={(v) => poner('hora', v)} />
       </div>
-      <div className={HORAS.fila}>
-        <Boton variante="soft" tamano="sm" icono="sparkles" ocupado={buscando} onClick={() => void primero()}>Primer hueco libre</Boton>
-        {f.fecha && slots && slots.length > 0 && <span className="ck-hint">{diaCorto(f.fecha)} · {slots.filter((s) => s.disponible).length} horarios libres</span>}
+      {m && (
+        <NotaCampo tono={m.tono === 'ok' ? 'ok' : 'aviso'} className="-mt-1">
+          <span role="status">{m.txt}</span>
+        </NotaCampo>
+      )}
+      <div className="flex flex-col gap-2 rounded-xl border border-dashed border-border bg-card/60 p-2.5">
+        <Boton variante="soft" icono="sparkles" ocupado={buscando} onClick={() => void primero()} className="w-full">
+          Primer hueco libre
+        </Boton>
+        {otras.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Otras opciones">
+            <span className="text-xs text-muted-foreground">Otras opciones:</span>
+            {otras.map((o) => (
+              <button
+                key={`${o.fecha}${o.hora}`}
+                type="button"
+                className={horario(f.fecha === o.fecha && f.hora === o.hora)}
+                onClick={() => ir(o)}
+              >
+                {diaCorto(o.fecha)} · {h12(o.hora)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      {otras.length > 0 && (
-        <div className={HORAS.otras} role="group" aria-label="Otras opciones">
-          <span className="ck-hint">Otras opciones:</span>
-          {otras.map((o) => <button key={`${o.fecha}${o.hora}`} type="button" className={horario(f.fecha === o.fecha && f.hora === o.hora)} onClick={() => ir(o)}>{diaCorto(o.fecha)} · {h12(o.hora)}</button>)}
-        </div>)}
-      {slots && slots.length > 0 && <ListaSlots slots={slots} hora={f.hora} poner={(h) => poner('hora', h)} />}
-    </section>
+      {f.fecha && slots && slots.length > 0 && (
+        <Libres fecha={f.fecha} slots={slots} hora={f.hora} poner={(h) => poner('hora', h)} />
+      )}
+    </SeccionPanel>
   );
 }
 
-/** Los horarios del día: sin barra nativa, con los bordes que se desvanecen y la rayita fina del kit; el elegido queda a la vista. */
-function ListaSlots({ slots, hora, poner }: { slots: Slot[]; hora: string; poner: (h: string) => void }) {
-  const caja = useRef<HTMLDivElement>(null), lista = useRef<HTMLDivElement>(null);
-  useScrollSutil(lista, caja, [slots.length]);
-  useEffect(() => { lista.current?.querySelector<HTMLElement>('.ag-slot.is-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [hora, slots.length]);
+/** Duración de la cita: la calculada por los estudios o la que se escriba (5 a 480 min). */
+function Duracion({ f, poner, dur }: { f: FormCita; poner: Poner; dur: number }) {
   return (
-    <div className={HORAS.caja} ref={caja}>
-      <div className={HORAS.lista} ref={lista} role="listbox" aria-label="Horarios del día">
-        {slots.map((s) => (
-          <button key={s.hora} type="button" role="option" aria-selected={hora === s.hora} disabled={!s.disponible}
-            className={horario(hora === s.hora)} onClick={() => poner(s.hora)}>{h12(s.hora)}</button>
-        ))}
+    <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+      Duración
+      <input
+        className="h-7 w-14 rounded-md border border-input bg-transparent px-2 text-right text-xs text-foreground tabular-nums shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+        inputMode="numeric"
+        placeholder={String(dur)}
+        aria-label="Duración en minutos"
+        value={f.duracion_manual}
+        onChange={(e) => poner('duracion_manual', e.target.value.replace(/\D/g, '').slice(0, 3))}
+      />
+      min
+    </label>
+  );
+}
+
+/** Horarios libres del día, por mañana y tarde: sin barra nativa, con los bordes que se desvanecen; el elegido a la vista. */
+function Libres({
+  fecha,
+  slots,
+  hora,
+  poner,
+}: {
+  fecha: string;
+  slots: Slot[];
+  hora: string;
+  poner: (h: string) => void;
+}) {
+  const caja = useRef<HTMLDivElement>(null);
+  const lista = useRef<HTMLDivElement>(null);
+  useScrollSutil(lista, caja, [slots.length]);
+  useEffect(() => {
+    lista.current
+      ?.querySelector<HTMLElement>('.ag-slot.is-on')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [hora, slots.length]);
+  const libres = slots.filter((s) => s.disponible);
+  const grupos = [
+    { titulo: 'Mañana', horas: libres.filter((s) => s.hora < '12:00') },
+    { titulo: 'Tarde', horas: libres.filter((s) => s.hora >= '12:00') },
+  ].filter((g) => g.horas.length);
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <span className="text-xs font-semibold text-muted-foreground">
+        {diaCorto(fecha)} · {libres.length} de {slots.length} horarios libres
+      </span>
+      <div className="relative" ref={caja}>
+        <div
+          ref={lista}
+          role="listbox"
+          aria-label="Horarios libres del día"
+          className="scroll-oculto flex max-h-56 flex-col gap-3 overflow-y-auto px-0.5 py-1"
+        >
+          {grupos.map((g) => (
+            <div key={g.titulo} role="group" aria-label={g.titulo} className="flex flex-col gap-1.5">
+              <span className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">{g.titulo}</span>
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+                {g.horas.map((s) => (
+                  <button
+                    key={s.hora}
+                    type="button"
+                    role="option"
+                    aria-selected={hora === s.hora}
+                    className={cn(horario(hora === s.hora), 'whitespace-nowrap')}
+                    onClick={() => poner(s.hora)}
+                  >
+                    {h12(s.hora)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          {!libres.length && <span className="text-xs text-muted-foreground">No quedan horarios libres este día.</span>}
+        </div>
       </div>
     </div>
   );

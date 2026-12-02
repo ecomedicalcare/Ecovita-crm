@@ -15,8 +15,8 @@ const MuestraPrimitivas = lazy(() => import('./primitivas/MuestraPrimitivas'));
 const MuestraComparar = lazy(() => import('./comparar/MuestraComparar'));
 // Piezas comunes del CRM (criterios de homogeneidad), en revisión con Carlos.
 const MuestraComunes = lazy(() => import('./comunes/MuestraComunes'));
-// Propuestas de la ventana «Nueva cita» (Carlos, 2-dic-2026).
-const MuestraCita = lazy(() => import('./cita/MuestraCita'));
+// Fecha y hora del kit (Carlos, 2-dic-2026).
+const MuestraTiempo = lazy(() => import('./MuestraTiempo'));
 
 /**
  * Muestra del kit visual (solo superadmin): todas las piezas de crm-kit en una página, para comparar
@@ -64,7 +64,7 @@ export function PaginaKit() {
             { valor: 'primitivas', etiqueta: 'Primitivas nuevas', icono: 'shapes', color: 'var(--ck-acc)' },
             { valor: 'comparar', etiqueta: 'Kit vs shadcn', icono: 'git-compare', color: 'var(--ck-acc)' },
             { valor: 'comunes', etiqueta: 'Piezas comunes', icono: 'shapes', color: 'var(--ck-acc)' },
-            { valor: 'cita', etiqueta: 'Nueva cita', icono: 'calendar-plus', color: 'var(--ck-acc)' },
+            { valor: 'tiempo', etiqueta: 'Fecha y hora', icono: 'calendar-clock', color: 'var(--ck-acc)' },
           ]}
           paneles={{
             botones: <MuestraBotones />,
@@ -90,9 +90,9 @@ export function PaginaKit() {
                 <MuestraComunes />
               </Suspense>
             ),
-            cita: (
+            tiempo: (
               <Suspense fallback={null}>
-                <MuestraCita />
+                <MuestraTiempo />
               </Suspense>
             ),
           }}
