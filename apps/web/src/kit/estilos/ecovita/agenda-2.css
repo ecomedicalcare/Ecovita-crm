@@ -1,38 +1,5 @@
 /* Agenda · rejilla de horas (Día, Semana, Por médico), Lista, Sala de espera y detalle de la cita. */
-.ag-rej { --gut: 64px; display: flex; flex-direction: column; }
-.ag-rej__cab, .ag-rej__sinhora { display: grid; grid-template-columns: var(--gut) repeat(var(--cols), minmax(120px, 1fr)); border-bottom: 1px solid var(--ag-line); }
-.ag-rej__col-h { padding: .5rem .6rem; font-size: .8rem; font-weight: 700; border-left: 1px solid var(--ag-line); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-rej__col-h small { display: block; font-weight: 600; font-size: .68rem; color: var(--ck-muted); overflow: hidden; text-overflow: ellipsis; }
-.ag-rej__col-h.is-hoy { color: var(--ck-text); box-shadow: inset 0 -2px 0 var(--ck-acc); }
-.ag-rej__col-h.is-off { color: var(--ck-muted); }
-.ag-rej__dlink { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
-.ag-rej__dlink b { font-size: 1rem; }
-.ag-rej__sinhora > div { display: flex; flex-direction: column; gap: 3px; padding: 4px; border-left: 1px solid var(--ag-line); }
-.ag-rej__gut { padding: .5rem; font-size: .66rem; color: var(--ck-muted); }
-.ag-rej__cuerpo { display: grid; grid-template-columns: var(--gut) repeat(var(--cols), minmax(120px, 1fr)); max-height: min(70vh, 760px); overflow: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ck-muted) 35%, transparent) transparent; }
-.ag-rej__horas { position: relative; }
-.ag-rej__horas span { position: absolute; right: .5rem; transform: translateY(-50%); font-size: .68rem; color: var(--ck-muted); font-variant-numeric: tabular-nums; }
-.ag-rej__horas span:first-child { transform: none; }
-.ag-rej__col { position: relative; border-left: 1px solid var(--ag-line); min-width: 0; }
-.ag-rej__col.is-off { background: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, #94a3b8 8%, transparent) 8px 9px); }
-.ag-rej__col.is-hoy { background: color-mix(in srgb, var(--ck-acc) 3%, transparent); }
-.ag-rej__linea { position: absolute; left: 0; right: 0; height: 1px; background: var(--ag-line); }
-.ag-rej__linea.is-media { opacity: .45; }
-.ag-rej__fuera { position: absolute; left: 0; right: 0; background: color-mix(in srgb, #94a3b8 9%, transparent); pointer-events: none; }
-.ag-rej__fuera.is-pausa { background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, #f59e0b 12%, transparent) 6px 7px); }
-.ag-rej__ahora { position: absolute; left: 0; right: 0; height: 2px; background: #ef4444; z-index: 3; }
-.ag-rej__ahora::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
-.ag-bloque { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 1px; overflow: hidden; padding: .25rem .4rem; border: 0; border-left: 3px solid var(--k); border-radius: 8px;
-  font: inherit; text-align: left; cursor: pointer; color: var(--ck-text); background: color-mix(in srgb, var(--k) 14%, var(--ck-card));
-  box-shadow: 0 1px 2px rgba(15,23,42,.08); transition-property: box-shadow, transform; transition-duration: .15s; }
-.ag-bloque:hover { z-index: 4; box-shadow: 0 8px 20px -10px rgba(15,23,42,.45); }
-.ag-bloque:focus-visible, .ag-chip:focus-visible, .ag-fila:focus-visible, .ag-sala__t:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
-.ag-bloque.is-plano { position: static; }
-.ag-bloque.is-urgente { box-shadow: inset 0 0 0 1px #ef4444; }
-.ag-bloque__h { font-size: .66rem; font-weight: 700; color: color-mix(in srgb, var(--k) 70%, var(--ck-text)); display: flex; gap: .3rem; }
-.ag-bloque__h em { font-style: normal; padding: 0 .3rem; border-radius: 4px; background: var(--k); color: #fff; }
-.ag-bloque__n { font-size: .78rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: .2rem; }
-.ag-bloque__e { font-size: .68rem; color: var(--ck-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag-chip:focus-visible, .ag-fila:focus-visible, .ag-sala__t:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 
 /* Lista */
 .ag-lista { padding: .8rem 1rem 1rem; display: flex; flex-direction: column; gap: 1rem; }
@@ -92,21 +59,12 @@
   .ag-mes__dia { min-height: 64px; padding: .2rem; } .ag-chip__h { display: none; } .ag-chip { font-size: .64rem; padding: .1rem .25rem; }
   .ag-sala { grid-template-columns: minmax(0, 1fr); } .ag-sala__col { border-left: 0; border-top: 1px solid var(--ag-line); }
   .ag-fila { grid-template-columns: 4.6rem minmax(0, 1fr) auto; } .ag-fila__m { display: none; }
-  .ag-rej { --gut: 44px; }
 }
-@media (hover: none) { .ag-chip:hover, .ag-fila:hover, .ag-bloque:hover { background: revert-layer; box-shadow: none; } }
+@media (hover: none) { .ag-chip:hover, .ag-fila:hover { background: revert-layer; box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .ag-sala__c { animation: none; } }
-.ag-bloque.is-corto { flex-direction: row; align-items: center; gap: .4rem; padding-block: 0; }
-.ag-bloque.is-corto .ag-bloque__e { display: none; }
-.ag-bloque.is-corto .ag-bloque__n { min-width: 0; }
 /* Sin cajas dentro del panel: las secciones del detalle solo se separan con aire y una línea */
 .ag-det .ag-det__sec { background: none; border: 0; box-shadow: none; padding: 0 0 .9rem; border-radius: 0; border-bottom: 1px solid var(--ag-line); }
 .ag-det .ag-det__sec:last-of-type { border-bottom: 0; }
-.ag-bloque__h { white-space: nowrap; flex-shrink: 0; }
-.ag-rej__col.is-creable { cursor: copy; }
-.ag-bloque.is-movible { cursor: grab; } .ag-bloque.is-movible:active { cursor: grabbing; }
-.ag-rej__sombra { position: absolute; left: 3px; right: 3px; z-index: 5; border: 2px dashed var(--ck-acc); border-radius: 8px; background: color-mix(in srgb, var(--ck-acc) 12%, transparent); pointer-events: none; }
-.ag-rej__sombra span { position: absolute; top: 2px; left: 6px; font-size: .68rem; font-weight: 800; color: var(--ck-acc); }
 /* Lista de espera */
 .ag-esp { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ag-esp__i { display: flex; align-items: center; gap: .6rem; padding: .7rem 0; border-bottom: 1px solid var(--ag-line); }

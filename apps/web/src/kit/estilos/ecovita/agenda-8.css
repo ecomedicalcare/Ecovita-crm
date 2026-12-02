@@ -1,31 +1,10 @@
 /* Agenda · bloques (burbuja del médico, detalle en Día, se levantan al pasar), festivos / no laborables, pie y zafacón */
-.ag-bloque { will-change: auto; }
-@media (hover: hover) { .ag-bloque:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -12px rgba(15, 23, 42, .5), 0 3px 8px -4px color-mix(in srgb, var(--k) 45%, transparent); } }
 .ag-chip { transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s, background-color .15s; }
 @media (hover: hover) { .ag-chip:hover { transform: translateY(-1px); box-shadow: 0 8px 16px -10px rgba(15, 23, 42, .45); } }
-.ag-med { position: absolute; top: 4px; right: 4px; display: inline-flex; flex-direction: row-reverse; }
-.ag-med i { display: grid; place-items: center; width: 18px; height: 18px; margin-left: -5px; border-radius: 50%; background: var(--m); color: #fff; font-style: normal; font-size: .62rem; font-weight: 800;
-  box-shadow: 0 0 0 2px var(--ck-card); }
-.ag-bloque .ag-med ~ * { padding-right: 1.4rem; }
-.ag-bloque.is-corto .ag-med i { width: 15px; height: 15px; font-size: .55rem; }
 .ag-chip .ag-med { position: static; margin-left: auto; }
 .ag-chip .ag-med i { width: 14px; height: 14px; font-size: .5rem; box-shadow: 0 0 0 1.5px var(--ck-card); }
 /* Día: el bloque con todo (como ag-day-event del CRM) */
-.ag-bloque.is-det { gap: .15rem; padding: .4rem .6rem; border-radius: 10px; }
-.ag-bloque__l1 { display: flex; align-items: baseline; gap: .1rem; min-width: 0; font-size: .84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ag-bloque__l1 .ag-bloque__h { font-size: .84rem; color: var(--ck-text); }
-.ag-bloque__l1 .ag-bloque__n { font-size: .84rem; color: color-mix(in srgb, var(--k) 65%, var(--ck-text)); }
-.ag-bloque__l1 small { margin-left: .3rem; font-size: .7rem; color: var(--ck-muted); }
-.ag-bloque__sep { color: var(--ck-muted); }
-.ag-bloque__t { margin-left: .35rem; padding: 0 .3rem; border-radius: 4px; background: var(--k); color: #fff; font-style: normal; font-size: .64rem; font-weight: 700; }
-.ag-bloque.is-det .ag-bloque__e { font-size: .76rem; }
-.ag-bloque__m { display: flex; flex-wrap: wrap; gap: .1rem .7rem; font-size: .7rem; color: var(--ck-muted); min-width: 0; overflow: hidden; max-height: 1.1rem; }
-.ag-bloque__m span { display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
-.ag-bloque__m svg { width: .8rem; height: .8rem; }
-.ag-bloque__m .is-pagado { color: #059669; font-weight: 600; } .ag-bloque__m .is-pend { color: #d97706; font-weight: 600; }
 /* festivos y no laborables */
-.ag-rej__col.is-festivo { background: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, #8b5cf6 9%, transparent) 8px 9px); }
-.ag-rej__col-h.is-festivo, .ag-rej__col-h.is-festivo small { color: #7c3aed; }
 .ag-mes__dia.is-nolab { background: repeating-linear-gradient(-45deg, transparent 0 7px, color-mix(in srgb, #94a3b8 10%, transparent) 7px 8px); }
 .ag-mes__dia.is-festivo { background: color-mix(in srgb, #8b5cf6 7%, transparent); }
 /* pie interactivo (resaltar por estado) */

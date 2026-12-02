@@ -30,13 +30,6 @@
 @media (hover: hover) { .ag-tmas:hover { background: color-mix(in srgb, var(--ck-acc) 12%, transparent); } }
 
 /* Día y Semana: fila «Tareas» bajo la cabecera, con la misma rejilla que los días */
-.ag-rej__tareas { display: grid; grid-template-columns: var(--gut) repeat(var(--cols), minmax(120px, 1fr)); border-bottom: 1px solid var(--ag-line); background: color-mix(in srgb, var(--ck-acc) 4%, transparent); }
-.ag-rej__tareas > .ag-rej__gut { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: .3rem .2rem; font-weight: 700; text-align: center; }
-.ag-rej__tareas > .ag-rej__gut .crm-ico { width: .9rem; height: .9rem; color: var(--ck-acc); }
-.ag-rej__tareas > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: .3rem .25rem; border-left: 1px solid var(--ag-line); }
-.ag-rej__tareas.is-dia > div { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .45rem .6rem; }
-.ag-rej__tareas.is-dia .ag-tchip { max-width: min(20rem, 100%); font-size: .74rem; padding: .25rem .5rem .25rem .3rem; }
-.ag-rej__tareas.is-dia .ag-tchip__chk { width: 1.1rem; height: 1.1rem; }
 
 /* Mes: 1 o 2 tareas sobre las citas del día */
 .ag-mes__tareas { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -56,6 +49,6 @@
   .ag-mes__tareas .ag-tchip__t, .ag-mes__tareas .ag-tchip__cat { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ag-tchip, .ag-tchip__chk, .ag-tchip__chk svg { transition: none; } }
-@media print { .ag-rej__tareas, .ag-mes__tareas, .ag-tper { display: none !important; } }
+@media print { .ag-mes__tareas, .ag-tper { display: none !important; } }
 
 /* Cabecera (Carlos, 22-nov-2026): KPIs en contenedor blanco sutil con degradado atenuado; la fecha junto al título, limpia */

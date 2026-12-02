@@ -19,22 +19,8 @@
 .ck-drawer.ag-cz-panel .ck-drawer__body { overflow-x: hidden; }
 
 /* 3 · bloques compactos (Semana): hora y burbuja en una línea; con poco ancho solo lo esencial */
-.ag-bloque:not(.is-det) { container-type: inline-size; }
-.ag-bloque__h { display: flex; align-items: center; gap: .3rem; min-width: 0; }
-.ag-bloque__hh { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.ag-bloque:not(.is-det) .ag-med { position: static; margin-left: auto; flex: none; }
-.ag-bloque:not(.is-det) .ag-med i { width: 15px; height: 15px; font-size: .52rem; margin-left: -4px; }
-.ag-bloque .ag-med ~ * { padding-right: 0; }
-.ag-bloque.is-det .ag-bloque__l1 { padding-right: 1.4rem; }
-@container (max-width: 150px) { .ag-bloque__h em { display: none; } .ag-bloque__e { display: none; } }
-@container (max-width: 96px) { .ag-bloque__hh { font-size: .58rem; } .ag-bloque .ag-med i:not(:first-child) { display: none; } .ag-bloque__n { font-size: .7rem; } }
-@container (max-width: 64px) { .ag-bloque__hh { display: none; } }
 
 /* 4 · el hueco que se insinúa al pasar el puntero: «+ 10:15 a. m.» (semana.js · .sm-sitio) */
-.ag-sitio { position: absolute; left: 3px; right: 3px; z-index: 1; display: flex; align-items: flex-start; padding: 3px 8px; border-radius: 9px; pointer-events: none;
-  font-style: normal; font-size: .7rem; font-weight: 700; color: var(--ck-acc); font-variant-numeric: tabular-nums;
-  background: color-mix(in srgb, var(--ck-acc) 9%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ck-acc) 38%, transparent);
-  animation: agSitio .18s ease both; transition: top .14s cubic-bezier(.22, 1, .36, 1); }
 @keyframes agSitio { from { opacity: 0; } }
 
 /* 5 · arrastre en Mes */
@@ -43,14 +29,6 @@
 .ag-mes__dia.is-destino { background: color-mix(in srgb, var(--ck-acc) 12%, transparent) !important; box-shadow: inset 0 0 0 2px var(--ck-acc); border-radius: 10px; transition: background-color .15s, box-shadow .15s; }
 
 /* 6 · la impresora junto al nombre del médico (vista Médicos) */
-.ag-rej__med { display: flex; align-items: center; gap: .4rem; min-width: 0; }
-.ag-rej__med > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.ag-rej__impr { flex: none; display: grid; place-items: center; width: 1.65rem; height: 1.65rem; padding: 0; border: 1px solid var(--ck-line); border-radius: 8px; background: var(--ck-card);
-  color: var(--ck-muted); cursor: pointer; transition: color .15s, border-color .15s, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
-.ag-rej__impr svg { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .ag-rej__impr:hover { color: var(--ck-acc); border-color: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)); transform: translateY(-1px); } }
-.ag-rej__impr:active { transform: scale(.92); }
-.ag-rej__impr:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 
 /* 7 · Lista: cada paciente en su propia tarjeta */
 .ag-lista ul { gap: .45rem; }
@@ -61,13 +39,8 @@
 @media (hover: hover) { .ag-fila:hover { background: var(--ck-card); transform: translateY(-2px); box-shadow: 0 14px 26px -16px rgba(15, 23, 42, .5); border-color: color-mix(in srgb, var(--k) 40%, var(--ck-line)) !important; } }
 .ag-fila:active { transform: scale(.995); }
 /* La pista sin espacio al lado de las citas: pastilla compacta encima, a la derecha (la hora siempre se ve) */
-.ag-sitio.is-compacto { left: auto; right: 3px; z-index: 6; height: auto !important; padding: 2px 8px; border-radius: 99px; white-space: nowrap;
-  background: var(--ck-card); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ck-acc) 45%, transparent), 0 8px 18px -8px rgba(15, 23, 42, .4); }
 /* La hora del puntero en la columna de horas (como los calendarios profesionales) */
-.ag-rej__horas .ag-rej__hhint { position: absolute; right: .25rem; z-index: 3; transform: translateY(-50%); padding: 1px 6px; border-radius: 99px; pointer-events: none;
-  font-size: .64rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; color: #fff; background: var(--ck-acc);
-  box-shadow: 0 6px 12px -6px color-mix(in srgb, var(--ck-acc) 80%, transparent); transition: top .14s cubic-bezier(.22, 1, .36, 1); }
-@media (prefers-reduced-motion: reduce) { .ag-sitio, .ag-lista li, .ag-cz__papel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ag-lista li, .ag-cz__papel { animation: none; } }
 
 /* 8 · editar cita: los horarios del día con scroll sutil (sin barra nativa, bordes que se desvanecen) */
 .ag-slots__caja { position: relative; }
