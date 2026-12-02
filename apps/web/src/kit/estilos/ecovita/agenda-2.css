@@ -1,35 +1,8 @@
 /* Agenda · rejilla de horas (Día, Semana, Por médico), Lista, Sala de espera y detalle de la cita. */
-.ag-fila:focus-visible, .ag-sala__t:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 
 /* Lista */
-.ag-lista { padding: .8rem 1rem 1rem; display: flex; flex-direction: column; gap: 1rem; }
-.ag-lista__rango { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; font-size: .78rem; color: var(--ck-muted); }
-.ag-lista__rango label { display: inline-flex; align-items: center; gap: .4rem; }
-.ag-lista__rango .ck-input { width: auto; }
-.ag-lista__dia h4 { margin: 0 0 .35rem; font-size: .9rem; } .ag-lista__dia h4 small { font-weight: 600; color: var(--ck-muted); }
-.ag-lista__dia.is-hoy h4 { color: var(--ck-text); text-decoration: underline 2px var(--ck-acc); text-underline-offset: 4px; }
-.ag-lista ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.ag-fila { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto auto; align-items: center; gap: .8rem; width: 100%; padding: .55rem .7rem; border: 0; border-bottom: 1px solid var(--ag-line);
-  background: none; font: inherit; text-align: left; cursor: pointer; color: var(--ck-text); transition-property: background-color; transition-duration: .15s; }
-.ag-fila:hover { background: var(--ag-soft); }
-.ag-fila__h { font-weight: 700; font-size: .82rem; font-variant-numeric: tabular-nums; }
-.ag-fila__t { display: flex; flex-direction: column; min-width: 0; } .ag-fila__t b, .ag-fila__t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-fila__t small, .ag-fila__m small { color: var(--ck-muted); font-size: .72rem; }
-.ag-fila__m { display: flex; flex-direction: column; align-items: flex-end; font-size: .8rem; font-variant-numeric: tabular-nums; }
 
 /* Sala de espera */
-.ag-sala { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; min-height: 420px; }
-.ag-sala__col { padding: .8rem; border-left: 1px solid var(--ag-line); display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
-.ag-sala__col:first-child { border-left: 0; }
-.ag-sala__col h4 { margin: 0 0 .2rem; display: flex; align-items: center; gap: .4rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ck-muted); }
-.ag-sala__n { margin-left: auto; font-size: .78rem; color: var(--ck-text); }
-.ag-sala__vacio { margin: 0; font-size: .8rem; color: var(--ck-muted); }
-.ag-sala__c { display: flex; flex-direction: column; gap: .45rem; padding: .6rem; border-radius: 12px; border: 1px solid var(--ag-line); border-left: 3px solid var(--k); background: var(--ck-card); animation: ckRise .3s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
-.ag-sala__c .ck-btn { align-self: flex-start; }
-.ag-sala__t { display: flex; flex-direction: column; gap: .1rem; border: 0; background: none; padding: 0; font: inherit; text-align: left; cursor: pointer; color: var(--ck-text); }
-.ag-sala__t small { font-size: .72rem; color: var(--ck-muted); }
-.ag-sala__esp { display: inline-flex; align-items: center; gap: .25rem; }
-.ag-turno { align-self: flex-start; padding: .05rem .45rem; border-radius: 6px; font-size: .72rem; font-weight: 800; background: var(--k); color: #fff; font-variant-numeric: tabular-nums; }
 
 /* Detalle de la cita */
 .ag-det { display: flex; flex-direction: column; gap: 1rem; }
@@ -50,17 +23,6 @@
 .ag-det__hist small { color: var(--ck-muted); margin-left: auto; }
 
 /* Teléfono y tablet */
-@media (max-width: 900px) {
-  .ag-sala { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ag-sala__col:nth-child(3) { border-left: 0; }
-  .ag-sala__col:nth-child(n+3) { border-top: 1px solid var(--ag-line); }
-}
-@media (max-width: 600px) {
-  .ag-sala { grid-template-columns: minmax(0, 1fr); } .ag-sala__col { border-left: 0; border-top: 1px solid var(--ag-line); }
-  .ag-fila { grid-template-columns: 4.6rem minmax(0, 1fr) auto; } .ag-fila__m { display: none; }
-}
-@media (hover: none) { .ag-fila:hover { background: revert-layer; box-shadow: none; } }
-@media (prefers-reduced-motion: reduce) { .ag-sala__c { animation: none; } }
 /* Sin cajas dentro del panel: las secciones del detalle solo se separan con aire y una línea */
 .ag-det .ag-det__sec { background: none; border: 0; box-shadow: none; padding: 0 0 .9rem; border-radius: 0; border-bottom: 1px solid var(--ag-line); }
 .ag-det .ag-det__sec:last-of-type { border-bottom: 0; }

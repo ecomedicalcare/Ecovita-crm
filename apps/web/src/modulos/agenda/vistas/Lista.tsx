@@ -4,6 +4,7 @@ import { useVista } from '@/lib/consulta';
 import { ESTADOS_LISTA, FILTRO_LISTA_VACIO, filtrarLista, type FiltroLista } from './listaFiltro';
 import { ListaFiltros } from './ListaFiltros';
 import { imprimirLista } from './imprimirLista';
+import { ESTADO, LISTA, SALA } from './clasesLista';
 import { Origen } from '../Origen';
 import { Boton, BotonIcono, Icono, Paginacion, Vacio, hace } from '@/kit';
 import { colorDe, diaLargo, dinero, estudiosTxt, h12, nombreEstado, porDia, vis } from '../util';
@@ -28,21 +29,21 @@ export function Lista({ citas: todas, hoy, abrir, desde, hasta, rango, alFiltrar
   const por = [...porDia(citas.slice((p - 1) * POR_PAGINA, p * POR_PAGINA))];
   const fichas = [...f.estados.map((x) => ESTADOS_LISTA.find(([k]) => k === x)?.[1] ?? x), f.pago, f.metodo, f.origen, f.estudio].filter(Boolean) as string[];
   return (
-    <div className="ag-lista">
+    <div className={LISTA.raiz}>
       <ListaFiltros citas={todas} f={f} poner={(c) => setF((a) => ({ ...a, ...c }))} hoy={hoy} desde={desde} hasta={hasta} rango={rango} n={citas.length}
         imprimir={() => imprimirLista(citas, `${diaLargo(desde)} — ${diaLargo(hasta)}`, fichas, centro)} />
       {!por.length ? <Vacio icono="search" titulo={todas.length ? 'Ninguna cita cumple los filtros' : 'No hay citas en estas fechas'} detalle={todas.length ? 'Quita algún filtro o pulsa «Limpiar».' : 'Cambia el rango o los filtros.'} /> : por.map(([d, ls]) => (
-        <section key={d} className={`ag-lista__dia${d === hoy ? ' is-hoy' : ''}`}>
+        <section key={d} className={LISTA.dia(d === hoy)}>
           <h4>{diaLargo(d)} <small>{porDiaTotal.get(d) ?? ls.length} cita{(porDiaTotal.get(d) ?? ls.length) === 1 ? '' : 's'}{d === hoy ? ' · hoy' : ` · ${hace(d)}`}</small></h4>
-          <ul>
+          <ul className={LISTA.filas}>
             {ls.map((c, i) => (
               <li key={c.id} style={{ ['--k' as string]: colorDe(c), ['--i' as string]: Math.min(i, 12) }}>
-                <button type="button" className="ag-fila" data-vis={vis(c)} onClick={() => abrir(c)}>
-                  <span className="ag-fila__h">{c.hora ? h12(c.hora) : 'Sin hora'}</span>
-                  <span className="ag-fila__t"><b>{c.nombre} <Origen c={c} /></b><small>{estudiosTxt(c)}{c.medico_nombre ? ` · ${c.medico_nombre}` : ''}</small></span>
-                  <span className="ag-fila__m">{dinero(c.costo_final)}{c.pagado && <small><Icono n="badge-check" /> Cobrada</small>}
-                    {c.metodo_pago_nombre && <small className="ag-fila__pago"><Icono n="wallet" /> {[c.metodo_pago_nombre, c.cuenta_destino_nombre].filter(Boolean).join(' · ')}</small>}</span>
-                  <span className="ag-estado" style={{ ['--k' as string]: colorDe(c) }}>{nombreEstado(c)}</span>
+                <button type="button" className={LISTA.fila} data-vis={vis(c)} onClick={() => abrir(c)}>
+                  <span className={LISTA.hora}>{c.hora ? h12(c.hora) : 'Sin hora'}</span>
+                  <span className={LISTA.texto}><b>{c.nombre} <Origen c={c} /></b><small>{estudiosTxt(c)}{c.medico_nombre ? ` · ${c.medico_nombre}` : ''}</small></span>
+                  <span className={LISTA.monto}>{dinero(c.costo_final)}{c.pagado && <small><Icono n="badge-check" /> Cobrada</small>}
+                    {c.metodo_pago_nombre && <small className={LISTA.pago}><Icono n="wallet" /> {[c.metodo_pago_nombre, c.cuenta_destino_nombre].filter(Boolean).join(' · ')}</small>}</span>
+                  <span className={ESTADO}>{nombreEstado(c)}</span>
                 </button>
               </li>
             ))}
@@ -69,20 +70,20 @@ export function Sala({ citas, abrir, accion, puede, imprimir }: {
     ['fin', 'Atendidas', 'flag', citas.filter((c) => c.estado === 'completada')],
   ];
   return (
-    <div className="ag-sala">
+    <div className={SALA.raiz}>
       {cols.map(([k, t, ico, ls]) => (
-        <section key={k} className={`ag-sala__col is-${k}`}>
-          <h4><Icono n={ico} /> {t} <span className="ag-sala__n">{ls.length}</span>
-            {k === 'fin' && imprimir && <BotonIcono className="ag-sala__impr" icono="printer" etiqueta="Imprimir el cierre de caja de hoy" onClick={imprimir} />}</h4>
-          {!ls.length && <p className="ag-sala__vacio">Nadie aquí.</p>}
+        <section key={k} className={SALA.col}>
+          <h4 className={SALA.titulo}><Icono n={ico} /> {t} <span className={SALA.cuenta}>{ls.length}</span>
+            {k === 'fin' && imprimir && <BotonIcono className={SALA.imprimir} icono="printer" etiqueta="Imprimir el cierre de caja de hoy" onClick={imprimir} />}</h4>
+          {!ls.length && <p className={SALA.vacio}>Nadie aquí.</p>}
           {ls.map((c, i) => (
-            <article key={c.id} className="ag-sala__c" style={{ ['--k' as string]: colorDe(c), ['--i' as string]: i }}>
-              <button type="button" className="ag-sala__t" onClick={() => abrir(c)}>
-                {c.turno && <span className="ag-turno">{c.turno}</span>}
+            <article key={c.id} className={SALA.tarjeta} style={{ ['--k' as string]: colorDe(c), ['--i' as string]: i }}>
+              <button type="button" className={SALA.boton} onClick={() => abrir(c)}>
+                {c.turno && <span className={SALA.turno}>{c.turno}</span>}
                 <b>{c.nombre} <Origen c={c} corto /></b>
                 <small>{c.hora ? h12(c.hora) : 'Sin hora'} · {estudiosTxt(c)}</small>
-                {k === 'sala' && c.hora_llegada && <small className="ag-sala__esp"><Icono n="hourglass" /> Esperando {hace(c.hora_llegada).replace('hace ', '')}</small>}
-                {k === 'aten' && c.hora_inicio_atencion && <small className="ag-sala__esp"><Icono n="timer" /> Desde {hace(c.hora_inicio_atencion)}</small>}
+                {k === 'sala' && c.hora_llegada && <small className={SALA.espera}><Icono n="hourglass" /> Esperando {hace(c.hora_llegada).replace('hace ', '')}</small>}
+                {k === 'aten' && c.hora_inicio_atencion && <small className={SALA.espera}><Icono n="timer" /> Desde {hace(c.hora_inicio_atencion)}</small>}
               </button>
               {puede && k === 'por' && <Boton variante="soft" tamano="sm" icono="log-in" onClick={() => accion(c, 'llegada')}>Llegó</Boton>}
               {puede && k === 'sala' && <Boton variante="primary" tamano="sm" icono="megaphone" onClick={() => accion(c, 'atencion')}>Pasar a atención</Boton>}

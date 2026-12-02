@@ -24,8 +24,6 @@
 :root[data-theme='dark'] .ag-origen.is-web { color: #a5b4fc; }
 
 /* 5 · impresoras del cierre (barra del calendario y «Atendidas» de la Sala) */
-.ag-sala__impr { margin-left: .2rem; width: 1.8rem; height: 1.8rem; color: var(--ck-acc); }
-.ag-sala__col h4 .ag-sala__n { margin-left: auto; }
 
 /* agenda-6c · vista previa del cierre al tamaño real del papel (ticket 58/80 mm, media carta, carta), escalada para caber */
 .ag-cz__papel, .ag-cz__papel.is-carta { width: calc(var(--papel) * var(--esc, 1)); max-width: 100%; height: min(64vh, 660px); overflow: hidden; }
@@ -55,6 +53,5 @@
 @media print {
   .ag-zafa, .tar-aviso, .ag-tar, .ck-drawer, .ck-modal-ov, .ag-pie__acc { display: none !important; }
   .ag-page, .ag-cal { overflow: visible !important; box-shadow: none !important; border-color: #cbd5e1 !important; background: #fff !important; }
-  .ag-lista, .ag-sala { max-height: none !important; overflow: visible !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

@@ -197,3 +197,36 @@
     stroke-dasharray: 0 400;
   }
 }
+
+/* ── Lista y Sala ── */
+@utility grid-cols-fila {
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto auto;
+}
+@utility grid-cols-fila-movil {
+  grid-template-columns: 4.6rem minmax(0, 1fr) auto;
+}
+@utility grid-cols-filtros {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+}
+/* Entrada escalonada de las filas y tarjetas (--i la pone el componente). */
+@utility animate-entra {
+  animation: agEntra 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+@utility animate-entra-lenta {
+  animation: agEntra 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@keyframes agEntra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* Fila deslizable sin barra (estados de la Lista). */
+@utility scroll-oculto {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
