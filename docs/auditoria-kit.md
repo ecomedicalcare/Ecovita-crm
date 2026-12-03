@@ -66,7 +66,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Botones**: 113 del kit · 29 <button> propios
 - — **Listas**
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 86 usos
+- ✓ **Modales**: 87 usos
 - ✓ **Apilado**: 1 página(s)
 - — **Scroll**
 - ✓ **Colores**: 41 usos del acento · 27 colores fijos en TSX

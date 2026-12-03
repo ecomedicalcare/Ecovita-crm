@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { CitaAgenda } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu } from '@/kit';
+import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia } from '@/kit';
 import { CompartirTv } from './tv/CompartirTv';
 import { ModalExportar } from './reporte/ModalExportar';
 import { useConsulta, useVista } from '@/lib/consulta';
@@ -9,7 +9,7 @@ import * as api from './api';
 import { ejecutar, moverCita } from './acciones';
 import { Filtros, Franja } from './Cabecera';
 import { Pie, type ClaveLg } from './Pie';
-import { Zafacon } from './Zafacon';
+import { SIN_FAB, Zafacon, useBorradas } from './Zafacon';
 import { Detalle } from './Detalle';
 import { ModalCita, type PedidoCita } from './cita/ModalCita';
 import { separar } from './cita/estado';
@@ -65,6 +65,8 @@ export function PaginaAgenda() {
   const [foco, setFoco] = useState<ClaveLg | null>(null);
   const [fijo, setFijo] = useState<ClaveLg | null>(null);
   const [sel, setSel] = useState<CitaAgenda | null>(null);
+  const [borradasAb, setBorradasAb] = useState(false);
+  const sinFab = useMedia(SIN_FAB), nBorradas = useBorradas().length;
   const [rapida, setRapida] = useState<Rapida | null>(null);
   const verRapida = useCallback((c: CitaAgenda, el?: HTMLElement | null) => setRapida({ c, el: el ?? null }), []);
   const cerrarRapida = useCallback(() => setRapida(null), []);
@@ -131,6 +133,7 @@ export function PaginaAgenda() {
 
   const mas = (b: HTMLElement) => abrirMenu(b, [
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', fn: () => navegar('/tareas') },
+    op?.perm.eliminar && sinFab && { ico: 'trash-2', txt: `Borradas hoy${nBorradas ? ` (${nBorradas})` : ''}`, fn: () => setBorradasAb(true) },
     '-',
     { ico: 'calendar-range', txt: 'Reporte anual offline', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
     { ico: 'download', txt: 'Exportar o imprimir', fn: () => setExpAb(true) },
@@ -211,7 +214,7 @@ export function PaginaAgenda() {
       }} />}
       <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
       {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
-      {op?.perm.eliminar && <Zafacon />}
+      {op?.perm.eliminar && <Zafacon lista={borradasAb} onLista={setBorradasAb} />}
       {op?.perm.tareas && <div className="contents [&_.tar-aviso]:bottom-19.5! [&_.tar-aviso-pill]:bottom-19.5! [.ag-arr-agarra_&_.tar-aviso]:pointer-events-none [.ag-arr-agarra_&_.tar-aviso]:opacity-0 [.ag-arr-agarra_&_.tar-aviso-pill]:pointer-events-none [.ag-arr-agarra_&_.tar-aviso-pill]:opacity-0"><AvisoTareas /></div>}
       <ModalExportar abierto={expAb} onCerrar={() => setExpAb(false)} f={f} op={op} vista={VISTAS.find((x) => x[0] === vista)?.[1] ?? ''}
         desde={vista === 'sala' ? hoy : ev.datos?.desde ?? fe} hasta={vista === 'sala' ? hoy : ev.datos?.hasta ?? fe} />

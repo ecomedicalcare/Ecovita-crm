@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Boton, Vacio, toast } from '@/kit';
+import { Boton, Modal, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { api } from '@/lib/api';
 import { enviar } from './api';
@@ -9,16 +9,24 @@ import { diaCorto, h12 } from './util';
  * El zafacón de la Agenda (#agTrashDropzone del CRM): mientras arrastras una cita aparece grande abajo a la derecha y la
  * tapa se abre al pasar encima; al soltarla ahí, la cita cae dentro y va a la papelera. Además (mejora): siempre está a
  * mano en pequeño y, al tocarlo, muestra las citas borradas hoy para sacarlas de ahí sin ir al módulo Papelera.
+ * Celular y tablet (Carlos, 3-dic, opción 1): el botón solo aparece mientras arrastras una cita, para no tapar la franja
+ * libre de la rejilla; las borradas hoy se abren desde «⋯ › Borradas hoy» en una ventana (`lista`).
  */
 interface Borrada { id: number; nombre: string; estudio: string | null; fecha: string; borrada: string; motivo: string | null; por: string | null }
 const CLAVE = '/api/agenda/papelera_hoy';
 
-export function Zafacon() {
+export const SIN_FAB = '(width < 64rem), (pointer: coarse)';
+export function useBorradas() {
+  const { datos } = useConsulta(CLAVE, () => api<{ rows: Borrada[] }>(CLAVE), { cadaMs: 60_000 });
+  return datos?.rows ?? [];
+}
+
+export function Zafacon({ lista, onLista }: { lista: boolean; onLista: (v: boolean) => void }) {
   const [ab, setAb] = useState(false);
   const [ocupado, setOcupado] = useState(0);
   const caja = useRef<HTMLDivElement>(null);
-  const { datos } = useConsulta(CLAVE, () => api<{ rows: Borrada[] }>(CLAVE), { cadaMs: 60_000 });
-  const n = datos?.rows.length ?? 0;
+  const rows = useBorradas();
+  const n = rows.length;
   useEffect(() => {
     if (!ab) return;
     const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) setAb(false); };
@@ -30,22 +38,25 @@ export function Zafacon() {
     setOcupado(b.id);
     try { toast('ok', (await enviar('restaurar', { id: b.id })).msg); } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo restaurar.'); } finally { setOcupado(0); }
   };
+  const contenido = !n ? <Vacio icono="trash-2" titulo="El zafacón está vacío" detalle="Arrastra una cita al zafacón para mandarla a la papelera." /> : (
+    <ul className="m-0 list-none p-0 [&_li]:flex [&_li]:items-center [&_li]:gap-2.5 [&_li]:border-b [&_li]:border-border [&_li]:py-2 animable:[&_li]:animate-zafa-pop [&_li_p]:m-0 [&_li_p]:flex [&_li_p]:min-w-0 [&_li_p]:flex-1 [&_li_p]:flex-col [&_li_b]:truncate [&_li_b]:text-dato [&_li_small]:truncate [&_li_small]:text-xs [&_li_small]:text-muted-foreground">
+      {rows.map((b) => (
+        <li key={b.id}>
+          <p><b>{b.nombre}</b><small>{diaCorto(b.fecha.slice(0, 10))} · {h12(b.fecha.slice(11, 16))}{b.estudio ? ` · ${b.estudio}` : ''}</small>
+            <small className="opacity-80">Borrada {h12(b.borrada.slice(11, 16))}{b.por ? ` por ${b.por}` : ''}{b.motivo ? ` · ${b.motivo}` : ''}</small></p>
+          <Boton variante="soft" tamano="sm" icono="rotate-ccw" disabled={ocupado === b.id} onClick={() => void sacar(b)}>Sacar</Boton>
+        </li>
+      ))}
+    </ul>
+  );
   return (
+    <>
+    <Modal abierto={lista} onCerrar={() => onLista(false)} titulo="Borradas hoy" subtitulo="Sácalas del zafacón con un toque" icono="trash-2">{contenido}</Modal>
     <div className="zafa-caja print:hidden" ref={caja}>
       {ab && (
         <div className="ck-card absolute right-0 bottom-full mb-2.5 overflow-auto rounded-2xl p-3 tam-zafa-pop scroll-oculto shadow-xl animable:animate-zafa-pop [&_header]:mb-1.5 [&_header]:flex [&_header]:flex-col [&_header_small]:text-xs [&_header_small]:text-muted-foreground" role="dialog" aria-label="Citas borradas hoy">
           <header><b>Borradas hoy</b><small>Sácalas del zafacón con un toque</small></header>
-          {!n ? <Vacio icono="trash-2" titulo="El zafacón está vacío" detalle="Arrastra una cita hasta aquí para mandarla a la papelera." /> : (
-            <ul className="m-0 list-none p-0 [&_li]:flex [&_li]:items-center [&_li]:gap-2.5 [&_li]:border-b [&_li]:border-border [&_li]:py-2 animable:[&_li]:animate-zafa-pop [&_li_p]:m-0 [&_li_p]:flex [&_li_p]:min-w-0 [&_li_p]:flex-1 [&_li_p]:flex-col [&_li_b]:truncate [&_li_b]:text-dato [&_li_small]:truncate [&_li_small]:text-xs [&_li_small]:text-muted-foreground">
-              {datos!.rows.map((b) => (
-                <li key={b.id}>
-                  <p><b>{b.nombre}</b><small>{diaCorto(b.fecha.slice(0, 10))} · {h12(b.fecha.slice(11, 16))}{b.estudio ? ` · ${b.estudio}` : ''}</small>
-                    <small className="opacity-80">Borrada {h12(b.borrada.slice(11, 16))}{b.por ? ` por ${b.por}` : ''}{b.motivo ? ` · ${b.motivo}` : ''}</small></p>
-                  <Boton variante="soft" tamano="sm" icono="rotate-ccw" disabled={ocupado === b.id} onClick={() => void sacar(b)}>Sacar</Boton>
-                </li>
-              ))}
-            </ul>
-          )}
+          {contenido}
         </div>
       )}
       <button type="button" className="ag-zafa group/zafa relative grid size-11 cursor-pointer place-items-center rounded-full border-2 border-destructive/55 bg-card p-0 text-destructive zafacon hover:scale-106 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary active:scale-94 [&.is-blanco]:scale-115 [&.is-blanco]:bg-destructive [&.is-blanco]:text-white [&_svg]:size-11/20 [&_svg]:overflow-visible" aria-expanded={ab} onClick={() => setAb(!ab)}
@@ -58,5 +69,6 @@ export function Zafacon() {
         {n > 0 && <span className="absolute -top-1 -right-1 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-destructive px-1 text-2xs font-extrabold text-white">{n}</span>}
       </button>
     </div>
+    </>
   );
 }

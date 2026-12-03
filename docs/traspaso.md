@@ -188,7 +188,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **3-dic (2) · Agenda sin CSS viejo:** se borran las 16 hojas `kit/estilos/{modulos,ecovita}/agenda*.css`; lo poco que
 > quedaba (números tabulares e impresión) pasa a Tailwind en `PaginaAgenda` y `@utility color-exacto`. Arreglo: «Imprimir
 > vista actual» salía en blanco porque `contactos.css` y `contabilidad/reportes.css` ocultaban `body *` al imprimir en
-> todo el CRM; ahora solo aplican con su página en pantalla (`body:has(…)`).
+> todo el CRM; ahora solo aplican con su página en pantalla (`body:has(…)`). Papelera (opción 1 de Carlos): en celular y
+> tablet el botón flotante solo aparece al arrastrar una cita; «Borradas hoy» se abre desde «⋯».
 
 > **3-dic · Agenda lista para la validación de Carlos:** revisión impecable final aplicada (#281) y cita con estudios de
 > varios médicos resuelta con la propuesta 1 (cada columna de Médicos muestra solo sus estudios y «+N»). Solo falta que
