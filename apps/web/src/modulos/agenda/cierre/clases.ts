@@ -19,13 +19,13 @@ export const CZ = {
   nav: 'flex items-center gap-2',
   etiqueta:
     'flex min-w-0 flex-1 items-center justify-center gap-2.5 [&_b]:text-center [&_b]:text-base [&_b]:font-extrabold animable:[&_b]:animate-etiqueta',
-  hoy: 'cursor-pointer rounded-full border-0 bg-muted px-2.5 py-0.75 text-xs font-bold text-foreground disabled:cursor-default disabled:opacity-45',
+  hoy: 'cursor-pointer rounded-full pointer-coarse:min-h-10 pointer-coarse:px-3.5 border-0 bg-muted px-2.5 py-0.75 text-xs font-bold text-foreground disabled:cursor-default disabled:opacity-45',
   imprimir: (cargando: boolean) =>
     cn('relative isolate overflow-hidden', cargando && 'cargando-franja motion-reduce:before:animate-none'),
 };
 
 export const KPIS = {
-  raiz: 'cz-dato grid grid-cols-kpis gap-2.5 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.5 [&>div]:rounded-xl [&>div]:bg-foreground/4 [&>div]:px-3 [&>div]:py-2.75 [&_span]:text-xs [&_span]:font-bold [&_span]:tracking-wide [&_span]:text-muted-foreground [&_span]:uppercase [&>div>b]:overflow-hidden [&>div>b]:text-lg [&>div>b]:font-extrabold [&>div>b]:wrap-anywhere [&>div>b]:tabular-nums',
+  raiz: 'cz-dato grid grid-cols-3 gap-2.5 max-sm:gap-2 max-sm:[&>div]:px-2.5 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.5 [&>div]:rounded-xl [&>div]:bg-foreground/4 [&>div]:px-3 [&>div]:py-2.75 [&_span]:text-xs [&_span]:font-bold [&_span]:tracking-wide [&_span]:text-muted-foreground [&_span]:uppercase [&>div>b]:overflow-hidden [&>div>b]:text-lg [&>div>b]:font-extrabold [&>div>b]:wrap-anywhere [&>div>b]:tabular-nums',
   total:
     'col-span-full bg-muted! [&>b]:text-2xl! [&>b]:text-foreground [&_em]:text-xs [&_em]:text-muted-foreground [&_em]:not-italic [&_small]:inline-flex [&_small]:items-center [&_small]:gap-1 [&_small]:text-xs [&_small]:font-bold',
   sube: 'text-ok',

@@ -42,7 +42,7 @@ export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, e
       {detalle ? (
         <>
           <span className={CITA.linea1}><b className={CITA.horaDet}>{c.hora ? h12(c.hora) : 'Sin hora'}</b><span className={CITA.separador}> — </span>
-            <b className={CITA.nombreDet}>{c.urgente && <Icono n="siren" />}{c.nombre}</b>{c.turno && <em className={CITA.turnoDet}>{c.turno}</em>}<small>· {c.duracion} min</small></span>
+            <b className={CITA.nombreDet}>{c.urgente && <Icono n="siren" />}<span className="min-w-0 truncate">{c.nombre}</span></b>{c.turno && <em className={CITA.turnoDet}>{c.turno}</em>}<small>· {c.duracion} min</small></span>
           <span className={CITA.estudio(false, true)}>{estudiosTxt(c)}{c.costo_final != null && c.costo_final > 0 ? ` · ${dinero(c.costo_final)}` : ''}</span>
           <span className={CITA.datos}>
             {meds.length > 0 && <span><Icono n="stethoscope" /> {meds.map((m) => m.nombre).join(', ')}</span>}
@@ -55,7 +55,7 @@ export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, e
         <>
           {/* compacto: la hora y la burbuja del médico van en la misma línea (no tapan el nombre); lo demás se oculta si no cabe */}
           <span className={CITA.hora}><span className={CITA.horaTexto}>{c.hora ? h12(c.hora) : 'Sin hora'}</span>{c.turno && <em className={CITA.turno}>{c.turno}</em>}<Burbujas c={c} marcas={marcas} donde="compacta" /></span>
-          <b className={CITA.nombre(corto)}>{c.urgente && <Icono n="siren" />}{c.nombre}</b>
+          <b className={CITA.nombre(corto)}>{c.urgente && <Icono n="siren" />}<span className="min-w-0 truncate">{c.nombre}</span></b>
           <span className={CITA.estudio(corto)}>{estudiosTxt(c)}</span>
         </>
       )}

@@ -131,3 +131,18 @@ MÉDICOS») pasa por debajo de los botones de la barra; propuesta: recortarla co
 - En todo el CRM: íconos de botones con micro-movimiento al pasar o enfocar; en el celular los modales son una hoja que
   sube desde abajo, con asa, y se cierran deslizándolos (estilo Vaul).
 - Demo en `/kit` → «Acción y validación». Ponerlas en cada módulo: después de mostrárselo a Carlos.
+
+## Agenda · revisión final de la fase C (2-dic-2026) — aprobada (1–6) y aplicada
+Método: 7 vistas + 8 ventanas × celular (iPhone 13), tablet 820 y escritorio 1280/1440/1600, claro y oscuro. Sin
+desbordes, sin errores de consola, todos los controles con nombre accesible.
+
+| # | Qué se veía | Qué cambió | Dónde |
+|---|---|---|---|
+| 1 | Barra de herramientas con la mitad izquierda vacía en escritorio | El buscador va primero: su propia fila en pantallas medianas, una sola fila en las grandes; herramientas a la izquierda y Resumen a la derecha | `PaginaAgenda.tsx`, `Cabecera.tsx` |
+| 2 | Semana: el nombre se cortaba sin «…» | El nombre termina en «…». Se mantiene la franja libre a la derecha de cada cita (decisión de Carlos del 20-nov: tocar ahí agenda otra a la misma hora) | `vistas/Bloque.tsx` |
+| 3 | Celular: tarjetas de arriba de distinta altura | Misma altura en cada fila | `Cabecera.tsx` |
+| 4 | Celular: texto de ayuda del buscador cortado | «Buscar paciente…» donde no cabe el largo; el lector de pantalla dice la descripción completa. Pieza nueva del kit: `useMedia` / `useAngosto` | `kit/useMedia.ts`, `Cabecera.tsx`, `cita/Paciente.tsx` |
+| 5 | Botones pequeños para el dedo («Sexo, nacionalidad y dirección» 16 px, «Hoy» del cierre 22 px) | 40 px en pantallas táctiles; en escritorio igual | `cita/Paciente.tsx`, `cierre/clases.ts` |
+| 6 | Cierre en celular: «Mejor día» sola en su fila | Cobros, Pacientes y Mejor día en una fila | `cierre/clases.ts` (se borra la utilidad `grid-cols-kpis`) |
+
+Visto de paso, sin tocar: en la vista Día del celular, el botón flotante de la papelera tapa el final del título de la fecha.

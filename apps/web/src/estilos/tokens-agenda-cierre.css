@@ -28,12 +28,6 @@
 @utility h-parte {
   height: calc(var(--h, 0) * 100% + 3px);
 }
-@utility grid-cols-kpis {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  @media (width < 32.5rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 /* Lista con scroll: arriba y abajo se desvanece en vez de cortarse. */
 @utility mascara-bordes {
   mask-image: linear-gradient(transparent, #000 0.6rem, #000 calc(100% - 0.6rem), transparent);
