@@ -38,7 +38,11 @@ Si falta la salida de un auditor, lo dices en el informe; no la inventas.
      - las tandas;
      - el anexo con todos los hallazgos en el formato único;
      - qué falta de Carlos;
-   - `docs/auditoria/informes/latest.json`: `{fecha, alcance, puntajes:{general, areas:{}, modulos:{}}, hallazgos:[…]}`.
+   - `docs/auditoria/informes/latest.json`: `{fecha, alcance, puntajes:{general, areas:{}, modulos:{}}, estandar:{}, hallazgos:[…]}`.
+8. **Valoración por módulo** (si llegó la salida de `auditor-estandar-modulo`): copia su tabla módulo × criterio y la nota
+   de cada módulo en el informe, junto a la matriz de `auditor-homogeneidad`, y pon arriba los módulos **fuera del
+   estándar del CRM** (nota menor a 70 u homogeneidad menor al 80 %). En `latest.json`, `estandar: {<módulo>: {nota,
+   criterios:{}}}`.
 
 ## Reglas
 - Ningún dato de paciente en el informe. Las capturas se nombran, no se suben.

@@ -196,6 +196,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > 3. CLS del pie del marco (`eco-footer`): aparece antes del contenido y luego baja en todos los módulos (0.49 a 240 px).
 > 4. Seguir la fase C del CSS propio con el siguiente módulo.
 > 5. Más adelante: activar los avisos automáticos el día de corte.
+> 6. Agentes nuevos para la auditoría final (§E de `docs/plan-auditoria-final.md`): `auditor-marco`, `auditor-homogeneidad`,
+>    `auditor-carga-visual`, `auditor-precarga`, `auditor-referentes` y `auditor-estandar-modulo`. No se corren hasta la
+>    auditoría final; se pueden probar uno con `/auditar-area`.
 
 > **3-dic (2) · Agenda sin CSS viejo:** se borran las 16 hojas `kit/estilos/{modulos,ecovita}/agenda*.css`; lo poco que
 > quedaba (números tabulares e impresión) pasa a Tailwind en `PaginaAgenda` y `@utility color-exacto`. Arreglo: «Imprimir

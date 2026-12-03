@@ -55,6 +55,21 @@
 - `auditor-consistencia-twenty` (TWN): compara los patrones de interacción de Twenty con los de Ecognia (vistas, filtros,
   Ctrl+K, campos en línea) y propone solo lo que encaje con el kit.
 
+**Fase 7 · CRM moderno y homogéneo (pedido de Carlos, 3-dic-2026).** Que todo el CRM, incluidos el menú lateral, el
+encabezado y el pie, se vea homogéneo y limpio como los CRM de referencia, con los colores bien adaptados en cada campo, y
+saber qué módulos no cumplen el estándar:
+| Agente (prefijo) | Qué mide | Estándar |
+|---|---|---|
+| `auditor-marco` (MAR) | Menú lateral, encabezado, pie, menú del celular y cambio de módulo: iguales en cada módulo, sin sobrecarga y sin saltos | `marco.md` |
+| `auditor-homogeneidad` (HOM) | Cada pieza común igual en todos los módulos; matriz módulo × pieza; menos del 80 % = fuera del estándar | `homogeneidad.md` |
+| `auditor-carga-visual` (VIS) | Sobrecarga (colores, bordes, sombras, insignias, cajas dentro de cajas) y color de cada campo y estado | `carga-visual.md` |
+| `auditor-precarga` (PRE) | Precarga por intención, caché, datos previos, optimista con Deshacer, sin conexión | `precarga.md` |
+| `auditor-referentes` (REF) | Comparación con Atomic CRM, Medplum, Cal.com, Plane, Tremor y shadcn (Twenty sigue en TWN) | `referentes.md` |
+| `auditor-estandar-modulo` (STD) | Nota de 0 a 100 por módulo con los 14 criterios del CRM moderno; menos de 70 = fuera del estándar | `estandar-modulo.md` |
+
+Se corren con `/auditar` (Fase 7 y, al final, STD) o uno a uno con `/auditar-area`. No se corren en cada ronda: van en la
+auditoría final, módulo por módulo (`docs/plan-auditoria-final.md` §E), porque la migración sigue en curso.
+
 **Comandos** (`.claude/commands/`):
 - `/auditar`: el orquestador completo.
 - `/auditar-area <agente> [ruta]`.
