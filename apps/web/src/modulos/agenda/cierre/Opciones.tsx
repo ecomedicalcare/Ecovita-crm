@@ -10,7 +10,6 @@ import { NotaCampo } from '@/components/ecognia/Bloques';
 import { Opcional } from '../cita/Opcional';
 import { enviar, type AutoCierre, type FiltroCierre } from '../api';
 import { esCaja, ponerCaja } from './auto';
-import '@/kit/estilos/modulos/agenda.css';
 
 /** «Filtros y formato» y «Cierre automático» del recibo de cierre (agenda-cierre.js), plegables como en el CRM. */
 export interface Formato {

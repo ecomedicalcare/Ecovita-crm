@@ -3,7 +3,6 @@ import type { BandejaTareas, EstadoBandeja, Tarea } from '@ecovita/shared';
 import { Icono, Vacio, toast } from '@/kit';
 import { enviar } from './api';
 import type { Motor } from './semana/Calendario';
-import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/tareas.css';
 
 /**

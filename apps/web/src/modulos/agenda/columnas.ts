@@ -4,7 +4,6 @@ import { BotonIcono } from '@/kit/Boton';
 import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
 import type { Columna } from './vistas/Rejilla';
 import { NOMBRES_DIA, diaCorto, diaIso, horarioDe, lunes, porDia, sumar } from './util';
-import '@/kit/estilos/modulos/agenda.css';
 
 /** Columnas de la rejilla de horas: un día (Día), siete (Semana) o un médico cada una (Por médico, según su horario). */
 /** `imprimir`: en «Médicos», la impresora junto al nombre imprime el cierre de caja de ese médico ese día. */

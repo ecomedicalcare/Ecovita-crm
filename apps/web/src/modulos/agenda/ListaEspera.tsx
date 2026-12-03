@@ -6,7 +6,6 @@ import { Lista, Texto } from '@/components/ecognia/Campos';
 import { NotaCampo } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESPERA, enviar, listaEspera, type EnEspera } from './api';
-import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
 
 /**

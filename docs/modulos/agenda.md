@@ -316,3 +316,8 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 
 ## Revisión impecable final (2-dic-2026)
 Aprobada por Carlos (1–6) y aplicada; detalle en `docs/revision-impecable.md` › «Agenda · revisión final de la fase C».
+
+## CSS viejo retirado (3-dic-2026)
+Se borraron `kit/estilos/modulos/agenda.css` y `kit/estilos/ecovita/agenda*.css`: la Agenda queda solo con Tailwind y
+el kit. Error del CRM corregido de paso: la impresión de la vista salía en blanco por reglas de impresión globales de
+Contactos y Contabilidad (`body * { visibility: hidden }`), que ahora se limitan a su propia página.

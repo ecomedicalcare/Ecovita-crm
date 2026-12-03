@@ -24,7 +24,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 
 | Módulo | Pestañas | Botones | Listas | Paginación | Modales | Apilado | Scroll | Colores | Responsive | Estados | Íconos | Oscuro | Gráficas 3D | Cumple |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| agenda | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
+| agenda | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | ayuda | ✓ | ✓ | — | — | ✓ | ✓ | — | ✓ | — | ⚠ | ✓ | ✓ | — | 88% |
 | certificacion | — | ✓ | — | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | certificados | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
@@ -69,11 +69,11 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 86 usos
 - ✓ **Apilado**: 1 página(s)
 - — **Scroll**
-- ✓ **Colores**: 43 usos del acento · 27 colores fijos en TSX
-- ✓ **Responsive**: 0 @container · 1 @media
+- ✓ **Colores**: 41 usos del acento · 27 colores fijos en TSX
+- — **Responsive**: usa solo el kit
 - ✓ **Estados**: 13
 - ✓ **Íconos**: 106 Icono · 3 <svg> propios
-- ✓ **Oscuro**: 3 variables del kit · 0 reglas de oscuro
+- ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
 ### ayuda — 88%

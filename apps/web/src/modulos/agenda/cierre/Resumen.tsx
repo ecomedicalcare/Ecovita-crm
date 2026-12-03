@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { Cierre } from '../api';
 import { Icono } from '@/kit';
 import { dinero, h12 } from '../util';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Piezas del cierre de caja (agenda-cierre.js): totales que cuentan hacia arriba, la barra apilada por método (tocar un

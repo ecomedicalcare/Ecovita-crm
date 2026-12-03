@@ -6,7 +6,6 @@ import type { FiltrosAgenda } from './api';
 import { dinero, h12 } from './util';
 import { cn } from '@/lib/utils';
 import { KPI, PANEL_FLOTA } from './clases';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Franja de hoy (una sola línea, sin tarjetas): citas de hoy y la que sigue, y las cifras del mes (inasistencia, ingreso

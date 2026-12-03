@@ -10,7 +10,6 @@ import { urlArchivo } from '@/lib/archivos';
 import { rutaHcPaciente } from '../historia/rutas';
 import { claveCita, cita, enviar } from './api';
 import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
-import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
 
 /**

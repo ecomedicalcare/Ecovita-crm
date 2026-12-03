@@ -1,7 +1,6 @@
 import { ESTADOS_VISIBLES, type CitaAgenda, type EstadoVisible } from '@ecovita/shared';
 import { vis } from './util';
 import { cn } from '@/lib/utils';
-import '@/kit/estilos/modulos/agenda.css';
 
 /** Clases del pie (plan CSS propio, C-ag2): el color de cada estado llega en --c. */
 const PIE = {

@@ -5,7 +5,6 @@ import { Boton, Icono, nf, usePopCentro, FalloLinea } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveResumen, resumen } from './api';
 import { dinero, etiquetaPeriodo } from './util';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * «Resumen» de la vista (el «Resumen del mes» 3D del CRM, agenda-mes3d.js, ahora de lo que estás mirando: el día, la

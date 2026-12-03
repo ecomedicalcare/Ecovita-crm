@@ -4,7 +4,6 @@ import { useConsulta } from '@/lib/consulta';
 import { api } from '@/lib/api';
 import { enviar } from './api';
 import { diaCorto, h12 } from './util';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * El zafacón de la Agenda (#agTrashDropzone del CRM): mientras arrastras una cita aparece grande abajo a la derecha y la

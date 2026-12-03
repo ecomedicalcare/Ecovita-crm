@@ -4,7 +4,6 @@ import { NOMBRES_DIA, diaIso, dinero, finMes, horarioDe, mesLargo, sumar } from 
 import { inclinar } from './inclinar';
 import { ResumenAnio } from './ResumenAnio';
 import { ANIO } from './clasesAnio';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Año (renderYear del CRM): «Calendario anual 2026» con ‹ › para cambiar de año, cuántas citas y cuánto se ha generado en

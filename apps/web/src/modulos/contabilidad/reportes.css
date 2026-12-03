@@ -40,7 +40,7 @@
   .ctb-serie__m { grid-template-columns: 5rem minmax(0, 1fr) auto; } .ctb-rep-hoja { padding: .9rem; }
 }
 @media print {
-  body * { visibility: hidden !important; } .ctb-rep-hoja, .ctb-rep-hoja * { visibility: visible !important; }
+  body:has(.ctb-rep-hoja) * { visibility: hidden !important; } .ctb-rep-hoja, .ctb-rep-hoja * { visibility: visible !important; }
   .ctb-rep-hoja { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none !important; border: 0 !important; background: #fff !important; color: #0f172a !important; }
   .ctb-rep-hoja .ck-card, .ctb-rep-hoja .ck-lista, .ctb-rep-hoja .ck-fila { background: #fff !important; box-shadow: none !important; border-color: #e2e8f0 !important; }
   .ctb-rep-hoja, .ctb-rep-hoja div, .ctb-rep-hoja b, .ctb-rep-hoja span, .ctb-rep-hoja small, .ctb-rep-hoja em, .ctb-rep-hoja a, .ctb-rep-hoja h2 { color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; opacity: 1 !important; }

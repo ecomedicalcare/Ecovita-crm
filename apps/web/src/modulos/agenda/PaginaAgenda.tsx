@@ -39,7 +39,6 @@ import { Anio } from './vistas/Anio';
 import { marcasMedicos } from './vistas/Bloque';
 import { Lista, Sala } from './vistas/Lista';
 import { Rejilla } from './vistas/Rejilla';
-import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
 import '@/estilos/modulo-agenda.css';
 
@@ -152,7 +151,7 @@ export function PaginaAgenda() {
   };
 
   return (
-    <div className="ck-page ag-page ck-apilado min-h-0 p-0">
+    <div className="ck-page ag-page ck-apilado min-h-0 p-0 [&_b]:tabular-nums [&_small]:tabular-nums print:overflow-visible print:border-border print:bg-white print:shadow-none print:color-exacto">
       {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea (como agenda.php); los KPIs debajo */}
       <header className="ck-header ag-cabeza flex-col flex-nowrap items-stretch gap-1">
         <div className="flex min-w-0 flex-nowrap items-center gap-x-3.5 gap-y-1.5 [&>.ck-title]:m-0 [&>.ck-title]:flex-none">
