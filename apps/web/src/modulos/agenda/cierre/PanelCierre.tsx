@@ -15,7 +15,6 @@ import { Produccion } from './Produccion';
 import { useAuth } from '@/auth/AuthContext';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { copiarTexto } from '@/lib/portapapeles';
-import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
 
 /**

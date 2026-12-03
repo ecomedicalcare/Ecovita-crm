@@ -221,3 +221,13 @@
 @utility grid-cols-horas {
   grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
 }
+
+/* Impresión de la vista actual (antes en ecovita/agenda-11.css): los colores de las citas y estados salen tal cual en papel */
+@utility color-exacto {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  & * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

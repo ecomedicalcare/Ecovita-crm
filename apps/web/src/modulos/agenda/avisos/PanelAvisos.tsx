@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import { Boton, Icono, Interruptor, Panel, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_AVISOS, avisos, enviar, type Disparo } from '../api';
-import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
 
 /**

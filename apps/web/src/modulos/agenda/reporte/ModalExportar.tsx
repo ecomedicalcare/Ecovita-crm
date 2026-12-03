@@ -7,7 +7,6 @@ import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import { api, ErrorApi } from '@/lib/api';
 import type { FiltrosAgenda } from '../api';
 import { COLUMNAS, csvCitas, pdfCitas, type ColExport, type DatosExport } from './pdfCitas';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * «Exportar o imprimir» (menú Exportar de agenda.php): rango de fechas (por defecto lo que se ve en el calendario) con los

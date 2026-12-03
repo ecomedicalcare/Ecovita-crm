@@ -7,7 +7,6 @@ import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { pacientes, type PacienteCita } from '../api';
 import { AvisoDup } from './AvisoDup';
 import type { FormCita, Poner } from './estado';
-import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
 
 // ag-1b: el lector de Pacientes (cámara + OCR) solo se descarga al abrirlo

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { CitaAgenda } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu } from '@/kit';
+import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia } from '@/kit';
 import { CompartirTv } from './tv/CompartirTv';
 import { ModalExportar } from './reporte/ModalExportar';
 import { useConsulta, useVista } from '@/lib/consulta';
@@ -9,7 +9,7 @@ import * as api from './api';
 import { ejecutar, moverCita } from './acciones';
 import { Filtros, Franja } from './Cabecera';
 import { Pie, type ClaveLg } from './Pie';
-import { Zafacon } from './Zafacon';
+import { SIN_FAB, Zafacon, useBorradas } from './Zafacon';
 import { Detalle } from './Detalle';
 import { ModalCita, type PedidoCita } from './cita/ModalCita';
 import { separar } from './cita/estado';
@@ -39,7 +39,6 @@ import { Anio } from './vistas/Anio';
 import { marcasMedicos } from './vistas/Bloque';
 import { Lista, Sala } from './vistas/Lista';
 import { Rejilla } from './vistas/Rejilla';
-import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
 import '@/estilos/modulo-agenda.css';
 
@@ -66,6 +65,8 @@ export function PaginaAgenda() {
   const [foco, setFoco] = useState<ClaveLg | null>(null);
   const [fijo, setFijo] = useState<ClaveLg | null>(null);
   const [sel, setSel] = useState<CitaAgenda | null>(null);
+  const [borradasAb, setBorradasAb] = useState(false);
+  const sinFab = useMedia(SIN_FAB), nBorradas = useBorradas().length;
   const [rapida, setRapida] = useState<Rapida | null>(null);
   const verRapida = useCallback((c: CitaAgenda, el?: HTMLElement | null) => setRapida({ c, el: el ?? null }), []);
   const cerrarRapida = useCallback(() => setRapida(null), []);
@@ -132,6 +133,7 @@ export function PaginaAgenda() {
 
   const mas = (b: HTMLElement) => abrirMenu(b, [
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', fn: () => navegar('/tareas') },
+    op?.perm.eliminar && sinFab && { ico: 'trash-2', txt: `Borradas hoy${nBorradas ? ` (${nBorradas})` : ''}`, fn: () => setBorradasAb(true) },
     '-',
     { ico: 'calendar-range', txt: 'Reporte anual offline', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
     { ico: 'download', txt: 'Exportar o imprimir', fn: () => setExpAb(true) },
@@ -152,7 +154,7 @@ export function PaginaAgenda() {
   };
 
   return (
-    <div className="ck-page ag-page ck-apilado min-h-0 p-0">
+    <div className="ck-page ag-page ck-apilado min-h-0 p-0 [&_b]:tabular-nums [&_small]:tabular-nums print:overflow-visible print:border-border print:bg-white print:shadow-none print:color-exacto">
       {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea (como agenda.php); los KPIs debajo */}
       <header className="ck-header ag-cabeza flex-col flex-nowrap items-stretch gap-1">
         <div className="flex min-w-0 flex-nowrap items-center gap-x-3.5 gap-y-1.5 [&>.ck-title]:m-0 [&>.ck-title]:flex-none">
@@ -212,7 +214,7 @@ export function PaginaAgenda() {
       }} />}
       <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
       {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
-      {op?.perm.eliminar && <Zafacon />}
+      {op?.perm.eliminar && <Zafacon lista={borradasAb} onLista={setBorradasAb} />}
       {op?.perm.tareas && <div className="contents [&_.tar-aviso]:bottom-19.5! [&_.tar-aviso-pill]:bottom-19.5! [.ag-arr-agarra_&_.tar-aviso]:pointer-events-none [.ag-arr-agarra_&_.tar-aviso]:opacity-0 [.ag-arr-agarra_&_.tar-aviso-pill]:pointer-events-none [.ag-arr-agarra_&_.tar-aviso-pill]:opacity-0"><AvisoTareas /></div>}
       <ModalExportar abierto={expAb} onCerrar={() => setExpAb(false)} f={f} op={op} vista={VISTAS.find((x) => x[0] === vista)?.[1] ?? ''}
         desde={vista === 'sala' ? hoy : ev.datos?.desde ?? fe} hasta={vista === 'sala' ? hoy : ev.datos?.hasta ?? fe} />

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
 import { diaCorto, h12 } from '../util';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Arrastre en la vista Mes (agenda-arrastre.js · modo «mes»): la cita se levanta inclinada y sigue al puntero, el día bajo

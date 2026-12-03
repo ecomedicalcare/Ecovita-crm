@@ -316,3 +316,13 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
 
 ## Revisión impecable final (2-dic-2026)
 Aprobada por Carlos (1–6) y aplicada; detalle en `docs/revision-impecable.md` › «Agenda · revisión final de la fase C».
+
+## CSS viejo retirado (3-dic-2026)
+Se borraron `kit/estilos/modulos/agenda.css` y `kit/estilos/ecovita/agenda*.css`: la Agenda queda solo con Tailwind y
+el kit. Error del CRM corregido de paso: la impresión de la vista salía en blanco por reglas de impresión globales de
+Contactos y Contabilidad (`body * { visibility: hidden }`), que ahora se limitan a su propia página.
+
+## Papelera en celular y tablet (3-dic-2026, opción 1 de Carlos)
+El zafacón flotante tapaba la franja libre de la rejilla. En pantallas de menos de 64rem o táctiles solo aparece mientras
+se arrastra una cita (y espera la animación de caída al soltar); las citas borradas hoy se abren desde «⋯ › Borradas hoy»
+en una ventana del kit. En escritorio queda igual.

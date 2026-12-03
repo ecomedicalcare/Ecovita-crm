@@ -13,7 +13,6 @@ import { Paciente } from './Paciente';
 import { Estudios } from './Estudios';
 import { Opciones } from './Opciones';
 import { Resumen } from './Resumen';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Nueva cita / editar cita (modal-agenda-cita.php del CRM, rehecho). Propuesta B aprobada por Carlos (2-dic-2026): a la

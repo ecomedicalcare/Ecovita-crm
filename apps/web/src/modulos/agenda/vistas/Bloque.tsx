@@ -3,7 +3,6 @@ import { Origen } from '../Origen';
 import { Icono } from '@/kit';
 import { colorDe, dinero, estudiosDe, estudiosTxt, h12, nombreEstado, vis } from '../util';
 import { CITA, burbujas, cita } from './clasesCita';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Una cita en la rejilla (ag-week-event / ag-day-event del CRM): hora, paciente y estudio; la burbuja con la inicial del

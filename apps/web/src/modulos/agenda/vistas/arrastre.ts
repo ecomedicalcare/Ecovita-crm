@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
 import { diaCorto, h12, hhmm } from '../util';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * Motor de arrastre de la rejilla (agenda-arrastre.js del CRM, rondas 25 y 26):

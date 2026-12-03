@@ -6,7 +6,6 @@ import { Icono } from '@/kit';
 import { NOMBRES_DIA, colorDe, diaIso, finMes, h12, horarioDe, mesLargo, nombreEstado, porDia, sumar, vis } from '../util';
 import { Burbujas, type MarcaMedico } from './Bloque';
 import { useArrastreMes } from './arrastreMes';
-import '@/kit/estilos/modulos/agenda.css';
 
 /** Mes: cuadrícula lunes–domingo con las citas de cada día (hora, nombre, color del estado y el médico), festivos, días no laborables y «+N más». */
 interface Props { fecha: string; hoy: string; citas: CitaAgenda[]; festivos: Record<string, string>; horarios: HorarioDia[]; marcas?: Map<number, MarcaMedico>; abrir: (c: CitaAgenda, el?: HTMLElement) => void; irDia: (f: string) => void;

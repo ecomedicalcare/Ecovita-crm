@@ -201,6 +201,25 @@
     right: 0.75rem;
     bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
+  /* Celular y tablet (Carlos, 3-dic): oculto salvo mientras se arrastra una cita; al soltar espera la animación de caída. */
+  @media (width < 64rem), (pointer: coarse) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.5rem) scale(0.85);
+    transition:
+      opacity 0.2s 0.7s,
+      transform 0.2s 0.7s,
+      visibility 0s 0.9s;
+    html.ag-arr-zafa & {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition:
+        opacity 0.2s,
+        transform 0.2s,
+        visibility 0s;
+    }
+  }
 }
 @utility tam-zafa-pop {
   width: min(22rem, calc(100vw - 2rem));

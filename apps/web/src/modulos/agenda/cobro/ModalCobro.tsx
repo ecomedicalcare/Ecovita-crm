@@ -14,7 +14,6 @@ import { CLAVE_METODOS, enviar, metodosPago, recibo, type RespCobro } from '../a
 import { imprimirRecibo } from '../imprimir';
 import { preguntarDuplicado } from './duplicado';
 import { diaCorto, dinero, h12 } from '../util';
-import '@/kit/estilos/modulos/agenda.css';
 import '@/kit/estilos/modulos/historia.css';
 import { useOpcionesVenta, type ValVendedor } from '../../ventas/doc/Vendedor';
 

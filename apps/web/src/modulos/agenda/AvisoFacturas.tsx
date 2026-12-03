@@ -5,7 +5,6 @@ import { Boton, Icono, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { dinero } from './util';
-import '@/kit/estilos/modulos/agenda.css';
 
 /**
  * flu-1 / H4 · «Por revisar»: citas cobradas cuya factura quedó a medias (no se emitió, quedó en borrador o emitida sin

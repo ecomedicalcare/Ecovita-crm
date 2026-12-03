@@ -1,9 +1,0 @@
-/* agenda-12 (pedido de Carlos, 19-nov-2026): auto responsive de la barra, calendario más alto (visible hasta las 8 p. m.)
-   y totales discretos en el encabezado de la vista Día. */
-
-/* 1 · Barra de herramientas: se mide a sí misma. En angosto cada grupo ocupa su fila, la línea divisoria pasa a
-   horizontal (entre el buscador y los botones, y entre los grupos) y los atajos quedan en una cuadrícula pareja. */
-
-/* 2 · Calendario más alto: se ven más citas a la vez (antes 70 % de la pantalla y 760 px como máximo) */
-
-/* 3 · Totales del día, a la derecha del encabezado de la vista Día: el monto destacado y los conteos en una línea sutil */
