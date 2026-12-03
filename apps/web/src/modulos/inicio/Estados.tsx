@@ -1,6 +1,11 @@
 import { createContext, useContext } from 'react';
 import { Boton, Icono, Vacio } from '@/kit';
-import { PRINCIPAL, PULSO } from './clases';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { FALLO, PANEL, PRINCIPAL, PULSO } from './clases';
+
+/** Bloque del esqueleto: misma forma y radio que las tarjetas, sobre el fondo suave. */
+const ESQ = 'rounded-2xl bg-muted';
 
 /** «Reintentar» de cada bloque: vuelve a pedir el panel (la API no guarda en caché lo que falló). */
 export const ReintentarCtx = createContext<(() => void) | null>(null);
@@ -13,11 +18,10 @@ export const ReintentarCtx = createContext<(() => void) | null>(null);
  */
 export function Esqueleto() {
   return (
-    <div className="dsh-panel dsh-esq" aria-busy="true" aria-label="Cargando el panel">
-      <div className="dsh-esq__b is-cab" />
-      <div className="dsh-esq__b is-frase" />
-      <div className={PULSO}>{[0, 1, 2, 3].map((i) => <div key={i} className="dsh-esq__b is-kpi" />)}</div>
-      <div className={PRINCIPAL}><div className="dsh-esq__b is-graf" /><div className="dsh-esq__b is-graf" /></div>
+    <div className={PANEL} aria-busy="true" aria-label="Cargando el panel">
+      <Skeleton className={cn(ESQ, 'h-16')} />
+      <div className={PULSO}>{[0, 1, 2, 3].map((i) => <Skeleton key={i} className={cn(ESQ, 'h-23')} />)}</div>
+      <div className={PRINCIPAL}><Skeleton className={cn(ESQ, 'h-75')} /><Skeleton className={cn(ESQ, 'h-75')} /></div>
     </div>
   );
 }
@@ -25,7 +29,7 @@ export function Esqueleto() {
 export function FalloBloque({ titulo, error, onReintentar: propio }: { titulo: string; error: string; onReintentar?: () => void }) {
   const ctx = useContext(ReintentarCtx), onReintentar = propio ?? ctx;
   return (
-    <article className="ck-card dsh-fallo" role="alert">
+    <article className={`ck-card ${FALLO}`} role="alert">
       <Icono n="triangle-alert" />
       <div><b>{titulo}: no se pudo cargar</b><small>{error}</small></div>
       {onReintentar && <Boton variante="ghost" tamano="sm" icono="refresh-cw" onClick={onReintentar}>Reintentar</Boton>}
@@ -35,7 +39,7 @@ export function FalloBloque({ titulo, error, onReintentar: propio }: { titulo: s
 
 export function SinInformacion() {
   return (
-    <div className="ck-card dsh-sininfo">
+    <div className="ck-card grid justify-items-center gap-1.5 px-4 py-8 text-center text-muted-foreground">
       <Vacio icono="lock" titulo="No hay información para mostrar"
         detalle="Tu usuario no tiene permiso para ver ningún bloque del panel. Pídele al administrador los permisos que necesites en Gestionar usuario." />
     </div>

@@ -16,6 +16,8 @@
 .ck-graf__prom { stroke: var(--ck-muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .ck-graf__meta { stroke: var(--ck-ok); stroke-width: 1.4; stroke-dasharray: 6 4; }
 .ck-graf__rot { font-size: 10.5px; font-weight: 700; fill: var(--ck-muted); paint-order: stroke; stroke: var(--ck-card); stroke-width: 4px; stroke-linejoin: round; } .ck-graf__rot.is-meta { fill: var(--ck-ok); }
+/* En claro, el verde de la meta se oscurece hacia el texto para leerse (WCAG 1.4.3). */
+:root:not([data-theme="dark"]) .ck-graf__rot.is-meta { fill: color-mix(in srgb, var(--ck-ok) 62%, var(--ck-text)); }
 .ck-sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Barras 2D */

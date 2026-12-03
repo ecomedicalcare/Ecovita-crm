@@ -1,7 +1,0 @@
-/* Dashboard (dash-3) · parte 1. Prefijo dsh-.
-   Lo que queda es la página (C-dsh3); el resto ya va con Tailwind (modulos/inicio/clases.ts). */
-.dsh-panel { display: grid; gap: 1.1rem; min-width: 0; padding-top: .4rem; }
-.dsh-bloque, .dsh-panel > * { min-width: 0; max-width: 100%; }
-
-.dsh-panel > .ck-dock { justify-self: start; }
-

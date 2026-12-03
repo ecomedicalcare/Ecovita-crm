@@ -147,6 +147,20 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
 - KPIs: `KpiChispa`; accesos rápidos: `Dock`; avatares de la burbuja: `GrupoAvatares`; tarjetas `ck-card`; botones `ck-btn`.
 - Colores fijos del PHP por grupo de módulo (`$dash_colores`, `COL.*`) → acento del módulo `var(--ck-acc)` y los semánticos.
 
+## CSS propio · fase C (Tailwind, 3-dic-2026, PR #284)
+- C-dsh1 (cabecera, período, «Ver como»), C-dsh2 (Ahora, pulso, Hoy, mapa de calor, flujo, Explorar, Tus módulos) y
+  C-dsh3 (página, esqueleto, fallos, e-CF, Mi panel, Panel principal de Gestionar usuario y TV) con Tailwind.
+- Clases en `modulos/inicio/clases.ts`; utilidades propias en `estilos/tokens-dashboard.css` (prefijo `panel-tv` en la TV:
+  la Agenda ya usa `*-tv`). Se borraron `dashboard.css`, `dashboard-2.css` y `dashboard-tv.css`.
+- R7 (aprobado por Carlos): el acento ya no pinta texto ni íconos; va en rellenos, barras e indicadores.
+- El esqueleto usa `Skeleton` de `components/ui` (pulso suave en vez del brillo propio).
+- Los dos ajustes de contraste en claro que tocaban piezas del kit (`.ck-kpic__c.is-up` y la meta de las gráficas)
+  pasaron a sus hojas del kit.
+- Errores del PHP/viejo corregidos: en la TV, la burbuja vacía de «En pausa» salía como un punto (su regla vivía en una
+  hoja que la TV no cargaba); la regla de imprimir y la de foco ya no se filtran a otras pantallas.
+- Probado con datos ficticios a 360, 768 y 1366 px, en claro y oscuro, estados normal, cargando y error: sin desborde ni
+  errores de consola.
+
 ## Diferencias aceptadas
 - Sin coverflow que gira solo ni mazo que avanza solo (WCAG 2.2.2): filas deslizables y cola de lo urgente.
 - «Ver como» con permiso propio en vez de por rol (mismo efecto: superadmin y admin lo tienen).

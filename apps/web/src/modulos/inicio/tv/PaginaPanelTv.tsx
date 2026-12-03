@@ -6,7 +6,6 @@ import { BarrasEstado, MapaCalor } from '@/kit/graficas';
 import { api } from '@/lib/api';
 import { telonAbrir } from '@/lib/telon';
 import { MARCA } from '@/marco/marca';
-import '@/kit/estilos/modulos/dashboard-tv.css';
 
 /**
  * Panel en modo reunión o TV (dash-6, plan §6b-C y decisión 10): fuera del marco, letra grande, 4 tarjetas que rotan
@@ -52,21 +51,21 @@ export default function PaginaPanelTv() {
   }, []);
   const actual = tarjetas.length ? tarjetas[i % tarjetas.length]! : null;
   return (
-    <div className="dtv">
-      <header className="dtv-cab">
-        <span className="dtv-marca"><img className="is-claro" src={MARCA.logo} alt="" /><img className="is-oscuro" src={MARCA.logoBlanco} alt="" /></span>
-        <h1>Panel del día</h1>
-        <span className="dtv-hora">{new Date().toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-        <span className="dtv-pausa" role="status">{pausa && <><Icono n="pause" />En pausa</>}</span>
+    <div className="panel-tv cursor-default bg-background text-foreground">
+      <header className="flex flex-wrap items-center gap-4">
+        <span className="dtv-marca"><img className="h-panel-tv-logo w-auto dark:hidden" src={MARCA.logo} alt="" /><img className="hidden h-panel-tv-logo w-auto dark:inline" src={MARCA.logoBlanco} alt="" /></span>
+        <h1 className="m-0 letra-panel-tv-titulo font-extrabold tracking-tight">Panel del día</h1>
+        <span className="ml-auto letra-panel-tv-texto text-muted-foreground first-letter:uppercase">{new Date().toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-aviso/14 px-3 py-1 font-bold text-aviso-texto empty:bg-transparent empty:p-0" role="status">{pausa && <><Icono n="pause" />En pausa</>}</span>
         {tarjetas.length > 1 && <Boton variante="ghost" icono={pausa ? 'play' : 'pause'} aria-pressed={pausa} onClick={() => setPausa((p) => !p)}>{pausa ? 'Reanudar' : 'Pausar'}</Boton>}
       </header>
-      {error && !d ? <p className="dtv-error"><Icono n="triangle-alert" />{error}</p> : !actual ? <p className="dtv-error">Cargando…</p> : (
-        <main className="dtv-tarjeta" key={actual.k}>
-          <h2><Icono n={actual.icono} />{actual.titulo}</h2>
+      {error && !d ? <p className="flex items-center gap-2.5 text-2xl text-muted-foreground"><Icono n="triangle-alert" />{error}</p> : !actual ? <p className="flex items-center gap-2.5 text-2xl text-muted-foreground">Cargando…</p> : (
+        <main className="panel-tv-tarjeta grid min-w-0 content-start gap-5 border border-border bg-card shadow-card" key={actual.k}>
+          <h2 className="m-0 flex items-center gap-3 letra-panel-tv-subtitulo font-extrabold [&_svg]:icono-panel-tv [&_svg]:text-muted-foreground"><Icono n={actual.icono} />{actual.titulo}</h2>
           {actual.cuerpo}
         </main>
       )}
-      <div className="dtv-puntos" aria-hidden="true">{tarjetas.map((x, j) => <i key={x.k} className={j === i % tarjetas.length ? 'is-on' : ''} />)}</div>
+      <div className="flex justify-center gap-2" aria-hidden="true">{tarjetas.map((x, j) => <i key={x.k} className={j === i % tarjetas.length ? 'h-2.5 w-7 rounded-md bg-primary' : 'size-2.5 rounded-full bg-border'} />)}</div>
     </div>
   );
 }
@@ -76,7 +75,7 @@ function tarjetasDe(d: DatosDash) {
   const ag = d.agenda?.ok ? d.agenda.d : null;
   if (ag) {
     out.push({ k: 'hoy', titulo: 'Hoy', icono: 'sun', cuerpo: (
-      <div className="dtv-cifras">
+      <div className="grid grid-cols-panel-tv gap-4 [&>div]:grid [&>div]:gap-1 [&>div]:border-s-3 [&>div]:border-border [&>div]:px-5.5 [&>div]:py-1.5 [&_b]:letra-panel-tv-cifra [&_b]:leading-none [&_b]:font-extrabold [&_b]:tabular-nums [&_b]:text-foreground [&_span]:letra-panel-tv-texto [&_span]:text-muted-foreground">
         <div><b>{nf(ag.hoy.total)}</b><span>citas hoy</span></div>
         <div><b>{nf(ag.hoy.por_atender)}</b><span>por atender</span></div>
         <div><b>{nf(ag.inasistencia.v, 1)} %</b><span>inasistencia (30 días){d.metas.inasistencia ? ` · meta ${d.metas.inasistencia} %` : ''}</span></div>
@@ -90,6 +89,6 @@ function tarjetasDe(d: DatosDash) {
         ejeColumnas={horas.map((h) => `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`)} valores={m.map((f) => horas.map((h) => f[h] ?? 0))} />) });
   }
   if (d.alertas.length) out.push({ k: 'urgente', titulo: 'Lo urgente', icono: 'bell', cuerpo: (
-    <ul className="dtv-urg">{d.alertas.slice(0, 6).map((a) => <li key={a.titulo} className={`is-${a.nivel}`}><b>{a.valor}</b><span>{a.titulo}</span></li>)}</ul>) });
+    <ul className="m-0 grid list-none gap-3 p-0">{d.alertas.slice(0, 6).map((a) => <li key={a.titulo} className={`flex items-center gap-4 rounded-2xl bg-muted px-5 py-3.5 letra-panel-tv-fila [&_b]:cifra-alerta-panel-tv [&_b]:tabular-nums ${a.nivel === 'danger' ? '[&_b]:text-destructive-texto' : a.nivel === 'warning' ? '[&_b]:text-aviso-texto' : '[&_b]:text-info-texto'}`}><b>{a.valor}</b><span>{a.titulo}</span></li>)}</ul>) });
   return out;
 }

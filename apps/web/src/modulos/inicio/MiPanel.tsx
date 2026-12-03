@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { PERFILES_DASH, SECCIONES_DASH, type DatosDash, type MiPanelDash, type SeccionDash } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Interruptor, Modal, toast } from '@/kit';
 import { api } from '@/lib/api';
+import { ACC_PANEL, filaPanel, LISTA_PANEL } from './clases';
 
 /**
  * «Mi panel» (dash-6, plan §1): ordenar las secciones, ocultar secciones o módulos y fijar módulos al principio. Con
@@ -43,11 +44,11 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
       <div className="ck-apilado">
         <span className="ck-label">Secciones</span>
         <span className="ck-sr" role="status">{aviso}</span>
-        <ul className="dsh-pu__lista">
+        <ul className={LISTA_PANEL}>
           {orden.map((s, i) => (
-            <li key={s} className={m.ocultas.includes(s) ? 'is-no' : 'is-si'}>
-              <b className="dsh-mp__n" aria-hidden="true">{i + 1}</b><span>{nombre(s)}</span>
-              <em className="dsh-mp__acc">
+            <li key={s} className={filaPanel(!m.ocultas.includes(s))}>
+              <b className="grid size-5.5 place-items-center rounded-full bg-primary/12 text-2xs text-foreground" aria-hidden="true">{i + 1}</b><span>{nombre(s)}</span>
+              <em className={ACC_PANEL}>
                 <BotonIcono icono="chevron-up" etiqueta={`Subir ${nombre(s)}`} data-mover={`${s}:subir`} disabled={i === 0} onClick={() => mover(i, -1)} />
                 <BotonIcono icono="chevron-down" etiqueta={`Bajar ${nombre(s)}`} data-mover={`${s}:bajar`} disabled={i === orden.length - 1} onClick={() => mover(i, 1)} />
                 <Interruptor aria-label={`Mostrar ${nombre(s)}`} checked={!m.ocultas.includes(s)} onChange={(e) => ver(s, e.target.checked)} />
@@ -57,14 +58,14 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
         </ul>
         {!!mods.length && <>
           <span className="ck-label">Tus módulos · fijados primero</span>
-          <ul className="dsh-pu__lista">
+          <ul className={LISTA_PANEL}>
             {mods.map((x) => {
               const fijo = m.fijados.includes(x.id);
               return (
-                <li key={x.id} className={m.ocultas.includes(x.id) ? 'is-no' : 'is-si'}>
+                <li key={x.id} className={filaPanel(!m.ocultas.includes(x.id))}>
                   <Icono n={x.icono} /><span>{x.titulo}</span>
-                  <em className="dsh-mp__acc">
-                    <BotonIcono icono="pin" className={fijo ? 'is-on' : ''} etiqueta={fijo ? `Quitar ${x.titulo} de fijados` : `Fijar ${x.titulo} primero`} aria-pressed={fijo}
+                  <em className={ACC_PANEL}>
+                    <BotonIcono icono="pin" className={fijo ? 'bg-primary/14 text-foreground' : ''} etiqueta={fijo ? `Quitar ${x.titulo} de fijados` : `Fijar ${x.titulo} primero`} aria-pressed={fijo}
                       onClick={() => setM({ ...m, fijados: fijo ? m.fijados.filter((y) => y !== x.id) : [...m.fijados, x.id] })} />
                     <Interruptor aria-label={`Mostrar ${x.titulo}`} checked={!m.ocultas.includes(x.id)} onChange={(e) => ver(x.id, e.target.checked)} />
                   </em>

@@ -111,3 +111,43 @@ export const MOD_RESTO =
   'grid gap-1 text-xs text-muted-foreground [&>span]:flex [&>span]:justify-between [&>span]:gap-2 [&_b]:text-foreground [&_b]:tabular-nums';
 export const MOD_KPIS =
   'm-0 grid list-none gap-1.5 p-0 [&>li]:grid [&>li]:grid-cols-kpi-mod [&>li]:items-center [&>li]:gap-2 [&>li]:rounded-lg [&>li]:bg-muted [&>li]:px-2.5 [&>li]:py-2 [&>li]:text-sm [&>li]:text-foreground [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_b]:tabular-nums [&_small]:text-2xs [&_small]:font-bold';
+
+/* ── C-dsh3: página, estados, e-CF, Mi panel y Panel principal ── */
+
+/** Página y panel: cada bloque nunca más ancho que la pantalla; al imprimir no salen los controles. */
+export const PAGINA = 'pagina-panel grid min-w-0 content-start gap-1.5';
+export const PANEL =
+  'grid min-w-0 gap-4.5 pt-1.5 [&>*]:max-w-full [&>*]:min-w-0 [&>.ck-dock]:justify-self-start print:[&_.ck-barras\\_\\_rep]:hidden print:[&_.ck-conm]:hidden print:[&_.ck-dock]:hidden';
+export const DIAG =
+  'mt-1.5 mb-0 text-xs text-muted-foreground [&_summary]:cursor-pointer [&_summary]:font-bold [&_ul]:mt-1 [&_ul]:mb-0 [&_ul]:pl-4.5';
+
+/** Fallo de un bloque, con su «Reintentar». */
+export const FALLO =
+  'flex flex-wrap items-center gap-3 px-4 py-3.5 text-foreground [&>svg]:size-5 [&>svg]:text-aviso [&>div]:grid [&>div]:flex-1 [&>div]:basis-48 [&_small]:text-xs [&_small]:text-muted-foreground';
+
+/** e-CF: 5 cifras con el color de su estado, sin cajas dentro de la tarjeta. */
+export const ECF_AVISO =
+  'm-0 flex items-start gap-2 rounded-lg bg-aviso/12 px-3 py-2 text-sm text-aviso-texto [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:flex-none';
+export const ECF_CIFRAS = 'm-0 grid grid-cols-cifras-ecf list-none gap-1 p-0';
+const ECF_CIFRA =
+  'grid grid-cols-ecf items-center gap-x-2 border-s-3 px-2.5 py-1.5 [&_svg]:row-span-2 [&_svg]:size-4.5 [&_b]:text-2xl [&_b]:leading-tight [&_b]:font-extrabold [&_b]:tabular-nums [&_span]:text-xs [&_span]:text-muted-foreground';
+export const cifraEcf = (t: 'ok' | 'info' | 'warn' | 'danger' | 'muted') =>
+  `${ECF_CIFRA} ${
+    t === 'ok' ? 'border-ok [&_svg]:text-ok'
+    : t === 'info' ? 'border-info [&_svg]:text-info'
+    : t === 'warn' ? 'border-aviso [&_svg]:text-aviso'
+    : t === 'danger' ? 'border-destructive [&_svg]:text-destructive'
+    : 'border-muted-foreground [&_svg]:text-muted-foreground'
+  }`;
+export const ECF_PIE = 'm-0 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground [&_b]:text-foreground [&_b]:tabular-nums';
+
+/** Listas de «Mi panel» y de «Panel principal»: una fila por sección; las ocultas o sin permiso, en gris. */
+export const LISTA_PANEL = 'mt-2 mb-1.5 grid list-none gap-1 p-0';
+const FILA_PANEL =
+  'grid min-h-10 fila-panel items-center gap-2 rounded-lg bg-muted px-2.5 py-1.5 text-sm [&>svg]:size-4 [&>svg]:text-muted-foreground [&>em]:inline-flex [&>em]:items-center [&>em]:gap-1 [&>em]:text-right [&>em]:text-xs [&>em]:font-bold [&>em]:not-italic [&>em_svg]:size-3.5';
+export const filaPanel = (si: boolean) =>
+  `${FILA_PANEL} ${si ? 'text-foreground [&>em]:text-ok-texto' : 'text-muted-foreground [&>em]:text-aviso-texto'}`;
+export const NOTA_PANEL = 'block max-w-prose text-xs text-muted-foreground';
+export const PIE_PANEL = 'flex flex-wrap items-center gap-2.5 [&_small]:text-xs [&_small]:text-muted-foreground';
+/** Acciones de cada fila de «Mi panel» (subir, bajar, fijar, mostrar). */
+export const ACC_PANEL = 'inline-flex items-center gap-1 [&_.ck-iconbtn]:size-8';
