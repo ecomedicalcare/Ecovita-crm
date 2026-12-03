@@ -51,7 +51,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
     <div className={`ck-page ${PAGINA}`}>
       {cab}
       <ReintentarCtx.Provider value={() => void recargar()}>
-      <div className={`dsh-panel ck-apilado ${PANEL}`}>
+      <div data-panel-dash className={`ck-apilado ${PANEL}`}>
         {nada ? <SinInformacion /> : (
           <>
             <FraseEstado d={d} privado={privado} />

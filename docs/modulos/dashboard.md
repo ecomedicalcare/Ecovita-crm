@@ -1,7 +1,7 @@
 # Dashboard (`dashboard`)
 
-Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales del kit y datos **ficticios** en `/kit`
-› «Boceto · Dashboard» (`apps/web/src/modulos/kit/boceto-dash/`); se retiran cuando dash-3 tenga la pantalla real.
+Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Los bocetos de `/kit` › «Boceto · Dashboard» ya se retiraron: la
+pantalla real está en `/` desde dash-3.
 
 ## Origen en el CRM PHP
 - **Sección en MAPA-CRM.md:** dashboard (R17, R20, R21c, R55, R62).
@@ -34,8 +34,8 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
 | Bloques de datos (reusan `bloqueCitas`/`bloqueFinanzas` de Reportes; fin-11 los usará) | `apps/api/src/modulos/tablero/` (dash-2 ✓) |
 | Endpoint | `GET /api/dashboard/datos?rango=&desde=&hasta=&vista=` (dash-2 ✓) |
 | Piezas del kit | `apps/web/src/kit/graficas/`: `TarjetaGrafica`, `BarrasEstado`, `MapaCalor`, `BurbujaEstado`, `Grafica` (dash-1 ✓) |
-| Pantalla | `apps/web/src/modulos/inicio/` → `/` (dash-3 ✓ primera versión; hoja `kit/estilos/modulos/dashboard*.css`) |
-| Gestionar usuario › Panel principal | `apps/web/src/modulos/usuarios/` (dash-5) |
+| Pantalla | `apps/web/src/modulos/inicio/` → `/` (dash-3 ✓; desde la fase C, Tailwind: `modulos/inicio/clases.ts` y `estilos/tokens-dashboard.css`) |
+| Gestionar usuario › Panel principal | `apps/web/src/modulos/usuarios/` (dash-5 ✓) |
 
 ## Reestructuración (qué cambia de lugar o de orden)
 - **Tres capas** (plan §1): Ahora (cabecera, que se desplaza con el contenido desde el 30-nov; frase de estado, lo urgente, accesos) → Cómo vamos (pulso, principal,
@@ -46,7 +46,8 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
   mueve sola (WCAG 2.2.2). El detalle de cada módulo se abre igual.
 - **Período** con `PestanasGoo` (como el PHP); «Más» con mes anterior, trimestre y personalizado.
 - **Ver como** pasa a ser el permiso `puede_dashboard_ver_como` (hereda de `puede_configurar_sistema`) en vez de «superadmin o admin».
-- **Auto-actualizar cada 2 min** → «Hay datos nuevos · Actualizar» sin mover la pantalla, y «Congelar» (plan §6b-C).
+- **Auto-actualizar cada 2 min** (menú ⋯, recordado) como el PHP; «Hay datos nuevos · Congelar» no se hizo (ver «Diseño
+  normalizado al kit»).
 
 ## Avance (28-nov-2026)
 - **Hecho (dash-3):**
@@ -83,64 +84,67 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
 ## Lista de paridad
 
 ### Pantalla (`dashboard.php` + `dashboard.js`)
-- [ ] Saludo según la hora (buenos días / tardes / noches) con el primer nombre y la fecha larga en español
-- [ ] Perfil del panel (chip con ícono y lema) según el rol: superadmin y admin → Vista general; médico → Mi consulta;
+- [x] Saludo según la hora (buenos días / tardes / noches) con el primer nombre y la fecha larga en español
+- [x] Perfil del panel (chip con ícono y lema) según el rol: superadmin y admin → Vista general; médico → Mi consulta;
       contabilidad → Finanzas; asistente → Recepción; enfermera → Enfermería; rol desconocido → Vista general
-- [ ] «Ver como» los 5 perfiles (solo orden y foco; los datos siguen siendo los del usuario)
-- [ ] Rangos: Hoy, 7 días, 30 días, Mes (por defecto), Año, y en «Más»: Mes anterior, Trimestre, Personalizado (desde/hasta)
-- [ ] Texto del período y «actualizado hace…» (se refresca cada 15 s)
-- [ ] Botón «Nueva cita» (con `puede_crear_citas`) que abre el modal de la Agenda; tocar una próxima cita abre su detalle
-- [ ] Menú ⋯: Actualizar ahora, Auto-actualizar (recordado), Exportar CSV, Imprimir
-- [ ] Accesos rápidos del perfil (solo los módulos que el usuario puede abrir; si hay menos de 2, no se muestran)
-- [ ] Aviso de error con «Reintentar»; esqueleto al cargar la primera vez; recarga silenciosa al volver a la pestaña (> 2 min)
-- [ ] «No hay información para mostrar» cuando el usuario no tiene permiso para ningún bloque
-- [ ] Diagnóstico «N dato(s) no disponible(s)» con el detalle, **solo para el superadmin**
-- [ ] Las gráficas se vuelven a pintar al cambiar el tema
+- [x] «Ver como» los 5 perfiles (solo orden y foco; los datos siguen siendo los del usuario)
+- [x] Rangos: Hoy, 7 días, 30 días, Mes (por defecto), Año, y en «Más»: Mes anterior, Trimestre, Personalizado (desde/hasta)
+- [x] Texto del período y «actualizado hace…» (se refresca cada 15 s)
+- [x] Botón «Nueva cita» (con `puede_crear_citas`) que abre el modal de la Agenda; tocar una próxima cita abre su detalle
+- [x] Menú ⋯: Actualizar ahora, Auto-actualizar (recordado), Exportar CSV, Imprimir
+- [x] Accesos rápidos del perfil (solo los módulos que el usuario puede abrir; si hay menos de 2, no se muestran)
+- [x] Aviso de error con «Reintentar»; esqueleto al cargar la primera vez; recarga silenciosa al volver a la pestaña (> 2 min)
+- [x] «No hay información para mostrar» cuando el usuario no tiene permiso para ningún bloque
+- [x] Diagnóstico «N dato(s) no disponible(s)» con el detalle, **solo para el superadmin**
+- [x] Las gráficas se vuelven a pintar al cambiar el tema
 
 ### Secciones
-- [ ] **Pulso** (4 KPIs con minigráfica, conteo animado y variación): Ingresos (citas cobradas), Flujo neto (egresos),
+- [x] **Pulso** (4 KPIs con minigráfica, conteo animado y variación): Ingresos (citas cobradas), Flujo neto (egresos),
       Citas (y % por la web), Asistencia (anillo, inasistencia); si faltan, Disponible, Ticket promedio o el 1.er KPI de un módulo
-- [ ] **Principal:** Flujo de efectivo (barras/líneas, ingresos vs. egresos, neto acumulado con interruptor, leyenda con totales)
+- [x] **Principal:** Flujo de efectivo (barras/líneas, ingresos vs. egresos, neto acumulado con interruptor, leyenda con totales)
       o, sin Finanzas, Citas por estado; junto a **Hoy** (citas hoy, por atender, cobrado hoy con variación, avisos, 8 próximas citas)
-- [ ] **Mapa de calor** día × hora (sin canceladas), leyenda, tooltip con promedio por día de la semana, flechas y Esc,
+- [x] **Mapa de calor** día × hora (sin canceladas), leyenda, tooltip con promedio por día de la semana, flechas y Esc,
       totales por día y la lectura rápida: día más ocupado, hora pico, hora más tranquila, mañana frente a tarde; nota con «Hoy»
-- [ ] **Explora**, filtro por área (Todo / Finanzas / Agenda): Métodos de pago, Servicios estrella (RD$ / citas, top 8),
+- [x] **Explora**, filtro por área (Todo / Finanzas / Agenda): Métodos de pago, Servicios estrella (RD$ / citas, top 8),
       Ingresos por médico (top 6), Cuentas y saldos (cajas y bancos, cuenta enmascarada ••••1234), Origen de los ingresos,
       Movimientos de cuentas por tipo, Citas por estado, Estado de las citas (dona), Cómo agendan (canal)
-- [ ] **Tus módulos** (primero los del perfil): Pacientes, Médicos, Empresas, Evaluación médica, Nota de evolución,
+- [x] **Tus módulos** (primero los del perfil): Pacientes, Médicos, Empresas, Evaluación médica, Nota de evolución,
       Documentos legales, Ítems, Certificados, PACS, Recetas e indicaciones; cada uno con su KPI principal, 3 más, minigráfica
       o distribución, y el detalle (KPIs + tendencia + distribuciones) con «Abrir <módulo>»
-- [ ] Cada gráfica: tipo (barras/líneas), Ampliar, Ver como tabla, Descargar imagen
+- [x] Cada gráfica: tipo (barras/líneas), Ampliar, Ver como tabla, Descargar imagen
 
 ### Datos (`dashboard-data.php`): KPIs y reglas
-- [ ] Rango calculado hasta hoy (`hasta_calc`); período anterior de la misma duración; agrupación día (≤ 62 días), semana (≤ 200) o mes
-- [ ] Ingresos = citas `confirmada`/`completada` (`costo_final`); en Ecognia, **lo cobrado** (como rep-1), sin contar dos veces
-- [ ] Finanzas: ingresos (período, hoy vs. ayer), ticket promedio, citas cobradas, descuentos, proyectado 30 días, gastos,
+- [x] Rango calculado hasta hoy (`hasta_calc`) para KPIs y dinero; la gráfica de citas y el mapa de calor van hasta el final
+      del período con las citas ya agendadas, como `$rng` del PHP (corregido el 3-dic); período anterior de la misma duración; agrupación día (≤ 62 días), semana (≤ 200) o mes
+- [x] Ingresos = citas `confirmada`/`completada` (`costo_final`); en Ecognia, **lo cobrado** (como rep-1), sin contar dos veces
+- [x] Finanzas: ingresos (período, hoy vs. ayer), ticket promedio, citas cobradas, descuentos, proyectado 30 días, gastos,
       neto, disponible (cajas + bancos), asientos en borrador, alertas contables sin leer
-- [ ] Agenda: total, hoy con desglose por estado, completadas, pendientes, canceladas, no-show, inasistencia (y su variación en
+- [x] Agenda: total, hoy con desglose por estado, completadas, pendientes, canceladas, no-show, inasistencia (y su variación en
       puntos), asistencia, % por la web, serie por estado, calor, próximas 8, origen
-- [ ] KPIs de cada módulo, iguales al PHP (ver `dashboard-data.php` líneas 380–600)
-- [ ] **Alertas** ordenadas por gravedad: citas de hoy sin confirmar; inasistencia ≥ 25 % (con ≥ 10 citas); evaluaciones
+- [x] KPIs de cada módulo, iguales al PHP (ver `dashboard-data.php` líneas 380–600)
+- [x] **Alertas** ordenadas por gravedad: citas de hoy sin confirmar; inasistencia ≥ 25 % (con ≥ 10 citas); evaluaciones
       finalizadas sin nota; ≥ 5 evaluaciones en borrador; documentos pendientes de firma; productos con stock bajo;
       certificados por vencer (15 días) y vencidos; PACS urgentes, sin informe y con más de 6 meses; asientos en borrador;
       alertas contables sin leer
-- [ ] Si una consulta falla, ese dato sale vacío y el resto sigue (en Ecognia: por bloque, con «Reintentar»)
-- [ ] Nunca se consultan ni muestran logs del sistema; se registra `ver_dashboard` en la bitácora
+- [x] Si una consulta falla, ese dato sale vacío y el resto sigue (en Ecognia: por bloque, con «Reintentar»)
+- [x] Nunca se consultan ni muestran logs del sistema; se registra `ver_dashboard` en la bitácora
 
 ### Exportaciones
-- [ ] CSV con BOM: Finanzas (KPIs + serie), Agenda (KPIs) y cada módulo; nombre `dashboard-<desde>_<hasta>.csv` (va a la bitácora)
-- [ ] Imprimir; PNG de cada gráfica
+- [x] CSV con BOM: Finanzas (KPIs + serie), Agenda (KPIs) y cada módulo; nombre `dashboard-<desde>_<hasta>.csv` (va a la bitácora)
+- [x] Imprimir; PNG de cada gráfica
 
 ### Nuevo en Ecognia (plan aprobado, no está en el PHP)
-- [ ] Vista 2D · 3D y burbuja de estado en barras y mapa de calor (§2) · frase de estado · cola de lo urgente
-- [ ] Barras fantasma, promedio, meta, días fuera de lo normal, repetir el período, de la burbuja al detalle
-- [ ] Indicadores de §6b-A (no-show, espera en sala, primer hueco, ocupación, tiempo de informe PACS, ciclo del dinero,
+- [x] Vista 2D · 3D y burbuja de estado en barras y mapa de calor (§2) · frase de estado · cola de lo urgente
+- [x] Barras fantasma, promedio, meta, días fuera de lo normal, repetir el período, de la burbuja al detalle
+- [x] Indicadores de §6b-A (no-show, espera en sala, primer hueco, ocupación, tiempo de informe PACS, ciclo del dinero,
       pacientes nuevos y recurrentes, inventario crítico), bullet chart, cascada «¿Qué cambió?», proyección, año anterior
-- [ ] Mi panel (`puede_personalizar_dashboard`), modo privado, modo reunión/TV, instantánea, alertas por umbral, envío programado
-- [ ] Gestionar usuario › «Panel principal»: vista, qué verá (✔ / 🔒 con el permiso que falta), personalizar, restablecer
+- [x] Mi panel (`puede_personalizar_dashboard`), modo privado, modo reunión/TV, instantánea
+- [ ] Alertas por umbral (necesitan el Communication Hub) y envío programado (necesita el motor de rep-7): bloqueados,
+      son nuevos de Ecognia (no están en el PHP)
+- [x] Gestionar usuario › «Panel principal»: vista, qué verá (✔ / 🔒 con el permiso que falta), personalizar, restablecer
 
 ### Diseño
-- [ ] Celular · [ ] Tablet · [ ] Escritorio · [ ] Claro · [ ] Oscuro · [ ] Menú lateral abierto y cerrado · [ ] 240 px
+- [x] Celular · [x] Tablet · [x] Escritorio · [x] Claro · [x] Oscuro · [x] Menú lateral abierto y cerrado · [x] 240 px
 
 ## Diseño normalizado al kit
 - Período y área de Explora: `PestanasGoo` (el PHP ya usaba CK.Goo). Tipo de gráfica y 2D · 3D: `Alternar`.
@@ -160,6 +164,27 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
   hoja que la TV no cargaba); la regla de imprimir y la de foco ya no se filtran a otras pantallas.
 - Probado con datos ficticios a 360, 768 y 1366 px, en claro y oscuro, estados normal, cargando y error: sin desborde ni
   errores de consola.
+
+## Revisión impecable (3-dic-2026, cierre)
+Kit 100 % (`npm run auditar-kit`); auditores de código, paridad y UI, y critique + audit + polish con `ecovita-diseno`.
+Carlos aprobó todo. Aplicado:
+- **Período completo** (paridad, pedido de Carlos): «Citas por día» muestra todos los días del período y las citas ya
+  agendadas; el mapa de calor cuenta el período completo y va al menos de 8 a. m. a 5 p. m. (como `renderCalor`). KPIs y
+  dinero siguen hasta hoy.
+- **Mapa de calor 3D** (kit `Calor3D`): lienzo del tamaño de la cuadrícula y centrado (antes, hueco a la derecha); los días
+  van en el borde de adelante, donde ninguna columna los tapa; la burbuja queda sobre su celda.
+- **Gráficas de barras** (kit `BarrasEstado`): «Promedio» a la izquierda (el botón ▷ lo tapaba); «Meta» bajo su línea; el
+  botón ▷ no sale al imprimir (la clase de `clases.ts` no funcionaba).
+- Hoy: la hora ya no pisa el nombre (columna de 5.75rem, igual en todas las filas). Al imprimir no salen el período ni las
+  fechas personalizadas. «Tus módulos»: «RD$» y el monto no se parten. Barra de la meta visible (ya fallaba antes).
+  Tarjetas sin hueco al estirarse (`items-start`). «Lo urgente» termina en «…» a 240 px.
+- Panel principal (Gestionar usuario) y enlace de TV: una respuesta tardía ya no pisa los datos de otro usuario.
+- TV: con el acento de la paleta (`ck-page`) y la tarjeta del kit (`ck-card`). Dona «Estado de las citas» y «Citas por
+  estado» con los colores semánticos del kit.
+- Orden: sin código muerto, medidas en rem o tokens, clases de enganche como `data-*` (`data-panel-dash`, `data-rangos-dash`,
+  `data-marca-tv`) y `no-unknown-classes` activo en el Dashboard (también revisa las constantes de `clases.ts`).
+- Saltos al cargar (CLS 0.49 a 240 px, 0.12 a 1440): vienen del pie de página del marco (`eco-footer`), que se ve antes
+  del contenido y luego baja; no del esqueleto del Dashboard. Va aparte, porque toca el marco de todos los módulos.
 
 ## Diferencias aceptadas
 - Sin coverflow que gira solo ni mazo que avanza solo (WCAG 2.2.2): filas deslizables y cola de lo urgente.
@@ -182,5 +207,4 @@ Ficha de paridad de dash-0 (`docs/plan-dashboard.md`). Bocetos con piezas reales
 ## Notas para soporte
 - La bitácora: el PHP anotaba cada visita (`ver_dashboard`); Ecognia no, para no llenarla. Sí anota exportar, compartir y
   los cambios del panel de otro usuario (dash-3, dash-5).
-- Datos de los bocetos: `boceto-dash/datos.ts`, inventados (sin pacientes). Prefijo CSS del boceto: `bd-`.
 - El 3D es SVG isométrico propio (sin WebGL): frente = acento, lado más oscuro y tapa más clara con `color-mix`.

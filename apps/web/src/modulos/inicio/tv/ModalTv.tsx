@@ -12,7 +12,13 @@ const HORAS: [number, string][] = [[4, '4 horas'], [12, '12 horas'], [24, '1 dí
 
 export function ModalTv({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
   const [e, setE] = useState<Enlace>(null), [horas, setHoras] = useState(12), [ocupado, setOcupado] = useState(false), [fallo, setFallo] = useState(false);
-  useEffect(() => { if (abierto) { setFallo(false); api<{ enlace: Enlace }>('/api/dashboard/tv?enlace=1', { cache: 'no-store' }).then((r) => setE(r.enlace)).catch(() => { setE(null); setFallo(true); }); } }, [abierto]);
+  useEffect(() => {
+    if (!abierto) return;
+    let vivo = true; // una respuesta que llega con la ventana ya cerrada se descarta
+    setFallo(false);
+    api<{ enlace: Enlace }>('/api/dashboard/tv?enlace=1', { cache: 'no-store' }).then((r) => { if (vivo) setE(r.enlace); }).catch(() => { if (vivo) { setE(null); setFallo(true); } });
+    return () => { vivo = false; };
+  }, [abierto]);
   const url = e ? `${location.origin}/panel-tv?t=${e.token}` : '';
   const pedir = async (cuerpo: object, msg: string) => {
     setOcupado(true);

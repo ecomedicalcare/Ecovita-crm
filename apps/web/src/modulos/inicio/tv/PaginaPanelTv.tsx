@@ -18,7 +18,7 @@ const HORA = (h: number) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`;
 export default function PaginaPanelTv() {
   const [sp] = useSearchParams(), t = sp.get('t');
   const [d, setD] = useState<DatosDash | null>(null), [error, setError] = useState(''), [i, setI] = useState(0), [pausa, setPausa] = useState(false);
-  useEffect(() => void telonAbrir('.dtv-marca'), []);
+  useEffect(() => void telonAbrir('[data-marca-tv]'), []);
   useEffect(() => {
     const pedir = () => (t ? fetch(`/api/dashboard/tv?t=${encodeURIComponent(t)}`, { cache: 'no-store' }).then(async (r) => {
       const j = await r.json().catch(() => null) as (DatosDash & { error?: string }) | null;
@@ -51,16 +51,16 @@ export default function PaginaPanelTv() {
   }, []);
   const actual = tarjetas.length ? tarjetas[i % tarjetas.length]! : null;
   return (
-    <div className="panel-tv cursor-default bg-background text-foreground">
+    <div className="ck-page panel-tv cursor-default bg-background text-foreground">
       <header className="flex flex-wrap items-center gap-4">
-        <span className="dtv-marca"><img className="h-panel-tv-logo w-auto dark:hidden" src={MARCA.logo} alt="" /><img className="hidden h-panel-tv-logo w-auto dark:inline" src={MARCA.logoBlanco} alt="" /></span>
+        <span data-marca-tv><img className="h-panel-tv-logo w-auto dark:hidden" src={MARCA.logo} alt="" /><img className="hidden h-panel-tv-logo w-auto dark:inline" src={MARCA.logoBlanco} alt="" /></span>
         <h1 className="m-0 letra-panel-tv-titulo font-extrabold tracking-tight">Panel del día</h1>
         <span className="ml-auto letra-panel-tv-texto text-muted-foreground first-letter:uppercase">{new Date().toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-aviso/14 px-3 py-1 font-bold text-aviso-texto empty:bg-transparent empty:p-0" role="status">{pausa && <><Icono n="pause" />En pausa</>}</span>
         {tarjetas.length > 1 && <Boton variante="ghost" icono={pausa ? 'play' : 'pause'} aria-pressed={pausa} onClick={() => setPausa((p) => !p)}>{pausa ? 'Reanudar' : 'Pausar'}</Boton>}
       </header>
       {error && !d ? <p className="flex items-center gap-2.5 text-2xl text-muted-foreground"><Icono n="triangle-alert" />{error}</p> : !actual ? <p className="flex items-center gap-2.5 text-2xl text-muted-foreground">Cargando…</p> : (
-        <main className="panel-tv-tarjeta grid min-w-0 content-start gap-5 border border-border bg-card shadow-card" key={actual.k}>
+        <main className="ck-card panel-tv-tarjeta grid min-w-0 content-start gap-5 rounded-3xl" key={actual.k}>
           <h2 className="m-0 flex items-center gap-3 letra-panel-tv-subtitulo font-extrabold [&_svg]:icono-panel-tv [&_svg]:text-muted-foreground"><Icono n={actual.icono} />{actual.titulo}</h2>
           {actual.cuerpo}
         </main>

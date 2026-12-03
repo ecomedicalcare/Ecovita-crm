@@ -43,7 +43,7 @@ export const VACIO = 'm-0 flex items-center gap-1.5 text-sm text-muted-foregroun
 /** Pulso: KPIs que se acomodan solos. */
 export const PULSO = 'grid grid-cols-pulso gap-3';
 /** Gráfica principal + Hoy. */
-export const PRINCIPAL = 'grid grid-cols-principal items-stretch gap-3.5';
+export const PRINCIPAL = 'grid grid-cols-principal items-start gap-3.5';
 
 /** Una cita en «Hoy» o en «Mañana: llamar primero». */
 export const CITA =
@@ -78,9 +78,9 @@ export const FRASE_ICO =
   'grid size-8.5 flex-none place-items-center rounded-xl bg-primary bg-degradado text-primary-foreground [&_svg]:size-4';
 
 /** «Lo urgente»: fila deslizable de alertas; cada una con el color de su nivel. */
-export const COLA = 'm-0 flex list-none snap-x snap-proximity gap-2 overflow-x-auto p-0.5 scroll-oculto [&>li]:flex-none [&>li]:snap-start';
+export const COLA = 'm-0 flex list-none snap-x snap-proximity gap-2 overflow-x-auto p-0.5 scroll-oculto [&>li]:max-w-full [&>li]:flex-none [&>li]:snap-start';
 const URG =
-  'inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-2xl border bg-card px-3 py-2 text-sm text-foreground transition duration-200 ease-rebote hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:hover:-translate-y-px [&>svg]:size-4 [&>svg]:flex-none [&>svg:last-child]:size-3.5 [&>svg:last-child]:text-muted-foreground [&_b]:tabular-nums [&>span]:grid [&>span]:text-left [&>span]:leading-tight [&_small]:text-2xs [&_small]:font-medium [&_small]:text-muted-foreground';
+  'inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-2xl border bg-card px-3 py-2 text-sm text-foreground transition duration-200 ease-rebote hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:hover:-translate-y-px [&>svg]:size-4 [&>svg]:flex-none [&>svg:last-child]:size-3.5 [&>svg:last-child]:text-muted-foreground [&_b]:tabular-nums [&>span]:grid [&>span]:min-w-0 [&>span]:text-left [&>span]:leading-tight [&_small]:truncate [&_small]:text-2xs [&_small]:font-medium [&_small]:text-muted-foreground';
 export const urgente = (nivel: 'danger' | 'warning' | 'info') =>
   `${URG} ${
     nivel === 'danger' ? 'border-destructive/30 [&>svg:first-child]:text-destructive [&_b]:text-destructive-texto'
@@ -103,12 +103,12 @@ export const CUENTAS =
 
 /** Tus módulos: tarjeta-botón con el enlace ↗ aparte (sin botones anidados). */
 export const MOD =
-  'grid w-full snap-start content-start gap-2 py-3.5 pr-12 pl-4 text-left text-foreground cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'grid w-full content-start gap-2 py-3.5 pr-12 pl-4 text-left text-foreground cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 export const MOD_CAB = 'flex items-center gap-2 text-sm [&_svg]:size-4 [&_svg]:text-muted-foreground';
 export const MOD_V =
   'flex flex-wrap items-baseline gap-x-2 [&_b]:text-2xl [&_b]:font-extrabold [&_b]:whitespace-nowrap [&_b]:tabular-nums [&_small]:text-xs [&_small]:text-muted-foreground';
 export const MOD_RESTO =
-  'grid gap-1 text-xs text-muted-foreground [&>span]:flex [&>span]:justify-between [&>span]:gap-2 [&_b]:text-foreground [&_b]:tabular-nums';
+  'grid gap-1 text-xs text-muted-foreground [&>span]:flex [&>span]:items-baseline [&>span]:justify-between [&>span]:gap-2 [&_b]:whitespace-nowrap [&_b]:text-foreground [&_b]:tabular-nums';
 export const MOD_KPIS =
   'm-0 grid list-none gap-1.5 p-0 [&>li]:grid [&>li]:grid-cols-kpi-mod [&>li]:items-center [&>li]:gap-2 [&>li]:rounded-lg [&>li]:bg-muted [&>li]:px-2.5 [&>li]:py-2 [&>li]:text-sm [&>li]:text-foreground [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_b]:tabular-nums [&_small]:text-2xs [&_small]:font-bold';
 
@@ -117,7 +117,7 @@ export const MOD_KPIS =
 /** Página y panel: cada bloque nunca más ancho que la pantalla; al imprimir no salen los controles. */
 export const PAGINA = 'pagina-panel grid min-w-0 content-start gap-1.5';
 export const PANEL =
-  'grid min-w-0 gap-4.5 pt-1.5 [&>*]:max-w-full [&>*]:min-w-0 [&>.ck-dock]:justify-self-start print:[&_.ck-barras\\_\\_rep]:hidden print:[&_.ck-conm]:hidden print:[&_.ck-dock]:hidden';
+  'grid min-w-0 gap-4.5 pt-1.5 [&>*]:max-w-full [&>*]:min-w-0 [&>.ck-dock]:justify-self-start print:[&_.ck-conm]:hidden print:[&_.ck-dock]:hidden';
 export const DIAG =
   'mt-1.5 mb-0 text-xs text-muted-foreground [&_summary]:cursor-pointer [&_summary]:font-bold [&_ul]:mt-1 [&_ul]:mb-0 [&_ul]:pl-4.5';
 

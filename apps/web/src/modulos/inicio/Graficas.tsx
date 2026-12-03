@@ -104,12 +104,14 @@ const DIAS_L = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], DIAS_N = ['l
 export function GraficaCalor({ d, uid }: { d: DatosDash; uid: number }) {
   const ir = useNavigate();
   if (!d.agenda?.ok) return null;
-  const { m, hmin, hmax } = d.agenda.d.citas.heat, horas = Array.from({ length: hmax - hmin + 1 }, (_, i) => hmin + i);
-  // Cuántos lunes, martes… tiene el período (fila 0 = lunes)
+  // Como dashboard.js › renderCalor: al menos de 8 a. m. a 5 p. m., aunque haya pocos datos
+  const { m, hmin: h0, hmax: h1 } = d.agenda.d.citas.heat, hmin = Math.min(h0, 8), hmax = Math.max(h1, 17);
+  const horas = Array.from({ length: hmax - hmin + 1 }, (_, i) => hmin + i);
+  // Cuántos lunes, martes… tiene el período completo (fila 0 = lunes); el mapa incluye las citas ya agendadas
   const veces = [0, 0, 0, 0, 0, 0, 0];
-  for (let t = new Date(`${d.rango.desde}T12:00:00Z`), fin = new Date(`${d.rango.hasta_calc}T12:00:00Z`); t <= fin; t.setUTCDate(t.getUTCDate() + 1)) veces[(t.getUTCDay() + 6) % 7]!++;
+  for (let t = new Date(`${d.rango.desde}T12:00:00Z`), fin = new Date(`${d.rango.hasta}T12:00:00Z`); t <= fin; t.setUTCDate(t.getUTCDate() + 1)) veces[(t.getUTCDay() + 6) % 7]!++;
   return (
-    <div className="grid grid-cols-mapa items-stretch gap-3.5">
+    <div className="grid grid-cols-mapa items-start gap-3.5">
       <GraficaPanel clave={`dash:${uid}:calor`} titulo="Mapa de calor de la agenda" icono="flame" sub={`Qué días y horas se llena · ${d.rango.etiqueta} · sin canceladas`}>
         {(vista, giro) => (
           <MapaCalor vista={vista} giro={giro} etiqueta="Citas por día de la semana y hora" etiquetaPico="Hora pico" formato={(v) => `${nf(v)} ${v === 1 ? 'cita' : 'citas'}`}

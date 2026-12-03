@@ -27,7 +27,9 @@ const MODULOS: ModuloDashId[] = ['pacientes', 'medicos', 'empresas', 'evaluacion
 
 export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: DatosDash; tiempos: Record<string, number> }> {
   const tiene = (ps: readonly string[]) => ps.some((p) => puede(q, p as never));
-  const R = rangoRep(g.get('rango'), g.get('desde'), g.get('hasta')), keys = clavesSerie(R.desde, R.hasta_calc, R.agrupar);
+  const R = rangoRep(g.get('rango'), g.get('desde'), g.get('hasta')), keys = clavesSerie(R.desde, R.hasta, R.agrupar);
+  // La gráfica de citas muestra todo el período (como el PHP); el dinero y las tendencias de módulos llegan hasta hoy.
+  const keysHoy = clavesSerie(R.desde, R.hasta_calc, R.agrupar);
   // La vista que Gestionar usuario le fijó manda sobre la de su rol (dash-5)
   const propio = (await vistaDe(q.uid)) ?? perfilDeRol(q.claims.rol), verComo = puede(q, 'puede_dashboard_ver_como');
   const pedido = g.get('vista');
@@ -50,7 +52,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
   }));
   const [agenda, finanzas, modulos, ecf] = await Promise.all([
     P.agenda ? conKpis('agenda', (k, h) => bloqueAgendaDash(R, keys, k, h)) : null,
-    P.finanzas ? conKpis('finanzas', (k, h) => bloqueFinanzasDash(R, keys, k, h)) : null,
+    P.finanzas ? conKpis('finanzas', (k, h) => bloqueFinanzasDash(R, keysHoy, k, h)) : null,
     P.modulos.length ? bloque(async () => {
       // Los del PHP y los compartidos de Ecognia van al caché; Tareas y Contabilidad son de cada usuario
       const php = P.modulos.filter((m) => !CONECTADOS[m]), comp = P.modulos.filter((m) => CONECTADOS[m] && !POR_USUARIO.includes(m));
@@ -64,7 +66,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
         return v;
       };
       const [a, b, c] = await Promise.all([
-        php.length ? sinFallas(`modulos:${base}:${P.agenda ? 'a' : 'x'}:${php.join(',')}`, (f) => modulosDash(R, php, f, P.agenda, keys)) : [],
+        php.length ? sinFallas(`modulos:${base}:${P.agenda ? 'a' : 'x'}:${php.join(',')}`, (f) => modulosDash(R, php, f, P.agenda, keysHoy)) : [],
         comp.length ? sinFallas(`conectados:${base}:${comp.join(',')}`, (f) => conectadosDash(R, q, comp, f)) : [],
         suyos.length ? conectadosDash(R, q, suyos, fallas) : [],
       ]);

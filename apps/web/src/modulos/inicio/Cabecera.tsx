@@ -66,14 +66,14 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
           <BotonIcono icono="ellipsis" etiqueta="Más acciones" onClick={menu} />
         </div>
       </header>
-      <div className={cn(CAB_FILA, 'justify-between gap-y-2')}>
-        <PestanasGoo etiqueta="Período del panel" activa={activa} className="dsh-rangos max-w-full min-w-0 flex-initial" onCambiar={(v) => {
-          if (v === 'mas') { const b = document.querySelector<HTMLElement>('.dsh-rangos [data-v="mas"]'); if (b) masRangos({ currentTarget: b } as never); return; }
+      <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2')}>
+        <PestanasGoo etiqueta="Período del panel" activa={activa} className="max-w-full min-w-0 flex-initial print:hidden" onCambiar={(v) => {
+          if (v === 'mas') { const b = document.querySelector<HTMLElement>('[data-rangos-dash] [data-v="mas"]'); if (b) masRangos({ currentTarget: b } as never); return; }
           setF({ ...f, rango: v as RangoRep });
         }} pestanas={[...PRINCIPALES.map((r) => ({ valor: r, etiqueta: r === 'mes' ? 'Mes' : etqRango(r) })),
           { valor: 'mas', etiqueta: activa === 'mas' ? etqRango(f.rango) : 'Más', icono: 'chevron-down' }]} />
         {f.rango === 'custom' && (
-          <form className="flex flex-wrap items-end gap-2 [&_.ck-field]:m-0" onSubmit={(e) => { e.preventDefault(); if (desde && hasta) setF({ ...f, desde, hasta }); }}>
+          <form className="flex flex-wrap items-end gap-2 print:hidden [&_.ck-field]:m-0" onSubmit={(e) => { e.preventDefault(); if (desde && hasta) setF({ ...f, desde, hasta }); }}>
             <label className="ck-field"><span className="ck-label">Desde</span><input type="date" className="ck-input" value={desde} onChange={(e) => setDesde(e.target.value)} required /></label>
             <label className="ck-field"><span className="ck-label">Hasta</span><input type="date" className="ck-input" value={hasta} onChange={(e) => setHasta(e.target.value)} required /></label>
             <Boton variante="primary" type="submit">Aplicar</Boton>

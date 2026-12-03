@@ -18,7 +18,7 @@ const cambio = (k: KpiRep) => (k.delta === null ? undefined : k.inv ? -k.delta :
 type ItemPulso = { t: string; k: KpiRep; i: string; sub?: string; url: string; pts?: boolean };
 
 export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
-  const ir = useNavigate(), { puede } = useAuth();
+  const ir = useNavigate();
   const K = d.kpis, fi = d.finanzas?.ok ? d.finanzas.d : null, ag = d.agenda?.ok ? d.agenda.d : null;
   const dinero = '/reportes', $ = (v: number) => oculto(privado, `RD$ ${nf(v, 0)}`);
   // Asistencia como el PHP: completadas / (completadas + no asistió); su variación en puntos (dashboard-data.php:352)
@@ -135,7 +135,7 @@ function Bala({ titulo, valor, meta, max, unidad, menosEsMejor, privado = false 
   const fmtv = (x: number) => (unidad === 'RD$' ? oculto(privado, `RD$ ${nf(x, 0)}`) : `${nf(x, 1)} ${unidad}`);
   const dif = menosEsMejor ? valor - meta : meta - valor;
   return (
-    <div className="ck-kpic grid-cols-1">
+    <div className="ck-kpic flex-col items-stretch">
       <div className="ck-kpic__t">
         <span className="ck-kpic__l"><Icono n="target" />{titulo}</span>
         <b className="ck-kpic__v">{fmtv(valor)}</b>

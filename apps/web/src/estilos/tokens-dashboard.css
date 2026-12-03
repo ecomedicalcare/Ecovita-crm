@@ -44,9 +44,10 @@
 }
 /* Filas de una cita (hora · paciente · estado) y de una cuenta (ícono · nombre · saldo). */
 @utility grid-cols-cita {
-  grid-template-columns: 4.6rem minmax(0, 1fr) auto;
+  /* La hora más larga («12:30 p. m.») cabe entera y todas las filas alinean el nombre en la misma columna. */
+  grid-template-columns: 5.75rem minmax(0, 1fr) auto;
   @media (width < 26.25rem) {
-    grid-template-columns: 4.2rem minmax(0, 1fr);
+    grid-template-columns: 5.75rem minmax(0, 1fr);
   }
 }
 @utility grid-cols-cuenta {
@@ -57,7 +58,7 @@
 }
 /* Barra de la cuenta: el acento hasta su parte, el resto suave. */
 @utility barra-cuenta {
-  background: linear-gradient(90deg, var(--ck-acc) calc(var(--w) * 100%), var(--ck-soft) 0);
+  background: linear-gradient(90deg, var(--ck-acc) calc(var(--w) * 100%), var(--color-muted) 0);
 }
 /* En el celular la píldora del estado baja bajo el nombre (la fila de la cita queda en 2 columnas). */
 @utility pildora-cita {
@@ -72,7 +73,7 @@
 /* Mini tendencia de cada módulo: línea del acento que no se engrosa al estirar el SVG. */
 @utility chispa-modulo {
   width: 100%;
-  height: 30px;
+  height: 1.875rem;
   overflow: visible;
   & polyline {
     fill: none;
@@ -126,11 +127,10 @@
 }
 @utility panel-tv-tarjeta {
   padding: clamp(1rem, 3vw, 2.4rem);
-  border-radius: 28px;
   animation: dtvEntra 0.5s var(--ck-ease) both;
   & .ck-graf__eje,
   & .ck-graf__rot {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -152,7 +152,7 @@
   font-size: clamp(1.1rem, 2vw, 1.6rem);
 }
 @utility h-panel-tv-logo {
-  height: clamp(32px, 4vw, 52px);
+  height: clamp(2rem, 4vw, 3.25rem);
 }
 @utility grid-cols-panel-tv {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
@@ -160,7 +160,7 @@
 @keyframes dtvEntra {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(0.75rem);
   }
 }
 /* Ícono del título y número de cada alerta: crecen con la letra de la TV. */

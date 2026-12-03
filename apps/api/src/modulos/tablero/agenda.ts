@@ -19,7 +19,7 @@ const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', '
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export async function bloqueAgendaDash(R: RangoInfo, keys: string[], kpis: DatosRep['kpis'], hallazgos: Hallazgo[]): Promise<AgendaDash> {
-  const citas = await bloqueCitas(R, keys, kpis, hallazgos);
+  const citas = await bloqueCitas(R, keys, kpis, hallazgos, R.hasta);
   const p = { d: R.desde, h: R.hasta_calc, pd: R.prev_desde, ph: R.prev_hasta, hoy: R.hoy };
   const k = claveSql('c.fecha', R.agrupar);
   const [notas, riesgo] = await Promise.all([anotacionesDash(R), riesgoManana(R.hoy, null)]);

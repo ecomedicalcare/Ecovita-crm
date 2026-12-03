@@ -605,8 +605,12 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   frase de estado, Lo urgente, pulso, meta, Hoy, mapa de calor y su lectura, flujo, Explorar y Tus módulos con Tailwind;
   utilidades en `estilos/tokens-dashboard.css`. Íconos de títulos y tarjetas en gris o sobre relleno suave (R7); Carlos
   la aprobó. **C-dsh3 hecha:** página, esqueleto (`Skeleton`), fallos, e-CF, Mi panel, Panel principal y TV; borradas
-  las 3 hojas del Dashboard. Detalle en `docs/modulos/dashboard.md` › «CSS propio». Sigue critique + audit + polish con
-  `ecovita-diseno` y la auditoría del kit. #284 no se fusiona hasta que Carlos diga «sube».
+  las 3 hojas del Dashboard. Detalle en `docs/modulos/dashboard.md` › «CSS propio». **Revisión impecable de cierre hecha
+  (3-dic):** kit 100 %, auditores de código, paridad y UI; Carlos aprobó todo. Además, a su pedido: «Citas por día» y el
+  mapa de calor muestran el período completo con las citas agendadas (como el PHP) y el 3D del mapa quedó centrado y con
+  los días adelante. Detalle en la ficha › «Revisión impecable». Falta: que Carlos valide las capturas finales y diga
+  «sube» para #284; el CLS del pie del marco (`eco-footer`) va aparte; alertas por umbral y envío programado siguen
+  bloqueados (Communication Hub y rep-7).
 - **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`), chat dedicado · rama `claude/fervent-bell-jgj9yd`:**
   - **tw-0 fusionado (#244)** · **tw-1 hecho (1-dic):** tokens en `apps/web/src/estilos/tokens.css`, `cn()`,
     `components.json`, `Movimiento`, ESLint + Prettier de Tailwind, y `css-tope` + `lint-css` en el CI y en

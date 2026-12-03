@@ -47,7 +47,7 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
         <ul className={LISTA_PANEL}>
           {orden.map((s, i) => (
             <li key={s} className={filaPanel(!m.ocultas.includes(s))}>
-              <b className="grid size-5.5 place-items-center rounded-full bg-primary/12 text-2xs text-foreground" aria-hidden="true">{i + 1}</b><span>{nombre(s)}</span>
+              <b className="grid size-5 place-items-center rounded-full bg-primary/12 text-2xs text-foreground" aria-hidden="true">{i + 1}</b><span>{nombre(s)}</span>
               <em className={ACC_PANEL}>
                 <BotonIcono icono="chevron-up" etiqueta={`Subir ${nombre(s)}`} data-mover={`${s}:subir`} disabled={i === 0} onClick={() => mover(i, -1)} />
                 <BotonIcono icono="chevron-down" etiqueta={`Bajar ${nombre(s)}`} data-mover={`${s}:bajar`} disabled={i === orden.length - 1} onClick={() => mover(i, 1)} />

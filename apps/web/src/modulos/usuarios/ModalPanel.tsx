@@ -27,7 +27,11 @@ export function ModalPanel({ u, onCerrar }: { u: { id: number; nombre: string } 
   useEffect(() => {
     setD(null);
     if (!u) return;
-    api.panel(u.id).then((x) => { setD(x); setVista(x.vista ?? ''); setPersonalizar(x.personalizar); }).catch(() => toast('error', 'No se pudo cargar su panel.'));
+    // Si se cierra o se abre otro usuario antes de que llegue la respuesta, se descarta (no se mezclan sus datos).
+    let vivo = true;
+    api.panel(u.id).then((x) => { if (!vivo) return; setD(x); setVista(x.vista ?? ''); setPersonalizar(x.personalizar); })
+      .catch(() => { if (vivo) toast('error', 'No se pudo cargar su panel.'); });
+    return () => { vivo = false; };
   }, [u]);
   const tiene = (ps: readonly PermisoPedido[]) => !!d && ps.some((p) => tienePermiso(d.permisos, d.rol, p));
   const ven = TARJETAS.filter(([, , b]) => tiene(PERMISOS_BLOQUE_DASH[b])).length;
