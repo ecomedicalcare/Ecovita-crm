@@ -308,12 +308,11 @@ y color, nunca solo color; acciones con auditoría), `module-regression` (Pacien
   NCF, el recibo, y los avisos del asiento y de la factura.
 
 ## Pendientes (Carlos, 2-dic-2026)
-- [ ] **Cita con estudios de varios médicos.** Hoy es una sola cita, con un cobro y su lista de estudios (cada uno con su
-  médico). Sale en la columna de cada médico de la pestaña Médicos, y el cierre de caja reparte el dinero por médico.
-  Propuestas en espera:
-  1. En la columna de cada médico, la tarjeta muestra solo su estudio, con «+N» si la cita tiene más.
-  2. Los estudios de médicos distintos van uno detrás del otro, para que cada médico quede ocupado solo en su tramo.
-     Toca la disponibilidad y el dibujo de la cita.
+- [x] **Cita con estudios de varios médicos** (Carlos, 3-dic-2026: propuesta 1). Sigue siendo una sola cita, con un
+  cobro y su lista de estudios (cada uno con su médico); el cierre de caja reparte el dinero por médico. En la pestaña
+  Médicos, la tarjeta de cada columna muestra solo los estudios de ese médico, su monto y «+N» por los de los demás
+  (`estudiosDe` en `util.ts`); el detalle y el globo de ayuda muestran todos. La disponibilidad no cambia. Descartada la
+  propuesta 2 (estudios en tramos seguidos por médico).
 
 ## Revisión impecable final (2-dic-2026)
 Aprobada por Carlos (1–6) y aplicada; detalle en `docs/revision-impecable.md` › «Agenda · revisión final de la fase C».

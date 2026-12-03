@@ -44,6 +44,18 @@ export const vis = (c: CitaAgenda) => estadoVisible(c);
 export const colorDe = (c: CitaAgenda) => ESTADOS_VISIBLES[vis(c)][1];
 export const nombreEstado = (c: CitaAgenda) => ESTADOS_VISIBLES[vis(c)][0];
 export const estudiosTxt = (c: CitaAgenda) => (c.estudios.length ? c.estudios.map((e) => e.estudio).join(', ') : c.estudio ?? 'Cita');
+/**
+ * Pestaña Médicos (Carlos, 3-dic-2026, propuesta 1): una cita con estudios de varios médicos sale en la columna de cada uno
+ * con solo sus estudios y «+N» por los de los demás. Sigue siendo una sola cita con un solo cobro. Sin médico, todo.
+ */
+export function estudiosDe(c: CitaAgenda, medico?: number | null) {
+  const todos = { txt: estudiosTxt(c), costo: c.costo_final, otros: 0 };
+  if (medico == null || c.estudios.length < 2) return todos;
+  const suyos = c.estudios.filter((e) => (e.medico_id ?? c.medico_id) === medico);
+  if (!suyos.length || suyos.length === c.estudios.length) return todos;
+  const otros = c.estudios.length - suyos.length;
+  return { txt: `${suyos.map((e) => e.estudio).join(', ')} · +${otros}`, costo: suyos.reduce((s, e) => s + Number(e.costo || 0), 0), otros };
+}
 export const dinero = (n: number | null | undefined) => (n == null ? '' : `RD$ ${Number(n).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 
 /** Horario del día: el de Configuraciones › Horarios (o 7:00–19:00 si no hay) y si el día es laborable. */

@@ -1,7 +1,7 @@
 import type { CitaAgenda, MedicoAgenda } from '@ecovita/shared';
 import { Origen } from '../Origen';
 import { Icono } from '@/kit';
-import { colorDe, dinero, estudiosTxt, h12, nombreEstado, vis } from '../util';
+import { colorDe, dinero, estudiosDe, estudiosTxt, h12, nombreEstado, vis } from '../util';
 import { CITA, burbujas, cita } from './clasesCita';
 import '@/kit/estilos/modulos/agenda.css';
 
@@ -30,20 +30,23 @@ export function Burbujas({ c, marcas, donde = 'chip' }: { c: CitaAgenda; marcas?
 interface Props {
   c: CitaAgenda; abrir: (c: CitaAgenda, el?: HTMLElement) => void; estilo?: React.CSSProperties; plano?: boolean; corto?: boolean; detalle?: boolean;
   arrastrable?: boolean; estado?: 'hueco' | 'provisional'; agarrar?: (e: React.PointerEvent, modo: 'mover' | 'estirar') => void; marcas?: Map<number, MarcaMedico>;
+  /** Columna de un médico (pestaña Médicos): solo sus estudios y «+N» por los de los demás. */ medico?: number | null;
 }
-export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, estado, agarrar, marcas }: Props) {
+export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, estado, agarrar, marcas, medico }: Props) {
   const meds = medicosDe(c, marcas);
+  const est = estudiosDe(c, medico);
+  const mas = est.otros ? ` (+${est.otros} de otro médico)` : '';
   return (
     <button type="button" onPointerDown={arrastrable ? (e) => agarrar?.(e, 'mover') : undefined} data-vis={vis(c)} data-cita={c.id}
       className={cita({ plano, corto, detalle, urgente: !!c.urgente, movible: arrastrable, estado })}
       style={{ ...estilo, ['--k' as string]: colorDe(c) }} onClick={(e) => abrir(c, e.currentTarget)}
-      title={`${h12(c.hora)} · ${c.nombre} · ${estudiosTxt(c)} · ${nombreEstado(c)}${meds.length ? ` · ${meds.map((m) => m.nombre).join(', ')}` : ''}`}>
+      title={`${h12(c.hora)} · ${c.nombre} · ${estudiosTxt(c)}${mas} · ${nombreEstado(c)}${meds.length ? ` · ${meds.map((m) => m.nombre).join(', ')}` : ''}`}>
       {detalle && <Burbujas c={c} marcas={marcas} donde="detalle" />}
       {detalle ? (
         <>
           <span className={CITA.linea1}><b className={CITA.horaDet}>{c.hora ? h12(c.hora) : 'Sin hora'}</b><span className={CITA.separador}> — </span>
             <b className={CITA.nombreDet}>{c.urgente && <Icono n="siren" />}<span className="min-w-0 truncate">{c.nombre}</span></b>{c.turno && <em className={CITA.turnoDet}>{c.turno}</em>}<small>· {c.duracion} min</small></span>
-          <span className={CITA.estudio(false, true)}>{estudiosTxt(c)}{c.costo_final != null && c.costo_final > 0 ? ` · ${dinero(c.costo_final)}` : ''}</span>
+          <span className={CITA.estudio(false, true)}>{est.txt}{est.costo != null && est.costo > 0 ? ` · ${dinero(est.costo)}` : ''}</span>
           <span className={CITA.datos}>
             {meds.length > 0 && <span><Icono n="stethoscope" /> {meds.map((m) => m.nombre).join(', ')}</span>}
             {c.pagado ? <span className={CITA.pagado}><Icono n="wallet" /> {c.metodo_pago_nombre ?? 'Cobrada'}</span> : c.costo_final ? <span className={CITA.pendiente}><Icono n="hourglass" /> Por cobrar</span> : null}
@@ -56,7 +59,7 @@ export function Bloque({ c, abrir, estilo, plano, corto, detalle, arrastrable, e
           {/* compacto: la hora y la burbuja del médico van en la misma línea (no tapan el nombre); lo demás se oculta si no cabe */}
           <span className={CITA.hora}><span className={CITA.horaTexto}>{c.hora ? h12(c.hora) : 'Sin hora'}</span>{c.turno && <em className={CITA.turno}>{c.turno}</em>}<Burbujas c={c} marcas={marcas} donde="compacta" /></span>
           <b className={CITA.nombre(corto)}>{c.urgente && <Icono n="siren" />}<span className="min-w-0 truncate">{c.nombre}</span></b>
-          <span className={CITA.estudio(corto)}>{estudiosTxt(c)}</span>
+          <span className={CITA.estudio(corto)}>{est.txt}</span>
         </>
       )}
       {arrastrable && !plano && <span className={CITA.asa(!!c.duracion_manual)} aria-hidden="true" title="Arrastra para cambiar la duración" onPointerDown={(e) => agarrar?.(e, 'estirar')} onClick={(e) => e.stopPropagation()} />}
