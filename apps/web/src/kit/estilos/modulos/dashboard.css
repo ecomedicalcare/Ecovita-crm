@@ -9,25 +9,6 @@
 .dsh-sec__t small { min-width: 1.4rem; padding: .05rem .45rem; border-radius: 99px; font-size: .72rem; text-align: center;
   color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
 
-/* ── Cabecera ───────────────────────────────────────────────────────────────── */
-/* Se desplaza con el contenido en todos los tamaños (Carlos, 30-nov: deja sin efecto la cabecera fija de UI #8). */
-.dsh-cab { position: relative; display: grid; gap: .65rem; padding: .75rem 0 .8rem; }
-.dsh-cab__fila { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; min-width: 0; }
-.dsh-cab__fila.is-filtros { justify-content: space-between; row-gap: .5rem; }
-.dsh-cab__id { flex: 1 1 16rem; min-width: 0; }
-.dsh-cab__hola { margin: 0; font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); font-weight: 800; letter-spacing: -.02em; color: var(--ck-text); text-wrap: balance; }
-.dsh-cab__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin: .25rem 0 0; font-size: .8rem; color: var(--ck-muted); }
-.dsh-cab__acc { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
-.dsh-perfil { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; border-radius: 99px; font-weight: 700;
-  color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
-.dsh-perfil .crm-ico { width: .9rem; height: .9rem; }
-.dsh-rangos { flex: 0 1 auto; min-width: 0; max-width: 100%; }
-.dsh-vercomo { display: flex; align-items: center; gap: .5rem .7rem; flex-wrap: wrap; min-width: 0; }
-.dsh-vercomo__l { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 700; color: var(--ck-muted); }
-.dsh-vercomo__l .crm-ico { width: .95rem; height: .95rem; }
-.dsh-vercomo__lista { min-width: 0; max-width: 100%; }
-.dsh-vercomo__n { flex-basis: 100%; font-size: .74rem; color: var(--ck-muted); }
-
 /* ── Ahora: frase de estado, lo urgente, accesos ────────────────────────────── */
 .dsh-frase { display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; padding: .85rem 1rem; border-radius: var(--ck-r);
   background: color-mix(in srgb, var(--ck-acc) 8%, var(--ck-card)); border: 1px solid color-mix(in srgb, var(--ck-acc) 22%, var(--ck-line)); }

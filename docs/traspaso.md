@@ -598,6 +598,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Dashboard · fase C (CSS a Tailwind), rama `claude/sharp-thompson-41bdlk` (3-dic):** Agenda desplegada (#283) y esperando
+  la validación de Carlos. **C-dsh1 hecha, sin fusionar hasta que Carlos apruebe las capturas:** cabecera, período y «Ver
+  como» con Tailwind (`modulos/inicio/clases.ts`); fuera sus reglas de `dashboard.css` y `dashboard-2.css`. Cambio visible:
+  el chip del perfil ya no pinta la letra con el acento (R7). Siguen C-dsh2 (pulso, gráficas, mapa de calor, Explorar,
+  Tus módulos) y C-dsh3 (Mi consulta, Mi panel, TV y borrar las 3 hojas), luego critique + audit + polish.
 - **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`), chat dedicado · rama `claude/fervent-bell-jgj9yd`:**
   - **tw-0 fusionado (#244)** · **tw-1 hecho (1-dic):** tokens en `apps/web/src/estilos/tokens.css`, `cn()`,
     `components.json`, `Movimiento`, ESLint + Prettier de Tailwind, y `css-tope` + `lint-css` en el CI y en

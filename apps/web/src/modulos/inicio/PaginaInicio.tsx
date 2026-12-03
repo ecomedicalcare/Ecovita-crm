@@ -13,6 +13,7 @@ import { TusModulos } from './Modulos';
 import { BloqueEcf } from './Ecf';
 import { ModalMiPanel, ordenDe } from './MiPanel';
 import { usePanel } from './usePanel';
+import { CAB_FILA, HOLA } from './clases';
 import '@/kit/estilos/modulos/dashboard.css';
 import '@/kit/estilos/modulos/dashboard-2.css';
 
@@ -75,8 +76,8 @@ function Bienvenida({ nombre, rol }: { nombre: string; rol: string }) {
   const d = { perfil: { id: perfilDeRol(rol), propio: perfilDeRol(rol), ver_como: false } } as DatosDash;
   return (
     <div className="ck-page dsh-pagina">
-      <header className="dsh-cab__fila">
-        <h1 className="dsh-cab__hola">{saludo}, {nombre.trim().split(/\s+/)[0] || 'de nuevo'}</h1>
+      <header className={CAB_FILA}>
+        <h1 className={HOLA}>{saludo}, {nombre.trim().split(/\s+/)[0] || 'de nuevo'}</h1>
       </header>
       <p className="ck-sub">Estos son tus accesos. Para ver el panel con los números del día, pide el permiso «Ver dashboard».</p>
       <Accesos d={d} />

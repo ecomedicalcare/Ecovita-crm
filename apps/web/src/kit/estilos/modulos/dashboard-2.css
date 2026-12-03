@@ -56,8 +56,6 @@
 
 /* Página real (dash-3): estados, fallos por bloque, sin información, detalle de módulo y diagnóstico */
 .dsh-pagina { display: grid; gap: .4rem; min-width: 0; align-content: start; }
-.dsh-custom { display: flex; align-items: flex-end; gap: .5rem; flex-wrap: wrap; }
-.dsh-custom .ck-field { margin: 0; }
 .dsh-vacio { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .82rem; color: var(--ck-muted); }
 .dsh-vacio .crm-ico { width: 1rem; height: 1rem; }
 .dsh-cita > b { display: grid; line-height: 1.15; } .dsh-cita > b small { font-size: .68rem; font-weight: 600; color: var(--ck-muted); }
@@ -81,7 +79,7 @@
 .dsh-esq__b.is-frase { height: 64px; } .dsh-esq__b.is-kpi { height: 92px; } .dsh-esq__b.is-graf { height: 300px; } .dsh-esq__b.is-cab { display: none; }
 @keyframes dshBrillo { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .dsh-esq__b { animation: none; } }
-@media print { .dsh-cab__acc, .dsh-vercomo, .ck-dock, .ck-conm, .ck-barras__rep { display: none !important; } .dsh-cab { position: static; } }
+@media print { .ck-dock, .ck-conm, .ck-barras__rep { display: none !important; } }
 .dsh-cita > b { white-space: nowrap; }
 
 /* Mapa de calor con su lectura rápida al lado (se apila en pantallas angostas) */
@@ -149,7 +147,6 @@
 @media (max-width: 1024px) { html:has(.dsh-pagina) { scroll-padding-top: 4.5rem; } }
 /* UI #7 (aprobado): lo que solo salía al pasar el mouse queda a la vista */
 .dsh-urg > span { display: grid; text-align: left; line-height: 1.25; } .dsh-urg > span small { font-size: .7rem; font-weight: 500; color: var(--ck-muted); }
-.dsh-lema { font-size: .76rem; color: var(--ck-muted); }
 .dsh-diag summary { cursor: pointer; font-weight: 700; } .dsh-diag ul { margin: .3rem 0 0; padding-left: 1.1rem; }
 .dsh-urg { white-space: normal; max-width: 100%; }
 /* Mi panel: el número de orden en vez de un asa que no se arrastra (UI #14) */
