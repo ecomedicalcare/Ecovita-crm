@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { FalloBloque } from './Estados';
 import { GraficaCalor, GraficaPrincipal } from './Graficas';
 import { oculto } from './usePanel';
+import { BAJA, BALA_PISTA, CITA, CITA_T, estadoCita, HOY_CIFRAS, PRINCIPAL, PULSO, SUBE, TARJETA, TARJETA_CAB, TARJETA_ICO, TARJETA_TIT, VACIO } from './clases';
 
 /**
  * Capa «Cómo vamos» (plan §1; dashboard.js › renderPulso, renderPrincipal, renderHoy y renderCalor del PHP).
@@ -49,7 +50,7 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   ].filter(Boolean);
   if (!ver.length && !balas.length) return null;
   return (
-    <section className="dsh-pulso" aria-label="Pulso del período">
+    <section className={PULSO} aria-label="Pulso del período">
       {ver.map((x) => <KpiChispa key={x.t} etiqueta={x.t} valor={valor(x.k, privado)} serie={d.permisos.graficos ? x.k.serie ?? [] : []} cambio={cambio(x.k)}
         unidad={x.pts ? ' pts' : '%'} icono={x.i} sub={x.sub} onClick={() => ir(x.url)} ayuda={`Abrir ${x.t}`} />)}
       {balas}
@@ -61,7 +62,7 @@ export function Principal({ d, privado, uid, onMios }: { d: DatosDash; privado: 
   const ag = d.agenda;
   if (!ag && !d.finanzas) return null;
   return (
-    <div className="dsh-principal">
+    <div className={PRINCIPAL}>
       {ag && !ag.ok ? <FalloBloque titulo="Citas por día" error={ag.error} /> : d.permisos.graficos && <GraficaPrincipal d={d} uid={uid} privado={privado} />}
       {ag?.ok && <Hoy a={ag.d} d={d} privado={privado} onMios={onMios} />}
     </div>
@@ -72,47 +73,47 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
   const ir = useNavigate(), { puede } = useAuth();
   const fi = d.finanzas?.ok ? d.finanzas.d : null;
   return (
-    <article className="ck-card dsh-hoy">
-      <header className="dsh-tarjeta__cab">
-        <span className="dsh-tarjeta__ico"><Icono n="sun" /></span>
-        <div className="dsh-tarjeta__tit"><h3>{d.mios.activo ? 'Mi día' : 'Hoy'}</h3><p>{d.mios.activo ? 'Tus citas' : 'Próximas citas'} · toca una para abrirla</p></div>
+    <article className={`ck-card ${TARJETA}`}>
+      <header className={TARJETA_CAB}>
+        <span className={TARJETA_ICO}><Icono n="sun" /></span>
+        <div className={TARJETA_TIT}><h3>{d.mios.activo ? 'Mi día' : 'Hoy'}</h3><p>{d.mios.activo ? 'Tus citas' : 'Próximas citas'} · toca una para abrirla</p></div>
         {d.mios.disponible && <Alternar etiqueta="De quién son las citas" valor={d.mios.activo ? 'mias' : 'todas'} onCambiar={(v) => onMios(v === 'mias')}
           opciones={[{ valor: 'mias', etiqueta: 'Mías' }, { valor: 'todas', etiqueta: 'Todas' }]} />}
         {puede('puede_ver_citas') && <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir('/agenda')}>Agenda</Boton>}
       </header>
-      <div className="dsh-hoy__cifras">
+      <div className={HOY_CIFRAS}>
         <div><b>{nf(a.hoy.total)}</b><span>citas hoy</span></div>
         <div><b>{nf(a.hoy.por_atender)}</b><span>por atender</span></div>
         {fi && <div><b>{oculto(privado, `RD$ ${nf(fi.hoy.v, 0)}`)}</b><span>cobrado hoy{fi.hoy.delta !== null && !privado &&
-          <em className={fi.hoy.delta >= 0 ? 'is-up' : 'is-down'}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % vs. ayer</em>}</span></div>}
+          <em className={fi.hoy.delta >= 0 ? SUBE : BAJA}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % vs. ayer</em>}</span></div>}
       </div>
-      {fi && fi.proyectado.n > 0 && <p className="dsh-hoy__proy"><Icono n="calendar-clock" />Próximos 30 días: {nf(fi.proyectado.n)} citas agendadas por {oculto(privado, `RD$ ${nf(fi.proyectado.t, 0)}`)}</p>}
+      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {nf(fi.proyectado.n)} citas agendadas por {oculto(privado, `RD$ ${nf(fi.proyectado.t, 0)}`)}</p>}
       {a.proximas.length ? (
-        <ol className="dsh-hoy__lista">
+        <ol className="m-0 grid list-none gap-1 p-0">
           {a.proximas.map((c) => {
             const f = new Date(c.fecha), esHoy = c.fecha.slice(0, 10) === d.rango.hoy;
             return (
               <li key={c.id}>
-                <button type="button" className="dsh-cita" disabled={!puede('puede_ver_citas')} onClick={() => ir(`/agenda?cita=${c.id}`)}>
+                <button type="button" className={CITA} disabled={!puede('puede_ver_citas')} onClick={() => ir(`/agenda?cita=${c.id}`)}>
                   <b>{f.toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' })}<small>{esHoy ? 'hoy' : f.toLocaleDateString('es-DO', { day: 'numeric', month: 'short' })}</small></b>
-                  <span className="dsh-cita__t"><strong>{oculto(privado, c.paciente, 'nombre')}</strong><small>{c.estudio}</small></span>
-                  <span className={`dsh-est is-${c.estado}`}>{ESTADO[c.estado] ?? c.estado.replace(/[-_]/g, ' ')}</span>
+                  <span className={CITA_T}><strong>{oculto(privado, c.paciente, 'nombre')}</strong><small>{c.estudio}</small></span>
+                  <span className={estadoCita(c.estado)}>{ESTADO[c.estado] ?? c.estado.replace(/[-_]/g, ' ')}</span>
                 </button>
               </li>
             );
           })}
         </ol>
-      ) : <p className="dsh-vacio"><Icono n="calendar-check" />No hay citas próximas por atender.</p>}
+      ) : <p className={VACIO}><Icono n="calendar-check" />No hay citas próximas por atender.</p>}
       {!!a.riesgo.length && (
-        <div className="dsh-riesgo">
-          <h4><Icono n="phone" />Mañana: llamar primero <small>riesgo de no venir</small></h4>
-          <ul>
+        <div className="grid gap-1.5 border-t border-border pt-2.5">
+          <h4 className="m-0 flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-foreground [&_svg]:size-4 [&_svg]:text-aviso [&_small]:font-semibold [&_small]:text-muted-foreground"><Icono n="phone" />Mañana: llamar primero <small>riesgo de no venir</small></h4>
+          <ul className="m-0 grid list-none gap-1 p-0">
             {a.riesgo.map((r) => (
               <li key={r.id}>
-                <button type="button" className="dsh-cita" onClick={() => ir(`/agenda?cita=${r.id}`)}>
+                <button type="button" className={CITA} onClick={() => ir(`/agenda?cita=${r.id}`)}>
                   <b>{new Date(r.fecha).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' })}</b>
-                  <span className="dsh-cita__t"><strong>{oculto(privado, r.paciente, 'nombre')}</strong><small>{r.motivo}</small></span>
-                  <span className={`dsh-est is-${r.nivel === 'alto' ? 'alto' : 'pendiente'}`}>{r.nivel === 'alto' ? 'Alto' : 'Medio'}</span>
+                  <span className={CITA_T}><strong>{oculto(privado, r.paciente, 'nombre')}</strong><small>{r.motivo}</small></span>
+                  <span className={estadoCita(r.nivel === 'alto' ? 'alto' : 'pendiente')}>{r.nivel === 'alto' ? 'Alto' : 'Medio'}</span>
                 </button>
               </li>
             ))}
@@ -134,18 +135,18 @@ function Bala({ titulo, valor, meta, max, unidad, menosEsMejor, privado = false 
   const fmtv = (x: number) => (unidad === 'RD$' ? oculto(privado, `RD$ ${nf(x, 0)}`) : `${nf(x, 1)} ${unidad}`);
   const dif = menosEsMejor ? valor - meta : meta - valor;
   return (
-    <div className="ck-kpic dsh-bala">
+    <div className="ck-kpic grid-cols-1">
       <div className="ck-kpic__t">
         <span className="ck-kpic__l"><Icono n="target" />{titulo}</span>
         <b className="ck-kpic__v">{fmtv(valor)}</b>
-        <small className={`ck-kpic__c ${ok ? 'is-up' : 'is-down'}`}>{ok ? 'Meta cumplida' : menosEsMejor ? `${nf(dif, 1)} pts sobre la meta` : `Faltan ${fmtv(dif)}`}</small>
+        <small className={`ck-kpic__c ${ok ? SUBE : BAJA}`}>{ok ? 'Meta cumplida' : menosEsMejor ? `${nf(dif, 1)} pts sobre la meta` : `Faltan ${fmtv(dif)}`}</small>
       </div>
-      <div className="dsh-bala__pista" role="img" aria-label={`${titulo}: ${fmtv(valor)}; meta ${fmtv(meta)}`}>
-        <i className={menosEsMejor ? 'is-bueno' : 'is-regular'} style={{ width: pct(meta) }} />
+      <div className={BALA_PISTA} role="img" aria-label={`${titulo}: ${fmtv(valor)}; meta ${fmtv(meta)}`}>
+        <i className={menosEsMejor ? 'bg-ok/22' : 'bg-aviso/22'} style={{ width: pct(meta) }} />
         <b style={{ width: pct(valor) }} />
         <em style={{ left: pct(meta) }} />
       </div>
-      <small className="dsh-bala__pie"><span>0</span><span>Meta {fmtv(meta)}</span></small>
+      <small className="flex justify-between text-2xs text-muted-foreground"><span>0</span><span>Meta {fmtv(meta)}</span></small>
     </div>
   );
 }

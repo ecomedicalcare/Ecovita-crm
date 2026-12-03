@@ -4,6 +4,7 @@ import type { DatosDash, FinanzasDash } from '@ecovita/shared';
 import { abrirMenu, Alternar, BotonIcono, Icono, Modal, nf } from '@/kit';
 import { BarrasEstado, BarrasSeries, MapaCalor, TarjetaGrafica, descargarImagen, type PuntoBarra, type Vista } from '@/kit/graficas';
 import { oculto } from './usePanel';
+import { LECTURA, LECTURA_FILA, VACIO } from './clases';
 
 /**
  * Gráficas del panel con el menú ⋯ de cada una (dashboard.js › menuGrafica del PHP): Barras / Líneas (solo en 2D),
@@ -25,7 +26,7 @@ export function GraficaPanel({ clave, titulo, sub, icono, conLinea, extra, child
   ]);
   const acciones = <>{extra}<BotonIcono icono="ellipsis" etiqueta={`Más opciones de «${titulo}»`} onClick={menu} /></>;
   return (
-    <div ref={caja} className="dsh-graf">
+    <div ref={caja} className="min-w-0 [&>.ck-grafcard]:h-full [&>.ck-grafcard]:content-start">
       <TarjetaGrafica clave={clave} titulo={titulo} sub={sub} icono={icono} acciones={acciones}>
         {(vista, giro) => children(vista, giro, { linea, tabla })}
       </TarjetaGrafica>
@@ -82,11 +83,11 @@ function FlujoEfectivo({ d, fi, vista, giro, privado }: { d: DatosDash; fi: Fina
   const acumulado = fi.serie.neto.map((v) => (corre += v));
   const ti = suma(fi.serie.ingresos), te = suma(fi.serie.gastos);
   return (
-    <div className="ck-apilado dsh-flujo">
-      <ul className="dsh-flujo__tot">
+    <div className="ck-apilado">
+      <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-0 text-sm [&>li]:grid [&_span]:text-2xs [&_span]:text-muted-foreground [&_b]:whitespace-nowrap [&_b]:tabular-nums">
         <li><span>Ingresos</span><b>{$(ti)}</b></li><li><span>Egresos</span><b>{$(te)}</b></li>
-        <li className={ti - te >= 0 ? 'is-mas' : 'is-menos'}><span>Neto</span><b>{$(ti - te)}</b></li>
-        <li className="dsh-flujo__acum"><Alternar etiqueta="Neto acumulado" valor={acum ? 'si' : 'no'} onCambiar={(v) => setAcum(v === 'si')}
+        <li className={ti - te >= 0 ? '[&_b]:text-ok-texto' : '[&_b]:text-destructive-texto'}><span>Neto</span><b>{$(ti - te)}</b></li>
+        <li className="ml-auto"><Alternar etiqueta="Neto acumulado" valor={acum ? 'si' : 'no'} onCambiar={(v) => setAcum(v === 'si')}
           opciones={[{ valor: 'no', etiqueta: 'Por período' }, { valor: 'si', etiqueta: 'Neto acumulado' }]} /></li>
       </ul>
       <BarrasSeries vista={vista} giro={giro} etiqueta="Flujo de efectivo" etiquetas={d.keys.map((k) => etq(k, d.rango.agrupar))}
@@ -108,7 +109,7 @@ export function GraficaCalor({ d, uid }: { d: DatosDash; uid: number }) {
   const veces = [0, 0, 0, 0, 0, 0, 0];
   for (let t = new Date(`${d.rango.desde}T12:00:00Z`), fin = new Date(`${d.rango.hasta_calc}T12:00:00Z`); t <= fin; t.setUTCDate(t.getUTCDate() + 1)) veces[(t.getUTCDay() + 6) % 7]!++;
   return (
-    <div className="dsh-mapawrap">
+    <div className="grid grid-cols-mapa items-stretch gap-3.5">
       <GraficaPanel clave={`dash:${uid}:calor`} titulo="Mapa de calor de la agenda" icono="flame" sub={`Qué días y horas se llena · ${d.rango.etiqueta} · sin canceladas`}>
         {(vista, giro) => (
           <MapaCalor vista={vista} giro={giro} etiqueta="Citas por día de la semana y hora" etiquetaPico="Hora pico" formato={(v) => `${nf(v)} ${v === 1 ? 'cita' : 'citas'}`}
@@ -135,17 +136,17 @@ function Lectura({ m, rangoHoy }: { m: number[][]; rangoHoy: boolean }) {
   const dPico = porDia.indexOf(Math.max(...porDia)), conCitas = porHora.map((n, h) => [h, n] as const).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
   const [hPico, nPico] = conCitas[0]!, [hCalma, nCalma] = conCitas[conCitas.length - 1]!;
   const manana = porHora.slice(0, 12).reduce((s, x) => s + x, 0), pm = Math.round((manana / total) * 100);
-  const fila = (icono: string, l: string, v: string, sub: string, cap = false) => <li><Icono n={icono} /><span><small>{l}</small><b className={cap ? 'is-cap' : undefined}>{v}</b><em>{sub}</em></span></li>;
+  const fila = (icono: string, l: string, v: string, sub: string, cap = false) => <li className={LECTURA_FILA}><Icono n={icono} /><span><small>{l}</small><b className={cap ? 'capitalize' : undefined}>{v}</b><em>{sub}</em></span></li>;
   return (
-    <aside className="ck-card dsh-lectura" aria-label="Lectura rápida del mapa de calor">
+    <aside className={`ck-card ${LECTURA}`} aria-label="Lectura rápida del mapa de calor">
       <h3><Icono n="sparkles" />Lectura rápida</h3>
-      <ul>
+      <ul className="m-0 grid list-none gap-2 p-0">
         {fila('calendar-days', 'Día más ocupado', DIAS_N[dPico]!, `${nf(porDia[dPico])} citas · ${Math.round((porDia[dPico]! / total) * 100)} % del período`, true)}
         {fila('clock', 'Hora pico', HORA(hPico), `${nf(nPico)} citas a esa hora`)}
         {hCalma !== hPico && fila('coffee', 'Hora más tranquila', HORA(hCalma), `${nf(nCalma)} ${nCalma === 1 ? 'cita' : 'citas'}`)}
         {fila(pm >= 50 ? 'sun' : 'moon', 'Mañana frente a tarde', `${pm} % / ${100 - pm} %`, pm >= 50 ? 'Se llena más en la mañana' : 'Se llena más en la tarde')}
       </ul>
-      {rangoHoy && <p className="dsh-vacio"><Icono n="info" />Con «Hoy» solo se ve el día actual. Elige 30 días o Mes para ver el patrón.</p>}
+      {rangoHoy && <p className={VACIO}><Icono n="info" />Con «Hoy» solo se ve el día actual. Elige 30 días o Mes para ver el patrón.</p>}
     </aside>
   );
 }

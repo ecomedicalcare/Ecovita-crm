@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import { Boton, Icono, Vacio } from '@/kit';
+import { PRINCIPAL, PULSO } from './clases';
 
 /** «Reintentar» de cada bloque: vuelve a pedir el panel (la API no guarda en caché lo que falló). */
 export const ReintentarCtx = createContext<(() => void) | null>(null);
@@ -15,8 +16,8 @@ export function Esqueleto() {
     <div className="dsh-panel dsh-esq" aria-busy="true" aria-label="Cargando el panel">
       <div className="dsh-esq__b is-cab" />
       <div className="dsh-esq__b is-frase" />
-      <div className="dsh-pulso">{[0, 1, 2, 3].map((i) => <div key={i} className="dsh-esq__b is-kpi" />)}</div>
-      <div className="dsh-principal"><div className="dsh-esq__b is-graf" /><div className="dsh-esq__b is-graf" /></div>
+      <div className={PULSO}>{[0, 1, 2, 3].map((i) => <div key={i} className="dsh-esq__b is-kpi" />)}</div>
+      <div className={PRINCIPAL}><div className="dsh-esq__b is-graf" /><div className="dsh-esq__b is-graf" /></div>
     </div>
   );
 }

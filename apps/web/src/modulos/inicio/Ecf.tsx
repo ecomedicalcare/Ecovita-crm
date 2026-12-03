@@ -3,6 +3,7 @@ import type { DatosDash } from '@ecovita/shared';
 import { Boton, Icono, nf } from '@/kit';
 import { FalloBloque } from './Estados';
 import { oculto } from './usePanel';
+import { TARJETA_CAB, TARJETA_ICO, TARJETA_TIT } from './clases';
 
 /**
  * Facturación electrónica (Carlos, 28-nov): cómo van los e-CF ante la DGII. Aceptados, esperando respuesta, en cola,
@@ -23,9 +24,9 @@ export function BloqueEcf({ d, privado }: { d: DatosDash; privado: boolean }) {
   ];
   return (
     <article className="ck-card dsh-ecf" aria-label="Facturación electrónica">
-      <header className="dsh-tarjeta__cab">
-        <span className="dsh-tarjeta__ico"><Icono n="zap" /></span>
-        <div className="dsh-tarjeta__tit"><h3>Facturación electrónica (e-CF)</h3>
+      <header className={TARJETA_CAB}>
+        <span className={TARJETA_ICO}><Icono n="zap" /></span>
+        <div className={TARJETA_TIT}><h3>Facturación electrónica (e-CF)</h3>
           <p>Ambiente {AMB[e.ambiente]} · {d.rango.etiqueta}{e.modo === 'papel' ? ' · hoy se factura en papel' : ''}</p></div>
         <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir('/ventas')}>Ventas</Boton>
       </header>

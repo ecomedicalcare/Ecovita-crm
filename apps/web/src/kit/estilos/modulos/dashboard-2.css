@@ -1,41 +1,4 @@
 /* Dashboard (dash-3) · parte 2: Explorar, Tus módulos y la sección «Panel principal» de Gestionar usuario (dash-5). */
-/* ── Explorar y Tus módulos ─────────────────────────────────────────────────── */
-.dsh-explora__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
-.dsh-mini { display: grid; align-content: start; gap: .6rem; padding: .95rem 1rem; min-width: 0; }
-.dsh-mini h3 { margin: 0; font-size: .9rem; font-weight: 800; color: var(--ck-text); }
-.dsh-mini__n { font-size: .72rem; color: var(--ck-muted); }
-/* Explorar (dash-8): cabecera con el filtro de área y tarjetas del kit */
-.dsh-explora__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; margin-bottom: .6rem; }
-.dsh-explora__cab .dsh-sec__t { margin: 0; }
-.dsh-explora__grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
-.dsh-mini h3 { display: flex; align-items: center; gap: .45rem; } .dsh-mini h3 .crm-ico { width: 1rem; height: 1rem; color: var(--ck-acc); }
-/* Cuentas y saldos: cada cuenta en su línea, sin cajas dentro de la tarjeta */
-.dsh-cuentas ul { display: grid; margin: 0; padding: 0; list-style: none; }
-.dsh-cuentas li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr) auto; align-items: center; gap: .15rem .55rem; padding: .45rem 0; border-bottom: 1px solid var(--ck-line); font-size: .84rem; }
-.dsh-cuentas li .crm-ico { width: 1rem; height: 1rem; color: var(--ck-muted); }
-.dsh-cuentas li span { display: grid; min-width: 0; overflow-wrap: anywhere; } .dsh-cuentas li small { color: var(--ck-muted); font-size: .72rem; }
-.dsh-cuentas li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dsh-cuentas li i { grid-column: 2 / -1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--ck-acc) calc(var(--w) * 100%), var(--ck-soft) 0); }
-.dsh-cuentas li.is-total { grid-template-columns: minmax(0, 1fr) auto; border-bottom: 0; font-weight: 800; }
-.dsh-cuentas__aviso { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .78rem; color: var(--ck-muted); }
-.dsh-cuentas__aviso .crm-ico { width: .9rem; height: .9rem; color: var(--ck-info); }
-/* Tus módulos: enlace directo ↗ junto a la tarjeta (sin botones anidados) y mini tendencia */
-.dsh-mod__caja { position: relative; display: grid; min-width: 0; scroll-snap-align: start; }
-.dsh-mod__caja > .dsh-mod { padding-right: 3rem; }
-.dsh-mod__ir { position: absolute; top: .45rem; right: .45rem; }
-.dsh-mod__chispa { width: 100%; height: 30px; overflow: visible; }
-.dsh-mod__chispa polyline { fill: none; stroke: var(--ck-acc); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
-.dsh-mods__fila { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14rem, 1fr); gap: .8rem; overflow-x: auto; padding: 2px 2px 6px;
-  scroll-snap-type: x mandatory; scrollbar-width: none; }
-.dsh-mods__fila::-webkit-scrollbar { display: none; }
-.dsh-mod { display: grid; align-content: start; gap: .5rem; padding: .9rem 1rem; font: inherit; text-align: left; color: var(--ck-text); cursor: pointer; scroll-snap-align: start; }
-.dsh-mod:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
-.dsh-mod__cab { display: flex; align-items: center; gap: .45rem; font-size: .86rem; }
-.dsh-mod__cab .crm-ico { width: 1rem; height: 1rem; color: var(--ck-acc); } .dsh-mod__cab .crm-ico:last-child { margin-left: auto; color: var(--ck-muted); }
-.dsh-mod__v { display: flex; align-items: baseline; gap: .45rem; } .dsh-mod__v b { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.dsh-mod__v small, .dsh-mod__resto { font-size: .76rem; color: var(--ck-muted); }
-.dsh-mod__resto { display: grid; gap: .2rem; } .dsh-mod__resto span { display: flex; justify-content: space-between; gap: .5rem; }
-.dsh-mod__resto b { color: var(--ck-text); font-variant-numeric: tabular-nums; }
 
 /* ── Gestionar usuario › Panel principal ────────────────────────────────────── */
 .dsh-pu { display: grid; gap: .7rem; max-width: 46rem; }
@@ -56,23 +19,12 @@
 
 /* Página real (dash-3): estados, fallos por bloque, sin información, detalle de módulo y diagnóstico */
 .dsh-pagina { display: grid; gap: .4rem; min-width: 0; align-content: start; }
-.dsh-vacio { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .82rem; color: var(--ck-muted); }
-.dsh-vacio .crm-ico { width: 1rem; height: 1rem; }
-.dsh-cita > b { display: grid; line-height: 1.15; } .dsh-cita > b small { font-size: .68rem; font-weight: 600; color: var(--ck-muted); }
-.dsh-cita:disabled { cursor: default; }
-.dsh-est { text-transform: capitalize; }
 .dsh-fallo { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; padding: .9rem 1rem; color: var(--ck-text); }
 .dsh-fallo > .crm-ico { width: 1.2rem; height: 1.2rem; color: var(--ck-warn); }
 .dsh-fallo div { display: grid; flex: 1 1 12rem; } .dsh-fallo small { color: var(--ck-muted); font-size: .78rem; }
 .dsh-sininfo { display: grid; justify-items: center; gap: .4rem; padding: 2rem 1rem; text-align: center; color: var(--ck-muted); }
 .dsh-sininfo .crm-ico { width: 2rem; height: 2rem; color: var(--ck-acc); }
 .dsh-sininfo h3 { margin: 0; color: var(--ck-text); } .dsh-sininfo p { margin: 0; max-width: 46ch; }
-.dsh-modkpis { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
-.dsh-modkpis li { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) auto auto; align-items: center; gap: .55rem; padding: .5rem .65rem;
-  border-radius: 10px; background: var(--ck-soft); font-size: .86rem; color: var(--ck-text); }
-.dsh-modkpis li > .crm-ico { width: 1rem; height: 1rem; color: var(--ck-acc); }
-.dsh-modkpis b { font-variant-numeric: tabular-nums; }
-.dsh-modkpis small { font-size: .72rem; font-weight: 700; } .dsh-modkpis .is-up { color: var(--ck-ok); } .dsh-modkpis .is-down { color: var(--ck-danger); }
 .dsh-diag { margin: .4rem 0 0; font-size: .74rem; color: var(--ck-muted); }
 .dsh-esq__b { border-radius: var(--ck-r); background: linear-gradient(90deg, var(--ck-soft) 25%, color-mix(in srgb, var(--ck-soft) 60%, var(--ck-card)) 50%, var(--ck-soft) 75%);
   background-size: 200% 100%; animation: dshBrillo 1.4s ease-in-out infinite; }
@@ -80,55 +32,19 @@
 @keyframes dshBrillo { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .dsh-esq__b { animation: none; } }
 @media print { .ck-dock, .ck-conm, .ck-barras__rep { display: none !important; } }
-.dsh-cita > b { white-space: nowrap; }
-
-/* Mapa de calor con su lectura rápida al lado (se apila en pantallas angostas) */
-.dsh-graf { min-width: 0; }
-.dsh-graf > .ck-grafcard { height: 100%; align-content: start; }
-.dsh-mapawrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); gap: .9rem; align-items: stretch; }
-@media (max-width: 1100px) { .dsh-mapawrap { grid-template-columns: minmax(0, 1fr); } }
-.dsh-lectura { display: grid; align-content: start; gap: .7rem; padding: 1rem 1.1rem; min-width: 0; }
-.dsh-lectura h3 { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .95rem; font-weight: 800; color: var(--ck-text); }
-.dsh-lectura h3 .crm-ico { width: 1rem; height: 1rem; color: var(--ck-acc); }
-.dsh-lectura ul { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
-.dsh-lectura li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .6rem; align-items: center; }
-.dsh-lectura li > .crm-ico { width: 2rem; height: 2rem; padding: .45rem; border-radius: 10px; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
-.dsh-lectura li span { display: grid; min-width: 0; }
-.dsh-lectura small { font-size: .72rem; color: var(--ck-muted); } .dsh-lectura b { font-size: .95rem; color: var(--ck-text); }
-.dsh-lectura b.is-cap { text-transform: capitalize; }
-.dsh-lectura em { font-style: normal; font-size: .74rem; color: var(--ck-muted); }
 
 /* Tus módulos: con los 17 módulos de Ecognia, en tablet y escritorio es una cuadrícula (todo a la vista); en celular, fila deslizable */
-@media (min-width: 700px) {
-  .dsh-mods__fila { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); overflow: visible; scroll-snap-type: none; }
-}
-.dsh-mod__v { flex-wrap: wrap; row-gap: 0; } .dsh-mod__v b { white-space: nowrap; }
 .dsh-mp__acc { display: inline-flex; align-items: center; gap: .3rem; }
 .dsh-mp__acc .ck-iconbtn { width: 32px; height: 32px; }
 .dsh-mp__acc .ck-iconbtn.is-on { color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 14%, transparent); }
 
-/* Mañana: llamar primero (riesgo de inasistencia, dash-6) */
-.dsh-riesgo { display: grid; gap: .35rem; padding-top: .6rem; border-top: 1px solid var(--ck-line); }
-.dsh-riesgo h4 { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: 0; font-size: .86rem; font-weight: 800; color: var(--ck-text); }
-.dsh-riesgo h4 .crm-ico { width: .95rem; height: .95rem; color: var(--ck-warn); } .dsh-riesgo h4 small { font-weight: 600; color: var(--ck-muted); }
-.dsh-riesgo ul { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
-.dsh-est.is-alto { color: var(--ck-danger); background: color-mix(in srgb, var(--ck-danger) 12%, transparent); }
-
 /* dash-8 · accesibilidad (WCAG 1.4.3): en claro, los textos verdes y ámbar se oscurecen hacia el texto (como 08-impecable §1) */
-:root:not([data-theme="dark"]) :is(.dsh-pu__lista li.is-si em, .dsh-modkpis .is-up, .dsh-est.is-en-sala, .ck-kpic__c.is-up) { color: color-mix(in srgb, var(--ck-ok) 62%, var(--ck-text)); }
-:root:not([data-theme="dark"]) :is(.dsh-pu__lista li.is-no em, .dsh-est.is-pendiente, .dtv-pausa, .dtv-urg .is-warning b) { color: color-mix(in srgb, var(--ck-warn) 58%, var(--ck-text)); }
+:root:not([data-theme="dark"]) :is(.dsh-pu__lista li.is-si em, .ck-kpic__c.is-up) { color: color-mix(in srgb, var(--ck-ok) 62%, var(--ck-text)); }
+:root:not([data-theme="dark"]) :is(.dsh-pu__lista li.is-no em, .dtv-pausa, .dtv-urg .is-warning b) { color: color-mix(in srgb, var(--ck-warn) 58%, var(--ck-text)); }
 :root:not([data-theme="dark"]) .ck-graf__rot.is-meta { fill: color-mix(in srgb, var(--ck-ok) 62%, var(--ck-text)); }
 .dtv-pausa:empty { padding: 0; background: none; }
 /* La cabecera fija del panel no tapa el foco al recorrer con Tab (WCAG 2.4.11) */
 @media (min-width: 1025px) { html:has(.dsh-pagina) { scroll-padding-top: 11rem; } }
-.dsh-hoy__cifras em { font-style: normal; font-weight: 700; } .dsh-hoy__cifras em.is-up { color: var(--ck-ok); } .dsh-hoy__cifras em.is-down { color: var(--ck-danger); }
-.dsh-hoy__proy { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .78rem; color: var(--ck-muted); }
-.dsh-hoy__proy .crm-ico { width: .9rem; height: .9rem; flex: none; }
-/* Flujo de efectivo: totales en una fila (sin cajas) y el interruptor de neto acumulado */
-.dsh-flujo__tot { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; margin: 0; padding: 0; list-style: none; font-size: .8rem; }
-.dsh-flujo__tot li { display: grid; } .dsh-flujo__tot span { color: var(--ck-muted); font-size: .72rem; } .dsh-flujo__tot b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dsh-flujo__tot .is-mas b { color: var(--ck-ok); } .dsh-flujo__tot .is-menos b { color: var(--ck-danger); }
-.dsh-flujo__acum { margin-left: auto; }
 /* Facturación electrónica (e-CF): 5 cifras en una fila que se acomoda, sin cajas dentro de la tarjeta */
 .dsh-ecf { display: grid; gap: .8rem; padding: 1rem 1.1rem; }
 .dsh-ecf__aviso { display: flex; align-items: flex-start; gap: .45rem; margin: 0; padding: .55rem .7rem; border-radius: 10px; font-size: .8rem;
@@ -142,12 +58,9 @@
 .dsh-ecf__cifras .is-ok { --k: var(--ck-ok); } .dsh-ecf__cifras .is-info { --k: var(--ck-info); } .dsh-ecf__cifras .is-warn { --k: var(--ck-warn); } .dsh-ecf__cifras .is-danger { --k: var(--ck-danger); }
 .dsh-ecf__pie { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0; font-size: .78rem; color: var(--ck-muted); }
 .dsh-ecf__pie b { color: var(--ck-text); font-variant-numeric: tabular-nums; } .dsh-ecf__pie .is-warn { color: color-mix(in srgb, var(--ck-warn) 58%, var(--ck-text)); }
-.dsh-hoy__cifras em { display: block; }
 /* En el celular la cabecera del panel no queda fija: ocupaba casi media pantalla y tapaba el contenido */
 @media (max-width: 1024px) { html:has(.dsh-pagina) { scroll-padding-top: 4.5rem; } }
 /* UI #7 (aprobado): lo que solo salía al pasar el mouse queda a la vista */
-.dsh-urg > span { display: grid; text-align: left; line-height: 1.25; } .dsh-urg > span small { font-size: .7rem; font-weight: 500; color: var(--ck-muted); }
 .dsh-diag summary { cursor: pointer; font-weight: 700; } .dsh-diag ul { margin: .3rem 0 0; padding-left: 1.1rem; }
-.dsh-urg { white-space: normal; max-width: 100%; }
 /* Mi panel: el número de orden en vez de un asa que no se arrastra (UI #14) */
 .dsh-mp__n { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; font-size: .72rem; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }

@@ -601,8 +601,11 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **Dashboard · fase C (CSS a Tailwind), rama `claude/sharp-thompson-41bdlk` (3-dic):** Agenda desplegada (#283) y esperando
   la validación de Carlos. **C-dsh1 hecha, sin fusionar hasta que Carlos apruebe las capturas:** cabecera, período y «Ver
   como» con Tailwind (`modulos/inicio/clases.ts`); fuera sus reglas de `dashboard.css` y `dashboard-2.css`. Cambio visible:
-  el chip del perfil ya no pinta la letra con el acento (R7). Siguen C-dsh2 (pulso, gráficas, mapa de calor, Explorar,
-  Tus módulos) y C-dsh3 (Mi consulta, Mi panel, TV y borrar las 3 hojas), luego critique + audit + polish.
+  el chip del perfil ya no pinta la letra con el acento (R7); Carlos lo aprobó (3-dic). **C-dsh2 hecha** (mismo PR #284):
+  frase de estado, Lo urgente, pulso, meta, Hoy, mapa de calor y su lectura, flujo, Explorar y Tus módulos con Tailwind;
+  utilidades en `estilos/tokens-dashboard.css`. Íconos de títulos y tarjetas en gris o sobre relleno suave (R7). Sigue
+  C-dsh3 (página, estados, e-CF, Mi panel, Panel principal de Gestionar usuario y TV; borrar las 3 hojas), luego
+  critique + audit + polish. #284 no se fusiona hasta que Carlos diga «sube».
 - **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`), chat dedicado · rama `claude/fervent-bell-jgj9yd`:**
   - **tw-0 fusionado (#244)** · **tw-1 hecho (1-dic):** tokens en `apps/web/src/estilos/tokens.css`, `cn()`,
     `components.json`, `Movimiento`, ESLint + Prettier de Tailwind, y `css-tope` + `lint-css` en el CI y en

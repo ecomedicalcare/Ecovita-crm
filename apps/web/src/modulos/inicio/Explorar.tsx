@@ -6,6 +6,8 @@ import { Grafica } from '@/kit/graficas/Grafica';
 import { FalloBloque } from './Estados';
 import { GraficaPanel, etq } from './Graficas';
 import { oculto } from './usePanel';
+import { cn } from '@/lib/utils';
+import { CUENTAS, MINI, SEC_T } from './clases';
 
 /**
  * «Explorar» (dashboard.js › renderExplora, paridad completa en dash-8): filtro por área (Todo · Finanzas · Agenda) y cada
@@ -42,13 +44,13 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
   const verFi = area !== 'agenda' && !!fi, verAg = area !== 'finanzas' && !!ag;
   const est = ag?.citas.estados;
   return (
-    <section className="dsh-explora" aria-label="Explorar">
-      <div className="dsh-explora__cab">
-        <h2 className="dsh-sec__t"><Icono n="chart-pie" />Explorar</h2>
-        {fi && ag && <PestanasGoo etiqueta="Área de Explorar" activa={area} onCambiar={(v) => setArea(v as Area)} className="dsh-explora__area"
+    <section aria-label="Explorar">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 className={cn(SEC_T, 'mb-0')}><Icono n="chart-pie" />Explorar</h2>
+        {fi && ag && <PestanasGoo etiqueta="Área de Explorar" activa={area} onCambiar={(v) => setArea(v as Area)}
           pestanas={[{ valor: 'todo', etiqueta: 'Todo' }, { valor: 'finanzas', etiqueta: 'Finanzas' }, { valor: 'agenda', etiqueta: 'Agenda' }]} />}
       </div>
-      <div className="dsh-explora__grid">
+      <div className="grid grid-cols-explora gap-3">
         {verFi && fi && !fi.ok && <FalloBloque titulo="Dinero" error={fi.error} />}
         {verFi && fi?.ok && <>
           <Barras clave="metodos" titulo="Métodos de pago" sub="Lo cobrado en el período" icono="credit-card" filas={fi.d.metodos.map((m) => ({ k: m.k, v: m.t }))} dinero privado={privado} />
@@ -72,7 +74,7 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
             )}
           </GraficaPanel>
           {est.total > 0 && (
-            <article className="ck-card dsh-mini">
+            <article className={`ck-card ${MINI}`}>
               <h3><Icono n="chart-pie" />Estado de las citas</h3>
               <Grafica alto={220} etiqueta={`Estado de las citas: ${Object.entries(ESTADO_CITA).map(([k, [n]]) => `${n} ${est[k as keyof typeof est] ?? 0}`).join(', ')}`}
                 cfg={() => ({ type: 'doughnut', data: { labels: Object.values(ESTADO_CITA).map(([n]) => n),
@@ -91,9 +93,9 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
 function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash['finanzas']>, { ok: true }>['d']['explora']>; privado: boolean }) {
   const total = x.cuentas.reduce((a, c) => a + c.saldo, 0), max = Math.max(1, ...x.cuentas.map((c) => Math.abs(c.saldo)));
   return (
-    <article className="ck-card dsh-mini dsh-cuentas">
+    <article className={`ck-card ${MINI}`}>
       <h3><Icono n="landmark" />Cuentas y saldos</h3>
-      <ul>
+      <ul className={CUENTAS}>
         {x.cuentas.map((c) => (
           <li key={`${c.tipo}${c.nombre}${c.cuenta}`}>
             <Icono n={c.tipo === 'banco' ? 'landmark' : 'wallet'} />
@@ -102,9 +104,9 @@ function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash[
             <i style={{ ['--w' as string]: (Math.abs(c.saldo) / max).toFixed(2) }} aria-hidden="true" />
           </li>
         ))}
-        <li className="is-total"><span>Total disponible</span><b>{oculto(privado, money(total))}</b></li>
+        <li><span>Total disponible</span><b>{oculto(privado, money(total))}</b></li>
       </ul>
-      {x.borradores > 0 && <p className="dsh-cuentas__aviso"><Icono n="notebook" />{x.borradores} asiento(s) en borrador por confirmar en Contabilidad</p>}
+      {x.borradores > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:text-info"><Icono n="notebook" />{x.borradores} asiento(s) en borrador por confirmar en Contabilidad</p>}
     </article>
   );
 }
