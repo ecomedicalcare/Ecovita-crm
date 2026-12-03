@@ -185,6 +185,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **3-dic · Agenda lista para la validación de Carlos:** revisión impecable final aplicada (#281) y cita con estudios de
+> varios médicos resuelta con la propuesta 1 (cada columna de Médicos muestra solo sus estudios y «+N»). Solo falta que
+> Carlos la valide para cerrar el módulo y pasar al siguiente.
+
 > **2-dic (3) · Agenda, fase C completa:** #277 (Nueva cita B), #278 (Cobrar) y #279 (filtros de la Lista, cierre de caja,
 > exportar y lista de espera) fusionados con la aprobación de Carlos. La página usa `ck-apilado` y la auditoría del kit de
 > la Agenda da 100 %. `tools/auditar-kit.mjs` ya no cuenta los impresos `imprimir*.ts` como tablas y sí cuenta las

@@ -138,7 +138,7 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
               {pila.visibles.map(({ c, l }) => {
                 const top = y(minutos(c.hora!));
                 const alto = Math.max(detalle ? 70 : 22, (Math.max(15, c.duracion) / 60) * PX - 2);
-                return <Bloque key={c.id} c={c} abrir={(x, el) => { if (!arr.recienArrastro()) abrir(x, el); }} corto={alto < 46} detalle={detalle && anchoColumna(ancho, columnas.length) / l.cols >= 220} marcas={marcas} arrastrable={editable(c)}
+                return <Bloque key={c.id} c={c} abrir={(x, el) => { if (!arr.recienArrastro()) abrir(x, el); }} corto={alto < 46} detalle={detalle && anchoColumna(ancho, columnas.length) / l.cols >= 220} marcas={marcas} medico={col.medico} arrastrable={editable(c)}
                   estado={arr.hueco === c.id ? 'hueco' : arr.provisional === c.id ? 'provisional' : undefined}
                   agarrar={(e, modo) => arr.empezar(e, modo, c, col, minutos(c.hora!))} estilo={carril(top, alto, l)} />;
               })}
