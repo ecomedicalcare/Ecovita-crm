@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { PERFILES_DASH, RANGOS_REP, type DatosDash, type PerfilDash, type RangoRep } from '@ecovita/shared';
 import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
+import { cn } from '@/lib/utils';
 import type { FiltroPanel } from './usePanel';
+import { CAB, CAB_FILA, HOLA, META, PERFIL, VER_COMO, VER_COMO_ETQ } from './clases';
 
 /**
  * Capa «Ahora» (plan §1): cabecera fija con saludo, fecha, perfil y período (dashboard.php › dash-hero).
@@ -46,32 +48,32 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
   ]);
 
   return (
-    <div className="dsh-cab">
-      <header className="dsh-cab__fila">
+    <div className={CAB}>
+      <header className={CAB_FILA}>
         <span className="ck-title__ico" aria-hidden="true"><Icono n="layout-dashboard" /></span>
-        <div className="dsh-cab__id">
-          <h1 className="dsh-cab__hola">{saludo}, {nombre}</h1>
-          <p className="dsh-cab__meta">
-            <span className="dsh-perfil"><Icono n={perfil.icono} />{perfil.nombre}</span><span className="dsh-lema">{perfil.lema}</span>
+        <div className="min-w-0 flex-1 basis-64">
+          <h1 className={HOLA}>{saludo}, {nombre}</h1>
+          <p className={META}>
+            <span className={PERFIL}><Icono n={perfil.icono} />{perfil.nombre}</span><span>{perfil.lema}</span>
             <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]}{d ? ` · ${d.rango.etiqueta}` : ''}</span>
             {d && <IndicadorVivo apagado={actualizando}>{actualizando ? 'Actualizando…' : <Hace iso={d.generado} />}</IndicadorVivo>}
           </p>
         </div>
-        <div className="dsh-cab__acc">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
           <BotonIcono icono={privado ? 'eye' : 'eye-off'} etiqueta={privado ? 'Mostrar montos y nombres' : 'Modo privado: ocultar montos y nombres'}
             onClick={onPrivado} aria-pressed={privado} />
           {puede('puede_crear_citas') && <Boton variante="primary" icono="calendar-plus" onClick={() => ir('/agenda?nueva=1')}>Nueva cita</Boton>}
           <BotonIcono icono="ellipsis" etiqueta="Más acciones" onClick={menu} />
         </div>
       </header>
-      <div className="dsh-cab__fila is-filtros">
-        <PestanasGoo etiqueta="Período del panel" activa={activa} className="dsh-rangos" onCambiar={(v) => {
-          if (v === 'mas') { const b = document.querySelector<HTMLElement>('.dsh-rangos [data-v="mas"]'); if (b) masRangos({ currentTarget: b } as never); return; }
+      <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2')}>
+        <PestanasGoo etiqueta="Período del panel" activa={activa} className="max-w-full min-w-0 flex-initial print:hidden" onCambiar={(v) => {
+          if (v === 'mas') { const b = document.querySelector<HTMLElement>('[data-rangos-dash] [data-v="mas"]'); if (b) masRangos({ currentTarget: b } as never); return; }
           setF({ ...f, rango: v as RangoRep });
         }} pestanas={[...PRINCIPALES.map((r) => ({ valor: r, etiqueta: r === 'mes' ? 'Mes' : etqRango(r) })),
           { valor: 'mas', etiqueta: activa === 'mas' ? etqRango(f.rango) : 'Más', icono: 'chevron-down' }]} />
         {f.rango === 'custom' && (
-          <form className="dsh-custom" onSubmit={(e) => { e.preventDefault(); if (desde && hasta) setF({ ...f, desde, hasta }); }}>
+          <form className="flex flex-wrap items-end gap-2 print:hidden [&_.ck-field]:m-0" onSubmit={(e) => { e.preventDefault(); if (desde && hasta) setF({ ...f, desde, hasta }); }}>
             <label className="ck-field"><span className="ck-label">Desde</span><input type="date" className="ck-input" value={desde} onChange={(e) => setDesde(e.target.value)} required /></label>
             <label className="ck-field"><span className="ck-label">Hasta</span><input type="date" className="ck-input" value={hasta} onChange={(e) => setHasta(e.target.value)} required /></label>
             <Boton variante="primary" type="submit">Aplicar</Boton>
@@ -79,11 +81,11 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
         )}
       </div>
       {d?.perfil.ver_como && (
-        <nav className="dsh-vercomo" aria-label="Ver el panel como otro perfil">
-          <span className="dsh-vercomo__l"><Icono n="eye" />Ver como</span>
-          <PestanasGoo etiqueta="Ver el panel como" activa={d.perfil.id} className="dsh-vercomo__lista" onCambiar={(k) => setF({ ...f, vista: k === d.perfil.propio ? '' : k as PerfilDash })}
+        <nav className={cn(VER_COMO, 'print:hidden')} aria-label="Ver el panel como otro perfil">
+          <span className={VER_COMO_ETQ}><Icono n="eye" />Ver como</span>
+          <PestanasGoo etiqueta="Ver el panel como" activa={d.perfil.id} className="max-w-full min-w-0" onCambiar={(k) => setF({ ...f, vista: k === d.perfil.propio ? '' : k as PerfilDash })}
             pestanas={(Object.keys(PERFILES_DASH) as PerfilDash[]).map((k) => ({ valor: k, etiqueta: PERFILES_DASH[k].nombre, icono: PERFILES_DASH[k].icono }))} />
-          <small className="dsh-vercomo__n">Solo cambia el orden y el foco; los datos siguen siendo los tuyos.</small>
+          <small className="basis-full text-xs text-muted-foreground">Solo cambia el orden y el foco; los datos siguen siendo los tuyos.</small>
         </nav>
       )}
     </div>

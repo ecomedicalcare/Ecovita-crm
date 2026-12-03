@@ -37,7 +37,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | evaluaciones | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
 | gastoexpress | — | ✓ | — | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | historia | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
-| inicio | ✓ | ✓ | — | — | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
+| inicio | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | inventario | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | items | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | legal | ✓ | — | ✗ | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 67% |
@@ -275,9 +275,9 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - — **Listas**
 - — **Paginación**
 - ✓ **Modales**: 13 usos
-- ✓ **Apilado**: 1 página(s)
+- — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 1 usos del acento · 7 colores fijos en TSX
+- ✓ **Colores**: 13 usos del acento · 7 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 1
 - ✓ **Íconos**: 32 Icono · 1 <svg> propios

@@ -8,7 +8,7 @@ import { api } from '@/lib/api';
  * se cargan solo al usarla. Respeta el modo privado (se captura lo que se ve). Queda en la bitácora.
  */
 export async function compartirInstantanea(d: DatosDash, usuario: string) {
-  const el = document.querySelector<HTMLElement>('.dsh-panel');
+  const el = document.querySelector<HTMLElement>('[data-panel-dash]');
   if (!el) return;
   toast('info', 'Preparando la instantánea…');
   const fondo = getComputedStyle(document.body).backgroundColor || '#fff';

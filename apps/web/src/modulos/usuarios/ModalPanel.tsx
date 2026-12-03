@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, tienePermiso, type ModuloDashId, type PanelUsuarioDash, type PerfilDash, type PermisoPedido } from '@ecovita/shared';
 import { Boton, Icono, Interruptor, Modal, toast } from '@/kit';
 import * as api from './api';
-import '@/kit/estilos/modulos/dashboard-2.css';
+import { filaPanel, LISTA_PANEL, NOTA_PANEL, PIE_PANEL } from '../inicio/clases';
 
 /**
  * Gestionar usuario › «Panel principal» (Dashboard dash-5, plan §3):
@@ -27,7 +27,11 @@ export function ModalPanel({ u, onCerrar }: { u: { id: number; nombre: string } 
   useEffect(() => {
     setD(null);
     if (!u) return;
-    api.panel(u.id).then((x) => { setD(x); setVista(x.vista ?? ''); setPersonalizar(x.personalizar); }).catch(() => toast('error', 'No se pudo cargar su panel.'));
+    // Si se cierra o se abre otro usuario antes de que llegue la respuesta, se descarta (no se mezclan sus datos).
+    let vivo = true;
+    api.panel(u.id).then((x) => { if (!vivo) return; setD(x); setVista(x.vista ?? ''); setPersonalizar(x.personalizar); })
+      .catch(() => { if (vivo) toast('error', 'No se pudo cargar su panel.'); });
+    return () => { vivo = false; };
   }, [u]);
   const tiene = (ps: readonly PermisoPedido[]) => !!d && ps.some((p) => tienePermiso(d.permisos, d.rol, p));
   const ven = TARJETAS.filter(([, , b]) => tiene(PERMISOS_BLOQUE_DASH[b])).length;
@@ -40,7 +44,7 @@ export function ModalPanel({ u, onCerrar }: { u: { id: number; nombre: string } 
     <Modal abierto={!!u} onCerrar={onCerrar} titulo="Panel principal" subtitulo={u?.nombre ? `Qué ve ${u.nombre} al entrar a Ecognia` : undefined} icono="layout-dashboard"
       pie={<Boton variante="primary" icono="check" disabled={!d || ocupado} onClick={() => void guardar({ vista: vista || null, personalizar }, 'Panel guardado.')}>Guardar</Boton>}>
       {!d ? <p className="ck-sub" role="status">Cargando…</p> : (
-        <div className="dsh-pu__cuerpo ck-apilado">
+        <div className="ck-apilado">
           <label className="ck-field">
             <span className="ck-label">Vista del panel</span>
             <select className="ck-select" value={vista} onChange={(e) => setVista(e.target.value as PerfilDash | '')}>
@@ -50,21 +54,21 @@ export function ModalPanel({ u, onCerrar }: { u: { id: number; nombre: string } 
           </label>
           <div>
             <span className="ck-label">Qué verá · {d.rol === 'superadmin' ? 'todas las tarjetas (superadministrador)' : `${ven} de ${TARJETAS.length} tarjetas`}</span>
-            <ul className="dsh-pu__lista">
+            <ul className={LISTA_PANEL}>
               {TARJETAS.map(([t, ico, b]) => {
                 const ps = PERMISOS_BLOQUE_DASH[b], si = tiene(ps);
                 return (
-                  <li key={b} className={si ? 'is-si' : 'is-no'}>
+                  <li key={b} className={filaPanel(si)}>
                     <Icono n={ico} /><span>{t}</span>
                     {si ? <em><Icono n="check" />La ve</em> : <em><Icono n="lock" />Falta «{NOMBRE(ps[0]!)}»</em>}
                   </li>
                 );
               })}
             </ul>
-            <small className="dsh-pu__nota">Los datos los deciden los permisos, nunca la vista. Para que vea una tarjeta, dale su permiso en «Permisos».</small>
+            <small className={NOTA_PANEL}>Los datos los deciden los permisos, nunca la vista. Para que vea una tarjeta, dale su permiso en «Permisos».</small>
           </div>
           <Interruptor etiqueta="Puede personalizar su panel (ocultar, ordenar y fijar tarjetas)" checked={personalizar} onChange={(e) => setPersonalizar(e.target.checked)} />
-          <div className="dsh-pu__pie">
+          <div className={PIE_PANEL}>
             <Boton variante="ghost" icono="rotate-ccw" disabled={ocupado} onClick={() => void guardar({ restablecer: true }, 'Su panel volvió a la vista del perfil.')}>Restablecer su panel</Boton>
             <small>Quita sus tarjetas ocultas, ordenadas o fijadas. Queda en la bitácora.</small>
           </div>

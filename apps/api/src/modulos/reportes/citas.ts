@@ -20,31 +20,36 @@ const estados = (filas: { k: string; n: number }[]): Estados => {
 };
 const tasa = (o: Estados, k: keyof Estados) => (o.total > 0 ? Math.round((o[k] / o.total) * 1000) / 10 : 0);
 
-export async function bloqueCitas(R: RangoInfo, keys: string[], kpis: DatosRep['kpis'], hallazgos: Hallazgo[]): Promise<CitasRep> {
-  const act = { d: R.desde, h: R.hasta_calc }, prv = { d: R.prev_desde, h: R.prev_hasta };
+/**
+ * `hastaSerie`: hasta dónde llegan la serie y el mapa de calor. Reportes los corta hoy (hasta_calc); el Dashboard los
+ * lleva al final del período, con las citas ya agendadas, como dashboard-data.php ($rng). Los KPI siempre llegan hasta hoy.
+ */
+export async function bloqueCitas(R: RangoInfo, keys: string[], kpis: DatosRep['kpis'], hallazgos: Hallazgo[], hastaSerie = R.hasta_calc): Promise<CitasRep> {
+  const act = { d: R.desde, h: R.hasta_calc }, prv = { d: R.prev_desde, h: R.prev_hasta }, ser = { d: R.desde, h: hastaSerie };
+  const nk = keys.filter((k) => k <= R.hasta_calc).length, hastaHoy = (xs: number[]) => xs.slice(0, nk);
   const est = `SELECT estado AS k, count(*)::int AS n FROM agenda.citas WHERE ${VIVA} AND ${EN} GROUP BY 1`;
   const A = estados(await sel(est, act)), B = estados(await sel(est, prv));
   const filas = await sel<{ k: string; estado: string; t: number }>(`SELECT ${claveSql('fecha', R.agrupar)} AS k, estado, count(*)::int AS t FROM agenda.citas
-    WHERE ${VIVA} AND ${EN} GROUP BY 1, 2`, act);
+    WHERE ${VIVA} AND ${EN} GROUP BY 1, 2`, ser);
   const porEst = Object.fromEntries((['pendiente', 'confirmada', 'completada', 'cancelada'] as const).map((e) => [e, serieDe(filas.filter((r) => r.estado === e), keys)])) as
     Record<'pendiente' | 'confirmada' | 'completada' | 'cancelada', number[]>;
   const total = serieDe(Object.values(filas.reduce<Record<string, { k: string; t: number }>>((a, r) => { (a[r.k] ??= { k: r.k, t: 0 }).t += r.t; return a; }, {})), keys);
   const tasaSerie = (e: 'completada' | 'cancelada') => total.map((t, i) => (t > 0 ? Math.round((porEst[e][i]! / t) * 1000) / 10 : 0));
-  kpis.citas = kpi(A.total, B.total, total);
-  kpis.completadas = kpi(A.completada, B.completada, porEst.completada);
-  kpis.asistencia = kpi(tasa(A, 'completada'), tasa(B, 'completada'), tasaSerie('completada'), 'pct');
-  kpis.cancelacion = kpi(tasa(A, 'cancelada'), tasa(B, 'cancelada'), tasaSerie('cancelada'), 'pct', true);
+  kpis.citas = kpi(A.total, B.total, hastaHoy(total));
+  kpis.completadas = kpi(A.completada, B.completada, hastaHoy(porEst.completada));
+  kpis.asistencia = kpi(tasa(A, 'completada'), tasa(B, 'completada'), hastaHoy(tasaSerie('completada')), 'pct');
+  kpis.cancelacion = kpi(tasa(A, 'cancelada'), tasa(B, 'cancelada'), hastaHoy(tasaSerie('cancelada')), 'pct', true);
 
   const uni = `SELECT count(DISTINCT ${PID()})::int AS n FROM agenda.citas WHERE ${VIVA} AND estado <> 'cancelada' AND ${EN}`;
   const uniS = await sel<{ k: string; t: number }>(`SELECT ${claveSql('fecha', R.agrupar)} AS k, count(DISTINCT ${PID()})::int AS t FROM agenda.citas
     WHERE ${VIVA} AND estado <> 'cancelada' AND ${EN} GROUP BY 1`, act);
-  kpis.atendidos = kpi((await uno<{ n: number }>(uni, act))?.n ?? 0, (await uno<{ n: number }>(uni, prv))?.n ?? 0, serieDe(uniS, keys));
+  kpis.atendidos = kpi((await uno<{ n: number }>(uni, act))?.n ?? 0, (await uno<{ n: number }>(uni, prv))?.n ?? 0, hastaHoy(serieDe(uniS, keys)));
 
   // Mapa de calor día (lunes = 0) × hora, sin canceladas; solo el rango de horas con actividad
   const L = `(fecha AT TIME ZONE 'America/Santo_Domingo')`;
   const heat = Array.from({ length: 7 }, () => Array<number>(24).fill(0)), dia = Array<number>(7).fill(0);
   for (const r of await sel<{ d: number; h: number; n: number }>(`SELECT (extract(isodow FROM ${L})::int - 1) AS d, extract(hour FROM ${L})::int AS h, count(*)::int AS n
-      FROM agenda.citas WHERE ${VIVA} AND estado <> 'cancelada' AND ${EN} GROUP BY 1, 2`, act)) { heat[r.d]![r.h] = r.n; dia[r.d]! += r.n; }
+      FROM agenda.citas WHERE ${VIVA} AND estado <> 'cancelada' AND ${EN} GROUP BY 1, 2`, ser)) { heat[r.d]![r.h] = r.n; dia[r.d]! += r.n; }
   let hmin = 23, hmax = 0;
   heat.forEach((f) => f.forEach((n, h) => { if (n > 0) { hmin = Math.min(hmin, h); hmax = Math.max(hmax, h); } }));
   if (hmin > hmax) [hmin, hmax] = [7, 19];

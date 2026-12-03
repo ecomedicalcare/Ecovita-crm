@@ -4,6 +4,7 @@ import tseslint from 'typescript-eslint';
 import tailwind from 'eslint-plugin-better-tailwindcss';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import { getDefaultSelectors } from 'eslint-plugin-better-tailwindcss/defaults';
 
 const ajustes = { 'better-tailwindcss': { entryPoint: 'apps/web/src/index.css' } };
 // R3: sin valores inventados (`bg-[#…]`, `p-[13px]`). Si falta un valor, se agrega a los tokens con una razón.
@@ -52,5 +53,20 @@ export default [
   {
     files: ['apps/web/src/modulos/**/*.{ts,tsx}'],
     rules: { 'better-tailwindcss/no-restricted-classes': sinArbitrarios },
+  },
+  // Módulos ya pasados a Tailwind (fase C): toda clase debe existir. Se ignoran las piezas del kit viejo (ck-*, crm-*,
+  // eco-*, is-*). En clases.ts también se revisan las constantes en MAYÚSCULAS (ahí solo hay clases).
+  {
+    files: ['apps/web/src/modulos/inicio/**/*.{ts,tsx}', 'apps/web/src/modulos/usuarios/ModalPanel.tsx'],
+    rules: { 'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['^ck-', '^crm-', '^eco-', '^is-'] }] },
+  },
+  {
+    files: ['apps/web/src/modulos/inicio/clases.ts'],
+    settings: {
+      'better-tailwindcss': {
+        ...ajustes['better-tailwindcss'],
+        selectors: [...getDefaultSelectors(), { kind: 'variable', name: '^[A-Z][A-Z0-9_]*$', match: [{ type: 'strings' }] }],
+      },
+    },
   },
 ];

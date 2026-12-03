@@ -6,6 +6,8 @@ import { Grafica } from '@/kit/graficas/Grafica';
 import { FalloBloque } from './Estados';
 import { GraficaPanel, etq } from './Graficas';
 import { oculto } from './usePanel';
+import { cn } from '@/lib/utils';
+import { CUENTAS, MINI, SEC_T } from './clases';
 
 /**
  * «Explorar» (dashboard.js › renderExplora, paridad completa en dash-8): filtro por área (Todo · Finanzas · Agenda) y cada
@@ -13,10 +15,12 @@ import { oculto } from './usePanel';
  * «Estado de las citas» es dona (Chart.js). Cuentas y saldos es una lista (no es gráfica): cada caja y banco enmascarado.
  */
 type Area = 'todo' | 'finanzas' | 'agenda';
+// Colores semánticos del kit (siguen claro y oscuro); la dona los lee ya resueltos porque Chart.js pinta en canvas.
 const ESTADO_CITA: Record<string, [string, string]> = {
-  pendiente: ['Pendientes', '#f59e0b'], confirmada: ['Confirmadas', '#0ea5e9'], completada: ['Completadas', '#10b981'], cancelada: ['Canceladas', '#ef4444'],
-  no_show: ['No asistió', '#8b5cf6'], otros: ['Otros', '#94a3b8'],
+  pendiente: ['Pendientes', '--ck-warn'], confirmada: ['Confirmadas', '--ck-info'], completada: ['Completadas', '--ck-ok'], cancelada: ['Canceladas', '--ck-danger'],
+  no_show: ['No asistió', '--ck-muted'], otros: ['Otros', '--ck-line'],
 };
+const resuelto = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const ORIGEN: Record<string, string> = { web: 'Por la web', admin: 'En la clínica' };
 const etqMov = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, ' ');
 
@@ -42,13 +46,13 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
   const verFi = area !== 'agenda' && !!fi, verAg = area !== 'finanzas' && !!ag;
   const est = ag?.citas.estados;
   return (
-    <section className="dsh-explora" aria-label="Explorar">
-      <div className="dsh-explora__cab">
-        <h2 className="dsh-sec__t"><Icono n="chart-pie" />Explorar</h2>
-        {fi && ag && <PestanasGoo etiqueta="Área de Explorar" activa={area} onCambiar={(v) => setArea(v as Area)} className="dsh-explora__area"
+    <section aria-label="Explorar">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 className={cn(SEC_T, 'mb-0')}><Icono n="chart-pie" />Explorar</h2>
+        {fi && ag && <PestanasGoo etiqueta="Área de Explorar" activa={area} onCambiar={(v) => setArea(v as Area)}
           pestanas={[{ valor: 'todo', etiqueta: 'Todo' }, { valor: 'finanzas', etiqueta: 'Finanzas' }, { valor: 'agenda', etiqueta: 'Agenda' }]} />}
       </div>
-      <div className="dsh-explora__grid">
+      <div className="grid grid-cols-explora items-start gap-3">
         {verFi && fi && !fi.ok && <FalloBloque titulo="Dinero" error={fi.error} />}
         {verFi && fi?.ok && <>
           <Barras clave="metodos" titulo="Métodos de pago" sub="Lo cobrado en el período" icono="credit-card" filas={fi.d.metodos.map((m) => ({ k: m.k, v: m.t }))} dinero privado={privado} />
@@ -67,17 +71,17 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
           <GraficaPanel clave="dash:x:estados-serie" titulo="Citas por estado" sub="Cada día (o semana) por estado" icono="chart-column">
             {(vista, giro) => (
               <BarrasSeries apilado vista={vista} giro={giro} etiqueta="Citas por estado" etiquetas={d.keys.map((k) => etq(k, d.rango.agrupar))}
-                series={(['completada', 'confirmada', 'pendiente', 'cancelada'] as const).map((k) => ({ nombre: ESTADO_CITA[k]![0], color: ESTADO_CITA[k]![1], valores: ag.citas.serie[k] }))}
+                series={(['completada', 'confirmada', 'pendiente', 'cancelada'] as const).map((k) => ({ nombre: ESTADO_CITA[k]![0], color: `var(${ESTADO_CITA[k]![1]})`, valores: ag.citas.serie[k] }))}
                 formato={(v) => `${nf(v)} citas`} etiquetaPico="Día con más citas" />
             )}
           </GraficaPanel>
           {est.total > 0 && (
-            <article className="ck-card dsh-mini">
+            <article className={`ck-card ${MINI}`}>
               <h3><Icono n="chart-pie" />Estado de las citas</h3>
               <Grafica alto={220} etiqueta={`Estado de las citas: ${Object.entries(ESTADO_CITA).map(([k, [n]]) => `${n} ${est[k as keyof typeof est] ?? 0}`).join(', ')}`}
                 cfg={() => ({ type: 'doughnut', data: { labels: Object.values(ESTADO_CITA).map(([n]) => n),
-                  datasets: [{ data: Object.keys(ESTADO_CITA).map((k) => est[k as keyof typeof est] ?? 0), backgroundColor: Object.values(ESTADO_CITA).map(([, c]) => c), borderWidth: 0 }] },
-                  options: { cutout: '64%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } } })} />
+                  datasets: [{ data: Object.keys(ESTADO_CITA).map((k) => est[k as keyof typeof est] ?? 0), backgroundColor: Object.values(ESTADO_CITA).map(([, c]) => resuelto(c)), borderWidth: 0 }] },
+                  options: { cutout: '64%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 12 } } } } } })} />
             </article>
           )}
           <Barras clave="estudios" titulo="Estudios más pedidos" sub="Citas del período" icono="microscope" filas={ag.citas.estudios.map((e) => ({ k: e.k, v: e.n }))} dinero={false} privado={privado} />
@@ -91,9 +95,9 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
 function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash['finanzas']>, { ok: true }>['d']['explora']>; privado: boolean }) {
   const total = x.cuentas.reduce((a, c) => a + c.saldo, 0), max = Math.max(1, ...x.cuentas.map((c) => Math.abs(c.saldo)));
   return (
-    <article className="ck-card dsh-mini dsh-cuentas">
+    <article className={`ck-card ${MINI}`}>
       <h3><Icono n="landmark" />Cuentas y saldos</h3>
-      <ul>
+      <ul className={CUENTAS}>
         {x.cuentas.map((c) => (
           <li key={`${c.tipo}${c.nombre}${c.cuenta}`}>
             <Icono n={c.tipo === 'banco' ? 'landmark' : 'wallet'} />
@@ -102,9 +106,9 @@ function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash[
             <i style={{ ['--w' as string]: (Math.abs(c.saldo) / max).toFixed(2) }} aria-hidden="true" />
           </li>
         ))}
-        <li className="is-total"><span>Total disponible</span><b>{oculto(privado, money(total))}</b></li>
+        <li><span>Total disponible</span><b>{oculto(privado, money(total))}</b></li>
       </ul>
-      {x.borradores > 0 && <p className="dsh-cuentas__aviso"><Icono n="notebook" />{x.borradores} asiento(s) en borrador por confirmar en Contabilidad</p>}
+      {x.borradores > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:text-info"><Icono n="notebook" />{x.borradores} asiento(s) en borrador por confirmar en Contabilidad</p>}
     </article>
   );
 }

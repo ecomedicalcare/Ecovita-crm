@@ -18,6 +18,7 @@
 .ck-kpic__v { font-size: 1.4rem; font-weight: 800; color: var(--ck-text); font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; }
 .ck-kpic__c { display: inline-flex; align-items: center; gap: .2rem; font-size: .72rem; font-weight: 700; }
 .ck-kpic__c.is-up { color: var(--ck-ok); } .ck-kpic__c.is-down { color: var(--ck-danger); }
+:root:not([data-theme="dark"]) .ck-kpic__c.is-up { color: color-mix(in srgb, var(--ck-ok) 62%, var(--ck-text)); } /* contraste en claro (WCAG 1.4.3) */
 .ck-kpic__g { flex: 1 0 100px; max-width: 160px; height: 44px; color: var(--kpic); }
 
 /* Línea de tiempo */

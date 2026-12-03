@@ -13,8 +13,7 @@ import { TusModulos } from './Modulos';
 import { BloqueEcf } from './Ecf';
 import { ModalMiPanel, ordenDe } from './MiPanel';
 import { usePanel } from './usePanel';
-import '@/kit/estilos/modulos/dashboard.css';
-import '@/kit/estilos/modulos/dashboard-2.css';
+import { CAB_FILA, DIAG, HOLA, PAGINA, PANEL } from './clases';
 
 /**
  * Dashboard (dash-3 · docs/plan-dashboard.md · ficha docs/modulos/dashboard.md): «el panel que te conoce».
@@ -36,8 +35,8 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
       onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)}
       onInstantanea={() => d && void compartirInstantanea(d, nombreUsuario)} onTv={() => setTv(true)} />
   );
-  if (cargando) return <div className="ck-page dsh-pagina">{cab}<Esqueleto /></div>;
-  if (!d) return <div className="ck-page dsh-pagina">{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión.'} onReintentar={() => void recargar()} /></div>;
+  if (cargando) return <div className={`ck-page ${PAGINA}`}>{cab}<Esqueleto /></div>;
+  if (!d) return <div className={`ck-page ${PAGINA}`}>{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión.'} onReintentar={() => void recargar()} /></div>;
 
   const nada = !d.agenda && !d.finanzas && !d.modulos && !d.ecf;
   const sec: Record<SeccionDash, ReactNode> = {
@@ -49,21 +48,21 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
     modulos: <TusModulos d={d} privado={privado} />,
   };
   return (
-    <div className="ck-page dsh-pagina">
+    <div className={`ck-page ${PAGINA}`}>
       {cab}
       <ReintentarCtx.Provider value={() => void recargar()}>
-      <div className="dsh-panel ck-apilado">
+      <div data-panel-dash className={`ck-apilado ${PANEL}`}>
         {nada ? <SinInformacion /> : (
           <>
             <FraseEstado d={d} privado={privado} />
             <ColaUrgente d={d} />
             <Accesos d={d} />
-            {ordenDe(d).map((k) => <div key={k} className="dsh-bloque">{sec[k]}</div>)}
+            {ordenDe(d).map((k) => <div key={k} className="max-w-full min-w-0">{sec[k]}</div>)}
           </>
         )}
         <ModalTv abierto={tv} onCerrar={() => setTv(false)} />
         <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />
-        {d.diagnostico && <details className="dsh-diag"><summary>{d.diagnostico.length} dato(s) no disponible(s)</summary><ul>{d.diagnostico.map((x) => <li key={x}>{x}</li>)}</ul></details>}
+        {d.diagnostico && <details className={DIAG}><summary>{d.diagnostico.length} dato(s) no disponible(s)</summary><ul>{d.diagnostico.map((x) => <li key={x}>{x}</li>)}</ul></details>}
       </div>
       </ReintentarCtx.Provider>
     </div>
@@ -74,9 +73,9 @@ function Bienvenida({ nombre, rol }: { nombre: string; rol: string }) {
   const h = new Date().getHours(), saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const d = { perfil: { id: perfilDeRol(rol), propio: perfilDeRol(rol), ver_como: false } } as DatosDash;
   return (
-    <div className="ck-page dsh-pagina">
-      <header className="dsh-cab__fila">
-        <h1 className="dsh-cab__hola">{saludo}, {nombre.trim().split(/\s+/)[0] || 'de nuevo'}</h1>
+    <div className={`ck-page ${PAGINA}`}>
+      <header className={CAB_FILA}>
+        <h1 className={HOLA}>{saludo}, {nombre.trim().split(/\s+/)[0] || 'de nuevo'}</h1>
       </header>
       <p className="ck-sub">Estos son tus accesos. Para ver el panel con los números del día, pide el permiso «Ver dashboard».</p>
       <Accesos d={d} />

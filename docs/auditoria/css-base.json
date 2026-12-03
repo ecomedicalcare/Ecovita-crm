@@ -1,15 +1,15 @@
 {
   "fecha": "2026-12-03",
   "totales": {
-    "hojas": 203,
-    "lineas": 16557,
-    "hex": 2507,
-    "important": 273,
-    "medias": 668,
+    "hojas": 200,
+    "lineas": 16271,
+    "hex": 2505,
+    "important": 272,
+    "medias": 666,
     "lineasPhp": 2455,
     "hojasEnModulos": 107,
     "variablesUnicas": 688,
-    "clasesPisadas": 163,
+    "clasesPisadas": 159,
     "estiloEnLinea": 576,
     "hexEnTsxModulos": 445,
     "claseArbitraria": 0
@@ -38,7 +38,7 @@
     },
     "kit": {
       "hojas": 20,
-      "lineas": 1310,
+      "lineas": 1313,
       "hex": 166,
       "important": 18,
       "medias": 50
@@ -51,11 +51,11 @@
       "medias": 123
     },
     "kit-modulos": {
-      "hojas": 14,
-      "lineas": 487,
-      "hex": 32,
-      "important": 2,
-      "medias": 19
+      "hojas": 11,
+      "lineas": 198,
+      "hex": 30,
+      "important": 1,
+      "medias": 7
     },
     "modulo": {
       "hojas": 107,
@@ -72,11 +72,11 @@
       "medias": 6
     },
     "nuevo": {
-      "hojas": 14,
-      "lineas": 2268,
+      "hojas": 15,
+      "lineas": 2463,
       "hex": 55,
       "important": 9,
-      "medias": 29
+      "medias": 39
     }
   },
   "hojasModulos": [
@@ -243,12 +243,6 @@
       "hex": 80,
       "important": 3
     },
-    "usuarios": {
-      "hojas": 4,
-      "lineasCss": 349,
-      "hex": 23,
-      "important": 1
-    },
     "docmed": {
       "hojas": 5,
       "lineasCss": 296,
@@ -260,12 +254,6 @@
       "lineasCss": 294,
       "hex": 40,
       "important": 6
-    },
-    "inicio": {
-      "hojas": 3,
-      "lineasCss": 289,
-      "hex": 2,
-      "important": 1
     },
     "inventario": {
       "hojas": 3,
@@ -319,6 +307,12 @@
       "hojas": 3,
       "lineasCss": 195,
       "hex": 50,
+      "important": 0
+    },
+    "usuarios": {
+      "hojas": 3,
+      "lineasCss": 192,
+      "hex": 23,
       "important": 0
     },
     "pos": {
@@ -396,6 +390,12 @@
     "legal": {
       "hojas": 1,
       "lineasCss": 3,
+      "hex": 0,
+      "important": 0
+    },
+    "inicio": {
+      "hojas": 0,
+      "lineasCss": 0,
       "hex": 0,
       "important": 0
     },

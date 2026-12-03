@@ -185,6 +185,18 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **3-dic (3) · Dashboard: CSS a Tailwind y revisión impecable (#284, fusionado por Carlos):** fuera las 3 hojas
+> `dashboard*.css`; clases en `modulos/inicio/clases.ts` y utilidades en `estilos/tokens-dashboard.css`. Cierre con kit
+> 100 % y auditores de código, paridad y UI, todo aprobado. «Citas por día» y el mapa de calor muestran el período completo
+> con las citas agendadas (como el PHP); 3D del mapa centrado; «Promedio» del kit `BarrasEstado` a la izquierda. Detalle en
+> `docs/modulos/dashboard.md` › «Revisión impecable». **Pendiente para el próximo chat:**
+> 1. Que Carlos valide la Agenda y el Dashboard para cerrarlos.
+> 2. Decidir si el Dashboard cierra con «alertas por umbral» y «envío programado» bloqueados (son nuevos, no están en el
+>    PHP; esperan el Communication Hub y rep-7).
+> 3. CLS del pie del marco (`eco-footer`): aparece antes del contenido y luego baja en todos los módulos (0.49 a 240 px).
+> 4. Seguir la fase C del CSS propio con el siguiente módulo.
+> 5. Más adelante: activar los avisos automáticos el día de corte.
+
 > **3-dic (2) · Agenda sin CSS viejo:** se borran las 16 hojas `kit/estilos/{modulos,ecovita}/agenda*.css`; lo poco que
 > quedaba (números tabulares e impresión) pasa a Tailwind en `PaginaAgenda` y `@utility color-exacto`. Arreglo: «Imprimir
 > vista actual» salía en blanco porque `contactos.css` y `contabilidad/reportes.css` ocultaban `body *` al imprimir en

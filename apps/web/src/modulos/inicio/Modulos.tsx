@@ -6,6 +6,7 @@ import { BarrasSeries, TarjetaGrafica } from '@/kit/graficas';
 import { etq } from './Graficas';
 import { FalloBloque } from './Estados';
 import { oculto } from './usePanel';
+import { BAJA, MOD, MOD_CAB, MOD_KPIS, MOD_RESTO, MOD_V, SEC_T, SUBE } from './clases';
 
 /**
  * «Tus módulos» (dashboard.js › renderModulos): cuadrícula (fila deslizable en el celular), primero los fijados. Cada
@@ -18,7 +19,7 @@ const fmt = (k: KpiModulo, privado: boolean) => k.v === null ? '—' : k.fmt ===
 function Chispa({ serie }: { serie: number[] }) {
   const max = Math.max(1, ...serie), n = Math.max(1, serie.length - 1);
   const pts = serie.map((v, i) => `${((i / n) * 100).toFixed(1)},${(28 - (v / max) * 26).toFixed(1)}`).join(' ');
-  return <svg className="dsh-mod__chispa" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} /></svg>;
+  return <svg className="chispa-modulo" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} /></svg>;
 }
 
 export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
@@ -28,21 +29,21 @@ export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
   if (!m) return null;
   if (!m.ok) return <FalloBloque titulo="Tus módulos" error={m.error} />;
   return (
-    <section className="dsh-mods" aria-label="Tus módulos">
-      <h2 className="dsh-sec__t"><Icono n="layout-grid" />Tus módulos</h2>
-      <div className="dsh-mods__fila">
+    <section aria-label="Tus módulos">
+      <h2 className={SEC_T}><Icono n="layout-grid" />Tus módulos</h2>
+      <div className="grid fila-modulos gap-3 px-0.5 pt-0.5 pb-1.5">
         {m.d.filter((x) => x.kpis.length && !d.mi_panel.ocultas.includes(x.id))
           .sort((a, b) => Number(d.mi_panel.fijados.includes(b.id)) - Number(d.mi_panel.fijados.includes(a.id))).map((x) => {
           const [k0, ...resto] = x.kpis;
           return (
-            <div key={x.id} className="dsh-mod__caja">
-              <button type="button" className="ck-card dsh-mod" onClick={() => setAbierto(x)}>
-                <span className="dsh-mod__cab"><Icono n={x.icono} /><b>{x.titulo}</b></span>
-                {k0 && <span className="dsh-mod__v"><b>{fmt(k0, privado)}</b><small>{k0.label}</small></span>}
+            <div key={x.id} className="relative grid min-w-0 snap-start">
+              <button type="button" className={`ck-card ${MOD}`} onClick={() => setAbierto(x)}>
+                <span className={MOD_CAB}><Icono n={x.icono} /><b>{x.titulo}</b></span>
+                {k0 && <span className={MOD_V}><b>{fmt(k0, privado)}</b><small>{k0.label}</small></span>}
                 {x.serie && x.serie.some((v) => v > 0) && <Chispa serie={x.serie} />}
-                <span className="dsh-mod__resto">{resto.slice(0, 3).map((k) => <span key={k.id}>{k.label}<b>{fmt(k, privado)}</b></span>)}</span>
+                <span className={MOD_RESTO}>{resto.slice(0, 3).map((k) => <span key={k.id}>{k.label}<b>{fmt(k, privado)}</b></span>)}</span>
               </button>
-              <BotonIcono icono="arrow-up-right" etiqueta={`Abrir ${x.titulo}`} className="dsh-mod__ir" onClick={() => ir(x.url)} />
+              <BotonIcono icono="arrow-up-right" etiqueta={`Abrir ${x.titulo}`} className="absolute top-2 right-2" onClick={() => ir(x.url)} />
             </div>
           );
         })}
@@ -59,10 +60,10 @@ function Detalle({ m, d, privado }: { m: ModuloDash; d: DatosDash; privado: bool
   const dists = ([[m.dist_t, m.dist], [m.dist2_t, m.dist2]] as const).filter((x): x is readonly [string | undefined, { k: string; n: number }[]] => !!x[1]?.length);
   return (
     <div className="ck-apilado">
-      <ul className="dsh-modkpis">
+      <ul className={MOD_KPIS}>
         {m.kpis.map((k) => (
           <li key={k.id}><Icono n={k.icono} /><span>{k.label}</span><b>{fmt(k, privado)}</b>
-            {k.delta !== null && <small className={k.delta >= 0 ? 'is-up' : 'is-down'}>{k.delta >= 0 ? '+' : ''}{nf(k.delta, 1)} %</small>}</li>
+            {k.delta !== null && <small className={k.delta >= 0 ? SUBE : BAJA}>{k.delta >= 0 ? '+' : ''}{nf(k.delta, 1)} %</small>}</li>
         ))}
       </ul>
       {m.serie && m.serie.some((v) => v > 0) && (

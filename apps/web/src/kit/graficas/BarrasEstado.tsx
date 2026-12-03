@@ -141,11 +141,12 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
           })}
         </g>
         <line className="ck-graf__prom" x1="8" x2={W - 8} y1={PISO - alto(prom)} y2={PISO - alto(prom)} />
-        <text className="ck-graf__rot" x={W - 10} y={PISO - alto(prom) - 5} textAnchor="end">Promedio {nf(prom)}</text>
+        {/* A la izquierda: a la derecha lo tapaba el botón ▷. La meta va bajo su línea, así no se pisan si están cerca. */}
+        <text className="ck-graf__rot" x="12" y={PISO - alto(prom) - 5}>Promedio {nf(prom)}</text>
         {meta != null && (
           <>
             <line className="ck-graf__meta" x1="8" x2={W - 8} y1={PISO - alto(meta)} y2={PISO - alto(meta)} />
-            <text className="ck-graf__rot is-meta" x="12" y={PISO - alto(meta) - 5}>Meta {nf(meta)}</text>
+            <text className="ck-graf__rot is-meta" x="12" y={PISO - alto(meta) + 14}>Meta {nf(meta)}</text>
           </>
         )}
       </svg>
@@ -153,7 +154,7 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
         <BurbujaEstado d={burbuja(d, act)} x={((xb(act) + ANCHO / 2) / W) * 100} y={((PISO - alto(d.valor) - (tres ? DY : 0)) / H) * 100}
           onCerrar={() => setAct(null)} />
       )}
-      <BotonIcono icono="play" etiqueta="Repetir el período" className="ck-barras__rep" onClick={() => setRonda((r) => r + 1)} />
+      <BotonIcono icono="play" etiqueta="Repetir el período" className="ck-barras__rep print:hidden" onClick={() => setRonda((r) => r + 1)} />
       <div className="ck-sr"><table>
         <caption>{etiqueta}</caption>
         <thead><tr><th>Período</th><th>Valor</th><th>Período anterior</th></tr></thead>

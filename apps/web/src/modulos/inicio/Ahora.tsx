@@ -4,6 +4,7 @@ import { Boton, Dock, Icono, nf } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { moduloPorClave, rutaDe } from '@/marco/catalogo';
 import { oculto } from './usePanel';
+import { COLA, FRASE, FRASE_ICO, SEC_T, urgente } from './clases';
 
 /**
  * Capa «Ahora» (plan §1 y §6b-C):
@@ -37,26 +38,25 @@ export function FraseEstado({ d, privado }: { d: DatosDash; privado: boolean }) 
   const ir = useNavigate(), f = fraseEstado(d, privado);
   if (!f) return null;
   return (
-    <section className="dsh-frase" aria-label="Resumen de ahora">
-      <span className="dsh-frase__ico" aria-hidden="true"><Icono n="sparkles" /></span>
+    <section className={FRASE} aria-label="Resumen de ahora">
+      <span className={FRASE_ICO} aria-hidden="true"><Icono n="sparkles" /></span>
       <p><b>{f.cambio}</b>{f.porque && <> <span>{f.porque}</span></>}</p>
-      <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir(f.url)}>{f.accion}</Boton>
+      <Boton variante="ghost" tamano="sm" icono="arrow-right" className="h-auto min-h-10 max-w-full text-start whitespace-normal" onClick={() => ir(f.url)}>{f.accion}</Boton>
     </section>
   );
 }
 
-const TONO = { danger: 'danger', warning: 'warn', info: 'info' } as const;
 export function ColaUrgente({ d }: { d: DatosDash }) {
   const ir = useNavigate();
   if (!d.alertas.length) return null;
   return (
-    <section className="dsh-cola" aria-label="Lo urgente">
-      <h2 className="dsh-sec__t"><Icono n="bell" />Lo urgente <small>{d.alertas.length}</small></h2>
-      <ul className="dsh-cola__lista">
+    <section aria-label="Lo urgente">
+      <h2 className={SEC_T}><Icono n="bell" />Lo urgente <small>{d.alertas.length}</small></h2>
+      <ul className={COLA}>
         {d.alertas.map((a) => (
           <li key={a.titulo}>
-            <button type="button" className={`dsh-urg is-${TONO[a.nivel]}`} onClick={() => ir(a.url)}>
-              <Icono n={a.icono} /><b>{a.valor}</b><span>{a.titulo}{a.detalle && <small>{a.detalle}</small>}</span><Icono n="arrow-right" className="dsh-urg__ir" />
+            <button type="button" className={urgente(a.nivel)} onClick={() => ir(a.url)}>
+              <Icono n={a.icono} /><b>{a.valor}</b><span>{a.titulo}{a.detalle && <small>{a.detalle}</small>}</span><Icono n="arrow-right" />
             </button>
           </li>
         ))}
