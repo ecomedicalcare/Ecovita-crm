@@ -60,6 +60,25 @@ para carga, y el registro de errores de la web hacia `ALERTA_ERRORES_A`.
 `request.timing()`), `Server-Timing` en la API, conteo de consultas por petición, `curl -w` con `--compressed` y
 autocannon/k6 con 50–1,000 conexiones simuladas.
 
+## E · Estándar de CRM moderno, módulo por módulo (Carlos, 3-dic-2026)
+
+> Pedido de Carlos: valorar cada módulo contra los CRM modernos (Linear, Attio, HubSpot, Notion, Twenty) y los de código
+> abierto en React (Atomic CRM, Medplum, Cal.com, Plane), con sus kits (shadcn/ui, Radix, Tremor). Que todo, incluidos el
+> menú lateral, el encabezado y el pie, se vea homogéneo y limpio, sin sobrecarga, con los colores bien adaptados en cada
+> campo, y saber qué módulos no cumplen el estándar. **Se hace en la auditoría final**, no antes: la migración sigue en curso.
+
+| # | Qué | Agente | Estándar |
+|---|---|---|---|
+| E1 | Marco (menú lateral, encabezado, pie, menú del celular) igual en todos los módulos | `auditor-marco` (MAR) | `docs/auditoria/estandares/marco.md` |
+| E2 | Homogeneidad entre módulos (matriz módulo × pieza) | `auditor-homogeneidad` (HOM) | `homogeneidad.md` |
+| E3 | Limpieza visual y color de cada campo y estado | `auditor-carga-visual` (VIS) | `carga-visual.md` |
+| E4 | Precarga y fluidez percibida | `auditor-precarga` (PRE) | `precarga.md` |
+| E5 | Comparación con los referentes de código abierto | `auditor-referentes` (REF) y `auditor-consistencia-twenty` (TWN) | `referentes.md` |
+| E6 | **Nota por módulo** con los 14 criterios (precarga, carga sin saltos, respuesta inmediata, teclado, listas grandes, ficha, vistas, sin conexión, errores, celular, accesibilidad, rendimiento, homogeneidad, limpieza) | `auditor-estandar-modulo` (STD) | `estandar-modulo.md` |
+
+**Cómo:** `/auditar <todas las rutas>`; el orquestador junta todo y pone arriba los módulos **fuera del estándar** (nota
+menor a 70 u homogeneidad menor al 80 %). Cada arreglo se le muestra a Carlos antes de aplicarlo.
+
 ## C · Entregable
-Un informe por punto (A1–A15, B1–B6 y D1–D5) con evidencia (captura, comando o línea de código), lo que se corrigió y lo que
+Un informe por punto (A1–A15, B1–B6, D1–D5 y E1–E6) con evidencia (captura, comando o línea de código), lo que se corrigió y lo que
 queda pendiente para el servidor (`docs/pendientes-produccion.md`).

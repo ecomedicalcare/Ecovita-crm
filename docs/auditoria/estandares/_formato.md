@@ -44,6 +44,9 @@ los puntúa.
 | CMP | auditor-componentes | SPA | auditor-seguridad-paciente |
 | TAB | auditor-tablas-listados | TWN | auditor-consistencia-twenty |
 | TXT | auditor-textos | ORQ | auditor-orquestador |
+| MAR | auditor-marco | HOM | auditor-homogeneidad |
+| VIS | auditor-carga-visual | PRE | auditor-precarga |
+| REF | auditor-referentes | STD | auditor-estandar-modulo |
 
 ## Puntaje (lo calcula el orquestador)
 Cada área y cada módulo empiezan en 100. Se resta 10 por cada hallazgo Crítico, 3 por cada Importante y 1 por cada Mejora,

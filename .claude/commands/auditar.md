@@ -17,7 +17,11 @@ hay argumentos, usa `contactos`. Responde en español. **No corrijas nada**: sol
    - **Fase 4:** `auditor-layout-espaciado`, `auditor-responsive`, `auditor-componentes`, `auditor-tablas-listados`
    - **Fase 5:** `auditor-textos`, `auditor-graficas`, `auditor-formularios-validacion`, `auditor-patrones-crm`, `auditor-navegacion-ia`
    - **Fase 6:** `auditor-accesibilidad`, `auditor-privacidad-ui`, `auditor-microinteracciones-motion`
+   - **Fase 7 (CRM moderno y homogéneo, 3-dic):** `auditor-marco`, `auditor-homogeneidad`, `auditor-carga-visual`,
+     `auditor-precarga`, `auditor-referentes`
    - **Extra:** `auditor-seguridad-paciente` (solo si el alcance es clínico), `auditor-consistencia-twenty`
+   - **Al final:** `auditor-estandar-modulo`, con las salidas de todos los anteriores como evidencia: da la nota por
+     módulo y la lista de módulos fuera del estándar.
 
    Los auditores son de solo lectura y no escriben en el repo: pídeles que te **devuelvan** el texto y guárdalo tú en
    `<scratchpad>/salidas/`.
