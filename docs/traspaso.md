@@ -185,6 +185,18 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (28-nov-2026)
 
+> **3-dic (3) · Dashboard: CSS a Tailwind y revisión impecable (#284, fusionado por Carlos):** fuera las 3 hojas
+> `dashboard*.css`; clases en `modulos/inicio/clases.ts` y utilidades en `estilos/tokens-dashboard.css`. Cierre con kit
+> 100 % y auditores de código, paridad y UI, todo aprobado. «Citas por día» y el mapa de calor muestran el período completo
+> con las citas agendadas (como el PHP); 3D del mapa centrado; «Promedio» del kit `BarrasEstado` a la izquierda. Detalle en
+> `docs/modulos/dashboard.md` › «Revisión impecable». **Pendiente para el próximo chat:**
+> 1. Que Carlos valide la Agenda y el Dashboard para cerrarlos.
+> 2. Decidir si el Dashboard cierra con «alertas por umbral» y «envío programado» bloqueados (son nuevos, no están en el
+>    PHP; esperan el Communication Hub y rep-7).
+> 3. CLS del pie del marco (`eco-footer`): aparece antes del contenido y luego baja en todos los módulos (0.49 a 240 px).
+> 4. Seguir la fase C del CSS propio con el siguiente módulo.
+> 5. Más adelante: activar los avisos automáticos el día de corte.
+
 > **3-dic (2) · Agenda sin CSS viejo:** se borran las 16 hojas `kit/estilos/{modulos,ecovita}/agenda*.css`; lo poco que
 > quedaba (números tabulares e impresión) pasa a Tailwind en `PaginaAgenda` y `@utility color-exacto`. Arreglo: «Imprimir
 > vista actual» salía en blanco porque `contactos.css` y `contabilidad/reportes.css` ocultaban `body *` al imprimir en
@@ -598,19 +610,6 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Dashboard · fase C (CSS a Tailwind), rama `claude/sharp-thompson-41bdlk` (3-dic):** Agenda desplegada (#283) y esperando
-  la validación de Carlos. **C-dsh1 hecha, sin fusionar hasta que Carlos apruebe las capturas:** cabecera, período y «Ver
-  como» con Tailwind (`modulos/inicio/clases.ts`); fuera sus reglas de `dashboard.css` y `dashboard-2.css`. Cambio visible:
-  el chip del perfil ya no pinta la letra con el acento (R7); Carlos lo aprobó (3-dic). **C-dsh2 hecha** (mismo PR #284):
-  frase de estado, Lo urgente, pulso, meta, Hoy, mapa de calor y su lectura, flujo, Explorar y Tus módulos con Tailwind;
-  utilidades en `estilos/tokens-dashboard.css`. Íconos de títulos y tarjetas en gris o sobre relleno suave (R7); Carlos
-  la aprobó. **C-dsh3 hecha:** página, esqueleto (`Skeleton`), fallos, e-CF, Mi panel, Panel principal y TV; borradas
-  las 3 hojas del Dashboard. Detalle en `docs/modulos/dashboard.md` › «CSS propio». **Revisión impecable de cierre hecha
-  (3-dic):** kit 100 %, auditores de código, paridad y UI; Carlos aprobó todo. Además, a su pedido: «Citas por día» y el
-  mapa de calor muestran el período completo con las citas agendadas (como el PHP) y el 3D del mapa quedó centrado y con
-  los días adelante. Detalle en la ficha › «Revisión impecable». Falta: que Carlos valide las capturas finales y diga
-  «sube» para #284; el CLS del pie del marco (`eco-footer`) va aparte; alertas por umbral y envío programado siguen
-  bloqueados (Communication Hub y rep-7).
 - **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`), chat dedicado · rama `claude/fervent-bell-jgj9yd`:**
   - **tw-0 fusionado (#244)** · **tw-1 hecho (1-dic):** tokens en `apps/web/src/estilos/tokens.css`, `cn()`,
     `components.json`, `Movimiento`, ESLint + Prettier de Tailwind, y `css-tope` + `lint-css` en el CI y en
