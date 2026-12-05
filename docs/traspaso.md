@@ -75,7 +75,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    - `ecovita-skills`: las skills del proyecto.
 2. **Skills** (regla de Carlos, CLAUDE.md):
    - Si los plugins cargan solos (`.claude/settings.json` declara el marketplace `ecomedicalcare/ecovita-skills` y activa
-     `ecovita`, `ecovita-diseno`, `ecovita-frontend`, `ecovita-uiux` y `ecovita-seguridad`), se aceptan los avisos de
+     `ecovita`, `ecovita-diseno`, `ecovita-frontend`, `ecovita-uiux`, `ecovita-seguridad` y `ecovita-antislop`), se aceptan los avisos de
      confianza.
    - Si no cargan, como pasa en claude.ai/code en la nube, la IA **lee las skills directo del repo**:
      `ecovita-skills/plugins/<plugin>/skills/*/SKILL.md` (96 skills en 5 plugins) y las usa igual.

@@ -51,6 +51,9 @@
   reglas R1–R10 del plan §6: tokens solo en `apps/web/src/estilos/tokens.css`, primitivas en `components/ui` y
   `components/ecognia`, sin valores arbitrarios, cero CSS nuevo en `modulos/` y el contador de CSS viejo solo baja
   (`npm run css-tope` y `npm run lint-css` en el CI). Lo viejo sigue las reglas de abajo hasta migrarse.
+- **Anti-slop (Carlos, 5-dic-2026):** toda pieza o pantalla que se migra a Tailwind + shadcn pasa el criterio
+  `ecovita-antislop@ecovita-skills` (`antislop-ui` al construir y `unslop-ui --surface` como pase final), con las reglas
+  R11–R14 de `docs/plan-css-propio.md` §6b y las excepciones de `.unslop-ui/taste.md`. Es filtro, no dirección: manda el kit.
 - **Impecable:** la skill `ecovita-diseno@ecovita-skills` se consulta SIEMPRE al migrar un módulo (`critique` + `audit` +
   `polish` antes de cerrarlo) y para revisar lo ya migrado. En lo ya migrado, **primero se le muestra a Carlos** cada
   cambio: qué se ve hoy, qué cambiaría y por qué. Solo se aplica lo que apruebe. Mandan el kit y estas reglas. Proceso:

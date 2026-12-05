@@ -154,6 +154,22 @@ Así se evita volver a las 24 000 líneas sueltas. Cada regla tiene su candado a
 | R9 | **Nada visual cambia sin capturas.** Cada PR de tw-N compara capturas antes y después (360–1920 px, claro y oscuro) y se muestra a Carlos | `tools/auditoria/capturas.cjs` y pruebas visuales de Playwright (`toHaveScreenshot`) de `/kit` |
 | R10 | **`/kit` es el catálogo vivo:** cada pieza con todas sus variantes y estados. Una pieza que no está en `/kit` no se usa | `auditar-kit` en modo estricto |
 
+### 6b. Criterio anti-slop (Carlos, 5-dic-2026): **obligatorio en cada pieza y pantalla migrada**
+Que Ecognia no se vea hecho por IA. Skills del plugin `ecovita-antislop@ecovita-skills` (`antislop`, `unslop-ui` y
+`stop-slop`, MIT); detalle en `ecovita-skills/plugins/antislop/NOTICE.md`. Son **filtro, no dirección**: la dirección es
+el kit y R1–R10. Las excepciones de Carlos están en `.unslop-ui/taste.md` y en el bloque Ecovita de cada skill.
+
+| # | Regla | Candado |
+|---|---|---|
+| R11 | **Cada técnica con propósito.** Sombra solo para elevar lo que flota (menú, ventana, aviso); radio de los tokens, sin todo en pastilla; acento solo en acciones e indicadores (R7); sin degradados de color, brillos (*glow*), rejillas de fondo ni tarjetas idénticas con ícono en cuadro teñido. Si una técnica se queda, su razón se escribe en la variante CVA o en `/kit` (antislop R-01, R-10…R-14, R-29, R-31) | `antislop-ui` en modo «durante» al construir la pieza; `auditor-carga-visual` |
+| R12 | **Pase final `unslop-ui --surface`** en cada pieza y pantalla antes de cerrar: sin antetítulos (U1), numeración decorativa (U2), subtítulos de relleno (U3), textos que narran lo visible (U4), insignias o puntos sin estado real (U9, U10), íconos decorativos (U11), franja de color en un borde (U24), flechas en botones (U21), pesos 800–900 (U19), `transition-all` ni entradas animadas al hacer scroll (U20). Los bordes de cada fila coinciden (U25), arreglados en el contenedor, nunca con un margen suelto | Informe de `unslop-ui` (tabla regla × encontrados × arreglados) en el PR de cada tw-N |
+| R13 | **Textos sin relleno.** Botones con verbo y destino (U22), sin «Haz clic aquí» ni «Más información» sueltos, sin raya «—» en la interfaz, sin palabras de IA (fluido, potenciar, sin fricciones…), un solo término por cosa (glosario de `auditor-textos`). Textos largos (ayuda, correos, documentos) con `stop-slop` (≥ 35/50) | `auditor-textos` + `antislop-copywriting` |
+| R14 | **Lo ya migrado no se toca sin Carlos.** En modo «después», la skill solo hace el informe; se le muestra a Carlos (hoy · cambio · por qué) y se aplica lo que apruebe (`docs/revision-impecable.md`) | Revisión del PR |
+
+Excepciones (mandan sobre las skills): la vista 3D alternable de barras y mapas de calor con su burbuja; el vidrio y la
+paleta que elige el usuario en Personalizar; `PestanasGoo` y las microinteracciones del kit que responden a una acción;
+claro y oscuro funcionando los dos.
+
 Estas reglas reemplazan, al cerrar tw-fin, las de «Diseño unificado» de `CLAUDE.md`. Mientras tanto conviven: lo nuevo
 cumple estas, lo viejo sigue las de antes hasta migrarse.
 
