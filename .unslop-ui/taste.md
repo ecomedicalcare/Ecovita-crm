@@ -9,7 +9,7 @@
 - La vista 3D de las gráficas de barras y de los mapas de calor, con su Alternar 2D · 3D y la burbuja de estado
 - El vidrio, la paleta y la densidad que el usuario elige en Personalizar
 - El efecto liquid de PestanasGoo
-- El chip «En línea» del pie y los puntos de aviso sin leer: muestran un estado real
+- Los puntos de aviso sin leer: muestran un estado real
 - Los números de los pasos reales (asistentes, flujos de cita, cierre de caja)
 - Los textos legales y las advertencias clínicas (alergias, alertas del paciente)
 
