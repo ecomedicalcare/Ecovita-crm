@@ -73,3 +73,49 @@ Corrección: `.unslop-ui/taste.md` tenía el chip «En línea» como estado real
 Con las decisiones de Carlos, se audita y se rehace el marco en este orden: **barra lateral → encabezado → menú de la
 cuenta y Ayuda → pie (o su retiro)**, con `auditor-marco`, `auditor-referentes`, `antislop-ui` y `unslop-ui`, y
 recién después se vuelve al Dashboard.
+
+## 5. Aviso de cookies dentro de la app, al iniciar sesión (Carlos, 5-dic: «que se abra como mini ventana»)
+
+**Sí se usa y tiene sentido**, con estas condiciones (fuentes abajo):
+- **Iniciar sesión no quita la obligación de informar.** Las guías de SaaS tratan la app como una superficie aparte del
+  sitio web: el aviso del sitio no cubre lo que pasa dentro ([Consently](https://consently.net/blog/cookie-consent-for-saas),
+  [TermsFeed](https://www.termsfeed.com/blog/saas-cookie-consent/), [Kukie](https://kukie.io/blog/cookie-consent-saas-companies)).
+- **Lo necesario se informa, no se pide.** Sesión, autenticación y seguridad no necesitan permiso; si se pone un botón
+  «Aceptar» para algo que no se puede rechazar, el usuario cree que elige y no elige. Por eso, mientras Ecognia solo
+  tenga cookies necesarias, la ventana **informa** («Entendido») y enlaza la política.
+- **Si un día hay algo opcional** (analítica, grabación de sesiones, mapas de calor), la misma ventana pasa a pedir
+  permiso: «Aceptar» y «Rechazar» **al mismo nivel**, mismo tamaño y mismo peso, nada marcado de antemano y un enlace a
+  «Preferencias». Un rechazo escondido en un enlace o un «Aceptar» más llamativo es lo que los reguladores europeos
+  marcan como engaño ([informe del EDPB, 2023](https://www.edpb.europa.eu:443/system/files/2023-01/edpb_20230118_report_cookie_banner_taskforce_en.pdf),
+  [CNIL](https://www.cnil.fr/en/edpb-adopts-final-report-outcome-cookie-banner-task-force)).
+- **La elección va con el usuario, no con el navegador.** Se guarda en su cuenta con la **versión** del texto, la fecha y
+  el equipo, y se puede cambiar cuando quiera desde su perfil, igual que el tema o las notificaciones
+  ([Consently](https://consently.net/blog/cookie-consent-for-saas)).
+- **Versiones, no ediciones.** Cuando cambia la política o los términos, se publica una versión nueva y la ventana vuelve
+  a salir una sola vez; al entrar se compara la versión aceptada con la vigente
+  ([Files.com](https://www.files.com/docs/user-accounts/clickwrap-login-enforcement),
+  [Chamelio](https://docs.chamelio.ai/api-reference/endpoint/clickwrap/status),
+  [WordPress.org](https://meta.trac.wordpress.org/ticket/5618)).
+- **Sistemas clínicos:** el control AC-8 de NIST (aviso de uso del sistema) pide que el aviso quede en pantalla hasta
+  que el usuario lo reconozca y que se guarde ese reconocimiento con fecha y usuario
+  ([AC-8](https://www.upguard.com/compliance/nist-sp-800-53/ac/ac-8.md)). Para el personal de la clínica encaja con
+  aceptar los **Términos de uso del CRM** (confidencialidad de pacientes), ya previsto en `docs/plan-soporte-legal.md`
+  §4 y la ronda **sl-4**.
+
+### Propuesta para Ecognia (encaja con sl-4)
+
+Una sola **mini ventana «Privacidad y cookies»** tras iniciar sesión, en una esquina, del kit (`Panel` o `Aviso`
+flotante), en claro y oscuro, que se lee y se cierra con teclado y no tapa la barra lateral ni el encabezado:
+
+1. **Qué dice (3 líneas):** «Ecognia usa solo cookies necesarias para tu sesión y tu seguridad, y guarda tus
+   preferencias en este equipo. No usa publicidad ni analítica.» Enlaces: Política de cookies · Política de privacidad ·
+   Términos de uso.
+2. **Botones:** «Entendido» (y, si cambiaron los Términos, «Acepto los términos»). Sin «Rechazar» mientras no haya nada
+   opcional.
+3. **Cuándo sale:** la primera vez que entra cada usuario y cada vez que cambie la versión de la política o de los
+   términos. No vuelve a salir en cada entrada.
+4. **Qué se guarda:** usuario, versión, fecha, IP y equipo, en una tabla de aceptaciones con migración nueva; también en
+   la bitácora.
+5. **Dónde se vuelve a ver:** menú de la cuenta › «Privacidad y cookies» y Perfil › Privacidad.
+6. **Decisión pendiente:** si los Términos cambian, ¿la ventana **bloquea** hasta aceptar (como AC-8) o deja trabajar y
+   recuerda? Lo recomendado para datos clínicos es bloquear, salvo en pantallas de urgencia.
