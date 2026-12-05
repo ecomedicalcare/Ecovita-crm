@@ -11,8 +11,8 @@ import { abrirAtajos } from '../barra/Atajos';
 
 /**
  * Menú de la cuenta (nuevo, pedido de Carlos): quién eres (foto o iniciales, nombre, rol y clínica) y los accesos
- * de siempre: Mi perfil, Configuración (puede_configurar_sistema), Mis actividades (puede_ver_logs), Centro de ayuda
- * y Cerrar sesión. Lo abren la burbuja del header y la fila del sidebar. Se cierra al tocar fuera, con Esc o al
+ * de siempre: Mi perfil, Configuración (puede_configurar_sistema), Mis actividades (puede_ver_logs), Centro de ayuda,
+ * Privacidad y legal (desde que se quitó el pie, 5-dic-2026) y Cerrar sesión. Lo abren la burbuja del header y la fila del sidebar. Se cierra al tocar fuera, con Esc o al
  * elegir; ↑ ↓ recorren las opciones.
  */
 /** Opción del menú de la cuenta (estilos con Tailwind, fase B3). `eco-cuenta-menu__item` queda para las flechas. */
@@ -103,6 +103,7 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
       {puede('puede_configurar_sistema') && item(rutaDeClave('configuracion'), 'settings', 'Configuración')}
       {puede('puede_ver_logs') && puede('puede_ver_configuracion') && item('/configuracion/seguridad?s=bitacora', 'clipboard-list', 'Mis actividades')}
       {item('/ayuda', 'life-buoy', 'Centro de ayuda')}
+      {item('/privacidad', 'shield-check', 'Privacidad y legal')}
       <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirAtajos(); }}>
         <Icono n="keyboard" />
         <span>Atajos de teclado</span>

@@ -32,13 +32,13 @@ html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] {
 }
 
 /* 3 · Barra lateral y barra superior: elemento activo, pasar el mouse y bordes en violeta */
-html[data-shell="v2"][data-pal="aurora"] :is(.crm-sidebar, .crm-content-header, .eco-footer, .crm-atajos, .crm-navbar) {
+html[data-shell="v2"][data-pal="aurora"] :is(.crm-sidebar, .crm-content-header, .crm-atajos, .crm-navbar) {
     --sg-hov: rgba(124, 58, 237, .08);
     --sg-act-1: rgba(124, 58, 237, .18); --sg-act-2: rgba(20, 184, 166, .10);
     --sg-act-bd: rgba(124, 58, 237, .38); --sg-act-tx: #5b21b6; --sg-live: #0d9488; --sb-acc: #6d28d9;
     --sg-edge: rgba(124, 58, 237, .12);
 }
-html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] :is(.crm-sidebar, .crm-content-header, .eco-footer, .crm-atajos, .crm-navbar) {
+html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] :is(.crm-sidebar, .crm-content-header, .crm-atajos, .crm-navbar) {
     --sg-hov: rgba(167, 139, 250, .10);
     --sg-act-1: rgba(139, 92, 246, .28); --sg-act-2: rgba(45, 212, 191, .12);
     --sg-act-bd: rgba(167, 139, 250, .45); --sg-act-tx: #ffffff; --sg-live: #5eead4; --sb-acc: #a78bfa;

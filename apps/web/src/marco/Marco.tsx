@@ -7,7 +7,8 @@ import { BarraLateral } from './barra/BarraLateral';
 import { Encabezado } from './encabezado/Encabezado';
 import { RedPantalla } from './Fallo';
 import { ProveedorBarra } from './estado';
-import { Pie } from './Pie';
+import { SinConexion } from './SinConexion';
+import { VolverArriba } from './VolverArriba';
 import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
 import { avisarRuta, escucharTransiciones, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
@@ -15,8 +16,9 @@ import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
 
 /**
  * Marco de todas las páginas = la estructura de cada página del CRM:
- *   <div class="crm-layout"> sidebar.php · <div class="crm-main-content"> header-crm.php · página · footer.php </div></div>
- * Los datos del marco (clínica, contadores, foto) se piden una vez aquí y los comparten la barra, el header y el pie.
+ *   <div class="crm-layout"> sidebar.php · <div class="crm-main-content"> header-crm.php · página </div></div>
+ * Sin pie (Carlos, 5-dic-2026, como los CRM de referencia): Ayuda y Privacidad van en el menú de la cuenta
+ * (docs/auditoria/marco-referentes.md). Los datos del marco se piden una vez aquí y los comparten la barra y el header.
  */
 export function Marco() {
   const datos = useDatosMarco();
@@ -51,9 +53,10 @@ export function Marco() {
                 <RedPantalla><Outlet /></RedPantalla>
               </Aparicion>
             </main>
-            <Pie />
           </div>
         </div>
+        <VolverArriba />
+        <SinConexion />
       </ProveedorBarra>
     </DatosMarcoCtx.Provider>
   );

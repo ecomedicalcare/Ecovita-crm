@@ -40,7 +40,7 @@ html[data-shell="v2"][data-theme="dark"][data-pal="salvia"] { --eco-acc: #8fcfae
 html[data-shell="v2"][data-theme="dark"][data-pal="sereno"] { --eco-acc: #7fb8d8; }
 
 /* Acentos del marco (activo del menú, botón de colapsar fijado, barra de progreso) según la paleta */
-html[data-shell="v2"] :is(.crm-sidebar, .crm-content-header, .eco-footer, .crm-atajos, .crm-navbar) {
+html[data-shell="v2"] :is(.crm-sidebar, .crm-content-header, .crm-atajos, .crm-navbar) {
     --sg-hov: color-mix(in srgb, var(--eco-g1) 9%, transparent);
     --sg-act-1: color-mix(in srgb, var(--eco-g1) 22%, transparent);
     --sg-act-2: color-mix(in srgb, var(--eco-g2) 9%, transparent);
@@ -50,7 +50,7 @@ html[data-shell="v2"] :is(.crm-sidebar, .crm-content-header, .eco-footer, .crm-a
     --sg-f1: var(--eco-g1);
     --sb-acc: var(--eco-acc);
 }
-html[data-shell="v2"][data-theme="dark"] :is(.crm-sidebar, .crm-content-header, .eco-footer, .crm-atajos, .crm-navbar) {
+html[data-shell="v2"][data-theme="dark"] :is(.crm-sidebar, .crm-content-header, .crm-atajos, .crm-navbar) {
     --sg-act-1: color-mix(in srgb, #7fb4ff 24%, transparent);
     --sg-act-2: color-mix(in srgb, #5fd3d9 10%, transparent);
     --sg-act-bd: color-mix(in srgb, #7fb4ff 42%, transparent);
