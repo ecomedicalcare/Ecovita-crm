@@ -85,7 +85,7 @@ El traspaso financiero supone construir desde cero. **Ya existe gran parte**: `c
 - [ ] Matriz resultado esperado vs real con 3 usuarios en staging. Detenerse.
 
 ### Tarea 8: Corrección IDOR en lo financiero (antes de tocar finanzas)
-**Files:** Create `sql/pg/080-public-id-finanzas.sql` (expandir: `public_id uuid NOT NULL DEFAULT gen_random_uuid()` + índice único en facturas, cobros, asientos, facturas de proveedor, reclamaciones ARS, conciliaciones), `apps/api/src/acceso/finanzas.ts` (`filtroFacturas(actor)` etc.), test `apps/api/src/acceso/finanzas.test.ts`; Modify rutas financieras.
+**Files:** Create `sql/pg/081-public-id-finanzas.sql` (expandir: `public_id uuid NOT NULL DEFAULT gen_random_uuid()` + índice único en facturas, cobros, asientos, facturas de proveedor, reclamaciones ARS, conciliaciones), `apps/api/src/acceso/finanzas.ts` (`filtroFacturas(actor)` etc.), test `apps/api/src/acceso/finanzas.test.ts`; Modify rutas financieras.
 **Interfaces:** `filtroX(actor: Actor, desde?: number): {sql: string; params: unknown[]}`, patrón de la guía; rol sin política → `FALSE`.
 - [ ] Escribir primero pruebas de acceso cruzado por módulo financiero: dueño 200; otro rol/sede 404; sin sesión 401; ID numérico 404 tras la etapa 3; respuesta sin `id` interno; mismo 404 exista o no.
 - [ ] Prueba de inventario en CI: falla si una ruta con `[id]` no está registrada con su política (extender `npm run revisar-rutas`).
@@ -106,7 +106,7 @@ El traspaso financiero supone construir desde cero. **Ya existe gran parte**: `c
 - [ ] **Una sola pregunta agrupada** a Carlos con las 10 de §19, marcando las que el repo ya responde (ej. servicios de salud con ITBIS exento por defecto en ventas, fin-1; nómina con plan propio `docs/plan-nomina.md`). Sin código de producción hasta que Carlos valide.
 
 ### Tarea 11: Fase 1, fundamentos contables (solo las brechas de Tarea 10)
-**Files:** Create `sql/pg/081-ledger-integridad.sql` (triggers: cuadre al contabilizar, bloqueo UPDATE/DELETE de contabilizados, bloqueo en periodo cerrado, `idempotency_key`), `apps/api/src/modulos/contabilidad/*.test.ts`, `packages/shared/src/dinero.ts`.
+**Files:** Create `sql/pg/082-ledger-integridad.sql` (triggers: cuadre al contabilizar, bloqueo UPDATE/DELETE de contabilizados, bloqueo en periodo cerrado, `idempotency_key`), `apps/api/src/modulos/contabilidad/*.test.ts`, `packages/shared/src/dinero.ts`.
 - [ ] Pruebas de propiedad (fast-check o equivalente, aleatorias) que fallan primero: siempre cuadra; reverso deja saldo neto 0; el balance de comprobación suma 0; segundo reverso rechazado; reverso en periodo cerrado rechazado.
 - [ ] Prueba de concurrencia: 20 emisiones paralelas de NCF y de n.º de asiento sin repetidos ni huecos (`INSERT … ON CONFLICT … RETURNING`).
 - [ ] Prueba de redondeo: ITBIS por línea = por total con decimal.js; centavos conciliados con el mayor.

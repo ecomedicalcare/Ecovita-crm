@@ -8,6 +8,7 @@ import { etiquetaRol, rutaDeClave } from '../catalogo';
 import { useMarco } from '../useDatosMarco';
 import { Burbuja } from './Burbuja';
 import { abrirAtajos } from '../barra/Atajos';
+import { abrirAvisoPrivacidad } from '../legal/AvisoPrivacidad';
 
 /**
  * Menú de la cuenta (nuevo, pedido de Carlos): quién eres (foto o iniciales, nombre, rol y clínica) y los accesos
@@ -104,6 +105,10 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
       {puede('puede_ver_logs') && puede('puede_ver_configuracion') && item('/configuracion/seguridad?s=bitacora', 'clipboard-list', 'Mis actividades')}
       {item('/ayuda', 'life-buoy', 'Centro de ayuda')}
       {item('/privacidad', 'shield-check', 'Privacidad y legal')}
+      <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirAvisoPrivacidad(); }}>
+        <Icono n="cookie" />
+        <span>Privacidad y cookies</span>
+      </button>
       <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirAtajos(); }}>
         <Icono n="keyboard" />
         <span>Atajos de teclado</span>

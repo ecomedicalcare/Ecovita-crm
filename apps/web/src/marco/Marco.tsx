@@ -13,6 +13,7 @@ import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
 import { avisarRuta, escucharTransiciones, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
 import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
+import { AvisoPrivacidad } from './legal/AvisoPrivacidad';
 
 /**
  * Marco de todas las páginas = la estructura de cada página del CRM:
@@ -57,6 +58,7 @@ export function Marco() {
         </div>
         <VolverArriba />
         <SinConexion />
+        <AvisoPrivacidad />
       </ProveedorBarra>
     </DatosMarcoCtx.Provider>
   );

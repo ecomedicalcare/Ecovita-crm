@@ -1,0 +1,34 @@
+# Marco: barra lateral, encabezado y menú de la cuenta (auditor-marco, 5-dic-2026)
+
+Informe de solo lectura. Nada de esto se aplica sin que Carlos lo apruebe (R14). Orden aprobado:
+barra lateral → encabezado → menú de la cuenta → pie (el pie ya se quitó).
+
+## Hallazgos
+
+| ID | Dónde | Qué pasa hoy |
+|---|---|---|
+| MAR-01 | Encabezado | Demasiadas piezas: fijar barra, título del grupo con punto que late, buscador, «Ambiente» (clima + reloj con geolocalización y Open-Meteo), campana, Personalizar, tema, burbuja de la cuenta |
+| MAR-02 | Encabezado + barra | La cuenta aparece dos veces (burbuja arriba y fila abajo en la barra) |
+| MAR-03 | Encabezado, barra, Personalizar | El tema claro/oscuro se cambia en tres sitios |
+| MAR-04 | Encabezado | Clima y reloj piden ubicación y llaman a un servicio externo sin valor clínico |
+| MAR-05 | Barra | Marca con avatar en degradado y RNC |
+| MAR-06 | Barra | Insignias F1–F4 junto a los módulos |
+| MAR-07 | Barra | Contadores en cuatro tonos distintos |
+| MAR-08 | Barra | Módulo activo con degradado y sombra |
+| MAR-09 | Barra | Franja de acento por sección |
+| MAR-10 | Barra | Favoritos en ámbar fijo (no sigue la paleta) |
+| MAR-11 | Barra | Fila de la cuenta con «En línea» fijo (ya reemplazado por el aviso «Sin conexión») |
+| MAR-12 | Menú de la cuenta | Faltaban Ayuda y Privacidad (ya agregados) |
+| MAR-13 | Celular | Se usa el botón de fijar en vez de una barra inferior |
+| MAR-14–20 | Varios | Duplicados menores, tamaños de toque y textos en mayúsculas |
+
+## Propuesta (para aprobar pieza por pieza)
+
+- **Barra lateral:** logo compacto; buscador (Ctrl K); favoritos; secciones neutras sin franja ni insignias;
+  activo con fondo suave del acento; Configuración y colapsar abajo; sin fila de la cuenta.
+- **Encabezado:** migas de pan (o nada); campana; Ayuda «?»; burbuja de la cuenta. Fuera clima y reloj. El tema pasa a
+  Personalizar y Personalizar al menú de la cuenta.
+- **Menú de la cuenta:** nombre, clínica y rol (sin mayúsculas) · Mi perfil · Personalizar apariencia · Configuración* ·
+  Mis actividades* · Atajos · — · Ayuda · Privacidad y legal · Privacidad y cookies · — · Cerrar sesión
+  (*según permiso).
+- **Celular:** barra inferior Inicio / Agenda / Pacientes / Buscar / Más.

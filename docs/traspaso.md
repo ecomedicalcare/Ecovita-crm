@@ -613,6 +613,13 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**
+  - Hecho: sin pie (Ayuda y Privacidad en el menú de la cuenta, línea legal en la entrada, «Volver arriba»); «En línea»
+    fijo → aviso «Sin conexión» solo sin red; mini ventana «Privacidad y cookies» (migración **080**,
+    `seguridad.aceptaciones_legales`, `/api/marco/legal`, bitácora) y bloqueo hasta aceptar cuando sube
+    `TERMINOS_VERSION` (`packages/shared/src/legal.ts`). El plan de finanzas pasa a 081/082.
+  - Falta: mostrar a Carlos el antes/después de barra lateral → encabezado → menú de la cuenta
+    (`docs/auditoria/marco-barra-encabezado.md`) y aplicar solo lo aprobado.
 - **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`), chat dedicado · rama `claude/fervent-bell-jgj9yd`:**
   - **tw-0 fusionado (#244)** · **tw-1 hecho (1-dic):** tokens en `apps/web/src/estilos/tokens.css`, `cn()`,
     `components.json`, `Movimiento`, ESLint + Prettier de Tailwind, y `css-tope` + `lint-css` en el CI y en
