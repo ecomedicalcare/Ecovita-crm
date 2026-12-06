@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils';
 export const inicialesDe = (nombre: string) =>
   nombre.trim().split(/\s+/).slice(0, 2).map((p) => Array.from(p)[0] ?? '').join('').toUpperCase() || 'U';
 
-/** Burbuja del usuario: foto (si carga) o iniciales, con el punto «en línea». `tamano`: clases de tamaño y letra. */
-export function Burbuja({ nombre, foto, punto = true, tamano = 'size-9 text-sm' }: { nombre: string; foto: string; punto?: boolean; tamano?: string }) {
+/** Burbuja del usuario: foto (si carga) o iniciales, sin punto «en línea» fijo (Carlos, 6-dic-2026: lo cubre el aviso «Sin conexión»). `tamano`: clases de tamaño y letra. */
+export function Burbuja({ nombre, foto, punto = false, tamano = 'size-9 text-sm' }: { nombre: string; foto: string; punto?: boolean; tamano?: string }) {
   const [rota, setRota] = useState(false);
   return (
     <span className="eco-burbuja-wrap relative inline-grid">

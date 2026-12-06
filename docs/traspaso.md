@@ -620,7 +620,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     `TERMINOS_VERSION` (`packages/shared/src/legal.ts`). El plan de finanzas pasa a 081/082.
   - Hecho (6-dic): barra lateral y barra inferior del celular aprobadas con capturas (detalle en
     `docs/auditoria/marco-barra-encabezado.md`).
-  - Falta: encabezado → menú de la cuenta, siempre con capturas antes/después antes de aplicar.
+  - Hecho (6-dic): encabezado aprobado con capturas. PR #286.
+  - Falta: menú de la cuenta, siempre con capturas antes/después antes de aplicar.
 - **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`), chat dedicado · rama `claude/fervent-bell-jgj9yd`:**
   - **tw-0 fusionado (#244)** · **tw-1 hecho (1-dic):** tokens en `apps/web/src/estilos/tokens.css`, `cn()`,
     `components.json`, `Movimiento`, ESLint + Prettier de Tailwind, y `css-tope` + `lint-css` en el CI y en

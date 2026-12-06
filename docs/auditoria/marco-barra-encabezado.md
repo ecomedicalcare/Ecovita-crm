@@ -41,4 +41,7 @@ barra lateral → encabezado → menú de la cuenta → pie (el pie ya se quitó
 - **No aprobado:** buscador en la barra (el encabezado ya lo tiene) y mover el botón de colapsar (se queda en el encabezado).
 - **Celular:** barra inferior flotante con botón central elevado (Agenda · Pacientes · Inicio · Buscar · Más), en claro
   y oscuro, según la imagen de referencia de Carlos.
-- Pendiente: encabezado y menú de la cuenta, con capturas antes de aplicar.
+- **Encabezado (6-dic-2026):** fuera clima y reloj (y con ellos el permiso de ubicación y Open-Meteo en la CSP), el punto
+  que late antes del título y el punto verde fijo de la burbuja. El interruptor de tema se queda en pantallas grandes; en
+  el celular va en «Más» (pie del menú). La barra del celular marca el activo con una sombra suave, sin pintar de color.
+- Pendiente: menú de la cuenta, con capturas antes de aplicar.
