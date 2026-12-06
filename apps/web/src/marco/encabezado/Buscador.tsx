@@ -134,9 +134,13 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
         input.current?.select();
       }
     };
+    // El botón «Buscar» del menú lateral y de la barra inferior del celular
+    const abrir = () => { if (envoltura.current && getComputedStyle(envoltura.current).display === 'none') setAbiertoMovil(true); window.setTimeout(() => input.current?.focus(), 0); };
     document.addEventListener('click', fuera);
     document.addEventListener('keydown', tecla);
+    window.addEventListener('eco:buscar', abrir);
     return () => {
+      window.removeEventListener('eco:buscar', abrir);
       document.removeEventListener('click', fuera);
       document.removeEventListener('keydown', tecla);
     };

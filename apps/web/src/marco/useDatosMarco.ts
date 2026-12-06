@@ -14,6 +14,6 @@ export function useDatosMarco(): DatosMarco | null {
   return useConsulta('/api/marco', () => api<DatosMarco>('/api/marco'), { frescoMs: CADA_MS, cadaMs: CADA_MS }).datos ?? null;
 }
 
-/** Los datos del marco se piden una sola vez (en <Marco>) y los comparten la barra, el header y el pie. */
+/** Los datos del marco se piden una sola vez (en <Marco>) y los comparten la barra y el header. */
 export const DatosMarcoCtx = createContext<DatosMarco | null>(null);
 export const useMarco = () => useContext(DatosMarcoCtx);

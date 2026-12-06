@@ -66,12 +66,12 @@ export function escucharTransiciones(navegar: NavigateFunction) {
  */
 let soltarAltura: (() => void) | null = null;
 export function sostenerAltura() {
-  const cuerpo = document.body, pantalla = document.querySelector<HTMLElement>('main > *'), pie = document.querySelector<HTMLElement>('.eco-footer');
+  const cuerpo = document.body, pantalla = document.querySelector<HTMLElement>('main > *');
   if (!pantalla || window.scrollY < 1) return;
   soltarAltura?.();
   cuerpo.style.minHeight = `${document.documentElement.scrollHeight}px`;
-  // alto real: el final de la pantalla (no se estira) más el pie
-  const real = () => pantalla.getBoundingClientRect().bottom + window.scrollY + (pie?.offsetHeight ?? 0) + 48;
+  // alto real: el final de la pantalla (no se estira)
+  const real = () => pantalla.getBoundingClientRect().bottom + window.scrollY + 48;
   const revisar = () => { if (window.scrollY + window.innerHeight <= real()) soltarAltura?.(); };
   window.addEventListener('scroll', revisar, { passive: true });
   soltarAltura = () => { cuerpo.style.minHeight = ''; window.removeEventListener('scroll', revisar); soltarAltura = null; };

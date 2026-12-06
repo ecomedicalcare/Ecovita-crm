@@ -1,6 +1,6 @@
 import { telonCerrar } from '@/lib/telon';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import type { LoginResponse } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Icono } from '@/kit';
@@ -144,6 +144,11 @@ export function PaginaLogin() {
               )}
             </div>
           )}
+          <p className="mt-4 mb-0 text-center text-xs leading-relaxed text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2">
+            Al entrar aceptas los <Link to="/privacidad#terminos">Términos de uso</Link> y la{' '}
+            <Link to="/privacidad#privacidad">Política de privacidad</Link>.{' '}
+            <Link to="/privacidad#cookies">Cookies</Link>
+          </p>
           <footer className="au-panel__foot">
             <span>© {new Date().getFullYear()} {nombre} · Todos los derechos reservados</span>
             <button type="button" className="au-theme" id="auTheme" aria-label="Cambiar entre tema claro y oscuro" onClick={cambiarTema}>

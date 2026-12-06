@@ -4,19 +4,23 @@ import { telonAbrir } from '@/lib/telon';
 import { precargarModulos } from '@/modulos/registro';
 import { Aparicion } from './Aparicion';
 import { BarraLateral } from './barra/BarraLateral';
+import { BarraInferior } from './BarraInferior';
 import { Encabezado } from './encabezado/Encabezado';
 import { RedPantalla } from './Fallo';
 import { ProveedorBarra } from './estado';
-import { Pie } from './Pie';
+import { SinConexion } from './SinConexion';
+import { VolverArriba } from './VolverArriba';
 import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
 import { avisarRuta, escucharTransiciones, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
 import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
+import { AvisoPrivacidad } from './legal/AvisoPrivacidad';
 
 /**
  * Marco de todas las páginas = la estructura de cada página del CRM:
- *   <div class="crm-layout"> sidebar.php · <div class="crm-main-content"> header-crm.php · página · footer.php </div></div>
- * Los datos del marco (clínica, contadores, foto) se piden una vez aquí y los comparten la barra, el header y el pie.
+ *   <div class="crm-layout"> sidebar.php · <div class="crm-main-content"> header-crm.php · página </div></div>
+ * Sin pie (Carlos, 5-dic-2026, como los CRM de referencia): Ayuda y Privacidad van en el menú de la cuenta
+ * (docs/auditoria/marco-referentes.md). Los datos del marco se piden una vez aquí y los comparten la barra y el header.
  */
 export function Marco() {
   const datos = useDatosMarco();
@@ -46,14 +50,17 @@ export function Marco() {
           <BarraLateral />
           <div className="crm-main-content flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-400 ease-suave motion-reduce:transition-none md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25 print:ml-0">
             <Encabezado />
-            <main className="min-w-0 p-5">
+            <main className="min-w-0 p-5 max-md:pb-24">
               <Aparicion>
                 <RedPantalla><Outlet /></RedPantalla>
               </Aparicion>
             </main>
-            <Pie />
           </div>
         </div>
+        <BarraInferior />
+        <VolverArriba />
+        <SinConexion />
+        <AvisoPrivacidad />
       </ProveedorBarra>
     </DatosMarcoCtx.Provider>
   );

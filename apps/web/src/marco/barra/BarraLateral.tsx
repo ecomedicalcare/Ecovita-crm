@@ -7,7 +7,7 @@ import { useBarra } from '../estado';
 import { useMarco } from '../useDatosMarco';
 import { Atajos } from './Atajos';
 import { Marca } from './Marca';
-import { FilaCuenta } from '../cuenta/Cuenta';
+import { PieBarra } from './Extremos';
 import { Navegacion } from './Navegacion';
 import { TooltipMenu } from './Tooltip';
 
@@ -103,7 +103,7 @@ export function BarraLateral() {
           <Marca clinica={datos?.clinica ?? null} abierto={!collapsed} />
           <Navegacion acceso={acceso} contadores={datos?.contadores ?? null} />
           <Atajos atajos={atajos} />
-          <FilaCuenta />
+          <PieBarra acceso={acceso} />
         </div>
       </aside>
       <TooltipMenu aside={aside} activo={collapsed && !movil} version={barra.version} />

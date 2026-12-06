@@ -75,7 +75,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    - `ecovita-skills`: las skills del proyecto.
 2. **Skills** (regla de Carlos, CLAUDE.md):
    - Si los plugins cargan solos (`.claude/settings.json` declara el marketplace `ecomedicalcare/ecovita-skills` y activa
-     `ecovita`, `ecovita-diseno`, `ecovita-frontend`, `ecovita-uiux` y `ecovita-seguridad`), se aceptan los avisos de
+     `ecovita`, `ecovita-diseno`, `ecovita-frontend`, `ecovita-uiux`, `ecovita-seguridad` y `ecovita-antislop`), se aceptan los avisos de
      confianza.
    - Si no cargan, como pasa en claude.ai/code en la nube, la IA **lee las skills directo del repo**:
      `ecovita-skills/plugins/<plugin>/skills/*/SKILL.md` (96 skills en 5 plugins) y las usa igual.
@@ -613,6 +613,15 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**
+  - Hecho: sin pie (Ayuda y Privacidad en el menú de la cuenta, línea legal en la entrada, «Volver arriba»); «En línea»
+    fijo → aviso «Sin conexión» solo sin red; mini ventana «Privacidad y cookies» (migración **080**,
+    `seguridad.aceptaciones_legales`, `/api/marco/legal`, bitácora) y bloqueo hasta aceptar cuando sube
+    `TERMINOS_VERSION` (`packages/shared/src/legal.ts`). El plan de finanzas pasa a 081/082.
+  - Hecho (6-dic): barra lateral y barra inferior del celular aprobadas con capturas (detalle en
+    `docs/auditoria/marco-barra-encabezado.md`).
+  - Hecho (6-dic): encabezado aprobado con capturas. PR #286.
+  - Hecho (6-dic): menú de la cuenta aprobado con capturas. Marco completo en el PR #286; falta que Carlos lo fusione.
 - **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`), chat dedicado · rama `claude/fervent-bell-jgj9yd`:**
   - **tw-0 fusionado (#244)** · **tw-1 hecho (1-dic):** tokens en `apps/web/src/estilos/tokens.css`, `cn()`,
     `components.json`, `Movimiento`, ESLint + Prettier de Tailwind, y `css-tope` + `lint-css` en el CI y en

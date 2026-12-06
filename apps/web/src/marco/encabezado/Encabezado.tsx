@@ -6,7 +6,6 @@ import { moduloDeRuta, tituloDeRuta, moduloPorClave, MODULOS_MENU, puedeVer, rut
 import { useBarra } from '../estado';
 import { abrirModalNuevaCita, hayModalNuevaCita } from '../nuevaCita';
 import { useMarco } from '../useDatosMarco';
-import { Ambiente } from './Ambiente';
 import { avisoHeader } from './avisoHeader';
 import { Buscador, registrarReciente, type Accion } from './Buscador';
 import { BotonCuenta } from '../cuenta/Cuenta';
@@ -20,7 +19,7 @@ import { InterruptorTema } from './InterruptorTema';
 
 /**
  * Header del CRM = includes/header-crm.php (v6.0): fijar menú (#sidebarPin) + breadcrumb (grupo) y título; buscador /
- * paleta de comandos; clima y reloj; lupa (celular); notificaciones; Personalizar; interruptor de tema; menú de usuario.
+ * paleta de comandos; lupa (celular); notificaciones; Personalizar; interruptor de tema; menú de usuario.
  * Arriba del todo va integrado; al bajar toma vidrio esmerilado (html.crm-hdr-stuck, Ronda 61b).
  * Estilos con Tailwind (plan CSS propio, fase B2). Se adapta a su propio ancho (@container): con el menú fijado el
  * contenido es más angosto que la ventana. Va integrada (solo una línea abajo) y al bajar toma vidrio esmerilado
@@ -138,10 +137,6 @@ export function Encabezado() {
           {/* Solo el área (Inicio, Operaciones, Módulos clínicos…): el título del módulo ya está en su página (Carlos, 19-nov) */}
           <div className="header-page-texts flex min-w-0 flex-col">
             <p className="header-page-title m-0 truncate text-xl leading-tight font-extrabold tracking-tight text-foreground @max-lg:line-clamp-2 @max-lg:text-sm @max-lg:whitespace-normal">
-              <span
-                className="header-page-dot relative mx-2 inline-block size-1.75 rounded-full bg-primary align-middle ring-3 ring-primary/20 after:absolute after:inset-0 after:rounded-full after:bg-inherit after:content-[''] animable:after:animate-ping dark:bg-primary-claro dark:ring-primary-claro/20"
-                aria-hidden="true"
-              />
               {actual ? actual.g : 'Ecognia'}
             </p>
           </div>
@@ -151,7 +146,6 @@ export function Encabezado() {
       <Buscador modulos={modulos} acciones={acciones} actual={actual?.k ?? ''} abiertoMovil={buscadorMovil} setAbiertoMovil={setBuscadorMovil} />
 
       <div className="crm-header-actions flex shrink-0 flex-nowrap items-center gap-3 max-sm:gap-2 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
-        <Ambiente />
         <button
           className={cn(BOTON_CAB, 'crm-header-notif-btn hdr-search-btn hidden @max-3xl:grid')}
           id="hdrSearchBtn"

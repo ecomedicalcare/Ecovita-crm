@@ -41,7 +41,8 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
   const barra = useBarra();
   const navRef = useRef<HTMLElement>(null);
   const { favs, alternar: alternarFav } = useFavoritos();
-  const secciones = useSeccionesMenu();
+  // Configuración sale de la lista: va abajo, en el pie del menú (Carlos, 5-dic-2026)
+  const secciones = useSeccionesMenu().filter((s) => s.t !== 'Configuración');
   const [subAbiertos, setSubAbiertos] = useState(() => new Set(subsActivos(pathname)));
   const [grupos, setGrupos] = useState(leerGrupos);
   const [flyout, setFlyout] = useState<DatosFlyout | null>(null);
@@ -152,7 +153,7 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
       <span ref={indicador} className="crm-nav-indicator hidden" aria-hidden="true" />
 
       <div className="crm-favs mb-1" id="crmFavs" hidden={!favoritos.length}>
-        <div className={cn(SEPARADOR, 'crm-nav-separator--fav cursor-default text-aviso before:bg-aviso hover:text-aviso hover:before:bg-aviso')} role="heading" aria-level={3}>
+        <div className={cn(SEPARADOR, 'crm-nav-separator--fav cursor-default')} role="heading" aria-level={3}>
           <span className="text">Favoritos</span>
         </div>
         <div className="crm-nav-group crm-favs__list relative" id="crmFavsList">

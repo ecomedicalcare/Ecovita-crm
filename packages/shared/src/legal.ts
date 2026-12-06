@@ -14,6 +14,13 @@ export interface SeccionLegal { id: string; icono: string; titulo: string; para:
 
 export const LEGAL_VERSION = '2026.11';
 export const LEGAL_VIGENTE = '2026-11-29';
+/**
+ * Versión de cada texto que el usuario acepta o ve al entrar (migración 080). Subir TERMINOS_VERSION obliga a todos a
+ * aceptar otra vez antes de seguir; subir COOKIES_VERSION vuelve a mostrar el aviso informativo una vez.
+ */
+export const TERMINOS_VERSION = '2026.11';
+export const COOKIES_VERSION = '2026.11';
+export interface EstadoLegal { terminos: { version: string; aceptado: boolean }; cookies: { version: string; visto: boolean } }
 
 export const SECCIONES_LEGAL: SeccionLegal[] = [
   { id: 'privacidad', icono: 'shield-check', titulo: 'Aviso de privacidad', para: 'Pacientes, acompañantes y usuarios', bloques: [
