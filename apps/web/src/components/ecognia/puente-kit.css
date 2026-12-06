@@ -105,6 +105,9 @@
 .ck-modal--xl {
   @apply max-w-300;
 }
+.ck-modal--fijo {
+  height: min(92vh, 980px);
+}
 .ck-modal__head {
   @apply flex items-center justify-between gap-4 rounded-t-2xl border-b border-border bg-linear-to-br from-primary/12 to-transparent to-70% px-5 py-4 max-md:touch-none dark:from-muted dark:to-transparent;
 }
@@ -140,6 +143,9 @@
   }
   .ck-modal {
     max-height: 94vh;
+  }
+  .ck-modal--fijo {
+    height: 94vh;
   }
   .ck-modal.is-arrastre {
     transition: none;

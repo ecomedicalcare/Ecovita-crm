@@ -12,12 +12,12 @@
   --crm-sh-t: 6px;
   --crm-sh-b: 6px;
   --crm-sh-x: 6px;
-  --crm-sh-r: 20px;
+  --crm-sh-r: 12px;
   --crm-sh-w: 64px;
   --crm-sh-fg: var(--ck-muted);
   --crm-sh-line: var(--ck-line);
   --crm-sh-btn: color-mix(in oklab, var(--ck-card) 86%, white 14%);
-  @apply relative rounded-3xl border border-border bg-card/80 p-1.5 shadow-card backdrop-blur-lg backdrop-saturate-140;
+  @apply relative rounded-xl border border-border bg-card/80 p-1.5 shadow-card backdrop-blur-lg backdrop-saturate-140;
 }
 .ck-goo--sticky {
   @apply sticky top-2 z-30;
@@ -26,7 +26,7 @@
   @apply absolute size-0 overflow-hidden;
 }
 .ck-goo__tabs {
-  @apply relative flex items-center gap-0.5 overflow-x-auto rounded-3xl p-0.5;
+  @apply relative flex items-center gap-0.5 overflow-x-auto rounded-lg p-0.5;
   scrollbar-width: none;
 }
 .ck-goo__tabs::-webkit-scrollbar {
@@ -41,7 +41,7 @@
 /* Sin la sombra del botón: dentro del filtro liquid la sombra se vuelve una franja sólida bajo la pastilla y la capa la
    corta recta abajo (Carlos, 2-dic-2026). Queda solo el brillo de arriba. */
 .ck-goo__pill {
-  @apply absolute top-0 left-0 block size-0 rounded-full will-change-transform;
+  @apply absolute top-0 left-0 block size-0 rounded-sm will-change-transform;
   background: var(--goo-g);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
 }
@@ -52,7 +52,7 @@
 }
 /* Texto centrado y pestañas repartidas a lo ancho (como la Agenda); si no caben, aparecen las flechas */
 .ck-goo__tab {
-  @apply relative z-1 inline-flex flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-transparent px-4 py-3 text-sm leading-none font-bold whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3.5 max-md:py-2.5 max-md:text-xs;
+  @apply relative z-1 inline-flex flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-transparent px-4 py-3 text-sm leading-none font-bold whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3.5 max-md:py-2.5 max-md:text-xs;
   transition:
     color 0.3s var(--ck-ease),
     transform 0.2s var(--ck-ease);
