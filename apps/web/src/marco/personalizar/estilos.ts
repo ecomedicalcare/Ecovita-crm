@@ -32,7 +32,10 @@ export function legibleConBlanco(c: string): string {
   for (let k = 0; k < 60 && contraste('#ffffff', `#${[r, g, b].map((x) => x!.toString(16).padStart(2, '0')).join('')}`) < 4.5; k++) [r, g, b] = [r, g, b].map((x) => Math.floor(x! * 0.96));
   return `#${[r, g, b].map((x) => x!.toString(16).padStart(2, '0')).join('')}`;
 }
-const oscuro = (c?: string) => { const l = c ? luz(c) : null; return l !== null && l < 0.22; };
+/** Lleva letra clara si el blanco se lee mejor que el texto oscuro (antes un corte fijo dejaba el azul con texto gris a 2.8:1). */
+const oscuro = (c?: string) => !!c && luz(c) !== null && contraste('#ffffff', c) >= contraste('#0f172a', c);
+/** El texto (blanco o casi negro) que más se lee sobre un fondo. */
+export const textoLegible = (fondo: string) => (oscuro(fondo) ? '#ffffff' : '#0f172a');
 /** Texto que se lee sobre un fondo (cuando la persona no eligió uno). */
 const textoAuto = (fondo: string) => (oscuro(fondo) ? '#f8fafc' : '#0f172a'); // solo para la barra superior
 const fondoCss = (v: string) => (v.startsWith('tema:') ? FONDOS_PZ.find(([k]) => k === v.slice(5))?.[2] ?? '' : `url("${v.replace(/"/g, '')}") center / cover no-repeat fixed`);
@@ -48,7 +51,7 @@ ${SB} .crm-sidebar-logo--light { display: none; } ${SB} .crm-sidebar-logo--dark 
   if (c.sbItem) r.push(`${SB} .crm-nav-item:not(.active) { background: ${c.sbItem}; }`);
   if (c.sbHover) r.push(`${SB} { --sg-hov: ${c.sbHover}; } ${SB} .crm-nav-item:not(.active):hover { background: ${c.sbHover} !important; }`);
   if (c.sbActivo) r.push(`${SB} { --sg-act-1: ${c.sbActivo}; --sg-act-2: ${c.sbActivo}; --sg-act-bd: transparent; --sb-acc: ${c.sbActivo}; } ${SB} .crm-nav-item.active { background: ${c.sbActivo} !important; }
-${SB} .crm-nav-item.active :is(.text, .icon) { color: ${oscuro(c.sbActivo) ? '#fff' : 'inherit'}; }`);
+${SB} .crm-nav-item.active :is(.text, .icon) { color: ${textoLegible(c.sbActivo)}; }`);
   if (c.sbSubTx) r.push(`${SB} .crm-submenu-item { color: ${c.sbSubTx}; }`);
   if (c.sbSubBg) r.push(`${SB} .crm-submenu { background: ${c.sbSubBg}; border-radius: 12px; }`);
   if (c.sbSubHover) r.push(`${SB} .crm-submenu-item:hover, ${SB} .crm-submenu-item.active { background: ${c.sbSubHover}; }`);
