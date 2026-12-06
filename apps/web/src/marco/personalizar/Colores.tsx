@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { COLORES_PZ, GRUPOS_PZ, TAM_PZ, type ClaveColorPz, type Preferencias, type TamPz } from '@ecovita/shared';
-import { CampoColor, CampoSelect, Seccion } from './Campos';
+import { CampoColor, CampoSelect, Seccion, type AvisoContraste } from './Campos';
+import { contraste, legibleConBlanco, textoLegible } from './estilos';
 import { Fondo } from './Fondos';
 
 /**
@@ -21,6 +22,10 @@ function defectos(): Record<ClaveColorPz, string> {
     acc: v('--eco-g1', '#1a66d6'), acc2: v('--eco-g2', '#0a7f89'),
   };
 }
+/** Texto → su fondo (si el fondo es transparente, el de la barra). */
+const PARES: Partial<Record<ClaveColorPz, [ClaveColorPz, string, ClaveColorPz?]>> = {
+  sbTx: ['sbBg', 'la barra lateral'], sbSubTx: ['sbSubBg', 'el submenú', 'sbBg'], hdTx: ['hdBg', 'la barra superior'],
+};
 interface Props { prefs: Preferencias; cambiar: <K extends keyof Preferencias>(k: K, v: Preferencias[K]) => void }
 
 export function Colores({ prefs, cambiar }: Props) {
@@ -28,6 +33,20 @@ export function Colores({ prefs, cambiar }: Props) {
   const [abierta, setAbierta] = useState<string>('sb');
   const color = (k: ClaveColorPz) => (v: string | undefined) => { const c = { ...prefs.colores }; if (v) c[k] = v; else delete c[k]; cambiar('colores', c); };
   const tam = (k: keyof TamPz) => (v: string) => cambiar('tam', { ...prefs.tam, [k]: v });
+  const val = (k: ClaveColorPz) => prefs.colores[k] ?? DEF[k];
+  /** Solo se avisa si la persona cambió el texto o su fondo, y el par no llega a 4.5:1. */
+  const aviso = (k: ClaveColorPz): AvisoContraste | undefined => {
+    // Fondo del activo: su texto es blanco u oscuro (el que más se lea); si ni así llega, se oscurece el tono
+    if (k === 'sbActivo') {
+      const f = prefs.colores.sbActivo, r = f ? contraste(textoLegible(f), f) : 99;
+      return f && r < 4.5 ? { ratio: r, que: 'El texto del menú activo no se lee bien', ajustar: () => color(k)(legibleConBlanco(f)) } : undefined;
+    }
+    const par = PARES[k]; if (!par) return;
+    const [kf, sobre, kRes] = par;
+    if (!prefs.colores[k] && !prefs.colores[kf] && !(kRes && prefs.colores[kRes])) return;
+    const fondo = val(kf) === 'transparent' && kRes ? val(kRes) : val(kf), r = contraste(val(k), fondo);
+    return r < 4.5 ? { ratio: r, que: `No se lee bien sobre ${sobre}`, ajustar: () => color(k)(textoLegible(fondo)) } : undefined;
+  };
   const cuantos = (claves: ClaveColorPz[]) => claves.filter((k) => prefs.colores[k]).length;
   return (
     <div className="pz-colores">
@@ -35,7 +54,7 @@ export function Colores({ prefs, cambiar }: Props) {
         <Seccion key={g.k} titulo={g.t} abierta={abierta === g.k} onAlternar={() => setAbierta(abierta === g.k ? '' : g.k)}
           extra={cuantos(g.claves) > 0 ? <span className="pz-sec__n">{cuantos(g.claves)} cambiado{cuantos(g.claves) === 1 ? '' : 's'}</span> : undefined}>
           <div className="pz-grid">
-            {g.claves.map((k) => <CampoColor key={k} etiqueta={COLORES_PZ[k]} valor={prefs.colores[k]} defecto={DEF[k]} onCambiar={color(k)} />)}
+            {g.claves.map((k) => <CampoColor key={k} etiqueta={COLORES_PZ[k]} valor={prefs.colores[k]} defecto={DEF[k]} onCambiar={color(k)} aviso={aviso(k)} />)}
             {g.k === 'sb' && <>
               <CampoSelect etiqueta="Tamaño de texto de la barra lateral" valor={prefs.tam.sbTexto} opciones={TAM_PZ.sbTexto} onCambiar={tam('sbTexto')} />
               <CampoSelect etiqueta="Tamaño de íconos de la barra lateral" valor={prefs.tam.sbIcono} opciones={TAM_PZ.sbIcono} onCambiar={tam('sbIcono')} />

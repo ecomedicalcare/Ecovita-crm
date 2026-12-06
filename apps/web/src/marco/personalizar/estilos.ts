@@ -22,7 +22,20 @@ export function luz(c: string): number | null {
   const f = (v: number) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 }
-const oscuro = (c?: string) => { const l = c ? luz(c) : null; return l !== null && l < 0.22; };
+/** Contraste WCAG entre dos colores (1–21). */
+export const contraste = (a: string, b: string) => { const x = luz(a) ?? 0, y = luz(b) ?? 1; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+/** El mismo tono, oscurecido lo justo para que la letra blanca se lea encima (≥ 4.5:1). Lo que no es #hex queda igual. */
+export function legibleConBlanco(c: string): string {
+  const m = c.trim().match(/^#([0-9a-f]{6})$/i);
+  if (!m || contraste('#ffffff', c) >= 4.5) return c;
+  let [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1]!.slice(i, i + 2), 16));
+  for (let k = 0; k < 60 && contraste('#ffffff', `#${[r, g, b].map((x) => x!.toString(16).padStart(2, '0')).join('')}`) < 4.5; k++) [r, g, b] = [r, g, b].map((x) => Math.floor(x! * 0.96));
+  return `#${[r, g, b].map((x) => x!.toString(16).padStart(2, '0')).join('')}`;
+}
+/** Lleva letra clara si el blanco se lee mejor que el texto oscuro (antes un corte fijo dejaba el azul con texto gris a 2.8:1). */
+const oscuro = (c?: string) => !!c && luz(c) !== null && contraste('#ffffff', c) >= contraste('#0f172a', c);
+/** El texto (blanco o casi negro) que más se lee sobre un fondo. */
+export const textoLegible = (fondo: string) => (oscuro(fondo) ? '#ffffff' : '#0f172a');
 /** Texto que se lee sobre un fondo (cuando la persona no eligió uno). */
 const textoAuto = (fondo: string) => (oscuro(fondo) ? '#f8fafc' : '#0f172a'); // solo para la barra superior
 const fondoCss = (v: string) => (v.startsWith('tema:') ? FONDOS_PZ.find(([k]) => k === v.slice(5))?.[2] ?? '' : `url("${v.replace(/"/g, '')}") center / cover no-repeat fixed`);
@@ -38,7 +51,7 @@ ${SB} .crm-sidebar-logo--light { display: none; } ${SB} .crm-sidebar-logo--dark 
   if (c.sbItem) r.push(`${SB} .crm-nav-item:not(.active) { background: ${c.sbItem}; }`);
   if (c.sbHover) r.push(`${SB} { --sg-hov: ${c.sbHover}; } ${SB} .crm-nav-item:not(.active):hover { background: ${c.sbHover} !important; }`);
   if (c.sbActivo) r.push(`${SB} { --sg-act-1: ${c.sbActivo}; --sg-act-2: ${c.sbActivo}; --sg-act-bd: transparent; --sb-acc: ${c.sbActivo}; } ${SB} .crm-nav-item.active { background: ${c.sbActivo} !important; }
-${SB} .crm-nav-item.active :is(.text, .icon) { color: ${oscuro(c.sbActivo) ? '#fff' : 'inherit'}; }`);
+${SB} .crm-nav-item.active :is(.text, .icon) { color: ${textoLegible(c.sbActivo)}; }`);
   if (c.sbSubTx) r.push(`${SB} .crm-submenu-item { color: ${c.sbSubTx}; }`);
   if (c.sbSubBg) r.push(`${SB} .crm-submenu { background: ${c.sbSubBg}; border-radius: 12px; }`);
   if (c.sbSubHover) r.push(`${SB} .crm-submenu-item:hover, ${SB} .crm-submenu-item.active { background: ${c.sbSubHover}; }`);
@@ -72,12 +85,13 @@ ${HD} :is(.header-search-input, .clock-time, .clock-date, .header-search-icon, .
   pag(`${H}:not([data-pz-inicio="1"])`, c.bg2 ?? c.bg, a.fondoOtras || a.fondo);
   // Componentes: solo botones principales, ícono de cada módulo y el selector activo (degradado acc → acc2)
   if (c.acc) {
-    const a2 = c.acc2 ?? c.acc, g = `linear-gradient(90deg, ${c.acc}, ${a2})`, g135 = `linear-gradient(135deg, ${c.acc}, ${a2})`;
-    r.push(`${H} { --pz-acc: ${c.acc}; --pz-grad: ${g}; }
+    // La letra de estos botones es blanca: el acento elegido o generado se oscurece lo justo para que se lea (WCAG 4.5)
+    const a1 = legibleConBlanco(c.acc), a2 = legibleConBlanco(c.acc2 ?? c.acc), g = `linear-gradient(90deg, ${a1}, ${a2})`, g135 = `linear-gradient(135deg, ${a1}, ${a2})`;
+    r.push(`${H} { --pz-acc: ${a1}; --pz-grad: ${g}; }
 ${H} :is(.ck-btn--primary, .crm-sidebar .crm-btn-create, .dash-btn--cta, .pv-btn--primary) { color: #fff !important; background: ${g} !important; border-color: transparent !important;
-  box-shadow: 0 10px 22px -10px color-mix(in srgb, ${c.acc} 70%, transparent), inset 0 1px 0 rgba(255,255,255,.28) !important; }
+  box-shadow: 0 10px 22px -10px color-mix(in srgb, ${a1} 70%, transparent), inset 0 1px 0 rgba(255,255,255,.28) !important; }
 ${H} :is(.ck-btn--primary, .crm-sidebar .crm-btn-create, .dash-btn--cta):hover { filter: brightness(1.08); }
-${H} :is(.ck-title__ico, .ck-seg__btn.is-active .ck-seg__ico) { color: #fff !important; background: ${g135} !important; box-shadow: 0 10px 20px -8px color-mix(in srgb, ${c.acc} 65%, transparent) !important; }
+${H} :is(.ck-title__ico, .ck-seg__btn.is-active .ck-seg__ico) { color: #fff !important; background: ${g135} !important; box-shadow: 0 10px 20px -8px color-mix(in srgb, ${a1} 65%, transparent) !important; }
 ${H} .ck-alt__ind { background: ${g} !important; } ${H} .ck-goo { --goo-g: ${g}; }`);
   }
   return r.join('\n');
