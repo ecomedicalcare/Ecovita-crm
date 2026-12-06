@@ -4,10 +4,10 @@ import { Icono, IconoLucide } from '@/kit';
 import { rutaDe, type ModuloCrm } from '../catalogo';
 import type { Insignia } from '../insignias';
 import { cn } from '@/lib/utils';
-import { CONTADOR, FASE, ITEM, ITEM_ACTIVO, SUBITEM, SUBITEM_ACTIVO } from './clases';
+import { CONTADOR, ITEM, ITEM_ACTIVO, SUBITEM, SUBITEM_ACTIVO } from './clases';
 
 /** Fases de los módulos que vienen en camino ($sbFase). */
-const FASES: Record<string, [string, string]> = { f1: ['F1', 'Fase 1'], f2: ['F2', 'Fase 2'], f3: ['F3', 'Fase 3'], f4: ['F4', 'Fase 4'] };
+const FASES: Record<string, string> = { f1: 'Fase 1', f2: 'Fase 2', f3: 'Fase 3', f4: 'Fase 4' };
 
 /** Contador del menú = $sbBadgeHtml: <span class="badge-count badge-count--tono" title="…">N</span> (más de 99 → 99+). */
 export function Contador({ b }: { b: Insignia | null }) {
@@ -43,7 +43,7 @@ interface PropsDeshabilitado {
 
 /** Ítem que no navega: fase futura (badge F2/F3) o «Sin acceso» (candado). Al tocarlo abre la vista previa. */
 export function ItemDeshabilitado({ id, etiqueta, icono, fase, conLabel }: PropsDeshabilitado) {
-  const [corto, largo] = fase ? (FASES[fase] ?? ['F2', 'Fase 2']) : ['', ''];
+  const largo = fase ? (FASES[fase] ?? 'Fase 2') : '';
   return (
     <div
       className={cn(ITEM, 'crm-nav-item-disabled cursor-pointer opacity-55 hover:opacity-80 hover:[&_.icon]:text-inherit', !fase && 'is-locked [&_.icon]:opacity-80')}
@@ -57,9 +57,8 @@ export function ItemDeshabilitado({ id, etiqueta, icono, fase, conLabel }: Props
     >
       <IconoLucide n={icono} className="icon" />
       <span className="text">{etiqueta}</span>
-      {fase ? (
-        <span className={cn(`badge-phase badge-${fase} rounded-md border px-1.5 py-0.5 text-micro leading-none font-extrabold tracking-wide uppercase md:in-[.collapsed]:hidden`, FASE[fase])}>{corto}</span>
-      ) : (
+      {/* En camino: sin insignia F1–F4 (MAR-06); la fase queda en el tooltip y la vista previa */}
+      {!fase && (
         <span className="badge-soon inline-grid place-items-center rounded-md border border-barra/14 bg-barra/5 px-1.25 py-0.75 text-barra/55 md:in-[.collapsed]:hidden [&_svg]:size-2.75">
           <IconoLucide n="lock" />
         </span>
@@ -90,7 +89,7 @@ export function ItemEnlace({ m, sub, activo, insignia, estrella, claseCopia, alN
     activo && (esSub ? SUBITEM_ACTIVO : ITEM_ACTIVO),
     copiaActiva && ITEM_ACTIVO,
     // Copia en «Favoritos»: ícono ámbar (blanco si es la página abierta)
-    claseCopia && (copiaActiva ? '[&_.icon]:text-barra' : '[&_.icon]:text-aviso'),
+    claseCopia && (copiaActiva ? '[&_.icon]:text-barra' : '[&_.icon]:text-barra-acento'),
     estrella?.esFav && !claseCopia && 'is-fav',
   );
   const etiqueta = sub && m.ls ? m.ls : m.l;
@@ -116,8 +115,8 @@ export function ItemEnlace({ m, sub, activo, insignia, estrella, claseCopia, alN
       {estrella && (
         <span
           className={cn(
-            'crm-fav-btn pointer-events-none absolute top-1/2 right-1.75 z-2 grid size-6.5 -translate-y-1/2 place-items-center rounded-lg text-barra/38 opacity-0 transition duration-150 group-hover/item:pointer-events-auto group-hover/item:opacity-100 group-focus-visible/item:opacity-100 hover:bg-aviso/14 hover:text-aviso md:in-[.collapsed]:hidden [&_svg]:size-3.75',
-            estrella.esFav && 'text-aviso max-md:pointer-events-auto max-md:opacity-90 [&_svg]:fill-current',
+            'crm-fav-btn pointer-events-none absolute top-1/2 right-1.75 z-2 grid size-6.5 -translate-y-1/2 place-items-center rounded-lg text-barra/38 opacity-0 transition duration-150 group-hover/item:pointer-events-auto group-hover/item:opacity-100 group-focus-visible/item:opacity-100 hover:bg-barra-acento/14 hover:text-barra-acento md:in-[.collapsed]:hidden [&_svg]:size-3.75',
+            estrella.esFav && 'text-barra-acento max-md:pointer-events-auto max-md:opacity-90 [&_svg]:fill-current',
           )}
           role="button"
           tabIndex={-1}

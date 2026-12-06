@@ -32,3 +32,13 @@ barra lateral → encabezado → menú de la cuenta → pie (el pie ya se quitó
   Mis actividades* · Atajos · — · Ayuda · Privacidad y legal · Privacidad y cookies · — · Cerrar sesión
   (*según permiso).
 - **Celular:** barra inferior Inicio / Agenda / Pacientes / Buscar / Más.
+
+## Aplicado (Carlos, 6-dic-2026, con capturas antes/después)
+
+- **Barra lateral:** la fila de la empresa se queda, con la inicial en un rectángulo con borde del acento (no el globito
+  redondo con degradado); activo con fondo suave del acento; contadores en un tono neutro (rojo solo urgente); sin
+  insignias F1–F4; títulos de sección sin franja; favoritos con el acento; sin fila de la cuenta; Configuración abajo.
+- **No aprobado:** buscador en la barra (el encabezado ya lo tiene) y mover el botón de colapsar (se queda en el encabezado).
+- **Celular:** barra inferior flotante con botón central elevado (Agenda · Pacientes · Inicio · Buscar · Más), en claro
+  y oscuro, según la imagen de referencia de Carlos.
+- Pendiente: encabezado y menú de la cuenta, con capturas antes de aplicar.

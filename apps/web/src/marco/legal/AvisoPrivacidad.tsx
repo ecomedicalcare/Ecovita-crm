@@ -59,7 +59,7 @@ export function AvisoPrivacidad() {
     <section
       role="dialog"
       aria-labelledby="aviso-cookies-titulo"
-      className="fixed right-4 bottom-4 left-4 z-1100 grid gap-3 rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none in-data-[motion=off]:animate-none sm:left-auto sm:w-96 print:hidden"
+      className="fixed right-4 bottom-4 left-4 max-md:bottom-22 z-1100 grid gap-3 rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none in-data-[motion=off]:animate-none sm:left-auto sm:w-96 print:hidden"
     >
       <h2 id="aviso-cookies-titulo" className="m-0 flex items-center gap-2 text-sm font-semibold">
         <Icono n="cookie" />

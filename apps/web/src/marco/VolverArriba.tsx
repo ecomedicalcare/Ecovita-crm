@@ -20,7 +20,7 @@ export function VolverArriba() {
       title="Volver arriba"
       onClick={() => window.scrollTo({ top: 0, behavior: REDUCIDO ? 'auto' : 'smooth' })}
       className={cn(
-        'fixed right-5 bottom-5 z-900 grid size-11 cursor-pointer place-items-center rounded-2xl border border-border bg-card/90 text-muted-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,color] duration-150 ease-out hover:text-foreground max-sm:right-3.5 max-sm:bottom-3.5 print:hidden [&_.crm-ico]:size-5',
+        'fixed right-5 bottom-5 z-900 grid size-11 cursor-pointer place-items-center rounded-2xl border border-border bg-card/90 text-muted-foreground shadow-lg backdrop-blur-md transition-[opacity,transform,color] duration-150 ease-out hover:text-foreground max-sm:right-3.5 max-md:bottom-22 print:hidden [&_.crm-ico]:size-5',
         on ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3.5 opacity-0',
       )}
     >
