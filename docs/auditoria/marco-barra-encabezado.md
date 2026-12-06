@@ -44,4 +44,5 @@ barra lateral → encabezado → menú de la cuenta → pie (el pie ya se quitó
 - **Encabezado (6-dic-2026):** fuera clima y reloj (y con ellos el permiso de ubicación y Open-Meteo en la CSP), el punto
   que late antes del título y el punto verde fijo de la burbuja. El interruptor de tema se queda en pantallas grandes; en
   el celular va en «Más» (pie del menú). La barra del celular marca el activo con una sombra suave, sin pintar de color.
-- Pendiente: menú de la cuenta, con capturas antes de aplicar.
+- **Menú de la cuenta (6-dic-2026):** rol en texto gris sin cápsula ni mayúsculas; tres grupos (lo tuyo con Atajos ·
+  ayuda y legal · cerrar sesión). Con esto queda cerrado el marco.

@@ -96,23 +96,24 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
         <div className="grid min-w-0 gap-0.75">
           <b className="truncate text-sm">{nombre}</b>
           <small className="truncate text-xs text-muted-foreground">{datos?.pie.marca ?? usuario?.email}</small>
-          <span className="justify-self-start rounded-full bg-primary/12 px-2 py-0.5 text-2xs font-bold tracking-wide text-foreground uppercase dark:bg-primary-claro/15 ">{etiquetaRol(usuario?.rol || 'usuario')}</span>
+          <small className="truncate text-xs text-muted-foreground">{etiquetaRol(usuario?.rol || 'usuario')}</small>
         </div>
       </div>
       <hr />
       {item('/perfil', 'user-round', 'Mi perfil')}
       {puede('puede_configurar_sistema') && item(rutaDeClave('configuracion'), 'settings', 'Configuración')}
       {puede('puede_ver_logs') && puede('puede_ver_configuracion') && item('/configuracion/seguridad?s=bitacora', 'clipboard-list', 'Mis actividades')}
+      <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirAtajos(); }}>
+        <Icono n="keyboard" />
+        <span>Atajos de teclado</span>
+        <kbd className="ml-auto rounded-md border border-current/25 px-1.5 py-0.75 font-mono text-2xs font-semibold opacity-70">?</kbd>
+      </button>
+      <hr />
       {item('/ayuda', 'life-buoy', 'Centro de ayuda')}
       {item('/privacidad', 'shield-check', 'Privacidad y legal')}
       <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirAvisoPrivacidad(); }}>
         <Icono n="cookie" />
         <span>Privacidad y cookies</span>
-      </button>
-      <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirAtajos(); }}>
-        <Icono n="keyboard" />
-        <span>Atajos de teclado</span>
-        <kbd className="ml-auto rounded-md border border-current/25 px-1.5 py-0.75 font-mono text-2xs font-semibold opacity-70">?</kbd>
       </button>
       <hr />
       <button
