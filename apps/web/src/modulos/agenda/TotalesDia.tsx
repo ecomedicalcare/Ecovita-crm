@@ -20,7 +20,7 @@ export function TotalesDia({ citas, desde, hasta, etiqueta = 'del día', general
   const total = cobradas.reduce((t, c) => t + Number(c.monto_pagado ?? c.costo_final ?? 0), 0);
   const cuenta = (e: string) => dia.filter((c) => vis(c) === e).length;
   const datos: [string, number, string][] = [
-    ['cobradas', cobradas.length, '#0d9488'], ['completadas', cuenta('completada'), ESTADOS_VISIBLES.completada[1]],
+    ['cobradas', cobradas.length, 'var(--ck-ok)'], ['completadas', cuenta('completada'), ESTADOS_VISIBLES.completada[1]],
     ['confirmadas', cuenta('confirmada'), ESTADOS_VISIBLES.confirmada[1]], ['canceladas', cuenta('cancelada'), ESTADOS_VISIBLES.cancelada[1]],
     ['inasistencias', cuenta('no_show'), ESTADOS_VISIBLES.no_show[1]],
   ];

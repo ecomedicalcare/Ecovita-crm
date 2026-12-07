@@ -15,6 +15,8 @@ const ICONO: Record<IconoConfirmar, { n: string; tono: string }> = {
 /** El color que pedía cada llamada a SweetAlert, convertido a una variante del botón del kit. */
 function varianteDe(color?: string): VarianteBoton {
   const c = (color ?? '').toLowerCase();
+  // S7 (TOK-015): mejor el nombre de la variante que un color fijo; los hex viejos siguen funcionando
+  if (c === 'danger' || c === 'ok') return c;
   if (['#dc2626', '#e11d48', '#ef4444', '#b91c1c', '#d33'].includes(c)) return 'danger';
   if (['#059669', '#16a34a', '#10b981'].includes(c)) return 'ok';
   return 'primary';

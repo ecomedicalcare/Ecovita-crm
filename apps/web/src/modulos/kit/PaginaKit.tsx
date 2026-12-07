@@ -53,18 +53,18 @@ export function PaginaKit() {
           activa={seccion}
           onCambiar={setSeccion}
           pestanas={[
-            { valor: 'botones', etiqueta: 'Botones y controles', icono: 'sliders-horizontal', color: '#0d9488' },
-            { valor: 'tabla', etiqueta: 'Tabla y filtros', icono: 'table', color: '#2563eb', contador: 3 },
-            { valor: 'capas', etiqueta: 'Modal, panel y avisos', icono: 'layers', color: '#7c3aed', aviso: 'warn' },
-            { valor: 'modernos', etiqueta: 'Modernos y validación', icono: 'sparkles', color: '#d97706' },
-            { valor: 'galeria', etiqueta: 'Piezas nuevas', icono: 'layout-grid', color: '#0284c7' },
-            { valor: 'accion', etiqueta: 'Acción y validación', icono: 'badge-check', color: '#059669' },
-            { valor: 'movimiento', etiqueta: 'Movimiento', icono: 'wand-sparkles', color: '#db2777' },
-            { valor: 'graficas', etiqueta: 'Gráficas 2D · 3D', icono: 'chart-column', color: '#7c3aed' },
-            { valor: 'primitivas', etiqueta: 'Primitivas nuevas', icono: 'shapes', color: 'var(--ck-acc)' },
-            { valor: 'comparar', etiqueta: 'Kit vs shadcn', icono: 'git-compare', color: 'var(--ck-acc)' },
-            { valor: 'comunes', etiqueta: 'Piezas comunes', icono: 'shapes', color: 'var(--ck-acc)' },
-            { valor: 'tiempo', etiqueta: 'Fecha y hora', icono: 'calendar-clock', color: 'var(--ck-acc)' },
+            { valor: 'botones', etiqueta: 'Botones y controles', icono: 'sliders-horizontal' },
+            { valor: 'tabla', etiqueta: 'Tabla y filtros', icono: 'table', contador: 3 },
+            { valor: 'capas', etiqueta: 'Modal, panel y avisos', icono: 'layers', aviso: 'warn' },
+            { valor: 'modernos', etiqueta: 'Modernos y validación', icono: 'sparkles' },
+            { valor: 'galeria', etiqueta: 'Piezas nuevas', icono: 'layout-grid' },
+            { valor: 'accion', etiqueta: 'Acción y validación', icono: 'badge-check' },
+            { valor: 'movimiento', etiqueta: 'Movimiento', icono: 'wand-sparkles' },
+            { valor: 'graficas', etiqueta: 'Gráficas 2D · 3D', icono: 'chart-column' },
+            { valor: 'primitivas', etiqueta: 'Primitivas nuevas', icono: 'shapes' },
+            { valor: 'comparar', etiqueta: 'Kit vs shadcn', icono: 'git-compare' },
+            { valor: 'comunes', etiqueta: 'Piezas comunes', icono: 'shapes' },
+            { valor: 'tiempo', etiqueta: 'Fecha y hora', icono: 'calendar-clock' },
           ]}
           paneles={{
             botones: <MuestraBotones />,

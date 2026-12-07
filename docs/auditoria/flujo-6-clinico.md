@@ -427,6 +427,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS evaluaciones_cita_unica ON clinico.evaluacione
 
 ### 9.4 Decisiones para Carlos
 
+> **Carlos, 7-dic-2026: aprobó D2, D3 (opción b: orden interna sin NCF), D4 (al completar, con el reclamo vigente) y
+> D5 (una orden por unidad; una evaluación por orden).** Siguen abiertas D1 y D6–D10.
+
 - **D1. Matriz de firmar y entregar** (§4). Propuesta:
   - un particular que debe: se firma, va al médico tratante y se retiene la entrega;
   - una urgencia sin factura: la firma se bloquea, salvo urgente o crítico;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Icono } from '@/kit';
 import { ACTIVAR, AVISO, FILA, TV } from './clases';
 import type { LlamadoTv, OpcionesTv, TurnoTv } from '@ecovita/shared';
 
@@ -43,7 +44,7 @@ export function Aviso({ it, o }: { it: LlamadoTv | null; o: OpcionesTv | undefin
       {x && (
         <div className={AVISO.caja} key={x.s}>
           <span className={AVISO.etiqueta}>{x.prueba ? 'Prueba' : 'Turno'}</span>
-          {(x.prueba || o?.turno) && <span className={AVISO.turno(!!x.prueba)}>{x.prueba ? '🔔' : x.turno}</span>}
+          {(x.prueba || o?.turno) && <span className={AVISO.turno(!!x.prueba)}>{x.prueba ? <Icono n="bell" /> : x.turno}</span>}
           <span className={AVISO.nombre}>{x.prueba ? 'Prueba de sonido' : x.nombre}</span>
           {!x.prueba && <span className={AVISO.destino}>{x.medico ? `Pase con ${x.medico}` : 'Favor pasar'}</span>}
           <span className={AVISO.estudio}>{x.prueba ? 'Si escucha la voz, todo funciona' : x.estudio}</span>
@@ -57,7 +58,7 @@ export function Activar({ alActivar, alOmitir }: { alActivar: () => void; alOmit
   return (
     <div className={ACTIVAR.raiz} onClick={alActivar}>
       <div className={ACTIVAR.caja}>
-        <span className={ACTIVAR.campana} aria-hidden="true">🔔</span>
+        <span className={ACTIVAR.campana} aria-hidden="true"><Icono n="bell" /></span>
         <b className={ACTIVAR.pregunta}>Toque la pantalla para activar el sonido</b>
         <span className={ACTIVAR.ayuda}>En el TV: presione <b>OK</b> en el control remoto. El navegador lo pide una vez cada vez que se abre la pantalla.</span>
         <button type="button" className={ACTIVAR.si} autoFocus onClick={(e) => { e.stopPropagation(); alActivar(); }}>Activar sonido y voz</button>

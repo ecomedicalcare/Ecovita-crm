@@ -1,0 +1,5 @@
+apps/api/src/modulos/migracion/sql.generado.ts
+**/dist/
+**/.next/
+package.json
+.claude/

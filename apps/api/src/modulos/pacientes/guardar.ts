@@ -1,6 +1,5 @@
 import type { DatosFormPaciente, PacienteEditar, RespuestaGuardarPaciente } from '@ecovita/shared';
-import { evaluacionDesdeCita } from '../agenda/evaluacion';
-import { pacsDesdeCita } from '../agenda/pacs';
+import { clinicoDeCita } from '../agenda/realizar';
 import { ej, tx, uno as fila, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
@@ -95,8 +94,7 @@ export async function crearPaciente(yo: number, d: DatosFormPaciente, puedeVincu
     const m = await q('UPDATE agenda.citas SET paciente_id = :id WHERE id = :c AND paciente_id IS NULL AND deleted_at IS NULL', { id, c: d.fromCita });
     if (m) {
       await registrarLog(yo, 'vincular_cita', 'pacientes', `Paciente id=${id} vinculado a la cita #${d.fromCita}`, p, { referencia: id });
-      await pacsDesdeCita(Number(d.fromCita), id, yo, p); // sus estudios de imagen pasan a PACS, como el CRM
-      await evaluacionDesdeCita(Number(d.fromCita), id, yo, p); // y su evaluación médica «solicitada» si la cita ya se completó
+      await clinicoDeCita(Number(d.fromCita), id, yo, p); // sus estudios de imagen a PACS y su evaluación (fin-13b: las de su factura)
     }
   }
   const hc = await hcAlRegistrar(yo, id, d, puedeHc, p);

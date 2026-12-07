@@ -2,6 +2,7 @@ import { dudaAntesDeCobrar, fichaAlCobrar } from './fichaCobro';
 import { textoInv } from '../inventario/consumo';
 import { sincronizarReclamo } from '../seguros/reclamos';
 import { realizarCita } from './realizar';
+import { exigirFacturaPrimero } from '../clinico/ordenes';
 import { resumenError } from '@/lib/http';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -73,6 +74,7 @@ export async function cobrar(q: Quien, i: In, p: Peticion) {
   if (turno?.caja && v.tipo === 'caja' && metodoDe(v.nombre) === 'efectivo') { v.caja = turno.caja; v.cuenta = turno.caja; }
   const completar = i.completar === true, facturar = i.facturar === true;
   if (facturar) await puedeFacturarCita(q); // fin-4c2: antes de cobrar, que la factura se pueda emitir
+  else await exigirFacturaPrimero(id); // fin-13b / D2: sin «Emitir factura» no se cobra un servicio clínico
   // ag-1b: la cita sin ficha la crea al cobrar; antes se pregunta por un posible duplicado
   const duda = await dudaAntesDeCobrar(q, id, i);
   if (duda) return { ok: false as const, duplicado: duda, msg: 'Este paciente parece ya estar registrado.' };
