@@ -1,3 +1,4 @@
+import { Icono } from '@/kit';
 import { useState, type ReactNode } from 'react';
 import { perfilDeRol, type DatosDash, type SeccionDash } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
@@ -13,7 +14,7 @@ import { TusModulos } from './Modulos';
 import { BloqueEcf } from './Ecf';
 import { ModalMiPanel, ordenDe } from './MiPanel';
 import { usePanel } from './usePanel';
-import { CAB_FILA, DIAG, HOLA, PAGINA, PANEL } from './clases';
+import { DIAG, PAGINA, PANEL } from './clases';
 
 /**
  * Dashboard (dash-3 · docs/plan-dashboard.md · ficha docs/modulos/dashboard.md): «el panel que te conoce».
@@ -74,8 +75,8 @@ function Bienvenida({ nombre, rol }: { nombre: string; rol: string }) {
   const d = { perfil: { id: perfilDeRol(rol), propio: perfilDeRol(rol), ver_como: false } } as DatosDash;
   return (
     <div className={`ck-page ${PAGINA}`}>
-      <header className={CAB_FILA}>
-        <h1 className={HOLA}>{saludo}, {nombre.trim().split(/\s+/)[0] || 'de nuevo'}</h1>
+      <header className="ck-header">
+        <h1 className="ck-title"><span className="ck-title__ico" aria-hidden="true"><Icono n="layout-dashboard" /></span> {saludo}, {nombre.trim().split(/\s+/)[0] || 'de nuevo'}</h1>
       </header>
       <p className="ck-sub">Estos son tus accesos. Para ver el panel con los números del día, pide el permiso «Ver dashboard».</p>
       <Accesos d={d} />

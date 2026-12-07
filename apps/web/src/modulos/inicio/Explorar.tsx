@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { DatosDash } from '@ecovita/shared';
-import { Alternar, Icono, PestanasGoo, money, nf } from '@/kit';
+import { Alternar, Icono, PestanasGoo, moneyCorto, nf } from '@/kit';
 import { BarrasSeries } from '@/kit/graficas';
 import { Grafica } from '@/kit/graficas/Grafica';
 import { FalloBloque } from './Estados';
@@ -33,7 +33,7 @@ function Barras({ clave, titulo, sub, icono, filas, dinero, privado, extra }: {
     <GraficaPanel clave={`dash:x:${clave}`} titulo={titulo} sub={sub} icono={icono} extra={extra}>
       {(vista, giro) => (
         <BarrasSeries horizontal vista={vista} giro={giro} etiqueta={titulo} etiquetas={f.map((x) => x.k)} series={[{ nombre: dinero ? 'RD$' : 'Cantidad', valores: f.map((x) => x.v) }]}
-          formato={(v) => (dinero ? oculto(privado, `RD$ ${nf(v, 0)}`) : nf(v))} etiquetaPico="El mayor" />
+          formato={(v) => (dinero ? oculto(privado, moneyCorto(v)) : nf(v))} etiquetaPico="El mayor" />
       )}
     </GraficaPanel>
   );
@@ -102,11 +102,11 @@ function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash[
           <li key={`${c.tipo}${c.nombre}${c.cuenta}`}>
             <Icono n={c.tipo === 'banco' ? 'landmark' : 'wallet'} />
             <span>{c.nombre}{c.cuenta && <small>{c.cuenta}</small>}</span>
-            <b>{oculto(privado, money(c.saldo))}</b>
+            <b>{oculto(privado, moneyCorto(c.saldo))}</b>
             <i style={{ ['--w' as string]: (Math.abs(c.saldo) / max).toFixed(2) }} aria-hidden="true" />
           </li>
         ))}
-        <li><span>Total disponible</span><b>{oculto(privado, money(total))}</b></li>
+        <li><span>Total disponible</span><b>{oculto(privado, moneyCorto(total))}</b></li>
       </ul>
       {x.borradores > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:text-info"><Icono n="notebook" />{x.borradores} asiento(s) en borrador por confirmar en Contabilidad</p>}
     </article>

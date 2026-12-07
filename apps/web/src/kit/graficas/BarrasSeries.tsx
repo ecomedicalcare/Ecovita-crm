@@ -93,7 +93,10 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
   const ALTO = 200, PISO = 228, H = PISO + 30;
   const W = Math.max(n * 26 + 24, ancho || 0), SLOT = (W - 24) / Math.max(1, n);
   const grupos = apilado ? 1 : Math.max(1, barras.length), AN = Math.min(30, (SLOT * 0.7) / grupos), DX = AN * 0.56, DY = AN * 0.37;
-  const max = Math.max(1, ...etiquetas.map((_, i) => (apilado ? total(i) : Math.max(0, ...barras.map((s) => s.valores[i] ?? 0)))), ...lineas.flatMap((s) => s.valores));
+  const crudo = Math.max(1, ...etiquetas.map((_, i) => (apilado ? total(i) : Math.max(0, ...barras.map((s) => s.valores[i] ?? 0)))), ...lineas.flatMap((s) => s.valores));
+  // Conteos (todo entero): el tope sube al múltiplo de 4 para que las 4 líneas guía sean enteras (nada de «0.25 citas»)
+  const enteros = [...barras, ...lineas].every((s) => s.valores.every((v) => Number.isInteger(v ?? 0)));
+  const max = enteros ? Math.ceil(crudo / 4) * 4 : crudo;
   const alto = (v: number) => (Math.max(0, v) / max) * ALTO;
   const x0 = (i: number) => 12 + i * SLOT + (SLOT - AN * grupos) / 2;
   const paso = Math.max(1, Math.ceil(n / (ancho && ancho < 560 ? 5 : 9)));

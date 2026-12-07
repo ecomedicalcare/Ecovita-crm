@@ -1,7 +1,7 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { DatosDash, FinanzasDash } from '@ecovita/shared';
-import { abrirMenu, Alternar, BotonIcono, Icono, Modal, nf } from '@/kit';
+import { abrirMenu, Alternar, BotonIcono, Icono, Modal, horaCorta, moneyCorto, nf } from '@/kit';
 import { BarrasEstado, BarrasSeries, MapaCalor, TarjetaGrafica, descargarImagen, type PuntoBarra, type Vista } from '@/kit/graficas';
 import { oculto } from './usePanel';
 import { LECTURA, LECTURA_FILA, VACIO } from './clases';
@@ -68,7 +68,7 @@ export function GraficaPrincipal({ d, uid, privado }: { d: DatosDash; uid: numbe
         <BarrasEstado vista={vista} giro={giro} linea={op.linea} tabla={op.tabla} datos={puntos}
           meta={!dinero && agr === 'dia' ? d.metas.citas_dia ?? undefined : undefined} etiqueta={dinero ? 'Ingresos del período' : 'Citas del período'}
           etiquetaPico={agr === 'dia' ? 'Día pico' : 'Pico'}
-          formato={(v) => (dinero ? oculto(privado, `RD$ ${nf(v, 0)}`) : `${nf(v)} ${v === 1 ? 'cita' : 'citas'}`)}
+          formato={(v) => (dinero ? oculto(privado, moneyCorto(v)) : `${nf(v)} ${v === 1 ? 'cita' : 'citas'}`)}
           accion={!dinero && agr === 'dia' ? (p) => ({ texto: 'Ver las citas de ese día', onClick: () => ir(`/agenda?dia=${p.clave}`) }) : undefined} />
       )}
     </GraficaPanel>
@@ -78,7 +78,7 @@ export function GraficaPrincipal({ d, uid, privado }: { d: DatosDash; uid: numbe
 /** Flujo de efectivo (dashboard.js › renderPrincipal): ingresos y egresos por período, totales y, a pedido, el neto acumulado. */
 function FlujoEfectivo({ d, fi, vista, giro, privado }: { d: DatosDash; fi: FinanzasDash; vista: Vista; giro: boolean; privado: boolean }) {
   const [acum, setAcum] = useState(false);
-  const suma = (xs: number[]) => xs.reduce((a, b) => a + b, 0), $ = (v: number) => oculto(privado, `RD$ ${nf(v, 0)}`);
+  const suma = (xs: number[]) => xs.reduce((a, b) => a + b, 0), $ = (v: number) => oculto(privado, moneyCorto(v));
   let corre = 0;
   const acumulado = fi.serie.neto.map((v) => (corre += v));
   const ti = suma(fi.serie.ingresos), te = suma(fi.serie.gastos);
@@ -98,7 +98,7 @@ function FlujoEfectivo({ d, fi, vista, giro, privado }: { d: DatosDash; fi: Fina
   );
 }
 
-const HORA = (h: number) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+const HORA = horaCorta;
 const DIAS_L = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], DIAS_N = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
 export function GraficaCalor({ d, uid }: { d: DatosDash; uid: number }) {
@@ -111,11 +111,11 @@ export function GraficaCalor({ d, uid }: { d: DatosDash; uid: number }) {
   const veces = [0, 0, 0, 0, 0, 0, 0];
   for (let t = new Date(`${d.rango.desde}T12:00:00Z`), fin = new Date(`${d.rango.hasta}T12:00:00Z`); t <= fin; t.setUTCDate(t.getUTCDate() + 1)) veces[(t.getUTCDay() + 6) % 7]!++;
   return (
-    <div className="grid grid-cols-mapa items-start gap-3.5">
+    <div className={m.some((f) => f.some((x) => x > 0)) ? 'grid grid-cols-mapa items-stretch gap-3.5' : 'grid'}>
       <GraficaPanel clave={`dash:${uid}:calor`} titulo="Mapa de calor de la agenda" icono="flame" sub={`Qué días y horas se llena · ${d.rango.etiqueta} · sin canceladas`}>
         {(vista, giro) => (
           <MapaCalor vista={vista} giro={giro} etiqueta="Citas por día de la semana y hora" etiquetaPico="Hora pico" formato={(v) => `${nf(v)} ${v === 1 ? 'cita' : 'citas'}`}
-            filas={DIAS_L} columnas={horas.map(HORA)} ejeColumnas={horas.map((h) => `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`)}
+            filas={DIAS_L} columnas={horas.map(HORA)} ejeColumnas={horas.map(horaCorta)}
             valores={m.map((fila) => horas.map((h) => fila[h] ?? 0))}
             detalle={(f, c) => {
               // Como el PHP: promedio por cada lunes, martes… del período y el total de ese día de la semana

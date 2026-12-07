@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { PERFILES_DASH, type DatosDash, type PermisoPedido } from '@ecovita/shared';
-import { Boton, Dock, Icono, nf } from '@/kit';
+import { Boton, Dock, Icono, nf, moneyCorto } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { moduloPorClave, rutaDe } from '@/marco/catalogo';
 import { oculto } from './usePanel';
@@ -19,7 +19,7 @@ export function fraseEstado(d: DatosDash, privado: boolean): { cambio: string; p
   const sinInforme = px?.kpis.find((k) => k.id === 'sin_informe')?.v ?? 0;
   const partes: string[] = [];
   if (ag) partes.push(`Hoy hay ${nf(ag.hoy.total)} ${ag.hoy.total === 1 ? 'cita' : 'citas'} y ${nf(ag.hoy.por_atender)} por atender.`);
-  if (fi) partes.push(`Llevas ${oculto(privado, `RD$ ${nf(fi.hoy.v, 0)}`)} cobrados hoy${fi.hoy.delta !== null ? ` (${fi.hoy.delta >= 0 ? '+' : ''}${nf(fi.hoy.delta, 0)} % contra ayer)` : ''}.`);
+  if (fi) partes.push(`Llevas ${oculto(privado, moneyCorto(fi.hoy.v))} cobrados hoy${fi.hoy.delta !== null ? ` (${fi.hoy.delta >= 0 ? '+' : ''}${nf(fi.hoy.delta, 0)} % contra ayer)` : ''}.`);
   if (!partes.length && sinInforme) partes.push(`${nf(sinInforme)} estudios de PACS esperan su informe.`);
   if (!partes.length) return null;
   let porque = '', accion = 'Abrir la agenda', url = '/agenda';
