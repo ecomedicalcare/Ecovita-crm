@@ -95,8 +95,6 @@ export function BarraLateral() {
           open ? 'open' : 'max-md:-translate-x-full',
         )}
         id="crmSidebar"
-        role="navigation"
-        aria-label="Menú principal"
         data-tour="menu"
       >
         <div className={ISLA}>

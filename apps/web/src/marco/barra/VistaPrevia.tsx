@@ -17,9 +17,10 @@ const ROADMAP: Record<string, { eta: string; desc: string; features: string[] }>
   cxc: { eta: 'Q3 2026', desc: 'Cuentas por cobrar a pacientes y ARS.', features: ['Estados de cuenta por paciente', 'Seguimiento de pagos pendientes', 'Conciliación con ARS'] },
   cxp: { eta: 'Q3 2026', desc: 'Cuentas por pagar a proveedores.', features: ['Registro de facturas de proveedores', 'Calendario de pagos', 'Historial por proveedor'] },
 };
-const FASE: Record<string, { label: string; color: string }> = {
-  f1: { label: 'Fase 1', color: '#3b8bff' }, f2: { label: 'Fase 2', color: '#a855f7' },
-  f3: { label: 'Fase 3', color: '#f59e0b' }, f4: { label: 'Fase 4', color: '#ef4444' },
+/** Etiqueta del módulo próximo: dice cuándo llega, no la fase interna del plan (TXT-033); color de texto legible (TOK-010). */
+const FASE: Record<string, { label: string; clase: string }> = {
+  f1: { label: 'Próxima entrega', clase: 'text-info-texto' }, f2: { label: 'Próxima entrega', clase: 'text-info-texto' },
+  f3: { label: 'Más adelante', clase: 'text-muted-foreground' }, f4: { label: 'Más adelante', clase: 'text-muted-foreground' },
 };
 
 export interface Previa {
@@ -101,9 +102,8 @@ export function VistaPrevia({ previa, cerrar }: { previa: Previa | null; cerrar:
             <IconoLucide n={previa.icono} className="icon" />
           </div>
           <div
-            className="mb-2 inline-flex rounded-full border border-current/35 bg-current/12 px-2.25 py-0.75 text-2xs font-extrabold tracking-widest uppercase"
+            className={cn('mb-2 inline-flex rounded-full border border-current/35 bg-current/10 px-2.25 py-0.75 text-xs font-bold', sinAcceso ? 'text-muted-foreground' : (fc?.clase ?? 'text-info-texto'))}
             id="crmPreviewPhaseTag"
-            style={{ color: sinAcceso ? '#64748b' : (fc?.color ?? '#0073e6') }}
           >
             {sinAcceso ? 'Sin acceso' : (fc?.label ?? 'Próximamente')}
           </div>

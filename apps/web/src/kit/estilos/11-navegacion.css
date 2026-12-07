@@ -6,8 +6,8 @@
       espacio reservado para que la página no salte de ancho al pasar de un módulo corto a uno largo. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 html.eco-vt .crm-sidebar { view-transition-name: eco-barra; }
-html.eco-vt .crm-content-header { view-transition-name: eco-cabecera; }
-::view-transition-group(eco-barra), ::view-transition-group(eco-cabecera),
+html.eco-vt .crm-content-header { view-transition-name: eco-cabecera; } html.eco-vt .eco-barra-inferior { view-transition-name: eco-barra-inf; }
+::view-transition-group(eco-barra), ::view-transition-group(eco-cabecera), ::view-transition-group(eco-barra-inf), ::view-transition-old(eco-barra-inf), ::view-transition-new(eco-barra-inf),
 ::view-transition-old(eco-barra), ::view-transition-new(eco-barra),
 ::view-transition-old(eco-cabecera), ::view-transition-new(eco-cabecera) { animation: none; }
 /* durante la transición, el fundido de «volver a una pantalla vista» sobra (ya lo hace la transición) */
