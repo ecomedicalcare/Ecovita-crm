@@ -37,11 +37,13 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
 | **fin-11** Tablero Finanzas y Reportes | ⏳ |
 | **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ En curso (7-dic): primero flu-6 y `asesor-legal`; migración **081** |
 | **fin-14** Integridad contable | ⏳ Después de fin-13 y antes de fin-10 |
+| **fin-15** Cotización / Proforma y anticipo de reserva | ⏳ Aprobada (7-dic); después de fin-13 |
 | fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |
 
 **Orden (Carlos, 7-dic-2026):**
 1. fin-13, con su auditoría flu-6 y la consulta a `asesor-legal` antes de programar.
 2. fin-14 · Integridad contable: los reportes de la DGII salen de estos datos.
+   fin-15 · Cotización / Proforma y anticipo de reserva (puede ir antes o después de fin-14; no tocan lo mismo).
 3. fin-10 (depende de las preguntas 2 y 3 del traspaso financiero).
 4. fin-11 (Carlos decide si es pestaña del Dashboard o pantalla propia `/finanzas`; ver `planes.md`).
 5. Las pantallas que faltan de flu-4 (médico por línea, «Paciente atendido», «Requiere cita» en Ítems) y su H14.
@@ -165,6 +167,41 @@ Lo que pide el traspaso financiero (§4, §18) y aún no tiene Ecognia, después
 - **Pruebas:** propiedad del libro mayor (siempre cuadra, el reverso deja cero, balanza en cero), concurrencia de NCF y
   de número de asiento (20 en paralelo, sin repetidos ni huecos) y redondeo del ITBIS por línea contra el total.
 - Cierre con `auditor-finanzas`, `auditor-flujos` y `auditor-datos`.
+
+### fin-15 · Cotización / Proforma y anticipo de reserva (Carlos, 7-dic-2026, aprobada)
+**Pedido:** reservar el cupo de un estudio muy especializado con un porcentaje (20, 30, 40, 50 % o el que se diga).
+
+**Base (investigada el 7-dic):** la proforma no es comprobante fiscal (no lleva NCF). La DGII no tiene norma propia
+para anticipos; en su foro dice que el NCF nace al prestar el servicio (Reglamento 254-06). El CNSS y la SISALRIL
+prohíben pedir depósito o anticipo a los afiliados del SFS. **Solo para pacientes privados** (Carlos): con ARS no hay
+anticipo; si un asegurado decide hacerse el estudio como privado, sin usar el seguro, cuenta como privado.
+
+1. **Cotización / Proforma:** la cotización actual de Ventas pasa a llamarse así, con validez en días y el botón
+   «Reservar con anticipo». Sin NCF.
+2. **Porcentaje por estudio:** en Ítems, «Requiere anticipo» con su % por defecto; al agendar se cambia a cualquier % o
+   monto (bajarlo pide permiso).
+3. **Cita «Reservada con anticipo»:** el cupo queda apartado; si el anticipo no se paga antes de la fecha límite, el
+   cupo se libera solo, con aviso.
+4. **Recibo de anticipo** (`ANT-`) sin NCF: asiento Caja o Banco contra **210501 Anticipos de pacientes**; cuenta en el
+   turno de caja; se imprime y se envía como un recibo.
+5. **Factura final** por el total con el anticipo aplicado como forma de pago; solo se cobra el saldo. Opción en
+   Configuraciones › Facturación: «Emitir NCF por el anticipo si el cliente lo pide» (según el contador).
+6. **Política de cancelación (aprobada por Carlos):**
+
+   | Caso | Anticipo |
+   |---|---|
+   | Cancela con 48 h o más | Devolución completa o saldo para reprogramar, a elección del paciente |
+   | Cancela con menos de 48 h | Sin devolución en dinero; saldo a favor para reprogramar una vez en 60 días |
+   | No se presenta sin avisar | Se retiene y se factura como ingreso con su NCF |
+   | El saldo para reprogramar vence | Se retiene igual |
+   | La clínica cancela | Siempre devolución completa o reprogramación |
+
+   Las horas, los días, las reprogramaciones y el % retenido (100 % por defecto) se ajustan en Configuraciones ›
+   Facturación. La política sale en la proforma y en el recibo, y el paciente la acepta al pagar, con registro
+   (Ley 358-05).
+7. Más adelante, con el Communication Hub: enlace de pago para la reserva web.
+
+Antes de construirla, `asesor-legal` confirma con la Ley 358-05 la retención por no presentarse y el texto de la política.
 
 ### fin-12 · Nómina (aparte, cuando Carlos lo pida)
 - Plan detallado por fases: `docs/plan-nomina.md` (Nómina, Ponche y Honorarios médicos).
