@@ -16,14 +16,14 @@ export function PaginaPendiente() {
   const puede = puedeVer(m, { permisos: usuario?.permisos ?? [], rol: usuario?.rol });
 
   return (
-    <div className="ck-card" style={{ padding: '1.5rem', maxWidth: 640, margin: '2rem auto' }}>
+    <div className="ck-card mx-auto my-8 max-w-160 p-6">
       {puede ? (
         <Vacio
           icono={m.i}
           titulo={`${m.l} todavía está en el CRM actual`}
           detalle="Este módulo se está migrando a la plataforma nueva. Mientras tanto, ábrelo en el CRM: usa la misma información."
           extra={
-            <div style={{ marginTop: '1rem' }}>
+            <div className="mt-4">
               <BotonEnlace variante="primary" icono="external-link" href={paginaCrmPendiente(pantallaCrm(m, search)) ?? undefined} target="_blank" rel="noopener">
                 Abrir {m.l} en el CRM
               </BotonEnlace>

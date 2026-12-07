@@ -1,8 +1,7 @@
 import { COOKIES_VERSION, TERMINOS_VERSION, type EstadoLegal } from '@ecovita/shared';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/auth/AuthContext';
-import { Button } from '@/components/ui/button';
-import { Icono } from '@/kit';
+import { Boton, BotonEnlace, Icono } from '@/kit';
 import { api } from '@/lib/api';
 
 /**
@@ -57,9 +56,10 @@ export function AvisoPrivacidad() {
   if (!abierto) return null;
   return (
     <section
-      role="dialog"
+      role="region"
+      aria-live="polite"
       aria-labelledby="aviso-cookies-titulo"
-      className="fixed right-4 bottom-4 left-4 max-md:bottom-22 z-1100 grid gap-3 rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none in-data-[motion=off]:animate-none sm:left-auto sm:w-96 print:hidden"
+      className="fixed right-4 bottom-4 left-4 max-md:bottom-28 z-1100 grid gap-3 rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none in-data-[motion=off]:animate-none sm:left-auto sm:w-96 print:hidden"
     >
       <h2 id="aviso-cookies-titulo" className="m-0 flex items-center gap-2 text-sm font-semibold">
         <Icono n="cookie" />
@@ -71,10 +71,8 @@ export function AvisoPrivacidad() {
         ni de seguimiento.
       </p>
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button asChild variant="ghost" size="sm">
-          <a href="/privacidad#cookies" target="_blank" rel="noopener">Ver la política</a>
-        </Button>
-        <Button size="sm" onClick={() => void entendido()} autoFocus>Entendido</Button>
+        <BotonEnlace variante="ghost" tamano="sm" href="/privacidad#cookies" target="_blank" rel="noopener">Ver política de privacidad</BotonEnlace>
+        <Boton variante="primary" tamano="sm" onClick={() => void entendido()}>Entendido</Boton>
       </div>
     </section>
   );

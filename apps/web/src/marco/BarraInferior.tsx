@@ -35,7 +35,7 @@ export function BarraInferior() {
     );
   };
   return (
-    <nav aria-label="Navegación inferior" className="fixed inset-x-3 bottom-3 z-997 mb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
+    <nav aria-label="Navegación inferior" className="eco-barra-inferior fixed inset-x-3 bottom-3 z-997 mb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
       {/* Joroba: un círculo del mismo fondo detrás del botón central */}
       <span className="absolute -top-6 left-1/2 size-20 -translate-x-1/2 rounded-full bg-card shadow-lg" aria-hidden="true" />
       <div className="relative isolate flex items-stretch rounded-3xl bg-card px-1 shadow-lg">

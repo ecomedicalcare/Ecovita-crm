@@ -115,7 +115,7 @@ function Submenu({ s, acceso, pathname, contadores, favs, alternarFav, subAbiert
         aria-expanded={abierto}
       >
         <IconoLucide n={s.i} className="icon" />
-        <span className="text">{s.l}</span>
+        <span className="text" title={s.l}>{s.l}</span>
         <Contador b={insigniaDe(s.sub, contadores)} />
         <span
           className={cn(

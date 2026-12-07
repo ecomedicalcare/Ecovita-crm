@@ -16,11 +16,11 @@ export const ITEM =
 
 /** Activo (la página abierta): fondo suave del acento, sin degradado ni sombra (Carlos, 5-dic-2026, MAR-08). */
 export const ITEM_ACTIVO =
-  'active bg-barra-acento/12 font-semibold text-barra hover:text-barra dark:bg-primary-claro/14 in-data-[side=marino]:bg-primary-claro/14 [&_.icon]:text-barra';
+  'active bg-barra-acento/18 font-semibold text-barra ring-1 ring-inset ring-barra-acento/40 hover:text-barra dark:bg-primary-claro/16 dark:ring-primary-claro/40 in-data-[side=marino]:bg-primary-claro/16 [&_.icon]:text-barra';
 
 /** Padre de un submenú cuya página está abierta: tinte suave del acento. */
 export const ITEM_PADRE_ACTIVO =
-  'active is-parent-active bg-linear-to-r from-barra-acento/12 to-barra-acento/4 font-semibold text-barra hover:bg-none  [&_.icon]:text-barra';
+  'active is-parent-active bg-barra-acento/18 font-semibold text-barra ring-1 ring-inset ring-barra-acento/40 dark:bg-primary-claro/16 dark:ring-primary-claro/40  [&_.icon]:text-barra';
 
 /** Ítem de un submenú (y del flyout). */
 export const SUBITEM =
@@ -28,7 +28,7 @@ export const SUBITEM =
 
 /** Ítem de submenú activo: acento con su punto a la izquierda. */
 export const SUBITEM_ACTIVO =
-  'active bg-primary/10 font-semibold text-barra before:absolute before:top-1/2 before:-left-3 before:size-1.75 before:-translate-y-1/2 before:rounded-full before:bg-primary before:ring-3 before:ring-primary/20 dark:bg-primary-claro/14  dark:before:bg-primary-claro in-data-[side=marino]:bg-primary-claro/14 ';
+  'active bg-barra-acento/12 font-semibold text-barra before:absolute before:top-1/2 before:-left-3 before:size-1.75 before:-translate-y-1/2 before:rounded-full before:bg-barra-acento before:ring-3 before:ring-barra-acento/20 dark:bg-primary-claro/14  dark:before:bg-primary-claro in-data-[side=marino]:bg-primary-claro/14 ';
 
 /** Contador del menú: un solo tono neutro; solo lo urgente va en rojo (Carlos, 5-dic-2026, MAR-07). */
 const NEUTRO = 'bg-barra/8 text-barra/70';

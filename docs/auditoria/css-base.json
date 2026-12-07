@@ -3,7 +3,7 @@
   "totales": {
     "hojas": 199,
     "lineas": 16111,
-    "hex": 2473,
+    "hex": 2470,
     "important": 269,
     "medias": 660,
     "lineasPhp": 2453,
@@ -32,7 +32,7 @@
     "php-marco": {
       "hojas": 6,
       "lineas": 342,
-      "hex": 75,
+      "hex": 72,
       "important": 10,
       "medias": 6
     },

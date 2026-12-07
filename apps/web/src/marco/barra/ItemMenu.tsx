@@ -56,7 +56,7 @@ export function ItemDeshabilitado({ id, etiqueta, icono, fase, conLabel }: Props
       data-tip={fase ? `${etiqueta} · ${largo}` : `${etiqueta} · sin acceso`}
     >
       <IconoLucide n={icono} className="icon" />
-      <span className="text">{etiqueta}</span>
+      <span className="text" title={etiqueta}>{etiqueta}</span>
       {/* En camino: sin insignia F1–F4 (MAR-06); la fase queda en el tooltip y la vista previa */}
       {!fase && (
         <span className="badge-soon inline-grid place-items-center rounded-md border border-barra/14 bg-barra/5 px-1.25 py-0.75 text-barra/55 md:in-[.collapsed]:hidden [&_svg]:size-2.75">
@@ -110,7 +110,7 @@ export function ItemEnlace({ m, sub, activo, insignia, estrella, claseCopia, alN
       onClick={alNavegar}
     >
       <IconoLucide n={m.i} className="icon" />
-      <span className="text">{etiqueta}</span>
+      <span className="text" title={etiqueta}>{etiqueta}</span>
       <Contador b={insignia} />
       {estrella && (
         <span
