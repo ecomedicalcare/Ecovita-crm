@@ -88,6 +88,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    - **Modern Web Guidance** (Google Chrome, Carlos 7-dic-2026): `.claude/skills/modern-web-guidance`, carga sola en cada
      chat y cuenta desde `main`. Se consulta antes de HTML, CSS o JS del navegador (diálogos, formularios, accesibilidad,
      rendimiento). Mandan CLAUDE.md y el kit. Actualizar: `bash tools/actualizar-modern-web-guidance.sh`.
+   - **graphify** (Carlos 7-dic-2026, para ahorrar tokens): mapa del código que se consulta en vez de leer archivos
+     (`graphify callers X`, `explain`, `query`…). El gancho de arranque de `.claude/settings.json` corre
+     `tools/graphify-arranque.sh`: instala `graphifyy` 0.9.127 si falta y rehace `graphify-out/` en segundo plano (~30 s,
+     solo código, local, sin IA; no se sube). Para cambiar de versión, edita el script. Excluidos en `.graphifyignore`.
    - A mano en la CLI: `/plugin marketplace add ecomedicalcare/ecovita-skills` y `/plugin install <nombre>@ecovita-skills`.
 3. **Agentes de IA:** están en `.claude/agents/` y vienen con el repo; no se instalan. Solo leen; los arreglos los aplica la
    sesión principal.

@@ -29,3 +29,6 @@ apps/web/public/ocr/
 # Pruebas de punta a punta (A1)
 test-results/
 playwright-report/
+
+# graphify: el mapa del código se rehace en cada chat (tools/graphify-arranque.sh)
+graphify-out/
