@@ -28,7 +28,7 @@ function Cuerpo({ r }: { r: RapidoPaciente }) {
   return (
     <div className="eco-pac-rap">
       <div className="eco-pac-rap__comp">
-        <div className="eco-pac-ring eco-pac-ring--sm" style={{ ['--p' as string]: r.completitud }}><b>{r.completitud}%</b></div>
+        <div className="eco-pac-ring eco-pac-ring--sm" style={{ ['--p' as string]: r.completitud }}><b>{r.completitud} %</b></div>
         <div>
           <b>Expediente {r.completitud >= 80 ? 'completo' : r.completitud >= 50 ? 'a medias' : 'incompleto'}</b>
           <small>{r.faltan.length ? `Falta: ${r.faltan.join(', ')}` : 'Tiene todos los datos clave.'}</small>

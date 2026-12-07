@@ -2,13 +2,13 @@
   "fecha": "2026-12-07",
   "totales": {
     "hojas": 199,
-    "lineas": 16101,
-    "hex": 2467,
+    "lineas": 16084,
+    "hex": 2449,
     "important": 268,
     "medias": 660,
-    "lineasPhp": 2453,
+    "lineasPhp": 2452,
     "hojasEnModulos": 107,
-    "variablesUnicas": 689,
+    "variablesUnicas": 685,
     "clasesPisadas": 158,
     "estiloEnLinea": 575,
     "hexEnTsxModulos": 431,
@@ -27,26 +27,26 @@
       "lineas": 1896,
       "hex": 36,
       "important": 37,
-      "medias": 18
+      "medias": 19
     },
     "php-marco": {
       "hojas": 6,
-      "lineas": 342,
-      "hex": 72,
+      "lineas": 341,
+      "hex": 64,
       "important": 10,
       "medias": 6
     },
     "kit": {
       "hojas": 20,
-      "lineas": 1312,
+      "lineas": 1306,
       "hex": 163,
       "important": 18,
-      "medias": 50
+      "medias": 49
     },
     "ecovita": {
       "hojas": 32,
-      "lineas": 2993,
-      "hex": 567,
+      "lineas": 2983,
+      "hex": 557,
       "important": 46,
       "medias": 122
     },
@@ -203,7 +203,7 @@
     },
     "pacientes": {
       "hojas": 13,
-      "lineasCss": 1088,
+      "lineasCss": 1086,
       "hex": 250,
       "important": 11
     },

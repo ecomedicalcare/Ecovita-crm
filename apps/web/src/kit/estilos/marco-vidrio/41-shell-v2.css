@@ -25,15 +25,14 @@
 /* ── 1 · Paletas ─────────────────────────────────────────────────────────── */
 html[data-shell="v2"] {
     --eco-g1: #1a66d6;  --eco-g2: #0a7f89;     /* reposo: blanco encima 5.4 / 4.8:1 */
-    --eco-g1h: #2474e2; --eco-g2h: #0c838e;    /* al pasar el mouse (más claro): 4.5:1 */
     --eco-acc: #1a66d6; --eco-acc2: #007f88;
     --eco-tint: rgba(26, 102, 214, .12); --eco-glow: rgba(26, 102, 214, .45);
     --eco-cur-1: rgba(125, 185, 250, .30); --eco-cur-2: rgba(0, 170, 180, .14); --eco-cur-3: rgba(170, 200, 255, .22); --eco-cur-s: rgba(90, 160, 255, .10);
     --eco-act-tx: #1a5fc8;
 }
-html[data-shell="v2"][data-pal="marca"]  { --eco-g1: #0d5a8f; --eco-g2: #093b60; --eco-g1h: #1e70ab; --eco-g2h: #0d5a8f; --eco-acc: #0d5a8f; --eco-tint: rgba(13, 90, 143, .12); --eco-glow: rgba(9, 59, 96, .45); --eco-cur-1: rgba(0, 156, 166, .20); --eco-cur-2: rgba(9, 59, 96, .10); --eco-act-tx: #0d5a8f; }
-html[data-shell="v2"][data-pal="salvia"] { --eco-g1: #2f7d5e; --eco-g2: #24563f; --eco-g1h: #2f7d5e; --eco-g2h: #2f6b52; --eco-acc: #2f6b52; --eco-acc2: #2f7d5e; --eco-tint: rgba(47, 107, 82, .12); --eco-glow: rgba(36, 86, 63, .45); --eco-cur-1: rgba(143, 207, 174, .28); --eco-cur-2: rgba(230, 162, 60, .10); --eco-cur-3: rgba(180, 220, 200, .22); --eco-cur-s: rgba(47, 125, 94, .08); --eco-act-tx: #24563f; }
-html[data-shell="v2"][data-pal="sereno"] { --eco-g1: #2b6f8f; --eco-g2: #1e5b7a; --eco-g1h: #3279a0; --eco-g2h: #2b6f8f; --eco-acc: #1e5b7a; --eco-acc2: #2b6f8f; --eco-tint: rgba(30, 91, 122, .12); --eco-glow: rgba(30, 91, 122, .45); --eco-cur-1: rgba(127, 184, 216, .28); --eco-cur-2: rgba(224, 138, 92, .08); --eco-act-tx: #1e5b7a; }
+html[data-shell="v2"][data-pal="marca"]  { --eco-g1: #0d5a8f; --eco-g2: #093b60; --eco-acc: #0d5a8f; --eco-tint: rgba(13, 90, 143, .12); --eco-glow: rgba(9, 59, 96, .45); --eco-cur-1: rgba(0, 156, 166, .20); --eco-cur-2: rgba(9, 59, 96, .10); --eco-act-tx: #0d5a8f; }
+html[data-shell="v2"][data-pal="salvia"] { --eco-g1: #2f7d5e; --eco-g2: #24563f; --eco-acc: #2f6b52; --eco-acc2: #2f7d5e; --eco-tint: rgba(47, 107, 82, .12); --eco-glow: rgba(36, 86, 63, .45); --eco-cur-1: rgba(143, 207, 174, .28); --eco-cur-2: rgba(230, 162, 60, .10); --eco-cur-3: rgba(180, 220, 200, .22); --eco-cur-s: rgba(47, 125, 94, .08); --eco-act-tx: #24563f; }
+html[data-shell="v2"][data-pal="sereno"] { --eco-g1: #2b6f8f; --eco-g2: #1e5b7a; --eco-acc: #1e5b7a; --eco-acc2: #2b6f8f; --eco-tint: rgba(30, 91, 122, .12); --eco-glow: rgba(30, 91, 122, .45); --eco-cur-1: rgba(127, 184, 216, .28); --eco-cur-2: rgba(224, 138, 92, .08); --eco-act-tx: #1e5b7a; }
 html[data-shell="v2"][data-theme="dark"] { --eco-acc: #7fb4ff; --eco-acc2: #5fd3d9; --eco-tint: rgba(127, 180, 255, .16); --eco-glow: rgba(60, 130, 240, .5); --eco-cur-1: rgba(60, 130, 240, .14); --eco-cur-2: rgba(0, 170, 180, .09); --eco-cur-3: rgba(90, 140, 220, .09); --eco-cur-s: rgba(90, 160, 255, .07); --eco-act-tx: #ffffff; }
 html[data-shell="v2"][data-theme="dark"][data-pal="marca"]  { --eco-acc: #7fb0d8; }
 html[data-shell="v2"][data-theme="dark"][data-pal="salvia"] { --eco-acc: #8fcfae; --eco-acc2: #8fd3a8; --eco-cur-1: rgba(143, 207, 174, .09); }

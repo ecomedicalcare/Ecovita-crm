@@ -98,10 +98,10 @@ export const Analisis = memo(function Analisis({ s }: Props) {
         <div className="eco-pac-chart__box"><Grafica cfg={edad} vacia={suma([...es.M, ...es.F, ...es.Otro]) === 0} etiqueta="Pirámide de edad y sexo" /></div>
       </article>
       <article className="ck-card eco-pac-chart eco-pac-chart--dona">
-        <Cabeza ico="shield-check" t="Cobertura de seguro" hint="Top de aseguradoras" />
+        <Cabeza ico="shield-check" t="Cobertura de seguro" hint="Aseguradoras con más pacientes" />
         <div className="eco-pac-chart__box">
           <Grafica cfg={seguro as unknown as ChartConfiguration} vacia={totS === 0} etiqueta="Pacientes por seguro médico" />
-          {totS > 0 && <div className="eco-pac-dona"><b>{Math.round((conSeg / totS) * 100)}%</b><span>con seguro</span></div>}
+          {totS > 0 && <div className="eco-pac-dona"><b>{Math.round((conSeg / totS) * 100)} %</b><span>con seguro</span></div>}
         </div>
       </article>
     </div>
