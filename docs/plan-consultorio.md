@@ -1,6 +1,6 @@
 # Plan: Consultorio del médico y panel por usuario (con-1 … con-8)
 
-**Estado:** propuesta (Carlos, 7-dic-2026). Se construye solo lo que Carlos apruebe, ronda por ronda, con capturas de
+**Estado:** decidido D2–D6 (Carlos, 7-dic-2026); falta confirmar el nombre (D1). Se construye solo lo que Carlos apruebe, ronda por ronda, con capturas de
 antes y después. Ecognia no se relaciona con el CRM PHP: todo se diseña aquí con el kit.
 
 ## 1. Lo que pidió Carlos
@@ -71,7 +71,7 @@ porque lo necesita para atender bien. Las notas privadas ajenas no se ven nunca,
 |---|---|
 | Médico | Por atender hoy · En consulta (borradores) · Seguimientos próximos y vencidos · Por firmar · Mi agenda de los próximos días · Mis cifras (consultas de la semana y del mes, diagnósticos frecuentes) |
 | Recepción | Llegadas y sala de espera · Por cobrar antes de atender (fin-13) · Confirmar las citas de mañana · Riesgo de no venir · Tareas |
-| Enfermería | Por tomar signos (triaje) · Evaluaciones de hoy · Notas por firmar · Tareas |
+| Enfermería | Como hoy (el triaje queda en duda, D5) |
 | Contabilidad y general | Igual que hoy |
 
 ### 4.4 Módulo «Consultorio» (`/consultorio`)
@@ -149,13 +149,19 @@ permisos, como hoy.
 | con-4 | Documentos desde la consulta, más las plantillas Licencia médica y Constancia de asistencia |
 | con-5 | Panel del médico con «lo mío» siempre y sus tarjetas |
 | con-6 | Tarjetas otorgadas por el superadmin y Paneles por rol |
-| con-7 | Paneles de Recepción y Enfermería (triaje: signos antes de la consulta) |
+| con-7 | Panel de Recepción (el triaje de Enfermería queda en duda, D5) |
 | con-8 | Historia como archivo, enlaces desde Agenda y Médicos, retiro del modal de 3 pasos, menú del médico |
 
-## 7. Decisiones de Carlos
-- [ ] **D1.** ¿Nombre del módulo: «Consultorio»?
-- [ ] **D2.** ¿Consulta en una sola página con scroll (como Kontab) en lugar de los 3 pasos?
-- [ ] **D3.** ¿El médico ve en sus listas solo lo suyo, pero el expediente completo del paciente que atiende?
-- [ ] **D4.** ¿Recepción puede emitir la constancia de asistencia sin el médico, o solo el médico?
-- [ ] **D5.** ¿Enfermería toma los signos antes (estado «En triaje») y llegan ya llenos a la consulta?
-- [ ] **D6.** ¿El superadmin marca las tarjetas por usuario además del perfil, como en §4.1?
+## 7. Decisiones de Carlos (7-dic-2026)
+- [ ] **D1.** Nombre del módulo: «Consultorio» (sin respuesta todavía; se confirma en con-1).
+- [x] **D2.** **En con-1 se le muestran a Carlos las dos propuestas** de la pantalla de consulta, con capturas en
+  celular, tablet y escritorio: (a) los 3 pasos de hoy (motivo y signos · examen y diagnóstico · plan y receta) y
+  (b) una sola página con scroll, donde cada paso es una sección y la consulta anterior pasa a la columna del historial.
+  Carlos elige la que se vea mejor. En las dos no se pierde ningún campo de hoy.
+- [x] **D3.** Sí: en sus listas el médico ve solo lo suyo; del paciente que atiende ve el expediente completo, **sin las
+  notas privadas de otros médicos**.
+- [x] **D4.** Solo el médico emite la constancia de asistencia (y todos los documentos de la consulta).
+- [x] **D5.** En duda: el triaje de Enfermería necesitaría sus propios módulos. **Mientras tanto el médico lo hace todo**
+  (signos incluidos). Se quita de con-7 el triaje; el panel de Enfermería queda como hoy.
+- [x] **D6.** Sí: el superadmin marca, por usuario, qué tarjetas ve en su panel (dentro de lo que sus permisos permiten),
+  además de lo que trae el perfil de su rol (§4.1).
