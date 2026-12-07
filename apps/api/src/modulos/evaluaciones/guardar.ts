@@ -1,3 +1,4 @@
+import { exigirCobro, ordenDe } from '../clinico/barrera';
 import { randomBytes } from 'node:crypto';
 import { COLS_EXTRA_EVAL, limpiarExtraEval, textoAlergias, textoCirugias, type GuardarEval, type RespGuardarEval } from '@ecovita/shared';
 import { cambiosPorSeccion, registrarHistorial } from './firma';
@@ -57,6 +58,8 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
   v.ant_negados = [...neg].join(',');
   const med = Number(g.medico_firma_id) || null, emp = Number(g.empresa_id) || null;
 
+  // fin-13d (D1): firmar respeta el cobro de su orden (lo atendido sin factura no se firma, salvo urgente o crítico)
+  if (estado === 'finalizado' && id) await exigirCobro(q, await ordenDe('evaluacion', id), 'firmar', 'La evaluación', p);
   const r = await tx(async (c) => {
     let previa: Fila | undefined, pid = Number(g.paciente_id) || 0;
     if (id) {

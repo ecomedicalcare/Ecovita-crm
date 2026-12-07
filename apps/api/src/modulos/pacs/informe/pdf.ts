@@ -1,3 +1,5 @@
+import { fin13Activo } from '../../clinico/ordenes';
+import { puedeEntregar } from '../../clinico/barrera';
 import type { PdfCtxPacs, SelloTipoPacs } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../../acceso/config';
@@ -48,12 +50,16 @@ export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown): Promise
       CASE WHEN p.fecha_nacimiento IS NULL THEN NULL ELSE date_part('year', age(coalesce(pe.fecha_realizacion, pe.fecha_solicitud, now())::date, p.fecha_nacimiento))::int END AS edad,
       coalesce(hc.seguro_medico, '') AS seg, coalesce(hc.numero_poliza, '') AS pol,
       (SELECT coalesce(nullif(pi.qr_token, ''), pi.token_pub) FROM pacs.informes pi WHERE pi.estudio_id = pe.id AND pi.deleted_at IS NULL AND pi.estado_informe = 'final' ORDER BY pi.id DESC LIMIT 1) AS qr,
-      (SELECT pi.medico_firmante_id::int FROM pacs.informes pi WHERE pi.estudio_id = pe.id AND pi.deleted_at IS NULL ORDER BY pi.id DESC LIMIT 1) AS fid
+      (SELECT pi.medico_firmante_id::int FROM pacs.informes pi WHERE pi.estudio_id = pe.id AND pi.deleted_at IS NULL ORDER BY pi.id DESC LIMIT 1) AS fid,
+      pe.orden_id::int AS orden, EXISTS (SELECT 1 FROM pacs.entregas en WHERE en.estudio_id = pe.id) AS entregado
     FROM pacs.estudios pe JOIN clinico.pacientes p ON p.id = pe.paciente_id
     LEFT JOIN LATERAL (SELECT seguro_medico, numero_poliza FROM clinico.historias_clinicas h WHERE h.paciente_id = p.id AND h.deleted_at IS NULL ORDER BY h.id DESC LIMIT 1) hc ON true
     WHERE pe.id = :id AND pe.deleted_at IS NULL`, { id: idDe(estudioId) });
   if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
   const inf = await leerInforme(Number(e.id));
+  // fin-13d (D1): con la entrega retenida por el cobro, el PDF sale como vista previa (sin firma, sello ni QR)
+  const retenido = !e.entregado && (await fin13Activo()) && !(await puedeEntregar(Number(e.orden) || null));
+  const med = await medicoPacs(idDe(medicoId) || Number(e.fid) || Number(e.mi) || 0);
   const st = await cfgTexto('pacs_pdf_sello_tipo', 'medico');
   const seguro = s(e.seg) ? `${s(e.seg)}${s(e.pol) ? ` · Póliza ${s(e.pol)}` : ''}` : 'Privado / no indicado';
   return {
@@ -66,8 +72,9 @@ export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown): Promise
     paciente: { nombre: s(e.pn), apellido: s(e.pa), doc_lbl: s(e.pc) ? 'Cédula' : s(e.pp) ? 'Pasaporte' : 'Documento', doc: s(e.pc) || s(e.pp) || '—', sexo: s(e.sx).toUpperCase(),
       edad: e.edad == null ? null : Number(e.edad), seguro },
     informe: inf ? { estado: inf.estado, version: inf.version, firmado: inf.firmado, tecnica: inf.tecnica, hallazgos: inf.hallazgos, conclusion: inf.conclusion, recomendaciones: inf.recomendaciones } : null,
-    medico: await medicoPacs(idDe(medicoId) || Number(e.fid) || Number(e.mi) || 0),
-    qr: inf?.estado === 'final' && e.qr ? s(e.qr) : null,
+    medico: med && retenido ? { ...med, firma: null, sello: null } : med,
+    qr: inf?.estado === 'final' && e.qr && !retenido ? s(e.qr) : null,
+    retenido: retenido ? 'Vista previa: la entrega está retenida hasta que se pague la factura.' : null,
   };
 }
 

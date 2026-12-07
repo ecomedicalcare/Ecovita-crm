@@ -712,3 +712,21 @@ Corrige H4, H5 y H11 de `docs/auditoria/flujo-6-clinico.md` §6, con `clinico/an
 - **Probado** con datos ficticios: nota parcial y nota del resto, factura anulada con una evaluación firmada, ARS y
   «Reabrir».
 
+### fin-13d · Barrera de firmar y entregar, parte 1: PACS y Evaluaciones (7-dic-2026)
+Aplica D1 y D10 (`docs/auditoria/flujo-6-clinico.md` §5, H10 y H16) con `clinico/barrera.ts`. Todo sigue apagado hasta
+que se ponga `fin13_desde`.
+- **Firmar** (informe PACS y «Completar y firmar» de la evaluación): siempre, aunque haya saldo; lo atendido sin factura
+  no se firma salvo urgente o crítico; lo anulado nunca. El médico tratante recibe lo firmado.
+- **Entregar** (envío al paciente de PACS; correo y WhatsApp de la evaluación; envío a la empresa): solo pagado,
+  cubierto por la ARS, a crédito aprobado, cortesía o sin orden (lo de antes de fin-13). Lo urgente o crítico pasa y queda
+  en la bitácora (`cobro_clinico`). Con fin-13 encendido pide el permiso nuevo **«Entregar informes y documentos»**
+  (`puede_entregar_documentos`, grupo Clínica): hay que dárselo a quien entrega antes de activar.
+- **PDF retenido:** `pdf_ctx` de PACS y de la evaluación sale como vista previa, sin firma, sello ni QR, con el aviso
+  `retenido` (la marca en pantalla va en 13g).
+- **QR público** (H16): el PDF y las imágenes del QR de PACS dan 403 mientras la entrega esté retenida, salvo que ya se
+  haya entregado antes.
+- **«Entregado» a mano** (H10): con fin-13 encendido, solo un envío marca el estudio como entregado.
+- **Probado** con datos ficticios: factura con saldo, pagada, urgente y fin-13 apagado.
+- **Falta (13d-2):** Certificados, Notas y el reporte de salud, que esperan D6 y D7. La validación pública de la
+  evaluación (solo dice si es auténtica) no se retiene.
+

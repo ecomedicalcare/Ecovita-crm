@@ -25,7 +25,9 @@ describe('decidirCobro', () => {
     expect(decidirCobro(datos({ urgente: true, factura: factura({ pagado: 0 }) }))).toMatchObject({ estado: 'pendiente', entregar: true });
   });
   it('urgencia sin factura: se firma (nunca se bloquea la firma) y se retiene la entrega', () => {
-    expect(decidirCobro(datos({ porFacturar: true, factura: null }))).toMatchObject({ estado: 'por_facturar', firmar: true, entregar: false, alMedico: true });
+    expect(decidirCobro(datos({ porFacturar: true, factura: null }))).toMatchObject({ estado: 'por_facturar', firmar: false, entregar: false, alMedico: false });
+    // D1: la urgencia o lo crítico se firma y se entrega aunque falte la factura
+    expect(decidirCobro(datos({ porFacturar: true, factura: null, urgente: true }))).toMatchObject({ estado: 'por_facturar', firmar: true, entregar: true });
   });
   it('urgencia sin factura marcada urgente: se entrega', () => {
     expect(decidirCobro(datos({ porFacturar: true, urgente: true, factura: null })).entregar).toBe(true);

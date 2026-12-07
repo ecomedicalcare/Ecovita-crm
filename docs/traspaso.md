@@ -647,9 +647,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     y **13a** (migración **081**, `estadoCobro`, C80–C93).
   - PR #306 fusionado: **13b** (migración **082**, órdenes desde la factura y la ARS, «Factura primero» en la API) y
     graphify. Carlos aprobó D2–D5.
-  - **13c hecha** (anulaciones, `clinico/anular.ts`), en un PR nuevo, sin fusionar. Sigue 13d. Todo fin-13 sigue
-    apagado (`fin13_desde` vacío).
-  - Pendientes de Carlos: D1 y D6–D10 (`docs/auditoria/flujo-6-clinico.md` §9.4), y las capturas de los botones de la
+  - PR #307 fusionado: **13c** (anulaciones, `clinico/anular.ts`). Todo fin-13 sigue apagado (`fin13_desde` vacío).
+  - **13d-1 hecha (barrera de firmar y entregar en PACS y Evaluaciones, permiso «Entregar informes y documentos»), en PR;
+    falta que Carlos la fusione.** Sigue 13d-2 (Certificados, Notas, reporte de salud) cuando decida D6 y D7. Antes de
+    activar fin-13: `asesor-legal` (Ley 42-01, retener por deuda), 13f (crédito de empresas) y dar el permiso nuevo. Pendientes de Carlos: D6–D9 (`docs/auditoria/flujo-6-clinico.md` §9.4) y las capturas de los botones de la
     Agenda y del selector de Ítems. La otra cuenta no toca Finanzas.
 - **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**
   - Hecho: sin pie (Ayuda y Privacidad en el menú de la cuenta, línea legal en la entrada, «Volver arriba»); «En línea»

@@ -1,3 +1,4 @@
+import { fin13Activo } from '../../clinico/ordenes';
 import { exigirNoAnulado } from '../../clinico/anular';
 import { ESTADOS_PACS, ESTADO_PACS, type EstadoPacs } from '@ecovita/shared';
 import { ej, num, uno } from '@/lib/pg';
@@ -25,6 +26,8 @@ export async function cambiarEstado(q: Quien, i: Entrada, p: Peticion) {
   if (estado === 'cancelado') return cancelar(q, i, p);
   const e = await actual(id(i.estudio_id));
   if (e.estado === 'cancelado') throw err('El estudio está cancelado: reábrelo primero.', 409, 'cancelado');
+  // fin-13d (H10): con fin-13, «Entregado» solo lo pone un envío (queda su registro en las entregas)
+  if (estado === 'entregado' && (await fin13Activo())) throw err('«Entregado» se marca solo al enviar el informe al paciente (queda registrada la entrega).', 409, 'entrega_manual');
   if (ESTADOS_PACS.indexOf(estado) < ESTADOS_PACS.indexOf(e.estado)) throw err('No se puede retroceder el estado de un estudio.', 409, 'retroceso');
   const extra = { completado: ', fecha_realizacion = coalesce(fecha_realizacion, now())',
     informado: ', fecha_informe = now(), fecha_realizacion = coalesce(fecha_realizacion, now())',
