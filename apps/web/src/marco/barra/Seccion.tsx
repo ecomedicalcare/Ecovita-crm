@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import type { ContadoresMenu } from '@ecovita/shared';
 import { Icono, IconoLucide } from '@/kit';
 import { esActivo, moduloPorClave, puedeAlguno, puedeVer, slugGrupo, type Acceso, type ModuloCrm, type SeccionCrm, type SubmenuCrm } from '../catalogo';
@@ -45,25 +45,17 @@ export function Seccion(p: PropsSeccion) {
     'sub' in it ? hijosDe(it).some((m) => esActivo(m, pathname)) : esActivo(it, pathname),
   );
   const oculto = !!sec.t && p.gruposOcultos.has(slug) && !tieneActivo; // nunca esconde el grupo de la página actual
-  const teclaGrupo = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      p.alternarGrupo(slug);
-    }
-  };
 
   return (
     <>
       {sec.t && (
-        <div
-          className={cn(SEPARADOR, 'cursor-pointer max-md:cursor-default', oculto && 'group-collapsed [&>.text]:opacity-65 hover:[&>.text]:opacity-100')}
-          role="button"
-          aria-level={3}
+        <button
+          type="button"
+          className={cn(SEPARADOR, 'w-full cursor-pointer border-0 bg-transparent text-left max-md:cursor-default', oculto && 'group-collapsed [&>.text]:opacity-65 hover:[&>.text]:opacity-100')}
           aria-expanded={!oculto}
-          tabIndex={0}
+          aria-label={sec.t}
           data-grupo={slug}
           onClick={() => p.alternarGrupo(slug)}
-          onKeyDown={teclaGrupo}
         >
           <span className="text">{sec.t}</span>
           <span
@@ -75,7 +67,7 @@ export function Seccion(p: PropsSeccion) {
           >
             <Icono n="chevron-down" />
           </span>
-        </div>
+        </button>
       )}
       <div className={cn('crm-nav-group relative', !sec.t && 'crm-nav-group--top mb-0.5', oculto && 'group-hidden hidden max-md:block md:in-[.collapsed]:block')}>
         {items.map((it) => {
@@ -113,6 +105,7 @@ function Submenu({ s, acceso, pathname, contadores, favs, alternarFav, subAbiert
         aria-haspopup="true"
         aria-controls={s.sub}
         aria-expanded={abierto}
+        aria-label={s.l}
       >
         <IconoLucide n={s.i} className="icon" />
         <span className="text" title={s.l}>{s.l}</span>

@@ -596,7 +596,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### marco/barra — 80%
 
 - — **Pestañas**
-- ✓ **Botones**: 0 del kit · 3 <button> propios
+- ✓ **Botones**: 0 del kit · 4 <button> propios
 - — **Listas**
 - — **Paginación**
 - — **Modales**

@@ -50,6 +50,7 @@ export function ItemDeshabilitado({ id, etiqueta, icono, fase, conLabel }: Props
       role="button"
       tabIndex={0}
       aria-disabled="true"
+      aria-label={fase ? `${etiqueta} · ${largo}` : `${etiqueta} · sin acceso`}
       data-modulo-id={id}
       data-sin-acceso={fase ? undefined : '1'}
       data-label={conLabel ? etiqueta : undefined}
@@ -105,6 +106,7 @@ export function ItemEnlace({ m, sub, activo, insignia, estrella, claseCopia, alN
       className={clase}
       role={sub && !claseCopia ? 'menuitem' : undefined}
       aria-current={activo && !claseCopia ? 'page' : undefined}
+      aria-label={etiqueta}
       data-key={m.k}
       data-tour={`menu.${m.k}`}
       onClick={alNavegar}

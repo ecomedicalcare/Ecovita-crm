@@ -12,7 +12,7 @@ import { useBarra } from './estado';
  * El activo lleva una sombra suave detrás, con el texto y el ícono en su color normal. Claro y oscuro con los tokens del kit.
  */
 const BOTON =
-  'group/bi relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 border-0 bg-transparent px-1 text-2xs font-medium text-muted-foreground no-underline outline-none transition-colors duration-150 focus-visible:text-foreground [&_svg]:size-5.5 aria-[current=page]:text-foreground';
+  'group/bi relative flex min-h-16 min-w-0 flex-1 flex-col items-center apaisado:min-h-11 apaisado:flex-row xxs:[&>span:last-child]:sr-only justify-center gap-1 border-0 bg-transparent px-1 text-2xs font-medium text-muted-foreground no-underline outline-none transition-colors duration-150 focus-visible:text-foreground [&_svg]:size-5.5 aria-[current=page]:text-foreground';
 /** Activo: una sombra suave detrás (sin pintar letras ni íconos de color, Carlos 6-dic-2026). */
 const SOMBRA =
   'absolute inset-x-1 inset-y-1.5 -z-1 rounded-2xl bg-muted opacity-0 shadow-sm transition-opacity duration-150 group-aria-[current=page]/bi:opacity-100';
@@ -35,16 +35,16 @@ export function BarraInferior() {
     );
   };
   return (
-    <nav aria-label="Navegación inferior" className="eco-barra-inferior fixed inset-x-3 bottom-3 z-997 mb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
+    <nav aria-label="Navegación inferior" className="eco-barra-inferior fixed inset-x-3 bottom-3 z-997 apaisado:bottom-1.5 mb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
       {/* Joroba: un círculo del mismo fondo detrás del botón central */}
-      <span className="absolute -top-6 left-1/2 size-20 -translate-x-1/2 rounded-full bg-card shadow-lg" aria-hidden="true" />
+      <span className="absolute -top-6 left-1/2 size-20 -translate-x-1/2 rounded-full bg-card shadow-lg apaisado:hidden" aria-hidden="true" />
       <div className="relative isolate flex items-stretch rounded-3xl bg-card px-1 shadow-lg">
         {enlace('agenda', 'calendar-days', 'Agenda')}
         {enlace('pacientes', 'users', 'Pacientes')}
-        <NavLink to="/" end className={cn(BOTON, 'justify-end pb-2')}>
+        <NavLink to="/" end className={cn(BOTON, 'justify-end pb-2 apaisado:justify-center apaisado:pb-0')}>
           <span
             className={cn(
-              'absolute -top-3 grid size-14 place-items-center rounded-full bg-primary bg-degradado text-primary-foreground shadow-boton transition-transform duration-150 group-active/bi:scale-95 [&_svg]:size-6',
+              'absolute -top-3 grid size-14 place-items-center rounded-full apaisado:static apaisado:size-9 apaisado:[&_svg]:size-4.5 bg-primary bg-degradado text-primary-foreground shadow-boton transition-transform duration-150 group-active/bi:scale-95 [&_svg]:size-6',
               enInicio && 'ring-4 ring-primary/20',
             )}
           >

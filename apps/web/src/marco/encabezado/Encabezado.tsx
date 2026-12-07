@@ -115,7 +115,7 @@ export function Encabezado() {
 
   return (
     <header
-      className="crm-content-header @container sticky top-2 z-100 mt-2 mb-6 flex rounded-2xl border border-border/70 bg-card/60 transition-[background-color,box-shadow,border-color] duration-300 in-[.crm-hdr-stuck]:shadow-sm max-sm:top-1 max-sm:mt-1 max-sm:rounded-xl in-[.crm-hdr-stuck]:bg-fondo-pagina/80 in-[.crm-hdr-stuck]:backdrop-blur-lg in-[.crm-hdr-stuck]:backdrop-saturate-150 in-[[data-glass=off].crm-hdr-stuck]:bg-fondo-pagina in-[[data-glass=off].crm-hdr-stuck]:backdrop-blur-none print:shadow-none flex-nowrap items-center justify-between gap-4 px-5 py-2.5 max-sm:py-2 in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 print:mb-4"
+      className="crm-content-header @container sticky top-2 apaisado:static z-100 mt-2 mb-6 flex rounded-2xl border border-border/70 bg-card/60 transition-[background-color,box-shadow,border-color] duration-300 in-[.crm-hdr-stuck]:shadow-sm max-sm:top-1 max-sm:mt-1 max-sm:rounded-xl in-[.crm-hdr-stuck]:bg-fondo-pagina/80 in-[.crm-hdr-stuck]:backdrop-blur-lg in-[.crm-hdr-stuck]:backdrop-saturate-150 in-[[data-glass=off].crm-hdr-stuck]:bg-fondo-pagina in-[[data-glass=off].crm-hdr-stuck]:backdrop-blur-none print:shadow-none flex-nowrap items-center justify-between gap-4 px-5 py-2.5 max-sm:py-2 in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 print:mb-4"
       id="crmHeader"
     >
       <div className="header-title-section flex min-w-0 flex-1 basis-0 items-center gap-4 @max-lg:gap-3">
@@ -123,7 +123,7 @@ export function Encabezado() {
           <button
             className={cn(
               BOTON_CAB,
-              'header-menu-toggle max-sm:size-8 aria-pressed:border-primary/45 aria-pressed:bg-accent aria-pressed:text-foreground dark:aria-pressed:border-primary-claro/40  animable:transition-transform animable:hover:scale-110 animable:active:scale-95 [&_svg]:transition-transform [&_svg]:duration-300 aria-pressed:[&_svg]:-scale-x-100',
+              'header-menu-toggle max-md:hidden! aria-pressed:border-primary/45 aria-pressed:bg-accent aria-pressed:text-foreground dark:aria-pressed:border-primary-claro/40  animable:transition-transform animable:hover:scale-110 animable:active:scale-95 [&_svg]:transition-transform [&_svg]:duration-300 aria-pressed:[&_svg]:-scale-x-100',
             )}
             id="sidebarPin"
             title={fijo ? 'Soltar menú lateral' : 'Fijar menú lateral'}
@@ -147,7 +147,7 @@ export function Encabezado() {
 
       <div className="crm-header-actions flex flex-1 basis-0 flex-nowrap items-center justify-end gap-3 max-sm:gap-2 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
         <button
-          className={cn(BOTON_CAB, 'crm-header-notif-btn hdr-search-btn hidden @max-3xl:grid')}
+          className={cn(BOTON_CAB, 'crm-header-notif-btn hdr-search-btn hidden @max-3xl:grid max-md:hidden!')}
           id="hdrSearchBtn"
           type="button"
           title="Buscar"

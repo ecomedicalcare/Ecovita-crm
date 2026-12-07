@@ -19,3 +19,6 @@
 
 /* Equipos de menos de 300 px (CLAUDE.md pide 240 px): xxs:… solo aplica por debajo de 300 px. */
 @custom-variant xxs (@media (width < 300px));
+
+/* Celular en horizontal (M2 · RES-002): poco alto; la barra inferior se compacta y el encabezado no se queda fijo. */
+@custom-variant apaisado (@media (max-height: 500px) and (orientation: landscape));
