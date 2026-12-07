@@ -1,5 +1,10 @@
 # Flujo de migración del CRM (PHP → React + Next.js)
 
+> **Desde el 7-dic-2026 (Carlos): Ecognia no se relaciona con el CRM PHP.** Todo lo de este documento que pide leer,
+> comparar o igualar el PHP (paridad, «igual al CRM», `MAPA-CRM.md`, `git pull` de carcopilator) ya no aplica. Lo que
+> falte se diseña desde cero, se aprueba con Carlos y se construye con el kit. Siguen vigentes las reglas del kit, del
+> diseño, del responsive, de la seguridad y de las capturas.
+
 Objetivo: **el mismo sistema en lo que hace, reestructurado con la tecnología nueva** (React + Next.js, el kit de
 Ecognia), ordenado para que cualquier desarrollador pueda darle soporte. Este documento es la regla para todas las rondas.
 

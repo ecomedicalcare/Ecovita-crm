@@ -2,27 +2,26 @@
 
 ## Arranque y proceso
 - **Sesión nueva u otra cuenta: lee primero `docs/traspaso.md`.** Ahí está qué es el proyecto, con qué está hecho, dónde
-  quedamos y cómo configurar Claude Code. Al empezar cada chat haz su **arranque (§4)**: los 3 repos, las skills, los
+  quedamos y cómo configurar Claude Code. Al empezar cada chat haz su **arranque (§4)**: los repos (`Ecovita-crm` y `ecovita-skills`), las skills, los
   agentes de IA y los conectores. Coordina con la otra cuenta en «En curso».
 - Al cerrar cada ronda, actualiza «Dónde quedamos» del traspaso. Mientras trabajas, haz commit y push seguido y mantén
   «En curso»: el límite de uso puede cortar la sesión, y solo sobrevive lo que está en GitHub.
 - **Ahorro de tokens (Carlos, 28-nov-2026): sigue `docs/traspaso.md` §4.3.** Un chat nuevo por ronda, PR con fusión
   automática, pocas capturas y decisiones agrupadas.
 - **Planes por tema:** `docs/planes.md`. Cada línea es una regla vigente; lee el plan del tema antes de trabajar en él.
-- Responde en español. Este repo (Ecovita-crm) es Ecognia, el sucesor en React + Next.js del CRM ECOMEDICC (PHP).
-- **El CRM PHP está congelado (Carlos, 7-dic-2026):** ya no se trabaja en `ecomedicalcare/carcopilator` ni se trae lo
-  último de él antes de cada ronda (no más `git pull` ni `tools/extraer-*.mjs` por rutina). **Lo que falte en Ecognia se
-  diseña y se construye desde cero aquí**, con el kit y estas reglas, sin portar el PHP. carcopilator queda solo como
-  archivo de consulta (datos, tablas y permisos de la copia en /migracion), nunca como plantilla.
+- Responde en español. Este repo (Ecovita-crm) es **Ecognia**, el CRM de la clínica en React + Next.js.
+- **Ecognia no se relaciona con el CRM PHP (Carlos, 7-dic-2026):** el PHP (`ecomedicalcare/carcopilator`) está congelado y
+  no es referencia de nada: ni de funciones, ni de diseño, ni de impresos. No se lee, no se compara y no se porta. **Lo
+  que falte se diseña desde cero aquí**, se le propone a Carlos y se construye con lo que él apruebe, el kit y estas
+  reglas. La única excepción es técnica: la copia de datos de /migracion lee el MySQL viejo (solo lectura).
 - **Skills (Carlos):** al empezar cada sesión, conéctate a `ecomedicalcare/ecovita-skills` (con `add_repo` si falta) y
   lee sus skills. Si una skill aplica a lo que haces, síguela; si choca con estas reglas, mandan estas reglas.
-- **CONDICIÓN OBLIGATORIA (Carlos): no se avanza al próximo módulo hasta que el actual esté migrado COMPLETO.** Eso
-  incluye estilo, botones, JS, impresos (iguales al CRM y al tamaño de papel configurado), exportaciones y correos: todo,
-  sin cabos sueltos. Ningún botón queda abriendo el CRM. Ver `docs/flujo-migracion.md` §0.
-- **Sigue `docs/flujo-migracion.md`** en cada ronda. Cada módulo se **reestructura** con la tecnología y el kit nuevos.
-  **Se preservan todas sus funciones** (acciones, validaciones, cálculos, PDF, permisos, datos); **solo cambian el estilo
-  y el orden de cada acción.** La lista de paridad va en `docs/modulos/<clave>.md` y nada puede faltar. **No se replican
-  los errores del CRM PHP:** cada migración los corrige y los anota en la ficha.
+- **CONDICIÓN OBLIGATORIA (Carlos): no se avanza al próximo módulo hasta que el actual esté COMPLETO.** Completo es lo
+  que Carlos aprobó para ese módulo: estilo, botones, lógica, impresos (al tamaño de papel configurado), exportaciones y
+  correos, sin cabos sueltos. Ningún botón abre el CRM viejo.
+- **Sigue `docs/flujo-migracion.md`** en cada ronda (lo que en él compare con el PHP ya no aplica). Lo ya construido en
+  Ecognia conserva sus funciones (acciones, validaciones, cálculos, PDF, permisos, datos). La ficha de cada módulo
+  (`docs/modulos/<clave>.md`) es la lista de lo que Carlos aprobó, y nada de ella puede faltar.
 - Ramas: nunca trabajar en `main`, que es lo publicado. Cada ronda va en `modulo/<clave>` con un PR hacia `main`; al
   fusionar se despliega solo. Antes de cada commit, `npm run verificar`. Al terminar un módulo, actualiza
   `docs/modulos/README.md`.
@@ -31,9 +30,9 @@
 
 ## Datos, permisos y seguridad
 - La API usa **PostgreSQL** (`docs/postgres/plan.md`): consultas con `sel`/`uno`/`ej` de `lib/pg.ts`; tablas nuevas o
-  cambios solo con una migración nueva en `sql/pg/NNN-*.sql` (`node tools/sql-pg.mjs`). El MySQL del CRM se lee solo para
+  cambios solo con una migración nueva en `sql/pg/NNN-*.sql` (`node tools/sql-pg.mjs`). El MySQL del CRM viejo se lee solo para
   la copia en /migracion y nunca se escribe en él. Lo borrado va con `deleted_at` y las listas lo excluyen.
-- Mismos permisos que el PHP (`puede_*` en `seguridad.usuario_permisos`; `superadmin` = todos): `conAuth('puede_…')` en
+- Permisos `puede_*` en `seguridad.usuario_permisos` (`superadmin` = todos): `conAuth('puede_…')` en
   cada endpoint y `permiso` en `apps/web/src/modulos/registro.ts`.
 - **Seguridad:** cada módulo cumple `docs/seguridad.md`:
   - permiso por ruta y por acción;
@@ -45,7 +44,7 @@
 - Nunca subas `.env`, claves, SQL con datos ni nada de pacientes. Para desarrollo, una base con datos ficticios.
 - **Nada depende del CRM viejo (Carlos, 29-nov-2026):** los archivos van a la carpeta propia de Ecognia
   (`docs/plan-desvincular-crm.md`). Imágenes con `urlArchivo()` (`apps/web/src/lib/archivos.ts`) y, en la API,
-  `lib/imagenes.ts`. Las páginas PHP que aún no tienen versión aquí están solo en `lib/crm-pendiente.ts`: no se agregan.
+  `lib/imagenes.ts`. `lib/crm-pendiente.ts` solo se vacía: no se agregan enlaces al CRM viejo; lo que falte se construye aquí.
 
 ## Diseño (reglas de Carlos)
 - **CSS propio (Carlos, 1-dic-2026):** se migra a Tailwind v4 + shadcn/ui (`docs/plan-css-propio.md`). Lo nuevo cumple las
@@ -60,9 +59,8 @@
   cambio: qué se ve hoy, qué cambiaría y por qué. Solo se aplica lo que apruebe. Mandan el kit y estas reglas. Proceso:
   `docs/revision-impecable.md`.
 - **Diseño unificado:** todo el CRM usa el mismo kit (`apps/web/src/kit/`, sin estilos sueltos). Cada pieza (pestañas,
-  botones, contenedores, tablas, modales…) se ve igual en todos los módulos y **solo cambia el color de acento**. Si el
-  PHP tiene una variante distinta, no se copia: se usa la pieza del kit (`docs/flujo-migracion.md` §1b). La línea gráfica
-  sigue el CRM y `docs/guia-diseno-modulos.md` del repo PHP:
+  botones, contenedores, tablas, modales…) se ve igual en todos los módulos y **solo cambia el color de acento**. Toda
+  variante distinta se resuelve con la pieza del kit (`docs/flujo-migracion.md` §1b). La línea gráfica es la del kit:
   - pestañas liquid y botones `ck-btn`;
   - scroll sin barra nativa;
   - nada que dependa del mouse en táctil;

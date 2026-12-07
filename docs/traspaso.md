@@ -5,8 +5,8 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 
 ## 1. Qué es
 - **CRM ECOMEDICC** (clínica en República Dominicana): el CRM viejo en **PHP + MySQL** (repo `ecomedicalcare/carcopilator`).
-  **Congelado desde el 7-dic-2026** (Carlos): ya no recibe rondas y no se toma como plantilla; queda solo como archivo de
-  consulta (tablas, permisos y la copia de datos en /migracion).
+  **Congelado desde el 7-dic-2026** (Carlos): Ecognia no se relaciona con él (no es referencia de funciones, diseño ni
+  impresos). Solo la copia de datos de /migracion lee su MySQL.
 - **Ecognia** (este repo, `ecomedicalcare/Ecovita-crm`): la migración módulo por módulo a una app moderna. Conviven hasta el
   corte: el PHP sigue en uso y Ecognia se publica en un subdominio. Dueño y quien aprueba todo: **Carlos**.
 - **Skills del proyecto** (`ecomedicalcare/ecovita-skills`): plugins de Claude Code que se activan solos con este repo
@@ -41,12 +41,12 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 4. Arranque de una sesión en otra cuenta de Claude Code (Carlos, 26-nov-2026)
 Carlos migra módulos **en paralelo desde otra cuenta**. Cada chat nuevo, en cualquier cuenta, empieza con el **mismo equipo de
-trabajo** de esta: los 3 repos, las skills, los agentes de IA y los conectores. Así se sigue migrando y mejorando con el
+trabajo** de esta: los repos (`Ecovita-crm` y `ecovita-skills`), las skills, los agentes de IA y los conectores. Así se sigue migrando y mejorando con el
 mismo criterio.
 
 ### 4.1 Mensaje para pegar al empezar el chat
 > Lee `docs/traspaso.md` de `ecomedicalcare/Ecovita-crm` (rama `main`) y haz el arranque de la §4.2: conecta los repos
-> `ecomedicalcare/Ecovita-crm`, `ecomedicalcare/carcopilator` y `ecomedicalcare/ecovita-skills`, carga las skills y los
+> `ecomedicalcare/Ecovita-crm` y `ecomedicalcare/ecovita-skills`, carga las skills y los
 > agentes de IA, revisa los PR abiertos y las ramas `claude/*` de la otra cuenta, y continúa con: **[módulo o tarea]**.
 
 ### 4.3 Ahorro de tokens (Carlos, 28-nov-2026)
@@ -71,7 +71,6 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 1. **Repos:** los 3 tienen que estar en la sesión. Si falta alguno, la IA lo conecta sola con `add_repo` y lo clona en
    `/home/user/<repo>`:
    - `Ecovita-crm`: este repo, donde se trabaja;
-   - `carcopilator`: el CRM PHP congelado; solo se consulta si hace falta (no se hace `git pull` por rutina);
    - `ecovita-skills`: las skills del proyecto.
 2. **Skills** (regla de Carlos, CLAUDE.md):
    - Si los plugins cargan solos (`.claude/settings.json` declara el marketplace `ecomedicalcare/ecovita-skills` y activa
