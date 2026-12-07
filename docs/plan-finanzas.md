@@ -275,6 +275,12 @@ con `auditor-flujos`.
   - D1: quien debe tiene el informe firmado y enviado al médico tratante; se le retiene solo la entrega hasta que pague.
     Una urgencia sin factura no se firma, salvo urgente o crítico. Lo urgente o crítico nunca se retiene;
   - D10: permiso nuevo «Entregar informes y documentos», separado de «ver».
+- **D6–D9 (Carlos, 7-dic-2026, aprobadas):**
+  - D6: el certificado se crea en borrador y la barrera va al botón «Emitir»;
+  - D7: la consulta se cierra siempre (obligación legal) y recetas e indicaciones nunca se retienen; la barrera va solo a
+    lo que se entrega como informe (notas con PDF, reporte de salud);
+  - D8: lo anterior a `fin13_desde` queda como `legado`, sin bloqueo y sin rellenar órdenes;
+  - D9: el laboratorio queda reservado: su orden queda «solicitada» hasta que exista el módulo.
 - **Bloquear solo al firmar y entregar (Carlos, 7-dic-2026).** Sin factura no hay orden, pero con la orden creada el
   técnico y el médico adelantan el borrador hasta que se complete el pago.
 
