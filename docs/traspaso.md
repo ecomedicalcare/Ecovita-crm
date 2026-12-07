@@ -638,6 +638,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Finanzas fin-13 (esta cuenta, 7-dic), rama `claude/upbeat-ride-gb67if`, PR #303:** documentos ordenados (orden
+  fin-13 → fin-14 → fin-10 → fin-11; fin-15 proforma y anticipo aprobada), flu-6 y consulta legal hechas, y **13a hecha**
+  (migración **081**, `estadoCobro`, C80–C93; nada visible). Sigue 13b. Pendientes de Carlos: D1–D10 de
+  `docs/auditoria/flujo-6-clinico.md` §9.4. La otra cuenta no toca Finanzas.
 - **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**
   - Hecho: sin pie (Ayuda y Privacidad en el menú de la cuenta, línea legal en la entrada, «Volver arriba»); «En línea»
     fijo → aviso «Sin conexión» solo sin red; mini ventana «Privacidad y cookies» (migración **080**,

@@ -1,5 +1,10 @@
 # Finanzas + Seguridad de Ecognia: plan de ejecución por orden
 
+> **REEMPLAZADO (Carlos, 7-dic-2026).** No se ejecuta. Manda `docs/plan-finanzas.md`. Lo útil de aquí pasó a la ronda
+> **fin-14 · Integridad contable** de ese plan (triggers de cuadre e inmutabilidad, periodo cerrado, `idempotency_key`,
+> `public_id` en lo financiero, pruebas de concurrencia y redondeo). La auditoría de seguridad por niveles sigue en
+> `docs/plan-auditoria-seguridad.md` y va en la auditoría final. Rama, migraciones (079) y «sin PR» ya no aplican.
+
 > **Para quien ejecute:** usar superpowers:executing-plans (o subagent-driven-development). Los pasos usan casillas `- [ ]`.
 
 **Meta:** instalar las skills, agentes y guías de los tres documentos y ejecutar en orden la auditoría de seguridad y el cierre de brechas de los módulos financieros de Ecognia.

@@ -74,6 +74,7 @@ export * from './finanzas-ncf.js';
 export * from './finanzas-sucursales.js';
 export * from './finanzas-contactos.js';
 export * from './ventas.js';
+export * from './cobro-clinico.js';
 export * from './seguros.js';
 export * from './finanzas-ecf.js';
 export * from './tesoreria.js';
