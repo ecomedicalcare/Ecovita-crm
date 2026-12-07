@@ -4,6 +4,7 @@ import { Boton, BotonIcono, Icono } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { SECCIONES, moduloPorClave, puedeAlguno, puedeVer } from '../catalogo';
 import { NO_OCULTAR, claveSeccion, idItem, menuPersonal } from './menu';
+import { Nota, Titulo } from './piezas';
 
 /**
  * Pestaña «Orden y visibilidad del menú» (ejemplo de Carlos): por sección, cada elemento con el ojo (mostrar u ocultar),
@@ -25,11 +26,11 @@ export function MenuOrden({ prefs, cambiar }: Props) {
   const fila = (k: string, l: string, ico: string, ids: string[], i: number, clave: string, extra?: { sub?: boolean; principal?: boolean; esSub?: boolean }) => {
     const oculto = m.ocultos.includes(k), fijo = NO_OCULTAR.includes(k);
     return (
-      <li key={k} className={`pz-mn${oculto ? ' is-off' : ''}${extra?.esSub ? ' is-sub' : ''}`}>
+      <li key={k} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 transition hover:bg-muted ${oculto ? 'opacity-55' : ''} ${extra?.esSub ? 'ml-6' : ''}`}>
         <BotonIcono icono={oculto ? 'eye-off' : 'eye'} etiqueta={fijo ? `${l}: siempre visible` : `${oculto ? 'Mostrar' : 'Ocultar'} ${l}`} disabled={fijo} aria-pressed={!oculto}
           className={`pointer-coarse:size-11 ${oculto ? '' : 'text-primary dark:text-primary-claro'}`} onClick={() => ojo(k)} />
-        <Icono n={ico} /><span className="pz-mn__l">{l}{extra?.principal && <small> · en el menú principal</small>}</span>
-        <span className="pz-mn__acc">
+        <Icono n={ico} className="size-4 flex-none text-muted-foreground" /><span className={`min-w-0 flex-1 truncate text-sm ${oculto ? 'line-through' : ''}`}>{l}{extra?.principal && <small className="text-xs text-muted-foreground"> · en el menú principal</small>}</span>
+        <span className="flex gap-1">
           <BotonIcono icono="chevron-up" etiqueta={`Subir ${l}`} className="pointer-coarse:size-11" disabled={i === 0} onClick={() => mover(clave, ids, i, -1)} />
           <BotonIcono icono="chevron-down" etiqueta={`Bajar ${l}`} className="pointer-coarse:size-11" disabled={i === ids.length - 1} onClick={() => mover(clave, ids, i, 1)} />
           {extra?.esSub && <BotonIcono icono="chevron-right" etiqueta={`Mover ${l} al menú principal`} className="pointer-coarse:size-11" onClick={() => poner({ principal: [...m.principal, k] })} />}
@@ -38,22 +39,22 @@ export function MenuOrden({ prefs, cambiar }: Props) {
       </li>);
   };
   return (
-    <div className="pz-menu">
-      <p className="pz-nota">Reordena y oculta los elementos del menú. Usa «›» junto a un subelemento para mostrarlo como menú principal en la barra lateral. Se ve al instante.</p>
+    <div className="flex flex-col gap-4">
+      <Nota>Reordena y oculta los elementos del menú. Usa «›» junto a un subelemento para mostrarlo como menú principal en la barra lateral. Se ve al instante.</Nota>
       {secs.map((s, si) => {
         const clave = claveSeccion(s, si), items = s.items.filter(ve), ids = items.map(idItem);
         if (!items.length) return null;
         return (
-          <section key={clave} className="pz-menu__sec"><h6>{s.t ?? 'Inicio'}</h6>
-            <ul>{items.map((it, i) => typeof it === 'string'
+          <section key={clave} className="flex flex-col gap-1.5"><Titulo>{s.t ?? 'Inicio'}</Titulo>
+            <ul className="m-0 flex list-none flex-col gap-0.5 p-0">{items.map((it, i) => typeof it === 'string'
               ? fila(it, moduloPorClave.get(it)?.l ?? it, moduloPorClave.get(it)?.i ?? 'circle', ids, i, clave, { principal: m.principal.includes(it) })
-              : <li key={it.sub} className="pz-mn__grupo"><ul>
+              : <li key={it.sub}><ul className="m-0 flex list-none flex-col gap-0.5 p-0">
                 {fila(it.sub, it.l, it.i, ids, i, clave)}
                 {it.items.filter((k) => ve(k)).map((k, j, arr) => fila(k, moduloPorClave.get(k)?.l ?? k, moduloPorClave.get(k)?.i ?? 'circle', arr, j, `sub-${it.sub}`, { esSub: true }))}
               </ul></li>)}</ul>
           </section>);
       })}
-      {(m.ocultos.length > 0 || m.principal.length > 0 || Object.keys(m.orden).length > 0) && <Boton variante="ghost" tamano="sm" onClick={() => cambiar('menu', { orden: {}, ocultos: [], principal: [] })}><Icono n="rotate-ccw" /> Volver al menú de siempre</Boton>}
+      {(m.ocultos.length > 0 || m.principal.length > 0 || Object.keys(m.orden).length > 0) && <Boton variante="ghost" tamano="sm" className="self-start" onClick={() => cambiar('menu', { orden: {}, ocultos: [], principal: [] })}><Icono n="rotate-ccw" /> Volver al menú de siempre</Boton>}
     </div>
   );
 }

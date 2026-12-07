@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { colorValido } from '@ecovita/shared';
-import { Boton, Icono, Interruptor } from '@/kit';
+import { Boton, BotonIcono, Icono, Interruptor } from '@/kit';
+import { Input } from '@/components/ui/input';
+import { Lista } from '@/components/ecognia/Campos';
+import { MuestraColor } from './piezas';
 
 /** Campo de color del ejemplo de Carlos: la muestra abre el selector y al lado el código (#hex, rgba() o transparent). */
 const aHex = (c: string) => {
@@ -16,15 +19,14 @@ export function CampoColor({ etiqueta, valor, defecto, onCambiar, aviso }: { eti
   useEffect(() => setTxt(valor ?? ''), [valor]);
   const mal = txt.trim() !== '' && !colorValido(txt.trim());
   return (
-    <div className="pz-color">
-      <span className="pz-color__l">{etiqueta}</span>
-      <div className="pz-color__f">
-        <label className={`pz-color__m${valor === 'transparent' ? ' is-tr' : ''}`} style={{ background: valor || defecto }} title="Elegir color">
-          <input type="color" value={aHex(valor || defecto)} aria-label={`${etiqueta}: elegir`} onChange={(e) => onCambiar(e.target.value)} />
-        </label>
-        <input className={`pz-color__t${mal ? ' is-mal' : ''}`} value={txt} placeholder={`${defecto} (paleta)`} spellCheck={false} aria-label={`${etiqueta}: código`}
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <span className="text-xs font-bold tracking-wide">{etiqueta}</span>
+      <div className="flex items-center gap-2">
+        <MuestraColor color={valor || defecto} valor={aHex(valor || defecto)} etiqueta={`${etiqueta}: elegir`} onCambiar={onCambiar} />
+        <Input value={txt} placeholder={`${defecto} (paleta)`} spellCheck={false} aria-label={`${etiqueta}: código`} aria-invalid={mal || undefined}
+          className="h-10 font-mono text-xs font-semibold md:text-xs"
           onChange={(e) => { setTxt(e.target.value); const v = e.target.value.trim(); if (!v) onCambiar(undefined); else if (colorValido(v)) onCambiar(v); }} />
-        {valor && <button type="button" className="pz-color__x" title="Volver al de la paleta" aria-label={`${etiqueta}: volver al de la paleta`} onClick={() => onCambiar(undefined)}><Icono n="rotate-ccw" /></button>}
+        {valor && <BotonIcono icono="rotate-ccw" etiqueta={`${etiqueta}: volver al de la paleta`} onClick={() => onCambiar(undefined)} />}
       </div>
       {aviso && (
         <p role="status" className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-aviso-texto">
@@ -38,8 +40,7 @@ export function CampoColor({ etiqueta, valor, defecto, onCambiar, aviso }: { eti
 }
 
 export function CampoSelect({ etiqueta, valor, opciones, onCambiar }: { etiqueta: string; valor: string; opciones: readonly (readonly [string, string])[]; onCambiar: (v: string) => void }) {
-  return <label className="pz-color"><span className="pz-color__l">{etiqueta}</span>
-    <select className="pz-sel" value={valor} onChange={(e) => onCambiar(e.target.value)}>{opciones.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>;
+  return <Lista etiqueta={etiqueta} valor={valor} opciones={opciones.map(([v, t]) => ({ valor: v, etiqueta: t }))} onCambiar={onCambiar} />;
 }
 
 /** Fila con título, detalle y el interruptor del kit (Gráficos, Listados, Efectos). */
@@ -52,14 +53,14 @@ export function FilaInterruptor({ titulo, detalle, activo, onCambiar }: { titulo
   );
 }
 
-/** Sección desplegable con la barra en degradado del ejemplo. */
+/** Sección desplegable: barra con el tinte del acento y su contenido. */
 export function Seccion({ titulo, abierta, onAlternar, children, extra }: { titulo: string; abierta: boolean; onAlternar: () => void; children: ReactNode; extra?: ReactNode }) {
   return (
-    <section className="pz-sec">
+    <section>
       <button type="button" aria-expanded={abierta} onClick={onAlternar}
         className="group flex w-fit max-w-full min-w-60 cursor-pointer items-center gap-2.5 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 text-sm font-bold text-foreground transition-colors outline-none hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:w-full">
         <span className="flex-1 text-left">{titulo}</span>{extra}<Icono n="chevron-down" className="transition-transform group-aria-expanded:rotate-180" /></button>
-      <div className="pz-sec__b" hidden={!abierta}>{children}</div>
+      <div hidden={!abierta} className="px-1 pt-4 pb-1.5 animable:animate-in animable:fade-in-0 animable:slide-in-from-top-1">{children}</div>
     </section>
   );
 }

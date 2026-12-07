@@ -4,6 +4,7 @@ import { esSuperAdmin } from '@ecovita/shared';
 import { Boton, Icono, confirmar, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { api } from '@/lib/api';
+import { Muestras, Nota, Titulo } from './piezas';
 
 /**
  * Tema de la clínica (alcance aprobado por Carlos): el superadministrador guarda su apariencia como la de la clínica; quien
@@ -23,15 +24,15 @@ export function TemaClinica({ prefs, reemplazar }: { prefs: Preferencias; reempl
   };
   const mk = (t: Preferencias) => [t.colores.sbBg ?? '#ffffff', t.colores.sbActivo ?? '#1a66d6', t.colores.hdBg ?? '#ffffff', t.colores.bg ?? '#f1f5f9'];
   return (
-    <section className="pz-clinica">
-      <h6>Tema de la clínica</h6>
-      {tema === undefined ? <span className="pz-nota">Cargando…</span> : tema ? (
-        <div className="pz-clinica__c"><span className="pz-op__sw">{mk(tema).map((c, i) => <i key={i} style={{ background: c }} />)}</span>
-          <span><b>La clínica tiene un tema</b><small>Quien no personalizó nada lo ve al entrar.</small></span>
+    <section className="mt-5 flex flex-col gap-2.5 border-t border-border border-dashed pt-4">
+      <Titulo>Tema de la clínica</Titulo>
+      {tema === undefined ? <Nota>Cargando…</Nota> : tema ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-muted p-3"><Muestras colores={mk(tema)} />
+          <span className="flex min-w-40 flex-1 flex-col"><b className="text-sm">La clínica tiene un tema</b><small className="text-xs text-muted-foreground">Quien no personalizó nada lo ve al entrar.</small></span>
           <Boton variante="soft" onClick={() => { reemplazar(tema); toast('ok', 'Aplicaste el tema de la clínica.'); }}><Icono n="palette" /> Aplicar a mi usuario</Boton>
           {sa && <Boton variante="ghost" tamano="sm" onClick={() => void quitar()}>Quitar</Boton>}</div>
-      ) : <span className="pz-nota">La clínica todavía no tiene un tema{sa ? '.' : ': lo define el superadministrador.'}</span>}
-      {sa && <Boton variante="primary" onClick={() => void guardar()}><Icono n="building-2" /> Guardar mi apariencia como tema de la clínica</Boton>}
+      ) : <Nota>La clínica todavía no tiene un tema{sa ? '.' : ': lo define el superadministrador.'}</Nota>}
+      {sa && <Boton variante="primary" className="self-start" onClick={() => void guardar()}><Icono n="building-2" /> Guardar mi apariencia como tema de la clínica</Boton>}
     </section>
   );
 }

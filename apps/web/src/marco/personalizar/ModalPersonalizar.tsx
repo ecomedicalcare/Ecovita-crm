@@ -11,7 +11,6 @@ import { Prefijos } from './Prefijos';
 import { Listado } from './Listado';
 import { esSuperAdmin, tienePermiso, type PermisoPedido } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
-import './personalizar.css';
 
 /**
  * «Personalizar apariencia» (Carlos, 24-nov-2026) sobre las piezas del kit (auditoría 6-dic, L1): Modal con alto fijo (no
