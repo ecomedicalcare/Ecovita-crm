@@ -48,7 +48,6 @@ export function Pulso({ s, irChip }: Props) {
   return (
     <div className="eco-pac-pulso">
       <article className="eco-pac-blob eco-pac-blob--main">
-        <i className="eco-pac-blob__shape" aria-hidden="true" />
         <span className="eco-pac-blob__lbl">Pacientes activos</span>
         <b className="eco-pac-big"><Contador valor={s.activos} /></b>
         <div className="eco-pac-delta">
@@ -63,7 +62,6 @@ export function Pulso({ s, irChip }: Props) {
       </article>
 
       <article className="eco-pac-blob eco-pac-blob--ring">
-        <i className="eco-pac-blob__shape" aria-hidden="true" />
         <span className="eco-pac-blob__lbl">Salud de los expedientes</span>
         <div className="eco-pac-ringwrap">
           <div className="eco-pac-ring" style={{ ['--p' as string]: s.compProm }} role="img" aria-label={`Completitud promedio ${s.compProm} %`}>
@@ -84,7 +82,6 @@ export function Pulso({ s, irChip }: Props) {
       </article>
 
       <article className="eco-pac-blob eco-pac-blob--care">
-        <i className="eco-pac-blob__shape" aria-hidden="true" />
         <span className="eco-pac-blob__lbl">Requieren atención</span>
         <ul className="eco-pac-care">
           {care.length ? care.map(([t, i, txt, sub, chip]) => {

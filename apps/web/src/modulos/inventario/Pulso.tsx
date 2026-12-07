@@ -25,7 +25,7 @@ export function PulsoInv({ r, vista }: { r: ResumenInv | undefined; vista: (v: V
   const k = r.kpi, tot = Math.max(1, SALUD.reduce((a, [c]) => a + k[c], 0)), hay = r.serie.some((x) => x.e || x.s);
   const e30 = r.serie.reduce((a, x) => a + x.e, 0), s30 = r.serie.reduce((a, x) => a + x.s, 0), maxA = Math.max(1, ...r.areas.map((a) => a.v));
   return (
-    <div className="ck-card ck-pulse iv-pulse"><span className="ck-pulse__shape" aria-hidden="true" />
+    <div className="ck-card ck-pulse iv-pulse">
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Valor del inventario</span>
         <span className="ck-big iv-valor"><small className="iv-rd">RD$</small><Contador valor={Math.round(k.valor)} /></span>

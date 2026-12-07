@@ -29,7 +29,6 @@ export function Hero({ m, op, editar, cambio, salir }: { m: Medico; op: Opciones
         {m.esMio && <span className="md-mio-chip"><Icono n="badge-check" /> Vinculado a tu usuario</span>}
       </nav>
       <section className="md-hero ck-card">
-        <span className="md-hero__blob" aria-hidden="true" />
         <div className="md-hero__main">
           <Avatar foto={m.foto} nombre={m.nombreCompleto} sexo={m.sexo} tam="lg" />
           <div className="md-hero__id">

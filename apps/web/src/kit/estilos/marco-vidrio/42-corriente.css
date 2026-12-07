@@ -1,13 +1,13 @@
 /* ── Corriente de fondo: color y estilos (Carlos, 25-nov-2026) ──────────────────────────────────────────────────────
-   Claro: neutro gris azulado (se nota sin cansar la vista), NUNCA el color de la paleta. Oscuro: el de la paleta.
+   Claro: neutro gris azulado suave, NUNCA el color de la paleta (Carlos, 7-dic-2026: también la franja y el fondo). Oscuro: la paleta, tenue.
    Color propio por modo (Personalizar › Tema y paleta): data-cur-l / data-cur-d con --cur-l1/2 y --cur-d1/2. */
 html[data-shell="v2"] {
-    --cur-a: #64748b; --cur-b: #94a3b8;
-    --cur-1: color-mix(in srgb, var(--cur-a) 20%, transparent); --cur-2: color-mix(in srgb, var(--cur-b) 24%, transparent);
-    --cur-3: color-mix(in srgb, var(--cur-b) 16%, transparent); --cur-s: color-mix(in srgb, var(--cur-a) 9%, transparent);
+    --cur-a: #8aa0bd; --cur-b: #c3d0e0;
+    --cur-1: color-mix(in srgb, var(--cur-a) 13%, transparent); --cur-2: color-mix(in srgb, var(--cur-b) 22%, transparent);
+    --cur-3: color-mix(in srgb, var(--cur-b) 14%, transparent); --cur-s: color-mix(in srgb, var(--cur-a) 6%, transparent);
 }
 html[data-shell="v2"][data-theme="dark"] {
-    --cur-a: var(--eco-acc); --cur-b: var(--eco-acc2); --cur-1: var(--eco-cur-1); --cur-2: var(--eco-cur-2); --cur-3: var(--eco-cur-3); --cur-s: var(--eco-cur-s);
+    --cur-a: var(--eco-acc); --cur-b: var(--eco-acc2); --cur-1: color-mix(in srgb, var(--eco-acc) 14%, transparent); --cur-2: color-mix(in srgb, var(--eco-acc2) 8%, transparent); --cur-3: color-mix(in srgb, var(--eco-acc) 9%, transparent); --cur-s: var(--eco-cur-s);
 }
 html[data-shell="v2"]:not([data-theme="dark"])[data-cur-l="on"] {
     --cur-a: var(--cur-l1); --cur-b: var(--cur-l2);

@@ -13,7 +13,7 @@
     --sg-bd:      rgba(255, 255, 255, .9);
     --sg-hi:      rgba(255, 255, 255, 1);
     --sg-edge:    rgba(120, 160, 220, .26);
-    --sg-shadow:  0 14px 40px rgba(20, 50, 110, .12), 0 2px 6px rgba(20, 50, 110, .05);
+    --sg-shadow:  0 1px 2px rgba(15, 23, 42, .06), 0 10px 24px -8px rgba(20, 50, 110, .14), 0 28px 60px -20px rgba(20, 50, 110, .24);
     --sg-flow-a:  rgba(59, 139, 255, .26);   /* RONDA 57b · antes .14: en claro casi no se veía */
     --sg-flow-b:  rgba(0, 212, 168, .2);     /* RONDA 57b · antes .09 */
     --sg-hov:     rgba(59, 139, 255, .09);

@@ -91,10 +91,8 @@
     --shadow-float-hover: 0 18px 38px -14px rgba(0, 115, 230, 0.32), 0 4px 10px rgba(16, 24, 40, 0.07);
     --shadow-float-modal: 0 28px 70px -18px rgba(15, 23, 42, 0.38), 0 4px 12px rgba(15, 23, 42, 0.08);
 
-    /* Fondo aurora (manchas muy suaves ancladas arriba; no se repite) */
-    --aurora:
-        radial-gradient(900px 460px at 6% -4%,  rgba(51, 150, 255, 0.12), transparent 62%),
-        radial-gradient(760px 420px at 96% 0%,  rgba(168, 85, 247, 0.08), transparent 60%);
+    /* Fondo: una luz neutra muy suave arriba (sin color de paleta en claro; Carlos, 7-dic-2026) */
+    --aurora: radial-gradient(900px 460px at 6% -4%, rgba(138, 160, 189, 0.10), transparent 62%);
 }
 
 [data-theme="dark"] {

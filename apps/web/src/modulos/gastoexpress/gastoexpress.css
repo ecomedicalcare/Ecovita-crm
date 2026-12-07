@@ -1,6 +1,5 @@
 /* fin-7b2: Gasto Express (todo con el acento del módulo: var(--ck-acc)) */
 .gx-hero { display: grid; gap: .35rem; padding: 1.2rem 1.3rem; position: relative; overflow: hidden; }
-.gx-hero::after { content: ''; position: absolute; inset: auto -20% -60% 40%; height: 140%; background: radial-gradient(closest-side, color-mix(in srgb, var(--ck-acc) 16%, transparent), transparent); pointer-events: none; }
 .gx-hero small { font-size: .76rem; color: var(--ck-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .gx-hero__total { font-size: clamp(1.7rem, 5vw, 2.5rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .gx-hero__meta { display: flex; flex-wrap: wrap; gap: .4rem; }

@@ -6,10 +6,10 @@
 .eco-gu-kpis { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); }
 .eco-gu-kpi {
   --k: var(--ck-acc); position: relative; display: flex; align-items: center; gap: .8rem; padding: .95rem 1rem; min-width: 0; text-align: left;
-  font: inherit; color: inherit; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  font: inherit; color: inherit; overflow: hidden;
 }
 .eco-gu-kpi.is-link { cursor: pointer; }
-@media (hover: hover) and (pointer: fine) { .eco-gu-kpi:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--k) 45%, transparent); } }
+@media (hover: hover) and (pointer: fine) { .eco-gu-kpi:hover { border-color: color-mix(in srgb, var(--k) 45%, transparent); } }
 .eco-gu-kpi.is-link:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
 .eco-gu-kpi__ico { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; flex-shrink: 0; border-radius: 15px 12px 15px 12px; color: var(--k); background: color-mix(in srgb, var(--k) 13%, transparent); font-size: 1.15rem; }
 .eco-gu-kpi__txt { display: grid; gap: .05rem; min-width: 0; flex: 1; }

@@ -16,7 +16,6 @@ export function PulsoDinero({ celdas, etiqueta = 'Pulso financiero', error, onRe
   if (!celdas) return <section className="ck-card ck-pulse ck-pulsod" aria-label={etiqueta} aria-busy="true"><div className="eco-esqueleto"><i /><i /></div></section>;
   return (
     <section className={`ck-card ck-pulse ck-pulsod is-${celdas.length}`} aria-label={etiqueta} aria-live="polite">
-      <span className="ck-pulse__shape" aria-hidden="true" />
       {celdas.map((c, i) => (
         <Link key={c.clave} to={c.ruta} className="ck-pulse__cell ck-pulsod__cell" style={{ ['--i' as string]: i }}>
           <span className="ck-lbl"><Icono n={c.icono} /> {c.etiqueta}</span>

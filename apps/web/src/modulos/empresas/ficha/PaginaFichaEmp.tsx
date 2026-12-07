@@ -47,7 +47,6 @@ export function PaginaFichaEmp() {
         </div>
       </div>
       <section className="ck-card emp-hero" style={{ ['--k' as string]: colorEmp(id) }}>
-        <span className="ck-pulse__shape" />
         <LogoEditable id={id} nombre={e.nombre} logo={e.logo} editar={d.perm.editar} />
         <div className="emp-hero__t">
           <h1 className="emp-hero__nombre">{e.nombre}</h1>
