@@ -131,7 +131,7 @@
   .eco-pac-ringwrap { flex-direction: column; align-items: stretch; } .eco-pac-ring { align-self: center; }
   .eco-pac-chart__box { height: 240px; }
   .eco-pac .ck-sec__head .ck-sec__end { margin-left: 0; }
-  .eco-pac-filtros__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eco-pac-filtros__grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
   .eco-pac-buscar .ck-kbd { display: none; }
 }
 html[data-motion="off"] .eco-pac *, html[data-motion="off"] .eco-pac *::before { animation: none !important; }

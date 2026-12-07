@@ -28,7 +28,6 @@
    pasan a una columna, los campos nunca son más anchos que su caja y los códigos o textos largos se parten.
    tools/qa-responsive.cjs revisa 240 y 280 px. */
 @media (max-width: 299.98px) {
-  html { font-size: 13px; }
   .ck-page { padding-inline: .45rem !important; }
   .ck-card, .ck-lista, .ck-vidrio { padding-inline: .6rem; }
   .ck-page :is(input, select, textarea, .ck-input, .ck-select, .ck-search) { min-width: 0; max-width: 100%; }
@@ -39,7 +38,6 @@
   .ck-page :is([class$="__kpis"], [class*="-kpis"], .ck-cifras, .ck-filters__more) { grid-template-columns: minmax(0, 1fr) !important; }
   .ck-page :is(small, b, strong, span) { overflow-wrap: anywhere; }
 }
-@media (max-width: 259.98px) { html { font-size: 12px; } }
 @media (max-width: 299.98px) {
   .ag-franja { display: grid; grid-template-columns: minmax(0, 1fr); }
   .ag-kpi { width: 100%; }

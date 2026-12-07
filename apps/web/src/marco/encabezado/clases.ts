@@ -7,7 +7,7 @@
 
 /** Botón cuadrado de la cabecera (fijar menú, lupa, campana, Personalizar, hora y clima en el celular). */
 export const BOTON_CAB =
-  'relative grid size-8.5 shrink-0 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground pointer-coarse:size-10 xxs:size-8 dark:hover:bg-foreground/8 [&_svg]:size-4.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'relative grid size-8.5 shrink-0 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground pointer-coarse:size-11 xxs:size-10 dark:hover:bg-foreground/8 [&_svg]:size-4.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 /** Ventana que cuelga de la cabecera (resultados del buscador, notificaciones, hora y clima). */
 export const VENTANA_CAB =

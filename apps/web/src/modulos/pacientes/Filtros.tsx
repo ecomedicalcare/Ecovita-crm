@@ -62,7 +62,7 @@ export function Filtros({ f, poner, conteo, op }: Props) {
     <div className="ck-card eco-pac-filtros">
       <label className="ck-search eco-pac-buscar">
         <Icono n="search" />
-        <input ref={ref} type="search" className="ck-input" autoComplete="off" placeholder="Nombre, cédula, teléfono, correo, código o expediente…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar pacientes" />
+        <input ref={ref} type="search" className="ck-input" autoComplete="off" placeholder="Buscar paciente…" title="Nombre, cédula, teléfono, correo, código o expediente" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar pacientes" />
         <span className="ck-kbd">/</span>
       </label>
       <div className="ck-chips eco-pac-chips" role="group" aria-label="Filtros inteligentes">

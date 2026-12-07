@@ -23,7 +23,7 @@ export function FiltrosPacsUI({ f, op, q, setQ, poner, quitar }: { f: FiltrosPac
     <section className="ck-card px-fil" role="search">
       <div className="px-fil__fila">
         <div className="ck-search px-fil__q"><Icono n="search" /><input id="pxBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder="Paciente, cédula, número o tipo de estudio…" autoComplete="off" aria-label="Buscar" /><span className="ck-kbd">/</span></div>
+          placeholder="Buscar estudio…" title="Paciente, cédula, número o tipo de estudio" autoComplete="off" aria-label="Buscar" /><span className="ck-kbd">/</span></div>
         <div className="px-fil__mods" role="group" aria-label="Modalidad">
           {MODALIDADES_PACS.map((m) => { const on = f.modalidad === m; return (
             <button key={m} type="button" className={`px-fil__chip${on ? ' is-on' : ''}`} aria-pressed={on} title={MODALIDAD_PACS[m].l}

@@ -2,10 +2,10 @@
   "fecha": "2026-12-07",
   "totales": {
     "hojas": 199,
-    "lineas": 16054,
+    "lineas": 16052,
     "hex": 2444,
     "important": 268,
-    "medias": 657,
+    "medias": 656,
     "lineasPhp": 2452,
     "hojasEnModulos": 107,
     "variablesUnicas": 683,
@@ -38,10 +38,10 @@
     },
     "kit": {
       "hojas": 20,
-      "lineas": 1301,
+      "lineas": 1299,
       "hex": 161,
       "important": 18,
-      "medias": 50
+      "medias": 49
     },
     "ecovita": {
       "hojas": 32,
@@ -73,7 +73,7 @@
     },
     "nuevo": {
       "hojas": 15,
-      "lineas": 2497,
+      "lineas": 2500,
       "hex": 58,
       "important": 9,
       "medias": 39
