@@ -6,7 +6,7 @@ igual que si estuviera en `CLAUDE.md`. Antes de trabajar en un tema, lee su plan
 | Tema | Plan y regla |
 |---|---|
 | Configuraciones | 6 áreas + la pestaña Configuración del Communication Hub; las vistas de Certificados, PACS, Evaluación, Ítems… iguales al CRM. `docs/plan-configuracion.md` (versión 3) |
-| Finanzas (Carlos, 24-nov) | Por rondas según `docs/plan-finanzas.md` (fin-1 … fin-12); cada sección de Configuraciones › Finanzas nace con el módulo que la usa |
+| Finanzas (Carlos, 24-nov) | Por rondas según `docs/plan-finanzas.md` (fin-1 … fin-13); fin-13: ningún informe clínico se firma ni se entrega sin factura cobrada o cubierta (Carlos, 7-dic); cada sección de Configuraciones › Finanzas nace con el módulo que la usa |
 | Nómina, Ponche y Honorarios | `docs/plan-nomina.md` (nom, pon y hon). Propuesta: se construye solo lo que Carlos apruebe; los parámetros legales van con vigencia, nunca en el código |
 | Vendedor, sucursal e impresos B01/B02 y e-CF (27-nov) | `docs/plan-facturacion-sucursales.md` (fac-1 … fac-3). Una sola secuencia NCF para toda la empresa; el e-CF con la representación impresa de la DGII |
 | Reportes | `docs/plan-reportes.md` (rep-1 … rep-7). Una pantalla con grupos; migra los clínicos del PHP y suma los comerciales y la conciliación de inventario; los contables se abren desde ahí, sin duplicarlos |

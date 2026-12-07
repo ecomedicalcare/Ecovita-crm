@@ -49,7 +49,8 @@ function ficha(d: DocPacs, vig: string, vencido: boolean) {
 <td style="text-align:right;font-size:7.5pt">${vig ? `<strong style="color:${vencido ? '#b91c1c' : '#047857'}">${h(vig)}</strong>` : ''}</td></tr></table>
 ${lin([['Paciente:', `${p.nombre} ${p.apellido}`.trim(), 58], ['Edad:', p.edad != null ? `${p.edad} años` : '', 14], ['Sexo:', sx, 16]])}
 ${lin([[`${h(p.doc_lbl)}:`, p.doc, 22], ['Seguro:', p.seguro, 34], ['Fecha:', larga(fecha(e.fecha)), 26]])}
-${lin([['Modalidad:', e.modalidad, 9], ['Estudio solicitado:', [tituloEst(e.tipo), e.region].filter((x) => x.trim()).join(' · '), 36], ['Prioridad:', prio, 9, true], ['Solicitante:', e.solicitante, 18]])}
+${lin([['Modalidad:', e.modalidad, 9], ['Estudio solicitado:', tituloEst(e.tipo), 36], ['Prioridad:', prio, 9, true], ['Solicitante:', e.solicitante, 18]])}
+${e.region.trim() ? lin([['Región anatómica:', e.region, 80]]) : ''}
 </div><div class="ev-raya">&nbsp;</div>`;
 }
 
