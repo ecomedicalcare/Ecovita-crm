@@ -107,7 +107,7 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
           {columnas.map((c) => <div key={c.clave}>{c.citas.filter((x) => !x.hora).map((x) => <Bloque key={x.id} c={x} abrir={abrir} plano marcas={marcas} />)}</div>)}
         </div>
       )}
-      <div className={REJ.cuerpo} ref={caja}>
+      <div className={REJ.cuerpo} ref={caja} tabIndex={0} role="region" aria-label="Calendario de citas (se desliza)">
         <div className={REJ.horas} style={{ height: horas.length * PX }}>
           {horas.map((h) => <span key={h} style={{ top: y(h) }}>{h12(hhmm(h)).replace(':00', '')}</span>)}
           {sitio && !arr.fant && <b className={REJ.pista} aria-hidden="true" style={{ top: y(sitio.min) }}>{h12(hhmm(sitio.min))}</b>}

@@ -59,7 +59,7 @@ export const AVISO = {
   caja: 'aviso-tv__caja relative flex max-w-tv flex-col items-center gap-tv-aviso',
   etiqueta: 'text-tv-etiqueta font-extrabold text-tv-lila uppercase',
   turno: (prueba: boolean) =>
-    cn('aviso-tv__tn font-black tracking-tighter text-white tabular-nums', prueba ? 'text-tv-prueba' : 'text-tv-turno'),
+    cn('aviso-tv__tn ico-em font-black tracking-tighter text-white tabular-nums', prueba ? 'text-tv-prueba' : 'text-tv-turno'),
   nombre: 'max-w-tv text-tv-llamado font-extrabold tracking-tight wrap-anywhere',
   destino: 'text-tv-destino font-bold text-tv-lila-claro',
   estudio: 'text-tv-estudio text-tv-tenue',
@@ -68,7 +68,7 @@ export const AVISO = {
 export const ACTIVAR = {
   raiz: 'absolute inset-0 z-60 grid cursor-pointer place-items-center velo-tv',
   caja: 'flex max-w-tv-caja flex-col items-center gap-4.5 rounded-isla text-center caja-tv',
-  campana: 'text-tv-campana',
+  campana: 'ico-em text-tv-campana',
   pregunta: 'text-tv-pregunta tracking-tight',
   ayuda: 'max-w-184 text-tv-ayuda text-tv-tenue',
   si: 'cursor-pointer rounded-full border-0 font-extrabold text-white boton-tv',
