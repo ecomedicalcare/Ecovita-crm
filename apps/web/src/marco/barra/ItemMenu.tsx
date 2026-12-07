@@ -17,9 +17,9 @@ export function Contador({ b }: { b: Insignia | null }) {
       className={cn(
         `badge-count badge-count--${b[1]} inline-flex h-4.75 min-w-5 items-center justify-center justify-self-end rounded-full px-1.5 text-2xs font-bold tabular-nums transition-opacity duration-150 pointer-fine:h-4 pointer-fine:min-w-4.5 pointer-fine:px-1.25`,
         CONTADOR[b[1]] ?? CONTADOR.muted,
-        // Colapsado: los urgentes quedan como un punto sobre el ícono; los demás se esconden
+        // Colapsado: los urgentes quedan como un punto redondo en la esquina del ícono (el tamaño con ! gana al de pointer-fine); los demás se esconden
         b[1] === 'danger' || b[1] === 'warn'
-          ? 'md:in-[.collapsed]:absolute md:in-[.collapsed]:top-1.5 md:in-[.collapsed]:left-1/2 md:in-[.collapsed]:ml-1.5 md:in-[.collapsed]:size-2.25 md:in-[.collapsed]:min-w-0 md:in-[.collapsed]:border-2 md:in-[.collapsed]:border-card md:in-[.collapsed]:p-0 md:in-[.collapsed]:text-transparent md:in-[.collapsed]:ring-0'
+          ? 'md:in-[.collapsed]:absolute md:in-[.collapsed]:top-2.5 md:in-[.collapsed]:left-1/2 md:in-[.collapsed]:ml-1 md:in-[.collapsed]:size-2.5! md:in-[.collapsed]:min-w-0! md:in-[.collapsed]:border-2 md:in-[.collapsed]:border-card md:in-[.collapsed]:p-0! md:in-[.collapsed]:text-transparent md:in-[.collapsed]:ring-0'
           : 'md:in-[.collapsed]:hidden',
         b[1] === 'warn' && 'md:in-[.collapsed]:bg-aviso',
         'group-has-[.crm-fav-btn]/item:group-hover/item:not-in-[.collapsed]:opacity-0',

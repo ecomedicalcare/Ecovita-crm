@@ -8,10 +8,11 @@ import { TarjetaAcceso } from './TarjetaAcceso';
 import { crearEmpresa, estadoEmpresa, marcarEmpresa, padronEmpresa } from './empresaSesion';
 
 /**
- * Seleccionar empresa (pedido de Carlos, 25-nov-2026; como Kontab): solo el usuario principal la ve al entrar. Con la
+ * Seleccionar empresa (pedido de Carlos, 25-nov-2026; como Kontab): todo usuario la ve al entrar (7-dic-2026). Con la
  * empresa ya creada (los datos de Mi empresa, que vienen del CRM) se elige con un toque; sin empresa, «Cree su primera
  * empresa»: RNC o cédula (el padrón de la DGII llena la razón social), razón social, nombre comercial, dirección, teléfono,
- * correo y régimen fiscal. Los invitados por el superadministrador nunca ven este paso.
+ * correo y régimen fiscal. «Crear nueva empresa» solo para el superadministrador; varias empresas llegan con el
+ * multiempresa (docs/plan-escritorio-offline.md §6).
  */
 const ini = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || 'E';
 const VACIO = { rnc: '', razon_social: '', nombre_comercial: '', direccion: '', telefono: '', correo: '', regimen: 'juridica' };
@@ -19,10 +20,10 @@ const VACIO = { rnc: '', razon_social: '', nombre_comercial: '', direccion: '', 
 export function PaginaEmpresa() {
   const { usuario, salir } = useAuth(), ir = useNavigate(), loc = useLocation();
   const desde = ((loc.state as { desde?: string } | null)?.desde ?? '/').replace(/^\/empresa.*/, '/');
-  const [emp, setEmp] = useState<EmpresaSesion | null | undefined>(undefined), [crear, setCrear] = useState(false);
+  const [emp, setEmp] = useState<EmpresaSesion | null | undefined>(undefined), [crear, setCrear] = useState(false), [puedeCrear, setPuedeCrear] = useState(false);
   const [f, setF] = useState(VACIO), [tipo, setTipo] = useState<'rnc' | 'cedula'>('rnc'), [malo, setMalo] = useState('');
   const { aviso, avisar } = useAviso(), btn = useBoton('Crear empresa y entrar');
-  useEffect(() => void estadoEmpresa().then((r) => setEmp(r.empresa)).catch((e: Error) => { setEmp(null); avisar('err', e.message); }), [avisar]);
+  useEffect(() => void estadoEmpresa().then((r) => { setEmp(r.empresa); setPuedeCrear(r.puedeCrear); }).catch((e: Error) => { setEmp(null); avisar('err', e.message); }), [avisar]);
   const dig = f.rnc.replace(/\D/g, ''), largo = tipo === 'rnc' ? 9 : 11;
   useEffect(() => {
     if (dig.length !== largo) return;
@@ -53,10 +54,16 @@ export function PaginaEmpresa() {
               {emp.direccion && <small>{emp.direccion}</small>}</span>
             <Icono n="arrow-right" />
           </button>
-        ) : !crear ? (
+        ) : null}
+      {emp && !crear && puedeCrear && (
+        <button type="button" className="au-emp__nueva" onClick={() => avisar('warn', 'Varias empresas, cada una con sus datos aparte, llegan con el modo multiempresa. Hoy los datos de esta se cambian en Configuraciones › Mi empresa.')}>
+          <Icono n="plus" /> Crear nueva empresa
+        </button>
+      )}
+      {emp === undefined || (emp && !crear) ? null : !crear ? (
           <div className="au-emp__vacia">
-            <span className="au-emp__vacia-ico"><Icono n="building-2" /></span><b>Cree su primera empresa</b><small>Configure su empresa para empezar a usar el sistema.</small>
-            <button type="button" className="au-emp__nueva" onClick={() => setCrear(true)}><Icono n="plus" /> Crear nueva empresa</button>
+            <span className="au-emp__vacia-ico"><Icono n="building-2" /></span><b>{puedeCrear ? 'Cree su primera empresa' : 'Todavía no hay empresa'}</b><small>{puedeCrear ? 'Configure su empresa para empezar a usar el sistema.' : 'Pídale al administrador que la cree.'}</small>
+            {puedeCrear && <button type="button" className="au-emp__nueva" onClick={() => setCrear(true)}><Icono n="plus" /> Crear nueva empresa</button>}
           </div>
         ) : (
           <form noValidate onSubmit={(e) => void enviar(e)} className="au-emp__form">

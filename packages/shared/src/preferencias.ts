@@ -12,6 +12,8 @@ export interface Preferencias {
   /** La paleta que el usuario marcó como suya: «Restablecer» vuelve a ella (Ecognia; el CRM PHP la ignora). */
   paleta_defecto: Exclude<Preferencias['paleta'], 'marino'>;
   sidebar: 'vidrio' | 'marino';
+  /** Ítem activo del menú lateral: tinte suave del acento o relleno con el color de la paleta, como Kontab (Carlos, 7-dic-2026). */
+  sb_activo: 'suave' | 'paleta';
   densidad: 'compacta' | 'comoda' | 'amplia';
   contenedor: 'fluido' | 'encajado';
   corriente: boolean;
@@ -31,7 +33,7 @@ export interface Preferencias {
 }
 
 export const PREFERENCIAS_DEFECTO: Preferencias = {
-  tema: 'auto', paleta: 'aurora', paleta_defecto: 'aurora', sidebar: 'vidrio', densidad: 'comoda', contenedor: 'fluido',
+  tema: 'auto', paleta: 'aurora', paleta_defecto: 'aurora', sidebar: 'vidrio', sb_activo: 'suave', densidad: 'comoda', contenedor: 'fluido',
   corriente: true, corriente_fx: CORRIENTE_DEF, movimiento: true, vidrio: true, colores: {}, tam: { ...TAM_PZ_DEF }, fondo: '', fondoOtras: '', menu: MENU_DEF, graficos: GRAF_DEF, listas: LISTAS_DEF,
 };
 
@@ -40,6 +42,7 @@ const PERMITIDOS = {
   paleta: ['aurora', 'cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo', 'marino'],
   paleta_defecto: ['aurora', 'cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo'],
   sidebar: ['vidrio', 'marino'],
+  sb_activo: ['suave', 'paleta'],
   densidad: ['compacta', 'comoda', 'amplia'],
   contenedor: ['fluido', 'encajado'],
 } as const;
