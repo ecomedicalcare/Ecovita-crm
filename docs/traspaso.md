@@ -4,8 +4,9 @@ Este archivo es la **memoria del proyecto**: qué es, con qué está hecho, dón
 cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están en [`../CLAUDE.md`](../CLAUDE.md) y mandan.
 
 ## 1. Qué es
-- **CRM ECOMEDICC** (clínica en República Dominicana): hoy en producción en **PHP + MySQL** (repo
-  `ecomedicalcare/carcopilator`, se entrega por zip/FTP; `MAPA-CRM.md` dice qué archivos, tablas y permisos tiene cada módulo).
+- **CRM ECOMEDICC** (clínica en República Dominicana): el CRM viejo en **PHP + MySQL** (repo `ecomedicalcare/carcopilator`).
+  **Congelado desde el 7-dic-2026** (Carlos): Ecognia no se relaciona con él (no es referencia de funciones, diseño ni
+  impresos). Solo la copia de datos de /migracion lee su MySQL.
 - **Ecognia** (este repo, `ecomedicalcare/Ecovita-crm`): la migración módulo por módulo a una app moderna. Conviven hasta el
   corte: el PHP sigue en uso y Ecognia se publica en un subdominio. Dueño y quien aprueba todo: **Carlos**.
 - **Skills del proyecto** (`ecomedicalcare/ecovita-skills`): plugins de Claude Code que se activan solos con este repo
@@ -27,9 +28,8 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 secretos + build. Debe pasar antes de cada commit.
 
 ## 3. Cómo se trabaja (resumen; el detalle está en CLAUDE.md y `docs/flujo-migracion.md`)
-1. Antes de un módulo: leer su sección en `MAPA-CRM.md` (carcopilator) y su PHP/JS/CSS; lista de paridad en
-   `docs/modulos/<clave>.md`. Se preservan **todas** las funciones; solo cambian estilo y orden. No se copian los errores
-   del PHP (se corrigen y se anotan en la ficha).
+1. Lo ya migrado conserva todas sus funciones (ficha en `docs/modulos/<clave>.md`). **Lo que falte se diseña desde cero
+   en Ecognia** (Carlos, 7-dic-2026): se propone a Carlos, se aprueba y se construye con el kit, sin portar el PHP.
 2. Todo con el **kit** (`PestanasGoo`, `ck-btn`, `.ck-lista`, `Modal`, `Interruptor`…; demostración en `/kit`); solo cambia
    el acento del módulo; claro/oscuro, Personalizar y responsive 240–1440 px.
 3. Permisos iguales al PHP: `conAuth('puede_…')` en cada ruta y `permiso` en `apps/web/src/modulos/registro.ts`.
@@ -41,12 +41,12 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 4. Arranque de una sesión en otra cuenta de Claude Code (Carlos, 26-nov-2026)
 Carlos migra módulos **en paralelo desde otra cuenta**. Cada chat nuevo, en cualquier cuenta, empieza con el **mismo equipo de
-trabajo** de esta: los 3 repos, las skills, los agentes de IA y los conectores. Así se sigue migrando y mejorando con el
+trabajo** de esta: los repos (`Ecovita-crm` y `ecovita-skills`), las skills, los agentes de IA y los conectores. Así se sigue migrando y mejorando con el
 mismo criterio.
 
 ### 4.1 Mensaje para pegar al empezar el chat
 > Lee `docs/traspaso.md` de `ecomedicalcare/Ecovita-crm` (rama `main`) y haz el arranque de la §4.2: conecta los repos
-> `ecomedicalcare/Ecovita-crm`, `ecomedicalcare/carcopilator` y `ecomedicalcare/ecovita-skills`, carga las skills y los
+> `ecomedicalcare/Ecovita-crm` y `ecomedicalcare/ecovita-skills`, carga las skills y los
 > agentes de IA, revisa los PR abiertos y las ramas `claude/*` de la otra cuenta, y continúa con: **[módulo o tarea]**.
 
 ### 4.3 Ahorro de tokens (Carlos, 28-nov-2026)
@@ -71,11 +71,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 1. **Repos:** los 3 tienen que estar en la sesión. Si falta alguno, la IA lo conecta sola con `add_repo` y lo clona en
    `/home/user/<repo>`:
    - `Ecovita-crm`: este repo, donde se trabaja;
-   - `carcopilator`: el CRM PHP, la referencia; antes de migrar se hace `git pull` y se lee `MAPA-CRM.md`;
    - `ecovita-skills`: las skills del proyecto.
 2. **Skills** (regla de Carlos, CLAUDE.md):
    - Si los plugins cargan solos (`.claude/settings.json` declara el marketplace `ecomedicalcare/ecovita-skills` y activa
-     `ecovita`, `ecovita-diseno`, `ecovita-frontend`, `ecovita-uiux` y `ecovita-seguridad`), se aceptan los avisos de
+     `ecovita`, `ecovita-diseno`, `ecovita-frontend`, `ecovita-uiux`, `ecovita-seguridad` y `ecovita-antislop`), se aceptan los avisos de
      confianza.
    - Si no cargan, como pasa en claude.ai/code en la nube, la IA **lee las skills directo del repo**:
      `ecovita-skills/plugins/<plugin>/skills/*/SKILL.md` (96 skills en 5 plugins) y las usa igual.
@@ -186,7 +185,28 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (28-nov-2026)
+## 6. Dónde quedamos (7-dic-2026)
+
+> **7-dic (2) · M1 y S2 de la auditoría:**
+> - M1 fusionada (#291): texto legible sobre el acento en todo el kit, cifras grandes sin degradado, ícono de vacíos en
+>   gris y vidrio casi opaco cuando hay fondo propio.
+> - S2 (encabezado): Carlos escogió la **opción A, encabezado continuo** al estilo de los CRM actuales: migas
+>   «Grupo › Módulo» (en estrecho, solo el módulo), unos 63 px de alto, íconos sin borde, buscador fijo y centrado,
+>   alineado con el contenido y franja de vidrio leve al bajar (sin tarjeta flotante). TXT-032 queda resuelto con las migas.
+> - **Para otra ronda (Carlos, 7-dic):** quitar la mancha circular de fondo que sale en todos los módulos (sobrecarga), y
+>   revisar si el gris del fondo y el blanco de los contenedores son los que usan los CRM actuales; traerle propuesta.
+
+> **7-dic · Personalizar en el kit, CRM PHP congelado:**
+> - Auditoría de diseño (6-dic): 63,5/100, en `docs/auditoria/informes/2026-12-06.md`. Hechas la S1 (contraste de
+>   «Generar tema» y aviso de colores elegidos a mano) y la L1 (Personalizar en tres partes, #288). Personalizar ya no tiene
+>   hoja propia: Tailwind, `Modal`, `PestanasGoo`, `Interruptor`, `Lista` y la ventana se carga al abrirla. CSS viejo:
+>   16 226 → 16 112 líneas. Las pestañas líquidas del kit pasaron de píldora a rectángulo redondeado.
+> - **El CRM PHP queda congelado** (Carlos): todo lo de carcopilator se fusionó en su `main` (#33) y no se trabaja más
+>   allí. Lo que falte se diseña desde cero en Ecognia.
+> - Despliegue: el FTP de SmarterASP da «Timeout (control socket)» desde el 6-dic a las 15:59 UTC; reintento programado
+>   para el 7-dic a las 6:00 (hora RD).
+> - Pendiente de Carlos: el paso de Personalizar a solo variables (R1; opciones en la conversación), la tanda M1 de la
+>   auditoría (texto sobre el acento) y las 14 decisiones del informe.
 
 > **3-dic (3) · Dashboard: CSS a Tailwind y revisión impecable (#284, fusionado por Carlos):** fuera las 3 hojas
 > `dashboard*.css`; clases en `modulos/inicio/clases.ts` y utilidades en `estilos/tokens-dashboard.css`. Cierre con kit
@@ -596,6 +616,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
     `elementFromPoint` da null).
 
 ### 6.5 Pendientes abiertos
+- **Fondo y contenedores (Carlos, 7-dic):** quitar la mancha circular de todos los módulos y comparar el gris de fondo y
+  el blanco de los contenedores con los CRM actuales; propuesta con capturas antes de tocar nada.
 - Auditoría de seguridad (resto: H-06 dependencias, H-08 health, H-09 SameSite, H-10 contadores en BD, R-03 saneo, R-04
   logs, R-05 refresh atómico) en `docs/seguridad.md`; producción (`.env`, APP_URL del QR, firmas/sello en PDF, CSP con
   captcha, **migraciones 029 a 034**, IA de PACS, redirigir los QR viejos de `verificar-pacs.php`, comprobar `/ocr/*` y la
@@ -616,6 +638,15 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**
+  - Hecho: sin pie (Ayuda y Privacidad en el menú de la cuenta, línea legal en la entrada, «Volver arriba»); «En línea»
+    fijo → aviso «Sin conexión» solo sin red; mini ventana «Privacidad y cookies» (migración **080**,
+    `seguridad.aceptaciones_legales`, `/api/marco/legal`, bitácora) y bloqueo hasta aceptar cuando sube
+    `TERMINOS_VERSION` (`packages/shared/src/legal.ts`). El plan de finanzas pasa a 081/082.
+  - Hecho (6-dic): barra lateral y barra inferior del celular aprobadas con capturas (detalle en
+    `docs/auditoria/marco-barra-encabezado.md`).
+  - Hecho (6-dic): encabezado aprobado con capturas. PR #286.
+  - Hecho (6-dic): menú de la cuenta aprobado con capturas. Marco completo en el PR #286; falta que Carlos lo fusione.
 - **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`), chat dedicado · rama `claude/fervent-bell-jgj9yd`:**
   - **tw-0 fusionado (#244)** · **tw-1 hecho (1-dic):** tokens en `apps/web/src/estilos/tokens.css`, `cn()`,
     `components.json`, `Movimiento`, ESLint + Prettier de Tailwind, y `css-tope` + `lint-css` en el CI y en

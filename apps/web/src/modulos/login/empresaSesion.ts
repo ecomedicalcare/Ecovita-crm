@@ -12,6 +12,6 @@ export function empresaElegida(): boolean {
 export function marcarEmpresa() {
   try { localStorage.setItem(CLAVE, tokens.familia()); } catch { /* modo privado: se pedirá de nuevo */ }
 }
-export const estadoEmpresa = () => api<{ empresa: EmpresaSesion | null }>('/api/empresa/estado', { cache: 'no-store' });
+export const estadoEmpresa = () => api<{ empresa: EmpresaSesion | null; puedeCrear: boolean }>('/api/empresa/estado', { cache: 'no-store' });
 export const padronEmpresa = (rnc: string) => api<{ encontrado: { rnc: string; nombre: string; nombre_comercial: string; regimen: string } | null }>(`/api/empresa/padron?rnc=${encodeURIComponent(rnc)}`, { cache: 'no-store' });
 export const crearEmpresa = (d: Record<string, string>) => api<{ mensaje: string; empresa: EmpresaSesion }>('/api/empresa/crear', { method: 'POST', body: JSON.stringify(d) });

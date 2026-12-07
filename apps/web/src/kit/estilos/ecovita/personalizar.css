@@ -8,7 +8,7 @@
 
 /* 1 · El acento de cada módulo sale de la paleta elegida. También el del marco (cabecera, pie, menú lateral y sus ventanas,
       panel de avisos y aviso corto de la cabecera), que vive fuera de .ck-page (plan CSS propio, fase B2). */
-html[data-shell="v2"] :is(.ck-page, .ck-modal, .ck-drawer, .crm-content-header, .eco-footer, .crm-notif-panel, .eco-aviso-cab, .crm-sidebar, .eco-cuenta-menu, .crm-module-preview, .crm-sidebar-flyout) { --ck-acc: var(--eco-acc); --ck-acc2: var(--eco-acc2); }
+html[data-shell="v2"] :is(.ck-page, .ck-modal, .ck-drawer, .crm-content-header, .crm-notif-panel, .eco-aviso-cab, .crm-sidebar, .eco-cuenta-menu, .crm-module-preview, .crm-sidebar-flyout) { --ck-acc: var(--eco-acc); --ck-acc2: var(--eco-acc2); }
 
 /* 2 · Paleta «Clínica» (el verde azulado con el que se migró Pacientes) */
 html[data-shell="v2"][data-pal="clinica"] {
@@ -27,7 +27,7 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-vidrio, .ck-tablecard, .ck-pager,
     .eco-pac-chart, .eco-pac-filtros, .eco-pac-card, .pv-pane, .pv-card, .pv-stat, .pv-treat,
     .pf-step, .pf-prog, .pf-rail, .eco-gu-pmod, .eco-gu-kpi, .eco-gu-tpl__foot, .eco-gu-roles__btn,
     .md-box, .md-day, .md-ci, .md-tl__c, .pl-hero > div, .pl-it, .pl-regla, .pl-canal, .pl-papel, .pl-form) {
-    background: color-mix(in srgb, var(--ck-card, #ffffff) 78%, transparent);
+    background: color-mix(in srgb, var(--ck-card, #ffffff) var(--ck-vidrio-op, 78%), transparent);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
     backdrop-filter: blur(12px) saturate(140%);
 }

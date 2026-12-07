@@ -12,40 +12,35 @@
 
 /** Ítem principal del menú (enlace, padre de submenú o deshabilitado). */
 export const ITEM =
-  'group/item relative z-1 mx-3 my-px grid h-11 pointer-coarse:in-data-[density=compacta]:h-9 pointer-coarse:in-data-[density=amplia]:h-11.5 grid-cols-item items-center gap-x-2.5 rounded-full border border-transparent py-0 pr-2.5 pl-1 text-sm font-medium whitespace-nowrap text-barra/70 no-underline outline-none transition-colors duration-200 hover:text-barra focus-visible:text-barra focus-visible:ring-2 focus-visible:ring-barra-acento/55 pointer-fine:my-0 pointer-fine:h-8 pointer-fine:grid-cols-item-fino pointer-fine:gap-x-2 pointer-fine:text-xs aria-haspopup:grid-cols-item-padre pointer-fine:aria-haspopup:grid-cols-item-padre-fino pointer-coarse:active:bg-barra/10 md:in-[.collapsed]:mx-auto! md:in-[.collapsed]:my-0.5! md:in-[.collapsed]:flex md:in-[.collapsed]:size-11.5! md:in-[.collapsed]:justify-center md:in-[.collapsed]:p-0 [&_.icon]:z-1 [&_.icon]:size-4.25 [&_.icon]:justify-self-center [&_.icon]:transition [&_.icon]:duration-300 [&_.icon]:ease-rebote pointer-fine:[&_.icon]:size-3.75   animable:hover:[&_.icon]:scale-120 animable:focus-visible:[&_.icon]:scale-120 animable:active:[&_.icon]:scale-105  [&>.text]:truncate md:in-[.collapsed]:[&>.text]:hidden bg-no-repeat [&.is-navegando]:bg-linear-to-r [&.is-navegando]:from-ok/26 [&.is-navegando]:to-info/36 [&.is-navegando]:bg-size-[var(--sg-p,0%)_100%] [&.is-navegando]:transition-[background-size] [&.is-navegando]:duration-200';
+  'group/item relative z-1 mx-3 my-px grid h-11 pointer-coarse:in-data-[density=compacta]:h-9 pointer-coarse:in-data-[density=amplia]:h-11.5 grid-cols-item items-center gap-x-2.5 rounded-full in-data-[sb=paleta]:rounded-lg border border-transparent py-0 pr-2.5 pl-1 text-sm font-medium whitespace-nowrap text-barra/70 no-underline outline-none transition-colors duration-200 hover:text-barra focus-visible:text-barra focus-visible:ring-2 focus-visible:ring-barra-acento/55 pointer-fine:my-0 pointer-fine:h-8 pointer-fine:grid-cols-item-fino pointer-fine:gap-x-2 pointer-fine:text-xs aria-haspopup:grid-cols-item-padre pointer-fine:aria-haspopup:grid-cols-item-padre-fino pointer-coarse:active:bg-barra/10 md:in-[.collapsed]:mx-auto! md:in-[.collapsed]:my-0.5! md:in-[.collapsed]:flex md:in-[.collapsed]:size-11.5! md:in-[.collapsed]:in-data-[sb=paleta]:rounded-xl md:in-[.collapsed]:justify-center md:in-[.collapsed]:p-0 [&_.icon]:z-1 [&_.icon]:size-4.25 [&_.icon]:justify-self-center [&_.icon]:transition [&_.icon]:duration-300 [&_.icon]:ease-rebote pointer-fine:[&_.icon]:size-3.75   animable:hover:[&_.icon]:scale-120 animable:focus-visible:[&_.icon]:scale-120 animable:active:[&_.icon]:scale-105  [&>.text]:truncate md:in-[.collapsed]:[&>.text]:hidden bg-no-repeat [&.is-navegando]:bg-linear-to-r [&.is-navegando]:from-ok/26 [&.is-navegando]:to-info/36 [&.is-navegando]:bg-size-[var(--sg-p,0%)_100%] [&.is-navegando]:transition-[background-size] [&.is-navegando]:duration-200';
 
-/** Activo (la página abierta): degradado y borde de la paleta. */
+/** Activo (la página abierta): fondo suave del acento, sin degradado ni sombra (Carlos, 5-dic-2026, MAR-08). Con
+ * Personalizar › «Color de la paleta» (html[data-sb=paleta]) va con el degradado de la paleta (grad-1 → grad-2) y
+ * rectangular; lo preseleccionado y el paso del mouse, en gris neutro, como Kontab (7-dic-2026). */
 export const ITEM_ACTIVO =
-  'active border-barra-activo-borde bg-linear-to-b from-barra-activo-1 to-barra-activo-2 font-semibold text-barra shadow-item-activo hover:text-barra dark:shadow-item-activo-oscuro [&_.icon]:text-barra  ';
+  'active bg-barra-acento/18 font-semibold text-barra ring-1 ring-inset ring-barra-acento/40 hover:text-barra dark:bg-primary-claro/16 dark:ring-primary-claro/40 in-data-[side=marino]:bg-primary-claro/16 [&_.icon]:text-barra in-data-[sb=paleta]:bg-primary! in-data-[sb=paleta]:bg-linear-to-r in-data-[sb=paleta]:from-primary in-data-[sb=paleta]:to-primary/75 in-data-[sb=paleta]:text-primary-foreground! in-data-[sb=paleta]:ring-0! in-data-[sb=paleta]:shadow-boton in-data-[sb=paleta]:[&_.icon]:text-primary-foreground! in-data-[sb=paleta]:[&_svg]:text-primary-foreground!';
 
-/** Padre de un submenú cuya página está abierta: tinte suave del acento. */
+/** Padre de un submenú cuya página está abierta: tinte suave del acento; con «Color de la paleta», gris neutro (como Kontab). */
 export const ITEM_PADRE_ACTIVO =
-  'active is-parent-active bg-linear-to-r from-barra-acento/12 to-barra-acento/4 font-semibold text-barra hover:bg-none  [&_.icon]:text-barra';
+  'active is-parent-active bg-barra-acento/18 font-semibold text-barra ring-1 ring-inset ring-barra-acento/40 dark:bg-primary-claro/16 dark:ring-primary-claro/40  [&_.icon]:text-barra in-data-[sb=paleta]:bg-barra/8! in-data-[sb=paleta]:ring-0!';
 
 /** Ítem de un submenú (y del flyout). */
 export const SUBITEM =
-  'group/item relative z-1 my-px flex items-center gap-2.5 rounded-full border border-transparent px-2.5 py-2 text-sm whitespace-nowrap text-barra/60 no-underline outline-none transition-colors duration-200 hover:text-barra focus-visible:ring-2 focus-visible:ring-primary/55 max-md:py-2.75 max-md:text-base pointer-coarse:min-h-11 pointer-coarse:active:bg-barra/8 [&_svg]:size-3.75 [&_svg]:shrink-0 [&_svg]:transition [&_svg]:duration-300 [&_svg]:ease-rebote  animable:hover:[&_svg]:scale-120  [&>.text]:flex-1 [&>.text]:truncate bg-no-repeat [&.is-navegando]:bg-linear-to-r [&.is-navegando]:from-ok/26 [&.is-navegando]:to-info/36 [&.is-navegando]:bg-size-[var(--sg-p,0%)_100%] [&.is-navegando]:transition-[background-size] [&.is-navegando]:duration-200';
+  'group/item relative z-1 my-px flex items-center gap-2.5 rounded-full in-data-[sb=paleta]:rounded-lg border border-transparent px-2.5 py-2 text-sm whitespace-nowrap text-barra/60 no-underline outline-none transition-colors duration-200 hover:text-barra focus-visible:ring-2 focus-visible:ring-primary/55 max-md:py-2.75 max-md:text-base pointer-coarse:min-h-11 pointer-coarse:active:bg-barra/8 [&_svg]:size-3.75 [&_svg]:shrink-0 [&_svg]:transition [&_svg]:duration-300 [&_svg]:ease-rebote  animable:hover:[&_svg]:scale-120  [&>.text]:flex-1 [&>.text]:truncate bg-no-repeat [&.is-navegando]:bg-linear-to-r [&.is-navegando]:from-ok/26 [&.is-navegando]:to-info/36 [&.is-navegando]:bg-size-[var(--sg-p,0%)_100%] [&.is-navegando]:transition-[background-size] [&.is-navegando]:duration-200';
 
-/** Ítem de submenú activo: acento con su punto a la izquierda. */
+/** Ítem de submenú activo: acento con el punto de luz de Ecognia a la izquierda (mismo color y brillo que la marca). */
 export const SUBITEM_ACTIVO =
-  'active bg-primary/10 font-semibold text-barra before:absolute before:top-1/2 before:-left-3 before:size-1.75 before:-translate-y-1/2 before:rounded-full before:bg-primary before:ring-3 before:ring-primary/20 dark:bg-primary-claro/14  dark:before:bg-primary-claro in-data-[side=marino]:bg-primary-claro/14 ';
+  'active bg-barra-acento/12 font-semibold text-barra before:absolute before:top-1/2 before:-left-2.5 before:size-1.75 before:-translate-y-1/2 before:rounded-full before:bg-luz before:shadow-luz dark:bg-primary-claro/14 in-data-[side=marino]:bg-primary-claro/14 in-data-[sb=paleta]:bg-primary! in-data-[sb=paleta]:bg-linear-to-r in-data-[sb=paleta]:from-primary in-data-[sb=paleta]:to-primary/75 in-data-[sb=paleta]:text-primary-foreground! in-data-[sb=paleta]:ring-0! in-data-[sb=paleta]:shadow-boton in-data-[sb=paleta]:[&_.icon]:text-primary-foreground! in-data-[sb=paleta]:[&_svg]:text-primary-foreground!';
 
-/** Contador del menú, por tono. */
+/** Contador del menú: un solo tono neutro; solo lo urgente va en rojo (Carlos, 5-dic-2026, MAR-07). */
+const NEUTRO = 'bg-barra/8 text-barra/70';
 export const CONTADOR: Record<string, string> = {
-  danger: 'bg-destructive text-destructive-foreground ring-3 ring-destructive/14',
-  warn: 'bg-aviso/16 text-aviso dark:bg-aviso/18',
-  info: 'bg-barra-acento/12 text-barra dark:bg-primary-claro/16 ',
-  muted: 'bg-barra/7 text-barra/55',
+  danger: 'bg-destructive text-destructive-foreground',
+  warn: NEUTRO,
+  info: NEUTRO,
+  muted: NEUTRO,
 };
 
-/** Fases de los módulos en camino (F1…F4): color propio con fondo y borde suaves. */
-export const FASE: Record<string, string> = {
-  f1: 'text-info bg-info/13 border-info/32',
-  f2: 'text-barra bg-primary/13 border-primary/32 ',
-  f3: 'text-aviso bg-aviso/13 border-aviso/32',
-  f4: 'text-destructive-texto bg-destructive/13 border-destructive/32',
-};
-
-/** Título de un grupo (Operaciones, Finanzas…) con su rayita de acento; colapsado queda solo la rayita. */
+/** Título de un grupo (Operaciones, Finanzas…), neutro y sin franja de color (MAR-09); colapsado queda una rayita gris. */
 export const SEPARADOR =
-  'crm-nav-separator group/sep flex items-center gap-2 rounded-lg px-5 pt-3 pb-1.25 text-2xs font-bold tracking-wider text-barra/40 uppercase outline-none transition-colors duration-200 before:h-0.5 before:w-3 before:rounded-xs before:bg-barra-acento/45 before:transition-all before:duration-200 before:content-[\'\'] hover:text-barra/70 hover:before:w-4.5 hover:before:bg-barra-acento focus-visible:text-barra/80 focus-visible:ring-2 focus-visible:ring-barra-acento/45 focus-visible:ring-inset pointer-fine:pt-2 pointer-fine:pb-0.75 pointer-fine:text-micro dark:before:bg-primary-claro/45 [&>.text]:flex-1 md:in-[.collapsed]:pointer-events-none md:in-[.collapsed]:justify-center md:in-[.collapsed]:px-0 md:in-[.collapsed]:pt-2.25 md:in-[.collapsed]:pb-1.25 md:in-[.collapsed]:before:w-4 md:in-[.collapsed]:before:bg-barra/14 md:in-[.collapsed]:[&>.text]:hidden';
+  'crm-nav-separator group/sep flex items-center gap-2 rounded-lg px-5 pt-3 pb-1.25 text-2xs font-bold tracking-wider text-barra/40 uppercase outline-none transition-colors duration-200 hover:text-barra/70 focus-visible:text-barra/80 focus-visible:ring-2 focus-visible:ring-barra-acento/45 focus-visible:ring-inset pointer-fine:pt-2 pointer-fine:pb-0.75 pointer-fine:text-micro [&>.text]:flex-1 md:in-[.collapsed]:pointer-events-none md:in-[.collapsed]:justify-center md:in-[.collapsed]:px-0 md:in-[.collapsed]:pt-2.25 md:in-[.collapsed]:pb-1.25 md:in-[.collapsed]:before:h-0.5 md:in-[.collapsed]:before:w-4 md:in-[.collapsed]:before:rounded-xs md:in-[.collapsed]:before:bg-barra/14 md:in-[.collapsed]:before:content-[\'\'] md:in-[.collapsed]:[&>.text]:hidden';

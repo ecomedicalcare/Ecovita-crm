@@ -4,7 +4,7 @@ import { MODALIDAD_PACS, SECCIONES_INFORME, type DatosInformePacs, type EstudioP
 import { BotonEnlace, BotonIcono, Icono, abrirMenu, fechaHora } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
-import { TagEstado, nombrePac } from '../comun/piezas';
+import { TagEstado, nombrePac, sigla } from '../comun/piezas';
 import { EditorPacs } from '../editor/EditorPacs';
 import { useInforme } from './useInforme';
 import { Plantillas } from './Plantillas';
@@ -55,7 +55,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
     <div className="ck-page ck-apilado px-page px-verpage px-infpage">
       <nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><Link to={api.rutas.ver(e.id)}>{e.numero}</Link><Icono n="chevron-right" /><span>Informe</span></nav>
       <section className="ck-card px-hero px-hero--sm" style={{ ['--k' as string]: m.color }}>
-        <span className="px-hero__tile"><Icono n={m.ico} /><b>{e.modalidad}</b></span>
+        <span className="px-hero__tile"><Icono n={m.ico} /><b>{sigla(e.modalidad)}</b></span>
         <div className="px-hero__t">
           <span className="ck-code">{e.numero}</span>
           <h1 className="px-hero__name">Informe · {e.tipo}</h1>

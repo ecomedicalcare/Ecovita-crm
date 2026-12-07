@@ -134,9 +134,13 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
         input.current?.select();
       }
     };
+    // El botón «Buscar» del menú lateral y de la barra inferior del celular
+    const abrir = () => { if (envoltura.current && getComputedStyle(envoltura.current).display === 'none') setAbiertoMovil(true); window.setTimeout(() => input.current?.focus(), 0); };
     document.addEventListener('click', fuera);
     document.addEventListener('keydown', tecla);
+    window.addEventListener('eco:buscar', abrir);
     return () => {
+      window.removeEventListener('eco:buscar', abrir);
       document.removeEventListener('click', fuera);
       document.removeEventListener('keydown', tecla);
     };
@@ -179,7 +183,7 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
     >
       <div
         className={cn(
-          'header-search-box flex items-center gap-2 rounded-full border border-border/95 bg-card py-2 pr-2.5 pl-3.5 shadow-control transition duration-200 focus-within:border-primary/45 focus-within:ring-4 focus-within:ring-ring/15 dark:border-transparent dark:bg-foreground/5 dark:shadow-none dark:focus-within:border-primary-claro/50',
+          'header-search-box flex items-center gap-2 rounded-lg border border-border/95 bg-card py-1.5 pr-2 pl-3 shadow-none transition duration-200 focus-within:border-primary/45 focus-within:ring-4 focus-within:ring-ring/15 dark:border-transparent dark:bg-foreground/5 dark:shadow-none dark:focus-within:border-primary-claro/50',
           abiertoMovil && '@max-3xl:border-primary @max-3xl:bg-card @max-3xl:shadow-lg dark:@max-3xl:bg-card',
         )}
         id="headerSearchBox"

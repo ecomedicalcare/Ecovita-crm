@@ -6,7 +6,6 @@
 /* ── Tokens del marco (solo viven dentro del marco) ── */
 .crm-sidebar,
 .crm-content-header,
-.eco-footer,
 .crm-atajos,
 .crm-navbar {
     --sg-glass:   rgba(255, 255, 255, .74);
@@ -31,7 +30,6 @@
 }
 [data-theme="dark"] .crm-sidebar,
 [data-theme="dark"] .crm-content-header,
-[data-theme="dark"] .eco-footer,
 [data-theme="dark"] .crm-atajos,
 [data-theme="dark"] .crm-navbar {
     --sg-glass:   rgba(30, 48, 86, .62);

@@ -45,7 +45,7 @@ export function ChatIa({ abierto, onCerrar, estudioId, textos, aplicar, ponerUso
   };
   return (
     <Panel abierto={abierto} onCerrar={onCerrar} antetitulo="Asistente de IA" iconoAntetitulo="sparkles" nombre="Chat sobre este estudio" ancho className="pxia-chat"
-      meta={<span className="ck-muted">{restantes} consulta(s) disponibles hoy · la conversación queda guardada en el estudio</span>}
+      meta={<span className="ck-muted">{restantes} {restantes === 1 ? 'consulta disponible' : 'consultas disponibles'} hoy · la conversación queda guardada en el estudio</span>}
       pie={<form className="pxia-chat__form" onSubmit={(e) => { e.preventDefault(); void mandar(); }}>
         <textarea className="ck-input" rows={2} maxLength={4000} value={txt} placeholder="Escribe tu pregunta o pide una sección…" aria-label="Mensaje para la IA" data-autofocus
           onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void mandar(); } }} />

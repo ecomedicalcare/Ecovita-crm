@@ -3,8 +3,8 @@
  * barra superior y el panel, tamaños, animación del menú e imágenes de fondo. Cada color vacío = el de la paleta.
  */
 export const COLORES_PZ = {
-  sbBg: 'Color de la barra lateral', sbTx: 'Color de texto de la barra lateral', sbItem: 'Fondo del elemento de menú', sbHover: 'Fondo del elemento de menú al pasar el ratón',
-  sbActivo: 'Fondo del elemento de menú activo', sbSubTx: 'Color de texto del submenú', sbSubBg: 'Fondo del submenú', sbSubHover: 'Fondo del submenú al pasar el ratón',
+  sbBg: 'Color de la barra lateral', sbTx: 'Color de texto de la barra lateral', sbItem: 'Fondo del elemento de menú', sbHover: 'Fondo del elemento de menú al señalarlo',
+  sbActivo: 'Fondo del elemento de menú activo', sbSubTx: 'Color de texto del submenú', sbSubBg: 'Fondo del submenú', sbSubHover: 'Fondo del submenú al señalarlo',
   hdBg: 'Color de la barra superior', hdTx: 'Color de texto de la barra superior', hdBtn: 'Fondo de los botones', hdBorde: 'Borde de la barra superior',
   bg: 'Color de fondo del panel', bg2: 'Color de fondo de otras páginas',
   // Componentes (Carlos, 24-nov-2026): solo los botones principales y los íconos de cada módulo; el texto y los contenedores no cambian

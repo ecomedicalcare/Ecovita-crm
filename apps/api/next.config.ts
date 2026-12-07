@@ -35,7 +35,7 @@ const config: NextConfig = {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
-      "connect-src 'self' https://api.open-meteo.com",
+      "connect-src 'self'",
       "frame-src 'self' blob: https://www.google.com https://recaptcha.google.com https://challenges.cloudflare.com",
       "worker-src 'self' blob:",
       "media-src 'self' blob: data:",
@@ -53,7 +53,7 @@ const config: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), payment=(), usb=(), geolocation=(self)' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), payment=(), usb=(), geolocation=()' },
         ],
       },
     ];

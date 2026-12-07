@@ -3,7 +3,7 @@ import { uno } from '@/lib/pg';
 import { HttpError } from '@/lib/http';
 import { imgPara } from '../docmed/archivo';
 import { ponerCfg, type FilaCfg } from '../configuracion/escribir';
-import type { Quien } from '../configuracion/comun';
+import { esSuper, type Quien } from '../configuracion/comun';
 import { buscarPadronSin } from '../fiscal/padron';
 import { cfgTexto } from './config';
 import type { Peticion } from './registro';
@@ -34,13 +34,15 @@ export async function empresaActual(): Promise<EmpresaSesion | null> {
   };
 }
 
+/** Crear empresa: el usuario principal o cualquier superadministrador (Carlos, 7-dic-2026). */
+const puedeCrear = async (q: Quien) => esSuper(q) || (await esPrincipal(q.uid));
 async function exigirPrincipal(q: Quien) {
-  if (!(await esPrincipal(q.uid))) throw new HttpError(403, 'Este paso es solo para el usuario principal.', 'sin_permiso');
+  if (!(await puedeCrear(q))) throw new HttpError(403, 'Solo un superadministrador puede crear empresas.', 'sin_permiso');
 }
 
+/** Todo usuario con sesión ve la empresa para elegirla; crear queda para el superadministrador. */
 export async function estadoEmpresa(q: Quien) {
-  await exigirPrincipal(q);
-  return { empresa: await empresaActual() };
+  return { empresa: await empresaActual(), puedeCrear: await puedeCrear(q) };
 }
 
 /** Datos del padrón de la DGII para llenar el formulario (si el padrón está cargado). */

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MODALIDADES_PACS, MODALIDAD_PACS, type FiltrosPacs, type OpcionesPacs } from '@ecovita/shared';
 import { Icono, Interruptor, fecha } from '@/kit';
-import { nombreMed } from '../comun/piezas';
+import { nombreMed, sigla } from '../comun/piezas';
 
 /**
  * Filtros de la lista (pacs.php): búsqueda («/» la enfoca), modalidad en fichas de un toque, «Urgentes» a la vista (como
@@ -27,7 +27,7 @@ export function FiltrosPacsUI({ f, op, q, setQ, poner, quitar }: { f: FiltrosPac
         <div className="px-fil__mods" role="group" aria-label="Modalidad">
           {MODALIDADES_PACS.map((m) => { const on = f.modalidad === m; return (
             <button key={m} type="button" className={`px-fil__chip${on ? ' is-on' : ''}`} aria-pressed={on} title={MODALIDAD_PACS[m].l}
-              style={{ ['--k' as string]: MODALIDAD_PACS[m].color }} onClick={() => poner({ modalidad: on ? '' : m })}><Icono n={MODALIDAD_PACS[m].ico} /> {m}</button>); })}
+              style={{ ['--k' as string]: MODALIDAD_PACS[m].color }} onClick={() => poner({ modalidad: on ? '' : m })}><Icono n={MODALIDAD_PACS[m].ico} /> {sigla(m)}</button>); })}
         </div>
         <span className="px-switch" title="Solo estudios urgentes"><Interruptor checked={f.urgente} onChange={(e) => poner({ urgente: e.target.checked })}
           etiqueta={<><Icono n="siren" /> Urgentes</>} /></span>

@@ -7,7 +7,8 @@ import { PuntoLuz } from './PuntoLuz';
  * Marca del menú (sidebar.php): logo grande de la clínica con su versión blanca para el modo oscuro, fila
  * «inicial + nombre comercial + RNC» (Ronda 57c) y, con el menú colapsado, el logo colapsado. Los logos vienen de
  * Configuración › Logo y empresa (desde el CRM público mientras convivan); si la empresa no subió el suyo, se ve la
- * marca Ecognia (logo horizontal abierto, ícono con el menú colapsado).
+ * marca Ecognia (logo horizontal abierto, ícono con el menú colapsado). La inicial va en un rectángulo con borde del acento
+ * (Carlos, 6-dic-2026), no en el globito redondo con degradado.
  */
 const POR_DEFECTO: DatosClinica = {
   nombreCom: 'ECOMEDICC', rnc: '', logoSidebar: '', logoSidebarBlanco: '',
@@ -34,10 +35,10 @@ export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | nul
         </span>
         <div className="crm-sidebar-brand flex w-full items-center gap-2.25 border-y border-barra-linea pt-2.5 pb-3" title={c.nombreCom}>
           <span
-            className="crm-brand-avatar group/av relative grid size-7 shrink-0 place-items-center rounded-full border border-white/55 bg-radial-[circle_at_30%_25%] from-ok via-info to-info shadow-md animable:transition-transform animable:duration-300 animable:ease-rebote animable:hover:scale-106"
+            className="crm-brand-avatar group/av relative grid size-7 shrink-0 place-items-center rounded-sm border border-barra-acento/45 bg-barra-acento/10 in-data-[sb=paleta]:border-transparent in-data-[sb=paleta]:bg-linear-to-br in-data-[sb=paleta]:from-primary in-data-[sb=paleta]:to-primary/75"
             aria-hidden="true"
           >
-            <span className="crm-brand-avatar-letter text-xs font-extrabold text-white animable:transition-transform animable:active:scale-118">{inicial}</span>
+            <span className="crm-brand-avatar-letter text-xs font-extrabold text-barra in-data-[sb=paleta]:text-primary-foreground">{inicial}</span>
           </span>
           <div className="crm-sidebar-brand-text min-w-0 flex-1">
             <p className="crm-sidebar-empresa-nombre m-0 truncate text-xs leading-tight font-bold tracking-tight text-barra">{c.nombreCom}</p>

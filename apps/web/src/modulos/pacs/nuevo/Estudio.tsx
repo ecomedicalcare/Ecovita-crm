@@ -1,6 +1,6 @@
 import { MODALIDADES_PACS, MODALIDAD_PACS, TIPOS_RESPALDO_PACS, type OpcionesPacs } from '@ecovita/shared';
 import { Icono } from '@/kit';
-import { nombreMed } from '../comun/piezas';
+import { nombreMed, sigla } from '../comun/piezas';
 import { OTRO, type FormNuevo, type Poner } from './estado';
 
 /** 2 · Estudio: modalidad en fichas, tipo desde el catálogo de Ítems (u «Otro (escribir)»), región, solicitante, radiólogo, equipo e indicación. */
@@ -14,7 +14,7 @@ export function PasoEstudio({ f, poner, op }: { f: FormNuevo; poner: Poner; op: 
         {MODALIDADES_PACS.map((m) => { const x = MODALIDAD_PACS[m], on = f.modalidad === m; return (
           <button key={m} type="button" role="radio" aria-checked={on} className={`px-modchip${on ? ' is-on' : ''}`} style={{ ['--k' as string]: x.color }}
             onClick={() => poner({ modalidad: m, tipo: tipos.includes(f.tipo) || f.tipo === OTRO ? '' : f.tipo })}>
-            <Icono n={x.ico} /><b>{m}</b><small>{x.l}</small></button>); })}
+            <Icono n={x.ico} /><b>{sigla(m)}</b><small>{x.l}</small></button>); })}
       </div>
       <div className="ck-grid px-grid">
         <div className="ck-field ck-span-2">

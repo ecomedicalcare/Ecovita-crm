@@ -33,8 +33,8 @@
 .ck-seg__btn small { display: block; font-size: .72rem; margin-top: .1rem; }
 @media (hover: hover) { .ck-seg__btn:hover { color: var(--ck-text); } }
 .ck-seg__btn.is-active { background: var(--ck-card); border-color: color-mix(in srgb, var(--k) 40%, transparent); box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--k) 80%, transparent), var(--ck-hi); }
-.ck-seg__btn.is-active .ck-seg__ico { color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--k) 70%, #fff), var(--k)); transform: rotate(-6deg) scale(1.06); }
-.ck-seg__badge { margin-left: auto; min-width: 1.4rem; height: 1.4rem; padding: 0 .4rem; display: inline-grid; place-items: center; border-radius: 99px; font-size: .7rem; font-weight: 800; color: #fff; background: var(--k); }
+.ck-seg__btn.is-active .ck-seg__ico { color: var(--color-primary-foreground, #fff); background: linear-gradient(135deg, oklch(from var(--k) min(l, .54) c h), oklch(from var(--k) min(l, .46) c h)); transform: rotate(-6deg) scale(1.06); }
+.ck-seg__badge { margin-left: auto; min-width: 1.4rem; height: 1.4rem; padding: 0 .4rem; display: inline-grid; place-items: center; border-radius: 99px; font-size: .7rem; font-weight: 800; color: var(--color-primary-foreground, #fff); background: oklch(from var(--k) min(l, .5) c h); }
 .ck-seg__badge[hidden] { display: none; }
 
 /* Menú contextual (⋯) */

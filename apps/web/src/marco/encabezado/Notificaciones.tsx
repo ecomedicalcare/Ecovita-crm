@@ -171,7 +171,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
           setAbierto((a) => !a);
         }}
       >
-        <span className={mece} style={{ display: 'inline-flex' }}><Icono n="bell" /></span>
+        <span className={cn(mece, 'inline-flex')}><Icono n="bell" /></span>
         <span
           className={cn(
             'crm-notif-badge absolute top-1 right-1 h-4 min-w-4 items-center justify-center rounded-full border-2 border-card bg-destructive px-0.75 text-xs leading-none font-bold text-destructive-foreground',
@@ -204,7 +204,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
             </span>
             <h4 className="m-0 text-base font-bold text-foreground">Notificaciones</h4>
             <span
-              className={cn('min-w-5 justify-center rounded-full bg-primary px-1.75 py-0.5 text-xs font-bold text-primary-foreground', noLeidas > 0 ? 'inline-flex' : 'hidden')}
+              className={cn('min-w-5 justify-center rounded-full bg-destructive px-1.75 py-0.5 text-xs font-bold text-destructive-foreground', noLeidas > 0 ? 'inline-flex' : 'hidden')}
               id="crmNotifCountLabel"
             >
               {noLeidas}

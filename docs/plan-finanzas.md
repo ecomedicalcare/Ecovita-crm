@@ -10,6 +10,41 @@ Configuraciones. Mismas reglas de siempre: kit (solo cambia el acento), ≤ 300 
 migración nueva, permisos `puede_*`, bitácora en exportaciones y cambios, sin JS en línea, paridad con el CRM donde
 exista y corrigiendo sus errores.
 
+## 0 · Por dónde empezar (para la cuenta que sigue Finanzas; 7-dic-2026)
+
+Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
+1. Haz el arranque de `docs/traspaso.md` §4: repos, skills, agentes y la entrada en «En curso».
+2. Lee este plan y la ficha `docs/modulos/finanzas.md`, que tiene lo hecho ronda por ronda.
+3. Lee `docs/plan-seguros-ars.md` y `docs/plan-auditoria-flujos.md`. Las invariantes de dinero van primero: una venta es
+   una factura, un cobro es una entrada y un hecho contable es un asiento.
+4. Trabaja cada ronda en su rama `modulo/finanzas-<ronda>`, con un PR a `main` con fusión automática. Antes de cada
+   commit corre `npm run verificar`. Las migraciones van en `sql/pg/` y la última es la **080**.
+
+**Estado al 7-dic-2026**
+
+| Ronda | Estado |
+|---|---|
+| fin-1 Perfil tributario · fin-2 NCF / e-NCF · fin-3 Contactos y Productos | ✅ |
+| fin-4 Ventas: 4a factura y cobros, 4b PDF / QR / envío, 4c1 Caja, 4c2 Cobrar cita | ✅ |
+| fin-5 e-CF: 5a, 5b y 5c1 «Emitir a la DGII» | ✅ El envío real desde el servidor está en `docs/pendientes-produccion.md` |
+| fin-6a Certificación e-CF | ✅ La certificación real con la DGII está pendiente |
+| fin-7 Tesorería y Compras: 7a, 7b1, 7b2, 7c1, 7c2, 7d1 y 7d2 | ✅ Falta la tasa automática del Banco Central |
+| fin-8 Contabilidad: 8a, 8b1, 8b2 y 8c | ✅ |
+| fin-9 Seguros (ARS): 9a a 9e | ✅ Ver `docs/plan-seguros-ars.md` |
+| POS (pos-1 a pos-5), flu-1, flu-2 y ag-4 (la factura de un estudio crea su cita) | ✅ Falta la pantalla de ag-4 |
+| **fin-10** Calendario fiscal y 606 a 609 en TXT, borradores de IT-1 e IR-17 | ⏳ El 607/608 incluye las notas de crédito y los ANECF |
+| **fin-11** Tablero Finanzas y Reportes | ⏳ |
+| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ Decidido, listo para construir |
+| fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |
+
+**Orden propuesto:**
+1. fin-13, que cambia el flujo clínico y conviene antes de los reportes.
+2. fin-10.
+3. fin-11.
+4. La pantalla de ag-4, si no entra en fin-13.
+
+Antes de cerrar cada ronda corre `auditor-finanzas` y `auditor-flujos`.
+
 ## 1 · Lo que hay hoy
 
 | En el CRM PHP | Qué hace | Qué pasa con él |
@@ -118,6 +153,81 @@ Así, la tarjeta «Finanzas» de Configuraciones (hoy «en espera») se va llena
 ### fin-12 · Nómina (aparte, cuando Carlos lo pida)
 - Plan detallado por fases: `docs/plan-nomina.md` (Nómina, Ponche y Honorarios médicos).
 - Empleados, AFP/SFS/ISR, vacaciones, asistencia y relojes, cálculo, volantes, archivo del banco; alimenta IR-3, IR-13 y TSS.
+
+### fin-13 · Factura primero: los servicios clínicos nacen de la factura (Carlos, 7-dic-2026)
+**Pedido:** a ningún paciente se le hace un informe sin haber facturado antes su servicio. Al facturar, el servicio
+aparece en la tabla de su módulo como «Solicitado».
+
+**Qué hacen otros sistemas (investigado el 7-dic-2026):**
+- Los RIS de imágenes siguen la misma cadena: orden → registro → estudio → informe → cobro. Un número de acceso une el
+  estudio con la orden y la visita del paciente.
+- En consulta externa, OpenMRS y Bahmni crean un cargo pendiente al pedir un estudio. En los centros que cobran
+  antes, una «barrera de pago» frena la toma de muestra o el informe hasta que la caja marca el cargo como pagado o
+  exonerado. Ejemplos: el gate de imágenes de UVL-EMR y el de patología de OpenELIS en Etiopía.
+- En la República Dominicana, para los asegurados la autorización de la ARS va antes del estudio.
+
+**Lo que ya existe (ag-4, 27-nov-2026):**
+- Al emitir una factura con paciente y una línea de estudio, se crea la cita completada, que alimenta PACS y Evaluación
+  (`ventas/emitir.ts` → `realizarCita`).
+- Anular la factura o hacer una nota de crédito total cancela lo que no se hizo.
+
+**Lo que falta, y es fin-13:**
+- Que **completar una cita sin factura** ya no cree el estudio (`agenda/realizar.ts`, `agenda/escribir.ts` y
+  `agenda/pacs.ts`).
+- Que la orden guarde su `factura_id` y su `factura_linea_id`.
+- La barrera de pago al firmar y entregar.
+- Las urgencias.
+- Extenderlo a Certificados, Historia clínica y Notas.
+- La columna de cobro en las tablas.
+
+**Cómo queda en Ecognia (propuesta):**
+1. Cada ítem facturable dice qué servicio clínico genera:
+   - imagen (PACS, por la modalidad de su subcategoría, como hoy);
+   - evaluación médica (con su certificado médico);
+   - consulta (historia clínica y nota de evolución);
+   - certificado;
+   - laboratorio;
+   - ninguno.
+2. Al **emitir la factura**, o cuando la ARS autoriza, cada línea crea su orden en el módulo como «Solicitado». La
+   orden guarda `factura_id` y `factura_linea_id`. Una línea crea una sola orden y nunca dos, la misma invariante de
+   `docs/plan-auditoria-flujos.md`. Esto reemplaza crear el estudio de PACS al completar la cita (`agenda/pacs.ts`).
+   La cita sigue siendo el camino normal: Agenda › Cobrar cita factura, y la factura crea las órdenes.
+3. **Barrera de pago:** se puede preparar el borrador del informe, pero no se puede firmar, entregar, imprimir el final
+   ni enviar por correo si la factura no está cobrada o cubierta. Cuenta como cubierta si:
+   - tiene la autorización de la ARS y el paciente pagó la diferencia;
+   - va a crédito a una empresa;
+   - es una cortesía con factura en 0 y su motivo.
+
+   La API lo revisa en cada acción, no solo la pantalla.
+4. **Urgencias:** quien tenga el permiso nuevo `puede_atender_sin_factura` puede crear la orden sin factura. Debe
+   escribir el motivo y queda en la bitácora. La orden lleva la marca «Por facturar» y sale en la Caja hasta que se
+   cobre. La firma queda bloqueada hasta entonces.
+5. **Anular la factura:**
+   - si la orden no tiene informe, la orden pasa a «Anulada»;
+   - si ya tiene informe firmado, la anulación pide nota de crédito y avisa al médico. El informe no se borra.
+6. En cada tabla clínica, cada fila muestra el estado del cobro (Pagado, Cubierto por la ARS, Por facturar) con un
+   enlace a su factura. La ficha del paciente muestra los servicios facturados que todavía no tienen informe.
+
+**Depende de** fin-4 (facturas y cobros) y fin-9 (autorización de la ARS). Antes de construirlo se audita el flujo
+con `auditor-flujos`.
+
+**Decisiones de Carlos:**
+- **Bloquear solo al firmar y entregar (Carlos, 7-dic-2026).** Sin factura no hay orden, pero con la orden creada el
+  técnico y el médico adelantan el borrador hasta que se complete el pago.
+
+- **Facturas a crédito (Carlos, 7-dic-2026, aprobado):**
+  - crédito solo a cuentas aprobadas (empresa, ARS o convenio) con límite y autorización; su factura a crédito cuenta
+    como cubierta para firmar y entregar, y se cobra por cuentas por cobrar;
+  - paciente particular sin crédito abierto: si debe, el informe se firma y va al médico tratante, y solo se retiene la
+    entrega al paciente (en mano o por correo) hasta el pago, con aviso en Caja;
+  - un resultado urgente o crítico nunca se retiene, ni se niega la historia clínica por deuda; se cobra con estado de
+    cuenta, recordatorios y plan de pagos;
+  - antes de construirlo, `asesor-legal` confirma la base en RD (Ley 42-01 y derechos del paciente).
+- **Urgencias sin factura (Carlos, 7-dic-2026):** el permiso nuevo `puede_atender_sin_factura` lo tiene solo el
+  superadmin, y él lo otorga por usuario en Seguridad (por ejemplo, a los médicos de guardia). Resguardos:
+  - motivo obligatorio y registro en la bitácora con quién, cuándo y para qué paciente;
+  - la orden sale «Por facturar» en Caja y en un listado diario para el superadmin hasta que se cobre;
+  - no se recomienda darlo a Caja ni a Recepción: quien salta la factura no debe ser quien cobra.
 
 ## 5 · Permisos
 Se conservan los del CRM (`puede_ver_facturas`, `puede_crear_facturas`, `puede_anular_facturas`, `puede_caja`,

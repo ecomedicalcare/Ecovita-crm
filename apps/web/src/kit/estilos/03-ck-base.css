@@ -70,7 +70,7 @@
 .ck-btn:active { transform: scale(.98); }
 .ck-btn:focus-visible, .ck-iconbtn:focus-visible, .ck-chip:focus-visible, .ck-pg:focus-visible, .ck-tab:focus-visible, .ck-seg__btn:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 .ck-btn[hidden], .ck-iconbtn[hidden] { display: none; }
-.ck-btn--primary { color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 72%, #fff), var(--ck-acc)); box-shadow: 0 10px 20px -9px color-mix(in srgb, var(--ck-acc) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.3); }
+.ck-btn--primary { color: var(--color-primary-foreground, #fff); background: linear-gradient(135deg, oklch(from var(--ck-acc) min(l, .54) c h), oklch(from var(--ck-acc) min(l, .46) c h)); box-shadow: 0 10px 20px -9px color-mix(in srgb, var(--ck-acc) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.3); }
 @media (hover: hover) { .ck-btn--primary:hover { box-shadow: 0 14px 24px -10px color-mix(in srgb, var(--ck-acc) 85%, transparent), inset 0 1px 0 rgba(255,255,255,.3); } }
 .ck-btn--ghost { background: var(--ck-card); border-color: var(--ck-line); box-shadow: var(--ck-hi); }
 @media (hover: hover) { .ck-btn--ghost:hover { border-color: var(--ck-acc); color: var(--ck-text); } }
@@ -119,9 +119,8 @@
 .ck-pulse__cell { padding: 1.15rem 1.4rem 1.2rem; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
 .ck-pulse__cell + .ck-pulse__cell { border-left: 1px dashed var(--ck-line); }
 .ck-lbl { font-size: .72rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--ck-muted); }
-.ck-big { font-size: clamp(2.4rem, 4vw, 3.4rem); font-weight: 800; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums;
-    background: linear-gradient(135deg, var(--ck-text) 35%, var(--ck-acc)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.ck-big small { font-size: .38em; letter-spacing: 0; -webkit-text-fill-color: var(--ck-muted); margin-left: .3rem; }
+.ck-big { font-size: clamp(2.4rem, 4vw, 3.4rem); font-weight: 800; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ck-text); }
+.ck-big small { font-size: .38em; letter-spacing: 0; color: var(--ck-muted); margin-left: .3rem; }
 .ck-facts { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .2rem; }
 .ck-fact { --k: var(--ck-muted); display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .65rem; border-radius: 99px; font-size: .72rem; font-weight: 700; color: var(--k); background: color-mix(in srgb, var(--k) 12%, transparent); }
 .ck-fact b { font-variant-numeric: tabular-nums; }

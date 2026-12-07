@@ -41,7 +41,8 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
   const barra = useBarra();
   const navRef = useRef<HTMLElement>(null);
   const { favs, alternar: alternarFav } = useFavoritos();
-  const secciones = useSeccionesMenu();
+  // Configuración sale de la lista: va abajo, en el pie del menú (Carlos, 5-dic-2026)
+  const secciones = useSeccionesMenu().filter((s) => s.t !== 'Configuración');
   const [subAbiertos, setSubAbiertos] = useState(() => new Set(subsActivos(pathname)));
   const [grupos, setGrupos] = useState(leerGrupos);
   const [flyout, setFlyout] = useState<DatosFlyout | null>(null);
@@ -145,14 +146,14 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
       {/* La píldora del hover la mueve JS (usePildoraIndicador): top, left, ancho, alto y opacidad */}
       <span
         ref={pildora}
-        className="crm-nav-hover pointer-events-none absolute z-0 rounded-full bg-barra-hover opacity-0 transition-[top,left,width,height,opacity] duration-300 ease-suave print:hidden"
+        className="crm-nav-hover pointer-events-none absolute z-0 rounded-full in-data-[sb=paleta]:rounded-lg bg-barra-hover in-data-[sb=paleta]:bg-barra/7 opacity-0 transition-[top,left,width,height,opacity] duration-300 ease-suave print:hidden"
         aria-hidden="true"
       />
       {/* Indicador lateral: lo sigue moviendo JS, pero el vidrio del CRM lo dejó oculto (lo que se ve es la píldora) */}
       <span ref={indicador} className="crm-nav-indicator hidden" aria-hidden="true" />
 
       <div className="crm-favs mb-1" id="crmFavs" hidden={!favoritos.length}>
-        <div className={cn(SEPARADOR, 'crm-nav-separator--fav cursor-default text-aviso before:bg-aviso hover:text-aviso hover:before:bg-aviso')} role="heading" aria-level={3}>
+        <div className={cn(SEPARADOR, 'crm-nav-separator--fav cursor-default')} role="heading" aria-level={3}>
           <span className="text">Favoritos</span>
         </div>
         <div className="crm-nav-group crm-favs__list relative" id="crmFavsList">

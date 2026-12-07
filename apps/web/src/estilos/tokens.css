@@ -176,10 +176,19 @@
   /* Controles del marco (botones redondos de la cabecera, buscador): borde fino y sombra corta que no se pierde sobre el
      fondo claro (Carlos, 19-nov-2026). */
   --shadow-control: 0 1px 2px rgb(15 23 42 / 0.05), 0 6px 16px -12px rgb(15 23 42 / 0.28);
+  --color-luz: var(--luz, #0ea5a4); /* punto de luz de la marca: el del submenú activo (Carlos, 7-dic-2026) */
+  --shadow-luz: 0 0 0 2px color-mix(in oklab, var(--luz, #0ea5a4) 30%, transparent), 0 0 8px 2px rgb(45 212 191 / 0.75);
 
   /* ── Movimiento ── */
   --ease-suave: var(--ck-ease);
   --ease-rebote: var(--ck-spring);
+  /* Barras de la vista previa de Gráficos (Personalizar): crecen desde abajo con un rebote corto */
+  --animate-crecer: crecer 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  @keyframes crecer {
+    from {
+      transform: scaleY(0);
+    }
+  }
 
   /* ── Cortes (§2.6): xs para celulares de 360 px; xxs (< 300 px) es una variante aparte en index.css ── */
   --breakpoint-xs: 22.5rem;
@@ -202,6 +211,7 @@
   --ok-texto: color-mix(in oklab, var(--ck-ok) 55%, white);
   --aviso-texto: color-mix(in oklab, var(--ck-warn) 60%, white);
   --info-texto: color-mix(in oklab, var(--ck-info) 50%, white);
+  --luz: #2dd4bf;
 }
 
 /* Plantilla de dos columnas: contenido que se estira + acción a su medida (encabezado de Card). */
@@ -238,6 +248,19 @@
 }
 @utility grid-cols-item-padre-fino {
   grid-template-columns: 1.625rem minmax(0, 1fr) auto auto;
+}
+
+/* Tarjetas de opción (Personalizar: modo, paleta, densidad, corriente, fondos): tantas columnas de 8.5rem como quepan. */
+@utility grid-cols-opciones {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+/* Muestra de un color «transparent»: cuadritos grises como en los editores de imagen. */
+@utility bg-cuadros {
+  background: repeating-conic-gradient(var(--ck-line) 0 25%, var(--ck-card) 0 50%) 0 0 / 10px 10px;
+}
+/* Figuras SVG que se transforman desde su propia caja (crecer desde abajo). */
+@utility transform-caja {
+  transform-box: fill-box;
 }
 
 /* Avisos de Sonner (components/ui/sonner.tsx): mismos colores que un popover. */
