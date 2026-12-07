@@ -119,6 +119,55 @@ Así, la tarjeta «Finanzas» de Configuraciones (hoy «en espera») se va llena
 - Plan detallado por fases: `docs/plan-nomina.md` (Nómina, Ponche y Honorarios médicos).
 - Empleados, AFP/SFS/ISR, vacaciones, asistencia y relojes, cálculo, volantes, archivo del banco; alimenta IR-3, IR-13 y TSS.
 
+### fin-13 · Factura primero: los servicios clínicos nacen de la factura (Carlos, 7-dic-2026)
+**Pedido:** a ningún paciente se le hace un informe sin haber facturado antes su servicio. Al facturar, el servicio
+aparece en la tabla de su módulo como «Solicitado».
+
+**Qué hacen otros sistemas (investigado el 7-dic-2026):**
+- Los RIS de imágenes siguen la misma cadena: orden → registro → estudio → informe → cobro. Un número de acceso une el
+  estudio con la orden y la visita del paciente.
+- En consulta externa, OpenMRS y Bahmni crean un cargo pendiente al pedir un estudio. En los centros que cobran
+  antes, una «barrera de pago» frena la toma de muestra o el informe hasta que la caja marca el cargo como pagado o
+  exonerado. Ejemplos: el gate de imágenes de UVL-EMR y el de patología de OpenELIS en Etiopía.
+- En la República Dominicana, para los asegurados la autorización de la ARS va antes del estudio.
+
+**Cómo queda en Ecognia (propuesta):**
+1. Cada ítem facturable dice qué servicio clínico genera:
+   - imagen (PACS, por la modalidad de su subcategoría, como hoy);
+   - evaluación médica (con su certificado médico);
+   - consulta (historia clínica y nota de evolución);
+   - certificado;
+   - laboratorio;
+   - ninguno.
+2. Al **emitir la factura**, o cuando la ARS autoriza, cada línea crea su orden en el módulo como «Solicitado». La
+   orden guarda `factura_id` y `factura_linea_id`. Una línea crea una sola orden y nunca dos, la misma invariante de
+   `docs/plan-auditoria-flujos.md`. Esto reemplaza crear el estudio de PACS al completar la cita (`agenda/pacs.ts`).
+   La cita sigue siendo el camino normal: Agenda › Cobrar cita factura, y la factura crea las órdenes.
+3. **Barrera de pago:** se puede preparar el borrador del informe, pero no se puede firmar, entregar, imprimir el final
+   ni enviar por correo si la factura no está cobrada o cubierta. Cuenta como cubierta si:
+   - tiene la autorización de la ARS y el paciente pagó la diferencia;
+   - va a crédito a una empresa;
+   - es una cortesía con factura en 0 y su motivo.
+
+   La API lo revisa en cada acción, no solo la pantalla.
+4. **Urgencias:** quien tenga el permiso nuevo `puede_atender_sin_factura` puede crear la orden sin factura. Debe
+   escribir el motivo y queda en la bitácora. La orden lleva la marca «Por facturar» y sale en la Caja hasta que se
+   cobre. La firma queda bloqueada hasta entonces.
+5. **Anular la factura:**
+   - si la orden no tiene informe, la orden pasa a «Anulada»;
+   - si ya tiene informe firmado, la anulación pide nota de crédito y avisa al médico. El informe no se borra.
+6. En cada tabla clínica, cada fila muestra el estado del cobro (Pagado, Cubierto por la ARS, Por facturar) con un
+   enlace a su factura. La ficha del paciente muestra los servicios facturados que todavía no tienen informe.
+
+**Depende de** fin-4 (facturas y cobros) y fin-9 (autorización de la ARS). Antes de construirlo se audita el flujo
+con `auditor-flujos`.
+
+**Decisiones para Carlos:**
+- ¿Bloquear desde el inicio (sin factura no hay orden) o solo al firmar o entregar? La propuesta es lo segundo, para
+  que el técnico pueda adelantar el borrador.
+- ¿Factura emitida a crédito cuenta como pagada?
+- ¿Quién recibe el permiso de urgencias?
+
 ## 5 · Permisos
 Se conservan los del CRM (`puede_ver_facturas`, `puede_crear_facturas`, `puede_anular_facturas`, `puede_caja`,
 `puede_ver_caja`, `puede_gestionar_ncf`, `puede_ver_contabilidad`, `puede_crear_contabilidad`, `puede_editar_contabilidad`,
