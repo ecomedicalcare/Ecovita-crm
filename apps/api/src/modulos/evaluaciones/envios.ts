@@ -1,3 +1,4 @@
+import { exigirCobro, ordenDe } from '../clinico/barrera';
 import { PLANTILLA_EMPRESA_DEFECTO, rellenarVars, type DocEnvioEval, type GrupoEmpresaEval, type PreviaEmpresasEval } from '@ecovita/shared';
 import { ej, sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
@@ -25,18 +26,19 @@ export function adjunto(a: unknown, max = MAX_MB) {
   return { filename: nombre || (tipo === 'application/pdf' ? 'evaluacion.pdf' : 'evaluaciones.zip'), content: b, contentType: tipo };
 }
 
-async function evaluacion(id: number) {
-  const e = await uno<I>(`SELECT e.id::int, e.codigo, e.estado, e.qr_token, p.nombre AS pn, coalesce(p.apellido, '') AS pa, p.email, p.telefono AS tel
+async function evaluacion(q: Quien, id: number, p: Peticion) {
+  const e = await uno<I>(`SELECT e.id::int, e.codigo, e.estado, e.qr_token, e.orden_id::int AS orden, p.nombre AS pn, coalesce(p.apellido, '') AS pa, p.email, p.telefono AS tel
     FROM clinico.evaluaciones e JOIN clinico.pacientes p ON p.id = e.paciente_id WHERE e.id = :id AND e.deleted_at IS NULL`, { id });
   if (!e) throw err('Evaluación no encontrada.', 404, 'no_encontrado');
   if (e.estado !== 'finalizado') throw err('Solo se envían evaluaciones firmadas («Completar y firmar»).');
+  await exigirCobro(q, Number(e.orden) || null, 'entregar', 'La evaluación', p); // fin-13d (D1, D10)
   return e;
 }
 
 /** Correo al paciente con el expediente y/o el certificado de aptitud (enviar_email del CRM, que mandaba solo el expediente). */
 export async function correoPaciente(q: Quien, i: I, p: Peticion) {
   exigir(puede(q, 'puede_ver_evaluaciones'));
-  const e = await evaluacion(Number(i.id) || 0), para = s(i.destino).trim() || s(e.email);
+  const e = await evaluacion(q, Number(i.id) || 0, p), para = s(i.destino).trim() || s(e.email);
   if (!correoOk(para)) throw err(para ? `El correo no es válido: ${para}` : 'El paciente no tiene correo registrado. Escríbelo.');
   const adj = (Array.isArray(i.adjuntos) ? i.adjuntos : []).slice(0, 2).map((a) => adjunto(a, 12));
   if (!adj.length) throw err('Elige qué documento enviar.');
@@ -53,7 +55,7 @@ export async function correoPaciente(q: Quien, i: I, p: Peticion) {
 /** WhatsApp al paciente con el enlace de verificación (sin datos clínicos): API si está configurada, si no se abre WhatsApp. */
 export async function whatsappPaciente(q: Quien, i: I, p: Peticion, origen: string) {
   exigir(puede(q, 'puede_ver_evaluaciones'));
-  const e = await evaluacion(Number(i.id) || 0), tel = e164(s(i.destino).trim() || s(e.tel));
+  const e = await evaluacion(q, Number(i.id) || 0, p), tel = e164(s(i.destino).trim() || s(e.tel));
   if (!tel) throw err('El paciente no tiene un teléfono válido. Escríbelo.');
   if (!s(e.qr_token)) throw err('Esta evaluación no tiene código de verificación: vuelve a firmarla.');
   const msg = `Hola ${s(e.pn)}, su evaluación médica ${s(e.codigo)} ya está completada. Puede verificarla aquí: ${baseUrl(origen)}/validar/evaluacion?token=${s(e.qr_token)}`;
@@ -134,6 +136,7 @@ export async function enviarEmpresa(q: Quien, i: I, p: Peticion) {
     FROM clinico.evaluaciones e WHERE e.id = ANY(:ids::bigint[]) AND e.empresa_id = :emp AND e.estado = 'finalizado' AND e.deleted_at IS NULL`, { ids, emp: empId }))
     .filter((r) => docDe(r, confirmo)[0]);
   if (!ok.length || ok.length !== ids.length) throw err('Alguna evaluación no es de esta empresa, no está firmada o el paciente no autorizó el envío.');
+  for (const r of ok) await exigirCobro(q, await ordenDe('evaluacion', Number(r.id)), 'entregar', `La evaluación ${s(r.codigo)}`, p); // fin-13d
   const adj = adjunto(i.adjunto);
   const pl = Number(i.plantilla_id) ? await uno<I>(`SELECT asunto, cuerpo FROM ocupacional.plantillas_correo WHERE id = :id AND deleted_at IS NULL`, { id: Number(i.plantilla_id) }) : null;
   const vars = await variables(emp, ok.length, periodoTxt((i.f ?? {}) as I));

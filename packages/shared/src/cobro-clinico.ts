@@ -59,7 +59,9 @@ export function saldoFactura(f: { total: number; pagado: number; acreditado: num
 function respuesta(estado: EstadoCobro, saldo: number, motivo: string, urgente: boolean): RespuestaCobro {
   if (estado === 'anulado') return { estado, firmar: false, entregar: false, alMedico: false, saldo, motivo };
   const retiene = estado === 'pendiente' || estado === 'por_facturar';
-  return { estado, firmar: true, entregar: !retiene || urgente, alMedico: true, saldo, motivo };
+  // D1 (Carlos, 7-dic-2026): lo que se atendió sin factura no se firma hasta facturarlo, salvo urgente o crítico
+  const firmar = estado !== 'por_facturar' || urgente;
+  return { estado, firmar, entregar: !retiene || urgente, alMedico: firmar, saldo, motivo };
 }
 
 export function decidirCobro(d: DatosCobro): RespuestaCobro {

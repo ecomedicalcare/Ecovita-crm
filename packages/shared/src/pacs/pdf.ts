@@ -7,6 +7,8 @@ import type { TextosInforme } from './informe.js';
  */
 export type SelloTipoPacs = 'medico' | 'clinico' | 'ambos' | 'ninguno';
 export interface PdfCtxPacs {
+  /** fin-13d: la entrega está retenida por el cobro; el PDF sale como vista previa (sin firma, sello ni QR). */
+  retenido?: string | null;
   centro: { nombre: string; comercial: string; slogan: string; direccion: string; telefono: string; whatsapp: string; rnc: string; email: string; web: string;
     logo: string | null; sello: string | null };
   cfg: { firma: boolean; sello_tipo: SelloTipoPacs; sello_mm: number; firma_w: number; firma_h: number; vigencia_meses: number };

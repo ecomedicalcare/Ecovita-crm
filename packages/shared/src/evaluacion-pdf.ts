@@ -17,6 +17,8 @@ export interface CfgPdfEval {
   firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number;
 }
 export interface PdfCtxEval {
+  /** fin-13d: la entrega está retenida por el cobro; el PDF sale como vista previa (sin firma, sello ni QR). */
+  retenido?: string | null;
   centro: CentroPdfEval; cfg: CfgPdfEval; medico: MedicoPdfEval | null;
   archivos: { categoria: string; nombre: string }[];
   /** Fecha y hora de la evaluación (AAAA-MM-DD HH:MM, hora de Santo Domingo). */

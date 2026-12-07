@@ -1,3 +1,4 @@
+import { exigirEntregaPublica } from '../../clinico/barrera';
 import type { PdfCtxPacs, ValidarPacs } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { permitir } from '@/lib/limites';
@@ -34,7 +35,8 @@ async function buscar(token: string, ip: string, clave = 'pacs') {
       to_char(pe.fecha_solicitud AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS sol, to_char(pe.fecha_informe AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS inf,
       pe.imagenes_expires_at AS exp, (pe.imagenes_expires_at IS NOT NULL AND pe.imagenes_expires_at < now()) AS vencidas,
       p.nombre AS pn, coalesce(p.apellido, '') AS pa, coalesce(p.cedula, '') AS pc, coalesce(p.pasaporte, '') AS pp,
-      CASE WHEN p.fecha_nacimiento IS NULL THEN NULL ELSE date_part('year', age(p.fecha_nacimiento))::int END AS edad
+      CASE WHEN p.fecha_nacimiento IS NULL THEN NULL ELSE date_part('year', age(p.fecha_nacimiento))::int END AS edad,
+      pe.orden_id::int AS orden, EXISTS (SELECT 1 FROM pacs.entregas en WHERE en.estudio_id = pe.id) AS entregado
     FROM pacs.informes pi JOIN pacs.estudios pe ON pe.id = pi.estudio_id JOIN clinico.pacientes p ON p.id = pe.paciente_id
     WHERE (pi.qr_token = :t OR pi.token_pub = :t) AND pi.deleted_at IS NULL AND pe.deleted_at IS NULL ORDER BY pi.id DESC LIMIT 1`, { t: token, m: meses });
   if (!r) throw err('No encontramos ningún informe con este código de verificación.', 404, 'no_encontrado');
@@ -67,6 +69,7 @@ export async function docPublico(token: string, ip: string): Promise<PdfCtxPacs>
   const { r, firmado, vigente } = await buscar(token, ip);
   if (!firmado) throw err('El informe todavía no está firmado.', 403, 'sin_firmar');
   if (!vigente) throw err(`Este informe superó su vigencia de ${await vigenciaMeses()} meses. Solicita un informe actualizado al centro.`, 410, 'vencido');
+  await exigirEntregaPublica(Number(r.orden) || null, !!r.entregado); // fin-13d (H16)
   return pdfCtxPacs(r.eid, 0);
 }
 
@@ -74,6 +77,7 @@ export async function docPublico(token: string, ip: string): Promise<PdfCtxPacs>
 export async function imagenPublica(token: string, img: number, descargar: boolean, ip: string): Promise<Response> {
   const { r, imagenes } = await buscar(token, ip, 'pacsimg');
   if (!imagenes) throw err('Las imágenes de este estudio ya no están disponibles.', 410, 'no_disponible');
+  await exigirEntregaPublica(Number(r.orden) || null, !!r.entregado); // fin-13d (H16)
   const a = await uno<F>(`SELECT ruta_relativa, lower(coalesce(extension, '')) AS ext, coalesce(nombre_original, nombre_archivo, 'imagen') AS n
     FROM pacs.archivos WHERE id = :id AND estudio_id = :e AND deleted_at IS NULL AND legacy_id IS NULL`, { id: img, e: r.eid });
   if (!a) throw err('Imagen no encontrada.', 404, 'no_encontrado');

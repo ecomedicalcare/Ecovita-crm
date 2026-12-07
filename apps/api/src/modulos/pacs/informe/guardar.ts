@@ -1,3 +1,4 @@
+import { exigirCobro, ordenDe } from '../../clinico/barrera';
 import { randomBytes } from 'node:crypto';
 import type { EstadoInformePacs, RespGuardarInformePacs } from '@ecovita/shared';
 import { ej, fechaTexto, tx, uno } from '@/lib/pg';
@@ -23,6 +24,7 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
   if (fin && !tieneTexto(t.hallazgos)) throw err('Los hallazgos son obligatorios para finalizar el informe.');
   if (fin && !tieneTexto(t.conclusion)) throw err('La impresión diagnóstica es obligatoria para finalizar el informe.');
   if (fin && !firmante) throw err('Selecciona el médico firmante para finalizar.');
+  if (fin) await exigirCobro(q, await ordenDe('pacs', estudioId), 'firmar', 'El informe de este estudio', p); // fin-13d (D1)
 
   const r = await tx(async (c) => {
     await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_inf_${estudioId}` }, c);
