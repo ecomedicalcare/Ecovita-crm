@@ -14,6 +14,11 @@ export const nf = (n: number | string | null | undefined, dec?: number) =>
     dec == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: dec, maximumFractionDigits: dec },
   );
 
+/** Dinero sin centavos para indicadores y resúmenes del panel: «RD$ 1,235». */
+export const moneyCorto = (n: number | string | null | undefined) => 'RD$ ' + nf(Math.round(Number(n || 0)), 0);
+/** Hora corta en es-DO para ejes: «7 a. m.», «1 p. m.». */
+export const horaCorta = (h: number) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+
 export const money = (n: number | string | null | undefined) =>
   n == null || n === ''
     ? '—'
