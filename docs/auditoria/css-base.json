@@ -2,8 +2,8 @@
   "fecha": "2026-12-07",
   "totales": {
     "hojas": 199,
-    "lineas": 16112,
-    "hex": 2476,
+    "lineas": 16111,
+    "hex": 2473,
     "important": 269,
     "medias": 660,
     "lineasPhp": 2453,
@@ -38,8 +38,8 @@
     },
     "kit": {
       "hojas": 20,
-      "lineas": 1313,
-      "hex": 166,
+      "lineas": 1312,
+      "hex": 163,
       "important": 18,
       "medias": 50
     },

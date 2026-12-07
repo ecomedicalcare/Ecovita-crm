@@ -27,7 +27,7 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-vidrio, .ck-tablecard, .ck-pager,
     .eco-pac-chart, .eco-pac-filtros, .eco-pac-card, .pv-pane, .pv-card, .pv-stat, .pv-treat,
     .pf-step, .pf-prog, .pf-rail, .eco-gu-pmod, .eco-gu-kpi, .eco-gu-tpl__foot, .eco-gu-roles__btn,
     .md-box, .md-day, .md-ci, .md-tl__c, .pl-hero > div, .pl-it, .pl-regla, .pl-canal, .pl-papel, .pl-form) {
-    background: color-mix(in srgb, var(--ck-card, #ffffff) 78%, transparent);
+    background: color-mix(in srgb, var(--ck-card, #ffffff) var(--ck-vidrio-op, 78%), transparent);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
     backdrop-filter: blur(12px) saturate(140%);
 }
