@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { FONDOS_PZ } from '@ecovita/shared';
-import { Icono, toast } from '@/kit';
+import { Boton, Icono, toast } from '@/kit';
 
 /** Imagen de fondo del ejemplo: «Subir imagen», «Seleccionar de imágenes del tema» o «pegar URL» + Aplicar. */
 async function achicar(f: File): Promise<string> {
@@ -15,16 +15,16 @@ export function Fondo({ titulo, valor, onCambiar }: { titulo: string; valor: str
   const [url, setUrl] = useState(valor.startsWith('https://') ? valor : ''), [tema, setTema] = useState(false), ref = useRef<HTMLInputElement>(null);
   return (
     <div className="pz-fondo">
-      <span className="pz-fondo__t"><Icono n="image" /> {titulo} {valor && <button type="button" className="pz-link" onClick={() => { onCambiar(''); setUrl(''); }}>Quitar</button>}</span>
+      <span className="pz-fondo__t"><Icono n="image" /> {titulo} {valor && <Boton variante="ghost" tamano="sm" onClick={() => { onCambiar(''); setUrl(''); }}>Quitar</Boton>}</span>
       <div className="pz-fondo__acc">
-        <button type="button" className="pz-btn is-punteado" onClick={() => ref.current?.click()}><Icono n="upload" /> Subir imagen</button>
-        <button type="button" className={`pz-btn${tema ? ' is-on' : ''}`} onClick={() => setTema(!tema)}><Icono n="layout-grid" /> Seleccionar de imágenes del tema</button>
+        <Boton variante="soft" onClick={() => ref.current?.click()}><Icono n="upload" /> Subir imagen</Boton>
+        <Boton variante="soft" presionado={tema} onClick={() => setTema(!tema)}><Icono n="layout-grid" /> Seleccionar de imágenes del tema</Boton>
         <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { onCambiar(await achicar(f)); } catch (x) { toast('error', (x as Error).message); } }} />
       </div>
       {tema && <div className="pz-fondo__temas">{FONDOS_PZ.map(([k, t, css]) => (
         <button key={k} type="button" className={`pz-fondo__tema${valor === `tema:${k}` ? ' is-on' : ''}`} style={{ background: `${css}, var(--ck-card)` }} onClick={() => onCambiar(`tema:${k}`)}><span>{t}</span></button>))}</div>}
       <div className="pz-fondo__url"><input className="pz-color__t" type="url" value={url} placeholder="O pegar URL de imagen (https://…)" onChange={(e) => setUrl(e.target.value)} />
-        <button type="button" className="pz-btn is-prim" disabled={!/^https:\/\/\S+/.test(url)} onClick={() => onCambiar(url.trim())}>Aplicar</button></div>
+        <Boton variante="primary" disabled={!/^https:\/\/\S+/.test(url)} onClick={() => onCambiar(url.trim())}>Aplicar</Boton></div>
       {valor && <span className="pz-fondo__ya" style={{ background: valor.startsWith('tema:') ? `${FONDOS_PZ.find(([k]) => `tema:${k}` === valor)?.[2]}, var(--ck-card)` : `url("${valor}") center / cover` }} aria-label="Fondo elegido" />}
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { colorValido } from '@ecovita/shared';
-import { Boton, Icono } from '@/kit';
+import { Boton, Icono, Interruptor } from '@/kit';
 
 /** Campo de color del ejemplo de Carlos: la muestra abre el selector y al lado el código (#hex, rgba() o transparent). */
 const aHex = (c: string) => {
@@ -42,11 +42,23 @@ export function CampoSelect({ etiqueta, valor, opciones, onCambiar }: { etiqueta
     <select className="pz-sel" value={valor} onChange={(e) => onCambiar(e.target.value)}>{opciones.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>;
 }
 
+/** Fila con título, detalle y el interruptor del kit (Gráficos, Listados, Efectos). */
+export function FilaInterruptor({ titulo, detalle, activo, onCambiar }: { titulo: string; detalle: string; activo: boolean; onCambiar: (v: boolean) => void }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl bg-muted/60 px-3 py-2.5">
+      <span className="flex min-w-0 flex-1 flex-col"><b className="text-sm">{titulo}</b><small className="text-xs text-muted-foreground">{detalle}</small></span>
+      <Interruptor checked={activo} aria-label={titulo} onChange={(e) => onCambiar(e.target.checked)} />
+    </div>
+  );
+}
+
 /** Sección desplegable con la barra en degradado del ejemplo. */
 export function Seccion({ titulo, abierta, onAlternar, children, extra }: { titulo: string; abierta: boolean; onAlternar: () => void; children: ReactNode; extra?: ReactNode }) {
   return (
-    <section className={`pz-sec${abierta ? ' is-open' : ''}`}>
-      <button type="button" className="pz-sec__h" aria-expanded={abierta} onClick={onAlternar}><b>{titulo}</b>{extra}<Icono n="chevron-down" /></button>
+    <section className="pz-sec">
+      <button type="button" aria-expanded={abierta} onClick={onAlternar}
+        className="group flex w-fit max-w-full min-w-60 cursor-pointer items-center gap-2.5 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 text-sm font-bold text-foreground transition-colors outline-none hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:w-full">
+        <span className="flex-1 text-left">{titulo}</span>{extra}<Icono n="chevron-down" className="transition-transform group-aria-expanded:rotate-180" /></button>
       <div className="pz-sec__b" hidden={!abierta}>{children}</div>
     </section>
   );

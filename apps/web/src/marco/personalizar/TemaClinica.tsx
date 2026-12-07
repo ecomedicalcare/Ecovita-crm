@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Preferencias } from '@ecovita/shared';
 import { esSuperAdmin } from '@ecovita/shared';
-import { Icono, confirmar, toast } from '@/kit';
+import { Boton, Icono, confirmar, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { api } from '@/lib/api';
 
@@ -28,10 +28,10 @@ export function TemaClinica({ prefs, reemplazar }: { prefs: Preferencias; reempl
       {tema === undefined ? <span className="pz-nota">Cargando…</span> : tema ? (
         <div className="pz-clinica__c"><span className="pz-op__sw">{mk(tema).map((c, i) => <i key={i} style={{ background: c }} />)}</span>
           <span><b>La clínica tiene un tema</b><small>Quien no personalizó nada lo ve al entrar.</small></span>
-          <button type="button" className="pz-btn" onClick={() => { reemplazar(tema); toast('ok', 'Aplicaste el tema de la clínica.'); }}><Icono n="palette" /> Aplicar a mi usuario</button>
-          {sa && <button type="button" className="pz-link" onClick={() => void quitar()}>Quitar</button>}</div>
+          <Boton variante="soft" onClick={() => { reemplazar(tema); toast('ok', 'Aplicaste el tema de la clínica.'); }}><Icono n="palette" /> Aplicar a mi usuario</Boton>
+          {sa && <Boton variante="ghost" tamano="sm" onClick={() => void quitar()}>Quitar</Boton>}</div>
       ) : <span className="pz-nota">La clínica todavía no tiene un tema{sa ? '.' : ': lo define el superadministrador.'}</span>}
-      {sa && <button type="button" className="pz-btn is-prim" onClick={() => void guardar()}><Icono n="building-2" /> Guardar mi apariencia como tema de la clínica</button>}
+      {sa && <Boton variante="primary" onClick={() => void guardar()}><Icono n="building-2" /> Guardar mi apariencia como tema de la clínica</Boton>}
     </section>
   );
 }

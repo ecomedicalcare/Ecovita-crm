@@ -1,6 +1,6 @@
 import { GRAF_OPC, SERIES_GRAF, type GraficosPz, type Preferencias } from '@ecovita/shared';
 import { usePaleta } from '@/kit';
-import { CampoSelect } from './Campos';
+import { CampoSelect, FilaInterruptor } from './Campos';
 
 /** Pestaña «Gráficos»: paleta de las series, esquinas, líneas, cuadrícula, leyenda y animación de todas las gráficas, con vista previa. */
 interface Props { prefs: Preferencias; cambiar: <K extends keyof Preferencias>(k: K, v: Preferencias[K]) => void }
@@ -10,8 +10,7 @@ export function Graficos({ prefs, cambiar }: Props) {
   const series = SERIES_GRAF[g.paleta] ?? p.series, alt = [62, 88, 48, 74, 92, 58], linea = [30, 46, 38, 64, 56, 80];
   const pts = linea.map((y, i) => [20 + i * 52, 100 - y] as const);
   const d = g.lineas === 'rectas' ? `M${pts.map(([x, y]) => `${x},${y}`).join(' L')}` : pts.reduce((a, [x, y], i) => (i ? `${a} C${pts[i - 1]![0] + 26},${pts[i - 1]![1]} ${x - 26},${y} ${x},${y}` : `M${x},${y}`), '');
-  const sw = (k: keyof GraficosPz, t: string, desc: string) => <label className="pz-sw"><span><b>{t}</b><small>{desc}</small></span>
-    <input type="checkbox" checked={!!g[k]} onChange={(e) => poner({ [k]: e.target.checked } as Partial<GraficosPz>)} /><span className="pz-sw__t" aria-hidden="true" /></label>;
+  const sw = (k: keyof GraficosPz, t: string, desc: string) => <FilaInterruptor titulo={t} detalle={desc} activo={!!g[k]} onCambiar={(v) => poner({ [k]: v } as Partial<GraficosPz>)} />;
   return (
     <div className="pz-graf">
       <div className="pz-grid">

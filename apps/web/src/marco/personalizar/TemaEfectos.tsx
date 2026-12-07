@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { Preferencias } from '@ecovita/shared';
-import { Icono, toast } from '@/kit';
+import { Boton, Icono, toast } from '@/kit';
 import { CorrienteCfg } from './CorrienteCfg';
+import { FilaInterruptor } from './Campos';
 
 /** Pestaña «Tema y paleta»: lo que ya tenía Personalizar (claro/oscuro, paleta base, Clásico marino, barra, densidad, contenedor y efectos). */
 const PALS: [Preferencias['paleta'], string, string[]][] = [
@@ -25,8 +26,8 @@ export function TemaEfectos({ prefs, cambiar }: Props) {
       <div className="pz-ops">{([['light', 'Claro', 'sun'], ['dark', 'Oscuro', 'moon'], ['auto', 'Automático', 'sun-moon']] as const).map(([v, l, ic]) => op(prefs.tema === v, () => cambiar('tema', v), <Icono n={ic} />, l))}</div>
       <h6>Paleta base</h6>
       <div className="pz-ops is-3">{PALS.map(([v, l, c]) => <span key={v}>{op(prefs.paleta === v, () => cambiar('paleta', v, marino && prefs.sidebar === 'marino' ? { sidebar: 'vidrio' } : {}), sw(c), l, v === prefs.paleta_defecto ? 'Predeterminada' : undefined)}</span>)}</div>
-      {!marino && prefs.paleta !== prefs.paleta_defecto && <button type="button" className="pz-link" onClick={() => { cambiar('paleta_defecto', prefs.paleta as Preferencias['paleta_defecto']); toast('ok', 'Paleta predeterminada guardada'); }}>
-        <Icono n="star" /> Usar «{PALS.find(([v]) => v === prefs.paleta)?.[1]}» como predeterminada</button>}
+      {!marino && prefs.paleta !== prefs.paleta_defecto && <Boton variante="ghost" tamano="sm" onClick={() => { cambiar('paleta_defecto', prefs.paleta as Preferencias['paleta_defecto']); toast('ok', 'Paleta predeterminada guardada'); }}>
+        <Icono n="star" /> Usar «{PALS.find(([v]) => v === prefs.paleta)?.[1]}» como predeterminada</Boton>}
       <button type="button" className={`pz-especial${marino ? ' is-on' : ''}`} aria-pressed={marino} onClick={() => cambiar('paleta', 'marino', { sidebar: 'marino' })}>
         <span className="pz-especial__mk" /><span><b>Clásico marino</b><small>La barra lateral azul marino del CRM; en oscuro, todo en la familia marina.</small></span></button>
       <h6>Barra lateral</h6>
@@ -35,7 +36,7 @@ export function TemaEfectos({ prefs, cambiar }: Props) {
       <div className="pz-ops">{([['compacta', 'Compacta'], ['comoda', 'Cómoda'], ['amplia', 'Amplia']] as const).map(([v, l]) => op(prefs.densidad === v, () => cambiar('densidad', v), <Icono n="rows-3" />, l))}
         {op(prefs.contenedor === 'fluido', () => cambiar('contenedor', 'fluido'), <Icono n="maximize-2" />, 'Fluido')}{op(prefs.contenedor === 'encajado', () => cambiar('contenedor', 'encajado'), <Icono n="minimize-2" />, 'Encajado')}</div>
       <h6>Efectos</h6>
-      {EFECTOS.map(([k, t, d]) => <label key={k} className="pz-sw"><span><b>{t}</b><small>{d}</small></span><input type="checkbox" checked={!!prefs[k]} onChange={(e) => cambiar(k, e.target.checked as never)} /><span className="pz-sw__t" aria-hidden="true" /></label>)}
+      {EFECTOS.map(([k, t, d]) => <FilaInterruptor key={k} titulo={t} detalle={d} activo={!!prefs[k]} onCambiar={(v) => cambiar(k, v as never)} />)}
       {prefs.corriente && <CorrienteCfg prefs={prefs} cambiar={cambiar} />}
     </div>
   );

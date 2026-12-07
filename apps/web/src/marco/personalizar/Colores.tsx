@@ -26,6 +26,7 @@ function defectos(): Record<ClaveColorPz, string> {
 const PARES: Partial<Record<ClaveColorPz, [ClaveColorPz, string, ClaveColorPz?]>> = {
   sbTx: ['sbBg', 'la barra lateral'], sbSubTx: ['sbSubBg', 'el submenú', 'sbBg'], hdTx: ['hdBg', 'la barra superior'],
 };
+const SENALAR: ClaveColorPz[] = ['sbHover', 'sbSubHover'];
 interface Props { prefs: Preferencias; cambiar: <K extends keyof Preferencias>(k: K, v: Preferencias[K]) => void }
 
 export function Colores({ prefs, cambiar }: Props) {
@@ -52,14 +53,16 @@ export function Colores({ prefs, cambiar }: Props) {
     <div className="pz-colores">
       {GRUPOS_PZ.map((g) => (
         <Seccion key={g.k} titulo={g.t} abierta={abierta === g.k} onAlternar={() => setAbierta(abierta === g.k ? '' : g.k)}
-          extra={cuantos(g.claves) > 0 ? <span className="pz-sec__n">{cuantos(g.claves)} cambiado{cuantos(g.claves) === 1 ? '' : 's'}</span> : undefined}>
+          extra={cuantos(g.claves) > 0 ? <span className="rounded-full bg-primary/15 px-2 py-0.5 text-2xs font-extrabold">{cuantos(g.claves)} cambiado{cuantos(g.claves) === 1 ? '' : 's'}</span> : undefined}>
           <div className="pz-grid">
-            {g.claves.map((k) => <CampoColor key={k} etiqueta={COLORES_PZ[k]} valor={prefs.colores[k]} defecto={DEF[k]} onCambiar={color(k)} aviso={aviso(k)} />)}
+            {g.claves.map((k) => { const c = <CampoColor key={k} etiqueta={COLORES_PZ[k]} valor={prefs.colores[k]} defecto={DEF[k]} onCambiar={color(k)} aviso={aviso(k)} />;
+              // Lo que solo se ve al señalar con el mouse no se ofrece en pantallas táctiles
+              return SENALAR.includes(k) ? <div key={k} className="pointer-coarse:hidden">{c}</div> : c; })}
             {g.k === 'sb' && <>
               <CampoSelect etiqueta="Tamaño de texto de la barra lateral" valor={prefs.tam.sbTexto} opciones={TAM_PZ.sbTexto} onCambiar={tam('sbTexto')} />
               <CampoSelect etiqueta="Tamaño de íconos de la barra lateral" valor={prefs.tam.sbIcono} opciones={TAM_PZ.sbIcono} onCambiar={tam('sbIcono')} />
               <CampoSelect etiqueta="Espaciado del submenú" valor={prefs.tam.subEsp} opciones={TAM_PZ.subEsp} onCambiar={tam('subEsp')} />
-              <CampoSelect etiqueta="Animación al pasar el ratón por el menú" valor={prefs.tam.anim} opciones={TAM_PZ.anim} onCambiar={tam('anim')} />
+              <div className="pointer-coarse:hidden"><CampoSelect etiqueta="Animación al señalar el menú" valor={prefs.tam.anim} opciones={TAM_PZ.anim} onCambiar={tam('anim')} /></div>
             </>}
           </div>
           {g.k === 'cp' && <p className="pz-nota">Pinta solo los botones principales (Guardar, Nuevo…), el ícono de cada módulo y el selector activo, en degradado del primer al segundo color.</p>}

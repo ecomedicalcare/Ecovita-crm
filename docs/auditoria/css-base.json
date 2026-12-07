@@ -1,11 +1,11 @@
 {
-  "fecha": "2026-12-06",
+  "fecha": "2026-12-07",
   "totales": {
     "hojas": 200,
-    "lineas": 16226,
-    "hex": 2493,
+    "lineas": 16204,
+    "hex": 2485,
     "important": 270,
-    "medias": 665,
+    "medias": 664,
     "lineasPhp": 2453,
     "hojasEnModulos": 107,
     "variablesUnicas": 688,
@@ -66,10 +66,10 @@
     },
     "otra": {
       "hojas": 3,
-      "lineas": 163,
-      "hex": 18,
+      "lineas": 141,
+      "hex": 10,
       "important": 1,
-      "medias": 6
+      "medias": 5
     },
     "nuevo": {
       "hojas": 15,

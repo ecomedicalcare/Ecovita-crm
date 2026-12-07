@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Icono, toast } from '@/kit';
+import { Boton, Icono, toast } from '@/kit';
 import { api } from '@/lib/api';
 
 /**
@@ -36,7 +36,7 @@ export function Prefijos({ onIr }: { onIr: () => void }) {
             <span><code className="pz-pref__ej">{ej}</code></span>
           </div>); })}
       </div>
-      <div className="pz-pref__acc"><button type="button" className="pz-btn is-prim" disabled={!cambios.length || ocupado} onClick={() => void guardar()}><Icono n="save" /> Guardar prefijos{cambios.length ? ` (${cambios.length})` : ''}</button></div>
+      <div className="pz-pref__acc"><Boton variante="primary" disabled={!cambios.length || ocupado} onClick={() => void guardar()}><Icono n="save" /> Guardar prefijos{cambios.length ? ` (${cambios.length})` : ''}</Boton></div>
     </div>
   );
 }

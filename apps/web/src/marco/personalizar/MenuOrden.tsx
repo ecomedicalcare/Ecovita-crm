@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { MenuPz, Preferencias, SubmenuMenu } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { Boton, BotonIcono, Icono } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { SECCIONES, moduloPorClave, puedeAlguno, puedeVer } from '../catalogo';
 import { NO_OCULTAR, claveSeccion, idItem, menuPersonal } from './menu';
@@ -26,13 +26,14 @@ export function MenuOrden({ prefs, cambiar }: Props) {
     const oculto = m.ocultos.includes(k), fijo = NO_OCULTAR.includes(k);
     return (
       <li key={k} className={`pz-mn${oculto ? ' is-off' : ''}${extra?.esSub ? ' is-sub' : ''}`}>
-        <button type="button" className="pz-mn__ojo" disabled={fijo} aria-pressed={!oculto} aria-label={`${oculto ? 'Mostrar' : 'Ocultar'} ${l}`} title={fijo ? 'Siempre visible' : oculto ? 'Mostrar' : 'Ocultar'} onClick={() => ojo(k)}><Icono n={oculto ? 'eye-off' : 'eye'} /></button>
+        <BotonIcono icono={oculto ? 'eye-off' : 'eye'} etiqueta={fijo ? `${l}: siempre visible` : `${oculto ? 'Mostrar' : 'Ocultar'} ${l}`} disabled={fijo} aria-pressed={!oculto}
+          className={`pointer-coarse:size-11 ${oculto ? '' : 'text-primary dark:text-primary-claro'}`} onClick={() => ojo(k)} />
         <Icono n={ico} /><span className="pz-mn__l">{l}{extra?.principal && <small> · en el menú principal</small>}</span>
         <span className="pz-mn__acc">
-          <button type="button" aria-label={`Subir ${l}`} disabled={i === 0} onClick={() => mover(clave, ids, i, -1)}><Icono n="chevron-up" /></button>
-          <button type="button" aria-label={`Bajar ${l}`} disabled={i === ids.length - 1} onClick={() => mover(clave, ids, i, 1)}><Icono n="chevron-down" /></button>
-          {extra?.esSub && <button type="button" title="Mover al menú principal" aria-label={`Mover ${l} al menú principal`} onClick={() => poner({ principal: [...m.principal, k] })}><Icono n="chevron-right" /></button>}
-          {extra?.principal && <button type="button" title="Devolver a su submenú" aria-label={`Devolver ${l} a su submenú`} onClick={() => poner({ principal: m.principal.filter((x) => x !== k) })}><Icono n="chevron-left" /></button>}
+          <BotonIcono icono="chevron-up" etiqueta={`Subir ${l}`} className="pointer-coarse:size-11" disabled={i === 0} onClick={() => mover(clave, ids, i, -1)} />
+          <BotonIcono icono="chevron-down" etiqueta={`Bajar ${l}`} className="pointer-coarse:size-11" disabled={i === ids.length - 1} onClick={() => mover(clave, ids, i, 1)} />
+          {extra?.esSub && <BotonIcono icono="chevron-right" etiqueta={`Mover ${l} al menú principal`} className="pointer-coarse:size-11" onClick={() => poner({ principal: [...m.principal, k] })} />}
+          {extra?.principal && <BotonIcono icono="chevron-left" etiqueta={`Devolver ${l} a su submenú`} className="pointer-coarse:size-11" onClick={() => poner({ principal: m.principal.filter((x) => x !== k) })} />}
         </span>
       </li>);
   };
@@ -52,7 +53,7 @@ export function MenuOrden({ prefs, cambiar }: Props) {
               </ul></li>)}</ul>
           </section>);
       })}
-      {(m.ocultos.length > 0 || m.principal.length > 0 || Object.keys(m.orden).length > 0) && <button type="button" className="pz-link" onClick={() => cambiar('menu', { orden: {}, ocultos: [], principal: [] })}><Icono n="rotate-ccw" /> Volver al menú de siempre</button>}
+      {(m.ocultos.length > 0 || m.principal.length > 0 || Object.keys(m.orden).length > 0) && <Boton variante="ghost" tamano="sm" onClick={() => cambiar('menu', { orden: {}, ocultos: [], principal: [] })}><Icono n="rotate-ccw" /> Volver al menú de siempre</Boton>}
     </div>
   );
 }
