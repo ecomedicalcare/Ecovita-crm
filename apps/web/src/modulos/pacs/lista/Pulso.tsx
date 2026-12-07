@@ -43,7 +43,7 @@ export function PulsoPacs({ d, irTab, urgentes, vigencia, medico }: Props) {
   const maxF = Math.max(1, ...FLUJO.map(([t]) => d.tabs[t])), maxT = Math.max(1, ...d.top.map((t) => t.n));
   const hay = d.serie.some((x) => MODALIDADES_PACS.some((m) => x[m]));
   return (
-    <div className="ck-card ck-pulse px-pulse"><span className="ck-pulse__shape" aria-hidden="true" />
+    <div className="ck-card ck-pulse px-pulse">
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Estudios de hoy</span>
         <span className="ck-big"><Contador valor={k.hoy} /></span>

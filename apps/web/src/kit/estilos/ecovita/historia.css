@@ -78,7 +78,6 @@
 }
 .hc-hero__skel { grid-column: 1 / -1; height: 150px; border-radius: 22px; background: linear-gradient(90deg, rgba(100,116,139,.10) 25%, rgba(100,116,139,.20) 50%, rgba(100,116,139,.10) 75%); background-size: 200% 100%; animation: ckShimmer 1.2s linear infinite; }
 .hc-hero > .ck-empty { grid-column: 1 / -1; }
-.hc-hero__blob { position: absolute; right: -60px; top: -70px; width: 260px; height: 260px; border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--ck-acc2) 40%, transparent), transparent 70%); opacity: .55; pointer-events: none; animation: ckMorph 14s ease-in-out infinite alternate; }
 .hc-hero__main { position: relative; display: flex; gap: 1.1rem; align-items: center; min-width: 0; }
 .hc-hero__id { min-width: 0; }
 .hc-hero__kicker { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .74rem; color: var(--ck-muted); font-weight: 600; }

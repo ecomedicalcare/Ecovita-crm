@@ -191,6 +191,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **7-dic (3) · Fondo, sombras y KPI (Carlos aprobó los 4 puntos):** sin manchas circulares (Pulso de todos los módulos,
+> Pacientes, cabeceras de paciente, médico, historia, certificados, Gasto Express y tarjetas de empresa); corriente y fondo
+> en claro en gris azulado neutro (la franja ya no usa la paleta) y en oscuro más tenue; sombras `--ck-sh` y del marco
+> más notorias en claro; todos los KPI suben con sombra al pasar el mouse (una regla en `03-ck-base.css`, con
+> `translate`). S8 fusionada (#308). Sigue la auditoría con M2…M8 y L2…L6.
+
 > **7-dic (2) · M1 y S2 de la auditoría:**
 > - M1 fusionada (#291): texto legible sobre el acento en todo el kit, cifras grandes sin degradado, ícono de vacíos en
 >   gris y vidrio casi opaco cuando hay fondo propio.

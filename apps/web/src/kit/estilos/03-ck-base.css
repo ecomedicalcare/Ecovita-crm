@@ -33,14 +33,14 @@
 /* ── 2 · Base y botones ──────────────────────────────────────── */
 .ck-page {
     --ck-acc: #0d9488; --ck-acc2: #5eead4;
-    --ck-sh: 0 1px 2px rgba(15,23,42,.05), 0 14px 32px -18px rgba(15,23,42,.22);
-    --ck-sh-hover: 0 2px 4px rgba(15,23,42,.06), 0 22px 40px -18px rgba(15,23,42,.30);
+    --ck-sh: 0 1px 2px rgba(15,23,42,.07), 0 6px 16px -6px rgba(15,23,42,.10), 0 22px 44px -22px rgba(15,23,42,.26);
+    --ck-sh-hover: 0 2px 4px rgba(15,23,42,.08), 0 12px 24px -8px rgba(15,23,42,.14), 0 32px 56px -24px rgba(15,23,42,.34);
     --ck-hi: inset 0 1px 0 rgba(255,255,255,.75);
     --ck-r: 18px;
     padding: 1.75rem 2rem 2.25rem; min-height: 100vh; color: var(--ck-text);
 }
 [data-theme="dark"] .ck-page {
-    --ck-sh: 0 1px 2px rgba(0,0,0,.45), 0 18px 36px -20px rgba(0,0,0,.7);
+    --ck-sh: 0 0 0 1px rgba(255,255,255,.03), 0 1px 2px rgba(0,0,0,.5), 0 18px 36px -18px rgba(0,0,0,.8);
     --ck-sh-hover: 0 2px 4px rgba(0,0,0,.5), 0 24px 44px -20px rgba(0,0,0,.8);
     --ck-hi: inset 0 1px 0 rgba(255,255,255,.05);
 }
@@ -97,6 +97,9 @@
 .ck-sec__ico { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%; color: var(--ck-text); background: color-mix(in srgb, var(--ck-acc) 13%, transparent); }
 .ck-sec__head .ck-live, .ck-sec__head .ck-sec__end { margin-left: auto; }
 .ck-card { position: relative; background: var(--ck-card); border: 1px solid var(--ck-line); border-radius: var(--ck-r); box-shadow: var(--ck-sh), var(--ck-hi); }
+/* KPI (Carlos, 7-dic-2026): todos suben con la sombra al pasar el mouse, como Pacientes. «translate» no choca con la entrada. */
+:is(.ck-pulse, .ck-kpic, .eco-pac-blob, .vt-kpi, .nt-kpi, .tr-kpi, .ts-kpi, .ct-kpi, .sg-kpi, .dlg-kpi, .eco-gu-kpi, .cfg-seg-kpi, .emp-kpi, .pv-stat) { transition: translate .35s var(--ck-ease), box-shadow .35s var(--ck-ease), border-color .2s; }
+@media (hover: hover) and (pointer: fine) { :is(.ck-pulse, .ck-kpic, .eco-pac-blob, .vt-kpi, .nt-kpi, .tr-kpi, .ts-kpi, .ct-kpi, .sg-kpi, .dlg-kpi, .eco-gu-kpi, .cfg-seg-kpi, .emp-kpi, .pv-stat):hover { translate: 0 -3px; box-shadow: var(--ck-sh-hover), var(--ck-hi); } }
 
 .ck-live { display: inline-flex; align-items: center; gap: .5rem; padding: .32rem .8rem; border-radius: 99px; font-size: .74rem; font-weight: 700; color: #047857; background: rgba(5,150,105,.10); border: 1px solid rgba(5,150,105,.22); }
 [data-theme="dark"] .ck-live { color: #6ee7b7; }
@@ -110,12 +113,6 @@
     position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: .85fr 1.3fr 1fr; padding: 0;
     border-radius: 34px 26px 38px 24px / 26px 36px 26px 38px; animation: ckRise .6s var(--ck-ease) both;
 }
-.ck-pulse__shape {
-    position: absolute; z-index: -1; right: -90px; top: -110px; width: 320px; height: 320px; opacity: .2; filter: blur(8px); pointer-events: none;
-    background: radial-gradient(circle at 30% 30%, var(--ck-acc), transparent 68%), radial-gradient(circle at 70% 70%, var(--ck-acc2), transparent 65%);
-    border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; animation: ckMorph 14s ease-in-out infinite alternate;
-}
-[data-theme="dark"] .ck-pulse__shape { opacity: .26; }
 .ck-pulse__cell { padding: 1.15rem 1.4rem 1.2rem; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
 .ck-pulse__cell + .ck-pulse__cell { border-left: 1px dashed var(--ck-line); }
 .ck-lbl { font-size: .72rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--ck-muted); }

@@ -18,7 +18,6 @@ export function PulsoRs({ d, empresa, anterior, irPrioritarios, irPendientes }: 
   const p1 = (n: number) => (d.total ? Math.round((n * 1000) / d.total) / 10 : 0), dp = (a: number, b: number) => Math.round((a - b) * 10) / 10;
   return (
     <div className="ck-card ck-pulse rs-pulso">
-      <span className="ck-pulse__shape" />
       <div className="ck-pulse__cell rs-indice">
         <span className="ck-lbl">Índice de salud empresarial</span>
         <div className="rs-gauge" style={{ ['--v' as string]: ind?.valor ?? 0, ['--c' as string]: ind?.color ?? '#94a3b8' }} role="img"

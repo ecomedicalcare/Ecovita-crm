@@ -217,6 +217,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .hc-hoyc, .hc-tl, .hc-ci, .hc-algc, .hc-vacc, .hc-trc, .hc-dxtop li, .hc-hero, .hc-medrow { animation: none !important; }
-    .hc-av--lg, .hc-hero__blob { animation: none !important; }
+    .hc-av--lg { animation: none !important; }
 }
 
