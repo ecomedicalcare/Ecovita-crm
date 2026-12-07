@@ -2,6 +2,19 @@
 
 Preparado para Carlos Cruz (ECOMEDICC) · Diciembre 2026 · Versión 1
 
+> **Cómo se usa hoy (7-dic-2026):** este documento es una **referencia de principios** (§4, §8, §10, §11, §18), no el
+> plan. El plan es `docs/plan-finanzas.md`: fin-1 … fin-9 ya están hechas, así que su «Fase 0 desde cero» no aplica.
+> Lo que este documento pide y faltaba entra en **fin-14 · Integridad contable**. Ya no aplica:
+> - auditar o portar el CRM PHP (`carcopilator`): Ecognia no se relaciona con él (CLAUDE.md, 7-dic);
+> - mPDF: Ecognia no lo usa;
+> - la skill `ecognia-guidance` y los agentes del §13: no existen; los cubren `auditor-finanzas`, `auditor-flujos`,
+>   `auditor-seguridad`, `auditor-datos` y `asesor-legal`.
+>
+> Preguntas del §19 que ya responde el repo: 5 (DOP, USD con tasa en Tesorería), 7 (Caja con turnos y arqueo, fin-4c1),
+> 8 (nómina con plan propio; inventario con costo promedio en fin-8) y 10 (orden de `plan-finanzas.md`). **Abiertas para
+> Carlos:** 1 (contador externo), 2 (fecha de e-CF obligatorio), 3 (ITBIS de los servicios de diagnóstico y retenciones),
+> 6 (honorarios a médicos) y 9 (multiempresa).
+
 ## 1. Instrucciones para Claude Code
 
 Lee este documento completo antes de escribir código. Reglas de trabajo:

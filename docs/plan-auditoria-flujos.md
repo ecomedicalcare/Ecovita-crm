@@ -63,7 +63,7 @@
 | flu-3 | **Inventario:** consumo por cita, por POS, salida y devolución; lotes FEFO; órdenes de compra → recepción | Inventario, Agenda, POS, Compras |
 | flu-4 | **Lo que sale:** compras, gastos, Gasto Express, pagos, transferencias y conciliación → asientos | Compras, Tesorería, Contabilidad |
 | flu-5 | **e-CF y NCF:** secuencias, emisión, cola, rechazo y reenvío, contingencia (pos-3), 606/607/608 | Fiscal, Ventas, Compras |
-| flu-6 | **Clínico:** cita → evaluación → nota → receta, orden o certificado → PACS → reporte de salud (un documento por cita, firmas, QR) | Agenda, Historia, Evaluación, Docmed, PACS |
+| flu-6 (**con fin-13**, 7-dic) | **Clínico:** factura → orden «Solicitado» → cita → evaluación → nota → receta, orden o certificado → PACS → reporte de salud (un documento por cita, firmas, QR) | Agenda, Historia, Evaluación, Docmed, PACS |
 | flu-7 | **Seguro (ARS)** cuando llegue fin-9: cobertura, copago y reclamación sin doble cobro al paciente | Ventas, Agenda |
 | flu-8 | **Cuadre automático:** las consultas de cuadre corren cada noche (cron) y avisan en la campanita si algo no cuadra | Todos |
 
