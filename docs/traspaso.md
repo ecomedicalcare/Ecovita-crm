@@ -86,6 +86,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
      las dos carpetas). No toca ningún repo.
    - Para diseño, siempre Impeccable (`plugins/diseno`): `critique` + `audit` + `polish` antes de cerrar un módulo.
    - Además: `.claude/skills/design-taste-frontend`, solo para movimiento y microinteracciones.
+   - **Modern Web Guidance** (Google Chrome, Carlos 7-dic-2026): `.claude/skills/modern-web-guidance`, carga sola en cada
+     chat y cuenta desde `main`. Se consulta antes de HTML, CSS o JS del navegador (diálogos, formularios, accesibilidad,
+     rendimiento). Mandan CLAUDE.md y el kit. Actualizar: `bash tools/actualizar-modern-web-guidance.sh`.
    - A mano en la CLI: `/plugin marketplace add ecomedicalcare/ecovita-skills` y `/plugin install <nombre>@ecovita-skills`.
 3. **Agentes de IA:** están en `.claude/agents/` y vienen con el repo; no se instalan. Solo leen; los arreglos los aplica la
    sesión principal.

@@ -79,6 +79,8 @@
     pasa a fila deslizable o a varias líneas, en claro y oscuro.
   - Se comprueba en celular, tablet y escritorio antes de cerrar (`tools/qa-responsive.cjs`, `docs/flujo-migracion.md` §1g).
   - Skills de diseño: `ecovita-diseno`, `ecovita-frontend` y `ecovita-uiux` (sin `--persist`; manda el kit).
+  - Web moderna: la skill `modern-web-guidance` (`.claude/skills/`, de Google Chrome) se consulta antes de escribir HTML,
+    CSS o JS del navegador; si choca con el kit o estas reglas, mandan el kit y estas reglas.
 - **Kit y Personalizar:**
   - El módulo `/kit` es la referencia. `npm run auditar-kit` escribe `docs/auditoria-kit.md` y ningún módulo se cierra
     con ✗ (§1h).
