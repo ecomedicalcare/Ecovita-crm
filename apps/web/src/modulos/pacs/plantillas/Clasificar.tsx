@@ -45,7 +45,7 @@ export function Clasificar({ d, modalidad: m, tipos: catalogo, onCerrar, cambio 
   const color = async (c: CategoriaPacs, col: string) => { try { await api.enviar('guardar_categoria', { id: c.id, nombre: c.nombre, color: col }); cambio(); } catch (e) { error(e); } };
   const eliminar = async (c: CategoriaPacs) => {
     const n = tipos.filter((t) => catTipo(t) === c.id).length;
-    if (!(await confirmar({ title: '¿Eliminar la categoría?', text: `«${c.nombre}»: ${n ? `sus ${n} estudio(s) pasan a «Sin categoría».` : 'no tiene estudios.'} Las plantillas no se tocan.`, confirmButtonText: 'Eliminar', confirmButtonColor: '#dc2626' })).isConfirmed) return;
+    if (!(await confirmar({ title: '¿Eliminar la categoría?', text: `«${c.nombre}»: ${n ? `${n === 1 ? 'su estudio pasa' : `sus ${n} estudios pasan`} a «Sin categoría».` : 'no tiene estudios.'} Las plantillas no se tocan.`, confirmButtonText: 'Eliminar', confirmButtonColor: '#dc2626' })).isConfirmed) return;
     try { const x = await api.enviar('eliminar_categoria', { id: c.id }); toast('ok', x.msg ?? 'Categoría eliminada.'); cambio(); } catch (e) { error(e); }
   };
   const menuCat = (b: HTMLElement, c: CategoriaPacs) => abrirMenu(b, [{ ico: 'pencil', txt: 'Renombrar', fn: () => void renombrar(c) },
@@ -99,13 +99,13 @@ export function Clasificar({ d, modalidad: m, tipos: catalogo, onCerrar, cambio 
           {c && <BotonIcono icono="ellipsis-vertical" etiqueta={`Opciones de ${c.nombre}`} className="pxp-kcol__mas" onClick={(e) => menuCat(e.currentTarget, c)} />}</header>
         <div className="pxp-kcol__l">{l.length ? l.map((t) => (
           <button key={t} type="button" data-tipo={t} className="pxp-kchip" onClick={(e) => { if (!sinClic.current) menuMover(e.currentTarget, t); }}>
-            <span className="pxp-kchip__asa"><Icono n="grip-vertical" /></span><span className="pxp-kchip__t">{t}</span>{nPl[t] ? <span className="pxp-kchip__n" title={`${nPl[t]} plantilla(s)`}>{nf(nPl[t]!)}</span> : null}</button>))
+            <span className="pxp-kchip__asa"><Icono n="grip-vertical" /></span><span className="pxp-kchip__t">{t}</span>{nPl[t] ? <span className="pxp-kchip__n" title={`${nPl[t]} ${nPl[t] === 1 ? 'plantilla' : 'plantillas'}`}>{nf(nPl[t]!)}</span> : null}</button>))
           : <p className="pxp-kcol__vacia">{c ? 'Suelta aquí los estudios' : 'Todos los estudios tienen categoría'}</p>}</div>
       </section>
     );
   };
   return (
-    <Modal abierto onCerrar={onCerrar} titulo="Clasificar estudios" subtitulo={`${MODALIDAD_PACS[m].l} · ${nf(tipos.length)} tipo(s) de estudio`} icono="folder-tree" tamano="xl"
+    <Modal abierto onCerrar={onCerrar} titulo="Clasificar estudios" subtitulo={`${MODALIDAD_PACS[m].l} · ${nf(tipos.length)} ${tipos.length === 1 ? 'tipo' : 'tipos'} de estudio`} icono="folder-tree" tamano="xl"
       pie={<><span className="ck-hint"><Icono n="info" /> Las categorías son solo de Plantillas PACS: Ítems no cambia.</span><Boton variante="primary" onClick={onCerrar}>Listo</Boton></>}>
       <p className="pxp-clasif__ayuda">{cats.length ? <><Icono n="hand" /> Arrastra cada estudio a su categoría, o tócalo y elige <b>Mover a…</b>. Se guarda al momento y sus plantillas, las de hoy y las nuevas, quedan en esa categoría.</>
         : <><Icono n="info" /> Esta modalidad todavía no tiene categorías. Crea la primera (por ejemplo «Sonografías de rutina» o «Doppler») y arrastra los estudios a ella.</>}</p>

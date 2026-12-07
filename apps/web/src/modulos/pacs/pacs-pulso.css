@@ -13,12 +13,12 @@
 .px-week__c i { align-self: end; width: 70%; height: var(--h); min-height: 3px; border-radius: 5px 5px 2px 2px; background: color-mix(in srgb, var(--ck-acc) 45%, transparent); }
 .px-week__c.is-hoy i { background: var(--ck-acc); } .px-week__c.is-hoy small { color: var(--ck-acc); font-weight: 800; }
 .px-week__c b { font-size: .64rem; color: var(--ck-text); min-height: .8rem; }
-.px-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; }
+.px-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: .3rem; }
 .px-flow__it { min-width: 0; display: grid; justify-items: center; gap: .15rem; padding: .35rem .2rem; border: 0; border-radius: 12px; background: transparent; cursor: pointer; font: inherit; color: var(--ck-text); }
 .px-flow__bar { display: flex; align-items: flex-end; width: 1.4rem; height: 2.6rem; border-radius: 8px; background: color-mix(in srgb, var(--k) 12%, transparent); overflow: hidden; }
 .px-flow__bar i { width: 100%; height: var(--h); background: var(--k); border-radius: 8px; transition: height .5s var(--ck-ease); }
 .px-flow__it b { font-size: .9rem; font-variant-numeric: tabular-nums; }
-.px-flow__it small { max-width: 100%; overflow-wrap: anywhere; font-size: .64rem; color: var(--ck-muted); text-align: center; line-height: 1.15; }
+.px-flow__it small { max-width: 100%; font-size: .72rem; color: var(--ck-muted); text-align: center; line-height: 1.15; }
 .px-vigleg { gap: .35rem .8rem; }
 .px-legbtn { display: inline-flex; align-items: center; gap: .35rem; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: .74rem;
   color: var(--ck-muted); text-decoration: underline dotted; text-underline-offset: 3px; }

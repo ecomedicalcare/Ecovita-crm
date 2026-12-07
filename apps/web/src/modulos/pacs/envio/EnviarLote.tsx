@@ -32,20 +32,20 @@ export function EnviarLote({ ids, onCerrar, cambio }: P) {
       } catch (e) { res.push({ nombre: p.nombre, ok: false, msg: (e as Error).message }); }
     }
     setN(-1); setHecho(res); papi.refrescar(); cambio();
-    const ok = res.filter((r) => r.ok).length; toast(ok === res.length ? 'ok' : 'warn', `${ok} de ${res.length} paciente(s) recibieron sus informes.`);
+    const ok = res.filter((r) => r.ok).length; toast(ok === res.length ? 'ok' : 'warn', `${ok} de ${res.length} ${res.length === 1 ? 'paciente' : 'pacientes'} recibieron sus informes.`);
   }
   const enviando = n >= 0, total = listos.reduce((s, p) => s + p.estudios.length, 0);
   return (
     <Modal abierto onCerrar={() => !enviando && onCerrar()} titulo="Enviar informes" subtitulo="Cada paciente recibe un solo envío con todos sus informes elegidos." icono="send" tamano="lg"
       pie={hecho ? <Boton onClick={onCerrar}>Listo</Boton> : <><Boton variante="ghost" disabled={enviando} onClick={onCerrar}>Cancelar</Boton>
-        <Boton variante="primary" icono="send" ocupado={enviando} disabled={!listos.length} onClick={() => void enviar()}>{enviando ? `Enviando ${n + 1} de ${listos.length}…` : `Enviar a ${listos.length} paciente(s)`}</Boton></>}>
+        <Boton variante="primary" icono="send" ocupado={enviando} disabled={!listos.length} onClick={() => void enviar()}>{enviando ? `Enviando ${n + 1} de ${listos.length}…` : `Enviar a ${listos.length} ${listos.length === 1 ? 'paciente' : 'pacientes'}`}</Boton></>}>
       {error ? <div className="ck-empty ck-empty--err"><div className="ck-empty__s">{error}</div></div> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
         : hecho ? <ul className="pxe__res">{hecho.map((r) => <li key={r.nombre} className={r.ok ? 'is-ok' : 'is-err'}><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><b>{r.nombre}</b><small>{r.msg}</small></li>)}</ul>
         : <div className="ck-apilado pxe">
           {d.whatsappApi ? <Alternar etiqueta="Canal" valor={canal} onCambiar={(v) => setCanal(v as CanalEnvioPacs)} opciones={[{ valor: 'email', etiqueta: 'Correo', icono: 'mail' },
             { valor: 'whatsapp', etiqueta: 'WhatsApp', icono: 'message-circle' }, { valor: 'ambos', etiqueta: 'Ambos', icono: 'send' }]} />
             : <p className="ck-hint"><Icono n="mail" /> Se envía por correo. WhatsApp por lote necesita la API configurada; desde cada estudio se puede enviar uno por uno.</p>}
-          <p className="pxe__resumen"><b>{total}</b> informe(s) para <b>{listos.length}</b> paciente(s)
+          <p className="pxe__resumen"><b>{total}</b> {total === 1 ? 'informe' : 'informes'} para <b>{listos.length}</b> {listos.length === 1 ? 'paciente' : 'pacientes'}
             {d.omitidos > 0 && <span className="ck-muted"> · {d.omitidos} sin informe firmado se omiten</span>}{faltan > 0 && <span className="ck-muted"> · {faltan} sin {canal === 'whatsapp' ? 'teléfono' : 'correo'}</span>}</p>
           <ul className="pxe__pacs">{d.pacientes.map((p) => <li key={p.id} className={puede(p) ? '' : 'is-off'}>
             <span><b>{p.nombre}</b><small>{p.estudios.map((e) => e.numero).join(', ')}</small></span>

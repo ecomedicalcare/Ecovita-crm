@@ -15,7 +15,7 @@ contra `docs/auditoria/estandares/homogeneidad.md`. Tu pregunta es: **¿parece t
    que no sea el color de acento es un hallazgo, con los dos valores.
 4. En el código, busca lo que rompe la homogeneidad: hojas en `kit/estilos/modulos/` del módulo, clases propias que imitan
    una pieza del kit, `style={{…}}`, pestañas que no son `PestanasGoo`, tablas que no son `.ck-lista`, contenedores que no
-   son `ck-card` o `.ck-vidrio`, y el orden encabezado → filtros → pestañas → contenido.
+   son `ck-card` o `.ck-vidrio`, y el orden encabezado → pestañas → filtros → contenido.
 5. Arma la **matriz módulo × pieza** con ✓ (igual al kit), ≈ (parecida, con diferencias menores) y ✗ (propia o distinta),
    y un puntaje de homogeneidad por módulo (las ✓ entre el total). **Los módulos por debajo del 80 % se marcan como
    «fuera del estándar del CRM».**

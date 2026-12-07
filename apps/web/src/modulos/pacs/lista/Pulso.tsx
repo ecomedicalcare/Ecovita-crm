@@ -1,8 +1,9 @@
 import { memo, useEffect, useRef, useCallback } from 'react';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { MODALIDADES_PACS, MODALIDAD_PACS, type PulsoPacs } from '@ecovita/shared';
-import { Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, corta, fecha, nf, usePaleta } from '@/kit';
+import { Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, coloresChart, corta, fecha, nf, plural, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
+import { sigla } from '../comun/piezas';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 aplicarTemaChart(Chart as never);
@@ -18,18 +19,18 @@ const Grafica = memo(function Grafica({ serie }: { serie: PulsoPacs['serie'] }) 
     const tc = chartTxt();
     return {
       type: 'bar',
-      data: { labels: serie.map((x) => corta(x.d)), datasets: MODALIDADES_PACS.map((m) => ({ label: m, data: serie.map((x) => x[m]), backgroundColor: MODALIDAD_PACS[m].color, borderRadius: 4, maxBarThickness: 14, stack: 's' })) },
+      data: { labels: serie.map((x) => corta(x.d)), datasets: MODALIDADES_PACS.map((m) => ({ label: sigla(m), data: serie.map((x) => x[m]), backgroundColor: MODALIDAD_PACS[m].color, borderRadius: 4, maxBarThickness: 14, stack: 's' })) },
       options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 },
         plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, filter: (it: { raw: unknown }) => Number(it.raw) > 0 } },
-        scales: { x: { stacked: true, grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8, font: { size: 10 } } },
-          y: { stacked: true, beginAtZero: true, ticks: { color: tc, precision: 0, font: { size: 10 } }, grid: { color: 'rgba(100,116,139,.12)' } } } },
+        scales: { x: { stacked: true, grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8 } },
+          y: { stacked: true, beginAtZero: true, ticks: { color: tc, precision: 0 }, grid: { color: coloresChart().grid } } } },
     };
   }, [serie, pal]);
   return <GraficaBarras cfg={cfg} clave="px:pulso" etiqueta="Estudios por día y modalidad, últimos 30 días" />;
 });
 
-const FLUJO = [['solicitado', 'Solicitados', '#2563eb'], ['en_proceso', 'En proceso', '#d97706'], ['completado', 'Por informar', '#7c3aed'], ['informado', 'Informados', '#059669'], ['entregado', 'Entregados', '#0f766e']] as const;
-const VIG = [['vigente', 'Vigentes', '#059669'], ['por_vencer', 'Vencen en 30 días', '#d97706'], ['vencido', 'Vencidos', '#dc2626']] as const;
+const FLUJO = [['solicitado', 'Solicitados', 'var(--ck-info)'], ['en_proceso', 'En proceso', 'var(--ck-warn)'], ['completado', 'Por informar', 'var(--ck-acc)'], ['informado', 'Informados', 'var(--ck-ok)'], ['entregado', 'Entregados', 'var(--ck-muted)']] as const;
+const VIG = [['vigente', 'Vigentes', 'var(--ck-ok)'], ['por_vencer', 'Vencen en 30 días', 'var(--ck-warn)'], ['vencido', 'Vencidos', 'var(--ck-danger)']] as const;
 const DIAS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 
 interface Props { d: PulsoPacs | undefined; irTab: (t: string) => void; urgentes: () => void; vigencia: (v: string) => void; medico: (id: number) => void }
@@ -47,14 +48,14 @@ export function PulsoPacs({ d, irTab, urgentes, vigencia, medico }: Props) {
         <span className="ck-lbl">Estudios de hoy</span>
         <span className="ck-big"><Contador valor={k.hoy} /></span>
         <div className="ck-facts">
-          {k.hoy_urgentes ? <span className="ck-fact ck-fact--danger"><Icono n="siren" /> <b>{nf(k.hoy_urgentes)}</b> urgente(s) hoy</span>
+          {k.hoy_urgentes ? <span className="ck-fact ck-fact--danger"><Icono n="siren" /> <b>{nf(k.hoy_urgentes)}</b> {k.hoy_urgentes === 1 ? 'urgente' : 'urgentes'} hoy</span>
             : <span className="ck-fact ck-fact--ok"><Icono n="circle-check" /> Sin urgencias nuevas hoy</span>}
           {k.por_informar > 0 && <button type="button" className="ck-fact ck-fact--warn px-fact" onClick={() => irTab('completado')}><Icono n="file-pen-line" /> <b>{nf(k.por_informar)}</b> por informar</button>}
-          {k.urgentes > 0 && <button type="button" className="ck-fact ck-fact--danger px-fact" onClick={urgentes}><Icono n="siren" /> <b>{nf(k.urgentes)}</b> urgente(s) activos</button>}
+          {k.urgentes > 0 && <button type="button" className="ck-fact ck-fact--danger px-fact" onClick={urgentes}><Icono n="siren" /> <b>{nf(k.urgentes)}</b> {k.urgentes === 1 ? 'urgente activo' : 'urgentes activos'}</button>}
           {k.sin_asignar > 0 && <span className="ck-fact"><Icono n="user-round-x" /> <b>{nf(k.sin_asignar)}</b> sin radiólogo</span>}
         </div>
         <div className="px-week" aria-label="Estudios de los últimos 7 días"><small className="px-week__t">Últimos 7 días · <b>{nf(sem.reduce((a, x) => a + x.n, 0))}</b></small>
-          <div className="px-week__cols">{sem.map((x, i) => <span key={x.d} className={`px-week__c${i === sem.length - 1 ? ' is-hoy' : ''}`} title={`${fecha(x.d)}: ${nf(x.n)} estudio(s)`}>
+          <div className="px-week__cols">{sem.map((x, i) => <span key={x.d} className={`px-week__c${i === sem.length - 1 ? ' is-hoy' : ''}`} title={`${fecha(x.d)}: ${plural(x.n, 'estudio')}`}>
             <i style={{ ['--h' as string]: `${x.n ? Math.max(10, Math.round((x.n / maxS) * 100)) : 4}%` }} /><b>{x.n || ''}</b><small>{DIAS[new Date(`${x.d}T12:00:00`).getDay()]}</small></span>)}</div></div>
         <div className="ck-note"><Icono n="calendar-days" /> Este mes: <b>{nf(k.mes)}</b>
           {tend !== null && <span className={`px-trend ${tend >= 0 ? 'is-up' : 'is-down'}`}><Icono n={tend >= 0 ? 'trending-up' : 'trending-down'} /> {tend >= 0 ? '+' : ''}{tend}%</span>}
@@ -63,7 +64,6 @@ export function PulsoPacs({ d, irTab, urgentes, vigencia, medico }: Props) {
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Últimos 30 días por modalidad</span>
         <div className={`ck-chartbox px-chartbox${hay ? '' : ' is-empty'}`}><Grafica serie={d.serie} /><div className="ck-chartbox__empty">Sin estudios en estos días</div></div>
-        <div className="ck-legend">{MODALIDADES_PACS.map((m) => <span key={m} style={{ ['--k' as string]: MODALIDAD_PACS[m].color }}>{m}</span>)}</div>
         <span className="ck-lbl px-lbl2">Flujo de trabajo</span>
         <div className="px-flow" role="list">{FLUJO.map(([t, l, c]) => <button key={t} type="button" role="listitem" className="px-flow__it" title={`Ver ${l.toLowerCase()}`} onClick={() => irTab(t)}
           style={{ ['--k' as string]: c, ['--h' as string]: `${Math.max(8, Math.round((d.tabs[t] / maxF) * 100))}%` }}><span className="px-flow__bar"><i /></span><b>{nf(d.tabs[t])}</b><small>{l}</small></button>)}</div>

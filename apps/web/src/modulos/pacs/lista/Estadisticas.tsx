@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { ESTADOS_PACS, ESTADO_PACS, MODALIDAD_PACS, type EstadisticasPacs } from '@ecovita/shared';
-import { Boton, Icono, Modal, REDUCIDO, chartTxt, nf, usePaleta } from '@/kit';
+import { Boton, Icono, Modal, REDUCIDO, chartTxt, coloresChart, nf, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
@@ -26,7 +26,7 @@ function Tendencia({ t }: { t: EstadisticasPacs['tendencia'] }) {
     return { type: 'bar', data: { labels: t.map((x) => `${MES[Number(x.mes.slice(5)) - 1]} ${x.mes.slice(2, 4)}`),
       datasets: [{ data: t.map((x) => x.n), backgroundColor: pal.acc, borderRadius: 6, maxBarThickness: 34 }] },
     options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 600 }, plugins: { legend: { display: false } },
-      scales: { x: { grid: { display: false }, ticks: { color: tc } }, y: { beginAtZero: true, ticks: { precision: 0, color: tc }, grid: { color: 'rgba(100,116,139,.12)' } } } } };
+      scales: { x: { grid: { display: false }, ticks: { color: tc } }, y: { beginAtZero: true, ticks: { precision: 0, color: tc }, grid: { color: coloresChart().grid } } } } };
   }, [t, pal]);
   return <div className="px-stat__chart"><GraficaBarras cfg={cfg} clave="px:tendencia" etiqueta="Estudios por mes, últimos 6 meses" /></div>;
 }

@@ -15,9 +15,12 @@ export function TagEstado({ e }: { e: EstadoPacs }) {
   const x = ESTADO_PACS[e];
   return <span className={`ck-tag ck-tag--${x?.tono ?? 'info'}`}><Icono n={x?.ico ?? 'circle'} /> {x?.l ?? e}</span>;
 }
+/** Sigla visible de la modalidad: «OTR» es interna, a la vista dice «Otros» (TXT-031). */
+export const sigla = (m: string) => (m === 'OTR' ? 'Otros' : m);
+
 export function TagModal({ m }: { m: ModalidadPacs }) {
   const x = MODALIDAD_PACS[m] ?? MODALIDAD_PACS.OTR;
-  return <span className="px-mod" style={{ ['--k' as string]: x.color }} title={x.l}><Icono n={x.ico} /> {m}</span>;
+  return <span className="px-mod" style={{ ['--k' as string]: x.color }} title={x.l}><Icono n={x.ico} /> {sigla(m)}</span>;
 }
 
 /** Informe con su vigencia: anillo con los días (firmado), borrador, en corrección o «por informar». */

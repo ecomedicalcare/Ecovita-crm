@@ -5,6 +5,9 @@
 export const REDUCIDO =
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+/** «1 estudio», «3 estudios»: sin «(s)» (TXT-012). Con `varios` para plurales irregulares. */
+export const plural = (n: number, uno: string, varios = `${uno}s`) => `${nf(n)} ${n === 1 ? uno : varios}`;
+
 export const nf = (n: number | string | null | undefined, dec?: number) =>
   Number(n || 0).toLocaleString(
     'es-DO',

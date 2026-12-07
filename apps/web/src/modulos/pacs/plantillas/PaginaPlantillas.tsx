@@ -83,7 +83,7 @@ export default function PaginaPlantillas() {
         <section className="pxp-main ck-apilado" aria-live="polite">
           {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
             : <>
-              <div className="pxp-barra"><p className="pxp-resumen"><b>{nf(total)}</b> plantilla(s) de {MODALIDAD_PACS[f.modalidad].l}{hayFiltros ? <> · mostrando <b>{nf(vista === 'tabla' ? visibles : l.lista.length)}</b> con este filtro</> : null}</p>
+              <div className="pxp-barra"><p className="pxp-resumen"><b>{nf(total)}</b> {total === 1 ? 'plantilla' : 'plantillas'} de {MODALIDAD_PACS[f.modalidad].l}{hayFiltros ? <> · mostrando <b>{nf(vista === 'tabla' ? visibles : l.lista.length)}</b> con este filtro</> : null}</p>
                 {vista === 'tarjetas' && l.lista.length > 1 && <span className="pxp-resumen__drag"><Icono n="hand" /> Arrastra una tarjeta para cambiar el orden</span>}
                 <Alternar etiqueta="Vista" valor={vista} onCambiar={(v) => cambiarVista(v as Vista)}
                   opciones={[{ valor: 'tarjetas', etiqueta: 'Tarjetas', icono: 'layout-grid' }, { valor: 'tabla', etiqueta: 'Tabla', icono: 'list' }]} /></div>
