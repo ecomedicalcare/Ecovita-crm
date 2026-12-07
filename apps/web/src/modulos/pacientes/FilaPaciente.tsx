@@ -55,7 +55,7 @@ export function FilaPaciente({ p, i, sel, alternar, puede, ...acc }: Props) {
       </div>
       <div><span className="ck-fila__lbl">Seguimiento</span><Seguimiento p={p} /></div>
       <div><span className="ck-fila__lbl">Expediente</span>
-        <div className="eco-pac-exp"><Hc p={p} puede={puede} /><Progreso p={p} /><small>{p.completitud}% completo</small></div>
+        <div className="eco-pac-exp"><Hc p={p} puede={puede} /><Progreso p={p} /><small>{p.completitud} % completo</small></div>
       </div>
       <div className="ck-fila__acts">
           <Link className="ck-iconbtn" to={`/pacientes/${p.id}`} aria-label="Abrir expediente" title="Abrir expediente"><Icono n="eye" /></Link>
@@ -75,7 +75,7 @@ export function TarjetaPaciente({ p, i, sel, alternar, puede, ...acc }: Props) {
     <article className={`eco-pac-card is-${sexoClase(p.sexo)}${sel ? ' is-sel' : ''}`} style={{ ['--i' as string]: i, ['--p' as string]: p.completitud }}>
       <label className="eco-pac-card__chk"><Check p={p} sel={sel} alternar={alternar} /></label>
       <span className={`eco-pac-card__rec is-${rec}`} title={recTxt} />
-      <button type="button" className="eco-pac-card__ava" onClick={() => acc.rapida(p)} title={`Expediente completo al ${p.completitud}%`}><Cara p={p} /></button>
+      <button type="button" className="eco-pac-card__ava" onClick={() => acc.rapida(p)} title={`Expediente completo al ${p.completitud} %`}><Cara p={p} /></button>
       <button type="button" className="eco-pac-card__name" onClick={() => acc.rapida(p)}>{p.nombreCompleto || 'Sin nombre'}</button>
       {p.nuevo && <em className="eco-pac-nuevo">Nuevo</em>}
       <div className="eco-pac-card__sub">

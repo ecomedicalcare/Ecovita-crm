@@ -101,6 +101,8 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/indicaciones" element={<RedirIndicaciones />} />
               <Route path="/documentos_legales" element={<RedirMedicoLegales />} />
               <Route path="/documentos-legales" element={<RedirMedicoLegales />} />
+              {/* S8 (RES-017): /finanzas no es un módulo; lleva a Reportes › Finanzas en vez de caer en el Inicio sin avisar */}
+              <Route path="/finanzas" element={<Navigate to="/reportes?tab=finanzas" replace />} />
               {/* Módulos del menú que aún no se migraron: aviso con el enlace al CRM actual */}
               <Route path="*" element={<><PaginaPendiente /><FinDeNavegacion /></>} />
             </Route>

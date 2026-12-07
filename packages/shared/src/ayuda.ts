@@ -28,6 +28,22 @@ export const DESCRIPCION_MODULO: Readonly<Record<string, string>> = {
   configuracion: 'Mi empresa, documentos clínicos, servicios, seguridad, finanzas y comunicaciones.',
   usuarios: 'Cuentas, roles, permisos y solicitudes de acceso.',
   perfil: 'Tus datos, contraseña, verificación en dos pasos y sesiones.',
+  // S8 (TXT-025): los que mostraban solo el nombre del grupo
+  ars: 'Aseguradoras, afiliados, autorizaciones y reclamaciones a las ARS.',
+  gasto_express: 'Registrar un gasto con una foto, un dictado o una línea escrita, y que se clasifique solo.',
+  contactos: 'Clientes y proveedores, con su RNC, crédito y comprobante por defecto.',
+  tesoreria: 'Cajas y bancos: saldos, transferencias, depósitos y conciliación.',
+  compras: 'Facturas de proveedores, retenciones y el reporte 606.',
+  certificacion_ecf: 'Pasos de la DGII para certificarse como emisor de e-CF.',
+  plantillas: 'Modelos de recetas, órdenes, certificados y consentimientos, y sus correos.',
+  cfg_empresa: 'Datos, logos, firma y sello, horarios y feriados.',
+  cfg_documentos: 'Historia clínica, notas, indicaciones, certificados, evaluaciones y documentos legales.',
+  cfg_servicios: 'Ajustes de PACS y de Médicos.',
+  cfg_maestros: 'Ajustes de Contactos, Ítems e Inventario.',
+  cfg_seguridad: 'Monitor, reglas de acceso, permisos por rol y bitácora.',
+  cfg_finanzas: 'Perfil tributario, impuestos, comprobantes, caja, e-CF, ARS y contabilidad.',
+  cfg_inteligencia: 'IA, APIs y el Asistente Eco.',
+  cfg_hub: 'Notificaciones al paciente, canales y correo.',
 };
 
 /** [pregunta, respuesta (con **negrita**), ícono] */

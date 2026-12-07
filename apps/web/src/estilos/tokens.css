@@ -198,8 +198,9 @@
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 96rem;
 }
-
+/* S8 (OSC-001): controles nativos (select, fecha, autocompletado) en el tema de Ecognia */
 :root {
+  color-scheme: light;
   --radius: 0.75rem;
   --peligro-texto: var(--ck-danger);
   --ok-texto: color-mix(in oklab, var(--ck-ok) 80%, black);
@@ -207,18 +208,17 @@
   --info-texto: var(--ck-info);
 }
 [data-theme='dark'] {
+  color-scheme: dark;
   --peligro-texto: color-mix(in oklab, var(--ck-danger) 55%, white);
   --ok-texto: color-mix(in oklab, var(--ck-ok) 55%, white);
   --aviso-texto: color-mix(in oklab, var(--ck-warn) 60%, white);
   --info-texto: color-mix(in oklab, var(--ck-info) 50%, white);
   --luz: #2dd4bf;
 }
-
 /* Plantilla de dos columnas: contenido que se estira + acción a su medida (encabezado de Card). */
 @utility grid-cols-contenido-accion {
   grid-template-columns: 1fr auto;
 }
-
 /* Ventana de confirmación de shadcn (alert-dialog): cabecera + cuerpo, o con imagen arriba. */
 @utility grid-rows-cabecera {
   grid-template-rows: auto 1fr;
