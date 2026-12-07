@@ -2,8 +2,8 @@
   "fecha": "2026-12-07",
   "totales": {
     "hojas": 199,
-    "lineas": 16052,
-    "hex": 2444,
+    "lineas": 16043,
+    "hex": 2438,
     "important": 268,
     "medias": 656,
     "lineasPhp": 2452,
@@ -59,8 +59,8 @@
     },
     "modulo": {
       "hojas": 107,
-      "lineas": 9093,
-      "hex": 1543,
+      "lineas": 9084,
+      "hex": 1537,
       "important": 147,
       "medias": 416
     },
@@ -197,7 +197,7 @@
     },
     "pacs": {
       "hojas": 20,
-      "lineasCss": 1145,
+      "lineasCss": 1144,
       "hex": 156,
       "important": 23
     },
@@ -215,13 +215,13 @@
     },
     "evaluaciones": {
       "hojas": 10,
-      "lineasCss": 910,
+      "lineasCss": 909,
       "hex": 179,
       "important": 7
     },
     "certificados": {
       "hojas": 5,
-      "lineasCss": 713,
+      "lineasCss": 712,
       "hex": 207,
       "important": 9
     },
@@ -239,19 +239,19 @@
     },
     "login": {
       "hojas": 4,
-      "lineasCss": 505,
-      "hex": 80,
+      "lineasCss": 497,
+      "hex": 75,
       "important": 3
     },
     "docmed": {
       "hojas": 5,
       "lineasCss": 296,
-      "hex": 78,
+      "hex": 77,
       "important": 2
     },
     "reporte-salud": {
       "hojas": 2,
-      "lineasCss": 294,
+      "lineasCss": 293,
       "hex": 40,
       "important": 6
     },
@@ -276,7 +276,7 @@
     "ventas": {
       "hojas": 5,
       "lineasCss": 223,
-      "hex": 48,
+      "hex": 47,
       "important": 7
     },
     "empresas": {

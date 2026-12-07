@@ -202,11 +202,11 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 51 usos
 - ⚠ **Apilado**: sin ck-apilado: docmed/PaginaDocs.tsx
 - ✓ **Scroll**: 4 hoja(s) con scroll cuidado
-- ✓ **Colores**: 32 usos del acento · 30 colores fijos en TSX
+- ✓ **Colores**: 31 usos del acento · 30 colores fijos en TSX
 - ✓ **Responsive**: 2 @container · 17 @media
 - ✓ **Estados**: 9
 - ✓ **Íconos**: 37 Icono · 2 <svg> propios
-- ⚠ **Oscuro**: 78 colores fijos y sin reglas de oscuro
+- ⚠ **Oscuro**: 77 colores fijos y sin reglas de oscuro
 - — **Gráficas 3D**
 
 ### empresas — 82%
