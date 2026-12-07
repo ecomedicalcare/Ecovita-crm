@@ -41,16 +41,18 @@ export function PaginaAyuda() {
 
   return (
     <div className="ck-page sp-page ck-apilado">
-      <section className="ck-card sp-hero">
-        <span className="sp-hero__ico"><Icono n="life-buoy" /></span>
+      {/* S8 (HOM-004): encabezado del kit (como Pacientes) y el buscador como barra de filtros */}
+      <header className="ck-header">
         <div>
-          <h1>Hola, {nombre}. ¿En qué te ayudamos?</h1>
-          <p>Busca un módulo, una respuesta o un atajo. Si no aparece, escríbenos desde Contacto.</p>
-          <div className="ck-search sp-hero__q"><Icono n="search" />
-            <input id="spBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ej.: contraseña, papelera, QR, atajos…" aria-label="Buscar en la ayuda" autoComplete="off" />
-            <span className="ck-kbd">/</span></div>
+          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="life-buoy" /></span> Ayuda</h1>
+          <p className="ck-sub">Hola, {nombre}. Busca un módulo, una respuesta o un atajo; si no aparece, escríbenos desde Contacto.</p>
         </div>
-      </section>
+      </header>
+      <div className="ck-card p-2.5">
+        <div className="ck-search"><Icono n="search" />
+          <input id="spBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ej.: contraseña, papelera, QR, atajos…" aria-label="Buscar en la ayuda" autoComplete="off" />
+          <span className="ck-kbd">/</span></div>
+      </div>
 
       {q.trim() ? <Resultados q={q.trim()} mods={mods} atajos={atajos} /> : <>
         <PestanasGoo className="sp-tabs" etiqueta="Secciones de la ayuda" activa={tab} onCambiar={cambiar} pestanas={PESTANAS} />

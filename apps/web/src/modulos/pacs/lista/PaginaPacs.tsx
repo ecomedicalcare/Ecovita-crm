@@ -117,7 +117,7 @@ export default function PaginaPacs() {
               {sel.length === 1 && <Boton variante="soft" tamano="sm" icono="download" onClick={() => pdf.descargarPdf(sel[0]!)}>PDF</Boton>}
               {sel.length > 1 && <Boton variante="soft" tamano="sm" icono="archive" onClick={() => zip(sel)}>ZIP</Boton>}
               {p.informar && <Boton variante="soft" tamano="sm" icono="send" onClick={() => setLote(sel)}>Enviar</Boton>}
-              <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv(sel)}>CSV</Boton>
+              <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv(sel)}>Exportar CSV</Boton>
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarEstudios(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
             </div> : <span className="ck-count px-hint">Marca estudios para exportarlos o eliminarlos juntos</span>}</div>
@@ -125,7 +125,7 @@ export default function PaginaPacs() {
               <Alternar etiqueta="Agrupar la lista" valor={f.vista} onCambiar={ponerVista}
                 opciones={[{ valor: 'paciente', etiqueta: 'Por paciente', icono: 'users' }, { valor: 'estudio', etiqueta: 'Por estudio', icono: 'list' }]} />
               <span className="ck-count">{d ? (d.vista === 'paciente' ? <><b>{nf(d.total)}</b> {d.total === 1 ? 'paciente' : 'pacientes'} · {plural(d.total_estudios, 'estudio')}</> : <><b>{nf(d.total)}</b> {d.total === 1 ? 'estudio' : 'estudios'}</>) : ''}</span>
-              <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv()} title="Exportar a CSV el listado con los filtros actuales">CSV</Boton>
+              <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv()} title="Exportar a CSV el listado con los filtros actuales">Exportar CSV</Boton>
             </div>
           </div>
           {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>

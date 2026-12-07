@@ -35,10 +35,10 @@ export function PaginaKit() {
               <span className="ck-title__ico">
                 <Icono n="sparkles" />
               </span>
-              Kit visual
+              Kit de diseño
             </h1>
             <p className="ck-sub">
-              Piezas de crm-kit pasadas a React con el mismo HTML y CSS que el CRM. Solo para revisión.
+              Piezas del kit de Ecognia, para revisión.
             </p>
           </div>
           <div className="ck-actions">

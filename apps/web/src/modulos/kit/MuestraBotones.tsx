@@ -19,10 +19,10 @@ export function MuestraBotones() {
         </div>
         <div className="ck-actions">
           <Boton variante="primary" icono="plus">
-            Nuevo
+            Nuevo paciente
           </Boton>
           <Boton variante="ghost" icono="download">
-            Exportar
+            Exportar CSV
           </Boton>
           <Boton variante="soft" icono="filter">
             Filtros
@@ -34,7 +34,7 @@ export function MuestraBotones() {
             Revisar
           </Boton>
           <Boton variante="danger" icono="trash-2">
-            Eliminar
+            Eliminar cita
           </Boton>
           <Boton variante="danger-ghost">Anular</Boton>
           <Boton variante="primary" tamano="sm">
@@ -61,7 +61,7 @@ export function MuestraBotones() {
           <span className="ck-tag ck-tag--ok">Activo</span>
           <span className="ck-tag ck-tag--warn">Por vencer</span>
           <span className="ck-tag ck-tag--danger">Vencido</span>
-          <span className="ck-tag ck-tag--info">Info</span>
+          <span className="ck-tag ck-tag--info">Información</span>
           <span className="ck-tag ck-tag--viol">Otro</span>
           <span className="ck-code">PAC-2026-00001</span>
         </div>

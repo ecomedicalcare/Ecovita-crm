@@ -76,9 +76,9 @@ export function ListaPacientes({ d, error, recargar, f, irPagina, limpiar, papel
             <button type="button" role="radio" aria-checked={modo === 'tarjetas'} className={modo === 'tarjetas' ? 'is-on' : ''} onClick={() => setModo('tarjetas')} title="Tarjetas"><Icono n="layout-grid" /></button>
           </div>
           <span className="ck-mini-note" title="La lista muestra siempre 10 pacientes por página"><Icono n="list-checks" /> 10 por página</span>
-          <Boton tamano="sm" icono="file-down" ocupado={bajando} disabled={!d?.total} onClick={() => void csv()} title="Exportar el filtro actual a CSV (Excel)">CSV</Boton>
+          <Boton tamano="sm" icono="file-down" ocupado={bajando} disabled={!d?.total} onClick={() => void csv()} title="Exportar el filtro actual a CSV (Excel)">Exportar CSV</Boton>
           {puede.hc && (
-            <Boton tamano="sm" icono="package" disabled={!d?.total} onClick={() => setZip({ filtros: f })} title="ZIP con las historias clínicas del filtro actual (hasta 100)">HC (ZIP)</Boton>
+            <Boton tamano="sm" icono="package" disabled={!d?.total} onClick={() => setZip({ filtros: f })} title="ZIP con las historias clínicas del filtro actual (hasta 100)">Descargar historias (ZIP)</Boton>
           )}
         </div>
       </div>

@@ -76,7 +76,6 @@
 .pv-rev__in { height: 40px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--ck-line); background: var(--ck-soft); color: var(--ck-text); font: inherit; font-size: .9rem; font-weight: 600; }
 .pv-rev__in:focus { outline: 0; border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,.18); background: var(--ck-card); }
 .pv-rev__ok { height: 40px; justify-content: center; }
-[data-theme="dark"] .pv-rev__in { color-scheme: dark; }
 @keyframes pvRevIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 /* ── Línea de vida ─────────────────────────────────────── */
 .pv-life__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }

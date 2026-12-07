@@ -66,12 +66,12 @@ export function Pulso({ s, irChip }: Props) {
         <i className="eco-pac-blob__shape" aria-hidden="true" />
         <span className="eco-pac-blob__lbl">Salud de los expedientes</span>
         <div className="eco-pac-ringwrap">
-          <div className="eco-pac-ring" style={{ ['--p' as string]: s.compProm }} role="img" aria-label={`Completitud promedio ${s.compProm}%`}>
-            <b>{s.compProm}%</b><small>completo</small>
+          <div className="eco-pac-ring" style={{ ['--p' as string]: s.compProm }} role="img" aria-label={`Completitud promedio ${s.compProm} %`}>
+            <b>{s.compProm} %</b><small>completo</small>
           </div>
           <ul className="eco-pac-mini">
             <li>
-              <span className="eco-pac-mini__k">Con historia clínica</span><span className="eco-pac-mini__v">{nf(s.conHc)} de {nf(s.activos)} · {s.pctHc}%</span>
+              <span className="eco-pac-mini__k">Con historia clínica</span><span className="eco-pac-mini__v">{nf(s.conHc)} de {nf(s.activos)} · {s.pctHc} %</span>
               <span className="eco-pac-hcbar"><i style={{ width: `${s.pctHc}%` }} /></span>
             </li>
             <li>
