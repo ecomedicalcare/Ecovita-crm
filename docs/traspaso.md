@@ -41,7 +41,7 @@ secretos + build. Debe pasar antes de cada commit.
 
 ## 4. Arranque de una sesión en otra cuenta de Claude Code (Carlos, 26-nov-2026)
 Carlos migra módulos **en paralelo desde otra cuenta**. Cada chat nuevo, en cualquier cuenta, empieza con el **mismo equipo de
-trabajo** de esta: los 3 repos, las skills, los agentes de IA y los conectores. Así se sigue migrando y mejorando con el
+trabajo** de esta: los repos (`Ecovita-crm` y `ecovita-skills`), las skills, los agentes de IA y los conectores. Así se sigue migrando y mejorando con el
 mismo criterio.
 
 ### 4.1 Mensaje para pegar al empezar el chat
