@@ -34,7 +34,7 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
 | POS (pos-1 a pos-5), flu-1, flu-2 y ag-4 (la factura de un estudio crea su cita) | ✅ Falta la pantalla de ag-4 |
 | **fin-10** Calendario fiscal y 606 a 609 en TXT, borradores de IT-1 e IR-17 | ⏳ El 607/608 incluye las notas de crédito y los ANECF |
 | **fin-11** Tablero Finanzas y Reportes | ⏳ |
-| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ Esperando 3 decisiones de Carlos (abajo) |
+| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ Esperando 2 decisiones de Carlos (abajo) |
 | fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |
 
 **Orden propuesto:**
@@ -211,10 +211,20 @@ aparece en la tabla de su módulo como «Solicitado».
 **Depende de** fin-4 (facturas y cobros) y fin-9 (autorización de la ARS). Antes de construirlo se audita el flujo
 con `auditor-flujos`.
 
-**Decisiones para Carlos:**
-- ¿Bloquear desde el inicio (sin factura no hay orden) o solo al firmar o entregar? La propuesta es lo segundo, para
-  que el técnico pueda adelantar el borrador.
-- ¿Factura emitida a crédito cuenta como pagada?
+**Decisiones de Carlos:**
+- **Bloquear solo al firmar y entregar (Carlos, 7-dic-2026).** Sin factura no hay orden, pero con la orden creada el
+  técnico y el médico adelantan el borrador hasta que se complete el pago.
+
+**Pendientes:**
+- ¿Factura a crédito cuenta como cubierta? Propuesta (por aprobar), según lo que hacen los centros de imágenes y la ética
+  médica (retener resultados por deuda se considera indebido en muchos lugares):
+  - Crédito solo a cuentas aprobadas (empresa, ARS o convenio) con límite y autorización. Su factura a crédito cuenta
+    como cubierta para firmar y entregar; la cobranza se sigue por cuentas por cobrar, no por el informe.
+  - Paciente particular: no hay crédito abierto. Si debe, el informe se firma y se manda al médico tratante; solo se
+    retiene la entrega en mano o por correo al paciente hasta el pago, con aviso en Caja.
+  - Un resultado urgente o crítico nunca se retiene, y nunca se niega el acceso a la historia clínica por deuda. Para
+    cobrar se usan estado de cuenta, recordatorios y plan de pagos.
+  - Antes de construirlo, `asesor-legal` confirma la base en RD (Ley 42-01 y derechos del paciente).
 - ¿Quién recibe el permiso de urgencias?
 
 ## 5 · Permisos
