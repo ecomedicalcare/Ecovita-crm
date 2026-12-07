@@ -3,8 +3,8 @@ import { sincronizarReclamo } from '../seguros/reclamos';
 import type { Peticion } from '../acceso/registro';
 import { avisarEstado } from './avisos/disparos';
 import { err, exigir, hoyRd, log, pagada, puede, type Quien, facturaVigente } from './comun';
-import { evaluacionDesdeCita } from './evaluacion';
-import { pacsDesdeCita } from './pacs';
+import { clinicoDeCita } from './realizar';
+import { exigirFacturaPrimero } from '../clinico/ordenes';
 import { autorInv, consumirCita, devolverCita, textoInv } from '../inventario/consumo';
 
 /** Escrituras de la ronda agenda-1: cambiar estado, flujo de la sala (llegada → atención → deshacer) y volver a llamar. */
@@ -33,6 +33,7 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
     if (yaPagada && prev.estado === 'completada' && estado !== 'completada')
       throw err('Esta cita ya está cobrada: primero anula el cobro en el detalle de la cita (o en Ventas, si tiene factura).', 409, 'cobrada');
     if (prev.estado === estado) return { prev, yaPagada, ars: null };
+    if (estado === 'completada') await exigirFacturaPrimero(id, c); // fin-13b / D2: el servicio clínico se completa con su factura
     // Revertir una completada sin cobro: se limpian el método y la cuenta (como el CRM; no hay asiento que cancelar)
     const limpiar = prev.estado === 'completada' && estado !== 'completada' && !yaPagada
       ? ', metodo_pago_id = NULL, cuenta_destino_tipo = NULL, banco_destino_id = NULL, caja_destino_id = NULL' : '';
@@ -46,9 +47,8 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
   const av = await avisarEstado(id, estado, String(r.prev.estado), i.notificar_noshow !== false);
   const sinPaciente = estado === 'completada' && !r.prev.paciente_id;
   // Completada con paciente: sus estudios de imagen pasan a PACS («solicitado»), como el CRM
-  const pacs = estado === 'completada' && r.prev.paciente_id ? await pacsDesdeCita(id, Number(r.prev.paciente_id), q.uid, p) : [];
-  // …y si es un certificado o una evaluación, queda su evaluación médica «solicitada» para el médico (evaluacion-4)
-  const evaluacion = estado === 'completada' && r.prev.paciente_id ? await evaluacionDesdeCita(id, Number(r.prev.paciente_id), q.uid, p) : null;
+  // …y si es un certificado o una evaluación, su evaluación médica «solicitada» (evaluacion-4). fin-13b: nacen de la factura
+  const { pacs, evaluacion } = estado === 'completada' && r.prev.paciente_id ? await clinicoDeCita(id, Number(r.prev.paciente_id), q.uid, p) : { pacs: [] as string[], evaluacion: null };
   // Inventario (inventario-4): al completar salen los insumos de sus estudios; al dejar de estar completada, vuelven
   const inv = estado === 'completada' && r.prev.estado !== 'completada' ? await consumirCita(id, await autorInv(q.uid), p)
     : r.prev.estado === 'completada' && estado !== 'completada' ? { documentos: await devolverCita(id, await autorInv(q.uid), p), faltantes: [] as string[], devuelto: true } : null;

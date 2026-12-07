@@ -1,6 +1,5 @@
 import type { PacienteBusqueda, RespuestaPacientes } from '@ecovita/shared';
-import { evaluacionDesdeCita } from '../agenda/evaluacion';
-import { pacsDesdeCita } from '../agenda/pacs';
+import { clinicoDeCita } from '../agenda/realizar';
 import { ETIQUETAS_PACIENTE, filtrosPacientesSchema } from '@ecovita/shared';
 import { ej } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -48,8 +47,7 @@ export async function vincularCita(yo: number, citaId: number, pacId: number, p:
   const m = await upd('UPDATE agenda.citas SET paciente_id = :p WHERE id = :c AND paciente_id IS NULL AND deleted_at IS NULL', { p: pacId, c: citaId });
   if (!m) return { success: false, error: 'La cita ya estaba vinculada a un paciente o no existe.' };
   await registrarLog(yo, 'vincular_cita', 'pacientes', `Paciente id=${pacId} vinculado a la cita #${citaId} (en lugar de crear un duplicado)`, p, { referencia: pacId });
-  await pacsDesdeCita(citaId, pacId, yo, p); // sus estudios de imagen pasan a PACS, como el CRM
-  await evaluacionDesdeCita(citaId, pacId, yo, p); // y su evaluación médica «solicitada» si la cita ya se completó
+  await clinicoDeCita(citaId, pacId, yo, p); // sus estudios de imagen a PACS y su evaluación (fin-13b: las de su factura)
   return { success: true, mensaje: `La cita quedó vinculada a ${`${pac.nombre} ${pac.apellido}`.trim()}.`, id: pacId };
 }
 

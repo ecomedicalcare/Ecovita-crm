@@ -640,8 +640,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Finanzas fin-13 (esta cuenta, 7-dic), rama `claude/upbeat-ride-gb67if`, PR #303:** documentos ordenados (orden
   fin-13 → fin-14 → fin-10 → fin-11; fin-15 proforma y anticipo aprobada), flu-6 y consulta legal hechas, y **13a hecha**
-  (migración **081**, `estadoCobro`, C80–C93; nada visible). Sigue 13b. Pendientes de Carlos: D1–D10 de
-  `docs/auditoria/flujo-6-clinico.md` §9.4. La otra cuenta no toca Finanzas.
+  (migración **081**, `estadoCobro`, C80–C93; nada visible). PR #303 fusionado. Carlos aprobó D2–D5. **13b hecha**
+  (migración **082**, órdenes desde la factura y la ARS, «Factura primero» en la API; apagada), en un PR nuevo, sin
+  fusionar. Sigue 13c. Pendientes de Carlos: D1 y D6–D10 (`docs/auditoria/flujo-6-clinico.md` §9.4), y las capturas de
+  los botones de la Agenda y del selector de Ítems. La otra cuenta no toca Finanzas.
 - **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**
   - Hecho: sin pie (Ayuda y Privacidad en el menú de la cuenta, línea legal en la entrada, «Volver arriba»); «En línea»
     fijo → aviso «Sin conexión» solo sin red; mini ventana «Privacidad y cookies» (migración **080**,
