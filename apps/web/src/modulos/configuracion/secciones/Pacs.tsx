@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Alternar, Boton, Icono, Interruptor, nf, toast } from '@/kit';
+import { Boton, Icono, Interruptor, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { AjustesIa } from '../../pacs/retencion/AjustesIa';
 import { Fila, Tarjeta } from '../empresa/piezas';
@@ -70,7 +70,8 @@ function FirmaSello({ s }: { s: Seccion }) {
         <div className="ck-apilado">
           <Fila titulo="Mostrar la firma del médico" desc="La imagen de la firma cargada en su ficha de Médicos"><Interruptor checked={firma} onChange={(e) => s.poner('pacs_pdf_firma', e.target.checked)} aria-label="Firma del médico" /></Fila>
           <span className="ck-lbl">Sello</span>
-          <Alternar etiqueta="Sello a mostrar" valor={t} onCambiar={(v) => s.poner('pacs_pdf_sello_tipo', v)} opciones={[{ valor: 'medico', etiqueta: 'Médico' }, { valor: 'clinico', etiqueta: 'Clínico' }, { valor: 'ambos', etiqueta: 'Ambos' }, { valor: 'ninguno', etiqueta: 'Ninguno' }]} />
+          <select className="ck-select flex-none self-start" value={t} aria-label="Sello a mostrar" onChange={(e) => s.poner('pacs_pdf_sello_tipo', e.target.value)}>
+            {[['medico', 'Médico'], ['clinico', 'Clínico'], ['ambos', 'Ambos'], ['ninguno', 'Ninguno']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           <span className="ck-lbl"><Icono n="ruler" /> Tamaño del sello</span>
           <Rango s={s} k="pacs_pdf_sello_mm" min={15} max={60} paso={1} unidad="mm" etiqueta="Tamaño del sello" />
           <small className="cfg-hint">Recomendado: 40 mm. Con «Ambos» cada sello se limita a 32 mm para que quepan juntos.</small>

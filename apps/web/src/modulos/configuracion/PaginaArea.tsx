@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AREAS_CFG, AREA_HUB } from '@ecovita/shared';
-import { Icono, PestanasGoo, Vacio, confirmar, type PestanaGoo } from '@/kit';
+import { Alternar, Icono, PestanasGoo, Vacio, confirmar, type PestanaGoo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { tituloPestana } from '@/marco/marca';
 import * as api from './api';
@@ -54,6 +54,7 @@ export default function PaginaArea() {
   };
   const puede = !c || permitidas.includes(s.tab);
   // Datos y logos / Firma y sello comparten borrador: cambiar entre ellas no pierde nada
+  const elegir = (v: string) => (mismaForma(v) ? setSp((q) => { q.set('s', v); return q; }, { replace: true }) : void cambiar(v));
   const mismaForma = (v: string) => a.clave === 'empresa' && ['datos', 'firma'].includes(v) && ['datos', 'firma'].includes(s.clave);
   return (
     <div className="ck-page ck-apilado cfg-page" style={{ ['--cfg-tc' as string]: s.color }}>
@@ -64,8 +65,9 @@ export default function PaginaArea() {
         <Link className="ck-btn ck-btn--ghost ck-btn--sm cfg-header__volver" to="/configuracion"><Icono n="layout-grid" /> Centro</Link>
       </header>
       {a.espera ? <EnEspera a={a} /> : <>
-        {a.secciones.length > 1 && <PestanasGoo etiqueta={`Secciones de ${a.titulo}`} pestanas={pest} activa={s.clave}
-          onCambiar={(v) => (mismaForma(v) ? setSp((q) => { q.set('s', v); return q; }, { replace: true }) : void cambiar(v))} />}
+        {/* PestanasGoo para 3 secciones o más; con 2, Alternar (reglas del kit) */}
+        {a.secciones.length > 2 ? <PestanasGoo etiqueta={`Secciones de ${a.titulo}`} pestanas={pest} activa={s.clave} onCambiar={elegir} />
+          : a.secciones.length === 2 && <Alternar className="self-start" etiqueta={`Secciones de ${a.titulo}`} valor={s.clave} onCambiar={elegir} opciones={pest.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta }))} />}
         <div role="tabpanel" className="cfg-panel">
           {!puede ? <SinPermiso s={s} permitidas={permitidas} />
             : a.clave === 'empresa' ? <Empresa s={s} />

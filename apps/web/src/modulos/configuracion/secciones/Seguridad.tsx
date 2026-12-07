@@ -22,7 +22,7 @@ function Num({ s, k, l, min, max, h, div = 1, suf }: { s: Seccion; k: string; l:
 }
 const sw = (s: Seccion, k: string, t: string, d: string) => <Fila key={k} titulo={t} desc={d}><Interruptor checked={s.b<boolean>(k)} onChange={(e) => s.poner(k, e.target.checked)} aria-label={t} /></Fila>;
 const DOSFA: [string, string, string][] = [['ninguno', 'Nadie', 'Cada quien decide'], ['superadmin', 'Superadministrador', 'Recomendado como mínimo'],
-  ['administradores', 'Administradores', 'Superadmin + administradores'], ['todos', 'Todo el personal', 'Máxima protección de datos de pacientes']];
+  ['administradores', 'Administradores', 'Superadministrador y administradores'], ['todos', 'Todo el personal', 'Máxima protección de datos de pacientes']];
 
 export function Seguridad() {
   const s = useSeccion('seguridad');

@@ -7,7 +7,7 @@ import { SECRETOS_PROV } from './comunicacion-proveedores.js';
  * mensaje, probar cada canal y más momentos del viaje del paciente (preparación, resultados, cumpleaños, encuesta).
  */
 export const AREA_HUB: AreaCfg = {
-  clave: 'hub', k: 'cfg_hub', titulo: 'Communication Hub', icono: 'message-circle', color: '#7c3aed', desc: 'Notificaciones al paciente, canales y correo SMTP',
+  clave: 'hub', k: 'cfg_hub', titulo: 'Centro de comunicaciones', icono: 'message-circle', color: '#7c3aed', desc: 'Notificaciones al paciente, canales y correo SMTP',
   secciones: [...SECCIONES_HUB],
 };
 
@@ -23,7 +23,7 @@ export const MOMENTOS: MomentoViaje[] = [
   { k: 'send_preparacion', t: 'Preparación', ico: 'clipboard-list', d: 'El día antes: cómo prepararse para su estudio', asunto: 'preparacion_email_subject', cuerpo: 'preparacion_email_template', nuevo: true, vars: [...V, 'preparacion'] },
   { k: 'send_reminder', t: 'Recordatorio', ico: 'alarm-clock', d: 'Según el esquema de recordatorios', asunto: 'reminder_email_subject', cuerpo: 'reminder_email_template', vars: [...V, 'etiqueta'] },
   { k: 'send_cancellation', t: 'Cita cancelada', ico: 'circle-x', d: 'Cuando la cita se cancela', asunto: 'cancel_email_subject', cuerpo: 'cancel_email_template', vars: V },
-  { k: 'send_noshow', t: 'No asistió', ico: 'calendar-x', d: 'Invita con cortesía a reagendar', asunto: 'noshow_email_subject', cuerpo: 'noshow_email_template', vars: [...V, 'clinica', 'telefono'] },
+  { k: 'send_noshow', t: 'No se presentó', ico: 'calendar-x', d: 'Invita con cortesía a reagendar', asunto: 'noshow_email_subject', cuerpo: 'noshow_email_template', vars: [...V, 'clinica', 'telefono'] },
   { k: 'send_thank_you', t: 'Gracias por su visita', ico: 'heart', d: 'Cuando la cita pasa a «Completada»', asunto: 'thank_you_email_subject', cuerpo: 'thank_you_email_template', vars: V },
   { k: 'send_resultados', t: 'Resultados listos', ico: 'file-check', d: 'Cuando el informe del estudio queda firmado', asunto: 'resultados_email_subject', cuerpo: 'resultados_email_template', nuevo: true, vars: ['nombre', 'estudio', 'fecha', 'enlace'] },
   { k: 'send_encuesta', t: 'Encuesta de satisfacción', ico: 'star', d: 'Horas después de completar la cita', asunto: 'encuesta_email_subject', cuerpo: 'encuesta_email_template', nuevo: true, vars: ['nombre', 'estudio', 'fecha', 'enlace'] },

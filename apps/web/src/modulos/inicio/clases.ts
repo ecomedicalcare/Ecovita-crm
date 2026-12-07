@@ -10,11 +10,8 @@ export const CAB = 'relative grid gap-2.5 pt-3 pb-3';
 /** Fila de la cabecera (saludo y acciones, o período y rango personalizado). */
 export const CAB_FILA = 'flex min-w-0 flex-wrap items-center gap-3';
 
-/** Saludo: el único h1 de la página. */
-export const HOLA = 'm-0 text-xl font-extrabold tracking-tight text-balance text-foreground md:text-2xl';
-
 /** Línea de datos bajo el saludo: perfil, lema, fecha y «Actualizado hace…». */
-export const META = 'mt-1 mb-0 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground';
+export const META = 'flex flex-wrap items-center gap-x-3 gap-y-1.5';
 
 /** Chip del perfil: relleno del acento suave y letra de lectura (R7). */
 export const PERFIL =
@@ -28,14 +25,14 @@ export const VER_COMO_ETQ = 'inline-flex items-center gap-1 text-xs font-bold te
 
 /** Título de sección (Lo urgente, Explorar, Tus módulos) con su contador; el ícono va en gris (R7). */
 export const SEC_T =
-  'm-0 mb-2.5 flex items-center gap-2 text-base font-extrabold text-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground [&_small]:min-w-5.5 [&_small]:rounded-full [&_small]:bg-primary/12 [&_small]:px-2 [&_small]:py-px [&_small]:text-center [&_small]:text-xs';
+  'm-0 mb-2.5 flex items-center gap-2 text-lg font-bold text-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground [&_small]:min-w-5.5 [&_small]:rounded-full [&_small]:bg-primary/12 [&_small]:px-2 [&_small]:py-px [&_small]:text-center [&_small]:text-xs';
 
 /** Tarjeta con cabecera de ícono, título y herramientas (Hoy, e-CF). */
-export const TARJETA = 'grid min-w-0 gap-3 p-4';
+export const TARJETA = 'grid min-w-0 content-start gap-3 p-4';
 export const TARJETA_CAB = 'flex min-w-0 flex-wrap items-center gap-3';
 export const TARJETA_ICO = 'grid size-9 flex-none place-items-center rounded-xl bg-primary/12 text-foreground [&_svg]:size-4.5';
 export const TARJETA_TIT =
-  'min-w-0 flex-1 basis-40 [&_h3]:m-0 [&_h3]:text-base [&_h3]:font-extrabold [&_h3]:text-foreground [&_p]:mt-0.5 [&_p]:mb-0 [&_p]:text-xs [&_p]:text-muted-foreground';
+  'min-w-0 flex-1 basis-40 [&_h3]:m-0 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-foreground [&_p]:mt-0.5 [&_p]:mb-0 [&_p]:text-xs [&_p]:text-muted-foreground';
 
 /** Aviso corto de «no hay datos» dentro de una tarjeta. */
 export const VACIO = 'm-0 flex items-center gap-1.5 text-sm text-muted-foreground [&_svg]:size-4 [&_svg]:flex-none';
@@ -43,7 +40,7 @@ export const VACIO = 'm-0 flex items-center gap-1.5 text-sm text-muted-foregroun
 /** Pulso: KPIs que se acomodan solos. */
 export const PULSO = 'grid grid-cols-pulso gap-3';
 /** Gráfica principal + Hoy. */
-export const PRINCIPAL = 'grid grid-cols-principal items-start gap-3.5';
+export const PRINCIPAL = 'grid grid-cols-principal items-stretch gap-3.5';
 
 /** Una cita en «Hoy» o en «Mañana: llamar primero». */
 export const CITA =
@@ -63,13 +60,13 @@ export const estadoCita = (e: string) =>
 
 /** Lectura rápida del mapa de calor. */
 export const LECTURA =
-  'grid min-w-0 content-start gap-3 px-4 py-4 [&_h3]:m-0 [&_h3]:flex [&_h3]:items-center [&_h3]:gap-1.5 [&_h3]:text-base [&_h3]:font-extrabold [&_h3]:text-foreground [&_h3_svg]:size-4 [&_h3_svg]:text-muted-foreground';
+  'grid min-w-0 content-start gap-3 px-4 py-4 [&_h3]:m-0 [&_h3]:flex [&_h3]:items-center [&_h3]:gap-1.5 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-foreground [&_h3_svg]:size-4 [&_h3_svg]:text-muted-foreground';
 export const LECTURA_FILA =
   'grid grid-cols-lectura items-center gap-2.5 [&>svg]:size-8 [&>svg]:rounded-lg [&>svg]:bg-primary/12 [&>svg]:p-2 [&>svg]:text-foreground [&>span]:grid [&>span]:min-w-0 [&_small]:text-2xs [&_small]:text-muted-foreground [&_b]:text-base [&_b]:text-foreground [&_em]:text-xs [&_em]:not-italic [&_em]:text-muted-foreground';
 
 /** Tarjetas de Explorar y Tus módulos. */
 export const MINI =
-  'grid min-w-0 content-start gap-2.5 px-4 py-4 [&_h3]:m-0 [&_h3]:flex [&_h3]:items-center [&_h3]:gap-2 [&_h3]:text-sm [&_h3]:font-extrabold [&_h3]:text-foreground [&_h3_svg]:size-4 [&_h3_svg]:text-muted-foreground';
+  'grid min-w-0 content-start gap-2.5 px-4 py-4 [&_h3]:m-0 [&_h3]:flex [&_h3]:items-center [&_h3]:gap-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-foreground [&_h3_svg]:size-4 [&_h3_svg]:text-muted-foreground';
 
 /** Frase de estado: tarjeta suave del acento con su ícono relleno y la acción. */
 export const FRASE =
@@ -115,9 +112,9 @@ export const MOD_KPIS =
 /* ── C-dsh3: página, estados, e-CF, Mi panel y Panel principal ── */
 
 /** Página y panel: cada bloque nunca más ancho que la pantalla; al imprimir no salen los controles. */
-export const PAGINA = 'pagina-panel grid min-w-0 content-start gap-1.5';
+export const PAGINA = 'pagina-panel ck-apilado min-w-0';
 export const PANEL =
-  'grid min-w-0 gap-4.5 pt-1.5 [&>*]:max-w-full [&>*]:min-w-0 [&>.ck-dock]:justify-self-start print:[&_.ck-conm]:hidden print:[&_.ck-dock]:hidden';
+  'min-w-0 [&>*]:max-w-full [&>*]:min-w-0 [&>.ck-dock]:self-start print:[&_.ck-conm]:hidden print:[&_.ck-dock]:hidden';
 export const DIAG =
   'mt-1.5 mb-0 text-xs text-muted-foreground [&_summary]:cursor-pointer [&_summary]:font-bold [&_ul]:mt-1 [&_ul]:mb-0 [&_ul]:pl-4.5';
 

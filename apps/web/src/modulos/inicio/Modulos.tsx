@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { DatosDash, KpiModulo, ModuloDash } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Modal, money, nf } from '@/kit';
+import { Boton, BotonIcono, Icono, Modal, moneyCorto, nf } from '@/kit';
 import { BarrasSeries, TarjetaGrafica } from '@/kit/graficas';
 import { etq } from './Graficas';
 import { FalloBloque } from './Estados';
@@ -13,7 +13,7 @@ import { BAJA, MOD, MOD_CAB, MOD_KPIS, MOD_RESTO, MOD_V, SEC_T, SUBE } from './c
  * tarjeta lleva su KPI principal, la mini tendencia del período y un enlace directo al módulo; tocarla abre el detalle
  * con todos sus KPIs, la tendencia (2D · 3D) y su distribución. Explorar está en Explorar.tsx.
  */
-const fmt = (k: KpiModulo, privado: boolean) => k.v === null ? '—' : k.fmt === 'money' ? oculto(privado, money(k.v)) : k.fmt === 'pct' ? `${nf(k.v, 1)} %` : nf(k.v, k.fmt === 'dec' ? 1 : 0);
+const fmt = (k: KpiModulo, privado: boolean) => k.v === null ? '—' : k.fmt === 'money' ? oculto(privado, moneyCorto(k.v)) : k.fmt === 'pct' ? `${nf(k.v, 1)} %` : nf(k.v, k.fmt === 'dec' && !Number.isInteger(k.v) ? 1 : 0);
 
 /** Mini tendencia de la tarjeta (sin ejes: solo la forma del período). */
 function Chispa({ serie }: { serie: number[] }) {

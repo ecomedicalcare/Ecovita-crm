@@ -37,7 +37,7 @@
 
 /* ── 5 · FILTROS ─────────────────────────────────────────────── */
 .ck-filters { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; padding: .85rem 1rem; }
-.ck-search { position: relative; flex: 1 1 260px; min-width: 200px; }
+.ck-search { position: relative; flex: 1 1 260px; min-width: min(200px, 100%); }
 /* RONDA 12 · AJUSTE — dentro de un campo (columna flex) el buscador NO debe estirarse a 260 px de alto:
    eso separaba la lupa del cuadro y empujaba la lista de resultados hacia abajo (modal «Nueva historia clínica»). */
 .ck-field > .ck-search, .ck-modal .ck-field .ck-search { flex: 0 0 auto; min-width: 0; }

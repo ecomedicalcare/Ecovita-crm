@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import type { AgendaDash, DatosDash, KpiRep } from '@ecovita/shared';
-import { Alternar, Boton, Icono, KpiChispa, nf } from '@/kit';
+import { Alternar, Boton, Icono, KpiChispa, nf, moneyCorto } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { FalloBloque } from './Estados';
 import { GraficaCalor, GraficaPrincipal } from './Graficas';
@@ -11,7 +11,7 @@ import { BAJA, BALA_PISTA, CITA, CITA_T, estadoCita, HOY_CIFRAS, PRINCIPAL, PULS
  * Capa «Cómo vamos» (plan §1; dashboard.js › renderPulso, renderPrincipal, renderHoy y renderCalor del PHP).
  * Sin «Ver gráficos» solo se ven los KPIs (plan §3). Las gráficas de barras y de calor llevan 2D · 3D y burbuja (§1i).
  */
-const valor = (k: KpiRep, privado: boolean) => k.fmt === 'money' ? oculto(privado, `RD$ ${nf(k.v, 0)}`) : k.fmt === 'pct' ? `${nf(k.v, 1)} %` : nf(k.v);
+const valor = (k: KpiRep, privado: boolean) => k.fmt === 'money' ? oculto(privado, moneyCorto(k.v)) : k.fmt === 'pct' ? `${nf(k.v, 1)} %` : nf(k.v);
 const ESTADO: Record<string, string> = { pendiente: 'Pendiente', confirmada: 'Confirmada', 'en-sala': 'En sala', en_sala: 'En sala', en_atencion: 'En atención', completada: 'Completada', cancelada: 'Cancelada', no_show: 'No asistió' };
 const cambio = (k: KpiRep) => (k.delta === null ? undefined : k.inv ? -k.delta : k.delta);
 
@@ -20,7 +20,7 @@ type ItemPulso = { t: string; k: KpiRep; i: string; sub?: string; url: string; p
 export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   const ir = useNavigate();
   const K = d.kpis, fi = d.finanzas?.ok ? d.finanzas.d : null, ag = d.agenda?.ok ? d.agenda.d : null;
-  const dinero = '/reportes', $ = (v: number) => oculto(privado, `RD$ ${nf(v, 0)}`);
+  const dinero = '/reportes', $ = (v: number) => oculto(privado, moneyCorto(v));
   // Asistencia como el PHP: completadas / (completadas + no asistió); su variación en puntos (dashboard-data.php:352)
   const asis = (e?: { completada: number; no_show: number }) => (e && e.completada + e.no_show > 0 ? Math.round((e.completada / (e.completada + e.no_show)) * 1000) / 10 : null);
   const aV = asis(ag?.citas.estados), aP = asis(ag?.citas.estados_prev);
@@ -84,10 +84,10 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
       <div className={HOY_CIFRAS}>
         <div><b>{nf(a.hoy.total)}</b><span>citas hoy</span></div>
         <div><b>{nf(a.hoy.por_atender)}</b><span>por atender</span></div>
-        {fi && <div><b>{oculto(privado, `RD$ ${nf(fi.hoy.v, 0)}`)}</b><span>cobrado hoy{fi.hoy.delta !== null && !privado &&
+        {fi && <div><b>{oculto(privado, moneyCorto(fi.hoy.v))}</b><span>cobrado hoy{fi.hoy.delta !== null && !privado &&
           <em className={fi.hoy.delta >= 0 ? SUBE : BAJA}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % vs. ayer</em>}</span></div>}
       </div>
-      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {nf(fi.proyectado.n)} citas agendadas por {oculto(privado, `RD$ ${nf(fi.proyectado.t, 0)}`)}</p>}
+      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {nf(fi.proyectado.n)} citas agendadas por {oculto(privado, moneyCorto(fi.proyectado.t))}</p>}
       {a.proximas.length ? (
         <ol className="m-0 grid list-none gap-1 p-0">
           {a.proximas.map((c) => {
@@ -132,7 +132,7 @@ export function Calor({ d, uid }: { d: DatosDash; uid: number }) {
 /** Bullet chart: la barra del valor, la meta como marca y los rangos bueno / regular detrás; dice cuánto falta. */
 function Bala({ titulo, valor, meta, max, unidad, menosEsMejor, privado = false }: { titulo: string; valor: number; meta: number; max: number; unidad: string; menosEsMejor?: boolean; privado?: boolean }) {
   const pct = (x: number) => `${Math.min(100, (x / max) * 100)}%`, ok = menosEsMejor ? valor <= meta : valor >= meta;
-  const fmtv = (x: number) => (unidad === 'RD$' ? oculto(privado, `RD$ ${nf(x, 0)}`) : `${nf(x, 1)} ${unidad}`);
+  const fmtv = (x: number) => (unidad === 'RD$' ? oculto(privado, moneyCorto(x)) : `${nf(x, 1)} ${unidad}`);
   const dif = menosEsMejor ? valor - meta : meta - valor;
   return (
     <div className="ck-kpic flex-col items-stretch">
