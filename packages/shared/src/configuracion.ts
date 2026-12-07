@@ -40,12 +40,12 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('horarios', 'horarios', 'Horarios y feriados', 'calendar-clock', '#2563eb', 'Horario de atención, agendamiento, pantalla de turnos y feriados', { migrada: true }),
     S('metas', 'metas', 'Metas del panel', 'target', '#7c3aed', 'Citas por día, inasistencia, ingreso del mes, ocupación y tiempo de informe', { migrada: true }),
   ] },
-  { clave: 'documentos', k: 'cfg_documentos', titulo: 'Documentos clínicos', icono: 'files', color: '#16a34a', desc: 'Cada documento con su pestaña y su vista del CRM', secciones: [
-    S('hc', 'hc', 'Historia Clínica', 'folder-heart', '#db2777', 'Expediente, signos vitales, autoguardado y PDF', { migrada: true }),
-    S('notaevolucion', 'notaevolucion', 'Nota de Evolución', 'notebook-pen', '#8b5cf6', 'Frases SOAP y PDF', { migrada: true }),
-    S('indicaciones', 'indicaciones', 'Indicación Médica', 'clipboard-list', '#ea580c', 'Plantillas, recetas y PDF', { enlace: { ruta: '/plantillas?pestana=reglas', texto: 'Abrir Plantillas' } }),
+  { clave: 'documentos', k: 'cfg_documentos', titulo: 'Documentos clínicos', icono: 'files', color: '#16a34a', desc: 'Historia clínica, notas, indicaciones, certificados, evaluaciones y documentos legales', secciones: [
+    S('hc', 'hc', 'Historia clínica', 'folder-heart', '#db2777', 'Expediente, signos vitales, autoguardado y PDF', { migrada: true }),
+    S('notaevolucion', 'notaevolucion', 'Nota de evolución', 'notebook-pen', '#8b5cf6', 'Frases SOAP y PDF', { migrada: true }),
+    S('indicaciones', 'indicaciones', 'Indicación médica', 'clipboard-list', '#ea580c', 'Plantillas, recetas y PDF', { enlace: { ruta: '/plantillas?pestana=reglas', texto: 'Abrir Plantillas' } }),
     S('certificados', 'certificados', 'Certificados', 'scroll-text', '#16a34a', 'Formato y textos de certificados', { migrada: true }),
-    S('evaluaciones', 'evaluaciones', 'Evaluación Médica', 'heart-pulse', '#0d9488', 'Opciones de evaluaciones médicas', { migrada: true }),
+    S('evaluaciones', 'evaluaciones', 'Evaluación médica', 'heart-pulse', '#0d9488', 'Opciones de evaluaciones médicas', { migrada: true }),
     S('legales', 'legales', 'Documentos legales', 'file-signature', '#4f46e5', 'Firmantes, modo paciente, PDF y correo de los consentimientos', { migrada: true }),
   ] },
   { clave: 'servicios', k: 'cfg_servicios', titulo: 'Servicios y operación', icono: 'stethoscope', color: '#0284c7', desc: 'PACS y Médicos', secciones: [

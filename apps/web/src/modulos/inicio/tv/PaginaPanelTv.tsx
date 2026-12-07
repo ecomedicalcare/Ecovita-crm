@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { DatosDash } from '@ecovita/shared';
-import { Boton, Icono, nf } from '@/kit';
+import { Boton, Icono, nf, horaCorta } from '@/kit';
 import { BarrasEstado, MapaCalor } from '@/kit/graficas';
 import { api } from '@/lib/api';
 import { telonAbrir } from '@/lib/telon';
@@ -86,7 +86,7 @@ function tarjetasDe(d: DatosDash) {
     const { m, hmin, hmax } = ag.citas.heat, horas = Array.from({ length: hmax - hmin + 1 }, (_, j) => hmin + j);
     out.push({ k: 'calor', titulo: 'Cuándo se llena la agenda', icono: 'flame', cuerpo: (
       <MapaCalor vista="2d" etiqueta="Citas por día y hora" etiquetaPico="Hora pico" formato={(v) => `${nf(v)} citas`} filas={DIAS} columnas={horas.map(HORA)}
-        ejeColumnas={horas.map((h) => `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`)} valores={m.map((f) => horas.map((h) => f[h] ?? 0))} />) });
+        ejeColumnas={horas.map(horaCorta)} valores={m.map((f) => horas.map((h) => f[h] ?? 0))} />) });
   }
   if (d.alertas.length) out.push({ k: 'urgente', titulo: 'Lo urgente', icono: 'bell', cuerpo: (
     <ul className="m-0 grid list-none gap-3 p-0">{d.alertas.slice(0, 6).map((a) => <li key={a.titulo} className={`flex items-center gap-4 rounded-2xl bg-muted px-5 py-3.5 letra-panel-tv-fila [&_b]:cifra-alerta-panel-tv [&_b]:tabular-nums ${a.nivel === 'danger' ? '[&_b]:text-destructive-texto' : a.nivel === 'warning' ? '[&_b]:text-aviso-texto' : '[&_b]:text-info-texto'}`}><b>{a.valor}</b><span>{a.titulo}</span></li>)}</ul>) });

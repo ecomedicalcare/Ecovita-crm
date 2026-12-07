@@ -10,10 +10,9 @@ import './configuracion.css';
 
 /**
  * Centro de configuración (aprobado por Carlos en el lienzo, 23-nov): buscador de ajustes, «Puesta a punto» de la
- * clínica, una tarjeta por área (en verde las secciones que conservan su vista del CRM; las áreas en espera, marcadas)
- * y los últimos cambios con «Deshacer». configuracion.php?tab=… del CRM llega aquí y se redirige a su sección.
+ * clínica, una tarjeta por área (las áreas que llegan más adelante dicen «Próximamente») y, aparte, los últimos
+ * cambios con «Deshacer». Un enlace viejo ?tab=… se redirige a su sección.
  */
-const MIGRADAS_CRM = ['hc', 'notaevolucion', 'indicaciones', 'certificados', 'evaluaciones', 'legales', 'pacs', 'items', 'inventario', 'especialidades', 'contabilidad'];
 const sinTildes = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 export default function PaginaCentro() {
@@ -40,7 +39,7 @@ export default function PaginaCentro() {
     <div className="ck-page ck-apilado cfg-page cfg-centro" style={{ ['--cfg-tc' as string]: '#2563eb' }}>
       <header className="ck-header cfg-header">
         <span className="cfg-header__ico" aria-hidden="true"><Icono n="settings" /></span>
-        <div><h1 className="ck-title">Configuraciones</h1><p className="ck-sub">6 áreas en vez de 19 pestañas · lo de comunicación vive en el Communication Hub</p></div>
+        <div><h1 className="ck-title">Configuraciones</h1><p className="ck-sub">Ajustes de la clínica, por área</p></div>
         <div className="cfg-buscar">
           <label className="ck-search"><Icono n="search" /><input className="ck-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un ajuste: «sello», «logo», «horario»…" aria-label="Buscar un ajuste" /></label>
           {resultados.length > 0 && <ul className="cfg-buscar__res">{resultados.map(({ a, s }) => (
@@ -51,29 +50,28 @@ export default function PaginaCentro() {
       {c && total > 0 && (
         <section className="ck-card cfg-puesta" aria-label="Puesta a punto">
           <span className="cfg-anillo cfg-anillo--g" style={{ ['--p' as string]: Math.round((listos / total) * 100) }}><i>{listos}/{total}</i></span>
-          <div><b>Puesta a punto de la clínica</b><p className="cfg-hint">Lo que falta para que todo salga completo en PDF, correos y WhatsApp. Toca uno para ir a su ajuste.</p>
+          <div><h2>Puesta a punto de la clínica</h2><p className="cfg-hint">Lo que falta para que todo salga completo en PDF, correos y WhatsApp. Toca uno para ir a su ajuste.</p>
             <div className="cfg-puesta__chips">{c.puesta.map((p) => (
               <button key={p.clave} type="button" className={`cfg-chip-p${p.ok ? ' is-ok' : ' is-falta'}`} onClick={() => ir(p.ruta)}><Icono n={p.ok ? 'circle-check' : 'circle-alert'} /> {p.texto}</button>))}</div></div>
         </section>)}
-      <div className="cfg-ley"><span><i className="is-crm" /> Vista igual a la del CRM</span><span><i /> Se unifica en una sola vista</span><span><i className="is-esp" /> En espera</span></div>
       <section className="cfg-areas" aria-label="Áreas">
         {AREAS_CFG.map((a) => (
           <Link key={a.clave} to={`/configuracion/${a.clave}`} className={`ck-card cfg-area${a.espera ? ' is-espera' : ''}`} style={{ ['--tc' as string]: a.color }}>
-            <span className="cfg-area__ico"><Icono n={a.espera ? 'hourglass' : a.icono} /></span><b>{a.titulo}</b><small>{a.espera ? 'En espera: se define con su fase' : a.desc}</small>
-            <span className="cfg-area__subs">{a.secciones.map((s) => <span key={s.clave} className={a.espera ? '' : MIGRADAS_CRM.includes(s.clave) ? 'is-crm' : ''}>{s.titulo}</span>)}</span>
+            <span className="cfg-area__ico"><Icono n={a.espera ? 'hourglass' : a.icono} /></span><h2>{a.titulo}</h2><small>{a.espera ? 'Próximamente' : a.desc}</small>
+            <span className="cfg-area__subs">{a.secciones.map((s) => <span key={s.clave}>{s.titulo}</span>)}</span>
           </Link>))}
         <Link className="ck-card cfg-area is-hub" style={{ ['--tc' as string]: '#7c3aed' }} to="/configuracion/hub">
-          <span className="cfg-area__ico"><Icono n="message-circle" /></span><b>Communication Hub</b>
+          <span className="cfg-area__ico"><Icono n="message-circle" /></span><h2>Centro de comunicaciones</h2>
           <small>Notificaciones al paciente, canales (correo, WhatsApp, SMS) y correo SMTP</small>
-          <span className="cfg-area__subs">{SECCIONES_HUB.map((s) => <span key={s.clave} className="is-crm">{s.titulo}</span>)}</span>
+          <span className="cfg-area__subs">{SECCIONES_HUB.map((s) => <span key={s.clave}>{s.titulo}</span>)}</span>
         </Link>
-        <div className="ck-card cfg-cambios">
-          <b>Últimos cambios</b>
-          {!c ? <span className="cfg-hint">Cargando…</span> : c.cambios.length === 0 ? <span className="cfg-hint">Todavía no hay cambios guardados desde Ecognia.</span>
-            : c.cambios.map((x) => (
-              <div key={x.id} className="cfg-cambio-f"><span>{x.descripcion}<small>{`${x.fecha.slice(8, 10)}/${x.fecha.slice(5, 7)} · ${x.fecha.slice(11)}`} · {x.por || '—'}</small></span>
-                {x.deshacer && <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={() => void deshacer(x.id, x.descripcion)}>Deshacer</Boton>}</div>))}
-        </div>
+      </section>
+      <section className="ck-card cfg-cambios" aria-labelledby="cfg-cambios-t">
+        <h2 id="cfg-cambios-t">Últimos cambios</h2>
+        {!c ? <span className="cfg-hint">Cargando…</span> : c.cambios.length === 0 ? <span className="cfg-hint">Todavía no hay cambios guardados desde Ecognia.</span>
+          : c.cambios.map((x) => (
+            <div key={x.id} className="cfg-cambio-f"><span>{x.descripcion}<small>{`${x.fecha.slice(8, 10)}/${x.fecha.slice(5, 7)} · ${x.fecha.slice(11)}`} · {x.por || '—'}</small></span>
+              {x.deshacer && <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={() => void deshacer(x.id, x.descripcion)}>Deshacer</Boton>}</div>))}
       </section>
     </div>
   );

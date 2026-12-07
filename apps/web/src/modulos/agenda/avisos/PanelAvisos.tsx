@@ -45,7 +45,7 @@ export function PanelAvisos({ abierto, op, onCerrar }: Props) {
             <Interruptor etiqueta="" aria-label="Envíos automáticos de Ecognia" checked={d.automaticos} disabled={!conf || ocupado} onChange={(e) => void interruptor(e.target.checked)} />
           </div>
           <Link className={`ck-card ${AVI.hub}`} to="/configuracion/hub?s=notificaciones" onClick={onCerrar}><span><Icono n="message-circle" /></span>
-            <span><b>Recordatorios, momentos del viaje y plantillas</b><small>{esq.filter((x) => x.activo).length} recordatorio(s) activos · se configuran en Communication Hub › Notificaciones, con la vista previa real y la prueba de cada canal.</small></span><Icono n="arrow-right" /></Link>
+            <span><b>Recordatorios, momentos del viaje y plantillas</b><small>{esq.filter((x) => x.activo).length} recordatorio(s) activos · se configuran en Centro de comunicaciones › Notificaciones, con la vista previa real y la prueba de cada canal.</small></span><Icono n="arrow-right" /></Link>
           {(
             <section className={AVI.seccion}>
               <ul className={AVI.canales}>

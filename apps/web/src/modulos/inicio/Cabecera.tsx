@@ -5,11 +5,12 @@ import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo } from 
 import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import type { FiltroPanel } from './usePanel';
-import { CAB, CAB_FILA, HOLA, META, PERFIL, VER_COMO, VER_COMO_ETQ } from './clases';
+import { CAB, CAB_FILA, META, PERFIL, VER_COMO, VER_COMO_ETQ } from './clases';
 
 /**
  * Capa «Ahora» (plan §1): cabecera fija con saludo, fecha, perfil y período (dashboard.php › dash-hero).
- * El período usa PestanasGoo como el PHP; «Más» abre mes anterior, trimestre y personalizado. «Ver como» solo con su
+ * El período usa PestanasGoo para los 5 rangos principales y un botón aparte, «Más períodos», abre mes anterior,
+ * trimestre y personalizado. «Ver como» solo con su
  * permiso: cambia el orden y el foco, nunca los datos.
  */
 const PRINCIPALES: RangoRep[] = ['hoy', '7d', '30d', 'mes', 'anio'];
@@ -49,11 +50,10 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
 
   return (
     <div className={CAB}>
-      <header className={CAB_FILA}>
-        <span className="ck-title__ico" aria-hidden="true"><Icono n="layout-dashboard" /></span>
+      <header className={cn('ck-header', CAB_FILA)}>
         <div className="min-w-0 flex-1 basis-64">
-          <h1 className={HOLA}>{saludo}, {nombre}</h1>
-          <p className={META}>
+          <h1 className="ck-title"><span className="ck-title__ico" aria-hidden="true"><Icono n="layout-dashboard" /></span> {saludo}, {nombre}</h1>
+          <p className={cn('ck-sub', META)}>
             <span className={PERFIL}><Icono n={perfil.icono} />{perfil.nombre}</span><span>{perfil.lema}</span>
             <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]}{d ? ` · ${d.rango.etiqueta}` : ''}</span>
             {d && <IndicadorVivo apagado={actualizando}>{actualizando ? 'Actualizando…' : <Hace iso={d.generado} />}</IndicadorVivo>}
@@ -67,11 +67,11 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
         </div>
       </header>
       <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2')}>
-        <PestanasGoo etiqueta="Período del panel" activa={activa} className="max-w-full min-w-0 flex-initial print:hidden" onCambiar={(v) => {
-          if (v === 'mas') { const b = document.querySelector<HTMLElement>('[data-rangos-dash] [data-v="mas"]'); if (b) masRangos({ currentTarget: b } as never); return; }
-          setF({ ...f, rango: v as RangoRep });
-        }} pestanas={[...PRINCIPALES.map((r) => ({ valor: r, etiqueta: r === 'mes' ? 'Mes' : etqRango(r) })),
-          { valor: 'mas', etiqueta: activa === 'mas' ? etqRango(f.rango) : 'Más', icono: 'chevron-down' }]} />
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 print:hidden">
+          <PestanasGoo etiqueta="Período del panel" activa={activa} className="max-w-full min-w-0 flex-initial" onCambiar={(v) => setF({ ...f, rango: v as RangoRep })}
+            pestanas={PRINCIPALES.map((r) => ({ valor: r, etiqueta: r === 'mes' ? 'Mes' : etqRango(r) }))} />
+          <Boton variante={activa === 'mas' ? 'soft' : 'ghost'} icono="chevron-down" aria-haspopup="menu" onClick={masRangos}>{activa === 'mas' ? etqRango(f.rango) : 'Más períodos'}</Boton>
+        </div>
         {f.rango === 'custom' && (
           <form className="flex flex-wrap items-end gap-2 print:hidden [&_.ck-field]:m-0" onSubmit={(e) => { e.preventDefault(); if (desde && hasta) setF({ ...f, desde, hasta }); }}>
             <label className="ck-field"><span className="ck-label">Desde</span><input type="date" className="ck-input" value={desde} onChange={(e) => setDesde(e.target.value)} required /></label>

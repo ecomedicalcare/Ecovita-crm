@@ -4,7 +4,7 @@
  */
 /* Tarjetas que se acomodan solas: tantas columnas como quepan, nunca más anchas que la pantalla. */
 @utility grid-cols-pulso {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(calc(50% - 0.375rem), 13.5rem), 1fr));
 }
 @utility grid-cols-explora {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
