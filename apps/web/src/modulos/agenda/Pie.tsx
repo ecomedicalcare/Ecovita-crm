@@ -48,7 +48,8 @@ export function Pie({ citas, festivos, foco, fijo, setFoco, setFijo, cargando }:
         ))}
       </span>
       <span className={PIE.grupo}>
-        {(Object.keys(ESTADOS_VISIBLES) as EstadoVisible[]).map((k) => (
+        {/* S7 (VIS-014): solo los estados que tienen citas en la vista (y el fijado, para poder soltarlo) */}
+        {(Object.keys(ESTADOS_VISIBLES) as EstadoVisible[]).filter((k) => n.get(k) || fijo === k).map((k) => (
           <button key={k} type="button" className={PIE.chip({ cero: !n.get(k), apagado: !!fijo && fijo !== k })} style={{ ['--c' as string]: ESTADOS_VISIBLES[k][1] }} {...chip(k)}>
             <i className={PIE.punto} /><span className="max-md:hidden">{ESTADOS_VISIBLES[k][0]}</span><b>{n.get(k) ?? 0}</b>
           </button>
