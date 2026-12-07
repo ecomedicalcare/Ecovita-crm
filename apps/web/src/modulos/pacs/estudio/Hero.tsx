@@ -3,7 +3,7 @@ import { MODALIDAD_PACS, type EstudioPacs, type OpcionesPacs } from '@ecovita/sh
 import { BotonEnlace, Boton, BotonIcono, Icono, abrirMenu } from '@/kit';
 import * as api from '../api';
 import { cancelarEstudio, eliminarEstudios, reabrirEstudio } from '../acciones';
-import { TagEstado, cedula, nombrePac } from '../comun/piezas';
+import { TagEstado, cedula, nombrePac, sigla } from '../comun/piezas';
 import * as pdf from '../pdf';
 import { abrirEnvio } from '../envio/host';
 
@@ -29,7 +29,7 @@ export function Hero({ e, op, historia, cambio }: { e: EstudioPacs; op: Opciones
   ]);
   return (
     <section className="ck-card px-hero" style={{ ['--k' as string]: m.color }}>
-      <span className="px-hero__tile"><Icono n={m.ico} /><b>{e.modalidad}</b></span>
+      <span className="px-hero__tile"><Icono n={m.ico} /><b>{sigla(e.modalidad)}</b></span>
       <div className="px-hero__t">
         <span className="ck-code">{e.numero}</span>
         <h1 className="px-hero__name">{e.tipo}</h1>

@@ -44,7 +44,7 @@ export function BarraLibre({ c, L }: { c: Collage; L: Libre }) {
       <B ico="crop" t="Proporción libre (recorta, nunca estira)" off={!una} on={!!una?.libre} fn={() => una && L.aplicar((l) => l.map((x) => (x.id === una.id ? { ...x, ...caja(x, L.hoja), libre: !x.libre } : x)))} />
       <button type="button" className="ck-btn ck-btn--ghost ck-btn--sm pcl-auto" onClick={() => { L.setSel([]); c.salirLibre(); }} title="Vuelve al estilo que tenía antes"><Icono n="wand-sparkles" /> Restablecer automático</button>
       {k && <div className="pcl-nums"><Num campo="x" l="X" v={k.x * L.mm.W} /><Num campo="y" l="Y" v={k.y * L.mm.H} /><Num campo="w" l="Ancho" v={k.w * L.mm.W} /><Num campo="h" l="Alto" v={k.h * L.mm.H} /><small>mm</small></div>}
-      <small className="pcc-ayuda">{n ? `${n} elegida(s) · Mayús + clic suma · flechas 1 % (Mayús 5 %) · Supr la quita` : 'Toca una imagen para moverla o cambiar su tamaño · Mayús + clic para elegir varias'}</small>
+      <small className="pcc-ayuda">{n ? `${n} ${n === 1 ? 'elegida' : 'elegidas'} · Mayús + clic suma · flechas 1 % (Mayús 5 %) · Supr la quita` : 'Toca una imagen para moverla o cambiar su tamaño · Mayús + clic para elegir varias'}</small>
     </div>
   );
 }

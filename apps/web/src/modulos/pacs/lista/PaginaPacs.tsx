@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FILTROS_PACS0, MODALIDADES_PACS, PESTANAS_PACS, type FilaPacs, type FiltrosPacs, type ModalidadPacs, type PestanaPacs } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, toast, type ItemMenu } from '@/kit';
+import { Alternar, Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, plural, toast, type ItemMenu } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { descargar, eliminarEstudios } from '../acciones';
@@ -79,7 +79,7 @@ export default function PaginaPacs() {
     const fin = (d?.items ?? []).filter((e) => ids.includes(e.id) && e.informe?.estado === 'final').map((e) => e.id);
     if (!fin.length) { toast('warn', 'Ninguno de los elegidos tiene el informe firmado.'); return; }
     if (fin.length > 50) { toast('warn', 'Máximo 50 informes por ZIP.'); return; }
-    toast('info', `Preparando el ZIP con ${fin.length} informe(s)${fin.length < ids.length ? ` (${ids.length - fin.length} sin firmar se omiten)` : ''}…`);
+    toast('info', `Preparando el ZIP con ${plural(fin.length, 'informe')}${fin.length < ids.length ? ` (${ids.length - fin.length} sin firmar se omiten)` : ''}…`);
     void import('../pdf/archivo').then((m) => m.zipInformes(fin)).then(() => toast('ok', 'ZIP descargado')).catch((x) => toast('error', (x as Error).message));
   };
   const masivas: ItemMenu[] = [
@@ -113,7 +113,7 @@ export default function PaginaPacs() {
         <div className="ck-card ck-lista px-lista">
           <div className="ck-lista__tools">
             <div>{sel.length > 0 ? <div className="ck-bulk">
-              <span className="ck-bulk__count">{nf(sel.length)} seleccionado(s)</span>
+              <span className="ck-bulk__count">{sel.length === 1 ? '1 seleccionado' : `${nf(sel.length)} seleccionados`}</span>
               {sel.length === 1 && <Boton variante="soft" tamano="sm" icono="download" onClick={() => pdf.descargarPdf(sel[0]!)}>PDF</Boton>}
               {sel.length > 1 && <Boton variante="soft" tamano="sm" icono="archive" onClick={() => zip(sel)}>ZIP</Boton>}
               {p.informar && <Boton variante="soft" tamano="sm" icono="send" onClick={() => setLote(sel)}>Enviar</Boton>}
@@ -124,7 +124,7 @@ export default function PaginaPacs() {
             <div className="ck-lista__der">
               <Alternar etiqueta="Agrupar la lista" valor={f.vista} onCambiar={ponerVista}
                 opciones={[{ valor: 'paciente', etiqueta: 'Por paciente', icono: 'users' }, { valor: 'estudio', etiqueta: 'Por estudio', icono: 'list' }]} />
-              <span className="ck-count">{d ? (d.vista === 'paciente' ? <><b>{nf(d.total)}</b> paciente(s) · {nf(d.total_estudios)} estudio(s)</> : <><b>{nf(d.total)}</b> estudio(s)</>) : ''}</span>
+              <span className="ck-count">{d ? (d.vista === 'paciente' ? <><b>{nf(d.total)}</b> {d.total === 1 ? 'paciente' : 'pacientes'} · {plural(d.total_estudios, 'estudio')}</> : <><b>{nf(d.total)}</b> {d.total === 1 ? 'estudio' : 'estudios'}</>) : ''}</span>
               <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv()} title="Exportar a CSV el listado con los filtros actuales">CSV</Boton>
             </div>
           </div>

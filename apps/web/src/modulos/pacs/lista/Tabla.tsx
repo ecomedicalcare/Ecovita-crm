@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { FilaPacs, OpcionesPacs, PaginaPacs } from '@ecovita/shared';
 import { MODALIDAD_PACS } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, fecha, hace, iniciales, nf } from '@/kit';
+import { Boton, BotonIcono, Icono, fecha, hace, iniciales, nf, Vacio } from '@/kit';
 import { rutas } from '../api';
 import { menuFila } from '../acciones';
 import { InformeVig, TagEstado, TagModal, cedula, colorSexo, mesAnio, nombreMed, nombrePac } from '../comun/piezas';
@@ -17,11 +17,9 @@ interface Props { d: PaginaPacs; op: OpcionesPacs; sel: number[]; setSel: (v: nu
 export function TablaPacs({ d, op, sel, setSel, filtrado, limpiar, a }: Props) {
   const ids = d.items.map((e) => e.id), todos = ids.length > 0 && ids.every((x) => sel.includes(x));
   if (!d.items.length) return (
-    <div className="ck-empty"><div className="ck-empty__ico"><Icono n="microscope" /></div>
-      <div className="ck-empty__t">{filtrado ? 'Sin resultados' : 'Aún no hay estudios'}</div>
-      <div className="ck-empty__s">{filtrado ? 'Prueba con otra pestaña o quita algún filtro.' : 'Registra el primero con «Nuevo estudio».'}</div>
-      {filtrado && <Boton variante="ghost" tamano="sm" icono="filter-x" onClick={limpiar}>Quitar filtros</Boton>}
-    </div>);
+    <Vacio icono="microscope" titulo={filtrado ? 'Sin resultados' : 'Aún no hay estudios'}
+      detalle={filtrado ? 'Prueba con otra pestaña o quita algún filtro.' : 'Registra el primero con «Nuevo estudio».'}
+      extra={filtrado ? <Boton variante="ghost" tamano="sm" icono="filter-x" onClick={limpiar}>Quitar filtros</Boton> : undefined} />);
   return (
     <div className="ck-filas-cont"><div className={`ck-filas px-filas${d.vista === 'paciente' ? ' is-pac' : ''}`} role="table" aria-label="Estudios de imagen">
       <div className="ck-fila is-cab" role="row">

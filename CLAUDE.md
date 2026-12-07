@@ -69,7 +69,8 @@
   - Las pestañas son siempre `PestanasGoo` (estilo de Configuraciones), con el texto centrado como la Agenda.
   - `PestanasGoo` es para navegar 3 o más secciones; `Alternar`, para 2 o 3 opciones dentro de una tarjeta o modal, sin
     contenedor a lo ancho.
-  - Secciones separadas (filtros → pestañas → contenido), sin cajas dentro de cajas y nada pegado (`ck-apilado`).
+  - Secciones separadas (pestañas → filtros → contenido, como los CRM actuales: la pestaña elige el conjunto y el filtro
+    afina dentro; Carlos, 7-dic-2026), sin cajas dentro de cajas y nada pegado (`ck-apilado`).
   - Toda tabla es la de Órdenes (`.ck-lista` + `.ck-filas`, con título «Acciones»), con la paginación del kit dentro de
     la lista y los textos y campos alineados en cada fila.
   - Scroll sutil en todo.
