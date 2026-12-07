@@ -1,3 +1,4 @@
+import { anularOrdenes, textoOrdenes, type OrdenesAnuladas } from '../clinico/anular';
 import { METODOS_COBRO, MOTIVOS_608, redondear2 } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -117,7 +118,7 @@ export async function anularVenta(q: Quien, i: Record<string, unknown>, p: Petic
         coalesce(numero, 'borrador') AS numero, ncf, ncf_tipo_id::int AS ncf_tipo_id, secuencia_id::int AS secuencia_id, pagado::float AS pagado, acreditado::float AS acreditado FROM ventas.documentos
       WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, t);
     if (!d) throw err('Ese documento ya no existe.', 404, 'no_encontrado');
-    if (d.estado === 'borrador') { await ej(`UPDATE ventas.documentos SET deleted_at = now(), deleted_by = :u WHERE id = :id`, { id, u: q.uid }, t); return { ...d, borrado: true, cita: null as number | null, cobros: [] as CobroAnulado[], citaCobro: false, ecf: 'sin_ecf' as string }; }
+    if (d.estado === 'borrador') { await ej(`UPDATE ventas.documentos SET deleted_at = now(), deleted_by = :u WHERE id = :id`, { id, u: q.uid }, t); return { ...d, borrado: true, cita: null as number | null, cobros: [] as CobroAnulado[], citaCobro: false, ecf: 'sin_ecf' as string, ord: null as OrdenesAnuladas | null }; }
     if (d.estado === 'anulada') throw err('Ese documento ya estaba anulado.');
     if (d.estado === 'aceptada') throw err('Esa cotización ya se convirtió en factura: anula la factura, no la cotización.', 409, 'aceptada'); // flu-2 / H13
     if (d.ncf && !MOTIVOS_608.some(([k]) => k === motivo)) throw err('Elige el motivo de la anulación (formato 608).');
@@ -142,13 +143,15 @@ export async function anularVenta(q: Quien, i: Record<string, unknown>, p: Petic
     // flu-2 / H7: D4 en la misma transacción; H12: la cita ya no queda «Por revisar» (no se vuelve a facturar sola)
     // flu-2 / H12 (Carlos): la factura de una cita cobrada en la Agenda sin cobro en Ventas (factura «por revisar»): su cobro también se anula
     const citaCobro = await quitarCobroDeCita(t, q, id, `factura ${d.numero} anulada en Ventas: ${razon}`);
+    // fin-13c (H4): las órdenes clínicas de la factura, sea cual sea su origen, se anulan aquí mismo
+    const ord = await anularOrdenes(t, { factura: id }, `factura ${d.numero} anulada: ${razon}`, q.uid);
     const cita = await reabrirCitaPos(t, id, q.uid);
     await ej(`UPDATE agenda.citas SET factura_pendiente = NULL WHERE id = (SELECT cita_id FROM ventas.documentos WHERE id = :id) AND factura_pendiente IS NOT NULL`, { id }, t);
-    return { ...d, borrado: false, cita, cobros, citaCobro, ecf };
+    return { ...d, borrado: false, cita, cobros, citaCobro, ecf, ord };
   });
   await registrarLog(q.uid, r.borrado ? 'borrar_borrador' : 'anular_factura', 'ventas', r.borrado ? 'Descartó un borrador de factura' : `Anuló ${r.tipo === 'cotizacion' ? 'la cotización' : 'la factura'} ${r.numero}${r.ncf ? ` (NCF ${r.ncf}, va al 608)` : ''}`, p, { referencia: id });
   for (const c of r.cobros) await registrarLog(q.uid, 'anular_cobro', 'ventas', `Anuló el cobro ${textoCobro(c)} al anular la venta ${r.numero}`, p, { referencia: id });
   if (!r.borrado && r.cita) await devolverCitaPos(q, r.cita, p); // los insumos de la cita del POS vuelven al inventario
   const cob = r.cobros.length ? ` ${r.cobros.length === 1 ? 'Su cobro quedó anulado' : `Sus ${r.cobros.length} cobros quedaron anulados`} y el dinero salió de caja o banco${r.cobros.some((c) => c.cerrado) ? ' (lo de un turno cerrado, en tu turno abierto)' : ''}.` : r.citaCobro ? ' El cobro de su cita también quedó anulado.' : '';
-  return { mensaje: r.borrado ? 'Borrador descartado.' : `${r.numero} anulada.${r.ncf ? r.ecf === 'sin_ecf' ? ' Su NCF quedó en los anulados del formato 608.' : ' Su e-CF no se envía: el e-NCF va a la DGII en un ANECF.' : ''}${cob}` };
+  return { mensaje: r.borrado ? 'Borrador descartado.' : `${r.numero} anulada.${r.ncf ? r.ecf === 'sin_ecf' ? ' Su NCF quedó en los anulados del formato 608.' : ' Su e-CF no se envía: el e-NCF va a la DGII en un ANECF.' : ''}${cob}${textoOrdenes(r.ord)}` };
 }

@@ -696,3 +696,19 @@ Agenda crea PACS y evaluaciones como antes.
 - **Falta, y se le muestra antes a Carlos:**
   - quitar los botones «Completar sin cobrar» y «Cobrar sin factura» en la Agenda (hoy la API ya responde 409);
   - el selector «Servicio clínico» en Ítems.
+
+### fin-13c · Anulaciones (7-dic-2026)
+Corrige H4, H5 y H11 de `docs/auditoria/flujo-6-clinico.md` §6, con `clinico/anular.ts`:
+- **`anularOrdenes`**, dentro de la transacción de quien llama:
+  - lo llaman la anulación de cualquier factura (también las de la Agenda), la nota de crédito que cubre una línea
+    completa (la parcial por monto no anula) y el reclamo de la ARS que se anula;
+  - sin informe firmado: la orden queda «anulada», su estudio PACS «cancelado» y su evaluación «anulado»; el borrador se
+    conserva;
+  - con informe firmado: el informe queda, la orden pasa a «informado», `estadoCobro` da «anulado» y el médico firmante
+    recibe una tarea de prioridad alta «Facturación anulada».
+- **«Reabrir»** un estudio PACS o una evaluación cuya orden se anuló da 409 (`exigirNoAnulado`).
+- `revertirEstudiosCita` (H8) solo toca lo que no tiene orden.
+- Los mensajes de anular y de la nota de crédito dicen qué se canceló y qué ya estaba firmado.
+- **Probado** con datos ficticios: nota parcial y nota del resto, factura anulada con una evaluación firmada, ARS y
+  «Reabrir».
+
