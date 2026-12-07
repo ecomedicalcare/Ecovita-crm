@@ -1,3 +1,4 @@
+import { exigirNoAnulado } from '../../clinico/anular';
 import { ESTADOS_PACS, ESTADO_PACS, type EstadoPacs } from '@ecovita/shared';
 import { ej, num, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
@@ -49,6 +50,7 @@ export async function reabrir(q: Quien, i: Entrada, p: Peticion) {
   exigir(puede(q, 'puede_editar_pacs'), 'No tienes permiso para reabrir estudios.');
   const e = await actual(id(i.estudio_id));
   if (e.estado !== 'cancelado') throw err('Solo se pueden reabrir estudios cancelados.', 409, 'no_cancelado');
+  await exigirNoAnulado((await uno<{ o: number | null }>('SELECT orden_id::int AS o FROM pacs.estudios WHERE id = :id', { id: e.id }))?.o ?? null, `El estudio ${e.numero}`); // fin-13c / H5
   // Corrige del CRM: allí todo cancelado sin informe volvía a «completado» (aunque nunca tuvo imágenes). Aquí vuelve
   // al paso que le corresponde por lo que tiene: informe → informado; imágenes o fecha de realización → completado; si no, solicitado.
   const t = await uno<{ inf: boolean; hecho: boolean }>(`SELECT EXISTS (SELECT 1 FROM pacs.informes i WHERE i.estudio_id = e.id AND i.deleted_at IS NULL) AS inf,

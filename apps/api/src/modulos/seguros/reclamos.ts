@@ -1,3 +1,4 @@
+import { anularOrdenes } from '../clinico/anular';
 import { ej, uno, type Cliente } from '@/lib/pg';
 import { nuevoAsiento, periodoDe, revertirAsiento, siguienteNumero } from '../agenda/contab';
 import { diario, k } from '../ventas/contab';
@@ -30,6 +31,8 @@ export async function sincronizarReclamo(c: Cliente, citaId: number, uid: number
       { id: r.id, m: debe ? 'La cita cambió de ARS o de cobertura' : 'La cita dejó de estar completada' }, c);
     anulado = r.id;
   }
+  // fin-13c: sin reclamo vigente, las órdenes que nacieron de la ARS al 100 % se anulan (lo firmado queda y se avisa)
+  if (!debe) await anularOrdenes(c, { arsCita: citaId }, 'el reclamo a la ARS se anuló (la cita dejó de estar completada)', uid);
   if (!debe) return anulado ? { anulado } : null;
   const nuevo = (await uno<{ id: number }>(`INSERT INTO finanzas.ars_reclamos (ars_id, cita_id, paciente_id, afiliado, autorizacion, monto, fecha_servicio, creado_por)
     VALUES (:a, :c, :p, :af, :au, :m, :f::date, :u) RETURNING id::int AS id`, { a: x.ars, c: citaId, p: x.pac, af: x.afiliado, au: x.aut, m: r2(x.cobertura), f: x.f, u: uid }, c))!.id;

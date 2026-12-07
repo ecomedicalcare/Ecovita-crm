@@ -20,15 +20,16 @@ export async function revertirCitaVenta(t: Cliente, citaId: number, docId: numbe
   return { estado: nuevo, ...(await revertirEstudiosCita(t, citaId, uid, motivo)) };
 }
 
-/** H8: cancela el estudio de PACS y la evaluación que todavía no se hicieron; devuelve lo cancelado y lo que ya estaba hecho. */
+/** H8: cancela el estudio de PACS y la evaluación que todavía no se hicieron; devuelve lo cancelado y lo que ya estaba hecho.
+ *  fin-13c: solo lo que no tiene orden (lo de antes de fin-13); lo que tiene orden lo anula `anularOrdenes` con su factura. */
 export async function revertirEstudiosCita(t: Cliente, citaId: number, uid: number, motivo: string) {
   const cancelados = (await sel<{ n: string }>(`UPDATE pacs.estudios SET estado = 'cancelado', actualizado_por = :u, actualizado_en = now(),
-      observaciones = concat_ws(' · ', nullif(observaciones, ''), :t::text) WHERE cita_id = :c AND deleted_at IS NULL AND estado IN ('solicitado', 'en_proceso')
+      observaciones = concat_ws(' · ', nullif(observaciones, ''), :t::text) WHERE cita_id = :c AND orden_id IS NULL AND deleted_at IS NULL AND estado IN ('solicitado', 'en_proceso')
     RETURNING numero_estudio AS n`, { c: citaId, u: uid, t: motivo.slice(0, 200) }, t)).map((x) => x.n);
-  const evals = (await sel<{ n: string }>(`UPDATE clinico.evaluaciones SET estado = 'anulado' WHERE cita_id = :c AND deleted_at IS NULL AND estado = 'solicitada'
+  const evals = (await sel<{ n: string }>(`UPDATE clinico.evaluaciones SET estado = 'anulado' WHERE cita_id = :c AND orden_id IS NULL AND deleted_at IS NULL AND estado = 'solicitada'
     RETURNING codigo AS n`, { c: citaId }, t)).map((x) => x.n);
-  const hechos = (await sel<{ n: string }>(`SELECT numero_estudio AS n FROM pacs.estudios WHERE cita_id = :c AND deleted_at IS NULL
-    AND estado NOT IN ('solicitado', 'en_proceso', 'cancelado') UNION ALL SELECT codigo FROM clinico.evaluaciones WHERE cita_id = :c AND deleted_at IS NULL
+  const hechos = (await sel<{ n: string }>(`SELECT numero_estudio AS n FROM pacs.estudios WHERE cita_id = :c AND orden_id IS NULL AND deleted_at IS NULL
+    AND estado NOT IN ('solicitado', 'en_proceso', 'cancelado') UNION ALL SELECT codigo FROM clinico.evaluaciones WHERE cita_id = :c AND orden_id IS NULL AND deleted_at IS NULL
     AND estado NOT IN ('solicitada', 'anulado')`, { c: citaId }, t)).map((x) => x.n);
   return { cancelados: [...cancelados, ...evals], hechos };
 }
