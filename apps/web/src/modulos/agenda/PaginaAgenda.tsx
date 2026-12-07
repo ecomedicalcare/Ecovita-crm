@@ -166,6 +166,9 @@ export function PaginaAgenda() {
         <AvisoInsumos fecha={vista === 'sala' ? hoy : fe} />
         <AvisoFacturas />
       </header>
+      {/* Orden del CRM (Carlos, 7-dic): pestañas de vista → filtros y herramientas → calendario. */}
+      <PestanasGoo className="relative z-1 print:hidden" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
+        activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
       {/* Revisión impecable (Carlos, 2-dic): el buscador va primero y ocupa el espacio libre (su fila
           en pantallas medianas; una sola fila en las grandes); en el celular, herramientas → resumen → buscador. Las vistas van a todo el ancho debajo. */}
       <div className="ag-herr @container relative z-45 flex flex-wrap items-center justify-between gap-y-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-sm print:hidden" ref={barra}>
@@ -181,8 +184,6 @@ export function PaginaAgenda() {
         </div>
         <div className={cn(GRUPO, SEPARADOR, 'flex-1 basis-72 @2xl:order-first @2xl:basis-full @2xl:pl-0 @2xl:before:hidden @7xl:basis-72 @max-2xl:max-w-none')}><Filtros f={f} poner={poner} op={op} /></div>
       </div>
-      <PestanasGoo className="relative z-1 print:hidden" pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: v === 'sala' && k ? k.hoy.en_sala + k.hoy.en_atencion || undefined : undefined }))}
-        activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
       <section className="ag-cal leyenda relative z-1 overflow-hidden rounded-2xl border border-border bg-card print:overflow-visible print:border-border print:bg-white print:shadow-none" data-lg={foco ?? fijo ?? undefined} aria-busy={ev.actualizando}>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-3.5 py-3">
           {vista !== 'sala' && (
