@@ -2,8 +2,8 @@
   "fecha": "2026-12-07",
   "totales": {
     "hojas": 199,
-    "lineas": 16084,
-    "hex": 2449,
+    "lineas": 16075,
+    "hex": 2443,
     "important": 268,
     "medias": 660,
     "lineasPhp": 2452,
@@ -11,7 +11,7 @@
     "variablesUnicas": 685,
     "clasesPisadas": 158,
     "estiloEnLinea": 575,
-    "hexEnTsxModulos": 431,
+    "hexEnTsxModulos": 422,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -59,8 +59,8 @@
     },
     "modulo": {
       "hojas": 107,
-      "lineas": 9096,
-      "hex": 1543,
+      "lineas": 9087,
+      "hex": 1537,
       "important": 147,
       "medias": 417
     },
@@ -73,7 +73,7 @@
     },
     "nuevo": {
       "hojas": 15,
-      "lineas": 2489,
+      "lineas": 2497,
       "hex": 58,
       "important": 9,
       "medias": 39
@@ -197,7 +197,7 @@
     },
     "pacs": {
       "hojas": 20,
-      "lineasCss": 1145,
+      "lineasCss": 1144,
       "hex": 156,
       "important": 23
     },
@@ -215,13 +215,13 @@
     },
     "evaluaciones": {
       "hojas": 10,
-      "lineasCss": 910,
+      "lineasCss": 909,
       "hex": 179,
       "important": 7
     },
     "certificados": {
       "hojas": 5,
-      "lineasCss": 715,
+      "lineasCss": 714,
       "hex": 207,
       "important": 9
     },
@@ -239,19 +239,19 @@
     },
     "login": {
       "hojas": 4,
-      "lineasCss": 505,
-      "hex": 80,
+      "lineasCss": 497,
+      "hex": 75,
       "important": 3
     },
     "docmed": {
       "hojas": 5,
       "lineasCss": 296,
-      "hex": 78,
+      "hex": 77,
       "important": 2
     },
     "reporte-salud": {
       "hojas": 2,
-      "lineasCss": 294,
+      "lineasCss": 293,
       "hex": 40,
       "important": 6
     },
@@ -276,7 +276,7 @@
     "ventas": {
       "hojas": 5,
       "lineasCss": 223,
-      "hex": 48,
+      "hex": 47,
       "important": 7
     },
     "empresas": {

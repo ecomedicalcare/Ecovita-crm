@@ -163,7 +163,7 @@
 
 /* ── 13 · Movimiento reducido ── */
 @media (prefers-reduced-motion: reduce) {
-    .au-blob, .au-ecg__pulse, .au-ecg__on, .au-shell, .au-card, .au-alert, .au-cz, .au-cz i, .au-captcha, .au-captcha::after, .au-captcha__estado,
+    .au-ecg__pulse, .au-ecg__on, .au-shell, .au-card, .au-alert, .au-cz, .au-cz i, .au-captcha, .au-captcha::after, .au-captcha__estado,
     .au-btn, .au-btn::after, .au-btn__txt, .au-btn__beat, .au-btn__ico, .au-btn__ico svg, .au-captcha__caja { animation: none !important; }
     .au-ts, .au-ts__caja, .au-ts__caja::after { transition: none; }
     .au-ts-auto__giro { animation-duration: 2.4s; }   /* RONDA 31 · gira lento en vez de quedarse quieto: indica que trabaja */
