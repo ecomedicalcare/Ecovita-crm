@@ -13,12 +13,11 @@ export function InterruptorTema({ oscuro }: { oscuro: boolean }) {
       className="theme-toggle relative flex h-7 w-13.5 shrink-0 cursor-pointer items-center rounded-full border border-border/60 bg-hondo p-0 shadow-hondo @max-2xl:hidden print:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:border-white/8"
       role="switch"
       aria-checked={oscuro}
-      title="Cambiar tema"
-      aria-label="Cambiar tema"
+      title={oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+      aria-label="Modo oscuro"
       type="button"
     >
       <span className="theme-knob absolute top-0.75 left-0.75 grid size-5.5 place-items-center rounded-full bg-card text-aviso shadow-md transition-transform duration-300 ease-rebote motion-reduce:transition-none dark:translate-x-6.5 dark:bg-card dark:text-foreground [&_svg]:absolute [&_svg]:size-3.25 [&_svg]:transition [&_svg]:duration-300 [&_svg]:ease-rebote">
-        <span className="sr-only">{oscuro ? '☀️' : '🌙'}</span>
         <IconoLucide n="sun" className="crm-ico dark:scale-60 dark:rotate-60 dark:opacity-0" />
         <IconoLucide n="moon" className="crm-ico scale-60 -rotate-60 opacity-0 dark:scale-100 dark:rotate-0 dark:opacity-100" />
       </span>
