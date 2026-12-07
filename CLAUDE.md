@@ -9,10 +9,11 @@
 - **Ahorro de tokens (Carlos, 28-nov-2026): sigue `docs/traspaso.md` §4.3.** Un chat nuevo por ronda, PR con fusión
   automática, pocas capturas y decisiones agrupadas.
 - **Planes por tema:** `docs/planes.md`. Cada línea es una regla vigente; lee el plan del tema antes de trabajar en él.
-- Responde en español. Este repo (Ecovita-crm) es la migración a React + Next.js del CRM ECOMEDICC (PHP). La referencia
-  del comportamiento actual es `ecomedicalcare/carcopilator`: antes de migrar un módulo, lee su sección en `MAPA-CRM.md` y
-  su código PHP/JS/CSS. Antes de cada ronda, trae lo último del CRM (`git pull` en carcopilator) y vuelve a correr
-  `tools/extraer-*.mjs`, porque el CRM sigue cambiando mientras se migra.
+- Responde en español. Este repo (Ecovita-crm) es Ecognia, el sucesor en React + Next.js del CRM ECOMEDICC (PHP).
+- **El CRM PHP está congelado (Carlos, 7-dic-2026):** ya no se trabaja en `ecomedicalcare/carcopilator` ni se trae lo
+  último de él antes de cada ronda (no más `git pull` ni `tools/extraer-*.mjs` por rutina). **Lo que falte en Ecognia se
+  diseña y se construye desde cero aquí**, con el kit y estas reglas, sin portar el PHP. carcopilator queda solo como
+  archivo de consulta (datos, tablas y permisos de la copia en /migracion), nunca como plantilla.
 - **Skills (Carlos):** al empezar cada sesión, conéctate a `ecomedicalcare/ecovita-skills` (con `add_repo` si falta) y
   lee sus skills. Si una skill aplica a lo que haces, síguela; si choca con estas reglas, mandan estas reglas.
 - **CONDICIÓN OBLIGATORIA (Carlos): no se avanza al próximo módulo hasta que el actual esté migrado COMPLETO.** Eso
