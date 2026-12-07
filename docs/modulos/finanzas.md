@@ -654,3 +654,22 @@ inventario»** (marcada en productos, desmarcada en servicios).
   - «Cobrar y completar» de la Agenda también crea PACS y la evaluación;
   - el editor puede mandar un UUID para no duplicar borradores.
 - **Pendiente:** la pantalla (ver `docs/auditoria/flujo-4-sin-cita.md` §Estado).
+
+### fin-13a · Factura primero: la base (7-dic-2026)
+Diseño en `docs/auditoria/flujo-6-clinico.md` §9 y base legal en `docs/legal/fin-13-retencion-por-pago.md`. **Nada visible
+cambia todavía:** la barrera entra en 13d y todo se enciende junto con `fin13_desde` (vacío = apagado, todo «legado»).
+- **Migración 081:**
+  - `clinico.ordenes`: una orden por línea de factura y unidad, por estudio cubierto por la ARS o por urgencia sin
+    factura (con motivo y quién autorizó);
+  - `servicio_clinico` en subcategorías e ítems: imagen si tiene modalidad PACS, evaluación si «genera evaluación»;
+  - `cita_estudio_id` en las líneas, cortesía con motivo, crédito aprobado en Contactos;
+  - `orden_id` único en PACS, Evaluaciones, Certificados y Consultas.
+- **Cobro clínico:**
+  - `decidirCobro()` en `packages/shared/src/cobro-clinico.ts`, con 16 pruebas;
+  - `estadoCobro()` en `ventas/estadoCobro.ts`, que solo lee;
+  - la regla legal: el cobro nunca bloquea la firma ni el envío al médico tratante; solo retiene la entrega al
+    paciente, y nunca lo urgente o crítico.
+- **Cuadre:** C80–C93 en `tools/cuadre.sql`.
+- **Se pasa a otras rondas, porque son pantallas y se le muestran antes a Carlos:**
+  - el selector «Servicio clínico» en Ítems pasa a 13b;
+  - el permiso `puede_atender_sin_factura` en el editor de Usuarios pasa a 13e.
