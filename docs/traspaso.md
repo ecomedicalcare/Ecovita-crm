@@ -88,6 +88,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    - **Modern Web Guidance** (Google Chrome, Carlos 7-dic-2026): `.claude/skills/modern-web-guidance`, carga sola en cada
      chat y cuenta desde `main`. Se consulta antes de HTML, CSS o JS del navegador (diálogos, formularios, accesibilidad,
      rendimiento). Mandan CLAUDE.md y el kit. Actualizar: `bash tools/actualizar-modern-web-guidance.sh`.
+   - **graphify** (Carlos 7-dic-2026, para ahorrar tokens): mapa del código que se consulta en vez de leer archivos
+     (`graphify callers X`, `explain`, `query`…). El gancho de arranque de `.claude/settings.json` corre
+     `tools/graphify-arranque.sh`: instala `graphifyy` 0.9.127 si falta y rehace `graphify-out/` en segundo plano (~30 s,
+     solo código, local, sin IA; no se sube). Para cambiar de versión, edita el script. Excluidos en `.graphifyignore`.
    - A mano en la CLI: `/plugin marketplace add ecomedicalcare/ecovita-skills` y `/plugin install <nombre>@ecovita-skills`.
 3. **Agentes de IA:** están en `.claude/agents/` y vienen con el repo; no se instalan. Solo leen; los arreglos los aplica la
    sesión principal.
@@ -640,8 +644,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Finanzas fin-13 (esta cuenta, 7-dic), rama `claude/upbeat-ride-gb67if`, PR #303:** documentos ordenados (orden
   fin-13 → fin-14 → fin-10 → fin-11; fin-15 proforma y anticipo aprobada), flu-6 y consulta legal hechas, y **13a hecha**
-  (migración **081**, `estadoCobro`, C80–C93; nada visible). Sigue 13b. Pendientes de Carlos: D1–D10 de
-  `docs/auditoria/flujo-6-clinico.md` §9.4. La otra cuenta no toca Finanzas.
+  (migración **081**, `estadoCobro`, C80–C93; nada visible). PR #303 fusionado. Carlos aprobó D2–D5. **13b hecha**
+  (migración **082**, órdenes desde la factura y la ARS, «Factura primero» en la API; apagada), en un PR nuevo, sin
+  fusionar. Sigue 13c. Pendientes de Carlos: D1 y D6–D10 (`docs/auditoria/flujo-6-clinico.md` §9.4), y las capturas de
+  los botones de la Agenda y del selector de Ítems. La otra cuenta no toca Finanzas.
 - **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**
   - Hecho: sin pie (Ayuda y Privacidad en el menú de la cuenta, línea legal en la entrada, «Volver arriba»); «En línea»
     fijo → aviso «Sin conexión» solo sin red; mini ventana «Privacidad y cookies» (migración **080**,

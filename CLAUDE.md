@@ -16,6 +16,13 @@
   reglas. La única excepción es técnica: la copia de datos de /migracion lee el MySQL viejo (solo lectura).
 - **Skills (Carlos):** al empezar cada sesión, conéctate a `ecomedicalcare/ecovita-skills` (con `add_repo` si falta) y
   lee sus skills. Si una skill aplica a lo que haces, síguela; si choca con estas reglas, mandan estas reglas.
+- **Mapa del código con graphify (Carlos, 7-dic-2026), para ahorrar tokens:** al abrir el chat,
+  `tools/graphify-arranque.sh` lo instala y rehace `graphify-out/` (solo código, local; no se sube).
+  - Antes de buscar o leer código, pregúntale al mapa: `graphify def NOMBRE`, `graphify callers NOMBRE` (o `callees`),
+    `graphify importers ARCHIVO`, `graphify outline ARCHIVO`, `graphify explain "X"` y `graphify path "A" "B"`. Para
+    una pregunta amplia, `graphify query "…"`; para una sección de un .md, `graphify section "título"`.
+  - Lee solo las líneas que el mapa señale. Pon esta regla en el encargo de cada subagente que explore código.
+  - Después de cambiar código, `graphify update .` (sin IA, segundos). Si el mapa no existe todavía, se trabaja como antes.
 - **CONDICIÓN OBLIGATORIA (Carlos): no se avanza al próximo módulo hasta que el actual esté COMPLETO.** Completo es lo
   que Carlos aprobó para ese módulo: estilo, botones, lógica, impresos (al tamaño de papel configurado), exportaciones y
   correos, sin cabos sueltos. Ningún botón abre el CRM viejo.
