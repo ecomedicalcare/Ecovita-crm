@@ -23,6 +23,8 @@ interface Props {
   subtitulo?: ReactNode;
   icono?: string;
   tamano?: 'sm' | 'lg' | 'xl';
+  /** Alto fijo (el máximo de la pantalla): el modal no cambia de tamaño al cambiar de pestaña. */
+  altoFijo?: boolean;
   /** Color de acento del modal (equivale a style="--ck-acc:…"). */
   acento?: string;
   pie?: ReactNode;
@@ -39,6 +41,7 @@ export function Modal({
   subtitulo,
   icono,
   tamano,
+  altoFijo,
   acento,
   pie,
   onSubmit,
@@ -149,7 +152,7 @@ export function Modal({
           hoja.current = n;
           setCaja(n);
         }}
-        className={`ck-modal ${tamano ? `ck-modal--${tamano}` : ''}`}
+        className={`ck-modal ${tamano ? `ck-modal--${tamano}` : ''} ${altoFijo ? 'ck-modal--fijo' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={idTitulo}
