@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from 'react';
-import { Switch } from '@/components/ui/switch';
+import { Interruptor } from '@/kit';
 import { Label } from '@/components/ui/label';
 
-/** Una opción de sí o no en fila: el texto a la izquierda y el interruptor de shadcn a la derecha. */
+/** Una opción de sí o no en fila: el texto a la izquierda y el interruptor del kit a la derecha. */
 export function Opcional({
   etiqueta,
   detalle,
@@ -23,7 +23,7 @@ export function Opcional({
         <span className="break-words">{etiqueta}</span>
         {detalle && <small className="text-xs text-muted-foreground">{detalle}</small>}
       </Label>
-      <Switch id={i} checked={marcado} disabled={deshabilitado} onCheckedChange={onCambiar} />
+      <Interruptor id={i} checked={marcado} disabled={deshabilitado} onChange={(e) => onCambiar(e.target.checked)} />
     </div>
   );
 }

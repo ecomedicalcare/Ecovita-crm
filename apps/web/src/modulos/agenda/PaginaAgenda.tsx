@@ -157,10 +157,13 @@ export function PaginaAgenda() {
     <div className="ck-page ag-page ck-apilado min-h-0 p-0 [&_b]:tabular-nums [&_small]:tabular-nums print:overflow-visible print:border-border print:bg-white print:shadow-none print:color-exacto">
       {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea (como agenda.php); los KPIs debajo */}
       <header className="ck-header ag-cabeza flex-col flex-nowrap items-stretch gap-1">
-        <div className="flex min-w-0 flex-nowrap items-center gap-x-3.5 gap-y-1.5 [&>.ck-title]:m-0 [&>.ck-title]:flex-none">
-          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="calendar" /></span> Agenda</h1>
-          <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-sm font-semibold text-muted-foreground max-sm:hidden [&_svg]:size-3.75 [&_svg]:flex-none"><Icono n="calendar-days" /> {fechaLargaHoy(hoy)}</span>
-          {op?.perm.crear && <Boton variante="primary" className="ml-auto flex-none print:hidden" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>}
+        {/* S7 (HOM-015, RES-006): encabezado del kit, con la fecha de hoy como ck-sub (pasa de línea, nunca se corta) y «Nueva cita» en ck-actions */}
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3.5 gap-y-2">
+          <div className="min-w-0">
+            <h1 className="ck-title"><span className="ck-title__ico"><Icono n="calendar" /></span> Agenda</h1>
+            <p className="ck-sub mt-1">{fechaLargaHoy(hoy)}</p>
+          </div>
+          {op?.perm.crear && <div className="ck-actions flex-none print:hidden"><Boton variante="primary" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton></div>}
         </div>
         <Franja k={k} sigue={k?.sigue ?? null} />
         <AvisoInsumos fecha={vista === 'sala' ? hoy : fe} />
@@ -172,7 +175,7 @@ export function PaginaAgenda() {
       {/* Revisión impecable (Carlos, 2-dic): el buscador va primero y ocupa el espacio libre (su fila
           en pantallas medianas; una sola fila en las grandes); en el celular, herramientas → resumen → buscador. Las vistas van a todo el ancho debajo. */}
       <div className="ag-herr @container relative z-45 flex flex-wrap items-center justify-between gap-y-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-sm print:hidden" ref={barra}>
-        <nav className={cn(GRUPO, 'flex-initial @2xl:pl-0 @7xl:pl-3 @7xl:before:absolute @7xl:before:inset-y-1.5 @7xl:before:left-0 @7xl:before:w-px @7xl:before:bg-border @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_.ck-btn]:font-semibold max-sm:[&_.ck-btn]:text-xs @max-2xl:[&_.ck-btn]:min-w-0 @max-2xl:[&_.ck-btn]:justify-center @max-2xl:[&_.ck-btn]:truncate')} aria-label="Herramientas de la agenda">
+        <nav className={cn(GRUPO, 'flex-initial @2xl:pl-0 @7xl:pl-3 @7xl:before:absolute @7xl:before:inset-y-1.5 @7xl:before:left-0 @7xl:before:w-px @7xl:before:bg-border @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_.ck-btn]:font-semibold max-sm:[&_.ck-btn]:text-xs @max-2xl:[&_.ck-btn]:min-w-0 @max-2xl:[&_.ck-btn]:justify-center @max-2xl:[&_.ck-btn]:h-auto @max-2xl:[&_.ck-btn]:min-h-9 @max-2xl:[&_.ck-btn]:whitespace-normal @max-2xl:[&_.ck-btn]:text-center @max-2xl:[&_.ck-btn]:leading-tight')} aria-label="Herramientas de la agenda">
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
           <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(periodoDe(vista), vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
           <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>

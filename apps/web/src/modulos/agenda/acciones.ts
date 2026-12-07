@@ -25,14 +25,14 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
     if (a === 'ticket') return imprimirTicket(await ticket(c.id));
     if (a === 'anular_cobro') {
       const x = await confirmar({ title: `¿Anular el cobro de ${c.nombre.split(/\s+/).slice(0, 2).join(' ')}?`, icon: 'warning', input: 'text', inputPlaceholder: 'Motivo (obligatorio)', confirmButtonText: 'Anular cobro',
-        confirmButtonColor: '#dc2626', html: `<b>${esc(c.nombre)}</b> · ${dinero(c.monto_pagado ?? c.costo_final)}<br><small>El asiento se cancela y el dinero sale de la caja o el banco.</small>`,
+        confirmButtonColor: 'danger', html: `<b>${esc(c.nombre)}</b> · ${dinero(c.monto_pagado ?? c.costo_final)}<br><small>El asiento se cancela y el dinero sale de la caja o el banco.</small>`,
         inputValidator: (v: string) => (String(v ?? '').trim().length < 4 ? 'Escribe el motivo (mínimo 4 caracteres).' : undefined) });
       if (!x.isConfirmed) return;
       return toast('ok', (await enviar('anular_cobro', { id: c.id, motivo: String(x.value ?? '').trim() })).msg);
     }
     if (a === 'papelera') {
       const x = await confirmar({ title: '¿Mandar la cita a la papelera?', icon: 'warning', input: 'text', inputPlaceholder: 'Motivo (opcional)', confirmButtonText: 'Mandar a la papelera',
-        confirmButtonColor: '#dc2626', html: `<b>${esc(c.nombre)}</b><br><small>Sale de la agenda; se puede deshacer.</small>` });
+        confirmButtonColor: 'danger', html: `<b>${esc(c.nombre)}</b><br><small>Sale de la agenda; se puede deshacer.</small>` });
       if (!x.isConfirmed) return;
       cerrar(); // antes de enviar: así el detalle no vuelve a pedir una cita que ya no está
       const r = await enviar('eliminar', { id: c.id, motivo: String(x.value ?? '') });
@@ -40,7 +40,7 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
     }
     // ag-1d: «esta y las siguientes» de una serie (solo las pendientes o confirmadas sin cobrar)
     if (a === 'serie_cancelar') {
-      const x = await confirmar({ title: '¿Cancelar esta y las siguientes?', icon: 'warning', confirmButtonText: 'Cancelar las citas', confirmButtonColor: '#dc2626',
+      const x = await confirmar({ title: '¿Cancelar esta y las siguientes?', icon: 'warning', confirmButtonText: 'Cancelar las citas', confirmButtonColor: 'danger',
         html: `<b>${esc(c.nombre)}</b><br><small>Se cancelan esta cita y las que siguen en la serie (las cobradas o con factura no se tocan).</small>` });
       if (!x.isConfirmed) return;
       cerrar();
