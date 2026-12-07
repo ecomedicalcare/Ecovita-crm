@@ -46,35 +46,29 @@
 .cfg-buscar__res a:hover, .cfg-buscar__res a:focus-visible { background: color-mix(in srgb, var(--tc) 10%, var(--ck-card)); }
 .cfg-buscar__res small { display: block; color: var(--ck-muted); font-size: .74rem; }
 .cfg-puesta { display: flex; align-items: center; gap: 1.3rem; padding: 1.1rem 1.4rem; }
-.cfg-puesta b { font-size: 1rem; }
+.cfg-puesta h2, .cfg-area h2, .cfg-cambios h2 { margin: 0; font-size: 1rem; font-weight: 700; }
 .cfg-puesta p { margin: .15rem 0 0; }
 .cfg-puesta__chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
 .cfg-chip-p { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .7rem; border-radius: 999px; border: 0; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
   transition: transform .18s var(--ck-ease), box-shadow .18s; }
-.cfg-chip-p.is-ok { background: color-mix(in srgb, var(--ck-ok) 14%, var(--ck-card)); color: var(--ck-ok); }
-.cfg-chip-p.is-falta { background: color-mix(in srgb, var(--ck-warn) 16%, var(--ck-card)); color: var(--ck-warn); }
+.cfg-chip-p.is-ok { background: color-mix(in srgb, var(--ck-ok) 14%, var(--ck-card)); color: var(--ok-texto); }
+.cfg-chip-p.is-falta { background: color-mix(in srgb, var(--ck-warn) 16%, var(--ck-card)); color: var(--aviso-texto); }
 .cfg-chip-p:hover { transform: translateY(-1px); box-shadow: 0 6px 14px -8px rgba(15,23,42,.4); }
 .cfg-anillo { flex: 0 0 auto; width: 4.5rem; height: 4.5rem; border-radius: 50%; display: grid; place-items: center;
   background: conic-gradient(var(--cfg-tc, var(--ck-acc)) calc(var(--p) * 1%), color-mix(in srgb, var(--ck-line) 80%, transparent) 0); }
 .cfg-anillo i { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--ck-card); font-style: normal; font-weight: 800; font-size: .95rem; }
-.cfg-ley { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .78rem; color: var(--ck-muted); }
-.cfg-ley i { display: inline-block; width: .75rem; height: .75rem; border-radius: .25rem; margin-right: .35rem; vertical-align: -1px; background: var(--ck-soft); border: 1px solid var(--ck-line); }
-.cfg-ley i.is-crm { background: color-mix(in srgb, var(--ck-ok) 18%, var(--ck-card)); border-color: var(--ck-ok); }
-.cfg-ley i.is-esp { background: repeating-linear-gradient(45deg, var(--ck-soft) 0 3px, var(--ck-line) 3px 5px); }
 .cfg-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1rem; }
 .cfg-area { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem; color: var(--ck-text); text-decoration: none; border-top: 4px solid var(--tc);
   transition: transform .22s var(--ck-ease), box-shadow .22s; }
 .cfg-area:hover, .cfg-area:focus-visible { transform: translateY(-2px); box-shadow: 0 16px 32px -20px color-mix(in srgb, var(--tc) 60%, transparent); }
 .cfg-area__ico { width: 2.5rem; height: 2.5rem; border-radius: .8rem; display: grid; place-items: center; color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, var(--ck-card)); }
-.cfg-area b { font-size: 1rem; }
 .cfg-area small { color: var(--ck-muted); font-size: .78rem; line-height: 1.5; }
 .cfg-area__subs { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: auto; }
 .cfg-area__subs span { font-size: .72rem; font-weight: 700; padding: .2rem .5rem; border-radius: .45rem; background: var(--ck-soft); color: var(--ck-text); }
-.cfg-area__subs span.is-crm { background: color-mix(in srgb, var(--ck-ok) 14%, var(--ck-card)); color: var(--ck-ok); }
 .cfg-area.is-espera { border-top-style: dashed; }
-.cfg-area.is-espera .cfg-area__subs span { opacity: .6; }
+.cfg-area.is-espera .cfg-area__subs span { color: var(--ck-muted); }
 .cfg-area.is-hub { background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 9%, var(--ck-card)), var(--ck-card) 60%); }
-.cfg-cambios { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem; border: 1px dashed var(--ck-line); }
+.cfg-cambios { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem; }
 .cfg-cambio-f { display: flex; gap: .5rem; align-items: center; justify-content: space-between; font-size: .82rem; }
 .cfg-cambio-f small { display: block; color: var(--ck-muted); font-size: .72rem; }
 @media (max-width: 760px) {
