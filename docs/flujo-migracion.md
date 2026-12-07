@@ -256,7 +256,8 @@ El avance de cada módulo está en [`docs/modulos/README.md`](modulos/README.md)
 
 - `main` = lo publicado en `medicrm.ecomedicc.do`. Nunca se trabaja directo en `main`.
 - Cada ronda en su rama y su PR. La revisión "Calidad" corre en cada PR; el despliegue corre al fusionar a `main`.
-- El CRM PHP sigue con su propio flujo (zip por FTP y rondas en `carcopilator`) hasta que cada módulo se apague.
+- El CRM PHP está congelado desde el 7-dic-2026: no hay más rondas en `carcopilator`. Lo que falte se construye desde cero
+  en Ecognia.
 
 ## 7 · Eco IA (asistente autónomo — al final de todo)
 

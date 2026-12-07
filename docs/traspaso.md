@@ -4,8 +4,9 @@ Este archivo es la **memoria del proyecto**: qué es, con qué está hecho, dón
 cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están en [`../CLAUDE.md`](../CLAUDE.md) y mandan.
 
 ## 1. Qué es
-- **CRM ECOMEDICC** (clínica en República Dominicana): hoy en producción en **PHP + MySQL** (repo
-  `ecomedicalcare/carcopilator`, se entrega por zip/FTP; `MAPA-CRM.md` dice qué archivos, tablas y permisos tiene cada módulo).
+- **CRM ECOMEDICC** (clínica en República Dominicana): el CRM viejo en **PHP + MySQL** (repo `ecomedicalcare/carcopilator`).
+  **Congelado desde el 7-dic-2026** (Carlos): ya no recibe rondas y no se toma como plantilla; queda solo como archivo de
+  consulta (tablas, permisos y la copia de datos en /migracion).
 - **Ecognia** (este repo, `ecomedicalcare/Ecovita-crm`): la migración módulo por módulo a una app moderna. Conviven hasta el
   corte: el PHP sigue en uso y Ecognia se publica en un subdominio. Dueño y quien aprueba todo: **Carlos**.
 - **Skills del proyecto** (`ecomedicalcare/ecovita-skills`): plugins de Claude Code que se activan solos con este repo
@@ -27,9 +28,8 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 secretos + build. Debe pasar antes de cada commit.
 
 ## 3. Cómo se trabaja (resumen; el detalle está en CLAUDE.md y `docs/flujo-migracion.md`)
-1. Antes de un módulo: leer su sección en `MAPA-CRM.md` (carcopilator) y su PHP/JS/CSS; lista de paridad en
-   `docs/modulos/<clave>.md`. Se preservan **todas** las funciones; solo cambian estilo y orden. No se copian los errores
-   del PHP (se corrigen y se anotan en la ficha).
+1. Lo ya migrado conserva todas sus funciones (ficha en `docs/modulos/<clave>.md`). **Lo que falte se diseña desde cero
+   en Ecognia** (Carlos, 7-dic-2026): se propone a Carlos, se aprueba y se construye con el kit, sin portar el PHP.
 2. Todo con el **kit** (`PestanasGoo`, `ck-btn`, `.ck-lista`, `Modal`, `Interruptor`…; demostración en `/kit`); solo cambia
    el acento del módulo; claro/oscuro, Personalizar y responsive 240–1440 px.
 3. Permisos iguales al PHP: `conAuth('puede_…')` en cada ruta y `permiso` en `apps/web/src/modulos/registro.ts`.
@@ -71,7 +71,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 1. **Repos:** los 3 tienen que estar en la sesión. Si falta alguno, la IA lo conecta sola con `add_repo` y lo clona en
    `/home/user/<repo>`:
    - `Ecovita-crm`: este repo, donde se trabaja;
-   - `carcopilator`: el CRM PHP, la referencia; antes de migrar se hace `git pull` y se lee `MAPA-CRM.md`;
+   - `carcopilator`: el CRM PHP congelado; solo se consulta si hace falta (no se hace `git pull` por rutina);
    - `ecovita-skills`: las skills del proyecto.
 2. **Skills** (regla de Carlos, CLAUDE.md):
    - Si los plugins cargan solos (`.claude/settings.json` declara el marketplace `ecomedicalcare/ecovita-skills` y activa
@@ -183,7 +183,19 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (28-nov-2026)
+## 6. Dónde quedamos (7-dic-2026)
+
+> **7-dic · Personalizar en el kit, CRM PHP congelado:**
+> - Auditoría de diseño (6-dic): 63,5/100, en `docs/auditoria/informes/2026-12-06.md`. Hechas la S1 (contraste de
+>   «Generar tema» y aviso de colores elegidos a mano) y la L1 (Personalizar en tres partes, #288). Personalizar ya no tiene
+>   hoja propia: Tailwind, `Modal`, `PestanasGoo`, `Interruptor`, `Lista` y la ventana se carga al abrirla. CSS viejo:
+>   16 226 → 16 112 líneas. Las pestañas líquidas del kit pasaron de píldora a rectángulo redondeado.
+> - **El CRM PHP queda congelado** (Carlos): todo lo de carcopilator se fusionó en su `main` (#33) y no se trabaja más
+>   allí. Lo que falte se diseña desde cero en Ecognia.
+> - Despliegue: el FTP de SmarterASP da «Timeout (control socket)» desde el 6-dic a las 15:59 UTC; reintento programado
+>   para el 7-dic a las 6:00 (hora RD).
+> - Pendiente de Carlos: el paso de Personalizar a solo variables (R1; opciones en la conversación), la tanda M1 de la
+>   auditoría (texto sobre el acento) y las 14 decisiones del informe.
 
 > **3-dic (3) · Dashboard: CSS a Tailwind y revisión impecable (#284, fusionado por Carlos):** fuera las 3 hojas
 > `dashboard*.css`; clases en `modulos/inicio/clases.ts` y utilidades en `estilos/tokens-dashboard.css`. Cierre con kit
