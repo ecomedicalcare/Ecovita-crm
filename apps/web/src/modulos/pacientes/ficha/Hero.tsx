@@ -31,7 +31,6 @@ export function Hero({ d, puede }: Props) {
   const sinDoc = p.sinDocumento && !p.cedula && !p.pasaporte;
   return (
     <section className={`pv-hero pv-hero--${sx}`} aria-label="Expediente del paciente">
-      <div className="pv-hero__blobs" aria-hidden="true"><i /><i /><i /></div>
       {!!criticas.length && (
         <div className="pv-hero__alert" role="alert">
           <Icono n="siren" /> <strong>Alergias críticas</strong>

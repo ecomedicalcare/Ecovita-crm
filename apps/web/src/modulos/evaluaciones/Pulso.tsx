@@ -43,7 +43,7 @@ export function Pulso({ d, hayEmpresas, irTab, irEmpresa }: Props) {
   const tend = k.mes_ant ? Math.round(((k.mes - k.mes_ant) / k.mes_ant) * 100) : null;
   const hay = d.serie.some((x) => x.f || x.b), max = Math.max(1, ...d.top_empresas.map((t) => t.n));
   return (
-    <div className="ck-card ck-pulse em-pulse"><span className="ck-pulse__shape" aria-hidden="true" />
+    <div className="ck-card ck-pulse em-pulse">
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Evaluaciones de hoy</span>
         <span className="ck-big"><Contador valor={k.hoy} /></span>

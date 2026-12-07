@@ -70,8 +70,6 @@
 .md-crumb__back { display: inline-flex; align-items: center; gap: .3rem; color: var(--ck-acc); font-weight: 600; text-decoration: none; }
 .md-mio-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; border-radius: 99px; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); font-weight: 600; font-size: .76rem; }
 .md-hero { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: 1fr auto; gap: 1rem 1.2rem; margin-bottom: 1.1rem; padding: 1.4rem 1.5rem; border-radius: 28px; }
-.md-hero__blob { position: absolute; z-index: -1; right: -60px; top: -80px; width: 320px; height: 320px; border-radius: 50%; opacity: .22; filter: blur(30px);
-  background: radial-gradient(circle, var(--ck-acc), transparent 70%); pointer-events: none; }
 .md-hero__main { display: flex; gap: 1.1rem; align-items: center; min-width: 0; }
 .md-hero__id { display: grid; gap: .35rem; min-width: 0; }
 .md-hero__kicker { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-acc); }

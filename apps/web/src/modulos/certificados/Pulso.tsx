@@ -13,7 +13,7 @@ export function Pulso({ d, filtrar }: { d: PulsoCert | undefined; filtrar: (c: {
   const vt = SEGS.reduce((s, [k]) => s + d.vig[k], 0);
   const maxT = Math.max(1, ...Object.values(d.por_tipo));
   return (
-    <div className="ck-card ck-pulse cx-pulse"><span className="ck-pulse__shape" aria-hidden="true" />
+    <div className="ck-card ck-pulse cx-pulse">
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Emitidos este mes</span>
         <span className="ck-big"><Contador valor={d.mes} /></span>

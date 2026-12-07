@@ -5,8 +5,8 @@
 @media (max-width: 340px) { .nt-kpis { grid-template-columns: minmax(0, 1fr); } }
 .nt-kpi { --k: var(--ck-acc); position: relative; display: flex; flex-direction: column; gap: .4rem; padding: .9rem; min-width: 0; text-align: left; font: inherit; color: inherit;
   border: 1px solid var(--ck-line); animation: ckRise .4s var(--ck-ease) both; overflow: hidden; }
-button.nt-kpi { cursor: pointer; transition: transform .18s var(--ck-ease), border-color .18s; }
-@media (hover: hover) { button.nt-kpi:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--k) 40%, var(--ck-line)); } }
+button.nt-kpi { cursor: pointer; }
+@media (hover: hover) { button.nt-kpi:hover { border-color: color-mix(in srgb, var(--k) 40%, var(--ck-line)); } }
 button.nt-kpi:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
 .nt-kpi--ok { --k: #10b981; } .nt-kpi--info { --k: #2563eb; } .nt-kpi--warn { --k: #f59e0b; } .nt-kpi--viol { --k: #8b5cf6; }
 .nt-kpi.is-alerta { border-color: color-mix(in srgb, #dc2626 45%, var(--ck-line)); }
