@@ -146,7 +146,7 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
       {/* La píldora del hover la mueve JS (usePildoraIndicador): top, left, ancho, alto y opacidad */}
       <span
         ref={pildora}
-        className="crm-nav-hover pointer-events-none absolute z-0 rounded-full bg-barra-hover opacity-0 transition-[top,left,width,height,opacity] duration-300 ease-suave print:hidden"
+        className="crm-nav-hover pointer-events-none absolute z-0 rounded-full in-data-[sb=paleta]:rounded-lg bg-barra-hover opacity-0 transition-[top,left,width,height,opacity] duration-300 ease-suave print:hidden"
         aria-hidden="true"
       />
       {/* Indicador lateral: lo sigue moviendo JS, pero el vidrio del CRM lo dejó oculto (lo que se ve es la píldora) */}

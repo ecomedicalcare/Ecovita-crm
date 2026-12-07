@@ -35,10 +35,10 @@ export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | nul
         </span>
         <div className="crm-sidebar-brand flex w-full items-center gap-2.25 border-y border-barra-linea pt-2.5 pb-3" title={c.nombreCom}>
           <span
-            className="crm-brand-avatar group/av relative grid size-7 shrink-0 place-items-center rounded-lg border border-barra-acento/45 bg-barra-acento/10"
+            className="crm-brand-avatar group/av relative grid size-7 shrink-0 place-items-center rounded-lg border border-barra-acento/45 bg-barra-acento/10 in-data-[sb=paleta]:border-transparent in-data-[sb=paleta]:bg-primary"
             aria-hidden="true"
           >
-            <span className="crm-brand-avatar-letter text-xs font-extrabold text-barra">{inicial}</span>
+            <span className="crm-brand-avatar-letter text-xs font-extrabold text-barra in-data-[sb=paleta]:text-primary-foreground">{inicial}</span>
           </span>
           <div className="crm-sidebar-brand-text min-w-0 flex-1">
             <p className="crm-sidebar-empresa-nombre m-0 truncate text-xs leading-tight font-bold tracking-tight text-barra">{c.nombreCom}</p>

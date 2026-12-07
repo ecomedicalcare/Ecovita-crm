@@ -10,6 +10,41 @@ Configuraciones. Mismas reglas de siempre: kit (solo cambia el acento), ≤ 300 
 migración nueva, permisos `puede_*`, bitácora en exportaciones y cambios, sin JS en línea, paridad con el CRM donde
 exista y corrigiendo sus errores.
 
+## 0 · Por dónde empezar (para la cuenta que sigue Finanzas; 7-dic-2026)
+
+Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
+1. Haz el arranque de `docs/traspaso.md` §4: repos, skills, agentes y la entrada en «En curso».
+2. Lee este plan y la ficha `docs/modulos/finanzas.md`, que tiene lo hecho ronda por ronda.
+3. Lee `docs/plan-seguros-ars.md` y `docs/plan-auditoria-flujos.md`. Las invariantes de dinero van primero: una venta es
+   una factura, un cobro es una entrada y un hecho contable es un asiento.
+4. Trabaja cada ronda en su rama `modulo/finanzas-<ronda>`, con un PR a `main` con fusión automática. Antes de cada
+   commit corre `npm run verificar`. Las migraciones van en `sql/pg/` y la última es la **080**.
+
+**Estado al 7-dic-2026**
+
+| Ronda | Estado |
+|---|---|
+| fin-1 Perfil tributario · fin-2 NCF / e-NCF · fin-3 Contactos y Productos | ✅ |
+| fin-4 Ventas: 4a factura y cobros, 4b PDF / QR / envío, 4c1 Caja, 4c2 Cobrar cita | ✅ |
+| fin-5 e-CF: 5a, 5b y 5c1 «Emitir a la DGII» | ✅ El envío real desde el servidor está en `docs/pendientes-produccion.md` |
+| fin-6a Certificación e-CF | ✅ La certificación real con la DGII está pendiente |
+| fin-7 Tesorería y Compras: 7a, 7b1, 7b2, 7c1, 7c2, 7d1 y 7d2 | ✅ Falta la tasa automática del Banco Central |
+| fin-8 Contabilidad: 8a, 8b1, 8b2 y 8c | ✅ |
+| fin-9 Seguros (ARS): 9a a 9e | ✅ Ver `docs/plan-seguros-ars.md` |
+| POS (pos-1 a pos-5), flu-1, flu-2 y ag-4 (la factura de un estudio crea su cita) | ✅ Falta la pantalla de ag-4 |
+| **fin-10** Calendario fiscal y 606 a 609 en TXT, borradores de IT-1 e IR-17 | ⏳ El 607/608 incluye las notas de crédito y los ANECF |
+| **fin-11** Tablero Finanzas y Reportes | ⏳ |
+| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ Esperando 3 decisiones de Carlos (abajo) |
+| fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |
+
+**Orden propuesto:**
+1. fin-13, que cambia el flujo clínico y conviene antes de los reportes.
+2. fin-10.
+3. fin-11.
+4. La pantalla de ag-4, si no entra en fin-13.
+
+Antes de cerrar cada ronda corre `auditor-finanzas` y `auditor-flujos`.
+
 ## 1 · Lo que hay hoy
 
 | En el CRM PHP | Qué hace | Qué pasa con él |
@@ -130,6 +165,20 @@ aparece en la tabla de su módulo como «Solicitado».
   antes, una «barrera de pago» frena la toma de muestra o el informe hasta que la caja marca el cargo como pagado o
   exonerado. Ejemplos: el gate de imágenes de UVL-EMR y el de patología de OpenELIS en Etiopía.
 - En la República Dominicana, para los asegurados la autorización de la ARS va antes del estudio.
+
+**Lo que ya existe (ag-4, 27-nov-2026):**
+- Al emitir una factura con paciente y una línea de estudio, se crea la cita completada, que alimenta PACS y Evaluación
+  (`ventas/emitir.ts` → `realizarCita`).
+- Anular la factura o hacer una nota de crédito total cancela lo que no se hizo.
+
+**Lo que falta, y es fin-13:**
+- Que **completar una cita sin factura** ya no cree el estudio (`agenda/realizar.ts`, `agenda/escribir.ts` y
+  `agenda/pacs.ts`).
+- Que la orden guarde su `factura_id` y su `factura_linea_id`.
+- La barrera de pago al firmar y entregar.
+- Las urgencias.
+- Extenderlo a Certificados, Historia clínica y Notas.
+- La columna de cobro en las tablas.
 
 **Cómo queda en Ecognia (propuesta):**
 1. Cada ítem facturable dice qué servicio clínico genera:

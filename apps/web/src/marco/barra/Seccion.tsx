@@ -130,7 +130,7 @@ function Submenu({ s, acceso, pathname, contadores, favs, alternarFav, subAbiert
       <div
         id={s.sub}
         className={cn(
-          'crm-submenu mr-3 ml-8.25 max-h-0 overflow-hidden border-l border-barra/10 pl-2 opacity-0 transition-all duration-400 ease-suave pointer-fine:ml-7.25 md:in-[.collapsed]:max-h-0! md:in-[.collapsed]:opacity-0!',
+          'crm-submenu mr-3 ml-8.25 max-h-0 overflow-hidden border-l border-barra/10 pl-3.5 opacity-0 transition-all duration-400 ease-suave pointer-fine:ml-7.25 md:in-[.collapsed]:max-h-0! md:in-[.collapsed]:opacity-0!',
           abierto && 'open mt-0.5 mb-1 max-h-100 opacity-100',
         )}
         role="menu"
