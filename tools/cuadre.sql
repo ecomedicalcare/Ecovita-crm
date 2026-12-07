@@ -185,3 +185,61 @@ WHERE r.estado = 'reclamado' AND (l.id IS NULL OR l.estado = 'anulado');
 \echo C79 lote pagado donde lo cobrado más lo glosado no es el monto del lote, o glosa mayor que su reclamo: debe dar 0
 SELECT l.numero, l.monto, l.pagado, l.glosado FROM finanzas.ars_lotes l WHERE l.estado = 'pagado' AND abs(l.pagado + l.glosado - l.monto) > 0.009
 UNION ALL SELECT 'reclamo ' || r.id, r.monto, NULL, r.glosa FROM finanzas.ars_reclamos r WHERE r.glosa > r.monto;
+
+-- flu-6 / fin-13 (docs/auditoria/flujo-6-clinico.md §8). C80–C87: el esquema de hoy; C88–C93: desde la 081.
+\echo C80 flu-6 PACS o evaluacion vivos de una cita sin factura vigente (lo que fin-13 elimina; informativa hasta la fecha de corte)
+SELECT 'pacs' t, e.numero_estudio ref, e.cita_id FROM pacs.estudios e WHERE e.deleted_at IS NULL AND e.estado <> 'cancelado' AND e.cita_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM ventas.documentos d WHERE d.cita_id = e.cita_id AND d.tipo = 'factura' AND d.estado <> 'anulada' AND d.deleted_at IS NULL)
+UNION ALL SELECT 'evaluacion', ev.codigo, ev.cita_id FROM clinico.evaluaciones ev WHERE ev.deleted_at IS NULL AND ev.estado <> 'anulado' AND ev.cita_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM ventas.documentos d WHERE d.cita_id = ev.cita_id AND d.tipo = 'factura' AND d.estado <> 'anulada' AND d.deleted_at IS NULL);
+\echo C81 flu-6 H4 factura de la Agenda anulada (sin otra vigente) con PACS o evaluacion de su cita todavia por hacer
+SELECT d.numero, d.cita_id, e.numero_estudio, e.estado FROM ventas.documentos d JOIN pacs.estudios e ON e.cita_id = d.cita_id AND e.deleted_at IS NULL AND e.estado IN ('solicitado','en_proceso')
+ WHERE d.tipo = 'factura' AND d.origen = 'cita' AND d.estado = 'anulada' AND NOT EXISTS (SELECT 1 FROM ventas.documentos v WHERE v.cita_id = d.cita_id AND v.tipo = 'factura' AND v.estado <> 'anulada' AND v.deleted_at IS NULL)
+UNION ALL SELECT d.numero, d.cita_id, ev.codigo, ev.estado FROM ventas.documentos d JOIN clinico.evaluaciones ev ON ev.cita_id = d.cita_id AND ev.deleted_at IS NULL AND ev.estado IN ('solicitada','borrador')
+ WHERE d.tipo = 'factura' AND d.origen = 'cita' AND d.estado = 'anulada' AND NOT EXISTS (SELECT 1 FROM ventas.documentos v WHERE v.cita_id = d.cita_id AND v.tipo = 'factura' AND v.estado <> 'anulada' AND v.deleted_at IS NULL);
+\echo C82 flu-6 H5 informe PACS firmado o estudio entregado cuya cita solo tiene facturas anuladas
+SELECT e.numero_estudio, e.estado, e.cita_id FROM pacs.estudios e WHERE e.deleted_at IS NULL AND e.estado IN ('informado','entregado') AND e.cita_id IS NOT NULL
+  AND EXISTS (SELECT 1 FROM ventas.documentos d WHERE d.cita_id = e.cita_id AND d.tipo = 'factura' AND d.estado = 'anulada')
+  AND NOT EXISTS (SELECT 1 FROM ventas.documentos d WHERE d.cita_id = e.cita_id AND d.tipo = 'factura' AND d.estado <> 'anulada' AND d.deleted_at IS NULL);
+\echo C83 flu-6 H3 lineas de estudio PACS de una factura vigente que superan los estudios vivos de su cita (mismo item)
+SELECT d.numero, l.item_id, count(*) lineas, (SELECT count(*) FROM pacs.estudios e WHERE e.cita_id = d.cita_id AND e.item_id = l.item_id AND e.deleted_at IS NULL AND e.estado <> 'cancelado') estudios
+  FROM ventas.documentos d JOIN ventas.lineas l ON l.documento_id = d.id JOIN finanzas.items i ON i.id = l.item_id JOIN finanzas.item_subcategorias sc ON sc.id = i.subcategoria_id
+ WHERE d.tipo = 'factura' AND d.estado <> 'anulada' AND d.deleted_at IS NULL AND d.cita_id IS NOT NULL AND upper(trim(sc.pacs_modalidad)) IN ('ECO','RX','TAC','RMN','OTR')
+ GROUP BY d.id, d.numero, d.cita_id, l.item_id HAVING sum(l.cantidad) > (SELECT count(*) FROM pacs.estudios e WHERE e.cita_id = d.cita_id AND e.item_id = l.item_id AND e.deleted_at IS NULL AND e.estado <> 'cancelado');
+\echo C84 flu-6 H6 cita completada con factura vigente cuyo estudio PACS solo existe cancelado (re-facturada despues de un reverso)
+SELECT ci.id, ce.item_id FROM agenda.citas ci JOIN ventas.documentos d ON d.cita_id = ci.id AND d.tipo = 'factura' AND d.estado <> 'anulada' AND d.deleted_at IS NULL
+  JOIN agenda.cita_estudios ce ON ce.cita_id = ci.id AND ce.deleted_at IS NULL
+ WHERE ci.estado = 'completada' AND ci.deleted_at IS NULL AND EXISTS (SELECT 1 FROM pacs.estudios e WHERE e.cita_id = ci.id AND e.item_id = ce.item_id AND e.deleted_at IS NULL AND e.estado = 'cancelado')
+   AND NOT EXISTS (SELECT 1 FROM pacs.estudios e WHERE e.cita_id = ci.id AND e.item_id = ce.item_id AND e.deleted_at IS NULL AND e.estado <> 'cancelado');
+\echo C85 flu-6 H3 estudios PACS vivos duplicados por (cita, item) (no hay indice unico)
+SELECT cita_id, item_id, count(*) FROM pacs.estudios WHERE deleted_at IS NULL AND cita_id IS NOT NULL AND estado <> 'cancelado' GROUP BY 1, 2 HAVING count(*) > 1;
+\echo C86 flu-6 H10 estudio PACS entregado sin fila en pacs.entregas
+SELECT e.numero_estudio FROM pacs.estudios e WHERE e.deleted_at IS NULL AND e.estado = 'entregado' AND e.legacy_id IS NULL
+  AND NOT EXISTS (SELECT 1 FROM pacs.entregas x WHERE x.estudio_id = e.id AND x.deleted_at IS NULL);
+\echo C87 flu-6 H8 (informativa) contacto con limite de credito excedido por sus facturas vivas
+SELECT k.id, k.nombre, k.limite_credito, sum(d.total - d.pagado - d.acreditado) saldo FROM finanzas.contactos k JOIN ventas.documentos d ON d.contacto_id = k.id
+ WHERE d.tipo = 'factura' AND d.estado IN ('emitida','parcial','vencida') AND d.deleted_at IS NULL AND k.limite_credito > 0
+ GROUP BY k.id HAVING sum(d.total - d.pagado - d.acreditado) > k.limite_credito;
+-- fin-13 (migración 081): con fin13_desde vacío, C88 no revisa nada.
+\echo C88 fin-13 linea de factura vigente con servicio clinico sin su orden vigente (I1/I9)
+SELECT d.numero, l.id linea FROM ventas.documentos d JOIN ventas.lineas l ON l.documento_id = d.id JOIN finanzas.items i ON i.id = l.item_id
+  LEFT JOIN finanzas.item_subcategorias sc ON sc.id = i.subcategoria_id
+ WHERE d.tipo = 'factura' AND d.estado NOT IN ('borrador','anulada') AND d.deleted_at IS NULL AND coalesce(i.servicio_clinico, sc.servicio_clinico, 'ninguno') <> 'ninguno'
+   AND d.emitida_en >= coalesce((SELECT nullif(btrim(valor), '')::timestamptz FROM sistema.configuracion WHERE clave = 'fin13_desde'), 'infinity')
+   AND NOT EXISTS (SELECT 1 FROM clinico.ordenes o WHERE o.factura_linea_id = l.id AND o.estado <> 'anulada');
+\echo C89 fin-13 mas de una orden vigente por linea y unidad (el indice ordenes_linea_uq lo impide)
+SELECT factura_linea_id, unidad, count(*) FROM clinico.ordenes WHERE factura_linea_id IS NOT NULL AND estado <> 'anulada' GROUP BY 1, 2 HAVING count(*) > 1;
+\echo C90 fin-13 orden sin informe firmado, vigente, cuya factura esta anulada o cuya linea esta acreditada completa (I5)
+SELECT o.id, d.numero FROM clinico.ordenes o JOIN ventas.documentos d ON d.id = o.factura_id JOIN ventas.lineas l ON l.id = o.factura_linea_id
+ WHERE o.estado IN ('solicitado','en_proceso') AND (d.estado = 'anulada'
+   OR (SELECT coalesce(sum(n.total), 0) FROM ventas.lineas n JOIN ventas.documentos nc ON nc.id = n.documento_id AND nc.tipo = 'nota_credito' AND nc.estado <> 'anulada' WHERE n.linea_origen_id = l.id) >= l.total);
+\echo C91 fin-13 orden sin factura sin motivo, sin autorizado o sin su registro en la bitacora (I8)
+SELECT o.id FROM clinico.ordenes o WHERE o.origen = 'sin_factura' AND (length(btrim(coalesce(o.motivo_sin_factura, ''))) < 10 OR o.autorizado_por IS NULL
+  OR NOT EXISTS (SELECT 1 FROM sistema.auditoria a WHERE a.accion = 'orden_sin_factura' AND a.referencia_id = o.id));
+\echo C92 fin-13 registro clinico con orden_id de otra orden ya usada (una orden = un registro)
+SELECT orden_id, count(*) FROM (SELECT orden_id FROM pacs.estudios WHERE orden_id IS NOT NULL AND deleted_at IS NULL UNION ALL SELECT orden_id FROM clinico.evaluaciones WHERE orden_id IS NOT NULL AND deleted_at IS NULL
+  UNION ALL SELECT orden_id FROM documentos.certificados WHERE orden_id IS NOT NULL AND deleted_at IS NULL UNION ALL SELECT orden_id FROM clinico.hc_consultas WHERE orden_id IS NOT NULL AND deleted_at IS NULL) x GROUP BY 1 HAVING count(*) > 1;
+\echo C93 fin-13 estudio entregado con factura de saldo pendiente, sin credito aprobado y no urgente (la barrera fallo)
+SELECT e.numero_estudio, d.numero FROM pacs.estudios e JOIN clinico.ordenes o ON o.id = e.orden_id JOIN ventas.documentos d ON d.id = o.factura_id LEFT JOIN finanzas.contactos k ON k.id = d.contacto_id
+ WHERE e.estado = 'entregado' AND NOT coalesce(e.urgente, false) AND (d.total - d.pagado - d.acreditado) > 0.005 AND NOT coalesce(k.credito_aprobado, false)
+   AND EXISTS (SELECT 1 FROM pacs.entregas x WHERE x.estudio_id = e.id AND x.creado_en > o.creado_en);
