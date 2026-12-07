@@ -9,6 +9,7 @@ import { asentarVenta } from './contab';
 import { enviarPronto, prepararEcf } from '../fiscal/ecf/envio';
 import { realizarCita } from '../agenda/realizar';
 import { citaDeVenta, type OpcCita } from './citaVenta';
+import { ordenesDeFactura } from '../clinico/ordenes';
 
 /**
  * Emitir una factura (fin-4a): en UNA transacción toma el número interno (FAC-), el NCF de la secuencia activa (con bloqueo:
@@ -63,13 +64,16 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEm
     { numero, ncf: ncf.ncf, tipo: tipoId, sec: ncf.secuenciaId || null, contacto, dias: d.dias, u: q.uid, id, em: pre?.emitidaEn ?? null }, t);
     // ag-4 · camino A: la factura de un estudio deja su cita en la Agenda (en la misma transacción: si falla, no se emite)
     const cita = await citaDeVenta(t, id, q.uid, { ...opc, en: pre?.emitidaEn ?? null });
+    // fin-13b (H1, I1): la orden clínica de cada línea y unidad nace aquí, con su estudio PACS o su evaluación
+    const ord = await ordenesDeFactura(t, id, q.uid);
     // fin-5c1: el e-CF se arma y se firma aquí (si falla, no se emite y el e-NCF no se gasta); se envía después
     const ecf = ncf.ncf.startsWith('E') ? await prepararEcf(t, id, q.uid).catch((e: Error) => { throw err(`No se pudo firmar el e-CF: ${e.message}`, 409, 'ecf'); }) : null;
-    return { numero, ncf: ncf.ncf, nombre: d.nombre, total: d.total, as: await asentarVenta(t, id, q.uid), ecf, cita };
+    return { numero, ncf: ncf.ncf, nombre: d.nombre, total: d.total, as: await asentarVenta(t, id, q.uid), ecf, cita, ord };
   });
   if (r.ecf) enviarPronto(id);
   const as = r.as.numero ? ` Asiento ${r.as.numero}.` : r.as.aviso ? ` ${r.as.aviso}` : '';
   await registrarLog(q.uid, 'emitir_factura', 'ventas', `Emitió la factura ${r.numero} (NCF ${r.ncf}) a ${r.nombre} por ${r.total.toFixed(2)}${as}`, p, { referencia: id });
+  if (r.ord.ordenes) await registrarLog(q.uid, 'ordenes_desde_factura', 'ventas', `La factura ${r.numero} abrió ${r.ord.ordenes} orden(es) clínica(s)${r.ord.registros.length ? `: ${r.ord.registros.map((x) => x.codigo).join(', ')}` : ''}`.slice(0, 500), p, { referencia: id });
   // Después del commit: insumos, PACS y evaluación de la cita (idempotente; nunca rompe la factura). D-A5: queda en la bitácora.
   if (r.cita) {
     await registrarLog(q.uid, 'cita_desde_venta', 'agenda', `${r.cita.nueva ? 'Creó' : 'Completó'} la cita #${r.cita.cita} con la factura ${r.numero}`, p, { referencia: r.cita.cita });

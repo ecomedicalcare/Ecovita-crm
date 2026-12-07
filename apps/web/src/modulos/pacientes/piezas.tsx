@@ -31,7 +31,7 @@ export function Cara({ p }: { p: FilaPaciente }) {
 
 /** pm-av: avatar con el color del sexo y el anillo de completitud del expediente. */
 export const Avatar = ({ p }: { p: FilaPaciente }) => (
-  <span className={`eco-pac-av is-${sexoClase(p.sexo)}`} style={{ ['--p' as string]: p.completitud }} title={`Expediente completo al ${p.completitud}%`}><Cara p={p} /></span>
+  <span className={`eco-pac-av is-${sexoClase(p.sexo)}`} style={{ ['--p' as string]: p.completitud }} title={`Expediente completo al ${p.completitud} %`}><Cara p={p} /></span>
 );
 
 export function Etiquetas({ p, mini }: { p: FilaPaciente; mini?: boolean }) {

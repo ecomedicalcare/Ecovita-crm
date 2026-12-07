@@ -45,6 +45,3 @@
   .ag-kpi { width: 100%; }
   .ck-page :is(.ag-cabeza__linea, .ck-header) > * { min-width: 0; max-width: 100%; }
 }
-/* La barra superior en menos de 300 px: sin reloj ni clima (el reloj del sistema ya está a la vista) y botones compactos */
-@media (max-width: 299.98px) {
-}

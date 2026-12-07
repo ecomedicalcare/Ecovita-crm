@@ -102,10 +102,13 @@ const CRITERIOS = [
 ];
 
 const ICONO = { ok: '✓', aviso: '⚠', falla: '✗', na: '—' };
-const mods = readdirSync(MOD).filter((m) => statSync(path.join(MOD, m)).isDirectory() && !FUERA.has(m)).sort();
+// S8 (CMP-015): también el marco (Personalizar, Atajos, encabezado…), cada subcarpeta como «marco/<nombre>»
+const MARCO = path.join(RAIZ, 'apps/web/src/marco');
+const carpetas = (raiz, pref) => readdirSync(raiz).filter((m) => statSync(path.join(raiz, m)).isDirectory() && !FUERA.has(m)).sort().map((m) => [pref + m, path.join(raiz, m)]);
+const mods = [...carpetas(MOD, ''), ...carpetas(MARCO, 'marco/')];
 const estilos = readdirSync(EST);
-const filas = mods.map((m) => {
-  const ls = archivos(path.join(MOD, m));
+const filas = mods.map(([m, dir]) => {
+  const ls = archivos(dir);
   const css = [...leer(ls, /\.css$/), ...estilos.filter((f) => f.startsWith(m)).map((f) => ({ f: path.join(EST, f), t: readFileSync(path.join(EST, f), 'utf8') }))];
   const res = CRITERIOS.map(([, , fn]) => fn({ tsx: leer(ls, /\.tsx?$/), css }));
   const aplica = res.filter(([e]) => e !== 'na'), ok = aplica.filter(([e]) => e === 'ok').length;

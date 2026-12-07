@@ -673,3 +673,42 @@ cambia todavía:** la barrera entra en 13d y todo se enciende junto con `fin13_d
 - **Se pasa a otras rondas, porque son pantallas y se le muestran antes a Carlos:**
   - el selector «Servicio clínico» en Ítems pasa a 13b;
   - el permiso `puede_atender_sin_factura` en el editor de Usuarios pasa a 13e.
+
+### fin-13b · Las órdenes nacen de la factura (7-dic-2026)
+Con las decisiones D2–D5 de Carlos. **Sigue apagada** mientras `fin13_desde` esté vacío o en el futuro: hasta entonces la
+Agenda crea PACS y evaluaciones como antes.
+- **`clinico/ordenes.ts` y `clinico/registro.ts`:**
+  - `ordenesDeFactura` corre dentro de la transacción de `emitirVenta`. Si falla, la factura no se emite (I1, I9);
+  - abre una orden por línea con servicio clínico y por unidad (D5), cada una con su estudio PACS o su evaluación
+    («solicitados»). Es idempotente;
+  - si la cita ya tenía un estudio o una evaluación sin orden (de antes de fin-13), lo adopta y no lo duplica;
+  - la línea sin `cita_estudio_id` se enlaza al estudio de su cita que tenga el mismo ítem;
+  - `ordenesDeArs` (D4): cuando la ARS cubre todo, la orden nace al completar la cita con su reclamo vigente;
+  - `ordenesDeCita`: al completar la cita o vincular su paciente, crea las órdenes que falten;
+  - `exigirFacturaPrimero` (D2): completar o cobrar sin «Emitir factura» una cita con servicio clínico da 409 «Factura
+    primero», salvo que ya tenga su factura emitida o que la ARS cubra todo.
+- **Cambia en:**
+  - `ventas/emitir.ts`, `agenda/realizar.ts` (`clinicoDeCita`), `agenda/escribir.ts` y `agenda/cobros.ts`;
+  - `pacientes/guardar.ts` y `pacientes/extra.ts`.
+- **Migración 082 (H6):** «una evaluación por cita» rige solo para las que no tienen orden.
+- **Probado** en una base con datos ficticios: factura con eco, 2 evaluaciones y un producto, ARS al 100 %, cita sin
+  factura, adopción, interruptor apagado y C80–C93 en 0.
+- **Falta, y se le muestra antes a Carlos:**
+  - quitar los botones «Completar sin cobrar» y «Cobrar sin factura» en la Agenda (hoy la API ya responde 409);
+  - el selector «Servicio clínico» en Ítems.
+
+### fin-13c · Anulaciones (7-dic-2026)
+Corrige H4, H5 y H11 de `docs/auditoria/flujo-6-clinico.md` §6, con `clinico/anular.ts`:
+- **`anularOrdenes`**, dentro de la transacción de quien llama:
+  - lo llaman la anulación de cualquier factura (también las de la Agenda), la nota de crédito que cubre una línea
+    completa (la parcial por monto no anula) y el reclamo de la ARS que se anula;
+  - sin informe firmado: la orden queda «anulada», su estudio PACS «cancelado» y su evaluación «anulado»; el borrador se
+    conserva;
+  - con informe firmado: el informe queda, la orden pasa a «informado», `estadoCobro` da «anulado» y el médico firmante
+    recibe una tarea de prioridad alta «Facturación anulada».
+- **«Reabrir»** un estudio PACS o una evaluación cuya orden se anuló da 409 (`exigirNoAnulado`).
+- `revertirEstudiosCita` (H8) solo toca lo que no tiene orden.
+- Los mensajes de anular y de la nota de crédito dicen qué se canceló y qué ya estaba firmado.
+- **Probado** con datos ficticios: nota parcial y nota del resto, factura anulada con una evaluación firmada, ARS y
+  «Reabrir».
+

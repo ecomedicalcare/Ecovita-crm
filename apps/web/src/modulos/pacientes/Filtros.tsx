@@ -9,7 +9,7 @@ import { FILTROS_INICIO } from './api';
  * tabla, al CSV y a las acciones masivas. Debajo, los filtros activos y «Limpiar filtros».
  */
 const CHIPS: [string, string, string, string][] = [
-  ['', 'Todos', '', 'todos'], ['nuevos', 'Nuevos 30 d', 'sparkles', ''], ['sin_hc', 'Sin HC', 'clipboard-x', ''], ['con_hc', 'Con HC', 'clipboard-check', ''],
+  ['', 'Todos', '', 'todos'], ['nuevos', 'Nuevos (30 días)', 'sparkles', ''], ['sin_hc', 'Sin historia clínica', 'clipboard-x', ''], ['con_hc', 'Con historia clínica', 'clipboard-check', ''],
   ['incompletos', 'Incompletos', 'circle-dashed', 'warn'], ['saldo', 'Con saldo', 'wallet', 'danger'], ['estudio', 'Estudio pendiente', 'microscope', 'warn'],
   ['cert', 'Certificado vigente', 'scroll-text', ''], ['receta', 'Receta activa', 'pill', ''],
 ];
