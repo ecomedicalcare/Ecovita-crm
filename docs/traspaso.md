@@ -638,6 +638,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Finanzas fin-13 (esta cuenta, 7-dic):** documentos ordenados (orden fin-13 → fin-14 → fin-10 → fin-11 en
+  `docs/plan-finanzas.md`; plan de finanzas y seguridad reemplazado). Ahora: auditoría flu-6 con `auditor-flujos` y
+  consulta a `asesor-legal` (solo leen); luego fin-13 en `modulo/finanzas-fin13` con la migración **081**. La otra cuenta
+  no toca Finanzas mientras tanto.
 - **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**
   - Hecho: sin pie (Ayuda y Privacidad en el menú de la cuenta, línea legal en la entrada, «Volver arriba»); «En línea»
     fijo → aviso «Sin conexión» solo sin red; mini ventana «Privacidad y cookies» (migración **080**,

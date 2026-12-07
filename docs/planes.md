@@ -6,10 +6,10 @@ igual que si estuviera en `CLAUDE.md`. Antes de trabajar en un tema, lee su plan
 | Tema | Plan y regla |
 |---|---|
 | Configuraciones | 6 áreas + la pestaña Configuración del Communication Hub; las vistas de Certificados, PACS, Evaluación, Ítems… iguales al CRM. `docs/plan-configuracion.md` (versión 3) |
-| Finanzas (Carlos, 24-nov) | Por rondas según `docs/plan-finanzas.md` (fin-1 … fin-13); fin-13: ningún informe clínico se firma ni se entrega sin factura cobrada o cubierta (Carlos, 7-dic); cada sección de Configuraciones › Finanzas nace con el módulo que la usa |
+| Finanzas (Carlos, 24-nov) | Por rondas según `docs/plan-finanzas.md` (fin-1 … fin-14). Orden desde el 7-dic: fin-13 → fin-14 (integridad contable) → fin-10 → fin-11. `docs/finanzas-traspaso-claude-code.md` es referencia de principios (partida doble, inmutabilidad, dinero exacto, idempotencia), no el plan; el plan `docs/superpowers/plans/2026-12-05-finanzas-y-seguridad.md` quedó reemplazado. fin-13: ningún informe clínico se firma ni se entrega sin factura cobrada o cubierta (Carlos, 7-dic); cada sección de Configuraciones › Finanzas nace con el módulo que la usa |
 | Nómina, Ponche y Honorarios | `docs/plan-nomina.md` (nom, pon y hon). Propuesta: se construye solo lo que Carlos apruebe; los parámetros legales van con vigencia, nunca en el código |
 | Vendedor, sucursal e impresos B01/B02 y e-CF (27-nov) | `docs/plan-facturacion-sucursales.md` (fac-1 … fac-3). Una sola secuencia NCF para toda la empresa; el e-CF con la representación impresa de la DGII |
-| Reportes | `docs/plan-reportes.md` (rep-1 … rep-7). Una pantalla con grupos; migra los clínicos del PHP y suma los comerciales y la conciliación de inventario; los contables se abren desde ahí, sin duplicarlos |
+| Reportes | `docs/plan-reportes.md` (rep-1 … rep-7). Una pantalla con grupos; rehace los clínicos desde cero (el PHP ya no es referencia, 7-dic) y suma los comerciales y la conciliación de inventario; los contables se abren desde ahí, sin duplicarlos |
 | Empresas / salud ocupacional | `docs/plan-empresas.md` (propuesta; se construye solo lo que Carlos apruebe) |
 | taste-skill | `.claude/skills/design-taste-frontend` (v2.5.1). En el CRM solo se usa su criterio de movimiento, microinteracciones y anti-«hecho por IA»; sus reglas de sitios de empresa son solo para páginas públicas. Manda el kit |
 | Módulos nuevos y rehechos | Facturación e-CF, Fiscal/DGII, perfil tributario, Ventas, Compras, Tesorería, Caja chica, Nómina, Reportes, Configuraciones en el menú, Compatibilidad PHP → Diagnóstico: siguen `docs/plan-modulos-nuevos.md`. Las capturas de otros sistemas que mande Carlos son referencia de funciones, nunca de diseño |
@@ -30,7 +30,7 @@ igual que si estuviera en `CLAUDE.md`. Antes de trabajar en un tema, lee su plan
 | Configuraciones › Inteligencia (29-nov) | `docs/plan-inteligencia.md` (int-1 … int-3): solo IA (Claude, Gemini y GPT, principal y respaldo, «cuánto me queda» de cada una); Eco queda para el final |
 | Configuraciones › API e Integraciones (29-nov) | `docs/plan-integraciones.md` (api-0 … api-5): área 7. Catálogo de integraciones, claves de API con alcances, webhooks salientes (sin datos clínicos) y entrantes. No duplica el Hub ni el e-CF |
 | Respaldos (29-nov) | `docs/plan-respaldos.md` (res-0 … res-3): 3-2-1, cifrados, cron diario de Ecognia, copia fuera del servidor y prueba mensual de restaurar |
-| Panel financiero del PHP | No se migra (Carlos, 29-nov): lo cubre el Dashboard |
+| Panel financiero del PHP | No se migra (Carlos, 29-nov): lo cubre el Dashboard. **Por decidir (7-dic):** si el tablero de fin-11 es una pestaña del Dashboard o la pantalla propia `/finanzas` (hoy `/finanzas` cae en el Dashboard, RES-017) |
 | Empresa al entrar (25-nov) | El usuario principal (superadmin dueño, no invitado) selecciona o crea la empresa al iniciar sesión (`/empresa`, datos de Mi empresa); los invitados no ven ese paso |
 | Escritorio sin internet | `docs/plan-escritorio-offline.md` (Mac desde High Sierra y Windows, nodo local y sincronización). No se construye hasta que Carlos lo apruebe |
 | POS e impresoras térmicas (26-nov) | `docs/plan-pos.md` (POS táctil aparte, solo claro, recibo en vivo, equipos sin conexión con subida automática) y `docs/plan-impresoras.md` (tickets 58/80 mm, USB directo, conector) |

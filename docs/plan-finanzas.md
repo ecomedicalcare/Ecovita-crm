@@ -18,7 +18,8 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
 3. Lee `docs/plan-seguros-ars.md` y `docs/plan-auditoria-flujos.md`. Las invariantes de dinero van primero: una venta es
    una factura, un cobro es una entrada y un hecho contable es un asiento.
 4. Trabaja cada ronda en su rama `modulo/finanzas-<ronda>`, con un PR a `main` con fusión automática. Antes de cada
-   commit corre `npm run verificar`. Las migraciones van en `sql/pg/` y la última es la **080**.
+   commit corre `npm run verificar`. Las migraciones van en `sql/pg/` y la última es la **080** (fin-13 toma la 081).
+5. `docs/finanzas-traspaso-claude-code.md` es referencia de principios, no el plan (ver su nota inicial).
 
 **Estado al 7-dic-2026**
 
@@ -34,14 +35,17 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
 | POS (pos-1 a pos-5), flu-1, flu-2 y ag-4 (la factura de un estudio crea su cita) | ✅ Falta la pantalla de ag-4 |
 | **fin-10** Calendario fiscal y 606 a 609 en TXT, borradores de IT-1 e IR-17 | ⏳ El 607/608 incluye las notas de crédito y los ANECF |
 | **fin-11** Tablero Finanzas y Reportes | ⏳ |
-| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ Decidido, listo para construir |
+| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ En curso (7-dic): primero flu-6 y `asesor-legal`; migración **081** |
+| **fin-14** Integridad contable | ⏳ Después de fin-13 y antes de fin-10 |
 | fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |
 
-**Orden propuesto:**
-1. fin-13, que cambia el flujo clínico y conviene antes de los reportes.
-2. fin-10.
-3. fin-11.
-4. La pantalla de ag-4, si no entra en fin-13.
+**Orden (Carlos, 7-dic-2026):**
+1. fin-13, con su auditoría flu-6 y la consulta a `asesor-legal` antes de programar.
+2. fin-14 · Integridad contable: los reportes de la DGII salen de estos datos.
+3. fin-10 (depende de las preguntas 2 y 3 del traspaso financiero).
+4. fin-11 (Carlos decide si es pestaña del Dashboard o pantalla propia `/finanzas`; ver `planes.md`).
+5. Las pantallas que faltan de flu-4 (médico por línea, «Paciente atendido», «Requiere cita» en Ítems) y su H14.
+6. Auditoría de diseño de las pantallas de Finanzas (nunca se auditaron; informe del 6-dic, decisión 12).
 
 Antes de cerrar cada ronda corre `auditor-finanzas` y `auditor-flujos`.
 
@@ -149,6 +153,18 @@ Así, la tarjeta «Finanzas» de Configuraciones (hoy «en espera») se va llena
 ### fin-11 · Tablero Finanzas y Reportes
 - Facturado, cobrado, CxC, CxP, flujo por cuenta y caja, margen por estudio y por médico, gastos por categoría y
   comparación con el periodo anterior; Reportes reestructurados (comerciales, contables, fiscales, inventario, clínicos).
+
+### fin-14 · Integridad contable (Carlos, 7-dic-2026)
+Lo que pide el traspaso financiero (§4, §18) y aún no tiene Ecognia, después de fin-13 y antes de fin-10:
+- **Base de datos:** trigger de cuadre (debe = haber) al contabilizar; bloqueo de UPDATE y DELETE sobre asientos
+  contabilizados (se corrige con reverso); rechazo de asientos en un periodo cerrado; montos de asientos en
+  `numeric(18,2)`.
+- **Idempotencia:** `idempotency_key` única en todo lo que asienta (hoy solo el POS y el borrador de Ventas).
+- **IDOR:** `public_id` (uuid) en facturas, cobros, asientos, facturas de proveedor y reclamaciones ARS, y filtro por
+  alcance en cada ruta financiera (`docs/guias/ids-predecibles-idor.md`).
+- **Pruebas:** propiedad del libro mayor (siempre cuadra, el reverso deja cero, balanza en cero), concurrencia de NCF y
+  de número de asiento (20 en paralelo, sin repetidos ni huecos) y redondeo del ITBIS por línea contra el total.
+- Cierre con `auditor-finanzas`, `auditor-flujos` y `auditor-datos`.
 
 ### fin-12 · Nómina (aparte, cuando Carlos lo pida)
 - Plan detallado por fases: `docs/plan-nomina.md` (Nómina, Ponche y Honorarios médicos).
