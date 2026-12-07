@@ -40,4 +40,7 @@ export async function entrar(page: Page) {
   await page.locator('#auPass').fill(CLAVE);
   await page.locator('#auPass').press('Enter');
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
+  // Todo usuario elige la empresa al entrar (Carlos, 7-dic-2026): se toca su tarjeta, como una persona
+  await page.locator('button.au-emp').click({ timeout: 20_000 });
+  await expect(page).not.toHaveURL(/\/empresa/, { timeout: 20_000 });
 }

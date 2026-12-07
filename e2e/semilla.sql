@@ -2,7 +2,7 @@
 -- Se aplica sobre una base vacía con todas las migraciones de sql/pg. La clave del usuario la pone preparar-base.sh.
 INSERT INTO seguridad.usuarios (usuario, email, nombre, rol, password_hash, password_cambiado_en)
 VALUES ('e2e', 'e2e@ejemplo.test', 'Prueba Automática', 'superadmin', :'hash', now());
--- Queda como invitado: no pasa por «Elegir empresa» (docs/traspaso.md §6.4)
+-- Queda como invitado (creado_por). Desde el 7-dic-2026 todos eligen la empresa al entrar: entrar() de e2e/flujos/api.ts la toca
 UPDATE seguridad.usuarios SET creado_por = id WHERE usuario = 'e2e';
 
 -- Secuencias de comprobantes ficticias: consumo (B02), crédito fiscal (B01) y sus electrónicos (E32, E31)
