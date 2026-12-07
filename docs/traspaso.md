@@ -184,6 +184,15 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **7-dic (2) · M1 y S2 de la auditoría:**
+> - M1 fusionada (#291): texto legible sobre el acento en todo el kit, cifras grandes sin degradado, ícono de vacíos en
+>   gris y vidrio casi opaco cuando hay fondo propio.
+> - S2 (encabezado): Carlos escogió la **opción A, encabezado continuo** al estilo de los CRM actuales: migas
+>   «Grupo › Módulo» (en estrecho, solo el módulo), unos 63 px de alto, íconos sin borde, buscador fijo y centrado,
+>   alineado con el contenido y franja de vidrio leve al bajar (sin tarjeta flotante). TXT-032 queda resuelto con las migas.
+> - **Para otra ronda (Carlos, 7-dic):** quitar la mancha circular de fondo que sale en todos los módulos (sobrecarga), y
+>   revisar si el gris del fondo y el blanco de los contenedores son los que usan los CRM actuales; traerle propuesta.
+
 > **7-dic · Personalizar en el kit, CRM PHP congelado:**
 > - Auditoría de diseño (6-dic): 63,5/100, en `docs/auditoria/informes/2026-12-06.md`. Hechas la S1 (contraste de
 >   «Generar tema» y aviso de colores elegidos a mano) y la L1 (Personalizar en tres partes, #288). Personalizar ya no tiene
@@ -604,6 +613,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
     `elementFromPoint` da null).
 
 ### 6.5 Pendientes abiertos
+- **Fondo y contenedores (Carlos, 7-dic):** quitar la mancha circular de todos los módulos y comparar el gris de fondo y
+  el blanco de los contenedores con los CRM actuales; propuesta con capturas antes de tocar nada.
 - Auditoría de seguridad (resto: H-06 dependencias, H-08 health, H-09 SameSite, H-10 contadores en BD, R-03 saneo, R-04
   logs, R-05 refresh atómico) en `docs/seguridad.md`; producción (`.env`, APP_URL del QR, firmas/sello en PDF, CSP con
   captcha, **migraciones 029 a 034**, IA de PACS, redirigir los QR viejos de `verificar-pacs.php`, comprobar `/ocr/*` y la

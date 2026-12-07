@@ -47,6 +47,9 @@ export function aplicarTema(tema: Tema, manual = false, silencioso = false) {
   if (tema === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
   else document.documentElement.removeAttribute('data-theme');
   actual = tema;
+  // La barra del navegador del celular sigue el fondo del tema (OSC-008)
+  const fondo = getComputedStyle(document.documentElement).getPropertyValue('--ck-bg').trim();
+  if (fondo) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fondo);
   guardar(CLAVE_TEMA, tema);
   if (manual) guardar(CLAVE_MANUAL, 'true');
   window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: tema, isManual: manual, silencioso } }));
