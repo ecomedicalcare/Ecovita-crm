@@ -34,7 +34,7 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
 | POS (pos-1 a pos-5), flu-1, flu-2 y ag-4 (la factura de un estudio crea su cita) | ✅ Falta la pantalla de ag-4 |
 | **fin-10** Calendario fiscal y 606 a 609 en TXT, borradores de IT-1 e IR-17 | ⏳ El 607/608 incluye las notas de crédito y los ANECF |
 | **fin-11** Tablero Finanzas y Reportes | ⏳ |
-| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ Esperando 2 decisiones de Carlos (abajo) |
+| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ Decidido, listo para construir |
 | fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |
 
 **Orden propuesto:**
@@ -215,17 +215,19 @@ con `auditor-flujos`.
 - **Bloquear solo al firmar y entregar (Carlos, 7-dic-2026).** Sin factura no hay orden, pero con la orden creada el
   técnico y el médico adelantan el borrador hasta que se complete el pago.
 
-**Pendientes:**
-- ¿Factura a crédito cuenta como cubierta? Propuesta (por aprobar), según lo que hacen los centros de imágenes y la ética
-  médica (retener resultados por deuda se considera indebido en muchos lugares):
-  - Crédito solo a cuentas aprobadas (empresa, ARS o convenio) con límite y autorización. Su factura a crédito cuenta
-    como cubierta para firmar y entregar; la cobranza se sigue por cuentas por cobrar, no por el informe.
-  - Paciente particular: no hay crédito abierto. Si debe, el informe se firma y se manda al médico tratante; solo se
-    retiene la entrega en mano o por correo al paciente hasta el pago, con aviso en Caja.
-  - Un resultado urgente o crítico nunca se retiene, y nunca se niega el acceso a la historia clínica por deuda. Para
-    cobrar se usan estado de cuenta, recordatorios y plan de pagos.
-  - Antes de construirlo, `asesor-legal` confirma la base en RD (Ley 42-01 y derechos del paciente).
-- ¿Quién recibe el permiso de urgencias?
+- **Facturas a crédito (Carlos, 7-dic-2026, aprobado):**
+  - crédito solo a cuentas aprobadas (empresa, ARS o convenio) con límite y autorización; su factura a crédito cuenta
+    como cubierta para firmar y entregar, y se cobra por cuentas por cobrar;
+  - paciente particular sin crédito abierto: si debe, el informe se firma y va al médico tratante, y solo se retiene la
+    entrega al paciente (en mano o por correo) hasta el pago, con aviso en Caja;
+  - un resultado urgente o crítico nunca se retiene, ni se niega la historia clínica por deuda; se cobra con estado de
+    cuenta, recordatorios y plan de pagos;
+  - antes de construirlo, `asesor-legal` confirma la base en RD (Ley 42-01 y derechos del paciente).
+- **Urgencias sin factura (Carlos, 7-dic-2026):** el permiso nuevo `puede_atender_sin_factura` lo tiene solo el
+  superadmin, y él lo otorga por usuario en Seguridad (por ejemplo, a los médicos de guardia). Resguardos:
+  - motivo obligatorio y registro en la bitácora con quién, cuándo y para qué paciente;
+  - la orden sale «Por facturar» en Caja y en un listado diario para el superadmin hasta que se cobre;
+  - no se recomienda darlo a Caja ni a Recepción: quien salta la factura no debe ser quien cobra.
 
 ## 5 · Permisos
 Se conservan los del CRM (`puede_ver_facturas`, `puede_crear_facturas`, `puede_anular_facturas`, `puede_caja`,
