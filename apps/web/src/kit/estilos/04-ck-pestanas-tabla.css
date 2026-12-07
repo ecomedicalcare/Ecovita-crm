@@ -56,7 +56,7 @@
 .ck-chip .crm-ico { color: var(--k); }
 @media (hover: hover) { .ck-chip:hover { color: var(--ck-text); border-color: var(--k); transform: translateY(-1px); } }
 .ck-chip b { padding: .1rem .42rem; border-radius: 99px; font-size: .68rem; background: rgba(100,116,139,.14); font-variant-numeric: tabular-nums; }
-.ck-chip.is-active { color: #fff; border-color: transparent; background: linear-gradient(135deg, color-mix(in srgb, var(--k) 70%, #fff), var(--k)); box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--k) 80%, transparent); }
+.ck-chip.is-active { color: var(--color-primary-foreground, #fff); border-color: transparent; background: linear-gradient(135deg, oklch(from var(--k) min(l, .54) c h), oklch(from var(--k) min(l, .46) c h)); box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--k) 80%, transparent); }
 .ck-chip.is-active .crm-ico { color: #fff; }
 .ck-chip.is-active b { background: rgba(255,255,255,.25); }
 .ck-filters__more { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
@@ -122,7 +122,7 @@
 .ck-skel td { padding: .6rem .85rem; }
 .ck-skel__bar { height: 52px; border-radius: 14px; background: linear-gradient(90deg, rgba(100,116,139,.10) 25%, rgba(100,116,139,.20) 50%, rgba(100,116,139,.10) 75%); background-size: 200% 100%; animation: ckShimmer 1.2s linear infinite; }
 .ck-empty { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 3.2rem 1rem; color: var(--ck-muted); text-align: center; }
-.ck-empty__ico { --k: var(--ck-acc); display: grid; place-items: center; width: 74px; height: 74px; font-size: 1.9rem; color: var(--k); background: color-mix(in srgb, var(--k) 12%, transparent); border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; animation: ckMorph 9s ease-in-out infinite alternate; }
+.ck-empty__ico { --k: var(--ck-muted); display: grid; place-items: center; width: 74px; height: 74px; font-size: 1.9rem; color: var(--k); background: color-mix(in srgb, var(--k) 12%, transparent); border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; animation: ckMorph 9s ease-in-out infinite alternate; }
 .ck-empty__t { font-weight: 800; color: var(--ck-text); font-size: 1rem; }
 .ck-empty__s { max-width: 44ch; font-size: .84rem; }
 .ck-empty--err .ck-empty__ico { --k: #dc2626; }

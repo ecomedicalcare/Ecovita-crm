@@ -42,7 +42,7 @@
 .ck-flujo__c { flex: 1; height: 3px; margin-top: calc(1rem - 1.5px); border-radius: 3px; background: var(--ck-line); overflow: hidden; }
 .ck-flujo__c b { display: block; height: 100%; background: var(--ck-acc); transform-origin: left; transform: scaleX(0); transition: transform .5s var(--ck-ease); }
 .ck-flujo__n.is-ok .ck-flujo__c b, .ck-flujo__n.is-on .ck-flujo__c b { transform: none; }
-.ck-flujo__n.is-ok .ck-flujo__p i { background: var(--ck-acc); border-color: var(--ck-acc); color: #fff; }
+.ck-flujo__n.is-ok .ck-flujo__p i { background: oklch(from var(--ck-acc) min(l, .5) c h); border-color: transparent; color: var(--color-primary-foreground, #fff); }
 .ck-flujo__n.is-on .ck-flujo__p { color: var(--ck-text); }
 .ck-flujo__n.is-on .ck-flujo__p i { border-color: var(--ck-acc); color: var(--ck-text); background: var(--ck-card); animation: ckLate 1.5s infinite; }
 @keyframes ckLate { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ck-acc) 40%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }

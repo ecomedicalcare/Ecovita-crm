@@ -80,6 +80,8 @@ ${HD} :is(.header-search-input, .clock-time, .clock-date, .header-search-icon, .
     if (!color && !img) return;
     const capas = [img ? fondoCss(img) : '', color ?? ''].filter(Boolean).join(', ');
     r.push(`${sel} body { background: ${capas} !important; ${img ? 'background-attachment: fixed;' : ''} }`);
+    // Con fondo propio, el vidrio se hace casi opaco para que el texto gris siga leyéndose (TOK-009)
+    r.push(`${sel} { --ck-vidrio-op: 94%; --sg-glass: color-mix(in srgb, var(--ck-card) 94%, transparent); }`);
   };
   pag(`${H}[data-pz-inicio="1"]`, c.bg, a.fondo);
   pag(`${H}:not([data-pz-inicio="1"])`, c.bg2 ?? c.bg, a.fondoOtras || a.fondo);
