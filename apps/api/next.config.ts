@@ -56,6 +56,18 @@ const config: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), payment=(), usb=(), geolocation=()' },
         ],
       },
+      // Plan de rendimiento, fase 1: el código y los estilos de la web llevan una huella en el nombre (Vite), así que
+      // nunca cambian bajo el mismo nombre. El navegador los guarda un año y no vuelve a preguntar; una versión nueva
+      // trae nombres nuevos desde index.html, que sigue sin guardarse (max-age=0 de Next).
+      {
+        source: '/assets/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      // Logos e íconos de la marca (sin huella): un día, para no pedirlos en cada visita
+      {
+        source: '/marca/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
     ];
   },
   async rewrites() {

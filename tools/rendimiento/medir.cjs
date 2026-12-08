@@ -12,9 +12,10 @@
  *   título    ms hasta ver el título del módulo con la caché vacía (primera visita)
  *   listo     ms hasta que la red queda quieta (primera visita)
  *   KB        lo transferido en la primera visita · «2.ª» = lo transferido al volver (con caché)
- *   cambio    ms hasta ver el título al cambiar de módulo sin recargar, como al tocar el menú (lo que más se hace)
+ *   cambio    ms hasta ver el título al cambiar de módulo sin recargar, como al tocar el menú, tras 6 s en otra pantalla
  *   saltos    puntaje CLS de la primera visita (bueno < 0,1; meta del plan < 0,02)
  *   fps       cuadros por segundo con la pantalla quieta (meta ≥ 50) · «largas» = ms en tareas de más de 50 ms
+ * Cada cifra es la mediana de VECES corridas (3 por defecto).
  * GUARDAR=nombre deja el resultado en docs/rendimiento/<nombre>.json; si existe docs/rendimiento/linea-base.json, compara.
  */
 const { chromium } = require('playwright');
@@ -39,6 +40,16 @@ const perfil = PERFILES[PERFIL];
 if (!perfil) { console.error(`Perfil desconocido: ${PERFIL} (modesto o normal).`); process.exit(2); }
 const url = (r) => `${BASE}/${r === 'inicio' ? '' : r}`;
 const TITULO = '.ck-title, h1';
+/** Tiempo en la pantalla antes de cambiar de módulo (la precarga en cola trabaja mientras tanto). */
+const ESTANCIA_MS = Number(process.env.ESTANCIA_MS ?? 6000);
+/** Cada ruta se mide varias veces y se guarda la mediana: una sola corrida varía demasiado para comparar. */
+const VECES = Number(process.env.VECES ?? 3);
+const mediana = (xs) => { const o = [...xs].sort((a, b) => a - b); return o[Math.floor(o.length / 2)]; };
+function medianas(rs) {
+  const r = { ...rs[0] };
+  for (const k of Object.keys(r)) if (typeof r[k] === 'number') r[k] = mediana(rs.map((x) => x[k]));
+  return r;
+}
 
 /** Cuadros por segundo y tareas largas con la pantalla quieta durante `ms`. */
 const reposo = (p, ms = 4000) => p.evaluate((ms) => new Promise((ok) => {
@@ -92,6 +103,7 @@ async function medirRuta(p, cdp, cuenta, ruta) {
   // Cambio de módulo sin recargar (como al tocar el menú): el enrutador de la app escucha «popstate»
   const otra = ruta === 'agenda' ? 'contactos' : 'agenda', destino = `/${ruta === 'inicio' ? '' : ruta}`;
   await ir(p, otra);
+  await p.waitForTimeout(ESTANCIA_MS); // una persona mira la pantalla unos segundos antes de cambiar de módulo
   // La pantalla anterior sigue a la vista hasta que la nueva está lista: se espera a que cambie el título
   const antes = await p.locator(TITULO).first().textContent().catch(() => '');
   const t1 = Date.now();
@@ -124,7 +136,7 @@ function comparar(actual) {
 }
 
 (async () => {
-  const nav = await chromium.launch(), salida = { fecha: new Date().toISOString().slice(0, 10), perfil: PERFIL, temas: [] };
+  const nav = await chromium.launch(), salida = { fecha: new Date().toISOString().slice(0, 10), perfil: PERFIL, veces: VECES, estanciaMs: ESTANCIA_MS, temas: [] };
   for (const tema of TEMAS) {
     const ctx = await nav.newContext({ viewport: { width: 1440, height: 900 }, locale: 'es-DO', timezoneId: 'America/Santo_Domingo' });
     await ctx.addInitScript((oscuro) => {
@@ -139,7 +151,11 @@ function comparar(actual) {
     const cuenta = contador(cdp), rutas = [];
     console.log(`\n${tema} · perfil ${PERFIL}\n${CABECERA}`);
     for (const ruta of RUTAS) {
-      try { const r = await medirRuta(p, cdp, cuenta, ruta); rutas.push(r); console.log(fila(r)); }
+      try {
+        const veces = [];
+        for (let i = 0; i < VECES; i++) veces.push(await medirRuta(p, cdp, cuenta, ruta));
+        const r = medianas(veces); rutas.push(r); console.log(fila(r));
+      }
       catch (e) { console.log(`/${ruta}: no se pudo medir (${String(e.message).split("\n")[0]}) en ${p.url()} · ${await p.$$eval(TITULO, (es) => es.map((x) => x.textContent.trim()).join(" | ")).catch(() => "")}`); }
     }
     salida.temas.push({ tema, rutas });

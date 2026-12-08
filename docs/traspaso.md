@@ -734,8 +734,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **Rendimiento y afinado (esta cuenta, 8-dic), rama `claude/youthful-newton-xrz702` · plan `docs/plan-rendimiento.md`,
   aprobado por Carlos:** se conserva la identidad (red, vidrio, islas, sombras, degradado, íconos); la red solo se pausa con
   una ventana emergente abierta. **Fase 0 hecha:** `tools/rendimiento/medir.cjs` y la línea base en
-  `docs/rendimiento/linea-base.json`. Sigue la fase 1 (precarga en orden, partir el código y los estilos, compresión en
-  SmarterASP). Nada se fusiona sin el «sube» de Carlos.
+  `docs/rendimiento/linea-base.json`. **Fase 1 hecha** (precarga en cola, código inicial 250 KB, caché de `/assets`;
+  números en el plan). PR de fases 0+1 abierto. Sigue la fase 2 (esqueleto). Nada se fusiona sin el «sube» de Carlos.
 - **Finanzas fin-13 (esta cuenta, 7-dic), rama `claude/upbeat-ride-gb67if`:**
   - PR #303 fusionado: documentos ordenados (fin-13 → fin-14 → fin-10 → fin-11; fin-15 aprobada), flu-6, consulta legal
     y **13a** (migración **081**, `estadoCobro`, C80–C93).

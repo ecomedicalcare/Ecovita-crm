@@ -1,158 +1,83 @@
 {
   "fecha": "2026-12-08",
   "perfil": "modesto",
+  "veces": 3,
+  "estanciaMs": 6000,
   "temas": [
     {
       "tema": "claro",
       "rutas": [
         {
           "ruta": "inicio",
-          "titulo": 4964,
-          "listo": 9338,
-          "kb": 2003,
-          "pedidos": 257,
+          "titulo": 3540,
+          "listo": 3540,
+          "kb": 524,
+          "pedidos": 26,
           "kb2": 39,
-          "cambio": 710,
+          "cambio": 762,
           "saltos": 0.025,
-          "fps": 23,
-          "largas": 233
+          "fps": 15,
+          "largas": 2566
         },
         {
           "ruta": "agenda",
-          "titulo": 2758,
-          "listo": 3848,
+          "titulo": 3318,
+          "listo": 4225,
           "kb": 643,
           "pedidos": 49,
           "kb2": 37,
-          "cambio": 937,
-          "saltos": 0,
-          "fps": 24,
-          "largas": 505
-        },
-        {
-          "ruta": "pacientes",
-          "titulo": 3239,
-          "listo": 9809,
-          "kb": 1985,
-          "pedidos": 260,
-          "kb2": 25,
-          "cambio": 881,
+          "cambio": 1125,
           "saltos": 0,
           "fps": 19,
-          "largas": 105
-        },
-        {
-          "ruta": "contactos",
-          "titulo": 2442,
-          "listo": 2708,
-          "kb": 417,
-          "pedidos": 19,
-          "kb2": 29,
-          "cambio": 756,
-          "saltos": 0,
-          "fps": 14,
-          "largas": 1160
-        },
-        {
-          "ruta": "ordenes",
-          "titulo": 2579,
-          "listo": 2824,
-          "kb": 440,
-          "pedidos": 27,
-          "kb2": 25,
-          "cambio": 651,
-          "saltos": 0,
-          "fps": 14,
-          "largas": 875
-        },
-        {
-          "ruta": "contabilidad",
-          "titulo": 2452,
-          "listo": 3873,
-          "kb": 447,
-          "pedidos": 29,
-          "kb2": 24,
-          "cambio": 820,
-          "saltos": 0.018,
-          "fps": 15,
-          "largas": 401
-        }
-      ]
-    },
-    {
-      "tema": "oscuro",
-      "rutas": [
-        {
-          "ruta": "inicio",
-          "titulo": 3877,
-          "listo": 3877,
-          "kb": 525,
-          "pedidos": 27,
-          "kb2": 41,
-          "cambio": 636,
-          "saltos": 0.025,
-          "fps": 18,
-          "largas": 1477
-        },
-        {
-          "ruta": "agenda",
-          "titulo": 3120,
-          "listo": 4049,
-          "kb": 643,
-          "pedidos": 49,
-          "kb2": 37,
-          "cambio": 1403,
-          "saltos": 0,
-          "fps": 24,
-          "largas": 541
+          "largas": 1720
         },
         {
           "ruta": "pacientes",
-          "titulo": 2399,
-          "listo": 3598,
+          "titulo": 2697,
+          "listo": 3798,
           "kb": 541,
           "pedidos": 39,
           "kb2": 25,
-          "cambio": 864,
+          "cambio": 1519,
           "saltos": 0,
-          "fps": 19,
-          "largas": 677
+          "fps": 16,
+          "largas": 1927
         },
         {
           "ruta": "contactos",
-          "titulo": 2624,
-          "listo": 2787,
-          "kb": 417,
-          "pedidos": 19,
-          "kb2": 31,
-          "cambio": 545,
+          "titulo": 2950,
+          "listo": 4114,
+          "kb": 432,
+          "pedidos": 24,
+          "kb2": 29,
+          "cambio": 915,
           "saltos": 0,
-          "fps": 13,
-          "largas": 1949
+          "fps": 14,
+          "largas": 1143
         },
         {
           "ruta": "ordenes",
-          "titulo": 2851,
-          "listo": 2851,
+          "titulo": 3093,
+          "listo": 3093,
           "kb": 440,
           "pedidos": 27,
           "kb2": 23,
-          "cambio": 779,
+          "cambio": 1339,
           "saltos": 0,
-          "fps": 14,
-          "largas": 1265
+          "fps": 12,
+          "largas": 1328
         },
         {
           "ruta": "contabilidad",
-          "titulo": 2195,
-          "listo": 3593,
+          "titulo": 2645,
+          "listo": 3885,
           "kb": 447,
           "pedidos": 29,
           "kb2": 24,
-          "cambio": 694,
+          "cambio": 1055,
           "saltos": 0.018,
-          "fps": 14,
-          "largas": 274
+          "fps": 13,
+          "largas": 1157
         }
       ]
     }

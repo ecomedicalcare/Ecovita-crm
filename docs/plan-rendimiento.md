@@ -41,6 +41,11 @@ La línea base de hoy está en `docs/rendimiento/linea-base.json` (fase 0). Cada
 - **Estilos por módulo:** la hoja única se parte para que cada módulo traiga solo lo suyo.
 - **Servidor (SmarterASP):** archivos comprimidos y guardados en el navegador (`web.config`), para que la segunda visita
   casi no descargue nada.
+- **Hecho (8-dic, `docs/rendimiento/fase-1.json`, mediana de 3, perfil modesto):** precarga en cola (la pantalla
+  actual y sus datos salen junto con la sesión; las demás, de 3 en 3 cuando el equipo está libre). El código inicial
+  pasa de 289 a 250 KB comprimido, y `/assets` se guarda un año en el navegador. «Listo» baja entre 0,5 y 1,5 s en
+  Inicio, Pacientes, Contactos, Órdenes y Contabilidad. Agenda queda igual (+0,3 s, dentro del ruido). Partir la hoja de
+  estilos queda para el chat de la migración CSS, que la está reescribiendo.
 
 ### Fase 2 · Esqueleto de carga
 - Una pieza del kit con la forma de un módulo: cabecera, cifras, pestañas, filtros y filas. Aparece al instante en todos

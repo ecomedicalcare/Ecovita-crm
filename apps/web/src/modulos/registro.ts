@@ -1,20 +1,7 @@
-import { createElement, lazy, type ComponentType } from 'react';
+import type { ComponentType } from 'react';
+import { cargar } from './cargarPantalla';
 import { estadoVista, precargar } from '@/lib/consulta';
-import * as pac from './pacientes/api';
-import * as med from './medicos/api';
-import * as hc from './historia/api';
-import * as ag from './agenda/api';
-import * as dm from './docmed/api';
-import * as vd from './vademecum/api';
-import * as ct from './certificados/api';
-import * as ev from './evaluaciones/api';
-import * as pacs from './pacs/api';
-import * as ml from './medicolegal/api';
-import * as pl from './plantillas/api';
-import * as emp from './empresas/api';
 import { AREAS_CFG, AREA_HUB, FILTROS_EMP0, type PermisoPedido } from '@ecovita/shared';
-import { leerPerfil } from './perfil/api';
-import { FILTROS_INICIO, claveLista, listar as listarUsuarios } from './usuarios/api';
 /**
  * Registro de módulos MIGRADOS: de aquí salen las rutas (main.tsx). Migrar un módulo = crear su carpeta en
  * src/modulos/<modulo>/ y agregar UNA entrada aquí. El menú lateral NO se arma aquí: sale del catálogo del CRM
@@ -34,31 +21,10 @@ export interface Modulo {
   Pagina: ComponentType;
 }
 /**
- * Cada pantalla va en su propio archivo (la web inicial sigue siendo liviana), pero NO se descarga al abrirla:
- * precargarModulos() las baja todas una sola vez, en segundo plano, apenas se entra al sistema. Así cada módulo
- * abre al instante, sin «Cargando…».
+ * Precarga de datos con el código del módulo descargado aparte: así el código de cada módulo no entra en la carga inicial
+ * (plan de rendimiento, fase 1). El módulo suele estar ya en camino con su pantalla, así que el salto extra es mínimo.
  */
-const importadores: (() => Promise<unknown>)[] = [];
-const cargar = <T extends Record<string, ComponentType>>(importar: () => Promise<T>, nombre: keyof T): ComponentType => {
-  let lista: ComponentType | null = null;
-  const traer = () => importar().then((m) => (lista = m[nombre] as ComponentType));
-  importadores.push(traer);
-  const Perezosa = lazy(() => traer().then((c) => ({ default: c })));
-  // Ya descargada (precarga): se dibuja directo, sin pasar por el esqueleto ni un cuadro en blanco
-  return function Pagina() {
-    return createElement(lista ?? Perezosa);
-  };
-};
-let precargado = false;
-/** Descarga todas las pantallas registradas (una vez por sesión del navegador). */
-export function precargarModulos() {
-  if (precargado) return;
-  precargado = true;
-  const bajar = () => importadores.forEach((imp) => void imp().catch(() => undefined));
-  const ric = (window as Window & { requestIdleCallback?: (fn: () => void) => number }).requestIdleCallback;
-  if (ric) ric(bajar);
-  else window.setTimeout(bajar, 200);
-}
+const conApi = <M,>(importar: () => Promise<M>, usar: (m: M) => void) => () => void importar().then(usar).catch(() => undefined);
 export const MODULOS: Modulo[] = [
   { clave: 'dashboard', ruta: '/', Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio') },
   ...[{ k: 'configuracion', ruta: '/configuracion', P: cargar(() => import('./configuracion/PaginaCentro'), 'default') }, ...[...AREAS_CFG, AREA_HUB].map((a) => ({ k: a.k, ruta: `/configuracion/${a.clave}`, P: cargar(() => import('./configuracion/PaginaArea'), 'default') }))].map(({ k, ruta, P }) => ({ clave: k, ruta, permiso: 'puede_ver_configuracion' as const, Pagina: P })),
@@ -75,7 +41,7 @@ export const MODULOS: Modulo[] = [
   { clave: 'certificacion_ecf', ruta: '/certificacion-ecf', permiso: 'puede_cfg_contabilidad', Pagina: cargar(() => import('./certificacion/PaginaCertificacion'), 'default') },
   { clave: 'compras', ruta: '/compras', permiso: 'puede_ver_contabilidad', Pagina: cargar(() => import('./compras/PaginaCompras'), 'default') },
   { clave: 'inventario', ruta: '/inventario', permiso: 'puede_ver_inventario', Pagina: cargar(() => import('./inventario/PaginaInventario'), 'default') },
-  { clave: 'empresas', ruta: '/empresas', permiso: 'puede_ver_empresas', datos: () => precargar(emp.claveLista(FILTROS_EMP0), () => emp.listar(FILTROS_EMP0)), Pagina: cargar(() => import('./empresas/PaginaEmpresas'), 'PaginaEmpresas') },
+  { clave: 'empresas', ruta: '/empresas', permiso: 'puede_ver_empresas', datos: conApi(() => import('./empresas/api'), (emp) => { precargar(emp.claveLista(FILTROS_EMP0), () => emp.listar(FILTROS_EMP0)); }), Pagina: cargar(() => import('./empresas/PaginaEmpresas'), 'PaginaEmpresas') },
   { clave: 'empresas', ruta: '/empresas/:id', permiso: 'puede_ver_empresas', Pagina: cargar(() => import('./empresas/ficha/PaginaFichaEmp'), 'PaginaFichaEmp') },
   { clave: 'notas_evolucion', ruta: '/notas-evolucion', permiso: 'puede_ver_evaluaciones', Pagina: cargar(() => import('./notas/PaginaNotas'), 'default') },
   { clave: 'notas_evolucion', ruta: '/notas-evolucion/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./notas/nota/PaginaNota'), 'default') },
@@ -86,12 +52,12 @@ export const MODULOS: Modulo[] = [
     clave: 'pacientes',
     ruta: '/pacientes',
     permiso: 'puede_ver_pacientes',
-    datos: () => {
+    datos: conApi(() => import('./pacientes/api'), (pac) => {
       const f = estadoVista('pacientes', pac.FILTROS_INICIO);
       const per = estadoVista('pacientes:periodo', '12s');
       precargar(pac.claveLista(f), () => pac.listar(f));
       precargar(pac.claveStats(per), () => pac.stats(per));
-    },
+    }),
     Pagina: cargar(() => import('./pacientes/PaginaPacientes'), 'PaginaPacientes'),
   },
   {
@@ -99,7 +65,7 @@ export const MODULOS: Modulo[] = [
     clave: 'pacientes',
     ruta: '/pacientes/nuevo',
     permiso: 'puede_crear_pacientes',
-    datos: () => precargar(pac.CLAVE_OPCIONES, () => pac.opciones()),
+    datos: conApi(() => import('./pacientes/api'), (pac) => { precargar(pac.CLAVE_OPCIONES, () => pac.opciones()); }),
     Pagina: cargar(() => import('./pacientes/form/PaginaFormPaciente'), 'PaginaFormPaciente'),
   },
   {
@@ -120,7 +86,7 @@ export const MODULOS: Modulo[] = [
     clave: 'agenda',
     ruta: '/agenda',
     permiso: 'puede_ver_citas',
-    datos: () => { precargar(ag.CLAVE_OPCIONES, ag.opciones); precargar(ag.CLAVE_KPIS, ag.kpis); },
+    datos: conApi(() => import('./agenda/api'), (ag) => { precargar(ag.CLAVE_OPCIONES, ag.opciones); precargar(ag.CLAVE_KPIS, ag.kpis); }),
     Pagina: cargar(() => import('./agenda/PaginaAgenda'), 'PaginaAgenda'),
   },
   {
@@ -128,7 +94,7 @@ export const MODULOS: Modulo[] = [
     clave: 'recetas',
     ruta: '/recetas',
     permiso: 'puede_ver_indicaciones',
-    datos: () => precargar(dm.CLAVE_OPC, dm.opciones),
+    datos: conApi(() => import('./docmed/api'), (dm) => { precargar(dm.CLAVE_OPC, dm.opciones); }),
     Pagina: cargar(() => import('./docmed/PaginaDocs'), 'PaginaRecetas'),
   },
   {
@@ -136,7 +102,7 @@ export const MODULOS: Modulo[] = [
     clave: 'ordenes',
     ruta: '/ordenes',
     permiso: 'puede_ver_indicaciones',
-    datos: () => precargar(dm.CLAVE_OPC, dm.opciones),
+    datos: conApi(() => import('./docmed/api'), (dm) => { precargar(dm.CLAVE_OPC, dm.opciones); }),
     Pagina: cargar(() => import('./docmed/PaginaDocs'), 'PaginaOrdenes'),
   },
   {
@@ -144,7 +110,7 @@ export const MODULOS: Modulo[] = [
     clave: 'vademecum',
     ruta: '/vademecum',
     permiso: 'puede_ver_vademecum',
-    datos: () => { precargar(vd.CLAVE_RES, vd.resumen); precargar(vd.CLAVE_PERM, vd.permisos); },
+    datos: conApi(() => import('./vademecum/api'), (vd) => { precargar(vd.CLAVE_RES, vd.resumen); precargar(vd.CLAVE_PERM, vd.permisos); }),
     Pagina: cargar(() => import('./vademecum/PaginaVademecum'), 'PaginaVademecum'),
   },
   {
@@ -152,13 +118,13 @@ export const MODULOS: Modulo[] = [
     clave: 'certificados',
     ruta: '/certificados',
     permiso: 'puede_ver_certificados',
-    datos: () => { precargar(ct.CLAVE_OPC, ct.opciones); precargar(ct.CLAVE_PULSO, ct.pulso); },
+    datos: conApi(() => import('./certificados/api'), (ct) => { precargar(ct.CLAVE_OPC, ct.opciones); precargar(ct.CLAVE_PULSO, ct.pulso); }),
     Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
   },
   ...([['/pacs/nuevo', 'puede_crear_pacs', () => import('./pacs/nuevo/PaginaNuevo')], ['/pacs/plantillas', 'puede_editar_pacs', () => import('./pacs/plantillas/PaginaPlantillas')],
     ['/pacs/plantillas/:pid', 'puede_editar_pacs', () => import('./pacs/plantillas/editor/PaginaEditorPlantilla')], ['/pacs/:id/informe', 'puede_ver_pacs', () => import('./pacs/informe/PaginaInforme')],
     ['/pacs/:id', 'puede_ver_pacs', () => import('./pacs/estudio/PaginaEstudio')]] as const).map(([ruta, permiso, imp]) => ({ clave: 'pacs', ruta, permiso, Pagina: cargar(imp as () => Promise<{ default: ComponentType }>, 'default') })),
-  { clave: 'pacs', ruta: '/pacs', permiso: 'puede_ver_pacs', datos: () => precargar(pacs.CLAVE_OPC, pacs.opciones), Pagina: cargar(() => import('./pacs/lista/PaginaPacs'), 'default') },
+  { clave: 'pacs', ruta: '/pacs', permiso: 'puede_ver_pacs', datos: conApi(() => import('./pacs/api'), (pacs) => { precargar(pacs.CLAVE_OPC, pacs.opciones); }), Pagina: cargar(() => import('./pacs/lista/PaginaPacs'), 'default') },
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') }, // formulario (evaluacion-medica.php): nueva, ver y editar
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id', permiso: 'puede_ver_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id/editar', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
@@ -167,7 +133,7 @@ export const MODULOS: Modulo[] = [
     clave: 'evaluacion_medica',
     ruta: '/evaluacion_medica',
     permiso: 'puede_ver_evaluaciones',
-    datos: () => precargar(ev.CLAVE_OPC, ev.opciones),
+    datos: conApi(() => import('./evaluaciones/api'), (ev) => { precargar(ev.CLAVE_OPC, ev.opciones); }),
     Pagina: cargar(() => import('./evaluaciones/PaginaEvaluaciones'), 'default'),
   },
   {
@@ -188,7 +154,7 @@ export const MODULOS: Modulo[] = [
     // Plantillas (Documentos médicos: indicaciones, Certificados y Médico-legales). Sin `permiso` fijo: cada pestaña revisa el suyo.
     clave: 'plantillas',
     ruta: '/plantillas',
-    datos: () => precargar(pl.CLAVE_RES, pl.resumen),
+    datos: conApi(() => import('./plantillas/api'), (pl) => { precargar(pl.CLAVE_RES, pl.resumen); }),
     Pagina: cargar(() => import('./plantillas/PaginaPlantillas'), 'default'),
   },
   {
@@ -196,7 +162,7 @@ export const MODULOS: Modulo[] = [
     clave: 'documentos_legales',
     ruta: '/medico-legales',
     permiso: 'puede_ver_documentos_legales',
-    datos: () => { precargar(ml.CLAVE_OPC, ml.opciones); precargar(ml.claveStats('6m'), () => ml.stats(ml.claveStats('6m'))); },
+    datos: conApi(() => import('./medicolegal/api'), (ml) => { precargar(ml.CLAVE_OPC, ml.opciones); precargar(ml.claveStats('6m'), () => ml.stats(ml.claveStats('6m'))); }),
     Pagina: cargar(() => import('./medicolegal/PaginaMedicoLegales'), 'default'),
   },
   {
@@ -231,12 +197,12 @@ export const MODULOS: Modulo[] = [
     clave: 'historia_clinica',
     ruta: '/historia-clinica',
     permiso: 'puede_ver_historia_clinica',
-    datos: () => {
+    datos: conApi(() => import('./historia/api'), (hc) => {
       precargar(hc.CLAVE_OPCIONES, hc.opciones);
       precargar(hc.CLAVE_RESUMEN, hc.resumen);
       const f = estadoVista('historia', hc.FILTROS_INICIO);
       precargar(hc.claveLista(f), () => hc.listar(f));
-    },
+    }),
     Pagina: cargar(() => import('./historia/PaginaHistoria'), 'PaginaHistoria'),
   },
   {
@@ -250,11 +216,11 @@ export const MODULOS: Modulo[] = [
     // médico entra a lo suyo aunque no tenga puede_ver_medicos (la API decide qué puede ver).
     clave: 'medicos',
     ruta: '/medicos',
-    datos: () => {
+    datos: conApi(() => import('./medicos/api'), (med) => {
       precargar(med.CLAVE_OPCIONES, med.opciones);
       const f = estadoVista('medicos', med.FILTROS_DIR);
       precargar(med.claveLista(f), () => med.listar(f));
-    },
+    }),
     Pagina: cargar(() => import('./medicos/PaginaMedicos'), 'PaginaMedicos'),
   },
   {
@@ -265,7 +231,7 @@ export const MODULOS: Modulo[] = [
   {
     clave: 'perfil',
     ruta: '/perfil',
-    datos: () => precargar('/api/perfil', () => leerPerfil()),
+    datos: conApi(() => import('./perfil/api'), (pf) => { precargar('/api/perfil', () => pf.leerPerfil()); }),
     Pagina: cargar(() => import('./perfil/PaginaPerfil'), 'PaginaPerfil'),
   },
   {
@@ -278,10 +244,10 @@ export const MODULOS: Modulo[] = [
     clave: 'usuarios',
     ruta: '/gestionar-usuarios',
     soloSuperadmin: true,
-    datos: () => {
-      const f = estadoVista('usuarios', FILTROS_INICIO);
-      precargar(claveLista(f), () => listarUsuarios(f));
-    },
+    datos: conApi(() => import('./usuarios/api'), (us) => {
+      const f = estadoVista('usuarios', us.FILTROS_INICIO);
+      precargar(us.claveLista(f), () => us.listar(f));
+    }),
     Pagina: cargar(() => import('./usuarios/PaginaUsuarios'), 'PaginaUsuarios'),
   },
   {

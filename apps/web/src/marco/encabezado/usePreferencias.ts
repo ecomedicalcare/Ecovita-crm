@@ -65,7 +65,7 @@ export function usePreferencias() {
   // El servidor manda: al entrar se traen las guardadas y se aplican
   useEffect(() => {
     let vivo = true;
-    api<{ prefs: Preferencias }>('/api/preferencias')
+    pedirPreferencias()
       .then(({ prefs: p }) => {
         if (!vivo) return;
         const s = sanearPreferencias(p);
@@ -132,4 +132,16 @@ export function usePreferencias() {
   }, [guardar, prefs.paleta_defecto]);
 
   return { prefs, cambiar, restablecer, reemplazar };
+}
+
+let adelantadas: Promise<{ prefs: Preferencias }> | null = null;
+/** El arranque las pide apenas hay sesión (marco/arranque.ts); la pantalla usa esa respuesta una vez y después pide de nuevo. */
+export function adelantarPreferencias() {
+  adelantadas ??= api<{ prefs: Preferencias }>('/api/preferencias');
+  adelantadas.catch(() => undefined);
+}
+function pedirPreferencias() {
+  const p = adelantadas ?? api<{ prefs: Preferencias }>('/api/preferencias');
+  adelantadas = null;
+  return p;
 }
