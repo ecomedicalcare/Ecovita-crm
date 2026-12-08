@@ -19,6 +19,7 @@ export const ESTADOS: Record<EstadoCert, { lbl: string; ico: string; tono: 'ok' 
 };
 export const PESTANAS = [
   { valor: 'todos', etiqueta: 'Todos', icono: 'layers', color: '#0284c7' },
+  { valor: 'borrador', etiqueta: 'Borradores', icono: 'file-pen-line', color: '#d97706' },
   { valor: 'activo', etiqueta: 'Activos', icono: 'circle-check', color: '#059669' },
   { valor: 'por_vencer', etiqueta: 'Por vencer', icono: 'clock', color: '#d97706' },
   { valor: 'vencido', etiqueta: 'Vencidos', icono: 'timer-off', color: '#dc2626' },

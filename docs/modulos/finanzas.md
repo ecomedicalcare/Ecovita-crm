@@ -743,7 +743,7 @@ vacío: entonces el certificado se emite al crear, como siempre.
   solo si su orden lo permite y con «Entregar informes y documentos». El PDF del borrador y el retenido salen como vista
   previa (sin firma, sellos ni QR, con el aviso `retenido`); el QR público da 403 `entrega_retenida` hasta que se pague,
   salvo que ya se haya entregado.
-- **Pantalla de Certificados:** estado «Borrador» (lista, detalle, PDF), botón **«Emitir»** y «Vista previa» en el
+- **Pantalla de Certificados (aprobada por Carlos, 8-dic):** pestaña **«Borradores»** con su contador, estado «Borrador» (lista, detalle, PDF), botón **«Emitir»** y «Vista previa» en el
   borrador, sin «Enviar» ni «Verificación» hasta emitirlo; el modal dice «Borrador guardado» y no envía nada.
 - **Notas de evolución (D7):** firmar no se bloquea (registrar la atención es obligación legal). El PDF hereda la orden
   de su evaluación o consulta: retenida, sale sin firma ni sello y con el aviso.
