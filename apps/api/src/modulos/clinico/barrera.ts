@@ -37,6 +37,20 @@ export function mensajeCobro(estado: string, factura: string | null, saldo: numb
   return `${que} se entrega cuando se pague la factura${factura ? ` ${factura}` : ''} (saldo ${rd(saldo)}). Ya puede firmarse y el médico tratante lo recibe; solo se retiene la entrega al paciente.`;
 }
 
+/**
+ * H2 (cierre de fin-13, auditor-flujos): con fin-13 encendido, el estudio PACS, la evaluación y el certificado no se crean
+ * a mano sin orden: nacen de su factura (Caja, POS o Agenda) o de «Atender sin factura» en la Agenda.
+ */
+export async function exigirPuertaConOrden(que: string): Promise<void> {
+  if (await fin13Activo())
+    throw err(`Factura primero: ${que} nace de su factura (Caja o Agenda) o de «Atender sin factura» en la Agenda; ya no se crea a mano.`, 409, 'factura_primero');
+}
+
+/** D10 en el PDF: con fin-13, quien no tiene «Entregar informes y documentos» ve el PDF como vista previa. */
+export async function sinPermisoEntrega(q?: Quien | null): Promise<boolean> {
+  return !!q && (await fin13Activo()) && !puede(q, 'puede_entregar_documentos');
+}
+
 /** ¿Se puede entregar? Sin lanzar: para el QR público y las listas (H16). Sin orden = sí. */
 export async function puedeEntregar(ordenId: number | null): Promise<boolean> {
   if (!ordenId) return true;

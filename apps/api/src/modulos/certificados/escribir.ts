@@ -59,6 +59,7 @@ export async function crear(q: Quien, i: I, p: Peticion) {
   const r = await tx(async (cx) => {
     await cx.query(`SELECT pg_advisory_xact_lock(hashtext('cert_numero'))`);
     const orden = borrador ? await ordenCert(pac, Number(i.orden_id) || 0, cx) : null;
+    if (borrador && !orden) throw err('Factura primero: este paciente no tiene un certificado facturado pendiente. Factúralo en Caja o en la Agenda (o atiéndelo sin factura) y vuelve a crearlo.', 409, 'factura_primero');
     const numero = borrador ? null : await siguienteNumero(cx), codigo = borrador ? null : await codigoCorto(cx);
     const fila = await uno<{ id: number }>(`INSERT INTO documentos.certificados (numero_certificado, paciente_id, empresa_id, evaluacion_id, renovado_de_id, medico_usuario_id, medico_ref_id,
         medico_cofirmante_id, tipo_certificado, idioma_certificado, diagnostico, reposo_dias, fecha_inicio, fecha_fin, observaciones, apto, qr_token, codigo_corto, texto_personalizado,

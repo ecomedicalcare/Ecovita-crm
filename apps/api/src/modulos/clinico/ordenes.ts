@@ -43,7 +43,8 @@ export async function ordenesDeFactura(t: Cliente, docId: number, uid: number): 
       d.cita_id::int AS cita FROM ventas.documentos d LEFT JOIN finanzas.contactos k ON k.id = d.contacto_id LEFT JOIN agenda.citas ci ON ci.id = d.cita_id
     WHERE d.id = :id AND d.tipo = 'factura' AND d.estado NOT IN ('borrador', 'anulada') AND d.deleted_at IS NULL`, { id: docId }, t);
   if (!d?.pid) return vacio(); // sin paciente (consumidor final): nacen cuando se vincula su ficha a la cita
-  if (d.cita) await enlazarEstudios(t, docId, d.cita);
+  // La cita se bloquea: «Atender sin factura» de la misma cita espera a esta factura (y la ve), sin duplicar órdenes
+  if (d.cita) { await uno(`SELECT 1 AS x FROM agenda.citas WHERE id = :c FOR UPDATE`, { c: d.cita }, t); await enlazarEstudios(t, docId, d.cita); }
   const ls = await sel<{ id: number; item: number; servicio: string; cant: number; ce: number | null; med: number | null }>(`SELECT l.id::int AS id, l.item_id::int AS item,
       ${SERVICIO_SQL} AS servicio, greatest(1, ceil(l.cantidad))::int AS cant, l.cita_estudio_id::int AS ce, l.medico_id::int AS med
     FROM ventas.lineas l JOIN finanzas.items i ON i.id = l.item_id LEFT JOIN finanzas.item_subcategorias sc ON sc.id = i.subcategoria_id
@@ -54,7 +55,9 @@ export async function ordenesDeFactura(t: Cliente, docId: number, uid: number): 
     if (l.ce && (await uno(`SELECT 1 AS x FROM clinico.ordenes WHERE cita_estudio_id = :ce AND origen = 'ars' AND estado <> 'anulada'`, { ce: l.ce }, t))) continue;
     for (let unidad = 1; unidad <= Math.min(l.cant, 50); unidad++) {
       // 13e: la urgencia atendida sin factura se queda con su orden (y su estudio o evaluación): solo pasa a esta línea
-      if (await adoptarOrden(t, { pid: d.pid, doc: docId, linea: l.id, unidad, item: l.item, ce: unidad === 1 ? l.ce : null })) { r.ordenes++; continue; }
+      if (await adoptarOrden(t, { pid: d.pid, doc: docId, linea: l.id, unidad, item: l.item, ce: unidad === 1 ? l.ce : null, cita: d.cita })) { r.ordenes++; continue; }
+      // El estudio de la cita ya tiene su orden: se vuelve a ligar si su factura se anuló (lo firmado se recupera) o se deja
+      if (unidad === 1 && l.ce && (await religar(t, l.ce, docId, l.id))) { r.ordenes++; continue; }
       const o = await uno<{ id: number }>(`INSERT INTO clinico.ordenes (servicio, origen, paciente_id, cita_id, cita_estudio_id, item_id, factura_id, factura_linea_id, unidad, creado_por)
         VALUES (:s, 'factura', :p, :c, :ce, :i, :f, :l, :u, :uid)
         ON CONFLICT (factura_linea_id, unidad) WHERE factura_linea_id IS NOT NULL AND estado <> 'anulada' DO NOTHING RETURNING id::int AS id`,
@@ -66,6 +69,22 @@ export async function ordenesDeFactura(t: Cliente, docId: number, uid: number): 
     }
   }
   return r;
+}
+
+/**
+ * Re-facturar lo que se anuló (flujo-6 §6): la orden vigente del mismo estudio de la cita (p. ej. «informado» con su
+ * factura anulada o su línea acreditada) pasa a la línea nueva con su registro y su informe. Si ya tiene una factura
+ * válida, no se crea otra orden (índice `ordenes_ce_uq`, migración 086). Devuelve true si el estudio ya tenía su orden.
+ */
+async function religar(t: Cliente, ce: number, doc: number, linea: number): Promise<boolean> {
+  const o = await uno<{ id: number; valida: boolean }>(`SELECT o.id::int AS id, (d.id IS NOT NULL AND d.estado <> 'anulada' AND NOT coalesce(l.total > 0 AND (SELECT coalesce(sum(n.total), 0)
+        FROM ventas.lineas n JOIN ventas.documentos nc ON nc.id = n.documento_id AND nc.tipo = 'nota_credito' AND nc.estado <> 'anulada' AND nc.deleted_at IS NULL
+        WHERE n.linea_origen_id = l.id) >= l.total - 0.005, false)) AS valida
+    FROM clinico.ordenes o LEFT JOIN ventas.documentos d ON d.id = o.factura_id LEFT JOIN ventas.lineas l ON l.id = o.factura_linea_id
+    WHERE o.cita_estudio_id = :ce AND o.estado <> 'anulada' AND o.origen <> 'ars' ORDER BY o.id LIMIT 1 FOR UPDATE OF o`, { ce }, t);
+  if (!o) return false;
+  if (!o.valida) await ej(`UPDATE clinico.ordenes SET factura_id = :d, factura_linea_id = :l, unidad = 1, por_facturar = false WHERE id = :id`, { d: doc, l: linea, id: o.id }, t);
+  return true;
 }
 
 /** D4 · ARS al 100 %: la cita completada con su reclamo vigente y sin nada que pague el paciente deja una orden por estudio. */

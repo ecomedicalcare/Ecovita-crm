@@ -4,6 +4,7 @@ import type { Peticion } from '../acceso/registro';
 import { sanear } from '../medicolegal/plantillas';
 import { err, exigir, log, plano, puede, s, type Quien } from './comun';
 import { origenAbierto, origenNota } from './origen';
+import { exigirNoAnulado } from '../clinico/anular';
 
 /**
  * Escrituras del formulario (nota-evolucion-actions.php › guardar y finalizar) y la adenda (F2). Corrige del CRM: código
@@ -64,6 +65,10 @@ export async function firmarNota(q: Quien, id: number, p: Peticion) {
   if (n.estado !== 'borrador') throw err('Esta nota ya no está en borrador.', 409, 'estado');
   if (!plano(n.analisis) || !plano(n.plan)) throw err('Completa al menos Análisis y Plan antes de firmar.');
   if (!n.mf || !n.activo) throw err('Elige el médico que firma la nota (debe estar activo).');
+  // fin-13 (D7): firmar la nota no se frena por el cobro, pero sí si la orden de su evaluación o consulta se anuló con su factura
+  const o = await uno<{ o: number | null }>(`SELECT coalesce(e.orden_id, c.orden_id)::int AS o FROM clinico.notas_evolucion n LEFT JOIN clinico.evaluaciones e ON e.id = n.evaluacion_id
+    LEFT JOIN clinico.hc_consultas c ON c.id = n.consulta_id WHERE n.id = :id`, { id });
+  await exigirNoAnulado(o?.o ?? null, 'El servicio de esta nota');
   await uno(`UPDATE clinico.notas_evolucion SET estado = 'finalizado', firmado_en = now(), firmado_por = :u WHERE id = :id RETURNING id`, { id, u: q.uid });
   await log(q, 'firmar_nota', `Nota ${s(n.codigo)} firmada`, p, id);
   return { ok: true, msg: `Nota ${s(n.codigo)} firmada.` };

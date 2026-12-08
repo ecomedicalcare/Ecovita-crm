@@ -54,7 +54,7 @@ export const GET: Record<string, AccionGet> = {
   // pacs-3 · informe
   informe: (sp) => datosInforme(sp.get('id')),
   firma: (sp) => firmaMedico(id(sp.get('id'))),
-  pdf_ctx: (sp) => pdfCtxPacs(sp.get('id'), sp.get('medico')),
+  pdf_ctx: (sp, { q }) => pdfCtxPacs(sp.get('id'), sp.get('medico'), q),
   // pacs-3c · plantillas
   plantillas: (_, { q }) => listaPlantillas(q),
   centro: async () => ({ centro: await centroPacs() }),

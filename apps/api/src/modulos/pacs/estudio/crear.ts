@@ -4,6 +4,7 @@ import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
 import { numeroEstudio } from './numero';
 import { avisarUrgente } from './urgente';
+import { exigirPuertaConOrden } from '../../clinico/barrera';
 
 /**
  * crear_estudio del CRM: valida paciente activo, modalidad y tipo; número MOD-AÑO-000001; vigencia de las imágenes
@@ -12,6 +13,7 @@ import { avisarUrgente } from './urgente';
  */
 export async function crearEstudio(q: Quien, i: Entrada, p: Peticion): Promise<{ id: number; numero: string; msg: string }> {
   exigir(puede(q, 'puede_crear_pacs'), 'No tienes permiso para crear estudios.');
+  await exigirPuertaConOrden('el estudio'); // fin-13 (H2)
   const pac = id(i.paciente_id);
   const modalidad = s(i.modalidad).toUpperCase() as ModalidadPacs;
   const tipo = texto(i.tipo_estudio, 140);

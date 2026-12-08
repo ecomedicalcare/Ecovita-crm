@@ -1,5 +1,5 @@
 import { fin13Activo } from '../clinico/ordenes';
-import { puedeEntregar } from '../clinico/barrera';
+import { exigirEntregaPublica, puedeEntregar, sinPermisoEntrega } from '../clinico/barrera';
 import { APTITUD_EVAL, limpiarAptitudDet, type PdfCtxEval, type ValidarEval } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { permitir } from '@/lib/limites';
@@ -39,7 +39,7 @@ export async function pdfCtx(q: Quien, id: number, medicoId: number): Promise<Pd
     FROM clinico.evaluacion_archivos WHERE evaluacion_id = :id AND deleted_at IS NULL ORDER BY categoria, creado_en`, { id })).map((r) => ({ categoria: s(r.categoria), nombre: s(r.nombre) })) : [];
   const esp = [s(m?.esp), s(m?.sub)].filter(Boolean).join(' · ');
   // fin-13d (D1): con la entrega retenida por el cobro, el PDF sale como vista previa (sin firma, sello ni QR)
-  const retenido = !!e && (await fin13Activo()) && !(await puedeEntregar(Number(e.orden) || null));
+  const retenido = !!e && (((await fin13Activo()) && !(await puedeEntregar(Number(e.orden) || null))) || (await sinPermisoEntrega(q)));
   return {
     centro: {
       nombre: await cfgTexto('clinic_name', 'Ecognia'), comercial: await cfgTexto('clinic_nombre_com', ''), slogan: await cfgTexto('clinic_slogan', 'Unidad Médica Diagnóstica'),
@@ -78,7 +78,7 @@ export async function validarEval(token: string, ip: string): Promise<ValidarEva
   // 20 intentos cada 10 minutos por IP, compartido entre procesos (seguridad.limites, auditoría H-10)
   if (!(await permitir(`eval:${ip}`, 20, 600))) throw err('Demasiados intentos de validación desde su conexión. Espere unos minutos e inténtelo de nuevo.', 429, 'limite');
   if (!/^[a-f0-9]{32}$/.test(token)) throw err('El código de verificación no es válido.', 400, 'token');
-  const r = await uno<Fila>(`SELECT e.codigo, e.estado, e.aptitud, e.aptitud_det, coalesce(e.aptitud_restricciones, '') AS libre, coalesce(e.lab_puesto, '') AS puesto,
+  const r = await uno<Fila>(`SELECT e.codigo, e.estado, e.orden_id::int AS orden, e.aptitud, e.aptitud_det, coalesce(e.aptitud_restricciones, '') AS libre, coalesce(e.lab_puesto, '') AS puesto,
       coalesce(nullif(e.lab_empresa_nombre, ''), emp.nombre_comercial, emp.nombre) AS empresa, to_char(e.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS firmado,
       e.fecha_vencimiento::text AS fv, (e.fecha_vencimiento - current_date)::int AS dr,
       p.nombre AS pn, coalesce(p.apellido, '') AS pa, coalesce(p.cedula, '') AS pc, coalesce(p.pasaporte, '') AS pp,
@@ -89,6 +89,8 @@ export async function validarEval(token: string, ip: string): Promise<ValidarEva
   if (!r) throw err('No se encontró ninguna evaluación con este código de verificación.', 404, 'no_encontrado');
   const dr = r.dr == null ? null : Number(r.dr);
   const estado: ValidarEval['estado'] = r.estado === 'anulado' ? 'anulada' : r.estado !== 'finalizado' ? 'sin_firmar' : dr !== null && dr < 0 ? 'vencida' : 'vigente';
+  // H16: el QR de la evaluación vigente se retiene como el de PACS y Certificados mientras la entrega lo esté (envíos frenados = nunca salió)
+  if (estado === 'vigente') await exigirEntregaPublica(Number(r.orden) || null, false);
   const vale = estado === 'vigente', det = limpiarAptitudDet(r.aptitud_det), apt = APTITUD_EVAL.find(([k]) => k === r.aptitud);
   const c = await centroVal();
   return {

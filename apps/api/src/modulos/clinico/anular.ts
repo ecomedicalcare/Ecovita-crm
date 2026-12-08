@@ -11,7 +11,7 @@ import { err } from '../ventas/comun';
  *   Se le deja una tarea al médico firmante.
  * Si el reclamo a la ARS se anula (la cita dejó de estar completada), sus órdenes de la ARS también.
  */
-export type Alcance = { factura: number } | { lineas: number[] } | { arsCita: number };
+export type Alcance = { factura: number } | { lineas: number[] } | { arsCita: number } | { porFacturarCita: number } | { ordenes: number[] };
 export interface OrdenesAnuladas { anuladas: string[]; firmadas: string[] }
 
 type Orden = { id: number; paciente: number | null; cita: number | null; pacs: string | null; pacs_firmado: boolean; med_pacs: number | null;
@@ -28,7 +28,8 @@ async function lineasAcreditadas(t: Cliente, lineas: number[]): Promise<number[]
 export async function anularOrdenes(t: Cliente, a: Alcance, motivo: string, uid: number): Promise<OrdenesAnuladas> {
   const r: OrdenesAnuladas = { anuladas: [], firmadas: [] };
   const lineas = 'lineas' in a ? await lineasAcreditadas(t, a.lineas) : [];
-  const donde = 'factura' in a ? 'o.factura_id = :f' : 'lineas' in a ? 'o.factura_linea_id = ANY(:ls::bigint[])' : `o.cita_id = :c AND o.origen = 'ars'`;
+  const donde = 'factura' in a ? 'o.factura_id = :f' : 'lineas' in a ? 'o.factura_linea_id = ANY(:ls::bigint[])' : 'ordenes' in a ? 'o.id = ANY(:os::bigint[])'
+    : 'porFacturarCita' in a ? 'o.cita_id = :c AND o.por_facturar' : `o.cita_id = :c AND o.origen = 'ars'`;
   if ('lineas' in a && !lineas.length) return r;
   const os = await sel<Orden>(`SELECT o.id::int AS id, o.paciente_id::int AS paciente, o.cita_id::int AS cita,
       e.numero_estudio AS pacs, coalesce(e.estado IN ('informado', 'entregado'), false) AS pacs_firmado, m.usuario_id::int AS med_pacs,
@@ -36,7 +37,7 @@ export async function anularOrdenes(t: Cliente, a: Alcance, motivo: string, uid:
     FROM clinico.ordenes o LEFT JOIN pacs.estudios e ON e.orden_id = o.id AND e.deleted_at IS NULL LEFT JOIN clinico.medicos m ON m.id = e.medico_interpreta_id
       LEFT JOIN clinico.evaluaciones v ON v.orden_id = o.id AND v.deleted_at IS NULL
     WHERE ${donde} AND o.estado <> 'anulada' ORDER BY o.id FOR UPDATE OF o`,
-  { f: 'factura' in a ? a.factura : null, ls: lineas, c: 'arsCita' in a ? a.arsCita : null }, t);
+  { f: 'factura' in a ? a.factura : null, ls: lineas, os: 'ordenes' in a ? a.ordenes : [], c: 'arsCita' in a ? a.arsCita : 'porFacturarCita' in a ? a.porFacturarCita : null }, t);
   const m = motivo.slice(0, 250);
   for (const o of os) {
     const codigo = o.pacs ?? o.eva ?? `orden #${o.id}`;
@@ -54,6 +55,26 @@ export async function anularOrdenes(t: Cliente, a: Alcance, motivo: string, uid:
     r.anuladas.push(codigo);
   }
   return r;
+}
+
+/**
+ * D5 + H11 · Nota de crédito por cantidad: por cada unidad acreditada (entera) se anula una orden de la línea, de la unidad
+ * más alta a la más baja y sin tocar lo firmado. Las notas por monto no anulan órdenes (la línea completa ya lo hace).
+ */
+export async function anularUnidades(t: Cliente, lineas: number[], motivo: string, uid: number): Promise<OrdenesAnuladas> {
+  const fuera: number[] = [];
+  for (const l of lineas) {
+    const x = await uno<{ acreditadas: number; anuladas: number }>(`SELECT floor(coalesce((SELECT sum(n.cantidad) FROM ventas.lineas n JOIN ventas.documentos d ON d.id = n.documento_id
+        WHERE n.linea_origen_id = :l AND NOT coalesce(n.por_monto, false) AND d.tipo = 'nota_credito' AND d.estado <> 'anulada' AND d.deleted_at IS NULL), 0))::int AS acreditadas,
+      (SELECT count(*)::int FROM clinico.ordenes WHERE factura_linea_id = :l AND estado = 'anulada') AS anuladas`, { l }, t);
+    const faltan = (x?.acreditadas ?? 0) - (x?.anuladas ?? 0);
+    if (faltan <= 0) continue;
+    fuera.push(...(await sel<{ id: number }>(`SELECT o.id::int AS id FROM clinico.ordenes o WHERE o.factura_linea_id = :l AND o.estado IN ('solicitado', 'en_proceso')
+        AND NOT EXISTS (SELECT 1 FROM pacs.estudios e WHERE e.orden_id = o.id AND e.estado IN ('informado', 'entregado'))
+        AND NOT EXISTS (SELECT 1 FROM clinico.evaluaciones v WHERE v.orden_id = o.id AND v.estado = 'finalizado')
+      ORDER BY o.unidad DESC LIMIT :n`, { l, n: faltan }, t)).map((o) => o.id));
+  }
+  return fuera.length ? anularOrdenes(t, { ordenes: fuera }, motivo, uid) : { anuladas: [], firmadas: [] };
 }
 
 /** El informe firmado se queda, pero su factura ya no vale: el médico que lo firmó lo sabe por una tarea de hoy. */

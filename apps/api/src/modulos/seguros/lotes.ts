@@ -70,7 +70,7 @@ export async function crearLote(q: Quien, i: Record<string, unknown>, p: Peticio
     return id;
   });
   let e: { numero?: string; ncf?: string };
-  try { e = await emitirVenta(q, g.id, p); } catch (x) {
+  try { e = await emitirVenta(q, g.id, p, undefined, { sinLimite: true }); } catch (x) { // el reclamo a la ARS no se frena por el límite
     // Nada a medias: si la factura no se pudo emitir, los reclamos vuelven a «por reclamar» y el lote y el borrador se quitan
     await tx(async (c) => {
       await ej(`UPDATE finanzas.ars_reclamos SET estado = 'por_reclamar', lote_id = NULL WHERE lote_id = :l`, { l: lote }, c);

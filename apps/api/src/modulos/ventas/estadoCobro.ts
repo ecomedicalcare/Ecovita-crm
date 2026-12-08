@@ -33,9 +33,9 @@ const SQL = `SELECT o.estado, o.por_facturar, o.origen,
     coalesce(length(btrim(d.cortesia_motivo)) > 0, false) AS cortesia,
     coalesce(l.total > 0 AND (SELECT coalesce(sum(n.total), 0) FROM ventas.lineas n
         JOIN ventas.documentos nc ON nc.id = n.documento_id AND nc.tipo = 'nota_credito' AND nc.estado <> 'anulada' AND nc.deleted_at IS NULL
-       WHERE n.linea_origen_id = l.id) >= l.total, false) AS linea_acreditada,
+       WHERE n.linea_origen_id = l.id) >= l.total - 0.005, false) AS linea_acreditada,
     (o.origen = 'ars' AND EXISTS (SELECT 1 FROM finanzas.ars_reclamos r WHERE r.cita_id = o.cita_id AND r.estado <> 'anulado')) AS cubierto_ars,
-    coalesce(k.credito_aprobado AND (coalesce(k.limite_credito, 0) = 0 OR (SELECT coalesce(sum(v.total - v.pagado - v.acreditado), 0)
+    coalesce(k.credito_aprobado AND (coalesce(k.limite_credito, 0) = 0 OR (SELECT coalesce(sum((v.total - v.pagado - v.acreditado) * coalesce(nullif(v.tasa_cambio, 0), 1)), 0)
         FROM ventas.documentos v WHERE v.contacto_id = k.id AND v.tipo = 'factura' AND v.estado IN ('emitida', 'parcial', 'vencida')
          AND v.deleted_at IS NULL) <= k.limite_credito), false) AS credito_aprobado
   FROM clinico.ordenes o
@@ -60,7 +60,8 @@ export async function estadoCobro(ordenId: number, c?: Cliente): Promise<EstadoC
     factura: f.factura_id
       ? { estado: f.factura_estado ?? '', total: Number(f.total), pagado: Number(f.pagado), acreditado: Number(f.acreditado), cortesia: f.cortesia }
       : null,
-    lineaAcreditada: f.linea_acreditada,
+    // La orden de la ARS cuyo reclamo se anuló queda «anulada» (no «atendida sin factura»)
+    lineaAcreditada: f.linea_acreditada || (f.origen === 'ars' && !f.cubierto_ars),
     cubiertoArs: f.cubierto_ars,
     creditoAprobado: f.credito_aprobado,
   });

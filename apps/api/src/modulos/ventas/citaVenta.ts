@@ -16,7 +16,7 @@ import { err, s } from './comun';
  * - La cita elegida en el POS tiene que ser del mismo paciente, de hoy, sin cobrar y sin otra factura (H6).
  * Lo clínico (insumos, PACS y evaluación) se hace después del commit con `realizarCita`.
  */
-export interface OpcCita { pos?: boolean; elegida?: number; medico?: number | null; en?: string | null }
+export interface OpcCita { pos?: boolean; elegida?: number; medico?: number | null; en?: string | null; /** fin-13f: se cobra al momento o es el lote a la ARS: no cuenta contra el límite de crédito. */ sinLimite?: boolean }
 export interface CitaCreada { cita: number; paciente: number | null; nueva: boolean }
 
 export async function citaDeVenta(t: Cliente, docId: number, uid: number, o: OpcCita = {}): Promise<CitaCreada | null> {
