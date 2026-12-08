@@ -37,7 +37,7 @@ export async function exportarCitas(q: Quien, s: URLSearchParams, p: Peticion) {
   await log(q, 'exportar_citas', `Exportación de ${citas.length} citas (${desde} a ${hasta})`, p);
   return {
     citas, total: t?.total ?? 0, n_total: t?.n ?? 0, desde, hasta,
-    clinica: { nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), especialidad: await cfgTexto('clinic_specialty', ''), direccion: await cfgTexto('clinic_address', ''),
+    clinica: { nombre: await cfgTexto('clinic_name', 'Ecognia'), especialidad: await cfgTexto('clinic_specialty', ''), direccion: await cfgTexto('clinic_address', ''),
       telefono: await cfgTexto('clinic_phone', ''), email: await cfgTexto('clinic_email', ''), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))) || null },
   };
 }

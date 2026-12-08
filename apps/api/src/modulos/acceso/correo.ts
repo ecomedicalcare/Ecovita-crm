@@ -28,7 +28,7 @@ export async function enviarCorreo(
 ): Promise<boolean> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) return false;
   const e = env();
-  const clinica = (await cfgTexto('clinic_name', 'Ecomedicc')) || 'Ecomedicc';
+  const clinica = (await cfgTexto('clinic_name', 'Ecognia')) || 'Ecognia';
   const color = '#0e7490';
   const cuerpo = parrafos.map((p) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#334155;">${conSaltos(p)}</p>`).join('');
   const btn = boton?.url

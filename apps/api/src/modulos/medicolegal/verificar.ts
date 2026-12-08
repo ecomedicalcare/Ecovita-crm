@@ -16,7 +16,7 @@ const limite = (ip: string) => permitir(`dl:${ip}`, 30, 600);
 const iniciales = (t: string) => t.trim().split(/\s+/).filter(Boolean).map((w) => `${[...w][0]!.toUpperCase()}.`).join(' ');
 
 export async function verificar(codigo: string, h0: string, ip: string): Promise<VerificacionDl> {
-  const clinica = (await cfgTexto('clinic_name', 'ECOMEDICC')) || 'ECOMEDICC';
+  const clinica = (await cfgTexto('clinic_name', 'Ecognia')) || 'Ecognia';
   const huella = h0.replace(/[^A-Za-z0-9]/g, '').toUpperCase(), num = numDesdeCodigo(codigo);
   if (!(await limite(ip)) || !num || !huella) return { resultado: 'invalido', clinica, doc: null };
   const { w, p } = porNumero(num);

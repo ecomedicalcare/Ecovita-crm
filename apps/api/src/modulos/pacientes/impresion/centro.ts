@@ -36,7 +36,7 @@ export async function centroDoc(): Promise<CentroDoc> {
   const v = (k: string, def = '') => d[k] || def;
   const logo = limpiar(await imgPara(v('clinic_logo_path', 'images/logoadmin.png')));
   const datos: CentroDoc = {
-    nombre: v('clinic_name', v('clinic_nombre_com', 'ECOMEDICC')),
+    nombre: v('clinic_name', v('clinic_nombre_com', 'Ecognia')),
     especialidad: v('clinic_specialty', v('clinic_especialidad', 'Unidad Médica Diagnóstica')),
     direccion: v('clinic_address'),
     telefono: v('clinic_phone'),

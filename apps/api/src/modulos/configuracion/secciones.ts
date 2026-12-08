@@ -68,7 +68,7 @@ async function extraCert() {
       AND extract(year FROM fecha_emision AT TIME ZONE 'America/Santo_Domingo') = extract(year FROM now() AT TIME ZONE 'America/Santo_Domingo')`).catch(anotar('configuracion', null));
   return {
     proximo: await siguienteNumero().catch(() => ''), emitidos: r?.e ?? 0, vigentes: r?.v ?? 0, porVencer: r?.p ?? 0,
-    clinica: (await cfgTexto('clinic_name', '')) || (await cfgTexto('clinic_nombre_com', 'ECOMEDICC')), rnc: await cfgTexto('clinic_rnc', ''),
+    clinica: (await cfgTexto('clinic_name', '')) || (await cfgTexto('clinic_nombre_com', 'Ecognia')), rnc: await cfgTexto('clinic_rnc', ''),
     telefono: await cfgTexto('clinic_phone', ''), direccion: await cfgTexto('clinic_address', ''), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))) || null,
   };
 }
@@ -80,7 +80,7 @@ async function extraEval() {
       count(*) FILTER (WHERE (creado_en AT TIME ZONE 'America/Santo_Domingo')::date = (now() AT TIME ZONE 'America/Santo_Domingo')::date)::int AS h,
       count(*) FILTER (WHERE estado = 'borrador')::int AS b
     FROM clinico.evaluaciones WHERE deleted_at IS NULL AND coalesce(estado, '') <> 'anulado'`).catch(anotar('configuracion', null));
-  return { mes: r?.m ?? 0, hoy: r?.h ?? 0, borradores: r?.b ?? 0, clinica: (await cfgTexto('clinic_name', '')) || 'ECOMEDICC' };
+  return { mes: r?.m ?? 0, hoy: r?.h ?? 0, borradores: r?.b ?? 0, clinica: (await cfgTexto('clinic_name', '')) || 'Ecognia' };
 }
 /** Pulso de Documentos legales: firmados este mes, por firmar (y atrasados), revocados del año, plantillas y % en modo paciente. */
 async function extraDl() {

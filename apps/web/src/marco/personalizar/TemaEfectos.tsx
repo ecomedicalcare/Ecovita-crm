@@ -7,6 +7,7 @@ import { ELEGIDA, Muestras, Opcion, Opciones, Titulo } from './piezas';
 
 /** Pestaña «Tema y paleta»: lo que ya tenía Personalizar (claro/oscuro, paleta base, Clásico marino, barra, densidad, contenedor y efectos). */
 const PALS: [Preferencias['paleta'], string, string[]][] = [
+  ['ecognia', 'Ecognia', ['#0d9488', '#38bdf8', '#4f46e5']], ['bruma', 'Bruma', ['#3f8f89', '#9cc9d6', '#5a7cc0']], ['marea', 'Marea', ['#0d9488', '#0ea5e9', '#0369a1']],
   ['aurora', 'Aurora', ['#7c3aed', '#4f46e5', '#14b8a6']],
   ['cielo', 'Cielo y aguamarina', ['#1a66d6', '#0a7f89', '#7fb4ff']], ['marca', 'Marca Ecomedicc', ['#093b60', '#009ca6', '#e0705a']],
   ['clinica', 'Clínica', ['#0d9488', '#14b8a6', '#6366f1']], ['salvia', 'Salvia', ['#2f6b52', '#8fcfae', '#e6a23c']],

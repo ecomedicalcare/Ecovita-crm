@@ -17,7 +17,7 @@ export function HostDocs({ puedeEnviar }: { puedeEnviar: boolean }) {
   const [zip, setZip] = useState<number[] | null>(null);
   const [e, setE] = useState<Estado>({ paso: 'armando', a: { hechos: 0, total: 0, actual: '' } });
   const cancelado = useRef(false);
-  const centro = useMarco()?.clinica?.nombreCom || 'Ecomedicc';
+  const centro = useMarco()?.clinica?.nombreCom || 'Ecognia';
 
   useEffect(() => {
     const ve = (x: Event) => setEnvio((x as CustomEvent<number>).detail);

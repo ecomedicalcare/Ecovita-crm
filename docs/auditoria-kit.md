@@ -666,7 +666,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 13 usos
 - — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 16 usos del acento · 60 colores fijos en TSX
+- ✓ **Colores**: 16 usos del acento · 69 colores fijos en TSX
 - ✓ **Responsive**: 0 @container · 1 @media
 - ⚠ **Estados**: sin estado vacío / de carga del kit
 - ✓ **Íconos**: 20 Icono · 1 <svg> propios

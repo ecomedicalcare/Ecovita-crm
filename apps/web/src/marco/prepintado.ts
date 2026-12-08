@@ -37,7 +37,7 @@ export function leerPreferencias(): PreferenciasCrm {
 export function aplicarPreferencias(p: PreferenciasCrm = leerPreferencias()) {
   const d = document.documentElement;
   d.setAttribute('data-shell', 'v2');
-  d.setAttribute('data-pal', p.paleta || 'aurora');
+  d.setAttribute('data-pal', p.paleta || 'ecognia');
   d.setAttribute('data-side', p.paleta === 'marino' ? 'marino' : p.sidebar || 'vidrio');
   d.setAttribute('data-sb', p.sb_activo === 'paleta' ? 'paleta' : 'suave');
   d.setAttribute('data-density', p.densidad || 'comoda');

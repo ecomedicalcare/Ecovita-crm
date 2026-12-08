@@ -97,7 +97,7 @@ export async function pdfRs(q: Quien, f: FiltrosRs, p: Peticion, em?: { recomend
   await registrarLog(q.uid, 'descargar_pdf', 'reporte_salud', `PDF del Reporte de salud${em ? ` emitido` : ''} (${c.datos.total} evaluado(s)) · ${filtro}`, p, { referencia: f.empresa || undefined });
   const logoP = await cfgTexto('clinic_logo_path', '');
   const centro = {
-    nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), rnc: await cfgTexto('clinic_rnc', ''), telefono: await cfgTexto('clinic_phone', ''),
+    nombre: await cfgTexto('clinic_name', 'Ecognia'), rnc: await cfgTexto('clinic_rnc', ''), telefono: await cfgTexto('clinic_phone', ''),
     direccion: await cfgTexto('clinic_address', ''), email: await cfgTexto('clinic_email', ''),
     logo: (await cfgBool('clinic_logo_mostrar', true)) ? await comoDataUri(logoP || 'images/logoadmin.png').catch(() => null) : null,
   };
@@ -111,5 +111,5 @@ export async function excelRs(q: Quien, f: FiltrosRs, p: Peticion) {
   const c = await calcular(f);
   await registrarLog(q.uid, 'exportar_excel', 'reporte_salud', `Excel del Reporte de salud: ${c.filas.length} fila(s) · ${f.modo} · empresa ${c.empresa?.nombre ?? 'todas'}`, p, { referencia: f.empresa || undefined });
   const filtro = [c.empresa?.nombre ?? 'Todas las empresas', f.desde || f.hasta ? `${f.desde || '…'} – ${f.hasta || 'hoy'}` : 'todo el período', f.modo === 'empresa' ? 'para la empresa' : 'interno'].join(' · ');
-  return { filas: c.filas, empresa: c.empresa, centro: await cfgTexto('clinic_name', 'ECOMEDICC'), filtro };
+  return { filas: c.filas, empresa: c.empresa, centro: await cfgTexto('clinic_name', 'Ecognia'), filtro };
 }

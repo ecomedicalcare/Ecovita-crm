@@ -17,7 +17,7 @@ export async function papel() {
   return {
     ancho: Number(await cfg('tv_ticket_ancho', 80)) === 58 ? 58 : 80, conLogo: await si('tv_ticket_logo'),
     logo: logo.startsWith('data:image/') || (/^[\w./-]+\.(png|jpe?g|webp|gif|svg)$/i.test(logo) && !logo.includes('..')) ? logo : null,
-    clinica: (await txt('clinic_nombre_com')) || (await txt('clinic_name', 'ECOMEDICC')),
+    clinica: (await txt('clinic_nombre_com')) || (await txt('clinic_name', 'Ecognia')),
     rnc: await txt('clinic_rnc'), direccion: await txt('clinic_address'), telefono: await txt('clinic_phone'), especialidad: await txt('clinic_specialty'),
   };
 }

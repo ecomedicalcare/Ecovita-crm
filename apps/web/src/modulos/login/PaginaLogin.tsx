@@ -38,7 +38,7 @@ export function PaginaLogin() {
 
   useEffect(() => {
     void pedirConfig().then(setCfg).catch(() => setCfg({
-      clinica: { nombre: 'ECOMEDICC', logo: '', logoBlanco: '' },
+      clinica: { nombre: 'Ecognia', logo: '', logoBlanco: '' },
       registroAbierto: false, captcha: { tipo: '', sitekey: '' }, req: {}, confianzaDias: 0, form: '', recaptchaRecuperar: '', resetMinutos: 30,
     }));
   }, []);
@@ -111,7 +111,7 @@ export function PaginaLogin() {
   };
 
   if (estado === 'autenticado') return <Navigate to={volver || '/'} replace />;
-  const nombre = cfg?.clinica.nombre ?? 'ECOMEDICC';
+  const nombre = cfg?.clinica.nombre ?? 'Ecognia';
 
   return (
     <>

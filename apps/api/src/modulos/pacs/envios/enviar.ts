@@ -77,7 +77,7 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
     const tel = e164(s(i.telefono).trim() || s(pac?.tel));
     if (!tel) { if (canal === 'whatsapp') throw err('El paciente no tiene un teléfono válido. Escríbelo.'); avisos.push('WhatsApp: el paciente no tiene un teléfono válido.'); }
     else {
-      const centro = await cfgTexto('clinic_name', 'Ecomedicc');
+      const centro = await cfgTexto('clinic_name', 'Ecognia');
       const msg = `Hola ${s(pac?.nombre)}, ${ids.length > 1 ? 'sus informes radiológicos ya están listos' : 'su informe radiológico ya está listo'} (${centro}). Puede verlos y descargar sus imágenes aquí:\n${est.map((e) => `${e.numero}: ${url(e.id)}`).join('\n')}`;
       const api = !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim();
       const ok = api && (await whatsapp(null, tel, {}, 'pacs', msg)).ok;

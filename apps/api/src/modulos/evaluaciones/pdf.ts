@@ -42,7 +42,7 @@ export async function pdfCtx(q: Quien, id: number, medicoId: number): Promise<Pd
   const retenido = !!e && (await fin13Activo()) && !(await puedeEntregar(Number(e.orden) || null));
   return {
     centro: {
-      nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), comercial: await cfgTexto('clinic_nombre_com', ''), slogan: await cfgTexto('clinic_slogan', 'Unidad Médica Diagnóstica'),
+      nombre: await cfgTexto('clinic_name', 'Ecognia'), comercial: await cfgTexto('clinic_nombre_com', ''), slogan: await cfgTexto('clinic_slogan', 'Unidad Médica Diagnóstica'),
       direccion: await cfgTexto('clinic_address', ''), telefono: await cfgTexto('clinic_phone', ''), whatsapp: await cfgTexto('clinic_whatsapp', ''),
       rnc: await cfgTexto('clinic_rnc', ''), email: await cfgTexto('clinic_email', ''), web: await cfgTexto('clinic_website', ''),
       logo, sello: selloInst, sello_mm: await n('clinic_sello_size_mm', 25),

@@ -44,7 +44,7 @@ export async function enviarLote(q: Quien, i: Record<string, unknown>, p: Petici
   const destino = String(i.destino ?? '').trim() || l.correo || '';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)) throw err(String(i.destino ?? '').trim() || l.correo ? 'Correo inválido.' : `${l.ars} no tiene correo: escríbelo o complétalo en su ficha.`, 422, 'validacion');
   if (!(await permitir(`envio_venta:${q.uid}`, 30, 3600))) throw err('Enviaste 30 correos en la última hora. Espera un poco antes de seguir.', 429, 'limite');
-  const filas = await detalleLote(q, { lote: id }), centro = await cfgTexto('clinic_name', 'ECOMEDICC'), tel = await cfgTexto('clinic_phone', '');
+  const filas = await detalleLote(q, { lote: id }), centro = await cfgTexto('clinic_name', 'Ecognia'), tel = await cfgTexto('clinic_phone', '');
   const pdf = String(i.pdf ?? ''), b = /^[A-Za-z0-9+/=]+$/.test(pdf) ? Buffer.from(pdf, 'base64') : null;
   const conPdf = !!b && b.length > 100 && b.length < 8_000_000 && b.subarray(0, 5).toString() === '%PDF-';
   const fecha = (s: string) => s.split('-').reverse().join('/');

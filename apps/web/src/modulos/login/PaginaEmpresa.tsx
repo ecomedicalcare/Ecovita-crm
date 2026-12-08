@@ -5,6 +5,8 @@ import { useAuth } from '@/auth/AuthContext';
 import { Icono } from '@/kit';
 import { BotonAcceso, Campo, useAviso, useBoton } from './piezas';
 import { TarjetaAcceso } from './TarjetaAcceso';
+import { LOGO_ACCESO } from './useHojaAcceso';
+import { telonCerrar } from '@/lib/telon';
 import { crearEmpresa, estadoEmpresa, marcarEmpresa, padronEmpresa } from './empresaSesion';
 
 /**
@@ -14,7 +16,8 @@ import { crearEmpresa, estadoEmpresa, marcarEmpresa, padronEmpresa } from './emp
  * correo y régimen fiscal. «Crear nueva empresa» solo para el superadministrador; varias empresas llegan con el
  * multiempresa (docs/plan-escritorio-offline.md §6).
  */
-const ini = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || 'E';
+/** Solo la primera letra del nombre (Carlos, 8-dic-2026): el selector no carga el logo de la empresa. */
+const ini = (n: string) => n.trim().charAt(0).toUpperCase() || 'E';
 const VACIO = { rnc: '', razon_social: '', nombre_comercial: '', direccion: '', telefono: '', correo: '', regimen: 'juridica' };
 
 export function PaginaEmpresa() {
@@ -30,7 +33,8 @@ export function PaginaEmpresa() {
     void padronEmpresa(dig).then(({ encontrado: x }) => x && setF((v) => ({ ...v, razon_social: v.razon_social || x.nombre, nombre_comercial: v.nombre_comercial || x.nombre_comercial }))).catch(() => undefined);
   }, [dig, largo]);
   if (!usuario?.pasos.elegirEmpresa) return <Navigate to="/" replace />;
-  const entrar = () => { marcarEmpresa(); ir(desde, { replace: true }); };
+  // Como al iniciar sesión: el telón se cierra sobre el logo de Ecognia y el sistema lo abre en su menú (lib/telon.ts)
+  const entrar = () => { marcarEmpresa(); void telonCerrar(LOGO_ACCESO, true).then(() => ir(desde, { replace: true })); };
   const poner = (k: keyof typeof VACIO, v: string) => { setF((x) => ({ ...x, [k]: v })); setMalo(''); };
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
@@ -49,7 +53,7 @@ export function PaginaEmpresa() {
       {emp === undefined ? <div className="au-emp__cargando" aria-busy="true">Cargando…</div>
         : emp && !crear ? (
           <button type="button" className="au-emp" onClick={entrar}>
-            <span className="au-emp__logo">{emp.logo ? <img src={emp.logo} alt="" /> : ini(emp.nombre_comercial || emp.nombre)}</span>
+            <span className="au-emp__logo" aria-hidden="true">{ini(emp.nombre_comercial || emp.nombre)}</span>
             <span className="au-emp__t"><b>{emp.nombre_comercial || emp.nombre}</b><small>{[emp.nombre_comercial && emp.nombre_comercial !== emp.nombre ? emp.nombre : '', emp.rnc ? `RNC ${documentoFiscal(emp.rnc).formato || emp.rnc}` : ''].filter(Boolean).join(' · ')}</small>
               {emp.direccion && <small>{emp.direccion}</small>}</span>
             <Icono n="arrow-right" />

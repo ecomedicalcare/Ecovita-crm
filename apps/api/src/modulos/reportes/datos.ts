@@ -36,7 +36,7 @@ export async function excelRep(q: Quien, g: URLSearchParams, p: Peticion): Promi
   const datos = await datosRep(q, g), c = (await pdfCtx(q, 0, 0)).centro as { nombre?: string; logo?: string | null };
   await registrarLog(q.uid, 'exportar_excel', 'reportes', `Exportó Reportes a Excel · ${datos.rango.etiqueta} (${datos.rango.desde} a ${datos.rango.hasta})`, p);
   const usuario = (await uno<{ n: string }>(`SELECT coalesce(nullif(nombre, ''), usuario) AS n FROM seguridad.usuarios WHERE id = :id`, { id: q.uid }))?.n ?? '';
-  return { datos, centro: { nombre: c.nombre ?? 'Ecomedicc', logo: c.logo ?? null }, usuario };
+  return { datos, centro: { nombre: c.nombre ?? 'Ecognia', logo: c.logo ?? null }, usuario };
 }
 
 /** PDF: se imprime desde la pantalla (como el CRM); aquí solo queda en la bitácora. */

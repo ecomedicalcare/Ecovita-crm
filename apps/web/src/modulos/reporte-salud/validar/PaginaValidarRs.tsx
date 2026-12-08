@@ -25,14 +25,14 @@ export default function PaginaValidarRs() {
   useEffect(() => {
     api<ValidarRs>(`/api/publico/reporte-salud?token=${encodeURIComponent(token)}`, { cache: 'no-store' }).then(setR).catch((e: Error) => setErr(e.message || 'No se pudo validar el reporte.'));
   }, [token]);
-  useEffect(() => { document.title = `Validación de reporte de salud — ${r?.centro.nombre ?? 'Ecomedicc'}`; }, [r]);
+  useEffect(() => { document.title = `Validación de reporte de salud — ${r?.centro.nombre ?? 'Ecognia'}`; }, [r]);
   const ok = r?.estado === 'vigente', ce = r?.centro, logo = ce?.logo ? urlLogoPublico(ce.logo) : null;
   return (
     <div className="vc-raiz">
       <main className="vc-wrap">
         <header className="vc-card vc-head">
           {logo && <img src={logo} alt={ce?.nombre} className="vc-head__logo" />}
-          <div className="vc-head__name">{ce?.nombre ?? 'Ecomedicc'}</div>
+          <div className="vc-head__name">{ce?.nombre ?? 'Ecognia'}</div>
           <div className="vc-head__sub">Sistema de verificación de reportes de salud ocupacional</div>
           {ce && <div className="vc-head__meta">{ce.rnc && <span>RNC {ce.rnc}</span>}{ce.telefono && <span><I n="phone" /> {ce.telefono}</span>}{ce.direccion && <span><I n="map-pin" /> {ce.direccion}</span>}</div>}
         </header>
@@ -50,7 +50,7 @@ export default function PaginaValidarRs() {
                 <dl className="vc-grid"><div><dt>Médico responsable</dt><dd>{r.medico.nombre}</dd></div><div><dt>Exequátur</dt><dd className="vc-code">{r.medico.exequatur || '—'}</dd></div></dl></section>}
               <div className="vc-aviso vc-in"><I n="lock" /><div>Por confidencialidad, esta página solo confirma el reporte: no muestra datos de ningún trabajador.</div></div>
             </article>}
-        <footer className="vc-foot"><p>Verificación provista por <strong>{ce?.nombre ?? 'Ecomedicc'}</strong> · Sistema de Gestión Médica — República Dominicana</p></footer>
+        <footer className="vc-foot"><p>Verificación provista por <strong>{ce?.nombre ?? 'Ecognia'}</strong> · Sistema de Gestión Médica — República Dominicana</p></footer>
       </main>
     </div>
   );

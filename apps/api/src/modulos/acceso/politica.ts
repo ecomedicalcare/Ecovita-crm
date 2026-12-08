@@ -79,7 +79,7 @@ export function requisitosPassword(p: Politica): Record<string, [string, number 
  * marca propia de la empresa (Configuración › Logo y empresa); vacíos = la web muestra la marca Ecognia.
  */
 export async function marcaAcceso() {
-  const nombre = (await cfgTexto('clinic_name', 'ECOMEDICC')) || 'ECOMEDICC';
+  const nombre = (await cfgTexto('clinic_name', 'Ecognia')) || 'Ecognia';
   const m = await marcaPropia();
   return { nombre, logo: m?.icono ?? '', logoBlanco: m?.iconoBlanco ?? '' };
 }

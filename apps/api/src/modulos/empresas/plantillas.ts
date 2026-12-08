@@ -71,7 +71,7 @@ export async function probarPlantilla(q: Quien, c: Fila, p: Peticion) {
   exigir(q);
   const para = s(c.para).trim() || (await cfgTexto('clinic_email', ''));
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) throw new HttpError(400, 'Escribe un correo para la prueba (o configura el de la clínica).', 'correo');
-  const vars = { empresa: 'Empresa de ejemplo, S.R.L.', contacto: 'Ana Pérez', cargo_contacto: 'Encargada de RR. HH.', clinica: await cfgTexto('clinic_name', 'ECOMEDICC'),
+  const vars = { empresa: 'Empresa de ejemplo, S.R.L.', contacto: 'Ana Pérez', cargo_contacto: 'Encargada de RR. HH.', clinica: await cfgTexto('clinic_name', 'Ecognia'),
     telefono_clinica: await cfgTexto('clinic_phone', ''), fecha: new Date().toLocaleDateString('es-DO'), periodo: 'del 01/01 al 31/01', total_evaluaciones: '25', total_evaluados: '25' };
   const asunto = `[Prueba] ${rellenarVars(s(c.asunto), vars)}`.slice(0, 200), cuerpo = rellenarVars(s(c.cuerpo), vars).slice(0, 8000);
   const r = await correo(para, 'Prueba', asunto, `<div style="font:14px/1.6 Arial,sans-serif">${cuerpo.replace(/[<>&]/g, (x) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[x]!).replace(/\n/g, '<br>')}</div>`, cuerpo);

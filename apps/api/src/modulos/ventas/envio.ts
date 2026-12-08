@@ -37,7 +37,7 @@ export async function enviarVenta(q: Quien, i: Record<string, unknown>, p: Petic
   const v: Record<string, string> = {
     '{cliente}': d.cliente_nombre, '{documento}': cot ? 'cotización' : 'factura', '{numero}': d.ncf ? `${d.numero} (NCF ${d.ncf})` : d.numero, '{total}': dinero(d.total, d.moneda),
     '{vence}': d.vence && !['pagada', 'aceptada'].includes(d.estado) ? (cot ? ` Válida hasta el ${d.vence.split('-').reverse().join('/')}.` : ` Vence el ${d.vence.split('-').reverse().join('/')}.`) : '',
-    '{enlace}': enlace, '{centro}': await cfgTexto('clinic_name', 'ECOMEDICC'), '{telefono_centro}': await cfgTexto('clinic_phone', ''),
+    '{enlace}': enlace, '{centro}': await cfgTexto('clinic_name', 'Ecognia'), '{telefono_centro}': await cfgTexto('clinic_phone', ''),
   };
   const render = (t: string) => Object.entries(v).reduce((x, [k, y]) => x.replaceAll(k, y), t).replace(/^./, (c) => c.toUpperCase());
   let r: { ok: boolean; destino: string; detalle: string; msg: string; abrir?: string };

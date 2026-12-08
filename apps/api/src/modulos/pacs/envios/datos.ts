@@ -49,7 +49,7 @@ export async function datosEnvio(q: Quien, estudio: unknown): Promise<DatosEnvio
   const mismos = await firmados(`pe.paciente_id = :pid AND ${DIA} = :f::date`, { pid: e.pid, f: e.f });
   const estudios = [...mismos.filter((x) => x.id === Number(e.id)), ...mismos.filter((x) => x.id !== Number(e.id))].map(({ pid: _p, ...x }) => x);
   if (!estudios.some((x) => x.id === Number(e.id))) throw err('Solo se envían estudios con el informe firmado.', 409, 'sin_firmar');
-  const centro = await cfgTexto('clinic_name', 'Ecomedicc');
+  const centro = await cfgTexto('clinic_name', 'Ecognia');
   const t = await plantillaCorreo({ nombre: s(e.nombre), apellido: s(e.ap), numero_estudio: y(estudios.map((x) => x.numero)), tipo_estudio: y([...new Set(estudios.map((x) => x.tipo))]),
     modalidad: y([...new Set(estudios.map((x) => x.modalidad))]), centro, lista: estudios.map((x) => `• ${x.tipo || x.modalidad} (${x.numero})`).join('\n') }, estudios.length > 1);
   return { paciente: { id: Number(e.pid), nombre: s(e.nombre), apellido: s(e.ap), email: s(e.email), telefono: s(e.tel) }, estudios, ...t,

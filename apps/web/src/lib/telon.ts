@@ -17,6 +17,9 @@ const letra = () => telon()?.querySelector<HTMLElement>('.eco-telon__e') ?? null
 const nombre = () => telon()?.querySelector<HTMLElement>('.eco-telon__nombre') ?? null;
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
 export const telonActivo = () => !!telon()?.classList.contains('is-on');
+/** Se avisa al terminar de abrirse el telón (el punto de Ecognia y el pulso de entrada esperan a este momento). */
+export const EVENTO_TELON = 'eco:telon-abierto';
+const avisar = () => window.dispatchEvent(new Event(EVENTO_TELON));
 
 interface Destino {
   /** Desplazamiento de la E desde el centro del telón y su escala para calzar con el logo. */
@@ -137,12 +140,13 @@ export async function telonAbrir(selector: string) {
   if (falta > 0) await pausa(falta);
   const d = quieto() ? null : await esperar(selector, 350);
   reservarBarra();
-  if (!d) return fundir();
+  if (!d) { await fundir(); avisar(); return; }
   void mover(nombre(), [{ opacity: 1 }, { opacity: 0 }], 180, 'ease');
   await mover(letra(), [{ transform: 'none' }, { transform: tr(d) }], 460);
   void mover(letra(), [{ opacity: 1 }, { opacity: 0 }], 260, 'ease');
   await animarRadio(d, (LADO * d.s) / 2, radioTotal(d), 580);
   apagar();
+  avisar();
 }
 
 /**

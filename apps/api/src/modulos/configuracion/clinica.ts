@@ -14,7 +14,7 @@ import { ponerCfg, type FilaCfg } from './escribir';
  * Los logos del menú son los de la marca propia de Ecognia (marca_*): vacíos = marca Ecognia (plan-modulos-nuevos §6).
  */
 const DEF: Partial<Record<string, string>> = {
-  clinic_nombre_com: 'ECOMEDICC', clinic_especialidad: 'Medicina General', clinic_website: 'https://ecomedicc.do', clinic_director_cargo: 'Director Médico',
+  clinic_nombre_com: 'Ecognia', clinic_especialidad: 'Medicina General', clinic_website: 'https://ecomedicc.do', clinic_director_cargo: 'Director Médico',
 };
 const MAX: Partial<Record<string, number>> = { clinic_address: 1000, clinic_maps_url: 500, clinic_habilitacion: 60 };
 const ETIQUETA: Record<string, string> = {

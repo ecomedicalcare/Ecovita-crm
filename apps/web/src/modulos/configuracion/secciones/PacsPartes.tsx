@@ -11,7 +11,7 @@ const EJ = (centro: string): Record<string, string> => ({ nombre: 'Ana', apellid
 const llenar = (t: string, d: Record<string, string>) => t.replace(/\{(\w+)\}/g, (m, k: string) => d[k] ?? m);
 
 export function PacsCorreo({ s }: { s: Seccion }) {
-  const ult = useRef<{ k: string; el: HTMLInputElement | HTMLTextAreaElement } | null>(null), ej = EJ((s.d!.extra.centro as string) || 'ECOMEDICC');
+  const ult = useRef<{ k: string; el: HTMLInputElement | HTMLTextAreaElement } | null>(null), ej = EJ((s.d!.extra.centro as string) || 'Ecognia');
   const foco = (k: string) => (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => { ult.current = { k, el: e.currentTarget }; };
   const insertar = (v: string) => {
     const u = ult.current ?? { k: 'pacs_informe_email_template', el: document.getElementById('cfgPxMsg') as HTMLTextAreaElement };

@@ -28,7 +28,7 @@ export async function registrar(citaId: number | null, tipo: string, canal: stri
 export interface Adjunto { filename: string; content: Buffer; contentType: string }
 export async function correo(para: string, nombre: string, asunto: string, html: string, texto: string, adjuntos: Adjunto[] = []): Promise<Resultado> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) return { ok: false, error: 'Correo no válido' };
-  const e = env(), deNombre = (await cfgTexto('smtp_from_name', e.MAIL_FROM_NAME || 'Ecomedicc')) || 'Ecomedicc';
+  const e = env(), deNombre = (await cfgTexto('smtp_from_name', e.MAIL_FROM_NAME || 'Ecognia')) || 'Ecognia';
   const r = await enrutar('correo', (p) => enviarCorreoPor(p, { para, nombre, asunto, html, texto, deNombre, adjuntos }));
   if (!r.ok) console.error(`[avisos] correo "${asunto}":`, r.error);
   return r.ok ? { ok: true } : { ok: false, error: r.error?.includes('no está configurado') || r.cuota ? r.error : 'No se pudo enviar el correo' };

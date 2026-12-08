@@ -6,7 +6,6 @@
 .au-emp:focus-visible { outline: 2px solid var(--au-acc); outline-offset: 3px; }
 .au-emp > svg { flex: none; color: var(--au-acc); }
 .au-emp__logo { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; overflow: hidden; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--au-acc-3), var(--au-acc)); }
-.au-emp__logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 4px; }
 .au-emp__t { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; }
 .au-emp__t b { font-size: 1rem; overflow-wrap: anywhere; }
 .au-emp__t small { color: var(--au-muted); font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }

@@ -11,7 +11,7 @@ import { PuntoLuz } from './PuntoLuz';
  * (Carlos, 6-dic-2026), no en el globito redondo con degradado.
  */
 const POR_DEFECTO: DatosClinica = {
-  nombreCom: 'ECOMEDICC', rnc: '', logoSidebar: '', logoSidebarBlanco: '',
+  nombreCom: 'Ecognia', rnc: '', logoSidebar: '', logoSidebarBlanco: '',
   logoColapsado: '', logoColapsadoBlanco: '',
   logoSidebarAncho: 170, logoSidebarAlto: 64, logoColapsadoAncho: 54, logoColapsadoAlto: 54,
 };
