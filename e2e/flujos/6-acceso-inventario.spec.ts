@@ -7,7 +7,7 @@ import { CLAVE, USUARIO } from './api';
 
 test.describe('acceso · inventario de funciones', () => {
   test('login: campos con autocompletar, ver contraseña, recordar, Google, legales y tema', async ({ page }) => {
-    await page.goto('/login');
+    await page.goto('/login', { waitUntil: 'networkidle' });
     const usuario = page.locator('#auUser'), clave = page.locator('#auPass');
     await expect(usuario).toHaveAttribute('autocomplete', 'username');
     await expect(clave).toHaveAttribute('autocomplete', 'current-password');
@@ -42,9 +42,9 @@ test.describe('acceso · inventario de funciones', () => {
     await expect(page.locator('#auRegPass')).toHaveAttribute('autocomplete', 'new-password');
     await expect(form.locator('input[name="sitio_web"]')).not.toBeInViewport();
     const medidor = page.locator('#auRegMedidor');
-    const vacio = await medidor.innerText();
+    const vacio = await medidor.getAttribute('data-n');
     await page.locator('#auRegPass').fill('Una-Clave-Larga-2026!');
-    await expect.poll(() => medidor.innerText()).not.toBe(vacio);
+    await expect.poll(() => medidor.getAttribute('data-n')).not.toBe(vacio);
     await page.getByRole('tab', { name: /Iniciar sesión/ }).click();
     await expect(page.locator('#auLogin')).toBeVisible();
   });
