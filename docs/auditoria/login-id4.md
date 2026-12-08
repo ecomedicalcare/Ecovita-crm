@@ -31,7 +31,7 @@ intentos y el captcha con credenciales reales.
 | L3 | Botón «Ingresar» | Degradado azul marino → verde | Degradado de la marca, aguamarina → índigo (el mismo de los botones del CRM con la paleta Ecognia) |
 | L4 | Oscuro | Fondo `#040B17` y tarjeta azul | Noche Ecognia `#0B1530` y tarjeta `#101D3D`, como el CRM en oscuro |
 | L5 | Piezas fuera del kit | `.au-seg`, botones, campos y casilla hechos a mano (42 clases `au-*`) | Pasan a `Alternar`, `ck-btn`/`Button` y los campos del kit en id-5 (Tailwind + shadcn) |
-| L6 | Enlaces pequeños | «¿Olvidaste tu contraseña?» mide 20 px de alto y los enlaces legales 15 px | Área táctil de al menos 24 px (WCAG 2.5.8), 44 px en el celular |
+| L6 | Enlaces pequeños | «¿Olvidaste tu contraseña?» mide 20 px de alto y los enlaces legales 15 px | Área táctil de al menos 24 px (WCAG 2.5.8) |
 | L7 | Fondo | Liso; la corriente está oculta desde el PR #311 y `90-fondo-corriente.css` dice lo contrario | Fondo liso, sin red detrás del formulario, para no competir con él; se corrige el comentario y se borra la hoja en id-5 |
 
 **Sin hallazgos:**
@@ -39,9 +39,28 @@ intentos y el captcha con credenciales reales.
 - axe (WCAG 2 A/AA y 2.2 AA) en claro y oscuro, en el login y en recuperar.
 - Nada se desborda en 240, 320, 390, 768 y 1440 px, ni en el celular apaisado (844×390).
 
-## 3. Qué se aplica
+## 3. Qué se aplicó (Carlos aprobó todo, 8-dic-2026)
 
-Solo lo que Carlos apruebe:
+- **L1–L4 y L6** están aplicados, sin tocar ninguna función:
+  - tokens `--au-*`, el botón y el ícono de las tarjetas;
+  - `PanelMarca` y `TarjetaAcceso` siempre con Ecognia;
+  - el pie «© Ecognia»;
+  - enlaces de 28 px de alto o más.
 
-- L1–L4 y L6 se aplican en el CSS actual (tokens `--au-*`), sin tocar ninguna función.
-- L5 y L7 van con la migración de id-5.
+  Las 11 pruebas de acceso siguen en verde. axe no da hallazgos y nada se desborda de 240 a 1440 px.
+- **L5 y L7** van con la migración de id-5.
+
+## 4. Propuesta nueva para Carlos: hilo neuronal y texto del panel
+
+- **L8 · Electrocardiograma.**
+  - Hoy: un latido de electro. Habla de salud en general, no de Ecognia.
+  - Propuesta: un hilo neuronal, con nodos unidos, ramas cortas y un pulso que viaja de nodo en nodo, en los colores
+    de la marca. Es la misma idea de la red neuronal y del punto de luz.
+  - Conserva sus estados: más rápido al enviar, rojo y temblor si falla, verde si entra.
+  - Va en el login y en las tarjetas de acceso. En el CRM no hay electrocardiograma: el trazo de Configuración ›
+    Evaluaciones es el dibujo de ese módulo y se queda.
+- **L9 · Texto del panel.**
+  - Hoy son cuatro bloques que dicen lo mismo: el lema, la frase, un párrafo y las 6 áreas.
+  - Propuesta: un título que nombre lo que hace Ecognia («Tu clínica, conectada.»), la frase de la marca («Cada dato,
+    cuidado como cada paciente.») y las 6 áreas.
+  - Se quita el párrafo, que repite las áreas.

@@ -25,24 +25,24 @@
    7 botones · 8 avisos · 9 medidor · 10 páginas simples · 11 2FA · 12 responsive · 13 movimiento reducido
    ═══════════════════════════════════════════════════════════════════════ */
 
-/* ── 1 · Tokens (RONDA 21 · CAMBIO: paleta del logo) ── */
+/* ── 1 · Tokens (id-4, Carlos 8-dic-2026: colores de Ecognia, docs/marca-ecognia.md §4: noche, aguamarina → índigo y menta) ── */
 :root {
-    --au-navy-9: #061630; --au-navy-8: #0a2342; --au-navy-7: #0f2f57; --au-navy-6: #17406f;
-    --au-verde-7: #0b6b5a; --au-verde-6: #0b7a60; --au-verde-5: #0f9f77; --au-menta: #6ee7c2; --au-menta-2: #b5f5df;
-    --au-acc: #0b7a60; --au-acc-2: #0f9f77; --au-acc-3: #17406f; --au-relleno: #0b7a60;
-    --au-ok: #0b7a60; --au-warn: #d97706; --au-warn-txt: #92400e; --au-err: #dc2626;
-    --au-bg: #edf2f8; --au-ink: #0b1b30; --au-ink-2: #2c3d55; --au-muted: #56677d; --au-line: #d5dfea;
+    --au-navy-9: #0b1530; --au-navy-8: #0f1d3a; --au-navy-7: #0d8f86; --au-navy-6: #0d9488;
+    --au-verde-7: #4f46e5; --au-verde-6: #0f766e; --au-verde-5: #0d9488; --au-menta: #5eead4; --au-menta-2: #a7f3d0;
+    --au-acc: #0f766e; --au-acc-2: #0d9488; --au-acc-3: #4f46e5; --au-relleno: #0f766e;
+    --au-ok: #0f766e; --au-warn: #d97706; --au-warn-txt: #92400e; --au-err: #dc2626;
+    --au-bg: #f5f8fb; --au-ink: #0b1b30; --au-ink-2: #2c3d55; --au-muted: #56677d; --au-line: #dde5ee;
     --au-card: rgba(255, 255, 255, .78); --au-card-solid: #ffffff; --au-field: #f3f6fa; --au-field-on: #ffffff;
-    --au-brand-a: #061630; --au-brand-b: #0f2f57; --au-brand-c: #17406f; --au-cz-pag: #0f9f77; --au-cz-pag-2: #5b8bc9; --au-cz-pag-3: #3fcfa4; --au-cz-brillo: rgba(110, 231, 194, .55);
+    --au-brand-a: #0b1530; --au-brand-b: #0f1d3a; --au-brand-c: #1e2a5a; --au-cz-pag: #0d9488; --au-cz-pag-2: #6366f1; --au-cz-pag-3: #5eead4; --au-cz-brillo: rgba(94, 234, 212, .55);
     --au-sh: 0 1px 2px rgba(8, 20, 40, .06), 0 40px 80px -40px rgba(8, 25, 50, .45);
     --au-r: 27px; --au-ease: cubic-bezier(.22, 1, .36, 1); --au-spring: cubic-bezier(.34, 1.56, .64, 1);
-    --au-ecg: #6ee7c2; --au-ecg-vel: 2.8s;
+    --au-ecg: #5eead4; --au-ecg-vel: 2.8s;
 }
 [data-theme="dark"] {
-    --au-acc: #5fdcb3; --au-acc-2: #6ee7c2; --au-ok: #5fdcb3; --au-warn-txt: #fbbf24;
-    --au-bg: #040b17; --au-ink: #e5edf7; --au-ink-2: #c2cedd; --au-muted: #93a4ba; --au-line: #1b2b43;
-    --au-card: rgba(10, 21, 39, .8); --au-card-solid: #0a1527; --au-field: #081222; --au-field-on: #0c1a2f;
-    --au-brand-a: #040e20; --au-brand-b: #0b2546; --au-brand-c: #17406f; --au-cz-pag: #6ee7c2; --au-cz-pag-2: #7fa6d9; --au-cz-pag-3: #b5f5df; --au-cz-brillo: rgba(110, 231, 194, .45);
+    --au-acc: #5eead4; --au-acc-2: #5eead4; --au-ok: #5eead4; --au-warn-txt: #fbbf24;
+    --au-bg: #0b1530; --au-ink: #e5edf7; --au-ink-2: #c2cedd; --au-muted: #93a4ba; --au-line: #1f2d52;
+    --au-card: rgba(16, 29, 61, .82); --au-card-solid: #101d3d; --au-field: #0c1733; --au-field-on: #101d3d;
+    --au-brand-a: #070e22; --au-brand-b: #0f1d3a; --au-brand-c: #1e2a5a; --au-cz-pag: #5eead4; --au-cz-pag-2: #a5b4fc; --au-cz-pag-3: #a7f3d0; --au-cz-brillo: rgba(94, 234, 212, .45);
     --au-sh: 0 1px 2px rgba(0, 0, 0, .4), 0 40px 80px -40px rgba(0, 0, 0, .8);
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -224,7 +224,7 @@ html:has(.au-shell) .crm-bg-flow { display: none; } html:has(.au-shell) body { b
 .au-check input:checked + span { background: var(--au-relleno); border-color: var(--au-relleno); }
 .au-check input:checked + span::after { content: ''; width: 9px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
 .au-check input:focus-visible + span { outline: 2px solid var(--au-acc); outline-offset: 2px; }
-.au-link { color: var(--au-acc); font-weight: 700; text-decoration: none; border-radius: 6px; }
+.au-link { display: inline-block; padding-block: 4px; color: var(--au-acc); font-weight: 700; text-decoration: none; border-radius: 6px; }
 @media (hover: hover) { .au-link:hover { text-decoration: underline; } }
 .au-trampa { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .au-fine { margin: 0; text-align: center; font-size: .78rem; color: var(--au-muted); }
