@@ -819,5 +819,5 @@ Pasaron `auditor-flujos` y `auditor-finanzas` (solo lectura) y C80–C96 con dat
   «Por facturar» prefiere la orden de la misma cita.
 - **Cuadre:** C87, C88, C90 y C93 alineadas con el código; C94–C96 nuevas. Con datos ficticios todo da 0, salvo C87
   (informativa) y C96 por un certificado de la prueba creado antes de poner una fecha de corte retroactiva.
-- **Pendiente de Carlos:** si al reporte de salud para la empresa pasa lo urgente sin pagar (hoy sí; el diseño decía
-  solo pagado o crédito). Mejora anotada: avisar en pantalla si algo de después de confirmar la cita falla.
+- **Carlos (8-dic):** al reporte de salud para la empresa solo va lo pagado o a crédito aprobado, también lo urgente
+  (la cortesía y lo de antes de fin-13 pasan). Mejora anotada: avisar en pantalla si algo de después de confirmar la cita falla.
