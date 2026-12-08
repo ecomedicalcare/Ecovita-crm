@@ -754,6 +754,7 @@ vacío: entonces el certificado se emite al crear, como siempre.
 - **Probado** con datos ficticios (21 casos): borrador, emitir con saldo, sin factura, pagada, orden repetida, sin
   orden, QR público, notas, reporte de salud y la liberación al pagar.
 
+<<<<<<< HEAD
 ### fin-13e · Urgencias sin factura (8-dic-2026)
 D1 y D2 de Carlos (`clinico/sinFactura.ts`). Sin migración (usa la 081). Todo apagado mientras `fin13_desde` esté vacío.
 - **Permiso nuevo «Atender sin factura (urgencias)»** (`puede_atender_sin_factura`, Agenda y citas, pide «Cambiar
@@ -770,3 +771,5 @@ D1 y D2 de Carlos (`clinico/sinFactura.ts`). Sin migración (usa la 081). Todo a
 - **Probado** con datos ficticios (13 casos): «Factura primero», motivo corto, urgente y no urgente, listado, bitácora,
   adopción al facturar sin duplicar el estudio y el listado del día.
 
+=======
+>>>>>>> origin/main
