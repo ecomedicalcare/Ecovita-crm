@@ -191,6 +191,19 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic (2) · Identidad Ecognia, ronda id-3:** guía de marca en `docs/marca-ecognia.md`. Cubre:
+> - el concepto;
+> - las dos capas de marca: la plataforma, que siempre es Ecognia, y cada empresa con lo suyo, con Ecognia como respaldo;
+> - el logo, sus archivos, la zona libre y el tamaño mínimo;
+> - las paletas Ecognia, Bruma y Marea;
+> - los íconos, el movimiento con sus tiempos, la voz y una lista para revisar pantallas.
+>
+> **Pendiente de Carlos, la letra única:**
+> - **A:** la del sistema en todo el CRM; el login deja de pedir Plus Jakarta a Google.
+> - **B:** Plus Jakarta Sans, servida desde Ecognia, en todo el CRM.
+>
+> Hasta que elija no se cambia ninguna letra.
+
 > **8-dic · Identidad Ecognia, rondas id-1 e id-2 (Carlos aprobó la mecánica):**
 > - **Paletas.** «Ecognia» (aguamarina → índigo, la del logo) es la primera y la predeterminada; le siguen «Bruma» y «Marea», delante de Aurora. Sus tokens están en `estilos/tokens-paletas.css`, y los degradados de botones e íconos son los de Aurora (`paleta-aurora.css`).
 > - **Red neuronal Ecognia.** Es la corriente predeterminada y la primera de la lista. Es la propuesta A, en `marco/corriente-neuronal.ts`: halo, hilos en los colores de la paleta y pulsos encadenados.
