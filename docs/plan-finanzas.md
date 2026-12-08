@@ -35,7 +35,11 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
 | POS (pos-1 a pos-5), flu-1, flu-2 y ag-4 (la factura de un estudio crea su cita) | ✅ Falta la pantalla de ag-4 |
 | **fin-10** Calendario fiscal y 606 a 609 en TXT, borradores de IT-1 e IR-17 | ⏳ El 607/608 incluye las notas de crédito y los ANECF |
 | **fin-11** Tablero Finanzas y Reportes | ⏳ |
+<<<<<<< HEAD
+| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ 13a, 13b y 13c fusionadas; 13d-1 (barrera en PACS y Evaluaciones) fusionada (7-dic, migraciones **081** y **082**, apagadas); 13d-2 (Certificados en borrador con «Emitir», Notas y reporte de salud; migración **083**) fusionada con el PR #314 (8-dic); 13e (urgencias sin factura, «Por facturar» en Caja) en PR esperando a Carlos; siguen 13f y 13g (`docs/auditoria/flujo-6-clinico.md` §9.3) |
+=======
 | **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ 13a, 13b y 13c fusionadas; 13d-1 (barrera en PACS y Evaluaciones) fusionada (7-dic, migraciones **081** y **082**, apagadas); 13d-2 (Certificados en borrador con «Emitir», Notas y reporte de salud; migración **083**) fusionada con el PR #314 (8-dic); siguen 13e … 13g (`docs/auditoria/flujo-6-clinico.md` §9.3) |
+>>>>>>> origin/main
 | **fin-14** Integridad contable | ⏳ Después de fin-13 y antes de fin-10 |
 | **fin-15** Cotización / Proforma y anticipo de reserva | ⏳ Aprobada (7-dic); después de fin-13 |
 | fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |

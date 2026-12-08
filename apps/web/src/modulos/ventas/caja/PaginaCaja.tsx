@@ -7,6 +7,7 @@ import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { ModalCierre } from './ModalCierre';
 import { Pendientes } from './Pendientes';
+import { PorFacturar } from './PorFacturar';
 import { TurnoVivo } from './TurnoVivo';
 import '../ventas.css';
 import './caja.css';
@@ -48,6 +49,7 @@ export default function PaginaCaja() {
           </div>
         </section> : <TurnoVivo c={c} />}
         <Pendientes d={d} contar={setContar} recargar={recargar} />
+        <PorFacturar />
         <section className="ck-card ck-lista" aria-label="Turnos cerrados">
           <div className="cj-hist__t"><Icono n="history" /> Turnos cerrados</div>
           {!d.historial.length ? <div className="ck-empty"><div className="ck-empty__t">Sin turnos cerrados todavía</div></div>

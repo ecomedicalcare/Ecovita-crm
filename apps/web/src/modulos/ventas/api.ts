@@ -1,4 +1,4 @@
-import type { ClienteVenta, DocVenta, EstadoCaja, PaginaVentas, PdfVenta, VistaVentas } from '@ecovita/shared';
+import type { ClienteVenta, DocVenta, EstadoCaja, PaginaVentas, PdfVenta, RespPorFacturar, VistaVentas } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -45,6 +45,9 @@ export async function pdfBase64(id: number) {
 export const enviar = (f: Record<string, unknown>) => post<{ ok: true; mensaje: string; abrir: string | null }>('enviar', f);
 export const claveCaja = '/api/ventas/caja';
 export const caja = () => api<EstadoCaja>(claveCaja, { cache: 'no-store' });
+/** fin-13e · Lo atendido sin factura: pendiente («pendientes») o el listado del día («hoy»). */
+export const clavePorFacturar = (vista: 'pendientes' | 'hoy') => `/api/ventas/por_facturar?vista=${vista}`;
+export const porFacturar = (k: string) => api<RespPorFacturar>(k, { cache: 'no-store' });
 export const abrirCaja = (fondo: number, notas: string, caja_chica_id: number | null = null) => post<{ mensaje: string }>('caja_abrir', { fondo, notas, caja_chica_id });
 export const cerrarCaja = (f: { id?: number; recibe_usuario?: string; recibe_clave?: string; contado?: number; conteo?: Record<string, number> | null; notas: string }) => post<{ mensaje: string; estado: string; reconteo?: boolean }>('caja_cerrar', f);
 /** ag-2 §4.8: el supervisor aprueba la diferencia o pide reconteo. */

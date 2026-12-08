@@ -754,3 +754,22 @@ vacío: entonces el certificado se emite al crear, como siempre.
 - **Probado** con datos ficticios (21 casos): borrador, emitir con saldo, sin factura, pagada, orden repetida, sin
   orden, QR público, notas, reporte de salud y la liberación al pagar.
 
+<<<<<<< HEAD
+### fin-13e · Urgencias sin factura (8-dic-2026)
+D1 y D2 de Carlos (`clinico/sinFactura.ts`). Sin migración (usa la 081). Todo apagado mientras `fin13_desde` esté vacío.
+- **Permiso nuevo «Atender sin factura (urgencias)»** (`puede_atender_sin_factura`, Agenda y citas, pide «Cambiar
+  estado»). Se le da a quien autoriza urgencias antes de activar fin-13.
+- **Agenda:** al completar una cita con servicio clínico sin su factura, la API responde «Factura primero». Con el
+  permiso, la pantalla ofrece **«Atender sin factura»** con motivo obligatorio (10 letras o más) y **«Es urgente»**. Cada
+  servicio queda con su orden `sin_factura`, «Por facturar», con su estudio PACS o su evaluación, y queda en la bitácora
+  (`atender_sin_factura`). Lo urgente se puede firmar ya; lo demás se firma al facturar (D1).
+- **Al facturar** (emitir la factura de la cita o de Caja), la línea **adopta** la orden en la misma transacción: no se
+  duplica el estudio ni la evaluación (`adoptarOrden`).
+- **Ventas › Caja › «Por facturar»:** «Pendientes» (del más viejo al más nuevo) y «Del día» (listado diario para el
+  superadmin: lo atendido sin factura ese día, pendiente o ya facturado), con motivo, quién autorizó, urgencia, registro
+  clínico y «Facturar en la cita». API `GET /api/ventas/por_facturar?vista=pendientes|hoy`.
+- **Probado** con datos ficticios (13 casos): «Factura primero», motivo corto, urgente y no urgente, listado, bitácora,
+  adopción al facturar sin duplicar el estudio y el listado del día.
+
+=======
+>>>>>>> origin/main

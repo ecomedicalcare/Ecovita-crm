@@ -2,6 +2,7 @@ import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import { err } from '../ventas/comun';
 import { registroDeOrden, type Registro } from './registro';
+import { adoptarOrden } from './sinFactura';
 
 /**
  * fin-13b · Factura primero (docs/auditoria/flujo-6-clinico.md §9, decisiones D2–D5 de Carlos del 7-dic).
@@ -52,6 +53,8 @@ export async function ordenesDeFactura(t: Cliente, docId: number, uid: number): 
     // El estudio que ya tiene su orden de la ARS (cubierto al 100 %) no se duplica
     if (l.ce && (await uno(`SELECT 1 AS x FROM clinico.ordenes WHERE cita_estudio_id = :ce AND origen = 'ars' AND estado <> 'anulada'`, { ce: l.ce }, t))) continue;
     for (let unidad = 1; unidad <= Math.min(l.cant, 50); unidad++) {
+      // 13e: la urgencia atendida sin factura se queda con su orden (y su estudio o evaluación): solo pasa a esta línea
+      if (await adoptarOrden(t, { pid: d.pid, doc: docId, linea: l.id, unidad, item: l.item, ce: unidad === 1 ? l.ce : null })) { r.ordenes++; continue; }
       const o = await uno<{ id: number }>(`INSERT INTO clinico.ordenes (servicio, origen, paciente_id, cita_id, cita_estudio_id, item_id, factura_id, factura_linea_id, unidad, creado_por)
         VALUES (:s, 'factura', :p, :c, :ce, :i, :f, :l, :u, :uid)
         ON CONFLICT (factura_linea_id, unidad) WHERE factura_linea_id IS NOT NULL AND estado <> 'anulada' DO NOTHING RETURNING id::int AS id`,
@@ -102,7 +105,7 @@ export async function ordenesDeCita(citaId: number, uid: number): Promise<Ordene
 
 /**
  * D2 · Con fin-13, la cita con un servicio clínico no se completa ni se cobra sin su factura emitida. Pasa si ya la tiene o
- * si la ARS cubre todo (D4). Las urgencias sin factura llegan con su permiso en 13e.
+ * si la ARS cubre todo (D4). Las urgencias sin factura pasan con su permiso y motivo (13e, `sinFactura.ts`).
  */
 export async function exigirFacturaPrimero(citaId: number, c?: Cliente) {
   if (!(await fin13Activo())) return;

@@ -81,3 +81,10 @@ export function decidirCobro(d: DatosCobro): RespuestaCobro {
   if (!f) return respuesta('por_facturar', 0, 'Sin factura.', d.urgente);
   return respuesta('pendiente', saldo, `Saldo pendiente: se retiene la entrega al paciente hasta el pago.`, d.urgente);
 }
+
+/** fin-13e · Una orden atendida sin factura, para «Por facturar» en Caja (pendiente o ya facturada en el día). */
+export interface PorFacturar {
+  id: number; fecha: string; urgente: boolean; motivo: string; autorizo: string; servicio: string; estudio: string;
+  paciente: { id: number; nombre: string }; cita_id: number | null; registro: string | null; factura: string | null; dias: number;
+}
+export interface RespPorFacturar { items: PorFacturar[]; pendientes: number }
