@@ -14,7 +14,7 @@
     box-shadow: 0 14px 28px -14px rgba(10, 35, 66, .7), inset 0 1px 0 rgba(255, 255, 255, .18);
     transition: transform .2s var(--au-ease);
 }
-[data-theme="dark"] .au-btn { background: linear-gradient(120deg, #17406f, #0b6b5a); box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .8); }
+[data-theme="dark"] .au-btn { background: linear-gradient(120deg, #0d8f86, #4338ca); box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .8); }
 @media (hover: hover) { .au-btn:hover { transform: translateY(-1px); } }
 .au-btn:active { transform: translateY(1px) scale(.99); }
 .au-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--au-acc) 55%, transparent); outline-offset: 3px; }
@@ -90,7 +90,7 @@
 .au-card__head { display: flex; align-items: center; gap: 14px; }
 .au-card__ico { flex: 0 0 auto; width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; color: #fff; font-size: 1.35rem;
     background: linear-gradient(135deg, var(--au-navy-6), var(--au-verde-7)); box-shadow: 0 12px 22px -12px rgba(10, 35, 66, .7); }
-.au-card__ico--ok { background: linear-gradient(135deg, #0f9f77, #0b6b5a); }
+.au-card__ico--ok { background: linear-gradient(135deg, #0d9488, #0f766e); }
 .au-card__ico--err { background: linear-gradient(135deg, #f87171, var(--au-err)); }
 .au-card__ico--warn { background: linear-gradient(135deg, #fbbf24, var(--au-warn)); }
 .au-card__head h1 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; }
