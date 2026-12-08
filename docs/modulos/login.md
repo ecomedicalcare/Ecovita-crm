@@ -15,7 +15,7 @@
 | Reglas de acceso | `apps/api/src/modulos/acceso/` (política, red, bloqueo, confianza, TOTP, captcha, correo, solicitud, pasos) |
 | Endpoints | `/api/auth/acceso`, `/api/auth/login`, `/api/auth/2fa`, `/api/auth/registro`, `/api/auth/refresh`, `/api/auth/logout`, `/api/auth/me` |
 | Pantallas | `apps/web/src/modulos/login/` (`PaginaLogin`, `FormLogin`, `FormSolicitud`, `Captcha`, `PaginaVerificar2fa`, `TarjetaAcceso`) |
-| Estilos | `login.css` tal cual en `modulos/login/estilos/`; se carga solo mientras se ve una pantalla de acceso (`useHojaAcceso`) |
+| Estilos | Tailwind + shadcn con las piezas del kit (id-5, sin CSS propio); clases repetidas en `modulos/login/clases.ts`; paleta y red de Ecognia con `useHojaAcceso` (`marco/hojaPublica.ts`). Ver [identidad-ecognia.md](identidad-ecognia.md) |
 
 ## Rondas
 - **login-1 ✅** (esta): `login.php` completo, `verificar-2fa.php`, `logout.php`, reglas de `auth.php` y `auth_seguridad.php`.

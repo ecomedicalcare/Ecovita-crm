@@ -7,6 +7,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ migrado (paridad completa y valid
 |---|---|---|---|---|---|
 | 0 | Kit visual y *shell* | — | — | ✅ kit-1 · kit-2 · kit-3a (permisos y menú) · kit-3b (barra lateral) · kit-3c (header, pie, Personalizar) · experiencia (carga única, aparición, cuenta) | [kit.md](kit.md) |
 | 1 | Login, 2FA y seguridad (`login`) | 12 | — | 🟨 login-1 ✅ (login, solicitar acceso, 2FA, salir) · login-2 ✅ (contraseñas y correo); falta login-3: llaves de acceso (huella / Face ID), Google y Microsoft (`docs/plan-acceso.md`) | [login.md](login.md) |
+| 1 | Identidad Ecognia (`identidad`) | — | — | ✅ id-0 a id-6 (paleta, red neuronal, marca, login y validaciones en Tailwind + shadcn) · id-7 cierre con 4 propuestas de texto para Carlos | [identidad-ecognia.md](identidad-ecognia.md) |
 | 1 | Mi perfil (`perfil`) | 2 | 22 | ✅ perfil-1 · perfil-2 · perfil-3 (perfil de otra persona con las acciones del superadmin) | [perfil.md](perfil.md) |
 | 1 | Usuarios (`usuarios`) | 8 | 24 | ✅ usuarios-1 · usuarios-2 · usuarios-3 (lista, permisos, plantillas, solicitudes y papelera); falta solo la foto de perfil | [usuarios.md](usuarios.md) |
 | 2 | Pacientes (`pacientes`) | 18 | 16 | ✅ pacientes-1 a 5 (lista igual al CRM, alta y edición, duplicados, búsqueda, ficha con sus 11 pestañas, carnet con QR, ZIP de historias clínicas y alta en 3 pasos con lectura local de cédula y pasaporte) | [pacientes.md](pacientes.md) |

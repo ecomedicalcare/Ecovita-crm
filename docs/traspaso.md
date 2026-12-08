@@ -196,6 +196,16 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic (6) · id-7, cierre de la identidad Ecognia:**
+> - Ficha `docs/modulos/identidad-ecognia.md` (id-0 a id-6, lo aprobado y dónde vive) y fila en `docs/modulos/README.md`.
+> - Repaso final (`unslop-ui --surface`, `critique`, `polish`): liviano; el estilo pasa limpio.
+> - Esperan a Carlos 4 propuestas de texto (P1–P4 de la ficha):
+>   - validaciones de usted;
+>   - «anulado» en lugar de «invalidado»;
+>   - «… válido» en todos los títulos;
+>   - «Entrando…» en lugar de «¡Bienvenido!».
+> - **Sigue:** aplicar lo que Carlos apruebe de P1–P4; después, lo que él elija (login-3 o el siguiente módulo).
+
 > **8-dic (5) · skill de arquitectura e id-6 (validaciones públicas en Tailwind + shadcn):**
 > - **Skill `ecognia-arquitectura`** (#328): cómo se escribe y organiza el código de cada módulo, con `plantilla.md`.
 >   Se usa SIEMPRE (CLAUDE.md) y va en el encargo de cada subagente.
@@ -204,7 +214,6 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >   `marco/hojaPublica.ts` porque la usan el login y las validaciones.
 > - Prueba `e2e/flujos/7-validaciones.spec.ts` (16 con las de acceso, en verde) con respuestas ficticias de la API: la base
 >   de prueba no tiene documentos que validar. axe sin hallazgos; nada se desborda en 390 y 1440 px.
-> - **Sigue id-7:** cierre (`unslop-ui --surface`, `critique`, `polish`, ficha en `docs/modulos/`).
 
 > **8-dic (4) · id-4 cerrada e id-5 hecha (login en Tailwind + shadcn):**
 > - **id-4** está fusionada (#320 y #321): marca y colores Ecognia, hilo neuronal en lugar del ECG, «Tu clínica,
