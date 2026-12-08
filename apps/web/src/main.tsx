@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, EsperaSesion } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
-import { EsqueletoPagina } from '@/marco/Aparicion';
+import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { FinDeNavegacion, Marco } from '@/marco/Marco';
 import { PaginaPendiente } from '@/marco/PaginaPendiente';
 import { RedirIndicaciones, RedirMedicoLegales } from '@/marco/Redirecciones';
@@ -93,7 +93,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route
                     path={ruta}
                     element={
-                      <Suspense fallback={<EsqueletoPagina />}>
+                      <Suspense fallback={<EsqueletoModulo />}>
                         <Pagina />
                         <FinDeNavegacion />
                       </Suspense>

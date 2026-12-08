@@ -92,6 +92,8 @@ async function medirRuta(p, cdp, cuenta, ruta) {
   await cdp.send('Network.clearBrowserCache'); cuenta.reiniciar();
   const t0 = Date.now();
   await p.goto(url(ruta), { waitUntil: 'commit' });
+  // Lo primero que se ve del módulo: su esqueleto o, si la pantalla llegó antes, el título (fase 2)
+  await p.waitForSelector(`[data-esqueleto], ${TITULO}`, { timeout: 60_000 }); const esqueleto = Date.now() - t0;
   await esperarModulo(p, ruta); const titulo = Date.now() - t0;
   await p.waitForLoadState('networkidle', { timeout: 60_000 }).catch(() => {}); const listo = Date.now() - t0;
   const fria = cuenta.leer();
@@ -110,13 +112,13 @@ async function medirRuta(p, cdp, cuenta, ruta) {
   await p.evaluate((d) => { history.pushState(null, '', d); dispatchEvent(new PopStateEvent('popstate')); }, destino);
   await p.waitForFunction(([t, a]) => { const e = document.querySelector(t); return e && e.textContent !== a; }, [TITULO, antes], { timeout: 60_000 });
   const cambio = Date.now() - t1;
-  return { ruta, titulo, listo, kb: fria.kb, pedidos: fria.pedidos, kb2: caliente.kb, cambio, saltos, ...quieto };
+  return { ruta, esqueleto, titulo, listo, kb: fria.kb, pedidos: fria.pedidos, kb2: caliente.kb, cambio, saltos, ...quieto };
 }
 
-const fila = (r) => [`/${r.ruta === 'inicio' ? '' : r.ruta}`.padEnd(14), `${r.titulo} ms`.padStart(9), `${r.listo} ms`.padStart(9),
+const fila = (r) => [`/${r.ruta === 'inicio' ? '' : r.ruta}`.padEnd(14), `${r.esqueleto ?? '—'} ms`.padStart(9), `${r.titulo} ms`.padStart(9), `${r.listo} ms`.padStart(9),
   `${r.kb} KB`.padStart(9), `${r.kb2} KB`.padStart(8), `${r.cambio} ms`.padStart(9),
   String(r.saltos).padStart(7), `${r.fps}`.padStart(4), `${r.largas} ms`.padStart(9)].join(' ');
-const CABECERA = ['ruta'.padEnd(14), 'título'.padStart(9), 'listo'.padStart(9), 'KB'.padStart(9), '2.ª'.padStart(8),
+const CABECERA = ['ruta'.padEnd(14), 'esqueleto'.padStart(9), 'título'.padStart(9), 'listo'.padStart(9), 'KB'.padStart(9), '2.ª'.padStart(8),
   'cambio'.padStart(9), 'saltos'.padStart(7), 'fps'.padStart(4), 'largas'.padStart(9)].join(' ');
 
 /** Diferencia contra la línea base: «−» es mejora en tiempos, KB, saltos y largas; en fps, «+» es mejora. */

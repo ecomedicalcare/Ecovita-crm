@@ -53,6 +53,14 @@ La línea base de hoy está en `docs/rendimiento/linea-base.json` (fase 0). Cada
 - Reserva el mismo alto que el contenido final: al llegar los datos solo cambia lo de adentro, sin saltos
   (`tools/qa-saltos.cjs`).
 
+- **Hecho (8-dic, `docs/rendimiento/fase-2.json`):** `kit/EsqueletoModulo.tsx` sale en cada ruta mientras llega la
+  pantalla, con los mismos contenedores del kit. Las cifras de Órdenes y Recetas (`docmed/Pulso`) y las de dinero
+  (`kit/PulsoDinero`) ahora cargan con el alto real, así que lo de abajo ya no salta. `medir.cjs` mide también cuándo
+  sale el esqueleto.
+- **Pendiente de Carlos:** (1) la entrada de los bloques (`aparicion.css`) combina desplazamiento y desenfoque, y Chrome
+  lo cuenta como salto de 0,079 en Órdenes; quitar uno de los dos lo arregla. (2) En Contabilidad, las alertas aparecen
+  encima de las tarjetas cuando llegan (salto de 0,02); se pueden mover debajo.
+
 ### Fase 3 · Fluidez, sin quitar nada
 - **Red neuronal:** se dibuja fuera del hilo principal (OffscreenCanvas en un worker). **Solo se pausa con una ventana
   emergente abierta** (Carlos): sigue en movimiento al cambiar de módulo, desplazar o escribir. Se mantienen las pausas de

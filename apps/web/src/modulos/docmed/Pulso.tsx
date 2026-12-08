@@ -1,4 +1,5 @@
 import type { ResumenDocs, TipoDoc } from '@ecovita/shared';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Icono, nf } from '@/kit';
 
 /**
@@ -6,7 +7,7 @@ import { Icono, nf } from '@/kit';
  * apiladas por tipo) y la vigencia de los últimos 120 días. Se actualiza solo cada 30 segundos.
  */
 export function Pulso({ r, tipos }: { r: ResumenDocs | undefined; tipos: TipoDoc[] }) {
-  if (!r) return <div className="dm-pulso ck-card eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!r) return <PulsoCargando />;
   const ts = tipos.filter((t) => r.serie.series[t.clave]);
   const tot = r.serie.labels.map((_, i) => ts.reduce((a, t) => a + (r.serie.series[t.clave]![i] ?? 0), 0));
   const max = Math.max(1, ...tot);
@@ -43,3 +44,21 @@ export function Pulso({ r, tipos }: { r: ResumenDocs | undefined; tipos: TipoDoc
     </section>
   );
 }
+
+/** Mientras llega el resumen: las mismas tres columnas con el alto del pulso real, para que lo de abajo no salte
+ *  al llegar los datos (plan de rendimiento, fase 2). */
+const BARRA = 'animate-none animable:animate-pulse bg-foreground/8 dark:bg-foreground/12';
+function PulsoCargando() {
+  return (
+    <section className="dm-pulso ck-card" aria-label="Pulso" aria-busy="true">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="dm-pulso__c">
+          <Skeleton className={`${BARRA} h-3 w-1/2`} />
+          <Skeleton className={`${BARRA} mt-2 h-10 w-1/3`} />
+          <Skeleton className={`${BARRA} mt-2 h-4 w-3/4`} />
+        </div>
+      ))}
+    </section>
+  );
+}
+

@@ -58,12 +58,3 @@ export function Aparicion({ children }: { children: ReactNode }) {
 
   return <div ref={caja} key={pathname}>{children}</div>;
 }
-
-/** Lo que se ve si una pantalla todavía no se descargó (antes de terminar la precarga). */
-export const EsqueletoPagina = () => (
-  <div className="eco-esqueleto" aria-busy="true" aria-label="Cargando">
-    <i />
-    <i />
-    <i />
-  </div>
-);
