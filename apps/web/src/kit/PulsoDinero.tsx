@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { CeldaPulso } from '@ecovita/shared';
 import { Icono } from './Icono';
 import { FalloLinea } from './EstadoCarga';
+import { Skeleton } from '@/components/ui/skeleton';
 
 /**
  * Pulso de dinero (franja ck2-pulse de contabilidad.php del CRM): una sola tarjeta con 3–4 cifras grandes en RD$, cada
@@ -13,7 +14,7 @@ const num = (v: number) => Math.abs(v).toLocaleString('en-US', { minimumFraction
 export function PulsoDinero({ celdas, etiqueta = 'Pulso financiero', error, onReintentar }:
   { celdas: CeldaPulso[] | undefined; etiqueta?: string; error?: string | null; onReintentar?: () => unknown }) {
   if (!celdas && error) return <FalloLinea mensaje={`No se pudo cargar el ${etiqueta.toLowerCase()}`} onReintentar={onReintentar} />;
-  if (!celdas) return <section className="ck-card ck-pulse ck-pulsod" aria-label={etiqueta} aria-busy="true"><div className="eco-esqueleto"><i /><i /></div></section>;
+  if (!celdas) return <PulsoCargando etiqueta={etiqueta} />;
   return (
     <section className={`ck-card ck-pulse ck-pulsod is-${celdas.length}`} aria-label={etiqueta} aria-live="polite">
       {celdas.map((c, i) => (
@@ -26,3 +27,21 @@ export function PulsoDinero({ celdas, etiqueta = 'Pulso financiero', error, onRe
     </section>
   );
 }
+
+/** Mientras llegan las cifras: las mismas 4 celdas con el alto de las reales, para que lo de abajo no salte
+ *  (plan de rendimiento, fase 2). */
+const BARRA = 'animate-none animable:animate-pulse bg-foreground/8 dark:bg-foreground/12';
+function PulsoCargando({ etiqueta }: { etiqueta: string }) {
+  return (
+    <section className="ck-card ck-pulse ck-pulsod is-4" aria-label={etiqueta} aria-busy="true">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="ck-pulse__cell ck-pulsod__cell">
+          <Skeleton className={`${BARRA} h-3.5 w-1/2`} />
+          <Skeleton className={`${BARRA} h-8 w-3/4`} />
+          <Skeleton className={`${BARRA} h-6 w-2/3 rounded-full`} />
+        </div>
+      ))}
+    </section>
+  );
+}
+

@@ -3,15 +3,15 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, EsperaSesion } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
-import { EsqueletoPagina } from '@/marco/Aparicion';
+import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { FinDeNavegacion, Marco } from '@/marco/Marco';
 import { PaginaPendiente } from '@/marco/PaginaPendiente';
 import { RedirIndicaciones, RedirMedicoLegales } from '@/marco/Redirecciones';
 import { prepintarMarco } from '@/marco/prepintado';
+import { adelantarArranque } from '@/marco/arranque';
 import { escucharErroresGlobales } from '@/lib/reportarError';
 import { PaginaLogin } from '@/modulos/login/PaginaLogin';
 import { MODULOS } from '@/modulos/registro';
-import { PaginaCarnet } from '@/modulos/pacientes/carnet/PaginaCarnet';
 import { Avisos, MenuContextual, iniciarTema } from '@/kit';
 import './index.css';
 
@@ -39,6 +39,8 @@ const PaginaValidarDl = lazy(() => import('@/modulos/medicolegal/validar/PaginaV
 const PaginaValidarFactura = lazy(() => import('@/modulos/ventas/validar/PaginaValidarFactura'));
 /** Centro legal público (privacidad.php, sl-3): sin sesión. */
 const PaginaLegal = lazy(() => import('@/modulos/legal/PaginaLegal'));
+/** Carnet para imprimir (con su QR): se descarga al abrirlo, no en la carga inicial (plan de rendimiento, fase 1). */
+const PaginaCarnet = lazy(() => import('@/modulos/pacientes/carnet/PaginaCarnet').then((m) => ({ default: m.PaginaCarnet })));
 const PaginaPos = lazy(() => import('@/modulos/pos/offline/EntradaPos')); // pos-3: con sesión o, sin internet, con PIN
 
 iniciarTema(); // igual que theme-toggle.js del CRM, antes de pintar
@@ -51,6 +53,7 @@ window.addEventListener('vite:preloadError', (ev) => {
 });
 escucharErroresGlobales(); // auditoría de carga #5: errores fuera de React a la API
 prepintarMarco(); // preferencias de «Personalizar», corriente de fondo y menú sin animación al cargar (sidebar.php)
+adelantarArranque(); // la pantalla abierta y sus datos, en paralelo con la sesión (plan de rendimiento, fase 1)
 
 
 createRoot(document.getElementById('root')!).render(
@@ -81,7 +84,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/empresa" element={<Suspense fallback={null}><PaginaEmpresa /></Suspense>} />
             {/* Documentos para imprimir: fuera del marco del CRM */}
             <Route element={<RequireAuth permiso="puede_ver_pacientes" />}>
-              <Route path="/pacientes/carnet" element={<PaginaCarnet />} />
+              <Route path="/pacientes/carnet" element={<Suspense fallback={null}><PaginaCarnet /></Suspense>} />
             </Route>
             <Route element={<Marco />}>
               {/* Rutas generadas desde src/modulos/registro.ts, cada una con su permiso */}
@@ -90,7 +93,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route
                     path={ruta}
                     element={
-                      <Suspense fallback={<EsqueletoPagina />}>
+                      <Suspense fallback={<EsqueletoModulo />}>
                         <Pagina />
                         <FinDeNavegacion />
                       </Suspense>

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { telonAbrir, telonActivo } from '@/lib/telon';
 import { entradaCrm } from './entrada';
-import { precargarModulos } from '@/modulos/registro';
+import { precargarModulos } from '@/modulos/cargarPantalla';
 import { Aparicion } from './Aparicion';
 import { BarraLateral } from './barra/BarraLateral';
 import { BarraInferior } from './BarraInferior';
@@ -43,7 +43,7 @@ export function Marco() {
   // Si se llega con el telón puesto (al abrir la app o al entrar): la E vuela al logo del menú y descubre el sistema
   // y, al terminar, el pulso neuronal de entrada recorre el CRM (entrada.ts)
   useEffect(() => { const conTelon = telonActivo(); void telonAbrir('.crm-sidebar-logo').then(() => conTelon && entradaCrm()); }, []);
-  // Carga única: al entrar al sistema se descargan todas las pantallas, así cada módulo abre al instante
+  // Las demás pantallas se bajan en cola cuando la actual ya cargó (cargarPantalla.ts), así cada módulo abre al instante
   useEffect(() => precargarModulos(), []);
   return (
     <DatosMarcoCtx.Provider value={datos}>

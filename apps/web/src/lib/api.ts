@@ -20,9 +20,18 @@ let accessToken: string | null = null;
 let alExpirar: (() => void) | null = null;
 let refrescando: Promise<LoginResponse | null> | null = null;
 
+let alEntrarFns: (() => void)[] = [];
+
 export const tokens = {
   set(t: string | null) {
+    const habia = !!accessToken;
     accessToken = t;
+    if (t && !habia) { const fns = alEntrarFns; alEntrarFns = []; fns.forEach((fn) => fn()); }
+  },
+  /** Una vez, apenas haya sesión (o ya, si la hay): el arranque pide los datos de la pantalla sin esperar a dibujarla. */
+  alEntrar(fn: () => void) {
+    if (accessToken) fn();
+    else alEntrarFns.push(fn);
   },
   alExpirar(fn: () => void) {
     alExpirar = fn;
