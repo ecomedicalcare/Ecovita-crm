@@ -75,7 +75,7 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
    diagonal azul. En claro se veían como una bruma gris azulada sobre todo: bajan a menos de la mitad. */
 /* (Carlos, 22-nov-2026: a .42 no se veía) Visible pero limpia: las manchas casi completas y la banda con más color. */
 html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow i { opacity: .9; }
-html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b { opacity: 1; background: linear-gradient(115deg, transparent 43%, color-mix(in srgb, var(--eco-acc, #2563eb) 13%, transparent) 49%, color-mix(in srgb, var(--eco-acc2, var(--eco-acc, #0d9488)) 9%, transparent) 51%, transparent 57%); }
+html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b { opacity: .8; background: linear-gradient(115deg, transparent 44%, color-mix(in srgb, var(--cur-a) 9%, transparent) 49%, color-mix(in srgb, var(--cur-b) 14%, transparent) 51%, transparent 56%); }
 html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b + b { opacity: .7; }
 
 /* ── 6 · Atenuación de cabecera (pedido de Carlos, 22-nov-2026) — SOLO EN MODO OSCURO ─────────────────────────── */

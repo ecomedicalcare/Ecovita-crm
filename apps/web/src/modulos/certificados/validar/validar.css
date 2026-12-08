@@ -14,7 +14,7 @@
 .vc-raiz {
     margin: 0; min-height: 100vh; padding: clamp(1rem, 4vw, 2.5rem) 1rem 2rem; color: var(--text);
     font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: radial-gradient(1200px 500px at 50% -10%, color-mix(in srgb, var(--acc) 18%, transparent), transparent 70%), var(--bg);
+    background: var(--bg);
 }
 .vc-i { width: 1.1em; height: 1.1em; flex-shrink: 0; vertical-align: -.15em; }
 .vc-wrap { width: 100%; max-width: 680px; margin: 0 auto; display: grid; gap: 1rem; }
@@ -23,7 +23,6 @@
 @keyframes vcIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 .vc-head { position: relative; padding: 1.4rem 1.4rem 1.2rem; color: #fff; text-align: center; background: linear-gradient(135deg, #1e3a8a, #0284c7 60%, #38bdf8); overflow: hidden; }
-.vc-head::after { content: ''; position: absolute; inset: auto -20% -60% auto; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.22), transparent); pointer-events: none; }
 .vc-head__logo { height: 52px; max-width: 220px; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255,255,255,.3)); }
 .vc-head__name { margin-top: .35rem; font-size: 1.15rem; font-weight: 800; }
 .vc-head__sub { margin-top: .15rem; font-size: .78rem; opacity: .88; }

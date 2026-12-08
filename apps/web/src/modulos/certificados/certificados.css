@@ -61,7 +61,6 @@
     margin-bottom: 1rem; padding: 1.15rem 1.3rem; border-radius: 34px 26px 38px 24px / 26px 36px 26px 38px;
     background: linear-gradient(120deg, color-mix(in srgb, var(--k) 10%, var(--ck-card)), var(--ck-card) 55%);
 }
-.cx-hero::before { content: ''; position: absolute; z-index: -1; right: -90px; top: -130px; width: 330px; height: 330px; opacity: .2; filter: blur(12px); border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; background: radial-gradient(circle at 30% 30%, var(--k), transparent 66%); animation: ckMorph 14s ease-in-out infinite alternate; pointer-events: none; }
 .cx-hero__tile { flex-shrink: 0; display: grid; place-items: center; width: 76px; height: 76px; color: #fff; border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; background: linear-gradient(135deg, color-mix(in srgb, var(--k) 55%, #fff), var(--k)); box-shadow: 0 14px 26px -12px var(--k), inset 0 1px 0 rgba(255,255,255,.35); }
 .cx-hero__tile .crm-ico { width: 1.8rem; height: 1.8rem; }
 .cx-hero__t { flex: 1 1 320px; min-width: 0; }
@@ -149,7 +148,6 @@
     .cx-date { flex: 1 1 100%; justify-content: space-between; }
     .cx-date .ck-input { flex: 1; }
 }
-@media (prefers-reduced-motion: reduce) { .cx-hero::before { animation: none; } }
 
 /* ── Ecognia: botones en lugar de enlaces (pulso), aviso de selección, pulso vivo ── */
 .cx-vigleg button, .cx-tipos button, .cx-nudge { font: inherit; border: 0; background: none; cursor: pointer; text-align: left; width: 100%; }

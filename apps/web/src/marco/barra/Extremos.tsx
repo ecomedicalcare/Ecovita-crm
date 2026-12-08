@@ -31,6 +31,7 @@ export function PieBarra({ acceso }: { acceso: Acceso }) {
           to={rutaDeClave('configuracion')}
           className={cn('crm-nav-item', ITEM, enCfg && ITEM_ACTIVO)}
           aria-current={enCfg ? 'page' : undefined}
+          aria-label="Configuración"
           data-tip="Configuración"
           onClick={cerrar}
         >

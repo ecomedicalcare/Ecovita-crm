@@ -10,7 +10,7 @@ export function PulsoItemsCard({ d, vista, estado, categoria }: Props) {
   const k = d.n, maxC = Math.max(1, ...d.categorias.map((c) => c.n)), bien = Math.max(0, k.inv_total - k.stock_bajo), bajos = Math.max(0, k.stock_bajo - k.agotados);
   const tot = Math.max(1, k.inv_total);
   return (
-    <div className="ck-card ck-pulse it-pulse"><span className="ck-pulse__shape" aria-hidden="true" />
+    <div className="ck-card ck-pulse it-pulse">
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Ítems en el catálogo</span>
         <span className="ck-big"><Contador valor={k.total} /></span>

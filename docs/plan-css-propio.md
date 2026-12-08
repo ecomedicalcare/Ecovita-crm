@@ -86,6 +86,7 @@ Además:
 | **tw-4** | **Piloto Agenda**, rehecha con Tailwind y las primitivas: encabezado, barra, pestañas, calendario y popover. Corrige el contraste y la alineación que marcó Carlos | `/auditar agenda` con un puntaje ≥ 90 |
 | **tw-5** | **Dashboard** con los patrones del componente de 21st (§5): tarjetas KPI con contador, barras con burbuja, medidor, kanban de tareas y calendario. Con nuestros datos, en español y con nuestros tokens | `/auditar inicio` ≥ 90 |
 | **tw-6…** | Módulo por módulo, en el orden de `docs/modulos/README.md`. Al vaciarse cada hoja vieja, se borra | El inventario baja en cada PR |
+| **Login y validaciones públicas** (Carlos, 7-dic-2026) | También entran en la migración, para que todo quede con el mismo estilo: el login (15 pantallas y piezas, 4 hojas) y las 7 páginas públicas de validación (una sola pieza `TarjetaValidacion`). Rondas id-4 … id-6 de `docs/plan-identidad-ecognia.md` | Prueba de funciones del login en verde; capturas de las 7 validaciones en claro y oscuro; `css-tope` baja |
 | **tw-fin** | Se borran `kit/estilos/global`, `marco-*`, `01-variables`, `tools/copiar-css.mjs` y el diccionario de íconos. Se actualizan `CLAUDE.md`, `docs/flujo-migracion.md` y `/kit` con las reglas nuevas | Ninguna hoja del PHP; los candados en verde |
 
 ## 4. Lo que cambia en las reglas (al aprobar)

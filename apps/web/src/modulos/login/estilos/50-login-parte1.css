@@ -58,14 +58,8 @@ html, body { margin: 0; min-height: 100%; }
 /* ── 2 · Fondo (RONDA 21 · CAMBIO) ── */
 .au-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 /* Páginas simples: manchas suaves en azul marino y verde */
-.au-blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; animation: auFlota 22s ease-in-out infinite alternate; }
-.au-blob--1 { width: 46vmax; height: 46vmax; left: -12vmax; top: -16vmax; background: radial-gradient(circle at 30% 30%, #6ee7c2, #0b6b5a 70%); opacity: .35; }
-.au-blob--2 { width: 38vmax; height: 38vmax; right: -10vmax; bottom: -14vmax; background: radial-gradient(circle at 60% 40%, #5b8bc9, #0f2f57 70%); animation-delay: -7s; opacity: .32; }
-.au-blob--3 { width: 24vmax; height: 24vmax; right: 18vmax; top: -8vmax; background: radial-gradient(circle, #b5f5df, transparent 70%); animation-delay: -12s; opacity: .4; }
-[data-theme="dark"] .au-blob { opacity: .2; }
 .au-dots { position: absolute; inset: 0; fill: rgba(15, 47, 87, .08); }
 [data-theme="dark"] .au-dots { fill: rgba(110, 231, 194, .05); }
-@keyframes auFlota { to { transform: translate(4vmax, 3vmax) scale(1.08); } }
 
 /* RONDA 21 · NUEVO — cruces médicas que caen con destello (solo transform y opacity) */
 .au-cruces { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -126,11 +120,9 @@ html, body { margin: 0; min-height: 100%; }
 .au-brand {
     position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; gap: 20px; padding: 30px 34px 24px;
     border-radius: var(--au-r); color: #eaf2fb; min-height: 600px;
-    background: radial-gradient(90% 65% at 0% 100%, rgba(16, 163, 127, .5), transparent 62%), radial-gradient(70% 60% at 100% 0%, rgba(29, 78, 137, .85), transparent 70%), linear-gradient(160deg, var(--au-brand-b), var(--au-brand-a) 78%);
+    background: linear-gradient(160deg, var(--au-brand-b), var(--au-brand-a) 78%);
 }
-[data-theme="dark"] .au-brand {
-    background: radial-gradient(90% 65% at 0% 100%, rgba(11, 107, 90, .5), transparent 62%), radial-gradient(70% 60% at 100% 0%, rgba(23, 64, 111, .7), transparent 70%), linear-gradient(160deg, var(--au-brand-b), var(--au-brand-a) 78%);
-}
+html:has(.au-shell) .crm-bg-flow { display: none; } html:has(.au-shell) body { background-image: none; }
 .au-brand > .au-cruces { z-index: -1; }   /* RONDA 31 · el panel ya no trae cruces; se deja por si otra página las usa */
 .au-brand__top { display: flex; align-items: center; gap: 12px; }
 .au-brand__logo { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; overflow: hidden; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); }
@@ -284,4 +276,4 @@ html, body { margin: 0; min-height: 100%; }
 .au-ts__por { flex: none; display: flex; align-items: center; gap: 6px; font-size: .64rem; font-weight: 600; line-height: 1.25; color: var(--au-muted); }
 
 /* Revisión impecable · con «reducir movimiento» aparece sin desplazarse ni rebotar (el estado se sigue viendo) */
-@media (prefers-reduced-motion: reduce) { .au-blob, .au-cz, .au-cz i, .au-ecg__on, .au-ecg.is-error, .au-ecg__pulse, .au-captcha__estado, .au-captcha.is-falta, .au-captcha--ts.is-ts-activo .au-captcha__caja { animation: none; } .au-captcha.is-falta::after, .au-captcha.is-repetir::after, .au-captcha.is-vencida::after { animation: none; } .au-ts-auto__giro { animation-duration: 1.6s; } }
+@media (prefers-reduced-motion: reduce) { .au-cz, .au-cz i, .au-ecg__on, .au-ecg.is-error, .au-ecg__pulse, .au-captcha__estado, .au-captcha.is-falta, .au-captcha--ts.is-ts-activo .au-captcha__caja { animation: none; } .au-captcha.is-falta::after, .au-captcha.is-repetir::after, .au-captcha.is-vencida::after { animation: none; } .au-ts-auto__giro { animation-duration: 1.6s; } }

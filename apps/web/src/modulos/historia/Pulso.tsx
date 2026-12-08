@@ -50,7 +50,6 @@ export function Pulso({ d, medico }: { d: ResumenHc | undefined; medico: boolean
   hechos.push(['folder-heart', '#64748b', <><b>{nf(k.expedientes)}</b> expedientes</>]);
   return (
     <div className="ck-card ck-pulse hc-pulse">
-      <span className="ck-pulse__shape" />
       <div className="ck-pulse__cell">
         <span className="ck-lbl">{medico ? 'Consultas de hoy · todo el centro' : 'Consultas de hoy'}</span>
         <span className="ck-big"><Contador valor={k.hoy} /></span>

@@ -53,9 +53,7 @@
     border-radius: 26px 20px 26px 20px; box-shadow: var(--ck-sh), var(--ck-hi); overflow: hidden; isolation: isolate;
     transition: transform .22s var(--ck-ease), box-shadow .22s, border-color .2s; animation: ckRise .5s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 45ms);
 }
-.emp-card::before { content: ''; position: absolute; z-index: -1; right: -60px; top: -70px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--k) 20%, transparent), transparent 70%); opacity: .8; transition: transform .4s var(--ck-ease); }
 @media (hover: hover) and (pointer: fine) { .emp-card:hover { transform: translateY(-3px); box-shadow: var(--ck-sh-hover), var(--ck-hi); } }
-@media (hover: hover) and (pointer: fine) { .emp-card:hover::before { transform: scale(1.15); } }
 .emp-card.is-sel { border-color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 5%, var(--ck-card)); }
 .emp-card--inactivo .emp-card__logo, .emp-card--inactivo .emp-card__nombre, .emp-card--inactivo .emp-card__stats { opacity: .55; }
 .emp-card--inactivo .emp-card__logo { filter: grayscale(1); }
@@ -100,7 +98,6 @@
     position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 1.2rem; align-items: center;
     padding: 1.35rem 1.5rem; margin-bottom: 1.1rem; border-radius: 34px 26px 38px 24px / 26px 36px 26px 38px; animation: ckRise .55s var(--ck-ease) both;
 }
-.emp-hero .ck-pulse__shape { background: radial-gradient(circle at 30% 30%, var(--k), transparent 68%), radial-gradient(circle at 70% 70%, var(--ck-acc2), transparent 65%); }
 .emp-hero__logo {
     display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; font-size: 1.6rem; font-weight: 800; color: #fff;
     border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; background: linear-gradient(135deg, color-mix(in srgb, var(--k) 60%, #fff), var(--k));

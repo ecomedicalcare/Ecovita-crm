@@ -46,7 +46,6 @@ export function Hero({ d, hoy, perm, nueva, editar, ir, irPaciente }: Props) {
   ]);
   return (
     <section className="hc-hero" aria-label="Expediente">
-      <span className="hc-hero__blob" />
       <div className="hc-hero__main">
         <Avatar p={p} grande />
         <div className="hc-hero__id">
