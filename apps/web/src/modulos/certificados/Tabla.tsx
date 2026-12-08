@@ -12,7 +12,7 @@ import { ESTADOS, TIPOS, cedulaRD, dmy, hora12, iniciales, pctVig, textoVig, DIA
  */
 interface Props { d: PaginaCert; sel: number[]; setSel: (v: number[]) => void; a: AccCert; hayFiltro: boolean; quitarFiltros: () => void; nuevo: () => void }
 
-const EDGE: Record<string, string> = { borrador: '#f59e0b', activo: '#10b981', por_vencer: '#f59e0b', vencido: '#ef4444', anulado: '#94a3b8' };
+const EDGE: Record<string, string> = { borrador: 'var(--ck-warn)', activo: '#10b981', por_vencer: '#f59e0b', vencido: '#ef4444', anulado: '#94a3b8' };
 
 export function TablaCert({ d, sel, setSel, a, hayFiltro, quitarFiltros, nuevo }: Props) {
   const ids = d.items.map((c) => c.id), todos = ids.length > 0 && ids.every((x) => sel.includes(x));
