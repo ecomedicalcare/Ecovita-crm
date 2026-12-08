@@ -10,6 +10,7 @@ import { enviarPronto, prepararEcf } from '../fiscal/ecf/envio';
 import { realizarCita } from '../agenda/realizar';
 import { citaDeVenta, type OpcCita } from './citaVenta';
 import { ordenesDeFactura } from '../clinico/ordenes';
+import { exigirLimiteCredito } from '../maestros/credito';
 
 /**
  * Emitir una factura (fin-4a): en UNA transacción toma el número interno (FAC-), el NCF de la secuencia activa (con bloqueo:
@@ -51,6 +52,7 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEm
     const ncf = pre?.ncf ? { ncf: pre.ncf.ncf, secuenciaId: pre.ncf.secuenciaId ?? 0 } : await tomarNcf(t, tipoId);
     if (!ncf) throw err('No hay comprobantes disponibles de ese tipo (secuencia agotada, vencida o pausada). Revisa Configuraciones › Finanzas › Comprobantes.', 409, 'sin_ncf');
     const numero = pre?.numero ?? (await siguienteNumero(t, 'factura'));
+    if (!pre) await exigirLimiteCredito(t, d.contacto_id, d.total); // fin-13f (H8): el crédito aprobado no pasa su límite
     // El paciente pasa a ser cliente en Contactos (una sola vez) para su estado de cuenta
     let contacto = d.contacto_id;
     if (!contacto && d.paciente_id) {

@@ -21,7 +21,11 @@ export function exigir(q: Quien, editar = false) {
 export const FILA = `c.id::int AS id, c.tipo, c.persona, c.nombre, coalesce(c.nombre_comercial, '') AS nombre_comercial, coalesce(c.rnc, '') AS rnc,
   coalesce(c.telefono, '') AS telefono, coalesce(c.correo, '') AS correo, coalesce(c.direccion, '') AS direccion, coalesce(c.persona_contacto, '') AS persona_contacto,
   c.dias_credito, c.limite_credito::float AS limite_credito, coalesce(c.tipo_ncf, '') AS tipo_ncf, c.moneda, coalesce(c.notas, '') AS notas, c.activo,
-  c.paciente_id::int AS paciente_id, c.empresa_id::int AS empresa_id,
+  c.paciente_id::int AS paciente_id, c.empresa_id::int AS empresa_id, c.credito_aprobado,
+  (SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = c.credito_aprobado_por) AS credito_por,
+  to_char(c.credito_aprobado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS credito_en,
+  (SELECT coalesce(sum(v.total - v.pagado - v.acreditado), 0)::float FROM ventas.documentos v WHERE v.contacto_id = c.id AND v.tipo = 'factura'
+     AND v.estado IN ('emitida', 'parcial', 'vencida') AND v.deleted_at IS NULL) AS saldo_vivo,
   coalesce((SELECT 'Empresa · ' || coalesce(e.nombre_comercial, e.nombre) FROM ocupacional.empresas e WHERE e.id = c.empresa_id),
            (SELECT 'Paciente · ' || btrim(p.nombre || ' ' || p.apellido) FROM clinico.pacientes p WHERE p.id = c.paciente_id), '') AS vinculo,
   (SELECT count(*)::int FROM inventario.articulos a WHERE a.proveedor_id = c.id AND a.deleted_at IS NULL) AS articulos,

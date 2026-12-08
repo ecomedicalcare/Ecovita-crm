@@ -771,5 +771,20 @@ D1 y D2 de Carlos (`clinico/sinFactura.ts`). Sin migración (usa la 081). Todo a
 - **Probado** con datos ficticios (13 casos): «Factura primero», motivo corto, urgente y no urgente, listado, bitácora,
   adopción al facturar sin duplicar el estudio y el listado del día.
 
+### fin-13f · Crédito aprobado y límite (8-dic-2026)
+H8 (`maestros/credito.ts`). Sin migración (usa las columnas de la 081).
+- **Permiso nuevo «Aprobar crédito a clientes»** (`puede_aprobar_credito`, Facturación). Hay que dárselo a quien aprueba
+  y **cargar las empresas, ARS y convenios con crédito antes de encender fin-13**.
+- **Ficha del contacto (clientes):** fila «Crédito aprobado» con su estado, quién y cuándo lo aprobó, la deuda viva y el
+  límite, y los botones «Aprobar crédito», «Cambiar límite» y «Quitar». Aprobar usa el «Límite de crédito» del formulario
+  (0 = sin límite) y pide un motivo; todo queda en la bitácora con lo de antes y lo de después
+  (`aprobar_credito`, `quitar_credito`). Con el crédito aprobado, el límite solo lo cambia quien tiene el permiso.
+- **Efecto en la barrera:** `estadoCobro` ya da `credito` (se entrega aunque deba) a un cliente con crédito aprobado
+  mientras su deuda viva no pase el límite.
+- **Al emitir (H8):** con fin-13 encendido, la factura que haría pasar el límite de un cliente con crédito aprobado no se
+  emite (409 `limite_credito`, con la deuda, la factura y el límite). Lo que llega sin conexión del POS no se frena.
+- **Probado** con datos ficticios (11 casos): motivo corto, aprobar con límite, quién y cuándo, bitácora, lista, factura
+  que pasa el límite, factura dentro, suma que pasa, quitar, sin crédito y aprobar sin límite.
+
 =======
 >>>>>>> origin/main

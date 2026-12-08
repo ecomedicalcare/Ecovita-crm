@@ -11,6 +11,8 @@ const post = <T,>(a: string, b: unknown) => api<T>(`/api/contactos/${a}`, { meth
 export const guardar = (f: Record<string, unknown>) => post<{ mensaje: string; id: number }>('guardar', f);
 export const accion = (id: number, accion: 'activar' | 'desactivar' | 'eliminar') => post<{ mensaje: string }>('accion', { id, accion });
 export const importarEmpresas = () => post<{ mensaje: string }>('importar_empresas', {});
+/** fin-13f · Aprobar o quitar el crédito (pide «Aprobar crédito a clientes»; queda en la bitácora). */
+export const credito = (id: number, aprobado: boolean, limite: number, motivo: string) => post<{ mensaje: string }>('credito', { id, aprobado, limite, motivo });
 export const claveEstado = (id: number, desde: string, hasta: string) => `/api/contactos/estado?id=${id}&desde=${desde}&hasta=${hasta}`;
 export const estado = (k: string) => api<import('@ecovita/shared').EstadoCuenta>(k, { cache: 'no-store' });
 export async function bajarEstadoCsv(id: number, desde: string, hasta: string) {
