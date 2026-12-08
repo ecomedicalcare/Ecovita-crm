@@ -1,4 +1,4 @@
-# Marca Ecognia · guía de identidad (id-3; Carlos, 8-dic-2026)
+# Marca Ecognia · guía de identidad corporativa (id-3 e id-4; Carlos, 8-dic-2026)
 
 Esta guía dice cómo se ve y cómo se comporta Ecognia, el CRM clínico que va a ser un SaaS multiempresa. Vale para la
 app, el login, las páginas públicas, los correos del sistema y todo lo que se construya nuevo. Las reglas de diseño del
@@ -6,10 +6,18 @@ kit (`CLAUDE.md`, `docs/plan-css-propio.md`) siguen mandando; esta guía añade 
 
 Plan y decisiones: `docs/plan-identidad-ecognia.md`.
 
+**Es obligatoria (Carlos, 8-dic-2026).** Toda pantalla nueva, toda migración y toda auditoría de estilo de un módulo
+se revisa con la lista del §10. Vale para las dos cuentas de Claude Code y para todos los agentes de `.claude/agents/`.
+
 ## 1. Concepto
 
 - **Nombre:** *Eco + cognición*, un sistema clínico que entiende y conecta.
-- **Símbolo vivo:** la red neuronal. Aparece en el fondo, en el pulso de entrada y en el punto de luz de la «i».
+- **Símbolo vivo:** la red neuronal. Aparece en el fondo, en el pulso de entrada, en el punto de luz de la «i» y, en
+  las pantallas de acceso, como el **hilo neuronal** (§7b).
+- **Lo que no es la marca:** el electrocardiograma, el pulso cardíaco, la cruz médica y el estetoscopio dicen «CRM de
+  salud cualquiera». No se usan como adorno ni como firma de Ecognia (Carlos quitó el ECG del login el 8-dic-2026). Un
+  ícono médico solo va donde nombra algo clínico concreto (por ejemplo, signos vitales en la historia).
+- **Lema:** «Tu clínica, conectada.» Bajo el nombre va «CRM clínico».
 - **Personalidad:** clínica, serena, precisa y cercana. El color se usa solo en lo que importa: lo principal, lo
   elegido, los indicadores y el foco. Lo demás es neutro.
 
@@ -116,17 +124,52 @@ Reglas del movimiento:
 - **El pulso de entrada** sale solo al entrar con el telón, nunca al pasar de un módulo a otro.
 - **El fondo nunca va encima del contenido** (`pointer-events: none`) y no se imprime.
 
+## 7b. Pantallas de acceso (id-4, aprobado por Carlos el 8-dic-2026)
+
+Login, solicitar acceso, recuperar y restablecer contraseña, verificar correo, verificación en dos pasos, cambiar
+contraseña y elegir empresa. Son la capa de plataforma: **siempre Ecognia**, nunca la clínica.
+
+| Pieza | Cómo es | Código |
+|---|---|---|
+| Panel de marca | Fondo noche `#0B1530` → `#0F1D3A`; la «E» clara, «Ecognia» y «CRM clínico»; el lema «Tu clínica, conectada.»; el hilo neuronal debajo. El bloque va centrado en el alto, sin huecos en pantallas grandes | `modulos/login/Marca.tsx` |
+| Hilo neuronal | 11 nodos unidos por un hilo con 5 ramas cortas. La luz lo recorre de izquierda a derecha; acelera mientras se envía, se pone roja si hay error y verde al entrar | `modulos/login/HiloNeuronal.tsx` (`HiloPanel`, `HiloTarjeta`) y `useEcg` |
+| Tarjetas de acceso | El logo Ecognia con su punto de luz y el hilo en la cabecera | `modulos/login/TarjetaAcceso.tsx` |
+| Colores | Los de la paleta Ecognia: botón en el degradado aguamarina → índigo, acento `#0F766E` en claro y `#5EEAD4` en oscuro | tokens `--au-*` del login (id-5 los pasa a los del kit) |
+| Enlaces | Con al menos 4 px de relleno vertical, para tocarlos bien con el dedo | — |
+| Pie | `© año Ecognia` y los enlaces legales | `PaginaLogin.tsx` |
+| Textos | De tú, cortos, sin «ECOMEDICC». La contraseña no acepta `ecognia`, `ecognia1` ni `ecognia123` | `apps/api/src/lib/password.ts` |
+
 ## 8. Voz
 
 - Español claro, de tú en el CRM y de usted con el paciente.
 - Los botones llevan un verbo («Nueva cita», «Cobrar», «Entrar»).
 - Los errores dicen qué pasó y qué hacer, sin jerga técnica. Términos únicos según `auditor-textos`.
 
-## 9. Lista para revisar una pantalla
+## 9. Lo que ya no se usa
+
+| Antes | Ahora |
+|---|---|
+| «ECOMEDICC» como respaldo, en el login o en textos del sistema | «Ecognia» (`MARCA.nombre`); en textos al paciente, el nombre de la clínica (`{clinica}`) |
+| Plus Jakarta Sans y otras letras de Google | La letra del sistema |
+| El electrocardiograma del login | El hilo neuronal |
+| Azules propios del login (`#1e3a8a`, `#2563eb`…) | La paleta Ecognia |
+| El logo de la clínica en el selector de empresa | La primera letra del nombre |
+
+Si una auditoría encuentra algo de la columna «Antes», es un hallazgo **Importante**.
+
+## 10. Lista para revisar una pantalla (obligatoria en cada auditoría de estilo)
 
 - [ ] El color de acento sale de la paleta (`var(--ck-acc)` / `usePaleta`); los semánticos, fijos.
+- [ ] Ningún color de la columna «Antes» del §9 ni azules sueltos fuera de la paleta.
 - [ ] Si falta el nombre o el logo de la empresa, se ve el de Ecognia, nunca otra clínica ni «ECOMEDICC».
+- [ ] La capa correcta (§2): Ecognia en lo de plataforma; la clínica en lo de la empresa. Nunca los dos logos juntos.
 - [ ] El logo respeta la zona libre, el tamaño mínimo y la versión clara u oscura.
+- [ ] Sin ECG, pulso cardíaco ni cruz médica como adorno (§1).
 - [ ] Una sola letra (la del sistema, `--font-sans`), sin letras externas; cifras con números tabulares.
+- [ ] Íconos de trazo del kit, sin emojis (§6).
+- [ ] La voz del §8: verbo en los botones, errores con salida, de tú en el CRM y de usted con el paciente.
 - [ ] Se ve en claro y en oscuro, con cada paleta y de 240 a 1440 px.
-- [ ] El movimiento se pausa con movimiento reducido.
+- [ ] El movimiento sigue el §7 y se pausa con movimiento reducido.
+
+**Cómo se reporta:** con el formato de `docs/auditoria/estandares/_formato.md`, en el área del agente que lo encontró, y
+con el estándar «`docs/marca-ecognia.md` §N».

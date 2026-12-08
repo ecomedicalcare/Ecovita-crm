@@ -4,6 +4,7 @@ import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { FILA, cfgContactos, exigir, type Quien } from './contactos';
+import { exigirLimite } from './credito';
 
 /**
  * Escrituras de Contactos (fin-3): guardar con el RNC / cédula validados por su dígito verificador (un RNC malo no se
@@ -40,6 +41,7 @@ export async function guardarContacto(q: Quien, i: Record<string, unknown>, p: P
     notas: tx1(i.notas, 1000), activo: i.activo !== false, u: q.uid, id };
   const antes = id ? await uno(`SELECT ${FILA} FROM finanzas.contactos c WHERE c.id = :id AND c.deleted_at IS NULL`, { id }) : null;
   if (id && !antes) throw err('Ese contacto ya no existe.', 404, 'no_encontrado');
+  exigirLimite(q, antes as { credito_aprobado?: boolean; limite_credito?: number } | null, v.lim); // fin-13f
   const r = id
     ? await uno<{ id: number }>(`UPDATE finanzas.contactos SET tipo = :tipo, persona = :persona, nombre = :nombre, nombre_comercial = :nc, rnc = :rnc, telefono = :tel, correo = :correo,
         direccion = :dir, persona_contacto = :pc, dias_credito = :dias, limite_credito = :lim, tipo_ncf = :ncf, moneda = :moneda, notas = :notas, activo = :activo WHERE id = :id RETURNING id::int AS id`, v)

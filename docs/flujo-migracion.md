@@ -300,6 +300,7 @@ si una ruta nueva no tiene `conAuth`.
 - [ ] Mismos permisos.
 - [ ] Lista de seguridad de `docs/seguridad.md` cumplida.
 - [ ] Mismo diseño con el kit, en celular, tablet y escritorio, claro y oscuro.
+- [ ] Lista de marca de `docs/marca-ecognia.md` §10 cumplida.
 - [ ] Revisión impecable hecha (skill Impeccable) y anotada en la ficha.
 - [ ] Ningún archivo pasa de 300 líneas; revisión "Calidad" en verde.
 - [ ] Ficha `docs/modulos/<modulo>.md` completa.

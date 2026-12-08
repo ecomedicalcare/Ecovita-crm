@@ -84,6 +84,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
      `ln -sf /home/user/ecovita-skills/plugins/{ecovita,frontend}/agents/*.md ~/.claude/agents/` (antes, `mkdir -p` de
      las dos carpetas). No toca ningún repo.
    - Para diseño, siempre Impeccable (`plugins/diseno`): `critique` + `audit` + `polish` antes de cerrar un módulo.
+   - **Marca:** antes de diseñar o auditar una pantalla, lee `docs/marca-ecognia.md` (identidad Ecognia, Carlos 8-dic-2026)
+     y pasa su lista del §10.
    - Además: `.claude/skills/design-taste-frontend`, solo para movimiento y microinteracciones.
    - **Modern Web Guidance** (Google Chrome, Carlos 7-dic-2026): `.claude/skills/modern-web-guidance`, carga sola en cada
      chat y cuenta desde `main`. Se consulta antes de HTML, CSS o JS del navegador (diálogos, formularios, accesibilidad,
@@ -683,8 +685,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     documentos»). Carlos aprobó D6–D9 (plan fin-13).
   - PR #314 (8-dic, Carlos aprobó las capturas y pidió la pestaña «Borradores»): **13d-2**, Certificados en borrador con
     «Emitir» (D6, migración **083**), Notas y reporte de salud (D7). Detalle en `docs/modulos/finanzas.md`. 
-  - **13e (8-dic) en PR, sin fusionar hasta que Carlos vea las capturas:** urgencias sin factura (permiso nuevo, modal en la
-    Agenda, «Por facturar» en Caja, adopción al facturar). Sigue 13f (crédito aprobado). Antes de
+  - PR #316 fusionado (8-dic): **13e**, urgencias sin factura (permiso nuevo, modal en la Agenda, «Por facturar» en Caja).
+  - **13f (8-dic) en PR, sin fusionar hasta que Carlos vea las capturas:** crédito aprobado y límite (permiso nuevo «Aprobar
+    crédito a clientes», ficha del contacto, control al emitir). Sigue **13g**. Antes de
     activar fin-13: `asesor-legal` (Ley 42-01, retener por deuda), 13f (crédito de empresas) y dar el permiso nuevo. Pendientes de Carlos: las capturas de los botones de la
     Agenda y del selector de Ítems. La otra cuenta no toca Finanzas.
 - **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**

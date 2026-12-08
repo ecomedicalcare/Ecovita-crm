@@ -75,6 +75,8 @@ export const ESQUEMAS_CFG = {
     cto_ncf_con_rnc: x('B01', 3, ['B01', 'B02', 'B14', 'B15', 'E31', 'E32', 'E44', 'E45']), cto_ncf_sin_rnc: x('B02', 3, ['B02', 'E32']),
     cto_dias_credito: n(0, 0, 365), cto_limite_credito: n(0, 0, 999_999_999), cto_moneda: x('DOP', 3, ['DOP', 'USD', 'EUR']),
     cto_rnc_proveedor: b(false), cto_padron: b(true), cto_cedula_dudosa: b(true),
+    // Consulta de cédula en la JCE (docs/plan-jce.md): apagada hasta que exista el convenio; la clave es secreta (CFG_SECRETOS)
+    jce_activo: b(false), jce_url: x('', 300), jce_usuario: x('', 120), jce_clave: x('', 300),
   },
   metas: {
     dash_meta_citas_dia: n(0, 0, 2000), dash_meta_inasistencia: n(0, 0, 100), dash_meta_ingreso_mes: n(0, 0, 999_999_999),

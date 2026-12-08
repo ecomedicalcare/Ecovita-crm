@@ -3,6 +3,8 @@ import { documentoFiscal, type CfgContactos, type Contacto } from '@ecovita/shar
 import { Alternar, Boton, Icono, Modal, toast } from '@/kit';
 import * as api from './api';
 import { DatoPadron } from './DatoPadron';
+import { Credito } from './Credito';
+import { useAuth } from '@/auth/AuthContext';
 
 /**
  * Ficha de un contacto (fin-3): tipo (cliente, proveedor o ambos), persona física o jurídica, RNC o cédula validados en vivo
@@ -17,6 +19,7 @@ const NCF: [string, string][] = [['', 'Según el cliente (Configuraciones)'], ['
 
 export function FormContacto({ inicial, cfg, editable, onCerrar, onGuardado }: { inicial: Partial<Contacto> | null; cfg?: CfgContactos; editable: boolean; onCerrar: () => void; onGuardado: () => void }) {
   const [f, setF] = useState<F>(VACIO), [ocupado, setOcupado] = useState(false), [dudosa, setDudosa] = useState(false);
+  const aprueba = useAuth().puede('puede_aprobar_credito'), limFijo = !!inicial?.credito_aprobado && !aprueba; // fin-13f
   // Un contacto nuevo arranca con lo de Configuración › Maestros › Contactos (crédito, límite y moneda)
   const base = cfg ? { ...VACIO, dias_credito: cfg.dias_credito, limite_credito: cfg.limite_credito, moneda: cfg.moneda } : VACIO;
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -64,8 +67,10 @@ export function FormContacto({ inicial, cfg, editable, onCerrar, onGuardado }: {
           {['DOP', 'USD', 'EUR'].map((m) => <option key={m}>{m}</option>)}</select></label>
         <label className="ck-field"><span className="ck-lbl">Días de crédito</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={0} max={365} value={f.dias_credito} disabled={!editable}
           onChange={(e) => poner('dias_credito', Math.max(0, Math.min(365, Number(e.target.value) || 0)))} /><em>{f.dias_credito ? 'días' : '= contado'}</em></span></label>
-        <label className="ck-field"><span className="ck-lbl">Límite de crédito</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={0} value={f.limite_credito} disabled={!editable}
+        <label className="ck-field"><span className="ck-lbl">Límite de crédito</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={0} value={f.limite_credito} disabled={!editable || limFijo}
           onChange={(e) => poner('limite_credito', Math.max(0, Number(e.target.value) || 0))} /><em>{f.moneda}{f.limite_credito ? '' : ' · sin límite'}</em></span></label>
+        {f.id && f.tipo !== 'proveedor' && <Credito id={f.id} nombre={f.nombre} aprobado={!!inicial.credito_aprobado} por={inicial.credito_por ?? null} en={inicial.credito_en ?? null}
+          limite={f.limite_credito} saldo={inicial.saldo_vivo ?? 0} puede={aprueba} onCambio={onGuardado} />}
         <label className="ck-field cfg-full"><span className="ck-lbl">Notas</span><textarea className="ck-input" rows={2} value={f.notas} disabled={!editable} onChange={(e) => poner('notas', e.target.value)} /></label>
       </div>
       {dudosa && <p className="cfg-hub-res is-mal" role="status"><Icono n="triangle-alert" /><span>La cédula no cuadra con su dígito verificador. Algunas cédulas antiguas son así: si la copiaste bien, pulsa «Guardar de todos modos».</span></p>}
