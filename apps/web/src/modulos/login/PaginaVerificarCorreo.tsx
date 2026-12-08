@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Icono } from '@/kit';
 import { enviar } from './api';
 import { TarjetaAcceso } from './TarjetaAcceso';
+import { Button } from '@/components/ui/button';
+import { TEXTO } from './clases';
 
 /**
  * Confirmar el correo de «Solicitar acceso» = verificar-correo.php: muestra el correo y el nombre y, con «Confirmar mi
@@ -22,7 +24,7 @@ export function PaginaVerificarCorreo() {
   if (!datos.valido) {
     return (
       <TarjetaAcceso titulo="Enlace no válido" icono="mail-x" tono="err" sub="Este enlace de confirmación venció o ya se usó." aviso={null}>
-        <p className="au-texto">Si ya confirmaste tu correo, solo falta que un administrador apruebe tu solicitud. Si el enlace venció, vuelve a solicitar acceso desde la pantalla de inicio.</p>
+        <p className={TEXTO}>Si ya confirmaste tu correo, solo falta que un administrador apruebe tu solicitud. Si el enlace venció, vuelve a solicitar acceso desde la pantalla de inicio.</p>
       </TarjetaAcceso>
     );
   }
@@ -36,14 +38,13 @@ export function PaginaVerificarCorreo() {
   };
   return (
     <TarjetaAcceso titulo="Confirma tu correo" icono="mail-check" tono="ok" sub={datos.email} aviso={null}>
-      <p className="au-texto">
+      <p className={TEXTO}>
         Hola, <strong>{datos.nombre}</strong>. Confirma que este correo es tuyo para enviar tu solicitud de acceso al administrador.
       </p>
       <form onSubmit={confirmar}>
-        <button type="submit" className={`au-btn${enviando ? ' is-loading' : ''}`} style={{ width: '100%' }}>
-          <span className="au-btn__txt">Confirmar mi correo</span>
-          <Icono n="check" className="au-btn__ico" />
-        </button>
+        <Button type="submit" aria-busy={enviando || undefined} className="h-12 w-full rounded-xl text-base font-bold aria-busy:pointer-events-none aria-busy:opacity-80">
+          Confirmar mi correo <Icono n="check" className="size-5" />
+        </Button>
       </form>
     </TarjetaAcceso>
   );

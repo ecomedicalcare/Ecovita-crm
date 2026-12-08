@@ -229,6 +229,10 @@ con las reglas R1–R14.
 - El selector de empresa quedó con la inicial, el punto fugaz y el telón.
 - «Ecognia» es ahora el nombre de respaldo.
 - La red B en el login queda para id-5.
+- **id-4** está hecha (#320 y #321): auditoría L1–L9 aprobada; hilo neuronal en lugar del ECG (en vez de la red B, que
+  queda descartada para el login); lema «Tu clínica, conectada.».
+- **id-5** está hecha: login y pantallas de acceso en Tailwind + shadcn con las piezas del kit; se borraron
+  `50-login-parte1/2.css`, `60-empresa.css` y `90-fondo-corriente.css` (−489 líneas); fondo liso (L7).
 - **id-3** está hecha: la guía `docs/marca-ecognia.md` y una sola letra, la del sistema (opción A de Carlos). El login ya no carga Plus Jakarta de Google y la CSP no permite sus dominios. Las plantillas SMS con «ECOMEDICC» esperan la respuesta de Carlos.
 
 ## 9. Decisiones que necesita Carlos

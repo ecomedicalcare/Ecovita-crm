@@ -1,28 +1,14 @@
-import { useEffect, type RefObject } from 'react';
+import type { EstadoHilo } from './piezas';
 import { MARCA } from '@/marco/marca';
+import { cn } from '@/lib/utils';
 import { Icono } from '@/kit';
 import { HiloPanel } from './HiloNeuronal';
 
 /**
- * Panel de marca del login: el login es de la plataforma, así que siempre lleva Ecognia (docs/marca-ecognia.md §2): título, frase, resumen de lo que abarca el CRM, electrocardiograma y garantías.
+ * Panel de marca del login: el login es de la plataforma, así que siempre lleva Ecognia (docs/marca-ecognia.md §2 y §7b):
+ * la «E», el lema, la frase, las áreas del CRM, el hilo neuronal y las garantías, sobre la noche Ecognia.
+ * Fondo de la pantalla: liso (L7 de id-4), sin la red detrás del formulario.
  */
-/**
- * Fondo de las pantallas de acceso: la MISMA corriente sutil del resto del CRM (.crm-bg-flow de shell-v2.css, que
- * prepintarMarco() pone en el <body>). Decisión de Carlos: no se replican las manchas, los puntos ni las cruces que caen
- * de login.php. Si la capa no está (p. ej. la quitó otra pantalla), se vuelve a poner.
- */
-export function FondoAcceso() {
-  useEffect(() => {
-    if (document.querySelector('.crm-bg-flow') || !document.body) return;
-    const f = document.createElement('div');
-    f.className = 'crm-bg-flow';
-    f.setAttribute('aria-hidden', 'true');
-    f.innerHTML = '<i></i><i></i><i></i><b></b><b></b>';
-    document.body.insertBefore(f, document.body.firstChild);
-  }, []);
-  return null;
-}
-
 const MODULOS: [string, string][] = [
   ['calendar-days', 'Agenda y turnos'],
   ['clipboard-list', 'Historia clínica'],
@@ -31,40 +17,52 @@ const MODULOS: [string, string][] = [
   ['wallet', 'Finanzas y caja'],
   ['package', 'Inventario'],
 ];
+const GARANTIAS: [string, string][] = [
+  ['lock-keyhole', 'Conexión cifrada'],
+  ['shield-check', 'Verificación en dos pasos'],
+  ['scan-eye', 'Cada acceso queda registrado'],
+];
 
-export function PanelMarca({ ecg }: { ecg: RefObject<HTMLDivElement | null> }) {
+export function PanelMarca({ hilo, className }: { hilo: EstadoHilo; className?: string }) {
   return (
-    <section className="au-brand" aria-label={MARCA.nombre}>
-      <div className="au-brand__top">
-        <span className="au-brand__logo eco-sin-caja">
-          <img src={MARCA.letraOscuro} alt="" />
+    <section
+      data-panel="marca"
+      aria-label={MARCA.nombre}
+      className={cn(
+        'relative isolate flex flex-col gap-4 overflow-hidden rounded-3xl bg-linear-160 from-noche-1 to-noche-2 p-5 text-white lg:min-h-150 lg:gap-5 lg:px-8 lg:pt-8 lg:pb-6',
+        className,
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <span data-logo-acceso className="grid size-11 place-items-center overflow-hidden rounded-xl border border-white/20 bg-white/10 lg:size-12">
+          <img src={MARCA.letraOscuro} alt="" className="size-4/5 object-contain" />
         </span>
-        <span className="au-brand__name">
-          <b>{MARCA.nombre}</b>
-          <small>CRM clínico</small>
+        <span>
+          <b className="block text-lg font-bold tracking-wider">{MARCA.nombre}</b>
+          <small className="mt-1 block text-xs font-bold tracking-widest text-menta-suave uppercase">CRM clínico</small>
         </span>
       </div>
-      <div className="au-brand__mid">
-        <h1 className="au-brand__title">
-          <span className="au-brand__lema">Tu clínica, conectada.</span>
-          <span className="au-brand__frase">Cada dato, cuidado como cada paciente.</span>
+      <div className="flex flex-col gap-3 lg:my-auto lg:gap-4">
+        <h1 className="m-0 flex flex-col gap-1 text-2xl leading-tight font-bold tracking-tight lg:gap-2 lg:text-4xl">
+          <span className="text-white">Tu clínica, conectada.</span>
+          <span className="text-menta">Cada dato, cuidado como cada paciente.</span>
         </h1>
-        <ul className="au-mods">
+        <ul className="m-0 hidden list-none grid-cols-2 gap-2 p-0 lg:grid">
           {MODULOS.map(([i, t]) => (
-            <li key={t}>
-              <Icono n={i} />
+            <li key={t} className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold">
+              <Icono n={i} className="size-4 flex-none text-menta" />
               {t}
             </li>
           ))}
         </ul>
       </div>
-      <div className="au-ecg" id="auEcg" aria-hidden="true" ref={ecg}>
-        <HiloPanel />
-      </div>
-      <ul className="au-trust">
-        <li><Icono n="lock-keyhole" /> Conexión cifrada</li>
-        <li><Icono n="shield-check" /> Verificación en dos pasos</li>
-        <li><Icono n="scan-eye" /> Cada acceso queda registrado</li>
+      <HiloPanel hilo={hilo} />
+      <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-xs font-semibold text-white/80">
+        {GARANTIAS.map(([i, t]) => (
+          <li key={t} className="inline-flex items-center gap-1.5">
+            <Icono n={i} className="size-4 text-menta" /> {t}
+          </li>
+        ))}
       </ul>
     </section>
   );

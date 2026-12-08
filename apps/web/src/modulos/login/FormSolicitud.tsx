@@ -3,6 +3,7 @@ import { pedirRegistro, type ConfigAcceso } from './api';
 import { Captcha, type CaptchaApi } from './Captcha';
 import { Medidor, evaluar } from './Medidor';
 import { BotonAcceso, Campo, Trampa, useBoton, type TipoAviso } from './piezas';
+import { CABEZA, FINO, VISTA } from './clases';
 
 /**
  * «Solicitar acceso» de login.php + login.js: nombre, correo, usuario, contraseña con medidor, confirmación, área o
@@ -106,28 +107,28 @@ export function FormSolicitud({ cfg, activo, oscuro, avisar, limpiar, latir, alT
   const igualMal = v.password2.length > 0 && !igualOk && v.password2.length >= v.password.length;
 
   return (
-    <form className="au-view" id="auRegistro" noValidate data-vista="registro" onSubmit={enviar}>
+    <form className={VISTA} id="auRegistro" noValidate data-vista="registro" hidden={!activo} onSubmit={enviar}>
       <Trampa>
         <label>
           Sitio web <input type="text" name="sitio_web" tabIndex={-1} autoComplete="off" value={v.sitio_web} onChange={cambiar('sitio_web')} />
         </label>
       </Trampa>
-      <header className="au-view__head">
+      <header className={CABEZA}>
         <h2>Solicitar acceso</h2>
         <p>Tu cuenta quedará pendiente hasta que un administrador la apruebe.</p>
       </header>
       <Campo ref={r('nombre')} id="auRegNombre" icono="id-card" etiqueta="Nombre completo" type="text" name="nombre" autoComplete="name" maxLength={120} required value={v.nombre} error={err.nombre} onChange={cambiar('nombre')} />
-      <div className="au-grid2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Campo ref={r('email')} id="auRegEmail" icono="mail" etiqueta="Correo" type="email" name="email" autoComplete="email" maxLength={190} required value={v.email} error={err.email} onChange={cambiar('email')} />
         <Campo ref={r('usuario')} id="auRegUser" icono="at-sign" etiqueta="Usuario" type="text" name="usuario" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={40} pattern="[A-Za-z0-9._]{3,40}" required value={v.usuario} error={err.usuario} onChange={cambiar('usuario')} />
       </div>
       <Campo ref={r('password')} id="auRegPass" icono="key-round" etiqueta="Contraseña" type="password" name="password" autoComplete="new-password" maxLength={72} required ojo value={v.password} error={err.password} ok={pwdOk && v.password.length > 0} onChange={cambiar('password')} />
       <Medidor id="auRegMedidor" pwd={v.password} req={cfg.req} ctx={ctx} />
       <Campo ref={r('password2')} id="auRegPass2" icono="shield-check" etiqueta="Repite la contraseña" type="password" name="password2" autoComplete="new-password" maxLength={72} required value={v.password2} error={err.password2 || igualMal} ok={igualOk} onChange={cambiar('password2')} />
-      <Campo id="auRegNota" icono="briefcase-medical" etiqueta="Área o cargo (opcional)" clase="au-field--area" type="text" name="nota" maxLength={255} value={v.nota} onChange={cambiar('nota')} />
+      <Campo id="auRegNota" icono="briefcase-medical" etiqueta="Área o cargo (opcional)" type="text" name="nota" maxLength={255} value={v.nota} onChange={cambiar('nota')} />
       {cfg.captcha.tipo && <Captcha ref={captcha} tipo={cfg.captcha.tipo} sitekey={cfg.captcha.sitekey} accion="registro" activo={activo} boton="Enviar solicitud" oscuro={oscuro} />}
       <BotonAcceso estado={btn.estado} icono="send" id="auBtnReg" />
-      <p className="au-fine">Te pediremos confirmar tu correo. Nadie del centro te pedirá nunca tu contraseña.</p>
+      <p className={FINO}>Te pediremos confirmar tu correo. Nadie del centro te pedirá nunca tu contraseña.</p>
     </form>
   );
 }

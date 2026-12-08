@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import type { Requisitos } from './api';
 
 /**
@@ -30,19 +31,22 @@ export function evaluar(pwd: string, req: Requisitos, ctx: string[]) {
 
 const ETIQUETAS = ['', 'Débil', 'Mejorable', 'Buena', 'Excelente'];
 
+/** Color de cada tramo encendido: rojo, ámbar, verde claro y verde (semánticos del kit). */
+const TRAMO = ['', 'bg-destructive', 'bg-aviso', 'bg-ok/70', 'bg-ok'];
+
 export function Medidor({ id, pwd, req, ctx }: { id: string; pwd: string; req: Requisitos; ctx: string[] }) {
   const ev = evaluar(pwd, req, ctx);
   return (
-    <div className="au-meter" id={id} data-n={ev.n} title={ETIQUETAS[ev.n] || ''}>
-      <div className="au-meter__bar">
-        <i />
-        <i />
-        <i />
-        <i />
+    <div className="-mt-1 grid gap-2" id={id} data-n={ev.n} title={ETIQUETAS[ev.n] || ''}>
+      <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
+        {[1, 2, 3, 4].map((i) => (
+          <i key={i} className={cn('h-1.5 rounded-full transition-colors', i <= ev.n ? TRAMO[ev.n] : 'bg-border')} />
+        ))}
       </div>
-      <ul className="au-meter__lista">
+      <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-xs text-muted-foreground">
         {Object.entries(req).map(([k, v]) => (
-          <li key={k} data-k={k} className={ev.r[k] ? 'is-ok' : undefined}>
+          <li key={k} data-k={k} data-ok={ev.r[k] || undefined} className="group inline-flex items-center gap-1.5 transition-colors data-ok:text-ok-texto">
+            <span aria-hidden="true" className="size-2 rounded-full border-2 border-current group-data-ok:bg-current" />
             {v[0]}
           </li>
         ))}

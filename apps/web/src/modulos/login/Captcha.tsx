@@ -1,5 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Icono } from '@/kit';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 /**
  * Verificación humana del login = login.js (Rondas 21, 21b y 31): un solo widget por formulario, en modo explícito.
@@ -41,6 +43,8 @@ const TXT_RC: Partial<Record<Estado, [string, string]>> = {
   error: ['circle-alert', 'No se pudo cargar la verificación. Revisa tu conexión y recarga la página.'],
 };
 const CLASE: Partial<Record<Estado, string>> = { espera: 'cargando', fallo: 'error' };
+/** Estados que piden atención (ámbar). */
+const AVISO = ['vencida', 'falta', 'repetir', 'cargando'];
 
 /** Carga el script del proveedor una sola vez (render=explicit&onload=auCaptchaListo). */
 let carga: Promise<void> | null = null;
@@ -184,9 +188,9 @@ export const Captcha = forwardRef<CaptchaApi, Props>(function Captcha({ tipo, si
   useEffect(() => {
     if (!TS || !caja.current || caja.current.childElementCount) return;
     const s = document.createElement('span');
-    s.className = 'au-ts-auto';
+    s.className = 'inline-flex items-center gap-2.5 text-sm font-semibold text-muted-foreground';
     const g = document.createElement('span');
-    g.className = 'au-ts-auto__giro';
+    g.className = 'size-5 animate-spin rounded-full border-2 border-primary/25 border-t-primary motion-reduce:animate-none';
     g.setAttribute('aria-hidden', 'true');
     s.append(g, 'Preparando la verificación de Cloudflare…');
     caja.current.appendChild(s);
@@ -215,23 +219,44 @@ export const Captcha = forwardRef<CaptchaApi, Props>(function Captcha({ tipo, si
   }));
 
   const [ic, base] = (TS ? TXT_TS[estado.e] : TXT_RC[estado.e]) ?? TXT_RC.pendiente!;
-  const clase = estado.e === 'pendiente' ? '' : ` is-${CLASE[estado.e] ?? estado.e}`;
+  const tono = estado.e === 'pendiente' ? '' : (CLASE[estado.e] ?? estado.e);
   return (
     <div
       ref={envoltura}
-      className={`au-captcha${TS ? ' au-captcha--ts' : ''}${clase}${TS && widget.current !== null ? ' is-ts-activo' : ''}${reintentar ? ' is-ts-reintentar' : ''}`}
       data-au-captcha
-    >
-      {TS && (
-        <button type="button" className="au-ts" data-au-ts onClick={() => montar()}>
-          <span className="au-ts__caja" aria-hidden="true"><Icono n="rotate-cw" /></span>
-          <span className="au-ts__txt">Volver a verificar</span>
-          <span className="au-ts__por"><Icono n="shield-check" /><span>Protegido por<br />Cloudflare</span></span>
-        </button>
+      data-estado={tono || undefined}
+      className={cn(
+        'relative flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-muted transition-colors',
+        TS ? 'p-2' : 'min-h-20 py-2',
+        tono === 'ok' && 'border-ok/55 bg-ok/5',
+        AVISO.includes(tono) && 'border-aviso/55',
+        tono === 'error' && 'border-destructive/50',
+        tono === 'verificando' && 'border-primary/40',
+        tono === 'falta' && 'animable:animate-tiembla',
       )}
-      <div className="au-captcha__caja" ref={caja} />
-      <p className="au-captcha__estado" aria-live="polite">
-        {ic && <Icono n={ic} />}
+    >
+      {TS && reintentar && (
+        <Button type="button" variant="outline" data-au-ts onClick={() => montar()} className="h-16 w-full justify-start gap-3 rounded-xl px-3.5 text-left">
+          <Icono n="rotate-cw" className="size-4 text-primary dark:text-primary-claro" />
+          <span className="min-w-0 flex-1 text-sm font-bold">Volver a verificar</span>
+          <span className="flex flex-none items-center gap-1.5 text-2xs leading-tight font-semibold text-muted-foreground">
+            <Icono n="shield-check" className="size-4 text-primary dark:text-primary-claro" />
+            <span className="max-xs:hidden">Protegido por<br />Cloudflare</span>
+          </span>
+        </Button>
+      )}
+      <div ref={caja} hidden={TS && reintentar} className={cn('flex w-full items-center justify-center [&>div]:flex [&>div]:w-full [&>div]:justify-center', TS ? 'min-h-16' : 'min-h-20')} />
+      <p
+        aria-live="polite"
+        className={cn(
+          'm-0 flex items-center justify-center gap-1.5 px-3 text-left text-xs leading-snug font-semibold text-muted-foreground animable:animate-sube',
+          tono === 'ok' && 'text-ok-texto',
+          AVISO.includes(tono) && 'text-aviso-texto',
+          tono === 'error' && 'text-destructive-texto',
+          tono === 'verificando' && 'text-foreground',
+        )}
+      >
+        {ic && <Icono n={ic} className="size-4 flex-none" />}
         <span>{estado.texto ?? base.replace('{b}', boton)}</span>
       </p>
     </div>
