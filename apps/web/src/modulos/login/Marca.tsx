@@ -1,9 +1,10 @@
 import { useEffect, type RefObject } from 'react';
 import { MARCA } from '@/marco/marca';
 import { Icono } from '@/kit';
+import { HiloPanel } from './HiloNeuronal';
 
 /**
- * Panel de marca del login: el login es de la plataforma, así que siempre lleva Ecognia (docs/marca-ecognia.md §2), lema, resumen de lo que abarca el CRM, electrocardiograma y garantías.
+ * Panel de marca del login: el login es de la plataforma, así que siempre lleva Ecognia (docs/marca-ecognia.md §2): título, frase, resumen de lo que abarca el CRM, electrocardiograma y garantías.
  */
 /**
  * Fondo de las pantallas de acceso: la MISMA corriente sutil del resto del CRM (.crm-bg-flow de shell-v2.css, que
@@ -22,7 +23,6 @@ export function FondoAcceso() {
   return null;
 }
 
-const LATIDO = '0,32 90,32 100,28 110,32 130,32 138,40 146,6 156,52 164,32 190,32 200,26 214,32 300,32 310,28 320,32 340,32 348,40 356,6 366,52 374,32 400,32 410,26 424,32 510,32 520,28 530,32 550,32 558,40 566,6 576,52 584,32 600,32';
 const MODULOS: [string, string][] = [
   ['calendar-days', 'Agenda y turnos'],
   ['clipboard-list', 'Historia clínica'],
@@ -46,10 +46,9 @@ export function PanelMarca({ ecg }: { ecg: RefObject<HTMLDivElement | null> }) {
       </div>
       <div className="au-brand__mid">
         <h1 className="au-brand__title">
-          <span className="au-brand__lema">Sistema de gestión médica integral</span>
+          <span className="au-brand__lema">Tu clínica, conectada.</span>
           <span className="au-brand__frase">Cada dato, cuidado como cada paciente.</span>
         </h1>
-        <p className="au-brand__sub">Agenda y turnos, historia clínica, estudios PACS, recetas, certificados y las finanzas de la clínica, en un solo lugar seguro.</p>
         <ul className="au-mods">
           {MODULOS.map(([i, t]) => (
             <li key={t}>
@@ -60,14 +59,7 @@ export function PanelMarca({ ecg }: { ecg: RefObject<HTMLDivElement | null> }) {
         </ul>
       </div>
       <div className="au-ecg" id="auEcg" aria-hidden="true" ref={ecg}>
-        <svg className="au-ecg__linea" viewBox="0 0 600 60" preserveAspectRatio="none">
-          <polyline points={LATIDO} />
-        </svg>
-        <div className="au-ecg__on">
-          <svg viewBox="0 0 600 60" preserveAspectRatio="none">
-            <polyline points={LATIDO} />
-          </svg>
-        </div>
+        <HiloPanel />
       </div>
       <ul className="au-trust">
         <li><Icono n="lock-keyhole" /> Conexión cifrada</li>
