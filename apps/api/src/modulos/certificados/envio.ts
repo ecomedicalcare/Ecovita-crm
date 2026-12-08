@@ -6,6 +6,7 @@ import { baseUrl } from '../docmed/envio';
 import { correoCertHtml, rellenar } from '@ecovita/shared';
 import { plantillaCorreo, variables } from './apostilla';
 import { err, exigir, log, puede, type Quien } from './comun';
+import { exigirEntregaCert } from './emision';
 
 /**
  * Envío del certificado (enviarCorreoConCertificado / enviarWhatsAppConCertificado): correo con el PDF adjunto (lo arma el
@@ -25,6 +26,7 @@ export async function enviar(q: Quien, i: I, p: Peticion, origen: string) {
       p.nombre AS pn, coalesce(p.apellido, '') AS pa, p.email, p.telefono AS tel FROM documentos.certificados c JOIN clinico.pacientes p ON p.id = c.paciente_id WHERE c.id = :id AND c.deleted_at IS NULL`, { id });
   if (!c) throw err('Certificado no encontrado.', 404, 'no_encontrado');
   if (c.estado === 'anulado') throw err('El certificado está anulado: no se puede enviar.');
+  await exigirEntregaCert(q, id, p); // fin-13d (D1, D6, D10): el borrador no sale; lo retenido por el cobro, tampoco
   const destino = String(i.destino ?? '').trim() || (canal === 'correo' ? c.email ?? '' : c.tel ?? '');
   if (!destino) throw err(canal === 'correo' ? 'El paciente no tiene correo registrado. Indícalo manualmente.' : 'El paciente no tiene teléfono registrado. Indícalo manualmente.');
   const link = `${baseUrl(origen)}/validar/certificado?token=${c.tok}`;

@@ -11,6 +11,7 @@ export const TIPOS: Record<TipoCert, { lbl: string; corto: string; ico: string; 
 };
 export const LISTA_TIPOS = Object.keys(TIPOS) as TipoCert[];
 export const ESTADOS: Record<EstadoCert, { lbl: string; ico: string; tono: 'ok' | 'warn' | 'danger' }> = {
+  borrador: { lbl: 'Borrador', ico: 'file-pen-line', tono: 'warn' },
   activo: { lbl: 'Activo', ico: 'circle-check', tono: 'ok' },
   por_vencer: { lbl: 'Por vencer', ico: 'clock', tono: 'warn' },
   vencido: { lbl: 'Vencido', ico: 'timer-off', tono: 'danger' },
@@ -18,6 +19,7 @@ export const ESTADOS: Record<EstadoCert, { lbl: string; ico: string; tono: 'ok' 
 };
 export const PESTANAS = [
   { valor: 'todos', etiqueta: 'Todos', icono: 'layers', color: '#0284c7' },
+  { valor: 'borrador', etiqueta: 'Borradores', icono: 'file-pen-line', color: '#d97706' },
   { valor: 'activo', etiqueta: 'Activos', icono: 'circle-check', color: '#059669' },
   { valor: 'por_vencer', etiqueta: 'Por vencer', icono: 'clock', color: '#d97706' },
   { valor: 'vencido', etiqueta: 'Vencidos', icono: 'timer-off', color: '#dc2626' },

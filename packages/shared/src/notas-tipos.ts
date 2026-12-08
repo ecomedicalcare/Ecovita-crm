@@ -41,6 +41,8 @@ export interface DocNota {
   paciente: { nombre: string; apellido: string; edad: string; sexo: string; documento: string; nacimiento: string | null; telefono: string; direccion: string };
   estudios: { categoria: string; nombre: string }[];
   medico: { titulo: string; nombre: string; especialidad: string; exequatur: string; cmd: string; cedula: string; firma: string | null; sello: string | null; sello_forma: string } | null;
+  /** fin-13d (D7): la entrega de la orden de su evaluación o consulta está retenida; el PDF sale sin firma ni sello. */
+  retenido?: string | null;
 }
 /** Lo común a todas las notas del pedido (centro y ajustes del PDF). */
 export interface PdfNotas {

@@ -23,6 +23,6 @@ ${m?.firma ? `<img src="${m.firma}" style="width:45mm;height:18mm;object-fit:con
 ${m?.especialidad ? `<span style="font-size:8pt;color:#334155">${h(m.especialidad)}</span><br>` : ''}
 <span style="font-size:8pt;color:#334155">${[m?.exequatur && `Exequ&aacute;tur No.: ${h(m.exequatur)}`, m?.cmd && `CMD: ${h(m.cmd)}`].filter(Boolean).join(' &nbsp;|&nbsp; ')}</span></td>
 <td style="width:24%;vertical-align:bottom;text-align:center;padding:4px">${sello}</td>
-<td style="width:30%;vertical-align:bottom;text-align:center;padding:4px"><div style="width:26mm;height:26mm;margin:0 auto">${qrSvg(urlValidarRs(e.token))}</div>
-<div style="font-size:7pt;color:#475569;margin-top:2px">Reporte <strong>${h(e.codigo)}</strong><br>Emitido ${h(e.fecha.split(' ')[0]!.split('-').reverse().join('/'))} &middot; verif&iacute;calo con el QR</div></td></tr></table>`;
+<td style="width:30%;vertical-align:bottom;text-align:center;padding:4px">${e.token ? `<div style="width:26mm;height:26mm;margin:0 auto">${qrSvg(urlValidarRs(e.token))}</div>` : ''}
+<div style="font-size:7pt;color:#475569;margin-top:2px">Reporte <strong>${h(e.codigo)}</strong><br>Emitido ${h(e.fecha.split(' ')[0]!.split('-').reverse().join('/'))}${e.token ? ' &middot; verif&iacute;calo con el QR' : ' &middot; vista previa sin firma'}</div></td></tr></table>`;
 }

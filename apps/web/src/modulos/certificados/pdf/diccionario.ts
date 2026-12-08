@@ -6,6 +6,7 @@ export const ETIQUETAS: Record<string, { es: string; en: string }> = {
   estado: { es: 'Estado:', en: 'Status:' },
   activo: { es: 'Activo', en: 'Active' },
   anulado: { es: 'Anulado', en: 'Voided' },
+  borrador: { es: 'Borrador', en: 'Draft' },
   vigencia: { es: 'Vigencia:', en: 'Validity:' },
   dias: { es: 'días', en: 'days' },
   vencido: { es: 'Vencido', en: 'Expired' },

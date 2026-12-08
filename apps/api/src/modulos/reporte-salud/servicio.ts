@@ -8,6 +8,7 @@ import { comoDataUri } from '../docmed/archivo';
 import { evaluacionesRs } from './consulta';
 import { medicosRs } from './emision';
 import { conSeguimiento } from './seguimiento';
+import { retenidasRs } from './cobro';
 
 /**
  * Reporte de salud (reporte-salud-1): filtros, resumen, listado paginado y datos del PDF. Caché corta por filtros (O5,
@@ -102,7 +103,16 @@ export async function pdfRs(q: Quien, f: FiltrosRs, p: Peticion, em?: { recomend
     logo: (await cfgBool('clinic_logo_mostrar', true)) ? await comoDataUri(logoP || 'images/logoadmin.png').catch(() => null) : null,
   };
   const u = await umbralesRs();
-  return { datos: c.datos, filas: c.filas, empresa: c.empresa, centro, filtro, pesos: u.pesos, recomendaciones: em?.recomendaciones ?? null, emision: em?.emision ?? null };
+  // fin-13d: el emitido «Para la empresa» con evaluaciones retenidas por el cobro sale como vista previa (sin firma, sello ni QR)
+  const ret = em && f.modo === 'empresa' ? (await retenidasRs(f)).length : 0;
+  const emision = ret ? sinFirma(em!.emision) : em?.emision ?? null;
+  return { datos: c.datos, filas: c.filas, empresa: c.empresa, centro, filtro, pesos: u.pesos, recomendaciones: em?.recomendaciones ?? null, emision,
+    retenido: ret ? `Vista previa: ${ret} evaluación(es) del reporte tienen la entrega retenida hasta que se pague la factura.` : null };
+}
+
+function sinFirma(e: unknown) {
+  const x = (e ?? {}) as { token?: string; medico?: Record<string, unknown> | null };
+  return { ...x, token: '', medico: x.medico ? { ...x.medico, firma: null, sello: null } : null };
 }
 
 /** Excel del listado (M9): las filas del filtro (en modo empresa, anonimizadas); la exportación queda en la bitácora. */

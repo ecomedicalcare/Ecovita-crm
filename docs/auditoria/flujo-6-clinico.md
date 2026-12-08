@@ -431,7 +431,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS evaluaciones_cita_unica ON clinico.evaluacione
 > D5 (una orden por unidad; una evaluación por orden).**
 >
 > **Carlos, 7-dic-2026: aprobó D1 (la matriz propuesta) y D10 (permiso nuevo «Entregar informes y documentos»).**
-> Siguen abiertas D6–D9.
+>
+> **Carlos, 7-dic-2026: aprobó D6 (borrador y «Emitir»), D7, D8 y D9 como se proponen.** No quedan decisiones abiertas.
 
 - **D1. Matriz de firmar y entregar** (§4). Propuesta:
   - un particular que debe: se firma, va al médico tratante y se retiene la entrega;

@@ -1,4 +1,4 @@
-import { PLANTILLA_EMPRESA_DEFECTO, rellenarVars, tienePermiso } from '@ecovita/shared';
+import { FILTROS_RS0, PLANTILLA_EMPRESA_DEFECTO, rellenarVars, tienePermiso, type FiltrosRs } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
@@ -7,6 +7,7 @@ import { correo } from '../agenda/avisos/canales';
 import { adjunto } from '../evaluaciones/envios';
 import { registrarLog } from '../perfil/registro';
 import type { Quien } from './servicio';
+import { exigirCobroRs } from './cobro';
 
 /**
  * «Enviar a la empresa» (M10, reporte-salud-2 + empresas-2; empresa-correo-actions.php › enviar con adjuntar_reporte del
@@ -57,6 +58,7 @@ export async function contextoEnvioRs(q: Quien, id: number) {
 export async function enviarRs(q: Quien, c: Fila, p: Peticion) {
   exigir(q);
   const r = await emitido(Number(c.id) || 0);
+  await exigirCobroRs({ ...FILTROS_RS0, ...(r.filtros as Partial<FiltrosRs>) }); // fin-13d: cada evaluación del reporte, entregable
   const para = [...new Set(s(c.para).split(/[,;\s]+/).map((x) => x.trim()).filter(Boolean))];
   const malos = para.filter((x) => !correoOk(x));
   if (malos.length) throw new HttpError(400, `Correo(s) no válido(s): ${malos.join(', ')}`, 'correo');

@@ -76,7 +76,7 @@ export function ModalCert({ pedido, op, onCerrar }: { pedido: PedidoCert | null;
     setOcupado(true);
     try {
       const accion = edicion ? 'editar' : 'crear';
-      let r: { msg: string; cert_id: number };
+      let r: { msg: string; cert_id: number; borrador?: boolean };
       try { r = await enviar(accion, body); }
       catch (e) {
         if (!(e instanceof ErrorApi && e.codigo === 'no_apto')) throw e;
@@ -86,9 +86,11 @@ export function ModalCert({ pedido, op, onCerrar }: { pedido: PedidoCert | null;
         if (!j.isConfirmed) { toast('info', 'Emisión cancelada.'); return; }
         r = await enviar(accion, { ...body, justificacion_no_apto: j.value });
       }
-      const avisos = edicion ? [] : await envioAuto(r.cert_id, f);
+      // fin-13d (D6): el borrador no se envía; sale al pulsar «Emitir»
+      const avisos = edicion || r.borrador ? [] : await envioAuto(r.cert_id, f);
       onCerrar();
-      await confirmar({ icon: 'success', title: pedido.modo === 'renovar' ? 'Certificado Renovado' : edicion ? 'Certificado Actualizado' : 'Certificado Emitido',
+      await confirmar({ icon: 'success', title: r.borrador ? 'Borrador guardado' : pedido.modo === 'renovar' ? 'Certificado Renovado' : edicion ? 'Certificado Actualizado' : 'Certificado Emitido',
+        text: r.borrador ? r.msg : undefined,
         html: avisos.length ? `<div style="text-align:left;font-size:.85rem;margin-top:.5rem">${avisos.map((a) => `<div>${a}</div>`).join('')}</div>` : undefined,
         showCancelButton: false, showConfirmButton: !!avisos.length, timer: avisos.length ? undefined : 2200, timerProgressBar: !avisos.length });
       nav(`/certificados/${r.cert_id}`);

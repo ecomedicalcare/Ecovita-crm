@@ -41,6 +41,7 @@ export function filtros(f: Record<string, string | null>, conEstado: boolean) {
     else if (e === 'por_vencer') w.push(`c.estado = 'activo' AND c.fecha_vencimiento BETWEEN current_date AND current_date + ${DIAS_POR_VENCER}`);
     else if (e === 'activo') w.push(`c.estado = 'activo' AND (c.fecha_vencimiento IS NULL OR c.fecha_vencimiento >= current_date)`);
     else if (e === 'anulado') w.push(`c.estado = 'anulado'`);
+    else if (e === 'borrador') w.push(`c.estado = 'borrador'`);
   }
   if (fecha(f.fecha)) { w.push('c.fecha_emision::date = :fecha'); p.fecha = f.fecha; }
   if (Number(f.medico) > 0) { w.push('(c.medico_ref_id = :med OR c.medico_usuario_id = :med)'); p.med = Number(f.medico); }

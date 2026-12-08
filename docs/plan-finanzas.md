@@ -35,7 +35,7 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
 | POS (pos-1 a pos-5), flu-1, flu-2 y ag-4 (la factura de un estudio crea su cita) | ✅ Falta la pantalla de ag-4 |
 | **fin-10** Calendario fiscal y 606 a 609 en TXT, borradores de IT-1 e IR-17 | ⏳ El 607/608 incluye las notas de crédito y los ANECF |
 | **fin-11** Tablero Finanzas y Reportes | ⏳ |
-| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ 13a, 13b y 13c fusionadas; 13d-1 (barrera en PACS y Evaluaciones) en PR (7-dic, migraciones **081** y **082**, apagadas); siguen 13d-2 … 13g (`docs/auditoria/flujo-6-clinico.md` §9.3) |
+| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ 13a, 13b y 13c fusionadas; 13d-1 (barrera en PACS y Evaluaciones) fusionada (7-dic, migraciones **081** y **082**, apagadas); 13d-2 (Certificados en borrador con «Emitir», Notas y reporte de salud; migración **083**) fusionada con el PR #314 (8-dic); siguen 13e … 13g (`docs/auditoria/flujo-6-clinico.md` §9.3) |
 | **fin-14** Integridad contable | ⏳ Después de fin-13 y antes de fin-10 |
 | **fin-15** Cotización / Proforma y anticipo de reserva | ⏳ Aprobada (7-dic); después de fin-13 |
 | fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |
@@ -275,6 +275,12 @@ con `auditor-flujos`.
   - D1: quien debe tiene el informe firmado y enviado al médico tratante; se le retiene solo la entrega hasta que pague.
     Una urgencia sin factura no se firma, salvo urgente o crítico. Lo urgente o crítico nunca se retiene;
   - D10: permiso nuevo «Entregar informes y documentos», separado de «ver».
+- **D6–D9 (Carlos, 7-dic-2026, aprobadas):**
+  - D6: el certificado se crea en borrador y la barrera va al botón «Emitir»;
+  - D7: la consulta se cierra siempre (obligación legal) y recetas e indicaciones nunca se retienen; la barrera va solo a
+    lo que se entrega como informe (notas con PDF, reporte de salud);
+  - D8: lo anterior a `fin13_desde` queda como `legado`, sin bloqueo y sin rellenar órdenes;
+  - D9: el laboratorio queda reservado: su orden queda «solicitada» hasta que exista el módulo.
 - **Bloquear solo al firmar y entregar (Carlos, 7-dic-2026).** Sin factura no hay orden, pero con la orden creada el
   técnico y el médico adelantan el borrador hasta que se complete el pago.
 

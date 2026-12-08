@@ -32,8 +32,8 @@ export async function lista(f: Record<string, string | null>): Promise<PaginaCer
       count(*) FILTER (WHERE c.estado = 'activo' AND (c.fecha_vencimiento IS NULL OR c.fecha_vencimiento >= current_date))::int AS activo,
       count(*) FILTER (WHERE c.estado = 'activo' AND c.fecha_vencimiento BETWEEN current_date AND current_date + ${DIAS_POR_VENCER})::int AS por_vencer,
       count(*) FILTER (WHERE c.estado = 'vencido' OR (c.estado = 'activo' AND c.fecha_vencimiento < current_date))::int AS vencido,
-      count(*) FILTER (WHERE c.estado = 'anulado')::int AS anulado ${DESDE} WHERE ${w2.where}`, w2.p);
-  return { items, total, page, pages, desde_n: total ? off + 1 : 0, hasta_n: Math.min(total, off + POR), tabs: { todos: t?.total ?? 0, activo: t?.activo ?? 0, por_vencer: t?.por_vencer ?? 0, vencido: t?.vencido ?? 0, anulado: t?.anulado ?? 0 } };
+      count(*) FILTER (WHERE c.estado = 'anulado')::int AS anulado, count(*) FILTER (WHERE c.estado = 'borrador')::int AS borrador ${DESDE} WHERE ${w2.where}`, w2.p);
+  return { items, total, page, pages, desde_n: total ? off + 1 : 0, hasta_n: Math.min(total, off + POR), tabs: { todos: t?.total ?? 0, activo: t?.activo ?? 0, por_vencer: t?.por_vencer ?? 0, vencido: t?.vencido ?? 0, anulado: t?.anulado ?? 0, borrador: t?.borrador ?? 0 } };
 }
 
 export async function pulso(): Promise<PulsoCert> {

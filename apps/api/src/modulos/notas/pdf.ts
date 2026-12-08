@@ -3,6 +3,8 @@ import { sel } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
 import { pdfCtx } from '../evaluaciones/pdf';
+import { puedeEntregar } from '../clinico/barrera';
+import { fin13Activo } from '../clinico/ordenes';
 import { sanear } from '../medicolegal/plantillas';
 import { DESDE, edadTexto, err, filtrosDe, log, nn, s, where, type Quien } from './comun';
 
@@ -22,6 +24,7 @@ export async function pdfNotas(q: Quien, i: { ids?: unknown; todo?: unknown; fil
   if (ids.length > ZIP_MAX) throw err(`Serían ${ids.length} notas y el máximo por ZIP es ${ZIP_MAX}: acota por fecha, médico o estado y descarga en tandas.`, 413, 'demasiadas');
   const rows = await sel<Fila>(`SELECT n.id::int, n.codigo, n.estado, n.estado_evolucion, n.fecha_nota::text AS f, to_char(n.hora_nota, 'HH24:MI') AS h, n.proximo_control::text AS prox,
       n.subjetivo, n.objetivo, n.analisis, n.plan, ${V}, n.medico_firma_id::int AS mf, n.origen, n.evaluacion_id::int AS eid, n.legacy_id::int AS lid,
+      coalesce(e.orden_id, (SELECT hc.orden_id FROM clinico.hc_consultas hc WHERE hc.id = n.consulta_id))::int AS orden,
       to_char(n.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS firmado, coalesce(n.motivo_anulacion, '') AS motivo,
       coalesce(e.codigo, 'CONS-' || n.consulta_id, '') AS ocod, p.nombre AS pn, coalesce(p.apellido, '') AS pa, coalesce(p.sexo, '') AS ps,
       p.fecha_nacimiento::text AS pfn, coalesce(nullif(p.cedula, ''), p.pasaporte, '') AS pdoc, coalesce(p.telefono, '') AS ptel, coalesce(p.direccion, '') AS pdir,
@@ -46,6 +49,9 @@ export async function pdfNotas(q: Quien, i: { ids?: unknown; todo?: unknown; fil
     const ced = await sel<{ c: string }>('SELECT coalesce(cedula, \'\') AS c FROM clinico.medicos WHERE id = :id', { id: mf });
     meds.set(mf, m ? { titulo: m.titulo, nombre: m.nombre, especialidad: m.especialidad, exequatur: m.exequatur, cmd: m.cmd, cedula: ced[0]?.c ?? '', firma: m.firma, sello: m.sello, sello_forma: m.sello_forma } : null);
   }
+  // fin-13d (D7): la nota hereda la orden de su evaluación o consulta; con la entrega retenida sale sin firma ni sello
+  const f13 = await fin13Activo(), ret = new Set<number>();
+  if (f13) for (const r of rows) if (r.orden && !(await puedeEntregar(Number(r.orden)))) ret.add(Number(r.id));
   const docs = rows.map((r): DocNota => {
     const id = Number(r.id), ev = s(r.estado_evolucion);
     return {
@@ -57,7 +63,8 @@ export async function pdfNotas(q: Quien, i: { ids?: unknown; todo?: unknown; fil
         origen: s(r.origen) === 'consulta' ? 'consulta' : 'evaluacion', origen_codigo: s(r.ocod) },
       paciente: { nombre: s(r.pn), apellido: s(r.pa), edad: edadTexto((r.pfn as string) ?? null, s(r.f)), sexo: s(r.ps), documento: s(r.pdoc), nacimiento: (r.pfn as string) ?? null, telefono: s(r.ptel), direccion: s(r.pdir) },
       estudios: es.filter((x) => Number(x.nid) === id).map((x) => ({ categoria: s(x.categoria), nombre: s(x.nombre) })),
-      medico: meds.get(Number(r.mf) || 0) ?? null,
+      medico: ((m) => (m && ret.has(id) ? { ...m, firma: null, sello: null } : m))(meds.get(Number(r.mf) || 0) ?? null),
+      retenido: ret.has(id) ? 'Vista previa: la entrega está retenida hasta que se pague la factura.' : null,
     };
   });
   await log(q, i.zip ? 'descargar_zip' : 'descargar_pdf', i.zip ? `ZIP de ${docs.length} nota(s) de evolución` : `PDF de la nota ${docs[0]!.nota.codigo}`, p, i.zip ? undefined : docs[0]!.nota.id);
