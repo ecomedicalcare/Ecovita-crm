@@ -49,7 +49,7 @@ intentos y el captcha con credenciales reales.
 
   Las 11 pruebas de acceso siguen en verde. axe no da hallazgos y nada se desborda de 240 a 1440 px.
 - **L5 y L7** quedaron hechos en id-5: piezas del kit (`components/ecognia/Acceso.tsx`, `Alternar`, `Casilla`, `Lista`,
-  `Button`) y fondo liso; se borraron las 4 hojas del login.
+  `Button`) y la red neuronal de Ecognia de fondo (se fuerza al entrar y se restaura al salir); se borraron las 4 hojas del login.
 
 ## 4. Hilo neuronal y texto del panel (Carlos aprobó L8 y L9, 8-dic-2026; aplicado)
 

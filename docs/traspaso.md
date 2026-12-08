@@ -200,7 +200,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > - **id-5:**
 >   - Las pantallas de acceso usan las piezas del kit: `CampoAcceso`, `BotonAcceso` y `AvisoAcceso`
 >     (`components/ecognia/Acceso.tsx`), `Alternar`, `Casilla`, `Lista` y `Button`.
->   - Tokens en `estilos/tokens-acceso.css`; el fondo es liso y la paleta Ecognia se fuerza mientras se ven.
+>   - Tokens en `estilos/tokens-acceso.css`; la paleta Ecognia y la red neuronal de fondo se fuerzan mientras se ven y se restauran al salir.
 >   - Se borraron las 4 hojas del login (−489 líneas de CSS viejo).
 >   - Las pantallas secundarias cargan aparte, así que el JS inicial queda en 281 KB.
 >   - Las 11 pruebas de acceso pasan y axe no da hallazgos. Nada se desborda de 240 a 1440 px.

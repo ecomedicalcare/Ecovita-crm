@@ -31,7 +31,7 @@ interface Props {
 export function TarjetaAcceso({ titulo, icono, tono, sub, aviso, hilo, volver = true, children }: Props) {
   useHojaAcceso(tituloPestana(titulo));
   return (
-    <div className="grid min-h-dvh place-items-center bg-background p-3 text-foreground sm:p-5">
+    <div className="grid min-h-dvh place-items-center p-3 text-foreground sm:p-5">
       <main
         id="auShell"
         className="relative z-10 flex w-full max-w-120 flex-col gap-4 rounded-3xl border border-border/80 bg-card/80 px-5 pt-7 pb-5 shadow-lg backdrop-blur-xl animable:animate-entra sm:px-7 sm:pt-8 sm:pb-6"
