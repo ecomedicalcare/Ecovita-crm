@@ -233,6 +233,10 @@ con las reglas R1–R14.
   queda descartada para el login); lema «Tu clínica, conectada.».
 - **id-5** está hecha: login y pantallas de acceso en Tailwind + shadcn con las piezas del kit; se borraron
   `50-login-parte1/2.css`, `60-empresa.css` y `90-fondo-corriente.css` (−489 líneas); de fondo, la red neuronal de Ecognia en todas las pantallas de acceso (L7).
+- **id-6** está hecha: las 7 validaciones públicas usan una sola pieza, `components/ecognia/Validacion.tsx` (`PaginaValidacion`,
+  `TarjetaValidacion`, `EstadoValidacion`, `SeccionValidacion`, `DatoValidacion`, `FirmasValidacion`, `AnilloVigencia`…): cabecera de la
+  clínica (su logo o su nombre), estado con sello, datos y el pie «con tecnología de Ecognia»; paleta Ecognia, tema del sistema y
+  la red neuronal de fondo. Se borraron `vc-*`, `val-*`, `vl-*` y `vp-*` (4 hojas, −205 líneas). Prueba `e2e/flujos/7-validaciones.spec.ts`.
 - **id-3** está hecha: la guía `docs/marca-ecognia.md` y una sola letra, la del sistema (opción A de Carlos). El login ya no carga Plus Jakarta de Google y la CSP no permite sus dominios. Las plantillas SMS con «ECOMEDICC» esperan la respuesta de Carlos.
 
 ## 9. Decisiones que necesita Carlos

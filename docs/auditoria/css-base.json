@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-08",
   "totales": {
-    "hojas": 195,
-    "lineas": 15546,
-    "hex": 2363,
-    "important": 265,
-    "medias": 638,
+    "hojas": 191,
+    "lineas": 15341,
+    "hex": 2295,
+    "important": 260,
+    "medias": 627,
     "lineasPhp": 2452,
-    "hojasEnModulos": 103,
-    "variablesUnicas": 660,
-    "clasesPisadas": 168,
-    "estiloEnLinea": 569,
-    "hexEnTsxModulos": 422,
+    "hojasEnModulos": 99,
+    "variablesUnicas": 641,
+    "clasesPisadas": 166,
+    "estiloEnLinea": 559,
+    "hexEnTsxModulos": 407,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,11 +58,11 @@
       "medias": 7
     },
     "modulo": {
-      "hojas": 103,
-      "lineas": 8587,
-      "hex": 1462,
-      "important": 144,
-      "medias": 398
+      "hojas": 99,
+      "lineas": 8382,
+      "hex": 1394,
+      "important": 139,
+      "medias": 387
     },
     "otra": {
       "hojas": 2,
@@ -85,7 +85,6 @@
     "modulos/certificados/certificados.css",
     "modulos/certificados/modal/modal.css",
     "modulos/certificados/plantillas/plantillas.css",
-    "modulos/certificados/validar/validar.css",
     "modulos/compras/compras.css",
     "modulos/configuracion/bitacora/bitacora.css",
     "modulos/configuracion/configuracion.css",
@@ -111,7 +110,6 @@
     "modulos/docmed/docmed.css",
     "modulos/docmed/emitir/emitir.css",
     "modulos/docmed/envio/envio.css",
-    "modulos/docmed/validar/validar.css",
     "modulos/docmed/visor/visor.css",
     "modulos/evaluaciones/envios/envios.css",
     "modulos/evaluaciones/evaluaciones.css",
@@ -142,7 +140,6 @@
     "modulos/medicolegal/medicolegal.css",
     "modulos/medicolegal/plantillas/plantillas-1.css",
     "modulos/medicolegal/plantillas/plantillas-2.css",
-    "modulos/medicolegal/validar/validar.css",
     "modulos/notas/nota/nota.css",
     "modulos/notas/notas-2.css",
     "modulos/notas/notas.css",
@@ -164,7 +161,6 @@
     "modulos/pacs/plantillas/plantillas.css",
     "modulos/pacs/plantillas/seg.css",
     "modulos/pacs/retencion/retencion.css",
-    "modulos/pacs/validar/validar-pacs.css",
     "modulos/plantillas/plantillas-2.css",
     "modulos/plantillas/plantillas-3.css",
     "modulos/plantillas/plantillas.css",
@@ -186,22 +182,22 @@
   ],
   "porModulo": {
     "medicolegal": {
-      "hojas": 13,
-      "lineasCss": 2385,
-      "hex": 336,
+      "hojas": 12,
+      "lineasCss": 2367,
+      "hex": 325,
       "important": 45
-    },
-    "pacs": {
-      "hojas": 20,
-      "lineasCss": 1144,
-      "hex": 156,
-      "important": 23
     },
     "pacientes": {
       "hojas": 13,
       "lineasCss": 1070,
       "hex": 247,
       "important": 11
+    },
+    "pacs": {
+      "hojas": 18,
+      "lineasCss": 988,
+      "hex": 119,
+      "important": 18
     },
     "configuracion": {
       "hojas": 17,
@@ -210,22 +206,22 @@
       "important": 15
     },
     "evaluaciones": {
-      "hojas": 10,
-      "lineasCss": 909,
-      "hex": 179,
-      "important": 7
-    },
-    "certificados": {
-      "hojas": 5,
-      "lineasCss": 712,
-      "hex": 207,
-      "important": 9
+      "hojas": 9,
+      "lineasCss": 780,
+      "hex": 147,
+      "important": 2
     },
     "tareas": {
       "hojas": 9,
       "lineasCss": 604,
       "hex": 66,
       "important": 1
+    },
+    "certificados": {
+      "hojas": 4,
+      "lineasCss": 583,
+      "hex": 175,
+      "important": 4
     },
     "historia": {
       "hojas": 4,
@@ -234,16 +230,10 @@
       "important": 21
     },
     "docmed": {
-      "hojas": 5,
-      "lineasCss": 296,
-      "hex": 77,
+      "hojas": 4,
+      "lineasCss": 265,
+      "hex": 57,
       "important": 2
-    },
-    "reporte-salud": {
-      "hojas": 2,
-      "lineasCss": 293,
-      "hex": 40,
-      "important": 6
     },
     "inventario": {
       "hojas": 3,
@@ -262,12 +252,6 @@
       "lineasCss": 245,
       "hex": 31,
       "important": 15
-    },
-    "ventas": {
-      "hojas": 5,
-      "lineasCss": 223,
-      "hex": 47,
-      "important": 7
     },
     "empresas": {
       "hojas": 2,
@@ -305,6 +289,12 @@
       "hex": 23,
       "important": 0
     },
+    "ventas": {
+      "hojas": 4,
+      "lineasCss": 192,
+      "hex": 27,
+      "important": 7
+    },
     "pos": {
       "hojas": 2,
       "lineasCss": 171,
@@ -316,6 +306,12 @@
       "lineasCss": 168,
       "hex": 17,
       "important": 3
+    },
+    "reporte-salud": {
+      "hojas": 1,
+      "lineasCss": 164,
+      "hex": 8,
+      "important": 1
     },
     "reportes": {
       "hojas": 1,

@@ -5,7 +5,8 @@ import { aplicarColoresCorriente, montarCorriente } from '@/marco/corriente';
 import { leerPreferencias } from '@/marco/prepintado';
 
 /**
- * Pantallas de acceso (login, recuperar, 2FA, elegir empresa): son de la plataforma, así que mientras se ven llevan la
+ * Pantallas públicas: las de acceso (login, recuperar, 2FA, elegir empresa) y, desde id-6, las validaciones por QR.
+ * Las de acceso son de la plataforma, así que mientras se ven llevan la
  * paleta Ecognia y la red neuronal Ecognia de fondo (docs/marca-ecognia.md §2 y §7b; Carlos, 8-dic-2026), con su
  * propio tema (localStorage «theme»; si no hay, el del sistema). Al salir se devuelve todo como estaba. Desde id-5 ya no
  * cargan hojas propias: son Tailwind con los tokens de estilos/tokens-acceso.css.

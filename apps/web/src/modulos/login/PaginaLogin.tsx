@@ -12,7 +12,7 @@ import { FormLogin } from './FormLogin';
 import { FormSolicitud } from './FormSolicitud';
 import { PanelMarca } from './Marca';
 import { AvisoAcceso, calma, useAviso, useEcg } from './piezas';
-import { aplicarTemaAcceso, temaAcceso, useHojaAcceso, LOGO_ACCESO } from './useHojaAcceso';
+import { aplicarTemaAcceso, temaAcceso, useHojaAcceso, LOGO_ACCESO } from '@/marco/hojaPublica';
 import { MARCA, tituloPestana } from '@/marco/marca';
 
 /**

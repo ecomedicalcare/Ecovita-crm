@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { PdfVenta, ValidacionVenta } from '@ecovita/shared';
+import { Icono } from '@/kit';
+import { Button } from '@/components/ui/button';
+import { Aviso } from '@/components/ecognia/Bloques';
+import {
+  CargandoValidacion, DatoValidacion, DatosValidacion, ErrorValidacion, EstadoValidacion, EtiquetaValidacion, IdValidacion,
+  PaginaValidacion, SeccionValidacion, TarjetaValidacion,
+} from '@/components/ecognia/Validacion';
 import { api, ErrorApi } from '@/lib/api';
-import { telonAbrir } from '@/lib/telon';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { dinero } from '../pdf/cuerpo';
 import { documentoFactura } from '../pdf/hoja';
-import '../../docmed/validar/validar.css';
 
 /**
  * Validación pública del QR de una factura o cotización (fin-4b), sin iniciar sesión: auténtica o anulada, con el
  * número, el NCF, la fecha, el total, el emisor y el cliente (abreviado). Si no está anulada se puede ver y descargar.
- * Con &descargar=1 (enlace del correo o WhatsApp) abre el documento directamente.
+ * Con &descargar=1 (enlace del correo o WhatsApp) abre el documento directamente. Piezas comunes en
+ * components/ecognia/Validacion (ronda id-6).
  */
 const dmy = (f: string) => f.split('-').reverse().join('/');
 
@@ -19,9 +25,7 @@ export default function PaginaValidarFactura() {
   const [sp] = useSearchParams(), t = sp.get('token') ?? '';
   const [d, setD] = useState<ValidacionVenta | null>(null), [error, setError] = useState<string | null>(null);
   const url = `/api/publico/factura?token=${encodeURIComponent(t)}`;
-  useEffect(() => { void telonAbrir('.val-cab'); }, []);
   useEffect(() => { api<ValidacionVenta>(url, { cache: 'no-store' }).then(setD).catch((e) => setError(e instanceof ErrorApi ? e.message : 'No se pudo validar el comprobante.')); }, [url]);
-  useEffect(() => { document.title = d ? `Validación · ${d.numero}` : 'Validar comprobante'; }, [d]);
   const ver = async (aqui = false) => {
     const v = aqui ? window : window.open('', '_blank');
     if (!v) return;
@@ -29,25 +33,34 @@ export default function PaginaValidarFactura() {
   };
   useEffect(() => { if (d?.pdf && sp.get('descargar') === '1') void ver(true); }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   const cot = d?.tipo === 'cotizacion';
+  const centro = d ? { nombre: d.emisor, rnc: d.rnc_emisor } : null;
   return (
-    <main className="val">
-      <div className={`val-card${d ? (d.valido ? ' is-ok' : ' is-mal') : error ? ' is-mal' : ''}`} style={{ ['--k' as string]: cot ? '#0f766e' : '#1e3a8a' }}>
-        <header className="val-cab">
-          <span className="val-ico" aria-hidden="true">{!d && !error ? '…' : d?.valido ? '✓' : '!'}</span>
-          <div><small>Validación de comprobante</small><b>{error ? 'No se pudo validar' : !d ? 'Verificando…' : d.valido ? (cot ? 'Cotización auténtica' : 'Comprobante auténtico') : 'Comprobante anulado'}</b></div>
-        </header>
-        {error && <p className="val-err">{error}</p>}
-        {d && <>
-          {d.motivo && <p className="val-err">{d.motivo}</p>}
-          <section className="val-doc"><span className="val-sym">{cot ? 'COT' : 'FAC'}</span><div><b>{cot ? 'Cotización' : 'Factura'} {d.numero}</b><small>{d.ncf ? `NCF ${d.ncf}` : 'Sin comprobante fiscal'}</small></div></section>
-          <dl className="val-datos">
-            <div><dt>Fecha</dt><dd>{dmy(d.fecha)}</dd></div><div><dt>Total</dt><dd>{dinero(d.total, d.moneda)}</dd></div>
-            <div><dt>Emisor</dt><dd>{d.emisor}{d.rnc_emisor ? ` · RNC ${d.rnc_emisor}` : ''}</dd></div><div><dt>Cliente</dt><dd>{d.cliente}</dd></div>
-          </dl>
-          {d.pdf && <button type="button" className="val-btn" onClick={() => void ver()}>Ver y descargar el comprobante</button>}
-          <footer className="val-pie">{d.emisor} · Verificado el {new Date().toLocaleString('es-DO')}</footer>
+    <PaginaValidacion titulo={d ? `Validación · ${d.numero}` : 'Validar comprobante'} centro={centro} sub="Verificación de comprobantes"
+      pie={<p className="m-0">Verificado el {new Date().toLocaleString('es-DO')}</p>}>
+      {error ? <ErrorValidacion titulo="No se pudo validar el comprobante" mensaje={error} ayuda="Si crees que es un error, contacta a la empresa que lo emitió." />
+        : !d ? <CargandoValidacion /> : <>
+          <TarjetaValidacion>
+            <EstadoValidacion tono={d.valido ? 'ok' : 'peligro'} icono={d.valido ? 'shield-check' : 'ban'}
+              titulo={d.valido ? (cot ? 'Cotización auténtica' : 'Comprobante auténtico') : 'Comprobante anulado'}>
+              {d.valido ? 'Fue emitido por la empresa y coincide con su registro.' : 'Fue anulado por la empresa y no tiene valor.'}
+            </EstadoValidacion>
+            {d.motivo && <div className="mx-4 mt-4 sm:mx-6"><Aviso tono="peligro">{d.motivo}</Aviso></div>}
+            <IdValidacion numero={d.numero}>
+              <EtiquetaValidacion icono={cot ? 'file-text' : 'receipt'}>{cot ? 'Cotización' : 'Factura'}</EtiquetaValidacion>
+              <EtiquetaValidacion suave>{d.ncf ? `NCF ${d.ncf}` : 'Sin comprobante fiscal'}</EtiquetaValidacion>
+            </IdValidacion>
+            <SeccionValidacion icono="receipt" titulo="Comprobante">
+              <DatosValidacion>
+                <DatoValidacion et="Fecha">{dmy(d.fecha)}</DatoValidacion>
+                <DatoValidacion et="Total"><span className="tabular-nums">{dinero(d.total, d.moneda)}</span></DatoValidacion>
+                <DatoValidacion et="Emisor">{d.emisor}{d.rnc_emisor ? ` · RNC ${d.rnc_emisor}` : ''}</DatoValidacion>
+                <DatoValidacion et="Cliente">{d.cliente}</DatoValidacion>
+              </DatosValidacion>
+            </SeccionValidacion>
+            <div className="h-4" />
+          </TarjetaValidacion>
+          {d.pdf && <Button size="lg" className="w-full" onClick={() => void ver()}><Icono n="eye" /> Ver y descargar el comprobante</Button>}
         </>}
-      </div>
-    </main>
+    </PaginaValidacion>
   );
 }
