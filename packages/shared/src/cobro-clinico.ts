@@ -88,3 +88,12 @@ export interface PorFacturar {
   paciente: { id: number; nombre: string }; cita_id: number | null; registro: string | null; factura: string | null; dias: number;
 }
 export interface RespPorFacturar { items: PorFacturar[]; pendientes: number }
+
+/** fin-13g · El cobro de un registro clínico para las listas y la ficha (la etiqueta «Cobro» con su factura). */
+export interface CobroFila { estado: EstadoCobro; factura_id: number | null; factura: string | null; saldo: number; entregar: boolean }
+
+/** fin-13g · Un servicio de la ficha del paciente que ya tiene orden (facturado, cubierto o por facturar) y aún no tiene su informe. */
+export interface ServicioSinInforme {
+  orden: number; servicio: string; estudio: string; fecha: string; registro: string | null; ruta: string | null; registro_estado: string | null;
+  cobro: CobroFila | null;
+}

@@ -788,3 +788,14 @@ H8 (`maestros/credito.ts`). Sin migración (usa las columnas de la 081).
 
 =======
 >>>>>>> origin/main
+
+### fin-13g · Cobro a la vista en las listas y la ficha (8-dic-2026)
+`clinico/cobroListas.ts` y `web/modulos/ventas/ChipCobro.tsx`. Sin migración. Con fin-13 apagado no se ve nada nuevo.
+- **Listas de PACS (por estudio y por paciente), Evaluaciones y Certificados:** junto al estado, la etiqueta **«Cobro»** de
+  su orden: Pagado, A crédito, Cubierto ARS, Cortesía, **Debe RD$ …**, **Por facturar** o Anulado. Con factura lleva a
+  ella; el título dice si la entrega al paciente está retenida. Va dentro de la celda de estado (sin columna ni CSS nuevo).
+- **Ficha del paciente › Facturación › «Servicios facturados sin informe»:** lo que tiene orden (facturado, cubierto o
+  por facturar) y todavía no tiene su informe firmado o documento emitido, con su registro, su estado, su cobro y «Abrir».
+- Certificados (D6) y Historia y Notas (D7) ya se hicieron en 13d-2.
+- **Falta para cerrar fin-13:** pasar `auditor-flujos` y `auditor-finanzas`, y C80–C93 de `tools/cuadre.sql` en 0 con
+  datos ficticios de cada escenario.

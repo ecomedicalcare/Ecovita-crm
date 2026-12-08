@@ -12,6 +12,8 @@ export const DIAS_POR_VENCER_EVAL = 15;
 
 export interface PacienteEval { id: number; nombre: string; apellido: string; cedula: string; pasaporte: string; sexo: string; email: string }
 export interface EvalFila {
+  /** fin-13g: el cobro de su orden (null sin orden, de antes de fin-13 o con fin-13 apagado). */
+  cobro?: import('./cobro-clinico.js').CobroFila | null;
   id: number; codigo: string; estado: EstadoEval; creado: string; dias_vigencia: number | null; fecha_vencimiento: string | null;
   dias_restantes: number | null; empresa: string | null; empresa_id: number | null; medico: string | null; medico_sexo: string | null;
   clasificacion: ClasifEval | null; doc_id: number | null; tiene_evolucion: boolean; paciente: PacienteEval;

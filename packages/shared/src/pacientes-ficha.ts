@@ -60,4 +60,6 @@ export interface DatosFicha {
   alergias: { agente: string; severidad: string }[];
   ultimaConsulta: { motivo: string | null; dx: string | null; fecha: string } | null;
   tratamientos: { medicamento: string; dosis: string | null; frecuencia: string | null }[];
+  /** fin-13g: servicios con orden (facturados, cubiertos o por facturar) que aún no tienen su informe. */
+  sin_informe?: import('./cobro-clinico.js').ServicioSinInforme[];
 }

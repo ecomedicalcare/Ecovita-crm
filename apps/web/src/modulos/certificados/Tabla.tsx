@@ -5,6 +5,7 @@ import { urlArchivo } from '@/lib/archivos';
 import { descargar, menuFila, ver, type AccCert } from './menus';
 import { SelloApostilla } from './SelloApostilla';
 import { ESTADOS, TIPOS, cedulaRD, dmy, hora12, iniciales, pctVig, textoVig, DIAS_POR_VENCER } from './util';
+import { ChipCobro } from '../ventas/ChipCobro';
 
 /**
  * Tabla de certificados.php con la lista del kit (.ck-filas, la de Órdenes): casilla, paciente, tipo, médico, emitido,
@@ -71,7 +72,7 @@ function Fila({ c, i, marcado, alternar, a }: { c: CertFila; i: number; marcado:
           <span className="ck-ring" style={{ ['--ck-p' as string]: pctVig(dRest, c.dias_vigencia) }}><b>{dRest < 0 ? '!' : dRest}</b></span>
           <span className="ck-ringwrap__t"><b>{textoVig(dRest)}</b><small>{dmy(c.fecha_vencimiento)}</small></span>
         </div>)}</div>
-      <div><span className={`ck-tag ck-tag--${e.tono}`}><Icono n={e.ico} /> {e.lbl}</span></div>
+      <div><span className={`ck-tag ck-tag--${e.tono}`}><Icono n={e.ico} /> {e.lbl}</span><ChipCobro c={c.cobro} /></div>
       <div className="ck-fila__acts">
         <BotonIcono icono="file-text" etiqueta="Ver PDF" onClick={() => ver(c.id)} onContextMenu={(ev) => { ev.preventDefault(); descargar(c.id); }} />
         {(c.estado === 'activo' || c.estado === 'borrador') && a.op.perm.editar ? <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => a.editar(c.id)} />

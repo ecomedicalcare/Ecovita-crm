@@ -5,6 +5,7 @@ import { crm } from './api';
 import { menuFila } from './acciones';
 import { CLASIF, ESTADO, POR_VENCER, colorSexo, documento, nombre } from './util';
 import { menuPdf } from './pdf/acciones';
+import { ChipCobro } from '../ventas/ChipCobro';
 
 /**
  * Tabla de evaluaciones (Lista.fila de evaluacion_medica.js) con la lista del kit (.ck-filas, la de Órdenes): filas-tarjeta
@@ -85,6 +86,7 @@ function Fila({ e, i, op, marcada, alternar, historia, borrado }: { e: EvalFila;
       <div className="em-tags">
         <span className={`ck-tag ck-tag--${est[1]}`}><Icono n={est[2]} /> {est[0]}</span>
         {cl && <span className={`ck-tag ck-tag--${cl[1]}`} title="Clasificación clínica"><Icono n={cl[2]} /> {cl[0]}</span>}
+        <ChipCobro c={e.cobro} />
         {e.tiene_evolucion && <span className="em-mini" title="Tiene nota de evolución"><Icono n="notebook-pen" /></span>}
         {e.doc_id && <span className="em-mini" title="Tiene consentimiento firmado"><Icono n="file-signature" /></span>}
       </div>

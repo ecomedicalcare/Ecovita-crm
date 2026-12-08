@@ -4,6 +4,7 @@ import { num, sel } from '@/lib/pg';
 import { nombreMed, s, vigenciaMeses } from '../comun';
 import { DESDE, URGENTE_ACTIVO, filtros, type FiltrosCrudos } from './filtros';
 import { filas } from './filas';
+import { ponerCobro } from '../../clinico/cobroListas';
 
 /**
  * get_lista del CRM: «Por estudio» (una fila por estudio, urgentes activos primero) y «Por paciente» (una fila por
@@ -24,7 +25,7 @@ export async function lista(f: FiltrosCrudos): Promise<PaginaPacs> {
   if (s(f.vista) === 'estudio') {
     const total = await num(`SELECT count(*) ${DESDE} WHERE ${where}`, p);
     const { pages, page, off } = pagina(total, f.page);
-    const items = await filas(meses, where, p, `${URGENTE_ACTIVO} DESC, pe.fecha_solicitud DESC, pe.id DESC`, `LIMIT ${POR} OFFSET ${off}`);
+    const items = await ponerCobro(await filas(meses, where, p, `${URGENTE_ACTIVO} DESC, pe.fecha_solicitud DESC, pe.id DESC`, `LIMIT ${POR} OFFSET ${off}`), 'pacs'); // fin-13g
     return { vista: 'estudio', items, total, total_estudios: total, page, pages, per: POR, desde_n: total ? off + 1 : 0, hasta_n: Math.min(total, off + POR) };
   }
   return porPaciente(f, meses, where, p);
@@ -40,7 +41,7 @@ async function porPaciente(f: FiltrosCrudos, meses: number, where: string, p: Re
     ${DESDE} WHERE ${where} GROUP BY pe.paciente_id
     ORDER BY bool_or(${URGENTE_ACTIVO}) DESC, max(pe.fecha_solicitud) DESC, pe.paciente_id DESC LIMIT ${POR} OFFSET ${off}`, p);
   if (!pacs.length) return { vista: 'paciente', items: [], total, total_estudios: totalEst, page, pages, per: POR, desde_n: 0, hasta_n: 0 };
-  const principales = await filas(meses, 'pe.id = ANY(:ids)', { ids: pacs.map((x) => x.principal) }, 'pe.id');
+  const principales = await ponerCobro(await filas(meses, 'pe.id = ANY(:ids)', { ids: pacs.map((x) => x.principal) }, 'pe.id'), 'pacs'); // fin-13g
   const porId = new Map(principales.map((r) => [r.id, r]));
   // Cinta del historial: todos los estudios activos de estos pacientes (sin filtros)
   const hist = await sel<R>(`SELECT pe.id::int, pe.paciente_id::int AS pid, pe.modalidad, pe.tipo_estudio, pe.estado, to_char(pe.fecha_solicitud, 'YYYY-MM-DD') AS f,
