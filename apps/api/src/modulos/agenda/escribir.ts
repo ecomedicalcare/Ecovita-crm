@@ -5,6 +5,8 @@ import { avisarEstado } from './avisos/disparos';
 import { err, exigir, hoyRd, log, pagada, puede, type Quien, facturaVigente } from './comun';
 import { clinicoDeCita } from './realizar';
 import { exigirFacturaPrimero } from '../clinico/ordenes';
+import { HttpError } from '@/lib/http';
+import { ordenesSinFactura, sinFacturaDe } from '../clinico/sinFactura';
 import { autorInv, consumirCita, devolverCita, textoInv } from '../inventario/consumo';
 
 /** Escrituras de la ronda agenda-1: cambiar estado, flujo de la sala (llegada → atención → deshacer) y volver a llamar. */
@@ -22,6 +24,8 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
   const id = Number(i.id) || 0;
   const estado = String(i.estado ?? '');
   if (!id || !ESTADOS.includes(estado)) throw err('Datos inválidos.');
+  const sf = estado === 'completada' ? sinFacturaDe(i.sin_factura) : null; // 13e: urgencia sin factura, con motivo
+  let sinFac = 0;
   const r = await tx(async (c) => {
     const prev = await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE', { id }, c);
     if (!prev) throw err('Cita no encontrada.', 404, 'no_encontrado');
@@ -33,7 +37,12 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
     if (yaPagada && prev.estado === 'completada' && estado !== 'completada')
       throw err('Esta cita ya está cobrada: primero anula el cobro en el detalle de la cita (o en Ventas, si tiene factura).', 409, 'cobrada');
     if (prev.estado === estado) return { prev, yaPagada, ars: null };
-    if (estado === 'completada') await exigirFacturaPrimero(id, c); // fin-13b / D2: el servicio clínico se completa con su factura
+    // fin-13b / D2: el servicio clínico se completa con su factura; 13e: o «sin factura» con permiso y motivo («Por facturar»)
+    if (estado === 'completada') await exigirFacturaPrimero(id, c).catch(async (e: unknown) => {
+      if (!sf || !(e instanceof HttpError && e.codigo === 'factura_primero')) throw e;
+      exigir(puede(q, 'puede_atender_sin_factura'), 'Para atender sin factura necesitas el permiso «Atender sin factura (urgencias)».');
+      sinFac = (await ordenesSinFactura(c, id, q.uid, sf)).ordenes;
+    });
     // Revertir una completada sin cobro: se limpian el método y la cuenta (como el CRM; no hay asiento que cancelar)
     const limpiar = prev.estado === 'completada' && estado !== 'completada' && !yaPagada
       ? ', metodo_pago_id = NULL, cuenta_destino_tipo = NULL, banco_destino_id = NULL, caja_destino_id = NULL' : '';
@@ -43,6 +52,7 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
     return { prev, yaPagada, ars };
   });
   await log(q, 'cambiar_estado_cita', `Cita #${id} → ${estado}`, p, id);
+  if (sinFac) await log(q, 'atender_sin_factura', `Cita #${id} atendida sin factura${sf!.urgente ? ' (urgente)' : ''}: ${sinFac} servicio(s) «Por facturar». Motivo: ${sf!.motivo}`, p, id);
   // Avisos al paciente por el cambio (agradecimiento, cancelación, «no se presentó»), como el CRM
   const av = await avisarEstado(id, estado, String(r.prev.estado), i.notificar_noshow !== false);
   const sinPaciente = estado === 'completada' && !r.prev.paciente_id;
@@ -53,7 +63,7 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
   const inv = estado === 'completada' && r.prev.estado !== 'completada' ? await consumirCita(id, await autorInv(q.uid), p)
     : r.prev.estado === 'completada' && estado !== 'completada' ? { documentos: await devolverCita(id, await autorInv(q.uid), p), faltantes: [] as string[], devuelto: true } : null;
   return {
-    ok: true as const, nuevo_estado: estado, ya_cobrada: r.yaPagada, msg: `Estado cambiado a ${estado.replace('_', '-')}.${pacs.length ? ` ${pacs.length === 1 ? 'Estudio PACS creado' : 'Estudios PACS creados'}: ${pacs.join(', ')}.` : ''}${evaluacion ? ` Evaluación médica ${evaluacion} solicitada.` : ''}${textoInv(inv)}`, pacs, evaluacion,
+    ok: true as const, nuevo_estado: estado, ya_cobrada: r.yaPagada, msg: `Estado cambiado a ${estado.replace('_', '-')}.${sinFac ? ` Atendida sin factura: ${sinFac} servicio(s) quedan «Por facturar» en Caja.` : ''}${pacs.length ? ` ${pacs.length === 1 ? 'Estudio PACS creado' : 'Estudios PACS creados'}: ${pacs.join(', ')}.` : ''}${evaluacion ? ` Evaluación médica ${evaluacion} solicitada.` : ''}${textoInv(inv)}`, pacs, evaluacion,
     inventario: inv,
     // Completada sin paciente vinculado: el CRM ofrecía registrarlo (se hace en Pacientes › vincular cita)
     sin_paciente: sinPaciente, noshow_email: av.noshow,

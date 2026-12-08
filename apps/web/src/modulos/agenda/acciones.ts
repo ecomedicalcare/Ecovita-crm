@@ -6,6 +6,8 @@ import { verRecibo } from './cobro/ModalCobro';
 import { imprimirTicket } from './imprimir';
 import type { AccionCita } from './Detalle';
 import { dinero } from './util';
+import { ErrorApi } from '@/lib/api';
+import { atenderSinFactura } from './sinFactura';
 
 /**
  * Acciones sobre una cita con las confirmaciones del CRM: cancelar y «no se presentó» preguntan; completar una cita con
@@ -14,7 +16,7 @@ import { dinero } from './util';
 const esc = (s: string) => s.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]!);
 const fallo = (e: unknown) => toast('error', e instanceof Error ? e.message : 'No se pudo conectar con el servidor.');
 
-export interface Manos { irRegistro: (citaId: number) => void; editar: (id: number) => void; cerrar: () => void; cobrar: (p: PedidoCobro) => void }
+export interface Manos { irRegistro: (citaId: number) => void; editar: (id: number) => void; cerrar: () => void; cobrar: (p: PedidoCobro) => void; sinFactura?: boolean }
 
 export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
   const { irRegistro, cerrar } = h;
@@ -85,7 +87,15 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
       if (x.isDenied) return h.cobrar({ cita: c, modo: 'cobrar', completar: true });
       if (!x.isConfirmed) return;
     }
-    const r = await enviar<{ ok: true; msg: string; sin_paciente: boolean; noshow_email?: string | null; ars_aviso?: string | null }>('estado', { id: c.id, estado: a, notificar_noshow: notificarNoShow });
+    type R = { ok: true; msg: string; sin_paciente?: boolean; noshow_email?: string | null; ars_aviso?: string | null };
+    let r: R;
+    try { r = await enviar<R>('estado', { id: c.id, estado: a, notificar_noshow: notificarNoShow }); }
+    catch (e) { // fin-13e: «Factura primero» → con el permiso, ofrecer atender sin factura (urgencia, con motivo)
+      if (!(a === 'completada' && h.sinFactura && e instanceof ErrorApi && e.codigo === 'factura_primero')) throw e;
+      const s = await atenderSinFactura(c, e.message);
+      if (!s) return;
+      r = s;
+    }
     const extra = r.noshow_email === 'enviado' ? ' Se le envió un correo para reagendar.' : r.noshow_email === 'error' ? ' No se pudo enviar el correo.' : '';
     if (r.ars_aviso) toast('warn', r.ars_aviso, { ms: 9000 });
     toast('ok', r.msg + extra, r.sin_paciente ? { accion: { txt: 'Registrar paciente', fn: () => irRegistro(c.id) }, ms: 9000 } : {});

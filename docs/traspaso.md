@@ -657,8 +657,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - PR #309 fusionado: **13d-1** (barrera de firmar y entregar en PACS y Evaluaciones, permiso «Entregar informes y
     documentos»). Carlos aprobó D6–D9 (plan fin-13).
   - PR #314 (8-dic, Carlos aprobó las capturas y pidió la pestaña «Borradores»): **13d-2**, Certificados en borrador con
-    «Emitir» (D6, migración **083**), Notas y reporte de salud (D7). Detalle en `docs/modulos/finanzas.md`. **Sigue 13e**
-    (urgencias sin factura). Antes de
+    «Emitir» (D6, migración **083**), Notas y reporte de salud (D7). Detalle en `docs/modulos/finanzas.md`. 
+  - **13e (8-dic) en PR, sin fusionar hasta que Carlos vea las capturas:** urgencias sin factura (permiso nuevo, modal en la
+    Agenda, «Por facturar» en Caja, adopción al facturar). Sigue 13f (crédito aprobado). Antes de
     activar fin-13: `asesor-legal` (Ley 42-01, retener por deuda), 13f (crédito de empresas) y dar el permiso nuevo. Pendientes de Carlos: las capturas de los botones de la
     Agenda y del selector de Ítems. La otra cuenta no toca Finanzas.
 - **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**

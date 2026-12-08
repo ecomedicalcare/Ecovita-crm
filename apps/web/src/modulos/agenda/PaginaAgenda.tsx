@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/auth/AuthContext';
 import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia } from '@/kit';
 import { CompartirTv } from './tv/CompartirTv';
@@ -55,6 +56,7 @@ const VISTAS: [string, string, string][] = [
 
 export function PaginaAgenda() {
   const navegar = useNavigate();
+  const { puede } = useAuth();
   const { datos: op } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
   const hoy = op?.hoy ?? new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
   const [vista, setVista] = useVista('agenda:vista', 'day');
@@ -107,7 +109,8 @@ export function PaginaAgenda() {
   const [expAb, setExpAb] = useState(false);
   const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
     irRegistro: (id) => navegar(`/pacientes/nuevo?cita=${id}`), editar: (id) => { setSel(null); setNueva({ id }); }, cerrar: () => setSel(null), cobrar: setCobro,
-  }), [navegar]);
+    sinFactura: puede('puede_atender_sin_factura'), // fin-13e
+  }), [navegar, puede]);
   const cambiarVista = useCallback((v: string) => { setVista(v); setFoco(null); setFijo(null); }, [setVista]);
   const irDia = (d: string) => { setFecha(d); cambiarVista('day'); };
   const [diaVer, setDiaVer] = useState<string | null>(null); // ventana con las citas del día (Semana, Mes, Año)
