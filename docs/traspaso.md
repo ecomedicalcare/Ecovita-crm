@@ -193,6 +193,19 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic (4) · id-4 cerrada e id-5 hecha (login en Tailwind + shadcn):**
+> - **id-4** está fusionada (#320 y #321): marca y colores Ecognia, hilo neuronal en lugar del ECG, «Tu clínica,
+>   conectada.» (Carlos lo dejó así) y el panel centrado.
+> - **Identidad obligatoria** (#323): `docs/marca-ecognia.md` §10 la revisan cada auditoría y las dos cuentas.
+> - **id-5:**
+>   - Las pantallas de acceso usan las piezas del kit: `CampoAcceso`, `BotonAcceso` y `AvisoAcceso`
+>     (`components/ecognia/Acceso.tsx`), `Alternar`, `Casilla`, `Lista` y `Button`.
+>   - Tokens en `estilos/tokens-acceso.css`; el fondo es liso y la paleta Ecognia se fuerza mientras se ven.
+>   - Se borraron las 4 hojas del login (−489 líneas de CSS viejo).
+>   - Las pantallas secundarias cargan aparte, así que el JS inicial queda en 281 KB.
+>   - Las 11 pruebas de acceso pasan y axe no da hallazgos. Nada se desborda de 240 a 1440 px.
+> - **Sigue id-6:** validaciones públicas con `TarjetaValidacion`.
+
 > **8-dic (3) · id-3 cerrada e id-4 en curso:**
 > - **Avisos.** Los SMS, WhatsApp y correos de cita llevan `{clinica}` en lugar de «ECOMEDICC»; el resumen al
 >   administrador firma Ecognia.

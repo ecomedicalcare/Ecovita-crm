@@ -48,7 +48,8 @@ intentos y el captcha con credenciales reales.
   - enlaces de 28 px de alto o más.
 
   Las 11 pruebas de acceso siguen en verde. axe no da hallazgos y nada se desborda de 240 a 1440 px.
-- **L5 y L7** van con la migración de id-5.
+- **L5 y L7** quedaron hechos en id-5: piezas del kit (`components/ecognia/Acceso.tsx`, `Alternar`, `Casilla`, `Lista`,
+  `Button`) y fondo liso; se borraron las 4 hojas del login.
 
 ## 4. Hilo neuronal y texto del panel (Carlos aprobó L8 y L9, 8-dic-2026; aplicado)
 

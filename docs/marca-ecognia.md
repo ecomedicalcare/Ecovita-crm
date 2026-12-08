@@ -134,7 +134,8 @@ contraseña y elegir empresa. Son la capa de plataforma: **siempre Ecognia**, nu
 | Panel de marca | Fondo noche `#0B1530` → `#0F1D3A`; la «E» clara, «Ecognia» y «CRM clínico»; el lema «Tu clínica, conectada.»; el hilo neuronal debajo. El bloque va centrado en el alto, sin huecos en pantallas grandes | `modulos/login/Marca.tsx` |
 | Hilo neuronal | 11 nodos unidos por un hilo con 5 ramas cortas. La luz lo recorre de izquierda a derecha; acelera mientras se envía, se pone roja si hay error y verde al entrar | `modulos/login/HiloNeuronal.tsx` (`HiloPanel`, `HiloTarjeta`) y `useEcg` |
 | Tarjetas de acceso | El logo Ecognia con su punto de luz y el hilo en la cabecera | `modulos/login/TarjetaAcceso.tsx` |
-| Colores | Los de la paleta Ecognia: botón en el degradado aguamarina → índigo, acento `#0F766E` en claro y `#5EEAD4` en oscuro | tokens `--au-*` del login (id-5 los pasa a los del kit) |
+| Colores | Los de la paleta Ecognia, que se pone sola mientras se ve la pantalla: botón en el degradado aguamarina → índigo, acento `#0F766E` en claro y `#5EEAD4` en oscuro. La noche y la menta del panel son tokens propios | `estilos/tokens-acceso.css` y `useHojaAcceso` |
+| Piezas | Las del kit: `CampoAcceso`, `BotonAcceso`, `AvisoAcceso`, `Alternar`, `Casilla`, `Lista` y `Button` (id-5). Fondo liso, sin la red detrás del formulario | `components/ecognia/Acceso.tsx` |
 | Enlaces | Con al menos 4 px de relleno vertical, para tocarlos bien con el dedo | — |
 | Pie | `© año Ecognia` y los enlaces legales | `PaginaLogin.tsx` |
 | Textos | De tú, cortos, sin «ECOMEDICC». La contraseña no acepta `ecognia`, `ecognia1` ni `ecognia123` | `apps/api/src/lib/password.ts` |
