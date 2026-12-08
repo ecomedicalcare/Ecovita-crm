@@ -198,11 +198,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > - las paletas Ecognia, Bruma y Marea;
 > - los íconos, el movimiento con sus tiempos, la voz y una lista para revisar pantallas.
 >
-> **Pendiente de Carlos, la letra única:**
-> - **A:** la del sistema en todo el CRM; el login deja de pedir Plus Jakarta a Google.
-> - **B:** Plus Jakarta Sans, servida desde Ecognia, en todo el CRM.
->
-> Hasta que elija no se cambia ninguna letra.
+> **Letra única (Carlos eligió A):** la del sistema en todo el CRM y en el login (`--font-family-base` con `system-ui`).
+> El login ya no pide Plus Jakarta a Google, y la CSP dejó de permitir `fonts.googleapis.com` y `fonts.gstatic.com`.
 
 > **8-dic · Identidad Ecognia, rondas id-1 e id-2 (Carlos aprobó la mecánica):**
 > - **Paletas.** «Ecognia» (aguamarina → índigo, la del logo) es la primera y la predeterminada; le siguen «Bruma» y «Marea», delante de Aurora. Sus tokens están en `estilos/tokens-paletas.css`, y los degradados de botones e íconos son los de Aurora (`paleta-aurora.css`).

@@ -229,6 +229,7 @@ con las reglas R1–R14.
 - El selector de empresa quedó con la inicial, el punto fugaz y el telón.
 - «Ecognia» es ahora el nombre de respaldo.
 - La red B en el login queda para id-5.
+- **id-3** está hecha: la guía `docs/marca-ecognia.md` y una sola letra, la del sistema (opción A de Carlos). El login ya no carga Plus Jakarta de Google y la CSP no permite sus dominios. Las plantillas SMS con «ECOMEDICC» esperan la respuesta de Carlos.
 
 ## 9. Decisiones que necesita Carlos
 

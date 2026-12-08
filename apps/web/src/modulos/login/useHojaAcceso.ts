@@ -3,7 +3,8 @@ import { restaurarTema } from '@/kit';
 import { telonAbrir } from '@/lib/telon';
 
 /**
- * Las pantallas de acceso del CRM (login.php, verificar-2fa.php…) cargan SOLO login.css y la fuente Plus Jakarta Sans,
+ * Las pantallas de acceso del CRM (login.php, verificar-2fa.php…) cargan SOLO login.css (con la letra del sistema,
+ * la misma del CRM: sin pedir nada a Google),
  * con <body class="au-body"> y su propio tema (localStorage «theme»; si no hay, el del sistema). login.css trae reglas
  * globales (tamaño de los íconos, box-sizing…), así que aquí se pone al abrir la pantalla y se QUITA al salir:
  * la hoja queda tal cual y no cambia nada del resto de la app.
@@ -13,7 +14,6 @@ const hojas = Object.entries(import.meta.glob('./estilos/*.css', { query: '?url'
   .map(([, url]) => url);
 /** Dónde está el logo en las pantallas de acceso (login y tarjetas): ahí llega y de ahí sale la E del telón. */
 export const LOGO_ACCESO = '.au-brand__logo img, .au-brand__logo, .au-card__brand img';
-const FUENTE = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
 
 /** Tema de las pantallas de acceso (el script corto del <head> de login.php). */
 export function temaAcceso(): 'dark' | 'light' {
@@ -42,8 +42,6 @@ export function useHojaAcceso(claseBody: string, titulo: string) {
       nodos.push(l);
       return l;
     };
-    link('https://fonts.googleapis.com', 'preconnect');
-    link(FUENTE);
     // La pantalla no se muestra hasta tener sus hojas (antes se veía un instante sin estilos: la E gigante). Cuando
     // están, el telón —si venía puesto— lleva la E al logo de la pantalla y la descubre.
     let vivo = true;

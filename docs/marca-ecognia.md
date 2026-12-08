@@ -79,17 +79,17 @@ es la de una clínica: en el SaaS, cada empresa podrá tener la suya.
 
 ## 5. Letra
 
-- **Regla:** una sola familia en todo Ecognia, la de `--font-family-base` (`tokens.css` → `--font-sans`), con números
-  tabulares en las cifras.
-- **Hoy hay dos:**
-  - el CRM usa la letra del sistema: Segoe UI en Windows; en Mac, Tahoma o Verdana;
-  - el login descarga «Plus Jakarta Sans» de Google Fonts.
-- **Pendiente de Carlos (id-3):** elegir una de dos opciones; el login se ajusta a la que elija.
-  - **A.** Todo con la letra del sistema, con la lista moderna `system-ui, -apple-system, 'Segoe UI', Roboto, …`.
-    No descarga nada, no hace peticiones a terceros y carga al instante.
-  - **B.** Todo con Plus Jakarta Sans, servida desde Ecognia (no desde Google). Le da al CRM una voz propia y se ve
-    igual en Windows, Mac y celular, a cambio de unos 60–90 KB de letra.
-- Las letras de los editores y de los impresos (Arial, Calibri, Georgia, Times New Roman) son parte del contenido y no
+- **Una sola familia en todo Ecognia: la del sistema** (Carlos eligió la opción A, 8-dic-2026). Está en
+  `--font-family-base` (`kit/estilos/01-variables.css`, de ahí sale `--font-sans` en `tokens.css`), con la pila
+  `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif`. Así queda en cada equipo:
+  - Windows: Segoe UI, como antes.
+  - Mac y iPhone: la letra de Apple.
+  - Android: Roboto.
+- **Las cifras** llevan números tabulares.
+- **No se descarga ninguna letra ni se pide nada a terceros.** El login dejó de cargar Plus Jakarta Sans de Google, y la
+  CSP (`apps/api/next.config.ts`) ya no permite `fonts.googleapis.com` ni `fonts.gstatic.com`. No se agregan letras
+  externas.
+- **Las letras de los editores y de los impresos** (Arial, Calibri, Georgia, Times New Roman) son parte del contenido y no
   cambian.
 
 ## 6. Íconos
@@ -127,6 +127,6 @@ Reglas del movimiento:
 - [ ] El color de acento sale de la paleta (`var(--ck-acc)` / `usePaleta`); los semánticos, fijos.
 - [ ] Si falta el nombre o el logo de la empresa, se ve el de Ecognia, nunca otra clínica ni «ECOMEDICC».
 - [ ] El logo respeta la zona libre, el tamaño mínimo y la versión clara u oscura.
-- [ ] Una sola letra (la de `--font-sans`); cifras con números tabulares.
+- [ ] Una sola letra (la del sistema, `--font-sans`), sin letras externas; cifras con números tabulares.
 - [ ] Se ve en claro y en oscuro, con cada paleta y de 240 a 1440 px.
 - [ ] El movimiento se pausa con movimiento reducido.
