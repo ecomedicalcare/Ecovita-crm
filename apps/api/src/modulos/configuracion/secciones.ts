@@ -168,6 +168,12 @@ export async function guardarSeccion(q: Quien, i: Record<string, unknown>, p: Pe
   // Un secreto vacío = conservar el que está (como la contraseña SMTP del CRM)
   // El modo de facturación (papel / electrónico) solo lo cambia el asistente, tras una verificación correcta (fin-5b)
   const filas = Object.entries(aj).filter(([k, v]) => k in esq && k !== 'ecf_modo' && !(esSecreto(k) && s(v).trim() === '')).map(([k, v]) => fila(k, esq[k]!, v));
+  // JCE (docs/plan-jce.md): la dirección del servicio siempre por https; encenderla pide la dirección
+  if (tab === 'contactos') {
+    const url = s(aj.jce_url ?? '').trim();
+    if (url && !/^https:\/\/[^\s]+$/i.test(url)) throw err('La dirección del servicio de la JCE debe empezar con https://');
+    if (aj.jce_activo === true && !url && !(await cfgTexto('jce_url', '')).trim()) throw err('Para encender la consulta a la JCE escribe la dirección del servicio que te dé la JCE.');
+  }
   // Retención de PACS: activarla pide también eliminar estudios, y queda a nombre de quien la activó (guardar_pacs)
   if (tab === 'pacs' && 'pacs_purga_activa' in aj) {
     const on = filas.find((f) => f.clave === 'pacs_purga_activa')?.valor === '1';

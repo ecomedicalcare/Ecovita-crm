@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Icono, Interruptor } from '@/kit';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from './useSeccion';
+import { Campo } from '../hub/Campos';
 import './pacs.css';
 
 /**
@@ -51,6 +52,15 @@ export function Contactos() {
           {sw('cto_padron', 'Buscar en el padrón de la DGII', 'Al escribir un RNC muestra su razón social y si está activo, para usarla con un toque.')}
           {sw('cto_cedula_dudosa', 'Aceptar cédulas antiguas que no cuadran', 'Algunas cédulas viejas no pasan el dígito verificador: se aceptan si se confirman. Apagado, no se guardan.')}
           <p className="cfg-hint">Nunca se repiten el nombre ni el RNC o la cédula de otro contacto.</p>
+        </Tarjeta>
+        <Tarjeta id="cfgCtoJce" icono="id-card" tinte="teal" titulo="Junta Central Electoral (JCE)" desc="Cargar los datos de un paciente con su cédula. La JCE no tiene una API pública: se conecta con el convenio que la clínica firme con ella">
+          {sw('jce_activo', 'Consultar cédulas en la JCE', 'Encendido, al registrar un paciente se podrán traer sus datos desde la JCE con su cédula. Cada consulta queda en la bitácora.')}
+          <div className="cfg-inv-grid">
+            <Campo s={s} k="jce_url" l="Dirección del servicio" ph="https://…" h="La que indique la JCE en el convenio." />
+            <Campo s={s} k="jce_usuario" l="Usuario" ph="Usuario del convenio" />
+            <Campo s={s} k="jce_clave" l="Clave o token" secreto />
+          </div>
+          <p className="cfg-hint">Ley 172-13: solo se piden los datos para registrar al paciente y con su consentimiento. No se usan servicios de terceros que vendan consultas de cédula.</p>
         </Tarjeta>
       </div>
     )}</MarcoSeccion>
