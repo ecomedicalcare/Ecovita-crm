@@ -1,4 +1,4 @@
-import { ej, num } from '@/lib/pg';
+import { ej, num, uno } from '@/lib/pg';
 import { avisarUsuario } from './correo';
 import { politica } from './politica';
 import { segLog, type Peticion } from './registro';
@@ -8,14 +8,18 @@ import { segLog, type Peticion } from './registro';
  * mismo contador (seguridad.usuarios.intentos_fallidos / bloqueado_hasta), anota «cuenta_bloqueada» y
  * avisa al usuario por correo como mucho una vez por hora. Devuelve true si la cuenta quedó bloqueada con este fallo.
  */
-export async function sumarFallo(uid: number, intentosActuales: number, p: Peticion): Promise<boolean> {
+export async function sumarFallo(uid: number, _intentosLeidos: number, p: Peticion): Promise<boolean> {
   const pol = await politica();
-  const intentos = intentosActuales + 1;
-  const bloquear = intentos >= pol.maxIntentos;
-  await ej(
-    `UPDATE seguridad.usuarios SET intentos_fallidos = :intentos, bloqueado_hasta = ${bloquear ? 'now() + make_interval(secs => :seg)' : 'NULL'} WHERE id = :uid`,
-    bloquear ? { intentos, seg: pol.bloqueoSeg, uid } : { intentos, uid },
+  // Seguridad S1 (8-dic-2026): se suma en la base, no a partir de lo leído antes. Con lectura + escritura, 50 intentos en
+  // paralelo leían el mismo contador y escribían todos «1»: el bloqueo nunca llegaba.
+  const f = await uno<{ intentos: number }>(
+    `UPDATE seguridad.usuarios SET intentos_fallidos = intentos_fallidos + 1,
+            bloqueado_hasta = CASE WHEN intentos_fallidos + 1 >= :max THEN now() + make_interval(secs => :seg) ELSE NULL END
+      WHERE id = :uid RETURNING intentos_fallidos AS intentos`,
+    { max: pol.maxIntentos, seg: pol.bloqueoSeg, uid },
   );
+  const intentos = Number(f?.intentos ?? 0);
+  const bloquear = intentos >= pol.maxIntentos;
   if (!bloquear) return false;
 
   let yaAvisado = 0;
