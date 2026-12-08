@@ -61,8 +61,8 @@ export function Notificaciones() {
         </Tarjeta>
         <Recordatorios s={s} />
         <Correos s={s} activo={correo} setActivo={setCorreo} info={e} />
-        <Sms s={s} />
-        <Whatsapp s={s} telefono={e.whatsappClinica} />
+        <Sms s={s} clinica={e.clinica} />
+        <Whatsapp s={s} telefono={e.whatsappClinica} clinica={e.clinica} />
         <Resumen s={s} telefono={e.whatsappClinica} admin={e.admin} />
         <Envios />
       </>;

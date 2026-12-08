@@ -48,14 +48,14 @@ export const EJEMPLO_AVISO = { nombre: 'Ana Ejemplo', estudio: 'Sonografía abdo
 
 /** hub-2 · Texto que se usa si la plantilla queda vacía (los de siempre del CRM: plantillas.ts de la Agenda, resumenDiario.ts). */
 export const SMS_DEF: Record<'confirmada' | 'cancelada' | 'completada', [string, string]> = {
-  confirmada: ['sms_confirm_template', 'Hola {nombre}, su cita en ECOMEDICC para {estudio} el {fecha} a las {hora} ha sido CONFIRMADA.'],
+  confirmada: ['sms_confirm_template', 'Hola {nombre}, su cita en {clinica} para {estudio} el {fecha} a las {hora} ha sido CONFIRMADA.'],
   cancelada: ['sms_cancel_template', 'Hola {nombre}, lamentamos informarle que su cita del {fecha} fue CANCELADA. Para reagendar, contáctenos.'],
-  completada: ['sms_complete_template', 'Hola {nombre}, gracias por su visita a ECOMEDICC el {fecha}. ¡Esperamos verle pronto!'],
+  completada: ['sms_complete_template', 'Hola {nombre}, gracias por su visita a {clinica} el {fecha}. ¡Esperamos verle pronto!'],
 };
-export const WA_DEF = 'Hola {nombre}, le recordamos su cita el {fecha} a las {hora} con {medico}. — Ecomedicc';
+export const WA_DEF = 'Hola {nombre}, le recordamos su cita el {fecha} a las {hora} con {medico}. — {clinica}';
 export const RESUMEN_DEF = {
   admin_digest_email_subject: '📋 Resumen del día — {cantidad} citas confirmadas',
-  admin_digest_email_template: 'Buen día,\n\nHoy {fecha} tienes {cantidad} cita(s) confirmada(s):\n\n{lista}\n\nECOMEDICC CRM',
+  admin_digest_email_template: 'Buen día,\n\nHoy {fecha} tienes {cantidad} cita(s) confirmada(s):\n\n{lista}\n\nEcognia',
   admin_digest_texto_template: '📋 Hoy {fecha}: {cantidad} cita(s) confirmada(s)\n\n{lista}',
 };
 /** Ejemplo para la vista previa del resumen diario. */

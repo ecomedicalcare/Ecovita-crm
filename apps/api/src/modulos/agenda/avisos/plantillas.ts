@@ -17,10 +17,12 @@ const BASE: Record<TipoCorreo, { icono: string; texto: string; asunto: string; c
   no_show: { icono: '', texto: 'Le esperamos cuando usted lo desee', asunto: 'noshow_email_subject', cuerpo: 'noshow_email_template' },
 };
 const SMS: Record<TipoSms, [string, string]> = {
-  confirmada: ['sms_confirm_template', 'Hola {nombre}, su cita en ECOMEDICC para {estudio} el {fecha} a las {hora} ha sido CONFIRMADA.'],
+  confirmada: ['sms_confirm_template', 'Hola {nombre}, su cita en {clinica} para {estudio} el {fecha} a las {hora} ha sido CONFIRMADA.'],
   cancelada: ['sms_cancel_template', 'Hola {nombre}, lamentamos informarle que su cita del {fecha} fue CANCELADA. Para reagendar, contáctenos.'],
-  completada: ['sms_complete_template', 'Hola {nombre}, gracias por su visita a ECOMEDICC el {fecha}. ¡Esperamos verle pronto!'],
+  completada: ['sms_complete_template', 'Hola {nombre}, gracias por su visita a {clinica} el {fecha}. ¡Esperamos verle pronto!'],
 };
+/** Nombre de la clínica (Configuración › Mi empresa); si falta, el de la plataforma. */
+export const nombreClinica = async () => (await cfgTexto('clinic_name', 'Ecognia')) || 'Ecognia';
 const h = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const poner = (t: string, v: Record<string, string>) => Object.entries(v).reduce((s, [k, x]) => s.replaceAll(k, x), t);
 const d = (f: string) => new Date(`${f.slice(0, 10)}T${f.slice(11, 19) || '00:00:00'}`);
@@ -32,14 +34,15 @@ export const fechaCorta = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f
 
 export async function plantillaCorreo(tipo: TipoCorreo, c: CitaAviso, etiqueta = ''): Promise<{ asunto: string; html: string; texto: string }> {
   const t = BASE[tipo];
-  const v: Record<string, string> = { '{nombre}': c.nombre, '{estudio}': c.estudio, '{fecha}': fechaLarga(c.fecha), '{hora}': horaCorta(c.fecha), '{etiqueta}': etiqueta };
-  let asunto = tipo === 'recordatorio' && etiqueta ? `⏰ ${etiqueta} — Ecomedicc` : `${t.icono} ${t.texto} — Ecomedicc`.trim();
+  const clinica = await nombreClinica();
+  const v: Record<string, string> = { '{nombre}': c.nombre, '{estudio}': c.estudio, '{fecha}': fechaLarga(c.fecha), '{hora}': horaCorta(c.fecha), '{etiqueta}': etiqueta, '{clinica}': clinica };
+  let asunto = tipo === 'recordatorio' && etiqueta ? `⏰ ${etiqueta} — ${clinica}` : `${t.icono} ${t.texto} — ${clinica}`.trim();
   const asuntoDb = await cfgTexto(t.asunto);
   if (asuntoDb) asunto = poner(asuntoDb, v);
   let cuerpo = await cfgTexto(t.cuerpo);
   if (tipo === 'no_show') {
-    const clinica = (await cfgTexto('clinic_name', 'Ecognia')) || 'Ecognia', tel = await cfgTexto('clinic_phone'), web = await cfgTexto('clinic_website');
-    v['{clinica}'] = clinica; v['{telefono}'] = tel;
+    const tel = await cfgTexto('clinic_phone'), web = await cfgTexto('clinic_website');
+    v['{telefono}'] = tel;
     if (!asuntoDb) asunto = `Sobre su cita del ${fechaCorta(c.fecha)} — ${clinica}`;
     cuerpo ||= 'Reciba un cordial saludo.\n\nNotamos que no le fue posible asistir a su cita de {estudio}, programada para el {fecha} a las {hora}. Entendemos que pueden surgir imprevistos.\n\n'
       + `Le recordamos que puede reagendar su cita cuando usted lo desee, en el día y horario que mejor le convengan${tel ? ', comunicándose con nosotros al {telefono}' : ''}${web ? ` o a través de ${web}` : ''}. Con mucho gusto le atenderemos.\n\nQuedamos a su entera disposición.\n\nAtentamente,\n{clinica}`;
@@ -52,13 +55,13 @@ export async function plantillaCorreo(tipo: TipoCorreo, c: CitaAviso, etiqueta =
 <div style="background:#f8f9fa;padding:30px;border-radius:0 0 10px 10px;"><p style="font-size:16px;color:#333;">${tipo === 'no_show' ? 'Estimado/a' : 'Hola,'} <strong>${h(c.nombre)}</strong></p>
 <div style="background:#fff;padding:20px;border-radius:8px;margin:20px 0;border-left:4px solid #0073e6;">${mensaje}</div>
 <p style="font-size:13px;color:#999;text-align:center;margin-top:20px;">Este es un correo automático, por favor no responda.</p></div></div>`;
-  const texto = cuerpo ? poner(cuerpo, v) : `Hola ${c.nombre},\n\n${t.texto}\nFecha: ${v['{fecha}']}\nHora: ${v['{hora}']}\nEstudio: ${c.estudio}\n\nEcomedicc`;
+  const texto = cuerpo ? poner(cuerpo, v) : `Hola ${c.nombre},\n\n${t.texto}\nFecha: ${v['{fecha}']}\nHora: ${v['{hora}']}\nEstudio: ${c.estudio}\n\n${clinica}`;
   return { asunto, html, texto };
 }
 
 export async function plantillaSms(tipo: TipoSms, c: CitaAviso): Promise<string> {
   const [clave, base] = SMS[tipo];
-  return poner((await cfgTexto(clave)) || base, { '{nombre}': c.nombre, '{estudio}': c.estudio, '{fecha}': fechaCorta(c.fecha), '{hora}': horaCorta(c.fecha) });
+  return poner((await cfgTexto(clave)) || base, { '{nombre}': c.nombre, '{estudio}': c.estudio, '{fecha}': fechaCorta(c.fecha), '{hora}': horaCorta(c.fecha), '{clinica}': await nombreClinica() });
 }
 
 /** Variables de la plantilla de WhatsApp (enviarCitaRecordatorio): {nombre} {fecha} {hora} {medico} {estudio}. */

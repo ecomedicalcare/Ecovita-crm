@@ -191,6 +191,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic (3) · id-3 cerrada e id-4 en curso:**
+> - **Avisos.** Los SMS, WhatsApp y correos de cita llevan `{clinica}` en lugar de «ECOMEDICC»; el resumen al
+>   administrador firma Ecognia.
+> - **Login.** El botón de tema ya cambia a la primera. La prueba `e2e/flujos/6-acceso-inventario.spec.ts` fija sus
+>   funciones.
+> - **Auditoría** en `docs/auditoria/login-id4.md`, con L1–L7 esperando la aprobación de Carlos.
+
 > **8-dic (2) · Identidad Ecognia, ronda id-3:** guía de marca en `docs/marca-ecognia.md`. Cubre:
 > - el concepto;
 > - las dos capas de marca: la plataforma, que siempre es Ecognia, y cada empresa con lo suyo, con Ecognia como respaldo;

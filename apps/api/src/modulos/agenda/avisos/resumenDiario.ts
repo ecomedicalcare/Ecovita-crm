@@ -35,7 +35,7 @@ export async function resumenDiario(prueba = false): Promise<{ ok: boolean; cant
 
   if (await cfgBool('admin_digest_email', true)) {
     const para = (await cfgTexto('smtp_admin_email', '')).trim();
-    const plantilla = vars(await cfgTexto('admin_digest_email_template', 'Buen día,\n\nHoy {fecha} tienes {cantidad} cita(s) confirmada(s):\n\n{lista}\n\nECOMEDICC CRM'));
+    const plantilla = vars(await cfgTexto('admin_digest_email_template', 'Buen día,\n\nHoy {fecha} tienes {cantidad} cita(s) confirmada(s):\n\n{lista}\n\nEcognia'));
     const html = `<div style="font-family:Arial,sans-serif;">${esc(plantilla).replace(/\n/g, '<br>').replace('{lista}', listaHtml)}</div>`;
     const r = para ? await correo(para, 'Administración', vars(await cfgTexto('admin_digest_email_subject', '📋 Resumen del día — {cantidad} citas confirmadas')), html, plantilla.replace('{lista}', listaTexto))
       : { ok: false, error: 'falta el correo del administrador' };
