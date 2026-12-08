@@ -30,7 +30,7 @@ export function Imagenes({ token, v, avisar }: { token: string; v: ValidarPacs; 
   const a = i === null ? null : lista[i];
   return (
     <SeccionValidacion icono="images" titulo="Imágenes" extra={<EtiquetaValidacion suave>{lista.length}</EtiquetaValidacion>}>
-      {v.imagenes_expiran && <p className="m-0 mb-3 flex items-center gap-1.5 text-sm text-muted-foreground"><Icono n="alarm-clock" className="size-4 flex-none" /><span>Disponibles en línea hasta el <b className="text-foreground">{v.imagenes_expiran}</b>. Descárgalas antes de esa fecha.</span></p>}
+      {v.imagenes_expiran && <p className="m-0 mb-3 flex items-center gap-1.5 text-sm text-muted-foreground"><Icono n="alarm-clock" className="size-4 flex-none" /><span>Disponibles en línea hasta el <b className="text-foreground">{v.imagenes_expiran}</b>. Descárguelas antes de esa fecha.</span></p>}
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {lista.map((x, n) => <button key={x.id} type="button" onClick={() => setI(n)} aria-label={`Ampliar ${x.collage ? 'collage' : `imagen ${n + 1}`}`}
           className={cn('relative aspect-square overflow-hidden rounded-xl border bg-noche-2 p-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50', x.collage ? 'border-primary' : 'border-border')}>

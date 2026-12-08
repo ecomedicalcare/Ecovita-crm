@@ -196,6 +196,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic (7) · textos P1–P4 aplicados (Carlos los aprobó):**
+> - Las validaciones públicas tratan de usted; también los mensajes de su API («desde su conexión…»).
+> - «anulado» en lugar de «invalidado»; «… válido» en todos los títulos de estado.
+> - El login dice «Entrando…» en lugar de «¡Bienvenido!».
+> - La identidad Ecognia queda cerrada (id-0 a id-7). **Sigue:** lo que Carlos elija (login-3 o el siguiente módulo).
+
 > **8-dic (6) · id-7, cierre de la identidad Ecognia:**
 > - Ficha `docs/modulos/identidad-ecognia.md` (id-0 a id-6, lo aprobado y dónde vive) y fila en `docs/modulos/README.md`.
 > - Repaso final (`unslop-ui --surface`, `critique`, `polish`): liviano; el estilo pasa limpio.
@@ -204,7 +210,6 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >   - «anulado» en lugar de «invalidado»;
 >   - «… válido» en todos los títulos;
 >   - «Entrando…» en lugar de «¡Bienvenido!».
-> - **Sigue:** aplicar lo que Carlos apruebe de P1–P4; después, lo que él elija (login-3 o el siguiente módulo).
 
 > **8-dic (5) · skill de arquitectura e id-6 (validaciones públicas en Tailwind + shadcn):**
 > - **Skill `ecognia-arquitectura`** (#328): cómo se escribe y organiza el código de cada módulo, con `plantilla.md`.

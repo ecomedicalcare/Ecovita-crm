@@ -37,11 +37,11 @@ export default function PaginaValidarFactura() {
   return (
     <PaginaValidacion titulo={d ? `Validación · ${d.numero}` : 'Validar comprobante'} centro={centro} sub="Verificación de comprobantes"
       pie={<p className="m-0">Verificado el {new Date().toLocaleString('es-DO')}</p>}>
-      {error ? <ErrorValidacion titulo="No se pudo validar el comprobante" mensaje={error} ayuda="Si crees que es un error, contacta a la empresa que lo emitió." />
+      {error ? <ErrorValidacion titulo="No se pudo validar el comprobante" mensaje={error} ayuda="Si cree que es un error, comuníquese con la empresa que lo emitió." />
         : !d ? <CargandoValidacion /> : <>
           <TarjetaValidacion>
             <EstadoValidacion tono={d.valido ? 'ok' : 'peligro'} icono={d.valido ? 'shield-check' : 'ban'}
-              titulo={d.valido ? (cot ? 'Cotización auténtica' : 'Comprobante auténtico') : 'Comprobante anulado'}>
+              titulo={d.valido ? (cot ? 'Cotización válida' : 'Comprobante válido') : 'Comprobante anulado'}>
               {d.valido ? 'Fue emitido por la empresa y coincide con su registro.' : 'Fue anulado por la empresa y no tiene valor.'}
             </EstadoValidacion>
             {d.motivo && <div className="mx-4 mt-4 sm:mx-6"><Aviso tono="peligro">{d.motivo}</Aviso></div>}

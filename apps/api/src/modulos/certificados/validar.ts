@@ -13,7 +13,7 @@ import { exigirQrCert } from './emision';
  */
 async function limite(ip: string) {
   // 20 intentos cada 10 minutos por IP, compartido por todos los procesos (seguridad.limites, auditoría H-10)
-  if (!(await permitir(`cert:${ip}`, 20, 600))) throw err('Demasiados intentos de validación desde tu conexión. Espera unos minutos e inténtalo de nuevo.', 429, 'limite');
+  if (!(await permitir(`cert:${ip}`, 20, 600))) throw err('Demasiados intentos de validación desde su conexión. Espere unos minutos e inténtelo de nuevo.', 429, 'limite');
 }
 const ocultar = (n: string) => n.trim().split(/\s+/).map((x) => ([...x].length <= 2 ? x : [...x].slice(0, 2).join('') + '•'.repeat([...x].length - 2))).join(' ');
 const parcial = (d: string) => { const s = d.trim(); return !s ? '' : s.length <= 6 ? '•'.repeat(s.length) : `${s.slice(0, 3)}${'•'.repeat(s.length - 6)}${s.slice(-3)}`; };
@@ -35,7 +35,7 @@ export async function validarCert(token: string, codigo: string, conPdf: boolean
     if (!r) throw err('No se encontró ningún certificado con este token de verificación.', 404, 'no_encontrado');
   } else if (codigo) {
     const k = codigo.toUpperCase().trim();
-    if (!/^[A-Z0-9]{6,8}$/.test(k)) throw err('Código inválido. Verifica que lo escribiste correctamente.', 400, 'codigo');
+    if (!/^[A-Z0-9]{6,8}$/.test(k)) throw err('Código inválido. Verifique que lo escribió correctamente.', 400, 'codigo');
     r = await uno(`${sqlFila} WHERE c.codigo_corto = :k AND c.deleted_at IS NULL`, { k });
     if (!r) throw err('No se encontró ningún certificado con ese código.', 404, 'no_encontrado');
   } else throw err('Falta el token o código de validación.', 400, 'falta');

@@ -76,7 +76,7 @@ const dmy = (f: string) => f.split('-').reverse().join('/');
 
 export async function validarEval(token: string, ip: string): Promise<ValidarEval> {
   // 20 intentos cada 10 minutos por IP, compartido entre procesos (seguridad.limites, auditoría H-10)
-  if (!(await permitir(`eval:${ip}`, 20, 600))) throw err('Demasiados intentos de validación desde tu conexión. Espera unos minutos e inténtalo de nuevo.', 429, 'limite');
+  if (!(await permitir(`eval:${ip}`, 20, 600))) throw err('Demasiados intentos de validación desde su conexión. Espere unos minutos e inténtelo de nuevo.', 429, 'limite');
   if (!/^[a-f0-9]{32}$/.test(token)) throw err('El código de verificación no es válido.', 400, 'token');
   const r = await uno<Fila>(`SELECT e.codigo, e.estado, e.aptitud, e.aptitud_det, coalesce(e.aptitud_restricciones, '') AS libre, coalesce(e.lab_puesto, '') AS puesto,
       coalesce(nullif(e.lab_empresa_nombre, ''), emp.nombre_comercial, emp.nombre) AS empresa, to_char(e.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS firmado,

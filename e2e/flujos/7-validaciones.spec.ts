@@ -7,8 +7,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { centro, datos, RUTAS } from './validaciones-datos';
 
 const VALIDO: Record<string, string> = {
-  certificado: 'Certificado válido', indicacion: 'Documento válido', evaluacion: 'Evaluación válida', pacs: 'Informe verificado',
-  'reporte-salud': 'Reporte de salud válido', 'medico-legal': 'Documento auténtico', factura: 'Comprobante auténtico',
+  certificado: 'Certificado válido', indicacion: 'Documento válido', evaluacion: 'Evaluación válida', pacs: 'Informe válido',
+  'reporte-salud': 'Reporte de salud válido', 'medico-legal': 'Documento válido', factura: 'Comprobante válido',
 };
 const ANULADO: Record<string, string> = {
   certificado: 'Certificado anulado', indicacion: 'Documento anulado', evaluacion: 'Evaluación anulada', pacs: 'Informe vencido',
@@ -44,7 +44,7 @@ test.describe('validaciones públicas', () => {
     await simular(page, true, true);
     await page.goto(RUTAS.certificado);
     await expect(page.getByRole('heading', { level: 1, name: 'No se pudo verificar el certificado' })).toBeVisible();
-    await page.getByLabel('¿Tienes el código corto del certificado?').fill('a3f7k9m');
+    await page.getByLabel('¿Tiene el código corto del certificado?').fill('a3f7k9m');
     await page.getByRole('button', { name: 'Verificar' }).click();
     await expect(page).toHaveURL(/codigo=A3F7K9M/);
   });

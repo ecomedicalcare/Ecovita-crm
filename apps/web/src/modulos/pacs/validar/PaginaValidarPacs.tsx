@@ -18,8 +18,8 @@ import { Imagenes } from './Imagenes';
  * components/ecognia/Validacion (ronda id-6).
  */
 const EST: Record<ValidarPacs['estado'], [TonoValidacion, string, string, string]> = {
-  vigente: ['ok', 'shield-check', 'Informe verificado', 'Es auténtico, está firmado por el médico radiólogo y se encuentra vigente.'],
-  vencido: ['aviso', 'timer-off', 'Informe vencido', 'Es auténtico, pero superó su período de vigencia. Solicita un informe actualizado al centro.'],
+  vigente: ['ok', 'shield-check', 'Informe válido', 'Es auténtico, está firmado por el médico radiólogo y se encuentra vigente.'],
+  vencido: ['aviso', 'timer-off', 'Informe vencido', 'Es auténtico, pero superó su período de vigencia. Solicite un informe actualizado al centro.'],
   sin_firmar: ['aviso', 'pen-line', 'Informe sin firmar', 'El informe está en redacción o corrección y todavía no es un documento final.'],
 };
 
@@ -34,7 +34,7 @@ export default function PaginaValidarPacs() {
   const ce = v?.centro ?? null, [tono, ico, t, s] = EST[v?.estado ?? 'sin_firmar'] ?? EST.sin_firmar, vale = v?.estado === 'vigente';
   const pdf = async (bajar: boolean) => {
     const w = bajar ? null : window.open('', '_blank');
-    if (!bajar && !w) { setFallo('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.'); return; }
+    if (!bajar && !w) { setFallo('El navegador bloqueó la ventana. Permita las ventanas emergentes para este sitio.'); return; }
     w?.document.write('<p style="font:14px system-ui;padding:2rem;color:#475569">Preparando el informe…</p>');
     setOcupado(bajar ? 'bajar' : 'ver'); setFallo('');
     try { const m = await import('../pdf/publico'); await (bajar ? m.descargarPdfPublico(token) : m.verPdfPublico(w!, token)); }
@@ -44,7 +44,7 @@ export default function PaginaValidarPacs() {
   return (
     <PaginaValidacion titulo={`Verificación de informe radiológico · ${ce?.nombre ?? 'Ecognia'}`} centro={ce} sub="Verificación de informes radiológicos"
       pie={ce?.telefono && <p className="m-0">Para consultas sobre este informe, llama al centro médico: {ce.telefono}</p>}>
-      {err ? <ErrorValidacion titulo="No se pudo verificar el informe" mensaje={err.msg} bloqueado={err.bloqueado} ayuda="Si crees que es un error, contacta al centro médico que lo emitió." />
+      {err ? <ErrorValidacion titulo="No se pudo verificar el informe" mensaje={err.msg} bloqueado={err.bloqueado} ayuda="Si cree que es un error, comuníquese con el centro médico que lo emitió." />
         : !v ? <CargandoValidacion /> : <TarjetaValidacion>
           <EstadoValidacion tono={tono} icono={ico} titulo={t} extra={vale && <AnilloVigencia pct={v.pct_vigencia} dias={v.dias_restantes ?? 0} />}>
             {s}
@@ -86,7 +86,7 @@ export default function PaginaValidarPacs() {
           </SeccionValidacion>}
           {fallo && <div className="mx-4 mt-4 sm:mx-6"><Aviso tono="peligro" icono="circle-x">{fallo}</Aviso></div>}
           {vale && <Imagenes token={token} v={v} avisar={setFallo} />}
-          <NotaValidacion>Este enlace es personal: no lo compartas. Las imágenes y el PDF solo se entregan mientras el informe esté vigente.</NotaValidacion>
+          <NotaValidacion>Este enlace es personal: no lo comparta. Las imágenes y el PDF solo se entregan mientras el informe esté vigente.</NotaValidacion>
         </TarjetaValidacion>}
     </PaginaValidacion>
   );

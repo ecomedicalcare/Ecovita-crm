@@ -29,7 +29,7 @@ export default function PaginaValidarRs() {
       {err ? <ErrorValidacion titulo="No se pudo verificar el reporte" mensaje={err} ayuda={null} />
         : !r ? <CargandoValidacion /> : <TarjetaValidacion>
           <EstadoValidacion tono={ok ? 'ok' : 'peligro'} icono={ok ? 'shield-check' : 'ban'} titulo={ok ? 'Reporte de salud válido' : 'Reporte anulado'}>
-            {ok ? 'Es auténtico y fue emitido por el centro médico.' : 'Fue invalidado por el centro médico y no tiene valor.'}
+            {ok ? 'Es auténtico y fue emitido por el centro médico.' : 'Fue anulado por el centro médico y no tiene valor.'}
           </EstadoValidacion>
           <IdValidacion numero={r.codigo}><EtiquetaValidacion icono="chart-column">Reporte de salud</EtiquetaValidacion></IdValidacion>
           <SeccionValidacion icono="building-2" titulo="Reporte">
