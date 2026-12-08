@@ -16,6 +16,10 @@ export interface UsuarioPerfil {
   ipUltimoAcceso: string | null;
   /** Cuenta de Google vinculada («Continuar con Google»). */
   google: boolean;
+  /** acc-3: cuenta de Microsoft 365 vinculada. */
+  microsoft: boolean;
+  /** acc-2/acc-3: qué proveedores tienen sus claves puestas en el servidor (si no, no se ofrecen). */
+  externos: { google: boolean; microsoft: boolean };
 }
 
 export interface SeguridadPerfil {
