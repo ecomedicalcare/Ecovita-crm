@@ -12,6 +12,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.10.0",
     "@ecovita/shared": "0.1.0",
+    "@simplewebauthn/server": "^13.3.3",
     "@xmldom/xmldom": "^0.9.12",
     "bcryptjs": "^2.4.3",
     "fflate": "^0.8.2",

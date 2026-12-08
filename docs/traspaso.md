@@ -196,6 +196,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic (9) · login-3 / acc-1, llaves de acceso (passkeys):** botón «Entrar con huella o Face ID» en el login y
+> tarjeta «Llaves de acceso» en Mi perfil › Seguridad (agregar con contraseña, renombrar, quitar, correo y bitácora).
+> Migración 084. Ficha `docs/modulos/login.md` §Llaves. Sigue: probar en equipos reales; acc-2 Google y acc-3
+> Microsoft esperan las claves de consola y las decisiones A1–A4 de Carlos; R3 step-up.
+>
 > **8-dic (8) · seguridad del login (auditoría y refuerzo):**
 > - 7 arreglos, de S1 a S7, en `docs/modulos/login.md` § Seguridad:
 >   - el contador de fallos ya no se esquiva con intentos en paralelo;

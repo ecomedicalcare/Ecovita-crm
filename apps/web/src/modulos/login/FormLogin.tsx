@@ -5,13 +5,14 @@ import { Casilla } from '@/components/ecognia/Chips';
 import { Button } from '@/components/ui/button';
 import { CABEZA, ENLACE, SEPARADOR, VISTA } from './clases';
 import { guardarPendiente, pedirLogin, type ConfigAcceso } from './api';
+import { BotonLlave } from './BotonLlave';
 import { Captcha, type CaptchaApi } from './Captcha';
 import { BotonAcceso, Campo, calma, useBoton, type TipoAviso } from './piezas';
 
 /**
  * «Iniciar sesión» de login.php + login.js: usuario o correo y contraseña, Bloq Mayús, «Recordar mi usuario» (SOLO el
- * usuario, en localStorage «au_usuario»), «¿Olvidaste tu contraseña?», verificación humana, botón con sus estados y
- * «Continuar con Google». Con éxito: barrido verde y entra (o pasa al segundo paso).
+ * usuario, en localStorage «au_usuario»), «¿Olvidaste tu contraseña?», verificación humana, botón con sus estados,
+ * «Entrar con huella o Face ID» (llave de acceso, acc-1) y «Continuar con Google». Con éxito: barrido verde y entra (o pasa al segundo paso).
  */
 interface Props {
   cfg: ConfigAcceso;
@@ -141,6 +142,7 @@ export function FormLogin({ cfg, activo, oscuro, avisar, limpiar, latir, entrar,
       {cfg.captcha.tipo && <Captcha ref={captcha} tipo={cfg.captcha.tipo} sitekey={cfg.captcha.sitekey} accion="login" activo={activo} boton="Ingresar" oscuro={oscuro} />}
       <BotonAcceso estado={btn.estado} icono="arrow-right" id="auBtnLogin" />
       <div className={SEPARADOR}>o</div>
+      <BotonLlave avisar={avisar} limpiar={limpiar} latir={latir} entrar={entrar} />
       <Button asChild variant="outline" className="h-12 rounded-xl text-sm font-bold text-foreground">
         <a href="/api/auth/google" data-google>
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">

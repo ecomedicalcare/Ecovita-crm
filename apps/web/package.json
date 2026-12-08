@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@ecovita/shared": "0.1.0",
+    "@simplewebauthn/browser": "^13.3.0",
     "@tesseract.js-data/spa": "^1.0.0",
     "chart.js": "^4.4.7",
     "class-variance-authority": "^0.7.1",
