@@ -9,6 +9,7 @@ import { dosFaRequerido, politica } from '../acceso/politica';
 import { segLog, type Peticion } from '../acceso/registro';
 import { verificarTotp } from '../acceso/totp';
 import { fallo, verificarActual } from './actual';
+import { cifrarSecreto } from '@/lib/auth/secreto2fa';
 
 /**
  * Verificación en dos pasos desde el perfil (iniciar_2fa, confirmar_2fa, desactivar_2fa, regenerar_codigos_respaldo).
@@ -85,7 +86,7 @@ export async function confirmar2fa(uid: number, token: string, codigoCrudo: stri
   }
   const codigos = generarCodigos();
   try {
-    await ej('UPDATE seguridad.usuarios SET dosfa_secreto = :s, dosfa_activo = true, dosfa_respaldo = :c::jsonb WHERE id = :uid', { s: secreto, c: await hashear(codigos), uid });
+    await ej('UPDATE seguridad.usuarios SET dosfa_secreto = :s, dosfa_activo = true, dosfa_respaldo = :c::jsonb WHERE id = :uid', { s: cifrarSecreto(secreto), c: await hashear(codigos), uid });
   } catch {
     return { success: false, error: 'No se pudo activar la verificación en dos pasos.' };
   }

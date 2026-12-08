@@ -41,6 +41,7 @@ DB_HOST=…            DB_PORT=3306
 DB_NAME=…            DB_USER=…
 DB_PASSWORD='…'
 JWT_ACCESS_SECRET=…  (openssl rand -base64 48)
+DOSFA_CLAVE=…  (openssl rand -base64 48; cifra el secreto del 2FA, no se cambia después)
 JWT_REFRESH_SECRET=… (otro distinto)
 COOKIE_SECURE=false  (true cuando el subdominio tenga HTTPS)
 CORS_ORIGINS=http://<subdominio>

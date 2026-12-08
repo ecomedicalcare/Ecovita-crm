@@ -65,6 +65,38 @@
 ### Diseño
 - [x] Celular · [x] Tablet · [x] Escritorio · [x] Claro · [x] Oscuro
 
+## Seguridad (8-dic-2026, auditoría y refuerzo)
+Revisión de NIVEL 2 de `docs/plan-auditoria-seguridad.md` (2A, 2B y 2C) sobre el login, la verificación en dos pasos, la
+recuperación y las sesiones.
+
+**Lo que ya estaba bien:**
+- Mismo mensaje y tiempo parecido si el usuario no existe.
+- Freno por red y espera creciente tras cada fallo.
+- Bloqueo por cuenta con aviso por correo.
+- Enlaces de recuperación de un solo uso, guardados con hash y con vencimiento; restablecer no salta el 2FA y cierra las sesiones.
+- JWT HS256 fijo con emisor y audiencia; access de 15 min.
+- Refresh en cookie httpOnly `SameSite=Strict`, con rotación atómica y detección de reutilización.
+- Sesión y permisos revisados en la base en cada petición.
+- El token de «2FA pendiente» no sirve en otra ruta.
+- CSP, HSTS y `frame-ancestors`.
+
+| ID | Severidad | Hallazgo | Arreglo | Prueba |
+|---|---|---|---|---|
+| S1 | Alta | El contador de fallos se leía y luego se escribía: con 30 intentos a la vez quedaba en 1 y la cuenta nunca se bloqueaba. | Suma atómica en SQL (`bloqueo.ts`). | Con el código de antes, 30 en paralelo dejaron el contador en 1 y la cuenta abierta; ahora lo dejan en 30 y la cuenta bloqueada. |
+| S2 | Media | Un código TOTP podía usarse dos veces con dos peticiones a la vez. | El paso se reclama con un `UPDATE` condicional (`totp.ts`). | Revisión del código. |
+| S3 | Media | Un código de respaldo podía usarse dos veces a la vez. | Se gasta solo si la lista no cambió (`acceso/dosPasos.ts`). | Revisión del código. |
+| S4 | Media | El aviso de bloqueo solo salía con cuentas reales: 5 fallos revelaban si un usuario o correo existía. | Usuarios inexistentes se «bloquean» igual, con los mismos textos (`fantasma.ts`). | 7 intentos con un correo inexistente: mismos avisos que una cuenta real. |
+| S5 | Media | El secreto del 2FA se guardaba en claro. | AES-256-GCM con `DOSFA_CLAVE` (`lib/auth/secreto2fa.ts`). Los secretos viejos se leen hasta que se reactive el 2FA. | `apps/api/test/seguridad-acceso.test.ts`. |
+| S6 | Media | Nadie se enteraba si entraban a su cuenta desde otro equipo. | Correo «Nuevo inicio de sesión» si el navegador y el sistema no se usaron en 90 días (`dispositivoNuevo.ts`). | La API lo intenta enviar (sin SMTP en local). |
+| S7 | Baja | El usuario no se normalizaba (letras de ancho completo, caracteres invisibles). | NFKC y sin invisibles en el login y en la recuperación (`huellas.ts`). | Prueba unitaria. |
+
+**Pendiente (no se tocó):**
+- R1 · NO VERIFICADO: la IP sale del último `X-Forwarded-For`. Es correcto detrás de un solo proxy; si la API se alcanza sin
+  proxy, alguien podría cambiar su IP y saltarse el freno por red (el bloqueo por cuenta sigue).
+- R2: los intentos al activar el 2FA en Mi perfil se cuentan en la memoria del proceso; deberían ir a `seguridad.limites`.
+- R3: falta la reautenticación reciente (step-up) para acciones delicadas (permisos, exportar, firmar). Va con login-3 (llaves de acceso).
+- **Producción:** poner `DOSFA_CLAVE` (`openssl rand -base64 48`) antes de que la gente active el 2FA; una vez puesta, no se cambia.
+
 ## Diseño normalizado al kit
 Las pantallas de acceso tienen su propia línea gráfica en el CRM (`login.css`, fuera del marco) y se conserva tal cual, incluido su
 selector «Iniciar sesión / Solicitar acceso», con una excepción pedida por Carlos:

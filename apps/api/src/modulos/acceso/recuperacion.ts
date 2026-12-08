@@ -4,6 +4,7 @@ import { env } from '@/lib/env';
 import { avisarUsuario, enviarCorreo, urlApp } from './correo';
 import { cuentaDe, guardarPassword } from './contrasena';
 import { validarPassword } from './password';
+import { normalizarUsuario } from './fantasma';
 import { politica } from './politica';
 import { redFrenada, segLog, type Peticion } from './registro';
 import { buscarToken, consumirToken, conteoTokens, crearToken } from './tokens';
@@ -51,7 +52,7 @@ export async function enviarEnlace(uid: number, porAdmin: boolean, ip: string) {
 
 export async function pedirEnlace(dato: string, captcha: string, p: Peticion) {
   if (!(await recaptchaValido(captcha, p.ip))) return { success: false, error: 'Marca «No soy un robot» e inténtalo de nuevo.' };
-  const d = dato.trim();
+  const d = normalizarUsuario(dato);
   if (!d || [...d].length > 190) return { success: false, error: 'Escribe tu usuario o tu correo.' };
   if ((await conteoTokens('reset', { ip: p.ip }, 60)) >= 10 || (await redFrenada(p.ip))) {
     return { success: false, error: 'Se hicieron demasiadas solicitudes desde esta red. Inténtalo dentro de una hora.' };

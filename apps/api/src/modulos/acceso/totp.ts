@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { ej, uno } from '@/lib/pg';
+import { ej } from '@/lib/pg';
 import { verificarPassword } from '@/lib/auth/password';
 
 /**
@@ -36,14 +36,16 @@ export async function verificarTotp(uid: number, secreto: string, codigoCrudo: s
   const codigo = codigoCrudo.replace(/\D/g, '');
   if (!secreto || codigo.length !== 6) return false;
   const actual = Math.floor(Date.now() / 1000 / 30);
-  const f = await uno<{ p: number | null }>('SELECT dosfa_ultimo_paso AS p FROM seguridad.usuarios WHERE id = :uid', { uid });
-  const ultimo = f?.p ?? null;
   for (const off of [0, -1, 1]) {
     const paso = actual + off;
     if (!iguales(codigoTotp(secreto, paso), codigo)) continue;
-    if (ultimo !== null && paso <= ultimo) return false; // ya usado
-    await ej('UPDATE seguridad.usuarios SET dosfa_ultimo_paso = :paso WHERE id = :uid', { paso, uid });
-    return true;
+    // Seguridad S2 (8-dic-2026): el paso se reclama en una sola sentencia. Leer y luego escribir dejaba usar el mismo
+    // código dos veces con dos peticiones a la vez. Un paso igual o anterior al último usado ya no sirve.
+    const n = await ej(
+      'UPDATE seguridad.usuarios SET dosfa_ultimo_paso = :paso WHERE id = :uid AND (dosfa_ultimo_paso IS NULL OR dosfa_ultimo_paso < :paso)',
+      { paso, uid },
+    );
+    return n === 1;
   }
   return false;
 }

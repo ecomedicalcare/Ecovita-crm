@@ -26,6 +26,9 @@ const esquema = z.object({
   TURNSTILE_SECRET_KEY: z.string().default(''),
   RECAPTCHA_SITE_KEY: z.string().default(''),
   RECAPTCHA_SECRET_KEY: z.string().default(''),
+  /** Seguridad S5 (8-dic-2026): clave para cifrar en la base el secreto de la verificación en dos pasos (AES-256-GCM).
+   *  Vacía = se guarda como antes. Una vez puesta, no se cambia ni se borra: los secretos cifrados dejarían de leerse. */
+  DOSFA_CLAVE: z.string().refine((v) => v === '' || v.length >= 32, 'DOSFA_CLAVE debe tener al menos 32 caracteres').default(''),
   /** Reservas desde la página web (php/procesar-cita.php): dominios que pueden enviarlas (separados por coma) y página de «gracias» (SUCCESS_URL). */
   WEB_RESERVA_ORIGENES: z.string().default(''),
   WEB_RESERVA_EXITO: z.string().default(''),

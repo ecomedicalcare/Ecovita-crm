@@ -2,6 +2,8 @@ import { ej, uno } from '@/lib/pg';
 import { hashPassword, hashRelleno, necesitaRehash, verificarPassword } from '@/lib/auth/password';
 import { limpiarFallos, minutosRestantes, sumarFallo } from './bloqueo';
 import { esDeConfianza } from './confianza';
+import { avisarSiEsNuevo } from './dispositivoNuevo';
+import { avisoBloqueado, avisoBloqueoNuevo, fallarFantasma, normalizarUsuario } from './fantasma';
 import { crearPendiente } from './pendiente2fa';
 import { politica } from './politica';
 import { redFrenada, registrarIntentoFallido, retardoFallo, segLog, type Peticion } from './registro';
@@ -43,7 +45,7 @@ export function estadoInactivo(u: Pick<Fila, 'origen' | 'email_verificado_en' | 
 }
 
 export async function procesarLogin(usuarioCrudo: string, password: string, req: Request, p: Peticion): Promise<ResultadoLogin> {
-  const usuario = usuarioCrudo.trim();
+  const usuario = normalizarUsuario(usuarioCrudo);
   if (await redFrenada(p.ip)) {
     await registrarIntentoFallido(null, usuario, 'red_frenada', p);
     return { success: false, codigo: 'red_frenada', error: 'Demasiados intentos fallidos desde esta red. Espera 15 minutos e inténtalo de nuevo.' };
@@ -60,8 +62,10 @@ export async function procesarLogin(usuarioCrudo: string, password: string, req:
   if (!u) {
     await verificarPassword(password, await hashRelleno()); // mismo tiempo de respuesta que un usuario real
     await registrarIntentoFallido(null, usuario, 'usuario_no_existe', p);
+    const f = await fallarFantasma(usuario);
+    if (f && !f.recien) return { success: false, codigo: f.codigo, error: f.error };
     await retardoFallo(p.ip);
-    return GENERICO;
+    return f ? { success: false, codigo: f.codigo, error: f.error } : GENERICO;
   }
 
   const uid = Number(u.id);
@@ -75,7 +79,7 @@ export async function procesarLogin(usuarioCrudo: string, password: string, req:
     await verificarPassword(password, await hashRelleno());
     await registrarIntentoFallido(uid, usuario, 'cuenta_bloqueada', p);
     const min = minutosRestantes(u.bloqueado_hasta ? new Date(u.bloqueado_hasta) : null);
-    return { success: false, codigo: 'bloqueada', error: `Por seguridad, el acceso está bloqueado temporalmente. Intenta de nuevo en ${min} minuto(s) o usa «¿Olvidaste tu contraseña?».` };
+    return { success: false, codigo: 'bloqueada', error: avisoBloqueado(min) };
   }
 
   if (!(await verificarPassword(password, u.password))) {
@@ -84,7 +88,7 @@ export async function procesarLogin(usuarioCrudo: string, password: string, req:
     await retardoFallo(p.ip);
     if (bloqueo) {
       const min = Math.max(1, Math.round((await politica()).bloqueoSeg / 60));
-      return { success: false, codigo: 'bloqueada', error: `Demasiados intentos fallidos. Por seguridad, el acceso queda bloqueado ${min} minutos.` };
+      return { success: false, codigo: 'bloqueada', error: avisoBloqueoNuevo(min) };
     }
     return GENERICO;
   }
@@ -117,4 +121,5 @@ export async function anotarEntrada(uid: number, via: string, p: Peticion) {
     /* columnas ausentes: no impide entrar */
   }
   await segLog('login', `Inició sesión con ${via}`, uid, p);
+  void avisarSiEsNuevo(uid, p); // el correo no demora la entrada
 }

@@ -11,6 +11,7 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
 - [ ] `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `PGSSL`: PostgreSQL de producción.
 - [ ] `DB_*`: MySQL del CRM (solo lectura, para la copia en /migracion).
 - [ ] `JWT_ACCESS_SECRET` y `JWT_REFRESH_SECRET`: dos claves largas y **distintas** (`openssl rand -base64 48`).
+- [ ] `DOSFA_CLAVE` (`openssl rand -base64 48`): cifra en la base el secreto del 2FA. Una vez puesta, no se cambia ni se borra.
 - [ ] `COOKIE_SECURE=true` en cuanto el dominio tenga HTTPS; `COOKIE_SAMESITE=strict`.
 - [ ] `CORS_ORIGINS`: el dominio de Ecognia.
 - [ ] `TURNSTILE_*` o `RECAPTCHA_*`: las mismas claves del `config.php`, **con el dominio de Ecognia agregado** en

@@ -1,5 +1,6 @@
 
 import { ej, uno } from '@/lib/pg';
+import { descifrarSecreto } from '@/lib/auth/secreto2fa';
 import { limpiarFallos, sumarFallo } from './bloqueo';
 import { avisarUsuario } from './correo';
 import { guardarConfianza } from './confianza';
@@ -47,14 +48,19 @@ export async function verificarDosPasos(token: string, codigoCrudo: string, conf
   const codigo = codigoCrudo.trim();
   let valido = false;
   let respaldo = false;
-  if (u.two_factor_secret && (await verificarTotp(pend.uid, u.two_factor_secret, codigo))) valido = true;
+  const secreto = descifrarSecreto(u.two_factor_secret ?? '');
+  if (secreto && (await verificarTotp(pend.uid, secreto, codigo))) valido = true;
   else if (u.two_factor_backup_codes && /^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(codigo)) {
     const cod = (codigo.length === 8 ? `${codigo.slice(0, 4)}-${codigo.slice(4)}` : codigo).toUpperCase();
     const restantes = await verificarRespaldo(cod, u.two_factor_backup_codes);
+    // Seguridad S3 (8-dic-2026): solo vale si la lista no cambió desde que se leyó. Dos peticiones a la vez con el mismo
+    // código ya no entran las dos: la segunda no encuentra la lista vieja y falla.
     if (restantes !== null) {
-      valido = true;
-      respaldo = true;
-      await ej('UPDATE seguridad.usuarios SET dosfa_respaldo = :r::jsonb WHERE id = :uid', { r: restantes, uid: pend.uid });
+      const n = await ej(
+        'UPDATE seguridad.usuarios SET dosfa_respaldo = :r::jsonb WHERE id = :uid AND dosfa_respaldo::text = :antes',
+        { r: restantes, uid: pend.uid, antes: u.two_factor_backup_codes },
+      );
+      valido = respaldo = n === 1;
     }
   }
 

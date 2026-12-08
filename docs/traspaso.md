@@ -196,6 +196,17 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic (8) · seguridad del login (auditoría y refuerzo):**
+> - 7 arreglos, de S1 a S7, en `docs/modulos/login.md` § Seguridad:
+>   - el contador de fallos ya no se esquiva con intentos en paralelo;
+>   - los códigos TOTP y los de respaldo sirven una sola vez aunque lleguen a la vez;
+>   - un usuario que no existe se bloquea igual que uno real;
+>   - el secreto del 2FA se guarda cifrado (`DOSFA_CLAVE`);
+>   - aviso por correo cuando alguien entra desde un navegador nuevo;
+>   - el usuario se normaliza antes de buscarlo.
+> - Quedan R1–R3 (IP detrás del proxy, intentos al activar el 2FA y reautenticación para acciones delicadas).
+> - **Producción:** poner `DOSFA_CLAVE`.
+
 > **8-dic (7) · textos P1–P4 aplicados (Carlos los aprobó):**
 > - Las validaciones públicas tratan de usted; también los mensajes de su API («desde su conexión…»).
 > - «anulado» en lugar de «invalidado»; «… válido» en todos los títulos de estado.
