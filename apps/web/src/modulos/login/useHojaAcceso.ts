@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { restaurarTema } from '@/kit';
 import { telonAbrir } from '@/lib/telon';
+import { aplicarColoresCorriente, montarCorriente } from '@/marco/corriente';
+import { leerPreferencias } from '@/marco/prepintado';
 
 /**
  * Pantallas de acceso (login, recuperar, 2FA, elegir empresa): son de la plataforma, así que mientras se ven llevan la
- * paleta Ecognia y el fondo liso, sin la red detrás del formulario (docs/marca-ecognia.md §2 y §7b, L7 de id-4), con su
+ * paleta Ecognia y la red neuronal Ecognia de fondo (docs/marca-ecognia.md §2 y §7b; Carlos, 8-dic-2026), con su
  * propio tema (localStorage «theme»; si no hay, el del sistema). Al salir se devuelve todo como estaba. Desde id-5 ya no
  * cargan hojas propias: son Tailwind con los tokens de estilos/tokens-acceso.css.
  */
@@ -32,7 +34,10 @@ export function useHojaAcceso(titulo: string) {
     const html = document.documentElement;
     const antes = { pal: html.getAttribute('data-pal'), cur: html.getAttribute('data-current') };
     html.setAttribute('data-pal', 'ecognia');
-    html.setAttribute('data-current', 'off');
+    // Todo conectado (Carlos, 8-dic-2026): la red neuronal Ecognia de fondo, aunque el usuario haya elegido otra
+    html.setAttribute('data-current', 'on');
+    aplicarColoresCorriente(undefined);
+    montarCorriente('neuronal');
     aplicarTemaAcceso(temaAcceso());
     const tituloAntes = document.title;
     document.title = titulo;
@@ -43,6 +48,9 @@ export function useHojaAcceso(titulo: string) {
       const poner = (k: string, v: string | null) => (v === null ? html.removeAttribute(k) : html.setAttribute(k, v));
       poner('data-pal', antes.pal);
       poner('data-current', antes.cur);
+      const pz = leerPreferencias().corriente_fx;
+      aplicarColoresCorriente(pz);
+      montarCorriente(pz?.estilo);
       document.title = tituloAntes;
       restaurarTema();
     };

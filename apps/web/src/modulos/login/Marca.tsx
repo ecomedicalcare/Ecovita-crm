@@ -7,7 +7,7 @@ import { HiloPanel } from './HiloNeuronal';
 /**
  * Panel de marca del login: el login es de la plataforma, así que siempre lleva Ecognia (docs/marca-ecognia.md §2 y §7b):
  * la «E», el lema, la frase, las áreas del CRM, el hilo neuronal y las garantías, sobre la noche Ecognia.
- * Fondo de la pantalla: liso (L7 de id-4), sin la red detrás del formulario.
+ * Fondo de la pantalla: la red neuronal Ecognia (useHojaAcceso), como en el resto del CRM.
  */
 const MODULOS: [string, string][] = [
   ['calendar-days', 'Agenda y turnos'],

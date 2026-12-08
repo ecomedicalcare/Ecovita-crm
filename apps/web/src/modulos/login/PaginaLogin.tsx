@@ -110,7 +110,7 @@ export function PaginaLogin() {
   if (estado === 'autenticado') return <Navigate to={volver || '/'} replace />;
 
   return (
-    <div className="grid min-h-dvh items-start justify-items-center bg-background p-3 text-foreground sm:p-5 lg:items-center">
+    <div className="grid min-h-dvh items-start justify-items-center p-3 text-foreground sm:p-5 lg:items-center">
       <main
         id="auShell"
         data-vista={vista}
