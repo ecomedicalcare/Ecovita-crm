@@ -30,6 +30,7 @@
     "auditoria:levantar": "bash tools/auditoria/levantar.sh",
     "auditoria:capturas": "node tools/auditoria/capturas.cjs",
     "auditoria:apagar": "bash tools/auditoria/levantar.sh --apagar",
+    "rendimiento:medir": "node tools/rendimiento/medir.cjs",
     "revisar-rutas": "node tools/revisar-rutas.mjs",
     "presupuesto-peso": "node tools/presupuesto-peso.mjs"
   },

@@ -1,0 +1,160 @@
+{
+  "fecha": "2026-12-08",
+  "perfil": "modesto",
+  "temas": [
+    {
+      "tema": "claro",
+      "rutas": [
+        {
+          "ruta": "inicio",
+          "titulo": 4964,
+          "listo": 9338,
+          "kb": 2003,
+          "pedidos": 257,
+          "kb2": 39,
+          "cambio": 710,
+          "saltos": 0.025,
+          "fps": 23,
+          "largas": 233
+        },
+        {
+          "ruta": "agenda",
+          "titulo": 2758,
+          "listo": 3848,
+          "kb": 643,
+          "pedidos": 49,
+          "kb2": 37,
+          "cambio": 937,
+          "saltos": 0,
+          "fps": 24,
+          "largas": 505
+        },
+        {
+          "ruta": "pacientes",
+          "titulo": 3239,
+          "listo": 9809,
+          "kb": 1985,
+          "pedidos": 260,
+          "kb2": 25,
+          "cambio": 881,
+          "saltos": 0,
+          "fps": 19,
+          "largas": 105
+        },
+        {
+          "ruta": "contactos",
+          "titulo": 2442,
+          "listo": 2708,
+          "kb": 417,
+          "pedidos": 19,
+          "kb2": 29,
+          "cambio": 756,
+          "saltos": 0,
+          "fps": 14,
+          "largas": 1160
+        },
+        {
+          "ruta": "ordenes",
+          "titulo": 2579,
+          "listo": 2824,
+          "kb": 440,
+          "pedidos": 27,
+          "kb2": 25,
+          "cambio": 651,
+          "saltos": 0,
+          "fps": 14,
+          "largas": 875
+        },
+        {
+          "ruta": "contabilidad",
+          "titulo": 2452,
+          "listo": 3873,
+          "kb": 447,
+          "pedidos": 29,
+          "kb2": 24,
+          "cambio": 820,
+          "saltos": 0.018,
+          "fps": 15,
+          "largas": 401
+        }
+      ]
+    },
+    {
+      "tema": "oscuro",
+      "rutas": [
+        {
+          "ruta": "inicio",
+          "titulo": 3877,
+          "listo": 3877,
+          "kb": 525,
+          "pedidos": 27,
+          "kb2": 41,
+          "cambio": 636,
+          "saltos": 0.025,
+          "fps": 18,
+          "largas": 1477
+        },
+        {
+          "ruta": "agenda",
+          "titulo": 3120,
+          "listo": 4049,
+          "kb": 643,
+          "pedidos": 49,
+          "kb2": 37,
+          "cambio": 1403,
+          "saltos": 0,
+          "fps": 24,
+          "largas": 541
+        },
+        {
+          "ruta": "pacientes",
+          "titulo": 2399,
+          "listo": 3598,
+          "kb": 541,
+          "pedidos": 39,
+          "kb2": 25,
+          "cambio": 864,
+          "saltos": 0,
+          "fps": 19,
+          "largas": 677
+        },
+        {
+          "ruta": "contactos",
+          "titulo": 2624,
+          "listo": 2787,
+          "kb": 417,
+          "pedidos": 19,
+          "kb2": 31,
+          "cambio": 545,
+          "saltos": 0,
+          "fps": 13,
+          "largas": 1949
+        },
+        {
+          "ruta": "ordenes",
+          "titulo": 2851,
+          "listo": 2851,
+          "kb": 440,
+          "pedidos": 27,
+          "kb2": 23,
+          "cambio": 779,
+          "saltos": 0,
+          "fps": 14,
+          "largas": 1265
+        },
+        {
+          "ruta": "contabilidad",
+          "titulo": 2195,
+          "listo": 3593,
+          "kb": 447,
+          "pedidos": 29,
+          "kb2": 24,
+          "cambio": 694,
+          "saltos": 0.018,
+          "fps": 14,
+          "largas": 274
+        }
+      ]
+    }
+  ]
+}
