@@ -97,6 +97,19 @@ recuperación y las sesiones.
 - R3: falta la reautenticación reciente (step-up) para acciones delicadas (permisos, exportar, firmar). Va con login-3 (llaves de acceso).
 - **Producción:** poner `DOSFA_CLAVE` (`openssl rand -base64 48`) antes de que la gente active el 2FA; una vez puesta, no se cambia.
 
+## Llaves de acceso · acc-1 (8-dic-2026)
+Plan: `docs/plan-acceso.md`. Migración `084-acc1-llaves-acceso.sql` (`seguridad.llaves_acceso`).
+- **Login:** botón «Entrar con huella o Face ID» entre «Ingresar» y Google. No pide el usuario: el equipo ofrece sus
+  llaves de Ecognia. No pide el código 2FA (la llave ya es dos factores). El bloqueo por contraseñas fallidas no la
+  frena; la cuenta desactivada o borrada sí. Si el navegador no admite llaves, el botón no aparece.
+- **Mi perfil › Seguridad:** tarjeta «Llaves de acceso» con la lista (nombre, creada, último uso), agregar (pide la
+  contraseña), renombrar y quitar. Máximo 10 por usuario. Alta y baja van a la bitácora y se avisan por correo.
+- **Servidor:** SimpleWebAuthn v13; dominio y origen de `APP_URL`; verificación del usuario obligatoria; reto firmado
+  de 5 min y de un solo uso (se gasta de forma atómica); contador de firmas que no puede retroceder.
+- **Pruebas:** `e2e/flujos/8-llaves-acceso.spec.ts` (autenticador virtual: agregar, entrar con la llave, quitar).
+- **Falta probar** en equipos reales: iPhone (Face ID), Mac (Touch ID), Windows Hello y Android.
+- **Después:** acc-2 Google y acc-3 Microsoft (necesitan las claves de consola de Carlos, decisiones A1–A4), R3 step-up.
+
 ## Diseño normalizado al kit
 Las pantallas de acceso tienen su propia línea gráfica en el CRM (`login.css`, fuera del marco) y se conserva tal cual, incluido su
 selector «Iniciar sesión / Solicitar acceso», con una excepción pedida por Carlos:

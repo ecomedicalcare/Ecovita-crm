@@ -1,4 +1,5 @@
-import type { ActividadPerfil, DatosPerfil, DatosPerfilEntrada, HistorialPerfil, Inicio2fa, RespuestaPerfil, SeguridadExtra } from '@ecovita/shared';
+import type { PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/browser';
+import type { ActividadPerfil, LlaveAcceso, DatosPerfil, DatosPerfilEntrada, HistorialPerfil, Inicio2fa, RespuestaPerfil, SeguridadExtra } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 
 /** Llamadas de Mi perfil (/api/perfil…). */
@@ -34,3 +35,14 @@ const consulta = (f: Filtros, extra: Record<string, string> = {}) =>
 export const leerHistorial = (base: string, f: Filtros, signal?: AbortSignal) => api<HistorialPerfil>(`${base}/historial?${consulta(f)}`, { signal });
 export const exportarHistorial = (base: string, f: Filtros, formato: 'csv' | 'xls') =>
   descargarArchivo(`${base}/historial?${consulta(f, { exportar: formato })}`, `actividad.${formato}`);
+
+// acc-1 · Llaves de acceso (passkeys)
+export const leerLlaves = (signal?: AbortSignal) => api<{ llaves: LlaveAcceso[] }>('/api/perfil/llaves', { signal });
+export const opcionesLlave = (password: string) =>
+  api<{ success: true; opciones: PublicKeyCredentialCreationOptionsJSON; reto: string } | { success: false; error: string; ir?: string }>('/api/perfil/llaves', {
+    method: 'POST',
+    body: JSON.stringify({ accion: 'opciones', password }),
+  });
+export const registrarLlave = (reto: string, respuesta: unknown, nombre: string) => enviar('/api/perfil/llaves', 'POST', { accion: 'registrar', reto, respuesta, nombre });
+export const renombrarLlave = (id: number, nombre: string) => enviar('/api/perfil/llaves', 'POST', { accion: 'renombrar', id, nombre });
+export const quitarLlave = (id: number) => enviar('/api/perfil/llaves', 'POST', { accion: 'quitar', id });

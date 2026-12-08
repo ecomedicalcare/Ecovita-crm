@@ -184,3 +184,13 @@ export interface HistorialPerfil {
   registros: RegistroActividad[];
   modulos: string[];
 }
+
+/** acc-1 · Llave de acceso (passkey) de Mi perfil › Seguridad. La clave pública nunca sale de la API. */
+export interface LlaveAcceso {
+  id: number;
+  nombre: string;
+  /** Sincronizada en la nube del equipo (iCloud, Google…) o atada a un solo equipo. */
+  respaldada: boolean;
+  creadoEn: string;
+  ultimoUso: string | null;
+}

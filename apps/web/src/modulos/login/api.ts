@@ -92,3 +92,9 @@ export const MENSAJES: Record<string, ['ok' | 'warn' | 'err', string]> = {
   demasiados_intentos_2fa: ['err', 'Demasiados códigos incorrectos. Vuelve a iniciar sesión.'],
   '2fa_expirado': ['warn', 'El tiempo para escribir el código terminó. Vuelve a iniciar sesión.'],
 };
+
+/** acc-1 · Entrar con una llave de acceso (passkey): opciones + reto, y luego la respuesta del equipo. */
+export type RespuestaLlave = ({ ok: true; ir: string } & LoginResponse) | { ok: false; error: string };
+export const pedirOpcionesLlave = () =>
+  enviar<{ ok: true; opciones: import('@simplewebauthn/browser').PublicKeyCredentialRequestOptionsJSON; reto: string } | { ok: false; error: string }>('/api/auth/llave', { accion: 'opciones' });
+export const pedirEntrarLlave = (reto: string, respuesta: unknown) => enviar<RespuestaLlave>('/api/auth/llave', { accion: 'entrar', reto, respuesta });
