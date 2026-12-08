@@ -258,3 +258,8 @@ SELECT o.id FROM clinico.ordenes o JOIN agenda.citas c ON c.id = o.cita_id WHERE
 SELECT x.t, x.id FROM (SELECT 'pacs' t, id, creado_en, orden_id, deleted_at FROM pacs.estudios UNION ALL SELECT 'evaluacion', id, creado_en, orden_id, deleted_at FROM clinico.evaluaciones
   UNION ALL SELECT 'certificado', id, creado_en, orden_id, deleted_at FROM documentos.certificados) x
  WHERE x.orden_id IS NULL AND x.deleted_at IS NULL AND x.creado_en >= coalesce((SELECT nullif(btrim(valor), '')::timestamptz FROM sistema.configuracion WHERE clave = 'fin13_desde'), 'infinity');
+-- fin-14a (migración 087): con los triggers de la base debe dar siempre 0 (lo del CRM viejo, legacy_id, queda fuera)
+\echo C97 fin-14 asiento confirmado (no copiado del CRM viejo) que no cuadra: debe <> haber o <> total
+SELECT a.numero, a.total_debe, sum(d.debe) debe, sum(d.haber) haber FROM contabilidad.asientos a JOIN contabilidad.asientos_detalle d ON d.asiento_id = a.id AND d.deleted_at IS NULL
+ WHERE a.estado = 'confirmado' AND a.deleted_at IS NULL AND a.legacy_id IS NULL GROUP BY a.id
+HAVING abs(sum(d.debe) - sum(d.haber)) > 0.005 OR abs(sum(d.debe) - coalesce(a.total_debe, 0)) > 0.005;

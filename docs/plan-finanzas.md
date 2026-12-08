@@ -40,7 +40,7 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
 =======
 | **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ 13a, 13b y 13c fusionadas; 13d-1 (barrera en PACS y Evaluaciones) fusionada (7-dic, migraciones **081** y **082**, apagadas); 13d-2 (Certificados en borrador con «Emitir», Notas y reporte de salud; migración **083**) fusionada con el PR #314 (8-dic); siguen 13e … 13g (`docs/auditoria/flujo-6-clinico.md` §9.3) |
 >>>>>>> origin/main
-| **fin-14** Integridad contable | ⏳ Después de fin-13 y antes de fin-10 |
+| **fin-14** Integridad contable | ⏳ 14a (cuadre, inmutable, períodos cerrados y `numeric(18,2)` en la base; migración **087**) en PR; siguen 14b idempotencia, 14c IDOR, 14d pruebas |
 | **fin-15** Cotización / Proforma y anticipo de reserva | ⏳ Aprobada (7-dic); después de fin-13 |
 | fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |
 
