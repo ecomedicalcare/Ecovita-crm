@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { LoginResponse } from '@ecovita/shared';
 import { Icono } from '@/kit';
+import { Casilla } from '@/components/ecognia/Chips';
+import { Button } from '@/components/ui/button';
+import { CABEZA, ENLACE, SEPARADOR, VISTA } from './clases';
 import { guardarPendiente, pedirLogin, type ConfigAcceso } from './api';
 import { Captcha, type CaptchaApi } from './Captcha';
 import { BotonAcceso, Campo, calma, useBoton, type TipoAviso } from './piezas';
@@ -111,8 +114,8 @@ export function FormLogin({ cfg, activo, oscuro, avisar, limpiar, latir, entrar,
   const capsLock = (e: React.KeyboardEvent<HTMLInputElement>) => e.getModifierState && setCaps(e.getModifierState('CapsLock'));
 
   return (
-    <form className="au-view" id="auLogin" noValidate data-vista="login" onSubmit={enviar}>
-      <header className="au-view__head">
+    <form className={VISTA} id="auLogin" noValidate data-vista="login" hidden={!activo} onSubmit={enviar}>
+      <header className={CABEZA}>
         <h2>Bienvenido de nuevo</h2>
         <p>Ingresa con tu usuario o correo.</p>
       </header>
@@ -126,24 +129,20 @@ export function FormLogin({ cfg, activo, oscuro, avisar, limpiar, latir, entrar,
         maxLength={200} required ojo value={pass} error={errores.p} onKeyDown={capsLock} onKeyUp={capsLock}
         onChange={(e) => { setPass(e.target.value); setErrores((x) => ({ ...x, p: false })); latir('is-rapido', 1600); }}
       />
-      <p className="au-caps" id="auCaps" hidden={!caps}>
-        <Icono n="arrow-big-up" /> Bloq Mayús está activado
+      <p className="-mt-1 mb-0 flex items-center gap-1.5 text-xs font-semibold text-aviso-texto" id="auCaps" hidden={!caps}>
+        <Icono n="arrow-big-up" className="size-4" /> Bloq Mayús está activado
       </p>
-      <div className="au-row">
-        <label className="au-check">
-          <input type="checkbox" id="auRecordar" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} />
-          <span /> Recordar mi usuario
-        </label>
-        <a className="au-link" href="/recuperar-contrasena" onClick={(e) => { e.preventDefault(); ir('/recuperar-contrasena'); }}>
+      <div className="flex flex-wrap items-center justify-between gap-2.5 text-sm">
+        <Casilla id="auRecordar" etiqueta="Recordar mi usuario" checked={recordar} onCheckedChange={(v) => setRecordar(v === true)} className="items-center [&_label]:py-1.5" />
+        <a className={ENLACE} href="/recuperar-contrasena" onClick={(e) => { e.preventDefault(); ir('/recuperar-contrasena'); }}>
           ¿Olvidaste tu contraseña?
         </a>
       </div>
       {cfg.captcha.tipo && <Captcha ref={captcha} tipo={cfg.captcha.tipo} sitekey={cfg.captcha.sitekey} accion="login" activo={activo} boton="Ingresar" oscuro={oscuro} />}
-      <BotonAcceso estado={btn.estado} icono="arrow-right" id="auBtnLogin" clase="au-btn--login" />
-      <div className="au-or">
-        <span>o</span>
-      </div>
-      <a href="/api/auth/google" className="au-google">
+      <BotonAcceso estado={btn.estado} icono="arrow-right" id="auBtnLogin" />
+      <div className={SEPARADOR}>o</div>
+      <Button asChild variant="outline" className="h-12 rounded-xl text-sm font-bold text-foreground">
+        <a href="/api/auth/google" data-google>
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
           <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" />
           <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" />
@@ -151,7 +150,8 @@ export function FormLogin({ cfg, activo, oscuro, avisar, limpiar, latir, entrar,
           <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.962L3.964 7.294C4.672 5.167 6.656 3.58 9 3.58z" />
         </svg>
         Continuar con Google
-      </a>
+        </a>
+      </Button>
     </form>
   );
 }

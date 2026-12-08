@@ -17,7 +17,7 @@ test.describe('acceso · inventario de funciones', () => {
     await page.getByRole('button', { name: 'Ocultar contraseña' }).first().click();
     await expect(clave).toHaveAttribute('type', 'password');
     await expect(page.locator('#auRecordar')).toBeVisible();
-    await expect(page.locator('a.au-google')).toHaveAttribute('href', '/api/auth/google');
+    await expect(page.locator('a[data-google]')).toHaveAttribute('href', '/api/auth/google');
     for (const h of ['terminos', 'privacidad', 'cookies']) await expect(page.locator(`a[href="/privacidad#${h}"]`)).toBeVisible();
     const antes = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
     await page.locator('#auTheme').click();
@@ -35,7 +35,7 @@ test.describe('acceso · inventario de funciones', () => {
 
   test('solicitar acceso: formulario con medidor de fuerza y campo trampa oculto', async ({ page }) => {
     await page.goto('/login');
-    await page.getByRole('tab', { name: /Solicitar acceso/ }).click();
+    await page.getByRole('radio', { name: /Solicitar acceso/ }).click();
     const form = page.locator('#auRegistro');
     await expect(form).toBeVisible();
     for (const id of ['#auRegNombre', '#auRegEmail', '#auRegUser', '#auRegPass', '#auRegPass2']) await expect(page.locator(id)).toBeVisible();
@@ -45,7 +45,7 @@ test.describe('acceso · inventario de funciones', () => {
     const vacio = await medidor.getAttribute('data-n');
     await page.locator('#auRegPass').fill('Una-Clave-Larga-2026!');
     await expect.poll(() => medidor.getAttribute('data-n')).not.toBe(vacio);
-    await page.getByRole('tab', { name: /Iniciar sesión/ }).click();
+    await page.getByRole('radio', { name: /Iniciar sesión/ }).click();
     await expect(page.locator('#auLogin')).toBeVisible();
   });
 
@@ -71,9 +71,9 @@ test.describe('acceso · inventario de funciones', () => {
     await page.locator('#auUser').fill(USUARIO);
     await page.locator('#auPass').fill(CLAVE);
     await page.locator('#auPass').press('Enter');
-    const tarjeta = page.locator('button.au-emp').first();
+    const tarjeta = page.locator('button[data-empresa]').first();
     await expect(tarjeta).toBeVisible({ timeout: 20_000 });
-    await expect(tarjeta.locator('.au-emp__logo')).toHaveText(/^\S$/);
+    await expect(tarjeta.locator('[data-inicial]')).toHaveText(/^\S$/);
     await tarjeta.click();
     await expect(page).not.toHaveURL(/\/(empresa|login)/, { timeout: 20_000 });
   });

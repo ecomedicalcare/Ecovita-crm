@@ -2,7 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { documentoFiscal, TIPOS_CONTRIBUYENTE, type EmpresaSesion } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
-import { Icono } from '@/kit';
+import { Alternar, Icono } from '@/kit';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Lista } from '@/components/ecognia/Campos';
+import { VOLVER } from './clases';
 import { BotonAcceso, Campo, useAviso, useBoton } from './piezas';
 import { TarjetaAcceso } from './TarjetaAcceso';
 import { LOGO_ACCESO } from './useHojaAcceso';
@@ -18,6 +22,9 @@ import { crearEmpresa, estadoEmpresa, marcarEmpresa, padronEmpresa } from './emp
  */
 /** Solo la primera letra del nombre (Carlos, 8-dic-2026): el selector no carga el logo de la empresa. */
 const ini = (n: string) => n.trim().charAt(0).toUpperCase() || 'E';
+/** Tarjeta de la empresa y del aviso «sin empresa». */
+const TARJETA = 'flex w-full min-w-0 items-center gap-3.5 rounded-2xl border border-border bg-muted p-4 text-foreground';
+const NUEVA = 'mt-2.5 h-11 w-full rounded-xl border-dashed border-primary font-bold text-primary dark:text-primary-claro';
 const VACIO = { rnc: '', razon_social: '', nombre_comercial: '', direccion: '', telefono: '', correo: '', regimen: 'juridica' };
 
 export function PaginaEmpresa() {
@@ -50,47 +57,44 @@ export function PaginaEmpresa() {
   return (
     <TarjetaAcceso titulo={crear ? 'Crear empresa' : 'Seleccionar empresa'} icono="building-2" aviso={aviso} volver={false}
       sub={crear ? 'Configure los datos de su empresa para comenzar.' : `Hola, ${nombre}. Elija la empresa con la que va a trabajar.`}>
-      {emp === undefined ? <div className="au-emp__cargando" aria-busy="true">Cargando…</div>
+      {emp === undefined ? <div className="p-5 text-center text-muted-foreground" aria-busy="true">Cargando…</div>
         : emp && !crear ? (
-          <button type="button" className="au-emp" onClick={entrar}>
-            <span className="au-emp__logo" aria-hidden="true">{ini(emp.nombre_comercial || emp.nombre)}</span>
-            <span className="au-emp__t"><b>{emp.nombre_comercial || emp.nombre}</b><small>{[emp.nombre_comercial && emp.nombre_comercial !== emp.nombre ? emp.nombre : '', emp.rnc ? `RNC ${documentoFiscal(emp.rnc).formato || emp.rnc}` : ''].filter(Boolean).join(' · ')}</small>
+          <button type="button" data-empresa className={cn(TARJETA, 'cursor-pointer text-left transition hover:border-primary hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:active:scale-98')} onClick={entrar}>
+            <span data-inicial className="grid size-13 flex-none place-items-center rounded-xl bg-primary bg-degradado text-lg font-bold text-primary-foreground" aria-hidden="true">{ini(emp.nombre_comercial || emp.nombre)}</span>
+            <span className="grid min-w-0 flex-auto gap-0.5 [&_small]:text-xs [&_small]:leading-snug [&_small]:break-words [&_small]:text-muted-foreground"><b className="text-base break-words">{emp.nombre_comercial || emp.nombre}</b><small>{[emp.nombre_comercial && emp.nombre_comercial !== emp.nombre ? emp.nombre : '', emp.rnc ? `RNC ${documentoFiscal(emp.rnc).formato || emp.rnc}` : ''].filter(Boolean).join(' · ')}</small>
               {emp.direccion && <small>{emp.direccion}</small>}</span>
-            <Icono n="arrow-right" />
+            <Icono n="arrow-right" className="size-5 flex-none text-primary dark:text-primary-claro" />
           </button>
         ) : null}
       {emp && !crear && puedeCrear && (
-        <button type="button" className="au-emp__nueva" onClick={() => avisar('warn', 'Varias empresas, cada una con sus datos aparte, llegan con el modo multiempresa. Hoy los datos de esta se cambian en Configuraciones › Mi empresa.')}>
+        <Button type="button" variant="outline" className={NUEVA} onClick={() => avisar('warn', 'Varias empresas, cada una con sus datos aparte, llegan con el modo multiempresa. Hoy los datos de esta se cambian en Configuraciones › Mi empresa.')}>
           <Icono n="plus" /> Crear nueva empresa
-        </button>
+        </Button>
       )}
       {emp === undefined || (emp && !crear) ? null : !crear ? (
-          <div className="au-emp__vacia">
-            <span className="au-emp__vacia-ico"><Icono n="building-2" /></span><b>{puedeCrear ? 'Cree su primera empresa' : 'Todavía no hay empresa'}</b><small>{puedeCrear ? 'Configure su empresa para empezar a usar el sistema.' : 'Pídale al administrador que la cree.'}</small>
-            {puedeCrear && <button type="button" className="au-emp__nueva" onClick={() => setCrear(true)}><Icono n="plus" /> Crear nueva empresa</button>}
+          <div className={cn(TARJETA, 'flex-col gap-1.5 px-4 py-5.5 text-center')}>
+            <span className="mb-1 grid size-13 place-items-center rounded-full bg-acc-100 text-primary dark:text-primary-claro"><Icono n="building-2" className="size-6" /></span><b className="text-base">{puedeCrear ? 'Cree su primera empresa' : 'Todavía no hay empresa'}</b><small className="text-sm text-muted-foreground">{puedeCrear ? 'Configure su empresa para empezar a usar el sistema.' : 'Pídale al administrador que la cree.'}</small>
+            {puedeCrear && <Button type="button" variant="outline" className={NUEVA} onClick={() => setCrear(true)}><Icono n="plus" /> Crear nueva empresa</Button>}
           </div>
         ) : (
-          <form noValidate onSubmit={(e) => void enviar(e)} className="au-emp__form">
-            <div className="au-seg" role="tablist" aria-label="Tipo de documento" data-i={tipo === 'rnc' ? 0 : 1}>
-              {(['rnc', 'cedula'] as const).map((t) => <button key={t} type="button" role="tab" aria-selected={tipo === t} onClick={() => { setTipo(t); poner('rnc', ''); }}>{t === 'rnc' ? 'RNC' : 'Cédula'}</button>)}
-              <i className="au-seg__pill" aria-hidden="true" />
-            </div>
+          <form noValidate onSubmit={(e) => void enviar(e)} className="grid gap-3">
+            <Alternar etiqueta="Tipo de documento" className="self-center" valor={tipo} opciones={[{ valor: 'rnc', etiqueta: 'RNC' }, { valor: 'cedula', etiqueta: 'Cédula' }]}
+              onCambiar={(t) => { setTipo(t as 'rnc' | 'cedula'); poner('rnc', ''); }} />
             <Campo id="empRnc" icono="hash" etiqueta={tipo === 'rnc' ? 'RNC (9 dígitos) *' : 'Cédula (11 dígitos) *'} inputMode="numeric" maxLength={13} autoFocus value={f.rnc} error={malo === 'rnc'}
               onChange={(e) => poner('rnc', e.target.value.replace(/[^\d-]/g, ''))} />
             <Campo id="empRazon" icono="landmark" etiqueta="Razón social *" maxLength={200} value={f.razon_social} error={malo === 'razon_social'} onChange={(e) => poner('razon_social', e.target.value)} />
             <Campo id="empCom" icono="briefcase" etiqueta="Nombre comercial" maxLength={200} value={f.nombre_comercial} onChange={(e) => poner('nombre_comercial', e.target.value)} />
             <Campo id="empDir" icono="map-pin" etiqueta="Dirección" maxLength={300} value={f.direccion} onChange={(e) => poner('direccion', e.target.value)} />
-            <div className="au-emp__dos">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Campo id="empTel" icono="phone" etiqueta="Teléfono" type="tel" maxLength={30} value={f.telefono} onChange={(e) => poner('telefono', e.target.value)} />
               <Campo id="empCorreo" icono="mail" etiqueta="Correo" type="email" maxLength={190} value={f.correo} onChange={(e) => poner('correo', e.target.value)} />
             </div>
-            <label className="au-emp__sel"><span>Régimen fiscal</span>
-              <select value={f.regimen} onChange={(e) => poner('regimen', e.target.value)}>{TIPOS_CONTRIBUYENTE.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-            <BotonAcceso estado={btn.estado} icono="arrow-right" conSpan={false} />
-            {emp === null && <button type="button" className="au-emp__volver" onClick={() => setCrear(false)}><Icono n="arrow-left" /> Volver</button>}
+            <Lista etiqueta="Régimen fiscal" valor={f.regimen} onCambiar={(v) => poner('regimen', v)} opciones={TIPOS_CONTRIBUYENTE.map(([k, t]) => ({ valor: k, etiqueta: t }))} />
+            <BotonAcceso estado={btn.estado} icono="arrow-right" />
+            {emp === null && <Button type="button" variant="ghost" className="justify-self-center text-muted-foreground" onClick={() => setCrear(false)}><Icono n="arrow-left" /> Volver</Button>}
           </form>
         )}
-      <a className="au-volver" href="/login" data-no-progreso onClick={(e) => { e.preventDefault(); void salir(); }}><Icono n="log-out" /> Cerrar sesión</a>
+      <a className={VOLVER} href="/login" data-no-progreso onClick={(e) => { e.preventDefault(); void salir(); }}><Icono n="log-out" /> Cerrar sesión</a>
     </TarjetaAcceso>
   );
 }

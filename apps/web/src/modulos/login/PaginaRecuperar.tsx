@@ -6,6 +6,7 @@ import { Captcha, type CaptchaApi } from './Captcha';
 import { BotonAcceso, Campo } from './piezas';
 import { TarjetaAcceso } from './TarjetaAcceso';
 import { useEnvioSimple } from './useEnvioSimple';
+import { FINO } from './clases';
 
 /**
  * «¿Olvidaste tu contraseña?» = recuperar-contrasena.php: usuario o correo y, si la cuenta existe y está activa, un
@@ -39,9 +40,9 @@ export function PaginaRecuperar() {
   };
 
   return (
-    <TarjetaAcceso titulo="¿Olvidaste tu contraseña?" icono="key-round" sub="Te enviaremos un enlace seguro a tu correo para elegir una nueva." aviso={aviso} ecg={ecg.ref}>
+    <TarjetaAcceso titulo="¿Olvidaste tu contraseña?" icono="key-round" sub="Te enviaremos un enlace seguro a tu correo para elegir una nueva." aviso={aviso} hilo={ecg.estado}>
       <form noValidate onSubmit={alEnviar}>
-        <div style={{ display: 'grid', gap: 14 }}>
+        <div className="grid gap-3.5">
           {!oculto && (
             <>
               <Campo
@@ -50,12 +51,12 @@ export function PaginaRecuperar() {
                 onChange={(e) => { setUsuario(e.target.value); setError(false); ecg.latir('is-rapido', 1600); }}
               />
               {cfg?.recaptchaRecuperar && <Captcha ref={captcha} tipo="recaptcha" sitekey={cfg.recaptchaRecuperar} accion="login" activo boton="Enviar enlace" oscuro={document.documentElement.getAttribute('data-theme') === 'dark'} />}
-              <BotonAcceso estado={btn.estado} icono="send" conSpan={false} />
+              <BotonAcceso estado={btn.estado} icono="send" />
             </>
           )}
         </div>
       </form>
-      <p className="au-fine">
+      <p className={FINO}>
         El enlace funciona una sola vez y vence en {cfg?.resetMinutos ?? 30} minutos. Si tu cuenta usa Google, también puedes entrar con «Continuar con Google».
       </p>
     </TarjetaAcceso>

@@ -9,6 +9,7 @@ import { CamposPassword, revisarPassword } from './CamposPassword';
 import { BotonAcceso, Campo } from './piezas';
 import { TarjetaAcceso } from './TarjetaAcceso';
 import { useEnvioSimple } from './useEnvioSimple';
+import { VOLVER } from './clases';
 
 /**
  * Paso obligatorio «Cambia tu contraseña» (temporal o vencida) = cambiar-contrasena.php: contraseña actual + nueva con
@@ -62,22 +63,22 @@ export function PaginaCambiarContrasena() {
       tono="warn"
       sub={motivo === 'vencida' ? 'Tu contraseña venció. Elige una nueva para seguir trabajando.' : 'Estás usando una contraseña temporal. Elige la tuya para continuar.'}
       aviso={aviso}
-      ecg={ecg.ref}
+      hilo={ecg.estado}
       volver={false}
     >
       <form noValidate onSubmit={alEnviar}>
         <input type="text" name="username" value={usuario.username} autoComplete="username" hidden readOnly />
-        <div style={{ display: 'grid', gap: 14 }}>
+        <div className="grid gap-3.5">
           <Campo
             id="auActual" icono="lock-keyhole" etiqueta={motivo === 'vencida' ? 'Contraseña actual' : 'Contraseña temporal'} type="password" name="actual"
             autoComplete="current-password" maxLength={200} required autoFocus ojo value={actual} error={malo === 'actual'}
             onChange={(e) => { setActual(e.target.value); setMalo(null); ecg.latir('is-rapido', 1600); }}
           />
           <CamposPassword req={req} ctx={ctx} valor={pwd} valor2={pwd2} setValor={setPwd} setValor2={setPwd2} error={malo === 'actual' ? null : malo} alEscribir={() => setMalo(null)} />
-          <BotonAcceso estado={btn.estado} icono="arrow-right" conSpan={false} />
+          <BotonAcceso estado={btn.estado} icono="arrow-right" />
         </div>
       </form>
-      <a className="au-volver" href="/login" data-no-progreso onClick={(e) => { e.preventDefault(); void salir(); }}>
+      <a className={VOLVER} href="/login" data-no-progreso onClick={(e) => { e.preventDefault(); void salir(); }}>
         <Icono n="log-out" /> Cerrar sesión
       </a>
     </TarjetaAcceso>

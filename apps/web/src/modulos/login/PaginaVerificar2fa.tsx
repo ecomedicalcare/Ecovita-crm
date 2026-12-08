@@ -6,6 +6,14 @@ import { useAuth } from '@/auth/AuthContext';
 import { leerPendiente, olvidarPendiente, pedir2fa, pedirConfig } from './api';
 import { BotonAcceso, useAviso, useBoton, useEcg } from './piezas';
 import { TarjetaAcceso } from './TarjetaAcceso';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Casilla } from '@/components/ecognia/Chips';
+import { FINO } from './clases';
+
+/** Cada casilla del código: late mientras se comprueba, tiembla si falla y se pone verde si entra. */
+const DIGITO = 'h-14 w-10.5 rounded-xl border border-border bg-card text-center text-2xl font-bold caret-primary outline-none transition nth-3:mr-1.5 focus:-translate-y-0.5 focus:border-ring focus:ring-3 focus:ring-ring/30 sm:h-15 sm:w-12.5 sm:nth-3:mr-2.5';
+const MARCA_DIGITO = { '': '', 'is-err': 'border-destructive animable:animate-tiembla', 'is-verificando': 'animable:animate-late', 'is-ok': 'scale-104 border-ok bg-ok/15 text-ok-texto' };
 
 /**
  * Segundo paso del login = verificar-2fa.php + verificar-2fa.js (Ronda 31): 6 casillas con avance y retroceso solos,
@@ -148,13 +156,13 @@ export function PaginaVerificar2fa() {
   };
 
   return (
-    <TarjetaAcceso titulo="Verificación en dos pasos" icono="smartphone" sub="Abre tu app autenticadora y escribe el código de 6 dígitos. Si es correcto, entras solo." aviso={aviso} ecg={ecg.ref}>
+    <TarjetaAcceso titulo="Verificación en dos pasos" icono="smartphone" sub="Abre tu app autenticadora y escribe el código de 6 dígitos. Si es correcto, entras solo." aviso={aviso} hilo={ecg.estado}>
       <form id="v2fForm" autoComplete="off" onSubmit={enviar} noValidate>
-        <div style={{ display: 'grid', gap: 16 }}>
-          <div className={`au-digits${marca ? ` ${marca}` : ''}`} id="v2fDigits" role="group" aria-label="Código de 6 dígitos" hidden={respaldo}>
+        <div className="grid gap-4">
+          <div className="flex justify-center gap-1.5 sm:gap-2" id="v2fDigits" role="group" aria-label="Código de 6 dígitos" hidden={respaldo}>
             {digitos.map((d, i) => (
               <input
-                key={i} ref={(el) => { cajas.current[i] = el; }} type="text" className={`au-digit v2f-digit${d ? ' v2f-filled' : ''}`}
+                key={i} ref={(el) => { cajas.current[i] = el; }} type="text" className={cn(DIGITO, d && 'border-primary/55 bg-acc-100', MARCA_DIGITO[marca])}
                 inputMode="numeric" pattern="[0-9]*" maxLength={1} autoComplete={i === 0 ? 'one-time-code' : 'off'} aria-label={`Dígito ${i + 1}`}
                 value={d} onChange={(e) => escribir(i, e.target.value)} onKeyDown={(e) => tecla(i, e)} onFocus={(e) => e.target.select()} onPaste={pegar}
               />
@@ -162,7 +170,7 @@ export function PaginaVerificar2fa() {
           </div>
           <div id="v2fBackupWrap" hidden={!respaldo}>
             <input
-              ref={inRespaldo} type="text" id="v2fBackupInput" className="au-backup" placeholder="XXXX-XXXX" maxLength={9} autoComplete="off" aria-label="Código de respaldo"
+              ref={inRespaldo} type="text" id="v2fBackupInput" className="h-14 w-full rounded-xl border border-border bg-card text-center font-mono text-lg font-bold tracking-widest uppercase outline-none focus:border-ring focus:ring-3 focus:ring-ring/30" placeholder="XXXX-XXXX" maxLength={9} autoComplete="off" aria-label="Código de respaldo"
               value={codigoRespaldo}
               onChange={(e) => {
                 let v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
@@ -172,21 +180,18 @@ export function PaginaVerificar2fa() {
             />
           </div>
           {dias > 0 && (
-            <label className="au-check" style={{ justifyContent: 'center' }}>
-              <input type="checkbox" name="confiar" checked={confiar} onChange={(e) => setConfiar(e.target.checked)} />
-              <span /> Confiar en este dispositivo {dias} días
-            </label>
+            <Casilla name="confiar" checked={confiar} onCheckedChange={(v) => setConfiar(v === true)} etiqueta={`Confiar en este dispositivo ${dias} días`} className="items-center justify-center" />
           )}
-          <BotonAcceso estado={btn.estado} icono="shield-check" id="v2fSubmitBtn" conSpan={false} />
-          <div className={`au-timer${restante <= 30 ? ' v2f-timer--warn' : ''}`} id="v2fTimer" hidden={marca === 'is-ok'}>
-            El acceso pendiente vence en <strong id="v2fTimerValue">{`${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`}</strong>
+          <BotonAcceso estado={btn.estado} icono="shield-check" id="v2fSubmitBtn" />
+          <div className="text-center text-xs text-muted-foreground" id="v2fTimer" hidden={marca === 'is-ok'}>
+            El acceso pendiente vence en <strong id="v2fTimerValue" className={cn('tabular-nums', restante <= 30 ? 'text-destructive-texto' : 'text-foreground')}>{`${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`}</strong>
           </div>
-          <button type="button" className="au-plain-btn" id="v2fToggleModo" onClick={alternar}>
+          <Button type="button" variant="link" id="v2fToggleModo" onClick={alternar} className="h-auto min-h-9 font-bold whitespace-normal">
             {respaldo ? 'Usar el código de la app' : '¿Perdiste tu teléfono? Usa un código de respaldo'}
-          </button>
+          </Button>
         </div>
       </form>
-      <p className="au-fine">Solo marca «confiar» en tu propio equipo, nunca en uno compartido.</p>
+      <p className={FINO}>Solo marca «confiar» en tu propio equipo, nunca en uno compartido.</p>
     </TarjetaAcceso>
   );
 }

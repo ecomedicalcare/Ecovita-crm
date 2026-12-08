@@ -6,6 +6,8 @@ import { CamposPassword, revisarPassword } from './CamposPassword';
 import { BotonAcceso } from './piezas';
 import { TarjetaAcceso } from './TarjetaAcceso';
 import { useEnvioSimple } from './useEnvioSimple';
+import { Button } from '@/components/ui/button';
+import { FINO, TEXTO } from './clases';
 
 /**
  * Elegir contraseña nueva con el enlace del correo (o activar la cuenta invitada) = restablecer-contrasena.php.
@@ -33,11 +35,12 @@ export function PaginaRestablecer() {
   if (!datos.valido) {
     return (
       <TarjetaAcceso titulo="Enlace no válido" icono="link-2-off" tono="err" sub="Este enlace venció o ya se usó." aviso={null}>
-        <p className="au-texto">Por seguridad, cada enlace funciona una sola vez y por tiempo limitado. Puedes pedir uno nuevo en segundos.</p>
-        <Link className="au-btn" to="/recuperar-contrasena">
-          <span className="au-btn__txt">Pedir un enlace nuevo</span>
-          <Icono n="send" className="au-btn__ico" />
-        </Link>
+        <p className={TEXTO}>Por seguridad, cada enlace funciona una sola vez y por tiempo limitado. Puedes pedir uno nuevo en segundos.</p>
+        <Button asChild className="h-12 w-full rounded-xl text-base font-bold">
+          <Link to="/recuperar-contrasena">
+            Pedir un enlace nuevo <Icono n="send" className="size-5" />
+          </Link>
+        </Button>
       </TarjetaAcceso>
     );
   }
@@ -60,16 +63,16 @@ export function PaginaRestablecer() {
       icono={inv ? 'user-round-check' : 'key-round'}
       sub={inv ? `Hola, ${datos.nombre}. Elige la contraseña con la que entrarás.` : `Cuenta de ${datos.nombre} · usuario ${datos.username}`}
       aviso={aviso}
-      ecg={ecg.ref}
+      hilo={ecg.estado}
     >
       <form noValidate onSubmit={alEnviar}>
         <input type="text" name="username" value={datos.username} autoComplete="username" hidden readOnly />
-        <div style={{ display: 'grid', gap: 14 }}>
+        <div className="grid gap-3.5">
           <CamposPassword req={req} ctx={ctx} valor={pwd} valor2={pwd2} setValor={setPwd} setValor2={setPwd2} error={malo} alEscribir={() => { setMalo(null); ecg.latir('is-rapido', 1600); }} />
-          <BotonAcceso estado={btn.estado} icono="check" conSpan={false} />
+          <BotonAcceso estado={btn.estado} icono="check" />
         </div>
       </form>
-      {!inv && <p className="au-fine">Al guardar, se cerrarán las sesiones abiertas en todos tus dispositivos.</p>}
+      {!inv && <p className={FINO}>Al guardar, se cerrarán las sesiones abiertas en todos tus dispositivos.</p>}
     </TarjetaAcceso>
   );
 }

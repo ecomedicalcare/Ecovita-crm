@@ -1,9 +1,0 @@
-/* ═══════════════════════════════════════════════════════════════
-   Fondo de las pantallas de acceso — PROPIO DE ECOVITA (no viene del CRM).
-   Decisión de Carlos: en lugar de las manchas, los puntos y las cruces que caen de login.php, la misma corriente sutil
-   de fondo del resto del CRM (.crm-bg-flow de shell-v2.css). login.css pinta el fondo en el <body>, que taparía la
-   corriente (va detrás, con z-index -1): el color pasa al <html> y el <body> queda transparente.
-   Si el usuario apagó «Corriente de fondo» en Personalizar, queda el fondo liso.
-   ═══════════════════════════════════════════════════════════════ */
-html:has(> body.au-body) { background: var(--au-bg); }
-html[data-shell="v2"]:not([data-current="off"]) body.au-body { background: transparent; }

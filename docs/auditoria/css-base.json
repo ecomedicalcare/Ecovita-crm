@@ -1,16 +1,16 @@
 {
   "fecha": "2026-12-08",
   "totales": {
-    "hojas": 199,
-    "lineas": 16035,
-    "hex": 2436,
-    "important": 268,
-    "medias": 656,
+    "hojas": 195,
+    "lineas": 15546,
+    "hex": 2363,
+    "important": 265,
+    "medias": 638,
     "lineasPhp": 2452,
-    "hojasEnModulos": 107,
-    "variablesUnicas": 683,
-    "clasesPisadas": 169,
-    "estiloEnLinea": 575,
+    "hojasEnModulos": 103,
+    "variablesUnicas": 660,
+    "clasesPisadas": 168,
+    "estiloEnLinea": 569,
     "hexEnTsxModulos": 422,
     "claseArbitraria": 0
   },
@@ -58,11 +58,11 @@
       "medias": 7
     },
     "modulo": {
-      "hojas": 107,
-      "lineas": 9076,
-      "hex": 1535,
-      "important": 147,
-      "medias": 416
+      "hojas": 103,
+      "lineas": 8587,
+      "hex": 1462,
+      "important": 144,
+      "medias": 398
     },
     "otra": {
       "hojas": 2,
@@ -72,9 +72,9 @@
       "medias": 1
     },
     "nuevo": {
-      "hojas": 16,
-      "lineas": 2615,
-      "hex": 112,
+      "hojas": 17,
+      "lineas": 2714,
+      "hex": 118,
       "important": 9,
       "medias": 39
     }
@@ -130,10 +130,6 @@
     "modulos/items/clasif/clasif.css",
     "modulos/items/items.css",
     "modulos/items/masivos/masivos.css",
-    "modulos/login/estilos/50-login-parte1.css",
-    "modulos/login/estilos/50-login-parte2.css",
-    "modulos/login/estilos/60-empresa.css",
-    "modulos/login/estilos/90-fondo-corriente.css",
     "modulos/medicolegal/firma/css/ci-1.css",
     "modulos/medicolegal/firma/css/ci-2.css",
     "modulos/medicolegal/firma/css/ci-3.css",
@@ -236,12 +232,6 @@
       "lineasCss": 513,
       "hex": 89,
       "important": 21
-    },
-    "login": {
-      "hojas": 4,
-      "lineasCss": 489,
-      "hex": 73,
-      "important": 3
     },
     "docmed": {
       "hojas": 5,
@@ -400,6 +390,12 @@
       "important": 0
     },
     "kit": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "login": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,

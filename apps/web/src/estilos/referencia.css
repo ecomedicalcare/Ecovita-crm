@@ -14,6 +14,7 @@
 @import './tokens-agenda-tv-anim.css';
 @import './tokens-dashboard.css';
 @import './tokens-paletas.css';
+@import './tokens-acceso.css';
 
 /* Modo oscuro igual que el CRM PHP: <html data-theme="dark"> (lo maneja kit/tema.ts). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

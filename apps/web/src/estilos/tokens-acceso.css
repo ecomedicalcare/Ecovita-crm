@@ -1,0 +1,97 @@
+/*
+ * Tokens de las pantallas de acceso (login, recuperar, 2FA, elegir empresa…), ronda id-5 de la identidad Ecognia.
+ * Son de la plataforma: siempre los colores de Ecognia (docs/marca-ecognia.md §2 y §7b), no los de la clínica.
+ * El resto del color sale de la paleta Ecognia, que useHojaAcceso pone en el <html> mientras se ve la pantalla.
+ */
+@theme {
+  /* Noche Ecognia: el panel de marca del login (docs/marca-ecognia.md §4.1) */
+  --color-noche-1: #0f1d3a;
+  --color-noche-2: #0b1530;
+  /* Menta: el hilo neuronal y los detalles sobre la noche */
+  --color-menta: #5eead4;
+  --color-menta-suave: #a7f3d0;
+  /* El hilo cuando falla (rojo claro) y cuando entra (verde claro), legibles sobre la noche */
+  --color-hilo-error: #fca5a5;
+  --color-hilo-ok: #86efac;
+
+  /* Entrada de la tarjeta y del panel */
+  --animate-entra: entra 0.6s var(--ck-ease) both;
+  @keyframes entra {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+  }
+  /* Texto del botón que sube al cambiar */
+  --animate-sube: sube 0.35s var(--ck-ease) both;
+  @keyframes sube {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  /* Barra fina del botón mientras entra */
+  --animate-carga: carga 1.2s var(--ck-ease) infinite;
+  @keyframes carga {
+    0% {
+      transform: scaleX(0);
+    }
+    60% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+  /* Error: el botón y el aviso tiemblan una vez */
+  --animate-tiembla: tiembla 0.45s;
+  @keyframes tiembla {
+    20%,
+    60% {
+      transform: translateX(-5px);
+    }
+    40%,
+    80% {
+      transform: translateX(5px);
+    }
+  }
+  /* Hilo neuronal del panel: la luz lo recorre de izquierda a derecha (más rápido al escribir y al entrar) */
+  --animate-hilo: hilo 2.8s linear infinite;
+  --animate-hilo-rapido: hilo 1.3s linear infinite;
+  --animate-hilo-ok: hilo 0.9s linear infinite;
+  @keyframes hilo {
+    0% {
+      clip-path: inset(0 100% 0 0);
+      opacity: 1;
+    }
+    70% {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+    100% {
+      clip-path: inset(0 0 0 0);
+      opacity: 0;
+    }
+  }
+  /* Hilo de las tarjetas: respira */
+  --animate-respira: respira 2.8s ease-in-out infinite;
+  --animate-respira-rapido: respira 1.3s ease-in-out infinite;
+  @keyframes respira {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  /* 2FA: las casillas laten mientras se comprueba el código */
+  --animate-late: late 1s ease-in-out infinite;
+  @keyframes late {
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+}

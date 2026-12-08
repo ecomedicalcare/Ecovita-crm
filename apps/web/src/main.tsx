@@ -10,18 +10,19 @@ import { RedirIndicaciones, RedirMedicoLegales } from '@/marco/Redirecciones';
 import { prepintarMarco } from '@/marco/prepintado';
 import { escucharErroresGlobales } from '@/lib/reportarError';
 import { PaginaLogin } from '@/modulos/login/PaginaLogin';
-import { PaginaVerificar2fa } from '@/modulos/login/PaginaVerificar2fa';
-import { PaginaEmpresa } from './modulos/login/PaginaEmpresa';
-import { PaginaCambiarContrasena } from '@/modulos/login/PaginaCambiarContrasena';
-import { PaginaRecuperar } from '@/modulos/login/PaginaRecuperar';
-import { PaginaRestablecer } from '@/modulos/login/PaginaRestablecer';
-import { PaginaVerificarCorreo } from '@/modulos/login/PaginaVerificarCorreo';
 import { MODULOS } from '@/modulos/registro';
 import { PaginaCarnet } from '@/modulos/pacientes/carnet/PaginaCarnet';
 import { Avisos, MenuContextual, iniciarTema } from '@/kit';
 import './index.css';
 
 /** Pantalla de turnos de la sala: fuera del marco y sin sesión con el enlace (/tv?t=…). */
+// Pantallas de acceso secundarias (id-5): se cargan al abrirlas; el login va en la carga inicial.
+const PaginaVerificar2fa = lazy(() => import('@/modulos/login/PaginaVerificar2fa').then((m) => ({ default: m.PaginaVerificar2fa })));
+const PaginaEmpresa = lazy(() => import('./modulos/login/PaginaEmpresa').then((m) => ({ default: m.PaginaEmpresa })));
+const PaginaCambiarContrasena = lazy(() => import('@/modulos/login/PaginaCambiarContrasena').then((m) => ({ default: m.PaginaCambiarContrasena })));
+const PaginaRecuperar = lazy(() => import('@/modulos/login/PaginaRecuperar').then((m) => ({ default: m.PaginaRecuperar })));
+const PaginaRestablecer = lazy(() => import('@/modulos/login/PaginaRestablecer').then((m) => ({ default: m.PaginaRestablecer })));
+const PaginaVerificarCorreo = lazy(() => import('@/modulos/login/PaginaVerificarCorreo').then((m) => ({ default: m.PaginaVerificarCorreo })));
 const PaginaTv = lazy(() => import('@/modulos/agenda/tv/PaginaTv'));
 /** Panel principal en modo reunión o TV (dash-6): fuera del marco; con ?t= sin sesión mientras el enlace no venza. */
 const PaginaPanelTv = lazy(() => import('@/modulos/inicio/tv/PaginaPanelTv'));
@@ -71,13 +72,13 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/validar/factura" element={<Suspense fallback={null}><PaginaValidarFactura /></Suspense>} />
           <Route path="/privacidad" element={<Suspense fallback={null}><PaginaLegal /></Suspense>} />
           <Route path="/legal" element={<Suspense fallback={null}><PaginaLegal /></Suspense>} />
-          <Route path="/verificar-2fa" element={<PaginaVerificar2fa />} />
-          <Route path="/recuperar-contrasena" element={<PaginaRecuperar />} />
-          <Route path="/restablecer-contrasena" element={<PaginaRestablecer />} />
-          <Route path="/verificar-correo" element={<PaginaVerificarCorreo />} />
+          <Route path="/verificar-2fa" element={<Suspense fallback={null}><PaginaVerificar2fa /></Suspense>} />
+          <Route path="/recuperar-contrasena" element={<Suspense fallback={null}><PaginaRecuperar /></Suspense>} />
+          <Route path="/restablecer-contrasena" element={<Suspense fallback={null}><PaginaRestablecer /></Suspense>} />
+          <Route path="/verificar-correo" element={<Suspense fallback={null}><PaginaVerificarCorreo /></Suspense>} />
           <Route element={<RequireAuth />}>
-            <Route path="/cambiar-contrasena" element={<PaginaCambiarContrasena />} />
-            <Route path="/empresa" element={<PaginaEmpresa />} />
+            <Route path="/cambiar-contrasena" element={<Suspense fallback={null}><PaginaCambiarContrasena /></Suspense>} />
+            <Route path="/empresa" element={<Suspense fallback={null}><PaginaEmpresa /></Suspense>} />
             {/* Documentos para imprimir: fuera del marco del CRM */}
             <Route element={<RequireAuth permiso="puede_ver_pacientes" />}>
               <Route path="/pacientes/carnet" element={<PaginaCarnet />} />
