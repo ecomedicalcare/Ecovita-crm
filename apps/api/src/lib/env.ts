@@ -29,6 +29,14 @@ const esquema = z.object({
   /** Seguridad S5 (8-dic-2026): clave para cifrar en la base el secreto de la verificación en dos pasos (AES-256-GCM).
    *  Vacía = se guarda como antes. Una vez puesta, no se cambia ni se borra: los secretos cifrados dejarían de leerse. */
   DOSFA_CLAVE: z.string().refine((v) => v === '' || v.length >= 32, 'DOSFA_CLAVE debe tener al menos 32 caracteres').default(''),
+  /** acc-2/acc-3 (docs/plan-acceso.md): entrar con Google y con Microsoft (OpenID Connect). Sin el par de claves, el
+   *  botón no aparece. MICROSOFT_TENANT = id del inquilino de la clínica (solo sus cuentas); con «organizations» entra
+   *  cualquier cuenta de trabajo, pero solo si ya se vinculó desde Mi perfil (no se une por correo). */
+  GOOGLE_CLIENT_ID: z.string().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().default(''),
+  MICROSOFT_CLIENT_ID: z.string().default(''),
+  MICROSOFT_CLIENT_SECRET: z.string().default(''),
+  MICROSOFT_TENANT: z.string().regex(/^[A-Za-z0-9.-]*$/).default('organizations'),
   /** Reservas desde la página web (php/procesar-cita.php): dominios que pueden enviarlas (separados por coma) y página de «gracias» (SUCCESS_URL). */
   WEB_RESERVA_ORIGENES: z.string().default(''),
   WEB_RESERVA_EXITO: z.string().default(''),

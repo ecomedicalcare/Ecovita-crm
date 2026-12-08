@@ -1,3 +1,4 @@
+import { configurados } from '../acceso/externo/proveedores';
 import type { DatosPerfil } from '@ecovita/shared';
 import { num, uno } from '@/lib/pg';
 import { medicoDeUsuario } from '../medicos/vinculo';
@@ -21,6 +22,7 @@ interface Fila {
   requiere_cambio_password: number;
   telefono: string | null;
   google_id: string | null;
+  microsoft_id: string | null;
   foto_perfil: string | null;
   created_at: Date | null;
   ultimo_acceso: Date | null;
@@ -42,7 +44,7 @@ const fecha = (d: Date | null) => (d ? new Date(d).toISOString() : null);
 export async function leerPerfil(uid: number): Promise<DatosPerfil | null> {
   const u = await uno<Fila & Record<string, unknown>>(
     `SELECT id, usuario AS username, nombre AS nombre_completo, email, rol, activo::int AS is_active, intentos_fallidos, bloqueado_hasta,
-            dosfa_activo::int AS two_factor_enabled, requiere_cambio_password::int AS requiere_cambio_password, telefono, google_id, foto AS foto_perfil,
+            dosfa_activo::int AS two_factor_enabled, requiere_cambio_password::int AS requiere_cambio_password, telefono, google_id, microsoft_id, foto AS foto_perfil,
             creado_en AS created_at, ultimo_acceso, ip_ultimo_acceso, password_cambiado_en AS last_password_change, dosfa_respaldo::text AS two_factor_backup_codes
        FROM seguridad.usuarios WHERE id = :uid AND deleted_at IS NULL`,
     { uid },
@@ -89,6 +91,8 @@ export async function leerPerfil(uid: number): Promise<DatosPerfil | null> {
       ultimoAcceso: fecha(u.ultimo_acceso),
       ipUltimoAcceso: u.ip_ultimo_acceso,
       google: !!u.google_id,
+      microsoft: !!u.microsoft_id,
+      externos: configurados(),
     },
     stats: { acciones, hoy, sesiones },
     seguridad: {

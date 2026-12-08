@@ -16,6 +16,8 @@ export interface ConfigAcceso {
   form: string;
   recaptchaRecuperar: string;
   resetMinutos: number;
+  /** acc-2/acc-3: proveedores con sus claves en el servidor (sin claves, su botón no aparece). */
+  externos?: { google: boolean; microsoft: boolean };
 }
 
 export type RespuestaLogin =
@@ -60,6 +62,12 @@ export function guardarPendiente(token: string, expira: number) {
 }
 export function leerPendiente(): { token: string; expira: number } | null {
   try {
+    // acc-2/acc-3: al volver de Google o Microsoft el pendiente llega en el fragmento (#p=…&e=…); se guarda y se borra
+    const h = new URLSearchParams(window.location.hash.slice(1));
+    if (h.get('p') && h.get('e')) {
+      guardarPendiente(h.get('p')!, Number(h.get('e')));
+      history.replaceState(null, '', window.location.pathname);
+    }
     const v = JSON.parse(sessionStorage.getItem(CLAVE_2FA) ?? 'null') as { token: string; expira: number } | null;
     return v && v.expira * 1000 > Date.now() ? v : null;
   } catch {
@@ -90,6 +98,14 @@ export const MENSAJES: Record<string, ['ok' | 'warn' | 'err', string]> = {
   bloqueada: ['err', 'Por seguridad, el acceso está bloqueado temporalmente. Intenta más tarde.'],
   red_frenada: ['err', 'Demasiados intentos desde esta red. Espera unos minutos.'],
   demasiados_intentos_2fa: ['err', 'Demasiados códigos incorrectos. Vuelve a iniciar sesión.'],
+  // acc-2/acc-3: vuelta de Google o Microsoft
+  externo_sin_cuenta: ['err', 'No hay una cuenta de Ecognia con ese correo. Pide acceso con «Solicitar acceso» o entra con tu usuario.'],
+  externo_cancelado: ['warn', 'Se canceló la entrada. Puedes intentarlo de nuevo o entrar con tu usuario.'],
+  externo_vencido: ['warn', 'La solicitud venció. Vuelve a tocar el botón para intentarlo de nuevo.'],
+  externo_fallo: ['err', 'No se pudo comprobar tu cuenta. Inténtalo de nuevo o entra con tu usuario.'],
+  externo_no_configurado: ['warn', 'Esta forma de entrar todavía no está disponible. Entra con tu usuario y contraseña.'],
+  externo_pendiente: ['warn', 'Tu solicitud de acceso todavía está pendiente de aprobación.'],
+  externo_verificar_correo: ['warn', 'Confirma primero tu correo con el enlace que te enviamos.'],
   '2fa_expirado': ['warn', 'El tiempo para escribir el código terminó. Vuelve a iniciar sesión.'],
 };
 

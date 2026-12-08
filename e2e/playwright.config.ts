@@ -10,6 +10,9 @@ const env = {
   DB_HOST: '127.0.0.1', DB_NAME: 'no_se_usa', DB_USER: 'no_se_usa', DB_PASSWORD: '',
   JWT_ACCESS_SECRET: 'e2e-acceso-ficticio-solo-para-pruebas-0123456789', JWT_REFRESH_SECRET: 'e2e-renovacion-ficticia-solo-para-pruebas-012345',
   COOKIE_SECURE: 'false', CORS_ORIGINS: 'http://localhost:5173', APP_URL: 'http://localhost:5173', NEXT_TELEMETRY_DISABLED: '1',
+  // acc-2/acc-3: claves ficticias para que aparezcan los botones y se pruebe la ida (nunca llegan a Google ni a Microsoft)
+  GOOGLE_CLIENT_ID: 'e2e-google-ficticio', GOOGLE_CLIENT_SECRET: 'e2e-ficticio', MICROSOFT_CLIENT_ID: 'e2e-microsoft-ficticio',
+  MICROSOFT_CLIENT_SECRET: 'e2e-ficticio', MICROSOFT_TENANT: '00000000-0000-0000-0000-0000000000e2',
 };
 for (const [k, v] of Object.entries(env)) process.env[k] ??= v;
 const deEnv = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]!]));

@@ -196,6 +196,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic (10) · acc-2/acc-3, Google y Microsoft:** Carlos aceptó A1–A3 recomendadas. Botones en el login (solo con
+> claves), unión por correo verificado, vinculación desde Mi perfil, 2FA para admin/superadmin. Migración 085. Falta A4:
+> crear las claves con `docs/guia-google-microsoft.md` y probar la entrada real. Ficha `docs/modulos/login.md`.
+>
 > **8-dic (9) · login-3 / acc-1, llaves de acceso (passkeys):** botón «Entrar con huella o Face ID» en el login y
 > tarjeta «Llaves de acceso» en Mi perfil › Seguridad (agregar con contraseña, renombrar, quitar, correo y bitácora).
 > Migración 084. Ficha `docs/modulos/login.md` §Llaves. Sigue: probar en equipos reales; acc-2 Google y acc-3

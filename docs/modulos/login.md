@@ -110,6 +110,22 @@ Plan: `docs/plan-acceso.md`. Migración `084-acc1-llaves-acceso.sql` (`seguridad
 - **Falta probar** en equipos reales: iPhone (Face ID), Mac (Touch ID), Windows Hello y Android.
 - **Después:** acc-2 Google y acc-3 Microsoft (necesitan las claves de consola de Carlos, decisiones A1–A4), R3 step-up.
 
+## Google y Microsoft · acc-2/acc-3 (8-dic-2026)
+Decisiones A1–A3 de Carlos: las recomendadas. Guía de las claves: `docs/guia-google-microsoft.md`. Migración `085`.
+- **Login:** «Continuar con Google» y «Continuar con Microsoft», cada uno solo si el servidor tiene sus claves.
+- **Quién entra:** solo una cuenta que ya existe. Se busca primero por el identificador vinculado y, la primera vez,
+  por el mismo correo **verificado**, y queda vinculada. Si hay dos cuentas con el mismo correo, no se adivina.
+  Microsoft: solo cuentas de trabajo del inquilino de la clínica (`MICROSOFT_TENANT`). Con «organizations» no se une
+  por correo, solo entra lo vinculado desde Mi perfil. Cuenta desactivada, pendiente o sin confirmar: no entra.
+- **2FA (A3):** administradores y superadmin con 2FA activa escriben su código de Ecognia (salvo dispositivo de
+  confianza). Los demás entran directo.
+- **Mi perfil › Mis datos:** tarjetas de Google y Microsoft con vincular y desvincular (piden la contraseña). Vincular
+  usa un pase de un solo uso de 5 minutos; con correo y bitácora. Reemplaza «Desvincular Google» (`/api/perfil/google`).
+- **Servidor:** OpenID Connect por redirección (sin scripts de terceros): `state`, `nonce` y PKCE S256 en una cookie
+  firmada `eco_oidc` (httpOnly, 10 min, un solo uso); el id_token se verifica con las claves públicas del proveedor.
+- **Pruebas:** `apps/api/test/acceso-externo.test.ts` y `e2e/flujos/9-acceso-externo.spec.ts` (con claves ficticias).
+  La vuelta exitosa real se prueba al poner las claves de verdad.
+
 ## Diseño normalizado al kit
 Las pantallas de acceso tienen su propia línea gráfica en el CRM (`login.css`, fuera del marco) y se conserva tal cual, incluido su
 selector «Iniciar sesión / Solicitar acceso», con una excepción pedida por Carlos:
