@@ -12,7 +12,7 @@ export const AREA_HUB: AreaCfg = {
 };
 
 /** Claves secretas: nunca se envían a la pantalla ni quedan en la bitácora; vacío al guardar = se conserva la actual. */
-export const CFG_SECRETOS = ['smtp_password', 'twilio_auth_token', 'whatsapp_api_token', 'brevo_api_key', ...SECRETOS_PROV] as const;
+export const CFG_SECRETOS = ['smtp_password', 'twilio_auth_token', 'whatsapp_api_token', 'brevo_api_key', 'jce_clave', ...SECRETOS_PROV] as const;
 export const esSecreto = (k: string) => (CFG_SECRETOS as readonly string[]).includes(k);
 
 /** Momentos del viaje del paciente: interruptor, plantilla de correo y lo que dice cada uno. Los 4 últimos son nuevos. */
