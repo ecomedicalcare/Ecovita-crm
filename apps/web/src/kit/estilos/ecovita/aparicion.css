@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    Aparición sutil de cada pantalla — PROPIO DE ECOVITA (pedido de Carlos).
-   Al abrir un módulo, sus contenedores emergen uno tras otro: suben 10 px, ganan nitidez y opacidad en 0,46 s,
+   Al abrir un módulo, sus contenedores emergen uno tras otro: suben 10 px y ganan opacidad en 0,46 s (sin desenfoque desde el 8-dic-2026: Chrome lo contaba como salto),
    con 55 ms entre uno y otro (marco/Aparicion.tsx pone la clase y el orden en --eco-i).
    Respeta «Movimiento» apagado en Personalizar y «reducir movimiento» del sistema.
    ═══════════════════════════════════════════════════════════════ */
@@ -9,8 +9,8 @@
     animation-delay: calc(var(--eco-i, 0) * 55ms);
 }
 @keyframes ecoAparece {
-    from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
-    to   { opacity: 1; transform: none; filter: none; }
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
 }
 /* Pantalla ya vista en esta sesión: entra completa con un fundido corto (cambio de módulo rápido y armonioso) */
 .eco-vuelve { animation: ecoVuelve .2s cubic-bezier(.22, 1, .36, 1) both; }

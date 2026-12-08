@@ -31,7 +31,6 @@ export function Resumen() {
             {p !== null && <em className={`ctb-var ${(p > 0) !== inv ? 'is-bien' : 'is-mal'}`}>{p > 0 ? '▲' : '▼'} {Math.abs(p)}% vs. el mes pasado</em>}</div>))}
         <div className="ck-card ts-kpi"><span><Icono n="book-open" /></span><small>Asientos del mes</small><b>{m.asientos}</b>{m.borradores > 0 && <em className="ctb-var is-mal">{m.borradores} en borrador</em>}</div>
       </section>
-      <Alertas />
       <div className="ctb-dos">
         <section className="ck-card ctb-card" aria-labelledby="ctb-salud-t">
           <h2 className="ts-h2" id="ctb-salud-t"><Icono n="circle-check" /> Salud contable {pend.length ? <small className="ctb-cuenta">{pend.length} por revisar</small> : <small className="ctb-cuenta is-ok">todo listo</small>}</h2>
@@ -46,6 +45,8 @@ export function Resumen() {
           </ul>
         </section>
       </div>
+      {/* Debajo de las tarjetas (Carlos, 8-dic-2026): llegan después del resumen y así no empujan nada al aparecer */}
+      <Alertas />
       <section className="ck-card ctb-card" aria-labelledby="ctb-ult-t">
         <h2 className="ts-h2" id="ctb-ult-t"><Icono n="history" /> Últimos asientos <Link className="ctb-ir" to="/contabilidad?tab=asientos">Libro diario <Icono n="arrow-right" /></Link></h2>
         {!d.ultimos.length ? <p className="ck-hint">Todavía no hay asientos. Salen solos al cobrar citas, pagar gastos, registrar compras o mover dinero en Tesorería.</p>
