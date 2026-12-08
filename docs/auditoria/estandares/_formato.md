@@ -9,6 +9,9 @@ los puntúa.
 - **Evidencia siempre:** `archivo:línea`, la ruta, el ancho y el tema, y la captura (en el scratchpad; no se sube).
   Sin evidencia no hay hallazgo.
 - **Datos ficticios.** Nunca se copian datos de pacientes en un hallazgo, una captura o un informe.
+- **Manda la marca:** cada auditor revisa también la identidad Ecognia con la lista de `docs/marca-ecognia.md` §10
+  (paleta, capas de marca, logo, sin ECG ni «ECOMEDICC», una sola letra, voz y movimiento). Lo de la columna «Antes» del
+  §9 es Importante.
 - **Manda el kit:** la corrección sugerida usa piezas y tokens del kit (`apps/web/src/kit/`, `--ck-*`, `PestanasGoo`,
   `.ck-lista`). Nunca propone un estilo suelto.
 - En el resumen van **máximo 10 hallazgos** Crítico o Importante por agente. El resto va al anexo.

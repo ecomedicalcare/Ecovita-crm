@@ -23,6 +23,8 @@ hay argumentos, usa `contactos`. Responde en español. **No corrijas nada**: sol
    - **Al final:** `auditor-estandar-modulo`, con las salidas de todos los anteriores como evidencia: da la nota por
      módulo y la lista de módulos fuera del estándar.
 
+   Dile a cada auditor que revise también la marca con `docs/marca-ecognia.md` §10.
+
    Los auditores son de solo lectura y no escriben en el repo: pídeles que te **devuelvan** el texto y guárdalo tú en
    `<scratchpad>/salidas/`.
 4. **Orquestador:** llama a `auditor-orquestador` con la carpeta de salidas, la de capturas y el alcance. Escribe

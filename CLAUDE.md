@@ -54,6 +54,10 @@
   `lib/imagenes.ts`. `lib/crm-pendiente.ts` solo se vacía: no se agregan enlaces al CRM viejo; lo que falte se construye aquí.
 
 ## Diseño (reglas de Carlos)
+- **Identidad Ecognia (Carlos, 8-dic-2026):** `docs/marca-ecognia.md` es la guía de marca y es obligatoria. Toda pantalla
+  nueva, migración o auditoría de estilo pasa su lista del §10: paleta Ecognia por defecto, Ecognia en lo de plataforma y
+  la clínica en lo de la empresa, la letra del sistema, la red y el hilo neuronal como símbolo (sin ECG) y nada de
+  «ECOMEDICC». Lo que lista su §9 como «Antes» ya no se usa.
 - **CSS propio (Carlos, 1-dic-2026):** se migra a Tailwind v4 + shadcn/ui (`docs/plan-css-propio.md`). Lo nuevo cumple las
   reglas R1–R10 del plan §6: tokens solo en `apps/web/src/estilos/tokens.css`, primitivas en `components/ui` y
   `components/ecognia`, sin valores arbitrarios, cero CSS nuevo en `modulos/` y el contador de CSS viejo solo baja

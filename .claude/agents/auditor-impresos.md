@@ -59,3 +59,6 @@ Una tabla por documento con estas columnas:
 - propuesta.
 
 Lo que cambie cómo se ve se le **muestra a Carlos** antes.
+
+**Marca:** los impresos son de la capa de la empresa (`docs/marca-ecognia.md` §2): logo, nombre y RNC de la clínica. Si
+falta un dato, el respaldo es «Ecognia», nunca «ECOMEDICC» ni otra clínica.
