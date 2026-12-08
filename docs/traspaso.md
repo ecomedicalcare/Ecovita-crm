@@ -84,6 +84,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
      `ln -sf /home/user/ecovita-skills/plugins/{ecovita,frontend}/agents/*.md ~/.claude/agents/` (antes, `mkdir -p` de
      las dos carpetas). No toca ningún repo.
    - Para diseño, siempre Impeccable (`plugins/diseno`): `critique` + `audit` + `polish` antes de cerrar un módulo.
+   - **Marca:** antes de diseñar o auditar una pantalla, lee `docs/marca-ecognia.md` (identidad Ecognia, Carlos 8-dic-2026)
+     y pasa su lista del §10.
    - Además: `.claude/skills/design-taste-frontend`, solo para movimiento y microinteracciones.
    - **Modern Web Guidance** (Google Chrome, Carlos 7-dic-2026): `.claude/skills/modern-web-guidance`, carga sola en cada
      chat y cuenta desde `main`. Se consulta antes de HTML, CSS o JS del navegador (diálogos, formularios, accesibilidad,
