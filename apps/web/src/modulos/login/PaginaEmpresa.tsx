@@ -9,7 +9,7 @@ import { Lista } from '@/components/ecognia/Campos';
 import { VOLVER } from './clases';
 import { BotonAcceso, Campo, useAviso, useBoton } from './piezas';
 import { TarjetaAcceso } from './TarjetaAcceso';
-import { LOGO_ACCESO } from './useHojaAcceso';
+import { LOGO_ACCESO } from '@/marco/hojaPublica';
 import { telonCerrar } from '@/lib/telon';
 import { crearEmpresa, estadoEmpresa, marcarEmpresa, padronEmpresa } from './empresaSesion';
 

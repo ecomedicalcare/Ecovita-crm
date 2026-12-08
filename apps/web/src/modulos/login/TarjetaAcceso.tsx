@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Icono } from '@/kit';
 import { AvisoAcceso, type Aviso, type EstadoHilo } from './piezas';
 import { MARCA, tituloPestana } from '@/marco/marca';
-import { useHojaAcceso } from './useHojaAcceso';
+import { useHojaAcceso } from '@/marco/hojaPublica';
 import { HiloTarjeta } from './HiloNeuronal';
 import { PuntoLuz } from '@/marco/barra/PuntoLuz';
 import { cn } from '@/lib/utils';

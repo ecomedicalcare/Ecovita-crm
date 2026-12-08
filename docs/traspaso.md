@@ -196,6 +196,16 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic (5) · skill de arquitectura e id-6 (validaciones públicas en Tailwind + shadcn):**
+> - **Skill `ecognia-arquitectura`** (#328): cómo se escribe y organiza el código de cada módulo, con `plantilla.md`.
+>   Se usa SIEMPRE (CLAUDE.md) y va en el encargo de cada subagente.
+> - **id-6:** las 7 validaciones (certificado, receta u orden, evaluación, PACS, reporte de salud, médico-legal y factura)
+>   usan `components/ecognia/Validacion.tsx`. Se borraron sus 4 hojas (−205 líneas). `useHojaAcceso` pasó a
+>   `marco/hojaPublica.ts` porque la usan el login y las validaciones.
+> - Prueba `e2e/flujos/7-validaciones.spec.ts` (16 con las de acceso, en verde) con respuestas ficticias de la API: la base
+>   de prueba no tiene documentos que validar. axe sin hallazgos; nada se desborda en 390 y 1440 px.
+> - **Sigue id-7:** cierre (`unslop-ui --surface`, `critique`, `polish`, ficha en `docs/modulos/`).
+
 > **8-dic (4) · id-4 cerrada e id-5 hecha (login en Tailwind + shadcn):**
 > - **id-4** está fusionada (#320 y #321): marca y colores Ecognia, hilo neuronal en lugar del ECG, «Tu clínica,
 >   conectada.» (Carlos lo dejó así) y el panel centrado.

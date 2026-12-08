@@ -1,0 +1,162 @@
+import type { ReactNode } from 'react';
+import { Icono } from '@/kit/Icono';
+import { Spinner } from '@/components/ui/spinner';
+import { urlLogoPublico } from '@/lib/archivos';
+import { MARCA } from '@/marco/marca';
+import { useHojaAcceso } from '@/marco/hojaPublica';
+import { cn } from '@/lib/utils';
+
+export * from './ValidacionPartes';
+
+/**
+ * Validaciones públicas por QR (certificados, recetas y órdenes, evaluaciones, PACS, reporte de salud, médico-legales y
+ * facturas; ronda id-6). Una sola pieza para las 7 páginas:
+ * - `PaginaValidacion`: fondo Ecognia con la red neuronal, cabecera de la clínica (es de la empresa: su logo, nombre y
+ *   RNC; docs/marca-ecognia.md §2) y el pie «con tecnología de Ecognia» (lo de la plataforma).
+ * - `CargandoValidacion` y `ErrorValidacion`: los dos estados antes de tener el documento.
+ * - Las partes de la tarjeta (`TarjetaValidacion`, `EstadoValidacion`, `SeccionValidacion`…) en ValidacionPartes.tsx.
+ * Sin sesión, sin Personalizar: paleta Ecognia y tema del sistema. Nunca muestra más de lo que la API ya hace público.
+ */
+
+/** Datos públicos de la clínica que emitió el documento (todos opcionales menos el nombre). */
+export interface CentroPublico {
+  nombre: string;
+  logo?: string | null;
+  slogan?: string | null;
+  rnc?: string | null;
+  telefono?: string | null;
+  whatsapp?: string | null;
+  direccion?: string | null;
+}
+
+/** Vidrio de las tarjetas: deja ver la red de fondo sin perder contraste. */
+export const VIDRIO = 'rounded-3xl border border-border/80 bg-card/90 shadow-lg backdrop-blur-xl';
+
+function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }) {
+  const logo = centro?.logo ? urlLogoPublico(centro.logo) : null;
+  const meta = [
+    centro?.rnc && { i: 'id-card', t: `RNC ${centro.rnc}` },
+    centro?.telefono && { i: 'phone', t: centro.telefono },
+    centro?.whatsapp && { i: 'message-circle', t: centro.whatsapp },
+    centro?.direccion && { i: 'map-pin', t: centro.direccion },
+  ].filter(Boolean) as { i: string; t: string }[];
+  return (
+    <header className={cn(VIDRIO, 'grid justify-items-center gap-1 px-5 py-5 text-center animable:animate-entra')}>
+      {/* El logo es el de la clínica; si no subió uno, basta su nombre. Sin clínica todavía (cargando, error), Ecognia. */}
+      {(logo || !centro?.nombre) && (
+        <span data-logo-acceso className="mb-1 inline-flex items-center">
+          {logo ? (
+            <img src={logo} alt={centro?.nombre} className="h-12 max-w-56 object-contain" />
+          ) : (
+            <>
+              <img src={MARCA.logo} alt={MARCA.nombre} className="h-7 w-auto dark:hidden" />
+              <img src={MARCA.logoBlanco} alt={MARCA.nombre} className="hidden h-7 w-auto dark:block" />
+            </>
+          )}
+        </span>
+      )}
+      {centro?.nombre && <p className="m-0 text-lg font-bold tracking-tight break-words">{centro.nombre}</p>}
+      <p className="m-0 text-sm text-muted-foreground">{centro?.slogan || sub}</p>
+      {meta.length > 0 && (
+        <ul className="m-0 mt-1.5 flex list-none flex-wrap justify-center gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground">
+          {meta.map((m) => (
+            <li key={m.i} className="inline-flex min-w-0 items-center gap-1.5 break-words">
+              <Icono n={m.i} className="size-3.5 flex-none" />
+              {m.t}
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+  );
+}
+
+/** Pie: la clínica que verifica y la plataforma que lo hace posible. */
+function Pie({ centro, children }: { centro: CentroPublico | null; children?: ReactNode }) {
+  return (
+    <footer className="grid justify-items-center gap-1 px-2 pb-2 text-center text-xs text-muted-foreground">
+      {children}
+      <p className="m-0">
+        Verificación provista por <b className="text-foreground">{centro?.nombre || 'el centro médico'}</b> · República
+        Dominicana
+      </p>
+      <p className="m-0 inline-flex items-center gap-1.5">
+        <img src={MARCA.letra} alt="" className="h-3.5 w-auto dark:hidden" />
+        <img src={MARCA.letraOscuro} alt="" className="hidden h-3.5 w-auto dark:block" />
+        Con tecnología de <b className="text-foreground">{MARCA.nombre}</b>
+      </p>
+    </footer>
+  );
+}
+
+/** La página completa: cabecera de la clínica, el contenido (estado, tarjeta, acciones) y el pie. */
+export function PaginaValidacion({
+  titulo,
+  centro,
+  sub,
+  pie,
+  children,
+}: {
+  /** Título de la pestaña. */
+  titulo: string;
+  centro: CentroPublico | null;
+  /** Qué se verifica («Verificación de certificados médicos»); el eslogan de la clínica lo reemplaza si existe. */
+  sub: string;
+  /** Líneas extra del pie (hora de la verificación, teléfono para consultas). */
+  pie?: ReactNode;
+  children: ReactNode;
+}) {
+  useHojaAcceso(titulo);
+  return (
+    <div className="grid min-h-dvh justify-items-center p-3 text-foreground sm:p-6">
+      <main className="relative z-10 flex w-full max-w-170 min-w-0 flex-col gap-4">
+        <Cabecera centro={centro} sub={sub} />
+        {children}
+        <Pie centro={centro}>{pie}</Pie>
+      </main>
+    </div>
+  );
+}
+
+/** Mientras llega la respuesta: misma tarjeta, sin saltos. */
+export function CargandoValidacion() {
+  return (
+    <section
+      aria-busy="true"
+      className={cn(VIDRIO, 'grid justify-items-center gap-3 px-6 py-10 text-muted-foreground')}
+    >
+      <Spinner className="size-7" />
+      <p className="m-0 text-sm">Verificando…</p>
+    </section>
+  );
+}
+
+/** No se encontró, el enlace está incompleto o hay demasiados intentos (bloqueado). */
+export function ErrorValidacion({
+  titulo,
+  mensaje,
+  bloqueado,
+  ayuda = 'Si crees que es un error, contacta al centro médico que emitió el documento.',
+  children,
+}: {
+  titulo: string;
+  mensaje: string;
+  bloqueado?: boolean;
+  ayuda?: string | null;
+  /** Debajo: por ejemplo, el formulario del código corto. */
+  children?: ReactNode;
+}) {
+  return (
+    <section role="alert" className={cn(VIDRIO, 'overflow-hidden')}>
+      <div className="grid justify-items-center gap-2 px-6 pt-8 pb-6 text-center">
+        <span className="mb-1 grid size-14 place-items-center rounded-full bg-muted text-muted-foreground">
+          <Icono n={bloqueado ? 'lock' : 'search-x'} className="size-7" />
+        </span>
+        <h1 className="m-0 text-xl font-bold tracking-tight">{bloqueado ? 'Verificación en pausa' : titulo}</h1>
+        <p className="m-0 max-w-110 text-sm text-muted-foreground">{mensaje}</p>
+        {ayuda && <p className="m-0 max-w-110 text-sm text-muted-foreground">{ayuda}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}

@@ -1,5 +1,5 @@
 import { telonCerrar } from '@/lib/telon';
-import { LOGO_ACCESO } from './useHojaAcceso';
+import { LOGO_ACCESO } from '@/marco/hojaPublica';
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
