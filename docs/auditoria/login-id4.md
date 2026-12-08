@@ -50,7 +50,7 @@ intentos y el captcha con credenciales reales.
   Las 11 pruebas de acceso siguen en verde. axe no da hallazgos y nada se desborda de 240 a 1440 px.
 - **L5 y L7** van con la migración de id-5.
 
-## 4. Propuesta nueva para Carlos: hilo neuronal y texto del panel
+## 4. Hilo neuronal y texto del panel (Carlos aprobó L8 y L9, 8-dic-2026; aplicado)
 
 - **L8 · Electrocardiograma.**
   - Hoy: un latido de electro. Habla de salud en general, no de Ecognia.
@@ -64,3 +64,12 @@ intentos y el captcha con credenciales reales.
   - Propuesta: un título que nombre lo que hace Ecognia («Tu clínica, conectada.»), la frase de la marca («Cada dato,
     cuidado como cada paciente.») y las 6 áreas.
   - Se quita el párrafo, que repite las áreas.
+
+**Aplicado:**
+
+- **Hilo neuronal.** `HiloNeuronal.tsx` reemplaza al latido en el login y en las tarjetas de acceso, con los mismos
+  estados de `useEcg`.
+- **Texto del panel.** El título es «Tu clínica, conectada.» y se quitó el párrafo.
+- **Panel centrado.** `.au-brand__mid` lleva `margin-block: auto`, así que en pantallas grandes ya no queda el hueco entre
+  el logo y el título.
+- **CSS.** Se borraron la cruz de respaldo (el logo de Ecognia ya no falta) y `.au-brand__sub`; el contador de CSS bajó.

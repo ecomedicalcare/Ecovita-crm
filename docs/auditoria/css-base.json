@@ -2,8 +2,8 @@
   "fecha": "2026-12-08",
   "totales": {
     "hojas": 199,
-    "lineas": 16042,
-    "hex": 2437,
+    "lineas": 16035,
+    "hex": 2436,
     "important": 268,
     "medias": 656,
     "lineasPhp": 2452,
@@ -59,8 +59,8 @@
     },
     "modulo": {
       "hojas": 107,
-      "lineas": 9083,
-      "hex": 1536,
+      "lineas": 9076,
+      "hex": 1535,
       "important": 147,
       "medias": 416
     },
@@ -239,8 +239,8 @@
     },
     "login": {
       "hojas": 4,
-      "lineasCss": 496,
-      "hex": 74,
+      "lineasCss": 489,
+      "hex": 73,
       "important": 3
     },
     "docmed": {

@@ -127,26 +127,20 @@ html:has(.au-shell) .crm-bg-flow { display: none; } html:has(.au-shell) body { b
 .au-brand__top { display: flex; align-items: center; gap: 12px; }
 .au-brand__logo { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; overflow: hidden; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); }
 .au-brand__logo img { width: 80%; height: 80%; object-fit: contain; }
-/* Sin archivo de logo: cruz médica dibujada con CSS */
-.au-brand__logo.is-sin { position: relative; }
-.au-brand__logo.is-sin::before, .au-brand__logo.is-sin::after { content: ''; position: absolute; background: #ffffff; border-radius: 3px; }
-.au-brand__logo.is-sin::before { width: 7px; height: 20px; }
-.au-brand__logo.is-sin::after { width: 20px; height: 7px; }
 .au-brand__name b { display: block; font-size: 1.05rem; letter-spacing: .07em; font-weight: 800; }
 .au-brand__name small { display: block; margin-top: 4px; font-size: .7rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--au-menta-2); }
-.au-brand__mid { margin-top: auto; display: flex; flex-direction: column; gap: 16px; }
-/* RONDA 21 · CAMBIO — «Sistema de gestión médica integral» y «Cada dato, cuidado como cada paciente.» del mismo tamaño */
+.au-brand__mid { margin-block: auto; display: flex; flex-direction: column; gap: 16px; }   /* id-4: centrado, sin hueco arriba en pantallas grandes */
+/* «Tu clínica, conectada.» y «Cada dato, cuidado como cada paciente.» del mismo tamaño */
 .au-brand__title { margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: clamp(1.6rem, 2.5vw, 2.15rem); line-height: 1.12; letter-spacing: -.02em; }
 .au-brand__lema { font-weight: 700; color: #ffffff; }
 .au-brand__frase { font-weight: 800; color: var(--au-menta); }
-.au-brand__sub { margin: 0; max-width: 46ch; font-size: .97rem; line-height: 1.6; color: rgba(234, 242, 251, .84); }
 .au-mods { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .au-mods li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); font-size: .84rem; font-weight: 600; color: #eaf2fb; }
 .au-mods .crm-ico { color: var(--au-menta); }
-/* Electrocardiograma: el trazo encendido se descubre con clip-path */
+/* Hilo neuronal (HiloNeuronal.tsx, id-4): el trazo encendido se descubre con clip-path */
 .au-ecg { position: relative; height: 52px; margin: 0 -34px; }
 .au-ecg svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.au-ecg polyline { fill: none; stroke: var(--au-ecg); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: stroke .4s; }
+.au-hilo { fill: none; stroke: var(--au-ecg); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: stroke .4s, fill .4s; } .au-hilo circle { fill: var(--au-ecg); stroke: none; }
 .au-ecg__linea { opacity: .22; }
 .au-ecg__on { position: absolute; inset: 0; filter: drop-shadow(0 0 5px var(--au-ecg)); animation: auBarre var(--au-ecg-vel) linear infinite; }
 @keyframes auBarre { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 70% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
@@ -156,7 +150,7 @@ html:has(.au-shell) .crm-bg-flow { display: none; } html:has(.au-shell) body { b
 @keyframes auTiembla { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 /* Latido de las páginas simples (trazos .au-ecg__base / .au-ecg__pulse de auth_layout.php) */
 .au-ecg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.au-ecg__base { stroke: rgba(255, 255, 255, .14); stroke-width: 2; }
+.au-ecg__base { stroke: rgba(255, 255, 255, .14); stroke-width: 2; opacity: .5; }
 .au-ecg__pulse { stroke: var(--au-ecg); stroke-width: 2.6; animation: auRespira var(--au-ecg-vel) ease-in-out infinite; }
 @keyframes auRespira { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 .au-trust { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }

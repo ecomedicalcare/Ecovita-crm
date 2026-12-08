@@ -133,7 +133,6 @@
     .au-brand { min-height: 0; padding: 22px 20px; gap: 16px; border-radius: 22px; }
     .au-brand__mid { margin-top: 0; gap: 10px; }
     .au-brand__title { font-size: 1.45rem; gap: 4px; }
-    .au-brand__sub { font-size: .86rem; line-height: 1.5; }
     .au-mods { display: none; }
     /* RONDA 31 · CAMBIO — en el teléfono vuelven el latido y las insignias (antes: display:none).
        El trazo va más bajo y las insignias en una sola fila, para no alargar la tarjeta. */
