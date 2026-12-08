@@ -1,6 +1,6 @@
 # Plan de formas de entrar (login-3)
 
-> **Estado: propuesta (29-nov-2026).** Carlos pidió hacer «Continuar con Google» y que se le recomienden otras formas,
+> **Estado: acc-1 hecho; acc-2 y acc-3 hechos, esperan las claves de Google y Microsoft (8-dic-2026).** Carlos pidió hacer «Continuar con Google» y que se le recomienden otras formas,
 > pensando en Apple con la huella. Rondas `acc-1` … `acc-4`. Ficha: `docs/modulos/login.md`.
 
 ## 0. Cómo se ve para quien entra (explicado para Carlos, 29-nov)
@@ -68,10 +68,13 @@ acc-3, y las claves se pegan en *Configuraciones › API e Integraciones*.
 
 Cierre de cada ronda: `auditor-seguridad` y `auditor-roles`; CSP sin cambios de `script-src`.
 
-## 4. Decisiones para Carlos
+## 4. Decisiones de Carlos (8-dic-2026: «procede con todos», las recomendadas)
 - **A1.** ¿Orden passkeys → Google → Microsoft? Recomendado: sí.
 - **A2.** ¿Apple ahora (US$99 al año) o después? Recomendado: después; la huella ya llega con las passkeys.
 - **A3.** Al entrar con Google o Microsoft, ¿pedir además el 2FA de Ecognia? Recomendado: sí para administradores y
   superadmin, y no para el resto si su cuenta de Google o Microsoft ya tiene 2FA.
+- Respuestas: A1 sí; A2 Apple después; A3 2FA de Ecognia solo para administradores y superadmin (no se puede saber si
+  la cuenta de Google o Microsoft tiene 2FA, así que el resto entra directo); A4 pendiente: quién crea las claves con
+  `docs/guia-google-microsoft.md`.
 - **A4.** ¿Alguien tiene acceso a la consola de Google Cloud y al portal de Microsoft Entra para crear las aplicaciones?
   Se hacen una sola vez; se deja la guía paso a paso.

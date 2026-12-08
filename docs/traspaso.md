@@ -18,7 +18,7 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 | Lenguaje | **TypeScript** en todo (Node ≥ 20.9) | monorepo npm workspaces |
 | Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. CSS propio del **kit** (sin Tailwind ni librerías de componentes) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
 | API (backend) | **Next.js 15** solo como API (route handlers `app/api/<modulo>/[accion]/route.ts`), JWT con `jose` (access en memoria + refresh en cookie httpOnly), `zod`, `nodemailer`, `bcryptjs` (hash compatible con PHP) | `apps/api/` · lógica en `apps/api/src/modulos/<clave>/` |
-| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **085**) · plan en `docs/postgres/plan.md` |
+| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **086**) · plan en `docs/postgres/plan.md` |
 | Compartido | Tipos, catálogos y reglas que usan la web y la API | `packages/shared/src/` (compilar con `npm run build -w packages/shared`) |
 | PDF / impresos | HTML en el navegador → hojas paginadas (iguales a los mPDF del CRM, tamaño de papel configurable) | en cada módulo (`pdf/`) |
 | Publicación | Un solo sitio **iisnode** en SmarterASP (IIS) sirve API y web; al fusionar a `main` se despliega solo | `docs/despliegue-smarterasp.md` · `tools/empaquetar-smarterasp.sh` |
@@ -196,6 +196,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic (10) · acc-2/acc-3, Google y Microsoft:** Carlos aceptó A1–A3 recomendadas. Botones en el login (solo con
+> claves), unión por correo verificado, vinculación desde Mi perfil, 2FA para admin/superadmin. Migración 085. Falta A4:
+> crear las claves con `docs/guia-google-microsoft.md` y probar la entrada real. Ficha `docs/modulos/login.md`.
+>
 > **8-dic (9) · login-3 / acc-1, llaves de acceso (passkeys):** botón «Entrar con huella o Face ID» en el login y
 > tarjeta «Llaves de acceso» en Mi perfil › Seguridad (agregar con contraseña, renombrar, quitar, correo y bitácora).
 > Migración 084. Ficha `docs/modulos/login.md` §Llaves. Sigue: probar en equipos reales; acc-2 Google y acc-3
@@ -663,7 +667,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
   Certificados, Vademécum), plantillas rápidas con colores y vista previa en documento · #113 Layout libre del collage.
   Ficha completa: `docs/modulos/pacs.md`. PACS **no usó migraciones** (rango 040–049 libre).
 - **Otra cuenta:** Notas de evolución completo (#101–#103), inventario-1 (#107, migración **034**).
-- Migraciones: van por la **085** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
+- Migraciones: van por la **086** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
@@ -745,7 +749,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **13f (8-dic) en PR, sin fusionar hasta que Carlos vea las capturas:** crédito aprobado y límite (permiso nuevo «Aprobar
     crédito a clientes», ficha del contacto, control al emitir).
   - **13g (8-dic):** etiqueta «Cobro» en PACS, Evaluaciones y Certificados y «Servicios facturados sin informe» en la ficha.
-  - **Cierre de fin-13 (8-dic):** auditores y cuadre C80–C96; arreglos en la API (migración **085**). fin-13 completo y apagado. JCE preparada (PR #322, `docs/plan-jce.md`). Antes de
+  - **Cierre de fin-13 (8-dic):** auditores y cuadre C80–C96; arreglos en la API (migración **086**). fin-13 completo y apagado. JCE preparada (PR #322, `docs/plan-jce.md`). Antes de
     activar fin-13: `asesor-legal` (Ley 42-01, retener por deuda), 13f (crédito de empresas) y dar el permiso nuevo. Pendientes de Carlos: las capturas de los botones de la
     Agenda y del selector de Ítems. La otra cuenta no toca Finanzas.
 - **Marco (barra, encabezado, cuenta, pie), rama `claude/focused-heisenberg-lwt4x8` · Carlos aprobó las 5 decisiones (5-dic):**

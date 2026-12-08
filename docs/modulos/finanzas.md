@@ -801,11 +801,11 @@ H8 (`maestros/credito.ts`). Sin migración (usa las columnas de la 081).
   datos ficticios de cada escenario.
 
 ### fin-13 · Cierre (8-dic-2026)
-Pasaron `auditor-flujos` y `auditor-finanzas` (solo lectura) y C80–C96 con datos ficticios. Migración **085**. Arreglado:
+Pasaron `auditor-flujos` y `auditor-finanzas` (solo lectura) y C80–C96 con datos ficticios. Migración **086**. Arreglado:
 - **Puertas manuales (H2, crítico):** con fin-13, el estudio PACS, la evaluación nueva y el certificado sin orden ya no se
   crean a mano (409 «Factura primero»): nacen de su factura o de «Atender sin factura» (`exigirPuertaConOrden`).
 - **Re-facturar lo anulado:** la factura nueva vuelve a ligar la orden anterior del mismo estudio de la cita, con su
-  informe (`religar`); la cita se bloquea al facturar (no choca con «Atender sin factura»). Índice `ordenes_ce_uq` (085).
+  informe (`religar`); la cita se bloquea al facturar (no choca con «Atender sin factura»). Índice `ordenes_ce_uq` (086).
 - **«Por facturar»** de una cita que deja de estar completada se anula. Cada orden sin factura queda en la bitácora
   (`orden_sin_factura`, I8).
 - **Notas de crédito:** la que cierra la factura anula todas sus órdenes (el centavo del redondeo ya no deja una línea

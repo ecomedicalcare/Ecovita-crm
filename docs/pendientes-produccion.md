@@ -12,6 +12,8 @@ poner y comprobar. **Nunca se sube el `.env` real al repositorio**; la referenci
 - [ ] `DB_*`: MySQL del CRM (solo lectura, para la copia en /migracion).
 - [ ] `JWT_ACCESS_SECRET` y `JWT_REFRESH_SECRET`: dos claves largas y **distintas** (`openssl rand -base64 48`).
 - [ ] `DOSFA_CLAVE` (`openssl rand -base64 48`): cifra en la base el secreto del 2FA. Una vez puesta, no se cambia ni se borra.
+- [ ] Google y Microsoft (acc-2/acc-3): crear las claves con `docs/guia-google-microsoft.md` y ponerlas en el `.env` (`GOOGLE_*`, `MICROSOFT_*`). Anotar cuándo vence el secreto de Microsoft.
+- [ ] Correr las migraciones 084 (llaves de acceso) y 085 (Microsoft) al publicar.
 - [ ] `COOKIE_SECURE=true` en cuanto el dominio tenga HTTPS; `COOKIE_SAMESITE=strict`.
 - [ ] `CORS_ORIGINS`: el dominio de Ecognia.
 - [ ] `TURNSTILE_*` o `RECAPTCHA_*`: las mismas claves del `config.php`, **con el dominio de Ecognia agregado** en

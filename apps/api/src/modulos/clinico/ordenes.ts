@@ -74,7 +74,7 @@ export async function ordenesDeFactura(t: Cliente, docId: number, uid: number): 
 /**
  * Re-facturar lo que se anuló (flujo-6 §6): la orden vigente del mismo estudio de la cita (p. ej. «informado» con su
  * factura anulada o su línea acreditada) pasa a la línea nueva con su registro y su informe. Si ya tiene una factura
- * válida, no se crea otra orden (índice `ordenes_ce_uq`, migración 085). Devuelve true si el estudio ya tenía su orden.
+ * válida, no se crea otra orden (índice `ordenes_ce_uq`, migración 086). Devuelve true si el estudio ya tenía su orden.
  */
 async function religar(t: Cliente, ce: number, doc: number, linea: number): Promise<boolean> {
   const o = await uno<{ id: number; valida: boolean }>(`SELECT o.id::int AS id, (d.id IS NOT NULL AND d.estado <> 'anulada' AND NOT coalesce(l.total > 0 AND (SELECT coalesce(sum(n.total), 0)

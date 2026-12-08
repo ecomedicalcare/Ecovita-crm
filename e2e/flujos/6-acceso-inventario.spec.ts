@@ -17,7 +17,7 @@ test.describe('acceso · inventario de funciones', () => {
     await page.getByRole('button', { name: 'Ocultar contraseña' }).first().click();
     await expect(clave).toHaveAttribute('type', 'password');
     await expect(page.locator('#auRecordar')).toBeVisible();
-    await expect(page.locator('a[data-google]')).toHaveAttribute('href', '/api/auth/google');
+    await expect(page.locator('a[data-google]')).toHaveAttribute('href', '/api/auth/google'); // con claves (ficticias en e2e)
     for (const h of ['terminos', 'privacidad', 'cookies']) await expect(page.locator(`a[href="/privacidad#${h}"]`)).toBeVisible();
     const antes = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
     await page.locator('#auTheme').click();

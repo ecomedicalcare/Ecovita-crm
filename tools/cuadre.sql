@@ -249,7 +249,7 @@ SELECT e.numero_estudio, d.numero FROM pacs.estudios e JOIN clinico.ordenes o ON
    AND NOT (coalesce(k.credito_aprobado, false) AND (coalesce(k.limite_credito, 0) = 0 OR (SELECT coalesce(sum((v.total - v.pagado - v.acreditado) * coalesce(nullif(v.tasa_cambio, 0), 1)), 0)
      FROM ventas.documentos v WHERE v.contacto_id = k.id AND v.tipo = 'factura' AND v.estado IN ('emitida', 'parcial', 'vencida') AND v.deleted_at IS NULL) <= k.limite_credito))
    AND EXISTS (SELECT 1 FROM pacs.entregas x WHERE x.estudio_id = e.id AND x.creado_en > o.creado_en);
--- Cierre de fin-13 (auditor-flujos, 8-dic-2026; migración 085)
+-- Cierre de fin-13 (auditor-flujos, 8-dic-2026; migración 086)
 \echo C94 fin-13 mas de una orden vigente (fuera de la ARS) por estudio de la cita (el indice ordenes_ce_uq lo impide)
 SELECT cita_estudio_id, count(*) FROM clinico.ordenes WHERE cita_estudio_id IS NOT NULL AND estado <> 'anulada' AND origen <> 'ars' GROUP BY 1 HAVING count(*) > 1;
 \echo C95 fin-13 orden «Por facturar» de una cita que ya no esta completada

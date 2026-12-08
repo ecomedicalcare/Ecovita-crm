@@ -1,6 +1,7 @@
 import { env } from '@/lib/env';
 import { json, responderError } from '@/lib/http';
 import { claveSitio, tipoCaptcha } from '@/modulos/acceso/captcha';
+import { configurados } from '@/modulos/acceso/externo/proveedores';
 import { marcaAcceso, politica, requisitosPassword } from '@/modulos/acceso/politica';
 import { firmarFormulario } from '@/modulos/acceso/tokens';
 
@@ -25,6 +26,8 @@ export async function GET() {
         req: requisitosPassword(pol),
         confianzaDias: pol.confianzaDias,
         form: await firmarFormulario(),
+        // acc-2/acc-3: botones de Google y Microsoft solo si el servidor tiene sus claves
+        externos: configurados(),
       },
       { headers: { 'Cache-Control': 'no-store' } },
     );

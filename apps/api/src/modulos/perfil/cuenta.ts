@@ -9,7 +9,7 @@ import { segLog, type Peticion } from '../acceso/registro';
 import { fallo, verificarActual } from './actual';
 
 /**
- * Acciones sobre la propia cuenta de perfil.php: actualizar_perfil, cambiar_password y desvincular_google. Mismos textos,
+ * Acciones sobre la propia cuenta de perfil.php: actualizar_perfil, cambiar_password (Google y Microsoft: acceso/externo/perfil.ts). Mismos textos,
  * mismas reglas: cambiar TU correo pide tu contraseña y avisa a la dirección anterior; la contraseña nueva cumple la
  * política y cierra tus otras sesiones (esta sigue abierta).
  */
@@ -60,13 +60,4 @@ export async function cambiarPassword(uid: number, actual: string, nueva: string
   await segLog('cambiar_password', 'Cambió su contraseña desde el perfil', uid, p);
   await avisarUsuario(uid, 'Tu contraseña fue cambiada', 'Contraseña actualizada', ['Se cambió la contraseña de tu cuenta desde tu perfil y se cerraron tus otras sesiones.'], p);
   return { success: true, mensaje: 'Contraseña cambiada. Se cerraron tus sesiones en otros dispositivos.' };
-}
-
-export async function desvincularGoogle(uid: number, pwd: string, p: Peticion): Promise<RespuestaPerfil> {
-  const v = await verificarActual(uid, pwd, p);
-  if (v !== 'ok') return fallo(v, 'Contraseña incorrecta.');
-  await ej('UPDATE seguridad.usuarios SET google_id = NULL WHERE id = :uid', { uid });
-  await segLog('desvincular_google', 'Desvinculó su cuenta de Google', uid, p);
-  await avisarUsuario(uid, 'Se desvinculó tu cuenta de Google', 'Google desvinculado', ['Ya no podrás entrar con «Continuar con Google» hasta volver a vincularla.'], p);
-  return { success: true, mensaje: 'Cuenta de Google desvinculada. Puedes volver a vincularla en tu próximo inicio de sesión con Google.' };
 }

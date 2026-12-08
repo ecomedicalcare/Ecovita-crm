@@ -21,7 +21,9 @@ source e2e/entorno.sh
 export DB_HOST=127.0.0.1 DB_NAME=no_se_usa DB_USER=no_se_usa DB_PASSWORD='' COOKIE_SECURE=false NEXT_TELEMETRY_DISABLED=1 \
   JWT_ACCESS_SECRET="${JWT_ACCESS_SECRET:-e2e-acceso-ficticio-solo-para-pruebas-0123456789}" \
   JWT_REFRESH_SECRET="${JWT_REFRESH_SECRET:-e2e-renovacion-ficticia-solo-para-pruebas-012345}" \
-  CORS_ORIGINS=http://localhost:5173 APP_URL=http://localhost:5173
+  CORS_ORIGINS=http://localhost:5173 APP_URL=http://localhost:5173 \
+  GOOGLE_CLIENT_ID=e2e-google-ficticio GOOGLE_CLIENT_SECRET=e2e-ficticio MICROSOFT_CLIENT_ID=e2e-microsoft-ficticio \
+  MICROSOFT_CLIENT_SECRET=e2e-ficticio MICROSOFT_TENANT=00000000-0000-0000-0000-0000000000e2
 [ "${SIN_BASE:-}" = "1" ] || bash e2e/preparar-base.sh
 # Cada servidor en su propia sesión (setsid) y escribe su PID desde adentro: así --apagar mata su grupo y nada más
 (cd apps/api && LOG="$LOG" setsid sh -c 'echo $$ > "$LOG/api.pid"; exec node server.js' < /dev/null > "$LOG/api.log" 2>&1 &)

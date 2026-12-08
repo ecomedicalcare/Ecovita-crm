@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { DatosPerfil, DatosPerfilEntrada } from '@ecovita/shared';
 import { Boton, Entrada, Icono } from '@/kit';
-import { desvincularGoogle, guardarDatos } from './api';
+import { guardarDatos } from './api';
+import { CuentasExternas } from './CuentasExternas';
 import { PedirPassword } from './PedirPassword';
 import type { useAccion } from './useAccion';
 
 /**
- * Pestaña Mis datos (tab-attributes → actualizar_perfil + desvincular_google): nombre completo (obligatorio, máx. 120),
+ * Pestaña Mis datos (tab-attributes → actualizar_perfil; Google y Microsoft en CuentasExternas): nombre completo (obligatorio, máx. 120),
  * correo y teléfono. Si cambias tu correo se pide tu contraseña (los enlaces de recuperación llegan ahí).
  */
 type Accion = ReturnType<typeof useAccion>;
@@ -15,7 +16,7 @@ export function MisDatos({ d, accion }: { d: DatosPerfil; accion: Accion }) {
   const u = d.usuario;
   const [f, setF] = useState({ nombre: u.nombre, email: u.email, telefono: u.telefono });
   const [ocupado, setOcupado] = useState(false);
-  const [pedir, setPedir] = useState<null | 'correo' | 'google'>(null);
+  const [pedir, setPedir] = useState<null | 'correo'>(null);
   useEffect(() => setF({ nombre: u.nombre, email: u.email, telefono: u.telefono }), [u.nombre, u.email, u.telefono]);
 
   const cambiaCorreo = f.email.trim().toLowerCase() !== u.email.toLowerCase();
@@ -71,26 +72,7 @@ export function MisDatos({ d, accion }: { d: DatosPerfil; accion: Accion }) {
         </div>
       </form>
 
-      <section className="ck-card eco-pf-caja">
-        <div className="eco-pf-caja__head">
-          <h3>
-            <Icono n="link" /> Cuenta de Google
-          </h3>
-          <span className={`ck-fact ${u.google ? 'ck-fact--ok' : ''}`}>{u.google ? 'Vinculada' : 'No vinculada'}</span>
-        </div>
-        <p className="ck-hint">
-          {u.google
-            ? 'Puedes entrar con «Continuar con Google». Si la desvinculas, solo podrás entrar con tu contraseña hasta volver a vincularla.'
-            : 'Se vincula sola la primera vez que entras con «Continuar con Google» usando este mismo correo.'}
-        </p>
-        {u.google && (
-          <div className="eco-pf-pie">
-            <Boton variante="danger-ghost" icono="unlink" onClick={() => setPedir('google')}>
-              Desvincular Google
-            </Boton>
-          </div>
-        )}
-      </section>
+      <CuentasExternas d={d} accion={accion} />
 
       <PedirPassword
         abierto={pedir === 'correo'}
@@ -99,17 +81,6 @@ export function MisDatos({ d, accion }: { d: DatosPerfil; accion: Accion }) {
         boton="Guardar cambios"
         onCerrar={() => setPedir(null)}
         onConfirmar={(pwd) => guardar(pwd)}
-      />
-      <PedirPassword
-        abierto={pedir === 'google'}
-        titulo="Desvincular Google"
-        detalle="Confirma con tu contraseña. Ya no podrás entrar con «Continuar con Google» hasta volver a vincularla."
-        boton="Desvincular"
-        peligro
-        onCerrar={() => setPedir(null)}
-        onConfirmar={async (pwd) => {
-          if (await accion(() => desvincularGoogle(pwd))) setPedir(null);
-        }}
       />
     </div>
   );
