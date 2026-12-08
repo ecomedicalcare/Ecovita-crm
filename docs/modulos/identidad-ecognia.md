@@ -39,7 +39,8 @@ No es un módulo del menú: es la marca de la plataforma (paleta, red neuronal, 
 - sin `transition-all` ni pesos 800 o 900;
 - sin valores fuera de escala, flechas decorativas ni insignias falsas.
 
-Lo que queda son textos. Por ser algo ya migrado, **se muestra a Carlos y solo se aplica lo que apruebe**:
+Lo que queda son textos. Carlos aprobó las 4 propuestas el 8-dic-2026 y ya están aplicadas (P1 incluye los mensajes de la API
+pública: «desde su conexión. Espere unos minutos…» y «Verifique que lo escribió correctamente»):
 
 | # | Hoy | Propuesta | Por qué |
 |---|---|---|---|

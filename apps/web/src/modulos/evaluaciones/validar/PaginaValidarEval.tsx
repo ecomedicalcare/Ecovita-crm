@@ -17,7 +17,7 @@ import { api, ErrorApi } from '@/lib/api';
 const EST: Record<ValidarEval['estado'], [TonoValidacion, string, string, string]> = {
   vigente: ['ok', 'shield-check', 'Evaluación válida', 'Es auténtica, está firmada por el médico y se encuentra vigente.'],
   vencida: ['aviso', 'timer-off', 'Evaluación vencida', 'Es auténtica, pero superó su período de vigencia.'],
-  anulada: ['peligro', 'ban', 'Evaluación anulada', 'Fue invalidada por el centro médico y no tiene valor.'],
+  anulada: ['peligro', 'ban', 'Evaluación anulada', 'Fue anulada por el centro médico y no tiene valor.'],
   sin_firmar: ['aviso', 'pen-line', 'Evaluación sin firmar', 'Se reabrió para corregirla y todavía no se ha vuelto a firmar.'],
 };
 const APTITUD: Record<string, Tono> = { apto: 'ok', apto_restricciones: 'aviso', pendiente: 'info', no_apto: 'peligro' };
@@ -35,7 +35,7 @@ export default function PaginaValidarEval() {
   return (
     <PaginaValidacion titulo={`Validación de evaluación médica · ${ce?.nombre ?? 'Ecognia'}`} centro={ce} sub="Verificación de evaluaciones médicas"
       pie={ce?.telefono && <p className="m-0">Para consultas sobre esta evaluación, llama al centro médico: {ce.telefono}</p>}>
-      {err ? <ErrorValidacion titulo="No se pudo verificar la evaluación" mensaje={err.msg} bloqueado={err.bloqueado} ayuda="Si crees que es un error, contacta al centro médico que la emitió." />
+      {err ? <ErrorValidacion titulo="No se pudo verificar la evaluación" mensaje={err.msg} bloqueado={err.bloqueado} ayuda="Si cree que es un error, comuníquese con el centro médico que la emitió." />
         : !e ? <CargandoValidacion /> : <TarjetaValidacion>
           <EstadoValidacion tono={tono} icono={ico} titulo={t}>
             {s}

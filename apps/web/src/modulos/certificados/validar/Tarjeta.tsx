@@ -12,7 +12,7 @@ import type { ValCert } from './tipos';
 const EST: Record<ValCert['estado'], [TonoValidacion, string, string, string]> = {
   activo: ['ok', 'shield-check', 'Certificado válido', 'Es auténtico y se encuentra vigente.'],
   vencido: ['aviso', 'timer-off', 'Certificado vencido', 'Es auténtico, pero superó su período de vigencia.'],
-  anulado: ['peligro', 'ban', 'Certificado anulado', 'Fue invalidado por el centro médico y no tiene valor legal.'],
+  anulado: ['peligro', 'ban', 'Certificado anulado', 'Fue anulado por el centro médico y no tiene valor legal.'],
 };
 
 export function Tarjeta({ c }: { c: ValCert }) {
@@ -59,9 +59,9 @@ export function Tarjeta({ c }: { c: ValCert }) {
         </div>
       </SeccionValidacion>}
       <NotaValidacion>
-        {activo ? <>Por privacidad, algunos datos se muestran de forma parcial. Compáralos con el documento que tienes en mano; para una verificación completa contacta a <strong>{c.centro.nombre}</strong>.</>
-          : c.estado === 'vencido' ? <>Este certificado fue emitido por <strong>{c.centro.nombre}</strong> pero <strong>ya no está vigente</strong>. Para fines oficiales solicita uno actualizado.</>
-          : <>Este certificado <strong>no tiene validez</strong>. Si te lo presentaron como vigente, comunícate con <strong>{c.centro.nombre}</strong>.</>}
+        {activo ? <>Por privacidad, algunos datos se muestran de forma parcial. Compárelos con el documento que tiene en mano; para una verificación completa, comuníquese con <strong>{c.centro.nombre}</strong>.</>
+          : c.estado === 'vencido' ? <>Este certificado fue emitido por <strong>{c.centro.nombre}</strong> pero <strong>ya no está vigente</strong>. Para fines oficiales, solicite uno actualizado.</>
+          : <>Este certificado <strong>no tiene validez</strong>. Si se lo presentaron como vigente, comuníquese con <strong>{c.centro.nombre}</strong>.</>}
       </NotaValidacion>
     </TarjetaValidacion>
   );

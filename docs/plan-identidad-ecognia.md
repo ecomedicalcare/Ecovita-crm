@@ -237,8 +237,8 @@ con las reglas R1–R14.
   `TarjetaValidacion`, `EstadoValidacion`, `SeccionValidacion`, `DatoValidacion`, `FirmasValidacion`, `AnilloVigencia`…): cabecera de la
   clínica (su logo o su nombre), estado con sello, datos y el pie «con tecnología de Ecognia»; paleta Ecognia, tema del sistema y
   la red neuronal de fondo. Se borraron `vc-*`, `val-*`, `vl-*` y `vp-*` (4 hojas, −205 líneas). Prueba `e2e/flujos/7-validaciones.spec.ts`.
-- **id-7** está hecha: el repaso final dio «liviano» (el estilo pasa limpio). Quedan 4 propuestas de texto (P1–P4 en
-  `docs/modulos/identidad-ecognia.md`) que se aplican solo si Carlos las aprueba.
+- **id-7** está hecha: el repaso final dio «liviano» (el estilo pasa limpio). Las 4 propuestas de texto (P1–P4 en
+  `docs/modulos/identidad-ecognia.md`) las aprobó Carlos y ya están aplicadas.
 - **id-3** está hecha: la guía `docs/marca-ecognia.md` y una sola letra, la del sistema (opción A de Carlos). El login ya no carga Plus Jakarta de Google y la CSP no permite sus dominios. Las plantillas SMS con «ECOMEDICC» esperan la respuesta de Carlos.
 
 ## 9. Decisiones que necesita Carlos

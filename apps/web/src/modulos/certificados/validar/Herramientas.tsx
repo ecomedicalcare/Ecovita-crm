@@ -51,7 +51,7 @@ function Hash({ oficial }: { oficial: string }) {
           sobre ? 'border-primary bg-primary/5' : 'border-border bg-muted/40')}>
         <input type="file" id="val-verif-archivo" accept="application/pdf" className="sr-only" onChange={(e) => void verificar(e.target.files?.[0])} />
         <Icono n="file-text" className="size-6 flex-none text-foreground" />
-        <span>¿Tienes el PDF? Selecciónalo o arrástralo aquí para confirmar que no fue alterado. Se procesa en tu navegador: <b className="text-foreground">no se sube a ningún servidor</b>.</span>
+        <span>¿Tiene el PDF? Selecciónelo o arrástrelo aquí para confirmar que no fue alterado. Se procesa en su navegador: <b className="text-foreground">no se sube a ningún servidor</b>.</span>
       </label>
       <p role="status" aria-live="polite" className={cn('m-0 mt-2 min-h-5 text-sm font-semibold', res.ok === true ? 'text-ok-texto' : res.ok === false ? 'text-destructive-texto' : 'text-muted-foreground')}>
         {res.ok !== null && <Icono n={res.ok ? 'circle-check' : 'circle-x'} className="mr-1.5 inline size-4 align-text-bottom" />}{res.t}
@@ -60,14 +60,14 @@ function Hash({ oficial }: { oficial: string }) {
   );
 }
 
-/** «¿Tienes el código corto?»: cuando el QR no abre, se escribe el código impreso en la copia. */
+/** «¿Tiene el código corto?»: cuando el QR no abre, se escribe el código impreso en la copia. */
 export function FormCodigo({ inicial, enviar }: { inicial: string; enviar: (c: string) => void }) {
   const [cod, setCod] = useState(inicial);
   return (
     <form className="grid justify-items-center gap-2 border-t border-dashed border-border bg-muted/40 px-5 pt-5 pb-6"
       onSubmit={(e) => { e.preventDefault(); enviar(cod.trim().toUpperCase()); }}>
       <label htmlFor="val-codigo-input" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-        <Icono n="keyboard" className="size-4" /> ¿Tienes el código corto del certificado?</label>
+        <Icono n="keyboard" className="size-4" /> ¿Tiene el código corto del certificado?</label>
       <div className="flex flex-wrap justify-center gap-2">
         <Input id="val-codigo-input" maxLength={8} placeholder="A3F7K9M" value={cod} onChange={(e) => setCod(e.target.value)} autoComplete="off" autoCapitalize="characters"
           spellCheck={false} required pattern="[A-Za-z0-9]{6,8}" className="h-11 w-48 text-center font-mono text-lg font-bold tracking-widest uppercase" />

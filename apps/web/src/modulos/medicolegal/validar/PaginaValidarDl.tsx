@@ -13,7 +13,7 @@ import { api } from '@/lib/api';
  * Piezas comunes en components/ecognia/Validacion (ronda id-6).
  */
 const VISTA: Record<VerificacionDl['resultado'], [TonoValidacion, string, string, (c: string) => string]> = {
-  valido: ['ok', 'shield-check', 'Documento auténtico', (c) => `La huella de verificación coincide con el registro de ${c}.`],
+  valido: ['ok', 'shield-check', 'Documento válido', (c) => `La huella de verificación coincide con el registro de ${c}.`],
   anulado: ['peligro', 'ban', 'Documento anulado', () => 'El documento existe, pero fue anulado y ya no tiene validez.'],
   revocado: ['aviso', 'undo-2', 'Consentimiento revocado', () => 'El documento es auténtico, pero el paciente retiró su consentimiento después de firmarlo.'],
   alterado: ['aviso', 'triangle-alert', 'No se pudo verificar', () => 'El código existe, pero la huella no coincide: el documento pudo ser modificado. Comuníquese con la clínica.'],

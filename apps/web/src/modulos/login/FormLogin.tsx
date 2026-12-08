@@ -88,7 +88,7 @@ export function FormLogin({ cfg, activo, oscuro, avisar, limpiar, latir, entrar,
       } catch {
         /* nada */
       }
-      btn.poner('is-ok', 'requiere_2fa' in d ? 'Falta un paso…' : '¡Bienvenido!');
+      btn.poner('is-ok', 'requiere_2fa' in d ? 'Falta un paso…' : 'Entrando…');
       latir('is-ok');
       window.setTimeout(() => {
         if ('requiere_2fa' in d) {

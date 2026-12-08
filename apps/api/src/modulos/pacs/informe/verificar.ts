@@ -24,7 +24,7 @@ const mascara = (doc: string) => {
 const dmy = (f: unknown) => (f ? s(f).slice(0, 10).split('-').reverse().join('/') : null);
 
 async function buscar(token: string, ip: string, clave = 'pacs') {
-  if (!(await permitir(`${clave}:${ip}`, clave === 'pacs' ? 30 : 400, 600))) throw err('Demasiados intentos de verificación desde tu conexión. Espera unos minutos e inténtalo de nuevo.', 429, 'limite');
+  if (!(await permitir(`${clave}:${ip}`, clave === 'pacs' ? 30 : 400, 600))) throw err('Demasiados intentos de verificación desde su conexión. Espere unos minutos e inténtelo de nuevo.', 429, 'limite');
   if (!TOKEN.test(token)) throw err('El código de verificación no es válido. Escanea de nuevo el QR del informe.', 400, 'token');
   const meses = await vigenciaMeses();
   const r = await uno<F>(`SELECT pi.estudio_id::int AS eid, pi.estado_informe AS est, coalesce(pi.version, 1)::int AS ver, pi.medico_firmante_id::int AS mid,

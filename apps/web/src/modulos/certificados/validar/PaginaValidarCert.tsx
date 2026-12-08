@@ -50,7 +50,7 @@ export default function PaginaValidarCert() {
         <p className="m-0">Verificado el {dos(ahora.getDate())}/{dos(ahora.getMonth() + 1)}/{ahora.getFullYear()} a las {dos(ahora.getHours() % 12 || 12)}:{dos(ahora.getMinutes())} {ahora.getHours() < 12 ? 'a. m.' : 'p. m.'}</p>
         {ce?.telefono && <p className="m-0">Para consultas sobre este certificado, llama al centro médico: {ce.telefono}</p>}
       </>}>
-      {err ? <ErrorValidacion titulo="No se pudo verificar el certificado" mensaje={err.msg} bloqueado={err.bloqueado} ayuda="Si crees que es un error, contacta al centro médico que emitió el certificado.">
+      {err ? <ErrorValidacion titulo="No se pudo verificar el certificado" mensaje={err.msg} bloqueado={err.bloqueado} ayuda="Si cree que es un error, comuníquese con el centro médico que emitió el certificado.">
         {!err.bloqueado && <FormCodigo inicial={codigo} enviar={(x) => setSp({ codigo: x })} />}
       </ErrorValidacion> : !c ? <CargandoValidacion /> : <>
         <Tarjeta c={c} />

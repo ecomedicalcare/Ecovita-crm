@@ -12,7 +12,7 @@ const s = (v: unknown) => (v == null ? '' : String(v));
 const dmy = (f: string) => f.slice(0, 10).split('-').reverse().join('/') + f.slice(10);
 
 export async function validarRs(token: string, ip: string) {
-  if (!(await permitir(`rs:${ip}`, 20, 600))) throw new HttpError(429, 'Demasiados intentos de validación desde tu conexión. Espera unos minutos.', 'limite');
+  if (!(await permitir(`rs:${ip}`, 20, 600))) throw new HttpError(429, 'Demasiados intentos de validación desde su conexión. Espere unos minutos.', 'limite');
   if (!/^[a-f0-9]{32}$/.test(token)) throw new HttpError(400, 'El código de verificación no es válido.', 'token');
   const r = await uno<Record<string, unknown>>(`SELECT r.codigo, r.modo, r.resumen, r.anulado_en IS NOT NULL AS anulado,
       to_char(r.emitido_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS fecha,

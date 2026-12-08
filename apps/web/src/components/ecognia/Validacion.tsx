@@ -136,7 +136,7 @@ export function ErrorValidacion({
   titulo,
   mensaje,
   bloqueado,
-  ayuda = 'Si crees que es un error, contacta al centro médico que emitió el documento.',
+  ayuda = 'Si cree que es un error, comuníquese con el centro médico que emitió el documento.',
   children,
 }: {
   titulo: string;
