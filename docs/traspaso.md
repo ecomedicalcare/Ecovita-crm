@@ -735,11 +735,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Rendimiento y afinado (esta cuenta, 8-dic), rama `claude/youthful-newton-xrz702` · plan `docs/plan-rendimiento.md`,
-  aprobado por Carlos:** se conserva la identidad (red, vidrio, islas, sombras, degradado, íconos); la red solo se pausa con
-  una ventana emergente abierta. **Fase 0 hecha:** `tools/rendimiento/medir.cjs` y la línea base en
-  `docs/rendimiento/linea-base.json`. **Fase 1 hecha** (precarga en cola, código inicial 250 KB, caché de `/assets`;
-  números en el plan). PR #338 (fases 0+1+2) abierto. **Fase 2 hecha** (esqueleto de módulo, cifras sin saltos); espera la respuesta de Carlos sobre la animación de entrada y las alertas de Contabilidad. Sigue la fase 3. Nada se fusiona sin el «sube» de Carlos.
+- **Rendimiento y afinado (esta cuenta, 8-dic), rama `claude/youthful-newton-xrz702` · plan `docs/plan-rendimiento.md`:**
+  fases 0, 1 y 2 fusionadas (PR #338). En PR nuevo: alertas de Contabilidad debajo, entrada sin desenfoque, saltos < 0,02
+  en todas las rutas medidas, sesión y datos en paralelo, mediciones de adorno después de pintar (`lib/trasPintar.ts`).
+  El título en el perfil modesto sigue en 2,1–3,0 s (en el normal, 0,3–0,4 s); el análisis de causas está en el plan.
+  Sigue: decidir con Carlos partir el CSS por módulo y aligerar el marco, y luego la fase 3. Nada se fusiona sin su «sube».
 - **Finanzas fin-13 (esta cuenta, 7-dic), rama `claude/upbeat-ride-gb67if`:**
   - PR #303 fusionado: documentos ordenados (fin-13 → fin-14 → fin-10 → fin-11; fin-15 aprobada), flu-6, consulta legal
     y **13a** (migración **081**, `estadoCobro`, C80–C93).

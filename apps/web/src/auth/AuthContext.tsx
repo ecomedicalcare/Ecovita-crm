@@ -2,7 +2,7 @@ import { limpiarConsultas, limpiarVistas } from '@/lib/consulta';
 import { telonCerrar } from '@/lib/telon';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { tienePermiso, type LoginResponse, type PermisoPedido, type UsuarioSesion } from '@ecovita/shared';
-import { api, refrescar, refrescoFalloPorRed, tokens } from '@/lib/api';
+import { api, refrescar, refrescoFalloPorRed, refrescoInicial, tokens } from '@/lib/api';
 
 type Estado = 'cargando' | 'autenticado' | 'anonimo';
 /** Por qué terminó la sesión: el login lo muestra con su aviso (?ok=logout / ?error=sesion_expirada). */
@@ -36,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Al abrir la app: intenta recuperar la sesión con la cookie del refresh token.
   useEffect(() => {
     tokens.alExpirar(() => aplicar(null, 'sesion_expirada'));
-    void refrescar().then((r) => aplicar(r));
+    void refrescoInicial().then((r) => aplicar(r));
   }, [aplicar]);
 
   // Renueva el access token un minuto antes de que venza. Si ya no se puede (inactividad, tope de horas, cuenta

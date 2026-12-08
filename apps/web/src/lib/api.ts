@@ -74,13 +74,18 @@ let falloDeRed = false;
 export const refrescoFalloPorRed = () => falloDeRed;
 
 /** Pide un access token nuevo con la cookie del refresh. Varias llamadas a la vez comparten una sola petición. */
+/** La recuperación de la sesión al abrir la app, una sola vez: la empieza arranque.ts apenas carga el código y
+ *  AuthContext usa la misma respuesta (dos refresh seguidos rotarían el token dos veces). */
+let inicial: Promise<LoginResponse | null> | null = null;
+export const refrescoInicial = () => (inicial ??= refrescar());
+
 export function refrescar(): Promise<LoginResponse | null> {
   refrescando ??= fetch(`${BASE}/api/auth/refresh`, conTope({ method: 'POST', credentials: 'include' }, TOPE_LEER))
     .then(async (res) => {
       falloDeRed = res.status >= 500;
       if (!res.ok) return null;
       const datos = (await res.json()) as LoginResponse;
-      accessToken = datos.accessToken;
+      tokens.set(datos.accessToken); // por tokens.set: así avisa a alEntrar (arranque.ts) apenas hay sesión
       return datos;
     })
     .catch(() => { falloDeRed = true; return null; })

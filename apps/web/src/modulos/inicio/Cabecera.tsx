@@ -55,8 +55,10 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
           <h1 className="ck-title"><span className="ck-title__ico" aria-hidden="true"><Icono n="layout-dashboard" /></span> {saludo}, {nombre}</h1>
           <p className={cn('ck-sub', META)}>
             <span className={PERFIL}><Icono n={perfil.icono} />{perfil.nombre}</span><span>{perfil.lema}</span>
-            <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]}{d ? ` · ${d.rango.etiqueta}` : ''}</span>
-            {d && <IndicadorVivo apagado={actualizando}>{actualizando ? 'Actualizando…' : <Hace iso={d.generado} />}</IndicadorVivo>}
+            {/* Mientras carga ya muestra el período y «Actualizando…»: si aparecían al llegar los datos, la línea crecía y
+                empujaba todo el panel (plan de rendimiento, 8-dic-2026) */}
+            <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]} · {d ? d.rango.etiqueta : etqRango(f.rango)}</span>
+            <IndicadorVivo apagado={actualizando || !d}>{actualizando || !d ? 'Actualizando…' : <Hace iso={d.generado} />}</IndicadorVivo>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">

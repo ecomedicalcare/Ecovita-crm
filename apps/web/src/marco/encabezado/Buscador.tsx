@@ -93,8 +93,9 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
 
   useEffect(() => setActivo(0), [texto]);
   useEffect(() => {
+    if (!abierto) return; // cerrado no hay lista que mover (y medir al montar retrasaba el primer pintado)
     lista.current?.querySelector('.hsr-item.active')?.scrollIntoView({ block: 'nearest' });
-  }, [activo]);
+  }, [activo, abierto]);
 
   const cerrar = (limpiar: boolean) => {
     setAbierto(false);
