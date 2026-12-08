@@ -2,6 +2,7 @@ import type { DatosFicha, FichaPaciente } from '@ecovita/shared';
 import { ETIQUETAS_PACIENTE } from '@ecovita/shared';
 import { COMPLETITUD, faltan, sel, uno } from './filtros';
 import { listasFicha } from './ficha-listas';
+import { sinInforme } from '../clinico/cobroListas';
 
 /**
  * Ficha del paciente (pacientes.php › modo ver). Los datos del paciente, su historia clínica, la empresa y la completitud
@@ -73,5 +74,5 @@ export async function ficha(id: number, puede: PermisosFicha): Promise<DatosFich
     ultimaConsulta = c ?? null;
     tratamientos = await sel('SELECT medicamento, dosis, frecuencia FROM clinico.hc_tratamientos WHERE historia_clinica_id = :h AND activo AND deleted_at IS NULL LIMIT 5', { h });
   }
-  return { paciente: p, ...listas, alergias, ultimaConsulta, tratamientos };
+  return { paciente: p, ...listas, alergias, ultimaConsulta, tratamientos, sin_informe: await sinInforme(id) }; // fin-13g
 }

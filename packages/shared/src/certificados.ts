@@ -14,6 +14,8 @@ export interface IdiomaInfoCert {
 }
 
 export interface CertFila {
+  /** fin-13g: el cobro de su orden (null sin orden, de antes de fin-13 o con fin-13 apagado). */
+  cobro?: import('./cobro-clinico.js').CobroFila | null;
   id: number; numero: string; tipo: TipoCert; estado: string; efectivo: EstadoCert; idioma: IdiomaCert; empresa_id: number | null;
   fecha_emision: string; apto: boolean; qr_token: string; fecha_vencimiento: string | null; dias_vigencia: number | null; dias_restantes: number | null;
   paciente: { id: number; nombre: string; apellido: string; sexo: string | null; documento: string; edad: number | null; foto: string | null };

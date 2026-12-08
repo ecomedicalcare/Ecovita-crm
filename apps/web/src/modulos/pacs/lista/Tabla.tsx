@@ -5,6 +5,7 @@ import { Boton, BotonIcono, Icono, fecha, hace, iniciales, nf, Vacio } from '@/k
 import { rutas } from '../api';
 import { menuFila } from '../acciones';
 import { InformeVig, TagEstado, TagModal, cedula, colorSexo, mesAnio, nombreMed, nombrePac } from '../comun/piezas';
+import { ChipCobro } from '../../ventas/ChipCobro';
 
 /**
  * Tabla de estudios (PacsList.fila de pacs.js) con la lista del kit (.ck-filas, la de Órdenes): franja del estado,
@@ -68,6 +69,7 @@ function Fila({ e, i, op, marcada, alternar, a }: { e: FilaPacs; i: number; op: 
       <div className="px-tags">
         <TagEstado e={e.estado} />
         {urg && <span className="ck-tag ck-tag--danger"><Icono n="siren" /> Urgente</span>}
+        <ChipCobro c={e.cobro} />
         {(e.entregado || e.imagenes > 0) && <span className="px-tags__fila">
           {e.entregado && <span className="px-mini" title={`Entregado el ${fecha(e.entregado)}`}><Icono n="package-check" /></span>}
           {e.imagenes > 0 && <span className="px-mini px-mini--img" title={`${nf(e.imagenes)} imagen(es)`}><Icono n="image" /><b>{nf(e.imagenes)}</b></span>}</span>}

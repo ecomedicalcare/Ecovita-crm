@@ -20,6 +20,8 @@ export interface OpcionesPacs {
 export type EstadoInformePacs = 'borrador' | 'final' | 'corregido';
 export interface PuntoHistPacs { id: number; m: ModalidadPacs; e: EstadoPacs; f: string }
 export interface FilaPacs {
+  /** fin-13g: el cobro de su orden (null sin orden, de antes de fin-13 o con fin-13 apagado). */
+  cobro?: import('../cobro-clinico.js').CobroFila | null;
   id: number; paciente_id: number; numero: string; modalidad: ModalidadPacs; tipo: string; region: string; prioridad: PrioridadPacs;
   urgente: boolean; estado: EstadoPacs; solicitado: string; realizado: string | null; entregado: string | null; imagenes: number;
   paciente: { nombre: string; apellido: string; cedula: string; sexo: string; edad: number | null };

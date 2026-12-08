@@ -3,6 +3,7 @@ import { sel, uno } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
 import { listarIdiomas } from './idiomas';
 import { DESDE, DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, JOIN_MED, SQL_MED, filtros, fmtCedula, idioma, puede, titulo, type Quien } from './comun';
+import { ponerCobro } from '../clinico/cobroListas';
 
 /** Lecturas de la lista de Certificados (certificados.php · modo lista, pulso y datos del formulario). */
 const POR = 15;
@@ -27,6 +28,7 @@ export async function lista(f: Record<string, string | null>): Promise<PaginaCer
       medico: `${titulo(r.msexo)} ${r.medico}`, renovable: r.estado === 'activo' && dr !== null && dr <= DIAS_POR_VENCER,
       destino: (r.destino_pais as string) || null, apostillar: !!r.apostillar, apostillado: !!r.apostillado };
   });
+  await ponerCobro(items, 'certificado'); // fin-13g
   const w2 = filtros(f, false);
   const t = await uno<Record<string, number>>(`SELECT count(*)::int AS total,
       count(*) FILTER (WHERE c.estado = 'activo' AND (c.fecha_vencimiento IS NULL OR c.fecha_vencimiento >= current_date))::int AS activo,

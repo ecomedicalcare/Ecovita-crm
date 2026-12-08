@@ -8,6 +8,7 @@ import { enCrm, rutaHistoria } from '../api';
 import { pdf as pdfHc } from '../../historia/api';
 import { Act, Badge, Btn, Cabecera, Item, VacioPv, diasA, fechaLocal, fechaPv, rd } from './piezas';
 import { copiarTexto } from '@/lib/portapapeles';
+import { ChipCobro } from '../../ventas/ChipCobro';
 import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /** Pestañas Historia clínica, Certificados y Facturación (pac_render_tab_hc, _certs, _factura). */
@@ -124,6 +125,16 @@ export function Facturacion({ d, id, crear }: P & { crear: boolean }) {
         <div className={`pv-money__c${d.saldo > 0 ? ' pv-money__c--debt' : ''}`}><small>Saldo pendiente</small><b>{rd(d.saldo)}</b></div>
       </div>
       {hc?.seguro && <div className="pv-note"><Icono n="shield-check" /> <strong>Seguro:</strong> {hc.seguro}{hc.poliza && ` · Póliza ${hc.poliza}`}</div>}
+      {!!d.sin_informe?.length && <>{/* fin-13g: lo que ya tiene orden y aún no tiene su informe */}
+        <Cabecera ico="file-clock" titulo="Servicios facturados sin informe" sub="Con su orden (facturados, cubiertos o por facturar) y todavía sin informe firmado o documento emitido." />
+        <div className="pv-list">
+          {d.sin_informe.map((x, i) => (
+            <Item key={x.orden} i={i} ico="file-clock" t={x.estudio || x.servicio}
+              s={<>{x.servicio} · {fechaPv(x.fecha)} · {x.registro ? `${x.registro}${x.registro_estado ? ` (${x.registro_estado.replace('_', ' ')})` : ''}` : 'sin abrir'}</>}
+              badge={<ChipCobro c={x.cobro} />} acts={x.ruta ? <Act to={x.ruta} ico="eye" t="Abrir" /> : undefined} />
+          ))}
+        </div>
+      </>}
       {!d.facturas.length ? <VacioPv ico="credit-card" txt="Sin facturas registradas para este paciente." /> : (
         <div className="pv-list">
           {d.facturas.map((f, i) => (

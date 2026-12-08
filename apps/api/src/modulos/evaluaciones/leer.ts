@@ -1,6 +1,7 @@
 import type { EvalFila, OpcionesEval, PaginaEval, PestanaEval, PulsoEval } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { CLINICOS, DESDE, DIAS_REST, POR_V, TAB, clasificar, conTab, filtros, nOrNull, puede, s, sinTildes, type Quien } from './comun';
+import { ponerCobro } from '../clinico/cobroListas';
 
 /** Lecturas de la lista (get_lista, pulso) y lo que necesita la pantalla (permisos, médicos, empresas). */
 const POR = 10; // 10 por página, como el CRM
@@ -24,6 +25,7 @@ export async function lista(f0: Record<string, string | null>): Promise<PaginaEv
     medico: (r.medico as string) ?? null, medico_sexo: (r.msexo as string) ?? null, clasificacion: clasificar(r), doc_id: nOrNull(r.doc_id), tiene_evolucion: !!r.evol,
     paciente: { id: Number(r.pid), nombre: s(r.pn), apellido: s(r.pa), cedula: s(r.pc), pasaporte: s(r.pp), sexo: s(r.ps), email: s(r.pe) },
   }));
+  await ponerCobro(items, 'evaluacion'); // fin-13g
   return { items, total, page, pages, per: POR, desde_n: total ? off + 1 : 0, hasta_n: Math.min(total, off + POR) };
 }
 
