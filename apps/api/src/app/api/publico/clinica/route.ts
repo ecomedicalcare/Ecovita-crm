@@ -13,7 +13,7 @@ export async function GET() {
   const t = (k: string, d = '') => cfgTexto(k, d).then((v) => v.trim());
   const correo = (await t('clinic_privacidad_email')) || (await t('clinic_email'));
   return json({
-    clinica: (await t('clinic_nombre_com')) || (await t('clinic_name', 'ECOMEDICC')), rnc: await t('clinic_rnc'), correo,
+    clinica: (await t('clinic_nombre_com')) || (await t('clinic_name', 'Ecognia')), rnc: await t('clinic_rnc'), correo,
     telefono: await t('clinic_phone'), whatsapp: await t('clinic_whatsapp'), direccion: await t('clinic_address'),
     logo: (await t('clinic_logo_path')) || 'images/logoadmin.png',
   }, { headers: { 'Cache-Control': 'public, max-age=300' } });

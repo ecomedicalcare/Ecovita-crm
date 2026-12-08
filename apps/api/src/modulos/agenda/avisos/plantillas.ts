@@ -38,7 +38,7 @@ export async function plantillaCorreo(tipo: TipoCorreo, c: CitaAviso, etiqueta =
   if (asuntoDb) asunto = poner(asuntoDb, v);
   let cuerpo = await cfgTexto(t.cuerpo);
   if (tipo === 'no_show') {
-    const clinica = (await cfgTexto('clinic_name', 'Ecomedicc')) || 'Ecomedicc', tel = await cfgTexto('clinic_phone'), web = await cfgTexto('clinic_website');
+    const clinica = (await cfgTexto('clinic_name', 'Ecognia')) || 'Ecognia', tel = await cfgTexto('clinic_phone'), web = await cfgTexto('clinic_website');
     v['{clinica}'] = clinica; v['{telefono}'] = tel;
     if (!asuntoDb) asunto = `Sobre su cita del ${fechaCorta(c.fecha)} — ${clinica}`;
     cuerpo ||= 'Reciba un cordial saludo.\n\nNotamos que no le fue posible asistir a su cita de {estudio}, programada para el {fecha} a las {hora}. Entendemos que pueden surgir imprevistos.\n\n'

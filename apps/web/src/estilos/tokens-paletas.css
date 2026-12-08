@@ -1,0 +1,113 @@
+/*
+ * Paletas de la marca Ecognia (docs/plan-identidad-ecognia.md §3; Carlos, 8-dic-2026): «Ecognia» (la del logo,
+ * aguamarina → índigo), «Bruma» (la misma familia, más suave) y «Marea» (aguamarina → azul cielo). Ecognia es la
+ * primera y la predeterminada. Se apoyan en las mismas variables --eco-* que las demás paletas; los botones, los íconos
+ * de título y el indicador de Alternar llevan el degradado igual que Aurora (kit/estilos/ecovita/paleta-aurora.css).
+ * Contraste (claro): #0f766e sobre blanco ≈ 5,5:1; blanco sobre #0d9488 ≈ 3,7:1 (texto en negrita de botón, ≥ 3:1).
+ * En el menú «marino» la barra conserva sus propios colores.
+ */
+html[data-shell='v2'][data-pal='ecognia'] {
+  --eco-g1: #0d9488;
+  --eco-g2: #4f46e5;
+  --eco-acc: #0f766e;
+  --eco-acc2: #4f46e5;
+  --eco-tint: rgba(14, 165, 164, 0.1);
+  --eco-glow: rgba(13, 148, 136, 0.4);
+  --eco-cur-1: rgba(45, 212, 191, 0.24);
+  --eco-cur-2: rgba(56, 189, 248, 0.16);
+  --eco-cur-3: rgba(79, 70, 229, 0.12);
+  --eco-cur-s: rgba(13, 148, 136, 0.08);
+  --eco-act-tx: #0f766e;
+  --eco-grad: linear-gradient(90deg, #0d9488, #4f46e5);
+  --eco-grad-h: linear-gradient(90deg, #14b8a6, #6366f1);
+  --primary: #0f766e;
+}
+html[data-shell='v2'][data-theme='dark'][data-pal='ecognia'] {
+  --eco-acc: #5eead4;
+  --eco-acc2: #a5b4fc;
+  --eco-tint: rgba(94, 234, 212, 0.12);
+  --eco-glow: rgba(45, 212, 191, 0.4);
+  --eco-cur-1: rgba(45, 212, 191, 0.14);
+  --eco-cur-2: rgba(56, 189, 248, 0.08);
+  --eco-cur-3: rgba(99, 102, 241, 0.1);
+  --eco-cur-s: rgba(94, 234, 212, 0.07);
+  --eco-act-tx: #ffffff;
+  --eco-grad: linear-gradient(90deg, #0d8f86, #4338ca);
+  --eco-grad-h: linear-gradient(90deg, #0d9488, #4f46e5);
+  --primary: #2dd4bf;
+}
+
+html[data-shell='v2'][data-pal='bruma'] {
+  --eco-g1: #3f8f89;
+  --eco-g2: #5a7cc0;
+  --eco-acc: #2f7f79;
+  --eco-acc2: #4a6fb5;
+  --eco-tint: rgba(63, 143, 137, 0.1);
+  --eco-glow: rgba(63, 143, 137, 0.36);
+  --eco-cur-1: rgba(127, 199, 192, 0.24);
+  --eco-cur-2: rgba(124, 159, 214, 0.16);
+  --eco-cur-3: rgba(186, 214, 230, 0.22);
+  --eco-cur-s: rgba(63, 143, 137, 0.07);
+  --eco-act-tx: #2f7f79;
+  --eco-grad: linear-gradient(90deg, #3f8f89, #5a7cc0);
+  --eco-grad-h: linear-gradient(90deg, #4fa9a2, #6b8fcf);
+  --primary: #2f7f79;
+}
+html[data-shell='v2'][data-theme='dark'][data-pal='bruma'] {
+  --eco-acc: #8fd9d1;
+  --eco-acc2: #a9c1ec;
+  --eco-tint: rgba(143, 217, 209, 0.12);
+  --eco-glow: rgba(127, 199, 192, 0.34);
+  --eco-cur-1: rgba(127, 199, 192, 0.12);
+  --eco-cur-2: rgba(124, 159, 214, 0.08);
+  --eco-cur-3: rgba(169, 193, 236, 0.08);
+  --eco-cur-s: rgba(143, 217, 209, 0.06);
+  --eco-act-tx: #ffffff;
+  --eco-grad: linear-gradient(90deg, #367d78, #4a66a3);
+  --eco-grad-h: linear-gradient(90deg, #3f8f89, #5a7cc0);
+  --primary: #8fd9d1;
+}
+
+html[data-shell='v2'][data-pal='marea'] {
+  --eco-g1: #0d9488;
+  --eco-g2: #0369a1;
+  --eco-acc: #0f766e;
+  --eco-acc2: #0369a1;
+  --eco-tint: rgba(13, 148, 136, 0.1);
+  --eco-glow: rgba(3, 105, 161, 0.38);
+  --eco-cur-1: rgba(45, 212, 191, 0.24);
+  --eco-cur-2: rgba(14, 165, 233, 0.18);
+  --eco-cur-3: rgba(125, 211, 252, 0.2);
+  --eco-cur-s: rgba(13, 148, 136, 0.08);
+  --eco-act-tx: #0f766e;
+  --eco-grad: linear-gradient(90deg, #0d9488, #0369a1);
+  --eco-grad-h: linear-gradient(90deg, #14b8a6, #0284c7);
+  --primary: #0f766e;
+}
+html[data-shell='v2'][data-theme='dark'][data-pal='marea'] {
+  --eco-acc: #5eead4;
+  --eco-acc2: #7dd3fc;
+  --eco-tint: rgba(94, 234, 212, 0.12);
+  --eco-glow: rgba(14, 165, 233, 0.38);
+  --eco-cur-1: rgba(45, 212, 191, 0.13);
+  --eco-cur-2: rgba(14, 165, 233, 0.1);
+  --eco-cur-3: rgba(125, 211, 252, 0.08);
+  --eco-cur-s: rgba(94, 234, 212, 0.07);
+  --eco-act-tx: #ffffff;
+  --eco-grad: linear-gradient(90deg, #0d8f86, #075985);
+  --eco-grad-h: linear-gradient(90deg, #0d9488, #0369a1);
+  --primary: #2dd4bf;
+}
+
+/* Barra lateral y superior: activo, pasar el puntero y bordes con el tono de la paleta (no en el menú «marino») */
+html[data-shell='v2']:is([data-pal='ecognia'], [data-pal='bruma'], [data-pal='marea']):not([data-side='marino'])
+  :is(.crm-sidebar, .crm-content-header, .crm-atajos, .crm-navbar) {
+  --sg-hov: color-mix(in srgb, var(--eco-g1) 8%, transparent);
+  --sg-act-1: color-mix(in srgb, var(--eco-g1) 16%, transparent);
+  --sg-act-2: color-mix(in srgb, var(--eco-g2) 10%, transparent);
+  --sg-act-bd: color-mix(in srgb, var(--eco-g1) 36%, transparent);
+  --sg-act-tx: var(--eco-act-tx);
+  --sg-live: var(--eco-acc);
+  --sb-acc: var(--eco-acc);
+  --sg-edge: color-mix(in srgb, var(--eco-g1) 12%, transparent);
+}

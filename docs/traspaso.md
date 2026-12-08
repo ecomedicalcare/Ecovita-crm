@@ -191,6 +191,14 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **8-dic · Identidad Ecognia, rondas id-1 e id-2 (Carlos aprobó la mecánica):**
+> - **Paletas.** «Ecognia» (aguamarina → índigo, la del logo) es la primera y la predeterminada; le siguen «Bruma» y «Marea», delante de Aurora. Sus tokens están en `estilos/tokens-paletas.css`, y los degradados de botones e íconos son los de Aurora (`paleta-aurora.css`).
+> - **Red neuronal Ecognia.** Es la corriente predeterminada y la primera de la lista. Es la propuesta A, en `marco/corriente-neuronal.ts`: halo, hilos en los colores de la paleta y pulsos encadenados.
+> - **Pulso de entrada.** Está en `marco/entrada.ts`: cuando el telón se abre y el punto llega a la «i», sale una onda por la red, baja una luz por los íconos del menú y brillan los bordes de las tarjetas. Con el menú colapsado destella el punto de la «E».
+> - **Selector de empresa.** Muestra solo la primera letra de la empresa (no su logo), el logo de Ecognia hace el viaje del punto y, al elegir la empresa, el telón se cierra y el sistema lo abre en su menú.
+> - **Nombre de respaldo.** Donde faltaba el nombre ahora sale «Ecognia» en lugar de «ECOMEDICC», en la web y en la API.
+> - **Quien ya guardó una paleta o un fondo los conserva.** Sigue id-3 … id-7 de `docs/plan-identidad-ecognia.md`.
+
 > **7-dic (3) · Fondo, sombras y KPI (Carlos aprobó los 4 puntos):** sin manchas circulares (Pulso de todos los módulos,
 > Pacientes, cabeceras de paciente, médico, historia, certificados, Gasto Express y tarjetas de empresa); corriente y fondo
 > en claro en gris azulado neutro (la franja ya no usa la paleta) y en oscuro más tenue; sombras `--ck-sh` y del marco

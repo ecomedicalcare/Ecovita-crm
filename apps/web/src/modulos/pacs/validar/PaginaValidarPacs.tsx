@@ -38,7 +38,7 @@ export default function PaginaValidarPacs() {
     api<ValidarPacs>(`/api/publico/pacs?token=${encodeURIComponent(token)}`, { cache: 'no-store' }).then(setV)
       .catch((x) => setErr({ msg: x instanceof ErrorApi ? x.message : 'No se pudo verificar el informe.', bloqueado: x instanceof ErrorApi && x.status === 429 }));
   }, [token]);
-  useEffect(() => { document.title = `Verificación de informe radiológico — ${v?.centro.nombre ?? 'Ecomedicc'}`; }, [v]);
+  useEffect(() => { document.title = `Verificación de informe radiológico — ${v?.centro.nombre ?? 'Ecognia'}`; }, [v]);
   const ce = v?.centro, [tono, ico, t, s] = EST[v?.estado ?? 'sin_firmar'], vale = v?.estado === 'vigente';
   const pdf = async (bajar: boolean) => {
     const w = bajar ? null : window.open('', '_blank');
@@ -53,7 +53,7 @@ export default function PaginaValidarPacs() {
       <main className="vc-wrap">
         <header className="vc-card vc-head">
           {ce?.logo && <img src={urlLogoPublico(ce.logo) ?? ''} alt={ce.nombre} className="vc-head__logo" />}
-          <div className="vc-head__name">{ce?.nombre ?? 'Ecomedicc'}</div>
+          <div className="vc-head__name">{ce?.nombre ?? 'Ecognia'}</div>
           <div className="vc-head__sub">{ce?.slogan || 'Sistema de verificación de informes radiológicos'}</div>
           {ce && <div className="vc-head__meta">{ce.rnc && <span>RNC {ce.rnc}</span>}{ce.telefono && <span><I n="phone" /> {ce.telefono}</span>}
             {ce.whatsapp && <span><I n="message-circle" /> {ce.whatsapp}</span>}{ce.direccion && <span><I n="map-pin" /> {ce.direccion}</span>}</div>}
@@ -88,7 +88,7 @@ export default function PaginaValidarPacs() {
               {vale && <Imagenes token={token} v={v} avisar={setFallo} />}
               <div className="vc-aviso vc-in"><I n="lock" /><div>Este enlace es personal: no lo compartas. Las imágenes y el PDF solo se entregan mientras el informe esté vigente.</div></div>
             </article>}
-        <footer className="vc-foot"><p>Verificación provista por <strong>{ce?.nombre ?? 'Ecomedicc'}</strong> · Sistema de Gestión Médica — República Dominicana</p>
+        <footer className="vc-foot"><p>Verificación provista por <strong>{ce?.nombre ?? 'Ecognia'}</strong> · Sistema de Gestión Médica — República Dominicana</p>
           {ce?.telefono && <p>Para consultas sobre este informe contacta directamente al centro médico: {ce.telefono}</p>}</footer>
       </main>
     </div>

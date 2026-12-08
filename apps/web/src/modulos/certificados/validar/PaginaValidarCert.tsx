@@ -34,7 +34,7 @@ export default function PaginaValidarCert() {
     api<ValCert>(`${B}?${token ? `token=${encodeURIComponent(token)}` : `codigo=${encodeURIComponent(codigo)}`}`, { cache: 'no-store' }).then(setC)
       .catch((e) => setErr({ msg: e instanceof ErrorApi ? e.message : 'No se pudo verificar el certificado.', bloqueado: e instanceof ErrorApi && e.status === 429 }));
   }, [token, codigo]);
-  useEffect(() => { document.title = `Validación de Certificado Médico — ${centro?.nombre ?? 'Ecomedicc'}`; }, [centro]);
+  useEffect(() => { document.title = `Validación de Certificado Médico — ${centro?.nombre ?? 'Ecognia'}`; }, [centro]);
   const pdf = () => api<PdfCert>(`${B}?token=${encodeURIComponent(c!.token)}&pdf=1`, { cache: 'no-store' });
   const ver = async (imprimir: boolean) => {
     const w = window.open('', '_blank'); if (!w) return;
@@ -51,7 +51,7 @@ export default function PaginaValidarCert() {
       <main className="vc-wrap">
         <header className="vc-card vc-head">
           {logo && <img src={logo} alt={ce?.nombre} className="vc-head__logo" />}
-          <div className="vc-head__name">{ce?.nombre ?? 'Ecomedicc'}</div>
+          <div className="vc-head__name">{ce?.nombre ?? 'Ecognia'}</div>
           <div className="vc-head__sub">Sistema de verificación de certificados médicos</div>
           <div className="vc-head__meta">
             {ce?.rnc && <span>RNC {ce.rnc}</span>}{ce?.telefono && <span><I n="phone" /> {ce.telefono}</span>}

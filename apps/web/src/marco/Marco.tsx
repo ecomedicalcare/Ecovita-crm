@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { telonAbrir } from '@/lib/telon';
+import { telonAbrir, telonActivo } from '@/lib/telon';
+import { entradaCrm } from './entrada';
 import { precargarModulos } from '@/modulos/registro';
 import { Aparicion } from './Aparicion';
 import { BarraLateral } from './barra/BarraLateral';
@@ -40,7 +41,8 @@ export function Marco() {
   }, [pathname, search]);
   useLayoutEffect(() => { ponerScroll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Si se llega con el telón puesto (al abrir la app o al entrar): la E vuela al logo del menú y descubre el sistema
-  useEffect(() => void telonAbrir('.crm-sidebar-logo'), []);
+  // y, al terminar, el pulso neuronal de entrada recorre el CRM (entrada.ts)
+  useEffect(() => { const conTelon = telonActivo(); void telonAbrir('.crm-sidebar-logo').then(() => conTelon && entradaCrm()); }, []);
   // Carga única: al entrar al sistema se descargan todas las pantallas, así cada módulo abre al instante
   useEffect(() => precargarModulos(), []);
   return (

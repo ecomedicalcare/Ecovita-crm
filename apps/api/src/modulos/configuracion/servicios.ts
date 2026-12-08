@@ -26,7 +26,7 @@ export async function extraPacs(q: Quien) {
   const u = await cfgTexto('pacs_purga_ultimo_resultado', '');
   let ultimo: unknown = null; try { ultimo = u ? JSON.parse(u) : null; } catch { ultimo = null; }
   return { ...(r ?? {}), plantillas: Object.fromEntries(pl.map((x) => [x.m, x.n])), ultimo, admin: await cfgTexto('smtp_admin_email', ''),
-    centro: (await cfgTexto('clinic_nombre_com', '')) || (await cfgTexto('clinic_name', 'ECOMEDICC')), puedeEliminar: tienePermiso(q.claims.permisos, q.claims.rol, 'puede_eliminar_pacs' as PermisoPedido) };
+    centro: (await cfgTexto('clinic_nombre_com', '')) || (await cfgTexto('clinic_name', 'Ecognia')), puedeEliminar: tienePermiso(q.claims.permisos, q.claims.rol, 'puede_eliminar_pacs' as PermisoPedido) };
 }
 
 /** Inventario: existencia y mínimo de cada artículo activo y los días que faltan para cada vencimiento (la vista recalcula en vivo). */

@@ -33,7 +33,7 @@ export function PaginaVademecum() {
   const [ver, setVer] = useState<number | null>(Number(sp.get('ver')) || null);
   const [med, setMed] = useState<PedidoMed | null>(null);
   const [imp, setImp] = useState(false);
-  const centro = useMarco()?.clinica?.nombreCom || 'Ecomedicc';
+  const centro = useMarco()?.clinica?.nombreCom || 'Ecognia';
   const { datos: perm } = useConsulta(api.CLAVE_PERM, api.permisos, { mantener: true });
   const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true, cadaMs: 60_000 });
   const kl = api.claveLista(f, page);

@@ -11,7 +11,7 @@ import './plantillas-3.css';
  * apostilla, con variables y la vista previa tal como le llega al paciente. En la apostilla, la hoja recibe el sello.
  */
 type Cual = 'cert' | 'apostilla';
-const EJEMPLO: VarsCorreoCert = { paciente: 'María Pérez', numero: 'CERT-2026-0142', tipo: 'Viaje', fecha: '19/11/2026', destino: 'España', centro: 'ECOMEDICC',
+const EJEMPLO: VarsCorreoCert = { paciente: 'María Pérez', numero: 'CERT-2026-0142', tipo: 'Viaje', fecha: '19/11/2026', destino: 'España', centro: 'Clínica Demo',
   enlace: `${location.origin}/validar/certificado?token=ejemplo` };
 const CAMPOS: Record<Cual, [keyof PlantillaCorreoCert, keyof PlantillaCorreoCert]> = { cert: ['asunto', 'cuerpo'], apostilla: ['ap_asunto', 'ap_cuerpo'] };
 

@@ -25,7 +25,7 @@ export async function centroYCfg(): Promise<Pick<PdfDoc, 'centro' | 'cfg'>> {
   const formato = String(await cfgTexto('indicacion_pdf_formato', 'carta')).toLowerCase();
   const n = (k: string, d: number, min: number) => cfgNum(k, d, min, 400);
   return {
-    centro: { nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), especialidad: await cfgTexto('clinic_specialty', 'Unidad Médica Diagnóstica'),
+    centro: { nombre: await cfgTexto('clinic_name', 'Ecognia'), especialidad: await cfgTexto('clinic_specialty', 'Unidad Médica Diagnóstica'),
       direccion: await cfgTexto('clinic_address', 'Santo Domingo, RD'), telefono: await cfgTexto('clinic_phone', ''), whatsapp: await cfgTexto('clinic_whatsapp', ''),
       email: await cfgTexto('clinic_email', ''), rnc: await cfgTexto('clinic_rnc', ''), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))) || 'images/logoadmin.png',
       sello: (await cfgBool('clinic_sello_mostrar', true)) ? (await imgPara(await cfgTexto('clinic_sello_path', ''))) || null : null, sello_mm: await n('clinic_sello_size_mm', 25, 10) },

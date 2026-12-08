@@ -22,7 +22,7 @@ const TIPOS: Record<string, string> = { escolar: 'Certificado Escolar', academic
 
 /** Encabezado de la página pública (logo blanco, RNC, teléfono, WhatsApp, dirección). */
 export async function centroVal() {
-  return { nombre: await cfgTexto('clinic_name', 'Ecomedicc'), logo: (await cfgTexto('clinic_logo_white_path', '')) || 'images/logo-white.png', rnc: await cfgTexto('clinic_rnc', ''),
+  return { nombre: await cfgTexto('clinic_name', 'Ecognia'), logo: (await cfgTexto('clinic_logo_white_path', '')) || 'images/logo-white.png', rnc: await cfgTexto('clinic_rnc', ''),
     telefono: await cfgTexto('clinic_phone', ''), whatsapp: await cfgTexto('clinic_whatsapp', ''), direccion: await cfgTexto('clinic_address', '') };
 }
 

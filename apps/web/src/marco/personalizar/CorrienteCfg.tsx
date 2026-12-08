@@ -32,9 +32,9 @@ export function CorrienteCfg({ prefs, cambiar }: Props) {
         <Opcion key={k} on={c.estilo === k} title={d} onClick={() => poner({ estilo: k })}>
           <Icono n={ICO[k]} /><span>{t}</span><small className="text-center text-2xs leading-snug font-medium text-muted-foreground">{d}</small></Opcion>))}</Opciones>
       <Titulo>Color de la corriente</Titulo>
-      {fila('claro', 'Modo claro', CORRIENTE_NEUTRA_CLARO, 'Neutro gris azulado (predeterminado)')}
+      {fila('claro', 'Modo claro', CORRIENTE_NEUTRA_CLARO, 'Neutro gris azulado (la red neuronal toma la paleta)')}
       {fila('oscuro', 'Modo oscuro', pal, 'El de la paleta (predeterminado)')}
-      <Boton variante="ghost" tamano="sm" className="self-start" disabled={c.estilo === 'flujo' && !c.claro && !c.oscuro} onClick={() => cambiar('corriente_fx', CORRIENTE_DEF)}><Icono n="rotate-ccw" /> Restablecer corriente</Boton>
+      <Boton variante="ghost" tamano="sm" className="self-start" disabled={c.estilo === 'neuronal' && !c.claro && !c.oscuro} onClick={() => cambiar('corriente_fx', CORRIENTE_DEF)}><Icono n="rotate-ccw" /> Restablecer corriente</Boton>
     </div>
   );
 }

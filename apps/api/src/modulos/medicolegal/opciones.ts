@@ -42,7 +42,7 @@ export async function clinicaDl() {
   const t = (k: string, d = '') => cfgTexto(k, d);
   const mmSello = Number(await t('clinic_sello_legal_mm', '44')) || 44;
   return {
-    nombre: await t('clinic_name', 'ECOMEDICC'), comercial: await t('clinic_nombre_com'), eslogan: await t('clinic_slogan'),
+    nombre: await t('clinic_name', 'Ecognia'), comercial: await t('clinic_nombre_com'), eslogan: await t('clinic_slogan'),
     direccion: await t('clinic_address'), telefono: await t('clinic_phone'), whatsapp: await t('clinic_whatsapp'), rnc: await t('clinic_rnc'),
     email: await t('clinic_email'), web: await t('clinic_website'), logo: (await imgPara(await t('clinic_logo_path'))) || 'images/logoinstitucional.png',
     director: { nombre: await t('clinic_director'), cargo: (await t('clinic_director_cargo')) || 'Director Médico', cmd: await t('clinic_director_cmd'),

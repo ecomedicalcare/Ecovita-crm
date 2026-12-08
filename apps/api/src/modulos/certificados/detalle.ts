@@ -109,7 +109,7 @@ export async function pdfDatos(r: R): Promise<PdfCert> {
     cofirmante: r.cid ? { id: Number(r.cid), nombre: String(r.cn ?? ''), apellido: String(r.ca ?? ''), sexo: String(r.cs ?? 'M'), especialidad: String(r.cesp ?? ''), exequatur: String(r.cexe ?? ''),
       cmd: String(r.ccmd ?? ''), firma: sin ? null : s(r.cfirma), sello: sin ? null : s(r.csello) } : null,
     empresa: r.eid ? { nombre: String(r.en ?? ''), nombre_comercial: s(r.enc), logo: s(r.elogo) } : null,
-    centro: { nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), rnc: await cfgTexto('clinic_rnc', '1-32-57510-5'), telefono: await cfgTexto('clinic_phone', '(809) 466-7162'),
+    centro: { nombre: await cfgTexto('clinic_name', 'Ecognia'), rnc: await cfgTexto('clinic_rnc', '1-32-57510-5'), telefono: await cfgTexto('clinic_phone', '(809) 466-7162'),
       whatsapp: await cfgTexto('clinic_whatsapp', '(829) 935-1611'), direccion: await cfgTexto('clinic_address', 'Santo Domingo, RD'), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))) || null,
       logo_mostrar: await cfgBool('clinic_logo_mostrar', true), logo_mm: await n('clinic_logo_width_mm', 22),
       sello: !sin && (await cfgBool('clinic_sello_mostrar', true)) && (await cfgBool('cert_pdf_sello', true)) ? (await imgPara(await cfgTexto('clinic_sello_path', ''))) || null : null, sello_mm: await n('clinic_sello_size_mm', 25) },

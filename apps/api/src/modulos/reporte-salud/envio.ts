@@ -35,7 +35,7 @@ async function emitido(id: number) {
 async function variables(r: Fila) {
   const nombre = s(r.nombre_comercial) || s(r.nombre), f = (r.filtros ?? {}) as Fila, x = (v: string) => v.split('-').reverse().join('/');
   const d = s(f.desde), h = s(f.hasta);
-  return { empresa: nombre, contacto: s(r.contacto_nombre) || `equipo de ${nombre}`, cargo_contacto: s(r.contacto_cargo), clinica: await cfgTexto('clinic_name', 'ECOMEDICC'),
+  return { empresa: nombre, contacto: s(r.contacto_nombre) || `equipo de ${nombre}`, cargo_contacto: s(r.contacto_cargo), clinica: await cfgTexto('clinic_name', 'Ecognia'),
     telefono_clinica: await cfgTexto('clinic_phone', ''), fecha: new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10).split('-').reverse().join('/'),
     periodo: d && h ? `del ${x(d)} al ${x(h)}` : d ? `desde el ${x(d)}` : h ? `hasta el ${x(h)}` : 'todo el historial',
     total_evaluaciones: String(r.total), total_evaluados: String(r.total), codigo: s(r.codigo) };

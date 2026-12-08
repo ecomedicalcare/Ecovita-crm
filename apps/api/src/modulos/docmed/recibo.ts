@@ -9,7 +9,7 @@ import { imgPara } from './archivo';
 /** Recibo QR para impresora térmica (indicaciones-recibo.php): datos del centro, paciente, documento, vigencia y el QR. */
 export async function recibo(q: Quien, id: number, origen: string, demo = false): Promise<ReciboDoc> {
   const b = async (k: string) => (await imCfg(k)) === '1';
-  const centro = { nombre: await cfgTexto('clinic_name', 'Ecomedicc'), especialidad: await cfgTexto('clinic_specialty', ''), rnc: await cfgTexto('clinic_rnc', ''),
+  const centro = { nombre: await cfgTexto('clinic_name', 'Ecognia'), especialidad: await cfgTexto('clinic_specialty', ''), rnc: await cfgTexto('clinic_rnc', ''),
     direccion: await cfgTexto('clinic_address', ''), telefono: await cfgTexto('clinic_phone', ''), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))).trim(), sello: (await imgPara(await cfgTexto('clinic_sello_path', ''))).trim() };
   const cfg = { papel: ((await imCfg('im_recibo_papel')) === '58' ? 58 : 80) as 58 | 80, titulo: await imCfg('im_recibo_titulo'), cedula: await b('im_recibo_cedula'), edad: await b('im_recibo_edad'),
     medico: await b('im_recibo_medico'), docs: await b('im_recibo_docs'), sello: await b('im_recibo_sello'), mensaje: await imCfg('im_recibo_mensaje'), pie: await imCfg('im_recibo_pie') };

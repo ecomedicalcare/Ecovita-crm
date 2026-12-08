@@ -31,14 +31,14 @@ export default function PaginaValidarEval() {
     api<ValidarEval>(`/api/publico/evaluacion?token=${encodeURIComponent(token)}`, { cache: 'no-store' }).then(setE)
       .catch((x) => setErr({ msg: x instanceof ErrorApi ? x.message : 'No se pudo verificar la evaluación.', bloqueado: x instanceof ErrorApi && x.status === 429 }));
   }, [token]);
-  useEffect(() => { document.title = `Validación de evaluación médica — ${e?.centro.nombre ?? 'Ecomedicc'}`; }, [e]);
+  useEffect(() => { document.title = `Validación de evaluación médica — ${e?.centro.nombre ?? 'Ecognia'}`; }, [e]);
   const ce = e?.centro, logo = ce?.logo ? urlLogoPublico(ce.logo) : null, [tono, ico, t, s] = EST[e?.estado ?? 'anulada'];
   return (
     <div className="vc-raiz">
       <main className="vc-wrap">
         <header className="vc-card vc-head">
           {logo && <img src={logo} alt={ce?.nombre} className="vc-head__logo" />}
-          <div className="vc-head__name">{ce?.nombre ?? 'Ecomedicc'}</div>
+          <div className="vc-head__name">{ce?.nombre ?? 'Ecognia'}</div>
           <div className="vc-head__sub">Sistema de verificación de evaluaciones médicas</div>
           {ce && <div className="vc-head__meta">{ce.rnc && <span>RNC {ce.rnc}</span>}{ce.telefono && <span><I n="phone" /> {ce.telefono}</span>}
             {ce.whatsapp && <span><I n="message-circle" /> {ce.whatsapp}</span>}{ce.direccion && <span><I n="map-pin" /> {ce.direccion}</span>}</div>}
@@ -63,7 +63,7 @@ export default function PaginaValidarEval() {
                   <div><dt>Exequátur</dt><dd className="vc-code">{e.medico.exequatur}</dd></div><div><dt>Fecha de la firma</dt><dd>{e.fecha || '—'}</dd></div></dl></section>
               <div className="vc-aviso vc-in"><I n="lock" /><div>Por privacidad, esta página solo confirma el documento. El expediente médico es confidencial y no se publica.</div></div>
             </article>}
-        <footer className="vc-foot"><p>Verificación provista por <strong>{ce?.nombre ?? 'Ecomedicc'}</strong> · Sistema de Gestión Médica — República Dominicana</p>
+        <footer className="vc-foot"><p>Verificación provista por <strong>{ce?.nombre ?? 'Ecognia'}</strong> · Sistema de Gestión Médica — República Dominicana</p>
           {ce?.telefono && <p>Para consultas sobre esta evaluación contacta directamente al centro médico: {ce.telefono}</p>}</footer>
       </main>
     </div>

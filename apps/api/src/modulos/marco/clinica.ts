@@ -25,7 +25,7 @@ export async function datosClinica(): Promise<DatosClinica> {
   if (cache && cache.hasta > Date.now()) return cache.datos;
 
   const d = {
-    nombreCom: 'ECOMEDICC',
+    nombreCom: 'Ecognia',
     rnc: '',
     logo: 'images/logo.png',
     logoBlanco: '',

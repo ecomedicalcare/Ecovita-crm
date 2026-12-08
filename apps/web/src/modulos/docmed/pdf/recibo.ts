@@ -53,10 +53,10 @@ hr { border: 0; border-top: 1.5px dashed #000; margin: 2.3mm 0; }
 @media print { html, body { background: #fff; } .tk { margin: 0 auto; box-shadow: none; padding-top: 1mm; } .tk::before, .tk::after, .acc, .demo { display: none !important; } }`;
   const fila = (a: string, b: string) => `<tr><td>${h(a)}</td><td>${b}</td></tr>`;
   const cuerpo = `<div class="tk">
-${logo ? `<img class="lg" src="${h(logo)}" alt="">` : ''}<div class="cen">${h(c.nombre || 'Ecomedicc')}</div>
+${logo ? `<img class="lg" src="${h(logo)}" alt="">` : ''}<div class="cen">${h(c.nombre || 'Ecognia')}</div>
 ${c.especialidad ? `<div class="sub">${h(c.especialidad)}</div>` : ''}${c.rnc ? `<div class="sub">RNC ${h(c.rnc)}</div>` : ''}${c.direccion ? `<div class="sub">${h(c.direccion)}</div>` : ''}${c.telefono ? `<div class="sub">Tel. ${h(c.telefono)}</div>` : ''}
 <hr><div class="tit">${h(d.cfg.titulo)}</div><div class="nopago">No es comprobante de pago</div>
-${d.cfg.sello ? `<div class="timbre" aria-hidden="true">${sello ? `<img src="${h(sello)}" alt="">` : `<span>${h((c.nombre || 'Ecomedicc').slice(0, 22))}<br>★ ${dmy(new Date().toISOString().slice(0, 10))} ★<br>Documento verificable</span>`}</div>` : ''}
+${d.cfg.sello ? `<div class="timbre" aria-hidden="true">${sello ? `<img src="${h(sello)}" alt="">` : `<span>${h((c.nombre || 'Ecognia').slice(0, 22))}<br>★ ${dmy(new Date().toISOString().slice(0, 10))} ★<br>Documento verificable</span>`}</div>` : ''}
 <hr><div class="nom">${h(p.nombre)}</div><table class="tb">
 ${d.cfg.cedula ? fila(p.doc[0], h(p.doc[1])) : ''}${d.cfg.edad && p.edad != null ? fila('Edad', `${p.edad} año${p.edad === 1 ? '' : 's'}${p.menor ? ' · menor' : ''}`) : ''}
 ${p.tutor ? fila('Tutor', `${h(p.tutor.nombre)}${p.tutor.parentesco ? ` (${h(p.tutor.parentesco.toLowerCase())})` : ''}`) : ''}${p.codigo ? fila('Expediente', h(p.codigo)) : ''}</table>

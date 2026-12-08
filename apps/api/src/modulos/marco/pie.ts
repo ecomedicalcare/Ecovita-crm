@@ -17,7 +17,7 @@ const CLAVES = ['clinic_name', 'clinic_nombre_com', 'clinic_slogan', 'clinic_rnc
 export async function datosPie(): Promise<DatosPie> {
   if (cache && cache.hasta > Date.now()) return cache.datos;
   const d: Record<string, string> = Object.fromEntries(CLAVES.map((k) => [k, '']));
-  d.clinic_name = 'Ecomedicc';
+  d.clinic_name = 'Ecognia';
   try {
     const filas = await sel<{ clave: string; valor: string | null }>('SELECT clave, valor FROM sistema.configuracion WHERE clave IN (:claves)', { claves: CLAVES });
     for (const { clave, valor } of filas) if ((valor ?? '').trim() !== '') d[clave] = (valor ?? '').trim();
@@ -26,7 +26,7 @@ export async function datosPie(): Promise<DatosPie> {
   }
   const limpiar = (p: string) => p.replace(/\\/g, '/').replace(/^\/+/, '');
   const datos: DatosPie = {
-    marca: d.clinic_nombre_com || d.clinic_name || 'Ecomedicc',
+    marca: d.clinic_nombre_com || d.clinic_name || 'Ecognia',
     slogan: d.clinic_slogan ?? '',
     rnc: d.clinic_rnc ?? '',
     telefono: d.clinic_phone ?? '',

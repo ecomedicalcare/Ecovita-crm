@@ -41,7 +41,7 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
   void editar;
 
   const [aptSiempre, toxNormal, clinica, exNormal, obsDef, vigDefecto] = await Promise.all([
-    cfgBool('eval_aptitud_siempre', false), cfgTexto('eval_tox_normal_texto', 'Negativo'), cfgTexto('clinic_name', 'ECOMEDICC'),
+    cfgBool('eval_aptitud_siempre', false), cfgTexto('eval_tox_normal_texto', 'Negativo'), cfgTexto('clinic_name', 'Ecognia'),
     cfgBool('eval_examen_normal_nuevo', true), cfgTexto('eval_obs_default', 'Paciente luce orientado en tiempo, espacio y persona, sin hallazgos patológicos evidentes al momento de la evaluación.'),
     cfgNum('eval_vigencia_dias_default', 90, 0, 3650),
   ]);

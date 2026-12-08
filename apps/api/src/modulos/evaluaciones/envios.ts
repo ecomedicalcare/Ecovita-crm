@@ -42,7 +42,7 @@ export async function correoPaciente(q: Quien, i: I, p: Peticion) {
   if (!correoOk(para)) throw err(para ? `El correo no es válido: ${para}` : 'El paciente no tiene correo registrado. Escríbelo.');
   const adj = (Array.isArray(i.adjuntos) ? i.adjuntos : []).slice(0, 2).map((a) => adjunto(a, 12));
   if (!adj.length) throw err('Elige qué documento enviar.');
-  const clinica = await cfgTexto('clinic_name', 'ECOMEDICC'), tel = await cfgTexto('clinic_phone', ''), pac = `${s(e.pn)} ${s(e.pa)}`.trim();
+  const clinica = await cfgTexto('clinic_name', 'Ecognia'), tel = await cfgTexto('clinic_phone', ''), pac = `${s(e.pn)} ${s(e.pa)}`.trim();
   const asunto = (s(i.asunto).trim() || `Su evaluación médica ${s(e.codigo)} — ${clinica}`).slice(0, 200);
   const cuerpo = (s(i.cuerpo).trim() || `Estimado/a ${pac}:\n\nLe enviamos adjunta su evaluación médica ${s(e.codigo)}.\n\nEste documento contiene información médica confidencial.\n\nAtentamente,\n${clinica}\n${tel}`).slice(0, 8000);
   const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
@@ -90,7 +90,7 @@ export const docDe = (r: I, confirmo: boolean): [DocEnvioEval | null, string] =>
 
 async function variables(emp: I, n: number, periodo: string) {
   const nombre = s(emp.nombre_comercial) || s(emp.nombre);
-  return { empresa: nombre, contacto: s(emp.contacto_nombre) || `equipo de ${nombre}`, cargo_contacto: s(emp.contacto_cargo), clinica: await cfgTexto('clinic_name', 'ECOMEDICC'),
+  return { empresa: nombre, contacto: s(emp.contacto_nombre) || `equipo de ${nombre}`, cargo_contacto: s(emp.contacto_cargo), clinica: await cfgTexto('clinic_name', 'Ecognia'),
     telefono_clinica: await cfgTexto('clinic_phone', ''), fecha: new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10).split('-').reverse().join('/'), periodo,
     total_evaluaciones: String(n), total_evaluados: String(n) };
 }

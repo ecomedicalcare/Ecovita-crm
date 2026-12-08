@@ -46,7 +46,7 @@ export async function datos(q: Quien, origen: string): Promise<DatosPlantillasIm
   r.vence = sumar(hoyRd(), ajustes.indicacion_vigencia_dias);
   return {
     ajustes, porDefecto: porDefecto(), plantillas, uso, pulso: pulso ?? { mes: 0, recetas: 0, vigentes: 0 }, anio: hoyRd().slice(0, 4),
-    clinica: await cfgTexto('clinic_name', 'ECOMEDICC'), telefono: await cfgTexto('clinic_phone', ''),
+    clinica: await cfgTexto('clinic_name', 'Ecognia'), telefono: await cfgTexto('clinic_phone', ''),
     listos: { email: c.email.listo, whatsapp: c.whatsapp.api, sms: c.sms.listo }, muestra: await muestra(), recibo: r,
   };
 }

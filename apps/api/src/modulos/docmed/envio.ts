@@ -59,7 +59,7 @@ export async function datosDoc(id: number, origen: string) {
   const nombre = `${d.pn ?? ''} ${d.pa ?? ''}`.trim(), medico = `${d.ms === 'F' ? 'Dra.' : 'Dr.'} ${d.mn ?? ''}`.trim();
   const vars: Record<string, string> = {
     '{nombre}': String(d.pn ?? '').trim().split(/\s+/)[0] ?? '', '{paciente}': nombre, '{titulo}': T.titulo, '{numero}': String(d.numero_indicacion ?? ''),
-    '{fecha}': dmy(d.fe as string), '{vence}': dmy(vig.vence), '{medico}': medico, '{centro}': await cfgTexto('clinic_name', 'Ecomedicc'),
+    '{fecha}': dmy(d.fe as string), '{vence}': dmy(vig.vence), '{medico}': medico, '{centro}': await cfgTexto('clinic_name', 'Ecognia'),
     '{telefono_centro}': await cfgTexto('clinic_phone', ''), '{enlace}': enlace, '{validar}': validar,
   };
   return {

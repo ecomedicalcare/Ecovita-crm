@@ -21,7 +21,7 @@ const SELLOS: SelloTipoPacs[] = ['medico', 'clinico', 'ambos', 'ninguno'];
 export async function centroPacs() {
   const [logoP, selloP] = await Promise.all([cfgTexto('clinic_logo_path', ''), cfgTexto('clinic_sello_path', '')]);
   return {
-    nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), comercial: await cfgTexto('clinic_nombre_com', ''),
+    nombre: await cfgTexto('clinic_name', 'Ecognia'), comercial: await cfgTexto('clinic_nombre_com', ''),
     slogan: (await cfgTexto('clinic_slogan', '')) || (await cfgTexto('clinic_specialty', 'Unidad Médica Diagnóstica')),
     direccion: await cfgTexto('clinic_address', ''), telefono: await cfgTexto('clinic_phone', ''), whatsapp: await cfgTexto('clinic_whatsapp', ''),
     rnc: await cfgTexto('clinic_rnc', ''), email: await cfgTexto('clinic_email', ''), web: (await cfgTexto('clinic_website', '')) || (await cfgTexto('web_clinica', '')),

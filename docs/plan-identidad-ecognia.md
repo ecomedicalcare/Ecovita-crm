@@ -222,6 +222,14 @@ con las reglas R1–R14.
 | **id-6** | Validaciones públicas a Tailwind + shadcn (`TarjetaValidacion`). | Capturas de las 7 páginas en claro y oscuro. |
 | **id-7** | Cierre: `unslop-ui --surface`, `critique`, `polish`, «Dónde quedamos» en el traspaso y la ficha en `docs/modulos/`. | — |
 
+## 8b. Hecho (8-dic-2026)
+
+- **id-1** (paletas Ecognia, Bruma y Marea) e **id-2** (red neuronal A como fondo predeterminado) están hechas.
+- También se hizo el pulso de entrada: telón → punto a la «i» → onda por la red, el menú y las tarjetas, con el menú abierto o colapsado.
+- El selector de empresa quedó con la inicial, el punto fugaz y el telón.
+- «Ecognia» es ahora el nombre de respaldo.
+- La red B en el login queda para id-5.
+
 ## 9. Decisiones que necesita Carlos
 
 1. ¿Se aprueba la paleta Ecognia (§3) tal como se ve en la captura? ¿Se agregan también Bruma y Marea?

@@ -22,8 +22,8 @@ export async function extraHub(tab: string) {
   return {
     listo: { email: smtp, whatsapp: await listo('whatsapp_api_token', 'whatsapp_phone_number_id'), sms: await listo('twilio_account_sid', 'twilio_auth_token', 'twilio_from_number') },
     mes: { email: de('email'), whatsapp: de('whatsapp'), sms: de('sms') },
-    clinica: (await cfgTexto('clinic_nombre_com', '')) || (await cfgTexto('clinic_name', 'ECOMEDICC')), telefono: await cfgTexto('clinic_phone', ''),
-    remitente: (await cfgTexto('smtp_from_name', '')) || (await cfgTexto('clinic_name', 'Ecomedicc')), correo: await cfgTexto('smtp_from_email', ''), admin: await cfgTexto('smtp_admin_email', ''),
+    clinica: (await cfgTexto('clinic_nombre_com', '')) || (await cfgTexto('clinic_name', 'Ecognia')), telefono: await cfgTexto('clinic_phone', ''),
+    remitente: (await cfgTexto('smtp_from_name', '')) || (await cfgTexto('clinic_name', 'Ecognia')), correo: await cfgTexto('smtp_from_email', ''), admin: await cfgTexto('smtp_admin_email', ''),
     whatsappClinica: await cfgTexto('clinic_whatsapp', ''),
   };
 }
@@ -43,7 +43,7 @@ function porQue(e: { code?: string; responseCode?: number; message?: string }) {
 export async function probarCanal(q: Quien, i: Record<string, unknown>, p: Peticion) {
   const canal = s(i.canal), para = s(i.para).trim();
   if (!cfgPuede(q, 'notificaciones') && !cfgPuede(q, 'smtp')) throw err('No tienes permiso para configurar las notificaciones.', 403, 'sin_permiso');
-  const clinica = (await cfgTexto('clinic_nombre_com', '')) || 'ECOMEDICC';
+  const clinica = (await cfgTexto('clinic_nombre_com', '')) || 'Ecognia';
   let r: { ok: boolean; error?: string; detalle?: string };
   if (canal === 'email') {
     const e = env(), host = (await cfgTexto('smtp_host', e.MAIL_HOST)) || e.MAIL_HOST, user = (await cfgTexto('smtp_username', e.MAIL_USERNAME)) || e.MAIL_USERNAME;

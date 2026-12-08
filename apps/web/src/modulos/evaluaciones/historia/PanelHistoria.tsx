@@ -44,7 +44,7 @@ export function PanelHistoria({ pedido, op, onCerrar }: { pedido: PedidoHistoria
           <Cifras L={L} />
           {L.length > 1 && <Mapa L={L} sel={actual?.id ?? 0} elegir={elegir} />}
           {actual && <Actual e={actual} reciente={reciente} volver={() => reciente && elegir(reciente.id)} op={op} />}
-          {L.length === 1 ? <p className="em-hi__solo"><Icono n="sparkles" /> Esta es su primera evaluación en ECOMEDICC.</p> : <Linea L={L} sel={actual?.id ?? 0} elegir={elegir} />}
+          {L.length === 1 ? <p className="em-hi__solo"><Icono n="sparkles" /> Esta es su primera evaluación en este centro.</p> : <Linea L={L} sel={actual?.id ?? 0} elegir={elegir} />}
         </div>}
     </Panel>
   );

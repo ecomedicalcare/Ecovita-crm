@@ -40,7 +40,7 @@ export async function estadoTv(): Promise<EstadoTv> {
   const hoy = hoyRd();
   const cab = await cfgTexto('tv_cabecera', 'logo');
   const logo = ['logo', 'ambos'].includes(cab) ? await logoTv() : null;
-  const clinica = (await cfgTexto('clinic_nombre_com', '')) || (await cfgTexto('clinic_name', '')) || 'Ecomedicc';
+  const clinica = (await cfgTexto('clinic_nombre_com', '')) || (await cfgTexto('clinic_name', '')) || 'Ecognia';
   const filas = await sel<Record<string, unknown>>(`SELECT c.id, c.nombre, c.paciente_nombre, c.paciente_apellido, c.estudio, c.estado,
       c.hora_inicio_atencion IS NOT NULL AS llamado, floor(extract(epoch FROM now() - c.hora_llegada) / 60)::int AS min_espera,
       floor(extract(epoch FROM now() - c.hora_inicio_atencion))::int AS seg_llamado, t.turno, m.nombre AS mn, m.apellido AS ma, m.sexo AS ms

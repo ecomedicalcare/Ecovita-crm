@@ -42,7 +42,7 @@ export function PanelHistoria({ pedido, op, onCerrar, sel, setSel }: Props) {
           {L.length > 1 && <Mapa L={L} sel={actual?.id ?? 0} elegir={(id) => { setFiltro(''); elegir(id); }} />}
           <Fichas L={L} filtro={filtro} setFiltro={setFiltro} />
           {actual && <Actual e={actual} reciente={reciente} volver={() => reciente && elegir(reciente.id)} meses={d.vigenciaMeses} />}
-          {L.length === 1 ? <p className="px-hi__solo"><Icono n="sparkles" /> Este es su primer estudio en ECOMEDICC.{op.perm.crear && <> <a href={api.rutas.nuevo(p?.id)}>Nuevo estudio</a></>}</p>
+          {L.length === 1 ? <p className="px-hi__solo"><Icono n="sparkles" /> Este es su primer estudio en este centro.{op.perm.crear && <> <a href={api.rutas.nuevo(p?.id)}>Nuevo estudio</a></>}</p>
             : <Linea L={filtro ? L.filter((e) => e.modalidad === filtro) : L} sel={actual?.id ?? 0} elegir={elegir} meses={d.vigenciaMeses} marcadas={sel}
               marcar={(id, on) => setSel(on ? [...new Set([...sel, id])] : sel.filter((x) => x !== id))} />}
         </div>}
