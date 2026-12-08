@@ -9,8 +9,8 @@ import { FormLogin } from './FormLogin';
 import { FormSolicitud } from './FormSolicitud';
 import { FondoAcceso, PanelMarca } from './Marca';
 import { AvisoAcceso, calma, useAviso, useEcg } from './piezas';
-import { aplicarTemaAcceso, useHojaAcceso, LOGO_ACCESO } from './useHojaAcceso';
-import { tituloPestana } from '@/marco/marca';
+import { aplicarTemaAcceso, temaAcceso, useHojaAcceso, LOGO_ACCESO } from './useHojaAcceso';
+import { MARCA, tituloPestana } from '@/marco/marca';
 
 /**
  * Pantalla de acceso = login.php (Ronda 21 «panel dividido», Ronda 31 paneles que cambian de lado) + login.js.
@@ -27,7 +27,8 @@ export function PaginaLogin() {
   const [params] = useSearchParams();
   const [cfg, setCfg] = useState<ConfigAcceso | null>(null);
   const [vista, setVista] = useState<Vista>(params.get('vista') === 'registro' ? 'registro' : 'login');
-  const [oscuro, setOscuro] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark');
+  // El tema que pondrá useHojaAcceso (no el del CRM, que aún puede estar en el <html> al primer render)
+  const [oscuro, setOscuro] = useState(() => temaAcceso() === 'dark');
   const shell = useRef<HTMLElement>(null);
   const tLados = useRef(0);
   const ecg = useEcg();
@@ -93,7 +94,7 @@ export function PaginaLogin() {
     irVista(otra, false);
   };
   const cambiarTema = () => {
-    const d = oscuro ? 'light' : 'dark';
+    const d = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     aplicarTemaAcceso(d);
     try {
       localStorage.setItem('theme', d);
@@ -111,13 +112,12 @@ export function PaginaLogin() {
   };
 
   if (estado === 'autenticado') return <Navigate to={volver || '/'} replace />;
-  const nombre = cfg?.clinica.nombre ?? 'Ecognia';
 
   return (
     <>
       <FondoAcceso />
       <main className="au-shell" id="auShell" data-vista={vista} ref={shell}>
-        <PanelMarca nombre={nombre} logoBlanco={cfg?.clinica.logoBlanco ?? ''} ecg={ecg.ref} />
+        <PanelMarca ecg={ecg.ref} />
         <section className="au-panel">
           {cfg?.registroAbierto && (
             <div className="au-seg" role="tablist" aria-label="Elegir acción">
@@ -144,13 +144,13 @@ export function PaginaLogin() {
               )}
             </div>
           )}
-          <p className="mt-4 mb-0 text-center text-xs leading-relaxed text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2">
+          <p className="mt-4 mb-0 text-center text-xs leading-relaxed text-muted-foreground [&_a]:inline-block [&_a]:py-1.5 [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2">
             Al entrar aceptas los <Link to="/privacidad#terminos">Términos de uso</Link> y la{' '}
             <Link to="/privacidad#privacidad">Política de privacidad</Link>.{' '}
             <Link to="/privacidad#cookies">Cookies</Link>
           </p>
           <footer className="au-panel__foot">
-            <span>© {new Date().getFullYear()} {nombre} · Todos los derechos reservados</span>
+            <span>© {new Date().getFullYear()} {MARCA.nombre} · Todos los derechos reservados</span>
             <button type="button" className="au-theme" id="auTheme" aria-label="Cambiar entre tema claro y oscuro" onClick={cambiarTema}>
               <Icono n="moon" className="au-theme__luna" />
               <Icono n="sun" className="au-theme__sol" />

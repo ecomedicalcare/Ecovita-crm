@@ -1,9 +1,9 @@
 import { useEffect, type RefObject } from 'react';
-import { logoO, MARCA } from '@/marco/marca';
+import { MARCA } from '@/marco/marca';
 import { Icono } from '@/kit';
 
 /**
- * Panel de marca de login.php (Rondas 21 y 31): logo blanco + nombre de la clínica, lema, resumen de lo que abarca el CRM, electrocardiograma y garantías.
+ * Panel de marca del login: el login es de la plataforma, así que siempre lleva Ecognia (docs/marca-ecognia.md §2), lema, resumen de lo que abarca el CRM, electrocardiograma y garantías.
  */
 /**
  * Fondo de las pantallas de acceso: la MISMA corriente sutil del resto del CRM (.crm-bg-flow de shell-v2.css, que
@@ -32,23 +32,16 @@ const MODULOS: [string, string][] = [
   ['package', 'Inventario'],
 ];
 
-export function PanelMarca({ nombre, logoBlanco, ecg }: { nombre: string; logoBlanco: string; ecg: RefObject<HTMLDivElement | null> }) {
+export function PanelMarca({ ecg }: { ecg: RefObject<HTMLDivElement | null> }) {
   return (
-    <section className="au-brand" aria-label={nombre}>
+    <section className="au-brand" aria-label={MARCA.nombre}>
       <div className="au-brand__top">
-        <span className={`au-brand__logo${logoBlanco ? '' : ' eco-sin-caja'}`}>
-          <img
-            src={logoO(logoBlanco, MARCA.letraOscuro)}
-            alt=""
-            onError={(e) => {
-              e.currentTarget.parentElement?.classList.add('is-sin');
-              e.currentTarget.remove();
-            }}
-          />
+        <span className="au-brand__logo eco-sin-caja">
+          <img src={MARCA.letraOscuro} alt="" />
         </span>
         <span className="au-brand__name">
-          <b>{nombre}</b>
-          <small>{MARCA.nombre} · CRM clínico</small>
+          <b>{MARCA.nombre}</b>
+          <small>CRM clínico</small>
         </span>
       </div>
       <div className="au-brand__mid">

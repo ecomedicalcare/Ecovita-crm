@@ -4,7 +4,7 @@ import { cfg, cfgBool, cfgTexto, recargarConfig } from '../../acceso/config';
 import { err, exigir, log, puede, type Quien } from '../comun';
 import { correo, registrar, sms } from './canales';
 import { datosCita, porCorreo, porWhatsapp } from './disparos';
-import { fechaCorta, horaCorta } from './plantillas';
+import { fechaCorta, horaCorta, nombreClinica } from './plantillas';
 
 /**
  * Recordatorios PROGRAMADOS (apiAutoRecordatorios del CRM): cada disparo del esquema (Configuración › Notificaciones,
@@ -47,7 +47,7 @@ export async function correrRecordatorios(): Promise<{ ok: boolean; enviados: nu
       if (d.canal === 'email' && c.email) ok = (await porCorreo('recordatorio', c, d.etiqueta)).ok;
       else if (d.canal === 'whatsapp' && c.telefono) ok = (await porWhatsapp(c)).ok;
       else if (d.canal === 'sms' && c.telefono) {
-        const m = `${d.etiqueta ? `${d.etiqueta}: ` : 'Recordatorio: '}cita para ${c.estudio} el ${fechaCorta(c.fecha)} ${horaCorta(c.fecha)}. — ECOMEDICC`;
+        const m = `${d.etiqueta ? `${d.etiqueta}: ` : 'Recordatorio: '}cita para ${c.estudio} el ${fechaCorta(c.fecha)} ${horaCorta(c.fecha)}. — ${await nombreClinica()}`;
         const r = await sms(c.telefono, m); ok = r.ok;
         await registrar(c.id, 'recordatorio', 'sms', { telefono: c.telefono, mensaje: m, ok: r.ok, error: r.error, proveedor: r.proveedor });
       }

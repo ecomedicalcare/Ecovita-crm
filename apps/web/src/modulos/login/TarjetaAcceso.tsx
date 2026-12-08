@@ -1,10 +1,9 @@
-import { useEffect, useState, type ReactNode, type RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { Icono } from '@/kit';
-import { pedirConfig } from './api';
 import { FondoAcceso } from './Marca';
 import { AvisoAcceso, type Aviso } from './piezas';
-import { logoO, MARCA, tituloPestana } from '@/marco/marca';
+import { MARCA, tituloPestana } from '@/marco/marca';
 import { useHojaAcceso } from './useHojaAcceso';
 import { PuntoLuz } from '@/marco/barra/PuntoLuz';
 
@@ -23,24 +22,18 @@ interface Props {
   aviso: Aviso | null;
   ecg?: RefObject<HTMLDivElement | null>;
   volver?: boolean;
-  /** Solo la marca Ecognia (sin el nombre de la clínica): p. ej. al elegir la empresa. */
-  soloMarca?: boolean;
   children: ReactNode;
 }
 
-export function TarjetaAcceso({ titulo, icono, tono, sub, aviso, ecg, volver = true, soloMarca = false, children }: Props) {
-  const [marca, setMarca] = useState<{ nombre: string; logo: string }>({ nombre: MARCA.nombre, logo: '' });
-  useEffect(() => {
-    void pedirConfig().then((c) => setMarca({ nombre: c.clinica.nombre, logo: c.clinica.logo })).catch(() => undefined);
-  }, []);
+/** Las pantallas de acceso son de la plataforma: siempre el logo de Ecognia, nunca el de la clínica (docs/marca-ecognia.md §2). */
+export function TarjetaAcceso({ titulo, icono, tono, sub, aviso, ecg, volver = true, children }: Props) {
   useHojaAcceso('au-body', tituloPestana(titulo));
   return (
     <>
       <FondoAcceso />
       <main className="au-card" id="auShell">
         <div className="au-card__brand">
-          {soloMarca ? <span className="relative inline-flex"><img src={MARCA.logoSinPunto} alt={MARCA.nombre} className="au-card__marca eco-solo-claro" /><img src={MARCA.logoBlancoSinPunto} alt={MARCA.nombre} className="au-card__marca eco-solo-oscuro" /><PuntoLuz abierto /></span>
-            : marca.logo ? <img src={logoO(marca.logo, MARCA.icono)} alt="" onError={(e) => e.currentTarget.remove()} /> : <><img src={MARCA.letra} alt="" className="eco-solo-claro" /><img src={MARCA.letraOscuro} alt="" className="eco-solo-oscuro" /></>} {!soloMarca && <>{marca.nombre} · {MARCA.nombre}</>}
+          <span className="relative inline-flex"><img src={MARCA.logoSinPunto} alt={MARCA.nombre} className="au-card__marca eco-solo-claro" /><img src={MARCA.logoBlancoSinPunto} alt={MARCA.nombre} className="au-card__marca eco-solo-oscuro" /><PuntoLuz abierto /></span>
         </div>
         <div className="au-card__ecg au-ecg" id="auEcg" aria-hidden="true" ref={ecg}>
           <svg viewBox="0 0 640 60" preserveAspectRatio="none">
