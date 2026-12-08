@@ -1,6 +1,6 @@
 import type { OpcionesCert } from '@ecovita/shared';
 import { abrirMenu, toast } from '@/kit';
-import { anularCert, copiarEnlace, descargarCert, enviarCorreoCert, enviarWhatsAppCert, papeleraCert, verCert } from './acciones';
+import { anularCert, copiarEnlace, emitirCert, descargarCert, enviarCorreoCert, enviarWhatsAppCert, papeleraCert, verCert } from './acciones';
 
 /** Lo que la lista y el detalle le piden a la página (abrir modales y navegar). */
 export interface AccCert {
@@ -18,16 +18,17 @@ export const descargar = (id: number) => { toast('live', 'Generando PDF…', { m
 
 /** Menú ⋮ de cada fila (certificados.php · data-mas). */
 export function menuFila(b: HTMLElement, c: RefCert, a: AccCert) {
-  const activo = c.estado === 'activo', anulado = c.estado === 'anulado', p = a.op.perm;
+  const activo = c.estado === 'activo', anulado = c.estado === 'anulado', borrador = c.estado === 'borrador', p = a.op.perm;
   abrirMenu(b, [
     { ico: 'eye', txt: 'Ver detalle', fn: () => a.ir(c.id) },
+    borrador && p.crear && { ico: 'badge-check', txt: 'Emitir', fn: () => void emitirCert(c.id) },
     { ico: 'monitor', txt: 'Vista imprimible (HTML)', fn: () => ver(c.id) },
     { ico: 'download', txt: 'Descargar PDF', fn: () => descargar(c.id) },
-    { ico: 'link', txt: 'Copiar enlace de validación', fn: () => void copiarEnlace(c.qr_token) },
+    !borrador && { ico: 'link', txt: 'Copiar enlace de validación', fn: () => void copiarEnlace(c.qr_token) },
     activo && p.editar && { ico: 'languages', txt: 'Traducir', fn: () => a.traducir(c.id) },
     c.renovable && p.crear && { ico: 'refresh-cw', txt: 'Renovar', fn: () => a.renovar(c.id, c.numero) },
-    !anulado && { ico: 'mail', txt: 'Enviar por correo', fn: () => void enviarCorreoCert(c.id, '') },
-    !anulado && { ico: 'message-circle', txt: 'Enviar por WhatsApp', fn: () => void enviarWhatsAppCert(c.id, '') },
+    !anulado && !borrador && { ico: 'mail', txt: 'Enviar por correo', fn: () => void enviarCorreoCert(c.id, '') },
+    !anulado && !borrador && { ico: 'message-circle', txt: 'Enviar por WhatsApp', fn: () => void enviarWhatsAppCert(c.id, '') },
     { ico: 'stethoscope', txt: 'Evaluación médica del paciente', fn: () => a.evaluacion(c.paciente_id) },
     ((!anulado && p.anular) || p.eliminar) && '-',
     !anulado && p.anular && { ico: 'ban', txt: 'Anular…', danger: true, fn: () => void anularCert(c.id, c.numero) },

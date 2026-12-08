@@ -12,7 +12,7 @@ import { ESTADOS, TIPOS, cedulaRD, dmy, hora12, iniciales, pctVig, textoVig, DIA
  */
 interface Props { d: PaginaCert; sel: number[]; setSel: (v: number[]) => void; a: AccCert; hayFiltro: boolean; quitarFiltros: () => void; nuevo: () => void }
 
-const EDGE: Record<string, string> = { activo: '#10b981', por_vencer: '#f59e0b', vencido: '#ef4444', anulado: '#94a3b8' };
+const EDGE: Record<string, string> = { borrador: '#f59e0b', activo: '#10b981', por_vencer: '#f59e0b', vencido: '#ef4444', anulado: '#94a3b8' };
 
 export function TablaCert({ d, sel, setSel, a, hayFiltro, quitarFiltros, nuevo }: Props) {
   const ids = d.items.map((c) => c.id), todos = ids.length > 0 && ids.every((x) => sel.includes(x));
@@ -46,13 +46,13 @@ function Fila({ c, i, marcado, alternar, a }: { c: CertFila; i: number; marcado:
   return (
     <div role="row" className={`ck-fila is-click cx-fila cx-fila--${c.efectivo}${marcado ? ' is-sel' : ''}`} style={{ ['--i' as string]: i, ['--k' as string]: EDGE[c.efectivo] ?? t.color }}
       onClick={(ev) => { if (!(ev.target as HTMLElement).closest('a, button, input, label')) a.ir(c.id); }}>
-      <label className="ck-fila__chk"><input type="checkbox" checked={marcado} onChange={alternar} aria-label={`Seleccionar ${c.numero}`} /></label>
+      <label className="ck-fila__chk"><input type="checkbox" checked={marcado} onChange={alternar} aria-label={`Seleccionar ${c.numero || 'borrador'}`} /></label>
       <div className="ck-fila__main ck-rec">
         {foto ? <img src={foto} className="ck-rec__ico cx-foto" alt="" />
           : <span className="ck-rec__ico ck-rec__ico--av" style={{ ['--k' as string]: p.sexo === 'F' ? '#db2777' : '#2563eb' }}>{iniciales(p.nombre, p.apellido)}</span>}
         <div className="ck-rec__t">
           <a className="ck-rec__name cx-link" href={`/certificados/${c.id}`} onClick={(ev) => { ev.preventDefault(); a.ir(c.id); }}>{`${p.nombre} ${p.apellido}`.trim()}</a>
-          <span className="ck-rec__sub">{p.edad ? `${p.edad} años · ` : ''}{doc ? `${doc} · ` : ''}<span className="ck-code">{c.numero}</span></span>
+          <span className="ck-rec__sub">{p.edad ? `${p.edad} años · ` : ''}{doc ? `${doc} · ` : ''}<span className="ck-code">{c.numero || 'Borrador'}</span></span>
         </div>
       </div>
       <div><span className="cx-tipo" style={{ ['--k' as string]: t.color }}><Icono n={t.ico} /> {t.corto}</span>
@@ -65,8 +65,8 @@ function Fila({ c, i, marcado, alternar, a }: { c: CertFila; i: number; marcado:
             {c.apostillar && <SelloApostilla estado={c.apostillado ? 'listo' : 'pendiente'} tam={24} animar={false} />}
           </span>)}</div>
       <div className="ck-fila__t"><span className="ck-fila__lbl">Médico</span><span className="cx-med">{c.medico}</span></div>
-      <div className="ck-fila__t"><span className="ck-fila__lbl">Emitido</span><b>{dmy(c.fecha_emision)}</b><small>{hora12(c.fecha_emision)}</small></div>
-      <div>{c.estado === 'anulado' ? <span className="ck-muted">—</span> : dRest === null ? <span className="ck-muted">Sin vencimiento</span> : (
+      <div className="ck-fila__t"><span className="ck-fila__lbl">Emitido</span>{c.fecha_emision ? <><b>{dmy(c.fecha_emision)}</b><small>{hora12(c.fecha_emision)}</small></> : <span className="ck-muted">Sin emitir</span>}</div>
+      <div>{c.estado === 'anulado' || c.estado === 'borrador' ? <span className="ck-muted">—</span> : dRest === null ? <span className="ck-muted">Sin vencimiento</span> : (
         <div className={`ck-ringwrap${dRest < 0 ? ' is-danger' : dRest <= DIAS_POR_VENCER ? ' is-warn' : ''}`}>
           <span className="ck-ring" style={{ ['--ck-p' as string]: pctVig(dRest, c.dias_vigencia) }}><b>{dRest < 0 ? '!' : dRest}</b></span>
           <span className="ck-ringwrap__t"><b>{textoVig(dRest)}</b><small>{dmy(c.fecha_vencimiento)}</small></span>
@@ -74,7 +74,7 @@ function Fila({ c, i, marcado, alternar, a }: { c: CertFila; i: number; marcado:
       <div><span className={`ck-tag ck-tag--${e.tono}`}><Icono n={e.ico} /> {e.lbl}</span></div>
       <div className="ck-fila__acts">
         <BotonIcono icono="file-text" etiqueta="Ver PDF" onClick={() => ver(c.id)} onContextMenu={(ev) => { ev.preventDefault(); descargar(c.id); }} />
-        {c.estado === 'activo' && a.op.perm.editar ? <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => a.editar(c.id)} />
+        {(c.estado === 'activo' || c.estado === 'borrador') && a.op.perm.editar ? <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => a.editar(c.id)} />
           : c.renovable && a.op.perm.crear ? <BotonIcono icono="refresh-cw" etiqueta="Renovar" className="cx-renov" onClick={() => a.renovar(c.id, c.numero)} /> : null}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => menuFila(ev.currentTarget, ref, a)} />
       </div>

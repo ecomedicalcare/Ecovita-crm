@@ -1,7 +1,8 @@
 /** Certificados médicos (certificados.php): lista, detalle, emisión y PDF. */
 import type { ApostillaCert } from './certificados-apostilla.js';
 export type TipoCert = 'escolar' | 'academico' | 'laboral' | 'viaje' | 'aptitud_fisica' | 'buena_salud';
-export type EstadoCert = 'activo' | 'por_vencer' | 'vencido' | 'anulado';
+/** «borrador» (fin-13d, D6): creado con fin-13 y todavía sin emitir (sin número, QR ni fecha de emisión). */
+export type EstadoCert = 'borrador' | 'activo' | 'por_vencer' | 'vencido' | 'anulado';
 /** 'es' y 'en' son fijos; los demás (fr, pt…) se crean en Plantillas → Idiomas (documentos.certificado_idiomas). */
 export type IdiomaCert = string;
 /** Todo lo que el PDF necesita en un idioma creado por el usuario (traducido con Google al crearlo y editable). */
@@ -68,6 +69,8 @@ export type CertActividad =
 
 /** Datos del PDF (certificados-pdf.php, motor mPDF). El diseño lo pinta la web con el MISMO HTML/CSS. */
 export interface PdfCert {
+  /** fin-13d: borrador o entrega retenida por el cobro; el PDF sale como vista previa (sin firma, sello ni QR). */
+  retenido?: string | null;
   id: number; numero: string; tipo: TipoCert; estado: string; idioma: IdiomaCert; fecha_emision: string; fecha_vencimiento: string | null;
   fecha_anulacion: string | null; motivo_anulacion: string | null; texto_personalizado: string; observaciones: string | null; diagnostico: string | null;
   reposo_dias: number | null; fecha_inicio: string | null; fecha_fin: string | null; qr_token: string; codigo_corto: string | null;

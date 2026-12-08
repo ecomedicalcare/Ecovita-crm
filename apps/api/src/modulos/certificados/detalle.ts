@@ -4,6 +4,7 @@ import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, err, idioma } from './comun';
 import { nombreIdioma, textosIdioma } from './idiomas';
 import { imgPara } from '../docmed/archivo';
+import { retencionPdf } from './emision';
 
 /** Detalle de un certificado (certificados.php · modo ver), datos del PDF (certificados-pdf.php) y validación pública. */
 const SQL = `SELECT c.*, c.id::int AS id, c.fecha_emision::text AS fe, c.fecha_vencimiento::text AS fv, c.fecha_inicio::text AS fi, c.fecha_fin::text AS ff,
@@ -95,22 +96,24 @@ async function firmaSello(r: R) {
 /** Datos del PDF: el certificado + ajustes de Configuraciones (cert_pdf_*, firma/sello y centro). */
 export async function pdfDatos(r: R): Promise<PdfCert> {
   const n = (k: string, d: number) => cfgNum(k, d, 1, 400), fs = await firmaSello(r), idi = idioma(r.idioma_certificado);
+  // fin-13d: el borrador y lo retenido por el cobro salen como vista previa (sin firma, sellos ni QR)
+  const ret = await retencionPdf(Number(r.id), String(r.estado ?? 'activo'), num(r.orden_id)), sin = !!ret;
   return {
-    id: Number(r.id), numero: String(r.numero_certificado ?? ''), tipo: r.tipo_certificado as PdfCert['tipo'], estado: String(r.estado ?? 'activo'), idioma: idi,
+    id: Number(r.id), numero: String(r.numero_certificado ?? ''), tipo: r.tipo_certificado as PdfCert['tipo'], estado: String(r.estado ?? 'activo'), idioma: idi, retenido: ret,
     trad: idi === 'es' || idi === 'en' ? null : await textosIdioma(idi),
     fecha_emision: String(r.fe ?? ''), fecha_vencimiento: s(r.fv), fecha_anulacion: s(r.fa), motivo_anulacion: s(r.motivo_anulacion), texto_personalizado: String(r.texto_personalizado ?? ''),
-    observaciones: s(r.observaciones), diagnostico: s(r.diagnostico), reposo_dias: num(r.reposo_dias), fecha_inicio: s(r.fi), fecha_fin: s(r.ff), qr_token: String(r.qr_token ?? ''),
-    codigo_corto: s(r.codigo_corto), sv: sv(r),
+    observaciones: s(r.observaciones), diagnostico: s(r.diagnostico), reposo_dias: num(r.reposo_dias), fecha_inicio: s(r.fi), fecha_fin: s(r.ff), qr_token: sin ? '' : String(r.qr_token ?? ''),
+    codigo_corto: sin ? null : s(r.codigo_corto), sv: sv(r),
     paciente: { nombre: String(r.pn ?? ''), apellido: String(r.pa ?? ''), cedula: s(r.pc), pasaporte: s(r.pp), sexo: s(r.ps), nacionalidad: s(r.pnac), edad: num(r.edad), fecha_nacimiento: s(r.pfn) },
-    medico: { ...medico(r), firma: s(r.mfirma), sello: s(r.msello), sello_forma: String(r.mforma ?? 'circular') },
+    medico: { ...medico(r), firma: sin ? null : s(r.mfirma), sello: sin ? null : s(r.msello), sello_forma: String(r.mforma ?? 'circular') },
     cofirmante: r.cid ? { id: Number(r.cid), nombre: String(r.cn ?? ''), apellido: String(r.ca ?? ''), sexo: String(r.cs ?? 'M'), especialidad: String(r.cesp ?? ''), exequatur: String(r.cexe ?? ''),
-      cmd: String(r.ccmd ?? ''), firma: s(r.cfirma), sello: s(r.csello) } : null,
+      cmd: String(r.ccmd ?? ''), firma: sin ? null : s(r.cfirma), sello: sin ? null : s(r.csello) } : null,
     empresa: r.eid ? { nombre: String(r.en ?? ''), nombre_comercial: s(r.enc), logo: s(r.elogo) } : null,
     centro: { nombre: await cfgTexto('clinic_name', 'ECOMEDICC'), rnc: await cfgTexto('clinic_rnc', '1-32-57510-5'), telefono: await cfgTexto('clinic_phone', '(809) 466-7162'),
       whatsapp: await cfgTexto('clinic_whatsapp', '(829) 935-1611'), direccion: await cfgTexto('clinic_address', 'Santo Domingo, RD'), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))) || null,
       logo_mostrar: await cfgBool('clinic_logo_mostrar', true), logo_mm: await n('clinic_logo_width_mm', 22),
-      sello: (await cfgBool('clinic_sello_mostrar', true)) && (await cfgBool('cert_pdf_sello', true)) ? (await imgPara(await cfgTexto('clinic_sello_path', ''))) || null : null, sello_mm: await n('clinic_sello_size_mm', 25) },
-    cfg: { firma: fs.firma, sello_medico: fs.sello, qr: await cfgBool('cert_pdf_qr_verificacion', false),
+      sello: !sin && (await cfgBool('clinic_sello_mostrar', true)) && (await cfgBool('cert_pdf_sello', true)) ? (await imgPara(await cfgTexto('clinic_sello_path', ''))) || null : null, sello_mm: await n('clinic_sello_size_mm', 25) },
+    cfg: { firma: fs.firma && !sin, sello_medico: fs.sello && !sin, qr: !sin && (await cfgBool('cert_pdf_qr_verificacion', false)),
       legal: (await cfgBool('cert_pdf_texto_legal', false)) ? (await cfgTexto('cert_texto_legal', '')).trim() : '', pie: (await cfgTexto('cert_texto_pie', '')).trim(),
       firma_w: await n('firma_medico_width_mm', 45), firma_h: await n('firma_medico_height_mm', 12), sello_mm: await n('sello_medico_size_mm', 22),
       sello_w: await n('sello_medico_ancho_mm', 30), sello_h: await n('sello_medico_alto_mm', 18) },

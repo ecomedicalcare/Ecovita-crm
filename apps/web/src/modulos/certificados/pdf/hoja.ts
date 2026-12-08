@@ -37,7 +37,7 @@ function cuerpoHtml(c: PdfCert) {
   const kg = Number(c.sv.peso) || 0, cm = Number(c.sv.talla) || 0, v = imc(kg, cm), cls = clasIMC(v, p.edad ?? 0), tm = cm / 100;
   const peso = c.sv.peso_unidad === 'lbs' && kg > 0 ? r1(kg * 2.20462) : kg;
   const sp = (l: string, val: string, color = '#1e293b', mr = 16) => `<span style="margin-right:${mr}px;white-space:nowrap;"><span style="color:#64748b;font-weight:normal;">${h(l)}</span><span style="color:${color};font-weight:700;margin-left:3px;">${val}</span></span>`;
-  return `${c.estado === 'anulado' ? `<div class="alert-anulado">&#9888; ${h(etq('cert_anulado', i))}${c.fecha_anulacion ? ` &mdash; ${dmyHm(c.fecha_anulacion)}` : ''}${c.motivo_anulacion ? ` | ${h(etq('motivo', i))} ${h(c.motivo_anulacion)}` : ''}</div>` : ''}
+  return `${c.retenido ? `<div class="alert-anulado">&#9888; ${h(c.retenido)}</div>` : ''}${c.estado === 'anulado' ? `<div class="alert-anulado">&#9888; ${h(etq('cert_anulado', i))}${c.fecha_anulacion ? ` &mdash; ${dmyHm(c.fecha_anulacion)}` : ''}${c.motivo_anulacion ? ` | ${h(etq('motivo', i))} ${h(c.motivo_anulacion)}` : ''}</div>` : ''}
 <table class="membrete-table" cellspacing="0" cellpadding="0"><tr>
 <td style="width:80px; vertical-align:middle; padding-right:8px;">${logo ? `<img src="${h(logo)}" style="width:${c.centro.logo_mm}mm; max-height:62px; object-fit:contain;" alt="Logo">` : ''}</td>
 <td style="vertical-align:middle; text-align:left;"><div class="centro-nombre">${h(c.centro.nombre)}</div><div class="centro-sub">${h(etq('unidad_medica_diag', i))}</div>
@@ -45,10 +45,10 @@ function cuerpoHtml(c: PdfCert) {
 <td style="width:140px; vertical-align:top; text-align:right; font-size:8.5px; color:#64748b; padding-left:6px;">
 ${emp ? `<img src="${h(emp)}" style="max-height:30px;max-width:70px;object-fit:contain;"><br><span style="font-size:7px;color:#64748b;">${h(etq('en_convenio_con', i))} ${h(c.empresa!.nombre_comercial || c.empresa!.nombre)}</span><br><br>` : ''}
 ${h(etq('fecha_emision', i))}<br><strong style="color:#1e293b;">${dmyHm(c.fecha_emision)}</strong><br><br>${h(etq('estado', i))}<br>
-<strong style="color:${c.estado === 'activo' ? '#047857' : '#b91c1c'};">${h(etq(c.estado === 'activo' ? 'activo' : 'anulado', i))}</strong>
+<strong style="color:${c.estado === 'activo' ? '#047857' : c.estado === 'borrador' ? '#b45309' : '#b91c1c'};">${h(etq(c.estado === 'activo' || c.estado === 'borrador' ? c.estado : 'anulado', i))}</strong>
 ${dr !== null ? `<br><br>${h(etq('vigencia', i))}<br><strong style="color:${dr > 0 ? '#047857' : '#b91c1c'};">${dr > 0 ? `${dr} ${h(etq('dias', i))}` : h(etq('vencido', i))}</strong><br><span style="font-size:7.5px; color:#64748b;">${h(etq('vence', i))} ${dmy(c.fecha_vencimiento)}</span>`
     : `<br><br>${h(etq('documento_oficial', i))}<br><span style="font-size:7.5px; color:#64748b;">${h(etq('uso_medico_exclusivo', i))}</span>`}
-<br><br><span class="cert-num-badge">${h(c.numero)}</span></td></tr></table>
+<br><br><span class="cert-num-badge">${h(c.numero || etq('borrador', i))}</span></td></tr></table>
 <div class="cert-title"><h1>${h(etq('certificado_medico', i))}</h1></div>
 <div class="cert-text-block">${html}</div>
 ${c.cfg.legal && i === 'es' ? `<div style="margin:6px 0 2px;padding:5px 9px;border-left:2px solid #94a3b8;font-size:9px;line-height:1.45;color:#475569;font-style:italic;">${h(c.cfg.legal).replace(/\n/g, '<br />')}</div>` : ''}

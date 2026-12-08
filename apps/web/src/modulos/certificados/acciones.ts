@@ -1,5 +1,5 @@
 import { confirmar, toast } from '@/kit';
-import { enviar, pdfDatos } from './api';
+import { enviar, pdfDatos, refrescar } from './api';
 import { aBase64 } from '../docmed/pdf/bytes';
 import { bytesCert, descargarCert, verCert } from './pdf/archivo';
 import { urlValidarCert } from './pdf/hoja';
@@ -32,6 +32,14 @@ export async function papeleraCert(ids: number[], numero = '', motivoObligatorio
     toast('ok', x.msg, { accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { ids: x.ids }).then((y) => toast('ok', y.msg)).catch(err) } });
     return true;
   } catch (e) { err(e); return false; }
+}
+
+/** fin-13d (D6): «Emitir» un borrador: recibe número, código y QR, y pasa la barrera del cobro. */
+export async function emitirCert(id: number) {
+  const r = await confirmar({ icon: 'question', title: '¿Emitir el certificado?', html: 'Recibe su número y su código de verificación. Después solo se corrige con «Editar» o se anula.',
+    confirmButtonText: 'Emitir' });
+  if (!r.isConfirmed) return false;
+  try { toast('ok', (await enviar('emitir', { cert_id: id })).msg); refrescar(); return true; } catch (e) { err(e); return false; }
 }
 
 export async function copiarEnlace(token: string) {

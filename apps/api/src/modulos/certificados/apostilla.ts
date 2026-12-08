@@ -7,6 +7,7 @@ import { correo } from '../agenda/avisos/canales';
 import { baseUrl } from '../docmed/envio';
 import { err, exigir, log, puede, type Quien } from './comun';
 import { TIPO } from './detalle';
+import { exigirEntregaCert } from './emision';
 
 /**
  * Apostilla del certificado (pedido de Carlos, 19-nov-2026): subir el documento que vuelve apostillado del MIREX (carpeta
@@ -52,6 +53,7 @@ export async function subir(q: Quien, id: number, archivo: File, p: Peticion) {
   exigir(puede(q, 'puede_editar_certificados'), 'No tienes permiso para adjuntar la apostilla.');
   const c = await cert(id);
   if (c.estado === 'anulado') throw err('El certificado está anulado.', 409, 'anulado');
+  if (c.estado === 'borrador') throw err('Emite el certificado antes de subir su apostilla.', 409, 'borrador');
   const g = await guardarArchivo(`certificados/${id}`, Buffer.from(await archivo.arrayBuffer()));
   const nombre = (archivo.name || `Apostilla_${s(c.n)}.${g.ext}`).replace(/[\\/<>:"|?*\u0000-\u001f]/g, '_').slice(0, 160);
   await ej(`UPDATE documentos.certificados SET apostillar = true, apostilla_ruta = :r, apostilla_ext = :x, apostilla_nombre = :n, apostilla_subida_en = now(),
@@ -83,6 +85,7 @@ export async function enviar(q: Quien, i: Record<string, unknown>, p: Peticion, 
   exigir(puede(q, 'puede_ver_certificados'));
   const id = Number(i.cert_id) || 0, c = await cert(id);
   if (c.estado === 'anulado') throw err('El certificado está anulado: no se puede enviar.');
+  await exigirEntregaCert(q, id, p); // fin-13d: la apostilla es una entrega
   if (!c.ruta) throw err('Primero sube el documento apostillado.');
   const destino = String(i.destino ?? '').trim() || s(c.email);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)) throw err(destino ? `El correo no es válido: ${destino}` : 'El paciente no tiene correo registrado. Indícalo manualmente.');

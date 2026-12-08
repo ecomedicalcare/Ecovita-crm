@@ -730,3 +730,27 @@ que se ponga `fin13_desde`.
 - **Falta (13d-2):** Certificados, Notas y el reporte de salud, que esperan D6 y D7. La validación pública de la
   evaluación (solo dice si es auténtica) no se retiene.
 
+### fin-13d · parte 2: Certificados, Notas y reporte de salud (8-dic-2026)
+D6 y D7 de Carlos con la misma barrera (`clinico/barrera.ts`). Migración **083**. Todo apagado mientras `fin13_desde` esté
+vacío: entonces el certificado se emite al crear, como siempre.
+- **Certificado en borrador (D6, `certificados/emision.ts`):** con fin-13 nace en `borrador`, ligado a la orden de
+  certificado del paciente (la pedida o la más vieja sin certificado), **sin número, código corto, QR ni fecha de emisión**.
+  Se edita, se traduce o se anula como uno activo. **«Emitir»** pasa la barrera de firmar (lo atendido sin factura no se
+  emite, salvo urgente) y, en la misma transacción, le da número, código, QR, emisión y vencimiento. Así la numeración no
+  deja huecos. Migración 083: `emitido_por`, CHECK de estados (`borrador`, `activo`, `vencido`, `anulado`) y de borrador
+  sin número, índices de borradores y de órdenes de certificado libres.
+- **Entregar el certificado:** el borrador no se envía ni se apostilla; lo emitido se envía (correo, WhatsApp, apostilla)
+  solo si su orden lo permite y con «Entregar informes y documentos». El PDF del borrador y el retenido salen como vista
+  previa (sin firma, sellos ni QR, con el aviso `retenido`); el QR público da 403 `entrega_retenida` hasta que se pague,
+  salvo que ya se haya entregado.
+- **Pantalla de Certificados:** estado «Borrador» (lista, detalle, PDF), botón **«Emitir»** y «Vista previa» en el
+  borrador, sin «Enviar» ni «Verificación» hasta emitirlo; el modal dice «Borrador guardado» y no envía nada.
+- **Notas de evolución (D7):** firmar no se bloquea (registrar la atención es obligación legal). El PDF hereda la orden
+  de su evaluación o consulta: retenida, sale sin firma ni sello y con el aviso.
+- **Reporte de salud:** el emitido «Para la empresa» hereda la entrega de cada evaluación que reúne. Con alguna
+  retenida, «Enviar a la empresa» responde 409 con sus códigos y el PDF sale sin firma, sello ni QR. La validación
+  pública del reporte (solo totales) no se retiene.
+- **Historia clínica (D7):** la consulta se cierra siempre; recetas e indicaciones nunca se retienen (sin cambios).
+- **Probado** con datos ficticios (21 casos): borrador, emitir con saldo, sin factura, pagada, orden repetida, sin
+  orden, QR público, notas, reporte de salud y la liberación al pagar.
+

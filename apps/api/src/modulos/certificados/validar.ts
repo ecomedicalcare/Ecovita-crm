@@ -5,6 +5,7 @@ import { comoDataUri } from '../docmed/archivo';
 import { err, idioma } from './comun';
 import { infoIdioma } from './idiomas';
 import { pdfDatos, sqlFila } from './detalle';
+import { exigirQrCert } from './emision';
 
 /**
  * Validación pública del QR o del código corto (validar-certificado.php), sin sesión: 20 intentos cada 10 minutos por IP,
@@ -44,6 +45,8 @@ export async function validarCert(token: string, codigo: string, conPdf: boolean
     await ej(`UPDATE documentos.certificados SET estado = 'vencido' WHERE id = :id AND estado = 'activo'`, { id: r.id });
     estado = 'vencido';
   }
+  // fin-13d (H16): el QR de lo emitido y no pagado queda retenido (lo anulado y lo vencido se siguen mostrando como tales)
+  if (estado === 'activo') await exigirQrCert(Number(r.id), r.orden_id == null ? null : Number(r.orden_id));
   if (conPdf) {
     if (estado !== 'activo') throw err(estado === 'vencido' ? 'Este certificado superó su vigencia; la descarga pública está deshabilitada.' : 'Certificado no disponible para descarga.', 410, 'no_disponible');
     const d = await pdfDatos(r);

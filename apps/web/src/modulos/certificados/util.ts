@@ -11,6 +11,7 @@ export const TIPOS: Record<TipoCert, { lbl: string; corto: string; ico: string; 
 };
 export const LISTA_TIPOS = Object.keys(TIPOS) as TipoCert[];
 export const ESTADOS: Record<EstadoCert, { lbl: string; ico: string; tono: 'ok' | 'warn' | 'danger' }> = {
+  borrador: { lbl: 'Borrador', ico: 'file-pen-line', tono: 'warn' },
   activo: { lbl: 'Activo', ico: 'circle-check', tono: 'ok' },
   por_vencer: { lbl: 'Por vencer', ico: 'clock', tono: 'warn' },
   vencido: { lbl: 'Vencido', ico: 'timer-off', tono: 'danger' },

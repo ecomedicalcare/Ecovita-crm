@@ -4,7 +4,7 @@ import { Bandera, Boton, BotonIcono, EstadoCarga, Icono, toast } from '@/kit';
 import { infoIdioma } from '../pdf/otros';
 import { useConsulta } from '@/lib/consulta';
 import { claveDetalle, detalle, pdfDatos } from '../api';
-import { copiarEnlace } from '../acciones';
+import { copiarEnlace, emitirCert } from '../acciones';
 import { abrirCert } from '../eventos';
 import { HostCert } from '../Host';
 import { menuDetalle, menuEnviar, ver, type RefCert } from '../menus';
@@ -32,6 +32,7 @@ export default function PaginaDetalle() {
   if (!a && oe.error) return <div className="ck-page"><EstadoCarga q={oe} titulo="No se pudo abrir Certificados" /></div>;
   if (!c || !a) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const t = TIPOS[c.tipo] ?? { corto: c.tipo, ico: 'file-text', color: '#0284c7' }, p = c.paciente, m = c.medico, sv = c.sv, e = ESTADOS[c.efectivo], perm = a.op.perm;
+  const borrador = c.estado === 'borrador', num = c.numero || 'Borrador';
   const doc = p.cedula ? cedulaRD(p.cedula) : p.pasaporte ?? '', idi = infoIdioma(c.idioma), drest = c.dias_restantes, url = urlValidarCert(c.qr_token);
   const ref: RefCert = { id: c.id, numero: c.numero, estado: c.estado, qr_token: c.qr_token, paciente_id: p.id, renovable: c.renovable, email: p.email, tel: p.telefono, eval: c.evaluacion_id };
   const peso = sv.peso ? (sv.peso_unidad === 'lbs' ? Math.round(sv.peso * 2.20462 * 10) / 10 : sv.peso) : null;
@@ -39,11 +40,11 @@ export default function PaginaDetalle() {
   const haySv = !!(sv.ta_s || sv.fc || sv.peso || sv.resp || sv.talla);
   return (
     <div className="ck-page cx-page">
-      <nav className="cx-crumb" aria-label="Ruta"><Link to="/certificados"><Icono n="scroll-text" /> Certificados</Link><Icono n="chevron-right" /><span>{c.numero}</span></nav>
+      <nav className="cx-crumb" aria-label="Ruta"><Link to="/certificados"><Icono n="scroll-text" /> Certificados</Link><Icono n="chevron-right" /><span>{num}</span></nav>
       <section className="ck-card cx-hero" style={{ ['--k' as string]: t.color }}>
         <span className="cx-hero__tile"><Icono n={t.ico} /></span>
         <div className="cx-hero__t">
-          <span className="ck-code">{c.numero}</span>
+          <span className="ck-code">{num}</span>
           <h1>Certificado {t.corto}</h1>
           <p className="cx-hero__pac"><Icono n="user-round" /> <Link to={`/pacientes/${p.id}`}>{`${p.nombre} ${p.apellido}`}</Link>
             {p.edad ? <span>· {p.edad} años</span> : null}{doc ? <span>· {doc}</span> : null}</p>
@@ -57,10 +58,11 @@ export default function PaginaDetalle() {
           </div>
         </div>
         <div className="cx-hero__acts">
-          <Boton variante="primary" icono="file-text" onClick={() => ver(c.id)}>Ver PDF</Boton>
-          {c.estado === 'activo' && perm.editar && <Boton variante="ghost" icono="pencil" onClick={() => abrirCert({ modo: 'editar', id: c.id })}>Editar</Boton>}
+          {borrador && perm.crear && <Boton variante="primary" icono="badge-check" onClick={() => void emitirCert(c.id)}>Emitir</Boton>}
+          <Boton variante={borrador ? 'ghost' : 'primary'} icono="file-text" onClick={() => ver(c.id)}>{borrador ? 'Vista previa' : 'Ver PDF'}</Boton>
+          {(c.estado === 'activo' || borrador) && perm.editar && <Boton variante="ghost" icono="pencil" onClick={() => abrirCert({ modo: 'editar', id: c.id })}>Editar</Boton>}
           {c.renovable && perm.crear && <Boton variante="warn" icono="refresh-cw" onClick={() => abrirCert({ modo: 'renovar', id: c.id, numero: c.numero })}>Renovar</Boton>}
-          {c.estado !== 'anulado' && <Boton variante="ghost" icono="send" onClick={(ev) => menuEnviar(ev.currentTarget, ref)}>Enviar</Boton>}
+          {c.estado !== 'anulado' && !borrador && <Boton variante="ghost" icono="send" onClick={(ev) => menuEnviar(ev.currentTarget, ref)}>Enviar</Boton>}
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => menuDetalle(ev.currentTarget, ref, a, () => nav('/certificados'))} />
         </div>
       </section>
@@ -74,7 +76,7 @@ export default function PaginaDetalle() {
               <div><dt>Médico emisor</dt><dd>{m ? `${dr(m.sexo)} ${m.nombre} ${m.apellido}` : '—'}<small>{m ? [m.especialidad, m.subespecialidad].filter(Boolean).join(' · ') : ''}</small></dd></div>
               <div><dt>Exequátur · CMD</dt><dd>{m?.exequatur || '—'}{m?.cmd ? ` · ${m.cmd}` : ''}</dd></div>
               {c.cofirmante && <div><dt>Co-firmante</dt><dd>{`${dr(c.cofirmante.sexo)} ${c.cofirmante.nombre}`}</dd></div>}
-              <div><dt>Fecha de emisión</dt><dd>{dmyHm(c.fecha_emision)}</dd></div>
+              <div><dt>Fecha de emisión</dt><dd>{c.fecha_emision ? dmyHm(c.fecha_emision) : 'Sin emitir: recibe número y QR al pulsar «Emitir»'}</dd></div>
               <div><dt>Idioma</dt><dd><Bandera pais={idi.bandera} tamano="sm" /> {idi.nombre}</dd></div>
               <div><dt>Aptitud</dt><dd>{c.apto ? 'Apto' : 'No apto'}{!c.apto && c.justificacion_no_apto && <small>{c.justificacion_no_apto}</small>}</dd></div>
               {c.diagnostico && <div className="full"><dt>Diagnóstico</dt><dd>{c.diagnostico}</dd></div>}
@@ -106,7 +108,7 @@ export default function PaginaDetalle() {
               <span className="ck-ringwrap__t"><b>{drest < 0 ? 'Vencido' : `${drest} día${drest === 1 ? '' : 's'} restantes`}</b><small>{c.dias_vigencia} días · vence el {dmy(c.fecha_vencimiento)}</small></span>
             </div>
           </section>}
-          <section className="ck-card cx-box">
+          {!borrador && <section className="ck-card cx-box">
             <h2 className="cx-box__t"><Icono n="qr-code" /> Verificación</h2>
             <div className="cx-verif">
               <span className="cx-lbl">Enlace de validación</span>
@@ -115,7 +117,7 @@ export default function PaginaDetalle() {
               {c.pdf_hash && <><span className="cx-lbl">Hash del PDF (SHA-256)</span><div className="cx-hash">{c.pdf_hash}
                 {c.pdf_generado_en && <small>Generado el {dmyHm(c.pdf_generado_en)} — se recalcula si el certificado se edita.</small>}</div></>}
             </div>
-          </section>
+          </section>}
           {c.evaluacion_id && <button type="button" className="ck-card cx-link-card" onClick={() => a.evaluacion(p.id, c.evaluacion_id)}>
             <Icono n="stethoscope" /><span><b>Evaluación médica</b><small>Ver la evaluación {c.evaluacion_vinculada ? 'vinculada' : 'más reciente'} del paciente</small></span><Icono n="chevron-right" /></button>}
         </aside>
