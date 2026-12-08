@@ -203,12 +203,15 @@ valen para **todo el CRM**, no solo para el marco. Cada módulo que se migre:
 
 ## 3 · Estructura de un módulo
 
+La estructura vigente, con ejemplos y la plantilla de un módulo nuevo, está en la skill
+`.claude/skills/ecognia-arquitectura` (se usa siempre; Carlos, 8-dic-2026). Resumen:
+
 ```
 packages/shared/src/<modulo>.ts            tipos y esquemas Zod (lo que viaja entre web y API)
 
-apps/api/src/modulos/<modulo>/servicio.ts  lógica y consultas (equivale a <modulo>-actions.php)
-apps/api/src/models/<Tabla>.ts             un modelo Sequelize por tabla existente
-apps/api/src/app/api/<modulo>/route.ts     endpoints delgados: validan, revisan permiso y llaman al servicio
+apps/api/src/modulos/<modulo>/leer.ts      lecturas con sel/uno de lib/pg.ts (escribir.ts, comun.ts…)
+sql/pg/NNN-<tema>.sql                      tablas o cambios, solo con una migración nueva
+apps/api/src/app/api/<modulo>/[accion]/route.ts  endpoints delgados: permiso conAuth, despacho y json()
 
 apps/web/src/modulos/<modulo>/
   Pagina<Modulo>.tsx                       la pantalla (equivale a <modulo>.php)

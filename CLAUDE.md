@@ -16,6 +16,9 @@
   reglas. La única excepción es técnica: la copia de datos de /migracion lee el MySQL viejo (solo lectura).
 - **Skills (Carlos):** al empezar cada sesión, conéctate a `ecomedicalcare/ecovita-skills` (con `add_repo` si falta) y
   lee sus skills. Si una skill aplica a lo que haces, síguela; si choca con estas reglas, mandan estas reglas.
+- **Skill `ecognia-arquitectura` SIEMPRE (Carlos, 8-dic-2026):** antes de escribir, mover, revisar o explicar código de
+  Ecognia, carga `.claude/skills/ecognia-arquitectura` (lenguaje, capas, estructura de cada módulo, API, datos, piezas,
+  tokens y pruebas; `plantilla.md` para un módulo nuevo). Ponla también en el encargo de cada subagente que toque código.
 - **Mapa del código con graphify (Carlos, 7-dic-2026), para ahorrar tokens:** al abrir el chat,
   `tools/graphify-arranque.sh` lo instala y rehace `graphify-out/` (solo código, local; no se sube).
   - Antes de buscar o leer código, pregúntale al mapa: `graphify def NOMBRE`, `graphify callers NOMBRE` (o `callees`),

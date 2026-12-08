@@ -86,6 +86,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    - Para diseño, siempre Impeccable (`plugins/diseno`): `critique` + `audit` + `polish` antes de cerrar un módulo.
    - **Marca:** antes de diseñar o auditar una pantalla, lee `docs/marca-ecognia.md` (identidad Ecognia, Carlos 8-dic-2026)
      y pasa su lista del §10.
+   - **Arquitectura, SIEMPRE** (Carlos 8-dic-2026): `.claude/skills/ecognia-arquitectura`, carga sola desde `main`. Dice
+     cómo se escribe y organiza el código de cada módulo (web, API, shared, SQL, piezas, tokens, pruebas) y trae
+     `plantilla.md` para un módulo nuevo. Se usa antes de tocar código y va en el encargo de cada subagente.
    - Además: `.claude/skills/design-taste-frontend`, solo para movimiento y microinteracciones.
    - **Modern Web Guidance** (Google Chrome, Carlos 7-dic-2026): `.claude/skills/modern-web-guidance`, carga sola en cada
      chat y cuenta desde `main`. Se consulta antes de HTML, CSS o JS del navegador (diálogos, formularios, accesibilidad,
