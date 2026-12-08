@@ -821,3 +821,17 @@ Pasaron `auditor-flujos` y `auditor-finanzas` (solo lectura) y C80–C96 con dat
   (informativa) y C96 por un certificado de la prueba creado antes de poner una fecha de corte retroactiva.
 - **Carlos (8-dic):** al reporte de salud para la empresa solo va lo pagado o a crédito aprobado, también lo urgente
   (la cortesía y lo de antes de fin-13 pasan). Mejora anotada: avisar en pantalla si algo de después de confirmar la cita falla.
+
+### fin-14a · Integridad contable en la base (8-dic-2026)
+Migración **087** (`contabilidad.asiento_guarda`, `detalle_guarda`, `asiento_cuadra`, `periodo_cerrado`). Activo para
+todo (no depende de fin-13); lo copiado del CRM viejo (`legacy_id`) queda fuera para no romper /migracion.
+- **Cuadre:** un asiento confirmado cuadra (debe = haber = total, ±0,005) o la transacción no se confirma (trigger
+  diferido: las líneas entran después de la cabecera).
+- **Inmutable:** lo confirmado no se borra ni se le cambian montos, fecha, número, diario, período, líneas ni
+  `deleted_at`. Se puede cancelar si su período está abierto (como hoy) y agregarle notas, referencia o clasificación.
+- **Períodos cerrados:** no se confirma ni se cancela un asiento en un período contable o año fiscal cerrado (la reversa
+  va con fecha de hoy, como ya hacía `revertirAsiento`).
+- **Montos** de asientos en `numeric(18,2)`. Cuadre C97 (debe dar 0).
+- **Probado:** 11 casos en SQL con datos ficticios y las pruebas de punta a punta (`npm run e2e`) con la contabilidad
+  configurada: la cita con factura, el POS y el cierre de caja crean sus asientos y todos cuadran.
+- **Siguen:** 14b (idempotencia), 14c (IDOR con `public_id`), 14d (pruebas del libro mayor y concurrencia) y el cierre.
