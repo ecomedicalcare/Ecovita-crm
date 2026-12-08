@@ -8,6 +8,7 @@ import { adjunto } from '../evaluaciones/envios';
 import { registrarLog } from '../perfil/registro';
 import type { Quien } from './servicio';
 import { exigirCobroRs } from './cobro';
+import { fin13Activo } from '../clinico/ordenes';
 
 /**
  * «Enviar a la empresa» (M10, reporte-salud-2 + empresas-2; empresa-correo-actions.php › enviar con adjuntar_reporte del
@@ -58,6 +59,9 @@ export async function contextoEnvioRs(q: Quien, id: number) {
 export async function enviarRs(q: Quien, c: Fila, p: Peticion) {
   exigir(q);
   const r = await emitido(Number(c.id) || 0);
+  // fin-13 (D10): enviar a la empresa es entregar
+  if ((await fin13Activo()) && !tienePermiso(q.claims.permisos, q.claims.rol, 'puede_entregar_documentos'))
+    throw new HttpError(403, 'Para enviar el reporte a la empresa necesitas el permiso «Entregar informes y documentos».', 'sin_permiso');
   await exigirCobroRs({ ...FILTROS_RS0, ...(r.filtros as Partial<FiltrosRs>) }); // fin-13d: cada evaluación del reporte, entregable
   const para = [...new Set(s(c.para).split(/[,;\s]+/).map((x) => x.trim()).filter(Boolean))];
   const malos = para.filter((x) => !correoOk(x));

@@ -1,4 +1,4 @@
-import { anularOrdenes, textoOrdenes } from '../clinico/anular';
+import { anularUnidades, anularOrdenes, textoOrdenes } from '../clinico/anular';
 import { calcularTotales, METODOS_COBRO, redondear2 } from '@ecovita/shared';
 import { cfgBool, cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
@@ -129,7 +129,11 @@ export async function emitirNotaCredito(q: Quien, i: Record<string, unknown>, p:
     }
     await recalcular(t, fid);
     // fin-13c (H11): la línea acreditada completa anula sus órdenes; lo ya firmado queda y se avisa al médico
-    const ord = await anularOrdenes(t, { lineas: elegidas.map((x) => x.l.id) }, `nota de crédito ${numero}`, q.uid);
+    // La nota que cierra la factura anula todas sus órdenes (el centavo del redondeo no deja una línea «casi» acreditada);
+    // si no, las líneas acreditadas completas y, en las notas por cantidad, una orden por unidad acreditada (D5)
+    const motivoN = `nota de crédito ${numero}`;
+    const ord = todo ? await anularOrdenes(t, { factura: fid }, motivoN, q.uid) : await anularOrdenes(t, { lineas: elegidas.map((x) => x.l.id) }, motivoN, q.uid);
+    if (!todo) { const u = await anularUnidades(t, elegidas.filter((x) => !x.porMonto).map((x) => x.l.id), motivoN, q.uid); ord.anuladas.push(...u.anuladas); ord.firmadas.push(...u.firmadas); }
     // Carlos (27-nov): nota TOTAL de una factura de cita = el estudio no se hizo: la cita vuelve a pendiente y su PACS se cancela
     const citaNota = todo && f.cita_id ? await reabrirCitaDeNota(t, f.cita_id, q.uid, numero, { factura: fid, nota: nid }) : null;
     const ecf = e34 ? await prepararEcf(t, nid, q.uid).catch((e: Error) => { throw err(`No se pudo firmar el e-CF de la nota: ${e.message}`, 409, 'ecf'); }) : null;

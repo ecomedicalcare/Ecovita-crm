@@ -216,30 +216,45 @@ SELECT cita_id, item_id, count(*) FROM pacs.estudios WHERE deleted_at IS NULL AN
 \echo C86 flu-6 H10 estudio PACS entregado sin fila en pacs.entregas
 SELECT e.numero_estudio FROM pacs.estudios e WHERE e.deleted_at IS NULL AND e.estado = 'entregado' AND e.legacy_id IS NULL
   AND NOT EXISTS (SELECT 1 FROM pacs.entregas x WHERE x.estudio_id = e.id AND x.deleted_at IS NULL);
-\echo C87 flu-6 H8 (informativa) contacto con limite de credito excedido por sus facturas vivas
-SELECT k.id, k.nombre, k.limite_credito, sum(d.total - d.pagado - d.acreditado) saldo FROM finanzas.contactos k JOIN ventas.documentos d ON d.contacto_id = k.id
- WHERE d.tipo = 'factura' AND d.estado IN ('emitida','parcial','vencida') AND d.deleted_at IS NULL AND k.limite_credito > 0
- GROUP BY k.id HAVING sum(d.total - d.pagado - d.acreditado) > k.limite_credito;
+\echo C87 flu-6 H8 (informativa) cliente con credito aprobado cuya deuda viva (en pesos) pasa su limite
+SELECT k.id, k.nombre, k.limite_credito, sum((d.total - d.pagado - d.acreditado) * coalesce(nullif(d.tasa_cambio, 0), 1)) saldo FROM finanzas.contactos k JOIN ventas.documentos d ON d.contacto_id = k.id
+ WHERE d.tipo = 'factura' AND d.estado IN ('emitida','parcial','vencida') AND d.deleted_at IS NULL AND k.credito_aprobado AND k.limite_credito > 0
+ GROUP BY k.id HAVING sum((d.total - d.pagado - d.acreditado) * coalesce(nullif(d.tasa_cambio, 0), 1)) > k.limite_credito + 0.005;
 -- fin-13 (migración 081): con fin13_desde vacío, C88 no revisa nada.
-\echo C88 fin-13 linea de factura vigente con servicio clinico sin su orden vigente (I1/I9)
+\echo C88 fin-13 linea de factura vigente (con paciente) con servicio clinico y menos ordenes vigentes que unidades (I1/I9, D5)
 SELECT d.numero, l.id linea FROM ventas.documentos d JOIN ventas.lineas l ON l.documento_id = d.id JOIN finanzas.items i ON i.id = l.item_id
+  LEFT JOIN finanzas.contactos k0 ON k0.id = d.contacto_id LEFT JOIN agenda.citas ci0 ON ci0.id = d.cita_id
   LEFT JOIN finanzas.item_subcategorias sc ON sc.id = i.subcategoria_id
  WHERE d.tipo = 'factura' AND d.estado NOT IN ('borrador','anulada') AND d.deleted_at IS NULL AND coalesce(i.servicio_clinico, sc.servicio_clinico, 'ninguno') <> 'ninguno'
    AND d.emitida_en >= coalesce((SELECT nullif(btrim(valor), '')::timestamptz FROM sistema.configuracion WHERE clave = 'fin13_desde'), 'infinity')
-   AND NOT EXISTS (SELECT 1 FROM clinico.ordenes o WHERE o.factura_linea_id = l.id AND o.estado <> 'anulada');
+   AND coalesce(d.paciente_atendido_id, d.paciente_id, k0.paciente_id, ci0.paciente_id) IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM clinico.ordenes o WHERE o.cita_estudio_id = l.cita_estudio_id AND o.origen = 'ars' AND o.estado <> 'anulada')
+   AND (SELECT count(*) FROM clinico.ordenes o WHERE o.factura_linea_id = l.id AND o.estado <> 'anulada') < least(greatest(1, ceil(l.cantidad)), 50);
 \echo C89 fin-13 mas de una orden vigente por linea y unidad (el indice ordenes_linea_uq lo impide)
 SELECT factura_linea_id, unidad, count(*) FROM clinico.ordenes WHERE factura_linea_id IS NOT NULL AND estado <> 'anulada' GROUP BY 1, 2 HAVING count(*) > 1;
 \echo C90 fin-13 orden sin informe firmado, vigente, cuya factura esta anulada o cuya linea esta acreditada completa (I5)
 SELECT o.id, d.numero FROM clinico.ordenes o JOIN ventas.documentos d ON d.id = o.factura_id JOIN ventas.lineas l ON l.id = o.factura_linea_id
  WHERE o.estado IN ('solicitado','en_proceso') AND (d.estado = 'anulada'
-   OR (SELECT coalesce(sum(n.total), 0) FROM ventas.lineas n JOIN ventas.documentos nc ON nc.id = n.documento_id AND nc.tipo = 'nota_credito' AND nc.estado <> 'anulada' WHERE n.linea_origen_id = l.id) >= l.total);
+   OR (SELECT coalesce(sum(n.total), 0) FROM ventas.lineas n JOIN ventas.documentos nc ON nc.id = n.documento_id AND nc.tipo = 'nota_credito' AND nc.estado <> 'anulada' AND nc.deleted_at IS NULL WHERE n.linea_origen_id = l.id) >= l.total - 0.005 AND l.total > 0);
 \echo C91 fin-13 orden sin factura sin motivo, sin autorizado o sin su registro en la bitacora (I8)
 SELECT o.id FROM clinico.ordenes o WHERE o.origen = 'sin_factura' AND (length(btrim(coalesce(o.motivo_sin_factura, ''))) < 10 OR o.autorizado_por IS NULL
   OR NOT EXISTS (SELECT 1 FROM sistema.auditoria a WHERE a.accion = 'orden_sin_factura' AND a.referencia_id = o.id));
 \echo C92 fin-13 registro clinico con orden_id de otra orden ya usada (una orden = un registro)
 SELECT orden_id, count(*) FROM (SELECT orden_id FROM pacs.estudios WHERE orden_id IS NOT NULL AND deleted_at IS NULL UNION ALL SELECT orden_id FROM clinico.evaluaciones WHERE orden_id IS NOT NULL AND deleted_at IS NULL
   UNION ALL SELECT orden_id FROM documentos.certificados WHERE orden_id IS NOT NULL AND deleted_at IS NULL UNION ALL SELECT orden_id FROM clinico.hc_consultas WHERE orden_id IS NOT NULL AND deleted_at IS NULL) x GROUP BY 1 HAVING count(*) > 1;
-\echo C93 fin-13 estudio entregado con factura de saldo pendiente, sin credito aprobado y no urgente (la barrera fallo)
+\echo C93 fin-13 estudio entregado con saldo pendiente sin urgencia, cortesia, ARS ni credito aprobado dentro del limite (la barrera fallo)
 SELECT e.numero_estudio, d.numero FROM pacs.estudios e JOIN clinico.ordenes o ON o.id = e.orden_id JOIN ventas.documentos d ON d.id = o.factura_id LEFT JOIN finanzas.contactos k ON k.id = d.contacto_id
- WHERE e.estado = 'entregado' AND NOT coalesce(e.urgente, false) AND (d.total - d.pagado - d.acreditado) > 0.005 AND NOT coalesce(k.credito_aprobado, false)
+ WHERE e.estado = 'entregado' AND NOT (o.urgente OR coalesce(e.urgente, false) OR lower(coalesce(e.prioridad, '')) IN ('urgente', 'critica', 'crítica'))
+   AND (d.total - d.pagado - d.acreditado) > 0.005 AND length(btrim(coalesce(d.cortesia_motivo, ''))) = 0 AND o.origen <> 'ars'
+   AND NOT (coalesce(k.credito_aprobado, false) AND (coalesce(k.limite_credito, 0) = 0 OR (SELECT coalesce(sum((v.total - v.pagado - v.acreditado) * coalesce(nullif(v.tasa_cambio, 0), 1)), 0)
+     FROM ventas.documentos v WHERE v.contacto_id = k.id AND v.tipo = 'factura' AND v.estado IN ('emitida', 'parcial', 'vencida') AND v.deleted_at IS NULL) <= k.limite_credito))
    AND EXISTS (SELECT 1 FROM pacs.entregas x WHERE x.estudio_id = e.id AND x.creado_en > o.creado_en);
+-- Cierre de fin-13 (auditor-flujos, 8-dic-2026; migración 085)
+\echo C94 fin-13 mas de una orden vigente (fuera de la ARS) por estudio de la cita (el indice ordenes_ce_uq lo impide)
+SELECT cita_estudio_id, count(*) FROM clinico.ordenes WHERE cita_estudio_id IS NOT NULL AND estado <> 'anulada' AND origen <> 'ars' GROUP BY 1 HAVING count(*) > 1;
+\echo C95 fin-13 orden «Por facturar» de una cita que ya no esta completada
+SELECT o.id FROM clinico.ordenes o JOIN agenda.citas c ON c.id = o.cita_id WHERE o.por_facturar AND o.estado <> 'anulada' AND c.estado <> 'completada';
+\echo C96 fin-13 estudio, evaluacion o certificado creado sin orden despues de la fecha de corte (puerta manual abierta, H2)
+SELECT x.t, x.id FROM (SELECT 'pacs' t, id, creado_en, orden_id, deleted_at FROM pacs.estudios UNION ALL SELECT 'evaluacion', id, creado_en, orden_id, deleted_at FROM clinico.evaluaciones
+  UNION ALL SELECT 'certificado', id, creado_en, orden_id, deleted_at FROM documentos.certificados) x
+ WHERE x.orden_id IS NULL AND x.deleted_at IS NULL AND x.creado_en >= coalesce((SELECT nullif(btrim(valor), '')::timestamptz FROM sistema.configuracion WHERE clave = 'fin13_desde'), 'infinity');

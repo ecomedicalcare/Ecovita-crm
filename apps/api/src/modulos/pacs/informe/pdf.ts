@@ -1,5 +1,5 @@
 import { fin13Activo } from '../../clinico/ordenes';
-import { puedeEntregar } from '../../clinico/barrera';
+import { puedeEntregar, sinPermisoEntrega } from '../../clinico/barrera';
 import type { PdfCtxPacs, SelloTipoPacs } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../../acceso/config';
@@ -42,7 +42,7 @@ export async function medicoPacs(mid: number) {
     exequatur: s(m.exe), cmd: s(m.cmd), firma, sello };
 }
 
-export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown): Promise<PdfCtxPacs> {
+export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown, q?: Quien): Promise<PdfCtxPacs> {
   const e = await uno<F>(`SELECT pe.id::int, pe.numero_estudio AS num, pe.modalidad AS mo, coalesce(pe.tipo_estudio, '') AS tipo, coalesce(pe.region_anatomica, '') AS reg,
       to_char(coalesce(pe.fecha_realizacion, pe.fecha_solicitud) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS f, coalesce(pe.prioridad, 'normal') AS pr,
       coalesce(pe.urgente, false) AS urg, coalesce(pe.medico_solicitante_texto, '') AS sol, coalesce(pe.indicacion_clinica, '') AS ind, pe.medico_interpreta_id::int AS mi,
@@ -58,7 +58,7 @@ export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown): Promise
   if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
   const inf = await leerInforme(Number(e.id));
   // fin-13d (D1): con la entrega retenida por el cobro, el PDF sale como vista previa (sin firma, sello ni QR)
-  const retenido = !e.entregado && (await fin13Activo()) && !(await puedeEntregar(Number(e.orden) || null));
+  const retenido = (!e.entregado && (await fin13Activo()) && !(await puedeEntregar(Number(e.orden) || null))) || (await sinPermisoEntrega(q));
   const med = await medicoPacs(idDe(medicoId) || Number(e.fid) || Number(e.mi) || 0);
   const st = await cfgTexto('pacs_pdf_sello_tipo', 'medico');
   const seguro = s(e.seg) ? `${s(e.seg)}${s(e.pol) ? ` · Póliza ${s(e.pol)}` : ''}` : 'Privado / no indicado';

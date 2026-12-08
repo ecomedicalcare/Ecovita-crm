@@ -799,3 +799,25 @@ H8 (`maestros/credito.ts`). Sin migración (usa las columnas de la 081).
 - Certificados (D6) y Historia y Notas (D7) ya se hicieron en 13d-2.
 - **Falta para cerrar fin-13:** pasar `auditor-flujos` y `auditor-finanzas`, y C80–C93 de `tools/cuadre.sql` en 0 con
   datos ficticios de cada escenario.
+
+### fin-13 · Cierre (8-dic-2026)
+Pasaron `auditor-flujos` y `auditor-finanzas` (solo lectura) y C80–C96 con datos ficticios. Migración **085**. Arreglado:
+- **Puertas manuales (H2, crítico):** con fin-13, el estudio PACS, la evaluación nueva y el certificado sin orden ya no se
+  crean a mano (409 «Factura primero»): nacen de su factura o de «Atender sin factura» (`exigirPuertaConOrden`).
+- **Re-facturar lo anulado:** la factura nueva vuelve a ligar la orden anterior del mismo estudio de la cita, con su
+  informe (`religar`); la cita se bloquea al facturar (no choca con «Atender sin factura»). Índice `ordenes_ce_uq` (085).
+- **«Por facturar»** de una cita que deja de estar completada se anula. Cada orden sin factura queda en la bitácora
+  (`orden_sin_factura`, I8).
+- **Notas de crédito:** la que cierra la factura anula todas sus órdenes (el centavo del redondeo ya no deja una línea
+  «casi» acreditada); la nota por cantidad anula una orden por unidad acreditada (D5). Misma tolerancia de un centavo en
+  `estadoCobro`. La orden de la ARS sin reclamo vigente da «anulado» (no «sin factura»).
+- **Entrega (D10, H16):** el PDF final (PACS, evaluación, certificado, notas) sale como vista previa a quien no tiene
+  «Entregar informes y documentos»; enviar el reporte de salud lo pide; el QR público de la evaluación se retiene.
+- **Notas (D7):** firmar no se frena por el cobro, pero sí si la orden de su evaluación o consulta se anuló.
+- **Crédito:** el límite se controla con el contacto ya resuelto y bloqueado (dos facturas a la vez no lo pasan), en
+  pesos (tasa de cambio), sin frenar el POS de contado ni el lote a la ARS; aprobar va en transacción. La adopción de
+  «Por facturar» prefiere la orden de la misma cita.
+- **Cuadre:** C87, C88, C90 y C93 alineadas con el código; C94–C96 nuevas. Con datos ficticios todo da 0, salvo C87
+  (informativa) y C96 por un certificado de la prueba creado antes de poner una fecha de corte retroactiva.
+- **Pendiente de Carlos:** si al reporte de salud para la empresa pasa lo urgente sin pagar (hoy sí; el diseño decía
+  solo pagado o crédito). Mejora anotada: avisar en pantalla si algo de después de confirmar la cita falla.

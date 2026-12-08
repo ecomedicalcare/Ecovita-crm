@@ -41,8 +41,8 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEm
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para facturar.');
   const r = await tx(async (t) => {
     const d = await uno<{ estado: string; tipo: string; total: number; ncf_tipo_id: number | null; contacto_id: number | null; paciente_id: number | null; rnc: string | null;
-      nombre: string; contacto_ncf: string | null; dias: number }>(`SELECT d.estado, d.tipo, d.total::float AS total, d.ncf_tipo_id::int AS ncf_tipo_id, d.contacto_id::int AS contacto_id,
-        d.paciente_id::int AS paciente_id, d.cliente_rnc AS rnc, d.cliente_nombre AS nombre, c.tipo_ncf AS contacto_ncf, coalesce(c.dias_credito, 0) AS dias
+      nombre: string; contacto_ncf: string | null; dias: number; tasa: number }>(`SELECT d.estado, d.tipo, d.total::float AS total, d.ncf_tipo_id::int AS ncf_tipo_id, d.contacto_id::int AS contacto_id,
+        d.paciente_id::int AS paciente_id, d.cliente_rnc AS rnc, d.cliente_nombre AS nombre, c.tipo_ncf AS contacto_ncf, coalesce(c.dias_credito, 0) AS dias, coalesce(nullif(d.tasa_cambio, 0), 1)::float AS tasa
       FROM ventas.documentos d LEFT JOIN finanzas.contactos c ON c.id = d.contacto_id WHERE d.id = :id AND d.deleted_at IS NULL FOR UPDATE OF d`, { id }, t);
     if (!d) throw err('Ese documento ya no existe.', 404, 'no_encontrado');
     if (d.tipo !== 'factura' || d.estado !== 'borrador') throw err('Solo se emite una factura en borrador.');
@@ -52,7 +52,6 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEm
     const ncf = pre?.ncf ? { ncf: pre.ncf.ncf, secuenciaId: pre.ncf.secuenciaId ?? 0 } : await tomarNcf(t, tipoId);
     if (!ncf) throw err('No hay comprobantes disponibles de ese tipo (secuencia agotada, vencida o pausada). Revisa Configuraciones › Finanzas › Comprobantes.', 409, 'sin_ncf');
     const numero = pre?.numero ?? (await siguienteNumero(t, 'factura'));
-    if (!pre) await exigirLimiteCredito(t, d.contacto_id, d.total); // fin-13f (H8): el crédito aprobado no pasa su límite
     // El paciente pasa a ser cliente en Contactos (una sola vez) para su estado de cuenta
     let contacto = d.contacto_id;
     if (!contacto && d.paciente_id) {
@@ -61,6 +60,8 @@ export async function emitirVenta(q: Quien, id: number, p: Peticion, pre?: PreEm
         SELECT 'cliente', 'fisica', btrim(p.nombre || ' ' || p.apellido), p.cedula, p.id, :u FROM clinico.pacientes p WHERE p.id = :p
         ON CONFLICT DO NOTHING RETURNING id::int AS id`, { p: d.paciente_id, u: q.uid }, t))?.id ?? null;
     }
+    // fin-13f (H8): el crédito aprobado no pasa su límite (con el contacto ya resuelto; el POS de contado y la ARS no cuentan)
+    if (!pre && !opc.sinLimite) await exigirLimiteCredito(t, contacto, d.total, d.tasa);
     await ej(`UPDATE ventas.documentos SET estado = 'emitida', numero = :numero, ncf = :ncf, ncf_tipo_id = :tipo, secuencia_id = :sec, contacto_id = :contacto,
         vence = coalesce(vence, fecha + :dias::int), emitida_en = coalesce(:em::timestamptz, now()), emitida_por = :u WHERE id = :id`,
     { numero, ncf: ncf.ncf, tipo: tipoId, sec: ncf.secuenciaId || null, contacto, dias: d.dias, u: q.uid, id, em: pre?.emitidaEn ?? null }, t);

@@ -5,6 +5,7 @@ import { DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, err, idioma } from './comun
 import { nombreIdioma, textosIdioma } from './idiomas';
 import { imgPara } from '../docmed/archivo';
 import { retencionPdf } from './emision';
+import { sinPermisoEntrega } from '../clinico/barrera';
 
 /** Detalle de un certificado (certificados.php · modo ver), datos del PDF (certificados-pdf.php) y validación pública. */
 const SQL = `SELECT c.*, c.id::int AS id, c.fecha_emision::text AS fe, c.fecha_vencimiento::text AS fv, c.fecha_inicio::text AS fi, c.fecha_fin::text AS ff,
@@ -94,10 +95,11 @@ async function firmaSello(r: R) {
 }
 
 /** Datos del PDF: el certificado + ajustes de Configuraciones (cert_pdf_*, firma/sello y centro). */
-export async function pdfDatos(r: R): Promise<PdfCert> {
+export async function pdfDatos(r: R, q?: { uid: number; claims: import('@ecovita/shared').AccessClaims }): Promise<PdfCert> {
   const n = (k: string, d: number) => cfgNum(k, d, 1, 400), fs = await firmaSello(r), idi = idioma(r.idioma_certificado);
   // fin-13d: el borrador y lo retenido por el cobro salen como vista previa (sin firma, sellos ni QR)
-  const ret = await retencionPdf(Number(r.id), String(r.estado ?? 'activo'), num(r.orden_id)), sin = !!ret;
+  const ret = (await retencionPdf(Number(r.id), String(r.estado ?? 'activo'), num(r.orden_id)))
+    ?? ((await sinPermisoEntrega(q)) ? 'Vista previa: para la versión final hace falta el permiso «Entregar informes y documentos».' : null), sin = !!ret;
   return {
     id: Number(r.id), numero: String(r.numero_certificado ?? ''), tipo: r.tipo_certificado as PdfCert['tipo'], estado: String(r.estado ?? 'activo'), idioma: idi, retenido: ret,
     trad: idi === 'es' || idi === 'en' ? null : await textosIdioma(idi),

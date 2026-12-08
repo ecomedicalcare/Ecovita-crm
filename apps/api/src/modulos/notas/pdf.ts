@@ -3,7 +3,7 @@ import { sel } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
 import { pdfCtx } from '../evaluaciones/pdf';
-import { puedeEntregar } from '../clinico/barrera';
+import { puedeEntregar, sinPermisoEntrega } from '../clinico/barrera';
 import { fin13Activo } from '../clinico/ordenes';
 import { sanear } from '../medicolegal/plantillas';
 import { DESDE, edadTexto, err, filtrosDe, log, nn, s, where, type Quien } from './comun';
@@ -50,8 +50,8 @@ export async function pdfNotas(q: Quien, i: { ids?: unknown; todo?: unknown; fil
     meds.set(mf, m ? { titulo: m.titulo, nombre: m.nombre, especialidad: m.especialidad, exequatur: m.exequatur, cmd: m.cmd, cedula: ced[0]?.c ?? '', firma: m.firma, sello: m.sello, sello_forma: m.sello_forma } : null);
   }
   // fin-13d (D7): la nota hereda la orden de su evaluación o consulta; con la entrega retenida sale sin firma ni sello
-  const f13 = await fin13Activo(), ret = new Set<number>();
-  if (f13) for (const r of rows) if (r.orden && !(await puedeEntregar(Number(r.orden)))) ret.add(Number(r.id));
+  const f13 = await fin13Activo(), ret = new Set<number>(), sinPerm = await sinPermisoEntrega(q);
+  if (f13) for (const r of rows) if (sinPerm || (r.orden && !(await puedeEntregar(Number(r.orden))))) ret.add(Number(r.id));
   const docs = rows.map((r): DocNota => {
     const id = Number(r.id), ev = s(r.estado_evolucion);
     return {

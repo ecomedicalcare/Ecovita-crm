@@ -88,7 +88,7 @@ export async function venderPos(q: Quien, i: Record<string, unknown>, p: Peticio
   const g = await borradorDe(uuid, nuevo);
   if ('repetida' in g) { const ya = await yaVendida(uuid); if (ya) return ya; throw err('Esta venta se está registrando: espera un momento.', 409, 'en_curso'); }
   // ag-4: la cita (creada o la elegida de hoy, con su médico) nace dentro de la emisión, aunque después falle el cobro (H5)
-  const e = await emitirVenta(q, g.id, p, undefined, { pos: true, medico: Number(i.medico_id) || null, elegida: Number(i.cita_id) || 0 });
+  const e = await emitirVenta(q, g.id, p, undefined, { pos: true, medico: Number(i.medico_id) || null, elegida: Number(i.cita_id) || 0, sinLimite: !credito });
   const recibos: string[] = [];
   try {
     for (const pg of pagos) recibos.push((await cobrarVenta(q, { id: g.id, monto: pg.monto, metodo: pg.metodo, referencia: pg.referencia }, p)).recibo);
