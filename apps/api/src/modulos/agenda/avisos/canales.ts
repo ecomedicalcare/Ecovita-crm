@@ -1,10 +1,12 @@
 import { ej } from '@/lib/pg';
 import { env } from '@/lib/env';
+import { WA_DEF } from '@ecovita/shared';
 import { cfgTexto } from '../../acceso/config';
 import { enviarCorreoPor } from '../../comunicacion/correo';
 import { enrutar } from '../../comunicacion/enrutar';
 import { enviarSmsPor } from '../../comunicacion/sms';
 import { enviarWaPor } from '../../comunicacion/whatsapp';
+import { nombreClinica } from './plantillas';
 
 /**
  * Canales de aviso, iguales al CRM: correo por el SMTP de Configuraciones, SMS por Twilio y WhatsApp por WATI; desde
@@ -54,7 +56,9 @@ export async function whatsapp(citaId: number | null, telefono: string, vars: Re
   const tel = e164(telefono);
   if (!tel) return { ok: false, error: 'Número de teléfono no válido' };
   // `libre`: mensaje de texto propio (resumen diario al administrador, documentos), sin plantilla
-  const texto = libre ?? Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), await cfgTexto('whatsapp_template_message'));
+  // Vacía = el texto de siempre (WA_DEF), con el nombre de la clínica en {clinica}
+  const texto = libre ?? Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), (await cfgTexto('whatsapp_template_message')) || WA_DEF)
+    .replaceAll('{clinica}', await nombreClinica());
   const r = await enrutar('whatsapp', (p) => enviarWaPor(p, tel, { texto, vars, libre: libre !== undefined }));
   await registrar(citaId, tipo, 'whatsapp', { telefono: tel, mensaje: texto, ok: r.ok, error: r.error, id: r.id ?? null, proveedor: r.proveedor });
   return r.ok ? { ok: true } : { ok: false, error: r.error };

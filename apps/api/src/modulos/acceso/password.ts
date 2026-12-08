@@ -8,7 +8,7 @@ import type { Politica } from './politica';
  */
 const COMUNES = ['12345678', '123456789', '1234567890', '123456789a', '12345678a', 'password', 'password1', 'password123', 'contraseña',
   'contrasena', 'contrasena1', 'qwertyuiop', 'qwerty123', 'abc12345', 'abcd1234', '11111111', '00000000', 'iloveyou',
-  'admin123', 'administrador', 'superadmin', 'bienvenido', 'bienvenido1', 'ecomedicc', 'ecomedicc1', 'ecomedicc123',
+  'admin123', 'administrador', 'superadmin', 'bienvenido', 'bienvenido1', 'ecomedicc', 'ecomedicc1', 'ecomedicc123', 'ecognia', 'ecognia1', 'ecognia123',
   'ecomedical', 'medicina', 'doctor123', 'santodomingo', 'republicadominicana', 'dominicana', 'clave1234', 'cambiame'];
 
 export interface ContextoPassword {

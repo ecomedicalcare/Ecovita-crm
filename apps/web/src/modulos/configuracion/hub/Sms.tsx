@@ -14,7 +14,7 @@ import { Proveedores } from './Proveedores';
  */
 const EST: { valor: keyof typeof SMS_DEF; etiqueta: string }[] = [{ valor: 'confirmada', etiqueta: 'Confirmada' }, { valor: 'cancelada', etiqueta: 'Cancelada' }, { valor: 'completada', etiqueta: 'Completada' }];
 
-export function Sms({ s }: { s: Seccion }) {
+export function Sms({ s, clinica }: { s: Seccion; clinica: string }) {
   const [est, setEst] = useState<keyof typeof SMS_DEF>('confirmada');
   const [k, def] = SMS_DEF[est];
   return (
@@ -26,8 +26,8 @@ export function Sms({ s }: { s: Seccion }) {
       </div>
       <div className="cfg-hub-sub">
         <Alternar etiqueta="Mensaje del estado" valor={est} onCambiar={(v) => setEst(v as keyof typeof SMS_DEF)} opciones={EST} />
-        <Plantilla key={k} s={s} k={k} l={`Mensaje SMS · cita ${est}`} def={def} vars={['nombre', 'fecha', 'hora', 'estudio']} max={480} sms
-          ej={{ nombre: EJEMPLO_AVISO.nombre, fecha: '01/12/2026', hora: '9:30 AM', estudio: EJEMPLO_AVISO.estudio }} />
+        <Plantilla key={k} s={s} k={k} l={`Mensaje SMS · cita ${est}`} def={def} vars={['nombre', 'fecha', 'hora', 'estudio', 'clinica']} max={480} sms
+          ej={{ nombre: EJEMPLO_AVISO.nombre, fecha: '01/12/2026', hora: '9:30 AM', estudio: EJEMPLO_AVISO.estudio, clinica: clinica || 'Ecognia' }} />
         <small className="cfg-hint">Los SMS se cobran por bloques de unos 160 caracteres: procura ser breve.</small>
       </div>
       <Proveedores s={s} canal="sms" />

@@ -11,8 +11,8 @@ export interface TipoProv { k: string; t: string; d: string; campos: Partial<Rec
 export const TIPOS_PROV: Record<CanalProv, TipoProv[]> = {
   sms: [
     { k: 'twilio', t: 'Twilio', d: 'SMS a todo el mundo por la API de Twilio', campos: { cuenta: ['Account SID', 'ACxxxxxxxx…'], clave: ['Auth Token', ''], origen: ['Número de origen', '+18095551234'] } },
-    { k: 'vonage', t: 'Vonage (Nexmo)', d: 'SMS por la API de Vonage', campos: { cuenta: ['API Key', 'a1b2c3d4'], clave: ['API Secret', ''], origen: ['Remitente', 'ECOMEDICC o +1809…'] } },
-    { k: 'infobip', t: 'Infobip', d: 'SMS por la API de Infobip', campos: { host: ['Base URL', 'xxxxx.api.infobip.com'], clave: ['API Key', ''], origen: ['Remitente', 'ECOMEDICC'] } },
+    { k: 'vonage', t: 'Vonage (Nexmo)', d: 'SMS por la API de Vonage', campos: { cuenta: ['API Key', 'a1b2c3d4'], clave: ['API Secret', ''], origen: ['Remitente', 'MICLINICA o +1809…'] } },
+    { k: 'infobip', t: 'Infobip', d: 'SMS por la API de Infobip', campos: { host: ['Base URL', 'xxxxx.api.infobip.com'], clave: ['API Key', ''], origen: ['Remitente', 'MICLINICA'] } },
   ],
   whatsapp: [
     { k: 'wati', t: 'Wati', d: 'WhatsApp Business por Wati', campos: { cuenta: ['Tenant ID', '1234567890'], clave: ['Bearer Token', ''], plantilla: ['Plantilla aprobada', 'recordatorio_cita'] } },

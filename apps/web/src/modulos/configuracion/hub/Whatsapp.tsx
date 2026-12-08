@@ -12,7 +12,7 @@ import { Proveedores } from './Proveedores';
  * WhatsApp Business API (Wati) = tarjeta del CRM: Tenant ID, Bearer Token (secreto), plantilla aprobada y el texto del
  * recordatorio con vista previa; «Verificar token» (getContacts de WATI) y la prueba real al número de la clínica.
  */
-export function Whatsapp({ s, telefono }: { s: Seccion; telefono: string }) {
+export function Whatsapp({ s, telefono, clinica }: { s: Seccion; telefono: string; clinica: string }) {
   const [r, setR] = useState<{ ok: boolean; txt: string } | null>(null), [ocupado, setOcupado] = useState(false);
   const verificar = async () => {
     setOcupado(true); setR(null);
@@ -29,8 +29,8 @@ export function Whatsapp({ s, telefono }: { s: Seccion; telefono: string }) {
           h="Obligatoria para escribir primero al paciente. Sus variables: nombre, fecha, hora, medico y estudio. Vacía = texto libre (solo dentro de las 24 h de conversación)." />
       </div>
       <div className="cfg-hub-sub">
-        <Plantilla s={s} k="whatsapp_template_message" l="Mensaje de los recordatorios" def={WA_DEF} vars={['nombre', 'fecha', 'hora', 'medico', 'estudio']} max={1000} filas={4}
-          ej={{ nombre: EJEMPLO_AVISO.nombre, fecha: '01/12/2026', hora: '9:30 AM', medico: 'Dr. Ejemplo', estudio: EJEMPLO_AVISO.estudio }} />
+        <Plantilla s={s} k="whatsapp_template_message" l="Mensaje de los recordatorios" def={WA_DEF} vars={['nombre', 'fecha', 'hora', 'medico', 'estudio', 'clinica']} max={1000} filas={4}
+          ej={{ nombre: EJEMPLO_AVISO.nombre, fecha: '01/12/2026', hora: '9:30 AM', medico: 'Dr. Ejemplo', estudio: EJEMPLO_AVISO.estudio, clinica: clinica || 'Ecognia' }} />
       </div>
       <div className="cfg-hub-verif">
         <Boton variante="soft" icono="search" ocupado={ocupado} onClick={() => void verificar()}>Verificar token</Boton>
