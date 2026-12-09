@@ -4,6 +4,8 @@ import type { CotizacionEmpresa, TarifaFila } from '@ecovita/shared';
 import { Boton, BotonIcono, Celda, Filas, Icono, Vacio, abrirMenu, confirmar, fecha, money, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveFinanzas, enlaceCotizacion, finanzas, quitarTarifa } from './api-finanzas';
+import { Dinero } from './Dinero';
+import { Facturas } from './Facturas';
 import { ModalCotizar } from './ModalCotizar';
 import { ModalTarifa } from './ModalTarifa';
 import { SECCION_TITULO } from '../clases';
@@ -13,9 +15,9 @@ const EST: Record<CotizacionEmpresa['estado'], [string, string]> = {
 };
 
 /**
- * Pestaña Finanzas de la empresa (empresas-5, plan-empresas §7): el tarifario (precio pactado por servicio, tipo de examen
- * y volumen) y sus cotizaciones de Ventas con su estado y la aceptación del cliente por el enlace. Facturas, cobros y estado
- * de cuenta llegan en empresas-6.
+ * Pestaña Finanzas de la empresa (empresas-5 y 6, plan-empresas §7): los indicadores de dinero, sus facturas (consolidada,
+ * anexo, cobro en Ventas, estado de cuenta y recordatorio), el tarifario (precio pactado por servicio, tipo de examen y
+ * volumen) y sus cotizaciones de Ventas con su estado y la aceptación del cliente por el enlace.
  */
 export function Finanzas({ id }: { id: number }) {
   const nav = useNavigate();
@@ -33,6 +35,8 @@ export function Finanzas({ id }: { id: number }) {
   };
   return (
     <>
+      <Dinero d={d} />
+      <Facturas id={id} d={d} />
       <section className="ck-card ck-lista" aria-label="Tarifario">
         <div className="ck-lista__tools">
           <h2 className={`${SECCION_TITULO} min-w-0 flex-1 basis-56`}><Icono n="tags" /> Tarifario</h2>

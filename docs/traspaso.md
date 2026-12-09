@@ -197,9 +197,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 ## 6. Dónde quedamos (9-dic-2026)
 
 > **Para el chat nuevo (9-dic):** hay tres frentes abiertos y ningún PR pendiente.
-> 1. **Empresas:** sigue **empresas-6** (factura e-CF consolidada, cobros, estado de cuenta y KPI de dinero), luego
->    empresas-7 (portal y Eco). Plan `docs/plan-empresas.md`; ficha `docs/modulos/empresas.md`. Migración siguiente: la
->    **093** (la 091 y la 092 son de Nómina; confirmar en `main` justo antes de crearla).
+> 1. **Empresas:** **empresas-6 hecha** (factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y
+>    KPI de dinero; migración 093). Sigue **empresas-7** (portal y Eco). Plan `docs/plan-empresas.md`; ficha
+>    `docs/modulos/empresas.md`. Migración siguiente: la **094** (la 091 y la 092 son de Nómina; confirmar en `main`).
 > 2. **Rendimiento:** decidir con Carlos partir el CSS por módulo y aligerar el marco; luego fase 3 («En curso»).
 > 3. **Tailwind + shadcn:** módulos que faltan, en «En curso», junto con el estilo de tarjetas y panel propio.
 
@@ -213,7 +213,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Tailwind + shadcn (`clases.ts`, se borró `empresas.css`) y su ficha va en pestañas (Resumen, Empleados, Evaluaciones,
 > Reporte de salud, Correos). Pieza nueva del kit `Filas`/`Celda`. Carlos respondió §13 del plan (todo sí; migración
 > 088). **empresas-3 hecha** (empleados, nómina, KPI). **empresas-4 hecha** (jornadas, migración 089). **empresas-5 hecha** (tarifario,
-> cotización y aceptación pública, migración 090). **Sigue:** empresas-6 (factura, cobro, estado de cuenta) y 7; luego el estilo de
+> cotización y aceptación pública, migración 090). **empresas-6 hecha** (factura, cobro, estado de cuenta, migración 093). **Sigue:** empresas-7; luego el estilo de
 > tarjetas y panel al resto de los módulos.
 
 > **9-dic · Dominios:** Carlos eligió la **opción B**: hoy Ecognia queda en un subdominio de `ecomedicc.do` solo para el
@@ -694,7 +694,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
   Certificados, Vademécum), plantillas rápidas con colores y vista previa en documento · #113 Layout libre del collage.
   Ficha completa: `docs/modulos/pacs.md`. PACS **no usó migraciones** (rango 040–049 libre).
 - **Otra cuenta:** Notas de evolución completo (#101–#103), inventario-1 (#107, migración **034**).
-- Migraciones: van por la **090** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
+- Migraciones: van por la **093** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un

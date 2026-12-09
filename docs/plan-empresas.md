@@ -120,7 +120,7 @@ Cotizaciones, facturas y cobros viven en Ventas/Tesorería (no se duplican). **A
 2. **empresas-4 · Jornadas (hecha, 9-dic-2026, migración 089):** jornada con Agenda (citas en bloque), evaluaciones solicitadas en lote, certificados en lote.
 3. **empresas-5 · Tarifario y cotización (hecha, 9-dic-2026, migración 090):** primera pieza de Ventas (cotización con PDF, enlace de aceptación) — necesita
    Configuraciones (logo y datos) y el catálogo de Ítems.
-4. **empresas-6 · Factura, cobro y estado de cuenta:** cuando exista Facturación e-CF y Tesorería; KPI de dinero.
+4. **empresas-6 · Factura, cobro y estado de cuenta (hecha, 9-dic-2026, migración 093):** factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y KPI de dinero.
 5. **empresas-7 · Portal y Eco:** con el Communication Hub y el asistente.
 
 ## 13 · Decisiones de Carlos (9-dic-2026)

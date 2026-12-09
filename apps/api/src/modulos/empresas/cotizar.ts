@@ -1,17 +1,18 @@
 import type { DatosCotizar } from '@ecovita/shared';
-import { documentoFiscal, precioPorVolumen } from '@ecovita/shared';
+import { documentoFiscal } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
-import { sel, tx, uno, type Cliente } from '@/lib/pg';
+import { tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { guardarVenta } from '../ventas/guardar';
 import type { Quien } from './acceso';
+import { armarLineas } from './lineas';
 import { permisosFin } from './finanzas';
 
 /**
  * Cotizar a una empresa (empresas-5, plan-empresas §7): cada línea es un servicio (y tipo de examen) por la cantidad de
- * empleados; el precio sale del tarifario de la empresa (el de mayor «desde» que no pase la cantidad) o, si no hay
- * precio pactado, del catálogo. Se guarda como cotización de Ventas (mismo cálculo, numeración, PDF, envío y «convertir
- * en factura») a nombre del contacto de la empresa, que se crea o se enlaza si aún no existe.
+ * empleados; el precio sale del tarifario de la empresa (`armarLineas`, el mismo cálculo que la factura consolidada).
+ * Se guarda como cotización de Ventas (numeración, PDF, envío y «convertir en factura») a nombre del contacto de la
+ * empresa, que se crea o se enlaza si aún no existe.
  */
 interface Emp { id: number; nombre: string; nc: string | null; rnc: string | null; tel: string | null; correo: string | null; dir: string | null; pc: string | null }
 
@@ -39,26 +40,7 @@ export async function cotizarEmpresa(q: Quien, empresa: number, d: DatosCotizar,
   if (!permisosFin(q).cotizar) throw new HttpError(403, 'Para cotizar necesitas crear facturas.', 'sin_permiso');
   const contacto = await tx((t) => contactoDeEmpresa(empresa, q.uid, t));
   const c = await uno<{ nombre: string; rnc: string | null; correo: string | null; tel: string | null }>(`SELECT nombre, rnc, correo, telefono AS tel FROM finanzas.contactos WHERE id = :c`, { c: contacto });
-  const ids = [...new Set(d.lineas.map((l) => l.item_id))];
-  const items = new Map((await sel<{ id: number; nombre: string; precio: number; itbis: number }>(`SELECT id::int, nombre, coalesce(precio, 0)::float AS precio,
-      coalesce(itbis_pct, 0)::float AS itbis FROM finanzas.items WHERE id = ANY(:ids::bigint[]) AND deleted_at IS NULL`, { ids })).map((x) => [x.id, x]));
-  const tarifas = await sel<{ item_id: number; tipo: string; desde: number; precio: number }>(`SELECT item_id::int, coalesce(tipo_examen, '') AS tipo, desde, precio::float AS precio
-    FROM ocupacional.tarifario WHERE empresa_id = :e AND deleted_at IS NULL AND item_id = ANY(:ids::bigint[])`, { e: empresa, ids });
-  const tipos = new Map((await sel<{ clave: string; nombre: string }>('SELECT clave, nombre FROM ocupacional.tipos_examen')).map((x) => [x.clave, x.nombre]));
-  const impuestos = await sel<{ id: number; tasa: number }>(`SELECT id::int, tasa::float AS tasa FROM finanzas.impuestos WHERE deleted_at IS NULL AND activo
-    AND aplica_a IN ('ventas', 'ambos') AND tipo NOT IN ('ret_itbis', 'ret_isr') ORDER BY orden`);
-  const lineas = d.lineas.map((l) => {
-    const it = items.get(l.item_id);
-    if (!it) throw new HttpError(422, 'Algún servicio ya no está en el catálogo.', 'validacion');
-    if (l.tipo_examen && !tipos.has(l.tipo_examen)) throw new HttpError(422, 'Ese tipo de examen no existe.', 'validacion');
-    // Primero el precio pactado para ese tipo de examen; si no hay, el del servicio sin tipo; si no, el del catálogo
-    const propias = tarifas.filter((x) => x.item_id === l.item_id && x.tipo === l.tipo_examen);
-    const generales = tarifas.filter((x) => x.item_id === l.item_id && x.tipo === '');
-    const precio = precioPorVolumen(propias, l.cantidad) ?? precioPorVolumen(generales, l.cantidad) ?? it.precio;
-    const imp = it.itbis > 0 ? impuestos.find((x) => x.tasa === it.itbis) : undefined;
-    return { item_id: it.id, descripcion: `${it.nombre}${l.tipo_examen ? ` · ${tipos.get(l.tipo_examen)}` : ''}`, cantidad: l.cantidad, precio,
-      descuento_pct: 0, impuesto_id: imp?.id ?? null, impuesto_tasa: imp ? it.itbis : 0 };
-  });
+  const lineas = await armarLineas(empresa, d.lineas);
   const r = await guardarVenta(q, { tipo: 'cotizacion', cliente: { tipo: 'contacto', id: contacto, nombre: c?.nombre, rnc: c?.rnc ?? '', correo: c?.correo ?? '', telefono: c?.tel ?? '' },
     lineas, notas: d.notas }, p);
   return { id: r.id, msg: 'Cotización creada. Ábrela para descargar el PDF o enviarla.' };

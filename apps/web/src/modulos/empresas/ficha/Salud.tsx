@@ -6,8 +6,8 @@ import { SECCION, SECCION_TITULO } from '../clases';
 
 const INICIAL: FiltrosEmpleados = { q: '', estado: '', area: '', cargo: '', riesgo: '', bajas: '', p: 1 };
 
-/** Un dato con su rótulo, para la tarjeta de atención. */
-function Dato({ n, t, tono }: { n: number | string; t: string; tono?: string }) {
+/** Un dato con su rótulo (tarjetas de atención y de dinero). */
+export function Dato({ n, t, tono }: { n: number | string; t: string; tono?: string }) {
   return <div className="flex min-w-0 flex-col gap-0.5"><b className={`text-xl leading-tight font-extrabold tabular-nums ${tono ?? ''}`}>{n}</b>
     <span className="text-xs text-muted-foreground">{t}</span></div>;
 }
