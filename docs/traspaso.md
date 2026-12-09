@@ -203,6 +203,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > 2. **Rendimiento:** decidir con Carlos partir el CSS por módulo y aligerar el marco; luego fase 3 («En curso»).
 > 3. **Tailwind + shadcn:** módulos que faltan, en «En curso», junto con el estilo de tarjetas y panel propio.
 
+> **9-dic · Nómina: criterios al día antes de empezar.** `docs/plan-nomina.md` §0 reúne lo vigente para un módulo
+> nuevo: estructura de la skill, línea gráfica Ecognia, Tailwind + shadcn desde el inicio, la plantilla de página con
+> tarjetas de cifra y «Resumen», rendimiento, seguridad y cierre. Manda sobre el resto del plan (de 27-nov). **Sigue
+> nom-0** en un chat nuevo: las 12 decisiones del §8 juntas y los parámetros legales verificados.
+
 > **9-dic · Resumen por módulo y empresas-tw:** Médicos y Empresas ya tienen tarjetas de cifra (más pequeñas, con mini
 > gráfica), el botón «Resumen» en la fila de las pestañas y un panel propio que alude al módulo. Empresas pasó entero a
 > Tailwind + shadcn (`clases.ts`, se borró `empresas.css`) y su ficha va en pestañas (Resumen, Empleados, Evaluaciones,
