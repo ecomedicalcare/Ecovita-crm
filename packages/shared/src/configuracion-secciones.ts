@@ -183,7 +183,7 @@ export const ESQUEMAS_CFG = {
 } as const satisfies Record<string, Record<string, CampoCfg>>;
 export type TabEsquema = keyof typeof ESQUEMAS_CFG;
 
-/** certFormatoNumero() de includes/certificados-numero.php: el formato limpio o null si no sirve (se usará el de siempre). */
+/** certFormatoNumero de includes/certificados-numero.php: el formato limpio o null si no sirve (se usará el de siempre). */
 export function formatoCertValido(f0: string): string | null {
   let f = f0.trim();
   if (!f || f === '{PREFIJO}-{YYYY}-{NNNNN}') return CERT_FMT;

@@ -1,4 +1,4 @@
-/** Vademécum (vademecum.php): catálogo de medicamentos que alimenta las recetas. */
+/** Vademécum: catálogo de medicamentos que alimenta las recetas. */
 export type VistaVad = 'todos' | 'controlados' | 'receta' | 'libre' | 'incompletos' | 'inactivos';
 export interface MedFila {
   id: number; nombre_comercial: string; principio_activo: string | null; concentracion: string | null; forma_farmaceutica: string | null;

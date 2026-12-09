@@ -9,7 +9,7 @@ import { anotacionesDash, riesgoManana } from './extras';
  * se calculan una vez y se muestran en los dos lados. Aquí se suma lo que solo pide el tablero:
  * - hoy por estado y «por atender» (pendiente + confirmada), y las 8 próximas citas (como el PHP);
  * - los puntos de la gráfica principal: total del período, el mismo tramo del período anterior (barra fantasma), el
- *   desglose de los 4 estudios mayores y los médicos de ese día (para la burbuja) y si el día se salió de lo normal;
+ * desglose de los 4 estudios mayores y los médicos de ese día (para la burbuja) y si el día se salió de lo normal;
  * - la inasistencia (canceladas + no asistió sobre el total) y su variación en puntos.
  * Nada fila por fila: cada parte es una consulta agregada.
  */

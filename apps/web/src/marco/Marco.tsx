@@ -19,7 +19,7 @@ import { AvisoPrivacidad } from './legal/AvisoPrivacidad';
 
 /**
  * Marco de todas las páginas = la estructura de cada página del CRM:
- *   <div class="crm-layout"> sidebar.php · <div class="crm-main-content"> header-crm.php · página </div></div>
+ * <div class="crm-layout"> sidebar.php · <div class="crm-main-content"> header-crm.php · página </div></div>
  * Sin pie (Carlos, 5-dic-2026, como los CRM de referencia): Ayuda y Privacidad van en el menú de la cuenta
  * (docs/auditoria/marco-referentes.md). Los datos del marco se piden una vez aquí y los comparten la barra y el header.
  */

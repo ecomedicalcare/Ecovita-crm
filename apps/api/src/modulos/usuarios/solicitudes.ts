@@ -7,7 +7,7 @@ import { logUsuario } from '../perfil/registro';
 import { asignarPorRol } from './permisos';
 
 /**
- * Solicitudes del registro público = aprobarSolicitud() / rechazarSolicitud() de funciones-usuarios.php. Solo las que
+ * Solicitudes del registro público = aprobarSolicitud / rechazarSolicitud de funciones-usuarios.php. Solo las que
  * siguen pendientes (origen «registro», sin aprobar); aprobar exige que la persona ya haya confirmado su correo.
  */
 interface Sol {

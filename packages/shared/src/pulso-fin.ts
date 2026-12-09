@@ -1,5 +1,5 @@
 /**
- * Pulso financiero (pulso_get del CRM, contabilidad.php): la franja de cifras grandes de Contabilidad, Tesorería y Ventas.
+ * Pulso financiero (pulso_get del CRM): la franja de cifras grandes de Contabilidad, Tesorería y Ventas.
  * La API arma cada celda (cifra, a dónde lleva y sus datos en pastillas) y la web solo la pinta con `PulsoDinero` del kit.
  */
 export type TonoPulso = 'ok' | 'warn' | 'danger' | '';

@@ -1,9 +1,9 @@
 /**
- * Datos del marco (barra lateral y, en kit-3c, header): equivalen a obtenerDatosClinicaSidebar(),
- * obtenerContadoresSidebar() y obtenerFotoPerfilUsuarioActual() de includes/sidebar.php y permisos.php del CRM.
+ * Datos del marco (barra lateral y, en kit-3c, header): equivalen a obtenerDatosClinicaSidebar,
+ * obtenerContadoresSidebar y obtenerFotoPerfilUsuarioActual de includes/sidebar.php y permisos.php del CRM.
  */
 
-/** Marca de la clínica (Configuraciones › Clínica). Rutas relativas al CRM PHP: se muestran con urlCrm(). */
+/** Marca de la clínica (Configuraciones › Clínica). Rutas relativas al CRM PHP: se muestran con urlCrm. */
 export interface DatosClinica {
   nombreCom: string;
   rnc: string;
@@ -41,7 +41,7 @@ export interface DatosMarco {
   avisosPos?: { id: number; nombre: string; pendientes: number; desde: string | null; revisar: number }[];
 }
 
-/** Marca de la clínica para el pie y el menú de usuario = crmClinica() de includes/crm-shell.php. */
+/** Marca de la clínica para el pie y el menú de usuario = crmClinica de includes/crm-shell.php. */
 export interface DatosPie {
   /** Nombre comercial o, si no hay, el nombre de la clínica (crmClinica('marca')). */
   marca: string;

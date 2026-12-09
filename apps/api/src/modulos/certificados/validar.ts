@@ -8,7 +8,7 @@ import { pdfDatos, sqlFila } from './detalle';
 import { exigirQrCert } from './emision';
 
 /**
- * Validación pública del QR o del código corto (validar-certificado.php), sin sesión: 20 intentos cada 10 minutos por IP,
+ * Validación pública del QR o del código corto, sin sesión: 20 intentos cada 10 minutos por IP,
  * marca «vencido» si ya pasó la fecha, datos parciales del paciente (privacidad) y, si sigue vigente, el PDF.
  */
 async function limite(ip: string) {

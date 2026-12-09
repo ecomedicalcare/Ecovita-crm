@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/vademecum/:accion — lecturas (vademecum-actions.php · puede_ver_vademecum). */
+/** GET /api/vademecum/:accion — lecturas (puede_ver_vademecum). */
 export const GET = conAuth<P>('puede_ver_vademecum', async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams;
   const f = Object.fromEntries(['q', 'vista', 'categoria', 'forma', 'orden', 'page'].map((k) => [k, s.get(k)]));

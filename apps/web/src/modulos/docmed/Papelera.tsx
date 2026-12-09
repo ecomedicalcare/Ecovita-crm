@@ -3,7 +3,7 @@ import type { OpcionesDocs } from '@ecovita/shared';
 import { Boton, Modal, Vacio, toast } from '@/kit';
 import { enviar, papelera, tipoDe, type Ambito } from './api';
 
-/** Papelera de Recetas u Órdenes (papelera-indicaciones.php): lo borrado en los últimos 90 días, con quién y por qué; restaurar. */
+/** Papelera de Recetas u Órdenes: lo borrado en los últimos 90 días, con quién y por qué; restaurar. */
 export function Papelera({ abierto, onCerrar, ambito, op }: { abierto: boolean; onCerrar: () => void; ambito: Ambito; op: OpcionesDocs }) {
   const [rows, setRows] = useState<Awaited<ReturnType<typeof papelera>> | null>(null);
   const cargar = () => papelera(ambito).then(setRows).catch((e: Error) => { toast('error', e.message); setRows([]); });

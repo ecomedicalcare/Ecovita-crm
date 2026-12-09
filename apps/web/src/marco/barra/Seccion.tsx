@@ -8,7 +8,7 @@ import { ITEM, ITEM_PADRE_ACTIVO, SEPARADOR } from './clases';
 import { Contador, ItemDeshabilitado, ItemModulo } from './ItemMenu';
 
 /**
- * Una sección del menú (el foreach de crmSidebarSecciones() en sidebar.php): separador con su grupo colapsable
+ * Una sección del menú (el foreach de crmSidebarSecciones en sidebar.php): separador con su grupo colapsable
  * (setupGroupCollapse) y los ítems o submenús. Sin nada visible, la sección no se dibuja.
  */
 export interface PropsSeccion {

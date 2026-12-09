@@ -32,7 +32,7 @@ export const MODULOS: Modulo[] = [
   { clave: 'item', ruta: '/item/masivos', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/masivos/PaginaMasivos'), 'default') },
   ...([['/item/nuevo', 'puede_crear_items'], ['/item/:id/editar', 'puede_editar_items']] as const).map(([ruta, permiso]) => ({ clave: 'item', ruta, permiso, Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') })),
   ...([['/ventas', 'puede_ver_facturas', 'lista'], ['/ventas/caja', 'puede_ver_facturas', 'caja'], ['/ventas/equipos', 'puede_ver_facturas', 'equipos'], ['/ventas/nueva', 'puede_crear_facturas', ''], ['/ventas/:id', 'puede_ver_facturas', '']] as const).map(([ruta, permiso, m]) => ({ clave: 'facturacion', ruta, permiso, Pagina: m === 'lista' ? cargar(() => import('./ventas/PaginaVentas'), 'default') : m === 'caja' ? cargar(() => import('./ventas/caja/PaginaCaja'), 'default') : m === 'equipos' ? cargar(() => import('./ventas/equipos/PaginaEquipos'), 'default') : cargar(() => import('./ventas/doc/PaginaDoc'), 'default') })),
-  { clave: 'ars', ruta: '/ars', permiso: 'puede_ver_facturas', Pagina: cargar(() => import('./seguros/PaginaArs'), 'default') }, { clave: 'ayuda', ruta: '/ayuda', Pagina: cargar(() => import('./ayuda/PaginaAyuda'), 'default') }, // fin-9a · sl-1 (ayuda.php)
+  { clave: 'ars', ruta: '/ars', permiso: 'puede_ver_facturas', Pagina: cargar(() => import('./seguros/PaginaArs'), 'default') }, { clave: 'ayuda', ruta: '/ayuda', Pagina: cargar(() => import('./ayuda/PaginaAyuda'), 'default') }, // fin-9a · sl-1
   { clave: 'contactos', ruta: '/contactos', permiso: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/PaginaContactos'), 'default') },
   { clave: 'contactos', ruta: '/contactos/:id/estado', permiso: ['puede_ver_facturas', 'puede_ver_contabilidad'] as const, Pagina: cargar(() => import('./contactos/EstadoCuenta'), 'default') },
   ...([['/tesoreria', 'l'], ['/tesoreria/:tipo/:id', 'c'], ['/tesoreria/conciliacion', 'k'], ['/tesoreria/conciliacion/:id', 'k']] as const).map(([ruta, m]) => ({ clave: 'tesoreria', ruta, permiso: 'puede_ver_contabilidad' as const, Pagina: m === 'l' ? cargar(() => import('./tesoreria/PaginaTesoreria'), 'default') : m === 'k' ? cargar(() => import('./tesoreria/PaginaConciliacion'), 'default') : cargar(() => import('./tesoreria/PaginaCuenta'), 'default') })),
@@ -61,7 +61,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./pacientes/PaginaPacientes'), 'PaginaPacientes'),
   },
   {
-    // Formulario completo (pacientes.php?modo=nuevo|editar): misma clave del CRM, otra ruta
+    // Formulario completo: misma clave del CRM, otra ruta
     clave: 'pacientes',
     ruta: '/pacientes/nuevo',
     permiso: 'puede_crear_pacientes',
@@ -69,7 +69,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./pacientes/form/PaginaFormPaciente'), 'PaginaFormPaciente'),
   },
   {
-    // Ficha del paciente (pacientes.php?modo=ver)
+    // Ficha del paciente
     clave: 'pacientes',
     ruta: '/pacientes/:id',
     permiso: 'puede_ver_pacientes',
@@ -82,7 +82,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./pacientes/form/PaginaFormPaciente'), 'PaginaFormPaciente'),
   },
   {
-    // Agenda (agenda.php): rediseñada a todo el ancho; vistas Día, Semana, Mes, Año, Lista, Por médico y Sala de espera
+    // Agenda: rediseñada a todo el ancho; vistas Día, Semana, Mes, Año, Lista, Por médico y Sala de espera
     clave: 'agenda',
     ruta: '/agenda',
     permiso: 'puede_ver_citas',
@@ -90,7 +90,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./agenda/PaginaAgenda'), 'PaginaAgenda'),
   },
   {
-    // Recetas (indicaciones.php · receta, general, reposo, dieta y tipos propios) con el mismo PDF del CRM
+    // Recetas (receta, general, reposo, dieta y tipos propios) con el mismo PDF del CRM
     clave: 'recetas',
     ruta: '/recetas',
     permiso: 'puede_ver_indicaciones',
@@ -98,7 +98,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./docmed/PaginaDocs'), 'PaginaRecetas'),
   },
   {
-    // Órdenes y referimientos (indicaciones.php · estudios de imagen, laboratorio e interconsultas)
+    // Órdenes y referimientos (estudios de imagen, laboratorio e interconsultas)
     clave: 'ordenes',
     ruta: '/ordenes',
     permiso: 'puede_ver_indicaciones',
@@ -106,7 +106,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./docmed/PaginaDocs'), 'PaginaOrdenes'),
   },
   {
-    // Vademécum (vademecum.php): catálogo de medicamentos con posología sugerida, uso real, importar y Excel
+    // Vademécum: catálogo de medicamentos con posología sugerida, uso real, importar y Excel
     clave: 'vademecum',
     ruta: '/vademecum',
     permiso: 'puede_ver_vademecum',
@@ -114,7 +114,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./vademecum/PaginaVademecum'), 'PaginaVademecum'),
   },
   {
-    // Certificados médicos (certificados.php): lista, emisión de 3 zonas, PDF igual al de mPDF, envíos, ZIP y validación por QR
+    // Certificados médicos: lista, emisión de 3 zonas, PDF igual al de mPDF, envíos, ZIP y validación por QR
     clave: 'certificados',
     ruta: '/certificados',
     permiso: 'puede_ver_certificados',
@@ -125,11 +125,11 @@ export const MODULOS: Modulo[] = [
     ['/pacs/plantillas/:pid', 'puede_editar_pacs', () => import('./pacs/plantillas/editor/PaginaEditorPlantilla')], ['/pacs/:id/informe', 'puede_ver_pacs', () => import('./pacs/informe/PaginaInforme')],
     ['/pacs/:id', 'puede_ver_pacs', () => import('./pacs/estudio/PaginaEstudio')]] as const).map(([ruta, permiso, imp]) => ({ clave: 'pacs', ruta, permiso, Pagina: cargar(imp as () => Promise<{ default: ComponentType }>, 'default') })),
   { clave: 'pacs', ruta: '/pacs', permiso: 'puede_ver_pacs', datos: conApi(() => import('./pacs/api'), (pacs) => { precargar(pacs.CLAVE_OPC, pacs.opciones); }), Pagina: cargar(() => import('./pacs/lista/PaginaPacs'), 'default') },
-  { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') }, // formulario (evaluacion-medica.php): nueva, ver y editar
+  { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') }, // formulario: nueva, ver y editar
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id', permiso: 'puede_ver_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/:id/editar', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') },
   {
-    // Evaluación médica (evaluacion_medica.php): pulso, pestañas, filtros, tabla/tarjetas, papelera y la historia del paciente
+    // Evaluación médica: pulso, pestañas, filtros, tabla/tarjetas, papelera y la historia del paciente
     clave: 'evaluacion_medica',
     ruta: '/evaluacion_medica',
     permiso: 'puede_ver_evaluaciones',
@@ -137,14 +137,14 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./evaluaciones/PaginaEvaluaciones'), 'default'),
   },
   {
-    // Plantillas de texto por tipo e idioma (certificados-plantillas-admin.php)
+    // Plantillas de texto por tipo e idioma
     clave: 'certificados',
     ruta: '/certificados/plantillas',
     permiso: 'puede_editar_certificados',
     Pagina: cargar(() => import('./certificados/plantillas/PaginaPlantillas'), 'default'),
   },
   {
-    // Detalle de un certificado (certificados.php · modo ver)
+    // Detalle de un certificado (modo ver)
     clave: 'certificados',
     ruta: '/certificados/:id',
     permiso: 'puede_ver_certificados',
@@ -158,7 +158,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./plantillas/PaginaPlantillas'), 'default'),
   },
   {
-    // Documentos médico-legales (documentos_legales.php): bandeja, detalle, asistente, PDF con huella y QR, exportaciones y ZIP
+    // Documentos médico-legales: bandeja, detalle, asistente, PDF con huella y QR, exportaciones y ZIP
     clave: 'documentos_legales',
     ruta: '/medico-legales',
     permiso: 'puede_ver_documentos_legales',
@@ -166,14 +166,14 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./medicolegal/PaginaMedicoLegales'), 'default'),
   },
   {
-    // Plantillas de documentos legales (documentos_legales_plantillas.php)
+    // Plantillas de documentos legales
     clave: 'documentos_legales',
     ruta: '/medico-legales/plantillas',
     permiso: 'puede_gestionar_plantillas_doc',
     Pagina: cargar(() => import('./medicolegal/plantillas/PaginaPlantillasDl'), 'default'),
   },
   {
-    // Ver y firmar (consentimiento_informado.php): nuevo con ?paciente=&plantilla= o uno existente /medico-legales/:id
+    // Ver y firmar: nuevo con ?paciente=&plantilla= o uno existente /medico-legales/:id
     clave: 'documentos_legales',
     ruta: '/medico-legales/firmar',
     permiso: 'puede_crear_documentos_legales',
@@ -186,14 +186,14 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./medicolegal/firma/PaginaFirma'), 'default'),
   },
   {
-    // Tareas (tareas.php): calendario «Época» Año ↔ Mes ↔ Semana ↔ Día con zoom continuo y arrastre
+    // Tareas: calendario «Época» Año ↔ Mes ↔ Semana ↔ Día con zoom continuo y arrastre
     clave: 'tareas',
     ruta: '/tareas',
     permiso: 'puede_ver_tareas',
     Pagina: cargar(() => import('./tareas/PaginaTareas'), 'PaginaTareas'),
   },
   {
-    // Historia clínica (historia-clinica.php): pulso, atención de hoy y expedientes; el expediente en /historia-clinica/:id
+    // Historia clínica: pulso, atención de hoy y expedientes; el expediente en /historia-clinica/:id
     clave: 'historia_clinica',
     ruta: '/historia-clinica',
     permiso: 'puede_ver_historia_clinica',
@@ -212,7 +212,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./historia/expediente/PaginaExpediente'), 'PaginaExpediente'),
   },
   {
-    // Médicos (medicos.php): directorio, o mi consultorio si mi usuario tiene perfil de médico. Sin permiso fijo: el propio
+    // Médicos: directorio, o mi consultorio si mi usuario tiene perfil de médico. Sin permiso fijo: el propio
     // médico entra a lo suyo aunque no tenga puede_ver_medicos (la API decide qué puede ver).
     clave: 'medicos',
     ruta: '/medicos',

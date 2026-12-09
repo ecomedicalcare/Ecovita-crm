@@ -3,11 +3,11 @@ import { uno } from '@/lib/pg';
 import { dosFaRequerido, politica } from './politica';
 
 /**
- * Pasos obligatorios al entrar = la parte final de completarSesionUsuario() de auth.php:
- *   · contraseña «temporal» (requiere_cambio_password) o «vencida» (más vieja que password_expiry_days);
- *   · el rol exige la verificación en dos pasos (seg_2fa_obligatorio) y la cuenta no la tiene;
- *   · todo usuario elige la empresa al entrar (acceso/empresa.ts; lo pide la web una vez por sesión; Carlos, 7-dic-2026,
- *     camino al multiempresa SaaS).
+ * Pasos obligatorios al entrar = la parte final de completarSesionUsuario de auth.php:
+ * · contraseña «temporal» (requiere_cambio_password) o «vencida» (más vieja que password_expiry_days);
+ * · el rol exige la verificación en dos pasos (seg_2fa_obligatorio) y la cuenta no la tiene;
+ * · todo usuario elige la empresa al entrar (acceso/empresa.ts; lo pide la web una vez por sesión; Carlos, 7-dic-2026,
+ * camino al multiempresa SaaS).
  * Se recalculan en cada renovación de la sesión, así un «pídele una contraseña nueva» llega a quien ya está conectado.
  */
 export async function pasosDe(uid: number): Promise<PasosObligatorios> {

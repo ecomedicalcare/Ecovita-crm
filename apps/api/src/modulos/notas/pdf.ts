@@ -9,7 +9,7 @@ import { sanear } from '../medicolegal/plantillas';
 import { DESDE, edadTexto, err, filtrosDe, log, nn, s, where, type Quien } from './comun';
 
 /**
- * Datos del PDF de las notas (nota-evolucion-pdf.php y nota-evolucion-zip.php): el documento se arma en el navegador, como
+ * Datos del PDF de las notas: el documento se arma en el navegador, como
  * el de Evaluación médica. Firma y sello van incrustados (nunca la ruta). Una nota o un lote (ZIP: solo firmadas, máximo
  * 500, como el CRM). Cada pedido queda en la bitácora.
  */

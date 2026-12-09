@@ -17,7 +17,7 @@ import { FirmaSello } from './FirmaSello';
 import '../certificados.css';
 import { escribirDoc } from '@/lib/ventanaDoc';
 
-/** Detalle de un certificado (certificados.php · modo ver): ruta, hero con acciones, datos, signos, actividad, vigencia y verificación. */
+/** Detalle de un certificado (modo ver): ruta, hero con acciones, datos, signos, actividad, vigencia y verificación. */
 export default function PaginaDetalle() {
   const id = Number(useParams().id) || 0;
   const nav = useNavigate();

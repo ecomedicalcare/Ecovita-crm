@@ -10,7 +10,7 @@ import { GestionarSesiones } from './GestionarSesiones';
 import { MOTIVOS_FALLO, diaHora, iconoDispositivo, nombreDispositivo } from './dispositivo';
 
 /**
- * Tarjetas de acceso de la pestaña Seguridad (perfil.php): Sesiones abiertas, Dispositivos de confianza, Intentos
+ * Tarjetas de acceso de la pestaña Seguridad: Sesiones abiertas, Dispositivos de confianza, Intentos
  * fallidos y Reglas de la organización. Cerrar o quitar algo pide confirmación.
  */
 type Accion = ReturnType<typeof useAccion>;

@@ -7,7 +7,7 @@ import { politica } from './politica';
 import type { Peticion } from './registro';
 
 /**
- * Correos de seguridad = seg_correo() / seg_avisar_usuario() de includes/auth_seguridad.php: misma plantilla HTML de la
+ * Correos de seguridad = seg_correo / seg_avisar_usuario de includes/auth_seguridad.php: misma plantilla HTML de la
  * clínica, mismo SMTP de Configuraciones › Correo (claves smtp_* de configuracion_clinica; respaldo MAIL_* del .env).
  * El texto se escapa siempre. Si el SMTP no está configurado o falla, se anota y devuelve false (nunca rompe la acción).
  */

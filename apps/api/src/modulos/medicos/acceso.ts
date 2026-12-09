@@ -4,11 +4,11 @@ import { HttpError } from '@/lib/http';
 import { hayColumna, hayTabla, uno } from '../pacientes/filtros';
 
 /**
- * Quién puede qué en Médicos (includes/medicos_helpers.php):
- *  · ver todos: superadmin o puede_ver_medicos · ver uno: además, el propio médico (su consultorio)
- *  · editar: superadmin, puede_editar_medicos o el propio médico · activar/desactivar: superadmin o puede_editar_medicos
- *  · crear médicos para otros y vincular usuarios: solo el superadmin · crear SU propio perfil: cualquiera (md_autoperfil)
- *  · papelera: superadmin o puede_eliminar_medicos · especialidades: superadmin o Configuraciones › Médicos y especialidades
+ * Quién puede qué en Médicos:
+ * · ver todos: superadmin o puede_ver_medicos · ver uno: además, el propio médico (su consultorio)
+ * · editar: superadmin, puede_editar_medicos o el propio médico · activar/desactivar: superadmin o puede_editar_medicos
+ * · crear médicos para otros y vincular usuarios: solo el superadmin · crear SU propio perfil: cualquiera (md_autoperfil)
+ * · papelera: superadmin o puede_eliminar_medicos · especialidades: superadmin o Configuraciones › Médicos y especialidades
  */
 export interface Quien { uid: number; claims: AccessClaims }
 const p = (q: Quien, x: PermisoPedido) => tienePermiso(q.claims.permisos, q.claims.rol, x);
@@ -27,7 +27,7 @@ export function permisos(q: Quien): PermisosMedicos {
   };
 }
 
-/** Médico vinculado a mi usuario (aunque esté inactivo) = md_mio(). */
+/** Médico vinculado a mi usuario (aunque esté inactivo) = md_mio. */
 export async function mio(uid: number): Promise<{ id: number; nombre: string; apellido: string; sexo: string; activo: number } | null> {
   if (!uid || !(await hayColumna('clinico.medicos', 'usuario_id'))) return null;
   return (await uno<{ id: number; nombre: string; apellido: string; sexo: string; activo: number }>(

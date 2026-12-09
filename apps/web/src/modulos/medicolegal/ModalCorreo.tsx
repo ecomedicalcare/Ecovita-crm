@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Boton, Modal, toast } from '@/kit';
 import { mandarCorreo } from './acciones';
 
-/** DocCorreo (documentos_legales.php · #dlgMail): el PDF va adjunto, no se envía ningún enlace. */
+/** DocCorreo (#dlgMail): el PDF va adjunto, no se envía ningún enlace. */
 export function ModalCorreo({ doc, cerrar }: { doc: { id: number; email: string } | null; cerrar: () => void }) {
   const [email, setEmail] = useState(''), [enviando, setEnviando] = useState(false);
   useEffect(() => { if (doc) setEmail(doc.email || ''); }, [doc]);

@@ -5,7 +5,7 @@ import { h } from '../../evaluaciones/pdf/piezas';
 import type { DatosPdfRs } from '../api';
 
 /**
- * El PDF del reporte (reporte-salud-pdf.php, carta): membrete, resumen con KPI e índice, gráficas (imágenes hechas en el
+ * El PDF del reporte (carta): membrete, resumen con KPI e índice, gráficas (imágenes hechas en el
  * navegador, sin pasar por el servidor: P11), prioritarios, recomendaciones, enfermedades (antecedentes y CIE-10),
  * medicamentos y el listado en hoja aparte, con el filtro aplicado y «Página X de Y». Mismo motor que Evaluación médica.
  */

@@ -4,7 +4,7 @@ import { peticionDe } from '../acceso/peticion';
 import type { Peticion } from '../acceso/registro';
 
 /**
- * Rutas del perfil de otra persona (perfil.php?id=X): solo el superadministrador y nunca sobre su propia cuenta (esa es
+ * Rutas del perfil de otra persona: solo el superadministrador y nunca sobre su propia cuenta (esa es
  * Mi perfil). `id` llega validado.
  */
 type HandlerAdmin = (req: Request, ctx: Contexto & { p: Peticion; id: number }) => Promise<Response>;

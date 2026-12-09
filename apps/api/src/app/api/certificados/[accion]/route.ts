@@ -17,7 +17,7 @@ const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 const FILTROS = ['q', 'tipo', 'estado', 'fecha', 'medico', 'empresa', 'paciente', 'desde', 'hasta', 'page', 'apostilla'];
 
-/** GET /api/certificados/:accion — lecturas (certificados.php + certificados-actions.php · puede_ver_certificados). */
+/** GET /api/certificados/:accion — lecturas (puede_ver_certificados). */
 export const GET = conAuth<P>('puede_ver_certificados', async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams, q: Quien = { uid: ctx.usuarioId, claims: ctx.claims };
   const f = Object.fromEntries(FILTROS.map((k) => [k, s.get(k)]));

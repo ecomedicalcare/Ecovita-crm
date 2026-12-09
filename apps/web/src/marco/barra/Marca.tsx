@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { PuntoLuz } from './PuntoLuz';
 
 /**
- * Marca del menú (sidebar.php): logo grande de la clínica con su versión blanca para el modo oscuro, fila
+ * Marca del menú: logo grande de la clínica con su versión blanca para el modo oscuro, fila
  * «inicial + nombre comercial + RNC» (Ronda 57c) y, con el menú colapsado, el logo colapsado. Los logos vienen de
  * Configuración › Logo y empresa (desde el CRM público mientras convivan); si la empresa no subió el suyo, se ve la
  * marca Ecognia (logo horizontal abierto, ícono con el menú colapsado). La inicial va en un rectángulo con borde del acento

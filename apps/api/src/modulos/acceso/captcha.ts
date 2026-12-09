@@ -1,7 +1,7 @@
 import { env } from '@/lib/env';
 
 /**
- * Verificación humana del login = login_captcha_tipo() / login_captcha_revisar() de login.php (Rondas 21 y 21b):
+ * Verificación humana del login = login_captcha_tipo / login_captcha_revisar de login.php (Rondas 21 y 21b):
  * Turnstile si hay sus dos claves; si no, reCAPTCHA; si no, ninguna. La marca vale 2 minutos y una sola vez, debe ser
  * de este sitio y, con Turnstile, de la misma acción (login | registro). Devuelve '' si está bien o el motivo.
  */

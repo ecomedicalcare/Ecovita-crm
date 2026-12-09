@@ -4,7 +4,7 @@ import { Boton, Icono, toast } from '@/kit';
 import { verPdf } from '../pdf/archivo';
 import { EST_LBL } from './Papel';
 
-/** Panel lateral de un documento ya firmado, revocado o anulado (consentimiento_informado.php · dlf-estado). */
+/** Panel lateral de un documento ya firmado, revocado o anulado (dlf-estado). */
 const dmy = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 const h12 = (f: string) => { const x = Number(f.slice(11, 13)); return `${String(x % 12 || 12).padStart(2, '0')}:${f.slice(14, 16)} ${x < 12 ? 'am' : 'pm'}`; };
 export function LadoVista({ d }: { d: PrepFirmaDl }) {

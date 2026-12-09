@@ -4,7 +4,7 @@ import { cerrarSesionesDe, cuentaDe } from '../acceso/contrasena';
 import { registrarIntentoFallido, retardoFallo, type Peticion } from '../acceso/registro';
 
 /**
- * pf_verificar_actual() de perfil.php: comprueba TU contraseña antes de una acción sensible. Cada fallo cuenta igual que
+ * pf_verificar_actual de perfil.php: comprueba TU contraseña antes de una acción sensible. Cada fallo cuenta igual que
  * en el login; al llegar al máximo la cuenta se bloquea, se cierran sus sesiones y hay que volver al login.
  */
 export type Verificacion = 'ok' | 'mal' | 'bloqueada';

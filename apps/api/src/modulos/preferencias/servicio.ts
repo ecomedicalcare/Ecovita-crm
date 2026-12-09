@@ -4,7 +4,7 @@ import { ej, uno } from '@/lib/pg';
 import { cfg, recargarConfig } from '../acceso/config';
 
 /**
- * Preferencias de aspecto del usuario = crmPrefsUsuario() / crmPrefsGuardar() de includes/crm-prefs.php, en
+ * Preferencias de aspecto del usuario = crmPrefsUsuario / crmPrefsGuardar de includes/crm-prefs.php, en
  * seguridad.usuario_preferencias (jsonb).
  */
 

@@ -18,7 +18,7 @@ import { pedirEnvio } from './envios/estado';
 import { EnviosEval } from './envios/Envios';
 
 /**
- * Evaluación médica · lista (evaluacion_medica.php): pulso en vivo, pestañas por estado con conteo, filtros en la URL
+ * Evaluación médica · lista: pulso en vivo, pestañas por estado con conteo, filtros en la URL
  * (?tab= ?estado= ?empresa= ?medico= y los demás), tabla que pasa a tarjetas, selección que se mantiene al paginar y se
  * reinicia al cambiar filtros o pestaña, papelera (uno, selección o todo el filtro) y el panel con la historia del paciente.
  */

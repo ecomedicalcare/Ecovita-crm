@@ -8,7 +8,7 @@ import * as papi from '../api';
 import { documentoPacs, type DocPacs } from './documento';
 
 /**
- * El PDF del informe fuera de la pantalla (pacs-pdf.php): ver o imprimir (ventana con «Imprimir o guardar como PDF»),
+ * El PDF del informe fuera de la pantalla: ver o imprimir (ventana con «Imprimir o guardar como PDF»),
  * descargar (los mismos bytes, paginados en carta), la hoja de imágenes de un collage con membrete y el documento de la
  * vista previa con lo escrito en el editor (sin guardar). Cada salida queda en la bitácora.
  */
@@ -54,7 +54,7 @@ export async function zipInformes(ids: number[], avance?: (n: number) => void) {
   void api(`${B}zip_log`, { method: 'POST', body: JSON.stringify({ n: ids.length }) }).catch(() => undefined);
 }
 
-/** Hoja de imágenes con membrete (pacs-pdf.php?tipo=imagenes): el collage a su tamaño en carta, horizontal si es apaisado. */
+/** Hoja de imágenes con membrete: el collage a su tamaño en carta, horizontal si es apaisado. */
 export async function hojaImagenes(w: Window, id: number, a: ArchivoPacs) {
   let url = '';
   await enVentana(w, async () => {

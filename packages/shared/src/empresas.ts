@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Empresas · Salud ocupacional (empresas.php · empresas-actions.php). Directorio con pulso, filtros (búsqueda, sector,
+ * Empresas · Salud ocupacional. Directorio con pulso, filtros (búsqueda, sector,
  * estado, con/sin correo, orden), tarjetas con cobertura, ficha (datos, empleados vinculados, evaluaciones y correos
  * enviados), alta/edición con validación de correos y RNC, activar/desactivar y papelera (una, selección o todo el filtro).
  * Crear, editar y eliminar: en el CRM piden permisos que no existen en su catálogo, así que solo el superadmin; igual aquí.

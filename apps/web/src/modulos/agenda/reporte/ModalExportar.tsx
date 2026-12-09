@@ -10,7 +10,7 @@ import { COLUMNAS, csvCitas, pdfCitas, type ColExport, type DatosExport } from '
 
 /**
  * «Exportar o imprimir» (menú Exportar de agenda.php): rango de fechas (por defecto lo que se ve en el calendario) con los
- * filtros activos; PDF con orientación y columnas a elegir (exportar-pdf.php), Excel (CSV) y «Imprimir vista actual»
+ * filtros activos; PDF con orientación y columnas a elegir, Excel (CSV) y «Imprimir vista actual»
  * vertical u horizontal. La elección de columnas se recuerda en este navegador.
  */
 interface Props {

@@ -5,7 +5,7 @@ import { hoyRd } from '../agenda/comun';
  * Período del reporte (rpRango de includes/reportes-datos.php, igual regla):
  * - los totales y la comparación llegan solo hasta hoy;
  * - mes, mes anterior, trimestre y año se comparan con los mismos días del período anterior (1–16 oct contra 1–16 sep);
- *   el resto, con la misma cantidad de días justo antes;
+ * el resto, con la misma cantidad de días justo antes;
  * - personalizado: hasta 1,100 días; fechas inválidas → este mes.
  * Las fechas son de Santo Domingo (hoyRd); se calcula con fechas UTC puras para no correr un día.
  */

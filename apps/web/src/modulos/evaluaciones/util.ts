@@ -44,7 +44,7 @@ export function lapso(a: string, b: string) {
 }
 export const mesAnio = (s: string) => { const d = new Date(s.replace(' ', 'T')); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('es-DO', { month: 'short', year: 'numeric' }); };
 
-/** Consentimiento: el firmado se abre; si no hay, se firma uno nuevo desde la evaluación (consentimiento_informado.php?eval_id). */
+/** Consentimiento: el firmado se abre; si no hay, se firma uno nuevo desde la evaluación. */
 export function urlConsentimiento(e: { id: number; doc_id: number | null }, pid: number, op: OpcionesEval) {
   if (e.doc_id) return op.perm.legales ? `/medico-legales/${e.doc_id}` : null;
   if (!op.perm.crearLegal) return null;

@@ -7,7 +7,7 @@ import { segLog, type Peticion } from './registro';
 import { crearToken, segundosDesdeFormulario } from './tokens';
 
 /**
- * «Solicitar acceso» = login_registrar() de login.php: crea la cuenta INACTIVA (rol visor, origen «registro»), pide
+ * «Solicitar acceso» = login_registrar de login.php: crea la cuenta INACTIVA (rol visor, origen «registro»), pide
  * confirmar el correo (enlace de 24 h) y queda pendiente hasta que el superadministrador la apruebe.
  * Campo trampa + tiempo mínimo; máximo 3 solicitudes por red por hora; nunca dice si un correo ya tiene cuenta
  * (avisa al dueño del correo, como mucho una vez al día).

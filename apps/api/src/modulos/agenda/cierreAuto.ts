@@ -6,7 +6,7 @@ import type { Peticion } from '../acceso/registro';
 import { err, exigir, log, puede, sumarDias, type Quien } from './comun';
 
 /**
- * Cierre automático (agenda-cierre.php · guardar_auto): a la hora indicada, el equipo marcado como «caja» imprime solo el
+ * Cierre automático (guardar_auto): a la hora indicada, el equipo marcado como «caja» imprime solo el
  * cierre del día (una vez por día). Aquí se guarda la hora y si lleva el monto de cada paciente; solo con el permiso
  * «Configurar el sistema». Y el total del período anterior para comparar.
  */

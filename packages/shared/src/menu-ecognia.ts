@@ -5,10 +5,10 @@ import { MODULOS_CRM, SECCIONES_MENU } from './menu.generado.js';
 /**
  * Menú de Ecognia (pedido de Carlos): parte del catálogo que se extrae del CRM PHP (menu.generado.ts, no se edita a mano)
  * y lo reorganiza con el grupo nuevo «Documentos médicos».
- *  · Desaparecen el submenú «Receta Médica» y el nombre «Indicaciones médicas»: sus documentos se reparten en Recetas
- *    (receta, general, reposo, dieta) y Órdenes y referimientos (imagen, laboratorio, interconsulta).
- *  · Certificados y Docs. médico-legales salen de Módulos clínicos; Vademécum y Plantillas pasan a Documentos médicos.
- *  · Rutas en español y sin acentos. `crm` es la pantalla del CRM PHP que abre la página puente mientras no se migra.
+ * · Desaparecen el submenú «Receta Médica» y el nombre «Indicaciones médicas»: sus documentos se reparten en Recetas
+ * (receta, general, reposo, dieta) y Órdenes y referimientos (imagen, laboratorio, interconsulta).
+ * · Certificados y Docs. médico-legales salen de Módulos clínicos; Vademécum y Plantillas pasan a Documentos médicos.
+ * · Rutas en español y sin acentos. `crm` es la pantalla del CRM PHP que abre la página puente mientras no se migra.
  */
 export interface ModuloMenu {
   k: string;
@@ -35,7 +35,7 @@ export interface SeccionMenu { t: string | null; ocultar?: boolean; items: reado
 
 export const GRUPO_DOCUMENTOS = 'Documentos médicos';
 const PERM_IND = 'puede_ver_indicaciones';
-/** Vista de documentos del CRM filtrada por tipo (indicaciones.php?vista=documentos&tipo=…). */
+/** Vista de documentos del CRM filtrada por tipo. */
 const imCrm = (tipo: string) => `indicaciones?vista=documentos&tipo=${tipo}`;
 
 /** Tipos de indicaciones_medicas del CRM → ruta nueva (para las redirecciones permanentes desde /indicaciones). */

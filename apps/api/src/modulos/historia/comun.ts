@@ -7,7 +7,7 @@ import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 
 /**
- * Piezas comunes de Historia clínica (includes/hc_helpers.php): quién está conectado y qué médico firma por él, reglas de
+ * Piezas comunes de Historia clínica: quién está conectado y qué médico firma por él, reglas de
  * acceso (autor, notas privadas, borradores), opciones de Configuraciones › Historia clínica y numeración del expediente.
  */
 export interface Quien { uid: number; claims: AccessClaims; med: MedicoHc | null }

@@ -120,7 +120,7 @@ export async function modulosDash(R: RangoInfo, ids: ModuloDashId[], fallas: str
     // La tendencia y la distribución son un extra: si fallan, la tarjeta sale igual con sus KPIs
     const tend = tendencia(id, R, keys, agenda).catch((e) => { console.error(`[dashboard] tendencia ${id}`, e); return { serie: null, dist: null }; });
     try {
-      // count() llega como bigint (texto): se pasa a número aquí
+      // count llega como bigint (texto): se pasa a número aquí
       const f = (await uno<Record<string, unknown>>(d.sql, p)) ?? {};
       kpis = d.kpis(Object.fromEntries(Object.entries(f).map(([c, v]) => [c, v === null ? null : Number(v)])));
       if (id === 'medicos' && !agenda) kpis = kpis.filter((x) => x.id === 'activos');

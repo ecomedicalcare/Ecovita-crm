@@ -1,8 +1,8 @@
 import type { LoginResponse } from '@ecovita/shared';
 
 /**
- * Llamadas de las pantallas de acceso. Responden siempre JSON con la forma del CRM (login.php / verificar-2fa.php),
- * así que aquí no se usa api() (que lanza error con los códigos HTTP): se lee la respuesta tal cual.
+ * Llamadas de las pantallas de acceso. Responden siempre JSON con la forma del CRM,
+ * así que aquí no se usa api (que lanza error con los códigos HTTP): se lee la respuesta tal cual.
  */
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 

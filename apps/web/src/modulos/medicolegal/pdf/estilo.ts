@@ -1,6 +1,6 @@
 import type { PdfDl } from '@ecovita/shared';
 
-/** Hoja de estilos del PDF (documentos_legales_pdf.php · <style>) + márgenes de mPDF (11 / 17 / 13 mm, pie a 6 mm). */
+/** Hoja de estilos del PDF (<style>) + márgenes de mPDF (11 / 17 / 13 mm, pie a 6 mm). */
 export const PAPEL: Record<PdfDl['cfg']['papel'], [number, number]> = { Letter: [215.9, 279.4], A4: [210, 297], Legal: [215.9, 355.6] };
 export const MARGEN = { arriba: 11, abajo: 17, lado: 13, pie: 6 };
 

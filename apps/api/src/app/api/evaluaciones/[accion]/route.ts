@@ -22,7 +22,7 @@ const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 const FILTROS = ['q', 'tab', 'estado', 'vigencia', 'desde', 'hasta', 'medico', 'empresa', 'paciente', 'evolucion', 'consentimiento', 'page'];
 
-/** GET /api/evaluaciones/:accion — lista, pulso y panel lateral (evaluacion_medica_actions.php · puede_ver_evaluaciones). */
+/** GET /api/evaluaciones/:accion — lista, pulso y panel lateral (puede_ver_evaluaciones). */
 export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams, q: Quien = { uid: ctx.usuarioId, claims: ctx.claims };
   const f = Object.fromEntries(FILTROS.map((k) => [k, s.get(k)]));

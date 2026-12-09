@@ -4,7 +4,7 @@ import { Icono } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
 import type { EstadoFirma } from './estado';
 
-/** El papel (consentimiento_informado.php · ronda 40b): membrete con folio, ficha en dos cajas, cuerpo numerado y firmas en orden notarial. */
+/** El papel (ronda 40b): membrete con folio, ficha en dos cajas, cuerpo numerado y firmas en orden notarial. */
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const dmy = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 const h12 = (f: string) => { const x = Number(f.slice(11, 13)); return `${String(x % 12 || 12).padStart(2, '0')}:${f.slice(14, 16)} ${x < 12 ? 'am' : 'pm'}`; };

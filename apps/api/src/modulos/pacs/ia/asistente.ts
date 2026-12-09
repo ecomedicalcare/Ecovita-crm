@@ -9,7 +9,7 @@ import { preguntar } from './proveedor';
 import { PROMPT_CHAT, aHtml, ficha, pedidoSugerir, type Ficha } from './prompts';
 
 /**
- * Asistente radiológico (pacs-ai.php): «Sugerir con IA» (borrador de las 4 secciones) y «Chat con IA» (conversación
+ * Asistente radiológico: «Sugerir con IA» (borrador de las 4 secciones) y «Chat con IA» (conversación
  * guardada por estudio en pacs.ia_mensajes). Pide puede_informar_pacs, respeta el interruptor pacs_ia_activa y el tope
  * diario pacs_ia_limite_diario por usuario, contado en la bitácora (cerrar sesión no lo reinicia, como en el CRM).
  */

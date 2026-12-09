@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { armarZip, type Avance } from './zip';
 
 /**
- * «Exportar HC» de la lista (pacientes-pdf-masivo.php): pide las historias (hasta 100), arma un PDF por paciente y el
+ * «Exportar HC» de la lista: pide las historias (hasta 100), arma un PDF por paciente y el
  * ZIP aquí mismo, con barra de avance y opción de cancelar. Antes el CRM dejaba la pestaña en blanco hasta terminar.
  */
 type Estado =

@@ -10,7 +10,7 @@ import type { Peticion } from '../acceso/registro';
 import { err, log, s, type Quien } from './comun';
 
 /**
- * evaluacion-3 parte 1 · PDF (evaluacion-medica-pdf.php): el contexto que el documento necesita además del formulario
+ * evaluacion-3 parte 1 · PDF: el contexto que el documento necesita además del formulario
  * — centro, ajustes eval_pdf_*, médico firmante con firma y sello incrustados (R-01), archivos adjuntos, fecha y token del
  * QR — y la validación pública del QR (sin sesión, con límite por IP y sin datos clínicos).
  */

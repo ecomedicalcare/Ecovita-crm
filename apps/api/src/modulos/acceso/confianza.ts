@@ -5,7 +5,7 @@ import { politica } from './politica';
 import type { Peticion } from './registro';
 
 /**
- * Dispositivo de confianza = guardarDispositivoDeConfianza() / dispositivoEsDeConfianza() de auth.php: misma tabla
+ * Dispositivo de confianza = guardarDispositivoDeConfianza / dispositivoEsDeConfianza de auth.php: misma tabla
  * dispositivos_confianza (se guarda solo el hash del token) y misma cookie «ecomed_trusted_device» = base64(uid:token),
  * httpOnly, Lax, por los días de la política (0 = apagado). La cookie es de este dominio: el CRM tiene la suya.
  */

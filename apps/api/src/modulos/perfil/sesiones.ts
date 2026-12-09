@@ -31,7 +31,7 @@ export async function sesionesDe(uid: number, familia?: string): Promise<SesionP
     .sort((a, b) => Number(b.actual) - Number(a.actual) || (b.actividad ?? '').localeCompare(a.actividad ?? ''));
 }
 
-/** auth_limite_sesiones(): superadmin sin límite; si no, max_sesiones del usuario o seg_sesiones_default. */
+/** auth_limite_sesiones: superadmin sin límite; si no, max_sesiones del usuario o seg_sesiones_default. */
 async function limiteDe(uid: number, rol: string): Promise<number> {
   if (rol === 'superadmin') return 0;
   const defecto = await cfgNum('seg_sesiones_default', 0, 0, 10);

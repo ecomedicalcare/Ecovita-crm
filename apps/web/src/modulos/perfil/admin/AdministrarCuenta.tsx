@@ -6,7 +6,7 @@ import { accionUsuario } from './api';
 import { PasswordTemporal } from './PasswordTemporal';
 
 /**
- * «Administrar cuenta» (perfil.php?id=X, solo superadministrador): contraseña temporal o enlace, forzar cambio,
+ * «Administrar cuenta» (solo superadministrador): contraseña temporal o enlace, forzar cambio,
  * desbloquear, quitar la verificación en dos pasos, cerrar sus sesiones, olvidar sus dispositivos, límite de
  * dispositivos y activar/desactivar. Todo lo que no se deshace pide confirmación.
  */

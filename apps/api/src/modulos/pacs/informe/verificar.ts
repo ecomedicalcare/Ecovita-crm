@@ -9,7 +9,7 @@ import { err, s, vigenciaMeses } from '../comun';
 import { centroPacs, medicoPacs, pdfCtxPacs } from './pdf';
 
 /**
- * Verificación pública del QR (verificar-pacs.php y pacs-pdf.php?token=…), sin sesión: estado y vigencia del informe,
+ * Verificación pública del QR, sin sesión: estado y vigencia del informe,
  * estudio, paciente con el documento enmascarado y médico (firma y sello solo con pacs_verificar_firma_sello). El PDF y las
  * imágenes se entregan solo con el informe firmado y vigente —y las imágenes, si no vencieron—, siempre por esta API
  * (nunca una ruta de archivo). Límite de intentos por IP compartido entre procesos (seguridad.limites).
@@ -64,7 +64,7 @@ export async function validarPacs(token: string, ip: string): Promise<ValidarPac
   };
 }
 
-/** Lo que el paciente necesita para su PDF (pacs-pdf.php?token=…): solo informe firmado y vigente. */
+/** Lo que el paciente necesita para su PDF: solo informe firmado y vigente. */
 export async function docPublico(token: string, ip: string): Promise<PdfCtxPacs> {
   const { r, firmado, vigente } = await buscar(token, ip);
   if (!firmado) throw err('El informe todavía no está firmado.', 403, 'sin_firmar');

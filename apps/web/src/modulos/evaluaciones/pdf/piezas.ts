@@ -2,7 +2,7 @@ import type { ValoresEval } from '@ecovita/shared';
 
 /**
  * Piezas del PDF de la evaluación (las funciones $titulo, $tag, $antTabla, $txtBox, $nota y $marca de
- * evaluacion-medica-pdf.php), con los mismos colores y tamaños en pt del mPDF del CRM. Todo texto pasa por h().
+ * evaluacion-medica-pdf.php), con los mismos colores y tamaños en pt del mPDF del CRM. Todo texto pasa por h.
  */
 export const C = '#2563eb';
 export const h = (x: unknown) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);

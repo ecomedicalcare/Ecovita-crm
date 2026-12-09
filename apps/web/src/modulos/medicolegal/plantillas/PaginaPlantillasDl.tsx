@@ -12,7 +12,7 @@ import './plantillas-1.css';
 import './plantillas-2.css';
 
 /**
- * Plantillas de documentos legales (documentos_legales_plantillas.php): tarjetas que se ordenan arrastrando el asa (o con ↑ ↓),
+ * Plantillas de documentos legales: tarjetas que se ordenan arrastrando el asa (o con ↑ ↓),
  * activar/desactivar, previsualizar con «Probar el sellado», editar (?editar=N) y eliminar (bloqueado si tiene documentos).
  */
 export default function PaginaPlantillasDl() {

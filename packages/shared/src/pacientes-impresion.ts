@@ -3,9 +3,9 @@ import { filtrosPacientesSchema } from './pacientes.js';
 
 /**
  * Documentos para imprimir o descargar desde Pacientes (pacientes-4):
- * · carnet con QR (pacientes-carnet.php), uno o varios a la vez;
- * · ZIP con la historia clínica en PDF (pacientes-pdf-masivo.php), con el mismo contenido que el PDF de la HC
- *   (hc-exportar-pdf.php): solo consultas cerradas, sin borradas y sin notas privadas.
+ * · carnet con QR, uno o varios a la vez;
+ * · ZIP con la historia clínica en PDF, con el mismo contenido que el PDF de la HC
+ * : solo consultas cerradas, sin borradas y sin notas privadas.
  */
 export const MAX_IMPRESION = 100;
 
@@ -119,5 +119,5 @@ export interface RespuestaHcMasivo {
   sinHc: { id: number; nombre: string }[];
 }
 
-/** Firma y sello del médico al pie del PDF de UNA consulta (hc-exportar-pdf.php, hc_pdf_firma_digital). */
+/** Firma y sello del médico al pie del PDF de UNA consulta (hc_pdf_firma_digital). */
 export interface FirmaConsultaHc { firma: string | null; sello: string | null; medico: string; exequatur: string }

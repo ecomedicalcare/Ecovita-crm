@@ -10,7 +10,7 @@ import { esperarImagenes, paginar } from './paginar';
 import { nombrePac, type DocEval } from './tipos';
 
 /**
- * El PDF de la evaluación fuera de la pantalla (evaluacion-medica-pdf.php): ver (ventana imprimible, «Guardar como PDF»),
+ * El PDF de la evaluación fuera de la pantalla: ver (ventana imprimible, «Guardar como PDF»),
  * descargar (los bytes con el mismo documento, paginado) y la vista previa con lo que hay en pantalla sin guardar
  * (POST vista_previa del CRM). Tipo «expediente» (el formulario completo) o «aptitud» (certificado para la empresa).
  */

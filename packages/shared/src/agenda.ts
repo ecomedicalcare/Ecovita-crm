@@ -1,5 +1,5 @@
 /**
- * Agenda (agenda.php · api-agenda.php del CRM): citas con sus estudios, médico, cobro y flujo de la sala de espera
+ * Agenda (api-agenda.php del CRM): citas con sus estudios, médico, cobro y flujo de la sala de espera
  * (llegada → atención, turno T-05). Estados y vistas iguales a los del CRM.
  */
 export const ESTADOS_CITA: Record<string, [string, string, string]> = {

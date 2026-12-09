@@ -8,9 +8,9 @@ import { CLAVE_AVISOS, avisos, enviar, type Disparo } from '../api';
 import '@/kit/estilos/modulos/historia.css';
 
 /**
- * Avisos y recordatorios de la Agenda (el botón «Auto-recordatorios» del CRM): el interruptor del corte y el estado de los
- * canales. Recordatorios, momentos y plantillas se configuran en Communication Hub › Notificaciones (una sola fuente). El interruptor «Envíos automáticos de Ecognia» queda APAGADO hasta el corte: mientras el CRM PHP siga en
- * uso, sus tareas programadas son las que envían (si no, cada paciente recibiría dos recordatorios).
+ * Avisos y recordatorios de la Agenda: el interruptor del corte y el estado de los canales. Recordatorios, momentos y
+ * plantillas se configuran en Communication Hub › Notificaciones (una sola fuente). El interruptor «Envíos automáticos de
+ * Ecognia» queda APAGADO hasta el día del corte, para que ningún paciente reciba dos recordatorios.
  */
 interface Props { abierto: boolean; op: OpcionesAgenda; onCerrar: () => void }
 
@@ -26,8 +26,8 @@ export function PanelAvisos({ abierto, op, onCerrar }: Props) {
   };
   const interruptor = async (v: boolean) => {
     if (v) {
-      const x = await confirmar({ title: '¿Encender los envíos automáticos de Ecognia?', icon: 'warning', confirmButtonText: 'Sí, ya apagué los del CRM', confirmButtonColor: '#dc2626',
-        html: 'Hazlo <b>solo el día del corte</b>, después de apagar las tareas programadas del CRM PHP (cron-recordatorios-agenda). Si las dos envían, cada paciente recibirá dos recordatorios.' });
+      const x = await confirmar({ title: '¿Encender los envíos automáticos de Ecognia?', icon: 'warning', confirmButtonText: 'Sí, ningún otro sistema los envía', confirmButtonColor: '#dc2626',
+        html: 'Hazlo <b>solo el día del corte</b>, cuando ningún otro sistema envíe recordatorios. Si dos sistemas envían, cada paciente recibirá dos recordatorios.' });
       if (!x.isConfirmed) return;
     }
     await guardar('avisos_guardar', { automaticos: v });
@@ -36,12 +36,12 @@ export function PanelAvisos({ abierto, op, onCerrar }: Props) {
 
   return (
     <Panel abierto={abierto} onCerrar={onCerrar} antetitulo="Agenda" iconoAntetitulo="send" nombre="Avisos y recordatorios" ancho
-      meta={<span>{d ? (d.automaticos ? 'Envíos automáticos ENCENDIDOS en Ecognia' : 'Envíos automáticos apagados: los hace el CRM hasta el corte') : 'Correo, SMS y WhatsApp al paciente'}</span>}>
+      meta={<span>{d ? (d.automaticos ? 'Envíos automáticos ENCENDIDOS en Ecognia' : 'Envíos automáticos apagados hasta el día del corte') : 'Correo, SMS y WhatsApp al paciente'}</span>}>
       {error && !d ? <p className="hc-err" role="alert">{error}</p> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (
         <div className={AVI.raiz}>
           <div className={AVI.corte(!!d.automaticos)}>
             <Icono n={d.automaticos ? 'zap' : 'circle-pause'} />
-            <div><b>Envíos automáticos de Ecognia</b><small>{d.automaticos ? 'Ecognia envía los recordatorios programados. Asegúrate de que el CRM ya no lo haga.' : 'Apagados a propósito: hasta el corte los recordatorios programados los envía el CRM PHP. Los avisos por acciones hechas aquí (crear, cancelar, completar, enviar a mano) sí salen.'}</small></div>
+            <div><b>Envíos automáticos de Ecognia</b><small>{d.automaticos ? 'Ecognia envía los recordatorios programados. Asegúrate de que ningún otro sistema lo haga.' : 'Apagados a propósito hasta el día del corte.'}</small></div>
             <Interruptor etiqueta="" aria-label="Envíos automáticos de Ecognia" checked={d.automaticos} disabled={!conf || ocupado} onChange={(e) => void interruptor(e.target.checked)} />
           </div>
           <Link className={`ck-card ${AVI.hub}`} to="/configuracion/hub?s=notificaciones" onClick={onCerrar}><span><Icono n="message-circle" /></span>

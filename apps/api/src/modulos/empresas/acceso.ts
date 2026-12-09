@@ -3,7 +3,7 @@ import { esSuperAdmin, tienePermiso, type PermisoPedido } from '@ecovita/shared'
 import { HttpError } from '@/lib/http';
 
 /**
- * Quién puede qué en Empresas (empresas.php · empresas-actions.php): ver con puede_ver_empresas; crear, editar,
+ * Quién puede qué en Empresas: ver con puede_ver_empresas; crear, editar,
  * activar/desactivar y eliminar piden en el CRM permisos que no están en su catálogo (puede_crear_empresas…), así que
  * solo el superadmin los tiene: igual aquí. Reporte de salud: puede_ver_reporte_salud.
  */

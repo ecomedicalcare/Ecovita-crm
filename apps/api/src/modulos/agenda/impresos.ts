@@ -5,7 +5,7 @@ import { err, exigir, fechaSql, hoyRd, log, pagada, puede, type Quien } from './
 import { imgPara } from '../docmed/archivo';
 
 /**
- * Datos de los impresos térmicos de la Agenda: recibo de pago (agenda-recibo.php) y ticket de turno (agenda-ticket.php).
+ * Datos de los impresos térmicos de la Agenda: recibo de pago y ticket de turno.
  * La web arma el papel (80 o 58 mm) y lo imprime; aquí solo se leen y validan los datos. No son comprobantes fiscales.
  */
 const txt = async (k: string, d = '') => String((await cfg(k, d)) ?? d).trim();

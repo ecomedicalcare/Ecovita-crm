@@ -1,4 +1,4 @@
-/** Pantalla de turnos de la sala de espera (agenda-tv.php). Solo lo que se configuró mostrar: nunca teléfono, cédula ni correo. */
+/** Pantalla de turnos de la sala de espera. Solo lo que se configuró mostrar: nunca teléfono, cédula ni correo. */
 export type ModoNombreTv = 'iniciales' | 'nombre_apellido' | 'completo';
 export interface OpcionesTv {
   titulo: string; mensaje: string; nombreModo: ModoNombreTv; estudio: boolean; medico: boolean; turno: boolean;

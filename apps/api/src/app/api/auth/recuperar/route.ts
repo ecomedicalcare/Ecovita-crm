@@ -4,7 +4,7 @@ import { pedirEnlace } from '@/modulos/acceso/recuperacion';
 
 export const runtime = 'nodejs';
 
-/** POST /api/auth/recuperar — «¿Olvidaste tu contraseña?» (recuperar-contrasena.php). Respuesta siempre igual. */
+/** POST /api/auth/recuperar — «¿Olvidaste tu contraseña?». Respuesta siempre igual. */
 export async function POST(req: Request) {
   try {
     const d = (await req.json().catch(() => ({}))) as { usuario?: unknown; captcha?: unknown };

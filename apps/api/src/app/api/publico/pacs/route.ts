@@ -5,7 +5,7 @@ export const runtime = 'nodejs';
 const H = { headers: { 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' } };
 
 /**
- * GET /api/publico/pacs?token=… — verificación del QR del informe radiológico (verificar-pacs.php), sin sesión.
+ * GET /api/publico/pacs?token=… — verificación del QR del informe radiológico, sin sesión.
  * &doc=1 → datos del PDF (solo firmado y vigente) · &img=ID[&dl=1] → una imagen del estudio (firmado, vigente y sin vencer).
  */
 export async function GET(req: Request) {

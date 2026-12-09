@@ -4,7 +4,7 @@ import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 
-/** Piezas comunes de Documentos médico-legales (documentos_legales_actions.php + includes/documentos_legales_helpers.php). */
+/** Piezas comunes de Documentos médico-legales. */
 export interface Quien { uid: number; claims: AccessClaims }
 export const puede = (q: Quien, p: PermisoPedido) => tienePermiso(q.claims.permisos, q.claims.rol, p);
 export const exigir = (ok: boolean, msg = 'No tienes permiso para esta acción. Pídeselo al superadmin.') => { if (!ok) throw new HttpError(403, msg, 'sin_permiso'); };

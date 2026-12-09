@@ -15,10 +15,10 @@ import { bloqueEcf } from './ecf';
 const GRAV = { danger: 0, warning: 1, info: 2 } as const;
 
 /**
- * dash-2 · Datos del Dashboard (dashboard-data.php), una sola petición:
+ * dash-2 · Datos del Dashboard, una sola petición:
  * - cada bloque se calcula SOLO si el usuario tiene su permiso (`PERMISOS_BLOQUE_DASH`); lo que no puede ver ni se consulta;
  * - los bloques corren en paralelo, cada uno con su tope y su caché corta; si uno falla, ese sale con su error y el resto
- *   se ve (la pantalla ofrece «Reintentar» solo en ese);
+ * se ve (la pantalla ofrece «Reintentar» solo en ese);
  * - el perfil (orden y foco) sale del rol o de «Ver como» (`puede_dashboard_ver_como`); nunca cambia los datos;
  * - devuelve los tiempos de cada bloque para el encabezado Server-Timing (auditoría final D5).
  */

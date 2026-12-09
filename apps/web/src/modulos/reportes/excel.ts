@@ -5,7 +5,7 @@ import { guardar } from '../docmed/pdf/bytes';
 import { origenTxt } from './PanelCitas';
 
 /**
- * Excel de Reportes (reportes-export.php): una hoja por pestaña que el usuario puede ver (Resumen, Citas, Pacientes, Médicos,
+ * Excel de Reportes: una hoja por pestaña que el usuario puede ver (Resumen, Citas, Pacientes, Médicos,
  * Finanzas), cada una con membrete (logo, centro, período y comparación, generado), tablas con encabezado de color, totales
  * y pie «Página x de y». Los números son los mismos de la pantalla (la API los sirve una sola vez).
  */

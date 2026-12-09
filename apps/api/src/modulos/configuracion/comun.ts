@@ -8,7 +8,7 @@ import { olvidarCache as olvidarCentro } from '../pacientes/impresion/centro';
 
 /**
  * Piezas comunes de Configuraciones (configuracion-actions.php del CRM): mismo permiso para entrar
- * («Configurar el sistema») y el permiso por sección de perm_cfg_puede() — Gestión de usuarios › Permisos ›
+ * («Configurar el sistema») y el permiso por sección de perm_cfg_puede — Gestión de usuarios › Permisos ›
  * «Configuraciones por sección». SMTP, Seguridad y Permisos solo el superadministrador.
  */
 export interface Quien { uid: number; claims: AccessClaims }
@@ -42,7 +42,7 @@ export function exigirCfg(q: Quien, tab: string) {
 
 export const err = (msg: string, st = 400, codigo = 'validacion') => new HttpError(st, msg, codigo);
 export const s = (v: unknown) => (v == null ? '' : String(v));
-/** s() del CRM: sin etiquetas ni espacios de más, hasta max caracteres. */
+/** s del CRM: sin etiquetas ni espacios de más, hasta max caracteres. */
 export const limpio = (v: unknown, max = 255) => s(v).replace(/<[^>]*>/g, '').replace(/\r\n/g, '\n').trim().slice(0, max);
 
 /** Después de guardar: todo lo que guarda datos de la clínica en memoria vuelve a leerla. */

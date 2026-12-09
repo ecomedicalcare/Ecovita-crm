@@ -7,7 +7,7 @@ import { imgPara } from '../docmed/archivo';
 import { retencionPdf } from './emision';
 import { sinPermisoEntrega } from '../clinico/barrera';
 
-/** Detalle de un certificado (certificados.php · modo ver), datos del PDF (certificados-pdf.php) y validación pública. */
+/** Detalle de un certificado (modo ver), datos del PDF y validación pública. */
 const SQL = `SELECT c.*, c.id::int AS id, c.fecha_emision::text AS fe, c.fecha_vencimiento::text AS fv, c.fecha_inicio::text AS fi, c.fecha_fin::text AS ff,
     c.fecha_anulacion::text AS fa, c.pdf_generado_en::text AS pg, c.apostilla_subida_en::text AS aps, c.apostilla_enviada_en::text AS ape, ${EFECTIVO} AS efectivo, ${DIAS_REST} AS dr,
     p.nombre AS pn, coalesce(p.apellido, '') AS pa, p.cedula AS pc, p.pasaporte AS pp, p.sexo AS ps, p.nacionalidad AS pnac, p.email AS pe, p.telefono AS pt,

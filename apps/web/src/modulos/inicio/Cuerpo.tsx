@@ -21,7 +21,7 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   const ir = useNavigate();
   const K = d.kpis, fi = d.finanzas?.ok ? d.finanzas.d : null, ag = d.agenda?.ok ? d.agenda.d : null;
   const dinero = '/reportes', $ = (v: number) => oculto(privado, moneyCorto(v));
-  // Asistencia como el PHP: completadas / (completadas + no asistió); su variación en puntos (dashboard-data.php:352)
+  // Asistencia como el PHP: completadas / (completadas + no asistió); su variación en puntos (352)
   const asis = (e?: { completada: number; no_show: number }) => (e && e.completada + e.no_show > 0 ? Math.round((e.completada / (e.completada + e.no_show)) * 1000) / 10 : null);
   const aV = asis(ag?.citas.estados), aP = asis(ag?.citas.estados_prev);
   const web = ag?.citas.origen.find((o) => o.k === 'web')?.n ?? 0, cobros = fi?.metodos.reduce((x, m) => x + m.n, 0) ?? 0;

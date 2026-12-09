@@ -37,7 +37,7 @@ export function PaginaPerfil() {
   const recargar = useCallback(() => invalidar('/api/perfil'), []);
   const accion = useAccion(recargar);
 
-  // Enlaces del CRM (perfil.php?id=X) → /perfil/X (solo superadministrador; la ruta lo exige)
+  // Enlaces del CRM → /perfil/X (solo superadministrador; la ruta lo exige)
   const ajeno = params.get('id');
   if (ajeno && Number(ajeno) !== usuario?.id && usuario?.rol === 'superadmin') return <Navigate to={`/perfil/${ajeno}`} replace />;
   if (error && !d) return <Vacio icono="user-x" titulo="No se pudo cargar tu perfil" detalle={error} error />;

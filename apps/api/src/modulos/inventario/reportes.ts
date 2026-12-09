@@ -7,7 +7,7 @@ import { COLS_MOV, filaMov, whereMovs } from './movs';
 import { existenciaEn } from './almacenes';
 
 /**
- * Reportes del inventario (inventario-pdf.php): los datos van al navegador, que arma el PDF carta con el membrete de Evaluación.
+ * Reportes del inventario: los datos van al navegador, que arma el PDF carta con el membrete de Evaluación.
  * La lista de compras y la hoja de conteo son de trabajo diario (permiso de ver); los valorizados piden «exportar» (como el CRM).
  * Todos quedan en la bitácora.
  */

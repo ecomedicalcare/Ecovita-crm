@@ -30,7 +30,7 @@ export async function datosRep(q: Quien, g: URLSearchParams): Promise<DatosRep> 
   return d;
 }
 
-/** Excel (reportes-export.php): los mismos datos y el membrete del centro; queda en la bitácora quién exportó y qué período. */
+/** Excel: los mismos datos y el membrete del centro; queda en la bitácora quién exportó y qué período. */
 export async function excelRep(q: Quien, g: URLSearchParams, p: Peticion): Promise<ExcelRep> {
   exigir(puede(q, 'puede_exportar_excel'), 'No tienes permiso para exportar a Excel.');
   const datos = await datosRep(q, g), c = (await pdfCtx(q, 0, 0)).centro as { nombre?: string; logo?: string | null };

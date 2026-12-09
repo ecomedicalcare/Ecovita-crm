@@ -6,7 +6,7 @@ import { cuerpo, responder, rutaPerfil } from '@/modulos/perfil/ruta';
 
 export const runtime = 'nodejs';
 
-/** GET /api/perfil — tu cuenta, el resumen y el estado de seguridad (perfil.php). */
+/** GET /api/perfil — tu cuenta, el resumen y el estado de seguridad. */
 export const GET = rutaPerfil(async (_req, { usuarioId }) => {
   const d = await leerPerfil(usuarioId);
   if (!d) throw new HttpError(404, 'No se pudo cargar tu perfil.', 'no_encontrado');

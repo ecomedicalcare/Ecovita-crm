@@ -47,7 +47,7 @@ const PERMITIDOS = {
   contenedor: ['fluido', 'encajado'],
 } as const;
 
-/** = crmPrefsSanear(): solo claves y valores conocidos; lo demás, por defecto. */
+/** = crmPrefsSanear: solo claves y valores conocidos; lo demás, por defecto. */
 export function sanearPreferencias(entrada: unknown): Preferencias {
   const p: Preferencias = { ...PREFERENCIAS_DEFECTO, colores: {}, tam: { ...TAM_PZ_DEF } };
   if (!entrada || typeof entrada !== 'object') return p;

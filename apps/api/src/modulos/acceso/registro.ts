@@ -3,8 +3,8 @@ import { politica } from './politica';
 
 /**
  * Rastro de seguridad del acceso (PostgreSQL):
- *   · seguridad.intentos_acceso (registrarIntentoFallido de auth.php) → también alimenta el freno por red.
- *   · sistema.auditoria con módulo «seguridad» (seg_log de auth_seguridad.php).
+ * · seguridad.intentos_acceso (registrarIntentoFallido de auth.php) → también alimenta el freno por red.
+ * · sistema.auditoria con módulo «seguridad» (seg_log de auth_seguridad.php).
  * Nunca interrumpen el login: si algo falla, se anota en el log del servidor y se sigue.
  */
 export interface Peticion {

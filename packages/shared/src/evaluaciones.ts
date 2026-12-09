@@ -1,5 +1,5 @@
 /**
- * Evaluación médica (evaluacion_medica.php + evaluacion_medica_actions.php): lista, pulso en vivo y panel lateral
+ * Evaluación médica: lista, pulso en vivo y panel lateral
  * con la línea de tiempo del paciente. Los datos clínicos de la clasificación nunca viajan al navegador: solo el resultado.
  */
 export type EstadoEval = 'solicitada' | 'borrador' | 'finalizado' | 'anulado';

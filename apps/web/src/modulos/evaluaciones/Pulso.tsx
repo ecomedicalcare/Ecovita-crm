@@ -8,7 +8,7 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 aplicarTemaChart(Chart as never);
 
 /**
- * Pulso de evaluaciones (evaluacion_medica.php · RONDA 12): hoy con sus hechos (atajos a pestañas), 30 días en barras
+ * Pulso de evaluaciones (RONDA 12): hoy con sus hechos (atajos a pestañas), 30 días en barras
  * apiladas (finalizadas vs. borradores), salud de las vigencias de las finalizadas y empresas con más evaluaciones (90 días).
  */
 const AMBAR = '#f59e0b';

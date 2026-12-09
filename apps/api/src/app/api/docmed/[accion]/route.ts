@@ -14,7 +14,7 @@ export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/docmed/:accion — Recetas y Órdenes (indicaciones-actions.php). */
+/** GET /api/docmed/:accion — Recetas y Órdenes. */
 export const GET = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { accion }) => {
   const u = new URL(req.url), s = u.searchParams;
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
@@ -47,7 +47,7 @@ export const POST = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { acci
   const w: Record<string, () => Promise<unknown>> = {
     emitir: () => emitir(q, i, p), editar: () => editar(q, i, p), repetir: () => repetir(q, i, p), anular: () => anular(q, i, p),
     papelera: () => papelera(q, i, p), restaurar: () => restaurar(q, i, p), enviar: () => enviarDoc(q, i, p, new URL(req.url).origin),
-    // ZIP de PDF (indicaciones-pdf-masivo.php): lo arma el navegador; aquí queda en la bitácora
+    // ZIP de PDF: lo arma el navegador; aquí queda en la bitácora
     zip: async () => { exigir(puede(q, 'puede_imprimir_indicaciones'), 'No tienes permiso para descargar documentos.'); await log(q, 'exportar_zip', `ZIP con ${Number(i.n) || 0} documento(s)`, p); return { ok: true }; },
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');

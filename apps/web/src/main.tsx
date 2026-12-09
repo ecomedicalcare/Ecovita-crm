@@ -26,18 +26,18 @@ const PaginaVerificarCorreo = lazy(() => import('@/modulos/login/PaginaVerificar
 const PaginaTv = lazy(() => import('@/modulos/agenda/tv/PaginaTv'));
 /** Panel principal en modo reunión o TV (dash-6): fuera del marco; con ?t= sin sesión mientras el enlace no venza. */
 const PaginaPanelTv = lazy(() => import('@/modulos/inicio/tv/PaginaPanelTv'));
-/** Validación pública del QR de recetas y órdenes (validar-indicacion.php). */
+/** Validación pública del QR de recetas y órdenes. */
 const PaginaValidar = lazy(() => import('@/modulos/docmed/validar/PaginaValidar'));
-/** Validación pública del QR o código corto de los certificados (validar-certificado.php). */
+/** Validación pública del QR o código corto de los certificados. */
 const PaginaValidarCert = lazy(() => import('@/modulos/certificados/validar/PaginaValidarCert'));
 const PaginaValidarEval = lazy(() => import('@/modulos/evaluaciones/validar/PaginaValidarEval'));
-/** Verificación pública del QR del informe radiológico (verificar-pacs.php). */
+/** Verificación pública del QR del informe radiológico. */
 const PaginaValidarPacs = lazy(() => import('@/modulos/pacs/validar/PaginaValidarPacs'));
 const PaginaValidarRs = lazy(() => import('@/modulos/reporte-salud/validar/PaginaValidarRs'));
-/** Verificación pública del QR de los documentos médico-legales (documentos_legales_verificar.php). */
+/** Verificación pública del QR de los documentos médico-legales. */
 const PaginaValidarDl = lazy(() => import('@/modulos/medicolegal/validar/PaginaValidarDl'));
 const PaginaValidarFactura = lazy(() => import('@/modulos/ventas/validar/PaginaValidarFactura'));
-/** Centro legal público (privacidad.php, sl-3): sin sesión. */
+/** Centro legal público (sl-3): sin sesión. */
 const PaginaLegal = lazy(() => import('@/modulos/legal/PaginaLegal'));
 /** Carnet para imprimir (con su QR): se descarga al abrirlo, no en la carga inicial (plan de rendimiento, fase 1). */
 const PaginaCarnet = lazy(() => import('@/modulos/pacientes/carnet/PaginaCarnet').then((m) => ({ default: m.PaginaCarnet })));
@@ -52,7 +52,7 @@ window.addEventListener('vite:preloadError', (ev) => {
   ev.preventDefault(); window.location.reload();
 });
 escucharErroresGlobales(); // auditoría de carga #5: errores fuera de React a la API
-prepintarMarco(); // preferencias de «Personalizar», corriente de fondo y menú sin animación al cargar (sidebar.php)
+prepintarMarco(); // preferencias de «Personalizar», corriente de fondo y menú sin animación al cargar
 adelantarArranque(); // la pantalla abierta y sus datos, en paralelo con la sesión (plan de rendimiento, fase 1)
 
 

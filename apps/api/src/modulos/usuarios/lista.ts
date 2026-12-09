@@ -5,7 +5,7 @@ import { dosFaRequerido, politica } from '../acceso/politica';
 import { medicosDeUsuarios } from '../medicos/vinculo';
 
 /**
- * Lista y pulso de Gestión de usuarios = obtenerUsuarios() + obtenerEstadisticasUsuarios() de funciones-usuarios.php.
+ * Lista y pulso de Gestión de usuarios = obtenerUsuarios + obtenerEstadisticasUsuarios de funciones-usuarios.php.
  * Las solicitudes del registro público sin aprobar no salen en la lista (van en «Solicitudes»). Sin secretos.
  */
 /** Auditoría etapa 1 #9: los errores de la base suben (500 registrado), no se muestran como «sin usuarios». */

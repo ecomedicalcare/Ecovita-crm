@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Gestión de usuarios (gestionar-usuarios.php + api-usuarios.php): solo el superadministrador. Fila de la lista (sin
+ * Gestión de usuarios: solo el superadministrador. Fila de la lista (sin
  * secretos: nunca el hash, el secreto 2FA, los códigos ni google_id), pulso (KPIs) y el alta.
  */
 export interface FilaUsuario {
@@ -99,7 +99,7 @@ export const solicitudSchema = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('rechazar'), avisar: z.boolean().default(true) }),
 ]);
 
-/** Papelera de usuarios (papelera-usuarios.php): 90 días de retención. */
+/** Papelera de usuarios: 90 días de retención. */
 export interface FilaPapelera {
   id: number;
   usuarioId: number;

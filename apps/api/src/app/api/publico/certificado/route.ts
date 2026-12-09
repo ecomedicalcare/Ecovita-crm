@@ -5,7 +5,7 @@ export const runtime = 'nodejs';
 const H = { headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } };
 
 /**
- * GET /api/publico/certificado?token=… | ?codigo=… — validación del QR o del código corto (validar-certificado.php), sin sesión.
+ * GET /api/publico/certificado?token=… | ?codigo=… — validación del QR o del código corto, sin sesión.
  * Con &pdf=1, los datos del PDF (solo vigente). Con ?centro=1, solo el encabezado del centro.
  */
 export async function GET(req: Request) {

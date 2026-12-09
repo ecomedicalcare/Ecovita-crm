@@ -21,7 +21,7 @@ import { TabVacunas } from './TabVacunas';
 import '@/kit/estilos/modulos/historia.css';
 
 /**
- * Expediente (historia-clinica.php?id=): cabecera, alertas y nueve pestañas con sus conteos y avisos. ?tab= abre una
+ * Expediente: cabecera, alertas y nueve pestañas con sus conteos y avisos. ?tab= abre una
  * pestaña, ?consulta=nueva|<id> abre la consulta (nueva o un borrador) y ?ver=<id> despliega una consulta.
  */
 const TABS: [string, string, string][] = [

@@ -9,8 +9,8 @@ import { claveSql, diaSql, kpi, serieDe } from './rango';
  * Bloques Pacientes y Médicos (reportes-datos.php › PACIENTES y MÉDICOS).
  * - Pacientes: activos, nuevos del período (y su serie), edad y sexo de los activos, primera vez contra recurrentes.
  * - Médicos: citas, atendidas, canceladas, pacientes y asistencia por médico; con «Finanzas», la **producción cobrada**
- *   de cada uno (la misma fuente que el recibo de cierre, ag-2d). El CRM sumaba el costo de las citas confirmadas aunque no
- *   se hubieran cobrado: corregido.
+ * de cada uno (la misma fuente que el recibo de cierre, ag-2d). El CRM sumaba el costo de las citas confirmadas aunque no
+ * se hubieran cobrado: corregido.
  */
 const PAC = `p.deleted_at IS NULL AND coalesce(p.activo, true)`;
 

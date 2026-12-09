@@ -22,7 +22,7 @@ import { descargarPdfRs } from './pdf/descargar';
 import './reporte-salud.css';
 
 /**
- * Reporte de salud · salud ocupacional (reporte-salud.php, reporte-salud-1): filtros en la URL, estado de salud del
+ * Reporte de salud · salud ocupacional (reporte-salud-1): filtros en la URL, estado de salud del
  * personal, análisis gráfico, pacientes prioritarios, recomendaciones, enfermedades (antecedentes y CIE-10),
  * medicamentos y el listado. Descargar PDF (carta) se arma en el navegador y queda en la bitácora. reporte-salud-3: tendencia
  * por trimestre y «vs. período anterior», comparar empresas, prioritarios accionables y el detalle de los hábitos.

@@ -4,7 +4,7 @@ import { datosEnlace, restablecer } from '@/modulos/acceso/recuperacion';
 
 export const runtime = 'nodejs';
 
-/** GET /api/auth/restablecer?t=…[&invitacion=1] — ¿sirve el enlace? y de quién es (restablecer-contrasena.php). */
+/** GET /api/auth/restablecer?t=…[&invitacion=1] — ¿sirve el enlace? y de quién es. */
 export async function GET(req: Request) {
   try {
     const u = new URL(req.url);

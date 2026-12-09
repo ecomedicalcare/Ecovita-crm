@@ -15,7 +15,7 @@ import { LISTA_TIPOS, PESTANAS, TIPOS, dr } from './util';
 import './certificados.css';
 
 /**
- * Certificados médicos (certificados.php · modo lista): pulso, pestañas por estado con conteo, filtros que se aplican solos
+ * Certificados médicos (modo lista): pulso, pestañas por estado con conteo, filtros que se aplican solos
  * (búsqueda con «/» a los 650 ms), selección con acciones masivas, tabla con anillo de vigencia y menús ⋮ como el CRM.
  */
 const CLAVES = ['q', 'tipo', 'estado', 'medico', 'empresa', 'paciente', 'desde', 'hasta', 'fecha', 'apostilla'] as const;

@@ -1,5 +1,5 @@
 /**
- * PACS · catálogos compartidos (pacs.php: $MODAL, $ESTADOS, prioridades y vigencias). Una sola fuente para la API y la web.
+ * PACS · catálogos compartidos ($MODAL, $ESTADOS, prioridades y vigencias). Una sola fuente para la API y la web.
  * Los colores de modalidad y estado son semánticos (identifican la modalidad o el estado), no el acento del módulo.
  */
 export const MODALIDADES_PACS = ['ECO', 'RX', 'TAC', 'RMN', 'OTR'] as const;

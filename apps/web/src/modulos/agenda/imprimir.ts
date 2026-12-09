@@ -89,7 +89,7 @@ export const cuerpoTicket = (t: Ticket) => `<div class="rc">${encabezado(t.papel
 
 export function imprimirTicket(t: Ticket) { imprimirHtml(`Turno ${t.turno}`, cuerpoTicket(t), t.papel.ancho); }
 
-/** Recibo de cierre (agenda-cierre.php): el documento sale de cierre/recibo.ts con su tamaño de papel (ticket, media carta o carta). */
+/** Recibo de cierre: el documento sale de cierre/recibo.ts con su tamaño de papel (ticket, media carta o carta). */
 /** Lo impreso es lo validado: sale con el sello «VALIDADO» bajo el TOTAL. */
 /** ag-2 / H12: imprimir el cierre queda en la bitácora (como en el PHP: logCitas('imprimir_cierre')). */
 export const imprimirCierre = (c: Cierre, o: OpcCierre) => {

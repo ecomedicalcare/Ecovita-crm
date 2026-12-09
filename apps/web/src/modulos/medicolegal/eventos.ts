@@ -11,5 +11,5 @@ export function useEvento<K extends keyof EventosDl>(k: K, fn: (d: EventosDl[K])
   const r = useRef(fn); r.current = fn;
   useEffect(() => { const h = (e: Event) => r.current((e as CustomEvent<EventosDl[K]>).detail); bus.addEventListener(k, h); return () => bus.removeEventListener(k, h); }, [k]);
 }
-/** Enlaces a la pantalla de ver y firmar (consentimiento_informado.php). */
+/** Enlaces a la pantalla de ver y firmar. */
 export const urlDoc = (id: number, paciente = false) => `/medico-legales/${id}${paciente ? '?modo=paciente' : ''}`;

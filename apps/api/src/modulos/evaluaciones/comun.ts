@@ -4,7 +4,7 @@ import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 
-/** Piezas comunes de Evaluación médica (evaluacion_medica_actions.php). */
+/** Piezas comunes de Evaluación médica. */
 export interface Quien { uid: number; claims: AccessClaims }
 export const puede = (q: Quien, p: PermisoPedido) => tienePermiso(q.claims.permisos, q.claims.rol, p);
 export const exigir = (ok: boolean, msg = 'No tienes permiso para esta acción.') => { if (!ok) throw new HttpError(403, msg, 'sin_permiso'); };
@@ -25,7 +25,7 @@ export const CLINICOS = `e.ant_hipertension, e.ant_diabetes, e.ant_cardiaca, e.a
 const ENFERMEDADES = ['ant_hipertension', 'ant_diabetes', 'ant_cardiaca', 'ant_respiratoria', 'ant_renal', 'ant_hepatica', 'ant_infecciosas'];
 const SIN_MED = ['ninguno', 'ningún', 'no', 'negado', 'n/a', 'na', 'ninguna'];
 
-/** so_clasificarEvaluacion (includes/reporte-salud-logica.php): referido > sano > tratado > enfermo sin tratamiento. */
+/** so_clasificarEvaluacion: referido > sano > tratado > enfermo sin tratamiento. */
 export function clasificar(r: Record<string, unknown>): ClasifEval {
   const ant = ENFERMEDADES.some((k) => r[k] === true || Number(r[k]) === 1);
   const sis = Number(r.sv_presion_sistolica) || 0, dia = Number(r.sv_presion_diastolica) || 0, imc = Number(r.sv_imc) || 0;

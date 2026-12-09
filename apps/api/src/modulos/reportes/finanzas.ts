@@ -10,7 +10,7 @@ import { claveSql, kpi, serieDe } from './rango';
  * **Corregido** (no se replica el error del CRM): el CRM llamaba «ingresos» al costo de las citas confirmadas o completadas,
  * aunque no se hubieran cobrado, y no veía lo facturado en Ventas ni el POS. Aquí:
  * - **Ingresos** = lo cobrado de verdad (Agenda, Ventas y POS, por movimiento): la misma fuente que el recibo de cierre y
- *   la producción por médico (`agenda/dinero.ts`). Las anulaciones restan el día que se anularon.
+ * la producción por médico (`agenda/dinero.ts`). Las anulaciones restan el día que se anularon.
  * - **Gastos** = Contabilidad › Gastos vigentes (no anulados).
  * - **Ingresos por servicio** = la producción por estudio; **métodos** = el catálogo único de cobro.
  * - **Por cobrar** = citas completadas sin cobrar (no suman a los ingresos).

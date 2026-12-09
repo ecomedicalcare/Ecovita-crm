@@ -1,4 +1,4 @@
-/** Catálogos de la historia clínica (includes/hc_helpers.php) que usa el PDF del expediente. */
+/** Catálogos de la historia clínica que usa el PDF del expediente. */
 export const TIPOS_CONSULTA: Record<string, string> = {
   primera: 'Primera vez', consulta: 'Consulta', seguimiento: 'Seguimiento', control: 'Control',
   resultados: 'Lectura de resultados', urgencia: 'Urgencia', preventiva: 'Chequeo preventivo',

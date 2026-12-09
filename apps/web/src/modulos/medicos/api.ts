@@ -7,7 +7,7 @@ import { invalidar } from '@/lib/consulta';
 import { paginaCrmPendiente } from '@/lib/crm-pendiente';
 import { rutaExp, rutaHc, rutaHcPaciente } from '../historia/rutas';
 
-/** Llamadas del módulo Médicos (medicos-actions.php). */
+/** Llamadas del módulo Médicos. */
 export const CLAVE_OPCIONES = '/api/medicos/opciones';
 export const opciones = () => api<OpcionesMedicos>(CLAVE_OPCIONES);
 export interface FiltrosDir { vista: VistaMedicos; q: string; esp: number }

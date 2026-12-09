@@ -7,10 +7,10 @@ import type { PedidoCita } from './cita/ModalCita';
 
 /**
  * Enlaces directos a la Agenda (los mismos que aceptaba agenda.php y usan Historia clínica, Pacientes y Ctrl K):
- *   ?cita=ID                      → abre el detalle de esa cita (y su día)
- *   ?nueva=1&fecha=&hora=         → «Nueva cita» a esa fecha y hora
- *   ?paciente_id=ID[&fecha=]      → «Nueva cita» con el paciente ya puesto
- *   ?dia=AAAA-MM-DD               → abre ese día (la burbuja del Dashboard: «Ver las citas de ese día»)
+ * ?cita=ID → abre el detalle de esa cita (y su día)
+ * ?nueva=1&fecha=&hora= → «Nueva cita» a esa fecha y hora
+ * ?paciente_id=ID[&fecha=] → «Nueva cita» con el paciente ya puesto
+ * ?dia=AAAA-MM-DD → abre ese día (la burbuja del Dashboard: «Ver las citas de ese día»)
  * Se leen una vez (cuando ya cargaron las opciones) y se quitan de la dirección.
  */
 export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda) => void, nueva: (p: PedidoCita) => void, irFecha: (f: string) => void) {

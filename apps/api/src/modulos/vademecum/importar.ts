@@ -6,7 +6,7 @@ import { registrarLog } from '../perfil/registro';
 import { CAMPOS, txt } from './escribir';
 
 /**
- * Importación masiva (vademecum-import.php). El navegador lee el Excel/CSV y manda las filas; aquí se busca el
+ * Importación masiva. El navegador lee el Excel/CSV y manda las filas; aquí se busca el
  * encabezado en las primeras 15 filas (alias en español e inglés), se validan, se marcan repetidos del archivo y los que
  * ya existen (saltar o actualizar) y, sin `previsualizar`, se guarda TODO o NADA en una transacción.
  */

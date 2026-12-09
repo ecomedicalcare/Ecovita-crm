@@ -76,7 +76,7 @@ export async function detallePapelera(id: number): Promise<DetallePapelera | nul
 }
 
 /**
- * Restaurar = restaurarUno(): la cuenta vuelve activa, sin intentos fallidos y con sus permisos. Si mientras tanto otra
+ * Restaurar = restaurarUno: la cuenta vuelve activa, sin intentos fallidos y con sus permisos. Si mientras tanto otra
  * cuenta tomó su usuario o su correo, no se restaura.
  */
 export async function restaurar(yo: number, ids: number[], p: Peticion): Promise<RespuestaPerfil> {

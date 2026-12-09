@@ -35,7 +35,7 @@ export const rutaDeClave = (k: string) => rutaDe(moduloPorClave.get(k) ?? { k, u
 /** Primer tramo de la ruta actual = $pagina_actual del CRM ('' en el inicio). */
 export const paginaDe = (pathname: string) => pathname.replace(/^\/+/, '').split(/[/?#]/)[0] ?? '';
 
-/** ¿Este módulo es la página actual? = crmEsActivo(), aceptando el slug y la clave. */
+/** ¿Este módulo es la página actual? = crmEsActivo, aceptando el slug y la clave. */
 export function esActivo(m: ModuloCrm, pathname: string): boolean {
   const pagina = paginaDe(pathname);
   if (pagina === '') return m.k === 'dashboard';
@@ -58,7 +58,7 @@ export interface Acceso {
   rol: string | null | undefined;
 }
 
-/** ¿Puede verlo? = crmPuedeVer(): «próximamente» y sin permiso → sí; superadmin → sí; lista → alguno. */
+/** ¿Puede verlo? = crmPuedeVer: «próximamente» y sin permiso → sí; superadmin → sí; lista → alguno. */
 export function puedeVer(m: Pick<ModuloCrm, 'p' | 'soon'>, a: Acceso): boolean {
   if (m.soon || m.p === null) return true;
   if (esSuperAdmin(a.rol)) return true;

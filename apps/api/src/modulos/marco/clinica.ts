@@ -3,7 +3,7 @@ import { sel } from '@/lib/pg';
 import { marcaPropia } from './marcaPropia';
 
 /**
- * Marca de la clínica para la barra lateral = obtenerDatosClinicaSidebar() de includes/sidebar.php.
+ * Marca de la clínica para la barra lateral = obtenerDatosClinicaSidebar de includes/sidebar.php.
  * Los logos ya no salen de los del CRM: son los de la marca propia (marcaPropia.ts) o, vacíos, la marca Ecognia.
  * Mismos valores por defecto, misma cadena de respaldo de logos y caché de 10 minutos
  * (en el CRM la caché vive en la sesión; aquí en memoria del proceso, porque es igual para todos).

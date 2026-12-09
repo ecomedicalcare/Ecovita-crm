@@ -5,7 +5,7 @@ import { estadoSec } from './avance';
 import type { Fe } from './useFormEval';
 
 /**
- * Índice «Avance del formulario» (evaluacion-medica.php): anillo con el total, cada sección con su punto de estado y la
+ * Índice «Avance del formulario»: anillo con el total, cada sección con su punto de estado y la
  * sección en la que se está (en celular, barra de chips que se desplaza sola). Al tocar una sección se va a ella.
  */
 export function Indice({ f }: { f: Fe }) {

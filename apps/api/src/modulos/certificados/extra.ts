@@ -5,7 +5,7 @@ import { idiomaExiste } from './idiomas';
 import type { Peticion } from '../acceso/registro';
 import { DESDE, DIAS_POR_VENCER, JOIN_MED, TIPOS, err, exigir, filtros, idioma, log, puede, type Quien } from './comun';
 
-/** CSV del filtro, estadísticas (dashboard), plantillas de texto y traducción con Google (certificados-actions.php). */
+/** CSV del filtro, estadísticas (dashboard), plantillas de texto y traducción con Google. */
 const celda = (v: unknown) => { const s = String(v ?? ''); return s && '=+-@\t\r'.includes(s[0]!) ? `'${s}` : s; };
 const csv = (v: unknown) => { const s = celda(v); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 

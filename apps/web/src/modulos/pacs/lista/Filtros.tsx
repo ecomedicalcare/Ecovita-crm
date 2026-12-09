@@ -4,7 +4,7 @@ import { Icono, Interruptor, fecha } from '@/kit';
 import { nombreMed, sigla } from '../comun/piezas';
 
 /**
- * Filtros de la lista (pacs.php): búsqueda («/» la enfoca), modalidad en fichas de un toque, «Urgentes» a la vista (como
+ * Filtros de la lista: búsqueda («/» la enfoca), modalidad en fichas de un toque, «Urgentes» a la vista (como
  * en el CRM, antes del botón de filtros) y el botón de filtros (solo ícono, con el número de filtros puestos) que abre
  * radiólogo, vigencia del informe y fechas. Lo aplicado queda a la vista como fichas que se quitan.
  */

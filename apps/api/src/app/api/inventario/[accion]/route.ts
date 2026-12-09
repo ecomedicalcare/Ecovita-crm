@@ -29,7 +29,7 @@ function filtrosDe(sp: URLSearchParams): FiltrosInv {
 }
 const autorDe = async (uid: number) => ({ uid, nombre: (await uno<{ n: string }>('SELECT coalesce(nullif(nombre, \'\'), usuario) AS n FROM seguridad.usuarios WHERE id = :id', { id: uid }))?.n ?? '' });
 
-/** GET /api/inventario/:accion — lecturas (inventario-actions.php); ver el inventario basta, exportar pide su permiso. */
+/** GET /api/inventario/:accion — lecturas; ver el inventario basta, exportar pide su permiso. */
 export const GET = conAuth<P>('puede_ver_inventario', async (req, ctx, { accion }) => {
   const sp = new URL(req.url).searchParams, q = { uid: ctx.usuarioId, claims: ctx.claims }, f = filtrosDe(sp), page = Number(sp.get('page')) || 1;
   if (accion === 'csv') return csvInv(q, f, peticionDe(req));

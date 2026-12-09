@@ -10,7 +10,7 @@ import { valoresGuardar } from './valores';
 import { prellenarHistoria } from './hc/prellenar';
 
 /**
- * crear_evaluacion / editar_evaluacion (evaluacion-medica-actions.php). Vigencia como Certificados: los días se guardan
+ * crear_evaluacion / editar_evaluacion. Vigencia como Certificados: los días se guardan
  * siempre y la fecha de vencimiento solo al finalizar (hoy + días); si ya estaba finalizada y los días no cambiaron se
  * conserva la fecha (corregir un dato no extiende la vigencia). Corrige del CRM: el código se toma con un candado
  * (dos médicos guardando a la vez ya no chocan) y cada guardado queda en la bitácora.

@@ -14,7 +14,7 @@ import '../clasif/clasif.css';
 import './masivos.css';
 
 /**
- * Cambios masivos (item-masivos.php): tabla editable de nombre, categoría, subcategoría, unidad, precio y estatus; lo cambiado
+ * Cambios masivos: tabla editable de nombre, categoría, subcategoría, unidad, precio y estatus; lo cambiado
  * se resalta y se guarda junto con la barra fija; «Aplicar a las filas de esta página»; Excel para editar fuera y volver a subir.
  */
 type Ed = Pick<ItemCat, 'nombre' | 'categoria_id' | 'subcategoria_id' | 'unidad_id' | 'estatus'> & { precio: string };

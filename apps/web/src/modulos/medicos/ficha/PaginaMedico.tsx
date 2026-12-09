@@ -15,7 +15,7 @@ import { Perfil } from './Perfil';
 import '@/kit/estilos/modulos/medicos.css';
 
 /**
- * /medicos/:id (medicos.php?id=N&tab=…): ficha de cualquier médico o «Mi consultorio» si es el mío. Cada pestaña carga sus
+ * /medicos/:id: ficha de cualquier médico o «Mi consultorio» si es el mío. Cada pestaña carga sus
  * datos solo cuando se abre (en el CRM, «Hoy» se volvía a pedir siempre; aquí se refresca sola cada minuto).
  */
 const TABS: [string, string, string][] = [

@@ -2,7 +2,7 @@ import { ej } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 
 /**
- * registrarLog() de includes/logger.php: anota en sistema.auditoria quién hizo qué, con los datos de antes y después
+ * registrarLog de includes/logger.php: anota en sistema.auditoria quién hizo qué, con los datos de antes y después
  * (jsonb) y la referencia (p. ej. el usuario afectado). logUsuario = módulo «usuarios».
  */
 const comoJson = (v: unknown) => (v === undefined ? null : JSON.stringify(typeof v === 'string' ? safe(v) : v));

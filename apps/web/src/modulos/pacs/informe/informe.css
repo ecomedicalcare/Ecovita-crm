@@ -1,4 +1,4 @@
-/* Informe radiológico (pacs.php?modo=informe): plantillas, secciones con su número, firmante, lateral y barra fija.
+/* Informe radiológico: plantillas, secciones con su número, firmante, lateral y barra fija.
    La página deja espacio abajo para la barra; en celular la barra ocupa el ancho y las acciones se reparten. */
 .px-infpage { padding-bottom: 5.5rem; }
 .px-infpage .px-num { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--ck-acc); color: #fff; font-size: .8rem; font-weight: 800; flex-shrink: 0; }

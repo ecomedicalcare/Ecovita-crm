@@ -3,7 +3,7 @@ import { Medidor, evaluar } from './Medidor';
 import { Campo } from './piezas';
 
 /**
- * «Contraseña nueva + medidor + repetir» = au_campos_password() de includes/auth_layout.php. `ctx` son los datos
+ * «Contraseña nueva + medidor + repetir» = au_campos_password de includes/auth_layout.php. `ctx` son los datos
  * personales para la regla «sin datos» (usuario, correo, nombre).
  */
 interface Props {
@@ -41,7 +41,7 @@ export function CamposPassword({ req, ctx, valor, valor2, setValor, setValor2, e
   );
 }
 
-/** Validación previa del bloque (validar() de login.js): devuelve el campo malo y su mensaje, o null. */
+/** Validación previa del bloque (validar de login.js): devuelve el campo malo y su mensaje, o null. */
 export function revisarPassword(valor: string, valor2: string, req: Requisitos, ctx: string[]): ['password' | 'password2', string] | null {
   if (!valor.trim() || !passwordValida(valor, req, ctx)) return ['password', 'La contraseña todavía no cumple todos los requisitos.'];
   if (!valor2.trim() || valor2 !== valor) return ['password2', 'Las contraseñas no coinciden.'];

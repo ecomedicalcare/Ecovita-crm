@@ -1,5 +1,5 @@
 /**
- * Ficha del paciente = pacientes.php?modo=ver (pac-components.php): cabecera, revisión de datos y las pestañas Resumen,
+ * Ficha del paciente = pacientes.php?modo=ver: cabecera, revisión de datos y las pestañas Resumen,
  * Línea de vida, Citas, Historia clínica, Evaluaciones, Notas de evolución, Certificados, Indicaciones, PACS Imágenes,
  * Facturación y Documentos legales. Las pestañas con permiso propio no se envían si no se tiene.
  */

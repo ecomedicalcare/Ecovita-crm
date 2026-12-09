@@ -8,7 +8,7 @@ import { resumenPermisos } from '@/modulos/usuarios/resumen';
 
 export const runtime = 'nodejs';
 
-/** GET /api/usuarios/:id/permisos — qué puede hacer, por sección, con sus valores y la plantilla de su rol (usuarios-permisos.php). */
+/** GET /api/usuarios/:id/permisos — qué puede hacer, por sección, con sus valores y la plantilla de su rol. */
 export const GET = rutaAdmin(async (_req, { id }) => {
   const u = await uno<{ rol: string }>('SELECT rol FROM seguridad.usuarios WHERE id = :id', { id });
   return json(await resumenPermisos(id, u?.rol ?? ''), { headers: { 'Cache-Control': 'no-store, private' } });

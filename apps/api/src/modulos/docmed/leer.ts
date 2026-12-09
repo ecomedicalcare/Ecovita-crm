@@ -6,7 +6,7 @@ import { ultimos } from './envio';
 import { tiposDe, tiposDoc } from './tipos';
 import { clasificar, fmtCedula, fmtTel, hoyRd, lineas, resumen, signosLeer, vigencia } from './util';
 
-/** Lecturas de Recetas y Órdenes (indicaciones-actions.php: documentos, pacientes, paciente_docs, get_indicacion, buscadores). */
+/** Lecturas de Recetas y Órdenes (documentos, pacientes, paciente_docs, get_indicacion, buscadores). */
 type F = Record<string, string | null>;
 const POR = 10;
 

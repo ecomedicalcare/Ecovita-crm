@@ -16,7 +16,7 @@ const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 const FILTROS = ['q', 'estado', 'tipo', 'proc', 'medico', 'desde', 'hasta', 'firmante', 'modo', 'orden', 'per', 'page', 'paciente'];
 
-/** GET /api/medico-legales/:accion — lecturas (documentos_legales_actions.php · puede_ver_documentos_legales). */
+/** GET /api/medico-legales/:accion — lecturas (puede_ver_documentos_legales). */
 export const GET = conAuth<P>('puede_ver_documentos_legales', async (req, ctx, { accion }) => {
   const u = new URL(req.url), s = u.searchParams, q: Quien = { uid: ctx.usuarioId, claims: ctx.claims };
   const f = Object.fromEntries(FILTROS.map((k) => [k, s.get(k)]));

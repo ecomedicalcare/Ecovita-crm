@@ -9,7 +9,7 @@ import { leerHcs, val, type DatosHc, type Fila } from './hc-datos';
 import { edadTxt, fechaOk } from './util';
 
 /**
- * ZIP con la historia clínica de varios pacientes (pacientes-pdf-masivo.php). Corrige el CRM: su ZIP leía columnas que
+ * ZIP con la historia clínica de varios pacientes. Corrige el CRM: su ZIP leía columnas que
  * no existen (las alergias salían vacías), incluía borradores y consultas borradas y no seguía el PDF de la HC.
  * Aquí cada expediente lleva lo mismo que hc-exportar-pdf.php; el PDF y el ZIP se arman en el navegador.
  */

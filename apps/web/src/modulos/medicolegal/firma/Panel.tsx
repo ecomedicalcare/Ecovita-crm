@@ -2,7 +2,7 @@ import type { PrepFirmaDl } from '@ecovita/shared';
 import { Boton, Icono, confirmar, toast } from '@/kit';
 import type { EstadoFirma } from './estado';
 
-/** Panel lateral del personal (consentimiento_informado.php · #docFirmaSection): pasos que se marcan solos y «Firmar y guardar». */
+/** Panel lateral del personal (#docFirmaSection): pasos que se marcan solos y «Firmar y guardar». */
 const PAR = ['Madre', 'Padre', 'Tutor legal', 'Cónyuge', 'Hijo/a', 'Hermano/a', 'Curador/a'];
 export function Panel({ d, e, abrirKiosco, abrirPad, guardar }: { d: PrepFirmaDl; e: EstadoFirma; abrirKiosco: () => void; abrirPad: (q: 'paciente' | 'testigo') => void; guardar: () => void }) {
   const P = e.pasos, n = (k: string) => Object.keys(P).indexOf(k) + 1;
