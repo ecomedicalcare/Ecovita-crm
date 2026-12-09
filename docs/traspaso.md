@@ -199,8 +199,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **9-dic · Resumen por módulo y empresas-tw:** Médicos y Empresas ya tienen tarjetas de cifra (más pequeñas, con mini
 > gráfica), el botón «Resumen» en la fila de las pestañas y un panel propio que alude al módulo. Empresas pasó entero a
 > Tailwind + shadcn (`clases.ts`, se borró `empresas.css`) y su ficha va en pestañas (Resumen, Empleados, Evaluaciones,
-> Reporte de salud, Correos). Pieza nueva del kit `Filas`/`Celda`. **Sigue:** Carlos responde §13 de
-> `docs/plan-empresas.md` (rondas 2–5) y se lleva el mismo estilo de tarjetas y panel al resto de los módulos.
+> Reporte de salud, Correos). Pieza nueva del kit `Filas`/`Celda`. Carlos respondió §13 del plan (todo sí; migración
+> 088). **empresas-3 hecha** (empleados, nómina, KPI). **Sigue:** empresas-4 (jornadas), 5, 6 y 7; luego el estilo de
+> tarjetas y panel al resto de los módulos.
 
 > **9-dic · Dominios:** Carlos eligió la **opción B**: hoy Ecognia queda en un subdominio de `ecomedicc.do` solo para el
 > centro (hoy `medicrm.ecomedicc.do`; quiere `ecognia.ecomedicc.do` o `app.ecomedicc.do`, falta confirmar). La **opción A**

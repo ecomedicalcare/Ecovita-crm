@@ -29,6 +29,23 @@
 - [x] Pieza nueva del kit `Filas` / `Celda` (`kit/Filas.tsx`): la tabla de Órdenes con sus columnas en una prop.
 - [x] Sin desborde de 240 a 1920 px, claro y oscuro.
 
+## empresas-3 · Empleados, nómina y KPI de atención y salud (9-dic-2026)
+- [x] Migración 088: `ocupacional.empleados` (vínculo con historial: alta, baja, cambio de empresa; cargo, área, puesto de
+  riesgo, ingreso, tipo de examen), `ocupacional.importaciones` (lotes) y `ocupacional.tipos_examen` (sembrados).
+  La ficha del paciente sigue mandando: un disparador copia su empresa, cargo y área al empleado.
+- [x] Pestaña Empleados: fichas por estado con conteo (sin evaluar, citado, en proceso, vigente, por vencer, vencido),
+  puesto de riesgo, área, cargo y búsqueda; tabla del kit con cargo y área, estado, aptitud y vigencia (sin datos
+  clínicos), paginada. Acciones: nueva evaluación, ver la última, ficha del paciente, editar datos laborales, «ya no
+  labora» y volver a darle de alta. «Ver los que ya no laboran».
+- [x] Importar la nómina (.xlsx o .csv): plantilla, emparejar columnas (se recuerda por empresa), vista previa (rojo lo que
+  falla, ámbar lo dudoso), emparejamiento por cédula o pasaporte sin duplicar pacientes, pasar los de otra empresa solo
+  si se pide, «ya no labora» a los que faltan si se pide. Lote con bitácora y **deshacer** (quita los pacientes creados
+  si no tienen nada clínico, devuelve los vinculados a su empresa anterior y reactiva las bajas).
+- [x] Resumen: Atención (activos, atendidos en 12 meses, sin evaluación vigente, al día %), aptitud del grupo y vigencias
+  vencidas o por vencer en 30 y 60 días.
+- API: `GET/POST /api/empresas/:id/empleados/{listar,lotes,previa,importar,deshacer,editar,baja,alta}`. Ver pide ver
+  pacientes; cambiar pide editar empresas.
+
 ## Lista de paridad
 ### empresas-1 (hecha)
 - [x] Pulso: registradas, activas/inactivas/sin correo (filtran al tocarlas), empleados vinculados, barras de 12 semanas,

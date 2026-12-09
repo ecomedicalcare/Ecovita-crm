@@ -123,10 +123,11 @@ Cotizaciones, facturas y cobros viven en Ventas/Tesorería (no se duplican). **A
 4. **empresas-6 · Factura, cobro y estado de cuenta:** cuando exista Facturación e-CF y Tesorería; KPI de dinero.
 5. **empresas-7 · Portal y Eco:** con el Communication Hub y el asistente.
 
-## 13 · Decisiones que necesito de Carlos
-1. ¿Arrancamos por empresas-3 (empleados + importación) aunque Facturación aún no exista? (recomendado: sí)
-2. ¿La cotización se hace ya dentro de Empresas o esperamos a construir Ventas completo? (recomendado: cotización ya, en
-   el esquema de Ventas, para no rehacerla)
-3. Tipos de examen ocupacional y paquetes que vende hoy la clínica, con precios de referencia.
-4. ¿Jornadas «en sitio» (en la empresa) además de en la clínica?
-5. Rango de números de migración para estas rondas.
+## 13 · Decisiones de Carlos (9-dic-2026)
+1. **Sí:** se arranca por empresas-3 aunque Facturación no esté completa.
+2. **Sí:** la cotización se hace ya, en el esquema de Ventas, para no rehacerla.
+3. **Tipos de examen:** no hay lista. Se siembran los habituales (pre-empleo, periódico, egreso, reintegro, trabajo en
+   alturas, manipulador de alimentos) en `ocupacional.tipos_examen`. La clínica pone los precios en el tarifario (empresas-5).
+4. **Sí:** jornadas en la clínica y «en sitio» (en la empresa).
+5. **Migraciones:** la regla del traspaso §4. El número `sql/pg/NNN` se toma justo antes de crearla, mirando `main`. Si
+   choca al fusionar, se renumera la propia. empresas-3 usó la **088**.
