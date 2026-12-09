@@ -1,16 +1,15 @@
-import { memo, useEffect, useRef, useCallback, type ReactNode } from 'react';
-import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip, type ChartConfiguration } from 'chart.js';
+import { memo, useCallback, useMemo, type ReactNode } from 'react';
+import type { ChartConfiguration } from 'chart.js';
 import type { StatsPacientes } from '@ecovita/shared';
-import { Alternar, Icono, Vacio, aplicarTemaChart, usePaleta } from '@/kit';
+import { Alternar, Icono, Vacio, usePaleta, type Paleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
+import { Lienzo } from '@/kit/graficas/Lienzo';
 
 /**
  * Gráficas de pacientes en el panel «Resumen» (receta común, Carlos 9-dic-2026): altas por periodo con el total acumulado
  * (12 semanas, 6 o 12 meses; el periodo va en su cabecera) y la pirámide de edad y sexo, a lo ancho; y la cobertura de
  * seguro (top 5 + otros + sin seguro, con el % que tiene seguro en el centro), en media fila. Chart.js con el tema del kit.
  */
-Chart.register(BarController, BarElement, LineController, LineElement, PointElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
-aplicarTemaChart(Chart as never);
 const C = { azul: '#3b82f6', rosa: '#ec4899', gris: '#94a3b8', ambar: '#d97706', morado: '#7c3aed', verde: '#059669' };
 const suma = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
@@ -21,41 +20,11 @@ function Grafica({ cfg, vacia, etiqueta }: { cfg: ChartConfiguration; vacia: boo
   return <GraficaCanvas cfg={cfg} vacia={vacia} etiqueta={etiqueta} />;
 }
 function GraficaCanvas({ cfg, vacia, etiqueta }: { cfg: ChartConfiguration; vacia: boolean; etiqueta: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const g = useRef<Chart | null>(null);
-  useEffect(() => {
-    if (!ref.current || vacia) return;
-    g.current?.destroy();
-    g.current = new Chart(ref.current, cfg);
-    return () => {
-      g.current?.destroy();
-      g.current = null;
-    };
-  }, [cfg, vacia]);
-  return vacia ? <Vacio icono="chart-no-axes-combined" titulo="Aún no hay datos para mostrar" /> : <canvas ref={ref} aria-label={etiqueta} role="img" />;
+  return vacia ? <Vacio icono="chart-no-axes-combined" titulo="Aún no hay datos para mostrar" /> : <Lienzo cfg={cfg} etiqueta={etiqueta} />;
 }
 
-interface Props {
-  s: StatsPacientes | undefined;
-  /** Selector de periodo de la gráfica de altas. */
-  periodo?: ReactNode;
-}
-const PERIODOS: [string, string][] = [['12s', '12 semanas'], ['6m', '6 meses'], ['12m', '12 meses']];
-
-/** Periodo de la gráfica de altas: va en la cabecera de esa misma gráfica. */
-export function Periodo({ valor, poner }: { valor: string; poner: (p: string) => void }) {
-  return <Alternar className="ck-sec__end" etiqueta="Periodo de la gráfica de altas" valor={valor} onCambiar={poner} opciones={PERIODOS.map(([v, t]) => ({ valor: v, etiqueta: t }))} />;
-}
-
-function Cabeza({ ico, t, hint, extra }: { ico: string; t: string; hint: string; extra?: ReactNode }) {
-  return <header className="eco-pac-chart__head"><h3><span className="eco-pac-chart__ico"><Icono n={ico} /></span> {t}</h3><span>{hint}</span>{extra}</header>;
-}
-
-/** memo: las gráficas solo se rehacen cuando cambian los datos (no al escribir en el buscador). */
-export const Analisis = memo(function Analisis({ s, periodo }: Props) {
-  // El color principal sale de la paleta de «Personalizar» (y cambia con ella)
-  const P = usePaleta();
-  if (!s) return <div className="eco-pac-charts" aria-busy="true">{[0, 1, 2].map((i) => <article key={i} className="ck-card eco-pac-chart is-cargando" />)}</div>;
+/** Configuraciones de las gráficas (arq-1: se memorizan en Analisis). */
+function configs(s: StatsPacientes, P: Paleta) {
   const sr = s.serie;
   const es = s.edadSexo;
   const sg = s.seguros;
@@ -88,6 +57,33 @@ export const Analisis = memo(function Analisis({ s, periodo }: Props) {
     options: { responsive: true, maintainAspectRatio: false, cutout: '68%',
       plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${c.parsed} (${totS ? Math.round((Number(c.parsed) / totS) * 100) : 0}%)` } } } },
  } as ChartConfiguration<'doughnut'>;
+  return { sr, es, totS, conSeg, altas, edad, seguro };
+}
+
+interface Props {
+  s: StatsPacientes | undefined;
+  /** Selector de periodo de la gráfica de altas. */
+  periodo?: ReactNode;
+}
+const PERIODOS: [string, string][] = [['12s', '12 semanas'], ['6m', '6 meses'], ['12m', '12 meses']];
+
+/** Periodo de la gráfica de altas: va en la cabecera de esa misma gráfica. */
+export function Periodo({ valor, poner }: { valor: string; poner: (p: string) => void }) {
+  return <Alternar className="ck-sec__end" etiqueta="Periodo de la gráfica de altas" valor={valor} onCambiar={poner} opciones={PERIODOS.map(([v, t]) => ({ valor: v, etiqueta: t }))} />;
+}
+
+function Cabeza({ ico, t, hint, extra }: { ico: string; t: string; hint: string; extra?: ReactNode }) {
+  return <header className="eco-pac-chart__head"><h3><span className="eco-pac-chart__ico"><Icono n={ico} /></span> {t}</h3><span>{hint}</span>{extra}</header>;
+}
+
+/** memo: las gráficas solo se rehacen cuando cambian los datos (no al escribir en el buscador). */
+export const Analisis = memo(function Analisis({ s, periodo }: Props) {
+  // El color principal sale de la paleta de «Personalizar» (y cambia con ella)
+  const P = usePaleta();
+  // arq-1: las configuraciones se arman solo si cambian los datos o la paleta (antes, en cada render: la gráfica se rehacía)
+  const c = useMemo(() => (s ? configs(s, P) : null), [s, P]);
+  if (!s || !c) return <div className="eco-pac-charts" aria-busy="true">{[0, 1, 2].map((i) => <article key={i} className="ck-card eco-pac-chart is-cargando" />)}</div>;
+  const { sr, es, totS, conSeg, altas, edad, seguro } = c;
   return (
     <div className="eco-pac-charts">
       <article className="ck-card eco-pac-chart eco-pac-chart--ancha ck-resumen__ancha order-1">

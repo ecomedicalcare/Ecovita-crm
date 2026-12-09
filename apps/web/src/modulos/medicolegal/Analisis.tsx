@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, Tooltip, type ChartConfiguration } from 'chart.js';
+import { useMemo, useState } from 'react';
+import type { ChartConfiguration } from 'chart.js';
 import type { StatsDl } from '@ecovita/shared';
-import { Alternar, Icono, REDUCIDO, aplicarTemaChart, chartTxt, FalloLinea } from '@/kit';
+import { Alternar, Icono, REDUCIDO, chartTxt, FalloLinea, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
+import { Lienzo } from '@/kit/graficas/Lienzo';
 import { useConsulta } from '@/lib/consulta';
 import { claveStats, stats } from './api';
 
-Chart.register(BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
-aplicarTemaChart(Chart as never);
 
 /** DocStats.graficas (documentos_legales.js): plegable; por período (barras apiladas por estado), por tipo, procedimientos y médicos. */
 const PAL = ['#6366f1', '#0d9488', '#f59e0b', '#ec4899', '#0ea5e9', '#84cc16', '#a855f7', '#f97316'];
@@ -17,11 +16,7 @@ function Grafica({ cfg, etiqueta }: { cfg: () => ChartConfiguration; etiqueta: s
   return <GraficaCanvas cfg={cfg} etiqueta={etiqueta} />;
 }
 function GraficaCanvas({ cfg, etiqueta }: { cfg: () => ChartConfiguration; etiqueta: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [tema, setTema] = useState(document.documentElement.getAttribute('data-theme'));
-  useEffect(() => { const o = new MutationObserver(() => setTema(document.documentElement.getAttribute('data-theme'))); o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); return () => o.disconnect(); }, []);
-  useEffect(() => { if (!ref.current) return; const g = new Chart(ref.current, cfg()); return () => g.destroy(); }, [cfg, tema]);
-  return <canvas ref={ref} aria-label={etiqueta} />;
+  return <Lienzo cfg={cfg} etiqueta={etiqueta} />;
 }
 function configs(s: StatsDl) {
   const txt = chartTxt(), grid = document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgba(148,163,184,.12)' : 'rgba(100,116,139,.12)';
@@ -44,13 +39,15 @@ function configs(s: StatsDl) {
 export function Analisis() {
   const [abierto, setAbierto] = useState(false), [periodo, setPeriodo] = useState('6m');
   const { datos: s, error, recargar } = useConsulta(claveStats(periodo), () => stats(claveStats(periodo)), { activa: abierto, mantener: true });
-  const c = s ? configs(s) : null;
+  // arq-1: se arman solo si cambian los datos o el tema (antes, en cada render y con un key que rehacía todas las gráficas)
+  const pal = usePaleta();
+  const c = useMemo(() => (s ? configs(s) : null), [s, pal]);
   return (
     <details className="ck-card dlg-analisis" onToggle={(e) => setAbierto((e.currentTarget as HTMLDetailsElement).open)}>
       <summary><span className="ck-sec__ico"><Icono n="chart-column" /></span> Análisis <small>firmas por período, tipos, estudios y médicos</small><Icono n="chevron-down" className="dlg-analisis__flecha" /></summary>
       {abierto && <div className="dlg-analisis__body">
         <div className="dlg-periodo"><Alternar etiqueta="Período" valor={periodo} onCambiar={setPeriodo} opciones={[{ valor: '30d', etiqueta: '30 días' }, { valor: '6m', etiqueta: '6 meses' }, { valor: '12m', etiqueta: '12 meses' }]} /></div>
-        {!c && error ? <FalloLinea mensaje="No se pudo cargar el análisis" onReintentar={recargar} /> : !c ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="dlg-charts" key={periodo + (s?.total ?? 0)}>
+        {!c && error ? <FalloLinea mensaje="No se pudo cargar el análisis" onReintentar={recargar} /> : !c ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="dlg-charts">
           <figure className="dlg-chart dlg-chart--wide"><figcaption>Documentos por período</figcaption><div className="dlg-chart__box"><Grafica cfg={c.serie} etiqueta="Documentos por período" /></div></figure>
           <figure className="dlg-chart"><figcaption>Por tipo de documento</figcaption><div className="dlg-chart__box"><Grafica cfg={c.tipo} etiqueta="Por tipo" /></div></figure>
           <figure className="dlg-chart"><figcaption>Procedimientos más frecuentes</figcaption><div className="dlg-chart__box"><Grafica cfg={c.proc} etiqueta="Procedimientos" /></div></figure>

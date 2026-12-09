@@ -1,12 +1,9 @@
 import { memo, useEffect, useRef, useCallback } from 'react';
-import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { MODALIDADES_PACS, MODALIDAD_PACS, type PulsoPacs } from '@ecovita/shared';
-import { Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, coloresChart, corta, fecha, nf, plural, usePaleta } from '@/kit';
+import { Contador, Icono, REDUCIDO, chartTxt, coloresChart, corta, fecha, nf, plural, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { sigla } from '../comun/piezas';
 
-Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
-aplicarTemaChart(Chart as never);
 
 /**
  * Pulso del servicio (RONDA 12): hoy con sus hechos y la mini semana, 30 días por modalidad (barras

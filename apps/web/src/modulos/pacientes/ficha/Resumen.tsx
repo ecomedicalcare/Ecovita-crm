@@ -1,9 +1,10 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { pdfHc } from './abrir';
-import { CategoryScale, Chart, Filler, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js';
+import type { Chart, ChartConfiguration } from 'chart.js';
 import type { DatosFicha } from '@ecovita/shared';
-import { Icono, aplicarTemaChart, usePaleta } from '@/kit';
+import { Icono, usePaleta } from '@/kit';
+import { Lienzo } from '@/kit/graficas/Lienzo';
 import { enCrm, rutaHistoria } from '../api';
 import { Btn, cuando, diasA, fechaPv } from './piezas';
 import '@/kit/estilos/modulos/historia.css';
@@ -14,8 +15,6 @@ import '@/kit/estilos/modulos/pacientes-ficha.css';
  * última evaluación con signos vitales, tendencia de signos vitales (Chart.js), último certificado, empresa,
  * tratamientos activos y acciones rápidas.
  */
-Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend, Filler);
-aplicarTemaChart(Chart as never);
 const TIPOS: Record<string, string> = { escolar: 'Escolar', laboral: 'Laboral', viaje: 'Viaje', aptitud_fisica: 'Aptitud física', buena_salud: 'Buena salud', reposo: 'Reposo' };
 
 /** Relleno de la sistólica: rojo suave que se desvanece hacia abajo (el crmGradient del CRM). */
@@ -29,11 +28,9 @@ const degradado = (c: { chart: Chart }) => {
 };
 
 const Vitales = memo(function Vitales({ v }: { v: DatosFicha['vitales'] }) {
-  const ref = useRef<HTMLCanvasElement>(null);
   const P = usePaleta();
-  useEffect(() => {
-    if (!ref.current) return;
-    const g = new Chart(ref.current, {
+  // arq-1: el Lienzo del kit la crea una vez y la actualiza en su lugar
+  const cfg = useCallback((): ChartConfiguration => ({
       type: 'line',
       data: { labels: v.map((x) => x.f), datasets: [
         { label: 'Sistólica (mmHg)', data: v.map((x) => x.sis), borderColor: '#dc2626', backgroundColor: degradado, pointBackgroundColor: '#dc2626', fill: 'start', tension: 0.4, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2.5 } as never,
@@ -44,10 +41,8 @@ const Vitales = memo(function Vitales({ v }: { v: DatosFicha['vitales'] }) {
       options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
         scales: { y: { grid: { drawOnChartArea: true } }, y1: { position: 'right', grid: { display: false } }, x: { grid: { display: false } } },
         plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } },
-    });
-    return () => g.destroy();
-  }, [v, P]);
-  return <div className="pv-chartbox"><canvas ref={ref} aria-label="Presión arterial y peso por evaluación" role="img" /></div>;
+    }), [v, P]);
+  return <div className="pv-chartbox"><Lienzo cfg={cfg} etiqueta="Presión arterial y peso por evaluación" /></div>;
 });
 
 export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean; eval: boolean; cert: boolean; hc: boolean } }) {

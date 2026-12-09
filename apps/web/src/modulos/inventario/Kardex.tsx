@@ -1,32 +1,29 @@
-import { memo, useEffect, useRef } from 'react';
-import { CategoryScale, Chart, Filler, LineController, LineElement, LinearScale, PointElement, Tooltip } from 'chart.js';
+import { memo, useCallback } from 'react';
+import type { ChartConfiguration } from 'chart.js';
 import type { ArticuloInv, KardexInv, KardexMovInv, OpcionesInv } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Panel, REDUCIDO, aplicarTemaChart, chartTxt, corta, usePaleta } from '@/kit';
+import { Boton, BotonIcono, Icono, Panel, REDUCIDO, chartTxt, corta, usePaleta } from '@/kit';
+import { Lienzo } from '@/kit/graficas/Lienzo';
 import { useConsulta } from '@/lib/consulta';
 import { claveKardex, kardex } from './api';
 import { ICO_EST, TONO, cant, cobertura, est, hora, rd, vence } from './util';
 
-Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Filler, Tooltip);
-aplicarTemaChart(Chart as never);
 
 /** Kardex (ck-drawer de inventario.js): existencia y valor, evolución de 60 días, consumo por área (90 días) y movimientos con saldo. */
 const Evolucion = memo(function Evolucion({ serie, color, min }: { serie: KardexInv['serie']; color: string; min: number }) {
-  const ref = useRef<HTMLCanvasElement>(null), g = useRef<Chart | null>(null), pal = usePaleta();
-  useEffect(() => {
-    if (!ref.current) return;
+  const pal = usePaleta();
+  // arq-1: el Lienzo del kit actualiza la gráfica en su lugar (antes la destruía y la creaba)
+  const cfg = useCallback((): ChartConfiguration => {
     const tc = chartTxt();
-    g.current?.destroy();
-    g.current = new Chart(ref.current, {
+    return {
       type: 'line',
       data: { labels: serie.map((x) => corta(x[0])), datasets: [
         { label: 'Existencia', data: serie.map((x) => x[1]), borderColor: color, backgroundColor: `${color}22`, fill: true, tension: .25, pointRadius: 0, borderWidth: 2 },
         ...(min > 0 ? [{ label: 'Mínimo', data: serie.map(() => min), borderColor: '#ea580c', borderDash: [4, 4], pointRadius: 0, borderWidth: 1, fill: false }] : [])] },
       options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 600 }, plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
         scales: { x: { grid: { display: false }, ticks: { color: tc, maxTicksLimit: 6, font: { size: 10 } } }, y: { beginAtZero: true, ticks: { color: tc, font: { size: 10 } }, grid: { color: 'rgba(100,116,139,.12)' } } } },
-    });
-    return () => { g.current?.destroy(); g.current = null; };
-  }, [serie, color, min, pal]);
-  return <canvas ref={ref} aria-label="Existencia de los últimos 60 días" />;
+    };
+  }, [serie, color, min, pal]); // eslint-disable-line react-hooks/exhaustive-deps -- pal: rearmar con el tema nuevo
+  return <Lienzo cfg={cfg} etiqueta="Existencia de los últimos 60 días" />;
 });
 
 interface Props { id: number | null; op: OpcionesInv; onCerrar: () => void; mover: (tipo: 'entrada' | 'salida', a: ArticuloInv[]) => void; transferir: (a: ArticuloInv, almacen: number, lote: number) => void; editar: (a: ArticuloInv) => void;

@@ -1,11 +1,9 @@
-import { memo, useEffect, useRef, useState, useCallback } from 'react';
-import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Filler, Legend, LineController, LineElement, LinearScale, PointElement, Tooltip, type ChartConfiguration } from 'chart.js';
+import { memo, useState, useCallback } from 'react';
+import type { ChartConfiguration } from 'chart.js';
 import { EVOLUCIONES, type PeriodoNotas, type StatsNotas } from '@ecovita/shared';
-import { Alternar, Icono, REDUCIDO, aplicarTemaChart, chartTxt, nf, usePaleta } from '@/kit';
+import { Alternar, Icono, REDUCIDO, chartTxt, nf, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
-
-Chart.register(LineController, LineElement, PointElement, Filler, BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
-aplicarTemaChart(Chart as never);
+import { Lienzo as LienzoKit } from '@/kit/graficas/Lienzo';
 
 /**
  * Análisis (4 gráficas del CRM con período 30 días / 6 meses / 12 meses): actividad (firmadas, borradores, anuladas),
@@ -21,18 +19,15 @@ const Lienzo = memo(function Lienzo({ cfg, etiqueta }: { cfg: Cfg; etiqueta: str
   if (fija().type === 'bar') return <GraficaBarras cfg={fija} clave={`ne:${etiqueta}`} etiqueta={etiqueta} />;
   return <LienzoCanvas cfg={cfg} etiqueta={etiqueta} />;
 });
+// arq-1: el lienzo del kit actualiza en su lugar y sigue el tema con usePaleta (sin observador propio)
 const LienzoCanvas = memo(function LienzoCanvas({ cfg, etiqueta }: { cfg: Cfg; etiqueta: string }) {
-  const ref = useRef<HTMLCanvasElement>(null), pal = usePaleta();
-  const [tema, setTema] = useState(document.documentElement.getAttribute('data-theme'));
-  useEffect(() => { const o = new MutationObserver(() => setTema(document.documentElement.getAttribute('data-theme'))); o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); return () => o.disconnect(); }, []);
-  useEffect(() => {
-    if (!ref.current) return;
+  const pal = usePaleta();
+  const completa = useCallback(() => {
     const c = cfg(chartTxt(), pal.acc);
     c.options = { ...c.options, animation: REDUCIDO ? false : { duration: 650 } };
-    const g = new Chart(ref.current, c);
-    return () => g.destroy();
-  }, [cfg, pal, tema]);
-  return <canvas ref={ref} role="img" aria-label={etiqueta} />;
+    return c;
+  }, [cfg, pal]);
+  return <LienzoKit cfg={completa} etiqueta={etiqueta} />;
 });
 
 function Tarjeta({ titulo, hint, vacio, filas, ancha, children }: { titulo: string; hint: string; vacio: boolean; filas: [string, ...(number | string)[]][]; ancha?: boolean; children: React.ReactNode }) {
