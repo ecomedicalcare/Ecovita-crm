@@ -5,3 +5,5 @@ export const TITULO = 'm-0 flex items-center gap-2 text-xs font-extrabold tracki
 export const BLOQUE = 'ck-card flex min-w-0 flex-col gap-2 p-4';
 // Texto de apoyo.
 export const APOYO = 'm-0 text-sm text-muted-foreground';
+// Iniciales del empleado y rejilla de campos de los formularios: las mismas de Empresas (una sola definición).
+export { CAMPOS, INICIALES } from '../empresas/clases';

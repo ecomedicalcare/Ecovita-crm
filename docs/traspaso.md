@@ -199,7 +199,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **Para el chat nuevo (9-dic):** hay tres frentes abiertos y ningún PR pendiente.
 > 1. **Empresas:** sigue **empresas-6** (factura e-CF consolidada, cobros, estado de cuenta y KPI de dinero), luego
 >    empresas-7 (portal y Eco). Plan `docs/plan-empresas.md`; ficha `docs/modulos/empresas.md`. Migración siguiente: la
->    **092** (la 091 es de Nómina; confirmar en `main` justo antes de crearla).
+>    **093** (la 091 y la 092 son de Nómina; confirmar en `main` justo antes de crearla).
 > 2. **Rendimiento:** decidir con Carlos partir el CSS por módulo y aligerar el marco; luego fase 3 («En curso»).
 > 3. **Tailwind + shadcn:** módulos que faltan, en «En curso», junto con el estilo de tarjetas y panel propio.
 
@@ -946,9 +946,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **Nómina nom-0 (9-dic, esta cuenta, rama `claude/eloquent-bell-tm52vp`):** Carlos aprobó las decisiones (plan §8a; sin
     comisión por referir). Hechos: parámetros verificados (§2a), tamaño de empresa automático (§2b), ZKTeco ADMS (§3a),
     migración **091**, 6 permisos, menú Finanzas › Nómina y pantalla de parámetros; cerrado con auditores y PR.
-    **Carlos aprobó nom-1 (9-dic)**: empleados, salarios, departamentos, cargos y el cálculo del tamaño de la empresa,
-    en un chat nuevo. Propuestas al kit pendientes en `docs/modulos/nomina.md`.
-    La otra cuenta no toca Nómina. La siguiente migración libre es la **092**.
+    **nom-1 (9-dic, misma rama, aprobada por Carlos):** empleados con ficha en pestañas, historial de salario, departamentos,
+    cargos con escala, centros de costo, dependientes, formación, documentos privados, importar Excel y tamaño de la empresa
+    automático; migración **092**; cerrada con E2E, auditores y PR. **Sigue nom-2** (conceptos, novedades, préstamos y avances) con la aprobación de Carlos.
+    Propuestas al kit pendientes en `docs/modulos/nomina.md`. La otra cuenta no toca Nómina. Siguiente migración libre: **093**.
 - **Plan de auditoría de la Agenda y luego flu-3 — lo continúa la otra cuenta** (Carlos, 27-nov: «actualiza el traspaso;
   continúo en la otra cuenta»). Plan: `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6; después **flu-3 · Inventario**.
   El plan del CRM completo por capas (`docs/plan-auditoria-crm-completo.md`) queda para el final de la migración.

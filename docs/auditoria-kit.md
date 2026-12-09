@@ -43,7 +43,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | legal | ✓ | — | ✗ | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 67% |
 | medicolegal | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | 77% |
 | medicos | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
-| nomina | — | — | — | — | — | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
+| nomina | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
 | pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
@@ -372,19 +372,19 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 
 ### nomina — 100%
 
-- — **Pestañas**
-- — **Botones**
+- ✓ **Pestañas**: 2 PestanasGoo
+- ✓ **Botones**: 35 del kit · 1 <button> propios
 - — **Listas**
-- — **Paginación**
-- — **Modales**
+- ✓ **Paginación**: 1 Paginacion
+- ✓ **Modales**: 39 usos
 - ✓ **Apilado**: 1 página(s)
 - — **Scroll**
-- ✓ **Colores**: 0 usos del acento · 0 colores fijos en TSX
+- ✓ **Colores**: 2 usos del acento · 6 colores fijos en TSX
 - — **Responsive**: usa solo el kit
-- ✓ **Estados**: 2
-- ✓ **Íconos**: 3 Icono · 0 <svg> propios
+- ✓ **Estados**: 11
+- ✓ **Íconos**: 22 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
-- — **Gráficas 3D**
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### notas — 75%
 
