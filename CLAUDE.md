@@ -9,6 +9,9 @@
 - **Ahorro de tokens (Carlos, 28-nov-2026): sigue `docs/traspaso.md` §4.3.** Un chat nuevo por ronda, PR con fusión
   automática, pocas capturas y decisiones agrupadas.
 - **Planes por tema:** `docs/planes.md`. Cada línea es una regla vigente; lee el plan del tema antes de trabajar en él.
+- **Interfaz por módulo (Carlos, 9-dic-2026):** `docs/plan-ui-por-modulo.md` manda en el orden de todo lo visual (línea
+  gráfica, Tailwind, rendimiento, homogeneidad, textos). Primero la base común (ui-1 … ui-6); luego cada módulo pasa por
+  las fases M0 a M7. Solo Tailwind + piezas Ecognia (Radix por dentro, nada a mano); gráficas con Chart.js.
 - Responde en español. Este repo (Ecovita-crm) es **Ecognia**, el CRM de la clínica en React + Next.js.
 - **Ecognia no se relaciona con el CRM PHP (Carlos, 7-dic-2026):** el PHP (`ecomedicalcare/carcopilator`) está congelado y
   no es referencia de nada: ni de funciones, ni de diseño, ni de impresos. No se lee, no se compara y no se porta. **Lo

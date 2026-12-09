@@ -1,0 +1,101 @@
+# Plan unificado: cada módulo por fases (Carlos, 9-dic-2026)
+
+> «Unifica todo para que cada vez que pasemos por cada módulo se haga por fases.»
+
+Este plan **manda en el orden y en el «cuándo»**. Junta los planes de interfaz que estaban separados; cada uno sigue
+siendo la referencia del «cómo» de su tema:
+
+| Tema | Plan de detalle | Entra en |
+|---|---|---|
+| Línea gráfica (tokens, piezas, gráficas, liquid rail) | `docs/plan-linea-grafica.md` y la página «Ecognia · Línea gráfica» (https://claude.ai/artifact/87NNpMtTbA98qLDnWydLjN) | Parte A y fases M1–M3 |
+| Migración a Tailwind (sin CSS viejo) | `docs/plan-css-propio.md` (§6 R1–R14, §11 fases A–D) | Fase M1 |
+| Rendimiento | `docs/plan-rendimiento.md` (fases 0–4) | Parte A (marco) y fase M4 |
+| Homogeneidad (una pieza por papel, anatomía de un módulo) | `docs/criterios-homogeneidad.md` | Fases M1 y M7 |
+| Textos (español, términos, botones con verbo, es-DO) | agente `auditor-textos` y la marca §7 | Fase M5 |
+| Marca | `docs/marca-ecognia.md` §10 | Todas |
+| Revisión Impecable | `docs/revision-impecable.md` | Fase M7 |
+| Migración de módulos (paridad, seguridad, cierre) | `docs/flujo-migracion.md` §0, §7b y §8 | Fase M7 |
+
+## Decisiones vigentes de Carlos (9-dic-2026)
+
+1. **Al final quedan solo Tailwind (aspecto) y un juego de piezas Ecognia.** shadcn deja de ser una capa aparte: sus
+   archivos ya son Tailwind y se vuelven piezas de Ecognia. **Nada a mano:** lo que necesita teclado, foco y posición
+   (modal, menú, selector, fecha, pestañas, avisos) usa **Radix** por dentro. El CSS viejo `ck-*` desaparece.
+2. **Gráficas con Chart.js** (34 pantallas, 2D·3D y burbuja de estado, PDF). Recharts se quita.
+3. **Sin pull to refresh:** «Actualizado hace…» con botón para refrescar, igual en todos los módulos.
+4. **Liquid rail** en el menú lateral.
+5. Radios 8/10/14/20, botón principal con el degradado, altas largas como asistente por pasos.
+6. Sigue vigente: **no se pasa al módulo siguiente hasta que el actual esté completo** (`CLAUDE.md`).
+
+## Parte A · Base común (una sola vez, antes de los módulos)
+
+| Ronda | Qué | Estado |
+|---|---|---|
+| ui-1 | Tokens: radios, elevación, bordes, tiempos y estilos de texto (`estilos/tokens-linea.css`), pestaña «Base» en `/kit` | ✅ PR #359 |
+| ui-2 | Boton, Campo, Seleccion, Fecha y Opciones (Radix por dentro); `ck-btn`, `ck-input`, `ck-select` se ven igual que las nuevas | ⬜ siguiente |
+| ui-3 | Tabla, Insignia, Cifra, Vacio y «Actualizado hace…» | ⬜ |
+| ui-4 | Modal/Formulario, Pasos, Aviso y Menu | ⬜ |
+| ui-5 | Gráficas: solo Chart.js con los tokens, área apilada nueva, se quita Recharts | ⬜ |
+| ui-6 | Marco: menú con liquid rail + rendimiento fase 3 (red en un worker, vidrio sin recálculo) y fase 4 (pestañas, título y márgenes) | ⬜ |
+
+Al cerrar la Parte A, `/kit` tiene todas las piezas y **ninguna pieza existe dos veces** (se borran `Texto`/`Area`/`Lista`,
+`Contador` y `TarjetaFlotante` duplicados).
+
+## Parte B · Pasada por módulo: fases M0 a M7
+
+Cada módulo pasa por las ocho fases, en orden. Va en **un PR por módulo**, con un commit por fase. Un módulo grande se
+parte por sección (por ejemplo Configuración: una sección por PR), pero cada sección pasa todas las fases.
+
+| Fase | Qué se hace | Cómo se comprueba |
+|---|---|---|
+| **M0 · Medir** | Capturas de antes (1440 y 390 px, claro y oscuro), `/auditar <módulo>`, `tools/rendimiento/medir.cjs` de su ruta y el CSS viejo que usa | Línea base en la ficha `docs/modulos/<clave>.md` |
+| **M1 · Estructura y piezas** | Anatomía de `criterios-homogeneidad.md` §6: cabecera, cifras, pestañas (`PestanasGoo`), filtros y Tabla. Todo con piezas de la Parte A y clases Tailwind; su hoja vieja se borra | `npm run css-tope` baja; cero `ck-*` en el módulo |
+| **M2 · Gráficas** | Cada dato con la gráfica de la tabla de abajo, Chart.js con tokens; barras y calor con 2D·3D y burbuja | `auditor-graficas` sin Críticos |
+| **M3 · Formularios** | Campos con etiqueta, ayuda y error al salir; altas largas como asistente con vista previa | `auditor-formularios-validacion` |
+| **M4 · Rendimiento** | Carga perezosa, esqueleto con la forma final, sin saltos, datos al instante y «Actualizado hace…» | `medir.cjs` igual o mejor que M0; `tools/qa-saltos.cjs` < 0,02 |
+| **M5 · Textos** | Español claro, el mismo término para lo mismo, botones con verbo, errores con salida, fechas y moneda es-DO | `auditor-textos` sin Críticos |
+| **M6 · Responsive, oscuro y accesibilidad** | 240 a 1440 px sin cortes; claro, oscuro y cada paleta; teclado, foco, contraste AA | `tools/qa-responsive.cjs` y axe limpios |
+| **M7 · Cierre** | Impecable (`critique` + `audit` + `polish`; lo ya migrado se le muestra primero a Carlos), `antislop-ui` y `unslop-ui --surface`, `npm run auditar-kit` sin ✗, `npm run verificar`, ficha y `docs/modulos/README.md` al día | Carlos aprueba las capturas de antes y después |
+
+## Orden de los módulos
+
+Primero **Nómina** como piloto (es nuevo y chico: prueba el proceso entero), luego los de más uso diario y después de
+mayor a menor CSS viejo. Medido el 9-dic (usos de clases `ck-*` en el TSX · líneas de CSS propio del módulo):
+
+| # | Módulo | `ck-*` | CSS | Nota |
+|---|---|---|---|---|
+| 1 | Nómina | 153 | 0 | Piloto; «Nuevo empleado» como asistente. Después sigue nom-2 |
+| 2 | Inicio (Dashboard) | 72 | 0 | Sparklines y cifras |
+| 3 | Agenda (y Tareas) | 104 / 41 | 0 / 351 | Ya en Tailwind en gran parte (C-ag1…6) |
+| 4 | Pacientes | 146 | 1053 | La hoja más grande de `kit/estilos/modulos` |
+| 5 | Historia clínica | 459 | 509 | |
+| 6 | Ventas, POS y Caja | 396 / 69 | 149 / 169 | Ventas, cobro y caja juntos |
+| 7 | Contabilidad, Tesorería, Compras y Gasto Express | 388 / 364 / 160 / 86 | 153 / 90 / 37 / 90 | Finanzas |
+| 8 | Inventario e Ítems | 358 / 273 | 237 / 241 | |
+| 9 | Documentos clínicos: Recetas y Órdenes, Certificados, Notas, Médico-legales, Plantillas, Vademécum | 46 … 227 | hasta 2355 | Médico-legales tiene la hoja más grande |
+| 10 | Evaluaciones, Reporte de salud y Empresas | 434 / 209 / 320 | 771 / 163 / 0 | |
+| 11 | PACS | 652 | 970 | |
+| 12 | Configuración | 700 | 970 | Por sección |
+| 13 | Médicos, Usuarios, Perfil, Contactos, Seguros, Reportes, Ayuda, Certificación y Migración | ≤ 176 | ≤ 199 | Los chicos al final |
+
+Al terminar todos: `tw-fin` de `plan-css-propio.md` (se borra el CSS viejo que quede, el diccionario de íconos y
+`tools/copiar-css.mjs`).
+
+## Qué gráfica usa cada módulo (fase M2)
+
+| Dato | Gráfica | Módulos |
+|---|---|---|
+| Evolución en el tiempo (ingresos, citas, cobros) | Línea | Ventas, Caja, Finanzas, Inicio, Reportes |
+| Comparar categorías (por servicio, médico, artículo) | Barras 2D·3D | Ventas, Inventario, Reportes, Médicos |
+| Parte de un todo (origen, ARS, forma de pago), hasta 5 partes | Dona | Pacientes, Seguros, Caja |
+| Total con sus partes en el tiempo (salario + aportes, citas por canal) | Área apilada | Nómina, Agenda, Reportes |
+| Cifra de tarjeta con su tendencia | Mini gráfica (sparkline) | Las cifras de cada módulo e Inicio |
+| Día × hora (horas pico, ocupación) | Mapa de calor 2D·3D | Agenda, PACS, POS |
+
+## Cómo empezar el chat nuevo
+
+Mensaje para pegar:
+
+> Lee `docs/traspaso.md` y haz su arranque (§4). Trabajamos `docs/plan-ui-por-modulo.md`: sigue la ronda marcada como
+> siguiente en la Parte A, y cuando la Parte A esté completa, el módulo siguiente de la Parte B por las fases M0 a M7.
+> Usa la skill `ecognia-arquitectura`. Un PR por ronda con capturas de antes y después.

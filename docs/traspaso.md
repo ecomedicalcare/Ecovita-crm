@@ -196,12 +196,15 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (9-dic-2026)
 
-> **Para el chat nuevo (9-dic):** hay tres frentes abiertos y ningún PR pendiente.
+> **Para el chat nuevo (9-dic):** hay cuatro frentes abiertos y ningún PR pendiente.
+> 0. **Interfaz por módulo:** `docs/plan-ui-por-modulo.md` (mensaje para pegar al final del plan). ui-1 hecha (#359);
+>    sigue **ui-2**. Carlos decidió: solo Tailwind + piezas Ecognia con Radix por dentro, gráficas con Chart.js,
+>    «Actualizado hace…» en vez de pull to refresh y liquid rail en el menú.
 > 1. **Empresas:** **empresas-6 hecha** (factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y
 >    KPI de dinero; migración 093). Sigue **empresas-7** (portal y Eco). Plan `docs/plan-empresas.md`; ficha
 >    `docs/modulos/empresas.md`. Migración siguiente: la **096** (la 095 es de fin-14c; confirmar en `main`).
-> 2. **Rendimiento:** decidir con Carlos partir el CSS por módulo y aligerar el marco; luego fase 3 («En curso»).
-> 3. **Tailwind + shadcn:** módulos que faltan, en «En curso», junto con el estilo de tarjetas y panel propio.
+> 2. **Rendimiento:** sus fases 3 y 4 entran en la ronda ui-6 del plan de interfaz; cada módulo se mide en su fase M4.
+> 3. **Tailwind + shadcn:** ya no va aparte: es la fase M1 de cada módulo en el plan de interfaz.
 
 > **9-dic · Finanzas fin-14 (integridad contable):** 14a hecha (PR #337, migración 087: cuadre, inmutable, períodos
 > cerrados). **14b hecha** (migración **094**: `Idempotency-Key` en todo lo que asienta, `lib/idempotencia.ts`; ficha
@@ -768,10 +771,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Línea gráfica ui-1 (9-dic), rama `claude/eloquent-bell-tm52vp`:** tokens en `estilos/tokens-linea.css` (radios
-  8/10/14/20, `--ck-r` a 14 px, elevación, `borde-fuerte`, `superficie-2`, tiempos y estilos de texto) y pestaña «Base»
-  en `/kit`. Plan `docs/plan-linea-grafica.md`. Sigue **ui-2** (Boton, Campo, Seleccion, Fecha y Opciones). Nómina
-  nom-2 queda para después de la línea gráfica.
+- **Interfaz por módulo (9-dic), plan `docs/plan-ui-por-modulo.md` (manda en el orden):** une línea gráfica, Tailwind,
+  rendimiento, homogeneidad, textos, marca e Impecable. **ui-1 fusionada (PR #359):** tokens en `estilos/tokens-linea.css`
+  y pestaña «Base» en `/kit`. **Sigue ui-2** (Boton, Campo, Seleccion, Fecha y Opciones, Radix por dentro). Después
+  ui-3 … ui-6 y la pasada por módulo (fases M0–M7, piloto Nómina; nom-2 va después de su pasada).
 - **Rendimiento y afinado, plan `docs/plan-rendimiento.md` (al día el 9-dic):**
   - **Fusionado:** fases 0, 1 y 2 (#338) y fase 2b (#340): alertas de Contabilidad debajo, entrada sin desenfoque, saltos
     < 0,02 en todas las rutas medidas, sesión y datos en paralelo, mediciones de adorno después de pintar

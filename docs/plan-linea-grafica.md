@@ -19,16 +19,20 @@ solo con los tokens de `apps/web/src/estilos/tokens-linea.css` y se muestra en `
 4. Botón principal con el degradado de la paleta (`bg-degradado`, ya existe).
 5. Altas largas como asistente por pasos, empezando por «Nuevo empleado».
 
+## Decisiones de Carlos (9-dic-2026, segunda tanda)
+
+6. **Nada a mano:** las piezas con teclado, foco y posición (modal, menú, selector, fecha, pestañas, avisos) usan Radix por
+   dentro. «shadcn» deja de ser una capa aparte: son piezas de Ecognia escritas en Tailwind, con Radix donde hace falta.
+   Al final quedan solo Tailwind (aspecto) y un juego de piezas Ecognia; el CSS viejo `ck-*` desaparece.
+7. **Sin pull to refresh.** Se usa «Actualizado hace…» con un botón para refrescar, igual en todos los módulos (la
+   mayoría ya lo tiene).
+8. **Liquid rail** en el menú lateral (ronda propia).
+9. **Gráficas con Chart.js** (34 pantallas, 2D·3D y burbuja, PDF); Recharts se quita.
+
 ## Rondas
 
-| Ronda | Qué | Estado |
-|---|---|---|
-| ui-1 | Tokens: radios, elevación (`shadow-elev-1…3`), `borde-fuerte`, `superficie-2`, tiempos (`duration-rapido/base/lento`) y estilos de texto (`text-display` … `text-cifra`). Pestaña «Base» en `/kit` | En PR |
-| ui-2 | Boton, Campo, Seleccion, Fecha y Opciones sobre shadcn; las clases `ck-btn`, `ck-input`, `ck-select` pasan a verse igual | Pendiente |
-| ui-3 | Tabla, Insignia, Cifra y Vacio | Pendiente |
-| ui-4 | Modal/Formulario, Pasos, Aviso y Menu | Pendiente |
-| ui-5 | Nómina: «Nuevo empleado» como asistente y la lista con la Tabla | Pendiente |
-| ui-6+ | Módulo por módulo, de mayor a menor uso; el contador de CSS viejo solo baja | Pendiente |
+El orden y el estado de las rondas (ui-1 … ui-6 de la base y la pasada por módulo) están en
+`docs/plan-ui-por-modulo.md`. ui-1 está hecha (PR #359).
 
 Cada ronda va con su PR y capturas en claro y oscuro (1440 y 390 px). Los duplicados (`Texto`/`Area`/`Lista`,
 `Contador`, `TarjetaFlotante`) se borran en la ronda que los reemplaza.
