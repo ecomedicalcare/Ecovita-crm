@@ -832,3 +832,18 @@ todo (no depende de fin-13); lo copiado del CRM viejo (`legacy_id`) queda fuera 
 - **Probado:** 11 casos en SQL con datos ficticios y las pruebas de punta a punta (`npm run e2e`) con la contabilidad
   configurada: la cita con factura, el POS y el cierre de caja crean sus asientos y todos cuadran.
 - **Siguen:** 14b (idempotencia), 14c (IDOR con `public_id`), 14d (pruebas del libro mayor y concurrencia) y el cierre.
+
+### fin-14b · Idempotencia: nada se registra dos veces (9-dic-2026)
+Migración **094** (`seguridad.idempotencia`), `apps/api/src/lib/idempotencia.ts` y `apps/web/src/lib/api.ts`. Activo para
+todo (no depende de fin-13). Sin cambios en pantalla.
+- **La web** manda una clave única (`Idempotency-Key`) en cada envío que escribe. El reintento con el token renovado usa
+  la misma clave, y un segundo envío idéntico mientras el primero sigue en camino (doble clic) espera al primero.
+- **La API**, en todo POST de Ventas y Caja, Compras, Tesorería, Contabilidad, Gasto Express, ARS, Agenda y finanzas de
+  Empresas: la primera vez hace la acción y guarda su respuesta; con la misma clave devuelve esa respuesta y no crea otra
+  factura, cobro, nota, compra, pago, gasto, movimiento ni asiento. Mientras la primera sigue en curso, la segunda
+  recibe 409 («ya se está registrando»); la misma clave con otros datos o para otra acción, 422. Si la acción falla, la
+  clave se libera para reintentar. Cada usuario tiene sus claves; se borran a los 7 días. Sin clave (scripts viejos),
+  como antes. El POS sin conexión sigue con su `uuid_origen` y la cita nueva con su `uuid_cliente`.
+- **Probado:** 6 pruebas unitarias (`apps/api/test/idempotencia.test.ts`) y 9 casos con datos ficticios contra la API
+  (emitir dos veces, dos cobros a la vez con la misma clave, reintento, otros datos, fallo, sin clave).
+- **Siguen:** 14c (IDOR con `public_id`), 14d (pruebas del libro mayor y concurrencia) y el cierre.

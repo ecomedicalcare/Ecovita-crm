@@ -27,7 +27,7 @@ export function middleware(req: NextRequest) {
     res.headers.set('Access-Control-Allow-Origin', permitido);
     res.headers.set('Access-Control-Allow-Credentials', 'true');
     res.headers.set('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-    res.headers.set('Access-Control-Allow-Headers', 'Authorization,Content-Type');
+    res.headers.set('Access-Control-Allow-Headers', 'Authorization,Content-Type,Idempotency-Key');
     res.headers.set('Access-Control-Max-Age', '600');
     res.headers.set('Vary', 'Origin');
   }

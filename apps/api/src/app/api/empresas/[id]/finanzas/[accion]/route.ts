@@ -7,6 +7,7 @@ import { cotizarEmpresa } from '@/modulos/empresas/cotizar';
 import { recordatorioCobro } from '@/modulos/empresas/cobros';
 import { anexoFactura, facturarEmpresa, pendientesFacturar } from '@/modulos/empresas/facturar';
 import { finanzasEmpresa, guardarTarifa, permisosFin, quitarTarifa } from '@/modulos/empresas/finanzas';
+import { idempotente } from '@/lib/idempotencia';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -45,5 +46,5 @@ export const POST = conAuth<P>('puede_ver_empresas', async (req, ctx, { id, acci
     recordatorio: () => recordatorioCobro(q, e, validar(recordatorioSchema, b), p),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await r[accion](), SIN_CACHE);
+  return json(await idempotente(req, ctx.usuarioId, `empresas.${e}.finanzas.${accion}`, b, r[accion]), SIN_CACHE); // fin-14b
 });

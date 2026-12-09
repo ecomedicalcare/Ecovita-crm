@@ -36,7 +36,7 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
 | **fin-10** Calendario fiscal y 606 a 609 en TXT, borradores de IT-1 e IR-17 | ⏳ El 607/608 incluye las notas de crédito y los ANECF |
 | **fin-11** Tablero Finanzas y Reportes | ⏳ |
 | **fin-13** Factura primero: servicios clínicos ligados a la factura | ✅ Construida y cerrada (13a–13g y cierre, PR #334; migraciones 081–083 y 086), pero **apagada** hasta poner la fecha `fin13_desde`. Antes de encenderla: dar los permisos «Atender sin factura» y «Aprobar crédito a clientes», y cargar las empresas, ARS y convenios con crédito |
-| **fin-14** Integridad contable | ⏳ 14a hecha (PR #337, migración **087**: cuadre, inmutable, períodos cerrados y `numeric(18,2)`); **siguen 14b** idempotencia, 14c IDOR con `public_id`, 14d pruebas del libro mayor y concurrencia, y el cierre |
+| **fin-14** Integridad contable | ⏳ 14a hecha (PR #337, migración **087**: cuadre, inmutable, períodos cerrados y `numeric(18,2)`); 14b hecha (migración **094**: clave de idempotencia en todo lo que asienta); **siguen** 14c IDOR con `public_id`, 14d pruebas del libro mayor y concurrencia, y el cierre |
 | **fin-15** Cotización / Proforma y anticipo de reserva | ⏳ Aprobada (7-dic), sin empezar. Parte de su base ya existe: empresas-5 (#349) guarda la cotización a empresas como cotización de Ventas, y fin-15 la amplía |
 | fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |
 
@@ -161,7 +161,8 @@ Lo que pide el traspaso financiero (§4, §18) y aún no tiene Ecognia, después
 - **Base de datos:** trigger de cuadre (debe = haber) al contabilizar; bloqueo de UPDATE y DELETE sobre asientos
   contabilizados (se corrige con reverso); rechazo de asientos en un periodo cerrado; montos de asientos en
   `numeric(18,2)`.
-- **Idempotencia:** `idempotency_key` única en todo lo que asienta (hoy solo el POS y el borrador de Ventas).
+- **Idempotencia:** ✅ fin-14b (migración 094): `Idempotency-Key` en todo POST de Ventas, Caja, Compras, Tesorería,
+  Contabilidad, Gasto Express, ARS, Agenda y finanzas de Empresas (`lib/idempotencia.ts`).
 - **IDOR:** `public_id` (uuid) en facturas, cobros, asientos, facturas de proveedor y reclamaciones ARS, y filtro por
   alcance en cada ruta financiera (`docs/guias/ids-predecibles-idor.md`).
 - **Pruebas:** propiedad del libro mayor (siempre cuadra, el reverso deja cero, balanza en cero), concurrencia de NCF y

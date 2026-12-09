@@ -17,6 +17,7 @@ import { reporteCsv } from '@/modulos/contabilidad/reportesCsv';
 import { resumenCtb } from '@/modulos/contabilidad/resumen';
 import { pulsoContab } from '@/modulos/tesoreria/pulso';
 import { alertasCtb, contabilizarVentas, descartarAlerta } from '@/modulos/contabilidad/alertas';
+import { idempotente } from '@/lib/idempotencia';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -49,5 +50,5 @@ export const POST = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { acci
     periodo_siguiente: () => periodoSiguiente(q, i, p), periodo_accion: () => accionPeriodo(q, i, p), cierre_anual: () => aplicarCierre(q, Number(i.id) || 0, p),
     cierre_anual_revertir: () => revertirCierre(q, Number(i.id) || 0, i.motivo, p), alerta_descartar: () => descartarAlerta(q, i, p), ventas_contabilizar: () => contabilizarVentas(q, p) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion]());
+  return json(await idempotente(req, ctx.usuarioId, `contabilidad.${accion}`, i, w[accion])); // fin-14b
 });
