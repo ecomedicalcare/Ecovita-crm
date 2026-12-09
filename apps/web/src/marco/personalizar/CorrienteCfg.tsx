@@ -17,7 +17,7 @@ export function CorrienteCfg({ prefs, cambiar }: Props) {
   const fila = (modo: 'claro' | 'oscuro', titulo: string, def: [string, string], nota: string) => {
     const v = c[modo] ?? def;
     return (
-      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5">
         <span className="flex min-w-0 flex-1 basis-44 flex-col"><b className="text-sm">{titulo}</b><small className="text-xs text-muted-foreground">{c[modo] ? 'Color propio' : nota}</small></span>
         <span className="h-6.5 min-w-16 flex-1 basis-24 rounded-full border border-border" style={{ background: `linear-gradient(90deg, ${v[0]}, ${v[1]})` }} aria-hidden="true" />
         {[0, 1].map((i) => <MuestraColor key={i} color={v[i]!} valor={v[i]!} title={i ? 'Color final' : 'Color inicial'} etiqueta={`${titulo}: color ${i ? 'final' : 'inicial'}`}

@@ -14,20 +14,20 @@ export function EsqueletoModulo({ cifras = 3, pestanas = true, filas = 6 }: { ci
     <div className="ck-page ck-apilado" aria-busy="true" aria-label="Cargando" role="status" data-esqueleto>
       <header className="ck-header">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <Skeleton className={cn(BARRA, 'size-11 flex-none rounded-xl')} />
+          <Skeleton className={cn(BARRA, 'size-11 flex-none rounded-lg')} />
           <div className="grid min-w-0 flex-1 gap-2">
             <Skeleton className={cn(BARRA, 'h-8 w-2/5 min-w-32')} />
             <Skeleton className={cn(BARRA, 'h-3.5 w-1/2 min-w-40')} />
             <Skeleton className={cn(BARRA, 'h-3.5 w-1/3 min-w-32')} />
           </div>
         </div>
-        <Skeleton className={cn(BARRA, 'h-10 w-36 rounded-xl max-sm:w-full')} />
+        <Skeleton className={cn(BARRA, 'h-10 w-36 rounded-lg max-sm:w-full')} />
       </header>
       {cifras > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: cifras }, (_, i) => (
             <div key={i} className="ck-card flex items-center gap-3 p-4">
-              <Skeleton className={cn(BARRA, 'size-10 flex-none rounded-xl')} />
+              <Skeleton className={cn(BARRA, 'size-10 flex-none rounded-lg')} />
               <div className="grid flex-1 gap-2">
                 <Skeleton className={cn(BARRA, 'h-3 w-2/3')} />
                 <Skeleton className={cn(BARRA, 'h-5 w-1/2')} />
@@ -42,8 +42,8 @@ export function EsqueletoModulo({ cifras = 3, pestanas = true, filas = 6 }: { ci
         </div>
       )}
       <div className="flex gap-2">
-        <Skeleton className={cn(BARRA, 'h-10 min-w-0 flex-1 rounded-xl')} />
-        <Skeleton className={cn(BARRA, 'h-10 w-32 rounded-xl max-sm:hidden')} />
+        <Skeleton className={cn(BARRA, 'h-10 min-w-0 flex-1 rounded-lg')} />
+        <Skeleton className={cn(BARRA, 'h-10 w-32 rounded-lg max-sm:hidden')} />
       </div>
       <div className="ck-card grid gap-3 p-4">
         {Array.from({ length: filas }, (_, i) => (
@@ -51,7 +51,7 @@ export function EsqueletoModulo({ cifras = 3, pestanas = true, filas = 6 }: { ci
             <Skeleton className={cn(BARRA, 'size-8 flex-none rounded-full')} />
             <Skeleton className={cn(BARRA, 'h-4 flex-1')} />
             <Skeleton className={cn(BARRA, 'h-4 w-1/5 max-sm:hidden')} />
-            <Skeleton className={cn(BARRA, 'h-8 w-16 rounded-lg')} />
+            <Skeleton className={cn(BARRA, 'h-8 w-16 rounded-md')} />
           </div>
         ))}
       </div>

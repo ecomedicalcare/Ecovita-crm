@@ -52,7 +52,7 @@ export function TarjetasCifra({
         const dentro = (
           <>
             <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <i className="grid size-7 flex-none place-items-center rounded-lg bg-marca/12 text-marca not-italic [&_svg]:size-4">
+              <i className="grid size-7 flex-none place-items-center rounded-md bg-marca/12 text-marca not-italic [&_svg]:size-4">
                 <Icono n={c.icono} />
               </i>
               <small className="min-w-0 flex-1 basis-16 text-xs leading-tight text-muted-foreground">

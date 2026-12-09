@@ -18,7 +18,7 @@ export function QrYHash({ qr, url, codigo, hash }: { qr: string; url: string; co
           <div aria-label="QR de verificación" role="img" className="size-33 flex-none rounded-2xl border border-border bg-white p-2 *:block *:size-full" dangerouslySetInnerHTML={{ __html: qr }} />
           <div className="grid min-w-0 flex-1 basis-56 gap-1.5 max-sm:justify-items-center">
             {codigo && <><small className="text-xs text-muted-foreground">Código corto (para copias sin QR):</small>
-              <span className="w-fit rounded-lg border border-dashed border-border bg-muted/50 px-3 py-1 font-mono text-lg font-bold tracking-widest">{codigo}</span></>}
+              <span className="w-fit rounded-md border border-dashed border-border bg-muted/50 px-3 py-1 font-mono text-lg font-bold tracking-widest">{codigo}</span></>}
             <span className="font-mono text-xs break-all text-muted-foreground">{url}</span>
           </div>
         </div>

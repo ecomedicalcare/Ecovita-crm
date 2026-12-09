@@ -33,7 +33,7 @@ export function Imagenes({ token, v, avisar }: { token: string; v: ValidarPacs; 
       {v.imagenes_expiran && <p className="m-0 mb-3 flex items-center gap-1.5 text-sm text-muted-foreground"><Icono n="alarm-clock" className="size-4 flex-none" /><span>Disponibles en línea hasta el <b className="text-foreground">{v.imagenes_expiran}</b>. Descárguelas antes de esa fecha.</span></p>}
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {lista.map((x, n) => <button key={x.id} type="button" onClick={() => setI(n)} aria-label={`Ampliar ${x.collage ? 'collage' : `imagen ${n + 1}`}`}
-          className={cn('relative aspect-square overflow-hidden rounded-xl border bg-noche-2 p-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50', x.collage ? 'border-primary' : 'border-border')}>
+          className={cn('relative aspect-square overflow-hidden rounded-lg border bg-noche-2 p-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50', x.collage ? 'border-primary' : 'border-border')}>
           <img src={urlImagen(token, x.id)} alt="" loading="lazy" decoding="async" className="block size-full object-cover" />
           {x.collage && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">Collage</span>}
         </button>)}
@@ -45,7 +45,7 @@ export function Imagenes({ token, v, avisar }: { token: string; v: ValidarPacs; 
         <button type="button" aria-label="Cerrar" onClick={() => setI(null)} className={cn(REDONDO, 'absolute top-3 right-3')}><Icono n="x" className="size-5" /></button>
         {lista.length > 1 && <button type="button" aria-label="Anterior" onClick={() => mover(-1)} className={cn(REDONDO, 'absolute bottom-4 left-4 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2')}><Icono n="chevron-left" className="size-5" /></button>}
         <figure className="m-0 flex max-h-full max-w-full flex-col items-center gap-2">
-          <img src={urlImagen(token, a.id)} alt="" className="min-h-0 max-w-full flex-1 rounded-lg object-contain" />
+          <img src={urlImagen(token, a.id)} alt="" className="min-h-0 max-w-full flex-1 rounded-md object-contain" />
           <figcaption className="text-sm text-white/80">{(i ?? 0) + 1} de {lista.length} · <a href={urlImagen(token, a.id, true)} download className="text-white underline">Descargar</a></figcaption>
         </figure>
         {lista.length > 1 && <button type="button" aria-label="Siguiente" onClick={() => mover(1)} className={cn(REDONDO, 'absolute right-4 bottom-4 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2')}><Icono n="chevron-right" className="size-5" /></button>}

@@ -768,6 +768,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Línea gráfica ui-1 (9-dic), rama `claude/eloquent-bell-tm52vp`:** tokens en `estilos/tokens-linea.css` (radios
+  8/10/14/20, `--ck-r` a 14 px, elevación, `borde-fuerte`, `superficie-2`, tiempos y estilos de texto) y pestaña «Base»
+  en `/kit`. Plan `docs/plan-linea-grafica.md`. Sigue **ui-2** (Boton, Campo, Seleccion, Fecha y Opciones). Nómina
+  nom-2 queda para después de la línea gráfica.
 - **Rendimiento y afinado, plan `docs/plan-rendimiento.md` (al día el 9-dic):**
   - **Fusionado:** fases 0, 1 y 2 (#338) y fase 2b (#340): alertas de Contabilidad debajo, entrada sin desenfoque, saltos
     < 0,02 en todas las rutas medidas, sesión y datos en paralelo, mediciones de adorno después de pintar

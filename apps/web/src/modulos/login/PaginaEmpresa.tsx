@@ -24,7 +24,7 @@ import { crearEmpresa, estadoEmpresa, marcarEmpresa, padronEmpresa } from './emp
 const ini = (n: string) => n.trim().charAt(0).toUpperCase() || 'E';
 /** Tarjeta de la empresa y del aviso «sin empresa». */
 const TARJETA = 'flex w-full min-w-0 items-center gap-3.5 rounded-2xl border border-border bg-muted p-4 text-foreground';
-const NUEVA = 'mt-2.5 h-11 w-full rounded-xl border-dashed border-primary font-bold text-primary dark:text-primary-claro';
+const NUEVA = 'mt-2.5 h-11 w-full rounded-lg border-dashed border-primary font-bold text-primary dark:text-primary-claro';
 const VACIO = { rnc: '', razon_social: '', nombre_comercial: '', direccion: '', telefono: '', correo: '', regimen: 'juridica' };
 
 export function PaginaEmpresa() {
@@ -60,7 +60,7 @@ export function PaginaEmpresa() {
       {emp === undefined ? <div className="p-5 text-center text-muted-foreground" aria-busy="true">Cargando…</div>
         : emp && !crear ? (
           <button type="button" data-empresa className={cn(TARJETA, 'cursor-pointer text-left transition hover:border-primary hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:active:scale-98')} onClick={entrar}>
-            <span data-inicial className="grid size-13 flex-none place-items-center rounded-xl bg-primary bg-degradado text-lg font-bold text-primary-foreground" aria-hidden="true">{ini(emp.nombre_comercial || emp.nombre)}</span>
+            <span data-inicial className="grid size-13 flex-none place-items-center rounded-lg bg-primary bg-degradado text-lg font-bold text-primary-foreground" aria-hidden="true">{ini(emp.nombre_comercial || emp.nombre)}</span>
             <span className="grid min-w-0 flex-auto gap-0.5 [&_small]:text-xs [&_small]:leading-snug [&_small]:break-words [&_small]:text-muted-foreground"><b className="text-base break-words">{emp.nombre_comercial || emp.nombre}</b><small>{[emp.nombre_comercial && emp.nombre_comercial !== emp.nombre ? emp.nombre : '', emp.rnc ? `RNC ${documentoFiscal(emp.rnc).formato || emp.rnc}` : ''].filter(Boolean).join(' · ')}</small>
               {emp.direccion && <small>{emp.direccion}</small>}</span>
             <Icono n="arrow-right" className="size-5 flex-none text-primary dark:text-primary-claro" />

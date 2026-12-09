@@ -53,7 +53,7 @@ export function Tarjeta({ c }: { c: ValCert }) {
       </SeccionValidacion>
       {activo && signos.length > 0 && <SeccionValidacion icono="heart-pulse" titulo="Signos vitales registrados">
         <div className="grid grid-cols-2 gap-2 xs:grid-cols-3 sm:grid-cols-5">
-          {signos.map(([et, v, u]) => <span key={et} className="flex min-w-0 flex-col rounded-xl border border-border bg-muted/50 px-3 py-2">
+          {signos.map(([et, v, u]) => <span key={et} className="flex min-w-0 flex-col rounded-lg border border-border bg-muted/50 px-3 py-2">
             <small className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{et}</small>
             <b className="text-lg tabular-nums">{v}</b><small className="text-xs text-muted-foreground">{u}</small></span>)}
         </div>

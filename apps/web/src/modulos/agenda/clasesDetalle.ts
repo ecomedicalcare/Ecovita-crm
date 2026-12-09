@@ -39,4 +39,4 @@ export const AVANCE = {
 
 /** Documentos de la cita (facturas, PACS, evaluación, insumos); cada li puede llevar is-off (anulada) o is-mal. */
 export const DOCS =
-  'm-0 mt-1.5 grid list-none gap-1.5 p-0 [&>li]:flex [&>li]:items-center [&>li]:gap-2.25 [&>li]:rounded-lg [&>li]:bg-muted [&>li]:px-2.25 [&>li]:py-1.5 [&>li>.crm-ico]:flex-none [&>li>.crm-ico]:text-muted-foreground [&>li.is-mal>.crm-ico]:text-aviso [&>li.is-off]:opacity-55 [&_li>span]:grid [&_li>span]:min-w-0 [&_li>span]:flex-1 [&_li>span]:text-dato [&_small]:text-xs [&_small]:wrap-anywhere [&_small]:text-muted-foreground';
+  'm-0 mt-1.5 grid list-none gap-1.5 p-0 [&>li]:flex [&>li]:items-center [&>li]:gap-2.25 [&>li]:rounded-md [&>li]:bg-muted [&>li]:px-2.25 [&>li]:py-1.5 [&>li>.crm-ico]:flex-none [&>li>.crm-ico]:text-muted-foreground [&>li.is-mal>.crm-ico]:text-aviso [&>li.is-off]:opacity-55 [&_li>span]:grid [&_li>span]:min-w-0 [&_li>span]:flex-1 [&_li>span]:text-dato [&_small]:text-xs [&_small]:wrap-anywhere [&_small]:text-muted-foreground';

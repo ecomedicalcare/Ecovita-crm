@@ -42,7 +42,7 @@ export function PaginaVerificarCorreo() {
         Hola, <strong>{datos.nombre}</strong>. Confirma que este correo es tuyo para enviar tu solicitud de acceso al administrador.
       </p>
       <form onSubmit={confirmar}>
-        <Button type="submit" aria-busy={enviando || undefined} className="h-12 w-full rounded-xl text-base font-bold aria-busy:pointer-events-none aria-busy:opacity-80">
+        <Button type="submit" aria-busy={enviando || undefined} className="h-12 w-full rounded-lg text-base font-bold aria-busy:pointer-events-none aria-busy:opacity-80">
           Confirmar mi correo <Icono n="check" className="size-5" />
         </Button>
       </form>

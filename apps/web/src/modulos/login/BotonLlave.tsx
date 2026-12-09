@@ -52,7 +52,7 @@ export function BotonLlave({ avisar, limpiar, latir, entrar }: Props) {
   };
 
   return (
-    <Button type="button" variant="outline" className="h-12 rounded-xl text-sm font-bold text-foreground" data-llave disabled={ocupado} onClick={() => void usar()}>
+    <Button type="button" variant="outline" className="h-12 rounded-lg text-sm font-bold text-foreground" data-llave disabled={ocupado} onClick={() => void usar()}>
       {ocupado ? <Spinner /> : <Icono n="fingerprint" className="size-4" />}
       {ocupado ? 'Esperando tu equipo…' : 'Entrar con huella o Face ID'}
     </Button>

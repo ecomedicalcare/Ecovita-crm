@@ -134,7 +134,7 @@ export function Datos() {
         titulo="Área con scroll (scroll-area)"
         nota="Barra fina propia en cualquier caja. El kit usa el scroll sutil (bordes que se desvanecen y rayita que flota)."
         nueva={
-          <ScrollArea className="h-32 rounded-lg border border-border">
+          <ScrollArea className="h-32 rounded-md border border-border">
             <ul className="m-0 list-none p-3 text-sm">
               {Array.from({ length: 14 }, (_, i) => (
                 <li key={i} className="py-1">

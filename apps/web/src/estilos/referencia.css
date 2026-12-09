@@ -4,6 +4,8 @@
  */
 /* Tokens de Tailwind + shadcn ligados a --ck-* (plan CSS propio, tw-1). Ver estilos/tokens.css. */
 @import './tokens.css';
+/* Línea gráfica de Ecognia (ui-1): radios, elevación, bordes, tiempos y estilos de texto. */
+@import './tokens-linea.css';
 @import './tokens-agenda.css';
 @import './tokens-agenda-anio.css';
 @import './tokens-agenda-cierre.css';

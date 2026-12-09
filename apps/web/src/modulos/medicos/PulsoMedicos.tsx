@@ -75,7 +75,7 @@ export function HoyEnConsulta({ d }: { d: ResumenMedicos | undefined }) {
   return (
     <section className="col-span-full flex flex-col gap-3 rounded-2xl border border-solid border-border/60 bg-linear-to-br from-marca/12 via-card to-card p-4 shadow-suave" aria-label="Hoy en consulta">
       <div className="flex flex-wrap items-center gap-3">
-        <i className="grid size-10 flex-none place-items-center rounded-xl bg-marca text-white not-italic [&_svg]:size-5"><Icono n="stethoscope" /></i>
+        <i className="grid size-10 flex-none place-items-center rounded-lg bg-marca text-white not-italic [&_svg]:size-5"><Icono n="stethoscope" /></i>
         <div className="min-w-0 flex-1">
           <h3 className="m-0 text-base font-semibold">Hoy en consulta</h3>
           <p className="m-0 text-sm text-muted-foreground">
@@ -91,7 +91,7 @@ export function HoyEnConsulta({ d }: { d: ResumenMedicos | undefined }) {
         <MiniMedidor valor={Math.min(k.consultasHoy, k.citasHoy)} total={k.citasHoy} />
       </div>
       <dl className="m-0 grid grid-cols-2 gap-2 @xl:grid-cols-4">
-        {datos.map(([ico, l, v]) => <div key={l} className="flex min-w-0 items-center gap-2 rounded-xl bg-card/70 px-2.5 py-2">
+        {datos.map(([ico, l, v]) => <div key={l} className="flex min-w-0 items-center gap-2 rounded-lg bg-card/70 px-2.5 py-2">
           <Icono n={ico} /><dt className="order-2 truncate text-xs text-muted-foreground">{l}</dt><dd className="m-0 font-bold tabular-nums">{nf(v)}</dd></div>)}
       </dl>
     </section>

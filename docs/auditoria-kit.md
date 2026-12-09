@@ -213,16 +213,16 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### empresas — 100%
 
 - ✓ **Pestañas**: 2 PestanasGoo
-- ✓ **Botones**: 73 del kit · 6 <button> propios
+- ✓ **Botones**: 82 del kit · 7 <button> propios
 - — **Listas**
 - ✓ **Paginación**: 2 Paginacion
-- ✓ **Modales**: 56 usos
+- ✓ **Modales**: 62 usos
 - ✓ **Apilado**: 2 página(s)
 - — **Scroll**
 - ✓ **Colores**: 2 usos del acento · 6 colores fijos en TSX
 - — **Responsive**: usa solo el kit
-- ✓ **Estados**: 31
-- ✓ **Íconos**: 32 Icono · 0 <svg> propios
+- ✓ **Estados**: 33
+- ✓ **Íconos**: 36 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
@@ -376,12 +376,12 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Botones**: 35 del kit · 1 <button> propios
 - — **Listas**
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 39 usos
+- ✓ **Modales**: 40 usos
 - ✓ **Apilado**: 1 página(s)
 - — **Scroll**
 - ✓ **Colores**: 2 usos del acento · 6 colores fijos en TSX
 - — **Responsive**: usa solo el kit
-- ✓ **Estados**: 11
+- ✓ **Estados**: 12
 - ✓ **Íconos**: 22 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 1 con 2D · 3D

@@ -110,7 +110,7 @@ export function Paciente({
       }
     >
       {f.paciente_id ? (
-        <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-muted/50 px-3 py-2">
+        <div className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
           <span className="grid size-9 flex-none place-items-center rounded-full bg-card text-sm font-semibold text-foreground shadow-xs">
             {`${f.nombre[0] ?? ''}${f.apellido[0] ?? ''}`.toUpperCase()}
           </span>

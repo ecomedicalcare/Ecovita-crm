@@ -115,7 +115,7 @@ export function Horario({ f, poner, op, dur, excluir }: Props) {
           <span role="status">{m.txt}</span>
         </NotaCampo>
       )}
-      <div className="flex flex-col gap-2 rounded-xl border border-dashed border-border bg-card/60 p-2.5">
+      <div className="flex flex-col gap-2 rounded-lg border border-dashed border-border bg-card/60 p-2.5">
         <Boton variante="soft" icono="sparkles" ocupado={buscando} onClick={() => void primero()} className="w-full">
           Primer hueco libre
         </Boton>

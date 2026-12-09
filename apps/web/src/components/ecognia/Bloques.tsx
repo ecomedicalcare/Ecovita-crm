@@ -34,7 +34,7 @@ export function Dato({
   return (
     <div
       className={cn(
-        'flex min-w-0 items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2 shadow-xs',
+        'flex min-w-0 items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2 shadow-xs',
         className,
       )}
     >
@@ -136,7 +136,7 @@ export function Aviso({
     <div
       role={tono === 'peligro' ? 'alert' : 'status'}
       className={cn(
-        'flex min-w-0 flex-wrap items-start gap-2.5 rounded-xl border px-3 py-2.5 text-sm text-foreground',
+        'flex min-w-0 flex-wrap items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm text-foreground',
         SUAVE[tono],
         className,
       )}

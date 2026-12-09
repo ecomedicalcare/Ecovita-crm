@@ -142,9 +142,9 @@ export function Lista({
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
-        <SelectContent className="rounded-xl">
+        <SelectContent className="rounded-lg">
           {opciones.map((o) => (
-            <SelectItem key={o.valor} value={o.valor} disabled={o.deshabilitada} className="rounded-lg focus:bg-accent">
+            <SelectItem key={o.valor} value={o.valor} disabled={o.deshabilitada} className="rounded-md focus:bg-accent">
               {o.etiqueta}
             </SelectItem>
           ))}

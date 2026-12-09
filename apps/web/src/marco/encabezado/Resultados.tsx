@@ -65,7 +65,7 @@ export function Resultados({ abierto, movil, texto, q, secciones, activo, setAct
                   key={idDe(o)}
                   id={idDe(o)}
                   className={cn(
-                    'hsr-item group relative flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-foreground pointer-coarse:p-3',
+                    'hsr-item group relative flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-foreground pointer-coarse:p-3',
                     soon && 'opacity-70',
                     activa && 'active bg-accent',
                   )}
@@ -77,7 +77,7 @@ export function Resultados({ abierto, movil, texto, q, secciones, activo, setAct
                 >
                   <div
                     className={cn(
-                      'grid size-8.5 shrink-0 place-items-center rounded-lg bg-muted transition-colors duration-150 [&_svg]:size-4.25',
+                      'grid size-8.5 shrink-0 place-items-center rounded-md bg-muted transition-colors duration-150 [&_svg]:size-4.25',
                       peligro ? 'text-destructive-texto' : 'text-muted-foreground ',
                       activa && (peligro ? 'bg-destructive text-destructive-foreground' : 'bg-primary text-primary-foreground dark:text-primary-foreground'),
                     )}

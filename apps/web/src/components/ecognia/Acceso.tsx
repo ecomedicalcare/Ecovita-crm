@@ -36,7 +36,7 @@ export const CampoAcceso = forwardRef<HTMLInputElement, PropsCampo>(function Cam
       </FieldLabel>
       <InputGroup
         className={cn(
-          'h-12 rounded-xl bg-card hover:border-primary/40 dark:hover:border-primary-claro/40',
+          'h-12 rounded-lg bg-card hover:border-primary/40 dark:hover:border-primary-claro/40',
           ok && !error && 'border-ok/60',
         )}
       >
@@ -59,7 +59,7 @@ export const CampoAcceso = forwardRef<HTMLInputElement, PropsCampo>(function Cam
           <InputGroupAddon align="inline-end">
             <InputGroupButton
               size="icon-sm"
-              className="size-10 rounded-lg"
+              className="size-10 rounded-md"
               aria-label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               onClick={() => {
                 setVer((v) => !v);
@@ -130,7 +130,7 @@ export function BotonAcceso({
       data-estado={estado.e ? ESTADO[estado.e] : undefined}
       aria-busy={estado.e === 'is-loading' || undefined}
       className={cn(
-        'relative h-12 w-full overflow-hidden rounded-xl text-base font-bold',
+        'relative h-12 w-full overflow-hidden rounded-lg text-base font-bold',
         'data-[estado=cargando]:pointer-events-none',
         'data-[estado=error]:bg-destructive data-[estado=error]:bg-none data-[estado=error]:text-destructive-foreground animable:data-[estado=error]:animate-tiembla',
         className,

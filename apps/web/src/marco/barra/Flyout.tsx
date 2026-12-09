@@ -79,7 +79,7 @@ export function Flyout({ datos, pathname, contadores, cerrar }: Props) {
     <div
       ref={ref}
       className={cn(
-        'crm-sidebar-flyout fixed z-9999 min-w-52.5 origin-top-left rounded-2xl border border-border/80 bg-popover/94 p-1.5 text-popover-foreground shadow-lg backdrop-blur-md backdrop-saturate-140 transition duration-200 ease-suave motion-reduce:transition-none print:hidden [&_.crm-submenu-item]:rounded-xl [&_.crm-submenu-item:hover]:bg-muted',
+        'crm-sidebar-flyout fixed z-9999 min-w-52.5 origin-top-left rounded-2xl border border-border/80 bg-popover/94 p-1.5 text-popover-foreground shadow-lg backdrop-blur-md backdrop-saturate-140 transition duration-200 ease-suave motion-reduce:transition-none print:hidden [&_.crm-submenu-item]:rounded-lg [&_.crm-submenu-item:hover]:bg-muted',
         visible ? 'is-visible opacity-100' : 'pointer-events-none -translate-x-1.5 -translate-y-1 scale-98 opacity-0',
       )}
       role="menu"

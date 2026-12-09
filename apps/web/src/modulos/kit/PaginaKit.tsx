@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { Boton, Icono, PestanasGoo, useTema } from '@/kit';
+import { MuestraBase } from './MuestraBase';
 import { MuestraBotones } from './MuestraBotones';
 import { MuestraCapas } from './MuestraCapas';
 import { MuestraModernos } from './MuestraModernos';
@@ -24,7 +25,7 @@ const MuestraTiempo = lazy(() => import('./MuestraTiempo'));
  */
 export function PaginaKit() {
   const { tema, alternar } = useTema();
-  const [seccion, setSeccion] = useState('botones');
+  const [seccion, setSeccion] = useState('base');
 
   return (
     <div className="ck-page" style={{ padding: 0, minHeight: 0 }}>
@@ -53,6 +54,7 @@ export function PaginaKit() {
           activa={seccion}
           onCambiar={setSeccion}
           pestanas={[
+            { valor: 'base', etiqueta: 'Base', icono: 'ruler' },
             { valor: 'botones', etiqueta: 'Botones y controles', icono: 'sliders-horizontal' },
             { valor: 'tabla', etiqueta: 'Tabla y filtros', icono: 'table', contador: 3 },
             { valor: 'capas', etiqueta: 'Modal, panel y avisos', icono: 'layers', aviso: 'warn' },
@@ -67,6 +69,7 @@ export function PaginaKit() {
             { valor: 'tiempo', etiqueta: 'Fecha y hora', icono: 'calendar-clock' },
           ]}
           paneles={{
+            base: <MuestraBase />,
             botones: <MuestraBotones />,
             tabla: <MuestraTabla />,
             capas: <MuestraCapas />,

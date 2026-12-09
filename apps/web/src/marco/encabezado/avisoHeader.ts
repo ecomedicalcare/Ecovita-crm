@@ -5,7 +5,7 @@ import { htmlIcono } from '@/kit';
  * El texto se escapa; solo el nombre en <strong> va resaltado. Estilos con Tailwind (plan CSS propio, fase B2).
  */
 const AVISO =
-  'eco-aviso-cab fixed right-5 bottom-5 z-10000 inline-flex items-center gap-2 rounded-xl border border-border bg-popover px-4 py-2.5 text-sm font-semibold text-popover-foreground shadow-lg transition-opacity duration-300 [&_svg]:size-4';
+  'eco-aviso-cab fixed right-5 bottom-5 z-10000 inline-flex items-center gap-2 rounded-lg border border-border bg-popover px-4 py-2.5 text-sm font-semibold text-popover-foreground shadow-lg transition-opacity duration-300 [&_svg]:size-4';
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 export function avisoHeader(icono: string, texto: string, opciones: { resaltado?: string; tono?: 'warn' } = {}) {

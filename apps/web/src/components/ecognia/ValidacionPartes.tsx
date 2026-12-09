@@ -210,7 +210,7 @@ export function FirmasValidacion({
   selloRedondo?: boolean;
 }) {
   if (!firma && !sello) return null;
-  const papel = 'grid min-h-21 place-items-center rounded-xl border border-border bg-white px-3 py-2';
+  const papel = 'grid min-h-21 place-items-center rounded-lg border border-border bg-white px-3 py-2';
   return (
     <div className="mt-4 flex flex-wrap items-end justify-center gap-x-6 gap-y-3 border-t border-dashed border-border pt-4">
       {firma && (

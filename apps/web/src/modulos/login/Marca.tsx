@@ -34,7 +34,7 @@ export function PanelMarca({ hilo, className }: { hilo: EstadoHilo; className?: 
       )}
     >
       <div className="flex items-center gap-3">
-        <span data-logo-acceso className="grid size-11 place-items-center overflow-hidden rounded-xl border border-white/20 bg-white/10 lg:size-12">
+        <span data-logo-acceso className="grid size-11 place-items-center overflow-hidden rounded-lg border border-white/20 bg-white/10 lg:size-12">
           <img src={MARCA.letraOscuro} alt="" className="size-4/5 object-contain" />
         </span>
         <span>
@@ -49,7 +49,7 @@ export function PanelMarca({ hilo, className }: { hilo: EstadoHilo; className?: 
         </h1>
         <ul className="m-0 hidden list-none grid-cols-2 gap-2 p-0 lg:grid">
           {MODULOS.map(([i, t]) => (
-            <li key={t} className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold">
+            <li key={t} className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold">
               <Icono n={i} className="size-4 flex-none text-menta" />
               {t}
             </li>

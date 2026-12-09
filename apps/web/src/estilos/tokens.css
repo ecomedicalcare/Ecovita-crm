@@ -130,18 +130,7 @@
   --text-2xs--line-height: 1;
   --text-micro: 0.5625rem;
   --text-micro--line-height: 1;
-  /* ── Radios (escala de shadcn sobre --radius) ── */
-  --radius-xs: 0.25rem;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: var(--ck-r, 18px);
-  /* Barras grandes (pestañas liquid) */
-  --radius-3xl: calc(var(--ck-r, 18px) + 8px);
-  /* Isla del menú lateral: abierta y colapsada (más redonda) */
-  --radius-isla: 1.75rem;
-  --radius-isla-colapsada: 2.125rem;
+  /* ── Radios, elevación, tiempos y estilos de texto: estilos/tokens-linea.css (línea gráfica, ui-1) ── */
 
   /* ── Sombras del kit (cambian solas en oscuro dentro de .ck-page) ── */
   --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
@@ -201,7 +190,6 @@
 /* S8 (OSC-001): controles nativos (select, fecha, autocompletado) en el tema de Ecognia */
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
   --peligro-texto: var(--ck-danger);
   --ok-texto: color-mix(in oklab, var(--ck-ok) 80%, black);
   --aviso-texto: color-mix(in oklab, var(--ck-warn) 70%, black);
