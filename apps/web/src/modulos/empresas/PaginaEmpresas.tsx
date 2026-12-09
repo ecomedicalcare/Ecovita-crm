@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FILTROS_EMP0, filtrosEmpSchema, type FiltrosEmp } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Paginacion, Vacio, abrirMenu, confirmar, toast } from '@/kit';
+import { Boton, BotonIcono, FranjaResumen, Icono, Paginacion, PestanasGoo, Vacio, abrirMenu, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { EnviosEval } from '../evaluaciones/envios/Envios';
 import { aPapelera } from './acciones';
@@ -9,14 +9,16 @@ import * as api from './api';
 import { FormEmpresa } from './FormEmpresa';
 import { ModalPapelera } from './ModalPapelera';
 import { ModalPlantillas } from './ModalPlantillas';
-import { Pulso } from './Pulso';
+import { Jornadas, Pulso, cifrasEmp } from './Pulso';
 import { Tarjeta } from './Tarjeta';
 import '@/kit/estilos/modulos/empresas.css';
 
 /**
- * Empresas · Salud ocupacional (empresas.php › lista, RONDA 12): pulso, filtros en la dirección (búsqueda con «/», sector,
- * estado, correo, orden), selección y «Eliminar todo» del filtro, tarjetas, paginación de 12 y el formulario en modal.
+ * Empresas · Salud ocupacional: tarjetas de cifra con su «Resumen» (plantilla de página), pestañas por estado, filtros
+ * en la dirección (búsqueda con «/», sector, correo, orden), selección y «Eliminar todo» del filtro, tarjetas de
+ * empresa, paginación de 12 y el formulario en modal.
  */
+const ESTADOS = [['', 'Todas', 'building-2'], ['1', 'Activas', 'circle-check'], ['0', 'Inactivas', 'circle-pause']] as const;
 export function PaginaEmpresas() {
   const [sp, setSp] = useSearchParams();
   const f: FiltrosEmp = filtrosEmpSchema.parse(Object.fromEntries(sp));
@@ -39,7 +41,7 @@ export function PaginaEmpresas() {
   const [form, setForm] = useState<{ id: number } | null>(null);
   const [modal, setModal] = useState<'' | 'plantillas' | 'papelera'>('');
   const perm = d?.perm;
-  const hayFiltros = !!(f.q || f.sector || f.activo || f.correo);
+  const hayFiltros = !!(f.q || f.sector || f.correo);
   const paginas = d ? Math.max(1, Math.ceil(d.total / d.porPagina)) : 1;
   const ids = d?.filas.map((x) => x.id) ?? [];
   const todasSel = ids.length > 0 && ids.every((x) => sel.includes(x));
@@ -71,10 +73,13 @@ export function PaginaEmpresas() {
         </div>
       </header>
 
-      <section className="ck-sec">
-        <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso de salud ocupacional</h2></div>
+      <FranjaResumen tarjetas titulo="Pulso de salud ocupacional" cifras={cifrasEmp(d?.pulso, poner)}
+        cabecera={(cerrar) => <Jornadas d={d?.pulso} filtrar={poner} cerrar={cerrar} />}
+        pestanas={<PestanasGoo etiqueta="Estado de las empresas" activa={f.activo} onCambiar={(v) => poner({ activo: v as FiltrosEmp['activo'] })}
+          pestanas={ESTADOS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico,
+            contador: d ? (v === '' ? d.pulso.total : v === '1' ? d.pulso.activas : d.pulso.total - d.pulso.activas) : undefined }))} />}>
         <Pulso d={d?.pulso} filtrar={poner} />
-      </section>
+      </FranjaResumen>
 
       <div className="ck-card ck-filters emp-toolbar" role="search">
         <div className="ck-search"><Icono n="search" />
@@ -83,13 +88,11 @@ export function PaginaEmpresas() {
         <div className="ck-filters__more">
           <select className="ck-select" aria-label="Sector" value={f.sector} onChange={(e) => poner({ sector: e.target.value })}>
             <option value="">Todos los sectores</option>{(d?.sectores ?? []).map((s) => <option key={s}>{s}</option>)}</select>
-          <select className="ck-select" aria-label="Estado" value={f.activo} onChange={(e) => poner({ activo: e.target.value as FiltrosEmp['activo'] })}>
-            <option value="">Activas e inactivas</option><option value="1">Solo activas</option><option value="0">Solo inactivas</option></select>
           <select className="ck-select" aria-label="Correo" value={f.correo} onChange={(e) => poner({ correo: e.target.value as FiltrosEmp['correo'] })}>
             <option value="">Con o sin correo</option><option value="si">Con correo</option><option value="no">Sin correo</option></select>
           <select className="ck-select" aria-label="Ordenar" value={f.orden} onChange={(e) => poner({ orden: e.target.value as FiltrosEmp['orden'] })}>
             <option value="nombre">Nombre A → Z</option><option value="evaluaciones">Más evaluaciones</option><option value="empleados">Más empleados vinculados</option><option value="recientes">Registradas recientemente</option></select>
-          {hayFiltros && <Boton icono="filter-x" onClick={() => { setQ(''); setSp(new URLSearchParams(), { replace: true }); }}>Limpiar</Boton>}
+          {hayFiltros && <Boton icono="filter-x" onClick={() => { setQ(''); poner({ q: '', sector: '', correo: '' }); }}>Limpiar</Boton>}
         </div>
       </div>
 

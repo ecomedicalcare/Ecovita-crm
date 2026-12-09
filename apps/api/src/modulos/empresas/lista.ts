@@ -3,7 +3,7 @@ import { num, sel } from '@/lib/pg';
 import { permisosEmp, type Quien } from './acceso';
 import { logoPara } from './extra';
 
-/** Directorio (empresas.php › modo lista): pulso, filtros, orden y 12 por página. */
+/** Directorio de empresas: pulso, filtros, orden y 12 por página. */
 const POR_PAGINA = 12;
 export const VINC = `(SELECT count(*)::int FROM clinico.pacientes p WHERE p.empresa_id = e.id AND coalesce(p.activo, true) AND p.deleted_at IS NULL)`;
 export const EVALS = `(SELECT count(*)::int FROM clinico.evaluaciones v WHERE v.empresa_id = e.id AND v.deleted_at IS NULL)`;
@@ -46,7 +46,19 @@ async function pulso(): Promise<PulsoEmp> {
   const top = await sel<{ id: number; nombre: string; n: number }>(`SELECT e.id::int, e.nombre, count(v.id)::int AS n FROM clinico.evaluaciones v
     JOIN ocupacional.empresas e ON e.id = v.empresa_id AND e.deleted_at IS NULL
     WHERE v.deleted_at IS NULL AND v.creado_en >= current_date - 90 GROUP BY e.id, e.nombre ORDER BY n DESC, e.nombre LIMIT 5`);
-  return { total: t!.total, activas: t!.activas, sin_correo: t!.sin_correo, vinculados: t!.vinc, eval_90: t!.e90, fin_90: t!.f90, semanas, top };
+  const semF = await sel<{ s: number; n: number }>(`SELECT floor((current_date - (creado_en AT TIME ZONE 'America/Santo_Domingo')::date) / 7)::int AS s, count(*)::int AS n
+    FROM clinico.evaluaciones WHERE deleted_at IS NULL AND empresa_id IS NOT NULL AND estado = 'finalizado' AND creado_en >= current_date - 83 GROUP BY 1`);
+  const semanasFin = Array.from({ length: 12 }, (_, i) => semF.find((x) => x.s === 11 - i)?.n ?? 0);
+  const vincPor = await sel<{ id: number; n: number }>(`SELECT empresa_id::int AS id, count(*)::int AS n FROM clinico.pacientes
+    WHERE empresa_id = ANY(:ids::bigint[]) AND coalesce(activo, true) AND deleted_at IS NULL GROUP BY 1`, { ids: top.map((x) => x.id) });
+  const porSector = await sel<{ sector: string; n: number }>(`SELECT coalesce(nullif(sector, ''), 'Sin sector') AS sector, count(*)::int AS n
+    FROM ocupacional.empresas WHERE deleted_at IS NULL AND coalesce(activo, true) GROUP BY 1 ORDER BY 2 DESC, 1`);
+  const [x] = await sel<{ borr: number; sin90: number }>(`SELECT
+      (SELECT count(*)::int FROM clinico.evaluaciones WHERE deleted_at IS NULL AND empresa_id IS NOT NULL AND estado = 'borrador') AS borr,
+      (SELECT count(*)::int FROM ocupacional.empresas e WHERE e.deleted_at IS NULL AND coalesce(e.activo, true) AND NOT EXISTS (SELECT 1 FROM clinico.evaluaciones v
+         WHERE v.empresa_id = e.id AND v.deleted_at IS NULL AND v.creado_en >= current_date - 90)) AS sin90`);
+  return { total: t!.total, activas: t!.activas, sin_correo: t!.sin_correo, vinculados: t!.vinc, eval_90: t!.e90, fin_90: t!.f90, semanas, semanasFin,
+    top: top.map((e) => ({ ...e, vinc: vincPor.find((v) => v.id === e.id)?.n ?? 0 })), porSector, borradores: x!.borr, sinEval90: x!.sin90 };
 }
 
 export async function listarEmp(q: Quien, f: FiltrosEmp): Promise<ListaEmp> {

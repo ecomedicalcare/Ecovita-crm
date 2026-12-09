@@ -2,16 +2,16 @@
   "fecha": "2026-12-09",
   "totales": {
     "hojas": 191,
-    "lineas": 15296,
+    "lineas": 15269,
     "hex": 2288,
     "important": 258,
-    "medias": 626,
+    "medias": 623,
     "lineasPhp": 2452,
     "hojasEnModulos": 99,
     "variablesUnicas": 641,
     "clasesPisadas": 176,
-    "estiloEnLinea": 557,
-    "hexEnTsxModulos": 403,
+    "estiloEnLinea": 552,
+    "hexEnTsxModulos": 402,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -45,10 +45,10 @@
     },
     "ecovita": {
       "hojas": 32,
-      "lineas": 2941,
+      "lineas": 2914,
       "hex": 552,
       "important": 46,
-      "medias": 118
+      "medias": 115
     },
     "kit-modulos": {
       "hojas": 11,
@@ -253,12 +253,6 @@
       "hex": 29,
       "important": 1
     },
-    "empresas": {
-      "hojas": 2,
-      "lineasCss": 210,
-      "hex": 17,
-      "important": 2
-    },
     "perfil": {
       "hojas": 4,
       "lineasCss": 205,
@@ -288,6 +282,12 @@
       "lineasCss": 187,
       "hex": 27,
       "important": 7
+    },
+    "empresas": {
+      "hojas": 2,
+      "lineasCss": 183,
+      "hex": 17,
+      "important": 2
     },
     "medicos": {
       "hojas": 3,

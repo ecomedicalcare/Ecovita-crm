@@ -29,7 +29,16 @@ export interface PulsoEmp {
   total: number; activas: number; sin_correo: number; vinculados: number; eval_90: number; fin_90: number;
   /** Evaluaciones a empresas por semana: 12 valores, de hace 11 semanas a esta. */
   semanas: number[];
-  top: { id: number; nombre: string; n: number }[];
+  /** Evaluaciones finalizadas por semana, alineadas con `semanas`. */
+  semanasFin: number[];
+  /** Las más evaluadas en 90 días, con sus empleados vinculados. */
+  top: { id: number; nombre: string; n: number; vinc: number }[];
+  /** Empresas activas por sector. */
+  porSector: { sector: string; n: number }[];
+  /** Evaluaciones a empresas aún en borrador (sin firmar). */
+  borradores: number;
+  /** Empresas activas sin ninguna evaluación en 90 días. */
+  sinEval90: number;
 }
 export interface ListaEmp { filas: EmpresaFila[]; total: number; porPagina: number; pulso: PulsoEmp; sectores: string[]; perm: PermEmp }
 export interface PermEmp {
