@@ -17,7 +17,7 @@ export function FranjaResumen({ cifras, etiqueta, titulo, meta, children }:
       <Cifras cifras={cifras} etiqueta={etiqueta}
         extra={<Boton variante="ghost" icono="sparkles" aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}>Resumen</Boton>} />
       <Panel abierto={abierto} onCerrar={cerrar} antetitulo="Resumen" iconoAntetitulo="sparkles" nombre={titulo} meta={meta} ancho>
-        <div className="ck-resumen ck-apilado">{typeof children === 'function' ? children(cerrar) : children}</div>
+        <div className="ck-resumen"><div className="ck-resumen__rejilla">{typeof children === 'function' ? children(cerrar) : children}</div></div>
       </Panel>
     </>
   );

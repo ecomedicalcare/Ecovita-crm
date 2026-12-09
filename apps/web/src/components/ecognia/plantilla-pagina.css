@@ -52,10 +52,40 @@
   @apply lg:py-2;
 }
 
-/* Dentro del «Resumen» (panel lateral) los pulsos de varias columnas pasan a una sola */
-.ck-resumen :is(.ck-pulse, .eco-pac-pulso, .eco-pac-charts, .dm-pulso) {
-  @apply grid-cols-1;
+/* 6 · Panel «Resumen» (Carlos, 9-dic-2026): todas las gráficas e indicadores en una cuadrícula pareja, igual en cada
+   módulo. Los contenedores propios de cada Pulso se disuelven (display: contents) y cada pieza es una tarjeta del
+   mismo tamaño: dos columnas iguales si el panel es ancho, una en celular; misma altura de gráfica en todas. */
+.ck-resumen {
+  @apply @container;
 }
-.ck-resumen .ck-pulse__cell + .ck-pulse__cell {
-  @apply border-t border-l-0 border-dashed border-border;
+.ck-resumen__rejilla {
+  @apply grid grid-cols-1 items-stretch gap-3 @xl:grid-cols-2;
+}
+.ck-resumen :is(.ck-pulse, .eco-pac-pulso, .eco-pac-charts, .eco-pac-sec) {
+  @apply contents;
+}
+.ck-resumen .ck-sec__head {
+  @apply col-span-full mt-2 mb-0;
+}
+.ck-resumen :is(.ck-pulse__cell, .eco-pac-blob, .eco-pac-chart) {
+  @apply col-span-1 m-0 flex min-h-0 min-w-0 flex-col rounded-2xl border border-solid border-border bg-card p-4 shadow-xs;
+}
+.ck-resumen :is(.eco-pac-chart__box, .ck-chartbox) {
+  @apply h-60 min-h-0 flex-none;
+}
+/* Las gráficas de barras (crecen con el ancho) y la pieza principal ocupan la fila entera; el resto va de dos en dos y,
+   si en un grupo sobra una, ocupa la fila: ninguna fila queda con hueco */
+.ck-resumen :is(.ck-pulse__cell, .eco-pac-blob, .eco-pac-chart):is(:has(.ck-grafbarras), .eco-pac-blob--main),
+.ck-resumen
+  :is(.ck-pulse__cell, .eco-pac-blob, .eco-pac-chart):nth-last-child(
+    1 of :not(:has(.ck-grafbarras), .eco-pac-blob--main)
+  ):nth-child(odd of :not(:has(.ck-grafbarras), .eco-pac-blob--main)) {
+  @apply @xl:col-span-full;
+}
+/* Cabecera de cada gráfica igual en todas: título y, debajo, su descripción */
+.ck-resumen .eco-pac-chart__head {
+  @apply flex-col items-start gap-0.5;
+}
+.ck-resumen .eco-pac-chart__head h3 {
+  @apply self-start;
 }

@@ -39,11 +39,6 @@ export function PulsoInv({ r, vista }: { r: ResumenInv | undefined; vista: (v: V
         <div className="ck-note"><Icono n="calendar-check" /> Hoy: <b>{nf(r.hoy.e)}</b> entrada(s) · <b>{nf(r.hoy.s)}</b> salida(s)</div>
       </div>
       <div className="ck-pulse__cell">
-        <span className="ck-lbl">Entradas y salidas · 30 días</span>
-        <div className={`ck-chartbox iv-chartbox${hay ? '' : ' is-empty'}`}><Grafica serie={r.serie} /><div className="ck-chartbox__empty">Sin movimientos en estos días</div></div>
-        <div className="ck-legend"><span style={{ ['--k' as string]: '#059669' }}>Entradas <b>{rdCorto(e30)}</b></span><span style={{ ['--k' as string]: '#ea580c' }}>Salidas <b>{rdCorto(s30)}</b></span></div>
-      </div>
-      <div className="ck-pulse__cell">
         <span className="ck-lbl">Salud del stock</span>
         <div className="ck-meter" role="img" aria-label="Artículos por estado de existencia">{SALUD.map(([c, l, col]) => <i key={c} style={{ background: col, width: `${(k[c] / tot) * 100}%` }} title={`${l}: ${k[c]}`} />)}</div>
         <div className="ck-legend iv-saludleg">{SALUD.map(([c, l, col, v]) => k[c] && c !== 'en_orden'
@@ -53,6 +48,11 @@ export function PulsoInv({ r, vista }: { r: ResumenInv | undefined; vista: (v: V
         <ol className="iv-areas">{r.areas.length ? r.areas.map((a, i) => <li key={a.area} style={{ ['--i' as string]: i }}><span className="iv-areas__n">{a.area}</span>
           <span className="ck-bar"><i style={{ width: `${Math.round((a.v / maxA) * 100)}%` }} /></span><b>{rdCorto(a.v)}</b></li>)
           : <li className="ck-muted iv-areas__vacio">Sin salidas de consumo en 30 días.</li>}</ol>
+      </div>
+      <div className="ck-pulse__cell">
+        <span className="ck-lbl">Entradas y salidas · 30 días</span>
+        <div className={`ck-chartbox iv-chartbox${hay ? '' : ' is-empty'}`}><Grafica serie={r.serie} /><div className="ck-chartbox__empty">Sin movimientos en estos días</div></div>
+        <div className="ck-legend"><span style={{ ['--k' as string]: '#059669' }}>Entradas <b>{rdCorto(e30)}</b></span><span style={{ ['--k' as string]: '#ea580c' }}>Salidas <b>{rdCorto(s30)}</b></span></div>
       </div>
     </div>
   );
