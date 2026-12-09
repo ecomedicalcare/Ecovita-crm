@@ -1,5 +1,5 @@
 {
- "total": 577,
+ "total": 573,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -12,7 +12,6 @@
   "apps/web/src/kit/estilos/05-ck-paneles-formularios.css": 2,
   "apps/web/src/kit/estilos/06-ck-animaciones-goo.css": 2,
   "apps/web/src/kit/estilos/09-listas.css": 1,
-  "apps/web/src/kit/estilos/ecovita/empresas.css": 1,
   "apps/web/src/kit/estilos/ecovita/tareas-3.css": 1,
   "apps/web/src/kit/estilos/global/10-reset.css": 2,
   "apps/web/src/kit/estilos/global/11-animations.css": 2,
@@ -108,8 +107,6 @@
   "apps/web/src/modulos/docmed/pdf/cuerpo.ts": 1,
   "apps/web/src/modulos/docmed/pdf/hoja.ts": 1,
   "apps/web/src/modulos/docmed/visor/ModalVisor.tsx": 1,
-  "apps/web/src/modulos/empresas/PaginaEmpresas.tsx": 1,
-  "apps/web/src/modulos/empresas/ficha/PaginaFichaEmp.tsx": 1,
   "apps/web/src/modulos/evaluaciones/api.ts": 1,
   "apps/web/src/modulos/evaluaciones/envios/ModalEmpresas.tsx": 1,
   "apps/web/src/modulos/evaluaciones/form/api.ts": 1,
@@ -280,7 +277,6 @@
   "apps/api/src/modulos/docmed/recibo.ts": 1,
   "apps/api/src/modulos/docmed/tipos.ts": 2,
   "apps/api/src/modulos/empresas/ficha.ts": 1,
-  "apps/api/src/modulos/empresas/lista.ts": 1,
   "apps/api/src/modulos/empresas/plantillas.ts": 1,
   "apps/api/src/modulos/evaluaciones/envios.ts": 1,
   "apps/api/src/modulos/evaluaciones/leer.ts": 1,

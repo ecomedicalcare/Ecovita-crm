@@ -1,2 +1,0 @@
-/* Hojas del módulo (empresas): ya no van en el CSS inicial (auditoría de carga #4); las importa cada pieza que usa sus clases. */
-@import '../ecovita/empresas.css';

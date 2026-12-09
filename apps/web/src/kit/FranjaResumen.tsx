@@ -15,7 +15,7 @@ export function FranjaResumen({ cifras, destacadas, etiqueta, titulo, meta, tarj
   /** Tarjetas de cifra en vez de pastillas (Carlos, 9-dic-2026). */
   tarjetas?: boolean;
   /** Arriba del panel, en vez de las cifras grandes: la pieza propia del módulo (su identidad). */
-  cabecera?: ReactNode;
+  cabecera?: ReactNode | ((cerrar: () => void) => ReactNode);
   /** Las pestañas de la página: el botón «Resumen» va en su misma línea, a la derecha (Carlos, 9-dic-2026). */
   pestanas?: ReactNode;
   children: ReactNode | ((cerrar: () => void) => ReactNode);
@@ -30,7 +30,7 @@ export function FranjaResumen({ cifras, destacadas, etiqueta, titulo, meta, tarj
         : <Cifras cifras={cifras} etiqueta={etiqueta} extra={pestanas ? undefined : boton} />}
       {pestanas && <div className="flex min-w-0 items-center gap-2"><div className="min-w-0 flex-1">{pestanas}</div>{boton}</div>}
       <Panel abierto={abierto} onCerrar={cerrar} antetitulo="Resumen" iconoAntetitulo="sparkles" nombre={titulo} meta={meta} ancho>
-        <div className="ck-resumen"><div className="ck-resumen__rejilla">{cabecera ?? <CifrasGrandes cifras={destacadas ?? cifras.slice(0, 4)} />}{typeof children === 'function' ? children(cerrar) : children}</div></div>
+        <div className="ck-resumen"><div className="ck-resumen__rejilla">{(typeof cabecera === 'function' ? cabecera(cerrar) : cabecera) ?? <CifrasGrandes cifras={destacadas ?? cifras.slice(0, 4)} />}{typeof children === 'function' ? children(cerrar) : children}</div></div>
       </Panel>
     </>
   );

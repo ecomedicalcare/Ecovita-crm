@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { empresaSchema, type EntradaEmpresa } from '@ecovita/shared';
 import { Boton, Modal, toast } from '@/kit';
 import * as api from './api';
-import '@/kit/estilos/modulos/empresas.css';
+import { CAMPOS, ERROR, GRUPO } from './clases';
 
 /**
  * «Nueva empresa» / «Editar empresa» (modal del CRM, RONDA 12 y 29): datos generales, contacto de la empresa y de Recursos
@@ -48,10 +48,10 @@ export function FormEmpresa({ abierto, id, sectores, onCerrar, onGuardado }: {
     <Modal abierto={abierto} onCerrar={onCerrar} tamano="lg" icono={id ? 'pencil' : 'building-2'} titulo={id ? 'Editar empresa' : 'Nueva empresa'}
       subtitulo="Los correos reciben los reportes y evaluaciones; el de RR. HH. también llena la sección Empresa de la evaluación."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} disabled={cargando} onClick={() => void guardar()}>{id ? 'Guardar cambios' : 'Registrar empresa'}</Boton></>}>
-      <form className="emp-form ck-apilado" aria-busy={cargando} noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}
+      <form className="ck-apilado" aria-busy={cargando} noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}
         onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') (e.preventDefault(), void guardar()); }}>
-        <fieldset className="emp-form__grupo"><legend>Datos generales</legend>
-          <div className="emp-form__grid">
+        <fieldset className={GRUPO}><legend>Datos generales</legend>
+          <div className={CAMPOS}>
             {campo('nombre', 'Nombre / razón social', { max: 150, req: true, ancho: true })}
             {campo('rnc', 'RNC', { max: 20, ph: '9 u 11 dígitos', modo: 'numeric' })}
             {campo('nombre_comercial', 'Nombre comercial', { max: 150, ph: 'Opcional' })}
@@ -60,26 +60,26 @@ export function FormEmpresa({ abierto, id, sectores, onCerrar, onGuardado }: {
           </div>
           <datalist id="empSectores">{sectores.map((s) => <option key={s} value={s} />)}</datalist>
         </fieldset>
-        <fieldset className="emp-form__grupo"><legend>Contacto de la empresa</legend>
-          <div className="emp-form__grid">
+        <fieldset className={GRUPO}><legend>Contacto de la empresa</legend>
+          <div className={CAMPOS}>
             {campo('telefono', 'Teléfono de la empresa', { tipo: 'tel', max: 30, ph: '809-000-0000', modo: 'tel' })}
             {campo('email', 'Correo de la empresa', { max: 250, ph: 'correo@empresa.com (varios: separa con coma)', modo: 'email' })}
           </div>
         </fieldset>
-        <fieldset className="emp-form__grupo"><legend>Recursos Humanos</legend>
-          <div className="emp-form__grid">
+        <fieldset className={GRUPO}><legend>Recursos Humanos</legend>
+          <div className={CAMPOS}>
             {campo('contacto_nombre', 'Persona de contacto', { max: 150 })}
             {campo('contacto_cargo', 'Cargo', { max: 100, ph: 'Encargada de RR. HH.…' })}
             {campo('contacto_email', 'Correo de RR. HH.', { max: 250, ph: 'rrhh@empresa.com', modo: 'email' })}
             {campo('contacto_telefono', 'Teléfono del contacto', { tipo: 'tel', max: 40, modo: 'tel' })}
           </div>
         </fieldset>
-        <div className="emp-form__grid">
+        <div className={CAMPOS}>
           {campo('direccion', 'Dirección', { max: 255, ancho: true })}
           <label className="ck-field ck-span-all"><span className="ck-label">Notas</span>
             <textarea className="ck-textarea" rows={3} maxLength={2000} value={f.notas ?? ''} placeholder="Acuerdos, jornadas, lo que el equipo deba saber…" onChange={(e) => poner('notas', e.target.value)} /></label>
         </div>
-        {error && <p className="emp-err" role="alert">{error}</p>}
+        {error && <p className={ERROR} role="alert">{error}</p>}
       </form>
     </Modal>
   );

@@ -15,8 +15,19 @@
 | Servicio | `apps/api/src/modulos/empresas/` — `acceso.ts`, `lista.ts` (filtro, orden, pulso), `ficha.ts`, `guardar.ts` |
 | Endpoints | `GET/POST /api/empresas` · `GET/PUT /api/empresas/:id` (`?editar=1` = get_empresa) · `POST /api/empresas/:id/activo` · `POST /api/empresas/eliminar` |
 | Pantalla | `apps/web/src/modulos/empresas/` — `PaginaEmpresas`, `Pulso`, `Tarjeta`, `FormEmpresa`, `acciones`, `ficha/PaginaFichaEmp` |
-| Estilos | `apps/web/src/kit/estilos/ecovita/empresas.css` (portado del CRM; hover solo con mouse; acento de Personalizar) |
+| Estilos | Tailwind + shadcn: `apps/web/src/modulos/empresas/clases.ts` (sin CSS propio; `empresas.css` se borró el 9-dic-2026) |
 | Migración | `sql/pg/030-empresas-papelera.sql` (motivo de la papelera) |
+
+## empresas-tw · Tailwind + shadcn y ficha en pestañas (9-dic-2026)
+- [x] Lista: tarjetas de cifra con su mini gráfica, pestañas Todas / Activas / Inactivas con contador y el botón
+  «Resumen» en su fila; panel Resumen propio (jornadas, semanas hechas y finalizadas, más evaluadas con logo, sectores).
+- [x] Tarjeta de empresa, formulario, plantillas, papelera y logo editable con clases de Tailwind (`clases.ts`),
+  `Switch` y `Checkbox` de shadcn. Sin `emp-*`.
+- [x] Ficha en `PestanasGoo` (`?tab=`): Resumen (datos y contacto), Empleados (tabla del kit con buscador),
+  Evaluaciones (filtro por estado), Reporte de salud (emitidos) y Correos (filtro por resultado). Cabecera con logo y
+  cuatro tarjetas de cifra que llevan a su pestaña.
+- [x] Pieza nueva del kit `Filas` / `Celda` (`kit/Filas.tsx`): la tabla de Órdenes con sus columnas en una prop.
+- [x] Sin desborde de 240 a 1920 px, claro y oscuro.
 
 ## Lista de paridad
 ### empresas-1 (hecha)
