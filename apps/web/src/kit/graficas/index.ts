@@ -12,3 +12,4 @@ export { TarjetaGrafica } from './TarjetaGrafica';
 export { descargarImagen } from './imagen';
 export { BarrasSeries, type SerieBarras } from './BarrasSeries';
 export { GraficaBarras } from './GraficaBarras';
+export { calendarioSemanas, DIAS_SEMANA } from './calendario';

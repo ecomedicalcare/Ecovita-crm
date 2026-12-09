@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { OpcionesMedicos, VistaMedicos } from '@ecovita/shared';
-import { Boton, Icono, PestanasGoo, Vacio } from '@/kit';
+import { Boton, FranjaResumen, Icono, PestanasGoo, Vacio } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
-import { Seccion } from '../pacientes/Seccion';
 import { CLAVE_RESUMEN, FILTROS_DIR, claveLista, listar, resumen } from './api';
 import { Especialidades } from './Especialidades';
 import type { PedidoForm } from './FormMedico';
-import { PulsoMedicos } from './PulsoMedicos';
+import { PulsoMedicos, cifrasMedicos } from './PulsoMedicos';
 import { Tarjeta } from './Tarjeta';
 import '@/kit/estilos/modulos/medicos.css';
 
@@ -36,6 +35,7 @@ export function Directorio({ op, abrirForm }: { op: OpcionesMedicos; abrirForm: 
     document.addEventListener('keydown', k);
     return () => document.removeEventListener('keydown', k);
   }, []);
+  const sinFirma = () => setF((x) => ({ ...x, vista: 'sin_firma' }));
   const cambio = () => void Promise.all([recargar(), rePulso()]);
 
   const grid = error && !d ? <Vacio error icono="wifi-off" titulo={error} />
@@ -57,23 +57,24 @@ export function Directorio({ op, abrirForm }: { op: OpcionesMedicos; abrirForm: 
           {op.perm.crearOtros && <Boton variante="primary" icono="plus" onClick={() => abrirForm({ id: null })}>Nuevo médico</Boton>}
         </div>
       </header>
-      <Seccion ico="activity" titulo="Pulso del cuerpo médico" extra={<span className="ck-live ck-sec__end"><i className="ck-live__dot" /> En vivo</span>}>
-        <PulsoMedicos d={pulso} verSinFirma={() => setF((x) => ({ ...x, vista: 'sin_firma' }))} />
-      </Seccion>
-      <Seccion ico="sliders-horizontal" titulo="Buscar">
-        <div className="ck-card ck-filters md-filtros">
-          <label className="ck-search"><Icono n="search" />
-            <input ref={buscar} type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, cédula, exequátur, CMD o especialidad…" aria-label="Buscar médico" autoComplete="off" />
-            <kbd className="ck-kbd">/</kbd></label>
-          <select className="ck-select" value={f.esp || ''} aria-label="Especialidad" onChange={(e) => setF((x) => ({ ...x, esp: Number(e.target.value) || 0 }))}>
-            <option value="">Todas las especialidades</option>
-            {op.especialidades.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
-          </select>
-        </div>
-      </Seccion>
+      <FranjaResumen titulo="Pulso del cuerpo médico" cifras={cifrasMedicos(pulso, sinFirma)}
+        meta={<span className="ck-live"><span className="ck-live__dot" /><span>En vivo</span></span>}>
+        {(cerrar) => <PulsoMedicos d={pulso} verSinFirma={() => { cerrar(); sinFirma(); }} />}
+      </FranjaResumen>
+      <section className="ck-apilado">
       <PestanasGoo etiqueta="Vistas del directorio" activa={f.vista} onCambiar={(v) => setF((x) => ({ ...x, vista: v as VistaMedicos }))}
         pestanas={VISTAS.map(([v, l, ico, color]) => ({ valor: v, etiqueta: l, icono: ico, color, contador: d?.conteos[v], aviso: v === 'sin_firma' && d?.conteos.sin_firma ? 'warn' : undefined }))} />
-      <section className="ck-sec md-dir" aria-label="Médicos">{grid}</section>
+      <div className="ck-card ck-filters md-filtros">
+        <label className="ck-search"><Icono n="search" />
+          <input ref={buscar} type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, cédula, exequátur, CMD o especialidad…" aria-label="Buscar médico" autoComplete="off" />
+          <kbd className="ck-kbd">/</kbd></label>
+        <select className="ck-select" value={f.esp || ''} aria-label="Especialidad" onChange={(e) => setF((x) => ({ ...x, esp: Number(e.target.value) || 0 }))}>
+          <option value="">Todas las especialidades</option>
+          {op.especialidades.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
+        </select>
+      </div>
+      <div className="md-dir" aria-label="Médicos">{grid}</div>
+      </section>
       {op.perm.especialidades && <Especialidades abierto={esp} onCerrar={() => setEsp(false)} />}
     </div>
   );

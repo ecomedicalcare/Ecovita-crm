@@ -72,6 +72,10 @@ export interface ResumenMedicos {
   kpi: { total: number; activos: number; especialidades: number; sinUsuario: number; sinDocumentos: number; consultasHoy: number; citasHoy: number; evaluaciones: number; notas: number };
   actividad: { id: number; nombre: string; n: number; hoy: number }[];
   empresas: { id: number; nombre: string; pend: number }[];
+  /** Consultas por día de las últimas 5 semanas (fecha ISO, la más vieja primero). */
+  dias: { f: string; n: number }[];
+  /** Médicos activos por especialidad. */
+  porEspecialidad: { nombre: string; n: number }[];
 }
 
 export interface StatsMedico {

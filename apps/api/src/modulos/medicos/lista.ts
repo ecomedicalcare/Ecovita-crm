@@ -4,8 +4,7 @@ import { colMedico, mio, permisos, type Quien } from './acceso';
 import { fila, nombreDe, selectBase, sqlPacientes, tieneArchivo, vivo } from './comun';
 
 /**
- * Directorio (accion=resumen y accion=listar). Optimizado: el CRM hacía por cada médico una consulta de pacientes y
- * comprobaba archivos uno por uno; aquí los conteos van agrupados (una consulta por métrica para todos).
+ * Directorio (accion=resumen y accion=listar). Los conteos van agrupados: una consulta por métrica para todos los médicos.
  */
 const n = (v: unknown) => Number(v) || 0;
 
@@ -80,7 +79,21 @@ export async function resumen(): Promise<ResumenMedicos> {
           ${(await hayColumna('ocupacional.empresas', 'deleted_at')) ? 'WHERE emp.deleted_at IS NULL' : ''} GROUP BY emp.id HAVING count(DISTINCT CASE WHEN e.estado = 'borrador' THEN e.id END) > 0 ORDER BY pend DESC LIMIT 6`,
       )
     : [];
+  const dias = cons
+    ? await sel<{ f: string; n: number }>(
+        `SELECT to_char(d, 'YYYY-MM-DD') AS f, count(c.id) AS n FROM generate_series(current_date - 34, current_date, interval '1 day') d
+           LEFT JOIN clinico.hc_consultas c ON c.fecha_consulta::date = d::date${vc} GROUP BY d ORDER BY d`,
+      )
+    : [];
+  const porEsp = (await hayTabla('clinico.especialidades'))
+    ? await sel<{ nombre: string | null; n: number }>(
+        `SELECT e.nombre, count(*) AS n FROM clinico.medicos m LEFT JOIN clinico.especialidades e ON e.id = m.especialidad_id
+          WHERE m.activo AND m.deleted_at IS NULL GROUP BY e.nombre ORDER BY n DESC`,
+      )
+    : [];
   return {
+    dias: dias.map((x) => ({ f: x.f, n: n(x.n) })),
+    porEspecialidad: porEsp.map((x) => ({ nombre: x.nombre ?? 'Sin especialidad', n: n(x.n) })),
     kpi: {
       total: n(k.total), activos: n(k.activos), especialidades: n(k.esp), sinUsuario: n(k.sin_usuario),
       sinDocumentos: docs.filter((d) => !tieneArchivo(d.f) || !tieneArchivo(d.s)).length, consultasHoy: hoy, citasHoy,
