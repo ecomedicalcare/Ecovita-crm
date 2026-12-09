@@ -4,14 +4,18 @@ import { ej, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import type { Quien } from './acceso';
+import { KPI_VACIO, facturasEmpresa, kpiDinero } from './cobros';
+import { cuantosPorFacturar } from './facturar';
 import { pj } from './jornadas';
 
 /**
- * Finanzas de una empresa (empresas-5, plan-empresas §7): su tarifario (precio pactado por servicio, tipo de examen y
- * volumen) y sus cotizaciones de Ventas. Ver pide ver facturas; cambiar el tarifario y cotizar, crear facturas.
+ * Finanzas de una empresa (empresas-5 y 6, plan-empresas §7): su tarifario (precio pactado por servicio, tipo de examen y
+ * volumen), sus cotizaciones y facturas de Ventas y los indicadores de dinero. Ver y recordar el cobro piden ver facturas;
+ * cambiar el tarifario, cotizar y facturar, crear facturas.
  */
 export function permisosFin(q: Quien) {
-  return { ver: pj(q, 'puede_ver_facturas'), tarifario: pj(q, 'puede_crear_facturas'), cotizar: pj(q, 'puede_crear_facturas') };
+  const crear = pj(q, 'puede_crear_facturas'), ver = pj(q, 'puede_ver_facturas');
+  return { ver, tarifario: crear, cotizar: crear, facturar: crear, recordar: ver };
 }
 const exigir = (ok: boolean, msg: string) => { if (!ok) throw new HttpError(403, msg, 'sin_permiso'); };
 
@@ -33,7 +37,14 @@ export async function finanzasEmpresa(q: Quien, empresa: number): Promise<Finanz
    WHERE c.empresa_id = :e AND d.tipo = 'cotizacion' AND d.deleted_at IS NULL ORDER BY d.fecha DESC, d.id DESC LIMIT 100`, { e: empresa });
   const empleados = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM ocupacional.empleados WHERE empresa_id = :e AND estado = 'activo' AND deleted_at IS NULL`, { e: empresa }))?.n ?? 0);
   const tipos = await sel<{ clave: string; nombre: string }>('SELECT clave, nombre FROM ocupacional.tipos_examen WHERE activo ORDER BY orden');
-  return { tarifas, cotizaciones, empleados, tipos, perm: { tarifario: perm.tarifario, cotizar: perm.cotizar } };
+  // empresas-6: facturas, dinero y lo atendido sin facturar
+  const e = await uno<{ correo: string; recordado: string | null; cid: number | null; ccorreo: string; dias: number }>(`SELECT coalesce(nullif(e.email, ''), e.contacto_email, '') AS correo,
+      e.cobro_recordado_en AS recordado, c.id::int AS cid, coalesce(c.correo, '') AS ccorreo, coalesce(c.dias_credito, 0)::int AS dias
+    FROM ocupacional.empresas e LEFT JOIN finanzas.contactos c ON c.empresa_id = e.id AND c.deleted_at IS NULL WHERE e.id = :e`, { e: empresa });
+  const contacto = e?.cid ? { id: e.cid, correo: e.ccorreo, dias_credito: e.dias } : null;
+  return { tarifas, cotizaciones, empleados, tipos, facturas: contacto ? await facturasEmpresa(contacto.id) : [], kpi: contacto ? await kpiDinero(contacto.id) : KPI_VACIO,
+    por_facturar: await cuantosPorFacturar(empresa), contacto, correo_empresa: e?.correo ?? '', recordado_en: e?.recordado ?? null,
+    perm: { tarifario: perm.tarifario, cotizar: perm.cotizar, facturar: perm.facturar, recordar: perm.recordar } };
 }
 
 /** Agregar o cambiar un precio del tarifario (id = 0 lo agrega). La misma combinación servicio · examen · desde no se repite. */

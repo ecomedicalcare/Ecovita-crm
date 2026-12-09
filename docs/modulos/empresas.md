@@ -79,6 +79,26 @@
   vez; 10 intentos cada 10 minutos por IP; a la bitácora. Ventas muestra «Aceptó el cliente».
 - API: `GET /api/empresas/:id/finanzas/ver` · `POST tarifa`, `quitar_tarifa`, `cotizar` · `POST /api/publico/factura` (aceptar).
 
+## empresas-6 · Factura, cobro y estado de cuenta (9-dic-2026)
+- [x] Migración 093: cada empleado de una jornada guarda la factura que lo cobró (`jornada_empleados.factura_id`); si esa
+  factura se borra o se anula, vuelve a quedar por facturar. La empresa guarda la fecha del último recordatorio de cobro.
+- [x] «Facturar (N)» en Finanzas (crear facturas): por una jornada o por un mes. Junta a los empleados atendidos que aún no se
+  facturaron (evaluación empezada o cita completada), una línea por servicio · tipo de examen, con el precio del
+  tarifario y el volumen de esa factura (`armarLineas`, el mismo cálculo que la cotización). Lleva la orden de compra del
+  cliente y queda en borrador en Ventas. Al emitir, Ventas toma el comprobante del contacto (crédito fiscal con RNC, e-CF si está
+  activo). Si dos personas facturan a la vez, el segundo borrador se descarta y se avisa.
+- [x] Lista de facturas de la empresa: NCF, empleados, vence, total, saldo y estado (borrador, por cobrar, parcial, pagada,
+  vencida, anulada). Anexo por empleado en CSV que abre Excel (jornada, empleado, documento, cargo, servicio, precio), que
+  queda en la bitácora. Cobrar, recibo, PDF y envío se hacen en la factura de Ventas.
+- [x] «Estado de cuenta» abre el de Contactos (imprimir y CSV). «Recordar el cobro» manda un correo con el saldo, lo vencido
+  y las facturas abiertas ({detalle}); el mensaje se edita antes de enviar. Límite de 30 por hora y queda en la bitácora.
+- [x] Indicadores de dinero en Finanzas y en el Resumen: facturado en el año y en el mes, cobrado en el año, promedio por empleado,
+  por cobrar por antigüedad (sin vencer, 1–30, 31–60, más de 60 días), atendidos sin facturar y cotizaciones abiertas con la tasa
+  de aceptación.
+- **Pendiente de Carlos:**
+  - retenciones en el cobro (ISR o ITBIS que retiene la empresa): tocan la Contabilidad, así que se proponen en Finanzas;
+  - margen por jornada: espera a que la jornada descuente sus insumos del Inventario.
+
 ## Lista de paridad
 ### empresas-1 (hecha)
 - [x] Pulso: registradas, activas/inactivas/sin correo (filtran al tocarlas), empleados vinculados, barras de 12 semanas,

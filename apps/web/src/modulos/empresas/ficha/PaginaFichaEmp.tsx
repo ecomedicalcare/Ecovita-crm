@@ -13,6 +13,7 @@ import { ModalEnviarRs } from '../../reporte-salud/ModalEnviarRs';
 import { Cabecera } from './Cabecera';
 import { Correos } from './Correos';
 import { Datos } from './Datos';
+import { DineroResumen } from './Dinero';
 import { Empleados } from './Empleados';
 import { Evaluaciones } from './Evaluaciones';
 import { Finanzas } from './Finanzas';
@@ -62,7 +63,8 @@ export function PaginaFichaEmp() {
       <Cabecera d={d} ir={setTab} />
       <PestanasGoo pestanas={pestanas} activa={activa} onCambiar={setTab} url="tab" etiqueta="Secciones de la empresa"
         paneles={{
-          resumen: panel('resumen', <>{d.perm.pacientes && <Salud id={id} ir={() => setTab('empleados')} />}<Datos d={d} /></>),
+          resumen: panel('resumen', <>{d.perm.pacientes && <Salud id={id} ir={() => setTab('empleados')} />}
+            {puede('puede_ver_facturas') && <DineroResumen id={id} ir={() => setTab('finanzas')} />}<Datos d={d} /></>),
           empleados: panel('empleados', d.perm.pacientes ? <Empleados d={d} id={id} crearEval={puede('puede_crear_evaluaciones')}
             agendar={puede('puede_crear_citas') && puede('puede_ver_citas')} alAgendar={() => setTab('jornadas')} /> : <Vacio icono="lock" titulo="Sin permiso para ver pacientes" />),
           jornadas: panel('jornadas', <Jornadas id={id} correo={d.perm.correo} irEmpleados={() => setTab('empleados')} />),

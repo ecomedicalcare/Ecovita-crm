@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { FacturaEmpresa, KpiDinero } from './empresas-cobros.js';
 
 /**
  * Tarifario y cotizaciones de una empresa (empresas-5, plan-empresas §7). El tarifario da el precio pactado de cada
@@ -39,7 +40,12 @@ export interface CotizacionEmpresa {
 export interface FinanzasEmpresa {
   tarifas: TarifaFila[]; cotizaciones: CotizacionEmpresa[]; empleados: number;
   tipos: { clave: string; nombre: string }[];
-  perm: { tarifario: boolean; cotizar: boolean };
+  /** empresas-6: facturas de la empresa, indicadores de dinero y lo atendido aún sin facturar. */
+  facturas: FacturaEmpresa[]; kpi: KpiDinero; por_facturar: number;
+  /** Contacto de la empresa en Finanzas (null hasta la primera cotización o factura), su correo y crédito. */
+  contacto: { id: number; correo: string; dias_credito: number } | null;
+  correo_empresa: string; recordado_en: string | null;
+  perm: { tarifario: boolean; cotizar: boolean; facturar: boolean; recordar: boolean };
 }
 
 /** Precio que aplica a una cantidad: la fila con el «desde» más alto que no la pasa (null si ninguna aplica). */
