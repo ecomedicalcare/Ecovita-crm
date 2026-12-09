@@ -14,9 +14,13 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
   const hoy = new Date().toLocaleDateString('en-CA');
   const [n, setN] = useState({ monto: '', vigente_desde: hoy, motivo: '' });
   const [ocupado, setOcupado] = useState(false);
+  const [err, setErr] = useState<'monto' | 'motivo' | null>(null);
   const vigente = salarioVigente(f.salarios, hoy);
   const ant = textoAntiguedad(antiguedad(f.datos.ingreso, f.datos.salida ?? hoy));
   const guardar = async () => {
+    const mal = !(Number(n.monto) > 0) ? 'monto' : n.motivo.trim().length < 3 ? 'motivo' : null;
+    setErr(mal);
+    if (mal) return;
     setOcupado(true);
     try {
       toast('ok', (await cambiarSalario({ empleado_id: f.datos.id, monto: Number(n.monto), vigente_desde: n.vigente_desde, motivo: n.motivo.trim() })).mensaje);
@@ -36,12 +40,13 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           <h3 className={TITULO}><Icono n="trending-up" /> Registrar un cambio</h3>
           <div className={CAMPOS}>
             <Campo etiqueta="Nuevo salario mensual *"><input className="ck-input tabular-nums" type="number" min={0} step="0.01" required value={n.monto}
-              onChange={(e) => setN({ ...n, monto: e.target.value })} /></Campo>
+              aria-invalid={err === 'monto' || undefined} onChange={(e) => setN({ ...n, monto: e.target.value })} /></Campo>
             <Campo etiqueta="Rige desde *"><input className="ck-input" type="date" required value={n.vigente_desde} onChange={(e) => setN({ ...n, vigente_desde: e.target.value })} /></Campo>
             <Campo etiqueta="Motivo *" ancho><input className="ck-input" maxLength={200} required placeholder="Aumento anual, ascenso, ajuste al mínimo…" value={n.motivo}
-              onChange={(e) => setN({ ...n, motivo: e.target.value })} /></Campo>
+              aria-invalid={err === 'motivo' || undefined} onChange={(e) => setN({ ...n, motivo: e.target.value })} /></Campo>
           </div>
-          <Boton type="submit" variante="primary" icono="save" className="self-start" ocupado={ocupado} disabled={!n.monto || n.motivo.trim().length < 3}>Registrar salario</Boton>
+          {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err === 'monto' ? 'Escribe el nuevo salario mensual.' : 'Escribe el motivo del cambio (al menos 3 letras).'}</p>}
+          <Boton type="submit" variante="primary" icono="save" className="self-start" ocupado={ocupado}>Registrar salario</Boton>
         </form>
       )}
       {f.salarios.length ? (

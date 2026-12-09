@@ -60,7 +60,7 @@ export function Empleados({ f, poner, editar, abrir, nuevo, importar, darBaja }:
                   <div className="ck-rec__t"><button type="button" className="ck-rec__name ck-link text-left" onClick={() => abrir(e.id)}>{e.nombre}</button>
                     <span className="ck-rec__sub"><span className="ck-code">{e.codigo}</span>
                       {e.socio && <span className="ck-tag">Socio</span>}
-                      {e.medico && <span className="ck-tag" title="Enlazado con su ficha de médico"><Icono n="stethoscope" /> Médico</span>}
+                      {e.medico && <span className="ck-tag"><Icono n="stethoscope" /> Médico<span className="sr-only"> (enlazado con su ficha de médico)</span></span>}
                       {e.estado === 'baja' && <span className="ck-tag ck-tag--danger">Salió el {dia(e.salida!)}</span>}</span></div></div>
                 <Celda etiqueta="Cargo y departamento"><b className="font-semibold">{e.cargo || 'Sin cargo'}</b>{e.departamento && <small>{e.departamento}</small>}</Celda>
                 <Celda etiqueta="Tipo">{nombreDe(TIPOS_EMPLEADO, e.tipo)}</Celda>

@@ -948,7 +948,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     migración **091**, 6 permisos, menú Finanzas › Nómina y pantalla de parámetros; cerrado con auditores y PR.
     **nom-1 (9-dic, misma rama, aprobada por Carlos):** empleados con ficha en pestañas, historial de salario, departamentos,
     cargos con escala, centros de costo, dependientes, formación, documentos privados, importar Excel y tamaño de la empresa
-    automático; migración **092**. **Sigue nom-2** (conceptos, novedades, préstamos y avances) con la aprobación de Carlos.
+    automático; migración **092**; cerrada con E2E, auditores y PR. **Sigue nom-2** (conceptos, novedades, préstamos y avances) con la aprobación de Carlos.
     Propuestas al kit pendientes en `docs/modulos/nomina.md`. La otra cuenta no toca Nómina. Siguiente migración libre: **093**.
 - **Plan de auditoría de la Agenda y luego flu-3 — lo continúa la otra cuenta** (Carlos, 27-nov: «actualiza el traspaso;
   continúo en la otra cuenta»). Plan: `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6; después **flu-3 · Inventario**.

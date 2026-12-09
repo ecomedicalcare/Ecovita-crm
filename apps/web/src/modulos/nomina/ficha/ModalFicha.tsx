@@ -56,7 +56,7 @@ function Contenido({ id, sec, setSec, editar, setOcupado }: { id: number; sec: S
       <PestanasGoo etiqueta="Secciones de la ficha" activa={sec} onCambiar={(v) => setSec(v as Seccion)}
         pestanas={SECCIONES.map((s) => ({ ...s, contador: s.valor === 'documentos' ? f.documentos.length || undefined
           : s.valor === 'familia' ? (f.dependientes.length + f.formacion.length) || undefined : undefined }))} />
-      {sec === 'datos' && <FormDatos key={`${id}-${f.datos.codigo}`} ficha={f} setOcupado={setOcupado} alGuardar={() => undefined} />}
+      {sec === 'datos' && <FormDatos key={`${id}-${f.datos.codigo}`} ficha={f} editar={editar} setOcupado={setOcupado} alGuardar={() => undefined} />}
       {sec === 'salario' && <Salarios f={f} editar={editar} />}
       {sec === 'familia' && <Familia f={f} editar={editar} />}
       {sec === 'documentos' && <Documentos f={f} editar={editar} />}

@@ -68,6 +68,15 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   280 a 1440 px (a 240 px el marco se desborda 4 px en todos los módulos, no es de Nómina).
 - Las etiquetas de la ficha se unen a su control con `htmlFor` (dentro del `<label>` el nombre del select arrastraba
   sus opciones).
+- auditor-seguridad (sin críticos) y auditor-ui: aplicados en el módulo la bitácora sin datos personales al editar,
+  documentos de empleados eliminados cerrados, vista previa solo de PDF e imágenes con su tipo fijo, ids actualizados al
+  importar, quitar fila con su empleado, corrección de salario sin filas borradas, error visible en Parámetros, ficha de
+  solo lectura sin permiso, botones que dicen qué falta en vez de quedar apagados y confirmaciones con aviso.
+- Queda para una ronda de estilo: listas de Documentos y Familia con `Filas`, `CampoFecha` en lugar del selector de
+  fecha del navegador y el error junto a su campo en la ficha.
+- **Propuestas al kit (a Carlos, sin aplicar):** K1 `Campo` con `htmlFor` como pieza común; K2 una sola pieza para
+  elegir archivo (`ZonaArchivo`, con teclado y táctil); K3 el título de sección pequeño como clase del kit; K4 ¿filtros
+  con etiqueta visible?
 
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).

@@ -33,8 +33,9 @@ export async function subirDocumento(q: Quien, i: { empleado_id?: unknown; tipo?
 
 /** Ver o descargar: solo por aquí, con permiso de ver nómina, y queda en la bitácora. */
 export async function verDocumento(q: Quien, id: number, descargar: boolean, p: Peticion): Promise<Response> {
-  const d = await uno<{ empleado_id: number; nombre: string; ruta: string; ext: string }>(`SELECT empleado_id::int, nombre, ruta, ext
-    FROM nomina.documentos WHERE id = :id AND deleted_at IS NULL`, { id });
+  const d = await uno<{ empleado_id: number; nombre: string; ruta: string; ext: string }>(`SELECT d.empleado_id::int, d.nombre, d.ruta, d.ext
+    FROM nomina.documentos d JOIN nomina.empleados e ON e.id = d.empleado_id AND e.deleted_at IS NULL
+    WHERE d.id = :id AND d.deleted_at IS NULL`, { id });
   if (!d) throw new HttpError(404, 'Documento no encontrado.', 'no_encontrado');
   const b = await leerArchivo(d.ruta);
   await registrarLog(q.uid, descargar ? 'exportar' : 'ver', M, `Documento «${d.nombre}» ${descargar ? 'descargado' : 'abierto'}`, p, { referencia: d.empleado_id });

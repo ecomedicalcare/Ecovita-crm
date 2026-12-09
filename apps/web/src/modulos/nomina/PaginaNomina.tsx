@@ -32,7 +32,7 @@ export function PaginaNomina() {
   const [f, setF] = useVista('nomina', INICIAL);
   const poner = useCallback((x: Partial<FiltrosEmpleadosNom>) => setF((a) => ({ ...a, p: 1, pestana: 'empleados', ...x })), [setF]);
   const { datos: r, error } = useConsulta(CLAVE_RESUMEN, resumen);
-  const { datos: par } = useConsulta(CLAVE_PARAMETROS, parametros);
+  const { datos: par, error: errPar } = useConsulta(CLAVE_PARAMETROS, parametros);
   const [ficha, setFicha] = useState<number | null>(null);
   const [baja, setBaja] = useState<EmpleadoNomFila | null>(null);
   const [importar, setImportar] = useState(false);
@@ -56,6 +56,7 @@ export function PaginaNomina() {
       {f.pestana === 'empleados' && <Empleados f={f} poner={poner} editar={editar} abrir={setFicha} nuevo={() => setFicha(0)} importar={() => setImportar(true)} darBaja={setBaja} />}
       {f.pestana === 'estructura' && <Estructura editar={editar} />}
       {f.pestana === 'parametros' && (par ? <Parametros d={par} categoria={<Categoria c={r?.categoria} />} />
+        : errPar ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los parámetros" detalle={String(errPar)} />
         : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>)}
       <ModalFicha id={ficha} editar={editar} onCerrar={() => setFicha(null)} />
       <ModalBaja e={baja} onCerrar={() => setBaja(null)} />

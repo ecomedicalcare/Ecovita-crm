@@ -25,7 +25,7 @@ export function Estructura({ editar }: { editar: boolean }) {
   if (error && !d) return <Vacio error icono="wifi-off" titulo="No se pudo cargar la estructura" detalle={String(error)} />;
   if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   const quitar = async (tipo: TipoEstructura, id: number, nombre: string) => {
-    if (!(await confirmar({ title: `¿Eliminar «${nombre}»?`, icon: 'question', confirmButtonText: 'Eliminar' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Eliminar «${nombre}»?`, icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
     try { toast('ok', (await eliminarEstructura(tipo, id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
   const A = editar ? ' 5.5rem' : '';

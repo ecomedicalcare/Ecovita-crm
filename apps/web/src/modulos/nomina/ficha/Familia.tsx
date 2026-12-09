@@ -21,7 +21,7 @@ async function hacer(p: Promise<{ mensaje: string }>, listo: () => void) {
   try { toast('ok', (await p).mensaje); listo(); } catch (e) { toast('error', (e as Error).message); }
 }
 async function quitar(tipo: 'dependiente' | 'formacion', id: number, nombre: string) {
-  if (!(await confirmar({ title: `¿Quitar «${nombre}»?`, icon: 'question', confirmButtonText: 'Quitar' })).isConfirmed) return;
+  if (!(await confirmar({ title: `¿Quitar «${nombre}»?`, icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
   await hacer(quitarFila(tipo, id), () => undefined);
 }
 

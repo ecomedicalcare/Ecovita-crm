@@ -58,6 +58,7 @@ export async function importarEmpleados(q: Quien, i: unknown, p: Peticion): Prom
   exigirEditar(q);
   const d = validar(importarEmpleadosSchema, i);
   const res: ResultadoImportacion = { nuevos: 0, actualizados: 0, omitidos: [] };
+  const cambiados: number[] = [];
   await tx(async (c) => {
     const lote = (await uno<{ id: number }>(`INSERT INTO nomina.importaciones (archivo, creado_por) VALUES (:a, :uid) RETURNING id::int`,
       { a: d.archivo || null, uid: q.uid }, c))!;
@@ -80,7 +81,7 @@ export async function importarEmpleados(q: Quien, i: unknown, p: Peticion): Prom
         await ej(`UPDATE nomina.empleados SET nombres = :nom, apellidos = :ape, sexo = coalesce(:sexo, sexo), nacimiento = coalesce(:nac, nacimiento),
             telefono = coalesce(:tel, telefono), correo = coalesce(:cor, correo), tipo = :tipo, departamento_id = coalesce(:dep, departamento_id),
             cargo_id = coalesce(:car, cargo_id), actualizado_en = now() WHERE id = :id`, { ...r, id }, c);
-        res.actualizados++;
+        res.actualizados++; cambiados.push(id);
       } else {
         id = (await uno<{ id: number }>(`INSERT INTO nomina.empleados (codigo, nombres, apellidos, documento, sexo, nacimiento, telefono, correo,
             tipo, departamento_id, cargo_id, ingreso, importacion_id, creado_por)
@@ -96,7 +97,8 @@ export async function importarEmpleados(q: Quien, i: unknown, p: Peticion): Prom
     await ej(`UPDATE nomina.importaciones SET nuevos = :n, actualizados = :a, omitidos = :o WHERE id = :id`,
       { n: res.nuevos, a: res.actualizados, o: res.omitidos.length, id: lote.id }, c);
   });
-  await registrarLog(q.uid, 'importar', 'nomina', `Empleados importados de «${d.archivo}»: ${res.nuevos} nuevos, ${res.actualizados} actualizados, ${res.omitidos.length} omitidos`, p);
+  await registrarLog(q.uid, 'importar', 'nomina', `Empleados importados de «${d.archivo}»: ${res.nuevos} nuevos, ${res.actualizados} actualizados, ${res.omitidos.length} omitidos`, p,
+    { nuevos: { actualizados: cambiados } });
   const mensaje = `${res.nuevos} nuevo(s), ${res.actualizados} actualizado(s)${res.omitidos.length ? `, ${res.omitidos.length} omitido(s)` : ''}.`;
   return { ...res, mensaje };
 }

@@ -10,9 +10,11 @@ export function ModalBaja({ e, onCerrar }: { e: EmpleadoNomFila | null; onCerrar
   const hoy = new Date().toLocaleDateString('en-CA');
   const [f, setF] = useState({ salida: hoy, motivo: '' });
   const [ocupado, setOcupado] = useState(false);
-  useEffect(() => { if (e) setF({ salida: hoy, motivo: '' }); }, [e, hoy]);
+  const [err, setErr] = useState(false);
+  useEffect(() => { if (e) { setF({ salida: hoy, motivo: '' }); setErr(false); } }, [e, hoy]);
   const guardar = async () => {
     if (!e) return;
+    if (f.motivo.trim().length < 3) { setErr(true); return; }
     setOcupado(true);
     try { toast('ok', (await darBaja({ id: e.id, ...f, motivo: f.motivo.trim() })).mensaje); onCerrar(); }
     catch (x) { toast('error', (x as Error).message); } finally { setOcupado(false); }
@@ -20,13 +22,14 @@ export function ModalBaja({ e, onCerrar }: { e: EmpleadoNomFila | null; onCerrar
   return (
     <Modal abierto={!!e} onCerrar={onCerrar} icono="user-x" titulo={e ? `Dar de baja a ${e.nombre}` : 'Dar de baja'} subtitulo="Queda su historial; se puede reingresar."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton>
-        <Boton variante="danger" icono="user-x" ocupado={ocupado} disabled={f.motivo.trim().length < 3} onClick={() => void guardar()}>Dar de baja</Boton></>}>
+        <Boton variante="danger" icono="user-x" ocupado={ocupado} onClick={() => void guardar()}>Dar de baja</Boton></>}>
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <Campo etiqueta="Fecha de salida *"><input className="ck-input" type="date" value={f.salida} onChange={(x) => setF({ ...f, salida: x.target.value })} /></Campo>
           <Campo etiqueta="Motivo *"><input className="ck-input" maxLength={300} placeholder="Renuncia, desahucio, fin de contrato…" value={f.motivo}
-            onChange={(x) => setF({ ...f, motivo: x.target.value })} /></Campo>
+            aria-invalid={err || undefined} onChange={(x) => { setF({ ...f, motivo: x.target.value }); setErr(false); }} /></Campo>
         </div>
+        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">Escribe el motivo de la salida (al menos 3 letras).</p>}
         <p className={APOYO}>El cálculo de prestaciones y la liquidación llegarán con la fase de salidas (nom-8).</p>
       </form>
     </Modal>

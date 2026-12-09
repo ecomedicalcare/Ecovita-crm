@@ -12,6 +12,7 @@ import { Campo } from './FormDatos';
  * la carpeta privada y se ven solo con la sesión (nunca un enlace público); cada vista o descarga queda en la bitácora.
  */
 const MAX = 5 * 1024 * 1024;
+const VISIBLES: Record<string, string> = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 const LI = 'flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-dashed border-border py-2 last:border-b-0';
 const peso = (b: number) => (b > 1048576 ? `${nf(b / 1048576, 1)} MB` : `${nf(Math.max(1, Math.round(b / 1024)))} KB`);
 
@@ -36,12 +37,15 @@ export function Documentos({ f, editar }: { f: FichaEmpleado; editar: boolean })
       toast('ok', r.mensaje); setNombre('');
     } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); if (archivo.current) archivo.current.value = ''; }
   };
-  const ver = async (id: number) => {
-    try { const u = URL.createObjectURL(await apiBlob(rutaDocumento(id))); window.open(u, '_blank', 'noopener'); window.setTimeout(() => URL.revokeObjectURL(u), 60_000); }
+  // La vista previa solo abre PDF e imágenes con su tipo fijo: un blob: hereda el origen del CRM y pierde el sandbox de la API.
+  const ver = async (id: number, ext: string) => {
+    const tipoFijo = VISIBLES[ext.toLowerCase()];
+    if (!tipoFijo) { toast('info', 'Este tipo de archivo no se abre aquí: descárgalo.'); return; }
+    try { const u = URL.createObjectURL(new Blob([await apiBlob(rutaDocumento(id))], { type: tipoFijo })); window.open(u, '_blank', 'noopener'); window.setTimeout(() => URL.revokeObjectURL(u), 60_000); }
     catch (e) { toast('error', (e as Error).message); }
   };
   const quitar = async (id: number, n: string) => {
-    if (!(await confirmar({ title: `¿Quitar «${n}»?`, icon: 'question', confirmButtonText: 'Quitar' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Quitar «${n}»?`, icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
     try { toast('ok', (await quitarDocumento(id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
@@ -66,7 +70,7 @@ export function Documentos({ f, editar }: { f: FichaEmpleado; editar: boolean })
             <span className="min-w-0"><b>{d.nombre}</b> · {nombreDe(TIPOS_DOC_EMPLEADO, d.tipo)}<small className="block text-muted-foreground">
               {dia(d.fecha)} · {peso(d.bytes)}{d.por && ` · ${d.por}`}</small></span></span>
           <span className="flex gap-1">
-            <BotonIcono icono="eye" etiqueta={`Ver ${d.nombre}`} onClick={() => void ver(d.id)} />
+            <BotonIcono icono="eye" etiqueta={`Ver ${d.nombre}`} onClick={() => void ver(d.id, d.ext)} />
             <BotonIcono icono="download" etiqueta={`Descargar ${d.nombre}`} onClick={() => void descargarArchivo(rutaDocumento(d.id, true), `${d.nombre}.${d.ext}`).catch((e: Error) => toast('error', e.message))} />
             {editar && <BotonIcono icono="trash-2" etiqueta={`Quitar ${d.nombre}`} onClick={() => void quitar(d.id, d.nombre)} />}
           </span>

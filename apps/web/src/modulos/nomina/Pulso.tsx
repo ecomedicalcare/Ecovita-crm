@@ -35,6 +35,7 @@ const CostoDepartamento = memo(function CostoDepartamento({ d, color }: { d: Res
 
 export function Pulso({ r, filtrar }: { r: ResumenNomina | undefined; filtrar: Filtrar }) {
   const pal = usePaleta();
+  const hoy = new Date().toLocaleDateString('en-CA');
   if (!r) return <div className="ck-card ck-pulse" aria-busy="true"><div className="eco-esqueleto"><i /><i /><i /></div></div>;
   return (
     <div className="ck-card ck-pulse">
@@ -53,10 +54,10 @@ export function Pulso({ r, filtrar }: { r: ResumenNomina | undefined; filtrar: F
         <span className="ck-lbl">Habilitación que vence en 60 días</span>
         {r.vencimientos.length ? (
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
-            {r.vencimientos.map((v, i) => (
-              <li key={i} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
+            {r.vencimientos.map((v) => (
+              <li key={`${v.empleado}·${v.descripcion}·${v.vence}`} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
                 <span className="min-w-0"><b>{v.empleado}</b> · {v.descripcion}</span>
-                <span className={`ck-tag ${v.vence < new Date().toLocaleDateString('en-CA') ? 'ck-tag--danger' : 'ck-tag--warn'} tabular-nums`}>{dia(v.vence)}</span>
+                <span className={`ck-tag ${v.vence < hoy ? 'ck-tag--danger' : 'ck-tag--warn'} tabular-nums`}>{dia(v.vence)}</span>
               </li>))}
           </ul>
         ) : <p className="m-0 text-sm text-muted-foreground">Nada vence en los próximos 60 días: exequátur, colegiaturas y certificaciones al día.</p>}

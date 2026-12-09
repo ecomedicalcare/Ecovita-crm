@@ -28,7 +28,7 @@ function desdeFicha(f: FichaEmpleado): EmpleadoEntrada {
   return { ...d, cuenta: '' };
 }
 
-export function FormDatos({ ficha, alGuardar, setOcupado }: { ficha: FichaEmpleado | null; alGuardar: (id: number) => void; setOcupado: (v: boolean) => void }) {
+export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { ficha: FichaEmpleado | null; alGuardar: (id: number) => void; setOcupado: (v: boolean) => void; editar?: boolean }) {
   const [f, setF] = useState<EmpleadoEntrada>(() => (ficha ? desdeFicha(ficha) : VACIO));
   const [error, setError] = useState<{ campo: string; msg: string } | null>(null);
   const { datos: est } = useConsulta(CLAVE_ESTRUCTURA, estructura);
@@ -57,7 +57,9 @@ export function FormDatos({ ficha, alGuardar, setOcupado }: { ficha: FichaEmplea
       <option value="">{vacio}</option>{ops.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}</select>);
 
   return (
-    <form id={FORM_DATOS} className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+    // Sin permiso de editar, la ficha se lee pero no se cambia (y Enter no envía nada).
+    <form id={FORM_DATOS} noValidate onSubmit={(e) => { e.preventDefault(); if (editar) void guardar(); }}>
+      <fieldset disabled={!editar} className="ck-apilado m-0 min-w-0 border-0 p-0">
       {error && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert"><Icono n="circle-alert" /> {error.msg}</p>}
       <h3 className={TITULO}><Icono n="user-round" /> Persona</h3>
       <div className={CAMPOS}>
@@ -113,6 +115,7 @@ export function FormDatos({ ficha, alGuardar, setOcupado }: { ficha: FichaEmplea
         <Campo etiqueta="Parentesco">{txt('emergencia_parentesco', 40)}</Campo>
       </div>
       <Campo etiqueta="Notas"><textarea className="ck-textarea w-full" maxLength={1000} rows={3} value={f.notas ?? ''} onChange={(e) => pon({ notas: e.target.value })} /></Campo>
+      </fieldset>
     </form>
   );
 }

@@ -39,6 +39,12 @@ const valores = (d: EmpleadoDatos) => ({
   et: d.emergencia_telefono || null, ep: d.emergencia_parentesco || null, notas: d.notas || null,
 });
 
+/** Lo que va a la bitácora al editar: el puesto y el pago, nunca los datos personales (cédula, NSS, contacto, notas). */
+const puestoLog = (v: Record<string, unknown>, cta: unknown) => ({
+  tipo: v.tipo, socio: v.socio, departamento_id: v.dep, cargo_id: v.car, nivel_id: v.niv, centro_costo_id: v.cen,
+  usuario_id: v.usu, medico_id: v.med, ingreso: v.ing, forma_pago: v.fp, cuenta: cta ? 'cambiada' : undefined,
+});
+
 export async function guardarEmpleado(q: Quien, i: unknown, p: Peticion) {
   exigirEditar(q);
   const d = validar(empleadoSchema, i);
@@ -59,7 +65,7 @@ export async function guardarEmpleado(q: Quien, i: unknown, p: Peticion) {
           WHERE id = :id AND deleted_at IS NULL RETURNING id::int`, { ...v, cod: d.codigo, id: d.id }, c);
         if (!r) throw new HttpError(404, 'Empleado no encontrado.', 'no_encontrado');
         if (cta) await guardarCuenta(d.id, cta, c);
-        await registrarLog(q.uid, 'editar', M, `Empleado «${d.nombres} ${d.apellidos}» actualizado`, p, { referencia: d.id, nuevos: { ...v, cuenta: cta ? 'cambiada' : undefined } });
+        await registrarLog(q.uid, 'editar', M, `Empleado «${d.nombres} ${d.apellidos}» actualizado`, p, { referencia: d.id, nuevos: puestoLog(v, cta) });
         return { id: d.id, mensaje: 'Empleado guardado.' };
       }
       const r = (await uno<{ id: number }>(`INSERT INTO nomina.empleados (codigo, nombres, apellidos, documento, sexo, nacimiento,
@@ -97,10 +103,10 @@ export async function cambiarSalario(q: Quien, i: unknown, p: Peticion) {
   if (d.vigente_desde < e.ingreso) throw new HttpError(400, 'El salario no puede regir antes del ingreso.', 'vigente_desde');
   // Dos salarios el mismo día no tienen sentido: el segundo corrige al primero (p. ej. el de ingreso mal escrito).
   // La bitácora guarda el monto anterior. Cuando exista el cierre de nómina (nom-3), no se corrige lo ya pagado.
-  const previo = await uno<{ monto: string }>(`SELECT monto FROM nomina.salarios WHERE empleado_id = :e AND vigente_desde = :f`,
+  const previo = await uno<{ monto: string }>(`SELECT monto FROM nomina.salarios WHERE empleado_id = :e AND vigente_desde = :f AND deleted_at IS NULL`,
     { e: d.empleado_id, f: d.vigente_desde });
   if (previo) {
-    await ej(`UPDATE nomina.salarios SET monto = :m, motivo = :mo, creado_por = :uid WHERE empleado_id = :e AND vigente_desde = :f`,
+    await ej(`UPDATE nomina.salarios SET monto = :m, motivo = :mo, creado_por = :uid WHERE empleado_id = :e AND vigente_desde = :f AND deleted_at IS NULL`,
       { e: d.empleado_id, m: d.monto, f: d.vigente_desde, mo: d.motivo, uid: q.uid });
   } else {
     try {
@@ -179,8 +185,9 @@ export async function quitarFila(q: Quien, i: { id?: unknown; tipo?: unknown }, 
   exigirEditar(q);
   const id = idDe(i.id), t = String(i.tipo) as keyof typeof TABLAS_FILA;
   if (!Object.hasOwn(TABLAS_FILA, t)) throw new HttpError(400, 'Tipo no válido.', 'tipo');
-  const ok = await ej(`UPDATE ${TABLAS_FILA[t]} SET deleted_at = now() WHERE id = :id AND deleted_at IS NULL`, { id });
-  if (!ok) throw new HttpError(404, 'No se encontró el registro.', 'no_encontrado');
-  await registrarLog(q.uid, 'quitar', M, `${t === 'dependiente' ? 'Dependiente' : 'Formación'} ${id} quitado`, p, { referencia: id });
+  const r = await uno<{ empleado_id: number }>(`UPDATE ${TABLAS_FILA[t]} SET deleted_at = now() WHERE id = :id AND deleted_at IS NULL
+    AND empleado_id IN (SELECT id FROM nomina.empleados WHERE deleted_at IS NULL) RETURNING empleado_id::int`, { id });
+  if (!r) throw new HttpError(404, 'No se encontró el registro.', 'no_encontrado');
+  await registrarLog(q.uid, 'quitar', M, `${t === 'dependiente' ? 'Dependiente' : 'Formación'} ${id} quitado`, p, { referencia: r.empleado_id });
   return { mensaje: 'Quitado.' };
 }
