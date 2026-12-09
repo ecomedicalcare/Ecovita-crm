@@ -26,5 +26,5 @@ export async function aceptarCotizacion(cuerpo: unknown, p: Peticion) {
     WHERE id = :id AND aceptada_en IS NULL AND estado = 'emitida' RETURNING id`, { n: d.nombre, doc: d.documento.toUpperCase(), ip: p.ip, id: doc.id });
   if (!ok) throw new HttpError(409, 'Esta cotización ya fue aceptada.', 'aceptada');
   await registrarLog(0, 'aceptar_cotizacion', 'ventas', `Cotización ${doc.numero} aceptada por ${d.nombre} (${d.documento}) desde el enlace`, p, { referencia: doc.id });
-  return { ok: true, msg: 'Cotización aceptada. Gracias: la clínica ya fue notificada.' };
+  return { ok: true, msg: 'Cotización aceptada. Gracias: la clínica ya la ve como aceptada.' };
 }
