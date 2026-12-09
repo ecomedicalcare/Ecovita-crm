@@ -21,7 +21,7 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
    commit corre `npm run verificar`. Las migraciones van en `sql/pg/` y la última es la **080** (fin-13 toma la 081).
 5. `docs/finanzas-traspaso-claude-code.md` es referencia de principios, no el plan (ver su nota inicial).
 
-**Estado al 7-dic-2026**
+**Estado al 9-dic-2026**
 
 | Ronda | Estado |
 |---|---|
@@ -35,18 +35,14 @@ Carlos sigue Finanzas desde otra cuenta de Claude Code. Para empezar:
 | POS (pos-1 a pos-5), flu-1, flu-2 y ag-4 (la factura de un estudio crea su cita) | ✅ Falta la pantalla de ag-4 |
 | **fin-10** Calendario fiscal y 606 a 609 en TXT, borradores de IT-1 e IR-17 | ⏳ El 607/608 incluye las notas de crédito y los ANECF |
 | **fin-11** Tablero Finanzas y Reportes | ⏳ |
-<<<<<<< HEAD
-| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ 13a, 13b y 13c fusionadas; 13d-1 (barrera en PACS y Evaluaciones) fusionada (7-dic, migraciones **081** y **082**, apagadas); 13d-2 (Certificados en borrador con «Emitir», Notas y reporte de salud; migración **083**) fusionada con el PR #314 (8-dic); 13e (urgencias sin factura) fusionada con el PR #316; 13f (crédito aprobado y límite) y 13g (cobro a la vista) fusionadas (8-dic); cierre con los auditores y C80–C96 hecho (8-dic, migración **086**); para encender: permisos, créditos aprobados y `asesor-legal` (`docs/auditoria/flujo-6-clinico.md` §9.3) |
-=======
-| **fin-13** Factura primero: servicios clínicos ligados a la factura | ⏳ 13a, 13b y 13c fusionadas; 13d-1 (barrera en PACS y Evaluaciones) fusionada (7-dic, migraciones **081** y **082**, apagadas); 13d-2 (Certificados en borrador con «Emitir», Notas y reporte de salud; migración **083**) fusionada con el PR #314 (8-dic); siguen 13e … 13g (`docs/auditoria/flujo-6-clinico.md` §9.3) |
->>>>>>> origin/main
-| **fin-14** Integridad contable | ⏳ 14a (cuadre, inmutable, períodos cerrados y `numeric(18,2)` en la base; migración **087**) en PR; siguen 14b idempotencia, 14c IDOR, 14d pruebas |
-| **fin-15** Cotización / Proforma y anticipo de reserva | ⏳ Aprobada (7-dic); después de fin-13 |
+| **fin-13** Factura primero: servicios clínicos ligados a la factura | ✅ Construida y cerrada (13a–13g y cierre, PR #334; migraciones 081–083 y 086), pero **apagada** hasta poner la fecha `fin13_desde`. Antes de encenderla: dar los permisos «Atender sin factura» y «Aprobar crédito a clientes», y cargar las empresas, ARS y convenios con crédito |
+| **fin-14** Integridad contable | ⏳ 14a hecha (PR #337, migración **087**: cuadre, inmutable, períodos cerrados y `numeric(18,2)`); **siguen 14b** idempotencia, 14c IDOR con `public_id`, 14d pruebas del libro mayor y concurrencia, y el cierre |
+| **fin-15** Cotización / Proforma y anticipo de reserva | ⏳ Aprobada (7-dic), sin empezar. Parte de su base ya existe: empresas-5 (#349) guarda la cotización a empresas como cotización de Ventas, y fin-15 la amplía |
 | fin-12 Nómina | Solo cuando Carlos lo pida (`docs/plan-nomina.md`) |
 
-**Orden (Carlos, 7-dic-2026):**
-1. fin-13, con su auditoría flu-6 y la consulta a `asesor-legal` antes de programar.
-2. fin-14 · Integridad contable: los reportes de la DGII salen de estos datos.
+**Orden (Carlos, 7-dic-2026; al día el 9-dic):**
+1. ~~fin-13~~ hecha (apagada hasta `fin13_desde`).
+2. **fin-14b → 14d · Integridad contable (sigue aquí):** los reportes de la DGII salen de estos datos.
    fin-15 · Cotización / Proforma y anticipo de reserva (puede ir antes o después de fin-14; no tocan lo mismo).
 3. fin-10 (depende de las preguntas 2 y 3 del traspaso financiero).
 4. fin-11 (Carlos decide si es pestaña del Dashboard o pantalla propia `/finanzas`; ver `planes.md`).
