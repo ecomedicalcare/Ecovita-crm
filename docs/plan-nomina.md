@@ -123,7 +123,7 @@ Sale de aquí:
 
 Cada monto dice de dónde viene, y nadie paga lo que no aprobó otra persona.
 
-## 2 · Reglas de la República Dominicana (vigentes a nov-2026; **se vuelven a verificar en nom-0**)
+## 2 · Reglas de la República Dominicana (vigentes a nov-2026; **verificadas en nom-0, ver §2a**)
 Los valores **no van en el código**. Van en `nomina.parametros`, con vigencia. Cuando la ley cambia, se agrega una
 fila nueva y cada período usa lo que regía en su fecha.
 
@@ -147,6 +147,27 @@ fila nueva y cada período usa lo que regía en su fecha.
 | Licencias | Maternidad 14 semanas (subsidio SFS); paternidad 2 días; enfermedad con subsidio SFS desde el 4.º día | CT y Ley 87-01 |
 | ARS | La ARS paga en un plazo de 10 días (Ley 87-01, art. 171), pero con **glosas** (objeciones) que bajan o retrasan el pago | Ley 87-01, SISALRIL |
 | Datos personales | Huellas y fotos son datos sensibles: la huella se queda en el reloj; Ecognia guarda solo la marca y, si se usa, la foto, en privado | Ley 172-13 |
+
+### 2a · Verificado en nom-0 (9-dic-2026)
+Lo que se cargará en `nomina.parametros`, con su vigencia. ✓ = fuente oficial leída; ◐ = prensa o guías que coinciden,
+pendiente del documento oficial (el PDF de la TSS da 404 y la nota de Presidencia, 403).
+
+| Parámetro | Valor | Vigencia | Fuente |
+|---|---|---|---|
+| Salario de referencia para topes TSS | RD$ 23,223.00 (antes 21,674.80) | 1-feb-2026 | ◐ TSS Res. 01-2025, según elDinero (4-feb-2026) |
+| Tope AFP / SFS / SRL | 464,460 / 232,230 / 92,892 (20, 10 y 4 salarios) | 1-feb-2026 | ◐ ídem; la aritmética cuadra |
+| AFP | Empleado 2.87 %, empleador 7.10 % (total 9.97 %) | — | ◐ Ley 87-01 mod. por Ley 188-07 |
+| SFS | Empleado 3.04 %, empleador 7.09 % (total 10.13 %) | — | ◐ Ley 188-07 |
+| SRL | Solo el empleador; 1.10 % a 1.30 % según la clase de riesgo | — | ◐ **se toma de la factura de la TSS de la clínica** |
+| ISR asalariados 2026 | Exento hasta 416,220.00; 15 % hasta 624,329.00; 31,216 + 20 % hasta 867,123.00; 79,776 + 25 % encima | 2026 | ✓ DGII, «Escala retención asalariados 2026» |
+| ISR personas físicas 2027 | Exento hasta 480,000.00; 27 % sobre 4,800,000.01; tramos medios 15 % hasta 685,000 y 20 % hasta 910,000 | Ejercicio 2027 | ✓ exento y 27 %: DGII Aviso 10-26 (art. 10); ◐ tramos medios; la DGII publica la tabla en enero |
+| Retención a honorarios (persona física) | 15 % (antes 10 %), según la fecha del **pago** | 1-jul-2026 (IR-17 de julio) | ✓ DGII Aviso 10-26 (art. 17) y respuesta oficial de la DGII |
+| Impuesto a cheques y transferencias | 0.20 % | 3-jul-2026 | ✓ DGII Aviso 10-26 (art. 40); afecta el costo del pago por banco (nom-4) |
+| Salario mínimo no sectorizado | Micro 16,993.20; pequeña 18,421.20; mediana 27,489.60; grande 29,988.00 | 1-feb-2026 | ◐ CNS-01-2025 (EY, Hoy) |
+| INFOTEP | Empleador 1 %; empleado 0.5 % de la bonificación | — | ◐ Ley 116-80 (sin cambio) |
+
+Sin cambio respecto del §2 (Código de Trabajo): jornada y extras, vacaciones, regalía, bonificación, preaviso, cesantía y
+salario diario (÷ 23.83). Antes de nom-3 se vuelve a mirar si la TSS publicó topes nuevos y la tabla 2027 de la DGII.
 
 Cada número tiene una prueba automática con un caso verificado a mano y contra la calculadora oficial. Si una fuente
 oficial contradice esta tabla, manda la fuente y se anota aquí.

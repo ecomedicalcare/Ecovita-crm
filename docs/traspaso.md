@@ -943,7 +943,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     Ficha en `docs/modulos/reportes.md`.
   - **Sigue:** rep-3 (conciliación de inventario).
   - Solo lee Agenda, Ventas e Inventario: no choca con la otra cuenta.
-  - Nómina espera los datos de Carlos (`docs/plan-nomina.md` §8).
+  - **Nómina nom-0 (9-dic, esta cuenta, rama `claude/eloquent-bell-tm52vp`):** parámetros legales verificados
+    (`docs/plan-nomina.md` §2a) y las 12 decisiones del §8 enviadas a Carlos. Falta su respuesta; después, permisos,
+    menú y esquema `nomina` (migración 091 o la que siga en `main`). La otra cuenta no toca Nómina.
 - **Plan de auditoría de la Agenda y luego flu-3 — lo continúa la otra cuenta** (Carlos, 27-nov: «actualiza el traspaso;
   continúo en la otra cuenta»). Plan: `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6; después **flu-3 · Inventario**.
   El plan del CRM completo por capas (`docs/plan-auditoria-crm-completo.md`) queda para el final de la migración.
