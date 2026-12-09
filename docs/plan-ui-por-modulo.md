@@ -36,8 +36,8 @@ siendo la referencia del «cómo» de su tema:
 | Ronda | Qué | Estado |
 |---|---|---|
 | ui-1 | Tokens: radios, elevación, bordes, tiempos y estilos de texto (`estilos/tokens-linea.css`), pestaña «Base» en `/kit` | ✅ PR #359 |
-| lim-0 | Ecognia limpio: inventario de cada conexión y dato del CRM viejo; Carlos responde D1–D5 | ⬜ siguiente |
-| lim-1 | Cortar las conexiones: `/migracion` fuera, sin `MYSQL_*` ni `CRM_PUBLICO_URL`, sin avisos «sigue en el CRM», regla en el CI | ⬜ |
+| lim-0 | Ecognia limpio: inventario de cada conexión y dato del CRM viejo (`docs/modulos/limpio.md`); D1 ✅ solo se quedan los pacientes; Carlos responde D1b–D7 | ✅ inventario · decisiones pendientes |
+| lim-1 | Cortar las conexiones: las migraciones del esquema pasan a Configuración, `/migracion` queda solo con la copia final de pacientes, sin `CRM_PUBLICO_URL`, sin avisos «sigue en el CRM», regla en el CI | ⬜ siguiente |
 | arq-3a | Datos: tiempos límite en el servidor (migración 096) | ✅ |
 | arq-3 | Datos: N+1, trigram/keyset e índices `CONCURRENTLY` (`plan-auditoria-arquitectura.md` §2) | ⬜ |
 | lim-2 | Arranque limpio: respaldo, vaciado con lista blanca (D1) y archivos clínicos borrados; en producción solo con la confirmación de Carlos | ⬜ |

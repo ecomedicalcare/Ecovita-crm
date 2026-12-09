@@ -202,8 +202,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 > **Para el chat nuevo (9-dic):** hay cuatro frentes abiertos y ningún PR pendiente.
 > 0. **Interfaz por módulo:** `docs/plan-ui-por-modulo.md` (mensaje para pegar al final del plan). ui-1 hecha (#359);
->    ahora sigue **lim-0** (Ecognia limpio, `docs/plan-ecognia-limpio.md`: inventario y decisiones D1–D5 de Carlos), luego
->    lim-1 y lim-2 y después ui-2. Carlos decidió: solo Tailwind + piezas Ecognia con Radix por dentro, gráficas con
+>    **lim-0 hecha** (inventario en `docs/modulos/limpio.md`; Carlos: del CRM viejo solo se quedan los
+>    pacientes; faltan sus respuestas D1b–D7). Sigue lim-1 (ojo: `/migracion` también aplica las migraciones del esquema,
+>    que pasan a Configuración antes de borrarla) y lim-2 y después ui-2. Carlos decidió: solo Tailwind + piezas Ecognia con Radix por dentro, gráficas con
 >    Chart.js, «Actualizado hace…» en vez de pull to refresh, liquid rail en el menú y Ecognia sin datos ni conexión con
 >    el CRM viejo (formulario de citas propio en vez de `procesar-cita.php`).
 > 1. **Empresas:** **empresas-6 hecha** (factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y
@@ -213,7 +214,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > 3. **Tailwind + shadcn:** ya no va aparte: es la fase M1 de cada módulo en el plan de interfaz.
 > 4. **Auditoría de arquitectura (9-dic):** `docs/plan-auditoria-arquitectura.md` (10 cuellos de botella, rondas arq-1 …
 >    arq-4 en el plan de interfaz). Carlos aprobó la Fase 1 y las correcciones. **arq-3a hecha** (migración 096, tiempos
->    límite en el servidor) y **arq-1 hecha** (toda gráfica Chart.js pasa por `kit/graficas/Lienzo`). Sigue **lim-0**
+>    límite en el servidor) y **arq-1 hecha** (toda gráfica Chart.js pasa por `kit/graficas/Lienzo`). Sigue **lim-1**
 >    en la Parte A. Migración siguiente: la **097**.
 
 > **9-dic · Finanzas fin-14 (integridad contable):** 14a hecha (PR #337, migración 087: cuadre, inmutable, períodos
