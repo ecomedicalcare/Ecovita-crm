@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NOMBRE_CATEGORIA, escalaVigente, parametroVigente, type ParametroNomina, type ParametrosNomina } from '@ecovita/shared';
 import { Alternar, Celda, Filas, Icono, Vacio, money, nf } from '@/kit';
+import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_PARAMETROS, parametros } from './api';
 import { APOYO, BLOQUE, TITULO } from './clases';
@@ -8,6 +9,7 @@ import { GRUPOS, NOMBRES, dia, valorLegible } from './textos';
 
 const hoy = () => new Date().toLocaleDateString('en-CA');
 const COLS = 'minmax(14rem, 1.6fr) minmax(8rem, .8fr) minmax(7rem, .7fr) minmax(12rem, 1.4fr)';
+const COLS_ISR = 'minmax(10rem, 1fr) minmax(10rem, 1fr) minmax(6rem, .6fr) minmax(8rem, .8fr) minmax(8rem, .8fr)';
 
 /** Marca de verificación: documento oficial leído, o fuentes de prensa que coinciden (plan-nomina §2a). */
 const Verif = ({ v }: { v: ParametroNomina['verificacion'] }) => (v === 'oficial'
@@ -18,8 +20,9 @@ const Verif = ({ v }: { v: ParametroNomina['verificacion'] }) => (v === 'oficial
  * /nomina (nom-0): los parámetros legales con su vigencia y fuente, la escala del ISR y la categoría de la empresa.
  * Empleados, nóminas, honorarios y ponche llegan en las fases siguientes (plan-nomina §7).
  */
-export default function PaginaNomina() {
+export function PaginaNomina() {
   const { datos: d, error } = useConsulta(CLAVE_PARAMETROS, parametros);
+  if (!d && !error) return <EsqueletoModulo cifras={0} pestanas={false} />;
   return (
     <div className="ck-page">
       <header className="ck-header">
@@ -28,9 +31,7 @@ export default function PaginaNomina() {
           <p className="ck-sub">Las reglas de ley con que se calcula la nómina: cada valor con su fuente y desde cuándo rige.</p>
         </div>
       </header>
-      {error && !d ? <Vacio error icono="wifi-off" titulo={error} />
-        : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-          : <Contenido d={d} />}
+      {d ? <Contenido d={d} /> : <Vacio error icono="circle-alert" titulo={error ?? 'No se pudieron cargar los parámetros.'} />}
     </div>
   );
 }
@@ -41,7 +42,7 @@ function Contenido({ d }: { d: ParametrosNomina }) {
   return (
     <section className="ck-apilado">
       <Categoria d={d} />
-      {GRUPOS.map(([k, titulo, claves]) => {
+      {[...GRUPOS, otros(vigentes)].map(([k, titulo, claves]) => {
         const filas = claves.map((c) => vigentes.find((p) => p.clave === c)).filter((p): p is ParametroNomina => !!p);
         return filas.length ? (
           <section key={k} className="ck-card ck-lista" aria-label={titulo}>
@@ -50,7 +51,7 @@ function Contenido({ d }: { d: ParametrosNomina }) {
               {filas.map((p) => (
                 <div key={p.clave} role="row" className="ck-fila">
                   <div className="ck-fila__main ck-fila__t" role="cell"><b>{NOMBRES[p.clave] ?? p.clave}</b>{p.nota && <small>{p.nota}</small>}</div>
-                  <Celda etiqueta="Valor"><b className="tabular-nums">{valorLegible(p)}</b></Celda>
+                  <Celda etiqueta="Valor"><b className="tabular-nums">{valorLegible(p, vigentes)}</b></Celda>
                   <Celda etiqueta="Desde"><span className="tabular-nums">{dia(p.vigenteDesde)}</span></Celda>
                   <Celda etiqueta="Fuente"><span className="flex flex-wrap items-center gap-2">{p.fuente} <Verif v={p.verificacion} /></span></Celda>
                 </div>
@@ -62,6 +63,12 @@ function Contenido({ d }: { d: ParametrosNomina }) {
       <EscalaIsr d={d} />
     </section>
   );
+}
+
+/** Lo que la base tenga y no esté en ningún grupo sale en «Otros»: nunca se pierde un parámetro. */
+function otros(vigentes: ParametroNomina[]): [string, string, string[]] {
+  const en = new Set(GRUPOS.flatMap(([, , c]) => c));
+  return ['otros', 'Otros', vigentes.map((p) => p.clave).filter((c) => !en.has(c))];
 }
 
 function Categoria({ d }: { d: ParametrosNomina }) {
@@ -87,13 +94,14 @@ function EscalaIsr({ d }: { d: ParametrosNomina }) {
         <h2 className={TITULO}>Escala anual del ISR de asalariados</h2>
         {anios.length > 1 && <Alternar etiqueta="Año de la escala" valor={anio} onCambiar={setAnio} opciones={anios.map((a) => ({ valor: a, etiqueta: a }))} />}
       </div>
-      <Filas etiqueta="Tramos del ISR" cols="minmax(10rem, 1fr) minmax(6rem, .6fr) minmax(8rem, .8fr) minmax(8rem, .8fr)" cabeceras={['Renta anual desde', 'Tasa', 'Monto fijo', 'Fuente']} acciones={false}>
-        {escala.map((t) => (
+      <Filas etiqueta="Tramos del ISR" cols={COLS_ISR} cabeceras={['Renta anual desde', 'Hasta', 'Tasa', 'Monto fijo', 'Verificación']} acciones={false}>
+        {escala.map((t, i) => (
           <div key={t.desde} role="row" className="ck-fila">
             <div className="ck-fila__main ck-fila__t" role="cell"><b className="tabular-nums">{money(t.desde)}</b></div>
+            <Celda etiqueta="Hasta"><span className="tabular-nums">{escala[i + 1] ? money(escala[i + 1]!.desde - 0.01) : 'En adelante'}</span></Celda>
             <Celda etiqueta="Tasa"><span className="tabular-nums">{t.tasa ? `${nf(t.tasa, 0)} %` : 'Exento'}</span></Celda>
-            <Celda etiqueta="Monto fijo"><span className="tabular-nums">{money(t.fijo)}</span></Celda>
-            <Celda etiqueta="Fuente"><Verif v={t.verificacion} /></Celda>
+            <Celda etiqueta="Monto fijo"><span className="tabular-nums">{t.fijo ? money(t.fijo) : 'Sin monto fijo'}</span></Celda>
+            <Celda etiqueta="Verificación"><Verif v={t.verificacion} /></Celda>
           </div>
         ))}
       </Filas>

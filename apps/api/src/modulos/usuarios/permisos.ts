@@ -16,7 +16,9 @@ const PADRE: Record<string, string | null> = Object.fromEntries(
 const todos = (v: number): Valores => Object.fromEntries(PERMISOS.map((k) => [k, v]));
 
 const NO_ADMIN = ['puede_eliminar_perm_pacientes', 'puede_eliminar_perm_medicos', 'puede_eliminar_perm_certificados', 'puede_eliminar_perm_pacs',
-  'puede_vaciar_papelera_indicaciones', 'puede_eliminar_permanente', 'puede_vaciar_papelera', 'puede_ver_compatibilidad_php', 'puede_reabrir_periodos'];
+  'puede_vaciar_papelera_indicaciones', 'puede_eliminar_permanente', 'puede_vaciar_papelera', 'puede_ver_compatibilidad_php', 'puede_reabrir_periodos',
+  // Nómina (nom-0, plan-nomina §0.1/§0.6): salarios y honorarios solo para quien se los asignen; nunca por la plantilla del rol
+  'puede_ver_nomina', 'puede_calcular_nomina', 'puede_aprobar_nomina', 'puede_pagar_nomina', 'puede_ver_honorarios', 'puede_gestionar_ponche'];
 const ECO = ['puede_usar_eco', 'puede_eco_agenda', 'puede_eco_pacs', 'puede_eco_evaluaciones', 'puede_eco_inventario', 'puede_eco_tareas', 'puede_eco_certificados'];
 const VISOR = ['puede_ver_citas', 'puede_ver_tareas', 'puede_ver_pacientes', 'puede_ver_historia_clinica', 'puede_ver_evaluaciones', 'puede_ver_medicos', 'puede_ver_indicaciones',
   'puede_ver_vademecum', 'puede_ver_certificados', 'puede_ver_pacs', 'puede_ver_items', 'puede_ver_inventario', 'puede_ver_dashboard', 'puede_ver_estadisticas', 'puede_ver_graficos', ...ECO];

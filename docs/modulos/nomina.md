@@ -33,3 +33,17 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).
 - Modelo del reloj ZKTeco, con ADMS y de preferencia HTTPS (antes de pon-3).
+
+## Cierre de nom-0 (9-dic-2026)
+- `npm run verificar` en verde; `auditar-kit` 100 %; responsive sin fallas de 240 a 1440 px en `/nomina`.
+- auditor-ui y auditor-seguridad: aplicados los arreglos del módulo (grupo «Otros», topes en RD$, tarjeta del kit,
+  `EsqueletoModulo`, precarga, export con nombre, escala ISR con «hasta», nombres claros, permisos de nómina fuera de
+  la plantilla del rol `admin` con su prueba, `Object.hasOwn` en la ruta, llaves foráneas y límites de ventas 2025).
+- Regla de tamaño confirmada: Ley 187-17 art. 2 párr. I, predomina la variable superior.
+
+## Propuestas al kit (esperan a Carlos; tocan todos los módulos)
+1. `Filas` corta con «…» el nombre de la fila en el celular (`kit/estilos/09-listas.css`): una variante que envuelva el
+   texto, porque la regla es que nada se corte.
+2. Una variante de `Celda` y de la cabecera para cifras a la derecha (plan §0.4).
+3. Fila de `Filas` en el celular más compacta (Valor y Desde en dos columnas).
+4. Nómina con la plantilla completa (tarjetas de cifra, `PestanasGoo` y «Resumen») desde nom-1, cuando haya empleados.

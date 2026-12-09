@@ -13,20 +13,25 @@ export const GRUPOS: [string, string, string[]][] = [
 ];
 
 export const NOMBRES: Record<string, string> = {
-  tss_salario_referencia: 'Salario de referencia para los topes', tss_tope_afp_salarios: 'Tope de AFP (salarios)',
-  tss_tope_sfs_salarios: 'Tope de SFS (salarios)', tss_tope_srl_salarios: 'Tope de riesgos laborales (salarios)',
+  tss_salario_referencia: 'Salario de referencia para los topes', tss_tope_afp_salarios: 'Tope de AFP',
+  tss_tope_sfs_salarios: 'Tope de SFS', tss_tope_srl_salarios: 'Tope de riesgos laborales',
   afp_empleado: 'AFP del empleado', afp_empleador: 'AFP del empleador', sfs_empleado: 'SFS del empleado', sfs_empleador: 'SFS del empleador',
   srl_empleador: 'Riesgos laborales del empleador', infotep_empleador: 'INFOTEP del empleador', infotep_empleado_bonificacion: 'INFOTEP del empleado (bonificación)',
   retencion_honorarios_pf: 'Retención a honorarios de persona física', impuesto_transferencias: 'Impuesto a cheques y transferencias',
   salario_minimo_micro: 'Mínimo en microempresa', salario_minimo_pequena: 'Mínimo en pequeña empresa',
   salario_minimo_mediana: 'Mínimo en mediana empresa', salario_minimo_grande: 'Mínimo en gran empresa',
-  mipyme_micro_max_trabajadores: 'Microempresa: hasta trabajadores', mipyme_pequena_max_trabajadores: 'Pequeña: hasta trabajadores',
-  mipyme_mediana_max_trabajadores: 'Mediana: hasta trabajadores', mipyme_micro_max_ventas: 'Microempresa: ventas anuales hasta',
-  mipyme_pequena_max_ventas: 'Pequeña: ventas anuales hasta', mipyme_mediana_max_ventas: 'Mediana: ventas anuales hasta',
+  mipyme_micro_max_trabajadores: 'Microempresa: máximo de trabajadores', mipyme_pequena_max_trabajadores: 'Pequeña: máximo de trabajadores',
+  mipyme_mediana_max_trabajadores: 'Mediana: máximo de trabajadores', mipyme_micro_max_ventas: 'Microempresa: máximo de ventas al año',
+  mipyme_pequena_max_ventas: 'Pequeña: máximo de ventas al año', mipyme_mediana_max_ventas: 'Mediana: máximo de ventas al año',
   salario_diario_divisor: 'Divisor del salario diario', jornada_semanal_horas: 'Jornada semanal (horas)',
 };
 
-export function valorLegible(p: ParametroNomina): string {
+/** Los topes de la TSS se guardan en salarios de referencia; en pantalla sale el dinero, que es lo que importa. */
+const TOPES = new Set(['tss_tope_afp_salarios', 'tss_tope_sfs_salarios', 'tss_tope_srl_salarios']);
+
+export function valorLegible(p: ParametroNomina, vigentes: readonly ParametroNomina[]): string {
+  const ref = vigentes.find((x) => x.clave === 'tss_salario_referencia')?.valor;
+  if (TOPES.has(p.clave) && ref) return money(p.valor * ref);
   if (p.unidad === 'pct') return `${nf(p.valor, 2)} %`;
   if (p.unidad === 'rd') return money(p.valor);
   return nf(p.valor, p.unidad === 'factor' ? 2 : 0);

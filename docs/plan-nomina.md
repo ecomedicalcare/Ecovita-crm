@@ -172,8 +172,8 @@ salario diario (÷ 23.83). Antes de nom-3 se vuelve a mirar si la TSS publicó t
 ### 2b · Tamaño de la empresa y salario mínimo que se vigila (investigado el 9-dic-2026)
 - **La regla:** el Comité Nacional de Salarios clasifica con los criterios de la Ley 488-08 modificada por la Ley 187-17:
   **cantidad de trabajadores y ventas brutas anuales**. Si los dos criterios dan escalas distintas, **predomina la
-  superior** (Res. CNS-01-2023 y siguientes). Topes de la ley: micro hasta 10 trabajadores, pequeña de 11 a 50, mediana de
-  51 a 150; las ventas se indexan cada año por resolución del MICM (la Res. 79-2025 subió el de micro a RD$ 11,419,854.62).
+  superior** (Ley 187-17 art. 2 párr. I, «la variable superior»; lo aplican las Res. CNS). Topes de la ley: micro hasta 10 trabajadores, pequeña de 11 a 50, mediana de
+  51 a 150; las ventas se indexan cada año por el IPC y las publica el MICM (2025: micro hasta RD$ 11,419,854.62, pequeña hasta 77,084,018.72, mediana hasta 288,351,329.30).
   ◐ Fuentes: Ley 187-17, boletín MICM 2020, Hoy (Consultorio Laboral CNS-01-2025).
 - **Cómo lo hacen otros sistemas:** las nóminas comerciales de RD (Alegra y similares) piden escoger la categoría a mano
   y no la recalculan. Ecognia tiene las dos cifras: los empleados activos (Nómina) y las ventas (Finanzas).

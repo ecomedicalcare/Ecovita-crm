@@ -945,7 +945,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - Solo lee Agenda, Ventas e Inventario: no choca con la otra cuenta.
   - **Nómina nom-0 (9-dic, esta cuenta, rama `claude/eloquent-bell-tm52vp`):** Carlos aprobó las decisiones (plan §8a; sin
     comisión por referir). Hechos: parámetros verificados (§2a), tamaño de empresa automático (§2b), ZKTeco ADMS (§3a),
-    migración **091**, 6 permisos, menú Finanzas › Nómina y pantalla de parámetros. **Sigue nom-1 solo con su aprobación.**
+    migración **091**, 6 permisos, menú Finanzas › Nómina y pantalla de parámetros; cerrado con auditores y PR.
+    **Carlos aprobó nom-1 (9-dic)**: empleados, salarios, departamentos, cargos y el cálculo del tamaño de la empresa,
+    en un chat nuevo. Propuestas al kit pendientes en `docs/modulos/nomina.md`.
     La otra cuenta no toca Nómina. La siguiente migración libre es la **092**.
 - **Plan de auditoría de la Agenda y luego flu-3 — lo continúa la otra cuenta** (Carlos, 27-nov: «actualiza el traspaso;
   continúo en la otra cuenta»). Plan: `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6; después **flu-3 · Inventario**.
