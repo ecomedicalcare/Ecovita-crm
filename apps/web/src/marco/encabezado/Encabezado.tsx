@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { trasPintar } from '@/lib/trasPintar';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { alternarTemaGota, Icono, IconoLucide, useTema } from '@/kit';
@@ -78,8 +79,8 @@ export function Encabezado() {
       }
     };
     window.addEventListener('scroll', alScroll, { passive: true });
-    revisar();
-    return () => window.removeEventListener('scroll', alScroll);
+    const cancelar = trasPintar(revisar); // después de pintar: leer scrollY al montar forzaba un recálculo de estilos
+    return () => { window.removeEventListener('scroll', alScroll); cancelar(); };
   }, []);
 
   // «Nueva cita» salió del menú lateral (más espacio para los módulos): ahora es un botón del header

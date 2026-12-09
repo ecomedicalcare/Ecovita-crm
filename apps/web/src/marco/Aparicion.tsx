@@ -39,7 +39,9 @@ export function Aparicion({ children }: { children: ReactNode }) {
       // En orden de lectura
       candidatos.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
       for (const el of candidatos) {
-        if (vistos.has(el)) continue;
+        // La página entera nunca emerge, solo sus bloques: si se animaba completa (pasaba cuando aún no tenía tarjetas),
+        // Chrome lo contaba como un salto de toda la pantalla (0,079 en Órdenes; plan de rendimiento, 8-dic-2026)
+        if (vistos.has(el) || el.matches('.ck-page')) continue;
         vistos.add(el);
         el.style.setProperty('--eco-i', String(Math.min(n++, MAX)));
         el.classList.add('eco-aparece');

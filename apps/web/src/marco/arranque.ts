@@ -1,5 +1,5 @@
 import { matchPath } from 'react-router-dom';
-import { tokens } from '@/lib/api';
+import { refrescoInicial, tokens } from '@/lib/api';
 import { traerPantalla } from '@/modulos/cargarPantalla';
 import { MODULOS } from '@/modulos/registro';
 import { adelantarPreferencias } from './encabezado/usePreferencias';
@@ -17,6 +17,7 @@ export const moduloDe = (pathname: string) => MODULOS.find((m) => matchPath(m.ru
 export function adelantarArranque() {
   const m = moduloDe(location.pathname);
   if (m) traerPantalla(m.Pagina);
+  void refrescoInicial(); // la sesión, sin esperar a que React monte la app
   tokens.alEntrar(() => {
     precargarMarco();
     adelantarPreferencias();

@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { trasPintar } from '@/lib/trasPintar';
 import { REDUCIDO } from '../formato';
 import { Bandera } from '../Bandera';
 import { Icono } from '../Icono';
@@ -71,9 +72,11 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
     const medir = () => mov.current?.posicionar(tabDe(previa.current));
     const ro = new ResizeObserver(medir);
     ro.observe(nav.current!);
-    void document.fonts?.ready.then(medir);
+    // Sin esperar document.fonts.ready (8-dic-2026): Ecognia usa la letra del sistema, y leerlo al montar obligaba a
+    // calcular los estilos a mitad del arranque. El ResizeObserver ya remide si algo cambia de tamaño.
     window.addEventListener('load', medir);
-    const raf = requestAnimationFrame(() => {
+    // La pastilla está oculta hasta «is-ready»: se mide después del primer pintado, así no retrasa el título
+    const cancelar = trasPintar(() => {
       medir();
       b.classList.add('is-ready');
       pista.current?.revelar(tabDe(previa.current));
@@ -81,7 +84,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
     return () => {
       ro.disconnect();
       window.removeEventListener('load', medir);
-      cancelAnimationFrame(raf);
+      cancelar();
     };
   }, [filtroId, pista]);
 
@@ -96,8 +99,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
         p.hidden = k !== activa;
         p.classList.toggle('is-active', k === activa);
       });
-      previa.current = activa;
-      m.posicionar(hacia);
+      previa.current = activa; // la posición la pone el montaje después de pintar (trasPintar)
       return;
     }
     if (previa.current === activa) return;

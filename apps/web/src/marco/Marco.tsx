@@ -32,14 +32,16 @@ export function Marco() {
   useEffect(() => escucharTransiciones(navegar), [navegar]);
   // La altura solo se pone al cambiar de pantalla; cambiar un filtro, una pestaña o una vista (?vista, ?tab…) no mueve la página
   // (pedido de Carlos, 21-nov-2026: «Por paciente | Por estudio», Urgentes, ECO/RX y las pestañas la subían).
-  const previa = useRef(pathname);
+  const previa = useRef(pathname), primera = useRef(true);
   useLayoutEffect(() => {
-    if (previa.current !== pathname) { previa.current = pathname; soltarAlturaSostenida(); ponerScroll(); } else sostenerAltura();
+    // Al montar no hay altura que sostener: medirla ahí forzaba un recálculo de estilos antes del primer pintado
+    if (primera.current) primera.current = false;
+    else if (previa.current !== pathname) { previa.current = pathname; soltarAlturaSostenida(); ponerScroll(); } else sostenerAltura();
     avisarRuta();
     // Personalizar: el panel (inicio) y las demás páginas pueden tener fondos distintos
     document.documentElement.setAttribute('data-pz-inicio', pathname === '/' || pathname === '/inicio' ? '1' : '0');
   }, [pathname, search]);
-  useLayoutEffect(() => { ponerScroll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { ponerScroll(true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Si se llega con el telón puesto (al abrir la app o al entrar): la E vuela al logo del menú y descubre el sistema
   // y, al terminar, el pulso neuronal de entrada recorre el CRM (entrada.ts)
   useEffect(() => { const conTelon = telonActivo(); void telonAbrir('.crm-sidebar-logo').then(() => conTelon && entradaCrm()); }, []);

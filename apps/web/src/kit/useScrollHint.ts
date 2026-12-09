@@ -1,3 +1,4 @@
+import { trasPintar } from '@/lib/trasPintar';
 import { useEffect, useRef, type RefObject } from 'react';
 import { REDUCIDO } from './formato';
 
@@ -84,6 +85,7 @@ export function useScrollHint(
 
     // Empujoncito único por sesión: enseña que la barra se mueve
     let tEmpujon = 0;
+    let sinEmpujon = () => {};
     if (!REDUCIDO && opts.empujon !== false) {
       let vio = false;
       try {
@@ -91,7 +93,9 @@ export function useScrollHint(
       } catch {
         // sin sessionStorage
       }
-      if (!vio && sc.scrollWidth - sc.clientWidth > 24 && sc.scrollLeft <= 0) {
+      // Las medidas, después de pintar (plan de rendimiento): leerlas al montar retrasaba el título
+      if (!vio) sinEmpujon = trasPintar(() => {
+        if (sc.scrollWidth - sc.clientWidth <= 24 || sc.scrollLeft > 0) return;
         try {
           sessionStorage.setItem('crmShNudge', '1');
         } catch {
@@ -109,12 +113,14 @@ export function useScrollHint(
           };
           requestAnimationFrame(paso);
         }, 900);
-      }
+      });
     }
-    actualizar();
+    const sinPintar = trasPintar(actualizar);
 
     return () => {
       window.clearTimeout(tEmpujon);
+      sinEmpujon();
+      sinPintar();
       sc.removeEventListener('scroll', pedir);
       sc.removeEventListener('wheel', rueda);
       window.removeEventListener('resize', pedir);

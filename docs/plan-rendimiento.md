@@ -57,9 +57,29 @@ La línea base de hoy está en `docs/rendimiento/linea-base.json` (fase 0). Cada
   pantalla, con los mismos contenedores del kit. Las cifras de Órdenes y Recetas (`docmed/Pulso`) y las de dinero
   (`kit/PulsoDinero`) ahora cargan con el alto real, así que lo de abajo ya no salta. `medir.cjs` mide también cuándo
   sale el esqueleto.
-- **Pendiente de Carlos:** (1) la entrada de los bloques (`aparicion.css`) combina desplazamiento y desenfoque, y Chrome
-  lo cuenta como salto de 0,079 en Órdenes; quitar uno de los dos lo arregla. (2) En Contabilidad, las alertas aparecen
-  encima de las tarjetas cuando llegan (salto de 0,02); se pueden mover debajo.
+- **Aprobado y hecho (Carlos, 8-dic):** la entrada de los bloques ya no se desenfoca, y las alertas de Contabilidad van
+  debajo de Salud contable y Saldos de hoy.
+- **Saltos por debajo de 0,02 (`docs/rendimiento/fase-2b.json`):** la causa grande era `Aparicion`, que animaba la
+  página entera cuando todavía no tenía tarjetas, y Chrome lo contaba como salto de toda la pantalla (0,079 en
+  Órdenes). Ahora solo emergen los bloques. En Inicio, el subtítulo ya muestra el período y «Actualizando…» mientras
+  carga, así que no crece al llegar los datos.
+- **Por qué el título no baja de 1,5 s (análisis del 8-dic, perfil modesto y caché vacía):**
+
+  | Tramo | Tiempo | Causa |
+  |---|---|---|
+  | HTML | 0,26 s | una ida y vuelta de la red (150 ms) |
+  | Código principal | 0,6 s | 245 KB comprimidos a 6 Mbps |
+  | Sesión y pantalla | 0,3 s | ahora en paralelo (antes la sesión esperaba a React) |
+  | Armar marco y página | ~0,5 s | React con el procesador ×4 |
+  | Estilos | 0,45–0,9 s | una hoja de 480 KB (1458 selectores) que se recalculaba unas 15 veces |
+
+  Arreglado: la sesión arranca apenas carga el código, y el aviso «hay sesión» ya dispara el marco y las preferencias
+  (fallaba porque `refrescar()` no pasaba por `tokens.set`). Las mediciones de adorno (pastilla de las pestañas,
+  rayita del menú, cabecera pegada, aviso de desplazamiento y buscador) esperan a que se pinte la página
+  (`lib/trasPintar.ts`), y ya no se espera `document.fonts.ready`. Los recálculos antes del título bajaron de 888 a
+  ~450 ms.
+  Medido: apagar la red, el vidrio o el movimiento cambia el título menos de 10 %; no son la causa. Lo que falta pasa
+  por **partir la hoja de estilos por módulo** (la migración CSS) y **aligerar el marco** que se arma en cada visita.
 
 ### Fase 3 · Fluidez, sin quitar nada
 - **Red neuronal:** se dibuja fuera del hilo principal (OffscreenCanvas en un worker). **Solo se pausa con una ventana

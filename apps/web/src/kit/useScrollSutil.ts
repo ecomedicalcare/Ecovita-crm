@@ -1,3 +1,4 @@
+import { trasPintar } from '@/lib/trasPintar';
 import { useEffect, type RefObject } from 'react';
 
 /**
@@ -44,13 +45,17 @@ export function useScrollSutil(
       raya.style.height = `${h}px`;
       raya.style.top = `${nav.offsetTop + ((nav.clientHeight - h) * top) / max}px`;
     };
+    // Una medición por cuadro como mucho (plan de rendimiento, 8-dic-2026): leer scrollHeight obliga a recalcular el
+    // diseño, y al abrir la app se llamaba muchas veces seguidas mientras se armaba la página.
+    let cuadro = 0;
+    const pedir = () => { if (!cuadro) cuadro = requestAnimationFrame(() => { cuadro = 0; medir(); }); };
     const alMover = () => {
-      medir();
+      pedir();
       raya.classList.add('is-on');
       window.clearTimeout(t);
       t = window.setTimeout(() => raya.classList.remove('is-on'), 900);
     };
-    const tarde = () => window.setTimeout(medir, 450);
+    const tarde = () => window.setTimeout(pedir, 450);
 
     // Arrastrar la rayita con el mouse (o el dedo): mueve el menú en proporción
     let y0 = 0;
@@ -79,20 +84,22 @@ export function useScrollSutil(
     };
     if (fija) raya.addEventListener('pointerdown', agarrar);
     nav.addEventListener('scroll', alMover, { passive: true });
-    nav.addEventListener('transitionend', medir);
+    nav.addEventListener('transitionend', pedir);
     nav.addEventListener('click', tarde);
-    window.addEventListener('resize', medir);
+    window.addEventListener('resize', pedir);
     const sb = caja?.current ? null : document.getElementById('crmSidebar');
-    sb?.addEventListener('transitionend', medir);
-    medir();
-    const t2 = window.setTimeout(medir, 600);
+    sb?.addEventListener('transitionend', pedir);
+    const sinPintar = trasPintar(medir); // la primera medida, después de pintar: no retrasa el título
+    const t2 = window.setTimeout(pedir, 600);
 
     return () => {
       nav.removeEventListener('scroll', alMover);
-      nav.removeEventListener('transitionend', medir);
+      nav.removeEventListener('transitionend', pedir);
       nav.removeEventListener('click', tarde);
-      window.removeEventListener('resize', medir);
-      sb?.removeEventListener('transitionend', medir);
+      window.removeEventListener('resize', pedir);
+      sb?.removeEventListener('transitionend', pedir);
+      cancelAnimationFrame(cuadro);
+      sinPintar();
       window.clearTimeout(t);
       window.clearTimeout(t2);
       raya.removeEventListener('pointerdown', agarrar);

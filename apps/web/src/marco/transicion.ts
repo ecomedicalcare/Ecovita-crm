@@ -28,7 +28,9 @@ const esperarRuta = () => new Promise<void>((ok) => { alPintar = ok; window.setT
 const posiciones = new Map<string, number>();
 export const guardarScroll = () => posiciones.set(clave(), window.scrollY);
 /** Al llegar a una pantalla: si ya se visitó vuelve a su altura; si es nueva, arriba. */
-export function ponerScroll() {
+export function ponerScroll(alAbrir = false) {
+  // Al abrir la app sin posición guardada ya se está arriba: mover el scroll forzaba un recálculo antes de pintar
+  if (alAbrir && !posiciones.has(clave())) return;
   const y = posiciones.get(clave()) ?? 0;
   window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
 }
