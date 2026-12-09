@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Boton } from './Boton';
 import { Cifras, CifrasGrandes, type Cifra } from './Cifras';
 import { Panel } from './Panel';
+import { TarjetasCifra } from './TarjetasCifra';
 
 /**
  * Cifras con su «Resumen» (plantilla de página, opción A de Carlos, 9-dic-2026): arriba solo las pastillas con las
@@ -9,16 +10,25 @@ import { Panel } from './Panel';
  * «Resumen». Así la lista sube y no se pierde nada. El panel abre con las cifras grandes (las 4 primeras o `destacadas`),
  * luego la gráfica principal a lo ancho con su 2D·3D y debajo las tarjetas de dos en dos (`.ck-resumen`).
  */
-export function FranjaResumen({ cifras, destacadas, etiqueta, titulo, meta, children }:
-  { cifras: Cifra[]; destacadas?: Cifra[]; etiqueta?: string; titulo: ReactNode; meta?: ReactNode; children: ReactNode | ((cerrar: () => void) => ReactNode) }) {
+export function FranjaResumen({ cifras, destacadas, etiqueta, titulo, meta, tarjetas, cabecera, children }: {
+  cifras: Cifra[]; destacadas?: Cifra[]; etiqueta?: string; titulo: ReactNode; meta?: ReactNode;
+  /** Tarjetas de cifra en vez de pastillas (Carlos, 9-dic-2026). */
+  tarjetas?: boolean;
+  /** Arriba del panel, en vez de las cifras grandes: la pieza propia del módulo (su identidad). */
+  cabecera?: ReactNode;
+  children: ReactNode | ((cerrar: () => void) => ReactNode);
+}) {
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
   return (
     <>
-      <Cifras cifras={cifras} etiqueta={etiqueta}
-        extra={<Boton variante="ghost" icono="sparkles" aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}>Resumen</Boton>} />
+      {tarjetas
+        ? <TarjetasCifra cifras={cifras} etiqueta={etiqueta} extra={<Boton variante="ghost" icono="sparkles" className="self-center max-md:col-span-full"
+            aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}>Resumen</Boton>} />
+        : <Cifras cifras={cifras} etiqueta={etiqueta}
+          extra={<Boton variante="ghost" icono="sparkles" aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}>Resumen</Boton>} />}
       <Panel abierto={abierto} onCerrar={cerrar} antetitulo="Resumen" iconoAntetitulo="sparkles" nombre={titulo} meta={meta} ancho>
-        <div className="ck-resumen"><div className="ck-resumen__rejilla"><CifrasGrandes cifras={destacadas ?? cifras.slice(0, 4)} />{typeof children === 'function' ? children(cerrar) : children}</div></div>
+        <div className="ck-resumen"><div className="ck-resumen__rejilla">{cabecera ?? <CifrasGrandes cifras={destacadas ?? cifras.slice(0, 4)} />}{typeof children === 'function' ? children(cerrar) : children}</div></div>
       </Panel>
     </>
   );

@@ -70,7 +70,7 @@ export interface FilaMedico {
 export interface ListaMedicos { rows: FilaMedico[]; conteos: Record<VistaMedicos, number> }
 export interface ResumenMedicos {
   kpi: { total: number; activos: number; especialidades: number; sinUsuario: number; sinDocumentos: number; consultasHoy: number; citasHoy: number; evaluaciones: number; notas: number };
-  actividad: { id: number; nombre: string; n: number; hoy: number }[];
+  actividad: { id: number; nombre: string; n: number; hoy: number; foto: string | null; sexo: string | null }[];
   empresas: { id: number; nombre: string; pend: number }[];
   /** Consultas por día de las últimas 5 semanas (fecha ISO, la más vieja primero). */
   dias: { f: string; n: number }[];

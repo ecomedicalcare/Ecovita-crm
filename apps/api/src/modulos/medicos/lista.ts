@@ -61,7 +61,7 @@ export async function resumen(): Promise<ResumenMedicos> {
   const vc = cons ? await vivo('clinico.hc_consultas', 'c') : '';
   const act = cons
     ? await sel<Record<string, unknown>>(
-        `SELECT m.id, m.nombre, m.apellido, m.sexo, count(c.id) AS n, count(c.id) FILTER (WHERE c.fecha_consulta::date = current_date) AS hoy FROM clinico.medicos m
+        `SELECT m.id, m.nombre, m.apellido, m.sexo, m.foto, count(c.id) AS n, count(c.id) FILTER (WHERE c.fecha_consulta::date = current_date) AS hoy FROM clinico.medicos m
            LEFT JOIN clinico.hc_consultas c ON c.medico_id = m.id AND c.fecha_consulta >= current_date - 30${vc}
           WHERE m.activo AND m.deleted_at IS NULL GROUP BY m.id ORDER BY n DESC, m.apellido LIMIT 8`,
       )
@@ -99,7 +99,8 @@ export async function resumen(): Promise<ResumenMedicos> {
       sinDocumentos: docs.filter((d) => !tieneArchivo(d.f) || !tieneArchivo(d.s)).length, consultasHoy: hoy, citasHoy,
       evaluaciones: await borr('clinico.evaluaciones'), notas: await borr('clinico.notas_evolucion'),
     },
-    actividad: act.map((a) => ({ id: n(a.id), nombre: `${String(a.sexo).toUpperCase() === 'F' ? 'Dra.' : 'Dr.'} ${nombreDe(a)}`, n: n(a.n), hoy: n(a.hoy) })),
+    actividad: act.map((a) => ({ id: n(a.id), nombre: `${String(a.sexo).toUpperCase() === 'F' ? 'Dra.' : 'Dr.'} ${nombreDe(a)}`, n: n(a.n), hoy: n(a.hoy),
+      foto: a.foto ? String(a.foto) : null, sexo: a.sexo ? String(a.sexo) : null })),
     empresas: empresas.map((e) => ({ id: n(e.id), nombre: String(e.nombre), pend: n(e.pend) })),
   };
 }

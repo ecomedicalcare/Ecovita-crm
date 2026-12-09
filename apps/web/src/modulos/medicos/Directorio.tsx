@@ -6,7 +6,7 @@ import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_RESUMEN, FILTROS_DIR, claveLista, listar, resumen } from './api';
 import { Especialidades } from './Especialidades';
 import type { PedidoForm } from './FormMedico';
-import { PulsoMedicos, cifrasMedicos } from './PulsoMedicos';
+import { HoyEnConsulta, PulsoMedicos, cifrasMedicos } from './PulsoMedicos';
 import { Tarjeta } from './Tarjeta';
 import '@/kit/estilos/modulos/medicos.css';
 
@@ -57,7 +57,7 @@ export function Directorio({ op, abrirForm }: { op: OpcionesMedicos; abrirForm: 
           {op.perm.crearOtros && <Boton variante="primary" icono="plus" onClick={() => abrirForm({ id: null })}>Nuevo médico</Boton>}
         </div>
       </header>
-      <FranjaResumen titulo="Pulso del cuerpo médico" cifras={cifrasMedicos(pulso, sinFirma)}
+      <FranjaResumen tarjetas titulo="Pulso del cuerpo médico" cifras={cifrasMedicos(pulso, sinFirma)} cabecera={<HoyEnConsulta d={pulso} />}
         meta={<span className="ck-live"><span className="ck-live__dot" /><span>En vivo</span></span>}>
         {(cerrar) => <PulsoMedicos d={pulso} verSinFirma={() => { cerrar(); sinFirma(); }} />}
       </FranjaResumen>
