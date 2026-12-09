@@ -5,6 +5,7 @@ import { clasificarGx, descartarGx, interpretarGx, leerGx, reglaBorrarGx, reglaG
 import { verComprobante } from '@/modulos/gastoexpress/comprobante';
 import { guardarGx } from '@/modulos/gastoexpress/guardar';
 import { puede } from '@/modulos/tesoreria/comun';
+import { idempotente } from '@/lib/idempotencia';
 
 export const runtime = 'nodejs';
 export const maxDuration = 90;
@@ -39,5 +40,5 @@ export const POST = conAuth<P>('puede_usar_gasto_express', async (req, ctx, { ac
   const w: Record<string, () => Promise<unknown>> = { interpretar: () => interpretarGx(q, i, p), clasificar: () => clasificarGx(q, i), descartar: () => descartarGx(q, i),
     guardar: () => guardarGx(q, i, p), regla_guardar: () => reglaGuardarGx(q, i, p), regla_borrar: () => reglaBorrarGx(q, i, p) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion]());
+  return json(await idempotente(req, ctx.usuarioId, `gasto-express.${accion}`, i, w[accion])); // fin-14b
 });

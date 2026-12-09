@@ -6,6 +6,7 @@ import { guardarTarifas, planesDe, tarifasDe } from '@/modulos/seguros/tarifas';
 import { crearLote, detalleLote, listarLotes } from '@/modulos/seguros/lotes';
 import { pagarLote } from '@/modulos/seguros/pagos';
 import { antiguedad, enviarLote } from '@/modulos/seguros/cartera';
+import { idempotente } from '@/lib/idempotencia';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -30,10 +31,10 @@ export const GET = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion })
 
 export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }) => {
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims };
-  if (accion === 'tarifas') return json(await guardarTarifas(q, i, peticionDe(req))); // fin-9b
-  if (accion === 'lote') return json(await crearLote(q, i, peticionDe(req))); // fin-9c
-  if (accion === 'lote_envio') return json(await enviarLote(q, i, peticionDe(req))); // fin-9e
-  if (accion === 'lote_pago') return json(await pagarLote(q, i, peticionDe(req))); // fin-9d
+  if (accion === 'tarifas') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, i, () => guardarTarifas(q, i, peticionDe(req)))); // fin-9b
+  if (accion === 'lote') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, i, () => crearLote(q, i, peticionDe(req)))); // fin-9c
+  if (accion === 'lote_envio') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, i, () => enviarLote(q, i, peticionDe(req)))); // fin-9e
+  if (accion === 'lote_pago') return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, i, () => pagarLote(q, i, peticionDe(req)))); // fin-9d
   if (accion !== 'guardar') throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await guardarArs(q, i, peticionDe(req)));
+  return json(await idempotente(req, ctx.usuarioId, `seguros.${accion}`, i, () => guardarArs(q, i, peticionDe(req))));
 });
