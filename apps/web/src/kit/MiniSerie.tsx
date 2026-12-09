@@ -20,3 +20,28 @@ export function MiniSerie({ v, className }: { v: number[]; className?: string })
     </svg>
   );
 }
+
+/** Mini barras de una cifra (conteos por día): la última, la de hoy, va llena y las demás más suaves. */
+export function MiniBarras({ v, className }: { v: number[]; className?: string }) {
+  if (v.length < 2) return null;
+  const max = Math.max(1, ...v), W = 4, G = 2, H = 26;
+  return (
+    <svg viewBox={`0 0 ${v.length * (W + G) - G} ${H}`} aria-hidden="true" className={className ?? 'h-6.5 w-20 flex-none text-marca'}>
+      {v.map((x, i) => {
+        const h = Math.max(2, (x / max) * H);
+        return <rect key={i} x={i * (W + G)} y={H - h} width={W} height={h} rx="1.5" fill="currentColor" opacity={i === v.length - 1 ? 1 : 0.32} />;
+      })}
+    </svg>
+  );
+}
+
+/** Medidor de una cifra (parte de un total): una barra fina con el porcentaje. */
+export function MiniMedidor({ valor, total, className }: { valor: number; total: number; className?: string }) {
+  const pct = total > 0 ? Math.min(100, Math.round((valor / total) * 100)) : 0;
+  return (
+    <span className={className ?? 'flex w-full items-center gap-2 text-2xs text-muted-foreground'} aria-hidden="true">
+      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-marca" style={{ width: `${pct}%` }} /></span>
+      <b className="font-semibold text-foreground tabular-nums">{pct}%</b>
+    </span>
+  );
+}

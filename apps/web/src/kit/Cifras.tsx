@@ -29,6 +29,12 @@ export type Cifra = {
   serie?: number[];
   /** Si la cifra filtra la lista o abre algo, se vuelve botón. */
   onClick?: () => void;
+  /** Tarjetas de cifra: cambio frente al periodo anterior («+3 vs ayer»), con su tono. */
+  cambio?: { texto: string; tono?: 'sube' | 'baja' | 'aviso' | 'neutro' };
+  /** Tarjetas de cifra: línea fina bajo la cifra («de 20 en total»). */
+  nota?: ReactNode;
+  /** Tarjetas de cifra: la mini gráfica que va con el dato. */
+  grafico?: { tipo: 'barras' | 'linea'; v: number[] } | { tipo: 'medidor'; valor: number; total: number };
 };
 
 const BOTON = 'cursor-pointer text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
