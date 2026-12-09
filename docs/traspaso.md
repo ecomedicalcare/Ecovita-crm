@@ -198,8 +198,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 > **Para el chat nuevo (9-dic):** hay cuatro frentes abiertos y ningún PR pendiente.
 > 0. **Interfaz por módulo:** `docs/plan-ui-por-modulo.md` (mensaje para pegar al final del plan). ui-1 hecha (#359);
->    sigue **ui-2**. Carlos decidió: solo Tailwind + piezas Ecognia con Radix por dentro, gráficas con Chart.js,
->    «Actualizado hace…» en vez de pull to refresh y liquid rail en el menú.
+>    ahora sigue **lim-0** (Ecognia limpio, `docs/plan-ecognia-limpio.md`: inventario y decisiones D1–D5 de Carlos), luego
+>    lim-1 y lim-2 y después ui-2. Carlos decidió: solo Tailwind + piezas Ecognia con Radix por dentro, gráficas con
+>    Chart.js, «Actualizado hace…» en vez de pull to refresh, liquid rail en el menú y Ecognia sin datos ni conexión con
+>    el CRM viejo (formulario de citas propio en vez de `procesar-cita.php`).
 > 1. **Empresas:** **empresas-6 hecha** (factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y
 >    KPI de dinero; migración 093). Sigue **empresas-7** (portal y Eco). Plan `docs/plan-empresas.md`; ficha
 >    `docs/modulos/empresas.md`. Migración siguiente: la **096** (la 095 es de fin-14c; confirmar en `main`).
@@ -773,7 +775,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Interfaz por módulo (9-dic), plan `docs/plan-ui-por-modulo.md` (manda en el orden):** une línea gráfica, Tailwind,
   rendimiento, homogeneidad, textos, marca e Impecable. **ui-1 fusionada (PR #359):** tokens en `estilos/tokens-linea.css`
-  y pestaña «Base» en `/kit`. **Sigue ui-2** (Boton, Campo, Seleccion, Fecha y Opciones, Radix por dentro). Después
+  y pestaña «Base» en `/kit`. **Sigue lim-0** (Ecognia limpio, `docs/plan-ecognia-limpio.md`), lim-1, lim-2 y luego
+  **ui-2** (Boton, Campo, Seleccion, Fecha y Opciones, Radix por dentro); lim-3 tras ui-4 y lim-4 al final. Después
   ui-3 … ui-6 y la pasada por módulo (fases M0–M7, piloto Nómina; nom-2 va después de su pasada).
 - **Rendimiento y afinado, plan `docs/plan-rendimiento.md` (al día el 9-dic):**
   - **Fusionado:** fases 0, 1 y 2 (#338) y fase 2b (#340): alertas de Contabilidad debajo, entrada sin desenfoque, saltos

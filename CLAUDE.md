@@ -58,6 +58,9 @@
 - **Nada depende del CRM viejo (Carlos, 29-nov-2026):** los archivos van a la carpeta propia de Ecognia
   (`docs/plan-desvincular-crm.md`). Imágenes con `urlArchivo()` (`apps/web/src/lib/archivos.ts`) y, en la API,
   `lib/imagenes.ts`. `lib/crm-pendiente.ts` solo se vacía: no se agregan enlaces al CRM viejo; lo que falte se construye aquí.
+- **Ecognia limpio (Carlos, 9-dic-2026):** sin datos de pacientes, imágenes ni reportes del CRM viejo y sin ninguna
+  conexión con él (ni copia, ni imágenes, ni `procesar-cita.php`). Plan `docs/plan-ecognia-limpio.md` (rondas lim-*). El
+  vaciado de producción solo corre con la confirmación escrita de Carlos y después de su respaldo.
 
 ## Diseño (reglas de Carlos)
 - **Identidad Ecognia (Carlos, 8-dic-2026):** `docs/marca-ecognia.md` es la guía de marca y es obligatoria. Toda pantalla

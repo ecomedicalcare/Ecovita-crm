@@ -14,6 +14,7 @@ siendo la referencia del «cómo» de su tema:
 | Textos (español, términos, botones con verbo, es-DO) | agente `auditor-textos` y la marca §7 | Fase M5 |
 | Marca | `docs/marca-ecognia.md` §10 | Todas |
 | Revisión Impecable | `docs/revision-impecable.md` | Fase M7 |
+| **Ecognia limpio** (sin datos ni conexión con el CRM viejo, formulario de citas propio) | `docs/plan-ecognia-limpio.md` | Rondas lim-* en la Parte A y fase M0 |
 | Migración de módulos (paridad, seguridad, cierre) | `docs/flujo-migracion.md` §0, §7b y §8 | Fase M7 |
 
 ## Decisiones vigentes de Carlos (9-dic-2026)
@@ -25,18 +26,25 @@ siendo la referencia del «cómo» de su tema:
 3. **Sin pull to refresh:** «Actualizado hace…» con botón para refrescar, igual en todos los módulos.
 4. **Liquid rail** en el menú lateral.
 5. Radios 8/10/14/20, botón principal con el degradado, altas largas como asistente por pasos.
-6. Sigue vigente: **no se pasa al módulo siguiente hasta que el actual esté completo** (`CLAUDE.md`).
+6. **Ecognia limpio:** sin datos de pacientes, imágenes ni reportes del CRM viejo y sin ninguna conexión con él; el
+   formulario de citas de la página web se hace de nuevo en Ecognia (`docs/plan-ecognia-limpio.md`).
+7. Sigue vigente: **no se pasa al módulo siguiente hasta que el actual esté completo** (`CLAUDE.md`).
 
 ## Parte A · Base común (una sola vez, antes de los módulos)
 
 | Ronda | Qué | Estado |
 |---|---|---|
 | ui-1 | Tokens: radios, elevación, bordes, tiempos y estilos de texto (`estilos/tokens-linea.css`), pestaña «Base» en `/kit` | ✅ PR #359 |
-| ui-2 | Boton, Campo, Seleccion, Fecha y Opciones (Radix por dentro); `ck-btn`, `ck-input`, `ck-select` se ven igual que las nuevas | ⬜ siguiente |
+| lim-0 | Ecognia limpio: inventario de cada conexión y dato del CRM viejo; Carlos responde D1–D5 | ⬜ siguiente |
+| lim-1 | Cortar las conexiones: `/migracion` fuera, sin `MYSQL_*` ni `CRM_PUBLICO_URL`, sin avisos «sigue en el CRM», regla en el CI | ⬜ |
+| lim-2 | Arranque limpio: respaldo, vaciado con lista blanca (D1) y archivos clínicos borrados; en producción solo con la confirmación de Carlos | ⬜ |
+| ui-2 | Boton, Campo, Seleccion, Fecha y Opciones (Radix por dentro); `ck-btn`, `ck-input`, `ck-select` se ven igual que las nuevas | ⬜ |
 | ui-3 | Tabla, Insignia, Cifra, Vacio y «Actualizado hace…» | ⬜ |
 | ui-4 | Modal/Formulario, Pasos, Aviso y Menu | ⬜ |
+| lim-3 | Formulario de citas propio (`/reservar`) que reemplaza `procesar-cita.php` | ⬜ |
 | ui-5 | Gráficas: solo Chart.js con los tokens, área apilada nueva, se quita Recharts | ⬜ |
 | ui-6 | Marco: menú con liquid rail + rendimiento fase 3 (red en un worker, vidrio sin recálculo) y fase 4 (pestañas, título y márgenes) | ⬜ |
+| lim-4 | Prueba de corte: todas las rutas con el dominio del CRM bloqueado, cero peticiones | ⬜ |
 
 Al cerrar la Parte A, `/kit` tiene todas las piezas y **ninguna pieza existe dos veces** (se borran `Texto`/`Area`/`Lista`,
 `Contador` y `TarjetaFlotante` duplicados).
@@ -48,7 +56,7 @@ parte por sección (por ejemplo Configuración: una sección por PR), pero cada 
 
 | Fase | Qué se hace | Cómo se comprueba |
 |---|---|---|
-| **M0 · Medir** | Capturas de antes (1440 y 390 px, claro y oscuro), `/auditar <módulo>`, `tools/rendimiento/medir.cjs` de su ruta y el CSS viejo que usa | Línea base en la ficha `docs/modulos/<clave>.md` |
+| **M0 · Medir** | Capturas de antes (1440 y 390 px, claro y oscuro), `/auditar <módulo>`, `tools/rendimiento/medir.cjs` de su ruta y el CSS viejo que usa; nada del CRM viejo (`plan-ecognia-limpio.md` §6) | Línea base en la ficha `docs/modulos/<clave>.md` |
 | **M1 · Estructura y piezas** | Anatomía de `criterios-homogeneidad.md` §6: cabecera, cifras, pestañas (`PestanasGoo`), filtros y Tabla. Todo con piezas de la Parte A y clases Tailwind; su hoja vieja se borra | `npm run css-tope` baja; cero `ck-*` en el módulo |
 | **M2 · Gráficas** | Cada dato con la gráfica de la tabla de abajo, Chart.js con tokens; barras y calor con 2D·3D y burbuja | `auditor-graficas` sin Críticos |
 | **M3 · Formularios** | Campos con etiqueta, ayuda y error al salir; altas largas como asistente con vista previa | `auditor-formularios-validacion` |
