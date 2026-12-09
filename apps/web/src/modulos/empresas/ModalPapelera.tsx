@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Boton, Modal, Vacio, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { refrescar } from './api';
-import '@/kit/estilos/modulos/empresas.css';
+import { Checkbox } from '@/components/ui/checkbox';
+import { CAJA } from './clases';
 
 /** Papelera de empresas (empresas-2): las eliminadas con cuándo, quién y el motivo; se restauran una o varias (superadmin). */
 interface Borrada { id: number; nombre: string; rnc: string; motivo: string; fecha: string; por: string }
@@ -24,10 +25,10 @@ export function ModalPapelera({ abierto, onCerrar }: { abierto: boolean; onCerra
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Papelera de empresas" icono="trash-2" tamano="lg" subtitulo="Restaurar una empresa la devuelve al directorio con todos sus datos."
       pie={<><Boton onClick={onCerrar}>Cerrar</Boton><Boton variante="primary" icono="rotate-ccw" ocupado={ocupado} disabled={!sel.length} onClick={() => void restaurar()}>Restaurar {sel.length || ''}</Boton></>}>
       {!l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : !l.length ? <Vacio icono="trash-2" titulo="La papelera está vacía" /> : (
-        <ul className="emp-pap">{l.map((x) => (
-          <li key={x.id}><label className="emp-pap__i">
-            <input type="checkbox" className="ck-chk" checked={sel.includes(x.id)} onChange={(e) => setSel((a) => (e.target.checked ? [...a, x.id] : a.filter((y) => y !== x.id)))} />
-            <span><b>{x.nombre}</b>{x.rnc && <small> · RNC {x.rnc}</small>}<small className="emp-pap__m">Eliminada el {x.fecha.split(' ')[0]!.split('-').reverse().join('/')}{x.por ? ` por ${x.por}` : ''}{x.motivo ? ` · «${x.motivo}»` : ''}</small></span>
+        <ul className="m-0 grid list-none gap-2 p-0">{l.map((x) => (
+          <li key={x.id}><label className={`${CAJA} cursor-pointer items-start`}>
+            <Checkbox className="mt-0.5" checked={sel.includes(x.id)} onCheckedChange={(v) => setSel((a) => (v === true ? [...a, x.id] : a.filter((y) => y !== x.id)))} aria-label={`Restaurar ${x.nombre}`} />
+            <span className="min-w-0 wrap-anywhere"><b>{x.nombre}</b>{x.rnc && <small> · RNC {x.rnc}</small>}<small className="block text-muted-foreground">Eliminada el {x.fecha.split(' ')[0]!.split('-').reverse().join('/')}{x.por ? ` por ${x.por}` : ''}{x.motivo ? ` · «${x.motivo}»` : ''}</small></span>
           </label></li>))}</ul>)}
     </Modal>
   );

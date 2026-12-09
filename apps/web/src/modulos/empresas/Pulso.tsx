@@ -3,7 +3,6 @@ import { colorEmp, inicialesEmp, type FiltrosEmp, type PulsoEmp } from '@ecovita
 import { Icono, Leyenda, ListaBarras, MiniMedidor, type Cifra, corta, nf, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { Grafica } from '@/kit/graficas/Grafica';
-import '@/kit/estilos/modulos/empresas.css';
 
 /**
  * Pulso de salud ocupacional en el panel «Resumen» (tarjetas y panel propio de cada módulo, Carlos, 9-dic-2026).

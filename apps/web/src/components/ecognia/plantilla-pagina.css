@@ -102,3 +102,15 @@
 .ck-resumen .eco-pac-chart__head h3 {
   @apply self-start;
 }
+
+/* 7 · Columnas de la tabla del kit (pieza Filas, 9-dic-2026): cada lista da sus columnas con --filas-cols en la tabla,
+   sin CSS propio en el módulo. En el celular sigue la regla de tarjetas de 09-listas.css. */
+.ck-filas.is-cols > .ck-fila {
+  --cols: var(--filas-cols);
+}
+@container ckfilas (max-width: 56rem) {
+  /* En tarjeta, cada celda usa todo el ancho (la regla vieja las corría a la segunda columna) */
+  .ck-filas.is-cols.is-sinchk > .ck-fila:not(.is-cab) > * {
+    @apply col-span-full;
+  }
+}
