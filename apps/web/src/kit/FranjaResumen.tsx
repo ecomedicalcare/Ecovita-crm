@@ -1,0 +1,24 @@
+import { useState, type ReactNode } from 'react';
+import { Boton } from './Boton';
+import { Cifras, type Cifra } from './Cifras';
+import { Panel } from './Panel';
+
+/**
+ * Cifras con su «Resumen» (plantilla de página, opción A de Carlos, 9-dic-2026): arriba solo las pastillas con las
+ * cifras clave, y las gráficas, medidores y listas del antiguo «Pulso» pasan a un panel lateral que abre el botón
+ * «Resumen». Así la lista sube y no se pierde nada. Dentro del panel lo de varias columnas pasa a una (`.ck-resumen`).
+ */
+export function FranjaResumen({ cifras, etiqueta, titulo, meta, children }:
+  { cifras: Cifra[]; etiqueta?: string; titulo: ReactNode; meta?: ReactNode; children: ReactNode | ((cerrar: () => void) => ReactNode) }) {
+  const [abierto, setAbierto] = useState(false);
+  const cerrar = () => setAbierto(false);
+  return (
+    <>
+      <Cifras cifras={cifras} etiqueta={etiqueta}
+        extra={<Boton variante="ghost" icono="sparkles" aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}>Resumen</Boton>} />
+      <Panel abierto={abierto} onCerrar={cerrar} antetitulo="Resumen" iconoAntetitulo="sparkles" nombre={titulo} meta={meta} ancho>
+        <div className="ck-resumen ck-apilado">{typeof children === 'function' ? children(cerrar) : children}</div>
+      </Panel>
+    </>
+  );
+}

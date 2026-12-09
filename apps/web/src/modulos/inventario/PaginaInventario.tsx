@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FILTROS_INV0, ORDENES_INV, VISTAS_INV, type ArticuloInv, type FiltrosInv, type OrdenCompraDet, type VistaInv } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, toast, type ItemMenu } from '@/kit';
+import { Boton, BotonIcono, FranjaResumen, Icono, Paginacion, PestanasGoo, abrirMenu, nf, toast, type ItemMenu } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { eliminar, estatus, revertir } from './acciones';
@@ -16,7 +16,7 @@ import { ModalMov } from './ModalMov';
 import { ModalReportes, type PedidoRep } from './ModalReportes';
 /** rep-3: Reportes › Inventario abre aquí un reporte ya elegido (?reporte=vencimientos…). */
 const REP_URL = ['existencias', 'reposicion', 'movimientos', 'consumo', 'vencimientos', 'conteo'];
-import { PulsoInv } from './Pulso';
+import { PulsoInv, cifrasInv } from './Pulso';
 import { TablaArt, type AccionesArt } from './TablaArt';
 import { TablaMovs } from './TablaMovs';
 import { ListaOrdenes } from './compras/ListaOrdenes';
@@ -112,11 +112,10 @@ export default function PaginaInventario() {
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, mas)} />
         </div>
       </header>
-      <section className="ck-sec">
-        <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso del inventario</h2>
-          <span className="ck-live" title="Se actualiza solo cada 30 segundos"><span className="ck-live__dot" /><span>En vivo</span></span></div>
-        <PulsoInv r={r} vista={(v) => { poner({ vista: v }); irLista(); }} />
-      </section>
+      <FranjaResumen titulo="Pulso del inventario" cifras={cifrasInv(r, (v) => { poner({ vista: v }); irLista(); })}
+        meta={<span className="ck-live" title="Se actualiza solo cada 30 segundos"><span className="ck-live__dot" /><span>En vivo</span></span>}>
+        {(cerrar) => <PulsoInv r={r} vista={(v) => { cerrar(); poner({ vista: v }); irLista(); }} />}
+      </FranjaResumen>
       {r && <Atencion alertas={r.alertas} mover={p.mover} ver={ver} reponer={(a) => moverA('entrada', [a], 'compra')} salida={(a) => moverA('salida', [a], 'vencido')}
         compras={() => void import('./pdf/acciones').then((m) => m.verReporte('reposicion', {})).catch((e: Error) => toast('error', e.message))}
         orden={p.editar ? (as) => setOc({ articulos: as as ArticuloInv[] }) : undefined} />}

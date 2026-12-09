@@ -51,3 +51,11 @@
 .ck-fila {
   @apply lg:py-2;
 }
+
+/* Dentro del «Resumen» (panel lateral) los pulsos de varias columnas pasan a una sola */
+.ck-resumen :is(.ck-pulse, .eco-pac-pulso, .eco-pac-charts, .dm-pulso) {
+  @apply grid-cols-1;
+}
+.ck-resumen .ck-pulse__cell + .ck-pulse__cell {
+  @apply border-t border-l-0 border-dashed border-border;
+}

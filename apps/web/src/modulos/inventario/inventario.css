@@ -8,7 +8,6 @@
 @keyframes ivPulso { 50% { opacity: .3; transform: scale(.7); } }
 
 /* Pulso */
-.iv-pulse { display: grid; grid-template-columns: 1fr 1.25fr 1fr; }
 .iv-valor { display: inline-flex; align-items: baseline; gap: .3rem; } .iv-rd { font-size: .38em !important; margin: 0 !important; }
 .iv-fact { border: 0; cursor: pointer; font: inherit; font-size: .72rem; font-weight: 700; }
 .iv-fact:focus-visible, .iv-legbtn:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
@@ -21,8 +20,6 @@
 .iv-areas li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(3rem, 1fr) auto; align-items: center; gap: .5rem; font-size: .8rem; animation: ckRise .3s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
 .iv-areas__n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .iv-areas b { font-variant-numeric: tabular-nums; }
 .iv-areas .iv-areas__vacio { display: block; font-size: .78rem; }
-@media (max-width: 1100px) { .iv-pulse { grid-template-columns: 1fr 1fr; } .iv-pulse .ck-pulse__cell:nth-child(4) { grid-column: 1 / -1; border-left: 0; border-top: 1px dashed var(--ck-line); } }
-@media (max-width: 720px) { .iv-pulse { grid-template-columns: minmax(0, 1fr); } .iv-pulse .ck-pulse__cell + .ck-pulse__cell { border-left: 0; border-top: 1px dashed var(--ck-line); } }
 
 /* Requiere atención */
 .iv-ico-warn { color: #d97706; }

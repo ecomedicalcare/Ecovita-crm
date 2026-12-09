@@ -9,6 +9,7 @@ export { Boton, BotonEnlace, BotonIcono, clasesBoton, type VarianteBoton } from 
 export { Modal } from './Modal';
 export { Panel } from './Panel';
 export { Cifras, PASTILLA, PASTILLA_CIFRA, FRANJA_CIFRAS, type Cifra } from './Cifras';
+export { FranjaResumen } from './FranjaResumen';
 export { Avisos, toast, confirmar, type TipoAviso } from './avisos';
 export { PestanasGoo, type PestanaGoo } from './goo/PestanasGoo';
 export { Paginacion } from './Paginacion';

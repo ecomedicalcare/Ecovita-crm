@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import type { ResumenInv, VistaInv } from '@ecovita/shared';
-import { Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, corta, nf, usePaleta } from '@/kit';
+import { Contador, Icono, type Cifra, REDUCIDO, aplicarTemaChart, chartTxt, corta, nf, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { rd, rdCorto } from './util';
 
@@ -56,4 +56,16 @@ export function PulsoInv({ r, vista }: { r: ResumenInv | undefined; vista: (v: V
       </div>
     </div>
   );
+}
+
+/** Cifras clave para la franja de arriba (plantilla de página): lo que filtra la lista es botón. */
+export function cifrasInv(r: ResumenInv | undefined, vista: (v: VistaInv) => void): Cifra[] {
+  const k = r?.kpi, n = (x: number | undefined) => (x === undefined ? '—' : nf(x));
+  return [
+    { icono: 'banknote', etiqueta: 'Valor', valor: k ? rdCorto(k.valor) : '—' },
+    { icono: 'boxes', etiqueta: 'Activos', valor: n(k?.activos) },
+    { icono: 'package-x', etiqueta: 'Agotados', valor: n(k?.agotados), onClick: () => vista('agotados') },
+    { icono: 'shopping-cart', etiqueta: 'Por reponer', valor: n(k?.reponer), onClick: () => vista('reponer') },
+    { icono: 'calendar-clock', etiqueta: 'Por vencer', valor: k ? nf(k.vencidos + k.por_vencer) : '—', onClick: () => vista('vencer') },
+  ];
 }
