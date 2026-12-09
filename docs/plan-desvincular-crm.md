@@ -1,5 +1,8 @@
 # Plan para desvincular Ecognia del CRM viejo
 
+> **9-dic-2026:** lo pendiente de este plan (des-3 y des-4) pasó a `docs/plan-ecognia-limpio.md` (lim-5 y lim-4). Carlos ya no
+> quiere copiar datos ni archivos del CRM viejo: Ecognia arranca limpio.
+
 > **Estado: propuesta (29-nov-2026).** Carlos: «no quiero que nada dependa del viejo CRM». Rondas `des-0` … `des-4`. Es
 > requisito para el corte (apagar el PHP). **Cambia una regla de `CLAUDE.md`**: las imágenes ya no se muestran desde
 > `ecomedicc.do` con `urlCrm()`. Se copian a la carpeta propia de Ecognia.
