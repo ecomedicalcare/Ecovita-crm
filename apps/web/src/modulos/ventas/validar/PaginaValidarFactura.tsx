@@ -12,6 +12,7 @@ import { api, ErrorApi } from '@/lib/api';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { dinero } from '../pdf/cuerpo';
 import { documentoFactura } from '../pdf/hoja';
+import { AceptarCotizacion } from './AceptarCotizacion';
 
 /**
  * Validación pública del QR de una factura o cotización (fin-4b), sin iniciar sesión: auténtica o anulada, con el
@@ -25,7 +26,8 @@ export default function PaginaValidarFactura() {
   const [sp] = useSearchParams(), t = sp.get('token') ?? '';
   const [d, setD] = useState<ValidacionVenta | null>(null), [error, setError] = useState<string | null>(null);
   const url = `/api/publico/factura?token=${encodeURIComponent(t)}`;
-  useEffect(() => { api<ValidacionVenta>(url, { cache: 'no-store' }).then(setD).catch((e) => setError(e instanceof ErrorApi ? e.message : 'No se pudo validar el comprobante.')); }, [url]);
+  const cargar = () => api<ValidacionVenta>(url, { cache: 'no-store' }).then(setD).catch((e) => setError(e instanceof ErrorApi ? e.message : 'No se pudo validar el comprobante.'));
+  useEffect(() => { void cargar(); }, [url]); // eslint-disable-line react-hooks/exhaustive-deps
   const ver = async (aqui = false) => {
     const v = aqui ? window : window.open('', '_blank');
     if (!v) return;
@@ -55,8 +57,11 @@ export default function PaginaValidarFactura() {
                 <DatoValidacion et="Total"><span className="tabular-nums">{dinero(d.total, d.moneda)}</span></DatoValidacion>
                 <DatoValidacion et="Emisor">{d.emisor}{d.rnc_emisor ? ` · RNC ${d.rnc_emisor}` : ''}</DatoValidacion>
                 <DatoValidacion et="Cliente">{d.cliente}</DatoValidacion>
+                {cot && d.vence && <DatoValidacion et="Válida hasta">{dmy(d.vence)}</DatoValidacion>}
               </DatosValidacion>
             </SeccionValidacion>
+            {d.aceptada && <div className="mx-4 mt-4 sm:mx-6"><Aviso tono="ok" titulo="Cotización aceptada">Por {d.aceptada.nombre} el {dmy(d.aceptada.fecha.slice(0, 10))} a las {d.aceptada.fecha.slice(11)}.</Aviso></div>}
+            {d.aceptable && <AceptarCotizacion token={t} alAceptar={() => void cargar()} />}
             <div className="h-4" />
           </TarjetaValidacion>
           {d.pdf && <Button size="lg" className="w-full" onClick={() => void ver()}><Icono n="eye" /> Ver y descargar el comprobante</Button>}

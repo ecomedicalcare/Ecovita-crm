@@ -55,6 +55,12 @@ export async function validarVenta(token: string, conPdf: boolean): Promise<Vali
     return { doc: { ...doc, cobros: [], envios: [] }, token, ...(await extra(r.id)), ...(await ajustesPdf()) };
   }
   const c = (await ajustesPdf()).centro;
-  return { valido: doc.estado !== 'anulada', estado: doc.estado, tipo: doc.tipo, numero: doc.numero, ncf: doc.ncf, ncf_tipo: doc.ncf_tipo, fecha: doc.fecha, total: doc.total,
+  // empresas-5: si se puede aceptar desde el enlace o quién la aceptó
+  const ac = await uno<{ nombre: string | null; en: string | null; vence: string | null; vigente: boolean }>(`SELECT aceptada_nombre AS nombre,
+      to_char(aceptada_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS en, to_char(vence, 'YYYY-MM-DD') AS vence,
+      coalesce(vence >= (now() AT TIME ZONE 'America/Santo_Domingo')::date, true) AS vigente FROM ventas.documentos WHERE id = :id`, { id: r.id });
+  const cot = doc.tipo === 'cotizacion';
+  return { aceptable: cot && doc.estado === 'emitida' && !ac?.en && !!ac?.vigente, aceptada: cot && ac?.en ? { nombre: ac.nombre ?? '', fecha: ac.en } : null, vence: ac?.vence ?? null,
+    valido: doc.estado !== 'anulada', estado: doc.estado, tipo: doc.tipo, numero: doc.numero, ncf: doc.ncf, ncf_tipo: doc.ncf_tipo, fecha: doc.fecha, total: doc.total,
     moneda: doc.moneda, emisor: c.nombre, rnc_emisor: c.rnc, cliente: OCULTAR(doc.cliente_nombre), pdf: doc.estado !== 'anulada', motivo: doc.estado === 'anulada' ? doc.motivo_anulacion : '' };
 }

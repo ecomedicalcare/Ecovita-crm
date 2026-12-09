@@ -50,6 +50,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
             {nc && d.documento_origen_id ? <Link className="vt-enlace" to={`/ventas/${d.documento_origen_id}`}>{d.documento_origen}</Link> : <b>{d.documento_origen}</b>}</div>}
           {nc && d.notas_credito[0] && <div className="vt-cab__ncf"><small>NCF modificado</small><b className="ck-code">{d.notas_credito[0].ncf}</b></div>}
           {d.por && <div className="vt-cab__ncf"><small>{cot ? 'Preparó' : 'Emitió'}</small><b>{d.por}</b></div>}
+          {cot && d.aceptada_en && <div className="vt-cab__ncf"><small>Aceptó el cliente</small><b>{d.aceptada_nombre} · {fd(d.aceptada_en.slice(0, 10))} {d.aceptada_en.slice(11)}</b></div>}
         </section>
         <section className="ck-card ck-sec vt-sec" aria-label="Cliente">
           <h2><Icono n="user-round" /> Cliente</h2>

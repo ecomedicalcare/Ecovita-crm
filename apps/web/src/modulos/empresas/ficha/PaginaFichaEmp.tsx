@@ -15,12 +15,14 @@ import { Correos } from './Correos';
 import { Datos } from './Datos';
 import { Empleados } from './Empleados';
 import { Evaluaciones } from './Evaluaciones';
+import { Finanzas } from './Finanzas';
 import { Jornadas } from './Jornadas';
 import { Salud } from './Salud';
 
 /**
  * Ficha de la empresa (plan de Empresas §3, Carlos 9-dic-2026): cabecera con logo y tarjetas de cifra, y las secciones en
- * pestañas: Resumen (datos y contacto), Empleados, Jornadas, Evaluaciones, Reporte de salud y Correos. La pestaña va en ?tab=.
+ * pestañas: Resumen (datos y contacto), Empleados, Jornadas, Evaluaciones, Finanzas (tarifario y
+ * cotizaciones), Reporte de salud y Correos. La pestaña va en ?tab=.
  */
 export function PaginaFichaEmp() {
   const id = Number(useParams().id) || 0, nav = useNavigate();
@@ -40,6 +42,7 @@ export function PaginaFichaEmp() {
     d.perm.pacientes && puede('puede_ver_citas') && { valor: 'jornadas', etiqueta: 'Jornadas', icono: 'calendar-range' },
     d.perm.evaluaciones && { valor: 'evaluaciones', etiqueta: 'Evaluaciones', icono: 'stethoscope', contador: d.stats.evaluaciones,
       aviso: d.stats.borradores ? 'warn' as const : undefined },
+    puede('puede_ver_facturas') && { valor: 'finanzas', etiqueta: 'Finanzas', icono: 'wallet' },
     d.perm.reporteEmitir && { valor: 'reporte', etiqueta: 'Reporte de salud', icono: 'chart-column' },
     d.perm.correo && { valor: 'correos', etiqueta: 'Correos', icono: 'send', contador: d.envios.length, aviso: d.envios.some((x) => !x.ok) ? 'danger' as const : undefined },
   ] as (PestanaGoo | false)[]).filter((p): p is PestanaGoo => !!p);
@@ -64,6 +67,7 @@ export function PaginaFichaEmp() {
             agendar={puede('puede_crear_citas') && puede('puede_ver_citas')} alAgendar={() => setTab('jornadas')} /> : <Vacio icono="lock" titulo="Sin permiso para ver pacientes" />),
           jornadas: panel('jornadas', <Jornadas id={id} correo={d.perm.correo} irEmpleados={() => setTab('empleados')} />),
           evaluaciones: panel('evaluaciones', <Evaluaciones d={d} id={id} />),
+          finanzas: panel('finanzas', <Finanzas id={id} />),
           reporte: panel('reporte', <EmitidosRs empresa={id} titulo="Reportes de salud emitidos" puedeCorreo={d.perm.correo} enviar={(rid, codigo) => setEnvioRs({ id: rid, codigo })} />),
           correos: panel('correos', <Correos d={d} enviar={enviar} />),
         }} />
