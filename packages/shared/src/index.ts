@@ -96,3 +96,4 @@ export * from './reportes-contables.js';
 export * from './dashboard.js';
 export * from './legal.js';
 export * from './ayuda.js';
+export * from './nomina.js';

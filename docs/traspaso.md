@@ -199,7 +199,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **Para el chat nuevo (9-dic):** hay tres frentes abiertos y ningún PR pendiente.
 > 1. **Empresas:** sigue **empresas-6** (factura e-CF consolidada, cobros, estado de cuenta y KPI de dinero), luego
 >    empresas-7 (portal y Eco). Plan `docs/plan-empresas.md`; ficha `docs/modulos/empresas.md`. Migración siguiente: la
->    **091** (confirmar en `main` justo antes de crearla).
+>    **092** (la 091 es de Nómina; confirmar en `main` justo antes de crearla).
 > 2. **Rendimiento:** decidir con Carlos partir el CSS por módulo y aligerar el marco; luego fase 3 («En curso»).
 > 3. **Tailwind + shadcn:** módulos que faltan, en «En curso», junto con el estilo de tarjetas y panel propio.
 
@@ -943,9 +943,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     Ficha en `docs/modulos/reportes.md`.
   - **Sigue:** rep-3 (conciliación de inventario).
   - Solo lee Agenda, Ventas e Inventario: no choca con la otra cuenta.
-  - **Nómina nom-0 (9-dic, esta cuenta, rama `claude/eloquent-bell-tm52vp`):** parámetros legales verificados
-    (`docs/plan-nomina.md` §2a) y las 12 decisiones del §8 enviadas a Carlos. Falta su respuesta; después, permisos,
-    menú y esquema `nomina` (migración 091 o la que siga en `main`). La otra cuenta no toca Nómina.
+  - **Nómina nom-0 (9-dic, esta cuenta, rama `claude/eloquent-bell-tm52vp`):** Carlos aprobó las decisiones (plan §8a; sin
+    comisión por referir). Hechos: parámetros verificados (§2a), tamaño de empresa automático (§2b), ZKTeco ADMS (§3a),
+    migración **091**, 6 permisos, menú Finanzas › Nómina y pantalla de parámetros. **Sigue nom-1 solo con su aprobación.**
+    La otra cuenta no toca Nómina. La siguiente migración libre es la **092**.
 - **Plan de auditoría de la Agenda y luego flu-3 — lo continúa la otra cuenta** (Carlos, 27-nov: «actualiza el traspaso;
   continúo en la otra cuenta»). Plan: `docs/plan-auditoria-agenda.md`, rondas ag-1 … ag-6; después **flu-3 · Inventario**.
   El plan del CRM completo por capas (`docs/plan-auditoria-crm-completo.md`) queda para el final de la migración.
