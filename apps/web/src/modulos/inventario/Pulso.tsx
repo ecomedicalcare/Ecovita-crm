@@ -26,13 +26,14 @@ const Categorias = memo(function Categorias({ cats }: { cats: ResumenInv['catego
   const orden = [...cats].filter((c) => c.v > 0).sort((a, b) => b.v - a.v), top = orden.slice(0, 6), resto = orden.slice(6).reduce((a, c) => a + c.v, 0);
   const cfg = useCallback(() => ({ type: 'doughnut' as const, data: {
     labels: [...top.map((c) => c.c), ...(resto ? ['Otras'] : [])],
-    datasets: [{ data: [...top.map((c) => c.v), ...(resto ? [resto] : [])], backgroundColor: [...top.map((c) => c.color), ...(resto ? ['#94a3b8'] : [])], borderWidth: 0 }] },
+    datasets: [{ data: [...top.map((c) => c.v), ...(resto ? [resto] : [])], backgroundColor: [...top.map((c) => c.color), ...(resto ? [GRIS] : [])], borderWidth: 0 }] },
     options: { cutout: '66%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } },
       tooltip: { callbacks: { label: (c: { label: string; parsed: number }) => ` ${c.label}: ${rd(c.parsed)}` } } } } }), [top, resto]);
   if (!top.length) return <p className="m-0 text-sm text-muted-foreground">Aún no hay existencias con costo.</p>;
   return <Grafica cfg={cfg} alto={220} etiqueta="Valor del inventario por categoría" />;
 });
 
+const GRIS = SALUD[4][2];
 const TONO: Record<string, [string, string]> = { agotado: ['Agotado', 'danger'], critico: ['Bajo mínimo', 'warn'], vencido: ['Vencido', 'danger'], vence: ['Por vencer', 'warn'] };
 
 export function PulsoInv({ r, vista, ver }: { r: ResumenInv | undefined; vista: (v: VistaInv) => void; ver: (id: number) => void }) {
