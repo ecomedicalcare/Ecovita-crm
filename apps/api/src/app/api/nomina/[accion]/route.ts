@@ -1,15 +1,51 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
+import { peticionDe } from '@/modulos/acceso/peticion';
+import { quitarDocumento, subirDocumento, verDocumento } from '@/modulos/nomina/documentos';
+import {
+  cambiarSalario, darBaja, eliminarEmpleado, guardarDependiente, guardarEmpleado, guardarFormacion, quitarFila, reactivar,
+} from '@/modulos/nomina/empleados-escribir';
+import { enlaces, estructura, fichaEmpleado, listarEmpleados } from '@/modulos/nomina/empleados-leer';
+import { eliminarEstructura, guardarCargo, guardarCentro, guardarDepartamento } from '@/modulos/nomina/estructura';
+import { importarEmpleados } from '@/modulos/nomina/importar';
 import { parametros } from '@/modulos/nomina/leer';
+import { confirmarCategoria, resumen, sugerencia } from '@/modulos/nomina/resumen';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/nomina/:accion — lecturas de Nómina (nom-0: parámetros legales). Las escrituras llegan en nom-1. */
-export const GET = conAuth<P>('puede_ver_nomina', async (_req, _ctx, { accion }) => {
-  const r: Record<string, () => Promise<unknown>> = { parametros: () => parametros() };
+/** GET /api/nomina/:accion — lecturas de Nómina (puede_ver_nomina). El documento sale como archivo, con bitácora. */
+export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) => {
+  const s = new URL(req.url).searchParams;
+  const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  const r: Record<string, () => Promise<unknown>> = {
+    parametros: () => parametros(), resumen: () => resumen(q), categoria: () => sugerencia(q),
+    empleados: () => listarEmpleados(s), empleado: () => fichaEmpleado(Number(s.get('id')) || 0),
+    estructura: () => estructura(), enlaces: () => enlaces(),
+    documento: () => verDocumento(q, Number(s.get('id')) || 0, s.get('descargar') === '1', peticionDe(req)),
+  };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
+  if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  const v = await hacer();
+  return v instanceof Response ? v : json(v, SIN_CACHE);
+});
+
+/** POST /api/nomina/:accion — escrituras; cada servicio revisa el permiso fino y deja la bitácora. */
+export const POST = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) => {
+  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  const p = peticionDe(req);
+  const w: Record<string, () => Promise<unknown>> = {
+    'guardar-empleado': () => guardarEmpleado(q, i, p), salario: () => cambiarSalario(q, i, p), baja: () => darBaja(q, i, p),
+    reactivar: () => reactivar(q, i, p), 'eliminar-empleado': () => eliminarEmpleado(q, i, p),
+    dependiente: () => guardarDependiente(q, i, p), formacion: () => guardarFormacion(q, i, p), 'quitar-fila': () => quitarFila(q, i, p),
+    'subir-documento': () => subirDocumento(q, i, p), 'quitar-documento': () => quitarDocumento(q, i, p),
+    departamento: () => guardarDepartamento(q, i, p), cargo: () => guardarCargo(q, i, p), centro: () => guardarCentro(q, i, p),
+    'eliminar-estructura': () => eliminarEstructura(q, i, p), importar: () => importarEmpleados(q, i, p),
+    'confirmar-categoria': () => confirmarCategoria(q, p),
+  };
+  const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await hacer(), SIN_CACHE);
 });

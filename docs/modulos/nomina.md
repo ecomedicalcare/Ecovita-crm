@@ -29,6 +29,38 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - Cálculos en shared con su prueba (`packages/shared/test/nomina.test.ts`): `parametroVigente`, `escalaVigente`,
   `isrAnual` y `clasificarEmpresa`.
 
+## nom-1 (9-dic-2026)
+- Migración **092** (`sql/pg/092-nomina1-empleados.sql`): `empleados`, `salarios` (historial con vigencia), `departamentos`,
+  `cargos` con `cargo_niveles` (escala salarial: mínimo y máximo por nivel), `centros_costo`, `dependientes`, `formacion`,
+  `documentos` e `importaciones`. No se mezcla con los empleados de las empresas cliente (`ocupacional.empleados`).
+- Pantalla con la plantilla completa: tarjetas de cifra (empleados activos con altas y bajas del mes, salarios del mes,
+  sin salario registrado, tamaño de la empresa), pestañas **Empleados · Estructura · Parámetros** y panel «Resumen»
+  (salarios por departamento en 2D·3D, empleados por tipo y habilitación que vence en 60 días).
+- **Empleados:** lista con búsqueda, estado (activos, salieron, todos), tipo y departamento; acciones Ficha, Dar de baja,
+  Reingresar y Eliminar (solo registro por error). Tipos: fijo, temporal, por obra, médico asalariado y médico por honorarios.
+  «Socio que trabaja y cobra salario» cuenta como trabajador.
+- **Ficha en pestañas:** Datos (persona, puesto, nivel salarial con aviso si el salario queda fuera de la escala, enlace con
+  su usuario y su ficha de médico, forma de pago, banco, cuenta **cifrada** que solo se ve como «•••• 1234», contacto de
+  emergencia), Salario (vigente, antigüedad y cada cambio con fecha, motivo y quién lo registró; nunca se pisa), Familia y
+  formación (dependientes con «adicional del SFS»; títulos, exequátur, colegiatura y certificaciones con vencimiento) y
+  Documentos (contrato, cédula, títulos, certificados y amonestaciones en la carpeta privada; ver y descargar quedan en la
+  bitácora).
+- **Estructura:** departamentos, cargos con escala y centros de costo, con cuántos empleados activos usan cada uno; no se
+  elimina lo que está en uso.
+- **Importar desde Excel o CSV** con plantilla: empareja por cédula o pasaporte (crea o actualiza), crea los departamentos y
+  cargos que falten, no pisa el salario de quien ya tiene uno y dice qué filas omitió y por qué.
+- **Tamaño de la empresa automático** (plan §2b): trabajadores = activos con contrato (todos menos los médicos por
+  honorarios, con los socios); ventas = facturas emitidas menos notas de crédito de los últimos 12 meses, sin ITBIS (la ley
+  habla de ventas brutas, no de lo cobrado). Si la sugerida cambia, aviso en la pestaña Parámetros y botón «Confirmar» para
+  quien tenga `puede_aprobar_nomina`; queda en `nomina.categoria_empresa` con su nombre.
+- Permisos: ver con `puede_ver_nomina`; crear o cambiar empleados, salarios y estructura con `puede_calcular_nomina`;
+  confirmar el tamaño con `puede_aprobar_nomina`. Todo a la bitácora (la cuenta del banco no sale en ella).
+- API: `GET /api/nomina/{resumen, categoria, empleados, empleado, estructura, enlaces, documento}` y `POST` para
+  `guardar-empleado, salario, baja, reactivar, eliminar-empleado, dependiente, formacion, quitar-fila, subir-documento,
+  quitar-documento, departamento, cargo, centro, eliminar-estructura, importar, confirmar-categoria`.
+- Cálculos en shared con su prueba (`packages/shared/test/nomina-empleados.test.ts`): `salarioVigente`, `fueraDeEscala`,
+  `antiguedad`, `textoAntiguedad`, `cuentaVisible` y los esquemas de la ficha.
+
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).
@@ -46,4 +78,4 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
    texto, porque la regla es que nada se corte.
 2. Una variante de `Celda` y de la cabecera para cifras a la derecha (plan §0.4).
 3. Fila de `Filas` en el celular más compacta (Valor y Desde en dos columnas).
-4. Nómina con la plantilla completa (tarjetas de cifra, `PestanasGoo` y «Resumen») desde nom-1, cuando haya empleados.
+4. ~~Nómina con la plantilla completa~~: hecho en nom-1.
