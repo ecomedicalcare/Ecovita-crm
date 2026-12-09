@@ -1,5 +1,8 @@
 # Plan de rendimiento y afinado de Ecognia (Carlos, 8-dic-2026)
 
+> **Orden y fases (9-dic-2026):** este plan se trabaja dentro de `docs/plan-ui-por-modulo.md`, que manda en el orden.
+> Aquí queda el detalle de cómo medir y qué se hizo; las fases 3 y 4 entran en la ronda ui-6 (marco) y cada módulo se mide en su fase M4.
+
 Objetivo: que Ecognia **abra lo más rápido posible y se sienta fluida**, conservando su identidad, y afinar algunos
 detalles de tamaño y espacio. Nace de comparar Ecognia con Kontab: Carlos quiere el mismo orden y limpieza, pero sin perder
 los adornos de la marca, solo optimizándolos.

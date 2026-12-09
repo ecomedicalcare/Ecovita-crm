@@ -27,20 +27,12 @@ solo con los tokens de `apps/web/src/estilos/tokens-linea.css` y se muestra en `
 7. **Sin pull to refresh.** Se usa «Actualizado hace…» con un botón para refrescar, igual en todos los módulos (la
    mayoría ya lo tiene).
 8. **Liquid rail** en el menú lateral (ronda propia).
-9. Librería de gráficas: **pendiente** (Chart.js o Recharts; ver la comparación que se le mandó a Carlos).
+9. **Gráficas con Chart.js** (34 pantallas, 2D·3D y burbuja, PDF); Recharts se quita.
 
 ## Rondas
 
-| Ronda | Qué | Estado |
-|---|---|---|
-| ui-1 | Tokens: radios, elevación (`shadow-elev-1…3`), `borde-fuerte`, `superficie-2`, tiempos (`duration-rapido/base/lento`) y estilos de texto (`text-display` … `text-cifra`). Pestaña «Base» en `/kit` | Hecha (#359) |
-| ui-2 | Boton, Campo, Seleccion, Fecha y Opciones en Tailwind (Radix por dentro); las clases `ck-btn`, `ck-input`, `ck-select` pasan a verse igual | Pendiente |
-| ui-3 | Tabla, Insignia, Cifra y Vacio | Pendiente |
-| ui-4 | Modal/Formulario, Pasos, Aviso y Menu | Pendiente |
-| ui-5 | Gráficas: una sola librería, área apilada, todas con los tokens y la tabla módulo → gráfica | Pendiente |
-| ui-6 | Menú lateral con liquid rail | Pendiente |
-| ui-7 | Nómina: «Nuevo empleado» como asistente y la lista con la Tabla | Pendiente |
-| ui-8+ | Módulo por módulo hasta que no quede CSS viejo `ck-*`; «Actualizado hace…» igual en todos | Pendiente |
+El orden y el estado de las rondas (ui-1 … ui-6 de la base y la pasada por módulo) están en
+`docs/plan-ui-por-modulo.md`. ui-1 está hecha (PR #359).
 
 Cada ronda va con su PR y capturas en claro y oscuro (1440 y 390 px). Los duplicados (`Texto`/`Area`/`Lista`,
 `Contador`, `TarjetaFlotante`) se borran en la ronda que los reemplaza.

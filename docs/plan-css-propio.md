@@ -1,5 +1,8 @@
 # Plan · CSS propio de Ecognia (pedido de Carlos, 30-nov-2026)
 
+> **Orden y fases (9-dic-2026):** este plan se trabaja dentro de `docs/plan-ui-por-modulo.md`, que manda en el orden.
+> Aquí queda el detalle de cómo migrar a Tailwind (reglas R1–R14, fases A–D y lo ya hecho); la fase C (módulos) es la fase M1 de cada módulo.
+
 > **Estado:** aprobado por Carlos (1-dic-2026, las 5 decisiones de §8). Rondas `tw-N`, cada una en su PR.
 > **Hecho:** tw-0 (PR #244: inventario y línea base) · tw-1 (PR #245: tokens, `cn()`, `components.json`, candados) ·
 > tw-2a (PR #246: 19 primitivas, muestra en `/kit`, choques de nombres resueltos) · tw-2b-1 (botón con degradado 3D;
