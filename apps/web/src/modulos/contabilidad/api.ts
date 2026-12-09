@@ -9,7 +9,8 @@ export const alertas = () => api<AlertaCtb[]>('/api/contabilidad/alertas', { cac
 export const cuentas = () => api<{ items: CuentaCtb[] }>('/api/contabilidad/cuentas', { cache: 'no-store' });
 export const claveAsientos = (f: Record<string, string>) => `/api/contabilidad/asientos?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`;
 export const asientos = (k: string) => api<PaginaAsientos>(k, { cache: 'no-store' });
-export const asiento = (id: number) => api<AsientoDetCtb>(`/api/contabilidad/asiento?id=${id}`, { cache: 'no-store' });
+/** fin-14c: `id` es el id público (UUID) del asiento; el número solo en la transición. */
+export const asiento = (id: number | string) => api<AsientoDetCtb>(`/api/contabilidad/asiento?id=${id}`, { cache: 'no-store' });
 export const claveMayor = (cuenta: number, desde: string, hasta: string) => `/api/contabilidad/mayor?cuenta=${cuenta}&desde=${desde}&hasta=${hasta}`;
 export const mayor = (k: string) => api<MayorCtb>(k, { cache: 'no-store' });
 export const catalogo = (c: CatalogoCtb) => api<{ items: ItemCatalogo[] }>(`/api/contabilidad/catalogo?cat=${c}`, { cache: 'no-store' });
@@ -20,7 +21,7 @@ export const catalogoBase = () => post('catalogo_base', {});
 export const descartarAlerta = (clave: string) => post('alerta_descartar', { clave });
 export const contabilizarVentas = () => post('ventas_contabilizar', {});
 export const guardarAsiento = (f: Record<string, unknown>) => post('asiento', f);
-export const accionAsiento = (id: number, accion: string, motivo = '') => post('asiento_accion', { id, accion, motivo });
+export const accionAsiento = (id: number | string, accion: string, motivo = '') => post('asiento_accion', { id, accion, motivo });
 export const guardarCatalogo = (f: Record<string, unknown>) => post('catalogo', f);
 export const accionCatalogo = (catalogo: CatalogoCtb, id: number, accion: string) => post('catalogo_accion', { catalogo, id, accion });
 export async function bajarMayor(cuenta: number, desde: string, hasta: string) {

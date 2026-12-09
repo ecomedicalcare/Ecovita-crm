@@ -22,10 +22,16 @@ import { citasHoyPaciente } from '@/modulos/ventas/posCita';
 import { tasaDe } from '@/modulos/tesoreria/tasas';
 import { porFacturar } from '@/modulos/ventas/porFacturar';
 import { idempotente } from '@/lib/idempotencia';
+import { idInterno, resolverIds, type Recurso } from '@/lib/idPublico';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
+/** fin-14c: los campos que nombran una factura o un cobro se resuelven con el alcance del usuario (lib/idPublico.ts). */
+const IDS_GET = new Set(['documento', 'pdf', 'ecf_xml']);
+const V: Record<string, Recurso> = { id: 'venta' };
+const IDS_POST: Record<string, Record<string, Recurso>> = { guardar: V, emitir: V, convertir: V, cobrar: V, ecf_reemitir: V, anular: V, enviar: V, ecf_enviar: V,
+  anular_cobro: { cobro_id: 'cobro' }, nota_credito: { factura_id: 'venta' } };
 
 /**
  * /api/ventas/:accion — Ventas (fin-4a, docs/plan-finanzas.md). Entrar pide «Ver facturas»; cada acción revisa además
@@ -35,16 +41,18 @@ type P = { accion: string };
  */
 export const GET = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
-  if (accion === 'ecf_xml') return xmlEcfDoc(q, Number(sp.get('id')) || 0, peticionDe(req));
-  const r: Record<string, () => Promise<unknown>> = { lista: () => listarVentas(q, sp), documento: () => leerVenta(q, Number(sp.get('id')) || 0),
-    clientes: () => buscarClientes(q, sp.get('q') ?? ''), catalogo: () => catalogoVentas(q, sp.get('q') ?? ''), pdf: () => pdfVenta(q, Number(sp.get('id')) || 0, peticionDe(req)), pdf_ajustes: () => ajustesPdf(), caja: () => estadoCaja(q), por_facturar: () => porFacturar(q, sp.get('vista') ?? '', sp.get('dia') ?? ''), pos_catalogo: () => catalogoPos(q), opciones_venta: () => opcionesVenta(q), pos_monitor: () => monitorPos(q), pos_citas_hoy: () => citasHoyPaciente(q, sp.get('tipo') ?? 'paciente', Number(sp.get('id') ?? sp.get('paciente')) || 0), pos_equipos: () => listarEquipos(q), cliente_paciente: () => clientePaciente(q, Number(sp.get('id')) || 0),
+  const id = IDS_GET.has(accion) ? await idInterno(q, 'venta', sp.get('id'), peticionDe(req)) : 0;
+  if (accion === 'ecf_xml') return xmlEcfDoc(q, id, peticionDe(req));
+  const r: Record<string, () => Promise<unknown>> = { lista: () => listarVentas(q, sp), documento: () => leerVenta(q, id),
+    clientes: () => buscarClientes(q, sp.get('q') ?? ''), catalogo: () => catalogoVentas(q, sp.get('q') ?? ''), pdf: () => pdfVenta(q, id, peticionDe(req)), pdf_ajustes: () => ajustesPdf(), caja: () => estadoCaja(q), por_facturar: () => porFacturar(q, sp.get('vista') ?? '', sp.get('dia') ?? ''), pos_catalogo: () => catalogoPos(q), opciones_venta: () => opcionesVenta(q), pos_monitor: () => monitorPos(q), pos_citas_hoy: () => citasHoyPaciente(q, sp.get('tipo') ?? 'paciente', Number(sp.get('id') ?? sp.get('paciente')) || 0), pos_equipos: () => listarEquipos(q), cliente_paciente: () => clientePaciente(q, Number(sp.get('id')) || 0),
     tasa: async () => ({ tasa: await tasaDe(sp.get('moneda') ?? 'DOP', /^\d{4}-\d{2}-\d{2}$/.test(sp.get('fecha') ?? '') ? sp.get('fecha')! : new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10)) }) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
 
 export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const crudo = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = IDS_POST[accion] ? await resolverIds(q, crudo, IDS_POST[accion], p) : crudo;
   const w: Record<string, () => Promise<unknown>> = { // flu-1 / H6: la cita solo la pone el servidor (facturarCita); ag-4 / H9: UUID del editor
     guardar: () => guardarDesdeEditor(q, i, p), emitir: () => emitirVenta(q, Number(i.id) || 0, p),
     convertir: () => convertirCotizacion(q, Number(i.id) || 0, p), cobrar: () => cobrarVenta(q, i, p), anular_cobro: () => anularCobro(q, i, p), nota_credito: () => emitirNotaCredito(q, i, p), ecf_reemitir: () => reemitirEcf(q, i, p), anular: () => anularVenta(q, i, p),
@@ -52,5 +60,5 @@ export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }
     pos_vender: () => venderPos(q, i, p), pos_equipo_registrar: () => registrarEquipo(q, i, p), pos_equipo_revocar: () => revocarEquipo(q, i, p),
     pos_bloques: () => pedirBloques(q, i, p), pos_subir: () => subirVenta(q, i, p), pos_pulso: () => pulsoEquipo(q, i) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await idempotente(req, ctx.usuarioId, `ventas.${accion}`, i, w[accion])); // fin-14b
+  return json(await idempotente(req, ctx.usuarioId, `ventas.${accion}`, crudo, w[accion])); // fin-14b (la huella, del cuerpo tal como llegó)
 });

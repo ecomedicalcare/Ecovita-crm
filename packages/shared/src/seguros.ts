@@ -16,5 +16,6 @@ export interface TarifaArs { item_id: number; nombre: string; precio: number; ti
 export const cubreTarifa = (precio: number, t: { tipo: 'porcentaje' | 'monto' | null; valor: number | null }) =>
   !t.tipo || t.valor == null ? 0 : Math.min(precio, Math.round((t.tipo === 'porcentaje' ? (precio * t.valor) / 100 : t.valor) * 100) / 100);
 /** fin-9c: una reclamación por lote a la ARS (su factura con NCF y los reclamos que junta). */
-export interface LoteArs { id: number; numero: string; ars_id: number; ars: string; desde: string; hasta: string; reclamos: number; monto: number;
+/** fin-14c: `publicId` y `documentoPublicId` (UUID) van en las URL y la API. */
+export interface LoteArs { id: number; publicId?: string; documentoPublicId?: string | null; numero: string; ars_id: number; ars: string; desde: string; hasta: string; reclamos: number; monto: number;
   estado: 'emitido' | 'enviado' | 'pagado' | 'anulado'; pagado: number; glosado: number; documento_id: number | null; factura: string; ncf: string; creado: string }

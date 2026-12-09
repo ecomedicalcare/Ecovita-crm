@@ -46,14 +46,14 @@ export default function PaginaVentas() {
                 {d.items.map((x, i) => {
                   const [et, tono] = estadoVenta(x.tipo, x.estado);
                   return (
-                    <div key={x.id} role="row" className="ck-fila is-click" style={{ ['--i' as string]: Math.min(i, 12) }} onClick={() => ir(`/ventas/${x.id}`)}>
+                    <div key={x.id} role="row" className="ck-fila is-click" style={{ ['--i' as string]: Math.min(i, 12) }} onClick={() => ir(`/ventas/${x.publicId ?? x.id}`)}>
                       <div className="ck-fila__main ck-rec"><span className="ck-rec__ico"><Icono n={x.tipo === 'cotizacion' ? 'file-pen-line' : 'receipt-text'} /></span>
                         <div className="ck-rec__t"><b className="ck-rec__name">{x.numero}</b><span className="ck-rec__sub">{x.ncf ? <span className="ck-code">{x.ncf}</span> : <small>{x.tipo === 'cotizacion' ? 'Cotización' : 'Sin NCF todavía'}</small>}<small>{x.items} línea{x.items === 1 ? '' : 's'}</small></span></div></div>
                       <div className="ck-fila__t"><span className="ck-fila__lbl">Cliente</span><b>{x.cliente_nombre}</b>{x.cliente_rnc && <small>{x.cliente_rnc}</small>}</div>
                       <div className="ck-fila__t"><span className="ck-fila__lbl">Fecha</span><b>{fd(x.fecha)}</b>{x.vence && x.tipo === 'factura' && <small className={x.estado === 'vencida' ? 'vt-mal' : ''}>Vence {fd(x.vence)}</small>}</div>
                       <div className="ck-fila__t"><span className="ck-fila__lbl">Total</span><b className="vt-monto">{api.dinero(x.total, x.moneda)}</b>{x.saldo > 0 && x.pagado > 0 && <small>Saldo {api.dinero(x.saldo, x.moneda)}</small>}</div>
                       <div className="ck-fila__t"><span className="ck-fila__lbl">Estado</span><span className={`ck-tag${tono ? ` ck-tag--${tono}` : ''}`}>{et}</span></div>
-                      <div className="ck-fila__acts"><Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/ventas/${x.id}`} onClick={(e) => e.stopPropagation()}><Icono n="eye" /> Abrir</Link></div>
+                      <div className="ck-fila__acts"><Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/ventas/${x.publicId ?? x.id}`} onClick={(e) => e.stopPropagation()}><Icono n="eye" /> Abrir</Link></div>
                     </div>);
                 })}
               </div></div>}

@@ -17,7 +17,7 @@ export function PagoLote({ lote, filas, onListo, onCancelar }: { lote: LoteArs; 
   const guardar = async () => {
     const glosas = Object.entries(gl).map(([id, g]) => ({ reclamo_id: Number(id), monto: Number(g.monto) || 0, motivo: g.motivo })).filter((g) => g.monto > 0);
     setOcupado(true);
-    try { toast('ok', (await api.pagarLote(lote.id, metodo, ref, glosas)).mensaje, { ms: 9000 }); onListo(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+    try { toast('ok', (await api.pagarLote(lote.publicId ?? lote.id, metodo, ref, glosas)).mensaje, { ms: 9000 }); onListo(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
     <div className="sg-lote">

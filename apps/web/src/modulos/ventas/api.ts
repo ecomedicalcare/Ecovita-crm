@@ -5,8 +5,10 @@ import { invalidar } from '@/lib/consulta';
 /** Llamadas de Ventas (fin-4a). */
 export const claveLista = (vista: VistaVentas, q: string, p: number) => `/api/ventas/lista?${new URLSearchParams({ vista, ...(q ? { q } : {}), ...(p > 1 ? { p: String(p) } : {}) })}`;
 export const lista = (k: string) => api<PaginaVentas>(k, { cache: 'no-store' });
-export const claveDoc = (id: number) => `/api/ventas/documento?id=${id}`;
-export const doc = (id: number) => api<DocVenta>(claveDoc(id), { cache: 'no-store' });
+/** fin-14c: `id` es el id público (UUID); el número solo en la transición. */
+export type IdDoc = number | string;
+export const claveDoc = (id: IdDoc) => `/api/ventas/documento?id=${id}`;
+export const doc = (id: IdDoc) => api<DocVenta>(claveDoc(id), { cache: 'no-store' });
 export const clientes = (q: string) => api<ClienteVenta[]>(`/api/ventas/clientes?q=${encodeURIComponent(q)}`);
 export interface ItemCat { id: number; codigo: string; nombre: string; precio: number; itbis: number; tipo: string; /** ag-4: se agenda (crea cita) */ cita?: boolean }
 export interface Catalogo { items: ItemCat[]; impuestos: { id: number; nombre: string; tasa: number; pred: boolean }[]; tipos: { id: number; codigo: string; nombre: string; uso: string }[];
@@ -21,13 +23,13 @@ export const cobrar = (f: Record<string, unknown>) => post<{ mensaje: string; re
 export const notaCredito = (i: { factura_id: number; motivo: string; metodo: string; lineas: { linea_id: number; cantidad?: number; monto?: number; devolver_inventario: boolean }[] }) =>
   post<{ id: number; numero: string; ncf: string; mensaje: string }>('nota_credito', i);
 /** Investigación DGII, punto 2: corregir y reenviar un e-CF rechazado (e-NCF nuevo). */
-export const reemitirEcf = (id: number, rnc: string, nombre: string) => post<{ mensaje: string; ncf: string }>('ecf_reemitir', { id, rnc, nombre });
-export const anularCobro = (cobro_id: number, motivo: string) => post<{ mensaje: string }>('anular_cobro', { cobro_id, motivo });
+export const reemitirEcf = (id: IdDoc, rnc: string, nombre: string) => post<{ mensaje: string; ncf: string }>('ecf_reemitir', { id, rnc, nombre });
+export const anularCobro = (cobro_id: IdDoc, motivo: string) => post<{ mensaje: string }>('anular_cobro', { cobro_id, motivo });
 export const anular = (id: number, motivo: string, nota: string, conCobros = false) => post<{ mensaje: string }>('anular', { id, motivo, nota, con_cobros: conCobros });
 export const dinero = (n: number, moneda = 'DOP') => `${moneda === 'DOP' ? 'RD$' : moneda} ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** PDF (fin-4b): abre la factura lista para imprimir o guardar; y los bytes para adjuntarla al correo. */
-export async function abrirPdf(id: number) {
+export async function abrirPdf(id: IdDoc) {
   const v = window.open('', '_blank');
   if (!v) { (await import('@/kit')).toast('warn', 'El navegador bloqueó la ventana: permite las ventanas emergentes para ver el PDF.'); return; }
   v.document.write('<p style="font:14px system-ui;padding:2rem;color:#475569">Preparando el documento…</p>');
@@ -36,7 +38,7 @@ export async function abrirPdf(id: number) {
     escribirDoc(v, documentoFactura(p));
   } catch (e) { v.close(); (await import('@/kit')).toast('error', e instanceof Error ? e.message : 'No se pudo abrir el documento.'); }
 }
-export async function pdfBase64(id: number) {
+export async function pdfBase64(id: IdDoc) {
   const [{ documentoFactura }, { htmlABytes, aBase64 }, { PAPEL }, p] = await Promise.all([import('./pdf/hoja'), import('../docmed/pdf/bytes'), import('../docmed/pdf/cuerpo'),
     api<PdfVenta>(`/api/ventas/pdf?id=${id}`, { cache: 'no-store' })]);
   const [[an, al]] = PAPEL[p.cfg.formato];
@@ -56,14 +58,14 @@ export const reabrirCaja = (id: number, motivo: string) => post<{ mensaje: strin
 export const clientePaciente = (id: number) => api<ClienteVenta | null>(`/api/ventas/cliente_paciente?id=${id}`, { cache: 'no-store' });
 export const tasa = (moneda: string, fecha: string) => api<{ tasa: { venta: number; fecha: string } | null }>(`/api/ventas/tasa?moneda=${moneda}&fecha=${fecha}`, { cache: 'no-store' });
 /** fin-5c1: enviar / consultar el e-CF en la DGII ya, y bajar su XML firmado. */
-export const enviarEcf = (id: number) => post<{ mensaje: string; estado: string }>('ecf_enviar', { id });
-export async function bajarXmlEcf(id: number, nombre: string) {
+export const enviarEcf = (id: IdDoc) => post<{ mensaje: string; estado: string }>('ecf_enviar', { id });
+export async function bajarXmlEcf(id: IdDoc, nombre: string) {
   const { apiBlob } = await import('@/lib/api');
   const b = await apiBlob(`/api/ventas/ecf_xml?id=${id}`), a = document.createElement('a');
   a.href = URL.createObjectURL(b); a.download = `${nombre}.xml`; a.click(); window.setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 /** imp-1: ticket térmico de la factura / cotización o el recibo de un cobro, directo a la impresora (marco oculto). */
-export async function imprimirTicket(id: number, cobroId?: number) {
+export async function imprimirTicket(id: IdDoc, cobroId?: number) {
   try {
     const [t, { imprimirDoc }, p] = await Promise.all([import('./pdf/ticket'), import('../agenda/imprimir'), api<PdfVenta>(`/api/ventas/pdf?id=${id}`, { cache: 'no-store' })]);
     imprimirDoc(cobroId ? t.documentoTicketRecibo(p, cobroId) : t.documentoTicketFactura(p));

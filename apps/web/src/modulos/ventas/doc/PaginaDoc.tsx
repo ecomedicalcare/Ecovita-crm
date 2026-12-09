@@ -1,4 +1,5 @@
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Icono } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
@@ -8,8 +9,10 @@ import '../ventas.css';
 
 /** /ventas/nueva (?tipo=cotizacion) y /ventas/:id: el borrador (o la cotización con ?editar=1) se edita; lo emitido se ve. */
 export default function PaginaDoc() {
-  const { id: p } = useParams(), [sp] = useSearchParams(), id = Number(p) || 0;
+  // fin-14c: la URL lleva el id público (UUID); un enlace viejo con el número se cambia por el UUID al abrir
+  const { id: p = '' } = useParams(), [sp] = useSearchParams(), ir = useNavigate(), id = /^[0-9a-f-]{36}$/i.test(p) || /^\d+$/.test(p) ? p : '';
   const { datos: d, error, recargar } = useConsulta(id ? api.claveDoc(id) : '', () => (id ? api.doc(id) : Promise.resolve(null)));
+  useEffect(() => { if (d?.publicId && id && id !== d.publicId) ir(`/ventas/${d.publicId}${sp.size ? `?${sp}` : ''}`, { replace: true }); }, [d?.publicId, id, ir, sp]);
   const tipoNuevo = sp.get('tipo') === 'cotizacion' ? 'cotizacion' : 'factura';
   const editar = !id || (d && (d.estado === 'borrador' || (d.tipo === 'cotizacion' && d.estado === 'emitida' && sp.get('editar') === '1')));
   const titulo = !id ? (tipoNuevo === 'cotizacion' ? 'Nueva cotización' : 'Nueva factura') : d ? (d.estado === 'borrador' ? 'Factura en borrador' : `${d.tipo === 'cotizacion' ? 'Cotización' : d.tipo === 'nota_credito' ? 'Nota de crédito' : 'Factura'} ${d.numero}`) : 'Documento';
