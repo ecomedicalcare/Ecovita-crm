@@ -33,6 +33,9 @@ export async function aplicarEsquema(): Promise<{ aplicadas: string[]; avisos: s
       continue;
     }
     await tx(async (c) => {
+      // Una migración puede crear índices sobre tablas grandes o esperar un bloqueo: sin los topes del rol (096)
+      await c.query('SET LOCAL statement_timeout = 0');
+      await c.query('SET LOCAL lock_timeout = 0');
       await c.query(m.sql);
       await c.query('INSERT INTO sistema.migraciones (version, nombre, sha) VALUES ($1, $2, $3)', [m.version, m.nombre, m.sha]);
     });

@@ -36,7 +36,7 @@ Medido: `npm run typecheck` **0 errores**; JS inicial **246 KB gzip** (tope 300)
 | # | Fase | Hallazgo | Dónde | Impacto |
 |---|---|---|---|---|
 | 1 | 3 | **Timeout solo en el cliente:** `query_timeout` 120 s, sin `statement_timeout` ni `idle_in_transaction_session_timeout`. Si vence, Node suelta la promesa pero la consulta sigue en el servidor | `apps/api/src/lib/pg.ts`, `lib/env.ts` | Una consulta lenta retiene una de las **4** conexiones del pool (`PG_POOL_MAX`=4) dos minutos; con 4 así, toda la API se cuelga |
-| 2 | 3 | **`SET TIME ZONE` de sesión detrás de PgBouncer.** El comentario dice que PgBouncer «lo recuerda», pero en modo *transaction* la conexión real cambia en cada transacción | `pg.ts` (`pool.on('connect')`) | `now()::date` y `to_char` pueden salir en UTC de forma intermitente (citas del día, cierres de caja). Hay que confirmar el modo en SmarterASP |
+| 2 | 3 | ~~`SET TIME ZONE` de sesión detrás de PgBouncer~~ **Descartado al revisarlo (9-dic):** PgBouncer guarda `TimeZone` por cliente (es uno de los parámetros que sigue) y lo repone en cada transacción. Lo que sí se encontró: las migraciones corren dentro de `tx()`, así que `CREATE INDEX CONCURRENTLY` no puede ir por `/migracion` | `pg.ts`, `migracion/esquema.ts` | Los índices de arq-3 se aplican con un paso aparte fuera de transacción, no con una migración normal |
 | 3 | 3 | **N+1 en escrituras:** 74 `await sel/uno/ej` dentro de bucles | `empresas/nomina.ts` (importar nómina), `agenda/serie.ts`, `agenda/contab.ts` (detalle de asientos), `agenda/guardar.ts`, `configuracion/horarios.ts`, `nomina/estructura.ts` | Un viaje de ida y vuelta por fila a través de PgBouncer; la transacción queda abierta más tiempo y bloquea |
 | 4 | 3 | **Búsqueda y paginación que no escalan:** 41 `ILIKE '%…%'` y solo 2 índices trigram (padrón RNC, médicos); 35 `OFFSET` | Listas de pacientes, citas, ventas | Recorrido completo de la tabla; cada página más lenta que la anterior |
 | 5 | 1 | **17 gráficas fuera del kit:** importan `chart.js` directo, registran controladores, ponen su propio `MutationObserver` del tema y hacen `destroy()` + `new Chart()` en cada cambio en vez de `chart.update()` | `certificados/ModalDashboard`, `pacs/lista/{Estadisticas,Pulso}`, `reporte-salud/Graficas`, `inventario/Kardex`, `medicolegal/Analisis`, `notas/Analisis`, `historia/*`, `pacientes/*`, `medicos/ficha/Hoy`, `evaluaciones/Pulso` | Parpadeo y trabajo de más al filtrar o cambiar de tema; 17 copias del mismo arreglo |
@@ -54,9 +54,10 @@ Lo que está bien y no se toca: Radix se importa del paquete unificado `radix-ui
 
 | Ronda | Fase | Qué | Entra en |
 |---|---|---|---|
-| **arq-1** | 1 · Frontend | Ver §3 (para aprobar) | Parte A, junto con ui-5 |
+| **arq-1** | 1 · Frontend | Ver §3. **Aprobada por Carlos (9-dic)** | Parte A, junto con ui-5 |
 | arq-2 | 2 · UI | Quitar Recharts y `'use client'`; tableros, KPI y tablas con `dashboard-design`; clases duplicadas a `clases.ts` | ui-3, ui-5 y M1/M2 de cada módulo |
-| arq-3 | 3 · Datos | `statement_timeout` e `idle_in_transaction_session_timeout` por rol; zona horaria con `SET LOCAL` o `timezone` del rol; N+1 a `unnest`/`ANY`; trigram y keyset en las listas grandes; `sql/pg/NNN-indices-optimizacion.sql` con `CREATE INDEX CONCURRENTLY` (en su propio archivo: no puede ir dentro de una transacción) y el `EXPLAIN` de cada uno | Parte A (antes de lim-2) y M4 |
+| arq-3a | 3 · Datos | **Hecha:** migración 096 con `statement_timeout` 120 s, `idle_in_transaction_session_timeout` 60 s y `lock_timeout` 15 s en el rol de la API; migraciones sin topes y padrón con 10 min (`SET LOCAL`) | Parte A |
+| arq-3 | 3 · Datos | (Resto) `statement_timeout` e `idle_in_transaction_session_timeout` por rol; zona horaria con `SET LOCAL` o `timezone` del rol; N+1 a `unnest`/`ANY`; trigram y keyset en las listas grandes; `sql/pg/NNN-indices-optimizacion.sql` con `CREATE INDEX CONCURRENTLY` (en su propio archivo: no puede ir dentro de una transacción) y el `EXPLAIN` de cada uno | Parte A (antes de lim-2) y M4 |
 | arq-4 | 4 · Tipos | Sin `any` ni `as unknown as` sin motivo; respuestas de la API con los tipos de `@ecovita/shared`; comparar la estructura con `twentyhq/twenty` (agente `auditor-consistencia-twenty`) | M7 de cada módulo |
 
 ## 3. arq-1 · Plan de la Fase 1 (espera la aprobación de Carlos)
@@ -75,3 +76,13 @@ Lo que está bien y no se toca: Radix se importa del paquete unificado `radix-ui
 8. **Cierre:** `npm run verificar`, peso inicial igual o menor, capturas antes y después en el PR.
 
 Archivos que toca: `kit/graficas/Grafica.tsx` y los 17 componentes de la tabla (#5). No toca API, SQL ni impresos.
+
+### Notas para quien empiece arq-1 (9-dic-2026)
+- `kit/graficas/Grafica.tsx`: registrar también `Legend`; si el tipo no cambia, `previa.data = …; previa.options = …;
+  previa.update()` y destruir solo al desmontar (un segundo `useEffect` con limpieza vacía).
+- El problema mayor no es solo recrear: varios tableros arman `configs(s)` en cada render sin `useMemo` (ej.
+  `medicolegal/Analisis.tsx`) y ponen `key={periodo + total}` en el contenedor, así que **todas** las gráficas se
+  destruyen y crean en cada render y en cada cambio de período. Arreglo: `useMemo(() => configs(s), [s])` y quitar el `key`.
+- `usePaleta()` ya observa `data-theme` y `data-pal`: los `MutationObserver` propios de cada módulo sobran.
+- Los colores fijos (`PAL`, `#6366f1`…) se quedan en arq-1 (sin cambio visual); pasan a `usePaleta` en la fase M2.
+- Capturas de antes y después con la base ficticia (`e2e/semilla.sql`) y `tools/qa-responsive.cjs`.
