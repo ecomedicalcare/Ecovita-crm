@@ -9,6 +9,7 @@ type P = { accion: string };
 /** GET /api/nomina/:accion — lecturas de Nómina (nom-0: parámetros legales). Las escrituras llegan en nom-1. */
 export const GET = conAuth<P>('puede_ver_nomina', async (_req, _ctx, { accion }) => {
   const r: Record<string, () => Promise<unknown>> = { parametros: () => parametros() };
-  if (!Object.hasOwn(r, accion)) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await r[accion](), SIN_CACHE);
+  const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
+  if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await hacer(), SIN_CACHE);
 });
