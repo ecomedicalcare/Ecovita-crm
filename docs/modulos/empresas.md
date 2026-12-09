@@ -115,7 +115,8 @@
   vista previa de la importación (nuevos, cambios, bajas) y al importar queda aplicada; o «Descartar». Nada cambia en
   Pacientes sin ese paso.
 - [x] Bitácora: entrar, enlace, certificado descargado, nómina enviada, aplicada o descartada, y cada cambio de cuenta.
-- [ ] empresas-7b: Eco en la ficha (resumen ejecutivo, riesgos del grupo, borrador de cotización y de correo de cobro).
+- Eco en la ficha (resumen ejecutivo, riesgos del grupo, borradores de cotización y de cobro) pasa a `docs/plan-asistente-ia.md`
+  §5 «Eco en Empresas» (Carlos, 9-dic-2026): se hace cuando exista el asistente. Con esto el plan de Empresas queda completo.
 
 ## Lista de paridad
 ### empresas-1 (hecha)

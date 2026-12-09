@@ -109,6 +109,20 @@ y nunca guardada), Eco devuelve los campos en JSON estricto y el formulario sigu
 los dígitos de control. Nivel **Proponer**: nada se registra sin que la persona lo revise. Con el modelo local (modo
 Jarvis) la imagen no sale del servidor.
 
+**Eco en Empresas (pedido de Carlos, 9-dic-2026; antes empresas-7b del `plan-empresas.md` §8):** se construye cuando
+Eco exista, con las herramientas de `apps/api/src/modulos/empresas/eco.ts` y los mismos permisos de cada sección de la
+ficha de la empresa:
+1. **Resumen ejecutivo** (Leer, fase E1): 5–8 líneas con las cifras que ya calcula la ficha (empleados, cobertura, aptos,
+   restricciones, vencidos y por vencer, última jornada, lo atendido sin facturar, facturado, saldo y vencido) y 2–3
+   acciones sugeridas («12 vencen este mes: agenda una jornada»).
+2. **Riesgos de salud del grupo** (Leer, E1): solo agregados (restricciones, aptitud por área y cargo, puestos de riesgo sin
+   evaluación al día), nunca nombres, cédulas ni datos clínicos de una persona; con el permiso del reporte de salud.
+3. **Borrador de cotización** (Proponer, E2): líneas según los empleados sin evaluación o por vencer, los tipos de examen y
+   el tarifario; abre «Cotizar» ya lleno para revisar y guardar.
+4. **Borrador del correo de cobro** (Proponer, E2): mensaje según el saldo, la antigüedad y los recordatorios anteriores,
+   dentro de «Recordar el cobro»; lo envía la persona.
+A la IA van solo agregados y cifras; cada uso queda en la bitácora; sin IA configurada, los botones no aparecen.
+
 ## 6 · Canales con pacientes
 
 | Canal | Proveedor (a elegir) | Notas |

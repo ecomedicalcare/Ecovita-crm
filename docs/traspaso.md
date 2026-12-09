@@ -198,7 +198,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 > **Para el chat nuevo (9-dic):** hay tres frentes abiertos y ningún PR pendiente.
 > 1. **Empresas:** **empresas-6 hecha** (factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y
->    KPI de dinero; migración 093). **empresas-7a hecha** (portal de la empresa, migración 094). Sigue **empresas-7b** (Eco en la ficha). Plan `docs/plan-empresas.md`; ficha
+>    KPI de dinero; migración 093). **empresas-7 hecha** (portal de la empresa, migración 094): **plan de Empresas completo**. Eco en la ficha pasó a
+>    `docs/plan-asistente-ia.md` §5 (se hace con el asistente). Plan `docs/plan-empresas.md`; ficha
 >    `docs/modulos/empresas.md`. Migración siguiente: la **095** (confirmar en `main`).
 > 2. **Rendimiento:** decidir con Carlos partir el CSS por módulo y aligerar el marco; luego fase 3 («En curso»).
 > 3. **Tailwind + shadcn:** módulos que faltan, en «En curso», junto con el estilo de tarjetas y panel propio.
@@ -213,7 +214,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > Tailwind + shadcn (`clases.ts`, se borró `empresas.css`) y su ficha va en pestañas (Resumen, Empleados, Evaluaciones,
 > Reporte de salud, Correos). Pieza nueva del kit `Filas`/`Celda`. Carlos respondió §13 del plan (todo sí; migración
 > 088). **empresas-3 hecha** (empleados, nómina, KPI). **empresas-4 hecha** (jornadas, migración 089). **empresas-5 hecha** (tarifario,
-> cotización y aceptación pública, migración 090). **empresas-6 hecha** (factura, cobro, estado de cuenta, migración 093). **empresas-7a hecha** (portal, migración 094). **Sigue:** empresas-7b (Eco); luego el estilo de
+> cotización y aceptación pública, migración 090). **empresas-6 hecha** (factura, cobro, estado de cuenta, migración 093). **empresas-7 hecha** (portal, migración 094; Eco en la ficha pasó al plan del asistente). **Sigue:** luego el estilo de
 > tarjetas y panel al resto de los módulos.
 
 > **9-dic · Dominios:** Carlos eligió la **opción B**: hoy Ecognia queda en un subdominio de `ecomedicc.do` solo para el
