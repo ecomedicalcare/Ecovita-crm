@@ -67,7 +67,7 @@ function Contenido({ d }: { d: ParametrosNomina }) {
 function Categoria({ d }: { d: ParametrosNomina }) {
   const c = d.categoria;
   return (
-    <section className={`ck-card ${BLOQUE}`} aria-label="Tamaño de la empresa">
+    <section className={BLOQUE} aria-label="Tamaño de la empresa">
       <h2 className={TITULO}>Tamaño de la empresa</h2>
       {c ? <p className="m-0">{NOMBRE_CATEGORIA[c.categoria]} desde el {dia(c.vigenteDesde)}: {nf(c.trabajadores, 0)} trabajadores y {money(c.ventasAnuales)} en ventas del año.</p>
         : <p className={APOYO}>Ecognia la calculará con los empleados de la nómina y las ventas de los últimos 12 meses; si las dos
