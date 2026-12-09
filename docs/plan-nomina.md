@@ -123,7 +123,7 @@ Sale de aquí:
 
 Cada monto dice de dónde viene, y nadie paga lo que no aprobó otra persona.
 
-## 2 · Reglas de la República Dominicana (vigentes a nov-2026; **se vuelven a verificar en nom-0**)
+## 2 · Reglas de la República Dominicana (vigentes a nov-2026; **verificadas en nom-0, ver §2a**)
 Los valores **no van en el código**. Van en `nomina.parametros`, con vigencia. Cuando la ley cambia, se agrega una
 fila nueva y cada período usa lo que regía en su fecha.
 
@@ -147,6 +147,45 @@ fila nueva y cada período usa lo que regía en su fecha.
 | Licencias | Maternidad 14 semanas (subsidio SFS); paternidad 2 días; enfermedad con subsidio SFS desde el 4.º día | CT y Ley 87-01 |
 | ARS | La ARS paga en un plazo de 10 días (Ley 87-01, art. 171), pero con **glosas** (objeciones) que bajan o retrasan el pago | Ley 87-01, SISALRIL |
 | Datos personales | Huellas y fotos son datos sensibles: la huella se queda en el reloj; Ecognia guarda solo la marca y, si se usa, la foto, en privado | Ley 172-13 |
+
+### 2a · Verificado en nom-0 (9-dic-2026)
+Lo que se cargará en `nomina.parametros`, con su vigencia. ✓ = fuente oficial leída; ◐ = prensa o guías que coinciden,
+pendiente del documento oficial (el PDF de la TSS da 404 y la nota de Presidencia, 403).
+
+| Parámetro | Valor | Vigencia | Fuente |
+|---|---|---|---|
+| Salario de referencia para topes TSS | RD$ 23,223.00 (antes 21,674.80) | 1-feb-2026 | ◐ TSS Res. 01-2025, según elDinero (4-feb-2026) |
+| Tope AFP / SFS / SRL | 464,460 / 232,230 / 92,892 (20, 10 y 4 salarios) | 1-feb-2026 | ◐ ídem; la aritmética cuadra |
+| AFP | Empleado 2.87 %, empleador 7.10 % (total 9.97 %) | — | ◐ Ley 87-01 mod. por Ley 188-07 |
+| SFS | Empleado 3.04 %, empleador 7.09 % (total 10.13 %) | — | ◐ Ley 188-07 |
+| SRL | Solo el empleador; 1.10 % a 1.30 % según la clase de riesgo | — | ◐ **se toma de la factura de la TSS de la clínica** |
+| ISR asalariados 2026 | Exento hasta 416,220.00; 15 % hasta 624,329.00; 31,216 + 20 % hasta 867,123.00; 79,776 + 25 % encima | 2026 | ✓ DGII, «Escala retención asalariados 2026» |
+| ISR personas físicas 2027 | Exento hasta 480,000.00; 27 % sobre 4,800,000.01; tramos medios 15 % hasta 685,000 y 20 % hasta 910,000 | Ejercicio 2027 | ✓ exento y 27 %: DGII Aviso 10-26 (art. 10); ◐ tramos medios; la DGII publica la tabla en enero |
+| Retención a honorarios (persona física) | 15 % (antes 10 %), según la fecha del **pago** | 1-jul-2026 (IR-17 de julio) | ✓ DGII Aviso 10-26 (art. 17) y respuesta oficial de la DGII |
+| Impuesto a cheques y transferencias | 0.20 % | 3-jul-2026 | ✓ DGII Aviso 10-26 (art. 40); afecta el costo del pago por banco (nom-4) |
+| Salario mínimo no sectorizado | Micro 16,993.20; pequeña 18,421.20; mediana 27,489.60; grande 29,988.00 | 1-feb-2026 | ◐ CNS-01-2025 (EY, Hoy) |
+| INFOTEP | Empleador 1 %; empleado 0.5 % de la bonificación | — | ◐ Ley 116-80 (sin cambio) |
+
+Sin cambio respecto del §2 (Código de Trabajo): jornada y extras, vacaciones, regalía, bonificación, preaviso, cesantía y
+salario diario (÷ 23.83). Antes de nom-3 se vuelve a mirar si la TSS publicó topes nuevos y la tabla 2027 de la DGII.
+
+### 2b · Tamaño de la empresa y salario mínimo que se vigila (investigado el 9-dic-2026)
+- **La regla:** el Comité Nacional de Salarios clasifica con los criterios de la Ley 488-08 modificada por la Ley 187-17:
+  **cantidad de trabajadores y ventas brutas anuales**. Si los dos criterios dan escalas distintas, **predomina la
+  superior** (Ley 187-17 art. 2 párr. I, «la variable superior»; lo aplican las Res. CNS). Topes de la ley: micro hasta 10 trabajadores, pequeña de 11 a 50, mediana de
+  51 a 150; las ventas se indexan cada año por el IPC y las publica el MICM (2025: micro hasta RD$ 11,419,854.62, pequeña hasta 77,084,018.72, mediana hasta 288,351,329.30).
+  ◐ Fuentes: Ley 187-17, boletín MICM 2020, Hoy (Consultorio Laboral CNS-01-2025).
+- **Cómo lo hacen otros sistemas:** las nóminas comerciales de RD (Alegra y similares) piden escoger la categoría a mano
+  y no la recalculan. Ecognia tiene las dos cifras: los empleados activos (Nómina) y las ventas (Finanzas).
+- **Cómo lo hará Ecognia** (nom-0 deja la tabla; el cálculo, en nom-1):
+  1. Los umbrales (trabajadores y ventas por categoría) van en `nomina.parametros` con vigencia, como el resto.
+  2. Ecognia calcula la **categoría sugerida** con los empleados activos de la nómina y las ventas cobradas de los últimos
+     12 meses, y aplica «predomina la superior».
+  3. Si la sugerida cambia, sale un aviso en Nómina; quien tenga `puede_aprobar_nomina` la confirma y queda en el historial
+     (`nomina.categoria_empresa`, con vigencia y quién la confirmó). Cada período usa la categoría vigente en su fecha.
+  4. Se cuentan los trabajadores con contrato en la nómina, también los dueños que cobran salario.
+- **Hoy:** 3 trabajadores (micro por ese criterio). La categoría la decide también la venta anual: si pasa de
+  RD$ 11.4 millones, la empresa es **pequeña** y el mínimo vigilado sube de 16,993.20 a 18,421.20.
 
 Cada número tiene una prueba automática con un caso verificado a mano y contra la calculadora oficial. Si una fuente
 oficial contradice esta tabla, manda la fuente y se anota aquí.
@@ -207,6 +246,16 @@ oficial contradice esta tabla, manda la fuente y se anota aquí.
   - la foto queda privada;
   - el permiso para corregir es aparte;
   - `auditor-seguridad` prueba que no se pueda marcar por otro.
+
+### 3a · ZKTeco PUSH/ADMS: sí existe la modalidad automática (investigado el 9-dic-2026)
+- El reloj (en modo ADMS o «Cloud Server Setting») **llama él a Ecognia**: no hace falta abrir puertos en la clínica.
+  Al encender se presenta con su número de serie en `/iclock/cdata`; cada ponche lo envía al momento (`table=ATTLOG`),
+  y pregunta cada pocos segundos en `/iclock/getrequest` si hay órdenes (poner la hora, altas y bajas).
+- **Ecognia lo recibe en pon-3**: solo relojes registrados por número de serie (`nomina.relojes`), cada marca queda
+  inmutable con el origen «reloj», y la huella nunca sale del aparato (Ley 172-13).
+- **Al comprar el reloj:** pedir uno con **ADMS/PUSH** (SpeedFace, MB, uFace, K o iClock según el firmware) y, mejor, con
+  **HTTPS**; algunos firmwares solo hablan HTTP y entonces se usa un puente seguro. ◐ Fuentes: guías e integraciones de
+  ERPNext y Odoo; se confirma con el manual del modelo que se compre.
 
 ## 4 · Bloque Honorarios médicos por producción
 **Así se hace en los centros de salud:**
@@ -434,6 +483,18 @@ Lo que mueve dinero se prueba con datos **ficticios** y el cuadre (`tools/cuadre
 10. **Préstamos y avances a empleados y médicos:** sí, con cuotas y tope por quincena. *(propuesta)*
 11. **Portal del empleado y del médico:** sí, con su usuario del CRM. *(propuesta)*
 12. **Orden y fecha:** el de §7 o el que Carlos diga.
+
+### 8a · Respuestas de Carlos (9-dic-2026)
+- **Aprobadas como se propusieron:** 1 (quincenal 15 y 30), 2 (base: lo cobrado; insumos solo en los estudios que marque;
+  descuento en proporción), 3 (regla por familia o especialidad con excepciones por médico), 4 (la ARS paga → el médico
+  cobra; la glosa baja la base), 7 (geocerca obligatoria, foto opcional), 8, 9, 10 (tope 30 % del neto), 11 y 12 (orden del §7).
+- **5 · Comisión por referir: NO, por ética.** No se construye ni se deja preparada.
+- **6 · Ponche:** en línea, y además enlace automático con ZKTeco por PUSH/ADMS (pon-3): al marcar en el reloj, la marca
+  entra sola en Ecognia. Ver §3a.
+- **Tamaño de la empresa (salario mínimo):** hoy son 3 personas (una recepcionista y los dos dueños, que también trabajan).
+  Carlos pide que la categoría **se ajuste sola** a medida que crece la nómina. Ver §2b.
+- **Pendientes de datos de Carlos** (no frenan nom-0 ni nom-1): la tabla de acuerdos de honorarios (antes de hon-1), qué
+  médicos facturan directo a la ARS (antes de hon-2) y el modelo del reloj (antes de pon-3).
 
 ## 9 · Fuera de alcance (por ahora)
 - Nómina pública o de zonas francas.

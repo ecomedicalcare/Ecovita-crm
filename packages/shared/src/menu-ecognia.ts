@@ -78,6 +78,10 @@ const NUEVOS: ModuloMenu[] = [
     // Finanzas › Certificación e-CF (fin-6, Carlos 25-nov-2026): los 12 pasos de la DGII para ser emisor electrónico
     k: 'certificacion_ecf', l: 'Certificación e-CF', i: 'badge-check', u: 'certificacion-ecf', g: 'Finanzas', p: 'puede_cfg_contabilidad',
     kw: 'certificacion e-cf ecf dgii emisor electronico facturacion electronica pasos postulacion pruebas', crm: 'configuracion',
+  },  {
+    // Nómina (nom-0, plan-nomina.md; Carlos 9-dic-2026): nómina, honorarios médicos y ponche. Módulo nuevo
+    k: 'nomina', l: 'Nómina', i: 'banknote', u: 'nomina', g: 'Finanzas', p: 'puede_ver_nomina',
+    kw: 'nomina empleados salarios sueldos quincena tss afp sfs isr retencion honorarios medicos ponche asistencia volantes regalia',
   },
 ];
 
@@ -122,7 +126,7 @@ const SUBS_FIN: SubmenuMenu[] = [
   { sub: 'compras-menu', l: 'Compras y gastos', i: 'shopping-cart', p: ['puede_ver_contabilidad', 'puede_usar_gasto_express'], items: ['compras', 'gasto_express'] },
   { sub: 'maestros-menu', l: 'Maestros', i: 'library', p: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad', 'puede_ver_items'], items: ['contactos', 'item', 'inventario'] },
 ];
-const FINANZAS: (string | SubmenuMenu)[] = ['facturacion', 'certificacion_ecf', SUBS_FIN[0]!, 'tesoreria', 'contabilidad', 'reportes', 'ars'];
+const FINANZAS: (string | SubmenuMenu)[] = ['facturacion', 'certificacion_ecf', SUBS_FIN[0]!, 'nomina', 'tesoreria', 'contabilidad', 'reportes', 'ars'];
 /** Maestros (Carlos, 28-nov-2026): título de sección propio, con Contactos, Ítems e Inventario como sus ítems. */
 const MAESTROS = SUBS_FIN[1]!.items;
 
