@@ -77,6 +77,7 @@ export interface DocVenta extends DocVentaFila {
   ecf?: import('./finanzas-ecf-envio.js').EnvioEcf | null; emitida_en: string | null; por: string; motivo_anulacion: string; documento_origen: string;
   /** flu-2 / H3: lo acreditado por notas de crédito, sus notas, lo que queda por acreditar y (en la nota) la factura que modifica. */
   /** fac-1: vendedor (con su tipo) y sucursal donde se emitió, con el nombre del momento. */
+  /** empresas-5: el cliente aceptó la cotización desde su enlace (quién y cuándo). */ aceptada_nombre?: string; aceptada_en?: string | null;
   vendedor_id?: number | null; vendedor?: string; vendedor_tipo?: string; sucursal_id?: number | null; sucursal?: string; sucursal_direccion?: string; sucursal_telefono?: string;
   acreditado: number; notas_credito: NotaCreditoRef[]; acreditables: LineaAcreditable[]; documento_origen_id: number | null; codigo_modificacion: number | null; cita_id: number | null;
 }
@@ -107,6 +108,8 @@ export interface PdfVenta {
 export interface ValidacionVenta {
   valido: boolean; estado: EstadoDocVenta; tipo: TipoDocVenta; numero: string; ncf: string; ncf_tipo: string; fecha: string; total: number; moneda: string;
   emisor: string; rnc_emisor: string; cliente: string; pdf: boolean; motivo: string;
+  /** empresas-5: una cotización abierta y vigente se puede aceptar desde el enlace; si ya se aceptó, quién y cuándo. */
+  aceptable?: boolean; aceptada?: { nombre: string; fecha: string } | null; vence?: string | null;
 }
 
 /** Caja (fin-4c): un turno por usuario; los cobros del turno quedan enlazados y se cuadran al cerrar. */

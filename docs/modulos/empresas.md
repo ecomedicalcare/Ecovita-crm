@@ -64,6 +64,21 @@
 - API: `GET /api/empresas/:id/jornadas/{listar,detalle}` (ver citas y pacientes) · `POST crear` (crear citas; crear
   evaluaciones si se piden) · `cerrar` (editar citas) · `anular` (cancelar citas).
 
+## empresas-5 · Tarifario y cotización (9-dic-2026)
+- [x] Migración 090: `ocupacional.tarifario` (servicio del catálogo, tipo de examen o todos, «desde» N empleados para el
+  precio por volumen, precio pactado, notas) y en `ventas.documentos` la aceptación del cliente (`aceptada_en`,
+  `aceptada_nombre`, `aceptada_documento`, `aceptada_ip`). En Ventas el estado «aceptada» sigue siendo «convertida en factura».
+- [x] Pestaña Finanzas (ver facturas): tarifario en la tabla del kit con el precio del catálogo al lado; agregar,
+  cambiar y quitar precios (crear facturas), sin repetir servicio · examen · desde.
+- [x] Nueva cotización: se eligen servicios del tarifario y para cuántos empleados (por defecto los activos); el precio
+  por volumen se ve al instante y el servidor lo recalcula (el pactado para ese examen, si no el del servicio, si no el
+  del catálogo). Se guarda como cotización de Ventas a nombre del contacto de la empresa (se crea o se enlaza solo) y se
+  abre en Ventas: PDF, envío por correo con el enlace y «convertir en factura» ya existían.
+- [x] Lista de cotizaciones de la empresa: abierta, aceptada (quién y cuándo), facturada, vencida o anulada; copiar el enlace.
+- [x] Aceptación pública en `/validar/factura?token=`: nombre, cédula o pasaporte y «Acepto»; solo abierta, vigente y una
+  vez; 10 intentos cada 10 minutos por IP; a la bitácora. Ventas muestra «Aceptó el cliente».
+- API: `GET /api/empresas/:id/finanzas/ver` · `POST tarifa`, `quitar_tarifa`, `cotizar` · `POST /api/publico/factura` (aceptar).
+
 ## Lista de paridad
 ### empresas-1 (hecha)
 - [x] Pulso: registradas, activas/inactivas/sin correo (filtran al tocarlas), empleados vinculados, barras de 12 semanas,

@@ -200,8 +200,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > gráfica), el botón «Resumen» en la fila de las pestañas y un panel propio que alude al módulo. Empresas pasó entero a
 > Tailwind + shadcn (`clases.ts`, se borró `empresas.css`) y su ficha va en pestañas (Resumen, Empleados, Evaluaciones,
 > Reporte de salud, Correos). Pieza nueva del kit `Filas`/`Celda`. Carlos respondió §13 del plan (todo sí; migración
-> 088). **empresas-3 hecha** (empleados, nómina, KPI). **empresas-4 hecha** (jornadas, migración 089). **Sigue:**
-> empresas-5 (tarifario y cotización), 6 y 7; luego el estilo de
+> 088). **empresas-3 hecha** (empleados, nómina, KPI). **empresas-4 hecha** (jornadas, migración 089). **empresas-5 hecha** (tarifario,
+> cotización y aceptación pública, migración 090). **Sigue:** empresas-6 (factura, cobro, estado de cuenta) y 7; luego el estilo de
 > tarjetas y panel al resto de los módulos.
 
 > **9-dic · Dominios:** Carlos eligió la **opción B**: hoy Ecognia queda en un subdominio de `ecomedicc.do` solo para el

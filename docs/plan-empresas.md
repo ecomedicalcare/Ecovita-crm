@@ -118,7 +118,7 @@ Cotizaciones, facturas y cobros viven en Ventas/Tesorería (no se duplican). **A
 1. **empresas-3 · Empleados y KPI de atención:** tabla tipo PACS, importación Excel con emparejamiento y deshacer, KPI de
    atención y salud, pestañas nuevas de la ficha.
 2. **empresas-4 · Jornadas (hecha, 9-dic-2026, migración 089):** jornada con Agenda (citas en bloque), evaluaciones solicitadas en lote, certificados en lote.
-3. **empresas-5 · Tarifario y cotización:** primera pieza de Ventas (cotización con PDF, enlace de aceptación) — necesita
+3. **empresas-5 · Tarifario y cotización (hecha, 9-dic-2026, migración 090):** primera pieza de Ventas (cotización con PDF, enlace de aceptación) — necesita
    Configuraciones (logo y datos) y el catálogo de Ítems.
 4. **empresas-6 · Factura, cobro y estado de cuenta:** cuando exista Facturación e-CF y Tesorería; KPI de dinero.
 5. **empresas-7 · Portal y Eco:** con el Communication Hub y el asistente.

@@ -73,7 +73,8 @@ export async function leerDoc(id: number): Promise<DocVenta> {
       coalesce((SELECT btrim(p.nombre || ' ' || coalesce(p.apellido, '')) FROM clinico.pacientes p WHERE p.id = d.paciente_atendido_id), '') AS paciente_atendido,
       coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = coalesce(d.emitida_por, d.creado_por)), '') AS por, coalesce(d.token, '') AS token,
       d.vendedor_id::int AS vendedor_id, coalesce(d.vendedor_nombre, '') AS vendedor, coalesce(d.vendedor_tipo, '') AS vendedor_tipo, d.sucursal_id::int AS sucursal_id,
-      coalesce(d.sucursal_nombre, '') AS sucursal, coalesce(su.direccion, '') AS sucursal_direccion, coalesce(su.telefono, '') AS sucursal_telefono
+      coalesce(d.sucursal_nombre, '') AS sucursal, coalesce(su.direccion, '') AS sucursal_direccion, coalesce(su.telefono, '') AS sucursal_telefono,
+      coalesce(d.aceptada_nombre, '') AS aceptada_nombre, to_char(d.aceptada_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS aceptada_en
     FROM ventas.documentos d LEFT JOIN finanzas.sucursales su ON su.id = d.sucursal_id WHERE d.id = :id AND d.deleted_at IS NULL`, { id });
   if (!d) throw err('Ese documento ya no existe.', 404, 'no_encontrado');
   const ls = await sel<{ item_id: number | null; descripcion: string; cantidad: number; precio: number; descuento_pct: number; impuesto_id: number | null; impuesto_tasa: number;
