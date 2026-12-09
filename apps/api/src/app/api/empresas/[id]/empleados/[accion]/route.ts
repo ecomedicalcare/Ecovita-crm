@@ -7,6 +7,7 @@ import { filtrosDe, listarEmpleados } from '@/modulos/empresas/empleados';
 import { bajaEmpleado, editarEmpleado, empleadoSchema } from '@/modulos/empresas/empleados-escribir';
 import { deshacerLote, importarNomina, lotesNomina } from '@/modulos/empresas/nomina';
 import { revisarNomina } from '@/modulos/empresas/nomina-revisar';
+import { cerrarRecibida, filasRecibida } from '@/modulos/portal/nomina';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -31,7 +32,13 @@ export const POST = conAuth<P>('puede_ver_empresas', async (req, ctx, { id, acci
   const nomina = () => { const r = importarNominaSchema.safeParse(b); if (!r.success) throw new HttpError(400, r.error.issues[0]?.message ?? 'Datos inválidos.', 'datos_invalidos'); return r.data; };
   const r: Record<string, () => Promise<unknown>> = {
     previa: async () => { const { existentes: _x, ...v } = await revisarNomina(e, nomina().filas); return v; },
-    importar: () => importarNomina(ctx.usuarioId, e, nomina(), p),
+    importar: async () => {
+      const d = nomina();
+      if (d.recibida) await filasRecibida(e, d.recibida); // sigue por revisar y es de esta empresa
+      const r = await importarNomina(ctx.usuarioId, e, d, p);
+      if (d.recibida) await cerrarRecibida(ctx.usuarioId, e, d.recibida, 'aplicada', p);
+      return r;
+    },
     deshacer: () => deshacerLote(ctx.usuarioId, e, num(b.lote, 'Lote'), p),
     editar: () => {
       const d = empleadoSchema.safeParse(b);

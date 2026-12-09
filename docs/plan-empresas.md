@@ -121,7 +121,7 @@ Cotizaciones, facturas y cobros viven en Ventas/Tesorería (no se duplican). **A
 3. **empresas-5 · Tarifario y cotización (hecha, 9-dic-2026, migración 090):** primera pieza de Ventas (cotización con PDF, enlace de aceptación) — necesita
    Configuraciones (logo y datos) y el catálogo de Ítems.
 4. **empresas-6 · Factura, cobro y estado de cuenta (hecha, 9-dic-2026, migración 093):** factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y KPI de dinero.
-5. **empresas-7 · Portal y Eco:** con el Communication Hub y el asistente.
+5. **empresas-7 · Portal y Eco:** 7a portal (hecha, 9-dic-2026, migración 094); 7b Eco en la ficha.
 
 ## 13 · Decisiones de Carlos (9-dic-2026)
 1. **Sí:** se arranca por empresas-3 aunque Facturación no esté completa.
@@ -131,3 +131,7 @@ Cotizaciones, facturas y cobros viven en Ventas/Tesorería (no se duplican). **A
 4. **Sí:** jornadas en la clínica y «en sitio» (en la empresa).
 5. **Migraciones:** la regla del traspaso §4. El número `sql/pg/NNN` se toma justo antes de crearla, mirando `main`. Si
    choca al fusionar, se renumera la propia. empresas-3 usó la **088**.
+6. **Portal (empresas-7):** RR. HH. entra con un enlace de un solo uso al correo, sin contraseña (sesión de 12 h); las
+   cuentas del portal son aparte de las del CRM y se crean desde la ficha.
+7. **Nómina por el portal:** queda «recibida»; la clínica la revisa con la vista previa (nuevos, cambios, bajas) y la aplica
+   o la descarta.

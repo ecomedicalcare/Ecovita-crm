@@ -17,8 +17,8 @@ import { err, log, s, type Quien } from './comun';
 type Fila = Record<string, unknown>;
 const n = (k: string, d: number) => cfgNum(k, d, 5, 120);
 
-/** ?id= (guardada) y/o ?medico= (el elegido en pantalla, para la vista previa). */
-export async function pdfCtx(q: Quien, id: number, medicoId: number): Promise<PdfCtxEval> {
+/** ?id= (guardada) y/o ?medico= (el elegido en pantalla, para la vista previa). q = null: el portal de la empresa (solo cuenta la retención por cobro). */
+export async function pdfCtx(q: Quien | null, id: number, medicoId: number): Promise<PdfCtxEval> {
   void q;
   const e = id > 0 ? await uno<Fila>(`SELECT id::int, medico_firma_id::int AS mf, qr_token, estado, orden_id::int AS orden,
       to_char(coalesce(creado_en, now()) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS creado FROM clinico.evaluaciones WHERE id = :id AND deleted_at IS NULL`, { id }) : undefined;

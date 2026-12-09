@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import type { PreviaNomina } from '@ecovita/shared';
+import { useEffect, useState } from 'react';
+import type { FilaNomina, PreviaNomina } from '@ecovita/shared';
 import { Boton, Icono, Modal, toast } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useVista } from '@/lib/consulta';
@@ -11,12 +11,17 @@ import { CAJA } from '../clases';
 /** Qué se hará con cada fila: etiqueta y tono de la insignia. */
 const ACCION: Record<string, [string, string]> = { nuevo: ['Nuevo', 'ok'], vincular: ['Vincular', 'info'], actualizar: ['Actualizar', 'info'], mover: ['De otra empresa', 'warn'], omitir: ['Se omite', 'danger'] };
 type Archivo = Awaited<ReturnType<typeof leerNomina>> & { nombre: string };
+/** empresas-7: nómina enviada por la empresa desde el portal, ya en filas. */
+export interface Recibida { id: number; archivo: string; filas: FilaNomina[] }
 
 /**
  * Importar la nómina (empresas-3, plan-empresas §6): plantilla, subir el .xlsx o .csv, emparejar columnas (se recuerda por
  * empresa), vista previa con lo que falla en rojo y lo dudoso en ámbar, y la importación en un lote que se puede deshacer.
+ * empresas-7: con `recibida` (la nómina que la empresa subió al portal) salta al paso de revisar y, al importar, queda aplicada.
  */
-export function ModalNomina({ empresa, nombre, abierto, onCerrar }: { empresa: number; nombre: string; abierto: boolean; onCerrar: () => void }) {
+export function ModalNomina({ empresa, nombre, abierto, onCerrar, recibida = null }: {
+  empresa: number; nombre: string; abierto: boolean; onCerrar: () => void; recibida?: Recibida | null;
+}) {
   const [arch, setArch] = useState<Archivo | null>(null);
   const [mapa, setMapa] = useState<Record<CampoNomina, number> | null>(null);
   const [recordado, recordar] = useVista<Partial<Record<CampoNomina, string>>>(`emp-nomina-${empresa}`, {});
@@ -30,31 +35,36 @@ export function ModalNomina({ empresa, nombre, abierto, onCerrar }: { empresa: n
     try { const a = { ...(await leerNomina(f)), nombre: f.name }; setArch(a); setMapa(mapaInicial(a.cabecera, recordado)); setRev(null); }
     catch (e) { toast('error', (e as Error).message); }
   };
+  const filas = () => (recibida ? recibida.filas : arch && mapa ? aFilas(arch.filas, arch.inicio, mapa) : []);
   const revisar = async () => {
-    if (!arch || !mapa) return;
-    if (mapa.documento < 0 || mapa.nombres < 0) return toast('error', 'Elige al menos las columnas de cédula o pasaporte y de nombres.');
-    recordar(Object.fromEntries(CAMPOS.filter(([k]) => mapa[k] >= 0).map(([k]) => [k, arch.cabecera[mapa[k]]!])));
+    if (!recibida) {
+      if (!arch || !mapa) return;
+      if (mapa.documento < 0 || mapa.nombres < 0) return toast('error', 'Elige al menos las columnas de cédula o pasaporte y de nombres.');
+      recordar(Object.fromEntries(CAMPOS.filter(([k]) => mapa[k] >= 0).map(([k]) => [k, arch.cabecera[mapa[k]]!])));
+    }
     setOcupado(true);
-    try { setRev(await previa(empresa, aFilas(arch.filas, arch.inicio, mapa))); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+    try { setRev(await previa(empresa, filas())); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
+  useEffect(() => { if (abierto && recibida) void revisar(); }, [abierto, recibida?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const confirmar = async () => {
-    if (!arch || !mapa) return;
+    if (!recibida && (!arch || !mapa)) return;
     setOcupado(true);
-    try { toast('ok', (await importar(empresa, { filas: aFilas(arch.filas, arch.inicio, mapa), archivo: arch.nombre, bajas, mover })).mensaje); cerrar(); }
+    try { toast('ok', (await importar(empresa, { filas: filas(), archivo: recibida?.archivo || arch!.nombre, bajas, mover, recibida: recibida?.id })).mensaje); cerrar(); }
     catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const aplicar = rev ? rev.resumen.nuevo + rev.resumen.vincular + rev.resumen.actualizar + (mover ? rev.resumen.mover : 0) : 0;
   const pie = <>
     <Boton onClick={cerrar}>Cancelar</Boton>
-    {arch && !rev && <Boton variante="primary" icono="list-checks" ocupado={ocupado} onClick={() => void revisar()}>Revisar {arch.filas.length} filas</Boton>}
-    {rev && <><Boton icono="arrow-left" onClick={() => setRev(null)}>Columnas</Boton>
+    {(arch || recibida) && !rev && <Boton variante="primary" icono="list-checks" ocupado={ocupado} onClick={() => void revisar()}>Revisar {recibida?.filas.length ?? arch?.filas.length} filas</Boton>}
+    {rev && <>{!recibida && <Boton icono="arrow-left" onClick={() => setRev(null)}>Columnas</Boton>}
       <Boton variante="primary" icono="upload" ocupado={ocupado} disabled={!aplicar && !(bajas && rev.bajas)} onClick={() => void confirmar()}>Importar {aplicar}</Boton></>}
   </>;
   return (
-    <Modal abierto={abierto} onCerrar={cerrar} tamano="lg" icono="file-spreadsheet" titulo="Importar la nómina" pie={pie}
-      subtitulo="Quien ya es paciente se vincula por su cédula o pasaporte: no se crea otro. Todo el lote se puede deshacer.">
+    <Modal abierto={abierto} onCerrar={cerrar} tamano="lg" icono="file-spreadsheet" titulo={recibida ? 'Revisar la nómina recibida' : 'Importar la nómina'} pie={pie}
+      subtitulo={`${recibida ? `«${recibida.archivo || 'Nómina'}», enviada por la empresa desde el portal. ` : ''}Quien ya es paciente se vincula por su cédula o pasaporte: no se crea otro. Todo el lote se puede deshacer.`}>
       <div className="ck-apilado">
-        {!rev && <div className="flex flex-wrap items-center gap-2">
+        {recibida && !rev && <p className="m-0 text-sm text-muted-foreground" aria-busy="true">Revisando {recibida.filas.length} filas…</p>}
+        {!recibida && !rev && <div className="flex flex-wrap items-center gap-2">
           <label className={cn(CAJA, 'min-w-0 flex-1 basis-60 cursor-pointer border-dashed hover:border-marca focus-within:ring-3 focus-within:ring-ring/50')}>
             <Icono n="file-spreadsheet" /><span className="min-w-0 flex-1 truncate text-sm">{arch ? <b>{arch.nombre} · {arch.filas.length} filas</b> : 'Elige el .xlsx o .csv de la nómina'}</span>
             <input type="file" accept=".xlsx,.csv" className="sr-only" onChange={(e) => void elegir(e.target.files?.[0])} /></label>

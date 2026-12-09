@@ -99,6 +99,24 @@
   - retenciones en el cobro (ISR o ITBIS que retiene la empresa): tocan la Contabilidad, así que se proponen en Finanzas;
   - margen por jornada: espera a que la jornada descuente sus insumos del Inventario.
 
+## empresas-7a · Portal de la empresa (9-dic-2026)
+- [x] Migración 094: cuentas del portal (`ocupacional.portal_usuarios`), enlaces y sesiones (`portal_tokens`, solo el hash)
+  y nóminas recibidas (`nominas_recibidas`).
+- [x] Decisión de Carlos: entrar con un enlace de un solo uso al correo (15 min), sin contraseña; sesión de 12 h en una cookie
+  httpOnly propia (`/api/portal`). Las cuentas son aparte de los usuarios del CRM y nunca tienen permisos del CRM.
+  «Entrar» responde siempre igual (no revela si el correo existe), con límite por red y por cuenta.
+- [x] Ficha › Resumen: tarjeta «Portal de la empresa» (quien edita empresas): dar acceso (envía el enlace), reenviar el
+  enlace, desactivar/activar (cierra sus sesiones) y quitar. Un correo, una cuenta.
+- [x] Portal `/portal` (fuera del marco, fondo Ecognia): Empleados con estado, aptitud, restricciones y vigencia (nunca datos
+  clínicos, §9) y el certificado de aptitud del último examen firmado (mismo documento del CRM; no se entrega si está
+  retenido por cobro); Cotizaciones y facturas con su página pública (ver, descargar y aceptar) y el saldo por tramos;
+  Nómina: subir el Excel con la plantilla y las columnas de siempre, y ver lo enviado.
+- [x] Decisión de Carlos: la nómina enviada queda «por revisar». En Empleados sale el aviso: «Revisar y aplicar» abre la
+  vista previa de la importación (nuevos, cambios, bajas) y al importar queda aplicada; o «Descartar». Nada cambia en
+  Pacientes sin ese paso.
+- [x] Bitácora: entrar, enlace, certificado descargado, nómina enviada, aplicada o descartada, y cada cambio de cuenta.
+- [ ] empresas-7b: Eco en la ficha (resumen ejecutivo, riesgos del grupo, borrador de cotización y de correo de cobro).
+
 ## Lista de paridad
 ### empresas-1 (hecha)
 - [x] Pulso: registradas, activas/inactivas/sin correo (filtran al tocarlas), empleados vinculados, barras de 12 semanas,

@@ -37,6 +37,9 @@ const PaginaValidarRs = lazy(() => import('@/modulos/reporte-salud/validar/Pagin
 /** Verificación pública del QR de los documentos médico-legales. */
 const PaginaValidarDl = lazy(() => import('@/modulos/medicolegal/validar/PaginaValidarDl'));
 const PaginaValidarFactura = lazy(() => import('@/modulos/ventas/validar/PaginaValidarFactura'));
+// empresas-7: el portal de la empresa, con su propia sesión (enlace por correo), fuera del marco del CRM
+const PaginaPortal = lazy(() => import('@/modulos/portal/PaginaPortal'));
+const PaginaPortalEntrar = lazy(() => import('@/modulos/portal/PaginaPortalEntrar'));
 /** Centro legal público (sl-3): sin sesión. */
 const PaginaLegal = lazy(() => import('@/modulos/legal/PaginaLegal'));
 /** Carnet para imprimir (con su QR): se descarga al abrirlo, no en la carga inicial (plan de rendimiento, fase 1). */
@@ -73,6 +76,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/validar/reporte-salud" element={<Suspense fallback={null}><PaginaValidarRs /></Suspense>} />
           <Route path="/validar/medico-legal" element={<Suspense fallback={null}><PaginaValidarDl /></Suspense>} />
           <Route path="/validar/factura" element={<Suspense fallback={null}><PaginaValidarFactura /></Suspense>} />
+          <Route path="/portal" element={<Suspense fallback={null}><PaginaPortal /></Suspense>} />
+          <Route path="/portal/entrar" element={<Suspense fallback={null}><PaginaPortalEntrar /></Suspense>} />
           <Route path="/privacidad" element={<Suspense fallback={null}><PaginaLegal /></Suspense>} />
           <Route path="/legal" element={<Suspense fallback={null}><PaginaLegal /></Suspense>} />
           <Route path="/verificar-2fa" element={<Suspense fallback={null}><PaginaVerificar2fa /></Suspense>} />

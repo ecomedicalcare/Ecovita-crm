@@ -48,6 +48,7 @@ export * from './empresas-empleados.js';
 export * from './empresas-jornadas.js';
 export * from './empresas-finanzas.js';
 export * from './empresas-cobros.js';
+export * from './empresas-portal.js';
 export * from './reporte-salud-cfg.js';
 export * from './reporte-salud-empresa.js';
 export * from './reporte-salud-habitos.js';

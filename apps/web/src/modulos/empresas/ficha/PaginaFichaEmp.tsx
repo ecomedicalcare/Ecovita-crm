@@ -18,12 +18,15 @@ import { Empleados } from './Empleados';
 import { Evaluaciones } from './Evaluaciones';
 import { Finanzas } from './Finanzas';
 import { Jornadas } from './Jornadas';
+import { NominasRecibidas } from './NominasRecibidas';
+import { PortalEmpresa } from './Portal';
 import { Salud } from './Salud';
 
 /**
  * Ficha de la empresa (plan de Empresas §3, Carlos 9-dic-2026): cabecera con logo y tarjetas de cifra, y las secciones en
  * pestañas: Resumen (datos y contacto), Empleados, Jornadas, Evaluaciones, Finanzas (tarifario y
- * cotizaciones), Reporte de salud y Correos. La pestaña va en ?tab=.
+ * cotizaciones), Reporte de salud y Correos. La pestaña va en ?tab=. empresas-7: el portal de la empresa en Resumen y
+ * la nómina que envía por el portal, por revisar, encima de Empleados.
  */
 export function PaginaFichaEmp() {
   const id = Number(useParams().id) || 0, nav = useNavigate();
@@ -64,9 +67,10 @@ export function PaginaFichaEmp() {
       <PestanasGoo pestanas={pestanas} activa={activa} onCambiar={setTab} url="tab" etiqueta="Secciones de la empresa"
         paneles={{
           resumen: panel('resumen', <>{d.perm.pacientes && <Salud id={id} ir={() => setTab('empleados')} />}
-            {puede('puede_ver_facturas') && <DineroResumen id={id} ir={() => setTab('finanzas')} />}<Datos d={d} /></>),
-          empleados: panel('empleados', d.perm.pacientes ? <Empleados d={d} id={id} crearEval={puede('puede_crear_evaluaciones')}
-            agendar={puede('puede_crear_citas') && puede('puede_ver_citas')} alAgendar={() => setTab('jornadas')} /> : <Vacio icono="lock" titulo="Sin permiso para ver pacientes" />),
+            {puede('puede_ver_facturas') && <DineroResumen id={id} ir={() => setTab('finanzas')} />}<Datos d={d} />
+            {d.perm.editar && <PortalEmpresa id={id} />}</>),
+          empleados: panel('empleados', d.perm.pacientes ? <>{d.perm.editar && <NominasRecibidas id={id} nombre={e.nombre} />}<Empleados d={d} id={id} crearEval={puede('puede_crear_evaluaciones')}
+            agendar={puede('puede_crear_citas') && puede('puede_ver_citas')} alAgendar={() => setTab('jornadas')} /></> : <Vacio icono="lock" titulo="Sin permiso para ver pacientes" />),
           jornadas: panel('jornadas', <Jornadas id={id} correo={d.perm.correo} irEmpleados={() => setTab('empleados')} />),
           evaluaciones: panel('evaluaciones', <Evaluaciones d={d} id={id} />),
           finanzas: panel('finanzas', <Finanzas id={id} />),

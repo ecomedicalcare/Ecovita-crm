@@ -56,6 +56,8 @@ export const importarNominaSchema = z.object({
   bajas: z.boolean().default(false),
   /** Los que hoy son empleados de otra empresa: true = se pasan a esta. */
   mover: z.boolean().default(false),
+  /** empresas-7: la nómina recibida por el portal que se está aplicando (queda «aplicada»). */
+  recibida: z.number().int().positive().optional(),
 });
 export type ImportarNomina = z.infer<typeof importarNominaSchema>;
 
