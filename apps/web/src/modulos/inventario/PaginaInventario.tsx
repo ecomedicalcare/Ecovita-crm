@@ -31,9 +31,9 @@ import './inventario-2.css';
 import './compras/compras.css';
 
 /**
- * Inventario médico (inventario.php, inventario-1): pulso, requiere atención, vistas con conteo, filtros en la URL, existencias
+ * Inventario médico: cifras con su «Resumen», requiere atención, vistas con conteo, filtros en la URL, existencias
  * o bitácora de movimientos, kardex, artículo, entrada y salida de varias líneas con escaneo y firmas, conteo físico, catálogo
- * sugerido, reportes PDF, CSV y Excel. URL como el CRM: ?vista ?q ?categoria ?area ?orden ?tipo ?desde ?hasta ?p ?id ?nuevo ?mov.
+ * sugerido, reportes PDF, CSV y Excel. Filtros en la URL: ?vista ?q ?categoria ?area ?orden ?tipo ?desde ?hasta ?p ?id ?nuevo ?mov.
  */
 function deUrl(sp: URLSearchParams): FiltrosInv {
   const g = (k: string) => sp.get(k) ?? '', v = g('vista'), o = g('orden'), t = g('tipo');
@@ -114,7 +114,7 @@ export default function PaginaInventario() {
       </header>
       <FranjaResumen titulo="Pulso del inventario" cifras={cifrasInv(r, (v) => { poner({ vista: v }); irLista(); })}
         meta={<span className="ck-live" title="Se actualiza solo cada 30 segundos"><span className="ck-live__dot" /><span>En vivo</span></span>}>
-        {(cerrar) => <PulsoInv r={r} vista={(v) => { cerrar(); poner({ vista: v }); irLista(); }} />}
+        {(cerrar) => <PulsoInv r={r} vista={(v) => { cerrar(); poner({ vista: v }); irLista(); }} ver={(id) => { cerrar(); ver(id); }} />}
       </FranjaResumen>
       {r && <Atencion alertas={r.alertas} mover={p.mover} ver={ver} reponer={(a) => moverA('entrada', [a], 'compra')} salida={(a) => moverA('salida', [a], 'vencido')}
         compras={() => void import('./pdf/acciones').then((m) => m.verReporte('reposicion', {})).catch((e: Error) => toast('error', e.message))}

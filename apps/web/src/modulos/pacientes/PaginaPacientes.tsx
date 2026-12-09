@@ -15,9 +15,9 @@ import { AccionesRapidas, type Registrado } from './form/AccionesRapidas';
 import { ModalNuevoPaciente } from './form/ModalNuevoPaciente';
 
 /**
- * Pacientes = pacientes.php (lista): pulso, análisis, filtros y la lista con sus acciones (vista rápida, desactivar,
- * papelera, exportar). En vivo: cada 20 s revisa si entró un paciente nuevo y avisa. El formulario, el expediente, el
- * carnet y el PDF masivo siguen en el CRM hasta pacientes-2/3/4. Ficha de paridad: docs/modulos/pacientes.md.
+ * Pacientes: cifras con su «Resumen» (pulso y gráficas en el panel lateral), filtros y la lista con sus acciones (vista
+ * rápida, desactivar, papelera, exportar). En vivo: cada 20 s revisa si entró un paciente nuevo y avisa.
+ * Ficha del módulo: docs/modulos/pacientes.md.
  */
 const esc = (s: string) => s.replace(/[<>&"]/g, '');
 const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .ck-menu:not([hidden]), .ck-modal-ov');
@@ -112,9 +112,7 @@ export function PaginaPacientes() {
       ]}>
         {(cerrar) => <>
           <Pulso s={s} irChip={(c) => { cerrar(); irChip(c); }} />
-          <Seccion ico="chart-no-axes-combined" titulo="Análisis" extra={<Periodo valor={periodo} poner={setPeriodo} />}>
-            <Analisis s={s} />
-          </Seccion>
+          <Analisis s={s} periodo={<Periodo valor={periodo} poner={setPeriodo} />} />
         </>}
       </FranjaResumen>
 

@@ -1,13 +1,13 @@
-import { memo, useEffect, useRef, useCallback } from 'react';
+import { memo, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, LineController, LineElement, PointElement, Tooltip, type ChartConfiguration } from 'chart.js';
 import type { StatsPacientes } from '@ecovita/shared';
 import { Alternar, Icono, Vacio, aplicarTemaChart, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 
 /**
- * Análisis (pacientes.php › 2): altas por periodo con el total acumulado (12 semanas, 6 o 12 meses), pirámide de edad y
- * sexo, y cobertura de seguro (top 5 + otros + sin seguro, con el % que tiene seguro en el centro). Chart.js con el tema
- * del kit (aplicarTemaChart), igual que el CRM.
+ * Gráficas de pacientes en el panel «Resumen» (receta común, Carlos 9-dic-2026): altas por periodo con el total acumulado
+ * (12 semanas, 6 o 12 meses; el periodo va en su cabecera) y la pirámide de edad y sexo, a lo ancho; y la cobertura de
+ * seguro (top 5 + otros + sin seguro, con el % que tiene seguro en el centro), en media fila. Chart.js con el tema del kit.
  */
 Chart.register(BarController, BarElement, LineController, LineElement, PointElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
 aplicarTemaChart(Chart as never);
@@ -37,20 +37,22 @@ function GraficaCanvas({ cfg, vacia, etiqueta }: { cfg: ChartConfiguration; vaci
 
 interface Props {
   s: StatsPacientes | undefined;
+  /** Selector de periodo de la gráfica de altas. */
+  periodo?: ReactNode;
 }
 const PERIODOS: [string, string][] = [['12s', '12 semanas'], ['6m', '6 meses'], ['12m', '12 meses']];
 
-/** Periodo de la gráfica de altas (pm-seg): va en la cabecera de la sección «Análisis», a la derecha. */
+/** Periodo de la gráfica de altas: va en la cabecera de esa misma gráfica. */
 export function Periodo({ valor, poner }: { valor: string; poner: (p: string) => void }) {
   return <Alternar className="ck-sec__end" etiqueta="Periodo de la gráfica de altas" valor={valor} onCambiar={poner} opciones={PERIODOS.map(([v, t]) => ({ valor: v, etiqueta: t }))} />;
 }
 
-function Cabeza({ ico, t, hint }: { ico: string; t: string; hint: string }) {
-  return <header className="eco-pac-chart__head"><h3><span className="eco-pac-chart__ico"><Icono n={ico} /></span> {t}</h3><span>{hint}</span></header>;
+function Cabeza({ ico, t, hint, extra }: { ico: string; t: string; hint: string; extra?: ReactNode }) {
+  return <header className="eco-pac-chart__head"><h3><span className="eco-pac-chart__ico"><Icono n={ico} /></span> {t}</h3><span>{hint}</span>{extra}</header>;
 }
 
 /** memo: las gráficas solo se rehacen cuando cambian los datos (no al escribir en el buscador). */
-export const Analisis = memo(function Analisis({ s }: Props) {
+export const Analisis = memo(function Analisis({ s, periodo }: Props) {
   // El color principal sale de la paleta de «Personalizar» (y cambia con ella)
   const P = usePaleta();
   if (!s) return <div className="eco-pac-charts" aria-busy="true">{[0, 1, 2].map((i) => <article key={i} className="ck-card eco-pac-chart is-cargando" />)}</div>;
@@ -89,15 +91,15 @@ export const Analisis = memo(function Analisis({ s }: Props) {
  } as ChartConfiguration<'doughnut'>;
   return (
     <div className="eco-pac-charts">
-      <article className="ck-card eco-pac-chart eco-pac-chart--ancha">
-        <Cabeza ico="chart-column" t="Altas de pacientes" hint="Nuevos por periodo y total acumulado" />
+      <article className="ck-card eco-pac-chart eco-pac-chart--ancha ck-resumen__ancha order-3">
+        <Cabeza ico="chart-column" t="Altas de pacientes" hint="Nuevos por periodo y total acumulado" extra={periodo} />
         <div className="eco-pac-chart__box"><Grafica cfg={altas} vacia={suma(sr.altas) === 0 && s.activos === 0} etiqueta="Altas de pacientes por periodo" /></div>
       </article>
-      <article className="ck-card eco-pac-chart">
+      <article className="ck-card eco-pac-chart ck-resumen__ancha order-6">
         <Cabeza ico="users-round" t="Edad y sexo" hint="Quiénes son nuestros pacientes" />
         <div className="eco-pac-chart__box"><Grafica cfg={edad} vacia={suma([...es.M, ...es.F, ...es.Otro]) === 0} etiqueta="Pirámide de edad y sexo" /></div>
       </article>
-      <article className="ck-card eco-pac-chart eco-pac-chart--dona">
+      <article className="ck-card eco-pac-chart eco-pac-chart--dona order-4">
         <Cabeza ico="shield-check" t="Cobertura de seguro" hint="Aseguradoras con más pacientes" />
         <div className="eco-pac-chart__box">
           <Grafica cfg={seguro as unknown as ChartConfiguration} vacia={totS === 0} etiqueta="Pacientes por seguro médico" />

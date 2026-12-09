@@ -73,13 +73,9 @@
 .ck-resumen :is(.eco-pac-chart__box, .ck-chartbox) {
   @apply h-60 min-h-0 flex-none;
 }
-/* Las gráficas de barras (crecen con el ancho) y la pieza principal ocupan la fila entera; el resto va de dos en dos y,
-   si en un grupo sobra una, ocupa la fila: ninguna fila queda con hueco */
-.ck-resumen :is(.ck-pulse__cell, .eco-pac-blob, .eco-pac-chart):is(:has(.ck-grafbarras), .eco-pac-blob--main),
-.ck-resumen
-  :is(.ck-pulse__cell, .eco-pac-blob, .eco-pac-chart):nth-last-child(
-    1 of :not(:has(.ck-grafbarras), .eco-pac-blob--main)
-  ):nth-child(odd of :not(:has(.ck-grafbarras), .eco-pac-blob--main)) {
+/* Receta común del panel: las piezas marcadas «ancha» (tendencias en barras, listas largas) ocupan la fila entera; las
+   demás van de dos en dos. Cada módulo arma sus filas en pares, así ningún panel queda con huecos. */
+.ck-resumen .ck-resumen__ancha {
   @apply @xl:col-span-full;
 }
 /* Cabecera de cada gráfica igual en todas: título y, debajo, su descripción */
