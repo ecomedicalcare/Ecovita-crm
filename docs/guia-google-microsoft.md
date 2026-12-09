@@ -4,7 +4,9 @@
 > cliente* y un *secreto*). Las claves se ponen en el servidor (archivo `.env` de la API) y **nunca se envían por chat
 > ni por correo**. Mientras falten, el botón de ese proveedor no aparece en el login.
 >
-> En esta guía, `https://SU-DOMINIO` es la dirección pública de Ecognia, la misma de `APP_URL`.
+> En esta guía, `https://SU-DOMINIO` es la dirección pública de Ecognia, la misma de `APP_URL`. Hoy es un subdominio de
+> `ecomedicc.do` (opción B de `docs/plan-dominios.md`; por ejemplo `https://ecognia.ecomedicc.do`). **Decida el nombre
+> antes de empezar:** si después cambia, hay que agregar las direcciones nuevas aquí (lista del §4 de ese plan).
 
 ## A. Google (Google Cloud Console)
 1. Entre a **console.cloud.google.com** con la cuenta de Google que administra la clínica.

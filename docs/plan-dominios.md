@@ -1,0 +1,78 @@
+# Plan de dominios de Ecognia
+
+Carlos, 9-dic-2026. Dice en qué dirección vive Ecognia hoy y a cuál se mudará si se vende a otros centros. **Hoy manda la
+opción B.** La opción A queda registrada para cuando se decida vender.
+
+## 1. Lo que ya había en `main` (revisado el 9-dic)
+
+- Hoy Ecognia se publica en **`medicrm.ecomedicc.do`** (`.github/workflows/desplegar-smarterasp.yml`,
+  `docs/flujo-migracion.md`, `docs/pendientes-produccion.md`). Todavía va por `http://`, sin certificado.
+- El multiempresa ya se nombraba en varios documentos, pero ninguno era un plan de dominios:
+  - `docs/marca-ecognia.md` y `docs/plan-identidad-ecognia.md` tratan de la marca, no de la dirección;
+  - `docs/plan-escritorio-offline.md` §6 separa los datos por empresa (`empresa_id` o una base por empresa);
+  - `docs/finanzas-traspaso-claude-code.md` deja abiertas la fase 8 y la pregunta 9 («¿multi-tenant desde el inicio?»).
+- Por eso este documento es nuevo. El diseño de datos multiempresa sigue en `plan-escritorio-offline.md` §6.
+
+## 2. Opción B: hoy, uso interno en un subdominio de ecomedicc.do (elegida)
+
+- Ecognia sigue en un subdominio de `ecomedicc.do`, solo para el centro.
+- Carlos quiere cambiar el nombre a `ecognia.ecomedicc.do` (recomendado, por la marca) o a `app.ecomedicc.do`. Mientras no
+  lo confirme, vale `medicrm.ecomedicc.do`.
+- **Conviene decidir el nombre antes de cargar las claves de Google y Microsoft y antes de registrar huellas**, porque
+  las tres cosas quedan atadas a la dirección.
+- Privado: `robots.txt` con `Disallow: /`, la cabecera `X-Robots-Tag: noindex` y la etiqueta `meta robots`.
+  El login no se publica en buscadores.
+
+Pasos para Carlos en el panel de SmarterASP, con el nombre elegido `<sub>`:
+
+1. Agregar el subdominio y apuntarlo a la carpeta del sitio (`/Eco-crm`). Si se cambia el nombre, se agrega el nuevo y se
+   deja el viejo redirigiendo (ver §4).
+2. Certificado SSL gratis (Let's Encrypt) para `<sub>`.
+3. `.env.production`:
+   - `APP_URL=https://<sub>`;
+   - `CORS_ORIGINS=https://<sub>`;
+   - `FORZAR_HTTPS=true` y `COOKIE_SECURE=true`.
+4. Direcciones de vuelta en las consolas (`docs/guia-google-microsoft.md`):
+   - `https://<sub>/api/auth/google/callback`;
+   - `https://<sub>/api/auth/microsoft/callback`.
+5. Si se cambia `medicrm` por el nombre nuevo, cambiar también el comentario del flujo de despliegue y las menciones de
+   `docs/flujo-migracion.md`. Ese cambio lo hace Claude en un PR cuando Carlos confirme el nombre.
+
+## 3. Opción A: a futuro, dominio propio al vender Ecognia (registrada, no se hace todavía)
+
+- **`ecognia.do`** sería la página que promociona Ecognia (pública e indexable). Es un sitio aparte del CRM.
+- **`app.ecognia.do`** sería la aplicación: el login de todos los centros. Los nombres son ejemplos y aún no están
+  decididos.
+- Opcional más adelante: un subdominio por centro (`<centro>.ecognia.do`). Para eso hacen falta tres cosas:
+  - el diseño de datos por empresa (`plan-escritorio-offline.md` §6);
+  - un certificado comodín (`*.ecognia.do`);
+  - un ajuste en las llaves de acceso.
+- **Llaves de acceso (huella o Face ID) y dominio:** hoy el identificador de las llaves sale del nombre de `APP_URL`
+  (`rpDe` en `apps/api/src/modulos/acceso/llaves/rp.ts`).
+  - Con un subdominio por centro, conviene una variable `WEBAUTHN_RP_ID=ecognia.do`. Así una misma huella sirve en
+    `app.ecognia.do` y en `<centro>.ecognia.do`.
+  - Es un cambio pequeño y se hace en la ronda del multiempresa.
+- Antes de empezar, Carlos decide:
+  1. comprar `ecognia.do` (NIC.do) y, si puede, `ecognia.com`, para que nadie lo tome;
+  2. el nombre de la aplicación (`app.` u otro);
+  3. si cada centro tendrá su subdominio o todos entran por `app.`.
+
+## 4. Lista para mudarse de un dominio a otro (de B a A, o al renombrar el subdominio)
+
+Sale de cómo está hecho Ecognia hoy. Nada se pierde, pero cada punto hay que hacerlo:
+
+- [ ] **Certificado** en el dominio nuevo antes de cambiar nada.
+- [ ] **`.env.production`:** `APP_URL` y `CORS_ORIGINS` con el dominio nuevo; reiniciar el sitio.
+- [ ] **Google y Microsoft:** agregar las direcciones de vuelta nuevas en las dos consolas. Se dejan las viejas hasta
+      terminar la mudanza; la llave secreta no cambia.
+- [ ] **Huella o Face ID:** las llaves de acceso quedan atadas al dominio donde se crearon y no funcionan en el nuevo. Cada
+      usuario las vuelve a registrar en Mi perfil › Seguridad. Mientras, entra con su contraseña y, si es administrador,
+      con el código 2FA. Avisar a los usuarios antes.
+- [ ] **Redirección 301** del dominio viejo al nuevo, por lo menos durante el tiempo que se guardan los documentos. Los QR ya impresos
+      (validación de informes de PACS, facturas y certificados) llevan la dirección vieja y deben seguir abriendo.
+- [ ] **Correos:** los enlaces de los correos ya enviados apuntan a la dirección vieja y la redirección los cubre. Los nuevos
+      salen con `APP_URL`.
+- [ ] **Sesiones:** la cookie es del dominio, así que cada usuario vuelve a iniciar sesión una vez.
+- [ ] **Vigilancia** (UptimeRobot, `…/api/health`) con la dirección nueva.
+- [ ] **Documentos del repo:** el comentario del flujo de despliegue, `docs/flujo-migracion.md`, `docs/pendientes-produccion.md` y
+      este plan.

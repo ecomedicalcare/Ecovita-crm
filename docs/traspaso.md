@@ -196,6 +196,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (7-dic-2026)
 
+> **9-dic · Dominios:** Carlos eligió la **opción B**: hoy Ecognia queda en un subdominio de `ecomedicc.do` solo para el
+> centro (hoy `medicrm.ecomedicc.do`; quiere `ecognia.ecomedicc.do` o `app.ecomedicc.do`, falta confirmar). La **opción A**
+> (`ecognia.do` para promocionarlo y `app.ecognia.do` para la aplicación, al venderlo) queda en `docs/plan-dominios.md`.
+> En main no había plan de dominios, solo menciones del multiempresa. Ese plan trae la lista para mudarse sin romper nada:
+> huellas, Google y Microsoft, la redirección de los QR y las sesiones. Antes, el 8-dic, se hizo noindex (PR #339).
+> **Sigue:** Carlos confirma el subdominio y hace A4 (HTTPS, claves, migraciones 084–085, `DOSFA_CLAVE`).
+
 > **8-dic (10) · acc-2/acc-3, Google y Microsoft:** Carlos aceptó A1–A3 recomendadas. Botones en el login (solo con
 > claves), unión por correo verificado, vinculación desde Mi perfil, 2FA para admin/superadmin. Migración 085. Falta A4:
 > crear las claves con `docs/guia-google-microsoft.md` y probar la entrada real. Ficha `docs/modulos/login.md`.
