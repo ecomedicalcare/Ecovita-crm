@@ -5,7 +5,6 @@ import { Boton, BotonIcono, FranjaResumen, Icono, Paginacion, PestanasGoo, abrir
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { eliminar, estatus, revertir } from './acciones';
-import { Atencion } from './Atencion';
 import { FiltrosInvBar, type PonerInv } from './Filtros';
 import { Kardex } from './Kardex';
 import { ModalAlmacenes } from './ModalAlmacenes';
@@ -114,11 +113,11 @@ export default function PaginaInventario() {
       </header>
       <FranjaResumen titulo="Pulso del inventario" cifras={cifrasInv(r, (v) => { poner({ vista: v }); irLista(); })}
         meta={<span className="ck-live" title="Se actualiza solo cada 30 segundos"><span className="ck-live__dot" /><span>En vivo</span></span>}>
-        {(cerrar) => <PulsoInv r={r} vista={(v) => { cerrar(); poner({ vista: v }); irLista(); }} ver={(id) => { cerrar(); ver(id); }} />}
+        {(cerrar) => <PulsoInv r={r} vista={(v) => { cerrar(); poner({ vista: v }); irLista(); }} ver={(id) => { cerrar(); ver(id); }}
+          acc={{ mover: p.mover, reponer: (a) => { cerrar(); moverA('entrada', [a], 'compra'); }, salida: (a) => { cerrar(); moverA('salida', [a], 'vencido'); },
+            compras: () => void import('./pdf/acciones').then((m) => m.verReporte('reposicion', {})).catch((e: Error) => toast('error', e.message)),
+            orden: p.editar ? (as) => { cerrar(); setOc({ articulos: as }); } : undefined }} />}
       </FranjaResumen>
-      {r && <Atencion alertas={r.alertas} mover={p.mover} ver={ver} reponer={(a) => moverA('entrada', [a], 'compra')} salida={(a) => moverA('salida', [a], 'vencido')}
-        compras={() => void import('./pdf/acciones').then((m) => m.verReporte('reposicion', {})).catch((e: Error) => toast('error', e.message))}
-        orden={p.editar ? (as) => setOc({ articulos: as as ArticuloInv[] }) : undefined} />}
       <section className="ck-apilado" id="ivLista">
         <PestanasGoo className="iv-vistas" etiqueta="Vista del inventario" activa={f.vista} onCambiar={(v) => poner({ vista: v as VistaInv })} pestanas={vistas} />
         {esOC ? <ListaOrdenes puede={p} ver={(id) => urlSet({ oc: id })} nueva={() => setOc({})} proveedores={() => setProvs(true)} /> : <>

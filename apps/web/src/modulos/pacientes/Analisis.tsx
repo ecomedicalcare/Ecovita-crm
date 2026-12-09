@@ -66,10 +66,9 @@ export const Analisis = memo(function Analisis({ s, periodo }: Props) {
     type: 'bar',
     data: { labels: sr.labels, datasets: [
       { type: 'bar', label: 'Nuevos pacientes', data: sr.altas, backgroundColor: P.acc, borderRadius: 8, maxBarThickness: 34, order: 2, crmGradient: true } as never,
-      { type: 'line', label: 'Total acumulado', data: sr.acumulado, yAxisID: 'y1', borderColor: C.morado, backgroundColor: C.morado, borderWidth: 2.5, tension: 0.4, pointRadius: 0, pointHoverRadius: 5, order: 1 } as never,
     ] },
     options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, y1: { position: 'right', grid: { display: false }, ticks: { precision: 0 } }, x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } } },
       plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } },
   };
   const edad: ChartConfiguration = {
@@ -92,7 +91,7 @@ export const Analisis = memo(function Analisis({ s, periodo }: Props) {
   return (
     <div className="eco-pac-charts">
       <article className="ck-card eco-pac-chart eco-pac-chart--ancha ck-resumen__ancha order-1">
-        <Cabeza ico="chart-column" t="Altas de pacientes" hint="Nuevos por periodo y total acumulado" extra={periodo} />
+        <Cabeza ico="chart-column" t="Altas de pacientes" hint="Nuevos por periodo (el total está en «Activos»)" extra={periodo} />
         <div className="eco-pac-chart__box"><Grafica cfg={altas} vacia={suma(sr.altas) === 0 && s.activos === 0} etiqueta="Altas de pacientes por periodo" /></div>
       </article>
       <article className="ck-card eco-pac-chart ck-resumen__ancha order-6">

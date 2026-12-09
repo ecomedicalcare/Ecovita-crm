@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react';
 import type { ResumenInv, VistaInv } from '@ecovita/shared';
-import { Icono, type Cifra, corta, nf } from '@/kit';
+import { Boton, BotonIcono, Icono, type Cifra, corta, nf } from '@/kit';
+import type { ArticuloInv } from '@ecovita/shared';
 import { GraficaBarras, MapaCalor, TarjetaGrafica } from '@/kit/graficas';
 import { Grafica } from '@/kit/graficas/Grafica';
 import { cant, rd, rdCorto, vence } from './util';
@@ -50,11 +51,14 @@ const Categorias = memo(function Categorias({ cats }: { cats: ResumenInv['catego
 const GRIS = SALUD[4][2];
 const TONO: Record<string, [string, string]> = { agotado: ['Agotado', 'danger'], critico: ['Bajo mínimo', 'warn'], vencido: ['Vencido', 'danger'], vence: ['Por vencer', 'warn'] };
 
-export function PulsoInv({ r, vista, ver }: { r: ResumenInv | undefined; vista: (v: VistaInv) => void; ver: (id: number) => void }) {
+/** Acciones de «Lo más urgente» (antes en la tira «Requiere atención» de la página). */
+export interface AccionesUrgentes { mover: boolean; reponer: (a: ArticuloInv) => void; salida: (a: ArticuloInv) => void; compras: () => void; orden?: (as: ArticuloInv[]) => void }
+
+export function PulsoInv({ r, vista, ver, acc }: { r: ResumenInv | undefined; vista: (v: VistaInv) => void; ver: (id: number) => void; acc: AccionesUrgentes }) {
   if (!r) return <div className="ck-card ck-pulse" aria-busy="true"><div className="eco-esqueleto"><i /><i /><i /></div></div>;
   const k = r.kpi, tot = Math.max(1, SALUD.reduce((a, [c]) => a + k[c], 0)), hay = r.serie.some((x) => x.e || x.s);
   const e30 = r.serie.reduce((a, x) => a + x.e, 0), s30 = r.serie.reduce((a, x) => a + x.s, 0), maxA = Math.max(1, ...r.areas.map((a) => a.v));
-  const urgentes = r.alertas.slice(0, 5), cal = calendario(r.serie);
+  const urgentes = r.alertas, cal = calendario(r.serie), aComprar = urgentes.filter((a) => a.tipo === 'agotado' || a.tipo === 'critico');
   return (
     <div className="ck-card ck-pulse">
       <TarjetaGrafica clave="inv:calor" className="ck-resumen__ancha" icono="flame" titulo="Movimientos por día"
@@ -85,16 +89,21 @@ export function PulsoInv({ r, vista, ver }: { r: ResumenInv | undefined; vista: 
         <Categorias cats={r.categorias} />
       </div>
       <div className="ck-pulse__cell">
-        <span className="ck-lbl">Lo más urgente</span>
-        {urgentes.length ? <ul className="m-0 grid list-none gap-1.5 p-0">{urgentes.map((a) => {
+        <span className="ck-lbl">Requiere atención{urgentes.length ? ` · ${nf(urgentes.length)}` : ''}</span>
+        {urgentes.length ? <ul className="m-0 grid max-h-96 list-none gap-1.5 overflow-y-auto p-0">{urgentes.map((a) => {
           const [t, tono] = TONO[a.tipo] ?? TONO.critico!, v = vence(a.dias_vence), esVence = a.tipo === 'vencido' || a.tipo === 'vence';
-          return <li key={`${a.tipo}-${a.id}`}><button type="button" onClick={() => ver(a.id)} title="Ver kardex"
+          return <li key={`${a.tipo}-${a.id}`} className="flex items-center gap-1.5"><button type="button" onClick={() => ver(a.id)} title="Ver kardex"
             className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent p-1.5 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
             <span className="flex min-w-0 flex-1 flex-col"><b className="truncate text-sm">{a.nombre}</b>
               <small className="text-xs text-muted-foreground">{esVence && v ? v.t : `Hay ${cant(a.stock_actual)} de mín. ${cant(a.stock_minimo)} ${a.unidad}`}</small></span>
-            <span className={`ck-tag ck-tag--${tono} flex-none`}>{t}</span></button></li>;
+            <span className={`ck-tag ck-tag--${tono} flex-none`}>{t}</span></button>
+            {acc.mover && (esVence
+              ? <BotonIcono icono="package-minus" etiqueta={`Dar de baja ${a.nombre}`} onClick={() => acc.salida(a)} />
+              : <BotonIcono icono="package-plus" etiqueta={`Reponer ${a.sugerido > 0 ? `${cant(a.sugerido)} de ` : ''}${a.nombre}`} onClick={() => acc.reponer(a)} />)}</li>;
         })}</ul> : <p className="m-0 text-sm text-muted-foreground"><Icono n="circle-check" /> Nada urgente: todo en existencia y vigente.</p>}
-        {r.alertas.length > 5 && <button type="button" className="iv-legbtn mt-1" onClick={() => vista('reponer')}>Ver las {nf(r.alertas.length)} alertas</button>}
+        {urgentes.length > 0 && <div className="mt-2 flex flex-wrap gap-2">
+          <Boton variante="ghost" tamano="sm" icono="shopping-cart" onClick={acc.compras}>Lista de compras</Boton>
+          {acc.orden && aComprar.length > 0 && <Boton variante="soft" tamano="sm" icono="clipboard-list" onClick={() => acc.orden?.(aComprar)}>Orden de compra</Boton>}</div>}
       </div>
     </div>
   );
