@@ -90,6 +90,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
      cómo se escribe y organiza el código de cada módulo (web, API, shared, SQL, piezas, tokens, pruebas) y trae
      `plantilla.md` para un módulo nuevo. Se usa antes de tocar código y va en el encargo de cada subagente.
    - Además: `.claude/skills/design-taste-frontend`, solo para movimiento y microinteracciones.
+   - **Auditoría de arquitectura** (Carlos 9-dic-2026): en `.claude/skills/` cargan solas desde `main` el paquete
+     `laguagu/claude-code-nextjs-skills` (`react-best-practices`, `next-best-practices`, `shadcn`,
+     `supabase-postgres-best-practices`… enlazadas a `.agents/skills/`, versión en `skills-lock.json`; si faltan,
+     `npx skills install`) y las propias `postgres-ts-audit` y `nextjs-ts-strict`. Plan: `docs/plan-auditoria-arquitectura.md`.
    - **Modern Web Guidance** (Google Chrome, Carlos 7-dic-2026): `.claude/skills/modern-web-guidance`, carga sola en cada
      chat y cuenta desde `main`. Se consulta antes de HTML, CSS o JS del navegador (diálogos, formularios, accesibilidad,
      rendimiento). Mandan CLAUDE.md y el kit. Actualizar: `bash tools/actualizar-modern-web-guidance.sh`.
@@ -207,6 +211,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >    `docs/modulos/empresas.md`. Migración siguiente: la **096** (la 095 es de fin-14c; confirmar en `main`).
 > 2. **Rendimiento:** sus fases 3 y 4 entran en la ronda ui-6 del plan de interfaz; cada módulo se mide en su fase M4.
 > 3. **Tailwind + shadcn:** ya no va aparte: es la fase M1 de cada módulo en el plan de interfaz.
+> 4. **Auditoría de arquitectura (9-dic):** diagnóstico hecho en `docs/plan-auditoria-arquitectura.md` (10 cuellos de
+>    botella, 4 fases arq-1 … arq-4 dentro del plan de interfaz). **arq-1 (gráficas) espera la aprobación de Carlos**;
+>    se recomienda adelantar arq-3a (timeouts y zona horaria de PostgreSQL), que es estabilidad y no toca la interfaz.
 
 > **9-dic · Finanzas fin-14 (integridad contable):** 14a hecha (PR #337, migración 087: cuadre, inmutable, períodos
 > cerrados). **14b hecha** (migración **094**: `Idempotency-Key` en todo lo que asienta, `lib/idempotencia.ts`; ficha

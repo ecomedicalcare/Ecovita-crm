@@ -1,0 +1,173 @@
+{
+  "skills": {
+    "agent-harness-review": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "f872d762de06e888d528f9e276168a1fd37a36b515dffad6363ea91eb67267c3",
+      "skillPath": "skills/agent-harness-review/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "ai-app": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "fa1dc4d665f2ea2c854bc2721812f6e27933843a82d252f9147c03eb1b3a9fe8",
+      "skillPath": "skills/ai-app/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "ai-elements": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "745bd6468c70fb2e400564db68e37cf94e85add1581c994e3ba7aa2aead78c35",
+      "skillPath": "skills/ai-elements/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "ai-sdk": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "bff09a47a60fb166afc62577e429633f50e33c1fc2494523c3b48c96fa9a629d",
+      "skillPath": "skills/ai-sdk/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "ai-sdk-6": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "717dfd17d51f059365855e24c4578bd27a73bd8af43c66eee788b8b7507141b2",
+      "skillPath": "skills/ai-sdk-6/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "ai-sdk-7": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "4ac9b1a0fc1df71f75c73d54688e26f5bcbc6202b5581c31f6608f6215e04853",
+      "skillPath": "skills/ai-sdk-7/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "cache-components": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "312f63ba0d6ac2ad21b923e3ed9bce849d2b50ea19184225c33d469fff310fac",
+      "skillPath": "skills/cache-components/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "chrome-devtools": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "b1ad0633f5495618a592b2690228bb2b1cd78eff5caae8832b81d92f6de5574e",
+      "skillPath": "skills/chrome-devtools/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "e9672f13b7c953c5211b1d0b63363a5b10a13dc12b5b9024ca2bdb0c8c021c22",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "go": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "8bd84a653310b5b2c8fca074f3ef28fd416e5d27574a0198c770235eb489322a",
+      "skillPath": "skills/go/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "handoff": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "0ac2ebf2deb93ff1509df7f4c3338d3d4da8593a3e7686f844ad9602d5d5d872",
+      "skillPath": "skills/handoff/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "hetzner-cloud": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "b6575ba3213418d6924a947dc3b52e0c4b5d9e077047a27ef5d5f57e6e5a923d",
+      "skillPath": "skills/hetzner-cloud/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "icons": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "cfbc8e3fc1953c57edd8bc371992c9fb7f1d77ffae595405628331eed5365b06",
+      "skillPath": "skills/icons/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "next-best-practices": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "931a89d107bf740f64a2f36604f48b1da73f5e521ae1d73347df629901362b8f",
+      "skillPath": "skills/next-best-practices/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "nextjs-chatbot": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "273c5f4984ccbed64b4bc85f2aa0720a931b14ca813fab6991b49274afb9a912",
+      "skillPath": "skills/nextjs-chatbot/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "nextjs-seo": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "b69988f63a7a22d0fa1bcb461a366c035027fe0c4261a57ab27a33d00490d49d",
+      "skillPath": "skills/nextjs-seo/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "nextjs-shadcn": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "1bf8842bbe489c8da37122b24d03bc7b033ef1c7a1b9c793dbb02f1d1bb2093a",
+      "skillPath": "skills/nextjs-shadcn/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "openai-agents-sdk": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "aa665f54b05a55ca8987d926d1d0ffc9a5bc84b50f2aeee1b67b039769168921",
+      "skillPath": "skills/openai-agents-sdk/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "postgres-semantic-search": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "6568056ec9d746e074fc67d92334517c7ef7963946c6c2f4a0d0bd93f7a2e4be",
+      "skillPath": "skills/postgres-semantic-search/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "react-best-practices": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "364b97f52ff6822145646415a6321d51e5483e37be6b2ace10b3dd2ab805d250",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "779f7daa17c02086d83e0ead70741ff4f9a72c82ce22bdad6f911c3d8a446a53",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "supabase-postgres-best-practices": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "21639f2663ab955a61635bf8a3321850ac61201c91dd513a0e858aad79b09961",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-view-transitions": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "dc7ef2d1b40050a46469b67e6a726e907f452c5bfba51ee9cdb514cce953e899",
+      "skillPath": "skills/vercel-react-view-transitions/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "3fb86192116f336c0aa8b3beab7fa8e188617b8c",
+      "computedHash": "d5477dec16b150f4f754376b4419c579e1776f03562f88d9522806e44fd93214",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "laguagu/claude-code-nextjs-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
