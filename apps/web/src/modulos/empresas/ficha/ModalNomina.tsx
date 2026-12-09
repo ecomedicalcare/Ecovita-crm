@@ -1,0 +1,94 @@
+import { useState } from 'react';
+import type { PreviaNomina } from '@ecovita/shared';
+import { Boton, Icono, Modal, toast } from '@/kit';
+import { Casilla } from '@/components/ecognia/Chips';
+import { useVista } from '@/lib/consulta';
+import { cn } from '@/lib/utils';
+import { importar, previa } from './api-empleados';
+import { CAMPOS, aFilas, descargarPlantilla, leerNomina, mapaInicial, type CampoNomina } from './nomina-excel';
+import { CAJA } from '../clases';
+
+/** Qué se hará con cada fila: etiqueta y tono de la insignia. */
+const ACCION: Record<string, [string, string]> = { nuevo: ['Nuevo', 'ok'], vincular: ['Vincular', 'info'], actualizar: ['Actualizar', 'info'], mover: ['De otra empresa', 'warn'], omitir: ['Se omite', 'danger'] };
+type Archivo = Awaited<ReturnType<typeof leerNomina>> & { nombre: string };
+
+/**
+ * Importar la nómina (empresas-3, plan-empresas §6): plantilla, subir el .xlsx o .csv, emparejar columnas (se recuerda por
+ * empresa), vista previa con lo que falla en rojo y lo dudoso en ámbar, y la importación en un lote que se puede deshacer.
+ */
+export function ModalNomina({ empresa, nombre, abierto, onCerrar }: { empresa: number; nombre: string; abierto: boolean; onCerrar: () => void }) {
+  const [arch, setArch] = useState<Archivo | null>(null);
+  const [mapa, setMapa] = useState<Record<CampoNomina, number> | null>(null);
+  const [recordado, recordar] = useVista<Partial<Record<CampoNomina, string>>>(`emp-nomina-${empresa}`, {});
+  const [rev, setRev] = useState<PreviaNomina | null>(null);
+  const [bajas, setBajas] = useState(false);
+  const [mover, setMover] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const cerrar = () => { setArch(null); setMapa(null); setRev(null); setBajas(false); setMover(false); onCerrar(); };
+  const elegir = async (f: File | undefined) => {
+    if (!f) return;
+    try { const a = { ...(await leerNomina(f)), nombre: f.name }; setArch(a); setMapa(mapaInicial(a.cabecera, recordado)); setRev(null); }
+    catch (e) { toast('error', (e as Error).message); }
+  };
+  const revisar = async () => {
+    if (!arch || !mapa) return;
+    if (mapa.documento < 0 || mapa.nombres < 0) return toast('error', 'Elige al menos las columnas de cédula o pasaporte y de nombres.');
+    recordar(Object.fromEntries(CAMPOS.filter(([k]) => mapa[k] >= 0).map(([k]) => [k, arch.cabecera[mapa[k]]!])));
+    setOcupado(true);
+    try { setRev(await previa(empresa, aFilas(arch.filas, arch.inicio, mapa))); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+  };
+  const confirmar = async () => {
+    if (!arch || !mapa) return;
+    setOcupado(true);
+    try { toast('ok', (await importar(empresa, { filas: aFilas(arch.filas, arch.inicio, mapa), archivo: arch.nombre, bajas, mover })).mensaje); cerrar(); }
+    catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+  };
+  const aplicar = rev ? rev.resumen.nuevo + rev.resumen.vincular + rev.resumen.actualizar + (mover ? rev.resumen.mover : 0) : 0;
+  const pie = <>
+    <Boton onClick={cerrar}>Cancelar</Boton>
+    {arch && !rev && <Boton variante="primary" icono="list-checks" ocupado={ocupado} onClick={() => void revisar()}>Revisar {arch.filas.length} filas</Boton>}
+    {rev && <><Boton icono="arrow-left" onClick={() => setRev(null)}>Columnas</Boton>
+      <Boton variante="primary" icono="upload" ocupado={ocupado} disabled={!aplicar && !(bajas && rev.bajas)} onClick={() => void confirmar()}>Importar {aplicar}</Boton></>}
+  </>;
+  return (
+    <Modal abierto={abierto} onCerrar={cerrar} tamano="lg" icono="file-spreadsheet" titulo="Importar la nómina" pie={pie}
+      subtitulo="Quien ya es paciente se vincula por su cédula o pasaporte: no se crea otro. Todo el lote se puede deshacer.">
+      <div className="ck-apilado">
+        {!rev && <div className="flex flex-wrap items-center gap-2">
+          <label className={cn(CAJA, 'min-w-0 flex-1 basis-60 cursor-pointer border-dashed hover:border-marca focus-within:ring-3 focus-within:ring-ring/50')}>
+            <Icono n="file-spreadsheet" /><span className="min-w-0 flex-1 truncate text-sm">{arch ? <b>{arch.nombre} · {arch.filas.length} filas</b> : 'Elige el .xlsx o .csv de la nómina'}</span>
+            <input type="file" accept=".xlsx,.csv" className="sr-only" onChange={(e) => void elegir(e.target.files?.[0])} /></label>
+          <Boton variante="ghost" icono="download" onClick={() => void descargarPlantilla(nombre)}>Plantilla</Boton>
+        </div>}
+        {arch && mapa && !rev && <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="pb-2 text-xs font-extrabold tracking-wider text-muted-foreground uppercase">Columnas del archivo</legend>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {CAMPOS.map(([k, t]) => <label key={k} className="ck-field m-0 min-w-0"><span className="ck-label">{t}</span>
+              <select className="ck-select w-full min-w-0" value={mapa[k]} onChange={(e) => setMapa({ ...mapa, [k]: Number(e.target.value) })}>
+                <option value={-1}>— No viene —</option>{arch.cabecera.map((c, i) => <option key={i} value={i}>{c || `Columna ${i + 1}`}</option>)}</select></label>)}
+          </div>
+        </fieldset>}
+        {rev && <>
+          <div className="flex flex-wrap gap-1.5">{Object.entries(rev.resumen).filter(([, n]) => n).map(([k, n]) =>
+            <span key={k} className={`ck-tag ck-tag--${ACCION[k]![1]}`}>{ACCION[k]![0]}: {n}</span>)}
+            {rev.bajas > 0 && <span className="ck-tag">No vienen en el archivo: {rev.bajas}</span>}</div>
+          {rev.resumen.mover > 0 && <Casilla checked={mover} onCheckedChange={(v) => setMover(v === true)}
+            etiqueta={`Pasar a esta empresa los ${rev.resumen.mover} que hoy son de otra`} />}
+          {rev.bajas > 0 && <Casilla checked={bajas} onCheckedChange={(v) => setBajas(v === true)}
+            etiqueta={`Marcar «ya no labora» a los ${rev.bajas} empleados activos que no vienen en el archivo`} />}
+          <ul className="m-0 grid max-h-96 list-none gap-1.5 overflow-y-auto p-0">
+            {rev.filas.filter((f) => f.errores.length || f.avisos.length || f.accion === 'mover').map((f) => (
+              <li key={f.fila} className={cn(CAJA, 'items-start text-sm')}>
+                <span className="font-mono text-xs text-muted-foreground">#{f.fila}</span>
+                <span className="grid min-w-0 flex-1 gap-0.5"><b className="wrap-anywhere">{f.nombre}{f.documento && ` · ${f.documento}`}</b>
+                  {f.errores.map((x) => <small key={x} className="text-destructive-texto">{x}</small>)}
+                  {f.avisos.map((x) => <small key={x} className="text-aviso-texto">{x}</small>)}</span>
+                <span className={`ck-tag ck-tag--${ACCION[f.accion]![1]}`}>{ACCION[f.accion]![0]}</span>
+              </li>))}
+          </ul>
+          {rev.filas.every((f) => !f.errores.length && !f.avisos.length && f.accion !== 'mover') && <p className="m-0 text-sm text-muted-foreground">Todas las filas están bien.</p>}
+        </>}
+      </div>
+    </Modal>
+  );
+}
