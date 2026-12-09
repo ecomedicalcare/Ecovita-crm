@@ -16,7 +16,7 @@ export { ListaBarras, Leyenda, type FilaBarra } from './ListaBarras';
 export { Avisos, toast, confirmar, type TipoAviso } from './avisos';
 export { PestanasGoo, type PestanaGoo } from './goo/PestanasGoo';
 export { Paginacion } from './Paginacion';
-export { Filas, Celda } from './Filas';
+export { Filas, Celda, Marca, type SeleccionFilas } from './Filas';
 export { Autocompletar } from './Autocompletar';
 export { Bandera, CODIGOS_BANDERA, nombrePais, urlBandera } from './Bandera';
 export { MenuContextual, abrirMenu, type ItemMenu } from './Menu';

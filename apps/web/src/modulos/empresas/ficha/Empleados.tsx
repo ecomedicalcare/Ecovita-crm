@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { APTITUD_EVAL, ESTADOS_EMPLEADO, type EmpleadoFila, type FichaEmp, type FiltrosEmpleados } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Filas, Icono, Paginacion, Vacio, abrirMenu, confirmar, fecha, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, Filas, Icono, Marca, Paginacion, Vacio, abrirMenu, confirmar, fecha, nf, toast } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { bajaAlta, claveEmpleados, listarEmpleados } from './api-empleados';
 import { ModalEmpleado } from './ModalEmpleado';
+import { ModalJornada } from './ModalJornada';
 import { ModalLotes } from './ModalLotes';
 import { ModalNomina } from './ModalNomina';
 import { INICIALES } from '../clases';
@@ -19,14 +20,23 @@ const APT_CORTA: Record<string, string> = { apto: 'Apto', apto_restricciones: 'C
 /**
  * Pestaña Empleados (empresas-3, plan-empresas §5): la tabla del kit con estado de atención, aptitud y vigencia (sin datos
  * clínicos), fichas por estado con su conteo, filtros de área, cargo, puesto de riesgo y bajas, importar la nómina y sus lotes.
+ * empresas-4: con permiso de crear citas, se eligen empleados (la selección se mantiene al paginar) y se agenda una jornada.
  */
-export function Empleados({ d, id, crearEval }: { d: FichaEmp; id: number; crearEval: boolean }) {
+export function Empleados({ d, id, crearEval, agendar, alAgendar }: { d: FichaEmp; id: number; crearEval: boolean; agendar: boolean; alAgendar: () => void }) {
   const nav = useNavigate();
   const [f, setF] = useVista<FiltrosEmpleados>(`emp-empleados-${id}`, INICIAL);
   const poner = (x: Partial<FiltrosEmpleados>) => setF((a) => ({ ...a, p: 1, ...x }));
   const { datos: l, error } = useConsulta(claveEmpleados(id, f), () => listarEmpleados(id, f), { mantener: true });
   const [modal, setModal] = useState<'' | 'nomina' | 'lotes'>('');
   const [editar, setEditar] = useState<EmpleadoFila | null>(null);
+  const [sel, setSel] = useState<Record<number, string>>({});
+  const [jornada, setJornada] = useState(false);
+  const elegidos = Object.entries(sel).map(([k, nombre]) => ({ id: Number(k), nombre }));
+  const pagina = (l?.filas ?? []).filter((e) => e.activo);
+  const marcar = (e: EmpleadoFila) => setSel(({ [e.paciente_id]: ya, ...resto }) => (ya ? resto : { ...resto, [e.paciente_id]: e.nombre }));
+  const todos = pagina.length > 0 && pagina.every((e) => sel[e.paciente_id]);
+  const seleccion = agendar && !f.bajas ? { todos, parcial: !todos && pagina.some((e) => sel[e.paciente_id]),
+    alternar: () => setSel((a) => { const n = { ...a }; for (const e of pagina) { if (todos) delete n[e.paciente_id]; else n[e.paciente_id] = e.nombre; } return n; }) } : undefined;
   const puede = d.perm.editar;
   const cambiar = async (e: EmpleadoFila) => {
     if (e.activo && !(await confirmar({ title: `¿${e.nombre} ya no labora aquí?`, text: 'El paciente no se borra; solo deja de contar como empleado activo.', icon: 'question', confirmButtonText: 'Ya no labora' })).isConfirmed) return;
@@ -53,6 +63,11 @@ export function Empleados({ d, id, crearEval }: { d: FichaEmp; id: number; crear
         {ESTADOS_EMPLEADO.map(([k, t]) => <Chip key={k} seleccionado={f.estado === k} contador={l?.kpi.por_estado[k]} onClick={() => poner({ estado: f.estado === k ? '' : k })}>{t}</Chip>)}
         <Chip seleccionado={f.riesgo === '1'} icono="triangle-alert" onClick={() => poner({ riesgo: f.riesgo ? '' : '1' })}>Puesto de riesgo</Chip>
       </div>}
+      {elegidos.length > 0 && <div className="ck-bulk px-1" role="group" aria-label="Empleados elegidos">
+        <span className="ck-bulk__count">{nf(elegidos.length)} {elegidos.length === 1 ? 'elegido' : 'elegidos'}</span>
+        <Boton variante="primary" tamano="sm" icono="calendar-plus" onClick={() => setJornada(true)}>Agendar jornada</Boton>
+        <Boton variante="ghost" tamano="sm" onClick={() => setSel({})}>Quitar selección</Boton>
+      </div>}
       {f.bajas && <p className="m-0 flex items-center gap-2 px-1 text-sm text-muted-foreground"><Icono n="user-x" /> Empleados que ya no laboran en la empresa.
         <button type="button" className="ck-link" onClick={() => poner({ bajas: '' })}>Ver los activos</button></p>}
       {error ? <Vacio error icono="circle-x" titulo="No se pudieron cargar los empleados" detalle={String(error)} />
@@ -62,10 +77,11 @@ export function Empleados({ d, id, crearEval }: { d: FichaEmp; id: number; crear
             extra={!hay && puede && !f.bajas ? <Boton variante="primary" tamano="sm" icono="file-spreadsheet" onClick={() => setModal('nomina')}>Importar nómina</Boton> : undefined} />
         : <>
           <Filas etiqueta="Empleados" cols="minmax(14rem, 2fr) minmax(9rem, 1.1fr) minmax(7rem, .8fr) minmax(8rem, .9fr) minmax(7rem, .8fr) 7.5rem"
-            cabeceras={['Empleado', 'Cargo y área', 'Estado', 'Aptitud', 'Vigencia']}>
+            cabeceras={['Empleado', 'Cargo y área', 'Estado', 'Aptitud', 'Vigencia']} seleccion={seleccion}>
             {l.filas.map((e) => { const est = ESTADOS_EMPLEADO.find(([k]) => k === e.estado)!, a = apt(e.aptitud);
               return (
-                <div key={e.id} role="row" className="ck-fila">
+                <div key={e.id} role="row" className={`ck-fila${sel[e.paciente_id] ? ' is-sel' : ''}`}>
+                  {seleccion && <Marca marcada={!!sel[e.paciente_id]} alternar={() => marcar(e)} etiqueta={`Elegir a ${e.nombre}`} />}
                   <div className="ck-fila__main ck-rec" role="cell"><span className={INICIALES}>{iniciales(e.nombre)}</span>
                     <div className="ck-rec__t"><Link className="ck-rec__name text-foreground no-underline hover:text-marca" to={`/pacientes/${e.paciente_id}`}>{e.nombre}</Link>
                       <span className="ck-rec__sub"><span className="ck-code">{e.documento || e.codigo}</span>{e.puesto_riesgo && <span className="ck-tag ck-tag--warn" title="Puesto de riesgo"><Icono n="triangle-alert" /> Riesgo</span>}</span></div></div>
@@ -89,6 +105,8 @@ export function Empleados({ d, id, crearEval }: { d: FichaEmp; id: number; crear
         </>}
       <ModalNomina empresa={id} nombre={d.empresa.nombre} abierto={modal === 'nomina'} onCerrar={() => setModal('')} />
       <ModalLotes empresa={id} abierto={modal === 'lotes'} onCerrar={() => setModal('')} editar={puede} />
+      {agendar && <ModalJornada empresa={id} direccion={d.empresa.direccion} pacientes={elegidos} tipos={l?.tipos ?? []} evaluar={crearEval}
+        abierto={jornada} onCerrar={() => setJornada(false)} onCreada={() => { setJornada(false); setSel({}); alAgendar(); }} />}
       <ModalEmpleado empresa={id} e={editar} tipos={l?.tipos ?? []} onCerrar={() => setEditar(null)} />
     </section>
   );

@@ -46,6 +46,24 @@
 - API: `GET/POST /api/empresas/:id/empleados/{listar,lotes,previa,importar,deshacer,editar,baja,alta}`. Ver pide ver
   pacientes; cambiar pide editar empresas.
 
+## empresas-4 · Jornadas (9-dic-2026)
+- [x] Migración 089: `ocupacional.jornadas` (fecha, hora, minutos por turno, en la clínica o en la empresa con su
+  dirección, servicio, médico, tipo de examen, estado programada/cerrada/anulada) y `ocupacional.jornada_empleados`
+  (cada empleado con su cita y su evaluación).
+- [x] En Empleados se eligen empleados (casilla por fila y «elegir toda la página»; la selección se mantiene al paginar)
+  y «Agendar jornada»: una cita por empleado, consecutivas, con varios a la vez si se pide; a costo 0 (la paga la
+  empresa, se factura en empresas-6). Si el médico ya tiene citas a esas horas (o está fuera de su horario, en la
+  clínica) no se crea nada y se listan los choques; «Agendar de todos modos» pide «Agendar sobrecupo». Todo o nada.
+- [x] Evaluaciones «solicitadas» en lote: ligadas a su cita, con el motivo (pre-empleo / periódico / otro) y los datos
+  laborales (empresa, puesto, área) ya llenos. Completar la cita en la Agenda no la duplica.
+- [x] Pestaña Jornadas: tabla del kit con lugar, servicio y médico, avance (atendidos y firmadas) y estado; detalle por
+  empleado (hora, si vino, evaluación y aptitud); certificados firmados en ZIP y envío a la empresa (filtro `jornada`
+  en Evaluaciones); ver el día en la Agenda; cerrar; anular con motivo (cancela las citas no atendidas y anula las
+  evaluaciones sin llenar; lo atendido no se toca). Todo a la bitácora.
+- Pieza del kit: `Filas` con `seleccion` y `Marca` (columna de casillas como Evaluaciones).
+- API: `GET /api/empresas/:id/jornadas/{listar,detalle}` (ver citas y pacientes) · `POST crear` (crear citas; crear
+  evaluaciones si se piden) · `cerrar` (editar citas) · `anular` (cancelar citas).
+
 ## Lista de paridad
 ### empresas-1 (hecha)
 - [x] Pulso: registradas, activas/inactivas/sin correo (filtran al tocarlas), empleados vinculados, barras de 12 semanas,
