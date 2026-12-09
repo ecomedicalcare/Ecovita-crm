@@ -16,7 +16,7 @@ export function exigirVer(q: Quien) {
 }
 
 const COLS = `j.id::int, j.nombre, to_char(j.fecha, 'YYYY-MM-DD') AS fecha, to_char(j.hora_inicio, 'HH24:MI') AS hora, j.minutos, j.lugar,
-  coalesce(j.direccion, '') AS direccion, coalesce(i.nombre, '') AS servicio, coalesce(m.nombre, '') AS medico,
+  coalesce(j.direccion, '') AS direccion, coalesce(i.nombre, '') AS servicio, trim(coalesce(m.nombre, '') || ' ' || coalesce(m.apellido, '')) AS medico,
   coalesce(t.nombre, '') AS tipo_examen, j.estado, coalesce(j.notas, '') AS notas,
   (SELECT count(*)::int FROM ocupacional.jornada_empleados x WHERE x.jornada_id = j.id) AS citados,
   (SELECT count(*)::int FROM ocupacional.jornada_empleados x JOIN agenda.citas c ON c.id = x.cita_id

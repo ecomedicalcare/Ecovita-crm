@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { JornadaFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Filas, Icono, MiniMedidor, Vacio, abrirMenu, confirmar, fecha, nf, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, Filas, MiniMedidor, Vacio, abrirMenu, confirmar, fecha, nf, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { pedirEnvio } from '../../evaluaciones/envios/estado';
@@ -64,7 +64,6 @@ export function Jornadas({ id, correo, irEmpleados }: { id: number; correo: bool
                   </div>
                 </div>); })}
           </Filas>}
-      {!!datos?.filas.length && <p className="m-0 flex items-center gap-2 px-1 text-xs text-muted-foreground"><Icono n="info" /> Los certificados salen de las evaluaciones firmadas de cada jornada.</p>}
       <ModalDetalleJornada empresa={id} jornada={ver} onCerrar={() => setVer(null)} />
     </section>
   );
