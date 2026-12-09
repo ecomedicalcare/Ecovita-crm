@@ -10,23 +10,25 @@ import { TarjetasCifra } from './TarjetasCifra';
  * «Resumen». Así la lista sube y no se pierde nada. El panel abre con las cifras grandes (las 4 primeras o `destacadas`),
  * luego la gráfica principal a lo ancho con su 2D·3D y debajo las tarjetas de dos en dos (`.ck-resumen`).
  */
-export function FranjaResumen({ cifras, destacadas, etiqueta, titulo, meta, tarjetas, cabecera, children }: {
+export function FranjaResumen({ cifras, destacadas, etiqueta, titulo, meta, tarjetas, cabecera, pestanas, children }: {
   cifras: Cifra[]; destacadas?: Cifra[]; etiqueta?: string; titulo: ReactNode; meta?: ReactNode;
   /** Tarjetas de cifra en vez de pastillas (Carlos, 9-dic-2026). */
   tarjetas?: boolean;
   /** Arriba del panel, en vez de las cifras grandes: la pieza propia del módulo (su identidad). */
   cabecera?: ReactNode;
+  /** Las pestañas de la página: el botón «Resumen» va en su misma línea, a la derecha (Carlos, 9-dic-2026). */
+  pestanas?: ReactNode;
   children: ReactNode | ((cerrar: () => void) => ReactNode);
 }) {
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
+  const boton = <Boton variante="ghost" icono="sparkles" className="flex-none self-center" aria-haspopup="dialog" aria-expanded={abierto}
+    onClick={() => setAbierto(true)}><span className="max-md:sr-only">Resumen</span></Boton>;
   return (
     <>
-      {tarjetas
-        ? <TarjetasCifra cifras={cifras} etiqueta={etiqueta} extra={<Boton variante="ghost" icono="sparkles" className="self-center max-md:col-span-full"
-            aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}>Resumen</Boton>} />
-        : <Cifras cifras={cifras} etiqueta={etiqueta}
-          extra={<Boton variante="ghost" icono="sparkles" aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}>Resumen</Boton>} />}
+      {tarjetas ? <TarjetasCifra cifras={cifras} etiqueta={etiqueta} extra={pestanas ? undefined : boton} />
+        : <Cifras cifras={cifras} etiqueta={etiqueta} extra={pestanas ? undefined : boton} />}
+      {pestanas && <div className="flex min-w-0 items-center gap-2"><div className="min-w-0 flex-1">{pestanas}</div>{boton}</div>}
       <Panel abierto={abierto} onCerrar={cerrar} antetitulo="Resumen" iconoAntetitulo="sparkles" nombre={titulo} meta={meta} ancho>
         <div className="ck-resumen"><div className="ck-resumen__rejilla">{cabecera ?? <CifrasGrandes cifras={destacadas ?? cifras.slice(0, 4)} />}{typeof children === 'function' ? children(cerrar) : children}</div></div>
       </Panel>
