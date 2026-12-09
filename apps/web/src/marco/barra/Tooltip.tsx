@@ -79,7 +79,7 @@ export function TooltipMenu({ aside, activo, version }: { aside: RefObject<HTMLE
   return createPortal(
     <div
       className={cn(
-        'crm-sidebar-tooltip pointer-events-none fixed z-9999 flex flex-col gap-0.5 rounded-lg bg-foreground px-2.75 py-1.75 text-xs whitespace-nowrap text-background shadow-burbuja transition duration-200 motion-reduce:transition-none print:hidden before:absolute before:top-1/2 before:-left-1 before:size-2 before:-translate-y-1/2 before:rotate-45 before:bg-inherit dark:bg-card dark:text-foreground dark:ring-1 dark:ring-white/8 [&>b]:font-semibold [&>span]:flex [&>span]:items-center [&>span]:gap-1.5 [&>span]:font-medium [&>span]:opacity-80 [&>span]:before:size-1.5 [&>span]:before:rounded-full [&>span]:before:bg-current',
+        'crm-sidebar-tooltip pointer-events-none fixed z-9999 flex flex-col gap-0.5 rounded-md bg-foreground px-2.75 py-1.75 text-xs whitespace-nowrap text-background shadow-burbuja transition duration-200 motion-reduce:transition-none print:hidden before:absolute before:top-1/2 before:-left-1 before:size-2 before:-translate-y-1/2 before:rotate-45 before:bg-inherit dark:bg-card dark:text-foreground dark:ring-1 dark:ring-white/8 [&>b]:font-semibold [&>span]:flex [&>span]:items-center [&>span]:gap-1.5 [&>span]:font-medium [&>span]:opacity-80 [&>span]:before:size-1.5 [&>span]:before:rounded-full [&>span]:before:bg-current',
         TONO_TIP[tip.tono] ?? '',
         visible && activo ? 'is-visible -translate-y-1/2 opacity-100' : '-translate-x-1.5 -translate-y-1/2 opacity-0',
       )}

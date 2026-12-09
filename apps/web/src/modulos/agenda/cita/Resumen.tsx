@@ -16,7 +16,7 @@ export function Resumen({ f, op, dur }: { f: FormCita; op: OpcionesAgenda; dur: 
   return (
     <section
       aria-label="Resumen de la cita"
-      className="rounded-xl border border-border bg-card px-3.5 py-1.5 shadow-xs"
+      className="rounded-lg border border-border bg-card px-3.5 py-1.5 shadow-xs"
     >
       <Pares
         items={[

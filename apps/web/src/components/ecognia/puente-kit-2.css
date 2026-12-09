@@ -13,7 +13,7 @@
 }
 .ck-toast {
   --t: var(--ck-info);
-  @apply pointer-events-auto absolute right-0 bottom-0 flex w-max max-w-full min-w-0 items-center gap-2.5 rounded-xl border border-l-4 border-border border-l-(--t) bg-popover py-2.5 pr-3 pl-3.5 text-sm font-semibold text-popover-foreground opacity-0 shadow-lg max-sm:left-0 max-sm:w-auto;
+  @apply pointer-events-auto absolute right-0 bottom-0 flex w-max max-w-full min-w-0 items-center gap-2.5 rounded-lg border border-l-4 border-border border-l-(--t) bg-popover py-2.5 pr-3 pl-3.5 text-sm font-semibold text-popover-foreground opacity-0 shadow-lg max-sm:left-0 max-sm:w-auto;
   transform: translateY(14px) scale(0.96);
   transform-origin: 50% 100%;
   transition:
@@ -68,7 +68,7 @@
 
 /* ── Menú contextual ⋯ (.ck-menu, lo coloca kit/Menu.tsx) ── */
 .ck-menu {
-  @apply fixed z-9800 min-w-55 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg;
+  @apply fixed z-9800 min-w-55 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lg;
   animation: ckPop 0.18s var(--ck-ease);
 }
 .ck-menu[hidden] {
@@ -88,7 +88,7 @@
 /* ── Alternar (2 o 3 opciones con indicador deslizante). Fondo, color de borde y sombra los pone el estilo «hondo» de
    Personalizar (kit/estilos/12-contenedores.css), igual que en la barra de páginas. ── */
 .ck-alt {
-  @apply relative isolate inline-flex max-w-full items-center gap-0.5 rounded-lg border p-0.75;
+  @apply relative isolate inline-flex max-w-full items-center gap-0.5 rounded-md border p-0.75;
 }
 .ck-alt__ind {
   @apply absolute inset-y-0.75 left-0 -z-1 rounded-md bg-primary bg-degradado shadow-boton;
@@ -128,7 +128,7 @@ html[data-motion='off'] .ck-alt__ind {
   @apply text-foreground tabular-nums;
 }
 .ck-pager__nav {
-  @apply m-0 inline-flex items-center justify-center gap-1 rounded-xl border p-1;
+  @apply m-0 inline-flex items-center justify-center gap-1 rounded-lg border p-1;
 }
 .ck-pager__nav:empty {
   @apply hidden;

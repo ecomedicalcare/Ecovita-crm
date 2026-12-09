@@ -30,7 +30,7 @@ export const ELEGIDA = 'aria-pressed:border-primary aria-pressed:ring-3 aria-pre
 export function Opcion({ on, insignia, className, children, ...resto }: ComponentProps<'button'> & { on: boolean; insignia?: string }) {
   return (
     <button type="button" aria-pressed={on} {...resto}
-      className={cn('relative flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-border bg-card px-2 py-3 text-xs font-semibold text-foreground transition-colors outline-none hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50', ELEGIDA, className)}>
+      className={cn('relative flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-3 text-xs font-semibold text-foreground transition-colors outline-none hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50', ELEGIDA, className)}>
       {insignia && <em className="absolute -top-2 right-1.5 rounded-full bg-primary px-1.5 py-0.5 text-2xs font-extrabold text-primary-foreground not-italic">{insignia}</em>}
       {children}
     </button>
@@ -46,7 +46,7 @@ export function Muestras({ colores }: { colores: string[] }) {
 export function MuestraColor({ color, etiqueta, valor, onCambiar, title }: { color: string; etiqueta: string; valor: string; onCambiar: (v: string) => void; title?: string }) {
   return (
     <label title={title ?? 'Elegir color'} style={color === 'transparent' ? undefined : { background: color }}
-      className={cn('relative size-10 flex-none cursor-pointer overflow-hidden rounded-lg border border-border ring-3 ring-card ring-inset focus-within:ring-ring/50', color === 'transparent' && 'bg-cuadros')}>
+      className={cn('relative size-10 flex-none cursor-pointer overflow-hidden rounded-md border border-border ring-3 ring-card ring-inset focus-within:ring-ring/50', color === 'transparent' && 'bg-cuadros')}>
       <input type="color" value={valor} aria-label={etiqueta} onChange={(e) => onCambiar(e.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
     </label>
   );

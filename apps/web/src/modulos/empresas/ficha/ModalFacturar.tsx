@@ -68,7 +68,7 @@ export function ModalFacturar({ empresa, d, abierto, onCerrar }: { empresa: numb
           </div>
           <ul className="m-0 grid list-none gap-1.5 p-0" aria-label="Líneas de la factura">
             {lineas.map((l) => (
-              <li key={`${l.item}|${l.tipo}`} className="flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-solid border-border px-3 py-2.5">
+              <li key={`${l.item}|${l.tipo}`} className="flex min-w-0 flex-wrap items-center gap-3 rounded-lg border border-solid border-border px-3 py-2.5">
                 <span className="min-w-0 flex-1 basis-52 text-sm font-semibold">{l.nombre}</span>
                 <span className="text-sm text-muted-foreground tabular-nums">{nf(l.n)} × {l.precio === null ? 'precio del catálogo' : money(l.precio)}</span>
                 {l.precio !== null && <b className="ml-auto text-sm tabular-nums">{money(l.precio * l.n)}</b>}

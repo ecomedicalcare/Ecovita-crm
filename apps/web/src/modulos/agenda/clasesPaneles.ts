@@ -15,12 +15,12 @@ export const AVI = {
       'grid grid-cols-cobro items-center gap-3 rounded-2xl px-4 py-3.5 [&_div]:flex [&_div]:flex-col [&_div]:gap-0.5 [&_small]:text-xs [&_small]:leading-snug [&_small]:text-muted-foreground [&>.crm-ico]:size-5.5',
       on ? 'bg-destructive/12 [&>.crm-ico]:text-destructive-texto' : 'bg-aviso/12 [&>.crm-ico]:text-aviso',
     ),
-  hub: 'flex items-center gap-3 px-4 py-3.5 text-foreground no-underline [&>span:first-child]:grid [&>span:first-child]:size-9.5 [&>span:first-child]:flex-none [&>span:first-child]:place-items-center [&>span:first-child]:rounded-xl [&>span:first-child]:bg-festivo/14 [&>span:first-child]:text-festivo [&>span:nth-child(2)]:flex [&>span:nth-child(2)]:min-w-0 [&>span:nth-child(2)]:flex-1 [&>span:nth-child(2)]:flex-col [&_small]:text-muted-foreground',
+  hub: 'flex items-center gap-3 px-4 py-3.5 text-foreground no-underline [&>span:first-child]:grid [&>span:first-child]:size-9.5 [&>span:first-child]:flex-none [&>span:first-child]:place-items-center [&>span:first-child]:rounded-lg [&>span:first-child]:bg-festivo/14 [&>span:first-child]:text-festivo [&>span:nth-child(2)]:flex [&>span:nth-child(2)]:min-w-0 [&>span:nth-child(2)]:flex-1 [&>span:nth-child(2)]:flex-col [&_small]:text-muted-foreground',
   seccion: `${SECCION_PLANA} flex flex-col gap-2 border-b border-border p-0! pt-1.5! pb-4! last:border-b-0`,
   canales:
     'm-0 grid list-none gap-2.5 p-0 [&_li]:grid [&_li]:grid-cols-cobro [&_li]:items-center [&_li]:gap-x-2.5 [&_li]:gap-y-1 [&_li]:border-b [&_li]:border-border [&_li]:py-2.5 [&_small]:col-span-2 [&_small]:col-start-2 [&_small]:text-xs [&_small]:text-muted-foreground',
   resumen:
-    'mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted px-3.75 py-3 [&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:basis-64 [&>span]:flex-col [&>span]:gap-0.5 [&_small]:text-xs [&_small]:leading-snug [&_small]:text-muted-foreground',
+    'mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-3.75 py-3 [&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:basis-64 [&>span]:flex-col [&>span]:gap-0.5 [&_small]:text-xs [&_small]:leading-snug [&_small]:text-muted-foreground',
 };
 
 export const ESP = {
@@ -35,11 +35,11 @@ export const ESP = {
 
 /** Aviso ámbar bajo la cabecera (insumos que faltan, facturas por revisar). */
 export const AVISO = {
-  raiz: 'mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-aviso/40 bg-aviso/8 px-3 py-2.5',
+  raiz: 'mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-aviso/40 bg-aviso/8 px-3 py-2.5',
   icono: 'grid size-8 flex-none place-items-center rounded-md bg-aviso/16 text-aviso',
   texto:
     'flex min-w-0 flex-1 basis-72 flex-col gap-0.5 text-xs text-foreground [&_b]:text-dato [&_span]:wrap-anywhere [&_span]:text-muted-foreground',
 };
 
 export const ALERTA =
-  'flex items-center gap-1.5 rounded-xl bg-destructive/10 px-2.5 py-2 text-xs font-semibold text-destructive-texto';
+  'flex items-center gap-1.5 rounded-lg bg-destructive/10 px-2.5 py-2 text-xs font-semibold text-destructive-texto';

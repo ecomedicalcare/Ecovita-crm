@@ -75,9 +75,9 @@ export function Contador({
 }
 
 const CAJA = {
-  sm: 'size-7 rounded-lg [&_svg]:size-3.5',
-  md: 'size-8 rounded-xl [&_svg]:size-4',
-  lg: 'size-10 rounded-xl [&_svg]:size-5',
+  sm: 'size-7 rounded-md [&_svg]:size-3.5',
+  md: 'size-8 rounded-lg [&_svg]:size-4',
+  lg: 'size-10 rounded-lg [&_svg]:size-5',
 } as const;
 
 export function CajaIcono({

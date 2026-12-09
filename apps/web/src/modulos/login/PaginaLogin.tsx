@@ -150,7 +150,7 @@ export function PaginaLogin() {
           </p>
           <footer className="mt-auto flex items-center justify-between gap-3 pt-1.5 text-xs text-muted-foreground">
             <span>© {new Date().getFullYear()} {MARCA.nombre} · Todos los derechos reservados</span>
-            <Button type="button" variant="outline" size="icon" id="auTheme" className="size-11 flex-none rounded-xl" aria-label="Cambiar entre tema claro y oscuro" onClick={cambiarTema}>
+            <Button type="button" variant="outline" size="icon" id="auTheme" className="size-11 flex-none rounded-lg" aria-label="Cambiar entre tema claro y oscuro" onClick={cambiarTema}>
               <Icono n="moon" className="size-4 dark:hidden" />
               <Icono n="sun" className="hidden size-4 dark:inline-block" />
             </Button>

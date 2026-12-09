@@ -89,5 +89,5 @@ export const COMP = {
   url: 'flex min-w-0 items-center gap-2 [&_.ck-input]:min-w-0 [&_.ck-input]:flex-1 [&_.ck-input]:font-mono [&_.ck-input]:text-xs',
   pasos:
     'mt-1 mb-0 flex list-none flex-col gap-2 p-0 text-sm text-muted-foreground [&_li]:flex [&_li]:items-start [&_li]:gap-2 [&_li]:leading-snug [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:flex-none',
-  nota: 'm-0 flex items-center gap-2.5 rounded-xl bg-muted px-3.5 py-3 text-xs leading-snug text-muted-foreground max-sm:flex-wrap [&>svg]:size-4 [&>svg]:flex-none [&>span]:min-w-0 [&>span]:flex-1 [&_.ck-btn]:flex-none max-sm:[&_.ck-btn]:ml-auto',
+  nota: 'm-0 flex items-center gap-2.5 rounded-lg bg-muted px-3.5 py-3 text-xs leading-snug text-muted-foreground max-sm:flex-wrap [&>svg]:size-4 [&>svg]:flex-none [&>span]:min-w-0 [&>span]:flex-1 [&_.ck-btn]:flex-none max-sm:[&_.ck-btn]:ml-auto',
 };

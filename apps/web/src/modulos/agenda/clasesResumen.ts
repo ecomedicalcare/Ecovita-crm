@@ -26,7 +26,7 @@ export const RV = {
   numero: (texto?: boolean) => cn('font-extrabold tracking-tight tabular-nums', texto ? 'text-lg leading-tight' : 'text-2xl leading-normal'),
   lista: 'm-0 mt-1 grid list-none gap-1 border-t border-border p-0 pt-1.5 [&_li]:flex [&_li]:justify-between [&_li]:gap-2 [&_li]:text-xs [&_li]:leading-normal [&_li]:text-muted-foreground [&_li>span]:inline-flex [&_li>span]:min-w-0 [&_li>span]:items-center [&_li>span]:gap-1 [&_li>span]:truncate [&_em]:opacity-75 [&_em]:not-italic [&_b]:text-foreground [&_b]:tabular-nums',
   pendiente: 'text-aviso! [&_b]:text-aviso!',
-  estados: 'mt-1 grid grid-cols-3 gap-1.5 [&>span]:flex [&>span]:flex-col [&>span]:items-center [&>span]:gap-0.5 [&>span]:rounded-lg [&>span]:px-1 [&>span]:py-2 [&>span]:text-xs [&>span]:text-muted-foreground [&_b]:text-xl [&_b]:leading-normal [&_b]:font-extrabold',
+  estados: 'mt-1 grid grid-cols-3 gap-1.5 [&>span]:flex [&>span]:flex-col [&>span]:items-center [&>span]:gap-0.5 [&>span]:rounded-md [&>span]:px-1 [&>span]:py-2 [&>span]:text-xs [&>span]:text-muted-foreground [&_b]:text-xl [&_b]:leading-normal [&_b]:font-extrabold',
   origen: 'mt-1.5 inline-flex items-center gap-1 text-muted-foreground [&_svg]:size-3.5',
   promedio: 'mt-auto flex items-baseline justify-between rounded-md bg-muted px-2.5 py-2 text-xs leading-normal [&_b]:text-base [&_b]:text-foreground',
 };

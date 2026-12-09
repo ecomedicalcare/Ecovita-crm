@@ -46,7 +46,7 @@ export function CampoSelect({ etiqueta, valor, opciones, onCambiar }: { etiqueta
 /** Fila con título, detalle y el interruptor del kit (Gráficos, Listados, Efectos). */
 export function FilaInterruptor({ titulo, detalle, activo, onCambiar }: { titulo: string; detalle: string; activo: boolean; onCambiar: (v: boolean) => void }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-muted/60 px-3 py-2.5">
+    <div className="flex items-center gap-3 rounded-lg bg-muted/60 px-3 py-2.5">
       <span className="flex min-w-0 flex-1 flex-col"><b className="text-sm">{titulo}</b><small className="text-xs text-muted-foreground">{detalle}</small></span>
       <Interruptor checked={activo} aria-label={titulo} onChange={(e) => onCambiar(e.target.checked)} />
     </div>
@@ -58,7 +58,7 @@ export function Seccion({ titulo, abierta, onAlternar, children, extra }: { titu
   return (
     <section>
       <button type="button" aria-expanded={abierta} onClick={onAlternar}
-        className="group flex w-fit max-w-full min-w-60 cursor-pointer items-center gap-2.5 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 text-sm font-bold text-foreground transition-colors outline-none hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:w-full">
+        className="group flex w-fit max-w-full min-w-60 cursor-pointer items-center gap-2.5 rounded-lg border border-primary/25 bg-primary/10 px-4 py-2.5 text-sm font-bold text-foreground transition-colors outline-none hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:w-full">
         <span className="flex-1 text-left">{titulo}</span>{extra}<Icono n="chevron-down" className="transition-transform group-aria-expanded:rotate-180" /></button>
       <div hidden={!abierta} className="px-1 pt-4 pb-1.5 animable:animate-in animable:fade-in-0 animable:slide-in-from-top-1">{children}</div>
     </section>

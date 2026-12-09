@@ -33,6 +33,14 @@ solo con los tokens de `apps/web/src/estilos/tokens-linea.css` y se muestra en `
 Cada ronda va con su PR y capturas en claro y oscuro (1440 y 390 px). Los duplicados (`Texto`/`Area`/`Lista`,
 `Contador`, `TarjetaFlotante`) se borran en la ronda que los reemplaza.
 
+## Notas de ui-1
+
+- El CRM usa 1rem = 14 px (la densidad de Personalizar lo cambia): los radios van en px y los estilos de texto en rem
+  sobre esa base.
+- Las clases viejas se renombraron para que lo existente no cambie de forma: `rounded-lg` (10,5 px) → `rounded-md`
+  (10 px) y `rounded-xl` (14,5 px) → `rounded-lg` (14 px), en 82 archivos y en los `@apply` de los puentes. Desde aquí
+  `rounded-xl` (20 px) es solo para modales y hojas laterales. El único cambio visible es la tarjeta `.ck-card` de 18 a 14 px.
+
 ## Lo que no cambia
 
 Personalizar (paleta, vidrio, densidad, contenedor, claro y oscuro), la marca Ecognia, la regla 2D·3D de las gráficas,

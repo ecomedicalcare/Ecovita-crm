@@ -4,19 +4,20 @@
  * rondas ui-2 a ui-4 se construyen solo con estos tokens.
  *
  * Radios: una escala fija 8 / 10 / 14 / 20 en lugar del 18 px único del kit viejo. --ck-r (tarjetas .ck-card y lo que
- * aún usa el CSS viejo) pasa a 14 px = rounded-lg, así lo viejo y lo nuevo se ven iguales.
+ * aún usa el CSS viejo) pasa a 14 px = rounded-lg, así lo viejo y lo nuevo se ven iguales. Los radios van en px (como
+ * --ck-r); el texto, en rem sobre la base de 14 px del CRM (1rem = 14 px), para que siga la densidad de Personalizar.
  */
 @theme inline {
   /* ── Radios ── */
-  --radius-xs: 0.25rem; /* 4 px: marcas chicas (punto de estado, barra de progreso) */
-  --radius-sm: 0.5rem; /* 8 px: insignias, casillas, ítems de menú */
-  --radius-md: 0.625rem; /* 10 px: botones y campos */
-  --radius-lg: 0.875rem; /* 14 px: tarjetas, tablas, popovers */
-  --radius-xl: 1.25rem; /* 20 px: modales y hojas laterales */
+  --radius-xs: 4px; /* 4 px: marcas chicas (punto de estado, barra de progreso) */
+  --radius-sm: 8px; /* 8 px: insignias, casillas, ítems de menú */
+  --radius-md: 10px; /* 10 px: botones y campos */
+  --radius-lg: 14px; /* 14 px: tarjetas, tablas, popovers */
+  --radius-xl: 20px; /* 20 px: modales y hojas laterales */
   /* Nombres anteriores, ligados a la tarjeta del kit (14 px) */
-  --radius-2xl: var(--ck-r, 0.875rem);
+  --radius-2xl: var(--ck-r, 14px);
   /* Barras grandes (pestañas liquid) */
-  --radius-3xl: calc(var(--ck-r, 0.875rem) + 8px);
+  --radius-3xl: calc(var(--ck-r, 14px) + 8px);
   /* Isla del menú lateral: abierta y colapsada (más redonda) */
   --radius-isla: 1.75rem;
   --radius-isla-colapsada: 2.125rem;
@@ -38,36 +39,36 @@
   --transition-duration-lento: 280ms; /* modal, paso del asistente, panel */
 
   /* ── Estilos de texto (letra del sistema; marca §5). text-titulo, text-etiqueta… ── */
-  --text-display: 1.875rem; /* h1 de la página, uno por pantalla */
-  --text-display--line-height: 2.25rem;
+  --text-display: 2.142857rem; /* h1 de la página, uno por pantalla */
+  --text-display--line-height: 2.571429rem;
   --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: 700;
-  --text-titulo: 1.25rem; /* título de modal, panel o ficha */
-  --text-titulo--line-height: 1.75rem;
+  --text-titulo: 1.428571rem; /* título de modal, panel o ficha */
+  --text-titulo--line-height: 2rem;
   --text-titulo--letter-spacing: -0.01em;
   --text-titulo--font-weight: 650;
-  --text-seccion: 0.9375rem; /* título de bloque dentro de una tarjeta o formulario */
-  --text-seccion--line-height: 1.375rem;
+  --text-seccion: 1.071429rem; /* título de bloque dentro de una tarjeta o formulario */
+  --text-seccion--line-height: 1.571429rem;
   --text-seccion--font-weight: 600;
-  --text-cuerpo: 0.875rem; /* texto base, campos y celdas */
-  --text-cuerpo--line-height: 1.3125rem;
-  --text-etiqueta: 0.8125rem; /* etiqueta de campo, encabezado de columna */
-  --text-etiqueta--line-height: 1.125rem;
+  --text-cuerpo: 1rem; /* texto base, campos y celdas */
+  --text-cuerpo--line-height: 1.5rem;
+  --text-etiqueta: 0.928571rem; /* etiqueta de campo, encabezado de columna */
+  --text-etiqueta--line-height: 1.285714rem;
   --text-etiqueta--font-weight: 550;
-  --text-apoyo: 0.78125rem; /* ayuda bajo el campo, metadatos */
-  --text-apoyo--line-height: 1.125rem;
-  --text-antetitulo: 0.6875rem; /* uno por bloque, en mayúsculas (uppercase) */
-  --text-antetitulo--line-height: 0.875rem;
+  --text-apoyo: 0.892857rem; /* ayuda bajo el campo, metadatos */
+  --text-apoyo--line-height: 1.285714rem;
+  --text-antetitulo: 0.785714rem; /* uno por bloque, en mayúsculas (uppercase) */
+  --text-antetitulo--line-height: 1rem;
   --text-antetitulo--letter-spacing: 0.08em;
   --text-antetitulo--font-weight: 700;
-  --text-cifra: 1.75rem; /* cifra de tarjeta; con tabular-nums */
-  --text-cifra--line-height: 2rem;
+  --text-cifra: 2rem; /* cifra de tarjeta; con tabular-nums */
+  --text-cifra--line-height: 2.285714rem;
   --text-cifra--letter-spacing: -0.02em;
   --text-cifra--font-weight: 700;
 }
 
 :root {
-  --radius: 0.875rem;
+  --radius: 14px;
   --ck-line-fuerte: #cbd5e1;
   --elev-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.04);
   --elev-2: 0 4px 12px -2px rgb(15 23 42 / 0.1), 0 2px 4px -2px rgb(15 23 42 / 0.06);

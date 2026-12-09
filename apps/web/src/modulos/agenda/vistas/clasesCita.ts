@@ -18,7 +18,7 @@ export const cita = (o: OpcCita) =>
     o.urgente && 'ring-1 ring-destructive ring-inset',
     o.movible && 'cursor-grab active:cursor-grabbing',
     o.corto && 'flex-row items-center gap-1.5 py-0',
-    o.detalle && 'gap-0.5 rounded-xl px-2.5 py-1.5',
+    o.detalle && 'gap-0.5 rounded-lg px-2.5 py-1.5',
     o.estado === 'hueco' && 'pointer-events-none z-1 opacity-40 shadow-none! outline-2 -outline-offset-2 outline-k outline-dashed saturate-50',
     o.estado === 'provisional' && 'z-5 animate-provisional motion-reduce:animate-none',
   );

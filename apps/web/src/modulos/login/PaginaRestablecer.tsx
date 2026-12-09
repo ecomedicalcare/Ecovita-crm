@@ -36,7 +36,7 @@ export function PaginaRestablecer() {
     return (
       <TarjetaAcceso titulo="Enlace no válido" icono="link-2-off" tono="err" sub="Este enlace venció o ya se usó." aviso={null}>
         <p className={TEXTO}>Por seguridad, cada enlace funciona una sola vez y por tiempo limitado. Puedes pedir uno nuevo en segundos.</p>
-        <Button asChild className="h-12 w-full rounded-xl text-base font-bold">
+        <Button asChild className="h-12 w-full rounded-lg text-base font-bold">
           <Link to="/recuperar-contrasena">
             Pedir un enlace nuevo <Icono n="send" className="size-5" />
           </Link>

@@ -233,7 +233,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
               <div
                 key={x.id}
                 className={cn(
-                  'crm-notif-item relative mx-1.5 my-0.5 flex cursor-pointer gap-2.5 rounded-xl py-2.5 pr-3 pl-4 transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:py-3.25',
+                  'crm-notif-item relative mx-1.5 my-0.5 flex cursor-pointer gap-2.5 rounded-lg py-2.5 pr-3 pl-4 transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:py-3.25',
                   TONO[x.tono],
                   !x.leida && 'unread bg-current/6 before:absolute before:top-1/2 before:left-1.25 before:size-1.5 before:-translate-y-1/2 before:rounded-full before:bg-current',
                 )}
@@ -244,7 +244,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
                 onClick={() => ir(x)}
                 onKeyDown={(e) => e.key === 'Enter' && ir(x)}
               >
-                <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-current/12 dark:bg-current/18 [&_svg]:size-4.5">
+                <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-current/12 dark:bg-current/18 [&_svg]:size-4.5">
                   <Icono n={x.icono} />
                 </div>
                 <div className="min-w-0 flex-1">

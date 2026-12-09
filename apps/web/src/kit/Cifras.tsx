@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
  * Las tarjetas grandes de cifras quedan solo en los paneles (Inicio, Reportes).
  */
 export const PASTILLA =
-  'inline-flex min-w-0 items-center gap-2 rounded-xl border border-border/70 bg-card/80 py-1.5 pr-3 pl-1.5 shadow-suave transition duration-200 ease-rebote hover:border-border animable:hover:-translate-y-px [&>i]:grid [&>i]:size-7.5 [&>i]:flex-none [&>i]:place-items-center [&>i]:rounded-lg [&>i]:bg-muted [&>i]:text-foreground [&>i]:not-italic [&>i_svg]:size-4 [&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&>span]:leading-tight [&_small]:text-2xs [&_small]:tracking-wide [&_small]:text-muted-foreground [&_small]:uppercase [&_small]:break-normal [&_b]:max-w-72 [&_b]:text-pretty [&_b]:text-sm [&_b]:text-foreground max-md:[&_b]:max-w-none';
+  'inline-flex min-w-0 items-center gap-2 rounded-lg border border-border/70 bg-card/80 py-1.5 pr-3 pl-1.5 shadow-suave transition duration-200 ease-rebote hover:border-border animable:hover:-translate-y-px [&>i]:grid [&>i]:size-7.5 [&>i]:flex-none [&>i]:place-items-center [&>i]:rounded-md [&>i]:bg-muted [&>i]:text-foreground [&>i]:not-italic [&>i_svg]:size-4 [&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&>span]:leading-tight [&_small]:text-2xs [&_small]:tracking-wide [&_small]:text-muted-foreground [&_small]:uppercase [&_small]:break-normal [&_b]:max-w-72 [&_b]:text-pretty [&_b]:text-sm [&_b]:text-foreground max-md:[&_b]:max-w-none';
 
 /** Variante «cifra»: el número grande y la etiqueta al lado, en la misma línea («36 activos»). */
 export const PASTILLA_CIFRA =

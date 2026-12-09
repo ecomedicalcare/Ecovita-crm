@@ -244,7 +244,7 @@ function Celda({ elegida, onClick, children }: { elegida: boolean; onClick: () =
       aria-pressed={elegida}
       onClick={onClick}
       className={cn(
-        'min-w-12 cursor-pointer rounded-lg px-2.5 py-1.5 text-center text-sm whitespace-nowrap tabular-nums transition-colors',
+        'min-w-12 cursor-pointer rounded-md px-2.5 py-1.5 text-center text-sm whitespace-nowrap tabular-nums transition-colors',
         elegida ? 'bg-degradado font-semibold text-primary-foreground shadow-boton' : 'text-foreground hover:bg-muted',
         FOCO,
       )}

@@ -5,7 +5,7 @@ import { LogoGoogle, LogoMicrosoft } from '@/components/ecognia/LogosMarca';
  * acc-2/acc-3 · «Continuar con Google» y «Continuar con Microsoft». Son enlaces normales a la API (redirección, sin
  * scripts de terceros por la CSP). Cada uno aparece solo si el servidor tiene sus claves.
  */
-const BOTON = 'h-12 rounded-xl text-sm font-bold text-foreground';
+const BOTON = 'h-12 rounded-lg text-sm font-bold text-foreground';
 
 export function BotonesExternos({ externos }: { externos?: { google: boolean; microsoft: boolean } }) {
   return (

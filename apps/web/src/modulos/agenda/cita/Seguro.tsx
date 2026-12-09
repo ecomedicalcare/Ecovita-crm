@@ -108,7 +108,7 @@ export function Seguro({ f, poner, op, pide }: { f: FormCita; poner: Poner; op: 
       </div>
       {f.ars_id && lineas.length > 0 && (
         <>
-          <ul className="m-0 flex list-none flex-col divide-y divide-border rounded-xl border border-border p-0">
+          <ul className="m-0 flex list-none flex-col divide-y divide-border rounded-lg border border-border p-0">
             {f.estudios.map(
               (e, i) =>
                 e.estudio.trim() && (

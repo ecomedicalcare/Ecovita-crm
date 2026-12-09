@@ -131,7 +131,7 @@ export function Opcion({
       role={multiple ? 'checkbox' : 'radio'}
       aria-checked={seleccionado}
       className={cn(
-        'flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-colors [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground',
+        'flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground',
         seleccionado
           ? cn(ELEGIDO, 'font-semibold inset-ring-1 inset-ring-primary')
           : 'border-border bg-card text-foreground hover:bg-muted',

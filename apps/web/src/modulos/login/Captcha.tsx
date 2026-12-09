@@ -236,7 +236,7 @@ export const Captcha = forwardRef<CaptchaApi, Props>(function Captcha({ tipo, si
       )}
     >
       {TS && reintentar && (
-        <Button type="button" variant="outline" data-au-ts onClick={() => montar()} className="h-16 w-full justify-start gap-3 rounded-xl px-3.5 text-left">
+        <Button type="button" variant="outline" data-au-ts onClick={() => montar()} className="h-16 w-full justify-start gap-3 rounded-lg px-3.5 text-left">
           <Icono n="rotate-cw" className="size-4 text-primary dark:text-primary-claro" />
           <span className="min-w-0 flex-1 text-sm font-bold">Volver a verificar</span>
           <span className="flex flex-none items-center gap-1.5 text-2xs leading-tight font-semibold text-muted-foreground">

@@ -30,7 +30,7 @@ export const SEC_T =
 /** Tarjeta con cabecera de ícono, título y herramientas (Hoy, e-CF). */
 export const TARJETA = 'grid min-w-0 content-start gap-3 p-4';
 export const TARJETA_CAB = 'flex min-w-0 flex-wrap items-center gap-3';
-export const TARJETA_ICO = 'grid size-9 flex-none place-items-center rounded-xl bg-primary/12 text-foreground [&_svg]:size-4.5';
+export const TARJETA_ICO = 'grid size-9 flex-none place-items-center rounded-lg bg-primary/12 text-foreground [&_svg]:size-4.5';
 export const TARJETA_TIT =
   'min-w-0 flex-1 basis-40 [&_h3]:m-0 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-foreground [&_p]:mt-0.5 [&_p]:mb-0 [&_p]:text-xs [&_p]:text-muted-foreground';
 
@@ -44,7 +44,7 @@ export const PRINCIPAL = 'grid grid-cols-principal items-stretch gap-3.5';
 
 /** Una cita en «Hoy» o en «Mañana: llamar primero». */
 export const CITA =
-  'grid min-h-12 w-full grid-cols-cita items-center gap-2.5 rounded-xl border-0 bg-transparent px-2 py-2 text-left text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring enabled:cursor-pointer enabled:hover:bg-muted [&>b]:grid [&>b]:text-sm [&>b]:leading-tight [&>b]:whitespace-nowrap [&>b]:tabular-nums [&>b_small]:text-2xs [&>b_small]:font-semibold [&>b_small]:text-muted-foreground';
+  'grid min-h-12 w-full grid-cols-cita items-center gap-2.5 rounded-lg border-0 bg-transparent px-2 py-2 text-left text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring enabled:cursor-pointer enabled:hover:bg-muted [&>b]:grid [&>b]:text-sm [&>b]:leading-tight [&>b]:whitespace-nowrap [&>b]:tabular-nums [&>b_small]:text-2xs [&>b_small]:font-semibold [&>b_small]:text-muted-foreground';
 export const CITA_T =
   'grid min-w-0 [&>*]:truncate [&_strong]:text-sm [&_small]:text-xs [&_small]:text-muted-foreground';
 
@@ -62,7 +62,7 @@ export const estadoCita = (e: string) =>
 export const LECTURA =
   'grid min-w-0 content-start gap-3 px-4 py-4 [&_h3]:m-0 [&_h3]:flex [&_h3]:items-center [&_h3]:gap-1.5 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-foreground [&_h3_svg]:size-4 [&_h3_svg]:text-muted-foreground';
 export const LECTURA_FILA =
-  'grid grid-cols-lectura items-center gap-2.5 [&>svg]:size-8 [&>svg]:rounded-lg [&>svg]:bg-primary/12 [&>svg]:p-2 [&>svg]:text-foreground [&>span]:grid [&>span]:min-w-0 [&_small]:text-2xs [&_small]:text-muted-foreground [&_b]:text-base [&_b]:text-foreground [&_em]:text-xs [&_em]:not-italic [&_em]:text-muted-foreground';
+  'grid grid-cols-lectura items-center gap-2.5 [&>svg]:size-8 [&>svg]:rounded-md [&>svg]:bg-primary/12 [&>svg]:p-2 [&>svg]:text-foreground [&>span]:grid [&>span]:min-w-0 [&_small]:text-2xs [&_small]:text-muted-foreground [&_b]:text-base [&_b]:text-foreground [&_em]:text-xs [&_em]:not-italic [&_em]:text-muted-foreground';
 
 /** Tarjetas de Explorar y Tus módulos. */
 export const MINI =
@@ -72,7 +72,7 @@ export const MINI =
 export const FRASE =
   'flex flex-wrap items-center gap-3.5 rounded-2xl border border-primary/25 bg-primary/8 px-4 py-3.5 [&>p]:m-0 [&>p]:max-w-160 [&>p]:flex-1 [&>p]:basis-72 [&>p]:text-sm [&>p]:leading-normal [&>p]:text-foreground [&>p_span]:text-muted-foreground';
 export const FRASE_ICO =
-  'grid size-8.5 flex-none place-items-center rounded-xl bg-primary bg-degradado text-primary-foreground [&_svg]:size-4';
+  'grid size-8.5 flex-none place-items-center rounded-lg bg-primary bg-degradado text-primary-foreground [&_svg]:size-4';
 
 /** «Lo urgente»: fila deslizable de alertas; cada una con el color de su nivel. */
 export const COLA = 'm-0 flex list-none snap-x snap-proximity gap-2 overflow-x-auto p-0.5 scroll-oculto [&>li]:max-w-full [&>li]:flex-none [&>li]:snap-start';
@@ -107,7 +107,7 @@ export const MOD_V =
 export const MOD_RESTO =
   'grid gap-1 text-xs text-muted-foreground [&>span]:flex [&>span]:items-baseline [&>span]:justify-between [&>span]:gap-2 [&_b]:whitespace-nowrap [&_b]:text-foreground [&_b]:tabular-nums';
 export const MOD_KPIS =
-  'm-0 grid list-none gap-1.5 p-0 [&>li]:grid [&>li]:grid-cols-kpi-mod [&>li]:items-center [&>li]:gap-2 [&>li]:rounded-lg [&>li]:bg-muted [&>li]:px-2.5 [&>li]:py-2 [&>li]:text-sm [&>li]:text-foreground [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_b]:tabular-nums [&_small]:text-2xs [&_small]:font-bold';
+  'm-0 grid list-none gap-1.5 p-0 [&>li]:grid [&>li]:grid-cols-kpi-mod [&>li]:items-center [&>li]:gap-2 [&>li]:rounded-md [&>li]:bg-muted [&>li]:px-2.5 [&>li]:py-2 [&>li]:text-sm [&>li]:text-foreground [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_b]:tabular-nums [&_small]:text-2xs [&_small]:font-bold';
 
 /* ── C-dsh3: página, estados, e-CF, Mi panel y Panel principal ── */
 
@@ -124,7 +124,7 @@ export const FALLO =
 
 /** e-CF: 5 cifras con el color de su estado, sin cajas dentro de la tarjeta. */
 export const ECF_AVISO =
-  'm-0 flex items-start gap-2 rounded-lg bg-aviso/12 px-3 py-2 text-sm text-aviso-texto [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:flex-none';
+  'm-0 flex items-start gap-2 rounded-md bg-aviso/12 px-3 py-2 text-sm text-aviso-texto [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:flex-none';
 export const ECF_CIFRAS = 'm-0 grid grid-cols-cifras-ecf list-none gap-1 p-0';
 const ECF_CIFRA =
   'grid grid-cols-ecf items-center gap-x-2 border-s-3 px-2.5 py-1.5 [&_svg]:row-span-2 [&_svg]:size-4.5 [&_b]:text-2xl [&_b]:leading-tight [&_b]:font-extrabold [&_b]:tabular-nums [&_span]:text-xs [&_span]:text-muted-foreground';
@@ -141,7 +141,7 @@ export const ECF_PIE = 'm-0 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-fo
 /** Listas de «Mi panel» y de «Panel principal»: una fila por sección; las ocultas o sin permiso, en gris. */
 export const LISTA_PANEL = 'mt-2 mb-1.5 grid list-none gap-1 p-0';
 const FILA_PANEL =
-  'grid min-h-10 fila-panel items-center gap-2 rounded-lg bg-muted px-2.5 py-1.5 text-sm [&>svg]:size-4 [&>svg]:text-muted-foreground [&>em]:inline-flex [&>em]:items-center [&>em]:gap-1 [&>em]:text-right [&>em]:text-xs [&>em]:font-bold [&>em]:not-italic [&>em_svg]:size-3.5';
+  'grid min-h-10 fila-panel items-center gap-2 rounded-md bg-muted px-2.5 py-1.5 text-sm [&>svg]:size-4 [&>svg]:text-muted-foreground [&>em]:inline-flex [&>em]:items-center [&>em]:gap-1 [&>em]:text-right [&>em]:text-xs [&>em]:font-bold [&>em]:not-italic [&>em_svg]:size-3.5';
 export const filaPanel = (si: boolean) =>
   `${FILA_PANEL} ${si ? 'text-foreground [&>em]:text-ok-texto' : 'text-muted-foreground [&>em]:text-aviso-texto'}`;
 export const NOTA_PANEL = 'block max-w-prose text-xs text-muted-foreground';

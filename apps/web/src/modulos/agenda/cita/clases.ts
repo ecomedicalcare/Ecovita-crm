@@ -14,7 +14,7 @@ export const FORM = {
 /** Botón de un horario libre. */
 export const horario = (on: boolean) =>
   cn(
-    `ag-slot cursor-pointer rounded-lg border border-border bg-card px-1 py-1.5 text-xs text-foreground tabular-nums transition duration-200 ease-rebote enabled:hover:-translate-y-px enabled:hover:border-primary enabled:active:scale-95 disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 ${ENFOQUE}`,
+    `ag-slot cursor-pointer rounded-md border border-border bg-card px-1 py-1.5 text-xs text-foreground tabular-nums transition duration-200 ease-rebote enabled:hover:-translate-y-px enabled:hover:border-primary enabled:active:scale-95 disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 ${ENFOQUE}`,
     on && 'is-on border-primary bg-primary bg-degradado font-bold text-primary-foreground enabled:hover:translate-y-0',
   );
 

@@ -66,7 +66,7 @@ export default function PaginaValidar() {
               <FirmasValidacion firma={urlArchivo(d.medico.firma)} sello={urlArchivo(d.medico.sello)} selloRedondo={d.medico.sello_forma !== 'rectangular'} />
             </SeccionValidacion>
             {(d.cuerpo.trim() || d.meds.length > 0) && <SeccionValidacion icono="clipboard-check" titulo="Contenido">
-              {d.cuerpo.trim() && <pre className="m-0 max-h-64 overflow-auto rounded-xl bg-muted/50 px-3 py-2.5 font-sans text-sm leading-relaxed whitespace-pre-wrap">{d.cuerpo}</pre>}
+              {d.cuerpo.trim() && <pre className="m-0 max-h-64 overflow-auto rounded-lg bg-muted/50 px-3 py-2.5 font-sans text-sm leading-relaxed whitespace-pre-wrap">{d.cuerpo}</pre>}
               {d.meds.length > 0 && <ol className="m-0 mt-2 grid gap-1.5 pl-5 text-sm">{d.meds.map((m, i) => <li key={i}><b>{m.n}</b>{m.pos && <small className="block text-muted-foreground">{m.pos}</small>}</li>)}</ol>}
             </SeccionValidacion>}
             <div className="h-4" />

@@ -93,7 +93,7 @@ export function Datos() {
                 <Skeleton className="h-4 w-1/2" />
               </div>
             </div>
-            <Command className="rounded-lg border border-border">
+            <Command className="rounded-md border border-border">
               <CommandInput placeholder="Buscar paciente, factura, cita…" />
               <CommandList>
                 <CommandEmpty>Sin resultados.</CommandEmpty>

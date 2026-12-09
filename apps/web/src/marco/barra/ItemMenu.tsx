@@ -117,7 +117,7 @@ export function ItemEnlace({ m, sub, activo, insignia, estrella, claseCopia, alN
       {estrella && (
         <span
           className={cn(
-            'crm-fav-btn pointer-events-none absolute top-1/2 right-1.75 z-2 grid size-6.5 -translate-y-1/2 place-items-center rounded-lg text-barra/38 opacity-0 transition duration-150 group-hover/item:pointer-events-auto group-hover/item:opacity-100 group-focus-visible/item:opacity-100 hover:bg-barra-acento/14 hover:text-barra-acento md:in-[.collapsed]:hidden [&_svg]:size-3.75',
+            'crm-fav-btn pointer-events-none absolute top-1/2 right-1.75 z-2 grid size-6.5 -translate-y-1/2 place-items-center rounded-md text-barra/38 opacity-0 transition duration-150 group-hover/item:pointer-events-auto group-hover/item:opacity-100 group-focus-visible/item:opacity-100 hover:bg-barra-acento/14 hover:text-barra-acento md:in-[.collapsed]:hidden [&_svg]:size-3.75',
             estrella.esFav && 'text-barra-acento max-md:pointer-events-auto max-md:opacity-90 [&_svg]:fill-current',
           )}
           role="button"

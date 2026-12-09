@@ -27,7 +27,7 @@ export function TemaClinica({ prefs, reemplazar }: { prefs: Preferencias; reempl
     <section className="mt-5 flex flex-col gap-2.5 border-t border-border border-dashed pt-4">
       <Titulo>Tema de la clínica</Titulo>
       {tema === undefined ? <Nota>Cargando…</Nota> : tema ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-muted p-3"><Muestras colores={mk(tema)} />
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted p-3"><Muestras colores={mk(tema)} />
           <span className="flex min-w-40 flex-1 flex-col"><b className="text-sm">La clínica tiene un tema</b><small className="text-xs text-muted-foreground">Quien no personalizó nada lo ve al entrar.</small></span>
           <Boton variante="soft" onClick={() => { reemplazar(tema); toast('ok', 'Aplicaste el tema de la clínica.'); }}><Icono n="palette" /> Aplicar a mi usuario</Boton>
           {sa && <Boton variante="ghost" tamano="sm" onClick={() => void quitar()}>Quitar</Boton>}</div>

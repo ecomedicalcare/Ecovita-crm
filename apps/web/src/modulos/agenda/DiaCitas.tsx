@@ -40,7 +40,7 @@ export function DiaCitas({ fecha, filtros, marcas, onCerrar, abrirCita, irDia }:
         <p className="my-6 text-center text-sm text-muted-foreground">No hay citas este día.</p>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center rounded-xl border border-border bg-muted/40 px-3 py-2">
+          <div className="flex flex-wrap items-center rounded-lg border border-border bg-muted/40 px-3 py-2">
             <TotalesDia citas={citas} desde={f} hasta={f} etiqueta="del día" general />
           </div>
           <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2">
