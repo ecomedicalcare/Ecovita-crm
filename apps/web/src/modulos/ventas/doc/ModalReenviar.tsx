@@ -3,7 +3,7 @@ import { Boton, Modal, toast } from '@/kit';
 import * as api from '../api';
 
 /** Corregir y reenviar un e-CF rechazado (investigación DGII, punto 2): datos fiscales del cliente y un e-NCF nuevo. */
-export function ModalReenviar({ docId, encf, rnc: rnc0, nombre: nombre0, onCerrar }: { docId: number; encf: string; rnc: string; nombre: string; onCerrar: (ok: boolean) => void }) {
+export function ModalReenviar({ docId, encf, rnc: rnc0, nombre: nombre0, onCerrar }: { docId: api.IdDoc; encf: string; rnc: string; nombre: string; onCerrar: (ok: boolean) => void }) {
   const [rnc, setRnc] = useState(rnc0), [nombre, setNombre] = useState(nombre0), [oc, setOc] = useState(false);
   const enviar = async (e?: React.FormEvent) => {
     e?.preventDefault();

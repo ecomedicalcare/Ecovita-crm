@@ -12,7 +12,7 @@ import { ModalReenviar } from './ModalReenviar';
  */
 const fh = (f: string | null) => (f ? new Date(f).toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
-export function EcfEstado({ docId, e, recargar, cliente }: { docId: number; e: EnvioEcf; recargar: () => void; cliente: { rnc: string; nombre: string } }) {
+export function EcfEstado({ docId, e, recargar, cliente }: { docId: api.IdDoc; e: EnvioEcf; recargar: () => void; cliente: { rnc: string; nombre: string } }) {
   const { puede } = useAuth(), [oc, setOc] = useState(false), [corregir, setCorregir] = useState(false), [t, tono, ic] = ESTADO_ENVIO_ECF[e.estado];
   const msj = e.mensajes.filter((m) => m.valor.trim()), final = ['aceptado', 'aceptado_condicional', 'rechazado', 'anulado'].includes(e.estado), amb = AMBIENTES_ECF.find(([k]) => k === e.ambiente)?.[1] ?? e.ambiente;
   const enviar = async () => {

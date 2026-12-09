@@ -18,6 +18,7 @@ import { resumenCtb } from '@/modulos/contabilidad/resumen';
 import { pulsoContab } from '@/modulos/tesoreria/pulso';
 import { alertasCtb, contabilizarVentas, descartarAlerta } from '@/modulos/contabilidad/alertas';
 import { idempotente } from '@/lib/idempotencia';
+import { idInterno, resolverIds } from '@/lib/idPublico';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -34,7 +35,7 @@ export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accio
   if (accion === 'mayor_csv') return mayorCsv(q, sp, peticionDe(req));
   if (accion === 'reporte_csv') return reporteCsv(q, sp, peticionDe(req));
   const r: Record<string, () => Promise<unknown>> = { resumen: () => resumenCtb(q), alertas: () => alertasCtb(q), pulso: () => pulsoContab(q), cuentas: () => planCuentas(q), asientos: () => listarAsientos(q, sp),
-    asiento: () => leerAsiento(q, Number(sp.get('id')) || 0), mayor: () => mayorCuenta(q, sp), catalogo: () => listarCatalogo(q, sp.get('cat')),
+    asiento: async () => leerAsiento(q, await idInterno(q, 'asiento', sp.get('id'), peticionDe(req))), // fin-14c mayor: () => mayorCuenta(q, sp), catalogo: () => listarCatalogo(q, sp.get('cat')),
     periodos: () => listarPeriodos(q), periodo_revision: () => revisarCierre(q, Number(sp.get('id')) || 0), periodo_propuesta: () => propuestaGenerar(q, Number(sp.get('id')) || 0, sp.get('tipo') ?? 'mensual'),
     cierre_anual: () => propuestaCierre(q, Number(sp.get('id')) || 0), periodo_historial: () => leerHistorial(q, sp.get('tipo') ?? '', Number(sp.get('id')) || 0),
     rep_balanza: () => balanza(q, sp), rep_resultados: () => resultados(q, sp), rep_balance: () => balance(q, sp), rep_flujo: () => flujo(q, sp), rep_itbis: () => itbis(q, sp), rep_centros: () => centros(q, sp) };
@@ -43,12 +44,13 @@ export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accio
 });
 
 export const POST = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const crudo = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = accion === 'asiento' || accion === 'asiento_accion' ? await resolverIds(q, crudo, { id: 'asiento' }, p) : crudo; // fin-14c
   const w: Record<string, () => Promise<unknown>> = { cuenta: () => guardarCuenta(q, i, p), cuenta_accion: () => accionCuenta(q, i, p), catalogo_base: () => cargarCatalogoBase(q, p),
     asiento: () => guardarAsiento(q, i, p), asiento_accion: () => accionAsiento(q, i, p), catalogo: () => guardarCatalogo(q, i, p), catalogo_accion: () => accionCatalogo(q, i, p),
     periodo_fiscal: () => fiscalGuardar(q, i, p), periodo: () => contableGuardar(q, i, p), periodo_eliminar: () => periodoEliminar(q, i, p), periodo_generar: () => periodosGenerar(q, i, p),
     periodo_siguiente: () => periodoSiguiente(q, i, p), periodo_accion: () => accionPeriodo(q, i, p), cierre_anual: () => aplicarCierre(q, Number(i.id) || 0, p),
     cierre_anual_revertir: () => revertirCierre(q, Number(i.id) || 0, i.motivo, p), alerta_descartar: () => descartarAlerta(q, i, p), ventas_contabilizar: () => contabilizarVentas(q, p) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await idempotente(req, ctx.usuarioId, `contabilidad.${accion}`, i, w[accion])); // fin-14b
+  return json(await idempotente(req, ctx.usuarioId, `contabilidad.${accion}`, crudo, w[accion])); // fin-14b
 });

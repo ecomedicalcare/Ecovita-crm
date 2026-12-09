@@ -55,7 +55,7 @@ export async function anularPagoCompra(q: Quien, i: Record<string, unknown>, p: 
   exigir(q, 'puede_editar_contabilidad', 'No tienes permiso para anular pagos.');
   const pid = Number(i.pago_id) || 0, motivo = s(i.motivo).trim().slice(0, 300) || 'pago anulado';
   const r = await tx(async (c) => {
-    const pg = await uno<Record<string, unknown>>(`SELECT p.*, f.numero, f.proveedor FROM compras.pagos p JOIN compras.facturas f ON f.id = p.factura_id WHERE p.id = :pid FOR UPDATE OF p`, { pid }, c);
+    const pg = await uno<Record<string, unknown>>(`SELECT p.*, f.numero, f.proveedor FROM compras.pagos p JOIN compras.facturas f ON f.id = p.factura_id AND f.deleted_at IS NULL WHERE p.id = :pid FOR UPDATE OF p`, { pid }, c);
     if (!pg || pg.anulado) throw err('Ese pago no existe o ya estaba anulado.', 404, 'no_encontrado');
     if (pg.asiento_id) await revertirAsiento(c, Number(pg.asiento_id), `pago de compra anulado: ${motivo}`, q.uid);
     await mover(c, pg.origen_tipo as 'caja' | 'banco', Number(pg.origen_id), r2(Number(pg.monto)), hoyRd(), `Reversión pago de compra ${String(pg.numero)} — ${motivo}`, null, q.uid, null);

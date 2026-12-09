@@ -199,14 +199,15 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **Para el chat nuevo (9-dic):** hay tres frentes abiertos y ningún PR pendiente.
 > 1. **Empresas:** **empresas-6 hecha** (factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y
 >    KPI de dinero; migración 093). Sigue **empresas-7** (portal y Eco). Plan `docs/plan-empresas.md`; ficha
->    `docs/modulos/empresas.md`. Migración siguiente: la **095** (la 094 es de fin-14b; confirmar en `main`).
+>    `docs/modulos/empresas.md`. Migración siguiente: la **096** (la 095 es de fin-14c; confirmar en `main`).
 > 2. **Rendimiento:** decidir con Carlos partir el CSS por módulo y aligerar el marco; luego fase 3 («En curso»).
 > 3. **Tailwind + shadcn:** módulos que faltan, en «En curso», junto con el estilo de tarjetas y panel propio.
 
 > **9-dic · Finanzas fin-14 (integridad contable):** 14a hecha (PR #337, migración 087: cuadre, inmutable, períodos
 > cerrados). **14b hecha** (migración **094**: `Idempotency-Key` en todo lo que asienta, `lib/idempotencia.ts`; ficha
-> `docs/modulos/finanzas.md`). **Siguen 14c** (IDOR con `public_id`), 14d (pruebas del libro mayor y concurrencia) y el
-> cierre con los auditores. Migración siguiente: la **095**.
+> `docs/modulos/finanzas.md`). **14c hecha** (migración **095**: `public_id` y alcance en cada ruta financiera,
+> `lib/idPublico.ts`). **Siguen** 14d (pruebas del libro mayor y concurrencia) y el cierre con los auditores. Migración
+> siguiente: la **096**.
 
 > **9-dic · Nómina: criterios al día antes de empezar.** `docs/plan-nomina.md` §0 reúne lo vigente para un módulo
 > nuevo: estructura de la skill, línea gráfica Ecognia, Tailwind + shadcn desde el inicio, la plantilla de página con

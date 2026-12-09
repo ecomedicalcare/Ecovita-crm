@@ -19,7 +19,8 @@ export function Facturas() {
   const k = api.claveLista(vista, sp.get('qc') ?? '', page), { datos: d, error, recargar } = useConsulta(k, () => api.lista(k), { mantener: true });
   const url = (c: Record<string, string | number | null>) => { const n = new URLSearchParams(sp); for (const [a, v] of Object.entries(c)) { if (!v) n.delete(a); else n.set(a, String(v)); } setSp(n, { replace: true }); };
   useEffect(() => { const t = window.setTimeout(() => { if (q !== (sp.get('qc') ?? '')) url({ qc: q, pc: null }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
-  const verId = Number(sp.get('ver')) || 0, pu = d?.pulso;
+  const verId = sp.get('ver') ?? '', // fin-14c: id público (UUID)
+    pu = d?.pulso;
   return (
     <div className="ck-apilado">
       <section className="ck-sec ts-pulso" aria-label="Compras de un vistazo">
@@ -40,20 +41,20 @@ export function Facturas() {
               : <div className="ck-filas-cont"><div className="ck-filas is-sinchk cp-filas" role="table" aria-label="Facturas de proveedor">
                 <div className="ck-fila is-cab" role="row"><span role="columnheader">Compra</span><span role="columnheader">Proveedor</span><span role="columnheader">Fecha</span><span role="columnheader">Total</span><span role="columnheader">Saldo</span><span role="columnheader">Estado</span><span role="columnheader" className="ck-fila__acts">Acciones</span></div>
                 {d.items.map((f, i) => { const [et, tono] = ESTADO_COMPRA[f.estado]; return (
-                  <div key={f.id} role="row" className="ck-fila is-click" style={{ ['--i' as string]: Math.min(i, 12) }} onClick={() => url({ ver: f.id })}>
+                  <div key={f.id} role="row" className="ck-fila is-click" style={{ ['--i' as string]: Math.min(i, 12) }} onClick={() => url({ ver: f.publicId ?? f.id })}>
                     <div className="ck-fila__main ck-rec"><span className="ck-rec__ico"><Icono n="file-text" /></span><div className="ck-rec__t"><b className="ck-rec__name">{f.numero}</b><span className="ck-rec__sub">{f.ncf ? <span className="ck-code">{f.ncf}</span> : <small>Sin NCF</small>}</span></div></div>
                     <div className="ck-fila__t"><span className="ck-fila__lbl">Proveedor</span><b>{f.proveedor}</b>{f.rnc && <small>{f.rnc}</small>}</div>
                     <div className="ck-fila__t"><span className="ck-fila__lbl">Fecha</span><b>{api.fd(f.fecha)}</b>{f.vence && f.saldo > 0 && <small className={f.vencida ? 'vt-mal' : ''}>Vence {api.fd(f.vence)}</small>}</div>
                     <div className="ck-fila__t"><span className="ck-fila__lbl">Total</span><b className="vt-num">{api.dinero(f.total)}</b>{f.itbis_retenido + f.isr_retenido > 0 && <small>Retenido {api.dinero(f.itbis_retenido + f.isr_retenido)}</small>}</div>
                     <div className="ck-fila__t"><span className="ck-fila__lbl">Saldo</span><b className="vt-num">{f.estado === 'anulada' ? '—' : api.dinero(f.saldo)}</b></div>
                     <div className="ck-fila__t"><span className="ck-fila__lbl">Estado</span><span className={`ck-tag ck-tag--${tono}`}>{et}</span>{f.asiento && <small>{f.asiento}</small>}</div>
-                    <div className="ck-fila__acts"><BotonIcono icono="eye" etiqueta={`Abrir ${f.numero}`} onClick={(e) => { e.stopPropagation(); url({ ver: f.id }); }} /></div>
+                    <div className="ck-fila__acts"><BotonIcono icono="eye" etiqueta={`Abrir ${f.numero}`} onClick={(e) => { e.stopPropagation(); url({ ver: f.publicId ?? f.id }); }} /></div>
                   </div>); })}
               </div></div>}
         {d && d.total > 25 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 25 + 1} hasta={(d.page - 1) * 25 + d.items.length} onIr={(p) => url({ pc: p > 1 ? p : null })} />}
       </section>
       {form && <ModalCompra inicial={form} onCerrar={(id) => { setForm(null); if (id) { void recargar(); url({ ver: id }); } }} />}
-      {verId > 0 && !form && <DetalleCompra id={verId} onEditar={(f) => setForm(f)} onCerrar={() => { url({ ver: null }); void recargar(); }} />}
+      {verId && !form && <DetalleCompra id={verId} onEditar={(f) => setForm(f)} onCerrar={() => { url({ ver: null }); void recargar(); }} />}
     </div>
   );
 }

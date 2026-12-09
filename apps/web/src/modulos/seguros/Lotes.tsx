@@ -25,7 +25,7 @@ export function Lotes({ abierto, ars, editable, onCerrar }: { abierto: boolean; 
     setOcupado(true);
     try { toast('ok', (await api.crearLote(n.ars, n.desde, n.hasta)).mensaje, { ms: 8000 }); setN(null); recargar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
-  const abrirLote = async (l: LoteArs, pagar = false) => { try { setVer({ lote: l, filas: await api.detalleLote({ lote: l.id }), pagar }); } catch (e) { toast('error', (e as Error).message); } };
+  const abrirLote = async (l: LoteArs, pagar = false) => { try { setVer({ lote: l, filas: await api.detalleLote({ lote: l.publicId ?? l.id }), pagar }); } catch (e) { toast('error', (e as Error).message); } };
   // fin-9e: la factura en PDF y la relación por paciente al correo de la ARS (Carlos, 28-nov); el lote pasa a «enviado»
   const enviar = async (l: LoteArs) => {
     const r = await confirmar({ title: `¿Enviar la reclamación ${l.numero}?`, text: `A ${l.ars}, con la factura ${l.factura} en PDF y la relación de los ${l.reclamos} paciente(s).`, icon: 'question',
@@ -34,8 +34,8 @@ export function Lotes({ abierto, ars, editable, onCerrar }: { abierto: boolean; 
     if (!r.isConfirmed) return;
     setOcupado(true);
     try {
-      const pdf = l.documento_id ? await (await import('../ventas/api')).pdfBase64(l.documento_id).catch(() => null) : null;
-      toast('ok', (await api.enviarLote(l.id, String(r.value).trim(), pdf)).mensaje, { ms: 8000 }); recargar();
+      const pdf = l.documento_id ? await (await import('../ventas/api')).pdfBase64(l.documentoPublicId ?? l.documento_id).catch(() => null) : null;
+      toast('ok', (await api.enviarLote(l.publicId ?? l.id, String(r.value).trim(), pdf)).mensaje, { ms: 8000 }); recargar();
     } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const total = (prev ?? []).reduce((s, f) => s + f.monto, 0);
@@ -72,7 +72,7 @@ export function Lotes({ abierto, ars, editable, onCerrar }: { abierto: boolean; 
             <Boton tamano="sm" icono="list" onClick={() => void abrirLote(l)}>Relación</Boton>
             {editable && ['emitido', 'enviado'].includes(l.estado) && <Boton tamano="sm" icono="send" disabled={ocupado} onClick={() => void enviar(l)}>{l.estado === 'enviado' ? 'Reenviar' : 'Enviar'}</Boton>}
             {editable && ['emitido', 'enviado'].includes(l.estado) && <Boton tamano="sm" variante="soft" icono="hand-coins" onClick={() => void abrirLote(l, true)}>Registrar pago</Boton>}
-            {l.documento_id && <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/ventas/${l.documento_id}`}>Factura</Link>}
+            {l.documento_id && <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/ventas/${l.documentoPublicId ?? l.documento_id}`}>Factura</Link>}
           </li>))}</ul>)}
     </Panel>
   );

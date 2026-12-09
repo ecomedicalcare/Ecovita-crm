@@ -13,8 +13,8 @@ import { guardarVenta } from '../ventas/guardar';
  * Clientes por cobrar (el ingreso ya se registró al completar cada cita; Carlos, 27-nov). Las líneas se agrupan por estudio y
  * monto (una factura admite 100 líneas); el detalle por paciente es la relación del lote.
  */
-const COLS = `l.id::int AS id, l.numero, l.ars_id::int AS ars_id, a.nombre AS ars, l.desde::text AS desde, l.hasta::text AS hasta, l.reclamos, l.monto::float AS monto,
-  l.estado, l.pagado::float AS pagado, l.glosado::float AS glosado, l.documento_id::int AS documento_id, coalesce(d.numero, '') AS factura, coalesce(d.ncf, '') AS ncf, to_char(l.creado_en, 'YYYY-MM-DD') AS creado`;
+const COLS = `l.id::int AS id, l.public_id::text AS "publicId", l.numero, l.ars_id::int AS ars_id, a.nombre AS ars, l.desde::text AS desde, l.hasta::text AS hasta, l.reclamos, l.monto::float AS monto,
+  l.estado, l.pagado::float AS pagado, l.glosado::float AS glosado, l.documento_id::int AS documento_id, d.public_id::text AS "documentoPublicId", coalesce(d.numero, '') AS factura, coalesce(d.ncf, '') AS ncf, to_char(l.creado_en, 'YYYY-MM-DD') AS creado`;
 
 export async function listarLotes(q: Quien, arsId = 0): Promise<LoteArs[]> {
   exigir(q, 'puede_ver_facturas', 'No tienes permiso para ver las reclamaciones.');
@@ -26,7 +26,7 @@ export async function listarLotes(q: Quien, arsId = 0): Promise<LoteArs[]> {
 export async function detalleLote(q: Quien, i: { lote?: number; ars?: number; desde?: string; hasta?: string }) {
   exigir(q, 'puede_ver_facturas', 'No tienes permiso para ver las reclamaciones.');
   const w = i.lote ? 'r.lote_id = :lote' : `r.ars_id = :ars AND r.estado = 'por_reclamar' AND r.fecha_servicio BETWEEN :desde::date AND :hasta::date`;
-  return sel<{ id: number; fecha: string; paciente: string; afiliado: string; autorizacion: string; estudio: string; monto: number; cita_id: number; glosa: number; glosa_motivo: string }>(`SELECT r.id::int AS id,
+  return sel<{ id: number; publicId: string; fecha: string; paciente: string; afiliado: string; autorizacion: string; estudio: string; monto: number; cita_id: number; glosa: number; glosa_motivo: string }>(`SELECT r.id::int AS id, r.public_id::text AS "publicId",
       r.glosa::float AS glosa, coalesce(r.glosa_motivo, '') AS glosa_motivo,
       r.fecha_servicio::text AS fecha, ci.nombre AS paciente, coalesce(r.afiliado, '') AS afiliado, coalesce(r.autorizacion, '') AS autorizacion, coalesce(ci.estudio, '') AS estudio,
       r.monto::float AS monto, r.cita_id::int AS cita_id

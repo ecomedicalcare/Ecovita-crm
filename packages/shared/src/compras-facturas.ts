@@ -32,6 +32,7 @@ export const FORMAS_PAGO_606: [string, string][] = [
 ];
 
 export interface FacturaCompra {
+  /** fin-14c: el id público (UUID) que va en la API. */ publicId?: string;
   id: number; numero: string; proveedor_id: number | null; proveedor: string; rnc: string; ncf: string; ncf_modificado: string;
   tipo_bienes: string; fecha: string; vence: string | null; concepto_id: number | null; concepto: string; cuenta_id: number | null; centro_costo_id: number | null;
   servicios: number; bienes: number; itbis: number; itbis_costo: boolean; ret_itbis_pct: number; itbis_retenido: number;
