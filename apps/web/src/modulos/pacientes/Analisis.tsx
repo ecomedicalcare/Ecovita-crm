@@ -91,7 +91,7 @@ export const Analisis = memo(function Analisis({ s, periodo }: Props) {
  } as ChartConfiguration<'doughnut'>;
   return (
     <div className="eco-pac-charts">
-      <article className="ck-card eco-pac-chart eco-pac-chart--ancha ck-resumen__ancha order-3">
+      <article className="ck-card eco-pac-chart eco-pac-chart--ancha ck-resumen__ancha order-1">
         <Cabeza ico="chart-column" t="Altas de pacientes" hint="Nuevos por periodo y total acumulado" extra={periodo} />
         <div className="eco-pac-chart__box"><Grafica cfg={altas} vacia={suma(sr.altas) === 0 && s.activos === 0} etiqueta="Altas de pacientes por periodo" /></div>
       </article>

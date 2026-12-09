@@ -90,7 +90,6 @@
   --color-borde: var(--ck-line);
   --color-texto: var(--ck-text);
   --color-texto-suave: var(--ck-muted);
-
   --color-white: white;
   --color-black: black;
 
@@ -149,6 +148,7 @@
   --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
   --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.12), 0 2px 4px -2px rgb(15 23 42 / 0.08);
   --shadow-lg: 0 18px 40px -12px rgb(15 23 42 / 0.28), 0 4px 10px -4px rgb(15 23 42 / 0.1);
+  --shadow-suave: 0 6px 18px -2px rgb(0 0 0 / 0.1); /* tarjetas y pastillas: Y 6 · blur 18 · −2 · 10 % (Carlos) */
   /* Botón principal en 3D: sombra del color del acento y brillo arriba; al pasar, se levanta y la sombra crece. */
   --shadow-boton:
     0 10px 20px -9px color-mix(in oklab, var(--ck-acc) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.3);

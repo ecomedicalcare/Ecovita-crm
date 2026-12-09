@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 /**
  * Pulso de pacientes en el panel «Resumen»: tres indicadores (receta común: activos y salud en la primera fila; lo que
- * requiere atención junto a la dona de seguros).
+ * requiere atención; la curva de crecimiento junto a la dona de seguros; las altas son la gráfica principal).
  * Pacientes activos (número, «+N este mes», «N hoy», «mes pasado», curva suave del acumulado y último ingreso) ·
  * Salud de los expedientes (anillo de completitud, con HC, incompletos → filtro) · Requieren atención (alergias graves,
  * saldos, estudios por informar, certificados por vencer, sin HC; lo que tiene filtro lleva a él).
@@ -48,7 +48,7 @@ export function Pulso({ s, irChip }: Props) {
   if (s.sinHc) care.push(['info', 'clipboard-x', `${nf(s.sinHc)} sin historia clínica`, 'Aún no tienen expediente clínico', 'sin_hc']);
   return (
     <div className="eco-pac-pulso">
-      <article className="eco-pac-blob eco-pac-blob--main order-1">
+      <article className="eco-pac-blob eco-pac-blob--main order-5">
         <span className="eco-pac-blob__lbl">Pacientes activos</span>
         <b className="eco-pac-big"><Contador valor={s.activos} /></b>
         <div className="eco-pac-delta">
@@ -82,7 +82,7 @@ export function Pulso({ s, irChip }: Props) {
         </div>
       </article>
 
-      <article className="eco-pac-blob eco-pac-blob--care order-5">
+      <article className="eco-pac-blob eco-pac-blob--care order-3">
         <span className="eco-pac-blob__lbl">Requieren atención</span>
         <ul className="eco-pac-care">
           {care.length ? care.map(([t, i, txt, sub, chip]) => {

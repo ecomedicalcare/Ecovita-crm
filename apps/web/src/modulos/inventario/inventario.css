@@ -8,7 +8,6 @@
 @keyframes ivPulso { 50% { opacity: .3; transform: scale(.7); } }
 
 /* Pulso */
-.iv-valor { display: inline-flex; align-items: baseline; gap: .3rem; } .iv-rd { font-size: .38em !important; margin: 0 !important; }
 .iv-fact { border: 0; cursor: pointer; font: inherit; font-size: .72rem; font-weight: 700; }
 .iv-fact:focus-visible, .iv-legbtn:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
 .iv-chartbox { min-height: 9.5rem; }

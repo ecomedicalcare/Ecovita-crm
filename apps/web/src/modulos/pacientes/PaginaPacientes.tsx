@@ -104,8 +104,8 @@ export function PaginaPacientes() {
       </header>
 
       <FranjaResumen titulo="Pulso de los pacientes" meta={<EnVivo desde={sync} />} cifras={[
-        { icono: 'users-round', etiqueta: 'Activos', valor: s ? nf(s.activos) : '—' },
-        { icono: 'trending-up', etiqueta: 'Nuevos este mes', valor: s ? `+${nf(s.nuevosMes)}` : '—' },
+        { icono: 'users-round', etiqueta: 'Activos', valor: s ? nf(s.activos) : '—', serie: s?.serie.acumulado },
+        { icono: 'trending-up', etiqueta: 'Nuevos este mes', valor: s ? `+${nf(s.nuevosMes)}` : '—', serie: s?.serie.altas },
         { icono: 'clipboard-check', etiqueta: 'Completitud', valor: s ? `${s.compProm} %` : '—' },
         { icono: 'clipboard-x', etiqueta: 'Incompletos', valor: s ? nf(s.incompletos) : '—', onClick: () => irChip('incompletos') },
         ...(s?.atencion.saldoN ? [{ icono: 'wallet', etiqueta: 'Con saldo', valor: nf(s.atencion.saldoN), titulo: `${money(s.atencion.saldoMonto)} por cobrar`, onClick: () => irChip('saldo') }] : []),
