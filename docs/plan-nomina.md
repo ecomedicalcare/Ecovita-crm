@@ -11,6 +11,103 @@
 > Por eso el módulo tiene tres bloques que comparten las fichas, las reglas legales y la contabilidad: **Nómina**,
 > **Ponche** y **Honorarios médicos**.
 
+## 0 · Criterios vigentes para construirlo (Carlos, 9-dic-2026)
+
+> El plan se escribió el 27-nov. Desde entonces se fijaron reglas nuevas: la identidad Ecognia, Tailwind + shadcn, la
+> plantilla de página, las tarjetas de cifra, el rendimiento y la seguridad del login. Nómina es un módulo **nuevo**: nace
+> cumpliéndolas, sin CSS viejo que migrar después. Si algo de las secciones de abajo choca con esta, **manda esta**.
+> Antes de construir se lee `CLAUDE.md` y se carga la skill `ecognia-arquitectura`.
+
+### 0.1 Estructura del código (skill `ecognia-arquitectura` y su `plantilla.md`)
+- `packages/shared/src/nomina.ts`: tipos y Zod. **Todo cálculo de dinero va en shared con su prueba Vitest**: TSS con
+  topes, ISR proyectado, honorarios, prorrateos, regalía y prestaciones.
+- `apps/api/src/app/api/nomina/[accion]/route.ts`: ruta delgada con `conAuth('puede_…')` en cada acción.
+- `apps/api/src/modulos/nomina/`: servicios `comun`, `leer`, `escribir` y uno por tema.
+- `apps/web/src/modulos/nomina/` con `api.ts`, `useConsulta`, `useVista` y `clases.ts`, más una entrada en `registro.ts` con
+  `permiso` y pantalla perezosa.
+- Ficha `docs/modulos/nomina.md`. Máximo 300 líneas por archivo.
+- Permisos nuevos: `puede_ver_nomina`, `puede_calcular_nomina`, `puede_aprobar_nomina`, `puede_pagar_nomina`,
+  `puede_ver_honorarios` y `puede_gestionar_ponche`. **Quien calcula no aprueba**, y eso se revisa en el servicio.
+- Datos: esquema `nomina`; migración nueva con el número tomado de `main` justo antes de crearla (hoy la siguiente es la
+  091); `deleted_at`; `numeric(18,2)` en dinero. Cada nómina o liquidación aprobada genera su asiento confirmado con la
+  integridad contable de fin-14a (cuadre y períodos cerrados), y su bloque «N» en `tools/cuadre.sql`.
+- Parámetros legales en `nomina.parametros` con vigencia, nunca en el código; se verifican en nom-0 con su fuente y fecha.
+- No se duplica nada (§5). La «nómina» de Empresas (empresas-3, migración 088) es la lista de empleados de las **empresas
+  cliente**. No se mezcla con los empleados propios del centro.
+- Nada se relaciona con el sistema anterior: es un módulo nuevo y `sin-sistema-anterior --tope` no puede subir.
+
+### 0.2 Línea gráfica de Ecognia (`docs/marca-ecognia.md` §10)
+- Paleta Ecognia por defecto y la letra del sistema.
+- Acento con `var(--ck-acc)` o `usePaleta()`; solo los colores semánticos son fijos.
+- Sin «ECOMEDICC». En los volantes y documentos impresos sale la marca de la **empresa** (Mi empresa); en lo de plataforma
+  sale Ecognia.
+- Se conserva la identidad que manda el plan de rendimiento: vidrio, bordes con sombra doble, botón principal con
+  degradado y el ícono en degradado del título.
+- Claro y oscuro, y todo lo de Personalizar: paleta, vidrio, densidad y contenedor.
+
+### 0.3 Tailwind + shadcn desde el primer día (`docs/plan-css-propio.md` R1–R14)
+- Tokens solo en `estilos/tokens*.css`. **Cero CSS en `modulos/nomina`**, sin hex, sin `style={{}}` y sin valores
+  arbitrarios. Las clases repetidas van en `clases.ts`.
+- Piezas en este orden: kit / `components/ecognia` → `components/ui` (shadcn) → una pieza nueva en `components/` que se
+  agrega a `/kit`. Una pantalla nunca da estilo propio.
+- Homogeneidad (`docs/criterios-homogeneidad.md`): neutro por defecto, una sola pieza del kit por papel, una escala de
+  letra (14 px en escritorio), y radios, bordes y sombras de los tokens (`--shadow-suave` en tarjetas y pastillas).
+- Textos sin relleno (R13): botones con verbo, sin raya «—» y con los mensajes de `MENSAJES_VALIDACION`.
+
+### 0.4 Plantilla de página y «Resumen» (como en Médicos y Empresas, #342–#346)
+- **Orden fijo**, cada uno en su fila: **título → tarjetas de cifra → pestañas, con el botón «Resumen» a la derecha →
+  filtros y búsqueda → contenido.** Sin cajas dentro de cajas (`ck-apilado`).
+- **Tarjetas de cifra** (`kit/TarjetasCifra`): ícono, etiqueta, cambio frente al período anterior, cifra y la mini
+  gráfica que va con el dato (`MiniSerie`, `MiniBarras` o `MiniMedidor`). Las cifras que filtran son botón. En celular van
+  en dos columnas. Ejemplos: costo de la quincena, empleados activos, honorarios por liquidar y pendientes de aprobar.
+- **Panel «Resumen»** (`kit/FranjaResumen`) con identidad propia, que alude a la nómina. Sigue la receta común:
+  - cifras grandes (`CifrasGrandes`);
+  - la gráfica principal a lo ancho, en 2D·3D con la burbuja de estado;
+  - tarjetas de dos en dos (`ck-resumen__ancha` para las anchas);
+  - `ListaBarras` y `Leyenda` para rankings.
+- **Pestañas**: `PestanasGoo` para 3 o más secciones, por ejemplo Empleados, Nóminas, Honorarios, Ponche y Parámetros.
+  `Alternar` para 2 o 3 opciones dentro de una tarjeta.
+- **Tablas**: la de Órdenes (`.ck-lista` + `.ck-filas`, o `Filas`/`Celda`), con la columna «Acciones», cifras a la
+  derecha y tabulares, y la paginación del kit dentro de la lista.
+- **Fichas** (empleado, médico con honorarios) en pestañas, como la ficha de Empresas.
+- **Gráficas**: barras y mapas de calor con `Alternar` 2D·3D y la burbuja de estado (`kit/graficas/`). Líneas y donas en 2D.
+
+### 0.5 Rendimiento (`docs/plan-rendimiento.md`)
+- Pantalla perezosa (`cargar(() => import(...))`) y precarga en cola desde `registro.ts`. Las librerías pesadas (PDF y
+  Excel) llegan solo cuando se usan. El JS inicial sigue por debajo de 300 KB y el CSS inicial por debajo de 90 KB.
+- Carga sin saltos:
+  - `kit/EsqueletoModulo` mientras llega el código o los datos;
+  - las cifras y los bloques reservan su alto real (como `PulsoDinero`);
+  - las mediciones de adorno van después del primer pintado (`lib/trasPintar.ts`).
+- La API manda listas paginadas y resúmenes ya agregados. El cálculo de una nómina se hace en una transacción, nunca fila
+  por fila desde el navegador.
+- Metas del perfil modesto (`npm run rendimiento:medir`): el título en menos de 1,5 s, la página completa en menos de
+  2,5 s, saltos (CLS) por debajo de 0,02 y 50 cuadros por segundo o más.
+
+### 0.6 Seguridad y privacidad (`docs/seguridad.md`)
+- Salarios, cédulas, cuentas de banco y documentos del empleado son privados:
+  - nunca en la URL, en `localStorage` ni en la consola;
+  - archivos solo por `lib/archivos.ts`;
+  - volantes con enlace firmado y de un solo uso.
+- Exportaciones (Excel, archivo del banco, TSS, DGII) y aprobaciones registradas en la bitácora.
+- Sin JS en línea, por la CSP. `npm run revisar-rutas` en verde.
+- Solo datos ficticios en pruebas y capturas.
+
+### 0.7 Responsive, accesibilidad y cierre de cada fase
+- De 240 a 1440 px, también en equipos de menos de 300 px y en el celular en horizontal. Nada cortado ni que ensanche la
+  página. Objetivos táctiles de 44 px o más, foco visible, nada que dependa del mouse y contraste AA en claro y oscuro.
+- Al cerrar cada fase:
+  - `npm run verificar`;
+  - `npm run auditar-kit` sin ✗;
+  - `antislop-ui` al construir y `unslop-ui --surface` como pase final;
+  - `critique`, `audit` y `polish` de `ecovita-diseno`;
+  - auditores según la fase: `auditor-finanzas` y `auditor-flujos` en lo que mueve dinero, `auditor-roles`,
+    `auditor-seguridad`, `auditor-estados` y `auditor-responsive`;
+  - 1 o 2 capturas (escritorio y celular);
+  - ficha y traspaso («Dónde quedamos» y «En curso») al día;
+  - PR desde `modulo/nomina` con fusión automática.
+- Un chat nuevo por fase. Las decisiones se le preguntan a Carlos todas juntas, una vez por fase.
+
 ## 1 · Qué resuelve
 Pagar bien, a tiempo y declarado a cada persona de la clínica:
 - **Personal fijo** (recepción, enfermería, técnicos, administración): nómina con TSS e ISR, a partir del ponche.
@@ -304,7 +401,7 @@ decide el orden (§8).
 
 **Al cerrar cada fase:**
 - ficha de paridad (`docs/modulos/nomina.md`);
-- capturas a Carlos (375 y 1280 px, claro y oscuro);
+- el cierre del §0.7 (capturas, auditores, kit y antislop);
 - `npm run verificar` y un PR en verde.
 
 Lo que mueve dinero se prueba con datos **ficticios** y el cuadre (`tools/cuadre.sql`, bloque «N»):
