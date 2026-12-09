@@ -1,8 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import type { DiaMedico, Medico, OpcionesMedicos } from '@ecovita/shared';
-import { BotonEnlace, Icono, Vacio, aplicarTemaChart, conAlfa, fecha, hace, nf, parseDT, usePaleta } from '@/kit';
+import { BotonEnlace, Icono, Vacio, conAlfa, fecha, hace, nf, parseDT, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta } from '@/lib/consulta';
 import { claveDia, dia, enCrm } from '../api';
@@ -10,8 +9,6 @@ import { Cabeza, Caja, EstadoCita, Vacia, fechaLarga, hora, hoyIso, may } from '
 import '@/kit/estilos/modulos/medicos.css';
 
 /** «Mi día» / «Hoy» (accion=consultorio): citas para atender, borradores, controles, documentos por firmar y 12 meses. */
-Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
-aplicarTemaChart(Chart as never);
 
 function Barras({ serie }: { serie: DiaMedico['serie'] }) {
   const P = usePaleta();

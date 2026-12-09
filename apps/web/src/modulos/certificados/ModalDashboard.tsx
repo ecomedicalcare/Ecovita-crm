@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, Tooltip } from 'chart.js';
-import { Bandera, Boton, Icono, Modal, REDUCIDO, aplicarTemaChart, chartTxt, nf } from '@/kit';
+import { useEffect, useState, useCallback } from 'react';
+import type { ChartConfiguration } from 'chart.js';
+import { Bandera, Boton, Icono, Modal, REDUCIDO, chartTxt, nf } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
+import { Lienzo } from '@/kit/graficas/Lienzo';
 import { api } from '@/lib/api';
 import { qs } from './api';
 import { TIPOS } from './util';
 import { infoIdioma } from './pdf/otros';
-
-Chart.register(BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
-aplicarTemaChart(Chart as never);
 
 /** Dashboard de certificados (CertDashboard · dashboard_stats): rango (12 meses por defecto), KPIs, gráficas, idiomas y top 3 médicos. */
 interface Stats {
@@ -73,13 +71,9 @@ function Barras({ d }: { d: Stats }) {
   return <GraficaBarras cfg={cfg} clave="cx:mes" etiqueta="Emitidos por mes" />;
 }
 function Dona({ d }: { d: Stats }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (!ref.current) return;
-    const g = new Chart(ref.current, { type: 'doughnut', data: { labels: d.por_tipo.map((r) => TIPOS[r.tipo as 'escolar']?.corto ?? r.tipo),
-      datasets: [{ data: d.por_tipo.map((r) => r.n), backgroundColor: ['#0284c7', '#16a34a', '#f59e0b', '#dc2626', '#8b5cf6', '#0891b2'] }] },
-      options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10 }, color: chartTxt() } } } } });
-    return () => g.destroy();
-  }, [d]);
-  return <canvas ref={ref} aria-label="Por tipo" />;
+  // arq-1: el Lienzo del kit la crea una vez y la actualiza (y sigue el tema)
+  const cfg = useCallback((): ChartConfiguration => ({ type: 'doughnut', data: { labels: d.por_tipo.map((r) => TIPOS[r.tipo as 'escolar']?.corto ?? r.tipo),
+    datasets: [{ data: d.por_tipo.map((r) => r.n), backgroundColor: ['#0284c7', '#16a34a', '#f59e0b', '#dc2626', '#8b5cf6', '#0891b2'] }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10 }, color: chartTxt() } } } } }), [d]);
+  return <Lienzo cfg={cfg} etiqueta="Por tipo" />;
 }

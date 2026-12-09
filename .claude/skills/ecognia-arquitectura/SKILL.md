@@ -103,6 +103,8 @@ agregarla a `/kit`**. Una pantalla nunca da estilo propio.
 - `components/ecognia`: piezas de la casa (Aviso, Casilla, Lista, TarjetaTono, Acceso…).
 - `kit/`: `Alternar` (2–3 opciones), `PestanasGoo` (3+ secciones), `Modal`, `Paginacion`, gráficas `kit/graficas/`.
 - Tablas: la de Órdenes (`.ck-lista` + `.ck-filas`, columna «Acciones», paginación dentro).
+- Gráficas Chart.js: **solo** con `Lienzo` (`@/kit/graficas/Lienzo`) o `Grafica`; nunca `new Chart` ni `Chart.register` en un
+  módulo (arq-1). La configuración va con `useMemo`/`useCallback`; barras y calor con `GraficaBarras`/`MapaCalor` (no usan Chart.js).
 
 Tailwind v4 con reglas R1–R14 (`docs/plan-css-propio.md` §6):
 - **Tokens solo en `apps/web/src/estilos/tokens*.css`** (`@theme`). Si falta un color, animación o medida, se agrega ahí

@@ -1,11 +1,8 @@
 import { memo, useEffect, useRef, useCallback } from 'react';
-import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import type { PulsoEval } from '@ecovita/shared';
-import { Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, corta, nf, usePaleta } from '@/kit';
+import { Contador, Icono, REDUCIDO, chartTxt, corta, nf, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 
-Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
-aplicarTemaChart(Chart as never);
 
 /**
  * Pulso de evaluaciones (RONDA 12): hoy con sus hechos (atajos a pestañas), 30 días en barras

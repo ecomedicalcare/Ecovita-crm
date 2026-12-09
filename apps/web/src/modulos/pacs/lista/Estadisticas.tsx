@@ -1,12 +1,10 @@
 import { useEffect, useRef, useCallback } from 'react';
-import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { ESTADOS_PACS, ESTADO_PACS, MODALIDAD_PACS, type EstadisticasPacs } from '@ecovita/shared';
 import { Boton, Icono, Modal, REDUCIDO, chartTxt, coloresChart, nf, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 
-Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
 /** Estadísticas (PacsDashboard de pacs.js, antes «Dashboard»): totales, por estado, por modalidad, tendencia de 6 meses y por radiólogo. */
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
