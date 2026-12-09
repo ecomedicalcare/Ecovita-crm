@@ -6,6 +6,7 @@ import { anularCompra, guardarCompra, leerCompra, listarCompras } from '@/modulo
 import { anularPagoCompra, pagarCompra } from '@/modulos/compras/pagos';
 import { reporte606, txt606 } from '@/modulos/compras/r606';
 import { idempotente } from '@/lib/idempotencia';
+import { idInterno, resolverIds } from '@/lib/idPublico';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -19,15 +20,16 @@ type P = { accion: string };
 export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims }, sp = new URL(req.url).searchParams;
   if (accion === 'txt606') return txt606(q, sp.get('periodo'), peticionDe(req));
-  const r: Record<string, () => Promise<unknown>> = { lista: () => listarCompras(q, sp), ver: () => leerCompra(q, Number(sp.get('id')) || 0),
+  const r: Record<string, () => Promise<unknown>> = { lista: () => listarCompras(q, sp), ver: async () => leerCompra(q, await idInterno(q, 'compra', sp.get('id'), peticionDe(req))), // fin-14c
     catalogo: () => catalogoCompras(q), r606: () => reporte606(q, sp.get('periodo')) };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
 });
 
 export const POST = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accion }) => {
-  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const crudo = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, q = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
+  const i = accion === 'anular_pago' ? crudo : await resolverIds(q, crudo, { id: 'compra' }, p); // fin-14c: la factura del proveedor, con su alcance
   const w: Record<string, () => Promise<unknown>> = { guardar: () => guardarCompra(q, i, p), anular: () => anularCompra(q, i, p), pagar: () => pagarCompra(q, i, p), anular_pago: () => anularPagoCompra(q, i, p) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await idempotente(req, ctx.usuarioId, `compras.${accion}`, i, w[accion])); // fin-14b
+  return json(await idempotente(req, ctx.usuarioId, `compras.${accion}`, crudo, w[accion])); // fin-14b
 });

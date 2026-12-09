@@ -7,7 +7,7 @@ import { buscarPadronSin } from '../fiscal/padron';
 import { HOY, err, exigir, type Quien } from './comun';
 
 /** Lectura de Ventas (fin-4a): lista con pulso y vistas, un documento con líneas y cobros, y la búsqueda de clientes e ítems. */
-const FILA = `d.id::int AS id, d.tipo, CASE WHEN d.estado IN ('emitida', 'parcial') AND d.vence < ${HOY} THEN 'vencida' ELSE d.estado END AS estado,
+const FILA = `d.id::int AS id, d.public_id::text AS "publicId", d.tipo, CASE WHEN d.estado IN ('emitida', 'parcial') AND d.vence < ${HOY} THEN 'vencida' ELSE d.estado END AS estado,
   coalesce(d.numero, 'Borrador') AS numero, coalesce(d.ncf, '') AS ncf, d.cliente_nombre, coalesce(d.cliente_rnc, '') AS cliente_rnc, d.fecha::text AS fecha, d.vence::text AS vence,
   d.total::float AS total, d.pagado::float AS pagado, (CASE WHEN d.tipo = 'factura' THEN d.total - d.acreditado - d.pagado ELSE 0 END)::float AS saldo, d.moneda, (SELECT count(*)::int FROM ventas.lineas l WHERE l.documento_id = d.id) AS items`;
 const VISTA: Record<VistaVentas, string> = {
@@ -69,6 +69,7 @@ export async function leerDoc(id: number): Promise<DocVenta> {
       coalesce(d.cliente_correo, '') AS cliente_correo, coalesce(d.cliente_telefono, '') AS cliente_telefono, d.ncf_tipo_id::int AS ncf_tipo_id,
       coalesce((SELECT upper(t.codigo) FROM finanzas.ncf_tipos t WHERE t.id = d.ncf_tipo_id), '') AS ncf_tipo, coalesce(d.notas, '') AS notas, d.emitida_en::text AS emitida_en,
       coalesce(d.motivo_anulacion, '') AS motivo_anulacion, coalesce((SELECT o.numero FROM ventas.documentos o WHERE o.id = d.documento_origen_id), '') AS documento_origen,
+      (SELECT o.public_id::text FROM ventas.documentos o WHERE o.id = d.documento_origen_id) AS "documentoOrigenPublicId",
       d.acreditado::float AS acreditado, d.documento_origen_id::int AS documento_origen_id, d.codigo_modificacion::int AS codigo_modificacion, d.cita_id::int AS cita_id, d.paciente_atendido_id::int AS paciente_atendido_id,
       coalesce((SELECT btrim(p.nombre || ' ' || coalesce(p.apellido, '')) FROM clinico.pacientes p WHERE p.id = d.paciente_atendido_id), '') AS paciente_atendido,
       coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = coalesce(d.emitida_por, d.creado_por)), '') AS por, coalesce(d.token, '') AS token,
@@ -82,7 +83,7 @@ export async function leerDoc(id: number): Promise<DocVenta> {
       descripcion, cantidad::float AS cantidad, precio::float AS precio, descuento_pct::float AS descuento_pct, impuesto_id::int AS impuesto_id, impuesto_tasa::float AS impuesto_tasa,
       medico_id::int AS medico_id, coalesce((SELECT i.requiere_cita FROM finanzas.items i WHERE i.id = item_id), false) AS cita
     FROM ventas.lineas WHERE documento_id = :id ORDER BY orden, id`, { id });
-  const cobros = await sel<DocVenta['cobros'][number]>(`SELECT c.id::int AS id, c.numero, c.fecha::text AS fecha, c.monto::float AS monto, c.metodo, coalesce(c.referencia, '') AS referencia,
+  const cobros = await sel<DocVenta['cobros'][number]>(`SELECT c.id::int AS id, c.public_id::text AS "publicId", c.numero, c.fecha::text AS fecha, c.monto::float AS monto, c.metodo, coalesce(c.referencia, '') AS referencia,
       coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = c.creado_por), '') AS por, c.anulado_en IS NOT NULL AS anulado,
       c.monto < 0 AS devolucion FROM ventas.cobros c WHERE c.documento_id = :id ORDER BY c.fecha`, { id });
   const envios = await sel<DocVenta['envios'][number]>(`SELECT e.canal, e.destino, e.ok, coalesce(e.detalle, '') AS detalle, e.creado_en::text AS fecha,
@@ -143,7 +144,7 @@ export async function clientePaciente(q: Quien, id: number): Promise<ClienteVent
 /** flu-2 / H3: notas de crédito de una factura (o la factura de una nota) y lo que de cada línea queda por acreditar. */
 async function notasDe(id: number, tipo: string): Promise<Pick<DocVenta, 'notas_credito' | 'acreditables'>> {
   const nota = tipo === 'nota_credito';
-  const notas_credito = await sel<DocVenta['notas_credito'][number]>(`SELECT n.id::int AS id, coalesce(n.numero, '') AS numero, coalesce(n.ncf, '') AS ncf, n.fecha::text AS fecha,
+  const notas_credito = await sel<DocVenta['notas_credito'][number]>(`SELECT n.id::int AS id, n.public_id::text AS "publicId", coalesce(n.numero, '') AS numero, coalesce(n.ncf, '') AS ncf, n.fecha::text AS fecha,
       n.total::float AS total, coalesce(n.notas, '') AS motivo FROM ventas.documentos n
     WHERE ${nota ? 'n.id = (SELECT documento_origen_id FROM ventas.documentos WHERE id = :id)' : "n.documento_origen_id = :id AND n.tipo = 'nota_credito'"} AND n.deleted_at IS NULL
       AND n.estado <> 'anulada' ORDER BY n.id`, { id });

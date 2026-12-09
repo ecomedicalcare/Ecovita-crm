@@ -30,7 +30,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
     setOc(true);
     try { const r = await api.convertir(d.id); toast('ok', r.mensaje); ir(`/ventas/${r.id}`); } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); } finally { setOc(false); }
   };
-  const anularCobro = async (cid: number, num: string) => {
+  const anularCobro = async (cid: api.IdDoc, num: string) => {
     const r = await confirmar({ title: `¿Anular el cobro ${num}?`, text: 'El monto vuelve al saldo de la factura.', input: 'text', inputPlaceholder: 'Motivo (obligatorio)', confirmButtonText: 'Anular cobro',
       inputValidator: (v) => (String(v ?? '').trim().length < 5 ? 'Escribe el motivo (al menos 5 letras).' : null) });
     if (!r.isConfirmed) return;
@@ -47,7 +47,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
           <div className="vt-cab__ncf"><small>Fecha</small><b>{fd(d.fecha)}</b></div>
           {d.vence && <div className="vt-cab__ncf"><small>{cot ? 'Válida hasta' : 'Vence'}</small><b className={d.estado === 'vencida' ? 'vt-mal' : ''}>{fd(d.vence)}</b></div>}
           {d.documento_origen && <div className="vt-cab__ncf"><small>{nc ? 'Modifica la factura' : 'De la cotización'}</small>
-            {nc && d.documento_origen_id ? <Link className="vt-enlace" to={`/ventas/${d.documento_origen_id}`}>{d.documento_origen}</Link> : <b>{d.documento_origen}</b>}</div>}
+            {nc && d.documento_origen_id ? <Link className="vt-enlace" to={`/ventas/${d.documentoOrigenPublicId ?? d.documento_origen_id}`}>{d.documento_origen}</Link> : <b>{d.documento_origen}</b>}</div>}
           {nc && d.notas_credito[0] && <div className="vt-cab__ncf"><small>NCF modificado</small><b className="ck-code">{d.notas_credito[0].ncf}</b></div>}
           {d.por && <div className="vt-cab__ncf"><small>{cot ? 'Preparó' : 'Emitió'}</small><b>{d.por}</b></div>}
           {cot && d.aceptada_en && <div className="vt-cab__ncf"><small>Aceptó el cliente</small><b>{d.aceptada_nombre} · {fd(d.aceptada_en.slice(0, 10))} {d.aceptada_en.slice(11)}</b></div>}
@@ -68,7 +68,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
         </section>
         {d.tipo === 'factura' && d.notas_credito.length > 0 && <section className="ck-card ck-sec vt-sec" aria-label="Notas de crédito">
           <h2><Icono n="undo-2" /> Notas de crédito</h2>
-          {d.notas_credito.map((n) => <Link key={n.id} to={`/ventas/${n.id}`} className="vt-cobro vt-cobro--enlace"><span className="vt-cli__av"><Icono n="undo-2" /></span>
+          {d.notas_credito.map((n) => <Link key={n.id} to={`/ventas/${n.publicId ?? n.id}`} className="vt-cobro vt-cobro--enlace"><span className="vt-cli__av"><Icono n="undo-2" /></span>
             <div className="vt-cobro__t"><b className="vt-num">− {api.dinero(n.total, d.moneda)}</b><small>{[n.numero, n.ncf, fd(n.fecha), n.motivo].filter(Boolean).join(' · ')}</small></div>
             <Icono n="chevron-right" /></Link>)}
         </section>}
@@ -84,11 +84,11 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
             const m = METODOS_COBRO.find(([k]) => k === c.metodo);
             return <div key={c.id} className={`vt-cobro${c.anulado ? ' is-off' : ''}`}><span className="vt-cli__av"><Icono n={m?.[2] ?? 'wallet'} /></span>
               <div className="vt-cobro__t"><b className="vt-num">{api.dinero(c.monto, d.moneda)}</b><small>{[c.devolucion ? 'Devolución' : '', c.numero, m?.[1], c.referencia, fd(c.fecha), c.por, c.anulado ? 'Anulado' : ''].filter(Boolean).join(' · ')}</small></div>
- <BotonIcono icono="printer" etiqueta={`Imprimir el recibo ${c.numero}`} onClick={() => void api.imprimirTicket(d.id, c.id)} />
-              {!c.anulado && !c.devolucion && puede('puede_anular_facturas') && <BotonIcono icono="undo-2" tono="danger" etiqueta={`Anular el cobro ${c.numero}`} onClick={() => anularCobro(c.id, c.numero)} />}</div>;
+ <BotonIcono icono="printer" etiqueta={`Imprimir el recibo ${c.numero}`} onClick={() => void api.imprimirTicket(d.publicId ?? d.id, c.id)} />
+              {!c.anulado && !c.devolucion && puede('puede_anular_facturas') && <BotonIcono icono="undo-2" tono="danger" etiqueta={`Anular el cobro ${c.numero}`} onClick={() => anularCobro(c.publicId ?? c.id, c.numero)} />}</div>;
           })}
         </section>}
-        {d.ecf && <EcfEstado docId={d.id} e={d.ecf} recargar={recargar} cliente={{ rnc: d.cliente_rnc, nombre: d.cliente_nombre }} />}
+        {d.ecf && <EcfEstado docId={d.publicId ?? d.id} e={d.ecf} recargar={recargar} cliente={{ rnc: d.cliente_rnc, nombre: d.cliente_nombre }} />}
       </div>
       <div className="vt-lateral">
       <Resumen t={d.totales} moneda={d.moneda} titulo={cot ? 'Cotización' : nc ? 'Nota de crédito' : 'Factura'} extra={d.tipo === 'factura' && d.estado !== 'anulada' && <>
@@ -97,13 +97,13 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
         {cobrable && puede('puede_crear_facturas') && <Boton variante="primary" icono="hand-coins" onClick={() => setModal('cobro')}>Cobrar</Boton>}
         {cot && !['aceptada', 'anulada'].includes(d.estado) && puede('puede_crear_facturas') && <>
           <Boton variante="primary" icono="receipt-text" ocupado={oc} onClick={convertir}>Convertir en factura</Boton>
-          <Link className="ck-btn ck-btn--ghost" to={`/ventas/${d.id}?editar=1`}><Icono n="pencil" /> Editar</Link></>}
+          <Link className="ck-btn ck-btn--ghost" to={`/ventas/${d.publicId ?? d.id}?editar=1`}><Icono n="pencil" /> Editar</Link></>}
         {acreditable && puede('puede_anular_facturas') && <Boton variante="ghost" icono="undo-2" disabled={!ecfListo} onClick={() => setModal('nota')}
           title={ecfListo ? undefined : 'Espera a que la DGII acepte el e-CF de esta factura'}>Nota de crédito</Boton>}
         {!nc && d.acreditado === 0 && d.estado !== 'anulada' && d.estado !== 'aceptada' && puede('puede_anular_facturas') && <Boton variante="danger-ghost" icono="ban" onClick={() => setModal('anular')}>Anular</Boton>}
         {d.estado !== 'borrador' && <div className="vt-dos">
-          <Boton variante="ghost" icono="file-text" onClick={() => void api.abrirPdf(d.id)}>PDF</Boton>
-          <Boton variante="ghost" icono="printer" onClick={() => void api.imprimirTicket(d.id)}>Ticket</Boton>
+          <Boton variante="ghost" icono="file-text" onClick={() => void api.abrirPdf(d.publicId ?? d.id)}>PDF</Boton>
+          <Boton variante="ghost" icono="printer" onClick={() => void api.imprimirTicket(d.publicId ?? d.id)}>Ticket</Boton>
           {d.estado !== 'anulada' && <Boton variante="ghost" icono="send" onClick={() => setModal('enviar')}>Enviar</Boton>}</div>}
       </Resumen>
       <VistaVivo doc={d} />

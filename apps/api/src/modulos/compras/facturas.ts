@@ -17,7 +17,7 @@ const VIVA = `f.deleted_at IS NULL`;
 const VISTA: Record<VistaCompras, string> = {
   por_pagar: `${VIVA} AND f.estado IN ('pendiente', 'parcial')`, pagadas: `${VIVA} AND f.estado = 'pagada'`, todas: `${VIVA} AND f.estado <> 'anulada'`, anuladas: `${VIVA} AND f.estado = 'anulada'`,
 };
-export const FILA_COMPRA = `f.id::int AS id, f.numero, f.proveedor_id::int AS proveedor_id, f.proveedor, coalesce(f.rnc, '') AS rnc, coalesce(f.ncf, '') AS ncf,
+export const FILA_COMPRA = `f.id::int AS id, f.public_id::text AS "publicId", f.numero, f.proveedor_id::int AS proveedor_id, f.proveedor, coalesce(f.rnc, '') AS rnc, coalesce(f.ncf, '') AS ncf,
   coalesce(f.ncf_modificado, '') AS ncf_modificado, f.tipo_bienes, f.fecha::text AS fecha, f.vence::text AS vence, f.concepto_id::int AS concepto_id,
   coalesce((SELECT nombre FROM contabilidad.conceptos WHERE id = f.concepto_id), '') AS concepto, f.cuenta_id::int AS cuenta_id, f.centro_costo_id::int AS centro_costo_id,
   f.servicios::float AS servicios, f.bienes::float AS bienes, f.itbis::float AS itbis, f.itbis_costo, f.ret_itbis_pct::float AS ret_itbis_pct, f.itbis_retenido::float AS itbis_retenido,

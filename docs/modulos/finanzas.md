@@ -847,3 +847,25 @@ todo (no depende de fin-13). Sin cambios en pantalla.
 - **Probado:** 6 pruebas unitarias (`apps/api/test/idempotencia.test.ts`) y 9 casos con datos ficticios contra la API
   (emitir dos veces, dos cobros a la vez con la misma clave, reintento, otros datos, fallo, sin clave).
 - **Siguen:** 14c (IDOR con `public_id`), 14d (pruebas del libro mayor y concurrencia) y el cierre.
+
+### fin-14c · IDOR: id público y alcance en cada ruta financiera (9-dic-2026)
+Migración **095** (`public_id uuid` con índice único en `ventas.documentos`, `ventas.cobros`, `contabilidad.asientos`,
+`compras.facturas`, `finanzas.ars_reclamos` y `finanzas.ars_lotes`) y `apps/api/src/lib/idPublico.ts`. Guía
+`docs/guias/ids-predecibles-idor.md`, etapas 1 a 3. Sin cambios en pantalla: solo la URL (`/ventas/<uuid>`).
+- **Alcance:** en Ecognia (una clínica, sin sedes) el alcance de un documento financiero es el **permiso de su recurso**
+  (factura, cobro, reclamo y lote ARS: «Ver facturas»; asiento y compra: «Ver contabilidad») y que **no esté borrado**.
+  `idPublico.ts` lo pone en la misma consulta que busca el id; un recurso sin política no se resuelve (denegar por defecto).
+- **Rutas:** Ventas (documento, PDF, XML del e-CF; guardar, emitir, convertir, cobrar, anular, anular cobro, nota de
+  crédito, enviar, e-CF), Compras (ver, guardar, anular, pagar), Contabilidad (asiento y sus acciones) y Seguros (detalle,
+  envío y pago del lote, y los reclamos de sus glosas) resuelven el id con `idInterno` / `resolverIds`. No existe y no
+  le toca dan **el mismo 404**; el intento queda en la bitácora (`acceso_denegado`). Un id con texto no se consulta.
+  Anular un pago de compra ya no alcanza una compra borrada.
+- **Web:** la lista y el detalle traen `publicId`; Ventas abre `/ventas/<uuid>` (un enlace viejo con el número se cambia
+  solo por el UUID), y el PDF, el ticket, el XML, el detalle del asiento (`?ver=`), el de la compra y los lotes ARS piden
+  por el UUID.
+- **Transición (etapa 3 de la guía):** el número todavía se acepta, autenticado y con el mismo filtro, para los enlaces de
+  otros módulos (Agenda, Empresas, Pacientes, POS) y los envíos de la web. **Etapa 5 pendiente:** dejar de aceptar el
+  número y de devolver el `id` interno.
+- **Probado:** 11 pruebas unitarias (`apps/api/test/id-publico.test.ts`, con el inventario de rutas) y el flujo e2e 10
+  (`e2e/flujos/10-idor.spec.ts`).
+- **Siguen:** 14d (pruebas del libro mayor y concurrencia) y el cierre.
