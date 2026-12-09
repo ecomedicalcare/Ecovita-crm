@@ -45,6 +45,7 @@ export * from './reporte-salud.js';
 export * from './reporte-salud-calc.js';
 export * from './empresas.js';
 export * from './empresas-empleados.js';
+export * from './empresas-jornadas.js';
 export * from './reporte-salud-cfg.js';
 export * from './reporte-salud-empresa.js';
 export * from './reporte-salud-habitos.js';

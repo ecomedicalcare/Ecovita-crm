@@ -55,6 +55,8 @@ export function filtros(f: Record<string, string | null>) {
   if (fecha(f.hasta)) { w.push('e.creado_en::date <= :hasta'); p.hasta = f.hasta; }
   if (Number(f.medico) > 0) { w.push('e.medico_firma_id = :med'); p.med = Number(f.medico); }
   if (Number(f.empresa) > 0) { w.push('e.empresa_id = :emp'); p.emp = Number(f.empresa); }
+  // empresas-4: las evaluaciones de una jornada (certificados en lote, envío a la empresa)
+  if (Number(f.jornada) > 0) { w.push('EXISTS (SELECT 1 FROM ocupacional.jornada_empleados je WHERE je.evaluacion_id = e.id AND je.jornada_id = :jor)'); p.jor = Number(f.jornada); }
   if (Number(f.paciente) > 0) { w.push('e.paciente_id = :pac'); p.pac = Number(f.paciente); }
   const NOTA = `EXISTS (SELECT 1 FROM clinico.notas_evolucion n WHERE n.evaluacion_id = e.id AND n.deleted_at IS NULL)`;
   const CONS = `EXISTS (SELECT 1 FROM documentos.medico_legales ld WHERE ld.evaluacion_id = e.id AND ld.deleted_at IS NULL)`;
