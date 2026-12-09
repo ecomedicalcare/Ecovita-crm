@@ -39,7 +39,7 @@ export function PaginaNomina() {
   if (!r && !error) return <EsqueletoModulo cifras={4} pestanas />;
   const irParametros = () => setF((a) => ({ ...a, pestana: 'parametros' }));
   return (
-    <div className="ck-page">
+    <div className="ck-page ck-apilado">
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="banknote" /></span> Nómina</h1>

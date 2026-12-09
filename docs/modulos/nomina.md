@@ -41,7 +41,8 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   «Socio que trabaja y cobra salario» cuenta como trabajador.
 - **Ficha en pestañas:** Datos (persona, puesto, nivel salarial con aviso si el salario queda fuera de la escala, enlace con
   su usuario y su ficha de médico, forma de pago, banco, cuenta **cifrada** que solo se ve como «•••• 1234», contacto de
-  emergencia), Salario (vigente, antigüedad y cada cambio con fecha, motivo y quién lo registró; nunca se pisa), Familia y
+  emergencia), Salario (vigente, antigüedad y cada cambio con fecha, motivo y quién lo registró; un segundo salario el
+  mismo día corrige al primero y la bitácora guarda el monto anterior; desde nom-3 no se corrige lo ya pagado), Familia y
   formación (dependientes con «adicional del SFS»; títulos, exequátur, colegiatura y certificaciones con vencimiento) y
   Documentos (contrato, cédula, títulos, certificados y amonestaciones en la carpeta privada; ver y descargar quedan en la
   bitácora).
@@ -60,6 +61,13 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   quitar-documento, departamento, cargo, centro, eliminar-estructura, importar, confirmar-categoria`.
 - Cálculos en shared con su prueba (`packages/shared/test/nomina-empleados.test.ts`): `salarioVigente`, `fueraDeEscala`,
   `antiguedad`, `textoAntiguedad`, `cuentaVisible` y los esquemas de la ficha.
+
+## Cierre de nom-1 (9-dic-2026)
+- Recorrido E2E con datos ficticios (13 pasos: estructura, alta, salario, familia, documento, datos, importar, baja,
+  resumen y tamaño) sin errores de la API. `npm run verificar` en verde; `auditar-kit` 100 %; responsive sin fallas de
+  280 a 1440 px (a 240 px el marco se desborda 4 px en todos los módulos, no es de Nómina).
+- Las etiquetas de la ficha se unen a su control con `htmlFor` (dentro del `<label>` el nombre del select arrastraba
+  sus opciones).
 
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
