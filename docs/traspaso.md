@@ -16,7 +16,7 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 | Capa | Tecnología | Dónde |
 |---|---|---|
 | Lenguaje | **TypeScript** en todo (Node ≥ 20.9) | monorepo npm workspaces |
-| Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. CSS propio del **kit** (sin Tailwind ni librerías de componentes) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
+| Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. **Tailwind v4 + shadcn/ui** por dentro con el aspecto del **kit** (`docs/plan-css-propio.md`; el CSS viejo que queda se migra por módulo) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
 | API (backend) | **Next.js 15** solo como API (route handlers `app/api/<modulo>/[accion]/route.ts`), JWT con `jose` (access en memoria + refresh en cookie httpOnly), `zod`, `nodemailer`, `bcryptjs` (hash compatible con PHP) | `apps/api/` · lógica en `apps/api/src/modulos/<clave>/` |
 | Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **087**) · plan en `docs/postgres/plan.md` |
 | Compartido | Tipos, catálogos y reglas que usan la web y la API | `packages/shared/src/` (compilar con `npm run build -w packages/shared`) |
@@ -194,7 +194,14 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (7-dic-2026)
+## 6. Dónde quedamos (9-dic-2026)
+
+> **Para el chat nuevo (9-dic):** hay tres frentes abiertos y ningún PR pendiente.
+> 1. **Empresas:** sigue **empresas-6** (factura e-CF consolidada, cobros, estado de cuenta y KPI de dinero), luego
+>    empresas-7 (portal y Eco). Plan `docs/plan-empresas.md`; ficha `docs/modulos/empresas.md`. Migración siguiente: la
+>    **091** (confirmar en `main` justo antes de crearla).
+> 2. **Rendimiento:** decidir con Carlos partir el CSS por módulo y aligerar el marco; luego fase 3 («En curso»).
+> 3. **Tailwind + shadcn:** módulos que faltan, en «En curso», junto con el estilo de tarjetas y panel propio.
 
 > **9-dic · Resumen por módulo y empresas-tw:** Médicos y Empresas ya tienen tarjetas de cifra (más pequeñas, con mini
 > gráfica), el botón «Resumen» en la fila de las pestañas y un panel propio que alude al módulo. Empresas pasó entero a
@@ -682,7 +689,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
   Certificados, Vademécum), plantillas rápidas con colores y vista previa en documento · #113 Layout libre del collage.
   Ficha completa: `docs/modulos/pacs.md`. PACS **no usó migraciones** (rango 040–049 libre).
 - **Otra cuenta:** Notas de evolución completo (#101–#103), inventario-1 (#107, migración **034**).
-- Migraciones: van por la **087** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
+- Migraciones: van por la **090** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
@@ -750,11 +757,14 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Rendimiento y afinado (esta cuenta, 8-dic), rama `claude/youthful-newton-xrz702` · plan `docs/plan-rendimiento.md`:**
-  fases 0, 1 y 2 fusionadas (PR #338). En PR nuevo: alertas de Contabilidad debajo, entrada sin desenfoque, saltos < 0,02
-  en todas las rutas medidas, sesión y datos en paralelo, mediciones de adorno después de pintar (`lib/trasPintar.ts`).
-  El título en el perfil modesto sigue en 2,1–3,0 s (en el normal, 0,3–0,4 s); el análisis de causas está en el plan.
-  Sigue: decidir con Carlos partir el CSS por módulo y aligerar el marco, y luego la fase 3. Nada se fusiona sin su «sube».
+- **Rendimiento y afinado, plan `docs/plan-rendimiento.md` (al día el 9-dic):**
+  - **Fusionado:** fases 0, 1 y 2 (#338) y fase 2b (#340): alertas de Contabilidad debajo, entrada sin desenfoque, saltos
+    < 0,02 en todas las rutas medidas, sesión y datos en paralelo, mediciones de adorno después de pintar
+    (`lib/trasPintar.ts`). Luego la plantilla de página y el «Resumen» como tablero (#342: Pacientes, Inventario; #344–#346:
+    Médicos y Empresas).
+  - **Pendiente:** el título en el perfil modesto sigue en 2,1–3,0 s (en el normal, 0,3–0,4 s); causas en el plan.
+  - **Sigue:** decidir con Carlos partir el CSS por módulo y aligerar el marco; después, la **fase 3** (red neuronal en un
+    worker, ajuste en equipos lentos, vidrio sin recálculo) y la **fase 4** (ajustes visuales). Nada se fusiona sin su «sube».
 - **Finanzas fin-13 (esta cuenta, 7-dic), rama `claude/upbeat-ride-gb67if`:**
   - PR #303 fusionado: documentos ordenados (fin-13 → fin-14 → fin-10 → fin-11; fin-15 aprobada), flu-6, consulta legal
     y **13a** (migración **081**, `estadoCobro`, C80–C93).
@@ -781,7 +791,17 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     `docs/auditoria/marco-barra-encabezado.md`).
   - Hecho (6-dic): encabezado aprobado con capturas. PR #286.
   - Hecho (6-dic): menú de la cuenta aprobado con capturas. Marco completo en el PR #286; falta que Carlos lo fusione.
-- **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`), chat dedicado · rama `claude/fervent-bell-jgj9yd`:**
+- **Migración del CSS a Tailwind + shadcn (`docs/plan-css-propio.md`) · estado al 9-dic:**
+  - Fases A (kit) y B (marco) completas; la fase C (módulos) avanza módulo a módulo, borrando su hoja vieja en el mismo PR.
+  - **Ya sin CSS propio:** agenda, ayuda, empresas, historia, inicio, kit, legal, login, médicos, migración, pacientes,
+    perfil, reportes y usuarios.
+  - **Faltan (hojas `.css` en `modulos/`):** pacs 18, configuración 17, médico-legal 12, evaluaciones 9, certificados 4,
+    docmed 4, ítems 4, tareas 4, contabilidad 3, inventario 3, notas 3, plantillas 3, ventas 3, pos 2, tesorería 2,
+    vademécum 2, certificación 1, compras 1, contactos 1, gasto express 1, reporte de salud 1 y seguros 1.
+  - Cada módulo nuevo que se toca se pasa a Tailwind + shadcn con el estilo de tarjetas y panel propio de Médicos y Empresas.
+    `npm run css-tope` solo baja.
+  - Historial detallado debajo.
+- **Historial de la migración a Tailwind + shadcn (1–2 dic, rama `claude/fervent-bell-jgj9yd`):**
   - **tw-0 fusionado (#244)** · **tw-1 hecho (1-dic):** tokens en `apps/web/src/estilos/tokens.css`, `cn()`,
     `components.json`, `Movimiento`, ESLint + Prettier de Tailwind, y `css-tope` + `lint-css` en el CI y en
     `npm run verificar`. Detalle en el plan §9.
