@@ -1,0 +1,53 @@
+/*
+ * Plantilla de página (Carlos, 9-dic-2026): la composición de los CRM de hoy (Twenty, Linear, Salesforce), con la marca
+ * de Ecognia. El orden no cambia: título y acción principal → cifras → pestañas → filtros → contenido, cada uno en su
+ * fila y con el mismo aire. Lo compacto sale de la escala y de alturas más bajas, no de juntar cosas en una línea.
+ *
+ * Escala: en tablet grande y escritorio (≥ 64rem) la letra base es el 87,5 % de la del navegador (14 px de 16): como casi
+ * todo el CRM mide en rem, bajan parejo la letra, los botones, el menú, las tarjetas y el login. En el celular se queda
+ * en el 100 %: los campos de menos de 16 px hacen zoom en el iPhone y el dedo necesita objetivos grandes. Es un
+ * porcentaje, así que respeta el tamaño de letra que la persona tenga en su navegador.
+ */
+@media (width >= 64rem) {
+  html {
+    font-size: 87.5%;
+  }
+}
+
+/* Página: un solo margen (el de <main>); la página ya no suma el suyo en escritorio */
+.ck-page {
+  @apply lg:px-1 lg:pt-1 lg:pb-6;
+}
+.ck-apilado {
+  @apply lg:gap-3;
+}
+
+/* 1 · Título y acción principal en una fila baja: título de 1,25rem con su ícono de 2rem, sin margen propio */
+.ck-header {
+  @apply lg:mb-3 lg:items-center;
+}
+.ck-apilado > .ck-header {
+  @apply lg:mb-0;
+}
+.ck-title {
+  @apply lg:gap-2.5 lg:text-xl lg:leading-tight;
+}
+.ck-title__ico {
+  @apply lg:size-8 lg:text-base;
+}
+.ck-sub {
+  @apply lg:mt-0.5;
+}
+
+/* 3 · Pestañas a la medida del texto y alineadas a la izquierda (en el celular siguen a lo ancho, deslizables) */
+.ck-goo {
+  @apply md:w-fit md:max-w-full lg:p-1;
+}
+.ck-goo__tab {
+  @apply md:flex-none md:basis-auto lg:px-3.5 lg:py-2.5;
+}
+
+/* 5 · Filas de tabla más bajas en escritorio */
+.ck-fila {
+  @apply lg:py-2;
+}

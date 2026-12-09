@@ -1,17 +1,17 @@
 {
-  "fecha": "2026-12-08",
+  "fecha": "2026-12-09",
   "totales": {
     "hojas": 191,
-    "lineas": 15341,
+    "lineas": 15338,
     "hex": 2295,
     "important": 260,
-    "medias": 627,
+    "medias": 629,
     "lineasPhp": 2452,
     "hojasEnModulos": 99,
     "variablesUnicas": 641,
-    "clasesPisadas": 166,
+    "clasesPisadas": 167,
     "estiloEnLinea": 559,
-    "hexEnTsxModulos": 407,
+    "hexEnTsxModulos": 403,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -34,7 +34,7 @@
       "lineas": 341,
       "hex": 64,
       "important": 10,
-      "medias": 6
+      "medias": 8
     },
     "kit": {
       "hojas": 20,
@@ -59,24 +59,24 @@
     },
     "modulo": {
       "hojas": 99,
-      "lineas": 8382,
+      "lineas": 8377,
       "hex": 1394,
       "important": 139,
-      "medias": 387
+      "medias": 386
     },
     "otra": {
       "hojas": 2,
-      "lineas": 49,
+      "lineas": 51,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 17,
-      "lineas": 2714,
+      "hojas": 18,
+      "lineas": 2768,
       "hex": 118,
       "important": 9,
-      "medias": 39
+      "medias": 40
     }
   },
   "hojasModulos": [
@@ -291,7 +291,7 @@
     },
     "ventas": {
       "hojas": 4,
-      "lineasCss": 192,
+      "lineasCss": 187,
       "hex": 27,
       "important": 7
     },
@@ -351,7 +351,7 @@
     },
     "contactos": {
       "hojas": 1,
-      "lineasCss": 40,
+      "lineasCss": 35,
       "hex": 13,
       "important": 7
     },
