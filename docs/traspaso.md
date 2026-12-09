@@ -208,12 +208,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >    el CRM viejo (formulario de citas propio en vez de `procesar-cita.php`).
 > 1. **Empresas:** **empresas-6 hecha** (factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y
 >    KPI de dinero; migración 093). Sigue **empresas-7** (portal y Eco). Plan `docs/plan-empresas.md`; ficha
->    `docs/modulos/empresas.md`. Migración siguiente: la **096** (la 095 es de fin-14c; confirmar en `main`).
+>    `docs/modulos/empresas.md`. Migración siguiente: la **097** (la 096 es de arq-3a).
 > 2. **Rendimiento:** sus fases 3 y 4 entran en la ronda ui-6 del plan de interfaz; cada módulo se mide en su fase M4.
 > 3. **Tailwind + shadcn:** ya no va aparte: es la fase M1 de cada módulo en el plan de interfaz.
-> 4. **Auditoría de arquitectura (9-dic):** diagnóstico hecho en `docs/plan-auditoria-arquitectura.md` (10 cuellos de
->    botella, 4 fases arq-1 … arq-4 dentro del plan de interfaz). **arq-1 (gráficas) espera la aprobación de Carlos**;
->    se recomienda adelantar arq-3a (timeouts y zona horaria de PostgreSQL), que es estabilidad y no toca la interfaz.
+> 4. **Auditoría de arquitectura (9-dic):** `docs/plan-auditoria-arquitectura.md` (10 cuellos de botella, rondas arq-1 …
+>    arq-4 en el plan de interfaz). Carlos aprobó la Fase 1 y las correcciones. **arq-3a hecha** (migración 096, tiempos
+>    límite en el servidor). **Sigue arq-1** (gráficas: notas al final del plan). Migración siguiente: la **097**.
 
 > **9-dic · Finanzas fin-14 (integridad contable):** 14a hecha (PR #337, migración 087: cuadre, inmutable, períodos
 > cerrados). **14b hecha** (migración **094**: `Idempotency-Key` en todo lo que asienta, `lib/idempotencia.ts`; ficha

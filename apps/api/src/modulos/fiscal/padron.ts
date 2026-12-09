@@ -61,6 +61,7 @@ export async function importarPadron(q: Quien | null, origen: 'descarga' | 'arch
     if (filas.length < 1000 && origen === 'descarga') throw err(`El archivo trae solo ${filas.length} contribuyentes: no parece el padrón completo.`);
     if (!filas.length) throw err('El archivo no trae contribuyentes con el formato de la DGII (RNC|nombre|…).');
     await tx(async (t) => {
+      await ej("SET LOCAL statement_timeout = '10min'", {}, t); // ~700 mil filas: pasa del tope de 120 s del rol (096)
       await ej('CREATE TEMP TABLE padron_nuevo (LIKE finanzas.padron_rnc INCLUDING DEFAULTS) ON COMMIT DROP', {}, t);
       for (let i = 0; i < filas.length; i += LOTE) {
         const l = filas.slice(i, i + LOTE);
