@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FilaPaciente, FiltrosPacientes } from '@ecovita/shared';
 import { Link, useNavigate } from 'react-router-dom';
-import { Boton, Icono, confirmar, nf, toast } from '@/kit';
+import { Boton, FranjaResumen, Icono, confirmar, money, nf, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
@@ -15,9 +15,9 @@ import { AccionesRapidas, type Registrado } from './form/AccionesRapidas';
 import { ModalNuevoPaciente } from './form/ModalNuevoPaciente';
 
 /**
- * Pacientes = pacientes.php (lista): pulso, análisis, filtros y la lista con sus acciones (vista rápida, desactivar,
- * papelera, exportar). En vivo: cada 20 s revisa si entró un paciente nuevo y avisa. El formulario, el expediente, el
- * carnet y el PDF masivo siguen en el CRM hasta pacientes-2/3/4. Ficha de paridad: docs/modulos/pacientes.md.
+ * Pacientes: cifras con su «Resumen» (pulso y gráficas en el panel lateral), filtros y la lista con sus acciones (vista
+ * rápida, desactivar, papelera, exportar). En vivo: cada 20 s revisa si entró un paciente nuevo y avisa.
+ * Ficha del módulo: docs/modulos/pacientes.md.
  */
 const esc = (s: string) => s.replace(/[<>&"]/g, '');
 const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .ck-menu:not([hidden]), .ck-modal-ov');
@@ -103,13 +103,18 @@ export function PaginaPacientes() {
         </div>
       </header>
 
-      <Seccion ico="heart-pulse" titulo="Pulso" extra={<EnVivo desde={sync} />}>
-        <Pulso s={s} irChip={irChip} />
-      </Seccion>
-
-      <Seccion ico="chart-no-axes-combined" titulo="Análisis" extra={<Periodo valor={periodo} poner={setPeriodo} />}>
-        <Analisis s={s} />
-      </Seccion>
+      <FranjaResumen titulo="Pulso de los pacientes" meta={<EnVivo desde={sync} />} cifras={[
+        { icono: 'users-round', etiqueta: 'Activos', valor: s ? nf(s.activos) : '—', serie: s?.serie.acumulado },
+        { icono: 'trending-up', etiqueta: 'Nuevos este mes', valor: s ? `+${nf(s.nuevosMes)}` : '—', serie: s?.serie.altas },
+        { icono: 'clipboard-check', etiqueta: 'Completitud', valor: s ? `${s.compProm} %` : '—' },
+        { icono: 'clipboard-x', etiqueta: 'Incompletos', valor: s ? nf(s.incompletos) : '—', onClick: () => irChip('incompletos') },
+        ...(s?.atencion.saldoN ? [{ icono: 'wallet', etiqueta: 'Con saldo', valor: nf(s.atencion.saldoN), titulo: `${money(s.atencion.saldoMonto)} por cobrar`, onClick: () => irChip('saldo') }] : []),
+      ]}>
+        {(cerrar) => <>
+          <Pulso s={s} irChip={(c) => { cerrar(); irChip(c); }} />
+          <Analisis s={s} periodo={<Periodo valor={periodo} poner={setPeriodo} />} />
+        </>}
+      </FranjaResumen>
 
       <Seccion ico="sliders-horizontal" titulo="Filtros" extra={<span className="ck-hint">Se aplican a la tabla, al CSV y a las acciones masivas</span>} ancla={ancla}>
         <Filtros f={f} poner={poner} conteo={lista.datos?.conteo} op={op} />

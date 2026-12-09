@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { VISTAS_CONTACTOS, type Contacto, type VistaContactos } from '@ecovita/shared';
-import { Boton, Icono, Paginacion, PestanasGoo, confirmar, nf, toast } from '@/kit';
+import { Boton, Cifras, Icono, Paginacion, PestanasGoo, confirmar, nf, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -45,15 +45,13 @@ export default function PaginaContactos() {
           {editable && <Boton variante="primary" icono="plus" onClick={() => { setForm({}); urlSet({ nuevo: 1 }); }}>Nuevo contacto</Boton>}
         </div>
       </header>
-      <section className="ck-sec ct-pulso" aria-label="De un vistazo">
-        {([['contact', 'Activos', v?.todos], ['user-check', 'Clientes', v?.clientes], ['truck', 'Proveedores', v?.proveedores], ['archive', 'Inactivos', v?.inactivos]] as const).map(([ic, t, n]) => (
-          <div key={t} className="ck-card ct-kpi"><span><Icono n={ic} /></span><b>{n === undefined ? '—' : nf(n)}</b><small>{t}</small></div>))}
-      </section>
+      <Cifras cifras={([['contact', 'Activos', v?.todos], ['user-check', 'Clientes', v?.clientes], ['truck', 'Proveedores', v?.proveedores], ['archive', 'Inactivos', v?.inactivos]] as const)
+        .map(([icono, etiqueta, n]) => ({ icono, etiqueta, valor: n === undefined ? '—' : nf(n) }))} />
+      <PestanasGoo etiqueta="Vistas de contactos" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })}
+        pestanas={VISTAS_CONTACTOS.map(([k2, t, ic]) => ({ valor: k2, etiqueta: t, icono: ic, contador: v?.[k2] }))} />
       <section className="ck-sec">
         <div className="ck-search"><Icono n="search" /><input className="ck-input" value={q} placeholder="Buscar por nombre, RNC, cédula, teléfono o correo" aria-label="Buscar contactos" onChange={(e) => setQ(e.target.value)} /></div>
       </section>
-      <PestanasGoo etiqueta="Vistas de contactos" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })}
-        pestanas={VISTAS_CONTACTOS.map(([k2, t, ic]) => ({ valor: k2, etiqueta: t, icono: ic, contador: v?.[k2] }))} />
       <section className="ck-card ck-lista" aria-busy={!d}>
         {error && !d ? <div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">No se pudo cargar</div><div className="ck-empty__s">{String(error)}</div></div>
           : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>

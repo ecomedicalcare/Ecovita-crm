@@ -3,7 +3,8 @@ import { Contador, Icono, hace, money, nf } from '@/kit';
 import { Link } from 'react-router-dom';
 
 /**
- * Pulso (pacientes.php › 1 · pm-pulse): tres indicadores orgánicos.
+ * Pulso de pacientes en el panel «Resumen»: tres indicadores (receta común: activos y salud en la primera fila; lo que
+ * requiere atención; la curva de crecimiento junto a la dona de seguros; las altas son la gráfica principal).
  * Pacientes activos (número, «+N este mes», «N hoy», «mes pasado», curva suave del acumulado y último ingreso) ·
  * Salud de los expedientes (anillo de completitud, con HC, incompletos → filtro) · Requieren atención (alergias graves,
  * saldos, estudios por informar, certificados por vencer, sin HC; lo que tiene filtro lleva a él).
@@ -47,7 +48,7 @@ export function Pulso({ s, irChip }: Props) {
   if (s.sinHc) care.push(['info', 'clipboard-x', `${nf(s.sinHc)} sin historia clínica`, 'Aún no tienen expediente clínico', 'sin_hc']);
   return (
     <div className="eco-pac-pulso">
-      <article className="eco-pac-blob eco-pac-blob--main">
+      <article className="eco-pac-blob eco-pac-blob--main order-5">
         <span className="eco-pac-blob__lbl">Pacientes activos</span>
         <b className="eco-pac-big"><Contador valor={s.activos} /></b>
         <div className="eco-pac-delta">
@@ -61,7 +62,7 @@ export function Pulso({ s, irChip }: Props) {
         </span>
       </article>
 
-      <article className="eco-pac-blob eco-pac-blob--ring">
+      <article className="eco-pac-blob eco-pac-blob--ring order-2">
         <span className="eco-pac-blob__lbl">Salud de los expedientes</span>
         <div className="eco-pac-ringwrap">
           <div className="eco-pac-ring" style={{ ['--p' as string]: s.compProm }} role="img" aria-label={`Completitud promedio ${s.compProm} %`}>
@@ -81,7 +82,7 @@ export function Pulso({ s, irChip }: Props) {
         </div>
       </article>
 
-      <article className="eco-pac-blob eco-pac-blob--care">
+      <article className="eco-pac-blob eco-pac-blob--care order-3">
         <span className="eco-pac-blob__lbl">Requieren atención</span>
         <ul className="eco-pac-care">
           {care.length ? care.map(([t, i, txt, sub, chip]) => {

@@ -4,9 +4,8 @@
  * R7: el acento no pinta texto ni íconos; va en rellenos e indicadores.
  */
 
-/** Indicador de la franja de hoy (citas de hoy, la que sigue, inasistencia, más pedido). */
-export const KPI =
-  'inline-flex min-w-0 items-center gap-2 rounded-xl border border-border/70 bg-card/80 py-1.5 pr-3 pl-1.5 shadow-xs transition duration-200 ease-rebote hover:border-border animable:hover:-translate-y-px max-md:min-w-0 max-md:flex-1 max-md:basis-40 [&>i]:grid [&>i]:size-7.5 [&>i]:flex-none [&>i]:place-items-center [&>i]:rounded-lg [&>i]:bg-muted [&>i]:text-foreground [&>i]:not-italic [&>i_svg]:size-4 [&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&>span]:leading-tight [&_small]:text-2xs [&_small]:tracking-wide [&_small]:text-muted-foreground [&_small]:uppercase [&_small]:break-normal [&_b]:max-w-72 [&_b]:text-pretty [&_b]:text-sm [&_b]:text-foreground max-md:[&_b]:max-w-none';
+/** Indicador de la franja de hoy: la pastilla de cifra del kit (pieza única de cifras, Carlos 9-dic-2026). */
+export { PASTILLA as KPI, PASTILLA_CIFRA as KPI_CIFRA, FRANJA_CIFRAS } from '@/kit/Cifras';
 
 /** Grupo de la barra de herramientas, con su rayita separadora (vertical; horizontal si la barra es angosta). */
 export const GRUPO =

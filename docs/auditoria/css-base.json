@@ -1,17 +1,17 @@
 {
-  "fecha": "2026-12-08",
+  "fecha": "2026-12-09",
   "totales": {
     "hojas": 191,
-    "lineas": 15341,
-    "hex": 2295,
-    "important": 260,
+    "lineas": 15316,
+    "hex": 2290,
+    "important": 258,
     "medias": 627,
     "lineasPhp": 2452,
     "hojasEnModulos": 99,
     "variablesUnicas": 641,
-    "clasesPisadas": 166,
-    "estiloEnLinea": 559,
-    "hexEnTsxModulos": 407,
+    "clasesPisadas": 176,
+    "estiloEnLinea": 558,
+    "hexEnTsxModulos": 403,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -34,7 +34,7 @@
       "lineas": 341,
       "hex": 64,
       "important": 10,
-      "medias": 6
+      "medias": 8
     },
     "kit": {
       "hojas": 20,
@@ -59,24 +59,24 @@
     },
     "modulo": {
       "hojas": 99,
-      "lineas": 8382,
-      "hex": 1394,
-      "important": 139,
-      "medias": 387
+      "lineas": 8355,
+      "hex": 1389,
+      "important": 137,
+      "medias": 384
     },
     "otra": {
       "hojas": 2,
-      "lineas": 49,
+      "lineas": 51,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 17,
-      "lineas": 2714,
+      "hojas": 18,
+      "lineas": 2818,
       "hex": 118,
       "important": 9,
-      "medias": 39
+      "medias": 40
     }
   },
   "hojasModulos": [
@@ -235,12 +235,6 @@
       "hex": 57,
       "important": 2
     },
-    "inventario": {
-      "hojas": 3,
-      "lineasCss": 262,
-      "hex": 34,
-      "important": 3
-    },
     "contabilidad": {
       "hojas": 5,
       "lineasCss": 247,
@@ -252,6 +246,12 @@
       "lineasCss": 245,
       "hex": 31,
       "important": 15
+    },
+    "inventario": {
+      "hojas": 3,
+      "lineasCss": 240,
+      "hex": 29,
+      "important": 1
     },
     "empresas": {
       "hojas": 2,
@@ -291,7 +291,7 @@
     },
     "ventas": {
       "hojas": 4,
-      "lineasCss": 192,
+      "lineasCss": 187,
       "hex": 27,
       "important": 7
     },
@@ -351,7 +351,7 @@
     },
     "contactos": {
       "hojas": 1,
-      "lineasCss": 40,
+      "lineasCss": 35,
       "hex": 13,
       "important": 7
     },

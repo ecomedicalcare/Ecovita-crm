@@ -1,0 +1,103 @@
+/*
+ * Plantilla de página (Carlos, 9-dic-2026): la composición de los CRM de hoy (Twenty, Linear, Salesforce), con la marca
+ * de Ecognia. El orden no cambia: título y acción principal → cifras → pestañas → filtros → contenido, cada uno en su
+ * fila y con el mismo aire. Lo compacto sale de la escala y de alturas más bajas, no de juntar cosas en una línea.
+ *
+ * Escala: en tablet grande y escritorio (≥ 64rem) la letra base es el 87,5 % de la del navegador (14 px de 16): como casi
+ * todo el CRM mide en rem, bajan parejo la letra, los botones, el menú, las tarjetas y el login. En el celular se queda
+ * en el 100 %: los campos de menos de 16 px hacen zoom en el iPhone y el dedo necesita objetivos grandes. Es un
+ * porcentaje, así que respeta el tamaño de letra que la persona tenga en su navegador.
+ */
+@media (width >= 64rem) {
+  html {
+    font-size: 87.5%;
+  }
+}
+
+/* Página: un solo margen (el de <main>); la página ya no suma el suyo en escritorio */
+.ck-page {
+  @apply lg:px-1 lg:pt-1 lg:pb-6;
+}
+.ck-apilado {
+  @apply lg:gap-3;
+}
+
+/* 1 · Título y acción principal en una fila baja: título de 1,25rem con su ícono de 2rem, sin margen propio */
+.ck-header {
+  @apply lg:mb-3 lg:items-center;
+}
+.ck-apilado > .ck-header {
+  @apply lg:mb-0;
+}
+.ck-title {
+  @apply lg:gap-2.5 lg:text-xl lg:leading-tight;
+}
+.ck-title__ico {
+  @apply lg:size-8 lg:text-base;
+}
+.ck-sub {
+  @apply lg:mt-0.5;
+}
+
+/* 3 · Pestañas a la medida del texto y alineadas a la izquierda (en el celular siguen a lo ancho, deslizables) */
+.ck-goo {
+  @apply md:w-fit md:max-w-full lg:p-1;
+}
+.ck-goo__tab {
+  @apply md:flex-none md:basis-auto lg:px-3.5 lg:py-2.5;
+}
+
+/* 5 · Filas de tabla más bajas en escritorio */
+.ck-fila {
+  @apply lg:py-2;
+}
+
+/* 6 · Panel «Resumen» (Carlos, 9-dic-2026): todas las gráficas e indicadores en una cuadrícula pareja, igual en cada
+   módulo. Los contenedores propios de cada Pulso se disuelven (display: contents) y cada pieza es una tarjeta del
+   mismo tamaño: dos columnas iguales si el panel es ancho, una en celular; misma altura de gráfica en todas. */
+.ck-resumen {
+  @apply @container;
+}
+.ck-resumen__rejilla {
+  @apply grid grid-cols-1 items-stretch gap-3 @xl:grid-cols-2;
+}
+.ck-resumen :is(.ck-pulse, .eco-pac-pulso, .eco-pac-charts, .eco-pac-sec) {
+  @apply contents;
+}
+.ck-resumen .ck-sec__head {
+  @apply col-span-full mt-2 mb-0;
+}
+.ck-resumen :is(.ck-pulse__cell, .eco-pac-blob, .eco-pac-chart, .ck-grafcard) {
+  @apply col-span-1 m-0 flex min-h-0 min-w-0 flex-col rounded-2xl border border-solid border-border/60 bg-card p-4 shadow-suave;
+}
+/* Cifras grandes arriba del panel: etiqueta, cifra y mini gráfica, separadas por líneas finas */
+.ck-resumen__cifras {
+  @apply col-span-full m-0 grid grid-cols-2 gap-y-3 pb-1 @xl:grid-cols-4;
+}
+.ck-resumen__cifras > div {
+  @apply flex min-w-0 flex-col gap-1 border-l border-border/60 px-3 first:border-l-0 first:pl-0 @max-xl:nth-3:border-l-0 @max-xl:nth-3:pl-0;
+}
+.ck-resumen__cifras dt {
+  @apply text-xs text-muted-foreground;
+}
+.ck-resumen__cifras dd {
+  @apply m-0 flex min-w-0 flex-wrap items-end gap-x-2 gap-y-1;
+}
+.ck-resumen__cifras b {
+  @apply text-2xl leading-none font-bold tracking-tight tabular-nums;
+}
+.ck-resumen :is(.eco-pac-chart__box, .ck-chartbox) {
+  @apply h-60 min-h-0 flex-none;
+}
+/* Receta común del panel: las piezas marcadas «ancha» (tendencias en barras, listas largas) ocupan la fila entera; las
+   demás van de dos en dos. Cada módulo arma sus filas en pares, así ningún panel queda con huecos. */
+.ck-resumen .ck-resumen__ancha {
+  @apply @xl:col-span-full;
+}
+/* Cabecera de cada gráfica igual en todas: título y, debajo, su descripción */
+.ck-resumen .eco-pac-chart__head {
+  @apply flex-col items-start gap-0.5;
+}
+.ck-resumen .eco-pac-chart__head h3 {
+  @apply self-start;
+}

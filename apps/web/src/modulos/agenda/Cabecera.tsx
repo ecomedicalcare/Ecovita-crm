@@ -5,19 +5,19 @@ import { Boton, Icono, nf, useMedia, usePopCentro } from '@/kit';
 import type { FiltrosAgenda } from './api';
 import { dinero, h12 } from './util';
 import { cn } from '@/lib/utils';
-import { KPI, PANEL_FLOTA } from './clases';
+import { FRANJA_CIFRAS, KPI, KPI_CIFRA, PANEL_FLOTA } from './clases';
 
 /**
  * Franja de hoy (una sola línea, sin tarjetas): citas de hoy y la que sigue, y las cifras del mes (inasistencia, ingreso
  * promedio, estudio más pedido). Sustituye al «Pulso», al popover «Resumen del mes» y al panel lateral «Hoy» del CRM.
  */
 export function Franja({ k, sigue }: { k: KpisAgenda | undefined; sigue: CitaAgenda | null }) {
-  const franja = 'ag-franja mt-2 flex min-h-6 flex-wrap items-center gap-2 max-md:items-stretch text-sm text-muted-foreground print:hidden';
+  const franja = cn('ag-franja mt-2', FRANJA_CIFRAS);
   if (!k) return <div className={franja} aria-busy="true" />;
   const retraso = !!sigue && tarde(sigue);
   return (
     <div className={franja}>
-      <span className={cn(KPI, 'is-hoy [&>span]:flex-row [&>span]:items-baseline [&>span]:gap-1.5 [&_b]:text-lg [&_small]:text-xs [&_small]:tracking-normal [&_small]:normal-case')}>
+      <span className={cn(KPI, KPI_CIFRA, 'is-hoy')}>
         <i><Icono n="calendar-days" /></i><span><b>{nf(k.citas_hoy)}</b><small>cita{k.citas_hoy === 1 ? '' : 's'} hoy</small></span>
       </span>
       {sigue ? (

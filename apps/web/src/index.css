@@ -12,6 +12,8 @@
 @import './components/ecognia/puente-kit.css' layer(crm);
 @import './components/ecognia/puente-kit-2.css' layer(crm);
 @import './components/ecognia/puente-kit-3.css' layer(crm);
+/* Plantilla de página: escala y composición de los CRM de hoy (Carlos, 9-dic-2026). */
+@import './components/ecognia/plantilla-pagina.css' layer(crm);
 /* Tokens, utilidades propias y variantes (dark, xxs): compartidos con el CSS de cada módulo. */
 @import './estilos/referencia.css';
 

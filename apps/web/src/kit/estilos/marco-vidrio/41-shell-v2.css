@@ -118,8 +118,8 @@ html[data-shell="v2"][data-pal="marino"][data-theme="dark"] {
 }
 
 /* ── 6 · Densidad, contenedor y efectos ───────────────────────────────────── */
-html[data-shell="v2"][data-density="compacta"] .ck-page { padding: 1.1rem 1.25rem 1.5rem; }
-html[data-shell="v2"][data-density="amplia"] .ck-page { padding: 2.25rem 2.75rem 2.75rem; }
+html[data-shell="v2"][data-density="compacta"] .ck-page { padding: 1.1rem 1.25rem 1.5rem; } @media (width >= 64rem) { html[data-shell="v2"][data-density="compacta"] .ck-page { padding: 0 0 1rem; } }
+html[data-shell="v2"][data-density="amplia"] .ck-page { padding: 2.25rem 2.75rem 2.75rem; } @media (width >= 64rem) { html[data-shell="v2"][data-density="amplia"] .ck-page { padding: .75rem .75rem 2rem; } }
 
 /* Lo fijo en pantalla (volver arriba, barras de guardar) no se encaja: con width 100% se estiraba a lo ancho */
 html[data-shell="v2"][data-container="encajado"] .crm-main-content > :not(script):not(style):not(.eco-totop):not(.ck-barra-fija):not(.ck-toasts) { width: 100%; max-width: 1320px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
