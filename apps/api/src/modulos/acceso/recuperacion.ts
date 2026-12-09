@@ -10,10 +10,10 @@ import { redFrenada, segLog, type Peticion } from './registro';
 import { buscarToken, consumirToken, conteoTokens, crearToken } from './tokens';
 
 /**
- * recuperar-contrasena.php + restablecer-contrasena.php + enviarEnlaceRestablecer():
- *   · Pedir enlace: respuesta SIEMPRE igual (no revela si la cuenta existe); 3 por cuenta y 10 por red cada hora;
- *     reCAPTCHA solo si está configurado (como en el CRM, aquí no se usa Turnstile).
- *   · Restablecer: enlace de un solo uso (reset o invitación), reglas de contraseña, cierra todas las sesiones.
+ * recuperar-contrasena.php + restablecer-contrasena.php + enviarEnlaceRestablecer:
+ * · Pedir enlace: respuesta SIEMPRE igual (no revela si la cuenta existe); 3 por cuenta y 10 por red cada hora;
+ * reCAPTCHA solo si está configurado (como en el CRM, aquí no se usa Turnstile).
+ * · Restablecer: enlace de un solo uso (reset o invitación), reglas de contraseña, cierra todas las sesiones.
  */
 export const GENERICO = {
   success: true as const,

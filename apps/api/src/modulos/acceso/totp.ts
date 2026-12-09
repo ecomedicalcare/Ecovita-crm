@@ -3,7 +3,7 @@ import { ej } from '@/lib/pg';
 import { verificarPassword } from '@/lib/auth/password';
 
 /**
- * Verificación en dos pasos = class TOTP (includes/totp.php) + seg_totp_verificar() de auth_seguridad.php:
+ * Verificación en dos pasos = class TOTP + seg_totp_verificar de auth_seguridad.php:
  * códigos de 6 dígitos cada 30 s (HMAC-SHA1, secreto en base32), ventana de ±1 paso, y un código (o uno anterior)
  * no se acepta dos veces (admin_users.two_factor_ultimo_paso). Códigos de respaldo «XXXX-XXXX» guardados como hashes
  * bcrypt en JSON: cada uno sirve una vez.

@@ -13,7 +13,7 @@ import { logUsuario } from '../perfil/registro';
 import { asignarPorRol } from './permisos';
 
 /**
- * Alta de usuarios = crearUsuario() + crearUsuarioDirecto() + enviarBienvenidaUsuario() de funciones-usuarios.php.
+ * Alta de usuarios = crearUsuario + crearUsuarioDirecto + enviarBienvenidaUsuario de funciones-usuarios.php.
  * Nunca se manda una contraseña por correo: invitación (enlace de 72 h, un solo uso, para que elija la suya) o
  * contraseña temporal (el superadministrador la comunica en persona y deberá cambiarla al entrar).
  */

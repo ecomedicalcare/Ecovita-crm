@@ -35,7 +35,7 @@ export interface GuardarNota {
   subjetivo: string; objetivo: string; analisis: string; plan: string; vitales: VitalesValores; medico_firma_id: number;
 }
 
-/** Datos del PDF de una nota (nota-evolucion-pdf.php): la nota, el paciente, el origen, los estudios y el médico firmante. */
+/** Datos del PDF de una nota: la nota, el paciente, el origen, los estudios y el médico firmante. */
 export interface DocNota {
   nota: NotaCompleta & { origen: OrigenNota; origen_codigo: string };
   paciente: { nombre: string; apellido: string; edad: string; sexo: string; documento: string; nacimiento: string | null; telefono: string; direccion: string };

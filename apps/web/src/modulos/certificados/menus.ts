@@ -16,7 +16,7 @@ const err = (e: unknown) => toast('error', e instanceof Error ? e.message : 'No 
 export const ver = (id: number) => void verCert([id]).catch(err);
 export const descargar = (id: number) => { toast('live', 'Generando PDF…', { ms: 2500 }); void descargarCert(id).catch(err); };
 
-/** Menú ⋮ de cada fila (certificados.php · data-mas). */
+/** Menú ⋮ de cada fila (data-mas). */
 export function menuFila(b: HTMLElement, c: RefCert, a: AccCert) {
   const activo = c.estado === 'activo', anulado = c.estado === 'anulado', borrador = c.estado === 'borrador', p = a.op.perm;
   abrirMenu(b, [

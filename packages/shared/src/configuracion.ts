@@ -6,7 +6,7 @@
 export interface SeccionCfg {
   /** Clave en la dirección (/configuracion/<area>?s=<clave>). */
   clave: string;
-  /** Pestaña del CRM (configuracion.php?tab=…) = la sección de permiso (puede_cfg_<tab>). */
+  /** Pestaña del CRM = la sección de permiso (puede_cfg_<tab>). */
   tab: string;
   titulo: string;
   icono: string;

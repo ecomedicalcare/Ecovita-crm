@@ -7,7 +7,7 @@ import { autoCierre, porCobrar, totalAnterior } from './cierreAuto';
 import { movimientos } from './dinero';
 
 /**
- * Recibo de cierre (agenda-cierre.php): lo cobrado en un día, semana, mes, año o rango, por método de pago y banco, con
+ * Recibo de cierre: lo cobrado en un día, semana, mes, año o rango, por método de pago y banco, con
  * la serie por día (o por mes en rangos largos) y la lista de cobros para elegir cuáles entran. Solo es un reporte: no
  * toca pagos ni asientos. Cuenta solo lo cobrado, por movimiento (ag-2d: Ventas, POS y Agenda, la misma fuente que la
  * producción por médico; las anulaciones restan el día que se anularon). Las completadas sin cobro van aparte como

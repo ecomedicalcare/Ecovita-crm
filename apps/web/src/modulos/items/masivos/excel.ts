@@ -7,7 +7,7 @@ import { leerArchivo } from '../../vademecum/xlsx';
 import { B, qf } from '../api';
 
 /**
- * Excel de Cambios masivos (item-masivos-export.php / item-masivos-import.php): título, instrucciones, encabezados en la fila 3
+ * Excel de Cambios masivos: título, instrucciones, encabezados en la fila 3
  * y datos desde la 4; se edita y se vuelve a subir. Cada fila se identifica por «id» (o por el código ITM si falta).
  */
 const COLS: [string, number][] = [['id *(no editar)*', 9], ['codigo (referencia)', 13], ['nombre *', 42], ['categoria *', 24], ['subcategoria', 22], ['unidad *', 16], ['precio *', 12], ['estatus *', 11]];

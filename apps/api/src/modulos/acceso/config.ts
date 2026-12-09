@@ -1,7 +1,7 @@
 import { sel } from '@/lib/pg';
 
 /**
- * Lectura de sistema.configuracion (configuracion_clinica del CRM) = cfg_clinica() / cfg_clinica_num() de includes/config_clinica.php: el valor se
+ * Lectura de sistema.configuracion (configuracion_clinica del CRM) = cfg_clinica / cfg_clinica_num de includes/config_clinica.php: el valor se
  * convierte según su columna `tipo` (int, bool, json) y, si la clave no está, vale el respaldo. Caché de 60 s por
  * proceso (en el CRM se lee una vez por petición).
  */

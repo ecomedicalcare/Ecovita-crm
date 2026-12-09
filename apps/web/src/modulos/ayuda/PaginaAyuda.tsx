@@ -11,9 +11,9 @@ import '@/kit/estilos/modulos/soporte.css';
 
 /**
  * Centro de ayuda (ayuda.php del CRM, sl-1 de docs/plan-soporte-legal.md). Ya no abre el CRM viejo.
- *   · Pestañas: Inicio (tus módulos) · Preguntas · Atajos · Novedades · Contacto; el pie llega con #faq, #atajos…
- *   · El buscador (tecla «/») busca en todo a la vez: módulos, preguntas y atajos.
- *   · Los módulos y los atajos salen del menú y del registro reales, filtrados por los permisos de cada quien.
+ * · Pestañas: Inicio (tus módulos) · Preguntas · Atajos · Novedades · Contacto; el pie llega con #faq, #atajos…
+ * · El buscador (tecla «/») busca en todo a la vez: módulos, preguntas y atajos.
+ * · Los módulos y los atajos salen del menú y del registro reales, filtrados por los permisos de cada quien.
  */
 const PESTANAS = [
   { valor: 'inicio', etiqueta: 'Inicio', icono: 'layout-grid' }, { valor: 'faq', etiqueta: 'Preguntas', icono: 'message-circle-question' },

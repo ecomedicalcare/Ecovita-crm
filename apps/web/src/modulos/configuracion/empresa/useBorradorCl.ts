@@ -44,7 +44,7 @@ export function useBorradorCl(d: DatosClinicaCfg | undefined, recargar: () => vo
     } catch (e) { toast('error', (e as Error).message || 'No se pudo guardar.'); }
     finally { setGuardando(false); }
   };
-  /** El sello de documentos legales se guarda al instante (configuracion-sello-legal.php). */
+  /** El sello de documentos legales se guarda al instante. */
   const selloLegal = async (mostrar: boolean, mm: number) => {
     poner('clinic_sello_legal_mostrar', mostrar); poner('clinic_sello_legal_mm', mm);
     try { await api.selloLegal(mostrar, mm); base.current = base.current && { ...base.current, clinic_sello_legal_mostrar: mostrar, clinic_sello_legal_mm: mm }; }

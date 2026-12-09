@@ -8,7 +8,7 @@ import type { Quien } from './acceso';
 import { medico } from './ficha';
 
 /**
- * Datos de la ficha del médico en PDF (medico-ficha-pdf.php): el médico, su horario, su firma y su sello «en archivo»,
+ * Datos de la ficha del médico en PDF: el médico, su horario, su firma y su sello «en archivo»,
  * el director médico que la certifica con el sello del centro y las opciones de Configuraciones › Médicos y
  * especialidades (ficha_medica_* y los tamaños de firma/sello). La ve quien puede ver al médico; queda en la bitácora.
  */

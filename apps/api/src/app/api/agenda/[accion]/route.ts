@@ -33,7 +33,7 @@ const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 const dur = (v: string | null) => Math.max(5, Math.min(480, Number(v) || 30));
 
-/** GET /api/agenda/:accion — lecturas de la Agenda (api-agenda.php). */
+/** GET /api/agenda/:accion — lecturas de la Agenda. */
 export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams;
   const q = { uid: ctx.usuarioId, claims: ctx.claims };

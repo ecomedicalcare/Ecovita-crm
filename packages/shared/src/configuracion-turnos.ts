@@ -18,7 +18,7 @@ export interface DatosTurnos {
   /** Logo propio de la pantalla (data URI o ruta del CRM). */
   logo: string | null;
   token: string | null;
-  /** Encabezado del ticket con los datos de la clínica (papel() de la Agenda). */
+  /** Encabezado del ticket con los datos de la clínica (papel de la Agenda). */
   papel: { clinica: string; rnc: string; direccion: string; telefono: string; logo: string | null };
   /** «Cerrado · abrimos …» para la opción Fuera de horario. */
   abre: string | null;

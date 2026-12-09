@@ -6,7 +6,7 @@ import { err, exigir, id as idDe, log, puede, s, type Entrada, type Quien } from
 import { htmlSeguro } from '../informe/html';
 
 /**
- * Administrador de plantillas (pacs-plantillas-admin.php): todas las plantillas de todas las modalidades (activas e
+ * Administrador de plantillas: todas las plantillas de todas las modalidades (activas e
  * inactivas, sin las de la papelera), sus categorías y la categoría de cada tipo de estudio; activar/desactivar, enviar a
  * la papelera (deleted_at: se restaura desde Papelera) y el orden. Todo pide puede_editar_pacs, como el CRM.
  */

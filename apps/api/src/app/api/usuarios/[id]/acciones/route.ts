@@ -7,7 +7,7 @@ import { rutaAdmin } from '@/modulos/perfil/rutaAdmin';
 
 export const runtime = 'nodejs';
 
-/** POST /api/usuarios/:id/acciones — las acciones del superadministrador sobre la cuenta (perfil.php?id=X). */
+/** POST /api/usuarios/:id/acciones — las acciones del superadministrador sobre la cuenta. */
 export const POST = rutaAdmin(async (req, { usuarioId: yo, id, p }) => {
   const d = accionUsuarioSchema.safeParse(await cuerpo(req));
   if (!d.success) return json({ success: false, error: 'Acción no válida.' });

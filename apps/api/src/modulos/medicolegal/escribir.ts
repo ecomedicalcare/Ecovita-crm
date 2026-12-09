@@ -7,7 +7,7 @@ import { puntosPlantilla } from './leer';
 import { opcionesDl } from './opciones';
 import { asegurarSnapshot } from './snapshot';
 
-/** Escrituras (documentos_legales_actions.php): crear_pendiente, guardar_firma, evento, revocar, anular y papelera. */
+/** Escrituras: crear_pendiente, guardar_firma, evento, revocar, anular y papelera. */
 type I = Record<string, unknown>;
 export async function evento(doc: number, tipo: string, detalle: string, uid: number | null, c?: Cliente) {
   await ej(`INSERT INTO documentos.medico_legal_eventos (doc_id, tipo, detalle, usuario_id, creado_en) VALUES (:d, :t, :x, :u, now())`,

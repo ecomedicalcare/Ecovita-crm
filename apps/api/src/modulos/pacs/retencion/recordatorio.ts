@@ -4,7 +4,7 @@ import { correo } from '../../agenda/avisos/canales';
 import { s } from '../comun';
 
 /**
- * Recordatorio diario de estudios sin informe (cron-recordatorios-pacs.php): un correo-resumen al administrador
+ * Recordatorio diario de estudios sin informe: un correo-resumen al administrador
  * (smtp_admin_email) con los estudios que llevan más de pacs_recordatorio_dias sin informe firmado, urgentes primero.
  * Lo corre la tarea programada (/api/cron/agenda) una vez al día; apagado hasta el corte (ecognia_envios_automaticos) y
  * si pacs_recordatorio_activo está en 0. «Probar» lo manda ya, sin marcar el día.

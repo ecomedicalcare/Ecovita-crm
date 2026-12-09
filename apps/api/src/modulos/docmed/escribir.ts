@@ -7,7 +7,7 @@ import { tipoDoc, tiposDoc } from './tipos';
 import { clasificar, signosLimpiar, sumar, txt } from './util';
 
 /**
- * Escrituras de Recetas y Órdenes (indicaciones-actions.php: crear, editar_indicacion, repetir, anular_indicacion,
+ * Escrituras de Recetas y Órdenes (crear, editar_indicacion, repetir, anular_indicacion,
  * eliminar_indicacion / eliminar_masivo y restaurar). Lo borrado queda con deleted_at (nunca se pierde) y todo va a la bitácora.
  * Mejora: el número (PREFIJO-AAAA-NNNN) se reserva con un candado por prefijo: dos médicos a la vez no chocan.
  */

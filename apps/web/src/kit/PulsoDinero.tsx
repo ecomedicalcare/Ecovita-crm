@@ -29,7 +29,7 @@ export function PulsoDinero({ celdas, etiqueta = 'Pulso financiero', error, onRe
 }
 
 /** Mientras llegan las cifras: las mismas 4 celdas con el alto de las reales, para que lo de abajo no salte
- *  (plan de rendimiento, fase 2). */
+ * (plan de rendimiento, fase 2). */
 const BARRA = 'animate-none animable:animate-pulse bg-foreground/8 dark:bg-foreground/12';
 function PulsoCargando({ etiqueta }: { etiqueta: string }) {
   return (

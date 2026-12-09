@@ -1,4 +1,4 @@
-/* ══ Médicos (medicos.php · md-*) ══ Acento = paleta de Personalizar (var(--ck-acc)); colores semánticos: sexo, estados. */
+/* ══ Médicos (md-*) ══ Acento = paleta de Personalizar (var(--ck-acc)); colores semánticos: sexo, estados. */
 .md-page { --md-acc2: color-mix(in srgb, var(--ck-acc) 70%, #fff); }
 
 /* Avatar: foto o iniciales con el color del sexo */

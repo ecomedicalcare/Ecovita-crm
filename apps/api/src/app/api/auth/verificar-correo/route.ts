@@ -4,7 +4,7 @@ import { confirmarCorreo, datosVerificacion } from '@/modulos/acceso/verificacio
 
 export const runtime = 'nodejs';
 
-/** GET /api/auth/verificar-correo?t=… — ¿sirve el enlace? y para qué correo (verificar-correo.php). */
+/** GET /api/auth/verificar-correo?t=… — ¿sirve el enlace? y para qué correo. */
 export async function GET(req: Request) {
   try {
     const datos = await datosVerificacion(new URL(req.url).searchParams.get('t') ?? '');

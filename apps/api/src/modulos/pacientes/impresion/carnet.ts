@@ -5,7 +5,7 @@ import { centroDoc } from './centro';
 import { edadTxt, fechaOk, nulo, txt } from './util';
 
 /**
- * Carnet del paciente (pacientes-carnet.php): los datos de uno o varios pacientes activos (hasta 100) y los del centro.
+ * Carnet del paciente: los datos de uno o varios pacientes activos (hasta 100) y los del centro.
  * Menor de edad = menos de 18 años por la fecha de nacimiento; sin fecha, la marca guardada (pmEsMenor).
  */
 export async function carnets(ids: number[]): Promise<RespuestaCarnets> {

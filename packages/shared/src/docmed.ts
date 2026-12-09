@@ -48,7 +48,7 @@ export interface MedVademecum {
   id: number; nombre_comercial: string; principio_activo: string | null; concentracion: string | null; forma_farmaceutica: string | null; categoria: string | null;
   dosis_usual: string | null; es_controlado: boolean; via_usual: string | null; frecuencia_usual: string | null; duracion_usual: string | null;
 }
-/** Todo lo que pinta el PDF (indicaciones-pdf.php): el documento, el paciente, el médico y el centro. */
+/** Todo lo que pinta el PDF: el documento, el paciente, el médico y el centro. */
 export interface PdfDoc {
   id: number; numero: string; tipo: string; T: TipoDoc; estado: string; fecha_emision: string; cuerpo: string; diagnostico: string | null; signos: SignosDoc | null;
   vig: VigenciaDoc; qr: string; medicamentos: MedDoc[];
@@ -58,7 +58,7 @@ export interface PdfDoc {
   cfg: { formato: 'carta' | 'media' | 'a5'; marca_agua: boolean; marca_alpha: number; firma: boolean; sello: boolean; logo: boolean;
     firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
 }
-/** Validación pública del QR (validar-indicacion.php): lo mismo que muestra el CRM. */
+/** Validación pública del QR: lo mismo que muestra el CRM. */
 export interface ValidacionDoc {
   valido: boolean; motivo: string | null; numero: string; titulo: string; color: string; simbolo: string; fecha: string; vence: string; estado: string; vig: VigenciaDoc;
   paciente: { nombre: string; edad: number | null; cedula: string };
@@ -67,7 +67,7 @@ export interface ValidacionDoc {
   cuerpo: string; meds: { n: string; pos: string }[]; centro: string; pdf: boolean;
 }
 
-/* ── Enviar al paciente (includes/indicaciones_envio.php) ── */
+/* ── Enviar al paciente ── */
 export type CanalEnvio = 'email' | 'whatsapp' | 'sms';
 export interface EnvioUltimo { canal: CanalEnvio; destino: string; fecha: string; n: number }
 export interface EnvioHist { canal: CanalEnvio; destino: string; estado: string; detalle: string | null; creado_en: string; por: string | null }
@@ -82,7 +82,7 @@ export interface DatosEnvio {
 }
 export interface RespEnvio { ok: true; msg: string; abrir: string | null; envio: EnvioUltimo | null }
 
-/** Recibo QR para impresora térmica (indicaciones-recibo.php). */
+/** Recibo QR para impresora térmica. */
 export interface ReciboDoc {
   numero: string; titulo: string; fecha: string; vence: string; estado: string; medico: string; codigo: string; qr: string;
   grupo: { numero: string; titulo: string }[];

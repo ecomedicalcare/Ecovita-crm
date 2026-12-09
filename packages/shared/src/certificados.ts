@@ -1,4 +1,4 @@
-/** Certificados médicos (certificados.php): lista, detalle, emisión y PDF. */
+/** Certificados médicos: lista, detalle, emisión y PDF. */
 import type { ApostillaCert } from './certificados-apostilla.js';
 export type TipoCert = 'escolar' | 'academico' | 'laboral' | 'viaje' | 'aptitud_fisica' | 'buena_salud';
 /** «borrador» (fin-13d, D6): creado con fin-13 y todavía sin emitir (sin número, QR ni fecha de emisión). */
@@ -69,7 +69,7 @@ export type CertActividad =
   | { t: 'env'; fecha: string; canal: 'correo' | 'whatsapp'; destino: string; ok: boolean; detalle: string | null; usuario: string }
   | { t: 'hist'; fecha: string; campo: string; antes: string; despues: string; usuario: string };
 
-/** Datos del PDF (certificados-pdf.php, motor mPDF). El diseño lo pinta la web con el MISMO HTML/CSS. */
+/** Datos del PDF (motor mPDF). El diseño lo pinta la web con el MISMO HTML/CSS. */
 export interface PdfCert {
   /** fin-13d: borrador o entrega retenida por el cobro; el PDF sale como vista previa (sin firma, sello ni QR). */
   retenido?: string | null;

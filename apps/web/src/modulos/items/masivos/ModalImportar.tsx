@@ -4,7 +4,7 @@ import { enviar } from '../api';
 import { err } from '../util';
 import { leerImport } from './excel';
 
-/** Importar cambios desde Excel o CSV (item-masivos-import.php): lee el archivo aquí, muestra cuántas filas trae y aplica con un resumen de errores. */
+/** Importar cambios desde Excel o CSV: lee el archivo aquí, muestra cuántas filas trae y aplica con un resumen de errores. */
 interface Res { actualizados: number; errores: number; detalle_errores: string[]; msg: string }
 export function ModalImportar({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
   const [filas, setFilas] = useState<Record<string, string | number>[] | null>(null), [nombre, setNombre] = useState(''), [res, setRes] = useState<Res | null>(null), [ocupado, setOcupado] = useState(false);

@@ -28,7 +28,7 @@
 }
 
 /* ── 1 · El sello ───────────────────────────────────────────────────── */
-/* :where() → sin especificidad: el sello del papel (.dlp-sello) sigue con su posición absoluta */
+/* :where → sin especificidad: el sello del papel (.dlp-sello) sigue con su posición absoluta */
 :where(.dls-sello) { position: relative; }
 .dls-sello img, .dls-sello .dls-sello__svg { transform-origin: 50% 50%; -webkit-mask: var(--dls-grano); mask: var(--dls-grano); -webkit-mask-size: 160px; mask-size: 160px; }
 .dls-sello__svg { width: 100%; aspect-ratio: 1; color: var(--dls-tinta); }

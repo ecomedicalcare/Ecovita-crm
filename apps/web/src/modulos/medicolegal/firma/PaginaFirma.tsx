@@ -23,7 +23,7 @@ import './css/firma-3.css';
 import './css/sello.css';
 
 /**
- * Ver y firmar (consentimiento_informado.php): /medico-legales/:id (firmado → lectura; por firmar → se firma) o
+ * Ver y firmar: /medico-legales/:id (firmado → lectura; por firmar → se firma) o
  * /medico-legales/firmar?paciente=&plantilla=&proc=&medico=&eval= (nuevo). ?modo=paciente abre directo el modo paciente.
  */
 export default function PaginaFirma() {

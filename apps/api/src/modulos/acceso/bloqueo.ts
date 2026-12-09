@@ -4,7 +4,7 @@ import { politica } from './politica';
 import { segLog, type Peticion } from './registro';
 
 /**
- * Suma un fallo a la cuenta y la bloquea al llegar al máximo de la política = auth_sumar_fallo() de auth.php:
+ * Suma un fallo a la cuenta y la bloquea al llegar al máximo de la política = auth_sumar_fallo de auth.php:
  * mismo contador (seguridad.usuarios.intentos_fallidos / bloqueado_hasta), anota «cuenta_bloqueada» y
  * avisa al usuario por correo como mucho una vez por hora. Devuelve true si la cuenta quedó bloqueada con este fallo.
  */

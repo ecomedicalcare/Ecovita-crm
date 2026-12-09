@@ -8,7 +8,7 @@ import { autoperfil, exigir, exigirEditar, mio, permisos, type Quien } from './a
 import { nombreDe } from './comun';
 
 /**
- * Crear / editar médico, horario, activar y forma del sello (medicos-actions.php). Mejoras: horario con varios bloques por
+ * Crear / editar médico, horario, activar y forma del sello. Mejoras: horario con varios bloques por
  * día sin cruces, cédula dominicana con dígito verificador, exequátur que no se repite, todo en transacción y en la bitácora.
  */
 type Datos = ReturnType<typeof medicoSchema.parse>;

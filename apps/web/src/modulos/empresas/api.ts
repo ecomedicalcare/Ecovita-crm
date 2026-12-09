@@ -2,7 +2,7 @@ import type { EntradaEmpresa, FichaEmp, FiltrosEmp, ListaEmp } from '@ecovita/sh
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
-/** Llamadas del módulo Empresas (empresas-actions.php). */
+/** Llamadas del módulo Empresas. */
 export const claveLista = (f: FiltrosEmp) => {
   const s = new URLSearchParams();
   for (const [k, v] of Object.entries(f)) if (v !== '' && !(k === 'orden' && v === 'nombre') && !(k === 'p' && v === 1)) s.set(k, String(v));

@@ -34,7 +34,7 @@ import { pedirEnvio } from '../envios/estado';
 import { EnviosEval } from '../envios/Envios';
 
 /**
- * Formulario de la evaluación (evaluacion-medica.php): /evaluacion_medica/nueva?paciente_id=N, /evaluacion_medica/:id (ver)
+ * Formulario de la evaluación: /evaluacion_medica/nueva?paciente_id=N, /evaluacion_medica/:id (ver)
  * y /evaluacion_medica/:id/editar. Solo lectura de verdad si está finalizada o anulada; Ctrl+S guarda el borrador; al
  * salir con cambios el navegador pregunta; al finalizar avisa qué secciones quedaron incompletas.
  */

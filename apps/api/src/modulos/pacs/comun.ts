@@ -6,7 +6,7 @@ import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 
 /**
- * PACS · piezas comunes (pacs-actions.php): quién llama, permisos, errores, bitácora y configuración.
+ * PACS · piezas comunes: quién llama, permisos, errores, bitácora y configuración.
  * Cada sección del módulo vive en su subcarpeta (lista/, estudio/, imagenes/, informe/, plantillas/, envios/,
  * retencion/, ia/) y registra sus acciones en acciones.ts.
  */

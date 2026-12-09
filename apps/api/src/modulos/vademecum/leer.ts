@@ -3,7 +3,7 @@ import { sel, uno } from '@/lib/pg';
 import { HttpError } from '@/lib/http';
 
 /**
- * Lecturas del Vademécum (vademecum-actions.php: listar, resumen, ficha, duplicado, buscar). El uso real sale de las
+ * Lecturas del Vademécum (listar, resumen, ficha, duplicado, buscar). El uso real sale de las
  * recetas emitidas en Recetas y Órdenes (documentos.indicacion_medicamentos.vademecum_id) en los últimos 90 días.
  */
 type F = Record<string, string | null>;

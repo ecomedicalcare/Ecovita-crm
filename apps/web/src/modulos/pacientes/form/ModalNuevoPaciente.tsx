@@ -12,7 +12,7 @@ import { useAsistenteAlta } from './alta/useAsistenteAlta';
 import '@/kit/estilos/modulos/pacientes-lector.css';
 
 /**
- * «Nuevo paciente» (includes/modal-nuevo-paciente.php · crear_paciente_ajax): Buscar existente o Crear nuevo. Crear
+ * «Nuevo paciente» (crear_paciente_ajax): Buscar existente o Crear nuevo. Crear
  * nuevo va en 3 pasos (pacientes-5): Empresa → Documento (lectura local de cédula o pasaporte, o a mano) → Datos, con el
  * aviso de duplicados en vivo («Usar este paciente» / «No es la misma persona»).
  */

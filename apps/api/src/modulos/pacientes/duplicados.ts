@@ -4,10 +4,10 @@ import { sel } from './filtros';
 /**
  * ¿El paciente ya existe? = includes/pacientes_duplicados.php (una sola regla para crear, crear rápido, editar y el
  * aviso en vivo):
- *   documento        → misma cédula o pasaporte en cualquier formato y en las dos columnas (activos o no). Bloquea.
- *   nombre_fecha     → mismo nombre y apellido (sin tildes) y misma fecha de nacimiento.
- *   nombre_telefono  → mismo nombre y apellido y mismo teléfono (últimos 7 dígitos).
- *   nombre           → mismo nombre y apellido, o uno contenido en el otro. Solo avisa.
+ * documento → misma cédula o pasaporte en cualquier formato y en las dos columnas (activos o no). Bloquea.
+ * nombre_fecha → mismo nombre y apellido (sin tildes) y misma fecha de nacimiento.
+ * nombre_telefono → mismo nombre y apellido y mismo teléfono (últimos 7 dígitos).
+ * nombre → mismo nombre y apellido, o uno contenido en el otro. Solo avisa.
  * Si las dos fichas tienen fecha y no coincide, o documentos distintos, no se avisa (son personas distintas).
  */
 const VACIAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'da', 'do', 'dos', 'van', 'von', 'mc', 'san']);

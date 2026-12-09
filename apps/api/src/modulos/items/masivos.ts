@@ -6,7 +6,7 @@ import { itemDet } from './leer';
 import { COLS, JOINS, ORDEN_SQL, err, exigir, filaItem, idsDe, log, n, s, texto, whereItems, type Quien } from './comun';
 
 /**
- * Cambios masivos, Excel y fichas (item-masivos-actions.php, item-masivos-export.php, item-masivos-import.php y
+ * Cambios masivos, Excel y fichas (item-masivos-import.php y
  * generar_zip_items del CRM). Cada fila se valida sola: las que fallan se informan y las demás se guardan, como el CRM.
  */
 interface Fila { id: number; nombre: string; categoria_id: number; subcategoria_id: number | null; unidad_id: number; precio: number; estatus: string; fila: number }
@@ -77,7 +77,7 @@ export async function importarItems(q: Quien, i: Record<string, unknown>, p: Pet
     msg: `Importación completa: ${r.actualizados} ítem(s) actualizado(s)${errores ? `, ${errores} con errores.` : '.'}` };
 }
 
-/** Filas para el Excel del filtro actual (item-masivos-export.php), con el nombre del centro; queda en la bitácora. */
+/** Filas para el Excel del filtro actual, con el nombre del centro; queda en la bitácora. */
 export async function exportarItems(q: Quien, f: FiltrosItem, p: Peticion) {
   const { where, p: prm } = whereItems(f);
   const rows = await sel(`SELECT ${COLS} ${JOINS} WHERE ${where} ORDER BY ${ORDEN_SQL[f.orden] ?? ORDEN_SQL.codigo} LIMIT 5000`, prm);

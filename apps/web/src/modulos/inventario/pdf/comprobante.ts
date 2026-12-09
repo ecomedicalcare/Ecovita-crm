@@ -3,7 +3,7 @@ import { h } from '../../evaluaciones/pdf/piezas';
 import { envolver } from '../../evaluaciones/pdf/hoja';
 import { AC, CSS_INV, dop, fdo, fh, membrete, num, pieInv } from './membrete';
 
-/** Comprobante de entrada, salida o ajuste (inventario-movimiento-pdf.php): datos, líneas con costo y subtotal, total y firmas. */
+/** Comprobante de entrada, salida o ajuste: datos, líneas con costo y subtotal, total y firmas. */
 export function documentoComprobante(c: CentroInv, d: ComprobanteInv) {
   const ent = d.tipo === 'entrada', trf = d.tipo === 'transferencia', aju = d.numero.startsWith('AJU-');
   const tit = trf ? 'TRANSFERENCIA ENTRE ALMACENES' : aju ? 'COMPROBANTE DE AJUSTE' : ent ? 'COMPROBANTE DE ENTRADA' : 'COMPROBANTE DE SALIDA', col = trf ? '#1d4ed8' : aju ? AC : ent ? '#047857' : '#c2410c';

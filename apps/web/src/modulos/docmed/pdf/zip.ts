@@ -3,7 +3,7 @@ import { api } from '@/lib/api';
 import { guardar, pdfBytes } from './bytes';
 
 /**
- * Descarga masiva en ZIP (indicaciones-pdf-masivo.php): un PDF por documento con el diseño de siempre, nombrado
+ * Descarga masiva en ZIP: un PDF por documento con el diseño de siempre, nombrado
  * Nombre_Apellido_IM_NUMERO_AAAAMMDD.pdf, más _manifiesto.txt y, si algo falló, _errores.txt. Máximo 200.
  */
 export interface AvanceZip { hechos: number; total: number; actual: string }

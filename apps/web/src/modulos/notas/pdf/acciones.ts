@@ -8,7 +8,7 @@ import { esperarImagenes, paginar } from '../../evaluaciones/pdf/paginar';
 import { documentoNota } from './documento';
 
 /**
- * PDF y ZIP de las notas (nota-evolucion-pdf.php y nota-evolucion-zip.php): ver (ventana imprimible, «Guardar como PDF»),
+ * PDF y ZIP de las notas: ver (ventana imprimible, «Guardar como PDF»),
  * descargar (Apellido_Nombre_CODIGO.pdf) y el ZIP de la selección o de todas las firmadas del filtro (máximo 500). La API
  * deja cada pedido en la bitácora.
  */

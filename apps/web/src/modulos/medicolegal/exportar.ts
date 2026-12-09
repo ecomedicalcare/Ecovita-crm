@@ -4,7 +4,7 @@ import { guardar } from '../docmed/pdf/bytes';
 import { exportar, type ExportDl, type FiltrosDl } from './api';
 
 /**
- * Exportaciones del filtro actual (documentos_legales_actions.php): CSV con «;» y BOM (exportar_csv) y Excel con membrete,
+ * Exportaciones del filtro actual: CSV con «;» y BOM (exportar_csv) y Excel con membrete,
  * encabezado fijo, autofiltro, título de impresión y hoja «Resumen» (exportar_xlsx con IvXlsx). Se arman en el navegador.
  */
 const EST: Record<string, string> = { firmado: 'Firmado', pendiente: 'Por firmar', anulado: 'Anulado', revocado: 'Revocado' };

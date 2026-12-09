@@ -13,7 +13,7 @@ import { logUsuario } from './registro';
 import { olvidarEstado } from '@/lib/auth/estado';
 
 /**
- * Acciones del superadministrador sobre la cuenta de otra persona (perfil.php?id=X): editar sus datos y su rol,
+ * Acciones del superadministrador sobre la cuenta de otra persona: editar sus datos y su rol,
  * contraseña temporal o enlace, forzar cambio, desbloquear, activar/desactivar, quitar su 2FA, límite de dispositivos,
  * cerrar sus sesiones y olvidar sus dispositivos. Nunca sobre uno mismo (la ruta ya lo impide).
  */

@@ -3,7 +3,7 @@ import { sel, uno, type Cliente } from '@/lib/pg';
 import { cfgNum, cfgTexto } from '../acceso/config';
 
 /**
- * Numeración de Configuraciones › Certificados (includes/certificados-numero.php): cert_prefijo, cert_formato_numero
+ * Numeración de Configuraciones › Certificados: cert_prefijo, cert_formato_numero
  * ({PREFIJO} {YYYY} {YY} {MM} y un correlativo {NNN…}), cert_numero_inicio. Siguiente = máximo existente + 1 sin choques.
  */
 const DEF = '{PREFIJO}-{YYYY}-{NNNNNN}';

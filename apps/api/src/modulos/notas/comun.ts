@@ -4,7 +4,7 @@ import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 
 /**
- * Piezas comunes de Notas de evolución (nota_evolucion_helpers.php). Las notas son un sub-recurso de Evaluación médica:
+ * Piezas comunes de Notas de evolución. Las notas son un sub-recurso de Evaluación médica:
  * mismos permisos (puede_ver/crear/eliminar_evaluaciones). Desde notas-1 una nota puede nacer también de una Consulta de
  * Historia clínica (docs/plan-flujo-clinico.md, F1). Todo con parámetros (el CRM armaba el SQL con texto escapado).
  */

@@ -2,7 +2,7 @@ import type { EstadoInformePacs } from './tipos.js';
 import type { TextosInforme } from './informe.js';
 
 /**
- * Lo que necesita el PDF del informe (pacs-pdf.php) además de lo escrito: centro, ajustes pacs_pdf_*, estudio, paciente,
+ * Lo que necesita el PDF del informe además de lo escrito: centro, ajustes pacs_pdf_*, estudio, paciente,
  * informe y firmante con firma y sellos incrustados (nunca rutas). `qr` solo existe con el informe firmado.
  */
 export type SelloTipoPacs = 'medico' | 'clinico' | 'ambos' | 'ninguno';
@@ -18,7 +18,7 @@ export interface PdfCtxPacs {
   medico: { titulo: string; nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null } | null;
   qr: string | null;
 }
-/** Verificación pública del QR (verificar-pacs.php): sin datos clínicos fuera del informe firmado y vigente. */
+/** Verificación pública del QR: sin datos clínicos fuera del informe firmado y vigente. */
 export interface ValidarPacs {
   estado: 'vigente' | 'vencido' | 'sin_firmar';
   numero: string; modalidad: string; tipo: string; region: string; solicitado: string; informado: string | null;

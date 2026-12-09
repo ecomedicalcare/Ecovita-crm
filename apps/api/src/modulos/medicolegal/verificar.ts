@@ -7,7 +7,7 @@ import { COLS_HUELLA, huellaCorta, integro } from './huella';
 import { permitir } from '@/lib/limites';
 
 /**
- * Verificación pública (documentos_legales_verificar.php) — lo mínimo: tipo, código, iniciales del paciente, procedimiento,
+ * Verificación pública — lo mínimo: tipo, código, iniciales del paciente, procedimiento,
  * médico, «Representante legal», fecha, estado y 16 caracteres del SHA-256. Nunca nombre completo, cédula, firmas ni texto.
  */
 export const urlVerificar = (origen: string, codigo: string, huella: string) => `${baseUrl(origen)}/validar/medico-legal?c=${encodeURIComponent(codigo)}&h=${huella}`;

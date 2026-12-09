@@ -61,7 +61,7 @@ function pascua(y: number): Date {
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const mas = (d: Date, n: number) => new Date(d.getTime() + n * 86400000);
 
-/** agFeriadosOficialesRD(): los feriados de la Ley 139-97 (los que se mueven, al lunes más cercano). */
+/** agFeriadosOficialesRD: los feriados de la Ley 139-97 (los que se mueven, al lunes más cercano). */
 export function feriadosOficialesRD(y: number): { fecha: string; nombre: string }[] {
   const mover = (f: string) => {
     const d = new Date(`${f}T00:00:00Z`), n = ((d.getUTCDay() + 6) % 7) + 1;

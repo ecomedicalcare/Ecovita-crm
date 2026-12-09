@@ -23,7 +23,7 @@ export const PERMISOS_ECOGNIA: Record<string, string> = { puede_supervisar_caja:
   // dash-2 (plan del Dashboard §3, aprobado 28-nov): «Ver como» otro perfil y «Personalizar su panel».
   puede_dashboard_ver_como: 'puede_configurar_sistema', puede_personalizar_dashboard: 'puede_ver_dashboard' };
 
-/** Roles con acceso total, igual que esSuperAdmin() en el CRM. */
+/** Roles con acceso total, igual que esSuperAdmin en el CRM. */
 export const ROLES_TOTALES = ['superadmin'] as const;
 export const esSuperAdmin = (rol: string | null | undefined) => rol === 'superadmin';
 
@@ -42,7 +42,7 @@ export function resolverPermisos(fila: Record<string, unknown> | null | undefine
 }
 
 /**
- * ¿Tiene el permiso? = tienePermiso() del CRM: superadmin siempre; «Gestión de usuarios» solo superadmin
+ * ¿Tiene el permiso? = tienePermiso del CRM: superadmin siempre; «Gestión de usuarios» solo superadmin
  * (aunque la columna esté en 1); los nombres viejos se traducen con los alias.
  */
 export function tienePermiso(permisos: readonly string[], rol: string | null | undefined, pedido: PermisoPedido): boolean {
@@ -54,6 +54,6 @@ export function tienePermiso(permisos: readonly string[], rol: string | null | u
   return !!padre && permisos.includes(padre);
 }
 
-/** ¿Tiene alguno? = tieneAlgunPermiso() del CRM. */
+/** ¿Tiene alguno? = tieneAlgunPermiso del CRM. */
 export const tieneAlgunPermiso = (permisos: readonly string[], rol: string | null | undefined, pedidos: readonly PermisoPedido[]) =>
   pedidos.some((p) => tienePermiso(permisos, rol, p));

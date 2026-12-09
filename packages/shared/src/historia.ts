@@ -1,5 +1,5 @@
 /**
- * Historia clínica (historia-clinica.php · historia-clinica-actions.php · includes/hc_helpers.php del CRM): expediente
+ * Historia clínica (historia-clinica-actions.php · includes/hc_helpers.php del CRM): expediente
  * acumulativo por paciente, consultas en borrador o cerradas (firmadas), antecedentes, alergias, medicación, vacunas y
  * signos vitales. Catálogos iguales a los del CRM; los tipos viajan entre la API y la web.
  */
@@ -56,7 +56,7 @@ export const FILTROS_HC = ['todos', 'mios', 'borradores', 'control', 'alergias',
 export type FiltroHc = (typeof FILTROS_HC)[number];
 export const MOTIVOS_FIN = ['Tratamiento completado', 'Suspendido por el médico', 'Efecto adverso', 'Cambio de medicamento', 'Abandono del paciente'];
 
-/** IMC (peso kg, talla cm), como hc_imc(): fuera de 5–120 no se acepta. */
+/** IMC (peso kg, talla cm), como hc_imc: fuera de 5–120 no se acepta. */
 export function imc(peso: number | null | undefined, talla: number | null | undefined): number | null {
   if (!peso || !talla || peso <= 0 || talla < 30) return null;
   const v = Math.round((peso / (talla / 100) ** 2) * 10) / 10;

@@ -4,7 +4,7 @@ import { DESCRIPCION_MODULO, NOVEDADES_AYUDA, PREGUNTAS_AYUDA } from '@ecovita/s
 import { Boton, BotonEnlace, Icono, toast } from '@/kit';
 import { rutaDe, type Atajo, type ModuloCrm } from '@/marco/catalogo';
 
-/** Piezas del Centro de ayuda (ayuda.php): módulos, preguntas, atajos, novedades y contacto. */
+/** Piezas del Centro de ayuda: módulos, preguntas, atajos, novedades y contacto. */
 export const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 export const coincide = (q: string, ...textos: string[]) => { const p = norm(q).split(/\s+/).filter(Boolean); const t = norm(textos.join(' ')); return p.every((w) => t.includes(w)); };
 

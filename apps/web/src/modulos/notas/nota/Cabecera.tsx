@@ -4,7 +4,7 @@ import { Icono } from '@/kit';
 import { rutaHc } from '../../historia/rutas';
 import * as api from './api';
 
-/** Migas y encabezado común (nota-evolucion.php): paciente, edad · sexo, documento, origen y, si hay, la nota con su estado. */
+/** Migas y encabezado común: paciente, edad · sexo, documento, origen y, si hay, la nota con su estado. */
 export function Cabecera({ o, titulo, ico, nota, extra }: { o: OrigenNotaInfo; titulo: string; ico: string; nota?: React.ReactNode; extra?: React.ReactNode }) {
   const sexo = o.paciente.sexo === 'F' ? 'Femenino' : o.paciente.sexo === 'M' ? 'Masculino' : '';
   return (

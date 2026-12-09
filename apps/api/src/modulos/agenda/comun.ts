@@ -5,7 +5,7 @@ import { cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 
-/** Piezas comunes de la Agenda (api-agenda.php): permisos, fechas de Santo Domingo, duración, festivos y la fila de cita. */
+/** Piezas comunes de la Agenda: permisos, fechas de Santo Domingo, duración, festivos y la fila de cita. */
 export interface Quien { uid: number; claims: AccessClaims }
 export const puede = (q: Quien, p: PermisoPedido) => tienePermiso(q.claims.permisos, q.claims.rol, p);
 export const exigir = (ok: boolean, msg = 'No tienes permiso para esta acción.') => { if (!ok) throw new HttpError(403, msg, 'sin_permiso'); };
@@ -55,7 +55,7 @@ export const facturaVigente = async (id: number, c?: Cliente) => (await uno<{ n:
   WHERE cita_id = :id AND tipo = 'factura' AND estado <> 'anulada' AND deleted_at IS NULL LIMIT 1`, { id }, c))?.n ?? '';
 
 /** ¿Ya se aplicó la migración 016 (descuento por estudio)? Hasta que el superadmin la corra desde /migracion, todo
- *  funciona como antes (sin descuento por línea). Se pregunta una vez. */
+ * funciona como antes (sin descuento por línea). Se pregunta una vez. */
 let desc16: Promise<boolean> | null = null;
 export const hayDescEstudio = () => (desc16 ??= uno<{ n: number }>(`SELECT count(*)::int AS n FROM information_schema.columns
     WHERE table_schema = 'agenda' AND table_name = 'cita_estudios' AND column_name = 'descuento_tipo'`).then((r) => Number(r?.n ?? 0) > 0).catch(() => false));

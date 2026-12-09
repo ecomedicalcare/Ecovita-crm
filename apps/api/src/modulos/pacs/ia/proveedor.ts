@@ -3,7 +3,7 @@ import type { ConfigIa } from '../../evaluaciones/ia';
 import { err } from '../comun';
 
 /**
- * Llamada al proveedor de IA del asistente radiológico (pacs-ai.php): Claude con el SDK oficial o Gemini por REST,
+ * Llamada al proveedor de IA del asistente radiológico: Claude con el SDK oficial o Gemini por REST,
  * con la clave y el modelo de Configuraciones › IA y APIs (los mismos de Evaluación médica). La clave nunca sale del
  * servidor. Los errores se traducen a mensajes claros (pacsTraducirErrorIA del CRM).
  */

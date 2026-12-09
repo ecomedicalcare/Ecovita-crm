@@ -1,4 +1,4 @@
-/** Respuesta de /api/publico/certificado (validar-certificado.php). */
+/** Respuesta de /api/publico/certificado. */
 export interface CentroVal { nombre: string; logo: string; rnc: string; telefono: string; whatsapp: string; direccion: string }
 export interface ValCert {
   estado: 'activo' | 'vencido' | 'anulado'; numero: string; token: string; tipo: string; idioma: string; idioma_info: { nombre: string; bandera: string };

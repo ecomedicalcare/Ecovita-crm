@@ -2,7 +2,7 @@ import { CLAVES_CONTADORES, type ContadoresMenu } from '@ecovita/shared';
 import { num, uno } from '@/lib/pg';
 
 /**
- * Contadores del menú lateral = obtenerContadoresSidebar() de includes/sidebar.php, sobre PostgreSQL: mismas claves,
+ * Contadores del menú lateral = obtenerContadoresSidebar de includes/sidebar.php, sobre PostgreSQL: mismas claves,
  * 0 si una consulta falla y caché de 5 minutos. Los generales se comparten entre usuarios; las tareas
  * («tuyas») se calculan por usuario.
  */

@@ -2,7 +2,7 @@ import { cfg, cfgBool, cfgNum, cfgTexto } from './config';
 import { marcaPropia } from '../marco/marcaPropia';
 
 /**
- * Políticas de acceso = seg_politica() de includes/auth_seguridad.php (Configuraciones › Seguridad), con los mismos
+ * Políticas de acceso = seg_politica de includes/auth_seguridad.php (Configuraciones › Seguridad), con los mismos
  * valores por defecto y los mismos topes. Las constantes de config.php del CRM (MAX_LOGIN_ATTEMPTS, LOGIN_TIMEOUT,
  * TRUSTED_DEVICE_DAYS) no existen aquí: se usan sus valores por defecto (5, 900, 30).
  */
@@ -75,7 +75,7 @@ export function requisitosPassword(p: Politica): Record<string, [string, number 
 }
 
 /**
- * Nombre de la clínica y logos para las pantallas de acceso (login.php / auth_layout.php). Los logos son los de la
+ * Nombre de la clínica y logos para las pantallas de acceso. Los logos son los de la
  * marca propia de la empresa (Configuración › Logo y empresa); vacíos = la web muestra la marca Ecognia.
  */
 export async function marcaAcceso() {

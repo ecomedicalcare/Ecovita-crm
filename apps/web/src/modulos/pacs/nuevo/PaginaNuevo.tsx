@@ -12,7 +12,7 @@ import '../pacs.css';
 import './nuevo.css';
 
 /**
- * Nuevo estudio de imagen (pacs.php?modo=nuevo[&paciente_id=N]): 1 paciente (preseleccionado desde otra pantalla),
+ * Nuevo estudio de imagen: 1 paciente (preseleccionado desde otra pantalla),
  * 2 estudio, 3 prioridad y notas, con el resumen en vivo y la barra fija. Valida con avisos claros (paciente primero).
  * Al crear abre el visor del estudio (hasta pacs-2, en el CRM) y vuelve a la lista.
  */

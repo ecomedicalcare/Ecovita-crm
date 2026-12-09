@@ -15,7 +15,7 @@ import './notas.css';
 import './notas-2.css';
 
 /**
- * Notas de evolución · inicio del módulo (notas-evolucion-lista.php, notas-1): indicadores, análisis con período,
+ * Notas de evolución · inicio del módulo (notas-1): indicadores, análisis con período,
  * filtros en la URL, tabla de 10 por página con selección, menú ⋯ y vista rápida, CSV del filtro y papelera (una,
  * selección o el filtro con doble aviso). «Nueva nota» busca una evaluación finalizada o una consulta (F1).
  */

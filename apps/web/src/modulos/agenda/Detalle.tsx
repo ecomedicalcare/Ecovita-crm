@@ -22,7 +22,7 @@ export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confi
 interface Props { base: CitaAgenda | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void }
 const wa = (t: string, n: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${n.split(' ')[0]}, le escribimos de la clínica sobre su cita.`)}`;
 
-/** Recordatorio o SMS a mano (api-agenda.php: recordatorio / enviar_sms_manual). */
+/** Recordatorio o SMS a mano (recordatorio / enviar_sms_manual). */
 async function avisar(accion: 'recordatorio' | 'sms_manual', datos: Record<string, unknown> & { id?: number }) {
   try { toast('ok', (await enviar(accion, datos)).msg, { ms: 7000 }); } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo enviar.'); }
 }

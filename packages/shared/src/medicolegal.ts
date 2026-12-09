@@ -1,4 +1,4 @@
-/** Documentos médico-legales (documentos_legales.php): bandeja, detalle, PDF y verificación. */
+/** Documentos médico-legales: bandeja, detalle, PDF y verificación. */
 export type EstadoDl = 'pendiente' | 'firmado' | 'revocado' | 'anulado';
 export interface FilaDl {
   id: number; codigo: string; estado: string; estado_ef: EstadoDl; fecha_firma: string | null; creado: string | null; tipo_doc: string; template_id: number;
@@ -51,7 +51,7 @@ export interface VerificacionDl {
   doc: { tipo: string; codigo: string; paciente: string; procedimiento: string; medico: string; representante: boolean; fecha: string | null;
     revocado: string | null; estado: string; sha: string } | null;
 }
-/** Pantalla de ver y firmar (consentimiento_informado.php). */
+/** Pantalla de ver y firmar. */
 export interface MedicoFirmaDl { id: number; nombre: string; cmd: string; especialidad: string; sexo: string; firma: string | null }
 export interface PrepFirmaDl {
   modo: 'nuevo' | 'pendiente' | 'ver'; doc: DetalleDl | null; contenido: string; procedimiento: string; ahora: string;

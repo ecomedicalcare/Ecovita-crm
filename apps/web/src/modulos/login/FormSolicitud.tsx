@@ -40,7 +40,7 @@ export function FormSolicitud({ cfg, activo, oscuro, avisar, limpiar, latir, alT
     latir('is-rapido', 1600);
   };
 
-  /** validar() de login.js: requeridos, correo, patrón del usuario, medidor y confirmación. */
+  /** validar de login.js: requeridos, correo, patrón del usuario, medidor y confirmación. */
   const validar = () => {
     const malo: Partial<Record<keyof Campos, boolean>> = {
       nombre: !v.nombre.trim(),

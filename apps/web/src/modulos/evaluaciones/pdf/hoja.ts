@@ -5,7 +5,7 @@ import { firmas } from './seccionesC';
 import { estadoDe, nombrePac, type DocEval } from './tipos';
 
 /**
- * El documento de la evaluación (evaluacion-medica-pdf.php): carta (215.9 × 279.4 mm) con los márgenes del mPDF del CRM
+ * El documento de la evaluación: carta (215.9 × 279.4 mm) con los márgenes del mPDF del CRM
  * (11 arriba, 13 a los lados, 17 abajo con el pie), marca de agua BORRADOR / ANULADA / VISTA PREVIA y el pie con el centro,
  * el código, el paciente, «Confidencial» y «Página X de Y». `paginar` reparte el `.flujo` en hojas al abrirse.
  */

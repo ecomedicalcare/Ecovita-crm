@@ -5,7 +5,7 @@ import { listarIdiomas } from './idiomas';
 import { DESDE, DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, JOIN_MED, SQL_MED, filtros, fmtCedula, idioma, puede, titulo, type Quien } from './comun';
 import { ponerCobro } from '../clinico/cobroListas';
 
-/** Lecturas de la lista de Certificados (certificados.php · modo lista, pulso y datos del formulario). */
+/** Lecturas de la lista de Certificados (modo lista, pulso y datos del formulario). */
 const POR = 15;
 const n = async (sql: string, p: Record<string, unknown> = {}) => Number((await uno<{ n: number }>(sql, p))?.n ?? 0);
 

@@ -1,7 +1,7 @@
 import type { IdiomaCert, TipoCert } from '@ecovita/shared';
 import { DEFAULTS_ADMIN } from './defaults';
 
-/** Marcadores y HTML seguro de la página de Plantillas (certificados-plantillas-admin.php). */
+/** Marcadores y HTML seguro de la página de Plantillas. */
 export interface FilaPla { tipo: TipoCert; idioma: IdiomaCert; contenido: string; fecha: string }
 export const MARCADORES: [string, string, boolean][] = [
   ['[NOMBRE]', 'Nombre y apellido completo del paciente', true],

@@ -7,7 +7,7 @@ import { sanear } from './plantillas';
 import { construirSnapshot, marcarTitulosNumerados, medicoInfo } from './snapshot';
 
 /**
- * Lo que necesita la pantalla de ver y firmar (consentimiento_informado.php): documento existente (?doc) o nuevo
+ * Lo que necesita la pantalla de ver y firmar: documento existente (?doc) o nuevo
  * (?paciente&plantilla&proc&medico&eval), el texto (congelado o la plantilla con los datos), las reglas de
  * Configuraciones › Documentos legales, la clínica, el director y el sello. Ver pide «ver»; firmar pide «crear».
  */

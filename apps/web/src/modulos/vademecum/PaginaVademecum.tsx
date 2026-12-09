@@ -17,7 +17,7 @@ import './vademecum.css';
 import './vademecum-2.css';
 
 /**
- * Vademécum (vademecum.php): el catálogo de medicamentos que alimenta las recetas. Pulso del catálogo, vistas (todos,
+ * Vademécum: el catálogo de medicamentos que alimenta las recetas. Pulso del catálogo, vistas (todos,
  * con receta, venta libre, controlados, fichas incompletas, desactivados), búsqueda con «/», categoría, forma y orden,
  * chips de categorías, ficha técnica con uso real y «Recetar», nuevo/editar, desactivar/reactivar, importar y Excel.
  * URL como el CRM: ?q ?vista ?categoria ?forma ?orden ?ver=ID (y ?controlado=1 de la versión vieja).

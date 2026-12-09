@@ -3,9 +3,9 @@ import { ESPECIALIDAD_EN, ETIQUETAS, NACIONALIDAD_EN } from './diccionario';
 import { encabezadoOtro, esFijo, especialidadOtro, etiquetaOtro, pieOtro } from './otros';
 
 /**
- * Textos del PDF (certificados-pdf.php + includes/certificados-helpers.php): encabezado auto-generado (médico + paciente),
+ * Textos del PDF: encabezado auto-generado (médico + paciente),
  * cuerpo guardado (con [NOMBRE] [ARTÍCULO] [TRATAMIENTO]), pie de fecha y observaciones. La rama 'es' es la lógica original
- * sin cambiar una coma; 'en' usa encabezadoCertEN() / pieCertEN().
+ * sin cambiar una coma; 'en' usa encabezadoCertEN / pieCertEN.
  */
 export const h = (v: unknown) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 export const etq = (k: string, i: IdiomaCert) => (esFijo(i) ? ETIQUETAS[k]?.[i as 'es' | 'en'] ?? ETIQUETAS[k]?.es ?? k : etiquetaOtro(k, i));

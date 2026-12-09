@@ -1,4 +1,4 @@
-/* ══ Carnet del paciente con QR (pacientes-carnet.php) · /pacientes/carnet ══════════════════════════════════════════
+/* ══ Carnet del paciente con QR · /pacientes/carnet ══════════════════════════════════════════
    Documento para imprimir: tamaño CR80 en mm. El color va por sexo (rosado/azul) y, sin sexo, la paleta elegida. */
 @page { size: 85.6mm 54mm; margin: 0; }
 .cnt-page { min-height: 100vh; padding: 0 0 2rem; background: var(--body-bg, #e2e8f0); color: var(--ck-text, #0f172a); -webkit-print-color-adjust: exact; print-color-adjust: exact; }

@@ -1,9 +1,9 @@
 import type { LlamadoTv, OpcionesTv } from '@ecovita/shared';
 
 /**
- * Timbre y voz de la pantalla de turnos (agenda-tv.php): tres notas ascendentes que se oyen en toda la sala y la mejor
+ * Timbre y voz de la pantalla de turnos: tres notas ascendentes que se oyen en toda la sala y la mejor
  * voz en español disponible (dominicana → latina → España). El navegador exige un gesto (toque u «OK» del control)
- * antes de sonar: `activar()` lo aprovecha y desbloquea también la voz en Safari / iPad.
+ * antes de sonar: `activar` lo aprovecha y desbloquea también la voz en Safari / iPad.
  */
 const hayVoz = typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 let ctx: AudioContext | null = null;

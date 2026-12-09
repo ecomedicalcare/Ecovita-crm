@@ -1,11 +1,11 @@
 /**
  * Lo que el script corto del inicio de sidebar.php hace ANTES de pintar (Rondas 57 y 61), salvo el tema, que ya aplica
- * iniciarTema() del kit con la misma regla:
- *   · html.crm-sin-anim: sin transiciones del menú hasta que la página terminó de cargar (lo quita crm-nav.js).
- *   · Preferencias de «Personalizar» guardadas en localStorage «crmPrefs» → data-shell="v2", data-pal, data-side,
- *     data-density, data-container, data-current, data-motion y data-glass (el estilo nuevo vive bajo esos atributos).
- *   · La capa de la corriente de fondo (.crm-bg-flow) como primer hijo del <body>.
- * El estado fijado/colapsado del menú lo lee useEstadoBarra() al crear la barra, así que tampoco se desliza al cargar.
+ * iniciarTema del kit con la misma regla:
+ * · html.crm-sin-anim: sin transiciones del menú hasta que la página terminó de cargar (lo quita crm-nav.js).
+ * · Preferencias de «Personalizar» guardadas en localStorage «crmPrefs» → data-shell="v2", data-pal, data-side,
+ * data-density, data-container, data-current, data-motion y data-glass (el estilo nuevo vive bajo esos atributos).
+ * · La capa de la corriente de fondo (.crm-bg-flow) como primer hijo del <body>.
+ * El estado fijado/colapsado del menú lo lee useEstadoBarra al crear la barra, así que tampoco se desliza al cargar.
  */
 import { aplicarColoresCorriente, montarCorriente } from './corriente';
 import { pintarApariencia, type Apariencia } from './personalizar/estilos';
@@ -54,7 +54,7 @@ export function aplicarPreferencias(p: PreferenciasCrm = leerPreferencias()) {
   d.setAttribute('data-lista-raya', l?.rayado ? 'on' : 'off');
   d.setAttribute('data-lista-fija', l?.cabeceraFija === false ? 'off' : 'on');
   d.setAttribute('data-lista-hover', l?.resaltar === false ? 'off' : 'on');
-  // Las piezas que pintan con JS (gráficas) se repintan con la paleta nueva: usePaleta() del kit escucha este aviso
+  // Las piezas que pintan con JS (gráficas) se repintan con la paleta nueva: usePaleta del kit escucha este aviso
   window.dispatchEvent(new CustomEvent('crm:preferencias', { detail: p }));
 }
 

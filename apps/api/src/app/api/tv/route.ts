@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex, nofollow' } };
 
 /**
- * GET /api/tv — estado de la sala para la pantalla de turnos (agenda-tv.php?json=1).
+ * GET /api/tv — estado de la sala para la pantalla de turnos.
  * Con ?t=<clave de la pantalla>: sin sesión (TV / tablet de la sala). Sin clave: sesión con «Ver citas» (vista previa).
  */
 const conSesion = conAuth('puede_ver_citas', async () => json(await estadoTv(), SIN_CACHE));

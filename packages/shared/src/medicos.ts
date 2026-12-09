@@ -2,7 +2,7 @@ import type { CentroInv } from './inventario-tipos.js';
 import { z } from 'zod';
 
 /**
- * Médicos (medicos.php · medicos-actions.php · includes/medicos_helpers.php del CRM): directorio, consultorio de cada
+ * Médicos (medicos-actions.php · includes/medicos_helpers.php del CRM): directorio, consultorio de cada
  * médico («Mi día», pacientes con su evolución, consultas, agenda, horario, firma y sello, perfil) y su vínculo con el
  * usuario del CRM (admin_users.id = medicos.admin_user_id): Mi perfil y Usuarios lo muestran.
  */
@@ -164,7 +164,7 @@ export const especialidadSchema = z.object({
 /** Título según el sexo (md_titulo). */
 export const tituloMedico = (sexo: string | null | undefined) => (String(sexo ?? '').toUpperCase() === 'F' ? 'Dra.' : 'Dr.');
 
-/** Ficha del médico en PDF (medico-ficha-pdf.php) con las opciones de Configuraciones › Médicos y especialidades. */
+/** Ficha del médico en PDF con las opciones de Configuraciones › Médicos y especialidades. */
 export interface FichaMedicoPdf {
   centro: CentroInv; medico: Medico; firma: string | null; sello: string | null; selloCentro: string | null;
   director: { nombre: string; exequatur: string; cmd: string; cargo: string; firma: string | null };

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Pacientes (pacientes.php + includes/pacientes_helpers.php): filtros de la lista, fila, pulso y gráficas.
+ * Pacientes: filtros de la lista, fila, pulso y gráficas.
  * La completitud del expediente pesa: documento 20, nacimiento 15, teléfono 15, correo 10, dirección 10, HC 30.
  */
 export const CHIPS_PACIENTES = ['nuevos', 'sin_hc', 'con_hc', 'incompletos', 'saldo', 'estudio', 'cert', 'receta'] as const;

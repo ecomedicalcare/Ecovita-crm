@@ -9,7 +9,7 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 aplicarTemaChart(Chart as never);
 
 /**
- * Pulso del servicio (pacs.php · RONDA 12): hoy con sus hechos y la mini semana, 30 días por modalidad (barras
+ * Pulso del servicio (RONDA 12): hoy con sus hechos y la mini semana, 30 días por modalidad (barras
  * apiladas), flujo de trabajo por estado, vigencia de los informes firmados y radiólogos (90 días). Cada cifra filtra.
  */
 const Grafica = memo(function Grafica({ serie }: { serie: PulsoPacs['serie'] }) {

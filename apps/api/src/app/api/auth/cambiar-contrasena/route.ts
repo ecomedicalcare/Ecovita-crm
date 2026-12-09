@@ -11,7 +11,7 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 export const runtime = 'nodejs';
 
 /**
- * POST /api/auth/cambiar-contrasena — el paso obligatorio (cambiar-contrasena.php). Responde con la sesión renovada
+ * POST /api/auth/cambiar-contrasena — el paso obligatorio. Responde con la sesión renovada
  * (ya sin el paso pendiente) y el destino; si la cuenta se bloqueó por fallos, cierra la sesión y manda al login.
  */
 export const POST = conAuth(null, async (req, { usuarioId }) => {

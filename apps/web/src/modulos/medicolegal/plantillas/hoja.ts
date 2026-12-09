@@ -4,7 +4,7 @@ import { estampar, firma, preparar, REDUCIDO } from '../firma/sello';
 import { marcarTitulos, type CfgPl } from './tipos';
 
 /**
- * TplHoja (documentos_legales_plantillas.php): UNA hoja para la vista en vivo, «Previsualizar» y el ojo de la lista, con un
+ * TplHoja: UNA hoja para la vista en vivo, «Previsualizar» y el ojo de la lista, con un
  * paciente de ejemplo. Mismo orden que el documento real; «Probar el sellado»: cada firma entra con su marca y cae el sello.
  */
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

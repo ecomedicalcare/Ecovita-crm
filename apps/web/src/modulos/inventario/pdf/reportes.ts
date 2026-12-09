@@ -4,7 +4,7 @@ import { envolver } from '../../evaluaciones/pdf/hoja';
 import { AC, CSS_INV, dop, fdo, fh, kpis, membrete, num, pieInv } from './membrete';
 
 /**
- * Reportes del inventario (inventario-pdf.php, carta con membrete): existencias valorizadas por categoría, reposición (lista
+ * Reportes del inventario (carta con membrete): existencias valorizadas por categoría, reposición (lista
  * de compras con lo sugerido), movimientos del período, consumo por área, vencimientos y la hoja de conteo (ciega opcional).
  */
 export const TITULOS: Record<TipoRepInv, [string, string]> = {

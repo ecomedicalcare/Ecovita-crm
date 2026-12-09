@@ -9,7 +9,7 @@ import { recordatorioPacs } from '@/modulos/pacs/retencion/recordatorio';
 export const runtime = 'nodejs';
 
 /**
- * POST /api/cron/agenda — tarea programada de la Agenda (= cron-recordatorios-agenda.php) y del recordatorio de PACS (cron-recordatorios-pacs.php). La llama el programador del
+ * POST /api/cron/agenda — tarea programada de la Agenda (= cron-recordatorios-agenda.php) y del recordatorio de PACS. La llama el programador del
  * servidor cada 30 min con el encabezado «X-Cron-Key: <CRON_SECRET>». Sin CRON_SECRET en el .env la ruta no existe.
  * Además, nada se envía mientras el interruptor «envíos automáticos de Ecognia» esté apagado (hasta el corte).
  */

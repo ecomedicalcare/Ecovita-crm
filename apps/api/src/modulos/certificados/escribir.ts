@@ -9,7 +9,7 @@ import { codigoCorto, siguienteNumero } from './numero';
 import { fin13Activo } from '../clinico/ordenes';
 import { ordenCert } from './emision';
 
-/** Escrituras (certificados-actions.php): crear, editar, anular, papelera, restaurar y cambiar idioma. Todo en la bitácora. */
+/** Escrituras: crear, editar, anular, papelera, restaurar y cambiar idioma. Todo en la bitácora. */
 type I = Record<string, unknown>;
 const txt = (v: unknown, max = 5000) => String(v ?? '').replace(/<[^>]*>/g, '').trim().slice(0, max);
 const ent = (v: unknown, min: number, max: number) => { const n = Number(v); return v === '' || v == null || !Number.isFinite(n) ? null : Math.min(max, Math.max(min, Math.round(n))); };

@@ -1,6 +1,6 @@
 import type { EstadoPacs, ModalidadPacs, PestanaPacs, PrioridadPacs } from './catalogo.js';
 
-/** PACS · tipos de la lista, el pulso, la historia de imágenes y el estudio (pacs-actions.php). */
+/** PACS · tipos de la lista, el pulso, la historia de imágenes y el estudio. */
 export interface FiltrosPacs {
   q: string; tab: PestanaPacs | ''; modalidad: ModalidadPacs | ''; medico: number; urgente: boolean;
   desde: string; hasta: string; vigencia: string; vista: 'paciente' | 'estudio';

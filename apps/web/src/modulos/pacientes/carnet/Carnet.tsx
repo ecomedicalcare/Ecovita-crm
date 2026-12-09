@@ -6,7 +6,7 @@ import { urlArchivo } from '@/lib/archivos';
 import '@/kit/estilos/modulos/pacientes-carnet.css';
 
 /**
- * Carnet tamaño cédula (CR80 · 85,6 × 54 mm), frente y dorso (pacientes-carnet.php). El color sigue el sexo
+ * Carnet tamaño cédula (CR80 · 85,6 × 54 mm), frente y dorso. El color sigue el sexo
  * (rosado / azul) y, si no se indicó, la paleta de Personalizar. El QR se genera aquí mismo: el CRM, si fallaba su
  * librería del CDN, mandaba la dirección del expediente a un servicio externo de QR (corregido).
  */

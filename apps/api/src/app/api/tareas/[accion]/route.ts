@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/tareas/:accion — lecturas de Tareas (agenda-tareas-actions.php). */
+/** GET /api/tareas/:accion — lecturas de Tareas. */
 export const GET = conAuth<P>('puede_ver_tareas', async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams;
   const q = { uid: ctx.usuarioId, claims: ctx.claims };

@@ -6,7 +6,7 @@ import { NO_CACHE, idDe, quien } from '@/modulos/medicos/rutas';
 
 export const runtime = 'nodejs';
 
-/** GET /api/medicos/:id/ficha_pdf — datos de la ficha en PDF (medico-ficha-pdf.php); queda en la bitácora. */
+/** GET /api/medicos/:id/ficha_pdf — datos de la ficha en PDF; queda en la bitácora. */
 export const GET = conAuth<{ id: string }>(null, async (req, ctx, p) => {
   const f = await fichaPdf(quien(ctx), idDe(p.id), peticionDe(req));
   if (!f) throw new HttpError(404, 'Médico no encontrado.', 'no_encontrado');

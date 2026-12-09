@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 
 /**
  * POST /api/pacientes/hc-masivo { ids } | { filtros } — historias clínicas (hasta 100) para el ZIP de PDF
- * (pacientes-pdf-masivo.php). La web arma los PDF y el ZIP; aquí se leen los datos y queda en la bitácora.
+ *. La web arma los PDF y el ZIP; aquí se leen los datos y queda en la bitácora.
  */
 export const POST = conAuth('puede_ver_historia_clinica', async (req, { usuarioId }) => {
   const b = hcMasivoSchema.parse(await req.json().catch(() => ({})));

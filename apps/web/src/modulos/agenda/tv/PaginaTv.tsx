@@ -11,7 +11,7 @@ import '@/estilos/modulo-agenda.css';
 import { TV } from './clases';
 
 /**
- * Pantalla de turnos de la sala de espera (agenda-tv.php). Con /tv?t=<clave> no pide iniciar sesión (TV / tablet);
+ * Pantalla de turnos de la sala de espera. Con /tv?t=<clave> no pide iniciar sesión (TV / tablet);
  * sin clave es la vista previa con la sesión del CRM. Muestra quién pasa ahora y la cola por orden de llegada, anuncia
  * cada llamado (aviso grande + timbre + voz), mantiene la pantalla encendida, esconde el cursor y entra a pantalla
  * completa con doble toque. Fuera de horario y sin nadie en la sala: «Cerrado · abrimos …».

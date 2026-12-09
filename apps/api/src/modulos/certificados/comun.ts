@@ -4,7 +4,7 @@ import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 
-/** Piezas comunes de Certificados médicos (certificados.php / certificados-actions.php). */
+/** Piezas comunes de Certificados médicos. */
 export interface Quien { uid: number; claims: AccessClaims }
 export const puede = (q: Quien, p: PermisoPedido) => tienePermiso(q.claims.permisos, q.claims.rol, p);
 export const exigir = (ok: boolean, msg = 'No tienes permiso para realizar esta acción.') => { if (!ok) throw new HttpError(403, msg, 'sin_permiso'); };
@@ -15,7 +15,7 @@ export const DIAS_POR_VENCER = 15;
 /** Código de idioma del certificado: 'es', 'en' o uno creado en Plantillas → Idiomas (fr, pt, pt-br…). Lo desconocido es 'es'. */
 export const idioma = (v: unknown) => { const c = String(v ?? '').trim().toLowerCase(); return /^[a-z]{2,3}(-[a-z]{2})?$/.test(c) ? c : 'es'; };
 
-/** Estado efectivo: activo / por_vencer (≤ 15 días) / vencido / anulado, como certEstadoEfectivo(). */
+/** Estado efectivo: activo / por_vencer (≤ 15 días) / vencido / anulado, como certEstadoEfectivo. */
 export const EFECTIVO = `CASE WHEN c.estado = 'anulado' THEN 'anulado'
   WHEN c.estado = 'vencido' OR (c.estado = 'activo' AND c.fecha_vencimiento < current_date) THEN 'vencido'
   WHEN c.estado = 'activo' AND c.fecha_vencimiento <= current_date + ${DIAS_POR_VENCER} THEN 'por_vencer' ELSE coalesce(c.estado, 'activo') END`;

@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Icono, nf } from '@/kit';
 
 /**
- * Pulso (indicaciones.php): emitidos este mes con su reparto por tipo, la serie de los últimos 30 días (barras
+ * Pulso: emitidos este mes con su reparto por tipo, la serie de los últimos 30 días (barras
  * apiladas por tipo) y la vigencia de los últimos 120 días. Se actualiza solo cada 30 segundos.
  */
 export function Pulso({ r, tipos }: { r: ResumenDocs | undefined; tipos: TipoDoc[] }) {
@@ -46,7 +46,7 @@ export function Pulso({ r, tipos }: { r: ResumenDocs | undefined; tipos: TipoDoc
 }
 
 /** Mientras llega el resumen: las mismas tres columnas con el alto del pulso real, para que lo de abajo no salte
- *  al llegar los datos (plan de rendimiento, fase 2). */
+ * al llegar los datos (plan de rendimiento, fase 2). */
 const BARRA = 'animate-none animable:animate-pulse bg-foreground/8 dark:bg-foreground/12';
 function PulsoCargando() {
   return (

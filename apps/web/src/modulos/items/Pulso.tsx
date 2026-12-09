@@ -2,7 +2,7 @@ import type { PulsoItems, VistaItem } from '@ecovita/shared';
 import { Contador, Icono, nf } from '@/kit';
 import { hace, rd } from './util';
 
-/** Pulso del catálogo (item.php · RONDA 12): totales, ítems por categoría, salud del stock y valor del inventario. Cada cifra filtra. */
+/** Pulso del catálogo (RONDA 12): totales, ítems por categoría, salud del stock y valor del inventario. Cada cifra filtra. */
 interface Props { d: PulsoItems | undefined; vista: (v: VistaItem) => void; estado: (e: 'inactivo') => void; categoria: (id: number) => void }
 
 export function PulsoItemsCard({ d, vista, estado, categoria }: Props) {

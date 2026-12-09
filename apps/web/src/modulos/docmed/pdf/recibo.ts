@@ -6,7 +6,7 @@ import { toast } from '@/kit';
 import { escribirDoc } from '@/lib/ventanaDoc';
 
 /**
- * Recibo QR de la indicación (indicaciones-recibo.php), igual al del CRM: comprobante para impresora térmica de 80 o
+ * Recibo QR de la indicación, igual al del CRM: comprobante para impresora térmica de 80 o
  * 58 mm (Configuraciones › Indicación médica › «Recibo QR»), timbrado con el centro, el paciente, el documento y su
  * vigencia, y el QR grande para descargar o verificar. NO es de pago. ?demo da el de muestra para Configuraciones.
  */

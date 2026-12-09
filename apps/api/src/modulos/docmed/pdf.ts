@@ -8,7 +8,7 @@ import { tipoDoc } from './tipos';
 import { clasificar, fmtCedula, fmtTel, hoyRd, signosLeer, vigencia } from './util';
 
 /**
- * Datos del PDF (indicaciones-pdf.php): el documento, el paciente (con ARS y póliza), el médico (firma, sello y su
+ * Datos del PDF: el documento, el paciente (con ARS y póliza), el médico (firma, sello y su
  * forma), el centro y los ajustes de Configuraciones. El diseño lo pinta la web con el MISMO HTML del CRM.
  * Cada impresión suma al contador (veces_impresa) y la primera fija fecha_impresion, como el CRM.
  */

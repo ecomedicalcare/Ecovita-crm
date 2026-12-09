@@ -9,7 +9,7 @@ import { politica } from './politica';
 import { redFrenada, registrarIntentoFallido, retardoFallo, segLog, type Peticion } from './registro';
 
 /**
- * Inicio de sesión con usuario o correo + contraseña = procesarLogin() de includes/auth.php, regla por regla:
+ * Inicio de sesión con usuario o correo + contraseña = procesarLogin de includes/auth.php, regla por regla:
  * freno por red; usuario inexistente con el mismo tiempo de respuesta; bloqueo (salvo desde el dispositivo de
  * confianza con la contraseña correcta); contador compartido con el CRM; cuenta inactiva / pendiente / sin confirmar
  * (solo a quien sabe la contraseña); hash viejo → se rehace; 2FA si la tiene y no es dispositivo de confianza.
@@ -33,7 +33,7 @@ interface Fila {
   aprobado_en: Date | null;
 }
 
-/** auth_estado_inactivo(): solo se muestra a quien dio la contraseña correcta. */
+/** auth_estado_inactivo: solo se muestra a quien dio la contraseña correcta. */
 export function estadoInactivo(u: Pick<Fila, 'origen' | 'email_verificado_en' | 'aprobado_en'>) {
   if (u.origen === 'registro' && !u.email_verificado_en) {
     return { codigo: 'verificar_correo', error: 'Confirma tu correo: te enviamos un enlace al registrarte. Revisa también la carpeta de spam.' };
@@ -113,7 +113,7 @@ export async function procesarLogin(usuarioCrudo: string, password: string, req:
   return { success: true, uid };
 }
 
-/** Lo que completarSesionUsuario() anota al entrar: último acceso, IP y el evento «login». */
+/** Lo que completarSesionUsuario anota al entrar: último acceso, IP y el evento «login». */
 export async function anotarEntrada(uid: number, via: string, p: Peticion) {
   try {
     await ej('UPDATE seguridad.usuarios SET ultimo_acceso = now(), ip_ultimo_acceso = :ip WHERE id = :uid', { ip: p.ip, uid });

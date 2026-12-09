@@ -3,7 +3,7 @@ import { Contador, Icono, nf } from '@/kit';
 import { SelloApostilla } from './SelloApostilla';
 import { DIAS_POR_VENCER, LISTA_TIPOS, TIPOS } from './util';
 
-/** Pulso de certificados (certificados.php): emitidos del mes, salud de las vigencias y tipos más emitidos en 90 días. */
+/** Pulso de certificados: emitidos del mes, salud de las vigencias y tipos más emitidos en 90 días. */
 const SEGS = [['vigente', 'Vigentes', '#059669', 'activo'], ['por_vencer', 'Por vencer', '#d97706', 'por_vencer'],
   ['vencido', 'Vencidos', '#dc2626', 'vencido'], ['anulado', 'Anulados', '#94a3b8', 'anulado']] as const;
 

@@ -4,7 +4,7 @@ import { api, ErrorApi } from '@/lib/api';
 import { activar, decir, ding, espera, prepararVoz, textoAnuncio } from './audio';
 
 /**
- * Sondeo de la sala y anuncio de los llamados (agenda-tv.php): pide el estado cada `refresco` segundos sin recargar,
+ * Sondeo de la sala y anuncio de los llamados: pide el estado cada `refresco` segundos sin recargar,
  * y cada llamado nuevo (seq mayor al último visto) se anuncia uno por uno: aviso grande + timbre + voz repetida.
  * Lo que ya estaba llamado al abrir no se vuelve a anunciar, ni los llamados de más de 150 s (el TV estuvo apagado).
  */

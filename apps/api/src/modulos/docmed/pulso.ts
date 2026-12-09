@@ -38,7 +38,7 @@ export async function pulso(ambito: string): Promise<ResumenDocs> {
   };
 }
 
-/** Papelera de Recetas u Órdenes (papelera-indicaciones.php): lo borrado de los últimos 90 días, para restaurar. */
+/** Papelera de Recetas u Órdenes: lo borrado de los últimos 90 días, para restaurar. */
 export async function enPapelera(ambito: string) {
   const tipos = await tiposDe(ambito === 'ordenes' || ambito === 'recetas' ? ambito : '');
   return sel<Record<string, unknown>>(`SELECT i.id::int, i.numero_indicacion AS numero, coalesce(i.tipo, 'general') AS tipo, i.fecha_emision::text AS fecha, i.motivo_borrado AS motivo,

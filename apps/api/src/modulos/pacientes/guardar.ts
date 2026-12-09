@@ -8,7 +8,7 @@ import { hcAlRegistrar } from './hcAlta';
 import { uno } from './filtros';
 
 /**
- * crear_paciente / crear_paciente_ajax / editar_paciente (pacientes-actions.php). Mismas reglas: nombre y apellido
+ * crear_paciente / crear_paciente_ajax / editar_paciente. Mismas reglas: nombre y apellido
  * obligatorios, «Sin documento» borra cédula y pasaporte, el documento repetido bloquea y el nombre repetido pide
  * confirmar, código PAC-AAAA-NNNNN, menor de edad con tutor (por la fecha, o marcado sin fecha), la cita de origen queda
  * vinculada, y en la edición los datos clínicos van a su historia clínica. Mejora: el código se calcula dentro de una

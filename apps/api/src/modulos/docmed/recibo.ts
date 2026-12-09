@@ -6,7 +6,7 @@ import { datosDoc, imCfg } from './envio';
 import { fmtCedula, hoyRd } from './util';
 import { imgPara } from './archivo';
 
-/** Recibo QR para impresora térmica (indicaciones-recibo.php): datos del centro, paciente, documento, vigencia y el QR. */
+/** Recibo QR para impresora térmica: datos del centro, paciente, documento, vigencia y el QR. */
 export async function recibo(q: Quien, id: number, origen: string, demo = false): Promise<ReciboDoc> {
   const b = async (k: string) => (await imCfg(k)) === '1';
   const centro = { nombre: await cfgTexto('clinic_name', 'Ecognia'), especialidad: await cfgTexto('clinic_specialty', ''), rnc: await cfgTexto('clinic_rnc', ''),

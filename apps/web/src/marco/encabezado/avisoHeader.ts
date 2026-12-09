@@ -1,7 +1,7 @@
 import { htmlIcono } from '@/kit';
 
 /**
- * Aviso corto del header = crmHdrToast() de header-crm.php (.theme-toast.hdr-toast): ícono + texto, se va a los 2,6 s.
+ * Aviso corto del header = crmHdrToast de header-crm.php (.theme-toast.hdr-toast): ícono + texto, se va a los 2,6 s.
  * El texto se escapa; solo el nombre en <strong> va resaltado. Estilos con Tailwind (plan CSS propio, fase B2).
  */
 const AVISO =

@@ -16,7 +16,7 @@ import { rd } from './piezas';
 import '@/kit/estilos/modulos/reportes.css';
 
 /**
- * Finanzas › Reportes (reportes.php, R16 del CRM), migrado en rep-1 (`docs/plan-reportes.md`): encabezado con Excel, PDF y ⋯;
+ * Finanzas › Reportes (R16 del CRM), migrado en rep-1 (`docs/plan-reportes.md`): encabezado con Excel, PDF y ⋯;
  * pulso de 4 cifras (lleva a su pestaña); período en fichas (o personalizado) que queda en la URL; pestañas Resumen,
  * Citas, Pacientes, Médicos y Finanzas según los permisos; hallazgos; PDF con todas las pestañas en la vista de impresión.
  * Los números vienen de una sola llamada (la misma del Excel). Ingresos = lo cobrado (igual que el recibo de cierre).

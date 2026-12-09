@@ -7,7 +7,7 @@ import { err, nOrNull, puede, s, type Quien } from './comun';
 import { motivoLeer, valoresLeer } from './valores';
 
 /**
- * Datos del formulario (evaluacion-medica.php): ?id= (ver/editar) o ?paciente_id= (nueva). Solo lectura de verdad si
+ * Datos del formulario: ?id= (ver/editar) o ?paciente_id= (nueva). Solo lectura de verdad si
  * está finalizada o anulada (se reabre con «Editar») o si el usuario no puede crear evaluaciones.
  */
 type Fila = Record<string, unknown>;

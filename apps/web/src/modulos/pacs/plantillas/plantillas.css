@@ -1,4 +1,4 @@
-/* Plantillas de informe (pacs-plantillas-admin.php): filtros, lista agrupada por tipo de estudio, tarjetas, cobertura,
+/* Plantillas de informe: filtros, lista agrupada por tipo de estudio, tarjetas, cobertura,
    categorías y el editor. Todo con el acento del módulo y los tokens del kit (claro, oscuro y Personalizar). */
 .pxp-fil { display: flex; flex-direction: column; gap: .6rem; padding: .7rem .8rem; }
 .pxp-fil > .pxp-fil__q { flex: 0 0 auto; min-width: 0; }

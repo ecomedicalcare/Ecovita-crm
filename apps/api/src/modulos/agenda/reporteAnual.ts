@@ -3,7 +3,7 @@ import { cfgTexto } from '../acceso/config';
 import { fechaSql, hoyRd, nombreMedico } from './comun';
 
 /**
- * Datos del «Reporte anual offline» (exportar-anual.php): todas las citas del año con su médico, método de pago, cuenta
+ * Datos del «Reporte anual offline»: todas las citas del año con su médico, método de pago, cuenta
  * destino y el detalle de estudios. La web los mete en un solo archivo .html que funciona sin internet.
  */
 export async function reporteAnual(anio: number) {

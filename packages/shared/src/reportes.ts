@@ -1,5 +1,5 @@
 /**
- * rep-1 · Reportes (reportes.php · reportes-data.php · includes/reportes-datos.php del CRM, R16), reestructurado.
+ * rep-1 · Reportes (reportes-data.php · includes/reportes-datos.php del CRM, R16), reestructurado.
  * Pestañas: Resumen · Citas · Pacientes · Médicos · Finanzas; cada bloque solo con su permiso.
  */
 export type RangoRep = 'hoy' | '7d' | '30d' | 'mes' | 'mes_ant' | 'trim' | 'anio' | 'custom';

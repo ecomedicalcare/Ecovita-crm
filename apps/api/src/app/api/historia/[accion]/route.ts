@@ -18,7 +18,7 @@ export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/historia/:accion — lecturas de Historia clínica (historia-clinica-actions.php). */
+/** GET /api/historia/:accion — lecturas de Historia clínica. */
 export const GET = conAuth<P>('puede_ver_historia_clinica', async (req, ctx, { accion }) => {
   const s = new URL(req.url).searchParams;
   const n = (k: string) => Number(s.get(k)) || 0;

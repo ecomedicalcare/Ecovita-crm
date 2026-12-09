@@ -15,7 +15,7 @@ export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/notas/:accion — lecturas de Notas de evolución (nota-evolucion-actions.php); mismo permiso que el CRM. */
+/** GET /api/notas/:accion — lecturas de Notas de evolución; mismo permiso que el CRM. */
 export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accion }) => {
   const sp = new URL(req.url).searchParams, q = { uid: ctx.usuarioId, claims: ctx.claims };
   if (accion === 'csv') return csvNotas(q, filtrosDe(sp), peticionDe(req));

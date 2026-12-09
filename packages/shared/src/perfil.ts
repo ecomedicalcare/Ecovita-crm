@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { LoginResponse } from './auth.js';
 
-/** Mi perfil (perfil.php): lo que la pantalla necesita de la cuenta. */
+/** Mi perfil: lo que la pantalla necesita de la cuenta. */
 export interface UsuarioPerfil {
   id: number;
   username: string;
@@ -79,7 +79,7 @@ export const datosUsuarioSchema = datosPerfilSchema.omit({ passwordActual: true 
   rol: z.enum(['superadmin', 'admin', 'editor', 'visor']).optional(),
 });
 
-/** Acciones del superadministrador sobre otra cuenta (perfil.php?id=X). */
+/** Acciones del superadministrador sobre otra cuenta. */
 export const accionUsuarioSchema = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('quitar_2fa') }),
   z.object({ accion: z.literal('password_temporal'), password: z.string().max(200), confirmar: z.string().max(200) }),

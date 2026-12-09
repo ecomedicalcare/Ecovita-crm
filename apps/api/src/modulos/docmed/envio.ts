@@ -9,7 +9,7 @@ import { tipoDoc } from './tipos';
 import { fmtCedula, vigencia } from './util';
 
 /**
- * Enviar al paciente (includes/indicaciones_envio.php): correo con el PDF adjunto y el enlace, WhatsApp (API si está
+ * Enviar al paciente: correo con el PDF adjunto y el enlace, WhatsApp (API si está
  * configurada; si no, wa.me con el mensaje listo) y SMS (Twilio; si no, la app de mensajes). Plantillas y doble
  * confirmación de recetas en Configuraciones (claves im_envio_*). Cada intento queda en documentos.indicacion_envios.
  */

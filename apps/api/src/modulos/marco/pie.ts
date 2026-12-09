@@ -3,7 +3,7 @@ import { sel } from '@/lib/pg';
 import { marcaPropia } from './marcaPropia';
 
 /**
- * Marca de la clínica para el pie y el menú de usuario = crmClinica() de includes/crm-shell.php (valores sin espacios
+ * Marca de la clínica para el pie y el menú de usuario = crmClinica de includes/crm-shell.php (valores sin espacios
  * sobrantes; los vacíos no pisan el valor por defecto). El CRM además comprueba que el archivo del logo exista en su
  * disco; aquí no se puede, así que la web quita la imagen si no carga (igual que el onerror del footer del CRM).
  * Caché de 10 minutos, como la marca del menú.

@@ -6,7 +6,7 @@ import { correo, registrar, sms, whatsapp, type Resultado } from './canales';
 import { plantillaCorreo, plantillaSms, varsWhatsapp, type CitaAviso, type TipoCorreo, type TipoSms } from './plantillas';
 
 /**
- * Cuándo se avisa al paciente (api-agenda.php): al crear (confirmación por correo / WhatsApp / SMS), al cancelar, al
+ * Cuándo se avisa al paciente: al crear (confirmación por correo / WhatsApp / SMS), al cancelar, al
  * marcar «no se presentó» (correo cortés) y al completar (agradecimiento), más el recordatorio y el SMS manuales.
  * Estos dependen de una acción hecha en Ecognia, así que el CRM no los repite. Los recordatorios PROGRAMADOS están en
  * programados.ts y quedan apagados hasta el corte (interruptor ecognia_envios_automaticos).

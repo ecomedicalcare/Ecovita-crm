@@ -5,7 +5,7 @@ import type {
 import { api, descargarArchivo } from '@/lib/api';
 import { rutaHcPaciente } from '../historia/rutas';
 
-/** Llamadas del módulo Pacientes (pacientes-actions.php). */
+/** Llamadas del módulo Pacientes. */
 export const FILTROS_INICIO: FiltrosPacientes = { q: '', chip: '', sexo: '', edad: '', seguro: '', empresa: 0, desde: '', hasta: '', orden: 'recientes', page: 1 };
 const qs = (f: FiltrosPacientes) =>
   new URLSearchParams(Object.entries(f).filter(([k, v]) => v !== '' && v !== 0 && !(k === 'orden' && v === 'recientes') && !(k === 'page' && v === 1)).map(([k, v]) => [k, String(v)])).toString();

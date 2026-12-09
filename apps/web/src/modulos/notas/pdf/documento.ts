@@ -3,7 +3,7 @@ import { C, h } from '../../evaluaciones/pdf/piezas';
 import { envolver } from '../../evaluaciones/pdf/hoja';
 
 /**
- * El PDF de la nota (nota-evolucion-pdf.php, mPDF carta): membrete, «NOTA DE EVOLUCIÓN MÉDICA», ficha del paciente y del
+ * El PDF de la nota (mPDF carta): membrete, «NOTA DE EVOLUCIÓN MÉDICA», ficha del paciente y del
  * médico tratante, signos vitales con interpretación y color, SOAP con su formato, evolución y próximo control
  * destacados, adendas (F2), estudios, firma con fecha y hora (F4), sellos, marca de agua BORRADOR/ANULADA y el pie
  * «Página X de Y». Mismos colores y tamaños que el del CRM.

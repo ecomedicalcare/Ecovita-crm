@@ -19,7 +19,7 @@ import { DIAG, PAGINA, PANEL } from './clases';
 /**
  * Dashboard (dash-3 · docs/plan-dashboard.md · ficha docs/modulos/dashboard.md): «el panel que te conoce».
  * Tres capas: Ahora (cabecera fija, frase de estado, lo urgente, accesos) → Cómo vamos (pulso, principal, calor, módulos)
- * → Explorar. El orden de las secciones sale del perfil (includes/dash-perfil.php); qué se ve lo deciden los permisos,
+ * → Explorar. El orden de las secciones sale del perfil; qué se ve lo deciden los permisos,
  * que la API ya aplicó. Sin «Ver dashboard», solo el saludo y los accesos (el PHP mandaba a la Agenda).
  */
 export function PaginaInicio() {

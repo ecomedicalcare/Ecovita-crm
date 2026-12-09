@@ -15,7 +15,7 @@ import '../certificados.css';
 import './plantillas.css';
 
 /**
- * Plantillas de certificados (certificados-plantillas-admin.php): guía de zonas y marcadores, pestañas por idioma (con su
+ * Plantillas de certificados: guía de zonas y marcadores, pestañas por idioma (con su
  * bandera) y 6 tarjetas por idioma. «Agregar idioma» crea uno nuevo (francés, portugués…) traducido con Google.
  */
 const CLAVE = '/api/certificados/plantillas';
