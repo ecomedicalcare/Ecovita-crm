@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Boton, BotonIcono, Icono, PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
+import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { EnviosEval } from '../../evaluaciones/envios/Envios';
 import { pedirEnvio } from '../../evaluaciones/envios/estado';
@@ -14,6 +15,7 @@ import { Correos } from './Correos';
 import { Datos } from './Datos';
 import { Empleados } from './Empleados';
 import { Evaluaciones } from './Evaluaciones';
+import { Salud } from './Salud';
 
 /**
  * Ficha de la empresa (plan de Empresas §3, Carlos 9-dic-2026): cabecera con logo y tarjetas de cifra, y las secciones en
@@ -25,6 +27,7 @@ export function PaginaFichaEmp() {
   const { datos: d, error } = useConsulta(api.claveFicha(id), () => api.ficha(id), { frescoMs: 0 });
   const [tab, setTab] = useState(params.get('tab') ?? 'resumen');
   const [editar, setEditar] = useState(false);
+  const { puede } = useAuth();
   const [envioRs, setEnvioRs] = useState<{ id: number; codigo: string } | null>(null);
   if (error) return <div className="ck-page"><Vacio error icono="building-2" titulo={String(error)} extra={<Link className="ck-btn ck-btn--ghost" to="/empresas">Volver a Empresas</Link>} /></div>;
   if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
@@ -54,8 +57,8 @@ export function PaginaFichaEmp() {
       <Cabecera d={d} ir={setTab} />
       <PestanasGoo pestanas={pestanas} activa={activa} onCambiar={setTab} url="tab" etiqueta="Secciones de la empresa"
         paneles={{
-          resumen: panel('resumen', <Datos d={d} />),
-          empleados: panel('empleados', <Empleados d={d} />),
+          resumen: panel('resumen', <>{d.perm.pacientes && <Salud id={id} ir={() => setTab('empleados')} />}<Datos d={d} /></>),
+          empleados: panel('empleados', d.perm.pacientes ? <Empleados d={d} id={id} crearEval={puede('puede_crear_evaluaciones')} /> : <Vacio icono="lock" titulo="Sin permiso para ver pacientes" />),
           evaluaciones: panel('evaluaciones', <Evaluaciones d={d} id={id} />),
           reporte: panel('reporte', <EmitidosRs empresa={id} titulo="Reportes de salud emitidos" puedeCorreo={d.perm.correo} enviar={(rid, codigo) => setEnvioRs({ id: rid, codigo })} />),
           correos: panel('correos', <Correos d={d} enviar={enviar} />),
