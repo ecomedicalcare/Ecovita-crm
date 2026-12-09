@@ -8,6 +8,10 @@ Este plan **es parte de `docs/plan-ui-por-modulo.md`**: sus rondas `lim-*` está
 módulo de la Parte B lo comprueba en su fase M0 (§6). Toma el relevo de `docs/plan-desvincular-crm.md` (des-0 … des-2
 hechos). Lo que allí queda pendiente (des-3 y des-4) entra aquí. La copia de archivos de des-1 ya no se usa (§4).
 
+**Junto con la auditoría de arquitectura** (`docs/plan-auditoria-arquitectura.md`): arq-3 (timeouts, zona horaria e
+índices) va antes de lim-2, para que el arranque limpio empiece con la base ya afinada; los índices nuevos se crean con
+`CREATE INDEX CONCURRENTLY` y nunca llevan datos.
+
 ## 1. Qué ve Carlos hoy (captura del 9-dic, PACS #171)
 
 - **Datos del CRM viejo en Ecognia:** pacientes, citas, estudios de PACS, informes y facturas copiados con `/migracion`.

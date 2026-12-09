@@ -1,0 +1,77 @@
+# Plan: auditoría de arquitectura y rendimiento (Carlos, 9-dic-2026)
+
+> «Actúa como Arquitecto Principal Full-Stack (React 19, Next.js, Radix, Tailwind, Chart.js, PostgreSQL, TypeScript
+> estricto). Auditoría técnica en 4 fases secuenciales; no modifiques archivos críticos sin mostrarme primero el plan de
+> cambios por fase.»
+
+Este plan **es parte de `docs/plan-ui-por-modulo.md`**: sus rondas `arq-*` van en la Parte A y en las fases M2 y M4 de
+cada módulo. Mandan `CLAUDE.md` y la skill `ecognia-arquitectura`. Ningún cambio se aplica sin que Carlos apruebe la fase.
+
+## 0. Skills que usa (cargan solas desde `main`, `.claude/skills/`)
+
+| Skill | Para |
+|---|---|
+| `ecognia-arquitectura` | Siempre: capas, módulos, API, datos, kit |
+| `react-best-practices`, `next-best-practices`, `cache-components`, `shadcn` | Fases 1 y 2 (paquete `laguagu/claude-code-nextjs-skills`, `skills-lock.json`) |
+| `dashboard-design` (plugin `dashboard-design:*`) | Fase 2: tableros, tarjetas KPI y tablas |
+| `postgres-ts-audit` (propia) + `supabase-postgres-best-practices` | Fase 3 |
+| `nextjs-ts-strict` (propia) | Fase 4 |
+
+El resto del paquete (`ai-sdk*`, `hetzner-cloud`, `openai-agents-sdk`…) queda instalado pero no aplica a esta auditoría.
+Actualizar: `npx skills update`. Restaurar en una sesión nueva: `npx skills install` (lee `skills-lock.json`).
+
+**Ajuste al prompt:** la web de Ecognia es una SPA de **Vite** (no Next.js) y la API de Next.js solo tiene rutas
+(`route.ts`), sin Server Components. Por eso `'use client'`, `next/dynamic({ ssr:false })` y el límite Server/Client no
+aplican: su equivalente es `cargar(() => import(…))` / `React.lazy` + `Suspense` con esqueleto. Tampoco hay
+`tenant_id`: es **una instalación por clínica** (`docs/traspaso.md`, 29-nov); el aislamiento se revisa por los alcances
+que sí existen (médico, empresa ocupacional, `clinica_id`).
+
+## 1. Diagnóstico (solo lectura, 9-dic-2026, `main` = PR #361)
+
+Medido: `npm run typecheck` **0 errores**; JS inicial **246 KB gzip** (tope 300), CSS inicial **78 KB** (tope 90);
+54 pantallas perezosas en `registro.ts`; 404 índices para 187 tablas (63 parciales con `deleted_at IS NULL`).
+
+### Los 10 cuellos de botella, por impacto en velocidad y estabilidad
+
+| # | Fase | Hallazgo | Dónde | Impacto |
+|---|---|---|---|---|
+| 1 | 3 | **Timeout solo en el cliente:** `query_timeout` 120 s, sin `statement_timeout` ni `idle_in_transaction_session_timeout`. Si vence, Node suelta la promesa pero la consulta sigue en el servidor | `apps/api/src/lib/pg.ts`, `lib/env.ts` | Una consulta lenta retiene una de las **4** conexiones del pool (`PG_POOL_MAX`=4) dos minutos; con 4 así, toda la API se cuelga |
+| 2 | 3 | **`SET TIME ZONE` de sesión detrás de PgBouncer.** El comentario dice que PgBouncer «lo recuerda», pero en modo *transaction* la conexión real cambia en cada transacción | `pg.ts` (`pool.on('connect')`) | `now()::date` y `to_char` pueden salir en UTC de forma intermitente (citas del día, cierres de caja). Hay que confirmar el modo en SmarterASP |
+| 3 | 3 | **N+1 en escrituras:** 74 `await sel/uno/ej` dentro de bucles | `empresas/nomina.ts` (importar nómina), `agenda/serie.ts`, `agenda/contab.ts` (detalle de asientos), `agenda/guardar.ts`, `configuracion/horarios.ts`, `nomina/estructura.ts` | Un viaje de ida y vuelta por fila a través de PgBouncer; la transacción queda abierta más tiempo y bloquea |
+| 4 | 3 | **Búsqueda y paginación que no escalan:** 41 `ILIKE '%…%'` y solo 2 índices trigram (padrón RNC, médicos); 35 `OFFSET` | Listas de pacientes, citas, ventas | Recorrido completo de la tabla; cada página más lenta que la anterior |
+| 5 | 1 | **17 gráficas fuera del kit:** importan `chart.js` directo, registran controladores, ponen su propio `MutationObserver` del tema y hacen `destroy()` + `new Chart()` en cada cambio en vez de `chart.update()` | `certificados/ModalDashboard`, `pacs/lista/{Estadisticas,Pulso}`, `reporte-salud/Graficas`, `inventario/Kardex`, `medicolegal/Analisis`, `notas/Analisis`, `historia/*`, `pacientes/*`, `medicos/ficha/Hoy`, `evaluaciones/Pulso` | Parpadeo y trabajo de más al filtrar o cambiar de tema; 17 copias del mismo arreglo |
+| 6 | 1 | **35 pantallas con `useEffect` + `api()`** en vez de `useConsulta` | `pacs` (6), `agenda` (4), `inicio` (3), `docmed` (3), `ventas`, `pos`, `pacientes`, `empresas`, `certificados`… | Sin caché ni «lo visto al instante»; cascadas de peticiones; carreras al cambiar filtros rápido |
+| 7 | 1 | **Tres motores de PDF:** `pdfmake` (663 KB gzip + fuentes 445 KB), `jspdf` (121 KB) y `pdfjs-dist` | `agenda/reporte/pdfCitas.ts`, `historia/api.ts`, `pacientes/hc-zip/*`… | ~1,1 MB al primer impreso con pdfmake; tres formas de imprimir que mantener |
+| 8 | 1 | **Margen chico en la carga inicial:** el trozo `index` ya pesa 245 KB gzip (82 % del tope) | `apps/web/dist/assets/index-*.js` | Cualquier pieza pesada que se cuele al índice rompe el presupuesto |
+| 9 | 1 | **Un solo límite de error para toda la pantalla** (`marco/Fallo.tsx`) | Tableros con varias tarjetas o gráficas | Si falla una gráfica, se cae la pantalla entera en vez de solo esa tarjeta |
+| 10 | 2/4 | **Restos y aserciones:** Recharts todavía en `components/ui/chart-*` (3 archivos), `'use client'` en 7 archivos shadcn (sin efecto en Vite), 34 `as unknown as` y `as never` en configuraciones de Chart.js | `components/ui`, `kit/graficas` | Peso y tipos que mienten en el borde; Recharts ya está decidido quitarlo (ui-5) |
+
+Lo que está bien y no se toca: Radix se importa del paquete unificado `radix-ui` (25 sitios, con *tree-shaking*);
+`tx()` libera siempre la conexión en `finally`; consultas con parámetros `$n` sin nombre (compatibles con PgBouncer);
+`noUncheckedIndexedAccess` activo; pantallas perezosas y presupuesto de peso en el CI.
+
+## 2. Rondas
+
+| Ronda | Fase | Qué | Entra en |
+|---|---|---|---|
+| **arq-1** | 1 · Frontend | Ver §3 (para aprobar) | Parte A, junto con ui-5 |
+| arq-2 | 2 · UI | Quitar Recharts y `'use client'`; tableros, KPI y tablas con `dashboard-design`; clases duplicadas a `clases.ts` | ui-3, ui-5 y M1/M2 de cada módulo |
+| arq-3 | 3 · Datos | `statement_timeout` e `idle_in_transaction_session_timeout` por rol; zona horaria con `SET LOCAL` o `timezone` del rol; N+1 a `unnest`/`ANY`; trigram y keyset en las listas grandes; `sql/pg/NNN-indices-optimizacion.sql` con `CREATE INDEX CONCURRENTLY` (en su propio archivo: no puede ir dentro de una transacción) y el `EXPLAIN` de cada uno | Parte A (antes de lim-2) y M4 |
+| arq-4 | 4 · Tipos | Sin `any` ni `as unknown as` sin motivo; respuestas de la API con los tipos de `@ecovita/shared`; comparar la estructura con `twentyhq/twenty` (agente `auditor-consistencia-twenty`) | M7 de cada módulo |
+
+## 3. arq-1 · Plan de la Fase 1 (espera la aprobación de Carlos)
+
+1. **Línea base (M0):** `npm run presupuesto-peso`, `tools/rendimiento/medir.cjs` de las 17 pantallas con gráficas y
+   capturas 1440/390 en claro y oscuro.
+2. **Una sola pieza de gráfica:** ampliar `kit/graficas/Grafica.tsx` (ya registra Chart.js una vez y sigue la paleta
+   con `usePaleta`) para que actualice con `chart.update()` cuando cambian datos o tema y solo recree si cambia el tipo.
+   `data` y `options` con `useMemo` en quien la usa.
+3. **Pasar las 17 gráficas a la pieza**, un módulo por commit; sin cambio visual (2D·3D y burbuja se respetan).
+4. **Carga perezosa con esqueleto:** la pieza se importa de `@/kit/graficas/Grafica` (nunca del índice) y dentro de
+   `Suspense` con un esqueleto Tailwind del mismo alto; comprobar que Chart.js no entra al trozo `index`.
+5. **Límite de error por tarjeta:** `Fallo` reutilizable alrededor de cada gráfica y tarjeta de tablero.
+6. **`useConsulta` en las 35 pantallas con `useEffect` + `api()`:** se hace módulo por módulo en su fase M4 (no de golpe).
+7. **PDF:** solo medir y proponer a Carlos un único motor; no se cambia en arq-1.
+8. **Cierre:** `npm run verificar`, peso inicial igual o menor, capturas antes y después en el PR.
+
+Archivos que toca: `kit/graficas/Grafica.tsx` y los 17 componentes de la tabla (#5). No toca API, SQL ni impresos.

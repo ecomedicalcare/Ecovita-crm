@@ -15,6 +15,7 @@ siendo la referencia del «cómo» de su tema:
 | Marca | `docs/marca-ecognia.md` §10 | Todas |
 | Revisión Impecable | `docs/revision-impecable.md` | Fase M7 |
 | **Ecognia limpio** (sin datos ni conexión con el CRM viejo, formulario de citas propio) | `docs/plan-ecognia-limpio.md` | Rondas lim-* en la Parte A y fase M0 |
+| **Auditoría de arquitectura** (rendimiento, datos y tipos; Carlos aprueba cada fase) | `docs/plan-auditoria-arquitectura.md` | Rondas arq-* en la Parte A y fases M2, M4 y M7 |
 | Migración de módulos (paridad, seguridad, cierre) | `docs/flujo-migracion.md` §0, §7b y §8 | Fase M7 |
 
 ## Decisiones vigentes de Carlos (9-dic-2026)
@@ -37,12 +38,14 @@ siendo la referencia del «cómo» de su tema:
 | ui-1 | Tokens: radios, elevación, bordes, tiempos y estilos de texto (`estilos/tokens-linea.css`), pestaña «Base» en `/kit` | ✅ PR #359 |
 | lim-0 | Ecognia limpio: inventario de cada conexión y dato del CRM viejo; Carlos responde D1–D5 | ⬜ siguiente |
 | lim-1 | Cortar las conexiones: `/migracion` fuera, sin `MYSQL_*` ni `CRM_PUBLICO_URL`, sin avisos «sigue en el CRM», regla en el CI | ⬜ |
+| arq-3 | Datos: timeouts en el servidor, zona horaria con PgBouncer, N+1, trigram/keyset e índices `CONCURRENTLY` (`plan-auditoria-arquitectura.md` §2) | ⬜ |
 | lim-2 | Arranque limpio: respaldo, vaciado con lista blanca (D1) y archivos clínicos borrados; en producción solo con la confirmación de Carlos | ⬜ |
 | ui-2 | Boton, Campo, Seleccion, Fecha y Opciones (Radix por dentro); `ck-btn`, `ck-input`, `ck-select` se ven igual que las nuevas | ⬜ |
 | ui-3 | Tabla, Insignia, Cifra, Vacio y «Actualizado hace…» | ⬜ |
 | ui-4 | Modal/Formulario, Pasos, Aviso y Menu | ⬜ |
 | lim-3 | Formulario de citas propio (`/reservar`) que reemplaza `procesar-cita.php` | ⬜ |
-| ui-5 | Gráficas: solo Chart.js con los tokens, área apilada nueva, se quita Recharts | ⬜ |
+| arq-1 | Fase 1 de la auditoría: una sola pieza de gráfica (las 17 que usan Chart.js directo), `update()` en vez de recrear, esqueleto y error por tarjeta. **Espera aprobación** | ⬜ |
+| ui-5 | Gráficas: solo Chart.js con los tokens, área apilada nueva, se quita Recharts (arq-2) | ⬜ |
 | ui-6 | Marco: menú con liquid rail + rendimiento fase 3 (red en un worker, vidrio sin recálculo) y fase 4 (pestañas, título y márgenes) | ⬜ |
 | lim-4 | Prueba de corte: todas las rutas con el dominio del CRM bloqueado, cero peticiones | ⬜ |
 
