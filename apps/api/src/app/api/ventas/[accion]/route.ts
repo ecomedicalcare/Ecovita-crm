@@ -21,6 +21,7 @@ import { citasHoyPaciente } from '@/modulos/ventas/posCita';
 
 import { tasaDe } from '@/modulos/tesoreria/tasas';
 import { porFacturar } from '@/modulos/ventas/porFacturar';
+import { idempotente } from '@/lib/idempotencia';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -51,5 +52,5 @@ export const POST = conAuth<P>('puede_ver_facturas', async (req, ctx, { accion }
     pos_vender: () => venderPos(q, i, p), pos_equipo_registrar: () => registrarEquipo(q, i, p), pos_equipo_revocar: () => revocarEquipo(q, i, p),
     pos_bloques: () => pedirBloques(q, i, p), pos_subir: () => subirVenta(q, i, p), pos_pulso: () => pulsoEquipo(q, i) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion]());
+  return json(await idempotente(req, ctx.usuarioId, `ventas.${accion}`, i, w[accion])); // fin-14b
 });

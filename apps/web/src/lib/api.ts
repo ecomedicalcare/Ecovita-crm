@@ -1,4 +1,5 @@
 import type { ApiError, LoginResponse } from '@ecovita/shared';
+import { nuevoUuid } from './uuid';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
@@ -95,7 +96,27 @@ export function refrescar(): Promise<LoginResponse | null> {
   return refrescando;
 }
 
-export async function api<T>(ruta: string, init: RequestInit = {}, reintento = true): Promise<T> {
+/**
+ * fin-14b · Idempotencia: todo lo que escribe lleva una clave única (`Idempotency-Key`). El reintento con el token renovado
+ * reusa la misma clave, y un segundo envío idéntico mientras el primero sigue en camino (doble clic) espera al primero
+ * en vez de mandar otro. En la API, las rutas que asientan devuelven la misma respuesta si la clave ya se usó.
+ */
+const enCamino = new Map<string, Promise<unknown>>();
+
+export function api<T>(ruta: string, init: RequestInit = {}, reintento = true): Promise<T> {
+  const metodo = (init.method ?? 'GET').toUpperCase();
+  if (metodo === 'GET' || init.body instanceof FormData) return llamar<T>(ruta, init, reintento);
+  const headers = new Headers(init.headers);
+  if (!headers.has('Idempotency-Key')) headers.set('Idempotency-Key', nuevoUuid());
+  const firma = `${metodo} ${ruta} ${typeof init.body === 'string' ? init.body : ''}`;
+  const ya = enCamino.get(firma);
+  if (ya) return ya as Promise<T>;
+  const p = llamar<T>(ruta, { ...init, headers }, reintento).finally(() => enCamino.delete(firma));
+  enCamino.set(firma, p);
+  return p;
+}
+
+async function llamar<T>(ruta: string, init: RequestInit, reintento: boolean): Promise<T> {
   const headers = new Headers(init.headers);
   // Un archivo (FormData) lleva su propio Content-Type con el separador: no se fuerza JSON
   if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
@@ -105,7 +126,7 @@ export async function api<T>(ruta: string, init: RequestInit = {}, reintento = t
 
   if (res.status === 401 && reintento && !ruta.startsWith('/api/auth/')) {
     const nueva = await refrescar();
-    if (nueva) return api<T>(ruta, init, false);
+    if (nueva) return llamar<T>(ruta, init, false); // la misma clave de idempotencia
     if (falloDeRed) throw new ErrorApi(0, 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.', 'red'); // no se cierra la sesión
     accessToken = null;
     alExpirar?.();
