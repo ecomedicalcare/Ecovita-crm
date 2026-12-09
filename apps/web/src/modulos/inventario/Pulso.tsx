@@ -2,7 +2,7 @@ import { memo, useCallback } from 'react';
 import type { ResumenInv, VistaInv } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, type Cifra, corta, nf } from '@/kit';
 import type { ArticuloInv } from '@ecovita/shared';
-import { GraficaBarras, MapaCalor, TarjetaGrafica } from '@/kit/graficas';
+import { DIAS_SEMANA, GraficaBarras, MapaCalor, TarjetaGrafica, calendarioSemanas } from '@/kit/graficas';
 import { Grafica } from '@/kit/graficas/Grafica';
 import { cant, rd, rdCorto, vence } from './util';
 
@@ -11,17 +11,6 @@ import { cant, rd, rdCorto, vence } from './util';
  * movimientos por día (2D·3D); debajo, entradas contra salidas en valor a lo ancho y, de dos en dos, salud del stock,
  * consumo por área, valor por categoría y lo más urgente. Lo que filtra lleva a su vista; lo urgente abre su kardex.
  */
-const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-
-/** Los 30 días en una cuadrícula día de la semana × semana (como un calendario), con el número de movimientos. */
-function calendario(serie: ResumenInv['serie']) {
-  if (!serie.length) return { valores: [] as number[][], columnas: [] as string[], eje: [] as string[] };
-  const ini = new Date(`${serie[0]!.d}T12:00:00Z`), off = (ini.getUTCDay() + 6) % 7, sem = Math.ceil((off + serie.length) / 7);
-  const valores = DIAS.map(() => Array<number>(sem).fill(0));
-  serie.forEach((x, i) => { valores[(off + i) % 7]![Math.floor((off + i) / 7)] = x.ne + x.ns; });
-  const lunes = Array.from({ length: sem }, (_, c) => new Date(ini.getTime() + (c * 7 - off) * 864e5).toISOString().slice(0, 10));
-  return { valores, columnas: lunes.map((d) => `Semana del ${corta(d)}`), eje: lunes.map(corta) };
-}
 /** Entradas contra salidas en valor (30 días), con 2D · 3D y burbuja (dash-7 · §1i). */
 const GraficaES = memo(function GraficaES({ serie }: { serie: ResumenInv['serie'] }) {
   const cfg = useCallback(() => ({ type: 'bar', data: { labels: serie.map((x) => corta(x.d)), datasets: [
@@ -58,13 +47,13 @@ export function PulsoInv({ r, vista, ver, acc }: { r: ResumenInv | undefined; vi
   if (!r) return <div className="ck-card ck-pulse" aria-busy="true"><div className="eco-esqueleto"><i /><i /><i /></div></div>;
   const k = r.kpi, tot = Math.max(1, SALUD.reduce((a, [c]) => a + k[c], 0)), hay = r.serie.some((x) => x.e || x.s);
   const e30 = r.serie.reduce((a, x) => a + x.e, 0), s30 = r.serie.reduce((a, x) => a + x.s, 0), maxA = Math.max(1, ...r.areas.map((a) => a.v));
-  const urgentes = r.alertas, cal = calendario(r.serie), aComprar = urgentes.filter((a) => a.tipo === 'agotado' || a.tipo === 'critico');
+  const urgentes = r.alertas, cal = calendarioSemanas(r.serie.map((x) => ({ f: x.d, n: x.ne + x.ns }))), aComprar = urgentes.filter((a) => a.tipo === 'agotado' || a.tipo === 'critico');
   return (
     <div className="ck-card ck-pulse">
       <TarjetaGrafica clave="inv:calor" className="ck-resumen__ancha" icono="flame" titulo="Movimientos por día"
         sub={`Entradas y salidas de los últimos 30 días · hoy ${nf(r.hoy.e)} entrada(s) y ${nf(r.hoy.s)} salida(s)`}>
         {(v, giro) => <MapaCalor vista={v} giro={giro} etiqueta="Movimientos por día de la semana y semana" etiquetaPico="Día pico"
-          formato={(n) => `${nf(n)} ${n === 1 ? 'movimiento' : 'movimientos'}`} filas={DIAS} columnas={cal.columnas} ejeColumnas={cal.eje} pasoColumnas={1} valores={cal.valores} />}
+          formato={(n) => `${nf(n)} ${n === 1 ? 'movimiento' : 'movimientos'}`} filas={DIAS_SEMANA} columnas={cal.columnas} ejeColumnas={cal.eje} pasoColumnas={1} valores={cal.valores} />}
       </TarjetaGrafica>
       <div className="ck-pulse__cell ck-resumen__ancha">
         <span className="ck-lbl">Entradas y salidas · 30 días</span>

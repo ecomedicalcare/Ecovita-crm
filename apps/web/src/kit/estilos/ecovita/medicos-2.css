@@ -49,7 +49,7 @@
 .md-esp__guardar { grid-column: 3 / -1; }
 .md-pfilas .ck-fila { --cols: minmax(14rem, 1.6fr) minmax(0, 1.3fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(5rem, .6fr) 6rem; }
 .ck-modal .ck-fieldset { margin: 0 0 1rem; }
-@media (max-width: 900px) { .md-pulse { grid-template-columns: 1fr; } .md-hero__stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } }
+@media (max-width: 900px) { .md-hero__stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } }
 @media (max-width: 640px) { .md-hero { grid-template-columns: 1fr; padding: 1.1rem; } .md-hero__acts { justify-content: flex-start; } .md-hero__main { align-items: flex-start; } .md-av--lg { width: 72px; height: 72px; font-size: 1.4rem; } }
 
 /* Conexión con Mi perfil y Usuarios */

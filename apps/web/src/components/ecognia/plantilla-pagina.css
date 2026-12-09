@@ -67,7 +67,8 @@
 .ck-resumen .ck-sec__head {
   @apply col-span-full mt-2 mb-0;
 }
-.ck-resumen :is(.ck-pulse__cell, .eco-pac-blob, .eco-pac-chart, .ck-grafcard) {
+/* Más específica que las reglas viejas de .ck-pulse__cell (bordes punteados y última celda a lo ancho en pantallas chicas). */
+.ck-resumen .ck-resumen__rejilla :is(.ck-pulse__cell, .eco-pac-blob, .eco-pac-chart, .ck-grafcard) {
   @apply col-span-1 m-0 flex min-h-0 min-w-0 flex-col rounded-2xl border border-solid border-border/60 bg-card p-4 shadow-suave;
 }
 /* Cifras grandes arriba del panel: etiqueta, cifra y mini gráfica, separadas por líneas finas */
@@ -91,7 +92,7 @@
 }
 /* Receta común del panel: las piezas marcadas «ancha» (tendencias en barras, listas largas) ocupan la fila entera; las
    demás van de dos en dos. Cada módulo arma sus filas en pares, así ningún panel queda con huecos. */
-.ck-resumen .ck-resumen__ancha {
+.ck-resumen .ck-resumen__rejilla .ck-resumen__ancha {
   @apply @xl:col-span-full;
 }
 /* Cabecera de cada gráfica igual en todas: título y, debajo, su descripción */

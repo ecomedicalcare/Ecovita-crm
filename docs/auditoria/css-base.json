@@ -2,15 +2,15 @@
   "fecha": "2026-12-09",
   "totales": {
     "hojas": 191,
-    "lineas": 15316,
-    "hex": 2290,
+    "lineas": 15296,
+    "hex": 2288,
     "important": 258,
-    "medias": 627,
+    "medias": 626,
     "lineasPhp": 2452,
     "hojasEnModulos": 99,
     "variablesUnicas": 641,
     "clasesPisadas": 176,
-    "estiloEnLinea": 558,
+    "estiloEnLinea": 557,
     "hexEnTsxModulos": 403,
     "claseArbitraria": 0
   },
@@ -45,10 +45,10 @@
     },
     "ecovita": {
       "hojas": 32,
-      "lineas": 2961,
-      "hex": 554,
+      "lineas": 2941,
+      "hex": 552,
       "important": 46,
-      "medias": 119
+      "medias": 118
     },
     "kit-modulos": {
       "hojas": 11,
@@ -73,7 +73,7 @@
     },
     "nuevo": {
       "hojas": 18,
-      "lineas": 2818,
+      "lineas": 2819,
       "hex": 118,
       "important": 9,
       "medias": 40
@@ -265,12 +265,6 @@
       "hex": 24,
       "important": 0
     },
-    "medicos": {
-      "hojas": 3,
-      "lineasCss": 203,
-      "hex": 29,
-      "important": 0
-    },
     "plantillas": {
       "hojas": 3,
       "lineasCss": 197,
@@ -294,6 +288,12 @@
       "lineasCss": 187,
       "hex": 27,
       "important": 7
+    },
+    "medicos": {
+      "hojas": 3,
+      "lineasCss": 183,
+      "hex": 27,
+      "important": 0
     },
     "pos": {
       "hojas": 2,

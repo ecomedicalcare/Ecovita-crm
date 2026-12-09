@@ -11,6 +11,7 @@ export { Panel } from './Panel';
 export { MiniSerie } from './MiniSerie';
 export { Cifras, CifrasGrandes, PASTILLA, PASTILLA_CIFRA, FRANJA_CIFRAS, type Cifra } from './Cifras';
 export { FranjaResumen } from './FranjaResumen';
+export { ListaBarras, Leyenda, type FilaBarra } from './ListaBarras';
 export { Avisos, toast, confirmar, type TipoAviso } from './avisos';
 export { PestanasGoo, type PestanaGoo } from './goo/PestanasGoo';
 export { Paginacion } from './Paginacion';
