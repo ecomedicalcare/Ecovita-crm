@@ -1,6 +1,6 @@
 /* pos-1 · Punto de venta (docs/plan-pos.md). Solo claro, para el dedo; piezas y variables del kit, acento de la paleta. */
 /* El POS va fuera de .ck-page: trae aquí las sombras y el radio del kit (sin ellas la tarjeta queda plana) */
-.pos { --ck-sh: 0 1px 2px rgba(15,23,42,.05), 0 14px 32px -18px rgba(15,23,42,.22); --ck-sh-hover: 0 2px 4px rgba(15,23,42,.06), 0 22px 40px -18px rgba(15,23,42,.30); --ck-r: 18px;
+.pos { --ck-sh: 0 1px 2px rgba(15,23,42,.05), 0 14px 32px -18px rgba(15,23,42,.22); --ck-sh-hover: 0 2px 4px rgba(15,23,42,.06), 0 22px 40px -18px rgba(15,23,42,.30); --ck-r: 14px;
   min-height: 100dvh; display: flex; flex-direction: column; background: var(--ck-bg); color: var(--ck-text); }
 .pos-top { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; padding: .7rem clamp(.75rem, 2vw, 1.5rem); border-bottom: 1px solid var(--ck-line); background: var(--ck-card); }
 .pos-top__t { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.15rem; font-weight: 750; }

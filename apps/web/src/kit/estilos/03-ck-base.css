@@ -1,4 +1,4 @@
-/* Copia literal de assets/css/components/crm-kit.css (CRM PHP, repo carcopilator), §1–§3 (líneas 1-149). No editar reglas aquí sin cambiar también el origen. */
+/* Kit visual de Ecognia, §1–§3 (base, variables y botones). --ck-r a 14 px por la línea gráfica (ui-1, 9-dic-2026). */
 
 /* ═══════════════════════════════════════════════════════════════
    CRM-KIT — crm-kit.css · Ecomedicc CRM · RONDA 10 (+ RONDA 11: § 14 pestañas elásticas)
@@ -36,7 +36,7 @@
     --ck-sh: 0 1px 2px rgba(15,23,42,.07), 0 6px 16px -6px rgba(15,23,42,.10), 0 22px 44px -22px rgba(15,23,42,.26);
     --ck-sh-hover: 0 2px 4px rgba(15,23,42,.08), 0 12px 24px -8px rgba(15,23,42,.14), 0 32px 56px -24px rgba(15,23,42,.34);
     --ck-hi: inset 0 1px 0 rgba(255,255,255,.75);
-    --ck-r: 18px;
+    --ck-r: 14px;
     padding: 1.75rem 2rem 2.25rem; min-height: 100vh; color: var(--ck-text);
 }
 [data-theme="dark"] .ck-page {
