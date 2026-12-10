@@ -1,5 +1,5 @@
 {
- "total": 573,
+ "total": 571,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -7,7 +7,7 @@
   "apps/web/src/kit/confirmar/abrir.tsx": 1,
   "apps/web/src/kit/estilos/01-variables.css": 4,
   "apps/web/src/kit/estilos/02-variables-tema.css": 2,
-  "apps/web/src/kit/estilos/03-ck-base.css": 3,
+  "apps/web/src/kit/estilos/03-ck-base.css": 1,
   "apps/web/src/kit/estilos/04-ck-pestanas-tabla.css": 2,
   "apps/web/src/kit/estilos/05-ck-paneles-formularios.css": 2,
   "apps/web/src/kit/estilos/06-ck-animaciones-goo.css": 2,
