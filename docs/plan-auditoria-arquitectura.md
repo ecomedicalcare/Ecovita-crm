@@ -57,7 +57,7 @@ Lo que está bien y no se toca: Radix se importa del paquete unificado `radix-ui
 | **arq-1** | 1 · Frontend | **Hecha (9-dic):** pieza `kit/graficas/Lienzo.tsx` (registra Chart.js una vez, actualiza en su lugar, error por gráfica); las 17 gráficas pasan por ella; 5 módulos ya no cargan Chart.js. Pendientes de §3: `useConsulta` (punto 6, en M4 de cada módulo) y PDF (punto 7) | Parte A, junto con ui-5 |
 | arq-2 | 2 · UI | Quitar Recharts y `'use client'`; tableros, KPI y tablas con `dashboard-design`; clases duplicadas a `clases.ts` | ui-3, ui-5 y M1/M2 de cada módulo |
 | arq-3a | 3 · Datos | **Hecha:** migración 096 con `statement_timeout` 120 s, `idle_in_transaction_session_timeout` 60 s y `lock_timeout` 15 s en el rol de la API; migraciones sin topes y padrón con 10 min (`SET LOCAL`) | Parte A |
-| arq-3 | 3 · Datos | (Resto) `statement_timeout` e `idle_in_transaction_session_timeout` por rol; zona horaria con `SET LOCAL` o `timezone` del rol; N+1 a `unnest`/`ANY`; trigram y keyset en las listas grandes; `sql/pg/NNN-indices-optimizacion.sql` con `CREATE INDEX CONCURRENTLY` (en su propio archivo: no puede ir dentro de una transacción) y el `EXPLAIN` de cada uno | Parte A (antes de lim-2) y M4 |
+| arq-3 | 3 · Datos | **Plan medido en §4 (10-dic), espera aprobación.** (Resto) `statement_timeout` e `idle_in_transaction_session_timeout` por rol; zona horaria con `SET LOCAL` o `timezone` del rol; N+1 a `unnest`/`ANY`; trigram y keyset en las listas grandes; `sql/pg/NNN-indices-optimizacion.sql` con `CREATE INDEX CONCURRENTLY` (en su propio archivo: no puede ir dentro de una transacción) y el `EXPLAIN` de cada uno | Parte A (antes de lim-2) y M4 |
 | arq-4 | 4 · Tipos | Sin `any` ni `as unknown as` sin motivo; respuestas de la API con los tipos de `@ecovita/shared`; comparar la estructura con `twentyhq/twenty` (agente `auditor-consistencia-twenty`) | M7 de cada módulo |
 
 ## 3. arq-1 · Plan de la Fase 1 (espera la aprobación de Carlos)
@@ -92,3 +92,34 @@ Archivos que toca: `kit/graficas/Grafica.tsx` y los 17 componentes de la tabla (
 - `usePaleta()` ya observa `data-theme` y `data-pal`: los `MutationObserver` propios de cada módulo sobran.
 - Los colores fijos (`PAL`, `#6366f1`…) se quedan en arq-1 (sin cambio visual); pasan a `usePaleta` en la fase M2.
 - Capturas de antes y después con la base ficticia (`e2e/semilla.sql`) y `tools/qa-responsive.cjs`.
+
+## 4. arq-3 · Plan de datos (10-dic-2026, espera la aprobación de Carlos)
+
+Medido con una copia de la base ficticia **con volumen**: 60 000 pacientes, 250 000 citas y 300 000 registros de
+bitácora (datos inventados con `generate_series`, nunca reales). Antes → después con el cambio probado a mano:
+
+| # | Qué | Hoy | Con el cambio | Cambio |
+|---|---|---|---|---|
+| D1 | Buscar un paciente que no existe (peor caso, lista de Pacientes) | **302 ms** (recorre los 60 000) | **< 1 ms** | Índices trigram en cédula, pasaporte, teléfonos, correo y código; el número de expediente se busca aparte (`p.id = ANY(ARRAY(…))`) para que el `OR` use los índices |
+| D2 | Bitácora: buscar texto | **179 ms** | **0,3 ms** | Índice trigram en `descripcion` |
+| D3 | Bitácora: primera página y páginas lejanas | 56 ms (página 2000) | **0,1 ms** | Índice `(creado_en DESC, id DESC)` y paginación por cursor (keyset) solo en la Bitácora, que es la que más crece |
+| D4 | Agenda de la semana | 20 ms (recorre todas las citas) | **3,5 ms** | `c.fecha::date BETWEEN` → `c.fecha >= :d AND c.fecha < :h + 1`, que sí usa el índice; son 6 consultas en 4 archivos de Agenda |
+| D5 | Las demás búsquedas de pacientes (Ventas, Certificados, Recetas, Evaluaciones, Historia) | cada una escribe el nombre a su manera y no usa el índice | una sola pieza `buscarPaciente()` con la expresión del índice | Misma búsqueda en todo Ecognia, sin tildes |
+
+**N+1 (una consulta por fila) que sí importan** (los demás bucles son de pocas filas o ya usan `ANY`):
+
+| # | Dónde | Filas | Cambio |
+|---|---|---|---|
+| N1 | Importar vademécum | miles: 1 consulta por fila para ver si existe + 1 escritura por fila | 1 consulta con `unnest` para todas y escritura por lotes |
+| N2 | Tarifario de una ARS | hasta 2000 × 2 | 1 `UPDATE … = ANY` + 1 `INSERT … SELECT FROM unnest` |
+| N3 | Extracto bancario (conciliación) | cientos | 1 `INSERT … SELECT FROM unnest` |
+| N4 | Nómina de empresa: bajas y deshacer lote | cientos × 2 | `UPDATE … WHERE paciente_id = ANY(:ids)` |
+
+**Cómo se aplica sin riesgo:**
+- Los índices van en `sql/pg/098-indices-optimizacion.sql` con `CREATE INDEX CONCURRENTLY IF NOT EXISTS`. No bloquean la
+  tabla mientras se crean, pero no pueden ir dentro de una transacción, así que el archivo lo corre un paso aparte, fuera de
+  la transacción (lo agrega esta ronda en `tools/sql-pg.mjs` y en el módulo de migraciones).
+- Las consultas cambian por dentro, pero devuelven lo mismo: las pruebas comparan las respuestas de antes y después con la
+  base ficticia.
+- **No se toca:** la paginación por número de página de las demás listas (se mira en la fase M4 de cada módulo), los
+  tiempos límite (hechos en arq-3a) y la zona horaria (descartado: PgBouncer la conserva).
