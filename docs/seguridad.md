@@ -62,6 +62,11 @@ cada fallo y lo guarda Carlos.
   `WEB_RESERVA_ORIGENES`, 5 envíos y 60 consultas de horas cada 10 min por IP y un campo trampa. Las horas solo dicen la
   hora y si está libre: nunca nombres, médicos ni estudios de otras citas. El GET solo da servicios, días y el contacto
   de la clínica. El script `reservar.js` de la web no usa JS en línea.
+- «Mi cita» (`/api/publico/mi-cita` y `/api/publico/mi-cita/horas`, lim-3b): sin sesión, solo con el código del enlace
+  del correo (número de la cita + HMAC-SHA256 de 128 bits con `JWT_ACCESS_SECRET`, comparado en tiempo constante; un
+  código malo da 404 sin decir por qué). Solo muestra el primer nombre, el servicio, el día, la hora y el estado; las
+  horas solo dicen libre u ocupada. 30 consultas, 60 de horas y 10 cambios cada 10 min por IP; el POST revisa el origen.
+  Respuestas `no-store`, `noindex` y `Referrer-Policy: no-referrer`. Cada cambio queda en el historial y la bitácora.
 - Foto, firma y sello de personas (lim-5): `PUT /api/perfil/foto` (la propia), `/api/usuarios/:id/foto` (superadmin),
   `/api/medicos/:id/imagen` (quien edita al médico) y `/api/pacientes/:id/foto` (`puede_editar_pacientes`). Se revisa
   el tipo real del archivo (PNG, JPG o WEBP), menos de 1 MB, carpeta privada y bitácora; se sirven solo por

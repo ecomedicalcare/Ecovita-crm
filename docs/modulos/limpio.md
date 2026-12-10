@@ -86,7 +86,7 @@ Si la fecha de la última copia coincide con las citas «nuevas», la causa es l
 | D1c | Foto del paciente | ✅ No se conserva (10-dic) |
 | D2 | Algo más hecho a mano | ✅ No (10-dic): queda solo lo de §4 |
 | D3 | Formulario de citas | ✅ **Las dos** (10-dic): un script para la página web de la clínica, que reemplaza el formulario de `procesar-cita.php` y envía a `POST /api/publico/cita`, y la página `/reservar` de Ecognia para enlazarla en redes sociales |
-| D3b | Cancelar o cambiar desde el correo | Preguntado en lim-3 (10-dic). Mientras no responda: **no**; la pantalla final y el correo dan el teléfono de la clínica |
+| D3b | Cancelar o cambiar desde el correo | ✅ **Sí** (Carlos, 10-dic): enlace privado «Mi cita» en el correo; cambia día y hora o cancela; si elige una hora ocupada, aviso para que no choque. Hecho en lim-3b |
 | D4 | Datos viejos | ✅ Copia final de pacientes el día del corte y después `/migracion` se borra (10-dic) |
 | D5 | Foto, firma y sello (lim-5) | ✅ Carlos pidió seguir con lim-5 (10-dic): adelantada a la Parte A |
 | D6 | Día del corte | ✅ **30 de diciembre de 2026** (10-dic). Ese día: copia final de pacientes, vaciado (lim-2), se encienden `ecognia_envios_automaticos` y se apaga el envío del PHP. Ecognia arranca limpio el 1-ene-2027 |
@@ -123,3 +123,16 @@ ya subía logos, firma y sello. La web ya no acepta rutas de imagen del dominio 
 **Orden hasta el 30-dic:** lim-1 (cortar conexiones, con el esquema movido a Configuración) → lim-3 (script de la web y
 `/reservar`) → lim-5 → lim-2 preparado y probado con datos ficticios → el 30-dic, respaldo de Carlos, copia final de
 pacientes y vaciado con su confirmación escrita.
+
+**Hecho en lim-3b (10-dic-2026, D3b):** el correo de confirmación y el recordatorio llevan el botón «Cambiar o cancelar mi
+cita». Abre `/mi-cita?c=…` (código = número de la cita + firma HMAC con la clave del servidor; no se guarda en la base).
+El paciente ve su primer nombre, el servicio, el día, la hora y el estado, y puede:
+- **Cambiar el día y la hora:** calendario con las horas libres y las **ocupadas** (no se eligen; al tocarlas sale el
+  aviso «Esa hora ya está ocupada por otra cita…»). La API repite todas las reglas (rango de días, horario, tope del día,
+  choque por médico, sala o equipo, con el candado del día) y responde 409 `ocupada` si se acaba de ocupar. Los
+  recordatorios ya enviados se reinician para la hora nueva.
+- **Cancelar:** con un paso de confirmación.
+
+No se puede si la cita está cancelada, atendida, pagada o facturada, ni dentro de las horas antes que fija Configuración
+→ Horarios → «Cambios del paciente (horas antes)» (2 por defecto). Todo queda en el historial de la cita y en la
+bitácora, y avisa al paciente (correo) y a la administración (correo y WhatsApp de «nueva cita»).

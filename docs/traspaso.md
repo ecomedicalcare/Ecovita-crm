@@ -207,7 +207,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 >    entonces van lim-1, lim-3, lim-5 y lim-2). **lim-1a hecha** (esquema en `/base-datos`; `/migracion` solo copia
 >    pacientes). **lim-1b hecha** (sin avisos, imágenes ni enlaces del CRM viejo; regla dura en el CI).
 >    **lim-3 hecha** (`/reservar`, horas libres sin nombres y script `reservar.js` para la web; Configuración → Horarios →
->    «Reserva en línea»). **lim-5 hecha** (foto, firma y sello con `SubirImagen`; foto del paciente). Sigue lim-2 y después ui-2. Carlos decidió: solo Tailwind + piezas Ecognia con Radix por dentro, gráficas con
+>    «Reserva en línea»). **lim-5 hecha** (foto, firma y sello con `SubirImagen`; foto del paciente). **lim-3b hecha** (D3b: enlace «Mi cita» para cambiar o cancelar, con aviso de hora ocupada). Sigue lim-2 y después ui-2. Carlos decidió: solo Tailwind + piezas Ecognia con Radix por dentro, gráficas con
 >    Chart.js, «Actualizado hace…» en vez de pull to refresh, liquid rail en el menú y Ecognia sin datos ni conexión con
 >    el CRM viejo (formulario de citas propio en vez de `procesar-cita.php`).
 > 1. **Empresas:** **empresas-6 hecha** (factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y
