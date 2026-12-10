@@ -39,7 +39,7 @@ export function PanelComparar({ c, cerrar }: { c: Comparado; cerrar: () => void 
     <div className="px-stage px-stage--cmp">
       <div className="px-cmp__head"><span>{c.titulo}</span><BotonIcono icono="x" etiqueta="Cerrar comparación" className="px-tool" onClick={cerrar} /></div>
       {u && u !== 'error' ? <img className="px-cmp__img" src={u} alt="Estudio anterior" draggable={false} />
-        : <div className="px-stage__doc"><b>{u === 'error' ? 'La imagen sigue en el CRM' : 'Cargando…'}</b></div>}
+        : <div className="px-stage__doc"><b>{u === 'error' ? 'No se pudo cargar la imagen' : 'Cargando…'}</b></div>}
     </div>
   );
 }

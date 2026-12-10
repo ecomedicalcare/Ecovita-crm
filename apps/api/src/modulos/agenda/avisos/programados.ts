@@ -31,7 +31,7 @@ export async function esquema(): Promise<Disparo[]> {
 
 /** Corre el esquema (lo llama la tarea programada). Apagado mientras no se encienda el interruptor. */
 export async function correrRecordatorios(): Promise<{ ok: boolean; enviados: number; errores: number; msg: string }> {
-  if (!(await cfgBool('ecognia_envios_automaticos', false))) return { ok: true, enviados: 0, errores: 0, msg: 'Envíos automáticos de Ecognia apagados (los hace el CRM hasta el corte).' };
+  if (!(await cfgBool('ecognia_envios_automaticos', false))) return { ok: true, enviados: 0, errores: 0, msg: 'Envíos automáticos de Ecognia apagados (se encienden el día del corte).' };
   if (!(await cfgBool('send_reminder', true))) return { ok: true, enviados: 0, errores: 0, msg: 'Recordatorios automáticos desactivados en Configuración.' };
   const estados = (await cfgBool('reminder_only_confirmed', false)) ? ['confirmada'] : ['pendiente', 'confirmada'];
   const copia = await cfgBool('notify_admin_reminder_email', false);

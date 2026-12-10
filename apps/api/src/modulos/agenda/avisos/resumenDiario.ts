@@ -16,7 +16,7 @@ export async function resumenDiario(prueba = false): Promise<{ ok: boolean; cant
   const hoy = hoyRd();
   const nada = (msg: string) => ({ ok: true, cantidad: 0, enviados: [], errores: [], msg });
   if (!prueba) {
-    if (!(await cfgBool('ecognia_envios_automaticos', false))) return nada('Envíos automáticos de Ecognia apagados (los hace el CRM hasta el corte).');
+    if (!(await cfgBool('ecognia_envios_automaticos', false))) return nada('Envíos automáticos de Ecognia apagados (se encienden el día del corte).');
     if (!(await cfgBool('admin_digest_enabled', false))) return nada('Resumen diario desactivado en Configuración › Notificaciones.');
     if ((await cfgTexto('admin_digest_last_sent', '')) === hoy) return nada(`El resumen de hoy (${hoy}) ya se había enviado.`);
     const hora = (await cfgTexto('admin_digest_hora', '07:00')).slice(0, 5);

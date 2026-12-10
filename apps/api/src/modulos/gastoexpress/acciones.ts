@@ -79,7 +79,7 @@ export async function interpretarGx(q: Quien, i: Record<string, unknown>, p: Pet
       await registrarLog(q.uid, 'gasto_express_ia', 'tesoreria', `Interpretó un gasto ${modo === 'voz' ? 'dictado' : 'escrito'} con IA (${ia.proveedor})`, p);
       return respuesta(d as Partial<GxDatos>, txt, 'ia', null, tk);
     } catch (e) {
-      return respuesta(leerTexto(txt), txt, 'local', `${e instanceof FallaIa ? e.message : 'La IA no respondió bien.'} Se usó el lector del CRM.`, tk);
+      return respuesta(leerTexto(txt), txt, 'local', `${e instanceof FallaIa ? e.message : 'La IA no respondió bien.'} Se usó el lector integrado.`, tk);
     }
   }
   return respuesta(leerTexto(txt, modo === 'ocr'), modo === 'ocr' ? '' : txt, 'local', modo === 'ocr' ? 'Leído en tu teléfono: revisa bien los montos.' : null, tk);

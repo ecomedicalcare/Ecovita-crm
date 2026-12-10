@@ -6,7 +6,7 @@ import { GraficaBarras } from '@/kit/graficas';
 import { Barras, C, Calor, DIAS, Embudo, Kpi, Leyenda, Tarjeta, Vacio, etqFecha } from './piezas';
 
 /** Pestañas Resumen y Citas (reportes.js › PINTAR.resumen / PINTAR.citas y sus gráficas, mismo contenido). */
-const ORIGEN: Record<string, string> = { admin: 'Agendada en el CRM', agenda: 'Agenda', web: 'Página web', whatsapp: 'WhatsApp', telefono: 'Teléfono', pos: 'POS', ventas: 'Factura en Ventas' };
+const ORIGEN: Record<string, string> = { admin: 'Agendada por el personal', agenda: 'Agenda', web: 'Página web', whatsapp: 'WhatsApp', telefono: 'Teléfono', pos: 'POS', ventas: 'Factura en Ventas' };
 export const origenTxt = (k: string) => ORIGEN[k] ?? k.charAt(0).toUpperCase() + k.slice(1);
 const ESTADOS: [keyof typeof C, string, 'completada' | 'confirmada' | 'pendiente' | 'cancelada'][] = [['comp', 'Atendidas', 'completada'], ['conf', 'Confirmadas', 'confirmada'],
   ['pend', 'Pendientes', 'pendiente'], ['canc', 'Canceladas', 'cancelada']];

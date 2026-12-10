@@ -28,7 +28,7 @@ export function Tarjeta({ m, i, perm, editar, cambio }: { m: FilaMedico; i: numb
       <div className="md-card__tags">
         <span className={`md-doc ${m.firma ? 'is-ok' : 'is-no'}`}><Icono n="signature" /> {m.firma ? 'Firma' : 'Sin firma'}</span>
         <span className={`md-doc ${m.sello ? 'is-ok' : 'is-no'}`}><Icono n="stamp" /> {m.sello ? 'Sello' : 'Sin sello'}</span>
-        <span className={`md-doc ${m.usuario ? 'is-ok' : 'is-no'}`} title={m.usuario ?? 'Sin usuario del CRM'}>
+        <span className={`md-doc ${m.usuario ? 'is-ok' : 'is-no'}`} title={m.usuario ?? 'Sin usuario de acceso'}>
           <Icono n={m.usuario ? 'user-round-check' : 'user-round-x'} /> {m.esMio ? 'Tú' : m.usuario ? 'Con usuario' : 'Sin usuario'}</span>
         {!m.activo && <span className="md-doc is-no">Inactivo</span>}
       </div>

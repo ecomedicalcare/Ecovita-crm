@@ -32,7 +32,7 @@ export function Graficos({ prefs, cambiar }: Props) {
           <div className="flex gap-0.5">{series.slice(0, 7).map((c) => <i key={c} className="h-1.5 flex-1 rounded-full" style={{ background: c }} />)}</div>
         </figure>
       </div>
-      <Nota>Se aplica a todas las gráficas del CRM (Pulso, análisis, reportes) la próxima vez que se dibujan.</Nota>
+      <Nota>Se aplica a todas las gráficas (Pulso, análisis, reportes) la próxima vez que se dibujan.</Nota>
     </div>
   );
 }

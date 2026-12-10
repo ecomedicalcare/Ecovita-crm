@@ -80,7 +80,7 @@ export function Filtros({ f, poner, op }: { f: FiltrosAgenda; poner: (c: Partial
               </select></label>
             <label className="ck-label">Origen
               <select className="ck-select" value={f.origen} onChange={(e) => poner({ origen: e.target.value })}>
-                <option value="">Web y Admin</option><option value="web">Web (página)</option><option value="admin">Admin (CRM)</option>
+                <option value="">Web y Admin</option><option value="web">Web (página)</option><option value="admin">Personal</option>
               </select></label>
             <Boton variante="ghost" tamano="sm" icono="filter-x" disabled={!n && !f.buscar} onClick={() => { setQ(''); poner({ estado: '', origen: '', medico: 0, buscar: '' }); }}>Quitar filtros</Boton>
           </div>, document.body,

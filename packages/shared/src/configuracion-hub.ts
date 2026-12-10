@@ -44,7 +44,7 @@ export const AVISO_DEF: Record<string, string> = {
 };
 /** Datos de ejemplo para las vistas previas. */
 export const EJEMPLO_AVISO = { nombre: 'Ana Ejemplo', estudio: 'Sonografía abdominal', fecha: 'martes, 1 de diciembre de 2026', hora: '9:30 AM', etiqueta: 'Recordatorio (24 h antes)',
-  preparacion: '• Ayuno de 8 horas.\n• Tomar 4 vasos de agua 1 hora antes y no orinar.\n• Traer estudios anteriores.', enlace: 'https://ecomedicc.do/r/AB12CD', telefono: '809-555-0101' };
+  preparacion: '• Ayuno de 8 horas.\n• Tomar 4 vasos de agua 1 hora antes y no orinar.\n• Traer estudios anteriores.', enlace: 'https://tu-clinica.com/r/AB12CD', telefono: '809-555-0101' };
 
 /** hub-2 · Texto que se usa si la plantilla queda vacía (los de siempre del CRM: plantillas.ts de la Agenda, resumenDiario.ts). */
 export const SMS_DEF: Record<'confirmada' | 'cancelada' | 'completada', [string, string]> = {

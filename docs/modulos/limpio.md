@@ -20,12 +20,12 @@ que se borra está en §4.
 | # | Qué | Dónde | Acción en lim-1 |
 |---|---|---|---|
 | C1 | Conexión al MySQL viejo | `DB_HOST/PORT/NAME/USER/PASSWORD` en `apps/api/src/lib/env.ts` y `.env.example`; `mysql2` en `apps/api/package.json`; `migracion/mysql.ts` | Se borran después de la copia final de pacientes (D4) |
-| C2 | Imágenes pedidas al CRM | `CRM_PUBLICO_URL` (por defecto `https://ecomedicc.do`) en `lib/env.ts:19`; `lib/imagenes.ts:48`; `migracion/archivos/copiar.ts` | Se borran; sin archivo propio se muestra el vacío del kit |
-| C3 | Enlaces al CRM desde la web | `VITE_CRM_PUBLICO_URL` y `lib/crm-pendiente.ts`, usados en `configuracion/Paneles.tsx:37,51-52`, `configuracion/PaginaCentro.tsx:36`, `medicos/api.ts:65` (firma) y `marco/PaginaPendiente.tsx` (ruta comodín de `main.tsx:111`); claves `crm:` de `packages/shared/src/menu-ecognia.ts` | `crm-pendiente.ts` se vacía y se borra; cada función que falta queda como «pendiente de Ecognia» en su módulo, sin enlace |
+| C2 | Imágenes pedidas al CRM | `CRM_PUBLICO_URL` (por defecto `https://ecomedicc.do`) en `lib/env.ts:19`; `lib/imagenes.ts:48`; `migracion/archivos/copiar.ts` | ✅ lim-1b. Se borran; sin archivo propio se muestra el vacío del kit |
+| C3 | Enlaces al CRM desde la web | `VITE_CRM_PUBLICO_URL` y `lib/crm-pendiente.ts`, usados en `configuracion/Paneles.tsx:37,51-52`, `configuracion/PaginaCentro.tsx:36`, `medicos/api.ts:65` (firma) y `marco/PaginaPendiente.tsx` (ruta comodín de `main.tsx:111`); claves `crm:` de `packages/shared/src/menu-ecognia.ts` | ✅ lim-1b. `crm-pendiente.ts` se vacía y se borra; cada función que falta queda como «pendiente de Ecognia» en su módulo, sin enlace |
 | C4 | Pantalla `/migracion` | `modulos/migracion/*` (10 áreas: seguridad, sistema, clínico, contabilidad, finanzas, inventario, agenda, historia, documentos, PACS) y `api/migracion/{copiar,vaciar,archivos}` | Queda solo la copia de **pacientes** hasta la copia final (D4); después se borra |
 | C5 | **Migraciones del esquema** | La misma pantalla aplica `sql/pg` (`aplicarEsquema`, `api/migracion/esquema`) | ✅ lim-1a: pantalla `/base-datos` (módulo `basedatos`, solo superadmin, en Ctrl+K). Siguen aplicándose solas al arrancar la API |
 | C6 | Envíos automáticos apagados «hasta el corte» | Interruptor `ecognia_envios_automaticos` en `agenda/avisos/programados.ts:34`, `resumenDiario.ts:19`, `pacs/retencion/recordatorio.ts:18`; aviso en `configuracion/hub/Viaje.tsx:21` | Se enciende el día del corte (D6) y el interruptor se borra |
-| C7 | Página web de la clínica | `clinic_website` por defecto `https://ecomedicc.do` en `configuracion/clinica.ts:17`; `APP_URL` = `medicrm.ecomedicc.do` | El valor por defecto queda vacío; la clínica lo escribe en Mi empresa |
+| C7 | Página web de la clínica | `clinic_website` por defecto `https://ecomedicc.do` en `configuracion/clinica.ts:17`; `APP_URL` = `medicrm.ecomedicc.do` | ✅ lim-1b. El valor por defecto queda vacío; la clínica lo escribe en Mi empresa |
 | C8 | `legacy_id` | Casi todas las tablas copiadas | Se dejan en la base (no estorban); el código deja de leerlas en lim-1 |
 
 ## 3. Textos a la vista
@@ -94,6 +94,14 @@ Si la fecha de la última copia coincide con las citas «nuevas», la causa es l
 
 **Ojo con la copia final (D4):** la copia se empareja por `legacy_id`. Si en Ecognia se corrige la ficha de un paciente
 que vino del CRM viejo, la copia final la vuelve a dejar como estaba allá. Lo creado solo en Ecognia no se toca.
+
+**Hecho en lim-1b (10-dic):** sin `CRM_PUBLICO_URL` ni imágenes pedidas o buscadas en copias del sistema anterior
+(`lib/imagenes.ts` solo sirve `ecognia:`); sin `crm-pendiente.ts` ni botones «Abrir en el CRM» (Configuración, firma del
+médico, módulos pendientes); los 38 avisos «sigue en el CRM» fuera; «CRM» cambiado según la regla de un solo nombre
+(37 textos y correos); `tools/extraer-menu.mjs` borrado; regla dura en `sin-sistema-anterior.mjs --tope`. Queda a
+propósito: `DB_*` y `mysql2` hasta la copia final del 30-dic; el lema «CRM clínico» bajo el logo de acceso (describe
+qué es Ecognia, no es un nombre doble); el permiso `puede_ver_compatibilidad_php` (se quita con una migración en lim-2).
+**Pendiente nuevo:** la foto del paciente no se puede subir en Ecognia (se quitó el aviso que mandaba al CRM): entra en lim-5.
 
 **Orden hasta el 30-dic:** lim-1 (cortar conexiones, con el esquema movido a Configuración) → lim-3 (script de la web y
 `/reservar`) → lim-5 → lim-2 preparado y probado con datos ficticios → el 30-dic, respaldo de Carlos, copia final de

@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import type { Medico } from '@ecovita/shared';
-import { BotonEnlace, Icono, toast } from '@/kit';
+import { Icono, toast } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
-import { enCrm, refrescar, selloForma } from '../api';
+import { refrescar, selloForma } from '../api';
 import { Cabeza } from '../piezas';
 import '@/kit/estilos/modulos/medicos.css';
 
 /**
- * Firma y sello: se ven aquí (los archivos viven en el servidor del CRM) y la forma del sello se cambia desde aquí.
- * Subir o quitar las imágenes sigue en el CRM mientras convivan (los archivos no pueden guardarse en este servidor).
+ * Firma y sello: se ven aquí y la forma del sello se cambia desde aquí. Subir o quitar las imágenes llega con lim-5
+ * (docs/plan-ecognia-limpio.md); hasta entonces no hay botón.
  */
 function Imagen({ ruta, alt, circular }: { ruta: string | null; alt: string; circular?: boolean }) {
   const [rota, setRota] = useState(false);
@@ -32,8 +32,7 @@ export function Firma({ m }: { m: Medico }) {
   };
   return (
     <>
-      <Cabeza ico="signature" titulo="Firma y sello" sub="Se imprimen en certificados, recetas, indicaciones y notas de evolución."
-        extra={m.puedeEditar && <BotonEnlace tamano="sm" variante="primary" icono="upload" href={enCrm.firma(m.id)} target="_blank" rel="noopener">Subir o cambiar</BotonEnlace>} />
+      <Cabeza ico="signature" titulo="Firma y sello" sub="Se imprimen en certificados, recetas, indicaciones y notas de evolución." />
       <div className="md-firma-grid">
         <div className="md-firma-box ck-card">
           <div className="md-firma-title"><Icono n="signature" /> Firma digital</div>

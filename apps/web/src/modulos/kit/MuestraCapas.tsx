@@ -74,7 +74,7 @@ export function MuestraCapas() {
         onCerrar={() => setModal(false)}
         icono="package"
         titulo="Nuevo artículo"
-        subtitulo="Así se ve un modal con formulario del CRM."
+        subtitulo="Así se ve un modal con formulario."
         pie={
           <div className="ck-modal__foot-r">
             <Boton variante="ghost" onClick={() => setModal(false)}>

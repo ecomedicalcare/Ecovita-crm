@@ -29,7 +29,7 @@ export function Datos() {
     <>
       <Bloque
         titulo="Tabla"
-        nota="Cifras a la derecha y con números tabulares. En tw-6 se arma la lista del CRM (.ck-lista) sobre esta tabla."
+        nota="Cifras a la derecha y con números tabulares. En tw-6 se arma la lista del kit (.ck-lista) sobre esta tabla."
         nueva={
           <Table>
             <TableHeader>

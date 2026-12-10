@@ -130,7 +130,6 @@ export function PasosResto({ f, poner, hecho, empresas, seguros, conHc, nuevo }:
 
       <Paso id="notas" n={5} titulo="Notas" sub="Lo que el equipo debe saber de este paciente." hecho={hecho.notas}>
         <Campo id="f_notas" label="Notas internas para el equipo" valor={f.notas} poner={(v) => poner('notas', v)} max={5000} completo area={4} />
-        <p className="pf-hint"><Icono n="image" /> La foto del paciente se cambia desde su expediente en el CRM mientras convivan los dos sistemas.</p>
       </Paso>
     </>
   );

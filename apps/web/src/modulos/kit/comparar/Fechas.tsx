@@ -26,7 +26,7 @@ export function Fechas() {
     <>
       <Bloque
         titulo="Calendario (calendar)"
-        nota="Mes en español, con teclado. Sirve para elegir fecha o rango (citas, reportes). Hoy el CRM usa el selector de fecha del navegador."
+        nota="Mes en español, con teclado. Sirve para elegir fecha o rango (citas, reportes). Hoy se usa el selector de fecha del navegador."
         nueva={<Calendar mode="single" selected={dia} onSelect={setDia} locale={es} className="w-fit rounded-lg border border-border" />}
         vieja={
           <label className="ck-field">

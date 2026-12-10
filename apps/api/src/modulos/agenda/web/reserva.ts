@@ -8,7 +8,7 @@ import { correo, whatsapp } from '../avisos/canales';
 import { candadoDia } from '../disponibilidad';
 
 /**
- * Reserva desde la PÁGINA WEB de la clínica (php/procesar-cita.php del CRM): la cita entra con origen «web» y estado
+ * Reserva desde la PÁGINA WEB de la clínica (script de la web y /reservar, lim-3): la cita entra con origen «web» y estado
  * pendiente, con las mismas reglas: nombre ≥ 3, estudio 3–100, correo válido, teléfono de 10–15 dígitos, fecha entre
  * min_booking_days y max_booking_days, día laborable (horarios de atención, sin feriado completo) y tope de citas del día.
  * Si la web manda `item_id` (servicio activo) se enlaza su estudio con precio y duración. Avisa al paciente (correo /

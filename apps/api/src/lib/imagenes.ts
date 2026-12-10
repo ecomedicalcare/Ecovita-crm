@@ -1,15 +1,10 @@
 import { leerArchivo, tipoReal, TIPOS } from './archivos';
-import { env } from './env';
 import { HttpError } from './http';
-import { uno } from './pg';
 
 /**
- * des-2 · Una sola puerta para las imágenes de marca y de personas (logos, fotos, firmas, sellos, imágenes de ítems y la
- * receta traída a la cita), sin depender del CRM viejo (docs/plan-desvincular-crm.md):
- *   1. «ecognia:<sub>/…» → la carpeta privada de Ecognia;
- *   2. una ruta del CRM («uploads/…», «images/…») ya copiada en des-1 → su copia (sistema.archivos_copiados);
- *   3. solo mientras conviven, si todavía no se copió y CRM_PUBLICO_URL tiene valor, se pide al CRM desde el servidor.
- *      Vaciar CRM_PUBLICO_URL corta ese último lazo (des-4).
+ * Una sola puerta para las imágenes de marca y de personas (logos, fotos, firmas, sellos, imágenes de ítems y la receta
+ * traída a la cita): solo «ecognia:<sub>/…», la carpeta privada de Ecognia. Desde lim-1b (Carlos, 10-dic-2026) no se
+ * piden ni se buscan imágenes del sistema anterior: una ruta que no sea de Ecognia se trata como «Sin imagen».
  * Los archivos clínicos (PACS, estudios, PDF, comprobantes) NO salen por aquí: cada módulo los sirve con su permiso.
  */
 export const PREFIJO = 'ecognia:';
@@ -20,11 +15,6 @@ export const SUBS: Record<string, string[] | null> = {
   pacientes: ['puede_ver_pacientes', 'puede_ver_citas', 'puede_ver_historia_clinica', 'puede_ver_evaluaciones', 'puede_ver_certificados', 'puede_ver_pacs'],
   agenda: ['puede_ver_citas'],
 };
-/** Carpetas del CRM clínicas: nunca por esta puerta (ni siquiera en la transición). */
-const CLINICAS = /^(uploads\/)?(pacs|legales|certificados_pdf|recetas|gastos|evaluaciones|notas_evolucion|temp_downloads|eco-voz)\//i;
-const RUTA_CRM = /^[\w\-./ ()]+\.(png|jpe?g|webp|gif|svg)$/i;
-const TIPO_EXT: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
-
 export interface Imagen { b: Buffer; tipo: string; sub: string }
 
 const limpia = (r: string) => r.replace(/\\/g, '/').replace(/^\/+/, '').replace(/^https?:\/\/[^/]+\//i, '');
@@ -37,38 +27,11 @@ async function propia(ruta: string): Promise<Imagen> {
   return { b, tipo: TIPOS[ext]!, sub };
 }
 
-/** Subcarpeta que le toca a una ruta vieja del CRM (para el permiso mientras no se copia). */
-function subDeCrm(r: string): string {
-  if (/^(uploads\/)?pacientes\//i.test(r)) return 'pacientes';
-  if (/^(uploads\/)?(avatars)\//i.test(r)) return 'usuarios';
-  return 'clinica';
-}
-
-async function delCrm(r: string): Promise<Imagen> {
-  const base = env().CRM_PUBLICO_URL.replace(/\/$/, '');
-  if (!base || !RUTA_CRM.test(r) || r.includes('..') || CLINICAS.test(r)) throw new HttpError(404, 'No se encontró la imagen.', 'no_encontrado');
-  const ruta = /^(images|uploads)\//i.test(r) ? r : `uploads/${r}`;
-  const res = await fetch(`${base}/${ruta.split('/').map(encodeURIComponent).join('/')}`, { signal: AbortSignal.timeout(10_000), redirect: 'error' }).catch(() => null);
-  if (!res?.ok) throw new HttpError(404, 'No se encontró la imagen.', 'no_encontrado');
-  const b = Buffer.from(await res.arrayBuffer());
-  if (b.length > 5_000_000) throw new HttpError(413, 'La imagen es muy grande.', 'archivo');
-  const ext = r.split('.').pop()!.toLowerCase();
-  return { b, tipo: TIPO_EXT[ext] ?? 'application/octet-stream', sub: subDeCrm(r) };
-}
-
-/** La imagen de una ruta guardada en la base (propia, copiada o, en la transición, del CRM). */
+/** La imagen de una ruta guardada en la base; solo las de la carpeta de Ecognia. */
 export async function resolverImagen(ruta: string | null | undefined): Promise<Imagen> {
   const r = limpia(String(ruta ?? '').trim());
-  if (!r) throw new HttpError(404, 'Sin imagen.', 'no_encontrado');
-  if (r.startsWith(PREFIJO)) return propia(r);
-  if (CLINICAS.test(r)) throw new HttpError(403, 'Ese archivo no sale por aquí.', 'sin_permiso');
-  const copia = await uno<{ ruta_nueva: string }>(`SELECT ruta_nueva FROM sistema.archivos_copiados
-    WHERE estado = 'copiado' AND ruta_crm IN (:r, :r2) ORDER BY id LIMIT 1`, { r, r2: String(ruta ?? '').trim() }).catch(() => null);
-  if (copia?.ruta_nueva?.startsWith(PREFIJO)) {
-    const sub = copia.ruta_nueva.slice(PREFIJO.length).split('/')[0] ?? '';
-    if (sub in SUBS) return propia(copia.ruta_nueva);
-  }
-  return delCrm(r);
+  if (!r.startsWith(PREFIJO)) throw new HttpError(404, 'Sin imagen.', 'no_encontrado');
+  return propia(r);
 }
 
 /** ¿Puede ver una imagen de esa subcarpeta quien tiene estos permisos? */

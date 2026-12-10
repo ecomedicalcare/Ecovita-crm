@@ -16,6 +16,10 @@ const CARPETAS = ['apps/web/src', 'apps/api/src', 'packages/shared/src', 'tools'
 const FUERA = [/\/migracion\//, /sql\.generado\.ts$/, /acceso\/password\.ts$/, /sin-sistema-anterior\.mjs$/, /inventario-crm-viejo\.mjs$/];
 const PATRON = /\.php\b|CRM PHP|CRM viejo|\b(el|del|al) PHP\b|como el CRM\b|carcopilator|ecomedicc|MAPA-CRM/gi;
 const EXT = /\.(tsx?|mjs|cjs|js|css|ya?ml|md|sh|json)$/;
+// lim-1b (Carlos, 10-dic-2026): conexiones al sistema anterior que no pueden volver nunca, ni en un comentario. Estas no
+// tienen candado que baje: una sola deja el PR en rojo. Fuera de /migracion (la copia final de pacientes).
+const PROHIBIDO = /ecomedicc\.do|CRM_PUBLICO_URL|crm-pendiente|paginaCrmPendiente|procesar-cita\.php/i;
+const CODIGO = ['apps/web/src', 'apps/api/src', 'packages/shared/src'];
 
 function recorrer(dir, out = []) {
   if (!existsSync(dir)) return out;
@@ -35,12 +39,23 @@ for (const c of CARPETAS) for (const p of recorrer(join(RAIZ, c))) {
   if (n) cuenta[r] = n;
 }
 const total = Object.values(cuenta).reduce((a, b) => a + b, 0);
+const prohibidos = [];
+for (const c of CODIGO) for (const p of recorrer(join(RAIZ, c))) {
+  const r = relative(RAIZ, p);
+  if (/\/migracion\//.test(r)) continue;
+  readFileSync(p, 'utf8').split('\n').forEach((l, i) => { if (PROHIBIDO.test(l)) prohibidos.push(`  ${r}:${i + 1}: ${l.trim().slice(0, 120)}`); });
+}
 const arg = new Set(process.argv.slice(2));
 
 if (arg.has('--base')) {
   writeFileSync(BASE, JSON.stringify({ total, archivos: cuenta }, null, 1) + '\n');
   console.log(`✓ Línea base: ${total} mención(es) en ${Object.keys(cuenta).length} archivo(s).`);
 } else if (arg.has('--tope')) {
+  if (prohibidos.length) {
+    console.error('✗ Conexión al sistema anterior (lim-1b: dominio viejo, CRM_PUBLICO_URL, crm-pendiente o procesar-cita.php):');
+    for (const x of prohibidos) console.error(x);
+    process.exit(1);
+  }
   const base = existsSync(BASE) ? JSON.parse(readFileSync(BASE, 'utf8')) : { total: 0, archivos: {} };
   const suben = Object.entries(cuenta).filter(([f, n]) => n > (base.archivos[f] ?? 0));
   if (suben.length) {

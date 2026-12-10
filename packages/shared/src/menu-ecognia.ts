@@ -8,7 +8,7 @@ import { MODULOS_CRM, SECCIONES_MENU } from './menu.generado.js';
  * · Desaparecen el submenú «Receta Médica» y el nombre «Indicaciones médicas»: sus documentos se reparten en Recetas
  * (receta, general, reposo, dieta) y Órdenes y referimientos (imagen, laboratorio, interconsulta).
  * · Certificados y Docs. médico-legales salen de Módulos clínicos; Vademécum y Plantillas pasan a Documentos médicos.
- * · Rutas en español y sin acentos. `crm` es la pantalla del CRM PHP que abre la página puente mientras no se migra.
+ * · Rutas en español y sin acentos.
  */
 export interface ModuloMenu {
   k: string;
@@ -23,10 +23,6 @@ export interface ModuloMenu {
   ls?: string;
   soon?: boolean;
   fase?: string;
-  /** Pantalla del CRM PHP para la página puente (si difiere de `u`). */
-  crm?: string;
-  /** Pantalla del CRM según un parámetro de la ruta nueva (p. ej. ?pestana=laboratorio). */
-  crmSegun?: { param: string; valores: Readonly<Record<string, string>> };
   /** No sale en el menú ni en el buscador (solo para redirigir rutas viejas). */
   oculto?: boolean;
 }
@@ -35,8 +31,6 @@ export interface SeccionMenu { t: string | null; ocultar?: boolean; items: reado
 
 export const GRUPO_DOCUMENTOS = 'Documentos médicos';
 const PERM_IND = 'puede_ver_indicaciones';
-/** Vista de documentos del CRM filtrada por tipo. */
-const imCrm = (tipo: string) => `indicaciones?vista=documentos&tipo=${tipo}`;
 
 /** Tipos de indicaciones_medicas del CRM → ruta nueva (para las redirecciones permanentes desde /indicaciones). */
 export const TIPO_INDICACION_A_RUTA: Readonly<Record<string, string>> = {
@@ -46,38 +40,37 @@ export const TIPO_INDICACION_A_RUTA: Readonly<Record<string, string>> = {
 
 const NUEVOS: ModuloMenu[] = [
   {
-    k: 'recetas', l: 'Recetas', i: 'pill', u: 'recetas', g: GRUPO_DOCUMENTOS, p: PERM_IND, crm: imCrm('receta'),
+    k: 'recetas', l: 'Recetas', i: 'pill', u: 'recetas', g: GRUPO_DOCUMENTOS, p: PERM_IND,
     kw: 'receta recetas medicamentos prescripcion indicaciones reposo dieta cuidados',
   },
   {
-    k: 'ordenes', l: 'Órdenes y referimientos', i: 'clipboard-list', u: 'ordenes', g: GRUPO_DOCUMENTOS, p: PERM_IND, crm: imCrm('imagen'),
-    crmSegun: { param: 'pestana', valores: { estudios: imCrm('imagen'), laboratorio: imCrm('laboratorio'), referimientos: imCrm('interconsulta') } },
+    k: 'ordenes', l: 'Órdenes y referimientos', i: 'clipboard-list', u: 'ordenes', g: GRUPO_DOCUMENTOS, p: PERM_IND,
     kw: 'orden ordenes estudios imagen laboratorio analisis referimiento interconsulta referencia',
   },
   {
     k: 'plantillas', l: 'Plantillas', i: 'layout-template', u: 'plantillas', g: GRUPO_DOCUMENTOS,
-    p: ['puede_cfg_indicaciones', 'puede_editar_certificados', 'puede_gestionar_plantillas_doc'], crm: 'configuracion?tab=indicaciones',
+    p: ['puede_cfg_indicaciones', 'puede_editar_certificados', 'puede_gestionar_plantillas_doc'],
     kw: 'plantillas modelos textos receta orden certificado consentimiento',
   },
   {
     // Finanzas › Maestros (fin-3, docs/plan-finanzas.md): clientes y proveedores en un solo maestro
     k: 'contactos', l: 'Contactos', i: 'contact', u: 'contactos', g: 'Finanzas', p: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'],
-    kw: 'contactos clientes proveedores rnc cedula empresas maestros', crm: 'inventario',
+    kw: 'contactos clientes proveedores rnc cedula empresas maestros',
   },
   {
     // Finanzas › Tesorería (fin-7a): cuentas de banco y cajas chicas con sus movimientos (de la Contabilidad del CRM)
     k: 'tesoreria', l: 'Tesorería', i: 'landmark', u: 'tesoreria', g: 'Finanzas', p: 'puede_ver_contabilidad',
-    kw: 'tesoreria bancos cuentas caja chica movimientos depositos retiros transferencias saldos cuentas por cobrar por pagar cxc cxp conciliacion extracto tasas cambio dolar', crm: 'contabilidad',
+    kw: 'tesoreria bancos cuentas caja chica movimientos depositos retiros transferencias saldos cuentas por cobrar por pagar cxc cxp conciliacion extracto tasas cambio dolar',
   },
   {
     // Finanzas › Compras (fin-7c1): facturas de proveedor, retenciones, pagos y el Formato 606
     k: 'compras', l: 'Compras', i: 'shopping-cart', u: 'compras', g: 'Finanzas', p: 'puede_ver_contabilidad',
-    kw: 'compras facturas proveedor suplidor retenciones 606 dgii por pagar', crm: 'contabilidad',
+    kw: 'compras facturas proveedor suplidor retenciones 606 dgii por pagar',
   },
   {
     // Finanzas › Certificación e-CF (fin-6, Carlos 25-nov-2026): los 12 pasos de la DGII para ser emisor electrónico
     k: 'certificacion_ecf', l: 'Certificación e-CF', i: 'badge-check', u: 'certificacion-ecf', g: 'Finanzas', p: 'puede_cfg_contabilidad',
-    kw: 'certificacion e-cf ecf dgii emisor electronico facturacion electronica pasos postulacion pruebas', crm: 'configuracion',
+    kw: 'certificacion e-cf ecf dgii emisor electronico facturacion electronica pasos postulacion pruebas',
   },  {
     // Nómina (nom-0, plan-nomina.md; Carlos 9-dic-2026): nómina, honorarios médicos y ponche. Módulo nuevo
     k: 'nomina', l: 'Nómina', i: 'banknote', u: 'nomina', g: 'Finanzas', p: 'puede_ver_nomina',
@@ -88,14 +81,14 @@ const NUEVOS: ModuloMenu[] = [
 /** Configuración (plan-configuracion.md v3): las áreas salen bajo el título «Configuración», cada una a su página. */
 const AREAS_MENU: ModuloMenu[] = [...AREAS_CFG, AREA_HUB].map((a) => ({
   k: a.k, l: a.titulo, i: a.icono, u: `configuracion/${a.clave}`, g: 'Configuración', p: 'puede_ver_configuracion',
-  crm: `configuracion?tab=${a.secciones[0]!.tab}`, kw: `configuracion ajustes ${a.titulo} ${a.secciones.map((x) => x.titulo).join(' ')}`.toLowerCase(),
+  kw: `configuracion ajustes ${a.titulo} ${a.secciones.map((x) => x.titulo).join(' ')}`.toLowerCase(),
 }));
 
 /** Cambios sobre los módulos que ya vienen del CRM. */
 const CAMBIOS: Readonly<Record<string, Partial<ModuloMenu>>> = {
   certificados: { g: GRUPO_DOCUMENTOS },
   vademecum: { g: GRUPO_DOCUMENTOS },
-  documentos_legales: { g: GRUPO_DOCUMENTOS, u: 'medico-legales', crm: 'documentos_legales', act: ['documentos_legales', 'documentos-legales'] },
+  documentos_legales: { g: GRUPO_DOCUMENTOS, u: 'medico-legales', act: ['documentos_legales', 'documentos-legales'] },
   indicaciones: { oculto: true },
   // Carlos (30-nov-2026): no se migran. Ver logs pasa al Centro de seguridad (hoy: Configuración › Seguridad › Bitácora),
   // el Panel financiero lo cubre el Dashboard, Compatibilidad PHP muere con el PHP y la Papelera se hace desde cero (plan-papelera.md)

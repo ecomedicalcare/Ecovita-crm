@@ -66,7 +66,7 @@ export async function solicitarAcceso(d: DatosSolicitud, p: Peticion): Promise<R
     const avisado = await contar("SELECT count(*) FROM sistema.auditoria WHERE accion = 'registro_duplicado' AND usuario_id = :uid AND creado_en >= now() - interval '1 day'", { uid: existe.id });
     if (!avisado) {
       await enviarCorreo(email, existe.nombre ?? '', 'Intento de registro con tu correo', 'Ya tienes una cuenta', [
-        'Alguien intentó solicitar acceso al CRM usando tu correo, pero ya tienes una cuenta con él.',
+        'Alguien intentó solicitar acceso a Ecognia usando tu correo, pero ya tienes una cuenta con él.',
         'Si fuiste tú y no recuerdas tu contraseña, usa «¿Olvidaste tu contraseña?» en la pantalla de inicio.',
       ], { texto: 'Recuperar contraseña', url: urlApp('recuperar-contrasena') });
     }
@@ -88,7 +88,7 @@ export async function solicitarAcceso(d: DatosSolicitud, p: Peticion): Promise<R
   }
   const tok = await crearToken(nuevo, 'verificar', 24 * 60, p.ip);
   await enviarCorreo(email, nombre, 'Confirma tu correo', 'Confirma tu solicitud de acceso', [
-    `Recibimos tu solicitud de acceso al CRM con el usuario «${user}».`,
+    `Recibimos tu solicitud de acceso a Ecognia con el usuario «${user}».`,
     'Confirma que este correo es tuyo con el botón (vence en 24 horas). Después, un administrador revisará tu solicitud y te avisaremos.',
   ], { texto: 'Confirmar mi correo', url: urlApp(`verificar-correo?t=${tok ?? ''}`) }, 'Si no solicitaste acceso, ignora este correo.');
   await segLog('registro', `Nueva solicitud de acceso: ${nombre} (${email})`, nuevo, p);

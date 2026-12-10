@@ -19,7 +19,7 @@ export function Control({ e, archivos, sol, ind }: { e: EstudioPacs; archivos: A
   const inf = e.informe, items: [K, string, string][] = [
     imgs.length ? ['ok', 'Imágenes cargadas', pl(imgs.length, 'imagen', 'imágenes') + (docs.length ? ` · ${pl(docs.length, 'PDF', 'PDF')}` : '')]
       : docs.length ? ['warn', 'Imágenes cargadas', `Solo hay ${pl(docs.length, 'documento PDF', 'documentos PDF')}`]
-      : e.imagenes ? ['warn', 'Imágenes cargadas', `${pl(e.imagenes, 'imagen', 'imágenes')} siguen en el CRM`] : ['pend', 'Imágenes cargadas', 'Todavía no hay imágenes: súbelas en «Cargar imágenes».'],
+      : e.imagenes ? ['warn', 'Imágenes cargadas', `${pl(e.imagenes, 'imagen', 'imágenes')} sin archivo: vuelve a subirlas`] : ['pend', 'Imágenes cargadas', 'Todavía no hay imágenes: súbelas en «Cargar imágenes».'],
     !imgs.length ? ['pend', 'Resolución', 'Se revisa al subir las imágenes.'] : !menor ? ['pend', 'Resolución', 'Sin medidas de las imágenes.']
       : bajas ? ['warn', 'Resolución', `${pl(bajas, 'imagen', 'imágenes')} de menos de ${MIN_PX} px (la menor: ${menor.ancho} × ${menor.alto})`]
       : ['ok', 'Resolución', `Buena · la más pequeña mide ${menor.ancho} × ${menor.alto} px`],

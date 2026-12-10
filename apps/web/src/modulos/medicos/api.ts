@@ -4,7 +4,6 @@ import type {
 } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { paginaCrmPendiente } from '@/lib/crm-pendiente';
 import { rutaExp, rutaHc, rutaHcPaciente } from '../historia/rutas';
 
 /** Llamadas del módulo Médicos. */
@@ -49,7 +48,7 @@ export function refrescar(id?: number) {
   if (id) invalidar(claveMedico(id));
 }
 
-/** Pantallas que siguen en el CRM actual (agenda, evaluaciones, notas, firma/sello/foto y las de Historia clínica. */
+/** Rutas de Ecognia que abre la ficha del médico (agenda, evaluaciones, notas e Historia clínica). */
 export const enCrm = {
   // Historia clínica ya migrada: rutas de la app
   hc: (hcId: number | null, pid?: number | null) => rutaHc(hcId, pid ?? 0),
@@ -57,12 +56,10 @@ export const enCrm = {
   consulta: (hcId: number, consulta: number) => rutaExp(hcId, { consulta }),
   continuar: (hcId: number, consulta: number) => rutaExp(hcId, { editar: consulta }),
   misHistorias: () => '/historia-clinica?vista=mios',
-  // Auditoría etapa 0 H2: Agenda y Evaluación ya están en Ecognia; solo la firma, el sello y la foto siguen en el CRM (H3)
   agenda: (cita?: number) => (cita ? `/agenda?cita=${cita}` : '/agenda'),
   evaluacion: (id: number) => `/evaluacion_medica/${id}/editar`,
   nota: (evaluacionId: number) => `/notas-evolucion/evaluacion/${evaluacionId}`,
   evaluaciones: (q = '') => `/evaluacion_medica${q}`,
-  firma: (id: number) => paginaCrmPendiente(`medicos.php?id=${id}&tab=firma`)!,
 };
 /** ag-1c: ausencias del médico (días en que no atiende). */
 export const claveAusencias = (id: number) => `/api/medicos/${id}/ausencias`;

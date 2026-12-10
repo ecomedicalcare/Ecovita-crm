@@ -36,7 +36,7 @@ export function Ticket({ t, d }: { t: BorradorTv; d: DatosTurnos }) {
           <ol className="cfg-tk-ayuda">
             <li>Instala la impresora en la PC de recepción con su driver y, en sus preferencias, elige el papel de <b>80 mm</b> (o 58 mm) y márgenes en 0.</li>
             <li>Imprime un ticket desde la Agenda: en el diálogo de Chrome elige la térmica, <b>Márgenes: Ninguno</b> y quita «Encabezados y pies de página». Chrome lo recuerda.</li>
-            <li>Para que salga <b>sin preguntar</b>: deja la térmica como predeterminada y abre el CRM con un acceso directo de Chrome que termine en <code>--kiosk-printing</code>.</li>
+            <li>Para que salga <b>sin preguntar</b>: deja la térmica como predeterminada y abre Ecognia con un acceso directo de Chrome que termine en <code>--kiosk-printing</code>.</li>
           </ol></details>
       </div>
       <div className="cfg-tk__prev"><span className="cfg-prev__t">Vista previa · en vivo</span>

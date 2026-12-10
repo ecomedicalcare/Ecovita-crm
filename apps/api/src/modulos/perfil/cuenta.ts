@@ -39,7 +39,7 @@ export async function actualizarDatos(uid: number, d: DatosPerfilEntrada, p: Pet
   // Cambio de correo: se avisa a la dirección ANTERIOR (si alguien tomó la cuenta, el dueño se entera)
   if (cambiaEmail && (await politica()).avisarCambios) {
     await enviarCorreo(antes.email, antes.nombre ?? '', 'Se cambió el correo de tu cuenta', 'Correo de la cuenta actualizado', [
-      `Se cambió el correo de tu cuenta del CRM a ${d.email}. Desde ahora los avisos y enlaces llegarán allí.`,
+      `Se cambió el correo de tu cuenta de Ecognia a ${d.email}. Desde ahora los avisos y enlaces llegarán allí.`,
       `Fecha: ${fechaRd()} · Desde la red ${p.ip}.`,
       'Si no fuiste tú, avisa de inmediato al administrador del sistema.',
     ]);

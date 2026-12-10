@@ -16,12 +16,6 @@ export const MODULOS_MENU = MODULOS_MENU_ECOGNIA.filter((m) => !m.oculto);
 export const SECCIONES = SECCIONES_MENU_ECOGNIA;
 export const moduloPorClave: ReadonlyMap<string, ModuloCrm> = new Map(MODULOS_MENU.map((m) => [m.k, m]));
 
-/** Pantalla del CRM PHP que abre la página puente de un módulo todavía no migrado. */
-export function pantallaCrm(m: ModuloCrm, buscar: string): string | null {
-  const v = m.crmSegun ? new URLSearchParams(buscar).get(m.crmSegun.param) : null;
-  return (v && m.crmSegun?.valores[v]) || m.crm || m.u;
-}
-
 /** Ruta de Ecovita para un módulo del CRM (crmUrl): la principal (la más corta) si el módulo tiene varias (lista, /nueva, /:id). */
 export function rutaDe(m: { k: string; u?: string | null }): string {
   const migrado = MODULOS.filter((x) => x.clave === m.k).sort((a, b) => a.ruta.split('/').length - b.ruta.split('/').length)[0];
