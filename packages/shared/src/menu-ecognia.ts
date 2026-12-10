@@ -91,8 +91,8 @@ const CAMBIOS: Readonly<Record<string, Partial<ModuloMenu>>> = {
   documentos_legales: { g: GRUPO_DOCUMENTOS, u: 'medico-legales', act: ['documentos_legales', 'documentos-legales'] },
   indicaciones: { oculto: true },
   // Carlos (30-nov-2026): no se migran. Ver logs pasa al Centro de seguridad (hoy: Configuración › Seguridad › Bitácora),
-  // el Panel financiero lo cubre el Dashboard, Compatibilidad PHP muere con el PHP y la Papelera se hace desde cero (plan-papelera.md)
-  finanzas: { oculto: true }, ver_logs: { oculto: true }, compatibilidad_php: { oculto: true }, papelera: { oculto: true },
+  // el Panel financiero lo cubre el Dashboard y la Papelera se hace desde cero (plan-papelera.md). Compatibilidad PHP se borró en lim-2
+  finanzas: { oculto: true }, ver_logs: { oculto: true }, papelera: { oculto: true },
   configuracion: { l: 'Centro de configuración' },
   // Ventas desde cero (fin-4, Carlos 24-nov-2026): reemplaza la Facturación del CRM, que no se migra
   // fin-8: Por cobrar y Por pagar viven en Tesorería; ya no son módulos «próximamente» aparte
