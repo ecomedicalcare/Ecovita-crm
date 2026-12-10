@@ -4,6 +4,7 @@ import { type CeldaPulso, calcularTotales, documentoFiscal, type ClienteVenta, t
 import { num, sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import { buscarPadronSin } from '../fiscal/padron';
+import { buscarPaciente } from '../pacientes/buscar';
 import { HOY, err, exigir, type Quien } from './comun';
 
 /** Lectura de Ventas (fin-4a): lista con pulso y vistas, un documento con líneas y cobros, y la búsqueda de clientes e ítems. */
@@ -97,7 +98,8 @@ export async function leerDoc(id: number): Promise<DocVenta> {
 export async function buscarClientes(q: Quien, t0: string): Promise<ClienteVenta[]> {
   exigir(q, 'puede_ver_facturas', 'No tienes permiso para facturar.');
   const t = t0.trim().slice(0, 60);
-  if (t.length < 2) return [];
+  const bp = t.length < 2 ? null : buscarPaciente(t);
+  if (!bp) return [];
   const w = `'%' || sistema.sin_tildes(:t) || '%'`, dig = `nullif(regexp_replace(:t, '\\D', '', 'g'), '')`;
   const c = await sel<ClienteVenta>(`SELECT 'contacto' AS tipo, c.id::int AS id, c.nombre, coalesce(c.rnc, '') AS rnc, coalesce(c.correo, '') AS correo, coalesce(c.telefono, '') AS telefono,
       coalesce(c.tipo_ncf, '') AS tipo_ncf, c.dias_credito, c.paciente_id::int AS paciente_id FROM finanzas.contactos c WHERE c.deleted_at IS NULL AND c.activo AND c.tipo IN ('cliente', 'ambos')
@@ -105,7 +107,7 @@ export async function buscarClientes(q: Quien, t0: string): Promise<ClienteVenta
   const p = await sel<ClienteVenta>(`SELECT 'paciente' AS tipo, p.id::int AS id, btrim(p.nombre || ' ' || p.apellido) AS nombre, coalesce(p.cedula, '') AS rnc, coalesce(p.email, '') AS correo,
       coalesce(p.telefono, '') AS telefono, '' AS tipo_ncf, 0 AS dias_credito FROM clinico.pacientes p WHERE p.deleted_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM finanzas.contactos c WHERE c.paciente_id = p.id AND c.deleted_at IS NULL)
-      AND (sistema.sin_tildes(p.nombre || ' ' || p.apellido) ILIKE ${w} OR regexp_replace(coalesce(p.cedula, ''), '\\D', '', 'g') LIKE '%' || ${dig} || '%') ORDER BY p.nombre LIMIT 8`, { t });
+      AND ${bp.sql} ORDER BY p.nombre LIMIT 8`, bp.r);
   // Del padrón de la DGII (fin-5a): empresas que aún no son contactos, con su razón social oficial
   const ya = new Set([...c, ...p].map((x) => x.rnc.replace(/\D/g, '')));
   const d = c.length + p.length >= 10 ? [] : (await buscarPadronSin(t, 5)).filter((x) => !ya.has(x.rnc)).map((x): ClienteVenta => ({ tipo: 'padron', id: null, nombre: x.nombre,

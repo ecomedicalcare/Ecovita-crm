@@ -52,7 +52,7 @@ export async function revisarTope(c: Cliente, fecha: string) {
   const dia = ((new Date(`${fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
   const tope = Number((await uno<{ m: number | null }>('SELECT max_citas_dia AS m FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1', { d: dia }, c))?.m ?? 0)
     || (await cfgNum('max_daily_appointments', 50, 1, 500));
-  const n = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND estado NOT IN ('cancelada', 'no_show') AND fecha::date = :f::date`, { f: fecha }, c))?.n ?? 0);
+  const n = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND estado NOT IN ('cancelada', 'no_show') AND fecha >= :f::date AND fecha < :f::date + 1`, { f: fecha }, c))?.n ?? 0);
   if (n >= tope) throw err('Lo sentimos, no hay disponibilidad para la fecha seleccionada. Por favor elige otra fecha.');
 }
 

@@ -2,6 +2,7 @@ import type { DocEditar, DocFila, ExpedienteDocs, MedDoc, MedVademecum, Opciones
 import { sel, uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { EDAD, JOIN_MED, SQL_MED, VENCE, err, puede, titulo, vigDefecto, type Quien } from './comun';
+import { buscarPaciente } from '../pacientes/buscar';
 import { ultimos } from './envio';
 import { tiposDe, tiposDoc } from './tipos';
 import { clasificar, fmtCedula, fmtTel, hoyRd, lineas, resumen, signosLeer, vigencia } from './util';
@@ -33,7 +34,8 @@ async function filtros(f: F) {
   if (ambito) w.push(`coalesce(i.tipo, 'general') IN (:tipos)`);
   if (f.tipo && tipos.includes(f.tipo)) { w.push('i.tipo = :tipo'); p.tipo = f.tipo; }
   const b = (f.q ?? '').trim();
-  if (b) { w.push(`(p.nombre || ' ' || coalesce(p.apellido,'') ILIKE :q OR coalesce(p.apellido,'') || ', ' || p.nombre ILIKE :q OR p.cedula ILIKE :q OR i.numero_indicacion ILIKE :q)`); p.q = `%${b}%`; }
+  const bp = buscarPaciente(b);
+  if (bp) { w.push(`((${bp.sql}) OR i.numero_indicacion ILIKE :q)`); Object.assign(p, bp.r); p.q = `%${b}%`; }
   if (Number(f.medico) > 0) { w.push('i.medico_ref_id = :med'); p.med = Number(f.medico); }
   if (/^\d{4}-\d{2}-\d{2}$/.test(f.desde ?? '')) { w.push('i.fecha_emision >= :desde'); p.desde = f.desde; }
   if (/^\d{4}-\d{2}-\d{2}$/.test(f.hasta ?? '')) { w.push('i.fecha_emision <= :hasta'); p.hasta = f.hasta; }
@@ -143,13 +145,11 @@ export async function documento(id: number): Promise<DocEditar> {
 }
 
 export async function buscarPacientes(q: string) {
-  const b = q.trim();
-  if (b.length < 2) return [];
-  const dig = b.replace(/\D/g, '');
+  const bp = q.trim().length < 2 ? null : buscarPaciente(q);
+  if (!bp) return [];
   return (await sel<Record<string, unknown>>(`SELECT p.id::int, p.nombre, p.apellido, p.cedula, p.sexo, ${EDAD('p.fecha_nacimiento')} AS edad,
       (SELECT count(*)::int FROM documentos.indicaciones i WHERE i.paciente_id = p.id AND i.deleted_at IS NULL) AS n_docs
-    FROM clinico.pacientes p WHERE p.activo AND p.deleted_at IS NULL AND (p.nombre || ' ' || coalesce(p.apellido,'') ILIKE :q OR coalesce(p.apellido,'') || ' ' || p.nombre ILIKE :q
-      ${dig ? `OR replace(coalesce(p.cedula,''), '-', '') LIKE :d OR coalesce(p.telefono,'') LIKE :d` : ''}) ORDER BY p.apellido, p.nombre LIMIT 10`, { q: `%${b}%`, d: `%${dig}%` }))
+    FROM clinico.pacientes p WHERE p.activo AND p.deleted_at IS NULL AND ${bp.sql} ORDER BY p.apellido, p.nombre LIMIT 10`, bp.r))
     .map((r) => ({ ...r, cedula: fmtCedula(r.cedula) }));
 }
 

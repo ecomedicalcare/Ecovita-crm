@@ -19,7 +19,7 @@ const K: [keyof DatosBitacora['kpis'], string, string, string][] = [['total', 'E
 
 export function Bitacora() {
   const [f, setF] = useState<FiltrosBitacora>(api.F0), [q, setQ] = useState(''), [vivo, setVivo] = useState(false), [ver, setVer] = useState<number | null>(null);
-  const poner = (x: Partial<FiltrosBitacora>) => setF((o) => ({ ...o, page: 1, ...x }));
+  const poner = (x: Partial<FiltrosBitacora>) => setF((o) => ({ ...o, page: 1, tras: '', ...x }));
   useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 350); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   const { datos: d, error, recargar } = useConsulta(api.clave(f), () => api.leer(f), { mantener: true });
   useEffect(() => { if (!vivo) return; const t = window.setInterval(() => recargar(), 30_000); return () => window.clearInterval(t); }, [vivo, recargar]);
@@ -64,7 +64,7 @@ export function Bitacora() {
         <div className="ck-card ck-lista cfg-bt-lista">
           <div className="ck-lista__tools"><span className="ck-count"><b>{nf(d.total)}</b> evento(s) · del {d.rango.desde.split('-').reverse().join('/')} al {d.rango.hasta.split('-').reverse().join('/')}</span>
             <div className="ck-lista__der"><BotonIcono icono="refresh-cw" etiqueta="Actualizar" onClick={() => recargar()} /><Boton variante="ghost" tamano="sm" icono="download" disabled={!d.total} onClick={(e) => exp(e.currentTarget)}>Exportar</Boton></div></div>
-          <TablaBitacora d={d} ver={setVer} persona={(uid) => poner({ usuario: String(uid) })} ir={(p) => setF((o) => ({ ...o, page: p }))} />
+          <TablaBitacora d={d} ver={setVer} persona={(uid) => poner({ usuario: String(uid) })} ir={(p) => setF((o) => ({ ...o, page: p, tras: p === o.page + 1 ? d.sig : '' }))} />
         </div>
       </>}
       <DetalleBitacora id={ver} onCerrar={() => setVer(null)} />

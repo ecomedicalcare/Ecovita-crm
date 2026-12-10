@@ -56,12 +56,14 @@ export async function importarNomina(yo: number, empresa: number, d: ImportarNom
          WHERE m.empresa_id = :e AND m.estado = 'activo' AND m.deleted_at IS NULL AND m.importacion_id IS DISTINCT FROM :lote
            AND NOT (upper(translate(coalesce(p.cedula, ''), '- ./', '')) = ANY(:docs::text[]) OR upper(translate(coalesce(p.pasaporte, ''), '- ./', '')) = ANY(:docs::text[]))`,
         { e: empresa, lote: id, docs }, t);
-      for (const { pid } of fuera) {
-        await ej('UPDATE clinico.pacientes SET empresa_id = NULL, cargo = NULL, area = NULL WHERE id = :pid AND empresa_id = :e', { pid, e: empresa }, t);
+      // Todas las bajas en 2 consultas (arq-3, N4)
+      const pids = fuera.map((x) => x.pid);
+      if (pids.length) {
+        await ej('UPDATE clinico.pacientes SET empresa_id = NULL, cargo = NULL, area = NULL WHERE id = ANY(:pids::bigint[]) AND empresa_id = :e', { pids, e: empresa }, t);
         await ej(`UPDATE ocupacional.empleados SET estado = 'baja', fecha_baja = current_date, baja_lote = :lote, actualizado_en = now()
-          WHERE empresa_id = :e AND paciente_id = :pid AND deleted_at IS NULL`, { pid, e: empresa, lote: id }, t);
-        c.bajas++;
+          WHERE empresa_id = :e AND paciente_id = ANY(:pids::bigint[]) AND deleted_at IS NULL`, { pids, e: empresa, lote: id }, t);
       }
+      c.bajas += pids.length;
     }
     await ej(`UPDATE ocupacional.importaciones SET nuevos = :nuevos, vinculados = :vinculados, actualizados = :actualizados, omitidos = :omitidos, bajas = :bajas
       WHERE id = :id`, { ...c, id }, t);
@@ -83,16 +85,15 @@ export async function deshacerLote(yo: number, empresa: number, lote: number, p:
           OR EXISTS (SELECT 1 FROM agenda.citas c WHERE c.paciente_id = m.paciente_id AND c.deleted_at IS NULL)
           OR EXISTS (SELECT 1 FROM clinico.historias_clinicas h WHERE h.paciente_id = m.paciente_id AND h.deleted_at IS NULL)) AS usado
       FROM ocupacional.empleados m WHERE m.importacion_id = :lote AND m.empresa_id = :e AND m.deleted_at IS NULL`, { lote, e: empresa }, t);
-    let quitados = 0;
-    for (const x of fil) {
-      if (x.creado && !x.usado) {
-        await ej('UPDATE clinico.pacientes SET deleted_at = now(), deleted_by = :yo WHERE id = :pid AND deleted_at IS NULL', { pid: x.pid, yo }, t);
-        await ej('UPDATE ocupacional.empleados SET deleted_at = now() WHERE paciente_id = :pid AND importacion_id = :lote', { pid: x.pid, lote }, t);
-        quitados++;
-        continue;
-      }
-      await ej('UPDATE clinico.pacientes SET empresa_id = :ant WHERE id = :pid AND empresa_id = :e', { pid: x.pid, ant: x.creado ? null : x.ant, e: empresa }, t);
+    // Por grupos y no fila por fila (arq-3, N4): los creados sin nada clínico se quitan; los demás vuelven a su empresa anterior
+    const quitar = fil.filter((x) => x.creado && !x.usado).map((x) => x.pid), volver = fil.filter((x) => !(x.creado && !x.usado));
+    if (quitar.length) {
+      await ej('UPDATE clinico.pacientes SET deleted_at = now(), deleted_by = :yo WHERE id = ANY(:q::bigint[]) AND deleted_at IS NULL', { q: quitar, yo }, t);
+      await ej('UPDATE ocupacional.empleados SET deleted_at = now() WHERE paciente_id = ANY(:q::bigint[]) AND importacion_id = :lote', { q: quitar, lote }, t);
     }
+    if (volver.length) await ej(`UPDATE clinico.pacientes p SET empresa_id = x.ant FROM unnest(:pids::bigint[], :ants::bigint[]) AS x(pid, ant) WHERE p.id = x.pid AND p.empresa_id = :e`,
+      { pids: volver.map((x) => x.pid), ants: volver.map((x) => (x.creado ? null : x.ant)), e: empresa }, t);
+    const quitados = quitar.length;
     const re = await ej(`UPDATE clinico.pacientes p SET empresa_id = :e, cargo = m.cargo, area = m.area FROM ocupacional.empleados m
       WHERE m.baja_lote = :lote AND m.empresa_id = :e AND m.paciente_id = p.id AND p.empresa_id IS NULL AND p.deleted_at IS NULL`, { lote, e: empresa }, t);
     await ej('UPDATE ocupacional.importaciones SET deshecho_en = now(), deshecho_por = :yo WHERE id = :lote', { lote, yo }, t);

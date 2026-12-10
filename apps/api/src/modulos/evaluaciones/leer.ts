@@ -1,7 +1,8 @@
 import type { EvalFila, OpcionesEval, PaginaEval, PestanaEval, PulsoEval } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
-import { CLINICOS, DESDE, DIAS_REST, POR_V, TAB, clasificar, conTab, filtros, nOrNull, puede, s, sinTildes, type Quien } from './comun';
+import { CLINICOS, DESDE, DIAS_REST, POR_V, TAB, clasificar, conTab, filtros, nOrNull, puede, s, type Quien } from './comun';
 import { ponerCobro } from '../clinico/cobroListas';
+import { buscarPaciente } from '../pacientes/buscar';
 
 /** Lecturas de la lista (get_lista, pulso) y lo que necesita la pantalla (permisos, médicos, empresas). */
 const POR = 10; // 10 por página, como el CRM
@@ -78,13 +79,12 @@ export async function opciones(q: Quien): Promise<OpcionesEval> {
 
 /** Buscar paciente para «Nueva evaluación» (nombre, apellido, ambos órdenes, cédula, pasaporte o código); 12. */
 export async function pacientes(q: string) {
-  const b = q.trim();
-  if (b.length < 2) return { resultados: [] };
+  const bp = q.trim().length < 2 ? null : buscarPaciente(q);
+  if (!bp) return { resultados: [] };
   return { resultados: await sel(`SELECT p.id::int, p.nombre, coalesce(p.apellido, '') AS apellido, coalesce(p.cedula, '') AS cedula, coalesce(p.pasaporte, '') AS pasaporte,
       coalesce(p.codigo, '') AS codigo, coalesce(p.sexo, '') AS sexo, CASE WHEN p.fecha_nacimiento IS NULL THEN NULL ELSE date_part('year', age(p.fecha_nacimiento))::int END AS edad,
       (SELECT count(*)::int FROM clinico.evaluaciones e WHERE e.paciente_id = p.id AND e.deleted_at IS NULL) AS evaluaciones,
       (SELECT json_build_object('id', e.id::int, 'codigo', e.codigo) FROM clinico.evaluaciones e WHERE e.paciente_id = p.id AND e.estado = 'solicitada' AND e.deleted_at IS NULL ORDER BY e.id DESC LIMIT 1) AS solicitada
-    FROM clinico.pacientes p WHERE coalesce(p.activo, true) AND p.deleted_at IS NULL AND (sistema.sin_tildes(p.nombre || ' ' || coalesce(p.apellido, '')) LIKE :q
-      OR sistema.sin_tildes(coalesce(p.apellido, '') || ' ' || p.nombre) LIKE :q OR p.cedula ILIKE :qd OR p.pasaporte ILIKE :qd OR p.codigo ILIKE :qd)
-    ORDER BY p.apellido, p.nombre LIMIT 12`, { q: `%${sinTildes(b)}%`, qd: `%${b}%` }) };
+    FROM clinico.pacientes p WHERE coalesce(p.activo, true) AND p.deleted_at IS NULL AND ${bp.sql}
+    ORDER BY p.apellido, p.nombre LIMIT 12`, bp.r) };
 }

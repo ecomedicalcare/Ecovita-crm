@@ -4,6 +4,7 @@ import { cfgNum } from '../acceso/config';
 import { listarIdiomas } from './idiomas';
 import { DESDE, DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, JOIN_MED, SQL_MED, filtros, fmtCedula, idioma, puede, titulo, type Quien } from './comun';
 import { ponerCobro } from '../clinico/cobroListas';
+import { buscarPaciente } from '../pacientes/buscar';
 
 /** Lecturas de la lista de Certificados (modo lista, pulso y datos del formulario). */
 const POR = 15;
@@ -96,8 +97,7 @@ export async function buscarMedicos(q: string) {
 export async function pacientes(q: string, id: number) {
   const C = `p.id::int, p.nombre, coalesce(p.apellido, '') AS apellido, p.cedula, p.pasaporte, p.sexo, p.nacionalidad, ${EDAD('p.fecha_nacimiento')} AS edad`;
   if (id) return { paciente: (await uno(`SELECT ${C} FROM clinico.pacientes p WHERE p.id = :id AND p.activo AND p.deleted_at IS NULL`, { id })) ?? null };
-  const b = q.trim();
-  if (b.length < 2) return { resultados: [] };
-  return { resultados: await sel(`SELECT ${C} FROM clinico.pacientes p WHERE p.activo AND p.deleted_at IS NULL AND (p.nombre ILIKE :q OR p.apellido ILIKE :q
-    OR p.nombre || ' ' || coalesce(p.apellido,'') ILIKE :q OR coalesce(p.apellido,'') || ' ' || p.nombre ILIKE :q OR p.cedula ILIKE :q) ORDER BY p.apellido, p.nombre LIMIT 12`, { q: `%${b}%` }) };
+  const bp = q.trim().length < 2 ? null : buscarPaciente(q);
+  if (!bp) return { resultados: [] };
+  return { resultados: await sel(`SELECT ${C} FROM clinico.pacientes p WHERE p.activo AND p.deleted_at IS NULL AND ${bp.sql} ORDER BY p.apellido, p.nombre LIMIT 12`, bp.r) };
 }

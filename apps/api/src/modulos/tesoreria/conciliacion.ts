@@ -70,7 +70,10 @@ export async function crearConciliacion(q: Quien, i: Record<string, unknown>, p:
     const desde = filas.length ? filas.reduce((a, f) => (f.fecha < a ? f.fecha : a), filas[0]!.fecha) : null;
     const cid = (await uno<{ id: number }>(`INSERT INTO contabilidad.conciliaciones (banco_id, desde, hasta, saldo_extracto, archivo, notas, creado_por) VALUES (:bancoId, :desde, :hasta, :saldo, :arch, :notas, :u)
       RETURNING id::int AS id`, { bancoId, desde, hasta, saldo, arch: s(i.archivo).slice(0, 200) || null, notas: s(i.notas).slice(0, 500) || null, u: q.uid }, c))!.id;
-    for (const [o, f] of filas.entries()) await ej(`INSERT INTO contabilidad.extracto_lineas (conciliacion_id, orden, fecha, descripcion, referencia, monto) VALUES (:cid, :o, :fecha, :descripcion, :referencia, :monto)`, { cid, o, ...f }, c);
+    // Todas las líneas en una sola consulta (arq-3, N3)
+    if (filas.length) await ej(`INSERT INTO contabilidad.extracto_lineas (conciliacion_id, orden, fecha, descripcion, referencia, monto)
+      SELECT :cid, x.o - 1, x.f, x.d, x.r, x.m FROM unnest(:fs::date[], :ds::text[], :rs::text[], :ms::numeric[]) WITH ORDINALITY AS x(f, d, r, m, o)`,
+      { cid, fs: filas.map((f) => f.fecha), ds: filas.map((f) => f.descripcion), rs: filas.map((f) => f.referencia), ms: filas.map((f) => f.monto) }, c);
     return { cid, banco: b.nombre, auto: await autoEmparejar(c, cid) };
   });
   await registrarLog(q.uid, 'conciliacion_crear', 'tesoreria', `Importó el extracto de «${r.banco}» al ${hasta}: ${filas.length} líneas, ${r.auto} emparejadas solas`, p, { referencia: r.cid });
