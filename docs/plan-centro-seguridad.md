@@ -39,7 +39,7 @@ PDF «Estado de seguridad» con la fecha, para el abogado, un auditor o la DGII.
 medidas de seguridad que pide la Ley 172-13 (art. 5.5). Exportarlo queda en la bitácora.
 
 ## 5. Permisos
-Permiso nuevo `puede_ver_seguridad`, que hereda de `puede_ver_compatibilidad_php` (así nadie pierde acceso). Los botones de
+Permiso nuevo `puede_ver_seguridad`, que hereda de `puede_ver_logs` (así nadie pierde acceso; `puede_ver_compatibilidad_php` se borró en lim-2). Los botones de
 Incidentes piden además `puede_configurar_sistema`, solo para superadmin.
 
 ## 6. Rondas

@@ -41,7 +41,7 @@ siendo la referencia del «cómo» de su tema:
 | lim-1b | Sin `CRM_PUBLICO_URL` ni imágenes pedidas al CRM, sin avisos «sigue en el CRM», `crm-pendiente.ts` borrado, «CRM» → nombre correcto (D7), regla en el CI | ✅ |
 | arq-3a | Datos: tiempos límite en el servidor (migración 096) | ✅ |
 | arq-3 | Datos: N+1, trigram/keyset e índices `CONCURRENTLY` (`plan-auditoria-arquitectura.md` §2) | ⬜ |
-| lim-2 | Arranque limpio: respaldo, vaciado con lista blanca (D1) y archivos clínicos borrados; en producción solo con la confirmación de Carlos | ⬜ |
+| lim-2 | Arranque limpio: respaldo, vaciado con lista blanca (D1) y archivos clínicos borrados; en producción solo con la confirmación de Carlos | 🟡 10-dic: `tools/limpiar-datos.mjs` listo y probado, permiso PHP fuera (097); se ejecuta el 30-dic (`limpio.md` §4c) |
 | ui-2 | Boton, Campo, Seleccion, Fecha y Opciones (Radix por dentro); `ck-btn`, `ck-input`, `ck-select` se ven igual que las nuevas | ⬜ |
 | ui-3 | Tabla, Insignia, Cifra, Vacio y «Actualizado hace…» | ⬜ |
 | ui-4 | Modal/Formulario, Pasos, Aviso y Menu | ⬜ |

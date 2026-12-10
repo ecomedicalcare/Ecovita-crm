@@ -61,6 +61,40 @@ explican de dónde vino un dato se quedan hasta que cada módulo pase su fase M0
 bitácora de la copia y los archivos copiados en `Ecognia/`. El vaciado (`tools/limpiar-datos.mjs`) corre en producción
 solo con la confirmación escrita de Carlos y después de su respaldo.
 
+### 4b. Por confirmar con Carlos antes del 30-dic (lim-2)
+
+`tools/limpiar/tablas.mjs` clasifica las 188 tablas. Estos son los puntos que no salen directo de D1 y D2; el script usa
+el default de la derecha hasta que Carlos diga otra cosa:
+
+| | Tabla | Default propuesto |
+|---|---|---|
+| V1 | Médicos (`clinico.medicos`, horarios y ausencias) | **Se quedan**, con su foto, firma y sello |
+| V2 | Clientes y proveedores (`finanzas.contactos`) | **Se quedan** como directorio, sin sus facturas |
+| V3 | Personal de la clínica (`nomina.empleados`, cargos, salarios) | **Se quedan**: no es historia clínica |
+| V4 | Empresas de salud ocupacional y su tarifario | **Se borran** (sigue D1b) |
+| V5 | Artículos de inventario | **Se quedan con existencia 0**: el 1-ene se carga el conteo inicial |
+| V6 | Catálogo de cuentas y bancos | **Se quedan**; saldos de bancos en 0 y la apertura se hace con un asiento el 1-ene |
+| V7 | Secuencias NCF, bloques del POS y numeración | **No se reinician**: un NCF nunca se repite ante la DGII |
+| V8 | Bitácora (`sistema.auditoria`) | **Se borra**; el vaciado queda como primer registro |
+| V9 | Fotos de pacientes subidas en Ecognia antes del corte | **Se borran** con la carpeta `pacientes/` (sigue D1c) |
+
+### 4c. El 30 de diciembre, paso a paso (lim-2)
+
+1. Carlos hace el **respaldo completo** de la base (`pg_dump -Fc`) y lo guarda fuera del servidor y del repositorio.
+2. Copia final de pacientes desde `/migracion` (D4) y revisión de la ficha de algunos pacientes.
+3. **Plan sin cambios:** `node tools/limpiar-datos.mjs`. Muestra qué se borra, qué se queda, qué se reinicia, las carpetas
+   de archivos y los puntos de §4b. Se detiene si hay una tabla sin clasificar o una referencia que se rompería.
+4. Con la confirmación escrita de Carlos: `node tools/limpiar-datos.mjs --ejecutar --respaldo RUTA_DEL_RESPALDO
+   --confirmo "VACIAR <base>"`. Exige un respaldo de menos de 24 h y el nombre exacto de la base. Todo va en una sola
+   transacción: si algo falla, no cambia nada. Después borra las carpetas clínicas de la carpeta privada de archivos.
+5. Se encienden `ecognia_envios_automaticos` y se apaga el envío del sistema anterior.
+6. Siguiente ronda: se borran `/migracion`, las variables `DB_*` y `mysql2`.
+
+**Probado con datos ficticios (10-dic):** sin las tres llaves se niega. La primera corrida falló dentro de la transacción y
+no cambió nada; ahora vacía 109 tablas, conserva al paciente y su seguro (sin empresa ni foto), reinicia la numeración
+(la cita siguiente es la 1), mantiene usuarios, médicos, configuración y las 96 migraciones, y borra solo la carpeta
+`pacientes/`.
+
 ## 5. La «Agenda conectada»
 
 **En el código no hay sincronización:** los únicos crons son `agenda` (recordatorios) y `padron`, y ninguna ruta de la API
