@@ -47,6 +47,15 @@ export async function revisarDia(fecha: string): Promise<string[]> {
 const servicio = (id: number, c?: Cliente) => uno<{ nombre: string; precio: number; dur: number }>(`SELECT nombre, coalesce(precio, 0)::float8 AS precio,
     coalesce(duracion_minutos, 0)::int AS dur FROM finanzas.items WHERE id = :i AND activo AND tipo_item = 'servicio'`, { i: id }, c);
 
+/** Tope de citas del día (el del día de la semana o el global). Va dentro de la transacción, después de `candadoDia`. */
+export async function revisarTope(c: Cliente, fecha: string) {
+  const dia = ((new Date(`${fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
+  const tope = Number((await uno<{ m: number | null }>('SELECT max_citas_dia AS m FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1', { d: dia }, c))?.m ?? 0)
+    || (await cfgNum('max_daily_appointments', 50, 1, 500));
+  const n = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND estado NOT IN ('cancelada', 'no_show') AND fecha::date = :f::date`, { f: fecha }, c))?.n ?? 0);
+  if (n >= tope) throw err('Lo sentimos, no hay disponibilidad para la fecha seleccionada. Por favor elige otra fecha.');
+}
+
 export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, ua: string) {
   const p = ReservaWebSchema.safeParse(i);
   if (!p.success) throw err(`Errores en el formulario:\n- ${[...new Set(p.error.issues.map((x) => x.message))].join('\n- ')}`);
@@ -65,11 +74,7 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
 
   const id = await tx(async (c) => {
     await candadoDia(c, fecha!); // ag-1a / A1: el mismo candado del día que la Agenda (el tope no se pasa entre las dos)
-    const dia = ((new Date(`${fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
-    const tope = Number((await uno<{ m: number | null }>('SELECT max_citas_dia AS m FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1', { d: dia }, c))?.m ?? 0)
-      || (await cfgNum('max_daily_appointments', 50, 1, 500));
-    const n = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND estado <> 'cancelada' AND to_char(fecha, 'YYYY-MM-DD') = :f`, { f: fecha }, c))?.n ?? 0);
-    if (n >= tope) throw err('Lo sentimos, no hay disponibilidad para la fecha seleccionada. Por favor elige otra fecha.');
+    await revisarTope(c, fecha!);
     if (r.hora && (await conflicto(`${fecha} ${hora}`, dur, null, null, c))) throw err('Esa hora se acaba de ocupar. Elige otra hora libre.');
     const nuevo = Number((await uno<{ id: number }>(`INSERT INTO agenda.citas (nombre, cedula_pasaporte, estudio, email, telefono, fecha, estado, origen, fecha_registro, ip_address, mensaje_contacto)
         VALUES (:nombre, :doc, :estudio, :email, :telefono, (:f || ' ' || :h)::timestamp, 'pendiente', 'web', now(), :ip, :msg) RETURNING id`,
@@ -90,12 +95,17 @@ async function avisos(id: number, r: Reserva, fecha: string, hora: string) {
   try {
     await avisarCreacion(id, { email: await cfgBool('send_patient_email', true), whatsapp: false });
     const txt = `📋 NUEVA CITA AGENDADA (web)\n\nID: #${id}\nNombre: ${r.nombre}\nEstudio: ${r.estudio}\nFecha: ${fecha.split('-').reverse().join('/')}${hora !== '00:00' ? ` ${hora}` : ''}\nTeléfono: ${r.telefono}\nEmail: ${r.email}${r.mensaje ? `\nMensaje: ${r.mensaje}` : ''}`;
-    const admin = (await cfgTexto('smtp_admin_email', '')).trim();
-    if (admin && (await cfgBool('notify_admin_new_booking_email', true)))
-      await correo(admin, 'Administración', `📋 Nueva cita desde la web — ${r.nombre}`, `<pre style="font-family:Arial,sans-serif;white-space:pre-wrap">${txt.replace(/[&<>]/g, (x) => `&#${x.charCodeAt(0)};`)}</pre>`, txt);
-    const num = (await cfgTexto('clinic_whatsapp', '')).trim();
-    if (num && (await cfgBool('notify_admin_new_booking_whatsapp', false))) await whatsapp(id, num, {}, 'nueva_cita_admin', txt);
+    await avisarAdmin(id, `📋 Nueva cita desde la web — ${r.nombre}`, txt);
   } catch (e) { console.error('[reserva web] avisos', (e as Error).message); }
+}
+
+/** Aviso a la administración (correo y WhatsApp de «nueva cita», según Configuraciones › Notificaciones). */
+export async function avisarAdmin(id: number, asunto: string, txt: string) {
+  const admin = (await cfgTexto('smtp_admin_email', '')).trim();
+  if (admin && (await cfgBool('notify_admin_new_booking_email', true)))
+    await correo(admin, 'Administración', asunto, `<pre style="font-family:Arial,sans-serif;white-space:pre-wrap">${txt.replace(/[&<>]/g, (x) => `&#${x.charCodeAt(0)};`)}</pre>`, txt);
+  const num = (await cfgTexto('clinic_whatsapp', '')).trim();
+  if (num && (await cfgBool('notify_admin_new_booking_whatsapp', false))) await whatsapp(id, num, {}, 'nueva_cita_admin', txt);
 }
 
 /** Servicios que la web puede ofrecer en su selector (ítems de tipo servicio activos): solo nombre, precio y duración. */

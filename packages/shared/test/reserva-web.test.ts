@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MENSAJES_RESERVA, ReservaWebSchema } from '../src/reserva-web';
+import { MENSAJES_RESERVA, MiCitaAccionSchema, ReservaWebSchema } from '../src/reserva-web';
 
 const base = { nombre: 'Ana Pérez', email: 'ana@correo.com', telefono: '(809) 555-1234', fecha: '2026-12-20', hora: '09:30', item_id: '4' };
 
@@ -26,5 +26,20 @@ describe('ReservaWebSchema (lim-3)', () => {
   });
   it('pide nombre de al menos 3 letras', () => {
     expect(ReservaWebSchema.safeParse({ ...base, nombre: ' A ' }).success).toBe(false);
+  });
+});
+
+describe('MiCitaAccionSchema (lim-3b)', () => {
+  it('cancelar solo pide el código', () => {
+    expect(MiCitaAccionSchema.safeParse({ c: '1-abc', accion: 'cancelar' }).success).toBe(true);
+  });
+  it('cambiar pide día y hora válidos', () => {
+    expect(MiCitaAccionSchema.safeParse({ c: '1-abc', accion: 'cambiar', fecha: '2026-12-15', hora: '11:00' }).success).toBe(true);
+    const r = MiCitaAccionSchema.safeParse({ c: '1-abc', accion: 'cambiar', fecha: '2026-12-15', hora: '25:00' });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toBe(MENSAJES_RESERVA.hora);
+  });
+  it('rechaza otras acciones', () => {
+    expect(MiCitaAccionSchema.safeParse({ c: '1-abc', accion: 'borrar' }).success).toBe(false);
   });
 });

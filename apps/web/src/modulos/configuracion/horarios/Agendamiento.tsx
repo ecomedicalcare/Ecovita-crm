@@ -13,6 +13,7 @@ const CAMPOS: [ParamAgenda, string, string, number?][] = [
   ['slot_interval_minutos', 'Intervalo entre horarios ofrecidos (min)', 'Cada cuánto se ofrece un horario al elegir hora (ej. cada 15 o 30 min)', 5],
   ['min_booking_days', 'Anticipación mínima (días)', 'Mínimo de días para agendar (0 = mismo día)'],
   ['max_booking_days', 'Anticipación máxima (días)', 'Máximo días en el futuro (1–365)'],
+  ['mi_cita_horas_antes', 'Cambios del paciente (horas antes)', 'Hasta cuántas horas antes de la cita el paciente puede cambiarla o cancelarla desde el enlace de su correo (0 = hasta la hora)'],
 ];
 const fechaLarga = (d: Date) => d.toLocaleDateString('es-DO', { day: 'numeric', month: 'long' });
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

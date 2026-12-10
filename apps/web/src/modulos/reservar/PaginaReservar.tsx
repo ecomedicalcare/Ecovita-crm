@@ -36,7 +36,9 @@ export default function PaginaReservar() {
               <p className="m-0 max-w-110 text-sm text-muted-foreground">{r.hecho.msg} Número de reserva: <b className="text-foreground tabular-nums">#{r.hecho.id}</b>.</p>
             </div>
             <Resumen r={r} />
-            {k?.telefono && <p className="m-0 text-center text-sm text-muted-foreground">Para cambiarla o cancelarla, llama al {k.telefono}.</p>}
+            <p className="m-0 text-center text-sm text-muted-foreground">
+              Si necesitas cambiarla o cancelarla, usa el botón «Cambiar o cancelar mi cita» del correo de tu cita{k?.telefono ? ` o llama al ${k.telefono}` : ''}.
+            </p>
           </section>
         ) : (
           <section className={cn(VIDRIO, 'grid gap-5 px-4 py-5 sm:px-7 sm:py-6')}>

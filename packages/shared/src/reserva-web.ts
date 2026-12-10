@@ -55,3 +55,43 @@ export interface RespuestaReserva {
   id: number;
   msg: string;
 }
+
+/**
+ * «Mi cita» (lim-3b, Carlos 10-dic-2026): con el enlace privado de su correo, el paciente ve su cita y puede cancelarla o
+ * cambiar el día y la hora. Solo ve lo suyo: su primer nombre, el servicio, el día, la hora y el estado.
+ */
+export interface MiCita {
+  id: number;
+  nombre: string;
+  servicio: string;
+  fecha: string;
+  hora: string;
+  estado: string;
+  /** Si se puede cambiar o cancelar desde el enlace; si no, `motivo` dice por qué y qué hacer. */
+  editable: boolean;
+  motivo: string;
+  dias: { min: number; max: number };
+  clinica: ConfigReserva['clinica'];
+}
+
+export const MiCitaAccionSchema = z.discriminatedUnion('accion', [
+  z.object({ c: z.string().max(80), accion: z.literal('cancelar') }),
+  z.object({
+    c: z.string().max(80),
+    accion: z.literal('cambiar'),
+    fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, MENSAJES_RESERVA.fecha),
+    hora: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, MENSAJES_RESERVA.hora),
+  }),
+]);
+export type MiCitaAccion = z.infer<typeof MiCitaAccionSchema>;
+
+/** Aviso cuando el día y la hora elegidos ya los tiene otra cita (en la pantalla y en la API). */
+export const HORA_OCUPADA = 'Esa hora ya está ocupada por otra cita. Elige otra hora libre para que no choquen.';
+
+export interface RespuestaMiCita {
+  ok: true;
+  estado: string;
+  fecha?: string;
+  hora?: string;
+  msg: string;
+}
