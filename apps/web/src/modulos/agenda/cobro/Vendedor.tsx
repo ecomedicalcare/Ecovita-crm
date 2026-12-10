@@ -1,5 +1,5 @@
 import type { OpcionesVenta } from '@ecovita/shared';
-import { Lista } from '@/components/ecognia/Campos';
+import { Seleccion } from '@/components/ecognia/Campos';
 import { usePorDefecto, type ValVendedor } from '../../ventas/doc/Vendedor';
 
 /**
@@ -33,14 +33,14 @@ export function VendedorCobro({
     : [{ valor: '0', etiqueta: 'Principal' }];
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <Lista
+      <Seleccion
         etiqueta="Vendedor"
         opciones={vendedores}
         valor={String(valor.vendedor_id)}
         deshabilitada={!o}
         onCambiar={(v) => elegir(Number(v))}
       />
-      <Lista
+      <Seleccion
         etiqueta="Sucursal"
         opciones={sucursales}
         valor={String(valor.sucursal_id)}

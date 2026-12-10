@@ -1,8 +1,8 @@
 import { lazy, Suspense, useState } from 'react';
 import { NACIONALIDADES, type LecturaDoc } from '@ecovita/shared';
 import { Autocompletar, Boton, BotonIcono, Icono, useAngosto } from '@/kit';
-import { Lista, Texto } from '@/components/ecognia/Campos';
-import { CampoFecha } from '@/components/ecognia/CamposTiempo';
+import { Seleccion, Campo } from '@/components/ecognia/Campos';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { pacientes, type PacienteCita } from '../api';
 import { AvisoDup } from './AvisoDup';
@@ -67,7 +67,7 @@ const SEXOS = [
   { valor: 'M', etiqueta: 'Masculino' },
   { valor: 'Otro', etiqueta: 'Otro' },
 ];
-type Campo = 'nombre' | 'apellido' | 'telefono' | 'email' | 'cedula_pasaporte' | 'direccion' | 'nacionalidad';
+type CampoPac = 'nombre' | 'apellido' | 'telefono' | 'email' | 'cedula_pasaporte' | 'direccion' | 'nacionalidad';
 
 export function Paciente({
   f,
@@ -95,7 +95,7 @@ export function Paciente({
     poner('cedula_pasaporte', `${d.slice(0, 3)}-${d.slice(3, 10)}-${d.slice(10)}`);
     if (!f.nacionalidad) poner('nacionalidad', 'Dominicana');
   };
-  const v = (k: Campo) => ({ value: f[k], onChange: (e: { target: { value: string } }) => poner(k, e.target.value) });
+  const v = (k: CampoPac) => ({ value: f[k], onChange: (e: { target: { value: string } }) => poner(k, e.target.value) });
   const años = edad(f.fecha_nacimiento);
   return (
     <SeccionPanel
@@ -139,7 +139,7 @@ export function Paciente({
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-        <Texto
+        <Campo
           etiqueta="Nombre"
           obligatorio
           maxLength={100}
@@ -147,7 +147,7 @@ export function Paciente({
           autoComplete="off"
           {...v('nombre')}
         />
-        <Texto
+        <Campo
           etiqueta="Apellido"
           obligatorio
           maxLength={150}
@@ -155,7 +155,7 @@ export function Paciente({
           autoComplete="off"
           {...v('apellido')}
         />
-        <Texto
+        <Campo
           etiqueta="Teléfono"
           obligatorio
           maxLength={20}
@@ -164,11 +164,11 @@ export function Paciente({
           {...v('telefono')}
         />
         <div className="flex min-w-0 flex-col gap-1.5">
-          <Texto etiqueta="Cédula o pasaporte" maxLength={20} onBlur={alSalirDoc} {...v('cedula_pasaporte')} />
+          <Campo etiqueta="Cédula o pasaporte" maxLength={20} onBlur={alSalirDoc} {...v('cedula_pasaporte')} />
           <ChipDoc v={f.cedula_pasaporte} />
         </div>
-        <Texto etiqueta="Correo" type="email" maxLength={160} placeholder="Opcional" {...v('email')} />
-        <CampoFecha
+        <Campo etiqueta="Correo" type="email" maxLength={160} placeholder="Opcional" {...v('email')} />
+        <Fecha
           etiqueta={<>Nacimiento {años && <span className="font-medium text-muted-foreground">· {años}</span>}</>}
           nacimiento
           placeholder="Opcional"
@@ -188,14 +188,14 @@ export function Paciente({
       </button>
       {mas && (
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-          <Lista
+          <Seleccion
             etiqueta="Sexo"
             opciones={SEXOS}
             valor={f.sexo || 'nd'}
             onCambiar={(x) => poner('sexo', x === 'nd' ? '' : x)}
           />
-          <Texto etiqueta="Nacionalidad" maxLength={60} list="agC-nacs" {...v('nacionalidad')} />
-          <Texto etiqueta="Dirección" maxLength={255} {...v('direccion')} />
+          <Campo etiqueta="Nacionalidad" maxLength={60} list="agC-nacs" {...v('nacionalidad')} />
+          <Campo etiqueta="Dirección" maxLength={255} {...v('direccion')} />
           <datalist id="agC-nacs">
             {NACIONALIDADES.map((n) => (
               <option key={n} value={n} />

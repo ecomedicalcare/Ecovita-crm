@@ -72,7 +72,7 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   documentos de empleados eliminados cerrados, vista previa solo de PDF e imágenes con su tipo fijo, ids actualizados al
   importar, quitar fila con su empleado, corrección de salario sin filas borradas, error visible en Parámetros, ficha de
   solo lectura sin permiso, botones que dicen qué falta en vez de quedar apagados y confirmaciones con aviso.
-- Queda para una ronda de estilo: listas de Documentos y Familia con `Filas`, `CampoFecha` en lugar del selector de
+- Queda para una ronda de estilo: listas de Documentos y Familia con `Filas`, `Fecha` en lugar del selector de
   fecha del navegador y el error junto a su campo en la ficha.
 - **Propuestas al kit (a Carlos, sin aplicar):** K1 `Campo` con `htmlFor` como pieza común; K2 una sola pieza para
   elegir archivo (`ZonaArchivo`, con teclado y táctil); K3 el título de sección pequeño como clase del kit; K4 ¿filtros

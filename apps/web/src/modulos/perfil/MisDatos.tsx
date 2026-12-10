@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { DatosPerfil, DatosPerfilEntrada } from '@ecovita/shared';
-import { Boton, Entrada, Icono } from '@/kit';
+import { Boton, Campo, Icono } from '@/kit';
 import { guardarDatos } from './api';
 import { CuentasExternas } from './CuentasExternas';
 import { FotoCuenta } from './FotoCuenta';
@@ -47,16 +47,16 @@ export function MisDatos({ d, accion }: { d: DatosPerfil; accion: Accion }) {
         <div className="ck-grid">
           <label className="ck-field" style={{ gridColumn: '1 / -1' }}>
             <span className="ck-label">Nombre completo <span className="req">*</span></span>
-            <Entrada name="nombre" value={f.nombre} maxLength={120} required onChange={(e) => setF({ ...f, nombre: e.target.value })} />
+            <Campo name="nombre" value={f.nombre} maxLength={120} required onChange={(e) => setF({ ...f, nombre: e.target.value })} />
           </label>
           <label className="ck-field">
             <span className="ck-label">Correo electrónico <span className="req">*</span></span>
-            <Entrada type="email" name="email" value={f.email} maxLength={190} required onChange={(e) => setF({ ...f, email: e.target.value })} />
+            <Campo type="email" name="email" value={f.email} maxLength={190} required onChange={(e) => setF({ ...f, email: e.target.value })} />
             {cambiaCorreo && <span className="ck-hint">Al guardar se te pedirá tu contraseña y se avisará a tu correo anterior.</span>}
           </label>
           <label className="ck-field">
             <span className="ck-label">Teléfono</span>
-            <Entrada type="tel" name="telefono" value={f.telefono} maxLength={20} onChange={(e) => setF({ ...f, telefono: e.target.value })} />
+            <Campo type="tel" name="telefono" value={f.telefono} maxLength={20} onChange={(e) => setF({ ...f, telefono: e.target.value })} />
           </label>
           <label className="ck-field">
             <span className="ck-label">Usuario</span>

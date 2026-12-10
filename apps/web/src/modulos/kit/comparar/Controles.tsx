@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CalendarDaysIcon, LayoutGridIcon, ListIcon, SearchIcon } from 'lucide-react';
-import { Alternar, Entrada, Icono, Paginacion } from '@/kit';
+import { Alternar, Campo, Icono, Paginacion } from '@/kit';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   Pagination,
@@ -97,7 +97,7 @@ export function Controles() {
         vieja={
           <label className="ck-field">
             <span className="ck-label">Cédula</span>
-            <Entrada defaultValue="001-00" error="La cédula está incompleta." />
+            <Campo defaultValue="001-00" error="La cédula está incompleta." />
           </label>
         }
       />

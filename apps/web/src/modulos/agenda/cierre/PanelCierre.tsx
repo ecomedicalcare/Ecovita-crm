@@ -1,5 +1,5 @@
 import { CZ } from './clases';
-import { CampoFecha } from '@/components/ecognia/CamposTiempo';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { useEffect, useMemo, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, PestanasGoo, Vacio, toast } from '@/kit';
@@ -191,8 +191,8 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
           />
           {f.p === 'rango' ? (
             <div className={CZ.rango}>
-              <CampoFecha etiqueta="Desde" max={op.hoy} valor={f.desde} onCambiar={(v) => v && poner({ desde: v })} />
-              <CampoFecha
+              <Fecha etiqueta="Desde" max={op.hoy} valor={f.desde} onCambiar={(v) => v && poner({ desde: v })} />
+              <Fecha
                 etiqueta="Hasta"
                 min={f.desde}
                 max={op.hoy}

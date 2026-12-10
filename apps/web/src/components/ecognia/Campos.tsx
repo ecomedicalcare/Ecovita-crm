@@ -1,4 +1,5 @@
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useId, useState, type ComponentProps, type ReactNode } from 'react';
+import { MENSAJES_VALIDACION, validarEmail, validarTelefono } from '@ecovita/shared';
 import { cn } from '@/lib/utils';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -6,9 +7,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 /**
- * Campos del kit sobre las primitivas de shadcn (Carlos, 1-dic-2026): texto, área y lista con etiqueta, ayuda y error en
- * una sola pieza (aria-invalid y aria-describedby solos). Por fuera, el aspecto del kit: borde que toma el acento al
- * pasar y anillo de la paleta al enfocar.
+ * Campos de Ecognia (ui-2, una pieza por papel): `Campo` (texto), `CampoArea` (varias líneas) y `Seleccion` (lista), con
+ * etiqueta, ayuda y error en una sola pieza (aria-invalid y aria-describedby solos). El aspecto: fondo de tarjeta, borde
+ * que toma el acento al pasar y anillo de la paleta al enfocar. La etiqueta es opcional (dentro de un `ck-field`).
+ *   - Campo con type="email" o name="email" (y "tel"/"telefono") revisa el formato al salir y se limpia al corregir.
+ *   - CampoArea con maxLength muestra «N caracteres restantes» (en rojo cuando quedan menos de 50).
+ * `className` va al contenedor; `claseEntrada`, al campo mismo.
  */
 export interface Marco {
   etiqueta?: ReactNode;
@@ -46,45 +50,73 @@ export function Envoltura({
 
 export const descrita = (id: string, m: Marco) => (m.error ? `${id}-error` : m.ayuda ? `${id}-ayuda` : undefined);
 
-/** Campo de texto (Input de shadcn con etiqueta, ayuda y error). */
-export function Texto({
+function validadorDe(type?: string, name?: string): [(v: string) => boolean, string] | null {
+  if (type === 'email' || name === 'email') return [validarEmail, MENSAJES_VALIDACION.email];
+  if (type === 'tel' || name === 'telefono') return [validarTelefono, MENSAJES_VALIDACION.telefono];
+  return null;
+}
+
+type PropsCampo = Marco & ComponentProps<'input'> & { claseEntrada?: string };
+
+/** Campo de texto con etiqueta, ayuda y error; correo y teléfono se revisan solos al salir. */
+export function Campo({
   etiqueta,
   ayuda,
   error,
   obligatorio,
   className,
+  claseEntrada,
   id,
+  onBlur,
+  onChange,
   ...resto
-}: Marco & ComponentProps<'input'>) {
+}: PropsCampo) {
   const auto = useId();
   const i = id ?? auto;
-  const m = { etiqueta, ayuda, error, obligatorio };
+  const [propio, setPropio] = useState<string | null>(null);
+  const regla = validadorDe(resto.type, resto.name);
+  const m = { etiqueta, ayuda, error: error ?? propio, obligatorio };
   return (
     <Envoltura id={i} {...m} className={className}>
       <Input
         id={i}
-        aria-invalid={error ? true : undefined}
+        aria-invalid={m.error ? true : undefined}
         aria-describedby={descrita(i, m)}
         required={obligatorio}
-        className={BORDE}
+        className={cn(BORDE, claseEntrada)}
+        onBlur={(e) => {
+          if (regla) setPropio(!e.target.value || regla[0](e.target.value) ? null : regla[1]);
+          onBlur?.(e);
+        }}
+        onChange={(e) => {
+          if (regla && propio && regla[0](e.target.value)) setPropio(null);
+          onChange?.(e);
+        }}
         {...resto}
       />
     </Envoltura>
   );
 }
 
-/** Área de texto (Textarea de shadcn con etiqueta, ayuda y error). */
-export function Area({
+type PropsArea = Marco & ComponentProps<'textarea'> & { claseEntrada?: string };
+
+/** Área de texto con etiqueta, ayuda, error y, con maxLength, los caracteres que quedan. */
+export function CampoArea({
   etiqueta,
   ayuda,
   error,
   obligatorio,
   className,
+  claseEntrada,
   id,
+  maxLength,
   ...resto
-}: Marco & ComponentProps<'textarea'>) {
+}: PropsArea) {
   const auto = useId();
   const i = id ?? auto;
+  const [largo, setLargo] = useState(String(resto.value ?? resto.defaultValue ?? '').length);
+  const actual = resto.value !== undefined ? String(resto.value).length : largo;
+  const quedan = maxLength ? maxLength - actual : null;
   const m = { etiqueta, ayuda, error, obligatorio };
   return (
     <Envoltura id={i} {...m} className={className}>
@@ -93,21 +125,31 @@ export function Area({
         aria-invalid={error ? true : undefined}
         aria-describedby={descrita(i, m)}
         required={obligatorio}
-        className={cn('min-h-24', BORDE)}
+        maxLength={maxLength}
+        className={cn('min-h-24', BORDE, claseEntrada)}
         {...resto}
+        onChange={(e) => {
+          setLargo(e.target.value.length);
+          resto.onChange?.(e);
+        }}
       />
+      {quedan != null && (
+        <p className={cn('text-right text-xs', quedan < 50 ? 'text-destructive-texto' : 'text-muted-foreground')}>
+          {quedan} caracteres restantes
+        </p>
+      )}
     </Envoltura>
   );
 }
 
-export interface OpcionLista {
+export interface OpcionSeleccion {
   valor: string;
   etiqueta: ReactNode;
   deshabilitada?: boolean;
 }
 
-/** Lista desplegable propia (Select de shadcn, no la del navegador), con teclado, etiqueta, ayuda y error. */
-export function Lista({
+/** Lista desplegable propia (Select de Radix, no la del navegador), con teclado, etiqueta, ayuda y error. */
+export function Seleccion({
   etiqueta,
   ayuda,
   error,
@@ -122,7 +164,7 @@ export function Lista({
 }: Marco & {
   /** Nombre para el lector de pantalla cuando no lleva etiqueta visible. */
   'aria-label'?: string;
-  opciones: OpcionLista[];
+  opciones: OpcionSeleccion[];
   valor?: string;
   onCambiar: (v: string) => void;
   placeholder?: string;

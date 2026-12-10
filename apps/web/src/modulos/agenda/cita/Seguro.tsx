@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { cubreTarifa, type OpcionesAgenda } from '@ecovita/shared';
-import { Lista, Texto } from '@/components/ecognia/Campos';
+import { Seleccion, Campo } from '@/components/ecognia/Campos';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { coberturaArs, seguros } from '../api';
 import { dinero } from '../util';
@@ -75,7 +75,7 @@ export function Seguro({ f, poner, op, pide }: { f: FormCita; poner: Poner; op: 
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Lista
+        <Seleccion
           etiqueta="ARS"
           opciones={ars}
           valor={String(f.ars_id ?? 0)}
@@ -83,20 +83,20 @@ export function Seguro({ f, poner, op, pide }: { f: FormCita; poner: Poner; op: 
         />
         {f.ars_id && (
           <>
-            <Texto
+            <Campo
               etiqueta="Número de afiliado"
               maxLength={40}
               value={f.ars_afiliado}
               onChange={(e) => poner('ars_afiliado', e.target.value)}
             />
-            <Texto
+            <Campo
               etiqueta="Plan"
               maxLength={60}
               placeholder="Básico, Platino…"
               value={f.ars_plan}
               onChange={(e) => poner('ars_plan', e.target.value)}
             />
-            <Texto
+            <Campo
               etiqueta="Autorización"
               maxLength={40}
               placeholder="Número que da la ARS"
@@ -119,7 +119,7 @@ export function Seguro({ f, poner, op, pide }: { f: FormCita; poner: Poner; op: 
                     </span>
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
                       Cubre la ARS
-                      <Texto
+                      <Campo
                         className="w-28"
                         inputMode="decimal"
                         placeholder="0.00"

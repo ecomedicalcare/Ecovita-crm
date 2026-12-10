@@ -3,8 +3,8 @@ import { FILTROS } from './clasesLista';
 import { useState } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
 import { Boton } from '@/kit';
-import { Lista } from '@/components/ecognia/Campos';
-import { CampoFecha } from '@/components/ecognia/CamposTiempo';
+import { Seleccion } from '@/components/ecognia/Campos';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { Chip } from '@/components/ecognia/Chips';
 import { ESTADOS_LISTA, FILTRO_LISTA_VACIO, cuantosFiltros, opcionesLista, type FiltroLista } from './listaFiltro';
 import { vis } from '../util';
@@ -67,7 +67,7 @@ export function ListaFiltros({ citas, f, poner, hoy, desde, hasta, rango, imprim
   ];
   // Radix no acepta un valor vacío en sus listas: «_» es «todos»
   const sel = (etq: string, v: string | number, fn: (v: string) => void, ops: [string, string][]) => (
-    <Lista
+    <Seleccion
       etiqueta={etq}
       opciones={ops.map(([k, t]) => ({ valor: k || '_', etiqueta: t }))}
       valor={String(v || '_')}
@@ -89,7 +89,7 @@ export function ListaFiltros({ citas, f, poner, hoy, desde, hasta, rango, imprim
           role="group"
           aria-label="Rango de fechas"
         >
-          <CampoFecha
+          <Fecha
             className="w-40 max-sm:w-full"
             aria-label="Desde"
             valor={desde}
@@ -98,7 +98,7 @@ export function ListaFiltros({ citas, f, poner, hoy, desde, hasta, rango, imprim
           <span aria-hidden="true" className="text-muted-foreground max-sm:hidden">
             —
           </span>
-          <CampoFecha
+          <Fecha
             className="w-40 max-sm:w-full"
             aria-label="Hasta"
             min={desde}

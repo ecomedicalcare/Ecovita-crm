@@ -189,7 +189,7 @@ Diferencias aceptadas (kit-3c):
   CSS del CRM (sin capa) anulaba cualquier utilidad de Tailwind y rompía los espaciados.
 - **Ningún `ck-btn` con `type="submit"`:** `content.css` pinta de azul todo `button[type=submit]` (por eso el CRM no lo usa).
   El envío se hace con `formulario.requestSubmit()` y Enter (ver `PaginaLogin.tsx`).
-- **Campos:** correo, teléfono y textos con límite usan `<Entrada>` / `<AreaTexto>` para tener la validación del CRM.
+- **Campos:** correo, teléfono y textos con límite usan `<Campo>` / `<CampoArea>` (ui-2), que revisan correo y teléfono al salir y cuentan los caracteres.
 
 ## Diferencias aceptadas
 - `CK.api` no se migra: la API nueva usa JWT (`lib/api.ts`), con el mismo estilo de mensajes de error.
