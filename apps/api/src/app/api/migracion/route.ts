@@ -1,6 +1,6 @@
 import { conAuth } from '@/lib/auth/guard';
 import { json } from '@/lib/http';
-import { exigirSuperadmin } from '@/modulos/migracion/acceso';
+import { exigirSuperadmin } from '@/modulos/basedatos/acceso';
 import { estado } from '@/modulos/migracion/areas';
 
 export const runtime = 'nodejs';

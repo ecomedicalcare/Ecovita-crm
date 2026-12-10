@@ -23,7 +23,7 @@ que se borra está en §4.
 | C2 | Imágenes pedidas al CRM | `CRM_PUBLICO_URL` (por defecto `https://ecomedicc.do`) en `lib/env.ts:19`; `lib/imagenes.ts:48`; `migracion/archivos/copiar.ts` | Se borran; sin archivo propio se muestra el vacío del kit |
 | C3 | Enlaces al CRM desde la web | `VITE_CRM_PUBLICO_URL` y `lib/crm-pendiente.ts`, usados en `configuracion/Paneles.tsx:37,51-52`, `configuracion/PaginaCentro.tsx:36`, `medicos/api.ts:65` (firma) y `marco/PaginaPendiente.tsx` (ruta comodín de `main.tsx:111`); claves `crm:` de `packages/shared/src/menu-ecognia.ts` | `crm-pendiente.ts` se vacía y se borra; cada función que falta queda como «pendiente de Ecognia» en su módulo, sin enlace |
 | C4 | Pantalla `/migracion` | `modulos/migracion/*` (10 áreas: seguridad, sistema, clínico, contabilidad, finanzas, inventario, agenda, historia, documentos, PACS) y `api/migracion/{copiar,vaciar,archivos}` | Queda solo la copia de **pacientes** hasta la copia final (D4); después se borra |
-| C5 | **Migraciones del esquema** | La misma pantalla aplica `sql/pg` (`aplicarEsquema`, `api/migracion/esquema`) | **No se puede borrar con lo demás.** Pasa a Configuración › Sistema › «Base de datos» (mismo permiso `superadmin`) antes de borrar `/migracion` |
+| C5 | **Migraciones del esquema** | La misma pantalla aplica `sql/pg` (`aplicarEsquema`, `api/migracion/esquema`) | ✅ lim-1a: pantalla `/base-datos` (módulo `basedatos`, solo superadmin, en Ctrl+K). Siguen aplicándose solas al arrancar la API |
 | C6 | Envíos automáticos apagados «hasta el corte» | Interruptor `ecognia_envios_automaticos` en `agenda/avisos/programados.ts:34`, `resumenDiario.ts:19`, `pacs/retencion/recordatorio.ts:18`; aviso en `configuracion/hub/Viaje.tsx:21` | Se enciende el día del corte (D6) y el interruptor se borra |
 | C7 | Página web de la clínica | `clinic_website` por defecto `https://ecomedicc.do` en `configuracion/clinica.ts:17`; `APP_URL` = `medicrm.ecomedicc.do` | El valor por defecto queda vacío; la clínica lo escribe en Mi empresa |
 | C8 | `legacy_id` | Casi todas las tablas copiadas | Se dejan en la base (no estorban); el código deja de leerlas en lim-1 |
@@ -91,6 +91,9 @@ Si la fecha de la última copia coincide con las citas «nuevas», la causa es l
 | D5 | Foto, firma y sello (lim-5) | Sin respuesta: con el corte del 30-dic se propone **adelantarlo** a la Parte A |
 | D6 | Día del corte | ✅ **30 de diciembre de 2026** (10-dic). Ese día: copia final de pacientes, vaciado (lim-2), se encienden `ecognia_envios_automaticos` y se apaga el envío del PHP. Ecognia arranca limpio el 1-ene-2027 |
 | D7 | «CRM» → nombre correcto | ✅ Sí (10-dic), sin nombres dobles: regla «Un solo nombre por lugar» en `docs/marca-ecognia.md` §2 |
+
+**Ojo con la copia final (D4):** la copia se empareja por `legacy_id`. Si en Ecognia se corrige la ficha de un paciente
+que vino del CRM viejo, la copia final la vuelve a dejar como estaba allá. Lo creado solo en Ecognia no se toca.
 
 **Orden hasta el 30-dic:** lim-1 (cortar conexiones, con el esquema movido a Configuración) → lim-3 (script de la web y
 `/reservar`) → lim-5 → lim-2 preparado y probado con datos ficticios → el 30-dic, respaldo de Carlos, copia final de
