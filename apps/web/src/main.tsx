@@ -29,6 +29,7 @@ const PaginaPanelTv = lazy(() => import('@/modulos/inicio/tv/PaginaPanelTv'));
 /** Validación pública del QR de recetas y órdenes. */
 const PaginaValidar = lazy(() => import('@/modulos/docmed/validar/PaginaValidar'));
 /** Validación pública del QR o código corto de los certificados. */
+const PaginaReservar = lazy(() => import('@/modulos/reservar/PaginaReservar'));
 const PaginaValidarCert = lazy(() => import('@/modulos/certificados/validar/PaginaValidarCert'));
 const PaginaValidarEval = lazy(() => import('@/modulos/evaluaciones/validar/PaginaValidarEval'));
 /** Verificación pública del QR del informe radiológico. */
@@ -73,6 +74,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/validar/reporte-salud" element={<Suspense fallback={null}><PaginaValidarRs /></Suspense>} />
           <Route path="/validar/medico-legal" element={<Suspense fallback={null}><PaginaValidarDl /></Suspense>} />
           <Route path="/validar/factura" element={<Suspense fallback={null}><PaginaValidarFactura /></Suspense>} />
+          <Route path="/reservar" element={<Suspense fallback={null}><PaginaReservar /></Suspense>} />
           <Route path="/privacidad" element={<Suspense fallback={null}><PaginaLegal /></Suspense>} />
           <Route path="/legal" element={<Suspense fallback={null}><PaginaLegal /></Suspense>} />
           <Route path="/verificar-2fa" element={<Suspense fallback={null}><PaginaVerificar2fa /></Suspense>} />

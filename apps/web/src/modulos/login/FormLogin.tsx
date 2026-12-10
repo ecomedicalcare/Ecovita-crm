@@ -6,7 +6,7 @@ import { CABEZA, ENLACE, SEPARADOR, VISTA } from './clases';
 import { guardarPendiente, pedirLogin, type ConfigAcceso } from './api';
 import { BotonLlave } from './BotonLlave';
 import { BotonesExternos } from './BotonesExternos';
-import { Captcha, type CaptchaApi } from './Captcha';
+import { Captcha, type CaptchaApi } from '@/components/ecognia/Captcha';
 import { BotonAcceso, Campo, calma, useBoton, type TipoAviso } from './piezas';
 
 /**

@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { pedirRegistro, type ConfigAcceso } from './api';
-import { Captcha, type CaptchaApi } from './Captcha';
+import { Captcha, type CaptchaApi } from '@/components/ecognia/Captcha';
 import { Medidor, evaluar } from './Medidor';
 import { BotonAcceso, Campo, Trampa, useBoton, type TipoAviso } from './piezas';
 import { CABEZA, FINO, VISTA } from './clases';

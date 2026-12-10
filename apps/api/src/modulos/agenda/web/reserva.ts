@@ -5,17 +5,19 @@ import { registrarLog } from '../../perfil/registro';
 import { hoyRd } from '../comun';
 import { avisarCreacion } from '../avisos/disparos';
 import { correo, whatsapp } from '../avisos/canales';
-import { candadoDia } from '../disponibilidad';
+import { candadoDia, conflicto, revisarHorario } from '../disponibilidad';
+import { ReservaWebSchema, type ReservaWeb } from '@ecovita/shared';
+import type { Cliente } from '@/lib/pg';
 
 /**
  * Reserva desde la PÁGINA WEB de la clínica (script de la web y /reservar, lim-3): la cita entra con origen «web» y estado
- * pendiente, con las mismas reglas: nombre ≥ 3, estudio 3–100, correo válido, teléfono de 10–15 dígitos, fecha entre
- * min_booking_days y max_booking_days, día laborable (horarios de atención, sin feriado completo) y tope de citas del día.
+ * pendiente. Las reglas del formulario son las de `ReservaWebSchema` (packages/shared, las mismas en el navegador); aquí se
+ * suman el rango min_booking_days–max_booking_days, el día laborable, el tope de citas del día y, si trae hora, que quepa
+ * en el horario y no choque con otra cita.
  * Si la web manda `item_id` (servicio activo) se enlaza su estudio con precio y duración. Avisa al paciente (correo /
  * SMS según Configuraciones) y al administrador (correo y WhatsApp de «nueva cita»).
  */
-export interface Reserva { nombre: string; estudio: string; email: string; telefono: string; fecha: string; hora?: string; mensaje?: string; item_id?: number }
-const limpio = (v: unknown, max: number) => String(v ?? '').replace(/<[^>]*>/g, '').trim().slice(0, max);
+export type Reserva = ReservaWeb;
 const err = (m: string) => new HttpError(422, m, 'validacion');
 
 /** Fecha en los formatos que aceptaba el CRM (AAAA-MM-DD, DD/MM/AAAA, DD-MM-AAAA, AAAA/MM/DD) → AAAA-MM-DD. */
@@ -26,35 +28,40 @@ export function normalizarFecha(s: string): string | null {
   return f && !Number.isNaN(Date.parse(`${f}T00:00:00Z`)) && new Date(`${f}T00:00:00Z`).toISOString().startsWith(f) ? f : null;
 }
 
-export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, ua: string) {
-  const r: Reserva = {
-    nombre: limpio(i.nombre, 120), estudio: limpio(i.estudio, 150), email: limpio(i.email, 150), telefono: limpio(i.telefono, 20).replace(/\D/g, ''),
-    fecha: limpio(i.fecha, 10), hora: limpio(i.hora, 5), mensaje: limpio(i.mensaje, 2000), item_id: Number(i.item_id) || 0,
-  };
+/** ¿Se puede reservar ese día? Rango de días de Configuraciones, día laborable y sin feriado completo. Devuelve los motivos. */
+export async function revisarDia(fecha: string): Promise<string[]> {
   const errores: string[] = [];
-  if (r.nombre.length < 3) errores.push('El nombre debe tener al menos 3 caracteres.');
-  if (r.estudio.length < 3) errores.push('Debes indicar el estudio o procedimiento (mínimo 3 caracteres).');
-  else if (r.estudio.length > 100) errores.push('El nombre del estudio es demasiado largo (máximo 100 caracteres).');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.email)) errores.push('Correo electrónico inválido.');
-  if (!/^\d{10,15}$/.test(r.telefono)) errores.push('Teléfono inválido (debe contener 10-15 dígitos).');
-  const fecha = r.fecha ? normalizarFecha(r.fecha) : null;
-  if (!r.fecha) errores.push('Debes seleccionar una fecha.');
-  else if (!fecha) errores.push('Formato de fecha inválido. Por favor usa el selector de fecha.');
-  else {
-    const hoy = hoyRd(), dias = Math.round((Date.parse(fecha) - Date.parse(hoy)) / 864e5);
-    const min = await cfgNum('min_booking_days', 0, 0, 365), max = await cfgNum('max_booking_days', 60, 1, 730);
-    if (fecha < hoy) errores.push('La fecha no puede ser anterior a hoy.');
-    else {
-      if (dias < min) errores.push(`Debes agendar con al menos ${min} día(s) de anticipación.`);
-      if (dias > max) errores.push(`No puedes agendar con más de ${max} días de anticipación.`);
-      const dia = ((new Date(`${fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
-      const h = await uno<{ activo: boolean }>('SELECT activo FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1', { d: dia });
-      const fer = await uno('SELECT 1 FROM sistema.dias_festivos WHERE fecha = :f AND activo AND deleted_at IS NULL AND hora_cierre IS NULL LIMIT 1', { f: fecha });
-      if ((h && !h.activo) || fer) errores.push('La fecha seleccionada no es un día laborable.');
-    }
-  }
+  const hoy = hoyRd(), dias = Math.round((Date.parse(fecha) - Date.parse(hoy)) / 864e5);
+  const min = await cfgNum('min_booking_days', 0, 0, 365), max = await cfgNum('max_booking_days', 60, 1, 730);
+  if (fecha < hoy) return ['La fecha no puede ser anterior a hoy.'];
+  if (dias < min) errores.push(`Debes agendar con al menos ${min} día(s) de anticipación.`);
+  if (dias > max) errores.push(`No puedes agendar con más de ${max} días de anticipación.`);
+  const dia = ((new Date(`${fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
+  const h = await uno<{ activo: boolean }>('SELECT activo FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1', { d: dia });
+  const fer = await uno('SELECT 1 FROM sistema.dias_festivos WHERE fecha = :f AND activo AND deleted_at IS NULL AND hora_cierre IS NULL LIMIT 1', { f: fecha });
+  if ((h && !h.activo) || fer) errores.push('La fecha seleccionada no es un día laborable.');
+  return errores;
+}
+
+/** Servicio activo que la web puede ofrecer (nombre, precio y duración), o null. */
+const servicio = (id: number, c?: Cliente) => uno<{ nombre: string; precio: number; dur: number }>(`SELECT nombre, coalesce(precio, 0)::float8 AS precio,
+    coalesce(duracion_minutos, 0)::int AS dur FROM finanzas.items WHERE id = :i AND activo AND tipo_item = 'servicio'`, { i: id }, c);
+
+export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, ua: string) {
+  const p = ReservaWebSchema.safeParse(i);
+  if (!p.success) throw err(`Errores en el formulario:\n- ${[...new Set(p.error.issues.map((x) => x.message))].join('\n- ')}`);
+  const r = p.data;
+  const it = r.item_id ? await servicio(r.item_id) : null;
+  if (r.item_id && !it) throw err('El servicio elegido ya no está disponible. Elige otro.');
+  if (it) r.estudio = it.nombre.slice(0, 150);
+  const fecha = normalizarFecha(r.fecha);
+  if (!fecha) throw err('Formato de fecha inválido. Por favor usa el selector de fecha.');
+  const errores = await revisarDia(fecha);
   if (errores.length) throw err(`Errores en el formulario:\n- ${errores.join('\n- ')}`);
-  const hora = /^([01]\d|2[0-3]):[0-5]\d$/.test(r.hora ?? '') ? r.hora! : '00:00';
+  const hora = r.hora || '00:00';
+  const dur = it?.dur || (await cfgNum('slot_interval_minutos', 30, 5, 240));
+  // Con hora elegida (página /reservar): debe caber en el horario de la clínica.
+  if (r.hora) { const fuera = await revisarHorario(`${fecha} ${hora}`, dur, null); if (fuera) throw err(`${fuera}. Elige otra hora.`); }
 
   const id = await tx(async (c) => {
     await candadoDia(c, fecha!); // ag-1a / A1: el mismo candado del día que la Agenda (el tope no se pasa entre las dos)
@@ -63,13 +70,12 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
       || (await cfgNum('max_daily_appointments', 50, 1, 500));
     const n = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND estado <> 'cancelada' AND to_char(fecha, 'YYYY-MM-DD') = :f`, { f: fecha }, c))?.n ?? 0);
     if (n >= tope) throw err('Lo sentimos, no hay disponibilidad para la fecha seleccionada. Por favor elige otra fecha.');
-    const nuevo = Number((await uno<{ id: number }>(`INSERT INTO agenda.citas (nombre, estudio, email, telefono, fecha, estado, origen, fecha_registro, ip_address, mensaje_contacto)
-        VALUES (:nombre, :estudio, :email, :telefono, (:f || ' ' || :h)::timestamp, 'pendiente', 'web', now(), :ip, :msg) RETURNING id`,
-    { nombre: r.nombre, estudio: r.estudio, email: r.email, telefono: r.telefono, f: fecha, h: `${hora}:00`, ip, msg: r.mensaje || null }, c))!.id);
-    if (r.item_id) {
-      const it = await uno<{ nombre: string; precio: number; dur: number }>(`SELECT nombre, coalesce(precio, 0)::float8 AS precio, coalesce(duracion_minutos, 0)::int AS dur
-          FROM finanzas.items WHERE id = :i AND activo AND tipo_item = 'servicio'`, { i: r.item_id }, c);
-      if (it) await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en)
+    if (r.hora && (await conflicto(`${fecha} ${hora}`, dur, null, null, c))) throw err('Esa hora se acaba de ocupar. Elige otra hora libre.');
+    const nuevo = Number((await uno<{ id: number }>(`INSERT INTO agenda.citas (nombre, cedula_pasaporte, estudio, email, telefono, fecha, estado, origen, fecha_registro, ip_address, mensaje_contacto)
+        VALUES (:nombre, :doc, :estudio, :email, :telefono, (:f || ' ' || :h)::timestamp, 'pendiente', 'web', now(), :ip, :msg) RETURNING id`,
+    { nombre: r.nombre, doc: r.documento || null, estudio: r.estudio, email: r.email, telefono: r.telefono, f: fecha, h: `${hora}:00`, ip, msg: r.mensaje || null }, c))!.id);
+    if (it) {
+      await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en)
           VALUES (:c, :i, :e, :p, NULL, :d, 0, now())`, { c: nuevo, i: r.item_id, e: it.nombre, p: it.precio, d: it.dur }, c);
     }
     return nuevo;
