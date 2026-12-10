@@ -41,7 +41,7 @@ la bitácora (`migracion_copia`) y las fechas de las citas con `legacy_id`. Cual
 
 | Ronda | Qué | Hecho cuando | Va en el plan unificado |
 |---|---|---|---|
-| **lim-0 · Inventario y decisiones** | Lista cerrada de cada conexión, texto y dato del CRM viejo (tabla, archivo y línea). Confirmar la causa de la «Agenda conectada». Carlos responde D1–D5 (§5) | Inventario en `docs/modulos/limpio.md`, sin «otros» | Antes de ui-2 |
+| **lim-0 · Inventario y decisiones** ✅ inventario (`docs/modulos/limpio.md`) | Lista cerrada de cada conexión, texto y dato del CRM viejo (tabla, archivo y línea). Confirmar la causa de la «Agenda conectada». Carlos responde D1–D5 (§5) | Inventario en `docs/modulos/limpio.md`, sin «otros» | Antes de ui-2 |
 | **lim-1 · Cortar las conexiones** | 1. Se quita `/migracion` del menú y de las rutas; su código se borra o queda apagado según D4. 2. Se quitan `MYSQL_*` de la configuración de producción. 3. Se borran `CRM_PUBLICO_URL` y la lectura de imágenes del CRM. 4. Se borran los avisos «sigue en el CRM» y se reemplazan por el vacío del kit («Sin imagen»). 5. Se vacía `crm-pendiente.ts`: cada función que falte queda como pendiente de Ecognia en su módulo, sin enlace al PHP. 6. Una regla en `tools/revisar-rutas` deja el PR en rojo si aparece `ecomedicc.do`, `.php`, `mysql` o `CRM_PUBLICO_URL` en `apps/` | Ecognia arranca sin variables del CRM; `grep` vacío; nada se copia aunque alguien lo intente | Antes de ui-2 |
 | **lim-2 · Arranque limpio de los datos** | 1. **Respaldo completo** de la base de Ecognia (lo guarda Carlos, nunca en el repo). 2. Script de vaciado `tools/limpiar-datos.mjs`, con lista blanca de lo que se queda (D1) y confirmación escrita. 3. Se borran los archivos copiados de `Ecognia/` (pacientes, clínico, PACS, finanzas). 4. Se reinician las secuencias. 5. Base de desarrollo y e2e solo con datos ficticios (`e2e/semilla.sql`) | Cero pacientes, citas, estudios, informes, facturas y archivos clínicos; lo de D1 sigue funcionando; **Carlos confirma antes de correrlo en producción** | Antes de ui-2 |
 | **lim-3 · Formulario de citas propio** | Reemplaza `procesar-cita.php` (§4) | La página web agenda en Ecognia y el PHP ya no recibe nada | Después de ui-4 (usa Campo, Fecha, Formulario y Pasos) |
@@ -69,7 +69,13 @@ El formulario se hace **desde cero en Ecognia**, sin leer ni portar el PHP (regl
 
 ## 5. Decisiones para Carlos (lim-0)
 
-- **D1. Qué se queda al vaciar.** Recomendado: usuarios y permisos, datos de la clínica (Mi empresa, logo y sucursales),
+> **Respondidas el 9 y 10-dic** (tabla en `docs/modulos/limpio.md` §6): solo pacientes, sin foto; formulario por
+> script en la web **y** `/reservar`; copia final y `/migracion` se borra; **corte el 30-dic-2026**; un solo nombre por
+> lugar. Lo que sigue es el texto original de las preguntas.
+
+- **D1. ✅ Carlos (9-dic): solo se conservan los pacientes** (su ficha y su seguro), «para no tener que agregarlos
+  nuevamente». Lo que sigue era la recomendación anterior y queda solo como referencia. Detalles D1b–D7 e inventario en
+  `docs/modulos/limpio.md`. Antes: usuarios y permisos, datos de la clínica (Mi empresa, logo y sucursales),
   catálogo de servicios e ítems con precios, plan de cuentas, plantillas y vademécum. Todo lo demás se borra: pacientes,
   citas, historia, notas, evaluaciones, documentos, PACS, ventas, caja, NCF usados, inventario con movimientos, empresas
   y empleados, bitácora. ¿Médicos se quedan (sin firma ni sello, que se suben de nuevo) o se borran?

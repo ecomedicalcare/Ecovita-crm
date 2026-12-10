@@ -33,6 +33,14 @@ se revisa con la lista del §10. Vale para las dos cuentas de Claude Code y para
 - **Selector de empresa:** cada empresa se ve con la **primera letra de su nombre** en un cuadro, nunca con su logo.
   El selector es parte de la plataforma.
 - **Textos que lee el paciente** (SMS, recordatorios): llevan el nombre de la clínica, no «Ecognia».
+- **Un solo nombre por lugar (Carlos, 10-dic-2026):** nunca «Clínica – Ecognia» ni «Clínica – CRM» juntos (antes salía
+  «ECOMEDICC – CRM»). Cada texto lleva el nombre de **su capa**:
+  - **Plataforma** (acceso, contraseñas, 2FA, usuarios, pestaña del navegador): «Ecognia». Para hablar de la cuenta se
+    dice «tu cuenta de Ecognia», no «usuario del CRM».
+  - **Empresa** (correos al paciente, impresos, portal, reserva): solo el nombre de la clínica como remitente y título;
+    Ecognia aparece, si acaso, en el pie pequeño «con tecnología de Ecognia».
+  - **Dentro de la app** no se nombra el producto: «Crear usuario», no «Crear usuario del CRM».
+  - El nombre de la clínica sale siempre de Mi empresa (nunca escrito en el código), porque será un SaaS multiempresa.
 
 ## 3. Logo
 
