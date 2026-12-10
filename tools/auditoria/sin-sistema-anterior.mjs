@@ -6,14 +6,14 @@
 //   node tools/auditoria/sin-sistema-anterior.mjs --base    reescribe docs/auditoria/sin-sistema-anterior.json
 //   node tools/auditoria/sin-sistema-anterior.mjs --tope    sale con 1 si un archivo sube o aparece uno nuevo con menciones
 // Fuera de la cuenta, solo lo técnico: la copia de datos de /migracion, las migraciones SQL selladas (no se editan) y la
-// lista de contraseñas prohibidas.
+// lista de contraseñas prohibidas, y los dos buscadores (este y tools/inventario-crm-viejo.mjs).
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const RAIZ = new URL('../..', import.meta.url).pathname;
 const BASE = join(RAIZ, 'docs/auditoria/sin-sistema-anterior.json');
 const CARPETAS = ['apps/web/src', 'apps/api/src', 'packages/shared/src', 'tools', '.github'];
-const FUERA = [/\/migracion\//, /sql\.generado\.ts$/, /acceso\/password\.ts$/, /sin-sistema-anterior\.mjs$/];
+const FUERA = [/\/migracion\//, /sql\.generado\.ts$/, /acceso\/password\.ts$/, /sin-sistema-anterior\.mjs$/, /inventario-crm-viejo\.mjs$/];
 const PATRON = /\.php\b|CRM PHP|CRM viejo|\b(el|del|al) PHP\b|como el CRM\b|carcopilator|ecomedicc|MAPA-CRM/gi;
 const EXT = /\.(tsx?|mjs|cjs|js|css|ya?ml|md|sh|json)$/;
 
