@@ -252,11 +252,19 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./usuarios/PaginaUsuarios'), 'PaginaUsuarios'),
   },
   {
-    // Migración a PostgreSQL (docs/postgres/plan.md): solo el superadmin; no está en el menú (se abre en /migracion).
+    // Copia final de pacientes del sistema anterior (lim-1, docs/modulos/limpio.md): solo el superadmin, fuera del
+    // menú; se borra después del corte (30-dic-2026).
     clave: 'migracion',
     ruta: '/migracion',
     soloSuperadmin: true,
     Pagina: cargar(() => import('./migracion/PaginaMigracion'), 'PaginaMigracion'),
+  },
+  {
+    // Base de datos (lim-1): conexión a PostgreSQL y migraciones del esquema; solo el superadmin, fuera del menú.
+    clave: 'basedatos',
+    ruta: '/base-datos',
+    soloSuperadmin: true,
+    Pagina: cargar(() => import('./basedatos/PaginaBaseDatos'), 'PaginaBaseDatos'),
   },
   {
     clave: 'kit',

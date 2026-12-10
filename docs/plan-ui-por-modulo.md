@@ -37,7 +37,8 @@ siendo la referencia del «cómo» de su tema:
 |---|---|---|
 | ui-1 | Tokens: radios, elevación, bordes, tiempos y estilos de texto (`estilos/tokens-linea.css`), pestaña «Base» en `/kit` | ✅ PR #359 |
 | lim-0 | Ecognia limpio: inventario de cada conexión y dato del CRM viejo (`docs/modulos/limpio.md`); decisiones de Carlos respondidas; **corte el 30-dic-2026** | ✅ |
-| lim-1 | Cortar las conexiones: las migraciones del esquema pasan a Configuración, `/migracion` queda solo con la copia final de pacientes, sin `CRM_PUBLICO_URL`, sin avisos «sigue en el CRM», regla en el CI | ⬜ siguiente |
+| lim-1a | Migraciones del esquema en `/base-datos` (módulo `basedatos`); `/migracion` queda solo con la copia final de pacientes (sin foto ni empresa); fuera «Vaciar», «Archivos del CRM» y los demás mapas | ✅ |
+| lim-1b | Sin `CRM_PUBLICO_URL` ni imágenes pedidas al CRM, sin avisos «sigue en el CRM», `crm-pendiente.ts` vacío, «CRM» → nombre correcto (D7), regla en el CI | ⬜ siguiente |
 | arq-3a | Datos: tiempos límite en el servidor (migración 096) | ✅ |
 | arq-3 | Datos: N+1, trigram/keyset e índices `CONCURRENTLY` (`plan-auditoria-arquitectura.md` §2) | ⬜ |
 | lim-2 | Arranque limpio: respaldo, vaciado con lista blanca (D1) y archivos clínicos borrados; en producción solo con la confirmación de Carlos | ⬜ |

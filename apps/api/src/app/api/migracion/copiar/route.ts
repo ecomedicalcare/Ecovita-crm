@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { conAuth } from '@/lib/auth/guard';
 import { json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
-import { exigirPg, exigirSuperadmin } from '@/modulos/migracion/acceso';
+import { exigirPg, exigirSuperadmin } from '@/modulos/basedatos/acceso';
 import { AREAS, copiarArea } from '@/modulos/migracion/areas';
 import { registrarLog } from '@/modulos/perfil/registro';
 
