@@ -8,10 +8,10 @@ import { reservarDesdeWeb, serviciosWeb } from '@/modulos/agenda/web/reserva';
 export const runtime = 'nodejs';
 
 /**
- * POST /api/publico/cita — reserva desde la página web de la clínica (= php/procesar-cita.php). Sin sesión: exige la
+ * POST /api/publico/cita — reserva desde la página web de la clínica (script de la web y /reservar, lim-3). Sin sesión: exige la
  * verificación reCAPTCHA (g-recaptcha-response), solo acepta los dominios de WEB_RESERVA_ORIGENES y limita a 5 envíos
  * por IP cada 10 min. Acepta formulario o JSON. Con formulario normal y WEB_RESERVA_EXITO, redirige a esa página con
- * ?id=… (como el CRM); si no, responde JSON. GET devuelve los servicios para el selector de la web.
+ * ?id=…; si no, responde JSON. GET devuelve los servicios para el selector de la web.
  */
 const origenes = () => env().WEB_RESERVA_ORIGENES.split(',').map((x) => x.trim().replace(/\/$/, '')).filter(Boolean);
 function cors(req: Request): Record<string, string> {

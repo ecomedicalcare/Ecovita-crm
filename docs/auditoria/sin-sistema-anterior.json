@@ -1,5 +1,5 @@
 {
- "total": 548,
+ "total": 545,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -226,7 +226,6 @@
   "apps/api/src/app/api/items/[accion]/route.ts": 1,
   "apps/api/src/app/api/marco/route.ts": 1,
   "apps/api/src/app/api/plantillas/[accion]/route.ts": 1,
-  "apps/api/src/app/api/publico/cita/route.ts": 2,
   "apps/api/src/app/api/reporte-salud/[accion]/route.ts": 1,
   "apps/api/src/lib/auth/guard.ts": 1,
   "apps/api/src/lib/env.ts": 3,
@@ -259,7 +258,6 @@
   "apps/api/src/modulos/agenda/tv/estado.ts": 1,
   "apps/api/src/modulos/agenda/tv/horario.ts": 1,
   "apps/api/src/modulos/agenda/tv/nombres.ts": 1,
-  "apps/api/src/modulos/agenda/web/reserva.ts": 1,
   "apps/api/src/modulos/configuracion/bitacora.ts": 2,
   "apps/api/src/modulos/configuracion/clinica.ts": 4,
   "apps/api/src/modulos/configuracion/comun.ts": 1,
