@@ -2,7 +2,7 @@ import { ESP } from './clasesPaneles';
 import { useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Alternar, Boton, BotonIcono, Panel, Vacio, abrirMenu, hace, toast } from '@/kit';
-import { Lista, Texto } from '@/components/ecognia/Campos';
+import { Seleccion, Campo } from '@/components/ecognia/Campos';
 import { NotaCampo } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESPERA, enviar, listaEspera, type EnEspera } from './api';
@@ -72,16 +72,16 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
       {form && (
         <section className={ESP.form}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Texto etiqueta="Nombre y apellido" obligatorio maxLength={160} autoFocus {...v('nombre')} />
-            <Texto etiqueta="Teléfono" inputMode="tel" maxLength={30} {...v('telefono')} />
-            <Texto etiqueta="Correo" type="email" maxLength={160} placeholder="Opcional" {...v('email')} />
-            <Texto etiqueta="Estudio que necesita" list="agEspEstudios" maxLength={255} {...v('estudio')} />
+            <Campo etiqueta="Nombre y apellido" obligatorio maxLength={160} autoFocus {...v('nombre')} />
+            <Campo etiqueta="Teléfono" inputMode="tel" maxLength={30} {...v('telefono')} />
+            <Campo etiqueta="Correo" type="email" maxLength={160} placeholder="Opcional" {...v('email')} />
+            <Campo etiqueta="Estudio que necesita" list="agEspEstudios" maxLength={255} {...v('estudio')} />
             <datalist id="agEspEstudios">
               {op.estudios.map((x) => (
                 <option key={x.id} value={x.nombre} />
               ))}
             </datalist>
-            <Lista
+            <Seleccion
               etiqueta="Médico"
               className="sm:col-span-2"
               opciones={[
@@ -98,7 +98,7 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
             onCambiar={(x) => setForm({ ...form, preferencia: x })}
             opciones={Object.entries(PREF).map(([k, l]) => ({ valor: k, etiqueta: l }))}
           />
-          <Texto etiqueta="Notas" placeholder="Opcional" maxLength={500} {...v('notas')} />
+          <Campo etiqueta="Notas" placeholder="Opcional" maxLength={500} {...v('notas')} />
           <div className={ESP.acciones}>
             <Boton onClick={() => setForm(null)}>Cancelar</Boton>
             <Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void guardar()}>

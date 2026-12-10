@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Alternar, Boton, Modal, toast } from '@/kit';
-import { CampoFecha } from '@/components/ecognia/CamposTiempo';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import { api, ErrorApi } from '@/lib/api';
@@ -130,8 +130,8 @@ export function ModalExportar({ abierto, onCerrar, f, desde, hasta, vista, op }:
       <div className="flex min-w-0 flex-col gap-5">
         <SeccionPanel titulo="Rango de fechas" icono="calendar-range">
           <div className="grid grid-cols-2 gap-3 max-xs:grid-cols-1">
-            <CampoFecha etiqueta="Desde" valor={d} onCambiar={setD} />
-            <CampoFecha etiqueta="Hasta" min={d} valor={h} onCambiar={setH} />
+            <Fecha etiqueta="Desde" valor={d} onCambiar={setD} />
+            <Fecha etiqueta="Hasta" min={d} valor={h} onCambiar={setH} />
           </div>
           <NotaCampo>
             {filtros.length > 2

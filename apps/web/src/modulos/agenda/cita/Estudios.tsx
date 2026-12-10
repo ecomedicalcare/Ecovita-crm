@@ -1,7 +1,7 @@
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { cn } from '@/lib/utils';
 import { Alternar, Boton, BotonIcono } from '@/kit';
-import { Lista, Texto } from '@/components/ecognia/Campos';
+import { Seleccion, Campo } from '@/components/ecognia/Campos';
 import { SeccionPanel } from '@/components/ecognia/Bloques';
 import { dinero } from '../util';
 import { lineaVacia, neto, subtotal, total, type FormCita, type Poner } from './estado';
@@ -51,7 +51,7 @@ export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: Opci
       <ul className="m-0 flex list-none flex-col divide-y divide-border rounded-lg border border-border p-0">
         {f.estudios.map((e, i) => (
           <li key={i} className="flex min-w-0 flex-wrap items-center gap-2 p-2.5">
-            <Texto
+            <Campo
               className="min-w-0 flex-1 basis-48"
               list="agEstudiosList"
               placeholder="Estudio o servicio"
@@ -66,7 +66,7 @@ export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: Opci
                 });
               }}
             />
-            <Texto
+            <Campo
               className="w-28 flex-none"
               inputMode="decimal"
               placeholder="0.00"
@@ -74,7 +74,7 @@ export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: Opci
               value={e.costo}
               onChange={(x) => set(i, { costo: solo(x.target.value) })}
             />
-            <Lista
+            <Seleccion
               className="flex-1 basis-40 sm:max-w-52"
               aria-label="Médico de este estudio"
               opciones={medicos}
@@ -121,7 +121,7 @@ export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: Opci
                   onCambiar={(v) => set(i, { descuento_tipo: v as Linea['descuento_tipo'] })}
                   opciones={TIPOS}
                 />
-                <Texto
+                <Campo
                   className="w-24 flex-none"
                   inputMode="decimal"
                   aria-label="Valor del descuento de este estudio"
@@ -155,7 +155,7 @@ export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: Opci
         />
         {conDesc && (
           <>
-            <Texto
+            <Campo
               className="w-24 flex-none"
               inputMode="decimal"
               aria-label="Valor del descuento"
@@ -163,7 +163,7 @@ export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: Opci
               value={f.descuento_valor}
               onChange={(x) => poner('descuento_valor', solo(x.target.value))}
             />
-            <Texto
+            <Campo
               className="min-w-0 flex-1 basis-40"
               aria-label="Motivo del descuento"
               placeholder="Motivo (opcional)"

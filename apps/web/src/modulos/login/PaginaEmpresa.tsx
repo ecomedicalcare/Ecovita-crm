@@ -5,7 +5,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { Alternar, Icono } from '@/kit';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Lista } from '@/components/ecognia/Campos';
+import { Seleccion } from '@/components/ecognia/Campos';
 import { VOLVER } from './clases';
 import { BotonAcceso, Campo, useAviso, useBoton } from './piezas';
 import { TarjetaAcceso } from './TarjetaAcceso';
@@ -89,7 +89,7 @@ export function PaginaEmpresa() {
               <Campo id="empTel" icono="phone" etiqueta="Teléfono" type="tel" maxLength={30} value={f.telefono} onChange={(e) => poner('telefono', e.target.value)} />
               <Campo id="empCorreo" icono="mail" etiqueta="Correo" type="email" maxLength={190} value={f.correo} onChange={(e) => poner('correo', e.target.value)} />
             </div>
-            <Lista etiqueta="Régimen fiscal" valor={f.regimen} onCambiar={(v) => poner('regimen', v)} opciones={TIPOS_CONTRIBUYENTE.map(([k, t]) => ({ valor: k, etiqueta: t }))} />
+            <Seleccion etiqueta="Régimen fiscal" valor={f.regimen} onCambiar={(v) => poner('regimen', v)} opciones={TIPOS_CONTRIBUYENTE.map(([k, t]) => ({ valor: k, etiqueta: t }))} />
             <BotonAcceso estado={btn.estado} icono="arrow-right" />
             {emp === null && <Button type="button" variant="ghost" className="justify-self-center text-muted-foreground" onClick={() => setCrear(false)}><Icono n="arrow-left" /> Volver</Button>}
           </form>

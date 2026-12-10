@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Acordeon, type SeccionAcordeon } from '@/kit';
-import { Area } from '@/components/ecognia/Campos';
+import { CampoArea } from '@/components/ecognia/Campos';
 import { Opcional } from './Opcional';
 import { Repetir, reglaTxt, type Regla } from './Repetir';
 import { Seguro } from './Seguro';
@@ -40,7 +40,7 @@ export function Opciones({ f, poner, op, editar, dur, recursos, regla, ponerRegl
       contenido: <Repetir f={f} dur={dur} recursos={recursos} regla={regla} poner={ponerRegla} /> }] : []),
     { id: 'notas', icono: 'sticky-note', titulo: <Titulo t="Notas y avisos" estado={avisos.length ? avisos.join(' · ') : 'Sin avisos'} activo={avisos.length > 0} />, contenido: (
         <div className="flex flex-col gap-2">
-        <Area
+        <CampoArea
           rows={2}
           maxLength={1000}
           placeholder="Indicaciones para recepción o el médico…"

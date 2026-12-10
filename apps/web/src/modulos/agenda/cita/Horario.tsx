@@ -3,8 +3,8 @@ import type { OpcionesAgenda } from '@ecovita/shared';
 import { cn } from '@/lib/utils';
 import { Boton } from '@/kit';
 import { useScrollSutil } from '@/kit/useScrollSutil';
-import { Lista } from '@/components/ecognia/Campos';
-import { CampoFecha, CampoHora } from '@/components/ecognia/CamposTiempo';
+import { Seleccion } from '@/components/ecognia/Campos';
+import { Fecha, Hora } from '@/components/ecognia/CamposTiempo';
 import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { disponibilidad, primerHueco, type Slot } from '../api';
 import { diaCorto, h12 } from '../util';
@@ -100,15 +100,15 @@ export function Horario({ f, poner, op, dur, excluir }: Props) {
   ];
   return (
     <SeccionPanel titulo="Cuándo" icono="calendar-clock" extra={<Duracion f={f} poner={poner} dur={dur} />}>
-      <Lista
+      <Seleccion
         etiqueta="Médico"
         opciones={medicos}
         valor={String(f.medico_id ?? 0)}
         onCambiar={(v) => poner('medico_id', Number(v) || null)}
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        <CampoFecha etiqueta="Fecha" obligatorio valor={f.fecha} onCambiar={(v) => poner('fecha', v)} />
-        <CampoHora etiqueta="Hora" obligatorio valor={f.hora} onCambiar={(v) => poner('hora', v)} />
+        <Fecha etiqueta="Fecha" obligatorio valor={f.fecha} onCambiar={(v) => poner('fecha', v)} />
+        <Hora etiqueta="Hora" obligatorio valor={f.hora} onCambiar={(v) => poner('hora', v)} />
       </div>
       {m && (
         <NotaCampo tono={m.tono === 'ok' ? 'ok' : 'aviso'} className="-mt-1">

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
 import { useNavigate } from 'react-router-dom';
 import { Boton, Icono, Modal, toast } from '@/kit';
-import { Lista, Texto } from '@/components/ecognia/Campos';
-import { CampoFecha, CampoHora } from '@/components/ecognia/CamposTiempo';
+import { Seleccion, Campo } from '@/components/ecognia/Campos';
+import { Fecha, Hora } from '@/components/ecognia/CamposTiempo';
 import { Aviso, NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import { Opcional } from '../cita/Opcional';
@@ -212,7 +212,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
                 ) : (
                   <Aviso tono="aviso">No hay métodos de pago: créalos en Contabilidad → Tipos de pago.</Aviso>
                 )}
-                <Lista
+                <Seleccion
                   etiqueta="Entra a"
                   opciones={cuentas.map((x) => ({
                     valor: `${x.tipo}:${x.id}`,
@@ -227,10 +227,10 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
               {corregir && (
                 <SeccionPanel titulo="Corrección" icono="pencil">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <CampoFecha etiqueta="Fecha del cobro" max={hoyRd()} valor={fecha} onCambiar={setFecha} />
-                    <CampoHora etiqueta="Hora" paso={1} valor={hora} onCambiar={setHora} />
+                    <Fecha etiqueta="Fecha del cobro" max={hoyRd()} valor={fecha} onCambiar={setFecha} />
+                    <Hora etiqueta="Hora" paso={1} valor={hora} onCambiar={setHora} />
                   </div>
-                  <Texto
+                  <Campo
                     etiqueta="Motivo"
                     obligatorio
                     maxLength={150}

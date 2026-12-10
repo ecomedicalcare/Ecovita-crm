@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { colorValido } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Interruptor } from '@/kit';
 import { Input } from '@/components/ui/input';
-import { Lista } from '@/components/ecognia/Campos';
+import { Seleccion } from '@/components/ecognia/Campos';
 import { MuestraColor } from './piezas';
 
 /** Campo de color del ejemplo de Carlos: la muestra abre el selector y al lado el código (#hex, rgba() o transparent). */
@@ -40,7 +40,7 @@ export function CampoColor({ etiqueta, valor, defecto, onCambiar, aviso }: { eti
 }
 
 export function CampoSelect({ etiqueta, valor, opciones, onCambiar }: { etiqueta: string; valor: string; opciones: readonly (readonly [string, string])[]; onCambiar: (v: string) => void }) {
-  return <Lista etiqueta={etiqueta} valor={valor} opciones={opciones.map(([v, t]) => ({ valor: v, etiqueta: t }))} onCambiar={onCambiar} />;
+  return <Seleccion etiqueta={etiqueta} valor={valor} opciones={opciones.map(([v, t]) => ({ valor: v, etiqueta: t }))} onCambiar={onCambiar} />;
 }
 
 /** Fila con título, detalle y el interruptor del kit (Gráficos, Listados, Efectos). */

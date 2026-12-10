@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import type { ImagenClinica } from '@ecovita/shared';
-import { AreaTexto, Boton, Entrada, Icono, confirmar, toast } from '@/kit';
+import { CampoArea, Boton, Campo as CampoKit, Icono, confirmar, toast } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
 import * as api from '../api';
 import type { BorradorCl } from './useBorradorCl';
@@ -37,8 +37,8 @@ export function Campo({ b, k, etiqueta, req, nuevo, hint, ph, tipo = 'text', max
     <label className={`ck-field${full ? ' cfg-full' : ''}`}>
       <span className="ck-lbl">{etiqueta}{req && <span className="cfg-req"> *</span>}{nuevo && <span className="cfg-nuevo">Nuevo</span>}</span>
       {area
-        ? <AreaTexto className={`ck-textarea${cambio ? ' cfg-cambio' : ''}`} rows={2} value={v} maxLength={max ?? 1000} onChange={(e) => b.poner(k, e.target.value)} />
-        : <Entrada type={tipo} className={cls} value={v} maxLength={max ?? 255} placeholder={ph} required={req} onChange={(e) => b.poner(k, e.target.value)} />}
+        ? <CampoArea claseEntrada={cambio ? 'cfg-cambio' : undefined} rows={2} value={v} maxLength={max ?? 1000} onChange={(e) => b.poner(k, e.target.value)} />
+        : <CampoKit type={tipo} claseEntrada={cls} value={v} maxLength={max ?? 255} placeholder={ph} required={req} onChange={(e) => b.poner(k, e.target.value)} />}
       {hint && <small className="cfg-hint">{hint}</small>}
     </label>
   );

@@ -1,7 +1,7 @@
 import type { ConfigReserva } from '@ecovita/shared';
 import { MENSAJES_RESERVA } from '@ecovita/shared';
 import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
-import { Texto } from '@/components/ecognia/Campos';
+import { Campo } from '@/components/ecognia/Campos';
 import { moneyCorto } from '@/kit/formato';
 import type { Reserva } from './useReserva';
 
@@ -9,7 +9,7 @@ import type { Reserva } from './useReserva';
 export function PasoServicio({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   if (!cfg.servicios.length)
     return (
-      <Texto etiqueta="¿Qué estudio o consulta necesitas?" obligatorio value={r.estudio} maxLength={100}
+      <Campo etiqueta="¿Qué estudio o consulta necesitas?" obligatorio value={r.estudio} maxLength={100}
         onChange={(e) => r.setEstudio(e.target.value)} error={r.errores.estudio} ayuda={MENSAJES_RESERVA.estudio} placeholder="Ej.: Sonografía abdominal" />
     );
   return (

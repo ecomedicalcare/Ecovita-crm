@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CanalEnvioPacs, DatosEnvioPacs, RespEnvioPacs } from '@ecovita/shared';
-import { Alternar, AreaTexto, Boton, Entrada, Icono, Interruptor, Modal, confirmar, toast } from '@/kit';
+import { Alternar, CampoArea, Boton, Campo, Icono, Interruptor, Modal, confirmar, toast } from '@/kit';
 import { api } from '@/lib/api';
 import * as papi from '../api';
 import './envio.css';
@@ -57,10 +57,10 @@ export function EnviarPaciente({ id, onCerrar, cambio }: P) {
             opciones={[{ valor: 'email', etiqueta: 'Correo', icono: 'mail' }, { valor: 'whatsapp', etiqueta: 'WhatsApp', icono: 'message-circle' }, { valor: 'ambos', etiqueta: 'Ambos', icono: 'send' }]} />
           <div className="pxe__dest">
             {canal !== 'whatsapp' && <label className="ck-field"><span className="ck-label">Correo del paciente</span>
-              <Entrada type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="correo@ejemplo.com" />
+              <Campo type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="correo@ejemplo.com" />
               {!d.paciente.email && <small className="ck-hint">El paciente no tiene correo registrado: escríbelo.</small>}</label>}
             {canal !== 'email' && <label className="ck-field"><span className="ck-label">WhatsApp del paciente</span>
-              <Entrada type="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="809 000 0000" />
+              <Campo type="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="809 000 0000" />
               <small className="ck-hint">{d.whatsappApi ? 'Se envía por la API de WhatsApp.' : 'Se abre WhatsApp con el mensaje listo.'} Lleva el enlace de verificación, sin datos clínicos.</small></label>}
           </div>
           <fieldset className="pxe__est"><legend className="ck-label">{d.estudios.length > 1 ? `Estudios firmados del mismo día (${d.estudios.length})` : 'Estudio'}</legend>
@@ -72,8 +72,8 @@ export function EnviarPaciente({ id, onCerrar, cambio }: P) {
           {canal !== 'whatsapp' && nCol > 0 && <Interruptor checked={cols} onChange={(e) => setCols(e.target.checked)}
             etiqueta={<>Adjuntar {nCol === 1 ? 'el collage' : `los ${nCol} collages`} a calidad original <small className="ck-muted">· {mb(pesoCol)}{pesoCol > d.maxMb * 1048576 ? ` — pasa de ${d.maxMb} MB: irán por el enlace` : ''}</small></>} />}
           {canal !== 'whatsapp' && <details className="pxe__msj"><summary><Icono n="mail" /> Asunto y mensaje</summary>
-            <label className="ck-field"><span className="ck-label">Asunto</span><Entrada value={asunto} maxLength={200} onChange={(e) => setAsunto(e.target.value)} /></label>
-            <label className="ck-field"><span className="ck-label">Mensaje</span><AreaTexto rows={6} value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} /></label>
+            <label className="ck-field"><span className="ck-label">Asunto</span><Campo value={asunto} maxLength={200} onChange={(e) => setAsunto(e.target.value)} /></label>
+            <label className="ck-field"><span className="ck-label">Mensaje</span><CampoArea rows={6} value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} /></label>
             <small className="ck-hint">Al final se agrega el enlace para verificar el informe y descargar las imágenes.</small></details>}
         </div>}
     </Modal>
