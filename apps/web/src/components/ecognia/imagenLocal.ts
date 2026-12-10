@@ -5,16 +5,21 @@
  * - Firma y sello: sin recorte, lado mayor 900 px, PNG (conserva el fondo transparente para los PDF).
  */
 export type FormaImagen = 'foto' | 'firma' | 'sello';
-const MAX_ENTRADA = 15 * 1024 * 1024, MAX_SALIDA = 1_000_000;
+const MAX_ENTRADA = 15 * 1024 * 1024,
+  MAX_SALIDA = 1_000_000;
 export const TIPOS_IMAGEN = 'image/png,image/jpeg,image/webp';
 
 export async function prepararImagen(f: File, forma: FormaImagen): Promise<string> {
   if (!/^image\/(png|jpeg|webp)$/.test(f.type)) throw new Error('Elige una imagen PNG, JPG o WEBP.');
   if (f.size > MAX_ENTRADA) throw new Error('La imagen pasa de 15 MB. Elige una más liviana.');
-  const bm = await createImageBitmap(f).catch(() => { throw new Error('No se pudo leer la imagen. Prueba con otra.'); });
+  const bm = await createImageBitmap(f).catch(() => {
+    throw new Error('No se pudo leer la imagen. Prueba con otra.');
+  });
   const foto = forma === 'foto';
   const lado = Math.min(bm.width, bm.height);
-  const [sx, sy, sw, sh] = foto ? [(bm.width - lado) / 2, (bm.height - lado) / 2, lado, lado] : [0, 0, bm.width, bm.height];
+  const [sx, sy, sw, sh] = foto
+    ? [(bm.width - lado) / 2, (bm.height - lado) / 2, lado, lado]
+    : [0, 0, bm.width, bm.height];
   let max = foto ? 600 : 900;
   try {
     for (;;) {

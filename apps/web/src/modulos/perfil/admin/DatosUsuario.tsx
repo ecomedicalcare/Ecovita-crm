@@ -4,6 +4,7 @@ import { Boton, Entrada, confirmar } from '@/kit';
 import { etiquetaRol } from '@/marco/catalogo';
 import type { useAccion } from '../useAccion';
 import { guardarUsuario } from './api';
+import { FotoCuenta } from '../FotoCuenta';
 
 /**
  * Pestaña Datos del perfil de otra persona (actualizarUsuario): nombre, correo, teléfono y rol. No pide contraseña; si
@@ -39,6 +40,8 @@ export function DatosUsuario({ d, accion }: { d: DatosPerfil; accion: Accion }) 
   };
 
   return (
+    <div className="eco-pf-pila">
+    <FotoCuenta ruta={u.foto} usuarioId={u.id} />
     <form className="ck-card eco-pf-caja" onSubmit={(e) => void guardar(e)} noValidate>
       <div className="eco-pf-caja__head">
         <h3>Información de la cuenta</h3>
@@ -80,5 +83,6 @@ export function DatosUsuario({ d, accion }: { d: DatosPerfil; accion: Accion }) 
         </Boton>
       </div>
     </form>
+    </div>
   );
 }

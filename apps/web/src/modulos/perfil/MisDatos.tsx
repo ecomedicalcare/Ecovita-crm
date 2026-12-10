@@ -3,6 +3,7 @@ import type { DatosPerfil, DatosPerfilEntrada } from '@ecovita/shared';
 import { Boton, Entrada, Icono } from '@/kit';
 import { guardarDatos } from './api';
 import { CuentasExternas } from './CuentasExternas';
+import { FotoCuenta } from './FotoCuenta';
 import { PedirPassword } from './PedirPassword';
 import type { useAccion } from './useAccion';
 
@@ -38,6 +39,7 @@ export function MisDatos({ d, accion }: { d: DatosPerfil; accion: Accion }) {
 
   return (
     <div className="eco-pf-pila">
+      <FotoCuenta ruta={u.foto} />
       <form className="ck-card eco-pf-caja" onSubmit={enviar} noValidate>
         <div className="eco-pf-caja__head">
           <h3>Información personal</h3>

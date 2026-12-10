@@ -7,6 +7,7 @@ import * as api from '../api';
 import { ModalLector } from '../lector/ModalLector';
 import { AccionesRapidas, type Registrado } from './AccionesRapidas';
 import { aplicarLectura } from './alta/useAsistenteAlta';
+import { FotoPaciente } from './FotoPaciente';
 import { Carnet } from './Carnet';
 import { AvisoDup, useDuplicados } from './Duplicados';
 import { PasosIdentidad, PasosResto } from './Pasos';
@@ -116,7 +117,8 @@ export function PaginaFormPaciente() {
             <Boton type="submit" variante="primary" icono={id ? 'save' : 'user-round-plus'} ocupado={ocupado}>{id ? 'Guardar cambios' : 'Registrar paciente'}</Boton>
           </div>
         </div>
-        <Carnet f={f} codigo={guardado?.codigo ?? null} foto={guardado?.foto ?? null} pct={pct} texto={texto} hecho={hecho} pasos={pasos} />
+        <Carnet f={f} codigo={guardado?.codigo ?? null} foto={guardado?.foto ?? null} pct={pct} texto={texto} hecho={hecho} pasos={pasos}
+          extra={id ? <FotoPaciente id={id} ruta={guardado?.foto ?? null} /> : undefined} />
       </form>
       <ModalLector abierto={lector} tipoInicial={f.docTipo === 'pasaporte' ? 'pasaporte' : 'cedula'} onCerrar={() => setLector(false)} onLeido={leido} />
       <AccionesRapidas p={registrado} onCerrar={() => { const r = registrado; setRegistrado(null); navegar(r ? `/pacientes/${r.id}` : '/pacientes'); }} />

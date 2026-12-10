@@ -47,7 +47,11 @@ export function SubirImagen({
   const elegir = async (f: File | undefined) => {
     if (input.current) input.current.value = '';
     if (!f) return;
-    try { setPrevia(await prepararImagen(f, forma)); } catch (e) { toast('error', (e as Error).message); }
+    try {
+      setPrevia(await prepararImagen(f, forma));
+    } catch (e) {
+      toast('error', (e as Error).message);
+    }
   };
   const enviar = async (b64: string) => {
     setOcupado(true);
@@ -63,41 +67,96 @@ export function SubirImagen({
     }
   };
   const quitar = async () => {
-    const r = await confirmar({ title: `¿Quitar la ${nombre === 'sello' ? 'imagen del sello' : nombre}?`, text: 'Los documentos nuevos saldrán sin ella. Puedes subir otra cuando quieras.', confirmButtonText: 'Quitar', confirmButtonColor: '#ef4444' });
+    const r = await confirmar({
+      title: `¿Quitar la ${nombre === 'sello' ? 'imagen del sello' : nombre}?`,
+      text: 'Los documentos nuevos saldrán sin ella. Puedes subir otra cuando quieras.',
+      confirmButtonText: 'Quitar',
+      confirmButtonColor: '#ef4444',
+    });
     if (r.isConfirmed) await enviar('');
   };
-  const marco = cn('grid flex-none place-items-center overflow-hidden border border-border bg-muted text-muted-foreground', MARCO[forma], circular && 'rounded-full');
+  const marco = cn(
+    'grid flex-none place-items-center overflow-hidden border border-border bg-muted text-muted-foreground',
+    MARCO[forma],
+    circular && 'rounded-full',
+  );
 
   return (
-    <div className="grid min-w-0 gap-2">
+    <div className="grid min-w-0 content-start gap-2">
       <span className="text-xs font-bold tracking-wide">{titulo}</span>
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         <div className={marco}>
-          {src ? <img src={src} alt={titulo} onError={() => setRota(true)} className={cn('size-full', forma === 'foto' ? 'object-cover' : 'object-contain p-1')} />
-            : <Icono n={forma === 'foto' ? 'user-round' : forma === 'firma' ? 'signature' : 'stamp'} className="size-8" />}
+          {src ? (
+            <img
+              src={src}
+              alt={titulo}
+              onError={() => setRota(true)}
+              className={cn('size-full', forma === 'foto' ? 'object-cover' : 'object-contain p-1')}
+            />
+          ) : (
+            <Icono n={forma === 'foto' ? 'user-round' : forma === 'firma' ? 'signature' : 'stamp'} className="size-8" />
+          )}
         </div>
         {editable && (
           <div className="grid min-w-0 flex-1 basis-40 gap-1.5">
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => input.current?.click()} disabled={ocupado}><Icono n="upload" /> {ruta ? 'Cambiar' : 'Subir'}</Button>
-              {ruta && <Button variant="ghost" onClick={() => void quitar()} disabled={ocupado} className="text-destructive-texto"><Icono n="trash-2" /> Quitar</Button>}
+              <Button variant="outline" onClick={() => input.current?.click()} disabled={ocupado}>
+                <Icono n="upload" /> {ruta ? 'Cambiar' : 'Subir'}
+              </Button>
+              {ruta && (
+                <Button
+                  variant="ghost"
+                  onClick={() => void quitar()}
+                  disabled={ocupado}
+                  className="text-destructive-texto"
+                >
+                  <Icono n="trash-2" /> Quitar
+                </Button>
+              )}
             </div>
             {ayuda && <p className="m-0 text-xs text-muted-foreground">{ayuda}</p>}
-            <input ref={input} type="file" hidden accept={TIPOS_IMAGEN} aria-label={`Elegir ${nombre}`} onChange={(e) => void elegir(e.target.files?.[0])} />
+            <input
+              ref={input}
+              type="file"
+              hidden
+              accept={TIPOS_IMAGEN}
+              aria-label={`Elegir ${nombre}`}
+              onChange={(e) => void elegir(e.target.files?.[0])}
+            />
           </div>
         )}
       </div>
-      <Modal abierto={!!previa} onCerrar={() => !ocupado && setPrevia(null)} titulo={`Así quedará la ${nombre === 'sello' ? 'imagen del sello' : nombre}`} icono="image" tamano="sm"
-        pie={<>
-          <Button variant="outline" onClick={() => setPrevia(null)} disabled={ocupado}>Cancelar</Button>
-          <Button onClick={() => previa && void enviar(previa)} disabled={ocupado}>{ocupado ? <Spinner /> : <Icono n="check" />} Guardar</Button>
-        </>}>
+      <Modal
+        abierto={!!previa}
+        onCerrar={() => !ocupado && setPrevia(null)}
+        titulo={`Así quedará la ${nombre === 'sello' ? 'imagen del sello' : nombre}`}
+        icono="image"
+        tamano="sm"
+        pie={
+          <>
+            <Button variant="outline" onClick={() => setPrevia(null)} disabled={ocupado}>
+              Cancelar
+            </Button>
+            <Button onClick={() => previa && void enviar(previa)} disabled={ocupado}>
+              {ocupado ? <Spinner /> : <Icono n="check" />} Guardar
+            </Button>
+          </>
+        }
+      >
         <div className="grid justify-items-center gap-3">
-          {previa && <div className={cn(marco, forma === 'foto' ? 'size-48' : forma === 'sello' ? 'size-48' : 'h-32 max-w-96')}>
-            <img src={`data:${tipo};base64,${previa}`} alt="Vista previa" className={cn('size-full', forma === 'foto' ? 'object-cover' : 'object-contain p-1')} />
-          </div>}
+          {previa && (
+            <div className={cn(marco, forma === 'foto' ? 'size-48' : forma === 'sello' ? 'size-48' : 'h-32 max-w-96')}>
+              <img
+                src={`data:${tipo};base64,${previa}`}
+                alt="Vista previa"
+                className={cn('size-full', forma === 'foto' ? 'object-cover' : 'object-contain p-1')}
+              />
+            </div>
+          )}
           <p className="m-0 text-center text-sm text-muted-foreground">
-            {forma === 'foto' ? 'Se recortó al centro en forma cuadrada.' : 'Se achicó para los documentos; el fondo transparente se conserva.'}
+            {forma === 'foto'
+              ? 'Se recortó al centro en forma cuadrada.'
+              : 'Se achicó para los documentos; el fondo transparente se conserva.'}
           </p>
         </div>
       </Modal>
