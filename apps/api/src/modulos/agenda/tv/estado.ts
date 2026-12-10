@@ -46,7 +46,7 @@ export async function estadoTv(): Promise<EstadoTv> {
       floor(extract(epoch FROM now() - c.hora_inicio_atencion))::int AS seg_llamado, t.turno, m.nombre AS mn, m.apellido AS ma, m.sexo AS ms
     FROM agenda.citas c LEFT JOIN clinico.medicos m ON m.id = c.medico_id
     LEFT JOIN agenda.sala_turnos t ON t.cita_id = c.id AND t.fecha = :f::date
-    WHERE c.deleted_at IS NULL AND to_char(c.fecha, 'YYYY-MM-DD') = :f::text AND c.hora_llegada IS NOT NULL
+    WHERE c.deleted_at IS NULL AND c.fecha >= :f::date AND c.fecha < :f::date + 1 AND c.hora_llegada IS NOT NULL
     ORDER BY c.hora_llegada, c.id`, { f: hoy });
   const porId = new Map<number, TurnoTv>();
   const atencion: TurnoTv[] = [], espera: TurnoTv[] = [];
@@ -61,8 +61,8 @@ export async function estadoTv(): Promise<EstadoTv> {
     else { const { medicoVoz: _v, ...sinVoz } = it; espera.push({ ...sinVoz, min: Math.max(0, Number(c.min_espera) || 0) }); }
   }
   atencion.sort((a, b) => (a.seg ?? 0) - (b.seg ?? 0)); // el llamado más reciente primero
-  const proximas = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND to_char(fecha, 'YYYY-MM-DD') = :f
-      AND estado IN ('pendiente', 'confirmada') AND hora_llegada IS NULL AND to_char(fecha, 'YYYY-MM-DD HH24:MI:SS') >= :a`, { f: hoy, a: ahoraRd() }))?.n ?? 0);
+  const proximas = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND fecha >= :f::date AND fecha < :f::date + 1
+      AND estado IN ('pendiente', 'confirmada') AND hora_llegada IS NULL AND fecha >= :a::timestamp`, { f: hoy, a: ahoraRd() }))?.n ?? 0);
   const seq = Number((await uno<{ s: number }>('SELECT coalesce(max(id), 0)::int AS s FROM agenda.sala_llamados WHERE fecha = :f', { f: hoy }))?.s ?? 0);
   const llamados: LlamadoTv[] = [];
   for (const l of await sel<{ s: number; cita_id: number | null; edad: number }>(`SELECT id::int AS s, cita_id, floor(extract(epoch FROM now() - creado_en))::int AS edad

@@ -33,7 +33,7 @@ export async function conflicto(inicio: string, dur: number, medico: number | nu
   return (await uno<Choque>(
     `SELECT c.id, c.nombre, to_char(c.fecha, 'YYYY-MM-DD HH24:MI') AS fecha,
         (SELECT r.nombre FROM agenda.recursos r WHERE r.id = ANY(${SQL_RECS}) AND r.id = ANY(:recs::bigint[]) LIMIT 1) AS recurso FROM agenda.citas c
-      WHERE c.deleted_at IS NULL AND c.estado NOT IN ('cancelada','no_show') AND c.fecha::date = :ini::timestamp::date AND c.id <> :ex
+      WHERE c.deleted_at IS NULL AND c.estado NOT IN ('cancelada','no_show') AND c.fecha >= :ini::timestamp::date AND c.fecha < :ini::timestamp::date + 1 AND c.id <> :ex
         AND ((cardinality(:meds::bigint[]) = 0 OR cardinality(${SQL_MEDS}) = 0 OR ${SQL_MEDS} && :meds::bigint[]) OR ${SQL_RECS} && :recs::bigint[])
         AND c.fecha < :ini::timestamp + make_interval(mins => (:dur)::int) AND c.fecha + make_interval(mins => (${SQL_DUR})::int) > :ini::timestamp
       ORDER BY c.fecha LIMIT 1`, { ini: inicio, dur, meds, recs, ex: excluir ?? 0, extra: d.extra, glob: d.duracion }, q)) ?? null;
@@ -71,7 +71,7 @@ async function ventana(fecha: string, medico: number | null): Promise<Ventana> {
     if (Math.max(...tramos.map((x) => x[1])) < min(fin)) fin = hm(Math.max(...tramos.map((x) => x[1])));
   }
   if (h?.max_citas_dia) {
-    const n = Number((await uno<{ n: number }>(`SELECT count(*) AS n FROM agenda.citas WHERE deleted_at IS NULL AND fecha::date = :f AND estado NOT IN ('cancelada','no_show')`, { f: fecha }))?.n ?? 0);
+    const n = Number((await uno<{ n: number }>(`SELECT count(*) AS n FROM agenda.citas WHERE deleted_at IS NULL AND fecha >= :f::date AND fecha < :f::date + 1 AND estado NOT IN ('cancelada','no_show')`, { f: fecha }))?.n ?? 0);
     if (n >= Number(h.max_citas_dia)) return { error: 'Se alcanzó el máximo de citas para ese día' };
   }
   const pausa = h?.pi && h.pf && min(h.pi as string) < min(h.pf as string) ? [min(h.pi as string), min(h.pf as string)] as const : null;
@@ -106,7 +106,7 @@ export async function disponibilidad(fecha: string, dur: number, medico: number 
   // Citas del día que ocupan lugar (una sola consulta en vez de una por horario)
   const ocupadas = await sel<{ i: number; f: number; meds: number[]; recs: number[] }>(
     `SELECT extract(hour FROM c.fecha)::int * 60 + extract(minute FROM c.fecha)::int AS i, ${SQL_DUR} AS f, ${SQL_MEDS}::int[] AS meds, ${SQL_RECS}::int[] AS recs FROM agenda.citas c
-      WHERE c.deleted_at IS NULL AND c.estado NOT IN ('cancelada','no_show') AND c.fecha::date = :f AND c.id <> :ex`,
+      WHERE c.deleted_at IS NULL AND c.estado NOT IN ('cancelada','no_show') AND c.fecha >= :f::date AND c.fecha < :f::date + 1 AND c.id <> :ex`,
     { f: fecha, ex: excluir ?? 0, extra: d.extra, glob: d.duracion });
   const slots: { hora: string; disponible: boolean }[] = [];
   for (let t = v.ini; t + dur <= v.fin; t += slot) {
