@@ -42,7 +42,7 @@ siendo la referencia del «cómo» de su tema:
 | arq-3a | Datos: tiempos límite en el servidor (migración 096) | ✅ |
 | arq-3 | Datos: N+1, trigram/keyset e índices `CONCURRENTLY` (`plan-auditoria-arquitectura.md` §4, migración 098) | ✅ |
 | lim-2 | Arranque limpio: respaldo, vaciado con lista blanca (D1) y archivos clínicos borrados; en producción solo con la confirmación de Carlos | 🟡 10-dic: `tools/limpiar-datos.mjs` listo y probado, permiso PHP fuera (097); se ejecuta el 30-dic (`limpio.md` §4c) |
-| ui-2 | Boton, Campo, Seleccion, Fecha y Opciones (Radix por dentro); `ck-btn`, `ck-input`, `ck-select` se ven igual que las nuevas | ⬜ |
+| ui-2 | Boton, Campo, Seleccion, Fecha y Opciones (Radix por dentro); `ck-btn`, `ck-input`, `ck-select` se ven igual que las nuevas | 🟡 10-dic: plan aprobado (D1–D4, abajo). **Fase 2 hecha:** las clases viejas se ven igual que las piezas (`puente-kit-4.css`, CSS viejo del botón borrado). Falta fase 1 (una pieza por papel: `Campo`, `Seleccion`, `Fecha`/`Hora`, `Opciones`; pasar los ~130 usos de `Entrada`/`AreaTexto`/`Texto`/`Area`/`Lista`/`CampoFecha`/`CampoHora`/`Casilla`/`Opcion` y borrar los repetidos) y fase 3 (pestaña «Controles» en `/kit`, `auditar-kit`, capturas) |
 | ui-3 | Tabla, Insignia, Cifra, Vacio y «Actualizado hace…» | ⬜ |
 | ui-4 | Modal/Formulario, Pasos, Aviso y Menu | ⬜ |
 | lim-3 | Formulario de citas propio (`/reservar`) que reemplaza `procesar-cita.php` | ✅ 10-dic (script `reservar.js` + `/reservar`; D3b en lim-3b: `/mi-cita`) |
@@ -51,6 +51,15 @@ siendo la referencia del «cómo» de su tema:
 | ui-5 | Gráficas: solo Chart.js con los tokens, área apilada nueva, se quita Recharts (arq-2) | ⬜ |
 | ui-6 | Marco: menú con liquid rail + rendimiento fase 3 (red en un worker, vidrio sin recálculo) y fase 4 (pestañas, título y márgenes) | ⬜ |
 | lim-4 | Prueba de corte: todas las rutas con el dominio del CRM bloqueado, cero peticiones | ⬜ |
+
+**Decisiones de Carlos para ui-2 (10-dic-2026, «aprobado el plan»):**
+- **D1.** Los campos tienen fondo de tarjeta, letra media y el mismo alto que el botón (31,5 px), en las piezas y en
+  `ck-input`/`ck-select`.
+- **D2.** Los botones escritos a mano (`ck-btn`, 139 usos) toman el aspecto de `<Boton>`: radio de 10 px y degradado de
+  la paleta.
+- **D3.** El interruptor queda con la casilla del navegador por dentro, dibujado solo con Tailwind (ya lo estaba).
+- **D4.** La fecha del navegador (99 usos) se iguala en aspecto. Pasa al calendario propio en la fase M1 de cada módulo
+  (hoy muestra mes/día).
 
 Al cerrar la Parte A, `/kit` tiene todas las piezas y **ninguna pieza existe dos veces** (se borran `Texto`/`Area`/`Lista`,
 `Contador` y `TarjetaFlotante` duplicados).

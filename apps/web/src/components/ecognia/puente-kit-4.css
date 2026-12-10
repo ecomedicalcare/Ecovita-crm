@@ -1,0 +1,46 @@
+/*
+ * Puente del kit, ui-2 (docs/plan-ui-por-modulo.md, Carlos 10-dic-2026): las clases viejas que los módulos escriben a
+ * mano se ven igual que las piezas nuevas (Boton, Campo, Seleccion, Fecha). Mismas utilidades que
+ * components/ui/button.tsx e input.tsx; si una cambia allá, cambia aquí. Se borra cuando ningún módulo use la clase (M1).
+ */
+
+/* ── Campos: el mismo alto que el botón, para que en una fila queden alineados (D1) ── */
+input.ck-input,
+select.ck-select {
+  @apply h-9 py-1;
+}
+
+/* ── Botones escritos a mano (`<button class="ck-btn ck-btn--primary">`): el aspecto de <Boton> (D2) ── */
+.ck-btn {
+  @apply inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-semibold whitespace-nowrap text-foreground no-underline transition outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 has-[>svg]:px-3 animable:hover:-translate-y-px animable:active:scale-98 xxs:h-auto xxs:py-2 xxs:whitespace-normal [&_svg]:pointer-events-none [&_svg]:shrink-0;
+}
+.ck-btn--primary {
+  @apply bg-primary bg-degradado text-primary-foreground shadow-boton hover:shadow-boton-hover;
+}
+.ck-btn--ghost {
+  @apply border-border bg-card shadow-xs hover:border-primary hover:bg-accent hover:text-accent-foreground;
+}
+.ck-btn--soft {
+  @apply border-acc-400/40 bg-acc-100 text-foreground hover:bg-acc-400/30;
+}
+.ck-btn--ok {
+  @apply bg-ok-relleno text-primary-foreground shadow-sm hover:bg-ok-relleno/90;
+}
+.ck-btn--warn {
+  @apply border-aviso/30 bg-aviso/10 text-foreground hover:bg-aviso/20;
+}
+.ck-btn--danger {
+  @apply bg-destructive text-destructive-foreground shadow-peligro hover:bg-destructive/90;
+}
+.ck-btn--danger-ghost {
+  @apply border-destructive/40 bg-transparent text-destructive-texto hover:border-destructive hover:bg-destructive/10;
+}
+.ck-btn--sm {
+  @apply h-8 gap-1.5 px-3 has-[>svg]:px-2.5;
+}
+.ck-btn--lg {
+  @apply h-10 px-6 has-[>svg]:px-4;
+}
+.ck-btn.is-busy {
+  @apply pointer-events-none opacity-60;
+}

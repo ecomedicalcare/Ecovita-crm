@@ -13,7 +13,7 @@ import { FOCO } from './tonos';
  * `AAAA-MM-DD` y `HH:MM` (24 h por dentro).
  */
 const DISPARADOR =
-  'flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 text-left text-sm shadow-xs transition dark:bg-input/30 aria-invalid:border-destructive [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground';
+  'flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card font-medium px-3 text-left text-sm shadow-xs transition aria-invalid:border-destructive [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground';
 
 const aFecha = (v: string) => (v ? new Date(`${v}T12:00:00`) : undefined);
 const aTexto = (d: Date) =>
