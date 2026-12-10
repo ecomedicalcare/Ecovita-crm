@@ -3,7 +3,6 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { AREAS_CFG, SECCIONES_HUB, rutaDeTabCrm } from '@ecovita/shared';
 import { Boton, Icono, Vacio, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { paginaCrmPendiente } from '@/lib/crm-pendiente';
 import { tituloPestana } from '@/marco/marca';
 import * as api from './api';
 import './configuracion.css';
@@ -33,7 +32,7 @@ export default function PaginaCentro() {
     if (!(await confirmar({ title: '¿Deshacer este cambio?', html: `Se vuelven a poner los valores de antes de: <b>${desc.replace(/</g, '&lt;')}</b>.`, confirmButtonText: 'Deshacer' })).isConfirmed) return;
     try { toast('ok', (await api.deshacer(id)).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
-  const ir = (ruta: string) => (ruta.startsWith('crm:') ? window.open(paginaCrmPendiente(`configuracion?tab=${ruta.slice(4)}`) ?? '', '_blank', 'noopener') : nav(ruta));
+  const ir = (ruta: string) => nav(ruta.startsWith('crm:') ? rutaDeTabCrm(ruta.slice(4)) : ruta);
   const listos = c?.puesta.filter((p) => p.ok).length ?? 0, total = c?.puesta.length ?? 0;
   return (
     <div className="ck-page ck-apilado cfg-page cfg-centro" style={{ ['--cfg-tc' as string]: '#2563eb' }}>

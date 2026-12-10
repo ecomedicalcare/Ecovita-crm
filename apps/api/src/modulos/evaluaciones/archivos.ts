@@ -2,7 +2,6 @@ import { CATEGORIAS_ARCHIVO, type ArchivoEval } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { guardarArchivo, leerArchivo, responderArchivo } from '@/lib/archivos';
 import type { Peticion } from '../acceso/registro';
-import { copiaDe } from '../migracion/archivos/fuentes';
 import { err, exigir, log, puede, s, type Quien } from './comun';
 
 /**
@@ -47,12 +46,10 @@ export async function subir(q: Quien, evalId: number, categoria: string, archivo
 /** Fila de un archivo de Ecognia (los del CRM no se leen desde aquí). */
 export async function filaArchivo(id: number): Promise<{ ruta: string; ext: string; nombre: string; categoria: string; evalId: number; codigo: string }> {
   const a = await uno<Fila>(`SELECT a.ruta, lower(coalesce(a.extension, '')) AS ext, coalesce(a.nombre_mostrar, 'archivo') AS nombre, coalesce(a.categoria, 'otro') AS categoria,
-      a.evaluacion_id::int AS eid, a.legacy_id, e.codigo FROM clinico.evaluacion_archivos a JOIN clinico.evaluaciones e ON e.id = a.evaluacion_id
+      a.evaluacion_id::int AS eid, e.codigo FROM clinico.evaluacion_archivos a JOIN clinico.evaluaciones e ON e.id = a.evaluacion_id
     WHERE a.id = :id AND a.deleted_at IS NULL AND e.deleted_at IS NULL`, { id });
   if (!a) throw err('Archivo no encontrado.', 404, 'no_encontrado');
-  const copia = a.legacy_id != null ? await copiaDe('clinico.evaluacion_archivos', 'ruta', id) : null;
-  if (a.legacy_id != null && !copia) throw err('Este estudio todavía no se copió del CRM (Migración › Archivos del CRM).', 409, 'archivo_crm');
-  return { ruta: copia ?? s(a.ruta), ext: s(a.ext), nombre: s(a.nombre), categoria: s(a.categoria), evalId: Number(a.eid), codigo: s(a.codigo) };
+  return { ruta: s(a.ruta), ext: s(a.ext), nombre: s(a.nombre), categoria: s(a.categoria), evalId: Number(a.eid), codigo: s(a.codigo) };
 }
 
 export async function ver(q: Quien, id: number, descargar: boolean, p: Peticion): Promise<Response> {
