@@ -57,6 +57,11 @@ cada fallo y lo guarda Carlos.
   10 min por IP (400 para las imágenes); cédula enmascarada; el PDF (`&doc=1`) y las imágenes (`&img=`) solo con el informe
   firmado y vigente —las imágenes, además, sin vencer— y siempre por la API (archivo del mismo estudio, nunca una ruta).
   Firma y sello del médico solo con `pacs_verificar_firma_sello` (apagado por defecto), incrustados.
+- Reserva pública de citas (`/api/publico/cita` y `/api/publico/cita/horas`, lim-3): sin sesión; la verificación humana
+  usa las claves del login (sin claves, en producción no acepta reservas), solo Ecognia y los dominios de
+  `WEB_RESERVA_ORIGENES`, 5 envíos y 60 consultas de horas cada 10 min por IP y un campo trampa. Las horas solo dicen la
+  hora y si está libre: nunca nombres, médicos ni estudios de otras citas. El GET solo da servicios, días y el contacto
+  de la clínica. El script `reservar.js` de la web no usa JS en línea.
 - HTML de usuarios: saneado en el servidor al guardar y al mostrar.
 
 - **Dashboard en modo TV (dash-6):** `/api/dashboard/tv?t=` es pública solo con un enlace vigente (vence en 4 h a 7 días; crearlo o quitarlo pide «Configurar sistema» y queda en la bitácora). No devuelve nombres de pacientes, montos ni el bloque de Dinero.

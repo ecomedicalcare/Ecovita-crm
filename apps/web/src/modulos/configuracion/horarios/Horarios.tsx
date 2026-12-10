@@ -6,6 +6,7 @@ import * as api from '../api';
 import { Tarjeta } from '../empresa/piezas';
 import { Turnos } from '../turnos/Turnos';
 import { useBorradorTv } from '../turnos/useBorradorTv';
+import { ReservaEnLinea } from './ReservaEnLinea';
 import { Agendamiento } from './Agendamiento';
 import { Feriados } from './Feriados';
 import { Recursos } from './Recursos';
@@ -58,7 +59,7 @@ export function Horarios() {
           <span>{prox.nombre} · {enDias === 0 ? 'hoy' : enDias === 1 ? 'mañana' : `en ${enDias} días`}</span></> : <><b>—</b><span>No hay feriados próximos registrados</span></>}</div>
       </section>
       <nav className="cfg-hor-nav" aria-label="Secciones de Horarios">
-        <a href="#cfgHorDias"><Icono n="calendar" /> Horario semanal</a><a href="#cfgHorParam"><Icono n="timer" /> Agendamiento</a>
+        <a href="#cfgHorDias"><Icono n="calendar" /> Horario semanal</a><a href="#cfgHorParam"><Icono n="timer" /> Agendamiento</a><a href="#cfgHorWeb"><Icono n="globe" /> Reserva en línea</a>
         <a href="#cfgHorTv"><Icono n="monitor" /> Pantalla de turnos</a><a href="#cfgHorFeriados"><Icono n="calendar-range" /> Feriados</a>
         <a href="#cfgHorRecursos"><Icono n="monitor" /> Salas y equipos</a>
       </nav>
@@ -68,6 +69,9 @@ export function Horarios() {
       </Tarjeta>
       <Tarjeta id="cfgHorParam" icono="timer" tinte="violet" titulo="Parámetros de agendamiento" desc="Duración de cada cita y ventana de tiempo permitida para agendar">
         <Agendamiento b={b} />
+      </Tarjeta>
+      <Tarjeta id="cfgHorWeb" icono="globe" titulo="Reserva en línea" desc="El enlace para tus redes sociales y el script para tu página web: las citas llegan a la Agenda por confirmar">
+        <ReservaEnLinea />
       </Tarjeta>
       <Tarjeta id="cfgHorTv" icono="monitor" titulo="Pantalla de turnos (TV o tablet de la sala de espera)"
         desc="Se alimenta sola de la Agenda. El orden de espera es por hora de llegada («Marcar llegada»); el turno se asigna al llegar y es el mismo del ticket">

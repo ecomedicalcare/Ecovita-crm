@@ -72,13 +72,12 @@ function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }
 }
 
 /** Pie: la clínica que verifica y la plataforma que lo hace posible. */
-function Pie({ centro, children }: { centro: CentroPublico | null; children?: ReactNode }) {
+function Pie({ centro, provista, children }: { centro: CentroPublico | null; provista: string; children?: ReactNode }) {
   return (
     <footer className="grid justify-items-center gap-1 px-2 pb-2 text-center text-xs text-muted-foreground">
       {children}
       <p className="m-0">
-        Verificación provista por <b className="text-foreground">{centro?.nombre || 'el centro médico'}</b> · República
-        Dominicana
+        {provista} <b className="text-foreground">{centro?.nombre || 'el centro médico'}</b> · República Dominicana
       </p>
       <p className="m-0 inline-flex items-center gap-1.5">
         <img src={MARCA.letra} alt="" className="h-3.5 w-auto dark:hidden" />
@@ -95,6 +94,7 @@ export function PaginaValidacion({
   centro,
   sub,
   pie,
+  provista = 'Verificación provista por',
   children,
 }: {
   /** Título de la pestaña. */
@@ -104,6 +104,8 @@ export function PaginaValidacion({
   sub: string;
   /** Líneas extra del pie (hora de la verificación, teléfono para consultas). */
   pie?: ReactNode;
+  /** Comienzo de la línea del pie antes del nombre de la clínica (la reserva pública dice «Reservas de»). */
+  provista?: string;
   children: ReactNode;
 }) {
   useHojaAcceso(titulo);
@@ -112,21 +114,23 @@ export function PaginaValidacion({
       <main className="relative z-10 flex w-full max-w-170 min-w-0 flex-col gap-4">
         <Cabecera centro={centro} sub={sub} />
         {children}
-        <Pie centro={centro}>{pie}</Pie>
+        <Pie centro={centro} provista={provista}>
+          {pie}
+        </Pie>
       </main>
     </div>
   );
 }
 
 /** Mientras llega la respuesta: misma tarjeta, sin saltos. */
-export function CargandoValidacion() {
+export function CargandoValidacion({ texto = 'Verificando…' }: { texto?: string }) {
   return (
     <section
       aria-busy="true"
       className={cn(VIDRIO, 'grid justify-items-center gap-3 px-6 py-10 text-muted-foreground')}
     >
       <Spinner className="size-7" />
-      <p className="m-0 text-sm">Verificando…</p>
+      <p className="m-0 text-sm">{texto}</p>
     </section>
   );
 }

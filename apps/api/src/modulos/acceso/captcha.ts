@@ -22,7 +22,11 @@ export function claveSitio(): string {
 /** Dominio sin puerto ni «www.» (login_host_base). */
 const hostBase = (h: string) => h.trim().toLowerCase().replace(/:\d+$/, '').replace(/^www\./, '');
 
-export async function revisarCaptcha(token: string, accion: 'login' | 'registro', ip: string, host: string): Promise<MotivoCaptcha> {
+/**
+ * `host` puede ser una lista: la reserva pública (lim-3) acepta la marca hecha en Ecognia o en la página web de la clínica
+ * (los dominios de WEB_RESERVA_ORIGENES).
+ */
+export async function revisarCaptcha(token: string, accion: 'login' | 'registro' | 'reserva', ip: string, host: string | string[]): Promise<MotivoCaptcha> {
   const tipo = tipoCaptcha();
   if (tipo === '') return '';
   const t = token.trim();
@@ -47,8 +51,8 @@ export async function revisarCaptcha(token: string, accion: 'login' | 'registro'
   if (!json || typeof json !== 'object') return 'red';
   if (!json.success) return (json['error-codes'] ?? []).includes('timeout-or-duplicate') ? 'vencida' : 'invalida';
   const de = hostBase(json.hostname ?? '');
-  const aqui = hostBase(host);
-  if (aqui && de && de !== aqui) return 'invalida';
+  const aqui = (Array.isArray(host) ? host : [host]).map(hostBase).filter(Boolean);
+  if (aqui.length && de && !aqui.includes(de)) return 'invalida';
   if (tipo === 'turnstile' && json.action && json.action !== accion) return 'invalida';
   const ts = json.challenge_ts ? Date.parse(json.challenge_ts) : NaN;
   if (!Number.isNaN(ts) && Date.now() - ts > 125_000) return 'vencida';
