@@ -69,6 +69,10 @@ El formulario se hace **desde cero en Ecognia**, sin leer ni portar el PHP (regl
 
 ## 5. Decisiones para Carlos (lim-0)
 
+> **Respondidas el 9 y 10-dic** (tabla en `docs/modulos/limpio.md` §6): solo pacientes, sin foto; formulario por
+> script en la web **y** `/reservar`; copia final y `/migracion` se borra; **corte el 30-dic-2026**; un solo nombre por
+> lugar. Lo que sigue es el texto original de las preguntas.
+
 - **D1. ✅ Carlos (9-dic): solo se conservan los pacientes** (su ficha y su seguro), «para no tener que agregarlos
   nuevamente». Lo que sigue era la recomendación anterior y queda solo como referencia. Detalles D1b–D7 e inventario en
   `docs/modulos/limpio.md`. Antes: usuarios y permisos, datos de la clínica (Mi empresa, logo y sucursales),

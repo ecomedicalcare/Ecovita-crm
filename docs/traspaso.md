@@ -203,7 +203,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **Para el chat nuevo (9-dic):** hay cuatro frentes abiertos y ningún PR pendiente.
 > 0. **Interfaz por módulo:** `docs/plan-ui-por-modulo.md` (mensaje para pegar al final del plan). ui-1 hecha (#359);
 >    **lim-0 hecha** (inventario en `docs/modulos/limpio.md`; Carlos: del CRM viejo solo se quedan los
->    pacientes; faltan sus respuestas D1b–D7). Sigue lim-1 (ojo: `/migracion` también aplica las migraciones del esquema,
+>    pacientes; decisiones respondidas en su §6; **corte el 30-dic-2026**: hasta
+>    entonces van lim-1, lim-3, lim-5 y lim-2). Sigue lim-1 (ojo: `/migracion` también aplica las migraciones del esquema,
 >    que pasan a Configuración antes de borrarla) y lim-2 y después ui-2. Carlos decidió: solo Tailwind + piezas Ecognia con Radix por dentro, gráficas con
 >    Chart.js, «Actualizado hace…» en vez de pull to refresh, liquid rail en el menú y Ecognia sin datos ni conexión con
 >    el CRM viejo (formulario de citas propio en vez de `procesar-cita.php`).

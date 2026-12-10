@@ -77,19 +77,21 @@ SELECT count(*), max(fecha) FROM agenda.citas WHERE legacy_id IS NOT NULL;
 
 Si la fecha de la última copia coincide con las citas «nuevas», la causa es la copia. Sea cual sea, lim-1 la corta.
 
-## 6. Decisiones para Carlos
+## 6. Decisiones de Carlos
 
-- **D1. ✅ Solo los pacientes** (Carlos, 9-dic). Quedan dos detalles:
-  - **D1b.** ¿Se conserva la **empresa** de cada paciente (salud ocupacional) o solo el paciente? Recomendado: solo el
-    paciente; la empresa se vuelve a poner cuando haga falta.
-  - **D1c.** La **foto** del paciente es una imagen del CRM viejo. Recomendado: no se conserva.
-- **D2.** ¿Hay algo hecho a mano en Ecognia (`medicrm.ecomedicc.do`) que quieras conservar, aparte de usuarios y Mi
-  empresa? Si no, se queda solo lo de §4.
-- **D3.** Formulario de citas: ¿página `/reservar` de Ecognia (recomendado) o script dentro de la página web? **D3b.** ¿El
-  paciente puede cancelar o cambiar la cita desde el correo?
-- **D4.** Recomendado ahora: **una copia final de pacientes el día del corte** (trae los que se agregaron en el CRM viejo
-  hasta ese día) y después `/migracion` se borra entero. Así no queda nada apagado esperando.
-- **D5.** ¿lim-5 (foto, firma y sello) se adelanta a la Parte A o espera la fase M3 de Configuración?
-- **D6.** ¿Qué día es el **corte**? Ese día se encienden los recordatorios y resúmenes automáticos de Ecognia
-  (`ecognia_envios_automaticos`) y se apaga el envío del PHP, para que el paciente no reciba dos avisos.
-- **D7.** ¿Cambiamos «CRM» por «Ecognia» en los correos y textos a la vista (37)? Recomendado: sí.
+| | Decisión | Respuesta |
+|---|---|---|
+| D1 | Qué se queda | ✅ Solo la ficha de los pacientes y su seguro (9-dic) |
+| D1b | Empresa de cada paciente | Sin respuesta: se aplica lo recomendado, **no se conserva** (`empresa_id` vacío) |
+| D1c | Foto del paciente | ✅ No se conserva (10-dic) |
+| D2 | Algo más hecho a mano | ✅ No (10-dic): queda solo lo de §4 |
+| D3 | Formulario de citas | ✅ **Las dos** (10-dic): un script para la página web de la clínica, que reemplaza el formulario de `procesar-cita.php` y envía a `POST /api/publico/cita`, y la página `/reservar` de Ecognia para enlazarla en redes sociales |
+| D3b | Cancelar o cambiar desde el correo | Sin respuesta: queda para lim-3; se le pregunta al construirlo |
+| D4 | Datos viejos | ✅ Copia final de pacientes el día del corte y después `/migracion` se borra (10-dic) |
+| D5 | Foto, firma y sello (lim-5) | Sin respuesta: con el corte del 30-dic se propone **adelantarlo** a la Parte A |
+| D6 | Día del corte | ✅ **30 de diciembre de 2026** (10-dic). Ese día: copia final de pacientes, vaciado (lim-2), se encienden `ecognia_envios_automaticos` y se apaga el envío del PHP. Ecognia arranca limpio el 1-ene-2027 |
+| D7 | «CRM» → nombre correcto | ✅ Sí (10-dic), sin nombres dobles: regla «Un solo nombre por lugar» en `docs/marca-ecognia.md` §2 |
+
+**Orden hasta el 30-dic:** lim-1 (cortar conexiones, con el esquema movido a Configuración) → lim-3 (script de la web y
+`/reservar`) → lim-5 → lim-2 preparado y probado con datos ficticios → el 30-dic, respaldo de Carlos, copia final de
+pacientes y vaciado con su confirmación escrita.
