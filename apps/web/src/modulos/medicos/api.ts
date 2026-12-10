@@ -67,3 +67,9 @@ export const ausencias = (id: number) => api<import('@ecovita/shared').AusenciaM
 export const agregarAusencia = (id: number, a: { desde: string; hasta: string; motivo: string }) =>
   api<{ success: true; mensaje: string; citas: number }>(claveAusencias(id), json('POST', a));
 export const quitarAusencia = (id: number, ausencia: number) => api<{ success: true; mensaje: string }>(`${claveAusencias(id)}?ausencia=${ausencia}`, { method: 'DELETE' });
+/** lim-5: subir (b64) o quitar ('') la foto, la firma o el sello del médico. */
+export async function imagenMedico(id: number, tipo: 'foto' | 'firma' | 'sello', b64: string) {
+  const r = await api<{ success: true; mensaje: string }>(`/api/medicos/${id}/imagen`, json('PUT', { tipo, b64 }));
+  refrescar(id);
+  return r;
+}

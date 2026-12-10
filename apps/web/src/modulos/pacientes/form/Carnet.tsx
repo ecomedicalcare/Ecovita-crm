@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { Icono } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
@@ -18,10 +19,12 @@ interface Props {
   hecho: Record<string, boolean>;
   /** [id, texto, número o ícono] */
   pasos: [string, string, number | string][];
+  /** lim-5: la foto del paciente (solo al editar: el alta todavía no tiene ficha). */
+  extra?: ReactNode;
 }
 const SEXO: Record<string, string> = { F: 'Femenino', M: 'Masculino', Otro: '' };
 
-export function Carnet({ f, codigo, foto, pct, texto, hecho, pasos }: Props) {
+export function Carnet({ f, codigo, foto, pct, texto, hecho, pasos, extra }: Props) {
   const [activo, setActivo] = useState(pasos[0]?.[0] ?? '');
   const [rota, setRota] = useState(false);
   const e = edad(f.fechaNacimiento);
@@ -75,6 +78,7 @@ export function Carnet({ f, codigo, foto, pct, texto, hecho, pasos }: Props) {
         <div className="pf-prog__txt"><b>Expediente completo</b><span>{texto}</span></div>
       </div>
 
+      {extra}
       <nav className="pf-rail" aria-label="Pasos del formulario">
         {pasos.map(([id, t, n]) => (
           <a key={id} href={`#pf-${id}`} className={`${activo === id ? 'is-active' : ''}${hecho[id] ? ' is-done' : ''}${id === 'menor' ? ' pf-rail__menor' : ''}`}

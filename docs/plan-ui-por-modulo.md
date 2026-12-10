@@ -46,6 +46,7 @@ siendo la referencia del «cómo» de su tema:
 | ui-3 | Tabla, Insignia, Cifra, Vacio y «Actualizado hace…» | ⬜ |
 | ui-4 | Modal/Formulario, Pasos, Aviso y Menu | ⬜ |
 | lim-3 | Formulario de citas propio (`/reservar`) que reemplaza `procesar-cita.php` | ✅ 10-dic (script `reservar.js` + `/reservar`; D3b pendiente) |
+| lim-5 | Subir y quitar foto, firma y sello (Mi perfil, Usuarios, Médicos) y la foto del paciente, con recorte y tamaño máximo | ✅ 10-dic (D5: adelantada por el corte) |
 | arq-1 | Fase 1 de la auditoría: una sola pieza de gráfica (las 17 que usan Chart.js directo), `update()` en vez de recrear y error por gráfica (`kit/graficas/Lienzo`) | ✅ |
 | ui-5 | Gráficas: solo Chart.js con los tokens, área apilada nueva, se quita Recharts (arq-2) | ⬜ |
 | ui-6 | Marco: menú con liquid rail + rendimiento fase 3 (red en un worker, vidrio sin recálculo) y fase 4 (pestañas, título y márgenes) | ⬜ |

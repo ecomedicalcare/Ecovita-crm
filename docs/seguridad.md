@@ -62,6 +62,10 @@ cada fallo y lo guarda Carlos.
   `WEB_RESERVA_ORIGENES`, 5 envíos y 60 consultas de horas cada 10 min por IP y un campo trampa. Las horas solo dicen la
   hora y si está libre: nunca nombres, médicos ni estudios de otras citas. El GET solo da servicios, días y el contacto
   de la clínica. El script `reservar.js` de la web no usa JS en línea.
+- Foto, firma y sello de personas (lim-5): `PUT /api/perfil/foto` (la propia), `/api/usuarios/:id/foto` (superadmin),
+  `/api/medicos/:id/imagen` (quien edita al médico) y `/api/pacientes/:id/foto` (`puede_editar_pacientes`). Se revisa
+  el tipo real del archivo (PNG, JPG o WEBP), menos de 1 MB, carpeta privada y bitácora; se sirven solo por
+  `/api/archivos/img` con sesión y el permiso de su carpeta.
 - HTML de usuarios: saneado en el servidor al guardar y al mostrar.
 
 - **Dashboard en modo TV (dash-6):** `/api/dashboard/tv?t=` es pública solo con un enlace vigente (vence en 4 h a 7 días; crearlo o quitarlo pide «Configurar sistema» y queda en la bitácora). No devuelve nombres de pacientes, montos ni el bloque de Dinero.

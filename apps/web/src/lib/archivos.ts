@@ -1,14 +1,14 @@
 /**
- * des-2 · Imágenes guardadas en la base (logos, fotos, firmas, sellos…) servidas por Ecognia, nunca por el CRM viejo
- * (docs/plan-desvincular-crm.md). La API las busca en la carpeta propia («ecognia:…») o en la copia de des-1, y pide el
+ * Imágenes guardadas en la base (logos, fotos, firmas, sellos…) servidas por Ecognia desde su carpeta propia
+ * («ecognia:…»; lim-1b quitó la copia del sistema anterior). La API pide el
  * permiso de cada carpeta con el pase de imágenes de la sesión (una cookie que el navegador manda solo a /api/archivos).
  * Las que ya vienen incrustadas («data:») o creadas en el navegador («blob:») se usan tal cual.
  */
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
-/** Una ruta absoluta del dominio viejo se trata como su ruta (uploads/…); cualquier otra dirección externa se ignora. */
+/** Solo rutas guardadas por Ecognia; una dirección externa se ignora (lim-1b y lim-5: nada se pide al sistema anterior). */
 function normal(ruta: string): string | null {
-  if (/^https?:\/\//i.test(ruta)) return /^https?:\/\/(www\.)?ecomedicc\.do\//i.test(ruta) ? ruta.replace(/^https?:\/\/[^/]+\//i, '') : null;
+  if (/^https?:\/\//i.test(ruta)) return null;
   return ruta.replace(/\\/g, '/').replace(/^\/+/, '');
 }
 

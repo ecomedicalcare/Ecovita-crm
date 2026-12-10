@@ -20,7 +20,7 @@ import '@/kit/estilos/modulos/medicos.css';
  */
 const TABS: [string, string, string][] = [
   ['hoy', 'sun', 'Hoy'], ['pacientes', 'users-round', 'Pacientes'], ['consultas', 'stethoscope', 'Consultas'], ['agenda', 'calendar-days', 'Agenda'],
-  ['horario', 'clock', 'Horario'], ['firma', 'signature', 'Firma y sello'], ['perfil', 'id-card', 'Perfil'],
+  ['horario', 'clock', 'Horario'], ['firma', 'signature', 'Foto, firma y sello'], ['perfil', 'id-card', 'Perfil'],
 ];
 
 export function PaginaMedico() {

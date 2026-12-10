@@ -88,7 +88,7 @@ Si la fecha de la última copia coincide con las citas «nuevas», la causa es l
 | D3 | Formulario de citas | ✅ **Las dos** (10-dic): un script para la página web de la clínica, que reemplaza el formulario de `procesar-cita.php` y envía a `POST /api/publico/cita`, y la página `/reservar` de Ecognia para enlazarla en redes sociales |
 | D3b | Cancelar o cambiar desde el correo | Preguntado en lim-3 (10-dic). Mientras no responda: **no**; la pantalla final y el correo dan el teléfono de la clínica |
 | D4 | Datos viejos | ✅ Copia final de pacientes el día del corte y después `/migracion` se borra (10-dic) |
-| D5 | Foto, firma y sello (lim-5) | Sin respuesta: con el corte del 30-dic se propone **adelantarlo** a la Parte A |
+| D5 | Foto, firma y sello (lim-5) | ✅ Carlos pidió seguir con lim-5 (10-dic): adelantada a la Parte A |
 | D6 | Día del corte | ✅ **30 de diciembre de 2026** (10-dic). Ese día: copia final de pacientes, vaciado (lim-2), se encienden `ecognia_envios_automaticos` y se apaga el envío del PHP. Ecognia arranca limpio el 1-ene-2027 |
 | D7 | «CRM» → nombre correcto | ✅ Sí (10-dic), sin nombres dobles: regla «Un solo nombre por lugar» en `docs/marca-ecognia.md` §2 |
 
@@ -101,7 +101,7 @@ médico, módulos pendientes); los 38 avisos «sigue en el CRM» fuera; «CRM» 
 (37 textos y correos); `tools/extraer-menu.mjs` borrado; regla dura en `sin-sistema-anterior.mjs --tope`. Queda a
 propósito: `DB_*` y `mysql2` hasta la copia final del 30-dic; el lema «CRM clínico» bajo el logo de acceso (describe
 qué es Ecognia, no es un nombre doble); el permiso `puede_ver_compatibilidad_php` (se quita con una migración en lim-2).
-**Pendiente nuevo:** la foto del paciente no se puede subir en Ecognia (se quitó el aviso que mandaba al CRM): entra en lim-5.
+**Pendiente nuevo:** la foto del paciente no se podía subir en Ecognia: resuelto en lim-5.
 
 **Hecho en lim-3 (10-dic):** página pública `/reservar` (servicio → día y hora libres → datos → confirmar) con la cabecera
 de la clínica; endpoint `GET /api/publico/cita/horas` que solo da la hora y si está libre; reglas en
@@ -112,6 +112,13 @@ abre `/reservar` y `form[data-ecognia-cita]` envía el formulario que ya tiene l
 Configuración → Horarios, la tarjeta «Reserva en línea» copia el enlace y el script. **Lo que hace Carlos el día del
 cambio:** poner el dominio de la web en `WEB_RESERVA_ORIGENES`, agregarlo a la clave de Turnstile o reCAPTCHA, pegar el
 script en ecomedicc.do y quitar el `action` a `procesar-cita.php`.
+
+**Hecho en lim-5 (10-dic):** se sube, se cambia y se quita en Ecognia la foto en Mi perfil y en la cuenta de cada usuario
+(superadmin), la foto, la firma y el sello del médico (su ficha → «Foto, firma y sello») y la foto del paciente (al editar
+su ficha). La pieza `components/ecognia/SubirImagen` recorta la foto cuadrada al centro (600 px, JPG) y achica firma y
+sello (900 px, PNG con fondo transparente); muestra cómo quedará antes de guardar. La API (`lib/imagenPersona.ts`) revisa
+que sea PNG, JPG o WEBP de menos de 1 MB, la guarda en la carpeta privada y deja cada cambio en la bitácora. Mi empresa
+ya subía logos, firma y sello. La web ya no acepta rutas de imagen del dominio anterior.
 
 **Orden hasta el 30-dic:** lim-1 (cortar conexiones, con el esquema movido a Configuración) → lim-3 (script de la web y
 `/reservar`) → lim-5 → lim-2 preparado y probado con datos ficticios → el 30-dic, respaldo de Carlos, copia final de
