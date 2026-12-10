@@ -17,7 +17,7 @@ export function Actual({ e, reciente, volver, meses }: { e: EstudioLineaPacs; re
       <h3 className="px-hi__t"><TagModal m={e.modalidad} /> {e.tipo}{e.region && <small> · {e.region}</small>}</h3>
       <div className="px-hi__meta"><span className="ck-code">{e.numero}</span><span><Icono n="calendar" /> {fecha(e.solicitado)} · {hace(e.solicitado)}</span>
         <TagEstado e={e.estado} />{e.urgente && <span className="ck-tag ck-tag--danger"><Icono n="siren" /> Urgente</span>}</div>
-      <div className="px-hi__thumbs">{e.thumb ? <ImagenPrivada id={e.thumb} respaldo={<span className="px-hi__noimg"><Icono n="image" /> {e.imagenes} imagen(es) en el CRM</span>} />
+      <div className="px-hi__thumbs">{e.thumb ? <ImagenPrivada id={e.thumb} respaldo={<span className="px-hi__noimg"><Icono n="image" /> {e.imagenes} imagen(es) sin vista previa</span>} />
         : <span className="px-hi__noimg"><Icono n={e.imagenes ? 'images' : 'image-off'} /> {e.imagenes ? `${e.imagenes} imagen(es): se ven en el visor` : 'Sin imágenes'}</span>}</div>
       <div className="px-hi__docs">
         <div className="px-hi__doc"><span className="ck-lbl">Realizado por</span><b>{e.interpreta ? nombreMed(e.interpreta, e.interpreta_sexo) : <span className="ck-muted">Sin asignar</span>}</b>{e.interpreta_esp && <small>{e.interpreta_esp}</small>}</div>

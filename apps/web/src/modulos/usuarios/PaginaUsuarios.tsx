@@ -89,7 +89,7 @@ export function PaginaUsuarios() {
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users-round" /></span> Gestión de usuarios</h1>
-          <p className="ck-sub">Quién tiene acceso al CRM, con qué rol y qué tan protegida está cada cuenta. Solo el superadministrador ve esta pantalla.</p>
+          <p className="ck-sub">Quién tiene acceso, con qué rol y qué tan protegida está cada cuenta. Solo el superadministrador ve esta pantalla.</p>
         </div>
         <div className="ck-actions">
           <BotonEnlace icono="shield-half" href="/configuracion/seguridad?s=seguridad">Reglas de seguridad</BotonEnlace>

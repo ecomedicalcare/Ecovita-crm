@@ -24,7 +24,7 @@ export function ModalPapelera({ abierto, editar, onCerrar }: { abierto: boolean;
     <Modal abierto={abierto} onCerrar={onCerrar} tamano="lg" icono="trash-2" titulo="Papelera de ítems" subtitulo="Lo eliminado del catálogo. Al restaurar, el ítem toma el siguiente código ITM."
       pie={editar && d && d.total > 0 ? <BotonMantener onConfirmar={() => void hacer('vaciar_papelera', [])}>Mantén para vaciar la papelera</BotonMantener> : undefined}>
       <div className="ck-apilado">
-        <p className="it-pap-aviso"><Icono n="info" /><span>Papelera temporal de Ítems: cuando llegue la <b>Papelera general</b> del CRM, lo de aquí pasará allí con lo de los demás módulos.</span></p>
+        <p className="it-pap-aviso"><Icono n="info" /><span>Papelera temporal de Ítems: cuando llegue la <b>Papelera general</b>, lo de aquí pasará allí con lo de los demás módulos.</span></p>
         <div className="ck-search it-pap-busca"><Icono n="search" /><input className="ck-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en la papelera…" aria-label="Buscar en la papelera" /></div>
         {sel.length > 0 && editar && <div className="ck-bulk"><span className="ck-bulk__count">{nf(sel.length)} seleccionado(s)</span>
           <Boton variante="soft" tamano="sm" icono="rotate-ccw" onClick={() => void hacer('restaurar', sel)}>Restaurar</Boton>

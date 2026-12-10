@@ -61,7 +61,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
   { clave: 'seguridad', k: 'cfg_seguridad', titulo: 'Seguridad y accesos', icono: 'shield-half', color: '#dc2626', desc: 'Monitor, reglas de acceso, permisos por rol y bitácora', secciones: [
     S('seguridad', 'seguridad', 'Seguridad', 'shield-half', '#dc2626', 'Monitor en vivo y reglas de acceso para toda la organización', { migrada: true }),
     S('permisos', 'permisos', 'Permisos', 'shield-check', '#4f46e5', 'Resumen de los permisos por defecto de cada rol', { migrada: true }),
-    S('bitacora', 'bitacora', 'Bitácora', 'history', '#0f766e', 'Quién hizo qué y cuándo en todo el CRM: filtros, antes y después, exportar', { migrada: true }),
+    S('bitacora', 'bitacora', 'Bitácora', 'history', '#0f766e', 'Quién hizo qué y cuándo en todo el sistema: filtros, antes y después, exportar', { migrada: true }),
   ] },
   { clave: 'finanzas', k: 'cfg_finanzas', titulo: 'Finanzas', icono: 'calculator', color: '#059669', desc: 'Perfil tributario, impuestos, comprobantes y, por rondas, facturación, caja, e-CF, ARS y contabilidad', secciones: [
     S('perfil', 'perfil_tributario', 'Perfil tributario', 'landmark', '#059669', 'Tipo de contribuyente, cierre fiscal y las obligaciones con la DGII que se derivan', { migrada: true }),

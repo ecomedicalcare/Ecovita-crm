@@ -66,7 +66,7 @@ export function Conclusion({ f, d }: { f: Fe; d: FormEval }) {
           <Texto f={f} c="firma_paciente" label="Nombre del paciente" ph="Nombre completo del paciente" />
           {firmaSrc || firma ? <div className="ev-firma__prev">
             <span className="ck-label"><Icono n="pen-line" /> Firma del paciente <span className="ck-tag ck-tag--ok"><Icono n="check" /> Firmado</span></span>
-            {firmaSrc ? <div className="ev-firma__img"><img src={firmaSrc} alt="Firma del paciente" /></div> : <p className="ev-help">Firma guardada en el CRM.</p>}
+            {firmaSrc ? <div className="ev-firma__img"><img src={firmaSrc} alt="Firma del paciente" /></div> : <p className="ev-help">La firma está guardada, pero no se pudo mostrar.</p>}
             {!f.ro && <Boton variante="danger-ghost" tamano="sm" icono="eraser" onClick={() => void borrarFirma()}>Borrar y redibujar</Boton>}
           </div> : f.ro ? <p className="ev-help">Sin firma digital del paciente.</p>
             : <button type="button" className="ev-firma__btn" onClick={() => setPad(true)}><Icono n="signature" /><b>Dibujar firma del paciente</b><small>Con el dedo o con el mouse</small></button>}

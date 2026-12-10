@@ -46,7 +46,7 @@ export function Hero({ m, op, editar, cambio, salir }: { m: Medico; op: Opciones
               {m.telefono && <a href={`tel:${m.telefono}`}><Icono n="phone" /> {m.telefono}</a>}
               {m.email && <a href={`mailto:${m.email}`}><Icono n="mail" /> {m.email}</a>}
               {m.usuarioId && op.perm.admin ? <Link to={`/perfil/${m.usuarioId}`}><Icono n="user-round" /> Usuario: {m.usuario}</Link>
-                : <span><Icono n="user-round" /> {m.usuario ? `Usuario: ${m.usuario}` : 'Sin usuario del CRM'}</span>}
+                : <span><Icono n="user-round" /> {m.usuario ? `Usuario: ${m.usuario}` : 'Sin usuario de acceso'}</span>}
             </div>
           </div>
         </div>

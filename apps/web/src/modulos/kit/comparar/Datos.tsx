@@ -111,7 +111,7 @@ export function Datos() {
       />
       <Bloque
         titulo="Migas de pan (breadcrumb)"
-        nota="Dónde estás dentro de un módulo profundo (Pacientes › María Pérez › Historia). El CRM hoy no las usa: la cabecera muestra solo el área."
+        nota="Dónde estás dentro de un módulo profundo (Pacientes › María Pérez › Historia). Hoy no se usan: la cabecera muestra solo el área."
         nueva={
           <Breadcrumb>
             <BreadcrumbList>

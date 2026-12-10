@@ -50,7 +50,7 @@ export function ListaVendedores({ lista, editar, accion }: { lista: Vendedor[]; 
       {lista.map((x, i) => (
         <div key={x.id} role="row" className={`ck-fila${x.activo ? '' : ' is-off'}`} style={{ ['--i' as string]: Math.min(i, 12) }}>
           <div className="ck-fila__main ck-rec"><span className="ck-rec__ico"><Icono n={x.usuario_id ? 'user-check' : 'user-round'} /></span>
-            <div className="ck-rec__t"><b className="ck-rec__name">{x.nombre}</b><span className="ck-rec__sub">{x.usuario_id ? `Usuario: ${x.usuario}` : 'Sin acceso al CRM'}</span></div></div>
+            <div className="ck-rec__t"><b className="ck-rec__name">{x.nombre}</b><span className="ck-rec__sub">{x.usuario_id ? `Usuario: ${x.usuario}` : 'Sin acceso'}</span></div></div>
           <div className="ck-fila__t"><span className="ck-fila__lbl">Tipo</span><b>{x.tipo || 'Sin tipo'}</b></div>
           <div className="ck-fila__t"><span className="ck-fila__lbl">Sucursal</span><b>{x.sucursal || 'La principal'}</b></div>
           <div className="ck-fila__t"><span className="ck-fila__lbl">Facturas</span><b>{nf(x.facturas)}</b></div>

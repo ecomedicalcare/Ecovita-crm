@@ -18,7 +18,7 @@ export function Viaje({ s, ver }: { s: Seccion; ver: (k: string) => void }) {
             <button type="button" className="cfg-link" onClick={() => ver(m.k)}>Ver correo <Icono n="arrow-right" /></button></div>
           <Interruptor checked={a} onChange={(e) => s.poner(m.k, e.target.checked)} aria-label={`${a ? 'Apagar' : 'Prender'}: ${m.t}`} />
         </li>); })}</ol>
-      <small className="cfg-hint"><Icono n="info" /> Los envíos automáticos los hace el CRM actual hasta el corte; los momentos nuevos empiezan a enviarse cuando se enciendan los envíos automáticos de Ecognia.</small>
+      <small className="cfg-hint"><Icono n="info" /> Los envíos automáticos de Ecognia se encienden el día del corte (30 de diciembre); desde entonces salen todos desde aquí.</small>
     </Tarjeta>
   );
 }

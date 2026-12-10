@@ -55,11 +55,11 @@ export function FormVendedor({ inicial, d, onCerrar, onGuardado }: { inicial: Pa
   if (!f) return null;
   const usados = new Set(d.vendedores.filter((v) => v.id !== f.id && v.usuario_id).map((v) => v.usuario_id));
   return (
-    <Marco titulo={f.id ? `Editar ${f.nombre}` : 'Nuevo vendedor'} icono="user-check" sub="Elige el usuario del CRM, o escribe el nombre si no tiene acceso." ok={!!(f.usuario_id || f.nombre.trim())}
+    <Marco titulo={f.id ? `Editar ${f.nombre}` : 'Nuevo vendedor'} icono="user-check" sub="Elige el usuario, o escribe el nombre si no tiene acceso." ok={!!(f.usuario_id || f.nombre.trim())}
       ocupado={ocupado} onCerrar={onCerrar} onGuardar={() => void guardar('vendedor', onGuardado)}>
-      <Campo l="Usuario del CRM"><select className="ck-select" value={f.usuario_id ?? 0}
+      <Campo l="Usuario de acceso"><select className="ck-select" value={f.usuario_id ?? 0}
         onChange={(e) => { const id = Number(e.target.value) || null; poner('usuario_id', id); if (id) poner('nombre', d.usuarios.find((u) => u.id === id)?.nombre ?? f.nombre); }}>
-        <option value={0}>Sin acceso al CRM</option>{d.usuarios.filter((u) => !usados.has(u.id)).map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}</select></Campo>
+        <option value={0}>Sin acceso</option>{d.usuarios.filter((u) => !usados.has(u.id)).map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}</select></Campo>
       <Campo l="Nombre en la factura *"><input className="ck-input" maxLength={120} value={f.nombre} onChange={(e) => poner('nombre', e.target.value)} /></Campo>
       <Campo l="Tipo de vendedor"><select className="ck-select" value={f.tipo_id ?? 0} onChange={(e) => poner('tipo_id', Number(e.target.value) || null)}>
         <option value={0}>Sin tipo</option>{d.tipos.filter((t) => t.activo || t.id === f.tipo_id).map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}</select></Campo>

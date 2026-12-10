@@ -35,7 +35,7 @@ export function Seguridad() {
           <div className="cfg-seg-col">
             <Tarjeta id="cfgSegSes" icono="timer" tinte="blue" titulo="Sesiones" desc="Cuándo se cierra una sesión abierta">
               <div className="cfg-seg-campos">
-                <Num s={s} k="session_lifetime" l="Cerrar por inactividad" min={5} max={1440} div={60} suf="minutos" h="Sin usar el CRM durante este tiempo, hay que volver a entrar. Recomendado: 30–60." />
+                <Num s={s} k="session_lifetime" l="Cerrar por inactividad" min={5} max={1440} div={60} suf="minutos" h="Sin usar el sistema durante este tiempo, hay que volver a entrar. Recomendado: 30–60." />
                 <Num s={s} k="seg_sesion_max_horas" l="Duración máxima de una sesión" min={0} max={72} suf="horas" h="Aunque se use sin parar, se pide entrar de nuevo. 0 = sin tope. Recomendado: 12 (un turno)." />
                 <Num s={s} k="seg_sesiones_default" l="Dispositivos a la vez por usuario (por defecto)" min={0} max={10} suf="dispositivos" h="1 = una sola sesión: al entrar desde otro equipo se cierra la anterior. 0 = sin límite. El superadministrador nunca tiene límite; se ajusta por persona en su perfil › Seguridad." />
               </div>

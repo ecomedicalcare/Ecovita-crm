@@ -95,7 +95,7 @@ export function PaginaPacientes() {
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users-round" /></span> Pacientes</h1>
-          <p className="ck-sub">El corazón del CRM: cada expediente, su historia y lo que necesita atención hoy.</p>
+          <p className="ck-sub">El corazón de la clínica: cada expediente, su historia y lo que necesita atención hoy.</p>
         </div>
         <div className="ck-actions">
           {puede.crear && <Link to="/pacientes/nuevo" className="ck-btn ck-btn--ghost"><Icono n="file-plus-2" /> Registrar con formulario completo</Link>}

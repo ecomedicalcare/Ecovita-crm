@@ -75,7 +75,7 @@ export function FormMedico({ pedido, op, onCerrar }: { pedido: PedidoForm | null
   );
   return (
     <Modal abierto={!!pedido} onCerrar={onCerrar} titulo={titulo} icono="stethoscope" tamano="lg" onSubmit={guardar}
-      subtitulo={pedido?.propio ? 'Quedará vinculado a tu usuario del CRM.' : pedido?.id ? undefined : 'Registra un médico del centro y, si tiene cuenta, vincúlalo a su usuario.'}
+      subtitulo={pedido?.propio ? 'Quedará vinculado a tu usuario.' : pedido?.id ? undefined : 'Registra un médico del centro y, si tiene cuenta, vincúlalo a su usuario.'}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>{pedido?.id ? 'Guardar cambios' : pedido?.propio ? 'Crear mi perfil' : 'Registrar médico'}</Boton></>}>
       <fieldset className="ck-fieldset"><legend>Datos personales</legend>
         <div className="ck-grid ck-grid--3">
@@ -113,7 +113,7 @@ export function FormMedico({ pedido, op, onCerrar }: { pedido: PedidoForm | null
         </div>
       </fieldset>
       {vincula && (
-        <fieldset className="ck-fieldset"><legend>Usuario del CRM</legend>
+        <fieldset className="ck-fieldset"><legend>Usuario de acceso</legend>
           <div className="ck-grid">
             <div className="ck-field"><label className="ck-label" htmlFor="mdF-usr">Vincular con el usuario</label>
               <select id="mdF-usr" className="ck-select" value={d.usuarioId ?? ''} onChange={(e) => elegirUsuario(Number(e.target.value) || null)}>

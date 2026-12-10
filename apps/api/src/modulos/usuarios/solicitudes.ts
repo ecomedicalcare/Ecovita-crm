@@ -34,7 +34,7 @@ export async function aprobar(yo: number, uid: number, rol: string, p: Peticion)
   await asignarPorRol(uid, rol);
   const rl = ROLES_INFO[rol]?.[0] ?? rol;
   await logUsuario(yo, 'aprobar_solicitud', `Aprobó la solicitud de acceso de ${u.nombre ?? u.email} como «${rl}»`, uid, p);
-  await enviarCorreo(u.email, u.nombre ?? '', 'Tu acceso fue aprobado', '¡Bienvenido al CRM!', [
+  await enviarCorreo(u.email, u.nombre ?? '', 'Tu acceso fue aprobado', '¡Bienvenido a Ecognia!', [
     'Tu solicitud de acceso fue aprobada. Ya puedes iniciar sesión con el usuario y la contraseña que elegiste.',
     `Rol asignado: ${rl}.`,
   ], { texto: 'Iniciar sesión', url: urlApp('login') }, 'Te recomendamos activar la verificación en dos pasos en tu perfil.');
@@ -50,7 +50,7 @@ export async function rechazar(yo: number, uid: number, avisar: boolean, p: Peti
   await logUsuario(yo, 'rechazar_solicitud', `Rechazó la solicitud de acceso de ${u.nombre ?? ''} (${u.email})`, uid, p);
   if (avisar && u.email_verificado_en) {
     await enviarCorreo(u.email, u.nombre ?? '', 'Sobre tu solicitud de acceso', 'Solicitud de acceso', [
-      'Revisamos tu solicitud de acceso al CRM y en este momento no fue aprobada.',
+      'Revisamos tu solicitud de acceso a Ecognia y en este momento no fue aprobada.',
       'Si crees que se trata de un error, comunícate con la administración del centro.',
     ]);
   }

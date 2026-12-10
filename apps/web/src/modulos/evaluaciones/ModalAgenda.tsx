@@ -22,7 +22,7 @@ export function ModalAgenda({ abierto, cerrar }: { abierto: boolean; cerrar: () 
       subtitulo="Al completar una cita de estos estudios se crea su evaluación «solicitada», lista para el médico.">
       {error ? <Vacio icono="triangle-alert" error titulo="No se pudo leer el catálogo" detalle={error} />
         : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-        : !d.lista.length ? <Vacio icono="list-tree" titulo="El catálogo no tiene subcategorías" detalle="Se cargan con la copia del CRM (Finanzas › Ítems)." />
+        : !d.lista.length ? <Vacio icono="list-tree" titulo="El catálogo no tiene subcategorías" detalle="Se agregan en Finanzas › Ítems." />
         : <div className="ck-apilado em-agenda">
           <p className="ck-hint"><Icono n="info" /> {nf(n)} de {nf(d.lista.length)} subcategoría(s) generan evaluación. Una cita crea una sola evaluación, aunque se complete dos veces o se le vincule el paciente después.
             {!d.puede && ' Solo quien configura el sistema puede cambiarlo.'}</p>

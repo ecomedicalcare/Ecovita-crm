@@ -55,12 +55,12 @@ export function Adjuntos({ d, categoria, ro, aplicar }: { d: FormEval; categoria
       {lista.length > 0 && <ul className="ev-adj__l">{lista.map((a) => (
         <li key={a.id} className="ev-adj__i">
           <span className="ev-adj__ico"><Icono n={ICO[a.ext] ?? 'file'} /></span>
-          <span className="ev-adj__t"><b>{a.nombre}</b><small>{a.ext.toUpperCase()}{a.kb ? ` · ${kb(a.kb)}` : ''}{a.origen === 'crm' ? ' · por copiar del CRM' : ''}</small></span>
-          {a.origen === 'crm' ? <span className="ck-tag" title="Se podrá abrir cuando se copie en Migración › Archivos del CRM">Por copiar</span> : <>
+          <span className="ev-adj__t"><b>{a.nombre}</b><small>{a.ext.toUpperCase()}{a.kb ? ` · ${kb(a.kb)}` : ''}</small></span>
+          <>
             <BotonIcono icono="eye" etiqueta="Ver reporte" onClick={() => setVer(a)} />
             {!ro && categoria !== 'otro' && <Boton variante="ghost" tamano="sm" icono="scan-text" ocupado={ocupado === a.id} onClick={() => void extraer(a, false)}>Extraer datos</Boton>}
             {!ro && ia?.lista && categoria !== 'otro' && <Boton variante="ghost" tamano="sm" icono="sparkles" disabled={ocupado === a.id} onClick={() => void extraer(a, true)}>Extraer con IA</Boton>}
-            {!ro && <BotonIcono icono="trash-2" etiqueta="Quitar reporte" onClick={() => void quitar(a)} />}</>}
+            {!ro && <BotonIcono icono="trash-2" etiqueta="Quitar reporte" onClick={() => void quitar(a)} />}</>
         </li>))}</ul>}
       <ModalVisor archivo={ver} cerrar={() => setVer(null)} />
       <ModalExtraido r={res} cerrar={() => setRes(null)} aplicar={(r) => { aplicar(r); setRes(null); toast('ok', 'Valores pasados al formulario: revísalos y guarda.'); }} />

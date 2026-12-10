@@ -14,12 +14,9 @@ const CATS = CATEGORIAS_ARCHIVO.map(([k]) => k);
 
 export async function listar(evalId: number): Promise<ArchivoEval[]> {
   const f = await sel<Fila>(`SELECT id::int, coalesce(nombre_mostrar, nombre_archivo, 'archivo') AS nombre, lower(coalesce(extension, '')) AS ext,
-      coalesce(categoria, 'otro') AS categoria, to_char(creado_en, 'YYYY-MM-DD HH24:MI:SS') AS fecha, coalesce(tamano_kb, 0)::int AS kb, legacy_id,
-      EXISTS (SELECT 1 FROM sistema.archivos_copiados c WHERE c.tabla = 'clinico.evaluacion_archivos' AND c.columna = 'ruta' AND c.fila_id = a.id AND c.estado = 'copiado') AS copiado
+      coalesce(categoria, 'otro') AS categoria, to_char(creado_en, 'YYYY-MM-DD HH24:MI:SS') AS fecha, coalesce(tamano_kb, 0)::int AS kb
     FROM clinico.evaluacion_archivos a WHERE evaluacion_id = :id AND deleted_at IS NULL ORDER BY creado_en DESC, id DESC`, { id: evalId });
-  return f.map((r) => ({ id: Number(r.id), nombre: s(r.nombre), ext: s(r.ext), categoria: s(r.categoria), fecha: (r.fecha as string) ?? null, kb: Number(r.kb) || 0,
-    // «crm» = todavía sin copiar a la carpeta de Ecognia (des-1); lo copiado se abre aquí como cualquier otro
-    origen: r.legacy_id == null || r.copiado ? 'ecognia' : 'crm', legacyId: r.legacy_id == null ? null : Number(r.legacy_id) }));
+  return f.map((r) => ({ id: Number(r.id), nombre: s(r.nombre), ext: s(r.ext), categoria: s(r.categoria), fecha: (r.fecha as string) ?? null, kb: Number(r.kb) || 0 }));
 }
 
 async function evaluacion(id: number) {
@@ -40,7 +37,7 @@ export async function subir(q: Quien, evalId: number, categoria: string, archivo
       tamano_kb, subido_por, creado_en) VALUES (:e, :p, :c, :n, :f, :r, :m, :x, :kb, :u, now()) RETURNING id::int`,
     { e: evalId, p: e.pid, c: cat, n: nombre, f: g.ruta.split('/').pop(), r: g.ruta, m: g.mime, x: g.ext, kb: Math.ceil(b.length / 1024), u: q.uid });
   await log(q, 'subir_estudio_eval', `Estudio «${nombre}» (${cat}) adjuntado a ${s(e.codigo)}`, p, evalId);
-  return { id: r!.id, nombre, ext: g.ext, categoria: cat, fecha: new Date().toISOString().slice(0, 19).replace('T', ' '), kb: Math.ceil(b.length / 1024), origen: 'ecognia', legacyId: null };
+  return { id: r!.id, nombre, ext: g.ext, categoria: cat, fecha: new Date().toISOString().slice(0, 19).replace('T', ' '), kb: Math.ceil(b.length / 1024) };
 }
 
 /** Fila de un archivo de Ecognia (los del CRM no se leen desde aquí). */

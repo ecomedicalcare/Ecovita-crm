@@ -114,7 +114,7 @@ export function VistaPrevia({ previa, cerrar }: { previa: Previa | null; cerrar:
           <p className="m-0 text-sm leading-relaxed text-muted-foreground" id="crmPreviewDesc">
             {sinAcceso
               ? 'Tu usuario no tiene permiso para abrir este módulo. Si lo necesitas, pídelo a un administrador (Usuarios → Permisos).'
-              : (info?.desc ?? 'Este módulo está en el plan de desarrollo del CRM.')}
+              : (info?.desc ?? 'Este módulo está en el plan de desarrollo.')}
           </p>
           <ul
             className="my-3 list-none p-0 empty:hidden [&>li]:relative [&>li]:border-b [&>li]:border-dashed [&>li]:border-border [&>li]:py-1.5 [&>li]:pl-4.5 [&>li]:text-sm [&>li]:before:absolute [&>li]:before:top-3 [&>li]:before:left-0 [&>li]:before:size-1.75 [&>li]:before:rounded-full [&>li]:before:bg-primary/55"

@@ -71,7 +71,7 @@ export function Escenario({ a, medir, v, stage, nat, setNat, onAbrirDoc }: Props
           filter: `brightness(${v.e.bri}%) contrast(${v.e.con}%)${v.e.inv ? ' invert(100%)' : ''}` } : { opacity: 0 }} />}
       {a?.es_imagen && !url && <span className="px-stage__carga" aria-busy="true"><Icono n="loader" /></span>}
       {a && (!a.es_imagen || url === 'error') && <div className="px-stage__doc"><Icono n={a.es_imagen ? 'image-off' : 'file-text'} />
-        <b>{a.es_imagen ? 'Esta imagen sigue en el CRM' : a.nombre}</b>
+        <b>{a.es_imagen ? 'No se pudo cargar la imagen' : a.nombre}</b>
         {!a.es_imagen && <button type="button" className="ck-btn ck-btn--soft ck-btn--sm" onClick={() => onAbrirDoc(a)}><Icono n="external-link" /> Abrir documento</button>}</div>}
       {!a && <div className="px-stage__empty"><Icono n="image-off" /><b>Sin imágenes</b><span>Sube las imágenes del estudio en «Cargar imágenes».</span></div>}
       <svg className="px-medir" aria-hidden="true">{[...medidas.map(([x, y], i) => { const A = v.aVisor(x), B = v.aVisor(y); return (

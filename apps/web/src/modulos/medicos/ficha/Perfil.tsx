@@ -22,7 +22,7 @@ export function Perfil({ m, op, editar }: { m: Medico; op: OpcionesMedicos; edit
         <Caja ico="phone" titulo="Contacto">
           <div className="ck-kvgrid"><Kv l="Correo" v={m.email} /><Kv l="Teléfono" v={m.telefono} /><Kv l="Teléfono alterno" v={m.telefonoAlt} /><Kv l="Dirección" v={m.direccion} ancho /></div>
         </Caja>
-        <Caja ico="user-round-check" titulo="Cuenta del CRM">
+        <Caja ico="user-round-check" titulo="Cuenta de acceso">
           {m.usuarioId ? (
             <div className="ck-kvgrid">
               <Kv l="Usuario" v={op.perm.admin ? <Link to={`/perfil/${m.usuarioId}`}>{m.usuario}</Link> : m.usuario} />
