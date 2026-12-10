@@ -111,6 +111,11 @@
   - Todo se adapta a Personalizar (paleta, vidrio, densidad, contenedor, claro y oscuro). El acento va con
     `var(--ck-acc)` o `usePaleta()`, nunca con un color fijo de módulo; solo se fijan los colores semánticos.
   - Los contenedores van con `ck-card` o `.ck-vidrio` (§1f).
+- **Espaciado y tarjetas (Carlos, 10-dic-2026):** `docs/reglas-espaciado.md` es obligatorio en toda pantalla nueva,
+  migrada o retocada: escala 8/16/24, 8 px dentro de un grupo y 24 entre grupos, un solo margen, relleno igual en los 4
+  lados, botones táctiles de 48 px con 8 entre ellos, rejilla de 8 pt, radio exterior = interior + relleno y una sola
+  acción principal. **Antes de cerrar cada ronda de interfaz corre el agente `guardian-espaciado`** y ponlo en el encargo
+  de cada subagente que toque pantallas.
 - **Gráficas 2D con su vista 3D (Carlos, 28-nov-2026):** toda gráfica de barras o mapa de calor del CRM lleva `Alternar`
   **2D · 3D** y la **burbuja de estado** como mini ventana emergente (el pico marcado; se abre al tocar, pasar o con
   teclado; una sola a la vez). Líneas y donas siguen en 2D. Piezas del kit `kit/graficas/` y `docs/flujo-migracion.md` §1i.
