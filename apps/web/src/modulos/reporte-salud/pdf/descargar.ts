@@ -1,5 +1,5 @@
 import type { FiltrosRs } from '@ecovita/shared';
-import { Chart } from 'chart.js';
+import { Chart } from '@/kit/graficas/Lienzo'; // arq-1: Chart.js registrado una sola vez en el kit
 import { guardar, htmlABytes } from '../../docmed/pdf/bytes';
 import { CARTA } from '../../evaluaciones/pdf/hoja';
 import { paginar } from '../../evaluaciones/pdf/paginar';

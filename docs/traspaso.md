@@ -213,7 +213,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > 3. **Tailwind + shadcn:** ya no va aparte: es la fase M1 de cada módulo en el plan de interfaz.
 > 4. **Auditoría de arquitectura (9-dic):** `docs/plan-auditoria-arquitectura.md` (10 cuellos de botella, rondas arq-1 …
 >    arq-4 en el plan de interfaz). Carlos aprobó la Fase 1 y las correcciones. **arq-3a hecha** (migración 096, tiempos
->    límite en el servidor). **Sigue arq-1** (gráficas: notas al final del plan). Migración siguiente: la **097**.
+>    límite en el servidor) y **arq-1 hecha** (toda gráfica Chart.js pasa por `kit/graficas/Lienzo`). Sigue **lim-0**
+>    en la Parte A. Migración siguiente: la **097**.
 
 > **9-dic · Finanzas fin-14 (integridad contable):** 14a hecha (PR #337, migración 087: cuadre, inmutable, períodos
 > cerrados). **14b hecha** (migración **094**: `Idempotency-Key` en todo lo que asienta, `lib/idempotencia.ts`; ficha

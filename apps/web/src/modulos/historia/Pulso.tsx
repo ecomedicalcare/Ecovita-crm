@@ -1,14 +1,12 @@
 import { memo, useEffect, useRef, useCallback } from 'react';
-import { BarController, BarElement, CategoryScale, Chart, Filler, LinearScale, LineController, LineElement, PointElement, Tooltip, type ChartConfiguration } from 'chart.js';
+import type { ChartConfiguration } from 'chart.js';
 import type { CitaHoyHc, ResumenHc } from '@ecovita/shared';
-import { Boton, BotonEnlace, Contador, Icono, REDUCIDO, aplicarTemaChart, chartTxt, corta, nf, parseDT, usePaleta } from '@/kit';
+import { Boton, BotonEnlace, Contador, Icono, REDUCIDO, chartTxt, corta, nf, parseDT, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { enCrm } from './api';
 import { hora } from './util';
 import '@/kit/estilos/modulos/historia.css';
 
-Chart.register(BarController, BarElement, LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Filler);
-aplicarTemaChart(Chart as never);
 
 /** Pulso clínico (consultas de hoy, hechos, 30 días, diagnósticos de 90 días) y «Atención de hoy» (citas de la Agenda). */
 const Grafica = memo(function Grafica({ serie, conMias }: { serie: ResumenHc['serie']; conMias: boolean }) {
