@@ -8,6 +8,10 @@ import { correo, whatsapp } from '../avisos/canales';
 import { candadoDia, conflicto, revisarHorario } from '../disponibilidad';
 import { ReservaWebSchema, type ReservaWeb } from '@ecovita/shared';
 import type { Cliente } from '@/lib/pg';
+import type { ServicioWeb } from '@ecovita/shared';
+
+/** res-1: lo que se ofrece en línea es un servicio activo, no borrado y marcado «Se ofrece en la reserva en línea». */
+const enLinea = (a = '') => `${a}activo AND ${a}deleted_at IS NULL AND ${a}tipo_item = 'servicio' AND ${a}web_visible`;
 
 /**
  * Reserva desde la PÁGINA WEB de la clínica (script de la web y /reservar, lim-3): la cita entra con origen «web» y estado
@@ -45,7 +49,7 @@ export async function revisarDia(fecha: string): Promise<string[]> {
 
 /** Servicio activo que la web puede ofrecer (nombre, precio y duración), o null. */
 const servicio = (id: number, c?: Cliente) => uno<{ nombre: string; precio: number; dur: number }>(`SELECT nombre, coalesce(precio, 0)::float8 AS precio,
-    coalesce(duracion_minutos, 0)::int AS dur FROM finanzas.items WHERE id = :i AND activo AND tipo_item = 'servicio'`, { i: id }, c);
+    coalesce(duracion_minutos, 0)::int AS dur FROM finanzas.items WHERE id = :i AND ${enLinea()}`, { i: id }, c);
 
 /** Tope de citas del día (el del día de la semana o el global). Va dentro de la transacción, después de `candadoDia`. */
 export async function revisarTope(c: Cliente, fecha: string) {
@@ -108,6 +112,8 @@ export async function avisarAdmin(id: number, asunto: string, txt: string) {
   if (num && (await cfgBool('notify_admin_new_booking_whatsapp', false))) await whatsapp(id, num, {}, 'nueva_cita_admin', txt);
 }
 
-/** Servicios que la web puede ofrecer en su selector (ítems de tipo servicio activos): solo nombre, precio y duración. */
-export const serviciosWeb = () => sel<{ id: number; nombre: string; precio: number; duracion: number }>(`SELECT id::int, nombre, coalesce(precio, 0)::float8 AS precio,
-    coalesce(duracion_minutos, 0)::int AS duracion FROM finanzas.items WHERE activo AND tipo_item = 'servicio' ORDER BY nombre LIMIT 300`);
+/** Servicios del selector de la web: nombre, precio, duración, grupo, preparación y si va destacado (los destacados primero). */
+export const serviciosWeb = () => sel<ServicioWeb>(`SELECT i.id::int, i.nombre, coalesce(i.precio, 0)::float8 AS precio, coalesce(i.duracion_minutos, 0)::int AS duracion,
+    coalesce(nullif(trim(i.web_categoria), ''), c.nombre, '') AS categoria, coalesce(i.web_preparacion, '') AS preparacion, i.web_destacado AS destacado
+  FROM finanzas.items i LEFT JOIN finanzas.item_categorias c ON c.id = i.categoria_id
+  WHERE ${enLinea('i.')} ORDER BY i.web_destacado DESC, i.nombre LIMIT 300`);

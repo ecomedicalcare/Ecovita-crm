@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { OpcionesItems } from '@ecovita/shared';
 import { Icono, Interruptor, toast } from '@/kit';
 import { margen } from '../util';
+import { SeccionWeb } from './SeccionWeb';
 import { achicarImagen, type FormItem, type PonerForm } from './estado';
 
 /** Secciones del formulario de item.php (mismos campos y reglas): tipo, datos generales, clasificación, precio y agenda, inventario, codificación, contabilidad e imagen. */
@@ -52,6 +53,7 @@ export function SeccionesItem({ f, op, poner, errores }: { f: FormItem; op: Opci
           <Interruptor etiqueta="Crea su cita al facturarlo" checked={f.requiere_cita} onChange={(e) => poner({ requiere_cita: e.target.checked })} />
           <span className="ck-hint">Encendido: al facturarlo (Ventas o POS) a un paciente se crea su cita en la Agenda, con PACS, evaluación e insumos. Apágalo en cargos que no son estudios.</span></div>}
       </div></Sec>
+      {f.tipo_item === 'servicio' && <Sec ico="globe" t="Reserva en línea"><SeccionWeb f={f} poner={poner} /></Sec>}
       {inv && <Sec ico="boxes" t="Control de inventario"><div className="it-grid it-grid--3">
         <Campo id="itStock" l="Stock actual"><input id="itStock" className="ck-input" type="number" step="0.01" min={0} value={f.stock_actual} onChange={(x) => poner({ stock_actual: x.target.value })} /></Campo>
         <Campo id="itMin" l="Stock mínimo" hint="Por debajo, el ítem sale en «Stock bajo»"><input id="itMin" className="ck-input" type="number" step="0.01" min={0} value={f.stock_minimo} onChange={(x) => poner({ stock_minimo: x.target.value })} /></Campo>
