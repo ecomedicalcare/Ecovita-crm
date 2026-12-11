@@ -105,7 +105,7 @@ export function SeccionFormulario({
       {titulo && (
         <legend className="mb-4 p-0 text-sm font-bold text-foreground">
           {titulo}
-          {descripcion && <span className="mt-1 block text-xs font-normal text-muted-foreground">{descripcion}</span>}
+          {descripcion && <span className="mt-2 block text-xs font-normal text-muted-foreground">{descripcion}</span>}
         </legend>
       )}
       <div className={cn('grid min-w-0 gap-4', columnas === 2 && 'sm:grid-cols-2')}>{children}</div>
@@ -119,7 +119,7 @@ export function AccionesFormulario({ className, children }: { className?: string
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-end gap-2 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-border max-md:bg-card max-md:pt-4 max-md:pb-4-zona-segura max-md:*:flex-auto in-data-marco:max-md:bottom-24',
+        'flex flex-wrap items-center justify-end gap-2 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-border max-md:bg-card max-md:pt-4 max-md:pb-4-zona-segura max-md:*:flex-auto in-data-marco:max-md:bottom-24 in-data-marco:max-md:pb-4',
         className,
       )}
     >
