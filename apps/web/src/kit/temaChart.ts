@@ -97,7 +97,7 @@ export function aplicarTemaChart(Chart: ChartLike): boolean {
     d.elements.point.hitRadius = 12;
     if (d.datasets?.doughnut) d.datasets.doughnut.spacing = 2;
     const t = d.plugins.tooltip;
-    Object.assign(t, { backgroundColor: c.ttBg, titleColor: c.ttTitulo, bodyColor: c.ttCuerpo, borderColor: c.ttBorde, borderWidth: 1, cornerRadius: 12, padding: 10, boxPadding: 4, usePointStyle: true });
+    Object.assign(t, { backgroundColor: c.ttBg, titleColor: c.ttTitulo, bodyColor: c.ttCuerpo, footerColor: c.ttTitulo, borderColor: c.ttBorde, borderWidth: 1, cornerRadius: 12, padding: 10, boxPadding: 4, usePointStyle: true });
     d.plugins.legend.labels.usePointStyle = true;
     d.plugins.legend.labels.pointStyle = 'circle';
     d.plugins.legend.display = g.leyenda !== 'oculta';
