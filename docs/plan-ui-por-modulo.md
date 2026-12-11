@@ -62,6 +62,26 @@ siendo la referencia del «cómo» de su tema:
 - **D4.** La fecha del navegador (99 usos) se iguala en aspecto. Pasa al calendario propio en la fase M1 de cada módulo
   (hoy muestra mes/día).
 
+**Propuesta para ui-3 (11-dic-2026, falta la aprobación de Carlos).** Inventario: 76 pantallas con la tabla vieja
+`ck-lista`/`ck-filas` y 17 con `Filas` del kit; 536 usos de `ck-tag` más `Estado` (8) y `Badge` (3); seis piezas de cifras
+(`Cifras`, `TarjetasCifra`, `FranjaResumen`, `KpiChispa`, `Kpi` de Reportes, `TarjetaTono`); 71 pantallas con `ck-empty`
+y 83 con `Vacio`; «Actualizado hace…» solo en Inicio. Se hace como ui-2: **fase 1** las piezas en Tailwind
+(`components/ecognia`), **fase 2** puente para que lo viejo se vea igual sin tocar los módulos (cada módulo lo cambia de
+verdad en su M1), **fase 3** pestaña «Datos» en `/kit` con todos los estados y `auditar-kit` sin ✗.
+- **D1 · Tabla.** Una sola pieza `Tabla` (reemplaza a `Filas`, misma forma de uso): filas separadas por una línea fina,
+  sin cebra; cabecera fija al bajar; fila de 40 px (48 en táctil); cifras a la derecha con números tabulares; columna
+  «Acciones» al final; paginación dentro; en celular cada fila pasa a tarjeta, como hoy.
+- **D2 · Insignia.** Una sola pieza `Insignia` (hoy `Estado`): pastilla redonda, fondo del tono al 10 % y texto del
+  tono; tonos fijos ok · aviso · error · info · neutro, más el color propio de los estados de cita; el punto solo si el
+  estado es en vivo. `ck-tag` y `Badge` se ven igual por el puente.
+- **D3 · Cifras.** Quedan dos: `Cifra` (la pastilla de la Agenda, en las páginas) y `TarjetaCifra` (paneles de Inicio y
+  Reportes, con su mini gráfica y el cambio frente al periodo anterior). Las otras cuatro se funden en ellas.
+- **D4 · Vacío.** Una pieza con tres casos: «sin datos» (con la acción de crear), «sin resultados» (con «Limpiar
+  filtros») y «error» (con «Reintentar»). El ícono va en un círculo quieto: se quita la mancha que se mueve (`ckMorph`).
+- **D5 · Actualizado hace…** Pieza `Actualizado`: texto gris pequeño y botón de refrescar (ícono, 48 px en táctil) a la
+  derecha de la cabecera de cada módulo; el texto cambia cada 15 s, sale de la hora de la última consulta
+  (`useConsulta`) y los datos se refrescan solos al volver a la pestaña. Sin «tirar para refrescar».
+
 Al cerrar la Parte A, `/kit` tiene todas las piezas y **ninguna pieza existe dos veces** (se borran `Texto`/`Area`/`Lista`,
 `Contador` y `TarjetaFlotante` duplicados).
 
