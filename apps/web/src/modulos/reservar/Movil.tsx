@@ -1,4 +1,5 @@
 import { Icono } from '@/kit';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { hora12 } from '@/components/ecognia/CamposTiempo';
@@ -28,11 +29,11 @@ export function AccionPrincipal({ r, className }: { r: Reserva; className?: stri
  */
 export function BarraMovil({ r, clinica }: { r: Reserva; clinica: string }) {
   return (
-    <div className="sticky top-0 z-20 -mx-4 -mt-4 flex items-center gap-2 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-xl md:hidden">
+    <div className="sticky top-0 z-20 -mx-4 -mt-4 flex items-center gap-2 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:-mt-6 sm:px-6 md:hidden">
       <Button
         variant="ghost"
         size="icon"
-        className="size-12 flex-none"
+        className={cn('size-12 flex-none', r.paso === 0 && 'invisible')}
         aria-label="Atrás"
         disabled={r.paso === 0 || r.enviando}
         onClick={r.volver}
@@ -66,7 +67,7 @@ export function BotonFijo({ r }: { r: Reserva }) {
   const [izq, der] = mini(r);
   if (r.paso === 0 && r.sinBoton) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 pb-zona-segura backdrop-blur-xl lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 pb-zona-segura backdrop-blur-md lg:hidden">
       <div className="grid gap-2 p-4">
         {izq && (
           <p className="m-0 flex min-w-0 justify-between gap-2 text-sm text-muted-foreground">
@@ -74,7 +75,15 @@ export function BotonFijo({ r }: { r: Reserva }) {
             {der && <b className="flex-none text-foreground tabular-nums">{der}</b>}
           </p>
         )}
-        <AccionPrincipal r={r} className="h-12 w-full" />
+        {/* En tablet no hay barra de arriba: «Atrás» va al lado de la acción principal. */}
+        <div className="flex gap-2">
+          {r.paso > 0 && (
+            <Button variant="ghost" size="lg" className="h-12 max-md:hidden" onClick={r.volver} disabled={r.enviando}>
+              <Icono n="arrow-left" /> Atrás
+            </Button>
+          )}
+          <AccionPrincipal r={r} className="h-12 flex-1" />
+        </div>
       </div>
     </div>
   );

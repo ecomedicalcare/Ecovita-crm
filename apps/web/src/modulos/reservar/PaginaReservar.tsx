@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icono } from '@/kit';
 import {
   CargandoValidacion,
@@ -52,12 +52,21 @@ export default function PaginaReservar() {
       }
     : null;
   const titulo = useRef<HTMLHeadingElement>(null);
-  const anterior = useRef(r.paso);
-  const atras = r.paso < anterior.current;
+  // Dirección del deslizamiento: se calcula al pintar (estado del render anterior), no en un efecto, para que no cambie
+  // a mitad de la animación si la página se vuelve a pintar.
+  const [previo, setPrevio] = useState(r.paso);
+  const [atras, setAtras] = useState(false);
+  if (previo !== r.paso) {
+    setPrevio(r.paso);
+    setAtras(r.paso < previo);
+  }
+  const abierto = useRef(true);
   // Al cambiar de paso, el foco va al título (lectores de pantalla y teclado); no al abrir la página.
   useEffect(() => {
-    if (anterior.current === r.paso) return;
-    anterior.current = r.paso;
+    if (abierto.current) {
+      abierto.current = false;
+      return;
+    }
     titulo.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   }, [r.paso]);
@@ -68,7 +77,15 @@ export default function PaginaReservar() {
       sub="Reserva tu cita en línea"
       provista="Reservas de"
       amplia
-      movilApp
+      movilApp={!!cfg && !c.error && !r.hecho}
+      abajo={
+        cfg && !c.error && !r.hecho ? (
+          <>
+            <div aria-hidden className="box-content h-32 pb-zona-segura lg:hidden" />
+            <BotonFijo r={r} />
+          </>
+        ) : null
+      }
     >
       {c.error ? (
         <ErrorValidacion
@@ -111,7 +128,7 @@ export default function PaginaReservar() {
               key={r.paso}
               className={cn(
                 'grid min-w-0 content-start gap-6 lg:col-span-2',
-                'animable:animate-in animable:duration-300 animable:fade-in-0',
+                'animable:animate-in animable:duration-280 animable:fade-in-0',
                 atras ? 'animable:slide-in-from-left-8' : 'animable:slide-in-from-right-8',
               )}
             >
@@ -129,13 +146,6 @@ export default function PaginaReservar() {
             <ResumenReserva r={r} className="lg:sticky lg:top-6" />
           </div>
         </section>
-      )}
-      {/* Fuera de la tarjeta: su desenfoque (backdrop-filter) atraparía al «fixed» dentro de ella en tablet. */}
-      {cfg && !c.error && !r.hecho && (
-        <>
-          <div aria-hidden className="box-content h-32 pb-zona-segura lg:hidden" />
-          <BotonFijo r={r} />
-        </>
       )}
     </PaginaValidacion>
   );

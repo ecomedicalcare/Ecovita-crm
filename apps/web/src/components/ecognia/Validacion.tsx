@@ -110,6 +110,7 @@ export function PaginaValidacion({
   provista = 'Verificación provista por',
   amplia,
   movilApp,
+  abajo,
   children,
 }: {
   /** Título de la pestaña. */
@@ -125,6 +126,8 @@ export function PaginaValidacion({
   amplia?: boolean;
   /** res-3: en celular la página trae su propia barra de arriba (estilo app): la cabecera grande se oculta. */
   movilApp?: boolean;
+  /** res-3: lo que va después del pie (el espacio y la barra fija de abajo), para que nada tape el pie. */
+  abajo?: ReactNode;
   children: ReactNode;
 }) {
   useHojaAcceso(titulo);
@@ -136,6 +139,7 @@ export function PaginaValidacion({
         <Pie centro={centro} provista={provista}>
           {pie}
         </Pie>
+        {abajo}
       </main>
     </div>
   );
