@@ -9,6 +9,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
+import { useBlocker } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { confirmar, toast } from '@/kit';
 
@@ -16,7 +17,8 @@ import { confirmar, toast } from '@/kit';
  * Formulario de Ecognia (ui-4 D2, Carlos 11-dic-2026). Una sola pieza para todo el CRM:
  *   - `SeccionFormulario`: grupos con título (fieldset + legend), etiqueta arriba de cada campo, 1 o 2 columnas.
  *   - Cada `Campo`/`CampoArea` se revisa al salir de él; al guardar se revisan todos y el foco va al primer error.
- *   - Cambios sin guardar: `useSalirSinGuardar(sucio)` avisa al recargar o cerrar la pestaña y da `preguntar()` para el
+ *   - Cambios sin guardar: `useSalirSinGuardar(sucio)` pregunta al ir a otra pantalla del CRM, avisa al recargar o cerrar
+ *     la pestaña y da `preguntar()` para el
  *     `antesDeCerrar` del Modal o del Panel («¿Descartar los cambios?»).
  *   - Un botón type="reset" descarta: limpia campos, errores y la marca de cambios sin guardar.
  *   - Una sola acción principal abajo: `AccionesFormulario`, fija abajo en el celular (con la zona segura).
@@ -181,7 +183,7 @@ export function useSalirSinGuardar(sucio: boolean) {
     window.addEventListener('beforeunload', aviso);
     return () => window.removeEventListener('beforeunload', aviso);
   }, [sucio]);
-  return async () => {
+  const preguntar = async () => {
     if (!sucio) return true;
     const r = await confirmar({
       title: '¿Descartar los cambios?',
@@ -192,4 +194,15 @@ export function useSalirSinGuardar(sucio: boolean) {
     });
     return r.isConfirmed;
   };
+  // Navegar dentro del CRM (menú, enlace o «Atrás») a otra pantalla también pregunta; cambiar ?tab= no
+  const bloqueo = useBlocker(
+    ({ currentLocation, nextLocation }) => sucio && currentLocation.pathname !== nextLocation.pathname,
+  );
+  const estado = bloqueo.state;
+  useEffect(() => {
+    if (estado !== 'blocked') return;
+    void preguntar().then((ok) => (ok ? bloqueo.proceed?.() : bloqueo.reset?.()));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al quedar bloqueado
+  }, [estado]);
+  return preguntar;
 }
