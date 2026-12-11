@@ -47,11 +47,6 @@ html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck
 }
 html[data-shell="v2"][data-density="compacta"] :is(.ck-modal__body) { padding: .9rem 1.1rem; }
 
-/* 5 · En oscuro las paletas usan acentos claros: el botón principal se oscurece para que el texto blanco se lea */
-html[data-theme="dark"] .ck-btn--primary {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 72%, #0f172a), color-mix(in srgb, var(--ck-acc) 50%, #0f172a));
-}
-
 /* 5 · Paleta «Crepúsculo» (pedido de Carlos, 19-nov-2026): #0B132B · #1C2541 · #3A506B · #5BC0DE · #F4D6B0 · #D97706.
    Reparto 60-30-10: los azules profundos son la estructura (botones principales, y en oscuro el fondo y las tarjetas);
    el pizarra (claro) y el celeste (oscuro) son el acento de trabajo: enlaces, pestaña activa, foco; arena y ámbar son la

@@ -66,7 +66,6 @@
 .sp-doc__para { display: flex; gap: .4rem; align-items: center; color: var(--ck-muted); font-size: .85rem; }
 .sp-doc__lista { margin: .4rem 0; padding-left: 1.2rem; }
 .sp-doc__lista li { margin: .3rem 0; overflow-wrap: anywhere; }
-.sp-doc__tabla { margin: .6rem 0; }
 .sp-derechos { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin: .6rem 0; }
 .sp-derechos > div { display: grid; gap: .15rem; padding: .8rem; align-content: start; }
 .sp-derechos svg { color: var(--ck-acc); }

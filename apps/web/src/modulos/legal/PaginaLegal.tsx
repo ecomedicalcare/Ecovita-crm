@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LEGAL_VERSION, LEGAL_VIGENTE, SECCIONES_LEGAL, textoLegal, type BloqueLegal, type DatosLegales } from '@ecovita/shared';
-import { Icono, PestanasGoo } from '@/kit';
+import { Celda, Filas, Icono, PestanasGoo } from '@/kit';
 import { api } from '@/lib/api';
 import { urlLogoPublico } from '@/lib/archivos';
 import { telonAbrir } from '@/lib/telon';
@@ -25,10 +25,15 @@ function Bloque({ b, d }: { b: BloqueLegal; d: DatosLegales }) {
   if (b.t === 'lista') return <ul className="sp-doc__lista">{b.items.map((x) => <li key={x}>{t(x)}</li>)}</ul>;
   if (b.t === 'derechos') return <div className="sp-derechos">{b.items.map(([ic, ti, de]) => <div key={ti} className="ck-card"><Icono n={ic} /><b>{ti}</b><small>{de}</small></div>)}</div>;
   return (
-    <div className="ck-lista sp-doc__tabla"><table className="ck-table">
-      <thead><tr>{b.cabeza.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-      <tbody>{b.filas.map((f) => <tr key={f[0]} className="ck-row">{f.map((c, i) => <td key={i} data-label={b.cabeza[i]}>{t(c)}</td>)}</tr>)}</tbody>
-    </table></div>
+    <div className="ck-lista my-2">
+      <Filas etiqueta={b.cabeza.join(', ')} cols={`repeat(${b.cabeza.length}, minmax(0, 1fr))`} cabeceras={b.cabeza} acciones={false}>
+        {b.filas.map((f) => (
+          <div key={f[0]} role="row" className="ck-fila">
+            {f.map((c, i) => <Celda key={i} etiqueta={b.cabeza[i] ?? ''}>{t(c)}</Celda>)}
+          </div>
+        ))}
+      </Filas>
+    </div>
   );
 }
 

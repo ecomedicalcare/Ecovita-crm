@@ -18,6 +18,8 @@ const MuestraComparar = lazy(() => import('./comparar/MuestraComparar'));
 const MuestraComunes = lazy(() => import('./comunes/MuestraComunes'));
 // Fecha y hora del kit (Carlos, 2-dic-2026).
 const MuestraTiempo = lazy(() => import('./MuestraTiempo'));
+// Controles de ui-2 con todos sus estados (fase 3, 10-dic-2026).
+const MuestraControles = lazy(() => import('./controles/MuestraControles'));
 
 /**
  * Muestra del kit visual (solo superadmin): todas las piezas de crm-kit en una página, para comparar
@@ -55,6 +57,7 @@ export function PaginaKit() {
           onCambiar={setSeccion}
           pestanas={[
             { valor: 'base', etiqueta: 'Base', icono: 'ruler' },
+            { valor: 'controles', etiqueta: 'Controles', icono: 'square-check' },
             { valor: 'botones', etiqueta: 'Botones y controles', icono: 'sliders-horizontal' },
             { valor: 'tabla', etiqueta: 'Tabla y filtros', icono: 'table', contador: 3 },
             { valor: 'capas', etiqueta: 'Modal, panel y avisos', icono: 'layers', aviso: 'warn' },
@@ -70,6 +73,11 @@ export function PaginaKit() {
           ]}
           paneles={{
             base: <MuestraBase />,
+            controles: (
+              <Suspense fallback={null}>
+                <MuestraControles />
+              </Suspense>
+            ),
             botones: <MuestraBotones />,
             tabla: <MuestraTabla />,
             capas: <MuestraCapas />,
