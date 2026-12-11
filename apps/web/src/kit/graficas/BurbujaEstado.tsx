@@ -28,11 +28,12 @@ export interface DatosBurbuja {
 /** Solo una burbuja abierta a la vez en toda la pantalla: al abrir otra, la anterior se cierra. */
 let cerrarAbierta: (() => void) | null = null;
 
-/** Esquina del primer ancestro que hace de bloque contenedor de un elemento «fixed» (transform, filtro, contain); 0,0 si es la pantalla. */
+/** Esquina del primer ancestro que hace de bloque contenedor de un elemento «fixed» (transform, filtro, will-change, contenedor @container, contain); 0,0 si es la pantalla. */
 function baseFija(el: HTMLElement | null): { left: number; top: number } {
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     const c = getComputedStyle(n);
-    if (c.transform !== 'none' || c.filter !== 'none' || c.backdropFilter !== 'none' || /paint|layout|strict|content/.test(c.contain)) {
+    if (c.transform !== 'none' || c.filter !== 'none' || c.backdropFilter !== 'none' || /transform|filter/.test(c.willChange) ||
+      c.containerType !== 'normal' || /paint|layout|strict|content/.test(c.contain)) {
       const r = n.getBoundingClientRect();
       return { left: r.left, top: r.top };
     }
