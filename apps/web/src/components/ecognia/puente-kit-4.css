@@ -4,10 +4,12 @@
  * components/ui/button.tsx e input.tsx; si una cambia allá, cambia aquí. Se borra cuando ningún módulo use la clase (M1).
  */
 
-/* ── Campos: el mismo alto que el botón, para que en una fila queden alineados (D1) ── */
+/* ── Campos: el mismo alto que el botón, para que en una fila queden alineados (D1). El tope de alto es para el
+   celular: allí .ck-select y .ck-date llevan «flex: 1 1 140px» (06-ck-animaciones-goo.css) y, dentro de una columna
+   flex, esa base se volvía alto: el select medía 140 px (ui-2 fase 3, 11-dic-2026). ── */
 input.ck-input,
 select.ck-select {
-  @apply h-9 py-1;
+  @apply h-9 max-h-9 py-1;
 }
 
 /* ── Botones escritos a mano (`<button class="ck-btn ck-btn--primary">`): el aspecto de <Boton> (D2) ── */

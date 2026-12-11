@@ -52,6 +52,11 @@ export async function guardarItem(q: Quien, i: Record<string, unknown>, p: Petic
     if (rec && !(await uno('SELECT 1 FROM agenda.recursos WHERE id = :r AND activo AND deleted_at IS NULL', { r: rec }))) throw err('Esa sala o equipo no existe o está inactivo.');
     await ej('UPDATE finanzas.items SET recurso_id = :r WHERE id = :id', { r: rec, id: nuevoId });
   }
+  // res-1: reserva en línea (solo si llega; un producto nunca se ofrece en línea)
+  if ('web_visible' in i) {
+    await ej(`UPDATE finanzas.items SET web_visible = :v AND tipo_item = 'servicio', web_categoria = nullif(:c, ''), web_preparacion = nullif(:p, ''), web_destacado = :d
+      WHERE id = :id`, { v: i.web_visible === true, c: texto(i.web_categoria, 60), p: texto(i.web_preparacion, 500), d: i.web_destacado === true, id: nuevoId });
+  }
   if (img) await ej('UPDATE finanzas.items SET imagen_path = :img WHERE id = :id', { img, id: nuevoId });
   else if (i.quitar_imagen === true) await ej('UPDATE finanzas.items SET imagen_path = NULL WHERE id = :id', { id: nuevoId });
   await log(q, id ? 'item_editar' : 'item_crear', `Ítem: ${nombre} (id=${nuevoId})`, p, nuevoId);

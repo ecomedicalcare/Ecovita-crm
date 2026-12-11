@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icono } from '@/kit/Icono';
 import { Spinner } from '@/components/ui/spinner';
 import { urlLogoPublico } from '@/lib/archivos';
@@ -33,7 +33,9 @@ export interface CentroPublico {
 export const VIDRIO = 'rounded-3xl border border-border/80 bg-card/90 shadow-lg backdrop-blur-xl';
 
 function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }) {
-  const logo = centro?.logo ? urlLogoPublico(centro.logo) : null;
+  // res-1: si el logo no carga (ruta vieja o archivo borrado), queda el nombre de la clínica en vez de una imagen rota
+  const [fallo, setFallo] = useState(false);
+  const logo = centro?.logo && !fallo ? urlLogoPublico(centro.logo) : null;
   const meta = [
     centro?.rnc && { i: 'id-card', t: `RNC ${centro.rnc}` },
     centro?.telefono && { i: 'phone', t: centro.telefono },
@@ -46,7 +48,12 @@ function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }
       {(logo || !centro?.nombre) && (
         <span data-logo-acceso className="mb-1 inline-flex items-center">
           {logo ? (
-            <img src={logo} alt={centro?.nombre} className="h-12 max-w-56 object-contain" />
+            <img
+              src={logo}
+              alt={centro?.nombre}
+              className="h-12 max-w-56 object-contain"
+              onError={() => setFallo(true)}
+            />
           ) : (
             <>
               <img src={MARCA.logo} alt={MARCA.nombre} className="h-7 w-auto dark:hidden" />

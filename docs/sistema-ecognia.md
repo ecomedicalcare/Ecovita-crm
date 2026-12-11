@@ -39,7 +39,8 @@ seguridad del paciente delante por ser un CRM médico.
 ## 4. Espacio, alineación y forma — fuente: `reglas-espaciado.md`, `tokens-linea.css`, `flujo-migracion.md` §1c–1f
 - **E1–E5 y T1–T5** de `reglas-espaciado.md` (escala 8/16/24, grupos 8/24, un margen, relleno igual, 48 px táctil,
   rejilla de 8, radio exterior = interior + relleno, una acción principal).
-- **F1** Radios del kit: `xs` 4 · `sm` 8 · `md` 10 (botón, campo) · `lg` 14 (tarjeta) · `xl` 20 (modal). Ver §99-1.
+- **F1** Radios del kit en la escala 8/16/24 (§99-1 a): `xs` 4 (marcas chicas) · `sm` y `md` 8 (insignia, botón, campo) ·
+  `lg` 16 (tarjeta, tabla) · `xl` 24 (modal, hoja). El de afuera es un escalón más que el de adentro (T4).
 - **F2** Elevación solo con `elev-1/2/3`; sin sombras sueltas. Contenedores con `ck-card` o `.ck-vidrio`.
 - **F3** Orden de página: encabezado → pestañas → filtros → contenido, con `ck-apilado`; sin cajas dentro de cajas.
 - **F4** Alineación: etiquetas y campos en la misma línea base por fila (≤ 2 px); textos a la izquierda, cifras a la
@@ -74,6 +75,11 @@ seguridad del paciente delante por ser un CRM médico.
 ## 9. Accesibilidad y responsive — fuente: `accesibilidad.md`, `responsive.md`, `flujo-migracion.md` §1g
 - **A1** WCAG 2.2 AA: teclado completo, roles y etiquetas, lectores de pantalla, objetivos ≥ 24 px (44 en táctil).
 - **R1** De 240 a 1440 px sin cortes ni desbordes; claro y oscuro; zoom 200 %; densidad y contenedor de Personalizar.
+- **R2** Tamaño por resolución, por escalones (Carlos, 11-dic-2026): letra base de 16 px en celular y tablet chica
+  (para el dedo y sin zoom en el iPhone), 14 px de 1024 a 1536 px (portátiles), 15 px de 1537 a 2199 px (Full HD) y
+  16 px desde 2200 px (2K y 4K). Se fija solo en `html` (`plantilla-pagina.css`); como todo mide en rem, crecen parejo el
+  texto, la escala 8/16/24, los botones y el menú. «Tamaño: grande» de Personalizar sube un escalón. Formularios y
+  documentos con ancho máximo de lectura; tablas y Agenda usan todo el ancho. Se comprueba en 1366, 1536, 1920 y 2560 px.
 
 ## 10. Gráficas e impresos — fuente: `flujo-migracion.md` §1i, `graficas.md`, `auditor-impresos`
 - **G1** Solo Chart.js con las piezas de `kit/graficas/` y colores de `usePaleta`; barras y calor con 2D · 3D y burbuja.
@@ -106,9 +112,12 @@ seguridad del paciente delante por ser un CRM médico.
 - **V1** JS inicial ≤ 300 KB gzip y CSS ≤ 90 KB; cada módulo cargado aparte.
 - **V2** Acciones frecuentes < 300 ms de ida y vuelta; consultas con `EXPLAIN` cuando pasen de 100 ms.
 
-## 99. Choques por decidir (Carlos)
-1. **Radios vs. rejilla de 8 (F1 vs. T1/T4):** el kit usa 10, 14 y 20 px. (a) pasar a 8 / 16 / 24 en todo el CRM, o
-   (b) dejar los radios fuera de la rejilla y aplicar T4 solo cuando un elemento va pegado al borde de la tarjeta.
-2. **Botón 31,5 px (D1) vs. 48 px (E5):** hoy 48 solo en táctil y páginas públicas. ¿Se mantiene?
-3. **Densidad de Personalizar:** la escala 8/16/24 es la «normal»; en «compacta» baja a 4/8/16 y en «amplia» sube a
-   8/24/32. ¿De acuerdo?
+## 99. Choques decididos (Carlos, 11-dic-2026)
+1. **Radios vs. rejilla de 8:** (a) radios 8 / 16 / 24 en todo el CRM (`tokens-linea.css`); ver F1.
+2. **Botón 31,5 px (D1) vs. 48 px (E5):** se mantienen los dos: 48 px en táctil (`pointer-coarse:`) y páginas públicas;
+   la altura del kit con mouse.
+3. **Densidad de Personalizar:** compacta 4/8/16 · normal 8/16/24 · amplia 8/24/32. Hoy `--ck-dens` (0,78 / 1 / 1,2)
+   solo mueve el CSS viejo; cada módulo toma la escala de su densidad en su pasada M0–M7.
+4. **Tamaño por resolución:** R2 (§9), con «Tamaño: normal / grande» en Personalizar.
+
+Choques nuevos: se agregan aquí como pregunta y se le llevan a Carlos agrupados.
