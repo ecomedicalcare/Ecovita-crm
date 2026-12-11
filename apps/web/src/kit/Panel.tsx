@@ -31,7 +31,7 @@ export function Panel({ abierto, onCerrar, antetitulo, iconoAntetitulo, nombre, 
   const estilo = acento ? ({ '--ck-acc': acento } as CSSProperties) : undefined;
 
   return (
-    <D.Root open modal onOpenChange={(o) => !o && onCerrar()}>
+    <D.Root open modal onOpenChange={(o) => !o && abierto && onCerrar()}>
       <D.Portal>
         <D.Overlay className={`ck-drawer-ov ${visible ? 'is-open' : ''}`} onClick={onCerrar} />
         <D.Content

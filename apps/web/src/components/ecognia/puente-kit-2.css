@@ -68,21 +68,18 @@
 
 /* ── Menú contextual ⋯ (.ck-menu, lo coloca kit/Menu.tsx) ── */
 .ck-menu {
-  @apply relative z-9800 min-w-55 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lg;
+  @apply relative z-9800 min-w-55 origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-lg;
   animation: ckPop 0.18s var(--ck-ease);
-}
-.ck-menu[hidden] {
-  @apply hidden;
 }
 .ck-menu button,
 .ck-menu a {
-  @apply flex w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-3 py-2.5 text-left text-sm font-semibold text-popover-foreground no-underline outline-none hover:bg-accent focus-visible:bg-accent;
+  @apply flex w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-4 py-2 text-left text-sm font-semibold text-popover-foreground no-underline outline-none hover:bg-accent focus-visible:bg-accent;
 }
 .ck-menu .is-danger {
   @apply text-destructive-texto hover:bg-destructive/10 focus-visible:bg-destructive/10;
 }
 .ck-menu hr {
-  @apply mx-1 my-1.5 border-0 border-t border-border;
+  @apply mx-2 my-2 border-0 border-t border-border;
 }
 
 /* ── Alternar (2 o 3 opciones con indicador deslizante). Fondo, color de borde y sombra los pone el estilo «hondo» de

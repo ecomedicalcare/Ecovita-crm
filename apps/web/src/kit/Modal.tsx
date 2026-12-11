@@ -82,6 +82,7 @@ export function Modal({
   };
 
   const intentarCerrar = async () => {
+    if (!abierto) return; // durante la animación de salida, Esc no vuelve a preguntar (SIS-5)
     if (antesDeCerrar && !(await antesDeCerrar())) return;
     onCerrar();
   };
