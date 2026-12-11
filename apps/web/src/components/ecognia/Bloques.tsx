@@ -117,8 +117,9 @@ export function Pares({
   );
 }
 
-/** Aviso fijo en la página (ui-4 D4): cuatro tonos, ícono y una acción opcional. */
-export type TonoAviso = Exclude<Tono, 'neutro'>;
+/** Aviso fijo en la página (ui-4 D4): cuatro tonos (info, ok, aviso, peligro), ícono y una acción opcional. «neutro»
+ * queda solo para la cita cancelada de «Mi cita» hasta que Carlos decida su tono. */
+export type TonoAviso = Tono;
 
 export function Aviso({
   tono = 'info',
@@ -145,7 +146,7 @@ export function Aviso({
       )}
     >
       <Icono n={icono ?? ICONO_TONO[tono]} className={cn('mt-0.5 size-4 flex-none', TEXTO[tono])} />
-      <div className="grid min-w-0 flex-1 basis-48 gap-0.5">
+      <div className="grid min-w-0 flex-1 basis-48 gap-1">
         {titulo && <b className="font-semibold">{titulo}</b>}
         {children && <div className="break-words text-foreground">{children}</div>}
       </div>

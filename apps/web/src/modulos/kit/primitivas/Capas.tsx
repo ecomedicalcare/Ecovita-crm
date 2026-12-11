@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { EllipsisIcon, InfoIcon, PencilIcon, Trash2Icon } from 'lucide-react';
-import { toast as avisar } from 'sonner';
 import { Boton, Modal, toast } from '@/kit';
 import { Button } from '@/components/ui/button';
 import {
@@ -126,10 +125,10 @@ export function Capas() {
         titulo="Avisos (Sonner)"
         nueva={
           <Fila>
-            <Button variant="outline" onClick={() => avisar.success('Factura guardada')}>
+            <Button variant="outline" onClick={() => toast('ok', 'Factura guardada')}>
               Éxito
             </Button>
-            <Button variant="outline" onClick={() => avisar.error('No se pudo enviar a la DGII')}>
+            <Button variant="outline" onClick={() => toast('error', 'No se pudo enviar a la DGII')}>
               Error
             </Button>
           </Fila>

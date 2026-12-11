@@ -39,6 +39,7 @@ export function Avisos() {
   return (
     <Toaster
       position="bottom-right"
+      gap={16}
       closeButton
       icons={ICONOS}
       containerAriaLabel="Avisos"
@@ -46,7 +47,9 @@ export function Avisos() {
         closeButtonAriaLabel: 'Cerrar aviso',
         classNames: {
           // pointer-events-auto: dentro de un Modal (Radix deja el body sin puntero) el aviso se sigue pudiendo tocar
-          toast: 'pointer-events-auto gap-2 p-4 text-sm font-semibold shadow-elev-2 print:hidden',
+          // Con «!»: el CSS de Sonner va sin capa y les ganaría a las utilidades
+          toast: 'pointer-events-auto gap-2! p-4! text-sm! font-semibold shadow-elev-2! print:hidden',
+          icon: 'm-0!',
           // Acción y cerrar con área táctil de 48 px (reglas-espaciado)
           actionButton:
             'rounded-full! bg-primary/15! px-4! font-bold! text-foreground! hover:bg-primary/25! pointer-coarse:min-h-12',
