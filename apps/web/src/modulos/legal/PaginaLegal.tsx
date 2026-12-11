@@ -23,7 +23,7 @@ function Bloque({ b, d }: { b: BloqueLegal; d: DatosLegales }) {
   if (b.t === 'h') return <h3>{t(b.x)}</h3>;
   if (b.t === 'p') return <p>{t(b.x)}</p>;
   if (b.t === 'lista') return <ul className="sp-doc__lista">{b.items.map((x) => <li key={x}>{t(x)}</li>)}</ul>;
-  if (b.t === 'derechos') return <div className="sp-derechos">{b.items.map(([ic, ti, de]) => <div key={ti} className="ck-card"><Icono n={ic} /><b>{ti}</b><small>{de}</small></div>)}</div>;
+  if (b.t === 'derechos') return <div className="sp-derechos my-2 grid gap-2">{b.items.map(([ic, ti, de]) => <div key={ti} className="ck-card grid content-start gap-2 p-4"><Icono n={ic} /><b>{ti}</b><small>{de}</small></div>)}</div>;
   return (
     <div className="ck-lista my-2">
       <Filas etiqueta={b.cabeza.join(', ')} cols={`repeat(${b.cabeza.length}, minmax(0, 1fr))`} cabeceras={b.cabeza} acciones={false}>
@@ -54,7 +54,7 @@ export default function PaginaLegal() {
       </header>
       <main className="ck-apilado sp-legal__main">
         <PestanasGoo className="sp-tabs" etiqueta="Documentos legales" activa={s.id} onCambiar={cambiar} pestanas={SECCIONES_LEGAL.map((x) => ({ valor: x.id, etiqueta: x.titulo, icono: x.icono }))} />
-        <article className="ck-card sp-doc" aria-labelledby="spDocT">
+        <article className="ck-card sp-doc p-6 max-sm:p-4" aria-labelledby="spDocT">
           <h2 id="spDocT"><Icono n={s.icono} /> {s.titulo}</h2>
           <p className="sp-doc__para"><Icono n="users" /> Para: {s.para}</p>
           {s.bloques.map((b, i) => <Bloque key={i} b={b} d={c} />)}

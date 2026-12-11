@@ -58,7 +58,7 @@
 .sp-legal__head h1 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.7rem); overflow-wrap: anywhere; }
 .sp-legal__head p { margin: .3rem 0 0; color: var(--ck-muted); }
 .sp-legal__logo { max-height: 3.2rem; max-width: 9rem; object-fit: contain; }
-.sp-doc { padding: clamp(1rem, 3vw, 1.75rem); line-height: 1.6; min-width: 0; }
+.sp-doc { line-height: 1.6; min-width: 0; }
 .sp-doc h2 { margin: 0 0 .2rem; display: flex; gap: .5rem; align-items: center; color: var(--ck-text); font-size: clamp(1.05rem, 2.4vw, 1.3rem); }
 .sp-doc h2 svg { color: var(--ck-acc); flex: none; }
 .sp-doc h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; color: var(--ck-text); }
@@ -66,8 +66,7 @@
 .sp-doc__para { display: flex; gap: .4rem; align-items: center; color: var(--ck-muted); font-size: .85rem; }
 .sp-doc__lista { margin: .4rem 0; padding-left: 1.2rem; }
 .sp-doc__lista li { margin: .3rem 0; overflow-wrap: anywhere; }
-.sp-derechos { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin: .6rem 0; }
-.sp-derechos > div { display: grid; gap: .15rem; padding: .8rem; align-content: start; }
+.sp-derechos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .sp-derechos svg { color: var(--ck-acc); }
 .sp-derechos small { color: var(--ck-muted); line-height: 1.4; }
 .sp-legal__pie { text-align: center; margin: .5rem 0 0; overflow-wrap: anywhere; }
