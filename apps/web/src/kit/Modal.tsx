@@ -1,18 +1,16 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { useCapa, useTransicionCapa } from './capas';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Dialog as D } from 'radix-ui';
+import { useTransicionCapa } from './capas';
 import { Icono } from './Icono';
 import { ContenedorFlotante } from './contenedorFlotante';
-
-const ENFOCABLES =
-  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-let abiertos = 0;
 
 /**
  * Modal del kit = CK.Modal(id) del CRM. Mismo HTML (.ck-modal-ov > .ck-modal > head/body/foot) y mismo comportamiento:
  * Esc y clic fuera cierran (el clic fuera solo cuenta si el mousedown también fue fuera), `antesDeCerrar` puede impedirlo,
  * bloquea el scroll de la página y devuelve el foco al cerrar. En el celular sale como hoja desde abajo (estilo Vaul,
  * pedido de Carlos 22-nov-2026): asa arriba y se cierra deslizándola hacia abajo desde la cabecera.
+ * Por dentro es Radix Dialog (ui-4 D1, Carlos 11-dic-2026): foco atrapado, página de atrás inerte, Esc de la capa de
+ * arriba y foco devuelto al cerrar. `alerta` lo anuncia como alertdialog (la ventana de confirmar).
  */
 interface Props {
   abierto: boolean;
@@ -30,6 +28,8 @@ interface Props {
   pie?: ReactNode;
   /** Si el cuerpo es un formulario, se usa <form class="ck-modal__body"> como en el CRM. */
   onSubmit?: (e: React.FormEvent<HTMLFormElement>) => void;
+  /** Ventana de confirmar: role="alertdialog". */
+  alerta?: boolean;
   children: ReactNode;
 }
 
@@ -45,58 +45,18 @@ export function Modal({
   acento,
   pie,
   onSubmit,
+  alerta,
   children,
 }: Props) {
   const [montado, visible] = useTransicionCapa(abierto);
   const fuera = useRef(false);
+  // Al cerrar, el foco vuelve a lo que lo tenía al abrir (WCAG 2.4.3); el botón ⋯ de un menú incluido
+  const previo = useRef<HTMLElement | null>(null);
+  if (abierto && !previo.current && typeof document !== 'undefined') previo.current = document.activeElement as HTMLElement | null;
   const hoja = useRef<HTMLDivElement>(null),
     arrastre = useRef<{ y: number; dy: number } | null>(null);
-  const idTitulo = useId();
   // Los desplegables de Radix se dibujan dentro del diálogo (ver contenedorFlotante.ts)
   const [caja, setCaja] = useState<HTMLDivElement | null>(null);
-  // WCAG 2.4.3: al cerrar, el foco vuelve a lo que lo tenía al abrir (el botón que abrió la ventana)
-  const previo = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    if (abierto) previo.current = document.activeElement as HTMLElement | null;
-  }, [abierto]);
-  // Accesibilidad (WCAG 2.4.3 · 2.1.2): al abrir, el foco entra al diálogo (sin abrir el teclado del celular en un campo;
-  // si una pieza ya puso el foco adentro con autoFocus, se respeta) y la página de atrás queda inerte.
-  useEffect(() => {
-    if (!visible || !hoja.current) return;
-    const h = hoja.current;
-    if (!h.contains(document.activeElement)) h.focus({ preventScroll: true });
-    const raiz = document.getElementById('root');
-    abiertos++;
-    raiz?.setAttribute('inert', '');
-    return () => {
-      if (--abiertos <= 0) {
-        abiertos = 0;
-        raiz?.removeAttribute('inert');
-      }
-      // Ya sin inert, el foco puede volver al botón que abrió la ventana
-      const p = previo.current;
-      previo.current = null;
-      if (p?.isConnected) p.focus({ preventScroll: true });
-    };
-  }, [visible]);
-  // Tab y Shift+Tab dan la vuelta dentro del modal (no se escapan a la página de atrás)
-  const atrapar = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'Tab' || !hoja.current) return;
-    const xs = [...hoja.current.querySelectorAll<HTMLElement>(ENFOCABLES)].filter((x) => x.offsetParent !== null);
-    if (!xs.length) {
-      e.preventDefault();
-      return;
-    }
-    const a = xs[0]!,
-      z = xs[xs.length - 1]!;
-    if (e.shiftKey && (document.activeElement === a || document.activeElement === hoja.current)) {
-      e.preventDefault();
-      z.focus();
-    } else if (!e.shiftKey && document.activeElement === z) {
-      e.preventDefault();
-      a.focus();
-    }
-  };
   const esHoja = () => window.matchMedia?.('(width < 48rem)').matches; // mismo corte que la hoja en el puente (max-md)
   const bajar = (e: React.PointerEvent) => {
     if (!esHoja() || (e.target as HTMLElement).closest('button, a, input, select, textarea')) return;
@@ -125,7 +85,6 @@ export function Modal({
     if (antesDeCerrar && !(await antesDeCerrar())) return;
     onCerrar();
   };
-  useCapa(abierto, intentarCerrar);
 
   if (!montado) return null;
 
@@ -138,56 +97,68 @@ export function Modal({
     <div className="ck-modal__body">{children}</div>
   );
 
-  return createPortal(
-    <div
-      className={`ck-modal-ov ${visible ? 'is-open' : ''}`}
-      style={estilo}
-      onMouseDown={(e) => (fuera.current = e.target === e.currentTarget)}
-      onClick={(e) => {
-        if (e.target === e.currentTarget && fuera.current) void intentarCerrar();
-      }}
-    >
-      <div
-        ref={(n) => {
-          hoja.current = n;
-          setCaja(n);
-        }}
-        className={`ck-modal ${tamano ? `ck-modal--${tamano}` : ''} ${altoFijo ? 'ck-modal--fijo' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={idTitulo}
-        tabIndex={-1}
-        onKeyDown={atrapar}
-      >
-        <span className="ck-modal__asa" aria-hidden="true" />
-        <div
-          className="ck-modal__head"
-          onPointerDown={bajar}
-          onPointerMove={mover}
-          onPointerUp={soltar}
-          onPointerCancel={soltar}
+  return (
+    <D.Root open modal onOpenChange={(o) => !o && void intentarCerrar()}>
+      <D.Portal>
+        <D.Overlay
+          className={`ck-modal-ov ${visible ? 'is-open' : ''}`}
+          style={estilo}
+          onMouseDown={(e) => (fuera.current = e.target === e.currentTarget)}
+          onClick={(e) => {
+            if (e.target === e.currentTarget && fuera.current) void intentarCerrar();
+          }}
         >
-          <div className="ck-modal__title">
-            {icono && (
-              <span className="ck-title__ico">
-                <Icono n={icono} />
-              </span>
-            )}
-            <div>
-              <span id={idTitulo}>{titulo}</span>
-              {subtitulo && <p className="ck-modal__sub">{subtitulo}</p>}
+          <D.Content
+            ref={(n) => {
+              hoja.current = n;
+              setCaja(n);
+            }}
+            className={`ck-modal ${tamano ? `ck-modal--${tamano}` : ''} ${altoFijo ? 'ck-modal--fijo' : ''}`}
+            role={alerta ? 'alertdialog' : 'dialog'}
+            aria-describedby={undefined}
+            // El clic fuera lo decide el fondo (solo si el mousedown también fue fuera); un aviso o un menú de la
+            // página no cierran la ventana.
+            onPointerDownOutside={(e) => e.preventDefault()}
+            onInteractOutside={(e) => e.preventDefault()}
+            // Sin campo con autoFocus, el foco va al diálogo (no abre el teclado del celular)
+            onOpenAutoFocus={(e) => {
+              e.preventDefault();
+              const campo = hoja.current?.querySelector<HTMLElement>('[autofocus], [data-autofocus]');
+              (campo ?? hoja.current)?.focus({ preventScroll: true });
+            }}
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              const p = previo.current;
+              previo.current = null;
+              if (p?.isConnected) p.focus({ preventScroll: true });
+            }}
+          >
+            <span className="ck-modal__asa" aria-hidden="true" />
+            <div className="ck-modal__head" onPointerDown={bajar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
+              <div className="ck-modal__title">
+                {icono && (
+                  <span className="ck-title__ico">
+                    <Icono n={icono} />
+                  </span>
+                )}
+                <div>
+                  <D.Title asChild>
+                    <span>{titulo}</span>
+                  </D.Title>
+                  {subtitulo && <p className="ck-modal__sub">{subtitulo}</p>}
+                </div>
+              </div>
+              <button type="button" className="ck-iconbtn" aria-label="Cerrar" onClick={() => void intentarCerrar()}>
+                <Icono n="x" />
+              </button>
             </div>
-          </div>
-          <button type="button" className="ck-iconbtn" aria-label="Cerrar" onClick={() => void intentarCerrar()}>
-            <Icono n="x" />
-          </button>
-        </div>
-        <ContenedorFlotante.Provider value={caja}>
-          {cuerpo}
-          {pie && <div className="ck-modal__foot">{pie}</div>}
-        </ContenedorFlotante.Provider>
-      </div>
-    </div>,
-    document.body,
+            <ContenedorFlotante.Provider value={caja}>
+              {cuerpo}
+              {pie && <div className="ck-modal__foot">{pie}</div>}
+            </ContenedorFlotante.Provider>
+          </D.Content>
+        </D.Overlay>
+      </D.Portal>
+    </D.Root>
   );
 }

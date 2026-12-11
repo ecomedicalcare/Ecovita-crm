@@ -1,6 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { haciaCentro } from './popCentro';
-import { createPortal } from 'react-dom';
+import { useEffect, useState } from 'react';
+import { DropdownMenu as M } from 'radix-ui';
 import { Icono } from './Icono';
 
 /**
@@ -8,6 +7,8 @@ import { Icono } from './Icono';
  *   abrirMenu(botón, [{ txt, ico, fn }, '-', { txt, ico, href, target }, { txt, ico, fn, danger: true }])
  * Se coloca junto al botón sin salirse de la pantalla, acompaña al scroll, se cierra al hacer clic fuera
  * o con Esc (devolviendo el foco al botón), ↑ ↓ recorren las opciones. <MenuContextual /> va una vez en la app.
+ * Por dentro es Radix DropdownMenu (ui-4 D5, Carlos 11-dic-2026): abre hacia el centro, dentro de la ventana que lo
+ * contiene (foco y clics siguen funcionando en un Modal), opciones de 48 px en táctil y la peligrosa en rojo y al final.
  */
 export type ItemMenu = '-' | null | false | undefined | { txt: string; ico?: string; fn?: () => void; href?: string; target?: string; danger?: boolean };
 
@@ -22,92 +23,99 @@ function interno(e: React.MouseEvent, href: string, target?: string) {
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
+type Item = Exclude<ItemMenu, null | false | undefined | '-'>;
+type Fila = Item | '-';
+
+/** Las opciones peligrosas van al final, separadas por una línea; sin líneas sobrantes al principio, al final ni dobles. */
+export function ordenar(items: Fila[]): Fila[] {
+  const peligro = items.filter((x): x is Item => x !== '-' && !!x.danger);
+  const resto = peligro.length ? items.filter((x) => x === '-' || !x.danger) : items;
+  const todo = peligro.length ? [...resto, '-' as const, ...peligro] : resto;
+  return todo.filter((x, i, xs) => x !== '-' || (i > 0 && i < xs.length - 1 && xs[i - 1] !== '-'));
+}
+
+const OPCION = 'pointer-coarse:min-h-12 data-highlighted:bg-accent';
+
 export function MenuContextual() {
-  const [estado, setEstado] = useState<{ btn: HTMLElement; items: Exclude<ItemMenu, null | false | undefined>[] } | null>(null);
+  const [estado, setEstado] = useState<{ btn: HTMLElement; items: Fila[]; r: DOMRect } | null>(null);
   // El botón que abre el menú dice que abre uno y si está abierto (WCAG 4.1.2)
   useEffect(() => {
     if (!estado) return;
     const b = estado.btn;
-    b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'true');
+    b.setAttribute('aria-haspopup', 'menu');
+    b.setAttribute('aria-expanded', 'true');
     return () => b.setAttribute('aria-expanded', 'false');
-  }, [estado]);
-  const ref = useRef<HTMLDivElement>(null);
+  }, [estado?.btn]);
 
   useEffect(() => {
-    abrir = (btn, items) => setEstado({ btn, items: items.filter(Boolean) as Exclude<ItemMenu, null | false | undefined>[] });
+    abrir = (btn, items) => setEstado({ btn, r: btn.getBoundingClientRect(), items: ordenar(items.filter(Boolean) as Fila[]) });
     return () => void (abrir = null);
   }, []);
 
-  const cerrar = (devolverFoco = false) => {
-    if (devolverFoco) estado?.btn.focus();
-    setEstado(null);
-  };
-
-  const colocar = () => {
-    const m = ref.current;
-    if (!m || !estado) return;
-    const r = estado.btn.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight || !estado.btn.isConnected) return setEstado(null);
-    const mw = m.offsetWidth;
-    const mh = m.offsetHeight;
-    const { x, y, origen } = haciaCentro(r, mw, mh, 6); // abre hacia el centro de la pantalla, nunca hacia el menú lateral
-    m.style.left = `${x}px`;
-    m.style.top = `${y}px`;
-    m.style.transformOrigin = origen;
-  };
-
-  useLayoutEffect(() => {
+  // Acompaña al botón al hacer scroll o cambiar el tamaño; si el botón sale de la pantalla, se cierra
+  useEffect(() => {
     if (!estado) return;
-    colocar();
-    ref.current?.querySelector<HTMLElement>('button, a')?.focus({ preventScroll: true });
-    const fuera = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node) && !estado.btn.contains(e.target as Node)) setEstado(null);
+    const seguir = () => {
+      const r = estado.btn.getBoundingClientRect();
+      if (!estado.btn.isConnected || r.bottom < 0 || r.top > innerHeight) return setEstado(null);
+      setEstado((e) => (e ? { ...e, r } : e));
     };
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') (e.stopPropagation(), cerrar(true));
-    };
-    document.addEventListener('mousedown', fuera);
-    document.addEventListener('keydown', esc, true);
-    window.addEventListener('scroll', colocar, true);
-    window.addEventListener('resize', colocar);
+    window.addEventListener('scroll', seguir, true);
+    window.addEventListener('resize', seguir);
     return () => {
-      document.removeEventListener('mousedown', fuera);
-      document.removeEventListener('keydown', esc, true);
-      window.removeEventListener('scroll', colocar, true);
-      window.removeEventListener('resize', colocar);
+      window.removeEventListener('scroll', seguir, true);
+      window.removeEventListener('resize', seguir);
     };
-  });
+  }, [estado?.btn]);
 
   if (!estado) return null;
-  return createPortal(
-    <div
-      ref={ref}
-      className="ck-menu"
-      role="menu"
-      onKeyDown={(e) => {
-        const its = [...(ref.current?.querySelectorAll<HTMLElement>('button, a') ?? [])];
-        const i = its.indexOf(document.activeElement as HTMLElement);
-        if (e.key === 'ArrowDown') (e.preventDefault(), its[(i + 1) % its.length]?.focus());
-        if (e.key === 'ArrowUp') (e.preventDefault(), its[(i - 1 + its.length) % its.length]?.focus());
-      }}
-    >
-      {estado.items.map((it, i) =>
-        it === '-' ? (
-          <hr key={i} />
-        ) : it.href ? (
-          <a key={i} href={it.href} target={it.target} rel={it.target ? 'noopener' : undefined} className={it.danger ? 'is-danger' : ''} role="menuitem" onClick={(e) => (it.fn ? (e.preventDefault(), it.fn()) : interno(e, it.href!, it.target), setEstado(null))}>
-            {it.ico && <Icono n={it.ico} />} {it.txt}
-          </a>
-        ) : (
-          <button key={i} type="button" className={it.danger ? 'is-danger' : ''} role="menuitem" onClick={() => {
-            // El foco vuelve al botón que abrió el menú ANTES de la acción: si abre un modal, al cerrarlo vuelve ahí (WCAG 2.4.3)
-            const btn = estado.btn; setEstado(null); btn.focus({ preventScroll: true }); it.fn?.();
-          }}>
-            {it.ico && <Icono n={it.ico} />} {it.txt}
-          </button>
-        ),
-      )}
-    </div>,
-    document.body,
+  const { btn, r, items } = estado;
+  // Hacia el centro de la pantalla (regla de Carlos): botón a la izquierda → crece a la derecha, y al revés
+  const alinear = r.left + r.width / 2 < innerWidth / 2 ? 'start' : 'end';
+  const dentro = btn.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? undefined;
+  const cerrar = () => setEstado(null);
+  return (
+    <M.Root open modal={false} onOpenChange={(o) => !o && cerrar()}>
+      <M.Trigger asChild>
+        <span aria-hidden="true" className="pointer-events-none fixed" style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />
+      </M.Trigger>
+      <M.Portal container={dentro}>
+        <M.Content
+          className="ck-menu"
+          align={alinear}
+          sideOffset={6}
+          collisionPadding={12}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            // Esc o clic fuera: el foco vuelve al botón que abrió el menú (si una opción abrió una ventana, se queda allá)
+            const a = document.activeElement;
+            if (!a || a === document.body || !a.isConnected || a.closest('.ck-menu') || a === btn.closest('.ck-modal')) btn.focus({ preventScroll: true });
+          }}
+        >
+          {items.map((it, i) =>
+            it === '-' ? (
+              <M.Separator key={i} asChild>
+                <hr />
+              </M.Separator>
+            ) : it.href ? (
+              <M.Item key={i} asChild className={`${OPCION} ${it.danger ? 'is-danger' : ''}`}>
+                <a href={it.href} target={it.target} rel={it.target ? 'noopener' : undefined}
+                  onClick={(e) => (it.fn ? (e.preventDefault(), it.fn()) : interno(e, it.href!, it.target))}>
+                  {it.ico && <Icono n={it.ico} />} {it.txt}
+                </a>
+              </M.Item>
+            ) : (
+              <M.Item key={i} asChild className={`${OPCION} ${it.danger ? 'is-danger' : ''}`}
+                // El foco vuelve al botón ANTES de la acción: si abre un modal, al cerrarlo vuelve ahí (WCAG 2.4.3)
+                onSelect={() => (btn.focus({ preventScroll: true }), it.fn?.())}>
+                <button type="button">
+                  {it.ico && <Icono n={it.ico} />} {it.txt}
+                </button>
+              </M.Item>
+            ),
+          )}
+        </M.Content>
+      </M.Portal>
+    </M.Root>
   );
 }

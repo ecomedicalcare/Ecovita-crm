@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Boton, confirmar, Icono, Modal, Panel, toast } from '@/kit';
+import { abrirMenu, Boton, BotonIcono, confirmar, Icono, Modal, Panel, toast } from '@/kit';
 
 /** Muestra: modal con formulario, panel lateral, avisos de los cinco tipos y diálogo de confirmación. */
 export function MuestraCapas() {
@@ -41,7 +41,7 @@ export function MuestraCapas() {
             variante="danger-ghost"
             icono="trash-2"
             onClick={async () => {
-              const r = await confirmar({ title: '¿Enviar a la papelera?', text: 'Podrás restaurarlo desde la Papelera.', confirmButtonText: 'Sí, enviar' });
+              const r = await confirmar({ title: '¿Enviar a la papelera?', text: 'Podrás restaurarlo desde la Papelera.', confirmButtonText: 'Sí, enviar', confirmButtonColor: 'danger' });
               if (r.isConfirmed) toast('ok', 'Enviado a la papelera');
             }}
           >
@@ -77,6 +77,24 @@ export function MuestraCapas() {
         subtitulo="Así se ve un modal con formulario."
         pie={
           <div className="ck-modal__foot-r">
+            <BotonIcono
+              icono="ellipsis"
+              etiqueta="Más acciones"
+              onClick={(e) =>
+                abrirMenu(e.currentTarget, [
+                  { txt: 'Duplicar', ico: 'copy', fn: () => toast('ok', 'Duplicado') },
+                  {
+                    txt: 'Descartar borrador',
+                    ico: 'trash-2',
+                    danger: true,
+                    fn: async () => {
+                      const r = await confirmar({ title: '¿Descartar el borrador?', text: 'Se perderá lo escrito.', confirmButtonText: 'Descartar', confirmButtonColor: 'danger' });
+                      if (r.isConfirmed) setModal(false);
+                    },
+                  },
+                ])
+              }
+            />
             <Boton variante="ghost" onClick={() => setModal(false)}>
               Cancelar
             </Boton>

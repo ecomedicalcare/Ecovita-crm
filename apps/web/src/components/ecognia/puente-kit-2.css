@@ -68,7 +68,7 @@
 
 /* ── Menú contextual ⋯ (.ck-menu, lo coloca kit/Menu.tsx) ── */
 .ck-menu {
-  @apply fixed z-9800 min-w-55 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lg;
+  @apply relative z-9800 min-w-55 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lg;
   animation: ckPop 0.18s var(--ck-ease);
 }
 .ck-menu[hidden] {
