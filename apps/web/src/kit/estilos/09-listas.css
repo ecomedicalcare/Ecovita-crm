@@ -57,7 +57,7 @@
   .ck-fila.is-cab { display: flex; gap: .55rem; padding-inline: .7rem; grid-column: 1 / -1; }
   .ck-fila.is-cab > :not(.ck-fila__chk):not(.ck-fila__cab-tarj) { display: none; }
   .ck-fila.is-cab .ck-fila__cab-tarj { display: inline; text-transform: none; letter-spacing: 0; font-size: .78rem; }
-  .ck-fila:not(.is-cab) { grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .45rem .55rem; align-items: start; padding: .7rem .7rem .7rem .85rem; border-color: var(--ck-line); }
+  .ck-fila:not(.is-cab) { grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .45rem .55rem; align-items: start; padding: 1rem; border-color: var(--ck-line); }
   .ck-fila:not(.is-cab) > :not(.ck-fila__chk):not(.ck-fila__acts):not(.ck-fila__main) { grid-column: 2 / -1; }
   .ck-fila:not(.is-cab) > .ck-fila__main { grid-column: 2 / -1; grid-row: 1; }
   .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 2 / -1; padding-top: .55rem; margin-top: .15rem; border-top: 1px dashed var(--ck-line); }

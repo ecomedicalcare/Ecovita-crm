@@ -63,7 +63,7 @@ export function Datos() {
         titulo="Cifras"
         nota="Dos piezas: la pastilla (en las páginas, arriba de la lista) y la tarjeta de cifra (paneles de Inicio y Reportes), con su mini gráfica y el cambio frente al periodo anterior."
         nueva={
-          <div className="grid gap-4">
+          <div className="grid gap-6">
             <Cifras cifras={CIFRAS.map(({ icono, etiqueta, valor }) => ({ icono, etiqueta, valor }))} etiqueta="Pastillas de ejemplo" />
             <TarjetasCifra cifras={CIFRAS} etiqueta="Tarjetas de ejemplo" />
           </div>

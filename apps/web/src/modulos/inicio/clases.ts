@@ -38,7 +38,7 @@ export const TARJETA_TIT =
 export const VACIO = 'm-0 flex items-center gap-1.5 text-sm text-muted-foreground [&_svg]:size-4 [&_svg]:flex-none';
 
 /** Pulso: KPIs que se acomodan solos. */
-export const PULSO = 'grid grid-cols-pulso gap-3';
+export const PULSO = 'grid grid-cols-pulso gap-4';
 /** Gráfica principal + Hoy. */
 export const PRINCIPAL = 'grid grid-cols-principal items-stretch gap-3.5';
 

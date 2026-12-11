@@ -24,7 +24,7 @@ const TARJETA =
 const BOTON =
   'cursor-pointer hover:border-border animable:hover:-translate-y-px outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 const NEUTRO = 'neutro' as const;
-const LINEA = 'h-6.5 w-20 flex-none overflow-visible text-marca';
+const LINEA = 'h-6 w-20 flex-none overflow-visible text-marca';
 const ANCHA = 'h-10 w-full overflow-visible text-marca';
 
 /** El cambio frente al periodo anterior, con su tono. `inv`: «menos es mejor» (cancelación, gastos). */
@@ -63,8 +63,8 @@ export function TarjetaCifra({
   const g = c.grafico;
   const dentro = (
     <>
-      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-        <i className="grid size-7 flex-none place-items-center rounded-md bg-marca/12 text-marca not-italic [&_svg]:size-4">
+      <span className="flex min-w-0 flex-wrap items-center gap-2">
+        <i className="grid size-8 flex-none place-items-center rounded-md bg-marca/12 text-marca not-italic [&_svg]:size-4">
           <Icono n={c.icono} />
         </i>
         <small className="min-w-0 flex-1 basis-16 text-xs leading-tight text-muted-foreground">{c.etiqueta}</small>
@@ -79,7 +79,7 @@ export function TarjetaCifra({
           </span>
         )}
       </span>
-      <span className="flex min-w-0 items-end justify-between gap-3">
+      <span className="flex min-w-0 items-end justify-between gap-2">
         <span className="flex min-w-0 flex-col">
           <b
             className={cn(
@@ -89,7 +89,7 @@ export function TarjetaCifra({
           >
             {c.valor}
           </b>
-          {c.nota && <small className="mt-1 text-2xs text-pretty text-muted-foreground">{c.nota}</small>}
+          {c.nota && <small className="mt-2 text-2xs text-pretty text-muted-foreground">{c.nota}</small>}
         </span>
         {!grande && (
           <span className="max-md:hidden">
@@ -103,11 +103,16 @@ export function TarjetaCifra({
     </>
   );
   return c.onClick ? (
-    <button type="button" className={cn(TARJETA, BOTON, className)} title={c.titulo} onClick={c.onClick}>
+    <button
+      type="button"
+      className={cn(TARJETA, BOTON, grande && 'p-6 max-sm:p-4', className)}
+      title={c.titulo}
+      onClick={c.onClick}
+    >
       {dentro}
     </button>
   ) : (
-    <article className={cn(TARJETA, className)} title={c.titulo}>
+    <article className={cn(TARJETA, grande && 'p-6 max-sm:p-4', className)} title={c.titulo}>
       {dentro}
     </article>
   );
@@ -127,7 +132,7 @@ export function TarjetasCifra({
 }) {
   return (
     <section
-      className={cn('mb-2 flex flex-wrap items-stretch gap-2 max-md:grid max-md:grid-cols-2 print:hidden', className)}
+      className={cn('flex flex-wrap items-stretch gap-2 max-md:grid max-md:grid-cols-2 print:hidden', className)}
       aria-label={etiqueta}
     >
       {cifras.map((c, i) => (
