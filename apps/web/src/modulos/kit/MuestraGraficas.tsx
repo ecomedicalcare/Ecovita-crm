@@ -45,13 +45,9 @@ export function MuestraGraficas() {
             ejeColumnas={HORAS.map((h) => `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`)} valores={CALOR} />
         )}
       </TarjetaGrafica>
-      <article className="ck-card flex flex-col gap-4">
-        <div>
-          <h3 className="text-seccion">AreaApilada</h3>
-          <p className="text-apoyo text-texto-suave">Citas por canal · cada parte sobre la anterior; el globo da el total</p>
-        </div>
-        <AreaApilada etiquetas={MESES} series={CANALES} etiqueta="Citas por canal, julio a diciembre (ejemplo)" formato={enCitas} />
-      </article>
+      <TarjetaGrafica clave="kit:area" icono="chart-line" titulo="AreaApilada" sub="Citas por canal · cada parte sobre la anterior; el globo da el total" sinVista>
+        {() => <AreaApilada etiquetas={MESES} series={CANALES} etiqueta="Citas por canal, julio a diciembre (ejemplo)" formato={enCitas} />}
+      </TarjetaGrafica>
     </div>
   );
 }
