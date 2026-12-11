@@ -52,7 +52,7 @@
 }
 /* Texto centrado y pestañas repartidas a lo ancho (como la Agenda); si no caben, aparecen las flechas */
 .ck-goo__tab {
-  @apply relative z-1 inline-flex flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-transparent px-4 py-3 text-sm leading-none font-bold whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3.5 max-md:py-2.5 max-md:text-xs;
+  @apply relative z-1 inline-flex flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-transparent px-4 py-3 text-sm leading-none font-bold whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3.5 max-md:py-2.5 max-md:text-xs pointer-coarse:min-h-12;
   transition:
     color 0.3s var(--ck-ease),
     transform 0.2s var(--ck-ease);

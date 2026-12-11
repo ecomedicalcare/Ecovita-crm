@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { antiguedad, salarioVigente, textoAntiguedad, type FichaEmpleado } from '@ecovita/shared';
-import { Boton, Celda, Filas, Icono, money, toast } from '@/kit';
+import { Boton, Celda, Tabla, Icono, money, toast } from '@/kit';
 import { cambiarSalario } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { dia } from '../textos';
@@ -50,15 +50,15 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
         </form>
       )}
       {f.salarios.length ? (
-        <Filas etiqueta="Historial de salario" cols="minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(12rem, 2fr) minmax(8rem, 1fr)" cabeceras={['Desde', 'Salario', 'Motivo', 'Registró']} acciones={false}>
+        <Tabla etiqueta="Historial de salario" cols="minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(12rem, 2fr) minmax(8rem, 1fr)" cabeceras={['Desde', { texto: 'Salario', num: true }, 'Motivo', 'Registró']} acciones={false}>
           {f.salarios.map((s) => (
             <div key={s.id} role="row" className="ck-fila">
               <div className="ck-fila__main ck-fila__t" role="cell"><b className="tabular-nums">{dia(s.vigenteDesde)}</b></div>
-              <Celda etiqueta="Salario"><span className="tabular-nums">{money(s.monto)}</span></Celda>
+              <Celda etiqueta="Salario" num><span className="tabular-nums">{money(s.monto)}</span></Celda>
               <Celda etiqueta="Motivo">{s.motivo || 'Sin motivo'}</Celda>
               <Celda etiqueta="Registró">{s.por || 'Sistema'}</Celda>
             </div>))}
-        </Filas>
+        </Tabla>
       ) : <p className={APOYO}>Aún no tiene salario registrado.</p>}
     </div>
   );

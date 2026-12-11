@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { escalaVigente, parametroVigente, type ParametroNomina, type ParametrosNomina } from '@ecovita/shared';
-import { Alternar, Celda, Filas, Icono, money, nf } from '@/kit';
+import { Alternar, Celda, Tabla, Icono, money, nf } from '@/kit';
 import { TITULO } from './clases';
 import { GRUPOS, NOMBRES, dia, valorLegible } from './textos';
 
@@ -25,16 +25,16 @@ export function Parametros({ d, categoria }: { d: ParametrosNomina; categoria?: 
         return filas.length ? (
           <section key={k} className="ck-card ck-lista" aria-label={titulo}>
             <div className="ck-lista__tools"><h2 className={TITULO}>{titulo}</h2></div>
-            <Filas etiqueta={titulo} cols={COLS} cabeceras={['Parámetro', 'Valor', 'Desde', 'Fuente']} acciones={false}>
+            <Tabla etiqueta={titulo} cols={COLS} cabeceras={['Parámetro', { texto: 'Valor', num: true }, 'Desde', 'Fuente']} acciones={false}>
               {filas.map((p) => (
                 <div key={p.clave} role="row" className="ck-fila">
                   <div className="ck-fila__main ck-fila__t" role="cell"><b>{NOMBRES[p.clave] ?? p.clave}</b>{p.nota && <small>{p.nota}</small>}</div>
-                  <Celda etiqueta="Valor"><b className="tabular-nums">{valorLegible(p, vigentes)}</b></Celda>
+                  <Celda etiqueta="Valor" num><b className="tabular-nums">{valorLegible(p, vigentes)}</b></Celda>
                   <Celda etiqueta="Desde"><span className="tabular-nums">{dia(p.vigenteDesde)}</span></Celda>
                   <Celda etiqueta="Fuente"><span className="flex flex-wrap items-center gap-2">{p.fuente} <Verif v={p.verificacion} /></span></Celda>
                 </div>
               ))}
-            </Filas>
+            </Tabla>
           </section>
         ) : null;
       })}
@@ -60,17 +60,17 @@ function EscalaIsr({ d }: { d: ParametrosNomina }) {
         <h2 className={TITULO}>Escala anual del ISR de asalariados</h2>
         {anios.length > 1 && <Alternar etiqueta="Año de la escala" valor={anio} onCambiar={setAnio} opciones={anios.map((a) => ({ valor: a, etiqueta: a }))} />}
       </div>
-      <Filas etiqueta="Tramos del ISR" cols={COLS_ISR} cabeceras={['Renta anual desde', 'Hasta', 'Tasa', 'Monto fijo', 'Verificación']} acciones={false}>
+      <Tabla etiqueta="Tramos del ISR" cols={COLS_ISR} cabeceras={['Renta anual desde', 'Hasta', { texto: 'Tasa', num: true }, { texto: 'Monto fijo', num: true }, 'Verificación']} acciones={false}>
         {escala.map((t, i) => (
           <div key={t.desde} role="row" className="ck-fila">
             <div className="ck-fila__main ck-fila__t" role="cell"><b className="tabular-nums">{money(t.desde)}</b></div>
             <Celda etiqueta="Hasta"><span className="tabular-nums">{escala[i + 1] ? money(escala[i + 1]!.desde - 0.01) : 'En adelante'}</span></Celda>
-            <Celda etiqueta="Tasa"><span className="tabular-nums">{t.tasa ? `${nf(t.tasa, 0)} %` : 'Exento'}</span></Celda>
-            <Celda etiqueta="Monto fijo"><span className="tabular-nums">{t.fijo ? money(t.fijo) : 'Sin monto fijo'}</span></Celda>
+            <Celda etiqueta="Tasa" num><span className="tabular-nums">{t.tasa ? `${nf(t.tasa, 0)} %` : 'Exento'}</span></Celda>
+            <Celda etiqueta="Monto fijo" num><span className="tabular-nums">{t.fijo ? money(t.fijo) : 'Sin monto fijo'}</span></Celda>
             <Celda etiqueta="Verificación"><Verif v={t.verificacion} /></Celda>
           </div>
         ))}
-      </Filas>
+      </Tabla>
     </section>
   );
 }

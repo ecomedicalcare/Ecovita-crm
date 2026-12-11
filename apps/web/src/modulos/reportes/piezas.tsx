@@ -1,7 +1,7 @@
 import { ConmutadorVista, MapaCalor, useVista3D } from '@/kit/graficas';
 import type { ReactNode } from 'react';
 import type { KpiRep } from '@ecovita/shared';
-import { Icono, KpiChispa, nf } from '@/kit';
+import { Icono, TarjetaCifra, cambioCifra, nf } from '@/kit';
 
 /** Colores con significado (estados, ingresos y gastos): fijos a propósito. El resto de las series sale de Personalizar › Gráficos (usePaleta). */
 /** Piezas de Reportes: tarjeta con título, KPI con su variación y mini serie, leyenda, barras de lista, embudo y mapa de calor. */
@@ -13,15 +13,13 @@ export const valorKpi = (k: KpiRep) => (k.fmt === 'money' ? rd(k.v) : k.fmt === 
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 export const etqFecha = (k: string, agr: 'dia' | 'semana' | 'mes') => (agr === 'mes' ? `${MES[+k.slice(5, 7) - 1]} ${k.slice(2, 4)}` : `${+k.slice(8, 10)} ${MES[+k.slice(5, 7) - 1]}`);
 
-export function Kpi({ etiqueta, icono, k, nota }: { etiqueta: string; icono: string; k?: KpiRep; nota?: string }) {
+export function Kpi({ etiqueta, icono, k, nota, alerta }: { etiqueta: string; icono: string; k?: KpiRep; nota?: string; alerta?: boolean }) {
   if (!k) return null;
   // «menos es mejor» (cancelación, gastos): una subida se pinta como mala
-  const cambio = k.delta ?? undefined, malo = cambio !== undefined && (k.inv ? cambio > 0 : cambio < 0);
   return (
-    <div className={`rp-kpi${malo ? ' is-malo' : ''}`} title={k.prev !== null ? `Período anterior: ${valorKpi({ ...k, v: k.prev })}` : undefined}>
-      <KpiChispa etiqueta={etiqueta} icono={icono} valor={valorKpi(k)} serie={k.serie ?? []} cambio={cambio} sufijoCambio=" vs. anterior" />
-      {nota && <small className="rp-kpi__nota">{nota}</small>}
-    </div>
+    <TarjetaCifra grande c={{ icono, etiqueta, valor: valorKpi(k), nota, alerta, serie: k.serie ?? undefined,
+      cambio: cambioCifra(k.delta, { sufijo: ' vs. anterior', inv: k.inv }),
+      titulo: k.prev !== null ? `Período anterior: ${valorKpi({ ...k, v: k.prev })}` : undefined }} />
   );
 }
 

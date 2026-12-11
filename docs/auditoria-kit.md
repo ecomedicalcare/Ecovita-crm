@@ -304,7 +304,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Colores**: 13 usos del acento · 1 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 1
-- ✓ **Íconos**: 33 Icono · 1 <svg> propios
+- ✓ **Íconos**: 32 Icono · 1 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 9 con 2D · 3D
 
@@ -544,7 +544,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Colores**: 3 usos del acento · 0 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ⚠ **Estados**: sin estado vacío / de carga del kit
-- ✓ **Íconos**: 11 Icono · 0 <svg> propios
+- ✓ **Íconos**: 19 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
@@ -720,6 +720,6 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Colores**: 16 usos del acento · 69 colores fijos en TSX
 - ✓ **Responsive**: 0 @container · 1 @media
 - ⚠ **Estados**: sin estado vacío / de carga del kit
-- ✓ **Íconos**: 20 Icono · 1 <svg> propios
+- ✓ **Íconos**: 22 Icono · 1 <svg> propios
 - ✓ **Oscuro**: 2 variables del kit · 0 reglas de oscuro
 - — **Gráficas 3D**

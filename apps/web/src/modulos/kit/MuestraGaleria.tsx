@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Acordeon, Alternar, BordeVivo, Boton, Dock, KpiChispa, LineaTiempo, PadFirma, SelectorColumnas, toast, useColumnas } from '@/kit';
+import { Acordeon, Alternar, BordeVivo, Boton, Dock, LineaTiempo, TarjetaCifra, PadFirma, SelectorColumnas, toast, useColumnas } from '@/kit';
 
 /** Las 9 piezas que Carlos eligió en la galería (22-nov-2026), funcionando con el acento y el tema del CRM. */
 const COLS = [{ id: 'pac', titulo: 'Paciente', fija: true }, { id: 'ced', titulo: 'Cédula' }, { id: 'edad', titulo: 'Edad' }, { id: 'cita', titulo: 'Última cita' }];
@@ -13,8 +13,8 @@ export function MuestraGaleria() {
   return (
     <div className="ck-apilado" style={{ paddingTop: '1rem' }}>
       <section className="ck-card" style={{ padding: '1.1rem', display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))' }}>
-        <KpiChispa etiqueta="Ingresos del mes" icono="wallet" valor="RD$ 384,200" cambio={12} sufijoCambio=" vs. octubre" serie={[38, 34, 36, 26, 29, 20, 22, 14, 16, 6].map((x) => 50 - x)} />
-        <KpiChispa etiqueta="Estudios PACS" icono="scan" valor="1,284" cambio={-4} serie={[12, 18, 15, 22, 19, 17, 14, 16, 13, 12]} tono="#7c3aed" />
+        <TarjetaCifra grande c={{ etiqueta: 'Ingresos del mes', icono: 'wallet', valor: 'RD$ 384,200', cambio: { texto: '+12% vs. octubre', tono: 'sube' }, serie: [38, 34, 36, 26, 29, 20, 22, 14, 16, 6].map((x) => 50 - x) }} />
+        <TarjetaCifra grande c={{ etiqueta: 'Estudios PACS', icono: 'scan', valor: '1,284', cambio: { texto: '-4%', tono: 'baja' }, grafico: { tipo: 'barras', v: [12, 18, 15, 22, 19, 17, 14, 16, 13, 12] } }} />
         <BordeVivo><div style={{ padding: '1rem' }}><b>US abdominal · Urgente</b><br /><small className="ck-muted">Esperando informe · 12 min</small></div></BordeVivo>
       </section>
       <section className="ck-card" style={{ padding: '1.1rem', display: 'grid', gap: '1.2rem', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))' }}>

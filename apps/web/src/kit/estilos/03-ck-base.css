@@ -73,8 +73,8 @@
 .ck-sec__head .ck-live, .ck-sec__head .ck-sec__end { margin-left: auto; }
 .ck-card { position: relative; background: var(--ck-card); border: 1px solid var(--ck-line); border-radius: var(--ck-r); box-shadow: var(--ck-sh), var(--ck-hi); }
 /* KPI (Carlos, 7-dic-2026): todos suben con la sombra al pasar el mouse, como Pacientes. «translate» no choca con la entrada. */
-:is(.ck-pulse, .ck-kpic, .eco-pac-blob, .vt-kpi, .nt-kpi, .tr-kpi, .ts-kpi, .ct-kpi, .sg-kpi, .dlg-kpi, .eco-gu-kpi, .cfg-seg-kpi, .emp-kpi, .pv-stat) { transition: translate .35s var(--ck-ease), box-shadow .35s var(--ck-ease), border-color .2s; }
-@media (hover: hover) and (pointer: fine) { :is(.ck-pulse, .ck-kpic, .eco-pac-blob, .vt-kpi, .nt-kpi, .tr-kpi, .ts-kpi, .ct-kpi, .sg-kpi, .dlg-kpi, .eco-gu-kpi, .cfg-seg-kpi, .emp-kpi, .pv-stat):hover { translate: 0 -3px; box-shadow: var(--ck-sh-hover), var(--ck-hi); } }
+:is(.ck-pulse, .eco-pac-blob, .vt-kpi, .nt-kpi, .tr-kpi, .ts-kpi, .ct-kpi, .sg-kpi, .dlg-kpi, .eco-gu-kpi, .cfg-seg-kpi, .emp-kpi, .pv-stat) { transition: translate .35s var(--ck-ease), box-shadow .35s var(--ck-ease), border-color .2s; }
+@media (hover: hover) and (pointer: fine) { :is(.ck-pulse, .eco-pac-blob, .vt-kpi, .nt-kpi, .tr-kpi, .ts-kpi, .ct-kpi, .sg-kpi, .dlg-kpi, .eco-gu-kpi, .cfg-seg-kpi, .emp-kpi, .pv-stat):hover { translate: 0 -3px; box-shadow: var(--ck-sh-hover), var(--ck-hi); } }
 
 .ck-live { display: inline-flex; align-items: center; gap: .5rem; padding: .32rem .8rem; border-radius: 99px; font-size: .74rem; font-weight: 700; color: #047857; background: rgba(5,150,105,.10); border: 1px solid rgba(5,150,105,.22); }
 [data-theme="dark"] .ck-live { color: #6ee7b7; }

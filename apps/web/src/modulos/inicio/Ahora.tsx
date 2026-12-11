@@ -41,7 +41,7 @@ export function FraseEstado({ d, privado }: { d: DatosDash; privado: boolean }) 
     <section className={FRASE} aria-label="Resumen de ahora">
       <span className={FRASE_ICO} aria-hidden="true"><Icono n="sparkles" /></span>
       <p><b>{f.cambio}</b>{f.porque && <> <span>{f.porque}</span></>}</p>
-      <Boton variante="ghost" tamano="sm" icono="arrow-right" className="h-auto min-h-10 max-w-full text-start whitespace-normal" onClick={() => ir(f.url)}>{f.accion}</Boton>
+      <Boton variante="ghost" tamano="sm" icono="arrow-right" className="h-auto min-h-10 max-w-full pointer-coarse:min-h-12 text-start whitespace-normal" onClick={() => ir(f.url)}>{f.accion}</Boton>
     </section>
   );
 }

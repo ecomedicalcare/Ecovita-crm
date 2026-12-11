@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { JornadaFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Filas, MiniMedidor, Vacio, abrirMenu, confirmar, fecha, nf, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, Tabla, MiniMedidor, Vacio, abrirMenu, confirmar, fecha, nf, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { pedirEnvio } from '../../evaluaciones/envios/estado';
@@ -45,7 +45,7 @@ export function Jornadas({ id, correo, irEmpleados }: { id: number; correo: bool
         : !datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : !datos.filas.length ? <Vacio icono="calendar-range" titulo="Sin jornadas todavía" detalle="En Empleados, elige a quiénes evaluar y pulsa «Agendar jornada»."
             extra={puede('puede_crear_citas') ? <Boton variante="primary" tamano="sm" icono="hard-hat" onClick={irEmpleados}>Elegir empleados</Boton> : undefined} />
-        : <Filas etiqueta="Jornadas" cols="minmax(14rem, 2fr) minmax(9rem, 1.1fr) minmax(10rem, 1.2fr) minmax(9rem, 1fr) minmax(6rem, .7fr) 5.5rem"
+        : <Tabla etiqueta="Jornadas" cols="minmax(14rem, 2fr) minmax(9rem, 1.1fr) minmax(10rem, 1.2fr) minmax(9rem, 1fr) minmax(6rem, .7fr) 5.5rem"
             cabeceras={['Jornada', 'Lugar', 'Servicio y médico', 'Avance', 'Estado']}>
             {datos.filas.map((j) => { const t = TONO[j.estado] ?? ['', j.estado];
               return (
@@ -63,7 +63,7 @@ export function Jornadas({ id, correo, irEmpleados }: { id: number; correo: bool
                     <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => menu(x.currentTarget, j)} />
                   </div>
                 </div>); })}
-          </Filas>}
+          </Tabla>}
       <ModalDetalleJornada empresa={id} jornada={ver} onCerrar={() => setVer(null)} />
     </section>
   );

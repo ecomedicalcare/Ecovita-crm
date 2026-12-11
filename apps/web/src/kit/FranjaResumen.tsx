@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Boton } from './Boton';
 import { Cifras, CifrasGrandes, type Cifra } from './Cifras';
 import { Panel } from './Panel';
-import { TarjetasCifra } from './TarjetasCifra';
+import { TarjetasCifra } from '@/components/ecognia/TarjetaCifra';
 
 /**
  * Cifras con su «Resumen» (plantilla de página, opción A de Carlos, 9-dic-2026): arriba solo las pastillas con las

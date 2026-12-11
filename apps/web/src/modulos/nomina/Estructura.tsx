@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Boton, BotonIcono, Celda, Filas, Icono, Vacio, confirmar, money, nf, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, Tabla, Icono, Vacio, confirmar, money, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESTRUCTURA, eliminarEstructura, estructura } from './api';
 import { TITULO } from './clases';
@@ -39,30 +39,30 @@ export function Estructura({ editar }: { editar: boolean }) {
   return (
     <section className="ck-apilado">
       <Bloque titulo="Departamentos" icono="folder-tree" tipo="departamento" editar={editar} nuevo={nuevo}>
-        {d.departamentos.length ? <Filas etiqueta="Departamentos" cols={`minmax(12rem, 2fr) minmax(7rem, 1fr)${A}`} cabeceras={['Departamento', 'Empleados']} acciones={editar}>
+        {d.departamentos.length ? <Tabla etiqueta="Departamentos" cols={`minmax(12rem, 2fr) minmax(7rem, 1fr)${A}`} cabeceras={['Departamento', { texto: 'Empleados', num: true }]} acciones={editar}>
           {d.departamentos.map((x) => <div key={x.id} role="row" className="ck-fila">
             <div className="ck-fila__main ck-fila__t" role="cell"><b>{x.nombre}</b></div>
-            <Celda etiqueta="Empleados"><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('departamento', x.id, x.nombre)}</div>)}
-        </Filas> : vacio('departamentos')}
+            <Celda etiqueta="Empleados" num><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('departamento', x.id, x.nombre)}</div>)}
+        </Tabla> : vacio('departamentos')}
       </Bloque>
       <Bloque titulo="Cargos y escala salarial" icono="briefcase-business" tipo="cargo" editar={editar} nuevo={nuevo}>
-        {d.cargos.length ? <Filas etiqueta="Cargos" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(12rem, 1.6fr) minmax(7rem, .7fr)${A}`}
+        {d.cargos.length ? <Tabla etiqueta="Cargos" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(12rem, 1.6fr) minmax(7rem, .7fr)${A}`}
           cabeceras={['Cargo', 'Departamento', 'Escala', 'Empleados']} acciones={editar}>
           {d.cargos.map((x) => <div key={x.id} role="row" className="ck-fila">
             <div className="ck-fila__main ck-fila__t" role="cell"><b>{x.nombre}</b></div>
             <Celda etiqueta="Departamento">{depNombre(x.departamento_id)}</Celda>
             <Celda etiqueta="Escala">{x.niveles.length ? <span className="tabular-nums">{x.niveles.length} {x.niveles.length === 1 ? 'nivel' : 'niveles'}:{' '}
               {money(Math.min(...x.niveles.map((n) => n.minimo)))} a {money(Math.max(...x.niveles.map((n) => n.maximo)))}</span> : 'Sin escala'}</Celda>
-            <Celda etiqueta="Empleados"><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('cargo', x.id, x.nombre)}</div>)}
-        </Filas> : vacio('cargos')}
+            <Celda etiqueta="Empleados" num><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('cargo', x.id, x.nombre)}</div>)}
+        </Tabla> : vacio('cargos')}
       </Bloque>
       <Bloque titulo="Centros de costo" icono="target" tipo="centro" editar={editar} nuevo={nuevo}>
-        {d.centros.length ? <Filas etiqueta="Centros de costo" cols={`minmax(6rem, .7fr) minmax(12rem, 2fr) minmax(7rem, 1fr)${A}`} cabeceras={['Código', 'Centro de costo', 'Empleados']} acciones={editar}>
+        {d.centros.length ? <Tabla etiqueta="Centros de costo" cols={`minmax(6rem, .7fr) minmax(12rem, 2fr) minmax(7rem, 1fr)${A}`} cabeceras={['Código', 'Centro de costo', 'Empleados']} acciones={editar}>
           {d.centros.map((x) => <div key={x.id} role="row" className="ck-fila">
             <div className="ck-fila__main ck-fila__t" role="cell"><b className="ck-code">{x.codigo}</b></div>
             <Celda etiqueta="Centro de costo">{x.nombre}</Celda>
-            <Celda etiqueta="Empleados"><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('centro', x.id, x.nombre)}</div>)}
-        </Filas> : vacio('centros de costo')}
+            <Celda etiqueta="Empleados" num><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('centro', x.id, x.nombre)}</div>)}
+        </Tabla> : vacio('centros de costo')}
       </Bloque>
       <ModalEstructura p={p} est={d} onCerrar={() => setP(null)} />
     </section>
