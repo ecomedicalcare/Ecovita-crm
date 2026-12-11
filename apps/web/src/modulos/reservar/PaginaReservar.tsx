@@ -14,7 +14,7 @@ import { Confirmar } from './Confirmar';
 import { PasoDatos } from './PasoDatos';
 import { PasoHorario } from './PasoHorario';
 import { PasoServicio } from './PasoServicio';
-import { BarraMovil, BotonFijo } from './Movil';
+import { BarraMovilReserva, BotonFijoReserva } from './Movil';
 import { Listo } from './Listo';
 import { ResumenReserva } from './ResumenReserva';
 import { PASOS, useReserva } from './useReserva';
@@ -82,7 +82,7 @@ export default function PaginaReservar() {
         cfg && !c.error && !r.hecho ? (
           <>
             <div aria-hidden className="box-content h-32 pb-zona-segura lg:hidden" />
-            <BotonFijo r={r} />
+            <BotonFijoReserva r={r} />
           </>
         ) : null
       }
@@ -105,7 +105,7 @@ export default function PaginaReservar() {
             'max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none max-md:backdrop-blur-none',
           )}
         >
-          <BarraMovil r={r} clinica={k?.nombre || 'Reserva de citas'} />
+          <BarraMovilReserva r={r} clinica={k?.nombre || 'Reserva de citas'} />
           <Pasos pasos={PASOS} actual={r.paso} abrir={r.setPaso} etiqueta="Pasos de la reserva" />
           <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
             {/* res-3: cada paso entra deslizándose de lado (al revés si se vuelve); sin movimiento si se pidió reducirlo. */}
