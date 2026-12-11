@@ -1,5 +1,5 @@
 {
- "total": 545,
+ "total": 542,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -45,7 +45,6 @@
   "apps/web/src/kit/graficas/imagen.ts": 1,
   "apps/web/src/kit/iconos/ilustraciones.generado.ts": 1,
   "apps/web/src/kit/tema.ts": 1,
-  "apps/web/src/lib/archivos.ts": 2,
   "apps/web/src/lib/consulta.ts": 1,
   "apps/web/src/lib/xlsx-hoja.ts": 1,
   "apps/web/src/marco/Marco.tsx": 2,
@@ -366,7 +365,7 @@
   "packages/shared/src/legal.ts": 1,
   "packages/shared/src/marco.ts": 4,
   "packages/shared/src/medicos.ts": 2,
-  "packages/shared/src/menu-ecognia.ts": 2,
+  "packages/shared/src/menu-ecognia.ts": 1,
   "packages/shared/src/notas-evolucion.ts": 1,
   "packages/shared/src/pacientes-ficha.ts": 1,
   "packages/shared/src/pacientes-form.ts": 1,
