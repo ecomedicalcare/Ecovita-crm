@@ -39,6 +39,6 @@ video con más reglas: pedírselo antes de res-2 y agregarlas a `reglas-espaciad
 | Ronda | Qué | Estado |
 |---|---|---|
 | res-1 | Datos: migración **099** con `finanzas.items.web_visible`, `web_categoria`, `web_preparacion`, `web_destacado`; `serviciosWeb()` solo lo visible; casillas en Configuración › servicios; arreglar el logo roto | ✅ 11-dic: la sección «Reserva en línea» va en el formulario de Ítems; al empezar solo se publican los servicios activos que crean cita |
-| res-2 | Escritorio y tablet: maqueta A con piezas del kit (`Pasos` nuevo de 4 tramos, resumen fijo), buscador y grupos | ⬜ |
+| res-2 | Escritorio y tablet: maqueta A con piezas del kit (`Pasos` nuevo de 4 tramos, resumen fijo), buscador y grupos | ✅ 11-dic: `components/ecognia/Pasos`, «Tu cita» fija a la derecha (debajo < 1024 px), buscador + «Más pedidos» + grupos con ícono, semana con «N horas» (`GET /api/publico/cita/semana`), Mañana/Tarde, primer hueco libre, `?paso=` con Atrás del navegador y foco al título. Sin el video de reglas (Carlos, 11-dic) |
 | res-3 | Celular estilo app: semana deslizable, pantallas que se deslizan, botón fijo con mini resumen | ⬜ |
 | res-4 | Confirmación (✓, boleto, .ics, cómo llegar) y pie con el logo Ecognia y su punto de fuga; `guardian-espaciado` + `unslop-ui --surface` + capturas antes/después (390, 768, 1440; claro y oscuro) | ⬜ |
