@@ -36,8 +36,11 @@ export const ReservaWebSchema = z
 export type ReservaWeb = z.infer<typeof ReservaWebSchema>;
 
 /** Lo que la página /reservar necesita para empezar (GET /api/publico/cita): nada privado. */
+/** res-1: un servicio que se ofrece en línea. `categoria` es su grupo; `preparacion`, lo que el paciente hace antes de venir. */
+export interface ServicioWeb { id: number; nombre: string; precio: number; duracion: number; categoria: string; preparacion: string; destacado: boolean }
+
 export interface ConfigReserva {
-  servicios: { id: number; nombre: string; precio: number; duracion: number }[];
+  servicios: ServicioWeb[];
   captcha: { tipo: 'turnstile' | 'recaptcha' | ''; sitekey: string };
   dias: { min: number; max: number };
   clinica: { nombre: string; logo: string; telefono: string; whatsapp: string; direccion: string };
