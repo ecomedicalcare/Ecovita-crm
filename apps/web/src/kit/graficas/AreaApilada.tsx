@@ -1,4 +1,5 @@
 import { memo, useCallback } from 'react';
+import { Vacio } from '@/components/ecognia/Vacio';
 import { cn } from '@/lib/utils';
 import { usePaleta } from '../usePaleta';
 import { cfgAreaApilada, totalEn, type SerieArea } from './areaApilada';
@@ -30,18 +31,20 @@ const numero = (v: number) => v.toLocaleString('es-DO');
 export const AreaApilada = memo(function AreaApilada({ etiquetas, series, etiqueta, formato = numero, className }: Props) {
   const pal = usePaleta();
   const cfg = useCallback(() => cfgAreaApilada(etiquetas, series, pal.series, formato), [etiquetas, series, formato, pal]);
+  // Sin datos: el vacío del kit en el mismo alto, para que la tarjeta no salte cuando lleguen
+  if (!etiquetas.length || !series.length) return <Vacio titulo="Sin datos en este período" className={cn('h-64', className)} />;
   return (
     <div className={cn('relative h-64', className)}>
       <Lienzo cfg={cfg} etiqueta={etiqueta} />
       {/* sr-only va en un div: una tabla no recorta su contenido y ensancharía la página a 240 px */}
+      {/* El nombre ya lo da el aria-label del lienzo: la tabla va sin caption para no leerlo dos veces */}
       <div className="sr-only"><table>
-        <caption>{etiqueta}</caption>
         <thead>
-          <tr><th scope="col">Período</th>{series.map((s) => <th key={s.nombre} scope="col">{s.nombre}</th>)}<th scope="col">Total</th></tr>
+          <tr><th scope="col">Período</th>{series.map((s, j) => <th key={j} scope="col">{s.nombre}</th>)}<th scope="col">Total</th></tr>
         </thead>
         <tbody>
           {etiquetas.map((e, i) => (
-            <tr key={e}><th scope="row">{e}</th>{series.map((s) => <td key={s.nombre}>{formato(s.valores[i] ?? 0)}</td>)}<td>{formato(totalEn(series, i))}</td></tr>
+            <tr key={i}><th scope="row">{e}</th>{series.map((s, j) => <td key={j}>{formato(s.valores[i] ?? 0)}</td>)}<td>{formato(totalEn(series, i))}</td></tr>
           ))}
         </tbody>
       </table></div>

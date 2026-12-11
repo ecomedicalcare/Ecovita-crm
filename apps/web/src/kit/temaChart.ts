@@ -10,14 +10,11 @@ import { REDUCIDO } from './formato';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type ChartLike = { defaults: any; register: (...p: any[]) => void };
 
-/** Valor de un token de estilos/tokens-graficas.css (ui-5); si la hoja aún no cargó, el valor de respaldo. */
-export function tokenGrafica(nombre: string, respaldo: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(nombre).trim() || respaldo;
-}
-
 /** Colores de Chart.js según el tema: salen de los tokens --graf-* (claro y oscuro están en la hoja). */
 export function colores() {
-  const t = tokenGrafica;
+  // Una sola lectura del estilo para los seis colores
+  const c = getComputedStyle(document.documentElement);
+  const t = (n: string, d: string) => c.getPropertyValue(n).trim() || d;
   return {
     texto: t('--graf-texto', '#475569'),
     grid: t('--graf-rejilla', 'rgb(100 116 139 / 0.12)'),
