@@ -48,8 +48,8 @@ html[data-motion="off"] :is(.px-hero__tile, .cx-hero__tile, .vd-hero__ico) { ani
 
 /* ── 14 · Pestañas «elásticas» (gooey): su CSS pasó a components/ecognia/puente-kit-3.css (plan CSS propio, fase A4) */
 
-@media print { .ck-actions, .ck-filters, .ck-tabs-wrap, .ck-pager, .ck-tools, .ck-drawer, .ck-drawer-ov, .ck-modal-ov, .ck-toasts { display: none !important; } }
+@media print { .ck-actions, .ck-filters, .ck-tabs-wrap, .ck-pager, .ck-tools, .ck-drawer, .ck-drawer-ov, .ck-modal-ov { display: none !important; } }
 @media (prefers-reduced-motion: reduce) {
-    .ck-page *, .ck-page *::before, .ck-page *::after, .ck-drawer, .ck-drawer *, .ck-modal-ov, .ck-modal, .ck-toast { animation: none !important; transition-duration: .01ms !important; }
+    .ck-page *, .ck-page *::before, .ck-page *::after, .ck-drawer, .ck-drawer *, .ck-modal-ov, .ck-modal { animation: none !important; transition-duration: .01ms !important; }
     .ck-row, .ck-pulse { opacity: 1 !important; transform: none !important; }
 }

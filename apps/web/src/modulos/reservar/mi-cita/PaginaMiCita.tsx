@@ -47,7 +47,7 @@ export default function PaginaMiCita() {
               { clave: 'Hora', valor: c.hora === '00:00' ? 'Por confirmar' : hora12(c.hora) },
               { clave: 'Estado', valor: ESTADO[c.estado] ?? c.estado },
             ]} />
-            {!c.editable && !m.hecho && <Aviso tono={c.estado === 'cancelada' ? 'neutro' : 'info'}>{c.motivo}{tel}</Aviso>}
+            {!c.editable && !m.hecho && <Aviso tono={c.estado === 'cancelada' ? 'aviso' : 'info'}>{c.motivo}{tel}</Aviso>}
 
             {c.editable && m.modo === 'ver' && (
               <div className={PIE}>

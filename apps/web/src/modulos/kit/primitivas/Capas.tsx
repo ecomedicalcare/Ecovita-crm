@@ -23,7 +23,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Toaster } from '@/components/ui/sonner';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Bloque, Fila } from './Bloque';
 
@@ -32,7 +31,6 @@ export function Capas() {
   const [modal, setModal] = useState(false);
   return (
     <TooltipProvider>
-      <Toaster position="bottom-right" />
       <Bloque
         titulo="Ventana (Dialog) y panel lateral (Sheet)"
         nota="Atrapan el foco, cierran con Escape y lo devuelven al botón que los abrió."

@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { ValidarEval } from '@ecovita/shared';
-import { Aviso } from '@/components/ecognia/Bloques';
+import { Aviso, type TonoAviso } from '@/components/ecognia/Bloques';
 import {
   CargandoValidacion, DatoValidacion, DatosValidacion, ErrorValidacion, EstadoValidacion, EtiquetaValidacion, IdValidacion,
   NotaValidacion, PaginaValidacion, SeccionValidacion, TarjetaValidacion, type TonoValidacion,
 } from '@/components/ecognia/Validacion';
-import type { Tono } from '@/components/ecognia/tonos';
 import { api, ErrorApi } from '@/lib/api';
 
 /**
@@ -20,7 +19,7 @@ const EST: Record<ValidarEval['estado'], [TonoValidacion, string, string, string
   anulada: ['peligro', 'ban', 'Evaluación anulada', 'Fue anulada por el centro médico y no tiene valor.'],
   sin_firmar: ['aviso', 'pen-line', 'Evaluación sin firmar', 'Se reabrió para corregirla y todavía no se ha vuelto a firmar.'],
 };
-const APTITUD: Record<string, Tono> = { apto: 'ok', apto_restricciones: 'aviso', pendiente: 'info', no_apto: 'peligro' };
+const APTITUD: Record<string, TonoAviso> = { apto: 'ok', apto_restricciones: 'aviso', pendiente: 'info', no_apto: 'peligro' };
 
 export default function PaginaValidarEval() {
   const [sp] = useSearchParams(), token = sp.get('token') ?? '';
