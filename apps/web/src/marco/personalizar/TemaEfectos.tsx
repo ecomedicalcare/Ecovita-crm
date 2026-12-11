@@ -39,6 +39,8 @@ export function TemaEfectos({ prefs, cambiar }: Props) {
       <Titulo>Densidad y contenedor</Titulo>
       <Opciones>{([['compacta', 'Compacta'], ['comoda', 'Cómoda'], ['amplia', 'Amplia']] as const).map(([v, l]) => op(prefs.densidad === v, () => cambiar('densidad', v), <Icono n="rows-3" />, l))}
         {op(prefs.contenedor === 'fluido', () => cambiar('contenedor', 'fluido'), <Icono n="maximize-2" />, 'Fluido')}{op(prefs.contenedor === 'encajado', () => cambiar('contenedor', 'encajado'), <Icono n="minimize-2" />, 'Encajado')}</Opciones>
+      <Titulo>Tamaño</Titulo>
+      <Opciones>{op(prefs.tamano !== 'grande', () => cambiar('tamano', 'normal'), <Icono n="type" />, 'Normal')}{op(prefs.tamano === 'grande', () => cambiar('tamano', 'grande'), <Icono n="zoom-in" />, 'Grande')}</Opciones>
       <Titulo>Efectos</Titulo>
       {EFECTOS.map(([k, t, d]) => <FilaInterruptor key={k} titulo={t} detalle={d} activo={!!prefs[k]} onCambiar={(v) => cambiar(k, v as never)} />)}
       {prefs.corriente && <CorrienteCfg prefs={prefs} cambiar={cambiar} />}

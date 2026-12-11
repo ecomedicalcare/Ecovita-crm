@@ -2,7 +2,8 @@
 
 Obligatorias en toda pantalla nueva, migrada o retocada de Ecognia, junto con el kit, `docs/marca-ecognia.md` y las
 reglas R1–R14 de `docs/plan-css-propio.md`. Las revisa el agente `guardian-espaciado` antes de cerrar cada ronda.
-**Mismo contenido y mismos colores: solo cambia el espacio.** Carlos mandará un video con más reglas; se agregan aquí.
+**Mismo contenido y mismos colores: solo cambia el espacio.** La escala 8/16/24 está en rem: crece con la pantalla
+(regla R2 de `sistema-ecognia.md`) y con la densidad de Personalizar. Carlos mandará un video con más reglas; se agregan aquí.
 
 ## A. Pantalla limpia (5 reglas)
 | # | Regla | Cómo se cumple en Ecognia (Tailwind v4, base 4 px) |
@@ -19,7 +20,7 @@ reglas R1–R14 de `docs/plan-css-propio.md`. Las revisa el agente `guardian-esp
 | T1 | **Todo en la rejilla de 8 pt.** | Alturas, anchos, rellenos y separaciones múltiplos de 8 (4 solo para ajustes ópticos de íconos). |
 | T2 | **24 px de relleno en cada lado** (16 en celular). | `p-6 max-sm:p-4`. |
 | T3 | **Una jerarquía clara:** imagen o ícono → título → detalles. | Un solo título (`font-semibold`), detalles en `text-muted-foreground` y más chicos; nada compite con el título. |
-| T4 | **Radio exterior = radio interior + relleno.** | Si el botón o la imagen de adentro tiene `rounded-lg` (8 px) y la tarjeta `p-4` (16), la tarjeta va con 24 px (el radio del kit que mida 24). Si el relleno es 24, la tarjeta lleva 32. Se usan los radios del kit (`tokens-linea.css`). |
+| T4 | **Radio exterior mayor que el interior, en la escala 8/16/24** (Carlos, 11-dic-2026, `sistema-ecognia.md` §99-1). | Botón y campo `rounded-md` (8), tarjeta `rounded-lg` (16), modal `rounded-xl` (24): el de afuera es un escalón más que el de adentro. Se usan los radios del kit (`tokens-linea.css`); nada de radios sueltos. |
 | T5 | **Una sola acción principal,** no tres. | Un botón lleno; lo demás es `outline`, `ghost` o enlace. Las acciones secundarias de una fila van al menú «⋯». |
 
 ## Cómo se revisa

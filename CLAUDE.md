@@ -116,6 +116,10 @@
   lados, botones táctiles de 48 px con 8 entre ellos, rejilla de 8 pt, radio exterior = interior + relleno y una sola
   acción principal. **Antes de cerrar cada ronda de interfaz corre el agente `guardian-espaciado`** y ponlo en el encargo
   de cada subagente que toque pantallas.
+- **Sistema Ecognia (Carlos, 11-dic-2026):** `docs/sistema-ecognia.md` junta todas las reglas (diseño, componentes,
+  CRM, API, arquitectura, datos, seguridad y rendimiento) con un código por regla y los principios en orden (P0
+  seguridad del paciente → P1 claridad → P2 eficiencia → P3 consistencia → P4 belleza). El agente
+  `perfeccionador-ecognia` se corre en modo «construir» al empezar cada ronda y en modo «revisar» antes de cerrarla.
 - **Gráficas 2D con su vista 3D (Carlos, 28-nov-2026):** toda gráfica de barras o mapa de calor del CRM lleva `Alternar`
   **2D · 3D** y la **burbuja de estado** como mini ventana emergente (el pico marcado; se abre al tocar, pasar o con
   teclado; una sola a la vez). Líneas y donas siguen en 2D. Piezas del kit `kit/graficas/` y `docs/flujo-migracion.md` §1i.

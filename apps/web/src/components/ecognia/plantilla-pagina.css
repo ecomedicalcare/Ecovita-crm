@@ -14,6 +14,36 @@
   }
 }
 
+/* R2 · Tamaño por resolución (Carlos, 11-dic-2026, docs/sistema-ecognia.md): en monitores grandes la letra base sube un
+   escalón y, como todo mide en rem, crecen parejo el texto, los espacios 8/16/24, los botones y el menú. Portátiles
+   (hasta 1536 px) 14 px · Full HD (1537–2199 px) 15 px · 2K y 4K (2200 px o más) 16 px. «Tamaño: grande» de
+   Personalizar sube un escalón más (también en el portátil). Por escalones, no fluido: entre dos medidas no cambia. */
+@media (width > 96rem) {
+  html {
+    font-size: 93.75%;
+  }
+}
+@media (width >= 137.5rem) {
+  html {
+    font-size: 100%;
+  }
+}
+@media (width >= 64rem) {
+  html[data-tamano='grande'] {
+    font-size: 93.75%;
+  }
+}
+@media (width > 96rem) {
+  html[data-tamano='grande'] {
+    font-size: 100%;
+  }
+}
+@media (width >= 137.5rem) {
+  html[data-tamano='grande'] {
+    font-size: 106.25%;
+  }
+}
+
 /* Página: un solo margen (el de <main>); la página ya no suma el suyo en escritorio */
 .ck-page {
   @apply lg:px-1 lg:pt-1 lg:pb-6;
