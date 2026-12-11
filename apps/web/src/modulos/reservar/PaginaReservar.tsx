@@ -78,14 +78,7 @@ export default function PaginaReservar() {
       provista="Reservas de"
       amplia
       movilApp={!!cfg && !c.error && !r.hecho}
-      abajo={
-        cfg && !c.error && !r.hecho ? (
-          <>
-            <div aria-hidden className="box-content h-32 pb-zona-segura lg:hidden" />
-            <BotonFijoReserva r={r} />
-          </>
-        ) : null
-      }
+      abajo={cfg && !c.error && !r.hecho ? <BotonFijoReserva r={r} /> : null}
     >
       {c.error ? (
         <ErrorValidacion

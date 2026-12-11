@@ -64,20 +64,23 @@ export function Pasos({
   // Con notas o acciones, en el celular van en columna para que se lean completas
   const rico = items.some((p) => p.nota || p.accion);
   const titulo = rotulo ?? (actual >= 0 && `Paso ${actual + 1} de ${items.length} · ${items[actual]?.t}`);
+  const avance = progreso == null ? null : Math.min(100, Math.max(0, Math.round(progreso)));
+  // Sin `abrir` los pasos solo informan (PACS): grupo con texto, no navegación con botones apagados
+  const Raiz = abrir ? 'nav' : 'div';
 
   return (
-    <nav aria-label={etiqueta} className={cn('grid gap-2', className)}>
-      {(titulo || progreso != null) && (
+    <Raiz aria-label={etiqueta} role={abrir ? undefined : 'group'} className={cn('grid gap-2', className)}>
+      {(titulo || avance != null) && (
         <p aria-live="polite" className={cn(ANTETITULO, 'm-0 flex justify-between gap-2')}>
           <span className="min-w-0 break-words">{titulo}</span>
-          {progreso != null && <b className="text-foreground tabular-nums">{progreso}%</b>}
+          {avance != null && <b className="text-foreground tabular-nums">{avance}%</b>}
         </p>
       )}
-      {progreso != null && (
+      {avance != null && (
         <div
           role="progressbar"
-          aria-label="Avance"
-          aria-valuenow={progreso}
+          aria-label={typeof rotulo === 'string' ? rotulo : 'Avance'}
+          aria-valuenow={avance}
           aria-valuemin={0}
           aria-valuemax={100}
           className="h-2 overflow-hidden rounded-full bg-primary/15"
@@ -85,7 +88,7 @@ export function Pasos({
           {/* El ancho es un dato, no un estilo: escala la barra completa */}
           <div
             className="h-full origin-left rounded-full bg-primary transition-transform duration-500"
-            style={{ transform: `scaleX(${progreso / 100})` }}
+            style={{ transform: `scaleX(${avance / 100})` }}
           />
         </div>
       )}
@@ -99,14 +102,16 @@ export function Pasos({
         {items.map((p, i) => {
           const e = estado(i),
             ahora = i === actual,
+            Caja = abrir ? 'button' : 'div',
             [ico, color] = ICONO[e] ?? ICONO.pendiente!;
           return (
-            <li key={`${i}-${p.t}`} className="grid min-w-0 content-start gap-2">
-              <button
-                type="button"
-                disabled={!abrible(i)}
-                aria-current={ahora ? 'step' : undefined}
-                onClick={() => abrir?.(i)}
+            <li
+              key={`${i}-${p.t}`}
+              aria-current={ahora ? 'step' : undefined}
+              className="grid min-w-0 content-start gap-2"
+            >
+              <Caja
+                {...(abrir ? { type: 'button' as const, disabled: !abrible(i), onClick: () => abrir(i) } : {})}
                 className={cn(
                   'w-full min-w-0 rounded-md text-left text-xs text-muted-foreground transition-colors disabled:cursor-default pointer-coarse:min-h-12',
                   abrible(i) && 'cursor-pointer hover:text-foreground',
@@ -119,7 +124,7 @@ export function Pasos({
                 )}
               >
                 {vertical ? (
-                  <Icono n={ico} className={cn('size-4 flex-none', ahora && e !== 'hecho' ? 'text-primary' : color)} />
+                  <Icono n={ico} className={cn('size-4 flex-none', ahora ? 'text-primary' : color)} />
                 ) : (
                   <span aria-hidden className={cn('h-1 rounded-full', BARRA[e])} />
                 )}
@@ -135,12 +140,12 @@ export function Pasos({
                   </span>
                   {p.nota && <span className="text-xs font-normal break-words text-muted-foreground">{p.nota}</span>}
                 </span>
-              </button>
+              </Caja>
               {p.accion}
             </li>
           );
         })}
       </ol>
-    </nav>
+    </Raiz>
   );
 }

@@ -51,7 +51,14 @@ export function Pasos({ e, puede, cambio }: { e: EstudioPacs; puede: boolean; ca
       nota: hecho && f ? fechaHora(f) : undefined,
       accion:
         avanza && i > act ? (
-          <Boton tamano="sm" variante="ghost" icono="arrow-right" onClick={() => void marcar(k)}>
+          <Boton
+            tamano="sm"
+            variante="ghost"
+            icono="arrow-right"
+            className="pointer-coarse:min-h-12"
+            aria-label={`Marcar como ${ESTADO_PACS[k].l}`}
+            onClick={() => void marcar(k)}
+          >
             Marcar
           </Boton>
         ) : undefined,
