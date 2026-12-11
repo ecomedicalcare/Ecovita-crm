@@ -1,8 +1,8 @@
 import { Icono } from '@/kit';
-import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { hora12 } from '@/components/ecognia/CamposTiempo';
+import { BarraMovil, BotonFijo } from '@/components/ecognia/BarraMovil';
 import { moneyCorto } from '@/kit/formato';
 import { diaCorto, deIso } from './fechas';
 import { PASOS, type Reserva } from './useReserva';
@@ -23,28 +23,15 @@ export function AccionPrincipal({ r, className }: { r: Reserva; className?: stri
   );
 }
 
-/**
- * res-3: barra de arriba del celular, estilo app: «Atrás» (al paso anterior), el nombre del paso y la clínica. Queda fija
- * al hacer scroll. En tablet y escritorio no se ve (la cabecera y «Tu cita» hacen ese trabajo).
- */
-export function BarraMovil({ r, clinica }: { r: Reserva; clinica: string }) {
+/** res-3: barra de arriba del celular con «Atrás» al paso anterior, el paso y la clínica (BarraMovil del kit). */
+export function BarraMovilReserva({ r, clinica }: { r: Reserva; clinica: string }) {
   return (
-    <div className="sticky top-0 z-20 -mx-4 -mt-4 flex items-center gap-2 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:-mt-6 sm:px-6 md:hidden">
-      <Button
-        variant="ghost"
-        size="icon"
-        className={cn('size-12 flex-none', r.paso === 0 && 'invisible')}
-        aria-label="Atrás"
-        disabled={r.paso === 0 || r.enviando}
-        onClick={r.volver}
-      >
-        <Icono n="arrow-left" />
-      </Button>
-      <div className="grid min-w-0">
-        <b className="truncate">{PASOS[r.paso]}</b>
-        <span className="truncate text-xs text-muted-foreground">{clinica}</span>
-      </div>
-    </div>
+    <BarraMovil
+      className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 sm:px-6"
+      titulo={PASOS[r.paso]}
+      subtitulo={clinica}
+      atras={{ onClick: r.volver, oculto: r.paso === 0, disabled: r.enviando }}
+    />
   );
 }
 
@@ -59,32 +46,12 @@ function mini(r: Reserva): [string, string] {
   return [s?.nombre ?? r.estudio.trim(), s?.precio ? moneyCorto(s.precio) : ''];
 }
 
-/**
- * res-3: botón fijo abajo en el celular, con el mini resumen de lo elegido encima. Respeta la zona segura del teléfono
- * (la barra de inicio) y no aparece si no hay acción en el paso.
- */
-export function BotonFijo({ r }: { r: Reserva }) {
-  const [izq, der] = mini(r);
+/** res-3: botón fijo abajo en el celular con el mini resumen (BotonFijo del kit); no aparece si el paso no tiene acción. */
+export function BotonFijoReserva({ r }: { r: Reserva }) {
   if (r.paso === 0 && r.sinBoton) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 pb-zona-segura backdrop-blur-md lg:hidden">
-      <div className="grid gap-2 p-4">
-        {izq && (
-          <p className="m-0 flex min-w-0 justify-between gap-2 text-sm text-muted-foreground">
-            <span className="truncate first-letter:uppercase">{izq}</span>
-            {der && <b className="flex-none text-foreground tabular-nums">{der}</b>}
-          </p>
-        )}
-        {/* En tablet no hay barra de arriba: «Atrás» va al lado de la acción principal. */}
-        <div className="flex gap-2">
-          {r.paso > 0 && (
-            <Button variant="ghost" size="lg" className="h-12 max-md:hidden" onClick={r.volver} disabled={r.enviando}>
-              <Icono n="arrow-left" /> Atrás
-            </Button>
-          )}
-          <AccionPrincipal r={r} className="h-12 flex-1" />
-        </div>
-      </div>
-    </div>
+    <BotonFijo resumen={mini(r)} atras={r.paso > 0 ? { onClick: r.volver, disabled: r.enviando } : undefined}>
+      <AccionPrincipal r={r} className="h-12 flex-1" />
+    </BotonFijo>
   );
 }
