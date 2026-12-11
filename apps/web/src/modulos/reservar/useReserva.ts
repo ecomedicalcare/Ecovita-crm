@@ -85,6 +85,8 @@ export function useReserva(cfg: ConfigReserva | undefined) {
   return {
     paso, setPaso: (n: number) => irA(n), item, elegirServicio, estudio, setEstudio, fecha, elegirFecha, hora, setHora, datos, cambiar,
     errores, enviando, hecho, captcha, servicio, puede, seguir, volver, enviar,
+    /** Paso 1 con lista: elegir ya avanza, así que no hace falta «Continuar» mientras no haya nada elegido. */
+    sinBoton: !!cfg?.servicios.length && !item,
   };
 }
 export type Reserva = ReturnType<typeof useReserva>;

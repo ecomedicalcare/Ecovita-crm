@@ -25,3 +25,13 @@ describe('servicios de la reserva', () => {
     expect(normalizar(' Ñandú ')).toBe('nandu');
   });
 });
+
+import { masMinutos, sumarDias } from '../src/modulos/reservar/fechas';
+describe('fechas de la reserva', () => {
+  it('suma minutos y días cruzando la hora y el mes', () => {
+    expect(masMinutos('09:30', 45)).toBe('10:15');
+    expect(masMinutos('11:50', 15)).toBe('12:05');
+    expect(sumarDias('2026-12-28', 7)).toBe('2027-01-04');
+    expect(sumarDias('2026-12-03', -7)).toBe('2026-11-26');
+  });
+});

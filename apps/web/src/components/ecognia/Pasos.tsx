@@ -26,7 +26,7 @@ export function Pasos({
       <p aria-live="polite" className={cn(ANTETITULO, 'm-0')}>
         Paso {actual + 1} de {pasos.length} · {pasos[actual]}
       </p>
-      <ol className="m-0 grid list-none grid-flow-col auto-cols-fr gap-2 p-0">
+      <ol className="m-0 grid list-none auto-cols-fr grid-flow-col gap-2 p-0">
         {pasos.map((t, i) => {
           const hecho = i < actual,
             ahora = i === actual;
@@ -38,7 +38,7 @@ export function Pasos({
                 aria-current={ahora ? 'step' : undefined}
                 onClick={() => abrir?.(i)}
                 className={cn(
-                  'grid w-full min-w-0 gap-2 rounded-md py-2 text-left text-xs text-muted-foreground transition-colors disabled:cursor-default',
+                  'grid w-full min-w-0 gap-2 rounded-md py-2 text-left text-xs text-muted-foreground transition-colors disabled:cursor-default pointer-coarse:min-h-12',
                   hecho && abrir && 'cursor-pointer hover:text-foreground',
                   ahora && 'font-semibold text-foreground',
                   FOCO,
@@ -48,8 +48,8 @@ export function Pasos({
                   aria-hidden
                   className={cn('h-1 rounded-full', hecho ? 'bg-primary' : ahora ? 'bg-primary/60' : 'bg-border')}
                 />
-                <span className="inline-flex min-w-0 items-center gap-1 break-words max-sm:sr-only">
-                  {hecho && <Icono n="check" className="size-3 flex-none" />}
+                <span className="inline-flex min-w-0 items-center gap-2 break-words max-sm:sr-only">
+                  {hecho && <Icono n="check" className="size-4 flex-none" />}
                   {t}
                 </span>
               </button>

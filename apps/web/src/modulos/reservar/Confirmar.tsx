@@ -22,7 +22,7 @@ export function Resumen({ r }: { r: Reserva }) {
 /** Paso 4: revisar los datos (el estudio, el día y la hora están en «Tu cita»), verificar que es una persona y enviar. */
 export function Confirmar({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
       <Pares items={[
         { clave: 'Paciente', valor: r.datos.nombre, fuerte: true },
         { clave: 'Teléfono', valor: r.datos.telefono },

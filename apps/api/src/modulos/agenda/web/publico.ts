@@ -88,15 +88,15 @@ export async function semanaReserva(desde: string, item: number): Promise<Semana
   const f0 = normalizarFecha(desde);
   if (!f0) throw new HttpError(422, 'Fecha inválida.', 'fecha');
   const dur = await duracionDe(item);
-  const dias: DiaSemanaReserva[] = [];
-  for (let i = 0; i < 7; i++) {
+  // Los 7 días a la vez (no uno tras otro): cada uno revisa si se puede reservar y cuenta sus horas libres.
+  const dias = await Promise.all(Array.from({ length: 7 }, async (_, i): Promise<DiaSemanaReserva> => {
     const d = new Date(`${f0}T00:00:00Z`);
     d.setUTCDate(d.getUTCDate() + i);
     const fecha = d.toISOString().slice(0, 10);
     const motivos = await revisarDia(fecha);
-    if (motivos.length) { dias.push({ fecha, libres: 0, primera: null, mensaje: motivos[0]! }); continue; }
+    if (motivos.length) return { fecha, libres: 0, primera: null, mensaje: motivos[0]! };
     const libres = (await disponibilidad(fecha, dur, null, null)).slots.filter((x) => x.disponible);
-    dias.push({ fecha, libres: libres.length, primera: libres[0]?.hora ?? null, mensaje: libres.length ? '' : 'Sin horas libres.' });
-  }
+    return { fecha, libres: libres.length, primera: libres[0]?.hora ?? null, mensaje: libres.length ? '' : 'Sin horas libres.' };
+  }));
   return { desde: f0, dias };
 }

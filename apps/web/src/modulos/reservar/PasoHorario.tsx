@@ -34,12 +34,12 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
       {s.error && <Aviso tono="peligro">{s.error}</Aviso>}
       {hueco?.primera && !(r.fecha === hueco.fecha && r.hora === hueco.primera) && (
         <Aviso tono="info" icono="zap" accion={<Button variant="soft" className="pointer-coarse:h-12" onClick={() => r.elegirFecha(hueco.fecha, hueco.primera!)}>Elegirlo</Button>}>
-          El primer hueco libre es el {diaLargo(hueco.fecha)} a las {hora12(hueco.primera)}.
+          El primer hueco libre es el {diaLargo(hueco.fecha)} a las {hora12(hueco.primera)}
         </Aviso>
       )}
       {s.datos && !hueco && <Aviso tono="aviso">No quedan horas libres esta semana. Mira la siguiente.</Aviso>}
       {r.fecha && (
-        <div className="grid gap-4">
+        <div className="grid gap-6">
           {h.cargando && <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-10 rounded-lg" />)}</div>}
           {h.error && <Aviso tono="peligro">{h.error}</Aviso>}
           {h.datos && !libres.length && <Aviso tono="aviso">{h.datos.mensaje || 'No quedan horas libres ese día. Elige otro día.'}</Aviso>}
