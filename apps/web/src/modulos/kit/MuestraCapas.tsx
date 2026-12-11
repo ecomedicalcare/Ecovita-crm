@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { abrirMenu, Boton, BotonIcono, confirmar, Icono, Modal, Panel, toast } from '@/kit';
+import { Campo, CampoArea, Seleccion } from '@/components/ecognia/Campos';
+import { Formulario, SeccionFormulario, useSalirSinGuardar } from '@/components/ecognia/Formulario';
 
 /** Muestra: modal con formulario, panel lateral, avisos de los cinco tipos y diálogo de confirmación. */
 export function MuestraCapas() {
   const [modal, setModal] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [sucio, setSucio] = useState(false);
+  const [categoria, setCategoria] = useState('insumos');
+  const salir = useSalirSinGuardar(sucio);
+  const cerrarModal = () => (setModal(false), setSucio(false));
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '1rem', marginTop: '1rem' }}>
@@ -71,7 +77,8 @@ export function MuestraCapas() {
 
       <Modal
         abierto={modal}
-        onCerrar={() => setModal(false)}
+        onCerrar={cerrarModal}
+        antesDeCerrar={salir}
         icono="package"
         titulo="Nuevo artículo"
         subtitulo="Así se ve un modal con formulario."
@@ -89,44 +96,41 @@ export function MuestraCapas() {
                     danger: true,
                     fn: async () => {
                       const r = await confirmar({ title: '¿Descartar el borrador?', text: 'Se perderá lo escrito.', confirmButtonText: 'Descartar', confirmButtonColor: 'danger' });
-                      if (r.isConfirmed) setModal(false);
+                      if (r.isConfirmed) cerrarModal();
                     },
                   },
                 ])
               }
             />
-            <Boton variante="ghost" onClick={() => setModal(false)}>
+            <Boton variante="ghost" onClick={async () => (await salir()) && cerrarModal()}>
               Cancelar
             </Boton>
-            <Boton variante="primary" icono="save" onClick={() => (setModal(false), toast('ok', 'Guardado'))}>
+            <Boton type="submit" form="kit-articulo" variante="primary" icono="save">
               Guardar
             </Boton>
           </div>
         }
       >
-        <fieldset className="ck-fieldset">
-          <legend>Identificación</legend>
-          <div className="ck-grid">
-            <div className="ck-field">
-              <label className="ck-label">
-                Nombre <span className="req">*</span>
-              </label>
-              <input className="ck-input" placeholder="Ej.: Guantes de nitrilo" data-autofocus />
-              <span className="ck-hint">Como aparecerá en la lista.</span>
-            </div>
-            <div className="ck-field">
-              <label className="ck-label">Categoría</label>
-              <select className="ck-select">
-                <option>Insumos</option>
-                <option>Medicamentos</option>
-              </select>
-            </div>
-            <div className="ck-field ck-span-all">
-              <label className="ck-label">Notas</label>
-              <textarea className="ck-textarea" />
-            </div>
-          </div>
-        </fieldset>
+        <Formulario id="kit-articulo" onSucio={setSucio} onGuardar={() => (toast('ok', 'Guardado'), cerrarModal())}>
+          <SeccionFormulario titulo="Identificación" columnas={2}>
+            <Campo name="nombre" etiqueta="Nombre" obligatorio placeholder="Ej.: Guantes de nitrilo" ayuda="Como aparecerá en la lista." data-autofocus />
+            <Seleccion
+              name="categoria"
+              etiqueta="Categoría"
+              valor={categoria}
+              onCambiar={setCategoria}
+              opciones={[
+                { valor: 'insumos', etiqueta: 'Insumos' },
+                { valor: 'medicamentos', etiqueta: 'Medicamentos' },
+              ]}
+            />
+          </SeccionFormulario>
+          <SeccionFormulario titulo="Contacto del proveedor" columnas={2}>
+            <Campo name="email" type="email" etiqueta="Correo" />
+            <Campo name="telefono" type="tel" etiqueta="Teléfono" />
+            <CampoArea name="notas" etiqueta="Notas" maxLength={300} className="sm:col-span-2" />
+          </SeccionFormulario>
+        </Formulario>
       </Modal>
 
       <Panel
