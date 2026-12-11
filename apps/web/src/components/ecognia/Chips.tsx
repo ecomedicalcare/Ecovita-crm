@@ -13,7 +13,7 @@ import { APAGADO, FOCO } from './tonos';
  * - `Opcion` dentro de `GrupoOpciones`: opción elegible en rejilla (horarios, métodos de pago, columnas).
  * - `Casilla`: el Checkbox de shadcn con su etiqueta.
  */
-const ELEGIDO = 'border-primary bg-muted text-foreground';
+export const ELEGIDO = 'border-primary bg-muted text-foreground';
 
 export function Chip({
   seleccionado,

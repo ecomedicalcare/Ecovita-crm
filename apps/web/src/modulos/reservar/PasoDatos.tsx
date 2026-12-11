@@ -5,7 +5,7 @@ import type { Reserva } from './useReserva';
 export function PasoDatos({ r }: { r: Reserva }) {
   const { datos: d, errores: e } = r;
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2">
       <Campo etiqueta="Nombre y apellido" obligatorio autoComplete="name" value={d.nombre} maxLength={120}
         onChange={(x) => r.cambiar('nombre', x.target.value)} error={e.nombre} className="sm:col-span-2" />
       <Campo etiqueta="Cédula o pasaporte" autoComplete="off" value={d.documento} maxLength={20}

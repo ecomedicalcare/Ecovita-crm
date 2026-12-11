@@ -46,6 +46,10 @@ export interface ConfigReserva {
   clinica: { nombre: string; logo: string; telefono: string; whatsapp: string; direccion: string };
 }
 
+/** res-2: una semana de la reserva (GET /api/publico/cita/semana): cuántas horas libres hay cada día y la primera. */
+export interface DiaSemanaReserva { fecha: string; libres: number; primera: string | null; mensaje: string }
+export interface SemanaReserva { desde: string; dias: DiaSemanaReserva[] }
+
 /** Horas del día (GET /api/publico/cita/horas): solo la hora y si está libre, nunca de quién es la cita. */
 export interface HorasReserva {
   fecha: string;

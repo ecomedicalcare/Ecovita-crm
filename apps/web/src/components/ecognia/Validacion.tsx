@@ -102,6 +102,7 @@ export function PaginaValidacion({
   sub,
   pie,
   provista = 'Verificación provista por',
+  amplia,
   children,
 }: {
   /** Título de la pestaña. */
@@ -113,12 +114,14 @@ export function PaginaValidacion({
   pie?: ReactNode;
   /** Comienzo de la línea del pie antes del nombre de la clínica (la reserva pública dice «Reservas de»). */
   provista?: string;
+  /** res-2: más ancha, para un contenido con resumen al lado (la reserva). */
+  amplia?: boolean;
   children: ReactNode;
 }) {
   useHojaAcceso(titulo);
   return (
     <div className="grid min-h-dvh justify-items-center p-3 text-foreground sm:p-6">
-      <main className="relative z-10 flex w-full max-w-170 min-w-0 flex-col gap-4">
+      <main className={cn('relative z-10 flex w-full min-w-0 flex-col gap-4', amplia ? 'max-w-280' : 'max-w-170')}>
         <Cabecera centro={centro} sub={sub} />
         {children}
         <Pie centro={centro} provista={provista}>

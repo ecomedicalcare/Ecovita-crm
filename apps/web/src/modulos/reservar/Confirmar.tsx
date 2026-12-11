@@ -19,11 +19,15 @@ export function Resumen({ r }: { r: Reserva }) {
   );
 }
 
-/** Paso 4: revisar, verificar que es una persona y enviar. */
+/** Paso 4: revisar los datos (el estudio, el día y la hora están en «Tu cita»), verificar que es una persona y enviar. */
 export function Confirmar({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   return (
-    <div className="grid gap-3">
-      <Resumen r={r} />
+    <div className="grid gap-4">
+      <Pares items={[
+        { clave: 'Paciente', valor: r.datos.nombre, fuerte: true },
+        { clave: 'Teléfono', valor: r.datos.telefono },
+        { clave: 'Correo', valor: r.datos.email },
+      ]} />
       <p className="m-0 text-sm text-muted-foreground">La cita queda pendiente hasta que la clínica te escriba o te llame para confirmarla.</p>
       {cfg.captcha.tipo && (
         <Captcha ref={r.captcha} tipo={cfg.captcha.tipo} sitekey={cfg.captcha.sitekey} accion="reserva" activo boton="Reservar cita" oscuro={temaAcceso() === 'dark'} />

@@ -1,4 +1,4 @@
-import type { ConfigReserva, HorasReserva } from '@ecovita/shared';
+import type { ConfigReserva, DiaSemanaReserva, HorasReserva, SemanaReserva } from '@ecovita/shared';
 import { env } from '@/lib/env';
 import { permitir } from '@/lib/limites';
 import { HttpError } from '@/lib/http';
@@ -71,7 +71,32 @@ export async function horasReserva(f: string, item: number): Promise<HorasReserv
   if (!fecha) throw new HttpError(422, 'Fecha inválida.', 'fecha');
   const motivos = await revisarDia(fecha);
   if (motivos.length) return { fecha, horas: [], mensaje: motivos[0]! };
-  const dur = (item && (await serviciosWeb()).find((s) => s.id === item)?.duracion) || (await cfgNum('slot_interval_minutos', 30, 5, 240));
-  const d = await disponibilidad(fecha, dur, null, null);
+  const d = await disponibilidad(fecha, await duracionDe(item), null, null);
   return { fecha, horas: d.slots.map((s) => ({ hora: s.hora, libre: s.disponible })), mensaje: d.slots.some((s) => s.disponible) ? '' : d.mensaje || 'No quedan horas libres ese día.' };
+}
+
+/** Minutos que ocupa el servicio elegido (o el intervalo de la agenda si no hay servicio). */
+async function duracionDe(item: number) {
+  return (item && (await serviciosWeb()).find((s) => s.id === item)?.duracion) || (await cfgNum('slot_interval_minutos', 30, 5, 240));
+}
+
+/**
+ * res-2: los 7 días desde `desde`, con cuántas horas libres tiene cada uno y la primera, para la semana de la reserva.
+ * Solo números y horas: nunca de quién son las citas.
+ */
+export async function semanaReserva(desde: string, item: number): Promise<SemanaReserva> {
+  const f0 = normalizarFecha(desde);
+  if (!f0) throw new HttpError(422, 'Fecha inválida.', 'fecha');
+  const dur = await duracionDe(item);
+  const dias: DiaSemanaReserva[] = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(`${f0}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + i);
+    const fecha = d.toISOString().slice(0, 10);
+    const motivos = await revisarDia(fecha);
+    if (motivos.length) { dias.push({ fecha, libres: 0, primera: null, mensaje: motivos[0]! }); continue; }
+    const libres = (await disponibilidad(fecha, dur, null, null)).slots.filter((x) => x.disponible);
+    dias.push({ fecha, libres: libres.length, primera: libres[0]?.hora ?? null, mensaje: libres.length ? '' : 'Sin horas libres.' });
+  }
+  return { desde: f0, dias };
 }
