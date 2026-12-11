@@ -2,7 +2,7 @@
 
 /* 1 · Etiquetas de color: en claro el texto se oscurece mezclando su color con el del texto (≥ 4.5:1); fondo y punto no cambian.
    Ojo: el kit va en @layer crm y las hojas de módulo le ganan; las etiquetas con color propio (.vd-cat, .cx-tipo) lo hacen en su regla. */
-:root:not([data-theme="dark"]) .ck-tag,
+:root:not([data-theme="dark"]) .ck-tag:not([class*="ck-tag--"]),
 :root:not([data-theme="dark"]) .cx-tipo { color: color-mix(in srgb, var(--k) 68%, var(--ck-text)); }
 
 /* 2 · Toque en pantallas táctiles: botones y campos llegan a 44 px y los interruptores a 24 (M2, 7-dic-2026; escritorio no cambia) */

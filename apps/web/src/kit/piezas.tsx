@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react';
 import { nf, REDUCIDO } from './formato';
 import { Icono } from './Icono';
+import { Vacio as VacioEcognia } from '@/components/ecognia/Vacio';
 
 /**
  * Piezas pequeñas del kit (crm-kit.js / crm-kit.css):
@@ -100,16 +101,9 @@ export const FilasCargando = ({ columnas, filas = 5 }: { columnas: number; filas
   </>
 );
 
-/** Estado vacío .ck-empty (ícono con forma orgánica, título, detalle y extra opcional). */
+/** Estado vacío (ui-3 D4): la pieza `components/ecognia/Vacio` con la forma de uso de siempre (`error`, `extra`). */
 export const Vacio = ({ icono, titulo, detalle, extra, error }: { icono: string; titulo: string; detalle?: string; extra?: ReactNode; error?: boolean }) => (
-  <div className={`ck-empty ${error ? 'ck-empty--err' : ''}`}>
-    <div className="ck-empty__ico">
-      <Icono n={icono} />
-    </div>
-    <div className="ck-empty__t">{titulo}</div>
-    {detalle && <div className="ck-empty__s">{detalle}</div>}
-    {extra}
-  </div>
+  <VacioEcognia caso={error ? 'error' : 'vacio'} icono={icono} titulo={titulo} detalle={detalle} accion={extra} />
 );
 
 /** Fila de tabla con estado vacío (CK.vacio). */

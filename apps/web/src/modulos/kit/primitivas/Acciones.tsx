@@ -1,6 +1,6 @@
 import { Loader2Icon, PlusIcon, Trash2Icon, PencilIcon, DownloadIcon } from 'lucide-react';
 import { Boton, BotonIcono } from '@/kit';
-import { Badge } from '@/components/ui/badge';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { Button } from '@/components/ui/button';
 import { Bloque, Fila } from './Bloque';
 
@@ -83,13 +83,13 @@ export function Acciones() {
         }
       />
       <Bloque
-        titulo="Etiqueta (Badge)"
+        titulo="Insignia"
         nueva={
           <Fila>
-            <Badge>Activa</Badge>
-            <Badge variant="secondary">Borrador</Badge>
-            <Badge variant="outline">Sin enviar</Badge>
-            <Badge variant="destructive">Anulada</Badge>
+            <Insignia tono="ok">Activa</Insignia>
+            <Insignia>Borrador</Insignia>
+            <Insignia tono="aviso">Sin enviar</Insignia>
+            <Insignia tono="peligro">Anulada</Insignia>
           </Fila>
         }
         vieja={
