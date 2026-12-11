@@ -30,7 +30,7 @@
   --cab-bg: color-mix(in srgb, var(--ck-acc) 9%, var(--ck-soft)); --cab-bd: color-mix(in srgb, var(--ck-acc) 22%, var(--ck-line));
   --cab-tx: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-text));
   background: var(--cab-bg); border: 1px solid var(--cab-bd); color: var(--cab-tx); box-shadow: var(--ck-hi);
-  font-size: .66rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 800; padding-block: .62rem; animation: none;
+  font-size: var(--text-etiqueta); line-height: var(--text-etiqueta--line-height); font-weight: 600; padding-block: .62rem; /* tamaño de etiqueta, sin mayúsculas (Carlos, 11-dic) */ animation: none;
 }
 [data-theme="dark"] .ck-fila.is-cab, [data-theme="dark"] .ck-cab-tabla, [data-theme="dark"] .dm-fila.is-cab, [data-theme="dark"] .vd-fila.is-cab {
   --cab-bg: var(--ck-soft); --cab-bd: var(--ck-line); --cab-tx: color-mix(in srgb, var(--ck-acc) 25%, var(--ck-muted));

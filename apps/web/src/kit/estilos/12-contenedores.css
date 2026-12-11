@@ -33,7 +33,7 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 .ck-card[role="search"] :is(.ck-input, .ck-select):focus { background: var(--ck-card); }
 
 /* ── 2 · Tabla con el aspecto del CRM (ck-tablecard) ─────────────────────────────────────────── */
-.ck-lista { padding: 0; gap: 0; overflow: hidden; border-radius: 22px; container: cklista / inline-size; }
+.ck-lista { padding: 0; gap: 0; overflow: hidden; border-radius: var(--radius-lg); /* 16 px (Carlos, 11-dic) */ container: cklista / inline-size; }
 .ck-lista > .ck-lista__tools {
   min-height: 0; padding: .8rem 1rem; border-bottom: 1px solid var(--ck-line);
   background: linear-gradient(180deg, var(--ck-soft), transparent);
@@ -49,7 +49,7 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 .ck-fila:not(.is-cab)::before { left: 0; top: 24%; bottom: 24%; width: 3px; border-radius: 0 3px 3px 0; }
 .ck-fila.is-cab {
   padding-block: .7rem; background: var(--ck-soft);
-  border-bottom: 1px solid var(--ck-line); font-size: .66rem; letter-spacing: .07em; font-weight: 800;
+  border-bottom: 1px solid var(--ck-line);
 }
 .ck-filas > .ck-fila:last-child { border-bottom: 0; }
 .ck-fila.is-sel { border-color: var(--ck-line); background: color-mix(in srgb, var(--ck-acc) 9%, transparent); }
@@ -63,8 +63,8 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 /* Tarjetas cuando la lista no cabe en su ancho: separadas y con aire dentro de la tarjeta grande */
 @container ckfilas (max-width: 56rem) {
   .ck-filas { padding: 1rem; gap: .5rem; }
-  .ck-fila.is-cab { border-radius: 12px; border: 1px solid var(--ck-line); }
-  .ck-fila:not(.is-cab) { border-radius: 16px; border: 1px solid var(--ck-line); background: var(--ck-card); }
+  .ck-fila.is-cab { border-radius: var(--radius-md); border: 1px solid var(--ck-line); }
+  .ck-fila:not(.is-cab) { border-radius: var(--radius-md); border: 1px solid var(--ck-line); background: var(--ck-card); }
   .ck-fila:not(.is-cab)::before { top: 18%; bottom: 18%; border-radius: 3px; }
   .ck-filas > .ck-fila:last-child { border-bottom: 1px solid var(--ck-line); }
 }
