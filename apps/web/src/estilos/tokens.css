@@ -215,6 +215,10 @@
   grid-template-rows: auto auto 1fr;
 }
 /* El mismo radio que el contenedor (área con scroll de shadcn). */
+/* Relleno inferior de la zona segura del teléfono (barra de inicio del iPhone) para barras fijas abajo (res-3). */
+@utility pb-zona-segura {
+  padding-bottom: env(safe-area-inset-bottom);
+}
 @utility rounded-heredado {
   border-radius: inherit;
 }

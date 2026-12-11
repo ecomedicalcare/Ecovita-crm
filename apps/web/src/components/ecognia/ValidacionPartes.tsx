@@ -31,7 +31,7 @@ export function TarjetaValidacion({ children, className }: { children: ReactNode
   return (
     <article
       className={cn(
-        'overflow-hidden rounded-3xl border border-border/80 bg-card/90 pb-1 shadow-lg backdrop-blur-xl animable:animate-entra',
+        'overflow-hidden rounded-2xl border border-border/80 bg-card/90 pb-1 shadow-lg backdrop-blur-xl animable:animate-entra',
         className,
       )}
     >
@@ -58,7 +58,7 @@ export function EstadoValidacion({
     <div
       role="status"
       className={cn(
-        'mx-3 mt-3 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border p-4 max-sm:flex-col max-sm:text-center sm:mx-4 sm:mt-4',
+        'mx-2 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border p-4 max-sm:flex-col max-sm:text-center',
         SUAVE[tono],
       )}
     >

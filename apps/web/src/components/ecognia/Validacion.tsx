@@ -30,9 +30,9 @@ export interface CentroPublico {
 }
 
 /** Vidrio de las tarjetas: deja ver la red de fondo sin perder contraste. */
-export const VIDRIO = 'rounded-3xl border border-border/80 bg-card/90 shadow-lg backdrop-blur-xl';
+export const VIDRIO = 'rounded-2xl border border-border/80 bg-card/90 shadow-lg backdrop-blur-xl';
 
-function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }) {
+function Cabecera({ centro, sub, className }: { centro: CentroPublico | null; sub: string; className?: string }) {
   // res-1: si el logo no carga (ruta vieja o archivo borrado), queda el nombre de la clínica en vez de una imagen rota
   const [fallo, setFallo] = useState(false);
   const logo = centro?.logo && !fallo ? urlLogoPublico(centro.logo) : null;
@@ -43,7 +43,13 @@ function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }
     centro?.direccion && { i: 'map-pin', t: centro.direccion },
   ].filter(Boolean) as { i: string; t: string }[];
   return (
-    <header className={cn(VIDRIO, 'grid justify-items-center gap-2 p-6 text-center max-sm:p-4 animable:animate-entra')}>
+    <header
+      className={cn(
+        VIDRIO,
+        'grid justify-items-center gap-2 p-6 text-center max-sm:p-4 animable:animate-entra',
+        className,
+      )}
+    >
       {/* El logo es el de la clínica; si no subió uno, basta su nombre. Sin clínica todavía (cargando, error), Ecognia. */}
       {(logo || !centro?.nombre) && (
         <span data-logo-acceso className="inline-flex items-center">
@@ -103,6 +109,8 @@ export function PaginaValidacion({
   pie,
   provista = 'Verificación provista por',
   amplia,
+  movilApp,
+  abajo,
   children,
 }: {
   /** Título de la pestaña. */
@@ -116,17 +124,22 @@ export function PaginaValidacion({
   provista?: string;
   /** res-2: más ancha, para un contenido con resumen al lado (la reserva). */
   amplia?: boolean;
+  /** res-3: en celular la página trae su propia barra de arriba (estilo app): la cabecera grande se oculta. */
+  movilApp?: boolean;
+  /** res-3: lo que va después del pie (el espacio y la barra fija de abajo), para que nada tape el pie. */
+  abajo?: ReactNode;
   children: ReactNode;
 }) {
   useHojaAcceso(titulo);
   return (
-    <div className="grid min-h-dvh justify-items-center p-3 text-foreground sm:p-6">
+    <div className="grid min-h-dvh justify-items-center p-4 text-foreground sm:p-6">
       <main className={cn('relative z-10 flex w-full min-w-0 flex-col gap-4', amplia ? 'max-w-280' : 'max-w-170')}>
-        <Cabecera centro={centro} sub={sub} />
+        <Cabecera centro={centro} sub={sub} className={cn(movilApp && 'max-md:hidden')} />
         {children}
         <Pie centro={centro} provista={provista}>
           {pie}
         </Pie>
+        {abajo}
       </main>
     </div>
   );
