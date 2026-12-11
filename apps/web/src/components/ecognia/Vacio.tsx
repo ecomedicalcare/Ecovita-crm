@@ -50,16 +50,16 @@ export function Vacio({
         {detalle && <p className="m-0 text-sm text-muted-foreground">{detalle}</p>}
       </div>
       {(accion || onLimpiar || onReintentar) && (
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="flex flex-wrap justify-center gap-2 pointer-coarse:*:min-h-12">
           {caso === 'sinResultados' && onLimpiar && (
-            <Button variant="outline" className="pointer-coarse:min-h-12" onClick={onLimpiar}>
+            <Button variant="outline" onClick={onLimpiar}>
               <Icono n="filter-x" /> Limpiar filtros
             </Button>
           )}
           {error && onReintentar && (
             <Button
               variant="outline"
-              className="pointer-coarse:min-h-12"
+
               data-ck-retry
               onClick={() => void onReintentar()}
             >

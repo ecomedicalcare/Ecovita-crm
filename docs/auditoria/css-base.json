@@ -3,12 +3,12 @@
   "totales": {
     "hojas": 189,
     "lineas": 15044,
-    "hex": 2256,
+    "hex": 2247,
     "important": 256,
     "medias": 607,
     "lineasPhp": 2452,
     "hojasEnModulos": 99,
-    "variablesUnicas": 679,
+    "variablesUnicas": 680,
     "clasesPisadas": 172,
     "estiloEnLinea": 548,
     "hexEnTsxModulos": 402,
@@ -39,7 +39,7 @@
     "kit": {
       "hojas": 20,
       "lineas": 1274,
-      "hex": 149,
+      "hex": 140,
       "important": 18,
       "medias": 42
     },
@@ -73,7 +73,7 @@
     },
     "nuevo": {
       "hojas": 20,
-      "lineas": 2984,
+      "lineas": 2988,
       "hex": 120,
       "important": 9,
       "medias": 45
