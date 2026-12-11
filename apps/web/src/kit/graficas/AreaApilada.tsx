@@ -33,7 +33,8 @@ export const AreaApilada = memo(function AreaApilada({ etiquetas, series, etique
   return (
     <div className={cn('relative h-64', className)}>
       <Lienzo cfg={cfg} etiqueta={etiqueta} />
-      <table className="sr-only">
+      {/* sr-only va en un div: una tabla no recorta su contenido y ensancharía la página a 240 px */}
+      <div className="sr-only"><table>
         <caption>{etiqueta}</caption>
         <thead>
           <tr><th scope="col">Período</th>{series.map((s) => <th key={s.nombre} scope="col">{s.nombre}</th>)}<th scope="col">Total</th></tr>
@@ -43,7 +44,7 @@ export const AreaApilada = memo(function AreaApilada({ etiquetas, series, etique
             <tr key={e}><th scope="row">{e}</th>{series.map((s) => <td key={s.nombre}>{formato(s.valores[i] ?? 0)}</td>)}<td>{formato(totalEn(series, i))}</td></tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 });

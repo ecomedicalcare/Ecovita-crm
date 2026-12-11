@@ -14,6 +14,10 @@ describe('ui-5: área apilada', () => {
     const c = cfgAreaApilada(['jul'], [{ nombre: 'A', valores: [1], color: '#ff0000' }, { nombre: 'B', valores: [2] }, { nombre: 'C', valores: [3] }], ['#00ff00', '#0000ff'], f)!;
     expect(c.data.datasets.map((d) => d.borderColor)).toEqual(['#ff0000', '#0000ff', '#00ff00']);
   });
+  it('con la paleta del tema, la 3.ª serie (final del degradado) pasa al final', () => {
+    const c = cfgAreaApilada(['jul'], series, ['#111111', '#222222', '#333333', '#444444'], f)!;
+    expect(c.data.datasets.map((d) => d.borderColor)).toEqual(['#111111', '#222222', '#444444']);
+  });
   it('sin etiquetas o sin partes deja el lienzo vacío', () => {
     expect(cfgAreaApilada([], series, ['#000'], f)).toBeNull();
     expect(cfgAreaApilada(['jul'], [], ['#000'], f)).toBeNull();
