@@ -92,7 +92,7 @@ export function Pasos({
       <ol
         className={cn(
           'm-0 grid list-none gap-2 p-0',
-          vertical ? 'grid-flow-row' : 'auto-cols-fr grid-flow-col',
+          vertical ? '-mx-2 grid-flow-row' : 'auto-cols-fr grid-flow-col',
           !vertical && rico && 'max-sm:grid-flow-row',
         )}
       >
@@ -123,7 +123,7 @@ export function Pasos({
                 ) : (
                   <span aria-hidden className={cn('h-1 rounded-full', BARRA[e])} />
                 )}
-                <span className={cn('grid min-w-0 gap-1', !vertical && !rico && 'max-sm:sr-only')}>
+                <span className={cn('grid min-w-0 gap-2', !vertical && !rico && 'max-sm:sr-only')}>
                   <span className="inline-flex min-w-0 items-center gap-2 break-words">
                     {!vertical && (e === 'hecho' || e === 'detenido') && (
                       <Icono
