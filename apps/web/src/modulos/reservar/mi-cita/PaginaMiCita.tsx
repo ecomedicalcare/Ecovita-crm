@@ -31,13 +31,13 @@ export default function PaginaMiCita() {
         : m.cita.error ? <ErrorValidacion titulo="No se pudo abrir tu cita" mensaje={m.cita.error} ayuda="Revisa que el enlace esté completo o llama a la clínica." />
         : !c ? <CargandoValidacion texto="Cargando tu cita…" />
         : (
-          <section className={cn(VIDRIO, 'grid gap-5 px-4 py-5 sm:px-7 sm:py-6')}>
+          <section className={cn(VIDRIO, 'grid gap-6 p-6 max-sm:p-4')}>
             {m.hecho && (
               <Aviso tono="ok" titulo={m.hecho.estado === 'cancelada' ? 'Cita cancelada' : 'Cita cambiada'}>
                 La clínica ya recibió el aviso.
               </Aviso>
             )}
-            <div className="grid gap-1">
+            <div className="grid gap-2">
               <h1 className="m-0 text-lg font-bold tracking-tight">{c.nombre ? `Hola, ${c.nombre}` : 'Tu cita'}</h1>
               <p className="m-0 text-sm text-muted-foreground">Cita número <b className="text-foreground tabular-nums">#{c.id}</b>{k?.nombre ? ` en ${k.nombre}` : ''}.</p>
             </div>

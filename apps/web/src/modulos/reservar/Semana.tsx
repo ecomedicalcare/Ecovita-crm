@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { SemanaReserva } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { Button } from '@/components/ui/button';
@@ -11,37 +12,99 @@ import { deIso, diaCorto, diaLargo, mesDe } from './fechas';
  * res-2: la semana de la reserva, con cuántas horas libres tiene cada día. Los días sin horas quedan apagados y lo dicen
  * con texto (no solo con el color). Las flechas cambian de semana dentro de los días que permite la clínica.
  */
-export function Semana({ desde, datos, cargando, fecha, elegir, antes, despues }: {
-  desde: string; datos: SemanaReserva | undefined; cargando: boolean; fecha: string; elegir: (f: string) => void;
-  antes: (() => void) | null; despues: (() => void) | null;
+export function Semana({
+  desde,
+  datos,
+  cargando,
+  fecha,
+  elegir,
+  antes,
+  despues,
+}: {
+  desde: string;
+  datos: SemanaReserva | undefined;
+  cargando: boolean;
+  fecha: string;
+  elegir: (f: string) => void;
+  antes: (() => void) | null;
+  despues: (() => void) | null;
 }) {
+  const fila = useRef<HTMLDivElement>(null);
+  // res-3: en celular la fila se desliza; el día elegido se trae a la vista solo de lado (sin mover la página).
+  useEffect(() => {
+    const caja = fila.current,
+      dia = caja?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!caja || !dia) return;
+    const izq = dia.offsetLeft - caja.offsetLeft,
+      der = izq + dia.offsetWidth;
+    if (izq < caja.scrollLeft || der > caja.scrollLeft + caja.clientWidth) caja.scrollTo({ left: izq - 8 });
+  }, [fecha, datos]);
   return (
     <div className="grid gap-2">
       <div className="flex items-center justify-between gap-2">
         <p className="m-0 text-sm font-semibold first-letter:uppercase">{mesDe(desde)}</p>
         <div className="flex gap-2">
-          <Button variant="outline" size="icon" className="pointer-coarse:size-12" aria-label="Semana anterior" disabled={!antes} onClick={() => antes?.()}><Icono n="chevron-left" /></Button>
-          <Button variant="outline" size="icon" className="pointer-coarse:size-12" aria-label="Semana siguiente" disabled={!despues} onClick={() => despues?.()}><Icono n="chevron-right" /></Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="pointer-coarse:size-12"
+            aria-label="Semana anterior"
+            disabled={!antes}
+            onClick={() => antes?.()}
+          >
+            <Icono n="chevron-left" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="pointer-coarse:size-12"
+            aria-label="Semana siguiente"
+            disabled={!despues}
+            onClick={() => despues?.()}
+          >
+            <Icono n="chevron-right" />
+          </Button>
         </div>
       </div>
-      <div role="group" aria-label="Día" className="flex snap-x gap-2 overflow-x-auto pb-2">
+      <div ref={fila} role="group" aria-label="Día" className="flex snap-x gap-2 overflow-x-auto pb-2">
         {cargando || !datos
           ? Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="h-20 min-w-16 flex-1 rounded-lg" />)
           : datos.dias.map((d) => {
-              const elegido = d.fecha === fecha, libre = d.libres > 0;
+              const elegido = d.fecha === fecha,
+                libre = d.libres > 0;
               return (
-                <button key={d.fecha} type="button" aria-pressed={elegido} disabled={!libre} onClick={() => elegir(d.fecha)}
+                <button
+                  key={d.fecha}
+                  type="button"
+                  aria-pressed={elegido}
+                  disabled={!libre}
+                  onClick={() => elegir(d.fecha)}
                   aria-label={`${diaLargo(d.fecha)}: ${libre ? `${d.libres} horas libres` : d.mensaje || 'sin horas libres'}`}
                   className={cn(
                     'grid min-h-20 min-w-16 flex-1 snap-start content-center justify-items-center gap-2 rounded-lg border p-2 text-center transition-colors',
                     elegido ? cn(ELEGIDO, 'inset-ring-1 inset-ring-primary') : 'border-border bg-card hover:bg-muted',
                     'disabled:cursor-default disabled:bg-transparent disabled:opacity-50 disabled:hover:bg-transparent',
                     FOCO,
-                  )}>
+                  )}
+                >
                   <span className="text-xs text-muted-foreground uppercase">{diaCorto(d.fecha)}</span>
                   <b className="text-lg leading-none tabular-nums">{deIso(d.fecha).getDate()}</b>
-                  <span className={cn('text-xs', libre ? 'font-semibold text-primary dark:text-primary-claro' : 'text-muted-foreground')}>
-                    {libre ? `${d.libres} ${d.libres === 1 ? 'hora' : 'horas'}` : 'Sin horas'}
+                  <span
+                    className={cn(
+                      'text-xs',
+                      libre ? 'font-semibold text-primary dark:text-primary-claro' : 'text-muted-foreground',
+                    )}
+                  >
+                    {libre ? (
+                      <>
+                        <span className="sm:hidden">{d.libres} h</span>
+                        <span className="max-sm:hidden">
+                          {d.libres} {d.libres === 1 ? 'hora' : 'horas'}
+                        </span>
+                      </>
+                    ) : (
+                      'Sin horas'
+                    )}
                   </span>
                 </button>
               );

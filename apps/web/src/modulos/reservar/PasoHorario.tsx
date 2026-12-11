@@ -40,7 +40,7 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
       {s.datos && !hueco && <Aviso tono="aviso">No quedan horas libres esta semana. Mira la siguiente.</Aviso>}
       {r.fecha && (
         <div className="grid gap-6">
-          {h.cargando && <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-10 rounded-lg" />)}</div>}
+          {h.cargando && <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-10 rounded-lg pointer-coarse:h-12" />)}</div>}
           {h.error && <Aviso tono="peligro">{h.error}</Aviso>}
           {h.datos && !libres.length && <Aviso tono="aviso">{h.datos.mensaje || 'No quedan horas libres ese día. Elige otro día.'}</Aviso>}
           {grupos.map(([t, hs]) => hs.length > 0 && (
