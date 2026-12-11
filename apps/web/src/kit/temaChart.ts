@@ -10,11 +10,22 @@ import { REDUCIDO } from './formato';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type ChartLike = { defaults: any; register: (...p: any[]) => void };
 
+/** Valor de un token de estilos/tokens-graficas.css (ui-5); si la hoja aún no cargó, el valor de respaldo. */
+export function tokenGrafica(nombre: string, respaldo: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(nombre).trim() || respaldo;
+}
+
+/** Colores de Chart.js según el tema: salen de los tokens --graf-* (claro y oscuro están en la hoja). */
 export function colores() {
-  const oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
-  return oscuro
-    ? { texto: '#cbd5e1', grid: 'rgba(255,255,255,.07)', ttBg: 'rgba(30,41,59,.95)', ttTitulo: '#f1f5f9', ttCuerpo: '#cbd5e1', ttBorde: 'rgba(255,255,255,.12)' }
-    : { texto: '#475569', grid: 'rgba(100,116,139,.12)', ttBg: 'rgba(255,255,255,.96)', ttTitulo: '#0f172a', ttCuerpo: '#334155', ttBorde: 'rgba(148,163,184,.40)' };
+  const t = tokenGrafica;
+  return {
+    texto: t('--graf-texto', '#475569'),
+    grid: t('--graf-rejilla', 'rgb(100 116 139 / 0.12)'),
+    ttBg: t('--graf-globo-fondo', '#fff'),
+    ttTitulo: t('--graf-globo-titulo', '#0f172a'),
+    ttCuerpo: t('--graf-globo-texto', '#334155'),
+    ttBorde: t('--graf-globo-borde', 'rgb(148 163 184 / 0.4)'),
+  };
 }
 
 /** '#10b981' → 'rgba(16,185,129,a)'. Cualquier otro formato se devuelve igual. */
