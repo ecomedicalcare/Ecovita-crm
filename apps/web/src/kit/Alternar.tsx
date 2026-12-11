@@ -33,7 +33,7 @@ export function Alternar({ opciones, valor, onCambiar, etiqueta, className = '' 
       {ind && <i className="ck-alt__ind" style={{ transform: `translateX(${ind.x}px)`, width: ind.w }} aria-hidden="true" />}
       {opciones.map((o) => (
         <button key={o.valor} type="button" role="radio" aria-checked={o.valor === valor} tabIndex={o.valor === valor ? 0 : -1}
-          className={o.valor === valor ? 'is-active' : ''} onClick={() => onCambiar(o.valor)}>
+          className={`pointer-coarse:min-h-12 pointer-coarse:min-w-12 ${o.valor === valor ? 'is-active' : ''}`} onClick={() => onCambiar(o.valor)}>
           {o.icono && <Icono n={o.icono} />} {o.etiqueta}
         </button>
       ))}

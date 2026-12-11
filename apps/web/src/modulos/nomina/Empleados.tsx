@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { TIPOS_EMPLEADO, nombreDe, type EmpleadoNomFila, type FiltrosEmpleadosNom, type TipoEmpleado } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Filas, Icono, Paginacion, Vacio, abrirMenu, confirmar, iniciales, money, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, Tabla, Icono, Paginacion, Vacio, abrirMenu, confirmar, iniciales, money, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESTRUCTURA, claveEmpleados, eliminarEmpleado, empleados, estructura, reactivar } from './api';
 import { INICIALES } from './clases';
@@ -53,7 +53,7 @@ export function Empleados({ f, poner, editar, abrir, nuevo, importar, darBaja }:
             detalle={hay ? 'Cambia la búsqueda o quita los filtros.' : 'Agrega a cada persona que trabaja en el centro, también a los socios que cobran salario.'}
             extra={!hay && editar && f.estado !== 'baja' ? <Boton variante="primary" tamano="sm" icono="user-round-plus" onClick={nuevo}>Nuevo empleado</Boton> : undefined} />
         : <>
-          <Filas etiqueta="Empleados" cols={COLS} cabeceras={['Empleado', 'Cargo y departamento', 'Tipo', 'Ingreso', 'Salario']}>
+          <Tabla etiqueta="Empleados" cols={COLS} cabeceras={['Empleado', 'Cargo y departamento', 'Tipo', 'Ingreso', { texto: 'Salario', num: true }]}>
             {l.filas.map((e) => (
               <div key={e.id} role="row" className="ck-fila">
                 <div className="ck-fila__main ck-rec" role="cell"><span className={INICIALES}>{iniciales(e.nombre)}</span>
@@ -65,7 +65,7 @@ export function Empleados({ f, poner, editar, abrir, nuevo, importar, darBaja }:
                 <Celda etiqueta="Cargo y departamento"><b className="font-semibold">{e.cargo || 'Sin cargo'}</b>{e.departamento && <small>{e.departamento}</small>}</Celda>
                 <Celda etiqueta="Tipo">{nombreDe(TIPOS_EMPLEADO, e.tipo)}</Celda>
                 <Celda etiqueta="Ingreso"><span className="tabular-nums">{dia(e.ingreso)}</span></Celda>
-                <Celda etiqueta="Salario">{e.salario === null ? <span className="ck-tag ck-tag--warn">Sin salario</span> : <b className="tabular-nums">{money(e.salario)}</b>}</Celda>
+                <Celda etiqueta="Salario" num>{e.salario === null ? <span className="ck-tag ck-tag--warn">Sin salario</span> : <b className="tabular-nums">{money(e.salario)}</b>}</Celda>
                 <div className="ck-fila__acts" role="cell">
                   <BotonIcono icono="id-card" etiqueta={`Ficha de ${e.nombre}`} onClick={() => abrir(e.id)} />
                   {editar && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, [
@@ -74,7 +74,7 @@ export function Empleados({ f, poner, editar, abrir, nuevo, importar, darBaja }:
                   ])} />}
                 </div>
               </div>))}
-          </Filas>
+          </Tabla>
           {l.total > l.porPagina && <Paginacion pagina={f.p} paginas={Math.ceil(l.total / l.porPagina)} total={l.total} desde={(f.p - 1) * l.porPagina + 1}
             hasta={Math.min(f.p * l.porPagina, l.total)} onIr={(p) => poner({ p })} />}
         </>}

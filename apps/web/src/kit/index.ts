@@ -9,14 +9,14 @@ export { Boton, BotonEnlace, BotonIcono, clasesBoton, type VarianteBoton } from 
 export { Modal } from './Modal';
 export { Panel } from './Panel';
 export { MiniSerie, MiniBarras, MiniMedidor } from './MiniSerie';
-export { TarjetasCifra } from './TarjetasCifra';
+export { TarjetaCifra, TarjetasCifra, cambioCifra } from '@/components/ecognia/TarjetaCifra';
 export { Cifras, CifrasGrandes, PASTILLA, PASTILLA_CIFRA, FRANJA_CIFRAS, type Cifra } from './Cifras';
 export { FranjaResumen } from './FranjaResumen';
 export { ListaBarras, Leyenda, type FilaBarra } from './ListaBarras';
 export { Avisos, toast, confirmar, type TipoAviso } from './avisos';
 export { PestanasGoo, type PestanaGoo } from './goo/PestanasGoo';
 export { Paginacion } from './Paginacion';
-export { Filas, Celda, Marca, type SeleccionFilas } from './Filas';
+export { Tabla, Celda, Marca, type Cabecera, type SeleccionFilas } from './Tabla';
 export { Autocompletar } from './Autocompletar';
 export { Bandera, CODIGOS_BANDERA, nombrePais, urlBandera } from './Bandera';
 export { MenuContextual, abrirMenu, type ItemMenu } from './Menu';
@@ -45,7 +45,7 @@ export { usePaleta, type Paleta } from './usePaleta';
 export { alternarTemaGota } from './temaGota';
 export { haciaCentro, usePopCentro } from './popCentro';
 export { usePad } from './usePad';
-export { Acordeon, BordeVivo, KpiChispa, LineaTiempo, type EventoTiempo, type SeccionAcordeon } from './piezas-datos';
+export { Acordeon, BordeVivo, LineaTiempo, type EventoTiempo, type SeccionAcordeon } from './piezas-datos';
 export {
   Dock,
   PadFirma,

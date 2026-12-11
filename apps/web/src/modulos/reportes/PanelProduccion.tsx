@@ -40,7 +40,7 @@ export function PanelProduccion({ f }: { f: FiltroRep }) {
     </div>
     {error && <div className="ck-card rp-error" role="alert"><Icono n="triangle-alert" /><span>{error}</span></div>}
     {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : <>
-      <div className="rp-kpis rp-kpis--conc">{d.kpis.map((x) => <div key={x.k} className={x.tono === 'mal' ? 'rp-kpi-mal' : ''}><Kpi etiqueta={x.t} icono={x.icono} k={aKpi(x)} nota={x.nota} /></div>)}</div>
+      <div className="rp-kpis rp-kpis--conc">{d.kpis.map((x) => <Kpi key={x.k} etiqueta={x.t} icono={x.icono} k={aKpi(x)} nota={x.nota} alerta={x.tono === 'mal'} />)}</div>
       {v === 'medicos' && d.medicos.length > 1 && <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="chart-bar" /> Reparto por médico</h2><span className="rp-card__hint">{d.etiqueta}</span></header>
         <Barras dinero filas={d.medicos.map((m) => ({ k: m.nombre, v: m.total, extra: `${nf(m.pct, 1)} % · ${nf(m.n)} cobros` }))} /></article>}
       {v === 'metodos' && <div className="rp-dos">

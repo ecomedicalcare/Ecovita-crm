@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import type { AgendaDash, DatosDash, KpiRep } from '@ecovita/shared';
-import { Alternar, Boton, Icono, KpiChispa, nf, moneyCorto } from '@/kit';
+import { Alternar, Boton, Icono, TarjetaCifra, cambioCifra, nf, moneyCorto } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { FalloBloque } from './Estados';
 import { GraficaCalor, GraficaPrincipal } from './Graficas';
@@ -51,8 +51,8 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   if (!ver.length && !balas.length) return null;
   return (
     <section className={PULSO} aria-label="Pulso del período">
-      {ver.map((x) => <KpiChispa key={x.t} etiqueta={x.t} valor={valor(x.k, privado)} serie={d.permisos.graficos ? x.k.serie ?? [] : []} cambio={cambio(x.k)}
-        unidad={x.pts ? ' pts' : '%'} icono={x.i} sub={x.sub} onClick={() => ir(x.url)} ayuda={`Abrir ${x.t}`} />)}
+      {ver.map((x) => <TarjetaCifra key={x.t} grande c={{ etiqueta: x.t, valor: valor(x.k, privado), icono: x.i, nota: x.sub, titulo: `Abrir ${x.t}`,
+        serie: d.permisos.graficos ? x.k.serie ?? undefined : undefined, cambio: cambioCifra(cambio(x.k), { unidad: x.pts ? ' pts' : '%' }), onClick: () => ir(x.url) }} />)}
       {balas}
     </section>
   );
@@ -135,18 +135,14 @@ function Bala({ titulo, valor, meta, max, unidad, menosEsMejor, privado = false 
   const fmtv = (x: number) => (unidad === 'RD$' ? oculto(privado, moneyCorto(x)) : `${nf(x, 1)} ${unidad}`);
   const dif = menosEsMejor ? valor - meta : meta - valor;
   return (
-    <div className="ck-kpic flex-col items-stretch">
-      <div className="ck-kpic__t">
-        <span className="ck-kpic__l"><Icono n="target" />{titulo}</span>
-        <b className="ck-kpic__v">{fmtv(valor)}</b>
-        <small className={`ck-kpic__c ${ok ? SUBE : BAJA}`}>{ok ? 'Meta cumplida' : menosEsMejor ? `${nf(dif, 1)} pts sobre la meta` : `Faltan ${fmtv(dif)}`}</small>
-      </div>
+    <TarjetaCifra grande c={{ icono: 'target', etiqueta: titulo, valor: fmtv(valor),
+      cambio: { texto: ok ? 'Meta cumplida' : menosEsMejor ? `${nf(dif, 1)} pts sobre la meta` : `Faltan ${fmtv(dif)}`, tono: ok ? 'sube' : 'baja' } }}>
       <div className={BALA_PISTA} role="img" aria-label={`${titulo}: ${fmtv(valor)}; meta ${fmtv(meta)}`}>
         <i className={menosEsMejor ? 'bg-ok/22' : 'bg-aviso/22'} style={{ width: pct(meta) }} />
         <b style={{ width: pct(valor) }} />
         <em style={{ left: pct(meta) }} />
       </div>
       <small className="flex justify-between text-2xs text-muted-foreground"><span>0</span><span>Meta {fmtv(meta)}</span></small>
-    </div>
+    </TarjetaCifra>
   );
 }

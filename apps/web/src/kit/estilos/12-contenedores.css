@@ -35,7 +35,7 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 /* ── 2 · Tabla con el aspecto del CRM (ck-tablecard) ─────────────────────────────────────────── */
 .ck-lista { padding: 0; gap: 0; overflow: hidden; border-radius: 22px; container: cklista / inline-size; }
 .ck-lista > .ck-lista__tools {
-  min-height: 0; padding: .8rem 1.15rem; border-bottom: 1px solid var(--ck-line);
+  min-height: 0; padding: .8rem 1rem; border-bottom: 1px solid var(--ck-line);
   background: linear-gradient(180deg, var(--ck-soft), transparent);
 }
 .ck-lista > .ck-empty, .ck-lista > .eco-esqueleto { margin: 1rem; }
@@ -44,7 +44,7 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 .ck-filas { gap: 0; }
 .ck-fila {
   border-radius: 0; border: 0; border-bottom: 1px solid var(--ck-line); background: transparent;
-  padding: .75rem 1.15rem; gap: .85rem;
+  padding: 0 1rem; gap: 1rem; min-height: 2.5rem; /* fila de 40 px (ui-3 D1); 48 en táctil (08-impecable §2) */
 }
 .ck-fila:not(.is-cab)::before { left: 0; top: 24%; bottom: 24%; width: 3px; border-radius: 0 3px 3px 0; }
 .ck-fila.is-cab {
@@ -58,11 +58,11 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 }
 .ck-lista > .ck-pager {
   border: 0; border-radius: 0; border-top: 1px solid var(--ck-line);
-  background: linear-gradient(0deg, var(--ck-soft), transparent); padding: .85rem 1.15rem;
+  background: linear-gradient(0deg, var(--ck-soft), transparent); padding: .85rem 1rem;
 }
 /* Tarjetas cuando la lista no cabe en su ancho: separadas y con aire dentro de la tarjeta grande */
 @container ckfilas (max-width: 56rem) {
-  .ck-filas { padding: .7rem; gap: .6rem; }
+  .ck-filas { padding: 1rem; gap: .5rem; }
   .ck-fila.is-cab { border-radius: 12px; border: 1px solid var(--ck-line); }
   .ck-fila:not(.is-cab) { border-radius: 16px; border: 1px solid var(--ck-line); background: var(--ck-card); }
   .ck-fila:not(.is-cab)::before { top: 18%; bottom: 18%; border-radius: 3px; }

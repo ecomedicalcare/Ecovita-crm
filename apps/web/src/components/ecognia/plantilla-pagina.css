@@ -77,9 +77,9 @@
   @apply md:flex-none md:basis-auto lg:px-3.5 lg:py-2.5;
 }
 
-/* 5 · Filas de tabla más bajas en escritorio */
+/* 5 · Filas de tabla: la altura la da min-height (40 px, ui-3 D1, en 12-contenedores.css), sin relleno arriba ni abajo */
 .ck-fila {
-  @apply lg:py-2;
+  @apply lg:py-0;
 }
 
 /* 6 · Panel «Resumen» (Carlos, 9-dic-2026): todas las gráficas e indicadores en una cuadrícula pareja, igual en cada

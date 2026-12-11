@@ -148,7 +148,7 @@ pantalla real está en `/` desde dash-3.
 
 ## Diseño normalizado al kit
 - Período y área de Explora: `PestanasGoo` (el PHP ya usaba CK.Goo). Tipo de gráfica y 2D · 3D: `Alternar`.
-- KPIs: `KpiChispa`; accesos rápidos: `Dock`; avatares de la burbuja: `GrupoAvatares`; tarjetas `ck-card`; botones `ck-btn`.
+- KPIs: `TarjetaCifra` (era `KpiChispa`, ui-3b); accesos rápidos: `Dock`; avatares de la burbuja: `GrupoAvatares`; tarjetas `ck-card`; botones `ck-btn`.
 - Colores fijos del PHP por grupo de módulo (`$dash_colores`, `COL.*`) → acento del módulo `var(--ck-acc)` y los semánticos.
 
 ## CSS propio · fase C (Tailwind, 3-dic-2026, PR #284)

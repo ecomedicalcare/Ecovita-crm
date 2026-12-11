@@ -38,7 +38,7 @@ export const TARJETA_TIT =
 export const VACIO = 'm-0 flex items-center gap-1.5 text-sm text-muted-foreground [&_svg]:size-4 [&_svg]:flex-none';
 
 /** Pulso: KPIs que se acomodan solos. */
-export const PULSO = 'grid grid-cols-pulso gap-3';
+export const PULSO = 'grid grid-cols-pulso gap-4';
 /** Gráfica principal + Hoy. */
 export const PRINCIPAL = 'grid grid-cols-principal items-stretch gap-3.5';
 
@@ -77,7 +77,7 @@ export const FRASE_ICO =
 /** «Lo urgente»: fila deslizable de alertas; cada una con el color de su nivel. */
 export const COLA = 'm-0 flex list-none snap-x snap-proximity gap-2 overflow-x-auto p-0.5 scroll-oculto [&>li]:max-w-full [&>li]:flex-none [&>li]:snap-start';
 const URG =
-  'inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-2xl border bg-card px-3 py-2 text-sm text-foreground transition duration-200 ease-rebote hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:hover:-translate-y-px [&>svg]:size-4 [&>svg]:flex-none [&>svg:last-child]:size-3.5 [&>svg:last-child]:text-muted-foreground [&_b]:tabular-nums [&>span]:grid [&>span]:min-w-0 [&>span]:text-left [&>span]:leading-tight [&_small]:truncate [&_small]:text-2xs [&_small]:font-medium [&_small]:text-muted-foreground';
+  'inline-flex min-h-11 pointer-coarse:min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-2xl border bg-card px-3 py-2 text-sm text-foreground transition duration-200 ease-rebote hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring animable:hover:-translate-y-px [&>svg]:size-4 [&>svg]:flex-none [&>svg:last-child]:size-3.5 [&>svg:last-child]:text-muted-foreground [&_b]:tabular-nums [&>span]:grid [&>span]:min-w-0 [&>span]:text-left [&>span]:leading-tight [&_small]:truncate [&_small]:text-2xs [&_small]:font-medium [&_small]:text-muted-foreground';
 export const urgente = (nivel: 'danger' | 'warning' | 'info') =>
   `${URG} ${
     nivel === 'danger' ? 'border-destructive/30 [&>svg:first-child]:text-destructive [&_b]:text-destructive-texto'

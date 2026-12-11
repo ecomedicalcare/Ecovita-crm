@@ -31,6 +31,8 @@ export type Cifra = {
   onClick?: () => void;
   /** Tarjetas de cifra: cambio frente al periodo anterior («+3 vs ayer»), con su tono. */
   cambio?: { texto: string; tono?: 'sube' | 'baja' | 'aviso' | 'neutro' };
+  /** Tarjetas de cifra: la cifra en rojo cuando es mala (pérdida, atraso). */
+  alerta?: boolean;
   /** Tarjetas de cifra: línea fina bajo la cifra («de 20 en total»). */
   nota?: ReactNode;
   /** Tarjetas de cifra: la mini gráfica que va con el dato. */
