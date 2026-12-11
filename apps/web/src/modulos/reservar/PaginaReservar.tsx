@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icono } from '@/kit';
 import {
   CargandoValidacion,
   ErrorValidacion,
@@ -11,11 +10,12 @@ import { Pasos } from '@/components/ecognia/Pasos';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { B, pedirConfig } from './api';
-import { Confirmar, Resumen } from './Confirmar';
+import { Confirmar } from './Confirmar';
 import { PasoDatos } from './PasoDatos';
 import { PasoHorario } from './PasoHorario';
 import { PasoServicio } from './PasoServicio';
 import { BarraMovil, BotonFijo } from './Movil';
+import { Listo } from './Listo';
 import { ResumenReserva } from './ResumenReserva';
 import { PASOS, useReserva } from './useReserva';
 
@@ -96,22 +96,7 @@ export default function PaginaReservar() {
       ) : !cfg ? (
         <CargandoValidacion texto="Cargando…" />
       ) : r.hecho ? (
-        <section role="status" className={cn(VIDRIO, 'grid gap-4 p-6 max-sm:p-4')}>
-          <div className="grid justify-items-center gap-2 text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-ok/10 text-ok-texto">
-              <Icono n="circle-check" className="size-7" />
-            </span>
-            <h1 className="m-0 text-xl font-bold tracking-tight">Tu cita quedó registrada</h1>
-            <p className="m-0 max-w-110 text-sm text-muted-foreground">
-              {r.hecho.msg} Número de reserva: <b className="text-foreground tabular-nums">#{r.hecho.id}</b>.
-            </p>
-          </div>
-          <Resumen r={r} />
-          <p className="m-0 text-center text-sm text-muted-foreground">
-            Si necesitas cambiarla o cancelarla, usa el botón «Cambiar o cancelar mi cita» del correo de tu cita
-            {k?.telefono ? ` o llama al ${k.telefono}` : ''}.
-          </p>
-        </section>
+        <Listo r={r} clinica={k} />
       ) : (
         <section
           className={cn(

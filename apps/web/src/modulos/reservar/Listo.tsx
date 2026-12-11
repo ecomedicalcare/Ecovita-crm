@@ -1,0 +1,118 @@
+import type { ConfigReserva } from '@ecovita/shared';
+import { Icono } from '@/kit';
+import { Button } from '@/components/ui/button';
+import { ANTETITULO, Aviso } from '@/components/ecognia/Bloques';
+import { hora12 } from '@/components/ecognia/CamposTiempo';
+import { VIDRIO } from '@/components/ecognia/Validacion';
+import { cn } from '@/lib/utils';
+import { deIso, masMinutos } from './fechas';
+import { descargarIcs } from './ics';
+import type { Reserva } from './useReserva';
+
+const fmt = (o: Intl.DateTimeFormatOptions, f: string) => new Intl.DateTimeFormat('es-DO', o).format(deIso(f));
+const BOTON = 'pointer-coarse:min-h-12';
+
+/**
+ * res-4: la cita quedó registrada. El ✓ entra con un pequeño zoom (sin movimiento si se pidió reducirlo); el boleto lleva el
+ * día y la hora grandes; las acciones son «Agregar a mi calendario» (la principal), «Cómo llegar» y «Cambiar o cancelar»
+ * (el enlace privado «Mi cita» de lim-3b, el mismo del correo).
+ */
+export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clinica'] | undefined }) {
+  const hecho = r.hecho!,
+    s = r.servicio,
+    minutos = s?.duracion ?? 30,
+    estudio = s?.nombre ?? r.estudio.trim();
+  const calendario = () =>
+    descargarIcs(
+      {
+        id: hecho.id,
+        fecha: r.fecha,
+        hora: r.hora,
+        minutos,
+        titulo: `${estudio} · ${clinica?.nombre ?? 'Cita'}`,
+        lugar: clinica?.direccion || clinica?.nombre,
+        descripcion: [
+          `Reserva #${hecho.id}`,
+          s?.preparacion && `Preparación: ${s.preparacion}`,
+          clinica?.telefono && `Teléfono: ${clinica.telefono}`,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      },
+      `cita-${hecho.id}.ics`,
+    );
+  const fin = hora12(masMinutos(r.hora, minutos)); // «hasta la 1:30», «hasta las 2:00»
+  const mapa = clinica?.direccion
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${clinica.nombre}, ${clinica.direccion}`)}`
+    : '';
+  return (
+    <section role="status" className={cn(VIDRIO, 'grid gap-6 p-6 max-sm:p-4')}>
+      <div className="grid justify-items-center gap-4 text-center">
+        <span className="grid size-16 place-items-center rounded-full bg-ok/10 text-ok-texto animable:animate-in animable:duration-280 animable:fade-in-0 animable:zoom-in-50">
+          <Icono n="circle-check" className="size-8" />
+        </span>
+        <hgroup className="grid gap-2">
+          <h1 className="m-0 text-xl font-bold tracking-tight">Tu cita quedó registrada</h1>
+          <p className="m-0 text-sm text-muted-foreground">La clínica te escribirá o te llamará para confirmarla.</p>
+        </hgroup>
+      </div>
+
+      <article aria-label="Tu boleto" className="mx-auto grid w-full max-w-110 rounded-md border border-border bg-card">
+        <div className="grid gap-2 p-6 text-center max-sm:p-4">
+          <p className={cn(ANTETITULO, 'm-0')}>{fmt({ weekday: 'long' }, r.fecha)}</p>
+          <p className="m-0 text-4xl leading-none font-bold tracking-tight tabular-nums">{deIso(r.fecha).getDate()}</p>
+          <p className="m-0 text-sm text-muted-foreground first-letter:uppercase">
+            {fmt({ month: 'long', year: 'numeric' }, r.fecha)}
+          </p>
+          <p className="m-0 text-2xl font-bold tabular-nums">{hora12(r.hora)}</p>
+          <p className="m-0 text-sm text-muted-foreground">
+            Hasta {fin.startsWith('1:') ? 'la' : 'las'} {fin}
+          </p>
+        </div>
+        <dl className="m-0 grid gap-2 border-t border-dashed border-border p-6 text-sm max-sm:p-4">
+          {[
+            ['Estudio', estudio],
+            ['Paciente', r.datos.nombre],
+            ['Reserva', `#${hecho.id}`],
+          ].map(([k, v]) => (
+            <div key={k} className="flex min-w-0 justify-between gap-4">
+              <dt className="text-muted-foreground">{k}</dt>
+              <dd className="m-0 min-w-0 text-right font-semibold break-words tabular-nums">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </article>
+
+      {s?.preparacion && (
+        <Aviso tono="info" icono="clipboard-list" titulo="Preparación" className="mx-auto w-full max-w-110">
+          {s.preparacion}
+        </Aviso>
+      )}
+
+      <div className="mx-auto grid w-full max-w-110 gap-2">
+        <Button size="lg" className={BOTON} onClick={calendario}>
+          <Icono n="calendar-plus" /> Agregar a mi calendario
+        </Button>
+        <div className={cn('grid gap-2', mapa && 'sm:grid-cols-2')}>
+          {mapa && (
+            <Button asChild variant="outline" size="lg" className={BOTON}>
+              <a href={mapa} target="_blank" rel="noopener noreferrer">
+                <Icono n="map-pin" /> Cómo llegar
+              </a>
+            </Button>
+          )}
+          {hecho.codigo && (
+            <Button asChild variant="outline" size="lg" className={BOTON}>
+              <a href={`/mi-cita?c=${encodeURIComponent(hecho.codigo)}`}>
+                <Icono n="pencil" /> Cambiar o cancelar
+              </a>
+            </Button>
+          )}
+        </div>
+      </div>
+      {clinica?.telefono && (
+        <p className="m-0 text-center text-sm text-muted-foreground">¿Dudas? Llama al {clinica.telefono}.</p>
+      )}
+    </section>
+  );
+}
