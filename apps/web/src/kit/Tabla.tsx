@@ -30,14 +30,14 @@ export function Tabla({ etiqueta, cols, cabeceras, acciones = true, clase, selec
     <>
       <div className="ck-filas-cont">
         <div className={cn('ck-filas is-cols', !s && 'is-sinchk', clase)} role="table" aria-label={etiqueta}
-          style={{ '--filas-cols': s ? `2rem ${cols}` : cols } as CSSProperties}>
+          style={{ '--filas-cols': s ? `var(--filas-chk, 2rem) ${cols}` : cols } as CSSProperties}>
           <div className="ck-fila is-cab" role="row">
             {s && <><label className="ck-fila__chk"><input type="checkbox" aria-label="Elegir toda la página" checked={s.todos}
               ref={(el) => { if (el) el.indeterminate = s.parcial; }} onChange={s.alternar} /></label>
               <span className="ck-fila__cab-tarj">Elegir toda la página</span></>}
-            {cabeceras.map((c) => {
+            {cabeceras.map((c, i) => {
               const t = typeof c === 'string' ? c : c.texto, num = typeof c !== 'string' && c.num;
-              return <span key={t} role="columnheader" className={cn(num && 'text-right')}>{t}</span>;
+              return <span key={`${i}-${t}`} role="columnheader" className={cn(num && 'text-right')}>{t}</span>;
             })}
             {acciones && <span role="columnheader" className="ck-fila__acts">Acciones</span>}
           </div>

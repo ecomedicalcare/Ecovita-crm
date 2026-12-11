@@ -20,7 +20,7 @@ const TONO = {
 } as const;
 
 const TARJETA =
-  'flex min-w-0 flex-1 basis-44 flex-col gap-2 rounded-2xl border border-solid border-border/60 bg-card p-4 text-left shadow-suave transition duration-200 ease-rebote';
+  'flex min-w-0 flex-1 basis-44 flex-col gap-2 rounded-2xl border border-solid border-border/60 bg-card p-4 text-left shadow-elev-1 transition-transform duration-180 ease-rebote';
 const BOTON =
   'cursor-pointer hover:border-border animable:hover:-translate-y-px outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 const NEUTRO = 'neutro' as const;
@@ -67,11 +67,11 @@ export function TarjetaCifra({
         <i className="grid size-8 flex-none place-items-center rounded-md bg-marca/12 text-marca not-italic [&_svg]:size-4">
           <Icono n={c.icono} />
         </i>
-        <small className="min-w-0 flex-1 basis-16 text-xs leading-tight text-muted-foreground">{c.etiqueta}</small>
+        <small className="min-w-0 flex-1 basis-16 text-apoyo text-muted-foreground">{c.etiqueta}</small>
         {c.cambio && (
           <span
             className={cn(
-              'flex-none rounded-full px-1.5 py-px text-2xs font-semibold tabular-nums',
+              'flex-none rounded-full px-2 text-antetitulo tracking-normal normal-case tabular-nums',
               TONO[c.cambio.tono ?? NEUTRO],
             )}
           >
@@ -83,13 +83,13 @@ export function TarjetaCifra({
         <span className="flex min-w-0 flex-col">
           <b
             className={cn(
-              'text-2xl leading-none font-bold tabular-nums',
+              'text-cifra whitespace-nowrap tabular-nums',
               c.alerta ? 'text-destructive-texto' : 'text-foreground',
             )}
           >
             {c.valor}
           </b>
-          {c.nota && <small className="mt-2 text-2xs text-pretty text-muted-foreground">{c.nota}</small>}
+          {c.nota && <small className="mt-2 text-apoyo text-pretty text-muted-foreground">{c.nota}</small>}
         </span>
         {!grande && (
           <span className="max-md:hidden">
@@ -131,10 +131,7 @@ export function TarjetasCifra({
   className?: string;
 }) {
   return (
-    <section
-      className={cn('flex flex-wrap items-stretch gap-2 max-md:grid max-md:grid-cols-2 print:hidden', className)}
-      aria-label={etiqueta}
-    >
+    <section className={cn('flex flex-wrap items-stretch gap-2 print:hidden', className)} aria-label={etiqueta}>
       {cifras.map((c, i) => (
         <TarjetaCifra key={i} c={c} />
       ))}

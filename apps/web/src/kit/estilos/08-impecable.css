@@ -8,7 +8,7 @@
 /* 2 · Toque en pantallas táctiles: botones y campos llegan a 48 px y los interruptores a 24 (M2, 7-dic-2026; 48 px por Carlos, 11-dic-2026; escritorio no cambia) */
 @media (pointer: coarse) {
   .ck-chip, .ck-seg__btn, .ck-btn, .ck-input, .ck-select, .ck-page select, [data-slot=button] { min-height: 48px; } .ck-switch { min-height: 24px; }
-  .ck-iconbtn, [data-slot=button][data-size^=icon] { min-width: 48px; min-height: 48px; } .ck-fila:not(.is-cab) { min-height: 48px; }
+  .ck-iconbtn, [data-slot=button][data-size^=icon] { min-width: 48px; min-height: 48px; } .ck-fila:not(.is-cab) { min-height: 48px; } .ck-filas { --filas-chk: 3rem; } .ck-fila__chk { min-width: 48px; min-height: 48px; }
   .crm-sh__b { width: 36px; height: 36px; position: relative; }
   .crm-sh__b::after { content: ''; position: absolute; inset: -6px; } /* área de toque de 48 px sin agrandar el dibujo */
 }

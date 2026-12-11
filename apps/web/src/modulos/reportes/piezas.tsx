@@ -17,7 +17,8 @@ export function Kpi({ etiqueta, icono, k, nota, alerta }: { etiqueta: string; ic
   if (!k) return null;
   // «menos es mejor» (cancelación, gastos): una subida se pinta como mala
   return (
-    <TarjetaCifra grande c={{ icono, etiqueta, valor: valorKpi(k), nota, alerta, serie: k.serie ?? undefined,
+    <TarjetaCifra grande c={{ icono, etiqueta, valor: valorKpi(k), alerta,
+      nota: nota ?? (k.prev !== null ? `Antes: ${valorKpi({ ...k, v: k.prev })}` : undefined), serie: k.serie ?? undefined,
       cambio: cambioCifra(k.delta, { sufijo: ' vs. anterior', inv: k.inv }),
       titulo: k.prev !== null ? `Período anterior: ${valorKpi({ ...k, v: k.prev })}` : undefined }} />
   );
