@@ -44,7 +44,7 @@ siendo la referencia del «cómo» de su tema:
 | lim-2 | Arranque limpio: respaldo, vaciado con lista blanca (D1) y archivos clínicos borrados; en producción solo con la confirmación de Carlos | 🟡 10-dic: `tools/limpiar-datos.mjs` listo y probado, permiso PHP fuera (097); se ejecuta el 30-dic (`limpio.md` §4c) |
 | ui-2 | Boton, Campo, Seleccion, Fecha y Opciones (Radix por dentro); `ck-btn`, `ck-input`, `ck-select` se ven igual que las nuevas | 🟡 10-dic: plan aprobado (D1–D4, abajo). **Fase 2 hecha:** las clases viejas se ven igual que las piezas (`puente-kit-4.css`, CSS viejo del botón borrado). **Fase 1 hecha:** una pieza por papel: `Campo` (une `Texto`/`Entrada`, revisa correo y teléfono al salir), `CampoArea` (une `Area`/`AreaTexto`, con contador), `Seleccion` (era `Lista`), `Fecha`/`Hora` (eran `CampoFecha`/`CampoHora`); `kit/campos.tsx` borrado; `className` va a la envoltura y `claseEntrada` al campo. Opciones (`Casilla`, `Opcion`, `GrupoOpciones`, `Interruptor`) ya eran una por papel. **Fase 3 hecha (11-dic):** pestaña «Controles» en `/kit` (`modulos/kit/controles/`, cada pieza con sus estados), `auditar-kit --estricto` sin ✗ (Legal pasó a `Filas`), `ck-btn--primary` con el mismo degradado que `<Boton>` (fuera las reglas viejas de `paleta-aurora.css` y `personalizar.css`) y tope `max-h-9` en `ck-input`/`ck-select` (el select de 140 px en celular). ✅ |
 | res-1…4 | Reserva en línea renovada (`docs/plan-reservar.md`): escritorio y tablet con la maqueta A, celular estilo app, servicios visibles en la web (migración 099), logo arreglado y pie con el logo Ecognia | ⬜ aprobado 10-dic; **sigue** (ui-2 cerrada) |
-| ui-3 | Tabla, Insignia, Cifra, Vacio y «Actualizado hace…» | ⬜ |
+| ui-3 | Tabla, Insignia, Cifra, Vacio y «Actualizado hace…» | 🟡 11-dic: D1–D5 aprobados. **ui-3a hecha:** `Insignia` (era `Estado`; letra del tono, punto solo en vivo; fuera `ui/badge`), `Vacio` (tres casos; el del kit la usa por dentro), `Actualizado` + `useConsulta().en` y refresco al volver a la pestaña; puente de `.ck-tag` y `.ck-empty`; muestra en `/kit` › Piezas comunes. **Sigue ui-3b:** `Tabla` y las dos piezas de cifras |
 | ui-4 | Modal/Formulario, Pasos, Aviso y Menu | ⬜ |
 | lim-3 | Formulario de citas propio (`/reservar`) que reemplaza `procesar-cita.php` | ✅ 10-dic (script `reservar.js` + `/reservar`; D3b en lim-3b: `/mi-cita`) |
 | lim-5 | Subir y quitar foto, firma y sello (Mi perfil, Usuarios, Médicos) y la foto del paciente, con recorte y tamaño máximo | ✅ 10-dic (D5: adelantada por el corte) |
@@ -61,6 +61,26 @@ siendo la referencia del «cómo» de su tema:
 - **D3.** El interruptor queda con la casilla del navegador por dentro, dibujado solo con Tailwind (ya lo estaba).
 - **D4.** La fecha del navegador (99 usos) se iguala en aspecto. Pasa al calendario propio en la fase M1 de cada módulo
   (hoy muestra mes/día).
+
+**Decisiones de Carlos para ui-3 (11-dic-2026, «Aprobado sigue ui-3»).** Inventario: 76 pantallas con la tabla vieja
+`ck-lista`/`ck-filas` y 17 con `Filas` del kit; 536 usos de `ck-tag` más `Estado` (8) y `Badge` (3); seis piezas de cifras
+(`Cifras`, `TarjetasCifra`, `FranjaResumen`, `KpiChispa`, `Kpi` de Reportes, `TarjetaTono`); 71 pantallas con `ck-empty`
+y 83 con `Vacio`; «Actualizado hace…» solo en Inicio. Se hace como ui-2: **fase 1** las piezas en Tailwind
+(`components/ecognia`), **fase 2** puente para que lo viejo se vea igual sin tocar los módulos (cada módulo lo cambia de
+verdad en su M1), **fase 3** pestaña «Datos» en `/kit` con todos los estados y `auditar-kit` sin ✗.
+- **D1 · Tabla.** Una sola pieza `Tabla` (reemplaza a `Filas`, misma forma de uso): filas separadas por una línea fina,
+  sin cebra; cabecera fija al bajar; fila de 40 px (48 en táctil); cifras a la derecha con números tabulares; columna
+  «Acciones» al final; paginación dentro; en celular cada fila pasa a tarjeta, como hoy.
+- **D2 · Insignia.** Una sola pieza `Insignia` (hoy `Estado`): pastilla redonda, fondo del tono al 10 % y texto del
+  tono; tonos fijos ok · aviso · error · info · neutro, más el color propio de los estados de cita; el punto solo si el
+  estado es en vivo. `ck-tag` y `Badge` se ven igual por el puente.
+- **D3 · Cifras.** Quedan dos: `Cifra` (la pastilla de la Agenda, en las páginas) y `TarjetaCifra` (paneles de Inicio y
+  Reportes, con su mini gráfica y el cambio frente al periodo anterior). Las otras cuatro se funden en ellas.
+- **D4 · Vacío.** Una pieza con tres casos: «sin datos» (con la acción de crear), «sin resultados» (con «Limpiar
+  filtros») y «error» (con «Reintentar»). El ícono va en un círculo quieto: se quita la mancha que se mueve (`ckMorph`).
+- **D5 · Actualizado hace…** Pieza `Actualizado`: texto gris pequeño y botón de refrescar (ícono, 48 px en táctil) a la
+  derecha de la cabecera de cada módulo; el texto cambia cada 15 s, sale de la hora de la última consulta
+  (`useConsulta`) y los datos se refrescan solos al volver a la pestaña. Sin «tirar para refrescar».
 
 Al cerrar la Parte A, `/kit` tiene todas las piezas y **ninguna pieza existe dos veces** (se borran `Texto`/`Area`/`Lista`,
 `Contador` y `TarjetaFlotante` duplicados).

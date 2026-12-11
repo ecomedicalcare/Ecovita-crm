@@ -78,6 +78,16 @@ export function invalidar(prefijo: string) {
   }
 }
 
+// ui-3 D5: al volver a la pestaña, lo que está en pantalla y ya no está fresco se vuelve a pedir (sin «tirar para refrescar»).
+if (typeof document !== 'undefined')
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    for (const [k, set] of revalidadores) {
+      const e = cache.get(k);
+      if (e && Date.now() - e.en > FRESCO_MS) set.forEach((f) => f());
+    }
+  });
+
 /** Escribe un dato directamente (p. ej. la respuesta de guardar ya trae el registro actualizado). */
 export function ponerConsulta<T>(clave: string, datos: T) {
   const e = entrada(clave);
@@ -155,6 +165,8 @@ export function useConsulta<T>(clave: string, pedir: Pedir<T>, o: Opciones = {})
     /** Hay una petición en curso (también cuando se actualiza por detrás). */
     actualizando: !!actual.vuelo,
     error: datos === undefined ? actual.error : null,
+    /** Hora (ms) de la última respuesta, para «Actualizado hace…» (0 si aún no llegó ninguna). */
+    en: actual.en,
     recargar,
   };
 }

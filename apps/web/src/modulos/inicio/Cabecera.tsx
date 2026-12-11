@@ -1,9 +1,10 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PERFILES_DASH, RANGOS_REP, type DatosDash, type PerfilDash, type RangoRep } from '@ecovita/shared';
 import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
+import { useHace } from '@/components/ecognia/Actualizado';
 import type { FiltroPanel } from './usePanel';
 import { CAB, CAB_FILA, META, PERFIL, VER_COMO, VER_COMO_ETQ } from './clases';
 
@@ -58,7 +59,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
             {/* Mientras carga ya muestra el período y «Actualizando…»: si aparecían al llegar los datos, la línea crecía y
                 empujaba todo el panel (plan de rendimiento, 8-dic-2026) */}
             <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]} · {d ? d.rango.etiqueta : etqRango(f.rango)}</span>
-            <IndicadorVivo apagado={actualizando || !d}>{actualizando || !d ? 'Actualizando…' : <Hace iso={d.generado} />}</IndicadorVivo>
+            <IndicadorVivo apagado={actualizando || !d}>{actualizando || !d ? 'Actualizando…' : <Hace en={new Date(d.generado).getTime()} />}</IndicadorVivo>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -94,10 +95,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
   );
 }
 
-/** «Actualizado ahora / hace N s / hace N min» (dashboard.js), se refresca cada 15 s. */
-function Hace({ iso }: { iso: string }) {
-  const [, tic] = useState(0);
-  useEffect(() => { const id = window.setInterval(() => tic((x) => x + 1), 15_000); return () => window.clearInterval(id); }, []);
-  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  return <>{s < 10 ? 'Actualizado ahora' : s < 60 ? `Actualizado hace ${s} s` : `Actualizado hace ${Math.round(s / 60)} min`}</>;
+/** «Actualizado hace…» de la pieza común (ui-3 D5); el punto vivo de al lado ya muestra si está al día. */
+function Hace({ en }: { en: number }) {
+  return <>{useHace(en)}</>;
 }
