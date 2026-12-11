@@ -57,7 +57,7 @@
 ### 0.4 Plantilla de página y «Resumen» (como en Médicos y Empresas, #342–#346)
 - **Orden fijo**, cada uno en su fila: **título → tarjetas de cifra → pestañas, con el botón «Resumen» a la derecha →
   filtros y búsqueda → contenido.** Sin cajas dentro de cajas (`ck-apilado`).
-- **Tarjetas de cifra** (`kit/TarjetasCifra`): ícono, etiqueta, cambio frente al período anterior, cifra y la mini
+- **Tarjetas de cifra** (`TarjetasCifra`, en `components/ecognia/TarjetaCifra.tsx` desde ui-3b): ícono, etiqueta, cambio frente al período anterior, cifra y la mini
   gráfica que va con el dato (`MiniSerie`, `MiniBarras` o `MiniMedidor`). Las cifras que filtran son botón. En celular van
   en dos columnas. Ejemplos: costo de la quincena, empleados activos, honorarios por liquidar y pendientes de aprobar.
 - **Panel «Resumen»** (`kit/FranjaResumen`) con identidad propia, que alude a la nómina. Sigue la receta común:
@@ -67,7 +67,7 @@
   - `ListaBarras` y `Leyenda` para rankings.
 - **Pestañas**: `PestanasGoo` para 3 o más secciones, por ejemplo Empleados, Nóminas, Honorarios, Ponche y Parámetros.
   `Alternar` para 2 o 3 opciones dentro de una tarjeta.
-- **Tablas**: la de Órdenes (`.ck-lista` + `.ck-filas`, o `Filas`/`Celda`), con la columna «Acciones», cifras a la
+- **Tablas**: la de Órdenes (`.ck-lista` + `.ck-filas`, o `Tabla`/`Celda`, que era `Filas`), con la columna «Acciones», cifras a la
   derecha y tabulares, y la paginación del kit dentro de la lista.
 - **Fichas** (empleado, médico con honorarios) en pestañas, como la ficha de Empresas.
 - **Gráficas**: barras y mapas de calor con `Alternar` 2D·3D y la burbuja de estado (`kit/graficas/`). Líneas y donas en 2D.
