@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useIntentoFormulario } from './Formulario';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 /**
@@ -203,13 +204,15 @@ export function Seleccion({
   deshabilitada?: boolean;
 }) {
   const i = useId();
-  const m = { etiqueta, ayuda, error, obligatorio };
+  // Dentro de un Formulario que ya intentó guardar, la lista obligatoria vacía se marca como los demás campos
+  const vacia = useIntentoFormulario() && obligatorio && !valor;
+  const m = { etiqueta, ayuda, error: error ?? (vacia ? MENSAJES_VALIDACION.requerido : null), obligatorio };
   return (
     <Envoltura id={i} {...m} className={className}>
       <Select value={valor} onValueChange={onCambiar} disabled={deshabilitada} name={name} required={obligatorio}>
         <SelectTrigger
           id={i}
-          aria-invalid={error ? true : undefined}
+          aria-invalid={m.error ? true : undefined}
           aria-describedby={descrita(i, m)}
           aria-label={nombre}
           className={cn('w-full min-w-0', BORDE)}
