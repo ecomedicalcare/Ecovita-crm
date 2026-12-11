@@ -255,12 +255,17 @@
   transform-box: fill-box;
 }
 
-/* Avisos de Sonner (components/ui/sonner.tsx): mismos colores que un popover. */
-[data-sonner-toaster] {
+/* Avisos de Sonner (components/ui/sonner.tsx): mismos colores que un popover. Con :root le gana al tema propio de
+   Sonner ([data-sonner-theme=dark] pondría el fondo negro). */
+:root [data-sonner-toaster][data-sonner-theme] {
   --normal-bg: var(--ck-card);
   --normal-text: var(--ck-text);
   --normal-border: var(--ck-line);
   --border-radius: var(--radius);
+}
+/* Personalizar sin movimiento: los avisos aparecen y se van sin animar. */
+html[data-motion='off'] [data-sonner-toaster] [data-sonner-toast] {
+  transition-duration: 0.01ms;
 }
 
 /* Base de shadcn, limitada a las primitivas (todas llevan data-slot) para no tocar las hojas viejas: borde y anillo con

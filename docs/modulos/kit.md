@@ -31,7 +31,7 @@ propios: usa estas piezas. Origen: repo `carcopilator`.
 - [x] §4 pestañas (`ck-tabs`) · §5 filtros (`ck-search`, `ck-input/select/textarea`, `ck-kbd`, `ck-chips`)
 - [x] §6 tabla → tarjetas (`ck-tablecard`, `ck-table`, `ck-row`, `ck-rec`, `ck-tag`, `ck-ring`, `ck-skel`, `ck-empty`, container queries)
 - [x] §7 paginación · §8 panel lateral (`ck-drawer`, `ck-kv`) · §9 modal y formularios (`ck-modal`, `ck-grid`, `ck-field`, `ck-switch`, `ck-seg`, `ck-menu`)
-- [x] §10 autocompletar · §11 avisos (`ck-toast`, `ck-swal`) · §12 animaciones · §13 responsive · §14 pestañas elásticas (`ck-goo`) · impresión · reducir movimiento
+- [x] §10 autocompletar · §11 avisos (`toast()` sobre Sonner desde ui-4b, `confirmar()`) · §12 animaciones · §13 responsive · §14 pestañas elásticas (`ck-goo`) · impresión · reducir movimiento
 
 ### JS — `assets/js/crm-kit.js` (`window.CK`)
 - [x] Formato: `esc` (React ya escapa), `nf`, `money`, `parseDT`, `fecha`, `fechaHora`, `corta`, `hace`, `debounce`, `iniciales`, `REDUCIDO`

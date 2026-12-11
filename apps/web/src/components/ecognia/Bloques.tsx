@@ -117,6 +117,10 @@ export function Pares({
   );
 }
 
+/** Aviso fijo en la página (ui-4 D4): cuatro tonos (info, ok, aviso, peligro), ícono y una acción opcional. «neutro»
+ * queda solo para la cita cancelada de «Mi cita» hasta que Carlos decida su tono. */
+export type TonoAviso = Tono;
+
 export function Aviso({
   tono = 'info',
   titulo,
@@ -125,7 +129,7 @@ export function Aviso({
   className,
   children,
 }: {
-  tono?: Tono;
+  tono?: TonoAviso;
   titulo?: string;
   icono?: string;
   accion?: ReactNode;
@@ -136,13 +140,13 @@ export function Aviso({
     <div
       role={tono === 'peligro' ? 'alert' : 'status'}
       className={cn(
-        'flex min-w-0 flex-wrap items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm text-foreground',
+        'flex min-w-0 flex-wrap items-start gap-2 rounded-lg border p-4 text-sm text-foreground',
         SUAVE[tono],
         className,
       )}
     >
       <Icono n={icono ?? ICONO_TONO[tono]} className={cn('mt-0.5 size-4 flex-none', TEXTO[tono])} />
-      <div className="grid min-w-0 flex-1 basis-48 gap-0.5">
+      <div className="grid min-w-0 flex-1 basis-48 gap-1">
         {titulo && <b className="font-semibold">{titulo}</b>}
         {children && <div className="break-words text-foreground">{children}</div>}
       </div>

@@ -47,7 +47,7 @@
 .ck-container { max-width: 1480px; margin: 0 auto; }
 .ck-page *, .ck-page *::before, .ck-page *::after,
 .ck-drawer, .ck-drawer *, .ck-modal-ov, .ck-modal-ov * { box-sizing: border-box; }
-.ck-page .crm-ico, .ck-drawer .crm-ico, .ck-modal .crm-ico, .ck-toast .crm-ico, .ck-ac .crm-ico, .ck-menu .crm-ico { width: 1.05em; height: 1.05em; vertical-align: -.15em; flex-shrink: 0; }
+.ck-page .crm-ico, .ck-drawer .crm-ico, .ck-modal .crm-ico, .ck-ac .crm-ico, .ck-menu .crm-ico { width: 1.05em; height: 1.05em; vertical-align: -.15em; flex-shrink: 0; }
 
 .ck-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
 .ck-title { display: flex; align-items: center; gap: .75rem; margin: 0; font-size: 1.85rem; font-weight: 800; letter-spacing: -.015em; color: var(--ck-text); }

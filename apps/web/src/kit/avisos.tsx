@@ -1,105 +1,62 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { toast as sonner } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
 import { Icono } from './Icono';
 
 /**
  * Avisos = CK.toast(tipo, msg, {accion, ms}) y CK.confirmar({...}) del CRM.
  * Uso: toast('ok', 'Guardado') desde cualquier parte; <Avisos /> va una sola vez en la app.
- * Apilados (pedido de Carlos, 22-nov-2026, estilo Sonner): el más nuevo adelante y los anteriores asomando detrás; al pasar
- * el puntero, al tocar o con el foco se abren en columna. Se ven todos sin tapar la pantalla.
+ * Por dentro es Sonner (ui-4 D4, Carlos 11-dic-2026): apilados, el más nuevo adelante y los anteriores asomando; al pasar
+ * el puntero, al tocar o con el foco se abren en columna y no se cierran mientras tanto. «Deshacer» va como acción.
  */
 export type TipoAviso = 'ok' | 'error' | 'info' | 'live' | 'warn';
-type Aviso = { id: number; tipo: TipoAviso; msg: string; accion?: { txt: string; fn: () => void }; fase: 'entra' | 'in' | 'out' };
 
-const ICONO: Record<TipoAviso, string> = { ok: 'circle-check', error: 'circle-x', info: 'info', live: 'radio', warn: 'triangle-alert' };
+export function toast(
+  tipo: TipoAviso,
+  msg: string,
+  opt: { accion?: { txt: string; fn: () => void }; ms?: number } = {},
+) {
+  const o = {
+    duration: opt.ms ?? (tipo === 'error' ? 7000 : 4200),
+    action: opt.accion && { label: opt.accion.txt, onClick: opt.accion.fn },
+  };
+  if (tipo === 'ok') return void sonner.success(msg, o);
+  if (tipo === 'error') return void sonner.error(msg, o);
+  if (tipo === 'warn') return void sonner.warning(msg, o);
+  if (tipo === 'info') return void sonner.info(msg, o);
+  sonner(msg, { ...o, icon: <Icono n="radio" className="size-4 text-primary" /> });
+}
 
-let lista: Aviso[] = [];
-let siguiente = 1;
-const oyentes = new Set<(l: Aviso[]) => void>();
-const emitir = () => oyentes.forEach((f) => f([...lista]));
-const cambiar = (id: number, fase: Aviso['fase']) => {
-  lista = lista.map((a) => (a.id === id ? { ...a, fase } : a));
-  emitir();
+/** Ícono y color de cada tipo: el color va en el ícono, la letra queda neutra (R7). */
+const ICONOS = {
+  success: <Icono n="circle-check" className="size-4 text-ok-texto" />,
+  error: <Icono n="circle-x" className="size-4 text-destructive-texto" />,
+  warning: <Icono n="triangle-alert" className="size-4 text-aviso-texto" />,
+  info: <Icono n="info" className="size-4 text-info-texto" />,
 };
 
-/** Mientras la pila está abierta (puntero encima o foco) los avisos no se cierran solos. */
-let pausa = false;
-function quitarLuego(id: number, ms: number) {
-  window.setTimeout(() => (pausa ? quitarLuego(id, 1200) : quitar(id)), ms);
-}
-function quitar(id: number) {
-  if (!lista.some((a) => a.id === id && a.fase !== 'out')) return;
-  cambiar(id, 'out');
-  window.setTimeout(() => {
-    lista = lista.filter((a) => a.id !== id);
-    emitir();
-  }, 250);
-}
-
-export function toast(tipo: TipoAviso, msg: string, opt: { accion?: { txt: string; fn: () => void }; ms?: number } = {}) {
-  const id = siguiente++;
-  lista = [...lista, { id, tipo, msg, accion: opt.accion, fase: 'entra' }];
-  emitir();
-  requestAnimationFrame(() => requestAnimationFrame(() => cambiar(id, 'in')));
-  quitarLuego(id, opt.ms ?? (tipo === 'error' ? 7000 : 4200));
-}
-
-/** Contenedor de avisos (.ck-toasts). Montar una vez, dentro de la app. */
+/** Contenedor de avisos. Montar una vez, dentro de la app. */
 export function Avisos() {
-  const [avisos, setAvisos] = useState<Aviso[]>([]);
-  useEffect(() => {
-    oyentes.add(setAvisos);
-    return () => void oyentes.delete(setAvisos);
-  }, []);
-
-  const [abierto, setAbierto] = useState(false);
-  const refs = useRef(new Map<number, HTMLDivElement>());
-  const [altos, setAltos] = useState<Record<number, number>>({});
-  useLayoutEffect(() => {
-    const n: Record<number, number> = {};
-    refs.current.forEach((el, id) => { n[id] = el.offsetHeight; });
-    if (Object.keys(n).some((k) => n[+k] !== altos[+k]) || Object.keys(n).length !== Object.keys(altos).length) setAltos(n);
-  });
-  useEffect(() => { if (!avisos.length) setAbierto(false); }, [avisos.length]);
-  useEffect(() => { pausa = abierto; }, [abierto]);
-  // Del más nuevo (0) al más viejo: posición abierta (suma de alturas) o apilada (asoma 10 px y se achica)
-  const vivos = avisos.filter((a) => a.fase !== 'out').reverse();
-  const pos = new Map<number, { y: number; s: number; i: number }>();
-  let suma = 0;
-  vivos.forEach((a, i) => { pos.set(a.id, { y: abierto ? -suma : -i * 10, s: abierto ? 1 : 1 - i * 0.05, i }); suma += (altos[a.id] ?? 56) + 8; });
-  return createPortal(
-    <div className={`ck-toasts${abierto ? ' is-abierto' : ''}`} aria-live="polite" style={{ ['--ck-toasts-h' as string]: `${abierto ? suma : (altos[vivos[0]?.id ?? 0] ?? 56) + Math.min(2, vivos.length - 1) * 10}px` }}
-      onPointerEnter={() => setAbierto(true)} onPointerLeave={() => setAbierto(false)} onFocus={() => setAbierto(true)} onBlur={() => setAbierto(false)}
-      onClick={() => setAbierto(true)}>
-      {avisos.map((a) => {
-        const p = pos.get(a.id);
-        return (
-        <div key={a.id} ref={(el) => { if (el) refs.current.set(a.id, el); else refs.current.delete(a.id); }}
-          className={`ck-toast ck-toast--${a.tipo} ${a.fase === 'in' ? 'is-in' : ''} ${a.fase === 'out' ? 'is-out' : ''}${p && p.i > 2 && !abierto ? ' is-oculto' : ''}`}
-          style={p ? { ['--ty' as string]: `${p.y}px`, ['--ts' as string]: p.s, zIndex: 50 - p.i } : undefined}>
-          <span className="ck-toast__ico">
-            <Icono n={ICONO[a.tipo]} />
-          </span>
-          <span className="ck-toast__msg">{a.msg}</span>
-          {a.accion && (
-            <button
-              type="button"
-              className="ck-toast__btn"
-              onClick={() => {
-                a.accion!.fn();
-                quitar(a.id);
-              }}
-            >
-              {a.accion.txt}
-            </button>
-          )}
-          <button type="button" className="ck-toast__x" aria-label="Cerrar" onClick={() => quitar(a.id)}>
-            <Icono n="x" />
-          </button>
-        </div>);
-      })}
-    </div>,
-    document.body,
+  return (
+    <Toaster
+      position="bottom-right"
+      gap={16}
+      closeButton
+      icons={ICONOS}
+      containerAriaLabel="Avisos"
+      toastOptions={{
+        closeButtonAriaLabel: 'Cerrar aviso',
+        classNames: {
+          // pointer-events-auto: dentro de un Modal (Radix deja el body sin puntero) el aviso se sigue pudiendo tocar
+          // Con «!»: el CSS de Sonner va sin capa y les ganaría a las utilidades
+          toast: 'pointer-events-auto gap-2! p-4! text-sm! font-semibold shadow-elev-2! print:hidden',
+          icon: 'm-0!',
+          // Acción y cerrar con área táctil de 48 px (reglas-espaciado)
+          actionButton:
+            'rounded-full! bg-primary/15! px-4! font-bold! text-foreground! hover:bg-primary/25! pointer-coarse:min-h-12',
+          closeButton: 'pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5',
+        },
+      }}
+    />
   );
 }
 

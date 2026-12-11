@@ -4,68 +4,6 @@
  * Las animaciones que mueve JS (pila de avisos, indicador de Alternar) siguen con transform.
  */
 
-/* ── Avisos (toast): .ck-toasts > .ck-toast.ck-toast--<tipo> ── */
-.ck-toasts {
-  @apply pointer-events-none fixed right-4 bottom-4 z-10050 block w-90 max-sm:right-3 max-sm:left-3 max-sm:w-auto;
-  max-width: calc(100vw - 2rem);
-  height: var(--ck-toasts-h, 0);
-  transition: height 0.3s var(--ck-ease);
-}
-.ck-toast {
-  --t: var(--ck-info);
-  @apply pointer-events-auto absolute right-0 bottom-0 flex w-max max-w-full min-w-0 items-center gap-2.5 rounded-lg border border-l-4 border-border border-l-(--t) bg-popover py-2.5 pr-3 pl-3.5 text-sm font-semibold text-popover-foreground opacity-0 shadow-lg max-sm:left-0 max-sm:w-auto;
-  transform: translateY(14px) scale(0.96);
-  transform-origin: 50% 100%;
-  transition:
-    opacity 0.25s,
-    transform 0.3s var(--ck-ease);
-}
-.ck-toasts .ck-toast.is-in {
-  @apply opacity-100;
-  transform: translateY(var(--ty, 0)) scale(var(--ts, 1));
-  transition:
-    opacity 0.25s,
-    transform 0.35s var(--ck-ease);
-}
-.ck-toast.is-out {
-  @apply opacity-0;
-  transform: translateX(20px);
-}
-.ck-toasts .ck-toast.is-oculto {
-  @apply pointer-events-none opacity-0;
-}
-.ck-toasts:not(.is-abierto) .ck-toast.is-in:not(:last-child) .ck-toast__msg {
-  @apply opacity-55;
-}
-.ck-toast--ok {
-  --t: var(--ck-ok);
-}
-.ck-toast--error {
-  --t: var(--ck-danger);
-}
-.ck-toast--info {
-  --t: var(--ck-info);
-}
-.ck-toast--live {
-  --t: var(--ck-acc);
-}
-.ck-toast--warn {
-  --t: var(--ck-warn);
-}
-.ck-toast__ico {
-  @apply inline-grid place-items-center text-(--t);
-}
-.ck-toast__msg {
-  @apply flex-1;
-}
-/* La acción del aviso: tinte del tipo y texto de lectura (R7: el color no es texto) */
-.ck-toast__btn {
-  @apply cursor-pointer rounded-full border-0 bg-(--t)/15 px-3 py-1.5 text-xs font-extrabold text-foreground hover:bg-(--t)/25;
-}
-.ck-toast__x {
-  @apply inline-grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-muted-foreground hover:bg-muted-foreground/15;
-}
-
 /* ── Menú contextual ⋯ (.ck-menu, lo coloca kit/Menu.tsx) ── */
 .ck-menu {
   @apply relative z-9800 min-w-55 origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-lg;

@@ -1,6 +1,6 @@
-import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from 'lucide-react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 import { useTema } from '@/kit/tema';
+import { Icono } from '@/kit/Icono';
 
 /* Avisos de shadcn (Sonner) con el tema del CRM (<html data-theme>), no con next-themes.
    Los colores salen de los tokens (estilos/tokens.css, bloque [data-sonner-toaster]). */
@@ -11,11 +11,11 @@ const Toaster = (props: ToasterProps) => {
       theme={tema}
       className="group"
       icons={{
-        success: <CircleCheckIcon className="size-4" />,
-        info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
-        error: <OctagonXIcon className="size-4" />,
-        loading: <Loader2Icon className="size-4 animate-spin" />,
+        success: <Icono n="circle-check" className="size-4" />,
+        info: <Icono n="info" className="size-4" />,
+        warning: <Icono n="triangle-alert" className="size-4" />,
+        error: <Icono n="circle-x" className="size-4" />,
+        loading: <Icono n="loader" className="size-4 animate-spin" />,
       }}
       {...props}
     />
