@@ -43,10 +43,10 @@ function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }
     centro?.direccion && { i: 'map-pin', t: centro.direccion },
   ].filter(Boolean) as { i: string; t: string }[];
   return (
-    <header className={cn(VIDRIO, 'grid justify-items-center gap-1 px-5 py-5 text-center animable:animate-entra')}>
+    <header className={cn(VIDRIO, 'grid justify-items-center gap-2 p-6 text-center max-sm:p-4 animable:animate-entra')}>
       {/* El logo es el de la clínica; si no subió uno, basta su nombre. Sin clínica todavía (cargando, error), Ecognia. */}
       {(logo || !centro?.nombre) && (
-        <span data-logo-acceso className="mb-1 inline-flex items-center">
+        <span data-logo-acceso className="inline-flex items-center">
           {logo ? (
             <img
               src={logo}
@@ -65,7 +65,7 @@ function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }
       {centro?.nombre && <p className="m-0 text-lg font-bold tracking-tight break-words">{centro.nombre}</p>}
       <p className="m-0 text-sm text-muted-foreground">{centro?.slogan || sub}</p>
       {meta.length > 0 && (
-        <ul className="m-0 mt-1.5 flex list-none flex-wrap justify-center gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground">
+        <ul className="m-0 flex list-none flex-wrap justify-center gap-x-4 gap-y-2 p-0 text-xs text-muted-foreground">
           {meta.map((m) => (
             <li key={m.i} className="inline-flex min-w-0 items-center gap-1.5 break-words">
               <Icono n={m.i} className="size-3.5 flex-none" />
