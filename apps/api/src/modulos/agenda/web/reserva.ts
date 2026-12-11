@@ -9,6 +9,7 @@ import { candadoDia, conflicto, revisarHorario } from '../disponibilidad';
 import { ReservaWebSchema, type ReservaWeb } from '@ecovita/shared';
 import type { Cliente } from '@/lib/pg';
 import type { ServicioWeb } from '@ecovita/shared';
+import { tokenCita } from './enlace';
 
 /** res-1: lo que se ofrece en línea es un servicio activo, no borrado y marcado «Se ofrece en la reserva en línea». */
 const enLinea = (a = '') => `${a}activo AND ${a}deleted_at IS NULL AND ${a}tipo_item = 'servicio' AND ${a}web_visible`;
@@ -91,7 +92,9 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
   });
   await registrarLog(0, 'cita_web', 'agenda', `Cita #${id} agendada desde la página web (${r.estudio}, ${fecha})`, { ip, ua }, { referencia: id });
   void avisos(id, r, fecha!, hora);
-  return { ok: true as const, id, msg: '¡Tu cita fue registrada! Te contactaremos para confirmar la hora.' };
+  // res-4: el código firmado de «Mi cita» va en la respuesta para el botón «Cambiar o cancelar» (es el mismo del correo;
+  // no lleva datos del paciente).
+  return { ok: true as const, id, codigo: tokenCita(id), msg: '¡Tu cita fue registrada! Te contactaremos para confirmar la hora.' };
 }
 
 /** Avisos después de responder (la web no espera al correo): paciente según Configuraciones y administrador. */

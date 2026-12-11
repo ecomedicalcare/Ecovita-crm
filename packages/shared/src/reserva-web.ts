@@ -60,6 +60,8 @@ export interface HorasReserva {
 export interface RespuestaReserva {
   ok: true;
   id: number;
+  /** res-4: código firmado del enlace «Mi cita» (`/mi-cita?c=…`), para cambiar o cancelar desde la confirmación. */
+  codigo: string;
   msg: string;
 }
 

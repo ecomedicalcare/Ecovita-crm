@@ -3,6 +3,7 @@ import { Icono } from '@/kit/Icono';
 import { Spinner } from '@/components/ui/spinner';
 import { urlLogoPublico } from '@/lib/archivos';
 import { MARCA } from '@/marco/marca';
+import { PuntoLuz } from '@/marco/barra/PuntoLuz';
 import { useHojaAcceso } from '@/marco/hojaPublica';
 import { cn } from '@/lib/utils';
 
@@ -87,15 +88,19 @@ function Cabecera({ centro, sub, className }: { centro: CentroPublico | null; su
 /** Pie: la clínica que verifica y la plataforma que lo hace posible. */
 function Pie({ centro, provista, children }: { centro: CentroPublico | null; provista: string; children?: ReactNode }) {
   return (
-    <footer className="grid justify-items-center gap-1 px-2 pb-2 text-center text-xs text-muted-foreground">
+    <footer className="grid justify-items-center gap-2 px-2 pb-2 text-center text-xs text-muted-foreground">
       {children}
       <p className="m-0">
         {provista} <b className="text-foreground">{centro?.nombre || 'el centro médico'}</b> · República Dominicana
       </p>
-      <p className="m-0 inline-flex items-center gap-1.5">
-        <img src={MARCA.letra} alt="" className="h-3.5 w-auto dark:hidden" />
-        <img src={MARCA.letraOscuro} alt="" className="hidden h-3.5 w-auto dark:block" />
-        Con tecnología de <b className="text-foreground">{MARCA.nombre}</b>
+      {/* res-4: la plataforma firma con su logo y el punto de luz que viaja de la E a la «i» (como en el menú). */}
+      <p className="m-0 inline-flex items-center gap-2">
+        <span className="sr-only">Con tecnología de</span>
+        <span className="relative inline-flex">
+          <img src={MARCA.logoSinPunto} alt={MARCA.nombre} className="h-5 w-auto dark:hidden" />
+          <img src={MARCA.logoBlancoSinPunto} alt={MARCA.nombre} className="hidden h-5 w-auto dark:block" />
+          <PuntoLuz abierto />
+        </span>
       </p>
     </footer>
   );
