@@ -1,5 +1,6 @@
 import { toast } from '@/kit';
 import { BarrasEstado, MapaCalor, TarjetaGrafica } from '@/kit/graficas';
+import { AreaApilada } from '@/kit/graficas/AreaApilada';
 
 /**
  * Muestra de las gráficas del kit (dash-1 · §1i): barras y mapa de calor con su vista 2D · 3D y la burbuja de estado
@@ -15,6 +16,14 @@ const SEMANAS = Array.from({ length: 24 }, (_, i) => {
     personas: ['Dra. Ejemplo Uno', 'Dr. Ejemplo Dos', 'Lic. Ejemplo Tres'],
   };
 });
+// Área apilada (ui-5): citas por canal en seis meses, datos ficticios
+const MESES = ['jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const CANALES = [
+  { nombre: 'Recepción', valores: [120, 132, 118, 140, 151, 138] },
+  { nombre: 'Teléfono', valores: [64, 70, 66, 72, 69, 75] },
+  { nombre: 'Reserva en línea', valores: [18, 25, 34, 41, 52, 60] },
+];
+const enCitas = (v: number) => `${v} citas`;
 const HORAS = Array.from({ length: 11 }, (_, i) => 7 + i);
 const CALOR = DIAS.map((_, d) => HORAS.map((h) => Math.max(0, Math.round(Math.exp(-((h - 10) ** 2) / 5) * 10 * (1 - d * 0.1) + ((d + h) % 3) - 1))));
 
@@ -22,7 +31,7 @@ export function MuestraGraficas() {
   return (
     <div className="ck-apilado">
       <p className="ck-sub">Regla de Carlos (28-nov-2026): toda gráfica de barras o de calor lleva 2D · 3D y la burbuja de estado.
-        Líneas y donas siguen en 2D con <code>Grafica</code>.</p>
+        Líneas, donas y áreas siguen en 2D con <code>Grafica</code> y <code>AreaApilada</code>.</p>
       <TarjetaGrafica clave="kit:barras" icono="chart-column" titulo="BarrasEstado" sub="Citas por día · la barra clara es el período anterior">
         {(vista, giro) => (
           <BarrasEstado datos={SEMANAS} vista={vista} giro={giro} meta={24} etiqueta="Citas por día (ejemplo)" etiquetaPico="Día pico"
@@ -35,6 +44,9 @@ export function MuestraGraficas() {
             filas={DIAS.map((d) => d[0]!.toUpperCase() + d.slice(1))} columnas={HORAS.map((h) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`)}
             ejeColumnas={HORAS.map((h) => `${h % 12 || 12}${h < 12 ? 'a' : 'p'}`)} valores={CALOR} />
         )}
+      </TarjetaGrafica>
+      <TarjetaGrafica clave="kit:area" icono="chart-line" titulo="AreaApilada" sub="Citas por canal · cada parte sobre la anterior; el globo da el total" sinVista>
+        {() => <AreaApilada etiquetas={MESES} series={CANALES} etiqueta="Citas por canal, julio a diciembre (ejemplo)" formato={enCitas} />}
       </TarjetaGrafica>
     </div>
   );

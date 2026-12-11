@@ -55,7 +55,7 @@ Lo que está bien y no se toca: Radix se importa del paquete unificado `radix-ui
 | Ronda | Fase | Qué | Entra en |
 |---|---|---|---|
 | **arq-1** | 1 · Frontend | **Hecha (9-dic):** pieza `kit/graficas/Lienzo.tsx` (registra Chart.js una vez, actualiza en su lugar, error por gráfica); las 17 gráficas pasan por ella; 5 módulos ya no cargan Chart.js. Pendientes de §3: `useConsulta` (punto 6, en M4 de cada módulo) y PDF (punto 7) | Parte A, junto con ui-5 |
-| arq-2 | 2 · UI | Quitar Recharts y `'use client'`; tableros, KPI y tablas con `dashboard-design`; clases duplicadas a `clases.ts` | ui-3, ui-5 y M1/M2 de cada módulo |
+| arq-2 | 2 · UI | 🟡 Recharts y `'use client'` quitados en ui-5 (11-dic). Pendiente: tableros, KPI y tablas con `dashboard-design`; clases duplicadas a `clases.ts` | ui-3, ui-5 y M1/M2 de cada módulo |
 | arq-3a | 3 · Datos | **Hecha:** migración 096 con `statement_timeout` 120 s, `idle_in_transaction_session_timeout` 60 s y `lock_timeout` 15 s en el rol de la API; migraciones sin topes y padrón con 10 min (`SET LOCAL`) | Parte A |
 | arq-3 | 3 · Datos | **✅ Hecha (10-dic): §4, aprobado por Carlos; migración 098.** (Resto) `statement_timeout` e `idle_in_transaction_session_timeout` por rol; zona horaria con `SET LOCAL` o `timezone` del rol; N+1 a `unnest`/`ANY`; trigram y keyset en las listas grandes; `sql/pg/NNN-indices-optimizacion.sql` con `CREATE INDEX CONCURRENTLY` (en su propio archivo: no puede ir dentro de una transacción) y el `EXPLAIN` de cada uno | Parte A (antes de lim-2) y M4 |
 | arq-4 | 4 · Tipos | Sin `any` ni `as unknown as` sin motivo; respuestas de la API con los tipos de `@ecovita/shared`; comparar la estructura con `twentyhq/twenty` (agente `auditor-consistencia-twenty`) | M7 de cada módulo |

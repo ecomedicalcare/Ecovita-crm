@@ -8,7 +8,7 @@ import { usePaleta } from '../usePaleta';
 
 Chart.register(ArcElement, BarController, BarElement, CategoryScale, DoughnutController, Filler, Legend, LineController, LineElement, LinearScale,
   PointElement, PolarAreaController, RadialLinearScale, Tooltip);
-aplicarTemaChart(Chart as never);
+aplicarTemaChart(Chart);
 
 /**
  * Lienzo de Chart.js del kit (arq-1, Carlos 9-dic-2026, docs/plan-auditoria-arquitectura.md): el único lugar del CRM que
