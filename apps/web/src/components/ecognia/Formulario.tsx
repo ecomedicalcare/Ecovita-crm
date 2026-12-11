@@ -113,12 +113,13 @@ export function SeccionFormulario({
   );
 }
 
-/** Pie del formulario fuera de un Modal: la acción principal a la derecha y, en el celular, fijo abajo. */
+/** Pie del formulario fuera de un Modal: la acción principal a la derecha y, en el celular, fijo abajo (sobre la barra
+ * de navegación del CRM, que el `main` del marco marca con data-marco). */
 export function AccionesFormulario({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-end gap-2 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-border max-md:bg-card max-md:pt-4 max-md:pb-4-zona-segura max-md:*:flex-auto',
+        'flex flex-wrap items-center justify-end gap-2 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-border max-md:bg-card max-md:pt-4 max-md:pb-4-zona-segura max-md:*:flex-auto in-data-marco:max-md:bottom-24',
         className,
       )}
     >
