@@ -34,13 +34,16 @@ function AlertDialogOverlay({ className, ...props }: React.ComponentProps<typeof
 function AlertDialogContent({
   className,
   size = 'default',
+  claseFondo,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: 'default' | 'sm';
+  /** Clase del fondo oscuro (p. ej. para subirlo sobre los modales del kit). */
+  claseFondo?: string;
 }) {
   return (
     <AlertDialogPortal>
-      <AlertDialogOverlay />
+      <AlertDialogOverlay className={claseFondo} />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         data-size={size}
