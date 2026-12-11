@@ -121,10 +121,10 @@
   @apply mt-0.5 text-xs font-medium text-muted-foreground;
 }
 .ck-modal__body {
-  @apply flex-1 overflow-y-auto overscroll-contain px-5 py-4 max-md:p-4;
+  @apply flex-1 overflow-y-auto overscroll-contain p-6 max-md:p-4;
 }
 .ck-modal__foot {
-  @apply flex flex-wrap items-center justify-between gap-2.5 rounded-b-2xl border-t border-border bg-linear-to-t from-muted to-transparent px-5 py-3.5 max-md:rounded-none;
+  @apply flex flex-wrap items-center justify-between gap-2 rounded-b-2xl border-t border-border bg-linear-to-t from-muted to-transparent p-6 max-md:rounded-none max-md:p-4 max-md:pb-4-zona-segura;
 }
 .ck-modal__foot-r {
   @apply ml-auto flex flex-wrap gap-2;
