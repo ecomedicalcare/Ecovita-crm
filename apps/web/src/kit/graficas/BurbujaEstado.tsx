@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icono } from '../Icono';
 import { GrupoAvatares } from '../piezas-movimiento';
+import { useContenedorFlotante } from '../contenedorFlotante';
 
 /**
  * Burbuja de estado (regla de Carlos, 28-nov-2026 · docs/flujo-migracion.md §1i): tarjeta flotante oscura de alto contraste,
@@ -27,8 +28,22 @@ export interface DatosBurbuja {
 /** Solo una burbuja abierta a la vez en toda la pantalla: al abrir otra, la anterior se cierra. */
 let cerrarAbierta: (() => void) | null = null;
 
+/** Esquina del primer ancestro que hace de bloque contenedor de un elemento «fixed» (transform, filtro, will-change, contenedor @container, contain); 0,0 si es la pantalla. */
+function baseFija(el: HTMLElement | null): { left: number; top: number } {
+  for (let n = el; n && n !== document.body; n = n.parentElement) {
+    const c = getComputedStyle(n);
+    if (c.transform !== 'none' || c.filter !== 'none' || c.backdropFilter !== 'none' || /transform|filter/.test(c.willChange) ||
+      c.containerType !== 'normal' || /paint|layout|strict|content/.test(c.contain)) {
+      const r = n.getBoundingClientRect();
+      return { left: r.left, top: r.top };
+    }
+  }
+  return { left: 0, top: 0 };
+}
+
 export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: number; y: number; onCerrar?: () => void }) {
   const ref = useRef<HTMLDivElement>(null), ancla = useRef<HTMLSpanElement>(null), cerrar = useRef(onCerrar);
+  const contenedor = useContenedorFlotante();
   cerrar.current = onCerrar;
   useEffect(() => {
     const mia = () => cerrar.current?.();
@@ -61,7 +76,7 @@ export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: numbe
   }, []);
   const [pos, setPos] = useState<{ left: number; top: number; abajo: boolean; flecha: number; fuera: boolean } | null>(null);
   // Mini ventana emergente (Carlos, 28-nov): flota sobre la página junto a la barra, nunca empuja ni se mete en la tarjeta.
-  // Va en un portal a <body> con posición fija; arriba de la barra si cabe en la pantalla, si no abajo; siempre dentro
+  // Va en un portal (a <body>, o dentro del modal que la contiene) con posición fija; arriba de la barra si cabe en la pantalla, si no abajo; siempre dentro
   // de la pantalla, con la flecha apuntando a la barra. Se recoloca al hacer scroll o cambiar el tamaño.
   useLayoutEffect(() => {
     const colocar = () => {
@@ -74,7 +89,9 @@ export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: numbe
       const abajo = py - h - G < M && py + G + h <= window.innerHeight - M;
       const left = Math.min(Math.max(M, px - w / 2), window.innerWidth - w - M);
       const top = abajo ? py + G : Math.max(M, py - h - G);
-      setPos({ left, top, abajo, flecha: Math.min(Math.max(16, px - left), w - 16), fuera });
+      // Dentro de un modal: si un ancestro con transform o filtro vuelve «fixed» relativo a él, se descuenta su esquina
+      const b = baseFija(el.parentElement);
+      setPos({ left: left - b.left, top: top - b.top, abajo, flecha: Math.min(Math.max(16, px - left), w - 16), fuera });
     };
     colocar();
     addEventListener('scroll', colocar, true); addEventListener('resize', colocar);
@@ -117,5 +134,5 @@ export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: numbe
     </div>
   );
   // Lector de pantalla: un aviso corto (no toda la burbuja) cada vez que cambia la barra elegida
-  return <><span ref={ancla} className="ck-sr" role="status">{`${d.etiqueta}: ${d.valor}${d.pico ? `, ${typeof d.pico === 'string' ? d.pico.toLowerCase() : 'pico'}` : ''}`}</span>{createPortal(burbuja, document.body)}</>;
+  return <><span ref={ancla} className="ck-sr" role="status">{`${d.etiqueta}: ${d.valor}${d.pico ? `, ${typeof d.pico === 'string' ? d.pico.toLowerCase() : 'pico'}` : ''}`}</span>{createPortal(burbuja, contenedor ?? document.body)}</>;
 }

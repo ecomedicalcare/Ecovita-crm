@@ -20,7 +20,8 @@ export function toast(
     action: opt.accion && { label: opt.accion.txt, onClick: opt.accion.fn },
   };
   if (tipo === 'ok') return void sonner.success(msg, o);
-  if (tipo === 'error') return void sonner.error(msg, o);
+  // Error: role=alert para que el lector lo anuncie de inmediato (Sonner solo tiene una región «polite»)
+  if (tipo === 'error') return void sonner.error(<span role="alert">{msg}</span>, o);
   if (tipo === 'warn') return void sonner.warning(msg, o);
   if (tipo === 'info') return void sonner.info(msg, o);
   sonner(msg, { ...o, icon: <Icono n="radio" className="size-4 text-primary" /> });

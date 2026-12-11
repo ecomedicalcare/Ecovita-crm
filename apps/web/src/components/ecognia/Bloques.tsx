@@ -117,9 +117,9 @@ export function Pares({
   );
 }
 
-/** Aviso fijo en la página (ui-4 D4): cuatro tonos (info, ok, aviso, peligro), ícono y una acción opcional. «neutro»
- * queda solo para la cita cancelada de «Mi cita» hasta que Carlos decida su tono. */
-export type TonoAviso = Tono;
+/** Aviso fijo en la página (ui-4 D4): cuatro tonos (info, ok, aviso, peligro), ícono y una acción opcional. Sin
+ * «neutro»: la cita cancelada de «Mi cita» va en «peligro» (Carlos, 11-dic-2026). */
+export type TonoAviso = Exclude<Tono, 'neutro'>;
 
 export function Aviso({
   tono = 'info',
