@@ -17,6 +17,7 @@ import { Personalizar } from './Personalizar';
 import { cn } from '@/lib/utils';
 import { BOTON_CAB } from './clases';
 import { InterruptorTema } from './InterruptorTema';
+import { TituloMovil } from './TituloMovil';
 
 /**
  * Header del CRM = includes/header-crm.php (v6.0): fijar menú (#sidebarPin) + breadcrumb (grupo) y título; buscador /
@@ -116,7 +117,7 @@ export function Encabezado() {
 
   return (
     <header
-      className="crm-content-header @container sticky top-2 apaisado:static z-100 mt-2 mb-6 lg:mb-2 flex rounded-2xl border border-border/70 bg-card/60 transition-[background-color,box-shadow,border-color] duration-300 in-[.crm-hdr-stuck]:shadow-sm max-sm:top-1 max-sm:mt-1 max-sm:rounded-lg in-[.crm-hdr-stuck]:bg-fondo-pagina/80 in-[.crm-hdr-stuck]:backdrop-blur-lg in-[.crm-hdr-stuck]:backdrop-saturate-150 in-[[data-glass=off].crm-hdr-stuck]:bg-fondo-pagina in-[[data-glass=off].crm-hdr-stuck]:backdrop-blur-none print:shadow-none flex-nowrap items-center justify-between gap-4 px-5 py-2.5 lg:px-4 lg:py-1.5 max-sm:py-2 in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 lg:in-data-[density=amplia]:mb-4 lg:in-data-[density=compacta]:mb-1 lg:in-data-[density=compacta]:py-1 print:mb-4"
+      className="crm-content-header @container sticky top-2 apaisado:static z-100 mt-2 mb-6 lg:mb-2 flex rounded-2xl border border-border/70 bg-card/60 transition-[background-color,box-shadow,border-color] duration-300 in-[.crm-hdr-stuck]:shadow-sm max-sm:top-1 max-sm:mt-1 max-sm:rounded-lg in-[.crm-hdr-stuck]:bg-fondo-pagina/80 in-[.crm-hdr-stuck]:backdrop-blur-lg in-[.crm-hdr-stuck]:backdrop-saturate-150 in-[[data-glass=off].crm-hdr-stuck]:bg-fondo-pagina in-[[data-glass=off].crm-hdr-stuck]:backdrop-blur-none print:shadow-none flex-nowrap items-center justify-between gap-4 max-md:gap-2 px-5 max-md:px-3 py-2.5 lg:px-4 lg:py-1.5 max-sm:py-2 in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 lg:in-data-[density=amplia]:mb-4 lg:in-data-[density=compacta]:mb-1 lg:in-data-[density=compacta]:py-1 print:mb-4"
       id="crmHeader"
     >
       <div className="header-title-section flex min-w-0 flex-1 basis-0 items-center gap-4 @max-lg:gap-3">
@@ -136,7 +137,8 @@ export function Encabezado() {
             <IconoLucide n="panel-left" className="crm-ico" />
           </button>
           {/* Solo el área (Inicio, Operaciones, Módulos clínicos…): el título del módulo ya está en su página (Carlos, 19-nov) */}
-          <div className="header-page-texts flex min-w-0 flex-col">
+          <TituloMovil actual={actual} />
+          <div className="header-page-texts flex min-w-0 flex-col max-md:hidden">
             <p className="header-page-title m-0 truncate text-sm leading-tight font-semibold text-muted-foreground @max-lg:line-clamp-2 @max-lg:whitespace-normal">
               {!actual ? 'Ecognia' : actual.g === 'Inicio' ? 'Inicio' : <><span className="@max-lg:hidden">{actual.g}<span className="mx-1.5 text-muted-foreground/60">›</span></span><span className="text-foreground">{actual.l}</span></>}
             </p>
@@ -146,9 +148,9 @@ export function Encabezado() {
 
       <Buscador modulos={modulos} acciones={acciones} actual={actual?.k ?? ''} abiertoMovil={buscadorMovil} setAbiertoMovil={setBuscadorMovil} />
 
-      <div className="crm-header-actions flex flex-1 basis-0 flex-nowrap items-center justify-end gap-3 max-sm:gap-2 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
+      <div className="crm-header-actions flex flex-1 basis-0 max-md:flex-none flex-nowrap items-center justify-end gap-3 max-sm:gap-1 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
         <button
-          className={cn(BOTON_CAB, 'crm-header-notif-btn hdr-search-btn hidden @max-3xl:grid max-md:hidden!')}
+          className={cn(BOTON_CAB, 'crm-header-notif-btn hdr-search-btn hidden @max-3xl:grid')}
           id="hdrSearchBtn"
           type="button"
           title="Buscar"

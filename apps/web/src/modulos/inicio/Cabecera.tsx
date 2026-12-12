@@ -5,6 +5,7 @@ import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo } from 
 import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { useHace } from '@/components/ecognia/Actualizado';
+import { useMarco } from '@/marco/useDatosMarco';
 import type { FiltroPanel } from './usePanel';
 import { CAB, CAB_FILA, META, PERFIL, VER_COMO, VER_COMO_ETQ } from './clases';
 
@@ -28,6 +29,8 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
   const ahora = new Date(), h = ahora.getHours();
   const saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const nombre = (usuario?.nombreCompleto ?? '').trim().split(/\s+/)[0] || 'de nuevo';
+  // En el celular el encabezado ya no lleva la clínica: sale aquí, en el saludo (vista app, Carlos 12-dic-2026)
+  const clinica = useMarco()?.pie.marca ?? '';
   const perfil = PERFILES_DASH[d?.perfil.id ?? 'general'];
   const activa = PRINCIPALES.includes(f.rango) ? f.rango : 'mas';
   const etqRango = (id: RangoRep) => RANGOS_REP.find(([k]) => k === id)?.[1] ?? id;
@@ -55,6 +58,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
         <div className="min-w-0 flex-1 basis-64">
           <h1 className="ck-title"><span className="ck-title__ico" aria-hidden="true"><Icono n="layout-dashboard" /></span> {saludo}, {nombre}</h1>
           <p className={cn('ck-sub', META)}>
+            {clinica && <span className="font-medium text-foreground md:hidden">{clinica}</span>}
             <span className={PERFIL}><Icono n={perfil.icono} />{perfil.nombre}</span><span>{perfil.lema}</span>
             {/* Mientras carga ya muestra el período y «Actualizando…»: si aparecían al llegar los datos, la línea crecía y
                 empujaba todo el panel (plan de rendimiento, 8-dic-2026) */}

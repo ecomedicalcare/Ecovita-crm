@@ -1,0 +1,74 @@
+/*
+ * Color propio de cada módulo para sus íconos de «Apps» y del encabezado del celular (A2, Carlos 12-dic-2026,
+ * docs/plan-vista-app.md §app-4): pastilla con degradado del color, ícono blanco y sombra ligera; se levanta al pasar
+ * o con foco. Es la excepción aprobada a «solo cambia el acento»: el color dice qué módulo es. Uso:
+ * `ico-app app-<clave>` (las áreas de Configuración usan `app-configuracion`).
+ */
+/* Sombra del color del módulo: la de la pastilla y la de cuando se levanta (aprobadas por Carlos, A2). */
+@theme {
+  --color-app-agenda: #0d9488;
+  --color-app-tareas: #d97706;
+  --color-app-pacientes: #2563eb;
+  --color-app-medicos: #4f46e5;
+  --color-app-historia-clinica: #0284c7;
+  --color-app-evaluacion-medica: #e11d48;
+  --color-app-notas-evolucion: #7c3aed;
+  --color-app-pacs: #0891b2;
+  --color-app-laboratorio: #0f766e;
+  --color-app-hospitalizacion: #be185d;
+  --color-app-recetas: #059669;
+  --color-app-ordenes: #0369a1;
+  --color-app-certificados: #ca8a04;
+  --color-app-documentos-legales: #475569;
+  --color-app-plantillas: #6d28d9;
+  --color-app-vademecum: #65a30d;
+  --color-app-empresas: #57534e;
+  --color-app-reporte-salud: #db2777;
+  --color-app-facturacion: #ea580c;
+  --color-app-certificacion-ecf: #15803d;
+  --color-app-compras: #c2410c;
+  --color-app-gasto-express: #dc2626;
+  --color-app-nomina: #0e7490;
+  --color-app-tesoreria: #1d4ed8;
+  --color-app-contabilidad: #1e40af;
+  --color-app-reportes: #9333ea;
+  --color-app-ars: #4338ca;
+  --color-app-contactos: #a16207;
+  --color-app-item: #c026d3;
+  --color-app-inventario: #b45309;
+  --color-app-configuracion: #64748b;
+  --color-app-usuarios: #334155;
+  --color-app-perfil: #0d9488;
+  --color-app-ayuda: #0284c7;
+  --color-app-privacidad: #475569;
+}
+
+/* Qué color toma la pastilla: app-agenda, app-pacientes… (sin clase, el acento del usuario). */
+@utility app-* {
+  --app: --value(--color-app-*);
+}
+
+@utility ico-app {
+  display: grid;
+  place-items: center;
+  color: var(--color-white);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--app, var(--color-primary)) 75%, #fff),
+    var(--app, var(--color-primary))
+  );
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--app, var(--color-primary)) 60%, transparent);
+  transition:
+    transform 180ms var(--ck-ease),
+    box-shadow 180ms var(--ck-ease);
+  :where(.group\/app:hover, .group\/app:focus-visible) & {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px -6px color-mix(in srgb, var(--app, var(--color-primary)) 70%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    :where(.group\/app:hover, .group\/app:focus-visible) & {
+      transform: none;
+    }
+  }
+}

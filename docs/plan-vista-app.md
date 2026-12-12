@@ -83,7 +83,7 @@ Página `/apps` (en el celular reemplaza «Más»):
 
 Color de los íconos (A2, Carlos 12-dic): **cada app con su propio color** que la represente, en una pastilla con
 **degradado** (el color aclarado arriba a la izquierda → el color) y el ícono en blanco, con **sombra ligera** de su
-color, como el ícono del saludo del Inicio. Al pasar el mouse o con foco **se levanta** 3 px y la sombra crece (sin
+color, como el ícono del saludo del Inicio. Al pasar el mouse o con foco **se levanta** 4 px y la sombra crece (sin
 movimiento si el usuario pidió menos movimiento). La lista de colores por app va en `marco/apps.ts` como tokens
 semánticos (excepción a «solo cambia el acento», aprobada). En el celular, Apps sigue el tema claro u oscuro del usuario, porque
 reemplaza a «Más» en la navegación de todos los días. El «solo claro» del 7-dic queda para el modo «Aplicaciones» de
@@ -106,7 +106,7 @@ Ya existe `manifest.webmanifest`. Falta revisar:
 | Ronda | Qué | Hecho cuando |
 |---|---|---|
 | **app-0** | `auditor-responsive` y `auditor-marco` en todas las rutas a 360, 390 y 430 px, claro y oscuro, para listar las fallas del celular (F6 y lo que Carlos vio) | Tabla de fallas aprobada por Carlos |
-| **app-1** | Encabezado compacto (§2) | Se ve de quién es el CRM; sin doble título; 240–430 px sin cortes |
+| **app-1** ✅ (12-dic) | Encabezado compacto (§2); F4 (título grande repetido dentro de cada módulo) pasa a app-7 | Se ve de quién es el CRM; sin doble título; 240–430 px sin cortes |
 | **app-2** | Barra inferior igual para todos con **+** en el centro | Pestañas según permisos |
 | **app-3** | `marco/crear.ts` y la hoja «Crear»; rutas `?nuevo=1` que falten; «+ Crear» en escritorio y Ctrl+K | Cada acción abre su formulario; e2e de 3 acciones |
 | **app-4** | Página `/apps` | Reemplaza «Más»; buscador, recientes, favoritos, áreas y cuenta |
